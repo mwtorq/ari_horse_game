@@ -1,0 +1,167 @@
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Ranch
+{
+    /// <summary>
+    /// The game day (design point 9): 24 real minutes make 24 game hours. Moves the sun from east to west, then
+    /// a dim moon at night, and darkens the sky, ambient light, fog and reflections with it. The time and the
+    /// day number are kept per profile through RanchStore. Indoors (RanchHouse sets Indoor) the ambient light is
+    /// lowered and warmed, so the rooms are lit mostly by the windows and lamps.
+    /// Sits on the Sun (the scene's directional light).
+    /// </summary>
+    [RequireComponent(typeof(Light))]
+    public class RanchClock : MonoBehaviour
+    {
+        public static RanchClock Instance { get; private set; }
+        /// <summary>0 outdoors, 1 inside the house (eased by RanchHouse).</summary>
+        public static float Indoor;
+
+        public const float RealMinutesPerDay = 24f;
+        public const float NewGameHour = 8f;
+        public const float WakeHour = 6.5f;
+        const float Latitude = 35f;              // noon sun 55 degrees up, a little south of overhead
+
+        [Range(0f, 24f)] public float hour = NewGameHour;
+        public int day = 1;
+
+        Light sun;
+        float baseIntensity, baseReflection, baseExposure = 1f;
+        Color baseColor, baseSky, baseEquator, baseGround, baseFog;
+        Material sky;
+        float saveAt;
+
+        /// <summary>True from 6 PM to 5 AM, when the bed lets you sleep.</summary>
+        public bool Night => hour >= 18f || hour < 5f;
+        public float Daylight { get; private set; } = 1f;
+
+        void Awake()
+        {
+            Instance = this;
+            sun = GetComponent<Light>();
+            day = Mathf.Max(1, RanchStore.GetInt("ranch_clock_day", 1));
+            hour = Mathf.Repeat(RanchStore.GetFloat("ranch_clock_hour", NewGameHour), 24f);
+        }
+
+        void Start()
+        {
+            baseIntensity = sun.intensity;
+            baseColor = sun.color;
+            baseSky = RenderSettings.ambientSkyColor;
+            baseEquator = RenderSettings.ambientEquatorColor;
+            baseGround = RenderSettings.ambientGroundColor;
+            baseFog = RenderSettings.fogColor;
+            baseReflection = RenderSettings.reflectionIntensity;
+            if (RenderSettings.skybox != null)
+            {
+                sky = new Material(RenderSettings.skybox);       // a copy, so the saved asset never changes
+                if (sky.HasProperty("_Exposure")) baseExposure = sky.GetFloat("_Exposure");
+                RenderSettings.skybox = sky;
+            }
+            Apply();
+        }
+
+        void Update()
+        {
+            hour += Time.deltaTime * 24f / (RealMinutesPerDay * 60f);
+            if (hour >= 24f) { hour -= 24f; day++; }
+            Apply();
+            if (Time.unscaledTime > saveAt)
+            {
+                saveAt = Time.unscaledTime + 5f;
+                Save();
+            }
+        }
+
+        void Save()
+        {
+            RanchStore.SetFloat("ranch_clock_hour", hour);
+            RanchStore.SetInt("ranch_clock_day", day);
+        }
+
+        /// <summary>Sleep through to the morning. Returns the game hours slept.</summary>
+        public float SleepUntilMorning()
+        {
+            float slept = hour >= WakeHour ? 24f - hour + WakeHour : WakeHour - hour;
+            if (hour >= WakeHour) day++;
+            hour = WakeHour;
+            Apply();
+            Save();
+            RanchStore.Flush();
+            return slept;
+        }
+
+        /// <summary>"Day 3  7:40 AM".</summary>
+        public string Label
+        {
+            get
+            {
+                int minutes = Mathf.FloorToInt(hour * 60f) % 1440;
+                int h = minutes / 60, m = minutes % 60;
+                int h12 = h % 12 == 0 ? 12 : h % 12;
+                return $"Day {day}  {h12}:{m:00} {(h < 12 ? "AM" : "PM")}";
+            }
+        }
+
+        void Apply()
+        {
+            // The sun turns from due east at 6 AM through the south at noon to due west at 6 PM.
+            float a = (hour - 6f) / 12f * Mathf.PI;
+            Vector3 east = Vector3.right, upSouth = Quaternion.AngleAxis(-Latitude, Vector3.right) * Vector3.up;
+            Vector3 toSun = (Mathf.Cos(a) * east + Mathf.Sin(a) * upSouth).normalized;
+            float elevation = Mathf.Asin(Mathf.Clamp(toSun.y, -1f, 1f)) * Mathf.Rad2Deg;
+            float day01 = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-4f, 12f, elevation));
+            float lowSun = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(2f, 24f, elevation));
+            Daylight = day01;
+
+            if (elevation > -1.5f)
+            {
+                transform.rotation = Quaternion.LookRotation(-toSun, Vector3.up);
+                sun.intensity = baseIntensity * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-1.5f, 8f, elevation));
+                sun.color = Color.Lerp(baseColor, new Color(1f, 0.6f, 0.36f), lowSun * 0.85f);
+                sun.shadowStrength = 0.85f;
+            }
+            else
+            {
+                // The moon: opposite the sun, much dimmer and blue.
+                Vector3 toMoon = (-toSun + Vector3.up * 0.35f).normalized;
+                transform.rotation = Quaternion.LookRotation(-toMoon, Vector3.up);
+                sun.intensity = 0.14f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-1.5f, -10f, elevation));
+                sun.color = new Color(0.62f, 0.72f, 1f);
+                sun.shadowStrength = 0.55f;
+            }
+
+            Color night = new Color(0.05f, 0.07f, 0.13f);
+            Color warm = new Color(1f, 0.78f, 0.6f);
+            float inside = Mathf.Clamp01(Indoor);
+            float amb = Mathf.Lerp(1f, 0.78f, inside);
+            RenderSettings.ambientSkyColor = Tint(Color.Lerp(night * 1.6f, Color.Lerp(baseSky, baseSky * warm, lowSun * 0.5f), day01), inside, amb);
+            RenderSettings.ambientEquatorColor = Tint(Color.Lerp(night, Color.Lerp(baseEquator, baseEquator * warm, lowSun * 0.6f), day01), inside, amb);
+            RenderSettings.ambientGroundColor = Tint(Color.Lerp(night * 0.5f, baseGround, day01), inside, amb);
+            RenderSettings.fogColor = Color.Lerp(new Color(0.04f, 0.05f, 0.09f), Color.Lerp(baseFog, new Color(0.95f, 0.72f, 0.56f), lowSun * 0.5f), day01);
+            RenderSettings.reflectionIntensity = baseReflection * Mathf.Lerp(0.12f, 1f, day01) * Mathf.Lerp(1f, 0.5f, inside);
+            if (sky != null && sky.HasProperty("_Exposure")) sky.SetFloat("_Exposure", baseExposure * Mathf.Lerp(0.035f, 1f, day01));
+            if (sky != null && sky.HasProperty("_Tint"))
+                sky.SetColor("_Tint", Color.Lerp(new Color(0.5f, 0.5f, 0.5f), Color.Lerp(new Color(0.5f, 0.5f, 0.5f), new Color(0.62f, 0.45f, 0.36f), lowSun * 0.7f), day01));
+        }
+
+        GUIStyle labelStyle;
+
+        // The time of day, small, under the Look button in the top right corner.
+        void OnGUI()
+        {
+            if (labelStyle == null) labelStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleRight, fontStyle = FontStyle.Bold };
+            float h = Mathf.Max(30f, Screen.height * 0.075f);
+            labelStyle.fontSize = Mathf.Max(12, Screen.height / 40);
+            var r = new Rect(Screen.width - h * 6.2f, h * 1.62f, h * 5.3f, h * 0.7f);
+            string text = Label;
+            GUI.color = new Color(0f, 0f, 0f, 0.6f);
+            GUI.Label(new Rect(r.x + 1.5f, r.y + 1.5f, r.width, r.height), text, labelStyle);
+            GUI.color = Color.white;
+            GUI.Label(r, text, labelStyle);
+        }
+
+        static Color Tint(Color c, float inside, float amount) =>
+            Color.Lerp(c, c * new Color(1f, 0.9f, 0.78f), inside * 0.5f) * amount;
+    }
+}

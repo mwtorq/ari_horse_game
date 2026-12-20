@@ -12,7 +12,7 @@ namespace Saves
     /// </summary>
     public class SaveMenu : MonoBehaviour
     {
-        enum Screen { Hidden, Title, Profiles, Name, ConfirmNew, ConfirmDelete, Story }
+        enum Screen { Hidden, Title, Profiles, Name, ConfirmNew, ConfirmDelete, Story, Creator }
 
         Screen screen = Screen.Hidden;
         bool naming;                // Name screen: true = first run (rename the active profile), false = new profile
@@ -52,9 +52,10 @@ namespace Saves
         void Ready(bool showTitle, string greeting, bool opening)
         {
             var p = Profiles.Active;
-            if (p != null && !p.named) { BeginName(true); }
-            else if (opening) { StartStory(greeting); return; }
-            else if (showTitle) Show(Screen.Title);
+            // The character creator (B225) runs on the first run and at the start of every new game or profile.
+            if (p != null && (!p.named || (opening && !Creator.CreatorLook.Done))) { OpenCreator(true); return; }
+            if (opening) { StartStory(greeting); return; }
+            else if (showTitle) { Breadcrumb.Mark("title screen"); Show(Screen.Title); }
             else Hide();
             if (!string.IsNullOrEmpty(greeting)) Say(greeting);
         }
@@ -85,6 +86,7 @@ namespace Saves
 
         void Hide()
         {
+            Breadcrumb.Mark("playing");
             CloseKeyboard();
             screen = Screen.Hidden;
             GUIUtility.keyboardControl = 0;
@@ -98,6 +100,7 @@ namespace Saves
         /// <summary>The opening story: controls stay off, but the world runs for the flight in.</summary>
         void StartStory(string greeting)
         {
+            Breadcrumb.Mark("opening story");
             Show(Screen.Story);
             Time.timeScale = 1f;
             OpeningStory.Play(() =>
@@ -105,6 +108,25 @@ namespace Saves
                 Hide();
                 if (!string.IsNullOrEmpty(greeting)) Say(greeting);
             });
+        }
+
+        /// <summary>The character creator. With names it ends in the opening story; without, back to the menu.</summary>
+        void OpenCreator(bool withNames)
+        {
+            Breadcrumb.Mark("character creator");
+            Show(Screen.Creator);
+            var p = Profiles.Active;
+            Creator.CharacterCreator.Open(withNames, p != null && p.named && p.playerName != "Rider" ? p.playerName : "",
+                p != null ? p.farmName : Profiles.DefaultFarm, (who, farm) =>
+                {
+                    if (withNames)
+                    {
+                        Breadcrumb.Mark("saving names after the creator");
+                        Profiles.Rename(Profiles.Active, who, farm);
+                        StartStory("Welcome to " + farm + ".");
+                    }
+                    else Show(Screen.Title);
+                });
         }
 
         void BeginName(bool firstRun)
@@ -158,7 +180,8 @@ namespace Saves
                 GUI.Label(Center(safe, 0.8f, 0.2f), "Riding out to " + (p != null ? p.farmName : "the ranch") + "…", body);
                 return;
             }
-            if (d.Player == null || screen == Screen.Story) return;
+            DrawCrashLine(safe);
+            if (d.Player == null || screen == Screen.Story || screen == Screen.Creator) return;
 
             if (screen == Screen.Hidden)
             {
@@ -200,7 +223,10 @@ namespace Saves
             b.y += row * 1.25f;
             if (GUI.Button(b, "Profiles", button)) Show(Screen.Profiles);
             b.y += row * 1.25f;
-            if (GUI.Button(b, "Watch the story", button)) StartStory(null);
+            Rect half = new Rect(b.x, b.y, b.width * 0.48f, b.height);
+            if (GUI.Button(half, "Change look", button)) OpenCreator(false);
+            half.x = b.x + b.width * 0.52f;
+            if (GUI.Button(half, "Watch story", button)) StartStory(null);
         }
 
         void DrawProfiles(Rect r, SaveDirector d)
@@ -235,7 +261,7 @@ namespace Saves
             GUI.EndScrollView();
 
             Rect b = new Rect(r.x + r.width * 0.05f, r.yMax - row * 1.2f, r.width * 0.43f, row);
-            if (GUI.Button(b, "New profile", button)) BeginName(false);
+            if (GUI.Button(b, "New profile", button)) d.Play(Profiles.Create("Rider", Profiles.DefaultFarm), null, true);   // the creator asks the names
             b.x = r.x + r.width * 0.52f;
             if (GUI.Button(b, "Back", button)) Show(Screen.Title);
         }
@@ -319,6 +345,25 @@ namespace Saves
             if (GUI.Button(b, "Cancel", button)) { toDelete = null; Show(Screen.Profiles); }
         }
 
+        bool crashSeen;
+
+        /// <summary>B233: after a session that ended without a pause or quit, the step it was in, shown at the
+        /// bottom of every screen (the creator too, since a crash before the names were saved reopens it,
+        /// not the title) until tapped.</summary>
+        void DrawCrashLine(Rect safe)
+        {
+            if (crashSeen || Breadcrumb.LastCrash == null) return;
+            var r = new Rect(safe.x + safe.width * 0.04f, safe.yMax - safe.height * 0.13f, safe.width * 0.92f, safe.height * 0.11f);
+            var was = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, 0.75f);
+            GUI.DrawTexture(r, Texture2D.whiteTexture);
+            GUI.color = new Color(1f, 0.85f, 0.4f);
+            GUI.Label(new Rect(r.x + 10f, r.y, r.width - 20f, r.height),
+                "Last time the game closed during: " + Breadcrumb.LastCrash + "   (tap to hide)", small);
+            GUI.color = was;
+            if (GUI.Button(r, GUIContent.none, GUIStyle.none)) crashSeen = true;
+        }
+
         void DrawNotice(Rect safe)
         {
             if (Time.unscaledTime >= noticeUntil || notice.Length == 0) return;
@@ -336,21 +381,42 @@ namespace Saves
 
         /// <summary>A name box. On a phone or tablet a tap opens the system keyboard directly (IMGUI's own text
         /// editing is not used there); elsewhere it is an ordinary text field.</summary>
+        TouchScreenKeyboard.Status keyStatus;
+
+        // B233: on iPad the game closed while names were typed. The keyboard is never closed and reopened in
+        // the same frame: tapping another box while it is up retargets the open keyboard instead, and a new
+        // one opens only once the old one is gone. Each step leaves a crash marker.
         string Field(Rect r, string value, int id, string hint)
         {
             if (!TouchScreenKeyboard.isSupported) return GUI.TextField(r, value, 24, field);
             if (keyboard != null && typing == id)
             {
-                if (keyboard.status == TouchScreenKeyboard.Status.Visible || keyboard.status == TouchScreenKeyboard.Status.Done)
+                var st = keyboard.status;
+                if (st != keyStatus) { keyStatus = st; Breadcrumb.Mark("name keyboard " + st); }
+                if (st == TouchScreenKeyboard.Status.Visible || st == TouchScreenKeyboard.Status.Done)
                     value = Trim24(keyboard.text);
-                if (keyboard.status != TouchScreenKeyboard.Status.Visible) { keyboard = null; typing = 0; }
+                if (st != TouchScreenKeyboard.Status.Visible) { keyboard = null; typing = 0; }
             }
             string shown = value.Length > 0 ? value : hint;
             if (GUI.Button(r, shown + (typing == id ? "|" : ""), field))
             {
-                if (keyboard != null && keyboard.active) keyboard.active = false;
-                keyboard = TouchScreenKeyboard.Open(value, TouchScreenKeyboardType.Default, false, false, false, false, hint, 24);
-                typing = keyboard != null ? id : 0;
+                if (keyboard != null && keyboard.status == TouchScreenKeyboard.Status.Visible)
+                {
+                    if (typing != id)
+                    {
+                        Breadcrumb.Mark("name keyboard switch to box " + id);
+                        keyboard.text = value;
+                        typing = id;
+                        keyStatus = TouchScreenKeyboard.Status.Visible;
+                    }
+                }
+                else
+                {
+                    Breadcrumb.Mark("name keyboard open box " + id);
+                    keyboard = TouchScreenKeyboard.Open(value, TouchScreenKeyboardType.Default, false, false, false, false, hint, 24);
+                    typing = keyboard != null ? id : 0;
+                    keyStatus = TouchScreenKeyboard.Status.Visible;
+                }
             }
             return value;
         }
@@ -363,7 +429,7 @@ namespace Saves
 
         void CloseKeyboard()
         {
-            if (keyboard != null && keyboard.active) keyboard.active = false;
+            if (keyboard != null && keyboard.status == TouchScreenKeyboard.Status.Visible) keyboard.active = false;
             keyboard = null;
             typing = 0;
         }

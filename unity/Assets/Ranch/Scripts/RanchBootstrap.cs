@@ -16,7 +16,11 @@ namespace Ranch
         const float PixelBudget = 3.1e6f;      // an iPhone Pro Max at full size; larger screens scale down to this
         const float LowPixelBudget = 2.2e6f;
 
+        const int TinyMemoryMb = 3200;         // 3 GB devices (9th-gen iPad reports 2939 MB): iOS closed the game in play (B233)
+        const float TinyPixelBudget = 1.5e6f;
+
         static bool LowMemory => SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize <= LowMemoryMb;
+        static bool TinyMemory => SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize <= TinyMemoryMb;
 
         // Runs before the first scene (and its textures) load, so the smaller textures are what gets loaded.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)]
@@ -24,7 +28,7 @@ namespace Ranch
         {
             try
             {
-                if (LowMemory) QualitySettings.globalTextureMipmapLimit = 1;
+                if (LowMemory) QualitySettings.globalTextureMipmapLimit = TinyMemory ? 2 : 1;
                 Debug.Log($"[Ranch] device memory {SystemInfo.systemMemorySize} MB, texture limit {QualitySettings.globalTextureMipmapLimit}");
             }
             catch (System.Exception e) { Debug.LogWarning("[Ranch] texture fit skipped: " + e.Message); }
@@ -35,6 +39,75 @@ namespace Ranch
             Application.targetFrameRate = 60;
             QualitySettings.vSyncCount = 0;
             FitRendering();
+            if (TinyMemory) { FitTiny(); FitWorldGrass(); }
+        }
+
+        /// <summary>
+        /// 3 GB devices: the world grows grass on each terrain tile the rider nears (World.WorldGrass). That grass is
+        /// switched off there until the world releases it behind the rider (B233). By reflection,
+        /// because the world is another part of the game; it reads these fields when it grows a tile.
+        /// </summary>
+        static void FitWorldGrass()
+        {
+            try
+            {
+                var type = System.Type.GetType("World.WorldGrass, Assembly-CSharp");
+                if (type == null) return;
+                foreach (var g in FindObjectsByType(type, FindObjectsInactive.Include, FindObjectsSortMode.None))
+                {
+                    // No world grass at all for now: it is grown per tile and never released, and the 9th-gen
+                    // iPad was closed by iOS on the ride to town. The ranch's own grass stays.
+                    type.GetField("prototypes")?.SetValue(g, new GameObject[0]);
+                    type.GetField("detailRes")?.SetValue(g, 256);
+                    type.GetField("drawDistance")?.SetValue(g, 45f);
+                    type.GetField("reach")?.SetValue(g, 70f);
+                }
+            }
+            catch (System.Exception e) { Debug.LogWarning("[Ranch] world grass fit skipped: " + e.Message); }
+        }
+
+        void Start()
+        {
+            // Terrains made by other parts of the game exist by now.
+            if (TinyMemory) FitTerrains();
+        }
+
+        /// <summary>3 GB devices: lighter shadows, no HDR targets, fewer distant details.</summary>
+        static void FitTiny()
+        {
+            try
+            {
+                QualitySettings.lodBias = Mathf.Min(QualitySettings.lodBias, 0.7f);
+                QualitySettings.skinWeights = SkinWeights.TwoBones;
+                var urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+                if (urp != null)
+                {
+                    urp.supportsHDR = false;
+                    urp.shadowDistance = Mathf.Min(urp.shadowDistance, 45f);
+                    urp.shadowCascadeCount = 1;
+                    urp.mainLightShadowmapResolution = 1024;
+                }
+                Debug.Log("[Ranch] 3 GB device: quarter-size textures, 1024 shadows, no HDR");
+            }
+            catch (System.Exception e) { Debug.LogWarning("[Ranch] small-memory fit skipped: " + e.Message); }
+        }
+
+        static void FitTerrains()
+        {
+            try
+            {
+                foreach (var t in Terrain.activeTerrains)
+                {
+                    if (t == null) continue;
+                    t.heightmapPixelError = Mathf.Max(t.heightmapPixelError, 12f);
+                    t.basemapDistance = Mathf.Min(t.basemapDistance, 60f);
+                    t.detailObjectDensity = Mathf.Min(t.detailObjectDensity, 0.4f);
+                    t.detailObjectDistance = Mathf.Min(t.detailObjectDistance, 40f);
+                    t.treeDistance = Mathf.Min(t.treeDistance, 350f);
+                    t.treeMaximumFullLODCount = Mathf.Min(t.treeMaximumFullLODCount, 20);
+                }
+            }
+            catch (System.Exception e) { Debug.LogWarning("[Ranch] terrain fit skipped: " + e.Message); }
         }
 
         static void FitRendering()
@@ -44,7 +117,7 @@ namespace Ranch
                 var urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
                 if (urp == null) return;
                 float pixels = Mathf.Max(1f, (float)Screen.width * Screen.height);
-                float budget = LowMemory ? LowPixelBudget : PixelBudget;
+                float budget = TinyMemory ? TinyPixelBudget : LowMemory ? LowPixelBudget : PixelBudget;
                 float scale = Mathf.Clamp(Mathf.Sqrt(budget / pixels), 0.55f, 1f);
                 urp.renderScale = scale;
                 if (LowMemory || pixels > PixelBudget * 1.2f) urp.msaaSampleCount = 2;

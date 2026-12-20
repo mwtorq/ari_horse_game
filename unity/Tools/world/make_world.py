@@ -312,6 +312,11 @@ W[L["path"]] += streets * 6.0
 for deg_ in (22.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5):         # bare earth under and around the shops (no grass indoors)
     sx_, sz_ = P["town"][0] + 27 * math.cos(math.radians(deg_)), P["town"][1] + 27 * math.sin(math.radians(deg_))
     W[L["path"]] += (1 - smoothstep(6.5, 8.5, np.hypot(X - sx_, Z - sz_))) * 12.0
+for q_ in range(4):                                                    # and under the homes, which are enterable too (B212)
+    for deg_ in (16, 30, 45, 60, 74):
+        th_ = math.radians(q_ * 90 + deg_)
+        sx_, sz_ = P["town"][0] + 46.5 * math.cos(th_), P["town"][1] + 46.5 * math.sin(th_)
+        W[L["path"]] += (1 - smoothstep(6.0, 7.5, np.hypot(X - sx_, Z - sz_))) * 12.0
 W[L["meadow"]] += inside * 1.5                                                                   # mown yards and gardens
 W[L["grass"]] *= 1 - inside * 0.5
 # Show grounds: sand arenas; racetrack: a dirt oval with a grass infield.
@@ -823,7 +828,7 @@ for _w, _c in ((5, (112, 96, 70)), (3, (226, 204, 156))):
         _d.line([_uv(x, z) for x, z in rd["pts"]], fill=_c, width=_w, joint="curve")
 _u, _v = _uv(*P["town"])
 _r = 64 / (2 * HALF) * MAP_PX
-_d.ellipse((_u - _r, _v - _r, _u + _r, _v + _r), fill=(196, 186, 170), outline=(96, 84, 70))
+_d.ellipse((_u - _r, _v - _r, _u + _r, _v + _r), fill=(196, 186, 170))        # open town: no outline, it read as a wall
 for _k in ("dressage", "jump", "barrel", "racetrack"):
     _u, _v = _uv(*P[_k])
     _r = (58 if _k == "racetrack" else 30) / (2 * HALF) * MAP_PX

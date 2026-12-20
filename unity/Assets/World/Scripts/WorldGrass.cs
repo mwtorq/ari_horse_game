@@ -7,7 +7,8 @@ namespace World
     /// <summary>
     /// Grows ground cover (the ranch's lawn tufts, tall grass and wildflowers) on world tiles as the player nears
     /// them, from each tile's own ground weights. Done at run time so the app does not carry grass data for
-    /// 36 square kilometers. Tiles stay grown once visited.
+    /// 36 square kilometers. Tiles the player has left are released again and only a few tiles are grown at a
+    /// time, so memory stays flat on a long ride (B233: a 3 GB iPad closed while riding to town).
     /// </summary>
     public class WorldGrass : MonoBehaviour
     {
@@ -16,14 +17,39 @@ namespace World
         public float reach = 180f;               // grow a tile when the camera is this close to its edge
         public int detailRes = 512;              // 1.17 m cells on a 600 m tile
         public float drawDistance = 80f;
+        public float density = 1f;               // Terrain.detailObjectDensity
+        public float countScale = 1f;            // scales the instances per cell
+        public int maxGrown = 4;                 // tiles grown at one time (four meet at a corner)
+        public float releaseMargin = 120f;       // a tile is released when the camera is reach + this far from it
 
-        readonly HashSet<Terrain> grown = new HashSet<Terrain>();
+        readonly List<Terrain> grown = new List<Terrain>();
         Terrain[] tiles;
+
+        // Reused for every tile: fresh arrays per tile were garbage the iOS heap never gave back.
+        static int[,] lawnBuf, tallBuf, bloomBuf;
 
         void Start()
         {
             tiles = GetComponentsInChildren<Terrain>();
+            if (SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize <= 3200)
+            {
+                // 3 GB phones and tablets: coarser cover, drawn nearer, fewer tufts, two tiles at most
+                detailRes = Mathf.Min(detailRes, 256);
+                drawDistance = Mathf.Min(drawDistance, 45f);
+                reach = Mathf.Min(reach, 90f);
+                density = Mathf.Min(density, 0.5f);
+                countScale = Mathf.Min(countScale, 0.5f);
+                maxGrown = Mathf.Min(maxGrown, 2);
+            }
             StartCoroutine(Watch());
+        }
+
+        static float Distance(Terrain t, Vector3 p)
+        {
+            Vector3 o = t.transform.position, s = t.terrainData.size;
+            float dx = Mathf.Max(o.x - p.x, 0f, p.x - (o.x + s.x));
+            float dz = Mathf.Max(o.z - p.z, 0f, p.z - (o.z + s.z));
+            return Mathf.Sqrt(dx * dx + dz * dz);
         }
 
         IEnumerator Watch()
@@ -35,36 +61,69 @@ namespace World
                 if (cam != null && prototypes != null && prototypes.Length > 0)
                 {
                     Vector3 p = cam.transform.position;
+                    // let go of tiles the player has left
+                    for (int i = grown.Count - 1; i >= 0; i--)
+                    {
+                        var g = grown[i];
+                        if (g != null && Distance(g, p) <= reach + releaseMargin) continue;
+                        if (g != null) Release(g);
+                        grown.RemoveAt(i);
+                    }
+                    // grow the nearest tile in reach that is not grown yet, one per pass
+                    Terrain best = null;
+                    float bestD = float.MaxValue;
                     foreach (var t in tiles)
                     {
                         if (t == null || grown.Contains(t)) continue;
-                        Vector3 o = t.transform.position, s = t.terrainData.size;
-                        float dx = Mathf.Max(o.x - p.x, 0f, p.x - (o.x + s.x));
-                        float dz = Mathf.Max(o.z - p.z, 0f, p.z - (o.z + s.z));
-                        if (dx * dx + dz * dz > reach * reach) continue;
-                        Grow(t);
-                        yield return null;            // one tile per frame
+                        float d = Distance(t, p);
+                        if (d <= reach && d < bestD) { best = t; bestD = d; }
+                    }
+                    if (best != null)
+                    {
+                        if (grown.Count >= Mathf.Max(1, maxGrown))
+                        {
+                            // full: swap out the farthest grown tile, but only for a nearer one
+                            int far = 0;
+                            float farD = -1f;
+                            for (int i = 0; i < grown.Count; i++)
+                            {
+                                float d = Distance(grown[i], p);
+                                if (d > farD) { farD = d; far = i; }
+                            }
+                            if (farD > bestD) { Release(grown[far]); grown.RemoveAt(far); }
+                            else best = null;
+                        }
+                        if (best != null)
+                        {
+                            Grow(best);
+                            yield return null;
+                            continue;                     // look again at once: more tiles may be in reach
+                        }
                     }
                 }
                 yield return wait;
             }
         }
 
-        static float Weight(float[,,] a, int r, int c, int k) => k < 0 ? 0f : a[r, c, k];
-
-        /// <summary>Remove grown cover again (the editor uses this after its screenshots).</summary>
-        public static void Clear(Terrain t)
+        /// <summary>Give a tile's ground cover back: no prototypes, no detail maps, nothing drawn.</summary>
+        public static void Release(Terrain t)
         {
-            t.terrainData.detailPrototypes = new DetailPrototype[0];
+            var td = t.terrainData;
+            td.detailPrototypes = new DetailPrototype[0];
+            td.SetDetailResolution(32, 32);
             t.detailObjectDistance = 0f;
         }
 
+        static float Weight(float[,,] a, int r, int c, int k) => k < 0 ? 0f : a[r, c, k];
+
+        /// <summary>Remove grown cover again (the editor uses this after its screenshots).</summary>
+        public static void Clear(Terrain t) => Release(t);
+
         public void Grow(Terrain t)
         {
-            grown.Add(t);
+            if (!grown.Contains(t)) grown.Add(t);
             var td = t.terrainData;
             int ar = td.alphamapResolution;
-            var a = td.GetAlphamaps(0, 0, ar, ar);
             var layers = td.terrainLayers;
             int Find(string n)
             {
@@ -97,12 +156,27 @@ namespace World
             td.detailPrototypes = protos;
 
             int n = detailRes;
-            var lawn = new int[n, n];
-            var tall = new int[n, n];
-            var bloom = new int[n, n];
+            if (lawnBuf == null || lawnBuf.GetLength(0) != n)
+            {
+                lawnBuf = new int[n, n];
+                tallBuf = new int[n, n];
+                bloomBuf = new int[n, n];
+            }
+            int[,] lawn = lawnBuf, tall = tallBuf, bloom = bloomBuf;
+            // The ground weights are read a few rows at a time: the whole map at once is tens of megabytes of floats.
+            const int Strip = 16;
+            float[,,] a = null;
+            int stripY = -1, stripH = 0;
             for (int r = 0; r < n; r++)
             {
-                int ri = Mathf.Min(ar - 1, r * ar / n);
+                int row = Mathf.Min(ar - 1, r * ar / n);
+                if (a == null || row < stripY || row >= stripY + stripH)
+                {
+                    stripY = row;
+                    stripH = Mathf.Min(Strip, ar - row);
+                    a = td.GetAlphamaps(0, stripY, ar, stripH);
+                }
+                int ri = row - stripY;
                 for (int c = 0; c < n; c++)
                 {
                     int ci = Mathf.Min(ar - 1, c * ar / n);
@@ -113,8 +187,8 @@ namespace World
                     uint h = (uint)(r * 73856093) ^ (uint)(c * 19349663) ^ (uint)(t.GetInstanceID() * 83492791);
                     h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15;
                     float rnd = (h & 0xFFFF) / 65535f;
-                    lawn[r, c] = Mathf.RoundToInt(green * (9f + 4f * rnd) * (g + m * 0.6f + 0.2f));
-                    tall[r, c] = Mathf.RoundToInt(green * (m * 7f + f * 2f + g * 1.5f) * (0.6f + 0.8f * rnd));
+                    lawn[r, c] = Mathf.RoundToInt(countScale * green * (9f + 4f * rnd) * (g + m * 0.6f + 0.2f));
+                    tall[r, c] = Mathf.RoundToInt(countScale * green * (m * 7f + f * 2f + g * 1.5f) * (0.6f + 0.8f * rnd));
                     bloom[r, c] = rnd > 0.82f ? Mathf.RoundToInt(green * m * 3f) : 0;
                 }
             }
@@ -122,7 +196,7 @@ namespace World
             if (prototypes.Length > 1) td.SetDetailLayer(0, 0, 1, tall);
             if (prototypes.Length > 2) td.SetDetailLayer(0, 0, 2, bloom);
             t.detailObjectDistance = drawDistance;
-            t.detailObjectDensity = 1f;
+            t.detailObjectDensity = density;
         }
     }
 }

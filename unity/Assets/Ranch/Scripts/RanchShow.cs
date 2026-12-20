@@ -71,9 +71,11 @@ namespace Ranch
             int coins = Mathf.Min(150, score);
             if (rounds > 0) coins /= 4;
             string pay = score > 0 ? RanchWallet.Earn(coins, score / 2) : "";
+            string champ = RanchChampionship.Report("jump", score);
+            if (champ.Length > 0) pay += (pay.Length > 0 ? "\n" : "") + champ;
             RanchStore.Flush();
             banner = (why.Length > 0 ? why + "  " : "") + $"Score {score}: {clean} clean, {rails} rails down.  {ribbon}" + (best && score > 0 ? "  A new best!" : "") + (pay.Length > 0 ? "\n" + pay : "");
-            bannerUntil = Time.time + 9f;
+            bannerUntil = Time.time + 11f;
         }
 
         static Rect StartRect()
@@ -110,7 +112,7 @@ namespace Ranch
                 GUI.color = Color.white;
             }
             if (Time.time < bannerUntil)
-                Shadowed(new Rect(Screen.width * 0.15f, Screen.height * 0.27f, Screen.width * 0.7f, u * 5f), banner);
+                Shadowed(new Rect(Screen.width * 0.15f, Screen.height * 0.27f, Screen.width * 0.7f, u * 7f), banner);
         }
 
         void Shadowed(Rect r, string text)

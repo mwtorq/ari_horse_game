@@ -27,12 +27,15 @@ namespace Ranch
             }
         }
 
-        /// <summary>New profiles start with a little money for treats.</summary>
+        /// <summary>Starting economy for a new profile or new game (backlog B73): 350 coins and 5 XP.</summary>
+        public const int StartCoins = 350, StartXp = 5;
+
         public static void Begin()
         {
             if (RanchStore.GetInt(StartKey, 0) != 0) return;
             RanchStore.SetInt(StartKey, 1);
-            RanchStore.SetInt(CoinsKey, Coins + 50);
+            RanchStore.SetInt(CoinsKey, Coins + StartCoins);
+            RanchStore.SetInt(XpKey, Xp + StartXp);
             RanchStore.Flush();
         }
 
@@ -55,6 +58,19 @@ namespace Ranch
             RanchStore.SetInt(CoinsKey, Coins - coins);
             RanchStore.Flush();
             return true;
+        }
+
+        /// <summary>Gems: the rare currency, won at the town championships (B235).</summary>
+        public static int Gems => RanchStore.GetInt(GemsKey, 0);
+        const string GemsKey = "ranch_gems";
+
+        /// <summary>Adds gems and returns a short "+5 gems" note.</summary>
+        public static string EarnGems(int gems)
+        {
+            if (gems == 0) return "";
+            RanchStore.SetInt(GemsKey, Mathf.Max(0, Gems + gems));
+            RanchStore.Flush();
+            return gems > 0 ? $"+{gems} gem{(gems > 1 ? "s" : "")}" : "";
         }
 
         public static int Count(string item) => RanchStore.GetInt("ranch_inv_" + item, 0);

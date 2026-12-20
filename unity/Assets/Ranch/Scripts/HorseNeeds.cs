@@ -32,8 +32,25 @@ namespace Ranch
         float saveAt;
         string Key(string what) => "ranch_need_" + gameObject.name + "_" + what;
 
+        /// <summary>True once the player has given this horse a name of their own.</summary>
+        public bool Named { get; private set; }
+
+        /// <summary>The player's own name for this horse, kept with the profile.</summary>
+        public void Rename(string name)
+        {
+            name = (name ?? "").Trim();
+            if (name.Length == 0) return;
+            if (name.Length > 18) name = name.Substring(0, 18);
+            displayName = name;
+            Named = true;
+            RanchStore.SetText("ranch_name_" + gameObject.name, name);
+            RanchStore.Flush();
+        }
+
         void Awake()
         {
+            string own = RanchStore.GetText("ranch_name_" + gameObject.name, "");
+            if (own.Length > 0) { displayName = own; Named = true; }
             hunger = RanchStore.GetFloat(Key("hunger"), hunger);
             thirst = RanchStore.GetFloat(Key("thirst"), thirst);
             coat = RanchStore.GetFloat(Key("coat"), coat);

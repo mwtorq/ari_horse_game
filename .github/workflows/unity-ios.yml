@@ -261,10 +261,72 @@ jobs:
           retention-days: 14
           compression-level: 0
 
+      # Release notes for every build (user ask, B211): what was merged since the build that the
+      # download last held. Saved as the run artifact `release-notes` and used as the text of the
+      # download page. Never fails the build.
+      - name: Release notes
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SRC_SHA: ${{ github.sha }}
+          SRC_REF: ${{ github.ref_name }}
+        run: |
+          if [ "$SRC_REF" = "ongoing" ]; then tag=unity-dev-latest; elif [ "$SRC_REF" = "claude/project-thread-1uj8tj" ]; then tag=unity-dev-world; else tag=unity-dev-preview; fi
+          run_url="https://github.com/$GH_REPO/actions/runs/$GITHUB_RUN_ID"
+          old="$(gh api "repos/$GH_REPO/releases/tags/$tag" --jq .body 2>/dev/null || true)"
+          prev="$(printf '%s\n' "$old" | grep -oE 'commit [0-9a-f]{40}' | head -1 | cut -d' ' -f2 || true)"
+          prev_run="$(printf '%s\n' "$old" | grep -oE 'Run [0-9]+' | head -1 | cut -d' ' -f2 || true)"
+          BYTES="$(wc -c < "$IPA" | tr -d ' ')"
+          : > commits.tsv
+          if [ -n "$prev" ] && [ "$prev" != "$SRC_SHA" ]; then
+            gh api "repos/$GH_REPO/compare/$prev...$SRC_SHA" \
+              --jq '.commits[] | [.sha[0:7], (.parents|length|tostring), (.commit.message|split("\n")[0])] | @tsv' > commits.tsv 2>/dev/null || : > commits.tsv
+          fi
+          {
+            echo "# A Horse Chapter dev build, run $GITHUB_RUN_ID"
+            echo
+            echo "- Run: [$GITHUB_RUN_ID]($run_url)"
+            echo "- Branch: \`$SRC_REF\`, commit \`$SRC_SHA\`"
+            echo "- Built: $(date -u +%Y-%m-%dT%H:%MZ)"
+            echo "- IPA: $(( BYTES / 1048576 )) MiB, unsigned, for SideStore"
+            echo
+            if [ -s commits.tsv ]; then
+              echo "## Pull requests merged since the last build${prev_run:+ (run $prev_run)}"
+              echo
+              prs="$(cut -f3 commits.tsv | grep -oE '^Merge pull request #[0-9]+' | grep -oE '[0-9]+$' | sort -n -u || true)"
+              if [ -n "$prs" ]; then
+                for n in $prs; do
+                  t="$(gh api "repos/$GH_REPO/pulls/$n" --jq .title 2>/dev/null || true)"
+                  printf -- '- #%s %s\n' "$n" "${t% \[skip ci\]}"
+                done
+              else
+                echo "- None"
+              fi
+              echo
+              echo "## Commits ($(grep -c . commits.tsv | tr -d ' '))"
+              echo
+              awk -F'\t' '$2 == "1" { printf "- %s %s\n", $1, $3 }' commits.tsv | tail -n 80
+            elif [ -n "$prev" ]; then
+              echo "No changes since the last build${prev_run:+ (run $prev_run)}."
+            else
+              echo "First build for this download; no earlier build to compare with."
+            fi
+          } > release-notes.md
+          cat release-notes.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: release-notes
+          path: release-notes.md
+          if-no-files-found: warn
+          retention-days: 30
+
       # Fixed download addresses (artifact hosts change per run). Only builds of `ongoing` replace the
       # tester's download (unity-dev-latest); builds of any other branch go to unity-dev-preview.
       - name: Publish IPA to a prerelease
-        if: github.event_name == 'push'
+        # A hand-started build of ongoing publishes too (it is the tester's download).
+        if: github.event_name == 'push' || github.ref == 'refs/heads/ongoing'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
@@ -275,6 +337,8 @@ jobs:
           if [ "$SRC_REF" = "ongoing" ]; then tag=unity-dev-latest; title="Unity dev build (latest, ongoing)"; elif [ "$SRC_REF" = "claude/project-thread-1uj8tj" ]; then tag=unity-dev-world; title="Unity dev build (world map preview)"; else tag=unity-dev-preview; title="Unity dev build (branch preview)"; fi
           cp "$IPA" AHorseChapter-dev-unsigned.ipa
           notes="Unsigned SideStore dev build from CI. Not a release. Run $GITHUB_RUN_ID (https://github.com/$GH_REPO/actions/runs/$GITHUB_RUN_ID), branch $SRC_REF, commit $SRC_SHA, built $(date -u +%Y-%m-%dT%H:%MZ)."
+          # The first line above must keep "Run <id>" and "commit <sha>": the next build reads them.
+          if [ -s release-notes.md ]; then notes="$notes"$'\n\n'"$(tail -n +2 release-notes.md | head -c 100000)"; fi
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release edit "$tag" --prerelease --title "$title" --notes "$notes"
           else

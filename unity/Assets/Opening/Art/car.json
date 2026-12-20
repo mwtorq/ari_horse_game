@@ -1,0 +1,101 @@
+{
+ "materials": [
+  {
+   "name": "Car_Body",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "baseMap": "Car_Body_col.png",
+   "normalMap": "",
+   "msMap": "Car_Body_ms.png",
+   "aoMap": "",
+   "smoothness": 1.0,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "Car_Wheel",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "baseMap": "Car_Wheel_col.jpg",
+   "normalMap": "",
+   "msMap": "Car_Wheel_ms.png",
+   "aoMap": "",
+   "smoothness": 1.0,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "Car_Optics",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "baseMap": "Car_Optics_col.jpg",
+   "normalMap": "",
+   "msMap": "",
+   "aoMap": "",
+   "smoothness": 0.85,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "Car_Glass",
+   "color": [
+    0.04,
+    0.05,
+    0.05,
+    0.62
+   ],
+   "baseMap": "",
+   "normalMap": "",
+   "msMap": "",
+   "aoMap": "",
+   "smoothness": 0.95,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": true,
+   "doubleSided": true,
+   "alphaClip": 0.0
+  }
+ ],
+ "wheelRadius": 0.3759,
+ "length": 4.611,
+ "width": 2.068,
+ "height": 1.733,
+ "credit": "Based on \"Generic passenger car pack\" by Comrade1280 (sketchfab.com/comrade1280), CC-BY-4.0"
+}

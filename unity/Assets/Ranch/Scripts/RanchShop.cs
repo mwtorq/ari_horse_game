@@ -16,7 +16,22 @@ namespace Ranch
         static readonly Item Carrots = new Item { id = "treat", name = "Bunch of carrots", what = "3 treats for a horse", price = 12, pack = 3 };
         static readonly Item Treats = new Item { id = "treat", name = "Horse treats", what = "8 treats for a horse", price = 28, pack = 8 };
         static readonly Item Snack = new Item { id = "snack", name = "Trail snack", what = "you walk and run faster for 3 minutes", price = 20, pack = 1 };
+        // Ranch repair supplies (RanchRepairs).
+        static readonly Item Boards = new Item { id = "boards", name = "Fence boards", what = "6 boards for fixing fences, gates and the porch", price = 18, pack = 6 };
+        static readonly Item Nails = new Item { id = "nails", name = "Box of nails", what = "enough for one repair", price = 6, pack = 1 };
+        static readonly Item Paint = new Item { id = "paint", name = "Can of paint", what = "white, red or green: for the fences, barn and house", price = 14, pack = 1 };
+        // Push reel mower (Backlog.Mowing, design point 25 grounds; older asks B64, D1 "mower costs 10 coins").
+        static readonly Item Mower = new Item { id = "mower", name = "Push reel mower", what = "mow the tall grass on the ranch; it grows back in 3 days (keeps)", price = 10, pack = 1 };
+        // Scuba set (backlog B108): RanchWallet.Count("scuba") > 0 lets the swimmer dive (read by the ranch swimming code).
+        static readonly Item Scuba = new Item { id = "scuba", name = "Scuba set", what = "mask, fins and air tank: dive below the surface of the sea (keeps)", price = 400, pack = 1 };
+        // Kitchen garden (Backlog.Garden, design point 12 "plant", backlog B247): seeds and a watering can.
+        static readonly Item CarrotSeeds = new Item { id = "seed_carrot", name = "Carrot seeds", what = "plants one garden bed; 3 watered days to 4 carrots (horse treats)", price = 6, pack = 1 };
+        static readonly Item LettuceSeeds = new Item { id = "seed_lettuce", name = "Lettuce seeds", what = "plants one garden bed; 2 watered days to 6 heads Frank buys", price = 8, pack = 1 };
+        static readonly Item WateringCan = new Item { id = "can", name = "Watering can", what = "waters 6 garden beds; fill it at the pump (keeps)", price = 15, pack = 1 };
         static readonly Item Brush = new Item { id = "brush", name = "Soft body brush", what = "each brushing cleans twice as much (keeps)", price = 60, pack = 1 };
+
+        /// <summary>A shop with its own screen (Backlog.HorseDealer for Rosa's Horse Sales): true when it opened.</summary>
+        public static event System.Func<string, bool> OpenSpecial;
 
         readonly List<Shop> shops = new List<Shop>();
         RanchPlayer player;
@@ -32,8 +47,9 @@ namespace Ranch
         static Item[] ItemsFor(string shop)
         {
             if (shop.Contains("Treat")) return new[] { Treats, Snack };
-            if (shop.Contains("Garden")) return new[] { Carrots };
+            if (shop.Contains("Garden")) return new[] { Carrots, CarrotSeeds, LettuceSeeds, WateringCan };
             if (shop.Contains("Tack")) return new[] { Brush };
+            if (shop.Contains("Equipment")) return new[] { Boards, Nails, Paint, Mower, Scuba };
             return new Item[0];
         }
 
@@ -104,9 +120,10 @@ namespace Ranch
 
             // Coins and level, top center.
             int level = RanchWallet.Level;
+            string gems = RanchWallet.Gems > 0 ? $"     Gems {RanchWallet.Gems}" : "";
             string top = level >= RanchWallet.MaxLevel
-                ? $"Coins {RanchWallet.Coins}     Level {level}"
-                : $"Coins {RanchWallet.Coins}     Level {level}   XP {RanchWallet.Xp - RanchWallet.XpFor(level)}/{RanchWallet.XpFor(level + 1) - RanchWallet.XpFor(level)}";
+                ? $"Coins {RanchWallet.Coins}{gems}     Level {level}"
+                : $"Coins {RanchWallet.Coins}{gems}     Level {level}   XP {RanchWallet.Xp - RanchWallet.XpFor(level)}/{RanchWallet.XpFor(level + 1) - RanchWallet.XpFor(level)}";
             var tr = new Rect(Screen.width * 0.25f, Screen.height * 0.012f, Screen.width * 0.5f, u * 1.7f);
             GUI.color = new Color(0f, 0f, 0f, 0.6f);
             GUI.Label(new Rect(tr.x + 2f, tr.y + 2f, tr.width, tr.height), top, title);
@@ -147,7 +164,7 @@ namespace Ranch
             if (open == null)
             {
                 GUI.color = new Color(1f, 1f, 1f, 0.9f);
-                if (GUI.Button(ShopButtonRect(), "Shop", button)) { open = near; said = ""; tasksOpen = false; if (player != null) player.Did("town"); }
+                if (GUI.Button(ShopButtonRect(), "Shop", button) && !Special(near.name)) { open = near; said = ""; tasksOpen = false; if (player != null) player.Did("town"); }
                 GUI.color = Color.white;
                 return;
             }
@@ -157,6 +174,7 @@ namespace Ranch
             GUI.DrawTexture(p, Texture2D.whiteTexture);
             GUI.color = Color.white;
             float pad = u * 0.9f, row = u * 3.1f, y = p.y + pad;
+            if (open.items.Length > 3) row = Mathf.Min(row, (p.height - pad - u * 2.4f - u * 4.2f) / (open.items.Length * 1.1f));   // room for Close
             GUI.Label(new Rect(p.x, y, p.width, u * 2f), open.name, title);
             y += u * 2.4f;
             if (open.items.Length == 0)
@@ -167,7 +185,7 @@ namespace Ranch
             }
             foreach (var it in open.items)
             {
-                bool owned = it.id == "brush" && RanchWallet.Count("brush") > 0;
+                bool owned = (it.id == "brush" || it.id == "mower" || it.id == "scuba" || it.id == "can") && RanchWallet.Count(it.id) > 0;
                 string have = it.id == "treat" ? $"   (you have {RanchWallet.Count("treat")})" : "";
                 GUI.Label(new Rect(p.x + pad, y, p.width * 0.62f, row), $"{it.name}: {it.what}{have}", label);
                 GUI.enabled = !owned && RanchWallet.Coins >= it.price;
@@ -178,6 +196,14 @@ namespace Ranch
             }
             if (Time.time < saidUntil) GUI.Label(new Rect(p.x, p.yMax - row * 2.3f, p.width, row), said, title);
             if (GUI.Button(new Rect(p.x + p.width * 0.35f, p.yMax - row - pad * 0.5f, p.width * 0.3f, row * 0.85f), "Close", button)) open = null;
+        }
+
+        bool Special(string shop)
+        {
+            if (OpenSpecial == null) return false;
+            foreach (System.Func<string, bool> f in OpenSpecial.GetInvocationList())
+                if (f(shop)) { tasksOpen = false; return true; }
+            return false;
         }
 
         void Buy(Item it)

@@ -143,9 +143,11 @@ namespace Ranch
             bool isBest = best <= 0f || seconds < best;
             if (isBest) RanchStore.SetFloat("ranch_show_" + id + "_best", seconds);
             string pay = RanchWallet.Earn(coins, xp);
+            string champ = RanchChampionship.Report(id, seconds);
+            if (champ.Length > 0) pay += "\n" + champ;
             RanchStore.Flush();
             banner = $"{(kind == Kind.Race ? "Lap" : "Barrel round")}: {seconds:0.0} seconds.  {ribbon}" + (isBest ? "  A new best!" : "") + "\n" + pay;
-            bannerUntil = Time.time + 9f;
+            bannerUntil = Time.time + 11f;
         }
 
         static Rect StartRect()
@@ -191,7 +193,7 @@ namespace Ranch
                 GUI.color = Color.white;
             }
             if (Time.time < bannerUntil)
-                Shadowed(new Rect(Screen.width * 0.15f, Screen.height * 0.27f, Screen.width * 0.7f, u * 5f), banner);
+                Shadowed(new Rect(Screen.width * 0.15f, Screen.height * 0.27f, Screen.width * 0.7f, u * 7f), banner);
         }
 
         void Shadowed(Rect r, string text)

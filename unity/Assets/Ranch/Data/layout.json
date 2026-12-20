@@ -1977,6 +1977,26 @@
    "inBarn": true
   },
   {
+   "model": "WashRack",
+   "kind": "wash",
+   "pos": [
+    0.0,
+    9.9
+   ],
+   "rot": 90.0,
+   "inBarn": true
+  },
+  {
+   "model": "",
+   "kind": "grain",
+   "pos": [
+    3.375,
+    6.95
+   ],
+   "rot": 0.0,
+   "inBarn": true
+  },
+  {
    "model": "",
    "kind": "hay",
    "pos": [
@@ -2003,6 +2023,15 @@
     17.0
    ],
    "rot": 100.0
+  },
+  {
+   "model": "GardenBeds",
+   "kind": "garden",
+   "pos": [
+    -9.31,
+    8.94
+   ],
+   "rot": -27.6
   }
  ]
 }

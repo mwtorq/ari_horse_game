@@ -134,6 +134,7 @@ namespace World.EditorTools
             var file = JsonUtility.FromJson<PropFile>(File.ReadAllText(json));
             if (!AssetDatabase.IsValidFolder(Gen + "/Meshes")) AssetDatabase.CreateFolder(Gen, "Meshes");
             ModelBoxes.Clear();
+            ShopFrames.Clear();
             string boxJson = Path.GetFullPath(Data + "/colliders.json");
             if (File.Exists(boxJson))
                 foreach (var set in JsonUtility.FromJson<BoxFile>(File.ReadAllText(boxJson)).models ?? new BoxSet[0])
@@ -197,6 +198,9 @@ namespace World.EditorTools
                 wm.places = file.mapPlaces ?? new WorldMap.Place[0];
                 Debug.Log($"[World] map: {wm.places.Length} places, texture {(mapTex != null ? mapTex.width : 0)} px");
             }
+
+            try { ProbeShopDoors(); }
+            catch (Exception e) { Debug.LogWarning("[World] door probe failed: " + e.Message); }
 
             // The townsfolk the ranch build placed on the ranch move to their shop doors and the plaza (B158).
             if (file.people != null)
@@ -430,9 +434,50 @@ namespace World.EditorTools
             catch (Exception e) { Debug.LogWarning("[World] farm barn fit failed: " + (e.InnerException ?? e).Message); }
         }
 
+        static readonly List<Transform> ShopFrames = new List<Transform>();
+
+        /// <summary>
+        /// Build-time check that a person (radius 0.3) and a horse (radius 0.45) can walk from the street through each
+        /// shop doorway to the counter: steps along the door axis, finds the ground, and reports anything solid in the
+        /// way with its name and size. Written to the build log (B212: "I can't go in the places in town").
+        /// </summary>
+        static void ProbeShopDoors()
+        {
+            Physics.SyncTransforms();
+            foreach (var t in ShopFrames)
+            {
+                if (t == null) continue;
+                foreach (float radius in new[] { 0.3f, 0.45f })
+                {
+                    var sb = new System.Text.StringBuilder();
+                    string block = null;
+                    float lastGround = float.NaN, maxStep = 0f;
+                    for (float z = 10f; z >= 2.9f; z -= 0.25f)
+                    {
+                        Vector3 p = t.TransformPoint(new Vector3(0f, 0f, z));
+                        float ground = float.NaN;
+                        foreach (var h in Physics.RaycastAll(p + Vector3.up * 2.2f, Vector3.down, 6f, ~0, QueryTriggerInteraction.Ignore))
+                            if (float.IsNaN(ground) || h.point.y > ground) ground = h.point.y;
+                        if (float.IsNaN(ground)) { sb.Append($" z{z:F1}:none"); continue; }
+                        if (!float.IsNaN(lastGround)) maxStep = Mathf.Max(maxStep, ground - lastGround);
+                        lastGround = ground;
+                        if (Mathf.Abs(z % 1f) < 0.01f) sb.Append($" z{z:F0}:{ground - t.position.y:F2}");
+                        var hits = Physics.OverlapCapsule(new Vector3(p.x, ground + 0.40f + radius, p.z),
+                            new Vector3(p.x, ground + 1.70f - radius, p.z), radius, ~0, QueryTriggerInteraction.Ignore);
+                        if (hits.Length > 0 && block == null)
+                            block = $"z {z:F2}: " + string.Join("; ", hits.Take(4).Select(c =>
+                                $"{c.name} ({c.GetType().Name}) size {c.bounds.size.x:F2} x {c.bounds.size.y:F2} x {c.bounds.size.z:F2} at height {c.bounds.min.y - ground:F2}..{c.bounds.max.y - ground:F2}"));
+                    }
+                    Debug.Log($"[World] door probe {t.root.name}/{t.parent?.name} r{radius:F2}: {(block == null ? "CLEAR" : "BLOCKED at " + block)}; biggest step up {maxStep:F2}; ground{sb}");
+                }
+            }
+            ShopFrames.Clear();
+        }
+
         static void AddColliders(GameObject inst, int kind, string model)
         {
             if (kind <= 0) return;
+            if (ModelBoxes.ContainsKey(model)) kind = 5;      // every model with its own collider boxes is enterable (homes, B212)
             if (kind == 5)
             {
                 // Enterable building: wall, floor, counter and shelf boxes written by build_town_art.py, in the
@@ -443,6 +488,7 @@ namespace World.EditorTools
                     Debug.LogWarning("[World] no collider boxes for '" + model + "'; left without colliders");
                     return;
                 }
+                ShopFrames.Add(first.transform);
                 for (int i = 0; i + 5 < b.Length; i += 6)
                 {
                     var box = first.gameObject.AddComponent<BoxCollider>();
@@ -455,7 +501,7 @@ namespace World.EditorTools
                 var lamp = lampGo.AddComponent<Light>();
                 lamp.type = LightType.Point;
                 lamp.color = new Color(1f, 0.86f, 0.62f);
-                lamp.intensity = 3f;                 // lit per pixel once URP additional lights are on (ranch thread)
+                lamp.intensity = model.StartsWith("Shop_") ? 3f : 2.2f;                 // lit per pixel once URP additional lights are on (ranch thread)
                 lamp.range = 9f;
                 lamp.shadows = LightShadows.None;
                 return;
