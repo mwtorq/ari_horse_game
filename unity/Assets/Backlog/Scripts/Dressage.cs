@@ -44,8 +44,19 @@ namespace Backlog
             p.gameObject.AddComponent<Dressage>().player = p;
         }
 
-        void Awake() { RanchPlayer.ExtraOver += Over; }
-        void OnDestroy() { RanchPlayer.ExtraOver -= Over; Clear(); }
+        void Awake() { Instance = this; RanchPlayer.ExtraOver += Over; }
+        void OnDestroy() { if (Instance == this) Instance = null; RanchPlayer.ExtraOver -= Over; Clear(); }
+
+        /// <summary>The rider's dressage state, read by DressageShow (B311) to mark a test.</summary>
+        public static Dressage Instance { get; private set; }
+        public bool On => on;
+        public bool Collected => collected;
+        /// <summary>"Piaffe", "Passage", "PirouetteLeft", "PirouetteRight" or "None".</summary>
+        public string MoveName => move.ToString();
+        /// <summary>Seconds the current piaffe or passage has been held.</summary>
+        public float Held => held;
+        /// <summary>A pirouette was finished ("PirouetteLeft" or "PirouetteRight").</summary>
+        public static event System.Action<string> PirouetteDone;
 
         bool Active => player != null && player.Riding && player.Mount != null && !player.Mount.Swimming;
 
@@ -77,6 +88,7 @@ namespace Backlog
                     if (turned >= 360f)
                     {
                         Reward("Full pirouette!", 2);
+                        PirouetteDone?.Invoke(move.ToString());
                         move = Move.None;
                     }
                     break;

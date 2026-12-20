@@ -11,11 +11,15 @@ namespace Backlog
     /// an empty bed, Plant; beside a planted bed, Water once a game day. Each morning after a watered day the crop
     /// grows a stage: carrots are ready after 3 watered days (4 horse treats), lettuce after 2 (6 heads that Frank,
     /// the gardener in town, buys for 5 coins each). An unwatered bed waits; nothing dies. Kept per profile.
+    /// Extras from the garden center (design point 12; backlog B314): a rake (keeps) to rake an empty bed before
+    /// planting (+1 of its crop), plant nutrients (+2), a fast-grow elixir (the crop grows a stage at once) and a
+    /// bigger-plant elixir (twice the crop, and the plants stand a quarter taller).
     /// Needs no scene-build step for the game logic: it adds itself to the player when the ranch scene loads.
     /// </summary>
     public class Garden : MonoBehaviour
     {
         public const string CarrotSeeds = "seed_carrot", LettuceSeeds = "seed_lettuce", Can = "can", Lettuce = "lettuce";
+        public const string Rake = "rake", Nutrients = "nutrients", FastGrow = "fastgrow", BigGrow = "biggrow";
         public const int CanHolds = 6, LettucePrice = 5, CarrotTreats = 4, LettuceHeads = 6;
         const string WaterKey = "garden_can_water";
         const float Reach = 0.95f;
@@ -34,6 +38,11 @@ namespace Backlog
             public int wet { get => RanchStore.GetInt(K("wet"), 0); set => RanchStore.SetInt(K("wet"), value); }
             public int seen { get => RanchStore.GetInt(K("seen"), 0); set => RanchStore.SetInt(K("seen"), value); }
             public bool Ready => crop != Crop.None && stage >= 3;
+            public bool raked { get => RanchStore.GetInt(K("raked"), 0) == 1; set => RanchStore.SetInt(K("raked"), value ? 1 : 0); }
+            public bool fed { get => RanchStore.GetInt(K("fed"), 0) == 1; set => RanchStore.SetInt(K("fed"), value ? 1 : 0); }
+            public bool big { get => RanchStore.GetInt(K("big"), 0) == 1; set => RanchStore.SetInt(K("big"), value ? 1 : 0); }
+            /// <summary>The harvest: the crop's base count, +1 raked, +2 fed, twice that with the bigger-plant elixir.</summary>
+            public int Yield(int basic) => (basic + (raked ? 1 : 0) + (fed ? 2 : 0)) * (big ? 2 : 1);
         }
 
         RanchPlayer player;
@@ -113,7 +122,7 @@ namespace Backlog
             if (b.lettuce != null) b.lettuce.SetActive(crop == Crop.Lettuce);
             var go = crop == Crop.Carrot ? b.carrots : crop == Crop.Lettuce ? b.lettuce : null;
             if (go == null) return;
-            float s = StageScale[Mathf.Clamp(b.stage, 0, 3)];
+            float s = StageScale[Mathf.Clamp(b.stage, 0, 3)] * (b.big ? 1.25f : 1f);
             go.transform.localScale = new Vector3(s, s * (b.stage == 0 ? 0.7f : 1f), s);
         }
 
@@ -145,16 +154,49 @@ namespace Backlog
         void Harvest(Bed b)
         {
             string got;
-            if (b.crop == Crop.Carrot) { RanchWallet.Add("treat", CarrotTreats); got = $"{CarrotTreats} carrots (horse treats)"; }
-            else { RanchWallet.Add(Lettuce, LettuceHeads); got = $"{LettuceHeads} heads of lettuce (Frank in town buys them)"; }
+            int carrots = b.Yield(CarrotTreats), heads = b.Yield(LettuceHeads);
+            if (b.crop == Crop.Carrot) { RanchWallet.Add("treat", carrots); got = $"{carrots} carrots (horse treats)"; }
+            else { RanchWallet.Add(Lettuce, heads); got = $"{heads} heads of lettuce (Frank in town buys them)"; }
             b.crop = Crop.None;
             b.stage = 0;
             b.wet = 0;
+            b.raked = b.fed = b.big = false;
             string xp = RanchWallet.Earn(0, 3);
             RanchStore.Flush();
             Show(b);
             if (player != null) player.Did("harvest");
             Say("Picked " + got + ".  " + xp);
+        }
+
+        void RakeBed(Bed b)
+        {
+            b.raked = true;
+            RanchStore.Flush();
+            Say("Raked smooth and crumbly: this bed will give one more of its crop.");
+        }
+
+        /// <summary>Nutrients and elixirs for a planted bed that is still growing (B314), in slots 1 and 2.</summary>
+        void ExtraButtons(Bed b)
+        {
+            int col = 1;
+            int n = RanchWallet.Count(Nutrients), f = RanchWallet.Count(FastGrow), g = RanchWallet.Count(BigGrow);
+            if (n > 0 && !b.fed && GUI.Button(Slot(col++), $"Nutrients ({n})\n+2 crop", button))
+            {
+                RanchWallet.Add(Nutrients, -1); b.fed = true; RanchStore.Flush();
+                Say("Fed the bed: two more of its crop at harvest.");
+                return;
+            }
+            if (col <= 2 && f > 0 && GUI.Button(Slot(col++), $"Fast-grow ({f})\ngrows a stage now", button))
+            {
+                RanchWallet.Add(FastGrow, -1); b.stage = Mathf.Min(3, b.stage + 1); RanchStore.Flush(); Show(b);
+                Say(b.Ready ? "It shoots up: ready to harvest!" : "It shoots up a stage.");
+                return;
+            }
+            if (col <= 2 && g > 0 && !b.big && GUI.Button(Slot(col), $"Bigger-plant ({g})\ntwice the crop", button))
+            {
+                RanchWallet.Add(BigGrow, -1); b.big = true; RanchStore.Flush(); Show(b);
+                Say("The plants fill out: twice the crop at harvest.");
+            }
         }
 
         void FillCan()
@@ -211,7 +253,7 @@ namespace Backlog
         bool Over(Vector2 gui)
         {
             if (near == null && nearPump == null && !nearFrank) return false;
-            return Slot(0).Contains(gui) || (near != null && Slot(1).Contains(gui));
+            return Slot(0).Contains(gui) || (near != null && (Slot(1).Contains(gui) || Slot(2).Contains(gui)));
         }
 
         void OnGUI()
@@ -251,14 +293,22 @@ namespace Backlog
             if (crop == Crop.None)
             {
                 int c = RanchWallet.Count(CarrotSeeds), l = RanchWallet.Count(LettuceSeeds);
-                if (c + l == 0) { GUI.enabled = false; GUI.Button(Slot(0), "Empty bed\nbuy seeds in town", button); GUI.enabled = true; return; }
+                bool canRake = RanchWallet.Count(Rake) > 0 && !b.raked;
+                if (c + l == 0)
+                {
+                    GUI.enabled = false; GUI.Button(Slot(0), "Empty bed\nbuy seeds in town", button); GUI.enabled = true;
+                    if (canRake && GUI.Button(Slot(1), "Rake bed\n(+1 crop)", button)) RakeBed(b);
+                    return;
+                }
                 int col = 0;
+                if (canRake && GUI.Button(Slot(col++), "Rake bed\n(+1 crop)", button)) { RakeBed(b); return; }
                 if (c > 0 && GUI.Button(Slot(col++), $"Plant carrots\n({c} packet{(c == 1 ? "" : "s")})", button)) Plant(b, Crop.Carrot);
                 if (l > 0 && GUI.Button(Slot(col), $"Plant lettuce\n({l} packet{(l == 1 ? "" : "s")})", button)) Plant(b, Crop.Lettuce);
                 return;
             }
             string name = crop == Crop.Carrot ? "carrots" : "lettuce";
             if (b.Ready) { if (GUI.Button(Slot(0), "Harvest " + name, button)) Harvest(b); return; }
+            ExtraButtons(b);
             int left = 3 - b.stage;
             string grow = $"{(crop == Crop.Carrot ? "Carrots" : "Lettuce")}: {left} more day{(left == 1 ? "" : "s")}";
             if (b.wet == Day)
