@@ -10,7 +10,7 @@ namespace People.EditorTools
         const string ArtRoot = "Assets/People/Art/";
 
         // Bump when these rules change so a cached Library reimports the people art.
-        public override uint GetVersion() => 4;
+        public override uint GetVersion() => 5;
 
         void OnPreprocessTexture()
         {
@@ -69,7 +69,7 @@ namespace People.EditorTools
             string file = Path.GetFileNameWithoutExtension(assetPath);
             // The walk clips carry their forward travel on the root. Baking it into the pose made people stride ahead
             // and snap back every cycle; left as root motion it is dropped (applyRootMotion is off) and PersonWander moves them.
-            bool travels = file.EndsWith("_Walk");
+            bool travels = file.Contains("_Walk");   // _Walk, _Walk2 (stroll), _Walk3 (brisk)
             bool feet = assetPath.Contains("/Animations/");   // the shared MH_/RB_ idle, walk and talk clips
             // Art/Before/ holds the Dec 19 clips with the Dec 19 settings, only for the before/after stills (PeopleShots).
             foreach (var c in clips)
