@@ -463,8 +463,23 @@ namespace World.EditorTools
             m.SetVector("_WorldRect", new Vector4(-meta.half, -meta.half, 2 * meta.half, 0));
             AssetDatabase.CreateAsset(m, Gen + "/Materials/WorldWater.mat");
 
-            // The open sea lies west and north-west; the quad runs out past the map edge to the horizon.
-            float x0 = -16000f, x1 = -700f, z0 = -16000f, z1 = 16000f;
+            // The open sea lies west and north-west; the quad runs out past the map edge to the horizon. Its east
+            // edge comes from the ground itself: 150 m past the easternmost point that lies below sea level. A fixed
+            // edge (x = -700) left a 150 m strip of sea bed at the beach dry after the coast was moved in (B292).
+            // Over land the shader draws nothing (depth 0), so the extra reach costs nothing to the eye.
+            float eastWet = -700f;
+            if (hq != null)
+            {
+                float step = 2f * meta.half / (N - 1);
+                ushort sea = (ushort)Mathf.Clamp(Mathf.FloorToInt((meta.seaLevel - meta.floor) / meta.heightScale * 65535f), 0, 65535);
+                int col = -1;
+                for (int r = 0; r < N; r++)
+                    for (int c = N - 1; c > col; c--)
+                        if (hq[r * N + c] < sea) { col = c; break; }
+                if (col >= 0) eastWet = -meta.half + col * step;
+                Debug.Log($"[World] sea: easternmost ground below sea level at x = {eastWet:F0}, surface drawn to x = {eastWet + 150f:F0}");
+            }
+            float x0 = -16000f, x1 = Mathf.Max(-700f, eastWet + 150f), z0 = -16000f, z1 = 16000f;
             var mesh = new Mesh { name = "Sea" };
             int n = 16;
             var v = new List<Vector3>();
