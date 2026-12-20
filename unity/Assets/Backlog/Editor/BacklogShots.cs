@@ -49,6 +49,8 @@ namespace Backlog.EditorTools
             MerHorseShots(dir, render);
             try { FoalShots.Shots(dir, render); }                       // B310
             catch (Exception e) { Debug.LogWarning("[Backlog] foal shots failed: " + e); }
+            try { PassageShots.Shots(dir, render); }                    // B315
+            catch (Exception e) { Debug.LogWarning("[Backlog] passage shots failed: " + e); }
             try { Trailer.EditorTools.TrailerShots.Shots(dir, render); } // B313
             catch (Exception e) { Debug.LogWarning("[Backlog] trailer shots failed: " + e); }
             try { BarnGearShots.Shots(dir, render); }                   // B260-B266

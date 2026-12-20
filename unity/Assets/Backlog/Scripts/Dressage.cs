@@ -11,7 +11,8 @@ namespace Backlog
     /// Collected makes the walk, trot and canter shorter and slower without changing the gait. Holding piaffe or
     /// passage for six seconds, or finishing a pirouette, gives XP and counts toward the "dressage" daily task.
     /// The moves reuse the horse's trot and canter clips at a changed tempo and ground speed (RanchHorse hooks
-    /// paceOverride, animPace, animRate, spin); there is no raised-leg piaffe clip yet.
+    /// paceOverride, animPace, animRate, spin); PassageLift (B315) raises the legs in the air for passage and
+    /// piaffe (and a little in a collected trot). Pressing Dressage starts a passage straight away.
     /// Adds itself to the player when the ranch scene loads.
     /// </summary>
     public class Dressage : MonoBehaviour
@@ -69,6 +70,8 @@ namespace Backlog
             if (!on) { Release(horse); return; }
 
             var g = horse.gaitSpeeds;
+            Lift(horse, move == Move.Passage ? 1f : move == Move.Piaffe ? 0.85f
+                : collected && horse.Gait == 2 && move == Move.None ? 0.35f : 0f);
             horse.noSprint = true;
             switch (move)
             {
@@ -136,9 +139,17 @@ namespace Backlog
             credited = false;
         }
 
+        static void Lift(RanchHorse h, float amount)
+        {
+            var l = h.GetComponent<PassageLift>();
+            if (l == null) { if (amount <= 0f) return; l = h.gameObject.AddComponent<PassageLift>(); }
+            l.target = amount;
+        }
+
         static void Release(RanchHorse h)
         {
             if (h == null) return;
+            Lift(h, 0f);
             h.paceOverride = -1f;
             h.animPace = -1f;
             h.animRate = 1f;
@@ -185,6 +196,7 @@ namespace Backlog
             {
                 on = !on;
                 move = Move.None;
+                if (on) Begin(Move.Passage);          // the button itself shows a passage (user, Dec 20)
                 if (!on) { collected = false; Release(horse); }
             }
             if (on)

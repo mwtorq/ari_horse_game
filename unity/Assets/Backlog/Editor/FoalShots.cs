@@ -53,13 +53,13 @@ namespace Backlog.EditorTools
             }
         }
 
-        static Vector3 Ground(Vector3 p)
+        internal static Vector3 Ground(Vector3 p)
         {
             if (Physics.Raycast(p + Vector3.up * 5f, Vector3.down, out var hit, 12f)) p.y = hit.point.y;
             return p;
         }
 
-        static GameObject Copy(RanchHorse src, Vector3 at, Quaternion rot, float size)
+        internal static GameObject Copy(RanchHorse src, Vector3 at, Quaternion rot, float size)
         {
             var go = UnityEngine.Object.Instantiate(src.gameObject, at, rot);
             go.name = "FoalShotCopy";
