@@ -96,7 +96,8 @@ namespace Backlog
                 if (Mathf.Abs(hit.point.y - floor) > 1.5f) return false;
                 spot.y = hit.point.y;
             }
-            return !Physics.CheckCapsule(spot + Vector3.up * 0.6f, spot + Vector3.up * 1.6f, 0.9f, ~0, QueryTriggerInteraction.Ignore);
+            // Room for a horse: a capsule from 0.45 m up (clear of the street itself) to head height.
+            return !Physics.CheckCapsule(spot + Vector3.up * 1.05f, spot + Vector3.up * 1.7f, 0.6f, ~0, QueryTriggerInteraction.Ignore);
         }
 
         void SpawnAll()
