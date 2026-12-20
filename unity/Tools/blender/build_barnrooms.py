@@ -805,7 +805,7 @@ spec("br_soiled", base="Textures/hay_diff.jpg", color=(0.36, 0.28, 0.16), smooth
 spec("martingale_tack", base="Textures/br_leather_diff.jpg", normal="Textures/br_leather_nor.jpg", color=(0.42, 0.27, 0.17), smooth_=0.35, cull="off")
 spec("martingale_tack_ring", color=(0.7, 0.7, 0.68), smooth_=0.6, metal=0.8, cull="off")
 # Tack sold at Gary's (Backlog/Editor/RanchSceneBuilder.Tack.cs fits them to each horse).
-spec("tack_english_leather", base="Textures/br_leather_diff.jpg", normal="Textures/br_leather_nor.jpg", color=(0.3, 0.17, 0.1), smooth_=0.42, cull="off")
+spec("tack_english_leather", base="Textures/br_leather_diff.jpg", normal="Textures/br_leather_nor.jpg", color=(0.8, 0.52, 0.34), smooth_=0.42, cull="off")
 spec("tack_english_black", base="Textures/br_leather_diff.jpg", normal="Textures/br_leather_nor.jpg", color=(0.09, 0.075, 0.065), smooth_=0.4, cull="off")
 spec("tack_iron", color=(0.78, 0.78, 0.76), smooth_=0.7, metal=0.9, cull="off")
 spec("tack_pad_white", base="Textures/br_hessian_diff.jpg", color=(1.25, 1.25, 1.2), smooth_=0.08, cull="off")

@@ -147,13 +147,13 @@ namespace Ranch.EditorTools
                     if (set[i] != null) AssetDatabase.CreateAsset(set[i], $"{Gen}/Tack_{n}_{set[i].name}.asset");
                 tackSets[key] = set;
             }
-            // set: 0 English saddle (leather, irons), 1 pad, 2 English bridle extras (browband, noseband), 3 halter
+            // set: 0 English saddle (leather, irons), 1 pad, 2 English bridle extras (browband, noseband), 3 halter, 4 English bridle
             if (set[0] != null) AddSkinned(coat, "Tack_SaddleEnglish", set[0], mats["tack_english_leather"], mats["tack_iron"]);
             if (set[1] != null)
                 foreach (var c in new[] { "white", "navy", "burgundy" })
                     AddSkinned(coat, "Tack_Pad_" + c, set[1], mats["tack_pad_" + c]);
             // The English bridle: the bridle's own straps in black leather, plus the browband and noseband.
-            var eng = AddSkinned(coat, "Tack_BridleEnglish", bridle.sharedMesh, Enumerable.Repeat(mats["tack_english_black"], bridle.sharedMaterials.Length).ToArray());
+            var eng = AddSkinned(coat, "Tack_BridleEnglish", set.Length > 4 && set[4] != null ? set[4] : bridle.sharedMesh, Enumerable.Repeat(mats["tack_english_black"], bridle.sharedMaterials.Length).ToArray());
             var esmr = eng.GetComponent<SkinnedMeshRenderer>();
             esmr.bones = bridle.bones;
             esmr.rootBone = bridle.rootBone;
@@ -351,7 +351,7 @@ namespace Ranch.EditorTools
             var uv = new List<Vector2>();
             var leather = new List<int>();
             var iron = new List<int>();
-            const float SeatHalf = 0.13f, FlapEnd = 0.47f;
+            const float SeatHalf = 0.13f, FlapEnd = 0.56f;
             Func<float, float> zb = sa =>
             {
                 float back = mid - 0.23f;
@@ -467,7 +467,7 @@ namespace Ranch.EditorTools
                 var nn = nose.Select(p => (p - nc).normalized).ToList();
                 Ribbon(bv, buv, bt, nose, nn, 0.032f, 0.007f, true);                                  // cavesson noseband
             }
-            var brow = RingAround(c, poll + axis * headLen * 0.12f, axis, 0.3f, 0.008f, out var brc, out _, out _);
+            var brow = RingAround(c, poll + axis * headLen * 0.17f, axis, 0.3f, 0.008f, out var brc, out _, out _);
             if (brow != null)
             {
                 var arc = brow.Where(p => Vector3.Dot((p - brc).normalized, face) > 0.15f).ToList();
@@ -499,8 +499,8 @@ namespace Ranch.EditorTools
             var hv = new List<Vector3>();
             var huv = new List<Vector2>();
             var ht = new List<int>();
-            var crown = RingAround(c, poll - axis * 0.02f + Vector3.back * 0.02f, axis, 0.3f, 0.01f, out var cc, out _, out var cw2);
-            var hnose = RingAround(c, poll + axis * headLen * 0.55f, axis, 0.3f, 0.011f, out var hc, out _, out var hw);
+            var crown = RingAround(c, poll + axis * headLen * 0.2f, axis, 0.3f, 0.01f, out var cc, out _, out _);
+            var hnose = RingAround(c, poll + axis * headLen * 0.58f, axis, 0.3f, 0.011f, out var hc, out _, out _);
             if (crown != null && hnose != null)
             {
                 Ribbon(hv, huv, ht, crown, crown.Select(p => (p - cc).normalized).ToList(), 0.016f, 0.012f, true);
@@ -516,7 +516,32 @@ namespace Ranch.EditorTools
                 SkinToCoat(coat, c, cw, bind, W, hv, out var hvv, out var hww);
                 halterMesh = NewMesh("Halter", coat, hvv, hww, huv, ht);
             }
-            return new[] { saddleMesh, padMesh, bandsMesh, halterMesh };
+            // ---- English bridle: the model's bridle without the Western one-ear loop (triangles standing up above
+            // the top of the skull, behind the ears).
+            Mesh engBridle = null;
+            var skull = c.Where(p => Mathf.Abs(Vector3.Dot(p - (poll + axis * headLen * 0.2f), axis)) < 0.025f && Mathf.Abs(p.x - muzzle.x) < 0.04f).ToArray();
+            if (skull.Length > 0)
+            {
+                float skullTop = skull.Max(p => p.y) + 0.035f;
+                engBridle = UnityEngine.Object.Instantiate(bridle.sharedMesh);
+                engBridle.name = "BridleEnglish";
+                int dropped = 0;
+                for (int sm = 0; sm < engBridle.subMeshCount; sm++)
+                {
+                    var tri = engBridle.GetTriangles(sm);
+                    var keep = new List<int>(tri.Length);
+                    for (int i = 0; i + 2 < tri.Length; i += 3)
+                    {
+                        bool high = b[tri[i]].y > skullTop && b[tri[i + 1]].y > skullTop && b[tri[i + 2]].y > skullTop;
+                        if (high) { dropped++; continue; }
+                        keep.Add(tri[i]); keep.Add(tri[i + 1]); keep.Add(tri[i + 2]);
+                    }
+                    engBridle.SetTriangles(keep, sm);
+                }
+                Debug.Log($"[Backlog] English bridle: dropped {dropped} ear-loop triangles above the skull");
+            }
+            if (halterMesh == null) Debug.LogWarning("[Backlog] halter: head rings not found");
+            return new[] { saddleMesh, padMesh, bandsMesh, halterMesh, engBridle };
         }
     }
 }
