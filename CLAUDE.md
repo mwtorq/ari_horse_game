@@ -50,3 +50,4 @@ Also read [`docs/world-map-guide.md`](docs/world-map-guide.md) (world layout and
 - `main` is the default branch. **`ongoing` is the working branch** (restored Dec 19, 2026): open every feature PR from its own branch into `ongoing`, then the user merges `ongoing` into `main`. There is no `dev`. The user merges.
 - Protection: `main` requires a PR for every change, with no force-push or deletion. `ongoing` blocks force-push and deletion, so update it only with fast-forwards or merges.
 - Keep exclusive files per work track; don't fight another stream's files.
+- **Keep `README.md` up to date** (user rule, Dec 20, 2026): every PR that adds or changes a player-facing feature also updates the README's "The game" and "What's in the game" sections (and the 42-point status table when a design point moves) in the same PR. Mark unmerged work as in progress, and refresh the screenshots when the look changes noticeably.
