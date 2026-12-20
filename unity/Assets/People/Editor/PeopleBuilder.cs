@@ -26,7 +26,7 @@ namespace People.EditorTools
     public static class PeopleBuilder
     {
         public const string Root = "Assets/People";
-        const string Art = Root + "/Art";
+        public const string Art = Root + "/Art";
         const string Gen = Root + "/Generated";
         public const string PrefabDir = Root + "/Prefabs";
 

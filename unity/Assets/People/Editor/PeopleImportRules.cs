@@ -55,7 +55,7 @@ namespace People.EditorTools
             bool mer = file.StartsWith("Mer_");
             mi.animationType = mer ? ModelImporterAnimationType.Generic : ModelImporterAnimationType.Human;
             mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
-            bool hasClips = mer || file.StartsWith("Rider_") || file.StartsWith("Townsfolk_") || assetPath.Contains("/Animations/");
+            bool hasClips = mer || file.StartsWith("Rider_") || file.StartsWith("Townsfolk_") || assetPath.Contains("/Animations/") || assetPath.Contains("/Before/");
             mi.importAnimation = hasClips;
             mi.resampleCurves = true;
             mi.animationCompression = ModelImporterAnimationCompression.Optimal;
@@ -71,6 +71,7 @@ namespace People.EditorTools
             // and snap back every cycle; left as root motion it is dropped (applyRootMotion is off) and PersonWander moves them.
             bool travels = file.EndsWith("_Walk");
             bool feet = assetPath.Contains("/Animations/");   // the shared MH_/RB_ idle, walk and talk clips
+            // Art/Before/ holds the Dec 19 clips with the Dec 19 settings, only for the before/after stills (PeopleShots).
             foreach (var c in clips)
             {
                 // Blender takes arrive as "Rider|Rider|Idle"; keep the last part
