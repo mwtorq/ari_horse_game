@@ -46,16 +46,16 @@ namespace Opening
             switch (m)
             {
                 case Mood.Calm: want[Smile] = 12f; break;
-                case Mood.Nostalgic: want[Smile] = 35f; want[Brows] = 18f; break;
+                case Mood.Nostalgic: want[Smile] = 50f; want[Brows] = 18f; break;
                 case Mood.Curious: want[Brows] = 28f; want[Smile] = 10f; break;
                 case Mood.Worried: want[Brows] = 55f; want[Sad] = 18f; break;
                 case Mood.Shock: want[Surprise] = 62f; want[Brows] = 40f; break;
                 case Mood.Sad: want[Sad] = 62f; want[Brows] = 38f; break;
                 case Mood.Cry: want[Cry] = 55f; want[Sad] = 40f; want[Closed] = 38f; break;
                 case Mood.Moved: want[Sad] = 28f; want[Smile] = 30f; want[Brows] = 32f; break;
-                case Mood.Amazed: want[Surprise] = 40f; want[Smile] = 28f; want[Brows] = 15f; break;
-                case Mood.Smile: want[Smile] = 55f; break;
-                case Mood.Resolve: want[Smile] = 40f; want[Brows] = 8f; break;
+                case Mood.Amazed: want[Surprise] = 65f; want[Smile] = 45f; want[Brows] = 30f; want[Mouth] = 12f; break;
+                case Mood.Smile: want[Smile] = 85f; want[Brows] = 10f; break;
+                case Mood.Resolve: want[Smile] = 55f; want[Brows] = 8f; break;
             }
             ease = Mathf.Max(0.01f, secs);
             if (secs <= 0f) System.Array.Copy(want, now, now.Length);
