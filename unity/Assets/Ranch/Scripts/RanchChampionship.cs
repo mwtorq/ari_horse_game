@@ -10,14 +10,44 @@ namespace Ranch
     /// championship entry; the three rival riders' results are fixed per championship. Placing pays once per
     /// championship (a better place later pays the difference): 1st 250 coins and 5 gems, 2nd 100 coins and
     /// 1 gem, 3rd 40 coins. The schedule is worked out from a per-profile seed, so nothing but the seed and the
-    /// best place reached is saved. Dressage joins the rotation once a dressage show exists.
+    /// best place reached is saved. The dressage test at the Dressage Arena (Backlog.DressageShow, B311) joined
+    /// the rotation later: profiles that already had a schedule keep their announced championships, and
+    /// dressage enters from the one after (key ranch_champ_dressage_from).
     /// Sits on the player (added by the scene builder).
     /// </summary>
     public class RanchChampionship : MonoBehaviour
     {
         public const float OpenHours = 6f;
         const float BoardReach = 7f;
-        static readonly string[] Venues = { "jump", "race", "barrel" };
+        static readonly string[] Venues3 = { "jump", "race", "barrel" };
+        static readonly string[] Venues4 = { "jump", "race", "barrel", "dressage" };
+
+        /// <summary>Index of the first championship that can be dressage. Set once per profile: new profiles get
+        /// it from the start, older ones from the championship after the one already announced.</summary>
+        static int DressageFrom
+        {
+            get
+            {
+                int f = RanchStore.GetInt("ranch_champ_dressage_from", -1);
+                if (f >= 0) return f;
+                bool had = RanchStore.GetInt("ranch_champ_seed", 0) != 0;
+                f = 0;
+                if (had)
+                {
+                    // Walk the old three-venue schedule to the one open now or next, and keep it and the one after.
+                    int d = Today; float h = Hour;
+                    var old = new System.Collections.Generic.List<Event>();
+                    for (int i = 0; i < 100000; i++)
+                    {
+                        var e = Make(i, old, Venues3);
+                        old.Add(e);
+                        if (!e.Over(d, h)) { f = i + 1; break; }
+                    }
+                }
+                RanchStore.SetInt("ranch_champ_dressage_from", f);
+                return f;
+            }
+        }
         static readonly string[] Rivals = { "Heather", "Arianna", "Liz", "Willow" };
         static readonly int[] PrizeCoins = { 250, 100, 40, 0 };
         static readonly int[] PrizeGems = { 5, 1, 0, 0 };
@@ -69,19 +99,29 @@ namespace Ranch
 
         public static Event Get(int index)
         {
+            int first = DressageFrom;                 // before Seed, which makes a seed for a new profile
             int seed = Seed;
             if (seed != cacheSeed) { cache.Clear(); cacheSeed = seed; }
+            if (cache.Count == 0) dressageFirst = first;
             while (cache.Count <= index)
             {
                 int i = cache.Count;
-                int day = i == 0 ? 2 + (int)(Hash(seed, 0, 1) % 2u)                      // the first one on day 2 or 3
-                                 : cache[i - 1].day + 2 + (int)(Hash(seed, i, 1) % 4u);    // then every 2 to 5 days
-                // A different venue from the last one.
-                int v = (int)(Hash(seed, i, 2) % (uint)Venues.Length);
-                if (i > 0 && Venues[v] == cache[i - 1].venue) v = (v + 1 + (int)(Hash(seed, i, 3) % (uint)(Venues.Length - 1))) % Venues.Length;
-                cache.Add(new Event { index = i, day = day, hour = 9f + Hash(seed, i, 4) % 5u, venue = Venues[v] });
+                cache.Add(Make(i, cache, i < dressageFirst ? Venues3 : Venues4));
             }
             return cache[index];
+        }
+
+        static int dressageFirst;
+
+        static Event Make(int i, System.Collections.Generic.List<Event> before, string[] venues)
+        {
+            int seed = Seed;
+            int day = i == 0 ? 2 + (int)(Hash(seed, 0, 1) % 2u)                      // the first one on day 2 or 3
+                             : before[i - 1].day + 2 + (int)(Hash(seed, i, 1) % 4u);   // then every 2 to 5 days
+            // A different venue from the last one.
+            int v = (int)(Hash(seed, i, 2) % (uint)venues.Length);
+            if (i > 0 && venues[v] == before[i - 1].venue) v = (v + 1 + (int)(Hash(seed, i, 3) % (uint)(venues.Length - 1))) % venues.Length;
+            return new Event { index = i, day = day, hour = 9f + Hash(seed, i, 4) % 5u, venue = venues[v] };
         }
 
         static int Today => RanchClock.Instance != null ? RanchClock.Instance.day : 1;
@@ -106,9 +146,9 @@ namespace Ranch
             return c.index > 0 ? Get(c.index - 1) : new Event { index = -1 };
         }
 
-        public static string VenueName(string v) => v == "jump" ? "Jumping" : v == "race" ? "Racetrack lap" : "Barrel racing";
-        public static string VenuePlace(string v) => v == "jump" ? "the jump ring" : v == "race" ? "the racetrack" : "the barrel pen";
-        static bool LowerWins(string v) => v != "jump";
+        public static string VenueName(string v) => v == "jump" ? "Jumping" : v == "race" ? "Racetrack lap" : v == "dressage" ? "Dressage" : "Barrel racing";
+        public static string VenuePlace(string v) => v == "jump" ? "the jump ring" : v == "race" ? "the racetrack" : v == "dressage" ? "the Dressage Arena" : "the barrel pen";
+        static bool LowerWins(string v) => v != "jump" && v != "dressage";
 
         public static string HourText(float h)
         {
@@ -140,13 +180,14 @@ namespace Ranch
                 // About a blue-ribbon ride for the winner, a little slower (or lower) for the others.
                 if (e.venue == "race") marks[k] = 31.5f + r * 2.5f + k * 2.2f;
                 else if (e.venue == "barrel") marks[k] = 42f + r * 3.5f + k * 3f;
+                else if (e.venue == "dressage") marks[k] = Mathf.Round((76f - r * 6f - k * 4.5f) * 10f) / 10f;   // percent
                 else marks[k] = Mathf.Round(96f - r * 12f - k * 12f);
             }
             System.Array.Sort(marks, names);
             if (!LowerWins(e.venue)) { System.Array.Reverse(marks); System.Array.Reverse(names); }
         }
 
-        static string Mark(string venue, float m) => venue == "jump" ? $"{m:0} points" : $"{m:0.0} s";
+        static string Mark(string venue, float m) => venue == "jump" ? $"{m:0} points" : venue == "dressage" ? $"{m:0.0}%" : $"{m:0.0} s";
 
         static string PlaceText(int place) => place == 0 ? "1st" : place == 1 ? "2nd" : place == 2 ? "3rd" : "4th";
 

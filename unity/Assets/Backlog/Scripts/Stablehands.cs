@@ -14,6 +14,9 @@ namespace Backlog
     ///   Danny feeds and waters (and keeps the troughs full), Joe grooms, Addie trains speed, Caroline trains jumping.
     /// Wages are paid each morning (the first day on hiring). A hand you can't pay goes back to town.
     /// Beside a hired hand at the ranch the same button lets them go. Hires are kept per profile.
+    /// Traits (design point 39, backlog B312): each hand has a work ethic (how fully they top up needs and how
+    /// much a trainer's day adds) and a calmness (a calm hand's care makes the horses calmer). The trainers
+    /// also have a show specialty: Addie trains turning for barrels, Caroline obedience for dressage.
     /// Needs no scene-build step: it adds itself to the player when the ranch scene loads.
     /// </summary>
     public class Stablehands : MonoBehaviour
@@ -46,6 +49,22 @@ namespace Backlog
             : j == Job.Speed ? "trains your horses' speed" : "trains your horses to jump";
         static string JobShort(Job j) => j == Job.Feed ? "feeding" : j == Job.Groom ? "grooming" : j == Job.Speed ? "speed" : "jumping";
         static int Wage(Job j) => j == Job.Feed ? 20 : j == Job.Groom ? 15 : 30;
+
+        /// <summary>Work ethic and calmness, 0 to 1, by name (B312).</summary>
+        static readonly Dictionary<string, Vector2> Traits = new Dictionary<string, Vector2>
+        {
+            { "Danny", new Vector2(0.9f, 0.55f) }, { "Joe", new Vector2(0.6f, 0.95f) },
+            { "Addie", new Vector2(0.85f, 0.5f) }, { "Caroline", new Vector2(0.7f, 0.85f) },
+        };
+        static Vector2 TraitsOf(Hand h) => Traits.TryGetValue(h.Name, out var t) ? t : new Vector2(0.7f, 0.7f);
+        static string TraitText(Hand h)
+        {
+            var t = TraitsOf(h);
+            string ethic = t.x >= 0.8f ? "hard worker" : t.x >= 0.65f ? "steady worker" : "easygoing worker";
+            string calm = t.y >= 0.8f ? "very calm with horses" : t.y >= 0.6f ? "calm with horses" : "brisk with horses";
+            string extra = h.job == Job.Speed ? ", also trains barrel turns" : h.job == Job.Jump ? ", also trains dressage obedience" : "";
+            return ethic + ", " + calm + extra;
+        }
 
         RanchPlayer player;
         readonly List<Hand> hands = new List<Hand>();
@@ -218,11 +237,16 @@ namespace Backlog
         void Work()
         {
             bool feed = false, groom = false, speed = false, jump = false;
+            float fill = 0.75f, trainBy = 1f, calmBy = 0f;
             foreach (var h in hands)
             {
                 if (!h.hired) continue;
+                var t = TraitsOf(h);
                 if (h.job == Job.Feed) feed = true; else if (h.job == Job.Groom) groom = true;
                 else if (h.job == Job.Speed) speed = true; else jump = true;
+                if (h.job == Job.Feed || h.job == Job.Groom) fill = Mathf.Max(fill, 0.7f + 0.25f * t.x);
+                else trainBy = Mathf.Max(trainBy, 0.6f + 0.8f * t.x);
+                calmBy = Mathf.Max(calmBy, t.y);
             }
             if (!feed && !groom && !speed && !jump) return;
 
@@ -232,20 +256,38 @@ namespace Backlog
             {
                 if (horse == null || !horse.Tamed || !horse.AtRanch || horse.Ridden || horse.Needs == null) continue;
                 var n = horse.Needs;
-                if (feed && n.hunger < 0.55f) n.Feed(0.9f - n.hunger);
-                if (feed && n.thirst < 0.55f) n.Drink(0.9f - n.thirst);
-                if (groom && n.coat < 0.6f) n.Brush(0.9f - n.coat);
-                if (trainToday && speed && n.speed >= 0f && n.speed < TrainCap) n.TrainSpeed(Mathf.Min(TrainPerDay, TrainCap - n.speed));
-                if (trainToday && jump && n.jumping >= 0f && n.jumping < TrainCap) n.TrainJumping(Mathf.Min(TrainPerDay, TrainCap - n.jumping));
+                if (feed && n.hunger < 0.55f) n.Feed(fill - n.hunger);
+                if (feed && n.thirst < 0.55f) n.Drink(fill - n.thirst);
+                if (groom && n.coat < 0.6f) n.Brush(fill - n.coat);
+                float per = TrainPerDay * trainBy;
+                if (trainToday && speed && n.speed >= 0f && n.speed < TrainCap) n.TrainSpeed(Mathf.Min(per, TrainCap - n.speed));
+                if (trainToday && jump && n.jumping >= 0f && n.jumping < TrainCap) n.TrainJumping(Mathf.Min(per, TrainCap - n.jumping));
+                // Show specialties and a calm hand's care (B312), up to the same cap.
+                if (trainToday && speed && HorseStats.Turn(horse) < TrainCap) HorseStats.Train(horse, 0, Mathf.Min(per * 0.7f, TrainCap - HorseStats.Turn(horse)));
+                if (trainToday && jump && HorseStats.Obedience(horse) < TrainCap) HorseStats.Train(horse, 1, Mathf.Min(per * 0.7f, TrainCap - HorseStats.Obedience(horse)));
+                if (calmBy > 0f && RanchStore.GetInt("hand_calm_day", 0) < day && HorseStats.Calm(horse) < TrainCap) HorseStats.TrainCalm(horse, Mathf.Min(0.015f * calmBy, TrainCap - HorseStats.Calm(horse)));
                 if (trainToday && speed && !jump) n.Feed(0f);  // TrainSpeed does not save on its own; TrainJumping does
             }
             if (trainToday) { RanchStore.SetInt("hand_trained_day", day); RanchStore.Flush(); }
+            if (calmBy > 0f && RanchStore.GetInt("hand_calm_day", 0) < day) { RanchStore.SetInt("hand_calm_day", day); RanchStore.Flush(); }
             if (feed)
                 foreach (var s in FindObjectsByType<RanchStation>(FindObjectsSortMode.None))
                     if (s != null && s.kind == RanchStation.Kind.Trough && s.level < 0.4f) s.Fill(0.9f - s.level);
         }
 
         // ------------------------------------------------------------------ screen
+
+        void ShowTraits(Hand h, int u)
+        {
+            var b = ButtonRect();
+            var r = new Rect(b.xMax + u * 0.6f, b.y + b.height * 0.1f, Mathf.Min(Screen.width * 0.4f, u * 22f), b.height * 0.8f);
+            GUI.color = new Color(0f, 0f, 0f, 0.5f);
+            GUI.DrawTexture(r, Texture2D.whiteTexture);
+            GUI.color = Color.white;
+            note.fontSize = Mathf.RoundToInt(u * 0.85f);
+            GUI.Label(r, h.Name + ": " + TraitText(h), note);
+            note.fontSize = u;
+        }
 
         static Rect ButtonRect()
         {
@@ -269,6 +311,7 @@ namespace Backlog
             if (near != null && player != null && !player.Riding)
             {
                 string text = near.hired ? $"Let {near.Name} go" : $"Hire {near.Name}: {JobShort(near.job)}\n{near.wage} coins a day";
+                if (!near.hired) ShowTraits(near, u);
                 if (GUI.Button(ButtonRect(), text, button))
                 {
                     if (near.hired) { SendToTown(near); Say($"{near.Name} heads back to town. You can hire them again there."); }

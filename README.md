@@ -8,7 +8,7 @@ A Horse Chapter is being built in **Unity 6.3 LTS with URP**, in the [`unity/`](
 - **Engine:** Unity `6000.3.29f1`, Universal Render Pipeline (fallback: Godot 4)
 - **Distribution:** unsigned IPA for SideStore, built on GitHub-hosted macOS runners (there is no Mac in the loop)
 
-Status as of December 20, 2026: in active development. Everything listed under "What's in the game" is built and merged into the `ongoing` branch, so it is in the dev download, unless it is marked *in progress*. Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check. The live status of each item, by backlog ID, is in [`docs/request-backlog.md`](docs/request-backlog.md).
+Status as of December 20, 2026 (through PR 181): in active development. Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*. Each merge reaches the dev download with the next `ongoing` build. Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check. The live status of each item, by backlog ID, is in [`docs/request-backlog.md`](docs/request-backlog.md).
 
 ## Screenshots
 
@@ -46,9 +46,9 @@ A Horse Chapter is about **caring for horses, riding them, competing with them a
 
 **The core loop**
 1. **Care:** feed, water, brush, wash and muck out after your horses. A well-kept horse is happy and performs. A hungry or thirsty horse won't gallop.
-2. **Ride and train:** take your horses out across the land. Galloping builds a horse's speed, and clean jumps build its jumping. Practice dressage moves anywhere.
+2. **Ride and train:** take your horses out across the land. Galloping builds a horse's speed, and clean jumps build its jumping. Practice dressage moves anywhere, then ride a marked dressage test.
 3. **Earn:** win shows and championships, do daily tasks and favors for the townsfolk, gather things in the wild, grow crops and sell at shops or your own farm stand.
-4. **Grow:** spend your coins on repairs, gear, clothes, upgrades, stablehands and more horses. Fill the barn by taming wild horses or buying from Rosa (breeding foals is coming). Level up toward level 50.
+4. **Grow:** spend your coins on repairs, gear, clothes, upgrades, stablehands and more horses. Fill the barn by taming wild horses, buying from Rosa or breeding foals at Juan's. Level up toward level 50.
 
 **A day on the ranch**
 A game day lasts 24 real minutes, from sunrise to midnight. You wake up in the ranch house. You feed and water the horses, perhaps turning one out to graze, and then the day is free. You might:
@@ -103,11 +103,11 @@ Signposts mark the road forks. The map screen starts fogged and fills in as you 
 | Mom | On the phone | Tells you about the farm in the opening |
 | Frank | Garden center | Seeds and gardening; buys your lettuce and herbs |
 | Rosa | Horse Sales | Sells horses; her stock stands in a show pen behind the shop |
-| Juan | Breeding Barn | Horse breeding (*in progress*) |
-| Mary | Treats | Horse treats, trail snacks, mer treats |
+| Juan | Breeding Barn | Breeds your mares to your stallion or his studs |
+| Mary | Treats | Horse treats, trail snacks, sweet feed, electrolytes, mer treats |
 | Gary | Tack shop | Grooming and tack |
 | Ray | Clothing | Everyday and show clothes |
-| Mark | Equipment | Repair supplies, mower, scuba set, auto-care machine |
+| Mark | Equipment | Repair supplies, mower, scuba set, auto-care machine, truck and trailer |
 | Heather, Arianna, Liz | Neighbor farms | Neighbors and championship rivals |
 | Bob, Abby, Hilary, Olivia | Racetrack, dressage, jumping, barrels | Show hosts |
 | Danny, Joe, Addie, Caroline | Town, by Mark's | Stablehands for hire: feeding and water, grooming, speed and jumping training |
@@ -135,26 +135,26 @@ The game's scope is the 42-point design in [`docs/game-design-42.md`](docs/game-
 | 5 | Care area: wash, brush, feed, clothes, tack | Built (wash rack, tack room, Ray's) |
 | 6 | Dismount when stopped | Built |
 | 7 | Barn starts with empty stalls | Built (six stalls) |
-| 8 | Tame, breed and buy horses | Tame and buy built; breeding in progress |
+| 8 | Tame, breed and buy horses | Built (breeding at Juan's, foals grow up) |
 | 9 | House on the ranch, wake there daily, 24 minutes = 1 day | Built |
-| 10 | Shows: jumping, dressage, barrels, racing | Jumping, barrels and racing built; dressage test in progress |
+| 10 | Shows: jumping, dressage, barrels, racing | Built (dressage test at the arena) |
 | 11 | Jumping with a timing bar | Built |
-| 12 | Town shops (treats, tack, clothes, equipment, garden) and selling crops | Mostly built; boosted feed and garden extras in progress; jumps and barrels to buy not yet |
+| 12 | Town shops (treats, tack, clothes, equipment, garden) and selling crops | Mostly built (boosted feed and garden extras too); jumps and barrels to buy not yet |
 | 13 | Free water, hay and grain; horses must eat and drink | Built |
 | 14 | Pasture turnout | Built |
-| 15 | Trailer to far shows | Open question (fast travel already brings your horse) |
-| 16 | Horse stats: speed, jumping, turn, obedience, calmness | Speed and jumping built; the rest in progress |
+| 15 | Trailer to far shows | Built (truck and two-horse trailer from Mark's) |
+| 16 | Horse stats: speed, jumping, turn, obedience, calmness | Built |
 | 17 | Regular rotating shows | Built (championships every 2 to 5 game days) |
 | 18 | Shows townspeople ask you to do | Partly (favors include jumping) |
 | 19 | Shows at places on the map | Built |
 | 20 | One daily favor per townsperson | Built |
 | 21 | Up to 50 levels | Built |
-| 22 | Breeding better horses costs more | In progress |
+| 22 | Breeding better horses costs more | Built (foals mix their parents' talents) |
 | 23 | Map unlocks as you explore | Built (fog of war) |
 | 24 | Forests, cave, mine, beaches, town, farms | Built (no apartments, by the user's rule) |
 | 25 | Farm crops that grow | Built |
 | 26 to 29 | Daily schedule: wake, feed and water, turnout, free roam | Built |
-| 30 to 39 | Townsfolk, farm owners, show hosts, stablehands | Built, except Juan's breeding (in progress) |
+| 30 to 39 | Townsfolk, farm owners, show hosts, stablehands | Built |
 | 40 | Gaits plus dressage moves | Built |
 | 41 | Gallop locked in jumping; barrel fast-turn button | Fast turn built |
 | 42 | Sprint uses energy | Built (no sprint in dressage or water) |
@@ -186,7 +186,10 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - A **3D New York apartment at dusk**: brick walls, radiator, moving boxes, a city view out the window. Your own rider sits on the couch holding a pink phone.
 - A phone call from Mom about Great-Grandma Nina's farm, with messages and **then-and-now photos** of the farm, rendered live from the actual ranch (repaired, then rundown).
 - A hint that the town is "like another world" (strange lights, horses that seem to understand you), without giving away the hidden sea city.
+- The phone's pages (a video of you riding at age five, the ringing call, Mom's messages and photos) are shown on the 3D phone's glass, and you tap them there. Your rider holds the phone in both hands.
+- Your rider's **face reacts** through the call: shock, sadness at the news, tears, a smile at the horse, then resolve, with blinks and talking. The camera moves around your rider's head, never through it.
 - A **car ride** up the country lane to the ranch, then you step out at the yard. City, phone and car sounds throughout. Skippable.
+- The **family car stays parked** in the drive after the opening, and you can drive it ("Drive the car" / "Get out"). Where you leave it is saved.
 
 ### The ranch
 - Walk the ranch in first person: farmhouse, gambrel barn, board fences, gates that swing open, paddock with practice jumps, trees and wildflower meadows on matte, dry turf.
@@ -196,7 +199,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - **Walk-in ranch house:** a front door that swings open, a kitchen side door toward the barn, hall with stairs, living room with a brick fireplace, farm kitchen, mudroom, and upstairs your bedroom, Nina's old room and a bathroom. Furnished and lived in.
 - **Day clock:** a game day lasts 24 real minutes, with the sun moving across the sky. From 6 PM on, sleep in your bed to skip to morning. At midnight, if you are still up, the screen fades and you wake beside your bed at 6:30 AM (a horse you were riding goes home).
 - **Seasons:** four seasons of seven game days each, starting on spring, day 1. The grass, wildflowers and broadleaf trees change color (fresh green, sun-dried summer, gold and rust fall, dormant tan winter), and the sky and fog shift with them. Snow stays in the tundra.
-- **Kitchen garden:** six raised beds in the picket-fenced yard. Buy carrot or lettuce seeds and a watering can at the garden center, plant, water once a day from the pump, and harvest carrots (horse treats) or lettuce to sell.
+- **Kitchen garden:** six raised beds in the picket-fenced yard. Buy carrot or lettuce seeds and a watering can at the garden center, plant, water once a day from the pump, and harvest carrots (horse treats) or lettuce to sell. Extras: a rake, nutrients, and fast-grow and big-grow elixirs for faster or bigger crops.
 - **Push reel mower** (10 coins at Mark's): mow tall grass and wildflowers to lawn for a little XP and bundles of cut grass. Mowed ground grows back after three game days.
 - **Wash rack** behind the barn for washing a horse.
 - **Farm stand** by the ranch gate (from level 3): put things from your bag on it and open it. Between 8 AM and 6 PM customers buy at 1.5 times the shop price and the coins wait in the till. An OPEN / CLOSED chalkboard shows its state.
@@ -207,7 +210,9 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - **Realistic coats** for each breed, and random but realistic coats on wild horses.
 - **Name** any horse, including your starting ones.
 - Every horse is a **mare, stallion or gelding**, shown beside its name.
-- **Horse talents:** each horse has its own speed and jumping level, shown as bars. Galloping builds speed; clean jumps build jumping.
+- **Horse talents and stats:** each horse has its own speed and jumping level, shown as bars. Galloping builds speed; clean jumps build jumping. Each horse also has turning, obedience and calmness, which training raises and which change how sharply it turns and how long it lasts.
+- **Breeding and foals** at Juan's Breeding Barn (level 2 and up): breed a grown mare to your own stallion or one of Juan's rotating studs. The foal is born after 4 game days with newborn proportions (long legs, big head) that fade as it grows over 6 days. It can be ridden from 4 days old, and its talents mix its parents'.
+- **Truck and two-horse trailer** (Mark's, 950 coins, level 4): load two horses at the ramp and drive the rig yourself, or use "Drive to..." as a shortcut to any place you have found.
 - **Wild herds** of 5 to 7 horses roam open ground a short ride from the ranch, kept together by a lead mare (never in town or near buildings). Pet one to win half its trust, feed it for the rest, then ride it home and it stays.
 - **Buy horses at Rosa's Horse Sales** in town: five horses that change every three game days, always including a quiet beginner horse for 275 coins. Dearer breeds need a higher level. Rosa brings your new horse to the lowest free stall. Her unsold horses stand in a **show pen** behind the shop with a card over each (breed, coat, kind, price).
 - **Call your horse** from anywhere with a whistle (a "Which horse?" list opens when you own more than one). It comes at the pace the distance needs and stands beside you ready to ride; a horse far away, in a stall or blocked comes round out of sight behind you first.
@@ -217,6 +222,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - **Controls:** one finger moves you (and steers while riding); two fingers move the camera. No on-screen stick.
 - **Gaits** with planted hooves: walk, trot, posting trot (the rider rises on every other beat), canter and gallop, built for each horse. **(Riding checked on device: "riding works"; rider fit: "legs and rider are better now".)**
 - **Sprint** with an energy bar that drains while you sprint and refills when you ease off.
+- **Natural strides:** long, ground-covering walk and trot strides, one gait shown at a time so the hooves keep pace with the ground through gait changes, and the neck and head bend into turns.
 - **Dressage in free play:** a Dressage toggle while riding gives piaffe (trot in place), passage (slow, suspended trot), canter pirouettes left and right, and collected walk, trot and canter.
 - **Jumping** from a trot or faster, with a **timing bar** that shows the takeoff window. Jump in the green for a clean jump; outside it the top rail falls.
 - **Tack per horse,** set in the tack room: saddle or bareback, and an English martingale on or off.
@@ -227,12 +233,13 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 ### Care and chores
 - **Fed, Water and Coat** levels for each horse that run down over time (hunger empties in about 36 real minutes at rest, thirst in 30, coat in 96) and faster with work. A hungry or thirsty horse won't gallop.
 - **Hay and grain:** take hay from the bales or grain from the feed barrels (carry up to five in all), then Feed hay or Feed grain. Grain fills more.
+- **Feed boosts** from Mary's Treats: sweet feed and electrolytes for a horse that works hard.
 - **Water:** the hand pump fills the trough, and horses drink by themselves. A **hose** on a reel at the barn's back wall reaches the trough and the stall buckets.
 - **Brushing** to clean a coat.
 - **Mucking out:** stalls get dirtier each day (droppings and a wet patch show, and a filthy stall dulls the coat). Push the wheelbarrow, muck out up to three stalls, then empty it on the manure heap.
 - **Lead a horse on foot:** it walks behind you and trots to keep up. Let go in a stall to stall it, or turn it out to graze.
 - **Stall auto-care machine** (Mark's, level 3, 225 coins): a hopper and water tank in the food room, with a feeder and drinker in each stall, keep stalled horses fed and watered.
-- **Hire stablehands** in town: Danny feeds and waters (20 coins a day), Joe grooms (15), Addie trains speed (30) and Caroline trains jumping (30). A hired hand moves to the ranch, tends your horses through the day and is paid each morning.
+- **Hire stablehands** in town: Danny feeds and waters (20 coins a day), Joe grooms (15), Addie trains speed (30) and Caroline trains jumping (30). A hired hand moves to the ranch, tends your horses through the day and is paid each morning. Each hand's work ethic and calmness show beside Hire, and the trainers also raise turning (Addie) and obedience (Caroline).
 
 ### Rider
 - **Rider stamina** on foot: running drains it in about 30 seconds and walking or standing refills it. Empty, you are out of breath and can only walk.
@@ -242,7 +249,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - **Coins and XP,** with levels up to 50, shown at the top of the screen. **Gems** are a rarer currency won at championships.
 - **Daily tasks:** three a day, with coin and XP rewards, under the Tasks button.
 - **Daily favors:** every named townsperson (shopkeepers, farm owners, show hosts, stablehands, merfolk) has one request a day, such as brushing, feeding, jumping, watering, bringing treats or swimming, for a reward.
-- **Shops you can walk into:** Mary's Treats (horse treats, trail snack, and mer treats once you own a mer-horse), Frank's Garden Center (carrots, seeds, watering can), Gary's Tack Shop, Mark's Equipment (repair supplies, mower, scuba set, auto-care machine), Rosa's Horse Sales, Ray's Clothing, and Juan's Breeding Barn (*in progress*).
+- **Shops you can walk into:** Mary's Treats (horse treats, trail snack that makes you faster for 3 minutes, sweet feed, electrolytes, and mer treats once you own a mer-horse), Frank's Garden Center (carrots, seeds, watering can), Gary's Tack Shop, Mark's Equipment (repair supplies, mower, scuba set, auto-care machine, truck and trailer), Rosa's Horse Sales, Ray's Clothing, and Juan's Breeding Barn.
 - **Backpack:** a Bag button lists everything you carry by section. At a shop door whose owner buys something you carry, sell one or all of it.
 - **Gathering:** about 67 spots around the world: firewood, wild herbs and mushrooms in the forests, seashells on the beach, crystals at the cave and the gem mine, herbs in the meadows by the ranch. They grow back after two game days.
 
@@ -250,11 +257,13 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - **Jumping round** at the jump ring with Hilary: 90 seconds, 10 points for a clean jump and 2 for a rail down, ribbons at 30, 60 and 90 points.
 - **Race lap** at the racetrack and **barrel round** at the barrel pen, timed, each starting with a 3, 2, 1, Go! countdown. In the barrel round a held **Tight turn** button swings the horse round the barrel faster.
 - Ribbons, coins and XP for each (full pay for the first run of a day), with best scores and times kept per profile.
-- **Town notice board:** every 2 to 5 game days a championship opens at the jump ring, racetrack or barrel pen for six game hours. A normal round there is your entry against three rival riders. Prizes are coins and gems for the top three.
+- **Dressage test** at the dressage arena with Abby: start near the letter A and ride 8 movements, each marked out of 10, with ribbons at 70, 62 and 55 percent and coins.
+- **Town notice board:** every 2 to 5 game days a championship opens at the jump ring, racetrack, barrel pen or dressage arena for six game hours. A normal round there is your entry against three rival riders. Prizes are coins and gems for the top three.
 
 ### People
 - Realistic people built from MakeHuman (CC0) and Microsoft Rocketbox (MIT) models: your rider, seven shopkeepers, neighbor-farm owners Heather, Arianna and Liz, show hosts (Bob, Abby, Hilary, Olivia), four stablehands, townsfolk, children, city pedestrians and three merfolk (Marina, Nereus and Coralyn) in the sea city.
-- People walk, idle and talk with natural hands and feet on the ground. Up close they stop, turn and say hello, and their heads follow you as you pass.
+- People walk, idle and talk with natural hands and feet on the ground. Each person has a walk of their own (usual, stroll or brisk) and several standing idles, including looking around. In conversation they take turns talking and listening, with calm, everyday gestures. Up close they stop, turn and say hello, and their heads follow you as you pass.
+- Your rider's face has expressions (smile, sadness, surprise, raised brows, tears, closed eyes, open mouth), used in the opening story.
 - **Town crowds follow the clock:** none at night, a few early, the most at lunch and after work, with different people every couple of game hours. Children are home by 7 PM, and the stablehands keep working hours.
 
 ### World
@@ -275,12 +284,10 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - App icon: the paint horse on a blue background.
 - The app is named A Horse Chapter under the icon and on the title screen.
 
-### In progress (not yet in the dev download)
-- **Breeding and foals** at Juan's Breeding Barn: breed a mare, the foal is born after a few game days, grows up and can be ridden.
-- **Dressage test** at the dressage arena, and dressage championships on the notice board.
-- **More horse stats:** turning, obedience and calmness, trained by the stablehands.
-- **Feed boosts** (sweet feed, electrolytes) and garden extras (rake, nutrients, fast-growing and big crops).
-- Ongoing realism work on gaits, jumping, horse faces and the sea city.
+### Still in progress
+- Realism work on gaits, jumping and horse faces, a raised-leg piaffe, and a richer sea city.
+- Cloud accounts and saves across devices (scaffold in `accounts-api/`, parked).
+- Buying saddles, bridles, jumps and barrels in the shops.
 
 The full design checklist is [`docs/game-design-42.md`](docs/game-design-42.md), and every request and bug, with its status, is in [`docs/request-backlog.md`](docs/request-backlog.md).
 

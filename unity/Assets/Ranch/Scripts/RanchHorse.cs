@@ -431,6 +431,9 @@ namespace Ranch
         /// noSprint keeps the horse from sprinting (design point 42).</summary>
         [System.NonSerialized] public float paceOverride = -1f, animPace = -1f, animRate = 1f, spin;
         [System.NonSerialized] public bool noSprint;
+        /// <summary>Horse stats (Backlog.HorseStats, design point 16): turnFactor scales how quickly the horse turns
+        /// (its "turn" stat), staminaFactor how long a sprint lasts (a calm horse wastes less energy).</summary>
+        [System.NonSerialized] public float turnFactor = 1f, staminaFactor = 1f;
         /// <summary>Shown in place of the gait name while a dressage move or collected gait is held ("Piaffe").</summary>
         [System.NonSerialized] public string styleName;
         public const float SprintPace = 1.3f, SprintSeconds = 12f;
@@ -483,7 +486,7 @@ namespace Ranch
             if (Sprinting)
             {
                 if (!Jumping) want *= SprintPace;
-                Stamina = Mathf.Max(0f, Stamina - dt / SprintSeconds);
+                Stamina = Mathf.Max(0f, Stamina - dt / (SprintSeconds * Mathf.Max(0.5f, staminaFactor)));
                 if (Stamina <= 0f) Sprinting = false;
             }
             else
@@ -509,7 +512,7 @@ namespace Ranch
             // Tight at a walk, wide at a gallop. A halted horse can still pivot slowly.
             float turnRate = Mathf.Lerp(75f, 38f, Mathf.InverseLerp(1.5f, 11f, Speed));
             if (Speed < 0.3f) turnRate = 40f;
-            heading += steer * turnRate * dt;
+            heading += steer * turnRate * turnFactor * dt;
             if (Ridden && !Swimming) heading += spin * dt;
             transform.rotation = Quaternion.Euler(0f, heading, 0f);
 
@@ -652,14 +655,17 @@ namespace Ranch
             neck = chain.ToArray();
         }
 
-        /// <summary>After the animation has posed the horse: it looks where it is going, so the neck and head
-        /// bend into a turn (more at a walk than at a gallop).</summary>
+        /// <summary>After the animation has posed the horse: a slight look into a real turn. Kept small (7 degrees
+        /// at a walk, 4 at a gallop) and only past a clear steer: the first version bent up to 26 degrees for any
+        /// small sideways push of the finger, which held the head turned sideways while riding (B322).</summary>
         void LateUpdate()
         {
             if (neck == null || neck.Length == 0 || animator == null || !animator.enabled) return;
             float dt = Time.deltaTime;
-            float want = Speed > 0.3f && !Jumping && !grazing ? steer * Mathf.Lerp(26f, 12f, Mathf.InverseLerp(1.5f, 9f, Speed)) : 0f;
-            neckBend = Mathf.Lerp(neckBend, want, 1f - Mathf.Exp(-3.5f * dt));
+            if (dt <= 0f) return;          // paused: the animation is not re-posing the bones, so nothing may be added
+            float hard = Mathf.InverseLerp(0.4f, 1f, Mathf.Abs(steer)) * Mathf.Sign(steer);
+            float want = Speed > 0.3f && !Jumping && !grazing ? hard * Mathf.Lerp(7f, 4f, Mathf.InverseLerp(1.5f, 9f, Speed)) : 0f;
+            neckBend = Mathf.Lerp(neckBend, want, 1f - Mathf.Exp(-3f * dt));
             if (Mathf.Abs(neckBend) < 0.3f) return;
             Vector3 up = transform.up;
             float each = neckBend / neck.Length;

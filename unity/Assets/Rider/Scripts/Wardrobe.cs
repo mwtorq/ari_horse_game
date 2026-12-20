@@ -133,7 +133,7 @@ namespace Rider
         {
             if (open && (player == null || player.Riding || (transform.position - openedAt).sqrMagnitude > 12f * 12f)) open = false;
             // Into the show outfit when a show starts, back to your own look when it ends.
-            bool showing = (show != null && show.Running) || (race != null && race.Running);
+            bool showing = (show != null && show.Running) || (race != null && race.Running) || Backlog.DressageShow.Running;
             if (showing != inShowClothes)
             {
                 inShowClothes = showing;

@@ -157,6 +157,8 @@ namespace Ranch.EditorTools
             }
             try { BuildMartingales(); }
             catch (Exception e) { Debug.LogWarning("[Backlog] martingales skipped: " + e); }
+            try { BuildTackSets(); }
+            catch (Exception e) { Debug.LogWarning("[Backlog] tack sets skipped: " + e); }
             Debug.Log($"[Backlog] barn gear: {stalls.Length} stalls, barrow {(refs.barrow != null)}, machine {(refs.machine != null)}");
         }
 
@@ -180,7 +182,7 @@ namespace Ranch.EditorTools
 
         // ------------------------------------------------------------------ martingale
 
-        static readonly Dictionary<Mesh, Mesh> martingales = new Dictionary<Mesh, Mesh>();
+        static readonly Dictionary<string, Mesh> martingales = new Dictionary<string, Mesh>();
 
         static void BuildMartingales()
         {
@@ -208,7 +210,7 @@ namespace Ranch.EditorTools
             var tack = new List<SkinnedMeshRenderer>();
             foreach (var r in h.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
-                if (r.sharedMesh == null || r.gameObject.name == "Martingale") continue;
+                if (r.sharedMesh == null || r.gameObject.name == "Martingale" || r.gameObject.name.StartsWith("Tack_")) continue;
                 if (Has(r, "coat")) { if (coat == null || r.sharedMesh.vertexCount > coat.sharedMesh.vertexCount) coat = r; }
                 else if (AllTackMats(r)) tack.Add(r);
             }
@@ -217,12 +219,12 @@ namespace Ranch.EditorTools
             var saddle = tack[0];
             var bridle = tack.Count > 1 ? tack[1] : null;
 
-            if (!martingales.TryGetValue(coat.sharedMesh, out var mesh))
+            if (!martingales.TryGetValue(ShapeKey(coat), out var mesh))
             {
                 mesh = MakeMartingale(h, coat, saddle, bridle);
                 if (mesh == null) return false;
                 AssetDatabase.CreateAsset(mesh, $"{Gen}/Martingale_{martingales.Count}.asset");
-                martingales[coat.sharedMesh] = mesh;
+                martingales[ShapeKey(coat)] = mesh;
             }
             var go = new GameObject("Martingale");
             go.transform.SetParent(coat.transform.parent, false);
@@ -367,7 +369,7 @@ namespace Ranch.EditorTools
             }
 
             // Back to the coat's mesh space, with the nearest coat vertex's bone weights.
-            var bind = coat.sharedMesh.vertices;
+            var bind = ShapedBind(coat);                                 // breed body shape included
             var weights = coat.sharedMesh.boneWeights;
             var outV = new Vector3[verts.Count];
             var outW = new BoneWeight[verts.Count];

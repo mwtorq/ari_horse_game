@@ -35,6 +35,12 @@ namespace World.EditorTools
                 ti.sRGBTexture = false;
                 ti.wrapMode = TextureWrapMode.Repeat;
             }
+            if (file == "town_sign_diff")
+            {
+                // Lettering read at a slant from the road: sharper filtering and the better compressor (B291).
+                ti.anisoLevel = 9;
+                ti.textureCompression = TextureImporterCompression.CompressedHQ;
+            }
             if (file.EndsWith("_atlas"))
             {
                 ti.wrapMode = TextureWrapMode.Clamp;

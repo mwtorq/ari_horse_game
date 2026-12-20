@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.IO;
 using Ranch;
 using UnityEngine;
@@ -74,6 +76,7 @@ namespace Backlog.EditorTools
                 }
                 if (gear.barrowLoad != null) gear.barrowLoad.gameObject.SetActive(false);
                 MartingaleShots(dir, render, cam);
+                TackShots(dir, render, cam);
             }
             finally
             {
@@ -105,6 +108,81 @@ namespace Backlog.EditorTools
                 }
                 return;
             }
+        }
+
+        /// <summary>Tack from Gary's (B267) on the first ranch horse and on one wild horse of another breed: the
+        /// Western saddle and bridle (before), then the English saddle with each pad and the English bridle, and the
+        /// rope halter alone (after).</summary>
+        static void TackShots(string dir, Action<Camera, string> render, Camera cam)
+        {
+            RanchHorse home = null, other = null;
+            foreach (var h in UnityEngine.Object.FindObjectsByType<RanchHorse>(FindObjectsSortMode.None))
+            {
+                if (h == null || Find(h, "Tack_SaddleEnglish") == null) continue;
+                if (!h.wild && home == null) home = h;
+                else if (h.wild && other == null && h.name.IndexOf("Paint", StringComparison.OrdinalIgnoreCase) < 0) other = h;
+            }
+            int n = 0;
+            foreach (var h in new[] { home, other })
+            {
+                if (h == null) continue;
+                string tag = n++ == 0 ? "ranch" : "breed";
+                var kids = h.GetComponentsInChildren<Transform>(true);
+                var all = new List<GameObject>();
+                var keep = new Dictionary<GameObject, bool>();
+                GameObject westSaddle = null, westBridle = null;
+                int b1 = 0, b2 = 0;
+                foreach (var r in h.GetComponentsInChildren<Renderer>(true))
+                {
+                    var go = r.gameObject;
+                    string nm = go.name;
+                    bool tackMats = r.sharedMaterials.Length > 0 && r.sharedMaterials.All(m => m != null && m.name.ToLowerInvariant().Contains("tack") && !m.name.ToLowerInvariant().Contains("shoe"));
+                    if (!tackMats) continue;
+                    keep[go] = go.activeSelf;
+                    all.Add(go);
+                    if (nm.StartsWith("Tack_") || nm == "Martingale") continue;
+                    var smr = r as SkinnedMeshRenderer;
+                    int v = smr != null && smr.sharedMesh != null ? smr.sharedMesh.vertexCount : 0;
+                    if (v > b1) { westBridle = westSaddle; b2 = b1; westSaddle = go; b1 = v; }
+                    else if (v > b2) { westBridle = go; b2 = v; }
+                }
+                void Wear(params GameObject[] on) { foreach (var g in all) g.SetActive(on.Contains(g)); }
+                var f = h.transform.forward;
+                var rt = h.transform.right;
+                Vector3 back = h.transform.position + Vector3.up * 1.25f + f * 0.25f;
+                Vector3 head = h.transform.position + Vector3.up * 1.35f + f * 1.05f;
+                var shots = new[] { ("side", back + rt * 2.4f + Vector3.up * 0.15f, back), ("quarter", back + rt * 1.7f - f * 1.4f + Vector3.up * 0.6f, back),
+                                    ("head", head + rt * 1.3f + f * 0.6f, head) };
+                try
+                {
+                    foreach (var (name, eye, look) in shots)
+                    {
+                        cam.transform.position = eye;
+                        cam.transform.LookAt(look);
+                        Wear(westSaddle, westBridle);
+                        render(cam, Path.Combine(dir, $"{tag}-tack-{name}-western.png"));
+                        Wear(Find(h, "Tack_SaddleEnglish"), Find(h, "Tack_Pad_white"), Find(h, "Tack_BridleEnglish"), Find(h, "Tack_BridleEnglishBands"));
+                        render(cam, Path.Combine(dir, $"{tag}-tack-{name}-english.png"));
+                        if (name == "side")
+                        {
+                            Wear(Find(h, "Tack_SaddleEnglish"), Find(h, "Tack_Pad_navy"), Find(h, "Tack_BridleEnglish"), Find(h, "Tack_BridleEnglishBands"));
+                            render(cam, Path.Combine(dir, $"{tag}-tack-side-english-navy.png"));
+                        }
+                        if (name == "head")
+                        {
+                            Wear(Find(h, "Tack_Halter"));
+                            render(cam, Path.Combine(dir, $"{tag}-tack-head-halter.png"));
+                        }
+                    }
+                }
+                finally { foreach (var kv in keep) kv.Key.SetActive(kv.Value); }
+            }
+        }
+
+        static GameObject Find(RanchHorse h, string name)
+        {
+            foreach (var t in h.GetComponentsInChildren<Transform>(true)) if (t.name == name) return t.gameObject;
+            return null;
         }
     }
 }

@@ -5,20 +5,32 @@ using UnityEngine;
 namespace Backlog
 {
     /// <summary>
-    /// The tack room (backlog B263, B264; older asks B37 "tack room / bareback" and B72 "English starter tack:
-    /// saddle, bridle, martingale"). In the tack room on foot, the Tack button opens a list of your horses: for each,
-    /// ride with the saddle or bareback (the bridle stays on), and a running martingale on or off. A martingale needs
-    /// the saddle (it buckles to the girth). The starter horse comes with the martingale when you picked English
-    /// tack in the creator. Kept per horse with the profile.
-    /// The martingale is a mesh the scene builder fitted to each horse (a child renderer named "Martingale").
+    /// The tack room (backlog B263, B264, B267; older asks B37 "tack room / bareback", B72 "English starter tack:
+    /// saddle, bridle, martingale", and the user's "Need to be able to buy and use all tack, incl saddles and
+    /// bridles"). Tack is bought at Gary's Tack Shop in town (RanchShop items tack_*); once bought, any of your
+    /// horses can wear it. In the tack room on foot, the Tack button opens a list of your horses: for each, the
+    /// saddle (Western, English or bareback), the bridle (Western, English or just the halter), the English saddle's
+    /// pad colour, and a running martingale. A horse in just a halter can be led but not ridden. Every ranch comes
+    /// with the Western saddle, Western bridle and a halter; if you picked English tack in the creator you also get
+    /// the English saddle, English bridle and martingale, and your starter horse wears them.
+    /// The English saddle, pads, English bridle and halter are meshes the scene builder fitted to each horse
+    /// (children named "Tack_..."); the Western saddle and bridle are the horse model's own.
     /// </summary>
     public partial class BarnChores
     {
-        const string BareKey = "tack_bareback_", MartKey = "tack_martingale_";
+        const string BareKey = "tack_bareback_", MartKey = "tack_martingale_", SaddleKey = "tack_saddle_", BridleKey = "tack_bridle_", PadKey = "tack_pad_";
+        static readonly string[] PadColours = { "white", "navy", "burgundy" };
 
-        class Tack { public RanchHorse horse; public Renderer[] saddle; public GameObject martingale; public bool seatKnown; public Vector3 seatBase; }
-        /// <summary>How much lower the rider sits without the saddle's tree and padding.</summary>
-        const float BarebackDrop = 0.07f;
+        class Tack
+        {
+            public RanchHorse horse;
+            public GameObject westernSaddle, westernBridle, englishSaddle, englishBridle, englishBands, halter, martingale;
+            public readonly Dictionary<string, GameObject> pads = new Dictionary<string, GameObject>();
+            public bool seatKnown;
+            public Vector3 seatBase;
+        }
+        /// <summary>How much lower the rider sits without the Western saddle's tree and padding.</summary>
+        const float BarebackDrop = 0.07f, EnglishDrop = 0.035f;
 
         readonly List<Tack> tack = new List<Tack>();
         int tackRoster = -1;
@@ -28,7 +40,51 @@ namespace Backlog
 
         bool TackOpen => tackOpen;
 
-        void StartTack() { CollectTack(); }
+        void StartTack()
+        {
+            CollectTack();
+            RanchPlayer.RefuseRide -= RefuseRide;
+            RanchPlayer.RefuseRide += RefuseRide;
+            GiveKit();
+        }
+
+        static string RefuseRide(RanchHorse h)
+        {
+            if (h == null || !h.Tamed || h.gameObject.name.StartsWith("MerHorse") || Bridle(h) != "halter") return null;
+            string who = h.Needs != null ? h.Needs.displayName : "This horse";
+            return who + " is only in a halter. Put a bridle on in the tack room to ride.";
+        }
+
+        static bool EnglishStarter(RanchHorse h)
+        {
+            var look = Creator.PlayerLook.Instance;
+            return look != null && h != null && look.Starter == h && EnglishPicked;
+        }
+
+        static bool EnglishPicked => Creator.CreatorLook.Get("tackStyle", "western") == "english";
+
+        /// <summary>The tack every ranch starts with, plus the English set for riders who picked English tack.</summary>
+        static void GiveKit()
+        {
+            bool changed = false;
+            if (RanchStore.GetInt("tack_kit", 0) != 1)
+            {
+                foreach (var id in new[] { "tack_saddle_western", "tack_bridle_western", "tack_halter" })
+                    if (RanchWallet.Count(id) == 0) RanchWallet.Add(id, 1);
+                RanchStore.SetInt("tack_kit", 1);
+                changed = true;
+            }
+            if (EnglishPicked && RanchStore.GetInt("tack_kit_english", 0) != 1)
+            {
+                foreach (var id in new[] { "tack_saddle_english", "tack_bridle_english", "tack_martingale" })
+                    if (RanchWallet.Count(id) == 0) RanchWallet.Add(id, 1);
+                RanchStore.SetInt("tack_kit_english", 1);
+                changed = true;
+            }
+            if (changed) RanchStore.Flush();
+        }
+
+        static bool Owns(string id) => RanchWallet.Count(id) > 0;
 
         void CollectTack()
         {
@@ -38,22 +94,28 @@ namespace Backlog
             {
                 if (h == null) continue;
                 var t = new Tack { horse = h };
-                Renderer best = null;
-                int bestVerts = 0;
-                var all = new List<Renderer>();
+                Renderer best = null, second = null;
+                int bestVerts = 0, secondVerts = 0;
                 foreach (var r in h.GetComponentsInChildren<Renderer>(true))
                 {
-                    if (r.gameObject.name == "Martingale") { t.martingale = r.gameObject; continue; }
-                    if (!AllTack(r)) continue;
+                    string n = r.gameObject.name;
+                    if (n == "Martingale") { t.martingale = r.gameObject; continue; }
+                    if (n == "Tack_SaddleEnglish") { t.englishSaddle = r.gameObject; continue; }
+                    if (n == "Tack_BridleEnglish") { t.englishBridle = r.gameObject; continue; }
+                    if (n == "Tack_BridleEnglishBands") { t.englishBands = r.gameObject; continue; }
+                    if (n == "Tack_Halter") { t.halter = r.gameObject; continue; }
+                    if (n.StartsWith("Tack_Pad_")) { t.pads[n.Substring(9)] = r.gameObject; continue; }
+                    if (n.StartsWith("Tack_") || !AllTack(r)) continue;
                     var smr = r as SkinnedMeshRenderer;
                     var mf = r.GetComponent<MeshFilter>();
                     var mesh = smr != null ? smr.sharedMesh : mf != null ? mf.sharedMesh : null;
-                    int n = mesh != null ? mesh.vertexCount : 0;
-                    if (n > bestVerts) { bestVerts = n; best = r; }
+                    int v = mesh != null ? mesh.vertexCount : 0;
+                    if (v > bestVerts) { second = best; secondVerts = bestVerts; best = r; bestVerts = v; }
+                    else if (v > secondVerts) { second = r; secondVerts = v; }
                 }
-                // The saddle is the biggest tack mesh (saddle, girth and stirrups); the bridle is the smaller one.
-                if (best != null) all.Add(best);
-                t.saddle = all.ToArray();
+                // The saddle is the biggest of the model's own tack meshes (saddle, girth and stirrups); the bridle is next.
+                if (best != null) t.westernSaddle = best.gameObject;
+                if (second != null) t.westernBridle = second.gameObject;
                 tack.Add(t);
             }
         }
@@ -72,40 +134,77 @@ namespace Backlog
 
         static string Key(RanchHorse h) => h.gameObject.name;
 
-        public static bool Bareback(RanchHorse h) => h != null && RanchStore.GetInt(BareKey + Key(h), 0) == 1;
+        /// <summary>"western", "english" or "none" (bareback).</summary>
+        public static string Saddle(RanchHorse h)
+        {
+            if (h == null) return "western";
+            string s = RanchStore.GetText(SaddleKey + Key(h), "");
+            if (s == "") s = RanchStore.GetInt(BareKey + Key(h), 0) == 1 ? "none" : EnglishStarter(h) && Owns("tack_saddle_english") ? "english" : "western";
+            if (s == "english" && !Owns("tack_saddle_english")) s = "western";
+            if (s == "western" && !Owns("tack_saddle_western")) s = Owns("tack_saddle_english") ? "english" : "none";
+            return s;
+        }
+
+        public static bool Bareback(RanchHorse h) => Saddle(h) == "none";
+
+        /// <summary>"western", "english" or "halter".</summary>
+        public static string Bridle(RanchHorse h)
+        {
+            if (h == null) return "western";
+            string s = RanchStore.GetText(BridleKey + Key(h), "");
+            if (s == "") s = EnglishStarter(h) && Owns("tack_bridle_english") ? "english" : "western";
+            if (s == "english" && !Owns("tack_bridle_english")) s = "western";
+            if (s == "western" && !Owns("tack_bridle_western")) s = Owns("tack_bridle_english") ? "english" : "halter";
+            return s;
+        }
+
+        static string Pad(RanchHorse h)
+        {
+            string s = h != null ? RanchStore.GetText(PadKey + Key(h), "white") : "white";
+            return s != "white" && !Owns("tack_pads") ? "white" : s;
+        }
 
         public static bool Martingale(RanchHorse h)
         {
-            if (h == null) return false;
+            if (h == null || !Owns("tack_martingale")) return false;
             int v = RanchStore.GetInt(MartKey + Key(h), -1);
             if (v >= 0) return v == 1;
-            var look = Creator.PlayerLook.Instance;
-            return look != null && look.Starter == h && Creator.CreatorLook.Get("tackStyle", "western") == "english";
+            return EnglishStarter(h);
         }
+
+        static void Show(GameObject go, bool on) { if (go != null && go.activeSelf != on) go.SetActive(on); }
 
         void UpdateTack()
         {
             if (Time.time < tackAt) return;
             tackAt = Time.time + 0.5f;
             if (tackRoster != RanchHorse.Roster) CollectTack();
+            if (EnglishPicked && RanchStore.GetInt("tack_kit_english", 0) != 1) GiveKit();
             inTack = !player.Riding && BarnGearRefs.Inside(gear.tackRoom, gear.tackHalf, Feet);
             if (!inTack) tackOpen = false;
             foreach (var t in tack)
             {
                 if (t.horse == null || !t.horse.Tamed) continue;      // wild horses wear no tack (RanchHorse.SetTack)
-                bool bare = Bareback(t.horse);
-                foreach (var r in t.saddle) if (r != null && r.gameObject.activeSelf == bare) r.gameObject.SetActive(!bare);
+                if (t.horse.gameObject.name.StartsWith("MerHorse")) continue;
+                string saddle = Saddle(t.horse), bridle = Bridle(t.horse), pad = Pad(t.horse);
+                bool english = saddle == "english" && t.englishSaddle != null;
+                bool western = saddle == "western" || (saddle == "english" && t.englishSaddle == null);
+                Show(t.westernSaddle, western);
+                Show(t.englishSaddle, english);
+                foreach (var kv in t.pads) Show(kv.Value, english && kv.Key == pad);
+                bool engBridle = bridle == "english" && t.englishBridle != null;
+                Show(t.westernBridle, bridle == "western" || (bridle == "english" && t.englishBridle == null));
+                Show(t.englishBridle, engBridle);
+                Show(t.englishBands, engBridle);
+                Show(t.halter, bridle == "halter");
                 var seat = t.horse.seat;
                 if (seat != null && !t.horse.Ridden)
                 {
                     if (!t.seatKnown) { t.seatKnown = true; t.seatBase = seat.localPosition; }
-                    seat.localPosition = t.seatBase + (bare ? Vector3.down * BarebackDrop : Vector3.zero);
+                    float drop = saddle == "none" ? BarebackDrop : english ? EnglishDrop : 0f;
+                    seat.localPosition = t.seatBase + Vector3.down * drop;
                 }
-                if (t.martingale != null)
-                {
-                    bool on = !bare && Martingale(t.horse);
-                    if (t.martingale.activeSelf != on) t.martingale.SetActive(on);
-                }
+                Show(t.martingale, saddle != "none" && bridle != "halter" && Martingale(t.horse));
             }
         }
 
@@ -116,9 +215,28 @@ namespace Backlog
 
         static Rect TackPanelRect()
         {
-            float w = Mathf.Min(Screen.width * 0.78f, Screen.height * 1.45f), h = Screen.height * 0.7f;
+            float w = Mathf.Min(Screen.width * 0.86f, Screen.height * 1.6f), h = Screen.height * 0.74f;
             return new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f, w, h);
         }
+
+        static string Cap(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);
+
+        /// <summary>The next owned option after the current one.</summary>
+        static string Next(string now, (string value, string item)[] options)
+        {
+            int at = System.Array.FindIndex(options, o => o.value == now);
+            for (int k = 1; k <= options.Length; k++)
+            {
+                var o = options[(at + k + options.Length) % options.Length];
+                if (o.item == null || Owns(o.item)) return o.value;
+            }
+            return now;
+        }
+
+        static readonly (string, string)[] SaddleOptions = { ("western", "tack_saddle_western"), ("english", "tack_saddle_english"), ("none", null) };
+        static readonly (string, string)[] BridleOptions = { ("western", "tack_bridle_western"), ("english", "tack_bridle_english"), ("halter", "tack_halter") };
+
+        void Changed(string line) { RanchStore.Flush(); tackAt = 0f; Say(line); }
 
         void DrawTackPanel(int u)
         {
@@ -126,44 +244,73 @@ namespace Backlog
             GUI.color = new Color(0f, 0f, 0f, 0.8f);
             GUI.DrawTexture(p, Texture2D.whiteTexture);
             GUI.color = Color.white;
-            float pad = u * 0.9f, row = u * 2.9f;
+            float pad = u * 0.9f, row = u * 2.7f;
             GUI.Label(new Rect(p.x, p.y + pad * 0.5f, p.width, u * 2f), "Tack room", title);
             var mine = new List<Tack>();
             foreach (var t in tack)
                 if (t.horse != null && t.horse.Tamed && t.horse.Needs != null && !t.horse.gameObject.name.StartsWith("MerHorse")) mine.Add(t);
             mine.Sort((a, b) => string.Compare(NameOf(a.horse), NameOf(b.horse), System.StringComparison.Ordinal));
-            var view = new Rect(p.x + pad, p.y + u * 2.8f, p.width - pad * 2f, p.height - u * 2.8f - row * 1.3f);
-            var inner = new Rect(0f, 0f, view.width - u * 1.2f, Mathf.Max(view.height, mine.Count * row * 1.05f + u));
+            var view = new Rect(p.x + pad, p.y + u * 2.8f, p.width - pad * 2f, p.height - u * 2.8f - row * 1.4f);
+            float block = row * 2.15f;
+            var inner = new Rect(0f, 0f, view.width - u * 1.2f, Mathf.Max(view.height, mine.Count * block + u));
             if (mine.Count == 0) GUI.Label(view, "No horses of your own yet.", label);
             tackScroll = GUI.BeginScrollView(view, tackScroll, inner);
-            float y = 0f, bw = inner.width * 0.27f;
+            float y = 0f, gap = u * 0.4f, bw = (inner.width - gap * 3f) / 4f;
             foreach (var t in mine)
             {
                 var h = t.horse;
-                string sex = HorseSex.Of(h);
-                GUI.Label(new Rect(0f, y, inner.width - bw * 2f - u, row), NameOf(h) + "  (" + char.ToUpperInvariant(sex[0]) + sex.Substring(1) + ")", label);
-                bool bare = Bareback(h);
-                if (GUI.Button(new Rect(inner.width - bw * 2f - u * 0.5f, y + row * 0.1f, bw, row * 0.8f), bare ? "Bareback" : "Saddle", button))
+                string name = NameOf(h);
+                GUI.Label(new Rect(0f, y, inner.width, row * 0.9f), name + "  (" + Cap(HorseSex.Of(h)) + ")", label);
+                float by = y + row * 0.95f, bh = row * 0.95f;
+                string saddle = Saddle(h), bridle = Bridle(h);
+
+                string sLabel = saddle == "none" ? "Bareback" : Cap(saddle) + " saddle";
+                if (GUI.Button(new Rect(0f, by, bw, bh), sLabel, button))
                 {
-                    RanchStore.SetInt(BareKey + Key(h), bare ? 0 : 1);
-                    RanchStore.Flush();
-                    tackAt = 0f;
-                    Say(bare ? NameOf(h) + " is saddled up." : NameOf(h) + " goes bareback: just the bridle. Hold on tight.");
+                    string next = Next(saddle, SaddleOptions);
+                    RanchStore.SetText(SaddleKey + Key(h), next);
+                    RanchStore.SetInt(BareKey + Key(h), next == "none" ? 1 : 0);
+                    Changed(next == "none" ? name + " goes bareback. Hold on tight." : name + " wears the " + next + " saddle.");
                 }
-                GUI.enabled = !bare;
-                bool mart = Martingale(h);
-                if (GUI.Button(new Rect(inner.width - bw, y + row * 0.1f, bw, row * 0.8f), bare ? "Martingale: needs the saddle" : mart ? "Martingale on" : "No martingale", button))
+                string bLabel = bridle == "halter" ? "Halter only" : Cap(bridle) + " bridle";
+                if (GUI.Button(new Rect(bw + gap, by, bw, bh), bLabel, button))
                 {
-                    RanchStore.SetInt(MartKey + Key(h), mart ? 0 : 1);
-                    RanchStore.Flush();
-                    tackAt = 0f;
-                    Say(mart ? "Martingale off for " + NameOf(h) + "." : "A running martingale for " + NameOf(h) + ": it keeps the head from coming up too high.");
+                    string next = Next(bridle, BridleOptions);
+                    RanchStore.SetText(BridleKey + Key(h), next);
+                    Changed(next == "halter" ? name + " is in a halter: fine for leading, but put a bridle on to ride." : name + " wears the " + next + " bridle.");
+                }
+                GUI.enabled = saddle == "english";
+                string padNow = Pad(h);
+                if (GUI.Button(new Rect((bw + gap) * 2f, by, bw, bh), saddle == "english" ? Cap(padNow) + " pad" : "Pad: English saddle", button))
+                {
+                    if (!Owns("tack_pads")) Say("Navy and burgundy pads are at Gary's Tack Shop.");
+                    else
+                    {
+                        int k = System.Array.IndexOf(PadColours, padNow);
+                        string next = PadColours[(k + 1) % PadColours.Length];
+                        RanchStore.SetText(PadKey + Key(h), next);
+                        Changed("A " + next + " pad for " + name + ".");
+                    }
+                }
+                bool canMart = saddle != "none" && bridle != "halter";
+                GUI.enabled = canMart;
+                bool mart = Martingale(h);
+                string mLabel = !Owns("tack_martingale") ? "Martingale at Gary's" : !canMart ? "Martingale: saddle and bridle" : mart ? "Martingale on" : "No martingale";
+                if (GUI.Button(new Rect((bw + gap) * 3f, by, bw, bh), mLabel, button))
+                {
+                    if (!Owns("tack_martingale")) Say("A running martingale costs 30 at Gary's Tack Shop.");
+                    else
+                    {
+                        RanchStore.SetInt(MartKey + Key(h), mart ? 0 : 1);
+                        Changed(mart ? "Martingale off for " + name + "." : "A running martingale for " + name + ": it keeps the head from coming up too high.");
+                    }
                 }
                 GUI.enabled = true;
-                y += row * 1.05f;
+                y += block;
             }
             GUI.EndScrollView();
-            if (GUI.Button(new Rect(p.x + p.width * 0.36f, p.yMax - row * 1.1f, p.width * 0.28f, row * 0.85f), "Close", button)) tackOpen = false;
+            GUI.Label(new Rect(p.x + pad, p.yMax - row * 1.35f, p.width * 0.6f, row * 0.5f), "More tack at Gary's Tack Shop in town.", label);
+            if (GUI.Button(new Rect(p.x + p.width * 0.36f, p.yMax - row * 1.1f + row * 0.15f, p.width * 0.28f, row * 0.8f), "Close", button)) tackOpen = false;
         }
     }
 }
