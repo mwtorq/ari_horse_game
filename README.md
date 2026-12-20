@@ -89,6 +89,14 @@ The world is a large, continuous mainland of about 7.8 km, laid out from the use
 
 Signposts mark the road forks. The map screen starts fogged and fills in as you explore, and once you have found a place you can fast-travel there with your horse.
 
+<p align="center"><img src="docs/screenshots/world-map.jpg" alt="The in-game world map" width="640"></p>
+
+*The in-game world map (the image the Map button shows, before the fog of discovery is drawn over it). North is up. The ranch and town are in the middle, with roads to the farms and venues around them. The sea and the coast are to the northwest, the gem mine (the round clearing) and the city to the northeast, desert to the southwest, tundra to the southeast, and the dark forest to the northeast of town. Like the game, the map does not show the hidden city under the sea.*
+
+![A bird's-eye view of the world in Unity](docs/screenshots/world-overview.jpg)
+
+*A bird's-eye view of the generated world from the Unity build (CI run [50634115913](https://github.com/mwtorq/ari_horse_game/actions/runs/50634115913)).*
+
 ### The people
 | Who | Where | Role |
 |---|---|---|
