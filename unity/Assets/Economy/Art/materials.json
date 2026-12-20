@@ -1,0 +1,274 @@
+{
+ "materials": [
+  {
+   "name": "econ_planks",
+   "base": "Ranch/Art/Textures/planks_weathered_diff.jpg",
+   "normal": "Ranch/Art/Textures/planks_weathered_nor.jpg",
+   "color": [
+    0.92,
+    0.88,
+    0.84
+   ],
+   "smoothness": 0.06,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "econ_roof",
+   "base": "Ranch/Art/Textures/corrugated_iron_diff.jpg",
+   "normal": "Ranch/Art/Textures/corrugated_iron_nor.jpg",
+   "color": [
+    0.82,
+    0.72,
+    0.64
+   ],
+   "smoothness": 0.3,
+   "metallic": 0.55,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "econ_header",
+   "base": "Economy/Art/Textures/econ_header_diff.jpg",
+   "normal": "Ranch/Art/Textures/planks_weathered_nor.jpg",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.08,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "econ_basket",
+   "base": "Economy/Art/Textures/econ_basket_diff.jpg",
+   "normal": "Economy/Art/Textures/econ_basket_nor.jpg",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.12,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "econ_crate",
+   "base": "Economy/Art/Textures/econ_crate_diff.jpg",
+   "normal": "Economy/Art/Textures/econ_crate_nor.jpg",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.1,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "econ_apple",
+   "base": "Economy/Art/Textures/econ_apple_diff.jpg",
+   "normal": "Economy/Art/Textures/econ_apple_nor.jpg",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.45,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "econ_onion",
+   "base": "Economy/Art/Textures/econ_onion_diff.jpg",
+   "normal": "Economy/Art/Textures/econ_onion_nor.jpg",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "econ_board_frame",
+   "base": "Economy/Art/Textures/econ_chalkframe_diff.jpg",
+   "normal": "Economy/Art/Textures/econ_chalkframe_nor.jpg",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.1,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "econ_board_slate",
+   "base": "Economy/Art/Textures/econ_chalkslate_diff.jpg",
+   "normal": "Economy/Art/Textures/econ_chalkslate_nor.jpg",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.12,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "econ_chalk_open",
+   "base": "Economy/Art/Textures/econ_chalk_open_diff.jpg",
+   "normal": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.1,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "econ_chalk_closed",
+   "base": "Economy/Art/Textures/econ_chalk_closed_diff.jpg",
+   "normal": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.1,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "econ_branches",
+   "base": "Economy/Art/Textures/econ_branches_diff.jpg",
+   "normal": "Economy/Art/Textures/econ_branches_nor.jpg",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.05,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "econ_herb",
+   "base": "Economy/Art/Textures/econ_herb_diff.jpg",
+   "normal": "Economy/Art/Textures/econ_herb_nor.jpg",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.15,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "econ_mush_cap",
+   "base": "Economy/Art/Textures/econ_mush_cap_diff.jpg",
+   "normal": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.25,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "econ_mush_stem",
+   "base": "",
+   "normal": "",
+   "color": [
+    0.86,
+    0.8,
+    0.7
+   ],
+   "smoothness": 0.15,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "econ_shell",
+   "base": "Economy/Art/Textures/econ_shell_diff.jpg",
+   "normal": "Economy/Art/Textures/econ_shell_nor.jpg",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.35,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "econ_rock",
+   "base": "World/Art/Textures/Town/town_stone_diff.jpg",
+   "normal": "World/Art/Textures/Town/town_stone_nor.jpg",
+   "color": [
+    0.72,
+    0.7,
+    0.68
+   ],
+   "smoothness": 0.08,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "econ_crystal",
+   "base": "",
+   "normal": "",
+   "color": [
+    0.78,
+    0.66,
+    0.88
+   ],
+   "smoothness": 0.9,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.12
+  }
+ ]
+}
