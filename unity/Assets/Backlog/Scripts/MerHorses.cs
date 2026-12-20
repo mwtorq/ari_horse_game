@@ -87,7 +87,7 @@ namespace Backlog
 
         /// <summary>Open sea-city street ground near a point: a ray from above that lands within a meter and a half
         /// of the sea floor (not on a roof).</summary>
-        internal static bool Street(Vector3 at, out Vector3 spot)
+        public static bool Street(Vector3 at, out Vector3 spot)
         {
             float floor = WorldSea.GroundAt(at);
             spot = new Vector3(at.x, floor, at.z);
