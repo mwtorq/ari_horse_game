@@ -431,6 +431,9 @@ namespace Ranch
         /// noSprint keeps the horse from sprinting (design point 42).</summary>
         [System.NonSerialized] public float paceOverride = -1f, animPace = -1f, animRate = 1f, spin;
         [System.NonSerialized] public bool noSprint;
+        /// <summary>Horse stats (Backlog.HorseStats, design point 16): turnFactor scales how quickly the horse turns
+        /// (its "turn" stat), staminaFactor how long a sprint lasts (a calm horse wastes less energy).</summary>
+        [System.NonSerialized] public float turnFactor = 1f, staminaFactor = 1f;
         /// <summary>Shown in place of the gait name while a dressage move or collected gait is held ("Piaffe").</summary>
         [System.NonSerialized] public string styleName;
         public const float SprintPace = 1.3f, SprintSeconds = 12f;
@@ -483,7 +486,7 @@ namespace Ranch
             if (Sprinting)
             {
                 if (!Jumping) want *= SprintPace;
-                Stamina = Mathf.Max(0f, Stamina - dt / SprintSeconds);
+                Stamina = Mathf.Max(0f, Stamina - dt / (SprintSeconds * Mathf.Max(0.5f, staminaFactor)));
                 if (Stamina <= 0f) Sprinting = false;
             }
             else
@@ -509,7 +512,7 @@ namespace Ranch
             // Tight at a walk, wide at a gallop. A halted horse can still pivot slowly.
             float turnRate = Mathf.Lerp(75f, 38f, Mathf.InverseLerp(1.5f, 11f, Speed));
             if (Speed < 0.3f) turnRate = 40f;
-            heading += steer * turnRate * dt;
+            heading += steer * turnRate * turnFactor * dt;
             if (Ridden && !Swimming) heading += spin * dt;
             transform.rotation = Quaternion.Euler(0f, heading, 0f);
 

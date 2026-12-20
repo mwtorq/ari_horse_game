@@ -461,6 +461,15 @@ namespace Ranch
             Did("feed");
         }
 
+        /// <summary>One more care button for a tame horse (Backlog.HorseBoosts): called with false for the label
+        /// (null hides it), with true to do it (returns the line to show).</summary>
+        public static System.Func<RanchHorse, bool, string> ExtraCare;
+
+        /// <summary>More stat bars for a tame horse's care panel (Backlog.HorseStats: turn, obedience, calm).</summary>
+        public static System.Action<RanchHorse, System.Collections.Generic.List<string>, System.Collections.Generic.List<float>> ExtraStats;
+        readonly System.Collections.Generic.List<string> extraNames = new System.Collections.Generic.List<string>();
+        readonly System.Collections.Generic.List<float> extraValues = new System.Collections.Generic.List<float>();
+
         /// <summary>A short note shown after a horse's name in the care panel (Backlog.HorseSex: mare, gelding or stallion).</summary>
         public static System.Func<RanchHorse, string> NameNote;
 
@@ -475,6 +484,21 @@ namespace Ranch
         {
             if (RefuseFood == null || h == null) return null;
             foreach (System.Func<RanchHorse, string> f in RefuseFood.GetInvocationList())
+            {
+                string no = f(h);
+                if (no != null) return no;
+            }
+            return null;
+        }
+
+        /// <summary>A tame horse that can't be ridden yet (Backlog.Breeding: a foal too young for a rider) returns
+        /// the line to show; null lets the rider on.</summary>
+        public static System.Func<RanchHorse, string> RefuseRide;
+
+        static string RefusedRide(RanchHorse h)
+        {
+            if (RefuseRide == null || h == null) return null;
+            foreach (System.Func<RanchHorse, string> f in RefuseRide.GetInvocationList())
             {
                 string no = f(h);
                 if (no != null) return no;
@@ -563,7 +587,9 @@ namespace Ranch
             float u = Mathf.Max(18f, Screen.height * 0.035f);
             float x = u * 1.2f, y = u * 1.2f, w = u * 9f;
             GUI.color = new Color(0f, 0f, 0f, 0.38f);
-            GUI.DrawTexture(new Rect(x - u * 0.5f, y - u * 0.4f, w + u, u * (h.Tamed ? 8.1f : 5.6f)), white);
+            extraNames.Clear(); extraValues.Clear();
+            if (h.Tamed && ExtraStats != null) ExtraStats(h, extraNames, extraValues);              // turn, obedience, calm (Backlog.HorseStats)
+            GUI.DrawTexture(new Rect(x - u * 0.5f, y - u * 0.4f, w + u, u * (h.Tamed ? 8.1f + 1.25f * extraNames.Count : 5.6f)), white);
             if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
             var label = new GUIStyle(hintStyle) { alignment = TextAnchor.MiddleLeft, fontSize = Mathf.RoundToInt(u * 0.8f) };
             GUI.color = Color.white;
@@ -593,8 +619,11 @@ namespace Ranch
             if (h.Tamed)
             {
                 // What this horse is good at: steady blue bars that grow with work, under the three needs.
-                names = new[] { "Fed", "Water", "Coat", "Speed", "Jumping" };
-                values = new[] { h.Needs.hunger, h.Needs.thirst, h.Needs.coat, h.Needs.speed, h.Needs.jumping };
+                var nl = new System.Collections.Generic.List<string> { "Fed", "Water", "Coat", "Speed", "Jumping" };
+                var vl = new System.Collections.Generic.List<float> { h.Needs.hunger, h.Needs.thirst, h.Needs.coat, h.Needs.speed, h.Needs.jumping };
+                nl.AddRange(extraNames); vl.AddRange(extraValues);
+                names = nl.ToArray();
+                values = vl.ToArray();
             }
             if (!h.Tamed)
             {
@@ -875,7 +904,12 @@ namespace Ranch
                         }
                     }
                 }
-                else if (GUI.Button(ActionRect(0), "Ride", buttonStyle)) { MountHorse(nearHorse); GUI.color = Color.white; return; }
+                else if (GUI.Button(ActionRect(0), "Ride", buttonStyle))
+                {
+                    string no = RefusedRide(nearHorse);
+                    if (no != null) Say(no);
+                    else { MountHorse(nearHorse); GUI.color = Color.white; return; }
+                }
                 else if (nearHorse.Needs != null)
                 {
                     GUI.enabled = !busy;
@@ -884,6 +918,12 @@ namespace Ranch
                     GUI.enabled = true;
                     if (grain > 0 && GUI.Button(ActionRect(2), "Feed grain (" + grain + ")", buttonStyle)) FeedGrain(nearHorse);
                     else if (grain == 0 && carryingHay && GUI.Button(ActionRect(2), "Feed hay (" + hay + ")", buttonStyle)) FeedHorse(nearHorse);
+                    else if (grain == 0 && !carryingHay && ExtraCare != null)
+                    {
+                        // Sweet feed or electrolytes from the treat shop (Backlog.HorseBoosts).
+                        string extra = ExtraCare(nearHorse, false);
+                        if (extra != null && GUI.Button(ActionRect(2), extra, buttonStyle)) { string done = ExtraCare(nearHorse, true); if (!string.IsNullOrEmpty(done)) Say(done); }
+                    }
                 }
                 // Lead a horse of your own on foot: to a stall, to the trough, or out to grass.
                 if (leading == null && nearHorse.Tamed && nearHorse.Leader == null && GUI.Button(ActionRect(4), "Lead", buttonStyle))
