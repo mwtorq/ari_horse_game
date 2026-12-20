@@ -295,6 +295,7 @@ namespace People.EditorTools
             var idle = sm.AddState("Idle"); idle.motion = NpcClip(model, tag + "_Idle");
             var walk = sm.AddState("Walk"); walk.motion = NpcClip(model, tag + "_Walk");
             var talk = sm.AddState("Talk"); talk.motion = NpcClip(model, tag + "_Talk");
+            idle.iKOnFeet = walk.iKOnFeet = talk.iKOnFeet = true;   // plant the feet where the clip puts them
             // Look-at IK for PersonWander (heads follow the player nearby).
             var layers = ctrl.layers; layers[0].iKPass = true; ctrl.layers = layers;
             sm.defaultState = idle;

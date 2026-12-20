@@ -10,7 +10,7 @@ namespace People.EditorTools
         const string ArtRoot = "Assets/People/Art/";
 
         // Bump when these rules change so a cached Library reimports the people art.
-        public override uint GetVersion() => 3;
+        public override uint GetVersion() => 4;
 
         void OnPreprocessTexture()
         {
@@ -70,6 +70,7 @@ namespace People.EditorTools
             // The walk clips carry their forward travel on the root. Baking it into the pose made people stride ahead
             // and snap back every cycle; left as root motion it is dropped (applyRootMotion is off) and PersonWander moves them.
             bool travels = file.EndsWith("_Walk");
+            bool feet = assetPath.Contains("/Animations/");   // the shared MH_/RB_ idle, walk and talk clips
             foreach (var c in clips)
             {
                 // Blender takes arrive as "Rider|Rider|Idle"; keep the last part
@@ -80,7 +81,11 @@ namespace People.EditorTools
                 c.lockRootHeightY = true;
                 c.lockRootPositionXZ = !travels;
                 c.keepOriginalOrientation = true;
-                c.keepOriginalPositionY = true;
+                // Root height from the feet, not the clip's original hips height: retargeted onto people with other
+                // leg lengths, the hips-based height pushed feet into the ground (user, Dec 20). Rider clips keep the
+                // original height (the seated pose has no feet on the ground).
+                c.keepOriginalPositionY = !feet;
+                c.heightFromFeet = feet;
                 c.keepOriginalPositionXZ = true;
             }
             mi.clipAnimations = clips;
