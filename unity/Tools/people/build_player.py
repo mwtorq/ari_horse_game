@@ -94,6 +94,8 @@ def obj_for(asset):
 
 pc.bake_shape_keys()
 body = basemesh
+# Facial expression deltas (B305), read before the helper geometry is removed so vertex indices still match.
+face_world, face_shapes = pc.face_unit_deltas(body, os.path.join(MPFB_SRC, 'data', 'targets', 'expression', 'units', 'caucasian'))
 pc.drop_helpers(body)
 
 waist_z = pc.bone_head_world(arm, 'spine_01').z + (0.02 if F else 0.0)
@@ -177,6 +179,9 @@ for o in made.values():
 
 os.makedirs(os.path.join(OUT, 'Models'), exist_ok=True)
 fbx = os.path.join(OUT, 'Models', f'Rider_{tag}.fbx')
+# Face blend shapes on the skin pieces around the head and on the brows and lashes, so they follow.
+nface = pc.add_face_shapes([p for p, _ in pieces] + [extras['Eyebrows'], extras['Eyelashes']], face_world, face_shapes)
+print('FACE shapes on', nface, 'meshes:', ', '.join(pc.FACE_SHAPES))
 allobjs = [arm] + [p for p, _ in pieces] + list(extras.values()) + list(made.values())
 tris = pc.export_fbx(fbx, allobjs)
 manifest = {
