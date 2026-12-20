@@ -456,8 +456,8 @@ namespace Ranch
         {
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
-            if (Ridden) Leader = null;
-            else if (Leader != null) Follow();
+            if (Ridden) { Leader = null; called = false; }
+            else if (Leader != null) { if (called) ComeToCall(); else Follow(); }
             else Wander();
             if (wild && Tamed && !AtRanch && Time.unscaledTime > looseSaveAt) SaveLooseSpot();
             if (Needs != null && Tamed)
@@ -558,6 +558,16 @@ namespace Ranch
             }
         }
 
+        /// <summary>Puts the horse on a spot at a halt, facing that way (used by the horse call, Summon/HorseCall).</summary>
+        public void PlaceAt(Vector3 spot, float yaw)
+        {
+            PlaceAt(spot);
+            heading = yaw;
+            transform.rotation = Quaternion.Euler(0f, heading, 0f);
+            Airborne = false;
+            Jumping = false;
+        }
+
         /// <summary>Puts the horse on a spot at a halt (used by "Exit water").</summary>
         public void PlaceAt(Vector3 spot)
         {
@@ -630,6 +640,7 @@ namespace Ranch
         /// is let go becomes the middle of its turnout: it grazes around that spot.</summary>
         public void Lead(Transform who)
         {
+            called = false;
             if (who == null && Leader != null)
             {
                 home = transform.position;
@@ -642,6 +653,41 @@ namespace Ranch
             }
             Leader = who;
             if (who != null) { wandering = false; grazing = false; fleeUntil = 0f; }
+        }
+
+        /// <summary>True while the horse is answering a whistle (Summon/HorseCall, B280). It goes to its Leader at
+        /// whatever pace the gap needs, does not drop off like a lead rope, and at your side it stops and waits.</summary>
+        [System.NonSerialized] public bool called;
+
+        /// <summary>Answer a whistle from this person (null cancels).</summary>
+        public void Call(Transform who)
+        {
+            if (Ridden) return;
+            if (who == null) { if (called) { called = false; Lead(null); } return; }
+            Lead(who);
+            called = true;
+            restUntil = 0f;
+        }
+
+        void ComeToCall()
+        {
+            Vector3 to = Leader.position - transform.position;
+            to.y = 0f;
+            float gap = to.magnitude;
+            if (gap < 3.2f)
+            {
+                // Arrived: stand here, close by. The spot becomes its turnout until you ride or lead it.
+                Lead(null);
+                homeRadius = Mathf.Min(homeRadius, 5f);
+                restUntil = Time.time + Random.Range(14f, 22f);
+                return;
+            }
+            float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
+            float off = Mathf.DeltaAngle(heading, want);
+            steer = Mathf.MoveTowards(steer, Mathf.Clamp(off / 30f, -1f, 1f), 5f * Time.deltaTime);
+            // Gallop in from far off, ease to a canter and a trot as it nears you, and walk the last steps.
+            // Facing away and close, it walks round instead of wheeling at speed.
+            Gait = Mathf.Abs(off) > 110f && gap < 10f ? 1 : gap > 45f ? 4 : gap > 16f ? 3 : gap > 7f ? 2 : 1;
         }
 
         void Follow()
