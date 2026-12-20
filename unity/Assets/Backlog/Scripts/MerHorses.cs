@@ -29,7 +29,7 @@ namespace Backlog
         static readonly string[] CoatNames = { "Sea-green mer-horse", "Silver-blue mer-horse", "Pearl mer-horse" };
         static readonly Color[] CoatTints = { new Color(0.70f, 0.90f, 0.84f), new Color(0.74f, 0.84f, 1.00f), new Color(1.00f, 0.97f, 0.93f) };
         static readonly Color[] HairTints = { new Color(0.30f, 0.58f, 0.58f), new Color(0.36f, 0.46f, 0.74f), new Color(0.72f, 0.90f, 0.93f) };
-        static readonly Color[] FinTints = { new Color(0.22f, 0.62f, 0.58f), new Color(0.30f, 0.46f, 0.82f), new Color(0.78f, 0.88f, 0.92f) };
+        static readonly Color[] FinTints = { new Color(0.36f, 0.82f, 0.72f), new Color(0.44f, 0.62f, 1.00f), new Color(0.90f, 0.95f, 1.00f) };
 
         RanchPlayer player;
         readonly List<RanchHorse> horses = new List<RanchHorse>();
@@ -96,7 +96,8 @@ namespace Backlog
                 if (Mathf.Abs(hit.point.y - floor) > 1.5f) return false;
                 spot.y = hit.point.y;
             }
-            return !Physics.CheckCapsule(spot + Vector3.up * 0.6f, spot + Vector3.up * 1.6f, 0.9f, ~0, QueryTriggerInteraction.Ignore);
+            // Room for a horse: a capsule from 0.45 m up (clear of the street itself) to head height.
+            return !Physics.CheckCapsule(spot + Vector3.up * 1.05f, spot + Vector3.up * 1.7f, 0.6f, ~0, QueryTriggerInteraction.Ignore);
         }
 
         void SpawnAll()
@@ -203,14 +204,15 @@ namespace Backlog
             var baseMat = coat.sharedMaterial;
             // Horn: a pearly spiral, rising from the forehead and leaning forward.
             Vector3 axis = (up * Mathf.Cos(35f * Mathf.Deg2Rad) + fwd * Mathf.Sin(35f * Mathf.Deg2Rad)).normalized;
-            Vector3 hornAt = headP + fwd * (0.085f * k) + up * (0.07f * k) - axis * (0.02f * k);
-            var horn = Part("MerHorn", HornMesh(0.30f * k, 0.03f * k), Mat(baseMat, null, new Color(0.95f, 0.92f, 0.84f), 0.75f));
+            Vector3 hornAt = headP + fwd * (0.07f * k) + up * (0.075f * k) - axis * (0.025f * k);
+            var horn = Part("MerHorn", HornMesh(0.44f * k, 0.042f * k), Mat(baseMat, null, new Color(1f, 0.97f, 0.88f), 0.8f));
             Fix(horn, bones[head], headW, Matrix4x4.TRS(hornAt, Quaternion.FromToRotation(Vector3.up, axis), Vector3.one));
             // Fluke: from the end of the dock, back along the tail and flaring into two lobes.
             Vector3 along = hair >= 0 ? ((Vector3)BindWorld(hair).GetColumn(3) - dockP).normalized : -fwd;
             if (along.sqrMagnitude < 0.5f) along = -fwd;
-            var fluke = Part("MerFluke", FlukeMesh(0.62f * k, 0.78f * k), Mat(baseMat, FinTexture(), fin, 0.55f));
-            Fix(fluke, bones[dock], dockW, Matrix4x4.TRS(dockP, Quaternion.LookRotation(along, up), Vector3.one));
+            // The fluke spreads in the horse's own up-and-down plane, so it shows broadside from either side.
+            var fluke = Part("MerFluke", FlukeMesh(0.78f * k, 0.98f * k), Mat(baseMat, FinTexture(), fin, 0.55f));
+            Fix(fluke, bones[dock], dockW, Matrix4x4.TRS(dockP, Quaternion.LookRotation(along, h.transform.right), Vector3.one));
         }
 
         static Transform Part(string name, Mesh mesh, Material mat)
