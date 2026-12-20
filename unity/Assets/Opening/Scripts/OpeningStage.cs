@@ -39,6 +39,8 @@ namespace Opening
         /// <summary>What the phone shows: a small canvas lying on the 3D screen (OpeningPhoneUI). The story sets
         /// its page; the screen under it goes dark while a page is up.</summary>
         public OpeningPhoneUI ui;
+        /// <summary>The couch rider's face (moods, blinks, talking).</summary>
+        public OpeningFace face;
         public float handheld = 1f;
 
         public static OpeningStage Create(Camera camera, Transform riderSource)
@@ -93,6 +95,7 @@ namespace Opening
             }
 
             if (riderSource != null) rider = SeatRider(riderSource);
+            if (rider != null) face = new OpeningFace(rider.gameObject);
             SaveAndLight();
             if (cam != null)
             {
@@ -260,6 +263,7 @@ namespace Opening
             if (set == null) return;
             PlacePhone(t);
             if (ui != null) ui.Refresh();
+            if (face != null) face.Update(Time.unscaledTime, Application.isPlaying ? Time.unscaledDeltaTime : 1f);
             if (cam != null)
             {
                 // Shots framed on her head follow it as the pose settles.

@@ -276,6 +276,20 @@ namespace Opening.EditorTools
                     Canvas.ForceUpdateCanvases();
                     Render(cam, Path.Combine(dir, "opening-" + s.ToString().ToLowerInvariant() + ".png"), 1600, 900);
                 }
+                // Her face through the call: crying at the news, smiling at the end (needs the rider's face shapes).
+                if (stage.face != null && stage.face.Has)
+                {
+                    foreach (var (mood, name) in new[] { (OpeningFace.Mood.Cry, "cry"), (OpeningFace.Mood.Amazed, "amazed"), (OpeningFace.Mood.Smile, "smile") })
+                    {
+                        stage.face.Set(mood, 0f);
+                        stage.Go(OpeningStage.Shot.Face, 0f);
+                        stage.Update(0f);
+                        if (stage.rider != null) stage.rider.Pose(0f);
+                        stage.Update(0f);
+                        Render(cam, Path.Combine(dir, "opening-face-" + name + ".png"), 1600, 900);
+                    }
+                    stage.face.Set(OpeningFace.Mood.Calm, 0f);
+                }
                 // The phone's own pages close up, as the rider sees them, and the hands from the side.
                 if (stage.ui != null)
                 {

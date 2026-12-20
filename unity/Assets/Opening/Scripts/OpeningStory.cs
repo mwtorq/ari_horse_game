@@ -121,6 +121,7 @@ namespace Opening
         {
             if (stage == null) return;
             stageT += Time.unscaledDeltaTime;
+            if (stage.face != null) stage.face.talking = line.Length > 0 && speaker.Length > 0 && speaker == meName;
             if (stage.ui != null)
             {
                 var ui = stage.ui;
@@ -194,6 +195,7 @@ namespace Opening
             string me = p != null ? p.playerName : "Me";
             string farm = p != null ? p.farmName : Profiles.DefaultFarm;
             string horse = StarterHorseName();
+            meName = me;
 
             SaveCamera();
             // The family car waits out of sight (and out of Mom's photos) until the drive in.
@@ -240,6 +242,7 @@ namespace Opening
             // 2. Over the shoulder, onto the video.
             stage.Go(OpeningStage.Shot.OverShoulder, 3.2f);
             SetPhone(Phone.Video);
+            Feel(OpeningFace.Mood.Nostalgic, 2f);
             stage.screenColor = new Color(0.52f, 0.62f, 0.42f);
             yield return Say("", "I watch it whenever I miss the smell of hay.", 3.6f);
             stage.Go(OpeningStage.Shot.PhoneClose, 3f);
@@ -248,6 +251,7 @@ namespace Opening
 
             // 3. Mom calls. It has to be answered.
             SetPhone(Phone.Ringing);
+            Feel(OpeningFace.Mood.Curious, 0.8f);
             stage.screenColor = new Color(0.22f, 0.3f, 0.42f);
             Say(null, null);
             Buzz();
@@ -264,23 +268,38 @@ namespace Opening
             Sfx("Opening/Phone/tap", 0.6f);
             SetPhone(Phone.Call);
             stage.Go(OpeningStage.Shot.OverShoulder, 1.8f);
+            Feel(OpeningFace.Mood.Calm, 0.8f);
             yield return Say("Mom", "Hi sweetheart. Are you sitting down?", 3.5f);
+            Feel(OpeningFace.Mood.Worried, 0.9f);
             yield return Say(me, "I'm on the couch. Mom, what's wrong?", 3.5f);
             stage.Go(OpeningStage.Shot.Face, 2.6f);
-            yield return Say("Mom", "Great-Grandma Nina passed away early this morning. Peacefully, in her sleep.", 5f);
+            Say("Mom", "Great-Grandma Nina passed away early this morning. Peacefully, in her sleep.");
+            Feel(OpeningFace.Mood.Shock, 0.4f);
+            yield return Wait(1.8f);
+            Feel(OpeningFace.Mood.Sad, 1.6f);
+            yield return Say("Mom", "Great-Grandma Nina passed away early this morning. Peacefully, in her sleep.", 3.4f);
+            Feel(OpeningFace.Mood.Cry, 1.2f);
             yield return Say(me, "Oh, Mom…", 2.8f);
             yield return Say("Mom", "She was ninety-eight, and she talked about you right up to the end. Her little rider.", 5f);
+            Feel(OpeningFace.Mood.Moved, 2f);
             stage.Go(OpeningStage.Shot.OverShoulder, 2.4f);
             yield return Say("Mom", "Honey… she left you the farm. " + farm + ". All of it.", 4.6f);
-            if (!string.IsNullOrEmpty(horse)) yield return Say("Mom", "And Nana's horse, " + horse + ", is still there in the barn. Waiting for you.", 4.6f);
+            Feel(OpeningFace.Mood.Amazed, 0.8f);
+            if (!string.IsNullOrEmpty(horse))
+            {
+                yield return Say("Mom", "And Nana's horse, " + horse + ", is still there in the barn. Waiting for you.", 4.6f);
+                Feel(OpeningFace.Mood.Moved, 1.2f);
+            }
             yield return Say(me, "Me? The whole farm?", 3f);
             if (skip) { yield return Finish(farm); yield break; }
             // The town is not quite like anywhere else (a hint only; what is out there stays a secret).
             stage.Go(OpeningStage.Shot.Face, 3f);
+            Feel(OpeningFace.Mood.Curious, 1.5f);
             yield return Say("Mom", "You remember what Nina always said about that town?", 4f);
             yield return Say(me, "That it isn't like anywhere else?", 3.2f);
             yield return Say("Mom", "She swore it was like stepping into another world. Strange lights some nights. Horses that seem to understand every word.", 6f);
             yield return Say("Mom", "The old folks there still say the land keeps its secrets, and only tells them to people it trusts.", 5.6f);
+            Feel(OpeningFace.Mood.Smile, 1.2f);
             yield return Say(me, "Mom, you sound just like her.", 3.2f);
             yield return Say("Mom", "Maybe she was right. You'll see for yourself. I'm sending you some pictures. It isn't quite how you remember it.", 5.4f);
             if (skip) { yield return Finish(farm); yield break; }
@@ -290,13 +309,16 @@ namespace Opening
             Sfx("Opening/Phone/message", 0.7f);
             stage.screenColor = new Color(0.62f, 0.64f, 0.66f);
             stage.Go(OpeningStage.Shot.PhoneClose, 2.2f);
+            Feel(OpeningFace.Mood.Nostalgic, 1.5f);
             Say("", "Tap a photo to look closer.");
             float shownAt = Time.unscaledTime;
             while (!skip && !(sawThen && sawNow) && Time.unscaledTime - shownAt < 40f) yield return null;
             while (fullPhoto != null && !skip) yield return null;
             if (skip) { yield return Finish(farm); yield break; }
+            Feel(OpeningFace.Mood.Worried, 1.2f);
             yield return Say("Mom", "The barn lost its paint, and the yard's a mess since her knees gave out.", 4.6f);
             yield return Say("Mom", "But Nina always said you'd be the one to bring it back.", 4.2f);
+            Feel(OpeningFace.Mood.Resolve, 1.5f);
             replyShown = true;
             Say("", "Answer Mom.");
             while (!replied && !skip) yield return null;
@@ -307,6 +329,7 @@ namespace Opening
             SetPhone(Phone.None);
             stage.screenColor = new Color(0.08f, 0.09f, 0.1f);
             yield return Say(me, "Then I'm coming home, Mom. I'm moving to the farm.", 4.4f);
+            Feel(OpeningFace.Mood.Smile, 2f);
             stage.Go(OpeningStage.Shot.Window, 6f);
             yield return Say("", "Out there, past all of this, something was waiting for me. I could almost feel it.", 4.6f);
 
@@ -433,6 +456,9 @@ namespace Opening
         }
 
         bool carParked;
+        string meName = "";
+
+        void Feel(OpeningFace.Mood m, float secs = 1.2f) { if (stage != null && stage.face != null) stage.face.Set(m, secs); }
 
         void End()
         {
@@ -635,6 +661,12 @@ namespace Opening
                 yield return null;
             }
             tapped = false;
+        }
+
+        IEnumerator Wait(float secs)
+        {
+            float until = Time.unscaledTime + secs;
+            while (!skip && Time.unscaledTime < until) yield return null;
         }
 
         IEnumerator Fade(float to, float secs)
