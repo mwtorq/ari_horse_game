@@ -655,14 +655,17 @@ namespace Ranch
             neck = chain.ToArray();
         }
 
-        /// <summary>After the animation has posed the horse: it looks where it is going, so the neck and head
-        /// bend into a turn (more at a walk than at a gallop).</summary>
+        /// <summary>After the animation has posed the horse: a slight look into a real turn. Kept small (7 degrees
+        /// at a walk, 4 at a gallop) and only past a clear steer: the first version bent up to 26 degrees for any
+        /// small sideways push of the finger, which held the head turned sideways while riding (B322).</summary>
         void LateUpdate()
         {
             if (neck == null || neck.Length == 0 || animator == null || !animator.enabled) return;
             float dt = Time.deltaTime;
-            float want = Speed > 0.3f && !Jumping && !grazing ? steer * Mathf.Lerp(26f, 12f, Mathf.InverseLerp(1.5f, 9f, Speed)) : 0f;
-            neckBend = Mathf.Lerp(neckBend, want, 1f - Mathf.Exp(-3.5f * dt));
+            if (dt <= 0f) return;          // paused: the animation is not re-posing the bones, so nothing may be added
+            float hard = Mathf.InverseLerp(0.4f, 1f, Mathf.Abs(steer)) * Mathf.Sign(steer);
+            float want = Speed > 0.3f && !Jumping && !grazing ? hard * Mathf.Lerp(7f, 4f, Mathf.InverseLerp(1.5f, 9f, Speed)) : 0f;
+            neckBend = Mathf.Lerp(neckBend, want, 1f - Mathf.Exp(-3f * dt));
             if (Mathf.Abs(neckBend) < 0.3f) return;
             Vector3 up = transform.up;
             float each = neckBend / neck.Length;
