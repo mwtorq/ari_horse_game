@@ -167,38 +167,49 @@ namespace Opening
         }
 
         /// <summary>One hand on its side of the phone: wrist placed so the palm sits behind the phone's edge,
-        /// fingers across the back, thumb round the edge onto the screen's bottom corner.</summary>
+        /// fingers laid on the back toward the middle, thumb round the edge onto the screen's bottom corner.
+        /// Nothing here relies on which way a bone's local axes point: the hand is twisted by its knuckle line
+        /// (index up, little finger down) and every finger joint is aimed at a point on the back of the phone.</summary>
         void HoldSide(Transform arm, Transform fore, Transform hand, Transform mid, Transform[][] fingers, Transform[] thumb,
                       bool isRight, Vector3 side, Vector3 pu, Vector3 pf, float hw, float half, float down, Vector3 elbow)
         {
-            Vector3 along = (-side * 0.85f + pu * 0.5f).normalized;       // knuckles point across the back, a bit up
+            Vector3 along = (-side * 0.8f + pu * 0.6f).normalized;        // knuckles point across the back, a bit up
             float palm = mid != null ? Mathf.Clamp((mid.position - hand.position).magnitude, 0.06f, 0.12f) : 0.09f;
-            // The palm's centre just behind the phone at its edge (the hand bone runs about 1.2 cm inside the palm).
-            Vector3 palmAt = phone.position + side * (hw - 0.012f) + pu * down - pf * (half + 0.013f);
-            Vector3 wrist = palmAt - along * palm * 0.5f;
+            const float pad = 0.011f;                                      // finger half-thickness: pads on the case
+            // The knuckles just inside the edge, behind the phone; the wrist below and outside it.
+            Vector3 knuckles = phone.position + side * (hw - 0.016f) + pu * down - pf * (half + pad + 0.004f);
+            Vector3 wrist = knuckles - along * palm - pf * 0.012f;
             Limb(arm, fore, hand, wrist, elbow);
-            Orient(hand, mid, fingers, isRight, along, pf);
+            Orient(hand, mid, fingers, along, pu);
             if (fingers != null)
             {
-                Vector3 n = PalmNormal(hand, mid, fingers, isRight);
-                Vector3 midDir = (fingers[1][1].position - fingers[1][0].position).normalized;
-                foreach (var ch in fingers)
+                // Each finger on the back of the phone, side by side up the case (index highest), pointing at the
+                // middle with a slight curl. Joints are aimed at points on that plane, so they cannot fan or poke
+                // round onto the glass.
+                Vector3 backAt = phone.position - pf * (half + pad);
+                for (int i = 0; i < fingers.Length; i++)
                 {
-                    // Fingers together (no fan), then a light curl so the tips press on the back of the phone.
-                    Vector3 d = (ch[1].position - ch[0].position).normalized;
-                    Vector3 a = Vector3.ProjectOnPlane(d, n), b = Vector3.ProjectOnPlane(midDir, n);
-                    if (a.sqrMagnitude > 1e-6f && b.sqrMagnitude > 1e-6f)
-                        ch[0].rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(a, b), 0.8f) * ch[0].rotation;
-                    Curl(ch[0], ch[1], n, 10f);
-                    Curl(ch[1], ch[2], n, 16f);
-                    if (ch[2] != null) Curl(ch[2], null, n, 10f);
+                    var ch = fingers[i];
+                    if (ch == null || ch[0] == null || ch[1] == null) continue;
+                    Vector3 k = ch[0].position;
+                    Vector3 kOn = k + pf * Vector3.Dot(backAt - k, pf);       // knuckle dropped onto the back plane
+                    Vector3 dir = Vector3.ProjectOnPlane(-side * 0.92f + pu * (0.38f - 0.12f * i), pf).normalized;
+                    float l0 = (ch[1].position - ch[0].position).magnitude;
+                    float l1 = ch[2] != null ? (ch[2].position - ch[1].position).magnitude : l0 * 0.6f;
+                    // Proximal joint: from the knuckle down onto the case; then along the case; tip pressed in 3 mm.
+                    Vector3 p1 = kOn + dir * Mathf.Sqrt(Mathf.Max(1e-6f, l0 * l0 - (k - kOn).sqrMagnitude));
+                    Vector3 p2 = p1 + dir * l1;
+                    Vector3 p3 = p2 + (dir + pf * 0.15f).normalized * l1 * 0.8f;
+                    Aim(ch[0], ch[1].position, p1);
+                    if (ch[2] != null) { Aim(ch[1], ch[2].position, p2); Aim(ch[2], ch[2].position + (ch[2].position - ch[1].position), p3); }
+                    else Aim(ch[1], ch[1].position + (ch[1].position - ch[0].position), p2);
                 }
             }
             if (thumb != null)
             {
                 // The thumb tip on the glass near the bottom corner, a few millimetres in from the edge.
-                Vector3 tip = phone.position + side * (hw - 0.014f) - pu * 0.05f + pu * (down + 0.05f) * 0.3f + pf * (half + 0.006f);
-                for (int it = 0; it < 3; it++)
+                Vector3 tip = phone.position + side * (hw - 0.016f) + pu * (down + 0.012f) + pf * (half + 0.007f);
+                for (int it = 0; it < 4; it++)
                     for (int j = thumb.Length - 1; j >= 0; j--)
                     {
                         var jt = thumb[j];
@@ -209,6 +220,44 @@ namespace Opening
                         jt.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(from, to), 0.7f) * jt.rotation;
                     }
             }
+            if (logHands > 0) LogHand(isRight ? "R" : "L", hand, fingers, thumb, pu, pf, half);
+        }
+
+        /// <summary>Turns `joint` so its child (at `childNow`) lies toward `target`.</summary>
+        static void Aim(Transform joint, Vector3 childNow, Vector3 target)
+        {
+            if (joint == null) return;
+            Vector3 from = childNow - joint.position, to = target - joint.position;
+            if (from.sqrMagnitude < 1e-10f || to.sqrMagnitude < 1e-10f) return;
+            joint.rotation = Quaternion.FromToRotation(from, to) * joint.rotation;
+        }
+
+        /// <summary>Editor check: where the finger tips and the thumb tip sit relative to the glass
+        /// (negative = behind the phone, the screen is at +half).</summary>
+        public int logHands;
+        void LogHand(string tag, Transform hand, Transform[][] fingers, Transform[] thumb, Vector3 pu, Vector3 pf, float half)
+        {
+            var sb = new System.Text.StringBuilder("[Opening] hand " + tag + ":");
+            if (fingers != null)
+                foreach (var ch in fingers)
+                {
+                    var t = ch[2] != null ? ch[2] : ch[1];
+                    Vector3 d = t.position - phone.position;
+                    sb.AppendFormat(" tip x={0:F3} y={1:F3} z={2:F3}", Vector3.Dot(d, phone.right), Vector3.Dot(d, pu), Vector3.Dot(d, pf));
+                }
+            if (thumb != null)
+            {
+                Vector3 d = ThumbTip(thumb) - phone.position;
+                sb.AppendFormat(" thumb x={0:F3} y={1:F3} z={2:F3}", Vector3.Dot(d, phone.right), Vector3.Dot(d, pu), Vector3.Dot(d, pf));
+            }
+            if (fingers != null)
+            {
+                Vector3 across = fingers[0][0].position - fingers[3][0].position;
+                Vector3 d = fingers[1][0].position - hand.position;
+                sb.AppendFormat(" knuckleUp={0:F2} wristToKnuckle.z={1:F3}", Vector3.Dot(across.normalized, pu), Vector3.Dot(d, pf));
+            }
+            Debug.Log(sb.ToString());
+            logHands--;
         }
 
         static Vector3 ThumbTip(Transform[] t)
@@ -218,38 +267,19 @@ namespace Opening
             return last.position + (last.position - prev.position) * 0.85f;
         }
 
-        /// <summary>The palm's facing: from the knuckle line and the hand's length; flipped for the right hand.</summary>
-        static Vector3 PalmNormal(Transform hand, Transform mid, Transform[][] fingers, bool isRight)
-        {
-            Vector3 across = fingers[0][0].position - fingers[3][0].position;     // little finger to index
-            Vector3 d = (mid != null ? mid.position : fingers[1][0].position) - hand.position;
-            Vector3 n = Vector3.Cross(across, d).normalized;
-            return isRight ? -n : n;
-        }
-
-        /// <summary>Points the hand (wrist to middle knuckle) along `along` and turns its palm toward `palmTo`.</summary>
-        static void Orient(Transform hand, Transform mid, Transform[][] fingers, bool isRight, Vector3 along, Vector3 palmTo)
+        /// <summary>Points the hand (wrist to middle knuckle) along `along`, then twists it about that line so the
+        /// knuckle line runs little finger to index toward `up`.</summary>
+        static void Orient(Transform hand, Transform mid, Transform[][] fingers, Vector3 along, Vector3 up)
         {
             if (mid == null) return;
             Vector3 now = mid.position - hand.position;
             if (now.sqrMagnitude < 1e-8f) return;
             hand.rotation = Quaternion.FromToRotation(now.normalized, along) * hand.rotation;
-            if (fingers == null) return;
-            Vector3 n = Vector3.ProjectOnPlane(PalmNormal(hand, mid, fingers, isRight), along);
-            Vector3 w = Vector3.ProjectOnPlane(palmTo, along);
+            if (fingers == null || fingers[0] == null || fingers[3] == null) return;
+            Vector3 n = Vector3.ProjectOnPlane(fingers[0][0].position - fingers[3][0].position, along);
+            Vector3 w = Vector3.ProjectOnPlane(up, along);
             if (n.sqrMagnitude < 1e-8f || w.sqrMagnitude < 1e-8f) return;
             hand.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(n, w, along), along) * hand.rotation;
-        }
-
-        /// <summary>Bends a finger joint toward the palm side by deg.</summary>
-        static void Curl(Transform joint, Transform child, Vector3 palm, float deg)
-        {
-            if (joint == null) return;
-            Vector3 d = child != null ? child.position - joint.position : joint.rotation * Vector3.forward;
-            if (child == null && joint.childCount > 0) d = joint.GetChild(0).position - joint.position;
-            Vector3 axis = Vector3.Cross(d, palm);
-            if (axis.sqrMagnitude < 1e-8f) return;
-            joint.rotation = Quaternion.AngleAxis(deg, axis.normalized) * joint.rotation;
         }
 
         void Leg(Transform a, Transform b, Transform c, Vector3 target, Vector3 pole)

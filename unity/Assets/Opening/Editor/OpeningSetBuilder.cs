@@ -309,8 +309,9 @@ namespace Opening.EditorTools
                         var ph = stage.phone;
                         var keep0 = stage.phoneFacesCamera;
                         stage.phoneFacesCamera = 0f;
+                        stage.ui.page = OpeningPhoneUI.Page.Video;
                         stage.Update(0f);
-                        if (stage.rider != null) stage.rider.Pose(0f);
+                        if (stage.rider != null) { stage.rider.logHands = 2; stage.rider.Pose(0f); }
                         Vector3 eye = ph.position + ph.forward * 0.24f - Vector3.up * 0.12f + ph.right * 0.06f;
                         cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(ph.position - eye, ph.up));
                         cam.fieldOfView = 40f;
