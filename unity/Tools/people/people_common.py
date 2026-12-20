@@ -389,3 +389,85 @@ def delete_verts(o, idx):
     bm = bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table()
     bmesh.ops.delete(bm, geom=[bm.verts[i] for i in idx], context='VERTS')
     bm.to_mesh(o.data); bm.free()
+
+
+# Facial expressions as blend shapes (B305; for the opening story's rider close-ups). Each one is a mix of MPFB's
+# CC0 expression unit targets (data/targets/expression/units/<race>). Names are what Unity drives by
+# SkinnedMeshRenderer.GetBlendShapeIndex, so keep them.
+FACE_SHAPES = {
+    'Face_Sad': {'eyebrows-left-inner-up': 0.9, 'eyebrows-right-inner-up': 0.9, 'mouth-depression': 0.8,
+                 'eye-left-slit': 0.25, 'eye-right-slit': 0.25},
+    'Face_Smile': {'mouth-corner-puller': 0.75, 'eye-left-slit': 0.3, 'eye-right-slit': 0.3, 'mouth-elevation': 0.15},
+    'Face_Surprise': {'eyebrows-left-inner-up': 0.6, 'eyebrows-right-inner-up': 0.6, 'eyebrows-left-extern-up': 0.8,
+                      'eyebrows-right-extern-up': 0.8, 'eye-left-opened-up': 0.6, 'eye-right-opened-up': 0.6, 'mouth-open': 0.35},
+    'Face_BrowsUp': {'eyebrows-left-inner-up': 1.0, 'eyebrows-right-inner-up': 1.0, 'eyebrows-left-extern-up': 0.25,
+                     'eyebrows-right-extern-up': 0.25},
+    'Face_EyesClosed': {'eye-left-closure': 1.0, 'eye-right-closure': 1.0},
+    'Face_MouthOpen': {'mouth-open': 0.55},
+    'Face_Cry': {'eyebrows-left-inner-up': 0.9, 'eyebrows-right-inner-up': 0.9, 'eye-left-slit': 0.65, 'eye-right-slit': 0.65,
+                 'mouth-depression': 0.9, 'mouth-depression-retraction': 0.5, 'nose-left-elevation': 0.3, 'nose-right-elevation': 0.3},
+}
+
+
+def face_unit_deltas(basemesh, units_dir):
+    """Call after bake_shape_keys and before drop_helpers. Returns (world positions, {shape: world deltas})."""
+    from bl_ext.user_default.mpfb.services.targetservice import TargetService
+    import numpy as np
+    n = len(basemesh.data.vertices)
+    mw = basemesh.matrix_world; rot = mw.to_3x3()
+    keep = np.array([v.co[:] for v in basemesh.data.vertices])
+    basis = basemesh.shape_key_add(name='Basis', from_mix=False)
+    base = np.array([v.co[:] for v in basis.data])
+    units = {}
+    for u in sorted({u for d in FACE_SHAPES.values() for u in d}):
+        k = TargetService.load_target(basemesh, os.path.join(units_dir, u + '.target.gz'), weight=0.0, name='u_' + u)
+        units[u] = np.array([v.co[:] for v in k.data]) - base
+    basemesh.shape_key_clear()
+    moved = float(np.abs(np.array([v.co[:] for v in basemesh.data.vertices]) - keep).max())
+    basemesh.data.vertices.foreach_set('co', keep.ravel())   # clearing the keys must not leave the units mixed in
+    basemesh.data.update()
+    print(f'FACE units: {len(units)}, mesh moved by clearing {moved:.4f}, largest unit delta {max(float(np.abs(d).max()) for d in units.values()):.4f}')
+    R = np.array(rot)
+    world = np.array([(mw @ v.co)[:] for v in basemesh.data.vertices])
+    shapes = {}
+    for name, mix in FACE_SHAPES.items():
+        d = np.zeros((n, 3))
+        for u, w in mix.items(): d += w * units[u]
+        shapes[name] = d @ R.T
+    return world, shapes
+
+
+def add_face_shapes(objs, world, shapes, k=4, reach=0.012):
+    """Copy the face deltas onto exported meshes (body pieces, brows, lashes) from the nearest base vertices."""
+    import numpy as np
+    from mathutils.kdtree import KDTree
+    moving = np.zeros(len(world), bool)
+    for d in shapes.values(): moving |= np.abs(d).max(1) > 1e-5
+    idx = np.nonzero(moving)[0]
+    tree = KDTree(len(idx))
+    for j, i in enumerate(idx): tree.insert(world[i], j)
+    tree.balance()
+    added = 0
+    for o in objs:
+        mw = o.matrix_world; inv = np.array(mw.to_3x3().inverted())
+        hits = []
+        for v in o.data.vertices:
+            near = tree.find_n(mw @ v.co, k)
+            near = [(idx[j], dist) for (_, j, dist) in near if dist < reach]
+            hits.append(near)
+        if not any(hits): continue
+        # The FBX exporter drops shape keys from any mesh it has to evaluate, so only the Armature modifier may stay.
+        for m in list(o.modifiers):
+            if m.type != 'ARMATURE':
+                print('FACE: removing modifier', m.type, m.name, 'from', o.name); o.modifiers.remove(m)
+        if o.data.shape_keys is None: o.shape_key_add(name='Basis', from_mix=False)
+        for name, d in shapes.items():
+            key = o.shape_key_add(name=name, from_mix=False)
+            key.value = 0.0   # the FBX exporter bakes these values into every clip; Unity strips those curves anyway
+            for vi, near in enumerate(hits):
+                if not near: continue
+                ws = [1.0 / max(dist, 1e-4) for _, dist in near]; s = sum(ws)
+                dw = sum(w * d[i] for (i, _), w in zip(near, ws)) / s
+                key.data[vi].co = o.data.vertices[vi].co + Vector((inv @ dw).tolist())
+        added += 1
+    return added

@@ -21,6 +21,7 @@ TEX = os.path.join(ART, "Textures", "Town")
 os.makedirs(MODELS, exist_ok=True)
 os.makedirs(TEX, exist_ok=True)
 FONT = "/usr/share/fonts/truetype/crosextra/Caladea-Bold.ttf"     # Apache 2.0; only baked into the sign atlas
+SIGN_FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"   # Bitstream Vera license; baked into the sign atlas
 
 # meters per texture repeat for planar UVs
 UVS = {"t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
@@ -81,20 +82,24 @@ def wood_bg(w, h):
     return ImageEnhance.Color(img).enhance(0.8)
 
 
-def fit_font(draw, text, size, maxw):
+def fit_font(draw, text, size, maxw, font=None):
+    font = font or FONT
     while size > 18:
-        f = ImageFont.truetype(FONT, size)
+        f = ImageFont.truetype(font, size)
         if draw.textlength(text, font=f) <= maxw:
             return f
         size -= 2
-    return ImageFont.truetype(FONT, size)
+    return ImageFont.truetype(font, size)
 
 
 def sign_atlas(texts):
-    """4 x 16 cells of 512 x 128: painted cream letters on dark weathered planks. 'Name|0.4 mi' puts the miles on
-    the right; '#A' is a dressage letter (black on white, in the cell's left square)."""
+    """4 x 16 cells of 512 x 128. Road signs ('Name|0.4 mi', miles on the right) are white painted boards with heavy
+    black sans lettering that fills the board, so they read from the saddle at a distance (B291). Shop and farm
+    names are cream on dark green paint. '#A' is a dressage letter (black on white, in the cell's left square)."""
     cw, ch, cols, rows = 512, 128, 4, 16
     atlas = Image.new("RGB", (cw * cols, ch * rows), (60, 45, 32))
+    import numpy as np
+    rng = np.random.default_rng(11)
     for i, t in enumerate(texts[:cols * rows]):
         x0, y0 = (i % cols) * cw, (i // cols) * ch
         if t.startswith("#"):
@@ -105,22 +110,50 @@ def sign_atlas(texts):
             d.text((64 - tw / 2, 8), t[1:], font=f, fill=(20, 20, 20))
             atlas.paste(cell, (x0, y0))
             continue
-        cell = wood_bg(cw, ch)
-        d = ImageDraw.Draw(cell)
-        d.rectangle((5, 5, cw - 6, ch - 6), outline=(222, 205, 170), width=3)
         name, _, dist = t.partition("|")
-        cream = (252, 246, 228)
-        if dist:
-            fd = ImageFont.truetype(FONT, 46)
-            dw = d.textlength(dist, font=fd)
-            d.text((cw - 20 - dw, 40), dist, font=fd, fill=cream)
-            f = fit_font(d, name, 72, cw - 52 - dw)
-            d.text((18, 64 - f.size * 0.62), name, font=f, fill=cream)
+        road = bool(dist)
+        paint, ink = ((243, 240, 230), (16, 18, 16)) if road else ((24, 58, 40), (250, 244, 224))
+        # flat paint with a whisper of board grain: lettering must not fight the background
+        grain = rng.normal(0, 1, (ch, cw // 32)).repeat(32, axis=1)
+        grain = (grain + np.roll(grain, 1, axis=1) + np.roll(grain, -1, axis=1)) / 3
+        bg = np.clip(np.array(paint)[None, None, :] * (1 + 0.012 * grain[:, :, None]), 0, 255).astype("uint8")
+        cell = Image.fromarray(bg, "RGB")
+        d = ImageDraw.Draw(cell)
+        d.rectangle((3, 3, cw - 4, ch - 4), outline=ink, width=4)
+
+        def centered(text, font, x, right=False):
+            l, tp, r, b = d.textbbox((0, 0), text, font=font)
+            d.text((x - r if right else x - l, (ch - (b - tp)) / 2 - tp), text, font=font, fill=ink)
+
+        def name_block(text, x, maxw, size, middle=False):
+            """The name at one tall letter size on every sign; long names are narrowed (to 70% at most) before
+            they are made smaller, the way sign painters condense letters."""
+            while True:
+                f = ImageFont.truetype(SIGN_FONT, size)
+                l, tp, r, b = d.textbbox((0, 0), text, font=f)
+                w, hgt = r - l, b - tp
+                if w * 0.70 <= maxw or size <= 24:
+                    break
+                size -= 2
+            tile = Image.new("L", (w + 4, hgt + 4), 0)
+            ImageDraw.Draw(tile).text((2 - l, 2 - tp), text, font=f, fill=255)
+            nw = int(min(w, maxw)) + 4
+            tile = tile.resize((nw, hgt + 4), Image.LANCZOS)
+            px = int(x + (maxw - nw) / 2) if middle else int(x)
+            cell.paste(Image.new("RGB", tile.size, ink), (px, int((ch - hgt) / 2) - 2), tile)
+
+        if road:
+            num, _, unit = dist.partition(" ")
+            fd = ImageFont.truetype(SIGN_FONT, 54)
+            fu = ImageFont.truetype(SIGN_FONT, 30)
+            uw = d.textlength(unit, font=fu)
+            dw = d.textlength(num, font=fd) + 6 + uw
+            centered(unit, fu, cw - 18, right=True)
+            centered(num, fd, cw - 18 - uw - 6, right=True)
+            name_block(name, 18, cw - 18 - 18 - dw - 16, 78)
         else:
-            f = fit_font(d, name, 72, cw - 36)
-            tw = d.textlength(name, font=f)
-            d.text(((cw - tw) / 2, 64 - f.size * 0.62), name, font=f, fill=cream)
-        atlas.paste(cell.filter(ImageFilter.GaussianBlur(0.6)), (x0, y0))
+            name_block(name, 18, cw - 36, 78, middle=True)
+        atlas.paste(cell, (x0, y0))
     atlas.save(os.path.join(TEX, "town_sign_diff.png"))
 
 

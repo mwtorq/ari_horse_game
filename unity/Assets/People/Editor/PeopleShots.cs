@@ -49,7 +49,6 @@ namespace People.EditorTools
             cam.fieldOfView = 32f;
             cam.nearClipPlane = 0.05f;
 
-            const string tmp = "Assets/People/PeopleShotsTmp.controller";
             foreach (var name in Who)
             {
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PeopleBuilder.PrefabDir}/{name}.prefab");
@@ -58,87 +57,146 @@ namespace People.EditorTools
                 go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
                 foreach (var mb in go.GetComponentsInChildren<MonoBehaviour>()) mb.enabled = false;   // no wander, no look-at
                 var anim = go.GetComponent<Animator>();
-                var states = (anim.runtimeAnimatorController as AnimatorController)?.layers[0].stateMachine.states
-                    .ToDictionary(s => s.state.name, s => s.state);
-                if (states == null) { Debug.LogWarning("[People] shots: no controller on " + name); UnityEngine.Object.DestroyImmediate(go); continue; }
+                var ctl = anim.runtimeAnimatorController as AnimatorController;
+                if (ctl == null) { Debug.LogWarning("[People] shots: no controller on " + name); UnityEngine.Object.DestroyImmediate(go); continue; }
+                var states = ctl.layers[0].stateMachine.states.Select(x => x.state.name).ToHashSet();
+                var pw = go.GetComponent<People.PersonWander>();
+                float calmW = pw != null ? pw.calmArms : 0f;
                 string tag = name.ToLowerInvariant();
-                // One temporary controller: today's states (with their foot IK) plus the Dec 19 clips from Art/Before/
-                // as they were imported then (no foot IK), so a single build shows before and after.
-                AssetDatabase.DeleteAsset(tmp);
-                var ctl = AnimatorController.CreateAnimatorControllerAtPath(tmp);
-                var sm = ctl.layers[0].stateMachine;
-                var clips = new Dictionary<string, AnimationClip>();
-                foreach (var key in new[] { "Walk", "Talk", "Idle" })
-                {
-                    if (!states.TryGetValue(key, out var st) || !(st.motion is AnimationClip c)) continue;
-                    var a = sm.AddState(key); a.motion = c; a.iKOnFeet = st.iKOnFeet; clips[key] = c;
-                    string fbx = Path.GetFileNameWithoutExtension(AssetDatabase.GetAssetPath(c));
-                    var old = AssetDatabase.LoadAllAssetsAtPath($"{PeopleBuilder.Art}/Before/Before_{fbx}.fbx").OfType<AnimationClip>()
-                        .FirstOrDefault(x => !x.name.StartsWith("__preview__"));
-                    if (old != null) { var b = sm.AddState("Before" + key); b.motion = old; b.iKOnFeet = false; clips["Before" + key] = old; }
-                }
-                var keepCtl = anim.runtimeAnimatorController;
-                anim.runtimeAnimatorController = ctl;
                 anim.applyRootMotion = false;
                 anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                 try
                 {
-                    foreach (var pre in new[] { "Before", "" })
+                    foreach (var w in new[] { "Walk", "Walk2", "Walk3" })
                     {
-                        string suf = pre == "" ? "" : "-before";
-                        if (clips.TryGetValue(pre + "Walk", out var wc))
+                        if (!states.Contains(w)) continue;
+                        for (int i = 0; i < 4; i++)
                         {
-                            Vector3 hand0 = Vector3.zero; float moved = 0f;
+                            Pose(anim, w, i / 4f, 0f);
+                            Side(cam, anim);
+                            Shoot(anim, cam, render, Path.Combine(dir, $"people-{tag}-{w.ToLowerInvariant()}-{i}.png"), true);
+                        }
+                        float mmin = float.MaxValue, mmax = float.MinValue;
+                        for (int i = 0; i < 24; i++)
+                        {
+                            Pose(anim, w, i / 24f, 0f);
+                            float m = LowestVertex(anim); mmin = Mathf.Min(mmin, m); mmax = Mathf.Max(mmax, m);
+                        }
+                        Debug.Log($"[People] {w.ToLowerInvariant()} probe {name}: lowest shoe vertex from {mmin:F3} to {mmax:F3} m (0 = on the ground, before the run-time ground lift)");
+                    }
+                    // Talk gestures without (before) and with (after) the Calm arms layer, 4 moments each, and how far
+                    // the hands travel from their mean place over the clip.
+                    if (states.Contains("Talk"))
+                    {
+                        foreach (var (wgt, suf) in new[] { (0f, "-before"), (calmW, "") })
+                        {
                             for (int i = 0; i < 4; i++)
                             {
-                                Pose(anim, pre + "Walk", i / 4f);
-                                var hand = Bone(anim, HumanBodyBones.LeftHand);
-                                if (i == 0) hand0 = hand; else moved = Mathf.Max(moved, (hand - hand0).magnitude);
-                                Side(cam, anim);
-                                Shoot(anim, cam, render, Path.Combine(dir, $"people-{tag}-walk-{i}{suf}.png"), pre == "");
+                                Pose(anim, "Talk", 0.1f + i * 0.2f, wgt);
+                                Side(cam, anim, front: true);
+                                Shoot(anim, cam, render, Path.Combine(dir, $"people-{tag}-talk{suf}-{i}.png"), true);
                             }
-                            float min = float.MaxValue, maxLow = float.MinValue, mmin = float.MaxValue, mmax = float.MinValue;
-                            for (int i = 0; i < 24; i++)
-                            {
-                                Pose(anim, pre + "Walk", i / 24f);
-                                float f = LowestFoot(anim); min = Mathf.Min(min, f); maxLow = Mathf.Max(maxLow, f);
-                                float m = LowestVertex(anim); mmin = Mathf.Min(mmin, m); mmax = Mathf.Max(mmax, m);
-                            }
-                            Debug.Log($"[People] walk probe{suf} {name}: lowest foot joint-sole from {min:F3} to {maxLow:F3} m, lowest shoe vertex from {mmin:F3} to {mmax:F3} m (0 = on the ground, before the run-time ground lift), hand swing {moved:F2} m");
-                        }
-                        if (clips.TryGetValue(pre + "Talk", out var tc))
-                        {
-                            float min = float.MaxValue;
-                            for (int i = 0; i < 12; i++) { Pose(anim, pre + "Talk", i / 12f); min = Mathf.Min(min, LowestFoot(anim)); }
-                            Pose(anim, pre + "Talk", 0.3f);
-                            Side(cam, anim, front: true);
-                            Shoot(anim, cam, render, Path.Combine(dir, $"people-{tag}-talk{suf}.png"), pre == "");
-                            Debug.Log($"[People] talk probe{suf} {name}: lowest foot over the clip {min:F3} m");
+                            Debug.Log($"[People] talk probe{suf} {name}: hand travel {HandTravel(anim, "Talk", wgt):F2} m (largest distance of a hand from its mean place), arms layer {wgt:F2}");
                         }
                     }
-                    if (clips.ContainsKey("Idle"))
+                    foreach (var st in new[] { "Listen", "Idle2", "Idle3" })
                     {
-                        Pose(anim, "Idle", 0.25f);
+                        if (!states.Contains(st)) continue;
+                        float wgt = st == "Listen" ? calmW : 0f;
+                        Pose(anim, st, 0.4f, wgt);
+                        Side(cam, anim, front: true);
+                        Shoot(anim, cam, render, Path.Combine(dir, $"people-{tag}-{st.ToLowerInvariant()}.png"), true);
+                        Debug.Log($"[People] {st.ToLowerInvariant()} probe {name}: hand travel {HandTravel(anim, st, wgt):F2} m");
+                    }
+                    if (states.Contains("Idle"))
+                    {
+                        Pose(anim, "Idle", 0.25f, 0f);
                         Face(cam, anim);
                         Shoot(anim, cam, render, Path.Combine(dir, $"people-{tag}-face.png"), true);
-                        Debug.Log($"[People] idle probe {name}: lowest foot {LowestFoot(anim):F3} m");
                     }
                 }
-                finally
-                {
-                    anim.runtimeAnimatorController = keepCtl;
-                    UnityEngine.Object.DestroyImmediate(go);
-                    AssetDatabase.DeleteAsset(tmp);
-                }
+                finally { UnityEngine.Object.DestroyImmediate(go); }
             }
+            RiderFaces(dir, cam, render);
             Debug.Log("[People] motion shots -> " + dir);
         }
 
+        static readonly string[] FaceShapes = { "Face_Sad", "Face_Smile", "Face_Surprise", "Face_BrowsUp", "Face_EyesClosed", "Face_MouthOpen", "Face_Cry" };
+
+        // The riders' expression blend shapes (B305) at full weight, one still each: people-rider_<f|m>-<shape>.png.
+        static void RiderFaces(string dir, Camera cam, Action<Camera, string> render)
+        {
+            foreach (var model in new[] { "Rider_F", "Rider_M" })
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PeopleBuilder.PrefabDir}/{model}.prefab");
+                if (prefab == null) { Debug.LogWarning("[People] shots: no prefab " + model); continue; }
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+                go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+                foreach (var mb in go.GetComponentsInChildren<MonoBehaviour>()) mb.enabled = false;
+                var anim = go.GetComponent<Animator>();
+                try
+                {
+                    if (anim != null && anim.isHuman) { anim.Rebind(); anim.Play("Idle", 0, 0.2f); anim.Update(0f); anim.Update(0f); }
+                    var smrs = go.GetComponentsInChildren<SkinnedMeshRenderer>();
+                    var found = new List<string>();
+                    foreach (var shape in new[] { "" }.Concat(FaceShapes))
+                    {
+                        int on = 0;
+                        foreach (var r in smrs)
+                        {
+                            var m = r.sharedMesh; if (m == null) continue;
+                            for (int i = 0; i < m.blendShapeCount; i++)
+                            {
+                                bool hit = m.GetBlendShapeName(i) == shape;
+                                r.SetBlendShapeWeight(i, hit ? 100f : 0f);
+                                if (hit) on++;
+                            }
+                        }
+                        if (shape != "") found.Add($"{shape} x{on}");
+                        if (anim != null) Face(cam, anim);
+                        Shoot(anim, cam, render, Path.Combine(dir, $"people-{model.ToLowerInvariant()}-{(shape == "" ? "neutral" : shape.ToLowerInvariant())}.png"), false);
+                    }
+                    Debug.Log($"[People] face shapes {model}: {string.Join(", ", found)} (meshes carrying each)");
+                }
+                finally { UnityEngine.Object.DestroyImmediate(go); }
+            }
+        }
+
+        static float HandTravel(Animator anim, string state, float calm)
+        {
+            var pts = new List<Vector3>[] { new List<Vector3>(), new List<Vector3>() };
+            for (int i = 0; i < 48; i++)
+            {
+                Pose(anim, state, i / 48f, calm);
+                var hips = Bone(anim, HumanBodyBones.Hips);
+                pts[0].Add(Bone(anim, HumanBodyBones.LeftHand) - hips); pts[1].Add(Bone(anim, HumanBodyBones.RightHand) - hips);
+            }
+            float far = 0f;
+            foreach (var list in pts)
+            {
+                var mean = Vector3.zero; foreach (var v in list) mean += v; mean /= list.Count;
+                foreach (var v in list) far = Mathf.Max(far, (v - mean).magnitude);
+            }
+            return far;
+        }
+
         // Animator.Update in the editor runs the real humanoid retarget and foot IK, the same path as the game.
-        static void Pose(Animator anim, string state, float normalized)
+        static void Pose(Animator anim, string state, float normalized, float calm)
         {
             anim.Rebind();
+            // Parameters that keep the state: otherwise the Any State transitions take it straight back to Idle.
+            int n = state.Length > 0 && char.IsDigit(state[state.Length - 1]) ? state[state.Length - 1] - '1' : 0;
+            bool walk = state.StartsWith("Walk"), talk = state == "Talk" || state == "Listen";
+            foreach (var p in anim.parameters)
+            {
+                if (p.name == "Speed") anim.SetFloat("Speed", walk ? 1f : 0f);
+                else if (p.name == "Talking") anim.SetBool("Talking", talk);
+                else if (p.name == "WalkVar") anim.SetInteger("WalkVar", walk ? n : 0);
+                else if (p.name == "IdleVar") anim.SetInteger("IdleVar", state.StartsWith("Idle") ? n : 0);
+                else if (p.name == "TalkVar") anim.SetInteger("TalkVar", state == "Listen" ? 1 : 0);
+            }
             anim.Play(state, 0, normalized);
+            if (anim.layerCount > 1) { anim.SetLayerWeight(1, calm); anim.Play("Idle", 1, normalized); }
             anim.Update(0f);
             anim.Update(0f);   // the first update after Rebind only enters the state
         }
