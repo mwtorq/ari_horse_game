@@ -199,6 +199,18 @@ namespace World.EditorTools
                 Debug.Log($"[World] map: {wm.places.Length} places, texture {(mapTex != null ? mapTex.width : 0)} px");
             }
 
+            // Who is out in town and in the city follows the clock (B290).
+            foreach (var mp in file.mapPlaces ?? new WorldMap.Place[0])
+            {
+                if (mp.name != "Town" && mp.name != "City") continue;
+                var crowd = new GameObject("Crowd " + mp.name).AddComponent<WorldCrowd>();
+                crowd.transform.SetParent(holder, false);
+                crowd.center = new Vector3(mp.x, 0f, mp.z);
+                crowd.radius = mp.name == "City" ? 460f : 70f;
+                crowd.nightShare = mp.name == "City" ? 0.17f : 0f;
+                Debug.Log($"[World] crowd schedule: {mp.name}");
+            }
+
             try { ProbeShopDoors(); }
             catch (Exception e) { Debug.LogWarning("[World] door probe failed: " + e.Message); }
 
