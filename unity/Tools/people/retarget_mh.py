@@ -38,11 +38,17 @@ for s in 'LR':
     pairs += [(f'{s} Clavicle', f'clavicle_{t}', f'{s} UpperArm', f'upperarm_{t}'),
               (f'{s} UpperArm', f'upperarm_{t}', f'{s} Forearm', f'lowerarm_{t}'),
               (f'{s} Forearm', f'lowerarm_{t}', f'{s} Hand', f'hand_{t}'),
-              (f'{s} Hand', f'hand_{t}', None, None),
+              (f'{s} Hand', f'hand_{t}', f'{s} Finger2', f'middle_01_{t}'),   # wrist aimed at the middle knuckle
               (f'{s} Thigh', f'thigh_{t}', f'{s} Calf', f'calf_{t}'),
               (f'{s} Calf', f'calf_{t}', f'{s} Foot', f'foot_{t}'),
               (f'{s} Foot', f'foot_{t}', f'{s} Toe0', f'ball_{t}'),
               (f'{s} Toe0', f'ball_{t}', None, None)]
+    # Fingers: Rocketbox Finger0..4 (thumb, index, middle, ring, pinky), three joints each. Without these the
+    # MakeHuman hands kept their flat rest pose while the wrists moved, which read as stiff, odd hand motions.
+    for k, f in enumerate(('thumb', 'index', 'middle', 'ring', 'pinky')):
+        j = [f'{s} Finger{k}', f'{s} Finger{k}1', f'{s} Finger{k}2']
+        m = [f'{f}_01_{t}', f'{f}_02_{t}', f'{f}_03_{t}']
+        pairs += [(j[0], m[0], j[1], m[1]), (j[1], m[1], j[2], m[2]), (j[2], m[2], None, None)]
 pairs = [(pre + a, b, pre + ac if ac else None, bc) for a, b, ac, bc in pairs
          if pre + a in S.pose.bones and b in T.pose.bones]
 depth = lambda b: 0 if b.parent is None else 1 + depth(b.parent)

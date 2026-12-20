@@ -272,3 +272,7 @@ man.setdefault('townsfolk', {}); man.setdefault('materials', {})
 for n, d in done.items():
     man['materials'][d['model']] = d.pop('materials'); man['townsfolk'][n] = d
 json.dump(man, open(mp, 'w'), indent=1)
+
+# Natural iris and softer brows (B302); the raw MakeHuman eye texture has red irises.
+import subprocess as _sp
+_sp.run([sys.executable, '-I', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fix_faces.py'), TEX], check=True)

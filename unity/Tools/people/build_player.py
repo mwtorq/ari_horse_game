@@ -191,3 +191,7 @@ manifest = {
 with open(os.path.join(OUT, f'rider_{tag}_build.json'), 'w') as fh:
     json.dump(manifest, fh, indent=1)
 print('RESULT', fbx, 'tris', tris, 'pieces', len(pieces), 'seat', tuple(round(v, 3) for v in seat))
+
+# Natural iris and softer brows (B302).
+import subprocess as _sp, sys as _sys
+_sp.run([_sys.executable, '-I', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fix_faces.py'), texdir], check=True)
