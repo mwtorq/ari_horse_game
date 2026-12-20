@@ -1020,6 +1020,108 @@
    "cull": "back",
    "alphaClip": 0.0,
    "instancing": false
+  },
+  {
+   "name": "garden_box",
+   "base": "Textures/garden_box_diff.jpg",
+   "normal": "Textures/garden_box_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.1,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "garden_soil",
+   "base": "Textures/garden_soil_diff.jpg",
+   "normal": "Textures/garden_soil_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.82,
+    0.78,
+    0.74
+   ],
+   "smoothness": 0.05,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "garden_can",
+   "base": "Textures/garden_can_diff.jpg",
+   "normal": "Textures/garden_can_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.35,
+   "metallic": 0.6,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "garden_carrot_leaf",
+   "base": "Textures/garden_carrot_leaf_atlas.png",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.18,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.45,
+   "instancing": true
+  },
+  {
+   "name": "garden_lettuce_leaf",
+   "base": "Textures/garden_lettuce_leaf_atlas.png",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.25,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.35,
+   "instancing": true
+  },
+  {
+   "name": "garden_carrot_root",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.86,
+    0.36,
+    0.07
+   ],
+   "smoothness": 0.2,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
   }
  ],
  "terrain": [

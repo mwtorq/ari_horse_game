@@ -8,7 +8,7 @@ namespace Backlog.EditorTools
     /// <summary>
     /// CI stills for the backlog thread's additions, written next to the ranch screenshot:
     /// ranch-wash-rack-*-before.png / -after.png (the wash rack hidden, then shown, from the same camera) and
-    /// ranch-mower.png.
+    /// ranch-mower.png, and ranch-garden-*-before.png / -after.png (the kitchen garden, B247, with grown crops).
     /// </summary>
     public static class BacklogShots
     {
@@ -44,6 +44,7 @@ namespace Backlog.EditorTools
             }
             finally { cam.transform.SetPositionAndRotation(keepPos, keepRot); }
             MowerShot(dir, render);
+            GardenShots(dir, render);
         }
 
         /// <summary>ranch-mower.png: the push reel mower (B245) standing on the grass ahead of where the player starts.
@@ -73,6 +74,55 @@ namespace Backlog.EditorTools
             finally
             {
                 if (m != null) UnityEngine.Object.DestroyImmediate(m);
+                cam.transform.SetPositionAndRotation(keepPos, keepRot);
+            }
+        }
+
+        /// <summary>ranch-garden-wide/close before and after: the garden hidden, then shown with carrots grown on the
+        /// three beds by the fence and lettuce on the three by the house. Crops are hidden again afterwards.</summary>
+        static void GardenShots(string dir, Action<Camera, string> render)
+        {
+            var cam = Camera.main;
+            Transform root = null;
+            foreach (var t in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+                if (t.name == "GardenBed0") { root = t.parent; break; }
+            if (cam == null || root == null) return;
+            var keepPos = cam.transform.position;
+            var keepRot = cam.transform.rotation;
+            try
+            {
+                for (int i = 0; i < 6; i++)
+                {
+                    var bed = root.Find("GardenBed" + i);
+                    if (bed == null) continue;
+                    var c = bed.Find(i < 3 ? "GardenCarrots" : "GardenLettuce");
+                    if (c != null) c.gameObject.SetActive(true);
+                }
+                // The fence is on the holder's +z side, the house on its -z side.
+                var views = new[]
+                {
+                    ("wide", root.TransformPoint(new Vector3(4.6f, 2.3f, 5.2f)), root.TransformPoint(new Vector3(0f, 0.3f, 0f))),
+                    ("close", root.TransformPoint(new Vector3(2.0f, 1.45f, 2.4f)), root.TransformPoint(new Vector3(-0.2f, 0.35f, 0f))),
+                };
+                foreach (var v in views)
+                {
+                    cam.transform.position = v.Item2;
+                    cam.transform.LookAt(v.Item3);
+                    root.gameObject.SetActive(false);
+                    render(cam, Path.Combine(dir, $"ranch-garden-{v.Item1}-before.png"));
+                    root.gameObject.SetActive(true);
+                    render(cam, Path.Combine(dir, $"ranch-garden-{v.Item1}-after.png"));
+                }
+            }
+            finally
+            {
+                root.gameObject.SetActive(true);
+                for (int i = 0; i < 6; i++)
+                {
+                    var bed = root.Find("GardenBed" + i);
+                    if (bed == null) continue;
+                    foreach (Transform c in bed) c.gameObject.SetActive(false);
+                }
                 cam.transform.SetPositionAndRotation(keepPos, keepRot);
             }
         }
