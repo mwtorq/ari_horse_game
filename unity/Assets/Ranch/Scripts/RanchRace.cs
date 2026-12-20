@@ -41,6 +41,8 @@ namespace Ranch
 
         static int Day => DateTime.Now.Year * 400 + DateTime.Now.DayOfYear;
         static string Id(Kind k) => k == Kind.Race ? "race" : "barrel";
+        /// <summary>True from the countdown to the finish (Rider.Wardrobe changes into the show outfit).</summary>
+        public bool Running => running != Kind.None;
         public static float Best(string id) => RanchStore.GetFloat("ranch_show_" + id + "_best", 0f);
 
         void Start() { player = GetComponent<RanchPlayer>(); }

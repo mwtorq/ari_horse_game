@@ -8,12 +8,67 @@ namespace Rider.EditorTools
     /// <summary>
     /// CI stills for the seasons (B78), written next to the ranch screenshot: season-&lt;view&gt;-spring.png (the
     /// game as it was, spring is the untinted look), then -summer, -fall and -winter from the same camera.
-    /// Every tint is put back before the build is made.
+    /// Every tint is put back before the build is made. Also clothes-&lt;rider&gt;-&lt;look&gt;.png: the riders in the
+    /// yard in their creator default (the "before") and in Ray's Clothing looks (B273).
     /// </summary>
     public static class RiderShots
     {
+        static readonly (string name, string shirt, string pants, string shoes)[] Looks =
+        {
+            ("before", "redPlaid", "westernJeans", "longWesternBoots"),
+            ("navy-show", "navyShowCoat", "whiteBreeches", "blackTallBoots"),
+            ("dressage", "blackShowCoat", "whiteBreeches", "blackTallBoots"),
+            ("flannel", "greenFlannel", "blackJeans", "longWesternBoots"),
+            ("western-show", "westernShowShirt", "blackJeans", "longWesternBoots"),
+            ("sweater", "creamSweater", "grayBreeches", "shortEnglishBoots"),
+        };
+
+        static void ClothesShots(string dir, Action<Camera, string> render)
+        {
+            var cam = Camera.main;
+            if (cam == null) return;
+            var keepPos = cam.transform.position;
+            var keepRot = cam.transform.rotation;
+            Vector3 fwd = keepRot * Vector3.forward;
+            fwd.y = 0f;
+            fwd = fwd.sqrMagnitude > 0.01f ? fwd.normalized : Vector3.forward;
+            // Stand the figure 3.2 m ahead of the camera, on the ground, facing it.
+            Vector3 spot = keepPos + fwd * 3.2f;
+            if (Physics.Raycast(spot + Vector3.up * 30f, Vector3.down, out RaycastHit hit, 80f, ~0, QueryTriggerInteraction.Ignore)) spot = hit.point;
+            foreach (var model in new[] { "Rider_F", "Rider_M" })
+            {
+                var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/People/Prefabs/{model}.prefab");
+                if (prefab == null) { Debug.LogWarning("[Rider] no prefab " + model); continue; }
+                var go = UnityEngine.Object.Instantiate(prefab);
+                try
+                {
+                    go.transform.position = spot;
+                    go.transform.rotation = Quaternion.LookRotation(-fwd, Vector3.up) * Quaternion.Euler(0f, -25f, 0f);
+                    var app = go.GetComponent<People.RiderAppearance>();
+                    if (app == null) continue;
+                    if (model == "Rider_F") app.Set("hair", "bun");
+                    var animator = go.GetComponent<Animator>();
+                    if (animator != null) { animator.Rebind(); animator.Update(0f); }
+                    Vector3 chest = spot + Vector3.up * 1.0f;
+                    cam.transform.position = chest + fwd * -2.6f + Vector3.up * 0.15f;
+                    cam.transform.LookAt(chest);
+                    foreach (var l in Looks)
+                    {
+                        app.Set("shirt", l.shirt);
+                        app.Set("pants", l.pants);
+                        app.Set("shoes", l.shoes);
+                        render(cam, Path.Combine(dir, $"clothes-{(model == "Rider_F" ? "girl" : "boy")}-{l.name}.png"));
+                    }
+                }
+                finally { UnityEngine.Object.DestroyImmediate(go); }
+            }
+            cam.transform.SetPositionAndRotation(keepPos, keepRot);
+        }
+
         public static void Shots(string dir, Action<Camera, string> render)
         {
+            try { ClothesShots(dir, render); }
+            catch (Exception e) { Debug.LogWarning("[Rider] clothes shots failed: " + e); }
             var cam = Camera.main;
             if (cam == null) return;
             var keepPos = cam.transform.position;

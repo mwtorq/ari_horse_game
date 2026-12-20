@@ -24,6 +24,8 @@ namespace Ranch
 
         static int Day => DateTime.Now.Year * 400 + DateTime.Now.DayOfYear;
         public static int Best => RanchStore.GetInt("ranch_show_jump_best", 0);
+        /// <summary>True while a round is on (Rider.Wardrobe changes into the show outfit).</summary>
+        public bool Running => running;
 
         void Start() { player = GetComponent<RanchPlayer>(); }
 
