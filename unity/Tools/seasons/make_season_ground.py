@@ -24,4 +24,24 @@ for key, rel in SRC.items():
     for s, (tgt, k, b) in SEASON.items():
         out = (a * (1 - k) + lum * tgt * k) * b
         Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)).save(os.path.join(OUT, f'{key}_{s}.jpg'), quality=90)
+
+# Ground-cover cards (GrassLawn, GrassTall, Wildflowers share ground_tuft_atlas: grass tiles 0-3 on the top row,
+# flower tiles 4-7 below). Fall: tawny grass, faded seed-head flowers. Winter: straw-tan grass, and the flower
+# tiles become dry tall grass (copies of tiles 2, 3, 0, 3), so nothing blooms. Kept RGBA for the alpha cut.
+src = Image.open(os.path.join(A, 'Ranch/Art/Textures/ground_tuft_atlas.png')).convert('RGBA')
+a = np.asarray(src, np.float32) / 255
+H, W = a.shape[:2]; th, tw = H // 2, W // 4
+TUFT = {'fall': (np.array([1.12, 0.92, 0.52]), 0.62, 0.98), 'winter': (np.array([1.06, 0.9, 0.64]), 0.9, 0.95)}
+for s, (tgt, k, b) in TUFT.items():
+    t = a.copy()
+    if s == 'winter':
+        for i, j in enumerate((2, 3, 0, 3)):
+            t[th:, i * tw:(i + 1) * tw] = a[:th, j * tw:(j + 1) * tw]
+    rgb = t[..., :3]
+    lum = (rgb * np.array([0.3, 0.59, 0.11])).sum(-1, keepdims=True)
+    if s == 'fall':
+        # Petals go papery: pull their brightness down toward the stalks.
+        lum = np.minimum(lum, 0.55)
+    t[..., :3] = np.clip((rgb * (1 - k) + lum * tgt * k) * b, 0, 1)
+    Image.fromarray((t * 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, f'ground_tuft_{s}_atlas.png'), optimize=True)
 print('RESULT', len(os.listdir(OUT)))
