@@ -1122,6 +1122,499 @@
    "cull": "back",
    "alphaClip": 0.0,
    "instancing": false
+  },
+  {
+   "name": "br_crate",
+   "base": "Textures/br_crate_diff.jpg",
+   "normal": "Textures/br_crate_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.15,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "br_shelves",
+   "base": "Textures/br_shelves_diff.jpg",
+   "normal": "Textures/br_shelves_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "metallic": 0.3,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "br_cleaner",
+   "base": "Textures/br_cleaner_diff.jpg",
+   "normal": "Textures/br_cleaner_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.35,
+   "metallic": 0.3,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "br_jug",
+   "base": "Textures/br_jug_diff.jpg",
+   "normal": "Textures/br_jug_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.35,
+   "metallic": 0.4,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "br_bucket",
+   "base": "Textures/br_bucket_diff.jpg",
+   "normal": "Textures/br_bucket_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.12,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "br_stool",
+   "base": "Textures/br_stool_diff.jpg",
+   "normal": "Textures/br_stool_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.2,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "br_drum",
+   "base": "Textures/br_drum_diff.jpg",
+   "normal": "Textures/br_drum_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.35,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "br_can",
+   "base": "Textures/br_can_diff.jpg",
+   "normal": "Textures/br_can_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.35,
+   "metallic": 0.5,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "br_spade",
+   "base": "Textures/br_spade_diff.jpg",
+   "normal": "Textures/br_spade_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.25,
+   "metallic": 0.4,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "br_power",
+   "base": "Textures/br_power_diff.jpg",
+   "normal": "Textures/br_power_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "metallic": 0.3,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "br_leather",
+   "base": "Textures/br_leather_diff.jpg",
+   "normal": "Textures/br_leather_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.62,
+    0.42,
+    0.28
+   ],
+   "smoothness": 0.35,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "br_manure",
+   "base": "Textures/br_manure_diff.jpg",
+   "normal": "Textures/br_manure_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.22,
+    0.17,
+    0.11
+   ],
+   "smoothness": 0.22,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "br_barrow",
+   "base": "Textures/br_barrow_diff.jpg",
+   "normal": "Textures/br_barrow_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "metallic": 0.35,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "br_hessian",
+   "base": "Textures/br_hessian_diff.jpg",
+   "normal": "Textures/br_hessian_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.95,
+    0.9,
+    0.82
+   ],
+   "smoothness": 0.05,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "br_wool_navy",
+   "base": "Textures/br_wool_navy_diff.jpg",
+   "normal": "Textures/br_wool_navy_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.05,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "br_wool_red",
+   "base": "Textures/br_wool_red_diff.jpg",
+   "normal": "Textures/br_wool_red_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.05,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "br_handle",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.42,
+    0.27,
+    0.15
+   ],
+   "smoothness": 0.3,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "mower_rubber_br",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.035,
+    0.035,
+    0.035
+   ],
+   "smoothness": 0.15,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "br_rim",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.55,
+    0.12,
+    0.08
+   ],
+   "smoothness": 0.4,
+   "metallic": 0.4,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "br_galv",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.62,
+    0.64,
+    0.65
+   ],
+   "smoothness": 0.45,
+   "metallic": 0.75,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "br_motor",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.18,
+    0.28,
+    0.42
+   ],
+   "smoothness": 0.45,
+   "metallic": 0.4,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "br_tank",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.12,
+    0.12,
+    0.12
+   ],
+   "smoothness": 0.3,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "br_pipe",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.82,
+    0.82,
+    0.8
+   ],
+   "smoothness": 0.4,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "br_bowl",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.22,
+    0.22,
+    0.23
+   ],
+   "smoothness": 0.4,
+   "metallic": 0.5,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "br_grain",
+   "base": "Textures/br_hessian_diff.jpg",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.85,
+    0.66,
+    0.36
+   ],
+   "smoothness": 0.1,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "br_dung",
+   "base": "Textures/br_manure_diff.jpg",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.24,
+    0.21,
+    0.13
+   ],
+   "smoothness": 0.25,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "br_soiled",
+   "base": "Textures/hay_diff.jpg",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.36,
+    0.28,
+    0.16
+   ],
+   "smoothness": 0.05,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "martingale_tack",
+   "base": "Textures/br_leather_diff.jpg",
+   "normal": "Textures/br_leather_nor.jpg",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.42,
+    0.27,
+    0.17
+   ],
+   "smoothness": 0.35,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "martingale_tack_ring",
+   "base": "",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    0.7,
+    0.7,
+    0.68
+   ],
+   "smoothness": 0.6,
+   "metallic": 0.8,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "instancing": false
   }
  ],
  "terrain": [

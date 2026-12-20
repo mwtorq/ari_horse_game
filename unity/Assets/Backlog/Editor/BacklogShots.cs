@@ -9,7 +9,7 @@ namespace Backlog.EditorTools
     /// CI stills for the backlog thread's additions, written next to the ranch screenshot:
     /// ranch-wash-rack-*-before.png / -after.png (the wash rack hidden, then shown, from the same camera) and
     /// ranch-mower.png, ranch-garden-*-before.png / -after.png (the kitchen garden, B247, with grown crops), and
-    /// mer-horse-side.png / mer-horse-front.png (a mer-horse in the sea city, B109).
+    /// mer-horse-side.png / -front.png / -back.png (a mer-horse in the sea city, B109).
     /// </summary>
     public static class BacklogShots
     {
@@ -47,6 +47,8 @@ namespace Backlog.EditorTools
             MowerShot(dir, render);
             GardenShots(dir, render);
             MerHorseShots(dir, render);
+            try { BarnGearShots.Shots(dir, render); }                   // B260-B266
+            catch (Exception e) { Debug.LogWarning("[Backlog] barn gear shots failed: " + e); }
         }
 
         /// <summary>ranch-mower.png: the push reel mower (B245) standing on the grass ahead of where the player starts.
@@ -156,6 +158,7 @@ namespace Backlog.EditorTools
                 {
                     ("side", at + t.right * 4.4f + t.forward * 0.6f + Vector3.up * 1.5f, at + Vector3.up * 1.1f),
                     ("front", at + t.forward * 3.6f - t.right * 1.6f + Vector3.up * 1.7f, at + t.forward * 0.6f + Vector3.up * 1.4f),
+                    ("back", at - t.forward * 4.2f + t.right * 1.4f + Vector3.up * 1.9f, at - t.forward * 0.9f + Vector3.up * 1.0f),
                 };
                 foreach (var v in views)
                 {

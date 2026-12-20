@@ -9,6 +9,9 @@ namespace Ranch
     /// the way of travel), "RaceCenter", "BarrelStart" (the pen gate) and "Barrel 1" to "Barrel 3". Ride up to
     /// a start marker and a button starts the clock. Ribbons by time; the first run of a day pays in full,
     /// later runs that day a quarter of the coins; the best time is kept per profile.
+    /// Every run starts with a countdown from 3 with the horse held at a halt; the clock starts on "Go!"
+    /// (backlog B85). In the barrel pen a Tight turn button (held) swings the horse round the barrel faster
+    /// than a normal turn, for the barrel round only.
     /// </summary>
     public class RanchRace : MonoBehaviour
     {
@@ -24,11 +27,22 @@ namespace Ranch
         readonly bool[] circled = new bool[3], inReach = new bool[3];
         Kind running = Kind.None, offer = Kind.None;
         bool away;
+        // Countdown (B85): the run is set but the clock waits for "Go!".
+        public const float CountdownSeconds = 3f;
+        float countdownEnd = -1f, goUntil;
+        bool Counting => countdownEnd > 0f;
+        // Tight barrel turn (B85): extra degrees a second while the button is held.
+        public const float TightTurnRate = 70f;
+        bool tightHeld;
+        float lastYaw, yawRate;
+        static System.Reflection.FieldInfo headingField;
         string banner = "";
         GUIStyle title, button;
 
         static int Day => DateTime.Now.Year * 400 + DateTime.Now.DayOfYear;
         static string Id(Kind k) => k == Kind.Race ? "race" : "barrel";
+        /// <summary>True from the countdown to the finish (Rider.Wardrobe changes into the show outfit).</summary>
+        public bool Running => running != Kind.None;
         public static float Best(string id) => RanchStore.GetFloat("ranch_show_" + id + "_best", 0f);
 
         void Start() { player = GetComponent<RanchPlayer>(); }
@@ -63,7 +77,19 @@ namespace Ranch
                 else if (barrelStart != null && barrels[0] != null && barrels[1] != null && barrels[2] != null && Flat(at, barrelStart.position) < 9f) offer = Kind.Barrels;
                 return;
             }
-            if (mount == null) { Stop("You got off: the run is over."); return; }
+            if (mount == null) { countdownEnd = -1f; Stop("You got off: the run is over."); return; }
+            if (Counting)
+            {
+                // Held at the line: no pace until the start.
+                mount.Sprint(false);
+                if (mount.Gait > 0) mount.StepGait(-mount.Gait);
+                if (Time.time < countdownEnd) return;
+                countdownEnd = -1f;
+                startedAt = Time.time;
+                goUntil = Time.time + 1.2f;
+                if (running == Kind.Race) lastAngle = AngleAbout(raceCenter.position, transform.position);
+                else for (int i = 0; i < 3; i++) lastBarrelAngle[i] = AngleAbout(barrels[i].position, transform.position);
+            }
             float clock = Time.time - startedAt;
             if (running == Kind.Race)
             {
@@ -81,6 +107,7 @@ namespace Ranch
             else
             {
                 if (clock > 180f || Flat(at, barrelStart.position) > 120f) { Stop("The round was not finished."); return; }
+                TightTurn(mount);
                 int done = 0;
                 for (int i = 0; i < 3; i++)
                 {
@@ -101,10 +128,34 @@ namespace Ranch
             }
         }
 
+        /// <summary>While Tight turn is held: turn the horse faster, the way it is already turning (or the
+        /// way round the barrel it is circling). RanchHorse keeps its heading in a private field.</summary>
+        void TightTurn(RanchHorse mount)
+        {
+            float yaw = mount.transform.eulerAngles.y;
+            float dt = Time.deltaTime;
+            if (dt > 0f) yawRate = Mathf.Lerp(yawRate, Mathf.DeltaAngle(lastYaw, yaw) / dt, 1f - Mathf.Exp(-8f * dt));
+            lastYaw = yaw;
+            if (!tightHeld || mount.Swimming || mount.Jumping || mount.Speed < 0.5f) return;
+            float dir = 0f;
+            for (int i = 0; i < 3; i++)
+                if (inReach[i] && !circled[i] && Mathf.Abs(around[i]) > 15f) { dir = Mathf.Sign(around[i]); break; }
+            if (dir == 0f && Mathf.Abs(yawRate) > 4f) dir = Mathf.Sign(yawRate);
+            if (dir == 0f) return;
+            if (headingField == null)
+                headingField = typeof(RanchHorse).GetField("heading", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            if (headingField == null) return;
+            float heading = (float)headingField.GetValue(mount) + dir * TightTurnRate * dt;
+            headingField.SetValue(mount, heading);
+            mount.transform.rotation = Quaternion.Euler(0f, heading, 0f);
+        }
+
         void Begin(Kind kind)
         {
             running = kind;
             startedAt = Time.time;
+            countdownEnd = Time.time + CountdownSeconds;
+            tightHeld = false;
             away = false;
             turned = 0f;
             for (int i = 0; i < 3; i++) { around[i] = 0f; circled[i] = false; inReach[i] = false; }
@@ -114,10 +165,10 @@ namespace Ranch
                 // Which way round: the start marker faces the way of travel.
                 Vector3 radial = raceStart.position - raceCenter.position;
                 travel = Vector3.Cross(radial, raceStart.forward).y >= 0f ? 1f : -1f;
-                banner = "One lap of the track, the way the start line faces. Go!";
+                banner = "One lap of the track, the way the start line faces.";
             }
-            else banner = "Turn once around each of the three barrels, then back out through the gate. Go!";
-            bannerUntil = Time.time + 5f;
+            else banner = "Turn once around each of the three barrels, then back out through the gate.\nHold Tight turn to swing round a barrel.";
+            bannerUntil = Time.time + CountdownSeconds + 2f;
         }
 
         void Stop(string why)
@@ -156,8 +207,15 @@ namespace Ranch
             return new Rect(h * 0.5f, Screen.height * 0.42f, h * 3.4f, h);
         }
 
-        /// <summary>True when a touch at this GUI point belongs to the start button, so it does not steer the horse.</summary>
-        public bool Over(Vector2 gui) => offer != Kind.None && running == Kind.None && StartRect().Contains(gui);
+        static Rect TightRect()
+        {
+            float h = Mathf.Max(44f, Screen.height * 0.12f);
+            return new Rect(h * 0.5f, Screen.height * 0.42f, h * 2.6f, h);
+        }
+
+        /// <summary>True when a touch at this GUI point belongs to the start or tight turn button, so it does not steer the horse.</summary>
+        public bool Over(Vector2 gui) => (offer != Kind.None && running == Kind.None && StartRect().Contains(gui)) ||
+                                         (running == Kind.Barrels && !Counting && TightRect().Contains(gui));
 
         void OnGUI()
         {
@@ -171,8 +229,30 @@ namespace Ranch
             int u = Mathf.Max(13, Screen.height / 30);
             title.fontSize = Mathf.RoundToInt(u * 1.25f); button.fontSize = Mathf.RoundToInt(u * 1.1f);
 
-            if (running != Kind.None)
+            if (Event.current.type == EventType.Repaint) tightHeld = false;
+            if (running != Kind.None && Counting)
             {
+                int n = Mathf.Clamp(Mathf.CeilToInt(countdownEnd - Time.time), 1, 3);
+                int keep = title.fontSize;
+                title.fontSize = Mathf.RoundToInt(u * 4f);
+                Shadowed(new Rect(Screen.width * 0.3f, Screen.height * 0.36f, Screen.width * 0.4f, u * 5f), n.ToString());
+                title.fontSize = keep;
+            }
+            else if (running != Kind.None)
+            {
+                if (Time.time < goUntil)
+                {
+                    int keep = title.fontSize;
+                    title.fontSize = Mathf.RoundToInt(u * 4f);
+                    Shadowed(new Rect(Screen.width * 0.3f, Screen.height * 0.36f, Screen.width * 0.4f, u * 5f), "Go!");
+                    title.fontSize = keep;
+                }
+                if (running == Kind.Barrels)
+                {
+                    GUI.color = new Color(1f, 1f, 1f, 0.9f);
+                    if (GUI.RepeatButton(TightRect(), "Tight turn", button)) tightHeld = true;
+                    GUI.color = Color.white;
+                }
                 float clock = Time.time - startedAt;
                 string what;
                 if (running == Kind.Race) what = $"Race lap  {clock:0.0} s     {Mathf.Clamp(Mathf.RoundToInt(turned / 3.6f), 0, 100)}% round";

@@ -171,6 +171,10 @@ namespace Ranch.EditorTools
                 RenderSettings.fogEndDistance = 2600f;
             }
 
+            // Tack room, food room, wheelbarrow, hose, auto-care and martingales (Backlog/Editor/RanchSceneBuilder.BarnGear.cs, B260-B266).
+            try { BuildBarnGear(ranchBarn); }
+            catch (Exception e) { Debug.LogWarning("[Ranch] barn gear skipped: " + e); }
+
             try { RundownFinish(); }
             catch (Exception e) { Debug.LogWarning("[Ranch] rundown finish skipped: " + e); }
 

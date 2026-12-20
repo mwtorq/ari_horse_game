@@ -40,6 +40,7 @@ for c in "F_Idle static/f_idle_neutral_01 Female_Adult_04 Rosa" "F_Walk xy/f_wal
   python3 -I unity/Tools/people/retarget_mh.py -- $N/RB_$1.fbx $M/Townsfolk_$4.fbx $N/MH_$1.fbx
 done
 python3 -I unity/Tools/people/make_unity_data.py $P
+python3 -I unity/Tools/people/make_wardrobe.py <mh_data> $P   # Ray's Clothing looks (B273); always after make_unity_data.py
 # preview (Blender, not Unity):
 python3 -I unity/Tools/people/preview.py -- $P/Art/Models/Rider_F.fbx $P out.png RideSit shirt=horseTee hair=braid hairColor=blonde
 ```

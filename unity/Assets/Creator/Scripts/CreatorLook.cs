@@ -60,6 +60,8 @@ namespace Creator
         public static string Label(string id)
         {
             if (string.IsNullOrEmpty(id)) return "";
+            var bought = Rider.Wardrobe.Find(id);          // Ray's Clothing (B273)
+            if (bought != null) return bought.name;
             return Names.TryGetValue(id, out var n) ? n : id;
         }
     }

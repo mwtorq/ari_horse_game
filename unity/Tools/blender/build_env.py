@@ -320,29 +320,107 @@ for v in bm.verts[-6:]:
 m.box("metal_dark", (0, 0, cz + 2.55), (0.04, 0.04, 0.9))
 m.beam("metal_dark", (-0.45, 0, cz + 2.75), (0.45, 0, cz + 2.75), 0.03, 0.05)
 m.box("metal_dark", (0.45, 0, cz + 2.75), (0.12, 0.02, 0.14), rz=0.0)
-# lean-to on +X
+# lean-to on +X: a walk-in tack room (front) and food room (back) with their own door (backlog B260-B262).
+# Hollow walls with board lining, a plank floor, rafters under the sloped roof, a partition with an open doorway,
+# and real window openings. The door leaf is its own model (Tools/blender/build_barnrooms.py) hung by the builder.
 lx0, lx1, ly0, ly1, lz_hi, lz_lo = hw, hw + 4.6, -hl + 0.6, hl - 3.0, 4.2, 3.0
-m.prism("barn_red", [(lx0, 0), (lx1, 0), (lx1, lz_lo), (lx0, lz_hi)], ly0, ly1)
+LT = 0.14                                       # lean-to wall thickness
+LDX, LDW, LDH = lx0 + 2.3, 0.75, 2.45           # door center, half width, height
+LPY = -0.6                                      # partition between the tack room (front) and the food room (back)
+LFL = 0.12                                      # floor top
+
+
+def lz(x):
+    return lz_hi + (lz_lo - lz_hi) * (x - lx0) / (lx1 - lx0)
+
+
+def lean_wall_y(y0, y1, x0, x1, holes=(), mat="barn_red", bottom=0.0):
+    """A wall across the lean-to between y0..y1 (thickness) from x0 to x1 under the roof slope, with door holes
+    (cx, half width, height) cut out of it."""
+    xs = [x0]
+    for cx, half, h in sorted(holes):
+        xs += [cx - half, cx + half]
+    xs.append(x1)
+    for i in range(0, len(xs), 2):
+        a, b = xs[i], xs[i + 1]
+        if b - a > 0.01:
+            m.prism(mat, [(a, bottom), (b, bottom), (b, lz(b)), (a, lz(a))], y0, y1)
+    for cx, half, h in holes:
+        a, b = cx - half, cx + half
+        m.prism(mat, [(a, h), (b, h), (b, lz(b)), (a, lz(a))], y0, y1)
+
+
+WIN = [(-2.0, 0.8, 1.9), (2.0, 0.8, 1.9)]       # outer-wall windows: y, size, center height
+# outer wall in pieces around the two window openings
+ys = [ly0]
+for wy, ws, wz in WIN:
+    ys += [wy - ws / 2, wy + ws / 2]
+ys.append(ly1)
+for i in range(0, len(ys), 2):
+    m.box("barn_red", (lx1 - LT / 2, (ys[i] + ys[i + 1]) / 2, lz_lo / 2), (LT, ys[i + 1] - ys[i], lz_lo))
+for wy, ws, wz in WIN:
+    m.box("barn_red", (lx1 - LT / 2, wy, (wz - ws / 2) / 2), (LT, ws, wz - ws / 2))                       # below
+    m.box("barn_red", (lx1 - LT / 2, wy, (wz + ws / 2 + lz_lo) / 2), (LT, ws, lz_lo - wz - ws / 2))       # above
+    m.box("porch_wood", (lx1 - LT - 0.03, wy, wz - ws / 2 - 0.03), (0.12, ws + 0.1, 0.05))                 # inside sill
+lean_wall_y(ly0, ly0 + LT, lx0, lx1, holes=[(LDX, LDW, LDH)])                                             # front
+lean_wall_y(ly1 - LT, ly1, lx0, lx1)                                                                       # back
+# partition: plank wall with an open doorway, only up to the rafters
+for a, b in ((lx0, LDX - 0.55), (LDX + 0.55, lx1 - LT)):
+    m.box("porch_wood", ((a + b) / 2, LPY, 1.25), (b - a, 0.06, 2.5))
+m.box("porch_wood", (LDX, LPY, 2.35), (1.1, 0.06, 0.3))
+for dx in (-0.58, 0.58):
+    m.box("porch_wood", (LDX + dx, LPY, 1.22), (0.08, 0.1, 2.44))                                      # door jambs
+# floor: concrete footing, plank deck on top
+m.box("foundation", ((lx0 + lx1) / 2, (ly0 + ly1) / 2, -0.2), (lx1 - lx0 + 0.06, ly1 - ly0 + 0.06, 0.6))
+for i, x in enumerate(range(int((lx1 - lx0 - 2 * LT) / 0.15))):
+    px = lx0 + 0.02 + 0.075 + i * 0.15
+    m.box("porch_wood", (px, (ly0 + ly1) / 2, LFL - 0.02), (0.142, ly1 - ly0 - 2 * LT, 0.04))
+# board lining inside: outer wall, front and back, and the barn's own side wall
+LIN = 0.025
+for i in range(0, len(ys), 2):
+    m.box("porch_wood", (lx1 - LT - LIN / 2, (ys[i] + ys[i + 1]) / 2, (LFL + lz_lo) / 2), (LIN, ys[i + 1] - ys[i] - 0.02, lz_lo - LFL))
+for wy, ws, wz in WIN:
+    m.box("porch_wood", (lx1 - LT - LIN / 2, wy, (LFL + wz - ws / 2) / 2), (LIN, ws, wz - ws / 2 - LFL))
+    m.box("porch_wood", (lx1 - LT - LIN / 2, wy, (wz + ws / 2 + lz_lo) / 2), (LIN, ws, lz_lo - wz - ws / 2))
+lean_wall_y(ly0 + LT, ly0 + LT + LIN, lx0 + LIN, lx1 - LT - LIN, holes=[(LDX, LDW, LDH)], mat="porch_wood", bottom=LFL)
+lean_wall_y(ly1 - LT - LIN, ly1 - LT, lx0 + LIN, lx1 - LT - LIN, mat="porch_wood", bottom=LFL)
+m.box("porch_wood", (lx0 + LIN / 2 + 0.002, (ly0 + ly1) / 2, (LFL + lz_hi) / 2), (LIN, ly1 - ly0 - 2 * LT, lz_hi - LFL))
+# rafters under the roof, and a ledger along the barn wall
+x0r, x1r = lx0 + 0.05, lx1 - LT
+for y in [ly0 + LT + 0.1 + k * 1.2 for k in range(int((ly1 - ly0) / 1.2))]:
+    m.beam("porch_wood", (x0r, y, lz(x0r) - 0.08), (x1r, y, lz(x1r) - 0.08), 0.06, 0.16)
+m.box("porch_wood", (lx0 + 0.1, (ly0 + ly1) / 2, lz_hi - 0.22), (0.12, ly1 - ly0 - 2 * LT, 0.2))
 m.slab("roof_metal", (lx0, lz_hi + 0.05), (lx1 + 0.4, lz_lo - 0.1), ly0 - 0.35, ly1 + 0.35, 0.12)
-m.box("door_dark", (lx0 + 2.3, ly0 - 0.02, 1.25), (1.6, 0.06, 2.5))
-for dx in (-0.86, 0.86):
-    m.box("trim_white", (lx0 + 2.3 + dx, ly0 - 0.06, 1.3), (0.12, 0.06, 2.6))
-m.box("trim_white", (lx0 + 2.3, ly0 - 0.06, 2.6), (1.84, 0.06, 0.12))
-for y in (-2.0, 2.0):
-    window(m, (lx1, y, 1.9), 0.8, 0.8, 'X', 1)
+for dx in (-(LDW + 0.06), LDW + 0.06):
+    m.box("trim_white", (LDX + dx, ly0 - 0.04, (LDH + 0.12) / 2), (0.12, 0.06, LDH + 0.12))
+m.box("trim_white", (LDX, ly0 - 0.04, LDH + 0.06), (2 * LDW + 0.24, 0.06, 0.12))
+for wy, ws, wz in WIN:
+    window(m, (lx1, wy, wz), ws, ws, 'X', 1)
 y = ly0 + BAT / 2
 while y < ly1:
-    m.box("barn_red", (lx1 + 0.02, y, lz_lo / 2), (0.05, 0.07, lz_lo))
+    if all(abs(y - wy) > ws / 2 + 0.08 for wy, ws, wz in WIN):
+        m.box("barn_red", (lx1 + 0.02, y, lz_lo / 2), (0.05, 0.07, lz_lo))
+    else:
+        wy, ws, wz = min(WIN, key=lambda w: abs(y - w[0]))
+        m.box("barn_red", (lx1 + 0.02, y, (wz - ws / 2 - 0.1) / 2), (0.05, 0.07, wz - ws / 2 - 0.1))
+        m.box("barn_red", (lx1 + 0.02, y, (wz + ws / 2 + 0.1 + lz_lo) / 2), (0.05, 0.07, lz_lo - wz - ws / 2 - 0.1))
     y += BAT
 x = lx0 + BAT / 2
 while x < lx1:
-    top = lz_hi + (lz_lo - lz_hi) * (x - lx0) / (lx1 - lx0) - 0.1
-    m.box("barn_red", (x, ly0 - 0.02, top / 2), (0.07, 0.05, top))
+    top = lz(x) - 0.1
+    if abs(x - LDX) > LDW + 0.14:
+        m.box("barn_red", (x, ly0 - 0.02, top / 2), (0.07, 0.05, top))
+    else:
+        m.box("barn_red", (x, ly0 - 0.02, (LDH + 0.14 + top) / 2), (0.07, 0.05, top - LDH - 0.14))
     x += BAT
 for sy in (ly0, ly1):
     m.box("trim_white", (lx1 - 0.06, sy + (0.06 if sy == ly0 else -0.06), lz_lo / 2), (0.16, 0.16, lz_lo))
+_lean = {"door": [LDX, ly0, LFL], "doorHalf": LDW, "doorHeight": LDH, "partition": LPY, "floor": LFL,
+         "x": [lx0, lx1], "y": [ly0, ly1], "wall": LT, "roof": [lz_hi, lz_lo]}
 barn = m.finish()
 export([barn], "Barn")
+with open(os.path.join(ART, "..", "Data", "barn_leanto.json"), "w") as f:
+    _json.dump(_lean, f, indent=1)
 clear()
 
 # Stall gate: a framed, braced leaf on two strap hinges. The hinge is at the origin and the closed leaf runs

@@ -313,9 +313,9 @@ namespace Creator
             Pick("skin", Row(r, ref y, row, "Skin", CreatorLook.Skins, app.skin), true);
             Pick("hair", Row(r, ref y, row, "Hair", app.Choices("hair"), app.hair), true);
             Pick("hairColor", Row(r, ref y, row, "Hair color", CreatorLook.HairColors, app.hairColor), true);
-            Pick("shirt", Row(r, ref y, row, "Shirt", app.Choices("shirt"), app.shirt), true);
-            Pick("pants", Row(r, ref y, row, "Pants", app.Choices("pants"), app.pants), true);
-            Pick("shoes", Row(r, ref y, row, "Boots", app.Choices("shoes"), app.shoes), true);
+            Pick("shirt", Row(r, ref y, row, "Shirt", Rider.Wardrobe.Choices(app, "shirt"), app.shirt), true);
+            Pick("pants", Row(r, ref y, row, "Pants", Rider.Wardrobe.Choices(app, "pants"), app.pants), true);
+            Pick("shoes", Row(r, ref y, row, "Boots", Rider.Wardrobe.Choices(app, "shoes"), app.shoes), true);
             return y;
         }
 
