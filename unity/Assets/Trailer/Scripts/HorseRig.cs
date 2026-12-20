@@ -29,7 +29,8 @@ namespace Trailer
         RanchPlayer player;
         Transform rig, trailer, truck, ramp;
         readonly List<Transform> wheels = new List<Transform>();
-        float wheelRadius = 0.355f, rampDown;
+        readonly List<float> radii = new List<float>();
+        float rampDown;
         Vector3 rearLocal, doorLocal, seatLocal, hitchLocal;
         float length = 12f;
         readonly List<RanchHorse> loaded = new List<RanchHorse>();
@@ -93,6 +94,8 @@ namespace Trailer
                 truck = Instantiate(kp, rig).transform;
                 truck.name = "Truck";
                 truck.localRotation = Quaternion.identity;
+                foreach (Transform t in truck.GetComponentsInChildren<Transform>(true))
+                    if (t.name.StartsWith("Wheel_")) wheels.Add(t);      // Wheel_FL ... pivoted on their axles
                 // Put the truck's back bumper just ahead of the hitch: its tow ball sits over the coupler.
                 truck.localPosition = Vector3.zero;
                 var tb = Bounds(truck);
@@ -115,11 +118,7 @@ namespace Trailer
                 doorLocal = new Vector3(-1.4f, 0f, 0.5f);
                 seatLocal = new Vector3(0f, 1.6f, 1.5f);
             }
-            foreach (var w in wheels)
-            {
-                var wb = Bounds(w);
-                wheelRadius = Mathf.Max(0.2f, wb.extents.y);
-            }
+            foreach (var w in wheels) radii.Add(Mathf.Max(0.2f, Bounds(w).extents.y));
             return true;
         }
 
@@ -391,7 +390,7 @@ namespace Trailer
                 ahead.y = rig.position.y;
                 rig.position = new Vector3(ahead.x, rig.position.y, ahead.z);
                 Settle();
-                foreach (var w in wheels) w.Rotate(Vector3.right, step / wheelRadius * Mathf.Rad2Deg, Space.Self);
+                for (int i = 0; i < wheels.Count; i++) wheels[i].Rotate(Vector3.right, step / radii[i] * Mathf.Rad2Deg, Space.Self);
                 Seat();
                 gone += step;
                 yield return null;
