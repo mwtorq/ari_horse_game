@@ -72,10 +72,10 @@ authored_walk = actions["Walk"]
 # Rebuilt with four even beats, every hoof planted 62% of the stride, a longer fore reach and the body
 # solved onto the planted hooves.
 actions["Walk"] = gs.synth(arm, authored_walk, "WalkBuilt", HOOVES, TOPS, ROOT, frames=26,
-                           offsets=[0.25, 0.75, 0.0, 0.5], duty=[0.62] * 4, gain=(1.45, 1.2), trunk=0.5, keep=SWAY)
+                           offsets=[0.25, 0.75, 0.0, 0.5], duty=[0.62] * 4, gain=(1.95, 1.6), trunk=0.5, keep=SWAY)
 # Trot: the download has none. Diagonal pairs land together, planted 44% of the stride, longer reach.
-actions["Trot"] = gs.synth(arm, authored_walk, "Trot", HOOVES, TOPS, ROOT, frames=17,
-                           offsets=[0.0, 0.5, 0.5, 0.0], duty=[0.44] * 4, gain=(1.7, 1.4), trunk=0.3, keep=SWAY)
+actions["Trot"] = gs.synth(arm, authored_walk, "Trot", HOOVES, TOPS, ROOT, frames=18,
+                           offsets=[0.0, 0.5, 0.5, 0.0], duty=[0.44] * 4, gain=(2.05, 1.7), trunk=0.3, keep=SWAY)
 # Canter: three beats from the four-beat gallop (the second hind lands with the first fore), shorter reach.
 gallop_stance = gs.source_stance(arm, actions["Gallop"], HOOVES)
 actions["Canter"] = gs.synth(arm, actions["Gallop"], "Canter", HOOVES, TOPS, ROOT, frames=15,
@@ -94,7 +94,7 @@ actions["Jump"], jump_times = gs.make_jump(arm, actions["Gallop"], "Jump", HOOVE
 jump_info = {"clip": "Jump", "start": 0.0, "takeoff": jump_times[0], "air": jump_times[1],
              "length": jump_times[2], "speed": speeds["Gallop"]}
 print("RESULT jump", jump_info)
-json.dump({"clipSpeeds": speeds, "jump": jump_info, "gaits": [0, 1.3, 3.2, 5.6, 9.0]},
+json.dump({"clipSpeeds": speeds, "jump": jump_info, "gaits": [0, 1.5, 3.3, 5.6, 9.0]},
           open(os.path.join(ART, "..", "Data", "horse_paint.json"), "w"), indent=1)
 
 # ---------------------------------------------------------------- materials and textures

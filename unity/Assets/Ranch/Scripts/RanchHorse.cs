@@ -212,6 +212,9 @@ namespace Ranch
         float safeAt;
         float eatUntil;
         float heading, steer, fallSpeed, lean, pitchTilt;
+        int shownGait = 1;
+        float strideTempo = 1f, neckBend;
+        Transform[] neck;
         float restUntil;
         Vector3 wanderGoal;
         bool wandering, grazing;
@@ -347,6 +350,7 @@ namespace Ranch
             body.minMoveDistance = 0f;   // the default drops moves under a millimeter, which is every first step
             animator = GetComponentInChildren<Animator>();
             Needs = GetComponent<HorseNeeds>();
+            FindNeck();
             foreach (var st in FindObjectsByType<RanchStation>(FindObjectsSortMode.None))
                 if (st.kind == RanchStation.Kind.Trough) trough = st;
             var jumps = FindObjectsByType<RanchJump>(FindObjectsSortMode.None);
@@ -549,10 +553,29 @@ namespace Ranch
                 // The pace the horse means to go, not the measured one: frame-to-frame noise in the measured
                 // speed made the blend between standing and walking flicker, which read as twitching.
                 bool dressage = Ridden && !Jumping && !Swimming && animPace >= 0f;
-                animator.SetFloat(SpeedId, dressage ? animPace : Speed, 0.1f, dt);
-                // Past a gallop the stride quickens with the pace, so the hooves do not slide.
-                float top = gaitSpeeds[gaitSpeeds.Length - 1];
-                animator.speed = Jumping ? 1f : Mathf.Clamp(Speed / Mathf.Max(0.1f, top), 1f, 1.4f) * (dressage ? animRate : 1f);
+                if (dressage)
+                {
+                    animator.SetFloat(SpeedId, animPace, 0.1f, dt);
+                    animator.speed = animRate;
+                }
+                else
+                {
+                    // A horse is always in one gait. The blend shows the gait whose pace is nearest the ground
+                    // speed (with a margin, so it does not flip back and forth), and the stride tempo makes up
+                    // the difference, so the hooves keep pace with the ground between gaits instead of the legs
+                    // showing a mix of walk and trot.
+                    int topGait = gaitSpeeds.Length - 1;
+                    shownGait = Mathf.Clamp(shownGait, 1, topGait);
+                    while (shownGait < topGait && Speed > Mathf.Sqrt(gaitSpeeds[shownGait] * gaitSpeeds[shownGait + 1]) * 1.06f) shownGait++;
+                    while (shownGait > 1 && Speed < Mathf.Sqrt(gaitSpeeds[shownGait - 1] * gaitSpeeds[shownGait]) * 0.94f) shownGait--;
+                    float pace = Mathf.Max(0.1f, gaitSpeeds[shownGait]);
+                    // Moving off and pulling up: the walk fades in over the first half of its pace.
+                    float shown = shownGait == 1 ? pace * Mathf.SmoothStep(0f, 1f, Speed / (pace * 0.5f)) : pace;
+                    animator.SetFloat(SpeedId, shown, 0.14f, dt);
+                    float tempo = Speed < pace * 0.5f ? 0.75f : Mathf.Clamp(Speed / pace, 0.68f, 1.5f);
+                    strideTempo = Mathf.MoveTowards(strideTempo, tempo, 2.5f * dt);
+                    animator.speed = Jumping ? 1f : strideTempo;
+                }
                 animator.SetFloat(TurnId, Mathf.Abs(spin) > 1f && Ridden ? Mathf.Sign(spin) * 0.7f : Speed > 0.3f ? steer : 0f, 0.2f, dt);
                 animator.SetBool(GrazeId, grazing && Speed < 0.05f);
             }
@@ -612,6 +635,36 @@ namespace Ranch
                 safeSpot = transform.position + Vector3.up * 0.2f;      // last good ground, refreshed every few seconds
                 safeAt = Time.time + 3f;
             }
+        }
+
+        void FindNeck()
+        {
+            // The neck chain, from the withers to the head, by bone name (both horse rigs name them neck and head).
+            var chain = new System.Collections.Generic.List<Transform>();
+            foreach (var t in GetComponentsInChildren<Transform>())
+            {
+                if (t.parent == null || t.name.IndexOf("head", System.StringComparison.OrdinalIgnoreCase) < 0 ||
+                    t.parent.name.IndexOf("neck", System.StringComparison.OrdinalIgnoreCase) < 0) continue;
+                chain.Add(t);
+                for (var n = t.parent; n != null && n.name.IndexOf("neck", System.StringComparison.OrdinalIgnoreCase) >= 0; n = n.parent) chain.Add(n);
+                break;
+            }
+            neck = chain.ToArray();
+        }
+
+        /// <summary>After the animation has posed the horse: it looks where it is going, so the neck and head
+        /// bend into a turn (more at a walk than at a gallop).</summary>
+        void LateUpdate()
+        {
+            if (neck == null || neck.Length == 0 || animator == null || !animator.enabled) return;
+            float dt = Time.deltaTime;
+            float want = Speed > 0.3f && !Jumping && !grazing ? steer * Mathf.Lerp(26f, 12f, Mathf.InverseLerp(1.5f, 9f, Speed)) : 0f;
+            neckBend = Mathf.Lerp(neckBend, want, 1f - Mathf.Exp(-3.5f * dt));
+            if (Mathf.Abs(neckBend) < 0.3f) return;
+            Vector3 up = transform.up;
+            float each = neckBend / neck.Length;
+            // From the withers outward, so each joint adds its share on top of the one before.
+            for (int i = neck.Length - 1; i >= 0; i--) neck[i].Rotate(up, each, Space.World);
         }
 
         void TiltToGround(float dt)
