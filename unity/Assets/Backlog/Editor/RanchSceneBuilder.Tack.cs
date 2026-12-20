@@ -456,6 +456,12 @@ namespace Ranch.EditorTools
             Vector3 axis = (muzzle - poll).normalized;
             float headLen = (muzzle - poll).magnitude;
             Vector3 face = Vector3.ProjectOnPlane(new Vector3(0f, 0f, 1f), axis).normalized;          // front of the face
+            // The head's centre line: through the middle of a cut across mid-face, along the head axis. Cuts near the
+            // poll are kept close to this line so they don't run back along the crest of the neck.
+            Vector3 midCut = poll + axis * headLen * 0.5f;
+            var midPts = c.Where(p => Mathf.Abs(Vector3.Dot(p - midCut, axis)) < 0.015f && (p - midCut).magnitude < 0.25f).ToArray();
+            Vector3 headC = midPts.Length > 8 ? midPts.Aggregate(Vector3.zero, (acc, q) => acc + q) / midPts.Length : midCut;
+            Func<float, Vector3> onLine = t => headC + axis * headLen * (t - 0.5f);
 
             Mesh bandsMesh = null, halterMesh = null;
             var bv = new List<Vector3>();
@@ -499,7 +505,7 @@ namespace Ranch.EditorTools
             var hv = new List<Vector3>();
             var huv = new List<Vector2>();
             var ht = new List<int>();
-            var crown = RingAround(c, poll + axis * headLen * 0.2f, axis, 0.3f, 0.01f, out var cc, out _, out _);
+            var crown = RingAround(c, onLine(0.2f), axis, 0.17f, 0.01f, out var cc, out _, out _);
             var hnose = RingAround(c, poll + axis * headLen * 0.58f, axis, 0.3f, 0.011f, out var hc, out _, out _);
             if (crown != null && hnose != null)
             {
@@ -519,10 +525,10 @@ namespace Ranch.EditorTools
             // ---- English bridle: the model's bridle without the Western one-ear loop (triangles standing up above
             // the top of the skull, behind the ears).
             Mesh engBridle = null;
-            var skull = c.Where(p => Mathf.Abs(Vector3.Dot(p - (poll + axis * headLen * 0.2f), axis)) < 0.025f && Mathf.Abs(p.x - muzzle.x) < 0.04f).ToArray();
+            var skull = c.Where(p => Mathf.Abs(Vector3.Dot(p - onLine(0.2f), axis)) < 0.025f && (p - onLine(0.2f)).magnitude < 0.2f && Mathf.Abs(p.x - headC.x) < 0.04f).ToArray();
             if (skull.Length > 0)
             {
-                float skullTop = skull.Max(p => p.y) + 0.035f;
+                float skullTop = skull.Max(p => p.y) + 0.015f;
                 engBridle = UnityEngine.Object.Instantiate(bridle.sharedMesh);
                 engBridle.name = "BridleEnglish";
                 int dropped = 0;
