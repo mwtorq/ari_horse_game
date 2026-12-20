@@ -15,7 +15,7 @@ from mathutils import Vector
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 PREVIEW = argv[argv.index("--preview") + 1] if "--preview" in argv else None
-OUT = os.path.join(argv[0], "Trailer", "Art")
+OUT = os.path.join(argv[0], "Trailer", "Resources", "Trailer")     # loaded from Resources only when the rig is owned
 os.makedirs(OUT, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
@@ -50,6 +50,7 @@ def mat(name):
 
 
 parts, ramp_parts = [], []
+axles = {}
 
 
 def add(ob, material, smooth=False, bevel=0.0, into=None):
@@ -186,8 +187,9 @@ for s in (-1, 1):                                                           # sa
 box("trl_steel", (0, FRONT - 0.15, 0.62), (0.9, 0.35, 0.12), bevel=0.02)  # stone guard box
 AX = (BACK + FRONT) / 2 + 0.25
 R = 0.355
-for ay in (AX - 0.42, AX + 0.42):
+for ai, ay in enumerate((AX - 0.42, AX + 0.42)):
     cyl("trl_steel", (-W / 2 + 0.05, ay, R), (W / 2 - 0.05, ay, R), 0.035, verts=10)
+    n0 = len(parts)
     for s in (-1, 1):
         x0, x1 = s * (W / 2 - 0.02), s * (W / 2 + 0.2)
         bpy.ops.mesh.primitive_torus_add(major_radius=R - 0.08, minor_radius=0.08, major_segments=36, minor_segments=12,
@@ -198,6 +200,11 @@ for ay in (AX - 0.42, AX + 0.42):
         add(tire, "trl_rubber", smooth=True)
         cyl("trl_rim", (x0 + s * 0.03, ay, R), (x1 - s * 0.03, ay, R), R - 0.13, verts=24)
         cyl("trl_steel", (x1 - s * 0.02, ay, R), (x1 + s * 0.005, ay, R), 0.05, verts=10)      # hub cap
+        for k in range(5):                                                                     # lug nuts, so the wheels read as turning
+            a = k * 2 * math.pi / 5
+            cyl("trl_steel", (x1 - s * 0.01, ay + math.cos(a) * 0.09, R + math.sin(a) * 0.09), (x1 + s * 0.012, ay + math.cos(a) * 0.09, R + math.sin(a) * 0.09), 0.012, verts=6)
+    axles["Axle%d" % ai] = (parts[n0:], ay)
+    del parts[n0:]
 for s in (-1, 1):                                                           # fenders over the pair of wheels
     box("trl_alu", (s * (W / 2 + 0.1), AX, 2 * R + 0.06), (0.26, 1.75, 0.02), bevel=0.008)
     for ey in (AX - 0.9, AX + 0.9):
@@ -227,13 +234,24 @@ ramp.select_set(True)
 bpy.context.view_layer.objects.active = ramp
 bpy.ops.object.origin_set(type='ORIGIN_CURSOR')
 ramp.parent = body
-tris = sum(len(p.vertices) - 2 for p in body.data.polygons) + sum(len(p.vertices) - 2 for p in ramp.data.polygons)
+# Each axle's wheels are their own object, pivot on the axle, so the game can turn them as the trailer rolls.
+axle_obs = []
+for name, (objs, ay) in axles.items():
+    a = join(objs, name)
+    bpy.context.scene.cursor.location = (0, ay, R)
+    bpy.ops.object.select_all(action='DESELECT')
+    a.select_set(True)
+    bpy.context.view_layer.objects.active = a
+    bpy.ops.object.origin_set(type='ORIGIN_CURSOR')
+    a.parent = body
+    axle_obs.append(a)
+tris = sum(len(p.vertices) - 2 for o in [body, ramp] + axle_obs for p in o.data.polygons)
 print("RESULT HorseTrailer tris", tris)
 
 if PREVIEW is None:
     bpy.ops.object.select_all(action='DESELECT')
-    body.select_set(True)
-    ramp.select_set(True)
+    for o in [body, ramp] + axle_obs:
+        o.select_set(True)
     bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, "HorseTrailer.fbx"), use_selection=True,
                              apply_scale_options='FBX_SCALE_ALL', bake_space_transform=True, object_types={'MESH'},
                              mesh_smooth_type='FACE', path_mode='STRIP', embed_textures=False, add_leaf_bones=False)

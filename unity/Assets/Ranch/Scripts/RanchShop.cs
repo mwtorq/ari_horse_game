@@ -40,6 +40,8 @@ namespace Ranch
         static readonly Item Nutrients = new Item { id = "nutrients", name = "Plant nutrients", what = "3 doses: feed a planted bed for two more of its crop", price = 12, pack = 3 };
         static readonly Item FastGrow = new Item { id = "fastgrow", name = "Fast-grow elixir", what = "a planted bed grows a stage at once", price = 25, pack = 1 };
         static readonly Item BigGrow = new Item { id = "biggrow", name = "Bigger-plant elixir", what = "a planted bed grows big plants: twice the crop", price = 30, pack = 1, level = 3 };
+        // Truck and two-horse trailer (Trailer.HorseRig, design point 15; backlog B313).
+        static readonly Item Rig = new Item { id = "rig", name = "Pickup and two-horse trailer", what = "parks by your barn; load two horses and drive to any place you have found (keeps)", price = 950, pack = 1, level = 4 };
         static readonly Item Brush = new Item { id = "brush", name = "Soft body brush", what = "each brushing cleans twice as much (keeps)", price = 60, pack = 1 };
 
         /// <summary>A shop with its own screen (Backlog.HorseDealer for Rosa's Horse Sales): true when it opened.</summary>
@@ -61,7 +63,7 @@ namespace Ranch
             if (shop.Contains("Treat")) return new[] { Treats, Snack, SweetFeed, Electrolytes, MerTreats };
             if (shop.Contains("Garden")) return new[] { Carrots, CarrotSeeds, LettuceSeeds, WateringCan, Rake, Nutrients, FastGrow, BigGrow };
             if (shop.Contains("Tack")) return new[] { Brush };
-            if (shop.Contains("Equipment")) return new[] { Boards, Nails, Paint, Mower, Scuba, AutoCare };
+            if (shop.Contains("Equipment")) return new[] { Boards, Nails, Paint, Mower, Scuba, AutoCare, Rig };
             return new Item[0];
         }
 
@@ -198,7 +200,7 @@ namespace Ranch
             foreach (var it in open.items)
             {
                 if (it.id == "mertreat" && RanchStore.GetInt("mer_owned", 0) != 1) continue;
-                bool owned = (it.id == "brush" || it.id == "mower" || it.id == "scuba" || it.id == "can" || it.id == "autocare" || it.id == "rake") && RanchWallet.Count(it.id) > 0;
+                bool owned = (it.id == "brush" || it.id == "mower" || it.id == "scuba" || it.id == "can" || it.id == "autocare" || it.id == "rake" || it.id == "rig") && RanchWallet.Count(it.id) > 0;
                 bool locked = it.level > 0 && RanchWallet.Level < it.level;
                 string have = it.id == "treat" || it.id == "mertreat" || it.id == "sweetfeed" || it.id == "electrolytes" || it.id == "nutrients" || it.id == "fastgrow" || it.id == "biggrow" ? $"   (you have {RanchWallet.Count(it.id)})" : "";
                 GUI.Label(new Rect(p.x + pad, y, p.width * 0.62f, row), $"{it.name}: {it.what}{have}", label);
