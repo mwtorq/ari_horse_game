@@ -10,8 +10,10 @@ namespace Trailer
     /// The truck and two-horse trailer (design point 15; backlog B313). Bought at Mark's Equipment, the rig parks
     /// on open ground by the barn. On foot:
     ///   at the trailer's ramp, leading one of your horses: "Load" puts it in (two at most); "Unload" brings them out;
-    ///   at the driver's door: "Drive" opens a list of the places you have found on the map. You get in, the rig
-    ///   pulls away (you see it from the driver's seat), the screen fades, and it rolls in and parks at the place.
+    ///   at the truck: "Drive truck" (Vehicles.VehicleDrive) lets you drive it yourself, the trailer swinging along
+    ///   behind (Vehicles.VehicleTrailer); "Drive to..." is the shortcut: a list of the places you have found on the
+    ///   map; the rig pulls away (seen from the driver's seat), the screen fades, and it rolls in and parks there.
+    /// The trailer root ("HorseRig") has its origin on the coupler; the truck is its own root ("RigTruck").
     /// The rig stays where you leave it (kept per profile), so you drive it home again. Horses in the trailer are not
     /// kept between sessions: after a restart they are back in their stalls.
     /// Models: Trailer/Resources/Trailer/HorseTrailer.fbx (Tools/blender/build_trailer.py) and, when present,
@@ -28,6 +30,9 @@ namespace Trailer
 
         RanchPlayer player;
         Transform rig, trailer, truck, ramp;
+        Vehicles.VehicleDrive drive;
+        Vehicles.VehicleTrailer tow;
+        float truckAhead;                  // metres from the coupler forward to the truck's origin
         readonly List<Transform> wheels = new List<Transform>();
         readonly List<float> radii = new List<float>();
         float rampDown;
@@ -91,26 +96,38 @@ namespace Trailer
             var kp = Resources.Load<GameObject>("Trailer/Truck");
             if (kp != null)
             {
-                truck = Instantiate(kp, rig).transform;
+                var root = new GameObject("RigTruck").transform;
+                truck = Instantiate(kp, root).transform;
                 truck.name = "Truck";
+                truck.localPosition = Vector3.zero;
                 truck.localRotation = Quaternion.identity;
                 foreach (Transform t in truck.GetComponentsInChildren<Transform>(true))
                     if (t.name.StartsWith("Wheel_")) wheels.Add(t);      // Wheel_FL ... pivoted on their axles
-                // Put the truck's back bumper just ahead of the hitch: its tow ball sits over the coupler.
-                truck.localPosition = Vector3.zero;
+                // The truck's origin is on the ground midway between its axles; its back bumper is at tback.
                 var tb = Bounds(truck);
-                float tback = truck.InverseTransformPoint(tb.min).z, tfront = truck.InverseTransformPoint(tb.max).z;
+                float tback = root.InverseTransformPoint(tb.min).z, tfront = root.InverseTransformPoint(tb.max).z;
                 if (tback > tfront) { float s = tback; tback = tfront; tfront = s; }
-                truck.localPosition = new Vector3(0f, 0f, -tback - 0.15f);
-                var tc = truck.gameObject.AddComponent<BoxCollider>();
-                Vector3 tsize = truck.InverseTransformVector(tb.size);
-                tc.center = truck.InverseTransformPoint(tb.center);
-                tc.size = new Vector3(Mathf.Abs(tsize.x), Mathf.Abs(tsize.y), Mathf.Abs(tsize.z));
-                float frontZ = -tback - 0.15f + tfront;
-                length += frontZ;
+                truckAhead = 0.15f - tback;                              // tow ball just behind the bumper, over the coupler
+                var hitch = new GameObject("Hitch").transform;
+                hitch.SetParent(root, false);
+                hitch.localPosition = new Vector3(0f, 0f, tback - 0.15f);
+                length += truckAhead + tfront;
                 // Driver's door on the left: facing forward (+Z), left is -X in Unity.
-                doorLocal = new Vector3(-1.5f, 0f, -tback - 0.15f + (tfront - tback) * 0.55f);
-                seatLocal = new Vector3(-0.4f, 1.15f, -tback - 0.15f + (tfront - tback) * 0.5f);
+                doorLocal = new Vector3(-1.5f, 0f, tback + (tfront - tback) * 0.55f);
+                seatLocal = new Vector3(-0.4f, 1.15f, tback + (tfront - tback) * 0.5f);
+                tow = rig.gameObject.AddComponent<Vehicles.VehicleTrailer>();
+                float axle = 0f; int na = 0;
+                foreach (var w in wheels) if (w.name.StartsWith("Axle")) { axle += rig.InverseTransformPoint(w.position).z; na++; }
+                tow.axleBack = na > 0 ? Mathf.Abs(axle / na) : 3.6f;
+                tow.couplerHeight = 0f;                                   // the coupler origin sits at ground level
+                drive = root.gameObject.AddComponent<Vehicles.VehicleDrive>();   // finds Wheel_* and boxes the body
+                drive.displayName = "truck";
+                drive.saveKey = "rig_truck";
+                drive.hitch = hitch;
+                drive.trailer = tow;
+                drive.driverDoor = doorLocal;
+                drive.seat = seatLocal;
+                drive.topSpeed = 15f;
             }
             else
             {
@@ -202,14 +219,24 @@ namespace Trailer
             ground = mid.point;
             var c = ground + q * new Vector3(0f, 1.6f, midZ);
             foreach (var col in Physics.OverlapBox(c, new Vector3(1.6f, 1.2f, half + 0.5f), q, ~0, QueryTriggerInteraction.Ignore))
-                if (!(col is TerrainCollider) && (rig == null || !col.transform.IsChildOf(rig)) && !col.GetComponentInParent<RanchPlayer>()) return false;
+                if (!(col is TerrainCollider) && !Mine(col) && !col.GetComponentInParent<RanchPlayer>()) return false;
             return true;
         }
 
-        void Park(Vector3 at, float yaw)
+        /// <summary>Stands the rig with its coupler at xz, facing yaw: the truck on its wheels, the trailer straight behind.</summary>
+        void PlaceRig(Vector3 at, float yaw)
         {
+            if (drive != null) { drive.Settle(at + Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * truckAhead, yaw); return; }
             rig.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
             Settle();
+        }
+
+        bool Mine(Collider c) => c != null && ((rig != null && c.transform.IsChildOf(rig)) || (drive != null && c.transform.IsChildOf(drive.transform)));
+
+        void Park(Vector3 at, float yaw)
+        {
+            PlaceRig(at, yaw);
+            if (drive != null) drive.SaveParked();
             RanchStore.SetText(PosKey, string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.00}|{1:0.00}|{2:0.0}", at.x, at.z, yaw));
             RanchStore.Flush();
         }
@@ -231,7 +258,7 @@ namespace Trailer
             float best = p.y; bool any = false; float d = float.MaxValue;
             foreach (var h in hits)
             {
-                if (rig != null && h.collider.transform.IsChildOf(rig)) continue;
+                if (Mine(h.collider)) continue;
                 if (h.distance < d) { d = h.distance; best = h.point.y; any = true; }
             }
             return any ? best : p.y;
@@ -240,6 +267,7 @@ namespace Trailer
         void Place()
         {
             if (rig == null && !Build()) return;
+            if (drive != null && drive.RestoreParked()) return;      // where you last drove it
             string s = RanchStore.GetText(PosKey, "");
             var bits = s.Split('|');
             var inv = System.Globalization.CultureInfo.InvariantCulture;
@@ -247,12 +275,11 @@ namespace Trailer
                 && float.TryParse(bits[1], System.Globalization.NumberStyles.Float, inv, out float z)
                 && float.TryParse(bits[2], System.Globalization.NumberStyles.Float, inv, out float yw))
             {
-                rig.SetPositionAndRotation(new Vector3(x, 0f, z), Quaternion.Euler(0f, yw, 0f));
-                Settle();
+                PlaceRig(new Vector3(x, 0f, z), yw);
                 return;
             }
             if (Spot(RanchCenter(), 16f, out Vector3 at, out float yaw)) Park(at, yaw);
-            else { rig.position = RanchCenter() + new Vector3(18f, 0f, 0f); Settle(); }
+            else PlaceRig(RanchCenter() + new Vector3(18f, 0f, 0f), 0f);
         }
 
         // ------------------------------------------------------------------ play
@@ -268,10 +295,10 @@ namespace Trailer
             if (driving || Time.time < nearAt) return;
             nearAt = Time.time + 0.2f;
             nearRear = nearDoor = false;
-            if (player == null || player.Riding) { choosing = false; return; }
+            if (player == null || player.Riding || Vehicles.VehicleDrive.Current != null) { choosing = false; SetRamp(false); return; }
             Vector3 me = transform.position;
             nearRear = Flat(me - rig.TransformPoint(rearLocal)) < Reach;
-            nearDoor = Flat(me - rig.TransformPoint(doorLocal)) < Reach;
+            nearDoor = Flat(me - Door()) < Reach;
             if (!nearDoor) choosing = false;
             SetRamp(nearRear && (Led() != null || loaded.Count > 0));
         }
@@ -354,8 +381,7 @@ namespace Trailer
             for (fade = 0f; fade < 1f; fade += Time.deltaTime / 0.8f) yield return null;
             fade = 1f;
             // Arrive: start back along the parking line and roll in.
-            rig.SetPositionAndRotation(at - Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * RollIn, Quaternion.Euler(0f, yaw, 0f));
-            Settle();
+            PlaceRig(at - Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * RollIn, yaw);
             Seat();
             Physics.SyncTransforms();
             yield return null;
@@ -367,7 +393,7 @@ namespace Trailer
             yield return roll;
             Park(at, yaw);
             // Out of the driver's door.
-            Vector3 door = rig.TransformPoint(doorLocal);
+            Vector3 door = Door();
             door.y = Height(door) + 0.1f;
             player.transform.SetPositionAndRotation(door, Quaternion.Euler(0f, yaw - 90f, 0f));
             if (body != null) body.enabled = true;
@@ -386,10 +412,19 @@ namespace Trailer
                 float k = gone / distance;
                 float v = Speed * (easeIn ? Mathf.Clamp(k * 3f + 0.25f, 0.25f, 1f) : Mathf.Clamp((1f - k) * 2.5f + 0.15f, 0.15f, 1f));
                 float step = v * Time.deltaTime;
-                Vector3 ahead = rig.position + rig.forward * step;
-                ahead.y = rig.position.y;
-                rig.position = new Vector3(ahead.x, rig.position.y, ahead.z);
-                Settle();
+                if (drive != null)
+                {
+                    Vector3 f = drive.transform.forward; f.y = 0f;
+                    drive.Pose(drive.transform.position + f.normalized * step, f, out var pos, out var rot);
+                    drive.transform.SetPositionAndRotation(pos, rot);
+                    tow.Follow(drive, false);
+                }
+                else
+                {
+                    Vector3 ahead = rig.position + rig.forward * step;
+                    rig.position = new Vector3(ahead.x, rig.position.y, ahead.z);
+                    Settle();
+                }
                 for (int i = 0; i < wheels.Count; i++) wheels[i].Rotate(Vector3.right, step / radii[i] * Mathf.Rad2Deg, Space.Self);
                 Seat();
                 gone += step;
@@ -399,8 +434,11 @@ namespace Trailer
 
         void Seat()
         {
-            player.transform.SetPositionAndRotation(rig.TransformPoint(seatLocal) - Vector3.up * 1.0f, Quaternion.Euler(0f, rig.eulerAngles.y, 0f));
+            Transform t = drive != null ? drive.transform : rig;
+            player.transform.SetPositionAndRotation(t.TransformPoint(seatLocal) - Vector3.up * 1.0f, Quaternion.Euler(0f, t.eulerAngles.y, 0f));
         }
+
+        Vector3 Door() => drive != null ? drive.transform.TransformPoint(doorLocal) : rig.TransformPoint(doorLocal);
 
         void Sound(bool on)
         {
@@ -432,6 +470,7 @@ namespace Trailer
         bool Over(Vector2 gui)
         {
             if (driving || choosing) return true;
+            if (Vehicles.VehicleDrive.Current != null) return false;
             if (!nearRear && !nearDoor) return false;
             return Slot(0).Contains(gui) || Slot(1).Contains(gui);
         }
@@ -454,7 +493,7 @@ namespace Trailer
                 GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
                 GUI.color = Color.white;
             }
-            if (rig != null && !driving && player != null && !player.Riding)
+            if (rig != null && !driving && player != null && !player.Riding && Vehicles.VehicleDrive.Current == null)
             {
                 if (choosing) Destinations(u);
                 else if (nearRear)
@@ -465,7 +504,7 @@ namespace Trailer
                     if (loaded.Count > 0 && GUI.Button(Slot(col), loaded.Count == 1 ? $"Unload {Name(loaded[0])}" : "Unload both", button)) Unload();
                     if (led == null && loaded.Count == 0) { GUI.enabled = false; GUI.Button(Slot(0), "Trailer\nlead a horse here", button); GUI.enabled = true; }
                 }
-                else if (nearDoor && GUI.Button(Slot(0), truck != null ? "Drive" : "Drive the rig", button)) choosing = true;
+                else if (nearDoor && GUI.Button(Slot(0), truck != null ? "Drive to..." : "Drive the rig", button)) choosing = true;
             }
             if (Time.time < saidUntil && said.Length > 0)
             {
