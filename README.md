@@ -223,7 +223,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - **Gaits** with planted hooves: walk, trot, posting trot (the rider rises on every other beat), canter and gallop, built for each horse. **(Riding checked on device: "riding works"; rider fit: "legs and rider are better now".)**
 - **Sprint** with an energy bar that drains while you sprint and refills when you ease off.
 - **Natural strides:** long, ground-covering walk and trot strides, one gait shown at a time so the hooves keep pace with the ground through gait changes, and the neck and head bend into turns.
-- **Dressage in free play:** a Dressage toggle while riding gives piaffe (trot in place), passage (slow, suspended trot), canter pirouettes left and right, and collected walk, trot and canter.
+- **Dressage in free play:** pressing Dressage while riding starts a passage: a slow, springy trot with each leg lifted high while it is in the air (raised-leg lift in progress, B315). It also gives piaffe (the same lifted trot in place), canter pirouettes left and right, and collected walk, trot and canter.
 - **Jumping** from a trot or faster, with a **timing bar** that shows the takeoff window. Jump in the green for a clean jump; outside it the top rail falls.
 - **Tack per horse,** set in the tack room: saddle or bareback, and an English martingale on or off.
 - **Wading and swimming** in the sea, slower in deep water, with an **Exit water** button that puts you on the nearest shore.
