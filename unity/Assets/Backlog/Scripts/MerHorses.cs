@@ -325,14 +325,20 @@ namespace Backlog
                 {
                     float s = j / (float)Along;
                     float flare = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.28f, 1f, s));
-                    float half = Mathf.Lerp(0.045f, span * 0.5f, Mathf.Pow(flare, 0.8f));
+                    float half = Mathf.Lerp(0.075f * length, span * 0.5f, Mathf.Pow(flare, 0.8f));
                     for (int i = 0; i <= Across; i++)
                     {
                         float u = i / (float)Across * 2f - 1f;
                         float notch = 0.3f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1f, s)) * Mathf.Pow(1f - Mathf.Abs(u), 1.5f);
                         float z = s * length * (1f - notch);
-                        float th = (0.035f * Mathf.Pow(1f - s, 1.2f) * (1f - u * u) + 0.003f) * length / 0.62f;
-                        float y = (side == 0 ? th : -th) - 0.08f * length * s * s;
+                        // The stock leaves the tail round and thick, then thins into the blades by a third of the way.
+                        float stock = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 0.38f, s));
+                        float round = Mathf.Sqrt(Mathf.Max(0f, 1f - u * u));
+                        float fin = (0.035f * Mathf.Pow(1f - s, 1.2f) * (1f - u * u) + 0.003f) * length / 0.62f;
+                        float th = Mathf.Lerp(fin, 0.075f * length * round, stock);
+                        // The blade tips curl up a little, so the fluke shows its shape from behind as well as above.
+                        float curl = 0.16f * span * u * u * flare;
+                        float y = (side == 0 ? th : -th) - 0.08f * length * s * s + curl;
                         v.Add(new Vector3(u * half, y, z));
                         uv.Add(new Vector2(u * 0.5f + 0.5f, s));
                     }
