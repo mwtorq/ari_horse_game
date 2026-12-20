@@ -286,7 +286,8 @@ namespace Opening.EditorTools
                         stage.Update(0f);
                         if (stage.rider != null) stage.rider.Pose(0f);
                         stage.Update(0f);
-                        Render(cam, Path.Combine(dir, "opening-face-" + name + ".png"), 1600, 900);
+                        // Batch-mode renders don't apply blend shape weights to the skinned mesh, so bake it.
+                        RenderBaked(cam, Path.Combine(dir, "opening-face-" + name + ".png"), 1600, 900, stage.rider != null ? stage.rider.gameObject : null);
                     }
                     stage.face.Set(OpeningFace.Mood.Calm, 0f);
                 }
@@ -423,6 +424,34 @@ namespace Opening.EditorTools
                 foreach (var s in spots) s.Show(s.Fixed);
                 if (sun != null) { sun.color = sunColor; sun.intensity = sunInt; }
                 cam.fieldOfView = fov;
+            }
+        }
+
+        /// <summary>Renders with the figure's skinned meshes swapped for baked copies (pose and blend shapes as set).</summary>
+        static void RenderBaked(Camera cam, string outPath, int width, int height, GameObject figure)
+        {
+            var copies = new List<GameObject>();
+            var hidden = new List<SkinnedMeshRenderer>();
+            try
+            {
+                if (figure != null)
+                    foreach (var smr in figure.GetComponentsInChildren<SkinnedMeshRenderer>())
+                    {
+                        if (!smr.enabled || !smr.gameObject.activeInHierarchy) continue;
+                        var mesh = new Mesh();
+                        smr.BakeMesh(mesh, true);
+                        var go = new GameObject("baked " + smr.name) { layer = smr.gameObject.layer };
+                        go.transform.SetPositionAndRotation(smr.transform.position, smr.transform.rotation);
+                        go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                        go.AddComponent<MeshRenderer>().sharedMaterials = smr.sharedMaterials;
+                        smr.enabled = false; hidden.Add(smr); copies.Add(go);
+                    }
+                Render(cam, outPath, width, height);
+            }
+            finally
+            {
+                foreach (var go in copies) { UnityEngine.Object.DestroyImmediate(go.GetComponent<MeshFilter>().sharedMesh); UnityEngine.Object.DestroyImmediate(go); }
+                foreach (var smr in hidden) if (smr != null) smr.enabled = true;
             }
         }
 
