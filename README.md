@@ -271,8 +271,8 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 
 ### World
 - A **large world** (about 7.8 km across) around the ranch, laid out from the user's map, built from 600 m terrain tiles. See [`docs/world-map-guide.md`](docs/world-map-guide.md).
-- An **American country town** close to the ranch, without walls: a plaza, the shops, a brick clock tower, and homes you can walk into.
-- **Four neighbor farms** with their owners, a **dressage arena**, **jump ring**, **racetrack** and **barrel pen**, a **beach**, a **gem mine**, forests and a dark forest.
+- An **American country town** close to the ranch, without walls: a plaza, the shops (storefronts with false fronts, big name boards, striped awnings and goods out front), a brick clock tower, and homes you can walk into.
+- **Four neighbor farms** with their owners, one **show grounds** east of town with the **dressage arena**, **jump ring**, **racetrack** and **barrel pen** side by side on an avenue, a **beach**, a **gem mine**, forests and a dark forest.
 - A **city** in the northeast, a **desert** in the southwest and a **tundra** in the southeast.
 - A **hidden underwater city** in the northwest, about 35 m down. Nothing shows from the surface; you find it only by exploring the caves: there are seven around the world, and just one of them goes through. Its own cave leads back.
 - **Signposts** at road forks, and landmarks you can see from a distance.
