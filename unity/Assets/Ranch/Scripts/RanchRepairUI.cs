@@ -80,10 +80,11 @@ namespace Ranch
             small.fontSize = Mathf.RoundToInt(u * 0.85f);
 
             int total = RanchRepairs.Spots.Count, done = RanchRepairs.FixedCount();
-            if (total > 0 && done < total)
+            // Under the Menu and Bag buttons (B430); the horse panel takes that spot while it is open.
+            if (total > 0 && done < total && Time.unscaledTime >= RanchHud.HorsePanelUntil)
             {
                 string line = $"Ranch repairs {done} of {total}    Boards {RanchRepairs.Boards}   Nails {RanchRepairs.Nails}   Paint {RanchRepairs.Paint}";
-                var r = new Rect(u * 0.8f, Screen.height * 0.012f, Screen.width * 0.32f, u * 1.4f);
+                var r = new Rect(RanchHud.TopLeftX, RanchHud.TopLeftY, Screen.width * 0.45f, u * 1.4f);
                 Shadowed(r, line, small);
             }
 
