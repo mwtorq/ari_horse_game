@@ -172,6 +172,7 @@ namespace Backlog
         {
             float pct = total / (Test.Length * 10f) * 100f;
             if (h != null) pct += HorseStats.Obedience(h) * 6f - 3f;            // -3 to +3 points
+            if (h != null) pct += h.showPoints;                                  // a dressage tack set (Economy.Kit)
             return Mathf.Clamp(Mathf.Round(pct * 10f) / 10f, 0f, 100f);
         }
 

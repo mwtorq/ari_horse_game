@@ -8,12 +8,14 @@
   Models/GatherHerbs.fbx      a clump of wild herbs in flower (forest and meadows)
   Models/GatherMushrooms.fbx  a cluster of brown field mushrooms (forests)
   Models/GatherShells.fbx     seashells on the sand (beach)
+  Models/GatherStones.fbx     a small pile of field stones (meadows, roadsides)
+  Models/GatherFlowers.fbx    a patch of wild gazanias (meadows near the ranch and town)
   Models/GatherCrystals.fbx   pale amethyst quartz points growing from a rock (cave and gem mine)
   materials.json              material specs, by material name (the contract with Economy/Editor/EconomyBuild.cs)
 
 Run: python3 -I build_economy.py -- <polyhaven_dir> <unity_assets_dir> [--preview out.png]   (bpy 4.2 wheel)
   <polyhaven_dir>/<asset>/<asset>.gltf are the 1k glTF downloads of wicker_basket_01, wooden_crate_01,
-  standing_chalkboard_01, dry_branches_medium_01, celandine_01, lambis_shell, food_apple_01 and yellow_onion
+  standing_chalkboard_01, dry_branches_medium_01, celandine_01, lambis_shell, rock_09, flower_gazania, food_apple_01 and yellow_onion
   (all CC0, polyhaven.com). The ranch's planks, corrugated iron and rock textures are reused from the repo.
 Blender frame: x right, y back, z up; the stand's front (the customer side) faces -Y, which is Unity +Z.
 """
@@ -553,6 +555,50 @@ def shells():
     return [join(out, "Shells")]
 
 
+def stones():
+    """A small pile of field stones: rock_09 pebbles scaled up to 15-30 cm."""
+    src = import_gltf("rock_09", "econ_stone", 1200)
+    out = []
+    for i in range(7):
+        a = i * 2.4 + rnd.uniform(-0.3, 0.3)
+        rr = 0.0 if i == 0 else rnd.uniform(0.2, 0.42)
+        sc = rnd.uniform(2.2, 3.2) if i else 3.6
+        out.append(dup(src, (math.cos(a) * rr, math.sin(a) * rr, -0.01), (rnd.uniform(-0.4, 0.4), rnd.uniform(-0.4, 0.4), rnd.uniform(0, 6.3)), sc))
+    bpy.data.objects.remove(src, do_unlink=True)
+    return [join(out, "Stones")]
+
+
+def flowers():
+    """A patch of wild gazanias (bright orange daisies), three of the source clumps gathered together."""
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=os.path.join(SRC, "flower_gazania", "flower_gazania.gltf"))
+    new = [o for o in bpy.data.objects if o not in before]
+    keep = {"flower_gazania_c_LOD0": (0.0, 0.0, 0.0), "flower_gazania_f_LOD0": (0.32, 0.2, 2.1), "flower_gazania_g_LOD0": (-0.3, 0.16, 4.0),
+            "flower_gazania_d_LOD0": (0.05, -0.34, 1.0)}
+    out = []
+    for o in new:
+        if o.type != 'MESH' or o.name not in keep:
+            bpy.data.objects.remove(o, do_unlink=True)
+            continue
+        bpy.context.view_layer.objects.active = o
+        bpy.ops.object.select_all(action='DESELECT')
+        o.select_set(True)
+        bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+        bpy.ops.object.origin_set(type='ORIGIN_GEOMETRY', center='BOUNDS')
+        x, y, rz = keep[o.name]
+        o.location = (x, y, o.dimensions.z * 0.5 - 0.06)
+        o.rotation_euler = (0, 0, rz)
+        o.scale = (2.4, 2.4, 2.4)
+        o.data.materials.clear()
+        o.data.materials.append(mat("econ_flower"))
+        out.append(o)
+    ob = join(out, "Flowers")
+    print("flowers size", [round(v, 2) for v in ob.dimensions])
+    for p_ in ob.data.polygons:
+        p_.use_smooth = True
+    return [ob]
+
+
 def crystal_point(base, direction, length, radius):
     bm = bmesh.new()
     seg = 6
@@ -636,6 +682,10 @@ def build_textures():
     spec("econ_mush_stem", "", "", (0.86, 0.80, 0.70), 0.15)
     sh = ph_tex("lambis_shell", "shell")
     spec("econ_shell", sh.get("diff", ""), sh.get("nor", ""), (1, 1, 1), 0.35)
+    st = ph_tex("rock_09", "stone")
+    spec("econ_stone", st.get("diff", ""), st.get("nor", ""), (1, 1, 1), 0.1)
+    fl = ph_tex("flower_gazania", "flower")
+    spec("econ_flower", fl.get("diff", ""), fl.get("nor", ""), (1, 1, 1), 0.2, cull="off")
     spec("econ_rock", "World/Art/Textures/Town/town_stone_diff.jpg", "World/Art/Textures/Town/town_stone_nor.jpg", (0.72, 0.7, 0.68), 0.08)
     spec("econ_crystal", "", "", (0.78, 0.66, 0.88), 0.9, 0.0, emit=0.12)
 
@@ -644,7 +694,8 @@ def build_textures():
 
 build_textures()
 groups = {"FarmStand": farm_stand(), "GatherFirewood": firewood(), "GatherHerbs": herbs(),
-          "GatherMushrooms": mushrooms(), "GatherShells": shells(), "GatherCrystals": crystals()}
+          "GatherMushrooms": mushrooms(), "GatherShells": shells(), "GatherCrystals": crystals(),
+          "GatherStones": stones(), "GatherFlowers": flowers()}
 
 if not PREVIEW:
     for name, objs in groups.items():
@@ -703,7 +754,8 @@ else:
             c.hide_render = True
     sc.hide_render = True
     lay = [("GatherFirewood", (-3.2, -3.6)), ("GatherHerbs", (-1.6, -3.4)), ("GatherMushrooms", (-0.4, -3.5)),
-           ("GatherShells", (0.7, -3.5)), ("GatherCrystals", (2.0, -3.4))]
+           ("GatherShells", (0.7, -3.5)), ("GatherCrystals", (2.0, -3.4)),
+           ("GatherStones", (3.3, -3.3)), ("GatherFlowers", (-2.5, -2.4))]
     for name, (x, y) in lay:
         for o in groups[name]:
             o.location = (x, y, 0)

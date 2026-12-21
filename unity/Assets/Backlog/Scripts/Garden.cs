@@ -211,7 +211,7 @@ namespace Backlog
             int n = RanchWallet.Count(Lettuce);
             if (n < 1) return;
             RanchWallet.Add(Lettuce, -n);
-            string earned = RanchWallet.Earn(n * LettucePrice, n);
+            string earned = RanchWallet.Earn(n * LettucePrice, 0);      // selling pays coins only; XP is progress (B423)
             Say($"Frank buys {n} lettuce.  {earned}");
         }
 
