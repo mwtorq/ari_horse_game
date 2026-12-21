@@ -213,7 +213,10 @@ namespace Ranch
         float eatUntil;
         float heading, steer, fallSpeed, lean, pitchTilt;
         int shownGait = 1;
-        float wetUntil;
+        float wetUntil, sipAt;
+        bool seaDrinking;
+        /// <summary>Counts the drinks taken from the sea, so the rider can be told.</summary>
+        public int SeaSips { get; private set; }
         /// <summary>True in the sea and for a few seconds after leaving it.</summary>
         public bool AtWater => Time.time < wetUntil;
         float strideTempo = 1f, neckBend;
@@ -507,6 +510,15 @@ namespace Ranch
             // In the water a steep bank must not trap the horse: it can climb out anywhere short of a wall.
             // The bank above the waterline counts too: the easy climb lasts a few seconds after the last water.
             if (sea > 0.05f) wetUntil = Time.time + 4f;
+            // Standing in shallow water, a thirsty horse of yours lowers its head and drinks (B326).
+            bool drinking = Tamed && Needs != null && sea > 0.05f && !Swimming && Speed < 0.2f && Needs.thirst < 0.97f;
+            if (drinking && Time.time >= sipAt)
+            {
+                sipAt = Time.time + 1f;
+                Needs.Drink(0.1f);
+                SeaSips++;
+            }
+            seaDrinking = drinking;
             body.slopeLimit = Time.time < wetUntil ? 80f : 45f;
             if (!Jumping) want = Swimming ? Mathf.Min(want, RanchWater.SwimSpeed) : want * RanchWater.Slow(sea);
             if (paceOverride >= 0f && Ridden && !Jumping && !Swimming) want = paceOverride;
@@ -585,7 +597,7 @@ namespace Ranch
                     animator.speed = Jumping ? 1f : strideTempo;
                 }
                 animator.SetFloat(TurnId, Mathf.Abs(spin) > 1f && Ridden ? Mathf.Sign(spin) * 0.7f : Speed > 0.3f ? steer : 0f, 0.2f, dt);
-                animator.SetBool(GrazeId, grazing && Speed < 0.05f);
+                animator.SetBool(GrazeId, (grazing || seaDrinking) && Speed < 0.05f);
             }
         }
 

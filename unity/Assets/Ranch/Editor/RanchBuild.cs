@@ -58,6 +58,8 @@ namespace Ranch.EditorTools
                 Debug.LogWarning("[Ranch] screenshot failed: " + e);
             }
 
+            MemoryReport();
+
             ConfigurePlayer();
             var options = new BuildPlayerOptions
             {
@@ -122,6 +124,53 @@ namespace Ranch.EditorTools
         }
 
         /// <summary>Two close-ups of every horse, to check the import, scale and materials.</summary>
+        /// <summary>
+        /// What the loaded game holds in memory, by kind, with the largest items (B328). Written to the build log
+        /// so the iPad's memory can be reasoned about without a device: everything loaded here is loaded on the
+        /// device too (textures at full size, before the small-device cut).
+        /// </summary>
+        static void MemoryReport()
+        {
+            try
+            {
+                Report<Texture>("textures");
+                Report<Mesh>("meshes");
+                Report<AnimationClip>("animation clips");
+                Report<AudioClip>("audio clips");
+                Report<TerrainData>("terrain data");
+                Report<Material>("materials");
+                Debug.Log($"[Memory] Unity total allocated {UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576} MB, " +
+                          $"reserved {UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() / 1048576} MB, " +
+                          $"managed heap {UnityEngine.Profiling.Profiler.GetMonoHeapSizeLong() / 1048576} MB, " +
+                          $"game objects {Resources.FindObjectsOfTypeAll<GameObject>().Length}, " +
+                          $"renderers {UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length}, " +
+                          $"skinned {UnityEngine.Object.FindObjectsByType<SkinnedMeshRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length}, " +
+                          $"terrains {UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length}, " +
+                          $"colliders {UnityEngine.Object.FindObjectsByType<Collider>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length}, " +
+                          $"lights {UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length}");
+            }
+            catch (Exception e) { Debug.LogWarning("[Memory] report failed: " + e.Message); }
+        }
+
+        static void Report<T>(string kind) where T : UnityEngine.Object
+        {
+            var all = Resources.FindObjectsOfTypeAll<T>();
+            var sized = new System.Collections.Generic.List<(long size, string name)>();
+            long total = 0;
+            foreach (var o in all)
+            {
+                if (o == null) continue;
+                long b = UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(o);
+                total += b;
+                string where = AssetDatabase.GetAssetPath(o);
+                sized.Add((b, o.name + (string.IsNullOrEmpty(where) ? " (made at run time or in the scene)" : " [" + where + "]")));
+            }
+            sized.Sort((a, b) => b.size.CompareTo(a.size));
+            var top = new System.Text.StringBuilder();
+            for (int i = 0; i < Mathf.Min(14, sized.Count); i++) top.Append($"\n[Memory]    {sized[i].size / 1048576f:0.0} MB  {sized[i].name}");
+            Debug.Log($"[Memory] {kind}: {all.Length} loaded, {total / 1048576} MB{top}");
+        }
+
         static void HorseShots(string scenePath, string dir)
         {
             EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
