@@ -649,9 +649,17 @@ namespace Ranch
         /// <summary>The small Name button at the right end of the horse panel's title line.</summary>
         Rect NameButtonRect()
         {
-            float u = Mathf.Max(18f, Screen.height * 0.035f);
-            return new Rect(u * 1.2f + u * 9f - u * 2.6f, u * 1.2f, u * 2.9f, u * 1.15f);
+            float u = NeedsUnit;
+            float x = NeedsX(u), y = NeedsY(u), w = NeedsWidth(u, true);     // only tamed horses on foot: two columns
+            return new Rect(x + w - u * 2.6f, y, u * 2.9f, u * 1.15f);
         }
+
+        // The horse panel's place (B430): under the Menu and Bag buttons in the top left, not over them. A tamed
+        // horse's bars go in two columns so the panel ends above the Shop and Show buttons on the left.
+        static float NeedsUnit => Mathf.Max(18f, Screen.height * 0.035f);
+        static float NeedsX(float u) => RanchHud.TopLeftX + u * 0.5f;
+        static float NeedsY(float u) => RanchHud.TopLeftY + u * 0.4f;
+        static float NeedsWidth(float u, bool two) => two ? u * 16f : u * 9f;
 
         GUIStyle needsLabel, needsButton;
 
@@ -663,12 +671,15 @@ namespace Ranch
         void DrawNeeds(RanchHorse h, bool brief = false)
         {
             if (h == null || h.Needs == null || white == null) return;
-            float u = Mathf.Max(18f, Screen.height * 0.035f);
-            float x = u * 1.2f, y = u * 1.2f, w = u * 9f;
-            GUI.color = new Color(0f, 0f, 0f, 0.38f);
+            float u = NeedsUnit;
             extraNames.Clear(); extraValues.Clear();
             if (h.Tamed && !brief && ExtraStats != null) ExtraStats(h, extraNames, extraValues);              // turn, obedience, calm (Backlog.HorseStats)
-            GUI.DrawTexture(new Rect(x - u * 0.5f, y - u * 0.4f, w + u, u * (brief ? 5.4f : h.Tamed ? 8.1f + 1.25f * extraNames.Count : 5.6f)), white);
+            bool two = h.Tamed && !brief;
+            RanchHud.HorsePanelUntil = Time.unscaledTime + 0.25f;
+            float x = NeedsX(u), y = NeedsY(u), w = NeedsWidth(u, two);
+            int rowsShown = brief ? 3 : !h.Tamed ? 1 : (5 + extraNames.Count + 1) / 2;
+            GUI.color = new Color(0f, 0f, 0f, 0.38f);
+            GUI.DrawTexture(new Rect(x - u * 0.5f, y - u * 0.4f, w + u, u * (brief ? 5.4f : h.Tamed ? 2.05f + 1.25f * rowsShown : 5.6f)), white);
             if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
             // Styles are made once and kept: a new one every draw call piled up native memory (B233).
             if (needsLabel == null) needsLabel = new GUIStyle(hintStyle) { alignment = TextAnchor.MiddleLeft };
@@ -716,12 +727,16 @@ namespace Ranch
                 values = new[] { h.Trust };
             }
             label.fontStyle = FontStyle.Normal;
+            int perColumn = two ? (names.Length + 1) / 2 : names.Length;
+            float colW = two ? (w - u * 0.8f) / 2f : w;
             for (int i = 0; i < names.Length; i++)
             {
-                float ry = y + u * (1.4f + i * 1.25f);
+                int col = i / Mathf.Max(1, perColumn), row = i % Mathf.Max(1, perColumn);
+                float cx = x + col * (colW + u * 0.8f);
+                float ry = y + u * (1.4f + row * 1.25f);
                 GUI.color = Color.white;
-                GUI.Label(new Rect(x, ry, u * 3.2f, u), names[i], label);
-                var bar = new Rect(x + u * 3.4f, ry + u * 0.25f, w - u * 3.4f, u * 0.5f);
+                GUI.Label(new Rect(cx, ry, u * 3.2f, u), names[i], label);
+                var bar = new Rect(cx + u * 3.4f, ry + u * 0.25f, colW - u * 3.4f, u * 0.5f);
                 GUI.color = new Color(1f, 1f, 1f, 0.25f);
                 GUI.DrawTexture(bar, white);
                 float v = Mathf.Clamp01(values[i]);
