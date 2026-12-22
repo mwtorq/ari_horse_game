@@ -17,6 +17,7 @@ Shader "Style/Leaf"
         _ShadeTint ("Underside tint", Color) = (0.74, 0.92, 0.84, 1)
         _Glow ("Back light glow", Range(0, 2)) = 0.5
         _ShadowSoft ("Shadow strength inside the crown", Range(0, 1)) = 0.6
+        _Puff ("Push leaves outward (m)", Range(0, 0.5)) = 0.14
     }
     SubShader
     {
@@ -38,7 +39,15 @@ Shader "Style/Leaf"
             half _Wrap;
             half _Glow;
             half _ShadowSoft;
+            half _Puff;
         CBUFFER_END
+
+        // Leaf clusters sit a little further out along their rounded normals, so each mass reads fuller.
+        // Done in world space, so it is the same distance whatever scale the model was imported at.
+        float3 PuffedWS(float3 positionOS, float3 normalOS)
+        {
+            return TransformObjectToWorld(positionOS) + TransformObjectToWorldNormal(normalOS) * _Puff;
+        }
 
         half4 LeafSample(float2 uv)
         {
@@ -85,12 +94,11 @@ Shader "Style/Leaf"
                 Varyings o = (Varyings)0;
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_TRANSFER_INSTANCE_ID(input, o);
-                VertexPositionInputs p = GetVertexPositionInputs(input.positionOS.xyz);
-                o.positionCS = p.positionCS;
-                o.positionWS = p.positionWS;
+                o.positionWS = PuffedWS(input.positionOS.xyz, input.normalOS);
+                o.positionCS = TransformWorldToHClip(o.positionWS);
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 o.uv = TRANSFORM_TEX(input.uv, _BaseMap);
-                o.fogFactor = ComputeFogFactor(p.positionCS.z);
+                o.fogFactor = ComputeFogFactor(o.positionCS.z);
                 return o;
             }
 
@@ -160,7 +168,7 @@ Shader "Style/Leaf"
                 Varyings o = (Varyings)0;
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_TRANSFER_INSTANCE_ID(input, o);
-                float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                float3 positionWS = PuffedWS(input.positionOS.xyz, input.normalOS);
                 float3 normalWS = TransformObjectToWorldNormal(input.normalOS);
             #if defined(_CASTING_PUNCTUAL_LIGHT_SHADOW)
                 float3 lightDirectionWS = normalize(_LightPosition - positionWS);
@@ -203,6 +211,7 @@ Shader "Style/Leaf"
             struct Attributes
             {
                 float4 positionOS : POSITION;
+                float3 normalOS : NORMAL;
                 float2 uv : TEXCOORD0;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
@@ -218,7 +227,7 @@ Shader "Style/Leaf"
                 Varyings o = (Varyings)0;
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_TRANSFER_INSTANCE_ID(input, o);
-                o.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                o.positionCS = TransformWorldToHClip(PuffedWS(input.positionOS.xyz, input.normalOS));
                 o.uv = TRANSFORM_TEX(input.uv, _BaseMap);
                 return o;
             }
