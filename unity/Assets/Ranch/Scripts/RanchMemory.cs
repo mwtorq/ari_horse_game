@@ -109,11 +109,14 @@ namespace Ranch
             bool jumped = player != null && (player.position - lastSpot).sqrMagnitude > 30f * 30f;
             if (Time.unscaledTime < landAt && !jumped) return;
             landAt = Time.unscaledTime + 0.25f;
+            if (jumped) thingsAt = 0f;
             if (land == null || land.Length == 0 || land[0] == null)
             {
                 land = FindObjectsByType<Terrain>(FindObjectsInactive.Include, FindObjectsSortMode.None);
                 if (land.Length < 6) { land = null; landAt = Time.unscaledTime + 2f; return; }      // not the world map
                 player = null;
+                things = null;          // a freshly loaded scene: its places, people and horses are found again
+                horses = null;
             }
             if (player == null)
             {
