@@ -1,0 +1,340 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace Style
+{
+    /// <summary>
+    /// The bright style prototype (B440): one switch that changes the game's overall look and leaves every model,
+    /// horse and person as it is. With the style on:
+    ///   light      a warmer sun, softer shadows and a brighter, bluer fill, so shade reads cool and never black;
+    ///   color      richer greens (yellow-green grass turned toward emerald) and sky blues, gentle bloom;
+    ///   materials  less surface grit: normal maps eased and shine removed on the scenery (not on horses or people);
+    ///   sky        a painted sky with soft clouds (Tools/style/make_sky.py) in place of the photo sky;
+    ///   distance   a blue haze that starts closer, so far hills step back in layers.
+    /// The switch is "Style" on the three-dot list; the choice is kept on the device. Everything is undone when the
+    /// style is turned off, and nothing here edits another stream's code: the day clock, the seasons and the sea
+    /// keep writing their own values, and this class adjusts what they wrote, last in the frame.
+    /// The build's stills use the same code in the editor (Style.EditorTools.StyleShots), then call Restore().
+    /// </summary>
+    [DefaultExecutionOrder(1000)]
+    public class StyleLook : MonoBehaviour
+    {
+        public static bool On { get; private set; }
+
+        const string Pref = "style_look_bright";
+        const float Near = 0.0015f;
+
+        static readonly Color SunTint = new Color(1.04f, 0.985f, 0.88f, 1f);
+        const float SunGain = 1.06f;
+        const float ShadowGain = 0.72f;                                          // 0.85 becomes about 0.61
+        static readonly Color SkyFill = new Color(1.16f, 1.22f, 1.40f, 1f);
+        static readonly Color SideFill = new Color(1.24f, 1.32f, 1.46f, 1f);
+        static readonly Color GroundFill = new Color(1.38f, 1.34f, 1.24f, 1f);  // warm light bounced up from the ground
+        static readonly Color HazeTint = new Color(0.90f, 0.985f, 1.06f, 1f);
+        const float HazeStart = 0.45f, HazeEnd = 0.85f;
+        const float ReflectionGain = 0.55f;
+        const float BumpGain = 0.45f, SmoothGain = 0.3f;
+
+        // A value some other script owns. Take() gives that script's latest value (or the remembered one when it has
+        // not written since our own change); Put() notes what we wrote; Undo() gives the value to put back.
+        struct Kept
+        {
+            public Color src, wrote;
+            public bool has;
+
+            public Color Take(Color now)
+            {
+                if (!has || !Same(now, wrote)) src = now;
+                has = true;
+                return src;
+            }
+
+            public Color Put(Color v) { wrote = v; return v; }
+
+            public bool Undo(Color now, out Color back)
+            {
+                back = src;
+                bool ours = has && Same(now, wrote);
+                has = false;
+                return ours;
+            }
+
+            static bool Same(Color a, Color b) =>
+                Mathf.Abs(a.r - b.r) < Near && Mathf.Abs(a.g - b.g) < Near && Mathf.Abs(a.b - b.b) < Near;
+        }
+
+        static Color F(float v) => new Color(v, 0f, 0f, 1f);
+
+        class MatKeep { public float bump, smooth; public bool hasBump, hasSmooth; }
+
+        static readonly Dictionary<Material, MatKeep> mats = new Dictionary<Material, MatKeep>();
+        static readonly Dictionary<TerrainLayer, float> layers = new Dictionary<TerrainLayer, float>();
+        static readonly int BumpScale = Shader.PropertyToID("_BumpScale");
+        static readonly int Smoothness = Shader.PropertyToID("_Smoothness");
+        static readonly int Exposure = Shader.PropertyToID("_Exposure");
+        static readonly int SkyTint = Shader.PropertyToID("_Tint");
+
+        static Kept sunColor, sunPower, sunShadow, ambSky, ambSide, ambGround, fogColor, fogStart, fogEnd, reflection;
+        static Light sun;
+        static GameObject volumeGo;
+        static VolumeProfile profile;
+        static TextureCurve hueCurve, satCurve;
+        static Material skyBase, skyMine;
+        static bool firstPass;
+
+        static GUIStyle buttonStyle;
+        float scanAt;
+
+        // ------------------------------------------------------------------ the player
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Boot()
+        {
+            var go = new GameObject("StyleLook");
+            DontDestroyOnLoad(go);
+            go.AddComponent<StyleLook>();
+        }
+
+        IEnumerator Start()
+        {
+            // One frame later than everything else, so the day clock has taken its own copy of the sky first.
+            yield return null;
+            yield return null;
+            if (PlayerPrefs.GetInt(Pref, 1) == 1) Apply();
+        }
+
+        void LateUpdate()
+        {
+            if (!On) return;
+            Step();
+            if (Time.unscaledTime > scanAt)
+            {
+                // Scenery that loads later (the world arrives in pieces on small devices) gets the same treatment.
+                scanAt = Time.unscaledTime + 8f;
+                Soften();
+            }
+        }
+
+        void OnGUI()
+        {
+            if (!Ranch.RanchHud.MenuOpen || Ranch.RanchMap.IsOpen) return;
+            if (buttonStyle == null) buttonStyle = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
+            buttonStyle.fontSize = Mathf.Max(12, Screen.height / 38);
+            GUI.color = new Color(1f, 1f, 1f, 0.92f);
+            if (GUI.Button(Ranch.RanchHud.MenuSlot(4), On ? "Style: new" : "Style: classic", buttonStyle))
+            {
+                if (On) Restore(); else Apply();
+                PlayerPrefs.SetInt(Pref, On ? 1 : 0);
+                PlayerPrefs.Save();
+            }
+            GUI.color = Color.white;
+        }
+
+        // ------------------------------------------------------------------ on and off
+        /// <summary>Turns the style on. Safe to call in the editor without play mode (the build's stills).</summary>
+        public static void Apply()
+        {
+            if (On) return;
+            On = true;
+            firstPass = true;
+            MakeVolume();
+            var skyAsset = Resources.Load<Material>("Style/StyleSky");
+            if (skyAsset != null) skyMine = new Material(skyAsset) { name = "StyleSky (live)", hideFlags = HideFlags.DontSave };
+            else Debug.LogWarning("[Style] painted sky material missing; the photo sky stays");
+            Soften();
+            firstPass = false;
+            Step();
+        }
+
+        /// <summary>Puts everything back exactly as it was.</summary>
+        public static void Restore()
+        {
+            if (!On) return;
+            On = false;
+
+            if (sun != null)
+            {
+                if (sunColor.Undo(sun.color, out var c)) sun.color = c;
+                if (sunPower.Undo(F(sun.intensity), out var p)) sun.intensity = p.r;
+                if (sunShadow.Undo(F(sun.shadowStrength), out var s)) sun.shadowStrength = s.r;
+            }
+            if (ambSky.Undo(RenderSettings.ambientSkyColor, out var a1)) RenderSettings.ambientSkyColor = a1;
+            if (ambSide.Undo(RenderSettings.ambientEquatorColor, out var a2)) RenderSettings.ambientEquatorColor = a2;
+            if (ambGround.Undo(RenderSettings.ambientGroundColor, out var a3)) RenderSettings.ambientGroundColor = a3;
+            if (fogColor.Undo(RenderSettings.fogColor, out var f1)) RenderSettings.fogColor = f1;
+            if (fogStart.Undo(F(RenderSettings.fogStartDistance), out var f2)) RenderSettings.fogStartDistance = f2.r;
+            if (fogEnd.Undo(F(RenderSettings.fogEndDistance), out var f3)) RenderSettings.fogEndDistance = f3.r;
+            if (reflection.Undo(F(RenderSettings.reflectionIntensity), out var r1)) RenderSettings.reflectionIntensity = r1.r;
+            sun = null;
+
+            if (skyMine != null)
+            {
+                if (RenderSettings.skybox == skyMine) RenderSettings.skybox = skyBase;
+                Kill(skyMine);
+            }
+            skyMine = null;
+            skyBase = null;
+
+            foreach (var kv in mats)
+            {
+                if (kv.Key == null) continue;
+                if (kv.Value.hasBump) kv.Key.SetFloat(BumpScale, kv.Value.bump);
+                if (kv.Value.hasSmooth) kv.Key.SetFloat(Smoothness, kv.Value.smooth);
+            }
+            mats.Clear();
+            foreach (var kv in layers)
+                if (kv.Key != null) kv.Key.normalScale = kv.Value;
+            layers.Clear();
+
+            if (volumeGo != null) Kill(volumeGo);
+            if (profile != null) Kill(profile);
+            hueCurve?.Release();
+            satCurve?.Release();
+            volumeGo = null;
+            profile = null;
+            hueCurve = null;
+            satCurve = null;
+        }
+
+        static void Kill(Object o)
+        {
+            if (Application.isPlaying) Destroy(o); else DestroyImmediate(o);
+        }
+
+        // ------------------------------------------------------------------ light, haze and sky, every frame
+        static void Step()
+        {
+            // Under the sea the water sets its own light and murk; leave those alone.
+            bool openAir = !RenderSettings.fog || RenderSettings.fogMode == FogMode.Linear;
+
+            if (skyMine != null)
+            {
+                var current = RenderSettings.skybox;
+                if (current != skyMine)
+                {
+                    skyBase = current;
+                    RenderSettings.skybox = skyMine;
+                }
+                // Night and sunset follow the day clock: the same dimming and warm tint it gives its own sky.
+                var clock = Ranch.RanchClock.Instance;
+                float day = Application.isPlaying && clock != null ? clock.Daylight : 1f;
+                skyMine.SetFloat(Exposure, Mathf.Lerp(0.035f, 1f, day));
+                if (skyBase != null && skyBase.HasProperty(SkyTint)) skyMine.SetColor(SkyTint, skyBase.GetColor(SkyTint));
+            }
+
+            if (!openAir) return;
+            if (sun == null) sun = RenderSettings.sun;
+            if (sun != null)
+            {
+                sun.color = sunColor.Put(sunColor.Take(sun.color) * SunTint);
+                sun.intensity = sunPower.Put(F(sunPower.Take(F(sun.intensity)).r * SunGain)).r;
+                sun.shadowStrength = sunShadow.Put(F(sunShadow.Take(F(sun.shadowStrength)).r * ShadowGain)).r;
+            }
+            RenderSettings.ambientSkyColor = ambSky.Put(ambSky.Take(RenderSettings.ambientSkyColor) * SkyFill);
+            RenderSettings.ambientEquatorColor = ambSide.Put(ambSide.Take(RenderSettings.ambientEquatorColor) * SideFill);
+            RenderSettings.ambientGroundColor = ambGround.Put(ambGround.Take(RenderSettings.ambientGroundColor) * GroundFill);
+            RenderSettings.fogColor = fogColor.Put(fogColor.Take(RenderSettings.fogColor) * HazeTint);
+            RenderSettings.fogStartDistance = fogStart.Put(F(fogStart.Take(F(RenderSettings.fogStartDistance)).r * HazeStart)).r;
+            RenderSettings.fogEndDistance = fogEnd.Put(F(fogEnd.Take(F(RenderSettings.fogEndDistance)).r * HazeEnd)).r;
+            RenderSettings.reflectionIntensity = reflection.Put(F(reflection.Take(F(RenderSettings.reflectionIntensity)).r * ReflectionGain)).r;
+        }
+
+        // ------------------------------------------------------------------ color
+        static void MakeVolume()
+        {
+            profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            profile.hideFlags = HideFlags.DontSave;
+
+            var color = profile.Add<ColorAdjustments>(false);
+            color.postExposure.Override(0.06f);
+            color.contrast.Override(5f);
+            color.saturation.Override(20f);
+            color.colorFilter.Override(new Color(1f, 0.995f, 0.97f));
+
+            var wb = profile.Add<WhiteBalance>(false);
+            wb.temperature.Override(4f);
+
+            // Shade leans blue and is lifted a little; highlights lean warm.
+            var smh = profile.Add<ShadowsMidtonesHighlights>(false);
+            smh.shadows.Override(new Vector4(0.95f, 1.0f, 1.12f, 0.03f));
+            smh.highlights.Override(new Vector4(1.03f, 1.0f, 0.95f, 0f));
+
+            // Hue runs 0 to 1 along the curve (yellow 0.17, green 0.33, sky blue 0.58); 0.5 means "no change".
+            // Yellow-green grass and leaves turn toward emerald, and greens and sky blues get richer.
+            var curves = profile.Add<ColorCurves>(false);
+            hueCurve = new TextureCurve(new[]
+            {
+                new Keyframe(0f, 0.5f), new Keyframe(0.13f, 0.5f), new Keyframe(0.23f, 0.532f),
+                new Keyframe(0.31f, 0.515f), new Keyframe(0.42f, 0.5f), new Keyframe(1f, 0.5f),
+            }, 0.5f, true, new Vector2(0f, 1f));
+            satCurve = new TextureCurve(new[]
+            {
+                new Keyframe(0f, 0.5f), new Keyframe(0.15f, 0.5f), new Keyframe(0.30f, 0.60f),
+                new Keyframe(0.45f, 0.52f), new Keyframe(0.58f, 0.57f), new Keyframe(0.72f, 0.5f), new Keyframe(1f, 0.5f),
+            }, 0.5f, true, new Vector2(0f, 1f));
+            curves.hueVsHue.Override(hueCurve);
+            curves.hueVsSat.Override(satCurve);
+
+            var bloom = profile.Add<Bloom>(false);
+            bloom.threshold.Override(0.92f);
+            bloom.intensity.Override(0.26f);
+            bloom.scatter.Override(0.7f);
+
+            var vig = profile.Add<Vignette>(false);
+            vig.intensity.Override(0.1f);
+
+            volumeGo = new GameObject("Style Volume") { hideFlags = HideFlags.DontSave };
+            if (Application.isPlaying) DontDestroyOnLoad(volumeGo);
+            var vol = volumeGo.AddComponent<Volume>();
+            vol.isGlobal = true;
+            vol.priority = 5f;
+            vol.sharedProfile = profile;
+        }
+
+        // ------------------------------------------------------------------ materials
+        /// <summary>Horses, people and other living things keep their coats, skin and hair as made; so do glass and water.</summary>
+        static bool IsCharacter(string n)
+        {
+            n = n.ToLowerInvariant();
+            foreach (var w in CharacterWords)
+                if (n.Contains(w)) return true;
+            return false;
+        }
+
+        static readonly string[] CharacterWords =
+        {
+            "horse", "coat", "akhal", "paint", "mane", "tail", "hoof", "eye", "skin", "hair", "body", "face", "teeth",
+            "tongue", "lash", "brow", "cat", "fur", "mer", "rider", "townsfolk", "background", "person", "cloth",
+            "shirt", "pants", "boot", "saddle", "bridle", "tack", "leather", "foal",
+            "glass", "water", "window",                    // these keep their shine
+        };
+
+        static void Soften()
+        {
+            foreach (var m in Resources.FindObjectsOfTypeAll<Material>())
+            {
+                if (m == null || mats.ContainsKey(m) || m.shader == null) continue;
+                if (m.shader.name != "Universal Render Pipeline/Lit") continue;
+                // A copy made after the style came on already carries the softened values of its source.
+                if (!firstPass && m.name.EndsWith("(Instance)")) continue;
+                if (IsCharacter(m.name)) continue;
+                var keep = new MatKeep
+                {
+                    hasBump = m.HasProperty(BumpScale),
+                    hasSmooth = m.HasProperty(Smoothness),
+                };
+                if (keep.hasBump) { keep.bump = m.GetFloat(BumpScale); m.SetFloat(BumpScale, keep.bump * BumpGain); }
+                if (keep.hasSmooth) { keep.smooth = m.GetFloat(Smoothness); m.SetFloat(Smoothness, keep.smooth * SmoothGain); }
+                mats[m] = keep;
+            }
+            foreach (var l in Resources.FindObjectsOfTypeAll<TerrainLayer>())
+            {
+                if (l == null || layers.ContainsKey(l)) continue;
+                layers[l] = l.normalScale;
+                l.normalScale *= BumpGain;
+            }
+        }
+    }
+}

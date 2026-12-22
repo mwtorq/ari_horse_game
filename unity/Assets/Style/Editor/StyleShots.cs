@@ -1,0 +1,175 @@
+using System;
+using System.IO;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+
+namespace Style.EditorTools
+{
+    /// <summary>
+    /// Build-time side of the bright style prototype (B440). Run() is called once by the CI build, after the other
+    /// stills and before the player is made:
+    ///   1. makes the painted sky material (Assets/Style/Resources/Style/StyleSky.mat), so the build carries it;
+    ///   2. saves pairs of stills from the same cameras, style-&lt;view&gt;-before.png and style-&lt;view&gt;-after.png,
+    ///      next to the ranch screenshot;
+    ///   3. turns the style off again, so the saved scene and materials go into the build untouched.
+    /// </summary>
+    public static class StyleShots
+    {
+        const string SkyTexture = "Assets/Style/Resources/Style/style_sky.jpg";
+        const string SkyMaterial = "Assets/Style/Resources/Style/StyleSky.mat";
+
+        public static void Run(string scenePath, string dir, Action<Camera, string> render)
+        {
+            try { Prepare(); }
+            catch (Exception e) { Debug.LogWarning("[Style] sky material failed: " + e); }
+            try { Shots(scenePath, dir, render); }
+            catch (Exception e) { Debug.LogWarning("[Style] shots failed: " + e); }
+            finally { StyleLook.Restore(); }
+        }
+
+        /// <summary>The painted sky as a material asset in Resources (the player loads it by name).</summary>
+        public static void Prepare()
+        {
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(SkyTexture);
+            var shader = Shader.Find("Skybox/Panoramic");
+            if (tex == null || shader == null)
+            {
+                Debug.LogWarning($"[Style] sky not made: texture {(tex != null)}, shader {(shader != null)}");
+                return;
+            }
+            if (AssetDatabase.LoadAssetAtPath<Material>(SkyMaterial) != null) AssetDatabase.DeleteAsset(SkyMaterial);
+            var m = new Material(shader) { name = "StyleSky" };
+            m.SetTexture("_MainTex", tex);
+            m.SetFloat("_Mapping", 1f);          // latitude-longitude layout
+            m.SetFloat("_ImageType", 0f);        // full 360 degrees
+            m.SetFloat("_Exposure", 1f);
+            m.SetFloat("_Rotation", 0f);
+            m.SetColor("_Tint", new Color(0.5f, 0.5f, 0.5f, 0.5f));
+            AssetDatabase.CreateAsset(m, SkyMaterial);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Style] sky material -> " + SkyMaterial);
+        }
+
+        static void Shots(string scenePath, string dir, Action<Camera, string> render)
+        {
+            if (!string.IsNullOrEmpty(scenePath)) EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
+            var main = Camera.main;
+            if (main == null) { Debug.LogWarning("[Style] no main camera"); return; }
+
+            var go = new GameObject("Style Shot Camera") { hideFlags = HideFlags.DontSave };
+            var cam = go.AddComponent<Camera>();
+            cam.fieldOfView = main.fieldOfView;
+            cam.nearClipPlane = 0.3f;
+            cam.farClipPlane = 3500f;
+            cam.clearFlags = CameraClearFlags.Skybox;
+            var data = cam.GetUniversalAdditionalCameraData();
+            data.renderPostProcessing = true;
+            data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+
+            // name, eye (x, z), look-at (x, z), eye height above the ground; world coordinates in meters
+            var views = new (string name, Vector2 from, Vector2 to, float eye)[]
+            {
+                ("lane", new Vector2(6f, 17f), new Vector2(120f, 22f), 1.9f),
+                ("hills", new Vector2(40f, -40f), new Vector2(440f, 200f), 14f),
+                ("town", new Vector2(426f, 17f), new Vector2(448f, 42f), 1.8f),
+                ("shop", new Vector2(441f, 30.4f), new Vector2(468.1f, 41.6f), 1.7f),
+                ("farm", new Vector2(430f, 430f), new Vector2(400f, 520f), 2.2f),
+                ("forest", new Vector2(150f, 1150f), new Vector2(-420f, 1450f), 1.7f),
+                ("beach", new Vector2(-494f, -474f), new Vector2(-519f, -392f), 1.8f),
+                ("show", new Vector2(584f, 34f), new Vector2(700f, 37f), 1.9f),
+            };
+
+            var grower = UnityEngine.Object.FindFirstObjectByType<World.WorldGrass>();
+            try
+            {
+                for (int pass = 0; pass < 2; pass++)
+                {
+                    string tag = pass == 0 ? "before" : "after";
+                    if (pass == 1) StyleLook.Apply();
+                    // the ranch yard, from the game's own starting camera
+                    cam.transform.SetPositionAndRotation(main.transform.position, main.transform.rotation);
+                    render(cam, Path.Combine(dir, $"style-yard-{tag}.png"));
+                    // the horse in the yard, close
+                    var horse = UnityEngine.Object.FindFirstObjectByType<Ranch.RanchHorse>();
+                    if (horse != null)
+                    {
+                        Vector3 h = horse.transform.position;
+                        cam.transform.position = h + horse.transform.right * 3.6f + horse.transform.forward * 2.4f + Vector3.up * 1.5f;
+                        cam.transform.LookAt(h + Vector3.up * 1.15f);
+                        render(cam, Path.Combine(dir, $"style-horse-{tag}.png"));
+                    }
+                    foreach (var v in views)
+                    {
+                        var p = new Vector3(v.from.x, GroundAt(v.from.x, v.from.y) + v.eye, v.from.y);
+                        var q = new Vector3(v.to.x, GroundAt(v.to.x, v.to.y) + Mathf.Min(v.eye * 0.6f, 3f), v.to.y);
+                        cam.transform.position = p;
+                        cam.transform.rotation = Quaternion.LookRotation(q - p);
+                        // world grass grows only near the player; grow it around this camera for the still
+                        var grown = new System.Collections.Generic.List<Terrain>();
+                        if (grower != null)
+                            foreach (var t in Terrain.activeTerrains)
+                            {
+                                if (t == null || t.terrainData == null || t.GetComponentInParent<World.WorldGrass>() == null) continue;
+                                Vector3 o = t.transform.position, s = t.terrainData.size;
+                                if (new Rect(o.x - 200f, o.z - 200f, s.x + 400f, s.z + 400f).Contains(new Vector2(p.x, p.z)))
+                                {
+                                    grower.Grow(t);
+                                    grown.Add(t);
+                                }
+                            }
+                        render(cam, Path.Combine(dir, $"style-{v.name}-{tag}.png"));
+                        foreach (var t in grown) World.WorldGrass.Clear(t);
+                    }
+                }
+            }
+            finally
+            {
+                StyleLook.Restore();
+                UnityEngine.Object.DestroyImmediate(go);
+            }
+            Debug.Log("[Style] before and after stills -> " + dir);
+        }
+
+        static float GroundAt(float x, float z)
+        {
+            if (Physics.Raycast(new Vector3(x, 2000f, z), Vector3.down, out RaycastHit hit, 4000f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                // a roof or a tree crown is not the ground: prefer the terrain under the point when there is one
+                foreach (var t in Terrain.activeTerrains)
+                {
+                    if (t == null || t.terrainData == null) continue;
+                    Vector3 o = t.transform.position, s = t.terrainData.size;
+                    if (x >= o.x && x <= o.x + s.x && z >= o.z && z <= o.z + s.z)
+                        return t.SampleHeight(new Vector3(x, 0f, z)) + o.y;
+                }
+                return hit.point.y;
+            }
+            foreach (var t in Terrain.activeTerrains)
+            {
+                if (t == null || t.terrainData == null) continue;
+                Vector3 o = t.transform.position, s = t.terrainData.size;
+                if (x >= o.x && x <= o.x + s.x && z >= o.z && z <= o.z + s.z)
+                    return t.SampleHeight(new Vector3(x, 0f, z)) + o.y;
+            }
+            return 0f;
+        }
+    }
+
+    /// <summary>Import settings for the painted sky: full size, no mip levels (they draw a seam where the picture wraps).</summary>
+    public class StyleImportRules : AssetPostprocessor
+    {
+        void OnPreprocessTexture()
+        {
+            if (!assetPath.StartsWith("Assets/Style/")) return;
+            var ti = (TextureImporter)assetImporter;
+            ti.mipmapEnabled = false;
+            ti.maxTextureSize = 2048;
+            ti.wrapModeU = TextureWrapMode.Repeat;
+            ti.wrapModeV = TextureWrapMode.Clamp;
+            ti.filterMode = FilterMode.Bilinear;
+            ti.npotScale = TextureImporterNPOTScale.None;
+        }
+    }
+}
