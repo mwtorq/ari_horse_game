@@ -298,7 +298,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - Realism work on gaits, jumping and horse faces, a raised-leg piaffe, and a richer sea city.
 - Cloud accounts and saves across devices (scaffold in `accounts-api/`, parked).
 - Buying saddles, bridles, jumps and barrels in the shops.
-- A brighter, more painted graphics style, as a prototype with a Style switch (B440 to B447).
+- A brighter, more painted graphics style, as a prototype with a Style switch (B440 to B448).
 
 The full design checklist is [`docs/game-design-42.md`](docs/game-design-42.md), and every request and bug, with its status, is in [`docs/request-backlog.md`](docs/request-backlog.md).
 
