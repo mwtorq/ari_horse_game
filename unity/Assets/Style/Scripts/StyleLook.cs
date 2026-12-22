@@ -74,7 +74,29 @@ namespace Style
 
         static Color F(float v) => new Color(v, 0f, 0f, 1f);
 
-        class MatKeep { public float bump, smooth; public bool hasBump, hasSmooth; public Texture map, paintedMap; public Color color; public bool tinted; }
+        class MatKeep
+        {
+            public float bump, smooth, cutoff;
+            public bool hasBump, hasSmooth, tinted;
+            public Texture map, paintedMap;
+            public Color color;
+            public Shader shader;                          // the shader a leaf material had before ours
+            public int queue;
+        }
+
+        // Leaf cards get the style's own leaf shader (Resources/Style/Leaf.shader): light wraps round the crown and
+        // shade stays green. A lower cut-out keeps more of each leaf cluster, so crowns read fuller.
+        static readonly string[] LeafWords = { "leaf_cards", "leaf_autumn", "bloom_cards", "needle_cards" };
+        const float LeafCutoffGain = 0.72f;
+        static readonly int Cutoff = Shader.PropertyToID("_Cutoff");
+        static Shader leafShader;
+        static bool leafLooked;
+
+        static bool IsLeaf(string n)
+        {
+            foreach (var w in LeafWords) if (n.StartsWith(w)) return true;
+            return false;
+        }
 
         static readonly Dictionary<Material, MatKeep> mats = new Dictionary<Material, MatKeep>();
         static readonly Dictionary<TerrainLayer, float> layers = new Dictionary<TerrainLayer, float>();
@@ -199,6 +221,12 @@ namespace Style
                 if (kv.Value.hasSmooth) kv.Key.SetFloat(Smoothness, kv.Value.smooth);
                 if (kv.Value.paintedMap != null && kv.Key.GetTexture(BaseMap) == kv.Value.paintedMap) kv.Key.SetTexture(BaseMap, kv.Value.map);
                 if (kv.Value.tinted) kv.Key.SetColor(BaseColor, kv.Value.color);
+                if (kv.Value.shader != null && kv.Key.shader == leafShader)
+                {
+                    kv.Key.shader = kv.Value.shader;
+                    kv.Key.renderQueue = kv.Value.queue;
+                    kv.Key.SetFloat(Cutoff, kv.Value.cutoff);
+                }
             }
             mats.Clear();
             foreach (var kv in seas)
@@ -379,7 +407,20 @@ namespace Style
                     var copy = Painted(map);
                     if (copy != null && copy != map) { keep.map = map; keep.paintedMap = copy; m.SetTexture(BaseMap, copy); }
                 }
-                if (m.name.StartsWith("canopy_core") && m.HasProperty(BaseColor))
+                if (IsLeaf(m.name) && m.HasProperty(Cutoff))
+                {
+                    if (!leafLooked) { leafShader = Resources.Load<Shader>("Style/Leaf"); leafLooked = true; }
+                    if (leafShader != null && leafShader.isSupported)
+                    {
+                        keep.shader = m.shader;
+                        keep.queue = m.renderQueue;
+                        keep.cutoff = m.GetFloat(Cutoff);
+                        m.shader = leafShader;
+                        m.renderQueue = keep.queue;
+                        m.SetFloat(Cutoff, keep.cutoff * LeafCutoffGain);
+                    }
+                }
+                if ((m.name.StartsWith("canopy_core") || m.name.StartsWith("pine_core")) && m.HasProperty(BaseColor))
                 {
                     keep.color = m.GetColor(BaseColor);
                     keep.tinted = true;
