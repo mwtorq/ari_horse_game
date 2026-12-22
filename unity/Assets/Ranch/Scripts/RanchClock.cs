@@ -154,7 +154,7 @@ namespace Ranch
         void OnGUI()
         {
             if (labelStyle == null) labelStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleRight, fontStyle = FontStyle.Bold };
-            float h = Mathf.Max(30f, Screen.height * 0.075f);
+            float h = Mathf.Max(30f, Ranch.RanchHud.ButtonBase * 0.075f);
             labelStyle.fontSize = Mathf.Max(12, Ranch.RanchHud.FontBase / 40);
             var r = new Rect(Screen.width - h * 2.2f - h * 5.3f, h * 0.5f, h * 5.3f, h);          // left of the three-dot button
             string text = Label;

@@ -413,7 +413,7 @@ namespace Backlog
 
         static Rect PanelRect()
         {
-            float w = Mathf.Min(Screen.width * 0.8f, Screen.height * 1.45f), h = Screen.height * 0.84f;
+            float w = Mathf.Min(Ranch.RanchHud.PanelWidth(0.8f), Screen.height * 1.45f), h = Screen.height * 0.84f;
             return new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f, w, h);
         }
 

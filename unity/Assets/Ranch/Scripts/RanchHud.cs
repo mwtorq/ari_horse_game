@@ -12,7 +12,7 @@ namespace Ranch
     {
         public static bool MenuOpen;
 
-        static float H => Mathf.Max(30f, Screen.height * 0.075f);
+        static float H => Mathf.Max(30f, Ranch.RanchHud.ButtonBase * 0.075f);
 
         /// <summary>Top left (B430): the Menu and Bag buttons sit in the first row. Info that lives in the top left
         /// (the horse panel, the ranch repairs line) starts at this x and below this y, so it never covers them.</summary>
@@ -28,6 +28,13 @@ namespace Ranch
         /// height, as before. On a narrow one (an iPad window, a split view, portrait) it follows the width
         /// instead, so words that were sized for a wide phone do not run into each other.</summary>
         public static int FontBase => Mathf.Max(240, Mathf.Min(Screen.height, Mathf.RoundToInt(Screen.width * 0.62f)));
+
+        /// <summary>The height that button sizes are worked out from (B418): the screen height, or less when
+        /// the screen is narrower than it is tall, so rows of buttons still fit side by side.</summary>
+        public static float ButtonBase => Mathf.Max(240f, Mathf.Min(Screen.height, Screen.width * 0.9f));
+
+        /// <summary>How wide a centered panel may be: its usual share of the screen, or nearly all of a narrow one.</summary>
+        public static float PanelWidth(float share) => Screen.width * (Narrow ? Mathf.Max(share, 0.94f) : share);
 
         /// <summary>True when the screen is too narrow for the clock and the coins to share the top row.</summary>
         public static bool Narrow => Screen.width < Screen.height * 1.15f;

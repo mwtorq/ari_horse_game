@@ -281,7 +281,7 @@ namespace Ranch
 
             if (nearBoard)
             {
-                float w = Mathf.Min(Screen.width * 0.62f, Screen.height * 1.15f), h = u * 12.5f;
+                float w = Mathf.Min(Ranch.RanchHud.PanelWidth(0.62f), Screen.height * 1.15f), h = u * 12.5f;
                 var r = new Rect((Screen.width - w) / 2f, Screen.height * 0.2f, w, h);
                 GUI.color = new Color(0f, 0f, 0f, 0.62f);
                 GUI.DrawTexture(r, Texture2D.whiteTexture);

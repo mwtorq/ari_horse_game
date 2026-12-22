@@ -85,12 +85,12 @@ namespace Economy
             }
         }
 
-        static float H => Mathf.Max(44f, Screen.height * 0.12f);
+        static float H => Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
         static Rect ButtonRect() => new Rect(H * 0.5f, Screen.height * 0.42f, H * 3.0f, H);
 
         static Rect PanelRect()
         {
-            float w = Mathf.Min(Screen.width * 0.74f, Screen.height * 1.35f), h = Screen.height * 0.82f;
+            float w = Mathf.Min(Ranch.RanchHud.PanelWidth(0.74f), Screen.height * 1.35f), h = Screen.height * 0.82f;
             return new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f, w, h);
         }
 

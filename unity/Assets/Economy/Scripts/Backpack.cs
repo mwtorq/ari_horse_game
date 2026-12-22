@@ -62,7 +62,7 @@ namespace Economy
             RanchPlayer.ExtraOver -= Over;
         }
 
-        static float H => Mathf.Max(30f, Screen.height * 0.075f);
+        static float H => Mathf.Max(30f, Ranch.RanchHud.ButtonBase * 0.075f);
 
         /// <summary>Top left, right of the menu button (Save.SaveMenu draws that one at the safe-area corner).</summary>
         static Rect ButtonRect()
@@ -74,7 +74,7 @@ namespace Economy
 
         static Rect PanelRect()
         {
-            float w = Mathf.Min(Screen.width * 0.74f, Screen.height * 1.35f), h = Screen.height * 0.8f;
+            float w = Mathf.Min(Ranch.RanchHud.PanelWidth(0.74f), Screen.height * 1.35f), h = Screen.height * 0.8f;
             return new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f, w, h);
         }
 

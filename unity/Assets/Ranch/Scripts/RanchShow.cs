@@ -82,7 +82,7 @@ namespace Ranch
 
         static Rect StartRect()
         {
-            float h = Mathf.Max(44f, Screen.height * 0.12f);
+            float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
             return new Rect(h * 0.5f, Screen.height * 0.42f, h * 3.4f, h);
         }
 

@@ -32,7 +32,7 @@ namespace Ranch
         static Rect ButtonRect()
         {
             // Same place as the player's first action button (bottom right).
-            float h = Mathf.Max(44f, Screen.height * 0.12f);
+            float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
             float w = h * 2.3f;
             return new Rect(Screen.width - w - h * 0.5f, Screen.height - h * 1.25f - h * 0.3f, w, h);
         }

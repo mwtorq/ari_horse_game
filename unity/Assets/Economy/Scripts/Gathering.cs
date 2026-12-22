@@ -128,7 +128,7 @@ namespace Economy
             }
         }
 
-        static float H => Mathf.Max(44f, Screen.height * 0.12f);
+        static float H => Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
 
         // Left column, top slot (the town Shop button's place; there are no shops out where things grow).
         static Rect ButtonRect() => new Rect(H * 0.5f, Screen.height * 0.42f, H * 3.0f, H);

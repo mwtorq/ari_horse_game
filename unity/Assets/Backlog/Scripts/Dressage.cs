@@ -164,7 +164,7 @@ namespace Backlog
 
         // ------------------------------------------------------------------ buttons
 
-        static float H => Mathf.Max(44f, Screen.height * 0.12f);
+        static float H => Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
 
         // Left side while riding: the show and race start buttons use the +0 slot, so dressage takes the three
         // slots below it in two columns. The on-foot buttons (Talk, Hire, Garden, Mow) that share them are hidden

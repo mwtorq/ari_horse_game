@@ -67,7 +67,7 @@ namespace Backlog
 
         // ------------------------------------------------------------------ screen
 
-        static float H => Mathf.Max(44f, Screen.height * 0.12f);
+        static float H => Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
 
         /// <summary>Bottom row, left, beside the Mow button (Mowing, +3.75 h) and clear of the action column.</summary>
         static Rect Slot(int col) => new Rect(H * 3.1f + col * H * 2.6f, Screen.height * 0.42f + H * 3.75f, H * 2.45f, H);

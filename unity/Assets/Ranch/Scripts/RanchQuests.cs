@@ -111,13 +111,13 @@ namespace Ranch
 
         static Rect TalkRect()
         {
-            float h = Mathf.Max(44f, Screen.height * 0.12f);
+            float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
             return new Rect(h * 0.5f, Screen.height * 0.42f + h * 1.25f, h * 2.6f, h);
         }
 
         static Rect PanelRect()
         {
-            float w = Mathf.Min(Screen.width * 0.7f, Screen.height * 1.25f), h = Screen.height * 0.5f;
+            float w = Mathf.Min(Ranch.RanchHud.PanelWidth(0.7f), Screen.height * 1.25f), h = Screen.height * 0.5f;
             return new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f, w, h);
         }
 
