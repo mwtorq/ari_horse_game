@@ -29,7 +29,7 @@ SIZE = 1024
 # dull dark olive next to the bright blades near the camera.
 GRASS_TONE = (1.10, 1.30, 0.98)
 # Paths and sand are made lighter and warmer: a clean sandy track instead of dark brown dirt.
-PATH_TONE = (1.22, 1.16, 1.04)
+PATH_TONE = (1.20, 1.08, 0.98)
 SAND_TONE = (1.05, 1.03, 0.98)
 
 # file (under Assets/), median radius (0 = none), sharpen percent, saturation gain, local contrast gain

@@ -106,7 +106,7 @@ namespace Style
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         // The solid core inside each tree crown is nearly black, which reads as holes of black shade between the
         // leaves; with the style on it becomes a deep leaf green.
-        static readonly Color CoreGain = new Color(3.6f, 4.0f, 3.2f, 1f);
+        static readonly Color CoreGain = new Color(2.3f, 2.7f, 2.0f, 1f);
         // The sea: clear turquoise shallows over a brighter blue (World/Water's own colors are darker and grayer).
         static readonly Color SeaShallow = new Color(0.16f, 0.80f, 0.78f, 1f), SeaDeep = new Color(0.04f, 0.34f, 0.66f, 1f);
         static readonly int Shallow = Shader.PropertyToID("_Shallow"), Deep = Shader.PropertyToID("_Deep");
@@ -323,7 +323,7 @@ namespace Style
             var color = profile.Add<ColorAdjustments>(false);
             color.postExposure.Override(0.02f);
             color.contrast.Override(5f);
-            color.saturation.Override(18f);
+            color.saturation.Override(13f);
             color.colorFilter.Override(new Color(1f, 0.998f, 0.985f));
 
             var wb = profile.Add<WhiteBalance>(false);
@@ -347,7 +347,7 @@ namespace Style
             satCurve = new TextureCurve(new[]
             {
                 new Keyframe(0f, 0.5f), new Keyframe(0.15f, 0.5f), new Keyframe(0.22f, 0.5f),
-                new Keyframe(0.33f, 0.60f), new Keyframe(0.44f, 0.53f), new Keyframe(0.58f, 0.60f), new Keyframe(0.72f, 0.5f), new Keyframe(1f, 0.5f),
+                new Keyframe(0.33f, 0.565f), new Keyframe(0.44f, 0.53f), new Keyframe(0.58f, 0.60f), new Keyframe(0.72f, 0.5f), new Keyframe(1f, 0.5f),
             }, 0.5f, true, new Vector2(0f, 1f));
             curves.hueVsHue.Override(hueCurve);
             curves.hueVsSat.Override(satCurve);
