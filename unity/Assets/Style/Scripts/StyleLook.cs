@@ -12,7 +12,7 @@ namespace Style
     ///   light      a warmer sun, softer shadows and a brighter, bluer fill, so shade reads cool and never black;
     ///   color      richer greens (yellow-green grass turned toward emerald) and sky blues, gentle bloom;
     ///   materials  less surface grit: normal maps eased and shine removed on the scenery (not on horses or people),
-    ///              and the ground, barn, house and town textures swapped for repainted copies (B441,
+    ///              and the ground, barn, house and town textures swapped for cleaner, richer copies (B441,
     ///              Tools/style/paint_textures.py; loaded from Resources/Style/Tex by the same file name);
     ///   sky        a painted sky with soft clouds (Tools/style/make_sky.py) in place of the photo sky;
     ///   distance   a blue haze that starts closer, so far hills step back in layers.
@@ -38,8 +38,7 @@ namespace Style
         static readonly Color HazeTint = new Color(0.90f, 0.985f, 1.06f, 1f);
         const float HazeStart = 0.45f, HazeEnd = 0.85f;
         const float ReflectionGain = 0.55f;
-        const float BumpGain = 0.45f, SmoothGain = 0.3f;
-        const float GroundBumpGain = 0.2f;                                        // the ground's photo relief no longer matches its drawn texture
+        const float BumpGain = 0.65f, SmoothGain = 0.3f;                          // relief eased a little, shine mostly gone
 
         // A value some other script owns. Take() gives that script's latest value (or the remembered one when it has
         // not written since our own change); Put() notes what we wrote; Undo() gives the value to put back.
@@ -359,7 +358,7 @@ namespace Style
                 if (!layers.ContainsKey(l))
                 {
                     layers[l] = l.normalScale;
-                    l.normalScale *= GroundBumpGain;
+                    l.normalScale *= BumpGain;
                 }
                 // Checked on every scan: the seasons put a layer's summer texture back when fall and winter end.
                 var copy = Painted(l.diffuseTexture);
