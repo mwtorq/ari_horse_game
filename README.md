@@ -246,7 +246,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - **Hire stablehands** in town: Danny feeds and waters (20 coins a day), Joe grooms (15), Addie trains speed (30) and Caroline trains jumping (30). A hired hand moves to the ranch, tends your horses through the day and is paid each morning. Each hand's work ethic and calmness show beside Hire, and the trainers also raise turning (Addie) and obedience (Caroline).
 
 ### Rider
-- **Walking and running** on foot: the stick walks (a full push is a brisk walk), and the **Run** button beside the action buttons runs. Running uses stamina, about 30 seconds flat out (the bar sits under the Run button); walking never does, and walking or standing refills it. Standing still ends the run. Empty, you are out of breath and can only walk.
+- **Walking and running** on foot: the stick walks (a full push is a brisk walk), and the **Run** button beside the action buttons runs. Running uses stamina, about 2 minutes flat out (the bar sits under the Run button); walking never does, and walking or standing refills it. Standing still ends the run. Empty, you are out of breath and can only walk.
 - **Clothes at Ray's Clothing:** everyday clothes (flannel shirt, tees, cable sweater, jeans) and show clothes (show coats, dressage coat, show shirts, breeches, paddock boots). Wear a piece at once, or mark show pieces "For shows" to change into your show outfit when a round starts.
 
 ### Coins, levels and the town economy
