@@ -1,5 +1,6 @@
 using System;
 using System.Runtime.InteropServices;
+using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.Profiling;
 using UnityEngine.Rendering;
@@ -54,13 +55,35 @@ namespace Ranch
             string s = "heap " + heap;
             if (foot >= 0) s += ", iOS counts " + foot;
             if (free >= 0) s += ", free " + free + (lowestFree < int.MaxValue ? " (low " + lowestFree + ")" : "");
+            long gfx = Read(gfxUsed), gc = Read(gcReserved);
+            if (gfx > 0) s += ", gfx " + gfx;
+            if (gc > 0) s += ", gc " + gc;
+            if (foot >= 0 && firstFoot > 0 && Time.realtimeSinceStartup - firstAt > 30f)
+                s += ", grew " + (foot - firstFoot) + " in " + Mathf.RoundToInt((Time.realtimeSinceStartup - firstAt) / 60f) + " min";
+            if (cleanups > 0) s += ", cleaned " + cleanups + "x";
             if (Shed > 0) s += ", shed " + Shed;
             return s;
+        }
+
+        // Unity's own counters for graphics memory and the script heap; both work in release builds.
+        static ProfilerRecorder gfxUsed, gcReserved;
+        static int firstFoot = -1, cleanups;
+        static float firstAt;
+
+        static long Read(ProfilerRecorder r)
+        {
+            try { return r.Valid ? r.LastValue / (1024 * 1024) : 0; } catch (Exception) { return 0; }
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Begin()
         {
+            try
+            {
+                if (!gfxUsed.Valid) gfxUsed = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "Gfx Used Memory");
+                if (!gcReserved.Valid) gcReserved = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Reserved Memory");
+            }
+            catch (Exception) { }
             if (FindFirstObjectByType<RanchMemory>() != null) return;
             var go = new GameObject("Memory guard");
             DontDestroyOnLoad(go);
@@ -139,6 +162,7 @@ namespace Ranch
             checkAt = Time.unscaledTime + 1f;
             int free = AvailableMb();
             if (free >= 0 && free < lowestFree) lowestFree = free;
+            Tidy();
             int want = Shed;
             if (free >= 0)
             {
@@ -151,6 +175,34 @@ namespace Ranch
             warned = false;
             want = Mathf.Min(want, 3);
             if (want > Shed) Apply(want, free);
+        }
+
+        // A slow leak (objects made in play and dropped without being destroyed) fills a 3 GB device in
+        // minutes, whatever is cut elsewhere. So there the game notes what iOS counts once play has settled,
+        // and each time the count has climbed 30 MB above the last tidy level it lets go of everything that
+        // is no longer used. Nothing happens while the count holds still, so a game without a leak never pauses.
+        float tidyAt;
+        int tidyFoot = -1;
+
+        void Tidy()
+        {
+            int foot = FootprintMb();
+            if (foot < 0) return;
+            if (firstFoot < 0)
+            {
+                if (Time.realtimeSinceStartup < 20f) return;
+                firstFoot = foot;
+                firstAt = Time.realtimeSinceStartup;
+                tidyFoot = foot;
+            }
+            if (!Tiny && Shed < 1) return;
+            if (foot < tidyFoot) tidyFoot = foot;
+            if (foot - tidyFoot < 30 || Time.unscaledTime < tidyAt) return;
+            tidyAt = Time.unscaledTime + 20f;
+            cleanups++;
+            try { Resources.UnloadUnusedAssets(); GC.Collect(); } catch (Exception) { }
+            tidyFoot = foot;        // the level the next climb is measured from; lowered above once the tidy shows
+            Debug.Log($"[Ranch] memory tidy {cleanups}: iOS counted {foot} MB");
         }
 
         void Apply(int level, int free)

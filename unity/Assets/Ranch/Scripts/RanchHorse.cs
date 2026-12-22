@@ -58,7 +58,7 @@ namespace Ranch
         [Tooltip("Where this horse lives once it has been brought home to the ranch.")]
         public Vector3 ranchHome;
         [System.NonSerialized] public RanchHerd herd;
-        /// <summary>0 (bolts from you) to 1 (lets you ride). Petting gets it half way, feeding the rest.</summary>
+        /// <summary>0 (bolts from you) to 1 (lets you ride). Petting alone gets it there; treats and hay speed it up (B412).</summary>
         public float Trust { get; private set; }
         public bool Tamed { get; private set; } = true;
         public bool AtRanch { get; private set; } = true;
@@ -131,7 +131,7 @@ namespace Ranch
             RanchStore.SetFloat(TameKey + "_yaw", transform.eulerAngles.y);
         }
 
-        /// <summary>Petting builds trust up to half; hay takes it the rest of the way.</summary>
+        /// <summary>Builds trust by an amount, up to a cap.</summary>
         public void Befriend(float amount, float cap)
         {
             if (Trust < cap) Trust = Mathf.Min(cap, Trust + amount);
@@ -240,6 +240,7 @@ namespace Ranch
         public bool Jumping { get; private set; }
         float jumpClock, jumpRate, jumpPace;
         Collider[] rails = new Collider[0];
+        static readonly RaycastHit[] sweep = new RaycastHit[24];
 
         /// <summary>Distance before a jump at which takeoff puts the middle of the flight over the rails.</summary>
         public float JumpDistance => jumpClipSpeed * (jumpTakeoff - jumpStart + jumpAir * 0.5f);
@@ -260,15 +261,35 @@ namespace Ranch
         public float LastJumpError { get; private set; }
         RanchJump knockAt;
 
-        public bool Jump()
+        /// <summary>True when the rider asked for the latest jump; false when the horse took the fence by itself.</summary>
+        public bool LastJumpTimed { get; private set; }
+        /// <summary>Why the latest Jump() did nothing, in words for the rider.</summary>
+        public string JumpNote { get; private set; }
+        /// <summary>A press this far before the green zone is ignored instead of wasting the jump in front of the fence.</summary>
+        public const float EarlyReach = 3f;
+
+        public bool Jump() { return Jump(true); }
+
+        bool Jump(bool asked)
         {
-            if (Jumping || animator == null || !body.isGrounded || Speed < gaitSpeeds[2] * 0.8f) return false;
+            JumpNote = null;
+            if (Jumping || animator == null || !body.isGrounded) return false;
+            if (Speed < gaitSpeeds[2] * 0.8f)
+            {
+                // Too slow to jump: the horse picks up a canter, and the rider asks again on the way in (B413).
+                if (asked && Ridden && Gait < 3 && MaxGait >= 3 && !Swimming) { Gait = 3; JumpNote = "Picking up a canter. Ask again at the fence."; }
+                else JumpNote = "Pick up a trot or faster to jump.";
+                return false;
+            }
             if (JumpAhead != null)
             {
                 // Takeoff too far out or too close in and a rail comes down.
-                LastJumpError = JumpAheadDistance - JumpDistance;
+                float error = JumpAheadDistance - JumpDistance;
+                if (asked && error > JumpWindow + EarlyReach) { JumpNote = "Too far out. Wait for the green."; return false; }
+                LastJumpError = error;
                 LastJumpClean = Mathf.Abs(LastJumpError) <= JumpWindow;
-                if (LastJumpClean && Ridden && Needs != null) Needs.TrainJumping(0.012f);
+                LastJumpTimed = asked;
+                if (LastJumpClean && asked && Ridden && Needs != null) Needs.TrainJumping(0.012f);
                 knockAt = LastJumpClean ? null : JumpAhead;
                 JumpsTaken++;
             }
@@ -289,14 +310,37 @@ namespace Ranch
                 // Coming at a jump: the rider picks the takeoff (the player's timing bar). Left too late, the
                 // horse takes off by itself, close in, and brings a rail down.
                 JumpAhead = null;
-                if (Ridden && Gait >= 2 && Speed >= gaitSpeeds[2] * 0.8f &&
-                    Physics.Raycast(transform.position + Vector3.up * 0.45f, transform.forward, out RaycastHit ahead,
-                        16f, layerMask, QueryTriggerInteraction.Ignore))
+                if (Ridden && Gait >= 2 && Speed >= gaitSpeeds[2] * 0.8f)
                 {
-                    JumpAhead = ahead.collider.GetComponentInParent<RanchJump>();
-                    JumpAheadDistance = ahead.distance;
-                    if (JumpAhead != null && ahead.distance < JumpDistance - JumpWindow - 0.15f && ahead.distance > JumpDistance - 2.4f)
-                        Jump();
+                    // A wide sweep, and the nearest fence in it: a thin ray missed the rails when the line was a
+                    // little off, and stopped at rising ground in front of them (B413).
+                    int found = Physics.SphereCastNonAlloc(transform.position + Vector3.up * 0.75f, 0.45f, transform.forward, sweep,
+                        16f, layerMask, QueryTriggerInteraction.Ignore);
+                    float nearest = float.MaxValue;
+                    Vector3 face = Vector3.zero;
+                    for (int i = 0; i < found; i++)
+                    {
+                        if (sweep[i].collider == null || sweep[i].distance <= 0f || sweep[i].distance >= nearest) continue;
+                        var jump = sweep[i].collider.GetComponentInParent<RanchJump>();
+                        if (jump == null) continue;
+                        nearest = sweep[i].distance;
+                        JumpAhead = jump;
+                        face = -sweep[i].normal;
+                    }
+                    if (JumpAhead != null)
+                    {
+                        JumpAheadDistance = nearest;
+                        // The horse squares itself to the fence over the last strides.
+                        face.y = 0f;
+                        if (nearest < 10f && face.sqrMagnitude > 0.25f)
+                        {
+                            float off = Mathf.DeltaAngle(heading, Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg);
+                            if (Mathf.Abs(off) < 35f) heading += Mathf.Clamp(off, -22f * dt, 22f * dt);
+                        }
+                        // Not asked by the middle of the green: the horse takes the fence by itself, cleanly.
+                        // A timed press earns more (the player's note and the show score).
+                        if (nearest < JumpDistance - JumpWindow * 0.5f && nearest > JumpDistance - 2.4f) Jump(false);
+                    }
                 }
                 return;
             }
@@ -398,6 +442,7 @@ namespace Ranch
         // ---------------------------------------------------------------- rider
         public void Mount()
         {
+            CancelStall();
             Ridden = true;
             Tame();
             fleeUntil = 0f;
@@ -409,6 +454,7 @@ namespace Ranch
 
         public void Dismount()
         {
+            CancelStall();
             Sprinting = false;
             Ridden = false;
             Gait = 0;
@@ -419,12 +465,16 @@ namespace Ranch
         }
 
         /// <summary>Rider input: steer is -1 (left) to 1 (right).</summary>
-        public void Steer(float amount) { steer = Mathf.Clamp(amount, -1f, 1f); }
+        public void Steer(float amount)
+        {
+            if (route != null) { if (Mathf.Abs(amount) > 0.6f) CancelStall(); else return; }     // a firm steer takes the horse back
+            steer = Mathf.Clamp(amount, -1f, 1f);
+        }
 
         /// <summary>Top gait right now: a hungry or thirsty horse will canter but not gallop.</summary>
         public int MaxGait => Needs != null && !Needs.Fit ? gaitSpeeds.Length - 2 : gaitSpeeds.Length - 1;
 
-        public void StepGait(int delta) { Gait = Mathf.Clamp(Gait + delta, 0, MaxGait); if (delta < 0) Sprinting = false; }
+        public void StepGait(int delta) { CancelStall(); Gait = Mathf.Clamp(Gait + delta, 0, MaxGait); if (delta < 0) Sprinting = false; }
 
         /// <summary>Sprint energy, 1 (fresh) to 0 (blown). A sprint spends it in about 12 seconds; it comes back
         /// quickly standing or walking, slowly at a trot, and hardly at all while still galloping.</summary>
@@ -474,7 +524,8 @@ namespace Ranch
         {
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
-            if (Ridden) { Leader = null; called = false; }
+            if (route != null) { if (Ridden) { Leader = null; called = false; } StallRoute(dt); }
+            else if (Ridden) { Leader = null; called = false; }
             else if (Leader != null) { if (called) ComeToCall(); else Follow(); }
             else Wander();
             if (wild && Tamed && !AtRanch && Time.unscaledTime > looseSaveAt) SaveLooseSpot();
@@ -713,6 +764,112 @@ namespace Ranch
             model.localRotation = Quaternion.Euler(pitchTilt, 0f, lean);
         }
 
+        // ---------------------------------------------------------------- into a stall (B411)
+        // Turning a horse off the aisle through a stall gate by hand is fiddly, and a loose horse could not do
+        // it at all. So a horse can be sent: it walks the aisle to the gate, turns square to it, walks in, and
+        // turns to face the aisle. Ridden, led or loose alike; the rider stays on and can take over by steering.
+        Vector3[] route;
+        int routeAt;
+        RanchStall routeStall;
+        float routeStuck;
+        Vector3 routeWas;
+
+        /// <summary>True while the horse is walking itself to a stall.</summary>
+        public bool Stabling => route != null;
+        /// <summary>Counts arrivals in a stall by GoToStall, so the player can be told.</summary>
+        public int StallArrivals { get; private set; }
+
+        public void CancelStall() { route = null; routeStall = null; }
+
+        /// <summary>Walk to this stall of the home barn and stand in it. False when it can't start now.</summary>
+        public bool GoToStall(RanchStall stall)
+        {
+            var barn = RanchBarn.Home;
+            if (stall == null || barn == null || Jumping || Swimming || body == null) return false;
+            if (Leader != null) Lead(null);
+            called = false;
+            Transform b = barn.transform;
+            Vector3 me = b.InverseTransformPoint(transform.position), st = b.InverseTransformPoint(stall.transform.position);
+            var points = new System.Collections.Generic.List<Vector3>();
+            bool inside = barn.Contains(transform.position);
+            bool inIt = inside && Mathf.Abs(me.x) > 1.6f && me.x * st.x > 0f && Mathf.Abs(me.z - st.z) < 1.2f;
+            if (!inside) points.Add(barn.DoorOutside);
+            else if (Mathf.Abs(me.x) > 1.6f && !inIt) points.Add(b.TransformPoint(new Vector3(0f, me.y, me.z)));     // out of the stall it stands in
+            if (!inIt) points.Add(b.TransformPoint(new Vector3(0f, st.y, st.z)));                                       // on the aisle, square to the gate
+            points.Add(stall.transform.position);
+            route = points.ToArray();
+            routeAt = 0;
+            routeStall = stall;
+            routeStuck = 0f;
+            routeWas = transform.position;
+            wandering = false;
+            grazing = false;
+            toTrough = false;
+            fleeUntil = 0f;
+            Sprinting = false;
+            return true;
+        }
+
+        void StallRoute(float dt)
+        {
+            if (routeStall == null || Jumping || Swimming) { CancelStall(); return; }
+            steer = 0f;
+            bool last = routeAt == route.Length - 1;
+            Vector3 to = route[routeAt] - transform.position;
+            to.y = 0f;
+            float gap = to.magnitude;
+            // No headway for a while (something in the way): a loose horse is put in its stall; a rider takes over.
+            if ((transform.position - routeWas).sqrMagnitude > 0.16f) { routeWas = transform.position; routeStuck = 0f; }
+            routeStuck += dt;
+            if (routeStuck > 7f)
+            {
+                if (Ridden) { CancelStall(); return; }
+                var stall = routeStall;
+                PlaceAt(stall.transform.position + Vector3.up * 0.1f, stall.transform.eulerAngles.y);
+                routeStall = stall;
+                ArriveInStall();
+                return;
+            }
+            if (gap < (last ? 0.6f : 0.7f))
+            {
+                if (!last) { routeAt++; return; }
+                // In: stop, and turn on the spot to face the aisle.
+                Gait = 0;
+                Speed = Mathf.MoveTowards(Speed, 0f, 6f * dt);
+                float turn = Mathf.DeltaAngle(heading, routeStall.transform.eulerAngles.y);
+                heading += Mathf.Clamp(turn, -100f * dt, 100f * dt);
+                routeStuck = 0f;
+                if (Mathf.Abs(turn) < 4f) ArriveInStall();
+                return;
+            }
+            float off = Mathf.DeltaAngle(heading, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg);
+            heading += Mathf.Clamp(off, -110f * dt, 110f * dt);
+            // A walk; a trot on the way to the barn from far off. Square up before stepping on, slow for the last steps.
+            bool turning = Mathf.Abs(off) > 40f;
+            Gait = turning ? 0 : gap > 14f && routeAt == 0 && route.Length > 2 ? 2 : 1;
+            if (turning) { Speed = Mathf.MoveTowards(Speed, 0f, 6f * dt); routeStuck = 0f; }
+            else if (gap < 1.6f) Speed = Mathf.Min(Speed, 0.5f + gap * 0.6f);
+        }
+
+        void ArriveInStall()
+        {
+            var stall = routeStall;
+            CancelStall();
+            Gait = 0;
+            Speed = 0f;
+            steer = 0f;
+            wandering = false;
+            grazing = false;
+            restUntil = Time.time + Random.Range(8f, 14f);
+            StallArrivals++;
+            if (stall == null || Ridden) return;          // a ridden horse takes the stall when the rider gets off
+            bool taken = false;
+            foreach (var other in FindObjectsByType<RanchHorse>(FindObjectsSortMode.None))
+                if (other != null && other != this && other.StallNumber == stall.number && (!other.wild || (other.Tamed && other.AtRanch))) taken = true;
+            if (!taken) TakeStall(stall);
+            else { home = stall.transform.position; homeRadius = 0.8f; }
+        }
+
         // ---------------------------------------------------------------- loose behavior
         /// <summary>Who is leading this horse on foot, or null.</summary>
         public Transform Leader { get; private set; }
@@ -722,6 +879,7 @@ namespace Ranch
         public void Lead(Transform who)
         {
             called = false;
+            if (who != null) CancelStall();
             if (who == null && Leader != null)
             {
                 home = transform.position;
@@ -798,6 +956,18 @@ namespace Ranch
                 gap.y = 0f;
                 if (herd != null && gap.magnitude > homeRadius + 7f) restUntil = 0f;
                 if (Time.time < restUntil) return;
+                // Evening: a horse with a stall, loose near the barn, takes itself in for the night (B411).
+                if (Tamed && AtRanch && herd == null && StallNumber > 0 && homeRadius > 1f && RanchBarn.Home != null)
+                {
+                    var clock = RanchClock.Instance;
+                    Vector3 toBarn = RanchBarn.Home.transform.position - transform.position;
+                    toBarn.y = 0f;
+                    if (clock != null && (clock.hour >= 20f || clock.hour < 5f) && toBarn.magnitude < 150f)
+                    {
+                        var own = RanchStall.Numbered(StallNumber);
+                        if (own != null && GoToStall(own)) return;
+                    }
+                }
                 // A thirsty horse goes to the trough when there is water in it; otherwise it drifts around home.
                 toTrough = Tamed && AtRanch && homeRadius > 1f && Needs != null && Needs.thirst < 0.5f && trough != null && trough.level > 0.08f;
                 if (toTrough)

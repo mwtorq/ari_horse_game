@@ -45,7 +45,7 @@ namespace Ranch
             if (mount.JumpsTaken != jumpsSeen)
             {
                 jumpsSeen = mount.JumpsTaken;
-                if (mount.LastJumpClean) { clean++; score += 10; }
+                if (mount.LastJumpClean) { clean++; score += mount.LastJumpTimed ? 10 : 6; }      // a timed takeoff scores most
                 else { rails++; score += 2; }
             }
             if (Time.time >= endAt) Finish("");

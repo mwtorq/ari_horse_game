@@ -14,6 +14,14 @@ namespace Ranch
 
         static float H => Mathf.Max(30f, Screen.height * 0.075f);
 
+        /// <summary>Top left (B430): the Menu and Bag buttons sit in the first row. Info that lives in the top left
+        /// (the horse panel, the ranch repairs line) starts at this x and below this y, so it never covers them.</summary>
+        public static float TopLeftX => Screen.safeArea.x + H * 0.5f;
+        public static float TopLeftY => Mathf.Max(Screen.height - Screen.safeArea.yMax, H * 0.5f) + H * 1.3f;
+
+        /// <summary>Set while the horse panel is on screen; the repairs line gives it the top-left spot.</summary>
+        public static float HorsePanelUntil;
+
         /// <summary>The three-dot button, top right.</summary>
         public static Rect MenuRect()
         {
