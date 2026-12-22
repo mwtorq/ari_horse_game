@@ -32,8 +32,8 @@ v = 1.0 - (np.arange(h) % (h // rows)) / float(h // rows - 1)          # 0 at th
 v = v[:, None, None]
 mx, mn = color.max(-1, keepdims=True), color.min(-1, keepdims=True)
 is_green = ((color[..., 1:2] >= color[..., 0:1]) & (color[..., 1:2] > color[..., 2:3])).astype(np.float32)
-tip = np.array([1.22, 1.20, 0.92], np.float32)
-base = np.array([0.80, 0.96, 0.80], np.float32)
+tip = np.array([1.06, 1.08, 0.94], np.float32)
+base = np.array([0.80, 0.92, 0.80], np.float32)
 grass = color * (base + (tip - base) * v ** 0.8)
 gray = color.mean(-1, keepdims=True)
 flower = gray + (color - gray) * 1.3
