@@ -94,7 +94,7 @@ namespace Rider
         /// <summary>Left of the right-hand action column, on its bottom row.</summary>
         static Rect RunRect()
         {
-            float h = Mathf.Max(44f, Screen.height * 0.12f);
+            float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
             float w = h * 1.9f;
             return new Rect(Screen.width - h * 2.8f - h * 0.3f - w, Screen.height - h * 1.25f - h * 0.3f, w, h);
         }
@@ -102,7 +102,7 @@ namespace Rider
         void OnGUI()
         {
             if (!ShowButton) return;
-            float h = Mathf.Max(44f, Screen.height * 0.12f);
+            float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
             if (button == null) button = new GUIStyle(GUI.skin.button) { fontStyle = FontStyle.Bold };
             button.fontSize = Mathf.Max(14, (int)(h * 0.34f));
             Rect r = RunRect();

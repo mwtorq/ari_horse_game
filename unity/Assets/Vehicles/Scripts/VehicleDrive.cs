@@ -371,7 +371,7 @@ namespace Vehicles
 
         static Rect ButtonRect()
         {
-            float h = Mathf.Max(44f, Screen.height * 0.075f), w = h * 3.2f;
+            float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.075f), w = h * 3.2f;
             Rect safe = Screen.safeArea;
             return new Rect(safe.xMax - w - h * 0.4f, Screen.height - safe.y - h * 2.6f, w, h);
         }

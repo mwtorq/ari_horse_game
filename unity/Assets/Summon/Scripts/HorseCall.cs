@@ -309,7 +309,7 @@ namespace Summon
 
         Rect PickRect(int count)
         {
-            float u = Mathf.Max(36f, Screen.height * 0.075f);
+            float u = Mathf.Max(36f, Ranch.RanchHud.ButtonBase * 0.075f);
             float w = Mathf.Min(Screen.width * 0.86f, u * 8f);
             float rows = Mathf.Min(count, 5);
             float hh = u * (1.4f + rows * 1.15f + 1.2f);
@@ -353,7 +353,7 @@ namespace Summon
         {
             GUI.depth = -15;
             Rect p = PickRect(yours.Count);
-            float u = Mathf.Max(36f, Screen.height * 0.075f);
+            float u = Mathf.Max(36f, Ranch.RanchHud.ButtonBase * 0.075f);
             GUI.color = new Color(0.08f, 0.07f, 0.06f, 0.88f);
             GUI.DrawTexture(p, white);
             GUI.color = Color.white;

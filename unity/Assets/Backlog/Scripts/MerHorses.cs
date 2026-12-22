@@ -451,7 +451,7 @@ namespace Backlog
 
         // ------------------------------------------------------------------ screen
 
-        static float Hgt => Mathf.Max(44f, Screen.height * 0.12f);
+        static float Hgt => Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
         static Rect Slot(int col) => new Rect(Hgt * 0.5f + col * Hgt * 2.9f, Screen.height * 0.42f + Hgt * 2.5f, Hgt * 2.7f, Hgt);
 
         bool Over(Vector2 gui) => (near != null || nearKelp) && (Slot(0).Contains(gui) || Slot(1).Contains(gui));

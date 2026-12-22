@@ -105,7 +105,7 @@ namespace Ranch
 
         static Rect ShopButtonRect()
         {
-            float h = Mathf.Max(44f, Screen.height * 0.12f);
+            float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
             return new Rect(h * 0.5f, Screen.height * 0.42f, h * 2.3f, h);
         }
 
@@ -118,7 +118,7 @@ namespace Ranch
 
         static Rect PanelRect()
         {
-            float w = Mathf.Min(Screen.width * 0.7f, Screen.height * 1.25f), h = Screen.height * 0.66f;
+            float w = Mathf.Min(Ranch.RanchHud.PanelWidth(0.7f), Screen.height * 1.25f), h = Screen.height * 0.66f;
             return new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f, w, h);
         }
 

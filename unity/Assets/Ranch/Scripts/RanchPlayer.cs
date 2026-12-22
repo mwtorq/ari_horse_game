@@ -482,7 +482,7 @@ namespace Ranch
 
         Rect ActionRect(int slot)
         {
-            float h = Mathf.Max(44f, Screen.height * 0.12f);
+            float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
             float w = h * 2.3f;
             return new Rect(Screen.width - w - h * 0.5f, Screen.height - (h * 1.25f) * (slot + 1) - h * 0.3f, w, h);
         }
@@ -853,7 +853,7 @@ namespace Ranch
 
         static Rect LookButtonRect()
         {
-            float h = Mathf.Max(30f, Screen.height * 0.075f);
+            float h = Mathf.Max(30f, Ranch.RanchHud.ButtonBase * 0.075f);
             float w = h * 4.6f;
             return new Rect(Screen.width - w - h * 0.9f, h * 0.5f, w, h);
         }

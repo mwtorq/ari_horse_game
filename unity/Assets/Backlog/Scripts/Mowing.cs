@@ -274,7 +274,7 @@ namespace Backlog
         static Rect ButtonRect()
         {
             // Left side, below the Talk (RanchQuests, +1.25) and Hire (Stablehands, +2.5) slots, clear of the action column.
-            float h = Mathf.Max(44f, Screen.height * 0.12f);
+            float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
             return new Rect(h * 0.5f, Screen.height * 0.42f + h * 3.75f, h * 2.3f, h);
         }
 
