@@ -95,7 +95,7 @@ namespace Ranch
         // player is drawn. All 146 pieces of the world used to be set up for drawing at once, each with its own
         // height and surface maps on the graphics chip. The ground stays solid everywhere (the colliders stay),
         // so people and horses far away keep standing; land beyond the reach simply is not drawn.
-        const float NearReach = 1000f, NearReachShed = 700f, ReachSlack = 150f;
+        const float NearReach = 900f, NearReachShed = 700f, ReachSlack = 150f;
         static bool Tiny => SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize <= 3200;
         Terrain[] land;
         float landAt;
@@ -132,13 +132,127 @@ namespace Ranch
                 if (t == null || t.terrainData == null) continue;
                 Vector3 o = t.transform.position, size = t.terrainData.size;
                 float d = Mathf.Min(Gap(a, o, size), Gap(b, o, size));
-                bool on = t.enabled ? d < reach + ReachSlack : d < reach;
-                if (t.enabled != on) t.enabled = on;
+                // The whole piece is switched off, not only its drawing: its ground collider and tree colliders go
+                // too (B410). Nothing walks out there: far herds sleep, and far people stand still (below).
+                // The home ranch keeps its ground whatever happens (its horses live on it): only its drawing stops.
+                var piece = t.gameObject;
+                if (!piece.name.StartsWith("World Tile", StringComparison.Ordinal))
+                {
+                    bool draw = t.enabled ? d < reach + ReachSlack : d < reach;
+                    if (t.enabled != draw) t.enabled = draw;
+                    if (draw) drawn++;
+                    continue;
+                }
+                bool on = piece.activeSelf ? d < reach + ReachSlack : d < reach;
+                if (piece.activeSelf != on) piece.SetActive(on);
                 if (on) drawn++;
             }
+            StreamThings(a, b);
             if (drawn != landDrawn) { landDrawn = drawn; Debug.Log($"[Ranch] land drawn: {drawn} of {land.Length} pieces"); }
         }
         int landDrawn = -1;
+
+        // Buildings, props and people of the wider world, by distance (B410). A building far away keeps nothing
+        // loaded but its shared model; a person far away is neither animated nor skinned.
+        const float ThingReach = 650f, ThingSlack = 120f, PersonReach = 260f, PersonSlack = 60f;
+        class Thing { public GameObject go; public Vector3 at; }
+        class Body { public Transform root; public Animator[] animators; public SkinnedMeshRenderer[] skins; public bool[] wasOn; public bool far; }
+        Thing[] things;
+        Body[] bodies;
+        float thingsAt;
+        int thingsOff = -1, horseRoster = -1;
+        RanchHorse[] horses;
+        bool[] farHorse;
+
+        void CollectThings()
+        {
+            var list = new System.Collections.Generic.List<Thing>();
+            var world = GameObject.Find("World");
+            var places = world != null ? world.transform.Find("Places") : null;
+            if (places != null)
+                foreach (Transform child in places)
+                {
+                    if (child.GetComponentInChildren<Animator>(true) != null) continue;        // people and animals look after themselves
+                    var rs = child.GetComponentsInChildren<Renderer>(true);
+                    if (rs.Length == 0) continue;                                             // markers and doors are found by name: they stay
+                    Bounds box = rs[0].bounds;
+                    for (int i = 1; i < rs.Length; i++) box.Encapsulate(rs[i].bounds);
+                    if (box.size.x > 500f || box.size.z > 500f) continue;                     // spread-out groups stay whole
+                    list.Add(new Thing { go = child.gameObject, at = box.center });
+                }
+            things = list.ToArray();
+            var folk = new System.Collections.Generic.List<Body>();
+            foreach (var mb in FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (mb == null || mb.GetType().FullName != "People.PersonWander") continue;
+                folk.Add(new Body
+                {
+                    root = mb.transform,
+                    animators = mb.GetComponentsInChildren<Animator>(true),
+                    skins = mb.GetComponentsInChildren<SkinnedMeshRenderer>(true),
+                });
+            }
+            bodies = folk.ToArray();
+            Debug.Log($"[Ranch] by distance: {things.Length} places, {bodies.Length} people");
+        }
+
+        void StreamThings(Vector3 a, Vector3 b)
+        {
+            if (Time.unscaledTime < thingsAt) return;
+            thingsAt = Time.unscaledTime + 1f;
+            if (things == null) CollectThings();
+            int off = 0;
+            foreach (var th in things)
+            {
+                if (th.go == null) continue;
+                float d = Mathf.Min(Flat(a, th.at), Flat(b, th.at));
+                bool on = th.go.activeSelf ? d < ThingReach + ThingSlack : d < ThingReach;
+                if (th.go.activeSelf != on) th.go.SetActive(on);
+                if (!on) off++;
+            }
+            foreach (var body in bodies)
+            {
+                if (body.root == null) continue;
+                float d = Mathf.Min(Flat(a, body.root.position), Flat(b, body.root.position));
+                bool far = body.far ? d > PersonReach : d > PersonReach + PersonSlack;
+                if (far == body.far) continue;
+                body.far = far;
+                if (far)
+                {
+                    // Remember what was showing: clothes a person does not wear are switched off on purpose.
+                    body.wasOn = new bool[body.skins.Length];
+                    for (int i = 0; i < body.skins.Length; i++)
+                        if (body.skins[i] != null) { body.wasOn[i] = body.skins[i].enabled; body.skins[i].enabled = false; }
+                    foreach (var an in body.animators) if (an != null) an.enabled = false;
+                }
+                else
+                {
+                    for (int i = 0; i < body.skins.Length; i++)
+                        if (body.skins[i] != null && body.wasOn != null && body.wasOn[i]) body.skins[i].enabled = true;
+                    foreach (var an in body.animators) if (an != null) an.enabled = true;
+                }
+            }
+            // A horse of yours left far behind (not in a herd, which sleeps by itself) stops where it stands, so
+            // it neither costs anything nor walks onto ground that is switched off.
+            if (horseRoster != RanchHorse.Roster || horses == null) { horseRoster = RanchHorse.Roster; horses = FindObjectsByType<RanchHorse>(FindObjectsInactive.Include, FindObjectsSortMode.None); farHorse = new bool[horses.Length]; for (int k = 0; k < horses.Length; k++) farHorse[k] = horses[k] != null && horses[k].herd == null && !horses[k].enabled; }
+            for (int i = 0; i < horses.Length; i++)
+            {
+                var h = horses[i];
+                if (h == null || h.herd != null || h.Ridden || h.Leader != null || h.Stabling) continue;
+                float d = Mathf.Min(Flat(a, h.transform.position), Flat(b, h.transform.position));
+                bool far = farHorse[i] ? d > 500f : d > 600f;
+                if (far == farHorse[i]) continue;
+                farHorse[i] = far;
+                h.SetDetail(!far, !far);
+            }
+            if (off != thingsOff) { thingsOff = off; Debug.Log($"[Ranch] places switched off: {off} of {things.Length}"); }
+        }
+
+        static float Flat(Vector3 p, Vector3 q)
+        {
+            float dx = p.x - q.x, dz = p.z - q.z;
+            return Mathf.Sqrt(dx * dx + dz * dz);
+        }
 
         // Distance on the ground from a point to a piece of land (0 over it).
         static float Gap(Vector3 p, Vector3 o, Vector3 size)
