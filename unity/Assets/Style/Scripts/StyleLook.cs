@@ -39,6 +39,7 @@ namespace Style
         const float HazeStart = 0.45f, HazeEnd = 0.85f;
         const float ReflectionGain = 0.55f;
         const float BumpGain = 0.45f, SmoothGain = 0.3f;
+        const float GroundBumpGain = 0.2f;                                        // the ground's photo relief no longer matches its drawn texture
 
         // A value some other script owns. Take() gives that script's latest value (or the remembered one when it has
         // not written since our own change); Put() notes what we wrote; Undo() gives the value to put back.
@@ -295,7 +296,7 @@ namespace Style
 
             var bloom = profile.Add<Bloom>(false);
             bloom.threshold.Override(0.92f);
-            bloom.intensity.Override(0.26f);
+            bloom.intensity.Override(0.16f);         // a light glow only: more reads as soft focus
             bloom.scatter.Override(0.7f);
 
             var vig = profile.Add<Vignette>(false);
@@ -358,7 +359,7 @@ namespace Style
                 if (!layers.ContainsKey(l))
                 {
                     layers[l] = l.normalScale;
-                    l.normalScale *= BumpGain;
+                    l.normalScale *= GroundBumpGain;
                 }
                 // Checked on every scan: the seasons put a layer's summer texture back when fall and winter end.
                 var copy = Painted(l.diffuseTexture);
