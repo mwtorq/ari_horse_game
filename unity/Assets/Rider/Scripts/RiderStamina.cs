@@ -14,9 +14,9 @@ namespace Rider
     public class RiderStamina : MonoBehaviour
     {
         /// <summary>Seconds of flat-out running from full, and seconds to refill standing still or walking.</summary>
-        public float runSeconds = 30f, restSeconds = 14f, walkRefillSeconds = 30f;
+        public float runSeconds = 120f, restSeconds = 8f, walkRefillSeconds = 15f;   // B431: "shouldn't need lots of energy to run"
         /// <summary>Below this you are winded: no running until stamina is back up to <see cref="recoverAt"/>.</summary>
-        public float recoverAt = 0.35f;
+        public float recoverAt = 0.2f;
         /// <summary>A full push of the stick without Run: a brisk walk, as a multiple of the walk speed.</summary>
         public float briskWalk = 1.12f;
 

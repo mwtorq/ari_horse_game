@@ -459,6 +459,27 @@ namespace Ranch
             return true;
         }
 
+        /// <summary>The station button's place while a horse's buttons fill the action column: left of the bottom one.</summary>
+        Rect StationSideRect()
+        {
+            Rect r = ActionRect(0);
+            r.x -= r.width + r.height * 0.25f;
+            return r;
+        }
+
+        void DrawStation(Rect at)
+        {
+            GUI.enabled = Time.time >= busyUntil;
+            bool full = hay + grain >= CarryMax;
+            string what = nearStation.kind == RanchStation.Kind.Hay ? (full ? "Hands full" : hay > 0 ? "Take hay (" + hay + "/" + CarryMax + ")" : "Take hay")
+                : nearStation.kind == RanchStation.Kind.Wash ? "Wash rack"
+                : nearStation.kind == RanchStation.Kind.Grain ? (full ? "Hands full" : grain > 0 ? "Take grain (" + grain + "/" + CarryMax + ")" : "Take grain")
+                : "Pump water";
+            bool feedStation = nearStation.kind == RanchStation.Kind.Hay || nearStation.kind == RanchStation.Kind.Grain;
+            if (GUI.Button(at, what, buttonStyle) && !(feedStation && full)) UseStation(nearStation);
+            GUI.enabled = true;
+        }
+
         Rect ActionRect(int slot)
         {
             float h = Mathf.Max(44f, Screen.height * 0.12f);
@@ -479,6 +500,7 @@ namespace Ranch
             if (show != null && show.Over(gui)) return true;
             if (race != null && race.Over(gui)) return true;
             if (mount == null && nearHorse == null && nearStation == null && leading == null) return false;
+            if (mount == null && nearHorse != null && nearStation != null && StationSideRect().Contains(gui)) return true;
             for (int i = 0; i < 5; i++) if (ActionRect(i).Contains(gui)) return true;
             return false;
         }
@@ -916,6 +938,10 @@ namespace Ranch
             // A horse on the lead: the button stays up wherever you walk.
             if (leading != null && leading.Leader != transform) leading = null;       // the rope slipped
             if (leading != null && mount == null && GUI.Button(ActionRect(4), "Let go", buttonStyle)) LetGo();
+            // The pump, hay and grain stand beside the stalls and the trough, so a horse is often within reach
+            // too. Its buttons used to take the station's place, and the pump could not be worked (B414). With
+            // both in reach the station's button sits beside the horse's.
+            if (mount == null && nearHorse != null && nearStation != null) DrawStation(StationSideRect());
             if (mount != null)
             {
                 // In the barn the Jump button becomes the stall button: the horse walks itself in (B411).
@@ -1066,18 +1092,7 @@ namespace Ranch
                     Did("treat");
                 }
             }
-            else if (nearStation != null)
-            {
-                GUI.enabled = Time.time >= busyUntil;
-                bool full = hay + grain >= CarryMax;
-                string what = nearStation.kind == RanchStation.Kind.Hay ? (full ? "Hands full" : hay > 0 ? "Take hay (" + hay + "/" + CarryMax + ")" : "Take hay")
-                    : nearStation.kind == RanchStation.Kind.Wash ? "Wash rack"
-                    : nearStation.kind == RanchStation.Kind.Grain ? (full ? "Hands full" : grain > 0 ? "Take grain (" + grain + "/" + CarryMax + ")" : "Take grain")
-                    : "Pump water";
-                bool feedStation = nearStation.kind == RanchStation.Kind.Hay || nearStation.kind == RanchStation.Kind.Grain;
-                if (GUI.Button(ActionRect(0), what, buttonStyle) && !(feedStation && full)) UseStation(nearStation);
-                GUI.enabled = true;
-            }
+            else if (nearStation != null) DrawStation(ActionRect(0));
             // Riding: the horse panel shows only when a need runs low; beside a horse on foot it shows in full (B324).
             if (mount == null || NeedsLow(mount)) DrawNeeds(mount != null ? mount : nearHorse, mount != null);
 

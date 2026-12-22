@@ -238,7 +238,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - **Fed, Water and Coat** levels for each horse that run down over time (hunger empties in about 36 real minutes at rest, thirst in 30, coat in 96) and faster with work. A hungry or thirsty horse won't gallop.
 - **Hay and grain:** take hay from the bales or grain from the feed barrels (carry up to five in all), then Feed hay or Feed grain. Grain fills more.
 - **Feed boosts** from Mary's Treats: sweet feed and electrolytes for a horse that works hard.
-- **Water:** the hand pump fills the trough, and horses drink by themselves. A **hose** on a reel at the barn's back wall reaches the trough and the stall buckets.
+- **Water:** the hand pump fills the trough, and horses drink by themselves. The pump button stays up when a horse is standing next to you. A full horse's water lasts about two and a half game days at rest. A **hose** on a reel at the barn's back wall reaches the trough and the stall buckets.
 - **Brushing** to clean a coat.
 - **Mucking out:** stalls get dirtier each day (droppings and a wet patch show, and a filthy stall dulls the coat). Push the wheelbarrow, muck out up to three stalls, then empty it on the manure heap.
 - **Lead a horse on foot:** it walks behind you and trots to keep up. Let go in a stall to stall it, or turn it out to graze.
@@ -246,7 +246,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - **Hire stablehands** in town: Danny feeds and waters (20 coins a day), Joe grooms (15), Addie trains speed (30) and Caroline trains jumping (30). A hired hand moves to the ranch, tends your horses through the day and is paid each morning. Each hand's work ethic and calmness show beside Hire, and the trainers also raise turning (Addie) and obedience (Caroline).
 
 ### Rider
-- **Walking and running** on foot: the stick walks (a full push is a brisk walk), and the **Run** button beside the action buttons runs. Running uses stamina, about 30 seconds flat out (the bar sits under the Run button); walking never does, and walking or standing refills it. Standing still ends the run. Empty, you are out of breath and can only walk.
+- **Walking and running** on foot: the stick walks (a full push is a brisk walk), and the **Run** button beside the action buttons runs. Running uses stamina, about 2 minutes flat out (the bar sits under the Run button); walking never does, and walking or standing refills it. Standing still ends the run. Empty, you are out of breath and can only walk.
 - **Clothes at Ray's Clothing:** everyday clothes (flannel shirt, tees, cable sweater, jeans) and show clothes (show coats, dressage coat, show shirts, breeches, paddock boots). Wear a piece at once, or mark show pieces "For shows" to change into your show outfit when a round starts.
 
 ### Coins, levels and the town economy
