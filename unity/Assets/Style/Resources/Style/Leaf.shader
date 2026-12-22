@@ -18,6 +18,7 @@ Shader "Style/Leaf"
         _Glow ("Back light glow", Range(0, 2)) = 0.5
         _ShadowSoft ("Shadow strength inside the crown", Range(0, 1)) = 0.6
         _Puff ("Push leaves outward (m)", Range(0, 0.5)) = 0.14
+        _Flat ("Even shade (1 for the solid crown core)", Range(0, 1)) = 0
     }
     SubShader
     {
@@ -40,6 +41,7 @@ Shader "Style/Leaf"
             half _Glow;
             half _ShadowSoft;
             half _Puff;
+            half _Flat;
         CBUFFER_END
 
         // Leaf clusters sit a little further out along their rounded normals, so each mass reads fuller.
@@ -107,14 +109,15 @@ Shader "Style/Leaf"
                 UNITY_SETUP_INSTANCE_ID(i);
                 half3 albedo = LeafSample(i.uv).rgb * _BaseColor.rgb;
                 // The mesh normals are the rounded normals of each leaf mass, the same on both faces of a card.
-                half3 N = normalize(i.normalWS);
+                // The solid core of a crown is lit evenly as leaf shade (its own facets would show otherwise).
+                half3 N = normalize(lerp(normalize(i.normalWS), half3(0.0h, -1.0h, 0.0h), _Flat));
                 float3 V = normalize(_WorldSpaceCameraPos - i.positionWS);
 
                 float4 shadowCoord = TransformWorldToShadowCoord(i.positionWS);
                 Light sun = GetMainLight(shadowCoord, i.positionWS, half4(1, 1, 1, 1));
                 half ndl = dot(N, sun.direction);
                 half wrap = saturate((ndl + _Wrap) / (1.0h + _Wrap));
-                half shade = lerp(1.0h, sun.shadowAttenuation, _ShadowSoft);
+                half shade = lerp(1.0h, sun.shadowAttenuation, _ShadowSoft * (1.0h - _Flat));
 
                 half up = saturate(N.y * 0.5h + 0.5h);
                 half3 tint = lerp(_ShadeTint.rgb, _TopTint.rgb, up * up * (3.0h - 2.0h * up));
@@ -122,7 +125,7 @@ Shader "Style/Leaf"
                 half3 lit = albedo * tint * (sun.color * (wrap * shade) + ambient);
 
                 // Sun shining through the leaves toward the eye.
-                half through = pow(saturate(dot(V, -sun.direction)), 3.0h) * saturate(0.6h - ndl * 0.6h);
+                half through = pow(saturate(dot(V, -sun.direction)), 3.0h) * saturate(0.6h - ndl * 0.6h) * (1.0h - _Flat);
                 lit += albedo * half3(1.0h, 1.05h, 0.55h) * sun.color * (through * _Glow * shade);
 
                 lit = MixFog(lit, i.fogFactor);
