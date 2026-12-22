@@ -73,13 +73,17 @@ namespace Style
 
         static Color F(float v) => new Color(v, 0f, 0f, 1f);
 
-        class MatKeep { public float bump, smooth; public bool hasBump, hasSmooth; public Texture map, paintedMap; }
+        class MatKeep { public float bump, smooth; public bool hasBump, hasSmooth; public Texture map, paintedMap; public Color color; public bool tinted; }
 
         static readonly Dictionary<Material, MatKeep> mats = new Dictionary<Material, MatKeep>();
         static readonly Dictionary<TerrainLayer, float> layers = new Dictionary<TerrainLayer, float>();
         static readonly Dictionary<TerrainLayer, Texture2D> layerMaps = new Dictionary<TerrainLayer, Texture2D>();
         static readonly Dictionary<string, Texture2D> painted = new Dictionary<string, Texture2D>();
         static readonly int BaseMap = Shader.PropertyToID("_BaseMap");
+        static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+        // The solid core inside each tree crown is nearly black, which reads as holes of black shade between the
+        // leaves; with the style on it becomes a deep leaf green.
+        static readonly Color CoreGain = new Color(2.6f, 2.5f, 2.4f, 1f);
         static readonly int BumpScale = Shader.PropertyToID("_BumpScale");
         static readonly int Smoothness = Shader.PropertyToID("_Smoothness");
         static readonly int Exposure = Shader.PropertyToID("_Exposure");
@@ -189,6 +193,7 @@ namespace Style
                 if (kv.Value.hasBump) kv.Key.SetFloat(BumpScale, kv.Value.bump);
                 if (kv.Value.hasSmooth) kv.Key.SetFloat(Smoothness, kv.Value.smooth);
                 if (kv.Value.paintedMap != null && kv.Key.GetTexture(BaseMap) == kv.Value.paintedMap) kv.Key.SetTexture(BaseMap, kv.Value.map);
+                if (kv.Value.tinted) kv.Key.SetColor(BaseColor, kv.Value.color);
             }
             mats.Clear();
             foreach (var kv in layers)
@@ -350,6 +355,12 @@ namespace Style
                     var map = m.GetTexture(BaseMap);
                     var copy = Painted(map);
                     if (copy != null && copy != map) { keep.map = map; keep.paintedMap = copy; m.SetTexture(BaseMap, copy); }
+                }
+                if (m.name.StartsWith("canopy_core") && m.HasProperty(BaseColor))
+                {
+                    keep.color = m.GetColor(BaseColor);
+                    keep.tinted = true;
+                    m.SetColor(BaseColor, keep.color * CoreGain);
                 }
                 mats[m] = keep;
             }

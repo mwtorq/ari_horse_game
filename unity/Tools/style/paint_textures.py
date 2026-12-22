@@ -9,7 +9,8 @@ and changes only what makes it look gritty and dull:
   edges     sharpened, so the detail reads crisper than the source, never softer;
   color     richer (more saturation) with a little more local contrast.
 
-Every copy keeps its layout, tiling and average color, so it drops onto the same models and ground. Alpha is
+Every copy keeps its layout and tiling, and (except the grass ground, see GRASS_TONE) its average color, so it
+drops onto the same models and ground. Alpha is
 copied untouched: the ground textures carry their smoothness there and it must stay low (see B189).
 
 Copies go to Assets/Style/Resources/Style/Tex/ under the same file name; Style.StyleLook swaps them in by name
@@ -23,6 +24,10 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 SIZE = 1024
+
+# Grass ground is also made lighter and greener: bare ground past the reach of the grass blades (far hills) was a
+# dull dark olive next to the bright blades near the camera.
+GRASS_TONE = (1.10, 1.30, 0.98)
 
 # file (under Assets/), median radius (0 = none), sharpen percent, saturation gain, local contrast gain
 JOBS = [
@@ -106,7 +111,10 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
     a = np.asarray(out, np.float32) / 255.0
     a = mean_before + (a - mean_before) * contrast
     a = saturate(a, sat)
-    return finish(a, mean_before, alpha, os.path.join(out_dir, os.path.basename(path)))
+    name = os.path.basename(path)
+    grass = any(k in name for k in ("terrain_grass", "terrain_dry", "world_grass", "world_meadow"))
+    target = np.clip(mean_before * np.array(GRASS_TONE, np.float32), 0, 1) if grass else mean_before
+    return finish(a, target, alpha, os.path.join(out_dir, name))
 
 
 if __name__ == "__main__":
