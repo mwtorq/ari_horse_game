@@ -17,7 +17,7 @@ Shader "Style/Leaf"
         _ShadeTint ("Underside tint", Color) = (0.74, 0.92, 0.84, 1)
         _Glow ("Back light glow", Range(0, 2)) = 0.5
         _ShadowSoft ("Shadow strength inside the crown", Range(0, 1)) = 0.6
-        _Puff ("Push leaves outward (m)", Range(0, 0.5)) = 0.14
+        _Puff ("Push leaves outward (m)", Range(-0.5, 0.5)) = 0.14
         _Flat ("Even shade (1 for the solid crown core)", Range(0, 1)) = 0
     }
     SubShader

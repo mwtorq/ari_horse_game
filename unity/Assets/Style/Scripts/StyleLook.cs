@@ -88,6 +88,7 @@ namespace Style
         // shade stays green. A lower cut-out keeps more of each leaf cluster, so crowns read fuller.
         static readonly string[] LeafWords = { "leaf_cards", "leaf_autumn", "bloom_cards", "needle_cards" };
         const float LeafCutoffGain = 0.72f;
+        const float CorePull = -0.22f;
         static readonly int Cutoff = Shader.PropertyToID("_Cutoff");
         static readonly int LeafFlat = Shader.PropertyToID("_Flat"), LeafPuff = Shader.PropertyToID("_Puff");
         static Shader leafShader;
@@ -108,7 +109,7 @@ namespace Style
         // The solid core inside each tree crown is nearly black, which reads as holes of black shade between the
         // leaves; with the style on it becomes an even tone of leaf shade (the leaf shader with _Flat 1; lit by
         // its own facets it showed from below as a hard shape, in the stills of runs 50988710292 to 50998704185).
-        static readonly Color CoreGain = new Color(3.4f, 3.6f, 3.3f, 1f);
+        static readonly Color CoreGain = new Color(7.0f, 7.4f, 6.2f, 1f);
         // The sea: clear turquoise shallows over a brighter blue (World/Water's own colors are darker and grayer).
         static readonly Color SeaShallow = new Color(0.16f, 0.80f, 0.78f, 1f), SeaDeep = new Color(0.04f, 0.34f, 0.66f, 1f);
         static readonly int Shallow = Shader.PropertyToID("_Shallow"), Deep = Shader.PropertyToID("_Deep");
@@ -491,7 +492,7 @@ namespace Style
                         m.shader = leafShader;
                         m.renderQueue = keep.queue;
                         m.SetFloat(LeafFlat, 1f);
-                        m.SetFloat(LeafPuff, 0f);
+                        m.SetFloat(LeafPuff, CorePull);           // drawn in a little, to sit behind the leaves
                     }
                     keep.color = m.GetColor(BaseColor);
                     keep.tinted = true;
