@@ -123,6 +123,8 @@ Each named person has a favor for you every day. Townsfolk, children and city cr
 ### The look
 Realism is the hard bar. The goal is a believable American countryside with real-proportioned horses and people, matte dry turf, hinged stall gates on posts and a rider who sits astride. It must never look blocky, voxel, bubbly or chibi. The look is judged against the concept art in [`media/`](media/), above all the "farm fifteen years ago" frame. Every model, texture and sound is free (CC0, CC BY or MIT) and credited in [`unity/THIRD_PARTY_NOTICES.md`](unity/THIRD_PARTY_NOTICES.md).
 
+A brighter, more painted style is being tried as a prototype (B440 to B448, a prototype still being tuned): a "Style" switch on the three-dot list flips between the current look and one with warmer sun, cool soft shade, deeper greens and sky blues, a blue distance haze and cleaner, richer ground, barn and town textures, softer and fuller tree crowns, and a turquoise sea with surf at the shore. Horse and people models stay as they are; they only take the softer light.
+
 ### The full design and how much is built
 The game's scope is the 42-point design in [`docs/game-design-42.md`](docs/game-design-42.md) plus the request backlog. This is where each point stands:
 
@@ -174,7 +176,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - **Autosave** every 10 seconds and when the app is paused: your spot in the world, coins, XP, gems, items, horses and their needs, stalls, troughs, repairs, crops, clothes and map progress, all per profile.
 - **Crash marker:** if the app closed unexpectedly, the next launch shows the last step it reached, with memory figures, to help find iPad crashes. On 3 GB devices the game also clears out unused memory whenever its footprint climbs. There, land, buildings and people far from you are switched off and come back as you approach.
 - **Memory tiers** for smaller devices: on iPads and phones with 3 to 4 GB of memory the game lowers render scale, texture size, shadows, grass and draw distance so it stays open (sized for a 9th-gen iPad). On 3 GB devices only the land within about 1 km is drawn, and the game reads how much memory iOS still allows it and cuts texture size, shadows and render size in steps before iOS would close it. The crash line carries those iOS figures.
-- **Fewer words on screen:** a three-dot button (top right) holds Map, Tasks, Call horse and the look setting; coins and gems are icons with numbers.
+- **Fewer words on screen:** a three-dot button (top right) holds Map, Tasks, Call horse and the look setting; coins and gems are icons with numbers. The words size and place themselves from the screen's size, shape and safe area: on a narrow screen (an iPad window, split view or portrait) text shrinks, and the status lines (ranch repairs, an open championship, the clock, coins) stack one under another instead of sharing a row, so nothing overlaps or is cut off.
 
 ### Character creator
 - Runs at the start of every new game and new profile, and later from **Menu > Change look**.
@@ -296,6 +298,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - Realism work on gaits, jumping and horse faces, a raised-leg piaffe, and a richer sea city.
 - Cloud accounts and saves across devices (scaffold in `accounts-api/`, parked).
 - Buying saddles, bridles, jumps and barrels in the shops.
+- A brighter, more painted graphics style, as a prototype with a Style switch (B440 to B447).
 
 The full design checklist is [`docs/game-design-42.md`](docs/game-design-42.md), and every request and bug, with its status, is in [`docs/request-backlog.md`](docs/request-backlog.md).
 

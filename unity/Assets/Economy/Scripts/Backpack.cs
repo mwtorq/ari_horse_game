@@ -132,7 +132,7 @@ namespace Economy
         {
             if (!Visible) return;
             Styles();
-            int u = Mathf.Max(12, Screen.height / 34);
+            int u = Mathf.Max(12, Ranch.RanchHud.FontBase / 34);
             label.fontSize = u; small.fontSize = Mathf.RoundToInt(u * 0.85f);
             title.fontSize = Mathf.RoundToInt(u * 1.25f); button.fontSize = Mathf.RoundToInt(u * 1.0f);
 

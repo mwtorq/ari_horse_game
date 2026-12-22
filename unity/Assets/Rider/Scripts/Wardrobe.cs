@@ -195,7 +195,7 @@ namespace Rider
                 title = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
                 button = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
             }
-            int u = Mathf.Max(13, Screen.height / 32);
+            int u = Mathf.Max(13, Ranch.RanchHud.FontBase / 32);
             label.fontSize = u; title.fontSize = Mathf.RoundToInt(u * 1.2f); button.fontSize = u;
             GUI.depth = -20;
 

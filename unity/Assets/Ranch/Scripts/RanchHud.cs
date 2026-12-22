@@ -21,6 +21,56 @@ namespace Ranch
 
         /// <summary>Set while the horse panel is on screen; the repairs line gives it the top-left spot.</summary>
         public static float HorsePanelUntil;
+        /// <summary>Where the horse panel ends on screen, while it is up: status lines start below it.</summary>
+        public static float HorsePanelBottom;
+
+        /// <summary>The height that text sizes are worked out from (B416). On a wide screen it is the screen
+        /// height, as before. On a narrow one (an iPad window, a split view, portrait) it follows the width
+        /// instead, so words that were sized for a wide phone do not run into each other.</summary>
+        public static int FontBase => Mathf.Max(240, Mathf.Min(Screen.height, Mathf.RoundToInt(Screen.width * 0.62f)));
+
+        /// <summary>True when the screen is too narrow for the clock and the coins to share the top row.</summary>
+        public static bool Narrow => Screen.width < Screen.height * 1.15f;
+
+        // Status lines (ranch repairs, an open championship, and on a narrow screen the clock and the coins)
+        // are stacked: each asks for the next free row, as tall as its own wrapped text, so no two share a
+        // place and none is cut off, whatever the size or shape of the screen. The stack starts again for
+        // every pass over the screen.
+        static int rowFrame = -1;
+        static EventType rowEvent;
+        static float rowY;
+        static readonly GUIContent rowText = new GUIContent();
+
+        static void StartRows()
+        {
+            var ev = Event.current != null ? Event.current.type : EventType.Repaint;
+            if (Time.frameCount == rowFrame && ev == rowEvent) return;
+            rowFrame = Time.frameCount;
+            rowEvent = ev;
+            rowY = Time.unscaledTime < HorsePanelUntil ? Mathf.Max(TopLeftY, HorsePanelBottom + H * 0.15f) : TopLeftY;
+        }
+
+        /// <summary>The next free status row, as tall as this text needs when wrapped to the screen's width.</summary>
+        public static Rect Row(string text, GUIStyle style)
+        {
+            float x = TopLeftX, w = Mathf.Max(80f, Screen.safeArea.xMax - H * 0.5f - x);
+            rowText.text = text;
+            bool wrap = style.wordWrap;
+            style.wordWrap = true;
+            float h = style.CalcHeight(rowText, w);
+            style.wordWrap = wrap;
+            return Row(h);
+        }
+
+        /// <summary>The next free status row of a given height, across the screen.</summary>
+        public static Rect Row(float height)
+        {
+            StartRows();
+            float x = TopLeftX, w = Mathf.Max(80f, Screen.safeArea.xMax - H * 0.5f - x);
+            var r = new Rect(x, rowY, w, height);
+            rowY += height + 2f;
+            return r;
+        }
 
         /// <summary>The three-dot button, top right.</summary>
         public static Rect MenuRect()

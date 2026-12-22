@@ -118,7 +118,7 @@ namespace Rider
             shown = Mathf.MoveTowards(shown, Stamina >= 0.999f && !RunOn ? 0f : 1f, Time.deltaTime * 2f);
             if (shown <= 0.01f && Time.time >= noteUntil) return;
             if (label == null) label = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.LowerCenter, fontStyle = FontStyle.Bold, wordWrap = false };
-            label.fontSize = Mathf.Max(12, Screen.height / 40);
+            label.fontSize = Mathf.Max(12, Ranch.RanchHud.FontBase / 40);
             var bar = new Rect(r.x, r.yMax + 2f, r.width, Mathf.Max(5f, r.height * 0.1f));
             GUI.color = new Color(0f, 0f, 0f, 0.45f * shown);
             GUI.DrawTexture(new Rect(bar.x - 1f, bar.y - 1f, bar.width + 2f, bar.height + 2f), Texture2D.whiteTexture);

@@ -109,7 +109,7 @@ namespace Economy
                 note = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
                 button = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter, wordWrap = true };
             }
-            int u = Mathf.Max(12, Screen.height / 34);
+            int u = Mathf.Max(12, Ranch.RanchHud.FontBase / 34);
             label.fontSize = u; small.fontSize = Mathf.RoundToInt(u * 0.85f); note.fontSize = Mathf.RoundToInt(u * 1.1f);
             title.fontSize = Mathf.RoundToInt(u * 1.25f); button.fontSize = Mathf.RoundToInt(u * 1.0f);
 

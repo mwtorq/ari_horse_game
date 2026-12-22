@@ -139,7 +139,7 @@ namespace Ranch
                 title = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
                 button = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
             }
-            int u = Mathf.Max(13, Screen.height / 30);
+            int u = Mathf.Max(13, Ranch.RanchHud.FontBase / 30);
             label.fontSize = u; title.fontSize = Mathf.RoundToInt(u * 1.25f); button.fontSize = Mathf.RoundToInt(u * 1.1f);
 
             // Coins, gems and level, top center: a coin and a gem drawn as icons with their numbers (B324). The XP
@@ -147,7 +147,7 @@ namespace Ranch
             int level = RanchWallet.Level;
             string xpLine = level >= RanchWallet.MaxLevel ? $"Level {level}" : $"Level {level}   XP {RanchWallet.Xp - RanchWallet.XpFor(level)}/{RanchWallet.XpFor(level + 1) - RanchWallet.XpFor(level)}";
             {
-                float ih = u * 1.25f, gap = u * 0.45f, hy0 = Screen.height * 0.012f + u * 0.2f;
+                float ih = u * 1.25f, gap = u * 0.45f, hy0 = RanchHud.Narrow ? RanchHud.Row(ih).y : Screen.height * 0.012f + u * 0.2f;
                 bool hasGems = RanchWallet.Gems > 0;
                 string coinText = RanchWallet.Coins.ToString(), gemText = RanchWallet.Gems.ToString(), lv = "Lv " + level;
                 if (topStyle == null) topStyle = new GUIStyle(title) { alignment = TextAnchor.MiddleLeft };
@@ -182,7 +182,7 @@ namespace Ranch
                 GUI.color = new Color(1f, 1f, 1f, 0.92f);
                 if (listStyle == null) listStyle = new GUIStyle(button);
                 var menuButton = listStyle;
-                menuButton.fontSize = Mathf.Max(12, Screen.height / 38);
+                menuButton.fontSize = Mathf.Max(12, Ranch.RanchHud.FontBase / 38);
                 if (RanchHud.MenuOpen && GUI.Button(TasksButtonRect(), $"Tasks {done}/{today.Length}", menuButton)) { tasksOpen = true; RanchHud.MenuOpen = false; }
                 GUI.color = Color.white;
                 if (tasksOpen)

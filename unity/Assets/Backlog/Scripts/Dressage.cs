@@ -188,7 +188,7 @@ namespace Backlog
         {
             if (!Active) return;
             if (button == null) button = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter, wordWrap = true };
-            button.fontSize = Mathf.RoundToInt(Mathf.Max(13, Screen.height / 30) * 1.05f);
+            button.fontSize = Mathf.RoundToInt(Mathf.Max(13, Ranch.RanchHud.FontBase / 30) * 1.05f);
             Color idle = new Color(1f, 1f, 1f, 0.9f), lit = new Color(0.7f, 0.9f, 1f, 1f);
 
             GUI.color = on ? lit : idle;
@@ -213,7 +213,7 @@ namespace Backlog
             if (Time.time < saidUntil && said.Length > 0)
             {
                 if (note == null) note = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
-                note.fontSize = Mathf.Max(16, Screen.height / 26);
+                note.fontSize = Mathf.Max(16, Ranch.RanchHud.FontBase / 26);
                 var r = new Rect(Screen.width * 0.25f, Screen.height * 0.22f, Screen.width * 0.5f, H * 1.2f);
                 GUI.color = new Color(0f, 0f, 0f, 0.55f);
                 GUI.DrawTexture(r, Texture2D.whiteTexture);

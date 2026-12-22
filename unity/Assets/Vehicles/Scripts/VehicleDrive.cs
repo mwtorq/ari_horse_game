@@ -394,7 +394,7 @@ namespace Vehicles
                 btn = new GUIStyle(GUI.skin.button) { fontStyle = FontStyle.Bold };
                 note = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter };
             }
-            btn.fontSize = Mathf.Max(15, (int)(Screen.height / 30f));
+            btn.fontSize = Mathf.Max(15, (int)(Ranch.RanchHud.FontBase / 30f));
             var r = ButtonRect();
             if (Driving)
             {

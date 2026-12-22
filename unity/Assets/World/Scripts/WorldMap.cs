@@ -352,7 +352,7 @@ namespace World
             }
             if (!IsOpen && toast != null && Time.unscaledTime < toastUntil)
             {
-                float tu = Mathf.Max(14f, Screen.height / 26f);
+                float tu = Mathf.Max(14f, Ranch.RanchHud.FontBase / 26f);
                 var ts = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true, fontSize = Mathf.RoundToInt(tu * 0.85f) };
                 var tr = new Rect(Screen.width * 0.14f, Screen.height * 0.2f, Screen.width * 0.72f, tu * 2.6f);
                 GUI.color = new Color(0.05f, 0.07f, 0.06f, 0.72f);

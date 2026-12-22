@@ -226,7 +226,7 @@ namespace Ranch
                 title = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
                 button = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
             }
-            int u = Mathf.Max(13, Screen.height / 30);
+            int u = Mathf.Max(13, Ranch.RanchHud.FontBase / 30);
             title.fontSize = Mathf.RoundToInt(u * 1.25f); button.fontSize = Mathf.RoundToInt(u * 1.1f);
 
             if (Event.current.type == EventType.Repaint) tightHeld = false;

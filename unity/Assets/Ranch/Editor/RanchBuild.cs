@@ -58,6 +58,20 @@ namespace Ranch.EditorTools
                 Debug.LogWarning("[Ranch] screenshot failed: " + e);
             }
 
+            // Bright style prototype (B440, unity/Assets/Style): its sky material and before/after stills, by
+            // reflection so the build works without that folder. It leaves the scene and materials as they were.
+            try
+            {
+                Type styleShots = null;
+                foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
+                {
+                    styleShots = asm.GetType("Style.EditorTools.StyleShots");
+                    if (styleShots != null) break;
+                }
+                styleShots?.GetMethod("Run")?.Invoke(null, new object[] { scene, Path.GetDirectoryName(Path.GetFullPath(shot)), (Action<Camera, string>)((cam, path) => Render(cam, path, 1600, 900)) });
+            }
+            catch (Exception e) { Debug.LogWarning("[Style] skipped: " + e); }
+
             MemoryReport();
 
             ConfigurePlayer();
