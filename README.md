@@ -238,7 +238,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - **Fed, Water and Coat** levels for each horse that run down over time (hunger empties in about 36 real minutes at rest, thirst in 30, coat in 96) and faster with work. A hungry or thirsty horse won't gallop.
 - **Hay and grain:** take hay from the bales or grain from the feed barrels (carry up to five in all), then Feed hay or Feed grain. Grain fills more.
 - **Feed boosts** from Mary's Treats: sweet feed and electrolytes for a horse that works hard.
-- **Water:** the hand pump fills the trough, and horses drink by themselves. A **hose** on a reel at the barn's back wall reaches the trough and the stall buckets.
+- **Water:** the hand pump fills the trough, and horses drink by themselves. The pump button stays up when a horse is standing next to you. A full horse's water lasts about two and a half game days at rest. A **hose** on a reel at the barn's back wall reaches the trough and the stall buckets.
 - **Brushing** to clean a coat.
 - **Mucking out:** stalls get dirtier each day (droppings and a wet patch show, and a filthy stall dulls the coat). Push the wheelbarrow, muck out up to three stalls, then empty it on the manure heap.
 - **Lead a horse on foot:** it walks behind you and trots to keep up. Let go in a stall to stall it, or turn it out to graze.
