@@ -84,7 +84,8 @@ Shader "Style/Water"
                 float2 xz = i.positionWS.xz * _Tiling;
                 half3 n1 = Ripple(xz + float2(t, t * 0.6));
                 half3 n2 = Ripple(xz * 2.3 + float2(-t * 0.8, t * 1.1));
-                half3 nt = normalize(half3(n1.xy + n2.xy, n1.z * n2.z));
+                // gentler ripples than World/Water: a calm, clear sea rather than a choppy dark one
+                half3 nt = normalize(half3((n1.xy + n2.xy) * 0.4h, n1.z * n2.z));
 
                 float3 toCam = _WorldSpaceCameraPos - i.positionWS;
                 float dist = length(toCam);
@@ -96,7 +97,9 @@ Shader "Style/Water"
                 Light sun = GetMainLight();
                 half ndv = saturate(dot(N, V));
                 half fres = 0.03h + 0.97h * pow(1.0h - ndv, 5.0h);
-                half3 refl = GlossyEnvironmentReflection(reflect(-V, N), 0.08h, 1.0h);
+                float3 R = reflect(-V, N);
+                R.y = max(R.y, 0.08);                         // never mirror the dark below the horizon
+                half3 refl = GlossyEnvironmentReflection(normalize(R), 0.08h, 1.0h);
                 half3 ambient = SampleSH(float3(0, 1, 0));
                 half3 lightIn = ambient + sun.color * saturate(sun.direction.y) * 0.6h;
                 half3 body = lerp(_Shallow.rgb, _Deep.rgb, saturate(depth / 16.0)) * lightIn;
@@ -109,9 +112,10 @@ Shader "Style/Water"
                 col = lerp(col, half3(0.72h, 0.95h, 0.90h) * lightIn, shore * 0.45h);
                 // surf: crests that roll in toward the shore, broken up by the ripples, and a lace at the waterline
                 half noise = saturate(0.5h + (n1.x + n2.y) * 0.9h);
+                // (n1 and n2 are the raw ripple samples, so the foam keeps its broken edge)
                 half crest = sin(depth * 5.2 + _Time.y * 0.9 + noise * 1.6);
-                half surf = smoothstep(0.62h, 0.96h, crest) * saturate(1.0h - depth / 2.4) * saturate(depth * 4.0);
-                half lace = (1.0h - saturate(depth / 0.3)) * (0.55h + noise * 0.6h);
+                half surf = smoothstep(0.45h, 0.92h, crest) * saturate(1.0h - depth / 3.5) * saturate(depth * 4.0);
+                half lace = (1.0h - saturate(depth / 0.6)) * (0.7h + noise * 0.6h);
                 half foam = saturate(surf * (0.5h + noise * 0.7h) + lace) * _Surf * (1.0h - flat);
                 col = lerp(col, _Foam.rgb * (ambient + sun.color * saturate(sun.direction.y) * 0.8h), foam);
                 half alpha = saturate(0.45h + depth / 3.0h);

@@ -478,6 +478,17 @@ namespace Style
                 }
                 else if ((m.name.StartsWith("canopy_core") || m.name.StartsWith("pine_core")) && m.HasProperty(BaseColor))
                 {
+                    // The solid core also takes the leaf shader, so where it shows from below it is lit like the
+                    // leaves round it rather than as a hard faceted shape.
+                    if (!leafLooked) { leafShader = Resources.Load<Shader>("Style/Leaf"); leafLooked = true; }
+                    if (leafShader != null && leafShader.isSupported && m.HasProperty(Cutoff))
+                    {
+                        keep.shader = m.shader;
+                        keep.queue = m.renderQueue;
+                        keep.cutoff = m.GetFloat(Cutoff);
+                        m.shader = leafShader;
+                        m.renderQueue = keep.queue;
+                    }
                     keep.color = m.GetColor(BaseColor);
                     keep.tinted = true;
                     m.SetColor(BaseColor, keep.color * CoreGain);

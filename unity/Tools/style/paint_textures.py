@@ -30,7 +30,7 @@ SIZE = 1024
 GRASS_TONE = (1.10, 1.30, 0.98)
 # Paths and sand are made lighter and warmer: a clean sandy track instead of dark brown dirt.
 PATH_TONE = (1.20, 1.08, 0.98)
-SAND_TONE = (1.05, 1.03, 0.98)
+SAND_TONE = (0.97, 0.94, 0.86)
 
 # file (under Assets/), median radius (0 = none), sharpen percent, saturation gain, local contrast gain
 JOBS = [
