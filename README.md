@@ -123,7 +123,7 @@ Each named person has a favor for you every day. Townsfolk, children and city cr
 ### The look
 Realism is the hard bar. The goal is a believable American countryside with real-proportioned horses and people, matte dry turf, hinged stall gates on posts and a rider who sits astride. It must never look blocky, voxel, bubbly or chibi. The look is judged against the concept art in [`media/`](media/), above all the "farm fifteen years ago" frame. Every model, texture and sound is free (CC0, CC BY or MIT) and credited in [`unity/THIRD_PARTY_NOTICES.md`](unity/THIRD_PARTY_NOTICES.md).
 
-A brighter, more painted style is being tried as a prototype (*in progress*, B440 to B446, not in the dev download yet): a "Style" switch on the three-dot list flips between the current look and one with warmer sun, cool soft shade, deeper greens and sky blues, a blue distance haze and cleaner, richer ground, barn and town textures, softer and fuller tree crowns, and a turquoise sea with surf at the shore. Horse and people models stay as they are; they only take the softer light.
+A brighter, more painted style is being tried as a prototype (*in progress*, B440 to B447, not in the dev download yet): a "Style" switch on the three-dot list flips between the current look and one with warmer sun, cool soft shade, deeper greens and sky blues, a blue distance haze and cleaner, richer ground, barn and town textures, softer and fuller tree crowns, and a turquoise sea with surf at the shore. Horse and people models stay as they are; they only take the softer light.
 
 ### The full design and how much is built
 The game's scope is the 42-point design in [`docs/game-design-42.md`](docs/game-design-42.md) plus the request backlog. This is where each point stands:
@@ -298,7 +298,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - Realism work on gaits, jumping and horse faces, a raised-leg piaffe, and a richer sea city.
 - Cloud accounts and saves across devices (scaffold in `accounts-api/`, parked).
 - Buying saddles, bridles, jumps and barrels in the shops.
-- A brighter, more painted graphics style, as a prototype with a Style switch (B440 to B446).
+- A brighter, more painted graphics style, as a prototype with a Style switch (B440 to B447).
 
 The full design checklist is [`docs/game-design-42.md`](docs/game-design-42.md), and every request and bug, with its status, is in [`docs/request-backlog.md`](docs/request-backlog.md).
 

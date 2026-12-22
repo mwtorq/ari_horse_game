@@ -113,10 +113,10 @@ Shader "Style/Water"
                 // surf: crests that roll in toward the shore, broken up by the ripples, and a lace at the waterline
                 half noise = saturate(0.5h + (n1.x + n2.y) * 0.9h);
                 // (n1 and n2 are the raw ripple samples, so the foam keeps its broken edge)
-                half crest = sin(depth * 5.2 + _Time.y * 0.9 + noise * 1.6);
-                half surf = smoothstep(0.45h, 0.92h, crest) * saturate(1.0h - depth / 3.5) * saturate(depth * 4.0);
-                half lace = (1.0h - saturate(depth / 0.6)) * (0.7h + noise * 0.6h);
-                half foam = saturate(surf * (0.5h + noise * 0.7h) + lace) * _Surf * (1.0h - flat);
+                half crest = sin(depth * 3.6 + _Time.y * 0.9 + noise * 1.6);
+                half surf = smoothstep(0.3h, 0.85h, crest) * saturate(1.0h - depth / 4.5) * saturate(depth * 4.0);
+                half lace = (1.0h - saturate(depth / 1.0)) * (0.85h + noise * 0.5h);
+                half foam = saturate(surf * (0.8h + noise * 0.6h) + lace) * _Surf * (1.0h - flat);
                 col = lerp(col, _Foam.rgb * (ambient + sun.color * saturate(sun.direction.y) * 0.8h), foam);
                 half alpha = saturate(0.45h + depth / 3.0h);
                 alpha = max(alpha, max(fres, foam));
