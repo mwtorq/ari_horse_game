@@ -62,6 +62,83 @@ namespace Ranch
             return Row(h);
         }
 
+        // Every label and button of the game's screens is drawn through these (B417), so words always fit
+        // the place they are given, whatever the screen: text that is too long is drawn smaller (down to 65%),
+        // and a label that still does not fit gets a taller box (upward for bottom text, downward for top
+        // text, both ways for middle text) instead of being cut off.
+        static readonly GUIContent fitText = new GUIContent();
+
+        static bool TooBig(Rect r, GUIStyle style)
+        {
+            if (style.wordWrap) return style.CalcHeight(fitText, r.width) > r.height + 1f;
+            return style.CalcSize(fitText).x > r.width + 1f;
+        }
+
+        // Returns the font size to put back afterwards.
+        static int Shrink(Rect r, string text, GUIStyle style)
+        {
+            int was = style.fontSize;
+            if (was <= 0 || string.IsNullOrEmpty(text) || r.width < 8f) return was;
+            fitText.text = text;
+            int least = Mathf.Max(9, Mathf.RoundToInt(was * 0.65f));
+            while (style.fontSize > least && TooBig(r, style)) style.fontSize -= 1;
+            return was;
+        }
+
+        /// <summary>The box a text needs: the given one, made taller when the wrapped words do not fit.</summary>
+        public static Rect Fit(Rect r, string text, GUIStyle style)
+        {
+            if (!style.wordWrap || string.IsNullOrEmpty(text) || r.width < 8f) return r;
+            fitText.text = text;
+            float need = style.CalcHeight(fitText, r.width);
+            if (need <= r.height + 1f) return r;
+            var at = style.alignment;
+            float more = need - r.height;
+            if (at == TextAnchor.LowerLeft || at == TextAnchor.LowerCenter || at == TextAnchor.LowerRight) r.y -= more;
+            else if (at == TextAnchor.MiddleLeft || at == TextAnchor.MiddleCenter || at == TextAnchor.MiddleRight) r.y -= more * 0.5f;
+            r.height = need;
+            return r;
+        }
+
+        /// <summary>A box of the text's own height that ends just above another box (a note over its button).</summary>
+        public static Rect Above(Rect below, string text, GUIStyle style, float gap)
+        {
+            fitText.text = text ?? "";
+            bool wrap = style.wordWrap;
+            style.wordWrap = true;
+            float h = style.CalcHeight(fitText, below.width);
+            style.wordWrap = wrap;
+            return new Rect(below.x, below.y - gap - h, below.width, h);
+        }
+
+        public static void Label(Rect r, string text, GUIStyle style)
+        {
+            int was = Shrink(r, text, style);
+            GUI.Label(Fit(r, text, style), text, style);
+            style.fontSize = was;
+        }
+
+        public static void Label(Rect r, string text) => GUI.Label(r, text);
+        public static void Label(Rect r, Texture image) => GUI.Label(r, image);
+        public static void Label(Rect r, Texture image, GUIStyle style) => GUI.Label(r, image, style);
+        public static void Label(Rect r, GUIContent content) => GUI.Label(r, content);
+        public static void Label(Rect r, GUIContent content, GUIStyle style) => GUI.Label(r, content, style);
+
+        public static bool Button(Rect r, string text, GUIStyle style)
+        {
+            // A button's words keep off its rounded edge.
+            int was = Shrink(new Rect(r.x, r.y, r.width - 8f, r.height), text, style);
+            bool hit = GUI.Button(r, text, style);
+            style.fontSize = was;
+            return hit;
+        }
+
+        public static bool Button(Rect r, string text) => GUI.Button(r, text);
+        public static bool Button(Rect r, Texture image) => GUI.Button(r, image);
+        public static bool Button(Rect r, Texture image, GUIStyle style) => GUI.Button(r, image, style);
+        public static bool Button(Rect r, GUIContent content) => GUI.Button(r, content);
+        public static bool Button(Rect r, GUIContent content, GUIStyle style) => GUI.Button(r, content, style);
+
         /// <summary>The next free status row of a given height, across the screen.</summary>
         public static Rect Row(float height)
         {

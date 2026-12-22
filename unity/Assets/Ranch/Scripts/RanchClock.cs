@@ -161,9 +161,9 @@ namespace Ranch
             // A narrow screen has no room for it beside the buttons and the coins: it takes a status row (B416).
             if (RanchHud.Narrow) r = RanchHud.Row(text, labelStyle);
             GUI.color = new Color(0f, 0f, 0f, 0.6f);
-            GUI.Label(new Rect(r.x + 1.5f, r.y + 1.5f, r.width, r.height), text, labelStyle);
+            Ranch.RanchHud.Label(new Rect(r.x + 1.5f, r.y + 1.5f, r.width, r.height), text, labelStyle);
             GUI.color = Color.white;
-            GUI.Label(r, text, labelStyle);
+            Ranch.RanchHud.Label(r, text, labelStyle);
         }
 
         static Color Tint(Color c, float inside, float amount) =>

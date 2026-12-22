@@ -245,7 +245,7 @@ namespace Backlog
             GUI.DrawTexture(p, Texture2D.whiteTexture);
             GUI.color = Color.white;
             float pad = u * 0.9f, row = u * 2.7f;
-            GUI.Label(new Rect(p.x, p.y + pad * 0.5f, p.width, u * 2f), "Tack room", title);
+            Ranch.RanchHud.Label(new Rect(p.x, p.y + pad * 0.5f, p.width, u * 2f), "Tack room", title);
             var mine = new List<Tack>();
             foreach (var t in tack)
                 if (t.horse != null && t.horse.Tamed && t.horse.Needs != null && !t.horse.gameObject.name.StartsWith("MerHorse")) mine.Add(t);
@@ -253,19 +253,19 @@ namespace Backlog
             var view = new Rect(p.x + pad, p.y + u * 2.8f, p.width - pad * 2f, p.height - u * 2.8f - row * 1.4f);
             float block = row * 2.15f;
             var inner = new Rect(0f, 0f, view.width - u * 1.2f, Mathf.Max(view.height, mine.Count * block + u));
-            if (mine.Count == 0) GUI.Label(view, "No horses of your own yet.", label);
+            if (mine.Count == 0) Ranch.RanchHud.Label(view, "No horses of your own yet.", label);
             tackScroll = GUI.BeginScrollView(view, tackScroll, inner);
             float y = 0f, gap = u * 0.4f, bw = (inner.width - gap * 3f) / 4f;
             foreach (var t in mine)
             {
                 var h = t.horse;
                 string name = NameOf(h);
-                GUI.Label(new Rect(0f, y, inner.width, row * 0.9f), name + "  (" + Cap(HorseSex.Of(h)) + ")", label);
+                Ranch.RanchHud.Label(new Rect(0f, y, inner.width, row * 0.9f), name + "  (" + Cap(HorseSex.Of(h)) + ")", label);
                 float by = y + row * 0.95f, bh = row * 0.95f;
                 string saddle = Saddle(h), bridle = Bridle(h);
 
                 string sLabel = saddle == "none" ? "Bareback" : Cap(saddle) + " saddle";
-                if (GUI.Button(new Rect(0f, by, bw, bh), sLabel, button))
+                if (Ranch.RanchHud.Button(new Rect(0f, by, bw, bh), sLabel, button))
                 {
                     string next = Next(saddle, SaddleOptions);
                     RanchStore.SetText(SaddleKey + Key(h), next);
@@ -273,7 +273,7 @@ namespace Backlog
                     Changed(next == "none" ? name + " goes bareback. Hold on tight." : name + " wears the " + next + " saddle.");
                 }
                 string bLabel = bridle == "halter" ? "Halter only" : Cap(bridle) + " bridle";
-                if (GUI.Button(new Rect(bw + gap, by, bw, bh), bLabel, button))
+                if (Ranch.RanchHud.Button(new Rect(bw + gap, by, bw, bh), bLabel, button))
                 {
                     string next = Next(bridle, BridleOptions);
                     RanchStore.SetText(BridleKey + Key(h), next);
@@ -281,7 +281,7 @@ namespace Backlog
                 }
                 GUI.enabled = saddle == "english";
                 string padNow = Pad(h);
-                if (GUI.Button(new Rect((bw + gap) * 2f, by, bw, bh), saddle == "english" ? Cap(padNow) + " pad" : "Pad: English saddle", button))
+                if (Ranch.RanchHud.Button(new Rect((bw + gap) * 2f, by, bw, bh), saddle == "english" ? Cap(padNow) + " pad" : "Pad: English saddle", button))
                 {
                     if (!Owns("tack_pads")) Say("Navy and burgundy pads are at Gary's Tack Shop.");
                     else
@@ -296,7 +296,7 @@ namespace Backlog
                 GUI.enabled = canMart;
                 bool mart = Martingale(h);
                 string mLabel = !Owns("tack_martingale") ? "Martingale at Gary's" : !canMart ? "Martingale: saddle and bridle" : mart ? "Martingale on" : "No martingale";
-                if (GUI.Button(new Rect((bw + gap) * 3f, by, bw, bh), mLabel, button))
+                if (Ranch.RanchHud.Button(new Rect((bw + gap) * 3f, by, bw, bh), mLabel, button))
                 {
                     if (!Owns("tack_martingale")) Say("A running martingale costs 30 at Gary's Tack Shop.");
                     else
@@ -309,8 +309,8 @@ namespace Backlog
                 y += block;
             }
             GUI.EndScrollView();
-            GUI.Label(new Rect(p.x + pad, p.yMax - row * 1.35f, p.width * 0.6f, row * 0.5f), "More tack at Gary's Tack Shop in town.", label);
-            if (GUI.Button(new Rect(p.x + p.width * 0.36f, p.yMax - row * 1.1f + row * 0.15f, p.width * 0.28f, row * 0.8f), "Close", button)) tackOpen = false;
+            Ranch.RanchHud.Label(new Rect(p.x + pad, p.yMax - row * 1.35f, p.width * 0.6f, row * 0.5f), "More tack at Gary's Tack Shop in town.", label);
+            if (Ranch.RanchHud.Button(new Rect(p.x + p.width * 0.36f, p.yMax - row * 1.1f + row * 0.15f, p.width * 0.28f, row * 0.8f), "Close", button)) tackOpen = false;
         }
     }
 }

@@ -162,13 +162,13 @@ namespace Ranch
                     float hx = (Screen.width - total) / 2f + off, hy = hy0 + off;
                     GUI.color = pass == 0 ? new Color(0f, 0f, 0f, 0.6f) : Color.white;
                     GUI.DrawTexture(new Rect(hx, hy, ih, ih), RanchHud.Coin); hx += ih + gap * 0.5f;
-                    GUI.Label(new Rect(hx, hy, wc, ih), coinText, leftStyle); hx += wc + gap * 2f;
+                    Ranch.RanchHud.Label(new Rect(hx, hy, wc, ih), coinText, leftStyle); hx += wc + gap * 2f;
                     if (hasGems)
                     {
                         GUI.DrawTexture(new Rect(hx, hy, ih, ih), RanchHud.Gem); hx += ih + gap * 0.5f;
-                        GUI.Label(new Rect(hx, hy, wgt, ih), gemText, leftStyle); hx += wgt + gap * 2f;
+                        Ranch.RanchHud.Label(new Rect(hx, hy, wgt, ih), gemText, leftStyle); hx += wgt + gap * 2f;
                     }
-                    GUI.Label(new Rect(hx, hy, wl, ih), lv, leftStyle);
+                    Ranch.RanchHud.Label(new Rect(hx, hy, wl, ih), lv, leftStyle);
                 }
                 GUI.color = Color.white;
             }
@@ -183,7 +183,7 @@ namespace Ranch
                 if (listStyle == null) listStyle = new GUIStyle(button);
                 var menuButton = listStyle;
                 menuButton.fontSize = Mathf.Max(12, Ranch.RanchHud.FontBase / 38);
-                if (RanchHud.MenuOpen && GUI.Button(TasksButtonRect(), $"Tasks {done}/{today.Length}", menuButton)) { tasksOpen = true; RanchHud.MenuOpen = false; }
+                if (RanchHud.MenuOpen && Ranch.RanchHud.Button(TasksButtonRect(), $"Tasks {done}/{today.Length}", menuButton)) { tasksOpen = true; RanchHud.MenuOpen = false; }
                 GUI.color = Color.white;
                 if (tasksOpen)
                 {
@@ -194,16 +194,16 @@ namespace Ranch
                     GUI.color = new Color(0f, 0f, 0f, 0.78f);
                     GUI.DrawTexture(q, Texture2D.whiteTexture);
                     GUI.color = Color.white;
-                    GUI.Label(new Rect(q.x, q.y + u * 0.4f, q.width, u * 2f), "Today's tasks", title);
-                    GUI.Label(new Rect(q.x, q.y + u * 2.3f, q.width, u * 1.6f), xpLine, title);
+                    Ranch.RanchHud.Label(new Rect(q.x, q.y + u * 0.4f, q.width, u * 2f), "Today's tasks", title);
+                    Ranch.RanchHud.Label(new Rect(q.x, q.y + u * 2.3f, q.width, u * 1.6f), xpLine, title);
                     float ty = q.y + u * 4.4f;
                     foreach (var t in today)
                     {
                         string state = RanchTasks.Done(t) ? "done" : t.need > 1 ? $"{RanchTasks.Progress(t)}/{t.need}" : "to do";
-                        GUI.Label(new Rect(q.x + u, ty, q.width - u * 2f, u * 2.2f), $"{t.text}  ({state})   {t.coins} coins, {t.xp} XP", label);
+                        Ranch.RanchHud.Label(new Rect(q.x + u, ty, q.width - u * 2f, u * 2.2f), $"{t.text}  ({state})   {t.coins} coins, {t.xp} XP", label);
                         ty += u * 2.3f;
                     }
-                    if (GUI.Button(new Rect(q.x + q.width * 0.35f, q.yMax - u * 2.6f, q.width * 0.3f, u * 2.2f), "Close", button)) tasksOpen = false;
+                    if (Ranch.RanchHud.Button(new Rect(q.x + q.width * 0.35f, q.yMax - u * 2.6f, q.width * 0.3f, u * 2.2f), "Close", button)) tasksOpen = false;
                     return;
                 }
             }
@@ -212,7 +212,7 @@ namespace Ranch
             if (open == null)
             {
                 GUI.color = new Color(1f, 1f, 1f, 0.9f);
-                if (GUI.Button(ShopButtonRect(), "Shop", button) && !Special(near.name)) { open = near; said = ""; tasksOpen = false; if (player != null) player.Did("town"); }
+                if (Ranch.RanchHud.Button(ShopButtonRect(), "Shop", button) && !Special(near.name)) { open = near; said = ""; tasksOpen = false; if (player != null) player.Did("town"); }
                 GUI.color = Color.white;
                 return;
             }
@@ -223,12 +223,12 @@ namespace Ranch
             GUI.color = Color.white;
             float pad = u * 0.9f, row = u * 3.1f, y = p.y + pad;
             if (open.items.Length > 3) row = Mathf.Min(row, (p.height - pad - u * 2.4f - u * 4.2f) / (open.items.Length * 1.1f));   // room for Close
-            GUI.Label(new Rect(p.x, y, p.width, u * 2f), open.name, title);
+            Ranch.RanchHud.Label(new Rect(p.x, y, p.width, u * 2f), open.name, title);
             y += u * 2.4f;
             if (open.items.Length == 0)
             {
                 title.wordWrap = true;
-                GUI.Label(new Rect(p.x + pad, y, p.width - pad * 2f, row * 2f), "Nothing for sale here yet. This shop opens in a later build.", title);
+                Ranch.RanchHud.Label(new Rect(p.x + pad, y, p.width - pad * 2f, row * 2f), "Nothing for sale here yet. This shop opens in a later build.", title);
                 title.wordWrap = false;
             }
             foreach (var it in open.items)
@@ -237,15 +237,15 @@ namespace Ranch
                 bool owned = (it.id == "brush" || it.id == "mower" || it.id == "scuba" || it.id == "can" || it.id == "autocare" || it.id == "rake" || it.id == "rig" || it.id.StartsWith("tack_")) && RanchWallet.Count(it.id) > 0;
                 bool locked = it.level > 0 && RanchWallet.Level < it.level;
                 string have = it.id == "treat" || it.id == "mertreat" || it.id == "sweetfeed" || it.id == "electrolytes" || it.id == "nutrients" || it.id == "fastgrow" || it.id == "biggrow" ? $"   (you have {RanchWallet.Count(it.id)})" : "";
-                GUI.Label(new Rect(p.x + pad, y, p.width * 0.62f, row), $"{it.name}: {it.what}{have}", label);
+                Ranch.RanchHud.Label(new Rect(p.x + pad, y, p.width * 0.62f, row), $"{it.name}: {it.what}{have}", label);
                 GUI.enabled = !owned && !locked && RanchWallet.Coins >= it.price;
-                if (GUI.Button(new Rect(p.xMax - pad - p.width * 0.3f, y + row * 0.1f, p.width * 0.3f, row * 0.8f), owned ? "Owned" : locked ? $"Level {it.level}" : $"Buy  {it.price}", button))
+                if (Ranch.RanchHud.Button(new Rect(p.xMax - pad - p.width * 0.3f, y + row * 0.1f, p.width * 0.3f, row * 0.8f), owned ? "Owned" : locked ? $"Level {it.level}" : $"Buy  {it.price}", button))
                     Buy(it);
                 GUI.enabled = true;
                 y += row * 1.1f;
             }
-            if (Time.time < saidUntil) GUI.Label(new Rect(p.x, p.yMax - row * 2.3f, p.width, row), said, title);
-            if (GUI.Button(new Rect(p.x + p.width * 0.35f, p.yMax - row - pad * 0.5f, p.width * 0.3f, row * 0.85f), "Close", button)) open = null;
+            if (Time.time < saidUntil) Ranch.RanchHud.Label(new Rect(p.x, p.yMax - row * 2.3f, p.width, row), said, title);
+            if (Ranch.RanchHud.Button(new Rect(p.x + p.width * 0.35f, p.yMax - row - pad * 0.5f, p.width * 0.3f, row * 0.85f), "Close", button)) open = null;
         }
 
         bool Special(string shop)

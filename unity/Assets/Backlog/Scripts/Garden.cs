@@ -180,19 +180,19 @@ namespace Backlog
         {
             int col = 1;
             int n = RanchWallet.Count(Nutrients), f = RanchWallet.Count(FastGrow), g = RanchWallet.Count(BigGrow);
-            if (n > 0 && !b.fed && GUI.Button(Slot(col++), $"Nutrients ({n})\n+2 crop", button))
+            if (n > 0 && !b.fed && Ranch.RanchHud.Button(Slot(col++), $"Nutrients ({n})\n+2 crop", button))
             {
                 RanchWallet.Add(Nutrients, -1); b.fed = true; RanchStore.Flush();
                 Say("Fed the bed: two more of its crop at harvest.");
                 return;
             }
-            if (col <= 2 && f > 0 && GUI.Button(Slot(col++), $"Fast-grow ({f})\ngrows a stage now", button))
+            if (col <= 2 && f > 0 && Ranch.RanchHud.Button(Slot(col++), $"Fast-grow ({f})\ngrows a stage now", button))
             {
                 RanchWallet.Add(FastGrow, -1); b.stage = Mathf.Min(3, b.stage + 1); RanchStore.Flush(); Show(b);
                 Say(b.Ready ? "It shoots up: ready to harvest!" : "It shoots up a stage.");
                 return;
             }
-            if (col <= 2 && g > 0 && !b.big && GUI.Button(Slot(col), $"Bigger-plant ({g})\ntwice the crop", button))
+            if (col <= 2 && g > 0 && !b.big && Ranch.RanchHud.Button(Slot(col), $"Bigger-plant ({g})\ntwice the crop", button))
             {
                 RanchWallet.Add(BigGrow, -1); b.big = true; RanchStore.Flush(); Show(b);
                 Say("The plants fill out: twice the crop at harvest.");
@@ -270,11 +270,11 @@ namespace Backlog
             if (player != null && !player.Riding)
             {
                 if (near != null) BedButtons(near);
-                else if (nearPump != null) { if (GUI.Button(Slot(0), $"Fill watering can\n({Water}/{CanHolds})", button)) FillCan(); }
+                else if (nearPump != null) { if (Ranch.RanchHud.Button(Slot(0), $"Fill watering can\n({Water}/{CanHolds})", button)) FillCan(); }
                 else if (nearFrank)
                 {
                     int n = RanchWallet.Count(Lettuce);
-                    if (GUI.Button(Slot(0), $"Sell {n} lettuce\n+{n * LettucePrice} coins", button)) SellLettuce();
+                    if (Ranch.RanchHud.Button(Slot(0), $"Sell {n} lettuce\n+{n * LettucePrice} coins", button)) SellLettuce();
                 }
             }
             if (Time.time < saidUntil && said.Length > 0)
@@ -283,7 +283,7 @@ namespace Backlog
                 GUI.color = new Color(0f, 0f, 0f, 0.55f);
                 GUI.DrawTexture(r, Texture2D.whiteTexture);
                 GUI.color = Color.white;
-                GUI.Label(r, said, note);
+                Ranch.RanchHud.Label(r, said, note);
             }
         }
 
@@ -296,34 +296,34 @@ namespace Backlog
                 bool canRake = RanchWallet.Count(Rake) > 0 && !b.raked;
                 if (c + l == 0)
                 {
-                    GUI.enabled = false; GUI.Button(Slot(0), "Empty bed\nbuy seeds in town", button); GUI.enabled = true;
-                    if (canRake && GUI.Button(Slot(1), "Rake bed\n(+1 crop)", button)) RakeBed(b);
+                    GUI.enabled = false; Ranch.RanchHud.Button(Slot(0), "Empty bed\nbuy seeds in town", button); GUI.enabled = true;
+                    if (canRake && Ranch.RanchHud.Button(Slot(1), "Rake bed\n(+1 crop)", button)) RakeBed(b);
                     return;
                 }
                 int col = 0;
-                if (canRake && GUI.Button(Slot(col++), "Rake bed\n(+1 crop)", button)) { RakeBed(b); return; }
-                if (c > 0 && GUI.Button(Slot(col++), $"Plant carrots\n({c} packet{(c == 1 ? "" : "s")})", button)) Plant(b, Crop.Carrot);
-                if (l > 0 && GUI.Button(Slot(col), $"Plant lettuce\n({l} packet{(l == 1 ? "" : "s")})", button)) Plant(b, Crop.Lettuce);
+                if (canRake && Ranch.RanchHud.Button(Slot(col++), "Rake bed\n(+1 crop)", button)) { RakeBed(b); return; }
+                if (c > 0 && Ranch.RanchHud.Button(Slot(col++), $"Plant carrots\n({c} packet{(c == 1 ? "" : "s")})", button)) Plant(b, Crop.Carrot);
+                if (l > 0 && Ranch.RanchHud.Button(Slot(col), $"Plant lettuce\n({l} packet{(l == 1 ? "" : "s")})", button)) Plant(b, Crop.Lettuce);
                 return;
             }
             string name = crop == Crop.Carrot ? "carrots" : "lettuce";
-            if (b.Ready) { if (GUI.Button(Slot(0), "Harvest " + name, button)) Harvest(b); return; }
+            if (b.Ready) { if (Ranch.RanchHud.Button(Slot(0), "Harvest " + name, button)) Harvest(b); return; }
             ExtraButtons(b);
             int left = 3 - b.stage;
             string grow = $"{(crop == Crop.Carrot ? "Carrots" : "Lettuce")}: {left} more day{(left == 1 ? "" : "s")}";
             if (b.wet == Day)
             {
                 GUI.enabled = false;
-                GUI.Button(Slot(0), grow + "\nwatered today", button);
+                Ranch.RanchHud.Button(Slot(0), grow + "\nwatered today", button);
                 GUI.enabled = true;
             }
             else if (RanchWallet.Count(Can) < 1)
             {
                 GUI.enabled = false;
-                GUI.Button(Slot(0), grow + "\nneeds a watering can", button);
+                Ranch.RanchHud.Button(Slot(0), grow + "\nneeds a watering can", button);
                 GUI.enabled = true;
             }
-            else if (GUI.Button(Slot(0), $"Water {name}\n(can {Water}/{CanHolds})", button)) WaterBed(b);
+            else if (Ranch.RanchHud.Button(Slot(0), $"Water {name}\n(can {Water}/{CanHolds})", button)) WaterBed(b);
         }
     }
 }

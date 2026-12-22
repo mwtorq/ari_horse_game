@@ -169,7 +169,7 @@ namespace Style
             if (buttonStyle == null) buttonStyle = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
             buttonStyle.fontSize = Mathf.Max(12, Screen.height / 38);
             GUI.color = new Color(1f, 1f, 1f, 0.92f);
-            if (GUI.Button(Ranch.RanchHud.MenuSlot(4), On ? "Style: new" : "Style: classic", buttonStyle))
+            if (Ranch.RanchHud.Button(Ranch.RanchHud.MenuSlot(4), On ? "Style: new" : "Style: classic", buttonStyle))
             {
                 if (On) Restore(); else Apply();
                 PlayerPrefs.SetInt(Pref, On ? 1 : 0);

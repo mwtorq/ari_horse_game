@@ -237,7 +237,7 @@ namespace Backlog
             else if (nearA)
             {
                 GUI.color = new Color(1f, 1f, 1f, 0.9f);
-                if (GUI.Button(StartRect(), Best > 0 ? $"Start dressage test (best {Best}%)" : "Start dressage test", button)) Begin();
+                if (Ranch.RanchHud.Button(StartRect(), Best > 0 ? $"Start dressage test (best {Best}%)" : "Start dressage test", button)) Begin();
                 GUI.color = Color.white;
             }
             if (Time.time < bannerUntil)
@@ -247,9 +247,9 @@ namespace Backlog
         void Shadowed(Rect r, string text)
         {
             GUI.color = new Color(0f, 0f, 0f, 0.6f);
-            GUI.Label(new Rect(r.x + 2f, r.y + 2f, r.width, r.height), text, title);
+            Ranch.RanchHud.Label(new Rect(r.x + 2f, r.y + 2f, r.width, r.height), text, title);
             GUI.color = Color.white;
-            GUI.Label(r, text, title);
+            Ranch.RanchHud.Label(r, text, title);
         }
     }
 }
