@@ -1,0 +1,248 @@
+// Leaf cards for the bright style prototype (B443). Same property names as URP Lit (_BaseMap, _BaseColor, _Cutoff,
+// _Cull), so Style.StyleLook can put this shader on a leaf material and take it off again without touching its
+// values, and the seasons keep tinting _BaseColor as before.
+// What it changes: sunlight wraps round the crown instead of cutting off at the terminator, the shaded side takes a
+// cool leaf green rather than near black, tops are warmer and lighter, leaves glow a little when the sun is behind
+// them, and cast shadows inside the crown are softened. The cut-out is the texture's own alpha.
+Shader "Style/Leaf"
+{
+    Properties
+    {
+        _BaseMap ("Leaves", 2D) = "white" {}
+        _BaseColor ("Color", Color) = (1, 1, 1, 1)
+        _Cutoff ("Alpha cutoff", Range(0, 1)) = 0.38
+        _Cull ("Cull", Float) = 0
+        _Wrap ("Light wrap", Range(0, 1)) = 0.55
+        _TopTint ("Top tint", Color) = (1.10, 1.08, 0.86, 1)
+        _ShadeTint ("Underside tint", Color) = (0.74, 0.92, 0.84, 1)
+        _Glow ("Back light glow", Range(0, 2)) = 0.5
+        _ShadowSoft ("Shadow strength inside the crown", Range(0, 1)) = 0.6
+        _Puff ("Push leaves outward (m)", Range(-0.5, 0.5)) = 0.14
+        _Flat ("Even shade (1 for the solid crown core)", Range(0, 1)) = 0
+    }
+    SubShader
+    {
+        Tags { "RenderType" = "TransparentCutout" "Queue" = "AlphaTest" "RenderPipeline" = "UniversalPipeline" }
+
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+        TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
+
+        CBUFFER_START(UnityPerMaterial)
+            float4 _BaseMap_ST;
+            half4 _BaseColor;
+            half4 _TopTint;
+            half4 _ShadeTint;
+            half _Cutoff;
+            half _Cull;
+            half _Wrap;
+            half _Glow;
+            half _ShadowSoft;
+            half _Puff;
+            half _Flat;
+        CBUFFER_END
+
+        // Leaf clusters sit a little further out along their rounded normals, so each mass reads fuller.
+        // Done in world space, so it is the same distance whatever scale the model was imported at.
+        float3 PuffedWS(float3 positionOS, float3 normalOS)
+        {
+            return TransformObjectToWorld(positionOS) + TransformObjectToWorldNormal(normalOS) * _Puff;
+        }
+
+        half4 LeafSample(float2 uv)
+        {
+            half4 c = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv);
+            clip(c.a * _BaseColor.a - _Cutoff);
+            return c;
+        }
+        ENDHLSL
+
+        Pass
+        {
+            Name "ForwardLit"
+            Tags { "LightMode" = "UniversalForward" }
+            Cull [_Cull]
+            ZWrite On
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fog
+            #pragma multi_compile_instancing
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float3 normalOS : NORMAL;
+                float2 uv : TEXCOORD0;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float2 uv : TEXCOORD0;
+                float3 positionWS : TEXCOORD1;
+                half3 normalWS : TEXCOORD2;
+                half fogFactor : TEXCOORD3;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+            Varyings vert(Attributes input)
+            {
+                Varyings o = (Varyings)0;
+                UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_TRANSFER_INSTANCE_ID(input, o);
+                o.positionWS = PuffedWS(input.positionOS.xyz, input.normalOS);
+                o.positionCS = TransformWorldToHClip(o.positionWS);
+                o.normalWS = TransformObjectToWorldNormal(input.normalOS);
+                o.uv = TRANSFORM_TEX(input.uv, _BaseMap);
+                o.fogFactor = ComputeFogFactor(o.positionCS.z);
+                return o;
+            }
+
+            half4 frag(Varyings i) : SV_Target
+            {
+                UNITY_SETUP_INSTANCE_ID(i);
+                half3 albedo = LeafSample(i.uv).rgb * _BaseColor.rgb;
+                // The mesh normals are the rounded normals of each leaf mass, the same on both faces of a card.
+                // The solid core of a crown is lit evenly as leaf shade (its own facets would show otherwise).
+                half3 N = normalize(lerp(normalize(i.normalWS), half3(0.0h, -1.0h, 0.0h), _Flat));
+                float3 V = normalize(_WorldSpaceCameraPos - i.positionWS);
+
+                float4 shadowCoord = TransformWorldToShadowCoord(i.positionWS);
+                Light sun = GetMainLight(shadowCoord, i.positionWS, half4(1, 1, 1, 1));
+                half ndl = dot(N, sun.direction);
+                half wrap = saturate((ndl + _Wrap) / (1.0h + _Wrap));
+                half shade = lerp(1.0h, sun.shadowAttenuation, _ShadowSoft * (1.0h - _Flat));
+
+                half up = saturate(N.y * 0.5h + 0.5h);
+                half3 tint = lerp(_ShadeTint.rgb, _TopTint.rgb, up * up * (3.0h - 2.0h * up));
+                half3 ambient = SampleSH(N);
+                half3 lit = albedo * tint * (sun.color * (wrap * shade) + ambient);
+
+                // Sun shining through the leaves toward the eye.
+                half through = pow(saturate(dot(V, -sun.direction)), 3.0h) * saturate(0.6h - ndl * 0.6h) * (1.0h - _Flat);
+                lit += albedo * half3(1.0h, 1.05h, 0.55h) * sun.color * (through * _Glow * shade);
+
+                lit = MixFog(lit, i.fogFactor);
+                return half4(lit, 1.0h);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode" = "ShadowCaster" }
+            Cull [_Cull]
+            ZWrite On
+            ZTest LEqual
+            ColorMask 0
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_instancing
+            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
+
+            float3 _LightDirection;
+            float3 _LightPosition;
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float3 normalOS : NORMAL;
+                float2 uv : TEXCOORD0;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float2 uv : TEXCOORD0;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+            Varyings vert(Attributes input)
+            {
+                Varyings o = (Varyings)0;
+                UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_TRANSFER_INSTANCE_ID(input, o);
+                float3 positionWS = PuffedWS(input.positionOS.xyz, input.normalOS);
+                float3 normalWS = TransformObjectToWorldNormal(input.normalOS);
+            #if defined(_CASTING_PUNCTUAL_LIGHT_SHADOW)
+                float3 lightDirectionWS = normalize(_LightPosition - positionWS);
+            #else
+                float3 lightDirectionWS = _LightDirection;
+            #endif
+                float4 positionCS = TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, lightDirectionWS));
+            #if UNITY_REVERSED_Z
+                positionCS.z = min(positionCS.z, UNITY_NEAR_CLIP_VALUE);
+            #else
+                positionCS.z = max(positionCS.z, UNITY_NEAR_CLIP_VALUE);
+            #endif
+                o.positionCS = positionCS;
+                o.uv = TRANSFORM_TEX(input.uv, _BaseMap);
+                return o;
+            }
+
+            half4 frag(Varyings i) : SV_Target
+            {
+                UNITY_SETUP_INSTANCE_ID(i);
+                LeafSample(i.uv);
+                return 0;
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode" = "DepthOnly" }
+            Cull [_Cull]
+            ZWrite On
+            ColorMask R
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_instancing
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float3 normalOS : NORMAL;
+                float2 uv : TEXCOORD0;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float2 uv : TEXCOORD0;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+            Varyings vert(Attributes input)
+            {
+                Varyings o = (Varyings)0;
+                UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_TRANSFER_INSTANCE_ID(input, o);
+                o.positionCS = TransformWorldToHClip(PuffedWS(input.positionOS.xyz, input.normalOS));
+                o.uv = TRANSFORM_TEX(input.uv, _BaseMap);
+                return o;
+            }
+
+            half4 frag(Varyings i) : SV_Target
+            {
+                UNITY_SETUP_INSTANCE_ID(i);
+                LeafSample(i.uv);
+                return i.positionCS.z;
+            }
+            ENDHLSL
+        }
+    }
+    FallBack Off
+}

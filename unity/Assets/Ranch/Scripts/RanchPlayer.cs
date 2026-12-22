@@ -489,7 +489,7 @@ namespace Ranch
 
         bool OverButton(Vector2 gui)
         {
-            if (RanchHud.OverMenu(gui, 4)) return true;
+            if (RanchHud.OverMenu(gui, 5)) return true;
             if (mount == null && Swimming && hasScuba && (ActionRect(1).Contains(gui) || ActionRect(2).Contains(gui))) return true;
             var shown = mount != null ? mount : nearHorse;
             if (shown != null && shown.Tamed && mount == null && NameButtonRect().Contains(gui)) return true;

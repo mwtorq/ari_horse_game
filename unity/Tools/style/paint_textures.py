@@ -1,0 +1,128 @@
+"""Makes rich, clean copies of the scenery's photo textures for the bright style prototype (B441).
+
+History, from the user's judgments: brushed copies were "too blurry" (twice), and ground drawn fresh from flat
+color and sharp strokes was "too basic/bland". So this version keeps every bit of the photo's detail and sharpness
+and changes only what makes it look gritty and dull:
+
+  speckle   single-pixel noise is removed with the smallest median (3 x 3); blades, pebbles, plank gaps and
+            brick joints all stay;
+  edges     sharpened, so the detail reads crisper than the source, never softer;
+  color     richer (more saturation) with a little more local contrast.
+
+Every copy keeps its layout and tiling, and (except grass, path and sand ground, see the TONE values) its average color, so it
+drops onto the same models and ground. Alpha is
+copied untouched: the ground textures carry their smoothness there and it must stay low (see B189).
+
+Copies go to Assets/Style/Resources/Style/Tex/ under the same file name; Style.StyleLook swaps them in by name
+while the style is on. Sources are the project's own textures (licenses as listed in THIRD_PARTY_NOTICES.md).
+
+Run from unity/:  python3 -I Tools/style/paint_textures.py Assets Assets/Style/Resources/Style/Tex
+"""
+import os
+import sys
+import numpy as np
+from PIL import Image, ImageFilter
+
+SIZE = 1024
+
+# Grass ground is also made lighter and greener: bare ground past the reach of the grass blades (far hills) was a
+# dull dark olive next to the bright blades near the camera.
+GRASS_TONE = (1.10, 1.30, 0.98)
+# Paths and sand are made lighter and warmer: a clean sandy track instead of dark brown dirt.
+PATH_TONE = (1.20, 1.08, 0.98)
+SAND_TONE = (0.97, 0.94, 0.86)
+
+# file (under Assets/), median radius (0 = none), sharpen percent, saturation gain, local contrast gain
+JOBS = [
+    ("Ranch/Art/Textures/terrain_grass_matte.png", 1, 120, 1.30, 1.10),
+    ("Ranch/Art/Textures/terrain_dry_matte.png", 1, 120, 1.20, 1.10),
+    ("Ranch/Art/Textures/terrain_path_matte.png", 1, 120, 1.25, 1.12),
+    ("World/Art/Textures/world_grass_diff.png", 1, 120, 1.30, 1.10),
+    ("World/Art/Textures/world_meadow_diff.png", 1, 120, 1.30, 1.10),
+    ("World/Art/Textures/world_forest_diff.png", 1, 120, 1.25, 1.10),
+    ("World/Art/Textures/world_field_diff.png", 1, 120, 1.20, 1.10),
+    ("World/Art/Textures/world_path_diff.png", 1, 120, 1.25, 1.12),
+    ("World/Art/Textures/world_sand_diff.png", 1, 120, 1.18, 1.10),
+    ("World/Art/Textures/world_beach_diff.png", 1, 120, 1.18, 1.10),
+    ("World/Art/Textures/world_rock_diff.png", 1, 130, 1.10, 1.10),
+    ("Ranch/Art/Textures/barn_planks_diff.jpg", 1, 140, 1.25, 1.12),
+    ("Ranch/Art/Textures/paint_white_diff.jpg", 1, 130, 1.0, 1.10),
+    ("Ranch/Art/Textures/planks_white_diff.jpg", 1, 130, 1.05, 1.10),
+    ("Ranch/Art/Textures/planks_weathered_diff.jpg", 1, 140, 1.18, 1.12),
+    ("Ranch/Art/Textures/roof_slates_diff.jpg", 1, 140, 1.18, 1.12),
+    ("Ranch/Art/Textures/corrugated_iron_diff.jpg", 1, 130, 1.12, 1.10),
+    ("Ranch/Art/Textures/red_brick_diff.jpg", 1, 140, 1.20, 1.12),
+    ("Ranch/Art/Textures/stone_base_diff.jpg", 1, 130, 1.10, 1.10),
+    ("Ranch/Art/Textures/hay_diff.jpg", 1, 130, 1.18, 1.10),
+    ("World/Art/Textures/Town/town_siding_diff.jpg", 1, 130, 1.10, 1.10),
+    ("World/Art/Textures/Town/town_brick_diff.jpg", 1, 140, 1.20, 1.12),
+    ("World/Art/Textures/Town/town_cobble_diff.jpg", 1, 130, 1.10, 1.10),
+    ("World/Art/Textures/Town/town_roof_slate_diff.jpg", 1, 140, 1.18, 1.12),
+    ("World/Art/Textures/Town/town_stone_diff.jpg", 1, 130, 1.10, 1.10),
+    ("World/Art/Textures/Town/town_plaster_diff.jpg", 1, 130, 1.06, 1.10),
+]
+
+
+def load(path):
+    im = Image.open(path)
+    alpha = im.getchannel("A") if im.mode == "RGBA" else None
+    rgb = im.convert("RGB")
+    if rgb.size != (SIZE, SIZE):
+        rgb = rgb.resize((SIZE, SIZE), Image.LANCZOS)
+        if alpha is not None:
+            alpha = alpha.resize((SIZE, SIZE), Image.LANCZOS)
+    return rgb, alpha
+
+
+def wrapped(im, pad, fn):
+    """Runs a filter on a tileable picture: wrap a border around it, filter, cut the border off again."""
+    a = np.pad(np.asarray(im), ((pad, pad), (pad, pad), (0, 0)), mode="wrap")
+    out = fn(Image.fromarray(a, "RGB"))
+    return out.crop((pad, pad, pad + im.size[0], pad + im.size[1]))
+
+
+def saturate(a, gain):
+    g = a @ np.array([0.299, 0.587, 0.114], np.float32)
+    return g[..., None] + (a - g[..., None]) * gain
+
+
+def finish(a, mean_before, alpha, dst):
+    """Puts the average color back where the source had it (seasons and far-ground colors are tuned to it)."""
+    a = np.clip(a, 0, 1)
+    a = np.clip(a * (mean_before / np.maximum(a.reshape(-1, 3).mean(0), 1e-4)), 0, 1)
+    res = Image.fromarray((a * 255 + 0.5).astype(np.uint8), "RGB")
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    if alpha is not None:
+        res.putalpha(alpha)
+        res.save(dst)
+    else:
+        res.save(dst, quality=92)
+    return dst
+
+
+def rich(path, out_dir, r, sharpen, sat, contrast):
+    rgb, alpha = load(path)
+    src = np.asarray(rgb, np.float32) / 255.0
+    mean_before = src.reshape(-1, 3).mean(0)
+
+    def clean(im):
+        if r > 0:
+            im = im.filter(ImageFilter.MedianFilter(2 * r + 1))
+        return im.filter(ImageFilter.UnsharpMask(radius=1.6, percent=sharpen, threshold=1))
+
+    out = wrapped(rgb, 16, clean)
+    a = np.asarray(out, np.float32) / 255.0
+    a = mean_before + (a - mean_before) * contrast
+    a = saturate(a, sat)
+    name = os.path.basename(path)
+    grass = any(k in name for k in ("terrain_grass", "terrain_dry", "world_grass", "world_meadow"))
+    tone = GRASS_TONE if grass else PATH_TONE if "_path" in name else SAND_TONE if ("sand" in name or "beach" in name) else (1, 1, 1)
+    target = np.clip(mean_before * np.array(tone, np.float32), 0, 1)
+    return finish(a, target, alpha, os.path.join(out_dir, name))
+
+
+if __name__ == "__main__":
+    assets, out_dir = sys.argv[-2], sys.argv[-1]
+    for rel, r, sharpen, sat, contrast in JOBS:
+        src = os.path.join(assets, rel)
+        print("made ->", rich(src, out_dir, r, sharpen, sat, contrast) if os.path.exists(src) else "missing " + src)

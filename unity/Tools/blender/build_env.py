@@ -703,7 +703,11 @@ def make_tree(name, seed, height, crown_r, crown_h, trunk_r, n_puffs, cards, car
         for pts, r0 in tubes:
             n = len(pts)
             raw.tube("bark", pts, [r0 * (1 - 0.82 * k / (n - 1)) + 0.02 for k in range(n)], max(5, sides - 3))
-    canopy(raw, r_, "leaf_cards", puffs, cards, card, crown_c, core=0.66, squash=0.8, open_under=0.62)
+    # Rounder, fuller leaf masses (B447): each mass is nearly a ball, a little larger, and leafed almost all the
+    # way under, so the crown reads as soft round clumps and the dark core no longer shows from below.
+    puffs = [(c, r * 1.12) for c, r in puffs]
+    canopy(raw, r_, "leaf_cards", puffs, cards, card * 1.1, crown_c, flat_bottom=base - 0.4, core=0.6, squash=0.93,
+           open_under=0.86)
     export_raw(raw)
 
 
