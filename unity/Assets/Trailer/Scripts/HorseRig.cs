@@ -484,7 +484,7 @@ namespace Trailer
                 note = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
                 title = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
             }
-            int u = Mathf.Max(12, Screen.height / 34);
+            int u = Mathf.Max(12, Ranch.RanchHud.FontBase / 34);
             button.fontSize = Mathf.RoundToInt(u * 0.95f); note.fontSize = u; title.fontSize = Mathf.RoundToInt(u * 1.25f);
 
             if (fade > 0f)

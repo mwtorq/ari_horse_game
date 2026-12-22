@@ -74,18 +74,18 @@ namespace Ranch
                 small = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperLeft, fontStyle = FontStyle.Bold };
                 white = Texture2D.whiteTexture;
             }
-            int u = Mathf.Max(13, Screen.height / 30);
+            int u = Mathf.Max(13, Ranch.RanchHud.FontBase / 30);
             button.fontSize = Mathf.RoundToInt(u * 1.0f);
             label.fontSize = u;
             small.fontSize = Mathf.RoundToInt(u * 0.85f);
 
             int total = RanchRepairs.Spots.Count, done = RanchRepairs.FixedCount();
             // Under the Menu and Bag buttons (B430); the horse panel takes that spot while it is open.
-            if (total > 0 && done < total && Time.unscaledTime >= RanchHud.HorsePanelUntil)
+            if (total > 0 && done < total)
             {
                 string line = $"Ranch repairs {done} of {total}    Boards {RanchRepairs.Boards}   Nails {RanchRepairs.Nails}   Paint {RanchRepairs.Paint}";
-                var r = new Rect(RanchHud.TopLeftX, RanchHud.TopLeftY, Screen.width * 0.45f, u * 1.4f);
-                Shadowed(r, line, small);
+                small.wordWrap = true;
+                Shadowed(RanchHud.Row(line, small), line, small);
             }
 
             var b = ButtonRect();

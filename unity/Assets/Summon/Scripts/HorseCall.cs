@@ -335,7 +335,7 @@ namespace Summon
             }
             var yours = Yours();
             if (yours.Count == 0) { picking = false; DrawNote(); return; }
-            button.fontSize = Mathf.Max(12, Screen.height / 38);
+            button.fontSize = Mathf.Max(12, Ranch.RanchHud.FontBase / 38);
             GUI.color = new Color(1f, 1f, 1f, 0.85f);
             string text = coming != null ? "Calling..." : "Call horse";
             if ((RanchHud.MenuOpen || coming != null) && GUI.Button(CallRect(), text, button))
@@ -357,9 +357,9 @@ namespace Summon
             GUI.color = new Color(0.08f, 0.07f, 0.06f, 0.88f);
             GUI.DrawTexture(p, white);
             GUI.color = Color.white;
-            title.fontSize = Mathf.Max(14, Screen.height / 30);
+            title.fontSize = Mathf.Max(14, Ranch.RanchHud.FontBase / 30);
             GUI.Label(new Rect(p.x, p.y + u * 0.2f, p.width, u), "Which horse?", title);
-            row.fontSize = Mathf.Max(13, Screen.height / 34);
+            row.fontSize = Mathf.Max(13, Ranch.RanchHud.FontBase / 34);
             var view = new Rect(p.x + u * 0.3f, p.y + u * 1.4f, p.width - u * 0.6f, p.height - u * 2.8f);
             var inner = new Rect(0f, 0f, view.width - (yours.Count > 5 ? u * 0.5f : 0f), yours.Count * u * 1.15f);
             pickScroll = GUI.BeginScrollView(view, pickScroll, inner);
@@ -372,14 +372,14 @@ namespace Summon
                 if (GUI.Button(new Rect(0f, i * u * 1.15f, inner.width, u), Name(h) + "   (" + where + ")", row)) { Whistle(h); break; }
             }
             GUI.EndScrollView();
-            button.fontSize = Mathf.Max(13, Screen.height / 34);
+            button.fontSize = Mathf.Max(13, Ranch.RanchHud.FontBase / 34);
             if (GUI.Button(new Rect(p.x + p.width / 2f - u * 1.6f, p.yMax - u * 1.2f, u * 3.2f, u * 0.95f), "Cancel", button)) picking = false;
         }
 
         void DrawNote()
         {
             if (Time.time >= noteUntil || note.Length == 0) return;
-            label.fontSize = Mathf.Max(14, Screen.height / 28);
+            label.fontSize = Mathf.Max(14, Ranch.RanchHud.FontBase / 28);
             var r = new Rect(Screen.width * 0.1f, Screen.height * 0.64f, Screen.width * 0.8f, Screen.height * 0.09f);
             GUI.color = new Color(0f, 0f, 0f, 0.6f);
             GUI.Label(new Rect(r.x + 2f, r.y + 2f, r.width, r.height), note, label);

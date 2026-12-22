@@ -276,7 +276,7 @@ namespace Ranch
                 title = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
                 body = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperLeft, wordWrap = true };
             }
-            int u = Mathf.Max(13, Screen.height / 30);
+            int u = Mathf.Max(13, Ranch.RanchHud.FontBase / 30);
             title.fontSize = Mathf.RoundToInt(u * 1.2f); body.fontSize = u;
 
             if (nearBoard)
@@ -296,7 +296,7 @@ namespace Ranch
             if (e.Open(Today, Hour) && BestPlace(e) != 0)
             {
                 string line = $"{VenueName(e.venue)} Championship open until {HourText(e.hour + OpenHours)} at {VenuePlace(e.venue)}";
-                var lr = new Rect(Screen.width * 0.2f, Screen.height * 0.012f + u * 1.9f + Mathf.Max(30f, Screen.height * 0.075f) + u * 0.3f, Screen.width * 0.6f, u * 1.5f);
+                var lr = RanchHud.Row(line, title);          // its own row under the top bar, as tall as the wrapped words (B416)
                 GUI.color = new Color(0f, 0f, 0f, 0.6f);
                 GUI.Label(new Rect(lr.x + 2f, lr.y + 2f, lr.width, lr.height), line, title);
                 GUI.color = new Color(1f, 0.9f, 0.55f);

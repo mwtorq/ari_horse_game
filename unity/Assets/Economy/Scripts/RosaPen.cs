@@ -134,7 +134,7 @@ namespace Economy
             var cam = Camera.main;
             if (cam == null) return;
             if (card == null) card = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
-            int u = Mathf.Max(11, Screen.height / 40);
+            int u = Mathf.Max(11, Ranch.RanchHud.FontBase / 40);
             card.fontSize = u;
             foreach (var s in shown)
             {
