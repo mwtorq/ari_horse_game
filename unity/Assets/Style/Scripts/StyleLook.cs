@@ -111,6 +111,10 @@ namespace Style
         static readonly Color SeaShallow = new Color(0.16f, 0.80f, 0.78f, 1f), SeaDeep = new Color(0.04f, 0.34f, 0.66f, 1f);
         static readonly int Shallow = Shader.PropertyToID("_Shallow"), Deep = Shader.PropertyToID("_Deep");
         static readonly Dictionary<Material, (Color shallow, Color deep)> seas = new Dictionary<Material, (Color, Color)>();
+        // The sea also takes the style's own water shader (Resources/Style/Water.shader: surf and a foam line).
+        static readonly Dictionary<Material, (Shader shader, int queue)> seaShaders = new Dictionary<Material, (Shader, int)>();
+        static Shader seaShader;
+        static bool seaLooked;
         static readonly int BumpScale = Shader.PropertyToID("_BumpScale");
         static readonly int Smoothness = Shader.PropertyToID("_Smoothness");
         static readonly int Exposure = Shader.PropertyToID("_Exposure");
@@ -236,6 +240,13 @@ namespace Style
                 kv.Key.SetColor(Deep, kv.Value.deep);
             }
             seas.Clear();
+            foreach (var kv in seaShaders)
+            {
+                if (kv.Key == null || kv.Key.shader != seaShader) continue;
+                kv.Key.shader = kv.Value.shader;
+                kv.Key.renderQueue = kv.Value.queue;
+            }
+            seaShaders.Clear();
             foreach (var kv in layers)
                 if (kv.Key != null) kv.Key.normalScale = kv.Value;
             layers.Clear();
@@ -387,6 +398,14 @@ namespace Style
                         seas[m] = (m.GetColor(Shallow), m.GetColor(Deep));
                         m.SetColor(Shallow, SeaShallow);
                         m.SetColor(Deep, SeaDeep);
+                        if (!seaLooked) { seaShader = Resources.Load<Shader>("Style/Water"); seaLooked = true; }
+                        if (seaShader != null && seaShader.isSupported)
+                        {
+                            seaShaders[m] = (m.shader, m.renderQueue);
+                            int queue = m.renderQueue;
+                            m.shader = seaShader;
+                            m.renderQueue = queue;
+                        }
                     }
                     continue;
                 }
