@@ -481,7 +481,7 @@ namespace Style
                 }
                 else if ((m.name.StartsWith("canopy_core") || m.name.StartsWith("pine_core")) && m.HasProperty(BaseColor))
                 {
-                    // The core takes the leaf shader with even shading and no push outward: one calm tone of leaf
+                    // The core takes the leaf shader with even shading: one calm tone of leaf
                     // shade inside the crown, with no facets to show from below.
                     if (!leafLooked) { leafShader = Resources.Load<Shader>("Style/Leaf"); leafLooked = true; }
                     if (leafShader != null && leafShader.isSupported && m.HasProperty(Cutoff))
@@ -496,7 +496,8 @@ namespace Style
                     }
                     keep.color = m.GetColor(BaseColor);
                     keep.tinted = true;
-                    m.SetColor(BaseColor, keep.color * CoreGain);
+                    // the strong gain only suits the evenly shaded core; under URP Lit it stays a deep green
+                    m.SetColor(BaseColor, keep.color * (keep.shader != null ? CoreGain : new Color(1.5f, 1.9f, 1.4f, 1f)));
                 }
                 mats[m] = keep;
             }
