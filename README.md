@@ -66,7 +66,7 @@ You can sleep from 6 PM on. If you are still up at midnight, the day ends and yo
 The farm starts in the state of the "now" photo. Fence runs and the gate are broken, the barn roof has holes and stall gates hang off, the pump is seized and the trough leaks, and there are weeds and junk piles in the yard. The house was lived in until recently, so it is worn but not wrecked. You buy boards, nails and paint and fix the ranch spot by spot, until it looks like the photo from fifteen years ago. Along the way the ranch grows with you. You get a walk-in barn with six stalls, then a tack room, a food room, a wash rack, a kitchen garden and a farm stand. Later you can add an auto-care machine and hire stablehands.
 
 **Horses**
-Every horse has its own name, breed, coat, sex and talents. There are ten breeds, from a Shetland pony to a Clydesdale, and they include the American Saddlebred with its rack gait. Wild herds roam the open land a short ride from the ranch. Calm a wild horse, feed it, and ride it home to keep it. Rosa's Horse Sales in town has new horses every few days. Your horses wait in their own stalls, and you can whistle for one from anywhere in the world.
+Every horse has its own name, breed, coat, sex and talents. There are ten breeds, from a Shetland pony to a Clydesdale, and they include the American Saddlebred with its rack gait. Wild herds roam the open land a short ride from the ranch. Win a wild horse's trust by stroking it (treats and hay speed it up), and ride it home to keep it. Rosa's Horse Sales in town has new horses every few days. Your horses wait in their own stalls, and you can whistle for one from anywhere in the world.
 
 **Shows and championships**
 Each sport has a venue out in the countryside, with a host:
@@ -116,7 +116,7 @@ Signposts mark the road forks. The map screen starts fogged and fills in as you 
 Each named person has a favor for you every day. Townsfolk, children and city crowds come and go with the time of day.
 
 ### Progression
-- **Coins** are the everyday currency. **XP** is slower to earn and raises your level, up to 50. **Gems** are rare, won at championships.
+- **Coins** are the everyday currency. **XP** only counts your progress and raises your level, up to 50; it is never spent, and selling things pays coins only. **Gems** are rare: won at championships, mined in the gem mine, found now and then in caves and shells, and one a day for finishing every task. They buy the better items in each shop.
 - Some things open with level: the farm stand and the auto-care machine at level 3, and dearer horse breeds at levels 3, 6 and 10.
 - Long-term goals: restore the whole ranch, fill the barn with trained horses of every breed, win championships in every sport, discover every place on the map, and find the city under the sea.
 
@@ -172,7 +172,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 ### Start, profiles and saves
 - **Title screen** with Continue, New game and Profiles. Several profiles per device, each with its own rider name and farm name (default Emerald Pasture). New game asks to confirm; profiles can be deleted.
 - **Autosave** every 10 seconds and when the app is paused: your spot in the world, coins, XP, gems, items, horses and their needs, stalls, troughs, repairs, crops, clothes and map progress, all per profile.
-- **Crash marker:** if the app closed unexpectedly, the next launch shows the last step it reached, with memory figures, to help find iPad crashes.
+- **Crash marker:** if the app closed unexpectedly, the next launch shows the last step it reached, with memory figures, to help find iPad crashes. On 3 GB devices the game also clears out unused memory whenever its footprint climbs.
 - **Memory tiers** for smaller devices: on iPads and phones with 3 to 4 GB of memory the game lowers render scale, texture size, shadows, grass and draw distance so it stays open (sized for a 9th-gen iPad). On 3 GB devices only the land within about 1 km is drawn, and the game reads how much memory iOS still allows it and cuts texture size, shadows and render size in steps before iOS would close it. The crash line carries those iOS figures.
 - **Fewer words on screen:** a three-dot button (top right) holds Map, Tasks, Call horse and the look setting; coins and gems are icons with numbers.
 
@@ -214,7 +214,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - **Horse talents and stats:** each horse has its own speed and jumping level, shown as bars. Galloping builds speed; clean jumps build jumping. Each horse also has turning, obedience and calmness, which training raises and which change how sharply it turns and how long it lasts.
 - **Breeding and foals** at Juan's Breeding Barn (level 2 and up): breed a grown mare to your own stallion or one of Juan's rotating studs. The foal is born after 4 game days with newborn proportions (long legs, big head) that fade as it grows over 6 days. It can be ridden from 4 days old, and its talents mix its parents'.
 - **Truck and two-horse trailer** (Mark's, 950 coins, level 4): load two horses at the ramp and drive the rig yourself, or use "Drive to..." as a shortcut to any place you have found.
-- **Wild herds** of 5 to 7 horses roam open ground a short ride from the ranch, kept together by a lead mare (never in town or near buildings). Pet one to win half its trust, feed it for the rest, then ride it home and it stays.
+- **Wild herds** of 5 to 7 horses roam open ground a short ride from the ranch, kept together by a lead mare (never in town or near buildings). Stroke one about ten times and it trusts you; a treat or hay gets you there sooner. Then ride it home and it stays.
 - **Buy horses at Rosa's Horse Sales** in town: five horses that change every three game days, always including a quiet beginner horse for 275 coins. Dearer breeds need a higher level. Rosa brings your new horse to the lowest free stall. Her unsold horses stand in a **show pen** behind the shop with a card over each (breed, coat, kind, price).
 - **Call your horse** from anywhere with a whistle (a "Which horse?" list opens when you own more than one). It comes at the pace the distance needs and stands beside you ready to ride; a horse far away, in a stall or blocked comes round out of sight behind you first.
 - **Mer-horses:** three mer-horses (sea-green, silver-blue and pearl, with a pearly spiral horn, a mermaid fluke for a tail and four horse legs) live only in the hidden sea city. They refuse hay and land treats; win them over with kelp from the city's kelp beds or mer treats.
@@ -226,7 +226,8 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - **Natural strides:** long, ground-covering walk and trot strides, one gait shown at a time so the hooves keep pace with the ground through gait changes, and a slight look into a real turn.
 - **Speed arrows:** an up arrow and a down arrow step the horse up or down a gait; the keyboard arrow keys do the same.
 - **Dressage in free play:** pressing Dressage while riding starts a passage: a slow, springy trot with each leg lifted high while it is in the air (raised-leg lift in progress, B315). It also gives piaffe (the same lifted trot in place), canter pirouettes left and right, and collected walk, trot and canter.
-- **Jumping** from a trot or faster, with a **timing bar** that shows the takeoff window. Jump in the green for a clean jump; outside it the top rail falls.
+- **Jumping** from a trot or faster, with a **timing bar** that shows the takeoff window. Press Jump in the green for a clean jump and its bonus; pressed outside it, the top rail falls. If you don't press, the horse squares itself to the fence and takes it by itself, without the bonus. Asked from a walk, it picks up a canter first.
+- **Into the stall:** inside the barn the Jump button becomes a stall button, and the horse walks itself through the gate and turns to face the aisle. On foot near the barn, "To stall" sends a horse of yours in. In the evening, horses loose near the barn take themselves to their stalls.
 - **Tack per horse,** set in the tack room: saddle or bareback, and an English martingale on or off.
 - **Wading and swimming** in the sea, slower in deep water. You walk or ride straight out over the sand; a bank that holds you sets you on top of it.
 - **Drinking from the sea:** a thirsty horse standing in shallow water lowers its head and refills its water.
@@ -249,12 +250,16 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - **Clothes at Ray's Clothing:** everyday clothes (flannel shirt, tees, cable sweater, jeans) and show clothes (show coats, dressage coat, show shirts, breeches, paddock boots). Wear a piece at once, or mark show pieces "For shows" to change into your show outfit when a round starts.
 
 ### Coins, levels and the town economy
-- **Coins and XP,** with levels up to 50, shown at the top of the screen. **Gems** are a rarer currency won at championships.
+- **Coins and XP,** with levels up to 50, shown at the top of the screen. XP counts progress only. **Gems** are the rare currency for better items (see Progression).
 - **Daily tasks:** three a day, with coin and XP rewards, under the Tasks button.
 - **Daily favors:** every named townsperson (shopkeepers, farm owners, show hosts, stablehands, merfolk) has one request a day, such as brushing, feeding, jumping, watering, bringing treats or swimming, for a reward.
-- **Shops you can walk into:** Mary's Treats (horse treats, trail snack that makes you faster for 3 minutes, sweet feed, electrolytes, and mer treats once you own a mer-horse), Frank's Garden Center (carrots, seeds, watering can), Gary's Tack Shop, Mark's Equipment (repair supplies, mower, scuba set, auto-care machine, truck and trailer), Rosa's Horse Sales, Ray's Clothing, and Juan's Breeding Barn.
-- **Backpack:** a Bag button lists everything you carry by section. At a shop door whose owner buys something you carry, sell one or all of it.
-- **Gathering:** about 67 spots around the world: firewood, wild herbs and mushrooms in the forests, seashells on the beach, crystals at the cave and the gem mine, herbs in the meadows by the ranch. They grow back after two game days.
+- **Shops you can walk into:** Rosa's Horse Sales, Ray's Clothing, Juan's Breeding Barn, and four shops with full lists in Buy, Gems and Sell tabs (*in progress*, B420 and B422):
+  - **Mary's Treats:** horse treats, carrots and sugar cubes (wild horses warm to them), sweet feed, electrolytes, power grain, energy mash, spring water, calm tea, gallop and spring-step elixirs, a trail snack, apples and pink lemonade for you, mer treats once you own a mer-horse; for gems, golden oats and champion's tonic.
+  - **Gary's Tack Shop:** saddles, bridles, martingale, pads, halter, a soft brush, and four show sets you ride in from the bag (jumping: wider clean-jump window; barrel: quicker turns; dressage: +3 test points; racing: 5% faster gallop); for gems, the champion show set with all four.
+  - **Mark's Equipment:** repair supplies, mower, pickaxe, hatchet, scuba set, practice jumps for your paddock, barn yard lights, comfort stall mats, automatic waterers, auto-care machine, truck and trailer; for gems, a diamond pickaxe.
+  - **Frank's Garden Center:** carrots, seeds, watering can, rake and growing aids; for gems, an everbloom pack.
+- **Backpack:** a Bag button lists everything you carry by section. At a shop door whose owner buys something you carry, sell one or all of it. Beside a horse or riding, give it food or an elixir from the bag; eat or drink your own snacks; pick the show set to ride in.
+- **Gathering:** about 145 spots around the world, each with a soft sparkle when you are near: firewood, wild herbs and mushrooms in the forests, wildflowers and field stones in the meadows around the ranch, around town and along the road between them, seashells on the beach, crystals at the caves and the gem mine (with a pickaxe, sometimes a gem). A hatchet doubles the firewood. Spots grow back after two game days (more spots, sparkle, stones and flowers *in progress*, B421).
 
 ### Shows and championships
 - **Jumping round** at the jump ring with Hilary: 90 seconds, 10 points for a clean jump and 2 for a rail down, ribbons at 30, 60 and 90 points.
@@ -271,8 +276,8 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 
 ### World
 - A **large world** (about 7.8 km across) around the ranch, laid out from the user's map, built from 600 m terrain tiles. See [`docs/world-map-guide.md`](docs/world-map-guide.md).
-- An **American country town** close to the ranch, without walls: a plaza, the shops, a brick clock tower, and homes you can walk into.
-- **Four neighbor farms** with their owners, a **dressage arena**, **jump ring**, **racetrack** and **barrel pen**, a **beach**, a **gem mine**, forests and a dark forest.
+- An **American country town** close to the ranch, without walls: a plaza, the shops (storefronts with false fronts, big name boards, striped awnings and goods out front), a brick clock tower, and homes you can walk into.
+- **Four neighbor farms** with their owners, one **show grounds** east of town with the **dressage arena**, **jump ring**, **racetrack** and **barrel pen** side by side on an avenue, a **beach**, a **gem mine**, forests and a dark forest.
 - A **city** in the northeast, a **desert** in the southwest and a **tundra** in the southeast.
 - A **hidden underwater city** in the northwest, about 35 m down. Nothing shows from the surface; you find it only by exploring the caves: there are seven around the world, and just one of them goes through. Its own cave leads back.
 - **Signposts** at road forks, and landmarks you can see from a distance.

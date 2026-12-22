@@ -162,7 +162,7 @@ namespace Economy
             {
                 int t = Till;
                 RanchStore.SetInt(TillKey, 0);
-                Say($"You take {t} coins from the till.  " + RanchWallet.Earn(t, Mathf.Max(1, t / 20)));
+                Say($"You take {t} coins from the till.  " + RanchWallet.Earn(t, 0));
             }
             GUI.enabled = true;
             y += bh + u * 0.6f;

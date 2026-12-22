@@ -54,6 +54,7 @@ namespace Economy.EditorTools
             try { BuildStand(root); } catch (Exception e) { Debug.LogWarning("[Economy] farm stand skipped: " + e); }
             try { BuildPen(root); } catch (Exception e) { Debug.LogWarning("[Economy] Rosa's pen skipped: " + e); }
             try { BuildGathering(root); } catch (Exception e) { Debug.LogWarning("[Economy] gathering skipped: " + e); }
+            try { BuildPracticeJumps(root); } catch (Exception e) { Debug.LogWarning("[Economy] practice jumps skipped: " + e); }
         }
 
         // ------------------------------------------------------------------ materials and prefabs
@@ -354,20 +355,34 @@ namespace Economy.EditorTools
             var holder = new GameObject("GatherSpots").transform;
             holder.SetParent(root, false);
             int id = 1, placed = 0;
-            // (item, model, center x, z, radius, count, amount, seed)
+            // (item, model, center x, z, radius, count, amount, seed, ground, inner radius kept clear)
+            // New areas go at the END: spot ids number in order, and the saved picked-day keys use them.
             // Ground kinds are terrain layer names (World/Editor/WorldBuilder.LayerArt); shells only on the sand.
-            string[] forest = { "forest" }, sand = { "beach", "sand" }, any = null, meadow = { "meadow", "grass", "field" };
-            var areas = new (string item, string model, float x, float z, float r, int n, int amount, int seed, string[] ground)[]
+            string[] forest = { "forest" }, wooded = { "forest", "meadow", "grass", "field" }, sand = { "beach", "sand" }, any = null, meadow = { "meadow", "grass", "field" };
+            var areas = new (string item, string model, float x, float z, float r, int n, int amount, int seed, string[] ground, float inner)[]
             {
-                ("wood", "GatherFirewood", -420f, 1450f, 75f, 10, 2, 11, forest),
-                ("herb", "GatherHerbs", -420f, 1450f, 70f, 8, 1, 12, any),
-                ("mushroom", "GatherMushrooms", -420f, 1450f, 70f, 7, 1, 13, forest),
-                ("wood", "GatherFirewood", 1750f, 1500f, 70f, 6, 2, 21, forest),
-                ("mushroom", "GatherMushrooms", 1750f, 1500f, 70f, 7, 1, 22, forest),
-                ("shell", "GatherShells", -516f, -432f, 170f, 10, 1, 31, sand),
-                ("crystal", "GatherCrystals", -1055f, 1930f, 26f, 4, 1, 41, any),
-                ("crystal", "GatherCrystals", 2150f, 2050f, 42f, 7, 1, 42, any),
-                ("herb", "GatherHerbs", 0f, 0f, 170f, 8, 1, 51, meadow),  // meadows around the ranch (outside 70 m)
+                ("wood", "GatherFirewood", -420f, 1450f, 75f, 10, 2, 11, forest, 0f),
+                ("herb", "GatherHerbs", -420f, 1450f, 70f, 8, 1, 12, any, 0f),
+                ("mushroom", "GatherMushrooms", -420f, 1450f, 70f, 7, 1, 13, forest, 0f),
+                ("wood", "GatherFirewood", 1750f, 1500f, 70f, 6, 2, 21, forest, 0f),
+                ("mushroom", "GatherMushrooms", 1750f, 1500f, 70f, 7, 1, 22, forest, 0f),
+                ("shell", "GatherShells", -516f, -432f, 170f, 10, 1, 31, sand, 0f),
+                ("crystal", "GatherCrystals", -1055f, 1930f, 26f, 4, 1, 41, any, 0f),
+                ("crystal", "GatherCrystals", 2150f, 2050f, 42f, 7, 1, 42, any, 0f),
+                ("herb", "GatherHerbs", 0f, 0f, 170f, 8, 1, 51, meadow, 70f),   // meadows around the ranch
+                // B421: more close to home, around town and along the road between them.
+                ("flower", "GatherFlowers", 0f, 0f, 200f, 10, 1, 61, meadow, 60f),
+                ("stone", "GatherStones", 0f, 0f, 220f, 8, 2, 62, meadow, 60f),
+                ("wood", "GatherFirewood", 0f, 0f, 260f, 8, 2, 63, wooded, 60f),
+                ("mushroom", "GatherMushrooms", 0f, 0f, 260f, 6, 1, 64, wooded, 60f),
+                ("flower", "GatherFlowers", 440f, 30f, 190f, 8, 1, 65, meadow, 80f),
+                ("herb", "GatherHerbs", 440f, 30f, 190f, 8, 1, 66, meadow, 80f),
+                ("stone", "GatherStones", 440f, 30f, 200f, 6, 2, 67, meadow, 80f),
+                ("wood", "GatherFirewood", 440f, 30f, 260f, 6, 2, 68, wooded, 90f),
+                ("flower", "GatherFlowers", 150f, 12f, 50f, 4, 1, 71, meadow, 0f),
+                ("stone", "GatherStones", 260f, 20f, 50f, 4, 2, 72, meadow, 0f),
+                ("herb", "GatherHerbs", 350f, 26f, 45f, 3, 1, 73, meadow, 0f),
+                ("shell", "GatherShells", -516f, -432f, 170f, 6, 1, 74, sand, 0f),
             };
             foreach (var a in areas)
             {
@@ -376,7 +391,7 @@ namespace Economy.EditorTools
                 for (int tries = 0; tries < a.n * 80 && got < a.n; tries++)
                 {
                     double ang = rng.NextDouble() * Math.PI * 2, rr = Math.Sqrt(rng.NextDouble()) * a.r;
-                    if (a.x == 0f && a.z == 0f && rr < 70f) continue;
+                    if (rr < a.inner) continue;
                     float x = a.x + (float)(Math.Cos(ang) * rr), z = a.z + (float)(Math.Sin(ang) * rr);
                     if (TerrainAt(x, z) == null || Slope(x, z) > 24f) continue;
                     if (a.ground != null && LayerWeight(x, z, a.ground) < (tries < a.n * 20 ? 0.5f : 0.25f)) continue;
@@ -387,7 +402,11 @@ namespace Economy.EditorTools
                     spot.item = a.item;
                     spot.id = id;
                     spot.amount = a.amount;
-                    if (a.item == "herb" || a.item == "mushroom" || a.item == "shell") ClearDetail(go.transform, 0.45f, 0.45f);
+                    // Rare gems (B422): the gem mine's rocks, the cave's crystals, now and then a pearl in a shell.
+                    spot.mine = a.item == "crystal" && a.x > 2000f;
+                    spot.gemChance = spot.mine ? 0.35f : a.item == "crystal" ? 0.12f : a.item == "shell" ? 0.04f : 0f;
+                    if (a.item == "herb" || a.item == "mushroom" || a.item == "shell" || a.item == "stone") ClearDetail(go.transform, 0.45f, 0.45f);
+                    if (a.item == "flower") ClearDetail(go.transform, 0.8f, 0.8f);
                     id++;
                     got++;
                 }
@@ -395,6 +414,38 @@ namespace Economy.EditorTools
                 if (got < a.n) Debug.LogWarning($"[Economy] only {got} of {a.n} {a.item} spots fit near ({a.x}, {a.z})");
             }
             Debug.Log($"[Economy] gather spots placed: {placed}");
+        }
+
+        // ------------------------------------------------------------------ practice jumps (B420)
+
+        /// <summary>Three more schooling fences in the home paddock, copies of the paddock's own jump. Built hidden in
+        /// plain sight: Economy.Kit turns their renderers and colliders off until Mark's "Practice jumps" is bought
+        /// (they stay active so every horse's jump code knows their rails from the start).</summary>
+        static void BuildPracticeJumps(Transform root)
+        {
+            RanchJump src = null;
+            float best = 15f * 15f;
+            foreach (var j in UnityEngine.Object.FindObjectsByType<RanchJump>(FindObjectsSortMode.None))
+            {
+                float d = (new Vector2(j.transform.position.x, j.transform.position.z) - new Vector2(-21f, -6.5f)).sqrMagnitude;
+                if (d < best) { best = d; src = j; }
+            }
+            if (src == null) { Debug.LogWarning("[Economy] no paddock jump to copy"); return; }
+            var holder = new GameObject("PracticeJumps").transform;
+            holder.SetParent(root, false);
+            // World x and z are the layout's negated (RanchSceneBuilder.B2U). Clear of the drive to the barn and the
+            // paddock's own two jumps, at world (-21, -6.5) and (-26.5, -17).
+            var at = new[] { (-14.5f, -11f, -10f), (-21.5f, -27f, -70f), (-31f, -24f, -150f) };
+            int i = 0;
+            foreach (var (x, z, yaw) in at)
+            {
+                var go = UnityEngine.Object.Instantiate(src.gameObject, holder);
+                go.name = "PracticeJump" + (++i);
+                float dy = src.transform.position.y - Ground(src.transform.position.x, src.transform.position.z);
+                go.transform.SetPositionAndRotation(new Vector3(x, Ground(x, z) + dy, z), Quaternion.Euler(0f, yaw, 0f));
+                ClearDetail(go.transform, 2.4f, 0.8f);
+            }
+            Debug.Log("[Economy] practice jumps: " + i);
         }
 
         // ------------------------------------------------------------------ CI stills
@@ -442,6 +493,8 @@ namespace Economy.EditorTools
             catch (Exception e) { Debug.LogWarning("[Economy] pen shots failed: " + e); }
             try { GatherShots(dir, render, cam); }
             catch (Exception e) { Debug.LogWarning("[Economy] gather shots failed: " + e); }
+            try { PracticeShots(dir, render, cam); }
+            catch (Exception e) { Debug.LogWarning("[Economy] practice jump shots failed: " + e); }
             cam.transform.SetPositionAndRotation(keepPos, keepRot);
         }
 
@@ -475,6 +528,19 @@ namespace Economy.EditorTools
             finally { foreach (var g in made) UnityEngine.Object.DestroyImmediate(g); }
         }
 
+        static void PracticeShots(string dir, Action<Camera, string> render, Camera cam)
+        {
+            var go = GameObject.Find("PracticeJumps");
+            if (go == null) return;
+            cam.transform.position = new Vector3(-4f, Ground(-4f, -2f) + 3.4f, -2f);
+            cam.transform.LookAt(new Vector3(-22f, Ground(-22f, -18f) + 0.6f, -18f));
+            var rs = go.GetComponentsInChildren<Renderer>(true);
+            foreach (var r in rs) r.enabled = false;
+            render(cam, Path.Combine(dir, "economy-practice-before.png"));
+            foreach (var r in rs) r.enabled = true;
+            render(cam, Path.Combine(dir, "economy-practice-after.png"));
+        }
+
         static void GatherShots(string dir, Action<Camera, string> render, Camera cam)
         {
             var done = new HashSet<string>();
@@ -482,7 +548,7 @@ namespace Economy.EditorTools
             {
                 if (!done.Add(s.item)) continue;
                 var t = s.transform;
-                float d = s.item == "wood" ? 2.6f : s.item == "crystal" ? 2.0f : 1.4f;
+                float d = s.item == "wood" ? 2.6f : s.item == "crystal" || s.item == "flower" ? 2.0f : 1.4f;
                 Vector3 eye = t.position + new Vector3(d * 0.7f, d * 0.55f, -d * 0.7f);
                 cam.transform.position = eye;
                 cam.transform.LookAt(t.position + Vector3.up * 0.12f);

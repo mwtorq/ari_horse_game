@@ -36,7 +36,7 @@ namespace Saves
                     string last = File.ReadAllText(path).Trim();
                     if (last.Length > 0 && !last.StartsWith(Closed, StringComparison.Ordinal))
                     {
-                        LastCrash = last.Length > 260 ? last.Substring(0, 260) : last;
+                        LastCrash = last.Length > 340 ? last.Substring(0, 340) : last;
                         Debug.LogWarning("[Save] the last session ended during: " + LastCrash);
                     }
                 }

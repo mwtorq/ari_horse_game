@@ -1,0 +1,334 @@
+using System.Collections.Generic;
+using Ranch;
+using UnityEngine;
+
+namespace Economy
+{
+    /// <summary>
+    /// The town shops' full lists (backlog B420) and the gem counter (B422). Takes over the Shop button at Mary's
+    /// Treats, Gary's Tack Shop, Mark's Equipment and Frank's Garden Center through RanchShop.OpenSpecial (Rosa's,
+    /// Juan's and Ray's keep their own screens). Three tabs: Buy (coins), Gems (better items paid in gems) and Sell
+    /// (what that shop owner buys from your bag). The list scrolls, by section.
+    ///
+    /// Items RanchShop already sold keep their ids and prices, so the systems that read them (treats, repairs,
+    /// mower, scuba, garden, tack room, auto-care, truck) work as before. What the new ones do is in Economy.Kit.
+    /// Item list after the web version (web-3d-game/src/game/systems/shops.ts), less what has no game behind it yet.
+    /// </summary>
+    public class Store : MonoBehaviour
+    {
+        public class Entry
+        {
+            public string id, name, what, section;
+            public int price, gems, pack = 1, level;
+            public bool keeps;                     // bought once (a tool, set or upgrade)
+            public string need;                    // shown only once this RanchStore int is 1 (mer treats)
+        }
+
+        static Entry C(string sec, string id, string name, string what, int price, int pack = 1, int level = 0, bool keeps = false) =>
+            new Entry { section = sec, id = id, name = name, what = what, price = price, pack = pack, level = level, keeps = keeps };
+        static Entry G(string sec, string id, string name, string what, int gems, int pack = 1, bool keeps = false) =>
+            new Entry { section = sec, id = id, name = name, what = what, gems = gems, pack = pack, keeps = keeps };
+
+        static readonly Dictionary<string, Entry[]> Lists = new Dictionary<string, Entry[]>
+        {
+            ["Mary"] = new[]
+            {
+                C("Treats", "treat", "Horse treats", "8 treats for a horse; wild horses learn to trust you", 28, 8),
+                C("Treats", "carrot", "Bunch of carrots", "5 carrots: a little food, and wild horses warm to you", 10, 5),
+                C("Treats", "sugar", "Sugar cubes", "8 cubes: a tiny reward, and wild horses warm to you", 9, 8),
+                new Entry { section = "Treats", id = "mertreat", name = "Kelp crunch mer treats", what = "6 treats for a mer-horse", price = 30, pack = 6, need = "mer_owned" },
+                C("Feed and water", "sweetfeed", "Sweet feed", "3 scoops: fills a horse up, keeps it fed longer and its sprints last longer for a while", 24, 3),
+                C("Feed and water", "electrolytes", "Electrolyte water mix", "3 doses: quenches a horse fully and keeps it watered longer for a game day", 18, 3),
+                C("Feed and water", "powergrain", "Power grain", "fills a horse up and gives it full sprint energy", 24),
+                C("Feed and water", "mash", "Energy mash", "warm mash before a show: full sprint energy", 30, 1, 3),
+                C("Feed and water", "springwater", "Spring water", "quenches a horse and calms it a little", 14),
+                C("Boosts", "calmtea", "Calm tea", "a horse stays calmer for good: its sprints last longer", 26, 1, 4),
+                C("Boosts", "gallop", "Gallop elixir", "your horse gallops 15% faster for 10 minutes", 40, 1, 5),
+                C("Boosts", "springstep", "Spring-step elixir", "cleaner jumps for 10 minutes", 40, 1, 6),
+                C("For you", "snack", "Trail snack", "you walk and run faster for 3 minutes", 20),
+                C("For you", "apple", "Apple", "breath back and a quick step for a minute", 5),
+                C("For you", "lemonade", "Pink lemonade", "all your breath back", 9),
+                G("Gem treats", "goldenoats", "Golden oats", "full food and water, and the horse is faster for good", 2),
+                G("Gem treats", "tonic", "Champion's tonic", "faster gallop and cleaner jumps for 15 minutes", 3),
+            },
+            ["Gary"] = new[]
+            {
+                C("Saddles and bridles", "tack_saddle_english", "English saddle", "close-contact saddle with a pad, leathers and irons", 120, keeps: true),
+                C("Saddles and bridles", "tack_saddle_western", "Western saddle", "deep seat and horn for long rides", 150, keeps: true),
+                C("Saddles and bridles", "tack_bridle_english", "English bridle", "black snaffle bridle with browband and noseband", 45, keeps: true),
+                C("Saddles and bridles", "tack_bridle_western", "Western bridle", "brown headstall with split reins", 40, keeps: true),
+                C("Saddles and bridles", "tack_martingale", "Running martingale", "keeps the head from coming up too high", 30, keeps: true),
+                C("Saddles and bridles", "tack_pads", "Saddle pads", "navy and burgundy pads for the English saddle; a white one comes with it", 25, keeps: true),
+                C("Saddles and bridles", "tack_halter", "Rope halter", "for leading and turnout; ride in a bridle", 10, keeps: true),
+                C("Show sets", "set_jump", "Jumping set", "burgundy close-contact set: a wider clean-jump window", 120, 1, 2, true),
+                C("Show sets", "set_barrel", "Barrel set", "turquoise barrel set: quicker turns", 140, 1, 4, true),
+                C("Show sets", "set_dressage", "Dressage set", "black dressage set: +3 points on a dressage test", 160, 1, 5, true),
+                C("Show sets", "set_race", "Racing set", "featherweight set: 5% faster at a gallop", 180, 1, 6, true),
+                C("Grooming", "brush", "Soft body brush", "each brushing cleans twice as much", 60, keeps: true),
+                G("Gem tack", "set_champion", "Champion show set", "every show set's lift in one: jumps, turns, dressage and speed", 8, keeps: true),
+            },
+            ["Mark"] = new[]
+            {
+                C("Repairs", "boards", "Fence boards", "6 boards for fixing fences, gates and the porch", 18, 6),
+                C("Repairs", "nails", "Box of nails", "enough for one repair", 6),
+                C("Repairs", "paint", "Can of paint", "white, red or green: for the fences, barn and house", 14),
+                C("Tools", "mower", "Push reel mower", "mow the tall grass on the ranch; it grows back in 3 days", 10, keeps: true),
+                C("Tools", "pickaxe", "Pickaxe", "chip crystals in the caves and mine gems in the gem mine", 60, keeps: true),
+                C("Tools", "hatchet", "Hatchet", "twice the firewood from every pile", 40, keeps: true),
+                C("Tools", "scuba", "Scuba set", "mask, fins and air tank: dive below the surface of the sea", 400, keeps: true),
+                C("Ranch upgrades", "practicejumps", "Practice jumps", "three more schooling fences in your home paddock", 90, keeps: true),
+                C("Ranch upgrades", "lights", "Barn yard lights", "lamps over the feed, water and wash spots, on at night", 120, keeps: true),
+                C("Ranch upgrades", "mats", "Comfort stall mats", "horses in their stalls wake each day with full energy and a little calmer", 180, 1, 3, true),
+                C("Ranch upgrades", "waterers", "Automatic waterers", "horses in their stalls get thirsty a third as fast", 220, 1, 4, true),
+                C("Ranch upgrades", "autocare", "Stall auto-care machine", "feeds and waters every horse in its stall; set up in the barn's food room", 225, 1, 3, true),
+                C("Ranch upgrades", "rig", "Pickup and two-horse trailer", "parks by your barn; load two horses and drive to any place you have found", 950, 1, 4, true),
+                G("Gem tools", "gempick", "Diamond pickaxe", "finds a gem at every gem-mine rock (works as a pickaxe too)", 4, keeps: true),
+            },
+            ["Frank"] = new[]
+            {
+                C("Seeds and treats", "treat", "Bunch of carrots", "3 treats for a horse", 12, 3),
+                C("Seeds and treats", "seed_carrot", "Carrot seeds", "plants one garden bed; 3 watered days to 4 carrots (horse treats)", 6),
+                C("Seeds and treats", "seed_lettuce", "Lettuce seeds", "plants one garden bed; 2 watered days to 6 heads Frank buys", 8),
+                C("Garden tools", "can", "Watering can", "waters 6 garden beds; fill it at the pump", 15, keeps: true),
+                C("Garden tools", "rake", "Garden rake", "rake an empty bed before planting: one more of every crop from it", 18, keeps: true),
+                C("Growing aids", "nutrients", "Plant nutrients", "3 doses: feed a planted bed for two more of its crop", 12, 3),
+                C("Growing aids", "fastgrow", "Fast-grow elixir", "a planted bed grows a stage at once", 25),
+                C("Growing aids", "biggrow", "Bigger-plant elixir", "a planted bed grows big plants: twice the crop", 30, 1, 3),
+                G("Gem garden", "fastgrow", "Everbloom pack", "3 fast-grow elixirs", 2, 3),
+            },
+        };
+
+        static string Owner(string shop) { int i = shop.IndexOf('\''); return i > 0 ? shop.Substring(0, i) : shop; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void Boot()
+        {
+            RanchShop.OpenSpecial -= OpenFor;
+            RanchShop.OpenSpecial += OpenFor;
+        }
+
+        static bool OpenFor(string shop)
+        {
+            if (shop == null || Instance == null || !Lists.ContainsKey(Owner(shop))) return false;
+            Instance.Open(shop);
+            return true;
+        }
+
+        public static Store Instance { get; private set; }
+        public static bool IsOpen => Instance != null && Instance.shop != null;
+
+        RanchPlayer player;
+        string shop;
+        int tab;                         // 0 buy, 1 gems, 2 sell
+        Vector3 openedAt;
+        Vector2 scroll;
+        string said = "";
+        float saidUntil;
+        GUIStyle label, small, button, title, tabOn;
+
+        void Awake()
+        {
+            Instance = this;
+            player = GetComponent<RanchPlayer>();
+            RanchPlayer.ExtraOver += Over;
+        }
+
+        void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+            RanchPlayer.ExtraOver -= Over;
+        }
+
+        bool Over(Vector2 gui) => shop != null;
+
+        void Open(string name)
+        {
+            shop = name;
+            tab = 0;
+            scroll = Vector2.zero;
+            said = "";
+            openedAt = transform.position;
+            if (Backpack.Instance != null) Backpack.Instance.Close();
+            if (player != null) player.Did("town");
+        }
+
+        void Update()
+        {
+            if (shop == null) return;
+            if (player == null || player.Riding || (transform.position - openedAt).sqrMagnitude > 9f * 9f) shop = null;
+        }
+
+        static bool Owned(Entry e) => e.keeps && RanchWallet.Count(e.id) > 0;
+
+        static Rect PanelRect()
+        {
+            float w = Mathf.Min(Screen.width * 0.8f, Screen.height * 1.45f), h = Screen.height * 0.84f;
+            return new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f, w, h);
+        }
+
+        void Styles(int u)
+        {
+            if (label == null)
+            {
+                label = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleLeft, fontStyle = FontStyle.Bold, wordWrap = true };
+                small = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperLeft, wordWrap = true };
+                title = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
+                button = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter, wordWrap = true };
+                tabOn = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+                tabOn.normal = tabOn.active;
+            }
+            label.fontSize = u; small.fontSize = Mathf.RoundToInt(u * 0.82f);
+            title.fontSize = Mathf.RoundToInt(u * 1.25f); button.fontSize = u; tabOn.fontSize = u;
+        }
+
+        void OnGUI()
+        {
+            if (shop == null || RanchMap.IsOpen) return;
+            int u = Mathf.Max(12, Screen.height / 34);
+            Styles(u);
+            GUI.depth = -12;
+            Rect p = PanelRect();
+            GUI.color = new Color(0f, 0f, 0f, 0.84f);
+            GUI.DrawTexture(p, Texture2D.whiteTexture);
+            GUI.color = Color.white;
+            float pad = u * 0.9f, y = p.y + pad;
+            string owner = Owner(shop);
+            GUI.Label(new Rect(p.x, y, p.width, u * 1.8f), shop, title);
+            y += u * 2f;
+
+            // Coins and gems, drawn as icons like the top of the screen.
+            {
+                float ih = u * 1.2f;
+                string coins = RanchWallet.Coins.ToString(), gems = RanchWallet.Gems.ToString();
+                float wc = label.CalcSize(new GUIContent(coins)).x + 4f, wg = label.CalcSize(new GUIContent(gems)).x + 4f;
+                float total = ih * 2f + wc + wg + u * 2.4f, x = p.x + (p.width - total) / 2f;
+                GUI.DrawTexture(new Rect(x, y, ih, ih), RanchHud.Coin); x += ih + u * 0.3f;
+                GUI.Label(new Rect(x, y, wc, ih), coins, label); x += wc + u * 1.5f;
+                GUI.DrawTexture(new Rect(x, y, ih, ih), RanchHud.Gem); x += ih + u * 0.3f;
+                GUI.Label(new Rect(x, y, wg, ih), gems, label);
+                y += ih + u * 0.6f;
+            }
+
+            // Tabs.
+            bool sells = SellList(shop).Count > 0 || BuysAnything(shop);
+            string[] tabs = sells ? new[] { "Buy", "Gems", "Sell" } : new[] { "Buy", "Gems" };
+            float tw = Mathf.Min(u * 7f, (p.width - pad * 2f) / tabs.Length), tx = p.x + (p.width - tw * tabs.Length) / 2f;
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                GUI.color = i == tab ? Color.white : new Color(1f, 1f, 1f, 0.7f);
+                if (GUI.Button(new Rect(tx + i * tw, y, tw - u * 0.3f, u * 2f), tabs[i], i == tab ? tabOn : button)) { tab = i; scroll = Vector2.zero; }
+            }
+            GUI.color = Color.white;
+            y += u * 2.5f;
+
+            var view = new Rect(p.x + pad, y, p.width - pad * 2f, p.yMax - u * 5.4f - y);
+            if (tab == 2) DrawSell(view, u);
+            else DrawBuy(view, u, Lists[owner], tab == 1);
+
+            if (Time.time < saidUntil) GUI.Label(new Rect(p.x + pad, p.yMax - u * 5.2f, p.width - pad * 2f, u * 2.2f), said, title);
+            if (GUI.Button(new Rect(p.x + p.width * 0.35f, p.yMax - u * 2.9f, p.width * 0.3f, u * 2.3f), "Close", button)) shop = null;
+        }
+
+        void DrawBuy(Rect view, int u, Entry[] list, bool gems)
+        {
+            var rows = new List<Entry>();
+            foreach (var e in list)
+            {
+                if ((e.gems > 0) != gems) continue;
+                if (e.need != null && RanchStore.GetInt(e.need, 0) != 1) continue;
+                rows.Add(e);
+            }
+            float row = u * 3.0f, head = u * 1.7f;
+            int sections = 0;
+            string last = null;
+            foreach (var e in rows) if (e.section != last) { sections++; last = e.section; }
+            float w = view.width - 22f, contentH = rows.Count * row + sections * head + (gems ? u * 3.2f : 0f);
+            scroll = GUI.BeginScrollView(view, scroll, new Rect(0, 0, w, Mathf.Max(view.height, contentH)));
+            float ly = 0f;
+            if (gems)
+            {
+                GUI.Label(new Rect(0, 0, w, u * 3f), "Gems are rare. Win them at the town championships, mine them in the gem mine with a pickaxe, find them in caves and on the beach, and get one for finishing every task in a day.", small);
+                ly = u * 3.2f;
+            }
+            last = null;
+            foreach (var e in rows)
+            {
+                if (e.section != last)
+                {
+                    last = e.section;
+                    GUI.color = new Color(0.85f, 0.78f, 0.55f);
+                    GUI.Label(new Rect(0, ly, w, head), e.section, label);
+                    GUI.color = Color.white;
+                    ly += head;
+                }
+                bool owned = Owned(e), locked = e.level > 0 && RanchWallet.Level < e.level;
+                bool afford = e.gems > 0 ? RanchWallet.Gems >= e.gems : RanchWallet.Coins >= e.price;
+                int have = RanchWallet.Count(e.id);
+                string name = e.name + (!e.keeps && have > 0 && e.id != "snack" ? $"  (you have {have})" : "");
+                GUI.Label(new Rect(0, ly, w * 0.66f, row * 0.42f), name, label);
+                GUI.Label(new Rect(0, ly + row * 0.4f, w * 0.66f, row * 0.58f), e.what, small);
+                GUI.enabled = !owned && !locked && afford;
+                string cost = e.gems > 0 ? $"{e.gems} gem{(e.gems > 1 ? "s" : "")}" : $"{e.price} coins";
+                var br = new Rect(w * 0.69f, ly + row * 0.12f, w * 0.31f, row * 0.72f);
+                if (GUI.Button(br, owned ? "Owned" : locked ? $"Level {e.level}" : "Buy  " + cost, button)) Buy(e);
+                GUI.enabled = true;
+                ly += row;
+            }
+            GUI.EndScrollView();
+        }
+
+        static List<Goods.Item> SellList(string shop)
+        {
+            var l = new List<Goods.Item>();
+            foreach (var it in Goods.All) if (Goods.Buys(shop, it) && Goods.Count(it.id) > 0) l.Add(it);
+            return l;
+        }
+
+        static bool BuysAnything(string shop)
+        {
+            foreach (var it in Goods.All) if (Goods.Buys(shop, it)) return true;
+            return false;
+        }
+
+        void DrawSell(Rect view, int u)
+        {
+            var rows = SellList(shop);
+            float row = u * 2.8f, w = view.width - 22f;
+            scroll = GUI.BeginScrollView(view, scroll, new Rect(0, 0, w, Mathf.Max(view.height, rows.Count * row + u * 2.2f)));
+            var names = new List<string>();
+            foreach (var it in Goods.All) if (Goods.Buys(shop, it)) names.Add(it.plural);
+            GUI.Label(new Rect(0, 0, w, u * 2f), $"{Owner(shop)} buys {string.Join(", ", names)}.", small);
+            float ly = u * 2.2f;
+            if (rows.Count == 0) GUI.Label(new Rect(0, ly, w, row), "You have nothing this shop buys right now.", label);
+            foreach (var it in rows)
+            {
+                int n = Goods.Count(it.id);
+                GUI.Label(new Rect(0, ly, w * 0.56f, row), $"{n} {Goods.Name(it, n)}  ({it.sell} each)", label);
+                if (GUI.Button(new Rect(w * 0.58f, ly + row * 0.12f, w * 0.19f, row * 0.72f), $"Sell 1\n+{it.sell}", button)) Sell(it, 1);
+                if (n > 1 && GUI.Button(new Rect(w * 0.8f, ly + row * 0.12f, w * 0.2f, row * 0.72f), $"Sell all\n+{it.sell * n}", button)) Sell(it, n);
+                ly += row;
+            }
+            GUI.EndScrollView();
+        }
+
+        void Sell(Goods.Item it, int n)
+        {
+            string note = Goods.Sell(it, n);
+            Say($"{Owner(shop)} buys {n} {Goods.Name(it, n)}.  {note}");
+            if (player != null) player.Did("sell");
+        }
+
+        void Say(string s) { said = s; saidUntil = Time.time + 4f; }
+
+        void Buy(Entry e)
+        {
+            if (e.gems > 0 ? !RanchWallet.SpendGems(e.gems) : !RanchWallet.Spend(e.price)) { Say(e.gems > 0 ? "Not enough gems." : "Not enough coins."); return; }
+            if (e.id == "snack") { RanchWallet.BoostUntil = Time.time + 180f; Say("You feel quick on your feet."); return; }
+            RanchWallet.Add(e.id, e.pack);
+            string tip = e.id == "practicejumps" ? "  The fences are up in your paddock."
+                : e.id == "lights" ? "  The lamps come on at dusk."
+                : Kit.IsSet(e.id) ? "  Open your bag and pick Ride in it." : "";
+            Say("Bought: " + e.name + "." + tip);
+        }
+    }
+}

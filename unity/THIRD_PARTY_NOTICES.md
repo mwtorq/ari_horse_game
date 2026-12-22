@@ -222,5 +222,7 @@ Models in `Assets/Economy/Art/Models/` are built by `Tools/blender/build_economy
 | dry_branches_medium_01 (model) | firewood to gather in the forests | [polyhaven.com/a/dry_branches_medium_01](https://polyhaven.com/a/dry_branches_medium_01) |
 | celandine_01 (model) | wild herbs to gather | [polyhaven.com/a/celandine_01](https://polyhaven.com/a/celandine_01) |
 | lambis_shell (model) | seashells to gather on the beach | [polyhaven.com/a/lambis_shell](https://polyhaven.com/a/lambis_shell) |
+| rock_09 (model) | field stones to gather (seven pebbles scaled into a small pile, 8.4k triangles) | [polyhaven.com/a/rock_09](https://polyhaven.com/a/rock_09) |
+| flower_gazania (model) | wildflowers to gather (four clumps in a patch, 7.8k triangles) | [polyhaven.com/a/flower_gazania](https://polyhaven.com/a/flower_gazania) |
 
 The mushrooms, crystals and their rock, the stand's posts, boards and corrugated roof are modeled in the script. The FARM STAND header and the chalk writing (`econ_header_diff.jpg`, `econ_chalk_*_diff.jpg`) and the mushroom cap texture are drawn by the script (lettering in DejaVu Serif Bold, Bitstream Vera license). The stand reuses the ranch's planks and corrugated iron textures, and the crystal rock reuses the town stone texture.

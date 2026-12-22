@@ -18,7 +18,7 @@ namespace Backlog
     public class DressageShow : MonoBehaviour
     {
         // The arena as built by Tools/world/make_world.py: a 20 x 60 m ring centred at (650, 140), A at the south end.
-        public static readonly Vector2 Center = new Vector2(650f, 140f), A = new Vector2(650f, 108.5f), X = new Vector2(650f, 140f), C = new Vector2(650f, 171.5f);
+        public static readonly Vector2 Center = new Vector2(640f, 80f), A = new Vector2(640f, 48.5f), X = new Vector2(640f, 80f), C = new Vector2(640f, 111.5f);   // arena moved onto the show grounds (B401)
         const float HalfW = 10f, HalfL = 30f, StartReach = 12f, LeaveMargin = 8f;
 
         enum Kind { Reach, Hold, Pirouette }
@@ -172,6 +172,7 @@ namespace Backlog
         {
             float pct = total / (Test.Length * 10f) * 100f;
             if (h != null) pct += HorseStats.Obedience(h) * 6f - 3f;            // -3 to +3 points
+            if (h != null) pct += h.showPoints;                                  // a dressage tack set (Economy.Kit)
             return Mathf.Clamp(Mathf.Round(pct * 10f) / 10f, 0f, 100f);
         }
 

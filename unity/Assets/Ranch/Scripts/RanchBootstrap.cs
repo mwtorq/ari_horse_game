@@ -70,6 +70,22 @@ namespace Ranch
         {
             // Terrains made by other parts of the game exist by now.
             if (TinyMemory) FitTerrains();
+            if (TinyMemory) FitCamera();
+        }
+
+        /// <summary>3 GB devices: the cheap edge smoothing, which needs none of the extra full-screen images.</summary>
+        static void FitCamera()
+        {
+            try
+            {
+                foreach (var cam in Camera.allCameras)
+                {
+                    var data = cam.GetUniversalAdditionalCameraData();
+                    if (data != null && data.antialiasing != AntialiasingMode.None)
+                        data.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
+                }
+            }
+            catch (System.Exception e) { Debug.LogWarning("[Ranch] camera fit skipped: " + e.Message); }
         }
 
         /// <summary>3 GB devices: lighter shadows, no HDR targets, fewer distant details.</summary>
@@ -86,6 +102,7 @@ namespace Ranch
                     urp.shadowDistance = Mathf.Min(urp.shadowDistance, 45f);
                     urp.shadowCascadeCount = 1;
                     urp.mainLightShadowmapResolution = 1024;
+                    urp.msaaSampleCount = 1;
                 }
                 Debug.Log("[Ranch] 3 GB device: quarter-size textures, 1024 shadows, no HDR");
             }

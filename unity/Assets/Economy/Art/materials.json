@@ -241,6 +241,36 @@
    "emission": 0.0
   },
   {
+   "name": "econ_stone",
+   "base": "Economy/Art/Textures/econ_stone_diff.jpg",
+   "normal": "Economy/Art/Textures/econ_stone_nor.jpg",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.1,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "econ_flower",
+   "base": "Economy/Art/Textures/econ_flower_diff.jpg",
+   "normal": "Economy/Art/Textures/econ_flower_nor.jpg",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.2,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
    "name": "econ_rock",
    "base": "World/Art/Textures/Town/town_stone_diff.jpg",
    "normal": "World/Art/Textures/Town/town_stone_nor.jpg",

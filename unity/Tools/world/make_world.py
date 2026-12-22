@@ -93,9 +93,12 @@ P = {
     "town": [440.0, 30.0], "townR": 64.0,
     "farm_heather": [400.0, 520.0], "farm_arianna": [860.0, 470.0],
     "farm_liz": [390.0, -520.0], "farm_willow": [860.0, -460.0],
-    "dressage": [650.0, 140.0], "jump": [650.0, -80.0],
-    "racetrack": [-455.0, 208.0], "racetrackR": [58.0, 34.0],
-    "barrel": [-235.0, -395.0],
+    # B401: "All show arenas should be closer together, like a show grounds". One grounds east of town, on an avenue
+    # that runs east from the road fork: dressage and barrels on its north side, jumping and the track on its south.
+    "showgrounds": [690.0, 12.0],
+    "dressage": [640.0, 80.0], "jump": [630.0, -47.0],
+    "racetrack": [735.0, -50.0], "racetrackR": [58.0, 34.0],
+    "barrel": [722.0, 75.0],
     "forest": [-420.0, 1450.0], "darkForest": [1750.0, 1500.0],
     "cave": [-1055.0, 1930.0], "underwater": [-1750.0, 2350.0],
     "mercity": [-2300.0, 2500.0],          # hidden: deep sea floor (about 35 m down), reached only through the cave (B151)
@@ -139,10 +142,13 @@ ROADS = [
     {"pts": [FORK, [585, 200], [680, 340], [780, 420], P["farm_arianna"]], "w": 2.8},               # east-gate fork
     {"pts": [[T[0], T[1] - 66], [430, -250], [410, -400], P["farm_liz"]], "w": 2.8},
     {"pts": [FORK, [585, -190], [680, -330], [780, -410], P["farm_willow"]], "w": 2.8},
-    {"pts": [[T[0] + 66, T[1]], FORK, [600, 40], [632, 86], [650, 107]], "w": 3.0},                 # to the dressage gate (A end)
-    {"pts": [[600, 40], [612, -40], [627, -79]], "w": 3.0},                                          # to the jump ring gate
-    {"pts": [[-300, 196], [-345, 205], [-391, 209]], "w": 2.8},                                      # ranch west -> track
-    {"pts": [[-150, -300], [-170, -360], [-185, -431], [-235, -425]], "w": 2.6},                     # to the barrel pen gate
+    {"pts": [[T[0] + 66, T[1]], FORK, [600, 36], [640, 36], [735, 36], [800, 36]], "w": 3.6},        # the show grounds avenue
+    {"pts": [[640, 36], [640, 47]], "w": 3.0},                                                       # dressage gate (A end)
+    {"pts": [[600, 36], [603, -20], [607, -46]], "w": 3.0},                                          # jump ring gate (west side)
+    {"pts": [[722, 36], [722, 47]], "w": 3.0},                                                       # barrel pen gate
+    {"pts": [[735, 36], [735, -6]], "w": 3.0},                                                       # track gate (north side)
+    {"pts": [[-300, 196], [-360, 120], [-420, -60], [-440, -250], [-408, -445]], "w": 2.6},          # ranch west -> the beach lane
+    {"pts": [[-150, -300], [-170, -360], [-185, -431], [-235, -425]], "w": 2.6},                     # ranch south -> the coast lane
     {"pts": [P["farm_heather"], [330, 850], [200, 1150], [-150, 1350], [-600, 1650], [-900, 1850], [P["cave"][0] + 40, P["cave"][1]]], "w": 2.4},
     {"pts": [P["farm_arianna"], [1250, 800], [1650, 1100], [1950, 1700], P["mine"], [2500, 2400], [P["city"][0] - 300, P["city"][1] - 300]], "w": 3.0},
     {"pts": [P["farm_willow"], [1300, -850], [1700, -1300], [2150, -1900], [P["tundra"][0] - 500, P["tundra"][1] + 450]], "w": 2.6},
@@ -167,7 +173,7 @@ road_shoulder = 1.0 - smoothstep(4.0, 16.0, road_d)
 pads = [("town", P["town"], 100, 60), ("city", P["city"], P["cityR"] + 30, 80)]
 for k in ["farm_heather", "farm_arianna", "farm_liz", "farm_willow"]:
     pads.append((k, P[k], 70, 50))
-pads += [("dressage", P["dressage"], 55, 40), ("jump", P["jump"], 55, 40), ("racetrack", P["racetrack"], 95, 50),
+pads += [("showgrounds", P["showgrounds"], 165, 60), ("dressage", P["dressage"], 55, 40), ("jump", P["jump"], 55, 40), ("racetrack", P["racetrack"], 95, 50),
          ("barrel", P["barrel"], 40, 30), ("mine", P["mine"], 45, 40), ("cave", P["cave"], 30, 25),
          ("mercity", P["mercity"], 125, 60)]
 
@@ -237,6 +243,9 @@ for name, c, r, fall in pads:
     w = 1 - smoothstep(r, r + fall, d)
     ci, cj = int((c[1] + HALF) / D), int((c[0] + HALF) / D)
     target = float(smooth[ci, cj])
+    if name in ("dressage", "jump", "racetrack", "barrel"):          # the whole show grounds is one level (B401)
+        ci, cj = int((P["showgrounds"][1] + HALF) / D), int((P["showgrounds"][0] + HALF) / D)
+        target = float(smooth[ci, cj])
     if name.startswith("cave"):
         target = float(h[ci, cj])
     h = h * (1 - w) + target * w
@@ -301,7 +310,7 @@ for c in [P["farm_heather"], P["farm_arianna"], P["farm_liz"], P["farm_willow"],
         fx, fz = c[0] + fr.uniform(-380, 380), c[1] + fr.uniform(-320, 320)
         if np.hypot(fx - P["town"][0], fz - P["town"][1]) < 160 or (abs(fx) < 340 and abs(fz) < 340):
             continue
-        if any(np.hypot(fx - P[v_][0], fz - P[v_][1]) < 150 for v_ in ("dressage", "jump", "racetrack", "barrel")):
+        if np.hypot(fx - P["showgrounds"][0], fz - P["showgrounds"][1]) < 260:
             continue
         field_centers.append((fx, fz, fr.uniform(40, 95), fr.uniform(30, 70), fr.uniform(0, 3.14), fr.integers(0, 2)))
 for fx, fz, a_, b_, ang, kind in field_centers:
@@ -571,7 +580,8 @@ for i, deg in enumerate(ring1):
     name = SHOPS[i if i < 1 else i - 1]
     put("Shop_" + name.split("'")[0], x, z, r=face, col=5, y=base_y)        # col 5: enterable, boxes from colliders.json
     sx, sz = local((x, z), face, 0.0, 5.08)
-    put("ShopSign", sx, sz, r=face, col=0, y=base_y + 3.35, cell=cell(name))
+    sx, sz = local((x, z), face, 0.0, 5.24)
+    put("ShopSignBig", sx, sz, r=face, col=0, y=base_y + 4.78, cell=cell(name))     # the name board on the false front (B400)
     dx, dz = local((x, z), face, 0.0, 6.5)
     shop_doors.append({"name": name, "x": round(dx, 2), "z": round(dz, 2), "y": round(base_y, 2), "face": round(face, 1),
                        "cx": x, "cz": z})
@@ -601,21 +611,26 @@ for nm, ang, rad, turn in [("Background_Female_Adult_04", 200, 7.5, 0), ("Backgr
 signpost(C[0] + 9.5, C[1] - 9.5, [("Your Ranch", P["ranch"], (C[0] - 80, C[1])),
                                     ("Heather's Farm", P["farm_heather"], (C[0], C[1] + 80)),
                                     ("Liz's Farm", P["farm_liz"], (C[0], C[1] - 80)),
-                                    ("Show Grounds", P["dressage"], (C[0] + 80, C[1])),
+                                    ("Show Grounds", P["showgrounds"], (C[0] + 80, C[1])),
                                     ("Arianna's Farm", P["farm_arianna"], (C[0] + 80, C[1]))])
 
 # --- signposts at forks and exits
 signpost(318, 28, [("Town", C, (C[0] - 66, C[1])), ("Your Ranch", P["ranch"], (270, 14))])
-signpost(-318, 207, [("Racetrack", P["racetrack"], (-345, 205)), ("Your Ranch", P["ranch"], (-276, 184))])
-signpost(-140, -318, [("Barrel Pen", P["barrel"], (-170, -360)), ("Beach", P["beach"], (-170, -360)),
-                      ("Your Ranch", P["ranch"], (-118, -264))])
-signpost(576, 45, [("Arianna's Farm", P["farm_arianna"], (585, 200)), ("Show Grounds", P["dressage"], (600, 40)),
+signpost(-318, 207, [("Beach", P["beach"], (-360, 120)), ("Your Ranch", P["ranch"], (-276, 184))])
+signpost(-140, -318, [("Beach", P["beach"], (-170, -360)), ("Your Ranch", P["ranch"], (-118, -264))])
+signpost(576, 45, [("Arianna's Farm", P["farm_arianna"], (585, 200)), ("Show Grounds", P["showgrounds"], (600, 36)),
                    ("Willow's Farm", P["farm_willow"], (585, -190)), ("Town", C, (C[0] + 66, C[1]))])
-signpost(-247, -437, [("Beach", P["beach"], (-300, -432)), ("Barrel Pen", P["barrel"], (-235, -417)),
-                      ("Your Ranch", P["ranch"], (-185, -431))])
-signpost(608, 52, [("Dressage Arena", P["dressage"], (632, 86)), ("Jump Ring", P["jump"], (612, -40)),
-                   ("Town", C, (570, 35))])
-signpost(P["farm_heather"][0] + 12, P["farm_heather"][1] - 30, [("Forest Trail", P["forest"], (330, 850)), ("Town", C, (410, 400))])
+signpost(-247, -437, [("Beach", P["beach"], (-300, -432)), ("Your Ranch", P["ranch"], (-185, -431))])
+signpost(608, 44, [("Dressage Arena", P["dressage"], (640, 47)), ("Jump Ring", P["jump"], (603, -20)),
+                   ("Barrel Pen", P["barrel"], (722, 47)), ("Racetrack", P["racetrack"], (735, -6)), ("Town", C, (570, 35))])
+signpost(680, 43, [("Barrel Pen", P["barrel"], (722, 47)), ("Racetrack", P["racetrack"], (735, -6)),
+                   ("Dressage Arena", P["dressage"], (640, 47)), ("Jump Ring", P["jump"], (603, -20))])
+put("FarmSign", 590, 28.5, r=270, col=1, cell=cell("Show Grounds"))            # at the entrance, facing riders from town
+# The trail to the caves of the north-west is signed all the way (B402: "Where is cave to underwater city?").
+signpost(P["farm_heather"][0] + 12, P["farm_heather"][1] - 30, [("Forest Trail", P["forest"], (330, 850)), ("Mossy Cave", P["cave"], (330, 850)),
+                                                                ("Town", C, (410, 400))])
+signpost(208, 1158, [("Mossy Cave", P["cave"], (-150, 1350)), ("Heather's Farm", P["farm_heather"], (330, 850))])
+signpost(-592, 1658, [("Mossy Cave", P["cave"], (-900, 1850)), ("Heather's Farm", P["farm_heather"], (-150, 1350))])
 signpost(P["farm_arianna"][0] - 20, P["farm_arianna"][1] - 26, [("Gem Mine", P["mine"], (1250, 800)), ("City", P["city"], (1250, 800)),
                                                                 ("Town", C, (780, 420))])
 signpost(P["farm_willow"][0] - 20, P["farm_willow"][1] + 26, [("Tundra", P["tundra"], (1300, -850)), ("Town", C, (780, -410))])
@@ -731,7 +746,7 @@ for lx, lz in [(-8, 4), (8, 4), (0, 18)]:
 
 # --- racetrack: white inner and outer rails around the dirt oval, a grandstand on the south side
 Rc, (rx_, rz_) = P["racetrack"], P["racetrackR"]
-for off, gapdeg in ((-6.5, (350, 10)), (6.5, (-12, 12))):
+for off, gapdeg in ((-6.5, (80, 100)), (6.5, (78, 102))):           # the gate is on the north side, on the avenue
     ax_, az_ = rx_ + off, rz_ + off
     n = int(2 * math.pi * math.sqrt((ax_ ** 2 + az_ ** 2) / 2) / 3.0)
     pts = [(Rc[0] + ax_ * math.cos(2 * math.pi * i / n), Rc[1] + az_ * math.sin(2 * math.pi * i / n)) for i in range(n + 1)]
@@ -795,6 +810,11 @@ signpost(Mn[0] - m_pp[0] * 7 + m_al[0] * 6, Mn[1] - m_pp[1] * 7 + m_al[1] * 6,
 
 Cv = P["cave"]
 put("CaveMouth", Cv[0] + 16, Cv[1], r=90, col=2, y=ground(*Cv) - 0.35)      # the mouth looks east, up the trail
+# A quiet clue for those who walk up to it (B402): a faint sea-green glow far back in the tunnel and bits of coral
+# washed up at the mouth. Nothing on the map or the signs says more than "Mossy Cave".
+put("MerLamp", Cv[0] + 16 - 7.3, Cv[1] + 1.3, r=0, s=0.45, col=0, y=ground(*Cv) - 0.2)
+for dx_, dz_, r_ in ((4.5, 2.6, 20), (6.0, -2.9, 140), (9.0, 3.4, 250)):
+    put("Coral", Cv[0] + 16 + dx_, Cv[1] + dz_, r=r_, s=0.22, col=0, dy=-0.05)
 # More caves (B343): the same rock outcrop, turned and sized differently, with no passage. Nothing tells them apart
 # from the one that leads to the sea city.
 for k_, (key_, label_, mouth_, yaw_) in enumerate(CAVES):

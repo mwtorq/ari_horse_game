@@ -80,6 +80,8 @@ namespace Rider
         }
 
         void Refill(float amount) => Stamina = Mathf.Min(1f, Stamina + amount);
+        /// <summary>Gives breath back (Economy.Kit: an apple or pink lemonade from Mary's Treats).</summary>
+        public void Restore(float amount) => Refill(amount);
 
         void Apply()
         {

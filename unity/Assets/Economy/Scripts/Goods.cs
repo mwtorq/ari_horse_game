@@ -12,7 +12,7 @@ namespace Economy
     /// </summary>
     public static class Goods
     {
-        public enum Section { Crops, Found, Horse, Supplies, Tools }
+        public enum Section { Crops, Found, Horse, Boosts, Supplies, Tack, Tools }
 
         public class Item
         {
@@ -34,16 +34,40 @@ namespace Economy
             new Item { id = "mushroom", name = "basket of mushrooms", plural = "baskets of mushrooms", section = Section.Found, sell = 8, buyers = new[] { "Mary" }, about = "Field mushrooms from the forests." },
             new Item { id = "shell", name = "seashell", plural = "seashells", section = Section.Found, sell = 7, buyers = new[] { "Gary", "Ray" }, about = "From the beach." },
             new Item { id = "crystal", name = "crystal", plural = "crystals", section = Section.Found, sell = 25, buyers = new[] { "Mark", "Gary" }, about = "Chipped from the cave and the gem mine." },
+            new Item { id = "stone", name = "field stone", plural = "field stones", section = Section.Found, sell = 3, buyers = new[] { "Mark" }, about = "From meadows and roadsides." },
+            new Item { id = "flower", name = "bunch of wildflowers", plural = "bunches of wildflowers", section = Section.Found, sell = 6, buyers = new[] { "Frank", "Mary" }, about = "Picked in the meadows." },
             new Item { id = "kelp", name = "strand of kelp", plural = "strands of kelp", section = Section.Found, sell = 3, buyers = new[] { "Mary" }, about = "From the sea city; mer-horses love it." },
             // Horse food.
             new Item { id = "treat", name = "horse treat", plural = "horse treats", section = Section.Horse, about = "Feed one to a horse." },
             new Item { id = "mertreat", name = "mer treat", plural = "mer treats", section = Section.Horse, about = "For a mer-horse." },
+            new Item { id = "carrot", name = "carrot", plural = "carrots", section = Section.Horse, about = "A little food; wild horses warm to you." },
+            new Item { id = "sugar", name = "sugar cube", plural = "sugar cubes", section = Section.Horse, about = "A tiny reward; wild horses warm to you." },
+            new Item { id = "sweetfeed", name = "scoop of sweet feed", plural = "scoops of sweet feed", section = Section.Horse, about = "Use the care button beside a horse." },
+            new Item { id = "electrolytes", name = "electrolyte dose", plural = "electrolyte doses", section = Section.Horse, about = "Use the care button beside a horse." },
+            new Item { id = "powergrain", name = "bag of power grain", plural = "bags of power grain", section = Section.Horse, about = "Fills a horse up and its sprint energy." },
+            new Item { id = "mash", name = "energy mash", plural = "energy mashes", section = Section.Horse, about = "Full sprint energy, a little food." },
+            new Item { id = "springwater", name = "bottle of spring water", plural = "bottles of spring water", section = Section.Horse, about = "Quenches a horse and calms it a little." },
+            new Item { id = "goldenoats", name = "sack of golden oats", plural = "sacks of golden oats", section = Section.Horse, about = "Full food and water, and a faster horse for good." },
+            new Item { id = "calmtea", name = "calm tea", plural = "calm teas", section = Section.Boosts, about = "A calmer horse for good." },
+            new Item { id = "gallop", name = "gallop elixir", plural = "gallop elixirs", section = Section.Boosts, about = "15% faster gallop for 10 minutes." },
+            new Item { id = "springstep", name = "spring-step elixir", plural = "spring-step elixirs", section = Section.Boosts, about = "Cleaner jumps for 10 minutes." },
+            new Item { id = "tonic", name = "champion's tonic", plural = "champion's tonics", section = Section.Boosts, about = "Faster and cleaner jumps for 15 minutes." },
+            new Item { id = "apple", name = "apple", plural = "apples", section = Section.Boosts, about = "For you: breath back and a quick jog." },
+            new Item { id = "lemonade", name = "pink lemonade", plural = "pink lemonades", section = Section.Boosts, about = "For you: all your breath back." },
             // Supplies and tools bought in town.
             new Item { id = "seed_carrot", name = "packet of carrot seeds", plural = "packets of carrot seeds", section = Section.Supplies, about = "Plants one garden bed." },
             new Item { id = "seed_lettuce", name = "packet of lettuce seeds", plural = "packets of lettuce seeds", section = Section.Supplies, about = "Plants one garden bed." },
             new Item { id = "boards", name = "fence board", plural = "fence boards", section = Section.Supplies, about = "For repairs." },
             new Item { id = "nails", name = "box of nails", plural = "boxes of nails", section = Section.Supplies, about = "For repairs." },
             new Item { id = "paint", name = "can of paint", plural = "cans of paint", section = Section.Supplies, about = "For repairs." },
+            new Item { id = "set_jump", name = "jumping tack set", plural = "jumping tack sets", section = Section.Tack, about = "Burgundy close-contact set: a wider clean-jump window." },
+            new Item { id = "set_barrel", name = "barrel tack set", plural = "barrel tack sets", section = Section.Tack, about = "Turquoise barrel set: quicker turns." },
+            new Item { id = "set_dressage", name = "dressage tack set", plural = "dressage tack sets", section = Section.Tack, about = "Black dressage set: +3 points on a dressage test." },
+            new Item { id = "set_race", name = "racing tack set", plural = "racing tack sets", section = Section.Tack, about = "Featherweight set: 5% faster at a gallop." },
+            new Item { id = "set_champion", name = "champion show set", plural = "champion show sets", section = Section.Tack, about = "All four set lifts in one." },
+            new Item { id = "pickaxe", name = "pickaxe", plural = "pickaxes", section = Section.Tools, about = "Chip crystals and mine gems." },
+            new Item { id = "gempick", name = "diamond pickaxe", plural = "diamond pickaxes", section = Section.Tools, about = "Finds a gem at every gem-mine rock." },
+            new Item { id = "hatchet", name = "hatchet", plural = "hatchets", section = Section.Tools, about = "Twice the firewood." },
             new Item { id = "can", name = "watering can", plural = "watering cans", section = Section.Tools, about = "Fill it at the pump." },
             new Item { id = "brush", name = "soft body brush", plural = "soft body brushes", section = Section.Tools, about = "Brushing cleans twice as much." },
             new Item { id = "mower", name = "push reel mower", plural = "push reel mowers", section = Section.Tools, about = "Mow the tall grass at home." },
@@ -65,7 +89,7 @@ namespace Economy
         public static string Name(Item it, int n) => n == 1 ? it.name : it.plural;
 
         public static string SectionTitle(Section s) =>
-            s == Section.Crops ? "Crops" : s == Section.Found ? "Things you found" : s == Section.Horse ? "Horse food" : s == Section.Supplies ? "Supplies" : "Tools";
+            s == Section.Crops ? "Crops" : s == Section.Found ? "Things you found" : s == Section.Horse ? "Horse food" : s == Section.Boosts ? "Boosts" : s == Section.Supplies ? "Supplies" : s == Section.Tack ? "Tack sets" : "Tools";
 
         /// <summary>True when this shop owner (a first name, or a ShopDoor shop name) buys the item.</summary>
         public static bool Buys(string shop, Item it)
@@ -80,13 +104,13 @@ namespace Economy
 
         public static int Count(string id) => RanchWallet.Count(id);
 
-        /// <summary>Sells n of an item to a shop owner. Returns the note to show ("+30 coins, +5 XP").</summary>
+        /// <summary>Sells n of an item to a shop owner. Returns the note to show ("+30 coins").</summary>
         public static string Sell(Item it, int n)
         {
             n = Mathf.Min(n, Count(it.id));
             if (n <= 0) return "";
             RanchWallet.Add(it.id, -n);
-            return RanchWallet.Earn(n * it.sell, Mathf.Max(1, n / 2));
+            return RanchWallet.Earn(n * it.sell, 0);           // coins only: XP counts progress, not trade (B423)
         }
     }
 }
