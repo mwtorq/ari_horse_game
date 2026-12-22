@@ -386,6 +386,7 @@ namespace Style
             "glass", "water", "window",                    // these keep their shine
         };
 
+        const float TownSatGain = 1.4f, TownValueGain = 1.05f;
         const float BodyBumpGain = 0.8f, BodySmoothGain = 0.7f;
         static readonly string[] ShineWords = { "eye", "glass", "water", "window", "teeth", "tongue", "hoof", "mer", "leather", "boot" };
 
@@ -460,7 +461,22 @@ namespace Style
                         m.SetFloat(Cutoff, keep.cutoff * LeafCutoffGain);
                     }
                 }
-                if ((m.name.StartsWith("canopy_core") || m.name.StartsWith("pine_core")) && m.HasProperty(BaseColor))
+                if (m.name.StartsWith("Town_") && m.HasProperty(BaseColor))
+                {
+                    // Town paint: the colored walls, doors, awnings and trim go a step more cheerful; whites and
+                    // grays stay as they are.
+                    var paint = m.GetColor(BaseColor);
+                    Color.RGBToHSV(paint, out float h, out float s, out float v);
+                    if (s > 0.08f)
+                    {
+                        var rich = Color.HSVToRGB(h, Mathf.Min(1f, s * TownSatGain), Mathf.Min(1f, v * TownValueGain));
+                        rich.a = paint.a;
+                        keep.color = paint;
+                        keep.tinted = true;
+                        m.SetColor(BaseColor, rich);
+                    }
+                }
+                else if ((m.name.StartsWith("canopy_core") || m.name.StartsWith("pine_core")) && m.HasProperty(BaseColor))
                 {
                     keep.color = m.GetColor(BaseColor);
                     keep.tinted = true;
