@@ -9,7 +9,7 @@ and changes only what makes it look gritty and dull:
   edges     sharpened, so the detail reads crisper than the source, never softer;
   color     richer (more saturation) with a little more local contrast.
 
-Every copy keeps its layout and tiling, and (except the grass ground, see GRASS_TONE) its average color, so it
+Every copy keeps its layout and tiling, and (except grass, path and sand ground, see the TONE values) its average color, so it
 drops onto the same models and ground. Alpha is
 copied untouched: the ground textures carry their smoothness there and it must stay low (see B189).
 
@@ -28,6 +28,9 @@ SIZE = 1024
 # Grass ground is also made lighter and greener: bare ground past the reach of the grass blades (far hills) was a
 # dull dark olive next to the bright blades near the camera.
 GRASS_TONE = (1.10, 1.30, 0.98)
+# Paths and sand are made lighter and warmer: a clean sandy track instead of dark brown dirt.
+PATH_TONE = (1.22, 1.16, 1.04)
+SAND_TONE = (1.05, 1.03, 0.98)
 
 # file (under Assets/), median radius (0 = none), sharpen percent, saturation gain, local contrast gain
 JOBS = [
@@ -113,7 +116,8 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
     a = saturate(a, sat)
     name = os.path.basename(path)
     grass = any(k in name for k in ("terrain_grass", "terrain_dry", "world_grass", "world_meadow"))
-    target = np.clip(mean_before * np.array(GRASS_TONE, np.float32), 0, 1) if grass else mean_before
+    tone = GRASS_TONE if grass else PATH_TONE if "_path" in name else SAND_TONE if ("sand" in name or "beach" in name) else (1, 1, 1)
+    target = np.clip(mean_before * np.array(tone, np.float32), 0, 1)
     return finish(a, target, alpha, os.path.join(out_dir, name))
 
 

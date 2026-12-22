@@ -16,7 +16,8 @@ namespace Style
     ///              Tools/style/paint_textures.py; loaded from Resources/Style/Tex by the same file name);
     ///   sky        the same sky with its real clouds, a deeper and bluer blue (a painted sky was tried and dropped:
     ///              its noise-made clouds were soft blobs);
-    ///   distance   a blue haze that starts closer, so far hills step back in layers.
+    ///   distance   a blue haze that starts closer, so far hills step back in layers;
+    ///   sea        turquoise shallows over a brighter blue.
     /// The switch is "Style" on the three-dot list; the choice is kept on the device. Everything is undone when the
     /// style is turned off, and nothing here edits another stream's code: the day clock, the seasons and the sea
     /// keep writing their own values, and this class adjusts what they wrote, last in the frame.
@@ -32,15 +33,15 @@ namespace Style
 
         static readonly Color SunTint = new Color(1.04f, 0.985f, 0.88f, 1f);
         const float SunGain = 1.06f;
-        const float ShadowGain = 0.72f;                                          // 0.85 becomes about 0.61
+        const float ShadowGain = 0.64f;                                          // 0.85 becomes about 0.54
         static readonly Color SkyFill = new Color(1.16f, 1.22f, 1.40f, 1f);
-        static readonly Color SideFill = new Color(1.24f, 1.32f, 1.46f, 1f);
+        static readonly Color SideFill = new Color(1.30f, 1.38f, 1.52f, 1f);
         static readonly Color GroundFill = new Color(1.38f, 1.34f, 1.24f, 1f);  // warm light bounced up from the ground
         static readonly Color HazeTint = new Color(0.90f, 0.985f, 1.06f, 1f);
         const float HazeStart = 0.45f, HazeEnd = 0.85f;
         const float ReflectionGain = 0.55f;
         const float SkyGain = 0.9f;
-        static readonly Color SkyBlue = new Color(0.84f, 0.97f, 1.18f, 1f);
+        static readonly Color SkyBlue = new Color(0.86f, 0.93f, 1.20f, 1f);
         const float BumpGain = 0.65f, SmoothGain = 0.3f;                          // relief eased a little, shine mostly gone
 
         // A value some other script owns. Take() gives that script's latest value (or the remembered one when it has
@@ -83,7 +84,11 @@ namespace Style
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         // The solid core inside each tree crown is nearly black, which reads as holes of black shade between the
         // leaves; with the style on it becomes a deep leaf green.
-        static readonly Color CoreGain = new Color(2.6f, 2.5f, 2.4f, 1f);
+        static readonly Color CoreGain = new Color(3.6f, 4.0f, 3.2f, 1f);
+        // The sea: clear turquoise shallows over a brighter blue (World/Water's own colors are darker and grayer).
+        static readonly Color SeaShallow = new Color(0.16f, 0.80f, 0.78f, 1f), SeaDeep = new Color(0.04f, 0.34f, 0.66f, 1f);
+        static readonly int Shallow = Shader.PropertyToID("_Shallow"), Deep = Shader.PropertyToID("_Deep");
+        static readonly Dictionary<Material, (Color shallow, Color deep)> seas = new Dictionary<Material, (Color, Color)>();
         static readonly int BumpScale = Shader.PropertyToID("_BumpScale");
         static readonly int Smoothness = Shader.PropertyToID("_Smoothness");
         static readonly int Exposure = Shader.PropertyToID("_Exposure");
@@ -196,6 +201,13 @@ namespace Style
                 if (kv.Value.tinted) kv.Key.SetColor(BaseColor, kv.Value.color);
             }
             mats.Clear();
+            foreach (var kv in seas)
+            {
+                if (kv.Key == null) continue;
+                kv.Key.SetColor(Shallow, kv.Value.shallow);
+                kv.Key.SetColor(Deep, kv.Value.deep);
+            }
+            seas.Clear();
             foreach (var kv in layers)
                 if (kv.Key != null) kv.Key.normalScale = kv.Value;
             layers.Clear();
@@ -272,7 +284,7 @@ namespace Style
             var color = profile.Add<ColorAdjustments>(false);
             color.postExposure.Override(0.02f);
             color.contrast.Override(5f);
-            color.saturation.Override(13f);
+            color.saturation.Override(18f);
             color.colorFilter.Override(new Color(1f, 0.998f, 0.985f));
 
             var wb = profile.Add<WhiteBalance>(false);
@@ -284,18 +296,19 @@ namespace Style
             smh.highlights.Override(new Vector4(1.015f, 1.0f, 0.98f, 0f));
 
             // Hue runs 0 to 1 along the curve (yellow 0.17, green 0.33, sky blue 0.58); 0.5 means "no change".
-            // Yellow-green grass and leaves turn toward emerald (the first try only brightened them to lime), the
-            // yellow-greens are calmed a little, and sky blues get richer.
+            // Yellow-green grass and leaves turn toward emerald, and teal sky turns toward blue; greens and blues
+            // are made richer. (Tried and dropped: a plain boost gave lime grass, a stronger turn gave mint.)
             var curves = profile.Add<ColorCurves>(false);
             hueCurve = new TextureCurve(new[]
             {
-                new Keyframe(0f, 0.5f), new Keyframe(0.13f, 0.5f), new Keyframe(0.21f, 0.56f),
-                new Keyframe(0.30f, 0.545f), new Keyframe(0.40f, 0.5f), new Keyframe(1f, 0.5f),
+                new Keyframe(0f, 0.5f), new Keyframe(0.13f, 0.5f), new Keyframe(0.21f, 0.545f),
+                new Keyframe(0.30f, 0.522f), new Keyframe(0.39f, 0.5f), new Keyframe(0.45f, 0.5f),
+                new Keyframe(0.51f, 0.532f), new Keyframe(0.60f, 0.5f), new Keyframe(1f, 0.5f),
             }, 0.5f, true, new Vector2(0f, 1f));
             satCurve = new TextureCurve(new[]
             {
-                new Keyframe(0f, 0.5f), new Keyframe(0.15f, 0.5f), new Keyframe(0.25f, 0.46f),
-                new Keyframe(0.36f, 0.5f), new Keyframe(0.5f, 0.5f), new Keyframe(0.58f, 0.56f), new Keyframe(0.72f, 0.5f), new Keyframe(1f, 0.5f),
+                new Keyframe(0f, 0.5f), new Keyframe(0.15f, 0.5f), new Keyframe(0.22f, 0.5f),
+                new Keyframe(0.33f, 0.60f), new Keyframe(0.44f, 0.53f), new Keyframe(0.58f, 0.60f), new Keyframe(0.72f, 0.5f), new Keyframe(1f, 0.5f),
             }, 0.5f, true, new Vector2(0f, 1f));
             curves.hueVsHue.Override(hueCurve);
             curves.hueVsSat.Override(satCurve);
@@ -339,6 +352,16 @@ namespace Style
             foreach (var m in Resources.FindObjectsOfTypeAll<Material>())
             {
                 if (m == null || mats.ContainsKey(m) || m.shader == null) continue;
+                if (m.shader.name == "World/Water")
+                {
+                    if (!seas.ContainsKey(m) && m.HasProperty(Shallow) && m.HasProperty(Deep))
+                    {
+                        seas[m] = (m.GetColor(Shallow), m.GetColor(Deep));
+                        m.SetColor(Shallow, SeaShallow);
+                        m.SetColor(Deep, SeaDeep);
+                    }
+                    continue;
+                }
                 if (m.shader.name != "Universal Render Pipeline/Lit") continue;
                 // A copy made after the style came on already carries the softened values of its source.
                 if (!firstPass && m.name.EndsWith("(Instance)")) continue;
