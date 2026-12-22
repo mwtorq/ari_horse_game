@@ -77,7 +77,7 @@ def main(out):
     lumps = 1.0 - np.abs(fbm(p * 2.6 + 3.7, 41, 3) * 2.0 - 1.0)
     shape = shape + (lumps - 0.5) * 0.10
     cover = 0.505 + 0.02 * smooth(0.5, 0.95, up)                              # a little more open sky overhead
-    cloud = smooth(cover, cover + 0.035, shape)
+    cloud = smooth(cover, cover + 0.014, shape)
     cloud *= smooth(0.015, 0.10, up)                                         # fade into the horizon haze
     # shading: tops catch the light, bases fall into soft blue; three broad tones like a painted backdrop
     thick = smooth(cover, cover + 0.22, shape)

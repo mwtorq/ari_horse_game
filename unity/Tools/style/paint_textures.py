@@ -18,17 +18,17 @@ from PIL import Image, ImageFilter
 SIZE = 1024
 # file (under Assets/), brush radius in pixels at 1024, passes, saturation gain, lift
 JOBS = [
-    ("Ranch/Art/Textures/terrain_grass_matte.png", 6, 2, 1.10, 0.02),
-    ("Ranch/Art/Textures/terrain_dry_matte.png", 6, 2, 1.08, 0.02),
-    ("Ranch/Art/Textures/terrain_path_matte.png", 6, 2, 1.10, 0.04),
-    ("World/Art/Textures/world_grass_diff.png", 6, 2, 1.10, 0.02),
-    ("World/Art/Textures/world_meadow_diff.png", 6, 2, 1.10, 0.02),
-    ("World/Art/Textures/world_forest_diff.png", 6, 2, 1.08, 0.03),
-    ("World/Art/Textures/world_field_diff.png", 6, 2, 1.08, 0.03),
-    ("World/Art/Textures/world_path_diff.png", 6, 2, 1.10, 0.04),
-    ("World/Art/Textures/world_sand_diff.png", 6, 2, 1.06, 0.02),
-    ("World/Art/Textures/world_beach_diff.png", 6, 2, 1.06, 0.02),
-    ("World/Art/Textures/world_rock_diff.png", 6, 2, 1.05, 0.03),
+    ("Ranch/Art/Textures/terrain_grass_matte.png", 5, 3, 1.10, 0.02),
+    ("Ranch/Art/Textures/terrain_dry_matte.png", 5, 3, 1.08, 0.02),
+    ("Ranch/Art/Textures/terrain_path_matte.png", 5, 3, 1.10, 0.04),
+    ("World/Art/Textures/world_grass_diff.png", 5, 3, 1.10, 0.02),
+    ("World/Art/Textures/world_meadow_diff.png", 5, 3, 1.10, 0.02),
+    ("World/Art/Textures/world_forest_diff.png", 5, 3, 1.08, 0.03),
+    ("World/Art/Textures/world_field_diff.png", 5, 3, 1.08, 0.03),
+    ("World/Art/Textures/world_path_diff.png", 5, 3, 1.10, 0.04),
+    ("World/Art/Textures/world_sand_diff.png", 5, 3, 1.06, 0.02),
+    ("World/Art/Textures/world_beach_diff.png", 5, 3, 1.06, 0.02),
+    ("World/Art/Textures/world_rock_diff.png", 5, 3, 1.05, 0.03),
     ("Ranch/Art/Textures/barn_planks_diff.jpg", 3, 1, 1.15, 0.03),
     ("Ranch/Art/Textures/paint_white_diff.jpg", 3, 1, 1.0, 0.02),
     ("Ranch/Art/Textures/planks_white_diff.jpg", 3, 1, 1.05, 0.02),
@@ -47,19 +47,22 @@ JOBS = [
 ]
 
 
-def brush(rgb_im, r, passes):
+def brush(rgb_im, r, passes, sharpen):
     """Median brush on a tileable picture: wrap a border around it, filter, cut the border off again.
 
     A median keeps each stroke's edge but rounds its corners, so patches come out as soft organic dabs
     (a square-window filter such as Kuwahara left hard little blocks, which is the wrong look for this game).
     """
-    pad = r * passes + 4
+    pad = r * passes + 8
     a = np.asarray(rgb_im)
     a = np.pad(a, ((pad, pad), (pad, pad), (0, 0)), mode="wrap")
     im = Image.fromarray(a, "RGB")
     for _ in range(passes):
         im = im.filter(ImageFilter.MedianFilter(2 * r + 1))
-    im = im.filter(ImageFilter.GaussianBlur(max(0.6, r * 0.12)))      # melts the last hard edges between dabs
+    im = im.filter(ImageFilter.GaussianBlur(0.6))                     # takes the pixel stair-steps off the dabs
+    if sharpen:
+        # gives each dab a clear edge again, so the ground reads as brushwork and not as a blurred photo
+        im = im.filter(ImageFilter.UnsharpMask(radius=4, percent=sharpen, threshold=0))
     return im.crop((pad, pad, pad + rgb_im.size[0], pad + rgb_im.size[1]))
 
 
@@ -73,7 +76,7 @@ def paint(path, out_dir, r, passes, sat, lift):
             alpha = alpha.resize((SIZE, SIZE), Image.LANCZOS)
     a = np.asarray(rgb_im, np.float32) / 255.0
     mean_before = a.reshape(-1, 3).mean(0)
-    b = np.asarray(brush(rgb_im, r, passes), np.float32) / 255.0
+    b = np.asarray(brush(rgb_im, r, passes, 140 if passes > 1 else 50), np.float32) / 255.0
     g = b @ np.array([0.299, 0.587, 0.114], np.float32)
     b = g[..., None] + (b - g[..., None]) * sat
     b = b + lift * (1.0 - b)
