@@ -73,6 +73,15 @@ namespace Ranch
             return gems > 0 ? $"+{gems} gem{(gems > 1 ? "s" : "")}" : "";
         }
 
+        /// <summary>Pays gems for a better shop item (Economy.Store, B422). False when there are not enough.</summary>
+        public static bool SpendGems(int gems)
+        {
+            if (gems > Gems) return false;
+            RanchStore.SetInt(GemsKey, Gems - gems);
+            RanchStore.Flush();
+            return true;
+        }
+
         public static int Count(string item) => RanchStore.GetInt("ranch_inv_" + item, 0);
 
         public static void Add(string item, int n)

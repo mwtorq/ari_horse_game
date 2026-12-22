@@ -253,7 +253,7 @@ namespace Ranch
         /// <summary>How far from the ideal takeoff point a clean jump may start, in meters.</summary>
         public const float CleanWindow = 0.9f;
         /// <summary>This horse's own window: wider for a trained jumper (HorseNeeds.jumping).</summary>
-        public float JumpWindow => CleanWindow * (Needs != null ? Needs.JumpFactor : 1f);
+        public float JumpWindow => CleanWindow * (Needs != null ? Needs.JumpFactor : 1f) * jumpBoost;
         /// <summary>Counts jumps taken at a RanchJump; LastJumpClean and LastJumpError describe the latest.</summary>
         public int JumpsTaken { get; private set; }
         public bool LastJumpClean { get; private set; }
@@ -490,6 +490,11 @@ namespace Ranch
         /// <summary>Horse stats (Backlog.HorseStats, design point 16): turnFactor scales how quickly the horse turns
         /// (its "turn" stat), staminaFactor how long a sprint lasts (a calm horse wastes less energy).</summary>
         [System.NonSerialized] public float turnFactor = 1f, staminaFactor = 1f;
+        /// <summary>Lifts from shop items (Economy.Kit: elixirs and tack sets): gallop speed, the clean-jump window,
+        /// turning, and extra points on a dressage test. All 1 (or 0) when nothing is working.</summary>
+        [System.NonSerialized] public float speedBoost = 1f, jumpBoost = 1f, turnBoost = 1f, showPoints;
+        /// <summary>Fills the sprint energy (Economy.Kit: power grain, energy mash, comfort stall mats).</summary>
+        public void Refill() => Stamina = 1f;
         /// <summary>Shown in place of the gait name while a dressage move or collected gait is held ("Piaffe").</summary>
         [System.NonSerialized] public string styleName;
         public const float SprintPace = 1.3f, SprintSeconds = 12f;
@@ -535,7 +540,7 @@ namespace Ranch
             float want = Jumping ? jumpPace : gaitSpeeds[Gait];
             if (Needs != null && Tamed && Gait >= 3 && !Jumping)
             {
-                want *= Needs.SpeedFactor;
+                want *= Needs.SpeedFactor * speedBoost;
                 if (Ridden && Gait == gaitSpeeds.Length - 1) Needs.TrainSpeed(dt * 0.0003f);      // about ten minutes of gallop for two points
             }
             // Sprint: faster than a gallop while the energy lasts; then the horse drops back by itself.
@@ -580,7 +585,7 @@ namespace Ranch
             // Tight at a walk, wide at a gallop. A halted horse can still pivot slowly.
             float turnRate = Mathf.Lerp(75f, 38f, Mathf.InverseLerp(1.5f, 11f, Speed));
             if (Speed < 0.3f) turnRate = 40f;
-            heading += steer * turnRate * turnFactor * dt;
+            heading += steer * turnRate * turnFactor * turnBoost * dt;
             if (Ridden && !Swimming) heading += spin * dt;
             transform.rotation = Quaternion.Euler(0f, heading, 0f);
 

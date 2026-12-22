@@ -8,6 +8,9 @@ namespace Economy
     /// Gathering (backlog B80, web version's resource nodes): firewood, wild herbs and mushrooms in the forests,
     /// seashells on the beach, crystals in the cave and the gem mine. On foot beside one, a button picks it up into
     /// the backpack (+1 XP). A picked spot grows back two game days later; the day is saved per profile.
+    /// Later additions (B421, B422): wildflowers and field stones in the meadows and along the roads; a soft sparkle
+    /// over every spot within 24 m so they are easy to find; crystals need a pickaxe from Mark's, a hatchet doubles
+    /// the firewood, and some spots hold a rare gem (the gem mine's rocks, cave crystals, a pearl in a shell).
     /// </summary>
     public class Gathering : MonoBehaviour
     {
@@ -27,6 +30,7 @@ namespace Economy
 
         void Awake()
         {
+            instance = this;
             player = GetComponent<RanchPlayer>();
             RanchPlayer.ExtraOver += Over;
         }
@@ -57,7 +61,48 @@ namespace Economy
 
         static string Label(GatherSpot s) =>
             s.item == "wood" ? "Gather firewood" : s.item == "herb" ? "Pick wild herbs" : s.item == "mushroom" ? "Pick mushrooms"
-            : s.item == "shell" ? "Pick up seashell" : s.item == "crystal" ? "Chip a crystal" : "Pick up";
+            : s.item == "shell" ? "Pick up seashell" : s.item == "crystal" ? (HasPick ? (s.mine ? "Mine the rock" : "Chip a crystal") : "Crystals: need a pickaxe")
+            : s.item == "stone" ? "Pick up stones" : s.item == "flower" ? "Pick wildflowers" : "Pick up";
+
+        static bool HasPick => RanchWallet.Count("pickaxe") > 0 || RanchWallet.Count("gempick") > 0;
+
+        static Gathering instance;
+
+        /// <summary>Shows a line in the middle of the screen (Economy.Kit uses it for the daily-task gem).</summary>
+        public static void Note(string line)
+        {
+            if (instance == null) return;
+            instance.said = line;
+            instance.saidUntil = Time.time + 4f;
+        }
+
+        // The sparkle over spots close by, so they are easy to find (B421).
+        const float GlintRange = 24f;
+        readonly List<GatherSpot> close = new List<GatherSpot>();
+        static Texture2D glint;
+        static Texture2D Glint
+        {
+            get
+            {
+                if (glint != null) return glint;
+                const int n = 64;
+                glint = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+                var px = new Color32[n * n];
+                for (int y = 0; y < n; y++)
+                    for (int x = 0; x < n; x++)
+                    {
+                        float u = (x + 0.5f) / n * 2f - 1f, v = (y + 0.5f) / n * 2f - 1f;
+                        float r = Mathf.Sqrt(u * u + v * v);
+                        float star = Mathf.Max(Mathf.Clamp01(1f - Mathf.Abs(u) * 14f) * Mathf.Clamp01(1f - Mathf.Abs(v)),
+                                               Mathf.Clamp01(1f - Mathf.Abs(v) * 14f) * Mathf.Clamp01(1f - Mathf.Abs(u)));
+                        float a = Mathf.Clamp01(Mathf.Max(star, Mathf.Clamp01(1f - r * 2.2f)) * Mathf.Clamp01(1f - r));
+                        px[y * n + x] = new Color32(255, 246, 214, (byte)(a * 255));
+                    }
+                glint.SetPixels32(px);
+                glint.Apply();
+                return glint;
+            }
+        }
 
         void Update()
         {
@@ -66,13 +111,16 @@ namespace Economy
             if (Time.time < nearAt) return;
             nearAt = Time.time + 0.25f;
             near = null;
-            if (player == null || player.Riding || Backpack.IsOpen) return;
+            close.Clear();
+            if (player == null || Backpack.IsOpen) return;
             float best = Reach * Reach;
             Vector3 me = transform.position;
             foreach (var s in spots)
             {
                 if (s == null || !s.gameObject.activeInHierarchy) continue;
                 Vector3 d = s.transform.position - me;
+                if (d.sqrMagnitude < GlintRange * GlintRange) close.Add(s);
+                if (player.Riding) continue;
                 if (Mathf.Abs(d.y) > 2.5f) continue;
                 d.y = 0f;
                 float dd = d.sqrMagnitude;
@@ -90,9 +138,18 @@ namespace Economy
         void Pick(GatherSpot s)
         {
             var it = Goods.Get(s.item);
+            if (s.item == "crystal" && !HasPick)
+            {
+                said = "You need a pickaxe for crystals. Mark's Equipment in town sells one.";
+                saidUntil = Time.time + 4f;
+                return;
+            }
             int n = Mathf.Max(1, s.amount);
+            if (s.item == "wood" && RanchWallet.Count("hatchet") > 0) n *= 2;
             RanchWallet.Add(s.item, n);
             string xp = RanchWallet.Earn(0, 1);
+            bool gem = (s.mine && RanchWallet.Count("gempick") > 0) || Random.value < s.gemChance;
+            if (gem) xp = (s.item == "shell" ? "A pearl inside! " : "A gem! ") + RanchWallet.EarnGems(1) + "  " + xp;
             RanchStore.SetInt(s.Key, Day);
             RanchStore.Flush();
             s.gameObject.SetActive(false);
@@ -102,9 +159,29 @@ namespace Economy
             if (player != null) player.Did("gather");
         }
 
+        void DrawGlints(int u)
+        {
+            var cam = Camera.main;
+            if (cam == null || close.Count == 0) return;
+            float pulse = 0.55f + 0.45f * Mathf.Sin(Time.time * 3.1f);
+            foreach (var s in close)
+            {
+                if (s == null || !s.gameObject.activeInHierarchy) continue;
+                Vector3 at = s.transform.position + Vector3.up * 0.45f;
+                Vector3 sp = cam.WorldToScreenPoint(at);
+                if (sp.z < 0.5f) continue;
+                float dist = sp.z, size = Mathf.Clamp(u * 3.2f / Mathf.Max(1f, dist * 0.25f), u * 0.9f, u * 2.6f);
+                float fade = Mathf.Clamp01((GlintRange - dist) / 6f);
+                GUI.color = new Color(1f, 1f, 1f, fade * (0.35f + 0.5f * pulse));
+                float sz = size * (0.85f + 0.15f * pulse);
+                GUI.DrawTexture(new Rect(sp.x - sz / 2f, Screen.height - sp.y - sz / 2f, sz, sz), Glint);
+            }
+            GUI.color = Color.white;
+        }
+
         void OnGUI()
         {
-            if (RanchMap.IsOpen || Backpack.IsOpen) return;
+            if (RanchMap.IsOpen || Backpack.IsOpen || Store.IsOpen) return;
             if (button == null)
             {
                 button = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter, wordWrap = true };
@@ -113,6 +190,7 @@ namespace Economy
             int u = Mathf.Max(13, Screen.height / 30);
             button.fontSize = Mathf.RoundToInt(u * 1.05f);
             note.fontSize = Mathf.RoundToInt(u * 1.1f);
+            DrawGlints(u);
             if (near != null)
             {
                 GUI.color = new Color(1f, 1f, 1f, 0.9f);

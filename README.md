@@ -116,7 +116,7 @@ Signposts mark the road forks. The map screen starts fogged and fills in as you 
 Each named person has a favor for you every day. Townsfolk, children and city crowds come and go with the time of day.
 
 ### Progression
-- **Coins** are the everyday currency. **XP** is slower to earn and raises your level, up to 50. **Gems** are rare, won at championships.
+- **Coins** are the everyday currency. **XP** only counts your progress and raises your level, up to 50; it is never spent, and selling things pays coins only. **Gems** are rare: won at championships, mined in the gem mine, found now and then in caves and shells, and one a day for finishing every task. They buy the better items in each shop.
 - Some things open with level: the farm stand and the auto-care machine at level 3, and dearer horse breeds at levels 3, 6 and 10.
 - Long-term goals: restore the whole ranch, fill the barn with trained horses of every breed, win championships in every sport, discover every place on the map, and find the city under the sea.
 
@@ -250,12 +250,16 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - **Clothes at Ray's Clothing:** everyday clothes (flannel shirt, tees, cable sweater, jeans) and show clothes (show coats, dressage coat, show shirts, breeches, paddock boots). Wear a piece at once, or mark show pieces "For shows" to change into your show outfit when a round starts.
 
 ### Coins, levels and the town economy
-- **Coins and XP,** with levels up to 50, shown at the top of the screen. **Gems** are a rarer currency won at championships.
+- **Coins and XP,** with levels up to 50, shown at the top of the screen. XP counts progress only. **Gems** are the rare currency for better items (see Progression).
 - **Daily tasks:** three a day, with coin and XP rewards, under the Tasks button.
 - **Daily favors:** every named townsperson (shopkeepers, farm owners, show hosts, stablehands, merfolk) has one request a day, such as brushing, feeding, jumping, watering, bringing treats or swimming, for a reward.
-- **Shops you can walk into:** Mary's Treats (horse treats, trail snack that makes you faster for 3 minutes, sweet feed, electrolytes, and mer treats once you own a mer-horse), Frank's Garden Center (carrots, seeds, watering can), Gary's Tack Shop, Mark's Equipment (repair supplies, mower, scuba set, auto-care machine, truck and trailer), Rosa's Horse Sales, Ray's Clothing, and Juan's Breeding Barn.
-- **Backpack:** a Bag button lists everything you carry by section. At a shop door whose owner buys something you carry, sell one or all of it.
-- **Gathering:** about 67 spots around the world: firewood, wild herbs and mushrooms in the forests, seashells on the beach, crystals at the cave and the gem mine, herbs in the meadows by the ranch. They grow back after two game days.
+- **Shops you can walk into:** Rosa's Horse Sales, Ray's Clothing, Juan's Breeding Barn, and four shops with full lists in Buy, Gems and Sell tabs (*in progress*, B420 and B422):
+  - **Mary's Treats:** horse treats, carrots and sugar cubes (wild horses warm to them), sweet feed, electrolytes, power grain, energy mash, spring water, calm tea, gallop and spring-step elixirs, a trail snack, apples and pink lemonade for you, mer treats once you own a mer-horse; for gems, golden oats and champion's tonic.
+  - **Gary's Tack Shop:** saddles, bridles, martingale, pads, halter, a soft brush, and four show sets you ride in from the bag (jumping: wider clean-jump window; barrel: quicker turns; dressage: +3 test points; racing: 5% faster gallop); for gems, the champion show set with all four.
+  - **Mark's Equipment:** repair supplies, mower, pickaxe, hatchet, scuba set, practice jumps for your paddock, barn yard lights, comfort stall mats, automatic waterers, auto-care machine, truck and trailer; for gems, a diamond pickaxe.
+  - **Frank's Garden Center:** carrots, seeds, watering can, rake and growing aids; for gems, an everbloom pack.
+- **Backpack:** a Bag button lists everything you carry by section. At a shop door whose owner buys something you carry, sell one or all of it. Beside a horse or riding, give it food or an elixir from the bag; eat or drink your own snacks; pick the show set to ride in.
+- **Gathering:** about 145 spots around the world, each with a soft sparkle when you are near: firewood, wild herbs and mushrooms in the forests, wildflowers and field stones in the meadows around the ranch, around town and along the road between them, seashells on the beach, crystals at the caves and the gem mine (with a pickaxe, sometimes a gem). A hatchet doubles the firewood. Spots grow back after two game days (more spots, sparkle, stones and flowers *in progress*, B421).
 
 ### Shows and championships
 - **Jumping round** at the jump ring with Hilary: 90 seconds, 10 points for a clean jump and 2 for a rail down, ribbons at 30, 60 and 90 points.
