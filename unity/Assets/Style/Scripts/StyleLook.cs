@@ -14,7 +14,8 @@ namespace Style
     ///   materials  less surface grit: normal maps eased and shine removed on the scenery (not on horses or people),
     ///              and the ground, barn, house and town textures swapped for cleaner, richer copies (B441,
     ///              Tools/style/paint_textures.py; loaded from Resources/Style/Tex by the same file name);
-    ///   sky        a painted sky with soft clouds (Tools/style/make_sky.py) in place of the photo sky;
+    ///   sky        the same sky with its real clouds, a deeper and bluer blue (a painted sky was tried and dropped:
+    ///              its noise-made clouds were soft blobs);
     ///   distance   a blue haze that starts closer, so far hills step back in layers.
     /// The switch is "Style" on the three-dot list; the choice is kept on the device. Everything is undone when the
     /// style is turned off, and nothing here edits another stream's code: the day clock, the seasons and the sea
@@ -38,6 +39,8 @@ namespace Style
         static readonly Color HazeTint = new Color(0.90f, 0.985f, 1.06f, 1f);
         const float HazeStart = 0.45f, HazeEnd = 0.85f;
         const float ReflectionGain = 0.55f;
+        const float SkyGain = 0.9f;
+        static readonly Color SkyBlue = new Color(0.84f, 0.97f, 1.18f, 1f);
         const float BumpGain = 0.65f, SmoothGain = 0.3f;                          // relief eased a little, shine mostly gone
 
         // A value some other script owns. Take() gives that script's latest value (or the remembered one when it has
@@ -82,12 +85,12 @@ namespace Style
         static readonly int Exposure = Shader.PropertyToID("_Exposure");
         static readonly int SkyTint = Shader.PropertyToID("_Tint");
 
-        static Kept sunColor, sunPower, sunShadow, ambSky, ambSide, ambGround, fogColor, fogStart, fogEnd, reflection;
+        static Kept sunColor, sunPower, sunShadow, ambSky, ambSide, ambGround, fogColor, fogStart, fogEnd, reflection, skyPower, skyColor;
         static Light sun;
         static GameObject volumeGo;
         static VolumeProfile profile;
         static TextureCurve hueCurve, satCurve;
-        static Material skyBase, skyMine;
+        static Material sky;
         static bool firstPass;
 
         static GUIStyle buttonStyle;
@@ -145,9 +148,6 @@ namespace Style
             On = true;
             firstPass = true;
             MakeVolume();
-            var skyAsset = Resources.Load<Material>("Style/StyleSky");
-            if (skyAsset != null) skyMine = new Material(skyAsset) { name = "StyleSky (live)", hideFlags = HideFlags.DontSave };
-            else Debug.LogWarning("[Style] painted sky material missing; the photo sky stays");
             Soften();
             firstPass = false;
             Step();
@@ -174,13 +174,14 @@ namespace Style
             if (reflection.Undo(F(RenderSettings.reflectionIntensity), out var r1)) RenderSettings.reflectionIntensity = r1.r;
             sun = null;
 
-            if (skyMine != null)
+            if (sky != null)
             {
-                if (RenderSettings.skybox == skyMine) RenderSettings.skybox = skyBase;
-                Kill(skyMine);
+                if (skyPower.Undo(F(sky.GetFloat(Exposure)), out var e1)) sky.SetFloat(Exposure, e1.r);
+                if (skyColor.Undo(sky.GetColor(SkyTint), out var e2)) sky.SetColor(SkyTint, e2);
             }
-            skyMine = null;
-            skyBase = null;
+            skyPower.has = false;
+            skyColor.has = false;
+            sky = null;
 
             foreach (var kv in mats)
             {
@@ -225,19 +226,19 @@ namespace Style
             // Under the sea the water sets its own light and murk; leave those alone.
             bool openAir = !RenderSettings.fog || RenderSettings.fogMode == FogMode.Linear;
 
-            if (skyMine != null)
+            // The sky material (the day clock's own copy while playing): a little deeper and bluer. A different
+            // material in its place starts fresh.
+            var current = RenderSettings.skybox;
+            if (current != sky)
             {
-                var current = RenderSettings.skybox;
-                if (current != skyMine)
-                {
-                    skyBase = current;
-                    RenderSettings.skybox = skyMine;
-                }
-                // Night and sunset follow the day clock: the same dimming and warm tint it gives its own sky.
-                var clock = Ranch.RanchClock.Instance;
-                float day = Application.isPlaying && clock != null ? clock.Daylight : 1f;
-                skyMine.SetFloat(Exposure, Mathf.Lerp(0.035f, 1f, day));
-                if (skyBase != null && skyBase.HasProperty(SkyTint)) skyMine.SetColor(SkyTint, skyBase.GetColor(SkyTint));
+                sky = current != null && current.HasProperty(Exposure) && current.HasProperty(SkyTint) ? current : null;
+                skyPower.has = false;
+                skyColor.has = false;
+            }
+            if (sky != null)
+            {
+                sky.SetFloat(Exposure, skyPower.Put(F(skyPower.Take(F(sky.GetFloat(Exposure))).r * SkyGain)).r);
+                sky.SetColor(SkyTint, skyColor.Put(skyColor.Take(sky.GetColor(SkyTint)) * SkyBlue));
             }
 
             if (!openAir) return;
@@ -264,31 +265,32 @@ namespace Style
             profile.hideFlags = HideFlags.DontSave;
 
             var color = profile.Add<ColorAdjustments>(false);
-            color.postExposure.Override(0.06f);
+            color.postExposure.Override(0.02f);
             color.contrast.Override(5f);
-            color.saturation.Override(20f);
-            color.colorFilter.Override(new Color(1f, 0.995f, 0.97f));
+            color.saturation.Override(13f);
+            color.colorFilter.Override(new Color(1f, 0.998f, 0.985f));
 
             var wb = profile.Add<WhiteBalance>(false);
-            wb.temperature.Override(4f);
+            wb.temperature.Override(2f);
 
             // Shade leans blue and is lifted a little; highlights lean warm.
             var smh = profile.Add<ShadowsMidtonesHighlights>(false);
             smh.shadows.Override(new Vector4(0.95f, 1.0f, 1.12f, 0.03f));
-            smh.highlights.Override(new Vector4(1.03f, 1.0f, 0.95f, 0f));
+            smh.highlights.Override(new Vector4(1.015f, 1.0f, 0.98f, 0f));
 
             // Hue runs 0 to 1 along the curve (yellow 0.17, green 0.33, sky blue 0.58); 0.5 means "no change".
-            // Yellow-green grass and leaves turn toward emerald, and greens and sky blues get richer.
+            // Yellow-green grass and leaves turn toward emerald (the first try only brightened them to lime), the
+            // yellow-greens are calmed a little, and sky blues get richer.
             var curves = profile.Add<ColorCurves>(false);
             hueCurve = new TextureCurve(new[]
             {
-                new Keyframe(0f, 0.5f), new Keyframe(0.13f, 0.5f), new Keyframe(0.23f, 0.532f),
-                new Keyframe(0.31f, 0.515f), new Keyframe(0.42f, 0.5f), new Keyframe(1f, 0.5f),
+                new Keyframe(0f, 0.5f), new Keyframe(0.13f, 0.5f), new Keyframe(0.21f, 0.56f),
+                new Keyframe(0.30f, 0.545f), new Keyframe(0.40f, 0.5f), new Keyframe(1f, 0.5f),
             }, 0.5f, true, new Vector2(0f, 1f));
             satCurve = new TextureCurve(new[]
             {
-                new Keyframe(0f, 0.5f), new Keyframe(0.15f, 0.5f), new Keyframe(0.30f, 0.60f),
-                new Keyframe(0.45f, 0.52f), new Keyframe(0.58f, 0.57f), new Keyframe(0.72f, 0.5f), new Keyframe(1f, 0.5f),
+                new Keyframe(0f, 0.5f), new Keyframe(0.15f, 0.5f), new Keyframe(0.25f, 0.46f),
+                new Keyframe(0.36f, 0.5f), new Keyframe(0.5f, 0.5f), new Keyframe(0.58f, 0.56f), new Keyframe(0.72f, 0.5f), new Keyframe(1f, 0.5f),
             }, 0.5f, true, new Vector2(0f, 1f));
             curves.hueVsHue.Override(hueCurve);
             curves.hueVsSat.Override(satCurve);

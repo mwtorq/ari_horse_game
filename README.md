@@ -123,7 +123,7 @@ Each named person has a favor for you every day. Townsfolk, children and city cr
 ### The look
 Realism is the hard bar. The goal is a believable American countryside with real-proportioned horses and people, matte dry turf, hinged stall gates on posts and a rider who sits astride. It must never look blocky, voxel, bubbly or chibi. The look is judged against the concept art in [`media/`](media/), above all the "farm fifteen years ago" frame. Every model, texture and sound is free (CC0, CC BY or MIT) and credited in [`unity/THIRD_PARTY_NOTICES.md`](unity/THIRD_PARTY_NOTICES.md).
 
-A brighter, more painted style is being tried as a prototype (*in progress*, B440 and B441, not in the dev download yet): a "Style" switch on the three-dot list flips between the current look and one with warmer sun, cool soft shade, richer greens and sky blues, a painted sky, a blue distance haze and repainted ground, barn and town textures. Horses and people stay as they are.
+A brighter, more painted style is being tried as a prototype (*in progress*, B440 and B441, not in the dev download yet): a "Style" switch on the three-dot list flips between the current look and one with warmer sun, cool soft shade, deeper greens and sky blues, a blue distance haze and cleaner, richer ground, barn and town textures. Horses and people stay as they are.
 
 ### The full design and how much is built
 The game's scope is the 42-point design in [`docs/game-design-42.md`](docs/game-design-42.md) plus the request backlog. This is where each point stands:

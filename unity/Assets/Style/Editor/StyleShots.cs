@@ -10,46 +10,17 @@ namespace Style.EditorTools
     /// <summary>
     /// Build-time side of the bright style prototype (B440). Run() is called once by the CI build, after the other
     /// stills and before the player is made:
-    ///   1. makes the painted sky material (Assets/Style/Resources/Style/StyleSky.mat), so the build carries it;
-    ///   2. saves pairs of stills from the same cameras, style-&lt;view&gt;-before.png and style-&lt;view&gt;-after.png,
+    ///   1. saves pairs of stills from the same cameras, style-&lt;view&gt;-before.png and style-&lt;view&gt;-after.png,
     ///      next to the ranch screenshot;
-    ///   3. turns the style off again, so the saved scene and materials go into the build untouched.
+    ///   2. turns the style off again, so the saved scene and materials go into the build untouched.
     /// </summary>
     public static class StyleShots
     {
-        const string SkyTexture = "Assets/Style/Resources/Style/style_sky.jpg";
-        const string SkyMaterial = "Assets/Style/Resources/Style/StyleSky.mat";
-
         public static void Run(string scenePath, string dir, Action<Camera, string> render)
         {
-            try { Prepare(); }
-            catch (Exception e) { Debug.LogWarning("[Style] sky material failed: " + e); }
             try { Shots(scenePath, dir, render); }
             catch (Exception e) { Debug.LogWarning("[Style] shots failed: " + e); }
             finally { StyleLook.Restore(); }
-        }
-
-        /// <summary>The painted sky as a material asset in Resources (the player loads it by name).</summary>
-        public static void Prepare()
-        {
-            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(SkyTexture);
-            var shader = Shader.Find("Skybox/Panoramic");
-            if (tex == null || shader == null)
-            {
-                Debug.LogWarning($"[Style] sky not made: texture {(tex != null)}, shader {(shader != null)}");
-                return;
-            }
-            if (AssetDatabase.LoadAssetAtPath<Material>(SkyMaterial) != null) AssetDatabase.DeleteAsset(SkyMaterial);
-            var m = new Material(shader) { name = "StyleSky" };
-            m.SetTexture("_MainTex", tex);
-            m.SetFloat("_Mapping", 1f);          // latitude-longitude layout
-            m.SetFloat("_ImageType", 0f);        // full 360 degrees
-            m.SetFloat("_Exposure", 1f);
-            m.SetFloat("_Rotation", 0f);
-            m.SetColor("_Tint", new Color(0.5f, 0.5f, 0.5f, 0.5f));
-            AssetDatabase.CreateAsset(m, SkyMaterial);
-            AssetDatabase.SaveAssets();
-            Debug.Log("[Style] sky material -> " + SkyMaterial);
         }
 
         static void Shots(string scenePath, string dir, Action<Camera, string> render)
@@ -157,29 +128,18 @@ namespace Style.EditorTools
         }
     }
 
-    /// <summary>Import settings: the painted sky at full size with no mip levels (they draw a seam where the picture
-    /// wraps), and the repainted scenery textures.</summary>
+    /// <summary>Import settings for the cleaner, richer scenery textures (B441): same rules as the ranch art they
+    /// stand in for, capped at 1024.</summary>
     public class StyleImportRules : AssetPostprocessor
     {
         void OnPreprocessTexture()
         {
             if (!assetPath.StartsWith("Assets/Style/")) return;
             var ti = (TextureImporter)assetImporter;
-            if (assetPath.Contains("/Tex/"))
-            {
-                // repainted scenery textures (B441): same rules as the ranch art they stand in for, capped at 1024
-                ti.mipmapEnabled = true;
-                ti.maxTextureSize = 1024;
-                ti.anisoLevel = 4;
-                ti.wrapMode = TextureWrapMode.Repeat;
-                return;
-            }
-            ti.mipmapEnabled = false;
-            ti.maxTextureSize = 2048;
-            ti.wrapModeU = TextureWrapMode.Repeat;
-            ti.wrapModeV = TextureWrapMode.Clamp;
-            ti.filterMode = FilterMode.Bilinear;
-            ti.npotScale = TextureImporterNPOTScale.None;
+            ti.mipmapEnabled = true;
+            ti.maxTextureSize = 1024;
+            ti.anisoLevel = 4;
+            ti.wrapMode = TextureWrapMode.Repeat;
         }
     }
 }
