@@ -473,13 +473,13 @@ namespace Backlog
                 if (near != null)
                 {
                     int col = 0;
-                    if (kelp > 0 && GUI.Button(Slot(col++), $"Give kelp ({kelp})", button)) Give(near, Kelp);
-                    if (treats > 0 && GUI.Button(Slot(col), $"Mer treat ({treats})", button)) Give(near, MerTreat);
+                    if (kelp > 0 && Ranch.RanchHud.Button(Slot(col++), $"Give kelp ({kelp})", button)) Give(near, Kelp);
+                    if (treats > 0 && Ranch.RanchHud.Button(Slot(col), $"Mer treat ({treats})", button)) Give(near, MerTreat);
                 }
                 else if (nearKelp)
                 {
                     GUI.enabled = kelp < KelpMax;
-                    if (GUI.Button(Slot(0), $"Pick kelp\n({kelp}/{KelpMax})", button))
+                    if (Ranch.RanchHud.Button(Slot(0), $"Pick kelp\n({kelp}/{KelpMax})", button))
                     {
                         int add = Mathf.Min(3, KelpMax - kelp);
                         RanchWallet.Add(Kelp, add);
@@ -494,7 +494,7 @@ namespace Backlog
                 GUI.color = new Color(0f, 0f, 0f, 0.55f);
                 GUI.DrawTexture(r, Texture2D.whiteTexture);
                 GUI.color = Color.white;
-                GUI.Label(r, said, note);
+                Ranch.RanchHud.Label(r, said, note);
             }
         }
 

@@ -194,16 +194,16 @@ namespace Economy
             if (near != null)
             {
                 GUI.color = new Color(1f, 1f, 1f, 0.9f);
-                if (GUI.Button(ButtonRect(), Label(near), button)) Pick(near);
+                if (Ranch.RanchHud.Button(ButtonRect(), Label(near), button)) Pick(near);
                 GUI.color = Color.white;
             }
             if (Time.time < saidUntil)
             {
                 var r = new Rect(0, Screen.height * 0.3f, Screen.width, u * 2f);
                 GUI.color = new Color(0f, 0f, 0f, 0.6f);
-                GUI.Label(new Rect(r.x + 2, r.y + 2, r.width, r.height), said, note);
+                Ranch.RanchHud.Label(new Rect(r.x + 2, r.y + 2, r.width, r.height), said, note);
                 GUI.color = Color.white;
-                GUI.Label(r, said, note);
+                Ranch.RanchHud.Label(r, said, note);
             }
         }
     }

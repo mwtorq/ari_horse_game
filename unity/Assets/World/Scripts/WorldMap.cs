@@ -358,7 +358,7 @@ namespace World
                 GUI.color = new Color(0.05f, 0.07f, 0.06f, 0.72f);
                 GUI.DrawTexture(tr, pixel);
                 GUI.color = Color.white;
-                GUI.Label(tr, toast, ts);
+                Ranch.RanchHud.Label(tr, toast, ts);
             }
             if (!IsOpen || map == null) { picked = -1; return; }
             if (fogDirty)
@@ -417,7 +417,7 @@ namespace World
                 {
                     // a found place is a button: tap it, then "Travel"
                     float hitR = u * 1.3f;
-                    if (GUI.Button(new Rect(s.x - hitR, s.y - hitR, 2f * hitR, 2f * hitR), GUIContent.none, GUIStyle.none)) picked = pi;
+                    if (Ranch.RanchHud.Button(new Rect(s.x - hitR, s.y - hitR, 2f * hitR, 2f * hitR), GUIContent.none, GUIStyle.none)) picked = pi;
                     if (picked == pi)
                     {
                         GUI.color = Color.white;
@@ -436,9 +436,9 @@ namespace World
                 }
                 var r = new Rect(s.x - u * 6f, s.y + d, u * 12f, u * 0.9f);
                 GUI.color = new Color(0f, 0f, 0f, 0.8f);
-                GUI.Label(new Rect(r.x + 1.5f, r.y + 1.5f, r.width, r.height), p.Shown, label);
+                Ranch.RanchHud.Label(new Rect(r.x + 1.5f, r.y + 1.5f, r.width, r.height), p.Shown, label);
                 GUI.color = Color.white;
-                GUI.Label(r, p.Shown, label);
+                Ranch.RanchHud.Label(r, p.Shown, label);
             }
 
             if (v != null && vp.x >= x0 && vp.x <= x0 + span && vp.z >= z0 && vp.z <= z0 + span)
@@ -453,10 +453,10 @@ namespace World
             }
 
             GUI.color = Color.white;
-            GUI.Label(new Rect(box.x, area.y + u * 0.2f, box.width * 0.5f, bar - u * 0.4f), "World Map", title);
+            Ranch.RanchHud.Label(new Rect(box.x, area.y + u * 0.2f, box.width * 0.5f, bar - u * 0.4f), "World Map", title);
             float bw = u * 6.2f, bh = bar - u * 0.6f;
-            if (GUI.Button(new Rect(box.xMax - bw, area.y + u * 0.3f, bw, bh), "Close", button)) Close();
-            if (GUI.Button(new Rect(box.xMax - 2f * bw - u * 0.4f, area.y + u * 0.3f, bw, bh), whole ? "Nearby" : "Whole world", button))
+            if (Ranch.RanchHud.Button(new Rect(box.xMax - bw, area.y + u * 0.3f, bw, bh), "Close", button)) Close();
+            if (Ranch.RanchHud.Button(new Rect(box.xMax - 2f * bw - u * 0.4f, area.y + u * 0.3f, bw, bh), whole ? "Nearby" : "Whole world", button))
                 whole = !whole;
 
             // travel bar under the map: what to do, or the chosen place and its button
@@ -467,11 +467,11 @@ namespace World
             if (Found(picked) && picked < places.Length)
             {
                 float tw = u * 9f;
-                GUI.Label(new Rect(hint.x + u * 0.6f, hint.y, hint.width - tw - u * 1.6f, hint.height), places[picked].Shown, title);
-                if (GUI.Button(new Rect(hint.xMax - tw - u * 0.5f, hint.y + u * 0.3f, tw, hint.height - u * 0.6f), "Travel here", button))
+                Ranch.RanchHud.Label(new Rect(hint.x + u * 0.6f, hint.y, hint.width - tw - u * 1.6f, hint.height), places[picked].Shown, title);
+                if (Ranch.RanchHud.Button(new Rect(hint.xMax - tw - u * 0.5f, hint.y + u * 0.3f, tw, hint.height - u * 0.6f), "Travel here", button))
                     TravelTo(picked);
             }
-            else GUI.Label(hint, "Tap a gold place you have found to travel there", label);
+            else Ranch.RanchHud.Label(hint, "Tap a gold place you have found to travel there", label);
         }
     }
 }

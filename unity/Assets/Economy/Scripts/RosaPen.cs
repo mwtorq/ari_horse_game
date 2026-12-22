@@ -150,7 +150,7 @@ namespace Economy
                 GUI.color = new Color(0f, 0f, 0f, 0.5f);
                 GUI.DrawTexture(r, Texture2D.whiteTexture);
                 GUI.color = Color.white;
-                GUI.Label(r, text, card);
+                Ranch.RanchHud.Label(r, text, card);
             }
         }
 

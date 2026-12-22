@@ -97,14 +97,15 @@ namespace Ranch
                 GUI.color = new Color(0.55f, 0.78f, 0.42f, 0.95f);
                 GUI.DrawTexture(new Rect(b.x, b.y, b.width * t, b.height), white);
                 GUI.color = Color.white;
-                GUI.Label(b, (working.verb == "Clear" ? "Clearing..." : working.verb == "Paint" ? "Painting..." : "Working..."), label);
+                Ranch.RanchHud.Label(b, (working.verb == "Clear" ? "Clearing..." : working.verb == "Paint" ? "Painting..." : "Working..."), label);
             }
             else if (near != null)
             {
                 string missing = near.Missing();
-                var cost = new Rect(b.x, b.y - u * 2.6f, b.width, u * 2.4f);
-                Shadowed(cost, missing == "" ? "Uses " + near.Cost() : "Needs " + near.Cost() + ". Mark's Equipment in town sells supplies.", label);
-                if (GUI.Button(b, near.title, button))
+                // The note takes the height its words need and sits just above the button (B417).
+                string costText = missing == "" ? "Uses " + near.Cost() : "Needs " + near.Cost() + ". Mark's Equipment in town sells supplies.";
+                Shadowed(RanchHud.Above(b, costText, label, u * 0.3f), costText, label);
+                if (Ranch.RanchHud.Button(b, near.title, button))
                 {
                     if (missing != "") Note("You still need " + missing + ".");
                     else { working = near; workStart = Time.time; workFrom = transform.position; }
@@ -121,9 +122,9 @@ namespace Ranch
         static void Shadowed(Rect r, string text, GUIStyle style)
         {
             GUI.color = new Color(0f, 0f, 0f, 0.6f);
-            GUI.Label(new Rect(r.x + 2f, r.y + 2f, r.width, r.height), text, style);
+            Ranch.RanchHud.Label(new Rect(r.x + 2f, r.y + 2f, r.width, r.height), text, style);
             GUI.color = Color.white;
-            GUI.Label(r, text, style);
+            Ranch.RanchHud.Label(r, text, style);
         }
     }
 }

@@ -139,7 +139,7 @@ namespace Economy
             if (!open)
             {
                 GUI.color = new Color(1f, 1f, 1f, 0.85f);
-                if (GUI.Button(ButtonRect(), HasSale() ? "Bag / Sell" : "Bag", button)) { open = true; said = ""; scroll = Vector2.zero; horse = Kit.HorseBy(player); }
+                if (Ranch.RanchHud.Button(ButtonRect(), HasSale() ? "Bag / Sell" : "Bag", button)) { open = true; said = ""; scroll = Vector2.zero; horse = Kit.HorseBy(player); }
                 GUI.color = Color.white;
                 return;
             }
@@ -150,23 +150,23 @@ namespace Economy
             GUI.DrawTexture(p, Texture2D.whiteTexture);
             GUI.color = Color.white;
             float pad = u * 0.9f, y = p.y + pad;
-            GUI.Label(new Rect(p.x, y, p.width, u * 1.8f), "Your bag", title);
+            Ranch.RanchHud.Label(new Rect(p.x, y, p.width, u * 1.8f), "Your bag", title);
             y += u * 1.9f;
             string sub = $"Coins {RanchWallet.Coins}" + (RanchWallet.Gems > 0 ? $"     Gems {RanchWallet.Gems}" : "");
             if (player != null && (player.HayHeld > 0 || player.GrainHeld > 0))
                 sub += $"     In your arms: {player.HayHeld} hay, {player.GrainHeld} grain";
             title.fontSize = u;
-            GUI.Label(new Rect(p.x, y, p.width, u * 1.4f), sub, title);
+            Ranch.RanchHud.Label(new Rect(p.x, y, p.width, u * 1.4f), sub, title);
             y += u * 1.6f;
             if (buyer != null)
             {
-                GUI.Label(new Rect(p.x, y, p.width, u * 1.4f), $"{Owner(buyer)} buys: {BuyList(buyer)}", title);
+                Ranch.RanchHud.Label(new Rect(p.x, y, p.width, u * 1.4f), $"{Owner(buyer)} buys: {BuyList(buyer)}", title);
                 y += u * 1.6f;
             }
             string working = Kit.Working();
             if (working.Length > 0)
             {
-                GUI.Label(new Rect(p.x, y, p.width, u * 1.4f), "Working now: " + working, title);
+                Ranch.RanchHud.Label(new Rect(p.x, y, p.width, u * 1.4f), "Working now: " + working, title);
                 y += u * 1.6f;
             }
             title.fontSize = Mathf.RoundToInt(u * 1.25f);
@@ -188,14 +188,14 @@ namespace Economy
             float ly = 0f, w = view.width - 20f;
             last = null;
             if (rows.Count == 0)
-                GUI.Label(new Rect(0, 0, w, row * 2f), "Your bag is empty. Look for a soft sparkle: firewood, herbs and mushrooms in the forests, wildflowers and field stones in the meadows and along the roads, shells on the beach, and crystals in the caves and the gem mine (with a pickaxe). You can also grow lettuce in your garden.", small);
+                Ranch.RanchHud.Label(new Rect(0, 0, w, row * 2f), "Your bag is empty. Look for a soft sparkle: firewood, herbs and mushrooms in the forests, wildflowers and field stones in the meadows and along the roads, shells on the beach, and crystals in the caves and the gem mine (with a pickaxe). You can also grow lettuce in your garden.", small);
             foreach (var r in rows)
             {
                 if (r.s != last)
                 {
                     last = r.s;
                     GUI.color = new Color(0.85f, 0.78f, 0.55f);
-                    GUI.Label(new Rect(0, ly, w, u * 1.5f), Goods.SectionTitle(r.s), label);
+                    Ranch.RanchHud.Label(new Rect(0, ly, w, u * 1.5f), Goods.SectionTitle(r.s), label);
                     GUI.color = Color.white;
                     ly += u * 1.6f;
                 }
@@ -204,12 +204,12 @@ namespace Economy
                 string what = $"{n} {Goods.Name(it, n)}";
                 string info = it.about;
                 if (it.Sellable) info += $"  {Owners(it)} {(it.buyers.Length > 1 ? "buy" : "buys")} at {it.sell} each.";
-                GUI.Label(new Rect(0, ly, w * 0.58f, row * 0.5f), what, label);
-                GUI.Label(new Rect(0, ly + row * 0.42f, w * 0.58f, row * 0.55f), info, small);
+                Ranch.RanchHud.Label(new Rect(0, ly, w * 0.58f, row * 0.5f), what, label);
+                Ranch.RanchHud.Label(new Rect(0, ly + row * 0.42f, w * 0.58f, row * 0.55f), info, small);
                 string use = Kit.UseLabel(it.id, horse);
                 if (use != null && !(buyer != null && Goods.Buys(buyer, it)))
                 {
-                    if (GUI.Button(new Rect(w * 0.64f, ly + row * 0.12f, w * 0.36f, row * 0.72f), use, button))
+                    if (Ranch.RanchHud.Button(new Rect(w * 0.64f, ly + row * 0.12f, w * 0.36f, row * 0.72f), use, button))
                     {
                         said = Kit.Use(it.id, player);
                         saidUntil = Time.time + 4f;
@@ -217,15 +217,15 @@ namespace Economy
                 }
                 else if (buyer != null && Goods.Buys(buyer, it))
                 {
-                    if (GUI.Button(new Rect(w * 0.6f, ly + row * 0.12f, w * 0.18f, row * 0.72f), $"Sell 1\n+{it.sell}", button)) Sold(it, 1);
-                    if (n > 1 && GUI.Button(new Rect(w * 0.8f, ly + row * 0.12f, w * 0.2f, row * 0.72f), $"Sell all\n+{it.sell * n}", button)) Sold(it, n);
+                    if (Ranch.RanchHud.Button(new Rect(w * 0.6f, ly + row * 0.12f, w * 0.18f, row * 0.72f), $"Sell 1\n+{it.sell}", button)) Sold(it, 1);
+                    if (n > 1 && Ranch.RanchHud.Button(new Rect(w * 0.8f, ly + row * 0.12f, w * 0.2f, row * 0.72f), $"Sell all\n+{it.sell * n}", button)) Sold(it, n);
                 }
                 ly += row;
             }
             GUI.EndScrollView();
 
-            if (Time.time < saidUntil) GUI.Label(new Rect(p.x + pad, p.yMax - u * 5.6f, p.width - pad * 2f, u * 2.4f), said, title);
-            if (GUI.Button(new Rect(p.x + p.width * 0.35f, p.yMax - u * 3f, p.width * 0.3f, u * 2.4f), "Close", button)) open = false;
+            if (Time.time < saidUntil) Ranch.RanchHud.Label(new Rect(p.x + pad, p.yMax - u * 5.6f, p.width - pad * 2f, u * 2.4f), said, title);
+            if (Ranch.RanchHud.Button(new Rect(p.x + p.width * 0.35f, p.yMax - u * 3f, p.width * 0.3f, u * 2.4f), "Close", button)) open = false;
         }
 
         static string Owners(Goods.Item it) => it.buyers.Length == 1 ? it.buyers[0] : string.Join(" and ", it.buyers);

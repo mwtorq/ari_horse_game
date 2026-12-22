@@ -214,7 +214,7 @@ namespace Creator
 
             float row = Mathf.Clamp(r.height / 10.2f, 30f, Screen.height * 0.09f);
             float y = r.y;
-            GUI.Label(new Rect(r.x, y, r.width, row * 1.1f),
+            Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row * 1.1f),
                 step == Step.You ? "Design your rider" : step == Step.Horse ? "Nana's Morgan" : "Names", title);
             y += row * 1.2f;
 
@@ -224,7 +224,7 @@ namespace Creator
             for (int i = 0; i < steps.Length; i++)
             {
                 string t = steps[i] == Step.You ? "You" : steps[i] == Step.Horse ? "Horse" : "Names";
-                if (GUI.Button(new Rect(r.x + i * tw + 2f, y, tw - 4f, row * 0.85f), t, steps[i] == step ? tabOn : tab)) Go(steps[i]);
+                if (Ranch.RanchHud.Button(new Rect(r.x + i * tw + 2f, y, tw - 4f, row * 0.85f), t, steps[i] == step ? tabOn : tab)) Go(steps[i]);
             }
             y += row * 1.1f;
 
@@ -235,10 +235,10 @@ namespace Creator
             // footer
             Rect b = new Rect(r.x, r.yMax - row, r.width * 0.48f, row);
             int at = Array.IndexOf(steps, step);
-            if (at > 0 && GUI.Button(b, "Back", button)) Go(steps[at - 1]);
+            if (at > 0 && Ranch.RanchHud.Button(b, "Back", button)) Go(steps[at - 1]);
             b.x = r.x + r.width * 0.52f;
             bool last = at == steps.Length - 1;
-            if (GUI.Button(b, last ? (withNames ? "Start" : "Done") : "Next", button))
+            if (Ranch.RanchHud.Button(b, last ? (withNames ? "Start" : "Done") : "Next", button))
             {
                 if (last) { Saves.Breadcrumb.Mark("creator: Start pressed"); Finish(); } else Go(steps[at + 1]);
             }
@@ -277,14 +277,14 @@ namespace Creator
         /// <summary>One option row: name on the left, the pick between two arrows. Returns the new pick.</summary>
         string Row(Rect r, ref float y, float row, string name, IList<string> ids, string pick)
         {
-            GUI.Label(new Rect(r.x, y, r.width * 0.3f, row * 0.8f), name, label);
+            Ranch.RanchHud.Label(new Rect(r.x, y, r.width * 0.3f, row * 0.8f), name, label);
             int i = Mathf.Max(0, ids.IndexOf(pick));
             float bw = row * 0.95f;
             Rect left = new Rect(r.x + r.width * 0.3f, y, bw, row * 0.8f);
             Rect right = new Rect(r.xMax - bw, y, bw, row * 0.8f);
-            if (GUI.Button(left, "‹", button)) i = (i + ids.Count - 1) % ids.Count;
-            if (GUI.Button(right, "›", button)) i = (i + 1) % ids.Count;
-            GUI.Label(new Rect(left.xMax, y, right.x - left.xMax, row * 0.8f), CreatorLook.Label(ids[i]), value);
+            if (Ranch.RanchHud.Button(left, "‹", button)) i = (i + ids.Count - 1) % ids.Count;
+            if (Ranch.RanchHud.Button(right, "›", button)) i = (i + 1) % ids.Count;
+            Ranch.RanchHud.Label(new Rect(left.xMax, y, right.x - left.xMax, row * 0.8f), CreatorLook.Label(ids[i]), value);
             y += row * 0.9f;
             return ids[i];
         }
@@ -325,22 +325,22 @@ namespace Creator
             Pick("horseSex", Row(r, ref y, row, "Horse", CreatorLook.HorseSexes, CreatorLook.Get("horseSex", "mare")), false);
             Pick("tackStyle", Row(r, ref y, row, "Tack", CreatorLook.TackStyles, CreatorLook.Get("tackStyle", "western")), false);
             Pick("tackColor", Row(r, ref y, row, "Leather", CreatorLook.TackColors, CreatorLook.Get("tackColor", "brown")), false);
-            GUI.Label(new Rect(r.x, y, r.width, row * 1.2f),
+            Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row * 1.2f),
                 "Everything is unlocked. More tack and horses come later at the ranch.", note);
             return y + row * 1.2f;
         }
 
         float DrawNames(Rect r, float y, float row)
         {
-            GUI.Label(new Rect(r.x, y, r.width, row * 0.7f), "Your name", label);
+            Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row * 0.7f), "Your name", label);
             y += row * 0.72f;
             playerName = Field(new Rect(r.x, y, r.width, row * 0.9f), playerName, 1, "Your name");
             y += row * 1.05f;
-            GUI.Label(new Rect(r.x, y, r.width, row * 0.7f), "Nana's horse", label);
+            Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row * 0.7f), "Nana's horse", label);
             y += row * 0.72f;
             horseName = Field(new Rect(r.x, y, r.width, row * 0.9f), horseName, 2, "Horse's name");
             y += row * 1.05f;
-            GUI.Label(new Rect(r.x, y, r.width, row * 0.7f), "Farm name", label);
+            Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row * 0.7f), "Farm name", label);
             y += row * 0.72f;
             farmName = Field(new Rect(r.x, y, r.width, row * 0.9f), farmName, 3, "Emerald Pasture");
             return y + row;
@@ -376,7 +376,7 @@ namespace Creator
         {
             if (!TouchScreenKeyboard.isSupported) return Trim(GUI.TextField(r, text, 24, field));
             string shown = text.Length > 0 ? text : hint;
-            if (GUI.Button(r, shown + (typing == id ? "|" : ""), field))
+            if (Ranch.RanchHud.Button(r, shown + (typing == id ? "|" : ""), field))
             {
                 if (keyboard != null && keyboard.status == TouchScreenKeyboard.Status.Visible)
                 {

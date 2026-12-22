@@ -107,7 +107,7 @@ namespace Rider
             button.fontSize = Mathf.Max(14, (int)(h * 0.34f));
             Rect r = RunRect();
             GUI.color = Winded ? new Color(1f, 1f, 1f, 0.55f) : Color.white;
-            if (GUI.Button(r, RunOn ? "Walk" : "Run", button))
+            if (Ranch.RanchHud.Button(r, RunOn ? "Walk" : "Run", button))
             {
                 if (RunOn) RunOn = false;
                 else if (Winded) noteUntil = Time.time + 3f;
@@ -131,9 +131,9 @@ namespace Rider
                 const string text = "Out of breath: walk for a bit";
                 var lr = new Rect(r.center.x - h * 4f, r.y - h * 0.7f, h * 8f, h * 0.6f);
                 GUI.color = new Color(0f, 0f, 0f, 0.6f);
-                GUI.Label(new Rect(lr.x + 1.5f, lr.y + 1.5f, lr.width, lr.height), text, label);
+                Ranch.RanchHud.Label(new Rect(lr.x + 1.5f, lr.y + 1.5f, lr.width, lr.height), text, label);
                 GUI.color = Color.white;
-                GUI.Label(lr, text, label);
+                Ranch.RanchHud.Label(lr, text, label);
             }
             GUI.color = Color.white;
         }

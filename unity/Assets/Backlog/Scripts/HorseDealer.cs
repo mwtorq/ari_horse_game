@@ -335,12 +335,12 @@ namespace Backlog
             GUI.color = Color.white;
             float pad = u * 0.9f, y = p.y + pad;
             int left = DaysPerStock - (Day - 1) % DaysPerStock;
-            GUI.Label(new Rect(p.x, y, p.width, u * 1.8f), "Rosa's Horse Sales", title);
+            Ranch.RanchHud.Label(new Rect(p.x, y, p.width, u * 1.8f), "Rosa's Horse Sales", title);
             y += u * 1.9f;
             if (Time.unscaledTime > freeAt) { freeAt = Time.unscaledTime + 0.5f; free = FreeStall(); }
             string sub = (free != null ? $"Free stall: {free.number}" : "Barn full") + $"     New horses in {left} day{(left == 1 ? "" : "s")}";
             label.alignment = TextAnchor.MiddleCenter;
-            GUI.Label(new Rect(p.x, y, p.width, u * 1.4f), sub, label);
+            Ranch.RanchHud.Label(new Rect(p.x, y, p.width, u * 1.4f), sub, label);
             label.alignment = TextAnchor.MiddleLeft;
             y += u * 1.7f;
 
@@ -352,11 +352,11 @@ namespace Backlog
                 bool sold = RanchStore.GetInt(SoldTag(stockPeriod, o), 0) == 1;
                 string head = $"{Cap(o.breed)} {o.coatName} {o.kind}".Replace("  ", " ") + (o.beginner ? " (beginner)" : "");
                 string about = o.about.Length > 110 ? o.about.Substring(0, 107) + "..." : o.about;
-                GUI.Label(new Rect(p.x + pad, y, p.width * 0.68f - pad, row), head + "\n" + about, label);
+                Ranch.RanchHud.Label(new Rect(p.x + pad, y, p.width * 0.68f - pad, row), head + "\n" + about, label);
                 bool canLevel = RanchWallet.Level >= o.level;
                 string btn = sold ? "Sold" : !canLevel ? $"Level {o.level}" : $"Buy  {o.price}";
                 GUI.enabled = !sold && canLevel && RanchWallet.Coins >= o.price && free != null;
-                if (GUI.Button(new Rect(p.xMax - pad - p.width * 0.27f, y + row * 0.15f, p.width * 0.27f, row * 0.7f), btn, button))
+                if (Ranch.RanchHud.Button(new Rect(p.xMax - pad - p.width * 0.27f, y + row * 0.15f, p.width * 0.27f, row * 0.7f), btn, button))
                 {
                     said = Buy(i, o);
                     freeAt = 0f;
@@ -365,8 +365,8 @@ namespace Backlog
                 GUI.enabled = true;
                 y += row;
             }
-            if (Time.time < saidUntil) GUI.Label(new Rect(p.x + pad, p.yMax - u * 5.8f, p.width - pad * 2f, u * 2.6f), said, title);
-            if (GUI.Button(new Rect(p.x + p.width * 0.35f, p.yMax - u * 3f, p.width * 0.3f, u * 2.4f), "Close", button)) open = false;
+            if (Time.time < saidUntil) Ranch.RanchHud.Label(new Rect(p.x + pad, p.yMax - u * 5.8f, p.width - pad * 2f, u * 2.6f), said, title);
+            if (Ranch.RanchHud.Button(new Rect(p.x + p.width * 0.35f, p.yMax - u * 3f, p.width * 0.3f, u * 2.4f), "Close", button)) open = false;
         }
     }
 }
