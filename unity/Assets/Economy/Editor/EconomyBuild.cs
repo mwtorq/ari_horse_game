@@ -358,7 +358,7 @@ namespace Economy.EditorTools
             // (item, model, center x, z, radius, count, amount, seed, ground, inner radius kept clear)
             // New areas go at the END: spot ids number in order, and the saved picked-day keys use them.
             // Ground kinds are terrain layer names (World/Editor/WorldBuilder.LayerArt); shells only on the sand.
-            string[] forest = { "forest" }, sand = { "beach", "sand" }, any = null, meadow = { "meadow", "grass", "field" };
+            string[] forest = { "forest" }, wooded = { "forest", "meadow", "grass", "field" }, sand = { "beach", "sand" }, any = null, meadow = { "meadow", "grass", "field" };
             var areas = new (string item, string model, float x, float z, float r, int n, int amount, int seed, string[] ground, float inner)[]
             {
                 ("wood", "GatherFirewood", -420f, 1450f, 75f, 10, 2, 11, forest, 0f),
@@ -373,12 +373,12 @@ namespace Economy.EditorTools
                 // B421: more close to home, around town and along the road between them.
                 ("flower", "GatherFlowers", 0f, 0f, 200f, 10, 1, 61, meadow, 60f),
                 ("stone", "GatherStones", 0f, 0f, 220f, 8, 2, 62, meadow, 60f),
-                ("wood", "GatherFirewood", 0f, 0f, 260f, 8, 2, 63, forest, 60f),
-                ("mushroom", "GatherMushrooms", 0f, 0f, 260f, 6, 1, 64, forest, 60f),
+                ("wood", "GatherFirewood", 0f, 0f, 260f, 8, 2, 63, wooded, 60f),
+                ("mushroom", "GatherMushrooms", 0f, 0f, 260f, 6, 1, 64, wooded, 60f),
                 ("flower", "GatherFlowers", 440f, 30f, 190f, 8, 1, 65, meadow, 80f),
                 ("herb", "GatherHerbs", 440f, 30f, 190f, 8, 1, 66, meadow, 80f),
                 ("stone", "GatherStones", 440f, 30f, 200f, 6, 2, 67, meadow, 80f),
-                ("wood", "GatherFirewood", 440f, 30f, 260f, 6, 2, 68, forest, 90f),
+                ("wood", "GatherFirewood", 440f, 30f, 260f, 6, 2, 68, wooded, 90f),
                 ("flower", "GatherFlowers", 150f, 12f, 50f, 4, 1, 71, meadow, 0f),
                 ("stone", "GatherStones", 260f, 20f, 50f, 4, 2, 72, meadow, 0f),
                 ("herb", "GatherHerbs", 350f, 26f, 45f, 3, 1, 73, meadow, 0f),
@@ -427,14 +427,15 @@ namespace Economy.EditorTools
             float best = 15f * 15f;
             foreach (var j in UnityEngine.Object.FindObjectsByType<RanchJump>(FindObjectsSortMode.None))
             {
-                float d = (new Vector2(j.transform.position.x, j.transform.position.z) - new Vector2(21f, 6.5f)).sqrMagnitude;
+                float d = (new Vector2(j.transform.position.x, j.transform.position.z) - new Vector2(-21f, -6.5f)).sqrMagnitude;
                 if (d < best) { best = d; src = j; }
             }
             if (src == null) { Debug.LogWarning("[Economy] no paddock jump to copy"); return; }
             var holder = new GameObject("PracticeJumps").transform;
             holder.SetParent(root, false);
-            // Clear of the drive to the barn and the paddock's own two jumps, (21, 6.5) and (26.5, 17).
-            var at = new[] { (14.5f, 11f, 10f), (21.5f, 27f, 70f), (31f, 24f, 150f) };
+            // World x and z are the layout's negated (RanchSceneBuilder.B2U). Clear of the drive to the barn and the
+            // paddock's own two jumps, at world (-21, -6.5) and (-26.5, -17).
+            var at = new[] { (-14.5f, -11f, -10f), (-21.5f, -27f, -70f), (-31f, -24f, -150f) };
             int i = 0;
             foreach (var (x, z, yaw) in at)
             {
@@ -531,8 +532,8 @@ namespace Economy.EditorTools
         {
             var go = GameObject.Find("PracticeJumps");
             if (go == null) return;
-            cam.transform.position = new Vector3(4f, Ground(4f, 2f) + 3.4f, 2f);
-            cam.transform.LookAt(new Vector3(22f, Ground(22f, 18f) + 0.6f, 18f));
+            cam.transform.position = new Vector3(-4f, Ground(-4f, -2f) + 3.4f, -2f);
+            cam.transform.LookAt(new Vector3(-22f, Ground(-22f, -18f) + 0.6f, -18f));
             var rs = go.GetComponentsInChildren<Renderer>(true);
             foreach (var r in rs) r.enabled = false;
             render(cam, Path.Combine(dir, "economy-practice-before.png"));
