@@ -386,6 +386,17 @@ namespace Style
             "glass", "water", "window",                    // these keep their shine
         };
 
+        const float BodyBumpGain = 0.8f, BodySmoothGain = 0.7f;
+        static readonly string[] ShineWords = { "eye", "glass", "water", "window", "teeth", "tongue", "hoof", "mer", "leather", "boot" };
+
+        static bool KeepsShine(string n)
+        {
+            n = n.ToLowerInvariant();
+            foreach (var w in ShineWords)
+                if (n.Contains(w)) return true;
+            return false;
+        }
+
         static void Soften()
         {
             foreach (var m in Resources.FindObjectsOfTypeAll<Material>())
@@ -412,7 +423,17 @@ namespace Style
                 if (m.shader.name != "Universal Render Pipeline/Lit") continue;
                 // A copy made after the style came on already carries the softened values of its source.
                 if (!firstPass && m.name.EndsWith("(Instance)")) continue;
-                if (IsCharacter(m.name)) continue;
+                if (IsCharacter(m.name))
+                {
+                    // Horses and people keep their models, textures and colors. Only the fine surface relief and
+                    // the sheen ease a little, so coats, skin and clothes take the same soft, clean light.
+                    if (KeepsShine(m.name)) continue;
+                    var body = new MatKeep { hasBump = m.HasProperty(BumpScale), hasSmooth = m.HasProperty(Smoothness) };
+                    if (body.hasBump) { body.bump = m.GetFloat(BumpScale); m.SetFloat(BumpScale, body.bump * BodyBumpGain); }
+                    if (body.hasSmooth) { body.smooth = m.GetFloat(Smoothness); m.SetFloat(Smoothness, body.smooth * BodySmoothGain); }
+                    mats[m] = body;
+                    continue;
+                }
                 var keep = new MatKeep
                 {
                     hasBump = m.HasProperty(BumpScale),
