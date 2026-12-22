@@ -157,13 +157,23 @@ namespace Style.EditorTools
         }
     }
 
-    /// <summary>Import settings for the painted sky: full size, no mip levels (they draw a seam where the picture wraps).</summary>
+    /// <summary>Import settings: the painted sky at full size with no mip levels (they draw a seam where the picture
+    /// wraps), and the repainted scenery textures.</summary>
     public class StyleImportRules : AssetPostprocessor
     {
         void OnPreprocessTexture()
         {
             if (!assetPath.StartsWith("Assets/Style/")) return;
             var ti = (TextureImporter)assetImporter;
+            if (assetPath.Contains("/Tex/"))
+            {
+                // repainted scenery textures (B441): same rules as the ranch art they stand in for, capped at 1024
+                ti.mipmapEnabled = true;
+                ti.maxTextureSize = 1024;
+                ti.anisoLevel = 4;
+                ti.wrapMode = TextureWrapMode.Repeat;
+                return;
+            }
             ti.mipmapEnabled = false;
             ti.maxTextureSize = 2048;
             ti.wrapModeU = TextureWrapMode.Repeat;

@@ -11,7 +11,9 @@ namespace Style
     /// horse and person as it is. With the style on:
     ///   light      a warmer sun, softer shadows and a brighter, bluer fill, so shade reads cool and never black;
     ///   color      richer greens (yellow-green grass turned toward emerald) and sky blues, gentle bloom;
-    ///   materials  less surface grit: normal maps eased and shine removed on the scenery (not on horses or people);
+    ///   materials  less surface grit: normal maps eased and shine removed on the scenery (not on horses or people),
+    ///              and the ground, barn, house and town textures swapped for repainted copies (B441,
+    ///              Tools/style/paint_textures.py; loaded from Resources/Style/Tex by the same file name);
     ///   sky        a painted sky with soft clouds (Tools/style/make_sky.py) in place of the photo sky;
     ///   distance   a blue haze that starts closer, so far hills step back in layers.
     /// The switch is "Style" on the three-dot list; the choice is kept on the device. Everything is undone when the
@@ -68,10 +70,13 @@ namespace Style
 
         static Color F(float v) => new Color(v, 0f, 0f, 1f);
 
-        class MatKeep { public float bump, smooth; public bool hasBump, hasSmooth; }
+        class MatKeep { public float bump, smooth; public bool hasBump, hasSmooth; public Texture map, paintedMap; }
 
         static readonly Dictionary<Material, MatKeep> mats = new Dictionary<Material, MatKeep>();
         static readonly Dictionary<TerrainLayer, float> layers = new Dictionary<TerrainLayer, float>();
+        static readonly Dictionary<TerrainLayer, Texture2D> layerMaps = new Dictionary<TerrainLayer, Texture2D>();
+        static readonly Dictionary<string, Texture2D> painted = new Dictionary<string, Texture2D>();
+        static readonly int BaseMap = Shader.PropertyToID("_BaseMap");
         static readonly int BumpScale = Shader.PropertyToID("_BumpScale");
         static readonly int Smoothness = Shader.PropertyToID("_Smoothness");
         static readonly int Exposure = Shader.PropertyToID("_Exposure");
@@ -182,11 +187,22 @@ namespace Style
                 if (kv.Key == null) continue;
                 if (kv.Value.hasBump) kv.Key.SetFloat(BumpScale, kv.Value.bump);
                 if (kv.Value.hasSmooth) kv.Key.SetFloat(Smoothness, kv.Value.smooth);
+                if (kv.Value.paintedMap != null && kv.Key.GetTexture(BaseMap) == kv.Value.paintedMap) kv.Key.SetTexture(BaseMap, kv.Value.map);
             }
             mats.Clear();
             foreach (var kv in layers)
                 if (kv.Key != null) kv.Key.normalScale = kv.Value;
             layers.Clear();
+            bool ground = false;
+            foreach (var kv in layerMaps)
+            {
+                if (kv.Key == null || kv.Value == null) continue;
+                // only where our copy is still in place (the seasons may have put their own texture there since)
+                if (kv.Key.diffuseTexture == Painted(kv.Value)) { kv.Key.diffuseTexture = kv.Value; ground = true; }
+            }
+            layerMaps.Clear();
+            painted.Clear();
+            if (ground) RebakeFarGround();
 
             if (volumeGo != null) Kill(volumeGo);
             if (profile != null) Kill(profile);
@@ -327,14 +343,52 @@ namespace Style
                 };
                 if (keep.hasBump) { keep.bump = m.GetFloat(BumpScale); m.SetFloat(BumpScale, keep.bump * BumpGain); }
                 if (keep.hasSmooth) { keep.smooth = m.GetFloat(Smoothness); m.SetFloat(Smoothness, keep.smooth * SmoothGain); }
+                if (m.HasProperty(BaseMap))
+                {
+                    var map = m.GetTexture(BaseMap);
+                    var copy = Painted(map);
+                    if (copy != null && copy != map) { keep.map = map; keep.paintedMap = copy; m.SetTexture(BaseMap, copy); }
+                }
                 mats[m] = keep;
             }
+            bool ground = false;
             foreach (var l in Resources.FindObjectsOfTypeAll<TerrainLayer>())
             {
-                if (l == null || layers.ContainsKey(l)) continue;
-                layers[l] = l.normalScale;
-                l.normalScale *= BumpGain;
+                if (l == null) continue;
+                if (!layers.ContainsKey(l))
+                {
+                    layers[l] = l.normalScale;
+                    l.normalScale *= BumpGain;
+                }
+                // Checked on every scan: the seasons put a layer's summer texture back when fall and winter end.
+                var copy = Painted(l.diffuseTexture);
+                if (copy != null && copy != l.diffuseTexture)
+                {
+                    layerMaps[l] = l.diffuseTexture;
+                    l.diffuseTexture = copy;
+                    ground = true;
+                }
             }
+            if (ground) RebakeFarGround();
+        }
+
+        /// <summary>The repainted copy of a texture, by the same name, or null when there is none.</summary>
+        static Texture2D Painted(Texture t)
+        {
+            if (t == null) return null;
+            if (!painted.TryGetValue(t.name, out var copy))
+            {
+                copy = Resources.Load<Texture2D>("Style/Tex/" + t.name);
+                painted[t.name] = copy;
+            }
+            return copy;
+        }
+
+        /// <summary>Far ground is drawn from each tile's baked base map, which has to be made again after a swap.</summary>
+        static void RebakeFarGround()
+        {
+            foreach (var t in Terrain.activeTerrains)
+                if (t != null && t.terrainData != null) t.terrainData.SetBaseMapDirty();
         }
     }
 }
