@@ -91,7 +91,7 @@ namespace Rider
         {
             if (fade <= 0.001f && Time.time >= noteUntil) return;
             if (textStyle == null) textStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
-            textStyle.fontSize = Mathf.Max(15, Screen.height / 28);
+            textStyle.fontSize = Mathf.Max(15, Ranch.RanchHud.FontBase / 28);
             GUI.depth = -50;
             if (fade > 0.001f)
             {

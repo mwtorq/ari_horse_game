@@ -44,8 +44,8 @@ namespace Ranch
                 buttonStyle = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
                 textStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
             }
-            buttonStyle.fontSize = Mathf.Max(14, Screen.height / 26);
-            textStyle.fontSize = Mathf.Max(15, Screen.height / 28);
+            buttonStyle.fontSize = Mathf.Max(14, Ranch.RanchHud.FontBase / 26);
+            textStyle.fontSize = Mathf.Max(15, Ranch.RanchHud.FontBase / 28);
             if (Near)
             {
                 GUI.color = new Color(1f, 1f, 1f, 0.9f);

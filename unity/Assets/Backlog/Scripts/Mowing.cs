@@ -284,7 +284,7 @@ namespace Backlog
         {
             if (!CanMow && !mowing) return;
             if (button == null) button = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
-            button.fontSize = Mathf.RoundToInt(Mathf.Max(13, Screen.height / 30) * 1.1f);
+            button.fontSize = Mathf.RoundToInt(Mathf.Max(13, Ranch.RanchHud.FontBase / 30) * 1.1f);
             GUI.color = new Color(1f, 1f, 1f, 0.9f);
             if (GUI.Button(ButtonRect(), mowing ? "Stop mowing" : "Mow", button))
             {

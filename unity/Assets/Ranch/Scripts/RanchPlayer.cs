@@ -661,7 +661,7 @@ namespace Ranch
             GUI.color = Color.white;
             GUI.DrawTexture(new Rect(X(Mathf.Clamp(off, near, far)) - h * 0.14f, bar.y - h * 0.3f, h * 0.28f, bar.height + h * 0.6f), white);
             if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
-            hintStyle.fontSize = Mathf.Max(13, Screen.height / 34);
+            hintStyle.fontSize = Mathf.Max(13, Ranch.RanchHud.FontBase / 34);
             GUI.Label(new Rect(bar.x, bar.yMax + 2f, bar.width, h * 1.6f), "Press Jump in the green", hintStyle);
         }
 
@@ -678,7 +678,7 @@ namespace Ranch
 
         // The horse panel's place (B430): under the Menu and Bag buttons in the top left, not over them. A tamed
         // horse's bars go in two columns so the panel ends above the Shop and Show buttons on the left.
-        static float NeedsUnit => Mathf.Max(18f, Screen.height * 0.035f);
+        static float NeedsUnit => Mathf.Max(18f, RanchHud.FontBase * 0.035f);
         static float NeedsX(float u) => RanchHud.TopLeftX + u * 0.5f;
         static float NeedsY(float u) => RanchHud.TopLeftY + u * 0.4f;
         static float NeedsWidth(float u, bool two) => two ? u * 16f : u * 9f;
@@ -701,7 +701,9 @@ namespace Ranch
             float x = NeedsX(u), y = NeedsY(u), w = NeedsWidth(u, two);
             int rowsShown = brief ? 3 : !h.Tamed ? 1 : (5 + extraNames.Count + 1) / 2;
             GUI.color = new Color(0f, 0f, 0f, 0.38f);
-            GUI.DrawTexture(new Rect(x - u * 0.5f, y - u * 0.4f, w + u, u * (brief ? 5.4f : h.Tamed ? 2.05f + 1.25f * rowsShown : 5.6f)), white);
+            float panelHeight = u * (brief ? 5.4f : h.Tamed ? 2.05f + 1.25f * rowsShown : 5.6f);
+            RanchHud.HorsePanelBottom = y - u * 0.4f + panelHeight;
+            GUI.DrawTexture(new Rect(x - u * 0.5f, y - u * 0.4f, w + u, panelHeight), white);
             if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
             // Styles are made once and kept: a new one every draw call piled up native memory (B233).
             if (needsLabel == null) needsLabel = new GUIStyle(hintStyle) { alignment = TextAnchor.MiddleLeft };
@@ -903,7 +905,7 @@ namespace Ranch
                 buttonStyle = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
             }
             // Top right: one small three-dot button; Map and the look setting are on its list (B324).
-            buttonStyle.fontSize = Mathf.Max(12, Screen.height / 38);
+            buttonStyle.fontSize = Mathf.Max(12, Ranch.RanchHud.FontBase / 38);
             GUI.color = new Color(1f, 1f, 1f, 0.8f);
             if (GUI.Button(RanchHud.MenuRect(), RanchHud.Dots, buttonStyle)) RanchHud.MenuOpen = !RanchHud.MenuOpen;
             if (RanchHud.MenuOpen)
@@ -934,7 +936,7 @@ namespace Ranch
                 if (diveDepth > 0.05f && GUI.RepeatButton(ActionRect(2), "Up", buttonStyle)) diveDir = -1;
             }
             GUI.color = new Color(1f, 1f, 1f, 0.9f);
-            buttonStyle.fontSize = Mathf.Max(14, Screen.height / 26);
+            buttonStyle.fontSize = Mathf.Max(14, Ranch.RanchHud.FontBase / 26);
             // A horse on the lead: the button stays up wherever you walk.
             if (leading != null && leading.Leader != transform) leading = null;       // the rope slipped
             if (leading != null && mount == null && GUI.Button(ActionRect(4), "Let go", buttonStyle)) LetGo();
@@ -983,7 +985,7 @@ namespace Ranch
                 DrawJumpTiming();
                 if (GUI.Button(ActionRect(0), "Get off", buttonStyle)) { DismountHorse(); GUI.color = Color.white; return; }
                 if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
-                hintStyle.fontSize = Mathf.Max(16, Screen.height / 22);
+                hintStyle.fontSize = Mathf.Max(16, Ranch.RanchHud.FontBase / 22);
                 var gr = new Rect(0f, Screen.height * 0.04f, Screen.width, Screen.height * 0.08f);
                 string gait = mount.Sprinting ? "Sprint" : !string.IsNullOrEmpty(mount.styleName) ? mount.styleName : Breeds.HorseBreed.GaitName(mount, mount.Gait, RanchHorse.GaitNames);   // "Rack" on a Saddlebred
                 GUI.color = new Color(0f, 0f, 0f, 0.55f);
@@ -1099,7 +1101,7 @@ namespace Ranch
             if (Time.time < noticeUntil && notice.Length > 0)
             {
                 if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
-                hintStyle.fontSize = Mathf.Max(14, Screen.height / 28);
+                hintStyle.fontSize = Mathf.Max(14, Ranch.RanchHud.FontBase / 28);
                 var nr = new Rect(0f, Screen.height * 0.74f, Screen.width, Screen.height * 0.1f);
                 GUI.color = new Color(0f, 0f, 0f, 0.6f);
                 GUI.Label(new Rect(nr.x + 2f, nr.y + 2f, nr.width, nr.height), notice, hintStyle);
@@ -1113,7 +1115,7 @@ namespace Ranch
                 {
                     hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
                 }
-                hintStyle.fontSize = Mathf.Max(14, Screen.height / 26);
+                hintStyle.fontSize = Mathf.Max(14, Ranch.RanchHud.FontBase / 26);
                 var rect = new Rect(0f, Screen.height * 0.86f, Screen.width, Screen.height * 0.1f);
                 const string hint = "One finger: move and turn     Two fingers: look around";
                 GUI.color = new Color(0f, 0f, 0f, 0.55f * hintAlpha);

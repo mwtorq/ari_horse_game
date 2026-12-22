@@ -184,7 +184,7 @@ namespace Economy
         void OnGUI()
         {
             if (shop == null || RanchMap.IsOpen) return;
-            int u = Mathf.Max(12, Screen.height / 34);
+            int u = Mathf.Max(12, Ranch.RanchHud.FontBase / 34);
             Styles(u);
             GUI.depth = -12;
             Rect p = PanelRect();

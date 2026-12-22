@@ -92,7 +92,7 @@ namespace Backlog
                 label = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleLeft, fontStyle = FontStyle.Bold, wordWrap = true };
                 title = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
             }
-            int u = Mathf.Max(12, Screen.height / 34);
+            int u = Mathf.Max(12, Ranch.RanchHud.FontBase / 34);
             button.fontSize = Mathf.RoundToInt(u * 0.95f);
             note.fontSize = u;
             label.fontSize = u;
