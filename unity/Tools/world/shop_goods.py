@@ -1473,7 +1473,7 @@ WINDOW = {   # B511: a dressed display behind each front window, so the street c
 
 
 def window_displays(g, theme, hw, hd, fl, WT):
-    """A wood display base behind each front window (openings x 2..4 each side, sill at 1.15) with the trade's goods
+    """B511 third pass. A wood display base behind each front window (openings x 2..4 each side, sill at 1.15) with the trade's goods
     on it, spaced along the base and turned to the street."""
     left, right = WINDOW.get(theme, ([], []))
     y, top = -hd + WT + 0.17, fl + 0.94
