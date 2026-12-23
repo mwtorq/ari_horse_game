@@ -1361,12 +1361,35 @@ def city_building(name, tiers, facade, crown=None):
     for bx, by, fl in tiers:
         w, d, h = bx * BAY, by * BAY, fl * BAY
         m.box(facade, (0, 0, z + h / 2), (w, d, h))
+        m.box("c_concrete", (0, 0, z + 0.06), (w + 0.18, d + 0.18, 0.12))   # string course over the base (B521)
         z += h
+        m.box("c_concrete", (0, 0, z - 0.25), (w + 0.5, d + 0.5, 0.22))     # a cornice that throws a shadow line
         m.box("c_roof", (0, 0, z + 0.05), (w + 0.3, d + 0.3, 0.5))      # parapet slab
         m.box("c_roof", (0, 0, z + 0.2), (w - 1.2, d - 1.2, 0.5))
     w, d = tiers[-1][0] * BAY, tiers[-1][1] * BAY
     m.box("t_corr", (w * 0.18, -d * 0.15, z + 1.3), (min(4.0, w * 0.3), min(3.0, d * 0.3), 2.2))     # plant room
     m.box("c_concrete", (-w * 0.22, d * 0.2, z + 1.0), (2.4, 2.4, 1.6))
+    for k in range(3 if w >= 20 else 2):                                 # rooftop air conditioning units (B521)
+        ax, ay = -w * 0.3 + k * 2.4, -d * 0.32
+        m.box("t_iron", (ax, ay, z + 0.85), (1.6, 1.1, 0.9))
+        m.cyl("g_black", (ax, ay, z + 1.3), 0.42, 0.04, sides=12)
+    # Street level (B521): a canvas awning over each shopfront on the front (-y) and an iron fire escape up the
+    # side of the brick and tile buildings, landing at each floor.
+    bx0, by0, fl0 = tiers[0]
+    w0, d0 = bx0 * BAY, by0 * BAY
+    for k in range(bx0 // 2):
+        cx = -w0 / 2 + BAY + k * 2 * BAY
+        m.box(("t_green", "t_red", "t_canvas")[k % 3], (cx, -d0 / 2 - 0.85, 3.25), (BAY * 1.55, 1.6, 0.06), rot=(math.radians(18), 0, 0))
+        m.box("t_iron", (cx, -d0 / 2 - 1.6, 3.0), (BAY * 1.55, 0.04, 0.3))
+    if facade in ("c_fac_brick", "c_fac_tile") and fl0 >= 4 and name != "CityLow3":     # CityLow3 fills 13 m store slots
+        x0 = w0 / 2 + 0.75
+        for f in range(1, fl0):
+            zf = BAY * (f + 1) - 0.1
+            m.box("t_iron", (x0, 0, zf), (1.3, BAY * 1.6, 0.06))
+            m.box("t_iron", (x0 + 0.62, 0, zf + 0.5), (0.04, BAY * 1.6, 0.04))
+            for j in range(-3, 4):
+                m.box("t_iron", (x0 + 0.62, j * BAY * 0.25, zf + 0.25), (0.03, 0.03, 0.5))
+            m.beam("t_iron", (x0, -BAY * 0.6, zf), (x0, BAY * 0.6, zf + BAY), 0.08)
     if crown == "spire":
         m.cyl("c_concrete", (0, 0, z + 0.4), 2.2, 6.0, sides=8, r1=1.0)
         m.cyl("t_iron", (0, 0, z + 6.4), 0.25, 14.0, sides=6, r1=0.05)
