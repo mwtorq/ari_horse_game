@@ -184,7 +184,7 @@ namespace Backlog
             if (coat == null || coat.sharedMesh == null) return;
             var bones = coat.bones;
             var binds = coat.sharedMesh.bindposes;
-            int head = -1, neck = -1, dock = -1, hair = -1;
+            int head = -1, neck = -1, dock = -1, dock2 = -1, hair = -1;
             for (int i = 0; i < bones.Length && i < binds.Length; i++)
             {
                 if (bones[i] == null) continue;
@@ -193,15 +193,17 @@ namespace Backlog
                 // has no neck bone at the Akhal one's spot, so its size comes from the horse's scale.
                 if (n.StartsWith("DEF-head") || n.StartsWith("BN_Head_00")) head = i;
                 else if (n.StartsWith("DEF-neck_05")) neck = i;
-                else if (n.StartsWith("DEF-tail_06") || n.StartsWith("BN_Tail_02")) dock = i;
+                else if (n.StartsWith("DEF-tail_06") || n.StartsWith("BN_Tail_00")) dock = i;   // the tail root, at the croup (Dec 23)
+                else if (n.StartsWith("BN_Tail_02")) dock2 = i;
                 else if (n.StartsWith("DEF-tail_07") || (n.StartsWith("BN_Tail_04") && !n.Contains("end"))) hair = i;
             }
+            if (dock < 0) dock = dock2;   // a coat skinned without the tail root: the old spot
             if (head < 0 || dock < 0) return;
             // On the Paint rig the tail hair is part of the mane mesh, so it can't be switched off: fold the hair
             // past the dock away instead (the fluke hangs on the dock bone, above it).
             // Every transform of the horse: the coat mesh's own bone list leaves out the bones only the hair uses.
             foreach (var t in h.GetComponentsInChildren<Transform>(true))
-                if (t.name.StartsWith("BN_Tail_03")) t.localScale = Vector3.one * 0.02f;
+                if (t.name.StartsWith("BN_Tail_01")) t.localScale = Vector3.one * 0.02f;   // the whole hanging tail folds away
             // Editor stills: skin from the bones as they are now, not from the last player-loop update.
             if (!Application.isPlaying)
                 foreach (var smr in h.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.forceMatrixRecalculationPerRender = true;
