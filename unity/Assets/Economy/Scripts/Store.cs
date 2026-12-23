@@ -57,7 +57,6 @@ namespace Economy
                 C("Saddles and bridles", "tack_saddle_western", "Western saddle", "deep seat and horn for long rides", 150, keeps: true),
                 C("Saddles and bridles", "tack_bridle_english", "English bridle", "black snaffle bridle with browband and noseband", 45, keeps: true),
                 C("Saddles and bridles", "tack_bridle_western", "Western bridle", "brown headstall with split reins", 40, keeps: true),
-                C("Saddles and bridles", "tack_martingale", "Running martingale", "keeps the head from coming up too high", 30, keeps: true),
                 C("Saddles and bridles", "tack_pads", "Saddle pads", "navy and burgundy pads for the English saddle; a white one comes with it", 25, keeps: true),
                 C("Saddles and bridles", "tack_halter", "Rope halter", "for leading and turnout; ride in a bridle", 10, keeps: true),
                 C("Show sets", "set_jump", "Jumping set", "burgundy close-contact set: a wider clean-jump window", 120, 1, 2, true),
