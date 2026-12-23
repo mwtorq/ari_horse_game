@@ -14,6 +14,7 @@ namespace Ranch
 
         RanchHorse horse;
         Transform seat, back, thighL, thighR, calfL, calfR, footL, footR, spine, pelvis;
+        Transform armL, armR, foreL, foreR, handL, handR;
         Vector3 backRest, seatRest;
         Animator anim;
         float lean, bounce, lastBackY, post, lastBackSpeed;
@@ -34,6 +35,12 @@ namespace Ranch
             footL = Bone(HumanBodyBones.LeftFoot, "foot_l");
             footR = Bone(HumanBodyBones.RightFoot, "foot_r");
             spine = Bone(HumanBodyBones.Spine, "spine_01");
+            armL = Bone(HumanBodyBones.LeftUpperArm, "upperarm_l");
+            armR = Bone(HumanBodyBones.RightUpperArm, "upperarm_r");
+            foreL = Bone(HumanBodyBones.LeftLowerArm, "lowerarm_l");
+            foreR = Bone(HumanBodyBones.RightLowerArm, "lowerarm_r");
+            handL = Bone(HumanBodyBones.LeftHand, "hand_l");
+            handR = Bone(HumanBodyBones.RightHand, "hand_r");
             pelvis = Bone(HumanBodyBones.Hips, "pelvis");
         }
 
@@ -165,6 +172,46 @@ namespace Ranch
                 spine.rotation = Quaternion.AngleAxis(lean + bounce, transform.right) * spine.rotation;
             if (pelvis != null)
                 pelvis.rotation = Quaternion.AngleAxis(-bounce * 0.5f, transform.right) * pelvis.rotation;
+            Hands();
+        }
+
+        // ------------------------------------------------------------------ hands on the reins
+        // A rider carries the hands just above and in front of the withers, a hand's width apart, elbows bent at
+        // the sides; the sit pose left them hanging on the thighs. Each arm reaches there, shoulder to elbow to wrist.
+        const float HandsAhead = 0.36f, HandsUp = 0.2f, HandsApart = 0.075f;
+
+        void Hands()
+        {
+            if (horse == null || pelvis == null) return;
+            Transform h = horse.transform;
+            Vector3 mid = pelvis.position + h.forward * HandsAhead + h.up * HandsUp;
+            // Faster gaits: the hands come a little forward and lower with the rider's forward seat.
+            float pace = Mathf.InverseLerp(horse.gaitSpeeds[1], horse.gaitSpeeds[horse.gaitSpeeds.Length - 1], horse.Speed);
+            mid += h.forward * (0.08f * pace) - h.up * (0.05f * pace);
+            Reach(armL, foreL, handL, mid - h.right * HandsApart, -h.right);
+            Reach(armR, foreR, handR, mid + h.right * HandsApart, h.right);
+        }
+
+        /// <summary>Two-bone reach with the elbow down, back and a little out to the side.</summary>
+        void Reach(Transform upper, Transform mid, Transform end, Vector3 t, Vector3 outward)
+        {
+            if (upper == null || mid == null || end == null) return;
+            Transform h = horse.transform;
+            Vector3 a = upper.position;
+            float l1 = (mid.position - a).magnitude, l2 = (end.position - mid.position).magnitude;
+            if (l1 < 0.05f || l2 < 0.05f) return;
+            Vector3 to = t - a;
+            float d = Mathf.Clamp(to.magnitude, Mathf.Abs(l1 - l2) + 0.01f, l1 + l2 - 0.005f);
+            Vector3 dir = to.normalized;
+            Vector3 pole = -h.up * 0.6f - h.forward * 0.35f + outward * 0.25f;
+            Vector3 n = pole - dir * Vector3.Dot(pole, dir);
+            if (n.sqrMagnitude < 1e-6f) return;
+            n.Normalize();
+            float cosA = Mathf.Clamp((l1 * l1 + d * d - l2 * l2) / (2f * l1 * d), -1f, 1f);
+            Vector3 elbow = a + dir * (l1 * cosA) + n * (l1 * Mathf.Sqrt(1f - cosA * cosA));
+            upper.rotation = Quaternion.FromToRotation(mid.position - a, elbow - a) * upper.rotation;
+            Vector3 wrist = a + dir * d;
+            mid.rotation = Quaternion.FromToRotation(end.position - mid.position, wrist - mid.position) * mid.rotation;
         }
 
         // ------------------------------------------------------------------ feet in the stirrups
@@ -311,6 +358,7 @@ namespace Ranch
             Spread(thighR, calfR);
             Vector3 l0 = footL.position, r0 = footR.position;
             Stirrups();
+            Hands();
             stirAt = 0f;
             Debug.Log($"[Ranch] stirrups on {horse.name}: saddle {saddle.name}, left tread {stirSpace.TransformPoint(stirL)} foot {l0} -> {footL.position}, " +
                       $"right tread {stirSpace.TransformPoint(stirR)} foot {r0} -> {footR.position}, horse at {horse.transform.position}");
