@@ -28,7 +28,7 @@ namespace Backlog
         static readonly string[] Kinds = { "mare", "stallion", "mare" };
         static readonly string[] CoatNames = { "Sea-green mer-horse", "Silver-blue mer-horse", "Pearl mer-horse" };
         // Sea colors over the dapple gray coat, light enough for the deep sea light (Dec 23), with darker manes and fins.
-        static readonly Color[] CoatTints = { new Color(0.66f, 0.92f, 0.84f), new Color(0.74f, 0.84f, 1.05f), new Color(1.08f, 1.05f, 1.02f) };
+        static readonly Color[] CoatTints = { new Color(0.86f, 0.98f, 0.94f), new Color(0.80f, 0.88f, 1.06f), new Color(1.06f, 1.06f, 1.04f) };
         static readonly Color[] HairTints = { new Color(0.20f, 0.55f, 0.55f), new Color(0.22f, 0.32f, 0.66f), new Color(0.50f, 0.70f, 0.80f) };
         static readonly Color[] FinTints = { new Color(0.16f, 0.60f, 0.56f), new Color(0.26f, 0.40f, 0.90f), new Color(0.62f, 0.80f, 0.95f) };
 
@@ -159,6 +159,9 @@ namespace Backlog
             h.coatNames = (string[])CoatNames.Clone();
             h.coatTints = (Color[])CoatTints.Clone();
             h.hairTints = (Color[])HairTints.Clone();
+            // A sea-creature skin (Dec 23): blue-green, countershaded, finely scaled (Tools/blender/mer_skin.py).
+            var skin = Resources.Load<Texture2D>("Backlog/mer_skin");
+            if (skin != null) gray = skin;
             h.coatTextures = new[] { gray, gray, gray };
             h.coatIndex = i % CoatNames.Length;
             RanchStore.SetInt("ranch_coat_" + go.name, i % CoatNames.Length);   // one of each color
@@ -590,6 +593,9 @@ namespace Backlog
             h.coatNames = (string[])CoatNames.Clone();
             h.coatTints = (Color[])CoatTints.Clone();
             h.hairTints = (Color[])HairTints.Clone();
+            // A sea-creature skin (Dec 23): blue-green, countershaded, finely scaled (Tools/blender/mer_skin.py).
+            var skin = Resources.Load<Texture2D>("Backlog/mer_skin");
+            if (skin != null) gray = skin;
             h.coatTextures = new[] { gray, gray, gray };
             h.coatIndex = 0;
             foreach (var r in go.GetComponentsInChildren<Renderer>(true)) r.enabled = true;
