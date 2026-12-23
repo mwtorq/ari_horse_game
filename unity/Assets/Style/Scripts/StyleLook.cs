@@ -624,7 +624,7 @@ namespace Style
             }
         }
 
-        static readonly Color FallCore = new Color(1.9f, 0.95f, 0.42f, 1f);
+        static readonly Color FallCore = new Color(1.8f, 0.52f, 0.45f, 1f);     // green core -> warm orange-brown
         static bool coresTurned;
 
         /// <summary>Taller, fuller grass, as in the reference games' meadows: every terrain's grass is drawn 35%

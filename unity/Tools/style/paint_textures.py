@@ -303,6 +303,51 @@ def litter(im, stem):
     return im
 
 
+def soft_noise(size, cells, seed, blur):
+    """Tileable soft noise in 0..1: random cells, enlarged and blurred with wrapped edges."""
+    rng = np.random.default_rng(seed)
+    small = (rng.random((cells, cells)) * 255).astype(np.uint8)
+    big = Image.fromarray(small, "L").resize((size, size), Image.NEAREST).convert("RGB")
+    out = np.asarray(wrapped(big, blur * 3, lambda im: im.filter(ImageFilter.GaussianBlur(blur))), np.float32)[..., 0]
+    lo, hi = np.percentile(out, [2, 98])
+    return np.clip((out - lo) / max(hi - lo, 1.0), 0, 1)
+
+
+def snow(a, stem):
+    """Winter ground under snow (user, Dec 23: white ground is fine if it clearly reads as snow): soft drifts in
+    white with blue shade between them, the dry grass or forest floor showing through in patches, and straw
+    tufts poking out of the snow on grass. Kept a little under pure white so it never burns out on a device."""
+    import random
+    from PIL import ImageDraw
+    size = a.shape[0]
+    forest = "forest" in stem
+    seed = sum(map(ord, stem))
+    drift = soft_noise(size, 5, seed, 70)                          # broad drifts: light crests, blue hollows
+    fine = soft_noise(size, 24, seed + 1, 14)
+    light, shade = np.array([233, 238, 245], np.float32), np.array([204, 219, 240], np.float32)
+    t = np.clip(drift * 0.85 + fine * 0.15, 0, 1)
+    # two flat tones with a short soft edge between them, as the rest of the style is painted
+    step = np.clip((t - 0.42) / 0.05, 0, 1)[..., None]
+    white = shade + (light - shade) * step
+    bare = soft_noise(size, 9, seed + 2, 30) * 0.75 + soft_noise(size, 40, seed + 3, 7) * 0.25
+    cut = 0.27 if forest else 0.10                                 # how much ground shows through
+    show = np.clip((cut - bare) / 0.03, 0, 1)[..., None]
+    out = white * (1 - show) + a.astype(np.float32) * 0.92 * show
+    im = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGB")
+    if not forest:
+        rng = random.Random(seed)
+        d = ImageDraw.Draw(im)
+        for _ in range(150):                                       # straw tufts standing out of the snow
+            x, y = rng.uniform(0, size), rng.uniform(0, size)
+            col = rng.choice([(176, 150, 96), (156, 130, 84), (196, 172, 116)])
+            for _ in range(rng.randrange(3, 6)):
+                dx, ln = rng.uniform(-7, 7), rng.uniform(8, 18)
+                for ox in (-size, 0, size):
+                    for oy in (-size, 0, size):
+                        d.line((x + ox, y + oy, x + ox + dx, y + oy - ln), fill=col, width=2)
+    return np.asarray(im, np.uint8)
+
+
 def season_ground(assets, out_dir):
     made = []
     for stem, tone in SEASON_GROUND.items():
@@ -318,6 +363,8 @@ def season_ground(assets, out_dir):
         mean = a.reshape(-1, 3).mean(0)
         a = np.clip(mean + (a - mean) * 0.7 + (np.array(tone, np.float32) - mean), 0, 255).astype(np.uint8)
         a = np.asarray(litter(Image.fromarray(a, "RGB"), stem), np.uint8)
+        if stem.endswith("_winter"):
+            a = snow(a, stem)
         out = np.dstack([a, np.full(a.shape[:2], SEASON_SHINE, np.uint8)])
         dst = os.path.join(out_dir, stem + ".png")
         Image.fromarray(out, "RGBA").save(dst)
