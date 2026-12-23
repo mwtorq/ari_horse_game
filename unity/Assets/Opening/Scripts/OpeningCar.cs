@@ -22,7 +22,7 @@ namespace Opening
         public Material dustMat;                        // OpeningSetBuilder: URP/Unlit transparent, soft round puff
         public Vector3 dustLocal;                       // centre of the strip behind the rear tyres, car space
         public float dustWidth = 1.7f;
-        public float dustPerMetre = 1.6f;
+        public float dustPerMetre = 3f;
         public static Camera dustCam;                   // the CI shots set this; else Camera.main
         const int DustMax = 48;
         const float DustLife = 2.6f;
@@ -90,9 +90,9 @@ namespace Opening
                 float u = age[i] / DustLife;
                 puff[i].position += vel[i] * dt;
                 vel[i] *= Mathf.Exp(-dt * 0.8f);
-                puff[i].localScale = Vector3.one * Mathf.Lerp(0.6f, 2.6f, Mathf.Sqrt(u)) * grow[i];
+                puff[i].localScale = Vector3.one * Mathf.Lerp(0.9f, 3.4f, Mathf.Sqrt(u)) * grow[i];
                 if (cam != null) puff[i].rotation = Quaternion.LookRotation(puff[i].position - cam.transform.position) * Quaternion.Euler(0f, 0f, spinA[i]);
-                float a = (u < 0.15f ? u / 0.15f : 1f - (u - 0.15f) / 0.85f) * 0.2f;
+                float a = (u < 0.12f ? u / 0.12f : 1f - (u - 0.12f) / 0.88f) * 0.42f;
                 dustBlock.SetColor("_BaseColor", new Color(0.64f, 0.56f, 0.46f, a));
                 puff[i].GetComponent<MeshRenderer>().SetPropertyBlock(dustBlock);
             }
