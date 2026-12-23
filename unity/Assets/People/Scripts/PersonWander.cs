@@ -230,7 +230,7 @@ namespace People
             moveSpeed = Mathf.MoveTowards(moveSpeed, speed, walkSpeed * 4f * Time.deltaTime);
             // Step length comes from the walk clip itself when the animator gives it (root motion), so the body
             // moves exactly as far as the feet do, including through the idle/walk cross-fades (B574).
-            float step = moveSpeed * Time.deltaTime;   // root-motion step on hold until the CI probe confirms the clip travel
+            float step = RootStep(moveSpeed * Time.deltaTime);
             if (!go && moveSpeed <= 0f) step = 0f;
             var next = transform.position + transform.forward * step;
             if (step > 0f && Blocked(transform.position, transform.forward, 0.5f))
@@ -247,7 +247,7 @@ namespace People
 
         // Root motion of the last animator step, projected on the facing (B574). The clips keep their forward travel
         // (PeopleImportRules: lockRootPositionXZ off for walks), so this is the distance the feet actually covered.
-        float rootForward; float rootAt = -10f;
+        float rootForward, rootSpeed; float rootAt = -10f;
 
         void OnAnimatorMove()
         {
@@ -255,6 +255,9 @@ namespace People
             var d = anim.deltaPosition;
             rootForward = Mathf.Max(0f, Vector3.Dot(d, transform.forward));
             if (rootForward > 1e-5f) rootAt = Time.time;
+            // Learn this person's real walk speed from the clip, for frames when the animator is culled off screen.
+            if (walking && moveSpeed >= walkSpeed * 0.99f && Time.deltaTime > 0f)
+                rootSpeed = rootSpeed <= 0f ? rootForward / Time.deltaTime : Mathf.Lerp(rootSpeed, rootForward / Time.deltaTime, 0.05f);
             // Rotation and height stay with PersonWander and the ground probe.
         }
 
@@ -262,7 +265,8 @@ namespace People
         /// it, else the scripted step (animator culled off screen, or a clip without root motion).</summary>
         float RootStep(float scripted)
         {
-            if (anim == null || !anim.isHuman || Time.time - rootAt > 0.5f) return scripted;
+            if (anim == null || !anim.isHuman || Time.time - rootAt > 0.5f)
+                return rootSpeed > 0.3f && walkSpeed > 0f ? scripted * Mathf.Clamp(rootSpeed / walkSpeed, 0.6f, 1.2f) : scripted;
             // Sane bounds: never more than a brisk stride's worth, never runaway on a hitch frame.
             return Mathf.Min(rootForward, walkSpeed * 1.5f * Time.deltaTime);
         }
