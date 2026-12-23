@@ -1726,6 +1726,54 @@ def hay_stack():
     return m.finish()
 
 
+def town_street(name, road_half, walk):
+    """A 10 m piece of paved town street (B520): asphalt between concrete curbs, a concrete sidewalk each side.
+    Runs along x; the road top is 5 cm and the walks 15 cm above the model's origin."""
+    m = Mesh(name)
+    L = 10.0
+    m.box("c_asphalt", (0, 0, -0.2), (L, road_half * 2, 0.5))
+    for sgn in (-1, 1):
+        m.box("c_concrete", (0, sgn * (road_half + 0.075), -0.08), (L, 0.15, 0.5))       # curb, 2 cm proud of the walk
+        m.box("c_pave", (0, sgn * (road_half + 0.15 + walk / 2), -0.1), (L, walk, 0.5))
+    return m.finish()
+
+
+def picket_fence():
+    """2.4 m of white picket fence for town yards (B520): two posts, two rails, 14 pickets with cut points."""
+    m = Mesh("PicketFence")
+    L, H = 2.4, 0.95
+    for x in (-L / 2 + 0.05, L / 2 - 0.05):
+        m.box("t_trim", (x, 0, H / 2 + 0.03), (0.09, 0.09, H + 0.06))
+    for z in (0.25, 0.72):
+        m.box("t_trim", (0, 0.06, z), (L, 0.035, 0.07))
+    n = 14
+    for k in range(n):
+        x = -L / 2 + 0.17 + k * (L - 0.34) / (n - 1)
+        m.box("t_trim", (x, 0.1, H / 2 - 0.04), (0.075, 0.02, H - 0.08))
+        m.box("t_trim", (x, 0.1, H - 0.05), (0.053, 0.02, 0.053), rot=(0, math.radians(45), 0))
+    return m.finish()
+
+
+def garden_bed(seed):
+    """A raised vegetable bed (B520): plank frame, dark soil, three rows of leafy plants and a few red tomatoes."""
+    m = Mesh("GardenBed")
+    import random as _r
+    rnd = _r.Random(seed)
+    Lx, Ly = 2.6, 1.3
+    m.box("g_soil", (0, 0, 0.17), (Lx - 0.08, Ly - 0.08, 0.3))
+    for sgn in (-1, 1):
+        m.box("t_wood", (0, sgn * (Ly / 2 - 0.02), 0.15), (Lx, 0.05, 0.3))
+        m.box("t_wood", (sgn * (Lx / 2 - 0.02), 0, 0.15), (0.05, Ly, 0.3))
+    for row in (-0.38, 0.0, 0.38):
+        for k in range(6):
+            x = -Lx / 2 + 0.3 + k * (Lx - 0.6) / 5 + rnd.uniform(-0.05, 0.05)
+            r = rnd.uniform(0.13, 0.2)
+            m.cyl("g_leaf", (x, row + rnd.uniform(-0.04, 0.04), 0.32), r, rnd.uniform(0.18, 0.32), sides=7, r1=r * 0.35)
+            if row > 0.1 and rnd.random() < 0.5:
+                m.cyl("t_red", (x + 0.06, row - 0.08, 0.4), 0.04, 0.07, sides=6, r1=0.03)
+    return m.finish()
+
+
 def camp_tent():
     """A small A-frame canvas tent (B514): two sloped sheets on a ridge pole, closed ends with a door flap,
     guy ropes to stakes. Door end faces -y."""
@@ -1941,7 +1989,7 @@ def main():
                              ("BeachUmbrellaBlue", lambda: beach_umbrella("BeachUmbrellaBlue", "t_blue"), False),
                              ("BeachChair", beach_chair, False), ("Driftwood", driftwood, True),
                              ("BeachRock", beach_rock, True), ("DuneGrass", dune_grass, False),
-                             ("CampTent", camp_tent, False), ("Campfire", campfire, False), ("HayStack", hay_stack, False)]:
+                             ("TownStreet", lambda: town_street("TownStreet", 3.5, 2.35), False), ("TownStreetB", lambda: town_street("TownStreetB", 3.0, 1.85), False), ("PicketFence", picket_fence, False), ("GardenBed", lambda: garden_bed(5), False), ("CampTent", camp_tent, False), ("Campfire", campfire, False), ("HayStack", hay_stack, False)]:
         clear()
         ob = fn()
         if round_:

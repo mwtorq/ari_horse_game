@@ -389,6 +389,12 @@ dune = 1.4 * smoothstep(55, 85, sd) * (1 - smoothstep(125, 165, sd)) * (0.35 + 0
 beach_prof = np.where(sd > 0, 0.15 + 0.02 * sd + dune, -0.15 + 0.045 * sd)
 beach_w = beach_zone * smoothstep(-110, -60, sd) * (1 - smoothstep(120, 175, sd))
 h = h * (1 - beach_w) + beach_prof * beach_w
+# The beach blend above reaches Whitfield Farm (home_10, by the coast lane) and tipped its yard 0.8 m below the house
+# door: level the homesteads once more, last.
+for name, c, r, fall in pads:
+    if name.startswith("home"):
+        w_p = 1 - smoothstep(r * 0.9, r + fall * 0.7, np.hypot(X - c[0], Z - c[1]))
+        h = h * (1 - w_p) + float(h[int((c[1] + HALF) / D), int((c[0] + HALF) / D)]) * w_p
 h[i0:i0 + n_r, i0:i0 + n_r] = rsub
 
 # ------------------------------------------------------------------ splat weights
@@ -740,7 +746,72 @@ for lot in HOME_LOTS:
 # Main Street sidewalk lamps, both sides, between the lots; a few barrels by the shop porches.
 for lx in (-62, -51.5, -42, -30.5, 30.5, 42, 51.5):
     for side in (-1, 1):
-        put("StreetLamp", C[0] + lx, C[1] + side * 5.3, r=0.0 if side < 0 else 180.0, col=1, y=base_y + 0.04)
+        put("StreetLamp", C[0] + lx, C[1] + side * 5.3, r=0.0 if side < 0 else 180.0, col=1, y=base_y + 0.17)   # on the walk
+# Paved Main Street and cross street (B520 follow-up): asphalt between curbs with concrete sidewalks, from the square
+# out to the edge of town; the back lanes and side streets stay gravel.
+for sgn in (-1, 1):
+    for k in range(5):
+        u_ = sgn * (21.0 + 10.0 * k)
+        put("TownStreet", C[0] + u_, C[1], r=0.0, col=2, y=base_y)
+        put("TownStreetB", C[0], C[1] + u_, r=90.0, col=2, y=base_y)
+# Back yards (B520 follow-up): a white picket fence round the back of each home, as deep as the lot allows, and a
+# raised vegetable bed in the deeper ones.
+_yards = []
+def _town_free(lx0, lx1, lz0, lz1, skip):
+    for yx0, yx1, yz0, yz1 in _yards:                 # yards already fenced
+        if lx0 < yx1 + 0.4 and lx1 > yx0 - 0.4 and lz0 < yz1 + 0.4 and lz1 > yz0 - 0.4:
+            return False
+    for i_, (fx_, fz_, hw_, hd_) in enumerate(town_footprints()):
+        if i_ != skip and lx0 < fx_ + hw_ + 0.6 and lx1 > fx_ - hw_ - 0.6 and lz0 < fz_ + hd_ + 0.6 and lz1 > fz_ - hd_ - 0.6:
+            return False
+    for (ax_, az_), (bx_, bz_), hw_ in TOWN_STREETS:
+        if az_ == bz_ and lx0 < bx_ and lx1 > ax_ and lz0 < az_ + hw_ + 0.5 and lz1 > az_ - hw_ - 0.5:
+            return False
+        if ax_ == bx_ and lz0 < bz_ and lz1 > az_ and lx0 < ax_ + hw_ + 0.5 and lx1 > ax_ - hw_ - 0.5:
+            return False
+    return math.hypot(min(max(0.0, lx0), lx1), min(max(0.0, lz0), lz1)) > 19      # clear of the square
+n_fence = n_bed = 0
+_feet = town_footprints()
+for i_, (fx_, fz_, hw_, hd_) in enumerate(_feet):
+    if i_ < len(SHOP_LOTS) or i_ >= len(SHOP_LOTS) + len(HOME_LOTS):
+        continue
+    lot = HOME_LOTS[i_ - len(SHOP_LOTS)]
+    face = lot[2]
+    bx_, bz_ = -math.sin(math.radians(face)), -math.cos(math.radians(face))       # out the back of the house
+    along_x = abs(bx_) > 0.5
+    half_w = (hd_ if along_x else hw_) + 0.3
+    back0 = (hw_ if along_x else hd_)
+    depth = 0.0
+    for d_ in (8.0, 7.0, 6.0, 5.0, 4.0, 3.0):
+        e0, e1 = back0, back0 + d_
+        if along_x:
+            xs_ = sorted((fx_ + bx_ * e0, fx_ + bx_ * e1)); zs2_ = (fz_ - half_w, fz_ + half_w)
+        else:
+            zs2_ = sorted((fz_ + bz_ * e0, fz_ + bz_ * e1)); xs_ = (fx_ - half_w, fx_ + half_w)
+        if _town_free(xs_[0], xs_[1], zs2_[0], zs2_[1], i_):
+            depth = d_
+            _yards.append((xs_[0], xs_[1], zs2_[0], zs2_[1]))
+            break
+    if depth < 3.0:
+        continue
+    def _w(u, v):                                   # u across the lot, v out from the house's back wall
+        if along_x:
+            return C[0] + fx_ + bx_ * (back0 + v), C[1] + fz_ + u
+        return C[0] + fx_ + u, C[1] + fz_ + bz_ * (back0 + v)
+    corners = [_w(-half_w, 0.05), _w(-half_w, depth), _w(half_w, depth), _w(half_w, 0.05)]
+    for a_, b_ in zip(corners, corners[1:]):
+        L_ = math.hypot(b_[0] - a_[0], b_[1] - a_[1])
+        n_ = max(1, int(round(L_ / 2.4)))
+        ux_, uz_ = (b_[0] - a_[0]) / L_, (b_[1] - a_[1]) / L_
+        for k_ in range(n_):
+            t_ = (k_ + 0.5) * L_ / n_
+            put("PicketFence", a_[0] + ux_ * t_, a_[1] + uz_ * t_, r=yaw_to(ux_, uz_) - 90.0, s=[L_ / n_ / 2.4, 1, 1], col=1, y=base_y)
+            n_fence += 1
+    if depth >= 5.0:
+        gx_, gz_ = _w(0.0, depth / 2 + 0.3)
+        put("GardenBed", gx_, gz_, r=0.0 if not along_x else 90.0, col=1, y=base_y)
+        n_bed += 1
+print("town yards: fence pieces", n_fence, "garden beds", n_bed)
 for lx, side in ((-29.8, 1), (20.2, 1), (-20.2, -1), (29.8, -1)):
     put("Barrel", C[0] + lx, C[1] + side * 6.6, r=float(rng_t.uniform(0, 360)), col=1, y=base_y)
 # Where the people stand (B158): each shopkeeper at their shop door, background people around the plaza.
@@ -1070,7 +1141,7 @@ for side_, row_ in ((1, NORTH), (-1, SOUTH)):
     for x_, pick_ in zip(slots_, row_):
         z_ = zs_ + side_ * 16.0
         if pick_ is None:
-            put("CityLow" + str(1 + int(x_) % 3), x_, z_ + side_ * 6.0, r=face_, col=1, y=my_)
+            put("CityLow3", x_, z_ + side_ * 4.0, r=face_, col=1, y=my_)      # 13.6 m: the only one that fits a 13 m slot
             continue
         store(pick_[0], pick_[1], x_, z_, face_, my_, "city_market")
         street_store_xz[pick_[1]] = (x_, z_)
