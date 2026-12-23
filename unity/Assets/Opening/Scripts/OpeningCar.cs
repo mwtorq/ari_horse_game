@@ -92,8 +92,8 @@ namespace Opening
                 vel[i] *= Mathf.Exp(-dt * 0.8f);
                 puff[i].localScale = Vector3.one * Mathf.Lerp(0.9f, 3.4f, Mathf.Sqrt(u)) * grow[i];
                 if (cam != null) puff[i].rotation = Quaternion.LookRotation(puff[i].position - cam.transform.position) * Quaternion.Euler(0f, 0f, spinA[i]);
-                float a = (u < 0.12f ? u / 0.12f : 1f - (u - 0.12f) / 0.88f) * 0.42f;
-                dustBlock.SetColor("_BaseColor", new Color(0.64f, 0.56f, 0.46f, a));
+                float a = (u < 0.12f ? u / 0.12f : 1f - (u - 0.12f) / 0.88f) * 0.55f;
+                dustBlock.SetColor("_BaseColor", new Color(0.86f, 0.80f, 0.70f, a));   // lighter than the lane, as real dust reads
                 puff[i].GetComponent<MeshRenderer>().SetPropertyBlock(dustBlock);
             }
         }
@@ -108,7 +108,10 @@ namespace Opening
             int live = 0; string first = "";
             for (int i = 0; i < DustMax; i++)
                 if (puff[i].gameObject.activeSelf) { if (live == 0) first = $" first at {puff[i].position} scale {puff[i].localScale.x:0.00} age {age[i]:0.00}"; live++; }
-            return $"{live} live puffs, layer {puff[0].gameObject.layer}, shader {dustMat.shader.name}{first}";
+            int newest = (nextPuff + DustMax - 1) % DustMax;
+            var cam = dustCam != null ? dustCam : Camera.main;
+            string view = cam != null && puff[newest].gameObject.activeSelf ? $", newest in view at {cam.WorldToViewportPoint(puff[newest].position)}" : "";
+            return $"{live} live puffs, layer {puff[0].gameObject.layer}, shader {dustMat.shader.name}{first}{view}";
         }
 
         public void ClearDust()
