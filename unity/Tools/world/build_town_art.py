@@ -322,6 +322,49 @@ class Mesh:
         bmesh.ops.transform(self.bm, matrix=M, verts=r["verts"])
         self._tag({f for v in r["verts"] for f in v.link_faces}, m)
 
+    def lathe(self, m, rings, sides=9, jitter=0.0, flip=False, tip=True):
+        """A tube through rings [(center, radius)], closed at the start, ending in a point if tip. Radii get
+        a little random wobble per vertex (jitter, as a share of the radius)."""
+        import random as _r
+        rnd = _r.Random(len(self.bm.verts))
+        loops = []
+        last = len(rings) - 1
+        for ri, (c, r) in enumerate(rings):
+            if tip and ri == last:
+                loops.append([self.bm.verts.new(c)])
+                continue
+            loop = []
+            for i in range(sides):
+                a = 2 * math.pi * i / sides
+                rr = r * (1 + rnd.uniform(-jitter, jitter))
+                loop.append(self.bm.verts.new((c[0] + rr * math.cos(a), c[1] + rr * math.sin(a), c[2])))
+            loops.append(loop)
+        faces = []
+        def face(vs):
+            faces.append(self.bm.faces.new(vs[::-1] if flip else vs))
+        face(loops[0][::-1])
+        for a_, b_ in zip(loops, loops[1:]):
+            for i in range(sides):
+                j = (i + 1) % sides
+                if len(b_) == 1:
+                    face([a_[i], a_[j], b_[0]])
+                else:
+                    face([a_[i], a_[j], b_[j], b_[i]])
+        if not tip:
+            face(loops[-1])
+        self._tag(faces, m)
+
+    def crystal(self, m, base, r, h, rot):
+        """A six-sided quartz point: straight prism for 72% of its height, then a pointed tip, turned by rot."""
+        base = Vector(base)
+        R = rot.to_3x3()
+        bm0 = len(self.bm.verts)
+        rings = [(Vector((0, 0, 0)), r), (Vector((0, 0, h * 0.72)), r * 1.04), (Vector((0, 0, h)), 0.0)]
+        self.lathe(m, rings, sides=6, jitter=0.06, tip=True)
+        self.bm.verts.ensure_lookup_table()
+        for v in list(self.bm.verts)[bm0:]:
+            v.co = base + R @ v.co
+
     def poly(self, m, pts):
         vs = [self.bm.verts.new(p) for p in pts]
         f = self.bm.faces.new(vs)
@@ -1593,21 +1636,80 @@ def cave_system(k):
             ob = bpy.data.objects.new("CaveRock%d" % len(obs), me)
             bpy.context.scene.collection.objects.link(ob)
             obs.append(ob)
-    # lanterns, crystals, stalagmites
+    # lanterns, crystals, stalagmites and stalactites
+    import random as _r
+    ALL = cave_layout.all_stations(L)
+    rnd = _r.Random(500 + k)
+
+    def near(x, y):
+        return min(ALL, key=lambda t_: (t_[0] - x) ** 2 + (t_[1] - y) ** 2)
+
+    def roof_at(x, y, fl, hgt):
+        q = Vector((x, y, fl + hgt))
+        return fl + hgt * (1 + 0.2 * noise.noise(q * 0.2) + 0.09 * noise.noise(q * 0.75))
+
+    def spire(m_, base, r, h_, down=False, lump=0.16):
+        """A knobbly rock spire: tapering rings with wobble, rising from base (or hanging from it)."""
+        n = 5
+        sgn = -1 if down else 1
+        cx, cy = 0.0, 0.0
+        rings = []
+        for i in range(n + 1):
+            f = i / n
+            cx += rnd.uniform(-0.07, 0.07) * r
+            cy += rnd.uniform(-0.07, 0.07) * r
+            rr = r * (1 - f) ** 1.15 * (1 + rnd.uniform(-lump, lump)) + 0.015
+            rings.append((Vector((base[0] + cx, base[1] + cy, base[2] + sgn * h_ * f)), rr))
+        t.lathe(m_, rings, sides=9, jitter=0.12, flip=down, tip=True)
+
     t = Mesh("CaveDressing")
     for (x, y, z, side) in L["lanterns"]:
-        t.cyl("t_iron", (x, y, z), 0.05, 2.2, sides=6)
-        t.box("t_iron", (x, y, z + 2.2), (0.36, 0.36, 0.05))
-        t.box("lamp_bulb", (x, y, z + 1.98), (0.24, 0.24, 0.36))
-        t.box("t_iron", (x, y, z + 1.78), (0.32, 0.32, 0.04))
-    for (x, y, z, size, tilt, turn) in L["crystals"]:
+        cx_, cy_ = near(x, y)[:2]
+        dx, dy = cx_ - x, cy_ - y
+        dl = max(0.01, math.hypot(dx, dy))
+        dx, dy = dx / dl, dy / dl
+        t.cyl("t_iron", (x, y, z - 0.1), 0.055, 2.55, sides=8)
+        t.cyl("t_iron", (x, y, z - 0.1), 0.12, 0.12, sides=8, r1=0.07)           # foot
+        t.beam("t_iron", (x, y, z + 2.38), (x + dx * 0.5, y + dy * 0.5, z + 2.38), 0.04)  # arm
+        hx, hy, hz = x + dx * 0.46, y + dy * 0.46, z + 2.02
+        t.cyl("t_iron", (hx, hy, hz + 0.3), 0.012, 0.08, sides=4)                  # hook
+        t.cyl("t_iron", (hx, hy, hz + 0.2), 0.15, 0.11, sides=8, r1=0.03)         # cap
+        t.cyl("lamp_bulb", (hx, hy, hz - 0.06), 0.105, 0.26, sides=8, r1=0.11)    # glass
+        t.cyl("t_iron", (hx, hy, hz - 0.11), 0.13, 0.05, sides=8)                 # base
         for q in range(4):
-            a = math.radians(turn + q * 87)
-            rx = Matrix.Rotation(math.radians(tilt + (q - 1.5) * 14), 4, 'X') @ Matrix.Rotation(a, 4, 'Z')
-            h_ = size * (1.2 - 0.18 * q)
-            t.cyl("m_glow", (x + 0.12 * math.cos(a) * q, y + 0.12 * math.sin(a) * q, z - 0.15), 0.11 * size, h_, sides=6, r1=0.01, rot=rx)
+            a = math.radians(45 + 90 * q)
+            t.cyl("t_iron", (hx + 0.112 * math.cos(a), hy + 0.112 * math.sin(a), hz - 0.07), 0.012, 0.28, sides=4)
+    for (x, y, z, size, tilt, turn) in L["crystals"]:
+        t.cyl("cave_wall", (x, y, z - 0.3), 0.32 * size + 0.12, 0.38, sides=7, r1=0.12 * size)   # rock it grows from
+        nq = rnd.randint(5, 8)
+        for q in range(nq):
+            a = math.radians(turn + q * (360.0 / nq) + rnd.uniform(-20, 20))
+            lean = tilt * 0.4 + rnd.uniform(-8, 30) * (0.3 if q == 0 else 1.0)
+            rot = Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.radians(lean), 4, 'X')
+            h_ = size * (1.25 if q == 0 else rnd.uniform(0.35, 0.95))
+            r_ = 0.075 * size * (1.3 if q == 0 else rnd.uniform(0.6, 1.0))
+            o = Vector((x + 0.1 * size * math.cos(a) * (q > 0), y + 0.1 * size * math.sin(a) * (q > 0), z - 0.12))
+            t.crystal("m_quartz", o, r_, h_, rot)
     for (x, y, r, h_) in L["rocks"]:
-        t.cyl("cave_wall", (x, y, _floor_at(st, x, y) - 0.1), r, h_, sides=7, r1=0.08)
+        fz = _floor_at(st, x, y) - 0.15
+        spire("cave_wall", (x, y, fz), r, h_)
+        for _ in range(rnd.randint(1, 3)):                                          # little ones beside it
+            a = rnd.uniform(0, 6.283)
+            d = r * rnd.uniform(1.2, 1.9)
+            spire("cave_wall", (x + d * math.cos(a), y + d * math.sin(a), fz), r * rnd.uniform(0.3, 0.5),
+                  h_ * rnd.uniform(0.25, 0.5))
+    # stalactites over the passage, keeping 3.2 m of headroom for a rider
+    for (x, y, fl, w, hgt) in ALL[6::3]:
+        if rnd.random() > 0.3:
+            continue
+        for _ in range(rnd.randint(1, 4)):
+            px, py = x + rnd.uniform(-0.15, 0.15) * w, y + rnd.uniform(-0.6, 0.6)
+            top = roof_at(px, py, fl, hgt)
+            room = top - (fl + 3.2)
+            if room < 0.4:
+                continue
+            ln = min(room, rnd.uniform(0.4, 1.7))
+            spire("cave_wall", (px, py, top + 0.35), 0.12 + 0.1 * ln, ln + 0.35, down=True, lump=0.1)
     dress = t.finish()
     soften(dress, angle=50.0)
     obs.append(dress)
@@ -1617,7 +1719,7 @@ def cave_system(k):
         for q in range(5):
             a = math.radians(turn + q * 72)
             rx = Matrix.Rotation(math.radians(18 + 8 * (q % 2)), 4, 'X') @ Matrix.Rotation(a, 4, 'Z')
-            g.cyl("m_gem", (0.1 * math.cos(a), 0.1 * math.sin(a), 0.12), 0.07 + 0.015 * q, 0.35 + 0.08 * q, sides=6, r1=0.01, rot=rx)
+            g.crystal("m_gem", Vector((0.1 * math.cos(a), 0.1 * math.sin(a), 0.12)), 0.07 + 0.015 * q, 0.35 + 0.08 * q, rx)
         go = g.finish()
         soften(go, angle=50.0)
         go.location = (x, y, z)
