@@ -46,7 +46,7 @@ for f in BROWS:
     p = os.path.join(root, f)
     if not os.path.exists(p): continue
     im = Image.open(p)
-    if im.info.get('fix_faces2') == '1': print('brows', f, 'kept (B572 pass)'); continue
+    if im.info.get('fix_faces2') == '1': print('brows', f, 'kept (B642 pass)'); continue
     done = im.info.get('fix_faces') == '1'
     a = np.asarray(im.convert('RGBA')).astype(np.float32)
     lum = (a[..., :3] / 255) @ LUMA
@@ -57,7 +57,7 @@ for f in BROWS:
     Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA').save(p, pnginfo=meta)
     print('brows', f, 'alpha kept' if done else 'alpha x0.8')
 
-# B572 (opening thread, Dec 23): in rider face close-ups the brows read as thin black drawn lines, the lashes as heavy
+# B642 (opening thread, Dec 23): in rider face close-ups the brows read as thin black drawn lines, the lashes as heavy
 # black, and parted lips show the mouth-interior island of the skin texture as a flat saturated red-orange strip that
 # looks like a tongue. Rider textures only; each step runs once (PNG text chunk 'fix_faces2'; the mouth step finds
 # only the saturated red, which it removes).

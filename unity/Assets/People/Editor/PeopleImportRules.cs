@@ -34,7 +34,7 @@ namespace People.EditorTools
                 ti.alphaSource = TextureImporterAlphaSource.FromInput;
                 ti.alphaIsTransparency = true;
                 // Brows and lashes are alpha-cut hair strokes: keep their coverage in the smaller mips, or at a few
-                // metres only the densest strokes pass the cut and the brows read as thin drawn lines (B572).
+                // metres only the densest strokes pass the cut and the brows read as thin drawn lines (B642).
                 if (file.Contains("Eyebrow") || file.Contains("Eyelash"))
                 {
                     ti.mipMapsPreserveCoverage = true;
