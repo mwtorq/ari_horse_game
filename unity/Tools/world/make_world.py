@@ -725,6 +725,21 @@ for tx_, tz_ in TOWN_STREET_TREES:
     trees.append((P["town"][0] + tx_, P["town"][1] + tz_, PI["TreeB"], 0.62, yt.uniform(0, 360)))
 for tx_, tz_ in CITY_STREET_TREES:
     trees.append((tx_, tz_, PI["TreeA"], 0.55, yt.uniform(0, 360)))
+# Small towns (B523 follow-up): shade trees in the gaps between the buildings round each square, one near the
+# square's ring and one farther back, leaving the paved way in clear.
+for key_, *_rest in TOWNS:
+    V = P[key_]
+    in_ = math.atan2(TOWN_IN[key_][1] - V[1], TOWN_IN[key_][0] - V[0])
+    for k_ in range(8):
+        th_ = in_ + 2 * math.pi * (k_ + 0.5) / 8
+        for rr_ in (36.0, 48.0):
+            if (k_ in (0, 7)) and rr_ > 40:              # beside the street in: only the inner ones
+                continue
+            r_ = rr_ + yt.uniform(-2.0, 2.0)
+            th2_ = th_ + yt.uniform(-0.05, 0.05)
+            trees.append((V[0] + r_ * math.cos(th2_), V[1] + r_ * math.sin(th2_),
+                          [PI["TreeA"], PI["TreeB"], PI["TreeC"]][int(yt.integers(0, 3))], yt.uniform(0.7, 0.95),
+                          yt.uniform(0, 360)))
 trees = np.array(trees, np.float32)
 print("trees", len(trees), {p: int((trees[:, 2] == i).sum()) for i, p in enumerate(PROTOS)})
 
@@ -773,6 +788,19 @@ def cell(text):
     if text not in sign_texts:
         sign_texts.append(text)
     return sign_texts.index(text)
+
+# Where each shop's keeper stands (shop interiors thread, B603): shop_rooms.json gives a spot per model in Unity
+# local x, z; shops it doesn't list keep (0, -3.45), just behind the counter.
+try:
+    with open(os.path.join(OUT, "shop_rooms.json")) as f_:
+        SHOP_KEEP = {r_["m"]: tuple(r_["keeper"]) for r_ in json.load(f_).get("shops", []) if "keeper" in r_}
+except (OSError, ValueError, KeyError):
+    SHOP_KEEP = {}
+
+
+def keeper_spot(model):
+    return SHOP_KEEP.get(model, (0.0, -3.45))
+
 
 def local(c, yaw, lx, lz):
     """Point at (lx, lz) in a frame at c whose +Z faces yaw."""
@@ -1030,7 +1058,7 @@ for dx_, side in ((-41.0, 1), (-19.5 - 3.0, -1), (39.0, -1), (62.0, 1), (-63.0, 
     put("StormDrain", C[0] + dx_, C[1] + side * 3.2, r=0.0, col=0, y=road_y + 0.004)
 for px_, pz_, pr_ in ((-49.0, -1.2, 20.0), (34.0, 1.0, -70.0), (58.0, -0.6, 140.0), (0.8, -45.0, 80.0), (-0.5, 51.0, 10.0)):
     put("AsphaltPatch", C[0] + px_, C[1] + pz_, r=pr_, col=0, y=road_y + 0.003)
-for lx, side in ((-29.8, 1), (20.2, 1), (-20.2, -1), (29.8, -1)):
+for lx, side in ((-30.9, 1), (19.1, 1), (-19.1, -1), (30.9, -1)):  # clear of the wider shop porches (B603)
     put("Barrel", C[0] + lx, C[1] + side * 6.6, r=float(rng_t.uniform(0, 360)), col=1, y=base_y)
 # Where the people stand (B158): each shopkeeper at their shop door, background people around the plaza.
 KEEPERS = {"Frank": "Townsfolk_Frank", "Rosa": "Townsfolk_Rosa", "Juan": "Townsfolk_Juan", "Mary": "Townsfolk_Mary",
@@ -1038,7 +1066,7 @@ KEEPERS = {"Frank": "Townsfolk_Frank", "Rosa": "Townsfolk_Rosa", "Juan": "Townsf
 people = []
 for sd in shop_doors:
     first = sd["name"].split("'")[0]
-    px, pz = local((sd["cx"], sd["cz"]), sd["face"], 0.0, -3.45)       # inside, behind the counter, facing the door
+    px, pz = local((sd["cx"], sd["cz"]), sd["face"], *keeper_spot("Shop_" + first))  # behind the counter, facing the door
     people.append({"name": KEEPERS[first], "x": round(px, 2), "z": round(pz, 2), "y": round(base_y + 0.2, 2), "face": sd["face"]})
 for sd in shop_doors:
     del sd["cx"], sd["cz"]
@@ -1189,7 +1217,7 @@ def store(model, name, x, z, face, y, key):
     put("ShopSignBig", sx_, sz_, r=face, col=0, y=y + 4.78, cell=cell(name))
     dx_, dz_ = local((x, z), face, 0.0, 6.5)
     shop_doors.append({"name": name, "x": round(dx_, 2), "z": round(dz_, 2), "y": round(y, 2), "face": round(face, 1)})
-    kx_, kz_ = local((x, z), face, 0.0, -3.45)
+    kx_, kz_ = local((x, z), face, *keeper_spot(model))
     keepers.append((key, kx_, kz_, face))
 for key_, vname_, came_, homes_, shop_, sname_ in [
         ("village_winter", "Winter Village", (2150, -1900), ["WinterHouse1", "WinterHouse2"], "Shop_Greta", "Greta's General Store"),
@@ -1253,16 +1281,22 @@ for key_, vname_, _ri, _pi, _sd, shops_ in TOWNS:
                     put("PicketFence", a_[0] + ux_ * t_, a_[1] + uz_ * t_, r=yaw_to(ux_, uz_) - 90.0, s=[L_ / n_ / 2.4, 1, 1], col=1, y=vy_)
             gx_, gz_ = local((x_, z_), face_, 0.0, -10.2)
             put("GardenBed", gx_, gz_, r=face_ + 90, col=1, y=vy_)
+    # a cobbled square with a small fountain, and a paved street from the square out to the road (B523 follow-up)
+    put("PlazaCobble", V[0], V[1], s=[0.8, 1.0, 0.8], col=0, y=vy_ + 0.16)
+    put("Fountain", V[0], V[1], s=0.6, col=2, y=vy_ + 0.16)
+    for rr_ in (20.0, 30.0, 40.0):
+        put("TownStreetB", V[0] + rr_ * math.cos(in_), V[1] + rr_ * math.sin(in_), r=-math.degrees(in_), col=2, y=vy_)
+    put("TownStreetEndB", V[0] + 49.5 * math.cos(in_), V[1] + 49.5 * math.sin(in_), r=-math.degrees(in_), col=2, y=vy_)
     for k_ in range(4):
         th_ = in_ + math.pi / 4 + math.pi / 2 * k_
-        put("StreetLamp", V[0] + 11 * math.cos(th_), V[1] + 11 * math.sin(th_), r=math.degrees(-th_) + 90, col=1, y=vy_ + 0.02)
-    put("WaterTrough", V[0] + 2.5 * math.cos(in_ + math.pi / 2), V[1] + 2.5 * math.sin(in_ + math.pi / 2),
-        r=math.degrees(-in_), col=1, y=vy_)
+        put("StreetLamp", V[0] + 11 * math.cos(th_), V[1] + 11 * math.sin(th_), r=math.degrees(-th_) + 90, col=1, y=vy_ + 0.18)
+    put("WaterTrough", V[0] + 9.5 * math.cos(in_ + math.pi / 2), V[1] + 9.5 * math.sin(in_ + math.pi / 2),
+        r=math.degrees(-in_), col=1, y=vy_ + 0.16)
     bx_, bz_ = V[0] + 7.0 * math.cos(in_ + math.pi), V[1] + 7.0 * math.sin(in_ + math.pi)
-    put("Bench", bx_, bz_, r=yaw_to(math.cos(in_), math.sin(in_)), col=1, y=vy_)
-    put("TrashCan", bx_ + 1.6 * math.cos(in_ + math.pi / 2), bz_ + 1.6 * math.sin(in_ + math.pi / 2), col=1, y=vy_)
+    put("Bench", bx_, bz_, r=yaw_to(math.cos(in_), math.sin(in_)), col=1, y=vy_ + 0.16)
+    put("TrashCan", bx_ + 1.6 * math.cos(in_ + math.pi / 2), bz_ + 1.6 * math.sin(in_ + math.pi / 2), col=1, y=vy_ + 0.16)
     for lx_, lz_ in ((-1.2, 0.6), (0.9, -0.9)):
-        put("Barrel", V[0] + lx_ - 2.5 * math.cos(in_ + math.pi / 2), V[1] + lz_ - 2.5 * math.sin(in_ + math.pi / 2), col=1, y=vy_)
+        put("Barrel", V[0] + lx_ - 10.0 * math.cos(in_ + math.pi / 2), V[1] + lz_ - 10.0 * math.sin(in_ + math.pi / 2), col=1, y=vy_ + 0.16)
     ex_, ez_ = V[0] + 44 * math.cos(in_ + 0.16), V[1] + 44 * math.sin(in_ + 0.16)
     put("FarmSign", ex_, ez_, r=yaw_to(math.cos(in_), math.sin(in_)), col=1, cell=cell(vname_))
     sx_, sz_ = came_[0] + 6.0 * math.cos(in_ + 2.4), came_[1] + 6.0 * math.sin(in_ + 2.4)
