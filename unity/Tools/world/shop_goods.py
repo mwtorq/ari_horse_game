@@ -1805,13 +1805,15 @@ def extras(g, theme, hw, hd, fl, WT):
         face = math.pi if s > 0 else 0.0
         bare = side == "one" and s != LAYOUT.get("one_side", 1)
         nook = LAYOUT.get("nook", 0) == s
-        spots = [(-1.5, 1.75, 0.62, 0.42), (0.3, 1.8, 0.5, 0.36), (2.0, 1.75, 0.62, 0.42)] if bare else \
-                [(-1.2, 1.75, 0.6, 0.4), (1.9, 2.5, 0.42, 0.28)] if side == "short" else [(-1.3, 2.5, 0.42, 0.28), (1.6, 2.5, 0.42, 0.28)]
+        # B511 (prints read from the door): on an open stretch of wall the trade print hangs big at eye height; where
+        # shelves fill the wall the pictures hang in the clear band above the top row of goods, as large as it allows
+        spots = [(-1.5, 1.6, 0.8, 0.6), (0.3, 1.7, 0.5, 0.36), (2.0, 1.7, 0.62, 0.42)] if bare else \
+                [(-1.2, 1.6, 0.8, 0.6), (1.9, 2.6, 0.54, 0.36)] if side == "short" else [(-1.3, 2.6, 0.54, 0.36), (1.6, 2.6, 0.54, 0.36)]
         for k, (y, z, pw, ph_) in enumerate(spots):
             if nook and y > 0.2 + bk():              # that stretch of wall is inside the stockroom
                 continue
             trade = TRADE_PRINTS.get(theme)
-            if trade and (k + s) % 2 == 0:               # every other picture is a print of the shop's own trade
+            if trade and ((k + s) % 2 == 0 or (k == 0 and side != "long")):   # the eye-height one is always the trade print
                 cell, q = "prints", trade[g.rnd.randrange(len(trade))]
             else:
                 cell, q = "paintings", g.rnd.randrange(4)

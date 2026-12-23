@@ -248,9 +248,11 @@ namespace People.EditorTools
             camData.renderPostProcessing = true;
             try
             {
-                foreach (var n in Directory.GetFiles(PeopleBuilder.PrefabDir, "Townsfolk_*.prefab").Select(x => Path.GetFileNameWithoutExtension(x).Substring(10)).OrderBy(x => x))
+                // Named townsfolk and the background crowd (people-background_<name>-sunlit.png).
+                foreach (var file in Directory.GetFiles(PeopleBuilder.PrefabDir, "Townsfolk_*.prefab").Concat(Directory.GetFiles(PeopleBuilder.PrefabDir, "Background_*.prefab")).OrderBy(x => x))
                 {
-                    var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PeopleBuilder.PrefabDir}/Townsfolk_{n}.prefab");
+                    var stem = Path.GetFileNameWithoutExtension(file);
+                    var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PeopleBuilder.PrefabDir}/{stem}.prefab");
                     if (prefab == null) continue;
                     var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
                     try
@@ -262,7 +264,7 @@ namespace People.EditorTools
                         anim.applyRootMotion = false; anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                         Pose(anim, "Idle", 0.25f, 0f);
                         Face(cam, anim);
-                        Shoot(anim, cam, render, Path.Combine(dir, $"people-townsfolk_{n.ToLowerInvariant()}-sunlit.png"), true);
+                        Shoot(anim, cam, render, Path.Combine(dir, $"people-{stem.ToLowerInvariant()}-sunlit.png"), true);
                     }
                     finally { UnityEngine.Object.DestroyImmediate(go); }
                 }
