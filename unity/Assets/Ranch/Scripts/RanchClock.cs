@@ -46,6 +46,34 @@ namespace Ranch
             return h + Mathf.Max(0f, gameHours) <= Bedtime;
         }
 
+        /// <summary>Opening hours, shared by shows, stores and lessons ("Not only lessons follow the game clock -
+        /// shows/competitions, stores, etc. Reasonable hours and can't start if midnight sleep requirement would
+        /// interrupt", user, Dec 22, 2026; B542). True when it is open now and something taking gameHours ends by
+        /// closing time and before midnight.</summary>
+        public static bool OpenFor(float openHour, float closeHour, float gameHours = 0f)
+        {
+            if (Instance == null) return true;
+            float h = Instance.hour;
+            return h >= openHour && h + Mathf.Max(0f, gameHours) <= Mathf.Min(closeHour, Bedtime);
+        }
+
+        /// <summary>The line to show when OpenFor says no ("Closed. Open 8 AM to 8 PM."); null when open.</summary>
+        public static string ClosedLine(float openHour, float closeHour, float gameHours = 0f)
+        {
+            if (OpenFor(openHour, closeHour, gameHours)) return null;
+            return "Closed now. Open " + HourText(openHour) + " to " + HourText(closeHour) + ".";
+        }
+
+        /// <summary>"8 AM", "7:30 PM".</summary>
+        public static string HourText(float hour)
+        {
+            hour = Mathf.Repeat(hour, 24f);
+            int h = Mathf.FloorToInt(hour), m = Mathf.RoundToInt((hour - h) * 60f);
+            if (m == 60) { h = (h + 1) % 24; m = 0; }
+            int h12 = h % 12 == 0 ? 12 : h % 12;
+            return h12 + (m > 0 ? ":" + m.ToString("00") : "") + (h < 12 ? " AM" : " PM");
+        }
+
         /// <summary>The line to show when CanFinish says no; null when there is time.</summary>
         public static string TooLate(float gameHours) =>
             CanFinish(gameHours) ? null : "Not enough time left before midnight to finish that. Try again tomorrow.";
