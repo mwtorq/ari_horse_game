@@ -44,6 +44,11 @@ namespace Rider
             p.gameObject.AddComponent<Seasons>();
             if (p.GetComponent<MidnightSleep>() == null) p.gameObject.AddComponent<MidnightSleep>();
             if (p.GetComponent<RiderStamina>() == null) p.gameObject.AddComponent<RiderStamina>();
+            // The classic look has winter snow now (B436): let the Style thread's snow prints run there too. By
+            // reflection, so this builds whether or not that code has landed.
+            var tracks = System.Type.GetType("Style.SnowTracks");
+            var flag = tracks != null ? tracks.GetField("SnowInClassic", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static) : null;
+            if (flag != null && flag.FieldType == typeof(bool)) flag.SetValue(null, true);
         }
 
         Season shown = (Season)(-1);
@@ -110,13 +115,14 @@ namespace Rider
             static bool IsLeaf(string n) => n.StartsWith("leaf_cards");
             static bool IsAutumnLeaf(string n) => n.StartsWith("leaf_autumn");
             /// <summary>The seasonal copy of a grass layer's ground texture (Tools/seasons/make_season_ground.py), by
-            /// layer name: the ranch's "Layer_grass" and "Layer_dry", the world's "grass", "meadow" and "forest".
+            /// layer name: the ranch's "Layer_grass", "Layer_dry" and "Layer_path" (winter only), the world's "grass", "meadow" and "forest".
             /// Paths, fields, sand, rock and snow keep theirs. Null for other layers.</summary>
             static string GroundKey(string n)
             {
                 n = n.ToLowerInvariant();
                 if (n == "layer_grass") return "ranch_grass";
                 if (n == "layer_dry") return "ranch_dry";
+                if (n == "layer_path") return "ranch_path";           // winter only: patchy old snow (B436)
                 if (n == "grass" || n == "meadow" || n == "forest") return "world_" + n;
                 return null;
             }

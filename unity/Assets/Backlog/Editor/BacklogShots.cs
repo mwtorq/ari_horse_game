@@ -150,6 +150,17 @@ namespace Backlog.EditorTools
             {
                 float a = k * 37f * Mathf.Deg2Rad, r = sea.cityRadius * (0.2f + 0.04f * k);
                 found = Backlog.MerHorses.Street(sea.cityCenter + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * r, out at);
+                // Open water all round (Dec 23): a doorway passes the room test, but walls then fill the side, front
+                // and back views. Each camera spot must see the horse's withers without a wall between.
+                if (found)
+                {
+                    Vector3 withers = at + Vector3.up * 1.3f;
+                    foreach (var off in new[] { Vector3.right * 4.4f, Vector3.left * 4.4f, Vector3.forward * 3.6f, Vector3.back * 4.2f })
+                    {
+                        Vector3 eye = at + off + Vector3.up * 1.6f;
+                        if (Physics.Linecast(eye, withers, out var block, ~0, QueryTriggerInteraction.Ignore) && (block.point - withers).sqrMagnitude > 1.2f) { found = false; break; }
+                    }
+                }
             }
             if (!found) { Debug.Log("[Backlog] no open street in the sea city: mer-horse stills skipped"); return; }
             var keepPos = cam.transform.position;

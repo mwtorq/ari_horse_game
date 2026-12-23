@@ -20,6 +20,53 @@ namespace Ranch.EditorTools
         public static void BuildIOS()
         {
             string output = Arg("-customBuildPath") ?? "../build/iOS/AHorseChapter";
+            string scene = PrepareScene();
+            ConfigurePlayer();
+            var options = new BuildPlayerOptions
+            {
+                scenes = new[] { scene },
+                locationPathName = output,
+                target = BuildTarget.iOS,
+                targetGroup = BuildTargetGroup.iOS,
+                options = BuildOptions.None,
+            };
+            Finish(BuildPipeline.BuildPlayer(options), output);
+        }
+
+        /// <summary>
+        /// The Android copy (B660): the same generated scene and the same settings as the iPhone and iPad build,
+        /// packed as one APK to install by hand. Never an app bundle for a store.
+        /// </summary>
+        public static void BuildAndroid()
+        {
+            string output = Arg("-customBuildPath") ?? "../build/Android/AHorseChapter.apk";
+            string scene = PrepareScene();
+            ConfigurePlayer();
+            ConfigureAndroid();
+            var options = new BuildPlayerOptions
+            {
+                scenes = new[] { scene },
+                locationPathName = output,
+                target = BuildTarget.Android,
+                targetGroup = BuildTargetGroup.Android,
+                options = BuildOptions.None,
+            };
+            Finish(BuildPipeline.BuildPlayer(options), output);
+        }
+
+        static void Finish(BuildReport report, string output)
+        {
+            Debug.Log($"[Ranch] build {report.summary.result}: {report.summary.totalSize} bytes, {report.summary.totalErrors} errors -> {output}");
+            if (report.summary.result != BuildResult.Succeeded)
+            {
+                EditorApplication.Exit(1);
+            }
+        }
+
+        /// <summary>Everything both platforms share before the player is built: the generated scene, the stills
+        /// this build asks for, the memory report and the land streaming step. Returns the scene's path.</summary>
+        static string PrepareScene()
+        {
             string shot = Arg("-ranchScreenshot") ?? "../build/screenshots/ranch-editor.png";
 
             string scene = RanchSceneBuilder.Build();
@@ -83,21 +130,7 @@ namespace Ranch.EditorTools
             try { RanchTileStream.Prepare(scene); }
             catch (Exception e) { Debug.LogWarning("[Ranch] land streaming skipped: " + e); }
 
-            ConfigurePlayer();
-            var options = new BuildPlayerOptions
-            {
-                scenes = new[] { scene },
-                locationPathName = output,
-                target = BuildTarget.iOS,
-                targetGroup = BuildTargetGroup.iOS,
-                options = BuildOptions.None,
-            };
-            BuildReport report = BuildPipeline.BuildPlayer(options);
-            Debug.Log($"[Ranch] build {report.summary.result}: {report.summary.totalSize} bytes, {report.summary.totalErrors} errors -> {output}");
-            if (report.summary.result != BuildResult.Succeeded)
-            {
-                EditorApplication.Exit(1);
-            }
+            return scene;
         }
 
         [MenuItem("Ranch/Save Editor Screenshot")]
@@ -586,6 +619,46 @@ namespace Ranch.EditorTools
             PlayerSettings.SplashScreen.showUnityLogo = false;
             SetAppIcon();
             EditorUserBuildSettings.iOSXcodeBuildConfig = XcodeBuildConfig.Release;
+        }
+
+        /// <summary>Android settings, on top of the shared ones in ConfigurePlayer (B660).</summary>
+        static void ConfigureAndroid()
+        {
+            var android = NamedBuildTarget.Android;
+            PlayerSettings.SetApplicationIdentifier(android, BundleId);
+            PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
+            PlayerSettings.SetManagedStrippingLevel(android, ManagedStrippingLevel.Low);
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            // Vulkan first, OpenGL ES 3 for phones without it; both draw the linear-color URP picture.
+            PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
+            PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.Vulkan, GraphicsDeviceType.OpenGLES3 });
+            // The picture fills the whole screen, under a camera cut-out too; the HUD keeps clear of it with
+            // Screen.safeArea, exactly as it does around the iPhone's notch.
+            PlayerSettings.Android.renderOutsideSafeArea = true;
+            // A newer build installs over an older one only with a higher version code and the same signing key.
+            int code;
+            if (!int.TryParse(Arg("-androidVersionCode"), out code) || code < 1) code = 1;
+            PlayerSettings.Android.bundleVersionCode = code;
+            EditorUserBuildSettings.buildAppBundle = false;                 // an APK to install by hand, never a store bundle
+            string keystore = Arg("-androidKeystoreName"), storePass = Arg("-androidKeystorePass");
+            string alias = Arg("-androidKeyaliasName"), aliasPass = Arg("-androidKeyaliasPass");
+            string keystorePath = string.IsNullOrEmpty(keystore) ? null : Path.GetFullPath(keystore);
+            if (keystorePath != null && File.Exists(keystorePath) && !string.IsNullOrEmpty(storePass) && !string.IsNullOrEmpty(alias))
+            {
+                PlayerSettings.Android.useCustomKeystore = true;
+                PlayerSettings.Android.keystoreName = keystorePath;
+                PlayerSettings.Android.keystorePass = storePass;
+                PlayerSettings.Android.keyaliasName = alias;
+                PlayerSettings.Android.keyaliasPass = string.IsNullOrEmpty(aliasPass) ? storePass : aliasPass;
+                Debug.Log("[Ranch] Android: signed with the project's own key, version code " + code);
+            }
+            else
+            {
+                // Unity signs with a throwaway debug key: the APK installs, but not over a build signed by
+                // another machine's key (the old one must be removed first, which removes its saves).
+                PlayerSettings.Android.useCustomKeystore = false;
+                Debug.LogWarning("[Ranch] Android: no signing key given, using the debug key, version code " + code);
+            }
         }
 
         static string Arg(string name)

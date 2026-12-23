@@ -9,7 +9,7 @@ using UnityEngine.Rendering.Universal;
 namespace Ranch
 {
     /// <summary>
-    /// Keeps the game inside the memory iOS allows it (B233: the 3 GB iPad closed in play, last in the house).
+    /// Keeps the game inside the memory iOS (and Android) allows it (B233: the 3 GB iPad closed in play, last in the house).
     /// Unity's own count showed about 750 MB at the time, far under the limit, so most of what iOS counts is
     /// outside that number. This reads the two figures iOS itself goes by (the app's footprint and how much it
     /// may still take), puts them in the crash line, and sheds load in three steps when the room runs short or
@@ -28,6 +28,9 @@ namespace Ranch
         {
 #if UNITY_IOS && !UNITY_EDITOR
             try { long v = AHC_MemoryFootprint(); return v < 0 ? -1 : (int)(v / (1024 * 1024)); } catch (Exception) { return -1; }
+#elif UNITY_ANDROID && !UNITY_EDITOR
+            long kb = ProcKb("/proc/self/status", "VmRSS:");                  // what the app holds in memory
+            return kb < 0 ? -1 : (int)(kb / 1024);
 #else
             return -1;
 #endif
@@ -38,10 +41,38 @@ namespace Ranch
         {
 #if UNITY_IOS && !UNITY_EDITOR
             try { long v = AHC_MemoryAvailable(); return v <= 0 ? -1 : (int)(v / (1024 * 1024)); } catch (Exception) { return -1; }
+#elif UNITY_ANDROID && !UNITY_EDITOR
+            // Android's match for the iOS reading (B660): what the system can still hand out, less a margin,
+            // because Android starts closing background apps, and then the game, before that reaches zero
+            // (the margin is our estimate, not a figure Android publishes for every phone).
+            long kb = ProcKb("/proc/meminfo", "MemAvailable:");
+            return kb < 0 ? -1 : Mathf.Max(1, (int)(kb / 1024) - AndroidKillMarginMb);
 #else
             return -1;
 #endif
         }
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+        const int AndroidKillMarginMb = 256;
+
+        /// <summary>One "Name:   123 kB" line of a /proc file, in kB; -1 where it can't be read.</summary>
+        static long ProcKb(string file, string key)
+        {
+            try
+            {
+                foreach (string line in System.IO.File.ReadLines(file))
+                {
+                    if (!line.StartsWith(key, StringComparison.Ordinal)) continue;
+                    string rest = line.Substring(key.Length).Trim();
+                    int sp = rest.IndexOf(' ');
+                    long v;
+                    return long.TryParse(sp > 0 ? rest.Substring(0, sp) : rest, out v) ? v : -1;
+                }
+            }
+            catch (Exception) { }
+            return -1;
+        }
+#endif
 
         /// <summary>How far the load has been cut: 0 none, 3 everything.</summary>
         public static int Shed { get; private set; }

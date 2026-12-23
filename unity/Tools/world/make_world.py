@@ -627,6 +627,17 @@ for key_, *_rest in TOWNS:
     for k_ in range(1, 8):                                                     # under each building
         th_ = in_ + 2 * math.pi * k_ / 8
         bare_ = np.maximum(bare_, 1 - smoothstep(7.5, 9.0, np.hypot(tx_ - 31 * math.cos(th_), tz_ - 31 * math.sin(th_))))
+    # a worn lane round the middle that every front door opens onto, with a short walk from each door, its edges
+    # broken up so it reads as trodden ground, not a painted ring (B671)
+    rr_ = np.hypot(tx_, tz_)
+    wob_ = 0.9 * np.sin(np.arctan2(tz_, tx_) * 7 + 1.3) + 0.6 * np.sin(np.arctan2(tz_, tx_) * 13 + 0.4)
+    lane_ = (1 - smoothstep(0.8, 1.7, np.abs(rr_ - 21.0 - wob_ * 0.5))) * (0.45 + 0.2 * np.sin(tx_ * 0.9) * np.sin(tz_ * 0.8))
+    for k_ in range(1, 8):
+        th_ = in_ + 2 * math.pi * k_ / 8
+        al_ = tx_ * math.cos(th_) + tz_ * math.sin(th_)
+        ac_ = np.abs(-tx_ * math.sin(th_) + tz_ * math.cos(th_))
+        lane_ = np.maximum(lane_, (1 - smoothstep(0.5, 1.0, ac_)) * (al_ > 20.0) * (1 - smoothstep(24.5, 25.5, al_)) * 0.55)
+    bare_ = np.maximum(bare_, lane_)
     bare_ *= near_
     W[L["path"]] += bare_ * 12.0
     for k2_ in ("grass", "meadow", "forest"):
@@ -1370,6 +1381,36 @@ for key_, vname_, _ri, _pi, _sd, shops_ in TOWNS:
     if centre_ in ("square", "crossroads"):
         for lx_, lz_ in ((-1.2, 0.6), (0.9, -0.9), (0.2, 1.4)):
             put("Barrel", V[0] + lx_ - 10.0 * math.cos(in_ + math.pi / 2), V[1] + lz_ - 10.0 * math.sin(in_ + math.pi / 2), col=1, y=vy_ + up_)
+    # more life in the middle (B673): flower pots, a parked pickup, barrels and a signpost, each to suit the middle
+    trucks_ = ["VehTruck_red", "VehTruck_white", "VehTruck_tan", "VehTruck_forest", "VehCar_silver", "VehCar_navy"]
+    if centre_ == "square":
+        for k_ in range(4):
+            put("FlowerPot", *at_(4.3, math.pi / 4 + math.pi / 2 * k_), col=1, y=vy_ + up_ + 0.02)
+    elif centre_ == "green":
+        for k_ in range(6):
+            put("FlowerPot", *at_(2.7, math.pi / 3 * k_ + 0.3), col=1, y=vy_ + 0.02)
+        for k_ in range(4):
+            put("Planter", *at_(14.4, math.pi / 4 + math.pi / 2 * k_), r=math.degrees(-(in_ + math.pi / 4 + math.pi / 2 * k_)), col=1, y=vy_)
+    elif centre_ == "windmill":
+        cx_, cz_ = at_(13.0, -2.5)                                             # a small rail corral with hay in it
+        cs_ = [local((cx_, cz_), math.degrees(-in_), u_, v_) for u_, v_ in ((-5, -4), (5, -4), (5, 4), (-5, 4))]
+        for k_ in range(4):
+            fence_line(cs_[k_], cs_[(k_ + 1) % 4], gap=(3.0, 6.0) if k_ == 0 else None)
+        put("HayStack", cx_, cz_, r=float(rng_st.uniform(0, 360)), s=0.7, col=1, y=vy_)
+        for k_ in range(3):
+            put("Barrel", *at_(6.3 + 0.7 * k_, math.pi / 2 + 0.45 + 0.08 * k_), col=1, y=vy_)
+        put(trucks_[int(rng_st.integers(6))], *at_(12.5, 1.9), r=math.degrees(-(in_ + 1.9)) + 90, col=1, y=vy_ + 0.05)
+    elif centre_ == "crossroads":
+        signpost(*at_(1.2, 0.8), [("Town", P["town"], None)])
+        for th_ in (0.9, -2.3):
+            put("StreetLamp", *at_(9.5, th_), r=math.degrees(-(in_ + th_)) + 90, col=1, y=vy_ + 0.02)
+        put("Bench", *at_(9.0, 1.6), r=math.degrees(-(in_ + 1.6)) - 90, col=1, y=vy_)
+        put(trucks_[int(rng_st.integers(6))], *at_(12.0, -1.0), r=math.degrees(-(in_ - 1.0)) + 90, col=1, y=vy_ + 0.05)
+    else:
+        for k_ in range(6):
+            put("FlowerPot", *at_(8.2, math.pi / 3 * k_), col=1, y=vy_ + 0.02)
+        for k_ in range(2):
+            put("Planter", *at_(2.8, math.pi * k_ + 0.6), r=math.degrees(-(in_ + math.pi * k_)), col=1, y=vy_)
     ex_, ez_ = V[0] + 44 * math.cos(in_ + 0.16), V[1] + 44 * math.sin(in_ + 0.16)
     put("FarmSign", ex_, ez_, r=yaw_to(math.cos(in_), math.sin(in_)), col=1, cell=cell(vname_))
     sx_, sz_ = came_[0] + 6.0 * math.cos(in_ + 2.4), came_[1] + 6.0 * math.sin(in_ + 2.4)
