@@ -657,15 +657,43 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
                 rows.append((a, u, L, FLOOR + z + 0.02))
             cols.append((mid.x, mid.y, FLOOR + 1.15, abs(u.x) * L + abs(u.y) * 0.4, abs(u.y) * L + abs(u.x) * 0.4, 2.3))
             return rows
+        nook = lay.get("nook", 0)
+        NX, NY = shop_goods.NOOK_X, shop_goods.NOOK_Y
+        bx0 = -3.9 if nook != -1 else -(NX - 0.12)                      # back shelves stop at the stockroom wall
+        bx1 = 3.9 if nook != 1 else NX - 0.12
+        if nook:
+            # B602: a stockroom walled off in the rear corner (the shop floor becomes L-shaped), with an open doorway
+            # in its front wall and crates stacked inside
+            wallm, wains = lay.get("wall", "t_plaster"), lay.get("wains", "t_wood")
+            hgt = CEIL - FLOOR
+            zc = FLOOR + hgt / 2
+            ylen = hd - WT - NY
+            solid(wallm, (nook * NX, NY + ylen / 2, zc), (0.12, ylen, hgt))                               # long wall
+            xo = hw - WT                                                                                  # outer wall face
+            dw = 0.86                                                                                     # doorway beside the outer wall
+            seg = xo - NX - dw
+            solid(wallm, (nook * (NX + seg / 2), NY, zc), (seg + 0.12, 0.12, hgt))
+            m.box(wallm, (nook * (xo - dw / 2), NY, FLOOR + 2.05 + (hgt - 2.05) / 2), (dw, 0.12, hgt - 2.05))
+            m.box("t_trim", (nook * (xo - dw), NY - 0.07, FLOOR + 1.03), (0.07, 0.03, 2.06))
+            m.box("t_trim", (nook * (xo - dw / 2), NY - 0.07, FLOOR + 2.09), (dw + 0.07, 0.03, 0.07))
+            if wains:
+                m.box(wains, (nook * (NX - 0.066), NY + ylen / 2, FLOOR + 0.5), (0.012, ylen, 1.0))
+                m.box("t_trim", (nook * (NX - 0.08), NY + ylen / 2, FLOOR + 1.0), (0.04, ylen, 0.05))
+                m.box(wains, (nook * (NX + seg / 2), NY - 0.066, FLOOR + 0.5), (seg + 0.12, 0.012, 1.0))
+            m.box("t_trim", (nook * (NX - 0.075), NY + ylen / 2, FLOOR + 0.07), (0.03, ylen, 0.14))
+            for k_, (cx_, cy_, cs_) in enumerate([(0.75, 3.2, 0.7), (0.72, 2.3, 0.55), (0.75, 3.2, 0.5)]):   # crates inside
+                zb = FLOOR + (cs_ / 2 if k_ < 2 else 0.7 + cs_ / 2)
+                solid("t_wood_old", (nook * (NX + cx_), cy_, zb), (cs_, cs_, cs_)) if k_ < 2 else \
+                    m.box("t_wood", (nook * (NX + cx_), cy_, zb), (cs_, cs_, cs_), rot=(0, 0, 0.3))
         if lay.get("back") == "split":
             # two shelf units with the back-room door between them, behind the shopkeeper
-            rows = shelf((-3.9, yb), (-0.8, yb), 1) + shelf((0.8, yb), (3.9, yb), 1)
+            rows = shelf((bx0, yb), (-0.8, yb), 1) + shelf((0.8, yb), (bx1, yb), 1)
             yw = hd - WT
             m.box("t_trim", (0, yw - 0.02, FLOOR + 1.04), (1.16, 0.04, 2.08))
             m.box("t_wood_old", (0, yw - 0.035, FLOOR + 1.0), (0.96, 0.04, 2.0))
             m.cyl("t_iron", (0.36, yw - 0.06, FLOOR + 1.0), 0.03, 0.05, sides=8, rot=Matrix.Rotation(math.pi / 2, 4, 'X'))
         else:
-            rows = shelf((-3.9, yb), (3.9, yb), 1)
+            rows = shelf((bx0, yb), (bx1, yb), 1)
         dressed = GOODS is not None and theme in shop_goods.THEMES
         if not dressed or shop_goods.wants_side_shelves(theme):     # tack, clothing, farrier hang goods on the walls
             side = lay.get("side", "long")
@@ -676,7 +704,25 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
                         m.box("t_wood_old", (sx * (hw - WT - 0.24), 0.2 + by, FLOOR + 0.21), (0.36, 0.06, 0.42))
                     continue
                 y0 = 0.3 if side == "short" else -2.2
+                if sx == nook:
+                    # along the stockroom wall, and (when the shelves run long) on the outer wall in front of it
+                    rows += shelf((sx * (NX - 0.26), NY + 0.35), (sx * (NX - 0.26), 3.6), sx)
+                    if side != "short":
+                        rows += shelf((sx * (hw - WT - 0.2), -2.2), (sx * (hw - WT - 0.2), NY - 0.75), sx)
+                    continue
                 rows += shelf((sx * (hw - WT - 0.2), y0), (sx * (hw - WT - 0.2), 3.6), sx)
+            sv = lay.get("stove", 0)
+            if sv and sv != nook:
+                # a cast-iron stove on a stone pad against the bare wall, its pipe up through the ceiling
+                px, py = sv * (hw - WT - 0.5), -1.5
+                m.box("t_stone", (px, py, FLOOR + 0.03), (0.9, 0.9, 0.06))
+                cols.append((px, py, FLOOR + 0.55, 0.56, 0.56, 1.1))
+                m.cyl("t_iron", (px, py, FLOOR + 0.18), 0.25, 0.62, sides=12)
+                m.cyl("t_iron", (px, py, FLOOR + 0.8), 0.27, 0.05, sides=12)
+                m.cyl("t_iron", (px, py, FLOOR + 0.85), 0.07, CEIL - FLOOR - 0.85, sides=8)
+                for lx_ in (-0.17, 0.17):
+                    for ly_ in (-0.17, 0.17):
+                        m.box("t_iron", (px + lx_, py + ly_, FLOOR + 0.12), (0.04, 0.04, 0.14))
         if dressed:
             # B511: what the shop really sells, from the shared goods library (one material, one atlas)
             LAST_GOODS = shop_goods.dress(GOODS, theme, rows, hw, hd, seed, cols, FLOOR, WT, CEIL).finish(name + "_Goods")

@@ -1402,7 +1402,21 @@ def make_layout(index, name, theme):
     if theme == "feed" and lay["floor"] == "t_floor_check":
         lay["floor"] = "t_wood_old"
     lay["x0"], lay["x1"], lay["ret"] = COUNTERS[lay["counter"]]
+    # Room shape (B602): some shops have a walled-off stockroom in a rear corner, so the shop floor is L-shaped.
+    # Not where the side walls carry the goods (tack, clothing, farrier). It goes on the side the counter leaves free.
+    lay["nook"] = 0
+    if SIDE_SHELVES.get(theme, True) and index % 5 in (2, 4):
+        lay["nook"] = 1 if lay["x0"] < -2.5 else -1 if lay["x1"] > 2.5 else (1 if r.random() < 0.5 else -1)
+        if lay["side"] == "one" and lay["one_side"] == lay["nook"]:
+            lay["side"] = "long"
+    # A cast-iron stove on a bare stretch of side wall, in the trades that would have one.
+    lay["stove"] = 0
+    if lay["side"] in ("one", "short") and SIDE_SHELVES.get(theme, True) and theme not in ("grocery", "bakery", "cafe", "diner", "vet"):
+        lay["stove"] = -lay["one_side"] if lay["side"] == "one" else lay["one_side"]
     return lay
+
+
+NOOK_X, NOOK_Y = 2.9, 0.9          # the stockroom corner: |x| > NOOK_X, y > NOOK_Y
 
 
 def set_layout(lay):
@@ -1576,9 +1590,12 @@ def extras(g, theme, hw, hd, fl, WT):
         x = s * (hw - WT)
         face = math.pi if s > 0 else 0.0
         bare = side == "one" and s != LAYOUT.get("one_side", 1)
+        nook = LAYOUT.get("nook", 0) == s
         spots = [(-1.5, 1.75, 0.62, 0.42), (0.3, 1.8, 0.5, 0.36), (2.0, 1.75, 0.62, 0.42)] if bare else \
                 [(-1.2, 1.75, 0.6, 0.4), (1.9, 2.5, 0.42, 0.28)] if side == "short" else [(-1.3, 2.5, 0.42, 0.28), (1.6, 2.5, 0.42, 0.28)]
         for k, (y, z, pw, ph_) in enumerate(spots):
+            if nook and y > 0.2:              # that stretch of wall is inside the stockroom
+                continue
             q = g.rnd.randrange(4)
             g.panel("paintings", ((q % 2) / 2, 1 - (q // 2 + 1) / 2, (q % 2 + 1) / 2, 1 - (q // 2) / 2), x, y, fl + z,
                     pw, ph_, face, frame="gold" if (k + s) % 2 else "rack_wood")
