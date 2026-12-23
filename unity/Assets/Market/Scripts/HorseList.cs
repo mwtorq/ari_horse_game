@@ -17,11 +17,14 @@ namespace Market
 
         static readonly string[] StatNames = { "Speed", "Jump", "Turn", "Obedience", "Calm" };
 
-        class Row { public string head, stats, tail; }
+        class Row { public RanchHorse horse; public string head, stats, tail, noSale; public int worth; }
 
         readonly List<Row> rows = new List<Row>();
         int page;
-        float listedAt = -10f;
+        float listedAt = -10f, saidUntil;
+        string said = "";
+        RanchHorse confirm;            // the horse whose Sell button was pressed once
+        RanchPlayer player;
         GUIStyle label, small, title, button;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -39,7 +42,17 @@ namespace Market
             p.gameObject.AddComponent<HorseList>();
         }
 
-        void Awake() { RanchPlayer.ExtraOver += Over; }
+        void Awake() { RanchPlayer.ExtraOver += Over; player = GetComponent<RanchPlayer>(); }
+
+        // A wild horse that was caught and then sold is still built into the scene: take it out again at the
+        // start (bought horses and foals are simply not brought back by their own scripts).
+        void Start()
+        {
+            int gone = 0;
+            foreach (var h in FindObjectsByType<RanchHorse>(FindObjectsSortMode.None))
+                if (h != null && h.wild && HorseLedger.Sold(h.gameObject.name)) { h.gameObject.SetActive(false); gone++; }
+            if (gone > 0) RanchHorse.Roster++;
+        }
         void OnDestroy() { RanchPlayer.ExtraOver -= Over; IsOpen = false; }
 
         bool Over(Vector2 gui) => IsOpen || (RanchHud.MenuOpen && RanchHud.MenuSlot(Slot).Contains(gui));
@@ -64,7 +77,8 @@ namespace Market
         {
             listedAt = Time.unscaledTime;
             rows.Clear();
-            foreach (var h in Owned())
+            var owned = Owned();
+            foreach (var h in owned)
             {
                 string breed = HorseMarket.BreedName(h);
                 string kind = string.IsNullOrEmpty(h.kind) ? "" : " " + h.kind;
@@ -75,11 +89,13 @@ namespace Market
                 string how = HorseLedger.How(h);
                 string since = how == "Yours from the start" ? how : how + " on day " + day;
                 if (paid > 0) since += " for " + paid + " coins";
+                int worth = HorseMarket.Worth(h);
                 rows.Add(new Row
                 {
+                    horse = h, worth = worth, noSale = HorseLedger.NoSale(h, player, owned.Count),
                     head = Cap(h.Needs.displayName) + "   (" + breed + kind + (HorseMarket.IsCommon(breed) || breed == "Horse" ? "" : ", rare breed") + ")",
                     stats = stats,
-                    tail = since + ".   Could sell for " + HorseMarket.Worth(h) + " coins.",
+                    tail = since + ".   Could sell for " + worth + " coins.",
                 });
             }
         }
@@ -103,7 +119,7 @@ namespace Market
             {
                 button.fontSize = Mathf.Max(12, RanchHud.FontBase / 38);
                 GUI.color = new Color(1f, 1f, 1f, 0.92f);
-                if (RanchHud.Button(RanchHud.MenuSlot(Slot), "Horses", button)) { RanchHud.MenuOpen = false; IsOpen = true; page = 0; Refresh(); }
+                if (RanchHud.Button(RanchHud.MenuSlot(Slot), "Horses", button)) { RanchHud.MenuOpen = false; IsOpen = true; page = 0; confirm = null; Refresh(); }
                 GUI.color = Color.white;
             }
             if (!IsOpen) return;
@@ -121,7 +137,8 @@ namespace Market
             y += u * 2.2f;
 
             // Each row is three lines on a wide screen; the words wrap on a narrow one, so rows are taller there.
-            float inner = p.width - pad * 2f, foot = u * 3.4f;
+            float sellW = Mathf.Max(u * 7f, p.width * 0.17f);
+            float inner = p.width - pad * 3f - sellW, foot = u * (Time.time < saidUntil ? 5.6f : 3.4f);
             float rowH = u * (RanchHud.Narrow ? 7.6f : 4.7f);
             int perPage = Mathf.Max(1, Mathf.FloorToInt((p.yMax - foot - y) / rowH));
             int pages = Mathf.Max(1, (rows.Count + perPage - 1) / perPage);
@@ -135,12 +152,39 @@ namespace Market
                 float statsH = small.CalcHeight(new GUIContent(r.stats), inner);
                 RanchHud.Label(new Rect(p.x + pad, y + headH, inner, statsH), r.stats, small);
                 RanchHud.Label(new Rect(p.x + pad, y + headH + statsH, inner, Mathf.Max(u * 1.3f, rowH - headH - statsH - u * 0.3f)), r.tail, small);
+                // Sell (B492): one press asks, the second sells. A horse that can't be sold says why.
+                float bx = p.xMax - pad - sellW, sh = Mathf.Min(u * 2.2f, rowH * 0.42f);
+                if (r.horse == null) { }
+                else if (r.noSale != null)
+                {
+                    small.alignment = TextAnchor.MiddleCenter;
+                    RanchHud.Label(new Rect(bx, y, sellW, rowH - u * 0.5f), r.noSale, small);
+                    small.alignment = TextAnchor.UpperLeft;
+                }
+                else if (confirm == r.horse)
+                {
+                    if (RanchHud.Button(new Rect(bx, y, sellW, sh), "Sell for " + r.worth, button))
+                    {
+                        said = HorseLedger.Sell(r.horse, player, rows.Count);
+                        saidUntil = Time.time + 6f;
+                        confirm = null;
+                        Refresh();
+                        break;
+                    }
+                    if (RanchHud.Button(new Rect(bx, y + sh + u * 0.25f, sellW, sh), "Keep", button)) confirm = null;
+                }
+                else if (RanchHud.Button(new Rect(bx, y + (rowH - u * 0.5f - sh) / 2f, sellW, sh), "Sell", button)) confirm = r.horse;
                 y += rowH;
                 GUI.color = new Color(1f, 1f, 1f, 0.18f);
-                GUI.DrawTexture(new Rect(p.x + pad, y - u * 0.25f, inner, 1f), Texture2D.whiteTexture);
+                GUI.DrawTexture(new Rect(p.x + pad, y - u * 0.25f, p.width - pad * 2f, 1f), Texture2D.whiteTexture);
                 GUI.color = Color.white;
             }
 
+            if (Time.time < saidUntil)
+            {
+                title.fontSize = u;
+                RanchHud.Label(new Rect(p.x + pad, p.yMax - u * 5.4f, p.width - pad * 2f, u * 2.2f), said, title);
+            }
             float by = p.yMax - u * 3f, bh = u * 2.4f, bw = p.width * 0.22f;
             if (pages > 1)
             {
