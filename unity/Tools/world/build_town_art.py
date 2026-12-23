@@ -29,7 +29,7 @@ UVS = {"t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_timbe
        "t_corr": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
        "t_siding_red": 1.2, "t_brick": 2.4, "t_roof_brown": 2.2, "t_roof_green": 2.2, "t_trim": 2.0, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
        "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_asphalt": 6.0, "c_pave": 4.0, "c_concrete": 4.0, "c_roof": 4.0,
-       "t_beachrock": 1.6, "t_driftwood": 1.4, "t_rope": 1.0,
+       "t_beachrock": 1.6, "t_hay": 0.9, "t_driftwood": 1.4, "t_rope": 1.0,
        "m_stone": 3.0, "m_shell": 2.5, "m_mosaic": 3.0, "m_kelp": 1.0, "m_coral": 1.0}
 
 
@@ -1709,6 +1709,59 @@ def beach_rock():
     return m.finish()
 
 
+def hay_stack():
+    """Square hay bales stacked by a farm shed (B406 haystacks): five on the ground, three on top, two strings each."""
+    m = Mesh("HayStack")
+    import random as _r
+    rnd = _r.Random(9)
+    for layer, n in ((0, 5), (1, 3)):
+        for k in range(n):
+            x = (k - (n - 1) / 2) * 0.95
+            y = rnd.uniform(-0.04, 0.04)
+            z = 0.21 + layer * 0.42
+            a = rnd.uniform(-0.06, 0.06)
+            m.box("t_hay", (x, y, z), (0.9, 0.46, 0.42), rot=(0, 0, a))
+            for sx in (-0.22, 0.22):
+                m.box("t_rope", (x + sx, y, z), (0.02, 0.475, 0.43), rot=(0, 0, a))
+    return m.finish()
+
+
+def camp_tent():
+    """A small A-frame canvas tent (B514): two sloped sheets on a ridge pole, closed ends with a door flap,
+    guy ropes to stakes. Door end faces -y."""
+    m = Mesh("CampTent")
+    L, W, H = 2.2, 1.8, 1.3
+    ang = math.atan2(W / 2, H)
+    sl = math.hypot(W / 2, H)
+    for s_ in (-1, 1):
+        m.box("t_canvas", (0, s_ * W / 4, H / 2), (L, 0.03, sl), rot=(s_ * ang, 0, 0))
+    for x_ in (-L / 2, L / 2):
+        m.prism("t_canvas", [(-W / 2 + 0.02, 0.0), (W / 2 - 0.02, 0.0), (0.0, H - 0.02)], 'x', x_ - 0.015, x_ + 0.015)
+    m.prism("c_dark", [(-0.35, 0.0), (0.35, 0.0), (0.0, 0.95)], 'x', -L / 2 - 0.03, -L / 2 - 0.016)
+    m.beam("t_wood", (-L / 2 - 0.15, 0, H + 0.02), (L / 2 + 0.15, 0, H + 0.02), 0.04)
+    for x_ in (-L / 2 - 0.12, L / 2 + 0.12):
+        m.beam("t_wood", (x_, 0, 0), (x_, 0, H + 0.08), 0.035)
+        m.beam("t_rope", (x_, 0, H + 0.04), (x_ + math.copysign(0.9, x_), 0, 0.02), 0.012)
+        m.beam("t_wood", (x_ + math.copysign(0.9, x_), 0, -0.05), (x_ + math.copysign(0.9, x_), 0, 0.12), 0.03)
+    m.box("t_wood_old", (0.2, -0.0, 0.03), (1.6, 0.7, 0.06))                    # bedroll inside
+    return soften(m.finish(), angle=30.0, recalc=True)
+
+
+def campfire():
+    """A ring of stones round crossed logs and glowing embers (B514)."""
+    import random as _r
+    rnd = _r.Random(5)
+    m = Mesh("Campfire")
+    for k in range(9):
+        a = 2 * math.pi * k / 9
+        m.box("t_beachrock", (math.cos(a) * 0.55, math.sin(a) * 0.55, 0.08), (0.24, 0.18, 0.17), rot=(rnd.uniform(-0.2, 0.2), 0, a + rnd.uniform(-0.3, 0.3)))
+    for k in range(4):
+        a = math.pi * k / 4
+        m.cyl("t_driftwood", (0, 0, 0.1), 0.05, 0.75, sides=7, rot=Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.radians(80), 4, 'Y') @ Matrix.Translation((0, 0, -0.37)))
+    m.cyl("g_ember", (0, 0, 0.02), 0.28, 0.06, sides=10, r1=0.2)
+    return m.finish()
+
+
 def driftwood():
     """A bleached log with two broken branch stubs, lying on the sand."""
     from mathutils import noise
@@ -1887,7 +1940,8 @@ def main():
                              ("BeachUmbrellaRed", lambda: beach_umbrella("BeachUmbrellaRed", "t_red"), False),
                              ("BeachUmbrellaBlue", lambda: beach_umbrella("BeachUmbrellaBlue", "t_blue"), False),
                              ("BeachChair", beach_chair, False), ("Driftwood", driftwood, True),
-                             ("BeachRock", beach_rock, True), ("DuneGrass", dune_grass, False)]:
+                             ("BeachRock", beach_rock, True), ("DuneGrass", dune_grass, False),
+                             ("CampTent", camp_tent, False), ("Campfire", campfire, False), ("HayStack", hay_stack, False)]:
         clear()
         ob = fn()
         if round_:

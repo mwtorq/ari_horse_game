@@ -112,6 +112,8 @@ namespace World.EditorTools
             { "g_gold", new Spec(null, null, C(0.80f, 0.62f, 0.18f), 0.6f, 0.8f) },
             { "g_leather", new Spec(null, null, C(0.30f, 0.17f, 0.09f), 0.3f) },
             { "g_black", new Spec(null, null, C(0.05f, 0.05f, 0.055f), 0.3f) },
+            { "t_hay", new Spec(RanchTex + "hay_diff.jpg", null, C(1.0f, 0.95f, 0.85f), 0.05f) },
+            { "g_ember", new Spec(null, null, C(1.0f, 0.42f, 0.08f), 0.2f, 0f, 2.2f) },
             { "c_dark", new Spec(null, null, C(0.012f, 0.012f, 0.014f), 0f) },
             { "rock_face", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", Color.white, 0.05f) },
             { "c_fac_brick", new Spec(Tex + "city_facade_brick.jpg", null, Color.white, 0.18f) },
@@ -212,6 +214,12 @@ namespace World.EditorTools
                 holder.gameObject.AddComponent<WorldInn>().inns = file.inns;
                 Debug.Log($"[World] homesteads with a bed for the night: {file.inns.Length}");
             }
+
+            // Camping wherever you are, far from the ranch (B514).
+            var campOut = holder.gameObject.AddComponent<WorldCamp>();
+            campOut.tentPrefab = PrefabFor("CampTent");
+            campOut.firePrefab = PrefabFor("Campfire");
+            Debug.Log($"[World] camping: tent {(campOut.tentPrefab != null ? "ok" : "missing")}, fire {(campOut.firePrefab != null ? "ok" : "missing")}");
 
             // Who is out in town and in the city follows the clock (B290).
             foreach (var mp in file.mapPlaces ?? new WorldMap.Place[0])
