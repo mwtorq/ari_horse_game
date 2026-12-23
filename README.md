@@ -364,28 +364,26 @@ The full design checklist is [`docs/game-design-42.md`](docs/game-design-42.md),
 | [`unity/THIRD_PARTY_NOTICES.md`](unity/THIRD_PARTY_NOTICES.md) | License of every asset in the game |
 | [`docs/`](docs/) | Build handoff, request backlog, 42-point design, preferences, world map guide |
 | `concept-art-gallery/`, `media/` | Concept art the game is judged against |
-| `.github/workflows/` | The iOS build (`unity-ios.yml`), the Android build (`unity-android.yml`), the README check |
+| `.github/workflows/` | One build workflow (`build.yml`) with the README check, the iOS build and the Android build as parallel jobs |
 | `HorseGame/` | **Legacy** Swift/SceneKit app (old bundle ID `com.timberwilde.horse_game`). Kept for reference. |
 | `web-3d-game/` | **Legacy** Three.js prototype. Reference only; never published. |
 | `accounts-api/` | Scaffold for cross-device accounts and cloud saves (not yet wired to the Unity game) |
 
 ## How builds work
 
-The workflow [`.github/workflows/unity-ios.yml`](.github/workflows/unity-ios.yml) runs on pushes that touch `unity/**`:
+One workflow, [`.github/workflows/build.yml`](.github/workflows/build.yml) ("A Horse Chapter build"), runs on every push and every PR into `ongoing` or `main`. Its jobs run side by side, and each shows as its own check:
 
-1. **Unity export (Linux):** game-ci generates the scene, renders CI stills (pushed to the `ci-screenshots` branch, which keeps only the latest run's) and exports the iOS Xcode project.
-2. **Unsigned IPA (macOS):** archives the Xcode project with signing off and packages the SideStore IPA.
-3. **Publish:** builds of `ongoing` replace the IPA on `unity-dev-latest`; the release title lists the PRs in the build.
+1. **README check** (seconds, Linux): fails a PR into `ongoing` or `main` that changes the game (`unity/Assets/**`) without changing `README.md`, unless the PR description says `[no readme]` (for changes a player can't see, such as build hooks or test stills). It runs on each PR, again on the merge into `ongoing` or `main` (which also catches PRs whose last commit said `[skip ci]`), and by hand for one PR number.
+2. **iOS:** the Linux export generates the scene, renders CI stills (pushed to the `ci-screenshots` branch, which keeps only the latest run's) and exports the Xcode project; then the macOS job archives it unsigned and packages the SideStore IPA.
+3. **Android** (Linux only): generates the same scene and packs an APK (package `com.timberwilde.ahorsechapter`), signed with one key that CI derives from the Unity license secret, so it is the same in every build and is stored nowhere.
+
+The iOS and Android jobs run only when a push changes `unity/**` (or the workflow itself). Builds of `ongoing` put the IPA (`AHorseChapter-dev-unsigned.ipa`) and the APK (`AHorseChapter-dev.apk`) on `unity-dev-latest`; the release title lists the PRs in the build.
 
 There are two kinds of run:
-- **Check builds** (pushes to feature branches): Linux only, to compile, export and render stills; no IPA. About 20 minutes with all stills. Add `[ipa]` to the head commit only when a preview IPA (`unity-dev-preview`) is really needed.
-- **Download builds** (`ongoing`): always make the IPA and render no stills. About 24 to 31 minutes (for example run [51378984628](https://github.com/mwtorq/ari_horse_game/actions/runs/51378984628), 24 minutes).
+- **Check builds** (pushes to feature branches): Linux only, to compile, export and render stills; no IPA and no APK. About 20 minutes with all stills. Add `[ipa]` or `[apk]` to the head commit only when a preview IPA or APK (`unity-dev-preview`) is really needed.
+- **Download builds** (`ongoing`): always make the IPA and the APK and render no stills. About 24 to 31 minutes for the IPA (for example run [51378984628](https://github.com/mwtorq/ari_horse_game/actions/runs/51378984628), 24 minutes) and about 35 minutes for the APK.
 
-Commit tags pick the stills: `[shots: breed,people]` renders only stills whose file names start with those prefixes, and `[no shots]` renders none. Hand-started runs take `ipa` and `shots` inputs. A new push does not cancel a running build; it waits, and only the newest waiting push builds. The runs need the repository secrets `UNITY_LICENSE`, `UNITY_EMAIL` and `UNITY_PASSWORD`.
-
-The **Android build** ([`.github/workflows/unity-android.yml`](.github/workflows/unity-android.yml)) runs beside the iOS one on Linux only: it generates the same scene and packs an APK (package `com.timberwilde.ahorsechapter`). Builds of `ongoing` always make it and add it to `unity-dev-latest` as `AHorseChapter-dev.apk`; feature branches make it only when the head commit says `[apk]` (it goes to `unity-dev-preview`). The APK is signed with one key that CI derives from the Unity license secret, so it is the same in every build and is stored nowhere.
-
-The **README check** ([`.github/workflows/readme-check.yml`](.github/workflows/readme-check.yml)) runs in seconds on Linux. It fails a PR into `ongoing` or `main` that changes the game (`unity/Assets/**`) without changing `README.md`, unless the PR description says `[no readme]` (for changes a player can't see, such as build hooks or test stills). It runs on each PR, again on the merge into `ongoing` or `main` (which also catches PRs whose last commit said `[skip ci]`), and by hand for one PR number.
+Commit tags pick the stills: `[shots: breed,people]` renders only stills whose file names start with those prefixes, and `[no shots]` renders none. Hand-started runs take `unity`, `ipa`, `apk`, `shots` and `pr` inputs. A new push does not cancel a running build; each Unity job waits, and only the newest waiting push builds. The runs need the repository secrets `UNITY_LICENSE`, `UNITY_EMAIL` and `UNITY_PASSWORD`.
 
 Rules for CI (from [`CLAUDE.md`](CLAUDE.md)): one IPA run at a time, put `[skip ci]` on work-in-progress and docs-only commits, and build only the SideStore IPA unless asked otherwise. The older [`build-ios-ipa.yml`](.github/workflows/build-ios-ipa.yml) builds the legacy SceneKit app.
 
