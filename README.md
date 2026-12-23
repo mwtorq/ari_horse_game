@@ -96,6 +96,7 @@ Somewhere in the northwest a cave runs from the forest toward the sea. At the ba
 ### The world
 The world is a large, continuous mainland about 4.8 miles across, laid out from the user's own map, with no labels on the land. Your ranch sits near the middle. Close by are a small American country town and four neighbor farms (Heather's, Arianna's, Liz's and Willow), with the show grounds (all four venues side by side) and a beach a short ride away. Forests and a darker pine forest lie between them. Farther out:
 - a big **city** filling the northeast corner, about 1.3 square miles of blocks with towers downtown and lower streets farther out, small parks, Central Park with its fountain, the City Hall clock tower, the City Arena show ring and Old Town, plus a Main Street of shops, a market square, the City Horse Market and the Grand Hotel, with a gem mine just outside it
+  - *In progress:* many more city landmarks. Twelve building models are built and wait to be placed: a post office, the City Bank, a department store, the aquarium, a TV tower, the Liberty Tower skyscraper, a concert hall, an observatory, a parking garage, the City Wheel, a sports center and the City Zoo
 - **desert** dunes and a desert village to the southwest
 - snowy **tundra** and a winter village to the southeast
 - the sea, the cave and the hidden underwater city to the northwest
