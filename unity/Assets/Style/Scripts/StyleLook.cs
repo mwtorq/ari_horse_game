@@ -92,6 +92,30 @@ namespace Style
         static readonly int Cutoff = Shader.PropertyToID("_Cutoff");
         static readonly int LeafFlat = Shader.PropertyToID("_Flat"), LeafPuff = Shader.PropertyToID("_Puff");
         static Shader leafShader;
+        // Opaque scenery, horses and people take the style's own surface shader (Resources/Style/Toon.shader, B449):
+        // banded light, cool tinted shade, a rim of light and one drawn highlight. Glass, lamps and other glowing
+        // or see-through materials stay on URP Lit.
+        static Shader toonShader;
+        static bool toonLooked;
+        static readonly int ToonRim = Shader.PropertyToID("_Rim"), ToonSheen = Shader.PropertyToID("_Sheen");
+        const float SceneryRim = 0.14f, ScenerySheen = 0.35f, BodyRim = 0.5f, BodySheen = 0.9f;
+
+        /// <summary>Puts the stylized surface shader on an opaque Lit material; false when it has to stay on Lit.</summary>
+        static bool Toon(Material m, MatKeep keep, bool body)
+        {
+            if (!toonLooked) { toonShader = Resources.Load<Shader>("Style/Toon"); toonLooked = true; }
+            if (toonShader == null || !toonShader.isSupported) return false;
+            if (m.IsKeywordEnabled("_SURFACE_TYPE_TRANSPARENT") || m.IsKeywordEnabled("_EMISSION")) return false;
+            if (m.HasProperty("_Surface") && m.GetFloat("_Surface") > 0.5f) return false;
+            keep.shader = m.shader;
+            keep.queue = m.renderQueue;
+            keep.cutoff = m.HasProperty(Cutoff) ? m.GetFloat(Cutoff) : 0.5f;
+            m.shader = toonShader;
+            m.renderQueue = keep.queue;
+            m.SetFloat(ToonRim, body ? BodyRim : SceneryRim);
+            m.SetFloat(ToonSheen, body ? BodySheen : ScenerySheen);
+            return true;
+        }
         static bool leafLooked;
 
         static bool IsLeaf(string n)
@@ -228,7 +252,7 @@ namespace Style
                 if (kv.Value.hasSmooth) kv.Key.SetFloat(Smoothness, kv.Value.smooth);
                 if (kv.Value.paintedMap != null && kv.Key.GetTexture(BaseMap) == kv.Value.paintedMap) kv.Key.SetTexture(BaseMap, kv.Value.map);
                 if (kv.Value.tinted) kv.Key.SetColor(BaseColor, kv.Value.color);
-                if (kv.Value.shader != null && kv.Key.shader == leafShader)
+                if (kv.Value.shader != null && (kv.Key.shader == leafShader || kv.Key.shader == toonShader))
                 {
                     kv.Key.shader = kv.Value.shader;
                     kv.Key.renderQueue = kv.Value.queue;
@@ -435,6 +459,7 @@ namespace Style
                     var body = new MatKeep { hasBump = m.HasProperty(BumpScale), hasSmooth = m.HasProperty(Smoothness) };
                     if (body.hasBump) { body.bump = m.GetFloat(BumpScale); m.SetFloat(BumpScale, body.bump * BodyBumpGain); }
                     if (body.hasSmooth) { body.smooth = m.GetFloat(Smoothness); m.SetFloat(Smoothness, body.smooth * BodySmoothGain); }
+                    Toon(m, body, true);
                     mats[m] = body;
                     continue;
                 }
@@ -499,6 +524,7 @@ namespace Style
                     // the strong gain only suits the evenly shaded core; under URP Lit it stays a deep green
                     m.SetColor(BaseColor, keep.color * (keep.shader != null ? CoreGain : new Color(1.5f, 1.9f, 1.4f, 1f)));
                 }
+                if (keep.shader == null) Toon(m, keep, false);          // everything that did not get the leaf shader
                 mats[m] = keep;
             }
             bool ground = false;
