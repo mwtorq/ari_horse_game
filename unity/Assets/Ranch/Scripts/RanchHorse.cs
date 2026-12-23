@@ -396,6 +396,7 @@ namespace Ranch
 
         void Start()
         {
+            if (GetComponent<RanchHoofIK>() == null) gameObject.AddComponent<RanchHoofIK>();     // hooves on hills (B518)
             body = GetComponent<CharacterController>();
             body.minMoveDistance = 0f;   // the default drops moves under a millimeter, which is every first step
             animator = GetComponentInChildren<Animator>();

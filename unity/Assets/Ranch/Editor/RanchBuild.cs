@@ -112,6 +112,56 @@ namespace Ranch.EditorTools
             Render(cam, outPath, width, height);
         }
 
+        static void SlopeShots(Camera cam, string dir)
+        {
+            Ranch.RanchHorse h = null;
+            foreach (var hh in UnityEngine.Object.FindObjectsByType<Ranch.RanchHorse>(FindObjectsSortMode.None))
+                if (hh.model != null && hh.model.GetComponentInChildren<SkinnedMeshRenderer>() != null) { h = hh; break; }
+            if (h == null) return;
+            Transform ht = h.transform;
+            Vector3 keepPos = ht.position;
+            Quaternion keepRot = ht.rotation, keepModel = h.model.localRotation;
+            var bones = h.model.GetComponentsInChildren<Transform>(true);
+            var rest = new Quaternion[bones.Length];
+            for (int i = 0; i < bones.Length; i++) rest[i] = bones[i].localRotation;
+            Vector3 spot = keepPos + Vector3.up * 60f;
+            ht.SetPositionAndRotation(spot, Quaternion.Euler(0f, 0f, 0f));
+            var ramp = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            ramp.name = "Slope still ramp";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>("Assets/Ranch/Generated/Materials/porch_wood.mat");
+            if (mat != null) ramp.GetComponent<Renderer>().sharedMaterial = mat;
+            ramp.transform.localScale = new Vector3(8f, 0.3f, 8f);
+            try
+            {
+                foreach (var (label, roll, pitch) in new[] { ("across", 22f, 0f), ("up", 0f, -16f) })
+                {
+                    // The ramp's top face passes through the horse's feet; the body tilts with an up-slope as in play.
+                    ramp.transform.rotation = Quaternion.Euler(-pitch, 0f, roll);
+                    ramp.transform.position = spot - ramp.transform.up * 0.15f;
+                    h.model.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+                    for (int i = 0; i < bones.Length; i++) bones[i].localRotation = rest[i];
+                    Physics.SyncTransforms();
+                    cam.fieldOfView = 40f;
+                    Vector3 eye = label == "across" ? spot + Vector3.forward * 4.2f + Vector3.up * 0.7f : spot + Vector3.right * 4.6f + Vector3.up * 0.8f;
+                    cam.transform.position = eye;
+                    cam.transform.LookAt(spot + Vector3.up * 0.55f);
+                    Render(cam, Path.Combine(dir, $"ranch-slope-{label}-before.png"), 1280, 720);
+                    if (!Ranch.RanchHoofIK.PoseNow(h.gameObject)) { Debug.LogWarning("[Ranch] slope stills: no legs found"); break; }
+                    Render(cam, Path.Combine(dir, $"ranch-slope-{label}-after.png"), 1280, 720);
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(ramp);
+                var ik = h.GetComponent<Ranch.RanchHoofIK>();
+                if (ik != null) UnityEngine.Object.DestroyImmediate(ik);
+                for (int i = 0; i < bones.Length; i++) bones[i].localRotation = rest[i];
+                h.model.localRotation = keepModel;
+                ht.SetPositionAndRotation(keepPos, keepRot);
+                Physics.SyncTransforms();
+            }
+        }
+
         static void Render(Camera cam, string outPath, int width, int height)
         {
             if (!global::Ranch.EditorTools.ShotFilter.Want(outPath)) return;   // only the stills this build asks for (B610)
@@ -409,6 +459,10 @@ namespace Ranch.EditorTools
                 ct.localPosition = catPos;
                 ct.localRotation = catRot;
             }
+            // Hooves on a slope (B518): a horse stands on a test ramp high above the ranch, across the slope and up
+            // it, before and after the hoof IK. The ramp is only for these stills.
+            try { SlopeShots(cam, dir); }
+            catch (Exception e) { Debug.LogWarning("[Ranch] slope stills skipped: " + e.Message); }
             // The care stations at the back of the barn aisle: trough, pump and the hay bales.
             if (barnGo != null && UnityEngine.Object.FindFirstObjectByType<Ranch.RanchStation>() != null)
             {
