@@ -254,6 +254,7 @@ namespace Backlog
             // wide from behind and above; the tips curl up.
             var fluke = Part("MerFluke", FlukeMesh(0.78f * k, 0.98f * k), Mat(baseMat, FinTexture(), fin, 0.55f));
             Fix(fluke, bones[dock], dockW, Matrix4x4.TRS(dockP, Quaternion.LookRotation(along, Vector3.Cross(along, h.transform.right).normalized), Vector3.one));
+            if (Application.isPlaying) fluke.gameObject.AddComponent<MerFlukeSway>().body = h.transform;   // beats as it moves
         }
 
         /// <summary>A longer, flowing sea mane than the Arabian it is copied from (Dec 23). Before the copy wakes up,
