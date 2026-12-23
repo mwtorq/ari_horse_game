@@ -138,8 +138,8 @@ namespace Ranch.EditorTools
                     // The ramp's top face passes through the horse's feet; the body tilts with an up-slope as in play.
                     ramp.transform.rotation = Quaternion.Euler(pitch, 0f, roll);          // negative pitch: the front is higher
                     ramp.transform.position = spot - ramp.transform.up * 0.15f;
-                    h.model.localRotation = Quaternion.Euler(pitch, 0f, 0f);
                     for (int i = 0; i < bones.Length; i++) bones[i].localRotation = rest[i];
+                    h.model.localRotation = Quaternion.Euler(pitch, 0f, 0f);      // after the reset (the list holds the model too)
                     Physics.SyncTransforms();
                     cam.fieldOfView = 40f;
                     Vector3 eye = label == "across" ? spot + Vector3.forward * 4.2f + Vector3.up * 0.7f : spot + Vector3.right * 4.6f + Vector3.up * 0.8f;
