@@ -297,9 +297,36 @@ def season_ground(assets, out_dir):
     return made
 
 
+# City building fronts (wall with windows in one picture): painted like the rest, then lifted to the lighter,
+# friendlier wall colors and clear blue glass of a drawn city. (gain, saturation) per front.
+FACADES = {
+    "city_facade_brick.jpg": ((1.10, 1.04, 1.00), 1.10),
+    "city_facade_concrete.jpg": ((1.36, 1.30, 1.16), 1.25),      # warm cream
+    "city_facade_tile.jpg": ((1.42, 1.32, 1.18), 1.30),          # soft sand
+    "city_facade_glass.jpg": ((1.30, 1.62, 1.86), 1.15),         # clear sky-blue glass
+}
+
+
+def city_facades(assets, out_dir):
+    made = []
+    for name, (gain, sat) in FACADES.items():
+        src = os.path.join(assets, "World/Art/Textures/Town", name)
+        if not os.path.exists(src):
+            print("missing", src)
+            continue
+        dst = rich(src, out_dir, 1, 130, 1.15, 1.10)
+        a = np.asarray(Image.open(dst).convert("RGB"), np.float32) * np.array(gain, np.float32)
+        gray = a.mean(axis=2, keepdims=True)
+        a = gray + (a - gray) * sat
+        Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGB").save(dst, quality=92)
+        made.append(dst)
+    return made
+
+
 if __name__ == "__main__":
     assets, out_dir = sys.argv[-2], sys.argv[-1]
     for rel, r, sharpen, sat, contrast in JOBS:
         src = os.path.join(assets, rel)
         print("made ->", rich(src, out_dir, r, sharpen, sat, contrast) if os.path.exists(src) else "missing " + src)
     print("made ->", season_ground(assets, out_dir))
+    print("made ->", city_facades(assets, out_dir))
