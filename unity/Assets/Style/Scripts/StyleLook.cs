@@ -354,14 +354,19 @@ namespace Style
 
             if (!openAir) return;
             if (sun == null) sun = RenderSettings.sun;
+            // Night, as drawn games show it: readable blue moonlight rather than near black. The day clock turns
+            // the light blue for the moon, so its color says how far into the night it is.
+            float night = 0f;
             if (sun != null)
             {
-                sun.color = sunColor.Put(sunColor.Take(sun.color) * SunTint);
-                sun.intensity = sunPower.Put(F(sunPower.Take(F(sun.intensity)).r * SunGain)).r;
+                Color raw = sunColor.Take(sun.color);
+                night = Mathf.Clamp01((raw.b - raw.r) / Mathf.Max(raw.b, 1e-3f) * 3f);
+                sun.color = sunColor.Put(raw * SunTint);
+                sun.intensity = sunPower.Put(F(sunPower.Take(F(sun.intensity)).r * SunGain * (1f + 0.7f * night))).r;
                 sun.shadowStrength = sunShadow.Put(F(sunShadow.Take(F(sun.shadowStrength)).r * ShadowGain)).r;
             }
-            RenderSettings.ambientSkyColor = ambSky.Put(ambSky.Take(RenderSettings.ambientSkyColor) * SkyFill);
-            RenderSettings.ambientEquatorColor = ambSide.Put(ambSide.Take(RenderSettings.ambientEquatorColor) * SideFill);
+            RenderSettings.ambientSkyColor = ambSky.Put(ambSky.Take(RenderSettings.ambientSkyColor) * SkyFill + NightFill * night);
+            RenderSettings.ambientEquatorColor = ambSide.Put(ambSide.Take(RenderSettings.ambientEquatorColor) * SideFill + NightFill * (0.8f * night));
             RenderSettings.ambientGroundColor = ambGround.Put(ambGround.Take(RenderSettings.ambientGroundColor) * GroundFill);
             RenderSettings.fogColor = fogColor.Put(fogColor.Take(RenderSettings.fogColor) * HazeTint);
             RenderSettings.fogStartDistance = fogStart.Put(F(fogStart.Take(F(RenderSettings.fogStartDistance)).r * HazeStart)).r;
@@ -614,6 +619,7 @@ namespace Style
             if (!on) grassWas.Clear();
         }
 
+        static readonly Color NightFill = new Color(0.05f, 0.075f, 0.15f, 0f);
         const float GrassTall = 1.35f, GrassWide = 1.1f;
         static bool grassTall;
         static readonly Dictionary<TerrainData, DetailPrototype[]> grassWas = new Dictionary<TerrainData, DetailPrototype[]>();
