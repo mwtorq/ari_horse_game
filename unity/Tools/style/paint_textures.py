@@ -264,8 +264,40 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
     return finish(a, target, alpha, os.path.join(out_dir, name))
 
 
+# Fall and winter ground (the seasons swap these in): painted the same way, in golden and straw tones, and saved
+# as RGBA with a low alpha. The terrain shader reads a ground texture's alpha as shine, and a JPG has none of its
+# own, which on a device left the fall and winter ground mirroring the sky to white.
+SEASON_GROUND = {
+    "ranch_grass_fall": (186, 176, 96), "ranch_dry_fall": (190, 176, 100), "world_grass_fall": (190, 180, 96),
+    "world_meadow_fall": (184, 178, 98), "world_forest_fall": (104, 84, 50),
+    "ranch_grass_winter": (188, 170, 116), "ranch_dry_winter": (190, 170, 118), "world_grass_winter": (192, 174, 120),
+    "world_meadow_winter": (186, 170, 116), "world_forest_winter": (98, 82, 58),
+}
+SEASON_SHINE = 13          # the same low alpha as the summer ground
+
+
+def season_ground(assets, out_dir):
+    made = []
+    for stem, tone in SEASON_GROUND.items():
+        src = os.path.join(assets, "Rider/Resources/Seasons", stem + ".jpg")
+        if not os.path.exists(src):
+            print("missing", src)
+            continue
+        rgb = Image.open(src).convert("RGB")
+        rgb = rgb.filter(ImageFilter.MedianFilter(3)).filter(ImageFilter.UnsharpMask(radius=1.6, percent=120, threshold=1))
+        a = np.asarray(wrapped(rgb, 48, lambda im: painted(im, 14, 0.30)), np.float32)
+        mean = a.reshape(-1, 3).mean(0)
+        a = np.clip(mean + (a - mean) * 0.7 + (np.array(tone, np.float32) - mean), 0, 255).astype(np.uint8)
+        out = np.dstack([a, np.full(a.shape[:2], SEASON_SHINE, np.uint8)])
+        dst = os.path.join(out_dir, stem + ".png")
+        Image.fromarray(out, "RGBA").save(dst)
+        made.append(dst)
+    return made
+
+
 if __name__ == "__main__":
     assets, out_dir = sys.argv[-2], sys.argv[-1]
     for rel, r, sharpen, sat, contrast in JOBS:
         src = os.path.join(assets, rel)
         print("made ->", rich(src, out_dir, r, sharpen, sat, contrast) if os.path.exists(src) else "missing " + src)
+    print("made ->", season_ground(assets, out_dir))
