@@ -253,7 +253,7 @@ namespace Vehicles
                 Vector3 behind = Quaternion.Euler(0f, camYawSmooth, 0f) * -fwd;
                 Vector3 cp = transform.position + behind * back + Vector3.up * high;
                 cp.y = Mathf.Max(cp.y, Ground(cp) + 1.2f);
-                // Buildings, walls, hills and tree crowns never come between the camera and the truck (B546).
+                // Buildings, walls, hills and tree crowns never come between the camera and the truck (B561).
                 Vector3 roof = transform.position + Vector3.up * 1.8f;
                 Vector3 off = cp - roof;
                 float far = off.magnitude;

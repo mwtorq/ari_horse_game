@@ -9,7 +9,7 @@ using UnityEngine;
 namespace CameraView.EditorTools
 {
     /// <summary>
-    /// CI stills for the camera work (B545-B547), before and after from the same spot:
+    /// CI stills for the camera work (B560-B562), before and after from the same spot:
     ///   view-barn-wall-before/after.png: riding along the barn with the view swung toward the wall.
     ///   view-tree-before/after.png:      riding out from under the big yard tree.
     ///   view-barn-aisle-before/after.png: riding in the barn aisle, view swung toward the stalls.

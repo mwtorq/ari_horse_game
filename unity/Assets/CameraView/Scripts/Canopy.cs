@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 namespace CameraView
 {
     /// <summary>
-    /// Where the leafy part of each tree is, so the camera can keep out of branches (B546). Trees only have a
+    /// Where the leafy part of each tree is, so the camera can keep out of branches (B561). Trees only have a
     /// trunk collider (the horse rides under the crowns), so a ray never sees the leaves: this keeps a rough
     /// shape for each crown instead. Broadleaf crowns are upright cylinders from the lowest branches to the top,
     /// pines are cones. The sizes were measured from the tree models in Blender (Dec 23, 2026).

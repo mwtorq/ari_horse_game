@@ -4,10 +4,10 @@ namespace CameraView
 {
     /// <summary>
     /// Places a follow camera (riding, the truck) so it never looks through a wall, a building, a hill or a tree
-    /// crown (B545, B546). Each frame it tries the wanted spot and a few spots around it (higher, lower, swung to
+    /// crown (B560, B561). Each frame it tries the wanted spot and a few spots around it (higher, lower, swung to
     /// either side), scores how much of each sight line is clear, and eases toward the best one. Behind a fence it
     /// rises to look over it, at a corner it swings round, under trees it drops below the branches, and in a tight
-    /// room it comes in close and the view widens a little (B547). It never lags into a wall: when something comes
+    /// room it comes in close and the view widens a little (B562). It never lags into a wall: when something comes
     /// between, the camera comes in that same frame, and it only eases back out once the way is clear.
     /// </summary>
     public class ViewSolver
@@ -100,7 +100,7 @@ namespace CameraView
     }
 
     /// <summary>
-    /// Widens the main camera's view in tight spaces (B547). Other scripts (the opening, the creator) set the field
+    /// Widens the main camera's view in tight spaces (B562). Other scripts (the opening, the creator) set the field
     /// of view outright: a value that is not the one written here last becomes the new base, so this only ever adds.
     /// Also keeps at least a 62 degree wide view across the screen, so a 4:3 iPad does not feel like a tunnel.
     /// </summary>

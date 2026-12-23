@@ -254,7 +254,7 @@ namespace Ranch
                 lp.y = baseEye + Mathf.Sin(bobPhase) * 0.022f * bobAmount;
                 view.localPosition = lp;
             }
-            // In a stall, an aisle or a small room the view widens a little, so it is easy to see where to go (B547).
+            // In a stall, an aisle or a small room the view widens a little, so it is easy to see where to go (B562).
             if (view != null && hasMoved)
             {
                 if (viewCam == null) viewCam = view.GetComponent<Camera>();
@@ -488,7 +488,7 @@ namespace Ranch
             if (camFocusFresh) { camFocus = focus; camVelocity = Vector3.zero; camFocusFresh = false; viewSolver.Reset(); }
             camFocus = Vector3.SmoothDamp(camFocus, focus, ref camVelocity, 0.08f);
             float dist = rideDistance + mount.Speed * 0.12f;
-            // Walls, buildings, hills and tree crowns never come between the camera and the rider (B545-B547).
+            // Walls, buildings, hills and tree crowns never come between the camera and the rider (B560-B562).
             view.position = viewSolver.Solve(camFocus, mount.transform.eulerAngles.y + rideYaw, ridePitch, dist, mount.transform, transform, dt);
             view.rotation = Quaternion.LookRotation(camFocus - view.position, Vector3.up);
             CameraView.ViewComfort.Apply(viewCam != null ? viewCam : (viewCam = view.GetComponent<Camera>()), viewSolver.FovAdd, dt);
