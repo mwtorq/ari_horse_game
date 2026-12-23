@@ -716,7 +716,8 @@ namespace World.EditorTools
             var cam = ShotCamera(68f, 200f);
             try
             {
-                foreach (var who in new[] { "Gary", "Mary", "Frank", "Ray", "Mark", "Gus", "Bea", "Jade", "Ida", "Greta", "Diego", "Leo", "Owen", "Nora" })
+                foreach (var who in new[] { "Gary", "Mary", "Frank", "Ray", "Mark", "Gus", "Bea", "Jade", "Ida", "Greta", "Diego", "Leo", "Owen", "Nora",
+                                           "Hank", "Hazel", "Dot", "Amos", "Pearl" })
                 {
                     var door = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
                         .FirstOrDefault(t => t.name.StartsWith("ShopDoor " + who));
@@ -735,6 +736,22 @@ namespace World.EditorTools
                         cam.transform.position = pb;
                         cam.transform.rotation = Quaternion.LookRotation(qb - pb);
                         Render(cam, Path.Combine(dir, "world-shop-back-" + who.ToLowerInvariant() + ".png"), 1600, 900);
+                    }
+                    if (who == "Gary" || who == "Mary" || who == "Bea" || who == "Nora" || who == "Hank" || who == "Hazel" || who == "Dot")
+                    {
+                        // B511: what a shopper sees up close, at eye height: the back shelves over the counter, and a
+                        // display table with the side wall behind it
+                        var right = Vector3.Cross(Vector3.up, fwd).normalized;
+                        var pc = center + fwd * 0.2f + right * 1.1f + Vector3.up * (0.18f + 1.6f);
+                        var qc = center - fwd * 4.6f + right * 1.9f + Vector3.up * (0.18f + 1.3f);
+                        cam.transform.position = pc;
+                        cam.transform.rotation = Quaternion.LookRotation(qc - pc);
+                        Render(cam, Path.Combine(dir, "world-shop-close-" + who.ToLowerInvariant() + "-shelves.png"), 1600, 900);
+                        var pt = center + fwd * 2.4f - right * 0.3f + Vector3.up * (0.18f + 1.6f);
+                        var qt = center + fwd * 0.4f + right * 3.2f + Vector3.up * (0.18f + 0.85f);
+                        cam.transform.position = pt;
+                        cam.transform.rotation = Quaternion.LookRotation(qt - pt);
+                        Render(cam, Path.Combine(dir, "world-shop-close-" + who.ToLowerInvariant() + "-table.png"), 1600, 900);
                     }
                     if (who == "Gary" || who == "Bea" || who == "Frank" || who == "Gus")
                     {
