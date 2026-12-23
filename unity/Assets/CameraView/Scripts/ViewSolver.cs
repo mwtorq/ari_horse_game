@@ -52,9 +52,11 @@ namespace CameraView
                     Vector3 dir = Quaternion.Euler(p, yaw + dy, 0f) * Vector3.back;
                     float clear = Clear(focus, dir, want, ignoreA, ignoreB);
                     float leaves = Canopy.Blocked(focus, dir, clear);
+                    float edges = NearSolid(focus + dir * clear, -dir, ignoreA, ignoreB);
                     float score = (1f - clear / want) * 4f        // a short view: the camera would be pushed in
                                   + (clear < shortest ? 3f : 0f)      // so close the rider would fill the screen
                                   + leaves * 2.6f                     // branches in the way
+                                  + edges * 0.9f                      // a post or wall edge right by the lens
                                   + Mathf.Abs(dy) / 90f * 1.3f        // keep behind the rider where possible
                                   + Mathf.Abs(p - pitch) / 40f * 0.7f
                                   + (Mathf.Abs(dy - targetYaw) + Mathf.Abs(p - pitch - targetPitch)) / 120f * 0.5f; // stay put
@@ -80,6 +82,37 @@ namespace CameraView
             float tight = Mathf.InverseLerp(want * 0.75f, shortest, dist);
             fovAdd = Mathf.Lerp(fovAdd, tight * 12f, 1f - Mathf.Exp(-3f * dt));
             return focus + d * dist;
+        }
+
+        static readonly RaycastHit[] edgeHits = new RaycastHit[12];
+
+        /// <summary>How many of three short rays from the camera into the edges of its view (ahead-left,
+        /// ahead-right, ahead-up, 1.6 m) hit something solid: a post or a wall corner there fills a side of the
+        /// frame even when the rider is in clear view (the barn-wall still, run 51287357111).</summary>
+        public static float NearSolid(Vector3 cam, Vector3 ahead, Transform ignoreA, Transform ignoreB)
+        {
+            Vector3 side = Vector3.Cross(Vector3.up, ahead);
+            side = side.sqrMagnitude > 0.001f ? side.normalized : Vector3.right;
+            float n = 0f;
+            n += RayHits(cam, (ahead + side * 0.75f).normalized, 1.6f, ignoreA, ignoreB) ? 1f : 0f;
+            n += RayHits(cam, (ahead - side * 0.75f).normalized, 1.6f, ignoreA, ignoreB) ? 1f : 0f;
+            n += RayHits(cam, (ahead + Vector3.up * 0.45f).normalized, 1.6f, ignoreA, ignoreB) ? 1f : 0f;
+            return n;
+        }
+
+        static bool RayHits(Vector3 from, Vector3 dir, float reach, Transform ignoreA, Transform ignoreB)
+        {
+            int n = Physics.RaycastNonAlloc(from, dir, edgeHits, reach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                var h = edgeHits[i];
+                if (h.collider == null || h.collider is CharacterController) continue;
+                Transform t = h.collider.transform;
+                if (ignoreA != null && t.IsChildOf(ignoreA)) continue;
+                if (ignoreB != null && t.IsChildOf(ignoreB)) continue;
+                return true;
+            }
+            return false;
         }
 
         /// <summary>How far the camera ball can travel from focus along dir (up to length) before it touches
@@ -144,7 +177,7 @@ namespace CameraView
                 sum += RayFree(eye, Around[i], reach, ignore);
             float avg = sum / Around.Length;
             float roof = RayFree(eye, Vector3.up, 6f, ignore) < 6f ? 1f : 0f;
-            room = Mathf.Clamp01(Mathf.InverseLerp(5.5f, 1.8f, avg) * (0.6f + 0.4f * roof));
+            room = Mathf.Clamp01(Mathf.InverseLerp(6.5f, 2.5f, avg) * (0.6f + 0.4f * roof));   // was 5.5 to 1.8: a stall read only 0.2
             return room;
         }
 
