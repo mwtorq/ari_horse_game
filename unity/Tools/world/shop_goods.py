@@ -1153,6 +1153,28 @@ class Goods:
         self._face([V[0, 0, 0], V[0, 0, 1], V[0, 1, 1], V[0, 1, 0]], cell, edge)
         self._face([V[1, 0, 1], V[1, 0, 0], V[1, 1, 0], V[1, 1, 1]], cell, edge)
 
+    def register(self, x, y, z):
+        """A brass cash register (B511 close-up pass): drawer base, body, three stepped rows of ivory keys on the
+        shopkeeper's side (+y), a glass-fronted price window on top facing the customer, and a crank."""
+        self.box((x, y, z + 0.05), (0.44, 0.40, 0.10), 0.0, "rack_wood")                 # drawer base
+        self.box((x, y + 0.201, z + 0.05), (0.36, 0.006, 0.05), 0.0, "gold")              # drawer front plate
+        self.lathe((x, y + 0.215, z + 0.05), [(0.0, 0.0), (0.012, 0.0), (0.012, 0.012), (0.0, 0.012)], "gold", sides=6)
+        self.box((x, y - 0.06, z + 0.21), (0.40, 0.24, 0.22), 0.0, "gold")                # body
+        self.box((x, y - 0.06, z + 0.325), (0.42, 0.26, 0.012), 0.0, "iron")              # dark band under the head
+        for r_ in range(3):                                                               # stepped key rows
+            sy, sz = y + 0.085 + r_ * 0.04, z + 0.20 - r_ * 0.045
+            self.box((x, sy, sz - 0.02), (0.38, 0.04, 0.04 + 0.09 - r_ * 0.045), 0.0, "iron")
+            for k in range(6):
+                self.lathe((x - 0.15 + k * 0.06, sy, sz + 0.025 - r_ * 0.0), [(0.0, 0.0), (0.014, 0.0), (0.014, 0.01), (0.0, 0.01)],
+                           "paint_white", sides=6)
+        self.box((x, y - 0.08, z + 0.39), (0.34, 0.14, 0.12), 0.0, "gold")                # price window head
+        self.box((x, y - 0.151, z + 0.39), (0.26, 0.004, 0.07), 0.0, "paint_white")       # the price card, customer side
+        self.box((x, y - 0.009, z + 0.39), (0.26, 0.004, 0.07), 0.0, "paint_white")       # and the keeper's side
+        self.box((x, y - 0.08, z + 0.455), (0.36, 0.16, 0.012), 0.0, "iron")
+        self.tube([Vector((x + 0.2, y - 0.06, z + 0.2)), Vector((x + 0.25, y - 0.06, z + 0.2)), Vector((x + 0.25, y - 0.06, z + 0.27))],
+                  0.008, "iron", sides=5)                                                 # crank
+        self.lathe((x + 0.25, y - 0.06, z + 0.27), [(0.0, 0.0), (0.014, 0.0), (0.014, 0.03), (0.0, 0.03)], "rack_wood", sides=6)
+
     def bell(self, x, y, z):
         """A brass counter bell."""
         self.lathe((x, y, z), [(0.0, 0.0), (0.045, 0.0), (0.045, 0.01), (0.04, 0.03), (0.022, 0.05), (0.0, 0.058)], "gold", sides=10)
@@ -1702,6 +1724,7 @@ def extras(g, theme, hw, hd, fl, WT):
             cx0 + 0.95, 2.3 + bk() - 0.31, fl + 0.5, 0.62, 0.62, -math.pi / 2, frame="rack_wood", depth=0.02, border=0.03)
     # bell and a ledger on the counter; a scale where goods are weighed
     top = fl + 1.02
+    g.register(cx0 + 0.55, 2.3 + bk(), top)
     g.bell(cx0 + 1.05, 2.15 + bk(), top)
     g.book(cx0 + 1.4, 2.35 + bk(), top, 0.2, g.rnd.randrange(8), 0.035, 0.3, 0.22)
     if theme in ("feed", "grocery", "general", "bakery", "treats", "garden"):
