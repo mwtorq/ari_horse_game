@@ -1377,7 +1377,18 @@ TILE_TRADES = ("diner", "cafe", "bakery", "grocery", "vet")                    #
 LAYOUT = {}
 
 
-def make_layout(index, name, theme):
+WIDTHS = [9.0, 7.8, 10.2, 9.0, 8.4, 9.6, 10.2, 8.4, 9.0, 7.8, 9.6]      # B603: shop buildings come in different widths (m)
+
+
+def shop_width(index, theme):
+    """Outer width of shop number `index`. The depth, the door, the sign and the shopkeeper's spot stay the same, so
+    the world layout needs no change; lots are at least 11 m apart. Sale barns and the hotel keep 9 m."""
+    if theme in ("sales", "breeding", "hotel"):
+        return 9.0
+    return WIDTHS[(index * 4 + index // 3) % len(WIDTHS)]
+
+
+def make_layout(index, name, theme, width=9.0):
     """The layout of shop number `index` (its place in the build list). Counter and table arrangements step through
     their lists with different strides, so neighbors never match; finishes come from a random stream of the name."""
     import random
@@ -1401,11 +1412,14 @@ def make_layout(index, name, theme):
     }
     if theme == "feed" and lay["floor"] == "t_floor_check":
         lay["floor"] = "t_wood_old"
+    if width < 8.8 and lay["counter"] in ("left", "right"):          # a narrow shop has no room for a side counter
+        lay["counter"] = "short" if index % 2 else "full"
     lay["x0"], lay["x1"], lay["ret"] = COUNTERS[lay["counter"]]
+    lay["w"] = width
     # Room shape (B602): some shops have a walled-off stockroom in a rear corner, so the shop floor is L-shaped.
     # Not where the side walls carry the goods (tack, clothing, farrier). It goes on the side the counter leaves free.
     lay["nook"] = 0
-    if SIDE_SHELVES.get(theme, True) and index % 5 in (2, 4):
+    if SIDE_SHELVES.get(theme, True) and index % 5 in (2, 4) and width >= 8.8:
         lay["nook"] = 1 if lay["x0"] < -2.5 else -1 if lay["x1"] > 2.5 else (1 if r.random() < 0.5 else -1)
         if lay["side"] == "one" and lay["one_side"] == lay["nook"]:
             lay["side"] = "long"
@@ -1563,7 +1577,7 @@ def window_displays(g, theme, hw, hd, fl, WT):
     for side, keys in ((-1, left), (1, right)):
         if not keys:
             continue
-        cx = side * 3.0
+        cx = side * (2 * hw / 3)
         g.box((cx, y, fl + 0.47), (1.8, 0.3, 0.94), 0.0, "rack_wood")
         widths = [max(g.dim(k).x, g.dim(k).y) for k in keys]
         keep = []
