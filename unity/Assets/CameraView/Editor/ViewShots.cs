@@ -218,10 +218,12 @@ namespace CameraView.EditorTools
         static void LensReport(Camera cam, string stem, Transform ignoreA, Transform ignoreB)
         {
             var sb = new System.Text.StringBuilder();
-            foreach (float x in new[] { 0.05f, 0.15f, 0.5f, 0.85f, 0.95f })
+            bool back = Physics.queriesHitBackfaces;
+            Physics.queriesHitBackfaces = true;     // a single-sided board seen from behind still counts here
+            foreach (float x in new[] { 0.05f, 0.15f, 0.25f, 0.5f, 0.85f, 0.95f })
             {
                 Ray ray = cam.ViewportPointToRay(new Vector3(x, 0.5f, 0f));
-                int n = Physics.RaycastNonAlloc(ray, edgeProbe, 3f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide);
+                int n = Physics.RaycastNonAlloc(ray, edgeProbe, 10f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide);
                 string what = "nothing";
                 float best = 9f;
                 for (int k = 0; k < n; k++)
@@ -233,6 +235,7 @@ namespace CameraView.EditorTools
                 }
                 sb.Append($"x{x:F2}: {what}; ");
             }
+            Physics.queriesHitBackfaces = back;
             Vector3 ahead = cam.transform.forward;
             Debug.Log($"[View] {stem} lens: edge value {ViewSolver.NearSolid(cam.transform.position, ahead, ignoreA, ignoreB):F1}, field of view {cam.fieldOfView:F0}, aspect {cam.aspect:F2}; {sb}");
         }
