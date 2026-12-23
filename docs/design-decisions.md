@@ -266,6 +266,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23 (B534, B541):** no Dressage button or other buttons during the opening and the drive to the ranch, apart from Skip.
 - **Dec 23 (B535):** the horse stats panel has a visible Hide button and never covers the XP, level and day info.
 - **Dec 20 (B327):** no Exit water button; you walk out on flat sand (B325).
+- **Dec 23 (B700):** all game text uses one font, Signika (free, SIL Open Font License), picked by the user for being very readable but still distinctive; the same font on iPhone, iPad and Android. User, same day: "use this font for all text in the game", including lettering painted on signs and notices.
+- **Dec 23 (B701):** when someone talks to you, their words show in a short speech bubble over their head with their name, at most two lines at a time; tap for more. No walls of text.
+- **Dec 23 (B702):** every button is rounded stitched saddle leather with cream text (user's pick over honey wood and painted sign styles).
 
 ## 9. Horse care and needs
 

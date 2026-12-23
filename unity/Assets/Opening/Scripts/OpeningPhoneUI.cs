@@ -61,7 +61,7 @@ namespace Opening
             width = phoneWidth - 0.008f;
             height = phoneHeight - 0.009f;
             lift = thickness * 0.5f + 0.0012f;
-            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            font = HorseChapter.Fonts.GameFont.Regular;
             disc = MakeSprite(MakeDiscTex(96));
             square = MakeSprite(Texture2D.whiteTexture);
 
