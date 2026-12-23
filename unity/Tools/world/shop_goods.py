@@ -1397,11 +1397,26 @@ def make_layout(index, name, theme):
         "swap": bool(index % 2),                                          # which side gets which corner display and table
         "one_side": -1 if r.random() < 0.5 else 1,
         "rug": r.random() < 0.45,
+        "wallv": index % 3,                                               # how tack and clothing shops hang their walls
     }
     if theme == "feed" and lay["floor"] == "t_floor_check":
         lay["floor"] = "t_wood_old"
     lay["x0"], lay["x1"], lay["ret"] = COUNTERS[lay["counter"]]
+    # Room shape (B602): some shops have a walled-off stockroom in a rear corner, so the shop floor is L-shaped.
+    # Not where the side walls carry the goods (tack, clothing, farrier). It goes on the side the counter leaves free.
+    lay["nook"] = 0
+    if SIDE_SHELVES.get(theme, True) and index % 5 in (2, 4):
+        lay["nook"] = 1 if lay["x0"] < -2.5 else -1 if lay["x1"] > 2.5 else (1 if r.random() < 0.5 else -1)
+        if lay["side"] == "one" and lay["one_side"] == lay["nook"]:
+            lay["side"] = "long"
+    # A cast-iron stove on a bare stretch of side wall, in the trades that would have one.
+    lay["stove"] = 0
+    if lay["side"] in ("one", "short") and SIDE_SHELVES.get(theme, True) and theme not in ("grocery", "bakery", "cafe", "diner", "vet"):
+        lay["stove"] = -lay["one_side"] if lay["side"] == "one" else lay["one_side"]
     return lay
+
+
+NOOK_X, NOOK_Y = 2.9, 0.9          # the stockroom corner: |x| > NOOK_X, y > NOOK_Y
 
 
 def set_layout(lay):
@@ -1575,9 +1590,12 @@ def extras(g, theme, hw, hd, fl, WT):
         x = s * (hw - WT)
         face = math.pi if s > 0 else 0.0
         bare = side == "one" and s != LAYOUT.get("one_side", 1)
+        nook = LAYOUT.get("nook", 0) == s
         spots = [(-1.5, 1.75, 0.62, 0.42), (0.3, 1.8, 0.5, 0.36), (2.0, 1.75, 0.62, 0.42)] if bare else \
                 [(-1.2, 1.75, 0.6, 0.4), (1.9, 2.5, 0.42, 0.28)] if side == "short" else [(-1.3, 2.5, 0.42, 0.28), (1.6, 2.5, 0.42, 0.28)]
         for k, (y, z, pw, ph_) in enumerate(spots):
+            if nook and y > 0.2:              # that stretch of wall is inside the stockroom
+                continue
             q = g.rnd.randrange(4)
             g.panel("paintings", ((q % 2) / 2, 1 - (q // 2 + 1) / 2, (q % 2 + 1) / 2, 1 - (q // 2) / 2), x, y, fl + z,
                     pw, ph_, face, frame="gold" if (k + s) % 2 else "rack_wood")
@@ -1697,11 +1715,25 @@ def _tack(g, rows, hw, hd, fl, cols, H, WT, CEIL):
     for s in (-1, 1):
         x = s * (hw - WT - 0.02)
         face = math.pi if s > 0 else 0.0
-        for k, y in enumerate((-1.6, -0.2, 1.2)):
-            g.saddle_rack(x, y, fl + 1.05, face)
-            g.saddle_rack(x, y, fl + 1.95, face)
-        for y in (-2.5, -0.9, 0.5, 1.9):
-            g.bridle(x, y, fl + 2.45, face, "leather" if g.rnd.random() < 0.7 else "leather_black")
+        bri = lambda y, z: g.bridle(x, y, fl + z, face, "leather" if g.rnd.random() < 0.7 else "leather_black")
+        mode = (LAYOUT.get("wallv", 0) + (1 if s > 0 else 0)) % 3       # B602: the two walls differ, and so do the shops
+        if mode == 0:                                                     # saddles two high, bridles over them
+            for y in (-1.6, -0.2, 1.2):
+                g.saddle_rack(x, y, fl + 1.05, face)
+                g.saddle_rack(x, y, fl + 1.95, face)
+            for y in (-2.5, -0.9, 0.5, 1.9):
+                bri(y, 2.45)
+        elif mode == 1:                                                   # one row of saddles at hand height, a long row of bridles
+            for y in (-2.0, -0.7, 0.6, 1.9):
+                g.saddle_rack(x, y, fl + 1.35, face)
+            for y in (-2.6, -1.9, -1.2, -0.5, 0.2, 0.9, 1.6, 2.3):
+                bri(y, 2.4)
+        else:                                                             # a bridle wall, two saddles at its ends
+            for y in (-1.7, -1.0, -0.3, 0.4, 1.1):
+                bri(y, 2.4)
+                bri(y + 0.35, 1.55)
+            for y in (-2.5, 2.2):
+                g.saddle_rack(x, y, fl + 1.2, face)
         cols.append((s * (hw - WT - 0.35), 0.0, fl + 1.2, 0.7, 4.6, 2.4))
     c1, c2 = _corners(hw, hd, fl)
     for c in (c1, c2):
@@ -1724,8 +1756,16 @@ def _clothing(g, rows, hw, hd, fl, cols, H, WT, CEIL):
                         boots_pair("leather"), ph("bucket_hat"), ph("boots_rubber")], H)
     for s in (-1, 1):
         x = s * (hw - WT - 0.35)
-        rail(g, x, -2.4, x, 1.6, fl + 1.75, ["plaid_red", "plaid_blue", "plaid_green", "denim", "knit_cream", "canvas_tan"],
-             ["shirt", "shirt", "coat"])
+        fab = ["plaid_red", "plaid_blue", "plaid_green", "denim", "knit_cream", "canvas_tan"]
+        mode = (LAYOUT.get("wallv", 0) + (1 if s > 0 else 0)) % 3       # B602: the two walls differ, and so do the shops
+        if mode == 0:
+            rail(g, x, -2.4, x, 1.6, fl + 1.75, fab, ["shirt", "shirt", "coat"])
+        elif mode == 1:                                                   # coats at the front, shirts lower at the back
+            rail(g, x, -2.4, x, -0.5, fl + 1.8, fab, ["coat"])
+            rail(g, x, 0.0, x, 1.6, fl + 1.5, fab, ["shirt"])
+        else:                                                             # shirts, then a rail of jeans
+            rail(g, x, -2.4, x, 0.0, fl + 1.7, fab, ["shirt"])
+            rail(g, x, 0.5, x, 1.6, fl + 1.2, ["denim", "denim", "canvas_tan", "knit_gray"], ["jeans"])
         cols.append((x, -0.4, fl + 1.0, 0.6, 4.2, 2.0))
     c1, c2 = _corners(hw, hd, fl)
     for c in (c1, c2):
