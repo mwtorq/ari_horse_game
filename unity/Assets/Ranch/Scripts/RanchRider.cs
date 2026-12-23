@@ -203,7 +203,7 @@ namespace Ranch
         // ------------------------------------------------------------------ hands on the reins
         // A rider carries the hands just above and in front of the withers, a hand's width apart, elbows bent at
         // the sides; the sit pose left them hanging on the thighs. Each arm reaches there, shoulder to elbow to wrist.
-        const float HandsAhead = 0.24f, HandsUp = 0.1f, HandsApart = 0.075f;
+        const float HandsAhead = 0.24f, HandsUp = 0.0f, HandsApart = 0.075f;
 
         void Hands()
         {
