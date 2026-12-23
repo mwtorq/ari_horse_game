@@ -20,26 +20,28 @@ namespace CameraView
             public bool cone;
         }
 
-        // Model sizes in meters at scale 1: lowest leafy height, top, crown radius (at its base for pines).
+        // Model sizes in meters at scale 1: lowest leafy height, top, crown radius (at its base for pines). The radius
+        // is where 90% of the leaves are inside (the first try used the median and the CI still showed leaves
+        // filling the frame under the yard tree).
         static void Shape(string kind, out float low, out float high, out float r, out bool cone)
         {
             cone = false;
             switch (kind)
             {
-                case "TreeA": low = 2.0f; high = 13.3f; r = 3.3f; return;
-                case "TreeB": low = 2.0f; high = 14.5f; r = 3.8f; return;
-                case "TreeC": low = 1.6f; high = 11.2f; r = 3.0f; return;
-                case "TreeHero": low = 2.0f; high = 14.0f; r = 3.7f; return;
-                case "TreeFarA": case "AutumnA": low = 2.0f; high = 15.0f; r = 3.8f; return;
-                case "TreeFarB": low = 1.6f; high = 12.3f; r = 3.7f; return;
-                case "PineA": low = 1.1f; high = 19.6f; r = 3.1f; cone = true; return;
-                case "PineB": low = 0.8f; high = 15.6f; r = 2.7f; cone = true; return;
+                case "TreeA": low = 1.6f; high = 13.3f; r = 4.6f; return;
+                case "TreeB": low = 1.6f; high = 14.5f; r = 5.4f; return;
+                case "TreeC": low = 1.3f; high = 11.2f; r = 4.3f; return;
+                case "TreeHero": low = 1.6f; high = 14.0f; r = 5.3f; return;
+                case "TreeFarA": case "AutumnA": low = 1.6f; high = 15.0f; r = 5.6f; return;
+                case "TreeFarB": low = 1.3f; high = 12.3f; r = 5.6f; return;
+                case "PineA": low = 1.1f; high = 19.6f; r = 3.6f; cone = true; return;
+                case "PineB": low = 0.8f; high = 15.6f; r = 3.2f; cone = true; return;
             }
             bool pine = kind.Contains("Pine");
-            low = pine ? 1.0f : 2.0f; high = pine ? 16f : 13f; r = pine ? 2.8f : 3.4f; cone = pine;
+            low = pine ? 1.0f : 1.6f; high = pine ? 16f : 13f; r = pine ? 3.4f : 5.0f; cone = pine;
         }
 
-        const float Cell = 12f;              // a crown is never wider than 6 m in radius, so 2 x 2 cells cover it
+        const float Cell = 16f;              // a crown is never wider than 8 m in radius, so 2 x 2 cells cover it
         const int MaxTiles = 12;             // terrain tiles held at once before the index starts over
         static readonly Dictionary<long, List<Crown>> cells = new Dictionary<long, List<Crown>>();
         static readonly HashSet<Terrain> tiles = new HashSet<Terrain>();
@@ -56,7 +58,7 @@ namespace CameraView
                 x = x, z = z,
                 low = ground + low * height,
                 high = ground + high * height,
-                r = Mathf.Min(6f, r * width),
+                r = Mathf.Min(8f, r * width),
                 cone = cone,
             };
             long k = Key(Mathf.FloorToInt(x / Cell), Mathf.FloorToInt(z / Cell));
