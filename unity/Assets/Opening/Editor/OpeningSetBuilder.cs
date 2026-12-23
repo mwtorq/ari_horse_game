@@ -163,6 +163,7 @@ namespace Opening.EditorTools
             foreach (var r in rootGo.GetComponentsInChildren<Renderer>(true))
                 if (r.gameObject.name.StartsWith("CarGlass")) { r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false; }
             GroundShadow(rootGo.transform, wheels, car.wheelRadius, car.track, car.wheelbase);
+            Dust(rootGo.transform, wheels, car.wheelRadius, car.track);
             PrefabUtility.SaveAsPrefabAsset(rootGo, Gen + "/Car.prefab");
             UnityEngine.Object.DestroyImmediate(rootGo);
             AssetDatabase.SaveAssets();
@@ -255,6 +256,44 @@ namespace Opening.EditorTools
             var r = q.GetComponent<MeshRenderer>();
             r.sharedMaterial = m;
             r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
+        }
+
+        /// <summary>The dust puff material and where the dust starts (behind the rear tyres) for OpeningCar's
+        /// own puffs: a soft round texture on URP/Unlit, transparent.</summary>
+        static void Dust(Transform root, List<Transform> wheels, float radius, float track)
+        {
+            Vector3 rear = Vector3.zero; int n = 0; float y = 0f;
+            foreach (var w in wheels) { y += w.localPosition.y; if (w.name.StartsWith("Wheel_R")) { rear += w.localPosition; n++; } }
+            if (n == 0 || wheels.Count == 0) return;
+            rear /= n; y = y / wheels.Count - radius;
+            const int N = 64;
+            var tex = new Texture2D(N, N, TextureFormat.RGBA32, false) { name = "Car_Dust", wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[N * N];
+            for (int j = 0; j < N; j++)
+                for (int i = 0; i < N; i++)
+                {
+                    float dx = i / (N - 1f) * 2f - 1f, dy = j / (N - 1f) * 2f - 1f;
+                    float a = Mathf.Clamp01(1f - Mathf.Sqrt(dx * dx + dy * dy));
+                    a = a * a * (0.75f + 0.25f * Mathf.PerlinNoise(i * 0.15f, j * 0.15f));
+                    px[j * N + i] = new Color32(255, 255, 255, (byte)(a * 255f));
+                }
+            tex.SetPixels32(px); tex.Apply();
+            AssetDatabase.CreateAsset(tex, Gen + "/Materials/Car_Dust.asset");
+            var m = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "Car_Dust" };
+            m.SetTexture("_BaseMap", tex);
+            m.SetColor("_BaseColor", new Color(0.64f, 0.56f, 0.46f, 0.2f));
+            m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f);
+            m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_ZWrite", 0f);
+            m.SetFloat("_Cull", 0f);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.renderQueue = (int)RenderQueue.Transparent;
+            AssetDatabase.CreateAsset(m, Gen + "/Materials/Car_Dust.mat");
+            var car = root.GetComponent<OpeningCar>();
+            car.dustMat = m;
+            car.dustLocal = new Vector3(rear.x, y + 0.2f, rear.z - radius * 0.9f);
+            car.dustWidth = Mathf.Max(track, 1.2f);
         }
 
         static Material SavedMat(string name, Color c, float smooth, Texture2D tex)
@@ -511,9 +550,20 @@ namespace Opening.EditorTools
                 foreach (var (name, s, yard) in new[] { ("chase", 30f, false), ("bend", OpeningDrive.BendAt - 4f, false),
                                                          ("yard", L - 14f, true), ("parked", L, true) })
                 {
+                    OpeningCar.dustCam = cam;
+                    car.ClearDust();
+                    if (!yard)
+                        // Drive the last 20 m up to the shot so its dust trail is there, as in the game.
+                        for (int k = 40; k > 0; k--)
+                        {
+                            OpeningDrive.Pose(s - k * 0.5f, car, out var pk, out var rk, out var sk);
+                            go.transform.SetPositionAndRotation(pk, rk);
+                            car.Roll(0.5f, sk);
+                            car.StepDust(0.5f / OpeningDrive.Cruise);
+                        }
                     OpeningDrive.Pose(s, car, out var p, out var r, out var steer);
                     go.transform.SetPositionAndRotation(p, r);
-                    car.Roll(1.3f, steer);
+                    car.Roll(yard ? 3f : 0.5f, steer);                              // 3 m: a jump, so no puff in the yard stills
                     Vector3 cp; Quaternion cr;
                     if (yard)
                     {
