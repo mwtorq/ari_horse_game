@@ -34,7 +34,7 @@ def measure(tag):
 
 
 class Mesh:
-    def __init__(self): self.v, self.subs = [], [[], []]
+    def __init__(self): self.v, self.subs = [], [[], [], []]     # shell, trim, metal
 
     def grid(self, P, sub=0, flip=False, wrap=True):
         """P[i][j] rows of points; quads between neighbours. wrap closes each row."""
@@ -247,6 +247,9 @@ def helmet(pts):
     b = [(x, y - py, z - pz) for (x, y, z) in full]
     M.grid([a, b], 1, False, wrap=False)
     M.grid([a, b], 1, True, wrap=False)
+    # the chin strap buckle by the jaw, in silver
+    q = path[8]
+    blob(M, (q[0] + 0.002, q[1], q[2]), (0.003, 0.008, 0.007), sub=2, nu=8, nv=4)
     return M, hug
 
 
@@ -293,6 +296,10 @@ def western(pts):
              ring(0.08, 0.48, zmid + H * 0.8, crease(0.006)), ring(0.005, 0.25, zmid + H * 0.78)]
     M.grid(rows, 0)
     M.grid([ring(1.012, 1.012, zmid + 0.001, follow=1.0), ring(1.008, 1.008, zmid + 0.024, follow=0.95)], 1)
+    # the band's buckle set on the wearer's left side: buckle, keeper and tip, in silver
+    side = ring(1.03, 1.03, zmid + 0.012, follow=0.97)
+    for j, size in ((2, (0.004, 0.0075, 0.0085)), (4, (0.002, 0.004, 0.0065)), (6, (0.002, 0.005, 0.0055))):
+        blob(M, side[j], size, sub=2, nu=8, nv=4)
     def curl(t):
         # sides rolled up (a taco brim), the front snapped down a little more than the back
         return lambda c, s_: 0.056 * (abs(c) ** 1.8) * t ** 1.5 - (0.024 if s_ < 0 else 0.013) * (abs(s_) ** 2.2) * t ** 1.4
