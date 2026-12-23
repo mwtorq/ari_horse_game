@@ -4,7 +4,8 @@ import json, os, sys, urllib.request
 OUT = sys.argv[1]
 op = urllib.request.build_opener(); op.addheaders = [("User-Agent", "asset-fetch/1.0")]; urllib.request.install_opener(op)
 MODELS = ["side_table_01", "modern_coffee_table_01", "potted_plant_02", "potted_plant_04", "hanging_picture_frame_01",
-          "standing_picture_frame_01", "cardboard_box_01"]
+          "standing_picture_frame_01", "cardboard_box_01", "wooden_display_shelves_01",
+          "horse_statue_01", "modern_arm_chair_01"]
 TEXTURES = ["herringbone_parquet", "red_brick_03", "beige_wall_001", "rough_linen"]
 
 def get(url, path):
