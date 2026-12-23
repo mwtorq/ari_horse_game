@@ -35,7 +35,7 @@ namespace People
         public float activeDistance = 120f;
 
         Vector3 home, target;
-        float wait, yawHome;
+        float wait, yawHome, faceYaw, nextShift; bool turning;
         bool walking, hasTalking;
         float moveSpeed;
         bool engaged, greetTalking;
@@ -50,7 +50,7 @@ namespace People
         bool chatLead;
         float chatUntil, nextChat, nextTurn;
         // Glances (B644): someone nearby to look at for a few seconds, and where the head is looking now.
-        PersonWander glanceAt; float glanceUntil, nextGlance; Vector3 lookAt;
+        PersonWander glanceAt; float glanceUntil, nextGlance; Vector3 lookAt, glancePoint;
         [Tooltip("Two people standing this close (m) may stop for a chat.")]
         public float chatDistance = 2.6f;
         float nextClock, baseFrom, baseTo; int seed;
@@ -202,15 +202,17 @@ namespace People
             if (Chat()) return;
             if (radius <= 0.05f || Talking())
             {
-                SetSpeed(0f);
+                SetSpeed(0f); turning = false;
                 return;
             }
 
             if (!walking)
             {
                 SetSpeed(0f);
+                Shift();
                 wait -= Time.deltaTime;
                 if (wait > 0f) return;
+                turning = false;
                 if (PickTarget(out target)) walking = true;
                 else wait = 2f;
                 return;
@@ -224,7 +226,9 @@ namespace People
                 walking = false; moveSpeed = 0f;
                 wait = Random.Range(idleSeconds.x, idleSeconds.y);
                 // Back home, face the way the person was placed (at the shop counter, the arena, the yard).
-                if ((home - transform.position).sqrMagnitude < 1f) transform.rotation = Quaternion.Euler(0f, yawHome, 0f);
+                // Turned to over a second or so, not snapped.
+                if ((home - transform.position).sqrMagnitude < 1f) { faceYaw = yawHome; turning = true; }
+                nextShift = Time.time + Random.Range(6f, 16f);
                 return;
             }
 
@@ -425,12 +429,35 @@ namespace People
             if (anim.layerCount > 1) anim.SetLayerWeight(1, calm);
         }
 
+        /// <summary>Standing people don't hold one heading for minutes: now and then they shift round a little
+        /// (12 to 30 degrees), slowly, the way someone waiting on a sidewalk changes what they face.</summary>
+        void Shift()
+        {
+            if (!turning && Time.time > nextShift)
+            {
+                nextShift = Time.time + Random.Range(9f, 24f);
+                if (Random.value < 0.6f)
+                {
+                    float d = Random.Range(12f, 30f) * (Random.value < 0.5f ? -1f : 1f);
+                    faceYaw = transform.eulerAngles.y + d;
+                    // Near their own spot people stay roughly facing the way they were placed.
+                    if ((home - transform.position).sqrMagnitude < 1f)
+                        faceYaw = yawHome + Mathf.Clamp(Mathf.DeltaAngle(yawHome, faceYaw), -35f, 35f);
+                    turning = true;
+                }
+            }
+            if (!turning) return;
+            float y = Mathf.MoveTowardsAngle(transform.eulerAngles.y, faceYaw, 45f * Time.deltaTime);
+            transform.rotation = Quaternion.Euler(0f, y, 0f);
+            if (Mathf.Abs(Mathf.DeltaAngle(y, faceYaw)) < 0.5f) turning = false;
+        }
+
         /// <summary>Every 8 to 20 s a standing person may glance at someone within 7 m in front of them for 1.5 to 4 s.</summary>
         void Glance()
         {
             if (Time.time < nextGlance) return;
             nextGlance = Time.time + Random.Range(8f, 20f);
-            glanceAt = null;
+            glanceAt = null; glancePoint = Vector3.zero;
             if (walking || partner != null || Random.value < 0.35f) return;
             float best = 49f;
             foreach (var o in All)
@@ -442,6 +469,13 @@ namespace People
                 if (Random.value < 0.5f) { best = sq; glanceAt = o; }
             }
             if (glanceAt != null) glanceUntil = Time.time + Random.Range(1.5f, 4f);
+            else if (Random.value < 0.6f)
+            {
+                // Nobody near: let the eyes wander over the street, a window or the ground ahead for a moment.
+                var dir = Quaternion.Euler(0f, Random.Range(-55f, 55f), 0f) * transform.forward;
+                glancePoint = transform.position + dir * Random.Range(4f, 12f) + Vector3.up * Random.Range(0.6f, 2f);
+                glanceUntil = Time.time + Random.Range(2f, 5f);
+            }
         }
 
         /// <summary>Stop, turn to the player and say hello when they come close. True while engaged.</summary>
@@ -462,7 +496,7 @@ namespace People
             if (!engaged)
             {
                 engaged = true;
-                walking = false; moveSpeed = 0f;
+                walking = false; moveSpeed = 0f; turning = false;
                 if (hasTalking && !busyTalking && Time.time > nextGreet)
                 {
                     anim.SetBool(TalkingId, true);
@@ -495,6 +529,11 @@ namespace People
                 {
                     at = other.transform.position + Vector3.up * 1.55f;
                     look = Vector3.Dot(transform.forward, (at - transform.position).normalized) > 0.1f;
+                }
+                else if (partner == null && !walking && Time.time < glanceUntil && glancePoint != Vector3.zero)
+                {
+                    at = glancePoint;
+                    look = true;
                 }
             }
             if (look) lookAt = Vector3.Lerp(lookAt == Vector3.zero ? at : lookAt, at, Time.deltaTime * 4f);
