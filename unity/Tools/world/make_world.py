@@ -159,11 +159,11 @@ ROADS = [
 ]
 # Small towns along the long roads (B523; user: "Expand the world to have additional small towns scattered around"):
 # each sits 75 m off its road at a bend, with a lane in. (key, name, road, point on it, side, shops)
-TOWNS = [("town_pine", "Pine Hollow", 12, 2, 1, [("Shop_Greta", "Hank's General Store"), ("Shop_Bea", "Hazel's Bakery")]),
-         ("town_copper", "Copper Creek", 13, 2, -1, [("Shop_Greta", "Walt's General Store"), ("Shop_Leo", "Dot's Diner")]),
-         ("town_maple", "Maple Ridge", 14, 2, 1, [("Shop_Greta", "Ruth's General Store"), ("Shop_Owen", "Amos's Tack")]),
-         ("town_dry", "Dry Wells", 15, 2, -1, [("Shop_Greta", "Earl's General Store")]),
-         ("town_bluebell", "Bluebell", 12, 4, -1, [("Shop_Greta", "Lou's General Store"), ("Shop_Cal", "Pearl's Cafe")])]
+TOWNS = [("town_pine", "Pine Hollow", 12, 2, 1, [("Shop_Hank", "Hank's General Store"), ("Shop_Hazel", "Hazel's Bakery")]),
+         ("town_copper", "Copper Creek", 13, 2, -1, [("Shop_Walt", "Walt's General Store"), ("Shop_Dot", "Dot's Diner")]),
+         ("town_maple", "Maple Ridge", 14, 2, 1, [("Shop_Ruth", "Ruth's General Store"), ("Shop_Amos", "Amos's Tack")]),
+         ("town_dry", "Dry Wells", 15, 2, -1, [("Shop_Earl", "Earl's General Store")]),
+         ("town_bluebell", "Bluebell", 12, 4, -1, [("Shop_Lou", "Lou's General Store"), ("Shop_Pearl", "Pearl's Cafe")])]
 TOWN_IN = {}
 for key_, name_, ri_, pi_, side_, shops_ in TOWNS:
     pts_ = ROADS[ri_]["pts"]
@@ -393,10 +393,21 @@ h = edge_h * (1 - wb) + h * wb
 # venues: level each of them again so every building sits on its floor and every arena is flat.
 # The town goes last and is square (its street grid runs out to 68 m, B520): the show grounds' falloff reached into
 # its east end and stood Rosa's and Juan's barns a meter into a rise.
+def _home_r1(h_, c, r, fall, target):
+    """Outer edge of a homestead's leveling (B521 follow-up): wide enough that the ramp from the yard to the land
+    round it stays under about 12% (Whitfield Farm's lane climbed at 39% where the yard sat 8 m above the coast)."""
+    th_ = np.linspace(0, 2 * np.pi, 48, endpoint=False)
+    rr_ = r + fall * 0.7
+    ii_ = np.clip(((c[1] + rr_ * np.sin(th_) + HALF) / D).astype(int), 0, N - 1)
+    jj_ = np.clip(((c[0] + rr_ * np.cos(th_) + HALF) / D).astype(int), 0, N - 1)
+    dh_ = float(np.max(np.abs(h_[ii_, jj_] - target)))
+    return r * 0.9 + max(r * 0.1 + fall * 0.7, dh_ / 0.08)
 for name, c, r, fall in sorted(pads, key=lambda p_: p_[0] == "town"):
     if name in ("city", "mine", "mercity") or name.startswith("cave"):
         continue
     r0, r1 = (74, 112) if name == "town" else (r * 0.9, r + fall * 0.7)
+    if name.startswith("home"):
+        r1 = _home_r1(h, c, r, fall, float(h[int((c[1] + HALF) / D), int((c[0] + HALF) / D)]))
     d_p = np.maximum(np.abs(X - c[0]), np.abs(Z - c[1])) if name == "town" else np.hypot(X - c[0], Z - c[1])
     w_p = 1 - smoothstep(r0, r1, d_p)
     h = h * (1 - w_p) + float(h[int((c[1] + HALF) / D), int((c[0] + HALF) / D)]) * w_p
@@ -413,8 +424,42 @@ h = h * (1 - beach_w) + beach_prof * beach_w
 # door: level the homesteads once more, last.
 for name, c, r, fall in pads:
     if name.startswith("home"):
-        w_p = 1 - smoothstep(r * 0.9, r + fall * 0.7, np.hypot(X - c[0], Z - c[1]))
-        h = h * (1 - w_p) + float(h[int((c[1] + HALF) / D), int((c[0] + HALF) / D)]) * w_p
+        t_ = float(h[int((c[1] + HALF) / D), int((c[0] + HALF) / D)])
+        r1_ = _home_r1(h, c, r, fall, t_)
+        w_p = 1 - smoothstep(r * 0.9, r1_, np.hypot(X - c[0], Z - c[1]))
+        h = h * (1 - w_p) + t_ * w_p
+        if r1_ > r + fall * 0.7 + 1:
+            print("homestead", name, "leveling widened to %.0f m" % r1_)
+# The tundra road (B521 follow-up) climbed at up to 40% where it crosses the rises: cut and fill along it so the
+# grade stays under 14%, carried 14 m to each side; its two ends stay put.
+_tr = np.array(ROADS[14]["pts"], np.float64)
+_s = np.concatenate([[0], np.cumsum(np.hypot(*(_tr[1:] - _tr[:-1]).T))])
+_ss = np.arange(0, _s[-1], 2.0)
+_px, _pz = np.interp(_ss, _s, _tr[:, 0]), np.interp(_ss, _s, _tr[:, 1])
+_ii, _jj = np.clip(((_pz + HALF) / D).astype(int), 0, N - 1), np.clip(((_px + HALF) / D).astype(int), 0, N - 1)
+_prof = h[_ii, _jj].astype(np.float64)
+_t = _prof.copy()
+for _ in range(40000):
+    _d = np.diff(_t)
+    _ex = np.sign(_d) * np.maximum(np.abs(_d) - 0.14 * 2.0, 0)
+    if np.abs(_ex).max() < 0.003:
+        break
+    _t[:-1] += 0.25 * _ex
+    _t[1:] -= 0.25 * _ex
+    _t[:40] = _prof[:40]
+    _t[-40:] = _prof[-40:]
+_dl = (_t - _prof).astype(np.float32)
+_acc = np.zeros((N, N), np.float32)
+_wt = np.zeros((N, N), np.float32)
+_wmax = np.zeros((N, N), np.float32)
+for k_ in np.nonzero(np.abs(_dl) > 0.02)[0]:
+    sl_ = (slice(max(_ii[k_] - 7, 0), _ii[k_] + 8), slice(max(_jj[k_] - 7, 0), _jj[k_] + 8))
+    w_ = (1 - smoothstep(6.0, 15.0, np.hypot(X[sl_] - _px[k_], Z[sl_] - _pz[k_]))).astype(np.float32)
+    _acc[sl_] += w_ * _dl[k_]
+    _wt[sl_] += w_
+    _wmax[sl_] = np.maximum(_wmax[sl_], w_)
+h = h + _wmax * np.where(_wt > 0, _acc / np.maximum(_wt, 1e-6), 0.0)
+print("tundra road: worst grade %.0f%% -> %.0f%% along it" % (100 * np.abs(np.diff(_prof)).max() / 2.0, 100 * np.abs(np.diff(_t)).max() / 2.0))
 h[i0:i0 + n_r, i0:i0 + n_r] = rsub
 
 # ------------------------------------------------------------------ splat weights
