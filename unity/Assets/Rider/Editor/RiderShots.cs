@@ -66,6 +66,23 @@ namespace Rider.EditorTools
                         app.Set("shoes", l.shoes);
                         render(cam, Path.Combine(dir, $"clothes-{(model == "Rider_F" ? "girl" : "boy")}-{l.name}.png"));
                     }
+                    // Helmets and hats (B433), close on the head and shoulders; the girl's bun is let down.
+                    Vector3 headAt = spot + Vector3.up * (model == "Rider_F" ? 1.62f : 1.72f);
+                    foreach (var (hname, hat, shirt) in new[] { ("helmet", "navyHelmet", "navyShowCoat"), ("western", "tanWesternHat", "westernShowShirt"),
+                                                                 ("helmet-white", "whiteHelmet", "blackShowCoat"), ("western-black", "blackWesternHat", "turquoiseWestern") })
+                    {
+                        var it = Rider.Wardrobe.Find(hat);
+                        app.Set("shirt", shirt);
+                        Rider.Headwear.Put(go, it.icon, it.color, Rider.Wardrobe.Trim(it), it.icon == "helmet" ? 0.3f : 0.12f);
+                        foreach (var side in new[] { ("front", 0f), ("side", 70f) })
+                        {
+                            Vector3 dir2 = Quaternion.Euler(0f, side.Item2, 0f) * fwd;
+                            cam.transform.position = headAt - dir2 * 1.1f + Vector3.up * 0.08f;
+                            cam.transform.LookAt(headAt - Vector3.up * 0.06f);
+                            render(cam, Path.Combine(dir, $"hat-{(model == "Rider_F" ? "girl" : "boy")}-{hname}-{side.Item1}.png"));
+                        }
+                    }
+                    Rider.Headwear.Put(go, null, Color.white, Color.white, 0f);
                 }
                 finally { UnityEngine.Object.DestroyImmediate(go); }
             }
