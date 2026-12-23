@@ -686,7 +686,7 @@ namespace World.EditorTools
             var cam = ShotCamera(68f, 200f);
             try
             {
-                foreach (var who in new[] { "Gary", "Mary", "Frank", "Ray", "Mark", "Gus", "Bea", "Jade", "Ida", "Greta" })
+                foreach (var who in new[] { "Gary", "Mary", "Frank", "Ray", "Mark", "Gus", "Bea", "Jade", "Ida", "Greta", "Diego", "Leo", "Owen", "Nora" })
                 {
                     var door = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
                         .FirstOrDefault(t => t.name.StartsWith("ShopDoor " + who));
