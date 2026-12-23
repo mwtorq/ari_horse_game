@@ -64,7 +64,7 @@ namespace World.EditorTools
             { "t_roof_red", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.46f, 0.22f, 0.18f), 0.12f) },
             { "t_siding_red", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.46f, 0.12f, 0.10f), 0.1f) },
             { "t_brick", new Spec(Tex + "town_brick_diff.jpg", Tex + "town_brick_nor.jpg", Color.white, 0.08f) },
-            { "t_trim", new Spec(null, null, C(0.93f, 0.93f, 0.90f), 0.15f) },
+            { "t_trim", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.92f, 0.91f, 0.87f), 0.15f) },   // painted wood, not flat gray
             // Shop room finishes (B602): tinted plaster for the walls above the wainscot, and a checker tile floor.
             { "t_wall_sage", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.74f, 0.82f, 0.70f)) },
             { "t_wall_butter", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.98f, 0.90f, 0.66f)) },
@@ -135,7 +135,8 @@ namespace World.EditorTools
             { "g_ember", new Spec(null, null, C(1.0f, 0.42f, 0.08f), 0.2f, 0f, 2.2f) },
             { "c_dark", new Spec(null, null, C(0.012f, 0.012f, 0.014f), 0f) },
             { "m_gem", new Spec(null, null, C(0.86f, 0.16f, 0.5f), 0.85f, 0f, 1.4f) },
-            { "cave_floor", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(0.62f, 0.56f, 0.5f), 0.04f) },
+            { "cave_floor", new Spec(Tex + "cave_floor_diff.jpg", Tex + "cave_floor_nor.jpg", C(0.8f, 0.76f, 0.7f), 0.05f) },
+            { "cave_wall", new Spec(Tex + "cave_wall_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.72f, 0.66f, 0.6f), 0.08f) },
             { "rock_face", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", Color.white, 0.05f) },
             { "c_fac_brick", new Spec(Tex + "city_facade_brick.jpg", null, Color.white, 0.18f) },
             { "c_fac_concrete", new Spec(Tex + "city_facade_concrete.jpg", null, Color.white, 0.2f) },
@@ -682,14 +683,30 @@ namespace World.EditorTools
                     box.center = new Vector3(b[i], b[i + 1], b[i + 2]);
                     box.size = new Vector3(Mathf.Abs(b[i + 3]), Mathf.Abs(b[i + 4]), Mathf.Abs(b[i + 5]));
                 }
+                // The porch beam over the posts (camera thread, Dec 23: riders passed through it at Miller Homestead):
+                // build_town_art gives the posts boxes (0.14 x 2.62 x 0.14) but not the fascia at 2.8 m; add it here.
+                var posts = new List<Vector3>();
+                for (int i = 0; i + 5 < b.Length; i += 6)
+                    if (Mathf.Abs(Mathf.Abs(b[i + 3]) - 0.14f) < 0.02f && Mathf.Abs(Mathf.Abs(b[i + 4]) - 2.62f) < 0.05f && Mathf.Abs(Mathf.Abs(b[i + 5]) - 0.14f) < 0.02f)
+                        posts.Add(new Vector3(b[i], b[i + 1], b[i + 2]));
+                if (posts.Count >= 2)
+                {
+                    float x0 = posts.Min(q => q.x), x1 = posts.Max(q => q.x), pz = posts.Average(q => q.z);
+                    var beam = first.gameObject.AddComponent<BoxCollider>();
+                    beam.center = new Vector3((x0 + x1) / 2f, 2.80f, pz);
+                    beam.size = new Vector3(x1 - x0 + 0.4f, 0.22f, 0.16f);
+                }
                 // Shops (B511): a wide downward spot under each of the two pendant lamps (build_town_art.PENDANTS at
                 // Blender (+-2.8, 0.2), so Unity (-+2.8, z -0.2)), like light out of an enamel shade, and one soft
                 // fill so walls and ceiling are not black; no hot spot on the ceiling. Homes keep one lamp. Lit per
                 // pixel once URP additional lights are on (ranch thread).
                 bool shop = model.StartsWith("Shop_");
+                // The render settings give each mesh only its 2 strongest extra lights (RanchSceneBuilder,
+                // m_AdditionalLightsPerObjectLimit), so a shop has exactly two: a point light under each pendant
+                // lamp, which reaches the goods, the walls and the ceiling. (Two spots plus a fill was three, and
+                // some shops lost the fill, so their ceilings went dark.)
                 var lamps = shop
-                    ? new[] { (new Vector3(-2.8f, 2.12f, -0.2f), LightType.Spot, 3.2f, 7.5f), (new Vector3(2.8f, 2.12f, -0.2f), LightType.Spot, 3.2f, 7.5f),
-                              (new Vector3(0f, 1.9f, 0.8f), LightType.Point, 0.9f, 9f) }
+                    ? new[] { (new Vector3(-2.8f, 2.0f, -0.2f), LightType.Point, 2.6f, 9f), (new Vector3(2.8f, 2.0f, -0.2f), LightType.Point, 2.6f, 9f) }
                     : new[] { (new Vector3(0f, 2.3f, 0.6f), LightType.Point, 2.2f, 9f) };
                 foreach (var (pos, type, intensity, range) in lamps)
                 {
@@ -704,6 +721,9 @@ namespace World.EditorTools
                     lamp.intensity = intensity;
                     lamp.range = range;
                     lamp.shadows = LightShadows.None;
+                    // A shop is one mesh and gets only its few strongest lights; mark the shop's own lamps important so
+                    // street lamps outside do not push them out (Gary's ceiling went dark without its fill light).
+                    if (shop) lamp.renderMode = LightRenderMode.ForcePixel;
                 }
                 return;
             }

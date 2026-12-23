@@ -64,6 +64,36 @@ namespace Opening
             thumbChainR = Chain(HumanBodyBones.RightThumbProximal);
             if (fingersL == null || fingersR == null) Debug.LogWarning("[Opening] rider has no finger bones; hands stay as the clip has them");
             else SlimFingers();
+            WarmSkin();
+        }
+
+        readonly List<Material> skinCopies = new List<Material>();
+
+        /// <summary>Under the warm lamp the rider's skin read pale and plastic (too smooth, too bright). This clone
+        /// gets its own copy of each skin material: a little warmer and darker, and matte like skin.</summary>
+        void WarmSkin()
+        {
+            var made = new Dictionary<Material, Material>();
+            foreach (var r in GetComponentsInChildren<Renderer>(true))
+            {
+                var mats = r.sharedMaterials;
+                bool changed = false;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    var m = mats[i];
+                    if (m == null || m.name.IndexOf("skin", System.StringComparison.OrdinalIgnoreCase) < 0) continue;
+                    if (!made.TryGetValue(m, out var copy))
+                    {
+                        copy = new Material(m) { name = m.name + " (opening)" };
+                        if (copy.HasProperty("_BaseColor")) copy.SetColor("_BaseColor", copy.GetColor("_BaseColor") * new Color(0.9f, 0.82f, 0.76f, 1f));
+                        if (copy.HasProperty("_Smoothness")) copy.SetFloat("_Smoothness", Mathf.Min(copy.GetFloat("_Smoothness"), 0.28f));
+                        made[m] = copy; skinCopies.Add(copy);
+                    }
+                    mats[i] = copy; changed = true;
+                }
+                if (changed) r.sharedMaterials = mats;
+            }
+            Debug.Log($"[Opening] warmer matte skin on {made.Count} materials");
         }
 
         Mesh slimMesh;
@@ -165,7 +195,11 @@ namespace Opening
             }
         }
 
-        void OnDestroy() { if (slimMesh != null) { if (Application.isPlaying) Destroy(slimMesh); else DestroyImmediate(slimMesh); } }
+        void OnDestroy()
+        {
+            if (slimMesh != null) { if (Application.isPlaying) Destroy(slimMesh); else DestroyImmediate(slimMesh); }
+            foreach (var m in skinCopies) if (m != null) { if (Application.isPlaying) Destroy(m); else DestroyImmediate(m); }
+        }
 
         // Humanoid finger bones run proximal, intermediate, distal, index to little finger, in HumanBodyBones order.
         Transform[] Chain(HumanBodyBones first)
