@@ -18,7 +18,7 @@ import numpy as np
 
 A = sys.argv[-1]
 OUT = os.path.join(A, 'Rider', 'Resources', 'Headwear', 'tallboots.bytes')
-STEP, N, OUTER, INNER = 0.012, 28, 0.014, 0.006
+STEP, N, OUTER, INNER = 0.012, 28, 0.017, 0.009   # 3 mm more room: the boy's calf showed through (run 51414936720)
 
 
 def world(o):
