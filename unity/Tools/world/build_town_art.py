@@ -353,16 +353,14 @@ class Mesh:
         if not tip:
             face(loops[-1])
         self._tag(faces, m)
+        return [v for lp in loops for v in lp]
 
     def crystal(self, m, base, r, h, rot):
         """A six-sided quartz point: straight prism for 72% of its height, then a pointed tip, turned by rot."""
         base = Vector(base)
         R = rot.to_3x3()
-        bm0 = len(self.bm.verts)
         rings = [(Vector((0, 0, 0)), r), (Vector((0, 0, h * 0.72)), r * 1.04), (Vector((0, 0, h)), 0.0)]
-        self.lathe(m, rings, sides=6, jitter=0.06, tip=True)
-        self.bm.verts.ensure_lookup_table()
-        for v in list(self.bm.verts)[bm0:]:
+        for v in self.lathe(m, rings, sides=6, jitter=0.06, tip=True):
             v.co = base + R @ v.co
 
     def poly(self, m, pts):
