@@ -39,7 +39,19 @@ namespace Ranch.EditorTools
                 return n.Contains("Neck") || n.Contains("neck") || n.Contains("Head") || n.Contains("head") || n.Contains("spine.00") ||
                        n.Contains("Jaw") || n.Contains("jaw");
             }
-            return Derive(idle, model + "_IdleCalm", false, p => NeckOrHead(p) ? 0.1f : 1f, 1f);
+            // The look-round also turns the chest and back (the first calm idle, which drew in only neck and head,
+            // still turned the head 25 to 30 degrees at 4.6 s): everything above the legs is drawn in, except the
+            // tail, mane and ears.
+            bool Keep(string p)
+            {
+                int k = p.LastIndexOf('/');
+                string n = k >= 0 ? p.Substring(k + 1) : p;
+                return n.Contains("Tail") || n.Contains("tail") || n.Contains("Hair") || n.Contains("hair") || n.Contains("mane") ||
+                       n.Contains("Ear") || n.Contains("ear") || n.Contains("Clavicle") || n.Contains("Thing") || n.Contains("Leg") ||
+                       n.Contains("leg") || n.Contains("Hoof") || n.Contains("hoof") || n.Contains("scapula") || n.Contains("femur");
+            }
+            bool LegBelow(string p) => p.Contains("Clavicle") || p.Contains("Thing") || p.Contains("scapula") || p.Contains("femur");
+            return Derive(idle, model + "_IdleCalm", false, p => NeckOrHead(p) ? 0.06f : Keep(p) || LegBelow(p) ? 1f : 0.12f, 1f);
         }
 
         /// <summary>A copy of a clip with each bone's turning drawn in toward its average by gainOf(path) (1 keeps it),
