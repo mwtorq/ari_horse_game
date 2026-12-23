@@ -34,6 +34,7 @@ namespace World.EditorTools
             public int tiles, heightRes, splatRes, treeCount;
             public string[] layers, protos;
             public Place[] placeList;
+            public int[] holes;          // terrain holes over the cave passages (B524): grid cell row, column pairs
         }
 
         // Ground layers: texture base name, tile size (m). grass and path reuse the ranch's own ground so the
@@ -253,6 +254,23 @@ namespace World.EditorTools
                 for (int c = 0; c <= res; c++)
                     h[r, c] = hq[(tz * res + r) * N + tx * res + c] / 65535f;
             td.SetHeights(0, 0, h);
+            // Cave passages (B524) run under the ground: open it where they pass through.
+            if (meta.holes != null && meta.holes.Length > 1)
+            {
+                bool[,] solid = null;
+                for (int i = 0; i + 1 < meta.holes.Length; i += 2)
+                {
+                    int r = meta.holes[i] - tz * res, c = meta.holes[i + 1] - tx * res;
+                    if (r < 0 || r >= res || c < 0 || c >= res) continue;
+                    if (solid == null)
+                    {
+                        solid = new bool[res, res];
+                        for (int a0 = 0; a0 < res; a0++) for (int b0 = 0; b0 < res; b0++) solid[a0, b0] = true;
+                    }
+                    solid[r, c] = false;
+                }
+                if (solid != null) { td.SetHoles(0, 0, solid); Debug.Log($"[World] tile {tx},{tz}: cave openings in the ground"); }
+            }
             td.baseMapResolution = 128;
             // The TerrainData must be an asset before its layers and splat weights are set (see RanchSceneBuilder).
             AssetDatabase.CreateAsset(td, $"{Gen}/Tiles/T{tx:D2}_{tz:D2}.asset");
@@ -654,11 +672,17 @@ namespace World.EditorTools
                     ("world-barrel-pen", new Vector2(742f, 28f), new Vector2(722f, 75f), 2.2f),
                     ("world-near-air", new Vector2(0f, -900f), new Vector2(60f, 0f), 520f),
                     ("world-north-view", new Vector2(440f, 200f), new Vector2(440f, 3000f), 40f),
+                    // inside the explorable caves (B524); an eye of 1000 or more is a height above sea level + 1000
+                    ("world-cave-inside-hill", new Vector2(92.4f, 1322.3f), new Vector2(95.5f, 1335.0f), 1035.26f),
+                    ("world-cave-inside-hill-branch", new Vector2(97.2f, 1349.8f), new Vector2(106.5f, 1343.0f), 1033.14f),
+                    ("world-cave-inside-canyon", new Vector2(-1741.7f, -1821.9f), new Vector2(-1751.5f, -1812.8f), 1020.4f),
+                    ("world-cave-inside-canyon-branch", new Vector2(-1759.8f, -1809.9f), new Vector2(-1761.0f, -1821.4f), 1018.36f),
                 };
                 foreach (var v in views)
                 {
-                    var p = new Vector3(v.from.x, GroundAt(v.from.x, v.from.y) + v.eye, v.from.y);
-                    var q = new Vector3(v.to.x, GroundAt(v.to.x, v.to.y) + Mathf.Min(v.eye * 0.6f, 3f), v.to.y);
+                    bool under = v.eye >= 1000f;                 // a cave under the hill: a fixed height, not above the ground
+                    var p = new Vector3(v.from.x, under ? v.eye - 1000f : GroundAt(v.from.x, v.from.y) + v.eye, v.from.y);
+                    var q = new Vector3(v.to.x, under ? v.eye - 1000.3f : GroundAt(v.to.x, v.to.y) + Mathf.Min(v.eye * 0.6f, 3f), v.to.y);
                     cam.transform.position = p;
                     cam.transform.rotation = Quaternion.LookRotation(q - p);
                     var near = UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsSortMode.None)

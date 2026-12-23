@@ -471,6 +471,32 @@ for key_, label_, mouth_, yaw_ in CAVES:
     before_ = float(np.max(np.where(w_ > 0.99, h - fl_, -99)))
     h = np.where(w_ > 0, h * (1 - w_) + np.minimum(h, fl_) * w_, h)
     print("cave floor", key_, "highest ground in the tunnel %.1f m above the mouth, now %.1f m" % (before_, float(np.max(np.where(w_ > 0.99, h - fl_, -99)))))
+
+# Explorable caves (B524, user: "Need to be able to fully explore caves"): each side cave goes on as a passage with
+# chambers (Tools/world/cave_layout.py, the CaveSystem<k> models). Keep at least 2.8 m of hill over it; the ground
+# is opened where the passage runs through it (terrain holes, written to world.json and set by WorldBuilder).
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cave_layout
+CAVE_FLOOR = {}
+for k_, (key_, label_, mouth_, yaw_) in enumerate(CAVES):
+    L_ = cave_layout.layout(k_ + 1)
+    fl_ = float(h[int((P[key_][1] + HALF) / D), int((P[key_][0] + HALF) / D)])
+    CAVE_FLOOR[key_] = fl_
+    fx_, fz_ = math.sin(math.radians(yaw_)), math.cos(math.radians(yaw_))
+    rx_, rz_ = fz_, -fx_
+    raised_ = 0.0
+    for (bx_, by_, zf_, w_, hg_) in L_["stations"][7:] + [t_ for b_ in L_["branches"] for t_ in b_]:
+        wx_, wz_ = mouth_[0] - bx_ * rx_ - by_ * fx_, mouth_[1] - bx_ * rz_ - by_ * fz_
+        ci_, cj_ = int((wz_ + HALF) / D), int((wx_ + HALF) / D)
+        n_ = int((w_ / 2 + 10) / D) + 1
+        sl_ = (slice(ci_ - n_, ci_ + n_ + 1), slice(cj_ - n_, cj_ + n_ + 1))
+        d_ = np.hypot(X[sl_] - wx_, Z[sl_] - wz_)
+        wt_ = 1 - smoothstep(w_ / 2 + 1.5, w_ / 2 + 9.0, d_)
+        top_ = fl_ + zf_ + hg_ + 2.8
+        new_ = np.maximum(h[sl_], h[sl_] * (1 - wt_) + top_ * wt_)
+        raised_ = max(raised_, float((new_ - h[sl_]).max()))
+        h[sl_] = new_
+    print("cave system", key_, "floor %.1f m, hill raised up to %.1f m over it" % (fl_, raised_))
 h[i0:i0 + n_r, i0:i0 + n_r] = rsub
 
 # ------------------------------------------------------------------ splat weights
@@ -1343,7 +1369,9 @@ for dx_, dz_, r_ in ((4.5, 2.6, 20), (6.0, -2.9, 140), (9.0, 3.4, 250)):
 # More caves (B343): the same rock outcrop, turned and sized differently, with no passage. Nothing tells them apart
 # from the one that leads to the sea city.
 for k_, (key_, label_, mouth_, yaw_) in enumerate(CAVES):
-    put("CaveMouth", mouth_[0], mouth_[1], r=yaw_, s=[1.0, 0.86, 0.9, 1.12, 0.95, 1.05][k_ % 6], col=2, y=ground(*P[key_]) - 0.35)
+    # open behind, at full size so its tunnel meets the cave beyond (B524)
+    put("CaveMouthOpen", mouth_[0], mouth_[1], r=yaw_, col=2, y=ground(*P[key_]) - 0.35)
+    put("CaveSystem%d" % (k_ + 1), mouth_[0], mouth_[1], r=yaw_, col=2, y=CAVE_FLOOR[key_] - 0.03)
 
 Ct = P["city"]
 c_y = ground(*Ct)
@@ -1537,7 +1565,32 @@ json.dump({"props": props, "signs": sign_texts, "shops": shop_doors, "people": p
            "lanes": [{"flat": [float(v) for pt in ln for v in pt]} for ln in LANES]}, open(os.path.join(OUT, "props.json"), "w"))
 print("props", len(props), "signs", len(sign_texts))
 
+# Terrain holes where a cave passage runs through the ground (B524): grid cells (i = z row, j = x column).
+holes = []
+for k_, (key_, label_, mouth_, yaw_) in enumerate(CAVES):
+    st_ = np.array(cave_layout.all_stations(cave_layout.layout(k_ + 1)))
+    fl_ = CAVE_FLOOR[key_]
+    fx_, fz_ = math.sin(math.radians(yaw_)), math.cos(math.radians(yaw_))
+    ci_, cj_ = int((mouth_[1] + HALF) / D), int((mouth_[0] + HALF) / D)
+    n_ = int(115 / D)
+    I_, J_ = np.mgrid[ci_ - n_:ci_ + n_, cj_ - n_:cj_ + n_]
+    cx_, cz_ = X[I_, J_] + D / 2, Z[I_, J_] + D / 2
+    by_ = -((cx_ - mouth_[0]) * fx_ + (cz_ - mouth_[1]) * fz_)
+    bx_ = -(cx_ - mouth_[0]) * fz_ + (cz_ - mouth_[1]) * fx_
+    dd_ = (bx_[..., None] - st_[:, 0]) ** 2 + (by_[..., None] - st_[:, 1]) ** 2
+    near_ = np.argmin(dd_, axis=-1)
+    lat_ = np.sqrt(np.min(dd_, axis=-1))
+    floor_ = fl_ + st_[near_, 2]
+    roof_ = floor_ + st_[near_, 4]
+    hmin_ = np.minimum.reduce([h[I_, J_], h[I_ + 1, J_], h[I_, J_ + 1], h[I_ + 1, J_ + 1]])
+    hmax_ = np.maximum.reduce([h[I_, J_], h[I_ + 1, J_], h[I_, J_ + 1], h[I_ + 1, J_ + 1]])
+    sel_ = (by_ > 7.6) & (lat_ < st_[near_, 3] / 2 + 0.6) & (hmax_ > floor_ - 0.25) & (hmin_ < roof_ + 1.0)
+    for i_, j_ in zip(I_[sel_], J_[sel_]):
+        holes += [int(i_), int(j_)]
+    print("cave holes", key_, int(sel_.sum()), "cells")
+
 meta = {
+    "holes": holes,
     "tile": TILE, "tiles": TILES, "half": HALF, "heightRes": RES + 1, "splatRes": SPLAT_RES,
     "floor": FLOOR, "heightScale": HSCALE, "seaLevel": 0.0, "layers": LAYERS, "protos": PROTOS,
     "ranchTile": [TILES // 2, TILES // 2], "treeCount": int(len(trees)),

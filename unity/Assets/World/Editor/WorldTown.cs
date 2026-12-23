@@ -131,6 +131,8 @@ namespace World.EditorTools
             { "g_leaf", new Spec(null, null, C(0.20f, 0.40f, 0.15f), 0.12f) },
             { "g_ember", new Spec(null, null, C(1.0f, 0.42f, 0.08f), 0.2f, 0f, 2.2f) },
             { "c_dark", new Spec(null, null, C(0.012f, 0.012f, 0.014f), 0f) },
+            { "m_gem", new Spec(null, null, C(0.86f, 0.16f, 0.5f), 0.85f, 0f, 1.4f) },
+            { "cave_floor", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(0.62f, 0.56f, 0.5f), 0.04f) },
             { "rock_face", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", Color.white, 0.05f) },
             { "c_fac_brick", new Spec(Tex + "city_facade_brick.jpg", null, Color.white, 0.18f) },
             { "c_fac_concrete", new Spec(Tex + "city_facade_concrete.jpg", null, Color.white, 0.2f) },
@@ -183,6 +185,7 @@ namespace World.EditorTools
                 if (p.c >= 0) ApplySign(inst, p.c);
                 AddColliders(inst, p.col, p.m);
                 if (p.m == "ranch:Barn") FitFarmBarn(inst.transform);
+                if (p.m.StartsWith("CaveSystem")) LightCave(inst.transform);
                 foreach (var r in inst.GetComponentsInChildren<Renderer>(true))
                     if (r.GetComponentInParent<WorldSpin>() == null)
                         GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.BatchingStatic);
@@ -615,6 +618,44 @@ namespace World.EditorTools
                 }
             }
             ShopFrames.Clear();
+        }
+
+        /// <summary>Explorable caves (B524): a warm point light at every CaveLight marker of the model (lanterns along
+        /// the passage, one high in each chamber). No shadows; the cave is cut into pieces so each piece stays within
+        /// URP's per-object light limit.</summary>
+        static void LightCave(Transform cave)
+        {
+            int n = 0;
+            foreach (var t in cave.GetComponentsInChildren<Transform>(true))
+            {
+                if (!t.name.StartsWith("CaveLight")) continue;
+                var lamp = t.gameObject.AddComponent<Light>();
+                lamp.type = LightType.Point;
+                lamp.color = new Color(1f, 0.8f, 0.56f);
+                lamp.intensity = 2.4f;
+                lamp.range = 15f;
+                lamp.shadows = LightShadows.None;
+                n++;
+            }
+            // Gem veins (user: "Some caves should have gems to harvest randomly"): each CaveGem piece is a gather spot
+            // of the economy thread's Economy.GatherSpot (added by reflection, as with RanchJump), crystal with a good
+            // chance of a gem. Ids 9000 and up, apart from the economy's own numbered spots (saved picked days).
+            var spotType = AppDomain.CurrentDomain.GetAssemblies().Select(asm => asm.GetType("Economy.GatherSpot")).FirstOrDefault(ty => ty != null);
+            int caveNo = 0;
+            int.TryParse(new string(cave.parent.name.Where(char.IsDigit).ToArray()), out caveNo);
+            int gems = 0;
+            foreach (var t in cave.GetComponentsInChildren<Transform>(true))
+            {
+                if (!t.name.StartsWith("CaveGem") || spotType == null) continue;
+                var spot = t.gameObject.AddComponent(spotType);
+                spotType.GetField("item")?.SetValue(spot, "crystal");
+                spotType.GetField("id")?.SetValue(spot, 9000 + caveNo * 40 + gems);
+                spotType.GetField("amount")?.SetValue(spot, 2);
+                spotType.GetField("gemChance")?.SetValue(spot, 0.6f);
+                spotType.GetField("mine")?.SetValue(spot, true);
+                gems++;
+            }
+            Debug.Log($"[World] cave {cave.parent.name}: {n} lights, {gems} gem veins" + (spotType == null ? " (no Economy.GatherSpot)" : ""));
         }
 
         static void AddColliders(GameObject inst, int kind, string model)
