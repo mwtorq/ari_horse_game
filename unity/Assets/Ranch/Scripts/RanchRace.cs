@@ -192,15 +192,19 @@ namespace Ranch
             float blue = kind == Kind.Race ? 33f : 45f, red = kind == Kind.Race ? 39f : 56f, yellow = kind == Kind.Race ? 50f : 72f;
             int place = seconds <= blue ? 0 : seconds <= red ? 1 : seconds <= yellow ? 2 : 3;
             string ribbon = new[] { "Blue ribbon!", "Red ribbon.", "Yellow ribbon.", "No ribbon this time." }[place];
-            int coins = new[] { 80, 50, 30, 10 }[place], xp = new[] { 40, 25, 15, 5 }[place];
+            // Prizes by place (user, Dec 22, 2026; B462): 30, 20, 10 coins, then nothing; a gem for a barrel win,
+            // none for the race.
+            int coins = new[] { 30, 20, 10, 0 }[place], xp = new[] { 40, 25, 15, 5 }[place];
+            int gems = kind == Kind.Barrels && place == 0 ? 1 : 0;
             string id = Id(kind), key = "ranch_show_" + id + "_" + Day;
             int runs = RanchStore.GetInt(key, 0);
             RanchStore.SetInt(key, runs + 1);
-            if (runs > 0) coins /= 4;
+            if (runs > 0) { coins /= 4; gems = 0; }
             float best = Best(id);
             bool isBest = best <= 0f || seconds < best;
             if (isBest) RanchStore.SetFloat("ranch_show_" + id + "_best", seconds);
             string pay = RanchWallet.Earn(coins, xp);
+            if (gems > 0) pay += "  " + RanchWallet.EarnGems(gems);
             string champ = RanchChampionship.Report(id, seconds);
             if (champ.Length > 0) pay += "\n" + champ;
             RanchStore.Flush();

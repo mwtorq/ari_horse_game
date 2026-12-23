@@ -51,6 +51,7 @@ namespace Ranch
         /// <summary>The horse being ridden, or null on foot.</summary>
         public RanchHorse Mount => mount;
         RanchHorse lastMount;
+        bool statsOpen;
         /// <summary>The horse last ridden: it comes along when the player travels by the map on foot (B456).</summary>
         public RanchHorse Companion => lastMount != null && lastMount.Tamed ? lastMount : null;
         bool swam;
@@ -406,7 +407,7 @@ namespace Ranch
             }
             if (!gaitLatch && Mathf.Abs(move.y) > 0.65f && Mathf.Abs(move.y) > Mathf.Abs(move.x))
             {
-                mount.StepGait(move.y > 0f ? 1 : -1);
+                GaitStep(move.y > 0f ? 1 : -1);
                 gaitLatch = true;
             }
             else if (gaitLatch && Mathf.Abs(move.y) < 0.3f) gaitLatch = false;
@@ -484,6 +485,28 @@ namespace Ranch
             GUI.enabled = true;
         }
 
+        // One step faster or slower on the ridden horse. Above the gallop comes the sprint; slower from a sprint
+        // is the gallop again; slower from a halt is a rein back.
+        void GaitStep(int delta)
+        {
+            if (mount == null) return;
+            string who = mount.Needs != null ? mount.Needs.displayName : "The horse";
+            if (delta < 0)
+            {
+                if (mount.Sprinting) mount.Sprint(false);
+                else mount.StepGait(-1);
+                return;
+            }
+            int before = mount.Gait;
+            bool wasBacking = mount.Backing;
+            mount.StepGait(1);
+            if (wasBacking || mount.Gait != before) return;
+            if (mount.Gait < RanchHorse.GaitNames.Length - 1) { Say(who + " is too hungry or thirsty to gallop."); return; }
+            if (!mount.Sprinting && !mount.Sprint(true))
+                Say(mount.Swimming ? "No sprinting in the water." : mount.Stamina < 0.2f ? who + " needs to catch its breath. Slow down or stop for a moment."
+                    : who + " is too hungry or thirsty to sprint.");
+        }
+
         Rect ActionRect(int slot)
         {
             // Smaller than they were (0.12 of the screen): "all the horse movement buttons are too big" (B458).
@@ -494,7 +517,7 @@ namespace Ranch
 
         bool OverButton(Vector2 gui)
         {
-            if (RanchHud.OverMenu(gui, 5)) return true;
+            if (RanchHud.OverMenu(gui, 6)) return true;
             if (mount == null && Swimming && hasScuba && (ActionRect(1).Contains(gui) || ActionRect(2).Contains(gui))) return true;
             var shown = mount != null ? mount : nearHorse;
             if (shown != null && shown.Tamed && mount == null && NameButtonRect().Contains(gui)) return true;
@@ -917,6 +940,7 @@ namespace Ranch
             {
                 GUI.color = new Color(1f, 1f, 1f, 0.92f);
                 if (RanchMap.Available && Ranch.RanchHud.Button(RanchHud.MenuSlot(0), "Map", buttonStyle)) { RanchHud.MenuOpen = false; RanchMap.Toggle(); GUI.color = Color.white; return; }
+                if (Ranch.RanchHud.Button(RanchHud.MenuSlot(5), statsOpen ? "Hide horse" : "Horse", buttonStyle)) { statsOpen = !statsOpen; RanchHud.MenuOpen = false; }
                 if (Ranch.RanchHud.Button(RanchHud.MenuSlot(3), dragScene ? "Look: drag" : "Look: turn", buttonStyle))
                 {
                     dragScene = !dragScene;
@@ -966,26 +990,14 @@ namespace Ranch
                         Say((mount.Needs != null ? mount.Needs.displayName : "The horse") + " walks into stall " + stallHere.number + ". Steer to take over.");
                 }
                 else if (Ranch.RanchHud.Button(ActionRect(3), "Jump", buttonStyle) && !mount.Jump() && mount.JumpNote != null) Say(mount.JumpNote);
-                if (Ranch.RanchHud.Button(ActionRect(2), RanchHud.ArrowUp, buttonStyle) || StepKey(1))
+                // Faster and slower. Sprint has no button of its own: it is the step above the gallop (B459).
+                if (Ranch.RanchHud.Button(ActionRect(2), RanchHud.ArrowUp, buttonStyle) || StepKey(1)) GaitStep(1);
+                if (Ranch.RanchHud.Button(ActionRect(1), RanchHud.ArrowDown, buttonStyle) || StepKey(-1)) GaitStep(-1);
+                // The sprint energy shows under the faster arrow while it is being used or is coming back.
+                Rect sr = ActionRect(2);
+                if (white != null && (mount.Sprinting || mount.Stamina < 0.995f))
                 {
-                    int before = mount.Gait;
-                    mount.StepGait(1);
-                    if (mount.Gait == before && mount.Gait < RanchHorse.GaitNames.Length - 1)
-                        Say((mount.Needs != null ? mount.Needs.displayName : "The horse") + " is too hungry or thirsty to gallop.");
-                }
-                if (Ranch.RanchHud.Button(ActionRect(1), RanchHud.ArrowDown, buttonStyle) || StepKey(-1)) mount.StepGait(-1);
-                // Sprint: one tap to go flat out, another to ease back. The bar on the button is the energy left.
-                Rect sr = ActionRect(4);
-                if (Ranch.RanchHud.Button(sr, mount.Sprinting ? "Ease up" : "Sprint", buttonStyle))
-                {
-                    if (mount.Sprinting) mount.Sprint(false);
-                    else if (!mount.Sprint(true))
-                        Say(mount.Swimming ? "No sprinting in the water." : mount.Stamina < 0.2f ? (mount.Needs != null ? mount.Needs.displayName : "The horse") + " needs to catch its breath. Slow down or stop for a moment."
-                            : (mount.Needs != null ? mount.Needs.displayName : "The horse") + " is too hungry or thirsty to sprint.");
-                }
-                if (white != null)
-                {
-                    var eb = new Rect(sr.x, sr.yMax + 2f, sr.width, Mathf.Max(5f, sr.height * 0.1f));
+                    var eb = new Rect(sr.x, sr.yMax + 1f, sr.width, Mathf.Max(4f, sr.height * 0.08f));
                     GUI.color = new Color(0f, 0f, 0f, 0.45f);
                     GUI.DrawTexture(eb, white);
                     float e = mount.Stamina;
@@ -1114,7 +1126,13 @@ namespace Ranch
             }
             else if (nearStation != null) DrawStation(ActionRect(0));
             // Riding: the horse panel shows only when a need runs low; beside a horse on foot it shows in full (B324).
-            if (mount == null || NeedsLow(mount)) DrawNeeds(mount != null ? mount : nearHorse, mount != null);
+            // The horse's panel (needs, talents, name) opens only from the three-dot list (B460).
+            if (statsOpen)
+            {
+                var shownHorse = mount != null ? mount : nearHorse != null ? nearHorse : Companion;
+                if (shownHorse == null) { statsOpen = false; Say("No horse of yours is near."); }
+                else DrawNeeds(shownHorse, false);
+            }
 
             if (Time.time < noticeUntil && notice.Length > 0)
             {

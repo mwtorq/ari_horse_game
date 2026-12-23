@@ -74,6 +74,22 @@ namespace Ranch
             return null;
         }
 
+        /// <summary>The favors taken on today and not yet paid, one line each, for the Tasks list (B460).</summary>
+        public static List<string> Active()
+        {
+            var lines = new List<string>();
+            foreach (var p in people)
+            {
+                var f = FavorFor(p.name);
+                int s = RanchStore.GetInt(Key(p.name), 0);
+                if (s < 1 || s >= Paid) continue;
+                int got = Mathf.Min(s - 1, f.need);
+                lines.Add(got >= f.need ? $"{f.doing}: done. Go and tell {p.name}.   {f.coins} coins, {f.xp} XP"
+                                        : $"{f.doing} for {p.name}  ({got}/{f.need})   {f.coins} coins, {f.xp} XP");
+            }
+            return lines;
+        }
+
         /// <summary>Something happened ("brush", "jump", ...): counts toward every favor of that kind you have
         /// taken on today. Returns a note when one is ready to hand in, else "".</summary>
         public static string Report(string id)

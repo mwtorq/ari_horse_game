@@ -70,9 +70,13 @@ namespace Ranch
             RanchStore.SetInt(key, rounds + 1);
             bool best = score > Best;
             if (best) RanchStore.SetInt("ranch_show_jump_best", score);
-            int coins = Mathf.Min(150, score);
-            if (rounds > 0) coins /= 4;
+            // Prizes by place (user, Dec 22, 2026; B462): 50 coins and 5 gems, 30 coins and 1 gem, 10 coins, then
+            // nothing. In full for the first round of a day; later rounds pay a quarter of the coins and no gems.
+            int place = score >= 90 ? 0 : score >= 60 ? 1 : score >= 30 ? 2 : 3;
+            int coins = new[] { 50, 30, 10, 0 }[place], gems = new[] { 5, 1, 0, 0 }[place];
+            if (rounds > 0) { coins /= 4; gems = 0; }
             string pay = score > 0 ? RanchWallet.Earn(coins, score / 2) : "";
+            if (gems > 0) pay += (pay.Length > 0 ? "  " : "") + RanchWallet.EarnGems(gems);
             string champ = RanchChampionship.Report("jump", score);
             if (champ.Length > 0) pay += (pay.Length > 0 ? "\n" : "") + champ;
             RanchStore.Flush();
