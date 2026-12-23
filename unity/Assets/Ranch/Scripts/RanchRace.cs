@@ -34,6 +34,7 @@ namespace Ranch
         // Tight barrel turn (B85): extra degrees a second while the button is held.
         public const float TightTurnRate = 70f;
         bool tightHeld;
+        float tightNow, tightDir;
         float lastYaw, yawRate;
         static System.Reflection.FieldInfo headingField;
         string banner = "";
@@ -136,16 +137,22 @@ namespace Ranch
             float dt = Time.deltaTime;
             if (dt > 0f) yawRate = Mathf.Lerp(yawRate, Mathf.DeltaAngle(lastYaw, yaw) / dt, 1f - Mathf.Exp(-8f * dt));
             lastYaw = yaw;
-            if (!tightHeld || mount.Swimming || mount.Jumping || mount.Speed < 0.5f) return;
+            // The extra turn eases in and out, so the horse swings round instead of snapping (B457).
+            bool on = tightHeld && !mount.Swimming && !mount.Jumping && mount.Speed >= 0.5f;
+            tightNow = Mathf.MoveTowards(tightNow, on ? TightTurnRate : 0f, (on ? 220f : 320f) * dt);
+            if (tightNow < 1f) { tightDir = 0f; return; }
             float dir = 0f;
             for (int i = 0; i < 3; i++)
                 if (inReach[i] && !circled[i] && Mathf.Abs(around[i]) > 15f) { dir = Mathf.Sign(around[i]); break; }
             if (dir == 0f && Mathf.Abs(yawRate) > 4f) dir = Mathf.Sign(yawRate);
+            // Once a turn has begun it keeps its side until the button is let go.
+            if (tightDir != 0f) dir = tightDir;
             if (dir == 0f) return;
+            tightDir = dir;
             if (headingField == null)
                 headingField = typeof(RanchHorse).GetField("heading", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
             if (headingField == null) return;
-            float heading = (float)headingField.GetValue(mount) + dir * TightTurnRate * dt;
+            float heading = (float)headingField.GetValue(mount) + dir * tightNow * dt;
             headingField.SetValue(mount, heading);
             mount.transform.rotation = Quaternion.Euler(0f, heading, 0f);
         }
