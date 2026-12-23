@@ -27,8 +27,8 @@ namespace Backlog
         const string Template = "Arabian";
         static readonly string[] Kinds = { "mare", "stallion", "mare" };
         static readonly string[] CoatNames = { "Sea-green mer-horse", "Silver-blue mer-horse", "Pearl mer-horse" };
-        // Deeper sea colors with darker manes and fins (Dec 23): the paler first tints went flat cyan in the sea light.
-        static readonly Color[] CoatTints = { new Color(0.40f, 0.68f, 0.60f), new Color(0.50f, 0.60f, 0.86f), new Color(0.96f, 0.93f, 0.90f) };
+        // Sea colors over the dapple gray coat, light enough for the deep sea light (Dec 23), with darker manes and fins.
+        static readonly Color[] CoatTints = { new Color(0.66f, 0.92f, 0.84f), new Color(0.74f, 0.84f, 1.05f), new Color(1.08f, 1.05f, 1.02f) };
         static readonly Color[] HairTints = { new Color(0.10f, 0.30f, 0.32f), new Color(0.14f, 0.20f, 0.44f), new Color(0.50f, 0.70f, 0.80f) };
         static readonly Color[] FinTints = { new Color(0.16f, 0.60f, 0.56f), new Color(0.26f, 0.40f, 0.90f), new Color(0.62f, 0.80f, 0.95f) };
 
@@ -137,6 +137,7 @@ namespace Backlog
             var h = go.GetComponent<RanchHorse>();
             var hb = go.GetComponent<HorseBreed>();
             if (hb != null) hb.breed = "Mer-horse";            // keeps the Arabian build, but not an Arabian to copy or sell
+            LongMane(hb);
             h.wild = true;
             h.herd = null;
             h.kind = Kinds[i % Kinds.Length];
@@ -249,6 +250,23 @@ namespace Backlog
             // The fluke spreads in the horse's own up-and-down plane, so it shows broadside from either side.
             var fluke = Part("MerFluke", FlukeMesh(0.78f * k, 0.98f * k), Mat(baseMat, FinTexture(), fin, 0.55f));
             Fix(fluke, bones[dock], dockW, Matrix4x4.TRS(dockP, Quaternion.LookRotation(along, h.transform.right), Vector3.one));
+        }
+
+        /// <summary>A longer, flowing sea mane than the Arabian it is copied from (Dec 23). Before the copy wakes up,
+        /// so HorseBreed takes it as the mane's own scale.</summary>
+        static void LongMane(HorseBreed hb)
+        {
+            if (hb == null || hb.bones == null) return;
+            if (hb.scale == null) hb.scale = new float[0];
+            int had = hb.scale.Length;
+            if (had < hb.bones.Length)
+            {
+                System.Array.Resize(ref hb.scale, hb.bones.Length);
+                for (int i = had; i < hb.scale.Length; i++) hb.scale[i] = 1f;   // bones with no scale edit stay as they are
+            }
+            for (int i = 0; i < hb.bones.Length; i++)
+                if (hb.bones[i] != null && hb.bones[i].name.StartsWith("BN_Hair_0"))
+                    hb.scale[i] *= 1.2f;
         }
 
         static Transform Part(string name, Mesh mesh, Material mat)

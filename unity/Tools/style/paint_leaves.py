@@ -121,11 +121,32 @@ def atlas(name, seed, blossoms=None):
 
 atlas("foliage_leaf_atlas.png", 10)
 
-# The world's autumn trees: the same clumps in gold and orange (green and red channels trade places, warmed).
+# The world's autumn trees: the same clumps repainted in rust, orange and gold. Each dab keeps its light and
+# shade (its place on the ramp), and soft patches lean a crown toward rust or toward gold, so a fall tree shows
+# several colors the way the reference games paint theirs, with no green left in it.
+import numpy as np
+from PIL import ImageFilter
 green = Image.open(os.path.join(out_dir, "foliage_leaf_atlas.png"))
-r_, g_, b_, a_ = green.split()
-warm = Image.merge("RGBA", (g_.point(lambda v: min(255, int(v * 1.18 + 14))), r_.point(lambda v: min(255, int(v * 1.25 + 34))),
-                            b_.point(lambda v: int(v * 0.45)), a_))
+g = np.asarray(green, np.float32)
+lum = g[..., :3] @ np.array([0.3, 0.59, 0.11], np.float32)
+solid = g[..., 3] > 128
+lo, hi = np.percentile(lum[solid], [3, 97])
+t = np.clip((lum - lo) / max(hi - lo, 1.0), 0, 1)
+rng = random.Random(77)
+patch = Image.new("L", green.size, 128)
+pd = ImageDraw.Draw(patch)
+for _ in range(90):
+    x, y, r = rng.randrange(1024), rng.randrange(1024), rng.randrange(40, 120)
+    pd.ellipse((x - r, y - r, x + r, y + r), fill=rng.choice((40, 90, 170, 220)))
+lean = (np.asarray(patch.filter(ImageFilter.GaussianBlur(26)), np.float32) - 128) / 128.0
+t = np.clip(t + lean * 0.30, 0, 1)
+RAMP = np.array([(118, 44, 22), (166, 70, 24), (204, 112, 30), (220, 160, 44), (236, 198, 86)], np.float32)
+pos = t * (len(RAMP) - 1)
+k = np.clip(pos.astype(int), 0, len(RAMP) - 2)
+f = (pos - k)[..., None]
+rgb = RAMP[k] * (1 - f) + RAMP[k + 1] * f
+rgb[~solid] = RAMP[2]                      # clear pixels carry a leaf color, so cut-out edges show no dark fringe
+warm = Image.fromarray(np.dstack([rgb, g[..., 3:4]]).clip(0, 255).astype(np.uint8), "RGBA")
 warm.save(os.path.join(out_dir, "world_leaf_autumn_atlas.png"))
 print("made ->", os.path.join(out_dir, "world_leaf_autumn_atlas.png"))
 atlas("foliage_bloom_atlas.png", 40, blossoms=[(250, 250, 244), (246, 168, 196), (238, 120, 160)])

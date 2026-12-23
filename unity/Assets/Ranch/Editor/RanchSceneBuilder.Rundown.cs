@@ -151,24 +151,18 @@ namespace Ranch.EditorTools
                 s.points = new[] { s.transform.position, barn.TransformPoint(new Vector3(0f, 0f, 2f)), barn.TransformPoint(new Vector3(0f, 0f, -4f)) };
                 s.reach = 4f;
             }
-            if (!HasModel("StallGateBroken")) return;
-            // Four of the six stall gates are broken off their hinges.
-            var brokenGates = new HashSet<string> { "StallGate 1", "StallGate 3", "StallGate 4", "StallGate 6" };
+            // Four of the six stall gates are old and worn, but every gate hangs on its hinges and swings
+            // ("the door is broken, so you have to maneuver around it. they shouldn't be broken - just look old",
+            // user, Dec 23, 2026; B628). The repair repaints them; nothing is in the way before it.
+            var oldGates = new HashSet<string> { "StallGate 1", "StallGate 3", "StallGate 4", "StallGate 6" };
             foreach (Transform hinge in barn.Cast<Transform>().ToArray())
             {
-                if (!brokenGates.Contains(hinge.name)) continue;
-                // Gates hang on the aisle posts; the stall is on the side away from the middle (Unity x is Blender -x).
-                float side = hinge.localPosition.x > 0f ? -1f : 1f;
-                var holder = new GameObject(hinge.name + " (broken)").transform;
-                holder.SetParent(barn, false);
-                holder.localPosition = hinge.localPosition;
-                holder.localRotation = hinge.localRotation;
-                holder.localScale = new Vector3(side > 0f ? 1f : -1f, 1f, 1f);
-                AddModel("StallGateBroken", holder, Vector3.zero, Quaternion.identity, Vector3.one);
+                if (!oldGates.Contains(hinge.name)) continue;
                 string n = hinge.name.Replace("StallGate ", "");
-                var s = NewSpot(world, "stall_gate_" + n, "Fix the stall gate", hinge.position);
-                s.showFixed = new[] { hinge.gameObject };
-                s.showBroken = new[] { holder.gameObject };
+                var s = NewSpot(world, "stall_gate_" + n, "Mend and paint the stall gate", hinge.position);
+                s.showFixed = new GameObject[0];
+                s.showBroken = new GameObject[0];
+                SetSwap(s, hinge.GetComponentsInChildren<Renderer>(true), ("fence_white", "fence_worn"), ("trim_white", "trim_worn"), ("barn_red", "barn_red_worn"));
                 s.boards = 2; s.nails = 1; s.xp = 12;
                 // Stand in the aisle in front of the gate.
                 s.points = new[] { hinge.TransformPoint(new Vector3(0f, 0f, 0.7f)) };

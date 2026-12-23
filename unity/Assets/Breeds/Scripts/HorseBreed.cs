@@ -60,6 +60,17 @@ namespace Breeds
             }
         }
 
+        /// <summary>Called last in the frame (Ranch.RanchHoofIK): the pose as every script left it. Next frame,
+        /// a bone still in that pose was not rewritten by the Animator, so its pitch is already in place. Taken
+        /// only right after this script's own edit, a later script's edit (the neck straightening) looked like a
+        /// fresh Animator pose and the pitch was added again every frame: heads wrenched up and twisted.</summary>
+        public void NoteFinal()
+        {
+            if (written == null) return;
+            for (int i = 0; i < bones.Length && i < written.Length; i++)
+                if (bones[i] != null && (i < pitch.Length ? pitch[i] : 0f) != 0f) written[i] = bones[i].localRotation;
+        }
+
         void LateUpdate()
         {
             if (axis == null) axis = transform;

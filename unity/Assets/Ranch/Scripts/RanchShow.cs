@@ -58,10 +58,35 @@ namespace Ranch
             running = true;
             score = clean = rails = 0;
             jumpsSeen = player.Mount.JumpsTaken;
+            PlaceOnStart(player.Mount);
             goAt = Time.time + 3f;          // the round begins three seconds after Start
             endAt = goAt + RoundSeconds;
             banner = "Jump as many fences as you can. Clean jumps score most.";
             bannerUntil = Time.time + 5f;
+        }
+
+        /// <summary>Start takes you to the start spot (user, Dec 23: "when starting a show (any show), it should
+        /// automatically take you to the starting spot"): inside the ring, between the host and the middle, facing
+        /// the nearest fence with room to pick up the canter.</summary>
+        void PlaceOnStart(RanchHorse h)
+        {
+            if (h == null) return;
+            Vector3 mid = transform.position;
+            Vector3 from = host != null ? host.position : mid - transform.forward * 12f;
+            Vector3 spot = Vector3.Lerp(from, mid, 0.6f);
+            RanchJump first = null;
+            float best = float.MaxValue;
+            foreach (var j in FindObjectsByType<RanchJump>(FindObjectsSortMode.None))
+            {
+                float d = (j.transform.position - spot).sqrMagnitude;
+                if ((j.transform.position - mid).sqrMagnitude > LeaveReach * LeaveReach) continue;
+                if (d < best) { best = d; first = j; }
+            }
+            Vector3 face = (first != null ? first.transform.position : mid) - spot;
+            face.y = 0f;
+            if (first != null && face.magnitude < 9f) { spot -= face.normalized * (9f - face.magnitude); face = first.transform.position - spot; face.y = 0f; }
+            if (Physics.Raycast(spot + Vector3.up * 30f, Vector3.down, out RaycastHit ground, 80f, ~0, QueryTriggerInteraction.Ignore)) spot.y = ground.point.y;
+            h.PlaceAt(spot + Vector3.up * 0.1f, face.sqrMagnitude > 0.01f ? Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg : h.transform.eulerAngles.y);
         }
 
         void Finish(string why)

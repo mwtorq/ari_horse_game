@@ -42,7 +42,7 @@ namespace Economy
             if (d > ShowFrom && shown.Count == 0) return;
             var breeding = Breeding.Instance;
             if (breeding == null) return;
-            var want = breeding.JuanStuds();
+            var want = breeding.JuanStuds().FindAll(s => s.level <= Ranch.RanchWallet.Level);   // only studs your level allows
             string sig = "";
             foreach (var s in want) sig += s.breed + s.coat + s.name + ";";
             if (sig == signature && shown.Count > 0) return;

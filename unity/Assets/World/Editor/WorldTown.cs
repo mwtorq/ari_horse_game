@@ -75,6 +75,9 @@ namespace World.EditorTools
             // mesh only its few strongest lights, so beside street lamps a ceiling could go dark (Gary's did).
             { "t_ceiling", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.98f, 0.93f, 0.82f), 0.06f, 0f, 0.55f) },
             { "t_floor_check", new Spec(Tex + "town_floor_check_diff.jpg", null, Color.white, 0.35f) },
+            // B511 wear: foot traffic from the door to the counter; the texture's alpha carries the dirt (tint alpha
+            // under 0.99 makes the material see-through, like the window glass)
+            { "t_floor_wear", new Spec(Tex + "town_floor_wear.png", null, new Color(1f, 1f, 1f, 0.98f), 0.12f) },
             { "t_roof_brown", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.50f, 0.38f, 0.32f), 0.12f) },
             { "t_roof_green", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.34f, 0.44f, 0.38f), 0.12f) },
             { "t_timber", new Spec(Tex + "town_timber_diff.jpg", Tex + "town_timber_nor.jpg", C(0.45f, 0.36f, 0.30f)) },
@@ -156,6 +159,11 @@ namespace World.EditorTools
         static readonly Dictionary<string, float[]> ModelBoxes = new Dictionary<string, float[]>();
         [Serializable] class BoxSet { public string m; public float[] b; }
         [Serializable] class BoxFile { public BoxSet[] models; }
+        // B603: shop buildings differ in depth (build_town_art writes shop_rooms.json); the front wall stays at local
+        // z = +5 and the back wall moves, so the lamps over the tables sit at the middle of each room.
+        [Serializable] class RoomSet { public string m; public float w; public float d; public float[] keeper; }
+        [Serializable] class RoomFile { public RoomSet[] shops; }
+        static readonly Dictionary<string, float> ShopDepth = new Dictionary<string, float>();
 
         public static void Build(Transform holder, Terrain ranchTerrain)
         {
@@ -172,6 +180,11 @@ namespace World.EditorTools
             if (File.Exists(boxJson))
                 foreach (var set in JsonUtility.FromJson<BoxFile>(File.ReadAllText(boxJson)).models ?? new BoxSet[0])
                     ModelBoxes[set.m] = set.b;
+            ShopDepth.Clear();
+            string roomJson = Path.GetFullPath(Data + "/shop_rooms.json");
+            if (File.Exists(roomJson))
+                foreach (var room in JsonUtility.FromJson<RoomFile>(File.ReadAllText(roomJson)).shops ?? new RoomSet[0])
+                    ShopDepth[room.m] = room.d;
 
             var parent = new GameObject("Places").transform;
             parent.SetParent(holder, false);
@@ -640,6 +653,13 @@ namespace World.EditorTools
                 lamp.intensity = 2.4f;
                 lamp.range = 15f;
                 lamp.shadows = LightShadows.None;
+                // cave sound (B524): dripping water close by, outside sounds muffled, and a stony echo
+                var zone = GameSound.AmbientZone.Create("Cave", t.position, 9f, 3f, 20, t);
+                zone.halfHeight = 6f;
+                var echo = t.gameObject.AddComponent<AudioReverbZone>();
+                echo.reverbPreset = AudioReverbPreset.Cave;
+                echo.minDistance = 7f;
+                echo.maxDistance = 11f;
                 n++;
             }
             // Gem veins (user: "Some caves should have gems to harvest randomly"): each CaveGem piece is a gather spot
@@ -706,8 +726,9 @@ namespace World.EditorTools
                 // m_AdditionalLightsPerObjectLimit), so a shop has exactly two: a point light under each pendant
                 // lamp, which reaches the goods, the walls and the ceiling. (Two spots plus a fill was three, and
                 // some shops lost the fill, so their ceilings went dark.)
+                float lz = -0.2f - ((ShopDepth.TryGetValue(model, out float roomDepth) ? roomDepth : 10f) - 10f) / 2f;   // room middle
                 var lamps = shop
-                    ? new[] { (new Vector3(-2.2f, 2.0f, -0.2f), LightType.Point, 2.6f, 9f), (new Vector3(2.2f, 2.0f, -0.2f), LightType.Point, 2.6f, 9f) }
+                    ? new[] { (new Vector3(-2.2f, 2.0f, lz), LightType.Point, 2.6f, 9f), (new Vector3(2.2f, 2.0f, lz), LightType.Point, 2.6f, 9f) }
                     : new[] { (new Vector3(0f, 2.3f, 0.6f), LightType.Point, 2.2f, 9f) };
                 foreach (var (pos, type, intensity, range) in lamps)
                 {

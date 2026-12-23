@@ -189,6 +189,8 @@ namespace Ranch.EditorTools
             // Tack room, food room, wheelbarrow, hose, auto-care and martingales (Backlog/Editor/RanchSceneBuilder.BarnGear.cs, B260-B266).
             try { BuildBarnGear(ranchBarn); }
             catch (Exception e) { Debug.LogWarning("[Ranch] barn gear skipped: " + e); }
+            try { ShortenStirrups(); }                               // irons at the rider's reach (B626)
+            catch (Exception e) { Debug.LogWarning("[Ranch] stirrups skipped: " + e); }
 
             try { RundownFinish(); }
             catch (Exception e) { Debug.LogWarning("[Ranch] rundown finish skipped: " + e); }
@@ -226,6 +228,9 @@ namespace Ranch.EditorTools
             urp.shadowDistance = 90f;
             urp.shadowCascadeCount = 2;
             urp.mainLightShadowmapResolution = 2048;
+            // Depth bias 2 (default 1): at 1 the rider and townsfolk faces shaded themselves in sunlight (pale bands
+            // round the eyes and temples, shadow acne; found by the people thread, Dec 23, 2026). Normal bias stays 1.
+            urp.shadowDepthBias = 2f;
             AssetDatabase.CreateAsset(urp, Gen + "/RanchURP.asset");
             var so = new SerializedObject(urp);
             SetBool(so, "m_SoftShadowsSupported", true);

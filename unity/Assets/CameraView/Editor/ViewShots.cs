@@ -466,7 +466,7 @@ namespace CameraView.EditorTools
             float dt = 1f / 30f;
             int frames = 0, hidden = 0, leafy = 0, edgy = 0, bodyHidden = 0;
             float worst = 0f, nearestCam = float.MaxValue;
-            string pressedBy = "-", jumpAt = "-", bodyBy = "-";
+            string pressedBy = "-", jumpAt = "-", bodyBy = "-", leafAt = "-";
             Vector3 last = Vector3.zero, focusSmooth = Vector3.zero, vel = Vector3.zero;
             Transform rider = player != null ? player.transform : null;
             float yaw = float.NaN;
@@ -493,11 +493,11 @@ namespace CameraView.EditorTools
                     if (ViewSolver.BodyHidden(cam, focusSmooth, horse.transform, rider) > 0f)
                     {
                         bodyHidden++;
-                        Vector3 low = focusSmooth + Vector3.down * 1.3f;
+                        Vector3 low = focusSmooth + Vector3.down * 1.0f;
                         if (bodyBy == "-" && Physics.Linecast(cam, low, out RaycastHit bh, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
                             bodyBy = bh.collider.name + " at frame " + frames;
                     }
-                    if (Canopy.Depth(cam) > 0f) leafy++;
+                    if (Canopy.Depth(cam) > 0f) { leafy++; if (leafAt == "-") leafAt = $"frame {frames}, {Canopy.Depth(cam):F2} m deep, {d.magnitude:F1} m out"; }
                     if (ViewSolver.NearSolid(cam, -d.normalized, horse.transform, rider) > 0f) edgy++;
                     if (frames > 0) worst = Mathf.Max(worst, Vector3.Distance(cam, last) - speed * dt);
                     if (d.magnitude < nearestCam && Physics.SphereCast(focusSmooth, 0.3f, d.normalized, out RaycastHit what, 5.4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
@@ -508,7 +508,7 @@ namespace CameraView.EditorTools
                     frames++;
                 }
             }
-            Debug.Log($"[View] ride {name}: {frames} frames, rider hidden {hidden}, horse partly hidden {bodyHidden} (first by {bodyBy}), camera in leaves {leafy}, solid edge by the lens {edgy}, " +
+            Debug.Log($"[View] ride {name}: {frames} frames, rider hidden {hidden}, horse partly hidden {bodyHidden} (first by {bodyBy}), camera in leaves {leafy} (first {leafAt}), solid edge by the lens {edgy}, " +
                       $"biggest jump beyond the horse's own move {worst:F2} m, nearest {nearestCam:F2} m (near {pressedBy}; jump at {jumpAt})");
         }
 

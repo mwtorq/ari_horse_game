@@ -27,6 +27,9 @@ namespace GameSound
         [Range(0f, 1f)] public float muffleOutside;
         /// <summary>Underwater: everything is heard through water.</summary>
         public bool underwater;
+        /// <summary>When above 0, the zone only counts within this many meters above or below its center (a cave
+        /// under a hill must not be heard by a rider on the hilltop).</summary>
+        public float halfHeight;
 
         void OnEnable() { All.Add(this); }
         void OnDisable() { All.Remove(this); }
@@ -35,6 +38,7 @@ namespace GameSound
         public float Weight(Vector3 at)
         {
             Vector3 d = at - transform.position;
+            if (halfHeight > 0f && Mathf.Abs(d.y) > halfHeight) return 0f;
             if (!underwater) d.y = 0f;
             float dist = d.magnitude;
             if (dist <= radius) return 1f;

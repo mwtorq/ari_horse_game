@@ -68,7 +68,8 @@ namespace Economy
         static List<HorseDealer.Offer> OnShow(HorseDealer dealer)
         {
             var list = new List<HorseDealer.Offer>();
-            foreach (var o in dealer.Stock()) if (!o.paint && !dealer.IsSold(o)) list.Add(o);
+            // Only the horses your level allows stand in the pen, as in her shop list (B468; user, Dec 23).
+            foreach (var o in dealer.Stock()) if (!o.paint && !dealer.IsSold(o) && o.level <= Ranch.RanchWallet.Level) list.Add(o);
             return list;
         }
 
@@ -108,6 +109,7 @@ namespace Economy
             {
                 if (h.coatNames != null && h.coatNames.Length > 0) h.coatIndex = Mathf.Clamp(coat, 0, h.coatNames.Length - 1);
                 h.ApplyCoat();
+                h.SetTack(false);          // horses for sale stand bare: the herd horse copied may be one you tamed (user, Dec 23)
             }
             if (src.kind == "colt" || src.kind == "filly") go.transform.localScale = src.transform.localScale * (1f / 0.9f);
             // Scripts first (they require the controller and colliders), then the physics and sound parts.
@@ -145,8 +147,9 @@ namespace Economy
                 Vector3 sp = cam.WorldToScreenPoint(top);
                 if (sp.z <= 0f) continue;
                 var o = s.offer;
-                string text = $"{Cap(o.breed)} {o.coatName} {o.kind}".Replace("  ", " ") + $"\n{o.price} coins" + (o.beginner ? " (beginner)" : o.level > 1 ? $" (level {o.level})" : "");
-                float w = u * 13f, hgt = u * 3f;
+                string text = $"{Cap(o.breed)} {o.coatName} {o.kind}".Replace("  ", " ") + $"\n{o.price} coins" + (o.beginner ? " (beginner)" : o.level > 1 ? $" (level {o.level})" : "")
+                              + "\n" + HorseDealer.StatsLine(o);
+                float w = u * 15f, hgt = u * 4.2f;
                 var r = new Rect(sp.x - w / 2f, Screen.height - sp.y - hgt, w, hgt);
                 GUI.color = new Color(0f, 0f, 0f, 0.5f);
                 GUI.DrawTexture(r, Texture2D.whiteTexture);
