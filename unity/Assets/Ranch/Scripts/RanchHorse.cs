@@ -510,6 +510,9 @@ namespace Ranch
             if (delta < 0) Sprinting = false;
         }
 
+        /// <summary>True while the horse turns round on the spot (it steps round at a slow walk).</summary>
+        bool Pivoting => (Ridden || route != null) && Speed < 0.3f && !Backing && !Jumping && !Swimming && !grazing && (Mathf.Abs(steer) > 0.15f || (Ridden && Mathf.Abs(spin) > 1f));
+
         /// <summary>True while the ridden horse is stepping backward.</summary>
         public bool Backing { get; private set; }
 
@@ -737,6 +740,8 @@ namespace Ranch
                     // Moving off and pulling up: the walk fades in over the first half of its pace.
                     float shown = shownGait == 1 ? pace * Mathf.SmoothStep(0f, 1f, Speed / (pace * 0.5f)) : pace;
                     if (Backing) shown = gaitSpeeds[1] * 0.6f;          // short steps while it backs
+                    // Turning on the spot: a horse steps round, it does not slide round on still legs.
+                    if (Pivoting) shown = gaitSpeeds[1] * 0.55f;
                     animator.SetFloat(SpeedId, shown, 0.14f, dt);
                     float tempo = Speed < pace * 0.5f ? 0.75f : Mathf.Clamp(Speed / pace, 0.68f, 1.5f);
                     strideTempo = Mathf.MoveTowards(strideTempo, tempo, 2.5f * dt);
@@ -951,8 +956,10 @@ namespace Ranch
                     neck[i].Rotate(mid, -Mathf.Clamp(Mathf.Atan2(l, f) * Mathf.Rad2Deg, -20f, 20f) * straight * trust, Space.World);
                 }
             }
-            float hard = Mathf.InverseLerp(0.4f, 1f, Mathf.Abs(steer)) * Mathf.Sign(steer);
-            float want = Speed > 0.3f && !Jumping && !grazing ? hard * Mathf.Lerp(7f, 4f, Mathf.InverseLerp(1.5f, 9f, Speed)) : 0f;
+            // The head looks into the turn and the neck bends with it: plainly at a walk or when turning on the spot,
+            // less at speed, where a horse stays straighter through the neck.
+            float hard = Mathf.InverseLerp(0.15f, 1f, Mathf.Abs(steer)) * Mathf.Sign(steer);
+            float want = (Speed > 0.3f || Pivoting) && !Jumping && !grazing ? hard * Mathf.Lerp(12f, 5f, Mathf.InverseLerp(1.5f, 9f, Speed)) : 0f;
             // On the walk to its stall the head leads each turn: the neck bends well into it (B453).
             if (route != null && !Jumping) want = Mathf.Clamp(routeTurn / 50f, -1f, 1f) * 16f;
             neckBend = Mathf.Lerp(neckBend, want, 1f - Mathf.Exp(-3f * dt));
