@@ -190,7 +190,8 @@ namespace Ranch
             float rate = wish.sqrMagnitude > velocity.sqrMagnitude ? acceleration : braking;
             velocity = Vector3.MoveTowards(velocity, wish, rate * dt);
 
-            if (body.isGrounded && fallSpeed < 0f) fallSpeed = -2f;
+            // follow the ground down slopes instead of running off them (B518)
+            if (body.isGrounded && fallSpeed < 0f) fallSpeed = -2f - velocity.magnitude * 1.2f;
             fallSpeed -= 18f * dt;
             Vector3 before = transform.position;
             if (!swim) { diveDepth = 0f; diveDir = 0; }

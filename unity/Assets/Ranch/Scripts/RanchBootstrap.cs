@@ -121,7 +121,7 @@ namespace Ranch
                     t.detailObjectDensity = Mathf.Min(t.detailObjectDensity, 0.4f);
                     t.detailObjectDistance = Mathf.Min(t.detailObjectDistance, 40f);
                     t.treeDistance = Mathf.Min(t.treeDistance, 350f);
-                    t.treeMaximumFullLODCount = Mathf.Min(t.treeMaximumFullLODCount, 20);
+                    // (no cap on full-LOD trees: past it Unity draws gray billboard slabs for URP trees, B516)
                 }
             }
             catch (System.Exception e) { Debug.LogWarning("[Ranch] terrain fit skipped: " + e.Message); }

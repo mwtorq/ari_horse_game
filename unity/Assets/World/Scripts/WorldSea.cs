@@ -26,6 +26,12 @@ namespace World
         public Color hazeDeep = new Color(0.05f, 0.30f, 0.40f);
 
         static WorldSea instance;
+
+        // Hooves and feet in the sea splash (B515): the sea has no collider for the sound probe to hit.
+        void Awake()
+        {
+            GameSound.SurfaceProbe.InWater = p => p.y < SeaLevel + 0.05f && DepthAt(p) > 0.06f;
+        }
         static WorldSea Instance
         {
             get

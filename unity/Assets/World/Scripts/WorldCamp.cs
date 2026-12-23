@@ -1,0 +1,189 @@
+using System.Collections;
+using UnityEngine;
+
+namespace World
+{
+    /// <summary>
+    /// Camping out in the world (B514): far from the ranch you can pitch a tent where you are and sleep there for
+    /// 100 coins, so a long ride doesn't end with a trip home. From 8 PM a "Camp here" button shows on the left edge;
+    /// just before midnight the clock holds and asks: camp here, or go home to bed for free (the rider's
+    /// MidnightSleep then takes you home as before). The horse you have with you camps too, but it isn't fed:
+    /// pack hay and water for it.
+    /// </summary>
+    public class WorldCamp : MonoBehaviour
+    {
+        public int price = 100;
+        public float awayFromRanch = 350f;           // closer than this, your own bed is right there
+        public float innReach = 40f;                 // at a homestead you take its bed instead
+        public GameObject tentPrefab;                // CampTent model, set by WorldTown at build time
+        public GameObject firePrefab;                // Campfire model
+
+        Ranch.RanchPlayer player;
+        WorldInn innList;
+        bool away, asking, sleeping;
+        int askedDay = -1;
+        float nextScan, fade, noteUntil;
+        string note = "";
+        GUIStyle buttonStyle, textStyle, boxStyle;
+        GameObject camp;
+        Vector3 campAt;
+
+        void Update()
+        {
+            var clock = Ranch.RanchClock.Instance;
+            if (clock == null || sleeping) return;
+            if (Time.unscaledTime >= nextScan)
+            {
+                nextScan = Time.unscaledTime + 0.5f;
+                if (player == null) player = FindFirstObjectByType<Ranch.RanchPlayer>();
+                if (innList == null) innList = GetComponent<WorldInn>();
+                away = player != null && Away(Here());
+                // the tent comes down once you ride on
+                if (camp != null && player != null && (Here() - campAt).sqrMagnitude > 150f * 150f) { Destroy(camp); camp = null; }
+            }
+            // Just before midnight, hold the clock and ask (once a night).
+            if (away && askedDay != clock.day && clock.hour >= 23.75f)
+            {
+                asking = true;
+                askedDay = clock.day;
+            }
+            if (asking)
+            {
+                if (!away) asking = false;
+                else if (clock.hour > 23.9f) clock.hour = 23.9f;
+            }
+        }
+
+        Vector3 Here() => player.Mount != null ? player.Mount.transform.position : player.transform.position;
+
+        bool Away(Vector3 p)
+        {
+            if (new Vector2(p.x, p.z).magnitude < awayFromRanch) return false;
+            if (WorldSea.InMerCity(p) || WorldSea.DepthAt(p) > 0.5f) return false;
+            if (innList != null)
+                foreach (var inn in innList.inns)
+                {
+                    float dx = inn.x - p.x, dz = inn.z - p.z;
+                    if (dx * dx + dz * dz < innReach * innReach) return false;
+                }
+            return true;
+        }
+
+        bool Evening(Ranch.RanchClock c) => c.hour >= 20f || c.hour < 5f;
+
+        void OnGUI()
+        {
+            var clock = Ranch.RanchClock.Instance;
+            bool button = away && clock != null && Evening(clock) && !asking && !sleeping && !WorldMap.IsOpen;
+            if (!button && !asking && fade <= 0.001f && Time.time >= noteUntil) return;
+            if (buttonStyle == null)
+            {
+                buttonStyle = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
+                textStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
+                boxStyle = new GUIStyle(GUI.skin.box);
+            }
+            buttonStyle.fontSize = Mathf.Max(14, Ranch.RanchHud.FontBase / 28);
+            textStyle.fontSize = Mathf.Max(15, Ranch.RanchHud.FontBase / 28);
+            float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.1f);
+            if (button)
+            {
+                // left edge, under where the inn button sits
+                float w = Mathf.Min(h * 5.2f, Screen.width * 0.6f);
+                var r = new Rect(Screen.safeArea.x + h * 0.4f, Screen.height * 0.44f + h * 1.25f, w, h);
+                GUI.color = new Color(1f, 1f, 1f, 0.92f);
+                if (Ranch.RanchHud.Button(r, "Camp here: " + price + " coins", buttonStyle)) TryCamp();
+                GUI.color = Color.white;
+            }
+            if (asking && !sleeping)
+            {
+                float w = Mathf.Min(Screen.width * 0.86f, h * 9.5f);
+                var box = new Rect((Screen.width - w) / 2f, Screen.height * 0.3f, w, h * 3.6f);
+                GUI.color = new Color(0f, 0f, 0f, 0.75f);
+                GUI.DrawTexture(box, Texture2D.whiteTexture);
+                GUI.color = Color.white;
+                Ranch.RanchHud.Label(new Rect(box.x + h * 0.3f, box.y + h * 0.15f, box.width - h * 0.6f, h * 1.4f),
+                    "It's almost midnight and you're far from home.", textStyle);
+                float bw = (box.width - h * 0.9f) / 2f;
+                var campR = new Rect(box.x + h * 0.3f, box.yMax - h * 1.6f, bw, h * 1.2f);
+                var homeR = new Rect(campR.xMax + h * 0.3f, campR.y, bw, h * 1.2f);
+                if (Ranch.RanchHud.Button(campR, "Camp here: " + price + " coins", buttonStyle)) TryCamp();
+                if (Ranch.RanchHud.Button(homeR, "Go home to bed (free)", buttonStyle))
+                {
+                    asking = false;
+                    if (clock != null) clock.hour = 23.99f;      // MidnightSleep takes you home at 12
+                }
+            }
+            GUI.depth = -40;
+            if (fade > 0.001f)
+            {
+                GUI.color = new Color(0f, 0f, 0f, fade);
+                GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
+            }
+            if (Time.time < noteUntil && note.Length > 0)
+            {
+                var r = new Rect(Screen.width * 0.15f, Screen.height * 0.18f, Screen.width * 0.7f, Screen.height * 0.12f);
+                GUI.color = new Color(0f, 0f, 0f, 0.6f);
+                Ranch.RanchHud.Label(new Rect(r.x + 2f, r.y + 2f, r.width, r.height), note, textStyle);
+                GUI.color = Color.white;
+                Ranch.RanchHud.Label(r, note, textStyle);
+            }
+            GUI.color = Color.white;
+        }
+
+        void Say(string text, float seconds) { note = text; noteUntil = Time.time + seconds; }
+
+        void TryCamp()
+        {
+            var clock = Ranch.RanchClock.Instance;
+            if (clock == null || player == null) return;
+            if (!Ranch.RanchWallet.Spend(price))
+            {
+                Say("Camping gear costs " + price + " coins. You have " + Ranch.RanchWallet.Coins + "." +
+                    (asking ? " Head home to bed instead." : ""), 4f);
+                return;
+            }
+            asking = false;
+            StartCoroutine(Camp(clock));
+        }
+
+        IEnumerator Camp(Ranch.RanchClock clock)
+        {
+            sleeping = true;
+            Say("You pitch a tent and light a small fire.", 2.5f);
+            for (float t = 0f; t < 1f; t += Time.deltaTime / 1.4f) { fade = t; yield return null; }
+            fade = 1f;
+            PitchTent();
+            float hours = clock.SleepUntilMorning();
+            foreach (var needs in FindObjectsByType<Ranch.HorseNeeds>(FindObjectsSortMode.None))
+                if (needs != null) needs.Tick(hours * 60f, 0f);
+            Say("Good morning! " + clock.Label + ".\nYour horse will want food and water.", 5f);
+            yield return new WaitForSeconds(1.2f);
+            for (float t = 1f; t > 0f; t -= Time.deltaTime / 1.5f) { fade = t; yield return null; }
+            fade = 0f;
+            sleeping = false;
+        }
+
+        void PitchTent()
+        {
+            if (camp != null) Destroy(camp);
+            Vector3 p = player.transform.position;
+            Vector3 f = player.transform.forward;
+            f.y = 0f;
+            if (f.sqrMagnitude < 0.01f) f = Vector3.forward;
+            f.Normalize();
+            Vector3 right = Vector3.Cross(Vector3.up, f);
+            camp = new GameObject("Camp");
+            campAt = Here();
+            Place(tentPrefab, p + f * 4.5f + right * 1.5f, Quaternion.LookRotation(-f));
+            Place(firePrefab, p + f * 2.2f - right * 1.2f, Quaternion.identity);
+        }
+
+        void Place(GameObject prefab, Vector3 at, Quaternion rot)
+        {
+            if (prefab == null) return;
+            if (Physics.Raycast(at + Vector3.up * 30f, Vector3.down, out RaycastHit hit, 80f, ~0, QueryTriggerInteraction.Ignore)) at.y = hit.point.y;
+            var go = Instantiate(prefab, at, rot, camp.transform);
+            foreach (var c in go.GetComponentsInChildren<Collider>()) Destroy(c);
+        }
+    }
+}
