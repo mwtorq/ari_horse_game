@@ -467,7 +467,9 @@ namespace Ranch.EditorTools
             // 0.6 to 0.86 hardly showed in the game stills).
             // and a tint alone cannot take the yellow out, so the bales use a desaturated, gray-brown straw texture
             // (hay_weathered_diff.jpg, made from hay_diff.jpg) with four light shades on top.
-            var tints = new[] { new Color(0.95f, 0.92f, 0.86f), new Color(0.82f, 0.79f, 0.72f), new Color(1f, 0.96f, 0.88f), new Color(0.74f, 0.70f, 0.62f) };
+            // Red is never above green in the tints or the texture: under the warm barn light and the new style's
+            // richer color, the earlier red-leaning gray straw read as pink (user, Dec 23: "hay is pink in tack room").
+            var tints = new[] { new Color(0.92f, 0.93f, 0.84f), new Color(0.79f, 0.80f, 0.70f), new Color(0.97f, 0.97f, 0.86f), new Color(0.70f, 0.71f, 0.60f) };
             var worn = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Ranch/Art/Textures/hay_weathered_diff.jpg");
             var made = new Dictionary<string, Material>();
             int k = 0;
