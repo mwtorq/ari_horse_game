@@ -552,6 +552,14 @@ namespace Ranch.EditorTools
                     smoothness = 0f,
                     metallic = 0f,
                 };
+                // The dry tan lane rendered as dark mud in the stills (about half its texture's brightness, while
+                // the grass held about 80%). Lift the path layer toward the concept's sunlit dirt lane.
+                if (layers[i].key == "path")
+                {
+                    tl[i].diffuseRemapMin = Vector4.zero;
+                    tl[i].diffuseRemapMax = new Vector4(1.3f, 1.3f, 1.34f, 1f);
+                    tl[i].normalScale = 0.7f;
+                }
                 AssetDatabase.CreateAsset(tl[i], $"{Gen}/Layer_{layers[i].key}.terrainlayer");
             }
             td.alphamapResolution = t.splatRes;
