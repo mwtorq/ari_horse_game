@@ -259,19 +259,21 @@ def western(pts):
     M = Mesh()
     # A cattleman crown: tapered, the sides pinched in at the front, a long crease from front to back
     # with the top edge rolled over into it.
-    crown = [(1.0, 1.0, 0.0, 1.0, 0.0), (0.985, 0.985, 0.35, 0.4, 0.04), (0.945, 0.95, 0.72, 0.0, 0.1), (0.9, 0.915, 0.9, 0.0, 0.15)]
+    crown = [(1.0, 1.0, 0.0, 1.0, 0.0), (0.975, 0.98, 0.35, 0.4, 0.05), (0.925, 0.94, 0.7, 0.0, 0.12), (0.87, 0.9, 0.86, 0.0, 0.17)]
     rows = [ring(sx, sy, zmid + H * f, follow=fl, pinch=pc) for (sx, sy, f, fl, pc) in crown]
-    crease = lambda d: (lambda c, s_: -d * max(0.0, -s_) ** 0.8)
-    rows += [ring(0.84, 0.88, zmid + H * 0.985, crease(0.010), pinch=0.18),
-             ring(0.7, 0.8, zmid + H * 1.0, crease(0.014), pinch=0.2),
-             ring(0.46, 0.68, zmid + H * 0.95, crease(0.012), pinch=0.18),
-             ring(0.2, 0.56, zmid + H * 0.83, crease(0.008), pinch=0.1),
-             ring(0.04, 0.46, zmid + H * 0.76), ring(0.005, 0.2, zmid + H * 0.75)]
+    # rounded shoulders, then the top dished into a front-to-back crease, deepest toward the front
+    crease = lambda d: (lambda c, s_: -d * (0.4 + 0.6 * max(0.0, -s_)) * (1 - abs(c)) ** 0.5)
+    rows += [ring(0.8, 0.86, zmid + H * 0.95, crease(0.006), pinch=0.2),
+             ring(0.66, 0.77, zmid + H * 0.995, crease(0.012), pinch=0.22),
+             ring(0.48, 0.66, zmid + H * 0.98, crease(0.018), pinch=0.2),
+             ring(0.26, 0.56, zmid + H * 0.9, crease(0.014), pinch=0.12),
+             ring(0.08, 0.48, zmid + H * 0.8, crease(0.006)), ring(0.005, 0.25, zmid + H * 0.78)]
     M.grid(rows, 0)
     M.grid([ring(1.012, 1.012, zmid + 0.001, follow=1.0), ring(1.008, 1.008, zmid + 0.024, follow=0.95)], 1)
     def curl(t):
-        return lambda c, s_: 0.042 * (abs(c) ** 2.2) * t ** 1.6 - 0.016 * (abs(s_) ** 2) * t ** 1.3
-    bx, by = 0.078 / rx, 0.092 / ry
+        # sides rolled up (a taco brim), the front snapped down a little more than the back
+        return lambda c, s_: 0.056 * (abs(c) ** 1.8) * t ** 1.5 - (0.024 if s_ < 0 else 0.013) * (abs(s_) ** 2.2) * t ** 1.4
+    bx, by = 0.07 / rx, 0.088 / ry
     brim = [ring(1 + bx * t, 1 + by * t, zmid, curl(t), follow=1.0) for t in (0.0, 0.25, 0.5, 0.75, 1.0)]
     M.grid(brim, 0, False)
     M.grid([[(x, y, z - 0.003) for (x, y, z) in r] for r in brim], 0, True)
