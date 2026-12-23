@@ -21,6 +21,7 @@ argv = sys.argv[sys.argv.index("--") + 1:]
 SHOPS_ONLY = "--shops-only" in argv
 CAVES_ONLY = "--caves-only" in argv          # only the explorable caves (B524)
 MER_ONLY = "--mer-only" in argv              # only the mer-city models and their room boxes (B528)
+LANDMARKS_ONLY = "--landmarks-only" in argv  # only the city landmarks and the sign sheet (B674)
 argv = [a for a in argv if not a.startswith("--")]
 PH, DATA, ART = argv[0], argv[1], argv[2]
 GOODS_SRC = argv[3] if len(argv) > 3 else None
@@ -29,8 +30,8 @@ MODELS = os.path.join(ART, "Models", "Town")
 TEX = os.path.join(ART, "Textures", "Town")
 os.makedirs(MODELS, exist_ok=True)
 os.makedirs(TEX, exist_ok=True)
-FONT = "/usr/share/fonts/truetype/crosextra/Caladea-Bold.ttf"     # Apache 2.0; only baked into the sign atlas
-SIGN_FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"   # Bitstream Vera license; baked into the sign atlas
+FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Assets", "Fonts", "Resources", "GameFont", "Signika-Bold.ttf")   # the game font, Signika (SIL OFL, B700)
+SIGN_FONT = FONT                   # signs use the game font too (B700)
 
 # meters per texture repeat for planar UVs
 UVS = {"cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
@@ -107,7 +108,7 @@ def sign_atlas(texts):
     """4 x 28 cells of 512 x 128. Road signs ('Name|0.4 mi', miles on the right) are white painted boards with heavy
     black sans lettering that fills the board, so they read from the saddle at a distance (B291). Shop and farm
     names are cream on dark green paint. '#A' is a dressage letter (black on white, in the cell's left square)."""
-    cw, ch, cols, rows = 512, 128, 4, 28      # 112 cells (B523 small towns); the sheet is squeezed to 2048 x 2048 at the end
+    cw, ch, cols, rows = 512, 128, 4, 40      # 160 cells (B674 city landmarks); the sheet is squeezed to 2048 x 4096 at the end
     atlas = Image.new("RGB", (cw * cols, ch * rows), (60, 45, 32))
     import numpy as np
     rng = np.random.default_rng(11)
@@ -168,7 +169,7 @@ def sign_atlas(texts):
         else:
             name_block(name, 18, cw - 36, 78, middle=True)
         atlas.paste(cell, (x0, y0))
-    atlas = atlas.resize((cw * cols, 2048), Image.LANCZOS)
+    atlas = atlas.resize((cw * cols, 4096), Image.LANCZOS)
     atlas.save(os.path.join(TEX, "town_sign_diff.png"))
 
 
@@ -1990,6 +1991,543 @@ def city_block():
 
 
 
+
+# ------------------------------------------------------------------ city landmarks (B674: "city needs substantially more landmarks")
+# Each sits on one 60 m paved block (or a 2 x 2 group, 134 m) with its front to -y (Unity +Z); origin at the paving top.
+def _prism(m, mat, c, w, d, h, along="x"):
+    """A gable roof: a triangular prism w x d at its base, ridge h above, the ridge running along x (or y)."""
+    bm = m.bm
+    x, y, z = c
+    if along == "x":
+        p = [(-w / 2, -d / 2, 0), (w / 2, -d / 2, 0), (w / 2, d / 2, 0), (-w / 2, d / 2, 0), (-w / 2, 0, h), (w / 2, 0, h)]
+        fs = [(0, 1, 5, 4), (2, 3, 4, 5), (1, 2, 5), (3, 0, 4), (3, 2, 1, 0)]
+    else:
+        p = [(-w / 2, -d / 2, 0), (w / 2, -d / 2, 0), (w / 2, d / 2, 0), (-w / 2, d / 2, 0), (0, -d / 2, h), (0, d / 2, h)]
+        fs = [(1, 2, 5, 4), (3, 0, 4, 5), (0, 1, 4), (2, 3, 5), (3, 2, 1, 0)]
+    vs = [bm.verts.new((x + a, y + b, z + cc)) for a, b, cc in p]
+    m._tag([bm.faces.new([vs[i] for i in f]) for f in fs], mat)
+
+
+def _columns(m, mat, x0, x1, y, z0, h, n, r=0.55):
+    """A row of n round columns with square bases and capitals."""
+    for k in range(n):
+        x = x0 + (x1 - x0) * k / max(1, n - 1)
+        m.box(mat, (x, y, z0 + 0.25), (r * 2.6, r * 2.6, 0.5))
+        m.cyl(mat, (x, y, z0 + 0.5), r, h - 1.0, sides=14, r1=r * 0.88)
+        m.box(mat, (x, y, z0 + h - 0.25), (r * 2.6, r * 2.6, 0.5))
+
+
+def _steps(m, mat, cx, y_front, w, n, rise=0.18, run=0.45, z0=0.0):
+    """Front steps climbing from y_front toward +y."""
+    for k in range(n):                                             # each step a slab reaching back under the next
+        depth = run * (n - k)
+        m.box(mat, (cx, y_front + run * k + depth / 2, z0 + rise * (k + 0.5)), (w, depth, rise))
+
+
+def _flag(m, x, y, h=12.0):
+    m.cyl("t_iron", (x, y, 0), 0.09, h, sides=8)
+    m.box("t_red", (x + 0.9, y, h - 0.8), (1.6, 0.03, 1.0))
+
+
+def _block_base(m, w=60.0, d=60.0, mat="c_pave"):
+    m.box(mat, (0, 0, -0.1), (w, d, 0.2))
+
+
+def lm_station():
+    m = Mesh("LmStation")
+    m.box("t_brick", (0, 0, 6.0), (44, 18, 12))
+    m.cyl("t_roof_slate", (0, 0, 12), 9.2, 44.4, sides=24, cap=True, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+    m.box("c_concrete", (0, 0, 12.0), (44.6, 18.6, 0.5))
+    for k in range(5):                                            # tall arched windows on the front
+        x = -16 + 8 * k
+        m.box("t_glass", (x, -9.05, 5.5), (3.2, 0.08, 7.0))
+        m.cyl("t_glass", (x, -9.05, 9.0), 1.6, 0.08, sides=16, rot=Matrix.Rotation(math.radians(90), 4, 'X'))
+        m.box("c_concrete", (x, -9.2, 1.4), (3.8, 0.3, 0.3))
+    m.box("t_brick", (0, -9.6, 9.0), (10, 2, 18))                 # clock bay
+    m.cyl("t_white", (0, -10.65, 14.5), 1.8, 0.1, sides=32, rot=Matrix.Rotation(math.radians(90), 4, 'X'))
+    m.box("g_black", (0, -10.72, 15.2), (0.12, 0.04, 1.4))
+    m.box("g_black", (0.5, -10.72, 14.5), (1.0, 0.04, 0.12))
+    m.box("t_iron", (0, -10.9, 3.6), (14, 3.2, 0.3))               # entrance canopy
+    for k in range(2):                                            # platforms, canopies and rails behind
+        y = 15 + k * 12
+        m.box("c_concrete", (0, y, 0.5), (56, 5, 1.0))
+        for x in range(-26, 27, 6):
+            m.cyl("t_iron", (x, y, 1.0), 0.15, 4.0, sides=8)
+        m.box("t_corr", (0, y, 5.1), (56, 6.5, 0.2), rot=(math.radians(4), 0, 0))
+        for ry in (y + 4.0, y + 5.5):
+            m.box("t_iron", (0, ry, 0.08), (58, 0.12, 0.16))
+        for x in range(-28, 29, 2):
+            m.box("t_wood_old", (x, y + 4.75, 0.03), (0.3, 2.6, 0.08))
+    return m.finish()
+
+
+def lm_museum():
+    m = Mesh("LmMuseum")
+    m.box("c_concrete", (0, 2, 0.9), (48, 34, 1.8))
+    m.box("t_stone", (0, 4, 1.8 + 7.5), (42, 26, 15))
+    m.box("t_stone", (0, 4, 1.8 + 15.4), (43, 27, 0.8))
+    _columns(m, "t_stone", -16, 16, -11, 1.8, 12.5, 8, 0.7)
+    m.box("t_stone", (0, -11, 1.8 + 12.9), (36, 4, 0.8))
+    _prism(m, "t_stone", (0, -11, 1.8 + 13.3), 36, 4.2, 4.5)
+    m.box("c_roof", (0, 4, 1.8 + 15.9), (41, 25, 0.3))
+    _prism(m, "t_roof_slate", (0, 6, 1.8 + 16.0), 40, 22, 3.5)
+    for k in range(10):
+        m.box("t_stone", (0, -14.2 - 0.45 * k, 1.8 - 0.18 * (k + 1)), (30, 0.9 + 0.45 * k * 0, 0.18))
+    m.box("t_wood", (0, -9.05, 1.8 + 3.0), (4, 0.1, 6))
+    for x in (-24, 24):
+        m.box("t_stone", (x, -17, 1.2), (3, 3, 2.4))
+    return m.finish()
+
+
+def lm_library():
+    m = Mesh("LmLibrary")
+    m.box("t_brick", (0, 3, 6.0), (40, 24, 12))
+    m.box("t_stone", (0, 3, 12.2), (41, 25, 0.6))
+    m.box("t_stone", (0, 3, 0.6), (41, 25, 1.2))
+    _columns(m, "t_stone", -9, 9, -10.5, 1.2, 9.5, 6, 0.55)
+    m.box("t_stone", (0, -10.5, 11.0), (22, 3, 1.4))
+    _prism(m, "t_stone", (0, -10.5, 11.7), 22, 3.2, 3.0)
+    for x in (-15, -12, 12, 15):
+        m.box("t_glass", (x, -9.05, 6.5), (1.8, 0.08, 6.0))
+    m.box("t_wood", (0, -9.05, 3.5), (3, 0.1, 4.6))
+    m.box("c_roof", (0, 3, 12.6), (39, 23, 0.4))
+    m.cyl("t_roof_green", (0, 3, 12.8), 6.5, 5.0, sides=24, r1=1.0)
+    for k in range(6):
+        m.box("t_stone", (0, -12.2 - 0.45 * k, 1.2 - 0.2 * (k + 1)), (16, 0.9, 0.2))
+    return m.finish()
+
+
+def lm_stadium():
+    m = Mesh("LmStadium")
+    _block_base(m, 134, 134, "c_concrete")
+    m.cyl("t_green", (0, 0, 0.0), 34.0, 0.12, sides=48)
+    for k in range(5):                                             # the white lines of the pitch
+        m.box("t_white", (0, -24 + 12 * k, 0.13), (40, 0.25, 0.02))
+    m.box("t_white", (0, 0, 0.13), (0.25, 50, 0.02))
+    _ring(m, "c_concrete", (0, 0, 0), 37.0, 62.0, 0.0, 3.0, segs=48)
+    _ring(m, "t_red", (0, 0, 0), 38.0, 56.0, 3.0, 18.0, segs=48, r_in1=56.0, r_out1=58.0)      # the stands rise outward
+    _ring(m, "c_fac_concrete", (0, 0, 0), 58.0, 62.0, 3.0, 20.0, segs=48)
+    _ring(m, "c_roof", (0, 0, 0), 46.0, 63.0, 22.0, 22.8, segs=48)
+    for a in range(0, 360, 30):
+        x, y = 62.5 * math.cos(math.radians(a)), 62.5 * math.sin(math.radians(a))
+        m.beam("t_iron", (x, y, 3.0), (x * 0.76, y * 0.76, 22.3), 0.5)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            x, y = sx * 50, sy * 50
+            m.cyl("t_iron", (x, y, 0), 0.6, 34, sides=10, r1=0.35)
+            m.box("t_iron", (x * 0.98, y * 0.98, 34.5), (5, 1.2, 3), rot=(0, 0, math.atan2(y, x) + math.pi / 2))
+            m.box("lamp_glass", (x * 0.96, y * 0.96, 34.5), (4.4, 0.2, 2.4), rot=(0, 0, math.atan2(y, x) + math.pi / 2))
+    for a in (90 + 0, 270):
+        m.box("c_concrete", (0, 62 * math.sin(math.radians(a)), 2.0), (10, 6, 4))
+    return m.finish()
+
+
+def lm_cathedral():
+    m = Mesh("LmCathedral")
+    m.box("t_stone", (0, 6, 9), (20, 44, 18))
+    _prism(m, "t_roof_slate", (0, 6, 18), 21, 45, 9, along="y")
+    m.box("t_stone", (0, 16, 8), (40, 12, 16))
+    _prism(m, "t_roof_slate", (0, 16, 16), 41, 12.6, 7)
+    for sx in (-1, 1):
+        x = sx * 8
+        m.box("t_stone", (x, -17, 15), (8, 8, 30))
+        m.box("t_stone", (x, -17, 30.3), (9, 9, 0.6))
+        m.cyl("t_roof_slate", (x, -17, 30.6), 5.4, 16.0, sides=8, r1=0.1)
+        m.cyl("t_iron", (x, -17, 46.4), 0.08, 2.5, sides=6)
+        for z in (12, 22):
+            m.box("t_glass", (x, -21.05, z), (1.6, 0.08, 4.5))
+    m.cyl("t_glass", (0, -15.95, 16.0), 3.2, 0.12, sides=24, rot=Matrix.Rotation(math.radians(90), 4, 'X'))
+    m.box("t_stone", (0, -16.5, 5.5), (8.0, 1.2, 11))
+    m.box("t_wood", (0, -17.15, 3.0), (3.2, 0.1, 6.0))
+    for k in range(5):                                             # lancet windows down the nave, buttresses between
+        y = -6 + 7 * k
+        for sx in (-1, 1):
+            m.box("t_glass", (sx * 10.05, y, 10), (0.08, 2.0, 8.0))
+            m.box("t_stone", (sx * 11.2, y + 3.5, 6), (2.4, 1.2, 12), rot=(0, sx * math.radians(-6), 0))
+    return m.finish()
+
+
+def lm_conservatory():
+    m = Mesh("LmConservatory")
+    m.box("t_stone", (0, 0, 0.5), (24, 24, 1.0))
+    _shell_dome(m, "t_pane", (0, 0, 1.0), 11.0, 13.0, 0.08, segs=24, rings=8)
+    for k in range(12):                                            # iron ribs
+        a = 2 * math.pi * k / 12
+        pts = [(11.05 * math.cos(t) * math.cos(a), 11.05 * math.cos(t) * math.sin(a), 1.0 + 13.05 * math.sin(t)) for t in [i * math.pi / 16 for i in range(9)]]
+        for p0, p1 in zip(pts, pts[1:]):
+            m.beam("t_iron", p0, p1, 0.18)
+    for sx in (-1, 1):                                             # glass wings with gable glass roofs
+        x = sx * 21
+        m.box("t_stone", (x, 0, 0.4), (18, 12, 0.8))
+        m.box("t_pane", (x, 0, 3.8), (18, 12, 6.0))
+        _prism(m, "t_pane", (x, 0, 6.8), 18, 12, 3.5)
+        for k in range(7):
+            m.box("t_iron", (x - 9 + 3 * k, -6.05, 3.8), (0.15, 0.15, 6.0))
+            m.box("t_iron", (x - 9 + 3 * k, 6.05, 3.8), (0.15, 0.15, 6.0))
+        m.box("t_iron", (x, 0, 6.85), (18.2, 12.2, 0.15))
+    m.cyl("t_iron", (0, 0, 14.0), 0.5, 2.0, sides=8, r1=0.1)
+    return m.finish()
+
+
+def lm_mall():
+    m = Mesh("LmMall")
+    m.box("c_fac_concrete", (0, 4, 6), (56, 44, 12))
+    m.box("c_concrete", (0, 4, 12.2), (56.6, 44.6, 0.5))
+    m.box("t_glass", (0, -18.2, 7), (18, 1.2, 14))                  # glass atrium over the doors
+    _prism(m, "t_pane", (0, -14, 14), 18, 10, 3)
+    m.box("t_pane", (0, -14, 9.5), (18, 9, 9))
+    m.box("t_iron", (0, -19.4, 4.2), (24, 3, 0.3))
+    for x in (-20, 20):
+        m.box("t_green", (x, -18.1, 10.4), (12, 0.2, 2.0))
+    for k in range(4):
+        m.box("t_pane", (-18 + 12 * k, 12, 12.9), (6, 18, 1.2))
+    return m.finish()
+
+
+def lm_police():
+    m = Mesh("LmPolice")
+    m.box("c_fac_concrete", (0, 3, 6), (36, 22, 12))
+    m.box("t_blue", (0, -8.1, 9.2), (36.2, 0.3, 1.2))
+    m.box("c_concrete", (0, 3, 12.2), (36.5, 22.5, 0.5))
+    m.box("t_glass", (0, -8.05, 2.2), (8, 0.1, 3.6))
+    m.box("c_concrete", (0, -10, 4.4), (12, 4.5, 0.4))
+    for x in (-5.5, 5.5):
+        m.cyl("c_concrete", (x, -11.8, 0), 0.3, 4.4, sides=10)
+        m.box("t_blue", (x, -11.8, 4.9), (0.5, 0.5, 0.6))
+    _steps(m, "c_concrete", 0, -13, 12, 3)
+    _flag(m, -15, -12)
+    return m.finish()
+
+
+def lm_fire():
+    m = Mesh("LmFire")
+    m.box("t_brick", (0, 3, 5), (30, 20, 10))
+    m.box("t_stone", (0, 3, 10.2), (30.6, 20.6, 0.5))
+    for k in range(3):
+        x = -9 + 9 * k
+        m.box("t_red", (x, -7.05, 2.7), (6.5, 0.12, 5.2))
+        for z in (1.0, 2.2, 3.4, 4.6):
+            m.box("t_white", (x, -7.15, z), (6.5, 0.04, 0.06))
+        m.box("t_stone", (x, -7.2, 5.6), (7.4, 0.3, 0.6))
+    m.box("t_brick", (12, 10, 9), (5, 5, 18))
+    m.box("t_stone", (12, 10, 18.2), (5.6, 5.6, 0.5))
+    m.box("t_red", (0, -7.15, 8.0), (14, 0.1, 1.2))
+    m.box("c_asphalt", (0, -15, -0.05), (30, 16, 0.12))
+    return m.finish()
+
+
+def lm_hospital():
+    m = Mesh("LmHospital")
+    m.box("t_plaster", (-8, 6, 15), (28, 22, 30))
+    m.box("c_concrete", (-8, 6, 30.2), (28.6, 22.6, 0.5))
+    m.box("t_plaster", (12, 0, 6), (24, 30, 12))
+    m.box("c_concrete", (12, 0, 12.2), (24.5, 30.5, 0.5))
+    for sx, sy, sz in ((0.0, 4.0, 1.2), (4.0, 0.0, 1.2)):
+        m.box("t_red", (-8, -5.1, 26), (sx + 1.2, 0.2, sy + 1.2))
+    for k in range(14):
+        m.box("t_glass", (-20 + 1.8 * k, -5.05, 15), (1.1, 0.08, 26))
+    m.box("t_white", (12, -16.5, 4.4), (16, 5, 0.5))
+    for x in (5, 19):
+        m.cyl("t_white", (x, -18.5, 0), 0.25, 4.4, sides=8)
+    m.box("t_red", (12, -19.05, 4.4), (8, 0.1, 0.8))
+    m.box("t_glass", (12, -15.05, 2.0), (6, 0.1, 3.4))
+    m.cyl("c_concrete", (-8, 6, 30.4), 6.0, 0.3, sides=24)
+    m.box("t_white", (-8, 6, 30.75), (6, 0.5, 0.05))
+    return m.finish()
+
+
+def lm_university():
+    m = Mesh("LmUniversity")
+    _block_base(m, 134, 134, "t_cobble")
+    for (cx, cy, w, d, rot) in ((0, 44, 76, 18, "x"), (0, -48, 50, 14, "x"), (-46, 0, 18, 64, "y"), (46, 0, 18, 64, "y")):
+        m.box("t_brick", (cx, cy, 7), (w, d, 14))
+        m.box("t_stone", (cx, cy, 14.2), (w + 0.6, d + 0.6, 0.5))
+        _prism(m, "t_roof_slate", (cx, cy, 14.4), w + 0.8, d + 0.8, 6, along=rot)
+    m.box("t_brick", (0, 44, 14), (10, 10, 28))                      # bell tower over the north hall
+    m.box("t_stone", (0, 44, 28.3), (11, 11, 0.6))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            m.box("t_stone", (sx * 4.2, 44 + sy * 4.2, 31), (1.4, 1.4, 5))
+    m.box("t_stone", (0, 44, 33.7), (11, 11, 0.6))
+    m.cyl("t_roof_slate", (0, 44, 34.0), 7.6, 9, sides=4, r1=0.1, rot=Matrix.Rotation(math.radians(45), 4, 'Z'))
+    m.cyl("t_white", (0, 38.9, 24), 2.0, 0.1, sides=32, rot=Matrix.Rotation(math.radians(90), 4, 'X'))
+    _columns(m, "t_stone", -8, 8, 33.5, 0, 9, 5, 0.5)
+    m.box("t_stone", (0, 33.5, 9.3), (19, 2.4, 0.8))
+    m.box("t_green", (0, -2, 0.02), (70, 72, 0.04))                 # the lawn of the quad, with cross paths
+    m.box("t_cobble", (0, -2, 0.05), (4, 72, 0.04))
+    m.box("t_cobble", (0, -2, 0.05), (70, 4, 0.04))
+    return m.finish()
+
+
+def lm_theater():
+    m = Mesh("LmTheater")
+    m.box("t_plaster_ochre", (0, 6, 9), (34, 40, 18))
+    m.box("t_trim", (0, 6, 18.2), (34.6, 40.6, 0.6))
+    m.box("t_plaster_ochre", (0, -14.5, 10), (34, 1.4, 20))
+    _columns(m, "t_white", -12, 12, -15.8, 6.5, 11, 6, 0.45)
+    m.box("t_white", (0, -15.8, 17.8), (28, 1.6, 0.8))
+    m.box("g_black", (0, -18.2, 5.6), (24, 4.6, 1.4))               # marquee with its bulbs
+    m.box("t_sign", (0, -20.55, 5.6), (22, 0.08, 1.0))
+    for k in range(23):
+        m.box("lamp_bulb", (-11 + k, -20.56, 6.25), (0.18, 0.05, 0.18))
+        m.box("lamp_bulb", (-11 + k, -20.56, 4.95), (0.18, 0.05, 0.18))
+    m.box("t_red", (14, -16.0, 11), (1.2, 2.5, 12))                 # the upright sign
+    for z in range(6, 17, 2):
+        m.box("lamp_bulb", (14, -17.3, z), (0.9, 0.05, 0.25))
+    for x in (-8, 0, 8):
+        m.box("t_glass", (x, -15.25, 2.2), (4, 0.1, 3.6))
+    return m.finish()
+
+
+def lm_markethall():
+    m = Mesh("LmMarketHall")
+    for x in range(-24, 25, 6):
+        for y in (-14, 14):
+            m.cyl("t_iron", (x, y, 0), 0.22, 7.0, sides=8)
+    m.box("t_iron", (0, -14, 7.1), (49, 0.3, 0.4))
+    m.box("t_iron", (0, 14, 7.1), (49, 0.3, 0.4))
+    _prism(m, "t_pane", (0, 0, 7.2), 50, 29, 6.5)
+    for x in range(-24, 25, 6):
+        m.beam("t_iron", (x, -14.5, 7.2), (x, 0, 13.7), 0.2)
+        m.beam("t_iron", (x, 14.5, 7.2), (x, 0, 13.7), 0.2)
+    m.box("t_iron", (0, 0, 13.75), (50, 0.4, 0.3))
+    cols = ["t_red", "t_green", "t_canvas", "t_blue"]
+    for i, x in enumerate(range(-20, 21, 8)):
+        for j, y in enumerate((-7, 7)):
+            m.box("t_wood", (x, y, 0.5), (5, 2.2, 1.0))
+            m.box(cols[(i + j) % 4], (x, y, 2.6), (5.4, 2.8, 0.1), rot=(math.radians(10 if y < 0 else -10), 0, 0))
+            for k in range(4):
+                m.box(("g_orange", "g_leaf", "g_gold", "g_clay")[(i + k) % 4], (x - 1.8 + 1.2 * k, y, 1.15), (0.9, 1.6, 0.3))
+            m.cyl("t_wood", (x - 2.4, y + 1.2, 0), 0.06, 2.6, sides=6)
+            m.cyl("t_wood", (x + 2.4, y + 1.2, 0), 0.06, 2.6, sides=6)
+    return m.finish()
+
+
+def lm_obstower():
+    m = Mesh("LmObsTower")
+    m.cyl("c_concrete", (0, 0, 0), 9.0, 1.2, sides=24)
+    m.cyl("c_concrete", (0, 0, 1.2), 4.2, 108, sides=20, r1=3.0)
+    m.cyl("c_concrete", (0, 0, 108), 9.0, 2.0, sides=28, r1=11.0)
+    m.cyl("t_glass", (0, 0, 110), 11.0, 5.0, sides=28)
+    m.cyl("c_concrete", (0, 0, 115), 11.0, 1.2, sides=28, r1=8.0)
+    m.cyl("t_iron", (0, 0, 116.2), 0.5, 24, sides=8, r1=0.08)
+    m.box("t_glass", (0, -4.0, 2.8), (3, 1.0, 3.2))
+    for a in range(0, 360, 60):
+        x, y = 8.5 * math.cos(math.radians(a)), 8.5 * math.sin(math.radians(a))
+        m.beam("c_concrete", (x, y, 1.2), (x * 0.4, y * 0.4, 20), 0.8)
+    return m.finish()
+
+
+def lm_equestrian():
+    m = Mesh("LmEquestrian")
+    _block_base(m, 134, 134, "c_pave")
+    m.box("t_siding_red", (0, 30, 5.5), (70, 34, 11))                # indoor arena
+    m.cyl("t_roof_green", (0, 30, 11), 17.2, 70.4, sides=20, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+    m.box("t_white", (0, 12.95, 3.5), (8, 0.1, 6.5))
+    for x in range(-30, 31, 10):
+        m.box("t_glass", (x, 12.95, 8.5), (5, 0.08, 1.2))
+    m.box("t_siding_red", (-40, -20, 3.2), (12, 60, 6.4))            # stable row with Dutch doors
+    _prism(m, "t_roof_green", (-40, -20, 6.4), 13, 61, 3.0, along="y")
+    for k in range(10):
+        y = -46 + 5.8 * k
+        m.box("t_wood_old", (-33.95, y, 1.6), (0.12, 2.0, 3.0))
+        m.box("t_white", (-33.9, y, 3.15), (0.14, 2.3, 0.14))
+    m.box("g_tan", (18, -24, 0.05), (64, 44, 0.1))                    # outdoor ring footing (fenced in the world)
+    return m.finish()
+
+
+def lm_courthouse():
+    m = Mesh("LmCourthouse")
+    m.box("t_stone", (0, 3, 1.0), (46, 30, 2.0))
+    m.box("t_stone", (0, 4, 2 + 7), (40, 24, 14))
+    _columns(m, "t_stone", -12, 12, -10.5, 2, 12, 6, 0.6)
+    m.box("t_stone", (0, -10.5, 14.4), (28, 3.2, 0.8))
+    _prism(m, "t_stone", (0, -10.5, 14.8), 28, 3.4, 3.6)
+    m.box("c_roof", (0, 4, 16.2), (40.5, 24.5, 0.4))
+    m.cyl("t_stone", (0, 6, 16.4), 7.5, 5.0, sides=24)
+    _dome(m, "t_roof_green", (0, 6, 21.4), 7.8, 7.5, segs=24, rings=8)
+    m.cyl("t_stone", (0, 6, 28.8), 1.2, 2.5, sides=12)
+    m.cyl("t_roof_green", (0, 6, 31.3), 1.4, 2.2, sides=12, r1=0.1)
+    for k in range(8):
+        m.box("t_stone", (0, -13 - 0.45 * k, 2.0 - 0.22 * (k + 1)), (22, 0.9, 0.22))
+    return m.finish()
+
+
+def lm_opera():
+    m = Mesh("LmOpera")
+    m.box("t_stone", (0, 0, 1.5), (54, 40, 3))
+    for k, (x, y, r, h) in enumerate(((-14, 4, 11, 20), (2, 6, 12, 24), (17, 8, 9, 16))):
+        _dome(m, "t_white", (x, y, 3.0), r, h, segs=24, rings=8)
+        m.box("t_glass", (x, y - r * 0.55, 3 + h * 0.25), (r * 1.2, 0.1, h * 0.5))
+    for k in range(10):
+        m.box("t_stone", (0, -21 - 0.45 * k, 3.0 - 0.3 * (k + 1)), (40, 0.9, 0.3))
+    return m.finish()
+
+
+def lm_monument():
+    m = Mesh("LmMonument")
+    m.box("t_cobble", (0, 0, 0.05), (44, 44, 0.1))
+    for k in range(3):
+        m.box("t_stone", (0, 0, 0.4 * k + 0.2), (14 - 3 * k, 14 - 3 * k, 0.4))
+    m.box("t_stone", (0, 0, 3.2), (5, 5, 5))
+    m.cyl("t_stone", (0, 0, 5.7), 2.6, 36, sides=4, r1=1.4, rot=Matrix.Rotation(math.radians(45), 4, 'Z'))
+    m.cyl("t_stone", (0, 0, 41.7), 1.0, 2.6, sides=4, r1=0.02, rot=Matrix.Rotation(math.radians(45), 4, 'Z'))
+    m.box("t_sign", (0, -2.55, 3.4), (3.6, 0.06, 1.2))
+    return m.finish()
+
+
+def lm_gallery():
+    m = Mesh("LmGallery")
+    m.box("c_concrete", (0, 4, 4), (36, 26, 8))
+    m.box("t_white", (-4, 0, 11), (28, 20, 6), rot=(0, 0, math.radians(8)))
+    m.box("c_fac_glass", (6, 8, 16), (16, 14, 6), rot=(0, 0, math.radians(-6)))
+    m.box("t_glass", (0, -9.05, 3.2), (24, 0.1, 5.6))
+    m.box("t_red", (-14, -9.2, 6.8), (6, 0.2, 1.0))
+    return m.finish()
+
+
+def lm_convention():
+    m = Mesh("LmConvention")
+    m.box("c_fac_glass", (0, 0, 6), (56, 46, 12))
+    for k in range(7):                                             # sawtooth roof lights
+        y = -20 + 6.6 * k
+        m.box("c_roof", (0, y, 12.6), (56, 3.4, 1.2))
+        m.box("t_pane", (0, y + 1.9, 13.1), (56, 0.1, 2.2), rot=(math.radians(-25), 0, 0))
+    m.box("t_iron", (0, -25, 6.5), (40, 5, 0.4))
+    for x in range(-18, 19, 6):
+        m.cyl("t_iron", (x, -27, 0), 0.2, 6.5, sides=8)
+    return m.finish()
+
+
+def lm_science():
+    m = Mesh("LmScience")
+    m.box("c_concrete", (0, 8, 5), (46, 20, 10))
+    m.cyl("c_concrete", (0, -8, 0), 15.5, 4, sides=32)
+    _dome(m, "t_white", (0, -8, 4), 15.5, 13, segs=32, rings=10)
+    m.box("t_glass", (0, -2.1, 5), (14, 0.1, 9.6))
+    m.cyl("t_iron", (16, 14, 10), 2.0, 4, sides=16)
+    _dome(m, "t_white", (16, 14, 14), 2.6, 2.4, segs=16, rings=6)
+    return m.finish()
+
+
+def lm_busdepot():
+    m = Mesh("LmBusDepot")
+    m.box("c_asphalt", (0, 0, -0.05), (58, 58, 0.12))
+    m.box("t_brick", (0, 20, 4), (30, 12, 8))
+    m.box("c_concrete", (0, 20, 8.2), (30.5, 12.5, 0.5))
+    m.box("t_glass", (0, 13.95, 2.4), (20, 0.1, 3.6))
+    for k in range(4):
+        y = -18 + 9 * k
+        m.box("c_concrete", (0, y, 0.12), (40, 2.2, 0.24))
+        for x in range(-18, 19, 6):
+            m.cyl("t_iron", (x, y, 0.2), 0.12, 3.6, sides=8)
+        m.box("t_corr", (0, y, 3.9), (42, 4.6, 0.15))
+        for x in (-12, 0, 12):
+            m.box("t_white", (x, y - 4.4, 0.02), (0.15, 6, 0.01))
+    return m.finish()
+
+
+def lm_watertower():
+    m = Mesh("LmWaterTower")
+    m.box("t_cobble", (0, 0, 0.05), (30, 30, 0.1))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            m.beam("t_iron", (sx * 5, sy * 5, 0), (sx * 3.4, sy * 3.4, 22), 0.45)
+    for z in (6, 12, 18):
+        for (a, b) in (((-1, -1), (1, -1)), ((1, -1), (1, 1)), ((1, 1), (-1, 1)), ((-1, 1), (-1, -1))):
+            k = 5 - 1.6 * z / 22
+            m.beam("t_iron", (a[0] * k, a[1] * k, z), (b[0] * k, b[1] * k, z), 0.2)
+    m.cyl("t_wood_old", (0, 0, 22), 6.0, 7.5, sides=24)
+    m.cyl("t_roof_slate", (0, 0, 29.5), 6.4, 3.2, sides=24, r1=0.2)
+    m.cyl("t_iron", (0, 0, 22.5), 6.05, 0.3, sides=24)
+    m.cyl("t_iron", (0, 0, 26.5), 6.05, 0.3, sides=24)
+    return m.finish()
+
+
+def lm_lanterngate():
+    m = Mesh("LmLanternGate")
+    for x in (-7, -2.6, 2.6, 7):
+        m.box("t_stone", (x, 0, 0.4), (1.4, 1.4, 0.8))
+        m.cyl("t_red", (x, 0, 0.8), 0.42, 8.0 if abs(x) < 3 else 6.0, sides=12)
+    m.box("t_red", (0, 0, 7.6), (16.4, 0.8, 0.6))
+    m.box("t_red", (0, 0, 9.0), (6.4, 0.8, 0.6))
+    m.box("t_sign", (0, -0.45, 8.3), (3.6, 0.06, 0.9))
+    for (cx, w, z) in ((0, 8.6, 9.4), (-5.2, 6.0, 7.9), (5.2, 6.0, 7.9)):
+        m.box("t_roof_green", (cx, 0, z + 0.35), (w, 2.6, 0.3))
+        _prism(m, "t_roof_green", (cx, 0, z + 0.5), w - 0.4, 2.4, 0.8)
+    for x in (-5, 5):
+        for y in (-0.9, 0.9):
+            m.cyl("t_red", (x, y, 6.6), 0.35, 0.8, sides=12)
+            m.cyl("lamp_bulb", (x, y, 6.75), 0.28, 0.5, sides=12)
+    return m.finish()
+
+
+def lm_canal():
+    m = Mesh("LmCanal")
+    m.box("t_stone", (0, -21, -0.1), (60, 18, 0.2))
+    m.box("t_stone", (0, 21, -0.1), (60, 18, 0.2))
+    for sy in (-1, 1):
+        m.box("t_stone", (0, sy * 12.6, -1.6), (60, 1.2, 3.2))           # canal walls
+        m.box("t_stone", (0, sy * 12.4, 0.15), (60, 1.6, 0.3))
+        for x in range(-28, 29, 4):
+            m.cyl("t_iron", (x, sy * 12.0, 0.3), 0.05, 1.0, sides=6)
+        m.box("t_iron", (0, sy * 12.0, 1.3), (60, 0.06, 0.08))
+    m.box("t_stone", (0, 0, -3.2), (60, 24, 0.3))
+    m.box("t_water", (0, 0, -1.0), (60, 24, 0.05))
+    for k in range(9):                                             # the arched stone bridge
+        a0, a1 = math.pi * k / 9, math.pi * (k + 1) / 9
+        y0, y1 = -12.6 * math.cos(a0), -12.6 * math.cos(a1)
+        z0, z1 = 2.6 * math.sin(a0) - 0.2, 2.6 * math.sin(a1) - 0.2
+        m.beam("t_stone", (0, y0, z0), (0, y1, z1), 8.0, 0.9)
+        for sx in (-1, 1):
+            m.beam("t_stone", (sx * 3.7, y0, z0 + 0.6), (sx * 3.7, y1, z1 + 0.6), 0.5, 1.2)
+    m.box("t_stone", (0, 0, -1.6), (8.5, 3.0, 3.4))
+    m.cyl("lamp", (3.8, -12.8, 0.3), 0.12, 3.6, sides=8)
+    m.cyl("lamp", (-3.8, 12.8, 0.3), 0.12, 3.6, sides=8)
+    return m.finish()
+
+
+def lm_bandshell():
+    m = Mesh("LmBandshell")
+    m.cyl("t_stone", (0, 0, 0), 9.0, 1.2, sides=24)
+    bm = m.bm                                                      # a quarter-sphere shell, open to the front (-y)
+    segs, rings = 16, 8
+    def shell_rows(R, H):
+        out = []
+        for j in range(rings + 1):
+            t = (math.pi / 2) * j / rings
+            rr, zz = R * math.cos(t), H * math.sin(t)
+            out.append([bm.verts.new((rr * math.cos(math.pi * i / segs), 2 + rr * math.sin(math.pi * i / segs), 1.2 + zz)) for i in range(segs + 1)])
+        return out
+    outer, inner = shell_rows(8.5, 8.0), shell_rows(8.35, 7.85)
+    faces = []
+    for j in range(rings):
+        for i in range(segs):
+            a_, b_ = outer[j], outer[j + 1]
+            faces.append(bm.faces.new((a_[i + 1], a_[i], b_[i], b_[i + 1])))
+            a_, b_ = inner[j], inner[j + 1]
+            faces.append(bm.faces.new((a_[i], a_[i + 1], b_[i + 1], b_[i])))
+    m._tag(faces, "t_white")
+    m.box("t_wood", (0, -1, 1.25), (16, 8, 0.1))
+    return m.finish()
+
+
+LANDMARK_MODELS = [("LmStation", lm_station), ("LmMuseum", lm_museum), ("LmLibrary", lm_library), ("LmStadium", lm_stadium),
+                   ("LmCathedral", lm_cathedral), ("LmConservatory", lm_conservatory), ("LmMall", lm_mall),
+                   ("LmPolice", lm_police), ("LmFire", lm_fire), ("LmHospital", lm_hospital), ("LmUniversity", lm_university),
+                   ("LmTheater", lm_theater), ("LmMarketHall", lm_markethall), ("LmObsTower", lm_obstower),
+                   ("LmEquestrian", lm_equestrian), ("LmCourthouse", lm_courthouse), ("LmOpera", lm_opera),
+                   ("LmMonument", lm_monument), ("LmGallery", lm_gallery), ("LmConvention", lm_convention),
+                   ("LmScience", lm_science), ("LmBusDepot", lm_busdepot), ("LmWaterTower", lm_watertower),
+                   ("LmLanternGate", lm_lanterngate), ("LmCanal", lm_canal), ("LmBandshell", lm_bandshell)]
+
+
+def export_landmarks():
+    for name, fn in LANDMARK_MODELS:
+        clear()
+        export([fn()], name)
+
+
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)
 def _dome(m, mat, c, r, h, segs=32, rings=10, r_in=0.0):
     """Half-ellipsoid shell of quads (outside faces), base radius r, height h, optional open top of radius r_in."""
@@ -3207,6 +3745,11 @@ def main():
         bpy.ops.wm.read_factory_settings(use_empty=True)
         export_caves()
         return
+    if LANDMARKS_ONLY:
+        sign_atlas(json.load(open(os.path.join(DATA, "props.json")))["signs"])
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        export_landmarks()
+        return
     if MER_ONLY:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         if GOODS_SRC:
@@ -3380,6 +3923,7 @@ def main():
         export([ob], name, smooth=round_)
 
     export_mer()
+    export_landmarks()
 
 
 def export_mer():

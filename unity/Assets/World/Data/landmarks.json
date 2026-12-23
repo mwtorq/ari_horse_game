@@ -1,0 +1,245 @@
+{
+ "note": "City landmarks from Tools/world/build_landmarks.py. Unity local: x, z footprint w x d centred on the origin at the paving top; door at +z (front); blocks 4 = a 2 x 2 group (126 m).",
+ "landmarks": [
+  {
+   "m": "LM_ApartmentTowers",
+   "title": "Riverside Apartments",
+   "w": 46.0,
+   "d": 34.0,
+   "h": 84.0,
+   "door": [
+    0.0,
+    17.0
+   ],
+   "blocks": 1
+  },
+  {
+   "m": "LM_Aquarium",
+   "title": "City Aquarium",
+   "w": 52.0,
+   "d": 56.0,
+   "h": 16.0,
+   "door": [
+    0.0,
+    28.0
+   ],
+   "blocks": 1
+  },
+  {
+   "m": "LM_Bank",
+   "title": "City Bank",
+   "w": 30.0,
+   "d": 32.0,
+   "h": 19.5,
+   "door": [
+    0.0,
+    16.0
+   ],
+   "blocks": 1
+  },
+  {
+   "m": "LM_Carousel",
+   "title": "Carousel Plaza",
+   "w": 40.0,
+   "d": 40.0,
+   "h": 10.0,
+   "door": [
+    0.0,
+    20.0
+   ],
+   "blocks": 1
+  },
+  {
+   "m": "LM_Cinema",
+   "title": "Majestic Cinema",
+   "w": 26.0,
+   "d": 54.0,
+   "h": 21.0,
+   "door": [
+    0.0,
+    27.0
+   ],
+   "blocks": 1
+  },
+  {
+   "m": "LM_CityPool",
+   "title": "City Pool",
+   "w": 56.0,
+   "d": 50.0,
+   "h": 6.0,
+   "door": [
+    0.0,
+    25.0
+   ],
+   "blocks": 1
+  },
+  {
+   "m": "LM_ConcertHall",
+   "title": "Concert Hall",
+   "w": 50.0,
+   "d": 50.0,
+   "h": 24.0,
+   "door": [
+    0.0,
+    25.0
+   ],
+   "blocks": 1
+  },
+  {
+   "m": "LM_DeptStore",
+   "title": "Department Store",
+   "w": 50.0,
+   "d": 44.0,
+   "h": 34.0,
+   "door": [
+    0.0,
+    22.0
+   ],
+   "blocks": 1
+  },
+  {
+   "m": "LM_FerrisWheel",
+   "title": "City Wheel",
+   "w": 40.0,
+   "d": 30.0,
+   "h": 48.5,
+   "door": [
+    0.0,
+    15.0
+   ],
+   "blocks": 1
+  },
+  {
+   "m": "LM_GlassTower",
+   "title": "Harbor Point Tower",
+   "w": 32.0,
+   "d": 32.0,
+   "h": 138.0,
+   "door": [
+    0.0,
+    16.0
+   ],
+   "blocks": 1
+  },
+  {
+   "m": "LM_HorsePlaza",
+   "title": "Horse and Rider Plaza",
+   "w": 44.0,
+   "d": 44.0,
+   "h": 11.2,
+   "door": [
+    0.0,
+    22.0
+   ],
+   "blocks": 1
+  },
+  {
+   "m": "LM_HotelTower",
+   "title": "Crown Hotel",
+   "w": 44.0,
+   "d": 42.0,
+   "h": 86.0,
+   "door": [
+    0.0,
+    21.0
+   ],
+   "blocks": 1
+  },
+  {
+   "m": "LM_IceRink",
+   "title": "City Ice Rink",
+   "w": 56.0,
+   "d": 44.0,
+   "h": 13.0,
+   "door": [
+    0.0,
+    22.0
+   ],
+   "blocks": 1
+  },
+  {
+   "m": "LM_Observatory",
+   "title": "Observatory",
+   "w": 30.0,
+   "d": 30.0,
+   "h": 19.7,
+   "door": [
+    0.0,
+    15.0
+   ],
+   "blocks": 1
+  },
+  {
+   "m": "LM_ParkingGarage",
+   "title": "City Parking Garage",
+   "w": 50.0,
+   "d": 44.0,
+   "h": 23.2,
+   "door": [
+    0.0,
+    22.0
+   ],
+   "blocks": 1
+  },
+  {
+   "m": "LM_PostOffice",
+   "title": "Post Office",
+   "w": 34.0,
+   "d": 22.0,
+   "h": 19.0,
+   "door": [
+    0.0,
+    11.0
+   ],
+   "blocks": 1
+  },
+  {
+   "m": "LM_Skyscraper",
+   "title": "Liberty Tower",
+   "w": 36.0,
+   "d": 36.0,
+   "h": 192.0,
+   "door": [
+    0.0,
+    18.0
+   ],
+   "blocks": 1
+  },
+  {
+   "m": "LM_SportsCenter",
+   "title": "Sports Center",
+   "w": 126.0,
+   "d": 126.0,
+   "h": 21.5,
+   "door": [
+    0.0,
+    63.0
+   ],
+   "blocks": 4
+  },
+  {
+   "m": "LM_TVTower",
+   "title": "TV Tower",
+   "w": 24.0,
+   "d": 24.0,
+   "h": 144.6,
+   "door": [
+    0.0,
+    12.0
+   ],
+   "blocks": 1
+  },
+  {
+   "m": "LM_Zoo",
+   "title": "City Zoo",
+   "w": 126.0,
+   "d": 126.0,
+   "h": 13.0,
+   "door": [
+    0.0,
+    63.0
+   ],
+   "blocks": 4
+  }
+ ]
+}

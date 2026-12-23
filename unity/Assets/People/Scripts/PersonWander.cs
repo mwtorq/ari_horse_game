@@ -473,7 +473,7 @@ namespace People
             {
                 // Nobody near: let the eyes wander over the street, a window or the ground ahead for a moment.
                 var dir = Quaternion.Euler(0f, Random.Range(-55f, 55f), 0f) * transform.forward;
-                glancePoint = transform.position + dir * Random.Range(4f, 12f) + Vector3.up * Random.Range(0.6f, 2f);
+                glancePoint = transform.position + dir * Random.Range(5f, 12f) + Vector3.up * Random.Range(1.45f, 1.7f);   // about eye level: a turn of the head, not a tilt
                 glanceUntil = Time.time + Random.Range(2f, 5f);
             }
         }
@@ -536,10 +536,17 @@ namespace People
                     look = true;
                 }
             }
+            // Keep the look level (B644 follow-up: "head tilts are not appropriate"): the target sits at this
+            // person's own eye height unless it is the player, and pitch toward a target is capped at about 8 degrees.
+            if (look && at != player)
+            {
+                float eye = transform.position.y + 1.58f, flat = new Vector2(at.x - transform.position.x, at.z - transform.position.z).magnitude;
+                at.y = eye + Mathf.Clamp(at.y - eye, -0.14f * flat, 0.14f * flat);
+            }
             if (look) lookAt = Vector3.Lerp(lookAt == Vector3.zero ? at : lookAt, at, Time.deltaTime * 4f);
             lookWeight = Mathf.MoveTowards(lookWeight, look ? 1f : 0f, Time.deltaTime * 1.5f);
             if (lookWeight <= 0.001f) return;
-            anim.SetLookAtWeight(lookWeight, 0.15f, 0.8f, 0f, 0.6f);
+            anim.SetLookAtWeight(lookWeight * 0.8f, 0.03f, 0.5f, 0f, 0.85f);   // small, mostly head turn; clamp stops big twists
             anim.SetLookAtPosition(lookAt);
         }
 

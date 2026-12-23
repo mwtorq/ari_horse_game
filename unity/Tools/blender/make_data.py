@@ -236,7 +236,11 @@ rnd = np.random.default_rng(7).random(X.shape)
 rnd2 = np.random.default_rng(8).random(X.shape)
 open_ground = near & ~blocked
 # cover thins out toward the lane over a ragged meter or so, never a hard cell-aligned edge
-on_grass = smoothstep(-0.2, 1.5, pd + 0.7 * (n2 - 0.5)) * (rnd2 < smoothstep(-0.4, 1.0, pd)).astype(float)
+# (B436) over a wider, noisier band (about 2.5 m), so clumps scatter out toward the dirt instead of ending in a
+# line: in winter, snow on the clump bases showed that line as a white, step-shaped edge
+n3 = value_noise(X, Y, 1.1, 21)
+on_grass = smoothstep(-0.3, 2.6, pd + 1.2 * (n3 - 0.5) + 0.5 * (n2 - 0.5)) * \
+    (rnd2 < smoothstep(-0.6, 2.2, pd + 0.8 * (n3 - 0.5))).astype(float)
 # short lawn fuzz everywhere off the lane
 lawn = np.where(open_ground, np.floor(on_grass * (2.1 + 1.2 * n) + rnd * 0.8), 0)
 # long grass where a mower cannot reach: fence lines, the tree foot, the lane shoulders and the rough foreground corners

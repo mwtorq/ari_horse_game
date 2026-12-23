@@ -112,7 +112,7 @@ namespace Ranch.EditorTools
             textGo.transform.localPosition = new Vector3(-0.28f, 1.56f + 0.438f - 0.876f * 0.595f, 0.028f);
             textGo.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
             var tm = textGo.AddComponent<TextMesh>();
-            tm.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            tm.font = HorseChapter.Fonts.GameFont.Regular;
             tm.fontSize = 64;
             tm.characterSize = 0.0062f;
             tm.lineSpacing = 1.05f;

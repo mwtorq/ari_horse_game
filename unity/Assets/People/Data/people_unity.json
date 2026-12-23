@@ -1529,9 +1529,9 @@
    "baseMap": "Gary_Hair_col.png",
    "normalMap": "",
    "color": [
-    0.42,
-    0.3,
-    0.2,
+    0.46,
+    0.43,
+    0.4,
     1
    ],
    "smoothness": 0.35,
@@ -2318,7 +2318,7 @@
   {
    "model": "Townsfolk_Liz",
    "name": "M_Liz_Hair",
-   "baseMap": "Cast_Hair_bob01_col.png",
+   "baseMap": "Cast_Hair_elvs_unkempt_french_braid_col.png",
    "normalMap": "",
    "color": [
     0.62,
@@ -3542,7 +3542,7 @@
   {
    "model": "Townsfolk_Joe",
    "name": "M_Joe_Skin",
-   "baseMap": "Cast_Skin_young_african_male_col.jpg",
+   "baseMap": "Cast_Skin_middleage_african_male_col.jpg",
    "normalMap": "",
    "color": [
     1,
@@ -3632,12 +3632,12 @@
   {
    "model": "Townsfolk_Joe",
    "name": "M_Joe_Hair",
-   "baseMap": "Cast_Hair_culturalibre_hair_05_col.png",
+   "baseMap": "Cast_Hair_short01_col.png",
    "normalMap": "",
    "color": [
-    0.1,
-    0.082,
-    0.068,
+    0.2,
+    0.19,
+    0.18,
     1
    ],
    "smoothness": 0.35,

@@ -18,6 +18,7 @@ namespace World
             public string name; public float x, z; public bool hidden;
             public bool cave;        // caves are marked on the map from the start, all alike (B345)
             public string label;     // name shown to the player when it differs from the data name
+            public float r;          // regions (forest, desert, city ...): found on stepping inside this radius (B675)
             public string Shown => string.IsNullOrEmpty(label) ? name : label;
         }
 
@@ -30,10 +31,9 @@ namespace World
 
         public const int Cells = 64;               // fog grid; one cell is about 122 m
         const string Key = "world_map_fog_", FoundKey = "world_map_found_sea_city", PlacesKey = "world_map_places";
-        public float findRadiusFarm = 170f;        // farms, homesteads, villages (B513)
-        public float findRadius = 110f;            // a place counts as found within this distance
-        public float findRadiusWide = 300f;
-        public float findRadiusCave = 32f;         // a cave is found at its mouth, not from across the woods (B405)        // ... or this, for whole regions (forest, desert, city ...)
+        // One rule for every place (user, Dec 23: "make it all 165ft and in view. regions found when you step inside
+        // them"): a place is found within 50 m (165 ft) when nothing blocks the view to it; a region when you are inside it.
+        public const float FindRadius = 50f;
 
         public static bool IsOpen { get; private set; }
         /// <summary>True when the scene has a map to show (the HUD draws its Map button only then).</summary>
@@ -55,7 +55,8 @@ namespace World
         Color32[] fogPixels;
         bool fogDirty, dirtySave, whole, foundSeaCity, loaded;
         float nextScan;
-        int found, found2;                                 // bit i: places[i] has been reached
+        int found, found2, found3, found4;                 // bit i: places[i] has been reached (30 a block, B674: 120 places)
+        public const int MaxPlaces = 120;
         int picked = -1;                           // place chosen on the map, waiting for "Travel"
         string toast;
         float toastUntil, fadeUntil;
@@ -99,16 +100,18 @@ namespace World
             foundSeaCity = getInt(FoundKey, 0) != 0;
             Reveal(Vector3.zero, startRadius);
             found2 = getInt(PlacesKey + "_b", 0);
+            found3 = getInt(PlacesKey + "_c", 0);
+            found4 = getInt(PlacesKey + "_d", 0);
             found = getInt(PlacesKey, -1);
             if (found < 0)
             {
                 // first run with travel: what the map already names counts as found
                 found = 0;
-                for (int i = 0; i < places.Length && i < 60; i++)
+                for (int i = 0; i < places.Length && i < MaxPlaces; i++)
                     if (!places[i].hidden && Seen(places[i].x, places[i].z)) Mark(i);
                 dirtySave = true;
             }
-            for (int i = 0; i < places.Length && i < 60; i++)
+            for (int i = 0; i < places.Length && i < MaxPlaces; i++)
             {
                 var pl = places[i];
                 if (pl.hidden && foundSeaCity) Mark(i);
@@ -153,6 +156,8 @@ namespace World
             setInt(FoundKey, foundSeaCity ? 1 : 0);
             setInt(PlacesKey, found);
             setInt(PlacesKey + "_b", found2);
+            setInt(PlacesKey + "_c", found3);
+            setInt(PlacesKey + "_d", found4);
         }
 
         readonly System.Collections.Generic.List<int> cluster = new System.Collections.Generic.List<int>();     // found places under one tap
@@ -165,19 +170,31 @@ namespace World
         }
 
         // found places: 30 per saved number (places 30 and up were added with the homesteads, B406)
-        bool Found(int i) => i >= 0 && i < 60 && ((i < 30 ? found : found2) & (1 << (i % 30))) != 0;
-        void Mark(int i) { if (i < 30) found |= 1 << i; else if (i < 60) found2 |= 1 << (i - 30); }
+        bool Found(int i) => i >= 0 && i < MaxPlaces && ((i < 30 ? found : i < 60 ? found2 : i < 90 ? found3 : found4) & (1 << (i % 30))) != 0;
+        void Mark(int i)
+        {
+            if (i < 0 || i >= MaxPlaces) return;
+            int bit = 1 << (i % 30);
+            if (i < 30) found |= bit; else if (i < 60) found2 |= bit; else if (i < 90) found3 |= bit; else found4 |= bit;
+        }
 
         // farms, homesteads and villages are big yards: riding past the gate counts (B513)
-        static bool Farmlike(string name) =>
-            name.EndsWith("Farm") || name.EndsWith("Homestead") || name.EndsWith("Village") || name == "Your Ranch" || name == "Town";
-
-        static bool Wide(string name) =>
-            name == "Forest" || name == "Dark Forest" || name == "Desert" || name == "Tundra" || name == "City" || name == "Beach";
+        // In view: a line from eye height to 2 m above the place's ground is not blocked short of the place itself
+        // (the last 8 m, where its own walls and fences stand, don't count).
+        static bool InView(Vector3 p, float x, float z)
+        {
+            float gy = p.y;
+            if (Physics.Raycast(new Vector3(x, p.y + 400f, z), Vector3.down, out var down, 900f, ~0, QueryTriggerInteraction.Ignore)) gy = down.point.y;
+            Vector3 eye = p + Vector3.up * 1.7f, at = new Vector3(x, gy + 2f, z);
+            Vector3 d = at - eye;
+            float len = d.magnitude;
+            if (len < 8.5f) return true;
+            return !Physics.Raycast(eye, d / len, len - 8f, ~0, QueryTriggerInteraction.Ignore);
+        }
 
         void FindPlaces(Vector3 p)
         {
-            for (int i = 0; i < places.Length && i < 60; i++)
+            for (int i = 0; i < places.Length && i < MaxPlaces; i++)
             {
                 if (Found(i)) continue;
                 var pl = places[i];
@@ -185,8 +202,8 @@ namespace World
                 if (pl.hidden) here = foundSeaCity;
                 else
                 {
-                    float r = pl.cave ? findRadiusCave : Wide(pl.name) ? findRadiusWide : Farmlike(pl.name) ? findRadiusFarm : findRadius, dx = pl.x - p.x, dz = pl.z - p.z;
-                    here = dx * dx + dz * dz < r * r;
+                    float dx = pl.x - p.x, dz = pl.z - p.z, d2 = dx * dx + dz * dz;
+                    here = pl.r > 0f ? d2 < pl.r * pl.r : d2 < FindRadius * FindRadius && InView(p, pl.x, pl.z);
                 }
                 if (!here) continue;
                 Mark(i);
