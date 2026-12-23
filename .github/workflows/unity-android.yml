@@ -1,0 +1,232 @@
+name: Unity Android (APK)
+
+# The Android copy of A Horse Chapter (B660): the same Unity project in unity/, the same generated scene and
+# the same settings as the iPhone and iPad build, packed as one APK to install by hand. Never published to a
+# store. It runs beside "Unity iOS (SideStore IPA)" and never waits for it:
+#   - builds of ongoing (and main) always make the APK, as they make the IPA.
+#   - builds of thread branches make it only when the head commit says [apk] (the iOS workflow's check build
+#     already compiles the scripts; the two platforms share all of them).
+#   - a hand-started run picks with its input.
+# Secrets: UNITY_LICENSE (.ulf contents), UNITY_EMAIL, UNITY_PASSWORD. The APK is signed with a key derived
+# from UNITY_LICENSE, the same in every build, so a new APK installs over the old one and keeps its saves
+# (see the "Signing key" step). Optional: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASS,
+# ANDROID_KEYALIAS_NAME and ANDROID_KEYALIAS_PASS to sign with a key of your own instead.
+on:
+  push:
+    paths:
+      - 'unity/**'
+      - '.github/workflows/unity-android.yml'
+  workflow_dispatch:
+    inputs:
+      apk:
+        description: 'Make the APK (auto = only on ongoing and main)'
+        type: choice
+        options: [auto, 'yes', 'no']
+        default: auto
+
+# One run per branch; the run in flight always finishes, and only the newest waiting push builds.
+concurrency:
+  group: unity-android-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  UNITY_VERSION: 6000.3.29f1
+  BUILD_NAME: AHorseChapter
+
+jobs:
+  plan:
+    name: Decide
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      apk: ${{ steps.plan.outputs.apk }}
+    steps:
+      # The commit message goes in through env, never into the script text.
+      - name: Decide APK
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref_name }}
+          HEAD_MSG: ${{ github.event.head_commit.message }}
+          IN_APK: ${{ inputs.apk }}
+        run: |
+          apk=no
+          if [ "$REF" = "ongoing" ] || [ "$REF" = "main" ]; then apk=yes; fi
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            case "$IN_APK" in yes|no) apk="$IN_APK" ;; esac
+          elif [ "$apk" = "no" ]; then
+            msg="$(printf '%s' "$HEAD_MSG" | tr 'A-Z' 'a-z')"
+            if printf '%s' "$msg" | grep -q '\[apk\]'; then apk=yes; fi
+          fi
+          if [ "$apk" = "yes" ]; then echo "apk=true" >> "$GITHUB_OUTPUT"; else echo "apk=false" >> "$GITHUB_OUTPUT"; fi
+          echo "### What this build makes" >> "$GITHUB_STEP_SUMMARY"
+          echo "- APK: $apk" >> "$GITHUB_STEP_SUMMARY"
+          echo "APK: $apk"
+
+  apk:
+    name: Android APK (Linux)
+    needs: plan
+    if: needs.plan.outputs.apk == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write   # only for the download prerelease below
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Check Unity secrets
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          missing=""
+          [ -n "$UNITY_LICENSE" ] || missing="$missing UNITY_LICENSE"
+          [ -n "$UNITY_EMAIL" ] || missing="$missing UNITY_EMAIL"
+          [ -n "$UNITY_PASSWORD" ] || missing="$missing UNITY_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing (see unity/README.md)"
+            exit 1
+          fi
+          df -h /
+
+      # The signing key. It must be the same in every build, or a new APK will not install over the old one
+      # (and removing the old one removes its saves). With no key secrets set, the key is derived from the
+      # Unity license secret by unity/Tools/ci/android_signing_key.py: the same secret always gives the same
+      # key, and nothing is stored in the repository. The four ANDROID_* secrets, when set, are used instead.
+      # The key file sits inside the project folder (the only place the build container sees) and is deleted
+      # right after the build.
+      - name: Signing key
+        id: key
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          SEED: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            printf '%s' "$KEYSTORE_B64" | base64 --decode > unity/ahc-signing.keystore
+            echo "signed=the key in the repository's ANDROID secrets" >> "$GITHUB_OUTPUT"
+          else
+            python3 -m pip install -q cryptography
+            python3 unity/Tools/ci/android_signing_key.py unity/ahc-signing.keystore > key.txt
+            pass="$(grep '^pass=' key.txt | cut -d= -f2)"
+            alias="$(grep '^alias=' key.txt | cut -d= -f2)"
+            rm -f key.txt
+            echo "::add-mask::$pass"
+            echo "pass=$pass" >> "$GITHUB_OUTPUT"
+            echo "alias=$alias" >> "$GITHUB_OUTPUT"
+            echo "signed=the project's own key (the same in every build)" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Android's imported assets differ from iOS's, so this Library has its own cache. Only ongoing saves it
+      # (a branch can read its own caches and main's, never ongoing's; an [apk] build of a thread branch
+      # imports from scratch).
+      - name: Restore Unity Library
+        uses: actions/cache/restore@v6
+        with:
+          path: unity/Library
+          key: unity-library-android-v1-${{ hashFiles('unity/Packages/manifest.json', 'unity/ProjectSettings/ProjectVersion.txt') }}-${{ github.run_id }}
+          restore-keys: |
+            unity-library-android-v1-${{ hashFiles('unity/Packages/manifest.json', 'unity/ProjectSettings/ProjectVersion.txt') }}-
+            unity-library-android-v1-
+
+      # No stills here: the iOS workflow renders them, and the scene is the same one.
+      - name: Generate scene and build the APK
+        uses: game-ci/unity-builder@v5
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity
+          targetPlatform: Android
+          unityVersion: ${{ env.UNITY_VERSION }}
+          customImage: unityci/editor:ubuntu-${{ env.UNITY_VERSION }}-android-4
+          buildMethod: Ranch.EditorTools.RanchBuild.BuildAndroid
+          buildsPath: build
+          buildName: ${{ env.BUILD_NAME }}
+          versioning: None
+          allowDirtyBuild: true
+          androidExportType: androidPackage
+          androidVersionCode: ${{ github.run_number }}
+          androidKeystoreName: ahc-signing.keystore
+          androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_PASS || steps.key.outputs.pass }}
+          androidKeyaliasName: ${{ secrets.ANDROID_KEYALIAS_NAME || steps.key.outputs.alias }}
+          androidKeyaliasPass: ${{ secrets.ANDROID_KEYALIAS_PASS || steps.key.outputs.pass }}
+          customParameters: -ranchScreenshot /github/workspace/build/screenshots/ranch-editor.png -ranchShots none
+
+      - name: Remove the signing key file
+        if: always()
+        run: rm -f unity/ahc-signing.keystore
+
+      - name: Save Unity Library for ongoing
+        if: github.ref == 'refs/heads/ongoing'
+        continue-on-error: true
+        uses: actions/cache/save@v6
+        with:
+          path: unity/Library
+          key: unity-library-android-v1-${{ hashFiles('unity/Packages/manifest.json', 'unity/ProjectSettings/ProjectVersion.txt') }}-${{ github.run_id }}
+
+      - name: Check and name the APK
+        env:
+          SIGNED: ${{ steps.key.outputs.signed }}
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" build
+          SRC="build/Android/$BUILD_NAME.apk"
+          if [ ! -f "$SRC" ]; then
+            echo "No APK at $SRC" >&2
+            ls -laR build/Android 2>/dev/null | head -50 || true
+            exit 1
+          fi
+          # The package name, read from the APK itself.
+          AAPT="$(ls -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}"/build-tools/*/ 2>/dev/null | sort -V | tail -1)aapt2"
+          PKG=""
+          if [ -x "$AAPT" ]; then PKG="$("$AAPT" dump packagename "$SRC" 2>/dev/null || true)"; fi
+          if [ -n "$PKG" ] && [ "$PKG" != "com.timberwilde.ahorsechapter" ]; then echo "Unexpected package name $PKG" >&2; exit 1; fi
+          mkdir -p dist
+          APK="dist/$BUILD_NAME-android-${GITHUB_RUN_NUMBER}.apk"
+          cp "$SRC" "$APK"
+          BYTES="$(stat -c%s "$APK")"
+          {
+            echo "### Android APK"
+            echo "- File: \`$(basename "$APK")\`"
+            echo "- Size: $BYTES bytes ($(( BYTES / 1048576 )) MiB)"
+            echo "- Package: \`${PKG:-not read}\`, version code $GITHUB_RUN_NUMBER"
+            echo "- Signed with: $SIGNED"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "APK=$APK" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: unity-android-apk
+          path: ${{ env.APK }}
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+      # The same fixed download pages as the IPA: builds of `ongoing` go to unity-dev-latest, builds of any
+      # other branch to unity-dev-preview. A prerelease on GitHub, not a store. The iOS workflow writes the
+      # page's title and notes; this adds the APK and one line saying which run built it.
+      - name: Publish APK to a prerelease
+        if: github.event_name == 'push' || github.ref == 'refs/heads/ongoing'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SRC_SHA: ${{ github.sha }}
+          SRC_REF: ${{ github.ref_name }}
+          SIGNED: ${{ steps.key.outputs.signed }}
+        run: |
+          if [ "$SRC_REF" = "ongoing" ]; then tag=unity-dev-latest; else tag=unity-dev-preview; fi
+          cp "$APK" AHorseChapter-dev.apk
+          line="Android APK: Unity Android run $GITHUB_RUN_ID (https://github.com/$GH_REPO/actions/runs/$GITHUB_RUN_ID), branch $SRC_REF, commit $SRC_SHA, built $(date -u +%Y-%m-%dT%H:%MZ), signed with $SIGNED."
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --prerelease --title "Unity dev build" --notes "$line"
+          fi
+          gh release upload "$tag" AHorseChapter-dev.apk --clobber
+          # Replace this workflow's own line in the notes and keep the rest as the iOS workflow wrote it.
+          gh release view "$tag" --json body --jq .body | grep -v '^Android APK: ' > notes.md || true
+          printf '\n%s\n' "$line" >> notes.md
+          gh release edit "$tag" --notes-file notes.md

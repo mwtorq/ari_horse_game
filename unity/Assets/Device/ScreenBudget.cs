@@ -5,7 +5,7 @@ using UnityEngine.Rendering.Universal;
 namespace DeviceFit
 {
     /// <summary>
-    /// Keeps the frame buffers inside what the device can hold. An iPad screen has up to twice the pixels of
+    /// Keeps the frame buffers inside what the device can hold, on iPhone, iPad and Android alike. An iPad screen has up to twice the pixels of
     /// an iPhone, and at full resolution with 4x MSAA and HDR the frame buffers alone can pass an older
     /// iPad's memory limit at launch. Large screens render at a scale that keeps about an iPhone's pixel
     /// count (then are upscaled), iPads use 2x MSAA, and devices with 3 GB or less use no MSAA.
@@ -14,13 +14,25 @@ namespace DeviceFit
     {
         const float PixelBudget = 3.0e6f;   // about an iPhone Pro Max screen
 
+        /// <summary>An iPad, or an Android tablet (a screen of 7 inches or more across the corners; B660).</summary>
+        public static bool IsTablet
+        {
+            get
+            {
+                if (SystemInfo.deviceModel != null && SystemInfo.deviceModel.StartsWith("iPad")) return true;
+                if (Application.platform != RuntimePlatform.Android || Screen.dpi < 50f) return false;
+                float w = Screen.width / Screen.dpi, h = Screen.height / Screen.dpi;
+                return Mathf.Sqrt(w * w + h * h) >= 7f;
+            }
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Apply()
         {
             var urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
             if (urp == null || Application.isEditor) return;
             float px = (float)Screen.width * Screen.height;
-            bool ipad = SystemInfo.deviceModel != null && SystemInfo.deviceModel.StartsWith("iPad");
+            bool ipad = IsTablet;
             bool small = SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize <= 3200;
             if (px > PixelBudget) urp.renderScale = Mathf.Clamp(Mathf.Sqrt(PixelBudget / px), 0.6f, 1f);
             if (small) urp.renderScale = Mathf.Min(urp.renderScale, 0.8f);

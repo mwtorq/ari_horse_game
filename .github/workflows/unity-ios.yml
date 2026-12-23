@@ -383,6 +383,9 @@ jobs:
           notes="Unsigned SideStore dev build from CI. Not a release. Run $GITHUB_RUN_ID (https://github.com/$GH_REPO/actions/runs/$GITHUB_RUN_ID), branch $SRC_REF, commit $SRC_SHA, built $(date -u +%Y-%m-%dT%H:%MZ)."
           # The first line above must keep "Run <id>" and "commit <sha>": the next build reads them.
           if [ -s release-notes.md ]; then notes="$notes"$'\n\n'"$(tail -n +2 release-notes.md | head -c 100000)"; fi
+          # Keep the line the Android workflow wrote about its APK on the same page (B660).
+          apk_line="$(gh release view "$tag" --json body --jq .body 2>/dev/null | grep '^Android APK: ' | tail -1 || true)"
+          if [ -n "$apk_line" ]; then notes="$notes"$'\n\n'"$apk_line"; fi
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release edit "$tag" --prerelease --title "$title" --notes "$notes"
           else

@@ -8,7 +8,7 @@ Also read [`docs/world-map-guide.md`](docs/world-map-guide.md) (world layout and
 
 ## What we are building
 
-- **A Horse Chapter** (also the app's display name; the user retired "Horse Game" on Dec 19, 2026, so call it A Horse Chapter everywhere): a native **3D iOS game for iPhone and iPad**, character and horse driven. Ride, care, show, race, plus quests. Full scope is the 42-point design plus the request backlog; **100% feature parity**, never a cut-down demo.
+- **A Horse Chapter** (also the app's display name; the user retired "Horse Game" on Dec 19, 2026, so call it A Horse Chapter everywhere): a native **3D game for iPhone and iPad, and for Android phones and tablets** (the Android copy, from Dec 23, 2026, is the same game from the same Unity project), character and horse driven. Ride, care, show, race, plus quests. Full scope is the 42-point design plus the request backlog; **100% feature parity**, never a cut-down demo.
 - **Look:** REALISTIC is a hard ship gate. Judge against the realistic concept art (Unity Milestone 1 target: the "farm fifteen years ago" storyboard frame). Never blocky, voxel, Minecraft-like, bubbly or chibi; matte dry turf, not wet or pond-green ground; hinged stall gates on posts; rider sits astride.
 - **World:** vast, made of interlocked pieces if needed. Compass: desert SW, tundra SE, city NE, underwater city NW. Keep every element of the user's map (see `docs/world-map-guide.md`). Town hub stays its current size.
 - **Engine direction:** Unity 6.3 LTS (`6000.3.29f1`) with URP, Milestone 1 on PR #50 (`unity/` folder). Fallback is Godot 4. The Swift/SceneKit app in `HorseGame/` is the current shipping app until Unity passes the user's 70% judgment. The web build in `web-3d-game/` is a parity reference only; **do not publish it**.
@@ -18,6 +18,11 @@ Also read [`docs/world-map-guide.md`](docs/world-map-guide.md) (world layout and
 - **No Mac.** GitHub-hosted macOS runners are the only Apple build machines. Check every API and symbol carefully before any CI push.
 - Bundle ID for new work: **`com.timberwilde.ahorsechapter`**. The Swift app on `main` still uses the old `com.timberwilde.horse_game`.
 - **SideStore unsigned IPA only** for packaging runs. Don't run the App Store job unless asked.
+- **iOS and Android stay identical** (user rule, Dec 23, 2026, B660, B661: "an exact representation of the iOS version - 100% parity going forward"). Every feature, fix, look and save ships on both from the same Unity project in `unity/`, in the same PR:
+  - Never add a feature to one platform only, and never keep a second copy of the game code. Platform-only code (`#if UNITY_IOS`, `#if UNITY_ANDROID`, a file under `Assets/Plugins/iOS` or `Assets/Plugins/Android`, an importer setting for "iPhone") needs its match for the other platform in the same PR, or one line in the PR saying why none is needed.
+  - Lay out every screen from `Screen.width`, `Screen.height` and `Screen.safeArea` (see `RanchHud`), never from a device name, so it fits any phone or tablet either way up. For "is this a tablet", use `DeviceFit.ScreenBudget.IsTablet`.
+  - The Android build is [`.github/workflows/unity-android.yml`](.github/workflows/unity-android.yml): an APK to install by hand, package name `com.timberwilde.ahorsechapter`, **never published to a store**. Builds of `ongoing` always make the APK and put it beside the IPA on `unity-dev-latest` (`AHorseChapter-dev.apk`); on a thread branch add `[apk]` to the head commit only when a preview APK is really needed. It runs on Linux beside the iOS build and does not count against the one-IPA rule.
+  - Don't change the APK's signing key (derived in CI from the `UNITY_LICENSE` secret by `unity/Tools/ci/android_signing_key.py`): with a different key a new APK will not install over the old one, and removing the old one removes its saves.
 - **Actions minutes are precious** (macOS bills 10x Linux on a private repo):
   - One IPA run in flight at a time; let it finish. No cancel-and-redispatch loops.
   - Put `[skip ci]` in work-in-progress commits, including docs-only PRs (a PR to `main` or `ongoing` triggers the macOS workflow).
