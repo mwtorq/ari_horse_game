@@ -631,12 +631,12 @@ for key_, *_rest in TOWNS:
     # broken up so it reads as trodden ground, not a painted ring (B671)
     rr_ = np.hypot(tx_, tz_)
     wob_ = 0.9 * np.sin(np.arctan2(tz_, tx_) * 7 + 1.3) + 0.6 * np.sin(np.arctan2(tz_, tx_) * 13 + 0.4)
-    lane_ = (1 - smoothstep(1.3, 2.4, np.abs(rr_ - 21.0 - wob_ * 0.5))) * (0.75 + 0.25 * np.sin(tx_ * 0.9) * np.sin(tz_ * 0.8))
+    lane_ = (1 - smoothstep(0.8, 1.7, np.abs(rr_ - 21.0 - wob_ * 0.5))) * (0.45 + 0.2 * np.sin(tx_ * 0.9) * np.sin(tz_ * 0.8))
     for k_ in range(1, 8):
         th_ = in_ + 2 * math.pi * k_ / 8
         al_ = tx_ * math.cos(th_) + tz_ * math.sin(th_)
         ac_ = np.abs(-tx_ * math.sin(th_) + tz_ * math.cos(th_))
-        lane_ = np.maximum(lane_, (1 - smoothstep(0.7, 1.3, ac_)) * (al_ > 20.0) * (1 - smoothstep(24.5, 25.5, al_)) * 0.9)
+        lane_ = np.maximum(lane_, (1 - smoothstep(0.5, 1.0, ac_)) * (al_ > 20.0) * (1 - smoothstep(24.5, 25.5, al_)) * 0.55)
     bare_ = np.maximum(bare_, lane_)
     bare_ *= near_
     W[L["path"]] += bare_ * 12.0
