@@ -136,7 +136,7 @@ namespace Ranch.EditorTools
                 foreach (var (label, roll, pitch) in new[] { ("across", 22f, 0f), ("up", 0f, -16f) })
                 {
                     // The ramp's top face passes through the horse's feet; the body tilts with an up-slope as in play.
-                    ramp.transform.rotation = Quaternion.Euler(-pitch, 0f, roll);
+                    ramp.transform.rotation = Quaternion.Euler(pitch, 0f, roll);          // negative pitch: the front is higher
                     ramp.transform.position = spot - ramp.transform.up * 0.15f;
                     h.model.localRotation = Quaternion.Euler(pitch, 0f, 0f);
                     for (int i = 0; i < bones.Length; i++) bones[i].localRotation = rest[i];
