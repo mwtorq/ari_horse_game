@@ -83,6 +83,18 @@ Shader "Style/Sky"
             // the horizon (so they sit upright on screen, like painted clouds on a backdrop). Each cloud is a row
             // of round puffs, big in the middle, standing on a flat base. Returns how far inside a cloud the
             // point is (below 0: clear sky) and, in `height`, 0 at the cloud's base to 1 at its top.
+            // Compass angle of a direction, written out by hand. The built-in atan2 left a one-pixel line in the
+            // sky straight to the northwest, where |x| equals |z| and its two halves meet.
+            float Compass(float x, float z)
+            {
+                float ax = abs(x), az = abs(z);
+                float t = min(ax, az) / max(max(ax, az), 1e-6), t2 = t * t;
+                float a = t * (0.99997726 + t2 * (-0.33262347 + t2 * (0.19354346 + t2 * (-0.11643287 + t2 * (0.05265332 - 0.01172120 * t2)))));
+                if (ax > az) a = 1.57079633 - a;
+                if (z < 0.0) a = 3.14159265 - a;
+                return x < 0.0 ? -a : a;
+            }
+
             float Cumulus(float az, float el, float cells, float baseEl, float size, float seed, out float height)
             {
                 float cw = 6.2831853 / cells;                       // a whole number of clouds: no seam behind you
@@ -132,7 +144,7 @@ Shader "Style/Sky"
 
                 // Drawn cumulus as in the reference games: white puffs on flat bases with a soft gray-lilac
                 // underside, a big row higher up and a smaller, paler row near the horizon.
-                float az = atan2(d.x, d.z), el = asin(clamp(d.y, -1.0, 1.0));
+                float az = Compass(d.x, d.z), el = asin(clamp(d.y, -1.0, 1.0));
                 float h1, h2;
                 float c1 = Cumulus(az, el, 12.0, 0.19, 0.82, 0.0, h1);
                 float c2 = Cumulus(az, el, 19.0, 0.08, 0.48, 13.0, h2);
