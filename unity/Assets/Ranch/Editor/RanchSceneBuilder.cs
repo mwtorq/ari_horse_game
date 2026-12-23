@@ -804,6 +804,13 @@ namespace Ranch.EditorTools
                 cat.fur = Tex(c.fur);
                 cat.pace = c.pace;
                 cat.startAt = n * 0.37f;
+                // Other places it sits (B572): by the stall fronts along the aisle and by the back bay, on the floor
+                // (barn frame x, y; floor 0.2), clear of the middle where horses walk. Each cat has its own side.
+                var spots = n == 0
+                    ? new[] { (-1.75f, 4.6f, 70f), (-1.75f, -1.4f, 110f), (-1.2f, 7.1f, 160f) }
+                    : new[] { (1.75f, 2.2f, -70f), (1.75f, -3.6f, -110f), (1.1f, 6.9f, -160f) };
+                cat.perches = spots.Select(sp => new Vector3(sp.Item1 * -1f, 0.2f, -sp.Item2)).ToArray();
+                cat.perchFacing = spots.Select(sp => sp.Item3).ToArray();
                 n++;
             }
             Debug.Log($"[Ranch] barn cats: {n}, clip {(clip != null ? clip.name : "none")}");
