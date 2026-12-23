@@ -27,7 +27,7 @@ namespace Rider
             public Vector3[] rings;
             public float[] rim;
 
-            float RimAt(float x, float y)
+            public float RimAt(float x, float y)
             {
                 float th = Mathf.Atan2((y - cy) / ry0, x / rx0);
                 if (th < 0f) th += 2f * Mathf.PI;
@@ -379,17 +379,30 @@ namespace Rider
             var v = source.vertices;
             if (v == null || v.Length == 0) return null;
             int moved = 0;
+            var drop = new bool[v.Length];
             for (int i = 0; i < v.Length; i++)
             {
                 Vector3 f = fit.ToFile(hairToBody.MultiplyPoint3x4(v[i]));
                 Vector3 q = shape.hug.Squash(f);
                 if ((q - f).sqrMagnitude < 1e-10f) continue;
+                // A lock below the rim at the face and temples, pulled in part way, ends up in the skin and shows
+                // as dark shards: leave it out. (The back, where the ponytail hangs, keeps its hair.)
+                drop[i] = f.z < shape.hug.RimAt(f.x, f.y) && f.y < shape.hug.cy + 0.02f;
                 v[i] = bodyToHair.MultiplyPoint3x4(fit.ToGame(q));
                 moved++;
             }
             var m = Object.Instantiate(source);
             m.name = HairKey(source.name, tag, kind);
             m.vertices = v;
+            for (int sm = 0; sm < m.subMeshCount; sm++)
+            {
+                if (m.GetTopology(sm) != MeshTopology.Triangles) continue;
+                var t = m.GetTriangles(sm);
+                var keep = new List<int>(t.Length);
+                for (int k = 0; k + 2 < t.Length; k += 3)
+                    if (!drop[t[k]] && !drop[t[k + 1]] && !drop[t[k + 2]]) { keep.Add(t[k]); keep.Add(t[k + 1]); keep.Add(t[k + 2]); }
+                if (keep.Count != t.Length) m.SetTriangles(keep, sm, false);
+            }
             m.RecalculateBounds();
             return m;
         }
