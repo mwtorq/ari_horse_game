@@ -310,6 +310,8 @@ namespace Ranch
             Quaternion keepFoot = end.rotation;
             Vector3 a = upper.position, b = mid.position, c = end.position;
             float lab = (b - a).magnitude, lcb = (c - b).magnitude;
+            // Out of reach (irons hung for a longer leg): a leg locked straight looks worse than one bent as posed.
+            if ((t - a).magnitude > lab + lcb + 0.01f) return;
             float lat = Mathf.Clamp((t - a).magnitude, 0.05f, lab + lcb - 0.002f);
             Vector3 ca = (c - a).normalized, ba = (b - a).normalized, ab = (a - b).normalized, cb = (c - b).normalized, ta = (t - a).normalized;
             float ac_ab_0 = Mathf.Acos(Mathf.Clamp(Vector3.Dot(ca, ba), -1f, 1f));

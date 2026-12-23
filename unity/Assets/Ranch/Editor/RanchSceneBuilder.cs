@@ -189,6 +189,8 @@ namespace Ranch.EditorTools
             // Tack room, food room, wheelbarrow, hose, auto-care and martingales (Backlog/Editor/RanchSceneBuilder.BarnGear.cs, B260-B266).
             try { BuildBarnGear(ranchBarn); }
             catch (Exception e) { Debug.LogWarning("[Ranch] barn gear skipped: " + e); }
+            try { ShortenStirrups(); }                               // irons at the rider's reach (B626)
+            catch (Exception e) { Debug.LogWarning("[Ranch] stirrups skipped: " + e); }
 
             try { RundownFinish(); }
             catch (Exception e) { Debug.LogWarning("[Ranch] rundown finish skipped: " + e); }
