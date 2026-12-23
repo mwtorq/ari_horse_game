@@ -892,17 +892,24 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
         # B511 wear: a soft trail of foot traffic on the floor from the door to the counter (see-through decal)
         y0, y1 = -hd + WT + 0.02, 2.3 + BK - 0.33
         m.poly("t_floor_wear", [(-1.05, y0, FLOOR + 0.006), (1.05, y0, FLOOR + 0.006), (1.05, y1, FLOOR + 0.006), (-1.05, y1, FLOOR + 0.006)])
+        # and boot scuffs along the foot of the counter front, fading out by knee height
+        kx0, kx1, ky = lay.get("x0", -2.2), lay.get("x1", 2.2), 2.3 + BK - 0.327
+        m.poly("t_floor_wear", [(kx0, ky, FLOOR + 0.01), (kx1, ky, FLOOR + 0.01), (kx1, ky, FLOOR + 0.5), (kx0, ky, FLOOR + 0.5)])
     ob = m.finish()
     if store and theme != "hotel":
         me_ = ob.data
         wi = [i for i, mt in enumerate(me_.materials) if mt.name == "t_floor_wear"]
         for p_ in me_.polygons:
             if p_.material_index in wi:
-                if p_.normal.z < 0:
+                upright = abs(p_.normal.z) < 0.5
+                if (p_.normal.y > 0) if upright else (p_.normal.z < 0):
                     p_.flip()
                 for li in p_.loop_indices:
                     c_ = me_.vertices[me_.loops[li].vertex_index].co
-                    me_.uv_layers.active.data[li].uv = ((c_.x + 1.05) / 2.1, (c_.y - y0) / (y1 - y0))
+                    # the texture is strongest along its middle (u 0.5) and fades to the sides: floor trail across u,
+                    # counter scuffs from the middle (foot of the counter) to the edge (knee height)
+                    me_.uv_layers.active.data[li].uv = (0.5 + 0.5 * (c_.z - FLOOR) / 0.5, 0.32 + 0.5 * (c_.x - kx0) / (kx1 - kx0)) \
+                        if upright else ((c_.x + 1.05) / 2.1, (c_.y - y0) / (y1 - y0))
     if BK:
         # built centered on the room; slide it back so the front wall, door and porch stay where every shop has them
         for o in [ob] + ([LAST_GOODS] if LAST_GOODS is not None else []):
