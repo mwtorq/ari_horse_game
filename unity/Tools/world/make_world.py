@@ -1194,10 +1194,28 @@ for key_, vname_, _ri, _pi, _sd, shops_ in TOWNS:
             store(shop_k_[k_][0], shop_k_[k_][1], x_, z_, face_, vy_, key_)
             hx_, hz_ = local((x_, z_), face_, -4.6, 8.6)
             put("HitchRail", hx_, hz_, r=face_, col=1, y=vy_)
+            if rng_st.random() < 0.7:                  # a pickup or car parked beside the store
+                vx_, vz_ = local((x_, z_), face_, 6.6, 8.4)
+                put(["VehTruck_red", "VehTruck_white", "VehTruck_tan", "VehTruck_forest", "VehCar_silver", "VehCar_navy"][int(rng_st.integers(6))],
+                    vx_, vz_, r=face_ + 180 + float(rng_st.uniform(-6, 6)), col=1, y=vy_ + 0.05)
+            for lx_ in (-2.6, 2.6):
+                fx_, fz_ = local((x_, z_), face_, lx_, 5.9)
+                put("FlowerPot", fx_, fz_, r=face_, col=1, y=vy_ + 0.02)
         else:
             put("House%d" % colors_[k_ % 8], x_, z_, r=face_ + float(rng_st.uniform(-4, 4)), col=1, y=vy_)
             mx_, mz_ = local((x_, z_), face_, 2.8, 7.4)
             put("Mailbox", mx_, mz_, r=face_, col=1, y=vy_)
+            # a picket-fenced back yard with a garden bed, as in the main town
+            cs_ = [local((x_, z_), face_, u_, v_) for u_, v_ in ((-5.8, -5.2), (-5.8, -14.5), (5.8, -14.5), (5.8, -5.2))]
+            for a_, b_ in zip(cs_, cs_[1:]):
+                L_ = math.hypot(b_[0] - a_[0], b_[1] - a_[1])
+                n_ = max(1, int(round(L_ / 2.4)))
+                ux_, uz_ = (b_[0] - a_[0]) / L_, (b_[1] - a_[1]) / L_
+                for j_ in range(n_):
+                    t_ = (j_ + 0.5) * L_ / n_
+                    put("PicketFence", a_[0] + ux_ * t_, a_[1] + uz_ * t_, r=yaw_to(ux_, uz_) - 90.0, s=[L_ / n_ / 2.4, 1, 1], col=1, y=vy_)
+            gx_, gz_ = local((x_, z_), face_, 0.0, -10.2)
+            put("GardenBed", gx_, gz_, r=face_ + 90, col=1, y=vy_)
     for k_ in range(4):
         th_ = in_ + math.pi / 4 + math.pi / 2 * k_
         put("StreetLamp", V[0] + 11 * math.cos(th_), V[1] + 11 * math.sin(th_), r=math.degrees(-th_) + 90, col=1, y=vy_ + 0.02)
@@ -1205,6 +1223,7 @@ for key_, vname_, _ri, _pi, _sd, shops_ in TOWNS:
         r=math.degrees(-in_), col=1, y=vy_)
     bx_, bz_ = V[0] + 7.0 * math.cos(in_ + math.pi), V[1] + 7.0 * math.sin(in_ + math.pi)
     put("Bench", bx_, bz_, r=yaw_to(math.cos(in_), math.sin(in_)), col=1, y=vy_)
+    put("TrashCan", bx_ + 1.6 * math.cos(in_ + math.pi / 2), bz_ + 1.6 * math.sin(in_ + math.pi / 2), col=1, y=vy_)
     for lx_, lz_ in ((-1.2, 0.6), (0.9, -0.9)):
         put("Barrel", V[0] + lx_ - 2.5 * math.cos(in_ + math.pi / 2), V[1] + lz_ - 2.5 * math.sin(in_ + math.pi / 2), col=1, y=vy_)
     ex_, ez_ = V[0] + 44 * math.cos(in_ + 0.16), V[1] + 44 * math.sin(in_ + 0.16)
