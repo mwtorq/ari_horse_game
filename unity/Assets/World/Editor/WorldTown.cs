@@ -64,7 +64,7 @@ namespace World.EditorTools
             { "t_roof_red", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.46f, 0.22f, 0.18f), 0.12f) },
             { "t_siding_red", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.46f, 0.12f, 0.10f), 0.1f) },
             { "t_brick", new Spec(Tex + "town_brick_diff.jpg", Tex + "town_brick_nor.jpg", Color.white, 0.08f) },
-            { "t_trim", new Spec(null, null, C(0.93f, 0.93f, 0.90f), 0.15f) },
+            { "t_trim", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.92f, 0.91f, 0.87f), 0.15f) },   // painted wood, not flat gray
             // Shop room finishes (B602): tinted plaster for the walls above the wainscot, and a checker tile floor.
             { "t_wall_sage", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.74f, 0.82f, 0.70f)) },
             { "t_wall_butter", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.98f, 0.90f, 0.66f)) },
@@ -679,6 +679,19 @@ namespace World.EditorTools
                     var box = first.gameObject.AddComponent<BoxCollider>();
                     box.center = new Vector3(b[i], b[i + 1], b[i + 2]);
                     box.size = new Vector3(Mathf.Abs(b[i + 3]), Mathf.Abs(b[i + 4]), Mathf.Abs(b[i + 5]));
+                }
+                // The porch beam over the posts (camera thread, Dec 23: riders passed through it at Miller Homestead):
+                // build_town_art gives the posts boxes (0.14 x 2.62 x 0.14) but not the fascia at 2.8 m; add it here.
+                var posts = new List<Vector3>();
+                for (int i = 0; i + 5 < b.Length; i += 6)
+                    if (Mathf.Abs(Mathf.Abs(b[i + 3]) - 0.14f) < 0.02f && Mathf.Abs(Mathf.Abs(b[i + 4]) - 2.62f) < 0.05f && Mathf.Abs(Mathf.Abs(b[i + 5]) - 0.14f) < 0.02f)
+                        posts.Add(new Vector3(b[i], b[i + 1], b[i + 2]));
+                if (posts.Count >= 2)
+                {
+                    float x0 = posts.Min(q => q.x), x1 = posts.Max(q => q.x), pz = posts.Average(q => q.z);
+                    var beam = first.gameObject.AddComponent<BoxCollider>();
+                    beam.center = new Vector3((x0 + x1) / 2f, 2.80f, pz);
+                    beam.size = new Vector3(x1 - x0 + 0.4f, 0.22f, 0.16f);
                 }
                 // Shops (B511): a wide downward spot under each of the two pendant lamps (build_town_art.PENDANTS at
                 // Blender (+-2.8, 0.2), so Unity (-+2.8, z -0.2)), like light out of an enamel shade, and one soft
