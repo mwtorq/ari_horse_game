@@ -35,7 +35,7 @@ SIGN_FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"   # Bitstream
 UVS = {"cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
        "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_wood_old": 2.0, "t_white": 2.0, "t_snow": 3.0,
        "t_corr": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
-       "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0,
+       "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
        "t_siding_red": 1.2, "t_siding_yellow": 1.2, "t_siding_gray": 1.2, "t_roof_red": 2.2, "t_brick": 2.4, "t_roof_brown": 2.2, "t_roof_green": 2.2, "t_trim": 2.0, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
        "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_asphalt": 6.0, "c_patch": 6.0, "c_pave": 4.0, "c_concrete": 4.0, "c_roof": 4.0,
        "t_beachrock": 1.6, "t_hay": 0.9, "t_driftwood": 1.4, "t_rope": 1.0,
@@ -888,7 +888,21 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
         # a lantern under the middle beam
         m.box("t_iron", (0, -0.6, CEIL - 0.35), (0.03, 0.03, 0.4))
         m.box("t_white", (0, -0.6, CEIL - 0.62), (0.16, 0.16, 0.2))
+    if store and theme != "hotel":
+        # B511 wear: a soft trail of foot traffic on the floor from the door to the counter (see-through decal)
+        y0, y1 = -hd + WT + 0.02, 2.3 + BK - 0.33
+        m.poly("t_floor_wear", [(-1.05, y0, FLOOR + 0.006), (1.05, y0, FLOOR + 0.006), (1.05, y1, FLOOR + 0.006), (-1.05, y1, FLOOR + 0.006)])
     ob = m.finish()
+    if store and theme != "hotel":
+        me_ = ob.data
+        wi = [i for i, mt in enumerate(me_.materials) if mt.name == "t_floor_wear"]
+        for p_ in me_.polygons:
+            if p_.material_index in wi:
+                if p_.normal.z < 0:
+                    p_.flip()
+                for li in p_.loop_indices:
+                    c_ = me_.vertices[me_.loops[li].vertex_index].co
+                    me_.uv_layers.active.data[li].uv = ((c_.x + 1.05) / 2.1, (c_.y - y0) / (y1 - y0))
     if BK:
         # built centered on the room; slide it back so the front wall, door and porch stay where every shop has them
         for o in [ob] + ([LAST_GOODS] if LAST_GOODS is not None else []):
