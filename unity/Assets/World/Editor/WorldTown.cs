@@ -28,7 +28,7 @@ namespace World.EditorTools
         [Serializable] class Shop { public string name; public float x, y, z, face; }
         [Serializable] class Lane { public float[] flat; }
         [Serializable] class Zone { public float x, z, r; }
-        [Serializable] class PropFile { public Prop[] props; public string[] signs; public Shop[] shops; public Lane[] lanes; public Zone[] zones; public Lane[] roads; public Shop[] people; public Portal[] portals; public Sea sea; public Shop[] markers; public WorldMap.Place[] mapPlaces; public float half; }
+        [Serializable] class PropFile { public Prop[] props; public string[] signs; public Shop[] shops; public Lane[] lanes; public Zone[] zones; public Lane[] roads; public Shop[] people; public Portal[] portals; public Sea sea; public Shop[] markers; public WorldMap.Place[] mapPlaces; public float half; public WorldInn.Inn[] inns; }
         [Serializable] class Portal { public float x, y, z, sx, sy, sz, tx, ty, tz, yaw; }
         [Serializable] class Sea { public float x, z, r, y; }
 
@@ -203,6 +203,13 @@ namespace World.EditorTools
                 wm.half = file.half > 0f ? file.half : 3900f;
                 wm.places = file.mapPlaces ?? new WorldMap.Place[0];
                 Debug.Log($"[World] map: {wm.places.Length} places, texture {(mapTex != null ? mapTex.width : 0)} px");
+            }
+
+            // Homesteads that take the player in for the night (B406).
+            if (file.inns != null && file.inns.Length > 0)
+            {
+                holder.gameObject.AddComponent<WorldInn>().inns = file.inns;
+                Debug.Log($"[World] homesteads with a bed for the night: {file.inns.Length}");
             }
 
             // Who is out in town and in the city follows the clock (B290).

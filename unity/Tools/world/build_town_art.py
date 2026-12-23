@@ -957,6 +957,38 @@ def grandstand():
     return m.finish()
 
 
+def homestead_shed():
+    """Run-in shed for a homestead (B406): three board walls, open front (Blender -Y), a lean-to tin roof, a water
+    trough and a stack of firewood beside it. 7 m wide, 4.6 m deep."""
+    m = Mesh("HomesteadShed")
+    W, Dp, HF, HB = 7.0, 4.6, 3.3, 2.5
+    m.box("t_siding_red", (0, Dp / 2, HB / 2), (W, 0.14, HB))                               # back wall
+    for sx in (-1, 1):
+        m.box("t_siding_red", (sx * W / 2, 0, HB / 2), (0.14, Dp, HB))                      # side walls
+        m.prism("t_siding_red", [(-Dp / 2, HB), (Dp / 2, HB), (-Dp / 2, HF)], 'x', sx * W / 2 - 0.07, sx * W / 2 + 0.07)
+    for x in (-W / 2, 0, W / 2):
+        m.box("t_timber", (x, -Dp / 2, HF / 2), (0.2, 0.2, HF))                             # front posts
+    m.box("t_timber", (0, -Dp / 2, HF - 0.1), (W + 0.3, 0.2, 0.22))                         # front beam
+    m.box("t_trim", (0, Dp / 2 - 0.08, HB - 0.05), (W + 0.2, 0.1, 0.16))
+    pitch = math.atan2(HF - HB, Dp)
+    m.box("t_corr", (0, 0.0, (HF + HB) / 2 + 0.12), (W + 0.9, Dp / math.cos(pitch) + 0.9, 0.08), rot=(-pitch, 0, 0))
+    # trough in front, left
+    m.box("t_wood_old", (-1.9, -Dp / 2 - 1.3, 0.38), (2.2, 0.7, 0.5))
+    m.box("t_water", (-1.9, -Dp / 2 - 1.3, 0.6), (2.0, 0.5, 0.06))
+    for x in (-2.85, -0.95):
+        m.box("t_timber", (x, -Dp / 2 - 1.3, 0.2), (0.14, 0.8, 0.4))
+    # firewood against the right wall, outside
+    rnd = __import__("random").Random(5)
+    for row in range(4):
+        for k in range(9 - row):
+            m.cyl("t_wood_old" if rnd.random() < 0.6 else "t_timber", (W / 2 + 0.55, -1.7 + k * 0.36 + row * 0.18, 0.17 + row * 0.31),
+                  0.15 + rnd.uniform(-0.02, 0.02), 0.7, sides=8, rot=Matrix.Rotation(math.radians(90), 4, 'Y') @ Matrix.Translation((0, 0, -0.35)))
+    # hay bales inside
+    for x, y, z in ((1.6, 1.3, 0.3), (2.5, 1.3, 0.3), (2.05, 1.3, 0.9), (1.7, 0.4, 0.3)):
+        m.box("t_plaster_ochre", (x, y, z), (0.85, 0.5, 0.58))
+    return m.finish()
+
+
 def signpost():
     m = Mesh("Signpost")
     m.box("t_wood_old", (0, 0, 1.3), (0.13, 0.13, 2.9))
@@ -1780,7 +1812,7 @@ def main():
                 ("ArenaBoard", arena_board), ("TrackRail", track_rail), ("ArenaLetter", arena_letter),
                 ("JudgeBox", judge_box), ("JumpVertical", lambda: jump("JumpVertical", False)),
                 ("JumpOxer", lambda: jump("JumpOxer", True)), ("Barrel", barrel), ("Grandstand", grandstand),
-                ("Signpost", signpost), ("SignBoard", sign_board),
+                ("Signpost", signpost), ("HomesteadShed", homestead_shed), ("SignBoard", sign_board),
                 ("ShopSign", lambda: flat_sign("ShopSign", 2.6, 0.62, False)),
                 ("ShopSignBig", lambda: flat_sign("ShopSignBig", 6.4, 1.6, False)),
                 ("FarmSign", lambda: flat_sign("FarmSign", 2.3, 0.56, True))]
