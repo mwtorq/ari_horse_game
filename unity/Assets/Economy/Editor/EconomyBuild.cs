@@ -12,7 +12,8 @@ namespace Economy.EditorTools
     /// Puts the economy thread's things into the generated scene (called by RanchSceneBuilder.Build, after the
     /// world is built and before the scene is saved):
     ///   the farm stand by the ranch gate on the town road (B82), with Economy.FarmStand on it;
-    ///   Rosa's show pen behind her shop in town (B46): ranch fence, water trough and five horse slots;
+    ///   the two town horse barns (B424, B425): Rosa's sale barn and Juan's stud barn take the place of their
+    ///   shop houses, with stall slots where the horses on show stand (Economy.RosaPen, Economy.StudBarn);
     ///   the things to gather in the world (B80): firewood, herbs and mushrooms in the forests, shells on the
     ///   beach, crystals at the cave and the gem mine, and herbs in the meadows around the ranch.
     /// Models come from Assets/Economy/Art (Tools/blender/build_economy.py) with materials from its materials.json.
@@ -32,6 +33,11 @@ namespace Economy.EditorTools
 
         [Serializable] class MatSpec { public string name, @base, normal, cull; public float[] color; public float smoothness, metallic, alphaClip, emission; }
         [Serializable] class MatFile { public MatSpec[] materials; }
+        [Serializable] class BarnSlot { public float x, z; }
+        [Serializable] class BarnBox { public float[] c, s; }
+        [Serializable] class BarnSpec { public string model; public float width, depth; public BarnSlot[] slots; public BarnBox[] boxes; }
+        [Serializable] class BarnFile { public MatSpec[] materials; public BarnSpec[] barns; }
+        public const string OldShops = "EconomyOldShops";
 
         static readonly Dictionary<string, Material> Mats = new Dictionary<string, Material>();
         static readonly Dictionary<string, GameObject> Prefabs = new Dictionary<string, GameObject>();
@@ -52,7 +58,7 @@ namespace Economy.EditorTools
             var root = new GameObject("Economy").transform;
             root.SetParent(world, true);
             try { BuildStand(root); } catch (Exception e) { Debug.LogWarning("[Economy] farm stand skipped: " + e); }
-            try { BuildPen(root); } catch (Exception e) { Debug.LogWarning("[Economy] Rosa's pen skipped: " + e); }
+            try { BuildBarns(root); } catch (Exception e) { Debug.LogWarning("[Economy] town barns skipped: " + e); }
             try { BuildGathering(root); } catch (Exception e) { Debug.LogWarning("[Economy] gathering skipped: " + e); }
             try { BuildPracticeJumps(root); } catch (Exception e) { Debug.LogWarning("[Economy] practice jumps skipped: " + e); }
         }
@@ -294,58 +300,88 @@ namespace Economy.EditorTools
             }
         }
 
-        static void BuildPen(Transform root)
+        // ------------------------------------------------------------------ town horse barns (B424, B425)
+
+        static readonly Vector2 Plaza = new Vector2(440f, 30f);
+
+        /// <summary>
+        /// Rosa's Horse Sales and Juan's Breeding Barn become barns: the world's shop house (Shop_Rosa, Shop_Juan) and
+        /// its hanging sign are taken out of the build (kept inactive and tagged EditorOnly for the before stills) and a
+        /// barn from Tools/blender/build_sale_barns.py stands in its place, its covered walk where the shop front
+        /// was. Each barn carries horse slots: "RosaShowPen" with PenSlot0-4 (Economy.RosaPen puts the horses for
+        /// sale in them) and "JuanStudBarn" with StudSlot0-1 (Economy.StudBarn, Juan's studs). The shopkeeper moves
+        /// from behind the old counter to the walk.
+        /// </summary>
+        static void BuildBarns(Transform root)
         {
-            var pen = new GameObject(RosaPen.PenName).transform;
-            pen.SetParent(root, false);
-            pen.position = RosaPoint(0f, 8.6f);
-            pen.rotation = Quaternion.Euler(0f, RosaYaw, 0f);
-            // 12 m along the back of the shop, 5.4 m deep (clear of the porches of the houses behind it).
-            Vector3 c0 = RosaPoint(-6f, 5.9f), c1 = RosaPoint(6f, 5.9f), c2 = RosaPoint(6f, 11.3f), c3 = RosaPoint(-6f, 11.3f);
-            Fence(pen, c0, c1);
-            Fence(pen, c1, c2);
-            Fence(pen, c2, c3);
-            // The side toward the clock tower lane has the gate (closed: the horses are only on show).
-            Vector3 g0 = RosaPoint(-6f, 11.3f), g1 = RosaPoint(-6f, 9.5f), g2 = RosaPoint(-6f, 5.9f);
-            Fence(pen, g0, g1);
-            var gate = RanchPiece("FenceGate", pen);
-            if (gate != null)
+            string json = Path.GetFullPath(Art + "/barns.json");
+            if (!File.Exists(json)) { Debug.LogWarning("[Economy] no barns.json; town barns skipped"); return; }
+            var file = JsonUtility.FromJson<BarnFile>(File.ReadAllText(json));
+            foreach (var m in file.materials) Mats[m.name] = MakeMaterial(m);
+            var old = new GameObject(OldShops);
+            old.transform.SetParent(root, false);
+            old.tag = "EditorOnly";
+            var all = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None);
+            // (shop house, barn model, barn root name, slot name, shopkeeper, where the keeper stands on the walk: x, z)
+            var jobs = new[]
             {
-                Vector3 dir = g2 - g1; dir.y = 0f;
-                gate.transform.SetPositionAndRotation(g1, Quaternion.LookRotation(Vector3.Cross(-dir.normalized, Vector3.up), Vector3.up));
-                gate.transform.localScale = new Vector3(dir.magnitude / 3.6f, 1f, 1f);
-                var col = gate.AddComponent<BoxCollider>();
-                col.center = new Vector3(-1.8f, 0.7f, 0f);
-                col.size = new Vector3(3.6f, 1.4f, 0.22f);
-            }
-            var post = RanchPiece("FencePost", pen);
-            if (post != null) post.transform.position = g2;
-            var trough = RanchPiece("WaterTrough", pen);
-            if (trough != null)
+                ("Shop_Rosa", "SaleBarnRosa", RosaPen.PenName, "PenSlot", "Townsfolk_Rosa", -5.5f, 2.75f),
+                ("Shop_Juan", "StudBarnJuan", StudBarn.BarnName, "StudSlot", "Townsfolk_Juan", -0.9f, 2.7f),
+            };
+            foreach (var (shopName, model, rootName, slotName, keeper, kx, kz) in jobs)
             {
-                Vector3 t = RosaPoint(5.0f, 10.4f);
-                trough.transform.SetPositionAndRotation(t, Quaternion.Euler(0f, RosaYaw + 90f, 0f));
-                var col = trough.AddComponent<BoxCollider>();
-                col.center = new Vector3(0f, 0.31f, 0f);
-                col.size = new Vector3(1.9f, 0.62f, 0.78f);
-                var water = AssetDatabase.LoadAssetAtPath<GameObject>(RanchPrefabs + "TroughWater.prefab");
-                if (water != null)
+                var spec = Array.Find(file.barns, b => b.model == model);
+                Transform shop = null;
+                foreach (var t in all) if (t != null && t.name == shopName && t.parent != null && t.parent.name == "Places") { shop = t; break; }
+                if (spec == null || shop == null) { Debug.LogWarning($"[Economy] {shopName} or {model} not found; barn skipped"); continue; }
+                Vector3 at = shop.position;
+                float yaw = shop.eulerAngles.y;
+                // The shop house was 10 m deep, centered here: its front stood 5 m toward the plaza. The barn's walk
+                // edge goes on that line.
+                Vector3 fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+                Vector3 center = at + fwd * (5f - spec.depth / 2f);
+                // The hanging shop sign in front of it goes too.
+                foreach (var t in all)
+                    if (t != null && t.name == "ShopSignBig" && t.gameObject.activeSelf && (t.position - at).sqrMagnitude < 8f * 8f + 30f) t.SetParent(old.transform, true);
+                shop.SetParent(old.transform, true);
+
+                var barn = Place(model, center, yaw, root, rootName);
+                foreach (var b in spec.boxes)
                 {
-                    var w = (GameObject)PrefabUtility.InstantiatePrefab(water, trough.transform);
-                    w.transform.localPosition = new Vector3(0f, 0.2f, 0f);
+                    var col = barn.AddComponent<BoxCollider>();
+                    col.center = new Vector3(b.c[0], b.c[1], b.c[2]);
+                    col.size = new Vector3(b.s[0], b.s[1], b.s[2]);
                 }
+                foreach (var r in barn.GetComponentsInChildren<Renderer>(true))
+                    GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.BatchingStatic);
+                for (int i = 0; i < spec.slots.Length; i++)
+                {
+                    var sl = new GameObject(slotName + i).transform;
+                    sl.SetParent(barn.transform, false);
+                    sl.localPosition = new Vector3(spec.slots[i].x, 0.1f, spec.slots[i].z);
+                    // Head to the plaza, turned a little so each horse shows its side.
+                    sl.localRotation = Quaternion.Euler(0f, (i % 2 == 0 ? 1f : -1f) * (14f + 5f * (i % 3)), 0f);
+                }
+                // A warm lamp under the walk roof, like the shop lamps.
+                var lampGo = new GameObject("BarnLamp");
+                lampGo.transform.SetParent(barn.transform, false);
+                lampGo.transform.localPosition = new Vector3(0f, 2.2f, 2.4f);
+                var lamp = lampGo.AddComponent<Light>();
+                lamp.type = LightType.Point;
+                lamp.color = new Color(1f, 0.86f, 0.62f);
+                lamp.intensity = 3f;
+                lamp.range = 10f;
+                lamp.shadows = LightShadows.None;
+                foreach (var t in all)
+                {
+                    if (t == null || t.name != keeper || t.parent == null || t.parent.name != "People") continue;
+                    Vector3 kp = barn.transform.TransformPoint(new Vector3(kx, 0.12f, kz));
+                    t.SetPositionAndRotation(kp, Quaternion.Euler(0f, yaw, 0f));
+                    break;
+                }
+                Debug.Log($"[Economy] {rootName}: {model} at {center}, {spec.slots.Length} slots");
             }
-            // Five slots, two rows, each horse broadside to the shop's back lane and the gate.
-            var slots = new[] { (-3.9f, 7.3f, 80f), (0.0f, 7.4f, -100f), (3.6f, 7.2f, 85f), (-2.0f, 9.9f, -80f), (1.8f, 10.0f, 95f) };
-            for (int i = 0; i < slots.Length; i++)
-            {
-                var s = new GameObject("PenSlot" + i).transform;
-                s.SetParent(pen, false);
-                s.position = RosaPoint(slots[i].Item1, slots[i].Item2);
-                s.rotation = Quaternion.Euler(0f, RosaYaw + slots[i].Item3, 0f);
-            }
-            ClearDetail(pen, 6.2f, 2.9f);
-            Debug.Log($"[Economy] Rosa's show pen at {pen.position}");
+            old.SetActive(false);
         }
 
         // ------------------------------------------------------------------ things to gather (B80)
@@ -451,7 +487,7 @@ namespace Economy.EditorTools
         // ------------------------------------------------------------------ CI stills
 
         /// <summary>economy-stand-{wide,close}-{before,after}.png (stand hidden, then open with goods out),
-        /// economy-stand-closed.png, economy-pen-{before,after}.png (Rosa's pen empty, then with horses on show) and
+        /// economy-stand-closed.png, the town barn stills (PenShots) and
         /// economy-gather-&lt;item&gt;.png (one of each thing to gather where it lies).</summary>
         public static void Shots(string dir, Action<Camera, string> render)
         {
@@ -490,7 +526,7 @@ namespace Economy.EditorTools
             }
             catch (Exception e) { Debug.LogWarning("[Economy] stand shots failed: " + e); }
             try { PenShots(dir, render, cam); }
-            catch (Exception e) { Debug.LogWarning("[Economy] pen shots failed: " + e); }
+            catch (Exception e) { Debug.LogWarning("[Economy] barn shots failed: " + e); }
             try { GatherShots(dir, render, cam); }
             catch (Exception e) { Debug.LogWarning("[Economy] gather shots failed: " + e); }
             try { PracticeShots(dir, render, cam); }
@@ -498,34 +534,51 @@ namespace Economy.EditorTools
             cam.transform.SetPositionAndRotation(keepPos, keepRot);
         }
 
+        /// <summary>economy-rosa-barn-{before,after,close}.png and economy-juan-barn-{before,after}.png: the old shop
+        /// house (kept EditorOnly for this), then the barn with horses standing in its stalls.</summary>
         static void PenShots(string dir, Action<Camera, string> render, Camera cam)
         {
-            var pen = GameObject.Find(RosaPen.PenName);
-            if (pen == null) return;
-            var p = pen.transform;
-            // From the clock-tower side, over the gate, looking into the pen.
-            Vector3 eye = p.TransformPoint(new Vector3(-12.5f, 3.2f, 1.5f)), look = p.TransformPoint(new Vector3(0f, 0.9f, 0f));
-            cam.transform.position = eye;
-            cam.transform.LookAt(look);
-            render(cam, Path.Combine(dir, "economy-pen-before.png"));
-            var made = new List<GameObject>();
-            string[] breeds = { "Quarter Horse", "Arabian", "Appaloosa", "Thoroughbred", "Friesian" };
-            try
+            GameObject old = null;
+            foreach (var t in Resources.FindObjectsOfTypeAll<Transform>())
+                if (t.name == OldShops && t.gameObject.scene.IsValid()) { old = t.gameObject; break; }
+            var jobs = new[]
             {
-                for (int i = 0; i < 5; i++)
+                (RosaPen.PenName, "PenSlot", "rosa", new[] { "Quarter Horse", "Arabian", "Appaloosa", "Thoroughbred", "Friesian" }),
+                (StudBarn.BarnName, "StudSlot", "juan", new[] { "Friesian", "Arabian" }),
+            };
+            foreach (var (rootName, slotName, tag, breeds) in jobs)
+            {
+                var barn = GameObject.Find(rootName);
+                if (barn == null) continue;
+                var p = barn.transform;
+                cam.transform.position = p.TransformPoint(new Vector3(-6.5f, 3.4f, 17.5f));
+                cam.transform.LookAt(p.TransformPoint(new Vector3(0f, 1.9f, 0f)));
+                if (old != null)
                 {
-                    var slot = p.Find("PenSlot" + i);
-                    var src = Backlog.HorseDealer.Template(breeds[i]) ?? Backlog.HorseDealer.Template("Mustang");
-                    if (slot == null || src == null) continue;
-                    var go = RosaPen.MakeDisplay(src, i, slot, "ShotHorse" + i);
-                    if (go != null) made.Add(go);
+                    barn.SetActive(false);
+                    old.SetActive(true);
+                    render(cam, Path.Combine(dir, $"economy-{tag}-barn-before.png"));
+                    old.SetActive(false);
+                    barn.SetActive(true);
                 }
-                render(cam, Path.Combine(dir, "economy-pen-after.png"));
-                cam.transform.position = p.TransformPoint(new Vector3(-7.2f, 1.7f, -2.5f));
-                cam.transform.LookAt(p.TransformPoint(new Vector3(0.5f, 1.0f, 0.4f)));
-                render(cam, Path.Combine(dir, "economy-pen-close.png"));
+                var made = new List<GameObject>();
+                try
+                {
+                    for (int i = 0; i < breeds.Length; i++)
+                    {
+                        var slot = p.Find(slotName + i);
+                        var src = Backlog.HorseDealer.Template(breeds[i]) ?? Backlog.HorseDealer.Template("Mustang");
+                        if (slot == null || src == null) continue;
+                        var go = RosaPen.MakeDisplay(src, i, slot, "ShotHorse" + i);
+                        if (go != null) made.Add(go);
+                    }
+                    render(cam, Path.Combine(dir, $"economy-{tag}-barn-after.png"));
+                    cam.transform.position = p.TransformPoint(new Vector3(2.5f, 1.75f, 7.2f));
+                    cam.transform.LookAt(p.TransformPoint(new Vector3(-1.5f, 1.3f, 0f)));
+                    render(cam, Path.Combine(dir, $"economy-{tag}-barn-close.png"));
+                }
+                finally { foreach (var g in made) UnityEngine.Object.DestroyImmediate(g); }
             }
-            finally { foreach (var g in made) UnityEngine.Object.DestroyImmediate(g); }
         }
 
         static void PracticeShots(string dir, Action<Camera, string> render, Camera cam)

@@ -270,6 +270,9 @@ namespace Ranch
                 return head + (before < 3 ? $"  You already placed {PlaceText(before)}." : "  Try again while it is open.");
             int coins = PrizeCoins(e, Mathf.Min(place, 3)) - (before >= 0 ? PrizeCoins(e, Mathf.Min(before, 3)) : 0);
             int gems = PrizeGems(e, Mathf.Min(place, 3)) - (before >= 0 ? PrizeGems(e, Mathf.Min(before, 3)) : 0);
+            if (place < 3)   // B427: the cup or ribbon goes in the bag
+                Economy.Ribbons.Record(Title(e) + ", " + (venue == "jump" ? "show jumping" : venue == "dressage" ? "dressage" : venue == "race" ? "racing" : "barrel racing"),
+                    place, Mark(venue, mark), e.final ? 2 : 1);
             RanchStore.SetInt(Key(e), place + 1);
             string pay = coins > 0 ? RanchWallet.Earn(coins, 0) : "";
             if (gems > 0) pay += (pay.Length > 0 ? ", " : "") + RanchWallet.EarnGems(gems);

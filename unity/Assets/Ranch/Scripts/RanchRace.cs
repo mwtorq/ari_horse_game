@@ -223,6 +223,7 @@ namespace Ranch
             if (isBest) RanchStore.SetFloat("ranch_show_" + id + "_best", seconds);
             string pay = RanchWallet.Earn(coins, xp);
             if (gems > 0) pay += "  " + RanchWallet.EarnGems(gems);
+            if (place < 3) Economy.Ribbons.Record(kind == Kind.Race ? "Racing" : "Barrel racing", place, $"{seconds:0.0} seconds");   // B427
             string champ = RanchChampionship.Report(id, seconds);
             if (champ.Length > 0) pay += "\n" + champ;
             RanchStore.Flush();
