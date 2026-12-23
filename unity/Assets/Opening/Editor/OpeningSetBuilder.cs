@@ -223,6 +223,25 @@ namespace Opening.EditorTools
             return m;
         }
 
+        /// <summary>Saves the rider's slim-finger meshes (made by CouchRider in the editor, where meshes can be
+        /// read) as assets the game loads, since the rider's own meshes aren't readable in a player build.</summary>
+        static void SaveSlimFingers(GameObject rider)
+        {
+            string dir = Gen + "/SlimFingers";
+            if (!AssetDatabase.IsValidFolder(dir)) AssetDatabase.CreateFolder(Gen, "SlimFingers");
+            foreach (var smr in rider.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                var m = smr.sharedMesh;
+                if (m == null || !m.name.EndsWith(CouchRider.SlimTag)) continue;
+                string name = m.name.Substring(0, m.name.Length - CouchRider.SlimTag.Length);
+                var copy = UnityEngine.Object.Instantiate(m);
+                copy.name = name;
+                AssetDatabase.CreateAsset(copy, dir + "/" + name + ".asset");
+                Debug.Log("[Opening] saved slim fingers " + name + " (" + copy.vertexCount + " vertices)");
+            }
+            AssetDatabase.SaveAssets();
+        }
+
         static IEnumerable<Transform> Children(Transform t) { foreach (Transform c in t) yield return c; }
 
         static Vector3 V(float[] a) => a != null && a.Length >= 3 ? new Vector3(a[0], a[1], a[2]) : Vector3.zero;
@@ -400,6 +419,7 @@ namespace Opening.EditorTools
                         stage.Update(0f);
                         if (stage.rider != null)
                         {
+                            SaveSlimFingers(stage.rider.gameObject);
                             stage.rider.logHands = 2; stage.rider.Pose(0f);
                             Debug.Log("[Opening] hands check: " + stage.rider.SkinThroughPhone(0.038f, 0.078f, 0.006f));
                         }

@@ -67,6 +67,7 @@ namespace Opening
         }
 
         Mesh slimMesh;
+        public const string SlimTag = " (slim fingers)";
 
         /// <summary>The rider model's fingers are thick and round-ended; this clone (only the opening's) gets a
         /// copy of the body mesh with each finger drawn in toward its bone, about 18% slimmer, and the end
@@ -77,7 +78,11 @@ namespace Opening
             {
                 var src = smr.sharedMesh;
                 if (src == null || smr.bones == null) continue;
-                if (!src.isReadable) { Debug.LogWarning("[Opening] " + src.name + " is not readable; fingers keep their shape"); continue; }
+                // The rider's meshes aren't readable in a player build: the editor bakes the slim copy into
+                // Resources/OpeningGen/SlimFingers (OpeningSetBuilder), and the game swaps it in here.
+                var baked = Resources.Load<Mesh>("OpeningGen/SlimFingers/" + src.name);
+                if (baked != null && baked.vertexCount == src.vertexCount) { smr.sharedMesh = baked; continue; }
+                if (!src.isReadable && !Application.isEditor) { Debug.LogWarning("[Opening] " + src.name + " is not readable; fingers keep their shape"); continue; }
                 var bones = smr.bones;
                 var bind = src.bindposes;
                 // Finger bone index -> segment in mesh space (start, end) and its place in the finger (0, 1, 2).
@@ -107,7 +112,7 @@ namespace Opening
                 if (fingersR != null) Add(fingersR);
                 if (seg.Count == 0) continue;
                 var mesh = Instantiate(src);
-                mesh.name = src.name + " (slim fingers)";
+                mesh.name = src.name + SlimTag;
                 var v = mesh.vertices;
                 var w = mesh.boneWeights;
                 if (w == null || w.Length != v.Length) { DestroyImmediate(mesh); continue; }
