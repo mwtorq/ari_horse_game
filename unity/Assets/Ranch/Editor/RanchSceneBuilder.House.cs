@@ -221,6 +221,9 @@ namespace Ranch.EditorTools
                 rb.wakeSpot = house.TransformPoint(L(data.bed.wake)) + Vector3.up * 0.05f;
                 // Blender yaw 0 faces -y (Unity +z); the holder's own turn adds on.
                 rb.wakeYaw = house.eulerAngles.y - data.bed.wakeYaw;
+                // The front porch, just outside the front door (house frame -0.53, -3.66), facing out (B536).
+                rb.porchSpot = house.TransformPoint(L(new[] { -0.5f, -5.0f, 0.72f }));
+                rb.porchYaw = house.eulerAngles.y;
             }
 
             var rh = house.gameObject.AddComponent<Ranch.RanchHouse>();

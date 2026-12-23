@@ -2,11 +2,12 @@
 
   <bpy python> -I make_headwear.py <unity/Assets> [preview.png]
 
-Reads Rider_F.fbx and Rider_M.fbx, measures the skull and every hairstyle, and builds a helmet and a hat
-that enclose the hair above the brow for each rider (the bun is the one style that cannot fit; the game
-lets it down into the ponytail under a hat). Writes Rider/Resources/Headwear/headwear.bytes: the meshes in
-Blender coordinates plus each rider's bone positions, from which Rider.Headwear works out at run time where
-the mesh sits on the head bone. No outside art: the shapes are built here.
+Reads Rider_F.fbx and Rider_M.fbx, measures the skull, and builds a helmet and a hat that sit down on each
+rider's head (rim just over the brow, low behind, over the ears) instead of on top of the hair. Each hat
+carries its inside shape (a Hug), with which Rider.Headwear flattens the hair under it at run time, the way
+a real hat presses hair down (the bun still cannot fit; the game lets it down into the ponytail). Writes
+Rider/Resources/Headwear/headwear.bytes (HDW2): the meshes and hug shapes in Blender coordinates plus each
+rider's bone positions, from which Rider.Headwear works out where they sit on the head bone. No outside art.
 """
 import os, struct, sys, math
 import numpy as np
@@ -61,74 +62,147 @@ class Mesh:
 def fit(pts):
     skull, brows = pts['Body_00'], pts['Eyebrows']
     brow = float(brows[:, 2].max())
-    hair = np.concatenate([p for k, p in pts.items() if k.startswith('Hair_') and k not in SKIP_HAIR])
-    return skull, brow, hair
+    return skull, brow
+
+
+N_RIM = 40
+
+
+class Hug:
+    """The inside of a hat, for flattening the hair under it (Rider.Headwear does the same at run time):
+    level rings (z, rx, ry) of superellipses with exponent E around (0, cy), closed at the last ring, and the
+    rim height for N_RIM directions around the head. Hair above the rim that is outside is pulled toward
+    (0, cy, zc) until it is inside LIMIT of the wall; within FADE below the rim it is pulled part way."""
+    LIMIT, FADE = 0.96, 0.03
+
+    def __init__(self, E, cy, zc, rings, rim, rx0, ry0):
+        self.E, self.cy, self.zc, self.rings, self.rim, self.rx0, self.ry0 = E, cy, zc, rings, list(rim), rx0, ry0
+
+    def rim_at(self, x, y):
+        th = math.atan2((y - self.cy) / self.ry0, x / self.rx0) % math.tau
+        f = th / math.tau * N_RIM
+        j = int(f) % N_RIM
+        u = f - int(f)
+        return self.rim[j] * (1 - u) + self.rim[(j + 1) % N_RIM] * u
+
+    def norm(self, x, y, z):
+        R = self.rings
+        if z > R[-1][0]: return 9.0
+        if z <= R[0][0]: rx, ry = R[0][1], R[0][2]
+        else:
+            for k in range(1, len(R)):
+                if z <= R[k][0]:
+                    u = (z - R[k - 1][0]) / max(1e-9, R[k][0] - R[k - 1][0])
+                    rx = R[k - 1][1] + (R[k][1] - R[k - 1][1]) * u
+                    ry = R[k - 1][2] + (R[k][2] - R[k - 1][2]) * u
+                    break
+        if rx < 1e-4 or ry < 1e-4: return 9.0
+        e = self.E
+        return ((abs(x) / rx) ** e + (abs(y - self.cy) / ry) ** e) ** (1 / e)
+
+    def squash(self, p):
+        x, y, z = p
+        rim = self.rim_at(x, y)
+        if z < rim - self.FADE: return p
+        w = min(1.0, (z - (rim - self.FADE)) / self.FADE)
+        w = w * w * (3 - 2 * w)
+        if self.norm(x, y, z) <= self.LIMIT: return p
+        c = (0.0, self.cy, self.zc)
+        lo, hi = 0.0, 1.0
+        for _ in range(14):
+            m = (lo + hi) / 2
+            q = (c[0] + (x - c[0]) * m, c[1] + (y - c[1]) * m, c[2] + (z - c[2]) * m)
+            if self.norm(*q) <= self.LIMIT: lo = m
+            else: hi = m
+        q = (c[0] + (x - c[0]) * lo, c[1] + (y - c[1]) * lo, c[2] + (z - c[2]) * lo)
+        return tuple(p[i] + (q[i] - p[i]) * w for i in range(3))
+
+
+def lift_rim(rim, skull, E, cx_r, cy, ry, below, clear=0.006):
+    """Raise the rim wherever the head (an ear) stands out past the wall below `below`, so it stays under."""
+    rim = list(rim)
+    ang = np.arctan2((skull[:, 1] - cy) / ry, skull[:, 0] / cx_r) % math.tau
+    nrm = ((np.abs(skull[:, 0]) / cx_r) ** E + (np.abs(skull[:, 1] - cy) / ry) ** E) ** (1 / E)
+    for j in range(N_RIM):
+        th = j / N_RIM * math.tau
+        d = np.abs((ang - th + math.pi) % math.tau - math.pi)
+        out = skull[(d < 1.6 * math.tau / N_RIM) & (nrm > 0.99) & (skull[:, 2] < below)]
+        if len(out): rim[j] = max(rim[j], float(out[:, 2].max()) + clear)
+    for _ in range(3):                                   # smooth, never lower than needed
+        rim = [max(rim[j], (rim[j - 1] + 2 * rim[j] + rim[(j + 1) % N_RIM]) / 4) for j in range(N_RIM)]
+    return rim
 
 
 def helmet(pts):
-    skull, brow, hair = fit(pts)
-    rim_f, rim_b = brow + 0.014, brow - 0.012          # the rim sits just over the brow and lower behind
-    cap = hair[hair[:, 2] > brow + 0.012]
-    gap, shell = 0.004, 0.011
-    ix = float(np.abs(cap[:, 0]).max()) + gap
-    yf, yb = float(cap[:, 1].min()) - gap, float(cap[:, 1].max()) + gap
-    top = float(cap[:, 2].max()) + gap + 0.012        # a rounder, deeper dome than the hair needs
-    cy, cz = (yf + yb) / 2, brow + 0.03
-    E = 2.2
-    # A superellipse dome so the corners of the hair cap are inside, checked below.
+    """A helmet that sits on the head: the shell hugs the skull with room for flattened hair, the rim is
+    just over the brow at the front, low over the back of the head, and lifts over the ears."""
+    skull, brow = fit(pts)
+    allow, shell, E = 0.009, 0.013, 2.2
+    top_part = skull[skull[:, 2] > brow + 0.012]
+    ix = float(np.abs(top_part[:, 0]).max()) + allow
+    yf, yb = float(top_part[:, 1].min()) - allow, float(top_part[:, 1].max()) + allow
+    top = float(top_part[:, 2].max()) + allow
+    cy, ry, cz = (yf + yb) / 2, (yb - yf) / 2, brow + 0.035
+    rz = top - cz
+    rim_f, rim_b = brow + 0.010, brow - 0.034
+    rim = []
+    for j in range(N_RIM):
+        th = j / N_RIM * math.tau
+        t = (math.sin(th) + 1) / 2                         # 0 at the front (-y), 1 at the back
+        rim.append(rim_f + (rim_b - rim_f) * t)
+    rim = lift_rim(rim, skull, E, ix, cy, ry, cz)
     def dome(grow, flip, M, sub=0):
-        rx, ry, rz = ix + grow, (yb - yf) / 2 + grow, top - cz + grow
-        rows, N = [], 40
+        rx_, ry_, rz_ = ix + grow, ry + grow, rz + grow
+        rows = []
         for i in range(11):
-            ph = (i / 10) * math.pi / 2
-            if i == 0: ph = 0.02
+            ph = max(0.02, (i / 10) * math.pi / 2)
             row = []
-            for j in range(N):
-                th = j / N * math.tau
-                cx_, sy_ = math.cos(th), math.sin(th)
-                k = (abs(cx_) ** E + abs(sy_) ** E) ** (-1 / E)
-                row.append((rx * math.sin(ph) * cx_ * k, cy + ry * math.sin(ph) * sy_ * k, cz + rz * math.cos(ph)))
+            for j in range(N_RIM):
+                th = j / N_RIM * math.tau
+                c, s_ = math.cos(th), math.sin(th)
+                k = (abs(c) ** E + abs(s_) ** E) ** (-1 / E)
+                row.append((rx_ * math.sin(ph) * c * k, cy + ry_ * math.sin(ph) * s_ * k, cz + rz_ * math.cos(ph)))
             rows.append(row)
-        # skirt from the equator down to the tilted rim
         eq = rows[-1]
-        for s in (0.5, 1.0):
+        for f in (0.5, 1.0):
             row = []
-            for (x, y, z) in eq:
-                t = (y - (cy - ry)) / (2 * ry)                  # 0 at the front, 1 at the back
-                zr = rim_f + (rim_b - rim_f) * t
-                row.append((x * (1 - 0.02 * s), cy + (y - cy) * (1 - 0.02 * s), z + (zr - z) * s))
+            for j, (x, y, z) in enumerate(eq):
+                row.append((x * (1 - 0.015 * f), cy + (y - cy) * (1 - 0.015 * f), z + (rim[j] - z) * f))
             rows.append(row)
         M.grid(rows, sub, flip)
-        return rows[-1], (rx, ry, rz)
+        return rows[-1]
     M = Mesh()
-    rim_out, (rx, ry, rz) = dome(gap * 0 + shell, False, M)
-    rim_in, _ = dome(0.0, True, M, 1)                       # the lining, seen from below
-    M.grid([rim_out, rim_in], 1, False)                     # the rim lip
-    # the peak: a short brim over the eyes
-    N = 40
-    front = [j for j in range(N) if math.sin(j / N * math.tau) < -0.55]
-    front = sorted(front, key=lambda j: math.cos(j / N * math.tau))
+    rim_out = dome(shell, False, M)
+    rim_in = dome(0.0, True, M, 1)
+    M.grid([rim_out, rim_in], 1, False)
+    # the peak over the eyes, tipped down a little
+    front = [j for j in range(N_RIM) if math.sin(j / N_RIM * math.tau) < -0.55]
+    front = sorted(front, key=lambda j: math.cos(j / N_RIM * math.tau))
     inner = [rim_out[j] for j in front]
     L = len(inner)
     outer = []
     for k, (x, y, z) in enumerate(inner):
         u = k / (L - 1) * 2 - 1
-        reach = 0.052 * (1 - u * u) ** 0.6
-        outer.append((x * 1.03, y - reach, z - 0.016 * (1 - u * u) + 0.002))
+        reach = 0.05 * (1 - u * u) ** 0.6
+        outer.append((x * 1.03, y - reach, z - 0.02 * (1 - u * u) + 0.002))
     up = [(x, y, z + 0.006) for (x, y, z) in inner]
     M.grid([up, outer], 1, False, wrap=False)
     M.grid([[(x, y, z - 0.001) for (x, y, z) in inner], [(x, y, z - 0.005) for (x, y, z) in outer]], 1, True, wrap=False)
-    # check: every hair point above the rim is inside the lining
-    q = cap
-    e = E
-    inside = ((np.abs(q[:, 0]) / ix) ** e + (np.abs(q[:, 1] - cy) / ((yb - yf) / 2)) ** e) ** (1 / e)
-    assert inside.max() <= 1.03, inside.max()
-    # the harness: a strap from the rim by each ear, along the jaw, meeting under the chin
+    # the head is inside the lining above the rim
+    rings = [(min(rim) - 0.05, ix, ry), (cz, ix, ry)]
+    for i in range(1, 11):
+        f = i / 10
+        rings.append((cz + rz * f, ix * math.sqrt(max(0.0, 1 - f * f)), ry * math.sqrt(max(0.0, 1 - f * f))))
+    hug = Hug(E, cy, cz, rings, rim, ix, ry)
+    above = top_part
+    nr = np.array([hug.norm(*q) for q in above])
+    assert nr.max() <= 0.985 * (ix / (ix - allow)), nr.max()
+    # the harness: from the rim by each ear, along the jaw, under the chin
     face = skull[skull[:, 1] < skull[:, 1].min() + 0.05]
     chin_z = float(face[:, 2].min())
     chin_y = float(skull[np.abs(skull[:, 2] - (chin_z + 0.006)) < 0.006][:, 1].min())
-    t_e = ((cy + 0.012) - (cy - ry)) / (2 * ry)
-    Ey, Ez = cy + 0.012, rim_f + (rim_b - rim_f) * t_e + 0.004
+    Ey = cy + 0.012
+    Ez = hug.rim_at(ix, Ey) + 0.004
     Cy, Cz = chin_y + 0.03, chin_z - 0.004
     path = []
     for i in range(13):
@@ -138,67 +212,70 @@ def helmet(pts):
         w = float(np.abs(near[:, 0]).max()) if len(near) else 0.0
         path.append([w + 0.004, y, z])
     path[0][0] = ix + shell * 0.6
-    for _ in range(2):                                   # smooth the widths, keep the ends
+    for _ in range(2):
         ws = [q[0] for q in path]
         for i in range(1, 12): path[i][0] = (ws[i - 1] + 2 * ws[i] + ws[i + 1]) / 4
     path[-1][0] = max(path[-1][0], 0.012)
     dy, dz = Cy - Ey, Cz - Ez
     ln = math.hypot(dy, dz)
-    py, pz = -dz / ln * 0.007, dy / ln * 0.007           # across the strap, in the side view
+    py, pz = -dz / ln * 0.007, dy / ln * 0.007
     full = [(-x, y, z) for (x, y, z) in path] + [(x, y, z) for (x, y, z) in reversed(path)]
     a = [(x, y + py, z + pz) for (x, y, z) in full]
     b = [(x, y - py, z - pz) for (x, y, z) in full]
     M.grid([a, b], 1, False, wrap=False)
     M.grid([a, b], 1, True, wrap=False)
-    return M
+    return M, hug
 
 
 def western(pts):
-    skull, brow, hair = fit(pts)
-    z0 = brow + 0.024                                    # where the brim meets the crown
-    cap = hair[hair[:, 2] > z0 - 0.004]
-    gap = 0.005
-    rx = float(np.abs(cap[:, 0]).max()) + gap
-    yf, yb = float(cap[:, 1].min()) - gap, float(cap[:, 1].max()) + gap
+    """A Western hat worn down on the head: the band sits low on the forehead and lower behind, the crown
+    hugs the skull with room for flattened hair, the brim dips at front and back and curls at the sides."""
+    skull, brow = fit(pts)
+    allow, E = 0.009, 2.3
+    zf, zb = brow + 0.02, brow - 0.006                      # band height at the front and at the back
+    top_part = skull[skull[:, 2] > brow + 0.012]
+    rx = float(np.abs(top_part[:, 0]).max()) + allow
+    yf, yb = float(top_part[:, 1].min()) - allow, float(top_part[:, 1].max()) + allow
     cy, ry = (yf + yb) / 2, (yb - yf) / 2
-    top = max(float(cap[:, 2].max()) + 0.012, z0 + 0.105)
-    N = 44
-    def ring(sx, sy, z, dz=None):
+    band = []
+    for j in range(N_RIM):
+        s_ = math.sin(j / N_RIM * math.tau)
+        band.append((zf + zb) / 2 + s_ * (zb - zf) / 2)
+    band = lift_rim(band, skull, E, rx, cy, ry, brow + 0.04)
+    zmid = sum(band) / N_RIM
+    top = max(float(top_part[:, 2].max()) + 0.03, zf + 0.10)
+    H = top - zmid
+    def ring(sx, sy, z, dz=None, follow=0.0):
         row = []
-        for j in range(N):
-            th = j / N * math.tau
-            c, s = math.cos(th), math.sin(th)
-            e = 2.3
-            k = (abs(c) ** e + abs(s) ** e) ** (-1 / e)
-            x, y = rx * sx * c * k, ry * sy * s * k
-            row.append((x, cy + y, z + (dz(c, s) if dz else 0)))
+        for j in range(N_RIM):
+            th = j / N_RIM * math.tau
+            c, s_ = math.cos(th), math.sin(th)
+            k = (abs(c) ** E + abs(s_) ** E) ** (-1 / E)
+            zz = z + (band[j] - zmid) * follow + (dz(c, s_) if dz else 0)
+            row.append((rx * sx * c * k, cy + ry * sy * s_ * k, zz))
         return row
     M = Mesh()
-    H = top - z0
-    # crown: slightly tapered, pinched at the front, with the long crease on top
-    rows = [ring(1.0, 1.0, z0), ring(0.985, 0.985, z0 + H * 0.35), ring(0.95, 0.955, z0 + H * 0.75),
-            ring(0.9, 0.92, z0 + H * 0.95, lambda c, s: -0.006 * max(0.0, -s)),
-            ring(0.74, 0.8, z0 + H * 1.0, lambda c, s: -0.008 * max(0.0, -s)),
-            ring(0.42, 0.62, z0 + H * 0.93), ring(0.12, 0.5, z0 + H * 0.84), ring(0.01, 0.2, z0 + H * 0.82)]
+    crown = [(1.0, 1.0, 0.0, 1.0), (0.99, 0.99, 0.35, 0.4), (0.96, 0.96, 0.75, 0.0), (0.91, 0.925, 0.95, 0.0)]
+    rows = [ring(sx, sy, zmid + H * f, follow=fl) for (sx, sy, f, fl) in crown]
+    rows += [ring(0.75, 0.8, zmid + H, lambda c, s_: -0.008 * max(0.0, -s_)),
+             ring(0.42, 0.62, zmid + H * 0.93), ring(0.12, 0.5, zmid + H * 0.84), ring(0.01, 0.2, zmid + H * 0.82)]
+    rows[3] = ring(0.91, 0.925, zmid + H * 0.95, lambda c, s_: -0.006 * max(0.0, -s_))
     M.grid(rows, 0)
-    # hat band
-    M.grid([ring(1.012, 1.012, z0 + 0.001), ring(1.008, 1.008, z0 + 0.024)], 1)
-    # brim: wide, flat front and back, curled up at the sides; drawn on both faces
+    M.grid([ring(1.012, 1.012, zmid + 0.001, follow=1.0), ring(1.008, 1.008, zmid + 0.024, follow=0.95)], 1)
     def curl(t):
-        return lambda c, s: 0.04 * (abs(c) ** 2.2) * t ** 1.6 - 0.01 * (abs(s) ** 2) * t
+        return lambda c, s_: 0.042 * (abs(c) ** 2.2) * t ** 1.6 - 0.016 * (abs(s_) ** 2) * t ** 1.3
     bx, by = 0.078 / rx, 0.092 / ry
-    brim = [ring(1 + bx * t, 1 + by * t, z0, curl(t)) for t in (0.0, 0.25, 0.5, 0.75, 1.0)]
+    brim = [ring(1 + bx * t, 1 + by * t, zmid, curl(t), follow=1.0) for t in (0.0, 0.25, 0.5, 0.75, 1.0)]
     M.grid(brim, 0, False)
     M.grid([[(x, y, z - 0.003) for (x, y, z) in r] for r in brim], 0, True)
     M.grid([brim[-1], [(x, y, z - 0.003) for (x, y, z) in brim[-1]]], 0, True)
-    # check: hair above the brim is inside the crown at its own height
-    for q in cap:
-        t = min(1.0, max(0.0, (q[2] - z0) / (H * 0.95)))
-        sx = 1.0 - 0.1 * t
-        e = 2.3
-        r = ((abs(q[0]) / (rx * sx)) ** e + (abs(q[1] - cy) / (ry * (1 - 0.08 * t))) ** e) ** (1 / e)
-        assert r <= 1.03, (r, q)
-    return M
+    rings = [(min(band) - 0.05, rx, ry)]
+    for (sx, sy, f, fl) in crown:
+        rings.append((zmid + H * f, rx * sx, ry * sy))
+    hug = Hug(E, cy, zmid + H * 0.3, rings, band, rx, ry)
+    nr = np.array([hug.norm(*q) for q in top_part])
+    assert nr.max() <= 0.985 * (rx / (rx - allow)), nr.max()
+    return M, hug
 
 
 def wstr(f, s):
@@ -207,8 +284,9 @@ def wstr(f, s):
 
 OUT = os.path.join(A, 'Rider', 'Resources', 'Headwear'); os.makedirs(OUT, exist_ok=True)
 built = {}
+hugs = {}
 with open(os.path.join(OUT, 'headwear.bytes'), 'wb') as f:
-    f.write(b'HDW1'); f.write(struct.pack('<i', 2))
+    f.write(b'HDW2'); f.write(struct.pack('<i', 2))
     for tag in ('F', 'M'):
         bones, pts = measure(tag)
         wstr(f, tag)
@@ -217,17 +295,23 @@ with open(os.path.join(OUT, 'headwear.bytes'), 'wb') as f:
             wstr(f, name); f.write(struct.pack('<3f', *p))
         items = [('helmet', helmet(pts)), ('western', western(pts))]
         f.write(struct.pack('<i', len(items)))
-        for kind, M in items:
+        for kind, (M, hug) in items:
             v, n = M.arrays()
             wstr(f, kind)
             f.write(struct.pack('<i', len(v))); f.write(v.astype('<f4').tobytes()); f.write(n.astype('<f4').tobytes())
             f.write(struct.pack('<i', len(M.subs)))
             for s in M.subs:
                 f.write(struct.pack('<i', len(s))); f.write(np.array(s, '<i4').tobytes())
+            f.write(struct.pack('<6f', hug.E, hug.cy, hug.zc, hug.rx0, hug.ry0, Hug.LIMIT))
+            f.write(struct.pack('<f', Hug.FADE))
+            f.write(struct.pack('<i', len(hug.rings)))
+            for r in hug.rings: f.write(struct.pack('<3f', *r))
+            f.write(struct.pack('<i', N_RIM)); f.write(np.array(hug.rim, '<f4').tobytes())
+            hugs[(tag, kind)] = hug
             built[(tag, kind)] = (v, M.subs)
             print('RESULT', tag, kind, len(v), 'verts', sum(len(s) for s in M.subs) // 3, 'tris')
 print('RESULT bytes', os.path.getsize(os.path.join(OUT, 'headwear.bytes')))
 
 if PREVIEW:
     import pickle
-    pickle.dump(built, open('/tmp/hat/built.pkl', 'wb'))
+    pickle.dump((built, {k: (h.E, h.cy, h.zc, h.rings, h.rim, h.rx0, h.ry0) for k, h in hugs.items()}), open('/tmp/hat/built.pkl', 'wb'))

@@ -206,6 +206,8 @@ namespace World
         bool ArrivalSpot(Place pl, out Vector3 spot, out float yaw)
         {
             yaw = 0f;
+            // Far land is loaded only near the player (ranch thread, B540): load the ground at the place first.
+            Ranch.RanchMemory.EnsureLand(pl.x, pl.z);
             // a place reached through a passage (cave, sea city): arrive where the passage lets you out
             foreach (var portal in FindObjectsByType<WorldPortal>(FindObjectsSortMode.None))
             {

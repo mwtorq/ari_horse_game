@@ -43,6 +43,8 @@ namespace Ranch.EditorTools
                 catch (Exception e) { Debug.LogWarning("[Training] shots failed: " + e); }
                 try { Rider.EditorTools.RiderShots.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B78
                 catch (Exception e) { Debug.LogWarning("[Rider] season shots failed: " + e); }
+                try { CameraView.EditorTools.ViewShots.Shots(scene, Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B560-B562
+                catch (Exception e) { Debug.LogWarning("[View] camera shots failed: " + e); }
                 // People thread's posed stills (walk, talk, idle), by reflection so this builds before their class lands.
                 try
                 {
@@ -77,6 +79,9 @@ namespace Ranch.EditorTools
             catch (Exception e) { Debug.LogWarning("[Style] skipped: " + e); }
 
             MemoryReport();
+            // Far land loads only near the player (B540). Last, after every still.
+            try { RanchTileStream.Prepare(scene); }
+            catch (Exception e) { Debug.LogWarning("[Ranch] land streaming skipped: " + e); }
 
             ConfigurePlayer();
             var options = new BuildPlayerOptions
@@ -203,13 +208,31 @@ namespace Ranch.EditorTools
             var seen = new System.Collections.Generic.HashSet<string>();
             // Grown horses first; a breed whose only herd horse is a young one is shown by that one (B490).
             var breedHorses = new System.Collections.Generic.List<Breeds.HorseBreed>(UnityEngine.Object.FindObjectsByType<Breeds.HorseBreed>(FindObjectsSortMode.InstanceID));
-            bool Young(Breeds.HorseBreed b) { var rh = b.GetComponent<Ranch.RanchHorse>(); return rh != null && (rh.kind == "colt" || rh.kind == "filly"); }
-            breedHorses.Sort((a, b) => Young(a).CompareTo(Young(b)));
+            // A wild herd horse first (it has no saddle), then grown before young.
+            int Rank(Breeds.HorseBreed b)
+            {
+                var rh = b.GetComponent<Ranch.RanchHorse>();
+                if (rh == null) return 9;
+                return (rh.wild ? 0 : 2) + (rh.kind == "colt" || rh.kind == "filly" ? 1 : 0);
+            }
+            breedHorses.Sort((a, b) => Rank(a).CompareTo(Rank(b)));
             foreach (var hb in breedHorses)
             {
                 var horse = hb.GetComponent<Ranch.RanchHorse>();
                 if (horse == null || string.IsNullOrEmpty(hb.breed) || !seen.Add(hb.breed)) continue;
-                // The breed's neck, head and tail carriage is set after the animation at run time: set it once here.
+                // Stand the horse in its idle pose (a still caught mid-stride hides the breed's build), then set the
+                // breed's neck, head and tail carriage, which the game applies after the animation each frame.
+                try
+                {
+                    var anim = horse.GetComponentInChildren<Animator>(true);
+                    var clips = anim != null && anim.runtimeAnimatorController != null ? anim.runtimeAnimatorController.animationClips : null;
+                    AnimationClip idle = null;
+                    if (clips != null)
+                        foreach (var c in clips)
+                            if (c != null && c.name.ToLowerInvariant().Contains("idle")) { idle = c; break; }
+                    if (idle != null) idle.SampleAnimation(anim.gameObject, 0f);
+                }
+                catch (Exception e) { Debug.LogWarning("[Ranch] breed idle pose failed: " + e.Message); }
                 try
                 {
                     var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;

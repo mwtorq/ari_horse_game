@@ -19,12 +19,12 @@ namespace Breeds.EditorTools
         static readonly string[] Shapes = { "BreedWide", "BreedDeep", "BreedNeck", "BreedLegs" };
         static readonly Dictionary<string, Mesh> Meshes = new Dictionary<string, Mesh>();
 
-        /// <summary>Breed of each wild horse, by herd and place in the herd. Slots 2 and 5 are the Akhal-Teke model.</summary>
+        /// <summary>Breed of each wild horse, by herd and place in the herd. Every breed is on the Paint body now (B481).</summary>
         static readonly string[][] Herds =
         {
             // Every breed in breeds.json has at least one herd horse: the horse dealers, the breeding barn and the
             // show pen copy a herd horse of the breed (B487, B490). Slots 3 and 4 of a herd are the young ones.
-            new[] { "Mustang", "Knabstrupper", "Saddlebred", "Appaloosa", "Mustang" },
+            new[] { "Mustang", "Appaloosa", "Saddlebred", "Knabstrupper", "Mustang" },
             new[] { "Quarter Horse", "Paint", "Arabian", "Haflinger", "Gypsy Vanner", "Thoroughbred", "Shetland pony" },
             new[] { "Friesian", "Clydesdale", "Morgan", "Percheron", "Andalusian", "Akhal-Teke" },
         };
@@ -39,12 +39,16 @@ namespace Breeds.EditorTools
         /// <summary>Makes the horse that breed. Call after the horse has its final scale, coat arrays and kind.</summary>
         public static bool Apply(Ranch.RanchHorse horse, string breedName)
         {
-            var b = BreedCatalog.Find(breedName ?? "");
-            if (horse == null || b == null) return false;
-            var rig = BreedCatalog.RigFor(b.model);
+            if (horse == null || horse.model == null || horse.model.childCount == 0) return false;
             var tilt = horse.model;
-            if (rig == null || tilt == null || tilt.childCount == 0) { Debug.LogWarning($"[Breeds] cannot shape {horse.name} as {breedName}"); return false; }
             var inst = tilt.GetChild(0);
+            // The shape for the body this horse really has (breeds moved to the Paint body on Dec 22, 2026, B481;
+            // the creator's starter keeps the Akhal-Teke body and its starter-only Morgan entry).
+            string body = BodyOf(inst);
+            var b = BreedCatalog.FindFor(breedName ?? "", body);
+            if (b == null) return false;
+            var rig = BreedCatalog.RigFor(b.model);
+            if (rig == null || (body != null && body != b.model)) { Debug.LogWarning($"[Breeds] cannot shape {horse.name} ({body}) as {breedName} ({b.model})"); return false; }
 
             // Body: blend shapes on copies of the model's meshes, shared by every horse of that model.
             float W(float k) => Mathf.Max(0f, (k - 1f) / ShapeStep * 100f);
@@ -110,6 +114,18 @@ namespace Breeds.EditorTools
             if (needs != null && horse.coatNames != null && horse.coatNames.Length > 0)
                 needs.displayName = (horse.coatNames[Mathf.Clamp(horse.coatIndex, 0, horse.coatNames.Length - 1)] + " " + horse.kind).Trim();
             return true;
+        }
+
+        /// <summary>Which rigged model this is, found by its head bone's name; null when neither matches.</summary>
+        static string BodyOf(Transform inst)
+        {
+            var names = inst.GetComponentsInChildren<Transform>(true).Select(t => t.name).ToArray();
+            foreach (string model in new[] { "PaintHorse", "AkhalTekeHorse" })
+            {
+                var rig = BreedCatalog.RigFor(model);
+                if (rig != null && names.Any(n => n.Contains(rig.Bone("head")))) return model;
+            }
+            return null;
         }
 
         static readonly Dictionary<string, AnimatorOverrideController> Racks = new Dictionary<string, AnimatorOverrideController>();
