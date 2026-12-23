@@ -169,7 +169,7 @@ namespace Opening
         void HoldOne(Transform arm, Transform fore, Transform hand, Transform mid, Transform[][] fingers, Transform[] thumb,
                      bool isRight, Vector3 side, Vector3 pu, Vector3 pf, float hw, float half, Vector3 elbow)
         {
-            const float pad = 0.009f;                                      // finger half-thickness
+            const float pad = 0.012f;                                      // finger half-thickness, plus 3 mm so the pads clear the case
             Vector3 c = phone.position;
             Vector3 along = (-side * 0.8f + pu * 0.6f).normalized;        // wrist low and outside, knuckles up and in
             float palm = mid != null ? Mathf.Clamp((mid.position - hand.position).magnitude, 0.06f, 0.12f) : 0.09f;
@@ -187,7 +187,7 @@ namespace Opening
                     Vector3 k = ch[0].position;
                     Vector3 kOn = k + pf * Vector3.Dot(backAt - k, pf);
                     // Close to the hand's own line, fanned a little (index highest).
-                    Vector3 dir = Vector3.ProjectOnPlane(along + pu * (0.16f - 0.1f * i), pf).normalized;
+                    Vector3 dir = Vector3.ProjectOnPlane(along + pu * (0.07f - 0.045f * i), pf).normalized;
                     float l0 = (ch[1].position - ch[0].position).magnitude;
                     float l1 = ch[2] != null ? (ch[2].position - ch[1].position).magnitude : l0 * 0.6f;
                     float l2 = l1 * 0.85f;
