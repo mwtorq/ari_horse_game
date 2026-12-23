@@ -17,16 +17,99 @@ namespace Opening
         public float wheelRadius = 0.376f, wheelbase = 2.73f, track = 1.7f;
         Quaternion[] rest;
         float spin;
-        ParticleSystem dust;                            // child "Dust" (OpeningSetBuilder): puffs behind the rear wheels
-        float dustDue;
+        // Dust behind the rear wheels: a small pool of camera-facing soft puffs (the project has no particle
+        // module), placed in world space so they stay where the car raised them, growing and fading.
+        public Material dustMat;                        // OpeningSetBuilder: URP/Unlit transparent, soft round puff
+        public Vector3 dustLocal;                       // centre of the strip behind the rear tyres, car space
+        public float dustWidth = 1.7f;
         public float dustPerMetre = 1.6f;
+        public static Camera dustCam;                   // the CI shots set this; else Camera.main
+        const int DustMax = 48;
+        const float DustLife = 2.6f;
+        Transform dustRoot;
+        Transform[] puff;
+        float[] age, grow, spinA;
+        Vector3[] vel;
+        MaterialPropertyBlock dustBlock;
+        int nextPuff;
+        float dustDue;
 
         void Awake()
         {
             rest = new Quaternion[wheels.Length];
             for (int i = 0; i < wheels.Length; i++) rest[i] = wheels[i] != null ? wheels[i].localRotation : Quaternion.identity;
-            var d = transform.Find("Dust");
-            dust = d != null ? d.GetComponent<ParticleSystem>() : null;
+        }
+
+        void MakeDust()
+        {
+            if (puff != null || dustMat == null) return;
+            dustRoot = new GameObject("CarDust").transform;          // world space, not under the car
+            puff = new Transform[DustMax]; age = new float[DustMax]; grow = new float[DustMax]; spinA = new float[DustMax];
+            vel = new Vector3[DustMax];
+            dustBlock = new MaterialPropertyBlock();
+            var mesh = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
+            for (int i = 0; i < DustMax; i++)
+            {
+                var g = new GameObject("Puff");
+                g.transform.SetParent(dustRoot, false);
+                g.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var r = g.AddComponent<MeshRenderer>();
+                r.sharedMaterial = dustMat;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
+                g.SetActive(false);
+                puff[i] = g.transform; age[i] = DustLife;
+            }
+        }
+
+        void EmitDust(int k)
+        {
+            MakeDust();
+            if (puff == null) return;
+            for (int n = 0; n < k; n++)
+            {
+                int i = nextPuff; nextPuff = (nextPuff + 1) % DustMax;
+                var local = dustLocal + new Vector3(Random.Range(-0.5f, 0.5f) * dustWidth, Random.Range(0f, 0.1f), Random.Range(-0.15f, 0.15f));
+                puff[i].position = transform.TransformPoint(local);
+                age[i] = 0f; grow[i] = Random.Range(0.7f, 1.3f); spinA[i] = Random.Range(0f, 360f);
+                vel[i] = -transform.forward * Random.Range(0.1f, 0.5f) + Vector3.up * Random.Range(0.05f, 0.2f)
+                       + transform.right * Random.Range(-0.25f, 0.25f);
+                puff[i].gameObject.SetActive(true);
+            }
+        }
+
+        /// <summary>Ages, grows, fades and turns the puffs to the camera.</summary>
+        public void StepDust(float dt)
+        {
+            if (puff == null) return;
+            var cam = dustCam != null ? dustCam : Camera.main;
+            for (int i = 0; i < DustMax; i++)
+            {
+                if (!puff[i].gameObject.activeSelf) continue;
+                age[i] += dt;
+                if (age[i] >= DustLife) { puff[i].gameObject.SetActive(false); continue; }
+                float u = age[i] / DustLife;
+                puff[i].position += vel[i] * dt;
+                vel[i] *= Mathf.Exp(-dt * 0.8f);
+                puff[i].localScale = Vector3.one * Mathf.Lerp(0.6f, 2.6f, Mathf.Sqrt(u)) * grow[i];
+                if (cam != null) puff[i].rotation = Quaternion.LookRotation(puff[i].position - cam.transform.position) * Quaternion.Euler(0f, 0f, spinA[i]);
+                float a = (u < 0.15f ? u / 0.15f : 1f - (u - 0.15f) / 0.85f) * 0.2f;
+                dustBlock.SetColor("_BaseColor", new Color(0.64f, 0.56f, 0.46f, a));
+                puff[i].GetComponent<MeshRenderer>().SetPropertyBlock(dustBlock);
+            }
+        }
+
+        void Update() { StepDust(Time.deltaTime); }
+
+        public void ClearDust()
+        {
+            if (puff == null) return;
+            for (int i = 0; i < DustMax; i++) { age[i] = DustLife; puff[i].gameObject.SetActive(false); }
+            dustDue = 0f;
+        }
+
+        void OnDestroy()
+        {
+            if (dustRoot != null) { if (Application.isPlaying) Destroy(dustRoot.gameObject); else DestroyImmediate(dustRoot.gameObject); }
         }
 
         /// <summary>Turns the wheels for metres travelled, with the front pair steered by steerDeg.</summary>
@@ -36,11 +119,11 @@ namespace Opening
             spin = Mathf.Repeat(spin + metres / Mathf.Max(0.05f, wheelRadius) * Mathf.Rad2Deg, 360f);
             // Dust for real driving only: a jump of more than 1.5 m in one call is a teleport (a cut or a still).
             float m = Mathf.Abs(metres);
-            if (dust != null && m > 0f && m < 1.5f)
+            if (dustMat != null && m > 0f && m < 1.5f)
             {
                 dustDue += m * dustPerMetre;
                 int k = Mathf.FloorToInt(dustDue);
-                if (k > 0) { dust.Emit(k); dustDue -= k; }
+                if (k > 0) { EmitDust(k); dustDue -= k; }
             }
             for (int i = 0; i < wheels.Length; i++)
             {

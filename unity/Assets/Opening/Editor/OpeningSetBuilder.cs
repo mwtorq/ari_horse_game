@@ -258,9 +258,8 @@ namespace Opening.EditorTools
             r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
         }
 
-        /// <summary>Thin dust kicked up behind the rear wheels on the dirt lane: soft puffs that grow and fade
-        /// in a couple of seconds, emitted per metre driven (so none while parked), in world space so they stay
-        /// behind the car.</summary>
+        /// <summary>The dust puff material and where the dust starts (behind the rear tyres) for OpeningCar's
+        /// own puffs: a soft round texture on URP/Unlit, transparent.</summary>
         static void Dust(Transform root, List<Transform> wheels, float radius, float track)
         {
             Vector3 rear = Vector3.zero; int n = 0; float y = 0f;
@@ -280,51 +279,21 @@ namespace Opening.EditorTools
                 }
             tex.SetPixels32(px); tex.Apply();
             AssetDatabase.CreateAsset(tex, Gen + "/Materials/Car_Dust.asset");
-            var m = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit")) { name = "Car_Dust" };
+            var m = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "Car_Dust" };
             m.SetTexture("_BaseMap", tex);
-            m.SetColor("_BaseColor", Color.white);
+            m.SetColor("_BaseColor", new Color(0.64f, 0.56f, 0.46f, 0.2f));
             m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f);
             m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
             m.SetFloat("_ZWrite", 0f);
+            m.SetFloat("_Cull", 0f);
             m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
             m.SetOverrideTag("RenderType", "Transparent");
             m.renderQueue = (int)RenderQueue.Transparent;
             AssetDatabase.CreateAsset(m, Gen + "/Materials/Car_Dust.mat");
-
-            var go = new GameObject("Dust");
-            go.transform.SetParent(root, false);
-            go.transform.localPosition = new Vector3(rear.x, y + 0.15f, rear.z - radius * 0.9f);
-            var ps = go.AddComponent<ParticleSystem>();
-            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            var main = ps.main;
-            main.duration = 5f; main.loop = true; main.playOnAwake = true;   // emits nothing by itself: OpeningCar.Roll emits per metre
-            main.simulationSpace = ParticleSystemSimulationSpace.World;
-            main.startLifetime = new ParticleSystem.MinMaxCurve(1.8f, 3.0f);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(0.2f, 0.7f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.7f, 1.3f);
-            main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
-            main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.66f, 0.58f, 0.47f, 0.16f), new Color(0.58f, 0.51f, 0.42f, 0.24f));
-            main.gravityModifier = -0.015f;
-            main.maxParticles = 160;
-            var em = ps.emission;
-            em.rateOverTime = 0f;
-            em.rateOverDistance = 0f;                                          // Roll emits by hand, so a teleport never leaves a dust trail
-            var sh = ps.shape;
-            sh.shapeType = ParticleSystemShapeType.Box;
-            sh.scale = new Vector3(Mathf.Max(track, 1.2f), 0.1f, 0.3f);
-            var sz = ps.sizeOverLifetime;
-            sz.enabled = true;
-            sz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.6f, 1f, 2.6f));
-            var col = ps.colorOverLifetime;
-            col.enabled = true;
-            var g = new Gradient();
-            g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
-                      new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.15f), new GradientAlphaKey(0f, 1f) });
-            col.color = new ParticleSystem.MinMaxGradient(g);
-            var r = go.GetComponent<ParticleSystemRenderer>();
-            r.sharedMaterial = m;
-            r.renderMode = ParticleSystemRenderMode.Billboard;
-            r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
+            var car = root.GetComponent<OpeningCar>();
+            car.dustMat = m;
+            car.dustLocal = new Vector3(rear.x, y + 0.2f, rear.z - radius * 0.9f);
+            car.dustWidth = Mathf.Max(track, 1.2f);
         }
 
         static Material SavedMat(string name, Color c, float smooth, Texture2D tex)
@@ -581,21 +550,20 @@ namespace Opening.EditorTools
                 foreach (var (name, s, yard) in new[] { ("chase", 30f, false), ("bend", OpeningDrive.BendAt - 4f, false),
                                                          ("yard", L - 14f, true), ("parked", L, true) })
                 {
-                    var dust = go.transform.Find("Dust")?.GetComponent<ParticleSystem>();
-                    if (dust != null) dust.Clear(true);
-                    if (!yard && dust != null)
+                    OpeningCar.dustCam = cam;
+                    car.ClearDust();
+                    if (!yard)
                         // Drive the last 20 m up to the shot so its dust trail is there, as in the game.
                         for (int k = 40; k > 0; k--)
                         {
                             OpeningDrive.Pose(s - k * 0.5f, car, out var pk, out var rk, out var sk);
                             go.transform.SetPositionAndRotation(pk, rk);
                             car.Roll(0.5f, sk);
-                            dust.Simulate(0.5f / OpeningDrive.Cruise, true, false, false);
+                            car.StepDust(0.5f / OpeningDrive.Cruise);
                         }
                     OpeningDrive.Pose(s, car, out var p, out var r, out var steer);
                     go.transform.SetPositionAndRotation(p, r);
-                    car.Roll(yard ? 1.3f : 0.5f, steer);
-                    if (dust != null) { if (yard) dust.Clear(true); else dust.Simulate(0.04f, true, false, false); }
+                    car.Roll(yard ? 3f : 0.5f, steer);                              // 3 m: a jump, so no puff in the yard stills
                     Vector3 cp; Quaternion cr;
                     if (yard)
                     {
