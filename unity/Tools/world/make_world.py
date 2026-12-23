@@ -868,6 +868,28 @@ for lx, side, m_ in TOWN_CARS:
     put(m_, C[0] + lx, C[1] + side * 2.45, r=-90.0 if side > 0 else 90.0, col=1, y=base_y + 0.05)
 put("VehTruck_forest", C[0] + 1.95, C[1] + 28.0, r=0.0, col=1, y=base_y + 0.05)
 put("VehCar_maroon", C[0] - 1.95, C[1] - 34.0, r=180.0, col=1, y=base_y + 0.05)
+# Street furniture (B521): green street name signs where the streets meet the lane round town, fire hydrants at
+# the curbs, litter bins by the benches, and a line of wooden utility poles with sagging wires behind the north and
+# south lanes.
+for sx_, sz_, a_, b_ in ((5.6, 43.4, "@Elm St", "@North Ln"), (-5.6, -43.4, "@Elm St", "@South Ln")):
+    put("StreetSign", C[0] + sx_, C[1] + sz_, r=90.0, col=1, y=ground(C[0] + sx_, C[1] + sz_), cell=cell(a_))
+    put("StreetBlade", C[0] + sx_, C[1] + sz_, r=0.0, col=0, y=ground(C[0] + sx_, C[1] + sz_), cell=cell(b_))
+for sx_, sz_, b_ in ((43.6, 6.6, "@East Ln"), (-43.6, -6.6, "@West Ln")):
+    put("StreetSign", C[0] + sx_, C[1] + sz_, r=0.0, col=1, y=walk_y, cell=cell("@Main St"))
+    put("StreetBlade", C[0] + sx_, C[1] + sz_, r=90.0, col=0, y=walk_y, cell=cell(b_))
+for hx_, hz_ in ((47.0, 4.05), (-47.0, -4.05), (-30.5, -4.05), (3.6, 23.0), (-3.6, -40.0)):
+    put("FireHydrant", C[0] + hx_, C[1] + hz_, r=0.0, col=1, y=walk_y)
+for lot in HOME_LOTS[:5]:
+    tx_, tz_ = local((C[0] + lot[0], C[1] + lot[1] * MAIN_Z), lot[2], -3.9, 7.3)
+    put("TrashCan", tx_, tz_, r=0.0, col=1, y=walk_y)
+for tx_, tz_ in ((-21.5, 7.4), (21.5, -7.4)):
+    put("TrashCan", C[0] + tx_, C[1] + tz_, r=0.0, col=1, y=walk_y)
+for pz_ in (-50.6, 50.6):
+    for k_, px_ in enumerate((-45.0, -15.0, 15.0, 45.0)):
+        put("UtilityPole", C[0] + px_, C[1] + pz_, r=0.0, col=1, y=ground(C[0] + px_, C[1] + pz_) - 0.05)
+        if k_:
+            y0_ = ground(C[0] + px_, C[1] + pz_) - 0.05
+            put("PowerLine", C[0] + px_, C[1] + pz_, r=0.0, col=0, y=y0_)      # spans west to the last pole
 for lx, side in ((-29.8, 1), (20.2, 1), (-20.2, -1), (29.8, -1)):
     put("Barrel", C[0] + lx, C[1] + side * 6.6, r=float(rng_t.uniform(0, 360)), col=1, y=base_y)
 # Where the people stand (B158): each shopkeeper at their shop door, background people around the plaza.
@@ -1226,6 +1248,20 @@ for side_ in (-1, 1):
             r=-90.0 if side_ > 0 else 90.0, col=1, y=c_y + 0.10)
         n_cars += 1
 print("city parked cars", n_cars)
+# Traffic signals, street name signs, hydrants and litter bins (B521) at Main Street's three corners.
+for k_, ix_ in enumerate((Ct[0] - 2.5 * CELL, Ct[0] - 1.5 * CELL, Ct[0] - 0.5 * CELL)):
+    corners_ = [(7.6, -7.6, 0.0), (-7.6, 7.6, 180.0)] + ([(7.6, 7.6, -90.0), (-7.6, -7.6, 90.0)] if k_ == 1 else [])
+    for ox_, oz_, r_ in corners_:
+        put("TrafficLight", ix_ + ox_, zs_ + oz_, r=r_, col=1, y=my_)
+    sx_, sz_ = ix_ + 8.0, zs_ + 9.4
+    put("StreetSign", sx_, sz_, r=0.0, col=1, y=my_, cell=cell("@Main St"))
+    put("StreetBlade", sx_, sz_, r=90.0, col=0, y=my_, cell=cell(("@2nd Ave", "@3rd Ave", "@4th Ave")[k_]))
+for x_ in slots_[1::2]:
+    for side_ in (-1, 1):
+        put("FireHydrant", x_ - 9.0, zs_ + side_ * 7.5, r=0.0, col=1, y=my_)
+for x_ in slots_[::2]:
+    for side_ in (-1, 1):
+        put("TrashCan", x_ + 7.6, zs_ + side_ * 7.8, r=0.0, col=1, y=my_)
 for sz_ in (-8.5, 8.5):
     put("Crosswalk", Ct[0] - 1.5 * CELL, zs_ + sz_, r=0.0, col=0, y=c_y + 0.11)   # across the side street
 # city buildings on the back halves of the street's blocks
