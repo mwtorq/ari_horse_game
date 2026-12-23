@@ -267,6 +267,11 @@ namespace Backlog
             for (int i = 0; i < hb.bones.Length; i++)
                 if (hb.bones[i] != null && hb.bones[i].name.StartsWith("BN_Hair_0"))
                     hb.scale[i] *= 1.2f;
+            // The Arabian's high tail carriage lifted the fluke like a flag (seen once the still posed the bones,
+            // Dec 23): a mer-horse trails its fluke, so the tail keeps its own angle.
+            if (hb.pitch != null)
+                for (int i = 0; i < hb.bones.Length && i < hb.pitch.Length; i++)
+                    if (hb.bones[i] != null && hb.bones[i].name.StartsWith("BN_Tail")) hb.pitch[i] = 0f;
         }
 
         static Transform Part(string name, Mesh mesh, Material mat)
