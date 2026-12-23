@@ -276,6 +276,9 @@ namespace Ranch
             FindStirrups();
             if (!hasStir) return false;
             stirAt = float.MaxValue;
+            // As in play: the legs open round the barrel first (LateUpdate does not run for the stills).
+            Spread(thighL, calfL);
+            Spread(thighR, calfR);
             Vector3 l0 = footL.position, r0 = footR.position;
             Stirrups();
             stirAt = 0f;
