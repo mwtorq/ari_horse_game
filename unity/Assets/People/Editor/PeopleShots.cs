@@ -160,6 +160,24 @@ namespace People.EditorTools
                         Shoot(anim, cam, render, Path.Combine(dir, $"people-{model.ToLowerInvariant()}-{(shape == "" ? "neutral" : shape.ToLowerInvariant())}.png"), false);
                     }
                     Debug.Log($"[People] face shapes {model}: {string.Join(", ", found)} (meshes carrying each)");
+                    // Sunlit, with shadows, from the side: the face parts casting shadows as they did before, then as built.
+                    foreach (var r in smrs) for (int i = 0; i < (r.sharedMesh ? r.sharedMesh.blendShapeCount : 0); i++) r.SetBlendShapeWeight(i, 0f);
+                    var sun = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None).FirstOrDefault(l => l.type == LightType.Directional);
+                    if (sun != null && anim != null)
+                    {
+                        var (shadows, rot) = (sun.shadows, sun.transform.rotation);
+                        sun.shadows = LightShadows.Soft;
+                        sun.transform.rotation = Quaternion.Euler(30f, 235f, 0f);
+                        var parts = smrs.Where(r => PeopleBuilder.FacePart(r.name)).ToArray();
+                        var modes = parts.Select(r => r.shadowCastingMode).ToArray();
+                        foreach (var r in parts) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                        Face(cam, anim);
+                        Shoot(anim, cam, render, Path.Combine(dir, $"people-{model.ToLowerInvariant()}-sunlit-before.png"), false);
+                        for (int i = 0; i < parts.Length; i++) parts[i].shadowCastingMode = modes[i];
+                        Shoot(anim, cam, render, Path.Combine(dir, $"people-{model.ToLowerInvariant()}-sunlit.png"), false);
+                        Debug.Log($"[People] sunlit {model}: {parts.Length} face parts, shadows now {string.Join(",", modes)}");
+                        sun.shadows = shadows; sun.transform.rotation = rot;
+                    }
                 }
                 finally { UnityEngine.Object.DestroyImmediate(go); }
             }
@@ -362,7 +380,9 @@ namespace People.EditorTools
                 var go = new GameObject("baked " + smr.name);
                 go.transform.SetPositionAndRotation(smr.transform.position + Vector3.up * up, smr.transform.rotation);
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
-                go.AddComponent<MeshRenderer>().sharedMaterials = smr.sharedMaterials;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterials = smr.sharedMaterials;
+                mr.shadowCastingMode = smr.shadowCastingMode;
                 smr.enabled = false; Hidden.Add(smr);
                 list.Add(go);
             }
