@@ -172,7 +172,7 @@ namespace Ranch
         public static void Label(Rect r, GUIContent content, GUIStyle style) { if (!Covered) GUI.Label(r, content, style); }
 
         /// <summary>The one text size of every button in the game ("all button text same font size", user, Dec 22,
-        /// 2026; B513): the size that fits the riding buttons. Every button drawn through Button() uses it, whatever
+        /// 2026; B531): the size that fits the riding buttons. Every button drawn through Button() uses it, whatever
         /// size its own style asks for; words that do not fit on one line wrap, and only shrink if they still spill.</summary>
         public static int ButtonFont => Mathf.Max(13, Mathf.RoundToInt(Mathf.Max(40f, ButtonBase * 0.088f) * 0.36f));
 
@@ -248,7 +248,10 @@ namespace Ranch
         public static Rect MenuSlot(int i)
         {
             float h = H, w = h * 3.6f;
-            return new Rect(Screen.safeArea.xMax - w - h * 0.5f, TopInset + h * 1.15f * (i + 1), w, h);
+            // Rows that would run off the bottom of a short screen go on in a second column to the left.
+            int fit = Mathf.Max(1, Mathf.FloorToInt((Screen.height - BottomInset - TopInset - h * 0.2f) / (h * 1.15f)) - 1);
+            int col = i / fit, row = i % fit;
+            return new Rect(Screen.safeArea.xMax - w - h * 0.5f - col * (w + h * 0.2f), TopInset + h * 1.15f * (row + 1), w, h);
         }
 
         /// <summary>True when the point is on the open list (any row), so a touch there does not move the player.</summary>

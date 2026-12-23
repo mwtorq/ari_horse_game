@@ -78,6 +78,26 @@ namespace Ranch
             gameObject.SetActive(false);
         }
 
+        static readonly int RidingId = Animator.StringToHash("Riding");
+        static readonly int RideSitId = Animator.StringToHash("RideSit");
+        float notSitting;
+
+        // Keeps the sitting pose on. An Animator forgets its parameters whenever its object is switched off and
+        // on again (outfit, hat or look changes, memory saving), and the rider then stood in the stirrups with
+        // straight legs through the horse ("the person's legs look like they're going into the horse", user,
+        // Dec 22, 2026; B532). So the Riding flag is set every frame, and the sit clip is started directly if
+        // the animator still has not reached it after half a second.
+        void Update()
+        {
+            if (horse == null || seat == null || anim == null || !anim.isActiveAndEnabled) return;
+            anim.SetBool(RidingId, true);
+            if (anim.runtimeAnimatorController == null) return;
+            var st = anim.GetCurrentAnimatorStateInfo(0);
+            if (st.shortNameHash == RideSitId || anim.IsInTransition(0)) { notSitting = 0f; return; }
+            notSitting += Time.deltaTime;
+            if (notSitting > 0.5f && anim.HasState(0, RideSitId)) { anim.Play(RideSitId, 0, 0f); notSitting = 0f; }
+        }
+
         // After the animators have posed the horse and the rider for this frame.
         void LateUpdate()
         {
