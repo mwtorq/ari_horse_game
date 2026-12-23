@@ -167,9 +167,9 @@ namespace Opening
         // object): the back of the phone lies on the palm, the knuckle joints sit behind it, and each finger bends
         // at all three joints to curl round the far edge, the little finger lowest and most bent. Degrees per
         // finger, index to little. Human limits: knuckle 0-90, middle joint 0-110, end joint 0-80.
-        static readonly float[] GripMcp = { 14f, 18f, 24f, 34f };
-        static readonly float[] GripPip = { 70f, 78f, 82f, 86f };
-        static readonly float[] GripDip = { 26f, 30f, 32f, 36f };
+        static readonly float[] GripMcp = { 10f, 12f, 16f, 24f };
+        static readonly float[] GripPip = { 62f, 66f, 70f, 74f };
+        static readonly float[] GripDip = { 18f, 20f, 22f, 24f };
         static readonly float[] GripSpread = { 7f, 1f, -5f, -12f };     // toward the index (+) or little finger (-)
         const float HalfHeight = 0.078f;                               // half height of the case
         Quaternion[] fingerRest;
@@ -194,7 +194,7 @@ namespace Opening
             float bestScore = float.MaxValue;
             restTaken = false;                                              // read the clip's finger pose this frame
             if (fingers != null)
-                for (int ix = -3; ix <= 3; ix++)
+                for (int ix = -4; ix <= 6; ix++)
                     for (int iz = -1; iz <= 4; iz++)
                     {
                         Vector3 off = side * (ix * 0.004f) - pf * (iz * 0.003f);
@@ -205,9 +205,9 @@ namespace Opening
             PlaceHand(arm, fore, hand, mid, fingers, knuckle0 + best, along, p2i, palm, pf, elbow);
             if (thumb != null)
             {
-                // Relaxed: the thumb lies along the near edge, its tip just over the bezel, low on the phone.
-                Vector3 tip = c + side * (hw - 0.002f) - pu * 0.035f + pf * (half + 0.007f);
-                for (int it = 0; it < 4; it++)
+                // Relaxed: the thumb lies along the near edge, its pad on the edge itself, low on the phone.
+                Vector3 tip = c + side * (hw + 0.007f) - pu * 0.03f + pf * (half * 0.5f);
+                for (int it = 0; it < 8; it++)
                     for (int j = thumb.Length - 1; j >= 0; j--)
                     {
                         var jt = thumb[j];
@@ -283,6 +283,14 @@ namespace Opening
             return o.magnitude + Mathf.Min(Mathf.Max(q.x, Mathf.Max(q.y, q.z)), 0f);
         }
 
+        float OverGlass(Vector3 p, Vector3 pu, Vector3 pf, float hw, float half)
+        {
+            Vector3 d = p - phone.position;
+            float x = Mathf.Abs(Vector3.Dot(d, phone.right)), y = Mathf.Abs(Vector3.Dot(d, pu)), z = Vector3.Dot(d, pf);
+            if (z < half - 0.002f || x > hw - 0.003f || y > HalfHeight) return 0f;
+            return 0.01f + (hw - 0.003f - x);
+        }
+
         /// <summary>Lower is better: any finger, knuckle or palm point inside the case costs a lot; finger pads
         /// and the palm off the case cost a little (they should rest on it).</summary>
         float GripScore(Transform hand, Transform[][] fingers, Vector3 pu, Vector3 pf, float hw, float half)
@@ -302,6 +310,8 @@ namespace Opening
                     pen += Mathf.Max(0f, 0.0120f - CaseDistance(Vector3.Lerp(hand.position, j0, t), pu, pf, hw, half));
                 }
                 gap += Mathf.Abs(CaseDistance(tip, pu, pf, hw, half) - 0.007f);
+                // Nothing over the picture: any finger point in front of the glass, inside its edges, costs a lot.
+                for (int k = 0; k <= 3; k++) pen += OverGlass(Vector3.Lerp(j1, j2, k / 3f), pu, pf, hw, half) + OverGlass(Vector3.Lerp(j2, tip, k / 3f), pu, pf, hw, half);
                 gap += Mathf.Abs(CaseDistance(j0, pu, pf, hw, half) - 0.012f) * 0.5f;
             }
             return pen * 40f + gap;
