@@ -102,10 +102,10 @@ def fit_font(draw, text, size, maxw, font=None):
 
 
 def sign_atlas(texts):
-    """4 x 24 cells of 512 x 128. Road signs ('Name|0.4 mi', miles on the right) are white painted boards with heavy
+    """4 x 28 cells of 512 x 128. Road signs ('Name|0.4 mi', miles on the right) are white painted boards with heavy
     black sans lettering that fills the board, so they read from the saddle at a distance (B291). Shop and farm
     names are cream on dark green paint. '#A' is a dressage letter (black on white, in the cell's left square)."""
-    cw, ch, cols, rows = 512, 128, 4, 24      # 96 cells; the sheet is squeezed to 2048 x 2048 at the end
+    cw, ch, cols, rows = 512, 128, 4, 28      # 112 cells (B523 small towns); the sheet is squeezed to 2048 x 2048 at the end
     atlas = Image.new("RGB", (cw * cols, ch * rows), (60, 45, 32))
     import numpy as np
     rng = np.random.default_rng(11)
