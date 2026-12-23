@@ -666,6 +666,146 @@
    "yaw": 180.0,
    "wander": 2,
    "dy": 0
+  },
+  {
+   "prefab": "Background_Female_Adult_04",
+   "place": "town",
+   "dx": 29.5,
+   "dz": 7.15,
+   "yaw": 90,
+   "wander": 2.5,
+   "dy": 0,
+   "lane": 2.5
+  },
+  {
+   "prefab": "Background_Male_Adult_05",
+   "place": "town",
+   "dx": -43.5,
+   "dz": 7.15,
+   "yaw": -90,
+   "wander": 2.5,
+   "dy": 0,
+   "lane": 2.5
+  },
+  {
+   "prefab": "Background_Female_Adult_13",
+   "place": "town",
+   "dx": 48,
+   "dz": 7.15,
+   "yaw": -90,
+   "wander": 2.5,
+   "dy": 0,
+   "lane": 2.5
+  },
+  {
+   "prefab": "Background_Male_Adult_13",
+   "place": "town",
+   "dx": -29.5,
+   "dz": -7.15,
+   "yaw": 90,
+   "wander": 2.5,
+   "dy": 0,
+   "lane": 2.5
+  },
+  {
+   "prefab": "Background_Female_Adult_08",
+   "place": "town",
+   "dx": 43.5,
+   "dz": -7.15,
+   "yaw": -90,
+   "wander": 2.5,
+   "dy": 0,
+   "lane": 2.5
+  },
+  {
+   "prefab": "Background_Wood_Male_01",
+   "place": "town",
+   "dx": -48,
+   "dz": -7.15,
+   "yaw": 90,
+   "wander": 2.5,
+   "dy": 0,
+   "lane": 2.5
+  },
+  {
+   "prefab": "Background_Female_Adult_07",
+   "place": "town",
+   "dx": 5.9,
+   "dz": -48,
+   "yaw": 0,
+   "wander": 2.5,
+   "dy": 0,
+   "lane": 2.5
+  },
+  {
+   "prefab": "Background_Male_Adult_02",
+   "place": "town",
+   "dx": -5.9,
+   "dz": 48,
+   "yaw": 180,
+   "wander": 2.5,
+   "dy": 0,
+   "lane": 2.5
+  },
+  {
+   "prefab": "Background_Male_Adult_08",
+   "place": "city",
+   "dx": -154,
+   "dz": -120.5,
+   "yaw": 90,
+   "wander": 3.0,
+   "dy": 0,
+   "lane": 3.0
+  },
+  {
+   "prefab": "Background_Female_Adult_14",
+   "place": "city",
+   "dx": -100,
+   "dz": -120.5,
+   "yaw": -90,
+   "wander": 3.0,
+   "dy": 0,
+   "lane": 3.0
+  },
+  {
+   "prefab": "Background_Male_Adult_11",
+   "place": "city",
+   "dx": -67,
+   "dz": -120.5,
+   "yaw": 90,
+   "wander": 3.0,
+   "dy": 0,
+   "lane": 3.0
+  },
+  {
+   "prefab": "Background_Female_Adult_01",
+   "place": "city",
+   "dx": -174,
+   "dz": -103.5,
+   "yaw": 90,
+   "wander": 3.0,
+   "dy": 0,
+   "lane": 3.0
+  },
+  {
+   "prefab": "Background_Male_Adult_05",
+   "place": "city",
+   "dx": -143,
+   "dz": -103.5,
+   "yaw": -90,
+   "wander": 3.0,
+   "dy": 0,
+   "lane": 3.0
+  },
+  {
+   "prefab": "Background_Female_Adult_04",
+   "place": "city",
+   "dx": -69,
+   "dz": -103.5,
+   "yaw": -90,
+   "wander": 3.0,
+   "dy": 0,
+   "lane": 3.0
   }
  ]
 }
