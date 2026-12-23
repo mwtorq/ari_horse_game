@@ -774,6 +774,19 @@ def cell(text):
         sign_texts.append(text)
     return sign_texts.index(text)
 
+# Where each shop's keeper stands (shop interiors thread, B603): shop_rooms.json gives a spot per model in Unity
+# local x, z; shops it doesn't list keep (0, -3.45), just behind the counter.
+try:
+    with open(os.path.join(OUT, "shop_rooms.json")) as f_:
+        SHOP_KEEP = {r_["m"]: tuple(r_["keeper"]) for r_ in json.load(f_).get("shops", []) if "keeper" in r_}
+except (OSError, ValueError, KeyError):
+    SHOP_KEEP = {}
+
+
+def keeper_spot(model):
+    return SHOP_KEEP.get(model, (0.0, -3.45))
+
+
 def local(c, yaw, lx, lz):
     """Point at (lx, lz) in a frame at c whose +Z faces yaw."""
     a = math.radians(yaw)
@@ -1038,7 +1051,7 @@ KEEPERS = {"Frank": "Townsfolk_Frank", "Rosa": "Townsfolk_Rosa", "Juan": "Townsf
 people = []
 for sd in shop_doors:
     first = sd["name"].split("'")[0]
-    px, pz = local((sd["cx"], sd["cz"]), sd["face"], 0.0, -3.45)       # inside, behind the counter, facing the door
+    px, pz = local((sd["cx"], sd["cz"]), sd["face"], *keeper_spot("Shop_" + first))  # behind the counter, facing the door
     people.append({"name": KEEPERS[first], "x": round(px, 2), "z": round(pz, 2), "y": round(base_y + 0.2, 2), "face": sd["face"]})
 for sd in shop_doors:
     del sd["cx"], sd["cz"]
@@ -1189,7 +1202,7 @@ def store(model, name, x, z, face, y, key):
     put("ShopSignBig", sx_, sz_, r=face, col=0, y=y + 4.78, cell=cell(name))
     dx_, dz_ = local((x, z), face, 0.0, 6.5)
     shop_doors.append({"name": name, "x": round(dx_, 2), "z": round(dz_, 2), "y": round(y, 2), "face": round(face, 1)})
-    kx_, kz_ = local((x, z), face, 0.0, -3.45)
+    kx_, kz_ = local((x, z), face, *keeper_spot(model))
     keepers.append((key, kx_, kz_, face))
 for key_, vname_, came_, homes_, shop_, sname_ in [
         ("village_winter", "Winter Village", (2150, -1900), ["WinterHouse1", "WinterHouse2"], "Shop_Greta", "Greta's General Store"),
