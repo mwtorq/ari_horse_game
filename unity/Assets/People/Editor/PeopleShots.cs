@@ -319,8 +319,10 @@ namespace People.EditorTools
                     a.Rebind(); a.Update(0f);
                     var w = go.GetComponent<PersonWander>();
                     typeof(PersonWander).GetMethod("Start", flags).Invoke(w, null);
-                    a.SetInteger("WalkVar", 0);
-                    a.Play("Walk", 0, 0f); a.Update(0f);
+                    // Keep the walk: with Speed 0 the Any State transitions take the animator straight back to Idle.
+                    int style = a.GetInteger("WalkVar"); string ws = style == 0 ? "Walk" : "Walk" + (style + 1);
+                    a.SetFloat("Speed", w.walkSpeed); a.SetBool("Talking", false);
+                    a.Play(ws, 0, 0f); a.Update(0f);
                     var lf = a.GetBoneTransform(HumanBodyBones.LeftFoot); var rf = a.GetBoneTransform(HumanBodyBones.RightFoot);
                     const float dt = 1f / 60f; const int frames = 180;
                     float root = 0f, slipScript = 0f, slipRoot = 0f; int planted = 0;
@@ -351,14 +353,14 @@ namespace People.EditorTools
                     Vector3 ql = Vector3.zero, qr = Vector3.zero;
                     for (int i = 0; i <= 48; i++)
                     {
-                        a.Play("Walk", 0, i / 48f); a.Update(0f); a.Update(0f);
+                        a.SetFloat("Speed", w.walkSpeed); a.Play(ws, 0, i / 48f); a.Update(0f); a.Update(0f);
                         var l = go.transform.InverseTransformPoint(lf.position); var r = go.transform.InverseTransformPoint(rf.position);
                         if (i > 0) { bool left = l.y < r.y; float v = -((left ? l.z - ql.z : r.z - qr.z)) / (len / 48f); back.Add(v); }
                         ql = l; qr = r;
                     }
                     back.Sort();
                     float stance = back.Count > 0 ? back[back.Count / 2] : 0f;
-                    Debug.Log($"[People] stride probe2 {n}: clip {(clip != null ? clip.name : "-")} length {len:F2} s, avgSpeed {(clip != null ? clip.averageSpeed.magnitude : 0f):F3} x humanScale {a.humanScale:F3}, " +
+                    Debug.Log($"[People] stride probe2 {n} ({ws}): clip {(clip != null ? clip.name : "-")} length {len:F2} s, avgSpeed {(clip != null ? clip.averageSpeed.magnitude : 0f):F3} x humanScale {a.humanScale:F3}, " +
                               $"planted foot moves back at {stance:F3} m/s (median), animator clock after 3 s: {nt:F2} cycles, hips z {go.transform.InverseTransformPoint(a.GetBoneTransform(HumanBodyBones.Hips).position).z:F3}");
                     Debug.Log($"[People] stride probe {n}: scripted {w.walkSpeed:F3} m/s, clip root {rootSpeed:F3} m/s, " +
                               $"planted-foot slide {slipScript / Mathf.Max(1, planted):F3} m/s scripted vs {slipRoot / Mathf.Max(1, planted):F3} m/s root");
