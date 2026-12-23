@@ -31,12 +31,15 @@ namespace Ranch
         }
 
         /// <summary>The top rail is hit by a horse travelling along dir at speed (m/s).</summary>
+        /// <summary>Height of the top rail (or the fence's top, without rails).</summary>
+        public float TopY => poles.Length > 0 && poles[0] != null ? poles[0].position.y : transform.position.y + 1f;
+
         public void Knock(Vector3 dir, float speed)
         {
             if (falling >= 0 || poles.Length == 0 || poles[0] == null) return;
             falling = 0;
             dir.y = 0f;
-            velocity = dir.normalized * Mathf.Clamp(speed * 0.35f, 1.2f, 3f) + Vector3.up * 0.9f;
+            velocity = dir.normalized * Mathf.Clamp(speed * 0.35f, 1.2f, 3f) + Vector3.up * 1.6f;   // knocked well up, so it is clearly seen to fall
             spin = Random.Range(-35f, 35f);
             roll = 300f;
             floorY = transform.position.y + 0.055f;

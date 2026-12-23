@@ -175,8 +175,7 @@ namespace Ranch
                 if (kind == Kind.Barrels) face = (barrels[0].position + barrels[1].position + barrels[2].position) / 3f - spot;
                 face.y = 0f;
                 if (Physics.Raycast(spot + Vector3.up * 30f, Vector3.down, out RaycastHit ground, 80f, ~0, QueryTriggerInteraction.Ignore)) spot.y = ground.point.y;
-                if (Flat(onLine.transform.position, spot) > 3f || kind == Kind.Race)
-                    onLine.PlaceAt(spot + Vector3.up * 0.1f, face.sqrMagnitude > 0.01f ? Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg : onLine.transform.eulerAngles.y);
+                onLine.PlaceAt(spot + Vector3.up * 0.1f, face.sqrMagnitude > 0.01f ? Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg : onLine.transform.eulerAngles.y);
             }
             startedAt = Time.time;
             countdownEnd = Time.time + CountdownSeconds;

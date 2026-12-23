@@ -73,6 +73,20 @@ namespace Ranch
 
         void LateUpdate()
         {
+            Step();
+            // Last of all the horse's bone edits this frame: the neck pass and the breed's shape edits note the
+            // pose as it ends, so a frame where the Animator wrote nothing (culled, far away, or a bone no clip
+            // moves) is seen as such and their edits are not stacked again on top of themselves (B627).
+            if (horse != null) horse.NoteBonesFinal();
+            if (breed == null && !breedLooked) { breed = GetComponentInChildren<Breeds.HorseBreed>(); breedLooked = true; }
+            if (breed != null) breed.NoteFinal();
+        }
+
+        Breeds.HorseBreed breed;
+        bool breedLooked;
+
+        void Step()
+        {
             if (legs == null || horse == null || horse.model == null) return;
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
