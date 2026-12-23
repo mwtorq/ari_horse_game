@@ -633,6 +633,7 @@ namespace Ranch
                 if (pitchTilt > 14f && gaitSpeeds.Length > 3) want = Mathf.Min(want, gaitSpeeds[3]);
             }
             if (route != null && routePace >= 0f && !Jumping) want = Mathf.Min(want, routePace);      // the short walk through a stall turn
+            if (UnderSea && gaitSpeeds.Length > 2) want = Mathf.Min(want, gaitSpeeds[2]);                 // swimming, not galloping
             // Wild horses amble, each at its own pace (user, Dec 23: "wild horses need to walk around a little slower",
             // "randomize that"): 45 to 80% of a walk while they wander, more when they hurry after the herd.
             if (wild && !Tamed && !Ridden && Time.time >= fleeUntil)
@@ -734,6 +735,12 @@ namespace Ranch
                     float tempo = Speed < pace * 0.5f ? 0.75f : Mathf.Clamp(Speed / pace, 0.68f, 1.5f);
                     strideTempo = Mathf.MoveTowards(strideTempo, tempo, 2.5f * dt);
                     animator.speed = Jumping ? 1f : strideTempo;
+                    // Under the sea the legs paddle in slow, long strokes, and no faster than a trot.
+                    if (UnderSea)
+                    {
+                        animator.SetFloat(SpeedId, Speed > 0.3f ? gaitSpeeds[2] : 0f, 0.3f, dt);
+                        animator.speed = 0.6f;
+                    }
                 }
                 animator.SetFloat(TurnId, Mathf.Abs(spin) > 1f && Ridden ? Mathf.Sign(spin) * 0.7f : Speed > 0.3f ? steer : 0f, 0.2f, dt);
                 animator.SetBool(GrazeId, (grazing || seaDrinking) && Speed < 0.05f);
@@ -823,11 +830,27 @@ namespace Ranch
         /// at a walk, 4 at a gallop) and only past a clear steer: the first version bent up to 26 degrees for any
         /// small sideways push of the finger, which held the head turned sideways while riding (B322).</summary>
         float jumpLift, liftShown;
+        /// <summary>Under the sea (the sea city): more than 3 m below the surface and not swimming at it.</summary>
+        public bool UnderSea
+        {
+            get
+            {
+                if (transform.position.y > -3f || Swimming) return false;
+                if (Time.time >= underSeaAt) { underSeaAt = Time.time + 0.5f; underSea = RanchWater.SeaBed(transform.position); }
+                return underSea;
+            }
+        }
+        bool underSea;
+        float underSeaAt;
 
         void LiftOverFence()
         {
             if (model == null || model == transform) return;
             float lift = 0f;
+            // In the sea city (under the sea, where the world has no water so people can walk): the horse swims a
+            // little off the sea bed, rising and sinking with its strokes (user, Dec 23: "needs to look like horse
+            // is swimming in sea city"; B632).
+            if (UnderSea) lift = 0.45f + Mathf.Sin(Time.time * (1.6f + Speed * 0.3f)) * 0.09f;
             if (Jumping && jumpLift > 0f)
             {
                 float a = jumpTakeoff - 0.08f, b = jumpTakeoff + jumpAir + 0.12f;
