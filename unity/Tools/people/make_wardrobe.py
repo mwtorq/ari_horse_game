@@ -103,7 +103,7 @@ def with_knees(tag, shading):
     m = knee_patch(tag)
     nap = np.asarray(Image.fromarray(((rng.normal(0, 1, (SIZE, SIZE)) * 0.15 + 0.5).clip(0, 1) * 255).astype(np.uint8))
                      .filter(ImageFilter.GaussianBlur(1.0)), np.float32) / 255 - 0.5
-    return shading * (1 - 0.13 * m) * (1 + 0.08 * nap * m)
+    return shading * (1 - 0.13 * m) * (1 + 0.04 * nap * m)
 
 
 def fold_normal(tag, part, shading, name):
@@ -115,7 +115,7 @@ def fold_normal(tag, part, shading, name):
     k = rng.normal(0, 1, (512, 512)).astype(np.float32)
     k = np.asarray(Image.fromarray(((k * 0.15 + 0.5).clip(0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.7)), np.float32) / 255
     strength = {'boots': 5.0, 'jods': 7.0}.get(part, 8.0)
-    hh = h * strength + k * 0.8
+    hh = h * strength + k * (0.25 if part == 'jods' else 0.8)     # stretch breeches are smooth, not fuzzy
     if part == 'jods':
         # the patch stands a little proud, with a stitch line just inside its edge
         m = np.asarray(Image.fromarray((knee_patch(tag) * 255).astype(np.uint8)).resize((512, 512), Image.LANCZOS), np.float32) / 255
