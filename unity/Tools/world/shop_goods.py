@@ -43,7 +43,7 @@ ASSETS = {
     "statue": ("horse_statue_01", 800, 0.9, 0.6), "frame": ("fancy_picture_frame_01", 60, 0.4, 0.5), "photo": ("standing_picture_frame_01", 80, 0.2, 0.5),
     "clock": ("wall_clock", 200, 0.2, 0.5), "binder": ("binder_notebook", 200, 0, 0.3), "medbox": ("medical_box", 200, 0, 0.45),
     "medtape": ("medical_tape", 60, 0, 0.3), "bleach": ("bleach_bottle", 200, 0, 0.5), "spray": ("multi_cleaner_bottle", 250, 0, 0.55),
-    "watch": ("pocket_watch", 220, 0.9, 0.75), "brass_a": ("brass_vase_03", 200, 0.9, 0.65), "brass_b": ("brass_vase_04", 200, 0.9, 0.65),
+    "watch": ("pocket_watch", 120, 0.9, 0.75), "brass_a": ("brass_vase_03", 200, 0.9, 0.65), "brass_b": ("brass_vase_04", 200, 0.9, 0.65),
     "vase": ("ceramic_vase_01", 300, 0, 0.7), "vase_old": ("antique_ceramic_vase_01", 300, 0, 0.65),
 }
 
@@ -1080,10 +1080,11 @@ class Goods:
                       face + math.pi / 2 - math.pi / 2, "rosette", sub)
 
     def ring(self, x, y, z, metal="gold", gem=None):
-        pts = [Vector((x + math.cos(2 * math.pi * k / 8) * 0.011, y, z + 0.012 + math.sin(2 * math.pi * k / 8) * 0.011)) for k in range(9)]
-        self.tube(pts, 0.0025, metal, sides=4)
+        # a ring is 2 cm across: six segments and three sides are plenty (B233 triangle budget, 3 GB iPad)
+        pts = [Vector((x + math.cos(2 * math.pi * k / 6) * 0.011, y, z + 0.012 + math.sin(2 * math.pi * k / 6) * 0.011)) for k in range(7)]
+        self.tube(pts, 0.0025, metal, sides=3)
         if gem is not None:
-            self.lathe((x, y, z + 0.022), [(0.0, 0), (0.005, 0.003), (0.004, 0.007), (0.0, 0.008)], "gem", sides=6,
+            self.lathe((x, y, z + 0.022), [(0.0, 0), (0.005, 0.003), (0.004, 0.007), (0.0, 0.008)], "gem", sides=4,
                        sub=(gem / 4, 0, (gem + 1) / 4, 1))
 
     def necklace(self, x, y, z, face, metal="gold", gem=0):
@@ -1091,9 +1092,9 @@ class Goods:
         side = Vector((-d.y, d.x, 0))
         pts = [Vector((x, y, z)) + side * (math.sin(a) * 0.07) + Vector((0, 0, -0.1 + math.cos(a) * 0.1)) for a in
                [math.radians(-100 + k * 25) for k in range(9)]]
-        self.tube(pts, 0.0025, metal, sides=4)
+        self.tube(pts, 0.0025, metal, sides=3)
         lo = Vector((x, y, z - 0.004))
-        self.lathe(lo, [(0.0, 0), (0.01, 0.006), (0.0, 0.016)], "gem", sides=6, sub=(gem / 4, 0, (gem + 1) / 4, 1))
+        self.lathe(lo, [(0.0, 0), (0.01, 0.006), (0.0, 0.016)], "gem", sides=5, sub=(gem / 4, 0, (gem + 1) / 4, 1))
 
     def brush(self, x, y, z, rz):
         self.box((x, y, z + 0.03), (0.2, 0.07, 0.03), rz, "brush_wood")
