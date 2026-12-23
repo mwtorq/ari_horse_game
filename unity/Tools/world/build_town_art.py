@@ -887,6 +887,16 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
         else:
             stock_shop(m, theme if theme in ("garden", "sales", "breeding", "treats", "tack", "clothing", "equipment") else "garden",
                        rows, hw, hd, seed, cols)
+    if store and theme != "hotel" and layout is not None and layout % 2 == 0:
+        # B511: a ceiling fan under the middle beam in every other shop: iron rod and hub, four wooden blades
+        fx, fy, fz = 0.0, -1.3, 2.58
+        m.box("t_iron", (fx, fy, (fz + 2.82) / 2), (0.03, 0.03, 2.82 - fz))
+        m.cyl("t_iron", (fx, fy, fz - 0.07), 0.09, 0.12, sides=12)
+        m.cyl("lamp_bulb", (fx, fy, fz - 0.13), 0.07, 0.06, sides=10, r1=0.05)
+        for kb in range(4):
+            ab = math.radians(22 + 90 * kb)
+            m.box("t_iron", (fx + math.cos(ab) * 0.16, fy + math.sin(ab) * 0.16, fz - 0.01), (0.2, 0.035, 0.012), rot=(0, 0, ab))
+            m.box("t_wood", (fx + math.cos(ab) * 0.5, fy + math.sin(ab) * 0.5, fz - 0.01), (0.52, 0.13, 0.012), rot=(math.radians(9), 0, ab))
     if store:
         # B511: two enamel pendant lamps hung from the side beams, over the display tables and out of the view of
         # the trade board from the door (WorldTown puts a downward spot light in each)
