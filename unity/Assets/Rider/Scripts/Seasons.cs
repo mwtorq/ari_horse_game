@@ -107,6 +107,9 @@ namespace Rider
             class MatKeep { public Texture map; public Color color; }
             static readonly Dictionary<Material, MatKeep> mats = new Dictionary<Material, MatKeep>();
             static readonly Dictionary<TerrainLayer, Texture2D> layers = new Dictionary<TerrainLayer, Texture2D>();
+            /// <summary>Ground-cover heights as loaded (min and max per prototype), so winter can lower them.</summary>
+            static readonly Dictionary<TerrainData, Vector2[]> heights = new Dictionary<TerrainData, Vector2[]>();
+            const float DriftHeight = 0.55f;
             static Texture autumnLeaves;
             /// <summary>The world's own autumn-leaf materials: in winter they take the snow-dusted winter leaves too.</summary>
             static readonly List<Material> autumn = new List<Material>();
@@ -235,7 +238,7 @@ namespace Rider
                 }
                 // Ground: URP's terrain shader ignores the layer's diffuse remap, so the grass layers take a
                 // seasonal copy of their texture in fall and winter (loaded only then): tawny in fall, snow over
-                // dry straw in winter (B436), with the grass tufts cut short to stalk tips in the drifts.
+                // dry straw in winter (B436), with the grass clumps sunk to half height in the drifts.
                 foreach (var l in ground)
                 {
                     Texture2D t = null;
@@ -247,6 +250,32 @@ namespace Rider
                 if (ground.Count > 0)
                     foreach (var t in Terrain.activeTerrains)
                         if (t != null && t.terrainData != null) t.terrainData.SetBaseMapDirty();
+                // Winter (B436): ground cover sinks into the snow, about half height, so a grass edge beside a path
+                // reads as a low drift rather than a white wall.
+                foreach (var t in Terrain.activeTerrains)
+                    if (t != null && t.terrainData != null) SetDrift(t.terrainData, s == Season.Winter);
+            }
+
+            static void SetDrift(TerrainData td, bool on)
+            {
+                var protos = td.detailPrototypes;
+                if (protos == null || protos.Length == 0) return;
+                if (!heights.TryGetValue(td, out var keep) || keep.Length != protos.Length)
+                {
+                    if (!on) return;                                     // never lowered: nothing to put back
+                    keep = new Vector2[protos.Length];
+                    for (int i = 0; i < protos.Length; i++) keep[i] = new Vector2(protos[i].minHeight, protos[i].maxHeight);
+                    heights[td] = keep;
+                }
+                float k = on ? DriftHeight : 1f;
+                bool changed = false;
+                for (int i = 0; i < protos.Length; i++)
+                {
+                    float lo = keep[i].x * k, hi = keep[i].y * k;
+                    if (Mathf.Approximately(protos[i].minHeight, lo) && Mathf.Approximately(protos[i].maxHeight, hi)) continue;
+                    protos[i].minHeight = lo; protos[i].maxHeight = hi; changed = true;
+                }
+                if (changed) td.detailPrototypes = protos;
             }
 
             /// <summary>Puts every material and layer back as it was loaded.</summary>
@@ -263,6 +292,9 @@ namespace Rider
                 if (layers.Count > 0)
                     foreach (var t in Terrain.activeTerrains)
                         if (t != null && t.terrainData != null) t.terrainData.SetBaseMapDirty();
+                foreach (var kv in heights)
+                    if (kv.Key != null) SetDrift(kv.Key, false);
+                heights.Clear();
                 mats.Clear();
                 layers.Clear();
                 autumnLeaves = null;

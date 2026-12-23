@@ -28,7 +28,7 @@ TEX = os.path.join(ART, "Textures")
 os.makedirs(MODELS, exist_ok=True)
 os.makedirs(TEX, exist_ok=True)
 rnd = random.Random(424)
-FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
+FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Assets", "Fonts", "Resources", "GameFont", "Signika-Bold.ttf")   # the game font (B700)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
