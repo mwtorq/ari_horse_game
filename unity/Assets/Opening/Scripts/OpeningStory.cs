@@ -813,6 +813,7 @@ namespace Opening
             float soundAt = driveAt + Mathf.Max(0f, D - ArriveStop);
             bool soundOn = false, chimed = false, yard = false, doorShut = false;
             float t0 = Time.unscaledTime, stoppedAt = -1f;
+            float carV = 0f;                                               // the car's speed last frame, for its lean
             Vector3 yardPos = OpeningDrive.YardCamera();
             flying = true;
             StartCoroutine(Fade(0f, 1.8f));
@@ -827,6 +828,14 @@ namespace Opening
                     car.transform.SetPositionAndRotation(carPos, carRot);
                     car.Roll(ds, steer);
                     if (s >= L - 0.001f && stoppedAt < 0f) stoppedAt = t;
+                }
+                {
+                    // Lean on the springs: dip under braking, roll in the bend, rock to rest after the stop.
+                    float v = t >= driveAt && s < L && dt > 1e-4f ? OpeningDrive.Speed(s) : 0f;
+                    float acc = dt > 1e-4f ? Mathf.Clamp((v - carV) / dt, -6f, 6f) : 0f;
+                    float lat = v * v * (steer / 1.6f) * Mathf.Deg2Rad / 2.5f;   // steer is 1.6 x the heading change over 2.5 m
+                    car.Lean(acc, lat, dt);
+                    carV = v;
                 }
                 if (!soundOn && arrive != null && t >= soundAt)
                 {
