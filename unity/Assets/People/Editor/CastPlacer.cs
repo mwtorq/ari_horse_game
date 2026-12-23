@@ -124,6 +124,23 @@ namespace People.EditorTools
         /// z -900..+1090 around "city" with the corner dx + dz &lt; -900 cut off; nobody within 6 m of the Central
         /// Park fountain or on the City Arena blocks (-5..-4, 5..6). Spots are made from a fixed seed: the same
         /// every build.</summary>
+        /// <summary>Place "city" (x, z) from the spots file, or zero when no spot is in the city.</summary>
+        internal static Vector2 CityCentre()
+        {
+            foreach (var s in Spots()) if (s.place == "city") return new Vector2(s.x - s.dx, s.z - s.dz);
+            return Vector2.zero;
+        }
+
+        /// <summary>Every landmark door in props.json as (doorX, doorZ, face); empty before the world resize.</summary>
+        internal static List<Vector3> LandmarkDoors()
+        {
+            var list = new List<Vector3>();
+            if (!File.Exists(PropsFile)) return list;
+            var lm = JsonUtility.FromJson<LandmarkFile>(File.ReadAllText(PropsFile)).landmarks;
+            if (lm != null) foreach (var l in lm) list.Add(new Vector3(l.doorX, l.doorZ, l.face));
+            return list;
+        }
+
         static List<Spot> CitySpots(Spot[] listed)
         {
             var list = new List<Spot>();
