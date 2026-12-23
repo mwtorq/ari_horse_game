@@ -811,8 +811,8 @@
         },
         {
           "name": "Dun",
-          "source": "horse_coat_buckskin.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_buckskin.jpg",
+          "source": "",
+          "texture": "Breeds/Art/Textures/horse_coat_dun.jpg",
           "tint": [
             1,
             1,
@@ -952,12 +952,12 @@
       "coats": [
         {
           "name": "Golden palomino",
-          "source": "horse_coat_palomino.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_palomino.jpg",
+          "source": "",
+          "texture": "Breeds/Art/Textures/horse_coat_akhalteke_golden.jpg",
           "tint": [
-            1.06,
-            0.98,
-            0.8
+            1,
+            1,
+            1
           ],
           "hair": [
             0.9,
@@ -1591,7 +1591,7 @@
         {
           "name": "Dun",
           "source": "",
-          "texture": "Ranch/Art/Textures/horse_coat_buckskin.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_dun.jpg",
           "tint": [
             0.96,
             0.86,
@@ -2126,7 +2126,7 @@
         {
           "name": "Dun",
           "source": "",
-          "texture": "Ranch/Art/Textures/horse_coat_buckskin.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_dun.jpg",
           "tint": [
             1,
             1,
