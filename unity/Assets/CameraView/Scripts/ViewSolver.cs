@@ -112,6 +112,9 @@ namespace CameraView
             n += RayHits(cam, (ahead + side * 0.75f).normalized, 2.2f, ignoreA, ignoreB) ? 1f : 0f;
             n += RayHits(cam, (ahead - side * 0.75f).normalized, 2.2f, ignoreA, ignoreB) ? 1f : 0f;
             n += RayHits(cam, (ahead + Vector3.up * 0.45f).normalized, 2.2f, ignoreA, ignoreB) ? 1f : 0f;
+            // Wider, toward the frame's side edges (the barn corner post sat there in run 51341382948).
+            n += RayHits(cam, (ahead + side * 1.5f).normalized, 1.8f, ignoreA, ignoreB) ? 0.7f : 0f;
+            n += RayHits(cam, (ahead - side * 1.5f).normalized, 1.8f, ignoreA, ignoreB) ? 0.7f : 0f;
             return n;
         }
 
@@ -185,8 +188,8 @@ namespace CameraView
         /// rays and one up; measured four times a second.</summary>
         public static float Closeness(Vector3 eye, Transform ignore)
         {
-            if (Time.unscaledTime < nextRoom) return room;
-            nextRoom = Time.unscaledTime + 0.25f;
+            if (Time.realtimeSinceStartup < nextRoom) return room;
+            nextRoom = Time.realtimeSinceStartup + 0.25f;
             const float reach = 7f;
             float sum = 0f;
             for (int i = 0; i < Around.Length; i++)
