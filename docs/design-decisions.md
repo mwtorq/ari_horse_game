@@ -163,6 +163,10 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23 (B517):** caves are built into rolling hills and small cliffs, never so steep a horse can't cross them.
 - **Dec 23 (B524):** caves are fully explorable, with random side branches and gems.
 - **Dec 23 (B525):** distances in **miles**, not km.
+- **Dec 23 (B674):** the city is about six times bigger and fills the north-east corner ("city should be 6x bigger than it is, taking up NE corner"). Its landmarks are labeled on the World map page, and in the game they appear only once found.
+- **Dec 23 (B677-B682):** the empty south and east get a river valley, rolling hill country, canyon and mesa land, a pine forest with a logging camp, more homesteads with two small towns, and event grounds (user picked ideas 1, 3, 4, 5, 7 and 8).
+- **Dec 23 (B683, B684):** the north and northwest, away from the city, get a lighthouse headland, a fishing village, castle ruins and a marsh, with the sea a bit smaller; the mountain pass goes near the tundra.
+- **Dec 23 (B676):** the Dark Forest is more substantial and clearly different from the normal forest.
 
 ### Map screen and travel
 
@@ -171,6 +175,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 22 (B456):** the horse teleports with you.
 - **Dec 23 (B513):** every farm and place, once found, can be traveled to from the map where space allows.
 - **Dec 22 (B404):** close place names must not pile up; each stays tappable.
+- **Dec 23 (B675):** one discovery rule everywhere: a place is found within **165 ft (50 m) when it is in view**; a region (forest, desert, tundra, city, beach) is found when you step inside it. Replaces the old 32 m, 110 m, 170 m and 300 m distances.
+- **Dec 23 (B685):** the full labeled world map is kept as a page and updated with every layout change.
 
 ### Underwater city and mer systems (Nov 27, B108-B112)
 
