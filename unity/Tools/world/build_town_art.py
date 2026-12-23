@@ -466,6 +466,10 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
     # B602: every shop has its own layout (counter, tables, shelves, finishes); None keeps the classic one
     lay = shop_goods.make_layout(layout, name, theme, w) if (layout is not None and store and theme != "hotel") else {}
     shop_goods.set_layout(lay)
+    if shop and theme != "home":
+        # For the world layout (make_world.py): each shop's size and where its keeper stands, in Unity local x, z
+        # (Blender (x, y) -> Unity (-x, -y)). Today every keeper is at (0, -3.45); deeper shops will move it back.
+        SHOP_ROOMS.append({"m": name, "w": round(w, 2), "d": round(d, 2), "keeper": [0.0, -3.45]})
     room = theme in ("home", "hotel")           # the city hotel (B510) has a storefront and a furnished room
     accent = shutters or "t_red"
     def solid(mat, c, sz):
@@ -842,6 +846,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
     return m.finish(), cols
 
 
+SHOP_ROOMS = []       # per shop model: width, depth and keeper spot, written to Data/shop_rooms.json
 GOODS = None          # shop_goods.Library, built once in main() when the goods downloads are given
 LAST_GOODS = None     # the goods object of the last shop house() built
 
@@ -2661,6 +2666,7 @@ def main():
         export(shop_parts(ob), "Shop_" + first)
         boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
     json.dump({"models": boxes}, open(os.path.join(DATA, "colliders.json"), "w"))
+    json.dump({"shops": SHOP_ROOMS}, open(os.path.join(DATA, "shop_rooms.json"), "w"), indent=0)
     if SHOPS_ONLY:
         return
     for old in ("Shop1", "Shop2", "Shop3"):
