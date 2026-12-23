@@ -14,7 +14,7 @@ Shader "Style/Sky"
         _Horizon ("Horizon", Color) = (0.74, 0.91, 0.98, 1)
         _CloudTop ("Cloud tops", Color) = (1.0, 1.0, 1.0, 1)
         _CloudBase ("Cloud bases", Color) = (0.80, 0.88, 0.98, 1)
-        _Cover ("Cloud cover", Range(0, 1)) = 0.46
+        _Cover ("Cloud cover", Range(0, 1)) = 0.41
         _Scale ("Cloud size", Float) = 0.42
         _Drift ("Drift speed", Float) = 0.004
     }
