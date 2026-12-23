@@ -432,6 +432,12 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
                 seg = hw - WT - DOOR_W / 2
                 m.box(wains or wallm, (sx * (DOOR_W / 2 + seg / 2), yf, FLOOR + (1.15 - FLOOR) / 2), (seg, T, 1.15 - FLOOR))
                 m.box("t_trim", (sx * (DOOR_W / 2 + seg / 2), -hd + WT + 0.02, 1.15), (seg, 0.04, 0.05))
+                # the room side of the front wall around the window and over it, in the wall color (it showed the
+                # outside siding or brick)
+                m.box(wallm, (sx * (DOOR_W / 2 + seg / 2), yf, 2.75 + (CEIL - 2.75) / 2), (seg, T, CEIL - 2.75))
+                m.box(wallm, (sx * (hw - WT - 0.125), yf, 1.95), (0.25, T, 1.6))
+                m.box(wallm, (sx * (DOOR_W / 2 + (2.0 - DOOR_W / 2) / 2), yf, 1.95), (2.0 - DOOR_W / 2, T, 1.6))
+            m.box(wallm, (0, yf, DOOR_H + FLOOR + (CEIL - DOOR_H - FLOOR) / 2), (DOOR_W, T, CEIL - DOOR_H - FLOOR))
             m.box("t_plaster", (0, 0, CEIL - 0.006), (iw, idp, T))                                   # plastered ceiling (a board one made the whole room brown)
     pitch = math.radians(33)
     rise = hd * math.tan(pitch)
