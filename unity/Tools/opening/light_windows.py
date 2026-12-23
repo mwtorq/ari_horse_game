@@ -1,6 +1,6 @@
 """Dusk window lights for the opening's city view (B587 follow-up): finds window panes in the backplate's
 building fronts (small dark rectangles under the skyline) and lights about a fifth of them warm, as offices
-and flats would be at dusk. Run on make_backplate.py's output (not on an already lit copy):
+and flats would be at dusk. Run on composite_city.py's output (make_backplate.py, then the water towers; not on an already lit copy):
 
   python3 -I light_windows.py <in.jpg> <out.jpg> [fraction=0.22] [seed=7]
 

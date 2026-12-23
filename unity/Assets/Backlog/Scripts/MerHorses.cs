@@ -28,7 +28,7 @@ namespace Backlog
         static readonly string[] Kinds = { "mare", "stallion", "mare" };
         static readonly string[] CoatNames = { "Sea-green mer-horse", "Silver-blue mer-horse", "Pearl mer-horse" };
         // Sea colors over the dapple gray coat, light enough for the deep sea light (Dec 23), with darker manes and fins.
-        static readonly Color[] CoatTints = { new Color(0.66f, 0.92f, 0.84f), new Color(0.74f, 0.84f, 1.05f), new Color(1.08f, 1.05f, 1.02f) };
+        static readonly Color[] CoatTints = { new Color(0.86f, 0.98f, 0.94f), new Color(0.80f, 0.88f, 1.06f), new Color(1.06f, 1.06f, 1.04f) };
         static readonly Color[] HairTints = { new Color(0.20f, 0.55f, 0.55f), new Color(0.22f, 0.32f, 0.66f), new Color(0.50f, 0.70f, 0.80f) };
         static readonly Color[] FinTints = { new Color(0.16f, 0.60f, 0.56f), new Color(0.26f, 0.40f, 0.90f), new Color(0.62f, 0.80f, 0.95f) };
 
@@ -159,6 +159,9 @@ namespace Backlog
             h.coatNames = (string[])CoatNames.Clone();
             h.coatTints = (Color[])CoatTints.Clone();
             h.hairTints = (Color[])HairTints.Clone();
+            // A sea-creature skin (Dec 23): blue-green, countershaded, finely scaled (Tools/blender/mer_skin.py).
+            var skin = Resources.Load<Texture2D>("Backlog/mer_skin");
+            if (skin != null) gray = skin;
             h.coatTextures = new[] { gray, gray, gray };
             h.coatIndex = i % CoatNames.Length;
             RanchStore.SetInt("ranch_coat_" + go.name, i % CoatNames.Length);   // one of each color
@@ -240,7 +243,7 @@ namespace Backlog
             // Horn: a pearly spiral, rising from the forehead and leaning forward.
             Vector3 axis = (up * Mathf.Cos(35f * Mathf.Deg2Rad) + fwd * Mathf.Sin(35f * Mathf.Deg2Rad)).normalized;
             Vector3 hornAt = headP + fwd * (0.07f * k) + up * (0.075f * k) - axis * (0.025f * k);
-            var horn = Part("MerHorn", HornMesh(0.44f * k, 0.042f * k), Mat(baseMat, null, new Color(1f, 0.97f, 0.88f), 0.8f));
+            var horn = Part("MerHorn", HornMesh(0.44f * k, 0.042f * k), Mat(baseMat, null, new Color(1f, 0.97f, 0.88f), 0.8f, 0.35f));
             Fix(horn, bones[head], headW, Matrix4x4.TRS(hornAt, Quaternion.FromToRotation(Vector3.up, axis), Vector3.one));
             // Fluke: from the end of the dock, back along the tail and flaring into two lobes.
             // Carried out behind and a little down, like a fish's tail. (The Paint rig's tail bones hang straight
@@ -249,8 +252,11 @@ namespace Backlog
             if (hair >= 0 && !Application.isPlaying) Debug.Log("[Backlog] mer fluke carried back, tail bones hang " + Vector3.Angle(((Vector3)BindWorld(hair).GetColumn(3) - dockP), -up).ToString("0") + " deg from down");
             // Laid flat like a whale's (Dec 23): the blades spread to the horse's left and right, so the fluke reads
             // wide from behind and above; the tips curl up.
-            var fluke = Part("MerFluke", FlukeMesh(0.78f * k, 0.98f * k), Mat(baseMat, FinTexture(), fin, 0.55f));
+            var fluke = Part("MerFluke", FlukeMesh(0.78f * k, 0.98f * k), Mat(baseMat, FinTexture(), fin, 0.55f, 0.22f));
             Fix(fluke, bones[dock], dockW, Matrix4x4.TRS(dockP, Quaternion.LookRotation(along, Vector3.Cross(along, h.transform.right).normalized), Vector3.one));
+            if (Application.isPlaying) fluke.gameObject.AddComponent<MerFlukeSway>().body = h.transform;   // beats as it moves
+            if (Application.isPlaying && h.GetComponent<MerManeDrift>() == null) h.gameObject.AddComponent<MerManeDrift>();   // mane drifts in the current
+            if (h.GetComponent<MerSwimPose>() == null) h.gameObject.AddComponent<MerSwimPose>();   // legs tuck when it swims
         }
 
         /// <summary>A longer, flowing sea mane than the Arabian it is copied from (Dec 23). Before the copy wakes up,
@@ -299,9 +305,9 @@ namespace Backlog
 
         static readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
 
-        static Material Mat(Material from, Texture2D tex, Color color, float smooth)
+        static Material Mat(Material from, Texture2D tex, Color color, float smooth, float glow = 0f)
         {
-            string key = (from != null ? from.name : "") + (tex != null ? tex.name : "") + ColorUtility.ToHtmlStringRGB(color);
+            string key = (from != null ? from.name : "") + (tex != null ? tex.name : "") + ColorUtility.ToHtmlStringRGB(color) + glow.ToString("0.00");
             if (mats.TryGetValue(key, out var m) && m != null) return m;
             m = from != null ? new Material(from) : new Material(Shader.Find("Universal Render Pipeline/Lit"));
             m.name = "mer_part";
@@ -309,6 +315,13 @@ namespace Backlog
             m.SetColor("_BaseColor", color);
             if (m.HasProperty("_BumpMap")) { m.SetTexture("_BumpMap", null); m.DisableKeyword("_NORMALMAP"); }
             if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smooth);
+            // A soft inner glow (Dec 23): the horn and fins catch the sea lamps' light in the dark water.
+            if (glow > 0f && m.HasProperty("_EmissionColor"))
+            {
+                m.EnableKeyword("_EMISSION");
+                m.SetColor("_EmissionColor", color * glow);
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            }
             mats[key] = m;
             return m;
         }
@@ -590,6 +603,9 @@ namespace Backlog
             h.coatNames = (string[])CoatNames.Clone();
             h.coatTints = (Color[])CoatTints.Clone();
             h.hairTints = (Color[])HairTints.Clone();
+            // A sea-creature skin (Dec 23): blue-green, countershaded, finely scaled (Tools/blender/mer_skin.py).
+            var skin = Resources.Load<Texture2D>("Backlog/mer_skin");
+            if (skin != null) gray = skin;
             h.coatTextures = new[] { gray, gray, gray };
             h.coatIndex = 0;
             foreach (var r in go.GetComponentsInChildren<Renderer>(true)) r.enabled = true;

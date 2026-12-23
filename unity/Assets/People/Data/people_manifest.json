@@ -3288,9 +3288,9 @@
     "doubleSided": true,
     "smoothness": 0.35,
     "color": [
-     0.42,
-     0.3,
-     0.2,
+     0.46,
+     0.43,
+     0.4,
      1
     ]
    },
@@ -3566,7 +3566,7 @@
     "smoothness": 0.2
    },
    "M_Liz_Hair": {
-    "base": "Cast_Hair_bob01_col.png",
+    "base": "Cast_Hair_elvs_unkempt_french_braid_col.png",
     "alphaClip": 0.4,
     "doubleSided": true,
     "smoothness": 0.35,
@@ -3995,7 +3995,7 @@
   },
   "Townsfolk_Joe": {
    "M_Joe_Skin": {
-    "base": "Cast_Skin_young_african_male_col.jpg",
+    "base": "Cast_Skin_middleage_african_male_col.jpg",
     "smoothness": 0.38
    },
    "M_NPC_Eyes": {
@@ -4026,14 +4026,14 @@
     "smoothness": 0.2
    },
    "M_Joe_Hair": {
-    "base": "Cast_Hair_culturalibre_hair_05_col.png",
+    "base": "Cast_Hair_short01_col.png",
     "alphaClip": 0.4,
     "doubleSided": true,
     "smoothness": 0.35,
     "color": [
-     0.1,
-     0.082,
-     0.068,
+     0.2,
+     0.19,
+     0.18,
      1
     ]
    },
@@ -4528,6 +4528,7 @@
   },
   "Gary": {
    "role": "tack shop",
+   "place": "town",
    "sex": "male",
    "model": "Townsfolk_Gary"
   },

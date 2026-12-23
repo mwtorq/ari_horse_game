@@ -28,12 +28,13 @@ CAST = {
     'Juan': dict(role='horse breeder', sex='m', age=0.66, weight=0.55, muscle=0.6, height=0.55, race=(0.1, 0.55, 0.35),
                  skin='middleage_caucasian_male', hair=('short04', BLACK),   # short04 + fedora01: short01 poked through the cocked hat (B644)
                  clothes=[('male_casualsuit03', None), ('toigo_ankle_boots_male', [0.36, 0.22, 0.12]),
-                          ('fedora01', [0.62, 0.52, 0.36])]),
+                          ('fedora01', [0.17, 0.13, 0.1])]),   # dark felt, not the same straw colour as Frank's (B645)
     'Mary': dict(role='treat shop', sex='f', age=0.72, weight=0.6, muscle=0.4, height=0.45, race=(0, 1, 0),
                  skin='middleage_caucasian_female', hair=('toigo_curled_under_bob', [0.6, 0.45, 0.33]),
                  clothes=[('female_elegantsuit01', None), ('toigo_flats', None)]),
-    'Gary': dict(role='tack shop', sex='m', age=0.62, weight=0.62, muscle=0.55, height=0.52, race=(0, 1, 0),
-                 skin='middleage_caucasian_male', hair=('short02', [0.42, 0.3, 0.2]),
+    # Gary: heavier, shorter, salt-and-pepper crop, so he no longer reads as an older Danny (B645)
+    'Gary': dict(role='tack shop', sex='m', age=0.68, weight=0.78, muscle=0.5, height=0.47, race=(0, 1, 0),
+                 skin='middleage_caucasian_male', hair=('short01', [0.46, 0.43, 0.4]),
                  clothes=[('male_casualsuit05', None), ('toigo_ankle_boots_male', [0.28, 0.17, 0.1])]),
     'Ray': dict(role='clothes shop', sex='m', age=0.48, weight=0.45, muscle=0.5, height=0.58, race=(0, 0, 1),
                 skin='young_african_male', hair=('culturalibre_hair_02', BLACK),
@@ -51,8 +52,8 @@ CAST = {
                     race=(0, 0, 1), skin='young_african_female', hair=('ponytail01', BLACK), shared=True,
                     clothes=[('toigo_basic_tucked_t-shirt', [0.48, 0.55, 0.42]), ('cortu_cargo_pants', [0.5, 0.44, 0.33]),
                              ('toigo_ankle_boots_female', [0.26, 0.16, 0.09])]),
-    'Liz': dict(role='farm owner', place='farm_liz', sex='f', age=0.78, weight=0.55, muscle=0.45, height=0.5,
-                race=(0, 1, 0), skin='middleage_caucasian_female', hair=('bob01', [0.62, 0.58, 0.52]), shared=True,
+    'Liz': dict(role='farm owner', place='farm_liz', sex='f', age=0.78, weight=0.62, muscle=0.5, height=0.57,
+                race=(0, 1, 0), skin='middleage_caucasian_female', hair=('elvs_unkempt_french_braid', [0.62, 0.58, 0.52]), shared=True,   # bob01 hung over one eye and read like Mary's bob
                 clothes=[('female_elegantsuit01:top', None, 'RiderF_Shirt_BluePlaid_col.jpg'),
                          ('female_casualsuit01:bottom', None, 'RiderF_Pants_Jeans_col.jpg'),
                          ('toigo_ankle_boots_female', [0.36, 0.22, 0.12])]),
@@ -76,8 +77,10 @@ CAST = {
                   race=(0, 1, 0), skin='young_caucasian_male', hair=('short02', [0.4, 0.27, 0.16]), shared=True,
                   clothes=[('elvs_crude_t-shirt_male', [0.4, 0.45, 0.36]), ('male_casualsuit02:bottom', None, 'RiderM_Pants_Jeans_col.jpg'),
                            ('toigo_ankle_boots_male', [0.3, 0.19, 0.11])]),
-    'Joe': dict(role='stablehand', place='ranch', sex='m', age=0.5, weight=0.55, muscle=0.65, height=0.56,
-                race=(0, 0, 1), skin='young_african_male', hair=('culturalibre_hair_05', BLACK), shared=True,
+    # Joe: older and stockier than Ray, mixed heritage, close-cropped graying hair, so the two no longer look alike
+    # (user: "Ray and Joe are very similar").
+    'Joe': dict(role='stablehand', place='ranch', sex='m', age=0.66, weight=0.72, muscle=0.6, height=0.5,
+                race=(0.0, 0.35, 0.65), skin='middleage_african_male', hair=('short01', [0.2, 0.19, 0.18]), shared=True,
                 clothes=[('toigo_basic_tucked_t-shirt', [0.55, 0.3, 0.2]), ('cortu_cargo_pants', [0.3, 0.3, 0.24]),
                          ('toigo_ankle_boots_male', [0.24, 0.15, 0.09])]),
     'Addie': dict(role='stablehand', place='ranch', sex='f', age=0.38, weight=0.42, muscle=0.5, height=0.55,

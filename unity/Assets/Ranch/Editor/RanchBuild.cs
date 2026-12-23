@@ -236,6 +236,38 @@ namespace Ranch.EditorTools
         /// so the iPad's memory can be reasoned about without a device: everything loaded here is loaded on the
         /// device too (textures at full size, before the small-device cut).
         /// </summary>
+        /// <summary>Head carriage stills (user, Dec 23: "Horse head still at weird angles"): the first ranch horse seen
+        /// from the front, posed by each clip at the moment the old idle turned the head furthest (1.4 s), and in the
+        /// walk and gallop. ranch-head-idle-old shows the model's own idle, for comparison.</summary>
+        static void HeadShots(Camera cam, string dir)
+        {
+            try
+            {
+                Ranch.RanchHorse horse = null;
+                foreach (var h in UnityEngine.Object.FindObjectsByType<Ranch.RanchHorse>(FindObjectsSortMode.InstanceID))
+                    if (!h.wild) { horse = h; break; }
+                if (horse == null) return;
+                var anim = horse.GetComponentInChildren<Animator>(true);
+                if (anim == null || anim.runtimeAnimatorController == null) return;
+                foreach (var smr in horse.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.forceMatrixRecalculationPerRender = true;
+                var clips = anim.runtimeAnimatorController.animationClips;
+                AnimationClip Find(string end) { foreach (var c in clips) if (c != null && c.name.EndsWith(end)) return c; return null; }
+                Transform t = horse.transform;
+                cam.fieldOfView = 34f;
+                cam.transform.position = t.position + t.forward * 5.2f + Vector3.up * 1.7f + t.right * 1.2f;
+                cam.transform.LookAt(t.position + t.forward * 1.0f + Vector3.up * 1.4f);
+                foreach (var (file, clip, at) in new[] {
+                    ("idle-old", Ranch.EditorTools.RanchSceneBuilder.HorseClip("PaintHorse", "Idle"), 1.4f), ("idle", Find("_IdleCalm"), 1.4f), ("idle-late", Find("_IdleCalm"), 4.6f),
+                    ("walk", Find("|Walk"), 0.3f), ("gallop", Find("|Gallop"), 0.2f) })
+                {
+                    if (clip == null) { Debug.LogWarning("[Ranch] head still: no clip for " + file); continue; }
+                    clip.SampleAnimation(anim.gameObject, at);
+                    Render(cam, Path.Combine(dir, $"ranch-head-{file}.png"), 1280, 720);
+                }
+            }
+            catch (Exception e) { Debug.LogWarning("[Ranch] head stills failed: " + e.Message); }
+        }
+
         static void MemoryReport()
         {
             try
@@ -461,6 +493,7 @@ namespace Ranch.EditorTools
                 }
                 playerRig.SeatRider(null);
             }
+            HeadShots(cam, dir);
             var persons = UnityEngine.Object.FindObjectsByType<Ranch.RanchPerson>(FindObjectsSortMode.InstanceID);
             for (int i = 0; i < persons.Length; i++)
             {
