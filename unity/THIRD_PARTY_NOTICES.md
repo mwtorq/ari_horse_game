@@ -172,6 +172,7 @@ No attribution is required; recorded here for provenance. Files under `unity/Ass
 | [Car Horn Honk 01 - Single, Distant](https://freesound.org/s/553150/) | Brett+Butter | `Opening/City/horn` |
 | [CarArriveAndStop.wav](https://freesound.org/s/136536/) | jmdh | `Opening/Car/arrive` |
 | [car door close.wav](https://freesound.org/s/173009/) | ninebilly | `Opening/Car/door` |
+| [Car Driving Interior](https://freesound.org/s/237374/) | squareal | `Vehicle/drive_loop` (12 s from 0:58, looped) |
 | [Shine Chime](https://freesound.org/s/879797/) | Qvantor | `Opening/Magic/shimmer` |
 | [MAGShim_Sparkling Twinkle Bleep 1](https://freesound.org/s/825544/) | newlocknew | `Opening/Magic/shimmer` |
 | [Horse_Whinny.wav](https://freesound.org/s/149024/) | foxen10 | `Horse/Voice/whinny` |
