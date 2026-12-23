@@ -829,15 +829,27 @@ namespace Ranch
                     if (i > 0) next = neck[i - 1].position;
                     else
                     {
+                        // The head: toward its farthest child (the muzzle end), not the middle of all its children,
+                        // which the ears and jaw pull up and back.
                         if (neck[0].childCount == 0) break;
-                        next = Vector3.zero;
-                        foreach (Transform c in neck[0]) next += c.position;
-                        next /= neck[0].childCount;
+                        next = neck[0].position;
+                        float far = 0f;
+                        foreach (Transform c in neck[0])
+                        {
+                            float d = (c.position - neck[0].position).sqrMagnitude;
+                            if (d > far) { far = d; next = c.position; }
+                        }
                     }
                     Vector3 v = next - neck[i].position;
                     float f = Vector3.Dot(v, ahead), l = Vector3.Dot(v, side);
-                    if (f < 0.03f) continue;
-                    neck[i].Rotate(mid, -Mathf.Clamp(Mathf.Atan2(l, f) * Mathf.Rad2Deg, -45f, 45f) * straight, Space.World);
+                    // Only a joint that points well forward is turned about the upright. One pointing up (a head
+                    // carried high by the breed's shape) has almost no forward reach, and turning it by the full
+                    // angle wrenched the head round and up (user, Dec 23: "Head messed up").
+                    float flat = Mathf.Sqrt(f * f + l * l), len = v.magnitude;
+                    if (f < 0.03f || len < 1e-4f) continue;
+                    float trust = Mathf.InverseLerp(0.45f, 0.8f, flat / len);
+                    if (trust <= 0f) continue;
+                    neck[i].Rotate(mid, -Mathf.Clamp(Mathf.Atan2(l, f) * Mathf.Rad2Deg, -20f, 20f) * straight * trust, Space.World);
                 }
             }
             float hard = Mathf.InverseLerp(0.4f, 1f, Mathf.Abs(steer)) * Mathf.Sign(steer);
