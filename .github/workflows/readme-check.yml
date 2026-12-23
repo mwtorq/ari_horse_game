@@ -10,6 +10,13 @@ on:
   pull_request_target:
     types: [opened, synchronize, reopened, edited]
     branches: [ongoing, main]
+  # Hand-started: check one PR by number (also how the workflow itself is tested from a branch).
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: 'Pull request number to check'
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -24,11 +31,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          PR: ${{ github.event.pull_request.number }}
-          BODY: ${{ github.event.pull_request.body }}
-          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          PR: ${{ github.event.pull_request.number || inputs.pr }}
         run: |
           set -euo pipefail
+          # Read the description and head branch through the API (not from the event), so a hand-started
+          # run sees them too and a description edited since the event counts.
+          BODY="$(gh api "repos/$REPO/pulls/$PR" --jq '.body // ""')"
+          HEAD_REF="$(gh api "repos/$REPO/pulls/$PR" --jq '.head.ref')"
           # A merge of ongoing into main carries README changes already checked on ongoing.
           if [ "$HEAD_REF" = "ongoing" ]; then echo "ongoing into main: checked on each PR into ongoing."; exit 0; fi
           files="$(mktemp)"
