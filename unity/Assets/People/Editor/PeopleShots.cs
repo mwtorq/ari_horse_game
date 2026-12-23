@@ -119,6 +119,7 @@ namespace People.EditorTools
                 finally { UnityEngine.Object.DestroyImmediate(go); }
             }
             RiderFaces(dir, cam, render);
+            TownsfolkSunlit(dir, cam, render);
             Lineup(dir, cam, render);
             HoursLog();
             try { ChatProbe(); } catch (Exception e) { Debug.LogWarning("[People] chat probe failed: " + e); }
@@ -189,6 +190,38 @@ namespace People.EditorTools
                 }
                 finally { UnityEngine.Object.DestroyImmediate(go); }
             }
+        }
+
+        // Named townsfolk faces in side sunlight with soft shadows (B644): people-townsfolk_<name>-sunlit.png.
+        static void TownsfolkSunlit(string dir, Camera cam, Action<Camera, string> render)
+        {
+            var sun = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None).FirstOrDefault(l => l.type == LightType.Directional);
+            if (sun == null) return;
+            var (shadows, rot) = (sun.shadows, sun.transform.rotation);
+            sun.shadows = LightShadows.Soft;
+            sun.transform.rotation = Quaternion.Euler(30f, 235f, 0f);
+            try
+            {
+                foreach (var n in new[] { "Heather", "Frank", "Rosa", "Danny", "Mary", "Juan", "Hilary", "Mark" })
+                {
+                    var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PeopleBuilder.PrefabDir}/Townsfolk_{n}.prefab");
+                    if (prefab == null) continue;
+                    var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+                    try
+                    {
+                        go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+                        foreach (var mb in go.GetComponentsInChildren<MonoBehaviour>()) mb.enabled = false;
+                        var anim = go.GetComponent<Animator>();
+                        if (anim == null) continue;
+                        anim.applyRootMotion = false; anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                        Pose(anim, "Idle", 0.25f, 0f);
+                        Face(cam, anim);
+                        Shoot(anim, cam, render, Path.Combine(dir, $"people-townsfolk_{n.ToLowerInvariant()}-sunlit.png"), true);
+                    }
+                    finally { UnityEngine.Object.DestroyImmediate(go); }
+                }
+            }
+            finally { sun.shadows = shadows; sun.transform.rotation = rot; }
         }
 
         // Every background person side by side (B308), seven to a picture: people-background-lineup-N.png.
