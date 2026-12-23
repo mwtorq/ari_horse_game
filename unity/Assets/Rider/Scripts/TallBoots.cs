@@ -40,7 +40,13 @@ namespace Rider
                 if (pants.sharedMesh != orig) { pants.sharedMesh = orig; Headwear.Refresh(pants); }
                 return;
             }
-            if (!shaft.gameObject.activeSelf) shaft.gameObject.SetActive(true);
+            if (!shaft.gameObject.activeSelf)
+            {
+                shaft.gameObject.SetActive(true);
+                // RiderAppearance gives only worn meshes their material: give the shaft the boots' own
+                var mat = ShoeMaterial(app);
+                if (mat != null) shaft.sharedMaterial = mat;
+            }
             string tag = Headwear.IsBoy(rider) ? "M" : "F";
             string key = Key(orig.name, tag);
             if (!tucked.TryGetValue(key, out var m) || m == null)
@@ -51,6 +57,14 @@ namespace Rider
                 tucked[key] = m;
             }
             if (pants.sharedMesh != m) { pants.sharedMesh = m; Headwear.Refresh(pants); }
+        }
+
+        static Material ShoeMaterial(People.RiderAppearance app)
+        {
+            foreach (var o in app.options)
+                if (o.category == "shoes" && o.id == app.shoes)
+                    foreach (var m in app.materials) if (m.id == o.material) return m.material;
+            return null;
         }
 
         static bool Wears(People.RiderAppearance app, string mesh)
@@ -67,23 +81,18 @@ namespace Rider
             if (source == null || shaft == null || shaft.sharedMesh == null) return null;
             if ((!source.isReadable || !shaft.sharedMesh.isReadable) && !Application.isEditor) return null;
             var sm = shaft.sharedMesh;
-            // pants mesh space -> shaft mesh space through a bone both are bound to
-            Matrix4x4 toShaft = Matrix4x4.identity;
-            bool found = false;
-            var pb = pants.bones; var pbp = source.bindposes; var sb = shaft.bones; var sbp = sm.bindposes;
-            for (int i = 0; i < pb.Length && i < pbp.Length && !found; i++)
-                for (int j = 0; j < sb.Length && j < sbp.Length; j++)
-                    if (pb[i] != null && sb[j] != null && pb[i].name == sb[j].name) { toShaft = sbp[j].inverse * pbp[i]; found = true; break; }
-            if (!found) return null;
+            // Work in the rider's own space (y up, x across the legs, z front to back): the meshes' points are the
+            // standing figure as built, placed by their objects' transforms.
+            var root = pants.transform.root;
+            Matrix4x4 toRoot = root.worldToLocalMatrix * pants.transform.localToWorldMatrix;
+            Matrix4x4 shaftToRoot = root.worldToLocalMatrix * shaft.transform.localToWorldMatrix;
             var sv = sm.vertices;
             if (sv == null || sv.Length == 0) return null;
-            // the shaft's axes: up is its longest extent, sideways (the two legs apart) the longer of the others
+            for (int i = 0; i < sv.Length; i++) sv[i] = shaftToRoot.MultiplyPoint3x4(sv[i]);
             Vector3 lo = sv[0], hi = sv[0];
             foreach (var p in sv) { lo = Vector3.Min(lo, p); hi = Vector3.Max(hi, p); }
-            Vector3 ext = hi - lo, mid = (lo + hi) * 0.5f;
-            int up = ext.x >= ext.y && ext.x >= ext.z ? 0 : ext.y >= ext.z ? 1 : 2;
-            int a = (up + 1) % 3, b = (up + 2) % 3;
-            int side = ext[a] >= ext[b] ? a : b, depth = side == a ? b : a;
+            Vector3 mid = (lo + hi) * 0.5f;
+            const int up = 1, side = 0, depth = 2;
             float bottom = lo[up], top = hi[up];
             const int Slices = 24, Turns = 16;
             float step = (top - bottom) / Slices;
@@ -117,13 +126,13 @@ namespace Rider
                     for (int t = 0; t < Turns; t++) m = Mathf.Min(m, radius[l, s, t]);
                     for (int t = 0; t < Turns; t++) if (radius[l, s, t] > 1f) radius[l, s, t] = m;
                 }
-            var toPants = toShaft.inverse;
+            var toPants = toRoot.inverse;
             var v = source.vertices;
             const float Fade = 0.025f, Gap = 0.004f;
             int moved = 0;
             for (int i = 0; i < v.Length; i++)
             {
-                Vector3 p = toShaft.MultiplyPoint3x4(v[i]);
+                Vector3 p = toRoot.MultiplyPoint3x4(v[i]);
                 if (p[up] > top + Fade) continue;
                 int l = p[side] < mid[side] ? 0 : 1, s = Mathf.Clamp((int)((p[up] - bottom) / step), 0, Slices - 1);
                 var d = new Vector2(p[side], p[depth]) - cs[l, s];
@@ -136,6 +145,8 @@ namespace Rider
                 v[i] = toPants.MultiplyPoint3x4(p);
                 moved++;
             }
+            Debug.Log($"[TallBoots] {name}: shaft {bottom:F3}-{top:F3} m, {moved} of {v.Length} breeches points tucked");
+            if (moved > v.Length / 2) return null;      // the shaft wasn't where the legs are: leave the breeches be
             var mesh = Object.Instantiate(source);
             mesh.name = name;
             mesh.vertices = v;
