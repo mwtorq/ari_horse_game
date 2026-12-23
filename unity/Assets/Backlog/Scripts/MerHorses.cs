@@ -196,6 +196,10 @@ namespace Backlog
                 else if (n.StartsWith("DEF-tail_07") || (n.StartsWith("BN_Tail_04") && !n.Contains("end"))) hair = i;
             }
             if (head < 0 || dock < 0) return;
+            // On the Paint rig the tail hair is part of the mane mesh, so it can't be switched off: fold the hair
+            // past the dock away instead (the fluke hangs on the dock bone, above it).
+            for (int i = 0; i < bones.Length; i++)
+                if (bones[i] != null && bones[i].name.StartsWith("BN_Tail_03")) bones[i].localScale = Vector3.one * 0.02f;
             Matrix4x4 BindWorld(int i) => coat.transform.localToWorldMatrix * binds[i].inverse;
             Matrix4x4 headW = BindWorld(head), dockW = BindWorld(dock);
             Vector3 headP = headW.GetColumn(3), dockP = dockW.GetColumn(3);
