@@ -70,8 +70,8 @@ namespace Opening
         public const string SlimTag = " (slim fingers)";
 
         /// <summary>The rider model's fingers are thick and round-ended; this clone (only the opening's) gets a
-        /// copy of the body mesh with each finger drawn in toward its bone, about 18% slimmer, and the end
-        /// segments tapered to the tip, so the nails and pads read as a real hand's. Weights and blend shapes stay.</summary>
+        /// copy of the body mesh with each finger drawn in toward its bone, about 18% slimmer, the end
+        /// segments tapered to the tip and the palm 14% thinner, so the nails and pads read as a real hand's. Weights and blend shapes stay.</summary>
         void SlimFingers()
         {
             foreach (var smr in GetComponentsInChildren<SkinnedMeshRenderer>(true))
@@ -111,6 +111,23 @@ namespace Opening
                 if (fingersL != null) Add(fingersL);
                 if (fingersR != null) Add(fingersR);
                 if (seg.Count == 0) continue;
+                // The palm: thinner front to back (the model's palms are puffy). Bone index -> (centre, normal).
+                var palms = new Dictionary<int, (Vector3 c, Vector3 n)>();
+                void Palm(Transform hand, Transform[][] fs)
+                {
+                    int hi = System.Array.IndexOf(bones, hand);
+                    if (hi < 0 || hi >= bind.Length || fs == null) return;
+                    int i0 = System.Array.IndexOf(bones, fs[0][0]), i1 = System.Array.IndexOf(bones, fs[1][0]), i3 = System.Array.IndexOf(bones, fs[3][0]);
+                    if (i0 < 0 || i1 < 0 || i3 < 0) return;
+                    Vector3 h = bind[hi].inverse.MultiplyPoint3x4(Vector3.zero);
+                    Vector3 k0 = bind[i0].inverse.MultiplyPoint3x4(Vector3.zero), k1 = bind[i1].inverse.MultiplyPoint3x4(Vector3.zero),
+                            k3 = bind[i3].inverse.MultiplyPoint3x4(Vector3.zero);
+                    Vector3 n = Vector3.Cross(k1 - h, k0 - k3);
+                    if (n.sqrMagnitude < 1e-10f) return;
+                    palms[hi] = ((h + k1) * 0.5f, n.normalized);
+                }
+                Palm(handL, fingersL);
+                Palm(handR, fingersR);
                 var mesh = Instantiate(src);
                 mesh.name = src.name + SlimTag;
                 var v = mesh.vertices;
@@ -122,6 +139,13 @@ namespace Opening
                     var bw = w[i];
                     int b0 = bw.boneIndex0; float wt = bw.weight0;
                     if (bw.weight1 > wt) { b0 = bw.boneIndex1; wt = bw.weight1; }
+                    if (palms.TryGetValue(b0, out var pm) && wt >= 0.5f)
+                    {
+                        float off = Vector3.Dot(v[i] - pm.c, pm.n);
+                        v[i] -= pm.n * off * (1f - 0.86f) * Mathf.Clamp01((wt - 0.5f) * 2.5f);
+                        moved++;
+                        continue;
+                    }
                     if (!seg.TryGetValue(b0, out var sg) || wt < 0.35f) continue;
                     Vector3 ab = sg.b - sg.a;
                     float t = Mathf.Clamp(Vector3.Dot(v[i] - sg.a, ab) / ab.sqrMagnitude, 0f, 1.25f);
