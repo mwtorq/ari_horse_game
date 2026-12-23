@@ -136,6 +136,33 @@ namespace Market
 
         // ------------------------------------------------------------------ what a horse is worth
 
+        static System.Reflection.MethodInfo valueFactor;
+        static bool valueFactorLooked;
+
+        /// <summary>Training.HorseTraining.ValueFactor(horse) when that class is in the build, else 0. Found by
+        /// name so that this compiles with or without the training scripts.</summary>
+        static float TrainedFactor(RanchHorse h)
+        {
+            if (!valueFactorLooked)
+            {
+                valueFactorLooked = true;
+                try
+                {
+                    foreach (var asm in System.AppDomain.CurrentDomain.GetAssemblies())
+                    {
+                        var t = asm.GetType("Training.HorseTraining");
+                        if (t == null) continue;
+                        valueFactor = t.GetMethod("ValueFactor", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static, null, new[] { typeof(RanchHorse) }, null);
+                        break;
+                    }
+                }
+                catch (System.Exception) { valueFactor = null; }
+            }
+            if (valueFactor == null) return 0f;
+            try { return System.Convert.ToSingle(valueFactor.Invoke(null, new object[] { h })); }
+            catch (System.Exception) { return 0f; }
+        }
+
         /// <summary>The breed name shown for a horse: its breed, or the model's own for the two ranch horses.</summary>
         public static string BreedName(RanchHorse h)
         {
@@ -172,7 +199,10 @@ namespace Market
             float avg = 0f;
             foreach (float v in st) avg += v;
             avg /= st.Length;
-            float worth = basis * (0.35f + 0.9f * avg);
+            // With the training thread's rule in the build, a trained horse sells by it: seven tenths of the
+            // basis for a green horse, more as its stats rise (Training.HorseTraining.ValueFactor, B504).
+            float trained = TrainedFactor(h);
+            float worth = trained > 0f ? basis * 0.7f * trained : basis * (0.35f + 0.9f * avg);
             if (Breeding.IsFoal(h) && Breeding.AgeDays(h) < Breeding.GrowDays) worth *= 0.5f;
             return Mathf.Max(5, Mathf.RoundToInt(worth / 5f) * 5);
         }

@@ -103,10 +103,79 @@ LOOKS = [
     ('blackTallBoots', 'shoes', ['Shoes_Western', 'Shoes_WesternShaft'], 'M_Shoes_BlackTall', ('boots', 'leather', [0.07, 0.065, 0.06], 0.55)),
 ]
 
+# Sold only at Nora's Clothing in the city market (B432): a big range made as COLOR versions. Each garment
+# kind gets one neutral texture per rider (cloth shading only) and every piece is a material that tints it,
+# so forty pieces cost six small textures a rider, not forty (3 GB iPad, B233).
+# kind -> (category, meshes, shading part, cloth, smoothness, icon)
+KINDS = {
+    'tee':     ('shirt', ['Shirt_Tee'], 'tee', 'jersey', 0.15, 'tee'),
+    'sweater': ('shirt', ['Shirt_Sweater'], 'sweater', 'jersey', 0.1, 'sweater'),
+    'shirt':   ('shirt', ['Shirt_Button'], 'button', 'jersey', 0.2, 'shirt'),
+    'jacket':  ('shirt', ['Shirt_Button'], 'button', 'wool', 0.2, 'coat'),
+    'coat':    ('shirt', ['Shirt_Button'], 'button', 'wool', 0.22, 'coat'),
+    'western': ('shirt', ['Shirt_Button'], 'button', 'jersey', 0.3, 'shirt'),
+    'breeches': ('pants', ['Pants_Jods'], 'jods', 'twill', 0.15, 'pants'),
+    'jeans':   ('pants', ['Pants_Jeans'], 'jeans', 'twill', 0.2, 'pants'),
+    'boots':   ('shoes', ['Shoes_Western', 'Shoes_WesternShaft'], 'boots', 'leather', 0.5, 'boots'),
+}
+NEUTRAL_GAIN = 0.7      # the neutral texture is stored darker so its highlights survive; the tint makes up for it
+# (id, kind, name, price, show outfit piece, color)
+CITY = [
+    ('whiteTee', 'tee', 'White tee', 30, False, [0.92, 0.92, 0.9]),
+    ('blackTee', 'tee', 'Black tee', 30, False, [0.1, 0.1, 0.11]),
+    ('navyTee', 'tee', 'Navy tee', 30, False, [0.12, 0.17, 0.32]),
+    ('forestTee', 'tee', 'Forest green tee', 30, False, [0.14, 0.33, 0.2]),
+    ('sunflowerTee', 'tee', 'Sunflower tee', 30, False, [0.9, 0.72, 0.22]),
+    ('lavenderTee', 'tee', 'Lavender tee', 30, False, [0.66, 0.58, 0.8]),
+    ('coralTee', 'tee', 'Coral tee', 30, False, [0.9, 0.45, 0.38]),
+    ('tealTee', 'tee', 'Teal tee', 30, False, [0.12, 0.5, 0.52]),
+    ('charcoalSweater', 'sweater', 'Charcoal cable sweater', 60, False, [0.24, 0.25, 0.27]),
+    ('navySweater', 'sweater', 'Navy cable sweater', 60, False, [0.12, 0.16, 0.3]),
+    ('burgundySweater', 'sweater', 'Burgundy cable sweater', 60, False, [0.42, 0.1, 0.16]),
+    ('forestSweater', 'sweater', 'Forest cable sweater', 60, False, [0.15, 0.3, 0.2]),
+    ('oatmealSweater', 'sweater', 'Oatmeal cable sweater', 60, False, [0.78, 0.71, 0.6]),
+    ('roseSweater', 'sweater', 'Dusty rose cable sweater', 60, False, [0.78, 0.5, 0.54]),
+    ('mustardSweater', 'sweater', 'Mustard cable sweater', 60, False, [0.78, 0.58, 0.16]),
+    ('blueOxford', 'shirt', 'Light blue oxford shirt', 50, False, [0.62, 0.74, 0.88]),
+    ('pinkOxford', 'shirt', 'Pink oxford shirt', 50, False, [0.9, 0.68, 0.72]),
+    ('sageShirt', 'shirt', 'Sage shirt', 50, False, [0.56, 0.65, 0.5]),
+    ('chambrayShirt', 'shirt', 'Chambray shirt', 55, False, [0.34, 0.47, 0.64]),
+    ('blackShirt', 'shirt', 'Black shirt', 50, False, [0.09, 0.09, 0.1]),
+    ('camelBlazer', 'jacket', 'Camel blazer', 110, False, [0.7, 0.52, 0.3]),
+    ('charcoalBlazer', 'jacket', 'Charcoal blazer', 110, False, [0.2, 0.21, 0.23]),
+    ('oliveJacket', 'jacket', 'Olive field jacket', 110, False, [0.33, 0.36, 0.2]),
+    ('denimJacket', 'jacket', 'Denim jacket', 110, False, [0.25, 0.37, 0.55]),
+    ('redJacket', 'jacket', 'Red barn jacket', 110, False, [0.6, 0.12, 0.12]),
+    ('indigoJeans', 'jeans', 'Dark indigo jeans', 45, False, [0.13, 0.18, 0.32]),
+    ('lightJeans', 'jeans', 'Light wash jeans', 45, False, [0.5, 0.62, 0.76]),
+    ('grayJeans', 'jeans', 'Gray jeans', 45, False, [0.4, 0.41, 0.43]),
+    ('brownJeans', 'jeans', 'Brown work jeans', 45, False, [0.38, 0.27, 0.17]),
+    ('brownBoots', 'boots', 'Brown paddock boots', 80, False, [0.36, 0.2, 0.1]),
+    ('tanBoots', 'boots', 'Tan paddock boots', 80, False, [0.6, 0.42, 0.24]),
+    ('burgundyShowCoat', 'coat', 'Burgundy show coat', 160, True, [0.3, 0.07, 0.11]),
+    ('charcoalShowCoat', 'coat', 'Charcoal show coat', 160, True, [0.18, 0.19, 0.21]),
+    ('royalShowCoat', 'coat', 'Royal blue show coat', 160, True, [0.1, 0.2, 0.5]),
+    ('plumShowCoat', 'coat', 'Plum show coat', 160, True, [0.3, 0.12, 0.3]),
+    ('brownShowCoat', 'coat', 'Brown tweed show coat', 150, True, [0.36, 0.27, 0.18]),
+    ('graniteShowCoat', 'coat', 'Light gray show coat', 150, True, [0.55, 0.56, 0.58]),
+    ('turquoiseWestern', 'western', 'Turquoise Western show shirt', 100, True, [0.1, 0.6, 0.62]),
+    ('purpleWestern', 'western', 'Purple Western show shirt', 100, True, [0.38, 0.16, 0.52]),
+    ('blackWestern', 'western', 'Black Western show shirt', 100, True, [0.08, 0.08, 0.09]),
+    ('emeraldWestern', 'western', 'Emerald Western show shirt', 100, True, [0.06, 0.42, 0.24]),
+    ('pinkWestern', 'western', 'Hot pink Western show shirt', 100, True, [0.86, 0.24, 0.5]),
+    ('tanBreeches', 'breeches', 'Tan breeches', 65, True, [0.7, 0.58, 0.4]),
+    ('beigeBreeches', 'breeches', 'Beige breeches', 65, True, [0.82, 0.74, 0.6]),
+    ('navyBreeches', 'breeches', 'Navy breeches', 65, True, [0.12, 0.16, 0.3]),
+    ('blackBreeches', 'breeches', 'Black breeches', 65, True, [0.09, 0.09, 0.1]),
+    ('chocolateBreeches', 'breeches', 'Chocolate breeches', 65, True, [0.3, 0.2, 0.13]),
+    ('oliveBreeches', 'breeches', 'Olive breeches', 65, True, [0.36, 0.38, 0.24]),
+    ('brownShowBoots', 'boots', 'Dark brown show boots', 90, True, [0.2, 0.11, 0.06]),
+]
+
 man = json.load(open(os.path.join(DATA, 'people_manifest.json')))
 uni = json.load(open(os.path.join(DATA, 'people_unity.json')))
 made = 0
-for tag in ('F', 'M'):
+for tag, looks in (('F', LOOKS), ('M', LOOKS)):
     model = f'Rider_{tag}'
     P = f'Rider{tag}_'
     shade = {'button': button_shading(tag), 'tee': recovered(tag, 'Shirt_HorseTee'),
@@ -117,7 +186,7 @@ for tag in ('F', 'M'):
     mats = man['materials'][model]
     r = man['riders'][model]
     urider = next(x for x in uni['riders'] if x['model'] == model)
-    for oid, cat, meshes, mname, (part, kind, col, smooth) in LOOKS:
+    for oid, cat, meshes, mname, (part, kind, col, smooth) in looks:
         if part == 'jeans':
             # Black denim: the jeans' own wear and seams, from their luminance, in near-black.
             g = jeans.mean(-1)
@@ -140,6 +209,59 @@ for tag in ('F', 'M'):
         uni['materials'] = [m for m in uni['materials'] if not (m['model'] == model and m['name'] == mname)] + [{
             'model': model, 'name': mname, 'baseMap': base, 'normalMap': spec.get('normal', ''), 'color': [1, 1, 1, 1],
             'smoothness': smooth, 'alphaClip': 0.0, 'doubleSided': False, 'transparent': False, 'hairTint': False, 'variants': []}]
+
+# City pieces: one neutral texture per garment kind and rider, then a tinted material per piece.
+MAT = lambda oid: 'M_City_' + oid[0].upper() + oid[1:]
+for old in ('CharcoalSweater', 'BurgundyShowCoat'):       # the first three city pieces had textures of their own
+    for tag in ('F', 'M'):
+        f = os.path.join(TEX, f'Rider{tag}_Shirt_{old}_col.jpg')
+        if os.path.exists(f): os.remove(f)
+for tag in ('F', 'M'):
+    f = os.path.join(TEX, f'Rider{tag}_Pants_TanBreeches_col.jpg')
+    if os.path.exists(f): os.remove(f)
+STALE = {'M_Shirt_CharcoalSweater', 'M_Shirt_BurgundyShowCoat', 'M_Pants_TanBreeches'}
+for tag in ('F', 'M'):
+    model = f'Rider_{tag}'
+    P = f'Rider{tag}_'
+    shade = {'button': button_shading(tag), 'tee': recovered(tag, 'Shirt_HorseTee'),
+             'sweater': recovered(tag, 'Shirt_HorseSweater'), 'jods': recovered(tag, 'Pants_Jods'),
+             'boots': recovered(tag, 'Shoes_Western')}
+    g = (np.asarray(load(os.path.join(TEX, f'{P}Pants_Jeans_col.jpg')), np.float32) / 255).mean(-1)
+    shade['jeans'] = np.clip(g / g[g > 0.05].mean(), 0, 1.6)
+    normals = {'button': f'{P}Shirt_Button_nor.png', 'jeans': f'{P}Pants_Jeans_nor.png'}
+    neutral = {}
+    for part, cloth, amount in (('tee', 'jersey', 0.04), ('sweater', 'jersey', 0.04), ('button', 'wool', 0.03),
+                                ('jods', 'twill', 0.018), ('jeans', 'twill', 0.05), ('boots', 'leather', 0.08)):
+        arr = (shade[part] * weave(cloth, amount) * NEUTRAL_GAIN)[..., None] * np.ones(3, np.float32)[None, None]
+        neutral[part] = save(arr, f'{P}Neutral_{part.capitalize()}_col.jpg'); made += 1
+    mats = man['materials'][model]
+    for k in STALE: mats.pop(k, None)
+    r = man['riders'][model]
+    urider = next(x for x in uni['riders'] if x['model'] == model)
+    uni['materials'] = [m for m in uni['materials'] if not (m['model'] == model and m['name'] in STALE)]
+    for oid, kind, name, price, show, col in CITY:
+        cat, meshes, part, cloth, smooth, icon = KINDS[kind]
+        mname = MAT(oid)
+        tint = [round(c / NEUTRAL_GAIN, 4) for c in col] + [1]
+        spec = {'base': neutral[part], 'smoothness': smooth, 'color': tint}
+        if part in normals and os.path.exists(os.path.join(TEX, normals[part])): spec['normal'] = normals[part]
+        mats[mname] = spec
+        opt = {'meshes': meshes, 'material': mname, 'materialOn': meshes}
+        r['options'].setdefault(cat, {})[oid] = opt
+        urider['options'] = [o for o in urider['options'] if o['id'] != oid] + [{'category': cat, 'id': oid, **opt}]
+        uni['materials'] = [m for m in uni['materials'] if not (m['model'] == model and m['name'] == mname)] + [{
+            'model': model, 'name': mname, 'baseMap': neutral[part], 'normalMap': spec.get('normal', ''), 'color': tint,
+            'smoothness': smooth, 'alphaClip': 0.0, 'doubleSided': False, 'transparent': False, 'hairTint': False, 'variants': []}]
+
+# The shop's list of city pieces, for Rider.Wardrobe (one source: this file).
+rows = ''.join(
+    f'            new Item {{ id = "{oid}", cat = "{KINDS[kind][0]}", name = "{name}", price = {price}, show = {str(show).lower()}, city = true, '
+    f'icon = "{KINDS[kind][5]}", color = new Color({col[0]}f, {col[1]}f, {col[2]}f) }},\n' for oid, kind, name, price, show, col in CITY)
+open(os.path.join(PEOPLE, '..', 'Rider', 'Scripts', 'WardrobeCity.cs'), 'w').write(
+    '// Generated by unity/Tools/people/make_wardrobe.py (CITY list). Do not edit by hand.\n'
+    'using UnityEngine;\n\nnamespace Rider\n{\n    public partial class Wardrobe\n    {\n'
+    "        /// <summary>Sold only at Nora's Clothing in the city (B432): color versions of the riders' garments.</summary>\n"
+    '        public static readonly Item[] CityItems =\n        {\n' + rows + '        };\n    }\n}\n')
 
 json.dump(man, open(os.path.join(DATA, 'people_manifest.json'), 'w'), indent=1)
 json.dump(uni, open(os.path.join(DATA, 'people_unity.json'), 'w'), indent=1)

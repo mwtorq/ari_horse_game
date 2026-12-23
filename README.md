@@ -238,7 +238,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - **Evenings by season** (in progress): summer stays bright through the afternoon, with sunset until 9 PM and full dark at 11 PM; winter days are shorter.
 - **Rosa's Horse Sales** shows only the horses your level may buy (in progress).
 - **Rare horses farther out** (*in progress*, B488 and B489): the farther a seller is from town, the more of its horses are rare breeds. The City Horse Market sells almost only rare breeds, and now and then a homestead where you can stay the night has one or two horses for sale.
-- **Your horses list** (*in progress*, B490): "Horses" on the three-dot list shows every horse you own with its name, breed, stats, the day it became yours, what you paid and what it could be sold for.
+- **Your horses list** (*in progress*, B490): "Horses" on the three-dot list shows every horse you own with its name, breed, stats, the day it became yours, what you paid and what it could be sold for. Each horse has a Sell button (B492): better stats mean a better price.
 - **Sprint** with an energy bar that drains while you sprint and refills when you ease off.
 - **Natural strides:** long, ground-covering walk and trot strides, one gait shown at a time so the hooves keep pace with the ground through gait changes, and a slight look into a real turn.
 - **Speed arrows:** an up arrow and a down arrow step the horse up or down a gait; the keyboard arrow keys do the same.
@@ -264,7 +264,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 
 ### Rider
 - **Walking and running** on foot: the stick walks (a full push is a brisk walk), and the **Run** button beside the action buttons runs. Running uses stamina, about 2 minutes flat out (the bar sits under the Run button); walking never does, and walking or standing refills it. Standing still ends the run. Empty, you are out of breath and can only walk.
-- **Clothes at Ray's Clothing:** everyday clothes (flannel shirt, tees, cable sweater, jeans) and show clothes (show coats, dressage coat, show shirts, breeches, paddock boots). Wear a piece at once, or mark show pieces "For shows" to change into your show outfit when a round starts.
+- **Clothes at Ray's Clothing:** everyday clothes (flannel shirt, tees, cable sweater, jeans) and show clothes (show coats, dressage coat, show shirts, breeches, paddock boots). Wear a piece at once, or mark show pieces "For shows" to change into your show outfit when a round starts. Both stores show their clothes as picture cards, each piece drawn in its own color. **Nora's Clothing** in the city market sells Ray's range plus about 50 city-only pieces: tees, cable sweaters, oxford and chambray shirts, blazers and jackets, show coats, Western show shirts, breeches, jeans and boots in many colors. (In progress: the store's door arrives with the city market; helmets and hats are not built yet.)
 
 ### Coins, levels and the town economy
 - **Coins and XP,** with levels up to 50, shown at the top of the screen. XP counts progress only. **Gems** are the rare currency for better items (see Progression).
@@ -298,6 +298,8 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - A **city** in the northeast, a **desert** in the southwest and a **tundra** in the southeast.
 - A **hidden underwater city** in the northwest, about 35 m down. Nothing shows from the surface; you find it only by exploring the caves: there are seven around the world, and just one of them goes through. Its own cave leads back.
 - **Signposts** at road forks, and landmarks you can see from a distance.
+- **Winter village and desert village** (in progress): a snow-roofed village at the end of the tundra road with Greta's General Store, and a clay-roofed village on the desert sand with Diego's Trading Post. Each has homes you can enter, people living there, and is an unnamed map marker until you visit.
+- **City market** (in progress): a market square one street southwest of the city center with walk-in stores for clothing (Nora's), horse tack (Owen's), horse feed (Ida's) and a diner (Leo's), and the City Horse Market with its yard next door. You can drive the truck there by road.
 - **Homesteads to stay the night:** ten small farms along the far roads, each with the people who live there, a house, a shed and a paddock. From 5 PM you can pay 5 to 15 coins at the door to stay the night instead of riding home; you wake there in the morning and your horse has been fed and watered. On the map each is an unnamed marker until you visit it.
 - **Caves in sight of the road:** each of the six side caves stands about 85 m from a road with a path leading to its mouth, and counts as found only when you reach it.
 - **World map screen** (Map button): the land stays fogged until you explore it, but every landmark is marked from the start without a name, so you can see there is something to find. Go there and it gets its name, turns gold and becomes a place you can travel to. The seven caves have their own marker, all alike. Names of places that sit close together no longer stack: tap a crowded spot and a short list lets you pick the place.

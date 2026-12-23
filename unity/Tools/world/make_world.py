@@ -103,6 +103,8 @@ P = {
     "cave": [-1055.0, 1930.0], "underwater": [-1750.0, 2350.0],
     "mercity": [-2300.0, 2500.0],          # hidden: deep sea floor (about 35 m down), reached only through the cave (B151)
     "mine": [2150.0, 2050.0], "city": [2850.0, 2750.0], "cityR": 430.0,
+    # B407, B408: a village at the end of the tundra road and one on the sand at the end of the desert road
+    "village_winter": [2000.0, -2050.0], "village_desert": [-1760.0, -1960.0],
     "desert": [-2150.0, -2250.0], "tundra": [2500.0, -2500.0],
 }
 
@@ -152,7 +154,7 @@ ROADS = [
     {"pts": [P["farm_heather"], [330, 850], [200, 1150], [-150, 1350], [-600, 1650], [-900, 1850], [P["cave"][0] + 40, P["cave"][1]]], "w": 2.4},
     {"pts": [P["farm_arianna"], [1250, 800], [1650, 1100], [1950, 1700], P["mine"], [2500, 2400], [P["city"][0] - 300, P["city"][1] - 300]], "w": 3.0},
     {"pts": [P["farm_willow"], [1300, -850], [1700, -1300], [2150, -1900], [P["tundra"][0] - 500, P["tundra"][1] + 450]], "w": 2.6},
-    {"pts": [P["farm_liz"], [150, -900], [-300, -1250], [-1100, -1600], [P["desert"][0] + 700, P["desert"][1] + 550]], "w": 2.6},
+    {"pts": [P["farm_liz"], [150, -900], [-300, -1250], [-1100, -1600], [P["desert"][0] + 700, P["desert"][1] + 550], P["village_desert"]], "w": 2.6},
     {"pts": [BEACH, [(BEACH[0] - 300) / 2, -445], [-300, -432], [-235, -425]], "w": 2.4},             # coast lane
 ]
 
@@ -170,7 +172,8 @@ road_d = raster_lines(ROADS)
 road = 1.0 - smoothstep(2.6, 4.6, road_d)
 road_shoulder = 1.0 - smoothstep(4.0, 16.0, road_d)
 
-pads = [("town", P["town"], 100, 60), ("city", P["city"], P["cityR"] + 30, 80)]
+pads = [("town", P["town"], 100, 60), ("city", P["city"], P["cityR"] + 30, 80),
+        ("village_winter", P["village_winter"], 62, 55), ("village_desert", P["village_desert"], 62, 55)]
 for k in ["farm_heather", "farm_arianna", "farm_liz", "farm_willow"]:
     pads.append((k, P[k], 70, 50))
 pads += [("showgrounds", P["showgrounds"], 165, 60), ("dressage", P["dressage"], 55, 40), ("jump", P["jump"], 55, 40), ("racetrack", P["racetrack"], 95, 50),
@@ -790,6 +793,38 @@ for k_, (key_, name_, c_, yaw_, price_) in enumerate(HOMES):
     dx_, dz_ = local(c_, yaw_, 0, 6)
     inns.append({"name": name_, "x": round(dx_, 2), "z": round(dz_, 2), "y": round(hy_, 2), "face": round(yaw_, 1), "price": price_})
 
+# --- villages (B407, B408): a ring of homes around a small square, one general store facing the road in
+keepers = []                    # (place key, world x, z, yaw): someone behind each new store's counter
+def store(model, name, x, z, face, y, key):
+    put(model, x, z, r=face, col=5, y=y)
+    sx_, sz_ = local((x, z), face, 0.0, 5.24)
+    put("ShopSignBig", sx_, sz_, r=face, col=0, y=y + 4.78, cell=cell(name))
+    dx_, dz_ = local((x, z), face, 0.0, 6.5)
+    shop_doors.append({"name": name, "x": round(dx_, 2), "z": round(dz_, 2), "y": round(y, 2), "face": round(face, 1)})
+    kx_, kz_ = local((x, z), face, 0.0, -3.45)
+    keepers.append((key, kx_, kz_, face))
+for key_, vname_, came_, homes_, shop_, sname_ in [
+        ("village_winter", "Winter Village", (2150, -1900), ["WinterHouse1", "WinterHouse2"], "Shop_Greta", "Greta's General Store"),
+        ("village_desert", "Desert Village", (-1450, -1700), ["DesertHouse1", "DesertHouse2"], "Shop_Diego", "Diego's Trading Post")]:
+    V = P[key_]
+    vy_ = ground(*V)
+    in_ = math.atan2(came_[1] - V[1], came_[0] - V[0])          # direction the road comes from
+    for k_ in range(1, 8):                                       # the gap at k = 0 is the way in
+        th_ = in_ + 2 * math.pi * k_ / 8
+        x_, z_ = V[0] + 31 * math.cos(th_), V[1] + 31 * math.sin(th_)
+        face_ = yaw_to(V[0] - x_, V[1] - z_)
+        if k_ == 4:
+            store(shop_, sname_, x_, z_, face_, vy_, key_)
+        else:
+            put(homes_[k_ % 2], x_, z_, r=face_ + (k_ * 37 % 7 - 3), col=1, y=vy_)
+    for k_ in range(4):
+        th_ = in_ + math.pi / 4 + math.pi / 2 * k_
+        put("StreetLamp", V[0] + 11 * math.cos(th_), V[1] + 11 * math.sin(th_), r=math.degrees(-th_) + 90, col=1, y=vy_ + 0.02)
+    for lx_, lz_ in ((-1.2, 0.6), (0.2, -0.8), (1.1, 0.7)):
+        put("Barrel", V[0] + lx_, V[1] + lz_, col=1, y=vy_)
+    ex_, ez_ = V[0] + 44 * math.cos(in_ + 0.16), V[1] + 44 * math.sin(in_ + 0.16)
+    put("FarmSign", ex_, ez_, r=yaw_to(math.cos(in_), math.sin(in_)), col=1, cell=cell(vname_))
+
 # --- show grounds: dressage arena (20 x 60), jump ring (40 x 70, one course), barrel pen (cloverleaf)
 Dc = P["dressage"]
 for (a, b) in [((-10, -30), (-10, 30)), ((-10, 30), (10, 30)), ((10, 30), (10, -30)), ((10, -30), (-10, -30))]:
@@ -849,6 +884,8 @@ for mp_ in map_places:
 # Appended after the sea city so the saved "found places" bits keep their meaning (WorldMap stores them by index).
 map_places += [{"name": label_, "x": float(mouth_[0]), "z": float(mouth_[1]), "hidden": False, "cave": True} for _k, label_, mouth_, _y in CAVES]
 map_places += [{"name": name_, "x": float(c_[0]), "z": float(c_[1]), "hidden": False} for _k, name_, c_, _y, _p in HOMES]
+map_places += [{"name": "Winter Village", "x": P["village_winter"][0], "z": P["village_winter"][1], "hidden": False},
+               {"name": "Desert Village", "x": P["village_desert"][0], "z": P["village_desert"][1], "hidden": False}]
 markers = [marker("RaceStart", Rc[0], Rc[1] - rz_, 90.0),          # finish line before the grandstand; counter-clockwise
            marker("RaceCenter", Rc[0], Rc[1]),
            marker("BarrelStart", Bc[0], Bc[1] - 25.0, 0.0),        # the pen's gate (south side), facing in
@@ -904,6 +941,8 @@ for ci_ in range(-6, 7):
         if dc > 392:
             continue
         put("CityBlock", bx_, bz_, col=1, y=c_y + 0.05)
+        if (ci_, cj_) in ((-1, -1), (-2, -1)):                  # the market square and the horse market (B409)
+            continue
         if dc < 130:
             picks = [(0.0, 0.0, TALL)] if rng_c.random() < 0.7 else [(-15.0, -15.0, MID), (15.0, 15.0, TALL)]
         elif dc < 270:
@@ -915,6 +954,23 @@ for ci_ in range(-6, 7):
             put(kind[int(rng_c.integers(0, 3))], bx_ + ox, bz_ + oz, r=90.0 * int(rng_c.integers(0, 4)), col=1, y=c_y + 0.2)
             n_city += 1
 print("city buildings", n_city)
+# The city's market square (B409): four walk-in stores around one block, one street south-west of the center, and
+# the horse market with its yard on the next block west (the breeds thread opens "City Horse Market").
+Mk = (Ct[0] - CELL, Ct[1] - CELL)
+my_ = c_y + 0.2
+for (ox_, oz_), model_, sname_ in [((-21, 0), "Shop_Nora", "Nora's Clothing"), ((21, 0), "Shop_Owen", "Owen's Tack"),
+                                   ((0, 21), "Shop_Ida", "Ida's Horse Feed"), ((0, -21), "Shop_Leo", "Leo's Diner")]:
+    store(model_, sname_, Mk[0] + ox_, Mk[1] + oz_, yaw_to(-ox_, -oz_), my_, "city")
+for sx_ in (-1, 1):
+    for sz_ in (-1, 1):
+        put("StreetLamp", Mk[0] + sx_ * 9, Mk[1] + sz_ * 9, r=45, col=1, y=my_)
+Hm = (Ct[0] - 2 * CELL, Ct[1] - CELL)
+store("Shop_Horse", "City Horse Market", Hm[0] + 16, Hm[1] - 8, 90, my_, "city")
+yc_ = [(Hm[0] - 26, Hm[1] - 2), (Hm[0] + 4, Hm[1] - 2), (Hm[0] + 4, Hm[1] + 22), (Hm[0] - 26, Hm[1] + 22)]
+for i in range(4):
+    fence_line(yc_[i], yc_[(i + 1) % 4], gap=(12, 16) if i == 1 else None)
+P["city_market"] = [float(Mk[0]), float(Mk[1])]
+P["city_horse_yard"] = [float(Hm[0] - 11), float(Hm[1] + 10)]
 
 # --- the hidden mer-city on the deep sea floor. Nothing of it reaches the surface: the water is opaque below 2 m and
 # its color stops changing below 16 m; the tallest spire ends 14 m under the surface. The only way in is the cave.
