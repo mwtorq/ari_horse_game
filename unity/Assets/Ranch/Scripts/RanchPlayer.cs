@@ -17,8 +17,8 @@ namespace Ranch
         /// <summary>True while the walker is afloat in deep water.</summary>
         public bool Swimming { get; private set; }
         const float SwimChest = 1.25f;                // height of the chest above the feet
-        public float walkSpeed = 2.6f;
-        public float runSpeed = 6.0f;
+        public float walkSpeed = 3.4f;          // was 2.6: "person walk needs to be faster" (B455)
+        public float runSpeed = 7.0f;
         public float lookDegreesPerInch = 105f;
         /// <summary>True: the scene follows the finger, like dragging a photo. False: the view turns toward the drag.</summary>
         public bool dragScene = true;
@@ -50,6 +50,9 @@ namespace Ranch
         RanchRace race;
         /// <summary>The horse being ridden, or null on foot.</summary>
         public RanchHorse Mount => mount;
+        RanchHorse lastMount;
+        /// <summary>The horse last ridden: it comes along when the player travels by the map on foot (B456).</summary>
+        public RanchHorse Companion => lastMount != null && lastMount.Tamed ? lastMount : null;
         bool swam;
         float swimNoteAt;
         /// <summary>True while the player is on a horse.</summary>
@@ -278,6 +281,7 @@ namespace Ranch
         {
             if (leading != null) { if (leading != h) leading.Lead(null); leading = null; }
             mount = h;
+            lastMount = h;
             sipsSeen = -1;
             jumpsSeen = h.JumpsTaken;
             h.Mount();
@@ -482,8 +486,9 @@ namespace Ranch
 
         Rect ActionRect(int slot)
         {
-            float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
-            float w = h * 2.3f;
+            // Smaller than they were (0.12 of the screen): "all the horse movement buttons are too big" (B458).
+            float h = Mathf.Max(40f, Ranch.RanchHud.ButtonBase * 0.088f);
+            float w = h * 2.5f;
             return new Rect(Screen.safeArea.xMax - w - h * 0.5f, Screen.height - RanchHud.BottomInset - (h * 1.25f) * (slot + 1) - h * 0.3f, w, h);
         }
 
@@ -949,6 +954,12 @@ namespace Ranch
                 // In the barn the Jump button becomes the stall button: the horse walks itself in (B411).
                 var stallHere = mount.Stabling ? null : StallFor(mount, true);
                 if (mount.Stabling) { if (Ranch.RanchHud.Button(ActionRect(3), "Stop", buttonStyle)) mount.CancelStall(); }
+                else if (mount.InStall)
+                {
+                    // In a stall the same button walks the horse out onto the aisle (B454).
+                    if (Ranch.RanchHud.Button(ActionRect(3), "Leave stall", buttonStyle) && mount.LeaveStall())
+                        Say((mount.Needs != null ? mount.Needs.displayName : "The horse") + " walks out of the stall. Steer to take over.");
+                }
                 else if (stallHere != null)
                 {
                     if (Ranch.RanchHud.Button(ActionRect(3), "Stall " + stallHere.number, buttonStyle) && mount.GoToStall(stallHere))
@@ -987,7 +998,7 @@ namespace Ranch
                 if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
                 hintStyle.fontSize = Mathf.Max(16, Ranch.RanchHud.FontBase / 22);
                 var gr = new Rect(0f, Screen.height * 0.04f, Screen.width, Screen.height * 0.08f);
-                string gait = mount.Sprinting ? "Sprint" : !string.IsNullOrEmpty(mount.styleName) ? mount.styleName : Breeds.HorseBreed.GaitName(mount, mount.Gait, RanchHorse.GaitNames);   // "Rack" on a Saddlebred
+                string gait = mount.Backing ? "Back" : mount.Sprinting ? "Sprint" : !string.IsNullOrEmpty(mount.styleName) ? mount.styleName : Breeds.HorseBreed.GaitName(mount, mount.Gait, RanchHorse.GaitNames);   // "Rack" on a Saddlebred
                 GUI.color = new Color(0f, 0f, 0f, 0.55f);
                 Ranch.RanchHud.Label(new Rect(gr.x + 2f, gr.y + 2f, gr.width, gr.height), gait, hintStyle);
                 GUI.color = Color.white;
@@ -1067,13 +1078,20 @@ namespace Ranch
                 }
                 // Near the barn, a horse of yours can be sent to its stall by itself (B411); the treat button gives way there.
                 var sendTo = nearHorse.Stabling ? null : StallFor(nearHorse, false);
+                // A horse of yours standing in a stall can be brought out onto the aisle (B454).
+                bool bringOut = sendTo == null && !nearHorse.Stabling && nearHorse.Tamed && nearHorse.InStall;
+                if (bringOut && Ranch.RanchHud.Button(ActionRect(3), "Bring out", buttonStyle))
+                {
+                    if (leading == nearHorse) leading = null;
+                    if (nearHorse.LeaveStall()) Say((nearHorse.Needs != null ? nearHorse.Needs.displayName : "The horse") + " walks out of the stall.");
+                }
                 if (sendTo != null && Ranch.RanchHud.Button(ActionRect(3), "To stall " + sendTo.number, buttonStyle))
                 {
                     if (leading == nearHorse) leading = null;
                     if (nearHorse.GoToStall(sendTo)) Say((nearHorse.Needs != null ? nearHorse.Needs.displayName : "The horse") + " walks to stall " + sendTo.number + ".");
                 }
                 int treats = RanchWallet.Count("treat");
-                if (sendTo == null && treats > 0 && nearHorse != null && Ranch.RanchHud.Button(ActionRect(3), "Treat (" + treats + ")", buttonStyle))
+                if (sendTo == null && !bringOut && treats > 0 && nearHorse != null && Ranch.RanchHud.Button(ActionRect(3), "Treat (" + treats + ")", buttonStyle))
                 {
                     string no = Refused(nearHorse);
                     if (no != null) { Say(no); GUI.color = Color.white; return; }

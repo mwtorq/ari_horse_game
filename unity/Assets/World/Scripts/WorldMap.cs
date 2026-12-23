@@ -253,6 +253,8 @@ namespace World
                     {
                         MovePlayer(mb.transform, spot, yaw);
                         moved = true;
+                        // On foot the horse comes along: the one on the lead rope, or else the one last ridden (B456).
+                        if (led == null) led = t.GetProperty("Companion", F)?.GetValue(mb) as Component;
                         if (led != null) PutHorse(led, spot + Quaternion.Euler(0f, yaw, 0f) * new Vector3(1.8f, 0f, -1.2f), yaw);
                     }
                     break;
