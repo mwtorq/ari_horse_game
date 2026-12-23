@@ -154,8 +154,39 @@ namespace Ranch
         public static void MenuDraws(bool on) { menuDrawing = on; }
         /// <summary>Called each time a full-screen menu is drawn over the game.</summary>
         public static void Cover() { coveredUntil = Time.unscaledTime + 0.25f; }
-        /// <summary>True for the game's screens while a full-screen menu covers them.</summary>
-        public static bool Covered => !menuDrawing && Time.unscaledTime < coveredUntil;
+        /// <summary>True for the game's screens while a full-screen menu covers them, and while the opening story
+        /// runs (Opening.OpeningStory.Running): then only the story's own words and its Skip button show ("apart
+        /// from skip, probably no buttons needed during opening scene", user, Dec 22, 2026; B541).</summary>
+        public static bool Covered => (!menuDrawing && Time.unscaledTime < coveredUntil) || (!storyDrawing && StoryRunning);
+
+        static bool storyDrawing;
+        /// <summary>Called by the opening story around its own drawing: true before, false after.</summary>
+        public static void StoryDraws(bool on) { storyDrawing = on; }
+
+        static int storyFrame = -1;
+        static bool storyRunning;
+        static System.Reflection.MemberInfo storyFlag;
+        static bool storyLooked;
+        /// <summary>Opening.OpeningStory.Running, read by name (the opening's own file says when it runs).</summary>
+        public static bool StoryRunning
+        {
+            get
+            {
+                if (storyFrame == Time.frameCount) return storyRunning;
+                storyFrame = Time.frameCount;
+                if (!storyLooked)
+                {
+                    storyLooked = true;
+                    var t = System.Type.GetType("Opening.OpeningStory");
+                    const System.Reflection.BindingFlags F = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static;
+                    storyFlag = t == null ? null : (System.Reflection.MemberInfo)t.GetProperty("Running", F) ?? t.GetField("Running", F);
+                }
+                object v = storyFlag is System.Reflection.PropertyInfo pi ? pi.GetValue(null)
+                         : storyFlag is System.Reflection.FieldInfo fi ? fi.GetValue(null) : null;
+                storyRunning = v is bool b && b;
+                return storyRunning;
+            }
+        }
 
         public static void Label(Rect r, string text, GUIStyle style)
         {
