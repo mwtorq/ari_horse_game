@@ -63,8 +63,8 @@ for f in BROWS:
 # only the saturated red, which it removes).
 from scipy import ndimage as _nd
 
-RIDER_BROWS = ['RiderF_Eyebrows_col.png', 'RiderM_Eyebrows_col.png']
-RIDER_LASHES = ['RiderF_Eyelashes_col.png', 'RiderM_Eyelashes_col.png']
+RIDER_BROWS = ['RiderF_Eyebrows_col.png', 'RiderM_Eyebrows_col.png', 'NPC_Eyebrows_col.png', 'NPC_EyebrowsF_col.png']   # NPC: B644
+RIDER_LASHES = ['RiderF_Eyelashes_col.png', 'RiderM_Eyelashes_col.png', 'NPC_Eyelashes_col.png']
 RIDER_SKINS = ['RiderF_Skin_white_col.jpg', 'RiderF_Skin_black_col.jpg', 'RiderM_Skin_white_col.jpg', 'RiderM_Skin_black_col.jpg']
 
 def _marked(im): return im.info.get('fix_faces2') == '1'
@@ -129,11 +129,18 @@ for sex in ('F', 'M'):
     pw = os.path.join(root, f'Rider{sex}_Skin_white_col.jpg')
     if os.path.exists(pw): masks[sex] = _mouth_mask(np.asarray(Image.open(pw).convert('RGB')).astype(np.float32))
 
-for f in RIDER_SKINS:
+# The named townsfolk (B644) use MakeHuman skins on the same base-mesh UVs: one light skin gives their mask.
+_cast_ref = os.path.join(root, 'Cast_Skin_young_caucasian_female_col.jpg')
+if os.path.exists(_cast_ref):
+    masks['C'] = _mouth_mask(np.asarray(Image.open(_cast_ref).convert('RGB')).astype(np.float32))
+    if masks['C'] is None: masks['C'] = masks.get('F')
+CAST_SKINS = sorted(x for x in os.listdir(root) if x.startswith('Cast_Skin_') and x.endswith('_col.jpg'))
+
+for f in RIDER_SKINS + CAST_SKINS:
     p = os.path.join(root, f)
     if not os.path.exists(p): continue
     a = np.asarray(Image.open(p).convert('RGB')).astype(np.float32)
-    m = masks.get(f[5])
+    m = masks.get('C' if f.startswith('Cast_') else f[5])
     if m is None or m.shape != a.shape[:2]: print('mouth', f, 'nothing to do'); continue
     # Muted pink at the lip edge (the island's outer rim), darker inside, keeping the texture's own detail.
     dist = _nd.distance_transform_edt(m)
@@ -141,7 +148,7 @@ for f in RIDER_SKINS:
     lum = (a @ LUMA)[..., None] / 255
     detail = lum / max(float(lum[m].mean()), 1e-3)
     edge = np.array([150, 96, 94], np.float32); deep = np.array([80, 52, 50], np.float32)
-    if 'black' in f: edge, deep = edge * 0.72, deep * 0.75
+    if 'black' in f or 'african' in f: edge, deep = edge * 0.72, deep * 0.75
     col = (edge * (1 - t) + deep * t) * np.clip(0.85 + 0.15 * detail, 0.7, 1.15)
     feather = np.clip(_nd.gaussian_filter(m.astype(np.float32), 2.0), 0, 1)[..., None]
     out = a * (1 - feather) + col * feather
