@@ -35,7 +35,7 @@ namespace People
         public float activeDistance = 120f;
 
         Vector3 home, target;
-        float wait, yawHome;
+        float wait, yawHome, faceYaw, nextShift; bool turning;
         bool walking, hasTalking;
         float moveSpeed;
         bool engaged, greetTalking;
@@ -202,15 +202,17 @@ namespace People
             if (Chat()) return;
             if (radius <= 0.05f || Talking())
             {
-                SetSpeed(0f);
+                SetSpeed(0f); turning = false;
                 return;
             }
 
             if (!walking)
             {
                 SetSpeed(0f);
+                Shift();
                 wait -= Time.deltaTime;
                 if (wait > 0f) return;
+                turning = false;
                 if (PickTarget(out target)) walking = true;
                 else wait = 2f;
                 return;
@@ -224,7 +226,9 @@ namespace People
                 walking = false; moveSpeed = 0f;
                 wait = Random.Range(idleSeconds.x, idleSeconds.y);
                 // Back home, face the way the person was placed (at the shop counter, the arena, the yard).
-                if ((home - transform.position).sqrMagnitude < 1f) transform.rotation = Quaternion.Euler(0f, yawHome, 0f);
+                // Turned to over a second or so, not snapped.
+                if ((home - transform.position).sqrMagnitude < 1f) { faceYaw = yawHome; turning = true; }
+                nextShift = Time.time + Random.Range(6f, 16f);
                 return;
             }
 
@@ -425,6 +429,29 @@ namespace People
             if (anim.layerCount > 1) anim.SetLayerWeight(1, calm);
         }
 
+        /// <summary>Standing people don't hold one heading for minutes: now and then they shift round a little
+        /// (12 to 30 degrees), slowly, the way someone waiting on a sidewalk changes what they face.</summary>
+        void Shift()
+        {
+            if (!turning && Time.time > nextShift)
+            {
+                nextShift = Time.time + Random.Range(9f, 24f);
+                if (Random.value < 0.6f)
+                {
+                    float d = Random.Range(12f, 30f) * (Random.value < 0.5f ? -1f : 1f);
+                    faceYaw = transform.eulerAngles.y + d;
+                    // Near their own spot people stay roughly facing the way they were placed.
+                    if ((home - transform.position).sqrMagnitude < 1f)
+                        faceYaw = yawHome + Mathf.Clamp(Mathf.DeltaAngle(yawHome, faceYaw), -35f, 35f);
+                    turning = true;
+                }
+            }
+            if (!turning) return;
+            float y = Mathf.MoveTowardsAngle(transform.eulerAngles.y, faceYaw, 45f * Time.deltaTime);
+            transform.rotation = Quaternion.Euler(0f, y, 0f);
+            if (Mathf.Abs(Mathf.DeltaAngle(y, faceYaw)) < 0.5f) turning = false;
+        }
+
         /// <summary>Every 8 to 20 s a standing person may glance at someone within 7 m in front of them for 1.5 to 4 s.</summary>
         void Glance()
         {
@@ -469,7 +496,7 @@ namespace People
             if (!engaged)
             {
                 engaged = true;
-                walking = false; moveSpeed = 0f;
+                walking = false; moveSpeed = 0f; turning = false;
                 if (hasTalking && !busyTalking && Time.time > nextGreet)
                 {
                     anim.SetBool(TalkingId, true);
