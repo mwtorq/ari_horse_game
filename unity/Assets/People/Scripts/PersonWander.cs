@@ -13,6 +13,8 @@ namespace People
     {
         [Tooltip("Metres from the home spot this person strolls. 0 = stand still.")]
         public float radius = 4f;
+        [Tooltip("Sidewalk walker: half-length (m) of a straight lane along the home facing that this person paces up and down, instead of a circle (0 = off).")]
+        public float lane = 0f;
         public float walkSpeed = 1.15f;
         [Tooltip("Ground speed of the walk clip on the skeleton it was recorded on (m/s), measured in Blender.")]
         public float strideSpeed = 0f;
@@ -89,6 +91,7 @@ namespace People
             }
             home = transform.position;
             yawHome = transform.eulerAngles.y;
+            if (lane > 0.05f) idleSeconds = new Vector2(1.5f, 6f);   // walkers stop briefly, then walk on
             rends = GetComponentsInChildren<Renderer>(true);
             cols = GetComponentsInChildren<Collider>(true);
             var info = GetComponent<PersonInfo>();
@@ -386,6 +389,7 @@ namespace People
 
         bool PickTarget(out Vector3 p)
         {
+            if (lane > 0.05f) return PickLane(out p);
             // Every few strolls, head back to the home spot.
             if (Random.value < 0.35f && (home - transform.position).sqrMagnitude > 1f)
             {
@@ -401,6 +405,29 @@ namespace People
                 if (d.magnitude < 1f) continue;
                 if (!Ground(q, out float y)) continue;
                 if (Mathf.Abs(y - home.y) > 1.2f) continue;   // no wandering up banks or down into ditches
+                q.y = y;
+                if (Blocked(transform.position, d.normalized, d.magnitude)) continue;
+                p = q;
+                return true;
+            }
+            p = home;
+            return false;
+        }
+
+        // A point on the lane, mostly near its far ends, so the person walks the length of the sidewalk.
+        bool PickLane(out Vector3 p)
+        {
+            var axis = Quaternion.Euler(0f, yawHome, 0f) * Vector3.forward;
+            var side = Vector3.Cross(Vector3.up, axis);
+            float along = Vector3.Dot(transform.position - home, axis);
+            for (int i = 0; i < 6; i++)
+            {
+                float t = (along > 0f ? -1f : 1f) * Random.Range(0.4f, 1f) * lane;
+                var q = home + axis * t + side * Random.Range(-0.25f, 0.25f);
+                var d = q - transform.position;
+                d.y = 0f;
+                if (d.magnitude < 1f) continue;
+                if (!Ground(q, out float y) || Mathf.Abs(y - home.y) > 0.6f) continue;
                 q.y = y;
                 if (Blocked(transform.position, d.normalized, d.magnitude)) continue;
                 p = q;
