@@ -103,6 +103,8 @@ namespace Style.EditorTools
             }
             try { Evening(cam, main, dir, render); }
             catch (Exception e) { Debug.LogWarning("[Style] evening shots failed: " + e); }
+            try { SeaShots(cam, dir, render); }
+            catch (Exception e) { Debug.LogWarning("[Style] sea shots failed: " + e); }
             try { SeasonShots(cam, dir, render); }
             catch (Exception e) { Debug.LogWarning("[Style] season shots failed: " + e); }
             finally
@@ -168,6 +170,34 @@ namespace Style.EditorTools
         /// <summary>Fall and winter stills (style-fall-<view>-before/after.png, style-winter-...): the seasons' own look
         /// is applied as in the game (found by name, so this folder needs no reference to it), then the style on top.
         /// Views: the forest road, the ground by Mossy Cave and the ranch lane.</summary>
+        /// <summary>The sea city from under the water (style-sea-<city|plaza>-before/after.png), with the sea's own
+        /// underwater light and murk on, as a swimmer sees it.</summary>
+        static void SeaShots(Camera cam, string dir, Action<Camera, string> render)
+        {
+            var sea = UnityEngine.Object.FindFirstObjectByType<World.WorldSea>();
+            if (sea == null) { Debug.LogWarning("[Style] sea shots: no WorldSea"); return; }
+            var views = new[]
+            {
+                ("city", new Vector2(-2222f, 2496f), new Vector2(-2300f, 2500f), 3.0f),
+                ("plaza", new Vector2(-2262f, 2478f), new Vector2(-2300f, 2500f), 4.0f),
+            };
+            for (int pass = 0; pass < 2; pass++)
+            {
+                string tag = pass == 0 ? "before" : "after";
+                if (pass == 1) StyleLook.Apply(); else StyleLook.Restore();
+                foreach (var v in views)
+                {
+                    var p = new Vector3(v.Item2.x, GroundAt(v.Item2.x, v.Item2.y) + v.Item4, v.Item2.y);
+                    var q = new Vector3(v.Item3.x, GroundAt(v.Item3.x, v.Item3.y) + 4f, v.Item3.y);
+                    cam.transform.SetPositionAndRotation(p, Quaternion.LookRotation(q - p));
+                    sea.Apply(cam, true);
+                    try { render(cam, Path.Combine(dir, $"style-sea-{v.Item1}-{tag}.png")); }
+                    finally { sea.Apply(cam, false); }
+                }
+            }
+            StyleLook.Restore();
+        }
+
         static void SeasonShots(Camera cam, string dir, Action<Camera, string> render)
         {
             Type look = null, season = null;

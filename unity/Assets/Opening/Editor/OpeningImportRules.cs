@@ -24,13 +24,15 @@ namespace Opening.EditorTools
             else if (file.EndsWith("_ms") || file.EndsWith("_ao")) ti.sRGBTexture = false;
             // On iPhone and iPad, half size and ASTC: the set is only on screen for the opening, and the iPad
             // was closing the app around the time it loads (B232/B166 pattern).
-            ti.SetPlatformTextureSettings(new TextureImporterPlatformSettings
-            {
-                name = "iPhone", overridden = true,
-                maxTextureSize = file.Contains("CityView") ? 2048 : big ? 1024 : 512,   // the city fills the window shot
-                format = TextureImporterFormat.ASTC_6x6,
-                compressionQuality = 50,
-            });
+            // The Android copy gets the same sizes and format (B660).
+            foreach (string platform in new[] { "iPhone", "Android" })
+                ti.SetPlatformTextureSettings(new TextureImporterPlatformSettings
+                {
+                    name = platform, overridden = true,
+                    maxTextureSize = file.Contains("CityView") ? 2048 : big ? 1024 : 512,   // the city fills the window shot
+                    format = TextureImporterFormat.ASTC_6x6,
+                    compressionQuality = 50,
+                });
             if (file.Contains("CityView"))
             {
                 ti.wrapMode = UnityEngine.TextureWrapMode.Clamp;

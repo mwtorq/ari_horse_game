@@ -150,3 +150,30 @@ warm = Image.fromarray(np.dstack([rgb, g[..., 3:4]]).clip(0, 255).astype(np.uint
 warm.save(os.path.join(out_dir, "world_leaf_autumn_atlas.png"))
 print("made ->", os.path.join(out_dir, "world_leaf_autumn_atlas.png"))
 atlas("foliage_bloom_atlas.png", 40, blossoms=[(250, 250, 244), (246, 168, 196), (238, 120, 160)])
+
+# Winter: style copy of the seasons' leaf_winter_atlas (same name, so the style swaps it in by name): the autumn
+# clumps as dry brown leaves under snow. Snow sits on the top edge of every clump and on the
+# dabs that catch the light, a little under pure white (devices without HDR clip anything brighter), with blue shade.
+import numpy as np
+a = np.asarray(warm.convert("RGBA"), np.float32)
+rgb, al = a[..., :3], a[..., 3]
+lum = rgb @ np.array([0.3, 0.59, 0.11], np.float32)
+# rust and gold go to warm dry browns, redder than they should read: the leaf shader's green-teal shade pulls them
+# back toward brown
+t = np.clip((lum - 60) / 150, 0, 1)[..., None]
+dry = np.array([132, 62, 30], np.float32) * (1 - t) + np.array([208, 132, 66], np.float32) * t
+solid = al > 128
+cap = np.zeros_like(solid)
+for up in range(3, a.shape[0] // 110, 3):                                         # open sky a little way above: a top edge
+    above = np.roll(solid, up, axis=0); above[:up] = False
+    cap |= solid & ~above
+lit = lum > np.percentile(lum[solid], 80)
+rng = np.random.default_rng(7)
+coarse = rng.random((a.shape[0] // 24 + 1, a.shape[1] // 24 + 1)).astype(np.float32)
+patch = np.asarray(Image.fromarray((coarse * 255).astype(np.uint8)).resize((a.shape[1], a.shape[0]), Image.BICUBIC), np.float32) / 255.0
+snowy = solid & ((cap & (patch > 0.25)) | (lit & (patch > 0.5)))
+white = np.where((lum > np.percentile(lum[solid], 45))[..., None], np.array([232, 238, 247], np.float32), np.array([188, 206, 236], np.float32))
+out = np.where(snowy[..., None], white, dry)
+img = np.dstack([np.clip(out, 0, 247), al]).astype(np.uint8)
+Image.fromarray(img, "RGBA").save(os.path.join(out_dir, "leaf_winter_atlas.png"))
+print("made ->", os.path.join(out_dir, "leaf_winter_atlas.png"))
