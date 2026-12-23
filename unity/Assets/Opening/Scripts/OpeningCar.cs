@@ -17,11 +17,16 @@ namespace Opening
         public float wheelRadius = 0.376f, wheelbase = 2.73f, track = 1.7f;
         Quaternion[] rest;
         float spin;
+        ParticleSystem dust;                            // child "Dust" (OpeningSetBuilder): puffs behind the rear wheels
+        float dustDue;
+        public float dustPerMetre = 1.6f;
 
         void Awake()
         {
             rest = new Quaternion[wheels.Length];
             for (int i = 0; i < wheels.Length; i++) rest[i] = wheels[i] != null ? wheels[i].localRotation : Quaternion.identity;
+            var d = transform.Find("Dust");
+            dust = d != null ? d.GetComponent<ParticleSystem>() : null;
         }
 
         /// <summary>Turns the wheels for metres travelled, with the front pair steered by steerDeg.</summary>
@@ -29,6 +34,14 @@ namespace Opening
         {
             if (rest == null || rest.Length != wheels.Length) Awake();
             spin = Mathf.Repeat(spin + metres / Mathf.Max(0.05f, wheelRadius) * Mathf.Rad2Deg, 360f);
+            // Dust for real driving only: a jump of more than 1.5 m in one call is a teleport (a cut or a still).
+            float m = Mathf.Abs(metres);
+            if (dust != null && m > 0f && m < 1.5f)
+            {
+                dustDue += m * dustPerMetre;
+                int k = Mathf.FloorToInt(dustDue);
+                if (k > 0) { dust.Emit(k); dustDue -= k; }
+            }
             for (int i = 0; i < wheels.Length; i++)
             {
                 if (wheels[i] == null) continue;
@@ -47,8 +60,11 @@ namespace Opening
     {
         static readonly Vector2[] Way =
         {
-            new Vector2(98f, 17.2f), new Vector2(78f, 18.8f), new Vector2(60f, 20f), new Vector2(40f, 19.2f),
-            new Vector2(22f, 17.6f), new Vector2(10f, 16.6f), new Vector2(3.6f, 15.2f), new Vector2(0.4f, 11.8f),
+            // On the lane's own centre line (the props.json lane spline sampled every 12 m; the old hand points
+            // drifted up to 0.7 m off it, so the car rode the lane's edge).
+            new Vector2(98f, 16.49f), new Vector2(86f, 17.92f), new Vector2(74f, 19.20f), new Vector2(62f, 19.96f),
+            new Vector2(50f, 19.91f), new Vector2(38f, 19.31f), new Vector2(26f, 18.40f), new Vector2(16f, 17.49f),
+            new Vector2(8f, 16.70f), new Vector2(3.6f, 15.2f), new Vector2(0.4f, 11.8f),
             new Vector2(-0.3f, 6f), new Vector2(0f, 1f), new Vector2(1.2f, -4f), new Vector2(3.0f, -8.6f),
             new Vector2(4.6f, -11.4f),
         };
