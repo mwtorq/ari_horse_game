@@ -19,7 +19,7 @@ namespace People.EditorTools
 
         const string WorldFile = "Assets/World/Data/world.json";
 
-        [Serializable] public class Spot { public string prefab, place; public float dx, dz, yaw, wander, dy; [NonSerialized] public float x, z; }
+        [Serializable] public class Spot { public string prefab, place; public float dx, dz, yaw, wander, dy, lane; public string name, role; [NonSerialized] public float x, z; }
         [Serializable] class SpotFile { public Spot[] spots; }
 
         /// <summary>All spots, including the ranch ones (x/z unused for those), for callers that place people themselves.</summary>
@@ -63,14 +63,22 @@ namespace People.EditorTools
                 if (prefab == null) { Debug.LogWarning("[People] cast prefab missing: " + s.prefab); continue; }
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, group);
                 var pos = new Vector3(s.x, 0f, s.z);
-                pos.y = s.dy > 0f ? SeaFloorY(pos) + s.dy : GroundY(pos);
+                pos.y = s.dy > 0f ? SeaFloorY(pos) + s.dy : GroundY(pos, s.role == "shopkeeper");
                 go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, s.yaw, 0f));
                 var cap = go.AddComponent<CapsuleCollider>();
                 cap.center = new Vector3(0f, 0.88f, 0f);
                 cap.height = 1.76f;
                 cap.radius = 0.26f;
                 var w = go.GetComponent<PersonWander>();
-                if (w != null) w.radius = s.wander;
+                if (w != null) { w.radius = s.wander; w.lane = s.lane; }
+                var info = go.GetComponent<PersonInfo>();
+                if (info != null)
+                {
+                    // A background body can stand in as a named person (the small-town shopkeepers): name and role
+                    // from the spot, so their hours and PersonWander.IsAround(name) follow the shop.
+                    if (!string.IsNullOrEmpty(s.name)) info.displayName = s.name;
+                    if (!string.IsNullOrEmpty(s.role)) info.role = s.role;
+                }
                 var mw = go.GetComponent<MerWander>();
                 if (mw != null)
                 {
@@ -93,11 +101,15 @@ namespace People.EditorTools
             return GroundY(p);
         }
 
-        static float GroundY(Vector3 p)
+        // indoors: the shop floor, not its roof (the highest hit within 2 m of the lowest one)
+        static float GroundY(Vector3 p, bool indoors = false)
         {
             float best = float.NegativeInfinity;
-            foreach (var h in Physics.RaycastAll(new Vector3(p.x, 2000f, p.z), Vector3.down, 4000f, ~0, QueryTriggerInteraction.Ignore))
-                if (h.point.y > best) best = h.point.y;
+            var hits = Physics.RaycastAll(new Vector3(p.x, 2000f, p.z), Vector3.down, 4000f, ~0, QueryTriggerInteraction.Ignore);
+            float low = float.PositiveInfinity;
+            if (indoors) foreach (var h in hits) low = Mathf.Min(low, h.point.y);
+            foreach (var h in hits)
+                if (h.point.y > best && (!indoors || h.point.y <= low + 2f)) best = h.point.y;
             if (!float.IsNegativeInfinity(best)) return best;
             var t = Terrain.activeTerrains;
             foreach (var terrain in t)

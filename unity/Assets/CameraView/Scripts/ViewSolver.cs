@@ -42,6 +42,9 @@ namespace CameraView
         {
             want = Mathf.Max(want, shortest + 0.1f);
             float best = float.MaxValue, bestYaw = 0f, bestPitch = 0f;
+            // Out in the open, the camera must not slip in under a roof (through a shop's open door, under an
+            // awning): the town still had it inside a shop looking out (run 51364621409).
+            bool openSky = !RayHits(focus, Vector3.up, 8f, ignoreA, ignoreB);
             for (int i = 0; i < Yaws.Length; i++)
             {
                 for (int j = 0; j < Pitches.Length; j++)
@@ -52,9 +55,15 @@ namespace CameraView
                     Vector3 dir = Quaternion.Euler(p, yaw + dy, 0f) * Vector3.back;
                     float clear = Clear(focus, dir, want, ignoreA, ignoreB);
                     float leaves = Canopy.Blocked(focus, dir, clear);
+                    float edges = NearSolid(focus + dir * clear, -dir, ignoreA, ignoreB);
+                    float body = BodyHidden(focus + dir * clear, focus, ignoreA, ignoreB);
+                    float roofed = openSky && RayHits(focus + dir * clear, Vector3.up, 6f, ignoreA, ignoreB) ? 1f : 0f;
                     float score = (1f - clear / want) * 4f        // a short view: the camera would be pushed in
                                   + (clear < shortest ? 3f : 0f)      // so close the rider would fill the screen
                                   + leaves * 2.6f                     // branches in the way
+                                  + edges * 1.6f                      // a post or wall edge right by the lens
+                                  + body * 2.5f                       // a rail or beam across the horse below the sight line
+                                  + roofed * 3.5f                     // inside a building while the rider is outside
                                   + Mathf.Abs(dy) / 90f * 1.3f        // keep behind the rider where possible
                                   + Mathf.Abs(p - pitch) / 40f * 0.7f
                                   + (Mathf.Abs(dy - targetYaw) + Mathf.Abs(p - pitch - targetPitch)) / 120f * 0.5f; // stay put
@@ -72,6 +81,21 @@ namespace CameraView
             float pitchNow = Mathf.Clamp(pitch + pitchOff, lowestPitch, highestPitch);
             Vector3 d = Quaternion.Euler(pitchNow, yaw + yawOff, 0f) * Vector3.back;
             float clearNow = Clear(focus, d, want, ignoreA, ignoreB);
+            // Something came between all at once (a wall corner while the camera was still easing round): rather
+            // than end up in the rider's face, cut straight to the best clear spot (the barn-side ride in CI had the
+            // camera pressed to 0.2 m).
+            if (clearNow < shortest)
+            {
+                Vector3 bestDir = Quaternion.Euler(Mathf.Clamp(pitch + targetPitch, lowestPitch, highestPitch), yaw + targetYaw, 0f) * Vector3.back;
+                if (Clear(focus, bestDir, want, ignoreA, ignoreB) > shortest + 0.5f)
+                {
+                    yawOff = targetYaw;
+                    pitchOff = targetPitch;
+                    d = bestDir;
+                    clearNow = Clear(focus, d, want, ignoreA, ignoreB);
+                    dist = -1f;
+                }
+            }
             float target = Canopy.FreeDistance(focus, d, clearNow, Mathf.Min(shortest, clearNow));
             if (dist < 0f || target < dist) dist = target;                    // in at once: never through a wall
             else dist = Mathf.MoveTowards(dist, target, 2.5f * dt);           // out gently
@@ -80,6 +104,61 @@ namespace CameraView
             float tight = Mathf.InverseLerp(want * 0.75f, shortest, dist);
             fovAdd = Mathf.Lerp(fovAdd, tight * 12f, 1f - Mathf.Exp(-3f * dt));
             return focus + d * dist;
+        }
+
+        static readonly RaycastHit[] edgeHits = new RaycastHit[12];
+
+        /// <summary>How much of five short rays from the camera into its view (two each side, one up, about
+        /// 2 m) hit something solid: a post or a wall corner there fills a side of the
+        /// frame even when the rider is in clear view (the barn-wall still, run 51287357111).</summary>
+        public static float NearSolid(Vector3 cam, Vector3 ahead, Transform ignoreA, Transform ignoreB)
+        {
+            Vector3 side = Vector3.Cross(Vector3.up, ahead);
+            side = side.sqrMagnitude > 0.001f ? side.normalized : Vector3.right;
+            float n = 0f;
+            // Inside the frame: about 17 and 31 degrees to each side, and up. The rays used to point at 37 and
+            // 56 degrees, outside a 40 degree view, so the barn's corner post at the frame's edge was never seen.
+            // Reach 3 m: the barn corner in the barn-wall still stood 2.5 m from the lens and filled a fifth of
+            // the frame, just past the old 2.0-2.4 m rays (run 51361561593).
+            n += RayHits(cam, (ahead + side * 0.3f).normalized, 3.2f, ignoreA, ignoreB) ? 1f : 0f;
+            n += RayHits(cam, (ahead - side * 0.3f).normalized, 3.2f, ignoreA, ignoreB) ? 1f : 0f;
+            n += RayHits(cam, (ahead + side * 0.6f).normalized, 3.0f, ignoreA, ignoreB) ? 0.8f : 0f;
+            n += RayHits(cam, (ahead - side * 0.6f).normalized, 3.0f, ignoreA, ignoreB) ? 0.8f : 0f;
+            n += RayHits(cam, (ahead + Vector3.up * 0.3f).normalized, 2.6f, ignoreA, ignoreB) ? 0.8f : 0f;
+            return n;
+        }
+
+        /// <summary>How much of the horse (or the truck's body) below the focus is cut off from the camera at
+        /// cam: two sight lines, to the saddle and to the chest, 1.3 m under the focus. The focus line itself can
+        /// be clear while a porch beam crosses the horse (the homestead still, run 51374696806).</summary>
+        public static float BodyHidden(Vector3 cam, Vector3 focus, Transform ignoreA, Transform ignoreB)
+        {
+            Vector3 low = focus + Vector3.down * 1.3f;
+            Vector3 flat = focus - cam; flat.y = 0f;
+            Vector3 ahead = flat.sqrMagnitude > 0.01f ? flat.normalized : Vector3.forward;
+            float n = 0f;
+            foreach (Vector3 t in new[] { low, low + ahead * 0.7f })
+            {
+                Vector3 d = t - cam;
+                float len = d.magnitude - 0.4f;       // stop short of the horse itself
+                if (len > 0.1f && RayHits(cam, d / d.magnitude, len, ignoreA, ignoreB)) n += 0.5f;
+            }
+            return n;
+        }
+
+        static bool RayHits(Vector3 from, Vector3 dir, float reach, Transform ignoreA, Transform ignoreB)
+        {
+            int n = Physics.RaycastNonAlloc(from, dir, edgeHits, reach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                var h = edgeHits[i];
+                if (h.collider == null || h.collider is CharacterController) continue;
+                Transform t = h.collider.transform;
+                if (ignoreA != null && t.IsChildOf(ignoreA)) continue;
+                if (ignoreB != null && t.IsChildOf(ignoreB)) continue;
+                return true;
+            }
+            return false;
         }
 
         /// <summary>How far the camera ball can travel from focus along dir (up to length) before it touches
@@ -121,7 +200,8 @@ namespace CameraView
             float minVertical = 2f * Mathf.Atan(Mathf.Tan(31f * Mathf.Deg2Rad) / aspect) * Mathf.Rad2Deg;
             float floor = Mathf.Max(baseFov, Mathf.Min(minVertical, 60f));
             add = Mathf.Lerp(add, extra, 1f - Mathf.Exp(-3f * dt));
-            written = Mathf.Min(floor + add, 75f);
+            float maxVertical = 2f * Mathf.Atan(Mathf.Tan(47.5f * Mathf.Deg2Rad) / aspect) * Mathf.Rad2Deg;   // never wider than 95 degrees across
+            written = Mathf.Min(floor + add, Mathf.Max(floor, Mathf.Min(maxVertical, 75f)));
             cam.fieldOfView = written;
         }
 
@@ -136,15 +216,15 @@ namespace CameraView
         /// rays and one up; measured four times a second.</summary>
         public static float Closeness(Vector3 eye, Transform ignore)
         {
-            if (Time.unscaledTime < nextRoom) return room;
-            nextRoom = Time.unscaledTime + 0.25f;
+            if (Time.realtimeSinceStartup < nextRoom) return room;
+            nextRoom = Time.realtimeSinceStartup + 0.25f;
             const float reach = 7f;
             float sum = 0f;
             for (int i = 0; i < Around.Length; i++)
                 sum += RayFree(eye, Around[i], reach, ignore);
             float avg = sum / Around.Length;
             float roof = RayFree(eye, Vector3.up, 6f, ignore) < 6f ? 1f : 0f;
-            room = Mathf.Clamp01(Mathf.InverseLerp(5.5f, 1.8f, avg) * (0.6f + 0.4f * roof));
+            room = Mathf.Clamp01(Mathf.InverseLerp(6.5f, 2.5f, avg) * (0.6f + 0.4f * roof));   // was 5.5 to 1.8: a stall read only 0.2
             return room;
         }
 

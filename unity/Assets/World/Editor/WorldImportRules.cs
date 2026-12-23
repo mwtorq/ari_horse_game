@@ -41,6 +41,8 @@ namespace World.EditorTools
                 ti.sRGBTexture = false;
                 ti.alphaSource = TextureImporterAlphaSource.FromInput;
             }
+            if (assetPath.Contains("/Textures/Vehicles/"))
+                ti.maxTextureSize = 512;          // parked cars' repainted bodies (B521): small on screen, ten paints
             if (file == "town_sign_diff")
             {
                 // Lettering read at a slant from the road: sharper filtering and the better compressor (B291).

@@ -157,6 +157,25 @@ ROADS = [
     {"pts": [P["farm_liz"], [150, -900], [-300, -1250], [-1100, -1600], [P["desert"][0] + 700, P["desert"][1] + 550], P["village_desert"]], "w": 2.6},
     {"pts": [BEACH, [(BEACH[0] - 300) / 2, -445], [-300, -432], [-235, -425]], "w": 2.4},             # coast lane
 ]
+# Small towns along the long roads (B523; user: "Expand the world to have additional small towns scattered around"):
+# each sits 75 m off its road at a bend, with a lane in. (key, name, road, point on it, side, shops)
+TOWNS = [("town_pine", "Pine Hollow", 12, 2, 1, [("Shop_Hank", "Hank's General Store"), ("Shop_Hazel", "Hazel's Bakery")]),
+         ("town_copper", "Copper Creek", 13, 2, -1, [("Shop_Walt", "Walt's General Store"), ("Shop_Dot", "Dot's Diner")]),
+         ("town_maple", "Maple Ridge", 14, 2, 1, [("Shop_Ruth", "Ruth's General Store"), ("Shop_Amos", "Amos's Tack")]),
+         ("town_dry", "Dry Wells", 15, 2, -1, [("Shop_Earl", "Earl's General Store")]),
+         ("town_bluebell", "Bluebell", 12, 4, -1, [("Shop_Lou", "Lou's General Store"), ("Shop_Pearl", "Pearl's Cafe")])]
+TOWN_IN = {}
+for key_, name_, ri_, pi_, side_, shops_ in TOWNS:
+    pts_ = ROADS[ri_]["pts"]
+    a_, b_ = pts_[pi_ - 1], pts_[pi_ + 1]
+    dx_, dz_ = b_[0] - a_[0], b_[1] - a_[1]
+    n_ = math.hypot(dx_, dz_)
+    px_, pz_ = -dz_ / n_ * side_, dx_ / n_ * side_
+    r0_ = pts_[pi_]
+    P[key_] = [round(r0_[0] + px_ * 75.0, 1), round(r0_[1] + pz_ * 75.0, 1)]
+    TOWN_IN[key_] = (float(r0_[0]), float(r0_[1]))
+    ROADS.append({"pts": [list(r0_), P[key_]], "w": 2.4})
+    print("small town", name_, P[key_])
 
 desert = blob(*P["desert"], 900, 380, seed=5, soft=160) * smoothstep(0, 120, sd)   # dunes ramp in from the shore
 tundra = blob(*P["tundra"], 1050, 330, seed=6, soft=180)
@@ -178,6 +197,7 @@ drive_d = raster_lines(DRIVE)
 
 pads = [("town", P["town"], 100, 60), ("city", P["city"], P["cityR"] + 30, 80),
         ("village_winter", P["village_winter"], 62, 55), ("village_desert", P["village_desert"], 62, 55)]
+pads += [(t_[0], P[t_[0]], 62, 55) for t_ in TOWNS]
 for k in ["farm_heather", "farm_arianna", "farm_liz", "farm_willow"]:
     pads.append((k, P[k], 70, 50))
 pads += [("showgrounds", P["showgrounds"], 165, 60), ("dressage", P["dressage"], 55, 40), ("jump", P["jump"], 55, 40), ("racetrack", P["racetrack"], 95, 50),
@@ -373,10 +393,21 @@ h = edge_h * (1 - wb) + h * wb
 # venues: level each of them again so every building sits on its floor and every arena is flat.
 # The town goes last and is square (its street grid runs out to 68 m, B520): the show grounds' falloff reached into
 # its east end and stood Rosa's and Juan's barns a meter into a rise.
+def _home_r1(h_, c, r, fall, target):
+    """Outer edge of a homestead's leveling (B521 follow-up): wide enough that the ramp from the yard to the land
+    round it stays under about 12% (Whitfield Farm's lane climbed at 39% where the yard sat 8 m above the coast)."""
+    th_ = np.linspace(0, 2 * np.pi, 48, endpoint=False)
+    rr_ = r + fall * 0.7
+    ii_ = np.clip(((c[1] + rr_ * np.sin(th_) + HALF) / D).astype(int), 0, N - 1)
+    jj_ = np.clip(((c[0] + rr_ * np.cos(th_) + HALF) / D).astype(int), 0, N - 1)
+    dh_ = float(np.max(np.abs(h_[ii_, jj_] - target)))
+    return r * 0.9 + max(r * 0.1 + fall * 0.7, dh_ / 0.08)
 for name, c, r, fall in sorted(pads, key=lambda p_: p_[0] == "town"):
     if name in ("city", "mine", "mercity") or name.startswith("cave"):
         continue
     r0, r1 = (74, 112) if name == "town" else (r * 0.9, r + fall * 0.7)
+    if name.startswith("home"):
+        r1 = _home_r1(h, c, r, fall, float(h[int((c[1] + HALF) / D), int((c[0] + HALF) / D)]))
     d_p = np.maximum(np.abs(X - c[0]), np.abs(Z - c[1])) if name == "town" else np.hypot(X - c[0], Z - c[1])
     w_p = 1 - smoothstep(r0, r1, d_p)
     h = h * (1 - w_p) + float(h[int((c[1] + HALF) / D), int((c[0] + HALF) / D)]) * w_p
@@ -393,8 +424,79 @@ h = h * (1 - beach_w) + beach_prof * beach_w
 # door: level the homesteads once more, last.
 for name, c, r, fall in pads:
     if name.startswith("home"):
-        w_p = 1 - smoothstep(r * 0.9, r + fall * 0.7, np.hypot(X - c[0], Z - c[1]))
-        h = h * (1 - w_p) + float(h[int((c[1] + HALF) / D), int((c[0] + HALF) / D)]) * w_p
+        t_ = float(h[int((c[1] + HALF) / D), int((c[0] + HALF) / D)])
+        r1_ = _home_r1(h, c, r, fall, t_)
+        w_p = 1 - smoothstep(r * 0.9, r1_, np.hypot(X - c[0], Z - c[1]))
+        h = h * (1 - w_p) + t_ * w_p
+        if r1_ > r + fall * 0.7 + 1:
+            print("homestead", name, "leveling widened to %.0f m" % r1_)
+# The tundra road (B521 follow-up) climbed at up to 40% where it crosses the rises: cut and fill along it so the
+# grade stays under 14%, carried 14 m to each side; its two ends stay put.
+_tr = np.array(ROADS[14]["pts"], np.float64)
+_s = np.concatenate([[0], np.cumsum(np.hypot(*(_tr[1:] - _tr[:-1]).T))])
+_ss = np.arange(0, _s[-1], 2.0)
+_px, _pz = np.interp(_ss, _s, _tr[:, 0]), np.interp(_ss, _s, _tr[:, 1])
+_ii, _jj = np.clip(((_pz + HALF) / D).astype(int), 0, N - 1), np.clip(((_px + HALF) / D).astype(int), 0, N - 1)
+_prof = h[_ii, _jj].astype(np.float64)
+_t = _prof.copy()
+for _ in range(40000):
+    _d = np.diff(_t)
+    _ex = np.sign(_d) * np.maximum(np.abs(_d) - 0.14 * 2.0, 0)
+    if np.abs(_ex).max() < 0.003:
+        break
+    _t[:-1] += 0.25 * _ex
+    _t[1:] -= 0.25 * _ex
+    _t[:40] = _prof[:40]
+    _t[-40:] = _prof[-40:]
+_dl = (_t - _prof).astype(np.float32)
+_acc = np.zeros((N, N), np.float32)
+_wt = np.zeros((N, N), np.float32)
+_wmax = np.zeros((N, N), np.float32)
+for k_ in np.nonzero(np.abs(_dl) > 0.02)[0]:
+    sl_ = (slice(max(_ii[k_] - 7, 0), _ii[k_] + 8), slice(max(_jj[k_] - 7, 0), _jj[k_] + 8))
+    w_ = (1 - smoothstep(6.0, 15.0, np.hypot(X[sl_] - _px[k_], Z[sl_] - _pz[k_]))).astype(np.float32)
+    _acc[sl_] += w_ * _dl[k_]
+    _wt[sl_] += w_
+    _wmax[sl_] = np.maximum(_wmax[sl_], w_)
+h = h + _wmax * np.where(_wt > 0, _acc / np.maximum(_wt, 1e-6), 0.0)
+print("tundra road: worst grade %.0f%% -> %.0f%% along it" % (100 * np.abs(np.diff(_prof)).max() / 2.0, 100 * np.abs(np.diff(_t)).max() / 2.0))
+# Side caves (user, Dec 23: "Hilltop Cave - can't enter?"): the hills raised behind the mouths (B517) filled the
+# tunnels with ground, so the floor stood up to 13 m high inside them. Cut a level floor through each tunnel.
+for key_, label_, mouth_, yaw_ in CAVES:
+    fx_, fz_ = math.sin(math.radians(yaw_)), math.cos(math.radians(yaw_))
+    into_ = -((X - mouth_[0]) * fx_ + (Z - mouth_[1]) * fz_)
+    side_ = -(X - mouth_[0]) * fz_ + (Z - mouth_[1]) * fx_
+    fl_ = float(h[int((P[key_][1] + HALF) / D), int((P[key_][0] + HALF) / D)])
+    w_ = (1 - smoothstep(3.2, 6.0, np.abs(side_))) * (1 - smoothstep(11.0, 15.0, into_)) * smoothstep(-12.0, -8.0, into_)
+    before_ = float(np.max(np.where(w_ > 0.99, h - fl_, -99)))
+    h = np.where(w_ > 0, h * (1 - w_) + np.minimum(h, fl_) * w_, h)
+    print("cave floor", key_, "highest ground in the tunnel %.1f m above the mouth, now %.1f m" % (before_, float(np.max(np.where(w_ > 0.99, h - fl_, -99)))))
+
+# Explorable caves (B524, user: "Need to be able to fully explore caves"): each side cave goes on as a passage with
+# chambers (Tools/world/cave_layout.py, the CaveSystem<k> models). Keep at least 2.8 m of hill over it; the ground
+# is opened where the passage runs through it (terrain holes, written to world.json and set by WorldBuilder).
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cave_layout
+CAVE_FLOOR = {}
+for k_, (key_, label_, mouth_, yaw_) in enumerate(CAVES):
+    L_ = cave_layout.layout(k_ + 1)
+    fl_ = float(h[int((P[key_][1] + HALF) / D), int((P[key_][0] + HALF) / D)])
+    CAVE_FLOOR[key_] = fl_
+    fx_, fz_ = math.sin(math.radians(yaw_)), math.cos(math.radians(yaw_))
+    rx_, rz_ = fz_, -fx_
+    raised_ = 0.0
+    for (bx_, by_, zf_, w_, hg_) in L_["stations"][7:] + [t_ for b_ in L_["branches"] for t_ in b_]:
+        wx_, wz_ = mouth_[0] - bx_ * rx_ - by_ * fx_, mouth_[1] - bx_ * rz_ - by_ * fz_
+        ci_, cj_ = int((wz_ + HALF) / D), int((wx_ + HALF) / D)
+        n_ = int((w_ / 2 + 10) / D) + 1
+        sl_ = (slice(ci_ - n_, ci_ + n_ + 1), slice(cj_ - n_, cj_ + n_ + 1))
+        d_ = np.hypot(X[sl_] - wx_, Z[sl_] - wz_)
+        wt_ = 1 - smoothstep(w_ / 2 + 1.5, w_ / 2 + 9.0, d_)
+        top_ = fl_ + zf_ + hg_ + 2.8
+        new_ = np.maximum(h[sl_], h[sl_] * (1 - wt_) + top_ * wt_)
+        raised_ = max(raised_, float((new_ - h[sl_]).max()))
+        h[sl_] = new_
+    print("cave system", key_, "floor %.1f m, hill raised up to %.1f m over it" % (fl_, raised_))
 h[i0:i0 + n_r, i0:i0 + n_r] = rsub
 
 # ------------------------------------------------------------------ splat weights
@@ -495,7 +597,8 @@ for (ax_, az_), (bx_, bz_), hw_ in TOWN_STREETS:                                
         d_ = np.where((lx_ > ax_) & (lx_ < bx_), np.abs(lz_ - az_), 99.0)
     else:
         d_ = np.where((lz_ > az_) & (lz_ < bz_), np.abs(lx_ - ax_), 99.0)
-    streets = np.maximum(streets, 1 - smoothstep(hw_ - 0.6, hw_ + 0.6, d_))
+    pad_ = 2.6 if hw_ >= 5.0 else 0.0                # paved streets: bare out past the walks (grass cells are 2.3 m)
+    streets = np.maximum(streets, 1 - smoothstep(hw_ + pad_ - 0.6, hw_ + pad_ + 0.6, d_))
 W[L["path"]] += streets * 6.0
 for fx_, fz_, hw_, hd_ in town_footprints():                         # bare earth under the buildings (no grass indoors)
     W[L["path"]] += ((1 - smoothstep(hw_ + 0.5, hw_ + 2.0, np.abs(lx_ - fx_))) *
@@ -612,6 +715,16 @@ for _lx in np.arange(-62, 63, 6.5):
                       yt.uniform(0.7, 0.95), yt.uniform(0, 360)))
         _town_trees += 1
 print("town yard trees", _town_trees)
+# Street trees in iron grates (B520 follow-up): along the town's cross street, and in front of each city store.
+TOWN_STREET_TREES = [(sx_ * 4.3, sz_ * zz_) for sx_ in (-1, 1) for sz_ in (-1, 1) for zz_ in (30.5, 42.0)]
+_cc, _cell = P["city"], 74.0
+CITY_ZS = _cc[1] - 1.5 * _cell
+CITY_SLOTS = [_cc[0] + bi_ * _cell + o_ for bi_ in (-2, -1) for o_ in (-19.5, -6.5, 6.5, 19.5)]
+CITY_STREET_TREES = [(x_ + 4.0, CITY_ZS + side_ * 7.9) for x_ in CITY_SLOTS for side_ in (-1, 1)]
+for tx_, tz_ in TOWN_STREET_TREES:
+    trees.append((P["town"][0] + tx_, P["town"][1] + tz_, PI["TreeB"], 0.62, yt.uniform(0, 360)))
+for tx_, tz_ in CITY_STREET_TREES:
+    trees.append((tx_, tz_, PI["TreeA"], 0.55, yt.uniform(0, 360)))
 trees = np.array(trees, np.float32)
 print("trees", len(trees), {p: int((trees[:, 2] == i).sum()) for i, p in enumerate(PROTOS)})
 
@@ -734,14 +847,23 @@ for name, (lx, side) in SHOP_LOTS.items():
                        "cx": x, "cz": z})
     town_lots.append((x, z, 8.5 if name.startswith("Rosa") else 6.5 if name.startswith("Juan") else 5.0, 5.5, face))
 rng_t = np.random.default_rng(77)
-for lot in HOME_LOTS:
+# Eight house colors (House1-8: the shop-interiors thread added yellow, gray-blue, barn red and sage, B521): each
+# appears about evenly, and no two homes in a row repeat one.
+_house_picks = []
+for k_ in range(len(HOME_LOTS)):
+    if k_ % 8 == 0:
+        _bag = list(rng_t.permutation(8) + 1)
+        if _house_picks and _bag[0] == _house_picks[-1]:
+            _bag.append(_bag.pop(0))
+    _house_picks.append(int(_bag[k_ % 8]))
+for k_lot, lot in enumerate(HOME_LOTS):
     if len(lot) == 3:                                 # (x along Main Street, side, yaw)
         x, z, face = C[0] + lot[0], C[1] + lot[1] * MAIN_Z, lot[2]
     else:
         x, z, face = C[0] + lot[0], C[1] + lot[1], lot[2]
         if lot[3] == "z":                             # facing a back lane: the lane is past the home's front
             face = 0.0 if lot[1] > 0 else 180.0
-    put("House%d" % (1 + int(rng_t.integers(0, 4))), x, z, r=face + float(rng_t.uniform(-1.5, 1.5)), col=1, y=base_y)
+    put("House%d" % _house_picks[k_lot], x, z, r=face + float(rng_t.uniform(-1.5, 1.5)), col=1, y=base_y)
     town_lots.append((x, z, 5.0, 5.5, face))
 # Main Street sidewalk lamps, both sides, between the lots; a few barrels by the shop porches.
 for lx in (-62, -51.5, -42, -30.5, 30.5, 42, 51.5):
@@ -812,6 +934,102 @@ for i_, (fx_, fz_, hw_, hd_) in enumerate(_feet):
         put("GardenBed", gx_, gz_, r=0.0 if not along_x else 90.0, col=1, y=base_y)
         n_bed += 1
 print("town yards: fence pieces", n_fence, "garden beds", n_bed)
+# Where the paving meets the dirt roads: the asphalt narrows and the sidewalks ramp down (no hard edge).
+put("TownStreetEnd", C[0] + 66.0, C[1], r=0.0, col=2, y=base_y)
+put("TownStreetEnd", C[0] - 66.0, C[1], r=180.0, col=2, y=base_y)
+put("TownStreetEndB", C[0], C[1] + 66.0, r=-90.0, col=2, y=base_y)
+put("TownStreetEndB", C[0], C[1] - 66.0, r=90.0, col=2, y=base_y)
+# Sidewalk life (B520 follow-up): a hitching rail at the curb in front of every shop, troughs by the horse shops,
+# planters at the shop fronts, benches in front of the Main Street homes, a mailbox at every home's walk, geraniums
+# by every front door and grates round the street trees.
+walk_y = base_y + 0.15
+for name, (lx, side) in SHOP_LOTS.items():
+    x0, z0 = C[0] + lx, C[1] + side * 4.25
+    out_ = 1.0 if lx > 0 else -1.0                    # away from the square
+    # Beside the door, not in front of it: the door probe found the rail blocking every shop's doorway (run 51338868053).
+    barn_ = name.startswith(("Rosa", "Juan"))        # wide barn doors: keep both well to the sides
+    put("HitchRail", x0 - out_ * (5.6 if barn_ else 3.4), z0, r=0.0, col=1, y=walk_y)
+    if name.startswith(("Rosa", "Juan", "Gary")):
+        put("WaterTrough", x0 + out_ * (5.6 if barn_ else 3.0), z0, r=0.0, col=1, y=walk_y)
+    else:
+        put("Planter", x0 + out_ * 3.6, C[1] + side * 5.5, r=0.0, col=1, y=walk_y)
+for lot in HOME_LOTS:
+    lx, lz = (lot[0], lot[1] * MAIN_Z) if len(lot) == 3 else (lot[0], lot[1])
+    face = lot[2]
+    hx_, hz_ = C[0] + lx, C[1] + lz
+    for sx_ in (-1.25, 1.25):
+        px_, pz_ = local((hx_, hz_), face, sx_, 5.75)
+        put("FlowerPot", px_, pz_, r=face, col=1, y=base_y + 0.02)
+    if len(lot) == 3:                                 # on Main Street: a bench on the walk, and the mailbox at the curb
+        bx_, bz_ = local((hx_, hz_), face, -2.6, 7.2)
+        put("Bench", bx_, bz_, r=face, col=1, y=walk_y)
+        mx_, mz_ = local((hx_, hz_), face, 2.8, 8.2)
+        put("Mailbox", mx_, mz_, r=face, col=1, y=walk_y)
+    elif lot[3] == "x":                               # on the cross street: mailbox at the curb
+        mx_, mz_ = local((hx_, hz_), face, 2.8, 7.6)
+        put("Mailbox", mx_, mz_, r=face, col=1, y=walk_y)
+    else:                                             # on a back lane: mailbox at the lane's edge
+        mx_, mz_ = local((hx_, hz_), face, 2.8, 7.3)
+        put("Mailbox", mx_, mz_, r=face, col=1, y=base_y)
+for tx_, tz_ in TOWN_STREET_TREES:
+    put("TreeGrate", C[0] + tx_, C[1] + tz_, r=0.0, col=0, y=walk_y + 0.01)
+# Parked pickups and an SUV or two at the Main Street curbs (B521), staggered so a rider still has room between
+# them, and two on the cross street. Driving is on the right: cars on the south curb face east (+x).
+# Each stands between doorways (the door probe found cars parked across home doors, run 51338868053).
+TOWN_CARS = [(30.5, 1, "VehTruck_red"), (-46.0, 1, "VehTruck_white"), (47.0, 1, "VehCar_sage"),
+             (-30.5, -1, "VehTruck_tan"), (46.0, -1, "VehCar_silver"), (-40.0, -1, "VehTruck_navy")]   # x -8 was on the square's cobbles, wheels sunk in
+for lx, side, m_ in TOWN_CARS:
+    put(m_, C[0] + lx, C[1] + side * 2.45, r=-90.0 if side > 0 else 90.0, col=1, y=base_y + 0.05)
+put("VehTruck_forest", C[0] + 1.95, C[1] + 30.5, r=0.0, col=1, y=base_y + 0.05)
+put("VehCar_maroon", C[0] - 1.95, C[1] - 30.5, r=180.0, col=1, y=base_y + 0.05)
+# Street furniture (B521): green street name signs where the streets meet the lane round town, fire hydrants at
+# the curbs, litter bins by the benches, and a line of wooden utility poles with sagging wires behind the north and
+# south lanes.
+for sx_, sz_, a_, b_ in ((5.6, 43.4, "@Elm St", "@North Ln"), (-5.6, -43.4, "@Elm St", "@South Ln")):
+    put("StreetSign", C[0] + sx_, C[1] + sz_, r=90.0, col=1, y=ground(C[0] + sx_, C[1] + sz_), cell=cell(a_))
+    put("StreetBlade", C[0] + sx_, C[1] + sz_, r=0.0, col=0, y=ground(C[0] + sx_, C[1] + sz_), cell=cell(b_))
+for sx_, sz_, b_ in ((43.6, 6.6, "@East Ln"), (-43.6, -6.6, "@West Ln")):
+    put("StreetSign", C[0] + sx_, C[1] + sz_, r=0.0, col=1, y=walk_y, cell=cell("@Main St"))
+    put("StreetBlade", C[0] + sx_, C[1] + sz_, r=90.0, col=0, y=walk_y, cell=cell(b_))
+for hx_, hz_ in ((47.0, 4.05), (-47.0, -4.05), (-30.5, -4.05), (3.6, 23.0), (-3.6, -40.0)):
+    put("FireHydrant", C[0] + hx_, C[1] + hz_, r=0.0, col=1, y=walk_y)
+for lot in HOME_LOTS[:5]:
+    tx_, tz_ = local((C[0] + lot[0], C[1] + lot[1] * MAIN_Z), lot[2], -3.9, 7.3)
+    put("TrashCan", tx_, tz_, r=0.0, col=1, y=walk_y)
+for tx_, tz_ in ((-21.5, 7.4), (21.5, -7.4)):
+    put("TrashCan", C[0] + tx_, C[1] + tz_, r=0.0, col=1, y=walk_y)
+for pz_ in (-50.6, 50.6):
+    for k_, px_ in enumerate((-45.0, -15.0, 15.0, 45.0)):
+        put("UtilityPole", C[0] + px_, C[1] + pz_, r=0.0, col=1, y=ground(C[0] + px_, C[1] + pz_) - 0.05)
+        if k_:
+            y0_ = ground(C[0] + px_, C[1] + pz_) - 0.05
+            put("PowerLine", C[0] + px_, C[1] + pz_, r=0.0, col=0, y=y0_)      # spans west to the last pole
+# Road signs (B522; user: 'Signs indicating things like "horse crossing" in town'): horse crossing and speed limit
+# on the four roads into town, yield at the square, stop where the lanes meet the streets, horse parking by the
+# hitching rails. Each faces the traffic it is for, on that traffic's right (driving on the right).
+for ex_, ez_, r_ in ((70.0, 7.6, 90.0), (-70.0, -7.6, -90.0), (-6.9, 70.0, 0.0), (6.9, -70.0, 180.0)):
+    put("RoadSignSpeed", C[0] + ex_, C[1] + ez_, r=r_, col=1, y=ground(C[0] + ex_, C[1] + ez_))
+    hx_, hz_ = (ex_ * 1.25, ez_) if abs(ex_) > 50 else (ex_, ez_ * 1.25)
+    put("RoadSignHorse", C[0] + hx_, C[1] + hz_, r=r_, col=1, y=ground(C[0] + hx_, C[1] + hz_))
+for yx_, yz_, r_ in ((23.5, 6.9, 90.0), (-23.5, -6.9, -90.0), (-5.9, 23.5, 0.0), (5.9, -23.5, 180.0)):
+    put("RoadSignYield", C[0] + yx_, C[1] + yz_, r=r_, col=1, y=walk_y)
+for sx_, sz_, r_ in ((8.0, 50.6, 90.0), (-8.0, 43.4, -90.0), (8.0, -43.4, 90.0), (-8.0, -50.6, -90.0)):
+    put("RoadSignStop", C[0] + sx_, C[1] + sz_, r=r_, col=1, y=ground(C[0] + sx_, C[1] + sz_))
+for name, (lx, side) in SHOP_LOTS.items():
+    if name.startswith(("Gary", "Ray", "Mark", "Rosa", "Juan")):
+        out_ = 1.0 if lx > 0 else -1.0
+        px_ = lx - out_ * ((5.6 if name.startswith(("Rosa", "Juan")) else 3.4) + 1.6)
+        put("RoadSignParking", C[0] + px_, C[1] + side * 4.25, r=0.0 if side < 0 else 180.0, col=1, y=walk_y)
+# Road wear (B521): manhole covers on the center line, storm drains at the curbs, patched asphalt here and there.
+road_y = base_y + 0.05
+for mx_ in (-58.0, -33.0, 27.0, 52.0):
+    put("ManholeCover", C[0] + mx_, C[1] + 0.3, r=0.0, col=0, y=road_y + 0.005)
+for mz_ in (-50.0, 33.0, 55.0):
+    put("ManholeCover", C[0] - 0.2, C[1] + mz_, r=0.0, col=0, y=road_y + 0.005)
+for dx_, side in ((-41.0, 1), (-19.5 - 3.0, -1), (39.0, -1), (62.0, 1), (-63.0, -1)):
+    put("StormDrain", C[0] + dx_, C[1] + side * 3.2, r=0.0, col=0, y=road_y + 0.004)
+for px_, pz_, pr_ in ((-49.0, -1.2, 20.0), (34.0, 1.0, -70.0), (58.0, -0.6, 140.0), (0.8, -45.0, 80.0), (-0.5, 51.0, 10.0)):
+    put("AsphaltPatch", C[0] + px_, C[1] + pz_, r=pr_, col=0, y=road_y + 0.003)
 for lx, side in ((-29.8, 1), (20.2, 1), (-20.2, -1), (29.8, -1)):
     put("Barrel", C[0] + lx, C[1] + side * 6.6, r=float(rng_t.uniform(0, 360)), col=1, y=base_y)
 # Where the people stand (B158): each shopkeeper at their shop door, background people around the plaza.
@@ -994,6 +1212,61 @@ for key_, vname_, came_, homes_, shop_, sname_ in [
         put("Barrel", V[0] + lx_, V[1] + lz_, col=1, y=vy_)
     ex_, ez_ = V[0] + 44 * math.cos(in_ + 0.16), V[1] + 44 * math.sin(in_ + 0.16)
     put("FarmSign", ex_, ez_, r=yaw_to(math.cos(in_), math.sin(in_)), col=1, cell=cell(vname_))
+# Small towns (B523): the same ring round a little square, homes in all eight colors, one or two shops opposite
+# the way in, lamps, a bench, a hitching rail and a trough, and the town's name board at the lane.
+rng_st = np.random.default_rng(523)
+for key_, vname_, _ri, _pi, _sd, shops_ in TOWNS:
+    V = P[key_]
+    vy_ = ground(*V)
+    came_ = TOWN_IN[key_]
+    in_ = math.atan2(came_[1] - V[1], came_[0] - V[0])
+    colors_ = list(rng_st.permutation(8) + 1)
+    shop_k_ = {4: shops_[0]} if len(shops_) == 1 else {3: shops_[0], 5: shops_[1]}
+    for k_ in range(1, 8):
+        th_ = in_ + 2 * math.pi * k_ / 8
+        rr_ = 31.0 + float(rng_st.uniform(-2.5, 2.5))
+        x_, z_ = V[0] + rr_ * math.cos(th_), V[1] + rr_ * math.sin(th_)
+        face_ = yaw_to(V[0] - x_, V[1] - z_)
+        if k_ in shop_k_:
+            store(shop_k_[k_][0], shop_k_[k_][1], x_, z_, face_, vy_, key_)
+            hx_, hz_ = local((x_, z_), face_, -4.6, 8.6)
+            put("HitchRail", hx_, hz_, r=face_, col=1, y=vy_)
+            if rng_st.random() < 0.7:                  # a pickup or car parked beside the store
+                vx_, vz_ = local((x_, z_), face_, 6.6, 8.4)
+                put(["VehTruck_red", "VehTruck_white", "VehTruck_tan", "VehTruck_forest", "VehCar_silver", "VehCar_navy"][int(rng_st.integers(6))],
+                    vx_, vz_, r=face_ + 180 + float(rng_st.uniform(-6, 6)), col=1, y=vy_ + 0.05)
+            for lx_ in (-2.6, 2.6):
+                fx_, fz_ = local((x_, z_), face_, lx_, 5.9)
+                put("FlowerPot", fx_, fz_, r=face_, col=1, y=vy_ + 0.02)
+        else:
+            put("House%d" % colors_[k_ % 8], x_, z_, r=face_ + float(rng_st.uniform(-4, 4)), col=1, y=vy_)
+            mx_, mz_ = local((x_, z_), face_, 2.8, 7.4)
+            put("Mailbox", mx_, mz_, r=face_, col=1, y=vy_)
+            # a picket-fenced back yard with a garden bed, as in the main town
+            cs_ = [local((x_, z_), face_, u_, v_) for u_, v_ in ((-5.8, -5.2), (-5.8, -14.5), (5.8, -14.5), (5.8, -5.2))]
+            for a_, b_ in zip(cs_, cs_[1:]):
+                L_ = math.hypot(b_[0] - a_[0], b_[1] - a_[1])
+                n_ = max(1, int(round(L_ / 2.4)))
+                ux_, uz_ = (b_[0] - a_[0]) / L_, (b_[1] - a_[1]) / L_
+                for j_ in range(n_):
+                    t_ = (j_ + 0.5) * L_ / n_
+                    put("PicketFence", a_[0] + ux_ * t_, a_[1] + uz_ * t_, r=yaw_to(ux_, uz_) - 90.0, s=[L_ / n_ / 2.4, 1, 1], col=1, y=vy_)
+            gx_, gz_ = local((x_, z_), face_, 0.0, -10.2)
+            put("GardenBed", gx_, gz_, r=face_ + 90, col=1, y=vy_)
+    for k_ in range(4):
+        th_ = in_ + math.pi / 4 + math.pi / 2 * k_
+        put("StreetLamp", V[0] + 11 * math.cos(th_), V[1] + 11 * math.sin(th_), r=math.degrees(-th_) + 90, col=1, y=vy_ + 0.02)
+    put("WaterTrough", V[0] + 2.5 * math.cos(in_ + math.pi / 2), V[1] + 2.5 * math.sin(in_ + math.pi / 2),
+        r=math.degrees(-in_), col=1, y=vy_)
+    bx_, bz_ = V[0] + 7.0 * math.cos(in_ + math.pi), V[1] + 7.0 * math.sin(in_ + math.pi)
+    put("Bench", bx_, bz_, r=yaw_to(math.cos(in_), math.sin(in_)), col=1, y=vy_)
+    put("TrashCan", bx_ + 1.6 * math.cos(in_ + math.pi / 2), bz_ + 1.6 * math.sin(in_ + math.pi / 2), col=1, y=vy_)
+    for lx_, lz_ in ((-1.2, 0.6), (0.9, -0.9)):
+        put("Barrel", V[0] + lx_ - 2.5 * math.cos(in_ + math.pi / 2), V[1] + lz_ - 2.5 * math.sin(in_ + math.pi / 2), col=1, y=vy_)
+    ex_, ez_ = V[0] + 44 * math.cos(in_ + 0.16), V[1] + 44 * math.sin(in_ + 0.16)
+    put("FarmSign", ex_, ez_, r=yaw_to(math.cos(in_), math.sin(in_)), col=1, cell=cell(vname_))
+    sx_, sz_ = came_[0] + 6.0 * math.cos(in_ + 2.4), came_[1] + 6.0 * math.sin(in_ + 2.4)
+    put("RoadSignSpeed", sx_, sz_, r=yaw_to(-math.cos(in_), -math.sin(in_)), col=1)
 
 # --- show grounds: dressage arena (20 x 60), jump ring (40 x 70, one course), barrel pen (cloverleaf)
 Dc = P["dressage"]
@@ -1096,7 +1369,9 @@ for dx_, dz_, r_ in ((4.5, 2.6, 20), (6.0, -2.9, 140), (9.0, 3.4, 250)):
 # More caves (B343): the same rock outcrop, turned and sized differently, with no passage. Nothing tells them apart
 # from the one that leads to the sea city.
 for k_, (key_, label_, mouth_, yaw_) in enumerate(CAVES):
-    put("CaveMouth", mouth_[0], mouth_[1], r=yaw_, s=[1.0, 0.86, 0.9, 1.12, 0.95, 1.05][k_ % 6], col=2, y=ground(*P[key_]) - 0.35)
+    # open behind, at full size so its tunnel meets the cave beyond (B524)
+    put("CaveMouthOpen", mouth_[0], mouth_[1], r=yaw_, col=2, y=ground(*P[key_]) - 0.35)
+    put("CaveSystem%d" % (k_ + 1), mouth_[0], mouth_[1], r=yaw_, col=2, y=CAVE_FLOOR[key_] - 0.03)
 
 Ct = P["city"]
 c_y = ground(*Ct)
@@ -1150,6 +1425,49 @@ for side_, row_ in ((1, NORTH), (-1, SOUTH)):
         put("StreetLamp", lx_, zs_ + side_ * 9.2, r=face_, col=1, y=my_)
         if int(lx_) % 2 == 0:
             put("Barrel", lx_ + 1.8, zs_ + side_ * 9.6, r=face_, col=1, y=my_)
+for tx_, tz_ in CITY_STREET_TREES:
+    put("TreeGrate", tx_, tz_, r=0.0, col=0, y=c_y + 0.26)
+for x_ in slots_:
+    for side_ in (-1, 1):
+        put("Planter", x_ - 3.4, zs_ + side_ * 8.6, r=0.0, col=1, y=my_)
+for cx_ in (Ct[0] - 2.5 * CELL + 8.5, Ct[0] - 1.5 * CELL - 8.5, Ct[0] - 1.5 * CELL + 8.5, Ct[0] - 0.5 * CELL - 8.5):
+    put("Crosswalk", cx_, zs_, r=90.0, col=0, y=c_y + 0.11)              # across Main Street at each corner
+# Cars parked along both curbs of Main Street (B521), one per store front with a few gaps, clear of the crosswalks.
+CITY_PAINTS = ["VehCar_silver", "VehCar_navy", "VehCar_white", "VehTruck_gray", "VehCar_black", "VehCar_maroon",
+               "VehCar_tan", "VehTruck_white", "VehCar_sage", "VehTruck_red"]
+rng_v = np.random.default_rng(21)
+n_cars = 0
+for side_ in (-1, 1):
+    for i_, x_ in enumerate(slots_):
+        # between two store doors, not across one (the door probe, run 51338868053), and clear of the crosswalks
+        if i_ % 4 == 3 or rng_v.random() < 0.2:
+            continue
+        put(CITY_PAINTS[n_cars % len(CITY_PAINTS)], x_ + 6.5 + float(rng_v.uniform(-0.6, 0.6)), zs_ + side_ * 5.9,
+            r=-90.0 if side_ > 0 else 90.0, col=1, y=c_y + 0.10)
+        n_cars += 1
+print("city parked cars", n_cars)
+# Traffic signals, street name signs, hydrants and litter bins (B521) at Main Street's three corners.
+for k_, ix_ in enumerate((Ct[0] - 2.5 * CELL, Ct[0] - 1.5 * CELL, Ct[0] - 0.5 * CELL)):
+    corners_ = [(7.6, -7.6, 0.0), (-7.6, 7.6, 180.0)] + ([(7.6, 7.6, -90.0), (-7.6, -7.6, 90.0)] if k_ == 1 else [])
+    for ox_, oz_, r_ in corners_:
+        put("TrafficLight", ix_ + ox_, zs_ + oz_, r=r_, col=1, y=my_)
+    sx_, sz_ = ix_ + 8.0, zs_ + 9.4
+    put("StreetSign", sx_, sz_, r=0.0, col=1, y=my_, cell=cell("@Main St"))
+    put("StreetBlade", sx_, sz_, r=90.0, col=0, y=my_, cell=cell(("@2nd Ave", "@3rd Ave", "@4th Ave")[k_]))
+for x_ in slots_[1::2]:
+    for side_ in (-1, 1):
+        put("FireHydrant", x_ - 9.0, zs_ + side_ * 7.5, r=0.0, col=1, y=my_)
+for x_ in slots_[::2]:
+    for side_ in (-1, 1):
+        put("TrashCan", x_ + 7.6, zs_ + side_ * 7.8, r=0.0, col=1, y=my_)
+for k_, x_ in enumerate(slots_):
+    put("ManholeCover", x_ + 3.0, zs_ + (1.8 if k_ % 2 else -2.2), r=0.0, col=0, y=c_y + 0.105)
+    if k_ % 2 == 0:
+        put("StormDrain", x_ - 6.5, zs_ + (6.75 if k_ % 4 else -6.75), r=0.0, col=0, y=c_y + 0.104)
+    if k_ % 3 == 1:
+        put("AsphaltPatch", x_ - 2.0, zs_ + (3.2 if k_ % 2 else -3.4), r=float(30 * k_), col=0, y=c_y + 0.103)
+for sz_ in (-8.5, 8.5):
+    put("Crosswalk", Ct[0] - 1.5 * CELL, zs_ + sz_, r=0.0, col=0, y=c_y + 0.11)   # across the side street
 # city buildings on the back halves of the street's blocks
 for bi_, bj_ in ((-2, -1), (-1, -1), (-2, -2), (-1, -2)):
     bx_, bz_ = Ct[0] + bi_ * CELL, Ct[1] + bj_ * CELL
@@ -1185,6 +1503,7 @@ P["city_horse_yard"] = [float(Hm[0]), float(Hm[1] + 18)]
 map_places += [{"name": "City Market", "x": P["city_market"][0], "z": P["city_market"][1], "hidden": False},
                {"name": "City Horse Market", "x": float(Hm[0]), "z": float(Hm[1]), "hidden": False},
                {"name": "Grand Hotel", "x": P["city_hotel"][0], "z": P["city_hotel"][1], "hidden": False}]
+map_places += [{"name": t_[1], "x": P[t_[0]][0], "z": P[t_[0]][1], "hidden": False} for t_ in TOWNS]   # small towns (B523)
 
 # --- the hidden mer-city on the deep sea floor. Nothing of it reaches the surface: the water is opaque below 2 m and
 # its color stops changing below 16 m; the tallest spire ends 14 m under the surface. The only way in is the cave.
@@ -1246,7 +1565,32 @@ json.dump({"props": props, "signs": sign_texts, "shops": shop_doors, "people": p
            "lanes": [{"flat": [float(v) for pt in ln for v in pt]} for ln in LANES]}, open(os.path.join(OUT, "props.json"), "w"))
 print("props", len(props), "signs", len(sign_texts))
 
+# Terrain holes where a cave passage runs through the ground (B524): grid cells (i = z row, j = x column).
+holes = []
+for k_, (key_, label_, mouth_, yaw_) in enumerate(CAVES):
+    st_ = np.array(cave_layout.all_stations(cave_layout.layout(k_ + 1)))
+    fl_ = CAVE_FLOOR[key_]
+    fx_, fz_ = math.sin(math.radians(yaw_)), math.cos(math.radians(yaw_))
+    ci_, cj_ = int((mouth_[1] + HALF) / D), int((mouth_[0] + HALF) / D)
+    n_ = int(115 / D)
+    I_, J_ = np.mgrid[ci_ - n_:ci_ + n_, cj_ - n_:cj_ + n_]
+    cx_, cz_ = X[I_, J_] + D / 2, Z[I_, J_] + D / 2
+    by_ = -((cx_ - mouth_[0]) * fx_ + (cz_ - mouth_[1]) * fz_)
+    bx_ = -(cx_ - mouth_[0]) * fz_ + (cz_ - mouth_[1]) * fx_
+    dd_ = (bx_[..., None] - st_[:, 0]) ** 2 + (by_[..., None] - st_[:, 1]) ** 2
+    near_ = np.argmin(dd_, axis=-1)
+    lat_ = np.sqrt(np.min(dd_, axis=-1))
+    floor_ = fl_ + st_[near_, 2]
+    roof_ = floor_ + st_[near_, 4]
+    hmin_ = np.minimum.reduce([h[I_, J_], h[I_ + 1, J_], h[I_, J_ + 1], h[I_ + 1, J_ + 1]])
+    hmax_ = np.maximum.reduce([h[I_, J_], h[I_ + 1, J_], h[I_, J_ + 1], h[I_ + 1, J_ + 1]])
+    sel_ = (by_ > 7.6) & (lat_ < st_[near_, 3] / 2 + 0.6) & (hmax_ > floor_ - 0.25) & (hmin_ < roof_ + 1.0)
+    for i_, j_ in zip(I_[sel_], J_[sel_]):
+        holes += [int(i_), int(j_)]
+    print("cave holes", key_, int(sel_.sum()), "cells")
+
 meta = {
+    "holes": holes,
     "tile": TILE, "tiles": TILES, "half": HALF, "heightRes": RES + 1, "splatRes": SPLAT_RES,
     "floor": FLOOR, "heightScale": HSCALE, "seaLevel": 0.0, "layers": LAYERS, "protos": PROTOS,
     "ranchTile": [TILES // 2, TILES // 2], "treeCount": int(len(trees)),

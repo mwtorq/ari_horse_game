@@ -22,7 +22,7 @@ namespace World.EditorTools
         const string Tex = Art + "/Textures/Town/";
         const string RanchTex = "Assets/Ranch/Art/Textures/";
         const string RanchPrefabs = "Assets/Ranch/Generated/Prefabs/";
-        const int SignCols = 4, SignRows = 24;
+        const int SignCols = 4, SignRows = 28;
 
         [Serializable] class Prop { public string m; public float x, y, z, r; public float[] s; public int col; public int c; }
         [Serializable] class Shop { public string name; public float x, y, z, face; }
@@ -59,9 +59,22 @@ namespace World.EditorTools
             { "t_siding_cream", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.93f, 0.86f, 0.66f), 0.1f) },
             { "t_siding_sage", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.62f, 0.70f, 0.58f), 0.1f) },
             { "t_siding_blue", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.58f, 0.68f, 0.78f), 0.1f) },
+            { "t_siding_yellow", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.92f, 0.82f, 0.52f), 0.1f) },
+            { "t_siding_gray", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.56f, 0.60f, 0.64f), 0.1f) },
+            { "t_roof_red", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.46f, 0.22f, 0.18f), 0.12f) },
             { "t_siding_red", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.46f, 0.12f, 0.10f), 0.1f) },
             { "t_brick", new Spec(Tex + "town_brick_diff.jpg", Tex + "town_brick_nor.jpg", Color.white, 0.08f) },
-            { "t_trim", new Spec(null, null, C(0.93f, 0.93f, 0.90f), 0.15f) },
+            { "t_trim", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.92f, 0.91f, 0.87f), 0.15f) },   // painted wood, not flat gray
+            // Shop room finishes (B602): tinted plaster for the walls above the wainscot, and a checker tile floor.
+            { "t_wall_sage", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.74f, 0.82f, 0.70f)) },
+            { "t_wall_butter", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.98f, 0.90f, 0.66f)) },
+            { "t_wall_blue", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.70f, 0.80f, 0.88f)) },
+            { "t_wall_rose", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.93f, 0.76f, 0.72f)) },
+            { "t_wall_gray", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.80f, 0.80f, 0.78f)) },
+            // Shop ceilings glow faintly warm, as if lit by the lamps below: a shop is one big mesh and Unity gives a
+            // mesh only its few strongest lights, so beside street lamps a ceiling could go dark (Gary's did).
+            { "t_ceiling", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.98f, 0.93f, 0.82f), 0.06f, 0f, 0.55f) },
+            { "t_floor_check", new Spec(Tex + "town_floor_check_diff.jpg", null, Color.white, 0.35f) },
             { "t_roof_brown", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.50f, 0.38f, 0.32f), 0.12f) },
             { "t_roof_green", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.34f, 0.44f, 0.38f), 0.12f) },
             { "t_timber", new Spec(Tex + "town_timber_diff.jpg", Tex + "town_timber_nor.jpg", C(0.45f, 0.36f, 0.30f)) },
@@ -78,6 +91,7 @@ namespace World.EditorTools
             { "t_iron", new Spec(null, null, C(0.10f, 0.10f, 0.11f), 0.4f, 0.7f) },
             { "t_water", new Spec(null, null, C(0.16f, 0.36f, 0.42f), 0.92f) },
             { "t_sign", new Spec(Tex + "town_sign_diff.png", null, Color.white, 0.08f) },
+            { "t_roadsign", new Spec(Tex + "town_roadsign_diff.png", null, Color.white, 0.25f) },   // town road signs (B522)
             { "t_clock", new Spec(Tex + "town_clock_diff.png", null, Color.white, 0.2f) },
             { "t_red", new Spec(null, null, C(0.62f, 0.10f, 0.09f), 0.2f) },
             { "t_blue", new Spec(null, null, C(0.13f, 0.26f, 0.52f), 0.2f) },
@@ -120,12 +134,16 @@ namespace World.EditorTools
             { "g_leaf", new Spec(null, null, C(0.20f, 0.40f, 0.15f), 0.12f) },
             { "g_ember", new Spec(null, null, C(1.0f, 0.42f, 0.08f), 0.2f, 0f, 2.2f) },
             { "c_dark", new Spec(null, null, C(0.012f, 0.012f, 0.014f), 0f) },
+            { "m_gem", new Spec(null, null, C(0.86f, 0.16f, 0.5f), 0.85f, 0f, 1.4f) },
+            { "cave_floor", new Spec(Tex + "cave_floor_diff.jpg", Tex + "cave_floor_nor.jpg", C(0.8f, 0.76f, 0.7f), 0.05f) },
+            { "cave_wall", new Spec(Tex + "cave_wall_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.72f, 0.66f, 0.6f), 0.08f) },
             { "rock_face", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", Color.white, 0.05f) },
             { "c_fac_brick", new Spec(Tex + "city_facade_brick.jpg", null, Color.white, 0.18f) },
             { "c_fac_concrete", new Spec(Tex + "city_facade_concrete.jpg", null, Color.white, 0.2f) },
             { "c_fac_tile", new Spec(Tex + "city_facade_tile.jpg", null, Color.white, 0.2f) },
             { "c_fac_glass", new Spec(Tex + "city_facade_glass.jpg", null, Color.white, 0.82f, 0.1f) },
             { "c_asphalt", new Spec(Tex + "city_asphalt_diff.jpg", Tex + "city_asphalt_nor.jpg", C(0.8f, 0.8f, 0.82f), 0.12f) },
+            { "c_patch", new Spec(Tex + "city_asphalt_diff.jpg", Tex + "city_asphalt_nor.jpg", C(0.52f, 0.52f, 0.55f), 0.16f) },   // patched asphalt (B521)
             { "c_pave", new Spec(Tex + "city_pave_diff.jpg", Tex + "city_pave_nor.jpg", Color.white, 0.1f) },
             { "c_concrete", new Spec(Tex + "city_concrete_diff.jpg", Tex + "city_concrete_nor.jpg", C(0.8f, 0.8f, 0.8f), 0.1f) },
             { "c_roof", new Spec(Tex + "city_concrete_diff.jpg", Tex + "city_concrete_nor.jpg", C(0.5f, 0.5f, 0.52f), 0.08f) },
@@ -171,6 +189,7 @@ namespace World.EditorTools
                 if (p.c >= 0) ApplySign(inst, p.c);
                 AddColliders(inst, p.col, p.m);
                 if (p.m == "ranch:Barn") FitFarmBarn(inst.transform);
+                if (p.m.StartsWith("CaveSystem")) LightCave(inst.transform);
                 foreach (var r in inst.GetComponentsInChildren<Renderer>(true))
                     if (r.GetComponentInParent<WorldSpin>() == null)
                         GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.BatchingStatic);
@@ -389,7 +408,11 @@ namespace World.EditorTools
         {
             if (Prefabs.TryGetValue(model, out var cached)) return cached;
             GameObject prefab = null;
-            if (model.StartsWith("ranch:"))
+            if (model.StartsWith("Veh"))
+            {
+                prefab = VehiclePrefab(model);
+            }
+            else if (model.StartsWith("ranch:"))
             {
                 prefab = AssetDatabase.LoadAssetAtPath<GameObject>(RanchPrefabs + model.Substring(6) + ".prefab");
                 if (prefab == null) Debug.LogWarning("[World] ranch prefab missing: " + model);
@@ -432,6 +455,73 @@ namespace World.EditorTools
                 }
             }
             Prefabs[model] = prefab;
+            return prefab;
+        }
+
+        [Serializable] class VehMat { public string name, baseMap, msMap; public float[] color; public float smoothness, metallic; public bool transparent; }
+        [Serializable] class VehFile { public VehMat[] materials; }
+
+        /// <summary>Parked cars and pickups (B521): "VehCar_&lt;paint&gt;" is the opening's SUV, "VehTruck_&lt;paint&gt;" the
+        /// ranch pickup, both from the CC-BY car pack, with the body texture from Art/Textures/Vehicles
+        /// (Tools/world/repaint_vehicles.py) unless the paint is the model's own (sage, red).</summary>
+        static GameObject VehiclePrefab(string model)
+        {
+            var parts = model.Substring(3).Split('_');
+            string kind = parts[0], paint = parts.Length > 1 ? parts[1] : "";
+            string dir = kind == "Car" ? "Assets/Opening/Art" : "Assets/Trailer/Resources/Trailer";
+            string fbx = kind == "Car" ? dir + "/Models/Car.fbx" : dir + "/Truck.fbx";
+            string texDir = kind == "Car" ? dir + "/Textures/" : dir + "/";
+            string json = Path.GetFullPath(kind == "Car" ? dir + "/car.json" : dir + "/truck.json");
+            var src = AssetDatabase.LoadAssetAtPath<GameObject>(fbx);
+            if (src == null || !File.Exists(json)) { Debug.LogWarning("[World] vehicle model missing: " + model); return null; }
+            var specs = JsonUtility.FromJson<VehFile>(File.ReadAllText(json)).materials ?? new VehMat[0];
+            string bodyTex = Art + "/Textures/Vehicles/" + kind + "_Body_" + paint + ".png";
+            var mats = new Dictionary<string, Material>();
+            foreach (var sp in specs)
+            {
+                string key = "Veh_" + kind + "_" + sp.name + (sp.name.EndsWith("_Body") ? "_" + paint : "");
+                if (!Mats.TryGetValue(key, out var m))
+                {
+                    m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = key };
+                    var c = sp.color != null && sp.color.Length >= 3 ? new Color(sp.color[0], sp.color[1], sp.color[2], sp.color.Length > 3 ? sp.color[3] : 1f) : Color.white;
+                    m.SetColor("_BaseColor", c);
+                    Texture2D bt = null;
+                    if (sp.name.EndsWith("_Body")) bt = AssetDatabase.LoadAssetAtPath<Texture2D>(bodyTex);
+                    if (bt == null && !string.IsNullOrEmpty(sp.baseMap)) bt = AssetDatabase.LoadAssetAtPath<Texture2D>(texDir + sp.baseMap);
+                    if (bt) m.SetTexture("_BaseMap", bt);
+                    var ms = string.IsNullOrEmpty(sp.msMap) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(texDir + sp.msMap);
+                    if (ms) { m.SetTexture("_MetallicGlossMap", ms); m.EnableKeyword("_METALLICSPECGLOSSMAP"); }
+                    m.SetFloat("_Smoothness", Mathf.Clamp01(sp.smoothness));
+                    m.SetFloat("_Metallic", sp.metallic);
+                    if (sp.transparent)
+                    {
+                        m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f);
+                        m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                        m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                        m.SetFloat("_ZWrite", 0f); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                        m.SetOverrideTag("RenderType", "Transparent"); m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+                    }
+                    m.enableInstancing = true;
+                    AssetDatabase.CreateAsset(m, $"{Gen}/Materials/Town_{key}.mat");
+                    Mats[key] = m;
+                }
+                mats[sp.name] = m;
+            }
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(src);
+            PrefabUtility.UnpackPrefabInstance(inst, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            foreach (var r in inst.GetComponentsInChildren<Renderer>(true))
+            {
+                var shared = r.sharedMaterials;
+                for (int i = 0; i < shared.Length; i++)
+                {
+                    string key = shared[i] ? shared[i].name.Split(' ')[0] : "";
+                    if (mats.TryGetValue(key, out var m)) shared[i] = m;
+                }
+                r.sharedMaterials = shared;
+                if (r.sharedMaterial != null && r.sharedMaterial.name.EndsWith("_Glass")) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            var prefab = PrefabUtility.SaveAsPrefabAsset(inst, $"{Gen}/Prefabs/Town_{model}.prefab");
+            UnityEngine.Object.DestroyImmediate(inst);
             return prefab;
         }
 
@@ -534,6 +624,44 @@ namespace World.EditorTools
             ShopFrames.Clear();
         }
 
+        /// <summary>Explorable caves (B524): a warm point light at every CaveLight marker of the model (lanterns along
+        /// the passage, one high in each chamber). No shadows; the cave is cut into pieces so each piece stays within
+        /// URP's per-object light limit.</summary>
+        static void LightCave(Transform cave)
+        {
+            int n = 0;
+            foreach (var t in cave.GetComponentsInChildren<Transform>(true))
+            {
+                if (!t.name.StartsWith("CaveLight")) continue;
+                var lamp = t.gameObject.AddComponent<Light>();
+                lamp.type = LightType.Point;
+                lamp.color = new Color(1f, 0.8f, 0.56f);
+                lamp.intensity = 2.4f;
+                lamp.range = 15f;
+                lamp.shadows = LightShadows.None;
+                n++;
+            }
+            // Gem veins (user: "Some caves should have gems to harvest randomly"): each CaveGem piece is a gather spot
+            // of the economy thread's Economy.GatherSpot (added by reflection, as with RanchJump), crystal with a good
+            // chance of a gem. Ids 9000 and up, apart from the economy's own numbered spots (saved picked days).
+            var spotType = AppDomain.CurrentDomain.GetAssemblies().Select(asm => asm.GetType("Economy.GatherSpot")).FirstOrDefault(ty => ty != null);
+            int caveNo = 0;
+            int.TryParse(new string(cave.parent.name.Where(char.IsDigit).ToArray()), out caveNo);
+            int gems = 0;
+            foreach (var t in cave.GetComponentsInChildren<Transform>(true))
+            {
+                if (!t.name.StartsWith("CaveGem") || spotType == null) continue;
+                var spot = t.gameObject.AddComponent(spotType);
+                spotType.GetField("item")?.SetValue(spot, "crystal");
+                spotType.GetField("id")?.SetValue(spot, 9000 + caveNo * 40 + gems);
+                spotType.GetField("amount")?.SetValue(spot, 2);
+                spotType.GetField("gemChance")?.SetValue(spot, 0.6f);
+                spotType.GetField("mine")?.SetValue(spot, true);
+                gems++;
+            }
+            Debug.Log($"[World] cave {cave.parent.name}: {n} lights, {gems} gem veins" + (spotType == null ? " (no Economy.GatherSpot)" : ""));
+        }
+
         static void AddColliders(GameObject inst, int kind, string model)
         {
             if (kind <= 0) return;
@@ -555,15 +683,48 @@ namespace World.EditorTools
                     box.center = new Vector3(b[i], b[i + 1], b[i + 2]);
                     box.size = new Vector3(Mathf.Abs(b[i + 3]), Mathf.Abs(b[i + 4]), Mathf.Abs(b[i + 5]));
                 }
-                var lampGo = new GameObject("ShopLamp");
-                lampGo.transform.SetParent(first.transform, false);
-                lampGo.transform.localPosition = new Vector3(0f, 2.3f, 0.6f);
-                var lamp = lampGo.AddComponent<Light>();
-                lamp.type = LightType.Point;
-                lamp.color = new Color(1f, 0.86f, 0.62f);
-                lamp.intensity = model.StartsWith("Shop_") ? 3f : 2.2f;                 // lit per pixel once URP additional lights are on (ranch thread)
-                lamp.range = 9f;
-                lamp.shadows = LightShadows.None;
+                // The porch beam over the posts (camera thread, Dec 23: riders passed through it at Miller Homestead):
+                // build_town_art gives the posts boxes (0.14 x 2.62 x 0.14) but not the fascia at 2.8 m; add it here.
+                var posts = new List<Vector3>();
+                for (int i = 0; i + 5 < b.Length; i += 6)
+                    if (Mathf.Abs(Mathf.Abs(b[i + 3]) - 0.14f) < 0.02f && Mathf.Abs(Mathf.Abs(b[i + 4]) - 2.62f) < 0.05f && Mathf.Abs(Mathf.Abs(b[i + 5]) - 0.14f) < 0.02f)
+                        posts.Add(new Vector3(b[i], b[i + 1], b[i + 2]));
+                if (posts.Count >= 2)
+                {
+                    float x0 = posts.Min(q => q.x), x1 = posts.Max(q => q.x), pz = posts.Average(q => q.z);
+                    var beam = first.gameObject.AddComponent<BoxCollider>();
+                    beam.center = new Vector3((x0 + x1) / 2f, 2.80f, pz);
+                    beam.size = new Vector3(x1 - x0 + 0.4f, 0.22f, 0.16f);
+                }
+                // Shops (B511): a wide downward spot under each of the two pendant lamps (build_town_art.PENDANTS at
+                // Blender (+-2.8, 0.2), so Unity (-+2.8, z -0.2)), like light out of an enamel shade, and one soft
+                // fill so walls and ceiling are not black; no hot spot on the ceiling. Homes keep one lamp. Lit per
+                // pixel once URP additional lights are on (ranch thread).
+                bool shop = model.StartsWith("Shop_");
+                // The render settings give each mesh only its 2 strongest extra lights (RanchSceneBuilder,
+                // m_AdditionalLightsPerObjectLimit), so a shop has exactly two: a point light under each pendant
+                // lamp, which reaches the goods, the walls and the ceiling. (Two spots plus a fill was three, and
+                // some shops lost the fill, so their ceilings went dark.)
+                var lamps = shop
+                    ? new[] { (new Vector3(-2.8f, 2.0f, -0.2f), LightType.Point, 2.6f, 9f), (new Vector3(2.8f, 2.0f, -0.2f), LightType.Point, 2.6f, 9f) }
+                    : new[] { (new Vector3(0f, 2.3f, 0.6f), LightType.Point, 2.2f, 9f) };
+                foreach (var (pos, type, intensity, range) in lamps)
+                {
+                    var lampGo = new GameObject("ShopLamp");
+                    lampGo.transform.SetParent(first.transform, false);
+                    lampGo.transform.localPosition = pos;
+                    if (type == LightType.Spot) lampGo.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);   // straight down
+                    var lamp = lampGo.AddComponent<Light>();
+                    lamp.type = type;
+                    if (type == LightType.Spot) { lamp.spotAngle = 150f; lamp.innerSpotAngle = 70f; }
+                    lamp.color = new Color(1f, 0.86f, 0.62f);
+                    lamp.intensity = intensity;
+                    lamp.range = range;
+                    lamp.shadows = LightShadows.None;
+                    // A shop is one mesh and gets only its few strongest lights; mark the shop's own lamps important so
+                    // street lamps outside do not push them out (Gary's ceiling went dark without its fill light).
+                    if (shop) lamp.renderMode = LightRenderMode.ForcePixel;
+                }
                 return;
             }
             if (kind == 4)

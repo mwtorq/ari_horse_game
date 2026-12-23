@@ -325,7 +325,7 @@
   },
   {
    "name": "horse_hair",
-   "base": "Textures/horse_hair_diff.jpg",
+   "base": "Textures/horse_hair_cut.png",
    "normal": "Textures/horse_hair_nor.jpg",
    "metallicGloss": "",
    "occlusion": "",
@@ -337,7 +337,7 @@
    "smoothness": 0.25,
    "metallic": 0.0,
    "cull": "off",
-   "alphaClip": 0.0,
+   "alphaClip": 0.4,
    "instancing": false
   },
   {
@@ -1732,6 +1732,23 @@
    "smoothness": 0.25,
    "metallic": 0.0,
    "cull": "off",
+   "alphaClip": 0.0,
+   "instancing": false
+  },
+  {
+   "name": "cat_walk_coat",
+   "base": "Textures/cat_walk_ginger.jpg",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.16,
+   "metallic": 0.0,
+   "cull": "back",
    "alphaClip": 0.0,
    "instancing": false
   }

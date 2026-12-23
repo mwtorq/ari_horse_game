@@ -30,7 +30,7 @@ namespace Opening.EditorTools
         [Serializable] class Markers
         {
             public float[] seat, facing, lamp, window, windowLightDir, camOts, camOtsLook, camWide, camWideLook,
-                camWindow, camWindowLook;
+                camWindow, camWindowLook, roomMin, roomMax;
         }
         [Serializable] class PhoneSpec { public float width, height, thickness; }
         [Serializable] class SetFile { public MatSpec[] materials; public Markers markers; public PhoneSpec phone; }
@@ -62,6 +62,22 @@ namespace Opening.EditorTools
 
             var mats = new Dictionary<string, Material>();
             foreach (var s in file.materials) mats[s.name] = CreateMaterial(s);
+            // The hanging frame came with the store's sample card ("Ray Homes", grey) as its picture: hang a print
+            // of the city view instead, cropped to its square.
+            if (mats.TryGetValue("PH_hanging_picture_frame_01_artwork", out var art))
+            {
+                var city = Tex("Apt_CityView_col.jpg");
+                if (city != null)
+                {
+                    float sq = city.height / (float)city.width;
+                    art.SetTexture("_BaseMap", city);
+                    art.SetTextureScale("_BaseMap", new Vector2(sq * 0.8f, 0.8f));
+                    art.SetTextureOffset("_BaseMap", new Vector2(0.5f - sq * 0.4f, 0.12f));
+                    art.SetTexture("_MetallicGlossMap", null);
+                    art.DisableKeyword("_METALLICSPECGLOSSMAP");
+                    EditorUtility.SetDirty(art);
+                }
+            }
 
             var rootGo = new GameObject("ApartmentSet");
             var set = rootGo.AddComponent<ApartmentSet>();
@@ -97,6 +113,8 @@ namespace Opening.EditorTools
                 if (sm != null && sm.HasProperty("_Cull")) { sm.SetFloat("_Cull", (float)CullMode.Off); EditorUtility.SetDirty(sm); }
             }
             foreach (var r in pivot.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = ShadowCastingMode.Off;
+
+            WallPhotos(rootGo.transform, file.markers);
 
             var m = file.markers;
             set.seat = V(m.seat); set.facing = V(m.facing); set.lamp = V(m.lamp); set.window = V(m.window);
@@ -148,6 +166,80 @@ namespace Opening.EditorTools
             UnityEngine.Object.DestroyImmediate(rootGo);
             AssetDatabase.SaveAssets();
             Debug.Log($"[Opening] car built: {wheels.Count} wheels, wheelbase {car.wheelbase:0.00} m, track {car.track:0.00} m, front wheel z {(nf > 0 ? zf / nf : 0f):0.00}");
+        }
+
+        /// <summary>Framed prints of Nina's farm on the wall behind the couch (it was a bare dark wall in the face
+        /// shots): the farm as it was, and her first lesson at five. Dark wood frames with a cream mat.</summary>
+        static void WallPhotos(Transform root, Markers m)
+        {
+            float wallZ = m.roomMax != null && m.roomMax.Length >= 3 ? m.roomMax[2] - 0.012f : 3.39f;
+            var wood = SavedMat("Frame_Wood", new Color(0.16f, 0.1f, 0.06f), 0.35f, null);
+            var mat = SavedMat("Frame_Mat", new Color(0.86f, 0.83f, 0.76f), 0.1f, null);
+            Print(root, "then", new Vector3(-0.55f, 1.6f, wallZ), 0.78f, 0.52f, wood, mat);
+            Print(root, "lesson", new Vector3(0.38f, 1.5f, wallZ), 0.46f, 0.32f, wood, mat);
+        }
+
+        static void Print(Transform root, string photo, Vector3 at, float w, float h, Material wood, Material mat)
+        {
+            var tex = Resources.Load<Texture2D>("Opening/" + photo);
+            if (tex == null) { Debug.LogWarning("[Opening] no photo " + photo + " for the wall"); return; }
+            var pic = SavedMat("Print_" + photo, Color.white, 0.25f, tex);
+            // Crop the wide painting to the frame's shape, centred.
+            float want = (w - 0.12f) / (h - 0.12f), have = tex.width / (float)tex.height;
+            if (have > want) { pic.SetTextureScale("_BaseMap", new Vector2(want / have, 1f)); pic.SetTextureOffset("_BaseMap", new Vector2((1f - want / have) * 0.5f, 0f)); }
+            EditorUtility.SetDirty(pic);
+            var g = new GameObject("WallPrint_" + photo).transform;
+            g.SetParent(root, false);
+            g.localPosition = at;
+            var frame = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            UnityEngine.Object.DestroyImmediate(frame.GetComponent<Collider>());
+            frame.name = "Frame"; frame.transform.SetParent(g, false);
+            frame.transform.localScale = new Vector3(w, h, 0.025f);
+            frame.transform.localPosition = new Vector3(0f, 0f, -0.0125f);
+            frame.GetComponent<Renderer>().sharedMaterial = wood;
+            Quad(g, "Mat", w - 0.05f, h - 0.05f, -0.0255f, mat);
+            Quad(g, "Photo", w - 0.12f, h - 0.12f, -0.026f, pic);
+        }
+
+        static void Quad(Transform parent, string name, float w, float h, float z, Material m)
+        {
+            var q = GameObject.CreatePrimitive(PrimitiveType.Quad);       // faces -z: into the room
+            UnityEngine.Object.DestroyImmediate(q.GetComponent<Collider>());
+            q.name = name; q.transform.SetParent(parent, false);
+            q.transform.localPosition = new Vector3(0f, 0f, z);
+            q.transform.localScale = new Vector3(w, h, 1f);
+            var r = q.GetComponent<Renderer>();
+            r.sharedMaterial = m;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+        }
+
+        static Material SavedMat(string name, Color c, float smooth, Texture2D tex)
+        {
+            var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = name };
+            m.SetColor("_BaseColor", c);
+            m.SetFloat("_Smoothness", smooth);
+            if (tex != null) m.SetTexture("_BaseMap", tex);
+            AssetDatabase.CreateAsset(m, Gen + "/Materials/" + name + ".mat");
+            return m;
+        }
+
+        /// <summary>Saves the rider's slim-finger meshes (made by CouchRider in the editor, where meshes can be
+        /// read) as assets the game loads, since the rider's own meshes aren't readable in a player build.</summary>
+        static void SaveSlimFingers(GameObject rider)
+        {
+            string dir = Gen + "/SlimFingers";
+            if (!AssetDatabase.IsValidFolder(dir)) AssetDatabase.CreateFolder(Gen, "SlimFingers");
+            foreach (var smr in rider.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                var m = smr.sharedMesh;
+                if (m == null || !m.name.EndsWith(CouchRider.SlimTag)) continue;
+                string name = m.name.Substring(0, m.name.Length - CouchRider.SlimTag.Length);
+                var copy = UnityEngine.Object.Instantiate(m);
+                copy.name = name;
+                AssetDatabase.CreateAsset(copy, dir + "/" + name + ".asset");
+                Debug.Log("[Opening] saved slim fingers " + name + " (" + copy.vertexCount + " vertices)");
+            }
+            AssetDatabase.SaveAssets();
         }
 
         static IEnumerable<Transform> Children(Transform t) { foreach (Transform c in t) yield return c; }
@@ -325,15 +417,27 @@ namespace Opening.EditorTools
                         stage.phoneFacesCamera = 0f;
                         stage.ui.page = OpeningPhoneUI.Page.Video;
                         stage.Update(0f);
-                        if (stage.rider != null) { stage.rider.logHands = 2; stage.rider.Pose(0f); }
+                        if (stage.rider != null)
+                        {
+                            SaveSlimFingers(stage.rider.gameObject);
+                            stage.rider.logHands = 2; stage.rider.Pose(0f);
+                            Debug.Log("[Opening] hands check: " + stage.rider.SkinThroughPhone(0.038f, 0.078f, 0.006f));
+                        }
                         Vector3 eye = ph.position + ph.forward * 0.24f - Vector3.up * 0.12f + ph.right * 0.06f;
                         cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(ph.position - eye, ph.up));
                         cam.fieldOfView = 40f;
                         Canvas.ForceUpdateCanvases();
-                        Render(cam, Path.Combine(dir, "opening-hands-front.png"), 1200, 900);
+                        // Baked: the skin exactly as the bones stand now (a batch render of the live skin can lag
+                        // the pose). The live render is kept beside it to compare.
+                        var fig = stage.rider != null ? stage.rider.gameObject : null;
+                        RenderBaked(cam, Path.Combine(dir, "opening-hands-front.png"), 1200, 900, fig);
+                        Render(cam, Path.Combine(dir, "opening-hands-front-live.png"), 1200, 900);
                         Vector3 side = ph.position + ph.right * 0.32f - ph.forward * 0.06f + ph.up * 0.04f;
                         cam.transform.SetPositionAndRotation(side, Quaternion.LookRotation(ph.position - side, Vector3.up));
-                        Render(cam, Path.Combine(dir, "opening-hands-side.png"), 1200, 900);
+                        RenderBaked(cam, Path.Combine(dir, "opening-hands-side.png"), 1200, 900, fig);
+                        Vector3 back = ph.position - ph.forward * 0.24f + ph.up * 0.02f;
+                        cam.transform.SetPositionAndRotation(back, Quaternion.LookRotation(ph.position - back, ph.up));
+                        RenderBaked(cam, Path.Combine(dir, "opening-hands-back.png"), 1200, 900, fig);
                         stage.phoneFacesCamera = keep0;
                     }
                 }
@@ -443,6 +547,7 @@ namespace Opening.EditorTools
         /// <summary>Renders with the figure's skinned meshes swapped for baked copies (pose and blend shapes as set).</summary>
         static void RenderBaked(Camera cam, string outPath, int width, int height, GameObject figure)
         {
+            if (!global::Ranch.EditorTools.ShotFilter.Want(outPath)) return;   // only the stills this build asks for (B610)
             var copies = new List<GameObject>();
             var hidden = new List<SkinnedMeshRenderer>();
             try
@@ -470,6 +575,7 @@ namespace Opening.EditorTools
 
         static void Render(Camera cam, string outPath, int width, int height)
         {
+            if (!global::Ranch.EditorTools.ShotFilter.Want(outPath)) return;   // only the stills this build asks for (B610)
             var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             rt.Create();
             for (int pass = 0; pass < 2; pass++)

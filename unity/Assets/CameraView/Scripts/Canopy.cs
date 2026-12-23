@@ -95,8 +95,10 @@ namespace CameraView
                     Count++;
                 }
             }
-            if (Time.unscaledTime < nextLook) return;
-            nextLook = Time.unscaledTime + 0.5f;
+            // Real time: it also moves in the editor's CI stills, where the game clock stands still (the town still had the
+            // camera in a street tree's leaves because the town tile was never looked at).
+            if (Time.realtimeSinceStartup < nextLook) return;
+            nextLook = Time.realtimeSinceStartup + 0.5f;
             foreach (var t in Terrain.activeTerrains)
             {
                 if (t == null || t.terrainData == null || tiles.Contains(t)) continue;

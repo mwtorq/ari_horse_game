@@ -156,6 +156,85 @@ def _trade_boards(names):
     return im.filter(ImageFilter.GaussianBlur(0.5))
 
 
+def _paintings():
+    """Four small framed landscapes, 2 x 2 (original, procedural): meadow with a fence, mountains, red barn, sunset."""
+    S, h = 512, 256
+    im = Image.new("RGB", (S, S))
+    d = ImageDraw.Draw(im)
+    rnd = random.Random(31)
+    def sky(x0, y0, top, bot):
+        for y in range(h):
+            t = y / h
+            d.line([(x0, y0 + y), (x0 + h, y0 + y)], fill=tuple(int(a + (b - a) * t) for a, b in zip(top, bot)))
+    for k in range(4):
+        x0, y0 = (k % 2) * h, (k // 2) * h
+        if k == 3:
+            sky(x0, y0, (250, 150, 70), (120, 60, 90))
+            d.ellipse([x0 + 100, y0 + 120, x0 + 156, y0 + 176], fill=(255, 210, 120))
+        else:
+            sky(x0, y0, (110, 160, 215), (215, 230, 240))
+        if k == 1:
+            for j in range(3):
+                cx = x0 + 40 + j * 80 + rnd.randint(-10, 10)
+                d.polygon([(cx - 70, y0 + 170), (cx, y0 + 70 + rnd.randint(0, 30)), (cx + 70, y0 + 170)], fill=(95, 100, 120))
+                d.polygon([(cx - 16, y0 + 100), (cx, y0 + 78), (cx + 16, y0 + 100)], fill=(240, 240, 245))
+        ground = (110, 140, 60) if k != 3 else (70, 60, 45)
+        d.polygon([(x0, y0 + 170), (x0 + 90, y0 + 150), (x0 + 180, y0 + 165), (x0 + h, y0 + 150), (x0 + h, y0 + h), (x0, y0 + h)], fill=ground)
+        if k == 0:
+            for j in range(9):
+                fx = x0 + 10 + j * 30
+                d.rectangle([fx, y0 + 175, fx + 5, y0 + 215], fill=(240, 235, 225))
+            for fy in (183, 200):
+                d.rectangle([x0, y0 + fy, x0 + h, y0 + fy + 4], fill=(240, 235, 225))
+        if k == 2:
+            d.rectangle([x0 + 80, y0 + 120, x0 + 180, y0 + 190], fill=(150, 35, 30))
+            d.polygon([(x0 + 72, y0 + 122), (x0 + 130, y0 + 85), (x0 + 188, y0 + 122)], fill=(80, 75, 70))
+            d.rectangle([x0 + 115, y0 + 145, x0 + 145, y0 + 190], fill=(235, 225, 210))
+        if k == 3:
+            # a horse and rider seen against the sunset
+            hx, hy = x0 + 150, y0 + 190
+            d.ellipse([hx - 30, hy - 22, hx + 26, hy + 2], fill=(25, 20, 25))
+            d.polygon([(hx + 20, hy - 18), (hx + 42, hy - 44), (hx + 52, hy - 38), (hx + 30, hy - 8)], fill=(25, 20, 25))
+            for lx in (-24, -12, 10, 20):
+                d.rectangle([hx + lx, hy - 4, hx + lx + 4, hy + 26], fill=(25, 20, 25))
+            d.rectangle([hx - 6, hy - 46, hx + 4, hy - 18], fill=(25, 20, 25))
+            d.ellipse([hx - 8, hy - 58, hx + 6, hy - 44], fill=(25, 20, 25))
+    return im.filter(ImageFilter.GaussianBlur(1.2))
+
+
+# Chalkboard price lists, by kind of shop (4 boards, 2 x 2 in one block).
+CHALK = [
+    ("TODAY", ["Saddle pads ...... 12", "Hoof oil ........... 6", "Sweet feed ........ 8", "Carrots .............. 3"]),
+    ("FRESH TODAY", ["Apple pie ........... 10", "Pancakes ........... 12", "Hot cocoa .......... 8", "Lemonade ........... 4"]),
+    ("THIS WEEK", ["Nails, 1 lb ....... 3", "Boards ............... 5", "Seed packets ..... 2", "Lantern oil ........ 4"]),
+    ("NEW IN", ["Felt hats", "Riding boots", "Silver rings", "Picture books"]),
+]
+CHALK_OF = {"tack": 0, "feed": 0, "treats": 0, "vet": 0, "farrier": 0, "sales": 0, "breeding": 0,
+            "bakery": 1, "cafe": 1, "diner": 1, "grocery": 1, "general": 2, "equipment": 2, "garden": 2,
+            "clothing": 3, "jewelry": 3, "books": 3, "gifts": 3}
+
+
+def _chalkboards():
+    S, h = 1024, 512
+    im = Image.new("RGB", (S, S), (40, 30, 22))
+    d = ImageDraw.Draw(im)
+    for k, (title, lines) in enumerate(CHALK):
+        x0, y0 = (k % 2) * h, (k // 2) * h
+        d.rectangle([x0 + 22, y0 + 22, x0 + h - 22, y0 + h - 22], fill=(38, 44, 40))
+        for j in range(40):                                  # chalk dust smears
+            r = random.Random(k * 100 + j)
+            x, y = x0 + r.randint(30, h - 60), y0 + r.randint(30, h - 40)
+            d.line([(x, y), (x + r.randint(20, 60), y + r.randint(-4, 4))], fill=(58, 64, 60), width=r.randint(3, 8))
+        f = _font(64, serif=True)
+        tw = d.textlength(title, font=f)
+        d.text((x0 + (h - tw) / 2, y0 + 50), title, font=f, fill=(235, 235, 225))
+        d.line([(x0 + 80, y0 + 130), (x0 + h - 80, y0 + 130)], fill=(220, 220, 210), width=4)
+        f2 = _font(38)
+        for i, ln in enumerate(lines):
+            d.text((x0 + 60, y0 + 165 + i * 72), ln, font=f2, fill=(230, 230, 220) if i % 2 == 0 else (240, 225, 160))
+    return im.filter(ImageFilter.GaussianBlur(0.7))
+
+
 def _sack(text, sub, ink, hessian, seed):
     im = hessian.copy().resize((512, 512))
     d = ImageDraw.Draw(im, "RGBA")
@@ -288,7 +367,11 @@ class Atlas:
             u, v = a + (c - a) * u, b + (d - b) * v
         return (u0 + u * s, v0 + v * s)
 
+    def free(self):
+        return G * G - len(self.used)
+
     def save(self, tex_dir):
+        print("GOODS atlas cells used", len(self.used), "of", G * G)
         self.diff.save(os.path.join(tex_dir, "goods_atlas_diff.jpg"), quality=90)
         self.nor.save(os.path.join(tex_dir, "goods_atlas_nor.jpg"), quality=92)
         self.mask.save(os.path.join(tex_dir, "goods_atlas_mask.png"))
@@ -365,6 +448,8 @@ class Library:
         at.add("rack_wood", Image.open(os.path.join(tex_dir, "town_wood_diff.jpg")), Image.open(os.path.join(tex_dir, "town_wood_nor.jpg")),
                smooth=0.2)
         at.add("tack", rimg("horse_tack_diff.jpg"), rimg("horse_tack_nor.jpg"), smooth=0.4, span=2)
+        at.add("paintings", _paintings(), smooth=0.4)
+        at.add("chalk", _chalkboards(), smooth=0.1, span=2)
         for b in range(0, len(SIGN_ORDER), 6):
             at.add("trade%d" % (b // 6), _trade_boards(SIGN_ORDER[b:b + 6]), smooth=0.35, span=2)
         for key, (pid, tris, metal, smooth) in ASSETS.items():
@@ -992,6 +1077,42 @@ class Goods:
         self._face([V[0, 0, 0], V[0, 0, 1], V[0, 1, 1], V[0, 1, 0]], cell, edge)
         self._face([V[1, 0, 1], V[1, 0, 0], V[1, 1, 0], V[1, 1, 1]], cell, edge)
 
+    def panel(self, cell, sub, x, y, z, w, h, face, frame="rack_wood", depth=0.025, border=0.04):
+        """A flat picture on a wall (painting, chalkboard): a closed slab in a wood frame, `face` = facing angle.
+        sub = (u0, v0, u1, v1) part of the cell shown on the front."""
+        d = Vector((math.cos(face), math.sin(face), 0))
+        side = Vector((-d.y, d.x, 0))
+        up = Vector((0, 0, 1))
+        c = Vector((x, y, z))
+        if frame:
+            self.box(c + d * (depth / 2), (abs(side.x) * (w + 2 * border) + abs(d.x) * depth,
+                                            abs(side.y) * (w + 2 * border) + abs(d.y) * depth, h + 2 * border), 0.0, frame)
+        V = {}
+        for a in (0, 1):
+            for b in (0, 1):
+                for e in (0, 1):
+                    V[a, b, e] = self.bm.verts.new(c + side * (a - 0.5) * w + up * (b - 0.5) * h + d * (depth + 0.004 * e - 0.002))
+        u0, v0, u1, v1 = sub
+        edge = [(u0, v0)] * 4
+        self.sub = None
+        self._face([V[0, 0, 1], V[1, 0, 1], V[1, 1, 1], V[0, 1, 1]], cell, [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
+        self._face([V[0, 1, 0], V[1, 1, 0], V[1, 0, 0], V[0, 0, 0]], cell, edge)
+        self._face([V[0, 0, 0], V[1, 0, 0], V[1, 0, 1], V[0, 0, 1]], cell, edge)
+        self._face([V[0, 1, 1], V[1, 1, 1], V[1, 1, 0], V[0, 1, 0]], cell, edge)
+        self._face([V[0, 0, 0], V[0, 0, 1], V[0, 1, 1], V[0, 1, 0]], cell, edge)
+        self._face([V[1, 0, 1], V[1, 0, 0], V[1, 1, 0], V[1, 1, 1]], cell, edge)
+
+    def bell(self, x, y, z):
+        """A brass counter bell."""
+        self.lathe((x, y, z), [(0.0, 0.0), (0.045, 0.0), (0.045, 0.01), (0.04, 0.03), (0.022, 0.05), (0.0, 0.058)], "gold", sides=10)
+
+    def scale(self, x, y, z, rz):
+        """A shop scale: iron base, column and a steel pan."""
+        self.box((x, y, z + 0.03), (0.3, 0.22, 0.06), rz, "iron")
+        self.box((x, y, z + 0.14), (0.05, 0.05, 0.16), rz, "iron")
+        self.lathe((x, y, z + 0.22), [(0.0, 0.0), (0.13, 0.0), (0.15, 0.03), (0.0, 0.03)], "steel", sides=12)
+        self.box((x, y - 0.11, z + 0.1), (0.16, 0.02, 0.1), rz, "paint_white")
+
     def candle(self, x, y, z, h=0.18):
         self.lathe((x, y, z), [(0.0, 0), (0.025, 0), (0.025, h), (0.0, h)], "paint_white", sides=8)
 
@@ -1230,12 +1351,92 @@ def theme(name):
 
 
 # --- what each kind of shop shows. Each returns (shelf picks, side-wall builder or None, floor builder, counter builder)
+# ------------------------------------------------------------------ layouts (B602)
+# "All the shops are generally laid out the same way. Make them more randomized." Every shop gets its own layout,
+# picked from its place in the build list and its name, so it differs from the next shop but is the same every
+# build. build_town_art.house() reads LAYOUT for the shell (counter, shelves, wall and floor finish, lamp shades);
+# the goods read it for where the tables, counter things and corner displays go.
+# The shopkeeper stands at Blender (0, 3.45) in every shop (make_world.py), so every counter keeps x = 0 covered.
+COUNTERS = {            # name: (x0, x1, return side) at y = 2.3; a return is a short leg back to the wall shelves
+    "full": (-2.2, 2.2, 0), "short": (-1.45, 1.45, 0), "left": (-3.1, 0.9, 0), "right": (-0.9, 3.1, 0),
+    "L_left": (-2.3, 1.7, -1), "L_right": (-1.7, 2.3, 1)}
+ISLANDS = [             # two display tables on the shop floor; the 1.5 m aisle from the door to the counter stays clear
+    ((-1.9, -1.3), (1.9, -1.3)),      # side by side near the door
+    ((-1.9, -0.2), (1.9, -0.2)),      # side by side, deeper in
+    ((-1.9, -1.9), (1.9, 0.1)),       # staggered
+    ((-1.9, 0.1), (1.9, -1.9)),       # staggered the other way
+    ((-2.0, -2.0), (-2.0, 0.3)),      # both on the left, the right side open
+    ((2.0, -2.0), (2.0, 0.3)),        # both on the right
+]
+WALLS = ["t_plaster", "t_wall_sage", "t_wall_butter", "t_wall_blue", "t_wall_rose", "t_plaster", "t_wall_gray"]
+WAINSCOTS = ["t_wood", "t_trim", "t_wood_old", None, "t_wood", "t_trim"]      # None = plaster to the baseboard
+FLOORS = ["t_wood", "t_wood_old", "t_wood", "t_floor_check", "t_wood_old"]
+SHADES = ["t_green", "t_red", "t_white", "t_iron", "t_blue"]
+COUNTER_FRONTS = ["t_wood_old", "t_trim", "t_wood", "t_wood_old", "t_green", "t_blue"]
+TILE_TRADES = ("diner", "cafe", "bakery", "grocery", "vet")                    # these lean to a tiled floor
+LAYOUT = {}
+
+
+def make_layout(index, name, theme):
+    """The layout of shop number `index` (its place in the build list). Counter and table arrangements step through
+    their lists with different strides, so neighbors never match; finishes come from a random stream of the name."""
+    import random
+    import zlib
+    r = random.Random(zlib.crc32(name.encode()))
+    ckeys = ["full", "L_right", "left", "short", "L_left", "right"]
+    lay = {
+        "counter": ckeys[index % len(ckeys)],
+        "islands": ISLANDS[(index * 5 + index // 6) % len(ISLANDS)],
+        "back": "split" if (index % 3 == 1) else "full",                 # split = two shelf units with a back-room door between
+        "side": ("long", "short", "long", "one")[(index + index // 4) % 4],
+        "wall": WALLS[(index * 3 + r.randrange(2)) % len(WALLS)],
+        "wains": WAINSCOTS[(index * 5 + 1) % len(WAINSCOTS)],
+        "floor": "t_floor_check" if (theme in TILE_TRADES and r.random() < 0.7) else FLOORS[(index * 2 + r.randrange(2)) % len(FLOORS)],
+        "shade": SHADES[(index * 3) % len(SHADES)],
+        "front": COUNTER_FRONTS[(index * 5 + 2) % len(COUNTER_FRONTS)],
+        "swap": bool(index % 2),                                          # which side gets which corner display and table
+        "one_side": -1 if r.random() < 0.5 else 1,
+        "rug": r.random() < 0.45,
+        "wallv": index % 3,                                               # how tack and clothing shops hang their walls
+    }
+    if theme == "feed" and lay["floor"] == "t_floor_check":
+        lay["floor"] = "t_wood_old"
+    lay["x0"], lay["x1"], lay["ret"] = COUNTERS[lay["counter"]]
+    # Room shape (B602): some shops have a walled-off stockroom in a rear corner, so the shop floor is L-shaped.
+    # Not where the side walls carry the goods (tack, clothing, farrier). It goes on the side the counter leaves free.
+    lay["nook"] = 0
+    if SIDE_SHELVES.get(theme, True) and index % 5 in (2, 4):
+        lay["nook"] = 1 if lay["x0"] < -2.5 else -1 if lay["x1"] > 2.5 else (1 if r.random() < 0.5 else -1)
+        if lay["side"] == "one" and lay["one_side"] == lay["nook"]:
+            lay["side"] = "long"
+    # A cast-iron stove on a bare stretch of side wall, in the trades that would have one.
+    lay["stove"] = 0
+    if lay["side"] in ("one", "short") and SIDE_SHELVES.get(theme, True) and theme not in ("grocery", "bakery", "cafe", "diner", "vet"):
+        lay["stove"] = -lay["one_side"] if lay["side"] == "one" else lay["one_side"]
+    return lay
+
+
+NOOK_X, NOOK_Y = 2.9, 0.9          # the stockroom corner: |x| > NOOK_X, y > NOOK_Y
+
+
+def set_layout(lay):
+    LAYOUT.clear()
+    LAYOUT.update(lay)
+
+
+def counter_span():
+    return LAYOUT.get("x0", -2.2), LAYOUT.get("x1", 2.2)
+
+
 def _corners(hw, hd, fl):
-    return [Vector((sx * (hw - 1.1), -hd + 1.2, fl)) for sx in (-1, 1)]
+    c = [Vector((sx * (hw - 1.1), -hd + 1.2, fl)) for sx in (-1, 1)]
+    return c[::-1] if LAYOUT.get("swap") else c
 
 
 def _islands(hw, fl):
-    return [Vector((sx * 1.9, -1.3, fl)) for sx in (-1, 1)]
+    isl = LAYOUT.get("islands", ISLANDS[0])
+    v = [Vector((x, y, fl)) for x, y in isl]
+    return v[::-1] if LAYOUT.get("swap") else v
 
 
 def table(g, c, rz=0.0, w=1.1, d=0.65, h=0.78, cell="rack_wood"):
@@ -1261,8 +1462,11 @@ def table_goods(g, top, picks, w=1.0, rz=0.0, rows=2):
 
 
 def counter_goods(g, picks, n=3):
-    top = Vector((0.0, 2.3, 0.18 + 1.02))
-    a = top + Vector((-0.2, 0, 0))
+    x0, x1 = counter_span()
+    top = Vector(((x0 + x1) / 2, 2.3, 0.18 + 1.02))
+    a = Vector((x0 + 1.75, 2.3, top.z))                          # right of the till, bell and ledger; short of the scale
+    if x1 - x0 < 3.5:
+        n = 1
     u = Vector((1, 0, 0))
     t = 0.0
     for k in range(n):
@@ -1319,9 +1523,119 @@ def dress(lib, theme_name, rows, hw, hd, seed, cols, FLOOR, WT, CEIL):
     THEMES[theme_name](g, rows, hw, hd, fl, cols, hmax_of, WT, CEIL)
     # the trade board over the back shelves, facing the door (clear of the shelf tops and the ceiling beam)
     g.trade_board(theme_name, 0.0, hd - WT, fl + 2.47, 1.9, 0.3, -math.pi / 2)
+    extras(g, theme_name, hw, hd, fl, WT)
     print("GOODS shop", theme_name, "tris", g.tris(), "placed", sorted(STATS.items(), key=lambda kv: -kv[1])[:6])
     STATS.clear()
     return g
+
+
+PORCH = {   # goods out on the boardwalk in front of the shop, clear of the doorway (left end, right end)
+    "garden": (["plant", "clay_pot", "plant"], ["planter", "can_water"]), "feed": (["sacks"], ["bale", "bucket"]),
+    "treats": (["apples"], ["sacks", "bucket"]), "tack": (["saddle"], ["bucket", "crate"]),
+    "clothing": (["boots_rubber", "bucket_hat"], ["crate"]), "equipment": (["jerry_metal", "jerry"], ["crate", "bucket"]),
+    "farrier": (["bucket", "crate"], ["bale"]), "general": (["sacks"], ["crate", "apples"]),
+    "sales": (["bale"], ["bucket", "crate"]), "breeding": (["bale"], ["bucket"]), "vet": (["bucket"], ["crate"]),
+    "bakery": (["crate"], ["plant"]), "cafe": (["plant"], ["plant"]), "diner": (["crate"], ["plant"]),
+    "grocery": (["apples", "crate"], ["apples"]), "jewelry": (["plant"], ["plant"]), "books": (["crate"], ["plant"]),
+    "gifts": (["plant", "crock"], ["basket"]),
+}
+
+
+WINDOW = {   # B511: a dressed display behind each front window, so the street can see what the shop sells (left, right)
+    "tack": (["horse_bust", "brass_a"], ["lamp", "bucket"]), "clothing": (["bucket_hat", "boots_rubber"], ["boots_rubber", "bucket_hat"]),
+    "treats": (["basket", "crock"], ["jug", "basket"]), "feed": (["bucket", "crock"], ["gallon", "basket"]),
+    "garden": (["plant", "clay_pot", "can_water"], ["plant", "sprinkler", "gloves"]),
+    "equipment": (["toolbox", "oil_can"], ["lamp", "oil_tin", "hatchet"]), "farrier": (["hammer", "toolbox"], ["lamp", "bucket"]),
+    "general": (["lamp", "crock"], ["cans", "basket"]), "vet": (["medbox", "spray"], ["bleach", "medtape"]),
+    "bakery": (["cake", "buns"], ["croissant", "bowl_big"]), "cafe": (["plate", "cake"], ["vase", "plant"]),
+    "diner": (["plate", "jug"], ["bowl", "cake"]), "grocery": (["bananas", "basket"], ["cans", "cartons"]),
+    "jewelry": (["watch", "vase"], ["brass_a", "statue"]), "books": (["binder", "clock"], ["frame", "lamp"]),
+    "gifts": (["vase_old", "horse_bust"], ["photo", "crock"]), "sales": (["horse_bust"], ["photo"]),
+    "breeding": (["horse_bust"], ["photo"]),
+}
+
+
+def window_displays(g, theme, hw, hd, fl, WT):
+    """B511 third pass. A wood display base behind each front window (openings x 2..4 each side, sill at 1.15) with the trade's goods
+    on it, spaced along the base and turned to the street."""
+    left, right = WINDOW.get(theme, ([], []))
+    y, top = -hd + WT + 0.17, fl + 0.94
+    for side, keys in ((-1, left), (1, right)):
+        if not keys:
+            continue
+        cx = side * 3.0
+        g.box((cx, y, fl + 0.47), (1.8, 0.3, 0.94), 0.0, "rack_wood")
+        widths = [max(g.dim(k).x, g.dim(k).y) for k in keys]
+        keep = []
+        for k, wd in zip(keys, widths):
+            if sum(w for _, w in keep) + wd + 0.1 * len(keep) <= 1.7:
+                keep.append((k, wd))
+        span = sum(w for _, w in keep) + 0.12 * (len(keep) - 1)
+        x = cx - span / 2
+        for k, wd in keep:
+            g.put(k, x + wd / 2, y, top, -math.pi / 2 + g.rnd.uniform(-0.35, 0.35))
+            x += wd + 0.12
+
+
+def extras(g, theme, hw, hd, fl, WT):
+    """What every real shop has besides its stock (B511 second pass): a door mat, framed pictures on
+    the side walls above the shelves, a chalkboard price list on the counter front, a bell (and a scale where goods
+    are weighed) on the counter, and goods out on the front porch."""
+    # door mat just inside
+    g.box((0.0, -hd + WT + 0.55, fl + 0.006), (1.2, 0.7, 0.012), 0.0, "hessian")
+    # pictures high on the side walls (above shelves and racks, under the beams); where the layout leaves a wall
+    # bare (B602: short or one-sided shelves) bigger pictures hang at eye level there
+    side = LAYOUT.get("side", "long")
+    for s in ((-1, 1) if wants_side_shelves(theme) else ()):      # tack, clothing, farrier: the walls carry goods
+        x = s * (hw - WT)
+        face = math.pi if s > 0 else 0.0
+        bare = side == "one" and s != LAYOUT.get("one_side", 1)
+        nook = LAYOUT.get("nook", 0) == s
+        spots = [(-1.5, 1.75, 0.62, 0.42), (0.3, 1.8, 0.5, 0.36), (2.0, 1.75, 0.62, 0.42)] if bare else \
+                [(-1.2, 1.75, 0.6, 0.4), (1.9, 2.5, 0.42, 0.28)] if side == "short" else [(-1.3, 2.5, 0.42, 0.28), (1.6, 2.5, 0.42, 0.28)]
+        for k, (y, z, pw, ph_) in enumerate(spots):
+            if nook and y > 0.2:              # that stretch of wall is inside the stockroom
+                continue
+            q = g.rnd.randrange(4)
+            g.panel("paintings", ((q % 2) / 2, 1 - (q // 2 + 1) / 2, (q % 2 + 1) / 2, 1 - (q // 2) / 2), x, y, fl + z,
+                    pw, ph_, face, frame="gold" if (k + s) % 2 else "rack_wood")
+    if LAYOUT.get("rug"):
+        g.box((0.0, -1.1, fl + 0.013), (1.25, 2.7, 0.012), 0.0, ("plaid_red", "hessian", "plaid_green", "knit_cream")[g.rnd.randrange(4)])
+    # chalkboard on the counter front, facing the door
+    k = CHALK_OF.get(theme, 0)
+    cx0, cx1 = counter_span()
+    g.panel("chalk", ((k % 2) / 2 + 0.01, 1 - (k // 2 + 1) / 2 + 0.01, (k % 2 + 1) / 2 - 0.01, 1 - (k // 2) / 2 - 0.01),
+            cx0 + 0.95, 2.3 - 0.31, fl + 0.5, 0.62, 0.62, -math.pi / 2, frame="rack_wood", depth=0.02, border=0.03)
+    # bell and a ledger on the counter; a scale where goods are weighed
+    top = fl + 1.02
+    g.bell(cx0 + 1.05, 2.15, top)
+    g.book(cx0 + 1.4, 2.35, top, 0.2, g.rnd.randrange(8), 0.035, 0.3, 0.22)
+    if theme in ("feed", "grocery", "general", "bakery", "treats", "garden"):
+        g.scale(cx1 - 0.4, 2.35, top, 0.0)
+    window_displays(g, theme, hw, hd, fl, WT)
+    # the porch: deck top 0.09 below the floor's 0.18; clear of the 1.5 m doorway
+    py, pz = -hd - 0.62, fl - 0.09
+    left, right = PORCH.get(theme, ([], []))
+    for side, keys in ((-1, left), (1, right)):
+        x = side * (hw - 0.95)
+        for key in keys:
+            if key == "sacks":
+                g.sack_pile(x, py, pz, 0.0, ["sack_oats", "sack_sweet", "sack_pellet", "sack_bran"], layers=2)
+                w = 1.0
+            elif key == "bale":
+                g.hay_bale(x, py, pz, 0.0)
+                w = 0.95
+            elif key == "apples":
+                in_crate_tilted("apple", 10)(g, Vector((x - 0.25 * side, py, pz)), 0.0, Vector((0, -1, 0)), 0.5, Vector((side, 0, 0)))
+                w = 0.6
+            elif key == "saddle":
+                g.saddle_stand(x, py, pz, 0.0)
+                w = 0.9
+            else:
+                dm = g.dim(key)
+                g.put(key, x, py, pz, g.rnd.uniform(-0.4, 0.4))
+                w = max(dm.x, dm.y) + 0.15
+            x -= side * w
 
 
 SIDE_SHELVES = {"tack": False, "clothing": False, "equipment": True, "farrier": False}
@@ -1401,11 +1715,25 @@ def _tack(g, rows, hw, hd, fl, cols, H, WT, CEIL):
     for s in (-1, 1):
         x = s * (hw - WT - 0.02)
         face = math.pi if s > 0 else 0.0
-        for k, y in enumerate((-1.6, -0.2, 1.2)):
-            g.saddle_rack(x, y, fl + 1.05, face)
-            g.saddle_rack(x, y, fl + 1.95, face)
-        for y in (-2.5, -0.9, 0.5, 1.9):
-            g.bridle(x, y, fl + 2.45, face, "leather" if g.rnd.random() < 0.7 else "leather_black")
+        bri = lambda y, z: g.bridle(x, y, fl + z, face, "leather" if g.rnd.random() < 0.7 else "leather_black")
+        mode = (LAYOUT.get("wallv", 0) + (1 if s > 0 else 0)) % 3       # B602: the two walls differ, and so do the shops
+        if mode == 0:                                                     # saddles two high, bridles over them
+            for y in (-1.6, -0.2, 1.2):
+                g.saddle_rack(x, y, fl + 1.05, face)
+                g.saddle_rack(x, y, fl + 1.95, face)
+            for y in (-2.5, -0.9, 0.5, 1.9):
+                bri(y, 2.45)
+        elif mode == 1:                                                   # one row of saddles at hand height, a long row of bridles
+            for y in (-2.0, -0.7, 0.6, 1.9):
+                g.saddle_rack(x, y, fl + 1.35, face)
+            for y in (-2.6, -1.9, -1.2, -0.5, 0.2, 0.9, 1.6, 2.3):
+                bri(y, 2.4)
+        else:                                                             # a bridle wall, two saddles at its ends
+            for y in (-1.7, -1.0, -0.3, 0.4, 1.1):
+                bri(y, 2.4)
+                bri(y + 0.35, 1.55)
+            for y in (-2.5, 2.2):
+                g.saddle_rack(x, y, fl + 1.2, face)
         cols.append((s * (hw - WT - 0.35), 0.0, fl + 1.2, 0.7, 4.6, 2.4))
     c1, c2 = _corners(hw, hd, fl)
     for c in (c1, c2):
@@ -1428,8 +1756,16 @@ def _clothing(g, rows, hw, hd, fl, cols, H, WT, CEIL):
                         boots_pair("leather"), ph("bucket_hat"), ph("boots_rubber")], H)
     for s in (-1, 1):
         x = s * (hw - WT - 0.35)
-        rail(g, x, -2.4, x, 1.6, fl + 1.75, ["plaid_red", "plaid_blue", "plaid_green", "denim", "knit_cream", "canvas_tan"],
-             ["shirt", "shirt", "coat"])
+        fab = ["plaid_red", "plaid_blue", "plaid_green", "denim", "knit_cream", "canvas_tan"]
+        mode = (LAYOUT.get("wallv", 0) + (1 if s > 0 else 0)) % 3       # B602: the two walls differ, and so do the shops
+        if mode == 0:
+            rail(g, x, -2.4, x, 1.6, fl + 1.75, fab, ["shirt", "shirt", "coat"])
+        elif mode == 1:                                                   # coats at the front, shirts lower at the back
+            rail(g, x, -2.4, x, -0.5, fl + 1.8, fab, ["coat"])
+            rail(g, x, 0.0, x, 1.6, fl + 1.5, fab, ["shirt"])
+        else:                                                             # shirts, then a rail of jeans
+            rail(g, x, -2.4, x, 0.0, fl + 1.7, fab, ["shirt"])
+            rail(g, x, 0.5, x, 1.6, fl + 1.2, ["denim", "denim", "canvas_tan", "knit_gray"], ["jeans"])
         cols.append((x, -0.4, fl + 1.0, 0.6, 4.2, 2.0))
     c1, c2 = _corners(hw, hd, fl)
     for c in (c1, c2):
@@ -1440,8 +1776,11 @@ def _clothing(g, rows, hw, hd, fl, cols, H, WT, CEIL):
         table_goods(g, top, [folded_stack(["denim", "canvas_tan"]), folded_stack(["plaid_red", "plaid_blue", "knit_cream"])])
         cols.append((c.x, c.y, fl + 0.4, 1.1, 0.65, 0.8))
     # a rack of jeans by the door
-    rail(g, -0.9, -4.0, 0.9, -4.0, fl + 1.15, ["denim", "denim", "canvas_tan", "knit_gray"], ["jeans"])
-    cols.append((0.0, -4.0, fl + 0.6, 2.0, 0.5, 1.2))
+    # (moved off the doorway, where it blocked the way in: now along the bare stretch of the front wall)
+    isx = sum(x for x, _ in LAYOUT.get("islands", ISLANDS[0]))
+    jx = -2.3 if isx > 0.1 else 2.3 if isx < -0.1 else (-2.3 if LAYOUT.get("swap") else 2.3)
+    rail(g, jx - 0.75, -3.0, jx + 0.75, -3.0, fl + 1.15, ["denim", "denim", "canvas_tan", "knit_gray"], ["jeans"])
+    cols.append((jx, -3.0, fl + 0.6, 1.6, 0.5, 1.2))
     counter_goods(g, [hats("felt_brown"), folded_stack(["plaid_red", "denim"])])
 
 

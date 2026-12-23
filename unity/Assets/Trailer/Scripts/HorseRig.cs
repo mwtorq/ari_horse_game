@@ -190,12 +190,31 @@ namespace Trailer
                     for (int y = 0; y < 8; y++)
                     {
                         float yw = (y * 45f + k * 17f) % 360f;
-                        if (Clear(p, yw, out Vector3 g) && Clear(p - Quaternion.Euler(0f, yw, 0f) * Vector3.forward * RollIn, yw, out _))
+                        if (Clear(p, yw, out Vector3 g) && Clear(p - Quaternion.Euler(0f, yw, 0f) * Vector3.forward * RollIn, yw, out Vector3 g0)
+                            && Free(g0, yw, RollIn) >= RollIn)
                         { at = g; yaw = yw; return true; }
                     }
                 }
             }
             return false;
+        }
+
+        /// <summary>How far the rig can roll from a spot along a heading before it meets something. Terrain trees are
+        /// part of the TerrainCollider, so the overlap test in Clear() never saw them and the truck drove through a
+        /// tree (user, Dec 23): a sweep at bumper height catches trees, posts and rises alike.</summary>
+        float Free(Vector3 ground, float yaw, float want)
+        {
+            var q = Quaternion.Euler(0f, yaw, 0f);
+            float front = truck != null ? length - Mathf.Abs(rearLocal.z) + 1.6f : 1.2f;
+            var from = ground + Vector3.up * 1.6f + q * new Vector3(0f, 0f, front - 1.0f);
+            foreach (var hit in Physics.SphereCastAll(from, 1.0f, q * Vector3.forward, want + 1.0f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (Mine(hit.collider) || hit.collider.GetComponentInParent<RanchPlayer>()) continue;
+                if (hit.collider is TerrainCollider && hit.normal.y > 0.8f) continue;     // gentle ground, not a trunk
+                if (hit.distance <= 0f) return 0f;
+                want = Mathf.Min(want, Mathf.Max(0f, hit.distance - 1.0f));
+            }
+            return want;
         }
 
         /// <summary>The rig fits here on dry, level terrain with nothing in the way.</summary>
@@ -377,7 +396,9 @@ namespace Trailer
             if (body != null) body.enabled = false;
             Sound(true);
             // Pull away, seen from the driver's seat.
-            yield return Roll(RollOut, true);
+            Transform t0f = drive != null ? drive.transform : rig;
+            float outLen = Free(t0f.position, t0f.eulerAngles.y, RollOut);   // stop short of a tree or post ahead
+            if (outLen > 1f) yield return Roll(outLen, true);
             for (fade = 0f; fade < 1f; fade += Time.deltaTime / 0.8f) yield return null;
             fade = 1f;
             // Arrive: start back along the parking line and roll in.
@@ -532,7 +553,7 @@ namespace Trailer
             {
                 float km = new Vector2(pl.x - me.x, pl.z - me.z).magnitude / 1000f;
                 if (km < 0.12f) continue;                          // where you are now
-                if (Ranch.RanchHud.Button(new Rect(p.x + pad, y, p.width - pad * 2f, row * 0.9f), $"{pl.name}   ({km:0.0} km)", button)) StartCoroutine(Drive(pl));
+                if (Ranch.RanchHud.Button(new Rect(p.x + pad, y, p.width - pad * 2f, row * 0.9f), $"{pl.name}   ({km / 1.60934f:0.0} mi)", button)) StartCoroutine(Drive(pl));
                 y += row;
             }
             if (Ranch.RanchHud.Button(new Rect(p.x + p.width * 0.35f, p.yMax - u * 3f, p.width * 0.3f, u * 2.4f), "Close", button)) choosing = false;

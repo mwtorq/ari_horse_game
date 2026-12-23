@@ -305,6 +305,7 @@ namespace Style
                 if (kv.Key != null && kv.Value != null && kv.Key.shader == groundShader) { kv.Key.shader = kv.Value; ground = true; }
             groundMats.Clear();
             if (ground) RebakeFarGround();
+            TallGrass(false);
 
             if (volumeGo != null) Kill(volumeGo);
             if (profile != null) Kill(profile);
@@ -353,14 +354,21 @@ namespace Style
 
             if (!openAir) return;
             if (sun == null) sun = RenderSettings.sun;
+            // Night, as drawn games show it: readable blue moonlight rather than near black. The day clock turns
+            // the light blue for the moon, so its color says how far into the night it is.
+            float night = 0f, dusk = 0f;
             if (sun != null)
             {
-                sun.color = sunColor.Put(sunColor.Take(sun.color) * SunTint);
-                sun.intensity = sunPower.Put(F(sunPower.Take(F(sun.intensity)).r * SunGain)).r;
+                Color raw = sunColor.Take(sun.color);
+                night = Mathf.Clamp01((raw.b - raw.r) / Mathf.Max(raw.b, 1e-3f) * 3f);
+                // Sunset: the low orange sun leaves the ground dim; drawn games keep it glowing warm
+                dusk = Mathf.Clamp01(((raw.r - raw.b) / Mathf.Max(raw.r, 1e-3f) - 0.2f) * 2.5f);
+                sun.color = sunColor.Put(raw * SunTint);
+                sun.intensity = sunPower.Put(F(sunPower.Take(F(sun.intensity)).r * SunGain * (1f + 0.7f * night + 0.7f * dusk))).r;
                 sun.shadowStrength = sunShadow.Put(F(sunShadow.Take(F(sun.shadowStrength)).r * ShadowGain)).r;
             }
-            RenderSettings.ambientSkyColor = ambSky.Put(ambSky.Take(RenderSettings.ambientSkyColor) * SkyFill);
-            RenderSettings.ambientEquatorColor = ambSide.Put(ambSide.Take(RenderSettings.ambientEquatorColor) * SideFill);
+            RenderSettings.ambientSkyColor = ambSky.Put(ambSky.Take(RenderSettings.ambientSkyColor) * SkyFill + NightFill * night + DuskFill * dusk);
+            RenderSettings.ambientEquatorColor = ambSide.Put(ambSide.Take(RenderSettings.ambientEquatorColor) * SideFill + NightFill * (0.8f * night) + DuskFill * (0.9f * dusk));
             RenderSettings.ambientGroundColor = ambGround.Put(ambGround.Take(RenderSettings.ambientGroundColor) * GroundFill);
             RenderSettings.fogColor = fogColor.Put(fogColor.Take(RenderSettings.fogColor) * HazeTint);
             RenderSettings.fogStartDistance = fogStart.Put(F(fogStart.Take(F(RenderSettings.fogStartDistance)).r * HazeStart)).r;
@@ -574,7 +582,50 @@ namespace Style
             }
             if (ground) RebakeFarGround();
             DrawGround();
+            TallGrass(true);
         }
+
+        /// <summary>Taller, fuller grass, as in the reference games' meadows: every terrain's grass is drawn 35%
+        /// taller and 10% wider while the style is on (the world's own grower too, so tiles grown later match).
+        /// Classic gets the exact sizes back.</summary>
+        static void TallGrass(bool on)
+        {
+            if (on == grassTall) return;
+            grassTall = on;
+            float h = on ? GrassTall : 1f / GrassTall, w = on ? GrassWide : 1f / GrassWide;
+            foreach (var g in Object.FindObjectsByType<World.WorldGrass>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (g == null || g.sizes == null) continue;
+                for (int i = 0; i < g.sizes.Length; i++)
+                    g.sizes[i] = new Vector4(g.sizes[i].x * w, g.sizes[i].y * w, g.sizes[i].z * h, g.sizes[i].w * h);
+            }
+            foreach (var t in Object.FindObjectsByType<Terrain>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                var td = t != null ? t.terrainData : null;
+                if (td == null) continue;
+                var protos = td.detailPrototypes;
+                if (protos == null || protos.Length == 0) continue;
+                if (!on && grassWas.TryGetValue(td, out var was) && was.Length == protos.Length)
+                {
+                    td.detailPrototypes = was;           // the exact original sizes
+                    continue;
+                }
+                if (on) grassWas[td] = td.detailPrototypes;
+                foreach (var p in protos)
+                {
+                    p.minHeight *= h; p.maxHeight *= h;
+                    p.minWidth *= w; p.maxWidth *= w;
+                }
+                td.detailPrototypes = protos;
+            }
+            if (!on) grassWas.Clear();
+        }
+
+        static readonly Color DuskFill = new Color(0.17f, 0.115f, 0.10f, 0f);
+        static readonly Color NightFill = new Color(0.05f, 0.075f, 0.15f, 0f);
+        const float GrassTall = 1.35f, GrassWide = 1.1f;
+        static bool grassTall;
+        static readonly Dictionary<TerrainData, DetailPrototype[]> grassWas = new Dictionary<TerrainData, DetailPrototype[]>();
 
         /// <summary>Puts the drawn ground shader (Resources/Style/StyleTerrain.shader: URP's terrain shader with a soft,
         /// wrapped light) on every terrain's material, switched-off terrains included. Same properties, so layers,
