@@ -24,8 +24,10 @@ These are stills rendered by the Unity build itself on CI (run [50634115913](htt
 | The barn aisle and stalls, before repairs | The farm kitchen in the walk-in house |
 | ![A wild herd near the ranch](docs/screenshots/wild-herd.jpg) | ![The kitchen garden](docs/screenshots/kitchen-garden.jpg) |
 | A wild herd you can tame | The kitchen garden's raised beds |
-| ![The farm stand by the ranch gate](docs/screenshots/farm-stand.jpg) | ![Rosa's show pen in town](docs/screenshots/rosa-show-pen.jpg) |
-| Your farm stand by the gate | Horses for sale in Rosa's show pen |
+| ![The farm stand by the ranch gate](docs/screenshots/farm-stand.jpg) | ![Rosa's sale barn in town](docs/screenshots/rosa-sale-barn.jpg) |
+| Your farm stand by the gate | Horses for sale in Rosa's sale barn (in progress) |
+| ![Juan's stud barn in town](docs/screenshots/juan-stud-barn.jpg) | |
+| Juan's stud barn (in progress) | |
 | ![The town plaza](docs/screenshots/town-plaza.jpg) | ![The championship notice board](docs/screenshots/notice-board.jpg) |
 | The country town plaza and clock tower | The championship notice board |
 | ![Show clothes from Ray's](docs/screenshots/show-clothes.jpg) | ![A mer-horse in the hidden sea city](docs/screenshots/mer-horse.jpg) |
@@ -234,7 +236,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - **Rosa's Horse Sales** shows only the horses your level may buy (in progress).
 - **Barns at Rosa's and Juan's** (*in progress*, B424 and B425): Rosa's Horse Sales is a white shed-row sale barn with a green roof, and her horses for sale stand in its five stalls. Juan's Breeding Barn is a dark timber stud barn on a stone base with a hayloft, and his two studs stand in its stalls. Neither looks like your ranch barn.
 - **Picture shops** (*in progress*, B426): every shop screen shows picture cards instead of rows of words. Mary's, Gary's, Mark's and Frank's show a picture of each thing with its name and price (tap a picture to read what it does). Rosa's shows a portrait of each horse for sale. At Juan's you pick one of your mares by her portrait, then choose between **Juan's studs** and **Your stallions**.
-- **More stores** (*in progress*, B429): Mark's sells practice jumps and practice barrels for the practice arena beside your pasture. Lists are ready for the stores of the coming city and villages: Owen's Tack, Ida's Horse Feed, Leo's Diner, Greta's General Store and Diego's Trading Post.
+- **More stores** (*in progress*, B429): Mark's sells practice jumps and practice barrels for the practice arena beside your pasture. Lists are ready for the stores of the coming city and villages: Owen's Tack, Ida's Horse Feed, Leo's Diner, Bea's Bakery, Cal's Café, Gus's Grocery, Vera's Vet Clinic, Finn's Farrier, Jade's Jewelers, Gwen's Gifts, Greta's General Store and Diego's Trading Post.
 - **Ribbons and XP in the bag** (*in progress*, B427 and B428): the bag shows your level, your XP toward the next level and a progress bar. Its Ribbons page keeps every ribbon and championship cup you win, with the game day and time, the event, your place, the horse and the score or time.
 - **Sprint** with an energy bar that drains while you sprint and refills when you ease off.
 - **Natural strides:** long, ground-covering walk and trot strides, one gait shown at a time so the hooves keep pace with the ground through gait changes, and a slight look into a real turn.
