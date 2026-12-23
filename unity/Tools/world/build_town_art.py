@@ -2273,17 +2273,33 @@ def mer_dome(kind="Home"):
 
 
 def mer_spire():
-    """A walk-in mer tower (B528): the bottom tier is a round room with a doorway and shell stairs up the wall."""
+    """A walk-in mer tower (B528): a round room with a doorway, solid shell stairs winding up the wall, and a small
+    lookout room on the floor above that you can climb to on foot."""
     m = Mesh("MerSpire")
     cols = []
+    UP = 4.0                                                                                  # upper floor level
     _ring(m, "m_stone", (0, 0, 0), 2.5, 3.6, -0.5, FLOOR, segs=24, r_out1=3.3)
     m.cyl("m_mosaic", (0, 0, -0.2), 2.6, 0.2 + FLOOR, sides=24)
     h0 = 3.9 - FLOOR
     _ring(m, "m_stone", (0, 0, 0), 2.6, 3.0, FLOOR, 3.9, gap=(math.radians(270), math.asin(1.3 / 3.0)), segs=28,
-          r_in1=2.2, r_out1=2.55, cols=cols, mat_in="m_shell")
-    m.cyl("m_shell", (0, 0, 3.8), 2.7, 0.3, sides=16)
-    z, r = 3.9, 2.52
-    for k in range(1, 6):                                                                    # stacked tapering tiers, like a turret shell
+          r_in1=2.4, r_out1=2.6, cols=cols, mat_in="m_shell")
+    _ring(m, "m_shell", (0, 0, 0), 2.35, 2.75, 3.8, 4.1, segs=24)                             # cornice outside, lintel over the door
+    # the upper floor: a slab with an opening over the top of the stairs
+    well = (math.radians(128), math.radians(76))
+    m.cyl("m_mosaic", (0, 0, UP - 0.2), 1.22, 0.2, sides=24)
+    _ring(m, "m_mosaic", (0, 0, 0), 1.2, 2.42, UP - 0.2, UP, gap=well, segs=22, cols=cols)
+    cols.append((0, 0, UP - 0.1, 1.7, 1.7, 0.2))
+    # second tier: the lookout room
+    r, h = 2.52, 3.15
+    _ring(m, "m_shell", (0, 0, 0), r - 0.34, r, UP - 0.1, 3.9 + h, segs=24, r_in1=2.0, r_out1=r * 0.84,
+          cols=cols, mat_in="m_shell")
+    m.cyl("m_shell", (0, 0, 3.9 + h - 0.1), r * 0.9, 0.3, sides=16)
+    for q in range(4):                                                                        # round windows of glowing pearl, through the wall
+        a = math.radians(90 * q + 25)
+        m.cyl("m_glow", (r * 0.86 * math.cos(a), r * 0.86 * math.sin(a), 3.9 + h * 0.5), 0.3, 0.5, sides=10,
+              rot=Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.radians(90), 4, 'Y') @ Matrix.Translation((0, 0, -0.25)))
+    z, r = 3.9 + h, r * 0.84
+    for k in range(2, 6):                                                                    # stacked tapering tiers, like a turret shell
         h = 3.4 - k * 0.25
         m.cyl("m_stone" if k % 2 == 0 else "m_shell", (0, 0, z), r, h, sides=16, r1=r * 0.84)
         m.cyl("m_shell", (0, 0, z + h - 0.1), r * 0.9, 0.3, sides=16)
@@ -2297,20 +2313,35 @@ def mer_spire():
     m.cyl("m_glow", (0, 0, z + 3.1), 0.35, 0.5, sides=10, r1=0.2)
     for sx in (-1, 1):
         m.cyl("m_shell", (sx * 1.45, -3.0, FLOOR), 0.17, h0, sides=10)
-    # shell stairs winding up the wall from the right of the door round to the left, to a hatch in the ceiling
-    steps = 10
+    # solid shell stairs up the wall, from the right of the door round the back to the upper floor (rise 0.275)
+    steps = 14
     for k in range(steps):
-        a = math.radians(-35 + 22 * k)
-        top = FLOOR + 0.36 * (k + 1)
-        x, y = 1.85 * math.cos(a), 1.85 * math.sin(a)
-        m.box("m_shell", (x, y, top - 0.06), (0.75, 0.75, 0.12), rot=(0, 0, a))
-        m.cyl("m_stone", (x * 1.12, y * 1.12, FLOOR), 0.08, top - FLOOR - 0.1, sides=6)
-        if k < 4:                                                                            # the low steps can be stood on
-            cols.append((x, y, (FLOOR + top) / 2, 0.7, 0.7, top - FLOOR))
-    m.cyl("c_dark", (-0.9, 1.7, 3.74), 0.5, 0.04, sides=12)
+        a = math.radians(-40 + 17.6 * k)
+        top = FLOOR + (UP - FLOOR) * (k + 1) / steps
+        x, y = 1.65 * math.cos(a), 1.65 * math.sin(a)
+        m.box("m_stone", (x, y, (FLOOR + top - 0.07) / 2), (0.76, 0.6, top - 0.07 - FLOOR), rot=(0, 0, a))
+        m.box("m_shell", (x, y, top - 0.035), (0.8, 0.66, 0.07), rot=(0, 0, a))
+        ex, ey = 0.4 * abs(math.cos(a)) + 0.33 * abs(math.sin(a)), 0.4 * abs(math.sin(a)) + 0.33 * abs(math.cos(a))
+        cols.append((x, y, (FLOOR + top) / 2, 2 * ex, 2 * ey, top - FLOOR))
     for a_deg in (0, 180):
         a = math.radians(a_deg)
-        _ball(m, "m_glow", (2.25 * math.cos(a), 2.25 * math.sin(a) + 0.6, FLOOR + 2.3), 0.15)
+        m.cyl("m_shell", (2.3 * math.cos(a), 2.3 * math.sin(a) - 0.9, FLOOR + 2.05), 0.07, 0.12, sides=10, r1=0.17)
+        _ball(m, "m_glow", (2.3 * math.cos(a), 2.3 * math.sin(a) - 0.9, FLOOR + 2.3), 0.14)
+    # lookout furniture: a cushion seat, a pearl on a stand, a small chest; a rail round the stair well
+    m.cyl("m_stone", (1.3, -1.3, UP), 0.14, 0.9, sides=10, r1=0.08)
+    m.cyl("m_shell", (1.3, -1.3, UP + 0.9), 0.06, 0.08, sides=12, r1=0.16)
+    _ball(m, "m_glow", (1.3, -1.3, UP + 1.12), 0.15)
+    cols.append((1.3, -1.3, UP + 0.5, 0.3, 0.3, 1.0))
+    m.cyl("m_kelp", (-0.9, -1.5, UP), 0.36, 0.14, sides=14, r1=0.3)
+    m.box("m_stone", (1.75, -0.2, UP + 0.2), (0.45, 0.8, 0.4))
+    m.cyl("m_shell", (1.75, -0.2, UP + 0.4), 0.4, 0.5, sides=12, rot=Matrix.Rotation(math.radians(90), 4, 'X') @ Matrix.Scale(0.5, 4, (1, 0, 0)) @ Matrix.Translation((0, 0, -0.25)))
+    cols.append((1.75, -0.2, UP + 0.3, 0.45, 0.8, 0.6))
+    for k in range(5):                                                                        # rail posts on the inner edge of the well
+        a = well[0] - well[1] + 2 * well[1] * k / 4
+        m.cyl("m_shell", (1.16 * math.cos(a), 1.16 * math.sin(a), UP), 0.04, 0.85, sides=6)
+        if k:
+            b = well[0] - well[1] + 2 * well[1] * (k - 1) / 4
+            m.beam("m_shell", (1.16 * math.cos(b), 1.16 * math.sin(b), UP + 0.85), (1.16 * math.cos(a), 1.16 * math.sin(a), UP + 0.85), 0.05)
     cols.append((0, 0, FLOOR - 0.1, 5.2, 5.2, 0.2))
     return m.finish(), cols
 
