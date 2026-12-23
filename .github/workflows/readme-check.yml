@@ -71,7 +71,10 @@ jobs:
           if [ "$game" -eq 0 ]; then echo "No game files changed."; exit 0; fi
           if [ "$readme" -gt 0 ]; then echo "README.md is updated in this PR."; exit 0; fi
           # HTML comments (the PR template's hints) don't count.
-          if printf '%s' "$BODY" | perl -0pe 's/<!--.*?-->//gs' | tr 'A-Z' 'a-z' | grep -qF '[no readme]'; then
+          # No grep -q in a pipe: it exits at the first match, the commands before it then get a broken pipe,
+          # and pipefail turned that into a failure (B643, PR 380). Clean the text first, then test it.
+          clean="$(printf '%s' "$BODY" | perl -0pe 's/<!--.*?-->//gs' | tr 'A-Z' 'a-z')"
+          if [[ "$clean" == *"[no readme]"* ]]; then
             echo "The PR description says [no readme]: no player-facing change."; exit 0
           fi
           echo "::error title=README not updated::Pull request #$PR changes the game (unity/Assets) but not README.md. Update \"The game\" and \"What's in the game\" (and the 42-point table if a design point moved), or add [no readme] to the PR description if a player can't see the change."
