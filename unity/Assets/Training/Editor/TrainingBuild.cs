@@ -1,0 +1,437 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+
+namespace Training.EditorTools
+{
+    /// <summary>
+    /// Puts the training places into the generated scene (called by RanchSceneBuilder.Build after the world and
+    /// the other threads' pieces; backlog B501, B502):
+    ///   two small training tracks a short ride east of the ranch, each a dirt oval between white rails with a
+    ///   track hand beside the gap (speed sessions);
+    ///   the training farm north-east of town: a jump ring with four jumps, a boarded dressage ring, a run-in shed,
+    ///   hay and water, and the trainer between the rings (jumping and dressage lessons).
+    /// Everything is made from models the world and the ranch already build (rails, boards, jumps, shed, trough,
+    /// hay), standing on the ground as it is: the footing is painted with the terrain's path layer, and grass and
+    /// trees are taken off it. Also writes CI stills (Shots), called by RanchBuild after the other stills.
+    /// </summary>
+    public static class TrainingBuild
+    {
+        const string RanchPrefabs = "Assets/Ranch/Generated/Prefabs/";
+        const string TownPrefabs = "Assets/World/Generated/Prefabs/Town_";
+        const string PeoplePrefabs = "Assets/People/Prefabs/";
+        public const string RootName = "Training";
+
+        // Unity x, z. The tracks are on the ranch's own ground east of the yard, one south and one north of the town
+        // road, on open ground with no trees and clear of the road;
+        // the farm is on level ground 60 m east of the road that runs north out of town.
+        static readonly Vector2 Track1 = new Vector2(206f, -72f), Track2 = new Vector2(107f, 70f), Farm = new Vector2(494f, 200f);
+        const float TrackA = 24f, TrackB = 13f, TrackHalfWidth = 4f;     // centerline half-axes and half the width of the dirt
+
+        static Terrain[] terrains;
+
+        public static void AddToScene(Transform world)
+        {
+            terrains = UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsSortMode.None);
+            Physics.SyncTransforms();
+            var old = GameObject.Find(RootName);
+            if (old != null) UnityEngine.Object.DestroyImmediate(old);
+            var root = new GameObject(RootName).transform;
+            root.SetParent(world, true);
+            try { BuildTrack(root, "TrainingTrack1", Track1, 0f, "Walt", "Background_Male_Adult_13"); }
+            catch (Exception e) { Debug.LogWarning("[Training] track 1 skipped: " + e); }
+            try { BuildTrack(root, "TrainingTrack2", Track2, 0f, "Nell", "Background_Female_Adult_13"); }
+            catch (Exception e) { Debug.LogWarning("[Training] track 2 skipped: " + e); }
+            try { BuildFarm(root); }
+            catch (Exception e) { Debug.LogWarning("[Training] training farm skipped: " + e); }
+        }
+
+        // ------------------------------------------------------------------ ground
+
+        static Terrain TerrainAt(float x, float z)
+        {
+            Terrain best = null;
+            foreach (var t in terrains)
+            {
+                if (t == null || t.terrainData == null) continue;
+                Vector3 p = t.transform.position, s = t.terrainData.size;
+                if (x >= p.x && x <= p.x + s.x && z >= p.z && z <= p.z + s.z)
+                    if (best == null || t.terrainData.heightmapScale.x < best.terrainData.heightmapScale.x) best = t;   // the finer one where two overlap
+            }
+            return best;
+        }
+
+        static float Ground(float x, float z)
+        {
+            var t = TerrainAt(x, z);
+            return t != null ? t.SampleHeight(new Vector3(x, 0f, z)) + t.transform.position.y : 0f;
+        }
+
+        static Vector3 OnGround(Vector3 p) { p.y = Ground(p.x, p.z); return p; }
+
+        static int PathLayer(TerrainData td)
+        {
+            var layers = td.terrainLayers;
+            for (int i = 0; i < layers.Length; i++)
+            {
+                if (layers[i] == null) continue;
+                string n = (layers[i].name + " " + (layers[i].diffuseTexture ? layers[i].diffuseTexture.name : "")).ToLowerInvariant();
+                if (n.Contains("path")) return i;
+            }
+            return -1;
+        }
+
+        static void Window(float cx, float cz, float reach, Vector3 o, Vector3 s, int res, out int x0, out int z0, out int w, out int h)
+        {
+            x0 = Mathf.Clamp(Mathf.FloorToInt((cx - reach - o.x) / s.x * res), 0, res - 1);
+            int x1 = Mathf.Clamp(Mathf.CeilToInt((cx + reach - o.x) / s.x * res), 0, res - 1);
+            z0 = Mathf.Clamp(Mathf.FloorToInt((cz - reach - o.z) / s.z * res), 0, res - 1);
+            int z1 = Mathf.Clamp(Mathf.CeilToInt((cz + reach - o.z) / s.z * res), 0, res - 1);
+            w = x1 - x0 + 1;
+            h = z1 - z0 + 1;
+        }
+
+        /// <summary>
+        /// Works over the terrain around a transform: where inside(local point) is above 0 the ground is painted
+        /// with the path layer (feathered over the first 1.5 m) and grass goes; trees go where it is above -margin.
+        /// </summary>
+        static void Footing(Transform at, float reach, Func<Vector3, float> inside, float margin)
+        {
+            foreach (var t in terrains)
+            {
+                if (t == null || t.terrainData == null) continue;
+                var td = t.terrainData;
+                Vector3 o = t.transform.position, s = td.size, c = at.position;
+                if (c.x + reach < o.x || c.x - reach > o.x + s.x || c.z + reach < o.z || c.z - reach > o.z + s.z) continue;
+
+                int dirt = PathLayer(td);
+                if (dirt >= 0)
+                {
+                    int res = td.alphamapResolution, layers = td.alphamapLayers;
+                    Window(c.x, c.z, reach, o, s, res, out int x0, out int z0, out int w, out int h);
+                    if (w > 0 && h > 0)
+                    {
+                        var a = td.GetAlphamaps(x0, z0, w, h);
+                        for (int r = 0; r < h; r++)
+                            for (int k = 0; k < w; k++)
+                            {
+                                Vector3 wp = o + new Vector3((x0 + k + 0.5f) / res * s.x, 0f, (z0 + r + 0.5f) / res * s.z);
+                                float ragged = (Mathf.PerlinNoise(wp.x * 0.6f + 11f, wp.z * 0.6f + 7f) - 0.5f) * 0.7f;
+                                float m = Mathf.Clamp01((inside(at.InverseTransformPoint(wp)) + ragged) / 1.5f) * 0.9f;
+                                if (m <= 0f) continue;
+                                for (int l = 0; l < layers; l++) a[r, k, l] = a[r, k, l] * (1f - m) + (l == dirt ? m : 0f);
+                            }
+                        td.SetAlphamaps(x0, z0, a);
+                    }
+                }
+                else Debug.LogWarning("[Training] no path layer on " + t.name + "; footing not painted");
+
+                if (td.detailPrototypes.Length > 0)
+                {
+                    int res = td.detailResolution;
+                    Window(c.x, c.z, reach, o, s, res, out int x0, out int z0, out int w, out int h);
+                    for (int l = 0; l < td.detailPrototypes.Length && w > 0 && h > 0; l++)
+                    {
+                        var d = td.GetDetailLayer(x0, z0, w, h, l);
+                        for (int r = 0; r < h; r++)
+                            for (int k = 0; k < w; k++)
+                            {
+                                Vector3 wp = o + new Vector3((x0 + k + 0.5f) / res * s.x, 0f, (z0 + r + 0.5f) / res * s.z);
+                                if (inside(at.InverseTransformPoint(wp)) > -0.3f) d[r, k] = 0;
+                            }
+                        td.SetDetailLayer(x0, z0, l, d);
+                    }
+                }
+
+                var trees = td.treeInstances;
+                if (trees != null && trees.Length > 0)
+                {
+                    var keep = new List<TreeInstance>(trees.Length);
+                    foreach (var tr in trees)
+                    {
+                        Vector3 wp = o + new Vector3(tr.position.x * s.x, 0f, tr.position.z * s.z);
+                        if (inside(at.InverseTransformPoint(wp)) > -margin) continue;
+                        keep.Add(tr);
+                    }
+                    if (keep.Count != trees.Length)
+                    {
+                        Debug.Log($"[Training] {trees.Length - keep.Count} trees cleared at {at.name}");
+                        td.SetTreeInstances(keep.ToArray(), true);
+                    }
+                }
+                EditorUtility.SetDirty(td);
+            }
+        }
+
+        // ------------------------------------------------------------------ pieces
+
+        static GameObject Load(string path)
+        {
+            var p = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (p == null) Debug.LogWarning("[Training] prefab missing: " + path);
+            return p;
+        }
+
+        /// <summary>A world town model (rail, board, jump, shed) with box or mesh colliders, standing on the ground.</summary>
+        static GameObject Town(string model, Vector3 at, float yaw, Transform parent, float lengthScale = 1f, bool meshCollider = false, bool collide = true)
+        {
+            var prefab = Load(TownPrefabs + model + ".prefab");
+            if (prefab == null) return null;
+            var holder = new GameObject(model).transform;
+            holder.SetParent(parent, false);
+            holder.SetPositionAndRotation(OnGround(at), Quaternion.Euler(0f, yaw, 0f));
+            holder.localScale = new Vector3(lengthScale, 1f, 1f);
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab, holder);
+            inst.transform.localPosition = Vector3.zero;
+            inst.transform.localRotation = Quaternion.identity;
+            foreach (var mf in inst.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (mf.sharedMesh == null) continue;
+                GameObjectUtility.SetStaticEditorFlags(mf.gameObject, StaticEditorFlags.BatchingStatic);
+                if (!collide) continue;
+                if (meshCollider) mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
+                else
+                {
+                    var box = mf.gameObject.AddComponent<BoxCollider>();
+                    box.center = mf.sharedMesh.bounds.center;
+                    box.size = mf.sharedMesh.bounds.size;
+                }
+            }
+            return holder.gameObject;
+        }
+
+        /// <summary>A jump the horse takes by itself: the ranch's jump marker with a rail-sized collider (as the show ring's).</summary>
+        static void Jump(string model, Vector3 at, float yaw, Transform parent)
+        {
+            var go = Town(model, at, yaw, parent, 1f, false, false);
+            if (go == null) return;
+            var rail = go.AddComponent<BoxCollider>();
+            rail.center = new Vector3(0f, 0.39f, 0f);
+            rail.size = new Vector3(3.3f, 0.78f, 0.14f);
+            go.AddComponent<Ranch.RanchJump>();
+        }
+
+        static GameObject RanchPiece(string model, Vector3 at, float yaw, Transform parent, Vector3 boxCenter, Vector3 boxSize)
+        {
+            var prefab = Load(RanchPrefabs + model + ".prefab");
+            if (prefab == null) return null;
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
+            go.transform.SetPositionAndRotation(OnGround(at), Quaternion.Euler(0f, yaw, 0f));
+            if (boxSize.x > 0f)
+            {
+                var col = go.AddComponent<BoxCollider>();
+                col.center = boxCenter;
+                col.size = boxSize;
+            }
+            else
+                foreach (var mf in go.GetComponentsInChildren<MeshFilter>(true))
+                {
+                    if (mf.sharedMesh == null) continue;
+                    var box = mf.gameObject.AddComponent<BoxCollider>();
+                    box.center = mf.sharedMesh.bounds.center;
+                    box.size = mf.sharedMesh.bounds.size;
+                }
+            return go;
+        }
+
+        /// <summary>A line of rails or boards from a to b (world x, z), each piece on the ground under its middle.
+        /// Pieces run along their local X and are seg meters long; a gap is left between two distances from a.</summary>
+        static void Line(Transform parent, string model, float seg, Vector2 a, Vector2 b, float gapFrom = -1f, float gapTo = -1f)
+        {
+            float len = Vector2.Distance(a, b);
+            int n = Mathf.Max(1, Mathf.RoundToInt(len / seg));
+            Vector2 u = (b - a) / len;
+            float yaw = Mathf.Atan2(u.x, u.y) * Mathf.Rad2Deg - 90f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (i + 0.5f) * len / n;
+                if (gapFrom >= 0f && t >= gapFrom && t <= gapTo) continue;
+                Vector2 p = a + u * t;
+                Town(model, new Vector3(p.x, 0f, p.y), yaw, parent, len / n / seg);
+            }
+        }
+
+        static Vector2 XZ(Transform t, float lx, float lz)
+        {
+            Vector3 p = t.TransformPoint(new Vector3(lx, 0f, lz));
+            return new Vector2(p.x, p.z);
+        }
+
+        static Vector3 At(Transform t, float lx, float lz) => OnGround(t.TransformPoint(new Vector3(lx, 0f, lz)));
+
+        static void Person(Transform parent, string prefabName, string name, Vector3 at, float yaw)
+        {
+            try { People.EditorTools.PeopleBuilder.EnsureBuilt(); } catch (Exception e) { Debug.LogWarning("[Training] people not built: " + e.Message); }
+            var prefab = Load(PeoplePrefabs + prefabName + ".prefab");
+            if (prefab == null) return;
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
+            go.name = "Trainer_" + name;
+            go.transform.SetPositionAndRotation(OnGround(at), Quaternion.Euler(0f, yaw, 0f));
+            var cap = go.AddComponent<CapsuleCollider>();
+            cap.center = new Vector3(0f, 0.88f, 0f);
+            cap.height = 1.76f;
+            cap.radius = 0.26f;
+            var info = go.GetComponent<People.PersonInfo>();
+            if (info == null) info = go.AddComponent<People.PersonInfo>();
+            info.displayName = name;
+            info.role = "trainer";
+            info.place = "training";
+            var w = go.GetComponent<People.PersonWander>();
+            if (w != null) w.radius = 2.5f;
+        }
+
+        // ------------------------------------------------------------------ training tracks (B502)
+
+        static void BuildTrack(Transform root, string name, Vector2 center, float yaw, string hand, string handPrefab)
+        {
+            var t = new GameObject(name).transform;
+            t.SetParent(root, false);
+            t.SetPositionAndRotation(OnGround(new Vector3(center.x, 0f, center.y)), Quaternion.Euler(0f, yaw, 0f));
+
+            // Dirt between the rails; grass off it; trees off the whole oval and a little around it.
+            float outerA = TrackA + TrackHalfWidth, outerB = TrackB + TrackHalfWidth, innerA = TrackA - TrackHalfWidth, innerB = TrackB - TrackHalfWidth;
+            Footing(t, outerA + 8f, lp =>
+            {
+                float e = Mathf.Sqrt(lp.x * lp.x / (TrackA * TrackA) + lp.z * lp.z / (TrackB * TrackB));   // 1 on the centerline
+                float off = Mathf.Abs(e - 1f) * Mathf.Min(TrackA, TrackB);                                // rough meters from it
+                return TrackHalfWidth - 0.6f - off;
+            }, 3f + TrackHalfWidth);
+
+            // White rails inside and outside; the way in is a gap in the outer rail at the -x end.
+            var rails = new GameObject("Rails").transform;
+            rails.SetParent(t, false);
+            foreach (bool outer in new[] { false, true })
+            {
+                float a = outer ? outerA : innerA, b = outer ? outerB : innerB;
+                int n = Mathf.Max(8, Mathf.RoundToInt(2f * Mathf.PI * Mathf.Sqrt((a * a + b * b) / 2f) / 3f));
+                for (int i = 0; i < n; i++)
+                {
+                    float a0 = 2f * Mathf.PI * i / n, a1 = 2f * Mathf.PI * (i + 1) / n, mid = (a0 + a1) * 0.5f * Mathf.Rad2Deg;
+                    if (outer && Mathf.Abs(Mathf.DeltaAngle(mid, 180f)) < 9f) continue;                  // the gap
+                    Vector2 p0 = XZ(t, a * Mathf.Cos(a0), b * Mathf.Sin(a0)), p1 = XZ(t, a * Mathf.Cos(a1), b * Mathf.Sin(a1));
+                    Vector2 m = (p0 + p1) * 0.5f, d = p1 - p0;
+                    Town("TrackRail", new Vector3(m.x, 0f, m.y), Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg - 90f, rails, d.magnitude / 3f);
+                }
+            }
+
+            // The track hand stands outside the gap, with a water trough and hay beside the rail.
+            RanchPiece("WaterTrough", At(t, -outerA - 2.2f, 6.5f), yaw + 90f, t, new Vector3(0f, 0.31f, 0f), new Vector3(1.9f, 0.62f, 0.78f));
+            RanchPiece("HayStack", At(t, -outerA - 2.6f, 10.5f), yaw + 20f, t, Vector3.zero, Vector3.zero);
+            Person(t, handPrefab, hand, At(t, -outerA - 3.2f, 4f), yaw - 90f);
+
+            var spot = new GameObject("TrainerSpot").AddComponent<TrainerSpot>();
+            spot.transform.SetParent(t, false);
+            spot.transform.position = At(t, -outerA - 1f, 0f);
+            spot.trainer = hand;
+            spot.place = "the training track";
+            spot.lessons = new[] { HorseTraining.Speed };
+            spot.reach = 13f;
+            Debug.Log($"[Training] {name} at {t.position}");
+        }
+
+        // ------------------------------------------------------------------ training farm (B501)
+
+        static void BuildFarm(Transform root)
+        {
+            var t = new GameObject("TrainingFarm").transform;
+            t.SetParent(root, false);
+            t.position = OnGround(new Vector3(Farm.x, 0f, Farm.y));
+
+            // Local layout (x east, z north): jump ring on the west, dressage ring on the east, a lane between
+            // them that opens to the south, the shed at its north end.
+            const float jx0 = -27f, jx1 = -5f, dx0 = 5f, dx1 = 25f, z0 = -17f, z1 = 17f;
+            Footing(t, 40f, lp =>
+            {
+                float jump = Mathf.Min(Mathf.Min(lp.x - jx0, jx1 - lp.x), Mathf.Min(lp.z - z0, z1 - lp.z));
+                float dress = Mathf.Min(Mathf.Min(lp.x - dx0, dx1 - lp.x), Mathf.Min(lp.z - z0, z1 - lp.z));
+                float lane = Mathf.Min(Mathf.Min(lp.x + 2.4f, 2.4f - lp.x), Mathf.Min(lp.z + 30f, 19f - lp.z));
+                return Mathf.Max(jump, Mathf.Max(dress, lane));
+            }, 4f);
+
+            // Jump ring: post and rail, the gate gap on the lane side.
+            var jumpRing = new GameObject("JumpRing").transform;
+            jumpRing.SetParent(t, false);
+            Line(jumpRing, "FenceRail", 3f, XZ(t, jx0, z0), XZ(t, jx1, z0));
+            Line(jumpRing, "FenceRail", 3f, XZ(t, jx1, z0), XZ(t, jx1, z1), 14f, 20f);
+            Line(jumpRing, "FenceRail", 3f, XZ(t, jx1, z1), XZ(t, jx0, z1));
+            Line(jumpRing, "FenceRail", 3f, XZ(t, jx0, z1), XZ(t, jx0, z0));
+            Jump("JumpVertical", At(t, -21f, -9f), 90f, jumpRing);
+            Jump("JumpOxer", At(t, -11f, -6f), 90f, jumpRing);
+            Jump("JumpVertical", At(t, -11f, 9f), 90f, jumpRing);
+            Jump("JumpOxer", At(t, -21f, 7f), 90f, jumpRing);
+
+            // Dressage ring: low white boards, the way in on the lane side.
+            var dressRing = new GameObject("DressageRing").transform;
+            dressRing.SetParent(t, false);
+            Line(dressRing, "ArenaBoard", 2f, XZ(t, dx0, z0), XZ(t, dx1, z0));
+            Line(dressRing, "ArenaBoard", 2f, XZ(t, dx1, z0), XZ(t, dx1, z1));
+            Line(dressRing, "ArenaBoard", 2f, XZ(t, dx1, z1), XZ(t, dx0, z1));
+            Line(dressRing, "ArenaBoard", 2f, XZ(t, dx0, z1), XZ(t, dx0, z0), 15.4f, 18.6f);
+
+            // Yard: shed, water, hay, and the trainer where the two gates meet.
+            Town("HomesteadShed", At(t, 0f, 27f), 180f, t, 1f, true);
+            RanchPiece("WaterTrough", At(t, -3.6f, 20.5f), 90f, t, new Vector3(0f, 0.31f, 0f), new Vector3(1.9f, 0.62f, 0.78f));
+            RanchPiece("HayStack", At(t, 4.2f, 21f), 30f, t, Vector3.zero, Vector3.zero);
+            RanchPiece("HayStack", At(t, 5.6f, 22.6f), 75f, t, Vector3.zero, Vector3.zero);
+            Person(t, "Background_Female_Adult_08", "June", At(t, 1.2f, 6f), 180f);
+
+            var spot = new GameObject("TrainerSpot").AddComponent<TrainerSpot>();
+            spot.transform.SetParent(t, false);
+            spot.transform.position = At(t, 0f, 2f);
+            spot.trainer = "June";
+            spot.place = "the training farm";
+            spot.lessons = new[] { HorseTraining.Jumping, HorseTraining.Obedience };
+            spot.reach = 16f;
+            Debug.Log($"[Training] training farm at {t.position}");
+        }
+
+        // ------------------------------------------------------------------ CI stills
+
+        public static void Shots(string dir, Action<Camera, string> render)
+        {
+            var cam = Camera.main;
+            var root = GameObject.Find(RootName);
+            if (cam == null || root == null) return;
+            var keepPos = cam.transform.position;
+            var keepRot = cam.transform.rotation;
+            try
+            {
+                var views = new List<(string, Transform, Vector3, Vector3)>();
+                var farm = root.transform.Find("TrainingFarm");
+                if (farm != null)
+                {
+                    views.Add(("farm", farm, new Vector3(-6f, 11f, -46f), new Vector3(0f, 0.5f, 4f)));
+                    views.Add(("farm-trainer", farm, new Vector3(-3.5f, 1.8f, -6f), new Vector3(1.2f, 1.2f, 8f)));
+                }
+                foreach (string n in new[] { "TrainingTrack1", "TrainingTrack2" })
+                {
+                    var tr = root.transform.Find(n);
+                    if (tr == null) continue;
+                    string tag = n == "TrainingTrack1" ? "track1" : "track2";
+                    views.Add((tag, tr, new Vector3(-52f, 12f, -22f), new Vector3(-4f, 0f, 0f)));
+                    if (tag == "track1") views.Add(("track1-gate", tr, new Vector3(-37f, 1.8f, -4.5f), new Vector3(-20f, 1.0f, 3f)));
+                }
+                foreach (var v in views)
+                {
+                    Vector3 eye = v.Item2.TransformPoint(v.Item3), look = v.Item2.TransformPoint(v.Item4);
+                    eye.y = Mathf.Max(eye.y, Ground(eye.x, eye.z) + 1.5f);
+                    cam.transform.position = eye;
+                    cam.transform.LookAt(look);
+                    // "Before" hides the rails, rings, shed and people. The dirt footing and the cleared trees are
+                    // part of the saved terrain and show in both frames.
+                    root.SetActive(false);
+                    render(cam, Path.Combine(dir, $"training-{v.Item1}-before.png"));
+                    root.SetActive(true);
+                    render(cam, Path.Combine(dir, $"training-{v.Item1}-after.png"));
+                }
+            }
+            finally
+            {
+                root.SetActive(true);
+                cam.transform.SetPositionAndRotation(keepPos, keepRot);
+            }
+        }
+    }
+}

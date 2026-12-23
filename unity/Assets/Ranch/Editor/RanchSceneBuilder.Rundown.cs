@@ -84,14 +84,12 @@ namespace Ranch.EditorTools
             if (f.kind == "gate")
             {
                 var gate = pieces[0];
-                if (!HasModel("FenceGateBroken")) return;
-                var s = NewSpot(world, "fence_gate_" + index, "Rehang the paddock gate", gate.position);
+                // The gate hangs and swings as it should and only looks old ("whole fence should work well, just
+                // look old", user, Dec 22, 2026; B485): no broken gate, no gap, and the repair repaints it.
+                var s = NewSpot(world, "fence_gate_" + index, "Mend and paint the paddock gate", gate.position);
                 var whole = Child0(gate);
-                var broken = AddModel("FenceGateBroken", gate, Vector3.zero, Quaternion.identity, Vector3.one);
-                s.showFixed = new[] { whole };
-                s.showBroken = new[] { broken };
-                s.enableFixed = gate.GetComponents<RanchGate>().Cast<Behaviour>().ToArray();
-                s.collidersFixed = gate.GetComponents<Collider>();
+                s.showFixed = new GameObject[0];
+                s.showBroken = new GameObject[0];
                 SetSwap(s, whole.GetComponentsInChildren<Renderer>(true), ("fence_white", "fence_worn"));
                 s.boards = 3; s.nails = 1; s.xp = 20;
                 s.points = new[] { gate.position, gate.TransformPoint(new Vector3(-1.8f, 0f, 0f)), gate.TransformPoint(new Vector3(-3.4f, 0f, 0f)) };
@@ -116,8 +114,9 @@ namespace Ranch.EditorTools
                 points.Add(piece.TransformPoint(new Vector3(segment ? -1.2f : 0f, 0f, 0f)));
                 if (!segment) continue;
                 segments++;
-                // About a third of the sections are broken: snapped rails, leaning or snapped posts.
-                if (rng.NextDouble() > 0.34) continue;
+                // Every section stands whole and keeps horses in; the fence only looks old until it is mended
+                // and painted (B485). It used to swap about a third of the sections for snapped rails and posts.
+                if (rng.NextDouble() >= 0.0) continue;
                 string model = variants[rng.Next(variants.Length)];
                 if (!HasModel(model)) continue;
                 broke++;

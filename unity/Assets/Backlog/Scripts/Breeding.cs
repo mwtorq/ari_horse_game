@@ -362,6 +362,7 @@ namespace Backlog
             for (int i = 1; i <= n; i++)
             {
                 string f = "foal_" + i + "_";
+                if (Market.HorseLedger.Sold("Foal" + i)) continue;      // sold from the horse list (B492)
                 string breed = RanchStore.GetText(f + "breed", "");
                 var src = HorseDealer.Template(breed);
                 if (src == null) { Debug.LogWarning("[Breeding] no herd horse to copy for " + breed); continue; }

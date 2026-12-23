@@ -54,6 +54,8 @@ namespace Ranch
         bool statsOpen;
         /// <summary>The horse last ridden: it comes along when the player travels by the map on foot (B456).</summary>
         public RanchHorse Companion => lastMount != null && lastMount.Tamed ? lastMount : null;
+        /// <summary>The horse left the ranch (sold, Market.HorseLedger; B492): it is no longer the one that follows you.</summary>
+        public void Forget(RanchHorse h) { if (h != null && lastMount == h && mount != h) lastMount = null; }
         bool swam;
         float swimNoteAt;
         /// <summary>True while the player is on a horse.</summary>
@@ -536,9 +538,7 @@ namespace Ranch
         Rect ActionRect(int slot)
         {
             // Smaller than they were (0.12 of the screen): "all the horse movement buttons are too big" (B458).
-            float h = Mathf.Max(40f, Ranch.RanchHud.ButtonBase * 0.088f);
-            float w = h * 2.5f;
-            return new Rect(Screen.safeArea.xMax - w - h * 0.5f, Screen.height - RanchHud.BottomInset - (h * 1.25f) * (slot + 1) - h * 0.3f, w, h);
+            return RanchHud.ActionSlot(slot);
         }
 
         bool OverButton(Vector2 gui)

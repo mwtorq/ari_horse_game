@@ -849,6 +849,382 @@
     }
    ],
    "rack": false
+  },
+  {
+   "name": "Akhal-Teke",
+   "about": "Akhal-Teke: lean desert horse with a metallic sheen; fast, tough and loyal to one rider.",
+   "model": "AkhalTekeHorse",
+   "price": 2500,
+   "size": 1.0,
+   "legLength": 1.0,
+   "wide": 1.0,
+   "deep": 1.0,
+   "neck": 1.0,
+   "legs": 1.0,
+   "edits": [],
+   "coats": [
+    {
+     "name": "Bay",
+     "source": "akhal_coat_diff.jpg",
+     "texture": "",
+     "tint": [
+      1,
+      1,
+      1
+     ],
+     "hair": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "name": "Golden palomino",
+     "source": "akhal_coat_palomino.jpg",
+     "texture": "Ranch/Art/Textures/akhal_coat_palomino.jpg",
+     "tint": [
+      1,
+      1,
+      1
+     ],
+     "hair": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "name": "Black",
+     "source": "akhal_coat_black.jpg",
+     "texture": "Ranch/Art/Textures/akhal_coat_black.jpg",
+     "tint": [
+      1,
+      1,
+      1
+     ],
+     "hair": [
+      0.5,
+      0.5,
+      0.5
+     ]
+    }
+   ],
+   "rack": false
+  },
+  {
+   "name": "Paint",
+   "about": "Paint: stock horse with bold patches of white; steady, kind and easy to ride.",
+   "model": "PaintHorse",
+   "price": 1200,
+   "size": 1.0,
+   "legLength": 1.0,
+   "wide": 1.0,
+   "deep": 1.0,
+   "neck": 1.0,
+   "legs": 1.0,
+   "edits": [],
+   "coats": [
+    {
+     "name": "Pinto",
+     "source": "",
+     "texture": "",
+     "tint": [
+      1,
+      1,
+      1
+     ],
+     "hair": [
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "name": "Dark pinto",
+     "source": "",
+     "texture": "",
+     "tint": [
+      0.6,
+      0.5,
+      0.44
+     ],
+     "hair": [
+      0.7,
+      0.65,
+      0.6
+     ]
+    },
+    {
+     "name": "Black pinto",
+     "source": "horse_coat_piebald.jpg",
+     "texture": "Ranch/Art/Textures/horse_coat_piebald.jpg",
+     "tint": [
+      1,
+      1,
+      1
+     ],
+     "hair": [
+      0.45,
+      0.45,
+      0.45
+     ]
+    }
+   ],
+   "rack": false
+  },
+  {
+   "name": "Andalusian",
+   "about": "Andalusian: proud Spanish horse with an arched neck and a long mane; a natural at dressage.",
+   "model": "PaintHorse",
+   "price": 3000,
+   "size": 1.02,
+   "legLength": 1.0,
+   "wide": 1.06,
+   "deep": 1.08,
+   "neck": 1.12,
+   "legs": 1.04,
+   "edits": [
+    {
+     "bone": "neck_base",
+     "pitch": -9,
+     "scale": 1.0
+    },
+    {
+     "bone": "head",
+     "pitch": 8,
+     "scale": 1.0
+    },
+    {
+     "bone": "BN_Hair_0",
+     "pitch": 0.0,
+     "scale": 1.3
+    }
+   ],
+   "coats": [
+    {
+     "name": "Gray",
+     "source": "horse_coat_palomino.jpg",
+     "texture": "Breeds/Art/Textures/horse_coat_gray.jpg",
+     "tint": [
+      1,
+      1,
+      1
+     ],
+     "hair": [
+      0.92,
+      0.92,
+      0.92
+     ]
+    },
+    {
+     "name": "Bay",
+     "source": "horse_coat_bay.jpg",
+     "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
+     "tint": [
+      1,
+      1,
+      1
+     ],
+     "hair": [
+      0.3,
+      0.28,
+      0.27
+     ]
+    }
+   ],
+   "rack": false
+  },
+  {
+   "name": "Haflinger",
+   "about": "Haflinger: small golden mountain horse with a pale mane; strong, willing and sure-footed.",
+   "model": "PaintHorse",
+   "price": 1400,
+   "size": 0.86,
+   "legLength": 0.94,
+   "wide": 1.14,
+   "deep": 1.16,
+   "neck": 1.12,
+   "legs": 1.1,
+   "edits": [
+    {
+     "bone": "BN_Hair_0",
+     "pitch": 0.0,
+     "scale": 1.2
+    }
+   ],
+   "coats": [
+    {
+     "name": "Chestnut",
+     "source": "horse_coat_chestnut.jpg",
+     "texture": "Ranch/Art/Textures/horse_coat_chestnut.jpg",
+     "tint": [
+      1,
+      1,
+      1
+     ],
+     "hair": [
+      1.0,
+      0.93,
+      0.78
+     ]
+    },
+    {
+     "name": "Golden",
+     "source": "horse_coat_palomino.jpg",
+     "texture": "Ranch/Art/Textures/horse_coat_palomino.jpg",
+     "tint": [
+      1.0,
+      0.84,
+      0.7
+     ],
+     "hair": [
+      1,
+      1,
+      1
+     ]
+    }
+   ],
+   "rack": false
+  },
+  {
+   "name": "Gypsy Vanner",
+   "about": "Gypsy Vanner: heavy little cob with a flowing mane and patches of color; gentle and unshakable.",
+   "model": "PaintHorse",
+   "price": 3400,
+   "size": 0.97,
+   "legLength": 0.95,
+   "wide": 1.2,
+   "deep": 1.2,
+   "neck": 1.2,
+   "legs": 1.25,
+   "edits": [
+    {
+     "bone": "neck_base",
+     "pitch": -4,
+     "scale": 1.0
+    },
+    {
+     "bone": "BN_Hair_0",
+     "pitch": 0.0,
+     "scale": 1.4
+    }
+   ],
+   "coats": [
+    {
+     "name": "Black pinto",
+     "source": "horse_coat_piebald.jpg",
+     "texture": "Ranch/Art/Textures/horse_coat_piebald.jpg",
+     "tint": [
+      1,
+      1,
+      1
+     ],
+     "hair": [
+      0.6,
+      0.6,
+      0.6
+     ]
+    },
+    {
+     "name": "Pinto",
+     "source": "",
+     "texture": "",
+     "tint": [
+      1,
+      1,
+      1
+     ],
+     "hair": [
+      1,
+      1,
+      1
+     ]
+    }
+   ],
+   "rack": false
+  },
+  {
+   "name": "Percheron",
+   "about": "Percheron: big French draft horse, gray or black; calm, powerful and light on its feet for its size.",
+   "model": "PaintHorse",
+   "price": 2300,
+   "size": 1.14,
+   "legLength": 0.98,
+   "wide": 1.25,
+   "deep": 1.25,
+   "neck": 1.22,
+   "legs": 1.2,
+   "edits": [
+    {
+     "bone": "neck_base",
+     "pitch": -5,
+     "scale": 1.0
+    }
+   ],
+   "coats": [
+    {
+     "name": "Dapple gray",
+     "source": "horse_coat_palomino.jpg",
+     "texture": "Breeds/Art/Textures/horse_coat_gray.jpg",
+     "tint": [
+      0.72,
+      0.73,
+      0.77
+     ],
+     "hair": [
+      0.55,
+      0.55,
+      0.58
+     ]
+    },
+    {
+     "name": "Black",
+     "source": "horse_coat_black.jpg",
+     "texture": "Ranch/Art/Textures/horse_coat_black.jpg",
+     "tint": [
+      1,
+      1,
+      1
+     ],
+     "hair": [
+      0.22,
+      0.22,
+      0.22
+     ]
+    }
+   ],
+   "rack": false
+  },
+  {
+   "name": "Knabstrupper",
+   "about": "Knabstrupper: rare Danish horse, white with dark leopard spots; clever, athletic and eye-catching.",
+   "model": "PaintHorse",
+   "price": 3600,
+   "size": 1.0,
+   "legLength": 1.02,
+   "wide": 1.02,
+   "deep": 1.02,
+   "neck": 1.02,
+   "legs": 1.0,
+   "edits": [],
+   "coats": [
+    {
+     "name": "Leopard",
+     "source": "horse_coat_palomino.jpg",
+     "texture": "Breeds/Art/Textures/horse_coat_knabstrupper_leopard.jpg",
+     "tint": [
+      1,
+      1,
+      1
+     ],
+     "hair": [
+      0.85,
+      0.83,
+      0.8
+     ]
+    }
+   ],
+   "rack": false
   }
  ],
  "rigs": [

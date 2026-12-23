@@ -22,9 +22,11 @@ namespace Breeds.EditorTools
         /// <summary>Breed of each wild horse, by herd and place in the herd. Slots 2 and 5 are the Akhal-Teke model.</summary>
         static readonly string[][] Herds =
         {
-            new[] { "Mustang", "Mustang", "Saddlebred", "Appaloosa", "Mustang" },
-            new[] { "Quarter Horse", "Quarter Horse", "Arabian", "", "Appaloosa", "Thoroughbred", "Shetland pony" },
-            new[] { "Friesian", "Clydesdale", "Morgan", "Quarter Horse", "", "Saddlebred" },
+            // Every breed in breeds.json has at least one herd horse: the horse dealers, the breeding barn and the
+            // show pen copy a herd horse of the breed (B487, B490). Slots 3 and 4 of a herd are the young ones.
+            new[] { "Mustang", "Knabstrupper", "Saddlebred", "Appaloosa", "Mustang" },
+            new[] { "Quarter Horse", "Paint", "Arabian", "Haflinger", "Gypsy Vanner", "Thoroughbred", "Shetland pony" },
+            new[] { "Friesian", "Clydesdale", "Morgan", "Percheron", "Andalusian", "Akhal-Teke" },
         };
 
         /// <summary>The breed for wild horse <paramref name="i"/> of herd <paramref name="k"/>; "" keeps the plain model (a Paint).</summary>

@@ -39,6 +39,8 @@ namespace Ranch.EditorTools
                 catch (Exception e) { Debug.LogWarning("[Backlog] shots failed: " + e); }
                 try { Economy.EditorTools.EconomyBuild.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B80, B82, B46
                 catch (Exception e) { Debug.LogWarning("[Economy] shots failed: " + e); }
+                try { Training.EditorTools.TrainingBuild.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B501, B502
+                catch (Exception e) { Debug.LogWarning("[Training] shots failed: " + e); }
                 try { Rider.EditorTools.RiderShots.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B78
                 catch (Exception e) { Debug.LogWarning("[Rider] season shots failed: " + e); }
                 // People thread's posed stills (walk, talk, idle), by reflection so this builds before their class lands.
@@ -199,10 +201,14 @@ namespace Ranch.EditorTools
             float keepFov = cam.fieldOfView;
             cam.fieldOfView = 34f;
             var seen = new System.Collections.Generic.HashSet<string>();
-            foreach (var hb in UnityEngine.Object.FindObjectsByType<Breeds.HorseBreed>(FindObjectsSortMode.InstanceID))
+            // Grown horses first; a breed whose only herd horse is a young one is shown by that one (B490).
+            var breedHorses = new System.Collections.Generic.List<Breeds.HorseBreed>(UnityEngine.Object.FindObjectsByType<Breeds.HorseBreed>(FindObjectsSortMode.InstanceID));
+            bool Young(Breeds.HorseBreed b) { var rh = b.GetComponent<Ranch.RanchHorse>(); return rh != null && (rh.kind == "colt" || rh.kind == "filly"); }
+            breedHorses.Sort((a, b) => Young(a).CompareTo(Young(b)));
+            foreach (var hb in breedHorses)
             {
                 var horse = hb.GetComponent<Ranch.RanchHorse>();
-                if (horse == null || string.IsNullOrEmpty(hb.breed) || horse.kind == "colt" || horse.kind == "filly" || !seen.Add(hb.breed)) continue;
+                if (horse == null || string.IsNullOrEmpty(hb.breed) || !seen.Add(hb.breed)) continue;
                 // The breed's neck, head and tail carriage is set after the animation at run time: set it once here.
                 try
                 {
@@ -359,6 +365,22 @@ namespace Ranch.EditorTools
                 cam.transform.position = j.position + j.forward * 6f + j.right * 2.5f + Vector3.up * 1.5f;
                 cam.transform.LookAt(j.position + Vector3.up * 0.6f);
                 Render(cam, Path.Combine(dir, "ranch-jump.png"), 1280, 720);
+            }
+            // The practice arena beside the pasture (B486), and the pasture it left clear of jumps.
+            var arena = GameObject.Find("PracticeArena");
+            if (arena != null)
+            {
+                Transform t = arena.transform;
+                cam.fieldOfView = 55f;
+                cam.transform.position = t.position + new Vector3(4f, 9f, 26f);
+                cam.transform.LookAt(t.position + Vector3.up * 0.5f);
+                Render(cam, Path.Combine(dir, "ranch-arena.png"), 1280, 720);
+                cam.transform.position = t.position + new Vector3(2f, 2.2f, 15f);
+                cam.transform.LookAt(t.position + Vector3.up * 0.8f);
+                Render(cam, Path.Combine(dir, "ranch-arena-gate.png"), 1280, 720);
+                cam.transform.position = new Vector3(-6f, t.position.y + 7f, 2f);
+                cam.transform.LookAt(new Vector3(-22f, t.position.y, -14f));
+                Render(cam, Path.Combine(dir, "ranch-pasture.png"), 1280, 720);
             }
             cam.transform.SetPositionAndRotation(keepPos, keepRot);
             cam.fieldOfView = keepFov;

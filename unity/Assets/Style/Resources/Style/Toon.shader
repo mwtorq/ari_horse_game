@@ -1,0 +1,298 @@
+// Stylized surface for the new graphics style (B449). Same property names as URP Lit (_BaseMap, _BaseColor, _Cutoff,
+// _Cull, _BumpMap, _BumpScale, _Smoothness), so Style.StyleLook can put this shader on an opaque Lit material while
+// the style is on and take it off again without touching its values.
+// What it draws differently from Lit: sunlight falls in a soft band (a lit side and a shaded side with a clean edge
+// between them, plus a little of the real falloff so forms stay readable), shade is tinted cool instead of going
+// gray, cast shadows have a firmer edge, a rim of light picks out silhouettes, and shiny surfaces get one drawn
+// highlight instead of a physically based reflection. Lamps and other extra lights are added softly.
+Shader "Style/Toon"
+{
+    Properties
+    {
+        _BaseMap ("Albedo", 2D) = "white" {}
+        _BaseColor ("Color", Color) = (1, 1, 1, 1)
+        _Cutoff ("Alpha cutoff", Range(0, 1)) = 0.5
+        _Cull ("Cull", Float) = 2
+        _BumpMap ("Normal map", 2D) = "bump" {}
+        _BumpScale ("Normal scale", Float) = 1
+        _Smoothness ("Smoothness", Range(0, 1)) = 0.3
+        _BandEdge ("Light band edge", Range(-0.5, 0.5)) = 0.06
+        _BandSoft ("Light band softness", Range(0.01, 0.5)) = 0.11
+        _Form ("Real falloff kept", Range(0, 1)) = 0.22
+        _ShadeTint ("Shade tint", Color) = (0.93, 0.97, 1.08, 1)
+        _Rim ("Rim light", Range(0, 2)) = 0.15
+        _Sheen ("Drawn highlight", Range(0, 2)) = 0.5
+    }
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" "Queue" = "Geometry" "RenderPipeline" = "UniversalPipeline" }
+
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+        TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
+        TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap);
+
+        CBUFFER_START(UnityPerMaterial)
+            float4 _BaseMap_ST;
+            half4 _BaseColor;
+            half4 _ShadeTint;
+            half _Cutoff;
+            half _Cull;
+            half _BumpScale;
+            half _Smoothness;
+            half _BandEdge;
+            half _BandSoft;
+            half _Form;
+            half _Rim;
+            half _Sheen;
+        CBUFFER_END
+
+        half4 ToonSample(float2 uv)
+        {
+            half4 c = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv) * _BaseColor;
+        #if defined(_ALPHATEST_ON)
+            clip(c.a - _Cutoff);
+        #endif
+            return c;
+        }
+        ENDHLSL
+
+        Pass
+        {
+            Name "ForwardLit"
+            Tags { "LightMode" = "UniversalForward" }
+            Cull [_Cull]
+            ZWrite On
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma shader_feature_local _NORMALMAP
+            #pragma shader_feature_local_fragment _ALPHATEST_ON
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fog
+            #pragma multi_compile_instancing
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float3 normalOS : NORMAL;
+                float4 tangentOS : TANGENT;
+                float2 uv : TEXCOORD0;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float2 uv : TEXCOORD0;
+                float3 positionWS : TEXCOORD1;
+                half3 normalWS : TEXCOORD2;
+                half4 tangentWS : TEXCOORD3;
+                half4 fogAndVertexLight : TEXCOORD4;        // x fog, yzw light from lamps set to per-vertex
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+            Varyings vert(Attributes input)
+            {
+                Varyings o = (Varyings)0;
+                UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_TRANSFER_INSTANCE_ID(input, o);
+                VertexPositionInputs p = GetVertexPositionInputs(input.positionOS.xyz);
+                VertexNormalInputs n = GetVertexNormalInputs(input.normalOS, input.tangentOS);
+                o.positionCS = p.positionCS;
+                o.positionWS = p.positionWS;
+                o.normalWS = n.normalWS;
+                o.tangentWS = half4(n.tangentWS, input.tangentOS.w * GetOddNegativeScale());
+                o.uv = TRANSFORM_TEX(input.uv, _BaseMap);
+                half3 vertexLight = VertexLighting(p.positionWS, n.normalWS);
+                o.fogAndVertexLight = half4(ComputeFogFactor(p.positionCS.z), vertexLight);
+                return o;
+            }
+
+            half Band(half ndl)
+            {
+                half band = smoothstep(_BandEdge - _BandSoft, _BandEdge + _BandSoft, ndl);
+                return lerp(band, saturate(ndl), _Form);
+            }
+
+            half4 frag(Varyings i, FRONT_FACE_TYPE facing : FRONT_FACE_SEMANTIC) : SV_Target
+            {
+                UNITY_SETUP_INSTANCE_ID(i);
+                half3 albedo = ToonSample(i.uv).rgb;
+
+                half side = IS_FRONT_VFACE(facing, 1.0h, -1.0h);
+                half3 meshN = normalize(i.normalWS) * side;
+                half3 N = meshN;
+            #if defined(_NORMALMAP)
+                half3 nt = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, i.uv), _BumpScale);
+                half3 bitangent = i.tangentWS.w * cross(i.normalWS, i.tangentWS.xyz);
+                half3 mapped = normalize(mul(nt, half3x3(i.tangentWS.xyz, bitangent, i.normalWS))) * side;
+                // Half of the fine relief: enough to keep surfaces crisp, not enough to break up the light band.
+                N = normalize(lerp(meshN, mapped, 0.5h));
+            #endif
+                float3 V = normalize(_WorldSpaceCameraPos - i.positionWS);
+
+                InputData inputData = (InputData)0;                 // the light loop reads these two fields
+                inputData.positionWS = i.positionWS;
+                inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS);
+
+                float4 shadowCoord = TransformWorldToShadowCoord(i.positionWS);
+                Light sun = GetMainLight(shadowCoord, i.positionWS, half4(1, 1, 1, 1));
+                half ndl = dot(N, sun.direction);
+                half cast = smoothstep(0.25h, 0.65h, sun.shadowAttenuation);       // a firmer shadow edge
+                half lit = Band(ndl) * cast;
+
+                // Ambient light, flattened toward the sky so shaded sides stay one clean tone.
+                half3 ambient = SampleSH(normalize(lerp(N, half3(0.0h, 1.0h, 0.0h), 0.3h)));
+                // Mostly its brightness, little of its blue: a full-strength sky tint turned white coats and
+                // white walls blue in shade (first build of this shader).
+                ambient = lerp(ambient, dot(ambient, half3(0.2126h, 0.7152h, 0.0722h)).xxx, 0.6h);
+                half3 light = sun.color * lit + ambient * lerp(_ShadeTint.rgb, half3(1.0h, 1.0h, 1.0h), lit);
+
+            #if defined(_ADDITIONAL_LIGHTS)
+                uint lightCount = GetAdditionalLightsCount();
+                LIGHT_LOOP_BEGIN(lightCount)
+                    Light lamp = GetAdditionalLight(lightIndex, i.positionWS, half4(1, 1, 1, 1));
+                    half lampBand = smoothstep(-0.05h, 0.35h, dot(N, lamp.direction));
+                    light += lamp.color * (lamp.distanceAttenuation * lamp.shadowAttenuation * lampBand);
+                LIGHT_LOOP_END
+            #endif
+                light += i.fogAndVertexLight.yzw;
+
+                half3 col = albedo * light;
+
+                // One drawn highlight on smooth surfaces (a horse's coat, tack, paint).
+                half3 H = normalize(sun.direction + V);
+                half spec = smoothstep(0.55h, 0.75h, pow(saturate(dot(N, H)), 28.0h));
+                col += sun.color * (spec * _Smoothness * _Sheen * lit * 0.6h);
+
+                // A rim of light on the sunlit side of the silhouette.
+                half ndv = saturate(dot(N, V));
+                half rim = smoothstep(0.58h, 0.86h, 1.0h - ndv) * smoothstep(-0.15h, 0.35h, ndl) * cast;
+                col += lerp(albedo, half3(1.0h, 1.0h, 1.0h), 0.55h) * sun.color * (rim * _Rim);
+
+                col = MixFog(col, i.fogAndVertexLight.x);
+                return half4(col, 1.0h);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode" = "ShadowCaster" }
+            Cull [_Cull]
+            ZWrite On
+            ZTest LEqual
+            ColorMask 0
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma shader_feature_local_fragment _ALPHATEST_ON
+            #pragma multi_compile_instancing
+            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
+
+            float3 _LightDirection;
+            float3 _LightPosition;
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float3 normalOS : NORMAL;
+                float2 uv : TEXCOORD0;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float2 uv : TEXCOORD0;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+            Varyings vert(Attributes input)
+            {
+                Varyings o = (Varyings)0;
+                UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_TRANSFER_INSTANCE_ID(input, o);
+                float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                float3 normalWS = TransformObjectToWorldNormal(input.normalOS);
+            #if defined(_CASTING_PUNCTUAL_LIGHT_SHADOW)
+                float3 lightDirectionWS = normalize(_LightPosition - positionWS);
+            #else
+                float3 lightDirectionWS = _LightDirection;
+            #endif
+                float4 positionCS = TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, lightDirectionWS));
+            #if UNITY_REVERSED_Z
+                positionCS.z = min(positionCS.z, UNITY_NEAR_CLIP_VALUE);
+            #else
+                positionCS.z = max(positionCS.z, UNITY_NEAR_CLIP_VALUE);
+            #endif
+                o.positionCS = positionCS;
+                o.uv = TRANSFORM_TEX(input.uv, _BaseMap);
+                return o;
+            }
+
+            half4 frag(Varyings i) : SV_Target
+            {
+                UNITY_SETUP_INSTANCE_ID(i);
+                ToonSample(i.uv);
+                return 0;
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode" = "DepthOnly" }
+            Cull [_Cull]
+            ZWrite On
+            ColorMask R
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma shader_feature_local_fragment _ALPHATEST_ON
+            #pragma multi_compile_instancing
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float2 uv : TEXCOORD0;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float2 uv : TEXCOORD0;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+            Varyings vert(Attributes input)
+            {
+                Varyings o = (Varyings)0;
+                UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_TRANSFER_INSTANCE_ID(input, o);
+                o.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                o.uv = TRANSFORM_TEX(input.uv, _BaseMap);
+                return o;
+            }
+
+            half4 frag(Varyings i) : SV_Target
+            {
+                UNITY_SETUP_INSTANCE_ID(i);
+                ToonSample(i.uv);
+                return i.positionCS.z;
+            }
+            ENDHLSL
+        }
+    }
+    FallBack Off
+}

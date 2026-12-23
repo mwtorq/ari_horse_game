@@ -22,13 +22,13 @@ namespace World.EditorTools
         const string Tex = Art + "/Textures/Town/";
         const string RanchTex = "Assets/Ranch/Art/Textures/";
         const string RanchPrefabs = "Assets/Ranch/Generated/Prefabs/";
-        const int SignCols = 4, SignRows = 16;
+        const int SignCols = 4, SignRows = 24;
 
         [Serializable] class Prop { public string m; public float x, y, z, r; public float[] s; public int col; public int c; }
         [Serializable] class Shop { public string name; public float x, y, z, face; }
         [Serializable] class Lane { public float[] flat; }
         [Serializable] class Zone { public float x, z, r; }
-        [Serializable] class PropFile { public Prop[] props; public string[] signs; public Shop[] shops; public Lane[] lanes; public Zone[] zones; public Lane[] roads; public Shop[] people; public Portal[] portals; public Sea sea; public Shop[] markers; public WorldMap.Place[] mapPlaces; public float half; }
+        [Serializable] class PropFile { public Prop[] props; public string[] signs; public Shop[] shops; public Lane[] lanes; public Zone[] zones; public Lane[] roads; public Shop[] people; public Portal[] portals; public Sea sea; public Shop[] markers; public WorldMap.Place[] mapPlaces; public float half; public WorldInn.Inn[] inns; }
         [Serializable] class Portal { public float x, y, z, sx, sy, sz, tx, ty, tz, yaw; }
         [Serializable] class Sea { public float x, z, r, y; }
 
@@ -69,6 +69,7 @@ namespace World.EditorTools
             { "t_wood", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", Color.white) },
             { "t_wood_old", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.78f, 0.76f, 0.74f)) },
             { "t_white", new Spec(null, null, C(0.90f, 0.90f, 0.88f), 0.12f) },
+            { "t_snow", new Spec(null, null, C(0.93f, 0.95f, 0.98f), 0.3f) },
             { "t_corr", new Spec(RanchTex + "corrugated_iron_diff.jpg", RanchTex + "corrugated_iron_nor.jpg", Color.white, 0.35f, 0.6f) },
             { "t_glass", new Spec(null, null, C(0.07f, 0.09f, 0.11f), 0.86f) },
             { "t_iron", new Spec(null, null, C(0.10f, 0.10f, 0.11f), 0.4f, 0.7f) },
@@ -203,6 +204,13 @@ namespace World.EditorTools
                 wm.half = file.half > 0f ? file.half : 3900f;
                 wm.places = file.mapPlaces ?? new WorldMap.Place[0];
                 Debug.Log($"[World] map: {wm.places.Length} places, texture {(mapTex != null ? mapTex.width : 0)} px");
+            }
+
+            // Homesteads that take the player in for the night (B406).
+            if (file.inns != null && file.inns.Length > 0)
+            {
+                holder.gameObject.AddComponent<WorldInn>().inns = file.inns;
+                Debug.Log($"[World] homesteads with a bed for the night: {file.inns.Length}");
             }
 
             // Who is out in town and in the city follows the clock (B290).
@@ -393,7 +401,7 @@ namespace World.EditorTools
             return prefab;
         }
 
-        /// <summary>Sign faces share one atlas of 4 x 16 cells; each sign gets a mesh copy whose text faces map to its cell.</summary>
+        /// <summary>Sign faces share one atlas of 4 x 24 cells; each sign gets a mesh copy whose text faces map to its cell.</summary>
         static void ApplySign(GameObject inst, int cell)
         {
             foreach (var mf in inst.GetComponentsInChildren<MeshFilter>(true))
