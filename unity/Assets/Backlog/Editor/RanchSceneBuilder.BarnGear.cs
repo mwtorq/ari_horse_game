@@ -32,6 +32,7 @@ namespace Ranch.EditorTools
             var refs = root.gameObject.AddComponent<Backlog.BarnGearRefs>();
 
             var rooms = AddModel("BarnRooms", root, Vector3.zero, Quaternion.identity, Vector3.one);
+            WeatherBales(rooms);
             foreach (var mf in rooms.GetComponentsInChildren<MeshFilter>(true))
                 if (mf.sharedMesh != null && (mf.gameObject.name.Contains("Solid") || mf.gameObject.name.StartsWith("HayBale")))   // bales: B571
                     mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
@@ -455,6 +456,40 @@ namespace Ranch.EditorTools
                     tris.Add(p0); tris.Add(p1); tris.Add(p2);
                     tris.Add(p0); tris.Add(p2); tris.Add(p3);
                 }
+        }
+    
+        // Weathered hay ("they look a bit clean and yellow", B571): each stacked bale gets one of four duller straw
+        // tints, from sun-bleached to gray-brown, and the twine is a faded orange.
+        static void WeatherBales(GameObject rooms)
+        {
+            var tints = new[] { new Color(0.80f, 0.73f, 0.57f), new Color(0.69f, 0.64f, 0.53f), new Color(0.86f, 0.78f, 0.60f), new Color(0.63f, 0.57f, 0.47f) };
+            var made = new Dictionary<string, Material>();
+            int k = 0;
+            foreach (var r in rooms.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (!r.gameObject.name.StartsWith("HayBale")) continue;
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    var m = mats[i];
+                    if (m == null) continue;
+                    bool twine = m.name.Contains("twine");
+                    if (!twine && !m.name.StartsWith("hay")) continue;
+                    string key = twine ? "twine" : "hay" + (k % tints.Length);
+                    if (!made.TryGetValue(key, out var v))
+                    {
+                        v = new Material(m) { name = "HayWeathered_" + key };
+                        Color c = twine ? new Color(0.62f, 0.40f, 0.20f) : tints[k % tints.Length];
+                        if (v.HasProperty("_BaseColor")) v.SetColor("_BaseColor", c);
+                        if (v.HasProperty("_Smoothness")) v.SetFloat("_Smoothness", 0.02f);
+                        AssetDatabase.CreateAsset(v, $"{Gen}/HayWeathered_{key}.mat");
+                        made[key] = v;
+                    }
+                    mats[i] = v;
+                }
+                r.sharedMaterials = mats;
+                k = (k * 7 + 3) % 97;          // a scattered order, not stripes
+            }
         }
     }
 }
