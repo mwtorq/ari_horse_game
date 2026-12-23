@@ -12,9 +12,12 @@ namespace GameSound
     {
         public static AmbientDirector Instance { get; private set; }
 
-        /// <summary>Hour of day, 0 to 24. A future day/night clock sets this; until then it is mid-morning.</summary>
+        /// <summary>Hour of day, 0 to 24, used only when there is no game clock (GameClock reads RanchClock).</summary>
         public static float Hour = 10f;
-        public static bool IsNight => Hour < 6f || Hour >= 20f;
+        /// <summary>Night beds and sounds from dusk until dawn.</summary>
+        public static bool IsNight => GameClock.Phase == DayPhase.Dusk || GameClock.Phase == DayPhase.Night;
+        /// <summary>Seconds of game time before the next rooster may crow, so dawn gets a few crows, not a stream.</summary>
+        float roosterAt;
         /// <summary>0 dry to 1 pouring; a future weather system sets this. Rain beds play above 0.</summary>
         public static float Rain;
 
@@ -159,14 +162,53 @@ namespace GameSound
 
         void Spot(Layer layer, Vector3 at, float muffle)
         {
-            // Busier places get more frequent spot sounds; they thin out toward a zone's edge.
-            layer.nextSpot = Time.time + Random.Range(5f, 16f) / Mathf.Max(0.3f, layer.weight);
-            string key = "Ambient/" + layer.biome + (layer.night ? "/spot_night" : "/spot_day");
-            var clip = SoundBank.PickFirst(key, "Ambient/" + layer.biome + "/spot");
+            // What sings goes by the time of day (user, Dec 23, 2026: no birds at dusk or 9 PM):
+            //   dawn   songbirds a little busier than by day, and now and then a rooster on a farm nearby
+            //   day    songbirds and crows (spot_day)
+            //   dusk   the birds have stopped; the first crickets and an owl, sparse (spot_night, half as often)
+            //   night  crickets and owls, sparse, and rarely a coyote far off (spot_night, coyote_night)
+            // There is no fallback from night to day sounds: with no night clips the night is simply quiet.
+            DayPhase phase = GameClock.Phase;
+            float gap = Random.Range(5f, 16f) / Mathf.Max(0.3f, layer.weight);
+            string b = "Ambient/" + layer.biome;
+            AudioClip clip = null;
+            float gain = 1f, near = 12f, far = 45f;
+            switch (phase)
+            {
+                case DayPhase.Dawn:
+                    gap *= 0.7f;
+                    if (Time.time >= roosterAt && Random.value < 0.35f && SoundBank.Has(b + "/rooster_dawn"))
+                    {
+                        clip = SoundBank.Pick(b + "/rooster_dawn");
+                        roosterAt = Time.time + Random.Range(40f, 90f);
+                        near = 40f; far = 90f;
+                    }
+                    else clip = SoundBank.PickFirst(b + "/spot_day", b + "/spot");
+                    break;
+                case DayPhase.Day:
+                    clip = SoundBank.PickFirst(b + "/spot_day", b + "/spot");
+                    break;
+                case DayPhase.Dusk:
+                    gap *= 2f;
+                    clip = SoundBank.Pick(b + "/spot_night");
+                    gain = 0.7f;
+                    break;
+                default:
+                    gap *= 1.3f;
+                    if (Random.value < 0.07f && SoundBank.Has(b + "/coyote_night"))
+                    {
+                        clip = SoundBank.Pick(b + "/coyote_night");
+                        near = 80f; far = 160f;
+                    }
+                    else clip = SoundBank.Pick(b + "/spot_night");
+                    gain = 0.8f;
+                    break;
+            }
+            layer.nextSpot = Time.time + gap;
             if (clip == null) return;
-            Vector2 r = Random.insideUnitCircle.normalized * Random.Range(12f, 45f);
+            Vector2 r = Random.insideUnitCircle.normalized * Random.Range(near, far);
             Vector3 p = at + new Vector3(r.x, Random.Range(0f, 8f), r.y);
-            SoundOut.Play(clip, p, Bus.Ambient, layer.weight * (1f - 0.8f * muffle) * Random.Range(0.4f, 0.9f), 0.06f, 0.1f, 8f, 120f);
+            SoundOut.Play(clip, p, Bus.Ambient, gain * layer.weight * (1f - 0.8f * muffle) * Random.Range(0.4f, 0.9f), 0.06f, 0.1f, 8f, 240f);
         }
     }
 }

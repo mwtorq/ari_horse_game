@@ -782,5 +782,110 @@
   "note": "v5: single call, spectral-gated (background removed), band-limited, 10 ms in / 60 ms out fades",
   "start": 0.0,
   "length": 0.632
+ },
+ {
+  "file": "Ambient/Ranch/spot_night_01.wav",
+  "source": "476082",
+  "note": "v6 time of day: cricket chirps re-spaced into a 2-4 s burst, gated"
+ },
+ {
+  "file": "Ambient/Ranch/spot_night_02.wav",
+  "source": "476082",
+  "note": "v6 time of day: cricket chirps re-spaced into a 2-4 s burst, gated"
+ },
+ {
+  "file": "Ambient/Ranch/spot_night_03.wav",
+  "source": "753271",
+  "note": "v6 time of day: cricket chirps re-spaced into a 2-4 s burst, gated"
+ },
+ {
+  "file": "Ambient/Ranch/spot_night_04.wav",
+  "source": "476082",
+  "note": "v6 time of day: cricket chirps re-spaced into a 2-4 s burst, gated"
+ },
+ {
+  "file": "Ambient/Ranch/spot_night_05.wav",
+  "source": "763194",
+  "note": "v6 time of day: single call owl_01, spectral-gated, band-limited, 10 ms in / 60 ms out fades"
+ },
+ {
+  "file": "Ambient/Ranch/spot_night_06.wav",
+  "source": "612651",
+  "note": "v6 time of day: single call owlL_02, spectral-gated, band-limited, 10 ms in / 60 ms out fades"
+ },
+ {
+  "file": "Ambient/Ranch/spot_night_07.wav",
+  "source": "763194",
+  "note": "v6 time of day: single call owl_04, spectral-gated, band-limited, 10 ms in / 60 ms out fades"
+ },
+ {
+  "file": "Ambient/Ranch/rooster_dawn_01.wav",
+  "source": "200339",
+  "note": "v6 time of day: single call roo_01, spectral-gated, band-limited, 10 ms in / 60 ms out fades"
+ },
+ {
+  "file": "Ambient/Ranch/rooster_dawn_02.wav",
+  "source": "200334",
+  "note": "v6 time of day: single call roo_01, spectral-gated, band-limited, 10 ms in / 60 ms out fades"
+ },
+ {
+  "file": "Ambient/Ranch/rooster_dawn_03.wav",
+  "source": "200334",
+  "note": "v6 time of day: single call roo_02, spectral-gated, band-limited, 10 ms in / 60 ms out fades"
+ },
+ {
+  "file": "Ambient/Ranch/rooster_dawn_04.wav",
+  "source": "582624",
+  "note": "v6 time of day: single call roo_01, spectral-gated, band-limited, 10 ms in / 60 ms out fades"
+ },
+ {
+  "file": "Ambient/Ranch/coyote_night_01.wav",
+  "source": "376832",
+  "note": "v6 time of day: single call coy_03, spectral-gated, band-limited, 10 ms in / 60 ms out fades"
+ },
+ {
+  "file": "Ambient/Ranch/coyote_night_02.wav",
+  "source": "376832",
+  "note": "v6 time of day: single call coy_04, spectral-gated, band-limited, 10 ms in / 60 ms out fades"
+ },
+ {
+  "file": "Ambient/Forest/spot_night_01.wav",
+  "source": "612651",
+  "note": "v6 time of day: single call owlL_01, spectral-gated, band-limited, 10 ms in / 60 ms out fades"
+ },
+ {
+  "file": "Ambient/Forest/spot_night_02.wav",
+  "source": "612651",
+  "note": "v6 time of day: single call owlL_03, spectral-gated, band-limited, 10 ms in / 60 ms out fades"
+ },
+ {
+  "file": "Ambient/Forest/spot_night_03.wav",
+  "source": "612651",
+  "note": "v6 time of day: single call owlL_04, spectral-gated, band-limited, 10 ms in / 60 ms out fades"
+ },
+ {
+  "file": "Ambient/Forest/spot_night_04.wav",
+  "source": "763194",
+  "note": "v6 time of day: single call owl_02, spectral-gated, band-limited, 10 ms in / 60 ms out fades"
+ },
+ {
+  "file": "Ambient/Forest/spot_night_05.wav",
+  "source": "763194",
+  "note": "v6 time of day: single call owl_05, spectral-gated, band-limited, 10 ms in / 60 ms out fades"
+ },
+ {
+  "file": "Ambient/Forest/spot_night_06.wav",
+  "source": "753271",
+  "note": "v6 time of day: cricket chirps re-spaced into a 2-4 s burst, gated"
+ },
+ {
+  "file": "Ambient/Forest/spot_night_07.wav",
+  "source": "476082",
+  "note": "v6 time of day: cricket chirps re-spaced into a 2-4 s burst, gated"
+ },
+ {
+  "file": "Ambient/Forest/coyote_night_01.wav",
+  "source": "376832",
+  "note": "v6 time of day: single call coy_03, spectral-gated, band-limited, 10 ms in / 60 ms out fades"
  }
 ]

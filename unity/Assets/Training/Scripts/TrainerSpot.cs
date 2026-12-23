@@ -18,5 +18,7 @@ namespace Training
         public int[] lessons = { HorseTraining.Jumping, HorseTraining.Obedience };
         /// <summary>How near the player (or the horse under them) has to be, in meters.</summary>
         public float reach = 14f;
+        /// <summary>The trainer standing here: shown only in working hours (HorseTraining.OpenHour to CloseHour).</summary>
+        public GameObject person;
     }
 }

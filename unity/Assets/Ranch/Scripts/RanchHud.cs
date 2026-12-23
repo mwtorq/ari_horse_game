@@ -154,8 +154,39 @@ namespace Ranch
         public static void MenuDraws(bool on) { menuDrawing = on; }
         /// <summary>Called each time a full-screen menu is drawn over the game.</summary>
         public static void Cover() { coveredUntil = Time.unscaledTime + 0.25f; }
-        /// <summary>True for the game's screens while a full-screen menu covers them.</summary>
-        public static bool Covered => !menuDrawing && Time.unscaledTime < coveredUntil;
+        /// <summary>True for the game's screens while a full-screen menu covers them, and while the opening story
+        /// runs (Opening.OpeningStory.Running): then only the story's own words and its Skip button show ("apart
+        /// from skip, probably no buttons needed during opening scene", user, Dec 22, 2026; B541).</summary>
+        public static bool Covered => (!menuDrawing && Time.unscaledTime < coveredUntil) || (!storyDrawing && StoryRunning);
+
+        static bool storyDrawing;
+        /// <summary>Called by the opening story around its own drawing: true before, false after.</summary>
+        public static void StoryDraws(bool on) { storyDrawing = on; }
+
+        static int storyFrame = -1;
+        static bool storyRunning;
+        static System.Reflection.MemberInfo storyFlag;
+        static bool storyLooked;
+        /// <summary>Opening.OpeningStory.Running, read by name (the opening's own file says when it runs).</summary>
+        public static bool StoryRunning
+        {
+            get
+            {
+                if (storyFrame == Time.frameCount) return storyRunning;
+                storyFrame = Time.frameCount;
+                if (!storyLooked)
+                {
+                    storyLooked = true;
+                    var t = System.Type.GetType("Opening.OpeningStory");
+                    const System.Reflection.BindingFlags F = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static;
+                    storyFlag = t == null ? null : (System.Reflection.MemberInfo)t.GetProperty("Running", F) ?? t.GetField("Running", F);
+                }
+                object v = storyFlag is System.Reflection.PropertyInfo pi ? pi.GetValue(null)
+                         : storyFlag is System.Reflection.FieldInfo fi ? fi.GetValue(null) : null;
+                storyRunning = v is bool b && b;
+                return storyRunning;
+            }
+        }
 
         public static void Label(Rect r, string text, GUIStyle style)
         {
@@ -171,21 +202,51 @@ namespace Ranch
         public static void Label(Rect r, GUIContent content) { if (!Covered) GUI.Label(r, content); }
         public static void Label(Rect r, GUIContent content, GUIStyle style) { if (!Covered) GUI.Label(r, content, style); }
 
+        /// <summary>The one text size of every button in the game ("all button text same font size", user, Dec 22,
+        /// 2026; B531): the size that fits the riding buttons. Every button drawn through Button() uses it, whatever
+        /// size its own style asks for; words that do not fit on one line wrap, and only shrink if they still spill.</summary>
+        public static int ButtonFont => Mathf.Max(13, Mathf.RoundToInt(Mathf.Max(40f, ButtonBase * 0.088f) * 0.36f));
+
         public static bool Button(Rect r, string text, GUIStyle style)
         {
             if (Covered) return false;
+            int was = style.fontSize;
+            bool wrap = style.wordWrap;
+            style.fontSize = ButtonFont;
+            style.wordWrap = true;
             // A button's words keep off its rounded edge.
-            int was = Shrink(new Rect(r.x, r.y, r.width - 8f, r.height), text, style);
+            Shrink(new Rect(r.x, r.y, r.width - 8f, r.height), text, style);
             bool hit = GUI.Button(r, text, style);
+            style.fontSize = was;
+            style.wordWrap = wrap;
+            return hit;
+        }
+
+        /// <summary>A hold-down button with the shared text size.</summary>
+        public static bool RepeatButton(Rect r, string text, GUIStyle style)
+        {
+            if (Covered) return false;
+            int was = style.fontSize;
+            style.fontSize = ButtonFont;
+            bool hit = GUI.RepeatButton(r, text, style);
             style.fontSize = was;
             return hit;
         }
 
-        public static bool Button(Rect r, string text) => !Covered && GUI.Button(r, text);
+        public static bool Button(Rect r, string text) => Button(r, text, GUI.skin.button);
         public static bool Button(Rect r, Texture image) => !Covered && GUI.Button(r, image);
         public static bool Button(Rect r, Texture image, GUIStyle style) => !Covered && GUI.Button(r, image, style);
-        public static bool Button(Rect r, GUIContent content) => !Covered && GUI.Button(r, content);
-        public static bool Button(Rect r, GUIContent content, GUIStyle style) => !Covered && GUI.Button(r, content, style);
+        public static bool Button(Rect r, GUIContent content) => Button(r, content, GUI.skin.button);
+        public static bool Button(Rect r, GUIContent content, GUIStyle style)
+        {
+            if (Covered) return false;
+            if (content == null || string.IsNullOrEmpty(content.text)) return GUI.Button(r, content, style);
+            int was = style.fontSize;
+            style.fontSize = ButtonFont;
+            bool hit = GUI.Button(r, content, style);
+            style.fontSize = was;
+            return hit;
+        }
 
         /// <summary>The next free status row of a given height, across the screen.</summary>
         public static Rect Row(float height)
@@ -218,7 +279,10 @@ namespace Ranch
         public static Rect MenuSlot(int i)
         {
             float h = H, w = h * 3.6f;
-            return new Rect(Screen.safeArea.xMax - w - h * 0.5f, TopInset + h * 1.15f * (i + 1), w, h);
+            // Rows that would run off the bottom of a short screen go on in a second column to the left.
+            int fit = Mathf.Max(1, Mathf.FloorToInt((Screen.height - BottomInset - TopInset - h * 0.2f) / (h * 1.15f)) - 1);
+            int col = i / fit, row = i % fit;
+            return new Rect(Screen.safeArea.xMax - w - h * 0.5f - col * (w + h * 0.2f), TopInset + h * 1.15f * (row + 1), w, h);
         }
 
         /// <summary>True when the point is on the open list (any row), so a touch there does not move the player.</summary>

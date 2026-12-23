@@ -160,6 +160,7 @@ namespace Economy
         static bool OpenFor(string shop)
         {
             if (shop == null || Instance == null || !Lists.ContainsKey(Owner(shop))) return false;
+            if (ShopHours.Shut(shop)) return true;                  // B550: shops keep hours
             Instance.Open(shop);
             return true;
         }

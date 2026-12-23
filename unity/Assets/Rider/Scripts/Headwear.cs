@@ -16,7 +16,68 @@ namespace Rider
     /// </summary>
     public class Headwear : MonoBehaviour
     {
-        class Shape { public Vector3[] v, n; public int[][] subs; }
+        class Shape { public Vector3[] v, n; public int[][] subs; public Hug hug; }
+
+        /// <summary>The inside of a hat, in Blender coordinates (make_headwear.py's Hug): level superellipse
+        /// rings (z, rx, ry) around (0, cy), closed at the last, and the rim height in N directions. Hair above
+        /// the rim that is outside is pulled toward (0, cy, zc) until it is inside; just below, part way.</summary>
+        class Hug
+        {
+            public float E, cy, zc, rx0, ry0, limit, fade;
+            public Vector3[] rings;
+            public float[] rim;
+
+            float RimAt(float x, float y)
+            {
+                float th = Mathf.Atan2((y - cy) / ry0, x / rx0);
+                if (th < 0f) th += 2f * Mathf.PI;
+                float f = th / (2f * Mathf.PI) * rim.Length;
+                int j = (int)f % rim.Length;
+                float u = f - Mathf.Floor(f);
+                return rim[j] * (1f - u) + rim[(j + 1) % rim.Length] * u;
+            }
+
+            float Norm(Vector3 p)
+            {
+                if (p.z > rings[rings.Length - 1].x) return 9f;
+                float rx = rings[0].y, ry = rings[0].z;
+                if (p.z > rings[0].x)
+                    for (int k = 1; k < rings.Length; k++)
+                        if (p.z <= rings[k].x)
+                        {
+                            float u = (p.z - rings[k - 1].x) / Mathf.Max(1e-9f, rings[k].x - rings[k - 1].x);
+                            rx = Mathf.Lerp(rings[k - 1].y, rings[k].y, u);
+                            ry = Mathf.Lerp(rings[k - 1].z, rings[k].z, u);
+                            break;
+                        }
+                if (rx < 1e-4f || ry < 1e-4f) return 9f;
+                return Mathf.Pow(Mathf.Pow(Mathf.Abs(p.x) / rx, E) + Mathf.Pow(Mathf.Abs(p.y - cy) / ry, E), 1f / E);
+            }
+
+            public Vector3 Squash(Vector3 p)
+            {
+                float rim0 = RimAt(p.x, p.y);
+                if (p.z < rim0 - fade || Norm(p) <= limit) return p;
+                float w = Mathf.Clamp01((p.z - (rim0 - fade)) / fade);
+                w = w * w * (3f - 2f * w);
+                var c = new Vector3(0f, cy, zc);
+                float lo = 0f, hi = 1f;
+                for (int i = 0; i < 14; i++)
+                {
+                    float m = (lo + hi) * 0.5f;
+                    if (Norm(c + (p - c) * m) <= limit) lo = m; else hi = m;
+                }
+                return Vector3.Lerp(p, c + (p - c) * lo, w);
+            }
+        }
+
+        /// <summary>Ties the file's coordinates to the body mesh's bind space (and back).</summary>
+        struct Fit
+        {
+            public Vector3 fileH, gameH; public Quaternion R; public float scale; public Matrix4x4 toBone;
+            public Vector3 ToGame(Vector3 b) => gameH + R * ((C(b) - fileH) * scale);
+            public Vector3 ToFile(Vector3 g) { var u = fileH + Quaternion.Inverse(R) * (g - gameH) / scale; return new Vector3(-u.x, -u.z, u.y); }
+        }
         class RiderData { public Dictionary<string, Vector3> bones = new Dictionary<string, Vector3>(); public Dictionary<string, Shape> kinds = new Dictionary<string, Shape>(); }
 
         static Dictionary<string, RiderData> data;
@@ -33,7 +94,7 @@ namespace Rider
             {
                 using (var r = new BinaryReader(new MemoryStream(asset.bytes)))
                 {
-                    if (new string(r.ReadChars(4)) != "HDW1") throw new IOException("bad header");
+                    if (new string(r.ReadChars(4)) != "HDW2") throw new IOException("bad header");
                     int riders = r.ReadInt32();
                     for (int i = 0; i < riders; i++)
                     {
@@ -57,6 +118,12 @@ namespace Rider
                                 s.subs[j] = new int[c];
                                 for (int q = 0; q < c; q++) s.subs[j][q] = r.ReadInt32();
                             }
+                            var hg = new Hug { E = r.ReadSingle(), cy = r.ReadSingle(), zc = r.ReadSingle(), rx0 = r.ReadSingle(), ry0 = r.ReadSingle(), limit = r.ReadSingle(), fade = r.ReadSingle() };
+                            hg.rings = new Vector3[r.ReadInt32()];
+                            for (int j = 0; j < hg.rings.Length; j++) hg.rings[j] = V(r);
+                            hg.rim = new float[r.ReadInt32()];
+                            for (int j = 0; j < hg.rim.Length; j++) hg.rim[j] = r.ReadSingle();
+                            s.hug = hg;
                             d.kinds[kind] = s;
                         }
                         data[tag] = d;
@@ -85,24 +152,15 @@ namespace Rider
         {
             if (rider == null) return;
             var app = rider.GetComponent<People.RiderAppearance>();
-            Transform head = null;
-            SkinnedMeshRenderer skin = null;
-            int headIndex = -1;
-            foreach (var smr in rider.GetComponentsInChildren<SkinnedMeshRenderer>(true))
-            {
-                var bones = smr.bones;
-                for (int i = 0; i < bones.Length; i++)
-                    if (bones[i] != null && bones[i].name == "head" && smr.sharedMesh != null && i < smr.sharedMesh.bindposes.Length)
-                    { head = bones[i]; skin = smr; headIndex = i; break; }
-                if (head != null) break;
-            }
-            if (head == null) return;
+            if (!FindHead(rider, out var skin, out int headIndex)) return;
+            Transform head = skin.bones[headIndex];
             var old = head.Find(HatName);
             bool want = !string.IsNullOrEmpty(kind) && Load();
             if (!want)
             {
                 if (old != null) old.gameObject.SetActive(false);
                 LetDownBun(rider, app, false);
+                PressHair(rider, null);
                 return;
             }
             string tag = IsBoy(rider) ? "M" : "F";
@@ -134,35 +192,48 @@ namespace Rider
             if (mats.Length != 2 || mats[0] == null || mats[1] == null)
                 mats = new[] { NewMat(skin.sharedMaterial), NewMat(skin.sharedMaterial) };
             Tint(mats[0], shell, smooth);
-            Tint(mats[1], trim, Mathf.Min(0.5f, smooth + 0.15f));
+            Tint(mats[1], trim, Mathf.Min(0.3f, smooth + 0.1f));
             mr.sharedMaterials = mats;
             mr.shadowCastingMode = skin.shadowCastingMode;
             LetDownBun(rider, app, true);
+            PressHair(rider, kind);
         }
 
         static Material NewMat(Material template)
         {
-            var m = template != null ? new Material(template) : new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            // A fresh Lit material when the shader is in the build, so nothing of the skin carries over; the skin's
+            // gloss and occlusion maps made the helmet shell look blotchy and shiny (B433, run 51235049448).
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            var m = lit != null ? new Material(lit) : template != null ? new Material(template) : new Material(Shader.Find("Standard"));
             m.name = "Headwear";
-            if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", null);
-            if (m.HasProperty("_BumpMap")) m.SetTexture("_BumpMap", null);
-            m.DisableKeyword("_NORMALMAP");
+            foreach (var t in new[] { "_BaseMap", "_MainTex", "_BumpMap", "_MetallicGlossMap", "_SpecGlossMap", "_OcclusionMap",
+                                      "_ParallaxMap", "_EmissionMap", "_DetailMask", "_DetailAlbedoMap", "_DetailNormalMap" })
+                if (m.HasProperty(t)) m.SetTexture(t, null);
+            foreach (var k in new[] { "_NORMALMAP", "_METALLICSPECGLOSSMAP", "_SPECGLOSSMAP", "_OCCLUSIONMAP", "_PARALLAXMAP",
+                                      "_EMISSION", "_DETAIL_MULX2", "_DETAIL_SCALED", "_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A" })
+                m.DisableKeyword(k);
+            if (m.HasProperty("_SmoothnessTextureChannel")) m.SetFloat("_SmoothnessTextureChannel", 0f);
             if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0f);
+            if (m.HasProperty("_SpecularHighlights")) m.SetFloat("_SpecularHighlights", 1f);
+            if (m.HasProperty("_EnvironmentReflections")) m.SetFloat("_EnvironmentReflections", 0f);
+            m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
             return m;
         }
 
         static void Tint(Material m, Color c, float smooth)
         {
             if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
+            if (m.HasProperty("_Color")) m.SetColor("_Color", c);
             if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smooth);
+            if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", smooth);
         }
 
-        /// <summary>The hat mesh in the head bone's bind space.</summary>
-        static Mesh Build(RiderData d, Shape s, SkinnedMeshRenderer skin, int headIndex)
+        static bool MakeFit(RiderData d, SkinnedMeshRenderer skin, int headIndex, out Fit fit)
         {
             // Tie the file's coordinates to the imported mesh with three bones that both know: the head, the
             // bone farthest from it, and the one farthest off that line. Scale from their spread, turn from the
             // frames they make, offset from the head.
+            fit = default;
             var mesh = skin.sharedMesh;
             var bp = mesh.bindposes;
             var bones = skin.bones;
@@ -176,7 +247,7 @@ namespace Rider
                 file.Add(C(b));
                 game.Add(bp[i].inverse.MultiplyPoint3x4(Vector3.zero));
             }
-            if (h < 0 || file.Count < 3) { Debug.LogWarning("[Headwear] bones not found"); return null; }
+            if (h < 0 || file.Count < 3) { Debug.LogWarning("[Headwear] bones not found"); return false; }
             int far = h; float best = 0f;
             for (int i = 0; i < file.Count; i++) { float dd = (file[i] - file[h]).sqrMagnitude; if (dd > best) { best = dd; far = i; } }
             Vector3 axis = (file[far] - file[h]).normalized;
@@ -191,19 +262,114 @@ namespace Rider
             Quaternion turn = Quaternion.LookRotation(file[far] - file[h], file[side] - file[h]);
             Quaternion turnGame = Quaternion.LookRotation(game[far] - game[h], game[side] - game[h]);
             Quaternion R = turnGame * Quaternion.Inverse(turn);
-            Matrix4x4 toBone = bp[headIndex];
+            fit = new Fit { fileH = file[h], gameH = game[h], R = R, scale = scale, toBone = bp[headIndex] };
+            return true;
+        }
+
+        /// <summary>The hat mesh in the head bone's bind space.</summary>
+        static Mesh Build(RiderData d, Shape s, SkinnedMeshRenderer skin, int headIndex)
+        {
+            if (!MakeFit(d, skin, headIndex, out var fit)) return null;
             var v = new Vector3[s.v.Length];
             var n = new Vector3[s.n.Length];
             for (int i = 0; i < v.Length; i++)
             {
-                Vector3 g = game[h] + R * ((C(s.v[i]) - file[h]) * scale);
-                v[i] = toBone.MultiplyPoint3x4(g);
-                n[i] = toBone.MultiplyVector(R * C(s.n[i])).normalized;
+                v[i] = fit.toBone.MultiplyPoint3x4(fit.ToGame(s.v[i]));
+                n[i] = fit.toBone.MultiplyVector(fit.R * C(s.n[i])).normalized;
             }
             var m = new Mesh { vertices = v, normals = n, subMeshCount = s.subs.Length };
             for (int j = 0; j < s.subs.Length; j++) m.SetTriangles(s.subs[j], j);
             m.RecalculateBounds();
             return m;
+        }
+
+        // ------------------------------------------------------------------ hair under the hat
+
+        static readonly Dictionary<int, Mesh> hairOriginal = new Dictionary<int, Mesh>();   // per hair renderer
+        static readonly Dictionary<string, Mesh> hairSquashed = new Dictionary<string, Mesh>();
+        /// <summary>Where the device build keeps the flattened hair (made by Rider.EditorTools.HeadwearBake,
+        /// because the rider meshes are not readable on a device).</summary>
+        public const string HairResources = "HeadwearHair";
+
+        public static string HairKey(string meshName, string tag, string kind) => meshName + "_" + tag + "_" + kind;
+
+        /// <summary>The hair renderers of a rider (every style, shown or not).</summary>
+        public static List<SkinnedMeshRenderer> HairOf(GameObject rider)
+        {
+            var list = new List<SkinnedMeshRenderer>();
+            foreach (var smr in rider.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                if (smr.name.StartsWith("Hair_")) list.Add(smr);
+            return list;
+        }
+
+        /// <summary>A copy of the hair mesh pressed down under this kind of hat, or null if the mesh can't be read
+        /// here. Used at run time where meshes are readable (the editor), and by the build to bake them.</summary>
+        public static Mesh SquashedHair(GameObject rider, SkinnedMeshRenderer hair, Mesh source, string kind)
+        {
+            if (rider == null || hair == null || source == null || !Load()) return null;
+            if (!source.isReadable && !Application.isEditor) return null;
+            if (!FindHead(rider, out var skin, out int headIndex)) return null;
+            string tag = IsBoy(rider) ? "M" : "F";
+            if (!data.TryGetValue(tag, out var d) || !d.kinds.TryGetValue(kind, out var shape) || shape.hug == null) return null;
+            if (!MakeFit(d, skin, headIndex, out var fit)) return null;
+            // hair mesh space -> head bone -> body mesh space, and back
+            Matrix4x4 hairToBody = Matrix4x4.identity;
+            var hb = hair.bones;
+            var hbp = source.bindposes;
+            for (int i = 0; i < hb.Length && i < hbp.Length; i++)
+                if (hb[i] != null && hb[i].name == "head") { hairToBody = fit.toBone.inverse * hbp[i]; break; }
+            var bodyToHair = hairToBody.inverse;
+            var v = source.vertices;
+            if (v == null || v.Length == 0) return null;
+            int moved = 0;
+            for (int i = 0; i < v.Length; i++)
+            {
+                Vector3 f = fit.ToFile(hairToBody.MultiplyPoint3x4(v[i]));
+                Vector3 q = shape.hug.Squash(f);
+                if ((q - f).sqrMagnitude < 1e-10f) continue;
+                v[i] = bodyToHair.MultiplyPoint3x4(fit.ToGame(q));
+                moved++;
+            }
+            var m = Object.Instantiate(source);
+            m.name = HairKey(source.name, tag, kind);
+            m.vertices = v;
+            m.RecalculateBounds();
+            return m;
+        }
+
+        static void PressHair(GameObject rider, string kind)
+        {
+            string tag = IsBoy(rider) ? "M" : "F";
+            foreach (var smr in HairOf(rider))
+            {
+                int id = smr.GetInstanceID();
+                if (!hairOriginal.TryGetValue(id, out var orig) || orig == null) { orig = smr.sharedMesh; hairOriginal[id] = orig; }
+                if (orig == null) continue;
+                if (string.IsNullOrEmpty(kind)) { if (smr.sharedMesh != orig) smr.sharedMesh = orig; continue; }
+                string key = HairKey(orig.name, tag, kind);
+                if (!hairSquashed.TryGetValue(key, out var m) || m == null)
+                {
+                    m = Resources.Load<Mesh>(HairResources + "/" + key);
+                    if (m == null) m = SquashedHair(rider, smr, orig, kind);
+                    if (m == null) m = orig;                 // nothing baked: the hair stays as it is
+                    hairSquashed[key] = m;
+                }
+                if (smr.sharedMesh != m) smr.sharedMesh = m;
+            }
+        }
+
+        static bool FindHead(GameObject rider, out SkinnedMeshRenderer skin, out int headIndex)
+        {
+            skin = null; headIndex = -1;
+            foreach (var smr in rider.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if (smr.name.StartsWith("Hair_")) continue;
+                var bones = smr.bones;
+                for (int i = 0; i < bones.Length; i++)
+                    if (bones[i] != null && bones[i].name == "head" && smr.sharedMesh != null && i < smr.sharedMesh.bindposes.Length)
+                    { skin = smr; headIndex = i; return true; }
+            }
+            return false;
         }
 
         /// <summary>The bun sits too high for a hat; while one is on, the ponytail shows in its place.</summary>
@@ -257,7 +423,7 @@ namespace Rider
             bool bunShowing = app != null && app.hair == "bun" && !string.IsNullOrEmpty(kind) && IsActive(fig.transform, "Hair_bun");
             if (key == shownKey && fig == shownOn && !bunShowing) return;
             if (shownOn != null && shownOn != fig) Put(shownOn, null, Color.white, Color.white, 0f);
-            Put(fig, kind, it != null ? it.color : Color.white, Wardrobe.Trim(it), it != null && it.icon == "helmet" ? 0.3f : 0.12f);
+            Put(fig, kind, it != null ? it.color : Color.white, Wardrobe.Trim(it), it != null && it.icon == "helmet" ? 0.16f : 0.08f);
             shownKey = key;
             shownOn = fig;
         }

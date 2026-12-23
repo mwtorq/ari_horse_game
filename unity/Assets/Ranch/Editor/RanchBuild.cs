@@ -43,6 +43,8 @@ namespace Ranch.EditorTools
                 catch (Exception e) { Debug.LogWarning("[Training] shots failed: " + e); }
                 try { Rider.EditorTools.RiderShots.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B78
                 catch (Exception e) { Debug.LogWarning("[Rider] season shots failed: " + e); }
+                try { CameraView.EditorTools.ViewShots.Shots(scene, Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B560-B562
+                catch (Exception e) { Debug.LogWarning("[View] camera shots failed: " + e); }
                 // People thread's posed stills (walk, talk, idle), by reflection so this builds before their class lands.
                 try
                 {
@@ -77,6 +79,9 @@ namespace Ranch.EditorTools
             catch (Exception e) { Debug.LogWarning("[Style] skipped: " + e); }
 
             MemoryReport();
+            // Far land loads only near the player (B540). Last, after every still.
+            try { RanchTileStream.Prepare(scene); }
+            catch (Exception e) { Debug.LogWarning("[Ranch] land streaming skipped: " + e); }
 
             ConfigurePlayer();
             var options = new BuildPlayerOptions

@@ -31,6 +31,53 @@ namespace Ranch
         Material sky;
         float saveAt;
 
+        /// <summary>Bedtime: the day ends at midnight.</summary>
+        public const float Bedtime = 24f;
+
+        /// <summary>Whether something that takes this many game hours (one game hour is one real minute) can
+        /// finish before midnight. The game-wide rule: nothing starts that cannot finish before bedtime ("You
+        /// can't start anything that you won't have enough time before midnight (bedtime) to finish - rule across
+        /// the whole game", user, Dec 22, 2026; B533). Other scripts call this, or TooLate(), before starting.</summary>
+        public static bool CanFinish(float gameHours)
+        {
+            if (Instance == null) return true;
+            float h = Instance.hour;
+            if (h < WakeHour - 1.5f) return false;            // between midnight and 5 AM nothing starts
+            return h + Mathf.Max(0f, gameHours) <= Bedtime;
+        }
+
+        /// <summary>Opening hours, shared by shows, stores and lessons ("Not only lessons follow the game clock -
+        /// shows/competitions, stores, etc. Reasonable hours and can't start if midnight sleep requirement would
+        /// interrupt", user, Dec 22, 2026; B542). True when it is open now and something taking gameHours ends by
+        /// closing time and before midnight.</summary>
+        public static bool OpenFor(float openHour, float closeHour, float gameHours = 0f)
+        {
+            if (Instance == null) return true;
+            float h = Instance.hour;
+            return h >= openHour && h + Mathf.Max(0f, gameHours) <= Mathf.Min(closeHour, Bedtime);
+        }
+
+        /// <summary>The line to show when OpenFor says no ("Closed. Open 8 AM to 8 PM."); null when open.</summary>
+        public static string ClosedLine(float openHour, float closeHour, float gameHours = 0f)
+        {
+            if (OpenFor(openHour, closeHour, gameHours)) return null;
+            return "Closed now. Open " + HourText(openHour) + " to " + HourText(closeHour) + ".";
+        }
+
+        /// <summary>"8 AM", "7:30 PM".</summary>
+        public static string HourText(float hour)
+        {
+            hour = Mathf.Repeat(hour, 24f);
+            int h = Mathf.FloorToInt(hour), m = Mathf.RoundToInt((hour - h) * 60f);
+            if (m == 60) { h = (h + 1) % 24; m = 0; }
+            int h12 = h % 12 == 0 ? 12 : h % 12;
+            return h12 + (m > 0 ? ":" + m.ToString("00") : "") + (h < 12 ? " AM" : " PM");
+        }
+
+        /// <summary>The line to show when CanFinish says no; null when there is time.</summary>
+        public static string TooLate(float gameHours) =>
+            CanFinish(gameHours) ? null : "Not enough time left before midnight to finish that. Try again tomorrow.";
+
         /// <summary>True from 6 PM to 5 AM, when the bed lets you sleep.</summary>
         public bool Night => hour >= 18f || hour < 5f;
         public float Daylight { get; private set; } = 1f;

@@ -52,6 +52,7 @@ namespace Ranch
         public RanchHorse Mount => mount;
         RanchHorse lastMount;
         bool statsOpen;
+        Rect statsHideRect;
         /// <summary>The horse last ridden: it comes along when the player travels by the map on foot (B456).</summary>
         public RanchHorse Companion => lastMount != null && lastMount.Tamed ? lastMount : null;
         /// <summary>The horse left the ranch (sold, Market.HorseLedger; B492): it is no longer the one that follows you.</summary>
@@ -80,7 +81,10 @@ namespace Ranch
         bool gaitLatch, afterLook;
         int jumpsSeen;
         readonly System.Collections.Generic.HashSet<int> buttonFingers = new System.Collections.Generic.HashSet<int>();
-        Vector3 camVelocity;
+        Vector3 camVelocity, camFocus;
+        bool camFocusFresh = true;
+        readonly CameraView.ViewSolver viewSolver = new CameraView.ViewSolver();
+        Camera viewCam;
         Vector3 safeSpot;
         float safeAt;
         GUIStyle hintStyle, buttonStyle;
@@ -250,6 +254,12 @@ namespace Ranch
                 lp.y = baseEye + Mathf.Sin(bobPhase) * 0.022f * bobAmount;
                 view.localPosition = lp;
             }
+            // In a stall, an aisle or a small room the view widens a little, so it is easy to see where to go (B562).
+            if (view != null && hasMoved)
+            {
+                if (viewCam == null) viewCam = view.GetComponent<Camera>();
+                CameraView.ViewComfort.Apply(viewCam, CameraView.ViewComfort.Closeness(view.position, transform) * 12f, dt);
+            }
             if (hasMoved) hintAlpha = Mathf.MoveTowards(hintAlpha, 0f, Time.deltaTime * 0.8f);
         }
 
@@ -294,6 +304,7 @@ namespace Ranch
             hasMoved = true;
             rideYaw = 0f;
             ridePitch = 14f;
+            camFocusFresh = true;
             if (view != null) view.SetParent(null, true);
             SeatRider(h);
         }
@@ -471,15 +482,16 @@ namespace Ranch
             transform.position = mount.transform.position;
             if (view == null) return;
             Vector3 focus = (mount.seat != null ? mount.seat.position : mount.transform.position + Vector3.up * 1.6f) + Vector3.up * 0.45f;
-            Quaternion orbit = Quaternion.Euler(ridePitch, mount.transform.eulerAngles.y + rideYaw, 0f);
+            // The gait's bob is smoothed out of the point the camera follows (it used to smooth the camera itself,
+            // which let it drift through walls while turning).
+            if ((focus - camFocus).sqrMagnitude > 64f) camFocusFresh = true;     // carried somewhere (map, show start)
+            if (camFocusFresh) { camFocus = focus; camVelocity = Vector3.zero; camFocusFresh = false; viewSolver.Reset(); }
+            camFocus = Vector3.SmoothDamp(camFocus, focus, ref camVelocity, 0.08f);
             float dist = rideDistance + mount.Speed * 0.12f;
-            Vector3 back = orbit * Vector3.back;
-            if (Physics.SphereCast(focus, 0.25f, back, out RaycastHit hit, dist, ~0, QueryTriggerInteraction.Ignore) &&
-                !hit.collider.transform.IsChildOf(mount.transform))
-                dist = Mathf.Max(1.2f, hit.distance);
-            Vector3 want = focus + back * dist;
-            view.position = Vector3.SmoothDamp(view.position, want, ref camVelocity, 0.12f);
-            view.rotation = Quaternion.LookRotation(focus - view.position, Vector3.up);
+            // Walls, buildings, hills and tree crowns never come between the camera and the rider (B560-B562).
+            view.position = viewSolver.Solve(camFocus, mount.transform.eulerAngles.y + rideYaw, ridePitch, dist, mount.transform, transform, dt);
+            view.rotation = Quaternion.LookRotation(camFocus - view.position, Vector3.up);
+            CameraView.ViewComfort.Apply(viewCam != null ? viewCam : (viewCam = view.GetComponent<Camera>()), viewSolver.FovAdd, dt);
         }
 
         // Keyboard up and down arrows step the gait like the two arrow buttons (B323). Read in OnGUI as key events,
@@ -545,6 +557,7 @@ namespace Ranch
         {
             if (RanchHud.OverMenu(gui, 7)) return true;
             if (mount == null && Swimming && hasScuba && (ActionRect(1).Contains(gui) || ActionRect(2).Contains(gui))) return true;
+            if (statsOpen && statsHideRect.Contains(gui)) return true;
             var shown = mount != null ? mount : nearHorse;
             if (shown != null && shown.Tamed && mount == null && NameButtonRect().Contains(gui)) return true;
             if (shop != null && shop.Over(gui)) return true;
@@ -734,7 +747,9 @@ namespace Ranch
         // horse's bars go in two columns so the panel ends above the Shop and Show buttons on the left.
         static float NeedsUnit => Mathf.Max(18f, RanchHud.FontBase * 0.035f);
         static float NeedsX(float u) => RanchHud.TopLeftX + u * 0.5f;
-        static float NeedsY(float u) => RanchHud.TopLeftY + u * 0.4f;
+        // Below the coins, XP, level and day line at the top center, never over it ("Horse stats text should not
+        // overlay xp/level/day info at middle top of screen", user, Dec 22, 2026; B535).
+        static float NeedsY(float u) => Mathf.Max(RanchHud.TopLeftY, RanchHud.ClockRect.yMax + u * 0.3f) + u * 0.4f;
         static float NeedsWidth(float u, bool two) => two ? u * 16f : u * 9f;
 
         GUIStyle needsLabel, needsButton;
@@ -988,8 +1003,8 @@ namespace Ranch
             if (mount == null && Swimming && hasScuba)
             {
                 GUI.color = new Color(1f, 1f, 1f, 0.9f);
-                if (GUI.RepeatButton(ActionRect(1), "Dive", buttonStyle)) diveDir = 1;
-                if (diveDepth > 0.05f && GUI.RepeatButton(ActionRect(2), "Up", buttonStyle)) diveDir = -1;
+                if (Ranch.RanchHud.RepeatButton(ActionRect(1), "Dive", buttonStyle)) diveDir = 1;
+                if (diveDepth > 0.05f && Ranch.RanchHud.RepeatButton(ActionRect(2), "Up", buttonStyle)) diveDir = -1;
             }
             GUI.color = new Color(1f, 1f, 1f, 0.9f);
             buttonStyle.fontSize = Mathf.Max(14, Ranch.RanchHud.FontBase / 26);
@@ -1158,7 +1173,16 @@ namespace Ranch
             {
                 var shownHorse = mount != null ? mount : nearHorse != null ? nearHorse : Companion;
                 if (shownHorse == null) { statsOpen = false; Say("No horse of yours is near."); }
-                else DrawNeeds(shownHorse, false);
+                else
+                {
+                    DrawNeeds(shownHorse, false);
+                    // A Hide button on the panel itself ("When showing horse stats, button to hide stats should be
+                    // visible", user, Dec 22, 2026; B535), under its bottom right corner.
+                    float bu = NeedsUnit, bw = NeedsWidth(bu, shownHorse.Tamed);
+                    float bh = Mathf.Max(36f, bu * 1.6f);
+                    statsHideRect = new Rect(NeedsX(bu) + bw - bh * 2.6f + bu * 0.5f, RanchHud.HorsePanelBottom + bu * 0.25f, bh * 2.6f, bh);
+                    if (Ranch.RanchHud.Button(statsHideRect, "Hide", buttonStyle)) statsOpen = false;
+                }
             }
 
             if (Time.time < noticeUntil && notice.Length > 0)
