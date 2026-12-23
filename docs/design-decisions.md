@@ -432,7 +432,7 @@ Last updated: Dec 23, 2026, 2:00 PM CST (backlog through B643).
 - ~~**Nov (handoff):** token and dollar estimates by phase.~~ **Dec 19, 1:16 AM:** estimates as percentages of the 5-hour, weekly all-models and weekly per-model limits, never dollars. **Dec 22, 8:22 PM:** earlier estimates ran "too high"; scale them down and calibrate with the user's meter readings.
 - End answers with an honest confidence note.
 - **Dec 19, 8:38 AM:** when a usage window runs out, resume in the next one; the same for weekly limits.
-- **Dec 21-23 (models):** "Use fable for all agents until Thursday"; then "scale agents back to Opus from Fable"; then (Dec 22, 8:51 PM and Dec 23, 7:47 AM) "Use Fable when appropriate."
+- **Dec 21-23 (models):** "Use fable for all agents until Thursday"; then "scale agents back to Opus from Fable"; then (Dec 22, 8:51 PM and Dec 23, 7:47 AM) "Use Fable when appropriate." **Dec 23, 1:57 PM:** "Start using Fable more now til 11am tomorrow to use it up."
 - **Dec 23, 11 AM:** "I don't want apologies, I want action."
 - **Dec 23, 12:57 PM:** a one-click status page of what's in progress, kept current.
 - **Dec 23, 1:50 PM:** this record of every design decision, kept current, as a markdown file and a page.
