@@ -740,11 +740,15 @@ namespace World.EditorTools
                 // lamp, which reaches the goods, the walls and the ceiling. (Two spots plus a fill was three, and
                 // some shops lost the fill, so their ceilings went dark.)
                 float lz = -0.2f - ((ShopDepth.TryGetValue(model, out float roomDepth) ? roomDepth : 10f) - 10f) / 2f;   // room middle
+                float extraDepth = Mathf.Max(0f, roomDepth - 10f);   // roomDepth is 0 when the model has no entry
+                float shopReach = 9f + extraDepth * 0.7f, shopGlow = 2.6f + extraDepth * 0.15f;
                 // Mer rooms (B528): the pearl ring under the dome lights the room and a second, warmer glow sits at the
                 // back where the room's main piece stands; a tower gets one light per floor. Two lights each, as above.
                 bool mer = model.StartsWith("Mer"), spire = model == "MerSpire";
                 var lamps = shop
-                    ? new[] { (new Vector3(-2.2f, 2.0f, lz), LightType.Point, 2.6f, 9f), (new Vector3(2.2f, 2.0f, lz), LightType.Point, 2.6f, 9f) }
+                    // deeper rooms (B603) reach farther and burn a little brighter, so the back shelves and the door end
+                    // are as well lit as in a 10 m shop; shallow rooms keep the 10 m values
+                    ? new[] { (new Vector3(-2.2f, 2.0f, lz), LightType.Point, shopGlow, shopReach), (new Vector3(2.2f, 2.0f, lz), LightType.Point, shopGlow, shopReach) }
                     : spire ? new[] { (new Vector3(0f, 2.6f, 0f), LightType.Point, 2.4f, 7f), (new Vector3(0f, 6.2f, 0f), LightType.Point, 2.2f, 6f) }
                     : mer ? new[] { (new Vector3(0f, 4.4f, 0f), LightType.Point, 3.4f, 11f), (new Vector3(0f, 1.9f, -2.2f), LightType.Point, 1.8f, 5f) }
                     : new[] { (new Vector3(0f, 2.3f, 0.6f), LightType.Point, 2.2f, 9f) };
