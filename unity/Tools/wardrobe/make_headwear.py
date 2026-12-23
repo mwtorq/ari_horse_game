@@ -73,7 +73,7 @@ class Hug:
     level rings (z, rx, ry) of superellipses with exponent E around (0, cy), closed at the last ring, and the
     rim height for N_RIM directions around the head. Hair above the rim that is outside is pulled toward
     (0, cy, zc) until it is inside LIMIT of the wall; within FADE below the rim it is pulled part way."""
-    LIMIT, FADE = 0.96, 0.03
+    LIMIT, FADE = 0.96, 0.05
 
     def __init__(self, E, cy, zc, rings, rim, rx0, ry0):
         self.E, self.cy, self.zc, self.rings, self.rim, self.rx0, self.ry0 = E, cy, zc, rings, list(rim), rx0, ry0
@@ -116,6 +116,21 @@ class Hug:
             else: hi = m
         q = (c[0] + (x - c[0]) * lo, c[1] + (y - c[1]) * lo, c[2] + (z - c[2]) * lo)
         return tuple(p[i] + (q[i] - p[i]) * w for i in range(3))
+
+
+def blob(M, c, r, sub=1, tilt=0.0, nu=10, nv=6):
+    """A small ellipsoid at c with radii r (x, y, z), turned by tilt radians about y (the bow and button)."""
+    rows = []
+    for i in range(nv + 1):
+        ph = max(1e-3, min(math.pi - 1e-3, i / nv * math.pi))
+        row = []
+        for j in range(nu):
+            th = j / nu * math.tau
+            x, y, z = r[0] * math.sin(ph) * math.cos(th), r[1] * math.sin(ph) * math.sin(th), r[2] * math.cos(ph)
+            x, z = x * math.cos(tilt) - z * math.sin(tilt), x * math.sin(tilt) + z * math.cos(tilt)
+            row.append((c[0] + x, c[1] + y, c[2] + z))
+        rows.append(row)
+    M.grid(rows, sub, True)
 
 
 def lift_rim(rim, skull, E, cx_r, cy, ry, below, clear=0.006):
@@ -173,6 +188,14 @@ def helmet(pts):
         return rows[-1]
     M = Mesh()
     rim_out = dome(shell, False, M)
+    # a velvet show helmet's button on top and ribbon bow at the back
+    blob(M, (0.0, cy, cz + rz + shell - 0.002), (0.008, 0.008, 0.004))
+    bz = rim_b + 0.03
+    by_ = cy + ry + shell + 0.002
+    for sx in (-1, 1):
+        blob(M, (sx * 0.013, by_, bz + 0.002), (0.012, 0.0035, 0.007), tilt=sx * 0.25)
+        blob(M, (sx * 0.008, by_ - 0.001, bz - 0.017), (0.004, 0.002, 0.015), tilt=-sx * 0.3)
+    blob(M, (0.0, by_ + 0.001, bz + 0.001), (0.005, 0.004, 0.006))
     rim_in = dome(0.0, True, M, 1)
     M.grid([rim_out, rim_in], 1, False)
     # the peak over the eyes, tipped down a little
@@ -243,35 +266,48 @@ def western(pts):
         band.append((zf + zb) / 2 + s_ * (zb - zf) / 2)
     band = lift_rim(band, skull, E, rx, cy, ry, brow + 0.04)
     zmid = sum(band) / N_RIM
-    top = max(float(top_part[:, 2].max()) + 0.03, zf + 0.10)
+    top = max(float(top_part[:, 2].max()) + 0.024, zf + 0.09)
     H = top - zmid
-    def ring(sx, sy, z, dz=None, follow=0.0):
+    def ring(sx, sy, z, dz=None, follow=0.0, pinch=0.0):
         row = []
         for j in range(N_RIM):
             th = j / N_RIM * math.tau
             c, s_ = math.cos(th), math.sin(th)
             k = (abs(c) ** E + abs(s_) ** E) ** (-1 / E)
             zz = z + (band[j] - zmid) * follow + (dz(c, s_) if dz else 0)
-            row.append((rx * sx * c * k, cy + ry * sy * s_ * k, zz))
+            # the front pinch: the sides drawn in toward the front of the crown
+            px = 1.0 - pinch * max(0.0, -s_) ** 1.5
+            row.append((rx * sx * c * k * px, cy + ry * sy * s_ * k, zz))
         return row
     M = Mesh()
-    crown = [(1.0, 1.0, 0.0, 1.0), (0.99, 0.99, 0.35, 0.4), (0.96, 0.96, 0.75, 0.0), (0.91, 0.925, 0.95, 0.0)]
-    rows = [ring(sx, sy, zmid + H * f, follow=fl) for (sx, sy, f, fl) in crown]
-    rows += [ring(0.75, 0.8, zmid + H, lambda c, s_: -0.008 * max(0.0, -s_)),
-             ring(0.42, 0.62, zmid + H * 0.93), ring(0.12, 0.5, zmid + H * 0.84), ring(0.01, 0.2, zmid + H * 0.82)]
-    rows[3] = ring(0.91, 0.925, zmid + H * 0.95, lambda c, s_: -0.006 * max(0.0, -s_))
+    # A cattleman crown: tapered, the sides pinched in at the front, a long crease from front to back
+    # with the top edge rolled over into it.
+    crown = [(1.0, 1.0, 0.0, 1.0, 0.0), (0.975, 0.98, 0.35, 0.4, 0.05), (0.925, 0.94, 0.7, 0.0, 0.12), (0.87, 0.9, 0.86, 0.0, 0.17)]
+    rows = [ring(sx, sy, zmid + H * f, follow=fl, pinch=pc) for (sx, sy, f, fl, pc) in crown]
+    # rounded shoulders, then the top dished into a front-to-back crease, deepest toward the front
+    crease = lambda d: (lambda c, s_: -d * (0.4 + 0.6 * max(0.0, -s_)) * (1 - abs(c)) ** 0.5)
+    rows += [ring(0.8, 0.86, zmid + H * 0.95, crease(0.006), pinch=0.2),
+             ring(0.66, 0.77, zmid + H * 0.995, crease(0.012), pinch=0.22),
+             ring(0.48, 0.66, zmid + H * 0.98, crease(0.018), pinch=0.2),
+             ring(0.26, 0.56, zmid + H * 0.9, crease(0.014), pinch=0.12),
+             ring(0.08, 0.48, zmid + H * 0.8, crease(0.006)), ring(0.005, 0.25, zmid + H * 0.78)]
     M.grid(rows, 0)
     M.grid([ring(1.012, 1.012, zmid + 0.001, follow=1.0), ring(1.008, 1.008, zmid + 0.024, follow=0.95)], 1)
     def curl(t):
-        return lambda c, s_: 0.042 * (abs(c) ** 2.2) * t ** 1.6 - 0.016 * (abs(s_) ** 2) * t ** 1.3
-    bx, by = 0.078 / rx, 0.092 / ry
+        # sides rolled up (a taco brim), the front snapped down a little more than the back
+        return lambda c, s_: 0.056 * (abs(c) ** 1.8) * t ** 1.5 - (0.024 if s_ < 0 else 0.013) * (abs(s_) ** 2.2) * t ** 1.4
+    bx, by = 0.07 / rx, 0.088 / ry
     brim = [ring(1 + bx * t, 1 + by * t, zmid, curl(t), follow=1.0) for t in (0.0, 0.25, 0.5, 0.75, 1.0)]
     M.grid(brim, 0, False)
     M.grid([[(x, y, z - 0.003) for (x, y, z) in r] for r in brim], 0, True)
     M.grid([brim[-1], [(x, y, z - 0.003) for (x, y, z) in brim[-1]]], 0, True)
+    # a bound edge: a thin ribbon round the rim of the brim, like the binding on a felt hat
+    edge_in = ring(1 + bx * 0.96, 1 + by * 0.96, zmid, curl(0.96), follow=1.0)
+    M.grid([[(x, y, z + 0.0012) for (x, y, z) in edge_in], [(x, y, z + 0.0012) for (x, y, z) in brim[-1]]], 1, False)
+    M.grid([[(x, y, z - 0.0042) for (x, y, z) in edge_in], [(x, y, z - 0.0042) for (x, y, z) in brim[-1]]], 1, True)
     rings = [(min(band) - 0.05, rx, ry)]
-    for (sx, sy, f, fl) in crown:
-        rings.append((zmid + H * f, rx * sx, ry * sy))
+    for (sx, sy, f, fl, pc) in crown:
+        rings.append((zmid + H * f, rx * sx * (1 - pc), ry * sy))
     hug = Hug(E, cy, zmid + H * 0.3, rings, band, rx, ry)
     nr = np.array([hug.norm(*q) for q in top_part])
     assert nr.max() <= 0.985 * (rx / (rx - allow)), nr.max()

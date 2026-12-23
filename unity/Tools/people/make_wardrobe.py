@@ -79,6 +79,24 @@ def plaid(kind, periods):
     raise ValueError(kind)
 
 
+def fold_normal(tag, part, shading, name):
+    """A normal map from the garment's own fold shading (dark creases read as dips) plus a fine weave, so the
+    cloth catches light in its folds instead of reading as flat paint. 512 px, the people normal-map cap."""
+    out = os.path.join(TEX, name)
+    h = Image.fromarray((np.clip(shading / 1.6, 0, 1) * 255).astype(np.uint8)).resize((512, 512), Image.LANCZOS)
+    h = np.asarray(h.filter(ImageFilter.GaussianBlur(1.4)), np.float32) / 255
+    k = rng.normal(0, 1, (512, 512)).astype(np.float32)
+    k = np.asarray(Image.fromarray(((k * 0.15 + 0.5).clip(0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.7)), np.float32) / 255
+    strength = {'boots': 5.0, 'jods': 7.0}.get(part, 8.0)
+    hh = h * strength + k * 0.8
+    dx = (np.roll(hh, -1, 1) - np.roll(hh, 1, 1)) * 0.5
+    dy = (np.roll(hh, -1, 0) - np.roll(hh, 1, 0)) * 0.5
+    n = np.stack([-dx, dy, np.ones_like(hh)], -1)
+    n /= np.linalg.norm(n, axis=-1, keepdims=True)
+    Image.fromarray(((n * 0.5 + 0.5) * 255).astype(np.uint8), 'RGB').save(out)
+    return name
+
+
 def save(arr, name):
     Image.fromarray((np.clip(arr, 0, 1) * 255).astype(np.uint8), 'RGB').save(os.path.join(TEX, name), quality=90)
     return name
@@ -183,6 +201,8 @@ for tag, looks in (('F', LOOKS), ('M', LOOKS)):
              'boots': recovered(tag, 'Shoes_Western')}
     jeans = np.asarray(load(os.path.join(TEX, f'{P}Pants_Jeans_col.jpg')), np.float32) / 255
     normals = {'button': f'{P}Shirt_Button_nor.png', 'jeans': f'{P}Pants_Jeans_nor.png'}
+    for part in ('tee', 'sweater', 'jods', 'boots'):
+        normals[part] = fold_normal(tag, part, shade[part], f'{P}Neutral_{part.capitalize()}_nor.png')
     mats = man['materials'][model]
     r = man['riders'][model]
     urider = next(x for x in uni['riders'] if x['model'] == model)
@@ -229,6 +249,8 @@ for tag in ('F', 'M'):
     g = (np.asarray(load(os.path.join(TEX, f'{P}Pants_Jeans_col.jpg')), np.float32) / 255).mean(-1)
     shade['jeans'] = np.clip(g / g[g > 0.05].mean(), 0, 1.6)
     normals = {'button': f'{P}Shirt_Button_nor.png', 'jeans': f'{P}Pants_Jeans_nor.png'}
+    for part in ('tee', 'sweater', 'jods', 'boots'):
+        normals[part] = f'{P}Neutral_{part.capitalize()}_nor.png'
     neutral = {}
     for part, cloth, amount in (('tee', 'jersey', 0.04), ('sweater', 'jersey', 0.04), ('button', 'wool', 0.03),
                                 ('jods', 'twill', 0.018), ('jeans', 'twill', 0.05), ('boots', 'leather', 0.08)):

@@ -355,7 +355,8 @@ def clear():
 
 
 # ------------------------------------------------------------------ buildings
-FLOOR, CEIL, WT = 0.18, 3.0, 0.25          # enterable shops: floor height, ceiling height, wall thickness
+FLOOR, CEIL, WT = 0.18, 3.0, 0.25
+PENDANTS = (-1.8, 1.0)                     # shop pendant lamps along the middle beam (Blender y); WorldTown matches          # enterable shops: floor height, ceiling height, wall thickness
 DOOR_W, DOOR_H = 1.5, 2.45
 
 
@@ -518,7 +519,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
             col_ = accent if k % 2 == 0 else "t_canvas"
             m.box(col_, (x, -hd - 0.75, 3.02), (sw, 1.6, 0.06), rot=(math.radians(-13), 0, 0))
             m.box(col_, (x, -hd - 1.54, 2.72), (sw, 0.03, 0.26))
-        # goods out on the boardwalk, clear of the doorway
+        # goods out on the boardwalk, clear of the doorway (dressed shops get real ones from shop_goods.extras)
         gz = 0.09
         def crate(x, y, sz_=0.5, z=gz):
             m.box("t_wood_old", (x, y, z + sz_ / 2), (sz_ * 1.2, sz_, sz_))
@@ -532,7 +533,9 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
             m.cyl("g_clay", (x, y, gz), r_ * 0.75, r_ * 1.5, sides=10, r1=r_)
             _blob(m, "t_green", (x, y, gz + r_ * 1.5 + r_ * 0.9), (r_ * 1.3, r_ * 1.3, r_ * 1.1), seed + x, sub=2, rough=0.35)
         xl, xr, yg = -pw / 2 + 0.75, pw / 2 - 0.75, -hd - 0.55
-        if theme == "garden":
+        if GOODS is not None and theme in shop_goods.THEMES:
+            pass
+        elif theme == "garden":
             for k, (x, y) in enumerate(((xl, yg), (xl + 0.55, yg - 0.35), (xr, yg), (xr - 0.55, yg - 0.3), (xl + 1.0, yg + 0.1))):
                 pot(x, y, 0.2 + 0.04 * (k % 2))
         elif theme in ("treats", "clothing"):
@@ -621,9 +624,17 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
         else:
             stock_shop(m, theme if theme in ("garden", "sales", "breeding", "treats", "tack", "clothing", "equipment") else "garden",
                        rows, hw, hd, seed, cols)
-    # a lantern under the middle beam
-    m.box("t_iron", (0, -0.6, CEIL - 0.35), (0.03, 0.03, 0.4))
-    m.box("t_white", (0, -0.6, CEIL - 0.62), (0.16, 0.16, 0.2))
+    if store:
+        # B511: two enamel pendant lamps hung from the middle beam (WorldTown puts a point light in each)
+        for py_ in PENDANTS:
+            m.box("t_iron", (0, py_, (CEIL - 0.18 + 2.42) / 2), (0.015, 0.015, CEIL - 0.18 - 2.42))
+            m.cyl("t_green", (0, py_, 2.27), 0.26, 0.16, sides=14, r1=0.06)
+            m.cyl("t_iron", (0, py_, 2.42), 0.04, 0.04, sides=8)
+            m.cyl("lamp_bulb", (0, py_, 2.2), 0.055, 0.09, sides=10, r1=0.04)
+    else:
+        # a lantern under the middle beam
+        m.box("t_iron", (0, -0.6, CEIL - 0.35), (0.03, 0.03, 0.4))
+        m.box("t_white", (0, -0.6, CEIL - 0.62), (0.16, 0.16, 0.2))
     return m.finish(), cols
 
 
@@ -1759,6 +1770,138 @@ def town_street(name, road_half, walk):
     return m.finish()
 
 
+def town_street_end(road_half, walk):
+    """Where the paved town street meets the dirt road (B520): the asphalt narrows from the street's width to the
+    road's 3.6 m over 9 m and the sidewalks ramp down to the ground, so there is no hard edge. Runs along +x."""
+    m = Mesh("TownStreetEnd" if road_half > 3.2 else "TownStreetEndB")
+    L, end_half = 9.0, 1.8
+    bm = m.bm
+    def slab(mat, pts_top, z0):
+        top = [bm.verts.new((x, y, z)) for x, y, z in pts_top]
+        bot = [bm.verts.new((x, y, z0)) for x, y, _ in pts_top]
+        faces = [bm.faces.new(top), bm.faces.new(bot[::-1])]
+        n = len(top)
+        for i in range(n):
+            j = (i + 1) % n
+            faces.append(bm.faces.new((bot[i], bot[j], top[j], top[i])))
+        m._tag(faces, mat)
+    slab("c_asphalt", [(0, -road_half, 0.05), (L, -end_half, -0.02), (L, end_half, -0.02), (0, road_half, 0.05)], -0.45)
+    for sgn in (-1, 1):
+        a, b = sgn * (road_half + 0.0), sgn * (road_half + 0.15 + walk)
+        pts = [(0, a, 0.15), (4.0, a - sgn * 0.0, 0.02), (4.0, b, 0.02), (0, b, 0.15)]
+        slab("c_pave", pts if sgn > 0 else pts[::-1], -0.4)
+    return m.finish()
+
+
+def hitch_rail():
+    """A hitching rail for tying horses outside a shop (B520): two turned posts and a round rail, 2.6 m."""
+    m = Mesh("HitchRail")
+    for x in (-1.2, 1.2):
+        m.cyl("t_wood_old", (x, 0, 0), 0.07, 1.05, sides=8)
+        m.cyl("t_wood_old", (x, 0, 1.05), 0.085, 0.06, sides=8)
+    m.cyl("t_wood_old", (-1.3, 0, 0.98), 0.045, 2.6, sides=8, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+    for x in (-0.7, 0.4):
+        m.cyl("t_iron", (x, 0.02, 0.92), 0.035, 0.012, sides=10, rot=Matrix.Rotation(math.radians(90), 4, 'X'))
+    return m.finish()
+
+
+def water_trough():
+    """A plank horse trough on legs with water in it (B520), 2.0 x 0.6 m."""
+    m = Mesh("WaterTrough")
+    L, W, H = 2.0, 0.62, 0.62
+    m.box("t_wood_old", (0, 0, 0.16), (L, W, 0.06))
+    for sgn in (-1, 1):
+        m.box("t_wood_old", (0, sgn * (W / 2 - 0.025), H / 2 + 0.08), (L, 0.05, H - 0.16))
+        m.box("t_wood_old", (sgn * (L / 2 - 0.025), 0, H / 2 + 0.08), (0.05, W, H - 0.16))
+        for y in (-1, 1):
+            m.box("t_wood_old", (sgn * (L / 2 - 0.12), y * (W / 2 - 0.08), 0.07), (0.1, 0.1, 0.14))
+    for x in (-0.6, 0.6):
+        m.box("t_iron", (x, 0, H / 2 + 0.08), (0.04, W + 0.02, H - 0.1))
+    m.box("t_water", (0, 0, H - 0.12), (L - 0.1, W - 0.1, 0.02))
+    return m.finish()
+
+
+def bench():
+    """A park bench: slatted seat and back on cast iron ends (B520), 1.8 m. Sitters face -y."""
+    m = Mesh("Bench")
+    for x in (-0.75, 0.75):
+        m.box("t_iron", (x, -0.18, 0.22), (0.05, 0.05, 0.44))
+        m.box("t_iron", (x, 0.2, 0.42), (0.05, 0.05, 0.84), rot=(math.radians(-8), 0, 0))
+        m.box("t_iron", (x, 0.0, 0.43), (0.05, 0.48, 0.04))
+        m.box("t_iron", (x, -0.05, 0.62), (0.04, 0.4, 0.04))
+    for k in range(4):
+        m.box("t_wood", (0, -0.2 + k * 0.12, 0.46), (1.8, 0.09, 0.035))
+    for k in range(3):
+        m.box("t_wood", (0, 0.23 + k * 0.012, 0.6 + k * 0.13), (1.8, 0.03, 0.09), rot=(math.radians(-8), 0, 0))
+    return m.finish()
+
+
+def planter(seed, w=1.4):
+    """A painted wooden planter box spilling with flowers (B520)."""
+    m = Mesh("Planter")
+    import random as _r
+    rnd = _r.Random(seed)
+    d, h = 0.55, 0.5
+    m.box("t_trim", (0, 0, h / 2), (w, d, h))
+    m.box("t_wood", (0, 0, h + 0.02), (w + 0.06, d + 0.06, 0.04))
+    m.box("g_soil", (0, 0, h + 0.02), (w - 0.08, d - 0.08, 0.06))
+    for k in range(int(w * 9)):
+        x, y = rnd.uniform(-w / 2 + 0.12, w / 2 - 0.12), rnd.uniform(-d / 2 + 0.1, d / 2 - 0.1)
+        r = rnd.uniform(0.09, 0.15)
+        m.cyl("g_leaf", (x, y, h + 0.03), r, rnd.uniform(0.12, 0.22), sides=6, r1=r * 0.5)
+        if rnd.random() < 0.7:
+            m.cyl(rnd.choice(["t_red", "g_gold", "g_cream", "t_red"]), (x + rnd.uniform(-0.04, 0.04), y, h + 0.16), 0.05, 0.06, sides=6, r1=0.035)
+    return m.finish()
+
+
+def flower_pot(seed):
+    """A clay pot of red geraniums for a porch step (B520)."""
+    m = Mesh("FlowerPot")
+    import random as _r
+    rnd = _r.Random(seed)
+    m.cyl("g_clay", (0, 0, 0), 0.16, 0.34, sides=12, r1=0.21)
+    m.cyl("g_soil", (0, 0, 0.3), 0.19, 0.03, sides=12)
+    for k in range(9):
+        a = k * 2.4
+        x, y = 0.11 * math.cos(a) * (k % 3) / 2, 0.11 * math.sin(a) * (k % 3) / 2
+        m.cyl("g_leaf", (x, y, 0.32), 0.09, 0.14, sides=6, r1=0.04)
+        if k % 2 == 0:
+            m.cyl("t_red", (x, y, 0.44 + rnd.uniform(0, 0.05)), 0.055, 0.06, sides=6, r1=0.03)
+    return m.finish()
+
+
+def mailbox():
+    """A rural mailbox on a post (B520): a round-topped box with its red flag up."""
+    m = Mesh("Mailbox")
+    m.box("t_wood", (0, 0, 0.55), (0.1, 0.1, 1.1))
+    m.box("t_wood", (0, -0.1, 1.08), (0.14, 0.45, 0.05))
+    m.box("t_iron", (0, -0.1, 1.2), (0.2, 0.46, 0.18))
+    m.cyl("t_iron", (0, 0.13, 1.29), 0.1, 0.46, sides=12, rot=Matrix.Rotation(math.radians(90), 4, 'X'))
+    m.box("t_red", (0.11, -0.05, 1.36), (0.012, 0.05, 0.22))
+    m.box("t_red", (0.11, -0.1, 1.45), (0.012, 0.14, 0.06))
+    return m.finish()
+
+
+def tree_grate():
+    """A square iron grate round a street tree's trunk in the sidewalk (B520), 1.4 m."""
+    m = Mesh("TreeGrate")
+    m.box("g_soil", (0, 0, 0.0), (1.3, 1.3, 0.04))
+    for k in range(-3, 4):
+        m.box("t_iron", (k * 0.19, 0, 0.03), (0.03, 1.4, 0.02))
+    for sgn in (-1, 1):
+        m.box("t_iron", (0, sgn * 0.69, 0.03), (1.4, 0.04, 0.03))
+        m.box("t_iron", (sgn * 0.69, 0, 0.03), (0.04, 1.4, 0.03))
+    return m.finish()
+
+
+def crosswalk():
+    """Zebra stripes across a 14 m city street (B520): ten 0.6 m bars, 3 m long, along local x."""
+    m = Mesh("Crosswalk")
+    for k in range(10):
+        m.box("t_white", (-6.3 + k * 1.4, 0, 0.0), (0.6, 3.0, 0.012))
+    return m.finish()
+
+
 def picket_fence():
     """2.4 m of white picket fence for town yards (B520): two posts, two rails, 14 pickets with cut points."""
     m = Mesh("PicketFence")
@@ -2025,7 +2168,7 @@ def main():
                              ("BeachUmbrellaBlue", lambda: beach_umbrella("BeachUmbrellaBlue", "t_blue"), False),
                              ("BeachChair", beach_chair, False), ("Driftwood", driftwood, True),
                              ("BeachRock", beach_rock, True), ("DuneGrass", dune_grass, False),
-                             ("TownStreet", lambda: town_street("TownStreet", 3.5, 2.35), False), ("TownStreetB", lambda: town_street("TownStreetB", 3.0, 1.85), False), ("PicketFence", picket_fence, False), ("GardenBed", lambda: garden_bed(5), False), ("CampTent", camp_tent, False), ("Campfire", campfire, False), ("HayStack", hay_stack, False)]:
+                             ("TownStreet", lambda: town_street("TownStreet", 3.5, 2.35), False), ("TownStreetEnd", lambda: town_street_end(3.5, 2.35), False), ("TownStreetEndB", lambda: town_street_end(3.0, 1.85), False), ("HitchRail", hitch_rail, False), ("WaterTrough", water_trough, False), ("Bench", bench, False), ("Planter", lambda: planter(3), False), ("FlowerPot", lambda: flower_pot(4), False), ("Mailbox", mailbox, False), ("TreeGrate", tree_grate, False), ("Crosswalk", crosswalk, False), ("TownStreetB", lambda: town_street("TownStreetB", 3.0, 1.85), False), ("PicketFence", picket_fence, False), ("GardenBed", lambda: garden_bed(5), False), ("CampTent", camp_tent, False), ("Campfire", campfire, False), ("HayStack", hay_stack, False)]:
         clear()
         ob = fn()
         if round_:
