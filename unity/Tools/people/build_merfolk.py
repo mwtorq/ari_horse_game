@@ -295,7 +295,7 @@ def make_mer_actions(arm, tail, F):
     act = bpy.data.actions.new('Idle'); act.use_fake_user = True; arm.animation_data.action = act
     for fr in range(1, 62, 4):
         ph = 2 * math.pi * (fr - 1) / 60
-        r = {'upperarm_l': (Y, -12 - 4 * math.sin(ph)), 'upperarm_r': (Y, 12 + 4 * math.sin(ph)),   # +Y swings a left arm inward
+        r = {'upperarm_l': (Y, 22 + 4 * math.sin(ph)), 'upperarm_r': (Y, -22 - 4 * math.sin(ph)),   # +Y swings a left arm inward (down to the side)
              'lowerarm_l': (X, -18 + 8 * math.sin(ph + 1)), 'lowerarm_r': (X, -18 + 8 * math.sin(ph + 1)),
              'hand_l': (Y, 10 * math.sin(ph + 2)), 'hand_r': (Y, -10 * math.sin(ph + 2)),
              'spine_02': (X, -1.5 * math.sin(ph)), 'head': (X, 2 * math.sin(ph + 0.5)),

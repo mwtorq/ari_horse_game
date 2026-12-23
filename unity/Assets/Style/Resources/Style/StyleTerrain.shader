@@ -99,10 +99,10 @@ Shader "Style/Terrain"
             #pragma instancing_options assumeuniformscaling nomatrices nolightprobe nolightmap
 
             #pragma shader_feature_local_fragment _TERRAIN_BLEND_HEIGHT
-            #pragma shader_feature_local _NORMALMAP
+            #pragma multi_compile_local _ _NORMALMAP
             #pragma shader_feature_local_fragment _MASKMAP
             // Sample normal in pixel shader when doing instancing
-            #pragma shader_feature_local _TERRAIN_INSTANCED_PERPIXEL_NORMAL
+            #pragma multi_compile_local _ _TERRAIN_INSTANCED_PERPIXEL_NORMAL
 
             #if USE_DYNAMIC_BRANCH_FOG_KEYWORD && SHADER_API_VULKAN && SHADER_API_MOBILE
             #define SKIP_SHADOWS_LIGHT_INDEX_CHECK 1
@@ -189,10 +189,10 @@ Shader "Style/Terrain"
             #pragma instancing_options assumeuniformscaling nomatrices nolightprobe nolightmap
 
             #pragma shader_feature_local _TERRAIN_BLEND_HEIGHT
-            #pragma shader_feature_local _NORMALMAP
+            #pragma multi_compile_local _ _NORMALMAP
             #pragma shader_feature_local _MASKMAP
             // Sample normal in pixel shader when doing instancing
-            #pragma shader_feature_local _TERRAIN_INSTANCED_PERPIXEL_NORMAL
+            #pragma multi_compile_local _ _TERRAIN_INSTANCED_PERPIXEL_NORMAL
             #define TERRAIN_GBUFFER 1
 
             #if USE_DYNAMIC_BRANCH_FOG_KEYWORD && SHADER_API_VULKAN && SHADER_API_MOBILE
@@ -240,7 +240,7 @@ Shader "Style/Terrain"
             #pragma vertex DepthNormalOnlyVertex
             #pragma fragment DepthNormalOnlyFragment
 
-            #pragma shader_feature_local _NORMALMAP
+            #pragma multi_compile_local _ _NORMALMAP
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl"
 
             #pragma multi_compile_instancing
