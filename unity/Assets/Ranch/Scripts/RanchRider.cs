@@ -14,7 +14,26 @@ namespace Ranch
 
         RanchHorse horse;
         Transform seat, back, thighL, thighR, calfL, calfR, footL, footR, spine, pelvis;
-        Transform armL, armR, foreL, foreR, handL, handR;
+        Transform armL, armR, foreL, foreR, handL, handR, middleL, middleR, thumbL, thumbR;
+        Transform[][] fingersL, fingersR;      // index, middle, ring, little: proximal, middle, tip
+
+        Transform[][] Fingers(bool left)
+        {
+            string side = left ? "_l" : "_r";
+            var ids = left
+                ? new[] { HumanBodyBones.LeftIndexProximal, HumanBodyBones.LeftMiddleProximal, HumanBodyBones.LeftRingProximal, HumanBodyBones.LeftLittleProximal }
+                : new[] { HumanBodyBones.RightIndexProximal, HumanBodyBones.RightMiddleProximal, HumanBodyBones.RightRingProximal, HumanBodyBones.RightLittleProximal };
+            string[] names = { "index", "middle", "ring", "pinky" };
+            var all = new Transform[4][];
+            for (int f = 0; f < 4; f++)
+            {
+                var chain = new Transform[3];
+                for (int j = 0; j < 3; j++)
+                    chain[j] = Bone((HumanBodyBones)((int)ids[f] + j), $"{names[f]}_0{j + 1}{side}");
+                all[f] = chain;
+            }
+            return all;
+        }
         Vector3 backRest, seatRest;
         Animator anim;
         float lean, bounce, lastBackY, post, lastBackSpeed;
@@ -41,6 +60,12 @@ namespace Ranch
             foreR = Bone(HumanBodyBones.RightLowerArm, "lowerarm_r");
             handL = Bone(HumanBodyBones.LeftHand, "hand_l");
             handR = Bone(HumanBodyBones.RightHand, "hand_r");
+            fingersL = Fingers(true);
+            fingersR = Fingers(false);
+            middleL = Bone(HumanBodyBones.LeftMiddleProximal, "middle_01_l");
+            middleR = Bone(HumanBodyBones.RightMiddleProximal, "middle_01_r");
+            thumbL = Bone(HumanBodyBones.LeftThumbProximal, "thumb_01_l");
+            thumbR = Bone(HumanBodyBones.RightThumbProximal, "thumb_01_r");
             pelvis = Bone(HumanBodyBones.Hips, "pelvis");
         }
 
@@ -190,6 +215,46 @@ namespace Ranch
             mid += h.forward * (0.05f * pace) - h.up * (0.04f * pace);
             Reach(armL, foreL, handL, mid - h.right * HandsApart, -h.right);
             Reach(armR, foreR, handR, mid + h.right * HandsApart, h.right);
+            Grip(foreL, handL, middleL, thumbL, fingersL, h.right);
+            Grip(foreR, handR, middleR, thumbR, fingersR, -h.right);
+        }
+
+        /// <summary>The hand closed on the rein as a rider holds it: thumb on top, fingers closed round the rein,
+        /// palm toward the horse's neck, and the wrist straight in line with the forearm, tipped a little down toward
+        /// the bit.</summary>
+        void Grip(Transform fore, Transform hand, Transform middle, Transform thumb, Transform[][] fingers, Vector3 palm)
+        {
+            if (fore == null || hand == null || middle == null || thumb == null) return;
+            Transform h = horse.transform;
+            Vector3 f0 = middle.position - hand.position, t0 = thumb.position - hand.position;
+            if (f0.sqrMagnitude < 1e-6f) return;
+            Vector3 arm = (hand.position - fore.position).normalized;
+            Vector3 want = Vector3.Slerp(arm, (h.forward - h.up * 0.35f).normalized, 0.35f);
+            Vector3 up = h.up - want * Vector3.Dot(h.up, want);
+            Vector3 thumbSide = t0 - f0.normalized * Vector3.Dot(t0, f0.normalized);
+            if (up.sqrMagnitude < 1e-6f || thumbSide.sqrMagnitude < 1e-8f) return;
+            hand.rotation = Quaternion.LookRotation(want, up) * Quaternion.Inverse(Quaternion.LookRotation(f0, thumbSide)) * hand.rotation;
+            // Close the fingers toward the palm, joint by joint, so each turns about its own bend.
+            float[] curl = { 62f, 78f, 48f };
+            if (fingers != null)
+                foreach (var chain in fingers)
+                    for (int j = 0; j < 3; j++)
+                    {
+                        var b = chain[j];
+                        if (b == null) break;
+                        Transform next = j < 2 ? chain[j + 1] : (b.childCount > 0 ? b.GetChild(0) : null);
+                        Vector3 d = next != null ? next.position - b.position : b.position - (j > 0 ? chain[j - 1].position : hand.position);
+                        Vector3 axis = Vector3.Cross(d, palm);
+                        if (axis.sqrMagnitude < 1e-8f) continue;
+                        b.Rotate(axis.normalized, curl[j], Space.World);
+                    }
+            // The thumb lies along the top of the closed fingers.
+            Transform tn = thumb.childCount > 0 ? thumb.GetChild(0) : null;
+            if (tn != null)
+            {
+                Vector3 axis = Vector3.Cross(tn.position - thumb.position, palm);
+                if (axis.sqrMagnitude > 1e-8f) thumb.Rotate(axis.normalized, 22f, Space.World);
+            }
         }
 
         /// <summary>Two-bone reach with the elbow down, back and a little out to the side.</summary>
