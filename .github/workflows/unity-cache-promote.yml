@@ -1,0 +1,62 @@
+name: Unity cache for thread branches
+
+# GitHub lets a branch read only its own caches and the default branch's (main), so thread branches can't
+# read the Unity Library that ongoing builds warm up and they re-import every asset (about 5 minutes).
+# After each ongoing build, this run (which GitHub always starts on main) takes that build's Library
+# artifact and saves it as a cache in main's scope, where every branch can read it (B612, Dec 23, 2026).
+# No Unity and no license: download, unpack, save. It runs only once this file is on main.
+on:
+  workflow_run:
+    workflows: ["Unity iOS (SideStore IPA)"]
+    types: [completed]
+    branches: [ongoing]
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: unity-cache-promote
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    name: Share ongoing's Unity Library
+    if: github.event.workflow_run.conclusion != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Only the two files that the cache key is made from, at the commit the ongoing build used.
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          sparse-checkout: |
+            unity/Packages/manifest.json
+            unity/ProjectSettings/ProjectVersion.txt
+          sparse-checkout-cone-mode: false
+
+      - name: Download the Library from the ongoing build
+        id: get
+        continue-on-error: true
+        uses: actions/download-artifact@v7
+        with:
+          name: unity-library
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Unpack
+        id: unpack
+        if: steps.get.outcome == 'success'
+        run: |
+          ls -la unity-library.tar.zst
+          zstd -d -c unity-library.tar.zst | tar -C unity -xf -
+          rm -f unity-library.tar.zst
+          du -sh unity/Library
+
+      # Same path and key shape as the "Restore Unity Library" step in unity-ios.yml.
+      - name: Save the Library in main's cache scope
+        if: steps.unpack.outcome == 'success'
+        uses: actions/cache/save@v6
+        with:
+          path: unity/Library
+          key: unity-library-ios-v2-${{ hashFiles('unity/Packages/manifest.json', 'unity/ProjectSettings/ProjectVersion.txt') }}-${{ github.event.workflow_run.id }}
