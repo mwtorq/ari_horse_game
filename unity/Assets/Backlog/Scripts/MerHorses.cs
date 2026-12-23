@@ -146,6 +146,15 @@ namespace Backlog
             if (src.coatTextures != null)
                 for (int k = 0; k < src.coatTextures.Length; k++)
                     if (src.coatNames != null && k < src.coatNames.Length && src.coatNames[k].ToLowerInvariant().Contains("gray")) gray = src.coatTextures[k];
+            // Dappled like light through water (Dec 23): the dapple gray coat of a herd Andalusian or Percheron.
+            foreach (var other in new[] { "Andalusian", "Percheron" })
+            {
+                var t = HorseDealer.Template(other);
+                if (t == null || t.coatTextures == null || t.coatNames == null) continue;
+                for (int k = 0; k < t.coatTextures.Length && k < t.coatNames.Length; k++)
+                    if (t.coatNames[k].ToLowerInvariant().Contains("dapple") && t.coatTextures[k] != null) { gray = t.coatTextures[k]; break; }
+                if (gray != null && gray.name.Contains("dapple")) break;
+            }
             h.coatNames = (string[])CoatNames.Clone();
             h.coatTints = (Color[])CoatTints.Clone();
             h.hairTints = (Color[])HairTints.Clone();
@@ -182,6 +191,18 @@ namespace Backlog
                 if (n.Contains("coat") && coat == null) coat = smr;
             }
             if (coat == null || coat.sharedMesh == null) return;
+            // A wet, pearly sheen on the coat (RanchHorse.ApplyCoat keeps other block values when it sets the coat).
+            {
+                var block = new MaterialPropertyBlock();
+                var cm = coat.sharedMaterials;
+                for (int i = 0; i < cm.Length; i++)
+                {
+                    if (cm[i] == null || !cm[i].name.ToLowerInvariant().Contains("coat")) continue;
+                    coat.GetPropertyBlock(block, i);
+                    block.SetFloat("_Smoothness", 0.62f);
+                    coat.SetPropertyBlock(block, i);
+                }
+            }
             var bones = coat.bones;
             var binds = coat.sharedMesh.bindposes;
             int head = -1, neck = -1, dock = -1, dock2 = -1, hair = -1;
@@ -525,6 +546,15 @@ namespace Backlog
             if (src.coatTextures != null)
                 for (int k = 0; k < src.coatTextures.Length; k++)
                     if (src.coatNames != null && k < src.coatNames.Length && src.coatNames[k].ToLowerInvariant().Contains("gray")) gray = src.coatTextures[k];
+            // Dappled like light through water (Dec 23): the dapple gray coat of a herd Andalusian or Percheron.
+            foreach (var other in new[] { "Andalusian", "Percheron" })
+            {
+                var t = HorseDealer.Template(other);
+                if (t == null || t.coatTextures == null || t.coatNames == null) continue;
+                for (int k = 0; k < t.coatTextures.Length && k < t.coatNames.Length; k++)
+                    if (t.coatNames[k].ToLowerInvariant().Contains("dapple") && t.coatTextures[k] != null) { gray = t.coatTextures[k]; break; }
+                if (gray != null && gray.name.Contains("dapple")) break;
+            }
             h.coatNames = (string[])CoatNames.Clone();
             h.coatTints = (Color[])CoatTints.Clone();
             h.hairTints = (Color[])HairTints.Clone();
