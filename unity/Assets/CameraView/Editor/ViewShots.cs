@@ -19,11 +19,18 @@ namespace CameraView.EditorTools
     /// </summary>
     public static class ViewShots
     {
+        static bool sampling;
+
         public static void Shots(string scene, string dir, Action<Camera, string> render)
         {
             EditorSceneManager.OpenScene(scene, OpenSceneMode.Single);
             try { Run(dir, render); }
-            finally { EditorSceneManager.OpenScene(scene, OpenSceneMode.Single); }
+            finally
+            {
+                if (sampling && UnityEditor.AnimationMode.InAnimationMode()) UnityEditor.AnimationMode.StopAnimationMode();
+                sampling = false;
+                EditorSceneManager.OpenScene(scene, OpenSceneMode.Single);
+            }
         }
 
         static void Run(string dir, Action<Camera, string> render)
@@ -43,15 +50,22 @@ namespace CameraView.EditorTools
                     var anim = player.riderFigure.GetComponentInChildren<Animator>();
                     // Sit the rider in the saddle: editor stills play no animation, and without this the rider stood up
                     // through the horse in the stills (user, Dec 23: "the person's legs are in the horse").
-                    if (anim != null)
+                    // Animator.Update did not pose it in the editor (run 51335071385), so the seated clip is sampled
+                    // straight onto the rider in animation mode.
+                    if (anim != null && anim.runtimeAnimatorController != null)
                     {
-                        anim.Rebind();
-                        anim.SetBool("Riding", true);
-                        int sit = Animator.StringToHash("RideSit");
-                        if (anim.HasState(0, sit)) anim.Play(sit, 0, 0.5f);
-                        anim.Update(0f);
-                        anim.Update(0.4f);
-                        Debug.Log("[View] rider seated: " + (anim.HasState(0, sit) ? "RideSit" : "no RideSit state"));
+                        var clip = anim.runtimeAnimatorController.animationClips.FirstOrDefault(c => c != null && c.name.Contains("Sit"))
+                                   ?? anim.runtimeAnimatorController.animationClips.FirstOrDefault(c => c != null && c.name.Contains("Rid"));
+                        if (clip != null)
+                        {
+                            sampling = true;
+                            UnityEditor.AnimationMode.StartAnimationMode();
+                            UnityEditor.AnimationMode.BeginSampling();
+                            UnityEditor.AnimationMode.SampleAnimationClip(anim.gameObject, clip, clip.length * 0.5f);
+                            UnityEditor.AnimationMode.EndSampling();
+                        }
+                        Debug.Log("[View] rider seated with clip " + (clip != null ? clip.name : "(none found)") + " of " +
+                                  string.Join(", ", anim.runtimeAnimatorController.animationClips.Select(c => c != null ? c.name : "?")));
                     }
                 }
             }
@@ -196,6 +210,7 @@ namespace CameraView.EditorTools
             float length = flat.magnitude, speed = 4f, dt = 1f / 30f;
             int frames = Mathf.CeilToInt(length / speed / dt), hidden = 0, leafy = 0, edgy = 0;
             float worst = 0f, nearestCam = float.MaxValue;
+            string pressedBy = "-", jumpAt = "-";
             Vector3 last = Vector3.zero, focusSmooth = Vector3.zero, vel = Vector3.zero;
             for (int i = 0; i <= frames; i++)
             {
@@ -211,11 +226,14 @@ namespace CameraView.EditorTools
                 if (Canopy.Depth(cam) > 0f) leafy++;
                 if (ViewSolver.NearSolid(cam, -d.normalized, horse.transform, player != null ? player.transform : null) > 0f) edgy++;
                 if (i > 0) worst = Mathf.Max(worst, Vector3.Distance(cam, last) - speed * dt);
+                if (d.magnitude < nearestCam && Physics.SphereCast(focusSmooth, 0.3f, d.normalized, out RaycastHit what, 5.4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                    pressedBy = what.collider.name + " at frame " + i;
+                if (d.magnitude < nearestCam && i > 0 && Vector3.Distance(cam, last) - speed * dt > 1f) jumpAt = "frame " + i;
                 nearestCam = Mathf.Min(nearestCam, d.magnitude);
                 last = cam;
             }
             Debug.Log($"[View] ride {name}: {frames} frames, rider hidden {hidden}, camera in leaves {leafy}, solid edge by the lens {edgy}, " +
-                      $"biggest jump beyond the horse's own move {worst:F2} m, nearest {nearestCam:F2} m");
+                      $"biggest jump beyond the horse's own move {worst:F2} m, nearest {nearestCam:F2} m (near {pressedBy}; jump at {jumpAt})");
         }
 
         static void Ground(ref Vector3 p, float above)

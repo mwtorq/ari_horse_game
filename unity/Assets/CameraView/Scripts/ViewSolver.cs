@@ -56,7 +56,7 @@ namespace CameraView
                     float score = (1f - clear / want) * 4f        // a short view: the camera would be pushed in
                                   + (clear < shortest ? 3f : 0f)      // so close the rider would fill the screen
                                   + leaves * 2.6f                     // branches in the way
-                                  + edges * 0.9f                      // a post or wall edge right by the lens
+                                  + edges * 1.6f                      // a post or wall edge right by the lens
                                   + Mathf.Abs(dy) / 90f * 1.3f        // keep behind the rider where possible
                                   + Mathf.Abs(p - pitch) / 40f * 0.7f
                                   + (Mathf.Abs(dy - targetYaw) + Mathf.Abs(p - pitch - targetPitch)) / 120f * 0.5f; // stay put
@@ -74,6 +74,21 @@ namespace CameraView
             float pitchNow = Mathf.Clamp(pitch + pitchOff, lowestPitch, highestPitch);
             Vector3 d = Quaternion.Euler(pitchNow, yaw + yawOff, 0f) * Vector3.back;
             float clearNow = Clear(focus, d, want, ignoreA, ignoreB);
+            // Something came between all at once (a wall corner while the camera was still easing round): rather
+            // than end up in the rider's face, cut straight to the best clear spot (the barn-side ride in CI had the
+            // camera pressed to 0.2 m).
+            if (clearNow < shortest)
+            {
+                Vector3 bestDir = Quaternion.Euler(Mathf.Clamp(pitch + targetPitch, lowestPitch, highestPitch), yaw + targetYaw, 0f) * Vector3.back;
+                if (Clear(focus, bestDir, want, ignoreA, ignoreB) > shortest + 0.5f)
+                {
+                    yawOff = targetYaw;
+                    pitchOff = targetPitch;
+                    d = bestDir;
+                    clearNow = Clear(focus, d, want, ignoreA, ignoreB);
+                    dist = -1f;
+                }
+            }
             float target = Canopy.FreeDistance(focus, d, clearNow, Mathf.Min(shortest, clearNow));
             if (dist < 0f || target < dist) dist = target;                    // in at once: never through a wall
             else dist = Mathf.MoveTowards(dist, target, 2.5f * dt);           // out gently
@@ -87,16 +102,16 @@ namespace CameraView
         static readonly RaycastHit[] edgeHits = new RaycastHit[12];
 
         /// <summary>How many of three short rays from the camera into the edges of its view (ahead-left,
-        /// ahead-right, ahead-up, 1.6 m) hit something solid: a post or a wall corner there fills a side of the
+        /// ahead-right, ahead-up, 2.2 m) hit something solid: a post or a wall corner there fills a side of the
         /// frame even when the rider is in clear view (the barn-wall still, run 51287357111).</summary>
         public static float NearSolid(Vector3 cam, Vector3 ahead, Transform ignoreA, Transform ignoreB)
         {
             Vector3 side = Vector3.Cross(Vector3.up, ahead);
             side = side.sqrMagnitude > 0.001f ? side.normalized : Vector3.right;
             float n = 0f;
-            n += RayHits(cam, (ahead + side * 0.75f).normalized, 1.6f, ignoreA, ignoreB) ? 1f : 0f;
-            n += RayHits(cam, (ahead - side * 0.75f).normalized, 1.6f, ignoreA, ignoreB) ? 1f : 0f;
-            n += RayHits(cam, (ahead + Vector3.up * 0.45f).normalized, 1.6f, ignoreA, ignoreB) ? 1f : 0f;
+            n += RayHits(cam, (ahead + side * 0.75f).normalized, 2.2f, ignoreA, ignoreB) ? 1f : 0f;
+            n += RayHits(cam, (ahead - side * 0.75f).normalized, 2.2f, ignoreA, ignoreB) ? 1f : 0f;
+            n += RayHits(cam, (ahead + Vector3.up * 0.45f).normalized, 2.2f, ignoreA, ignoreB) ? 1f : 0f;
             return n;
         }
 
