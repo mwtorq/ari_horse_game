@@ -228,6 +228,10 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 
 ### Riding
 - **Controls:** one finger moves you (and steers while riding); two fingers move the camera. No on-screen stick.
+- **Hungry or thirsty horses** (in progress): can walk, trot, canter and gallop but can't sprint until fed and watered.
+- **Jump at once** (in progress): the Jump button acts on the touch, and the horse leaves the ground within a fifth of a second.
+- **Truck sound** (in progress): driving plays an engine and road sound that rises with speed, with no footsteps or hoof beats.
+- **Horses on hills** (in progress): on a steep grade a horse slows down, uphill and down, and never goes faster than a canter downhill. Its hooves stay on the ground over crests and down tundra slopes instead of floating, and each leg bends so its hoof stands on the ground under it, across a slope as well as up and down one.
 - **Camera that never looks through things** (in progress): the riding camera rises over fences, swings round building corners, drops below tree branches and comes in close in the barn, so walls, buildings, hills and leaves never block your view of the horse. The truck camera does the same. In stalls, aisles and small rooms the view widens a little so it is easy to see where to go, and on an iPad the view is never narrower than 62 degrees across.
 - **Gaits** with planted hooves: walk, trot, posting trot (the rider rises on every other beat), canter and gallop, built for each horse. **(Riding checked on device: "riding works"; rider fit: "legs and rider are better now".)**
 - **Shows start with their host** (in progress): talk to the person who runs the show, press Start, and the round begins after a 3, 2, 1 count with your horse set on the line. Championships pay double; every three game weeks a Grand Final, rotating through the four shows, pays triple. The dressage arena letters are large boards, and the one to ride to is lit.
@@ -237,11 +241,11 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - **On foot** the only fixed buttons are Menu, the three dots and Bag; the person always runs at a full push (in progress).
 - **Practice arena** (in progress): a fenced ring beside the home pasture where you put jumps and barrels up or away with two buttons; the pasture itself has no jumps. The old fence stands whole and only looks worn until you mend it.
 - **Stable all** (in progress): one button on the three-dot list sends every horse you own to its stall.
-- **Trail care** (in progress): ride past wildflowers and a "Let horse graze" button lets your horse eat them; at home, "Pack hay and water" on the three-dot list fills your bag with hay flakes and water jugs, and "Feed and water" on the same list feeds and waters your horse from the bag in the middle of a long ride.
+- **Trail care** (in progress): ride past wildflowers and a "Let horse graze" button lets your horse eat them; at home, "Pack feed and water" on the three-dot list fills your bag with up to 4 scoops of grain, 8 hay flakes and 6 water jugs (twice what it takes to fill a horse from empty), and "Feed and water" on the same list feeds and waters your horse from the bag in the middle of a long ride.
 - **Before midnight** (in progress): nothing starts that cannot finish before bedtime; the show grounds run rounds from 8 AM and close by 8 PM, and nothing runs past midnight. A show also waits while its host has gone home for the day.
 - **Riding buttons** (in progress): Dressage and its moves sit with the other riding buttons, only in real riding (never in the opening), and every button in the game uses one text size. The horse panel has its own Hide button and keeps clear of the coins, level and day line.
 - **Memory** (in progress): land you cannot see is no longer kept in memory; world pieces load as you ride toward them and are let go behind you, so the 3 GB iPad has more room.
-- **Barn hay** (in progress): the food room holds 32 bales, and the stack gets smaller bale by bale as you take hay or pack flakes for the trail; buy a hay delivery in town to fill it again. The barn cats now turn up in different spots around the barn.
+- **Barn hay** (in progress): the food room holds 32 bales, and the stack gets smaller bale by bale as you take hay or pack flakes for the trail; buy a hay delivery in town to fill it again. The barn cats get up now and then and walk along the aisle to another spot, then sit and wash again.
 - **Morning** (in progress): after waking, "Out to porch" takes you straight to the front porch.
 - **Your horse stays with you** (in progress): get off and it stands close and walks after you. The Jump button jumps at once. Standing horses carry their heads straight.
 - **Evenings by season** (in progress): summer stays bright through the afternoon, with sunset until 9 PM and full dark at 11 PM; winter days are shorter.

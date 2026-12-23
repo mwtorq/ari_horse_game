@@ -1,0 +1,153 @@
+using UnityEngine;
+
+namespace Ranch
+{
+    /// <summary>
+    /// Hooves on the ground on hills ("make the legs bend to fit the slope", Dec 23, 2026; B518). The walk and gait
+    /// clips are made on flat ground, so on a slope or across one, the uphill hooves sank into the hill and the
+    /// downhill ones hung in the air. After the animation has posed the legs, each hoof looks for the ground under it
+    /// and its leg bends (two-joint IK: the elbow or stifle end of the leg and the knee or hock) so the hoof stands
+    /// on it.
+    /// Works with both horse rigs (the Paint's BN_ bones and the Akhal-Teke's DEF- bones); added by RanchHorse.
+    /// </summary>
+    [DefaultExecutionOrder(100)]
+    public class RanchHoofIK : MonoBehaviour
+    {
+        class Leg
+        {
+            public Transform upper, mid, hoof;
+            public bool front;
+            public float delta, lenA, lenB;
+        }
+
+        RanchHorse horse;
+        Leg[] legs;
+        float weight;
+        static readonly RaycastHit[] hits = new RaycastHit[8];
+        const float MaxUp = 0.32f, MaxDown = 0.3f;
+
+        /// <summary>For the build's stills, which do not run the game loop: poses the legs once at full weight.</summary>
+        public static bool PoseNow(GameObject horseObject)
+        {
+            var ik = horseObject.GetComponent<RanchHoofIK>();
+            if (ik == null) ik = horseObject.AddComponent<RanchHoofIK>();
+            if (ik.legs == null) ik.Find();
+            if (ik.legs == null) return false;
+            ik.Solve(1f, 1f, true);
+            return true;
+        }
+
+        void Start() { Find(); }
+
+        void Find()
+        {
+            horse = GetComponent<RanchHorse>();
+            var root = horse != null && horse.model != null ? horse.model : transform;
+            var found = new System.Collections.Generic.List<Leg>();
+            foreach (var t in root.GetComponentsInChildren<Transform>(true))
+            {
+                var p = t.parent;
+                if (p == null || p.parent == null || p.parent.parent == null) continue;
+                string n = t.name, pn = p.name;
+                if (n.IndexOf("end", System.StringComparison.OrdinalIgnoreCase) >= 0) continue;
+                // The hoof: Akhal-Teke "DEF-fore_hoof.L" under the pastern; Paint "BN_L_Toe..." under Hand or Foot.
+                bool akhal = n.IndexOf("hoof", System.StringComparison.OrdinalIgnoreCase) >= 0 &&
+                             pn.IndexOf("pastern", System.StringComparison.OrdinalIgnoreCase) >= 0;
+                bool paint = n.IndexOf("Toe", System.StringComparison.Ordinal) >= 0 &&
+                             (pn.IndexOf("Hand", System.StringComparison.Ordinal) >= 0 || pn.IndexOf("Foot", System.StringComparison.Ordinal) >= 0);
+                if (!akhal && !paint) continue;
+                var mid = p.parent;
+                var leg = new Leg { hoof = t, mid = mid, upper = mid.parent };
+                leg.front = akhal ? n.IndexOf("fore", System.StringComparison.OrdinalIgnoreCase) >= 0 : pn.IndexOf("Hand", System.StringComparison.Ordinal) >= 0;
+                found.Add(leg);
+            }
+            legs = found.Count == 4 ? found.ToArray() : null;
+            if (legs == null && found.Count > 0) Debug.LogWarning($"[Ranch] hoof IK: {name} has {found.Count} legs, off");
+            if (legs != null)
+                foreach (var l in legs)
+                {
+                    l.lenA = Vector3.Distance(l.upper.position, l.mid.position);
+                    l.lenB = Vector3.Distance(l.mid.position, l.hoof.position);
+                }
+        }
+
+        void LateUpdate()
+        {
+            if (legs == null || horse == null || horse.model == null) return;
+            float dt = Time.deltaTime;
+            if (dt <= 0f) return;
+            var cam = Camera.main;
+            if (cam != null && (cam.transform.position - transform.position).sqrMagnitude > 60f * 60f) return;
+            // Full at a stand and a walk, less at speed (the hooves are mostly in the air), none in a jump or swimming.
+            float want = horse.Jumping || horse.Swimming ? 0f : Mathf.Lerp(1f, 0.45f, Mathf.InverseLerp(2f, 9f, horse.Speed));
+            weight = Mathf.MoveTowards(weight, want, dt * 3f);
+            if (weight < 0.01f) return;
+            Solve(weight, 1f - Mathf.Exp(-12f * dt), false);
+        }
+
+        void Solve(float w, float ease, bool still)
+        {
+            var model = horse != null && horse.model != null ? horse.model : transform;
+            Vector3 n = model.up, p0 = model.position;
+            foreach (var l in legs)
+            {
+                Vector3 c = l.hoof.position;
+                // Where the clip thinks the ground is under this hoof: the horse's own (tilted) ground plane.
+                float planeY = p0.y - (n.x * (c.x - p0.x) + n.z * (c.z - p0.z)) / Mathf.Max(0.2f, n.y);
+                float d = 0f;
+                if (Ground(c, out float g)) d = Mathf.Clamp(g - planeY, -MaxDown, MaxUp);
+                l.delta = still ? d : Mathf.Lerp(l.delta, d, ease);
+            }
+            foreach (var l in legs)
+            {
+                float d = Mathf.Clamp(l.delta, -MaxDown, MaxUp) * w;
+                if (Mathf.Abs(d) < 0.004f) continue;
+                Quaternion keep = l.hoof.rotation;
+                Reach(l, l.hoof.position + Vector3.up * d);
+                l.hoof.rotation = keep;
+            }
+        }
+
+        bool Ground(Vector3 at, out float y)
+        {
+            y = 0f;
+            int k = Physics.RaycastNonAlloc(at + Vector3.up * 0.6f, Vector3.down, hits, 1.4f, ~0, QueryTriggerInteraction.Ignore);
+            float best = float.MaxValue;
+            for (int i = 0; i < k; i++)
+            {
+                if (hits[i].collider == null || hits[i].collider.transform.IsChildOf(transform)) continue;
+                if (hits[i].distance < best) { best = hits[i].distance; y = hits[i].point.y; }
+            }
+            return best < float.MaxValue;
+        }
+
+        /// <summary>Two-joint IK in world space: turns upper and mid so the hoof reaches target, keeping the bend
+        /// in the leg's own plane (front knees bend with the cannon going back, hind hocks with it going forward).</summary>
+        void Reach(Leg l, Vector3 t)
+        {
+            Vector3 a = l.upper.position, b = l.mid.position, c = l.hoof.position;
+            float lab = l.lenA, lcb = l.lenB;
+            float lat = Mathf.Clamp((t - a).magnitude, 0.05f, lab + lcb - 0.002f);
+            Vector3 ca = (c - a).normalized, ba = (b - a).normalized, ab = (a - b).normalized, cb = (c - b).normalized, ta = (t - a).normalized;
+            float ac_ab_0 = Mathf.Acos(Mathf.Clamp(Vector3.Dot(ca, ba), -1f, 1f));
+            float ba_bc_0 = Mathf.Acos(Mathf.Clamp(Vector3.Dot(ab, cb), -1f, 1f));
+            float ac_at_0 = Mathf.Acos(Mathf.Clamp(Vector3.Dot(ca, ta), -1f, 1f));
+            float ac_ab_1 = Mathf.Acos(Mathf.Clamp((lcb * lcb - lab * lab - lat * lat) / (-2f * lab * lat), -1f, 1f));
+            float ba_bc_1 = Mathf.Acos(Mathf.Clamp((lat * lat - lab * lab - lcb * lcb) / (-2f * lab * lcb), -1f, 1f));
+            Vector3 axis0 = Vector3.Cross(c - a, b - a);
+            if (axis0.sqrMagnitude < 1e-6f)
+            {
+                // A straight leg: bend the way a horse's does (the joint goes forward in front, back behind).
+                Vector3 hint = l.front ? transform.forward : -transform.forward;
+                axis0 = Vector3.Cross(c - a, hint);
+            }
+            axis0.Normalize();
+            Vector3 axis1 = Vector3.Cross(c - a, t - a);
+            Quaternion r0 = Quaternion.AngleAxis((ac_ab_1 - ac_ab_0) * Mathf.Rad2Deg, axis0);
+            Quaternion r1 = Quaternion.AngleAxis((ba_bc_1 - ba_bc_0) * Mathf.Rad2Deg, axis0);
+            Quaternion r2 = axis1.sqrMagnitude < 1e-8f ? Quaternion.identity : Quaternion.AngleAxis(ac_at_0 * Mathf.Rad2Deg, axis1.normalized);
+            l.mid.rotation = r1 * l.mid.rotation;
+            l.upper.rotation = r2 * r0 * l.upper.rotation;
+        }
+    }
+}

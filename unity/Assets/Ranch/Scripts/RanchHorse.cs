@@ -211,7 +211,7 @@ namespace Ranch
         Vector3 safeSpot;
         float safeAt;
         float eatUntil;
-        float heading, steer, fallSpeed, lean, pitchTilt;
+        float heading, steer, fallSpeed, lean, pitchTilt, groundedAt;
         int shownGait = 1;
         float wetUntil, sipAt;
         bool seaDrinking;
@@ -273,7 +273,7 @@ namespace Ranch
         bool Jump(bool asked)
         {
             JumpNote = null;
-            if (Jumping || animator == null || !body.isGrounded) return false;
+            if (Jumping || animator == null || (!body.isGrounded && Time.time - groundedAt > 0.3f)) return false;
             // The Jump button jumps at once (user, Dec 22, 2026; B469): from any pace, the horse springs forward
             // into the jump and carries on at a canter. Only the horse's own jumps still need a trot or more.
             if (Speed < gaitSpeeds[2] * 0.8f)
@@ -298,7 +298,7 @@ namespace Ranch
             jumpRate = jumpPace / Mathf.Max(0.1f, jumpClipSpeed);
             jumpClock = jumpStart;
             animator.SetFloat(JumpRateId, jumpRate);
-            animator.CrossFadeInFixedTime("Jump", 0.12f, 0, jumpStart);
+            animator.CrossFadeInFixedTime("Jump", 0.06f, 0, jumpStart);
             foreach (var rail in rails) if (rail != null) Physics.IgnoreCollision(body, rail, true);
             return true;
         }
@@ -396,6 +396,10 @@ namespace Ranch
 
         void Start()
         {
+            if (GetComponent<RanchHoofIK>() == null) gameObject.AddComponent<RanchHoofIK>();     // hooves on hills (B518)
+            // "Jump is still delayed" (user, Dec 23, 2026; B621): the clips gather for up to 0.58 s before the
+            // forelegs leave the ground. Start no more than 0.2 s before takeoff, so the horse is in the air at once.
+            jumpStart = Mathf.Max(jumpStart, jumpTakeoff - 0.2f);
             body = GetComponent<CharacterController>();
             body.minMoveDistance = 0f;   // the default drops moves under a millimeter, which is every first step
             animator = GetComponentInChildren<Animator>();
@@ -475,7 +479,11 @@ namespace Ranch
         }
 
         /// <summary>Top gait right now: a hungry or thirsty horse will canter but not gallop.</summary>
-        public int MaxGait => Needs != null && !Needs.Fit ? gaitSpeeds.Length - 2 : gaitSpeeds.Length - 1;
+        // "If hungry or thirsty, just can't sprint" (user, Dec 23, 2026; B620): every gait up to the gallop works
+        // whatever the horse's needs; only the sprint needs a fed and watered horse.
+        public int MaxGait => gaitSpeeds.Length - 1;
+        /// <summary>False while the horse is too hungry or thirsty to sprint.</summary>
+        public bool CanSprint => Needs == null || Needs.Fit;
 
         public void StepGait(int delta)
         {
@@ -530,7 +538,7 @@ namespace Ranch
         public bool Sprint(bool on)
         {
             if (!on) { Sprinting = false; return true; }
-            if (!Ridden || Swimming || Stamina < 0.2f || MaxGait < gaitSpeeds.Length - 1) return false;
+            if (!Ridden || Swimming || Stamina < 0.2f || !CanSprint) return false;
             Gait = MaxGait;
             Sprinting = true;
             return true;
@@ -564,6 +572,7 @@ namespace Ranch
             }
 
             // Speed eases toward the gait; horses pick up pace slower than they pull up.
+            if (body.isGrounded) groundedAt = Time.time;
             UpdateJump(dt);
             float want = Jumping ? jumpPace : gaitSpeeds[Gait];
             if (Needs != null && Tamed && Gait >= 3 && !Jumping)
@@ -572,7 +581,7 @@ namespace Ranch
                 if (Ridden && Gait == gaitSpeeds.Length - 1) Needs.TrainSpeed(dt * 0.0003f);      // about ten minutes of gallop for two points
             }
             // Sprint: faster than a gallop while the energy lasts; then the horse drops back by itself.
-            if (Sprinting && (!Ridden || Swimming || noSprint || Gait < gaitSpeeds.Length - 1)) Sprinting = false;
+            if (Sprinting && (!Ridden || Swimming || noSprint || !CanSprint || Gait < gaitSpeeds.Length - 1)) Sprinting = false;
             if (Sprinting)
             {
                 if (!Jumping) want *= SprintPace;
@@ -606,6 +615,14 @@ namespace Ranch
             body.slopeLimit = Time.time < wetUntil ? 80f : 45f;
             if (!Jumping) want = Swimming ? Mathf.Min(want, RanchWater.SwimSpeed) : want * RanchWater.Slow(sea);
             if (paceOverride >= 0f && Ridden && !Jumping && !Swimming) want = paceOverride;
+            // Hills (B518, "did we fix the horse walking on/down hills/tundra?"): a horse slows on a steep grade, up or
+            // down, and picks its way down at no more than a canter. pitchTilt is the body's slope, negative uphill.
+            if (!Jumping && !Swimming && Mathf.Abs(pitchTilt) > 10f)
+            {
+                float grade = Mathf.Abs(pitchTilt);
+                want *= Mathf.Lerp(1f, pitchTilt > 0f ? 0.6f : 0.72f, Mathf.InverseLerp(10f, 26f, grade));
+                if (pitchTilt > 14f && gaitSpeeds.Length > 3) want = Mathf.Min(want, gaitSpeeds[3]);
+            }
             if (route != null && routePace >= 0f && !Jumping) want = Mathf.Min(want, routePace);      // the short walk through a stall turn
             float rate = want > Speed ? 2.6f : 4.2f;
             if (!Ridden && Time.time >= fleeUntil) rate = want > Speed ? 1.1f : 1.6f;          // a loose horse eases off and on
@@ -660,6 +677,9 @@ namespace Ranch
             }
             Vector3 before = transform.position;
             body.Move(fwd * step + Vector3.up * fallSpeed * dt);
+            // Over a crest or down a steep grade the controller can lose the ground for a few frames and drift down
+            // through the air (the floating look on tundra hills). Within 0.6 m, set the hooves straight back down.
+            if (!body.isGrounded && !Jumping && !Swimming && fallSpeed <= 0f && SnapToGround(0.6f)) fallSpeed = -2f;
             Vector3 moved = transform.position - before;
             moved.y = 0f;
             float real = moved.magnitude / dt;
@@ -826,6 +846,26 @@ namespace Ranch
             float each = neckBend / neck.Length;
             // From the withers outward, so each joint adds its share on top of the one before.
             for (int i = neck.Length - 1; i >= 0; i--) neck[i].Rotate(up, each, Space.World);
+        }
+
+        static readonly RaycastHit[] snapHits = new RaycastHit[8];
+
+        /// <summary>Moves the horse down onto the ground when it is no more than reach meters below the hooves.</summary>
+        bool SnapToGround(float reach)
+        {
+            Vector3 from = transform.position + Vector3.up * 0.4f;
+            int n = Physics.RaycastNonAlloc(from, Vector3.down, snapHits, reach + 0.4f, layerMask, QueryTriggerInteraction.Ignore);
+            float best = float.MaxValue;
+            for (int i = 0; i < n; i++)
+            {
+                if (snapHits[i].collider == null || snapHits[i].collider.transform.IsChildOf(transform)) continue;
+                if (snapHits[i].distance < best) best = snapHits[i].distance;
+            }
+            if (best == float.MaxValue) return false;
+            float drop = best - 0.4f;
+            if (drop < 0.02f || drop > reach) return false;
+            body.Move(Vector3.down * (drop + 0.01f));
+            return true;
         }
 
         void TiltToGround(float dt)
