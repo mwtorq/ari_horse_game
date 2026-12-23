@@ -522,6 +522,9 @@ namespace Ranch
         /// <summary>Shown in place of the gait name while a dressage move or collected gait is held ("Piaffe").</summary>
         [System.NonSerialized] public string styleName;
         public const float SprintPace = 1.3f, SprintSeconds = 12f;
+        /// <summary>How much longer a sprint lasts than normal: 1.33 during a race lap or barrel round (user, Dec 22,
+        /// 2026: "when racing, sprint needs to last longer than normal", "33% longer"; B482). Set by RanchRace.</summary>
+        public static float SprintLast = 1f;
 
         /// <summary>Flat out, or back to a gallop. Needs a fit horse with some energy left; goes straight up to a gallop.</summary>
         public bool Sprint(bool on)
@@ -573,7 +576,7 @@ namespace Ranch
             if (Sprinting)
             {
                 if (!Jumping) want *= SprintPace;
-                Stamina = Mathf.Max(0f, Stamina - dt / (SprintSeconds * Mathf.Max(0.5f, staminaFactor)));
+                Stamina = Mathf.Max(0f, Stamina - dt / (SprintSeconds * SprintLast * Mathf.Max(0.5f, staminaFactor)));
                 if (Stamina <= 0f) Sprinting = false;
             }
             else
