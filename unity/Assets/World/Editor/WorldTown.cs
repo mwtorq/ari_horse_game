@@ -22,7 +22,7 @@ namespace World.EditorTools
         const string Tex = Art + "/Textures/Town/";
         const string RanchTex = "Assets/Ranch/Art/Textures/";
         const string RanchPrefabs = "Assets/Ranch/Generated/Prefabs/";
-        const int SignCols = 4, SignRows = 16;
+        const int SignCols = 4, SignRows = 20;
 
         [Serializable] class Prop { public string m; public float x, y, z, r; public float[] s; public int col; public int c; }
         [Serializable] class Shop { public string name; public float x, y, z, face; }
@@ -69,6 +69,7 @@ namespace World.EditorTools
             { "t_wood", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", Color.white) },
             { "t_wood_old", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.78f, 0.76f, 0.74f)) },
             { "t_white", new Spec(null, null, C(0.90f, 0.90f, 0.88f), 0.12f) },
+            { "t_snow", new Spec(null, null, C(0.93f, 0.95f, 0.98f), 0.3f) },
             { "t_corr", new Spec(RanchTex + "corrugated_iron_diff.jpg", RanchTex + "corrugated_iron_nor.jpg", Color.white, 0.35f, 0.6f) },
             { "t_glass", new Spec(null, null, C(0.07f, 0.09f, 0.11f), 0.86f) },
             { "t_iron", new Spec(null, null, C(0.10f, 0.10f, 0.11f), 0.4f, 0.7f) },
@@ -400,7 +401,7 @@ namespace World.EditorTools
             return prefab;
         }
 
-        /// <summary>Sign faces share one atlas of 4 x 16 cells; each sign gets a mesh copy whose text faces map to its cell.</summary>
+        /// <summary>Sign faces share one atlas of 4 x 20 cells; each sign gets a mesh copy whose text faces map to its cell.</summary>
         static void ApplySign(GameObject inst, int cell)
         {
             foreach (var mf in inst.GetComponentsInChildren<MeshFilter>(true))
