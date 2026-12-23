@@ -117,7 +117,7 @@ namespace People.EditorTools
         [Serializable] class LandmarkFile { public Landmark[] landmarks; }
         const string PropsFile = "Assets/World/Data/props.json";
 
-        /// <summary>The resized city (B646): a worker or two outside every landmark's door, and pedestrians on the
+        /// <summary>The resized city (B652): a worker or two outside every landmark's door, and pedestrians on the
         /// block sidewalks. Only once props.json lists "landmarks" (the world thread's 6x city), so the old small city
         /// never gets them. City layout from the world thread: a 74 m block grid centred on place "city", the
         /// sidewalk ~30 m from each block centre, streets halfway between blocks; the city is the box x -950..+990,
@@ -183,7 +183,7 @@ namespace People.EditorTools
         {
             string Kind(string p) => p.Contains("Wood_Male") ? null : p.Contains("_Child_") ? "child"
                 : p.Contains("Female") ? "woman" : p.Contains("Male") ? "man" : null;
-            // Every background body that was built, not only those the spots name (B646: 35 more bodies).
+            // Every background body that was built, not only those the spots name (B652: 35 more bodies).
             var bodies = new Dictionary<string, List<string>>();
             foreach (var f in Directory.GetFiles(PeopleBuilder.PrefabDir, "Background_*.prefab"))
             {
