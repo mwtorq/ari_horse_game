@@ -345,7 +345,7 @@ namespace Rider
                 int id = smr.GetInstanceID();
                 if (!hairOriginal.TryGetValue(id, out var orig) || orig == null) { orig = smr.sharedMesh; hairOriginal[id] = orig; }
                 if (orig == null) continue;
-                if (string.IsNullOrEmpty(kind)) { if (smr.sharedMesh != orig) smr.sharedMesh = orig; continue; }
+                if (string.IsNullOrEmpty(kind)) { if (smr.sharedMesh != orig) { smr.sharedMesh = orig; Refresh(smr); } continue; }
                 string key = HairKey(orig.name, tag, kind);
                 if (!hairSquashed.TryGetValue(key, out var m) || m == null)
                 {
@@ -354,8 +354,17 @@ namespace Rider
                     if (m == null) m = orig;                 // nothing baked: the hair stays as it is
                     hairSquashed[key] = m;
                 }
-                if (smr.sharedMesh != m) smr.sharedMesh = m;
+                if (smr.sharedMesh != m) { smr.sharedMesh = m; Refresh(smr); }
             }
+        }
+
+        /// <summary>Outside play mode (the CI stills) a shown skinned renderer keeps drawing its old skinned mesh
+        /// after a mesh swap; switching it off and on makes it skin the new one. In the game it skins every frame.</summary>
+        static void Refresh(SkinnedMeshRenderer smr)
+        {
+            if (Application.isPlaying || !smr.gameObject.activeSelf) return;
+            smr.gameObject.SetActive(false);
+            smr.gameObject.SetActive(true);
         }
 
         static bool FindHead(GameObject rider, out SkinnedMeshRenderer skin, out int headIndex)
