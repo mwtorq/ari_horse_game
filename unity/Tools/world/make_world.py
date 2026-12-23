@@ -165,6 +165,11 @@ TOWNS = [("town_pine", "Pine Hollow", 12, 2, 1, [("Shop_Hank", "Hank's General S
          ("town_dry", "Dry Wells", 15, 2, -1, [("Shop_Earl", "Earl's General Store")]),
          ("town_bluebell", "Bluebell", 12, 4, -1, [("Shop_Lou", "Lou's General Store"), ("Shop_Pearl", "Pearl's Cafe")])]
 TOWN_IN = {}
+# Each small town's middle is different (user: "Not all towns should have square/fountain", "Random other features
+# instead"): a cobbled square with a fountain, a village green under a big shade tree, a windmill watering stop,
+# a bare dirt crossroads with hay and barrels, and a flower garden.
+TOWN_CENTRE = {"town_pine": "square", "town_copper": "green", "town_maple": "windmill", "town_dry": "crossroads",
+               "town_bluebell": "garden"}
 for key_, name_, ri_, pi_, side_, shops_ in TOWNS:
     pts_ = ROADS[ri_]["pts"]
     a_, b_ = pts_[pi_ - 1], pts_[pi_ + 1]
@@ -605,6 +610,27 @@ for fx_, fz_, hw_, hd_ in town_footprints():                         # bare eart
                      (1 - smoothstep(hd_ + 0.5, hd_ + 2.0, np.abs(lz_ - fz_)))) * 12.0
 W[L["meadow"]] += inside * 1.5                                                                   # mown yards and gardens
 W[L["grass"]] *= 1 - inside * 0.5
+# Small towns (B523 follow-up): no grass through the cobbled square or the paved street in, nor indoors.
+for key_, *_rest in TOWNS:
+    V = P[key_]
+    in_ = math.atan2(TOWN_IN[key_][1] - V[1], TOWN_IN[key_][0] - V[0])
+    tx_, tz_ = X - V[0], Z - V[1]
+    near_ = (np.abs(tx_) < 70) & (np.abs(tz_) < 70)
+    centre_ = TOWN_CENTRE[key_]
+    bare_ = np.zeros_like(tx_)
+    if centre_ in ("square", "crossroads"):                                    # cobbles (14.7 m) or bare dirt
+        bare_ = 1 - smoothstep(16.0 if centre_ == "square" else 12.0, 17.8 if centre_ == "square" else 14.0, np.hypot(tx_, tz_))
+    if centre_ == "square":                                                    # the paved street in
+        al_ = tx_ * math.cos(in_) + tz_ * math.sin(in_)
+        ac_ = np.abs(-tx_ * math.sin(in_) + tz_ * math.cos(in_))
+        bare_ = np.maximum(bare_, (1 - smoothstep(6.8, 8.0, ac_)) * (al_ > 10) * (1 - smoothstep(52.0, 56.0, al_)))
+    for k_ in range(1, 8):                                                     # under each building
+        th_ = in_ + 2 * math.pi * k_ / 8
+        bare_ = np.maximum(bare_, 1 - smoothstep(7.5, 9.0, np.hypot(tx_ - 31 * math.cos(th_), tz_ - 31 * math.sin(th_))))
+    bare_ *= near_
+    W[L["path"]] += bare_ * 12.0
+    for k2_ in ("grass", "meadow", "forest"):
+        W[L[k2_]] *= 1 - 0.95 * bare_
 # Show grounds: sand arenas; racetrack: a dirt oval with a grass infield.
 def rect(c, hx, hz, soft=1.5):
     return (1 - smoothstep(hx - soft, hx + soft, np.abs(X - c[0]))) * (1 - smoothstep(hz - soft, hz + soft, np.abs(Z - c[1])))
@@ -725,6 +751,25 @@ for tx_, tz_ in TOWN_STREET_TREES:
     trees.append((P["town"][0] + tx_, P["town"][1] + tz_, PI["TreeB"], 0.62, yt.uniform(0, 360)))
 for tx_, tz_ in CITY_STREET_TREES:
     trees.append((tx_, tz_, PI["TreeA"], 0.55, yt.uniform(0, 360)))
+# Small towns (B523 follow-up): shade trees in the gaps between the buildings round each square, one near the
+# square's ring and one farther back, leaving the paved way in clear.
+for key_, *_rest in TOWNS:
+    V = P[key_]
+    in_ = math.atan2(TOWN_IN[key_][1] - V[1], TOWN_IN[key_][0] - V[0])
+    if TOWN_CENTRE[key_] == "green":                                         # one big old shade tree on the green
+        trees.append((V[0], V[1], PI["TreeA"], 1.35, yt.uniform(0, 360)))
+    elif TOWN_CENTRE[key_] == "garden":                                      # a young tree in the middle of the beds
+        trees.append((V[0], V[1], PI["TreeB"], 0.6, yt.uniform(0, 360)))
+    for k_ in range(8):
+        th_ = in_ + 2 * math.pi * (k_ + 0.5) / 8
+        for rr_ in (36.0, 48.0):
+            if (k_ in (0, 7)) and rr_ > 40:              # beside the street in: only the inner ones
+                continue
+            r_ = rr_ + yt.uniform(-2.0, 2.0)
+            th2_ = th_ + yt.uniform(-0.05, 0.05)
+            trees.append((V[0] + r_ * math.cos(th2_), V[1] + r_ * math.sin(th2_),
+                          [PI["TreeA"], PI["TreeB"], PI["TreeC"]][int(yt.integers(0, 3))], yt.uniform(0.7, 0.95),
+                          yt.uniform(0, 360)))
 trees = np.array(trees, np.float32)
 print("trees", len(trees), {p: int((trees[:, 2] == i).sum()) for i, p in enumerate(PROTOS)})
 
@@ -773,6 +818,19 @@ def cell(text):
     if text not in sign_texts:
         sign_texts.append(text)
     return sign_texts.index(text)
+
+# Where each shop's keeper stands (shop interiors thread, B603): shop_rooms.json gives a spot per model in Unity
+# local x, z; shops it doesn't list keep (0, -3.45), just behind the counter.
+try:
+    with open(os.path.join(OUT, "shop_rooms.json")) as f_:
+        SHOP_KEEP = {r_["m"]: tuple(r_["keeper"]) for r_ in json.load(f_).get("shops", []) if "keeper" in r_}
+except (OSError, ValueError, KeyError):
+    SHOP_KEEP = {}
+
+
+def keeper_spot(model):
+    return SHOP_KEEP.get(model, (0.0, -3.45))
+
 
 def local(c, yaw, lx, lz):
     """Point at (lx, lz) in a frame at c whose +Z faces yaw."""
@@ -1030,7 +1088,7 @@ for dx_, side in ((-41.0, 1), (-19.5 - 3.0, -1), (39.0, -1), (62.0, 1), (-63.0, 
     put("StormDrain", C[0] + dx_, C[1] + side * 3.2, r=0.0, col=0, y=road_y + 0.004)
 for px_, pz_, pr_ in ((-49.0, -1.2, 20.0), (34.0, 1.0, -70.0), (58.0, -0.6, 140.0), (0.8, -45.0, 80.0), (-0.5, 51.0, 10.0)):
     put("AsphaltPatch", C[0] + px_, C[1] + pz_, r=pr_, col=0, y=road_y + 0.003)
-for lx, side in ((-29.8, 1), (20.2, 1), (-20.2, -1), (29.8, -1)):
+for lx, side in ((-30.9, 1), (19.1, 1), (-19.1, -1), (30.9, -1)):  # clear of the wider shop porches (B603)
     put("Barrel", C[0] + lx, C[1] + side * 6.6, r=float(rng_t.uniform(0, 360)), col=1, y=base_y)
 # Where the people stand (B158): each shopkeeper at their shop door, background people around the plaza.
 KEEPERS = {"Frank": "Townsfolk_Frank", "Rosa": "Townsfolk_Rosa", "Juan": "Townsfolk_Juan", "Mary": "Townsfolk_Mary",
@@ -1038,7 +1096,7 @@ KEEPERS = {"Frank": "Townsfolk_Frank", "Rosa": "Townsfolk_Rosa", "Juan": "Townsf
 people = []
 for sd in shop_doors:
     first = sd["name"].split("'")[0]
-    px, pz = local((sd["cx"], sd["cz"]), sd["face"], 0.0, -3.45)       # inside, behind the counter, facing the door
+    px, pz = local((sd["cx"], sd["cz"]), sd["face"], *keeper_spot("Shop_" + first))  # behind the counter, facing the door
     people.append({"name": KEEPERS[first], "x": round(px, 2), "z": round(pz, 2), "y": round(base_y + 0.2, 2), "face": sd["face"]})
 for sd in shop_doors:
     del sd["cx"], sd["cz"]
@@ -1189,7 +1247,7 @@ def store(model, name, x, z, face, y, key):
     put("ShopSignBig", sx_, sz_, r=face, col=0, y=y + 4.78, cell=cell(name))
     dx_, dz_ = local((x, z), face, 0.0, 6.5)
     shop_doors.append({"name": name, "x": round(dx_, 2), "z": round(dz_, 2), "y": round(y, 2), "face": round(face, 1)})
-    kx_, kz_ = local((x, z), face, 0.0, -3.45)
+    kx_, kz_ = local((x, z), face, *keeper_spot(model))
     keepers.append((key, kx_, kz_, face))
 for key_, vname_, came_, homes_, shop_, sname_ in [
         ("village_winter", "Winter Village", (2150, -1900), ["WinterHouse1", "WinterHouse2"], "Shop_Greta", "Greta's General Store"),
@@ -1253,16 +1311,65 @@ for key_, vname_, _ri, _pi, _sd, shops_ in TOWNS:
                     put("PicketFence", a_[0] + ux_ * t_, a_[1] + uz_ * t_, r=yaw_to(ux_, uz_) - 90.0, s=[L_ / n_ / 2.4, 1, 1], col=1, y=vy_)
             gx_, gz_ = local((x_, z_), face_, 0.0, -10.2)
             put("GardenBed", gx_, gz_, r=face_ + 90, col=1, y=vy_)
-    for k_ in range(4):
-        th_ = in_ + math.pi / 4 + math.pi / 2 * k_
-        put("StreetLamp", V[0] + 11 * math.cos(th_), V[1] + 11 * math.sin(th_), r=math.degrees(-th_) + 90, col=1, y=vy_ + 0.02)
-    put("WaterTrough", V[0] + 2.5 * math.cos(in_ + math.pi / 2), V[1] + 2.5 * math.sin(in_ + math.pi / 2),
-        r=math.degrees(-in_), col=1, y=vy_)
-    bx_, bz_ = V[0] + 7.0 * math.cos(in_ + math.pi), V[1] + 7.0 * math.sin(in_ + math.pi)
-    put("Bench", bx_, bz_, r=yaw_to(math.cos(in_), math.sin(in_)), col=1, y=vy_)
-    put("TrashCan", bx_ + 1.6 * math.cos(in_ + math.pi / 2), bz_ + 1.6 * math.sin(in_ + math.pi / 2), col=1, y=vy_)
-    for lx_, lz_ in ((-1.2, 0.6), (0.9, -0.9)):
-        put("Barrel", V[0] + lx_ - 2.5 * math.cos(in_ + math.pi / 2), V[1] + lz_ - 2.5 * math.sin(in_ + math.pi / 2), col=1, y=vy_)
+    centre_ = TOWN_CENTRE[key_]
+    print("small town %s centre %s camera (%.1f, %.1f) -> (%.1f, %.1f)" % (key_, centre_, V[0] + 30 * math.cos(in_ + 0.25),
+          V[1] + 30 * math.sin(in_ + 0.25), V[0], V[1]))
+    def at_(rr_, th_):
+        return V[0] + rr_ * math.cos(in_ + th_), V[1] + rr_ * math.sin(in_ + th_)
+    up_ = 0.16 if centre_ == "square" else 0.0
+    if centre_ == "square":
+        # a cobbled square with a small fountain, and a paved street from the square out to the road (B523 follow-up)
+        put("PlazaCobble", V[0], V[1], s=[0.8, 1.0, 0.8], col=0, y=vy_ + 0.16)
+        put("Fountain", V[0], V[1], s=0.6, col=2, y=vy_ + 0.16)
+        for rr_ in (20.0, 30.0, 40.0):
+            put("TownStreetB", *at_(rr_, 0.0), r=-math.degrees(in_), col=2, y=vy_)
+        put("TownStreetEndB", *at_(49.5, 0.0), r=-math.degrees(in_), col=2, y=vy_)
+    elif centre_ == "green":
+        # a village green: benches round a big shade tree, inside a low split-rail fence open toward the road
+        for k_ in range(4):
+            th_ = math.pi / 4 + math.pi / 2 * k_
+            put("Bench", *at_(6.5, th_), r=math.degrees(-(in_ + th_)) - 90, col=1, y=vy_)
+        corners_ = [at_(13.0, math.pi / 4 + math.pi / 2 * k_) for k_ in range(4)]
+        for k_ in range(4):
+            fence_line(corners_[k_], corners_[(k_ + 1) % 4], gap=(5.5, 12.9) if k_ == 3 else None)
+    elif centre_ == "windmill":
+        # a watering stop: a windmill pumping into two troughs, with hitch rails and a hay stack
+        put("Windmill", *at_(0.0, 0.0), r=math.degrees(-in_) + 30, s=0.7, col=1, y=vy_)
+        for th_ in (math.pi / 2, -math.pi / 2):
+            put("WaterTrough", *at_(5.5, th_), r=math.degrees(-in_), col=1, y=vy_)
+            put("HitchRail", *at_(9.0, th_), r=math.degrees(-in_), col=1, y=vy_)
+        put("HayStack", *at_(7.0, math.pi), r=float(rng_st.uniform(0, 360)), col=1, y=vy_)
+    elif centre_ == "crossroads":
+        # a bare dirt crossroads: hay, barrels, a trough and rails for tying up, and an old cart track feel
+        put("HayStack", *at_(5.0, 2.4), r=float(rng_st.uniform(0, 360)), col=1, y=vy_)
+        put("HayStack", *at_(6.2, 2.9), r=float(rng_st.uniform(0, 360)), s=0.8, col=1, y=vy_)
+        put("WaterTrough", *at_(4.5, -1.2), r=math.degrees(-in_) + 70, col=1, y=vy_)
+        for k_ in range(2):
+            put("HitchRail", *at_(8.0, -0.4 - 1.6 * k_), r=math.degrees(-(in_ - 0.4 - 1.6 * k_)) + 90, col=1, y=vy_)
+    else:
+        # a flower garden: beds in a ring round a young tree, planters and benches
+        for k_ in range(6):
+            th_ = math.pi / 6 + math.pi / 3 * k_
+            put("GardenBed", *at_(6.0, th_), r=math.degrees(-(in_ + th_)), col=1, y=vy_)
+        for k_ in range(3):
+            th_ = math.pi / 3 + 2 * math.pi / 3 * k_
+            put("Bench", *at_(10.0, th_), r=math.degrees(-(in_ + th_)) - 90, col=1, y=vy_)
+            put("Planter", *at_(10.0, th_ + 0.35), r=math.degrees(-(in_ + th_)), col=1, y=vy_)
+    if centre_ in ("square", "garden", "green"):
+        for k_ in range(4):
+            th_ = in_ + math.pi / 4 + math.pi / 2 * k_
+            put("StreetLamp", V[0] + 11 * math.cos(th_), V[1] + 11 * math.sin(th_), r=math.degrees(-th_) + 90, col=1, y=vy_ + up_ + 0.02)
+    if centre_ in ("square", "green"):
+        put("WaterTrough", *at_(9.5, math.pi / 2), r=math.degrees(-in_), col=1, y=vy_ + up_)
+    if centre_ in ("square", "windmill"):
+        bx_, bz_ = V[0] + 7.0 * math.cos(in_ + math.pi), V[1] + 7.0 * math.sin(in_ + math.pi)
+        if centre_ == "windmill":
+            bx_, bz_ = at_(11.0, math.pi)
+        put("Bench", bx_, bz_, r=yaw_to(math.cos(in_), math.sin(in_)), col=1, y=vy_ + up_)
+        put("TrashCan", bx_ + 1.6 * math.cos(in_ + math.pi / 2), bz_ + 1.6 * math.sin(in_ + math.pi / 2), col=1, y=vy_ + up_)
+    if centre_ in ("square", "crossroads"):
+        for lx_, lz_ in ((-1.2, 0.6), (0.9, -0.9), (0.2, 1.4)):
+            put("Barrel", V[0] + lx_ - 10.0 * math.cos(in_ + math.pi / 2), V[1] + lz_ - 10.0 * math.sin(in_ + math.pi / 2), col=1, y=vy_ + up_)
     ex_, ez_ = V[0] + 44 * math.cos(in_ + 0.16), V[1] + 44 * math.sin(in_ + 0.16)
     put("FarmSign", ex_, ez_, r=yaw_to(math.cos(in_), math.sin(in_)), col=1, cell=cell(vname_))
     sx_, sz_ = came_[0] + 6.0 * math.cos(in_ + 2.4), came_[1] + 6.0 * math.sin(in_ + 2.4)

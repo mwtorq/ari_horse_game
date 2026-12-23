@@ -159,9 +159,9 @@ namespace Opening
             ambEq = RenderSettings.ambientEquatorColor; ambGround = RenderSettings.ambientGroundColor;
             reflInt = RenderSettings.reflectionIntensity; fog = RenderSettings.fog;
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.30f, 0.30f, 0.36f);
-            RenderSettings.ambientEquatorColor = new Color(0.25f, 0.22f, 0.21f);
-            RenderSettings.ambientGroundColor = new Color(0.13f, 0.11f, 0.09f);
+            RenderSettings.ambientSkyColor = new Color(0.35f, 0.35f, 0.42f);   // a touch more room fill: the wide shot read too dark (Dec 23)
+            RenderSettings.ambientEquatorColor = new Color(0.30f, 0.265f, 0.25f);
+            RenderSettings.ambientGroundColor = new Color(0.155f, 0.13f, 0.105f);
             RenderSettings.reflectionIntensity = 0.18f;
             RenderSettings.fog = false;
 

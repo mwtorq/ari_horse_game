@@ -21,6 +21,7 @@ while the style is on. Sources are the project's own textures (licenses as liste
 
 Run from unity/:  python3 -I Tools/style/paint_textures.py Assets Assets/Style/Resources/Style/Tex
 """
+import math
 import os
 import sys
 import numpy as np
@@ -33,7 +34,7 @@ SIZE = 1024
 # Lifted (second pass): bare ground past the reach of the drawn blades was much darker than the blades.
 GRASS_TONE = (1.04, 1.29, 1.20)
 # Paths and sand are made lighter and warmer: a clean sandy track instead of dark brown dirt.
-PATH_TONE = (1.20, 1.08, 0.98)
+PATH_TONE = (1.02, 0.90, 0.72)       # a sandy path that stays clearly sand-colored in full sun (was near white on a device)
 SAND_TONE = (0.97, 0.90, 0.76)
 # Rock leans a warm lilac, like the painted cliffs of the reference games, instead of gray-olive.
 ROCK_TONE = (1.10, 0.98, 1.10)
@@ -221,6 +222,11 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
         w = g[..., None] + (w - g[..., None]) * 0.25
         w = w * np.array([1.06, 1.0, 0.96], np.float32)
         rgb = Image.fromarray(np.clip(w, 0, 255).astype(np.uint8), "RGB")
+    if "asphalt" in name or "city_concrete" in name or "city_pave" in name:
+        # city ground: an even painted surface, cracks and stains kept only as a hint
+        w = np.asarray(rgb, np.float32)
+        paint = np.median(w.reshape(-1, 3), axis=0)
+        rgb = Image.fromarray(np.clip(paint + (w - paint) * 0.45, 0, 255).astype(np.uint8), "RGB")
     if "rock" in name:
         # Rocks as the reference games paint them: a few broad flat planes in soft pink-lilac stone colors with
         # crisp borders, light planes and shade planes, and only a hint of the photo's cracks.
@@ -246,6 +252,8 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
     target = np.clip(mean_before * np.array(tone, np.float32), 0, 1)
     if "bark" in name:
         target = np.array([100, 76, 56], np.float32) / 255.0      # trunks a warm mid brown, not gray-olive
+    if "asphalt" in name:
+        target = np.array([112, 116, 126], np.float32) / 255.0    # a lighter blue-gray street, as drawn games paint roads
     if "slate_worn" in name:
         target = np.array([132, 124, 118], np.float32) / 255.0    # a lighter warm gray roof
     if "barn_red" in name:
@@ -257,8 +265,96 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
     return finish(a, target, alpha, os.path.join(out_dir, name))
 
 
+# Fall and winter ground (the seasons swap these in): painted the same way, in golden and straw tones, and saved
+# as RGBA with a low alpha. The terrain shader reads a ground texture's alpha as shine, and a JPG has none of its
+# own, which on a device left the fall and winter ground mirroring the sky to white.
+SEASON_GROUND = {
+    "ranch_grass_fall": (186, 176, 96), "ranch_dry_fall": (190, 176, 100), "world_grass_fall": (190, 180, 96),
+    "world_meadow_fall": (184, 178, 98), "world_forest_fall": (104, 84, 50),
+    "ranch_grass_winter": (188, 170, 116), "ranch_dry_winter": (190, 170, 118), "world_grass_winter": (192, 174, 120),
+    "world_meadow_winter": (186, 170, 116), "world_forest_winter": (98, 82, 58),
+}
+SEASON_SHINE = 13          # the same low alpha as the summer ground
+
+
+def litter(im, stem):
+    """Fallen leaves drawn on the fall and winter ground: rust, orange and gold in fall (thick under the forest),
+    a few dry brown ones in winter. Each leaf is drawn on every wrapped copy, so the tile still repeats cleanly."""
+    import random
+    from PIL import ImageDraw
+    fall = stem.endswith("_fall")
+    count = (520 if "forest" in stem else 240) if fall else (220 if "forest" in stem else 70)
+    tones = [(170, 72, 26), (204, 112, 30), (222, 162, 46), (236, 198, 86), (132, 52, 24)] if fall else \
+            [(128, 92, 58), (150, 112, 70), (108, 76, 50)]
+    rng = random.Random(sum(map(ord, stem)))
+    w, h = im.size
+    d = ImageDraw.Draw(im)
+    for _ in range(count):
+        x, y = rng.uniform(0, w), rng.uniform(0, h)
+        ln, wd, ang = rng.uniform(9, 17), rng.uniform(4.5, 8), rng.uniform(0, math.pi)
+        col = rng.choice(tones)
+        ca, sa = math.cos(ang), math.sin(ang)
+        pts = [(ln, 0), (ln * 0.3, wd), (-ln * 0.7, wd * 0.6), (-ln, 0), (-ln * 0.7, -wd * 0.6), (ln * 0.3, -wd)]
+        for ox in (-w, 0, w):
+            for oy in (-h, 0, h):
+                if not (-20 < x + ox < w + 20 and -20 < y + oy < h + 20):
+                    continue
+                d.polygon([(x + ox + px * ca - py * sa, y + oy + px * sa + py * ca) for px, py in pts], fill=col)
+    return im
+
+
+def season_ground(assets, out_dir):
+    made = []
+    for stem, tone in SEASON_GROUND.items():
+        src = os.path.join(assets, "Rider/Resources/Seasons", stem + ".png")
+        if not os.path.exists(src):
+            src = src[:-4] + ".jpg"
+        if not os.path.exists(src):
+            print("missing", src)
+            continue
+        rgb = Image.open(src).convert("RGB")
+        rgb = rgb.filter(ImageFilter.MedianFilter(3)).filter(ImageFilter.UnsharpMask(radius=1.6, percent=120, threshold=1))
+        a = np.asarray(wrapped(rgb, 48, lambda im: painted(im, 14, 0.30)), np.float32)
+        mean = a.reshape(-1, 3).mean(0)
+        a = np.clip(mean + (a - mean) * 0.7 + (np.array(tone, np.float32) - mean), 0, 255).astype(np.uint8)
+        a = np.asarray(litter(Image.fromarray(a, "RGB"), stem), np.uint8)
+        out = np.dstack([a, np.full(a.shape[:2], SEASON_SHINE, np.uint8)])
+        dst = os.path.join(out_dir, stem + ".png")
+        Image.fromarray(out, "RGBA").save(dst)
+        made.append(dst)
+    return made
+
+
+# City building fronts (wall with windows in one picture): painted like the rest, then lifted to the lighter,
+# friendlier wall colors and clear blue glass of a drawn city. (gain, saturation) per front.
+FACADES = {
+    "city_facade_brick.jpg": ((1.10, 1.04, 1.00), 1.10),
+    "city_facade_concrete.jpg": ((1.36, 1.30, 1.16), 1.25),      # warm cream
+    "city_facade_tile.jpg": ((1.42, 1.32, 1.18), 1.30),          # soft sand
+    "city_facade_glass.jpg": ((1.30, 1.62, 1.86), 1.15),         # clear sky-blue glass
+}
+
+
+def city_facades(assets, out_dir):
+    made = []
+    for name, (gain, sat) in FACADES.items():
+        src = os.path.join(assets, "World/Art/Textures/Town", name)
+        if not os.path.exists(src):
+            print("missing", src)
+            continue
+        dst = rich(src, out_dir, 1, 130, 1.15, 1.10)
+        a = np.asarray(Image.open(dst).convert("RGB"), np.float32) * np.array(gain, np.float32)
+        gray = a.mean(axis=2, keepdims=True)
+        a = gray + (a - gray) * sat
+        Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGB").save(dst, quality=92)
+        made.append(dst)
+    return made
+
+
 if __name__ == "__main__":
     assets, out_dir = sys.argv[-2], sys.argv[-1]
     for rel, r, sharpen, sat, contrast in JOBS:
         src = os.path.join(assets, rel)
         print("made ->", rich(src, out_dir, r, sharpen, sat, contrast) if os.path.exists(src) else "missing " + src)
+    print("made ->", season_ground(assets, out_dir))
+    print("made ->", city_facades(assets, out_dir))

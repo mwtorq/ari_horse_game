@@ -206,7 +206,7 @@ namespace Style
             // this one larger on phones and iPads (user, Dec 22: "\"style\" button currently large text").
             buttonStyle.fontSize = Mathf.Max(12, Ranch.RanchHud.FontBase / 38);
             GUI.color = new Color(1f, 1f, 1f, 0.92f);
-            if (Ranch.RanchHud.Button(Ranch.RanchHud.MenuSlot(4), On ? "Style: new" : "Style: classic", buttonStyle))
+            if (Ranch.RanchHud.Button(Ranch.RanchHud.MenuSlot(4), On ? "Style: new" + Plain() : "Style: classic", buttonStyle))
             {
                 if (On) Restore(); else Apply();
                 PlayerPrefs.SetInt(Pref, On ? 1 : 0);
@@ -275,6 +275,7 @@ namespace Style
                 }
             }
             mats.Clear();
+            coresTurned = false;
             foreach (var kv in seas)
             {
                 if (kv.Key == null) continue;
@@ -490,7 +491,22 @@ namespace Style
                 {
                     // Horses and people keep their models, textures and colors. Only the fine surface relief and
                     // the sheen ease a little, so coats, skin and clothes take the same soft, clean light.
-                    if (KeepsShine(m.name)) continue;
+                    if (KeepsShine(m.name))
+                    {
+                        // Glass keeps its shine, but takes a painted copy of its picture when there is one (the
+                        // city's glass towers), so it reads as clear drawn blue glass.
+                        if (m.HasProperty(BaseMap))
+                        {
+                            var pane = m.GetTexture(BaseMap);
+                            var drawn = Painted(pane);
+                            if (drawn != null && drawn != pane)
+                            {
+                                m.SetTexture(BaseMap, drawn);
+                                mats[m] = new MatKeep { map = pane, paintedMap = drawn };
+                            }
+                        }
+                        continue;
+                    }
                     var body = new MatKeep { hasBump = m.HasProperty(BumpScale), hasSmooth = m.HasProperty(Smoothness) };
                     if (body.hasBump) { body.bump = m.GetFloat(BumpScale); m.SetFloat(BumpScale, body.bump * BodyBumpGain); }
                     if (body.hasSmooth) { body.smooth = m.GetFloat(Smoothness); m.SetFloat(Smoothness, body.smooth * BodySmoothGain); }
@@ -583,7 +599,33 @@ namespace Style
             if (ground) RebakeFarGround();
             DrawGround();
             TallGrass(true);
+            TurnCores();
         }
+
+        /// <summary>In fall and winter the seasons give broadleaf crowns their gold and rust leaves, but the crown's
+        /// inner core stayed summer green and showed through as green patches. While the leaves are turned, the
+        /// core takes a golden brown instead; it goes back to green with the leaves.</summary>
+        static void TurnCores()
+        {
+            bool turned = false;
+            foreach (var kv in mats)
+            {
+                if (kv.Key == null || !kv.Key.name.StartsWith("leaf_cards") || !kv.Key.HasProperty(BaseMap)) continue;
+                var map = kv.Key.GetTexture(BaseMap);
+                if (map != null && map.name.Contains("autumn")) { turned = true; break; }
+            }
+            if (turned == coresTurned) return;
+            coresTurned = turned;
+            foreach (var kv in mats)
+            {
+                if (kv.Key == null || !kv.Value.tinted || !kv.Key.name.StartsWith("canopy_core")) continue;
+                Color gain = kv.Value.shader != null ? CoreGain : new Color(1.5f, 1.9f, 1.4f, 1f);
+                kv.Key.SetColor(BaseColor, kv.Value.color * gain * (turned ? FallCore : Color.white));
+            }
+        }
+
+        static readonly Color FallCore = new Color(1.9f, 0.95f, 0.42f, 1f);
+        static bool coresTurned;
 
         /// <summary>Taller, fuller grass, as in the reference games' meadows: every terrain's grass is drawn 35%
         /// taller and 10% wider while the style is on (the world's own grower too, so tiles grown later match).
@@ -642,6 +684,24 @@ namespace Style
                 groundMats[m] = m.shader;
                 m.shader = groundShader;
             }
+        }
+
+        /// <summary>Names the drawn parts this device cannot show (a style shader that is missing from the build or
+        /// not supported by the device), for the Style button, so a tester can read it off the screen: for example
+        /// " (plain: ground)". Empty when everything is drawn.</summary>
+        static string Plain()
+        {
+            string list = "";
+            void Check(bool looked, Shader sh, string what)
+            {
+                if (looked && (sh == null || !sh.isSupported)) list += (list.Length > 0 ? ", " : "") + what;
+            }
+            Check(groundLooked, groundShader, "ground");
+            Check(toonLooked, toonShader, "shading");
+            Check(leafLooked, leafShader, "leaves");
+            Check(skyLooked, skyShader, "sky");
+            Check(seaLooked, seaShader, "water");
+            return list.Length > 0 ? " (plain: " + list + ")" : "";
         }
 
         static readonly Dictionary<Material, Shader> groundMats = new Dictionary<Material, Shader>();

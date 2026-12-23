@@ -35,7 +35,7 @@ SIGN_FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"   # Bitstream
 UVS = {"cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
        "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_wood_old": 2.0, "t_white": 2.0, "t_snow": 3.0,
        "t_corr": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
-       "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0,
+       "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
        "t_siding_red": 1.2, "t_siding_yellow": 1.2, "t_siding_gray": 1.2, "t_roof_red": 2.2, "t_brick": 2.4, "t_roof_brown": 2.2, "t_roof_green": 2.2, "t_trim": 2.0, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
        "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_asphalt": 6.0, "c_patch": 6.0, "c_pave": 4.0, "c_concrete": 4.0, "c_roof": 4.0,
        "t_beachrock": 1.6, "t_hay": 0.9, "t_driftwood": 1.4, "t_rope": 1.0,
@@ -322,6 +322,47 @@ class Mesh:
         bmesh.ops.transform(self.bm, matrix=M, verts=r["verts"])
         self._tag({f for v in r["verts"] for f in v.link_faces}, m)
 
+    def lathe(self, m, rings, sides=9, jitter=0.0, flip=False, tip=True):
+        """A tube through rings [(center, radius)], closed at the start, ending in a point if tip. Radii get
+        a little random wobble per vertex (jitter, as a share of the radius)."""
+        import random as _r
+        rnd = _r.Random(len(self.bm.verts))
+        loops = []
+        last = len(rings) - 1
+        for ri, (c, r) in enumerate(rings):
+            if tip and ri == last:
+                loops.append([self.bm.verts.new(c)])
+                continue
+            loop = []
+            for i in range(sides):
+                a = 2 * math.pi * i / sides
+                rr = r * (1 + rnd.uniform(-jitter, jitter))
+                loop.append(self.bm.verts.new((c[0] + rr * math.cos(a), c[1] + rr * math.sin(a), c[2])))
+            loops.append(loop)
+        faces = []
+        def face(vs):
+            faces.append(self.bm.faces.new(vs[::-1] if flip else vs))
+        face(loops[0][::-1])
+        for a_, b_ in zip(loops, loops[1:]):
+            for i in range(sides):
+                j = (i + 1) % sides
+                if len(b_) == 1:
+                    face([a_[i], a_[j], b_[0]])
+                else:
+                    face([a_[i], a_[j], b_[j], b_[i]])
+        if not tip:
+            face(loops[-1])
+        self._tag(faces, m)
+        return [v for lp in loops for v in lp]
+
+    def crystal(self, m, base, r, h, rot):
+        """A six-sided quartz point: straight prism for 72% of its height, then a pointed tip, turned by rot."""
+        base = Vector(base)
+        R = rot.to_3x3()
+        rings = [(Vector((0, 0, 0)), r), (Vector((0, 0, h * 0.72)), r * 1.04), (Vector((0, 0, h)), 0.0)]
+        for v in self.lathe(m, rings, sides=6, jitter=0.06, tip=True):
+            v.co = base + R @ v.co
+
     def poly(self, m, pts):
         vs = [self.bm.verts.new(p) for p in pts]
         f = self.bm.faces.new(vs)
@@ -450,7 +491,7 @@ def clear():
 
 # ------------------------------------------------------------------ buildings
 FLOOR, CEIL, WT = 0.18, 3.0, 0.25           # enterable shops: floor height, ceiling height, wall thickness
-PENDANTS = ((-2.8, 0.2), (2.8, 0.2))       # shop pendant lamps under the side beams (Blender x, y); WorldTown matches
+PENDANTS = ((-2.2, 0.2), (2.2, 0.2))       # shop pendant lamps over the display tables (Blender x, y); WorldTown matches
 DOOR_W, DOOR_H = 1.5, 2.45
 
 
@@ -464,8 +505,16 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
     LAST_GOODS = None
     store = shop and theme != "home"            # B400: shops get a storefront, homes stay houses
     # B602: every shop has its own layout (counter, tables, shelves, finishes); None keeps the classic one
-    lay = shop_goods.make_layout(layout, name, theme) if (layout is not None and store and theme != "hotel") else {}
+    lay = shop_goods.make_layout(layout, name, theme, w) if (layout is not None and store and theme != "hotel") else {}
+    BK = (hd - 5.0) if (store and theme not in ("hotel", "sales", "breeding")) else 0.0     # B603: depth beyond 10 m
+    if lay:
+        lay["bk"] = BK
     shop_goods.set_layout(lay)
+    if shop and theme != "home":
+        # For the world layout (make_world.py): each shop's size and where its keeper stands, in Unity local x, z
+        # (Blender (x, y) -> Unity (-x, -y)). The front wall stays at local z = +5; the keeper stands 1.55 m in
+        # front of the back wall, behind the counter.
+        SHOP_ROOMS.append({"m": name, "w": round(w, 2), "d": round(d, 2), "keeper": [0.0, round(-(3.45 + 2 * BK), 2)]})
     room = theme in ("home", "hotel")           # the city hotel (B510) has a storefront and a furnished room
     accent = shutters or "t_red"
     def solid(mat, c, sz):
@@ -483,17 +532,19 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
         solid(wall, (0, hd - WT / 2, zc), (w, WT, hgt))                                             # back wall
         for sx in (-1, 1):
             solid(wall, (sx * (hw - WT / 2), 0, zc), (WT, d - 2 * WT, hgt))                         # side walls
-        # front wall around the doorway and the two shop windows (openings 2.0 x 1.6 at x = -+3, z 1.15..2.75)
+        # front wall around the doorway and the two shop windows (openings 2.0 x 1.6 at x = -+w/3, z 1.15..2.75;
+        # B603: shops come in different widths, and the windows sit a third of the width out, as window() puts them)
         yf = -hd + WT / 2
+        WX0, WX1 = w / 3 - 1.0, w / 3 + 1.0
         for sx in (-1, 1):
             seg = hw - DOOR_W / 2
             cols.append((sx * (DOOR_W / 2 + seg / 2), yf, zc, seg, WT, hgt))                        # one collider per side
             m.box(wall, (sx * (DOOR_W / 2 + seg / 2), yf, FLOOR + (1.15 - FLOOR) / 2), (seg, WT, 1.15 - FLOOR))
             m.box(wall, (sx * (DOOR_W / 2 + seg / 2), yf, 2.75 + (CEIL - 2.75) / 2), (seg, WT, CEIL - 2.75))
-            m.box(wall, (sx * (hw - 0.25), yf, 1.95), (0.5, WT, 1.6))
-            m.box(wall, (sx * (DOOR_W / 2 + (2.0 - DOOR_W / 2) / 2), yf, 1.95), (2.0 - DOOR_W / 2, WT, 1.6))
+            m.box(wall, (sx * (hw + WX1) / 2, yf, 1.95), (hw - WX1, WT, 1.6))
+            m.box(wall, (sx * (DOOR_W / 2 + (WX0 - DOOR_W / 2) / 2), yf, 1.95), (WX0 - DOOR_W / 2, WT, 1.6))
         solid(wall, (0, yf, DOOR_H + FLOOR + (CEIL - DOOR_H - FLOOR) / 2), (DOOR_W, WT, CEIL - DOOR_H - FLOOR))
-        for x in (-2.8, 0, 2.8):                                                                    # ceiling beams
+        for x in (-hw * 0.62, 0, hw * 0.62):                                                        # ceiling beams
             m.box("t_timber", (x, 0, CEIL - 0.09), (0.2, d - 2 * WT, 0.18))
         if store and not room:
             # B511: a real shop room inside, not the outside siding: wood wainscot to 1 m with a chair rail,
@@ -525,8 +576,8 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
                 # the room side of the front wall around the window and over it, in the wall color (it showed the
                 # outside siding or brick)
                 m.box(wallm, (sx * (DOOR_W / 2 + seg / 2), yf, 2.75 + (CEIL - 2.75) / 2), (seg, T, CEIL - 2.75))
-                m.box(wallm, (sx * (hw - WT - 0.125), yf, 1.95), (0.25, T, 1.6))
-                m.box(wallm, (sx * (DOOR_W / 2 + (2.0 - DOOR_W / 2) / 2), yf, 1.95), (2.0 - DOOR_W / 2, T, 1.6))
+                m.box(wallm, (sx * (hw - WT + WX1) / 2, yf, 1.95), (hw - WT - WX1, T, 1.6))
+                m.box(wallm, (sx * (DOOR_W / 2 + (WX0 - DOOR_W / 2) / 2), yf, 1.95), (WX0 - DOOR_W / 2, T, 1.6))
             m.box(wallm, (0, yf, DOOR_H + FLOOR + (CEIL - DOOR_H - FLOOR) / 2), (DOOR_W, T, CEIL - DOOR_H - FLOOR))
             m.box("t_ceiling", (0, 0, CEIL - 0.006), (iw, idp, T))                                   # plastered ceiling (a board one made the whole room brown)
     pitch = math.radians(33)
@@ -722,7 +773,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
         solid("t_wood", (-hw + WT + 0.3, -3.0, FLOOR + 0.24), (0.45, 1.5, 0.48))
     else:
         # counter across the room, shelves on the back and side walls
-        cy = 2.3
+        cy = 2.3 + BK
         cx0, cx1, cret = lay.get("x0", -2.2), lay.get("x1", 2.2), lay.get("ret", 0)
         cmid, cw = (cx0 + cx1) / 2, cx1 - cx0
         front = lay.get("front", "t_wood_old")
@@ -754,9 +805,9 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
             cols.append((mid.x, mid.y, FLOOR + 1.15, abs(u.x) * L + abs(u.y) * 0.4, abs(u.y) * L + abs(u.x) * 0.4, 2.3))
             return rows
         nook = lay.get("nook", 0)
-        NX, NY = shop_goods.NOOK_X, shop_goods.NOOK_Y
-        bx0 = -3.9 if nook != -1 else -(NX - 0.12)                      # back shelves stop at the stockroom wall
-        bx1 = 3.9 if nook != 1 else NX - 0.12
+        NX, NY = hw - 1.6, shop_goods.NOOK_Y + BK
+        bx0 = -(hw - 0.6) if nook != -1 else -(NX - 0.12)               # back shelves stop at the stockroom wall
+        bx1 = (hw - 0.6) if nook != 1 else NX - 0.12
         if nook:
             # B602: a stockroom walled off in the rear corner (the shop floor becomes L-shaped), with an open doorway
             # in its front wall and crates stacked inside
@@ -777,7 +828,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
                 m.box("t_trim", (nook * (NX - 0.08), NY + ylen / 2, FLOOR + 1.0), (0.04, ylen, 0.05))
                 m.box(wains, (nook * (NX + seg / 2), NY - 0.066, FLOOR + 0.5), (seg + 0.12, 0.012, 1.0))
             m.box("t_trim", (nook * (NX - 0.075), NY + ylen / 2, FLOOR + 0.07), (0.03, ylen, 0.14))
-            for k_, (cx_, cy_, cs_) in enumerate([(0.75, 3.2, 0.7), (0.72, 2.3, 0.55), (0.75, 3.2, 0.5)]):   # crates inside
+            for k_, (cx_, cy_, cs_) in enumerate([(0.75, 3.2 + BK, 0.7), (0.72, 2.3 + BK, 0.55), (0.75, 3.2 + BK, 0.5)]):   # crates inside
                 zb = FLOOR + (cs_ / 2 if k_ < 2 else 0.7 + cs_ / 2)
                 solid("t_wood_old", (nook * (NX + cx_), cy_, zb), (cs_, cs_, cs_)) if k_ < 2 else \
                     m.box("t_wood", (nook * (NX + cx_), cy_, zb), (cs_, cs_, cs_), rot=(0, 0, 0.3))
@@ -802,11 +853,11 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
                 y0 = 0.3 if side == "short" else -2.2
                 if sx == nook:
                     # along the stockroom wall, and (when the shelves run long) on the outer wall in front of it
-                    rows += shelf((sx * (NX - 0.26), NY + 0.35), (sx * (NX - 0.26), 3.6), sx)
+                    rows += shelf((sx * (NX - 0.26), NY + 0.35), (sx * (NX - 0.26), 3.6 + BK), sx)
                     if side != "short":
                         rows += shelf((sx * (hw - WT - 0.2), -2.2), (sx * (hw - WT - 0.2), NY - 0.75), sx)
                     continue
-                rows += shelf((sx * (hw - WT - 0.2), y0), (sx * (hw - WT - 0.2), 3.6), sx)
+                rows += shelf((sx * (hw - WT - 0.2), y0), (sx * (hw - WT - 0.2), 3.6 + BK), sx)
             sv = lay.get("stove", 0)
             if sv and sv != nook:
                 # a cast-iron stove on a stone pad against the bare wall, its pipe up through the ceiling
@@ -829,7 +880,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
         # B511: two enamel pendant lamps hung from the side beams, over the display tables and out of the view of
         # the trade board from the door (WorldTown puts a downward spot light in each)
         for px_, py_ in PENDANTS:
-            m.box("t_iron", (px_, py_, (CEIL - 0.18 + 2.42) / 2), (0.015, 0.015, CEIL - 0.18 - 2.42))
+            m.box("t_iron", (px_, py_, (CEIL + 2.42) / 2), (0.015, 0.015, CEIL - 2.42))                 # cord from the ceiling
             m.cyl(lay.get("shade", "t_green"), (px_, py_, 2.27), 0.26, 0.16, sides=14, r1=0.06)
             m.cyl("t_iron", (px_, py_, 2.42), 0.04, 0.04, sides=8)
             m.cyl("lamp_bulb", (px_, py_, 2.2), 0.055, 0.09, sides=10, r1=0.04)
@@ -837,9 +888,38 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
         # a lantern under the middle beam
         m.box("t_iron", (0, -0.6, CEIL - 0.35), (0.03, 0.03, 0.4))
         m.box("t_white", (0, -0.6, CEIL - 0.62), (0.16, 0.16, 0.2))
-    return m.finish(), cols
+    if store and theme != "hotel":
+        # B511 wear: a soft trail of foot traffic on the floor from the door to the counter (see-through decal)
+        y0, y1 = -hd + WT + 0.02, 2.3 + BK - 0.33
+        m.poly("t_floor_wear", [(-1.05, y0, FLOOR + 0.006), (1.05, y0, FLOOR + 0.006), (1.05, y1, FLOOR + 0.006), (-1.05, y1, FLOOR + 0.006)])
+        # and boot scuffs along the foot of the counter front, fading out by knee height
+        kx0, kx1, ky = lay.get("x0", -2.2), lay.get("x1", 2.2), 2.3 + BK - 0.327
+        m.poly("t_floor_wear", [(kx0, ky, FLOOR + 0.01), (kx1, ky, FLOOR + 0.01), (kx1, ky, FLOOR + 0.5), (kx0, ky, FLOOR + 0.5)])
+    ob = m.finish()
+    if store and theme != "hotel":
+        me_ = ob.data
+        wi = [i for i, mt in enumerate(me_.materials) if mt.name == "t_floor_wear"]
+        for p_ in me_.polygons:
+            if p_.material_index in wi:
+                upright = abs(p_.normal.z) < 0.5
+                if (p_.normal.y > 0) if upright else (p_.normal.z < 0):
+                    p_.flip()
+                for li in p_.loop_indices:
+                    c_ = me_.vertices[me_.loops[li].vertex_index].co
+                    # the texture is strongest along its middle (u 0.5) and fades to the sides: floor trail across u,
+                    # counter scuffs from the middle (foot of the counter) to the edge (knee height)
+                    me_.uv_layers.active.data[li].uv = (0.5 + 0.5 * (c_.z - FLOOR) / 0.5, 0.05 + 0.15 * (c_.x - kx0) / (kx1 - kx0)) \
+                        if upright else ((c_.x + 1.05) / 2.1, (c_.y - y0) / (y1 - y0))
+    if BK:
+        # built centered on the room; slide it back so the front wall, door and porch stay where every shop has them
+        for o in [ob] + ([LAST_GOODS] if LAST_GOODS is not None else []):
+            for v in o.data.vertices:
+                v.co.y += BK
+        cols = [(c[0], c[1] + BK) + tuple(c[2:]) for c in cols]
+    return ob, cols
 
 
+SHOP_ROOMS = []       # per shop model: width, depth and keeper spot, written to Data/shop_rooms.json
 GOODS = None          # shop_goods.Library, built once in main() when the goods downloads are given
 LAST_GOODS = None     # the goods object of the last shop house() built
 
@@ -1488,7 +1568,7 @@ def cave_system(k):
     from mathutils import noise
     L = cave_layout.layout(k)
     st = L["stations"]
-    NF, NA = 7, 20                                        # floor points across, wall and roof points over the arch
+    NF, NA = 9, 30                                        # floor points across, wall and roof points over the arch
 
     def ring_list(line, smooth_start):
         rings = []
@@ -1498,14 +1578,23 @@ def cave_system(k):
             for i in range(NF):
                 u = -1 + 2 * i / (NF - 1)
                 px, py = x + nx * u * w / 2 * 0.94, y + ny * u * w / 2 * 0.94
-                pts.append(Vector((px, py, fl + 0.07 * noise.noise(Vector((px * 0.5, py * 0.5, 3.0))))))
+                # uneven floor: nearly level down the middle for riding, bumpier toward the walls, rising into rubble
+                bump = (0.05 + 0.2 * abs(u) ** 2) * noise.noise(Vector((px * 0.7, py * 0.7, 3.0))) + \
+                    0.03 * noise.noise(Vector((px * 2.3, py * 2.3, 5.0)))
+                pts.append(Vector((px, py, fl + bump + 0.3 * max(0.0, abs(u) - 0.7) / 0.3)))
             for i in range(1, NA):
                 a = math.pi * i / NA
                 lat, up = math.cos(a) * w / 2, hgt * math.sin(a) ** 0.7
                 q = Vector((x + nx * lat, y + ny * lat, fl + up))
-                k_ = 1 + 0.2 * noise.noise(q * 0.2) + 0.09 * noise.noise(q * 0.75)
-                if smooth_start and j < 4:
-                    k_ = 1 + (k_ - 1) * j / 4             # smooth where it meets the mouth's straight tunnel
+                k_ = 1 + 0.2 * noise.noise(q * 0.2) + 0.09 * noise.noise(q * 0.75) + 0.07 * noise.noise(q * 2.2)
+                # rock strata: layers about 0.8 m high that stick out at their base and cut back above, so the
+                # walls read as fractured bands with ledges instead of a smooth tube (walls only, not the roof)
+                wall = abs(math.cos(a)) ** 0.8
+                sv = (fl + up) / 0.8 + 0.7 * noise.noise(q * 0.35)
+                fr = sv - math.floor(sv)
+                k_ += wall * (0.2 * (1 - fr) ** 3 - 0.05) * (1 + 0.5 * noise.noise(q * 0.6))
+                if smooth_start and j < 8:
+                    k_ = 1 + (k_ - 1) * j / 8             # smooth where it meets the mouth's straight tunnel
                 pts.append(Vector((x + nx * lat * k_, y + ny * lat * k_, fl + up * k_)))
             pts.append(pts[0].copy())                     # closing copy, so the wall texture has no wrap seam
             rings.append(pts)
@@ -1530,11 +1619,29 @@ def cave_system(k):
         where it meets the chamber wall, so the ragged hole stays inside it and nothing beyond can show through."""
         return inside(sum((v.co for v in quad), Vector()) / 4, br)
 
+    def densify(line):
+        """Half-step cross-sections (0.75 m apart), so the rock's bumps and ledges show along the passage too."""
+        out = []
+        for a, b in zip(line, line[1:]):
+            out.append(a)
+            out.append(tuple((p + q) / 2 for p, q in zip(a, b)))
+        return out + [line[-1]]
+
     obs = []
-    SEG = 14
+    SEG = 28
+    HSTEP = cave_layout.STEP / 2
     lines = [(st, True, [])] + [(br, False, None) for br in L["branches"]]
-    for li, (line, is_main, _) in enumerate(lines):
+    for li, (line0, is_main, _) in enumerate(lines):
+        line = densify(line0)
         rings = ring_list(line, is_main)
+        # texture across the passage: one u per point column, the mean arc length over the whole line, so the
+        # rock texture runs straight along the passage instead of shearing where bumps and ledges change a ring's length
+        col_u = [0.0] * len(rings[0])
+        for pts in rings:
+            a_ = 0.0
+            for i in range(1, len(pts)):
+                a_ += (pts[i] - pts[i - 1]).length
+                col_u[i] += a_ / len(rings)
         for s0 in range(0, len(rings) - 1, SEG):
             s1 = min(len(rings) - 1, s0 + SEG)
             bm = bmesh.new()
@@ -1560,7 +1667,7 @@ def cave_system(k):
                     for l in f.loops:
                         r_ = jj if l.vert in V[jj] else jj + 1
                         ii = V[r_].index(l.vert)
-                        l[uvl].uv = (acc[r_][ii] / 4.0, (s0 + r_) * cave_layout.STEP / 4.0)
+                        l[uvl].uv = (col_u[ii] / 4.0, (s0 + r_) * HSTEP / 4.0)
             if s1 == len(rings) - 1:                      # the far end: close the last ring onto a point
                 x, y, fl, w, hgt = line[-1]
                 hd = Vector((line[-1][0] - line[-2][0], line[-1][1] - line[-2][1], 0)).normalized()
@@ -1593,21 +1700,80 @@ def cave_system(k):
             ob = bpy.data.objects.new("CaveRock%d" % len(obs), me)
             bpy.context.scene.collection.objects.link(ob)
             obs.append(ob)
-    # lanterns, crystals, stalagmites
+    # lanterns, crystals, stalagmites and stalactites
+    import random as _r
+    ALL = cave_layout.all_stations(L)
+    rnd = _r.Random(500 + k)
+
+    def near(x, y):
+        return min(ALL, key=lambda t_: (t_[0] - x) ** 2 + (t_[1] - y) ** 2)
+
+    def roof_at(x, y, fl, hgt):
+        q = Vector((x, y, fl + hgt))
+        return fl + hgt * (1 + 0.2 * noise.noise(q * 0.2) + 0.09 * noise.noise(q * 0.75))
+
+    def spire(m_, base, r, h_, down=False, lump=0.16):
+        """A knobbly rock spire: tapering rings with wobble, rising from base (or hanging from it)."""
+        n = 5
+        sgn = -1 if down else 1
+        cx, cy = 0.0, 0.0
+        rings = []
+        for i in range(n + 1):
+            f = i / n
+            cx += rnd.uniform(-0.07, 0.07) * r
+            cy += rnd.uniform(-0.07, 0.07) * r
+            rr = r * (1 - f) ** 1.15 * (1 + rnd.uniform(-lump, lump)) + 0.015
+            rings.append((Vector((base[0] + cx, base[1] + cy, base[2] + sgn * h_ * f)), rr))
+        t.lathe(m_, rings, sides=9, jitter=0.12, flip=down, tip=True)
+
     t = Mesh("CaveDressing")
     for (x, y, z, side) in L["lanterns"]:
-        t.cyl("t_iron", (x, y, z), 0.05, 2.2, sides=6)
-        t.box("t_iron", (x, y, z + 2.2), (0.36, 0.36, 0.05))
-        t.box("lamp_bulb", (x, y, z + 1.98), (0.24, 0.24, 0.36))
-        t.box("t_iron", (x, y, z + 1.78), (0.32, 0.32, 0.04))
-    for (x, y, z, size, tilt, turn) in L["crystals"]:
+        cx_, cy_ = near(x, y)[:2]
+        dx, dy = cx_ - x, cy_ - y
+        dl = max(0.01, math.hypot(dx, dy))
+        dx, dy = dx / dl, dy / dl
+        t.cyl("t_iron", (x, y, z - 0.1), 0.055, 2.55, sides=8)
+        t.cyl("t_iron", (x, y, z - 0.1), 0.12, 0.12, sides=8, r1=0.07)           # foot
+        t.beam("t_iron", (x, y, z + 2.38), (x + dx * 0.5, y + dy * 0.5, z + 2.38), 0.04)  # arm
+        hx, hy, hz = x + dx * 0.46, y + dy * 0.46, z + 2.02
+        t.cyl("t_iron", (hx, hy, hz + 0.3), 0.012, 0.08, sides=4)                  # hook
+        t.cyl("t_iron", (hx, hy, hz + 0.2), 0.15, 0.11, sides=8, r1=0.03)         # cap
+        t.cyl("lamp_bulb", (hx, hy, hz - 0.06), 0.105, 0.26, sides=8, r1=0.11)    # glass
+        t.cyl("t_iron", (hx, hy, hz - 0.11), 0.13, 0.05, sides=8)                 # base
         for q in range(4):
-            a = math.radians(turn + q * 87)
-            rx = Matrix.Rotation(math.radians(tilt + (q - 1.5) * 14), 4, 'X') @ Matrix.Rotation(a, 4, 'Z')
-            h_ = size * (1.2 - 0.18 * q)
-            t.cyl("m_glow", (x + 0.12 * math.cos(a) * q, y + 0.12 * math.sin(a) * q, z - 0.15), 0.11 * size, h_, sides=6, r1=0.01, rot=rx)
+            a = math.radians(45 + 90 * q)
+            t.cyl("t_iron", (hx + 0.112 * math.cos(a), hy + 0.112 * math.sin(a), hz - 0.07), 0.012, 0.28, sides=4)
+    for (x, y, z, size, tilt, turn) in L["crystals"]:
+        t.cyl("cave_wall", (x, y, z - 0.3), 0.32 * size + 0.12, 0.38, sides=7, r1=0.12 * size)   # rock it grows from
+        nq = rnd.randint(5, 8)
+        for q in range(nq):
+            a = math.radians(turn + q * (360.0 / nq) + rnd.uniform(-20, 20))
+            lean = tilt * 0.4 + rnd.uniform(-8, 30) * (0.3 if q == 0 else 1.0)
+            rot = Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.radians(lean), 4, 'X')
+            h_ = size * (1.25 if q == 0 else rnd.uniform(0.35, 0.95))
+            r_ = 0.075 * size * (1.3 if q == 0 else rnd.uniform(0.6, 1.0))
+            o = Vector((x + 0.1 * size * math.cos(a) * (q > 0), y + 0.1 * size * math.sin(a) * (q > 0), z - 0.12))
+            t.crystal("m_quartz", o, r_, h_, rot)
     for (x, y, r, h_) in L["rocks"]:
-        t.cyl("cave_wall", (x, y, _floor_at(st, x, y) - 0.1), r, h_, sides=7, r1=0.08)
+        fz = _floor_at(st, x, y) - 0.15
+        spire("cave_wall", (x, y, fz), r, h_)
+        for _ in range(rnd.randint(1, 3)):                                          # little ones beside it
+            a = rnd.uniform(0, 6.283)
+            d = r * rnd.uniform(1.2, 1.9)
+            spire("cave_wall", (x + d * math.cos(a), y + d * math.sin(a), fz), r * rnd.uniform(0.3, 0.5),
+                  h_ * rnd.uniform(0.25, 0.5))
+    # stalactites over the passage, keeping 3.2 m of headroom for a rider
+    for (x, y, fl, w, hgt) in ALL[6::3]:
+        if rnd.random() > 0.3:
+            continue
+        for _ in range(rnd.randint(1, 4)):
+            px, py = x + rnd.uniform(-0.15, 0.15) * w, y + rnd.uniform(-0.6, 0.6)
+            top = roof_at(px, py, fl, hgt)
+            room = top - (fl + 3.2)
+            if room < 0.4:
+                continue
+            ln = min(room, rnd.uniform(0.4, 1.7))
+            spire("cave_wall", (px, py, top + 0.35), 0.12 + 0.1 * ln, ln + 0.35, down=True, lump=0.1)
     dress = t.finish()
     soften(dress, angle=50.0)
     obs.append(dress)
@@ -1617,7 +1783,7 @@ def cave_system(k):
         for q in range(5):
             a = math.radians(turn + q * 72)
             rx = Matrix.Rotation(math.radians(18 + 8 * (q % 2)), 4, 'X') @ Matrix.Rotation(a, 4, 'Z')
-            g.cyl("m_gem", (0.1 * math.cos(a), 0.1 * math.sin(a), 0.12), 0.07 + 0.015 * q, 0.35 + 0.08 * q, sides=6, r1=0.01, rot=rx)
+            g.crystal("m_gem", Vector((0.1 * math.cos(a), 0.1 * math.sin(a), 0.12)), 0.07 + 0.015 * q, 0.35 + 0.08 * q, rx)
         go = g.finish()
         soften(go, angle=50.0)
         go.location = (x, y, z)
@@ -2605,7 +2771,7 @@ def main():
     for k, (first, theme) in enumerate(shops):
         e, wall, roof, sh = looks[k % 3]
         clear()
-        ob, cols = house("Shop_" + first, 9.0, 10.0, e, wall, roof, True, sh, seed=k, theme=theme, layout=k)
+        ob, cols = house("Shop_" + first, shop_goods.shop_width(k, theme), shop_goods.shop_depth(k, theme, first), e, wall, roof, True, sh, seed=k, theme=theme, layout=k)
         export(shop_parts(ob), "Shop_" + first)
         # Blender (x, y, z) -> Unity local (-x, z, -y); sizes swap y and z
         boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
@@ -2627,7 +2793,7 @@ def main():
                                                            ("Leo", "diner", 6.2, "t_brick", "t_roof_slate", "t_red"),
                                                            ("Horse", "sales", 6.4, "t_brick", "t_roof_brown", "t_green")]):
         clear()
-        ob, cols = house("Shop_" + first, 9.0, 10.0, e, wall, roof, True, sh, seed=30 + k, theme=theme, layout=7 + k)
+        ob, cols = house("Shop_" + first, shop_goods.shop_width(7 + k, theme), shop_goods.shop_depth(7 + k, theme, first), e, wall, roof, True, sh, seed=30 + k, theme=theme, layout=7 + k)
         export(shop_parts(ob), "Shop_" + first)
         boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
     # More city places (B510): bakery, café, grocery, vet, farrier, jeweler, books, gifts, and the hotel.
@@ -2641,7 +2807,7 @@ def main():
                                                            ("Gwen", "gifts", 6.1, "t_siding_red", "t_roof_slate", "t_white"),
                                                            ("Hotel", "hotel", 6.6, "t_brick", "t_roof_slate", "t_green")]):
         clear()
-        ob, cols = house("Shop_" + first, 9.0, 10.0, e, wall, roof, True, sh, seed=40 + k, theme=theme, layout=14 + k)
+        ob, cols = house("Shop_" + first, shop_goods.shop_width(14 + k, theme), shop_goods.shop_depth(14 + k, theme, first), e, wall, roof, True, sh, seed=40 + k, theme=theme, layout=14 + k)
         export(shop_parts(ob), "Shop_" + first)
         boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
     # The small towns' stores (B523, B602): a model of their own each, so no two general stores are laid out alike.
@@ -2655,10 +2821,11 @@ def main():
                                                            ("Lou", "general", 6.1, "t_siding_gray", "t_roof_red", "t_white"),
                                                            ("Pearl", "cafe", 6.0, "t_siding", "t_roof_green", "t_green")]):
         clear()
-        ob, cols = house("Shop_" + first, 9.0, 10.0, e, wall, roof, True, sh, seed=60 + k, theme=theme, layout=23 + k)
+        ob, cols = house("Shop_" + first, shop_goods.shop_width(23 + k, theme), shop_goods.shop_depth(23 + k, theme, first), e, wall, roof, True, sh, seed=60 + k, theme=theme, layout=23 + k)
         export(shop_parts(ob), "Shop_" + first)
         boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
     json.dump({"models": boxes}, open(os.path.join(DATA, "colliders.json"), "w"))
+    json.dump({"shops": SHOP_ROOMS}, open(os.path.join(DATA, "shop_rooms.json"), "w"), indent=0)
     if SHOPS_ONLY:
         return
     for old in ("Shop1", "Shop2", "Shop3"):

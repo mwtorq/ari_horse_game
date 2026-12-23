@@ -13,7 +13,7 @@ namespace Ranch
         public float follow = 0.9f;
 
         RanchHorse horse;
-        Transform seat, back, thighL, thighR, calfL, calfR, spine, pelvis;
+        Transform seat, back, thighL, thighR, calfL, calfR, footL, footR, spine, pelvis;
         Vector3 backRest, seatRest;
         Animator anim;
         float lean, bounce, lastBackY, post, lastBackSpeed;
@@ -31,6 +31,8 @@ namespace Ranch
             thighR = Bone(HumanBodyBones.RightUpperLeg, "thigh_r");
             calfL = Bone(HumanBodyBones.LeftLowerLeg, "calf_l");
             calfR = Bone(HumanBodyBones.RightLowerLeg, "calf_r");
+            footL = Bone(HumanBodyBones.LeftFoot, "foot_l");
+            footR = Bone(HumanBodyBones.RightFoot, "foot_r");
             spine = Bone(HumanBodyBones.Spine, "spine_01");
             pelvis = Bone(HumanBodyBones.Hips, "pelvis");
         }
@@ -66,6 +68,8 @@ namespace Ranch
             }
             lean = 0f;
             bounce = 0f;
+            saddle = null;
+            stirAt = 0f;
             if (anim != null) anim.SetBool("Riding", true);
         }
 
@@ -147,6 +151,8 @@ namespace Ranch
             // Legs wrap the barrel.
             Spread(thighL, calfL);
             Spread(thighR, calfR);
+            // Feet in the irons (user, Dec 23: "Rider not in stirrups").
+            Stirrups();
 
             // Upper body: forward with pace, back when slowing, and a little give against the back's motion.
             float pace = Mathf.InverseLerp(0f, horse.gaitSpeeds[horse.gaitSpeeds.Length - 1], horse.Speed);
@@ -159,6 +165,205 @@ namespace Ranch
                 spine.rotation = Quaternion.AngleAxis(lean + bounce, transform.right) * spine.rotation;
             if (pelvis != null)
                 pelvis.rotation = Quaternion.AngleAxis(-bounce * 0.5f, transform.right) * pelvis.rotation;
+        }
+
+        // ------------------------------------------------------------------ feet in the stirrups
+        // The stirrups are part of the saddle mesh (the model's western saddle, or the English one built for each
+        // coat), skinned to the horse, so their place differs by breed and saddle. On getting on, and whenever the
+        // saddle shown changes, the saddle is baked once and the lowest point of each side's outer part (the iron's
+        // tread, below the flap or fender) is kept in the horse's back-bone space. Each frame each leg then reaches,
+        // hip to knee to ankle, so the ball of the foot sits on the tread. Bareback: the legs hang as before.
+        Renderer saddle;
+        Transform stirSpace;
+        Vector3 stirL, stirR;
+        bool hasStir;
+        float stirAt;
+        static Mesh bakeMesh;
+
+        Renderer FindSaddle()
+        {
+            Renderer best = null;
+            int bestVerts = 0;
+            foreach (var r in horse.GetComponentsInChildren<SkinnedMeshRenderer>(false))
+            {
+                if (!r.enabled || r.sharedMesh == null) continue;
+                string n = r.gameObject.name;
+                if (n == "Tack_SaddleEnglish") return r;
+                if (n.StartsWith("Tack_") || n == "Martingale") continue;
+                var mats = r.sharedMaterials;
+                bool tack = mats.Length > 0;
+                foreach (var m in mats)
+                {
+                    string mn = m != null ? m.name.ToLowerInvariant() : "";
+                    if (!mn.Contains("tack") || mn.Contains("shoe") || mn.Contains("martingale")) { tack = false; break; }
+                }
+                if (tack && r.sharedMesh.vertexCount > bestVerts) { best = r; bestVerts = r.sharedMesh.vertexCount; }
+            }
+            return best;
+        }
+
+        void FindStirrups()
+        {
+            hasStir = false;
+            saddle = FindSaddle();
+            var smr = saddle as SkinnedMeshRenderer;
+            if (smr == null) return;
+            if (bakeMesh == null) bakeMesh = new Mesh();
+            Transform h = horse.transform, rt = smr.transform;
+            // How a baked mesh maps to the world differs with the model's import scale (the western saddle's
+            // model sits under a 100x node): of the three readings, keep the one that lands on the drawn saddle.
+            Bounds drawn = smr.bounds;
+            Vector3[] world = SkinnedPoints(smr);
+            float bestErr = world != null ? 0f : float.MaxValue;
+            // Skinned by hand from the bones is exact (what the GPU draws). The bake is the fallback for a mesh the
+            // game can't read, and it is a few centimeters off on a scaled horse (the Akhal-Teke body).
+            for (int way = world != null ? 3 : 0; way < 3; way++)
+            {
+                smr.BakeMesh(bakeMesh, way == 0);
+                var vs = bakeMesh.vertices;
+                if (vs.Length == 0) continue;
+                var w = new Vector3[vs.Length];
+                Bounds b = new Bounds();
+                for (int i = 0; i < vs.Length; i++)
+                {
+                    w[i] = way == 2 ? rt.localToWorldMatrix.MultiplyPoint3x4(vs[i]) : rt.position + rt.rotation * vs[i];
+                    if (i == 0) b = new Bounds(w[i], Vector3.zero); else b.Encapsulate(w[i]);
+                }
+                // Only the middle is compared: the drawn bounds of a skinned mesh are loose, so their size isn't.
+                float err = (b.center - drawn.center).magnitude;
+                if (!Application.isPlaying) Debug.Log($"[Ranch] saddle bake way {way} on {horse.name}: middle off {err:0.00} m, size {b.size} vs {drawn.size}");
+                if (err < bestErr) { bestErr = err; world = w; }
+            }
+            if (world == null || bestErr > 1.5f) return;
+            stirSpace = back != null ? back : h;
+            Vector3 right = h.right, up = h.up, o = h.position;
+            float[] maxSide = new float[2];
+            for (int i = 0; i < world.Length; i++)
+            {
+                float sd = Vector3.Dot(world[i] - o, right);
+                int k = sd >= 0f ? 1 : 0;
+                maxSide[k] = Mathf.Max(maxSide[k], Mathf.Abs(sd));
+            }
+            for (int k = 0; k < 2; k++)
+            {
+                if (maxSide[k] < 0.12f) return;
+                float low = float.MaxValue;
+                for (int i = 0; i < world.Length; i++)
+                {
+                    float sd = Vector3.Dot(world[i] - o, right);
+                    if ((sd >= 0f ? 1 : 0) != k || Mathf.Abs(sd) < 0.55f * maxSide[k]) continue;
+                    low = Mathf.Min(low, Vector3.Dot(world[i], up));
+                }
+                if (low == float.MaxValue) return;
+                // The tread's middle: the points within 2.5 cm of the lowest.
+                Vector3 sum = Vector3.zero;
+                int n = 0;
+                for (int i = 0; i < world.Length; i++)
+                {
+                    float sd = Vector3.Dot(world[i] - o, right);
+                    if ((sd >= 0f ? 1 : 0) != k || Mathf.Abs(sd) < 0.55f * maxSide[k] || Vector3.Dot(world[i], up) > low + 0.025f) continue;
+                    sum += world[i]; n++;
+                }
+                Vector3 tread = stirSpace.InverseTransformPoint(sum / Mathf.Max(1, n));
+                if (k == 1) stirR = tread; else stirL = tread;
+            }
+            hasStir = true;
+        }
+
+        /// <summary>The saddle's points where they are drawn now: each point moved by its bones, as the GPU skins it.</summary>
+        static Vector3[] SkinnedPoints(SkinnedMeshRenderer smr)
+        {
+            var mesh = smr.sharedMesh;
+            var bones = smr.bones;
+            if (mesh == null || !mesh.isReadable || bones == null || bones.Length == 0) return null;
+            var bind = mesh.bindposes;
+            var weights = mesh.boneWeights;
+            var verts = mesh.vertices;
+            if (bind.Length != bones.Length || weights.Length != verts.Length) return null;
+            var mats = new Matrix4x4[bones.Length];
+            for (int i = 0; i < bones.Length; i++)
+            {
+                if (bones[i] == null) return null;
+                mats[i] = bones[i].localToWorldMatrix * bind[i];
+            }
+            var world = new Vector3[verts.Length];
+            for (int i = 0; i < verts.Length; i++)
+            {
+                var w = weights[i];
+                Vector3 v = verts[i];
+                world[i] = mats[w.boneIndex0].MultiplyPoint3x4(v) * w.weight0 + mats[w.boneIndex1].MultiplyPoint3x4(v) * w.weight1 +
+                           mats[w.boneIndex2].MultiplyPoint3x4(v) * w.weight2 + mats[w.boneIndex3].MultiplyPoint3x4(v) * w.weight3;
+            }
+            if (!Application.isPlaying) Debug.Log($"[Ranch] saddle skinned by hand: {verts.Length} points, middle {(world.Length > 0 ? world[0] : Vector3.zero)} vs drawn {smr.bounds.center}");
+            return world;
+        }
+
+        /// <summary>For the build's stills, where LateUpdate does not run: feet into the irons once.</summary>
+        public bool PoseStirrupsNow()
+        {
+            if (horse == null) return false;
+            FindBones();
+            FindStirrups();
+            if (!hasStir) return false;
+            stirAt = float.MaxValue;
+            // As in play: the legs open round the barrel first (LateUpdate does not run for the stills).
+            Spread(thighL, calfL);
+            Spread(thighR, calfR);
+            Vector3 l0 = footL.position, r0 = footR.position;
+            Stirrups();
+            stirAt = 0f;
+            Debug.Log($"[Ranch] stirrups on {horse.name}: saddle {saddle.name}, left tread {stirSpace.TransformPoint(stirL)} foot {l0} -> {footL.position}, " +
+                      $"right tread {stirSpace.TransformPoint(stirR)} foot {r0} -> {footR.position}, horse at {horse.transform.position}");
+            return true;
+        }
+
+        void Stirrups()
+        {
+            if (horse == null || footL == null || footR == null || thighL == null || thighR == null) return;
+            bool saddleGone = saddle == null || !saddle.gameObject.activeInHierarchy || !saddle.enabled;
+            if (saddleGone || Time.time > stirAt)
+            {
+                // Looked for again now and then: tack is changed in the tack room, and a saddle put on later shows.
+                if (saddleGone || !hasStir) FindStirrups();
+                stirAt = Time.time + 2f;
+            }
+            if (!hasStir || stirSpace == null) return;
+            Transform h = horse.transform;
+            // The ankle sits above and a little behind the ball of the foot, which rests on the tread.
+            Vector3 lift = h.up * 0.075f - h.forward * 0.06f;
+            // A little outside the tread's middle, so the leg comes down outside the fender or flap.
+            Place(thighL, calfL, footL, stirSpace.TransformPoint(stirL) + lift - h.right * 0.04f);
+            Place(thighR, calfR, footR, stirSpace.TransformPoint(stirR) + lift + h.right * 0.04f);
+        }
+
+        void Place(Transform upper, Transform mid, Transform end, Vector3 t)
+        {
+            if (upper == null || mid == null || end == null) return;
+            // A tread found far from the foot is a wrong find (an odd saddle mesh): leave that leg as posed.
+            if ((end.position - t).sqrMagnitude > 0.5f * 0.5f) { Debug.Log($"[Ranch] stirrup too far for {end.name}: {(end.position - t).magnitude:0.00} m"); return; }
+            Quaternion keepFoot = end.rotation;
+            Vector3 a = upper.position, b = mid.position, c = end.position;
+            float lab = (b - a).magnitude, lcb = (c - b).magnitude;
+            // Out of reach (irons hung for a longer leg): a leg locked straight looks worse than one bent as posed.
+            // A few centimeters short is taken up by the leg reaching down straight (heel down) to the iron.
+            if ((t - a).magnitude > lab + lcb + 0.05f) return;
+            float lat = Mathf.Clamp((t - a).magnitude, 0.05f, lab + lcb - 0.002f);
+            Vector3 ca = (c - a).normalized, ba = (b - a).normalized, ab = (a - b).normalized, cb = (c - b).normalized, ta = (t - a).normalized;
+            float ac_ab_0 = Mathf.Acos(Mathf.Clamp(Vector3.Dot(ca, ba), -1f, 1f));
+            float ba_bc_0 = Mathf.Acos(Mathf.Clamp(Vector3.Dot(ab, cb), -1f, 1f));
+            float ac_at_0 = Mathf.Acos(Mathf.Clamp(Vector3.Dot(ca, ta), -1f, 1f));
+            float ac_ab_1 = Mathf.Acos(Mathf.Clamp((lcb * lcb - lab * lab - lat * lat) / (-2f * lab * lat), -1f, 1f));
+            float ba_bc_1 = Mathf.Acos(Mathf.Clamp((lat * lat - lab * lab - lcb * lcb) / (-2f * lab * lcb), -1f, 1f));
+            Vector3 axis0 = Vector3.Cross(c - a, b - a);
+            if (axis0.sqrMagnitude < 1e-6f) axis0 = Vector3.Cross(c - a, horse.transform.forward);   // knee bends forward
+            axis0.Normalize();
+            Vector3 axis1 = Vector3.Cross(c - a, t - a);
+            Quaternion r0 = Quaternion.AngleAxis((ac_ab_1 - ac_ab_0) * Mathf.Rad2Deg, axis0);
+            Quaternion r1 = Quaternion.AngleAxis((ba_bc_1 - ba_bc_0) * Mathf.Rad2Deg, axis0);
+            Quaternion r2 = axis1.sqrMagnitude < 1e-8f ? Quaternion.identity : Quaternion.AngleAxis(ac_at_0 * Mathf.Rad2Deg, axis1.normalized);
+            mid.rotation = r1 * mid.rotation;
+            upper.rotation = r2 * r0 * upper.rotation;
+            end.rotation = keepFoot;
         }
 
         /// <summary>Opens the hip so the knee drops (the body has risen) while the lower leg keeps its line.</summary>

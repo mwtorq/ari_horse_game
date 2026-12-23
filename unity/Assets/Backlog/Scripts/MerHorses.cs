@@ -27,9 +27,10 @@ namespace Backlog
         const string Template = "Arabian";
         static readonly string[] Kinds = { "mare", "stallion", "mare" };
         static readonly string[] CoatNames = { "Sea-green mer-horse", "Silver-blue mer-horse", "Pearl mer-horse" };
-        static readonly Color[] CoatTints = { new Color(0.70f, 0.90f, 0.84f), new Color(0.74f, 0.84f, 1.00f), new Color(1.00f, 0.97f, 0.93f) };
-        static readonly Color[] HairTints = { new Color(0.30f, 0.58f, 0.58f), new Color(0.36f, 0.46f, 0.74f), new Color(0.72f, 0.90f, 0.93f) };
-        static readonly Color[] FinTints = { new Color(0.36f, 0.82f, 0.72f), new Color(0.44f, 0.62f, 1.00f), new Color(0.90f, 0.95f, 1.00f) };
+        // Sea colors over the dapple gray coat, light enough for the deep sea light (Dec 23), with darker manes and fins.
+        static readonly Color[] CoatTints = { new Color(0.66f, 0.92f, 0.84f), new Color(0.74f, 0.84f, 1.05f), new Color(1.08f, 1.05f, 1.02f) };
+        static readonly Color[] HairTints = { new Color(0.10f, 0.30f, 0.32f), new Color(0.14f, 0.20f, 0.44f), new Color(0.50f, 0.70f, 0.80f) };
+        static readonly Color[] FinTints = { new Color(0.16f, 0.60f, 0.56f), new Color(0.26f, 0.40f, 0.90f), new Color(0.62f, 0.80f, 0.95f) };
 
         RanchPlayer player;
         readonly List<RanchHorse> horses = new List<RanchHorse>();
@@ -136,6 +137,7 @@ namespace Backlog
             var h = go.GetComponent<RanchHorse>();
             var hb = go.GetComponent<HorseBreed>();
             if (hb != null) hb.breed = "Mer-horse";            // keeps the Arabian build, but not an Arabian to copy or sell
+            LongMane(hb);
             h.wild = true;
             h.herd = null;
             h.kind = Kinds[i % Kinds.Length];
@@ -145,6 +147,15 @@ namespace Backlog
             if (src.coatTextures != null)
                 for (int k = 0; k < src.coatTextures.Length; k++)
                     if (src.coatNames != null && k < src.coatNames.Length && src.coatNames[k].ToLowerInvariant().Contains("gray")) gray = src.coatTextures[k];
+            // Dappled like light through water (Dec 23): the dapple gray coat of a herd Andalusian or Percheron.
+            foreach (var other in new[] { "Andalusian", "Percheron" })
+            {
+                var t = HorseDealer.Template(other);
+                if (t == null || t.coatTextures == null || t.coatNames == null) continue;
+                for (int k = 0; k < t.coatTextures.Length && k < t.coatNames.Length; k++)
+                    if (t.coatNames[k].ToLowerInvariant().Contains("dapple") && t.coatTextures[k] != null) { gray = t.coatTextures[k]; break; }
+                if (gray != null && gray.name.Contains("dapple")) break;
+            }
             h.coatNames = (string[])CoatNames.Clone();
             h.coatTints = (Color[])CoatTints.Clone();
             h.hairTints = (Color[])HairTints.Clone();
@@ -181,9 +192,21 @@ namespace Backlog
                 if (n.Contains("coat") && coat == null) coat = smr;
             }
             if (coat == null || coat.sharedMesh == null) return;
+            // A wet, pearly sheen on the coat (RanchHorse.ApplyCoat keeps other block values when it sets the coat).
+            {
+                var block = new MaterialPropertyBlock();
+                var cm = coat.sharedMaterials;
+                for (int i = 0; i < cm.Length; i++)
+                {
+                    if (cm[i] == null || !cm[i].name.ToLowerInvariant().Contains("coat")) continue;
+                    coat.GetPropertyBlock(block, i);
+                    block.SetFloat("_Smoothness", 0.62f);
+                    coat.SetPropertyBlock(block, i);
+                }
+            }
             var bones = coat.bones;
             var binds = coat.sharedMesh.bindposes;
-            int head = -1, neck = -1, dock = -1, hair = -1;
+            int head = -1, neck = -1, dock = -1, dock2 = -1, hair = -1;
             for (int i = 0; i < bones.Length && i < binds.Length; i++)
             {
                 if (bones[i] == null) continue;
@@ -192,15 +215,17 @@ namespace Backlog
                 // has no neck bone at the Akhal one's spot, so its size comes from the horse's scale.
                 if (n.StartsWith("DEF-head") || n.StartsWith("BN_Head_00")) head = i;
                 else if (n.StartsWith("DEF-neck_05")) neck = i;
-                else if (n.StartsWith("DEF-tail_06") || n.StartsWith("BN_Tail_02")) dock = i;
+                else if (n.StartsWith("DEF-tail_06") || n.StartsWith("BN_Tail_00")) dock = i;   // the tail root, at the croup (Dec 23)
+                else if (n.StartsWith("BN_Tail_02")) dock2 = i;
                 else if (n.StartsWith("DEF-tail_07") || (n.StartsWith("BN_Tail_04") && !n.Contains("end"))) hair = i;
             }
+            if (dock < 0) dock = dock2;   // a coat skinned without the tail root: the old spot
             if (head < 0 || dock < 0) return;
             // On the Paint rig the tail hair is part of the mane mesh, so it can't be switched off: fold the hair
             // past the dock away instead (the fluke hangs on the dock bone, above it).
             // Every transform of the horse: the coat mesh's own bone list leaves out the bones only the hair uses.
             foreach (var t in h.GetComponentsInChildren<Transform>(true))
-                if (t.name.StartsWith("BN_Tail_03")) t.localScale = Vector3.one * 0.02f;
+                if (t.name.StartsWith("BN_Tail_01")) t.localScale = Vector3.one * 0.02f;   // the whole hanging tail folds away
             // Editor stills: skin from the bones as they are now, not from the last player-loop update.
             if (!Application.isPlaying)
                 foreach (var smr in h.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.forceMatrixRecalculationPerRender = true;
@@ -218,11 +243,30 @@ namespace Backlog
             var horn = Part("MerHorn", HornMesh(0.44f * k, 0.042f * k), Mat(baseMat, null, new Color(1f, 0.97f, 0.88f), 0.8f));
             Fix(horn, bones[head], headW, Matrix4x4.TRS(hornAt, Quaternion.FromToRotation(Vector3.up, axis), Vector3.one));
             // Fluke: from the end of the dock, back along the tail and flaring into two lobes.
-            Vector3 along = hair >= 0 ? ((Vector3)BindWorld(hair).GetColumn(3) - dockP).normalized : -fwd;
-            if (along.sqrMagnitude < 0.5f) along = -fwd;
+            // Carried out behind and a little down, like a fish's tail. (The Paint rig's tail bones hang straight
+            // down, so following them left the fluke dangling flat against the hocks: user, Dec 23.)
+            Vector3 along = (-fwd * 0.9f - up * 0.42f).normalized;
+            if (hair >= 0 && !Application.isPlaying) Debug.Log("[Backlog] mer fluke carried back, tail bones hang " + Vector3.Angle(((Vector3)BindWorld(hair).GetColumn(3) - dockP), -up).ToString("0") + " deg from down");
             // The fluke spreads in the horse's own up-and-down plane, so it shows broadside from either side.
             var fluke = Part("MerFluke", FlukeMesh(0.78f * k, 0.98f * k), Mat(baseMat, FinTexture(), fin, 0.55f));
             Fix(fluke, bones[dock], dockW, Matrix4x4.TRS(dockP, Quaternion.LookRotation(along, h.transform.right), Vector3.one));
+        }
+
+        /// <summary>A longer, flowing sea mane than the Arabian it is copied from (Dec 23). Before the copy wakes up,
+        /// so HorseBreed takes it as the mane's own scale.</summary>
+        static void LongMane(HorseBreed hb)
+        {
+            if (hb == null || hb.bones == null) return;
+            if (hb.scale == null) hb.scale = new float[0];
+            int had = hb.scale.Length;
+            if (had < hb.bones.Length)
+            {
+                System.Array.Resize(ref hb.scale, hb.bones.Length);
+                for (int i = had; i < hb.scale.Length; i++) hb.scale[i] = 1f;   // bones with no scale edit stay as they are
+            }
+            for (int i = 0; i < hb.bones.Length; i++)
+                if (hb.bones[i] != null && hb.bones[i].name.StartsWith("BN_Hair_0"))
+                    hb.scale[i] *= 1.2f;
         }
 
         static Transform Part(string name, Mesh mesh, Material mat)
@@ -520,6 +564,15 @@ namespace Backlog
             if (src.coatTextures != null)
                 for (int k = 0; k < src.coatTextures.Length; k++)
                     if (src.coatNames != null && k < src.coatNames.Length && src.coatNames[k].ToLowerInvariant().Contains("gray")) gray = src.coatTextures[k];
+            // Dappled like light through water (Dec 23): the dapple gray coat of a herd Andalusian or Percheron.
+            foreach (var other in new[] { "Andalusian", "Percheron" })
+            {
+                var t = HorseDealer.Template(other);
+                if (t == null || t.coatTextures == null || t.coatNames == null) continue;
+                for (int k = 0; k < t.coatTextures.Length && k < t.coatNames.Length; k++)
+                    if (t.coatNames[k].ToLowerInvariant().Contains("dapple") && t.coatTextures[k] != null) { gray = t.coatTextures[k]; break; }
+                if (gray != null && gray.name.Contains("dapple")) break;
+            }
             h.coatNames = (string[])CoatNames.Clone();
             h.coatTints = (Color[])CoatTints.Clone();
             h.hairTints = (Color[])HairTints.Clone();

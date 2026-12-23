@@ -189,6 +189,8 @@ namespace Ranch.EditorTools
             // Tack room, food room, wheelbarrow, hose, auto-care and martingales (Backlog/Editor/RanchSceneBuilder.BarnGear.cs, B260-B266).
             try { BuildBarnGear(ranchBarn); }
             catch (Exception e) { Debug.LogWarning("[Ranch] barn gear skipped: " + e); }
+            try { ShortenStirrups(); }                               // irons at the rider's reach (B626)
+            catch (Exception e) { Debug.LogWarning("[Ranch] stirrups skipped: " + e); }
 
             try { RundownFinish(); }
             catch (Exception e) { Debug.LogWarning("[Ranch] rundown finish skipped: " + e); }
@@ -226,6 +228,9 @@ namespace Ranch.EditorTools
             urp.shadowDistance = 90f;
             urp.shadowCascadeCount = 2;
             urp.mainLightShadowmapResolution = 2048;
+            // Depth bias 2 (default 1): at 1 the rider and townsfolk faces shaded themselves in sunlight (pale bands
+            // round the eyes and temples, shadow acne; found by the people thread, Dec 23, 2026). Normal bias stays 1.
+            urp.shadowDepthBias = 2f;
             AssetDatabase.CreateAsset(urp, Gen + "/RanchURP.asset");
             var so = new SerializedObject(urp);
             SetBool(so, "m_SoftShadowsSupported", true);
@@ -1124,7 +1129,7 @@ namespace Ranch.EditorTools
             var root = new GameObject("WildHerds").transform;
             root.SetParent(parent, false);
             var herds = new List<RanchHerd>();
-            int[] sizes = { 5, 7, 6 };
+            int[] sizes = Breeds.EditorTools.BreedSetup.HerdSizes;   // herds 4 and 5 carry the chart breeds (Dec 23)
             string[] kinds = { "mare", "mare", "mare", "colt", "filly", "mare", "stallion" };
             Vector3 center = B2U(2f, 10f, 0f);
             var used = new HashSet<string>();
@@ -1132,8 +1137,9 @@ namespace Ranch.EditorTools
             {
                 var go = new GameObject("Herd" + (k + 1));
                 go.transform.SetParent(root, false);
-                float ang = (40f + 120f * k) * Mathf.Deg2Rad;
-                float bx = 2f + Mathf.Sin(ang) * 150f, by = 10f + Mathf.Cos(ang) * 150f;
+                // Herds 4 and 5 sit between the first three, a little farther out.
+                float ang = (k < 3 ? 40f + 120f * k : 100f + 120f * (k - 3)) * Mathf.Deg2Rad, hr = k < 3 ? 150f : 200f;
+                float bx = 2f + Mathf.Sin(ang) * hr, by = 10f + Mathf.Cos(ang) * hr;
                 go.transform.position = B2U(bx, by, 0f);
                 var herd = go.AddComponent<RanchHerd>();
                 var members = new List<RanchHorse>();
@@ -1225,6 +1231,8 @@ namespace Ranch.EditorTools
             ctrl.AddParameter("Turn", AnimatorControllerParameterType.Float);
             ctrl.AddParameter("Graze", AnimatorControllerParameterType.Bool);
             ctrl.AddParameter(new AnimatorControllerParameter { name = "JumpRate", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
+            ctrl.AddParameter("Backing", AnimatorControllerParameterType.Bool);
+            ctrl.AddParameter(new AnimatorControllerParameter { name = "BackRate", type = AnimatorControllerParameterType.Float, defaultFloat = 0.4f });
             var sm = ctrl.layers[0].stateMachine;
             var move = ctrl.CreateBlendTreeInController("Move", out BlendTree tree, 0);
             tree.blendType = BlendTreeType.Simple1D;
@@ -1255,6 +1263,24 @@ namespace Ranch.EditorTools
                 back.hasExitTime = false;
                 back.duration = 0.5f;
                 back.AddCondition(AnimatorConditionMode.IfNot, 0f, "Graze");
+            }
+
+            // Rein back: diagonal pairs stepping backward, slow and short (RanchSceneBuilder.ReinBack.cs).
+            var reinBack = trot != walk ? MakeReinBack(h.model, trot) : null;
+            if (reinBack != null)
+            {
+                var rb = sm.AddState("ReinBack");
+                rb.motion = reinBack;
+                rb.speedParameter = "BackRate";
+                rb.speedParameterActive = true;
+                var into = move.AddTransition(rb);
+                into.hasExitTime = false;
+                into.duration = 0.3f;
+                into.AddCondition(AnimatorConditionMode.If, 0f, "Backing");
+                var outof = rb.AddTransition(move);
+                outof.hasExitTime = false;
+                outof.duration = 0.3f;
+                outof.AddCondition(AnimatorConditionMode.IfNot, 0f, "Backing");
             }
 
             // The jump clip carries its own rise and landing. RanchHorse starts it and sets its pace.
@@ -1309,6 +1335,7 @@ namespace Ranch.EditorTools
             horse.jumpLength = data.jump.length;
             horse.home = holder.position;
             horse.gaitSpeeds = gaits;
+            horse.reinBackClipSpeed = Mathf.Max(0.2f, cs.Trot * ReinBackShare);
             horse.boundsCenter = B2U(2f, 10f, 0f);
             horse.boundsRadius = 240f;
             var needs = holder.gameObject.AddComponent<Ranch.HorseNeeds>();

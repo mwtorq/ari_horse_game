@@ -53,7 +53,7 @@ namespace Opening
                 case Mood.Sad: want[Sad] = 62f; want[Brows] = 38f; break;
                 case Mood.Cry: want[Cry] = 55f; want[Sad] = 40f; want[Closed] = 38f; break;
                 case Mood.Moved: want[Sad] = 28f; want[Smile] = 30f; want[Brows] = 32f; break;
-                case Mood.Amazed: want[Surprise] = 65f; want[Smile] = 45f; want[Brows] = 30f; want[Mouth] = 12f; break;
+                case Mood.Amazed: want[Surprise] = 65f; want[Smile] = 45f; want[Brows] = 30f; want[Mouth] = 12f; break;   // full again: the rider's inner lip is muted now (people PR 352)
                 case Mood.Smile: want[Smile] = 85f; want[Brows] = 10f; break;
                 case Mood.Resolve: want[Smile] = 55f; want[Brows] = 8f; break;
             }

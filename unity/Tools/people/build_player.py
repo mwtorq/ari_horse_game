@@ -97,6 +97,8 @@ body = basemesh
 # Facial expression deltas (B305), read before the helper geometry is removed so vertex indices still match.
 face_world, face_shapes = pc.face_unit_deltas(body, os.path.join(MPFB_SRC, 'data', 'targets', 'expression', 'units', 'caucasian'))
 pc.drop_helpers(body)
+# Hands (opening thread, Dec 23): slimmer tapered fingers, a thinner palm, knuckle bumps; nail beds for the texture.
+nail_uv = [t for tris in pc.refine_hands([body], arm).values() for t in tris]
 
 waist_z = pc.bone_head_world(arm, 'spine_01').z + (0.02 if F else 0.0)
 hide_sets = {}  # mesh id -> set of body vertex indices it hides
@@ -192,6 +194,7 @@ manifest = {
     'skins': {k: f'Skin{tag}_{k}' for k in SKINS},
     'seatAnchorUnity': [0.0, seat.z, -seat.y],
     'textureSources': srcs, 'printRegions': prints,
+    'nailUV': [[[round(u, 5), round(v, 5)] for u, v in t] for t in nail_uv],
 }
 with open(os.path.join(OUT, f'rider_{tag}_build.json'), 'w') as fh:
     json.dump(manifest, fh, indent=1)
