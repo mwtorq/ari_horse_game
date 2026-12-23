@@ -6,13 +6,13 @@ namespace Economy
     /// <summary>
     /// Hay bought in town goes straight to the hay stack in your ranch barn's food room (backlog B551; user, Dec 23,
     /// 2026: "Can buy hay in town and it automatically is delivered to ranch"). The barn's stock is the ranch
-    /// thread's Ranch.RanchHay (flakes, 4 to a bale, 36 at most); it is reached by reflection, so this compiles
+    /// thread's Ranch.RanchHay (flakes, 4 to a bale, 32 bales at most); it is reached by reflection, so this compiles
     /// whether or not that class is in the build yet, and falls back to its saved key "ranch_barn_hay".
     /// </summary>
     public static class HayDelivery
     {
         const string Key = "ranch_barn_hay";
-        const int PerBale = 4, Cap = 36;
+        const int PerBale = 4, Cap = 128;   // 32 bales (user, Dec 23, 2026); RanchHay.Cap wins when present
         static System.Type hay;
         static bool looked;
 
