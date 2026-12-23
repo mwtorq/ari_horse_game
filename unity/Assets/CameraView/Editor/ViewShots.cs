@@ -41,7 +41,18 @@ namespace CameraView.EditorTools
                 {
                     player.SeatRider(horse);
                     var anim = player.riderFigure.GetComponentInChildren<Animator>();
-                    if (anim != null) for (int i = 0; i < 10; i++) anim.Update(0.2f);
+                    // Sit the rider in the saddle: editor stills play no animation, and without this the rider stood up
+                    // through the horse in the stills (user, Dec 23: "the person's legs are in the horse").
+                    if (anim != null)
+                    {
+                        anim.Rebind();
+                        anim.SetBool("Riding", true);
+                        int sit = Animator.StringToHash("RideSit");
+                        if (anim.HasState(0, sit)) anim.Play(sit, 0, 0.5f);
+                        anim.Update(0f);
+                        anim.Update(0.4f);
+                        Debug.Log("[View] rider seated: " + (anim.HasState(0, sit) ? "RideSit" : "no RideSit state"));
+                    }
                 }
             }
             catch (Exception e) { Debug.LogWarning("[View] rider not seated: " + e.Message); }
