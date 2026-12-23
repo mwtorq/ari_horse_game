@@ -471,3 +471,79 @@ def add_face_shapes(objs, world, shapes, k=4, reach=0.012):
                 key.data[vi].co = o.data.vertices[vi].co + Vector((inv @ dw).tolist())
         added += 1
     return added
+
+FINGERS = ('thumb', 'index', 'middle', 'ring', 'pinky')
+
+
+def refine_hands(objs, arm):
+    """Slimmer, tapered fingers, a thinner palm and knuckle bumps on the rest mesh (opening thread: thick,
+    round-ended fingers, puffy palm, no knuckles). Works on any skinned mesh with the game_engine finger groups.
+    Returns the UV triangles of the nail beds, per object name, for painting nails into the skin texture."""
+    from mathutils import Vector
+    mw = arm.matrix_world
+    nails = {}
+    for side in ('l', 'r'):
+        B = {b.name: (mw @ b.head_local, mw @ b.tail_local) for b in arm.data.bones if b.name.endswith('_' + side)}
+        if f'hand_{side}' not in B or f'index_01_{side}' not in B:
+            continue
+        hh, ht = B[f'hand_{side}']
+        hax = (ht - hh).normalized()
+        across = (B[f'index_01_{side}'][0] - B[f'pinky_01_{side}'][0]).normalized()
+        dorsal = hax.cross(across).normalized()
+        if dorsal.dot(B[f'thumb_01_{side}'][1] - (hh + ht) * 0.5) > 0:   # the thumb sits on the palm side
+            dorsal = -dorsal
+        for o in objs:
+            groups = {g.index: g.name for g in o.vertex_groups}
+            ow = o.matrix_world; oi = ow.inverted(); rot = ow.to_3x3()
+            me = o.data
+            moved = 0
+            tip_verts = set()
+            for v in me.vertices:
+                ws = {groups[g.group]: g.weight for g in v.groups if g.group in groups}
+                fw = {n: w for n, w in ws.items() if n.endswith('_' + side) and n.split('_')[0] in FINGERS}
+                wf = sum(fw.values()); whand = ws.get(f'hand_{side}', 0.0)
+                if wf < 0.05 and whand < 0.3:
+                    continue
+                p = ow @ v.co
+                nrm = (rot @ v.normal).normalized()
+                q = p.copy()
+                if wf >= 0.05:
+                    bone = max(fw, key=fw.get)
+                    h, t = B[bone]
+                    ax = t - h; L = ax.length; ax = ax / L
+                    s = (p - h).dot(ax) / L
+                    r = (p - h) - ax * ((p - h).dot(ax))
+                    seg = int(bone.split('_')[1])
+                    thumb = bone.startswith('thumb')
+                    if seg == 3:
+                        k = 0.86 - 0.19 * min(max(s, 0.0), 1.15) ** 1.4       # taper toward the tip
+                    else:
+                        k = 0.9 if seg == 1 else 0.87
+                    if thumb:
+                        k = 1.0 - (1.0 - k) * 0.7
+                    k = 1.0 - (1.0 - k) * min(wf, 1.0)
+                    q = h + ax * ((p - h).dot(ax)) + r * k
+                    # knuckles: a small rise on the back of each joint (the head of segments 1 and 2)
+                    if seg in (1, 2) and not thumb:
+                        d = (p - h).length
+                        rise = (0.0016 if seg == 1 else 0.0011) * max(0.0, 1.0 - d / 0.011)
+                        if nrm.dot(dorsal) > 0.35:
+                            q += nrm * rise * nrm.dot(dorsal)
+                    if seg == 3 and nrm.dot(dorsal) > 0.55 and 0.3 < s < 1.2:
+                        tip_verts.add(v.index)
+                elif whand >= 0.3:
+                    # thinner palm: pull toward the hand's mid plane along the back-of-hand direction
+                    off = (p - hh).dot(dorsal)
+                    q = p - dorsal * off * 0.12 * min(whand, 1.0)
+                if (q - p).length > 1e-7:
+                    v.co = oi @ q; moved += 1
+            if tip_verts and me.uv_layers.active:
+                uv = me.uv_layers.active.data
+                tris = nails.setdefault(o.name, [])
+                for poly in me.polygons:
+                    if all(i in tip_verts for i in poly.vertices):
+                        pts = [tuple(uv[li].uv) for li in poly.loop_indices]
+                        tris.append(pts)
+            if moved:
+                print(f'HANDS {o.name} {side}: {moved} verts, {len(tip_verts)} nail verts')
+    return nails
