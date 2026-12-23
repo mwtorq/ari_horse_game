@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 
 namespace Opening
@@ -10,12 +12,25 @@ namespace Opening
     /// on the phone, it stays on the screen through every camera move, the fingers hide it where they cover it,
     /// and taps are found by casting the touch onto the screen plane (Hit). Works in edit mode for CI shots.
     /// Layout units: a 400 x 864 portrait screen, origin top left.
+    /// The canvas sits on its own layer and a small camera films it into a texture that the glass itself
+    /// shows (unlit), so the picture is part of the screen surface and never fights the glass or the fingers
+    /// for depth. The main camera leaves that layer out (OpeningStage).
     /// </summary>
     public class OpeningPhoneUI
     {
         public enum Page { Off, Video, Ringing, Call, Messages }
 
         public const float UW = 400f, UH = 864f;
+        /// <summary>The layer the canvas lives on (Portraits uses 31).</summary>
+        public const int Layer = 30;
+        RenderTexture rt;
+        Camera rtCam;
+        Material glass;
+        /// <summary>The glass material showing the filmed pages, or null if it could not be made (then the canvas
+        /// itself is seen by the main camera, as before).</summary>
+        public Material Glass => glass;
+        /// <summary>The filmed pages (CI checks save it).</summary>
+        public RenderTexture Texture => rt;
         readonly Transform screen;          // the screen quad's parent pivot (the phone); forward out of the screen
         readonly float width, height;       // metres of visible screen
         readonly float lift;                // metres in front of the screen's centre plane
@@ -51,7 +66,7 @@ namespace Opening
             square = MakeSprite(Texture2D.whiteTexture);
 
             root = new GameObject("Phone screen UI", typeof(RectTransform));
-            root.layer = screenRenderer != null ? screenRenderer.gameObject.layer : 0;
+            root.layer = Layer;
             root.transform.SetParent(phone, false);
             var canvas = root.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;
@@ -111,12 +126,70 @@ namespace Opening
             replyGo = reply.gameObject;
             replyText = Label(reply.transform, "Text", 0, 0, UW - 48, 84, "I'm coming home, Mom.", 28, TextAnchor.MiddleCenter, Color.white, FontStyle.Bold);
 
+            foreach (var t in root.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = Layer;
+            MakeScreenCamera();
+
             hits["accept"] = (RectTransform)accept.transform;
             hits["decline"] = (RectTransform)decline.transform;
             hits["then"] = (RectTransform)thumbThen.transform;
             hits["now"] = (RectTransform)thumbNow.transform;
             hits["reply"] = (RectTransform)reply.transform;
             Refresh();
+        }
+
+        /// <summary>The texture the pages are filmed into, the camera that films them and the glass that shows them.</summary>
+        void MakeScreenCamera()
+        {
+            var unlit = Shader.Find("Universal Render Pipeline/Unlit");
+            if (unlit == null) { Debug.LogWarning("[Opening] no URP Unlit shader; the phone canvas is drawn in the room"); root.layer = 0; return; }
+            int rw = 540, rh = Mathf.RoundToInt(rw * UH / UW);
+            rt = new RenderTexture(rw, rh, 16, RenderTextureFormat.ARGB32) { name = "Phone screen", useMipMap = false, antiAliasing = 1 };
+            rt.Create();
+            owned.Add(rt);
+
+            var go = new GameObject("Phone screen camera");
+            go.transform.SetParent(screen, false);
+            // In front of the glass, looking back at it (along the phone's -Z), the phone's up as up: what a
+            // viewer facing the screen sees.
+            go.transform.localPosition = new Vector3(0f, 0f, lift + 0.02f);
+            go.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            rtCam = go.AddComponent<Camera>();
+            rtCam.orthographic = true;
+            rtCam.orthographicSize = height * 0.5f;
+            rtCam.aspect = width / height;
+            rtCam.nearClipPlane = 0.005f;
+            rtCam.farClipPlane = 0.04f;
+            rtCam.cullingMask = 1 << Layer;
+            rtCam.clearFlags = CameraClearFlags.SolidColor;
+            rtCam.backgroundColor = Color.black;
+            rtCam.targetTexture = rt;
+            rtCam.depth = -50f;
+            rtCam.allowHDR = false; rtCam.allowMSAA = false; rtCam.useOcclusionCulling = false;
+            rtCam.enabled = false;
+            var data = rtCam.GetUniversalAdditionalCameraData();
+            data.renderPostProcessing = false;
+            data.antialiasing = AntialiasingMode.None;
+            data.renderShadows = false;
+            data.requiresColorTexture = false;
+            data.requiresDepthTexture = false;
+            owned.Add(go);
+
+            glass = new Material(unlit) { name = "Phone glass (pages)" };
+            glass.SetTexture("_BaseMap", rt);
+            glass.mainTexture = rt;
+            glass.SetColor("_BaseColor", Color.white);
+            if (glass.HasProperty("_Cull")) glass.SetFloat("_Cull", 0f);     // the glass quad faces into the case
+            owned.Add(glass);
+        }
+
+        /// <summary>Films the open page now (edit mode, where cameras don't run on their own).</summary>
+        void FilmNow()
+        {
+            if (rtCam == null) return;
+            Canvas.ForceUpdateCanvases();
+            var request = new RenderPipeline.StandardRequest { destination = rt };
+            if (RenderPipeline.SupportsRenderRequest(rtCam, request)) RenderPipeline.SubmitRenderRequest(rtCam, request);
+            else rtCam.Render();
         }
 
         public void SetPhotos(Texture then, Texture now)
@@ -130,6 +203,7 @@ namespace Opening
         public void Refresh()
         {
             root.SetActive(page != Page.Off);
+            if (rtCam != null) rtCam.enabled = Application.isPlaying && page != Page.Off;
             if (page == Page.Off) return;
             group.alpha = alpha;
             video.SetActive(page == Page.Video);
@@ -161,6 +235,7 @@ namespace Opening
                 Cover(thumbNow, 1f, new Vector2(0.5f, 0.5f));
                 replyGo.SetActive(replyShown);
             }
+            if (!Application.isPlaying) FilmNow();
         }
 
         /// <summary>Which control a touch at screenPos (pixels, bottom-left origin) lands on: "accept", "decline",
@@ -205,6 +280,7 @@ namespace Opening
 
         public void Dispose()
         {
+            if (rtCam != null) rtCam.targetTexture = null;
             if (root != null) Kill(root);
             foreach (var o in owned) Kill(o);
             owned.Clear();

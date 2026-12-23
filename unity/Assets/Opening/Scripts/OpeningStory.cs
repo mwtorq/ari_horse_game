@@ -74,6 +74,29 @@ namespace Opening
         bool cityOn;
 
         /// <summary>Plays the opening, then calls onDone. The caller keeps the player's controls off meanwhile.</summary>
+        /// <summary>True while the opening plays (apartment, call, flight and drive). Other HUD buttons stay hidden
+        /// then: only Skip shows.</summary>
+        public static bool Running { get; private set; }
+
+        // The world's background (wind high above the ranch, birds) is silenced while the opening plays; the
+        // apartment has its own city sounds.
+        float ambientKeep = -1f;
+        float AmbientVol => (ambientKeep >= 0f ? ambientKeep : 1f) * SoundOut.Master;
+        void MuteWorld(bool mute)
+        {
+            if (mute)
+            {
+                if (ambientKeep >= 0f) return;
+                ambientKeep = SoundOut.Master > 0f ? SoundOut.BusVolume(Bus.Ambient) / SoundOut.Master : 1f;
+                SoundOut.SetBusVolume(Bus.Ambient, 0f);
+            }
+            else if (ambientKeep >= 0f)
+            {
+                SoundOut.SetBusVolume(Bus.Ambient, ambientKeep);
+                ambientKeep = -1f;
+            }
+        }
+
         public static OpeningStory Play(Action onDone)
         {
             var go = new GameObject("Opening Story");
@@ -105,13 +128,15 @@ namespace Opening
             citySrc = cityGo.AddComponent<AudioSource>();
             citySrc.playOnAwake = false; citySrc.spatialBlend = 0f;
             var lp = cityGo.AddComponent<AudioLowPassFilter>();
-            lp.cutoffFrequency = 2400f;
+            lp.cutoffFrequency = 1600f;
         }
 
-        void Start() { StartCoroutine(Run()); }
+        void Start() { Running = true; MuteWorld(true); StartCoroutine(Run()); }
 
         void OnDestroy()
         {
+            Running = false;
+            MuteWorld(false);
             foreach (var t in new[] { phonePortrait, phoneLandscape, dot }) if (t != null) Destroy(t);
             foreach (var rt in renders) if (rt != null) { rt.Release(); Destroy(rt); }
             if (stage != null) { stage.Dispose(); stage = null; }
@@ -165,23 +190,26 @@ namespace Opening
             else ringSrc.Stop();
         }
 
+        /// <summary>New York through a closed window, kept plain: now and then a distant car horn, and at most one
+        /// far-off siren some way into the scene. No beds, nothing close.</summary>
         IEnumerator City()
         {
-            float next = Time.unscaledTime + 3.5f;
+            float start = Time.unscaledTime;
+            float next = start + UnityEngine.Random.Range(6f, 10f);
             bool sirenPlayed = false;
             while (cityOn)
             {
                 if (Time.unscaledTime >= next)
                 {
-                    bool siren = !sirenPlayed || UnityEngine.Random.value < 0.25f;
+                    bool siren = !sirenPlayed && Time.unscaledTime - start > 35f && UnityEngine.Random.value < 0.5f;
                     var clip = SoundBank.Pick(siren ? "Opening/City/siren" : "Opening/City/horn");
                     if (clip != null)
                     {
-                        citySrc.pitch = siren ? 1f : UnityEngine.Random.Range(0.9f, 1.08f);
-                        citySrc.PlayOneShot(clip, (siren ? 0.32f : UnityEngine.Random.Range(0.12f, 0.2f)) * Vol(Bus.Ambient));
+                        citySrc.pitch = siren ? 1f : UnityEngine.Random.Range(0.92f, 1.05f);
+                        citySrc.PlayOneShot(clip, (siren ? 0.12f : UnityEngine.Random.Range(0.06f, 0.11f)) * AmbientVol);
                         if (siren) sirenPlayed = true;
                     }
-                    next = Time.unscaledTime + (siren ? 16f : 7f) + UnityEngine.Random.Range(0f, 9f);
+                    next = Time.unscaledTime + UnityEngine.Random.Range(14f, 26f);
                 }
                 yield return null;
             }
@@ -462,6 +490,8 @@ namespace Opening
 
         void End()
         {
+            Running = false;
+            MuteWorld(false);
             EndStage();
             // Give the family car back: parked by the house (where the drive ends) and drivable.
             if (FamilyCar.Drive != null)
@@ -794,7 +824,7 @@ namespace Opening
                 {
                     soundOn = true;
                     carSrc.clip = arrive;
-                    carSrc.volume = 0.8f * Vol(Bus.Ambient);
+                    carSrc.volume = 0.8f * AmbientVol;
                     carSrc.time = Mathf.Clamp(ArriveStop - D, 0f, arrive.length - 0.1f);
                     carSrc.Play();
                 }
@@ -813,6 +843,7 @@ namespace Opening
                 else
                 {
                     flying = false;
+                    MuteWorld(false);       // down at the ranch: its own sounds again
                     sparkle = Mathf.MoveTowards(sparkle, 0f, dt * 0.6f);
                     if (!yard && s >= cutAt)
                     {
@@ -924,7 +955,28 @@ namespace Opening
             phoneSmall.fontSize = Mathf.Max(10, (int)(s.height / 28f));
         }
 
+        static System.Reflection.MethodInfo storyDraws;
+        static bool storyDrawsLooked;
+        /// <summary>Tells RanchHud (by name, so this builds without it) that the labels and buttons drawn now are
+        /// the story's own: while the story runs RanchHud hides everything else.</summary>
+        static void StoryDraws(bool on)
+        {
+            if (!storyDrawsLooked)
+            {
+                storyDrawsLooked = true;
+                storyDraws = typeof(RanchHud).GetMethod("StoryDraws", new[] { typeof(bool) });
+            }
+            try { storyDraws?.Invoke(null, new object[] { on }); } catch (Exception) { }
+        }
+
         void OnGUI()
+        {
+            StoryDraws(true);
+            try { DrawGUI(); }
+            finally { StoryDraws(false); }
+        }
+
+        void DrawGUI()
         {
             Styles();
             GUI.depth = -20;
@@ -941,7 +993,7 @@ namespace Opening
 
             Rect phoneRect = DrawPhone();
 
-            if (sparkle > 0.01f) DrawSparkles(all, sparkle);
+            // (The drifting light motes read as "bubbles" on screen, so they are no longer drawn.)
 
             if (fullPhoto != null)
             {
