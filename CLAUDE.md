@@ -24,6 +24,9 @@ Also read [`docs/world-map-guide.md`](docs/world-map-guide.md) (world layout and
   - Before pushing again after a CI failure, report the exact error.
   - Whenever you tell the user a build time or ETA, give the linked GitHub Actions run ID with it (user rule, Dec 19, 2026). The run ID is also in the release notes of each download.
   - Only builds of `ongoing` publish to the `unity-dev-latest` download; feature-branch builds go to `unity-dev-preview`.
+  - **Check builds vs download builds** (Dec 23, 2026, B610-B612): a push to a thread branch is a check build (Linux only: compile, export, stills; no IPA, so it does not count against the one-IPA rule). Add `[ipa]` to the head commit only when a preview IPA is really needed. Builds of `ongoing` always make the IPA and render **no stills** (user choice) unless the commit says `[shots: ...]`.
+  - Ask only for the stills you need: `[shots: breed,people]` in the head commit (file-name prefixes, such as `world-farm` or `clothes-girl`), `[no shots]` for none; the default on thread branches is all 440 (about 10 min). Hand-started runs take `ipa` and `shots` inputs.
+  - A new push no longer cancels a running build; it waits, and only the newest waiting push builds. So push with `[skip ci]` until a change is ready to check.
   - Don't build IPAs whose visuals fail the realism gate unless the user asks for one. An IPA handed over must include the latest work from every stream.
 
 ## Assets, licenses and secrets

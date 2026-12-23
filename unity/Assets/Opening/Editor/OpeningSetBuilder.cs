@@ -454,6 +454,7 @@ namespace Opening.EditorTools
         /// <summary>Renders with the figure's skinned meshes swapped for baked copies (pose and blend shapes as set).</summary>
         static void RenderBaked(Camera cam, string outPath, int width, int height, GameObject figure)
         {
+            if (!global::Ranch.EditorTools.ShotFilter.Want(outPath)) return;   // only the stills this build asks for (B610)
             var copies = new List<GameObject>();
             var hidden = new List<SkinnedMeshRenderer>();
             try
@@ -481,6 +482,7 @@ namespace Opening.EditorTools
 
         static void Render(Camera cam, string outPath, int width, int height)
         {
+            if (!global::Ranch.EditorTools.ShotFilter.Want(outPath)) return;   // only the stills this build asks for (B610)
             var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             rt.Create();
             for (int pass = 0; pass < 2; pass++)
