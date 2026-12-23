@@ -2237,3 +2237,64 @@ def _gifts(g, rows, hw, hd, fl, cols, H, WT, CEIL):
     g.put("crock", c1.x, c1.y, c1.z, 0.0)
     g.put("basket", c2.x, c2.y, c2.z, 0.0)
     counter_goods(g, [candles, ph("photo"), ph("brass_b")])
+
+
+# ====================================================================== sea city rooms (B511 for the mer city)
+def mer_goods(g, kind, F=0.15):
+    """Goods for a round sea-city room (world thread's mer_dome; Blender model coordinates, door at -y, floor top F).
+    kind: "Pearl" (the Pearl Market), "Tea" (kelp tea house) or "Home". Only undersea things: pearls, rings,
+    necklaces, vases, bowls, jugs and crocks. The caller exports g.finish(name + "_Goods")."""
+    def pearl(x, y, z, r=0.012):
+        g.lathe((x, y, z), [(0.0, 0.0), (r * 0.7, r * 0.2), (r, r), (r * 0.7, r * 1.8), (0.0, 2 * r)], "ceramic_white", sides=6)
+
+    def pearl_bowl(x, y, z):
+        g.put("bowl", x, y, z, g.rnd.uniform(0, 3.1), s=0.9)
+        for k in range(7):
+            a = 2 * math.pi * k / 7
+            pearl(x + math.cos(a) * 0.045, y + math.sin(a) * 0.045, z + 0.03)
+        pearl(x, y, z + 0.045, 0.014)
+
+    def shelf_rows(cx, cy, width, z0, step, n=3):
+        # rows of a shelf unit opening toward -y: (start point, along, usable length, board top)
+        a = Vector((cx - (width - 0.3) / 2, cy, 0))
+        return [(a, Vector((1, 0, 0)), width - 0.3, F + z0 + j * step) for j in range(n)]
+
+    def fill(rows, picks, clear):
+        for a, u, L, z in rows:
+            t = 0.06
+            while t < L - 0.12:
+                p = a + u * t
+                w = picks[g.rnd.randrange(len(picks))](g, Vector((p.x, p.y - 0.02, z)), math.pi, Vector((0, -1, 0)), clear, u)
+                t += max(0.12, w) + g.rnd.uniform(0.03, 0.08)
+
+    def pearls_f(g_, p, rz, n_, hmax, u):
+        pearl_bowl(p.x + 0.07, p.y, p.z)
+        return 0.16
+
+    vessels = [ph("vase", maxh=0.48), ph("vase_old"), ph("crock"), ph("jug"), ph("bowl", 2), ph("bowl_big"), ph("brass_a"), ph("brass_b")]
+    if kind == "Pearl":
+        top = F + 1.025
+        # the counter: a velvet pad of rings, two pearl bowls, necklaces on a stand
+        g.box((-0.9, 2.2, top + 0.012), (0.9, 0.5, 0.024), 0.0, "velvet")
+        jewelry_tray()(g, Vector((-1.35, 2.2, top + 0.024)), 0.0, Vector((0, -1, 0)), 0.3, Vector((1, 0, 0)))
+        for k in range(3):
+            g.necklace(-0.75 + k * 0.32, 2.38, top + 0.2, -math.pi / 2, ("gold", "silver")[k % 2], k % 4)
+            g.box((-0.75 + k * 0.32, 2.38, top + 0.1), (0.012, 0.012, 0.2), 0.0, "silver")
+        pearl_bowl(0.55, 2.15, top)
+        pearl_bowl(1.05, 2.25, top)
+        g.put("vase", 1.5, 2.3, top, 0.4)
+        rows = shelf_rows(-1.15, 3.85, 1.9, 0.145, 0.617) + shelf_rows(1.15, 3.85, 1.9, 0.145, 0.617)
+        fill(rows, [pearls_f, jewelry_tray(), ph("brass_a"), ph("brass_b"), ph("vase", maxh=0.48), ph("watch", 2)], 0.5)
+    elif kind == "Tea":
+        for x, y in ((-2.3, 1.0), (2.3, 1.0), (0.0, 2.7)):
+            z = F + 0.42
+            g.put("jug", x - 0.15, y + 0.1, z, g.rnd.uniform(0, 6.2), s=0.8)
+            for k in range(3):
+                a = 2 * math.pi * k / 3 + 0.4
+                g.put("bowl", x + math.cos(a) * 0.38, y + math.sin(a) * 0.38, z, a, s=0.75)
+        fill(shelf_rows(2.3, 3.45, 1.5, 0.145, 0.483), [ph("crock"), ph("jug"), ph("bowl", 2), ph("enamel"), ph("vase_old")], 0.42)
+    elif kind == "Home":
+        fill(shelf_rows(0.0, 3.8, 1.9, 0.145, 0.617), vessels + [pearls_f], 0.5)
+    print("GOODS mer", kind, "tris", g.tris())
+    STATS.clear()
+    return g
