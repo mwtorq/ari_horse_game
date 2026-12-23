@@ -178,7 +178,7 @@ namespace Ranch
         // ------------------------------------------------------------------ hands on the reins
         // A rider carries the hands just above and in front of the withers, a hand's width apart, elbows bent at
         // the sides; the sit pose left them hanging on the thighs. Each arm reaches there, shoulder to elbow to wrist.
-        const float HandsAhead = 0.36f, HandsUp = 0.2f, HandsApart = 0.075f;
+        const float HandsAhead = 0.24f, HandsUp = 0.1f, HandsApart = 0.075f;
 
         void Hands()
         {
@@ -187,7 +187,7 @@ namespace Ranch
             Vector3 mid = pelvis.position + h.forward * HandsAhead + h.up * HandsUp;
             // Faster gaits: the hands come a little forward and lower with the rider's forward seat.
             float pace = Mathf.InverseLerp(horse.gaitSpeeds[1], horse.gaitSpeeds[horse.gaitSpeeds.Length - 1], horse.Speed);
-            mid += h.forward * (0.08f * pace) - h.up * (0.05f * pace);
+            mid += h.forward * (0.05f * pace) - h.up * (0.04f * pace);
             Reach(armL, foreL, handL, mid - h.right * HandsApart, -h.right);
             Reach(armR, foreR, handR, mid + h.right * HandsApart, h.right);
         }
