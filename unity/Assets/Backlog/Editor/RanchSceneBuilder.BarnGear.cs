@@ -32,7 +32,8 @@ namespace Ranch.EditorTools
             var refs = root.gameObject.AddComponent<Backlog.BarnGearRefs>();
 
             var rooms = AddModel("BarnRooms", root, Vector3.zero, Quaternion.identity, Vector3.one);
-            WeatherBales(rooms);
+            WeatherBales(rooms, true);
+            WeatherBales(barn.gameObject, false);     // the bales in the barn aisle too, so all the hay matches
             foreach (var mf in rooms.GetComponentsInChildren<MeshFilter>(true))
                 if (mf.sharedMesh != null && (mf.gameObject.name.Contains("Solid") || mf.gameObject.name.StartsWith("HayBale")))   // bales: B571
                     mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
@@ -460,7 +461,7 @@ namespace Ranch.EditorTools
     
         // Weathered hay ("they look a bit clean and yellow", B571): each stacked bale gets one of four duller straw
         // tints, from sun-bleached to gray-brown, and the twine is a faded orange.
-        static void WeatherBales(GameObject rooms)
+        static void WeatherBales(GameObject rooms, bool onlyBales)
         {
             // Strong enough to read in the dim food room: the hay texture itself is a bright yellow (first pass at
             // 0.6 to 0.86 hardly showed in the game stills).
@@ -472,12 +473,12 @@ namespace Ranch.EditorTools
             int k = 0;
             foreach (var r in rooms.GetComponentsInChildren<MeshRenderer>(true))
             {
-                if (!r.gameObject.name.StartsWith("HayBale")) continue;
+                if (onlyBales && !r.gameObject.name.StartsWith("HayBale")) continue;
                 var mats = r.sharedMaterials;
                 for (int i = 0; i < mats.Length; i++)
                 {
                     var m = mats[i];
-                    if (m == null) continue;
+                    if (m == null || m.name.StartsWith("HayWeathered")) continue;
                     bool twine = m.name.Contains("twine");
                     if (!twine && !m.name.StartsWith("hay")) continue;
                     string key = twine ? "twine" : "hay" + (k % tints.Length);

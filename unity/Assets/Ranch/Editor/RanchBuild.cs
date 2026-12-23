@@ -392,6 +392,13 @@ namespace Ranch.EditorTools
                 cam.transform.LookAt(ct.position + Vector3.up * 0.22f);
                 Render(cam, Path.Combine(dir, $"ranch-cat-{ci + 1}.png"), 1280, 720);
                 // The same cat mid-walk (B572), side on.
+                var keepPos = ct.localPosition;
+                var keepRot = ct.localRotation;
+                if (catShots[ci].perches != null && catShots[ci].perches.Length > 0)
+                {
+                    ct.localPosition = catShots[ci].perches[0];          // on its floor spot, where it walks
+                    ct.localRotation = Quaternion.Euler(0f, catShots[ci].perchFacing != null && catShots[ci].perchFacing.Length > 0 ? catShots[ci].perchFacing[0] : 0f, 0f);
+                }
                 if (catShots[ci].ShowWalking(true))
                 {
                     cam.transform.position = ct.position + ct.right * 1.3f + ct.forward * 0.4f + Vector3.up * 0.45f;
@@ -399,6 +406,8 @@ namespace Ranch.EditorTools
                     Render(cam, Path.Combine(dir, $"ranch-cat-walk-{ci + 1}.png"), 1280, 720);
                     catShots[ci].ShowWalking(false);
                 }
+                ct.localPosition = keepPos;
+                ct.localRotation = keepRot;
             }
             // The care stations at the back of the barn aisle: trough, pump and the hay bales.
             if (barnGo != null && UnityEngine.Object.FindFirstObjectByType<Ranch.RanchStation>() != null)
