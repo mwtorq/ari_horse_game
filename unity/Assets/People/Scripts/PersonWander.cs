@@ -96,6 +96,15 @@ namespace People
                 anim.SetFloat(TalkOffsetId, Random.value);
                 nextIdle = Time.time + Random.Range(3f, 12f);
             }
+            // Natural standing (B643): nobody moves in step with their neighbour. Each person starts their idle at
+            // their own point in the clip and moves a little quicker or slower overall (feet still match the
+            // ground: the walk step comes from the clip's own root motion).
+            if (anim != null && anim.runtimeAnimatorController != null)
+            {
+                anim.speed = Random.Range(0.9f, 1.1f);
+                var st = anim.GetCurrentAnimatorStateInfo(0);
+                anim.Play(st.fullPathHash, 0, Random.value);
+            }
             home = transform.position;
             yawHome = transform.eulerAngles.y;
             if (lane > 0.05f) idleSeconds = new Vector2(1.5f, 6f);   // walkers stop briefly, then walk on
@@ -407,7 +416,7 @@ namespace People
                 float r = Random.value;
                 int v = r < 0.5f ? 0 : r < 0.82f ? 1 : 2;
                 anim.SetInteger(IdleVarId, v);
-                nextIdle = Time.time + (v == 2 ? 4.4f : Random.Range(6f, 15f));   // the look-around clip is 4.5 s
+                nextIdle = Time.time + (v == 2 ? 4.4f / Mathf.Max(0.5f, anim.speed) : Random.Range(6f, 15f));   // the look-around clip is 4.5 s
             }
             calm = Mathf.MoveTowards(calm, talking ? calmArms : 0f, Time.deltaTime * 1.5f);
             if (anim.layerCount > 1) anim.SetLayerWeight(1, calm);
