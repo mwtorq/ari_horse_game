@@ -144,7 +144,7 @@ namespace CameraView
         }
 
         /// <summary>How much of the sight line from focus out along dir (length metres) runs through leaves,
-        /// 0 (clear) to 1 (all leaves), weighted toward the camera's end, where branches fill the frame.</summary>
+        /// 0 (clear) to about 1.65 (all leaves), weighted toward the camera's end, where branches fill the frame.</summary>
         public static float Blocked(Vector3 focus, Vector3 dir, float length)
         {
             Prepare(focus);
@@ -153,7 +153,19 @@ namespace CameraView
             sum += Depth(focus + dir * (length * 0.45f)) > 0f ? 0.15f : 0f;
             sum += Depth(focus + dir * (length * 0.65f)) > 0f ? 0.2f : 0f;
             sum += Depth(focus + dir * (length * 0.85f)) > 0f ? 0.25f : 0f;
-            sum += Depth(focus + dir * length) > 0f ? 0.4f : 0f;
+            Vector3 cam = focus + dir * length;
+            sum += Depth(cam) > 0f ? 0.4f : 0f;
+            // Leaves just in front of the camera fill the frame even when the line to the rider is clear (the yard
+            // tree still, run 51276257883: camera 0 m deep in leaves, frame half leaves). Look at the near part
+            // of the view: ahead, ahead-left, ahead-right and ahead-up.
+            Vector3 ahead = -dir;
+            Vector3 side = Vector3.Cross(Vector3.up, ahead);
+            side = side.sqrMagnitude > 0.001f ? side.normalized : Vector3.right;
+            Vector3 near = cam + ahead * 1.4f;
+            sum += Depth(near) > 0f ? 0.2f : 0f;
+            sum += Depth(near + side * 1.3f + Vector3.up * 0.5f) > 0f ? 0.15f : 0f;
+            sum += Depth(near - side * 1.3f + Vector3.up * 0.5f) > 0f ? 0.15f : 0f;
+            sum += Depth(near + Vector3.up * 1.1f) > 0f ? 0.15f : 0f;
             return sum;
         }
 
