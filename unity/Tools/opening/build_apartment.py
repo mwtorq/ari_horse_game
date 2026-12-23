@@ -449,8 +449,13 @@ side = ph_import('side_table_01', (LAMP.x, LAMP.y, 0), 90)
 ph_import('modern_coffee_table_01', (SX + 0.1, SY + 1.15, 0), 90)
 ph_import('potted_plant_02', (WIN_X1 + 0.38, RY1 - 0.42, 0), 30, 1.25)
 ph_import('potted_plant_04', (cx + 0.75, RY1 - 0.08, WIN_Z0), 0)
-ph_import('hanging_picture_frame_01', (RX0 + 0.02, SY + 0.1, 1.55), -90)
+ph_import('hanging_picture_frame_01', (RX0 + 0.02, SY + 0.1, 1.55), 90)   # its picture faces -Y: turned into the room
 ph_import('standing_picture_frame_01', (LAMP.x + 0.12, LAMP.y - 0.12, 0.55), 70)
+# A lived-in room: display shelves on the side wall, a reading chair by the window, and a small horse
+# figure by the lamp (she grew up riding at Nina's).
+ph_import('wooden_display_shelves_01', (RX0 + 0.2, SY + 1.45, 0), 0)
+ph_import('modern_arm_chair_01', (RX1 - 0.75, SY + 1.5, 0), -57)
+ph_import('horse_statue_01', (LAMP.x - 0.13, LAMP.y + 0.13, 0.551), 60, 1.2)
 # Three moving boxes by the right wall: "one car, three boxes".
 ph_import('cardboard_box_01', (RX1 - 0.4, SY - 0.6, 0), 8)
 ph_import('cardboard_box_01', (RX1 - 0.38, SY - 0.05, 0), -5)

@@ -647,6 +647,121 @@
    "alphaClip": 0.0
   },
   {
+   "name": "PH_wooden_display_shelves_01",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "baseMap": "PH_wooden_display_shelves_01_col.jpg",
+   "normalMap": "PH_wooden_display_shelves_01_nor.jpg",
+   "msMap": "PH_wooden_display_shelves_01_ms.png",
+   "aoMap": "PH_wooden_display_shelves_01_ao.png",
+   "smoothness": 0.4,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "PH_modern_arm_chair_01_legs",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "baseMap": "",
+   "normalMap": "PH_modern_arm_chair_01_legs_nor.jpg",
+   "msMap": "PH_modern_arm_chair_01_legs_ms.png",
+   "aoMap": "PH_modern_arm_chair_01_legs_ao.png",
+   "smoothness": 0.4,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "PH_modern_arm_chair_01_pillow",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "baseMap": "",
+   "normalMap": "PH_modern_arm_chair_01_pillow_nor.jpg",
+   "msMap": "PH_modern_arm_chair_01_pillow_ms.png",
+   "aoMap": "PH_modern_arm_chair_01_pillow_ao.png",
+   "smoothness": 0.4,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "PH_horse_statue_01",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "baseMap": "PH_horse_statue_01_col.jpg",
+   "normalMap": "PH_horse_statue_01_nor.jpg",
+   "msMap": "PH_horse_statue_01_ms.png",
+   "aoMap": "PH_horse_statue_01_ao.png",
+   "smoothness": 0.4,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
+   "name": "PH_horse_statue_01_base",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "baseMap": "PH_horse_statue_01_base_col.jpg",
+   "normalMap": "PH_horse_statue_01_base_nor.jpg",
+   "msMap": "PH_horse_statue_01_base_ms.png",
+   "aoMap": "PH_horse_statue_01_base_ao.png",
+   "smoothness": 0.4,
+   "metallic": 0.0,
+   "emission": [
+    0,
+    0,
+    0
+   ],
+   "transparent": false,
+   "doubleSided": false,
+   "alphaClip": 0.0
+  },
+  {
    "name": "PH_cardboard_box_01",
    "color": [
     1,
