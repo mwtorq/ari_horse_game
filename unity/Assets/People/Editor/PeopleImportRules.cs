@@ -10,7 +10,7 @@ namespace People.EditorTools
         const string ArtRoot = "Assets/People/Art/";
 
         // Bump when these rules change so a cached Library reimports the people art.
-        public override uint GetVersion() => 6;
+        public override uint GetVersion() => 7;
 
         void OnPreprocessTexture()
         {
@@ -33,6 +33,13 @@ namespace People.EditorTools
             {
                 ti.alphaSource = TextureImporterAlphaSource.FromInput;
                 ti.alphaIsTransparency = true;
+                // Brows and lashes are alpha-cut hair strokes: keep their coverage in the smaller mips, or at a few
+                // metres only the densest strokes pass the cut and the brows read as thin drawn lines (B572).
+                if (file.Contains("Eyebrow") || file.Contains("Eyelash"))
+                {
+                    ti.mipMapsPreserveCoverage = true;
+                    ti.alphaTestReferenceValue = 0.3f;
+                }
             }
             if (file.StartsWith("Print_")) ti.wrapMode = TextureWrapMode.Clamp;
         }
