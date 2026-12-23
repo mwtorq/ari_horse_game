@@ -236,6 +236,9 @@ namespace Ranch.EditorTools
                 try
                 {
                     var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+                    // In the editor a skinned mesh keeps the bone matrices of its last player-loop update, so the
+                    // breed's carriage and mane, set by hand below, never reached these stills (found Dec 23, 2026).
+                    foreach (var smr in horse.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.forceMatrixRecalculationPerRender = true;
                     typeof(Breeds.HorseBreed).GetMethod("Awake", flags)?.Invoke(hb, null);
                     var before = new Quaternion[hb.bones.Length];
                     for (int i = 0; i < hb.bones.Length; i++) if (hb.bones[i] != null) before[i] = hb.bones[i].localRotation;

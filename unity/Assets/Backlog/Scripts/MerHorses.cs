@@ -201,6 +201,9 @@ namespace Backlog
             // Every transform of the horse: the coat mesh's own bone list leaves out the bones only the hair uses.
             foreach (var t in h.GetComponentsInChildren<Transform>(true))
                 if (t.name.StartsWith("BN_Tail_03")) t.localScale = Vector3.one * 0.02f;
+            // Editor stills: skin from the bones as they are now, not from the last player-loop update.
+            if (!Application.isPlaying)
+                foreach (var smr in h.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.forceMatrixRecalculationPerRender = true;
             Matrix4x4 BindWorld(int i) => coat.transform.localToWorldMatrix * binds[i].inverse;
             Matrix4x4 headW = BindWorld(head), dockW = BindWorld(dock);
             Vector3 headP = headW.GetColumn(3), dockP = dockW.GetColumn(3);
