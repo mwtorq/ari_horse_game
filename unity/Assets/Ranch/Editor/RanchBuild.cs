@@ -391,6 +391,14 @@ namespace Ranch.EditorTools
                 cam.transform.position = ct.position + ct.forward * 1.5f + ct.right * 0.6f + Vector3.up * 0.55f;
                 cam.transform.LookAt(ct.position + Vector3.up * 0.22f);
                 Render(cam, Path.Combine(dir, $"ranch-cat-{ci + 1}.png"), 1280, 720);
+                // The same cat mid-walk (B572), side on.
+                if (catShots[ci].ShowWalking(true))
+                {
+                    cam.transform.position = ct.position + ct.right * 1.3f + ct.forward * 0.4f + Vector3.up * 0.45f;
+                    cam.transform.LookAt(ct.position + Vector3.up * 0.16f);
+                    Render(cam, Path.Combine(dir, $"ranch-cat-walk-{ci + 1}.png"), 1280, 720);
+                    catShots[ci].ShowWalking(false);
+                }
             }
             // The care stations at the back of the barn aisle: trough, pump and the hay bales.
             if (barnGo != null && UnityEngine.Object.FindFirstObjectByType<Ranch.RanchStation>() != null)

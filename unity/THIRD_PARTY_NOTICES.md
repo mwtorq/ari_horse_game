@@ -214,6 +214,12 @@ No attribution is required; recorded here for provenance. Files under `unity/Ass
 
 Changes: scaled to life size and re-exported by `Tools/blender/build_cat.py`; a ginger coat was derived from the gray one. The download itself is not in this repository.
 
+## Walking barn cat (B572)
+
+`Assets/Ranch/Art/Models/BarnCatWalk.fbx` and `Assets/Ranch/Art/Textures/cat_walk_ginger.jpg` / `cat_walk_gray.jpg` are based on "cat Walk" (https://sketchfab.com/3d-models/cat-walk-fc6e597a81ce4dc291dcca6a9e6888ba) by Erina eka syaharani (https://sketchfab.com/erinaekasyaharani), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
+
+Changes: scaled to life size, turned and re-exported by `Tools/blender/build_cat_walk.py`; a gray tabby coat was derived from the ginger one. The download itself is not in this repository.
+
 ## Town notice board (B235)
 
 `Assets/Ranch/Art/Textures/notice_poster_diff.png`, `notice_hay_diff.png` and `notice_lost_diff.png` are made by `Tools/notices/make_poster.py` and `make_old_notices.py` (original art, procedural paper). The lettering is rendered with the DejaVu Serif fonts (Bitstream Vera license, free to use; no font files are in this repository). The live lines on the poster use Unity's built-in LegacyRuntime font.

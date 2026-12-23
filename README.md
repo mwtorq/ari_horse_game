@@ -241,7 +241,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - **Before midnight** (in progress): nothing starts that cannot finish before bedtime; the show grounds run rounds from 8 AM and close by 8 PM, and nothing runs past midnight. A show also waits while its host has gone home for the day.
 - **Riding buttons** (in progress): Dressage and its moves sit with the other riding buttons, only in real riding (never in the opening), and every button in the game uses one text size. The horse panel has its own Hide button and keeps clear of the coins, level and day line.
 - **Memory** (in progress): land you cannot see is no longer kept in memory; world pieces load as you ride toward them and are let go behind you, so the 3 GB iPad has more room.
-- **Barn hay** (in progress): the food room holds 32 bales, and the stack gets smaller bale by bale as you take hay or pack flakes for the trail; buy a hay delivery in town to fill it again. The barn cats now turn up in different spots around the barn.
+- **Barn hay** (in progress): the food room holds 32 bales, and the stack gets smaller bale by bale as you take hay or pack flakes for the trail; buy a hay delivery in town to fill it again. The barn cats get up now and then and walk along the aisle to another spot, then sit and wash again.
 - **Morning** (in progress): after waking, "Out to porch" takes you straight to the front porch.
 - **Your horse stays with you** (in progress): get off and it stands close and walks after you. The Jump button jumps at once. Standing horses carry their heads straight.
 - **Evenings by season** (in progress): summer stays bright through the afternoon, with sunset until 9 PM and full dark at 11 PM; winter days are shorter.
