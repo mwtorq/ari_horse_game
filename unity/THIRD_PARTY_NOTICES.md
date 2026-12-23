@@ -234,3 +234,7 @@ Models in `Assets/Economy/Art/Models/` are built by `Tools/blender/build_economy
 | flower_gazania (model) | wildflowers to gather (four clumps in a patch, 7.8k triangles) | [polyhaven.com/a/flower_gazania](https://polyhaven.com/a/flower_gazania) |
 
 The mushrooms, crystals and their rock, the stand's posts, boards and corrugated roof are modeled in the script. The FARM STAND header and the chalk writing (`econ_header_diff.jpg`, `econ_chalk_*_diff.jpg`) and the mushroom cap texture are drawn by the script (lettering in DejaVu Serif Bold, Bitstream Vera license). The stand reuses the ranch's planks and corrugated iron textures, and the crystal rock reuses the town stone texture.
+
+## Drawn graphics style ground shader (B449)
+
+`Assets/Style/Resources/Style/StyleTerrain*.shader` and `StyleTerrainPasses.hlsl` are copies of the Universal Render Pipeline 17.3 Terrain Lit shader (Unity-Technologies/Graphics, branch 6000.3/staging), used under the [Unity Companion License](https://unity.com/legal/licenses/unity-companion-license) for use with Unity. Only the shader names, the includes and the light model are changed. All other style shaders and textures are made by this project (the textures are repainted from the project's own textures listed above).
