@@ -93,6 +93,9 @@ namespace GameSound
         void Update()
         {
             if (link == null || link.Horse == null) return;
+            // A horse riding in the trailer behind the truck makes no hoof beats (B623).
+            var car = Vehicles.VehicleDrive.Current;
+            if (car != null && (car.transform.position - transform.position).sqrMagnitude < 144f) { phase = 0f; return; }
             float dt = Time.deltaTime;
             int gait = link.GaitIndex;
             float speed = link.Speed.Float();

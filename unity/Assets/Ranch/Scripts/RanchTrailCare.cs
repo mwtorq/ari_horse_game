@@ -10,7 +10,7 @@ namespace Ranch
     ///   past a patch of wildflowers (the sparkling gather spots, item "flower") shows "Let horse graze"; the
     ///   horse eats a little and the patch is gone until it grows back, as when you pick it.
     /// - "Need to be able to carry hay or other food items in your bag ... Also need to be able to carry water"
-    ///   (B538): at home by the barn, "Pack hay and water" on the three-dot list puts hay flakes and water jugs in
+    ///   (B538): at home by the barn, "Pack feed and water" on the three-dot list puts hay flakes and water jugs in
     ///   the bag (free, up to 8 flakes and 6 jugs, B570; the flakes come out of the barn's hay, B571).
     /// - "Button on ellipses to be able to feed/water your horse while riding" (B539): "Feed and water" on the
     ///   three-dot list, while riding, gives the horse water and food from the bag: water jugs or spring water,
@@ -18,10 +18,12 @@ namespace Ranch
     /// </summary>
     public class RanchTrailCare : MonoBehaviour
     {
-        public const string Hay = "hayflake", Water = "waterjug";
+        public const string Hay = "hayflake", Water = "waterjug", Grain = "grainscoop";
         // Twice what takes a horse from empty to full ("Can carry 2x reqd hay and water in bag", user, Dec 23, 2026;
         // B570): a flake fills 30% (4 to fill), a jug 40% (3 to fill).
-        const int HayMax = 8, WaterMax = 6;
+        // Grain too ("Need to be able to carry 2x grain needed to max feed horse while riding", Dec 23; B622): a scoop
+        // fills 60% (2 to fill), so the bag packs up to 4.
+        const int HayMax = 8, WaterMax = 6, GrainMax = 4;
         const float GrazeReach = 3.5f, PackReach = 14f;
         const int MenuRow = 9;
 
@@ -131,7 +133,7 @@ namespace Ranch
                 {
                     if (RanchHud.Button(RanchHud.MenuSlot(MenuRow), "Feed and water", button)) { RanchHud.MenuOpen = false; FeedFromBag(); }
                 }
-                else if (AtHome && RanchHud.Button(RanchHud.MenuSlot(MenuRow), "Pack hay and water", button)) { RanchHud.MenuOpen = false; Pack(); }
+                else if (AtHome && RanchHud.Button(RanchHud.MenuSlot(MenuRow), "Pack feed and water", button)) { RanchHud.MenuOpen = false; Pack(); }
             }
 
             if (Time.time < saidUntil && !string.IsNullOrEmpty(said))
@@ -162,18 +164,22 @@ namespace Ranch
 
         void Pack()
         {
-            int hay = Mathf.Max(0, HayMax - RanchWallet.Count(Hay)), water = Mathf.Max(0, WaterMax - RanchWallet.Count(Water));
-            if (hay == 0 && water == 0) { Say("Your bag already holds " + HayMax + " hay flakes and " + WaterMax + " water jugs."); return; }
+            int hay = Mathf.Max(0, HayMax - RanchWallet.Count(Hay)), water = Mathf.Max(0, WaterMax - RanchWallet.Count(Water)),
+                grain = Mathf.Max(0, GrainMax - RanchWallet.Count(Grain));
+            if (hay == 0 && water == 0 && grain == 0)
+            { Say("Your bag already holds " + GrainMax + " scoops of grain, " + HayMax + " hay flakes and " + WaterMax + " water jugs."); return; }
+            int wantedHay = hay;
             if (hay > 0) hay = RanchHay.Take(hay);                              // from the barn's stock (B571)
-            if (hay == 0 && water == 0) { Say(RanchHay.EmptyLine); return; }
+            if (wantedHay > 0 && hay == 0 && water == 0 && grain == 0) { Say(RanchHay.EmptyLine); return; }
             if (hay > 0) RanchWallet.Add(Hay, hay);
             if (water > 0) RanchWallet.Add(Water, water);
-            Say($"Packed for the trail: {RanchWallet.Count(Hay)} hay flakes and {RanchWallet.Count(Water)} water jugs in your bag.");
+            if (grain > 0) RanchWallet.Add(Grain, grain);
+            Say($"Packed for the trail: {RanchWallet.Count(Grain)} scoops of grain, {RanchWallet.Count(Hay)} hay flakes and {RanchWallet.Count(Water)} water jugs in your bag.");
         }
 
         static readonly (string id, float food, string name)[] Foods =
         {
-            (Hay, 0.3f, "a flake of hay"), ("sweetfeed", 0.35f, "a scoop of sweet feed"), ("carrot", 0.12f, "a carrot"), ("treat", 0.1f, "a treat"),
+            (Grain, 0.6f, "a scoop of grain"), (Hay, 0.3f, "a flake of hay"), ("sweetfeed", 0.35f, "a scoop of sweet feed"), ("carrot", 0.12f, "a carrot"), ("treat", 0.1f, "a treat"),
         };
 
         void FeedFromBag()
@@ -192,7 +198,7 @@ namespace Ranch
             if (parts.Count == 0)
             {
                 bool needs = h.Needs.thirst < 0.95f || h.Needs.hunger < 0.95f;
-                Say(needs ? "Nothing in your bag for " + HorseName(h) + ". Pack hay and water at the barn (three-dot list)."
+                Say(needs ? "Nothing in your bag for " + HorseName(h) + ". Pack feed and water at the barn (three-dot list)."
                           : HorseName(h) + " is not hungry or thirsty.");
                 return;
             }

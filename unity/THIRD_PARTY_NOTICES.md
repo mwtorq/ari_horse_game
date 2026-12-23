@@ -172,6 +172,7 @@ No attribution is required; recorded here for provenance. Files under `unity/Ass
 | [Car Horn Honk 01 - Single, Distant](https://freesound.org/s/553150/) | Brett+Butter | `Opening/City/horn` |
 | [CarArriveAndStop.wav](https://freesound.org/s/136536/) | jmdh | `Opening/Car/arrive` |
 | [car door close.wav](https://freesound.org/s/173009/) | ninebilly | `Opening/Car/door` |
+| [Car Driving Interior](https://freesound.org/s/237374/) | squareal | `Vehicle/drive_loop` (12 s from 0:58, looped) |
 | [Shine Chime](https://freesound.org/s/879797/) | Qvantor | `Opening/Magic/shimmer` |
 | [MAGShim_Sparkling Twinkle Bleep 1](https://freesound.org/s/825544/) | newlocknew | `Opening/Magic/shimmer` |
 | [Horse_Whinny.wav](https://freesound.org/s/149024/) | foxen10 | `Horse/Voice/whinny` |
@@ -213,6 +214,12 @@ No attribution is required; recorded here for provenance. Files under `unity/Ass
 `Assets/Ranch/Art/Models/BarnCat.fbx`, `Assets/Ranch/Art/Textures/cat_coat_*.jpg` and `cat_fur_*_atlas.png` / `cat_fur_atlas.png` are based on "Animated cat" (https://sketchfab.com/3d-models/animated-cat-dfda55ca3d494fcabf96d020b1256447) by xman (https://sketchfab.com/xaviersroseborough), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
 
 Changes: scaled to life size and re-exported by `Tools/blender/build_cat.py`; a ginger coat was derived from the gray one. The download itself is not in this repository.
+
+## Walking barn cat (B572)
+
+`Assets/Ranch/Art/Models/BarnCatWalk.fbx` and `Assets/Ranch/Art/Textures/cat_walk_ginger.jpg` / `cat_walk_gray.jpg` are based on "cat Walk" (https://sketchfab.com/3d-models/cat-walk-fc6e597a81ce4dc291dcca6a9e6888ba) by Erina eka syaharani (https://sketchfab.com/erinaekasyaharani), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
+
+Changes: scaled to life size, turned and re-exported by `Tools/blender/build_cat_walk.py`; a gray tabby coat was derived from the ginger one. The download itself is not in this repository.
 
 ## Town notice board (B235)
 

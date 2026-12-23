@@ -1734,6 +1734,23 @@
    "cull": "off",
    "alphaClip": 0.0,
    "instancing": false
+  },
+  {
+   "name": "cat_walk_coat",
+   "base": "Textures/cat_walk_ginger.jpg",
+   "normal": "",
+   "metallicGloss": "",
+   "occlusion": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.16,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "instancing": false
   }
  ],
  "terrain": [
