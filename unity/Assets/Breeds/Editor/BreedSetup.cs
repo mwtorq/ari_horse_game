@@ -27,7 +27,13 @@ namespace Breeds.EditorTools
             new[] { "Mustang", "Appaloosa", "Saddlebred", "Knabstrupper", "Mustang" },
             new[] { "Quarter Horse", "Paint", "Arabian", "Haflinger", "Gypsy Vanner", "Thoroughbred", "Shetland pony" },
             new[] { "Friesian", "Clydesdale", "Morgan", "Percheron", "Andalusian", "Akhal-Teke" },
+            // Herds 4 and 5 (Dec 23): the breeds added from the user's breed chart. Slots 3 and 4 stay young.
+            new[] { "Shire", "Belgian Draft", "Suffolk Punch", "Mustang", "Paint", "Fjord", "Icelandic", "Tennessee Walking Horse", "Welsh pony", "Falabella" },
+            new[] { "Missouri Fox Trotter", "Hanoverian", "Dutch Warmblood", "Quarter Horse", "Morgan", "Lipizzaner", "Paso Fino", "Connemara", "Rocky Mountain Horse", "Standardbred" },
         };
+
+        /// <summary>How many horses each wild herd has (one per Herds row).</summary>
+        public static readonly int[] HerdSizes = { 5, 7, 6, 10, 10 };
 
         /// <summary>The breed for wild horse <paramref name="i"/> of herd <paramref name="k"/>; "" keeps the plain model (a Paint).</summary>
         public static string WildBreed(int k, int i) =>
