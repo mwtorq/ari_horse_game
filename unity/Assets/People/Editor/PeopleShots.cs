@@ -171,6 +171,16 @@ namespace People.EditorTools
                         sun.transform.rotation = Quaternion.Euler(30f, 235f, 0f);
                         Face(cam, anim);
                         Shoot(anim, cam, render, Path.Combine(dir, $"people-{model.ToLowerInvariant()}-sunlit.png"), false);
+                        // The left hand up close (hands pass, Dec 23): back of the hand and the fingertips.
+                        var hand = anim.GetBoneTransform(HumanBodyBones.LeftHand);
+                        var mid = anim.GetBoneTransform(HumanBodyBones.LeftMiddleProximal);
+                        if (hand != null && mid != null)
+                        {
+                            var c = (hand.position + mid.position) * 0.5f;
+                            cam.transform.position = c + anim.transform.forward * 0.32f - anim.transform.right * 0.12f + Vector3.up * 0.06f;
+                            cam.transform.LookAt(c + Vector3.down * 0.03f);
+                            Shoot(anim, cam, render, Path.Combine(dir, $"people-{model.ToLowerInvariant()}-hand.png"), false);
+                        }
                         var urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
                         if (urp != null) Debug.Log($"[People] sunlit {model}: pipeline shadow bias depth {urp.shadowDepthBias} normal {urp.shadowNormalBias}, distance {urp.shadowDistance}, cascades {urp.shadowCascadeCount}, res {urp.mainLightShadowmapResolution}");
                         sun.shadows = shadows; sun.transform.rotation = rot;
