@@ -50,7 +50,7 @@ namespace People
         bool chatLead;
         float chatUntil, nextChat, nextTurn;
         // Glances (B644): someone nearby to look at for a few seconds, and where the head is looking now.
-        PersonWander glanceAt; float glanceUntil, nextGlance; Vector3 lookAt;
+        PersonWander glanceAt; float glanceUntil, nextGlance; Vector3 lookAt, glancePoint;
         [Tooltip("Two people standing this close (m) may stop for a chat.")]
         public float chatDistance = 2.6f;
         float nextClock, baseFrom, baseTo; int seed;
@@ -430,7 +430,7 @@ namespace People
         {
             if (Time.time < nextGlance) return;
             nextGlance = Time.time + Random.Range(8f, 20f);
-            glanceAt = null;
+            glanceAt = null; glancePoint = Vector3.zero;
             if (walking || partner != null || Random.value < 0.35f) return;
             float best = 49f;
             foreach (var o in All)
@@ -442,6 +442,13 @@ namespace People
                 if (Random.value < 0.5f) { best = sq; glanceAt = o; }
             }
             if (glanceAt != null) glanceUntil = Time.time + Random.Range(1.5f, 4f);
+            else if (Random.value < 0.6f)
+            {
+                // Nobody near: let the eyes wander over the street, a window or the ground ahead for a moment.
+                var dir = Quaternion.Euler(0f, Random.Range(-55f, 55f), 0f) * transform.forward;
+                glancePoint = transform.position + dir * Random.Range(4f, 12f) + Vector3.up * Random.Range(0.6f, 2f);
+                glanceUntil = Time.time + Random.Range(2f, 5f);
+            }
         }
 
         /// <summary>Stop, turn to the player and say hello when they come close. True while engaged.</summary>
@@ -495,6 +502,11 @@ namespace People
                 {
                     at = other.transform.position + Vector3.up * 1.55f;
                     look = Vector3.Dot(transform.forward, (at - transform.position).normalized) > 0.1f;
+                }
+                else if (partner == null && !walking && Time.time < glanceUntil && glancePoint != Vector3.zero)
+                {
+                    at = glancePoint;
+                    look = true;
                 }
             }
             if (look) lookAt = Vector3.Lerp(lookAt == Vector3.zero ? at : lookAt, at, Time.deltaTime * 4f);
