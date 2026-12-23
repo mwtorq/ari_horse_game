@@ -52,6 +52,9 @@ namespace Rider
 
         void Awake() { Instance = this; }
 
+        /// <summary>A land piece streamed in: give its ground the season at the next check.</summary>
+        public void Refresh() { tilesSeen = -1; }
+
         void OnDestroy()
         {
             if (Instance == this) Instance = null;

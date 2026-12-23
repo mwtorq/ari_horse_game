@@ -388,6 +388,13 @@ namespace Ranch.EditorTools
                     cam.fieldOfView = 38f;
                     cam.transform.position = t.position + t.right * 4.6f + Vector3.up * 1.7f + t.forward * 1.2f;
                     cam.transform.LookAt(t.position + Vector3.up * 1.5f);
+                    var rr = playerRig.riderFigure.GetComponent<Ranch.RanchRider>();
+                    if (rr != null)
+                    {
+                        Render(cam, Path.Combine(dir, $"ranch-rider-{name}-side-before.png"), 1280, 720);
+                        try { if (!rr.PoseStirrupsNow()) Debug.LogWarning("[Ranch] no stirrups found on " + name); }
+                        catch (Exception e) { Debug.LogWarning("[Ranch] stirrup pose failed: " + e.Message); }
+                    }
                     Render(cam, Path.Combine(dir, $"ranch-rider-{name}-side.png"), 1280, 720);
                     cam.transform.position = t.position + t.forward * 4.8f + Vector3.up * 1.8f + t.right * 0.6f;
                     cam.transform.LookAt(t.position + Vector3.up * 1.5f);
