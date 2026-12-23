@@ -17,37 +17,44 @@ namespace Rider
     /// Nora's Clothing in the city market (B432) opens the same pages with everything Ray sells, plus a few
     /// pieces sold only in the city.
     /// </summary>
-    public class Wardrobe : MonoBehaviour
+    public partial class Wardrobe : MonoBehaviour
     {
         public const string ShopName = "Ray's Clothing", CityShopName = "Nora's Clothing";
         const string OwnedKey = "wardrobe_owned", ShowKey = "wardrobe_show_";
 
-        public class Item { public string id, cat, name; public int price; public bool show, city; }
+        public class Item { public string id, cat, name, icon; public int price; public bool show, city; public Color color = Color.gray; }
 
         public static readonly Item[] Items =
         {
-            new Item { id = "greenFlannel", cat = "shirt", name = "Green flannel shirt", price = 40 },
-            new Item { id = "skyTee", cat = "shirt", name = "Sky blue tee", price = 25 },
-            new Item { id = "roseTee", cat = "shirt", name = "Rose tee", price = 25 },
-            new Item { id = "creamSweater", cat = "shirt", name = "Cream cable sweater", price = 45 },
-            new Item { id = "blackJeans", cat = "pants", name = "Black jeans", price = 35 },
-            new Item { id = "navyShowCoat", cat = "shirt", name = "Navy show coat", price = 120, show = true },
-            new Item { id = "blackShowCoat", cat = "shirt", name = "Black dressage coat", price = 150, show = true },
-            new Item { id = "hunterShowCoat", cat = "shirt", name = "Hunter green show coat", price = 130, show = true },
-            new Item { id = "whiteShowShirt", cat = "shirt", name = "White show shirt", price = 60, show = true },
-            new Item { id = "westernShowShirt", cat = "shirt", name = "Red Western show shirt", price = 90, show = true },
-            new Item { id = "whiteBreeches", cat = "pants", name = "White breeches", price = 60, show = true },
-            new Item { id = "grayBreeches", cat = "pants", name = "Gray breeches", price = 55, show = true },
-            new Item { id = "blackTallBoots", cat = "shoes", name = "Black paddock boots", price = 70, show = true },
-            // Only at Nora's Clothing in the city.
-            new Item { id = "charcoalSweater", cat = "shirt", name = "Charcoal cable sweater", price = 60, city = true },
-            new Item { id = "burgundyShowCoat", cat = "shirt", name = "Burgundy show coat", price = 160, show = true, city = true },
-            new Item { id = "tanBreeches", cat = "pants", name = "Tan breeches", price = 65, show = true, city = true },
+            new Item { id = "greenFlannel", cat = "shirt", name = "Green flannel shirt", price = 40, icon = "shirt", color = new Color(0.16f, 0.34f, 0.2f) },
+            new Item { id = "skyTee", cat = "shirt", name = "Sky blue tee", price = 25, icon = "tee", color = new Color(0.45f, 0.63f, 0.8f) },
+            new Item { id = "roseTee", cat = "shirt", name = "Rose tee", price = 25, icon = "tee", color = new Color(0.82f, 0.52f, 0.58f) },
+            new Item { id = "creamSweater", cat = "shirt", name = "Cream cable sweater", price = 45, icon = "sweater", color = new Color(0.86f, 0.81f, 0.7f) },
+            new Item { id = "blackJeans", cat = "pants", name = "Black jeans", price = 35, icon = "pants", color = new Color(0.17f, 0.17f, 0.19f) },
+            new Item { id = "navyShowCoat", cat = "shirt", name = "Navy show coat", price = 120, show = true, icon = "coat", color = new Color(0.09f, 0.12f, 0.24f) },
+            new Item { id = "blackShowCoat", cat = "shirt", name = "Black dressage coat", price = 150, show = true, icon = "coat", color = new Color(0.07f, 0.07f, 0.075f) },
+            new Item { id = "hunterShowCoat", cat = "shirt", name = "Hunter green show coat", price = 130, show = true, icon = "coat", color = new Color(0.1f, 0.2f, 0.13f) },
+            new Item { id = "whiteShowShirt", cat = "shirt", name = "White show shirt", price = 60, show = true, icon = "shirt", color = new Color(0.9f, 0.9f, 0.88f) },
+            new Item { id = "westernShowShirt", cat = "shirt", name = "Red Western show shirt", price = 90, show = true, icon = "shirt", color = new Color(0.6f, 0.1f, 0.12f) },
+            new Item { id = "whiteBreeches", cat = "pants", name = "White breeches", price = 60, show = true, icon = "pants", color = new Color(0.9f, 0.89f, 0.85f) },
+            new Item { id = "grayBreeches", cat = "pants", name = "Gray breeches", price = 55, show = true, icon = "pants", color = new Color(0.5f, 0.5f, 0.5f) },
+            new Item { id = "blackTallBoots", cat = "shoes", name = "Black paddock boots", price = 70, show = true, icon = "boots", color = new Color(0.07f, 0.065f, 0.06f) },
         };
+
+        static Item[] all;
+        /// <summary>Ray's range, then the city range (WardrobeCity.cs, generated).</summary>
+        public static Item[] All
+        {
+            get
+            {
+                if (all == null) { var l = new List<Item>(Items); l.AddRange(CityItems); all = l.ToArray(); }
+                return all;
+            }
+        }
 
         public static Item Find(string id)
         {
-            foreach (var it in Items) if (it.id == id) return it;
+            foreach (var it in All) if (it.id == id) return it;
             return null;
         }
 
@@ -99,10 +106,12 @@ namespace Rider
         RanchShow show;
         RanchRace race;
         bool open, showPage, inShowClothes, inCity;
+        int page;
+        readonly Dictionary<string, Texture2D> icons = new Dictionary<string, Texture2D>();
         Vector3 openedAt;
         string said = "";
         float saidUntil;
-        GUIStyle label, button, title;
+        GUIStyle label, button, title, small, cardName;
 
         void Awake()
         {
@@ -129,6 +138,7 @@ namespace Rider
             bool ray = shop.Contains("Ray"), nora = shop.Contains("Nora");
             if (!ray && !nora) return false;
             inCity = nora;
+            page = 0;
             open = true;
             openedAt = transform.position;
             said = "";
@@ -203,9 +213,13 @@ namespace Rider
                 label = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleLeft, fontStyle = FontStyle.Bold, wordWrap = true };
                 title = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
                 button = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
+                small = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter };
+                cardName = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
+                cardName.normal.textColor = Color.white;
             }
             int u = Mathf.Max(13, Ranch.RanchHud.FontBase / 32);
             label.fontSize = u; title.fontSize = Mathf.RoundToInt(u * 1.2f); button.fontSize = u;
+            small.fontSize = Mathf.RoundToInt(u * 0.85f); cardName.fontSize = Mathf.RoundToInt(u * 0.82f);
             GUI.depth = -20;
 
             Rect p = PanelRect();
@@ -215,14 +229,14 @@ namespace Rider
             float pad = u * 0.8f, y = p.y + pad;
             Ranch.RanchHud.Label(new Rect(p.x, y, p.width, u * 1.8f), (inCity ? CityShopName : ShopName) + $"   (coins {RanchWallet.Coins})", title);
             y += u * 2.1f;
-            // Two pages: everyday and show.
+            // Two ranges: everyday and show.
             float tw = p.width * 0.3f;
             GUI.color = showPage ? new Color(1f, 1f, 1f, 0.6f) : Color.white;
-            if (Ranch.RanchHud.Button(new Rect(p.center.x - tw - pad * 0.3f, y, tw, u * 2f), "Everyday", button)) showPage = false;
+            if (Ranch.RanchHud.Button(new Rect(p.center.x - tw - pad * 0.3f, y, tw, u * 2f), "Everyday", button)) { showPage = false; page = 0; }
             GUI.color = showPage ? Color.white : new Color(1f, 1f, 1f, 0.6f);
-            if (Ranch.RanchHud.Button(new Rect(p.center.x + pad * 0.3f, y, tw, u * 2f), "Show", button)) showPage = true;
+            if (Ranch.RanchHud.Button(new Rect(p.center.x + pad * 0.3f, y, tw, u * 2f), "Show", button)) { showPage = true; page = 0; }
             GUI.color = Color.white;
-            y += u * 2.5f;
+            y += u * 2.4f;
             if (showPage)
             {
                 string outfit = "";
@@ -231,46 +245,96 @@ namespace Rider
                     string id = ShowPick(cat);
                     if (id.Length > 0) outfit += (outfit.Length > 0 ? ", " : "") + Label(id);
                 }
-                Ranch.RanchHud.Label(new Rect(p.x + pad, y, p.width - pad * 2f, u * 1.6f), "Show outfit: " + (outfit.Length > 0 ? outfit : "none yet (you show in your everyday clothes)"), label);
-                y += u * 1.9f;
+                Ranch.RanchHud.Label(new Rect(p.x + pad, y, p.width - pad * 2f, u * 1.5f), "Show outfit: " + (outfit.Length > 0 ? outfit : "none yet (you show in your everyday clothes)"), label);
+                y += u * 1.7f;
             }
 
-            var rows = new List<Item>();
             // Ray sells the town range. Nora sells all of it and the city-only pieces; a city piece you already own
-            // still lists at Ray's, so you can wear it or pick it for shows there.
-            foreach (var it in Items) if (it.show == showPage && (inCity || !it.city || Owned(it.id))) rows.Add(it);
-            float bottom = p.yMax - u * 5.2f;
-            float row = Mathf.Min(u * 2.6f, (bottom - y) / Mathf.Max(1, rows.Count));
+            // still shows at Ray's, so you can wear it or pick it for shows there.
+            var rows = new List<Item>();
+            foreach (var it in All) if (it.show == showPage && (inCity || !it.city || Owned(it.id))) rows.Add(it);
+
+            // Picture cards (B432: shops are pictures, not walls of text): the piece drawn in its own color, its
+            // name, its price beside a coin, and one or two buttons. Two rows of cards a page.
+            float footer = u * 5.4f;
+            Rect grid = new Rect(p.x + pad, y, p.width - pad * 2f, p.yMax - footer - y);
+            int cols = Ranch.RanchHud.Narrow ? 3 : 4, perPage = cols * 2;
+            int pages = Mathf.Max(1, (rows.Count + perPage - 1) / perPage);
+            page = Mathf.Clamp(page, 0, pages - 1);
+            float gap = u * 0.5f, cw = (grid.width - gap * (cols - 1)) / cols, chh = (grid.height - gap) / 2f;
             var app = PlayerLook.Instance != null ? PlayerLook.Instance.Appearance : null;
-            foreach (var it in rows)
+            for (int i = page * perPage; i < Mathf.Min(rows.Count, (page + 1) * perPage); i++)
             {
-                bool owned = Owned(it.id);
-                bool wearing = app != null && !inShowClothes && CurrentOf(app, it.cat) == it.id;
-                bool forShows = ShowPick(it.cat) == it.id;
-                Ranch.RanchHud.Label(new Rect(p.x + pad, y, p.width * 0.48f, row), it.name + (it.city ? "  (city)" : "") + (owned ? "" : $"   {it.price} coins"), label);
-                float bw = p.width * 0.2f, bh = row * 0.84f, by = y + row * 0.08f;
-                if (!owned)
-                {
-                    GUI.enabled = RanchWallet.Coins >= it.price;
-                    if (Ranch.RanchHud.Button(new Rect(p.xMax - pad - bw, by, bw, bh), $"Buy  {it.price}", button)) Buy(it);
-                    GUI.enabled = true;
-                }
-                else
-                {
-                    if (it.show)
-                    {
-                        GUI.enabled = !forShows;
-                        if (Ranch.RanchHud.Button(new Rect(p.xMax - pad - bw, by, bw, bh), forShows ? "Show outfit" : "For shows", button)) ForShows(it);
-                        GUI.enabled = true;
-                    }
-                    GUI.enabled = !wearing;
-                    if (Ranch.RanchHud.Button(new Rect(p.xMax - pad - bw * (it.show ? 2.08f : 1f), by, bw, bh), wearing ? "Wearing" : "Wear", button)) Wear(it);
-                    GUI.enabled = true;
-                }
-                y += row;
+                int k = i - page * perPage;
+                DrawCard(new Rect(grid.x + (k % cols) * (cw + gap), grid.y + (k / cols) * (chh + gap), cw, chh), rows[i], app, u);
             }
-            if (Time.time < saidUntil) Ranch.RanchHud.Label(new Rect(p.x + pad, p.yMax - u * 4.9f, p.width - pad * 2f, u * 2f), said, title);
-            if (Ranch.RanchHud.Button(new Rect(p.x + p.width * 0.35f, p.yMax - u * 2.7f, p.width * 0.3f, u * 2.2f), "Close", button)) open = false;
+
+            float fy = p.yMax - u * 2.7f, fh = u * 2.2f;
+            if (pages > 1)
+            {
+                GUI.enabled = page > 0;
+                if (Ranch.RanchHud.Button(new Rect(p.x + pad, fy, p.width * 0.2f, fh), "Back", button)) page--;
+                GUI.enabled = page < pages - 1;
+                if (Ranch.RanchHud.Button(new Rect(p.xMax - pad - p.width * 0.2f, fy, p.width * 0.2f, fh), "More", button)) page++;
+                GUI.enabled = true;
+                Ranch.RanchHud.Label(new Rect(p.x, fy - u * 1.5f, p.width, u * 1.4f), $"Page {page + 1} of {pages}", small);
+            }
+            if (Time.time < saidUntil) Ranch.RanchHud.Label(new Rect(p.x + pad, p.yMax - u * 5.3f, p.width - pad * 2f, u * 1.6f), said, title);
+            if (Ranch.RanchHud.Button(new Rect(p.x + p.width * 0.35f, fy, p.width * 0.3f, fh), "Close", button)) open = false;
+        }
+
+        Texture2D Icon(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return null;
+            if (!icons.TryGetValue(name, out var t)) icons[name] = t = Resources.Load<Texture2D>("Wardrobe/icon_" + name);
+            return t;
+        }
+
+        void DrawCard(Rect c, Item it, RiderAppearance app, int u)
+        {
+            bool owned = Owned(it.id);
+            bool wearing = app != null && !inShowClothes && CurrentOf(app, it.cat) == it.id;
+            bool forShows = ShowPick(it.cat) == it.id;
+            // A pale card, so dark and light clothes both read on it.
+            GUI.color = wearing || forShows ? new Color(0.99f, 0.95f, 0.8f, 0.97f) : new Color(0.93f, 0.92f, 0.89f, 0.95f);
+            GUI.DrawTexture(c, Texture2D.whiteTexture);
+            float bh = Mathf.Min(u * 1.9f, c.height * 0.2f), nameH = u * 2.3f, m = u * 0.3f;
+            bool two = owned && it.show;
+            float buttonsH = bh * (two ? 2f : 1f) + m * (two ? 2f : 1f);
+            Rect pic = new Rect(c.x + m, c.y + m, c.width - m * 2f, c.height - nameH - buttonsH - m * 2f);
+            var icon = Icon(it.icon);
+            if (icon != null && pic.height > 8f)
+            {
+                GUI.color = new Color(it.color.r, it.color.g, it.color.b, 1f);
+                GUI.DrawTexture(pic, icon, ScaleMode.ScaleToFit, true);
+            }
+            GUI.color = new Color(0.12f, 0.11f, 0.1f);
+            Ranch.RanchHud.Label(new Rect(c.x + m, pic.yMax, c.width - m * 2f, nameH), it.name, cardName);
+            GUI.color = Color.white;
+            float by = c.yMax - buttonsH;
+            Rect b1 = new Rect(c.x + m, by, c.width - m * 2f, bh);
+            if (!owned)
+            {
+                // The price with a coin, on the button.
+                GUI.enabled = RanchWallet.Coins >= it.price;
+                if (Ranch.RanchHud.Button(b1, "     " + it.price, button)) Buy(it);
+                GUI.enabled = true;
+                float cs = bh * 0.62f;
+                float tx = b1.center.x - button.CalcSize(new GUIContent(it.price.ToString())).x * 0.5f - cs - 2f;
+                GUI.DrawTexture(new Rect(tx, b1.center.y - cs * 0.5f, cs, cs), Ranch.RanchHud.Coin);
+            }
+            else
+            {
+                GUI.enabled = !wearing;
+                if (Ranch.RanchHud.Button(b1, wearing ? "Wearing" : "Wear", button)) Wear(it);
+                GUI.enabled = true;
+                if (it.show)
+                {
+                    GUI.enabled = !forShows;
+                    if (Ranch.RanchHud.Button(new Rect(b1.x, b1.yMax + m, b1.width, bh), forShows ? "Show outfit" : "For shows", button)) ForShows(it);
+                    GUI.enabled = true;
+                }
+            }
         }
 
         static string CurrentOf(RiderAppearance app, string cat) =>
