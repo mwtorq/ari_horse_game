@@ -190,7 +190,8 @@ namespace Ranch
             float rate = wish.sqrMagnitude > velocity.sqrMagnitude ? acceleration : braking;
             velocity = Vector3.MoveTowards(velocity, wish, rate * dt);
 
-            if (body.isGrounded && fallSpeed < 0f) fallSpeed = -2f;
+            // follow the ground down slopes instead of running off them (B518)
+            if (body.isGrounded && fallSpeed < 0f) fallSpeed = -2f - velocity.magnitude * 1.2f;
             fallSpeed -= 18f * dt;
             Vector3 before = transform.position;
             if (!swim) { diveDepth = 0f; diveDir = 0; }
@@ -578,6 +579,8 @@ namespace Ranch
             if (st.kind == RanchStation.Kind.Hay)
             {
                 if (hay + grain >= CarryMax) { Say("Your arms are full (" + CarryMax + " at most)."); return; }
+                // The barn's hay runs down as it is used and is refilled by deliveries from town (B571).
+                if (RanchHay.Take(1) == 0) { Say(RanchHay.EmptyLine); return; }
                 hay++;
                 Say(hay == 1 && grain == 0 ? "You picked up an armful of hay. Take it to a horse." : "Hay in hand: " + hay + (grain > 0 ? ", grain: " + grain : "") + ".");
             }

@@ -526,6 +526,14 @@ def cocoa():
     tor(0.085, 0.022, (0.16, 0, 0.14), M((0.7, 0.15, 0.12), 0.3), (90, 0, 0))
     sph(0.12, (0, 0, 0.27), M(WHITE, 0.6), (1, 1, 0.5)); sph(0.07, (0.01, 0, 0.32), M(WHITE, 0.6), (1, 1, 0.7))
 
+def haybale():
+    import random; rnd = random.Random(9)
+    box((0.7, 0.42, 0.36), (0, 0, 0.18), M((0.5, 0.38, 0.13), 0.95), bevel=0.03)
+    for i in range(60):
+        x = rnd.uniform(-0.34, 0.34); z = rnd.uniform(0.03, 0.35)
+        rod((x, -0.215, z), (x + rnd.uniform(-0.08, 0.08), -0.215, z + rnd.uniform(-0.05, 0.05)), 0.005, M((0.62 + rnd.uniform(-0.1, 0.05), 0.48, 0.18), 0.9))
+    for x in (-0.18, 0.18): tor(0.27, 0.008, (x, 0, 0.18), M((0.55, 0.3, 0.12), 0.7), (0, 90, 0), (1, 0.82, 0.7))
+
 THINGS = {
     # Mary
     "treat": lambda: cookies((0.55, 0.2, 0.15), (0.45, 0.28, 0.12)), "carrot": lambda: carrots(4), "sugar": sugar,
@@ -556,6 +564,7 @@ THINGS = {
     "ribbon_1": lambda: ribbon((0.05, 0.15, 0.7)), "ribbon_2": lambda: ribbon((0.75, 0.05, 0.05)), "ribbon_3": lambda: ribbon((0.9, 0.75, 0.08)),
     "ribbon_4": lambda: ribbon((0.88, 0.88, 0.86)), "ribbon_5": lambda: ribbon((0.9, 0.45, 0.6)), "ribbon_6": lambda: ribbon((0.1, 0.5, 0.15)),
     "practicebarrels": barrels, "dish_pancakes": pancakes, "dish_burger": burger, "dish_chili": chili, "dish_pie": pie, "dish_cocoa": cocoa,
+    "haybale": haybale,
     "cup": cup, "cup_grand": lambda: cup(True),
 }
 

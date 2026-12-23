@@ -1,9 +1,10 @@
 """Builds the barn's tack room and food room fittings, the wheelbarrow and manure heap, stall muck, and the stall
 auto-care machine (backlog B260-B266; older asks B37, B48, B53, B72, D4). Exports to Assets/Ranch/Art/Models:
 
-  BarnRooms.fbx       two objects in the barn's own frame: BarnRoomsSolid (racks, bins, bales, shelves: gets a
+  BarnRooms.fbx       objects in the barn's own frame: BarnRoomsSolid (racks, bins, shelves: gets a
                       mesh collider) and BarnRoomsDetail (saddles, bridles, blankets, cans, straps; no collider).
                       Includes the hose reel on the back wall of the aisle and the manure heap behind the lean-to.
+                      HayBale_0 .. HayBale_31: the food room's 32 stacked bales, one object each (B571).
   LeanToDoor.fbx      the lean-to door leaf, hinge at the origin, closed leaf running along +x.
   Wheelbarrow.fbx     origin on the ground under the tray, wheel toward -y (Unity +z), handles toward +y.
   WheelbarrowMuck.fbx the load in the tray, same frame as the wheelbarrow (scaled by the game as it fills).
@@ -449,19 +450,32 @@ for k, dy in enumerate((-0.12, 0.0, 0.12)):
 
 # --- food room (back, partition .. IN_Y1) ------------------------------------------------------------------
 BL, BW, BH = 1.0, 0.46, 0.36
+bales = []
 BSX = 0.8 if "barnDoor" in LEAN else 0.0          # the stack stands clear of the door into the barn (B480)
-for i, (bx_, by_, lvl) in enumerate([(LX0 + 1.0, IN_Y1 - 0.26, 0), (LX0 + 2.05, IN_Y1 - 0.26, 0), (LX0 + 3.1, IN_Y1 - 0.26, 0),
-                                     (LX0 + 1.0, IN_Y1 - 0.74, 0), (LX0 + 2.05, IN_Y1 - 0.74, 0),
-                                     (LX0 + 1.5, IN_Y1 - 0.26, 1), (LX0 + 2.55, IN_Y1 - 0.26, 1), (LX0 + 1.5, IN_Y1 - 0.74, 1),
-                                     (LX0 + 2.0, IN_Y1 - 0.5, 2)]):
+# 32 bales ("Barn needs to hold 32 bales ... Visually as well", user, Dec 23, 2026; B571): three across and four deep
+# against the back wall, two full layers of 12 and a top layer of 8 at the back. Bottom layer first.
+STACK = []
+for lvl, rows in ((0, 4), (1, 4), (2, 3)):
+    for row in range(rows):
+        for col in range(3):
+            if lvl == 2 and row == 2 and col == 2:
+                continue
+            if len(STACK) >= 32:
+                break
+            STACK.append((LX0 + 1.0 + col * 1.04 + (0.05 if lvl == 1 else 0.0), IN_Y1 - 0.26 - row * 0.48, lvl))
+STACK = STACK[:32]
+for i, (bx_, by_, lvl) in enumerate(STACK):
     rz = rng.uniform(-0.05, 0.05)
     c = Vector((bx_ + BSX, by_, LFL + BH / 2 + lvl * BH))
-    solid.append(box("Bale", "hay", c, (BL, BW, BH), rz=rz, bevel=0.03, uv=1.0))
+    # Each bale (with its twine) is its own object, HayBale_0 (bottom) .. HayBale_8 (top), so the game can take
+    # them away as the hay is used (B571). Listed bottom row first; the game hides the highest numbers first.
+    parts = [box("Bale", "hay", c, (BL, BW, BH), rz=rz, bevel=0.03, uv=1.0)]
     for off in (-0.28, 0.28):
-        detail.append(box("Twine", "hay_twine", c + Matrix.Rotation(rz, 3, 'Z') @ Vector((off, 0, 0)), (0.012, BW + 0.012, BH + 0.012), rz=rz))
+        parts.append(box("Twine", "hay_twine", c + Matrix.Rotation(rz, 3, 'Z') @ Vector((off, 0, 0)), (0.012, BW + 0.012, BH + 0.012), rz=rz))
+    bales.append(join(parts, "HayBale_%d" % i))
 # loose hay on the floor in front of the stack
 for k in range(14):
-    detail.append(box("Loose", "hay", (LX0 + BSX + rng.uniform(0.7, 3.4), IN_Y1 - rng.uniform(1.05, 1.6), LFL + 0.01),
+    detail.append(box("Loose", "hay", (LX0 + BSX + rng.uniform(0.7, 3.4), IN_Y1 - rng.uniform(2.05, 2.6), LFL + 0.01),
                       (rng.uniform(0.08, 0.25), rng.uniform(0.01, 0.03), 0.01), rz=rng.uniform(0, 3.1)))
 # feed bins: blue plastic drums along the outer wall, galvanized cans by the partition
 drum = gltf("Barrel_02", "br_drum", 3000, height=0.9)
@@ -542,7 +556,7 @@ detail.append(beam("ForkHandle", "porch_wood", fork_base, fork_base + Vector((0.
 for dx in (-0.06, -0.02, 0.02, 0.06):
     detail.append(beam("Tine", "metal_dark", fork_base + Vector((dx, 0, 0.02)), fork_base + Vector((dx * 1.2, 0.04, -0.3)), 0.01, 0.01))
 solid = [o for o in solid if o is not None]
-export([join(solid, "BarnRoomsSolid"), join(detail, "BarnRoomsDetail")], "BarnRooms")
+export([join(solid, "BarnRoomsSolid"), join(detail, "BarnRoomsDetail")] + bales, "BarnRooms")
 
 # ====================================================================== door
 reset()

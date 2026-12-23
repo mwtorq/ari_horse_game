@@ -36,7 +36,7 @@ namespace Ranch.EditorTools
         [Serializable] class CameraSpec { public float[] pos, target; public float fovY; }
         [Serializable] class SunSpec { public float[] dir, color; public float intensity; }
         [Serializable] class Placement { public string model; public float[] pos; public float rot, scale; }
-        [Serializable] class HorseSpec { public string model, name, data; public float[] pos; public float rot, seatY, legSpread; }
+        [Serializable] class HorseSpec { public string model, name, data, objectName; public float[] pos; public float rot, seatY, legSpread; }
         [Serializable] class PropSpec { public string model, kind; public float[] pos; public float rot; public bool inBarn; }
         [Serializable] class DetailSpec { public string model; public float minW, maxW, minH, maxH; }
         [Serializable] class FenceSpec { public string kind; public float[] flat; }
@@ -115,7 +115,12 @@ namespace Ranch.EditorTools
             {
                 if (!string.IsNullOrEmpty(horse.model) && horse.pos != null && horse.pos.Length >= 2 &&
                     File.Exists(Path.GetFullPath($"{Art}/Models/{horse.model}.fbx")))
-                    BuildHorse(horse, world);
+                {
+                    var built = BuildHorse(horse, world);
+                    // Nana's starter Morgan moved to the Paint body (B481) but keeps its old object name, which
+                    // keys its saved needs, name and stall and which the creator looks for.
+                    if (built != null && !string.IsNullOrEmpty(horse.objectName)) built.gameObject.name = horse.objectName;
+                }
                 else
                     Debug.LogWarning("[Ranch] horse model missing: " + horse.model);
             }
@@ -799,6 +804,13 @@ namespace Ranch.EditorTools
                 cat.fur = Tex(c.fur);
                 cat.pace = c.pace;
                 cat.startAt = n * 0.37f;
+                // Other places it sits (B572): by the stall fronts along the aisle and by the back bay, on the floor
+                // (barn frame x, y; floor 0.2), clear of the middle where horses walk. Each cat has its own side.
+                var spots = n == 0
+                    ? new[] { (-1.75f, 4.6f, 70f), (-1.75f, -1.4f, 110f), (-1.2f, 7.1f, 160f) }
+                    : new[] { (1.75f, 2.2f, -70f), (1.75f, -3.6f, -110f), (1.1f, 6.9f, -160f) };
+                cat.perches = spots.Select(sp => new Vector3(sp.Item1 * -1f, 0.2f, -sp.Item2)).ToArray();
+                cat.perchFacing = spots.Select(sp => sp.Item3).ToArray();
                 n++;
             }
             Debug.Log($"[Ranch] barn cats: {n}, clip {(clip != null ? clip.name : "none")}");

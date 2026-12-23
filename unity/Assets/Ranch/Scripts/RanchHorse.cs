@@ -647,7 +647,9 @@ namespace Ranch
                 if (!Ridden) wandering = false;
             }
 
-            if (body.isGrounded && fallSpeed < 0f) fallSpeed = -2f;
+            // Grounded: press down as hard as the horse moves forward, so it follows the ground down a slope instead of
+            // running off it and floating down (B518, tundra downhill). Slopes up to 45 degrees drop at most 1 m per m.
+            if (body.isGrounded && fallSpeed < 0f) fallSpeed = Swimming ? -2f : -2f - Mathf.Abs(Speed) * 1.05f;
             fallSpeed -= 18f * dt;
             if (Swimming)
             {

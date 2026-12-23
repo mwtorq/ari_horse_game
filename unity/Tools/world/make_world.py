@@ -206,15 +206,40 @@ dunes = 7.5 * np.abs(np.sin(u)) ** 1.6 + 5 * np.abs(fbm(220, 3, seed=18)) + 3
 h = h * (1 - desert) + (np.maximum(h * 0.5, 6) + dunes) * desert
 
 # Tundra: snowy rocky mountains rising to the south-east corner.
-rid = np.clip(1 - np.abs(fbm(520, 5, seed=19, gain=0.55)), 0, 1)
+# Rideable (B518): broad ridges (fewer fine octaves) instead of the old knife-edge peaks.
+rid = np.clip(1 - np.abs(fbm(620, 4, seed=19, gain=0.45)), 0, 1)
 rise = smoothstep(0.0, 1.0, tundra) * (0.35 + 0.65 * smoothstep(-1500, -3600, Z + (X - 2500) * -0.4))
-h += rise * (40 + 260 * rid ** 2.2)
+h += rise * (40 + 175 * rid ** 2.0)
 
 # Far edges: Blue Ridge-style mountains north, hills east and south (the edge of the playable land).
 h += north * (120 + 230 * (1 - np.abs(fbm(450, 4, seed=20)))) * smoothstep(5, 120, sd)
 h += east_edge * (60 + 120 * (1 - np.abs(fbm(400, 3, seed=21))))
 h += south_edge * (50 + 90 * (1 - np.abs(fbm(400, 3, seed=22))))
 h += dark * 10 * np.abs(fbm(260, 2, seed=23))                                    # a little relief under the pines
+
+# Rolling hills (B517): the open land between the regions rolls in long low hills, away from the ranch, the town,
+# the show grounds and the city, which keep their level ground.
+hill_keep = smoothstep(450, 850, np.hypot(X, Z)) * (1 - city) * (1 - 0.7 * desert) * smoothstep(40, 220, sd) * (1 - cliffs)
+for c_, r_ in ((P["town"], 230), (P["showgrounds"], 280)):
+    hill_keep = hill_keep * smoothstep(r_, r_ + 260, np.hypot(X - c_[0], Z - c_[1]))
+for _n, c_, r_, f_ in pads:                         # yards sit on their own level ground, not on a hillside
+    hill_keep = hill_keep * smoothstep(r_ + f_, r_ + f_ + 220, np.hypot(X - c_[0], Z - c_[1]))
+h += hill_keep * 22 * np.clip(fbm(520, 3, seed=24) + 0.3, 0, None)
+
+# Nothing a horse can't climb (B518): outside the far edge mountains and the sea cliffs by the cave, no slope is
+# steeper than 28 degrees. Peaks and ridges are cut down to cones of that slope; valleys stay as they are. The
+# tundra's mountains were 33 degrees at the median and 58 at the 90th percentile.
+def limit_slope(hh, deg, iters):
+    k_ = math.tan(math.radians(deg)) * D
+    g_ = hh.copy()
+    for _ in range(iters):
+        g_ = np.minimum(g_, ndimage.minimum_filter(g_, size=3) + k_)
+    return g_
+_free = (1 - np.clip(north + east_edge + south_edge, 0, 1)) * (1 - cliffs * smoothstep(8, 40, sd))
+_lim = ndimage.gaussian_filter(limit_slope(h.astype(np.float32), 28.0, 220), 9 / D)   # blur: no flat facets
+h = h * (1 - _free) + _lim * _free
+_gy, _gx = np.gradient(h, D)
+print("slopes after limit: tundra p50/p90/max %.1f %.1f %.1f" % tuple(np.percentile(np.degrees(np.arctan(np.hypot(_gx, _gy)))[tundra > 0.5], [50, 90, 100])))
 
 # Pads: level ground for the town, farms, venues; roads cut a gentle bench.
 # More caves (B343). Only the north-west cave (P["cave"]) has the passage to the sea city; the others end in rock.
@@ -257,11 +282,25 @@ for key_, label_, (nx_, nz_) in [("cave_pine", "Pine Hollow Cave", (1620, 1380))
         fx_, fz_, fl_ = -float(X[ci_, cj_]), -float(Z[ci_, cj_]), math.hypot(float(X[ci_, cj_]), float(Z[ci_, cj_]))
     fx_, fz_ = fx_ / fl_, fz_ / fl_
     mouth_ = [round(float(X[ci_, cj_]), 1), round(float(Z[ci_, cj_]), 1)]
-    P[key_] = [round(mouth_[0] - 16 * fx_, 1), round(mouth_[1] - 16 * fz_, 1)]     # pad center, behind the mouth
-    pads.append((key_, P[key_], 30, 25))
+    # A level apron in front of the mouth; the hill it opens into is raised behind it below (B517).
+    P[key_] = [round(mouth_[0] + 8 * fx_, 1), round(mouth_[1] + 8 * fz_, 1)]
+    pads.append((key_, P[key_], 13, 14))
     CAVES.append((key_, label_, mouth_, math.degrees(math.atan2(fx_, fz_))))
     print("cave", key_, mouth_, "road %.0f m" % road_d[ci_, cj_])
     SPURS.append(_spur(mouth_[0] + 7 * fx_, mouth_[1] + 7 * fz_))
+
+# Caves open into hills (B517): behind each side cave the land rises into a long hill. Around the mouth its face is
+# a rock cliff about 11 m high, and the flanks slope gently enough to ride up and over.
+for key_, label_, mouth_, yaw_ in CAVES:
+    fx_, fz_ = math.sin(math.radians(yaw_)), math.cos(math.radians(yaw_))
+    into_ = -((X - mouth_[0]) * fx_ + (Z - mouth_[1]) * fz_)          # meters into the hill, behind the mouth
+    side_ = -(X - mouth_[0]) * fz_ + (Z - mouth_[1]) * fx_
+    body_ = np.exp(-((into_ - 55) / 62) ** 2 - (side_ / 90) ** 2)
+    cliff_ = 1 - smoothstep(16, 34, np.abs(side_))                        # the steep face spans the mouth
+    face_ = smoothstep(-3, 9, into_) * cliff_ + smoothstep(-55, 30, into_) * (1 - cliff_)
+    rough_ = 1 + 0.18 * fbm(40, 2, seed=70 + len(key_)) * cliff_
+    h += 27 * body_ * face_ * rough_ * smoothstep(12, 45, road_d)
+    print("cave hill", key_, "face %.1f m" % float(27 * np.exp(-(55 / 62) ** 2)))
 
 # Homesteads (B406): small farms scattered along the far roads, where the people who live there put the player up
 # for the night. Each sits beside a road on its own level yard, with a lane to the door.
@@ -332,11 +371,13 @@ wb = smoothstep(0, 360, out_d)
 h = edge_h * (1 - wb) + h * wb
 # The stitch above tilts the land out to 360 m from the ranch, which reaches the town, the near farms and the
 # venues: level each of them again so every building sits on its floor and every arena is flat.
-for name, c, r, fall in pads:
+# The town goes last and is square (its street grid runs out to 68 m, B520): the show grounds' falloff reached into
+# its east end and stood Rosa's and Juan's barns a meter into a rise.
+for name, c, r, fall in sorted(pads, key=lambda p_: p_[0] == "town"):
     if name in ("city", "mine", "mercity") or name.startswith("cave"):
         continue
     r0, r1 = (74, 112) if name == "town" else (r * 0.9, r + fall * 0.7)
-    d_p = np.hypot(X - c[0], Z - c[1])
+    d_p = np.maximum(np.abs(X - c[0]), np.abs(Z - c[1])) if name == "town" else np.hypot(X - c[0], Z - c[1])
     w_p = 1 - smoothstep(r0, r1, d_p)
     h = h * (1 - w_p) + float(h[int((c[1] + HALF) / D), int((c[0] + HALF) / D)]) * w_p
 # Shore (B292). The stitch above lifts the sea bed near the ranch (it left sea bed above the water at the beach), so
@@ -410,22 +451,49 @@ for name, c, r, fall in pads:
     if name in ("town", "city", "mercity") or name.startswith("cave"):
         continue
     d = np.hypot(X - c[0], Z - c[1])
+    if name == "village_desert":                                       # a sand square, not a lawn
+        yard_ = 1 - smoothstep(r * 1.2, r * 2.2, d)
+        W[L["sand"]] += yard_ * 6.0
+        for k_ in ("grass", "meadow", "field", "forest"):
+            W[L[k_]] *= 1 - yard_
+        continue
     W[L["meadow"]] += (1 - smoothstep(r * 0.6, r, d)) * 1.2           # mown yards
+# Town street grid (B520), used by the ground paint here and the buildings further down.
+MAIN_Z, SHOP_SET, LANE = 12.5, 6.5, 47.0              # shop centers 12.5 m off Main Street's center line
+TOWN_STREETS = [((-68, 0), (68, 0), 6.0), ((0, -68), (0, 68), 5.0),                  # (from, to, half width incl. walks)
+                ((-LANE, -LANE), (-LANE, LANE), 3.0), ((LANE, -LANE), (LANE, LANE), 3.0),
+                ((-LANE, -LANE), (LANE, -LANE), 3.0), ((-LANE, LANE), (LANE, LANE), 3.0)]
+SHOP_LOTS = {"Gary's Tack Shop": (-25, 1), "Frank's Garden Center": (-36, 1), "Ray's Clothing": (25, 1),
+             "Rosa's Horse Sales": (58.5, 1), "Mary's Treats": (-25, -1), "Mark's Equipment": (25, -1),
+             "Juan's Breeding Barn": (56.5, -1)}
+HOME_LOTS = ([(36, 1, 180.0), (-36, -1, 0.0), (36, -1, 0.0), (-56, 1, 180.0), (-56, -1, 0.0)] +       # on Main Street
+             [(sx_ * 12.0, sz_ * zz_, -90.0 * sx_, "x") for sx_ in (-1, 1) for sz_ in (-1, 1) for zz_ in (25.0, 36.0)] +
+             [(sx_ * xx_, sz_ * 37.5, 0.0 if sz_ > 0 else 180.0, "z") for sx_ in (-1, 1) for sz_ in (-1, 1) for xx_ in (25.0, 36.0)])
+def town_footprints():
+    """(local x, local z, half width, half depth) of every town building, axis-aligned (all face along the grid)."""
+    out = [(0.0, 0.0, 0.0, 0.0)][:0]
+    for name, (lx, side) in SHOP_LOTS.items():
+        out.append((lx, side * MAIN_Z, 8.5 if name.startswith("Rosa") else 6.5 if name.startswith("Juan") else 5.0, 5.5))
+    for lot in HOME_LOTS:
+        lx, lz = (lot[0], lot[1] * MAIN_Z) if len(lot) == 3 else (lot[0], lot[1])
+        out.append((lx, lz, 5.5, 5.0) if len(lot) == 4 and lot[3] == "x" else (lx, lz, 5.0, 5.5))
+    out.append((11.0, 11.0, 3.5, 3.5))                # clock tower
+    return out
+
 d_town = np.hypot(X - P["town"][0], Z - P["town"][1])
-inside = 1 - smoothstep(P["townR"] - 4, P["townR"] + 2, d_town)
-tx_, tz_ = np.abs(X - P["town"][0]), np.abs(Z - P["town"][1])
-streets = np.maximum(1 - smoothstep(3.0, 4.2, np.minimum(tx_, tz_)) * 1.0, 0) * (1 - smoothstep(70, 74, d_town))
-streets = np.maximum(streets, (1 - smoothstep(2.6, 3.8, np.abs(d_town - 36.5))) * inside)       # ring street
-streets = np.maximum(streets, 1 - smoothstep(17, 19, d_town))                                    # plaza
+lx_, lz_ = X - P["town"][0], Z - P["town"][1]
+inside = 1 - smoothstep(64, 70, np.maximum(np.abs(lx_), np.abs(lz_)))          # the town grid is square
+streets = 1 - smoothstep(17.5, 19.5, d_town)                                                     # the square
+for (ax_, az_), (bx_, bz_), hw_ in TOWN_STREETS:                                                 # streets and lanes
+    if az_ == bz_:
+        d_ = np.where((lx_ > ax_) & (lx_ < bx_), np.abs(lz_ - az_), 99.0)
+    else:
+        d_ = np.where((lz_ > az_) & (lz_ < bz_), np.abs(lx_ - ax_), 99.0)
+    streets = np.maximum(streets, 1 - smoothstep(hw_ - 0.6, hw_ + 0.6, d_))
 W[L["path"]] += streets * 6.0
-for deg_ in (22.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5):         # bare earth under and around the shops (no grass indoors)
-    sx_, sz_ = P["town"][0] + 27 * math.cos(math.radians(deg_)), P["town"][1] + 27 * math.sin(math.radians(deg_))
-    W[L["path"]] += (1 - smoothstep(6.5, 8.5, np.hypot(X - sx_, Z - sz_))) * 12.0
-for q_ in range(4):                                                    # and under the homes, which are enterable too (B212)
-    for deg_ in (16, 30, 45, 60, 74):
-        th_ = math.radians(q_ * 90 + deg_)
-        sx_, sz_ = P["town"][0] + 46.5 * math.cos(th_), P["town"][1] + 46.5 * math.sin(th_)
-        W[L["path"]] += (1 - smoothstep(6.0, 7.5, np.hypot(X - sx_, Z - sz_))) * 12.0
+for fx_, fz_, hw_, hd_ in town_footprints():                         # bare earth under the buildings (no grass indoors)
+    W[L["path"]] += ((1 - smoothstep(hw_ + 0.5, hw_ + 2.0, np.abs(lx_ - fx_))) *
+                     (1 - smoothstep(hd_ + 0.5, hd_ + 2.0, np.abs(lz_ - fz_)))) * 12.0
 W[L["meadow"]] += inside * 1.5                                                                   # mown yards and gardens
 W[L["grass"]] *= 1 - inside * 0.5
 # Show grounds: sand arenas; racetrack: a dirt oval with a grass infield.
@@ -520,6 +588,24 @@ for fx, fz, a_, b_, ang, kind in field_centers:
                 continue
             proto = [PI["TreeFarA"], PI["TreeFarB"], PI["TreeC"], PI["AutumnA"]][hr.integers(0, 4)]
             trees.append((wx, wz, proto, hr.uniform(0.75, 1.15), hr.uniform(0, 360)))
+# Shade trees in the town's back yards and the corners of its blocks (B520), clear of buildings, streets and the square.
+yt = np.random.default_rng(43)
+_foot = town_footprints()
+_town_trees = 0
+for _lx in np.arange(-62, 63, 6.5):
+    for _lz in np.arange(-62, 63, 6.5):
+        tx_, tz_ = _lx + yt.uniform(-1.8, 1.8), _lz + yt.uniform(-1.8, 1.8)
+        if math.hypot(tx_, tz_) < 24 or yt.uniform() > 0.42:
+            continue
+        if any(abs(tx_ - fx_) < hw_ + 3.5 and abs(tz_ - fz_) < hd_ + 3.5 for fx_, fz_, hw_, hd_ in _foot):
+            continue
+        if any((abs(tz_ - az_) < hw_ + 3.0 and ax_ - 3 < tx_ < bx_ + 3) if az_ == bz_ else
+               (abs(tx_ - ax_) < hw_ + 3.0 and az_ - 3 < tz_ < bz_ + 3) for (ax_, az_), (bx_, bz_), hw_ in TOWN_STREETS):
+            continue
+        trees.append((P["town"][0] + tx_, P["town"][1] + tz_, [PI["TreeA"], PI["TreeB"], PI["TreeC"]][int(yt.integers(0, 3))],
+                      yt.uniform(0.7, 0.95), yt.uniform(0, 360)))
+        _town_trees += 1
+print("town yard trees", _town_trees)
 trees = np.array(trees, np.float32)
 print("trees", len(trees), {p: int((trees[:, 2] == i).sum()) for i, p in enumerate(PROTOS)})
 
@@ -617,37 +703,46 @@ if TOWN_WALLS:
                 th = 2 * math.pi * (k - 0.5) / SIDES
             put("FortTower", C[0] + (RW + 0.6) * math.cos(th), C[1] + (RW + 0.6) * math.sin(th), r=math.degrees(th), s=0.6,
                 col=2, y=base_y - 0.3)
+# The town (B520, user Dec 23: "realign positioning of buildings in town - they are a big circle now and instead should
+# be more like an actual town, perhaps with small streets", "There should still be a confluence as town square"):
+# Main Street runs east-west and Church Street north-south, both straight on from the four roads, and they meet at
+# the round cobbled square with the fountain and the clock tower. The shops face Main Street from both sides with
+# sidewalks in front; homes face the cross street and two back lanes, and side streets close the grid. TOWN_STREETS
+# is read again by the ground paint below.
 put("PlazaCobble", C[0], C[1], col=0, y=base_y + 0.16)      # proud of the terrain, which wobbles a few cm
 put("Fountain", C[0], C[1], col=2, y=base_y + 0.16)
-for k in range(8):                                   # street lamps around the plaza
+for k in range(8):                                   # street lamps around the square
     th = 2 * math.pi * (k + 0.5) / 8
     put("StreetLamp", C[0] + 15.5 * math.cos(th), C[1] + 15.5 * math.sin(th), r=math.degrees(-th) + 90, col=1, y=base_y + 0.04)
-SHOPS = ["Frank's Garden Center", "Rosa's Horse Sales", "Juan's Breeding Barn", "Mary's Treats",
-         "Gary's Tack Shop", "Ray's Clothing", "Mark's Equipment"]
+put("ClockTower", C[0] + 11.0, C[1] + 11.0, r=yaw_to(-1, -1), col=1, y=base_y + 0.16)
+town_lots = []                                        # (x, z, half width, half depth, yaw) for the bare earth paint
 shop_doors = []
-ring1 = [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5]
-rng_t = np.random.default_rng(77)
-for i, deg in enumerate(ring1):
-    th = math.radians(deg)
-    x, z = C[0] + 27 * math.cos(th), C[1] + 27 * math.sin(th)
-    face = yaw_to(C[0] - x, C[1] - z)
-    if i == 1:
-        put("ClockTower", x, z, r=face, col=1, y=base_y)
-        continue
-    name = SHOPS[i if i < 1 else i - 1]
+for name, (lx, side) in SHOP_LOTS.items():
+    x, z = C[0] + lx, C[1] + side * MAIN_Z
+    face = 180.0 if side > 0 else 0.0
     put("Shop_" + name.split("'")[0], x, z, r=face, col=5, y=base_y)        # col 5: enterable, boxes from colliders.json
-    sx, sz = local((x, z), face, 0.0, 5.08)
     sx, sz = local((x, z), face, 0.0, 5.24)
     put("ShopSignBig", sx, sz, r=face, col=0, y=base_y + 4.78, cell=cell(name))     # the name board on the false front (B400)
     dx, dz = local((x, z), face, 0.0, 6.5)
     shop_doors.append({"name": name, "x": round(dx, 2), "z": round(dz, 2), "y": round(base_y, 2), "face": round(face, 1),
                        "cx": x, "cz": z})
-for q in range(4):
-    for deg in (16, 30, 45, 60, 74):
-        th = math.radians(q * 90 + deg)
-        x, z = C[0] + 46.5 * math.cos(th), C[1] + 46.5 * math.sin(th)
-        face = yaw_to(C[0] - x, C[1] - z)
-        put("House%d" % (1 + int(rng_t.integers(0, 4))), x, z, r=face + float(rng_t.uniform(-3, 3)), col=1, y=base_y)
+    town_lots.append((x, z, 8.5 if name.startswith("Rosa") else 6.5 if name.startswith("Juan") else 5.0, 5.5, face))
+rng_t = np.random.default_rng(77)
+for lot in HOME_LOTS:
+    if len(lot) == 3:                                 # (x along Main Street, side, yaw)
+        x, z, face = C[0] + lot[0], C[1] + lot[1] * MAIN_Z, lot[2]
+    else:
+        x, z, face = C[0] + lot[0], C[1] + lot[1], lot[2]
+        if lot[3] == "z":                             # facing a back lane: the lane is past the home's front
+            face = 0.0 if lot[1] > 0 else 180.0
+    put("House%d" % (1 + int(rng_t.integers(0, 4))), x, z, r=face + float(rng_t.uniform(-1.5, 1.5)), col=1, y=base_y)
+    town_lots.append((x, z, 5.0, 5.5, face))
+# Main Street sidewalk lamps, both sides, between the lots; a few barrels by the shop porches.
+for lx in (-62, -51.5, -42, -30.5, 30.5, 42, 51.5):
+    for side in (-1, 1):
+        put("StreetLamp", C[0] + lx, C[1] + side * 5.3, r=0.0 if side < 0 else 180.0, col=1, y=base_y + 0.04)
+for lx, side in ((-29.8, 1), (20.2, 1), (-20.2, -1), (29.8, -1)):
+    put("Barrel", C[0] + lx, C[1] + side * 6.6, r=float(rng_t.uniform(0, 360)), col=1, y=base_y)
 # Where the people stand (B158): each shopkeeper at their shop door, background people around the plaza.
 KEEPERS = {"Frank": "Townsfolk_Frank", "Rosa": "Townsfolk_Rosa", "Juan": "Townsfolk_Juan", "Mary": "Townsfolk_Mary",
            "Gary": "Townsfolk_Gary", "Ray": "Townsfolk_Ray", "Mark": "Townsfolk_Mark"}
@@ -770,7 +865,7 @@ for key, name, came_from, tall in FARMS:
     tx_, tz_ = local(F, face, 30, -16)
     put(tall, tx_, tz_, r=face + 30, col=1)
     for k, (lx, lz) in enumerate([(9, -18), (12, -20), (10.5, -22.5)]):
-        put("ranch:HayStack", *local(F, face, lx, lz), r=face + 40 * k, s=1.3, col=1)
+        put("HayStack", *local(F, face, lx, lz), r=face + 40 * k, s=1.0, col=1)
     pc = local(F, face, -38, -24)        # beside the house: the paddock used to stand across the road that leaves the farm
     corners = [local(pc, face, -20, -13), local(pc, face, 20, -13), local(pc, face, 20, 13), local(pc, face, -20, 13)]
     for i in range(4):
@@ -958,42 +1053,67 @@ for ci_ in range(-6, 7):
             put(kind[int(rng_c.integers(0, 3))], bx_ + ox, bz_ + oz, r=90.0 * int(rng_c.integers(0, 4)), col=1, y=c_y + 0.2)
             n_city += 1
 print("city buildings", n_city)
-# The city's market square (B409): four walk-in stores around one block, one street south-west of the center, and
-# the horse market with its yard on the next block west (the breeds thread opens "City Horse Market").
-Mk = (Ct[0] - CELL, Ct[1] - CELL)
+# Main Street (B519; was a market square with stores facing four ways, B409/B510): the city's stores stand side by
+# side along one street a block south-west of the center, facing each other across it like a real shopping street,
+# with sidewalks, lamps and benches, and city buildings behind them. The Grand Hotel closes the street's east end and
+# the horse market's yard lies behind its store.
 my_ = c_y + 0.2
-for (ox_, oz_), model_, sname_ in [((-21, 0), "Shop_Nora", "Nora's Clothing"), ((21, 0), "Shop_Owen", "Owen's Tack"),
-                                   ((0, 21), "Shop_Ida", "Ida's Horse Feed"), ((0, -21), "Shop_Leo", "Leo's Diner")]:
-    store(model_, sname_, Mk[0] + ox_, Mk[1] + oz_, yaw_to(-ox_, -oz_), my_, "city")
-for sx_ in (-1, 1):
-    for sz_ in (-1, 1):
-        put("StreetLamp", Mk[0] + sx_ * 9, Mk[1] + sz_ * 9, r=45, col=1, y=my_)
-Hm = (Ct[0] - 2 * CELL, Ct[1] - CELL)
-store("Shop_Horse", "City Horse Market", Hm[0] + 16, Hm[1] - 8, 90, my_, "city")
-yc_ = [(Hm[0] - 26, Hm[1] - 2), (Hm[0] + 4, Hm[1] - 2), (Hm[0] + 4, Hm[1] + 22), (Hm[0] - 26, Hm[1] + 22)]
+zs_ = Ct[1] - 1.5 * CELL                              # the street's center line
+NORTH = [("Shop_Horse", "City Horse Market"), ("Shop_Owen", "Owen's Tack"), ("Shop_Ida", "Ida's Horse Feed"), ("Shop_Finn", "Finn's Farrier"),
+         ("Shop_Nora", "Nora's Clothing"), ("Shop_Gwen", "Gwen's Gifts"), ("Shop_Jade", "Jade's Jewelers"), ("Shop_Ben", "Ben's Books")]
+SOUTH = [("Shop_Vera", "Vera's Vet Clinic"), None, ("Shop_Gus", "Gus's Grocery"), ("Shop_Bea", "Bea's Bakery"),
+         ("Shop_Cal", "Cal's Café"), ("Shop_Leo", "Leo's Diner"), None, None]
+slots_ = [Ct[0] + bi_ * CELL + o_ for bi_ in (-2, -1) for o_ in (-19.5, -6.5, 6.5, 19.5)]
+street_store_xz = {}
+for side_, row_ in ((1, NORTH), (-1, SOUTH)):
+    face_ = 180.0 if side_ > 0 else 0.0              # storefronts look across the street
+    for x_, pick_ in zip(slots_, row_):
+        z_ = zs_ + side_ * 16.0
+        if pick_ is None:
+            put("CityLow" + str(1 + int(x_) % 3), x_, z_ + side_ * 6.0, r=face_, col=1, y=my_)
+            continue
+        store(pick_[0], pick_[1], x_, z_, face_, my_, "city_market")
+        street_store_xz[pick_[1]] = (x_, z_)
+    for x_ in slots_[:-1]:
+        lx_ = x_ + 6.5
+        put("StreetLamp", lx_, zs_ + side_ * 9.2, r=face_, col=1, y=my_)
+        if int(lx_) % 2 == 0:
+            put("Barrel", lx_ + 1.8, zs_ + side_ * 9.6, r=face_, col=1, y=my_)
+# city buildings on the back halves of the street's blocks
+for bi_, bj_ in ((-2, -1), (-1, -1), (-2, -2), (-1, -2)):
+    bx_, bz_ = Ct[0] + bi_ * CELL, Ct[1] + bj_ * CELL
+    back_ = 1 if bj_ == -1 else -1
+    for ox_ in (-15.0, 15.0):
+        if (bi_, bj_) == (-2, -1) and ox_ < 0:
+            continue                                  # the horse market's yard
+        put(MID[int(rng_c.integers(0, 3))], bx_ + ox_, bz_ + back_ * 16.0, r=180.0 if back_ < 0 else 0.0, col=1, y=c_y + 0.2)
+Mk = (Ct[0] - 1.5 * CELL, zs_)
+Hx_, Hz_ = street_store_xz["City Horse Market"]
+Hm = (Hx_, Hz_)
+yc_ = [(Hx_ - 11, Hz_ + 7), (Hx_ + 11, Hz_ + 7), (Hx_ + 11, Hz_ + 29), (Hx_ - 11, Hz_ + 29)]
 for i in range(4):
-    fence_line(yc_[i], yc_[(i + 1) % 4], gap=(12, 16) if i == 1 else None)
+    fence_line(yc_[i], yc_[(i + 1) % 4], gap=(9, 13) if i == 0 else None)
 P["city_market"] = [float(Mk[0]), float(Mk[1])]
-# More places in the city (B510): two blocks of shops south of the market, each facing its street, and the Grand
-# Hotel by a fountain, where a room for the night (and a stall for the horse) costs 15 coins.
-for (bi_, bj_), row_ in [((-1, -2), [("Shop_Bea", "Bea's Bakery"), ("Shop_Cal", "Cal's Café"), ("Shop_Gus", "Gus's Grocery"), ("Shop_Vera", "Vera's Vet Clinic")]),
-                         ((-2, -2), [("Shop_Finn", "Finn's Farrier"), ("Shop_Jade", "Jade's Jewelers"), ("Shop_Ben", "Ben's Books"), ("Shop_Gwen", "Gwen's Gifts")])]:
-    Bc_ = (Ct[0] + bi_ * CELL, Ct[1] + bj_ * CELL)
-    for (ox_, oz_), (model_, sname_) in zip(((0, 21), (21, 0), (0, -21), (-21, 0)), row_):
-        store(model_, sname_, Bc_[0] + ox_, Bc_[1] + oz_, yaw_to(ox_, oz_), my_, "city")
-Ho = (Ct[0], Ct[1] - 2 * CELL)
-put("Shop_Hotel", Ho[0], Ho[1] + 12, r=0, col=5, y=my_)
-hx_, hz_ = local((Ho[0], Ho[1] + 12), 0, 0.0, 5.24)
+# The Grand Hotel at the east end of the street, on its own block, with a fountain in front.
+Ho = (Ct[0], zs_ - 22.0)
+put("Shop_Hotel", Ho[0], Ho[1], r=0, col=5, y=my_)
+hx_, hz_ = local((Ho[0], Ho[1]), 0, 0.0, 5.24)
 put("ShopSignBig", hx_, hz_, r=0, col=0, y=my_ + 4.78, cell=cell("Grand Hotel"))
-hdx_, hdz_ = local((Ho[0], Ho[1] + 12), 0, 0.0, 6.5)
+hdx_, hdz_ = local((Ho[0], Ho[1]), 0, 0.0, 6.5)
 inns.append({"name": "Grand Hotel", "x": round(hdx_, 2), "z": round(hdz_, 2), "y": round(my_, 2), "face": 0.0, "price": 15})
-put("Fountain", Ho[0], Ho[1] - 10, col=2, y=my_)
+put("Fountain", Ho[0], zs_ + 16.0, col=2, y=my_)
 for k_ in range(6):
     th_ = 2 * math.pi * (k_ + 0.5) / 6
-    put("StreetLamp", Ho[0] + 11 * math.cos(th_), Ho[1] - 10 + 11 * math.sin(th_), r=math.degrees(-th_) + 90, col=1, y=my_)
+    put("StreetLamp", Ho[0] + 11 * math.cos(th_), zs_ + 16.0 + 11 * math.sin(th_), r=math.degrees(-th_) + 90, col=1, y=my_)
+for ox_ in (-15.0, 15.0):
+    put(MID[int(rng_c.integers(0, 3))], Ct[0] + ox_, Ct[1] - 2 * CELL - 16.0, r=180.0, col=1, y=c_y + 0.2)
 P["city_hotel"] = [float(Ho[0]), float(Ho[1])]
 signpost(Ct[0] - 266, Ct[1] - 252, [("City Market", Mk, (Ct[0] - 111, Ct[1] - 259)), ("Gem Mine", P["mine"], (2500, 2400))])
-P["city_horse_yard"] = [float(Hm[0] - 11), float(Hm[1] + 10)]
+P["city_horse_yard"] = [float(Hm[0]), float(Hm[1] + 18)]
+# City places on the map once found, so they can be traveled to (B513); appended so earlier found-bits keep their index
+map_places += [{"name": "City Market", "x": P["city_market"][0], "z": P["city_market"][1], "hidden": False},
+               {"name": "City Horse Market", "x": float(Hm[0]), "z": float(Hm[1]), "hidden": False},
+               {"name": "Grand Hotel", "x": P["city_hotel"][0], "z": P["city_hotel"][1], "hidden": False}]
 
 # --- the hidden mer-city on the deep sea floor. Nothing of it reaches the surface: the water is opaque below 2 m and
 # its color stops changing below 16 m; the tallest spire ends 14 m under the surface. The only way in is the cave.

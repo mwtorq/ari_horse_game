@@ -29,6 +29,7 @@ namespace Opening
         Quaternion sunRot; Color sunColor; float sunInt; LightShadows sunShadows; float sunStrength; bool sunOn;
         Light sun;
         float camNear, camFar, camFov;
+        int camMask = ~0;
 
         // Camera move state
         Vector3 fromPos, toPos, fromLook, toLook;
@@ -99,7 +100,9 @@ namespace Opening
             SaveAndLight();
             if (cam != null)
             {
-                camNear = cam.nearClipPlane; camFar = cam.farClipPlane; camFov = cam.fieldOfView;
+                camNear = cam.nearClipPlane; camFar = cam.farClipPlane; camFov = cam.fieldOfView; camMask = cam.cullingMask;
+                // The phone's pages are filmed onto the glass; the room camera leaves their canvas out.
+                if (ui != null && ui.Glass != null) cam.cullingMask &= ~(1 << OpeningPhoneUI.Layer);
                 cam.nearClipPlane = 0.03f;
                 cam.farClipPlane = 60f;      // the room and the city plate only; nothing of the world far below
             }
@@ -186,7 +189,7 @@ namespace Opening
                 sun.enabled = sunOn; sun.transform.rotation = sunRot; sun.color = sunColor; sun.intensity = sunInt;
                 sun.shadows = sunShadows; sun.shadowStrength = sunStrength;
             }
-            if (cam != null) { cam.nearClipPlane = camNear; cam.farClipPlane = camFar; cam.fieldOfView = camFov; }
+            if (cam != null) { cam.nearClipPlane = camNear; cam.farClipPlane = camFar; cam.fieldOfView = camFov; cam.cullingMask = camMask; }
             Kill(screenMat);
             if (ui != null) { ui.Dispose(); ui = null; }
             foreach (var m in ownMats) Kill(m);
@@ -311,6 +314,11 @@ namespace Opening
             if (screenMat != null)
             {
                 bool show = ui != null && ui.page != OpeningPhoneUI.Page.Off;
+                if (set.phoneScreen != null)
+                {
+                    var want = show && ui.Glass != null ? ui.Glass : screenMat;
+                    if (set.phoneScreen.sharedMaterial != want) set.phoneScreen.sharedMaterial = want;
+                }
                 screenMat.SetColor(BaseColor, new Color(0.01f, 0.01f, 0.012f, 1f));
                 screenMat.SetColor(EmissionColor, show ? Color.black : screenColor * 0.9f);
             }

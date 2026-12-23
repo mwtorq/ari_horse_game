@@ -30,6 +30,7 @@ namespace World
 
         public const int Cells = 64;               // fog grid; one cell is about 122 m
         const string Key = "world_map_fog_", FoundKey = "world_map_found_sea_city", PlacesKey = "world_map_places";
+        public float findRadiusFarm = 170f;        // farms, homesteads, villages (B513)
         public float findRadius = 110f;            // a place counts as found within this distance
         public float findRadiusWide = 300f;
         public float findRadiusCave = 32f;         // a cave is found at its mouth, not from across the woods (B405)        // ... or this, for whole regions (forest, desert, city ...)
@@ -167,6 +168,10 @@ namespace World
         bool Found(int i) => i >= 0 && i < 60 && ((i < 30 ? found : found2) & (1 << (i % 30))) != 0;
         void Mark(int i) { if (i < 30) found |= 1 << i; else if (i < 60) found2 |= 1 << (i - 30); }
 
+        // farms, homesteads and villages are big yards: riding past the gate counts (B513)
+        static bool Farmlike(string name) =>
+            name.EndsWith("Farm") || name.EndsWith("Homestead") || name.EndsWith("Village") || name == "Your Ranch" || name == "Town";
+
         static bool Wide(string name) =>
             name == "Forest" || name == "Dark Forest" || name == "Desert" || name == "Tundra" || name == "City" || name == "Beach";
 
@@ -180,7 +185,7 @@ namespace World
                 if (pl.hidden) here = foundSeaCity;
                 else
                 {
-                    float r = pl.cave ? findRadiusCave : Wide(pl.name) ? findRadiusWide : findRadius, dx = pl.x - p.x, dz = pl.z - p.z;
+                    float r = pl.cave ? findRadiusCave : Wide(pl.name) ? findRadiusWide : Farmlike(pl.name) ? findRadiusFarm : findRadius, dx = pl.x - p.x, dz = pl.z - p.z;
                     here = dx * dx + dz * dz < r * r;
                 }
                 if (!here) continue;
