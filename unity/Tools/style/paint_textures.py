@@ -279,7 +279,9 @@ SEASON_SHINE = 13          # the same low alpha as the summer ground
 def season_ground(assets, out_dir):
     made = []
     for stem, tone in SEASON_GROUND.items():
-        src = os.path.join(assets, "Rider/Resources/Seasons", stem + ".jpg")
+        src = os.path.join(assets, "Rider/Resources/Seasons", stem + ".png")
+        if not os.path.exists(src):
+            src = src[:-4] + ".jpg"
         if not os.path.exists(src):
             print("missing", src)
             continue
