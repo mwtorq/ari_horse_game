@@ -134,7 +134,7 @@ namespace Rider
             if (mats.Length != 2 || mats[0] == null || mats[1] == null)
                 mats = new[] { NewMat(skin.sharedMaterial), NewMat(skin.sharedMaterial) };
             Tint(mats[0], shell, smooth);
-            Tint(mats[1], trim, Mathf.Min(0.5f, smooth + 0.15f));
+            Tint(mats[1], trim, Mathf.Min(0.3f, smooth + 0.1f));
             mr.sharedMaterials = mats;
             mr.shadowCastingMode = skin.shadowCastingMode;
             LetDownBun(rider, app, true);
@@ -142,19 +142,31 @@ namespace Rider
 
         static Material NewMat(Material template)
         {
-            var m = template != null ? new Material(template) : new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            // A fresh Lit material when the shader is in the build, so nothing of the skin carries over; the skin's
+            // gloss and occlusion maps made the helmet shell look blotchy and shiny (B433, run 51235049448).
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            var m = lit != null ? new Material(lit) : template != null ? new Material(template) : new Material(Shader.Find("Standard"));
             m.name = "Headwear";
-            if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", null);
-            if (m.HasProperty("_BumpMap")) m.SetTexture("_BumpMap", null);
-            m.DisableKeyword("_NORMALMAP");
+            foreach (var t in new[] { "_BaseMap", "_MainTex", "_BumpMap", "_MetallicGlossMap", "_SpecGlossMap", "_OcclusionMap",
+                                      "_ParallaxMap", "_EmissionMap", "_DetailMask", "_DetailAlbedoMap", "_DetailNormalMap" })
+                if (m.HasProperty(t)) m.SetTexture(t, null);
+            foreach (var k in new[] { "_NORMALMAP", "_METALLICSPECGLOSSMAP", "_SPECGLOSSMAP", "_OCCLUSIONMAP", "_PARALLAXMAP",
+                                      "_EMISSION", "_DETAIL_MULX2", "_DETAIL_SCALED", "_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A" })
+                m.DisableKeyword(k);
+            if (m.HasProperty("_SmoothnessTextureChannel")) m.SetFloat("_SmoothnessTextureChannel", 0f);
             if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0f);
+            if (m.HasProperty("_SpecularHighlights")) m.SetFloat("_SpecularHighlights", 1f);
+            if (m.HasProperty("_EnvironmentReflections")) m.SetFloat("_EnvironmentReflections", 0f);
+            m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
             return m;
         }
 
         static void Tint(Material m, Color c, float smooth)
         {
             if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
+            if (m.HasProperty("_Color")) m.SetColor("_Color", c);
             if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smooth);
+            if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", smooth);
         }
 
         /// <summary>The hat mesh in the head bone's bind space.</summary>
@@ -257,7 +269,7 @@ namespace Rider
             bool bunShowing = app != null && app.hair == "bun" && !string.IsNullOrEmpty(kind) && IsActive(fig.transform, "Hair_bun");
             if (key == shownKey && fig == shownOn && !bunShowing) return;
             if (shownOn != null && shownOn != fig) Put(shownOn, null, Color.white, Color.white, 0f);
-            Put(fig, kind, it != null ? it.color : Color.white, Wardrobe.Trim(it), it != null && it.icon == "helmet" ? 0.3f : 0.12f);
+            Put(fig, kind, it != null ? it.color : Color.white, Wardrobe.Trim(it), it != null && it.icon == "helmet" ? 0.16f : 0.08f);
             shownKey = key;
             shownOn = fig;
         }
