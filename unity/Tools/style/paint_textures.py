@@ -30,7 +30,8 @@ SIZE = 1024
 
 # Grass ground is also made lighter and greener: bare ground past the reach of the grass blades (far hills) was a
 # dull dark olive next to the bright blades near the camera.
-GRASS_TONE = (1.08, 1.14, 0.86)
+# Lifted (second pass): bare ground past the reach of the drawn blades was much darker than the blades.
+GRASS_TONE = (1.20, 1.27, 0.94)
 # Paths and sand are made lighter and warmer: a clean sandy track instead of dark brown dirt.
 PATH_TONE = (1.20, 1.08, 0.98)
 SAND_TONE = (1.04, 1.00, 0.90)
@@ -65,6 +66,28 @@ JOBS = [
     ("World/Art/Textures/Town/town_roof_slate_diff.jpg", 1, 140, 1.18, 1.12),
     ("World/Art/Textures/Town/town_stone_diff.jpg", 1, 130, 1.10, 1.10),
     ("World/Art/Textures/Town/town_plaster_diff.jpg", 1, 130, 1.06, 1.10),
+    # B449 second pass: the surfaces that still looked photographic (worn barn and house, bark, city)
+    ("Ranch/Art/Textures/barn_red_worn_diff.jpg", 1, 130, 1.25, 1.10),
+    ("Ranch/Art/Textures/boards_grey_diff.jpg", 1, 130, 1.10, 1.10),
+    ("Ranch/Art/Textures/fence_worn_diff.jpg", 1, 130, 1.05, 1.10),
+    ("Ranch/Art/Textures/roof_rust_diff.jpg", 1, 130, 1.15, 1.10),
+    ("Ranch/Art/Textures/roof_slate_worn_diff.jpg", 1, 130, 1.15, 1.10),
+    ("Ranch/Art/Textures/shutter_worn_diff.jpg", 1, 130, 1.15, 1.10),
+    ("Ranch/Art/Textures/siding_worn_diff.jpg", 1, 130, 1.05, 1.10),
+    ("Ranch/Art/Textures/trim_worn_diff.jpg", 1, 130, 1.05, 1.10),
+    ("Ranch/Art/Textures/tree02_bark_diff.jpg", 1, 130, 1.20, 1.10),
+    ("Ranch/Art/Textures/garden_soil_diff.jpg", 1, 130, 1.15, 1.10),
+    ("World/Art/Textures/world_snow_diff.png", 1, 130, 1.00, 1.10),
+    ("World/Art/Textures/Town/town_roof_clay_diff.jpg", 1, 130, 1.20, 1.10),
+    ("World/Art/Textures/Town/town_timber_diff.jpg", 1, 130, 1.15, 1.10),
+    ("World/Art/Textures/Town/town_wood_diff.jpg", 1, 130, 1.15, 1.10),
+    ("World/Art/Textures/Town/city_asphalt_diff.jpg", 1, 130, 1.00, 1.10),
+    ("World/Art/Textures/Town/city_concrete_diff.jpg", 1, 130, 1.00, 1.10),
+    ("World/Art/Textures/Town/city_pave_diff.jpg", 1, 130, 1.05, 1.10),
+    ("World/Art/Textures/Town/rock_face_01_diff.jpg", 1, 130, 1.10, 1.10),
+    ("World/Art/Textures/Town/modular_fort_01_plaster_diff.jpg", 1, 130, 1.06, 1.10),
+    ("World/Art/Textures/Town/modular_fort_01_trim_diff.jpg", 1, 130, 1.10, 1.10),
+    ("World/Art/Textures/Town/modular_fort_01_wall_diff.jpg", 1, 130, 1.10, 1.10),
 ]
 
 
@@ -155,6 +178,17 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
     # Ground is painted in broad dabs; walls, roofs and planks in finer ones so boards and bricks stay readable.
     rgb = painted(painted(rgb, 14 if ground else 8, 0.0), 5 if ground else 3, 0.0)
     rgb = Image.blend(rgb, load(path)[0], 0.16 if ground else 0.22)
+    if "worn" in name or "rust" in name or "bark" in name:
+        # Weathered surfaces: take out most of the big dark stains, so the wall reads as painted boards with a
+        # little wear instead of a grimy photo.
+        w = np.asarray(rgb, np.float32)
+        low = np.asarray(wrapped(rgb, 96, lambda im: im.filter(ImageFilter.GaussianBlur(40))), np.float32)
+        w = w - (low - low.reshape(-1, 3).mean(0)) * 0.65
+        if "bark" not in name:
+            # and pull the peeled patches halfway back to the paint color: wear stays readable, grime goes
+            paint = np.median(w.reshape(-1, 3), axis=0)
+            w = paint + (w - paint) * 0.5
+        rgb = Image.fromarray(np.clip(w, 0, 255).astype(np.uint8), "RGB")
     out = wrapped(rgb, 16, clean)
     a = np.asarray(out, np.float32) / 255.0
     a = mean_before + (a - mean_before) * contrast

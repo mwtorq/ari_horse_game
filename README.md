@@ -24,8 +24,10 @@ These are stills rendered by the Unity build itself on CI (run [50634115913](htt
 | The barn aisle and stalls, before repairs | The farm kitchen in the walk-in house |
 | ![A wild herd near the ranch](docs/screenshots/wild-herd.jpg) | ![The kitchen garden](docs/screenshots/kitchen-garden.jpg) |
 | A wild herd you can tame | The kitchen garden's raised beds |
-| ![The farm stand by the ranch gate](docs/screenshots/farm-stand.jpg) | ![Rosa's show pen in town](docs/screenshots/rosa-show-pen.jpg) |
-| Your farm stand by the gate | Horses for sale in Rosa's show pen |
+| ![The farm stand by the ranch gate](docs/screenshots/farm-stand.jpg) | ![Rosa's sale barn in town](docs/screenshots/rosa-sale-barn.jpg) |
+| Your farm stand by the gate | Horses for sale in Rosa's sale barn (in progress) |
+| ![Juan's stud barn in town](docs/screenshots/juan-stud-barn.jpg) | |
+| Juan's stud barn (in progress) | |
 | ![The town plaza](docs/screenshots/town-plaza.jpg) | ![The championship notice board](docs/screenshots/notice-board.jpg) |
 | The country town plaza and clock tower | The championship notice board |
 | ![Show clothes from Ray's](docs/screenshots/show-clothes.jpg) | ![A mer-horse in the hidden sea city](docs/screenshots/mer-horse.jpg) |
@@ -102,8 +104,8 @@ Signposts mark the road forks. The map screen starts fogged and fills in as you 
 |---|---|---|
 | Mom | On the phone | Tells you about the farm in the opening |
 | Frank | Garden center | Seeds and gardening; buys your lettuce and herbs |
-| Rosa | Horse Sales | Sells horses; her stock stands in a show pen behind the shop |
-| Juan | Breeding Barn | Breeds your mares to your stallion or his studs |
+| Rosa | Horse Sales | Sells horses from her white sale barn; her stock stands in its stalls (*in progress*, B424) |
+| Juan | Breeding Barn | Breeds your mares to his studs, which stand in his timber stud barn, or to your own stallions (*in progress*, B425) |
 | Mary | Treats | Horse treats, trail snacks, sweet feed, electrolytes, mer treats |
 | Gary | Tack shop | Grooming and tack |
 | Ray | Clothing | Everyday and show clothes |
@@ -237,6 +239,10 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - **Your horse stays with you** (in progress): get off and it stands close and walks after you. The Jump button jumps at once. Standing horses carry their heads straight.
 - **Evenings by season** (in progress): summer stays bright through the afternoon, with sunset until 9 PM and full dark at 11 PM; winter days are shorter.
 - **Rosa's Horse Sales** shows only the horses your level may buy (in progress).
+- **Barns at Rosa's and Juan's** (*in progress*, B424 and B425): Rosa's Horse Sales is a white shed-row sale barn with a green roof, and her horses for sale stand in its five stalls. Juan's Breeding Barn is a dark timber stud barn on a stone base with a hayloft, and his two studs stand in its stalls. Neither looks like your ranch barn.
+- **Picture shops** (*in progress*, B426): every shop screen shows picture cards instead of rows of words. Mary's, Gary's, Mark's and Frank's show a picture of each thing with its name and price (tap a picture to read what it does). Rosa's shows a portrait of each horse for sale. At Juan's you pick one of your mares by her portrait, then choose between **Juan's studs** and **Your stallions**.
+- **More stores** (*in progress*, B429): Mark's sells practice jumps and practice barrels for the practice arena beside your pasture. Lists are ready for the stores of the coming city and villages: Owen's Tack, Ida's Horse Feed, Leo's Diner, Bea's Bakery, Cal's Café, Gus's Grocery, Vera's Vet Clinic, Finn's Farrier, Jade's Jewelers, Gwen's Gifts, Greta's General Store and Diego's Trading Post.
+- **Ribbons and XP in the bag** (*in progress*, B427 and B428): the bag shows your level, your XP toward the next level and a progress bar. Its Ribbons page keeps every ribbon and championship cup you win, with the game day and time, the event, your place, the horse and the score or time.
 - **Rare horses farther out** (*in progress*, B488 and B489): the farther a seller is from town, the more of its horses are rare breeds. The City Horse Market sells almost only rare breeds, and now and then a homestead where you can stay the night has one or two horses for sale.
 - **Your horses list** (*in progress*, B490): "Horses" on the three-dot list shows every horse you own with its name, breed, stats, the day it became yours, what you paid and what it could be sold for. Each horse has a Sell button (B492): better stats mean a better price.
 - **Sprint** with an energy bar that drains while you sprint and refills when you ease off.
@@ -300,6 +306,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - **Signposts** at road forks, and landmarks you can see from a distance.
 - **Winter village and desert village** (in progress): a snow-roofed village at the end of the tundra road with Greta's General Store, and a clay-roofed village on the desert sand with Diego's Trading Post. Each has homes you can enter, people living there, and is an unnamed map marker until you visit.
 - **City market** (in progress): a market square one street southwest of the city center with walk-in stores for clothing (Nora's), horse tack (Owen's), horse feed (Ida's) and a diner (Leo's), and the City Horse Market with its yard next door. You can drive the truck there by road.
+- **More of the city** (in progress): two blocks of walk-in shops south of the market (bakery, café, grocery, vet clinic, farrier, jeweler, bookshop, gift shop) and the Grand Hotel by a fountain, where a night costs 15 coins.
 - **Homesteads to stay the night:** ten small farms along the far roads, each with the people who live there, a house, a shed and a paddock. From 5 PM you can pay 5 to 15 coins at the door to stay the night instead of riding home; you wake there in the morning and your horse has been fed and watered. On the map each is an unnamed marker until you visit it.
 - **Caves in sight of the road:** each of the six side caves stands about 85 m from a road with a path leading to its mouth, and counts as found only when you reach it.
 - **World map screen** (Map button): the land stays fogged until you explore it, but every landmark is marked from the start without a name, so you can see there is something to find. Go there and it gets its name, turns gold and becomes a place you can travel to. The seven caves have their own marker, all alike. Names of places that sit close together no longer stack: tap a crowded spot and a short list lets you pick the place.
