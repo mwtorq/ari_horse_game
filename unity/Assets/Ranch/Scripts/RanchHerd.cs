@@ -167,6 +167,8 @@ namespace Ranch
             return null;
         }
 
+        RanchPlayer rider;
+
         void Update()
         {
             var lead = Lead();
@@ -210,7 +212,11 @@ namespace Ranch
             }
 
             // Rushed at (running or riding fast, close by): the herd goes, together, away from the trouble.
-            if (Time.time > alarmUntil && pace > 3.6f)
+            // On foot you always run (B483), so only a horse at speed alarms the herd; you can walk them down on
+            // foot (user, Dec 23: "it is very hard to get near them").
+            if (rider == null) rider = FindFirstObjectByType<RanchPlayer>();
+            bool mounted = rider != null && rider.Mount != null;
+            if (Time.time > alarmUntil && pace > (mounted ? 3.6f : 9f))
             {
                 foreach (var h in members)
                 {

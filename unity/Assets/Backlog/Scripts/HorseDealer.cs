@@ -225,6 +225,29 @@ namespace Backlog
 
         // ------------------------------------------------------------------ buying
 
+        /// <summary>The talents a horse for sale comes with: speed, jump, turn, obedience, calm (0-1). Fixed for
+        /// each offer, shown on its card, and given to the horse when bought (user, Dec 23: "Rosa's horses should
+        /// say their stats").</summary>
+        public static float[] OfferStats(Offer o)
+        {
+            string seed = (o.key ?? "") + o.breed + o.coat + o.kind + o.price;
+            var v = new float[5];
+            for (int i = 0; i < 5; i++)
+            {
+                int n = 97 + i * 1013;
+                foreach (char c in seed) n = n * 31 + c;
+                v[i] = 0.25f + 0.35f * (((uint)n % 1000u) / 1000f);
+                if (o.beginner && i >= 3) v[i] = Mathf.Min(1f, v[i] + 0.15f);   // a beginner horse is steady and calm
+            }
+            return v;
+        }
+
+        public static string StatsLine(Offer o)
+        {
+            var v = OfferStats(o);
+            return Breeding.Bars(v[0], v[1], v[2], v[3], v[4]);
+        }
+
         string Buy(int slot, Offer o)
         {
             string who = seller.who;
@@ -243,6 +266,12 @@ namespace Backlog
             RanchStore.SetText(k + "kind", o.kind);
             RanchStore.SetInt(CountKey, n);
             RanchStore.SetInt(o.key, 1);
+            // The talents on the card come with the horse (read by HorseNeeds and HorseStats when it is made).
+            var st = OfferStats(o);
+            string nk = "ranch_need_Bought" + n + "_";
+            RanchStore.SetFloat(nk + "speed", st[0]);
+            RanchStore.SetFloat(nk + "jumping", st[1]);
+            HorseStats.SetFor("Bought" + n, st[2], st[3], st[4]);
             var h = Spawn(n, src, o.coat, o.kind, stall);
             if (h == null) { RanchWallet.Earn(o.price, 0); RanchStore.SetInt(CountKey, n - 1); RanchStore.SetInt(o.key, 0); return $"{who}: something went wrong; your coins are back."; }
             h.TakeStall(stall);
@@ -260,6 +289,7 @@ namespace Backlog
             if (paint == null) return "Rosa: the Paint is already yours.";
             if (!RanchWallet.Spend(o.price)) return "Not enough coins.";
             RanchStore.SetInt(Creator.PlayerLook.OwnedKey, 1);
+            HorseLedger.Unsell(paint.gameObject.name);           // sold to Rosa earlier, bought back now
             RanchStore.SetInt(o.key, 1);
             HorseLedger.Record(paint.gameObject.name, Day, o.price);
             if (Creator.PlayerLook.Instance != null) Creator.PlayerLook.Instance.ApplyOwnership();
@@ -384,7 +414,7 @@ namespace Backlog
                 var o = list[i];
                 bool sold = IsSold(o);
                 string head = $"{Cap(o.breed)} {o.kind}".Replace("  ", " ");
-                string about = o.coatName + (o.beginner ? ", for beginners" : o.rare ? ", rare breed" : "") + "\n" + (o.about.Length > 70 ? o.about.Substring(0, 67) + "..." : o.about);
+                string about = o.coatName + (o.beginner ? ", for beginners" : o.rare ? ", rare breed" : "") + "\n" + StatsLine(o) + "\n" + (o.about.Length > 50 ? o.about.Substring(0, 47) + "..." : o.about);
                 bool canLevel = !seller.town || RanchWallet.Level >= o.level;
                 string btn = sold ? "Sold" : !canLevel ? $"Level {o.level}" : $"Buy  {o.price} coins";
                 var src = o.paint ? UnownedPaint() : Template(o.breed);

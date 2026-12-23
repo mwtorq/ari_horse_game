@@ -7,11 +7,13 @@ namespace Ranch.EditorTools
 {
     public static partial class RanchSceneBuilder
     {
-        /// <summary>Stirrups at the rider's reach (user, Dec 23: "Rider not in stirrups"). Both saddles hung their
-        /// irons about 15 cm below the rider's feet, so RanchRider could not put the feet in them. Each saddle
-        /// mesh on the ranch horses gets a copy with the irons raised by StirrupLift: the iron itself moves the
-        /// whole way and the leathers (or the western fenders) above it shorten smoothly over LeatherSpan.</summary>
-        const float StirrupLift = 0.17f, IronHeight = 0.17f, LeatherSpan = 0.32f;
+        /// <summary>Stirrups at the rider's reach (user, Dec 23: "Rider not in stirrups"). The western saddle hangs its
+        /// irons 20 to 25 cm below the rider's feet (she is short for a 16-hand horse), so RanchRider could not put
+        /// the feet in them. As a rider would take up the leathers, each saddle copy has its stirrup side, from the
+        /// skirt down, drawn up evenly: every point keeps its shape and moves up in proportion to how far down it is,
+        /// so the iron rises StirrupLift and the fender just gets shorter (moving only the bottom bunched it up).
+        /// The cinch, just ahead of the fender, is left where it is.</summary>
+        const float StirrupLift = 0.2f, FenderHeight = 0.62f, IronReach = 0.15f, ReachFade = 0.05f;
 
         static void ShortenStirrups()
         {
@@ -105,6 +107,19 @@ namespace Ranch.EditorTools
                 Debug.LogWarning($"[Ranch] stirrups not found on {smr.name} of {horse.name}");
                 return null;
             }
+            // Where along the horse each iron hangs: only the leather (or fender) above it is shortened, never
+            // the cinch or girth just ahead of it (the first try lifted those too and bunched them up).
+            float[] fore = new float[2];
+            int[] fn = new int[2];
+            Vector3 ahead = horse.forward;
+            for (int i = 0; i < world.Length; i++)
+            {
+                float sd = Vector3.Dot(world[i] - o, right);
+                int k = sd >= 0f ? 1 : 0;
+                if (Mathf.Abs(sd) < 0.55f * maxSide[k] || Vector3.Dot(world[i], up) > low[k] + 0.03f) continue;
+                fore[k] += Vector3.Dot(world[i] - o, ahead); fn[k]++;
+            }
+            for (int k = 0; k < 2; k++) fore[k] /= Mathf.Max(1, fn[k]);
             int moved = 0;
             var outV = (Vector3[])verts.Clone();
             for (int i = 0; i < world.Length; i++)
@@ -113,9 +128,13 @@ namespace Ranch.EditorTools
                 int k = sd >= 0f ? 1 : 0;
                 if (Mathf.Abs(sd) < 0.3f * maxSide[k]) continue;           // the seat, the girth under the belly
                 float above = Vector3.Dot(world[i], up) - low[k];
-                float share = above <= IronHeight ? 1f : 1f - Mathf.Clamp01((above - IronHeight) / LeatherSpan);
-                if (share <= 0f) continue;
-                share = share < 1f ? share * share * (3f - 2f * share) : 1f;
+                if (above >= FenderHeight) continue;
+                // Evenly drawn up from the top of the fender: the iron (at the bottom) the whole lift, the top none.
+                float share = 1f - Mathf.Max(0f, above) / FenderHeight;
+                float along = Mathf.Abs(Vector3.Dot(world[i] - o, ahead) - fore[k]);
+                float near = 1f - Mathf.Clamp01((along - IronReach) / ReachFade);
+                share *= near;
+                if (share <= 0.001f) continue;
                 var inv = skin[i].inverse;
                 outV[i] = verts[i] + inv.MultiplyVector(up * (StirrupLift * share));
                 moved++;
