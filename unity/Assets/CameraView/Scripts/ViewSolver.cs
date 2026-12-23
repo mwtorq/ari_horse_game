@@ -31,7 +31,7 @@ namespace CameraView
         static readonly RaycastHit[] hits = new RaycastHit[24];
         // Swings to either side and steps up or down from the wanted spot. Rising costs least, swinging more.
         static readonly float[] Yaws = { 0f, -25f, 25f, -50f, 50f, -80f, 80f };
-        static readonly float[] Pitches = { 0f, 15f, 30f, -12f };
+        static readonly float[] Pitches = { 0f, 15f, 30f, -12f, -24f };   // -24: down under the branches (they start about 1.6 m up)
 
         /// <summary>
         /// The camera position for a camera that wants to sit `want` meters from `focus`, at `yaw` (degrees round

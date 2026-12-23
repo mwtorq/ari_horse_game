@@ -28,17 +28,17 @@ namespace CameraView
             cone = false;
             switch (kind)
             {
-                case "TreeA": low = 1.6f; high = 13.3f; r = 4.6f; return;
-                case "TreeB": low = 1.6f; high = 14.5f; r = 5.4f; return;
-                case "TreeC": low = 1.3f; high = 11.2f; r = 4.3f; return;
-                case "TreeHero": low = 1.6f; high = 14.0f; r = 5.3f; return;
-                case "TreeFarA": case "AutumnA": low = 1.6f; high = 15.0f; r = 5.6f; return;
-                case "TreeFarB": low = 1.3f; high = 12.3f; r = 5.6f; return;
+                case "TreeA": low = 1.6f; high = 13.3f; r = 6.2f; return;
+                case "TreeB": low = 1.6f; high = 14.5f; r = 7.4f; return;
+                case "TreeC": low = 1.3f; high = 11.2f; r = 6.0f; return;
+                case "TreeHero": low = 1.6f; high = 14.0f; r = 7.1f; return;
+                case "TreeFarA": case "AutumnA": low = 1.6f; high = 15.0f; r = 7.6f; return;
+                case "TreeFarB": low = 1.3f; high = 12.3f; r = 8.0f; return;
                 case "PineA": low = 1.1f; high = 19.6f; r = 3.6f; cone = true; return;
                 case "PineB": low = 0.8f; high = 15.6f; r = 3.2f; cone = true; return;
             }
             bool pine = kind.Contains("Pine");
-            low = pine ? 1.0f : 1.6f; high = pine ? 16f : 13f; r = pine ? 3.4f : 5.0f; cone = pine;
+            low = pine ? 1.0f : 1.6f; high = pine ? 16f : 13f; r = pine ? 3.4f : 6.8f; cone = pine;
         }
 
         static readonly HashSet<string> Kinds = new HashSet<string> { "TreeA", "TreeB", "TreeC", "TreeHero", "TreeFarA", "TreeFarB", "AutumnA", "PineA", "PineB" };
