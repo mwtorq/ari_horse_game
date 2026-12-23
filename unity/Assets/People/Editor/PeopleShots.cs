@@ -203,6 +203,33 @@ namespace People.EditorTools
                 Shot("people-sidewalk-city-south.png", new Vector2(2730f, 2633f), new Vector2(2690f, 2629.5f));
             }
             finally { UnityEngine.Object.DestroyImmediate(cam.gameObject); }
+            Keepers(dir, render);
+        }
+
+        // Small-town shopkeepers behind their counters, seen from just inside the door, and the townsfolk on the green.
+        static void Keepers(string dir, Action<Camera, string> render)
+        {
+            var cam = new GameObject("Keeper cam").AddComponent<Camera>();
+            cam.fieldOfView = 55f; cam.nearClipPlane = 0.05f; cam.farClipPlane = 600f;
+            try
+            {
+                foreach (var info in UnityEngine.Object.FindObjectsByType<PersonInfo>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                {
+                    if (info.role != "shopkeeper" || (info.displayName != "Hank" && info.displayName != "Pearl" && info.displayName != "Dot")) continue;
+                    var anim = info.GetComponent<Animator>();
+                    if (anim != null) { anim.applyRootMotion = false; anim.cullingMode = AnimatorCullingMode.AlwaysAnimate; Pose(anim, "Idle", 0.3f, 0f); Bake(anim, 0f); }
+                    var t = info.transform;
+                    cam.transform.position = t.position + t.forward * 3.6f + Vector3.up * 1.6f;
+                    cam.transform.LookAt(t.position + Vector3.up * 1.2f);
+                    Debug.Log($"[People] keeper {info.displayName} at {t.position}");
+                    render(cam, Path.Combine(dir, $"people-keeper-{info.displayName.ToLowerInvariant()}.png"));
+                    // the town green behind them: stand in the shop door and look out across the square
+                    cam.transform.position = t.position + t.forward * 11f + Vector3.up * 1.7f;
+                    cam.transform.rotation = Quaternion.LookRotation(t.forward, Vector3.up) * Quaternion.Euler(8f, 0f, 0f);
+                    render(cam, Path.Combine(dir, $"people-smalltown-{info.displayName.ToLowerInvariant()}.png"));
+                }
+            }
+            finally { UnityEngine.Object.DestroyImmediate(cam.gameObject); }
         }
 
         static float GroundAt(Vector2 p)
