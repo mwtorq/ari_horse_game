@@ -801,9 +801,18 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
                 pt = a + u * (L * t)
                 m.box("t_wood_old", (pt.x, pt.y, FLOOR + 1.15), (0.06, 0.4, 2.3), rot=(0, 0, ang))
             rows = []
+            n = Vector((-u.y, u.x, 0))                       # the board's front edge faces the room
+            if n.dot(-mid) < 0:
+                n = -n
+            ntag = max(1, int(L / 0.55))
             for z in (0.35, 0.95, 1.5, 2.05):
                 m.box("t_wood", (mid.x, mid.y, FLOOR + z), (L, 0.4, 0.04), rot=(0, 0, ang))
                 rows.append((a, u, L, FLOOR + z + 0.02))
+                if store:
+                    # B511: little white price tags along the front edge of each shelf board
+                    for k_ in range(ntag):
+                        pt = a + u * (L * (k_ + 0.5) / ntag) + n * 0.203
+                        m.box("t_white", (pt.x, pt.y, FLOOR + z - 0.005), (0.075, 0.006, 0.035), rot=(0, 0, ang))
             cols.append((mid.x, mid.y, FLOOR + 1.15, abs(u.x) * L + abs(u.y) * 0.4, abs(u.y) * L + abs(u.x) * 0.4, 2.3))
             return rows
         nook = lay.get("nook", 0)
