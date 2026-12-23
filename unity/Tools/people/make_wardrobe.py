@@ -101,23 +101,24 @@ def with_boot_detail(tag, shading):
 def coat_parts(tag):
     """The tailoring of a show coat or blazer on the button top (coat_mask.py): the lapels' V opening, the sewn
     lapel edges and front closure, and two buttons."""
-    return (data_mask(f'coat_open_{tag}.png'), data_mask(f'coat_lines_{tag}.png'), data_mask(f'coat_buttons_{tag}.png'))
+    return (data_mask(f'coat_open_{tag}.png'), data_mask(f'coat_lines_{tag}.png'), data_mask(f'coat_buttons_{tag}.png'),
+            data_mask(f'coat_lapel_{tag}.png'))
 
 
 def coat_color(tag, shading, col):
     """A colored show coat: the coat cloth, its sewn edges and buttons a shade darker, and the white show shirt
     in the V of the lapels."""
-    o, l, b = coat_parts(tag)
+    o, l, b, f = coat_parts(tag)
     c = np.array(col, np.float32)[None, None]
-    cloth = c * (1 - 0.35 * l - 0.45 * b)[..., None]
+    cloth = c * ((1 - 0.55 * l) * (1 + 0.12 * f))[..., None] * (1 - b)[..., None] + 0.08 * b[..., None]
     shirt = np.array([0.9, 0.9, 0.88], np.float32)[None, None]
     return (cloth * (1 - o)[..., None] + shirt * o[..., None]) * shading[..., None]
 
 
 def coat_neutral(tag, shading):
     """The same tailoring for the tinted city coats: edges and buttons darker, the V in the shadow of the lapels."""
-    o, l, b = coat_parts(tag)
-    return shading * (1 - 0.35 * l - 0.45 * b) * (1 - 0.3 * o)
+    o, l, b, f = coat_parts(tag)
+    return shading * (1 - 0.55 * l) * (1 + 0.12 * f) * (1 - 0.75 * b) * (1 - 0.3 * o)
 
 
 def with_knees(tag, shading):
