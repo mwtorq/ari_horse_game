@@ -79,6 +79,33 @@ def plaid(kind, periods):
     raise ValueError(kind)
 
 
+def knee_patch(tag):
+    """The inner-knee grip patches of riding breeches, as a 0..1 mask in the breeches' texture space
+    (Tools/people/data/knee_{F,M}.png, painted from the mesh by knee_uv_dump.py and knee_mask.py)."""
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', f'knee_{tag}.png')
+    if not os.path.exists(f): return np.zeros((SIZE, SIZE), np.float32)
+    return np.asarray(Image.open(f).convert('L').resize((SIZE, SIZE), Image.LANCZOS), np.float32) / 255
+
+
+def data_mask(name):
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', name)
+    if not os.path.exists(f): return np.zeros((SIZE, SIZE), np.float32)
+    return np.asarray(Image.open(f).convert('L').resize((SIZE, SIZE), Image.LANCZOS), np.float32) / 255
+
+
+def with_boot_detail(tag, shading):
+    """Boots with a dark sole and heel and a darker seam up the back of the shaft."""
+    return shading * (1 - 0.6 * data_mask(f'boot_sole_{tag}.png')) * (1 - 0.15 * data_mask(f'boot_seam_{tag}.png'))
+
+
+def with_knees(tag, shading):
+    """Breeches shading with suede knee patches: a touch darker, with a soft nap."""
+    m = knee_patch(tag)
+    nap = np.asarray(Image.fromarray(((rng.normal(0, 1, (SIZE, SIZE)) * 0.15 + 0.5).clip(0, 1) * 255).astype(np.uint8))
+                     .filter(ImageFilter.GaussianBlur(1.0)), np.float32) / 255 - 0.5
+    return shading * (1 - 0.13 * m) * (1 + 0.08 * nap * m)
+
+
 def fold_normal(tag, part, shading, name):
     """A normal map from the garment's own fold shading (dark creases read as dips) plus a fine weave, so the
     cloth catches light in its folds instead of reading as flat paint. 512 px, the people normal-map cap."""
@@ -89,6 +116,15 @@ def fold_normal(tag, part, shading, name):
     k = np.asarray(Image.fromarray(((k * 0.15 + 0.5).clip(0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.7)), np.float32) / 255
     strength = {'boots': 5.0, 'jods': 7.0}.get(part, 8.0)
     hh = h * strength + k * 0.8
+    if part == 'jods':
+        # the patch stands a little proud, with a stitch line just inside its edge
+        m = np.asarray(Image.fromarray((knee_patch(tag) * 255).astype(np.uint8)).resize((512, 512), Image.LANCZOS), np.float32) / 255
+        edge = np.clip(1 - np.abs(m - 0.75) / 0.08, 0, 1)
+        hh = hh + m * 1.6 - edge * 0.9
+    if part == 'boots':
+        seam = np.asarray(Image.fromarray((data_mask(f'boot_seam_{tag}.png') * 255).astype(np.uint8)).resize((512, 512), Image.LANCZOS), np.float32) / 255
+        sole = np.asarray(Image.fromarray((data_mask(f'boot_sole_{tag}.png') * 255).astype(np.uint8)).resize((512, 512), Image.LANCZOS), np.float32) / 255
+        hh = hh - seam * 1.4 + sole * 0.6
     dx = (np.roll(hh, -1, 1) - np.roll(hh, 1, 1)) * 0.5
     dy = (np.roll(hh, -1, 0) - np.roll(hh, 1, 0)) * 0.5
     n = np.stack([-dx, dy, np.ones_like(hh)], -1)
@@ -197,8 +233,8 @@ for tag, looks in (('F', LOOKS), ('M', LOOKS)):
     model = f'Rider_{tag}'
     P = f'Rider{tag}_'
     shade = {'button': button_shading(tag), 'tee': recovered(tag, 'Shirt_HorseTee'),
-             'sweater': recovered(tag, 'Shirt_HorseSweater'), 'jods': recovered(tag, 'Pants_Jods'),
-             'boots': recovered(tag, 'Shoes_Western')}
+             'sweater': recovered(tag, 'Shirt_HorseSweater'), 'jods': with_knees(tag, recovered(tag, 'Pants_Jods')),
+             'boots': with_boot_detail(tag, recovered(tag, 'Shoes_Western'))}
     jeans = np.asarray(load(os.path.join(TEX, f'{P}Pants_Jeans_col.jpg')), np.float32) / 255
     normals = {'button': f'{P}Shirt_Button_nor.png', 'jeans': f'{P}Pants_Jeans_nor.png'}
     for part in ('tee', 'sweater', 'jods', 'boots'):
@@ -244,8 +280,8 @@ for tag in ('F', 'M'):
     model = f'Rider_{tag}'
     P = f'Rider{tag}_'
     shade = {'button': button_shading(tag), 'tee': recovered(tag, 'Shirt_HorseTee'),
-             'sweater': recovered(tag, 'Shirt_HorseSweater'), 'jods': recovered(tag, 'Pants_Jods'),
-             'boots': recovered(tag, 'Shoes_Western')}
+             'sweater': recovered(tag, 'Shirt_HorseSweater'), 'jods': with_knees(tag, recovered(tag, 'Pants_Jods')),
+             'boots': with_boot_detail(tag, recovered(tag, 'Shoes_Western'))}
     g = (np.asarray(load(os.path.join(TEX, f'{P}Pants_Jeans_col.jpg')), np.float32) / 255).mean(-1)
     shade['jeans'] = np.clip(g / g[g > 0.05].mean(), 0, 1.6)
     normals = {'button': f'{P}Shirt_Button_nor.png', 'jeans': f'{P}Pants_Jeans_nor.png'}
