@@ -99,9 +99,9 @@ Shader "Style/Sky"
 
                 // Clouds on a flat layer overhead; they thin out and fade into the haze toward the horizon.
                 // (stretched sideways: long, flat-bottomed banks rather than round puffs)
-                float2 uv = d.xz / (max(d.y, 0.0) + 0.22) * _Scale * float2(0.6, 1.0) + _Time.y * _Drift * float2(1.0, 0.35);
+                float2 uv = d.xz / (max(d.y, 0.0) + 0.22) * _Scale * float2(0.38, 1.0) + _Time.y * _Drift * float2(1.0, 0.35);
                 float shape = Billow(uv);
-                half edge = smoothstep(1.0 - _Cover, 1.0 - _Cover + 0.035, shape);
+                half edge = smoothstep(1.0 - _Cover, 1.0 - _Cover + 0.015, shape);       // crisp drawn outline
                 // Lit from the sun's side: sample the shape a little toward the sun for the bright tops.
                 float2 toward = normalize(sunDir.xz + float2(1e-4, 0.0)) * 0.22;
                 float lifted = Billow(uv + toward);
