@@ -62,6 +62,22 @@ namespace Opening.EditorTools
 
             var mats = new Dictionary<string, Material>();
             foreach (var s in file.materials) mats[s.name] = CreateMaterial(s);
+            // The hanging frame came with the store's sample card ("Ray Homes", grey) as its picture: hang a print
+            // of the city view instead, cropped to its square.
+            if (mats.TryGetValue("PH_hanging_picture_frame_01_artwork", out var art))
+            {
+                var city = Tex("Apt_CityView_col.jpg");
+                if (city != null)
+                {
+                    float sq = city.height / (float)city.width;
+                    art.SetTexture("_BaseMap", city);
+                    art.SetTextureScale("_BaseMap", new Vector2(sq * 0.8f, 0.8f));
+                    art.SetTextureOffset("_BaseMap", new Vector2(0.5f - sq * 0.4f, 0.12f));
+                    art.SetTexture("_MetallicGlossMap", null);
+                    art.DisableKeyword("_METALLICSPECGLOSSMAP");
+                    EditorUtility.SetDirty(art);
+                }
+            }
 
             var rootGo = new GameObject("ApartmentSet");
             var set = rootGo.AddComponent<ApartmentSet>();
@@ -205,6 +221,25 @@ namespace Opening.EditorTools
             if (tex != null) m.SetTexture("_BaseMap", tex);
             AssetDatabase.CreateAsset(m, Gen + "/Materials/" + name + ".mat");
             return m;
+        }
+
+        /// <summary>Saves the rider's slim-finger meshes (made by CouchRider in the editor, where meshes can be
+        /// read) as assets the game loads, since the rider's own meshes aren't readable in a player build.</summary>
+        static void SaveSlimFingers(GameObject rider)
+        {
+            string dir = Gen + "/SlimFingers";
+            if (!AssetDatabase.IsValidFolder(dir)) AssetDatabase.CreateFolder(Gen, "SlimFingers");
+            foreach (var smr in rider.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                var m = smr.sharedMesh;
+                if (m == null || !m.name.EndsWith(CouchRider.SlimTag)) continue;
+                string name = m.name.Substring(0, m.name.Length - CouchRider.SlimTag.Length);
+                var copy = UnityEngine.Object.Instantiate(m);
+                copy.name = name;
+                AssetDatabase.CreateAsset(copy, dir + "/" + name + ".asset");
+                Debug.Log("[Opening] saved slim fingers " + name + " (" + copy.vertexCount + " vertices)");
+            }
+            AssetDatabase.SaveAssets();
         }
 
         static IEnumerable<Transform> Children(Transform t) { foreach (Transform c in t) yield return c; }
@@ -384,6 +419,7 @@ namespace Opening.EditorTools
                         stage.Update(0f);
                         if (stage.rider != null)
                         {
+                            SaveSlimFingers(stage.rider.gameObject);
                             stage.rider.logHands = 2; stage.rider.Pose(0f);
                             Debug.Log("[Opening] hands check: " + stage.rider.SkinThroughPhone(0.038f, 0.078f, 0.006f));
                         }

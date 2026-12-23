@@ -20,7 +20,7 @@ namespace Opening
     /// The apartment is a real 3D set (ApartmentSet, built from Tools/opening) with the player's own rider on
     /// the couch; the phone's screen is drawn where the 3D phone is. If the set is missing, the painted
     /// storyboard panels play instead. Each step waits for a tap or moves on by itself, the call has to be
-    /// answered, the photos open full screen, and Skip is always there.
+    /// answered, the photos open full screen, and Skip is there from the second time the opening plays on a device.
     /// </summary>
     public class OpeningStory : MonoBehaviour
     {
@@ -488,9 +488,17 @@ namespace Opening
 
         void Feel(OpeningFace.Mood m, float secs = 1.2f) { if (stage != null && stage.face != null) stage.face.Set(m, secs); }
 
+        /// <summary>Set once the opening has played to the end on this device. Until then (the first start on a
+        /// new device, the first profile) the opening can't be skipped; afterwards it always can (user rule,
+        /// Dec 23, 2026, B586). A second profile on the device can always skip.</summary>
+        const string SeenKey = "opening_played_on_device";
+        static bool CanSkip => PlayerPrefs.GetInt(SeenKey, 0) == 1 || (Profiles.All != null && Profiles.All.Count > 1);
+
         void End()
         {
             Running = false;
+            PlayerPrefs.SetInt(SeenKey, 1);
+            PlayerPrefs.Save();
             MuteWorld(false);
             EndStage();
             // Give the family car back: parked by the house (where the drive ends) and drivable.
@@ -1028,7 +1036,7 @@ namespace Opening
                 Ranch.RanchHud.Label(new Rect(box.x, box.y + box.height * 0.32f, box.width, box.height * 0.68f), line, sub);
             }
 
-            if (!flying)
+            if (!flying && CanSkip)
             {
                 float sh = Mathf.Max(30f, H * 0.07f);
                 Rect safe = Screen.safeArea;
