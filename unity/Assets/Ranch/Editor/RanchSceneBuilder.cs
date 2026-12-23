@@ -1238,7 +1238,7 @@ namespace Ranch.EditorTools
             tree.blendType = BlendTreeType.Simple1D;
             tree.blendParameter = "Speed";
             tree.useAutomaticThresholds = false;
-            tree.AddChild(idle, 0f);
+            tree.AddChild(MakeCalmIdle(h.model, idle) ?? idle, 0f);       // head ahead at a halt
             tree.AddChild(walk, gaits[1]);
             tree.AddChild(trot, gaits[2]);
             tree.AddChild(canter != null ? canter : gallop, gaits[3]);
