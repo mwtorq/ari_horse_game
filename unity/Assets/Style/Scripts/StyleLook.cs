@@ -275,6 +275,7 @@ namespace Style
                 }
             }
             mats.Clear();
+            coresTurned = false;
             foreach (var kv in seas)
             {
                 if (kv.Key == null) continue;
@@ -598,7 +599,33 @@ namespace Style
             if (ground) RebakeFarGround();
             DrawGround();
             TallGrass(true);
+            TurnCores();
         }
+
+        /// <summary>In fall and winter the seasons give broadleaf crowns their gold and rust leaves, but the crown's
+        /// inner core stayed summer green and showed through as green patches. While the leaves are turned, the
+        /// core takes a golden brown instead; it goes back to green with the leaves.</summary>
+        static void TurnCores()
+        {
+            bool turned = false;
+            foreach (var kv in mats)
+            {
+                if (kv.Key == null || !kv.Key.name.StartsWith("leaf_cards") || !kv.Key.HasProperty(BaseMap)) continue;
+                var map = kv.Key.GetTexture(BaseMap);
+                if (map != null && map.name.Contains("autumn")) { turned = true; break; }
+            }
+            if (turned == coresTurned) return;
+            coresTurned = turned;
+            foreach (var kv in mats)
+            {
+                if (kv.Key == null || !kv.Value.tinted || !kv.Key.name.StartsWith("canopy_core")) continue;
+                Color gain = kv.Value.shader != null ? CoreGain : new Color(1.5f, 1.9f, 1.4f, 1f);
+                kv.Key.SetColor(BaseColor, kv.Value.color * gain * (turned ? FallCore : Color.white));
+            }
+        }
+
+        static readonly Color FallCore = new Color(1.9f, 0.95f, 0.42f, 1f);
+        static bool coresTurned;
 
         /// <summary>Taller, fuller grass, as in the reference games' meadows: every terrain's grass is drawn 35%
         /// taller and 10% wider while the style is on (the world's own grower too, so tiles grown later match).
