@@ -13,7 +13,7 @@ Shader "Style/Sky"
         _Mid ("Middle", Color) = (0.40, 0.74, 0.96, 1)
         _Horizon ("Horizon", Color) = (0.74, 0.91, 0.98, 1)
         _CloudTop ("Cloud tops", Color) = (1.0, 1.0, 1.0, 1)
-        _CloudBase ("Cloud bases", Color) = (0.80, 0.88, 0.98, 1)
+        _CloudBase ("Cloud bases", Color) = (0.72, 0.77, 0.90, 1)
         _Cover ("Cloud cover", Range(0, 1)) = 0.38
         _Scale ("Cloud size", Float) = 3.0
         _Drift ("Drift speed", Float) = 0.004
@@ -102,11 +102,17 @@ Shader "Style/Sky"
                 float2 uv = d.xz / (max(d.y, 0.0) + 0.22) * _Scale * float2(0.38, 1.0) + _Time.y * _Drift * float2(1.0, 0.35);
                 float shape = Billow(uv);
                 half edge = smoothstep(1.0 - _Cover, 1.0 - _Cover + 0.015, shape);       // crisp drawn outline
-                // Lit from the sun's side: sample the shape a little toward the sun for the bright tops.
+                // Drawn cumulus as in the reference games: white tops, and a soft gray-lilac band along the bottom
+                // of each cloud. On the flat layer "lower on screen" is "farther out", so a point whose neighbor a
+                // little farther out is clear sky sits on the cloud's underside.
+                float2 outward = normalize(d.xz + float2(1e-4, 0.0)) * float2(0.38, 1.0);
+                float below = Billow(uv + outward * 0.20);
+                half under = 1.0 - smoothstep(1.0 - _Cover - 0.02, 1.0 - _Cover + 0.07, below);
+                // and lit from the sun's side: a cloud edge facing the sun stays white
                 float2 toward = normalize(sunDir.xz + float2(1e-4, 0.0)) * 0.22;
                 float lifted = Billow(uv + toward);
-                half top = smoothstep(-0.02, 0.10, shape - lifted + (shape - (1.0 - _Cover)) * 0.9);
-                half3 cloud = lerp(_CloudBase.rgb, _CloudTop.rgb, top);
+                half sunny = smoothstep(-0.02, 0.10, shape - lifted + (shape - (1.0 - _Cover)) * 0.9);
+                half3 cloud = lerp(_CloudTop.rgb, _CloudBase.rgb, saturate(under * 0.9 + (1.0 - sunny) * 0.25));
                 half fade = smoothstep(0.03, 0.22, d.y);
                 // and thin out again high overhead, where the flat layer stretched them into hanging streaks
                 fade *= 1.0 - smoothstep(0.20, 0.36, d.y);

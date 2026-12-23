@@ -1,5 +1,5 @@
-"""Style copies of the leaf and blossom card atlases (B449 step 2): each tile is a full, rounded clump of large,
-simply drawn leaves in three clear greens with a darker underside and a light upper edge, instead of a photo spray.
+"""Style copies of the leaf and blossom card atlases (B449 step 2): each tile is a painted leaf clump (round lobes filled
+with many small leaf dabs, light on the upper left, shade below), as in drawn games, instead of a photo spray.
 Same size, 2 x 2 layout and names as the originals, so Style.StyleLook swaps them in by name.
 
 Run from unity/: python3 -I Tools/style/paint_leaves.py Assets/Style/Resources/Style/Tex
@@ -33,29 +33,70 @@ def leaf(d, cx, cy, length, width, ang, fill, edge, vein):
            fill=vein, width=max(2, int(width * 0.10)))
 
 
+def dab(d, x, y, ln, wd, ang, col):
+    """One small painted leaf mark: a short pointed oval."""
+    pts = []
+    for k in range(9):
+        t = k / 8.0
+        pts.append((t * ln - ln * 0.5, math.sin(math.pi * t) ** 0.7 * wd))
+    pts += [(px, -w) for px, w in reversed(pts)]
+    ca, sa = math.cos(ang), math.sin(ang)
+    d.polygon([(x + px * ca - py * sa, y + px * sa + py * ca) for px, py in pts], fill=col)
+
+
 def clump(seed, blossoms=None):
+    """A painted leaf clump, as in drawn games: a scalloped cauliflower shape filled with many small leaf dabs,
+    darker below and in the hollows, light dabs gathered on the upper left where the sun hits."""
     r = random.Random(seed)
     im = Image.new("RGBA", (TILE, TILE), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     c = TILE / 2
-    leaves = []
-    rings = [(0.36, 13, 0), (0.27, 11, 1), (0.17, 9, 2), (0.06, 6, 3)]       # outer leaves first, darker
-    for radius, count, tone in rings:
-        for k in range(count):
-            a = k / count * math.tau + r.uniform(-0.2, 0.2)
-            rr = TILE * radius * r.uniform(0.85, 1.1)
-            x, y = c + math.cos(a) * rr * 0.72, c + math.sin(a) * rr * 0.72
-            leaves.append((x, y, TILE * r.uniform(0.19, 0.24), TILE * r.uniform(0.056, 0.072),
-                           a + r.uniform(-0.45, 0.45), tone))
-    for x, y, ln, wd, a, tone in leaves:
-        # leaves that point up catch the light, those that point down sit in shade
-        up = -math.sin(a)
-        t = max(0, min(3, tone + (1 if up > 0.45 else -1 if up < -0.45 else 0)))
-        leaf(d, x, y, ln, wd, a, GREENS[t], DEEP if t < 3 else GREENS[1], LIGHT if t >= 2 else GREENS[t + 1])
+    # the clump: a ring of round lobes around a core
+    lobes = [(c, c, TILE * 0.27)]
+    for k in range(9):
+        a = k / 9 * math.tau + r.uniform(-0.25, 0.25)
+        rr = TILE * r.uniform(0.18, 0.23)
+        lobes.append((c + math.cos(a) * rr, c + math.sin(a) * rr * 0.92, TILE * r.uniform(0.12, 0.16)))
+
+    def inside(x, y):
+        best = -1e9
+        for lx, ly, lr in lobes:
+            best = max(best, 1.0 - math.hypot(x - lx, y - ly) / lr)
+        return best
+
+    def shade(x, y, lx=None):
+        # 0 = deep shade (lower right), 1 = full light (upper left)
+        u = ((x - c) * -0.45 + (y - c) * -0.9) / (TILE * 0.36)
+        return max(0.0, min(1.0, 0.5 + 0.5 * u))
+
+    for lx, ly, lr in sorted(lobes, key=lambda l: l[1]):                     # lobe bodies: base tone by height
+        t = shade(lx, ly)
+        d.ellipse([lx - lr, ly - lr, lx + lr, ly + lr], fill=GREENS[0] if t < 0.35 else GREENS[1])
+    # each lobe gets a light cap on its upper left, which makes the lobes read as rounded masses
+    for lx, ly, lr in sorted(lobes, key=lambda l: l[1]):
+        t = shade(lx, ly)
+        if t > 0.25:
+            o = lr * 0.18
+            d.ellipse([lx - lr * 0.86 - o, ly - lr * 0.86 - o, lx + lr * 0.62 - o, ly + lr * 0.62 - o], fill=GREENS[2] if t < 0.7 else GREENS[3])
+    # many small leaf dabs over everything; the ones at the rim stick out and make the edge leafy
+    for _ in range(900):
+        a, rr = r.uniform(0, math.tau), TILE * 0.48 * math.sqrt(r.random())
+        x, y = c + math.cos(a) * rr, c + math.sin(a) * rr
+        ins = inside(x, y)
+        if ins < -0.10:
+            continue
+        if ins > 0.35 and r.random() < 0.45:
+            continue                                                         # let the big light and shade masses show
+        t = shade(x, y) + r.uniform(-0.13, 0.13) + (0.10 if ins < 0.15 else 0.0)
+        col = DEEP if t < 0.12 else GREENS[0] if t < 0.32 else GREENS[1] if t < 0.52 else GREENS[2] if t < 0.74 else GREENS[3] if t < 0.92 else LIGHT
+        ln = TILE * r.uniform(0.042, 0.062)
+        dab(d, x, y, ln, ln * 0.36, a + r.uniform(-0.6, 0.6) + (0.0 if ins < 0.15 else math.pi / 2), col)
     if blossoms:
-        for _ in range(16):
-            a, rr = r.uniform(0, math.tau), TILE * r.uniform(0.05, 0.34)
-            x, y, s = c + math.cos(a) * rr, c + math.sin(a) * rr, TILE * r.uniform(0.022, 0.032)
+        for _ in range(26):
+            a, rr = r.uniform(0, math.tau), TILE * r.uniform(0.05, 0.36)
+            x, y, s = c + math.cos(a) * rr, c + math.sin(a) * rr, TILE * r.uniform(0.014, 0.022)
+            if inside(x, y) < 0.0:
+                continue
             col = r.choice(blossoms)
             for p in range(5):
                 pa = p / 5 * math.tau + a

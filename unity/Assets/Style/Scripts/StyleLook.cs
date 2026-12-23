@@ -305,6 +305,7 @@ namespace Style
                 if (kv.Key != null && kv.Value != null && kv.Key.shader == groundShader) { kv.Key.shader = kv.Value; ground = true; }
             groundMats.Clear();
             if (ground) RebakeFarGround();
+            TallGrass(false);
 
             if (volumeGo != null) Kill(volumeGo);
             if (profile != null) Kill(profile);
@@ -574,7 +575,48 @@ namespace Style
             }
             if (ground) RebakeFarGround();
             DrawGround();
+            TallGrass(true);
         }
+
+        /// <summary>Taller, fuller grass, as in the reference games' meadows: every terrain's grass is drawn 35%
+        /// taller and 10% wider while the style is on (the world's own grower too, so tiles grown later match).
+        /// Classic gets the exact sizes back.</summary>
+        static void TallGrass(bool on)
+        {
+            if (on == grassTall) return;
+            grassTall = on;
+            float h = on ? GrassTall : 1f / GrassTall, w = on ? GrassWide : 1f / GrassWide;
+            foreach (var g in Object.FindObjectsByType<World.WorldGrass>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (g == null || g.sizes == null) continue;
+                for (int i = 0; i < g.sizes.Length; i++)
+                    g.sizes[i] = new Vector4(g.sizes[i].x * w, g.sizes[i].y * w, g.sizes[i].z * h, g.sizes[i].w * h);
+            }
+            foreach (var t in Object.FindObjectsByType<Terrain>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                var td = t != null ? t.terrainData : null;
+                if (td == null) continue;
+                var protos = td.detailPrototypes;
+                if (protos == null || protos.Length == 0) continue;
+                if (!on && grassWas.TryGetValue(td, out var was) && was.Length == protos.Length)
+                {
+                    td.detailPrototypes = was;           // the exact original sizes
+                    continue;
+                }
+                if (on) grassWas[td] = td.detailPrototypes;
+                foreach (var p in protos)
+                {
+                    p.minHeight *= h; p.maxHeight *= h;
+                    p.minWidth *= w; p.maxWidth *= w;
+                }
+                td.detailPrototypes = protos;
+            }
+            if (!on) grassWas.Clear();
+        }
+
+        const float GrassTall = 1.35f, GrassWide = 1.1f;
+        static bool grassTall;
+        static readonly Dictionary<TerrainData, DetailPrototype[]> grassWas = new Dictionary<TerrainData, DetailPrototype[]>();
 
         /// <summary>Puts the drawn ground shader (Resources/Style/StyleTerrain.shader: URP's terrain shader with a soft,
         /// wrapped light) on every terrain's material, switched-off terrains included. Same properties, so layers,
