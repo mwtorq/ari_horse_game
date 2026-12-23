@@ -815,7 +815,11 @@ namespace Ranch
             // to one side ("paint head is still crooked at an unnatural angle when standing", user, Dec 22, 2026;
             // B473). Each neck joint, from the withers out, is turned until the next one lies on the horse's
             // midline, on every horse; a pose that is already straight is left as it is.
-            straight = Mathf.MoveTowards(straight, Speed < 0.3f && !Jumping ? 1f : 0f, dt * 2.5f);
+            // Moving too (user, Dec 23: "When riding horse head is still angled unnaturally"): the clips carry the
+            // head turned off the line at every gait, so the same pull runs while ridden, at 60%, under the small
+            // look into a turn added below. The head bone itself is the last joint of the chain.
+            float straightWant = Jumping || route != null ? 0f : Speed < 0.3f ? 1f : 0.6f;
+            straight = Mathf.MoveTowards(straight, straightWant, dt * 2.5f);
             if (straight > 0.01f)
             {
                 Vector3 mid = transform.up, side = transform.right, ahead = transform.forward;

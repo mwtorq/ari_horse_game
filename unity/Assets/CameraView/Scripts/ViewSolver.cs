@@ -129,11 +129,11 @@ namespace CameraView
         }
 
         /// <summary>How much of the horse (or the truck's body) below the focus is cut off from the camera at
-        /// cam: two sight lines, to the saddle and to the chest, 1.3 m under the focus. The focus line itself can
+        /// cam: two sight lines, to the back and the chest, 1 m under the focus. The focus line itself can
         /// be clear while a porch beam crosses the horse (the homestead still, run 51374696806).</summary>
         public static float BodyHidden(Vector3 cam, Vector3 focus, Transform ignoreA, Transform ignoreB)
         {
-            Vector3 low = focus + Vector3.down * 1.3f;
+            Vector3 low = focus + Vector3.down * 1.0f;   // the horse's back and barrel; 1.3 m read bumps in the grass by its knees as cover
             Vector3 flat = focus - cam; flat.y = 0f;
             Vector3 ahead = flat.sqrMagnitude > 0.01f ? flat.normalized : Vector3.forward;
             float n = 0f;
