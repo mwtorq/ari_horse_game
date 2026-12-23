@@ -326,7 +326,9 @@ namespace Backlog
                 {
                     float u = x / (W - 1f) * 2f - 1f, v = y / (H - 1f);
                     float ray = Mathf.Abs(Mathf.Sin((u * (0.35f + v * 1.4f)) * 18f));
-                    float shade = 0.82f + 0.18f * Mathf.Pow(ray, 6f) - 0.22f * v * v;
+                    // Fine scales across the fin, so it shimmers under the sea lamps (Dec 23).
+                    float scale = 0.06f * Mathf.Abs(Mathf.Sin(x * 1.9f + (y % 6 < 3 ? 0f : 1.6f))) * Mathf.Abs(Mathf.Sin(y * 1.05f));
+                    float shade = 0.80f + 0.18f * Mathf.Pow(ray, 6f) - 0.22f * v * v + scale;
                     byte s = (byte)Mathf.Clamp(255f * shade, 0f, 255f);
                     px[y * W + x] = new Color32(s, s, s, 255);
                 }
@@ -396,7 +398,7 @@ namespace Backlog
                         float fin = (0.035f * Mathf.Pow(1f - s, 1.2f) * (1f - u * u) + 0.003f) * length / 0.62f;
                         float th = Mathf.Lerp(fin, 0.11f * length * round, stock);
                         // The blade tips curl up a little, so the fluke shows its shape from behind as well as above.
-                        float curl = 0.16f * span * u * u * flare;
+                        float curl = 0.26f * span * u * u * flare;   // more curl so the fluke reads from behind, not as a thin line (Dec 23)
                         float y = (side == 0 ? th : -th) - 0.08f * length * s * s + curl;
                         v.Add(new Vector3(u * half, y, z));
                         uv.Add(new Vector2(u * 0.5f + 0.5f, s));
