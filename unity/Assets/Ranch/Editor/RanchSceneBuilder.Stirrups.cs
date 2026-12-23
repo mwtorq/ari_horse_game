@@ -11,7 +11,7 @@ namespace Ranch.EditorTools
         /// irons about 15 cm below the rider's feet, so RanchRider could not put the feet in them. Each saddle
         /// mesh on the ranch horses gets a copy with the irons raised by StirrupLift: the iron itself moves the
         /// whole way and the leathers (or the western fenders) above it shorten smoothly over LeatherSpan.</summary>
-        const float StirrupLift = 0.17f, IronHeight = 0.17f, LeatherSpan = 0.32f;
+        const float StirrupLift = 0.14f, IronHeight = 0.17f, LeatherSpan = 0.55f, IronReach = 0.14f, ReachFade = 0.12f;
 
         static void ShortenStirrups()
         {
@@ -105,6 +105,19 @@ namespace Ranch.EditorTools
                 Debug.LogWarning($"[Ranch] stirrups not found on {smr.name} of {horse.name}");
                 return null;
             }
+            // Where along the horse each iron hangs: only the leather (or fender) above it is shortened, never
+            // the cinch or girth just ahead of it (the first try lifted those too and bunched them up).
+            float[] fore = new float[2];
+            int[] fn = new int[2];
+            Vector3 ahead = horse.forward;
+            for (int i = 0; i < world.Length; i++)
+            {
+                float sd = Vector3.Dot(world[i] - o, right);
+                int k = sd >= 0f ? 1 : 0;
+                if (Mathf.Abs(sd) < 0.55f * maxSide[k] || Vector3.Dot(world[i], up) > low[k] + 0.03f) continue;
+                fore[k] += Vector3.Dot(world[i] - o, ahead); fn[k]++;
+            }
+            for (int k = 0; k < 2; k++) fore[k] /= Mathf.Max(1, fn[k]);
             int moved = 0;
             var outV = (Vector3[])verts.Clone();
             for (int i = 0; i < world.Length; i++)
@@ -116,6 +129,10 @@ namespace Ranch.EditorTools
                 float share = above <= IronHeight ? 1f : 1f - Mathf.Clamp01((above - IronHeight) / LeatherSpan);
                 if (share <= 0f) continue;
                 share = share < 1f ? share * share * (3f - 2f * share) : 1f;
+                float along = Mathf.Abs(Vector3.Dot(world[i] - o, ahead) - fore[k]);
+                float near = 1f - Mathf.Clamp01((along - IronReach) / ReachFade);
+                share *= near * near * (3f - 2f * near);
+                if (share <= 0.001f) continue;
                 var inv = skin[i].inverse;
                 outV[i] = verts[i] + inv.MultiplyVector(up * (StirrupLift * share));
                 moved++;
