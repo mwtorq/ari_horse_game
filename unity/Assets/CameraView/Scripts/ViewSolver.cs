@@ -42,6 +42,9 @@ namespace CameraView
         {
             want = Mathf.Max(want, shortest + 0.1f);
             float best = float.MaxValue, bestYaw = 0f, bestPitch = 0f;
+            // Out in the open, the camera must not slip in under a roof (through a shop's open door, under an
+            // awning): the town still had it inside a shop looking out (run 51364621409).
+            bool openSky = !RayHits(focus, Vector3.up, 8f, ignoreA, ignoreB);
             for (int i = 0; i < Yaws.Length; i++)
             {
                 for (int j = 0; j < Pitches.Length; j++)
@@ -53,10 +56,12 @@ namespace CameraView
                     float clear = Clear(focus, dir, want, ignoreA, ignoreB);
                     float leaves = Canopy.Blocked(focus, dir, clear);
                     float edges = NearSolid(focus + dir * clear, -dir, ignoreA, ignoreB);
+                    float roofed = openSky && RayHits(focus + dir * clear, Vector3.up, 6f, ignoreA, ignoreB) ? 1f : 0f;
                     float score = (1f - clear / want) * 4f        // a short view: the camera would be pushed in
                                   + (clear < shortest ? 3f : 0f)      // so close the rider would fill the screen
                                   + leaves * 2.6f                     // branches in the way
                                   + edges * 1.6f                      // a post or wall edge right by the lens
+                                  + roofed * 3.5f                     // inside a building while the rider is outside
                                   + Mathf.Abs(dy) / 90f * 1.3f        // keep behind the rider where possible
                                   + Mathf.Abs(p - pitch) / 40f * 0.7f
                                   + (Mathf.Abs(dy - targetYaw) + Mathf.Abs(p - pitch - targetPitch)) / 120f * 0.5f; // stay put
@@ -111,11 +116,13 @@ namespace CameraView
             float n = 0f;
             // Inside the frame: about 17 and 31 degrees to each side, and up. The rays used to point at 37 and
             // 56 degrees, outside a 40 degree view, so the barn's corner post at the frame's edge was never seen.
-            n += RayHits(cam, (ahead + side * 0.3f).normalized, 2.4f, ignoreA, ignoreB) ? 1f : 0f;
-            n += RayHits(cam, (ahead - side * 0.3f).normalized, 2.4f, ignoreA, ignoreB) ? 1f : 0f;
-            n += RayHits(cam, (ahead + side * 0.6f).normalized, 2.0f, ignoreA, ignoreB) ? 0.8f : 0f;
-            n += RayHits(cam, (ahead - side * 0.6f).normalized, 2.0f, ignoreA, ignoreB) ? 0.8f : 0f;
-            n += RayHits(cam, (ahead + Vector3.up * 0.3f).normalized, 2.2f, ignoreA, ignoreB) ? 0.8f : 0f;
+            // Reach 3 m: the barn corner in the barn-wall still stood 2.5 m from the lens and filled a fifth of
+            // the frame, just past the old 2.0-2.4 m rays (run 51361561593).
+            n += RayHits(cam, (ahead + side * 0.3f).normalized, 3.2f, ignoreA, ignoreB) ? 1f : 0f;
+            n += RayHits(cam, (ahead - side * 0.3f).normalized, 3.2f, ignoreA, ignoreB) ? 1f : 0f;
+            n += RayHits(cam, (ahead + side * 0.6f).normalized, 3.0f, ignoreA, ignoreB) ? 0.8f : 0f;
+            n += RayHits(cam, (ahead - side * 0.6f).normalized, 3.0f, ignoreA, ignoreB) ? 0.8f : 0f;
+            n += RayHits(cam, (ahead + Vector3.up * 0.3f).normalized, 2.6f, ignoreA, ignoreB) ? 0.8f : 0f;
             return n;
         }
 
