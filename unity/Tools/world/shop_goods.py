@@ -1448,7 +1448,13 @@ def _corners(hw, hd, fl):
 
 
 def _islands(hw, fl):
-    isl = LAYOUT.get("islands", ISLANDS[0])
+    isl = list(LAYOUT.get("islands", ISLANDS[0]))
+    if LAYOUT.get("w", 9.0) >= 9.5:
+        # a wide shop (B603) has floor to spare: a third display table where the layout leaves room
+        for cx, cy in ((-2.1, -2.0), (2.1, -2.0), (-2.1, 0.3), (2.1, 0.3)):
+            if all((cx - x) ** 2 + (cy - y) ** 2 > 1.6 ** 2 for x, y in isl):
+                isl.append((cx, cy))
+                break
     v = [Vector((x, y, fl)) for x, y in isl]
     return v[::-1] if LAYOUT.get("swap") else v
 

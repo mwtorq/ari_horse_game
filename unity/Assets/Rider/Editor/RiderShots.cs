@@ -64,6 +64,7 @@ namespace Rider.EditorTools
                         app.Set("shirt", l.shirt);
                         app.Set("pants", l.pants);
                         app.Set("shoes", l.shoes);
+                        Rider.TallBoots.Fit(go);
                         render(cam, Path.Combine(dir, $"clothes-{(model == "Rider_F" ? "girl" : "boy")}-{l.name}.png"));
                     }
                     // Helmets and hats (B433), close on the head and shoulders; the girl's bun is let down.

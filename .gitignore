@@ -27,3 +27,4 @@ web-3d-game/dist/
 # Screenshot tooling
 scripts/node_modules/
 scripts/package-lock.json
+__pycache__/
