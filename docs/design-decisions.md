@@ -116,6 +116,7 @@ Last updated: Dec 23, 2026, 2:10 PM CST (backlog through B651).
 - **Nov 12:** prefer the first Western/English tack concept set.
 - **Dec 19 (B189, rule from the cause):** every terrain or ground texture must be RGBA with a low alpha, so iOS never turns the ground into a mirror (gray grass Dec 19; white fall and winter ground Dec 23, B435, B624).
 - **Dec 23, 11:30 AM:** white ground is fine only if it clearly reads as snow; the user said yes to real winter snow, which is in progress.
+- **Dec 23, 1:16 PM:** "Winter snow" covers the new drawn Style too: winter ground is snow with soft drifts and blue shade, and grass tufts are frosted.
 - **Dec 21 (B441):** painted textures must stay sharp and detailed ("too blurry", "still blurry"; drawn-from-flat ground "too basic/bland").
 - **Dec 22:** in the new style, horse and people models, textures and colors stay unchanged; only their light is softened (B445).
 - **Dec 23 (B642, B575):** rider faces and hands must look natural: no red strip behind parted lips, soft brown brows, slim real fingers ("Typical AI that can't get fingers right").
@@ -369,6 +370,7 @@ Last updated: Dec 23, 2026, 2:10 PM CST (backlog through B651).
 - **Nov 26 (B78, B270):** seasons start in spring; you go to bed at midnight.
 - **Dec 22 (B474):** darkness follows the season: bright until at least 5 PM, sunset until 9 PM, fully dark at 11 PM.
 - **Dec 23, 1:16 PM (B436):** "Winter snow": winter on the classic look has snow on the ground, grass buried to its tips and snow-dusted brown leaves. Snow stays a little under pure white (about 233, 238, 245).
+- **Dec 23, ~1:30 PM (B449):** "Horse/person noticeably tromp through it": horses and people leave prints in the snow and kick up puffs. "Do not maintain the tracks memory for long for the sake of ipad": prints fade within seconds (9 s) from a small fixed pool (48 prints, 28 puffs), only near the camera.
 - **Dec 23 (B533):** "You can't start anything that you won't have enough time before midnight (bedtime) to finish - rule across the whole game." **(B542):** applies to shows, stores, lessons and trainers.
 - **Dec 23 (B514):** camp where you are instead of going home: 100 coins; at midnight you're asked to camp or go back to the ranch for free.
 - **Dec 22 (B406):** stay the night at a homestead for 5-15 coins.

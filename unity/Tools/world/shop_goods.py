@@ -1175,6 +1175,23 @@ class Goods:
                   0.008, "iron", sides=5)                                                 # crank
         self.lathe((x + 0.25, y - 0.06, z + 0.27), [(0.0, 0.0), (0.014, 0.0), (0.014, 0.03), (0.0, 0.03)], "rack_wood", sides=6)
 
+    def wall_clock(self, x, y, z, hour, five):
+        """A round wall clock on the back wall, facing the door (-y): wood rim, white face, hour dots, two hands."""
+        R, n = 0.15, 11
+        for k in range(n):                                                    # the face, as chords of a disc
+            zz = -R + (k + 0.5) * 2 * R / n
+            self.box((x, y, z + zz), (2 * math.sqrt(R * R - zz * zz), 0.008, 2 * R / n + 0.001), 0.0, "paint_white")
+        self.tube([Vector((x + math.cos(a) * R, y - 0.004, z + math.sin(a) * R)) for a in [2 * math.pi * k / 16 for k in range(17)]],
+                  0.016, "rack_wood", sides=5)
+        for k in range(12):
+            a = 2 * math.pi * k / 12
+            d = 0.02 if k % 3 == 0 else 0.011
+            self.box((x + math.sin(a) * (R - 0.035), y - 0.006, z + math.cos(a) * (R - 0.035)), (d, 0.004, d), 0.0, "iron")
+        c = Vector((x, y - 0.009, z))
+        ah, am = 2 * math.pi * (hour + five / 12) / 12, 2 * math.pi * five / 12
+        self.tube([c, c + Vector((-math.sin(ah) * 0.075, 0, math.cos(ah) * 0.075))], 0.006, "iron", sides=4)
+        self.tube([c, c + Vector((-math.sin(am) * 0.115, 0, math.cos(am) * 0.115))], 0.004, "iron", sides=4)
+
     def bell(self, x, y, z):
         """A brass counter bell."""
         self.lathe((x, y, z), [(0.0, 0.0), (0.045, 0.0), (0.045, 0.01), (0.04, 0.03), (0.022, 0.05), (0.0, 0.058)], "gold", sides=10)
@@ -1747,6 +1764,9 @@ def extras(g, theme, hw, hd, fl, WT):
     # a wall calendar on the back wall beside the trade board (not where the back-room door is)
     g.panel("signs", _sign_sub("calendar"), -1.35 if LAYOUT.get("back") != "split" else -1.75, hd - WT - 0.01, fl + 2.44,
             0.42, 0.28, -math.pi / 2, frame=None, depth=0.008)
+    # a wall clock on the back wall, on the other side of the trade board from the calendar
+    if theme not in ("gifts", "jewelry"):
+        g.wall_clock(1.35 if LAYOUT.get("back") != "split" else 1.75, hd - WT - 0.012, fl + 2.44, g.rnd.randrange(12), g.rnd.randrange(12))
     # the small things a working shop collects, picked per shop so no two look alike (B511 clutter variety)
     r = g.rnd
     bx, by = 1.12, -hd + WT + 0.1

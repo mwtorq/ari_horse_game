@@ -35,30 +35,54 @@ def spray(d, x0, y0, ang, length, width, dark, light):
     d.polygon(up + spine[::-1], fill=light)
 
 
+def twig(d, r, x0, y0, ang, length, needle, dark, light):
+    """One pine twig: short pointed needles packed along a hidden stem, angled toward its tip, so the twig
+    reads as a bristly brush and not as a leaf. Needles on the upper side take the lighter green."""
+    ca, sa = math.cos(ang), math.sin(ang)
+    n = max(8, int(length / (needle * 0.16)))
+    for i in range(n):
+        t = i / (n - 1)
+        px, py = x0 + ca * t * length, y0 + sa * t * length
+        ln = needle * (1.0 - 0.45 * t) * r.uniform(0.8, 1.15)
+        wd = needle * 0.085
+        for side in (-1, 1):
+            a = ang + side * r.uniform(0.55, 0.85)
+            ex, ey = px + math.cos(a) * ln, py + math.sin(a) * ln
+            nx, ny = -math.sin(a) * wd, math.cos(a) * wd
+            up = math.sin(a) < math.sin(ang)                      # this needle points more skyward than its twig
+            d.polygon([(px - nx, py - ny), (px + nx, py + ny), (ex, ey)], fill=light if up else dark)
+    d.polygon([(x0, y0), (x0 + ca * length, y0 + sa * length), (x0 - sa * needle * 0.07, y0 + ca * needle * 0.07)], fill=dark)
+
+
 def needles():
-    """Pine boughs drawn from scratch (2 x 2 tiles like the original): a stem with saw-edged twigs to both
-    sides, longest at the bottom, in three blue-greens, lighter toward the tip of the bough."""
+    """Pine boughs drawn from scratch (2 x 2 tiles like the original): a dense, bristly bough of needle
+    twigs with side twigs of their own, longest low down, in deep blue-greens that lighten toward the tip.
+    No bare stem shows, so a bough can't be read as a fern frond."""
     S = 2
     T = 512 * S
     sheet = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
-    greens = [(30, 78, 62), (44, 100, 72), (62, 122, 82), (86, 144, 94)]
+    greens = [(20, 58, 52), (30, 78, 60), (42, 98, 68), (60, 120, 78), (84, 142, 90)]
     for k in range(4):
         r = random.Random(50 + k)
         im = Image.new("RGBA", (T, T), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
-        cx, top, bottom = T * 0.5, T * 0.06, T * 0.97
-        rows = 9
+        cx, top, bottom = T * 0.5, T * 0.05, T * 0.97
+        rows = 15
         for i in range(rows):                                    # bottom twigs first, upper ones overlap them
             f = i / (rows - 1)                                   # 0 at the bottom, 1 at the tip
-            y = bottom - (bottom - top) * (0.10 + 0.78 * f)
-            ln = T * (0.36 - 0.24 * f) * r.uniform(0.88, 1.08)
-            wd = T * (0.058 - 0.022 * f)
-            tone = 0 if f < 0.3 else 1 if f < 0.7 else 2
+            y = bottom - (bottom - top) * (0.04 + 0.80 * f)
+            ln = T * (0.40 - 0.30 * f) * r.uniform(0.85, 1.1)
+            nd = T * (0.085 - 0.03 * f)
+            tone = min(3, int(f * 3.4))
             for side in (-1, 1):
-                ang = -math.pi / 2 + side * (1.02 + r.uniform(-0.12, 0.12))
-                spray(d, cx, y, ang, ln, wd, greens[tone], greens[tone + 1])
-        spray(d, cx, bottom - (bottom - top) * 0.80, -math.pi / 2, T * 0.20, T * 0.04, greens[2], greens[3])   # the tip
-        d.line([(cx, bottom), (cx, bottom - (bottom - top) * 0.82)], fill=(74, 58, 44), width=max(3, T // 90))
+                ang = -math.pi / 2 + side * (1.12 + r.uniform(-0.14, 0.14) - 0.25 * f)
+                # two side twigs part way out, then the twig itself on top of them
+                for part, turn in ((0.30, 0.55), (0.55, -0.5)):
+                    bx, by = cx + math.cos(ang) * ln * part, y + math.sin(ang) * ln * part
+                    twig(d, r, bx, by, ang + side * turn, ln * 0.42, nd * 0.85, greens[tone], greens[tone + 1])
+                twig(d, r, cx, y, ang, ln, nd, greens[tone], greens[tone + 1])
+        twig(d, r, cx, bottom - (bottom - top) * 0.80, -math.pi / 2, T * 0.17, T * 0.055, greens[3], greens[4])   # the tip
+        twig(d, r, cx, bottom, -math.pi / 2, (bottom - top) * 0.80, T * 0.05, greens[1], greens[2])               # needles over the stem
         sheet.paste(im.resize((512, 512), Image.LANCZOS), ((k % 2) * 512, (k // 2) * 512))
     base = Image.new("RGBA", sheet.size, greens[1] + (0,))       # clear pixels carry the green: no dark fringe
     base.alpha_composite(sheet)
