@@ -46,7 +46,7 @@ A Horse Chapter is about **caring for horses, riding them, competing with them a
 
 **The core loop**
 1. **Care:** feed, water, brush, wash and muck out after your horses. A well-kept horse is happy and performs. A hungry or thirsty horse won't gallop.
-2. **Ride and train:** take your horses out across the land. Galloping builds a horse's speed, and clean jumps build its jumping. Practice dressage moves anywhere, then ride a marked dressage test.
+2. **Ride and train:** take your horses out across the land. Galloping builds a horse's speed, and clean jumps build its jumping. Practice dressage moves anywhere, then ride a marked dressage test. Pay a trainer for lessons, or hire farmhands who train as part of their wage (in progress, B500).
 3. **Earn:** win shows and championships, do daily tasks and favors for the townsfolk, gather things in the wild, grow crops and sell at shops or your own farm stand.
 4. **Grow:** spend your coins on repairs, gear, clothes, upgrades, stablehands and more horses. Fill the barn by taming wild horses, buying from Rosa or breeding foals at Juan's. Level up toward level 50.
 
@@ -110,7 +110,9 @@ Signposts mark the road forks. The map screen starts fogged and fills in as you 
 | Mark | Equipment | Repair supplies, mower, scuba set, auto-care machine, truck and trailer |
 | Heather, Arianna, Liz | Neighbor farms | Neighbors and championship rivals |
 | Bob, Abby, Hilary, Olivia | Racetrack, dressage, jumping, barrels | Show hosts |
-| Danny, Joe, Addie, Caroline | Town, by Mark's | Stablehands for hire: feeding and water, grooming, speed and jumping training |
+| Danny, Joe, Addie, Caroline | Town, by Mark's | Stablehands for hire: feeding and water, grooming, racing (speed) training, barrel and obedience training |
+| June | Training farm, north-east of town | Trainer: paid jumping and dressage lessons (in progress, B501) |
+| Walt, Nell | Training tracks, east of the ranch | Track hands: paid speed sessions (in progress, B502) |
 | Marina, Nereus, Coralyn | Underwater city | Merfolk |
 
 Each named person has a favor for you every day. Townsfolk, children and city crowds come and go with the time of day.
@@ -214,6 +216,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - **Name** any horse, including your starting ones.
 - Every horse is a **mare, stallion or gelding**, shown beside its name.
 - **Horse talents and stats:** each horse has its own speed and jumping level, shown as bars. Galloping builds speed; clean jumps build jumping. Each horse also has turning, obedience and calmness, which training raises and which change how sharply it turns and how long it lasts.
+- **Paid training** *(in progress, B500 to B504)*: ride a horse to a trainer and buy a lesson, once a day per horse for each kind. June at the training farm north-east of town teaches jumping and dressage (obedience, with a little calmness); Walt and Nell at the two small training tracks east of the ranch run speed sessions. A lesson costs 60 coins x rarity x (1.5 - the stat), so common horses and weak stats cost more (about 95 coins for a common horse at 30) and rare horses and strong stats cost less (about 40 for a rare horse at 60). Each lesson adds a little less than the one before, up to 100. The three-dot menu has a Training page with every horse's five bars, who trains each, today's price and its training level (Green, Started, Schooled, Finished, Champion). Trained horses sell for more.
 - **Breeding and foals** at Juan's Breeding Barn (level 2 and up): breed a grown mare to your own stallion or one of Juan's rotating studs. The foal is born after 4 game days with newborn proportions (long legs, big head) that fade as it grows over 6 days. It can be ridden from 4 days old, and its talents mix its parents'.
 - **Truck and two-horse trailer** (Mark's, 950 coins, level 4): load two horses at the ramp and drive the rig yourself, or use "Drive to..." as a shortcut to any place you have found.
 - **Wild herds** of 5 to 7 horses roam open ground a short ride from the ranch, kept together by a lead mare (never in town or near buildings). Stroke one about ten times and it trusts you; a treat or hay gets you there sooner. Then ride it home and it stays.
@@ -257,7 +260,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - **Mucking out:** stalls get dirtier each day (droppings and a wet patch show, and a filthy stall dulls the coat). Push the wheelbarrow, muck out up to three stalls, then empty it on the manure heap.
 - **Lead a horse on foot:** it walks behind you and trots to keep up. Let go in a stall to stall it, or turn it out to graze.
 - **Stall auto-care machine** (Mark's, level 3, 225 coins): a hopper and water tank in the food room, with a feeder and drinker in each stall, keep stalled horses fed and watered.
-- **Hire stablehands** in town: Danny feeds and waters (20 coins a day), Joe grooms (15), Addie trains speed (30) and Caroline trains jumping (30). A hired hand moves to the ranch, tends your horses through the day and is paid each morning. Each hand's work ethic and calmness show beside Hire, and the trainers also raise turning (Addie) and obedience (Caroline).
+- **Hire stablehands** in town: Danny feeds and waters (20 coins a day), Joe grooms (15), Addie trains racing speed (30) and Caroline trains barrel turning and obedience (30). A hired hand moves to the ranch, tends your horses through the day and is paid each morning. Each hand's work ethic and calmness show beside Hire. Farmhand training is slow and stops at 75; paid trainers go on to 100 *(in progress, B503)*.
 
 ### Rider
 - **Walking and running** on foot: the stick walks (a full push is a brisk walk), and the **Run** button beside the action buttons runs. Running uses stamina, about 2 minutes flat out (the bar sits under the Run button); walking never does, and walking or standing refills it. Standing still ends the run. Empty, you are out of breath and can only walk.
@@ -314,6 +317,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - Realism work on gaits, jumping and horse faces, a raised-leg piaffe, and a richer sea city.
 - Cloud accounts and saves across devices (scaffold in `accounts-api/`, parked).
 - Buying saddles, bridles, jumps and barrels in the shops.
+- Paid horse training: the training farm near town, two training tracks by the ranch, and farmhands who train racing and barrels (B500 to B504).
 - A brighter, more painted graphics style, as a prototype with a Style switch (B440 to B448), and a deeper overhaul of it with drawn shading, foliage, sky and painted surfaces (B449).
 
 The full design checklist is [`docs/game-design-42.md`](docs/game-design-42.md), and every request and bug, with its status, is in [`docs/request-backlog.md`](docs/request-backlog.md).
