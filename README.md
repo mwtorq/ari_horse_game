@@ -12,10 +12,22 @@ Status as of December 23, 2026 (through PR 325): in active development. Everythi
 
 ## Screenshots
 
-These are stills rendered by the Unity build itself on CI (run [50634115913](https://github.com/mwtorq/ari_horse_game/actions/runs/50634115913), December 20, 2026), not captures from a phone. Work is still in progress.
+These are stills rendered by the Unity build itself on CI, not captures from a phone, in the default (realistic) style. The first six rows are from run [51388819481](https://github.com/mwtorq/ari_horse_game/actions/runs/51388819481) (December 23, 2026); the ranch, house, opening and older town rows below them are from run [50634115913](https://github.com/mwtorq/ari_horse_game/actions/runs/50634115913) (December 20, 2026). Work is still in progress.
 
 | | |
 |---|---|
+| ![The town square with its clock tower](docs/screenshots/town-plaza.jpg) | ![Main Street sidewalk with storefronts and parked pickups](docs/screenshots/town-main-street.jpg) |
+| The cobbled town square and clock tower | Main Street: storefronts, sidewalks and parked pickups |
+| ![Inside Gary's Tack Shop](docs/screenshots/shop-gary-tack.jpg) | ![Inside Mary's Treats](docs/screenshots/shop-mary-treats.jpg) |
+| Gary's Tack Shop: saddles and bridles on the walls | Mary's Treats: feed and treats on the shelves |
+| ![The city Main Street](docs/screenshots/city-main-street.jpg) | ![The show grounds from above](docs/screenshots/show-grounds.jpg) |
+| The city's Main Street | The show grounds: dressage arena, jump ring, racetrack and barrel pen |
+| ![Pine Hollow, a small town on the long road](docs/screenshots/small-town-pine-hollow.jpg) | ![Inside a cave under a hill](docs/screenshots/cave-inside.jpg) |
+| Pine Hollow, one of five small towns | A cave passage you can ride through |
+| ![The winter village](docs/screenshots/village-winter.jpg) | ![The desert village](docs/screenshots/village-desert.jpg) |
+| The winter village at the end of the tundra road | The desert village |
+| ![A dapple gray Andalusian and a black Friesian](docs/screenshots/breeds-andalusian-friesian.jpg) | ![A chestnut American Saddlebred](docs/screenshots/breed-saddlebred.jpg) |
+| A dapple gray Andalusian and a black Friesian | A chestnut American Saddlebred |
 | ![Riding the paint horse at the ranch](docs/screenshots/rider-paint-horse.jpg) | ![The opening: a call from Mom in the New York apartment](docs/screenshots/opening-phone.jpg) |
 | Riding the paint horse past the barn | The opening: Mom's call in the New York apartment |
 | ![The ranch house, rundown at the start](docs/screenshots/house-rundown.jpg) | ![The ranch house after repairs](docs/screenshots/house-repaired.jpg) |
@@ -26,10 +38,8 @@ These are stills rendered by the Unity build itself on CI (run [50634115913](htt
 | A wild herd you can tame | The kitchen garden's raised beds |
 | ![The farm stand by the ranch gate](docs/screenshots/farm-stand.jpg) | ![Rosa's sale barn in town](docs/screenshots/rosa-sale-barn.jpg) |
 | Your farm stand by the gate | Horses for sale in Rosa's sale barn |
-| ![Juan's stud barn in town](docs/screenshots/juan-stud-barn.jpg) | |
-| Juan's stud barn | |
-| ![The town plaza](docs/screenshots/town-plaza.jpg) | ![The championship notice board](docs/screenshots/notice-board.jpg) |
-| The country town plaza and clock tower | The championship notice board |
+| ![Juan's stud barn in town](docs/screenshots/juan-stud-barn.jpg) | ![The championship notice board](docs/screenshots/notice-board.jpg) |
+| Juan's stud barn | The championship notice board |
 | ![Show clothes from Ray's](docs/screenshots/show-clothes.jpg) | ![A mer-horse in the hidden sea city](docs/screenshots/mer-horse.jpg) |
 | A navy show coat from Ray's Clothing | A mer-horse in the hidden city under the sea |
 
