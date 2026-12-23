@@ -28,3 +28,7 @@ web-3d-game/dist/
 scripts/node_modules/
 scripts/package-lock.json
 __pycache__/
+
+# Android signing key written by CI for one build (never commit)
+*.keystore
+*.jks
