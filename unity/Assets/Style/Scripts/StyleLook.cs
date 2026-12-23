@@ -618,6 +618,7 @@ namespace Style
                 var plain = held == kv.Value.paintedMap ? kv.Value.map : held;
                 if (plain != null && plain.name.Contains("winter")) { winter = true; break; }
             }
+            Shader.SetGlobalFloat(StyleSnow, winter ? 1f : 0f);
             foreach (var kv in mats)
             {
                 var m = kv.Key;
@@ -642,6 +643,7 @@ namespace Style
         }
 
         static Texture2D winterLeaves;
+        static readonly int StyleSnow = Shader.PropertyToID("_StyleSnow");
 
         /// <summary>In fall and winter the seasons give broadleaf crowns their gold and rust leaves, but the crown's
         /// inner core stayed summer green and showed through as green patches. While the leaves are turned, the
