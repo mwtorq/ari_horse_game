@@ -1031,9 +1031,9 @@
    ],
    "coats": [
     {
-     "name": "Gray",
+     "name": "Dapple gray",
      "source": "horse_coat_palomino.jpg",
-     "texture": "Breeds/Art/Textures/horse_coat_gray.jpg",
+     "texture": "Breeds/Art/Textures/horse_coat_dapplegray.jpg",
      "tint": [
       1,
       1,
@@ -1195,11 +1195,11 @@
     {
      "name": "Dapple gray",
      "source": "horse_coat_palomino.jpg",
-     "texture": "Breeds/Art/Textures/horse_coat_gray.jpg",
+     "texture": "Breeds/Art/Textures/horse_coat_dapplegray.jpg",
      "tint": [
-      0.72,
-      0.73,
-      0.77
+      0.86,
+      0.87,
+      0.9
      ],
      "hair": [
       0.55,
