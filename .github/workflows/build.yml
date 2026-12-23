@@ -202,8 +202,6 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-          df -h /
-
       - name: Check Unity secrets
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
