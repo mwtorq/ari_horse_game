@@ -10,8 +10,8 @@ from PIL import Image, ImageDraw
 out_dir = sys.argv[1]
 S = 3
 T = 256 * S
-GREENS = [(58, 138, 44), (88, 170, 48), (120, 198, 56), (150, 216, 72)]      # bright lime-emerald, as in the reference games
-LIGHT = (188, 232, 108)
+GREENS = [(52, 122, 42), (74, 148, 48), (98, 172, 54), (124, 192, 66)]      # bright lime-emerald, as in the reference games
+LIGHT = (160, 210, 96)
 PETALS = [[(250, 250, 244)], [(246, 160, 192), (238, 112, 156)], [(252, 214, 72)], [(250, 250, 244), (236, 120, 160), (252, 214, 72)]]
 
 

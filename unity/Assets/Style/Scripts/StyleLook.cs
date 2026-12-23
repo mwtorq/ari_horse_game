@@ -108,6 +108,11 @@ namespace Style
             if (toonShader == null || !toonShader.isSupported) return false;
             if (m.IsKeywordEnabled("_SURFACE_TYPE_TRANSPARENT") || m.IsKeywordEnabled("_EMISSION")) return false;
             if (m.HasProperty("_Surface") && m.GetFloat("_Surface") > 0.5f) return false;
+            // Grass and flower tufts stay on their own shader: the drawn light band split a meadow into dark and
+            // pale patches (first build of this shader).
+            var map = m.HasProperty(BaseMap) ? m.GetTexture(BaseMap) : null;
+            string look = (m.name + " " + (map != null ? map.name : "")).ToLowerInvariant();
+            if (look.Contains("tuft") || look.Contains("grass")) return false;
             keep.shader = m.shader;
             keep.queue = m.renderQueue;
             keep.cutoff = m.HasProperty(Cutoff) ? m.GetFloat(Cutoff) : 0.5f;

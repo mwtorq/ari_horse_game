@@ -19,7 +19,7 @@ Shader "Style/Toon"
         _BandEdge ("Light band edge", Range(-0.5, 0.5)) = 0.06
         _BandSoft ("Light band softness", Range(0.01, 0.5)) = 0.11
         _Form ("Real falloff kept", Range(0, 1)) = 0.22
-        _ShadeTint ("Shade tint", Color) = (0.70, 0.80, 1.22, 1)
+        _ShadeTint ("Shade tint", Color) = (0.93, 0.97, 1.08, 1)
         _Rim ("Rim light", Range(0, 2)) = 0.15
         _Sheen ("Drawn highlight", Range(0, 2)) = 0.5
     }
@@ -149,7 +149,10 @@ Shader "Style/Toon"
                 half lit = Band(ndl) * cast;
 
                 // Ambient light, flattened toward the sky so shaded sides stay one clean tone.
-                half3 ambient = SampleSH(normalize(lerp(N, half3(0.0h, 1.0h, 0.0h), 0.45h)));
+                half3 ambient = SampleSH(normalize(lerp(N, half3(0.0h, 1.0h, 0.0h), 0.3h)));
+                // Mostly its brightness, little of its blue: a full-strength sky tint turned white coats and
+                // white walls blue in shade (first build of this shader).
+                ambient = lerp(ambient, dot(ambient, half3(0.2126h, 0.7152h, 0.0722h)).xxx, 0.6h);
                 half3 light = sun.color * lit + ambient * lerp(_ShadeTint.rgb, half3(1.0h, 1.0h, 1.0h), lit);
 
             #if defined(_ADDITIONAL_LIGHTS)
