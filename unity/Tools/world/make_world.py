@@ -2,7 +2,7 @@
 
 Unity space throughout: meters, +X east, +Z north, +Y up. Sea level is y = 0.
 The ranch terrain (unity/Assets/Ranch, 600 m, centered on the origin) is read only; this script builds the
-12 x 12 km... no: 13 x 13 tiles of 600 m around it (-3900..3900 m), stitched to the ranch edges.
+15 x 15 tiles of 600 m around it (-4500..4500 m, about 5.6 mi a side), stitched to the ranch edges.
 
 Look target: media/concept-art/world-map-render.jpg. Placement anchor: media/concept-art/world-map-guide.jpg
 (by the compass in docs/world-map-guide.md: desert SW, tundra SE, busy city NE, underwater NW).
@@ -19,11 +19,11 @@ PREVIEW = sys.argv[3] if len(sys.argv) > 3 else None
 os.makedirs(OUT, exist_ok=True)
 
 TILE = 600.0
-TILES = 13
-HALF = TILE * TILES / 2            # 3900
+TILES = 15                         # 9 km, about 5.6 mi a side (user, Dec 23: "5.6ish miles each side")
+HALF = TILE * TILES / 2            # 4500
 RES = 256                          # height cells per tile (heightmap 257)
 D = TILE / RES                     # 2.34375 m
-N = TILES * RES + 1                # 3329 global height samples per side
+N = TILES * RES + 1                # 3841 global height samples per side
 FLOOR = -60.0                      # terrain tile y position (sea floor reference)
 HSCALE = 700.0                     # terrain tile height range
 SPLAT_RES = 256                    # alphamap cells per tile
@@ -102,10 +102,10 @@ P = {
     "forest": [-420.0, 1450.0], "darkForest": [1750.0, 1500.0],
     "cave": [-1055.0, 1930.0], "underwater": [-1750.0, 2350.0],
     "mercity": [-2300.0, 2500.0],          # hidden: deep sea floor (about 35 m down), reached only through the cave (B151)
-    "mine": [2150.0, 2050.0], "city": [2850.0, 2750.0], "cityR": 430.0,
+    "mine": [2750.0, 2650.0], "city": [3450.0, 3350.0], "cityR": 430.0,   # B688: moved out 600 m with the world
     # B407, B408: a village at the end of the tundra road and one on the sand at the end of the desert road
-    "village_winter": [2000.0, -2050.0], "village_desert": [-1760.0, -1960.0],
-    "desert": [-2150.0, -2250.0], "tundra": [2500.0, -2500.0],
+    "village_winter": [2450.0, -2500.0], "village_desert": [-2200.0, -2450.0],
+    "desert": [-2600.0, -2750.0], "tundra": [3000.0, -3000.0],
 }
 
 # Ocean on the west and north-west (the render's bay), mainland everywhere else (drive from NYC).
@@ -152,9 +152,9 @@ ROADS = [
     {"pts": [[-300, 196], [-360, 120], [-420, -60], [-440, -250], [-408, -445]], "w": 2.6},          # ranch west -> the beach lane
     {"pts": [[-150, -300], [-170, -360], [-185, -431], [-235, -425]], "w": 2.6},                     # ranch south -> the coast lane
     {"pts": [P["farm_heather"], [330, 850], [200, 1150], [-150, 1350], [-600, 1650], [-900, 1850], [P["cave"][0] + 40, P["cave"][1]]], "w": 2.4},
-    {"pts": [P["farm_arianna"], [1250, 800], [1650, 1100], [1950, 1700], P["mine"], [2443, 2150], [2443, 2343]], "w": 3.0},   # ends at a street corner on the city's south-west edge (B674)
-    {"pts": [P["farm_willow"], [1300, -850], [1700, -1300], [2150, -1900], [P["tundra"][0] - 500, P["tundra"][1] + 450]], "w": 2.6},
-    {"pts": [P["farm_liz"], [150, -900], [-300, -1250], [-1100, -1600], [P["desert"][0] + 700, P["desert"][1] + 550], P["village_desert"]], "w": 2.6},
+    {"pts": [P["farm_arianna"], [1250, 800], [1650, 1100], [1950, 1700], [2400, 2250], P["mine"], [3043, 2750], [3043, 2943]], "w": 3.0},   # ends at a street corner on the city's south-west edge (B674)
+    {"pts": [P["farm_willow"], [1300, -850], [1700, -1300], [2150, -1900], [2600, -2350], [P["tundra"][0] - 500, P["tundra"][1] + 450]], "w": 2.6},
+    {"pts": [P["farm_liz"], [150, -900], [-300, -1250], [-1100, -1600], [-1550, -2000], [P["desert"][0] + 700, P["desert"][1] + 550], P["village_desert"]], "w": 2.6},
     {"pts": [BEACH, [(BEACH[0] - 300) / 2, -445], [-300, -432], [-235, -425]], "w": 2.4},             # coast lane
 ]
 # Small towns along the long roads (B523; user: "Expand the world to have additional small towns scattered around"):
@@ -189,8 +189,8 @@ dark = np.maximum(blob(*P["darkForest"], 620, 220, seed=8, soft=90), blob(2500, 
 # The city fills the north-east corner (B674, user Dec 23: "city should be 6x bigger than it is, taking up NE
 # corner"): a box out to the corner's mountain rim, its south-west side cut on a diagonal so Hollis Farm and the
 # gem mine stay in the country. city_sd is the distance outside its edge (negative inside).
-CITY_BOX = (1900.0, 3840.0, 1850.0, 3840.0)
-CITY_CUT = 4700.0                                     # x + z on the diagonal side
+CITY_BOX = (2500.0, 4440.0, 2450.0, 4440.0)
+CITY_CUT = 5900.0                                     # x + z on the diagonal side
 def city_sd_at(x, z):
     bx_ = np.maximum(CITY_BOX[0] - x, x - CITY_BOX[1])
     bz_ = np.maximum(CITY_BOX[2] - z, z - CITY_BOX[3])
@@ -214,7 +214,7 @@ CENTRAL_PARK = ((3, 3), (3, 4), (4, 3), (4, 4))
 CITY_HALL = (0, 2)
 CITY_HORSE_BLOCK = (-5, -5)                           # the horse market by the road in (B674)
 CITY_ARENA = ((-5, 5), (-5, 6), (-4, 5), (-4, 6))
-OLD_TOWN = (8, 8)                                      # the far north-east: low, older streets (label only)
+OLD_TOWN = (-4, -3)                                    # low, older streets by the horse market and the road in from the country (user Dec 23: "old town should be closer to the horse market/the ranch towns/country area")
 def city_block_xz(ci_, cj_):
     return P["city"][0] + ci_ * CITY_CELL, P["city"][1] + cj_ * CITY_CELL
 # Landmark buildings (B674, user: "city needs substantially more landmarks", "it is a CITY"): model, map name, the
@@ -225,13 +225,24 @@ LANDMARKS = [("LmStation", "Union Station", (6, -3), 1), ("LmBusDepot", "Bus Ter
              ("LmTheater", "Grand Theater", (2, -1), 1), ("LmOpera", "Opera House", (3, -1), 1),
              ("LmObsTower", "Observation Tower", (-1, 1), 1), ("LmStadium", "City Stadium", (8, 2), 2),
              ("LmEquestrian", "Equestrian Center", (-8, 3), 2), ("LmUniversity", "City University", (4, 8), 2),
-             ("LmConservatory", "Botanic Garden", (6, 6), 1), ("LmMall", "Westgate Mall", (-4, -3), 1),
+             ("LmConservatory", "Botanic Garden", (6, 6), 1), ("LmMall", "Westgate Mall", (8, 8), 1),
              ("LmPolice", "Police Station", (-3, 1), 1), ("LmFire", "Fire Station", (-3, 2), 1),
              ("LmHospital", "City Hospital", (4, -5), 1), ("LmMarketHall", "Market Hall", (-3, -2), 1),
              ("LmMonument", "Liberty Monument", (5, 0), 1), ("LmGallery", "Art Gallery", (6, 3), 1),
              ("LmConvention", "Convention Center", (9, -1), 1), ("LmScience", "Science Center", (10, 5), 1),
              ("LmWaterTower", "Old Water Tower", (9, 9), 1), ("LmLanternGate", "Lantern Street", (-6, 0), 1),
-             ("LmCanal", "Canal Bridge", (-5, -1), 1)]
+             ("LmCanal", "Canal Bridge", (-5, -1), 1),
+             # the shop thread's landmark models (Data/landmarks.json, Tools/world/build_landmarks.py)
+             ("LM_Skyscraper", "Liberty Tower", (-1, 0), 1), ("LM_GlassTower", "Harbor Point Tower", (2, 2), 1),
+             ("LM_HotelTower", "Crown Hotel", (3, 1), 1), ("LM_ApartmentTowers", "Riverside Apartments", (-7, 1), 1),
+             ("LM_DeptStore", "Department Store", (2, -3), 1), ("LM_Bank", "City Bank", (1, -1), 1),
+             ("LM_PostOffice", "Post Office", (-2, -4), 1), ("LM_ConcertHall", "Concert Hall", (4, 1), 1),
+             ("LM_Aquarium", "City Aquarium", (7, 5), 1), ("LM_FerrisWheel", "City Wheel", (5, 6), 1),
+             ("LM_Observatory", "Observatory", (-9, 10), 1), ("LM_ParkingGarage", "City Parking Garage", (3, -3), 1),
+             ("LM_TVTower", "TV Tower", (-9, 6), 1), ("LM_SportsCenter", "Sports Center", (10, -4), 2),
+             ("LM_Zoo", "City Zoo", (-11, 7), 2), ("LM_Cinema", "Majestic Cinema", (1, -5), 1),
+             ("LM_IceRink", "Ice Rink", (-2, 6), 1), ("LM_CityPool", "City Pool", (0, 6), 1),
+             ("LM_Carousel", "Carousel Plaza", (2, 6), 1), ("LM_HorsePlaza", "Horse and Rider Plaza", (-4, -4), 1)]
 LANDMARK_BLOCKS = {(l_[2][0] + a_, l_[2][1] + b_) for l_ in LANDMARKS for a_ in range(l_[3]) for b_ in range(l_[3])}
 for l_ in LANDMARKS:
     for a_ in range(l_[3]):
@@ -250,9 +261,9 @@ for ci_ in range(-14, 15):
             CITY_PARKS.add((ci_, cj_))
 CITY_LAWNS = sorted(CITY_PARKS) + list(CENTRAL_PARK) + [l_[2] for l_ in LANDMARKS if l_[0] == "LmConservatory"]
 cliffs = np.exp(-(((X - P["cave"][0]) / 520) ** 2 + ((Z - P["cave"][1]) / 700) ** 2)).astype(np.float32)
-north = smoothstep(3000, 3800, Z) * smoothstep(-1400, -900, X)
-east_edge = smoothstep(3200, 3900, X)
-south_edge = smoothstep(-3200, -3900, Z) * (1 - tundra) * (1 - desert)
+north = smoothstep(HALF - 900, HALF - 100, Z) * smoothstep(-1400, -900, X)
+east_edge = smoothstep(HALF - 700, HALF, X)
+south_edge = smoothstep(-HALF + 700, -HALF, Z) * (1 - tundra) * (1 - desert)
 
 road_d = raster_lines(ROADS)
 road = 1.0 - smoothstep(2.6, 4.6, road_d)
@@ -295,7 +306,7 @@ h = h * (1 - desert) + (np.maximum(h * 0.5, 6) + dunes) * desert
 # Tundra: snowy rocky mountains rising to the south-east corner.
 # Rideable (B518): broad ridges (fewer fine octaves) instead of the old knife-edge peaks.
 rid = np.clip(1 - np.abs(fbm(620, 4, seed=19, gain=0.45)), 0, 1)
-rise = smoothstep(0.0, 1.0, tundra) * (0.35 + 0.65 * smoothstep(-1500, -3600, Z + (X - 2500) * -0.4))
+rise = smoothstep(0.0, 1.0, tundra) * (0.35 + 0.65 * smoothstep(-2000, -4100, Z + (X - 3000) * -0.4))
 h += rise * (40 + 175 * rid ** 2.0)
 
 # Far edges: Blue Ridge-style mountains north, hills east and south (the edge of the playable land).
@@ -352,8 +363,8 @@ def _spur(x, z):
     return pts_[::3] + ([pts_[-1]] if (len(pts_) - 1) % 3 else [])
 
 CAVES = []                      # (key, map name, mouth position, yaw the mouth looks along)
-for key_, label_, (nx_, nz_) in [("cave_pine", "Pine Hollow Cave", (1620, 1380)), ("cave_frost", "Frost Cave", (2150, -2180)),
-                                 ("cave_canyon", "Canyon Cave", (-1850, -1900)), ("cave_cliff", "Sea Cliff Cave", (-1180, 1450)),
+for key_, label_, (nx_, nz_) in [("cave_pine", "Pine Hollow Cave", (1620, 1380)), ("cave_frost", "Frost Cave", (2600, -2630)),
+                                 ("cave_canyon", "Canyon Cave", (-2300, -2400)), ("cave_cliff", "Sea Cliff Cave", (-1180, 1450)),
                                  ("cave_hill", "Hilltop Cave", (250, 1600)), ("cave_fox", "Fox Hollow Cave", (250, -1150))]:
     # In sight of a road (B405): the mouths used to sit up to 420 m off it, unseen behind the trees.
     ok_ = (sd > 140) & (road_d > 48) & (road_d < 85) & (_slope0 < 14) & (np.hypot(X - nx_, Z - nz_) < 900)
@@ -394,8 +405,8 @@ for key_, label_, mouth_, yaw_ in CAVES:
 HOMES = []                      # (key, name, yard center, yaw the house looks along, price in coins)
 for k_, (name_, price_, (nx_, nz_)) in enumerate([
         ("Miller Homestead", 8, (60, 1250)), ("Birch Creek Farm", 10, (-750, 1750)), ("Dawson Homestead", 12, (1500, 980)),
-        ("Hollis Farm", 15, (2250, 2180)), ("Tanner Homestead", 7, (1500, -1080)), ("Snowline Farm", 14, (2050, -1750)),
-        ("Abbott Homestead", 5, (-100, -1080)), ("Dry Creek Farm", 11, (-1050, -1570)), ("Calloway Homestead", 9, (1900, 1550)),
+        ("Hollis Farm", 15, (2850, 2780)), ("Tanner Homestead", 7, (1500, -1080)), ("Snowline Farm", 14, (2400, -2100)),
+        ("Abbott Homestead", 5, (-100, -1080)), ("Dry Creek Farm", 11, (-1400, -1950)), ("Calloway Homestead", 9, (1900, 1550)),
         ("Whitfield Farm", 6, (-520, -700))]):
     key_ = "home_%d" % (k_ + 1)
     ok_ = (sd > 160) & (road_d > 40) & (road_d < 60) & (_slope0 < 8) & (np.hypot(X - nx_, Z - nz_) < 700)
@@ -1335,8 +1346,8 @@ def store(model, name, x, z, face, y, key):
     kx_, kz_ = local((x, z), face, *keeper_spot(model))
     keepers.append((key, kx_, kz_, face))
 for key_, vname_, came_, homes_, shop_, sname_ in [
-        ("village_winter", "Winter Village", (2150, -1900), ["WinterHouse1", "WinterHouse2"], "Shop_Greta", "Greta's General Store"),
-        ("village_desert", "Desert Village", (-1450, -1700), ["DesertHouse1", "DesertHouse2"], "Shop_Diego", "Diego's Trading Post")]:
+        ("village_winter", "Winter Village", (2600, -2350), ["WinterHouse1", "WinterHouse2"], "Shop_Greta", "Greta's General Store"),
+        ("village_desert", "Desert Village", (-1900, -2150), ["DesertHouse1", "DesertHouse2"], "Shop_Diego", "Diego's Trading Post")]:
     V = P[key_]
     vy_ = ground(*V)
     in_ = math.atan2(came_[1] - V[1], came_[0] - V[0])          # direction the road comes from
@@ -1584,7 +1595,7 @@ for dist in (5.2, 9.4, 13.0):
 put("FarmSign", Mn[0] + m_pp[0] * 7 - m_al[0] * 8, Mn[1] + m_pp[1] * 7 - m_al[1] * 8, r=yaw_to(-m_pp[0], -m_pp[1]), col=1,
     y=m_y, cell=cell("Gem Mine"))
 signpost(Mn[0] - m_pp[0] * 7 + m_al[0] * 6, Mn[1] - m_pp[1] * 7 + m_al[1] * 6,
-         [("City", P["city"], (2443, 2150)), ("Arianna's Farm", P["farm_arianna"], (1950, 1700))])
+         [("City", P["city"], (3043, 2750)), ("Arianna's Farm", P["farm_arianna"], (1950, 1700))])
 
 Cv = P["cave"]
 put("CaveMouth", Cv[0] + 16, Cv[1], r=90, col=2, y=ground(*Cv) - 0.35)      # the mouth looks east, up the trail
@@ -1624,7 +1635,9 @@ for ci_ in range(-14, 15):
         put("CityBlock", bx_, bz_, col=1, y=c_y + 0.05)
         if (ci_, cj_) in CITY_MARKET_BLOCKS + CITY_ARENA + (CITY_HALL, CITY_HORSE_BLOCK) or (ci_, cj_) in LANDMARK_BLOCKS:   # market, horse market (B409), more places (B510), landmarks
             continue
-        if dc < 260 or (ci_ in (1, 2) and cj_ in (0, 1)):
+        if math.hypot(ci_ - OLD_TOWN[0], cj_ - OLD_TOWN[1]) < 1.6:      # Old Town: a full row of low old buildings
+            picks = [(sx * 15.0, sz * 15.0, LOW) for sx in (-1, 1) for sz in (-1, 1)]
+        elif dc < 260 or (ci_ in (1, 2) and cj_ in (0, 1)):
             picks = [(0.0, 0.0, TALL)] if rng_c.random() < 0.7 else [(-15.0, -15.0, MID), (15.0, 15.0, TALL)]
         elif dc < 620:
             picks = [(sx * 15.0, sz * 15.0, MID if rng_c.random() < 0.65 else LOW)
@@ -1659,10 +1672,16 @@ for k_ in range(4):
 put("Grandstand", Ca[0], Ca[1] - 40, r=0, col=2, y=c_y + 0.05)
 put("Grandstand", Ca[0], Ca[1] + 40, r=180, col=2, y=c_y + 0.05)
 put("JudgeBox", Ca[0] + 46, Ca[1], r=-90, col=2, y=c_y + 0.05)
+LM_DOOR = {r_["m"]: r_["door"][1] for r_ in json.load(open(os.path.join(OUT, "landmarks.json")))["landmarks"]} \
+    if os.path.exists(os.path.join(OUT, "landmarks.json")) else {}
+landmark_doors = []                                    # entrances for the people thread (props.json "landmarks")
 for model_, name_, (li_, lj_), n_ in LANDMARKS:
     lx_, lz_ = city_block_xz(li_ + (n_ - 1) / 2, lj_ + (n_ - 1) / 2)
     face_ = 180.0 if lj_ > 0 else 0.0                      # fronts look back toward downtown
     put(model_, lx_, lz_, r=face_, col=2, y=c_y + 0.2)
+    dx_, dz_ = local((lx_, lz_), face_, 0.0, LM_DOOR.get(model_, 26.0 * n_))
+    landmark_doors.append({"name": name_, "model": model_, "x": round(float(lx_), 2), "z": round(float(lz_), 2),
+                           "doorX": round(float(dx_), 2), "doorZ": round(float(dz_), 2), "face": face_, "blocks": n_})
     if model_ in ("LmEquestrian",):                       # the outdoor ring is fenced
         ox_, oz_ = local((lx_, lz_), face_, -18.0, 24.0)
         cs_ = [local((ox_, oz_), face_, u_, v_) for u_, v_ in ((-32, -22), (32, -22), (32, 22), (-32, 22))]
@@ -1675,8 +1694,8 @@ for model_, name_, (li_, lj_), n_ in LANDMARKS:
 put("LmBandshell", Cp[0], Cp[1] + 52.0, r=180.0, col=2, y=c_y + 0.05)
 CITY_LANDMARKS = [("Central Park", Cp), ("City Hall", Ch), ("City Arena", Ca), ("Downtown", (P["city"][0] + 37.0, P["city"][1] + 37.0)),
                   ("Old Town", city_block_xz(*OLD_TOWN))]
-CITY_LANDMARKS += [(name_, city_block_xz(li_ + (n_ - 1) / 2, lj_ + (n_ - 1) / 2)) for _m, name_, (li_, lj_), n_ in LANDMARKS]
-CITY_LANDMARKS += [("Bandshell", (Cp[0], Cp[1] + 52.0))]
+_lm_at = [(name_, city_block_xz(li_ + (n_ - 1) / 2, lj_ + (n_ - 1) / 2)) for _m, name_, (li_, lj_), n_ in LANDMARKS]
+CITY_LANDMARKS += _lm_at[:25] + [("Bandshell", (Cp[0], Cp[1] + 52.0))] + _lm_at[25:]   # saved found-bits keep their order
 # Main Street (B519; was a market square with stores facing four ways, B409/B510): the city's stores stand side by
 # side along one street a block south-west of the center, facing each other across it like a real shopping street,
 # with sidewalks, lamps and benches, and city buildings behind them. The Grand Hotel closes the street's east end and
@@ -1777,7 +1796,7 @@ for k_ in range(6):
 for ox_ in (-15.0, 15.0):
     put(MID[int(rng_c.integers(0, 3))], Ct[0] + ox_, Ct[1] - 2 * CELL - 16.0, r=180.0, col=1, y=c_y + 0.2)
 P["city_hotel"] = [float(Ho[0]), float(Ho[1])]
-signpost(2452.0, 2330.0, [("City Market", Mk, (2591.0, 2343.0)), ("Gem Mine", P["mine"], (2443, 2150))])
+signpost(3052.0, 2930.0, [("City Market", Mk, (3191.0, 2943.0)), ("Gem Mine", P["mine"], (3043, 2750))])
 P["city_horse_yard"] = [float(Hm[0]), float(Hm[1] + 18)]
 # City places on the map once found, so they can be traveled to (B513); appended so earlier found-bits keep their index
 map_places += [{"name": "City Market", "x": P["city_market"][0], "z": P["city_market"][1], "hidden": False},
@@ -1876,6 +1895,7 @@ road_flat = [{"flat": [float(v) for pt in rd["pts"] for v in pt]} for rd in ROAD
             [{"flat": [float(v) for pt in ln for v in pt]} for ln in LANES]
 json.dump({"props": props, "signs": sign_texts, "shops": shop_doors, "people": people, "zones": zones, "roads": road_flat,
            "portals": portals, "sea": sea, "inns": inns, "markers": markers, "mapPlaces": map_places, "half": float(HALF),
+           "landmarks": landmark_doors,
            "lanes": [{"flat": [float(v) for pt in ln for v in pt]} for ln in LANES]}, open(os.path.join(OUT, "props.json"), "w"))
 print("props", len(props), "signs", len(sign_texts))
 
