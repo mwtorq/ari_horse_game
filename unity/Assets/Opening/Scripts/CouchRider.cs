@@ -163,57 +163,50 @@ namespace Opening
             }
         }
 
-        /// <summary>The holding hand: knuckles behind the phone near its own edge, the hand running diagonally up
-        /// across the back, each finger laid on the case and wrapped round the far edge (it never reaches the
-        /// glass), the thumb tip on the glass by the near edge.</summary>
+        // The grip, from how people hold a phone in one hand to read it (a relaxed power grip on a 7-8 cm wide
+        // object): the back of the phone lies on the palm, the knuckle joints sit behind it, and each finger bends
+        // at all three joints to curl round the far edge, the little finger lowest and most bent. Degrees per
+        // finger, index to little. Human limits: knuckle 0-90, middle joint 0-110, end joint 0-80.
+        static readonly float[] GripMcp = { 14f, 18f, 24f, 34f };
+        static readonly float[] GripPip = { 70f, 78f, 82f, 86f };
+        static readonly float[] GripDip = { 26f, 30f, 32f, 36f };
+        static readonly float[] GripSpread = { 7f, 1f, -5f, -12f };     // toward the index (+) or little finger (-)
+        const float HalfHeight = 0.078f;                               // half height of the case
+        Quaternion[] fingerRest;
+        bool restTaken;
+
+        /// <summary>The holding hand: the phone on the palm, fingers curled round the far edge, the thumb relaxed
+        /// by the near edge. The hand is placed by a small search so no finger, knuckle or palm point enters the
+        /// case and the finger pads rest on it.</summary>
         void HoldOne(Transform arm, Transform fore, Transform hand, Transform mid, Transform[][] fingers, Transform[] thumb,
                      bool isRight, Vector3 side, Vector3 pu, Vector3 pf, float hw, float half, Vector3 elbow)
         {
-            const float pad = 0.012f;                                      // finger half-thickness, plus 3 mm so the pads clear the case
             Vector3 c = phone.position;
-            Vector3 along = (-side * 0.8f + pu * 0.6f).normalized;        // wrist low and outside, knuckles up and in
+            Vector3 along = (-side * 0.9f + pu * 0.44f).normalized;        // hand runs across the back, a little up
+            Vector3 p2i = Vector3.Cross(pf, along);                         // little finger to index: palm toward the phone
             float palm = mid != null ? Mathf.Clamp((mid.position - hand.position).magnitude, 0.06f, 0.12f) : 0.09f;
-            Vector3 knuckles = c + side * (hw - 0.008f) - pu * 0.028f - pf * (half + pad + 0.006f);
-            Vector3 wrist = knuckles - along * palm - pf * 0.018f;
-            Limb(arm, fore, hand, wrist, elbow);
-            Orient(hand, mid, fingers, along, pu);
+            float prox = 0.042f;
+            if (fingers != null && fingers[1] != null && fingers[1][0] != null && fingers[1][1] != null)
+                prox = Mathf.Clamp((fingers[1][1].position - fingers[1][0].position).magnitude, 0.03f, 0.06f);
+            // Middle knuckle behind the phone, so its middle joint lands at the far edge; low on the phone.
+            Vector3 knuckle0 = c - side * (hw - 0.85f * prox) - pu * 0.03f - pf * (half + 0.011f);
+            Vector3 best = Vector3.zero;
+            float bestScore = float.MaxValue;
+            restTaken = false;                                              // read the clip's finger pose this frame
             if (fingers != null)
-            {
-                Vector3 backAt = c - pf * (half + pad);
-                for (int i = 0; i < fingers.Length; i++)
-                {
-                    var ch = fingers[i];
-                    if (ch == null || ch[0] == null || ch[1] == null) continue;
-                    Vector3 k = ch[0].position;
-                    Vector3 kOn = k + pf * Vector3.Dot(backAt - k, pf);
-                    // Close to the hand's own line, fanned a little (index highest).
-                    Vector3 dir = Vector3.ProjectOnPlane(along + pu * (0.07f - 0.045f * i), pf).normalized;
-                    float l0 = (ch[1].position - ch[0].position).magnitude;
-                    float l1 = ch[2] != null ? (ch[2].position - ch[1].position).magnitude : l0 * 0.6f;
-                    float l2 = l1 * 0.85f;
-                    float h2 = (k - kOn).sqrMagnitude;
-                    Vector3 p1 = kOn + dir * Mathf.Sqrt(Mathf.Max(0f, l0 * l0 - h2));
-                    // Along the back to the far edge, then round it onto the edge's side.
-                    Vector3 far = -side;
-                    float toEdge = Vector3.Dot(dir, far);
-                    float t = toEdge > 0.05f ? Mathf.Max(0f, (hw - Vector3.Dot(p1 - c, far)) / toEdge) : 1f;
-                    Vector3 e = p1 + dir * t;
-                    Vector3 w = e + far * pad + pf * (pad + half);
-                    Vector3 p2 = Along(p1, e, w, l1);
-                    Vector3 p3 = Along(p1, e, w, l1 + l2);
-                    // Nothing of a finger may sit inside the phone: any point over the case is kept on the back.
-                    p1 = KeepBehind(p1, side, pu, pf, hw, half, pad);
-                    p2 = KeepBehind(p2, side, pu, pf, hw, half, pad);
-                    p3 = KeepBehind(p3, side, pu, pf, hw, half, pad + 0.002f);
-                    Aim(ch[0], ch[1].position, p1);
-                    if (ch[2] != null) { Aim(ch[1], ch[2].position, p2); Aim(ch[2], ch[2].position + (ch[2].position - ch[1].position), p3); }
-                    else Aim(ch[1], ch[1].position + (ch[1].position - ch[0].position), p2);
-                }
-            }
+                for (int ix = -3; ix <= 3; ix++)
+                    for (int iz = -1; iz <= 4; iz++)
+                    {
+                        Vector3 off = side * (ix * 0.004f) - pf * (iz * 0.003f);
+                        PlaceHand(arm, fore, hand, mid, fingers, knuckle0 + off, along, p2i, palm, pf, elbow);
+                        float sc = GripScore(hand, fingers, pu, pf, hw, half);
+                        if (sc < bestScore) { bestScore = sc; best = off; }
+                    }
+            PlaceHand(arm, fore, hand, mid, fingers, knuckle0 + best, along, p2i, palm, pf, elbow);
             if (thumb != null)
             {
-                // Just inside the near edge, low on the screen: the thumb rests along the edge, not across the picture.
-                Vector3 tip = c + side * (hw - 0.008f) - pu * 0.03f + pf * (half + 0.006f);
+                // Relaxed: the thumb lies along the near edge, its tip just over the bezel, low on the phone.
+                Vector3 tip = c + side * (hw - 0.002f) - pu * 0.035f + pf * (half + 0.007f);
                 for (int it = 0; it < 4; it++)
                     for (int j = thumb.Length - 1; j >= 0; j--)
                     {
@@ -225,7 +218,93 @@ namespace Opening
                         jt.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(from, to), 0.7f) * jt.rotation;
                     }
             }
-            if (logHands > 0) LogHand(isRight ? "R" : "L", hand, fingers, thumb, pu, pf, half);
+            if (logHands > 0)
+            {
+                Debug.Log($"[Opening] grip: offset {best.ToString("F3")}, score {bestScore:F4}, index up {Vector3.Dot(p2i, pu):F2}");
+                LogHand(isRight ? "R" : "L", hand, fingers, thumb, pu, pf, half);
+            }
+        }
+
+        /// <summary>Arm reaches so the middle knuckle sits at `knuckle`, hand along `along` with the palm toward
+        /// the phone, then every finger takes the grip angles.</summary>
+        void PlaceHand(Transform arm, Transform fore, Transform hand, Transform mid, Transform[][] fingers, Vector3 knuckle,
+                       Vector3 along, Vector3 p2i, float palm, Vector3 pf, Vector3 elbow)
+        {
+            if (fingers != null)
+            {
+                // Start every try from the clip's finger pose, so nothing builds up from try to try.
+                if (fingerRest == null) { fingerRest = new Quaternion[fingers.Length * 3]; }
+                for (int i = 0; i < fingers.Length; i++)
+                    for (int k = 0; k < 3; k++)
+                    {
+                        var b = fingers[i] != null && k < fingers[i].Length ? fingers[i][k] : null;
+                        if (b == null) continue;
+                        if (!restTaken) fingerRest[i * 3 + k] = b.localRotation; else b.localRotation = fingerRest[i * 3 + k];
+                    }
+                restTaken = true;
+            }
+            Limb(arm, fore, hand, knuckle - along * palm, elbow);
+            Orient(hand, mid, fingers, along, p2i);
+            if (fingers == null) return;
+            Vector3 spreadAxis = Vector3.Cross(along, p2i);                // turns `along` toward the index
+            for (int i = 0; i < fingers.Length && i < 4; i++)
+            {
+                var ch = fingers[i];
+                if (ch == null || ch[0] == null || ch[1] == null) continue;
+                Vector3 d0 = Quaternion.AngleAxis(GripSpread[i], spreadAxis) * along;
+                Vector3 flex = Vector3.Cross(d0, pf);                       // turns the finger toward the palm side
+                if (flex.sqrMagnitude < 1e-8f) continue;
+                flex.Normalize();
+                // The end bone's own axis, read before anything moves (rigs keep one axis down each bone).
+                Vector3 endAxis = ch[2] != null
+                    ? Quaternion.Inverse(ch[1].rotation) * (ch[2].position - ch[1].position).normalized : Vector3.zero;
+                AimDir(ch[0], ch[1].position, Quaternion.AngleAxis(GripMcp[i], flex) * d0);
+                if (ch[2] == null) continue;
+                AimDir(ch[1], ch[2].position, Quaternion.AngleAxis(GripMcp[i] + GripPip[i], flex) * d0);
+                Vector3 endNow = ch[2].position + ch[2].rotation * endAxis * 0.02f;
+                AimDir(ch[2], endNow, Quaternion.AngleAxis(GripMcp[i] + GripPip[i] + GripDip[i], flex) * d0);
+            }
+        }
+
+        static void AimDir(Transform joint, Vector3 childNow, Vector3 dir)
+        {
+            Vector3 from = childNow - joint.position;
+            if (from.sqrMagnitude < 1e-10f || dir.sqrMagnitude < 1e-10f) return;
+            joint.rotation = Quaternion.FromToRotation(from, dir) * joint.rotation;
+        }
+
+        /// <summary>Signed distance from p to the phone's case (a box), in metres.</summary>
+        float CaseDistance(Vector3 p, Vector3 pu, Vector3 pf, float hw, float half)
+        {
+            Vector3 d = p - phone.position;
+            Vector3 q = new Vector3(Mathf.Abs(Vector3.Dot(d, phone.right)) - hw, Mathf.Abs(Vector3.Dot(d, pu)) - HalfHeight,
+                                    Mathf.Abs(Vector3.Dot(d, pf)) - half);
+            Vector3 o = Vector3.Max(q, Vector3.zero);
+            return o.magnitude + Mathf.Min(Mathf.Max(q.x, Mathf.Max(q.y, q.z)), 0f);
+        }
+
+        /// <summary>Lower is better: any finger, knuckle or palm point inside the case costs a lot; finger pads
+        /// and the palm off the case cost a little (they should rest on it).</summary>
+        float GripScore(Transform hand, Transform[][] fingers, Vector3 pu, Vector3 pf, float hw, float half)
+        {
+            float pen = 0f, gap = 0f;
+            foreach (var ch in fingers)
+            {
+                if (ch == null || ch[0] == null || ch[1] == null) continue;
+                Vector3 j0 = ch[0].position, j1 = ch[1].position, j2 = ch[2] != null ? ch[2].position : j1;
+                Vector3 tip = j2 + (j2 - j1).normalized * (j2 - j1).magnitude * 0.8f;
+                for (int k = 0; k <= 3; k++)
+                {
+                    float t = k / 3f;
+                    pen += Mathf.Max(0f, 0.0085f - CaseDistance(Vector3.Lerp(j0, j1, t), pu, pf, hw, half));
+                    pen += Mathf.Max(0f, 0.0078f - CaseDistance(Vector3.Lerp(j1, j2, t), pu, pf, hw, half));
+                    pen += Mathf.Max(0f, 0.0070f - CaseDistance(Vector3.Lerp(j2, tip, t), pu, pf, hw, half));
+                    pen += Mathf.Max(0f, 0.0120f - CaseDistance(Vector3.Lerp(hand.position, j0, t), pu, pf, hw, half));
+                }
+                gap += Mathf.Abs(CaseDistance(tip, pu, pf, hw, half) - 0.007f);
+                gap += Mathf.Abs(CaseDistance(j0, pu, pf, hw, half) - 0.012f) * 0.5f;
+            }
+            return pen * 40f + gap;
         }
 
         /// <summary>A point over the phone's footprint is moved back to `pad` behind its back face.</summary>
