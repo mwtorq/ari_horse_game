@@ -294,11 +294,15 @@ jobs:
             if [ -s commits.tsv ]; then
               echo "## Pull requests merged since the last build${prev_run:+ (run $prev_run)}"
               echo
-              prs="$(cut -f3 commits.tsv | grep -oE '^Merge pull request #[0-9]+' | grep -oE '[0-9]+$' | sort -n -u || true)"
+              # Merge commits are titled "Merge pull request #N ..." or, with the repository's merge title set
+              # to the pull request title, "PR title (#N)".
+              prs="$(awk -F'\t' '$2 != "1" { print $3 }' commits.tsv | grep -oE '^Merge pull request #[0-9]+|\(#[0-9]+\)$' | grep -oE '[0-9]+' | sort -n -u || true)"
+              : > build-title.txt
               if [ -n "$prs" ]; then
                 for n in $prs; do
                   t="$(gh api "repos/$GH_REPO/pulls/$n" --jq .title 2>/dev/null || true)"
                   printf -- '- #%s %s\n' "$n" "${t% \[skip ci\]}"
+                  printf '#%s %s; ' "$n" "${t% \[skip ci\]}" >> build-title.txt
                 done
               else
                 echo "- None"
@@ -336,6 +340,9 @@ jobs:
         run: |
           if [ "$SRC_REF" = "ongoing" ]; then tag=unity-dev-latest; title="Unity dev build (latest, ongoing)"; elif [ "$SRC_REF" = "claude/project-thread-1uj8tj" ]; then tag=unity-dev-world; title="Unity dev build (world map preview)"; else tag=unity-dev-preview; title="Unity dev build (branch preview)"; fi
           cp "$IPA" AHorseChapter-dev-unsigned.ipa
+          # The title says what is inside (user rule, Dec 22, 2026): the pull requests since the last build.
+          inside="$(head -c 180 build-title.txt 2>/dev/null | sed 's/; *$//' || true)"
+          title="$title, run $GITHUB_RUN_ID${inside:+: $inside}"
           notes="Unsigned SideStore dev build from CI. Not a release. Run $GITHUB_RUN_ID (https://github.com/$GH_REPO/actions/runs/$GITHUB_RUN_ID), branch $SRC_REF, commit $SRC_SHA, built $(date -u +%Y-%m-%dT%H:%MZ)."
           # The first line above must keep "Run <id>" and "commit <sha>": the next build reads them.
           if [ -s release-notes.md ]; then notes="$notes"$'\n\n'"$(tail -n +2 release-notes.md | head -c 100000)"; fi
