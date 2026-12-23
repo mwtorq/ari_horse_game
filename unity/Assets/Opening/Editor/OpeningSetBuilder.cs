@@ -62,6 +62,22 @@ namespace Opening.EditorTools
 
             var mats = new Dictionary<string, Material>();
             foreach (var s in file.materials) mats[s.name] = CreateMaterial(s);
+            // The hanging frame came with the store's sample card ("Ray Homes", grey) as its picture: hang a print
+            // of the city view instead, cropped to its square.
+            if (mats.TryGetValue("PH_hanging_picture_frame_01_artwork", out var art))
+            {
+                var city = Tex("Apt_CityView_col.jpg");
+                if (city != null)
+                {
+                    float sq = city.height / (float)city.width;
+                    art.SetTexture("_BaseMap", city);
+                    art.SetTextureScale("_BaseMap", new Vector2(sq * 0.8f, 0.8f));
+                    art.SetTextureOffset("_BaseMap", new Vector2(0.5f - sq * 0.4f, 0.12f));
+                    art.SetTexture("_MetallicGlossMap", null);
+                    art.DisableKeyword("_METALLICSPECGLOSSMAP");
+                    EditorUtility.SetDirty(art);
+                }
+            }
 
             var rootGo = new GameObject("ApartmentSet");
             var set = rootGo.AddComponent<ApartmentSet>();
