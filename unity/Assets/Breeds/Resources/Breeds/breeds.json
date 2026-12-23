@@ -1593,14 +1593,14 @@
           "source": "",
           "texture": "Ranch/Art/Textures/horse_coat_buckskin.jpg",
           "tint": [
-            1.12,
-            1.04,
-            0.92
+            0.96,
+            0.86,
+            0.74
           ],
           "hair": [
-            0.9,
-            0.86,
-            0.78
+            0.92,
+            0.88,
+            0.8
           ]
         }
       ],
