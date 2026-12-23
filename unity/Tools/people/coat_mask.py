@@ -3,6 +3,7 @@ texture into 3D positions and paint the coat's tailoring as masks for make_wardr
   coat_open:    the V opening of the lapels at the chest (the shirt shows there)
   coat_lines:   the lapel edges and the front closure below them (sewn edges)
   coat_buttons: two buttons on the closure
+  coat_lapel:   the face of the lapels (they roll toward the light)
 
   python3 coat_mask.py <dump.pkl>
 """
@@ -49,13 +50,15 @@ for tag, tris in d.items():
     v = 0.012 + 0.05 * u                                 # half width of the V opening at this height
     inV = front & (z > zb) & (z < top + 0.03)
     opening = inV & (np.abs(x) < v)
-    edge = inV & (np.abs(np.abs(x) - v) < 0.0035)
-    lapel_out = inV & (np.abs(np.abs(x) - (v + 0.045 * (0.4 + 0.6 * u))) < 0.003) & (z > zb + 0.06)
+    edge = inV & (np.abs(np.abs(x) - v) < 0.0045)
+    lapel_out = inV & (np.abs(np.abs(x) - (v + 0.045 * (0.4 + 0.6 * u))) < 0.004) & (z > zb + 0.06)
+    lapel = inV & (np.abs(x) > v) & (np.abs(x) < v + 0.045 * (0.4 + 0.6 * u)) & (z > zb + 0.02)
     closure = front & (z <= zb) & (np.abs(x - 0.006) < 0.003)
     buttons = np.zeros_like(z, bool)
     for bz in (zb - 0.05, zb - 0.13):
-        buttons |= front & ((x - 0.006) ** 2 + (z - bz) ** 2 < 0.0085 ** 2)
+        buttons |= front & ((x - 0.006) ** 2 + (z - bz) ** 2 < 0.0095 ** 2)
     save(opening.astype(np.float32), f'coat_open_{tag}.png', 1.2)
     save((edge | lapel_out | closure).astype(np.float32), f'coat_lines_{tag}.png', 0.8)
     save(buttons.astype(np.float32), f'coat_buttons_{tag}.png', 0.8)
+    save(lapel.astype(np.float32), f'coat_lapel_{tag}.png', 1.5)
     print('RESULT', tag, int(opening.sum()), int(edge.sum()), int(buttons.sum()))
