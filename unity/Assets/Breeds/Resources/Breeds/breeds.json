@@ -14,7 +14,7 @@
    "edits": [
     {
      "bone": "neck_base",
-     "pitch": -18,
+     "pitch": -24,
      "scale": 1.0
     },
     {
@@ -24,18 +24,18 @@
     },
     {
      "bone": "head",
-     "pitch": 16,
+     "pitch": 20,
      "scale": 1.0
     },
     {
      "bone": "tail",
-     "pitch": 24,
+     "pitch": 32,
      "scale": 1.0
     },
     {
      "bone": "BN_Hair_0",
      "pitch": 0.0,
-     "scale": 1.15
+     "scale": 1.4
     }
    ],
    "coats": [
@@ -128,7 +128,7 @@
    "about": "Arabian: small, fine and hardy, with a high-carried tail. One of the oldest breeds.",
    "model": "PaintHorse",
    "price": 2600,
-   "size": 0.92,
+   "size": 0.9,
    "legLength": 0.98,
    "wide": 1.02,
    "deep": 1.04,
@@ -147,13 +147,13 @@
     },
     {
      "bone": "tail",
-     "pitch": 30,
+     "pitch": 40,
      "scale": 1.0
     },
     {
      "bone": "BN_Hair_0",
      "pitch": 0.0,
-     "scale": 1.05
+     "scale": 1.35
     }
    ],
    "coats": [
@@ -228,8 +228,8 @@
    "about": "Thoroughbred: long-legged and fast, bred for racing and jumping.",
    "model": "PaintHorse",
    "price": 2800,
-   "size": 1.06,
-   "legLength": 1.06,
+   "size": 1.1,
+   "legLength": 1.1,
    "wide": 1.0,
    "deep": 1.05,
    "neck": 1.0,
@@ -248,7 +248,7 @@
     {
      "bone": "BN_Hair_0",
      "pitch": 0.0,
-     "scale": 0.85
+     "scale": 1.1
     }
    ],
    "coats": [
@@ -329,11 +329,11 @@
    "about": "Morgan: compact and strong, with a proud arched neck. An all-round American breed.",
    "model": "PaintHorse",
    "price": 1800,
-   "size": 0.95,
+   "size": 0.92,
    "legLength": 0.95,
-   "wide": 1.14,
-   "deep": 1.16,
-   "neck": 1.16,
+   "wide": 1.2,
+   "deep": 1.2,
+   "neck": 1.2,
    "legs": 1.08,
    "edits": [
     {
@@ -348,13 +348,13 @@
     },
     {
      "bone": "tail",
-     "pitch": -8,
+     "pitch": 8.0,
      "scale": 1.0
     },
     {
      "bone": "BN_Hair_0",
      "pitch": 0.0,
-     "scale": 1.25
+     "scale": 1.5
     }
    ],
    "coats": [
@@ -865,8 +865,8 @@
    "about": "Akhal-Teke: lean desert horse with a metallic sheen; fast, tough and loyal to one rider.",
    "model": "PaintHorse",
    "price": 2500,
-   "size": 1.0,
-   "legLength": 1.06,
+   "size": 1.02,
+   "legLength": 1.1,
    "wide": 1.0,
    "deep": 1.0,
    "neck": 1.0,
@@ -874,7 +874,7 @@
    "edits": [
     {
      "bone": "neck_base",
-     "pitch": -14,
+     "pitch": -20,
      "scale": 1.0
     },
     {
@@ -885,7 +885,7 @@
     {
      "bone": "BN_Hair_0",
      "pitch": 0.0,
-     "scale": 0.6
+     "scale": 0.85
     }
    ],
    "coats": [
@@ -894,9 +894,9 @@
      "source": "horse_coat_palomino.jpg",
      "texture": "Ranch/Art/Textures/horse_coat_palomino.jpg",
      "tint": [
-      1.0,
-      0.95,
-      0.82
+      1.06,
+      0.98,
+      0.8
      ],
      "hair": [
       0.9,

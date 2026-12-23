@@ -406,6 +406,7 @@ namespace Vehicles
                 note = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter };
             }
             btn.fontSize = Mathf.Max(15, (int)(Ranch.RanchHud.FontBase / 30f));
+            if (Opening.OpeningStory.Running) return;       // only Skip shows during the opening
             var r = ButtonRect();
             if (Driving)
             {
