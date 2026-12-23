@@ -133,6 +133,19 @@ namespace Economy
             diego.AddRange(Pick("Gary", "tack_halter", "tack_bridle_western"));
             diego.Add(D("dish_chili", "Bowl of chili", "hot, with beans", 14, 270));
             Lists["Diego"] = diego.ToArray();
+            // More city shops (world thread PR 236). Dishes are eaten at the counter, as at Leo's.
+            Lists["Bea"] = new[] { D("dish_pie", "Slice of apple pie", "still warm", 10, 180), D("dish_pancakes", "Stack of pancakes", "three pancakes with butter and syrup", 12, 240), D("dish_cocoa", "Hot cocoa", "with whipped cream", 8, 120) };
+            Lists["Cal"] = new[] { D("dish_cocoa", "Hot cocoa", "with whipped cream", 8, 120), D("dish_pancakes", "Breakfast pancakes", "with a side of fruit", 12, 240), D("dish_burger", "Club burger", "with fries", 15, 300) };
+            var gus = new List<Entry>(Pick("Mary", "apple", "lemonade", "snack", "carrot", "sugar"));
+            gus.Add(D("dish_chili", "Cup of chili", "from the deli counter", 14, 270));
+            Lists["Gus"] = gus.ToArray();
+            Lists["Vera"] = Pick("Mary", "electrolytes", "springwater", "calmtea", "sweetfeed", "goldenoats", "tonic");
+            Lists["Finn"] = Pick("Gary", "brush", "tack_halter", "tack_martingale", "tack_pads");
+            var jade = new List<Entry>(Pick("Gary", "set_champion"));      // gem pieces; Jade also buys crystals and shells
+            jade.AddRange(Pick("Mark", "gempick"));
+            jade.AddRange(Pick("Mary", "goldenoats", "tonic"));
+            Lists["Jade"] = jade.ToArray();
+            Lists["Gwen"] = new Entry[0];      // buys seashells and wildflowers; nothing to sell yet
         }
 
         static string Owner(string shop) { int i = shop.IndexOf('\''); return i > 0 ? shop.Substring(0, i) : shop; }

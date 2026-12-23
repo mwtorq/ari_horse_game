@@ -26,16 +26,16 @@ namespace Economy
         public static readonly Item[] All =
         {
             // Grown on the ranch (Backlog.Garden, B247) and cut by the mower (Backlog.Mowing, B245).
-            new Item { id = "lettuce", name = "head of lettuce", plural = "heads of lettuce", section = Section.Crops, sell = 5, buyers = new[] { "Frank", "Mary" }, about = "From your garden." },
+            new Item { id = "lettuce", name = "head of lettuce", plural = "heads of lettuce", section = Section.Crops, sell = 5, buyers = new[] { "Frank", "Mary", "Gus" }, about = "From your garden." },
             new Item { id = "cut_grass", name = "bundle of cut grass", plural = "bundles of cut grass", section = Section.Crops, sell = 4, buyers = new[] { "Mark" }, about = "Clippings from the mower." },
             // Found in the world (Economy.Gathering).
             new Item { id = "wood", name = "armful of firewood", plural = "armfuls of firewood", section = Section.Found, sell = 6, buyers = new[] { "Mark" }, about = "Dry branches from the forest floor." },
-            new Item { id = "herb", name = "bunch of wild herbs", plural = "bunches of wild herbs", section = Section.Found, sell = 9, buyers = new[] { "Frank", "Mary" }, about = "Picked in the forest and meadows." },
-            new Item { id = "mushroom", name = "basket of mushrooms", plural = "baskets of mushrooms", section = Section.Found, sell = 8, buyers = new[] { "Mary" }, about = "Field mushrooms from the forests." },
-            new Item { id = "shell", name = "seashell", plural = "seashells", section = Section.Found, sell = 7, buyers = new[] { "Gary", "Ray" }, about = "From the beach." },
-            new Item { id = "crystal", name = "crystal", plural = "crystals", section = Section.Found, sell = 25, buyers = new[] { "Mark", "Gary" }, about = "Chipped from the cave and the gem mine." },
+            new Item { id = "herb", name = "bunch of wild herbs", plural = "bunches of wild herbs", section = Section.Found, sell = 9, buyers = new[] { "Frank", "Mary", "Vera" }, about = "Picked in the forest and meadows." },
+            new Item { id = "mushroom", name = "basket of mushrooms", plural = "baskets of mushrooms", section = Section.Found, sell = 8, buyers = new[] { "Mary", "Gus" }, about = "Field mushrooms from the forests." },
+            new Item { id = "shell", name = "seashell", plural = "seashells", section = Section.Found, sell = 7, buyers = new[] { "Gary", "Ray", "Gwen", "Jade" }, about = "From the beach." },
+            new Item { id = "crystal", name = "crystal", plural = "crystals", section = Section.Found, sell = 25, buyers = new[] { "Mark", "Gary", "Jade" }, about = "Chipped from the cave and the gem mine." },
             new Item { id = "stone", name = "field stone", plural = "field stones", section = Section.Found, sell = 3, buyers = new[] { "Mark" }, about = "From meadows and roadsides." },
-            new Item { id = "flower", name = "bunch of wildflowers", plural = "bunches of wildflowers", section = Section.Found, sell = 6, buyers = new[] { "Frank", "Mary" }, about = "Picked in the meadows." },
+            new Item { id = "flower", name = "bunch of wildflowers", plural = "bunches of wildflowers", section = Section.Found, sell = 6, buyers = new[] { "Frank", "Mary", "Gwen" }, about = "Picked in the meadows." },
             new Item { id = "kelp", name = "strand of kelp", plural = "strands of kelp", section = Section.Found, sell = 3, buyers = new[] { "Mary" }, about = "From the sea city; mer-horses love it." },
             // Horse food.
             new Item { id = "treat", name = "horse treat", plural = "horse treats", section = Section.Horse, about = "Feed one to a horse." },
