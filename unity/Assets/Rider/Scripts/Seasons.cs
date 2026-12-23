@@ -107,6 +107,7 @@ namespace Rider
             class MatKeep { public Texture map; public Color color; }
             static readonly Dictionary<Material, MatKeep> mats = new Dictionary<Material, MatKeep>();
             static readonly Dictionary<TerrainLayer, Texture2D> layers = new Dictionary<TerrainLayer, Texture2D>();
+            static readonly Dictionary<TerrainLayer, float> bumps = new Dictionary<TerrainLayer, float>();
             static Texture autumnLeaves;
             /// <summary>The world's own autumn-leaf materials: in winter they take the snow-dusted winter leaves too.</summary>
             static readonly List<Material> autumn = new List<Material>();
@@ -173,7 +174,7 @@ namespace Rider
                     foreach (var l in td.terrainLayers)
                     {
                         if (l == null || GroundKey(l.name) == null) continue;
-                        if (!layers.ContainsKey(l)) layers[l] = l.diffuseTexture;
+                        if (!layers.ContainsKey(l)) { layers[l] = l.diffuseTexture; bumps[l] = l.normalScale; }
                         if (!ground.Contains(l)) ground.Add(l);
                     }
                 }
@@ -241,6 +242,8 @@ namespace Rider
                     if (s == Season.Fall || s == Season.Winter)
                         t = Resources.Load<Texture2D>("Seasons/" + GroundKey(l.name) + "_" + s.ToString().ToLowerInvariant());
                     l.diffuseTexture = t != null ? t : layers[l];
+                    // Snow lies smooth: the grass layers' bump maps shaded snowy hills flat gray (B436).
+                    if (bumps.TryGetValue(l, out var bump)) l.normalScale = s == Season.Winter && t != null ? bump * 0.25f : bump;
                 }
                 // Far ground is drawn from each tile's base map, which has to be baked again to match.
                 if (ground.Count > 0)
@@ -259,6 +262,9 @@ namespace Rider
                 }
                 foreach (var kv in layers)
                     if (kv.Key != null && kv.Value != null) kv.Key.diffuseTexture = kv.Value;
+                foreach (var kv in bumps)
+                    if (kv.Key != null) kv.Key.normalScale = kv.Value;
+                bumps.Clear();
                 if (layers.Count > 0)
                     foreach (var t in Terrain.activeTerrains)
                         if (t != null && t.terrainData != null) t.terrainData.SetBaseMapDirty();

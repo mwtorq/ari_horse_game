@@ -73,9 +73,9 @@ for s, (tgt, k, b) in TUFT.items():
         # Snow (B436): the grass stands half as tall, only dry stalk tips coming up out of the drifts (the top
         # of each tile is cut away), and the snow banks white around the base of each tuft.
         v = (np.arange(H) % th / th)[:, None]                      # 0 at a tile's top, 1 at its ground line
-        t[..., 3] *= np.clip((v - 0.42) / 0.08, 0, 1)
-        edge = 0.62 + 0.07 * np.sin(np.arange(W) / W * 2 * np.pi * 36)[None, :] + 0.04 * np.sin(np.arange(W) / W * 2 * np.pi * 91)[None, :]
-        w = np.clip((v - edge) / 0.06, 0, 1)[..., None]            # snow sits most of the way up each clump
+        t[..., 3] *= np.clip((v - 0.64) / 0.06, 0, 1)                # short stubble: a white wall of tall clumps showed at path edges
+        edge = 0.86 + 0.04 * np.sin(np.arange(W) / W * 2 * np.pi * 36)[None, :] + 0.04 * np.sin(np.arange(W) / W * 2 * np.pi * 91)[None, :]
+        w = np.clip((v - edge) / 0.06, 0, 1)[..., None]            # snow only round the base: the snow ground does the rest
         # (Tried snow at 65% strength to soften the white strip where tufts meet a dirt path: the fields then
         # read as tan grass again, run 51432126909. Full snow reads as a snowfield; the strip stays.)
         t[..., :3] = t[..., :3] * (1 - w) + SNOW * w
