@@ -50,7 +50,7 @@ namespace Market
         {
             int gone = 0;
             foreach (var h in FindObjectsByType<RanchHorse>(FindObjectsSortMode.None))
-                if (h != null && h.wild && HorseLedger.Sold(h.gameObject.name)) { h.gameObject.SetActive(false); gone++; }
+                if (h != null && HorseLedger.Sold(h.gameObject.name)) { h.gameObject.SetActive(false); gone++; }   // also a sold first horse (Dec 23)
             if (gone > 0) RanchHorse.Roster++;
         }
         void OnDestroy() { RanchPlayer.ExtraOver -= Over; IsOpen = false; }

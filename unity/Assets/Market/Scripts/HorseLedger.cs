@@ -50,9 +50,9 @@ namespace Market
         {
             if (h == null) return "";
             string n = h.gameObject.name;
-            bool sellable = n.StartsWith("Bought") || n.StartsWith("Foal") || (h.wild && n.StartsWith("Wild"));
-            if (!sellable) return "Stays with you";
-            if (owned <= 1) return "Your only horse";
+            // Any horse you own can be sold, your first horse too, but you always keep at least one (user, Dec 23).
+            if (MerHorsesGuard(h)) return "Lives in the sea";
+            if (owned <= 1) return "Keep one horse";
             if (player != null && player.Mount == h) return "Get off first";
             if (Breeding.InFoal(h)) return "In foal";
             if (Breeding.IsFoal(h) && Breeding.AgeDays(h) < Breeding.RideDays) return "Too young";
@@ -68,6 +68,8 @@ namespace Market
             int price = HorseMarket.Worth(h);
             string n = h.gameObject.name, who = h.Needs != null ? h.Needs.displayName : "The horse";
             RanchStore.SetInt(SoldKey(n), 1);
+            // The farm's Paint goes back to Rosa: she can sell it to you again.
+            if (n == "PaintHorse") RanchStore.SetInt(Creator.PlayerLook.OwnedKey, 0);
             RanchStore.SetInt("ranch_stall_" + n, 0);
             RanchWallet.Earn(price, 0);
             RanchStore.Flush();
@@ -79,6 +81,11 @@ namespace Market
             Debug.Log($"[Market] sold {n} for {price}");
             return char.ToUpperInvariant(who[0]) + who.Substring(1) + " is sold for " + price + " coins. Rosa found it a good home.";
         }
+
+        static bool MerHorsesGuard(RanchHorse h) => Backlog.MerHorses.IsMerHorse(h) && !h.Tamed;
+
+        /// <summary>Takes a sold mark off a horse that comes back to you (the Paint bought again from Rosa).</summary>
+        public static void Unsell(string objectName) => RanchStore.SetInt(SoldKey(objectName), 0);
 
         /// <summary>Coins paid for the horse; 0 for one that was caught, born here or given.</summary>
         public static int Paid(RanchHorse h) => h == null ? 0 : RanchStore.GetInt(PaidKey(h.gameObject.name), 0);

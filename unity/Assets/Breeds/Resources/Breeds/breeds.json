@@ -1169,11 +1169,11 @@
         {
           "name": "Chestnut",
           "source": "horse_coat_chestnut.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_chestnut.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_haflinger_chestnut.jpg",
           "tint": [
-            0.98,
-            0.9,
-            0.8
+            1,
+            1,
+            1
           ],
           "hair": [
             1.0,
@@ -1492,9 +1492,9 @@
           "source": "horse_coat_chestnut.jpg",
           "texture": "Breeds/Art/Textures/horse_coat_belgiandraft_sorrel.jpg",
           "tint": [
-            1.0,
-            0.9,
-            0.8
+            1,
+            1,
+            1
           ],
           "hair": [
             0.99,
@@ -1544,7 +1544,7 @@
         {
           "name": "Chestnut",
           "source": "",
-          "texture": "Ranch/Art/Textures/horse_coat_chestnut.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_suffolkpunch_chestnut.jpg",
           "tint": [
             1,
             1,
@@ -1653,7 +1653,7 @@
         {
           "name": "Chestnut",
           "source": "",
-          "texture": "Ranch/Art/Textures/horse_coat_chestnut.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_icelandic_chestnut.jpg",
           "tint": [
             1,
             1,
@@ -1789,11 +1789,11 @@
         {
           "name": "Sorrel",
           "source": "",
-          "texture": "Ranch/Art/Textures/horse_coat_chestnut.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_missourifoxtrotter_sorrel.jpg",
           "tint": [
-            0.9,
-            0.8,
-            0.72
+            1,
+            1,
+            1
           ],
           "hair": [
             0.99,
@@ -2305,11 +2305,11 @@
         {
           "name": "Chocolate",
           "source": "",
-          "texture": "Ranch/Art/Textures/horse_coat_chestnut.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_rockymountainhorse_chocolate.jpg",
           "tint": [
-            0.5,
-            0.36,
-            0.3
+            1,
+            1,
+            1
           ],
           "hair": [
             0.99,
