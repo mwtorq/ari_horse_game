@@ -39,13 +39,25 @@ namespace Breeds
 
         Vector3[] restScale;
         Quaternion[] written;
+        bool[] inherits;
 
         void Awake()
         {
             restScale = new Vector3[bones.Length];
             written = new Quaternion[bones.Length];
+            inherits = new bool[bones.Length];
             for (int i = 0; i < bones.Length; i++)
                 if (bones[i] != null) restScale[i] = bones[i].localScale;
+            // One edit can match a whole chain (BN_Hair_0 matches BN_Hair_00, 01 and 02, each the next one's
+            // parent). Scale only the top of each chain: the bones below already grow with it. Scaling each one
+            // stacked the scale three times down a mane strand and threw the mane out sideways (user, Dec 23).
+            for (int i = 0; i < bones.Length; i++)
+            {
+                if (bones[i] == null) continue;
+                float s = i < scale.Length ? scale[i] : 1f;
+                for (int j = 0; j < bones.Length && !inherits[i]; j++)
+                    if (j != i && bones[j] != null && (j < scale.Length ? scale[j] : 1f) == s && bones[i].IsChildOf(bones[j])) inherits[i] = true;
+            }
         }
 
         void LateUpdate()
@@ -57,7 +69,7 @@ namespace Breeds
                 var b = bones[i];
                 if (b == null) continue;
                 float s = i < scale.Length ? scale[i] : 1f;
-                if (s != 1f) b.localScale = restScale[i] * s;
+                if (s != 1f) b.localScale = inherits != null && i < inherits.Length && inherits[i] ? restScale[i] : restScale[i] * s;
                 float p = i < pitch.Length ? pitch[i] : 0f;
                 if (p == 0f) continue;
                 // The Animator rewrites the rotations of animated bones each frame. When it has not (the horse is

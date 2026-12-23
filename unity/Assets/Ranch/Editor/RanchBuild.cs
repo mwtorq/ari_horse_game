@@ -305,26 +305,49 @@ namespace Ranch.EditorTools
                 }
                 catch (Exception e) { Debug.LogWarning("[Ranch] breed pose failed: " + e.Message); }
                 Transform t = horse.transform;
+                // Light the side the camera sees: turn the horse so its right side faces the sun (a horse shot from
+                // its shaded side came out too dark to see: user, Dec 23). Turned back after its stills.
+                Quaternion keepTurn = t.rotation;
+                Vector3 toSun = Vector3.ProjectOnPlane(SunDir(), Vector3.up);
+                if (toSun.sqrMagnitude > 1e-4f)
+                    t.rotation = Quaternion.LookRotation(Quaternion.AngleAxis(-70f, Vector3.up) * toSun.normalized, Vector3.up);
+                // Ponies and minis fill the frame too: the camera comes closer to a small horse.
+                float dist = 5.4f * Mathf.Clamp(t.localScale.y, 0.6f, 1.3f);
                 int coats = horse.coatNames != null ? horse.coatNames.Length : 0;
                 for (int c = 0; c < Mathf.Max(1, coats); c++)
                 {
                     string coat = coats > 0 ? horse.coatNames[c] : "plain";
                     if (coats > 0) { horse.coatIndex = c; horse.ApplyCoat(); }
-                    cam.transform.position = t.position + t.right * 5.4f + Vector3.up * 1.4f + t.forward * 0.3f;
+                    cam.transform.position = t.position + t.right * dist + Vector3.up * (1.4f * dist / 5.4f) + t.forward * 0.3f;
                     cam.transform.LookAt(t.position + Vector3.up * 1.0f * t.localScale.y);
                     string file = ("breed-" + hb.breed + "-" + coat).ToLowerInvariant().Replace(" ", "");
                     Render(cam, Path.Combine(dir, file + ".png"), 800, 450);
                     if (c == 0)
                     {
                         // The mane falls on the horse's left: a second still from that side (B481).
-                        cam.transform.position = t.position - t.right * 5.4f + Vector3.up * 1.4f + t.forward * 0.3f;
+                        Quaternion rightLit = t.rotation;
+                        if (toSun.sqrMagnitude > 1e-4f)
+                            t.rotation = Quaternion.LookRotation(Quaternion.AngleAxis(70f, Vector3.up) * toSun.normalized, Vector3.up);
+                        cam.transform.position = t.position - t.right * dist + Vector3.up * (1.4f * dist / 5.4f) + t.forward * 0.3f;
                         cam.transform.LookAt(t.position + Vector3.up * 1.0f * t.localScale.y);
                         Render(cam, Path.Combine(dir, file + "-left.png"), 800, 450);
+                        t.rotation = rightLit;
                     }
                 }
+                t.rotation = keepTurn;
             }
             cam.transform.SetPositionAndRotation(keepPos, keepRot);
             cam.fieldOfView = keepFov;
+        }
+
+        /// <summary>Direction toward the sun: the brightest directional light (RenderSettings.sun first).</summary>
+        static Vector3 SunDir()
+        {
+            Light sun = RenderSettings.sun;
+            if (sun == null)
+                foreach (var l in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+                    if (l.type == LightType.Directional && l.enabled && (sun == null || l.intensity > sun.intensity)) sun = l;
+            return sun != null ? -sun.transform.forward : Vector3.zero;
         }
 
         static void HorseShots(string scenePath, string dir)

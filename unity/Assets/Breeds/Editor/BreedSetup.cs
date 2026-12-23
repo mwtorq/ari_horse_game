@@ -27,7 +27,13 @@ namespace Breeds.EditorTools
             new[] { "Mustang", "Appaloosa", "Saddlebred", "Knabstrupper", "Mustang" },
             new[] { "Quarter Horse", "Paint", "Arabian", "Haflinger", "Gypsy Vanner", "Thoroughbred", "Shetland pony" },
             new[] { "Friesian", "Clydesdale", "Morgan", "Percheron", "Andalusian", "Akhal-Teke" },
+            // Herds 4 and 5 (Dec 23): the breeds added from the user's breed chart. Slots 3 and 4 stay young.
+            new[] { "Shire", "Belgian Draft", "Suffolk Punch", "Mustang", "Paint", "Fjord", "Icelandic", "Tennessee Walking Horse", "Welsh pony", "Falabella" },
+            new[] { "Missouri Fox Trotter", "Hanoverian", "Dutch Warmblood", "Quarter Horse", "Morgan", "Lipizzaner", "Paso Fino", "Connemara", "Rocky Mountain Horse", "Standardbred" },
         };
+
+        /// <summary>How many horses each wild herd has (one per Herds row).</summary>
+        public static readonly int[] HerdSizes = { 5, 7, 6, 10, 10 };
 
         /// <summary>The breed for wild horse <paramref name="i"/> of herd <paramref name="k"/>; "" keeps the plain model (a Paint).</summary>
         public static string WildBreed(int k, int i) =>
@@ -228,6 +234,23 @@ namespace Breeds.EditorTools
             var spineHeads = Enumerable.Range(0, bones.Length).Where(i => bones[i] != null && bones[i].name.Contains(rig.body[0])).Select(i => Vector3.Dot(head[i], up)).ToArray();
             float spineUp = spineHeads.Length > 0 ? spineHeads.Average() : 0f;
 
+            // Rounded barrel (user, Dec 23: "most chests are too square"). Widening is strongest at mid-body height and
+            // eases off toward the back and the brisket; deepening is strongest on the centerline and eases off toward
+            // the sides. Pushing every point out by the same share made flat sides and a boxy chest.
+            Vector3 ahead = smr.transform.InverseTransformDirection(tilt.forward).normalized;
+            float lowBody = float.MaxValue, maxSide = 1e-4f, rearBody = float.MaxValue, frontBody = float.MinValue;
+            for (int v = 0; v < n; v++)
+            {
+                int b0 = weights[v].boneIndex0;
+                if (b0 < 0 || b0 >= bones.Length || cat[b0] != 1 || weights[v].weight0 < 0.5f) continue;
+                lowBody = Mathf.Min(lowBody, Vector3.Dot(verts[v], up));
+                maxSide = Mathf.Max(maxSide, Mathf.Abs(Vector3.Dot(verts[v], side)));
+                float along = Vector3.Dot(verts[v], ahead);
+                rearBody = Mathf.Min(rearBody, along); frontBody = Mathf.Max(frontBody, along);
+            }
+            float bodyLen = Mathf.Max(1e-4f, frontBody - rearBody);
+            if (lowBody == float.MaxValue || lowBody >= spineUp) lowBody = spineUp - 0.3f;
+            float midBody = 0.5f * (spineUp + lowBody), halfBody = Mathf.Max(1e-4f, 0.5f * (spineUp - lowBody));
             var dWide = new Vector3[n]; var dDeep = new Vector3[n]; var dNeck = new Vector3[n]; var dLegs = new Vector3[n];
             for (int v = 0; v < n; v++)
             {
@@ -244,8 +267,13 @@ namespace Breeds.EditorTools
                     switch (cat[bi])
                     {
                         case 1:
-                            dWide[v] += w * ShapeStep * Vector3.Dot(off, side) * side;
-                            dDeep[v] += w * ShapeStep * Mathf.Min(0f, Vector3.Dot(p, up) - spineUp) * up;
+                            float tz = Mathf.Clamp((Vector3.Dot(p, up) - midBody) / halfBody, -1f, 1f);
+                            float tx = Mathf.Clamp01(Mathf.Abs(Vector3.Dot(p, side)) / maxSide);
+                            dWide[v] += w * ShapeStep * (1f - 0.65f * tz * tz) * Vector3.Dot(off, side) * side;
+                            // ... and eases off toward the breast and the flank, so the chest curves into the belly.
+                            float ty = Mathf.Clamp01((Vector3.Dot(p, ahead) - rearBody) / bodyLen);
+                            float ends = 1f - 0.7f * Mathf.SmoothStep(0f, 1f, (ty - 0.6f) / 0.4f) - 0.4f * Mathf.SmoothStep(0f, 1f, (0.25f - ty) / 0.25f);
+                            dDeep[v] += w * ShapeStep * (1f - 0.55f * tx * tx) * ends * Mathf.Min(0f, Vector3.Dot(p, up) - spineUp) * up;
                             break;
                         case 2: dNeck[v] += w * ShapeStep * off; break;
                         case 3: dLegs[v] += w * ShapeStep * off; break;
@@ -290,7 +318,10 @@ namespace Breeds.EditorTools
                 foreach (var v in verts) { float h = Vector3.Dot(v, up); lo = Mathf.Min(lo, h); hi = Mathf.Max(hi, h); }
                 // Sizes below are for a horse 1.6 units tall, as in the Blender preview.
                 float k = (hi - lo) / 1.6f, f = b.feather;
-                float top = (0.10f + 0.22f * f) * k, reach = (0.03f + 0.07f * f) * k, width = 0.024f * k, tipUp = 0.012f * k;
+                // Dec 23: thin tapered strands that hang a short way from the back of the cannon and fetlock and stop
+                // above the hoof (the earlier wide cards ran to the ground and hid the legs in a white bell).
+                float top = (0.10f + 0.20f * f) * k, drop = (0.05f + 0.06f * f) * k, reach = (0.012f + 0.025f * f) * k;
+                float width = 0.009f * k, floorH = 0.06f * k;
                 Vector3 back = coat.transform.InverseTransformDirection(-tilt.forward).normalized;
                 bool Lower(int bi) => bi >= 0 && bi < bones.Length && bones[bi] != null && rig.feather.Any(x => bones[bi].name.Contains(x));
                 var rng = new System.Random(7);
@@ -300,19 +331,20 @@ namespace Breeds.EditorTools
                     var w = weights[v];
                     if (!Lower(w.boneIndex0) || w.weight0 < 0.3f) continue;   // weights come sorted, heaviest first
                     float h = Vector3.Dot(verts[v], up) - lo;
-                    if (h < 0.045f * k || h > top) continue;
+                    if (h < 0.08f * k || h > top) continue;
                     Vector3 nh = normals[v] - Vector3.Dot(normals[v], up) * up;
                     if (nh.magnitude < 0.2f) continue;
                     nh.Normalize();
-                    float behind = Mathf.Max(0f, Vector3.Dot(nh, back));
-                    if (rng.NextDouble() > 0.5 + 0.5 * behind) continue;
-                    Vector3 t = Vector3.Cross(nh, up).normalized * width * (0.8f + 0.4f * (float)rng.NextDouble());
-                    Vector3 root = verts[v] - nh * 0.004f * k;
-                    Vector3 tip = verts[v] - (h - tipUp - 0.01f * k * (float)rng.NextDouble()) * up
-                                  + nh * reach * (0.6f + 0.4f * behind + 0.3f * (float)rng.NextDouble());
-                    Vector3 mid = (root + tip) * 0.5f + nh * reach * 0.35f;
+                    float behind = Vector3.Dot(nh, back);
+                    if (behind < -0.2f || rng.NextDouble() > 0.35 + 0.65 * Mathf.Max(0f, behind)) continue;
+                    behind = Mathf.Max(0f, behind);
+                    Vector3 t = Vector3.Cross(nh, up).normalized * width * (0.7f + 0.6f * (float)rng.NextDouble());
+                    Vector3 root = verts[v] - nh * 0.003f * k;
+                    float tipH = Mathf.Max(floorH, h - drop * (0.6f + 0.6f * (float)rng.NextDouble()));
+                    Vector3 tip = verts[v] - (h - tipH) * up + nh * reach * (0.5f + 0.8f * behind + 0.3f * (float)rng.NextDouble());
+                    Vector3 mid = (root + tip) * 0.5f + nh * reach * 0.25f;
                     int i = cv.Count;
-                    cv.AddRange(new[] { root - t, root + t, mid - t * 1.2f, mid + t * 1.2f, tip - t * 1.4f, tip + t * 1.4f });
+                    cv.AddRange(new[] { root - t, root + t, mid - t * 0.8f, mid + t * 0.8f, tip - t * 0.15f, tip + t * 0.15f });
                     for (int j = 0; j < 6; j++) { cn.Add(nh); cu.Add(uv[v]); cw.Add(w); }
                     tri.AddRange(new[] { i, i + 1, i + 3, i, i + 3, i + 2, i + 2, i + 3, i + 5, i + 2, i + 5, i + 4 });
                 }
