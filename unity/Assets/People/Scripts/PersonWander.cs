@@ -230,7 +230,7 @@ namespace People
             moveSpeed = Mathf.MoveTowards(moveSpeed, speed, walkSpeed * 4f * Time.deltaTime);
             // Step length comes from the walk clip itself when the animator gives it (root motion), so the body
             // moves exactly as far as the feet do, including through the idle/walk cross-fades (B574).
-            float step = RootStep(moveSpeed * Time.deltaTime);
+            float step = moveSpeed * Time.deltaTime;   // root-motion step on hold until the CI probe confirms the clip travel
             if (!go && moveSpeed <= 0f) step = 0f;
             var next = transform.position + transform.forward * step;
             if (step > 0f && Blocked(transform.position, transform.forward, 0.5f))

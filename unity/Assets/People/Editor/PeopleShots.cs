@@ -342,6 +342,24 @@ namespace People.EditorTools
                         pl = l; pr = r;
                     }
                     float rootSpeed = root / (frames * dt);
+                    float nt = a.GetCurrentAnimatorStateInfo(0).normalizedTime;
+                    // Second measure that does not rely on the animator clock: pose the clip at 48 points and take
+                    // the planted foot's backward speed (median of the frames where the lower foot moves back).
+                    var clip = a.GetCurrentAnimatorClipInfo(0).Length > 0 ? a.GetCurrentAnimatorClipInfo(0)[0].clip : null;
+                    float len = clip != null ? clip.length : 1f;
+                    var back = new List<float>();
+                    Vector3 ql = Vector3.zero, qr = Vector3.zero;
+                    for (int i = 0; i <= 48; i++)
+                    {
+                        a.Play("Walk", 0, i / 48f); a.Update(0f); a.Update(0f);
+                        var l = go.transform.InverseTransformPoint(lf.position); var r = go.transform.InverseTransformPoint(rf.position);
+                        if (i > 0) { bool left = l.y < r.y; float v = -((left ? l.z - ql.z : r.z - qr.z)) / (len / 48f); back.Add(v); }
+                        ql = l; qr = r;
+                    }
+                    back.Sort();
+                    float stance = back.Count > 0 ? back[back.Count / 2] : 0f;
+                    Debug.Log($"[People] stride probe2 {n}: clip {(clip != null ? clip.name : "-")} length {len:F2} s, avgSpeed {(clip != null ? clip.averageSpeed.magnitude : 0f):F3} x humanScale {a.humanScale:F3}, " +
+                              $"planted foot moves back at {stance:F3} m/s (median), animator clock after 3 s: {nt:F2} cycles, hips z {go.transform.InverseTransformPoint(a.GetBoneTransform(HumanBodyBones.Hips).position).z:F3}");
                     Debug.Log($"[People] stride probe {n}: scripted {w.walkSpeed:F3} m/s, clip root {rootSpeed:F3} m/s, " +
                               $"planted-foot slide {slipScript / Mathf.Max(1, planted):F3} m/s scripted vs {slipRoot / Mathf.Max(1, planted):F3} m/s root");
                 }
