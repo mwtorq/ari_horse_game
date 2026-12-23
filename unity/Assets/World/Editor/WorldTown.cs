@@ -555,15 +555,22 @@ namespace World.EditorTools
                     box.center = new Vector3(b[i], b[i + 1], b[i + 2]);
                     box.size = new Vector3(Mathf.Abs(b[i + 3]), Mathf.Abs(b[i + 4]), Mathf.Abs(b[i + 5]));
                 }
-                var lampGo = new GameObject("ShopLamp");
-                lampGo.transform.SetParent(first.transform, false);
-                lampGo.transform.localPosition = new Vector3(0f, 2.3f, 0.6f);
-                var lamp = lampGo.AddComponent<Light>();
-                lamp.type = LightType.Point;
-                lamp.color = new Color(1f, 0.86f, 0.62f);
-                lamp.intensity = model.StartsWith("Shop_") ? 3f : 2.2f;                 // lit per pixel once URP additional lights are on (ranch thread)
-                lamp.range = 9f;
-                lamp.shadows = LightShadows.None;
+                // Shops (B511): one light under each of the two pendant lamps (build_town_art.PENDANTS at Blender
+                // y -1.8 and 1.0, so Unity z 1.8 and -1.0), softer each, for even light without a hot spot on the
+                // ceiling. Homes keep one lamp. Lit per pixel once URP additional lights are on (ranch thread).
+                bool shop = model.StartsWith("Shop_");
+                foreach (var z in shop ? new[] { 1.8f, -1.0f } : new[] { 0.6f })
+                {
+                    var lampGo = new GameObject("ShopLamp");
+                    lampGo.transform.SetParent(first.transform, false);
+                    lampGo.transform.localPosition = new Vector3(0f, shop ? 2.12f : 2.3f, z);
+                    var lamp = lampGo.AddComponent<Light>();
+                    lamp.type = LightType.Point;
+                    lamp.color = new Color(1f, 0.86f, 0.62f);
+                    lamp.intensity = shop ? 2.1f : 2.2f;
+                    lamp.range = shop ? 7.5f : 9f;
+                    lamp.shadows = LightShadows.None;
+                }
                 return;
             }
             if (kind == 4)
