@@ -153,6 +153,10 @@ Shader "Style/Sky"
 
                 // Night: when the light is the blue moon, small drawn stars come out in the clear sky
                 half night = saturate((_MainLightColor.b - _MainLightColor.r) / max(_MainLightColor.b, 1e-3) * 3.0);
+                // a deep blue night sky, lighter toward the horizon, with clouds as soft blue-gray shapes
+                half3 nightSky = lerp(half3(0.07, 0.11, 0.22), half3(0.025, 0.045, 0.12), smoothstep(0.0, 0.6, up));
+                nightSky = lerp(nightSky, half3(0.10, 0.13, 0.22), max(e1, e2 * 0.7));
+                sky = lerp(sky, max(sky, nightSky), night * smoothstep(-0.02, 0.02, d.y));
                 if (night > 0.01 && d.y > 0.02)
                 {
                     float2 sp = float2(az * 40.0, el * 40.0);
