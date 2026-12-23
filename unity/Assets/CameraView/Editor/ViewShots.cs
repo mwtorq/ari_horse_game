@@ -493,7 +493,7 @@ namespace CameraView.EditorTools
                     if (ViewSolver.BodyHidden(cam, focusSmooth, horse.transform, rider) > 0f)
                     {
                         bodyHidden++;
-                        Vector3 low = focusSmooth + Vector3.down * 1.3f;
+                        Vector3 low = focusSmooth + Vector3.down * 1.0f;
                         if (bodyBy == "-" && Physics.Linecast(cam, low, out RaycastHit bh, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
                             bodyBy = bh.collider.name + " at frame " + frames;
                     }
