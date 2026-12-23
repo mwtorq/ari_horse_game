@@ -39,6 +39,18 @@ namespace Ranch
         /// <summary>True when the screen is too narrow for the clock and the coins to share the top row.</summary>
         public static bool Narrow => Screen.width < Screen.height * 1.15f;
 
+        // The coins and the time of day have one fixed place on every device and either way up (B451): top
+        // center, coins first and the time right under them. They never move with what else is on screen. On a
+        // narrow screen the top row belongs to the Menu and Bag buttons, so the pair sits right under that row.
+        static float TopLine => Mathf.Max(13, FontBase / 30) * 1.35f;
+        static float ClockLine => Mathf.Max(12, FontBase / 40) * 1.5f;
+
+        /// <summary>Top edge of the coins line.</summary>
+        public static float CoinsY => Narrow ? TopLeftY : Mathf.Max(Screen.height - Screen.safeArea.yMax, Screen.height * 0.012f) + 2f;
+
+        /// <summary>Where the time of day is written: centered, right under the coins.</summary>
+        public static Rect ClockRect => new Rect(Screen.width * 0.15f, CoinsY + TopLine, Screen.width * 0.7f, ClockLine);
+
         // Status lines (ranch repairs, an open championship, and on a narrow screen the clock and the coins)
         // are stacked: each asks for the next free row, as tall as its own wrapped text, so no two share a
         // place and none is cut off, whatever the size or shape of the screen. The stack starts again for
@@ -54,7 +66,8 @@ namespace Ranch
             if (Time.frameCount == rowFrame && ev == rowEvent) return;
             rowFrame = Time.frameCount;
             rowEvent = ev;
-            rowY = Time.unscaledTime < HorsePanelUntil ? Mathf.Max(TopLeftY, HorsePanelBottom + H * 0.15f) : TopLeftY;
+            float top = Narrow ? TopLeftY + TopLine + ClockLine + 2f : TopLeftY;          // a narrow screen keeps the coins and the time there
+            rowY = Time.unscaledTime < HorsePanelUntil ? Mathf.Max(top, HorsePanelBottom + H * 0.15f) : top;
         }
 
         /// <summary>The next free status row, as tall as this text needs when wrapped to the screen's width.</summary>

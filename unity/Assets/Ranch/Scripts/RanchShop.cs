@@ -147,7 +147,7 @@ namespace Ranch
             int level = RanchWallet.Level;
             string xpLine = level >= RanchWallet.MaxLevel ? $"Level {level}" : $"Level {level}   XP {RanchWallet.Xp - RanchWallet.XpFor(level)}/{RanchWallet.XpFor(level + 1) - RanchWallet.XpFor(level)}";
             {
-                float ih = u * 1.25f, gap = u * 0.45f, hy0 = RanchHud.Narrow ? RanchHud.Row(ih).y : Screen.height * 0.012f + u * 0.2f;
+                float ih = u * 1.25f, gap = u * 0.45f, hy0 = RanchHud.CoinsY;
                 bool hasGems = RanchWallet.Gems > 0;
                 string coinText = RanchWallet.Coins.ToString(), gemText = RanchWallet.Gems.ToString(), lv = "Lv " + level;
                 if (topStyle == null) topStyle = new GUIStyle(title) { alignment = TextAnchor.MiddleLeft };
