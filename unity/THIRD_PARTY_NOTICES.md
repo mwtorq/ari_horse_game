@@ -14,6 +14,8 @@ Changes made: scaled to life size, textures resized, a subset of the animation c
 
 `Assets/Trailer/Resources/Trailer/Truck.fbx` and `Assets/Trailer/Resources/Trailer/Truck_*` (the ranch pickup) are based on the pickup in "Generic passenger car pack" (https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5) by Comrade1280 (https://sketchfab.com/comrade1280), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/); repainted. The two-horse trailer (`Assets/Trailer/Resources/Trailer/HorseTrailer.fbx`, `Tools/blender/build_trailer.py`) is original to this project.
 
+`Assets/World/Art/Textures/Vehicles/Car_Body_*.png` and `Truck_Body_*.png` (the parked cars and pickups in town and the city, `Tools/world/repaint_vehicles.py`) are repainted copies of the body textures of the same "Generic passenger car pack" (https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5) by Comrade1280 (https://sketchfab.com/comrade1280), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/); changed: paint color.
+
 Changes made: only the SUV kept, repainted sage green, textures resized, wheels split out to turn, by `Tools/opening/build_car.py`. The original download is not committed.
 
 ## People (riders, townsfolk, background people)

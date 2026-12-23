@@ -860,6 +860,14 @@ for lot in HOME_LOTS:
         put("Mailbox", mx_, mz_, r=face, col=1, y=base_y)
 for tx_, tz_ in TOWN_STREET_TREES:
     put("TreeGrate", C[0] + tx_, C[1] + tz_, r=0.0, col=0, y=walk_y + 0.01)
+# Parked pickups and an SUV or two at the Main Street curbs (B521), staggered so a rider still has room between
+# them, and two on the cross street. Driving is on the right: cars on the south curb face east (+x).
+TOWN_CARS = [(36.0, 1, "VehTruck_red"), (-44.0, 1, "VehTruck_white"), (-56.0, 1, "VehCar_sage"),
+             (-36.0, -1, "VehTruck_tan"), (46.0, -1, "VehCar_silver"), (-8.0, -1, "VehTruck_navy")]
+for lx, side, m_ in TOWN_CARS:
+    put(m_, C[0] + lx, C[1] + side * 2.45, r=-90.0 if side > 0 else 90.0, col=1, y=base_y + 0.05)
+put("VehTruck_forest", C[0] + 1.95, C[1] + 28.0, r=0.0, col=1, y=base_y + 0.05)
+put("VehCar_maroon", C[0] - 1.95, C[1] - 34.0, r=180.0, col=1, y=base_y + 0.05)
 for lx, side in ((-29.8, 1), (20.2, 1), (-20.2, -1), (29.8, -1)):
     put("Barrel", C[0] + lx, C[1] + side * 6.6, r=float(rng_t.uniform(0, 360)), col=1, y=base_y)
 # Where the people stand (B158): each shopkeeper at their shop door, background people around the plaza.
@@ -1205,6 +1213,19 @@ for x_ in slots_:
         put("Planter", x_ - 3.4, zs_ + side_ * 8.6, r=0.0, col=1, y=my_)
 for cx_ in (Ct[0] - 2.5 * CELL + 8.5, Ct[0] - 1.5 * CELL - 8.5, Ct[0] - 1.5 * CELL + 8.5, Ct[0] - 0.5 * CELL - 8.5):
     put("Crosswalk", cx_, zs_, r=90.0, col=0, y=c_y + 0.11)              # across Main Street at each corner
+# Cars parked along both curbs of Main Street (B521), one per store front with a few gaps, clear of the crosswalks.
+CITY_PAINTS = ["VehCar_silver", "VehCar_navy", "VehCar_white", "VehTruck_gray", "VehCar_black", "VehCar_maroon",
+               "VehCar_tan", "VehTruck_white", "VehCar_sage", "VehTruck_red"]
+rng_v = np.random.default_rng(21)
+n_cars = 0
+for side_ in (-1, 1):
+    for x_ in slots_:
+        if rng_v.random() < 0.3:
+            continue
+        put(CITY_PAINTS[n_cars % len(CITY_PAINTS)], x_ + float(rng_v.uniform(-1.0, 1.0)), zs_ + side_ * 5.9,
+            r=-90.0 if side_ > 0 else 90.0, col=1, y=c_y + 0.10)
+        n_cars += 1
+print("city parked cars", n_cars)
 for sz_ in (-8.5, 8.5):
     put("Crosswalk", Ct[0] - 1.5 * CELL, zs_ + sz_, r=0.0, col=0, y=c_y + 0.11)   # across the side street
 # city buildings on the back halves of the street's blocks
