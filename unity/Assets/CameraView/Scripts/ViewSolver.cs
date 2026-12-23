@@ -100,6 +100,19 @@ namespace CameraView
             if (dist < 0f || target < dist) dist = target;                    // in at once: never through a wall
             else dist = Mathf.MoveTowards(dist, target, 2.5f * dt);           // out gently
             dist = Mathf.Min(dist, clearNow);
+            // Still easing round toward a clear spot, the camera can pass through a crown on the way (barn-side
+            // ride, run 51401835088: 7 frames in leaves). If the spot it is heading for is out of the leaves, go there now.
+            if (Canopy.Depth(focus + d * dist) > 0f && (Mathf.Abs(yawOff - targetYaw) > 1f || Mathf.Abs(pitchOff - targetPitch) > 1f))
+            {
+                Vector3 to = Quaternion.Euler(Mathf.Clamp(pitch + targetPitch, lowestPitch, highestPitch), yaw + targetYaw, 0f) * Vector3.back;
+                float c = Clear(focus, to, want, ignoreA, ignoreB);
+                float t = Canopy.FreeDistance(focus, to, c, Mathf.Min(shortest, c));
+                if (Canopy.Depth(focus + to * t) <= 0f)
+                {
+                    yawOff = targetYaw; pitchOff = targetPitch;
+                    d = to; dist = t;
+                }
+            }
 
             float tight = Mathf.InverseLerp(want * 0.75f, shortest, dist);
             fovAdd = Mathf.Lerp(fovAdd, tight * 12f, 1f - Mathf.Exp(-3f * dt));
