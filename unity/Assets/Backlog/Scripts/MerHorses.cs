@@ -582,6 +582,9 @@ namespace Backlog
             h.ApplyCoat();
             h.SetTack(false);
             Dress(h, FinTints[0]);
+            // The still shows the same longer mane as the game: no frame runs here, so pose the bones by hand.
+            var hb = go.GetComponent<HorseBreed>();
+            if (hb != null && hb.bones != null) { LongMane(hb); hb.PoseNow(); }
             return go;
         }
     }
