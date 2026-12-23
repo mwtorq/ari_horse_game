@@ -164,6 +164,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23 (B524):** caves are fully explorable, with random side branches and gems.
 - **Dec 23 (B525):** distances in **miles**, not km.
 - **Dec 23 (B674):** the city is about six times bigger and fills the north-east corner ("city should be 6x bigger than it is, taking up NE corner"). Its landmarks are labeled on the World map page, and in the game they appear only once found.
+- **Dec 23 (B674):** the city needs "substantially more landmarks" ("it is a CITY"): at least 25 distinct landmark buildings, each with its own look. The City Horse Market sits on the city's southwest edge, by the road in.
+- **Dec 23 (B685):** the World map page shows the world's size in square miles, in miles only, with no km anywhere.
 - **Dec 23 (B677-B682):** the empty south and east get a river valley, rolling hill country, canyon and mesa land, a pine forest with a logging camp, more homesteads with two small towns, and event grounds (user picked ideas 1, 3, 4, 5, 7 and 8).
 - **Dec 23 (B683, B684):** the north and northwest, away from the city, get a lighthouse headland, a fishing village, castle ruins and a marsh, with the sea a bit smaller; the mountain pass goes near the tundra.
 - **Dec 23 (B676):** the Dark Forest is more substantial and clearly different from the normal forest.
