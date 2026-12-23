@@ -11,7 +11,7 @@ namespace Ranch
     ///   horse eats a little and the patch is gone until it grows back, as when you pick it.
     /// - "Need to be able to carry hay or other food items in your bag ... Also need to be able to carry water"
     ///   (B538): at home by the barn, "Pack hay and water" on the three-dot list puts hay flakes and water jugs in
-    ///   the bag (free, up to 8 flakes and 6 jugs, B550; the flakes come out of the barn's hay, B551).
+    ///   the bag (free, up to 8 flakes and 6 jugs, B570; the flakes come out of the barn's hay, B571).
     /// - "Button on ellipses to be able to feed/water your horse while riding" (B539): "Feed and water" on the
     ///   three-dot list, while riding, gives the horse water and food from the bag: water jugs or spring water,
     ///   then hay, sweet feed, carrots or treats.
@@ -20,7 +20,7 @@ namespace Ranch
     {
         public const string Hay = "hayflake", Water = "waterjug";
         // Twice what takes a horse from empty to full ("Can carry 2x reqd hay and water in bag", user, Dec 23, 2026;
-        // B550): a flake fills 30% (4 to fill), a jug 40% (3 to fill).
+        // B570): a flake fills 30% (4 to fill), a jug 40% (3 to fill).
         const int HayMax = 8, WaterMax = 6;
         const float GrazeReach = 3.5f, PackReach = 14f;
         const int MenuRow = 9;
@@ -164,7 +164,7 @@ namespace Ranch
         {
             int hay = Mathf.Max(0, HayMax - RanchWallet.Count(Hay)), water = Mathf.Max(0, WaterMax - RanchWallet.Count(Water));
             if (hay == 0 && water == 0) { Say("Your bag already holds " + HayMax + " hay flakes and " + WaterMax + " water jugs."); return; }
-            if (hay > 0) hay = RanchHay.Take(hay);                              // from the barn's stock (B551)
+            if (hay > 0) hay = RanchHay.Take(hay);                              // from the barn's stock (B571)
             if (hay == 0 && water == 0) { Say(RanchHay.EmptyLine); return; }
             if (hay > 0) RanchWallet.Add(Hay, hay);
             if (water > 0) RanchWallet.Add(Water, water);

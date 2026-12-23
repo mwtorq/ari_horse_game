@@ -4,7 +4,7 @@ auto-care machine (backlog B260-B266; older asks B37, B48, B53, B72, D4). Export
   BarnRooms.fbx       objects in the barn's own frame: BarnRoomsSolid (racks, bins, shelves: gets a
                       mesh collider) and BarnRoomsDetail (saddles, bridles, blankets, cans, straps; no collider).
                       Includes the hose reel on the back wall of the aisle and the manure heap behind the lean-to.
-                      HayBale_0 .. HayBale_31: the food room's 32 stacked bales, one object each (B551).
+                      HayBale_0 .. HayBale_31: the food room's 32 stacked bales, one object each (B571).
   LeanToDoor.fbx      the lean-to door leaf, hinge at the origin, closed leaf running along +x.
   Wheelbarrow.fbx     origin on the ground under the tray, wheel toward -y (Unity +z), handles toward +y.
   WheelbarrowMuck.fbx the load in the tray, same frame as the wheelbarrow (scaled by the game as it fills).
@@ -452,7 +452,7 @@ for k, dy in enumerate((-0.12, 0.0, 0.12)):
 BL, BW, BH = 1.0, 0.46, 0.36
 bales = []
 BSX = 0.8 if "barnDoor" in LEAN else 0.0          # the stack stands clear of the door into the barn (B480)
-# 32 bales ("Barn needs to hold 32 bales ... Visually as well", user, Dec 23, 2026; B551): three across and four deep
+# 32 bales ("Barn needs to hold 32 bales ... Visually as well", user, Dec 23, 2026; B571): three across and four deep
 # against the back wall, two full layers of 12 and a top layer of 8 at the back. Bottom layer first.
 STACK = []
 for lvl, rows in ((0, 4), (1, 4), (2, 3)):
@@ -468,7 +468,7 @@ for i, (bx_, by_, lvl) in enumerate(STACK):
     rz = rng.uniform(-0.05, 0.05)
     c = Vector((bx_ + BSX, by_, LFL + BH / 2 + lvl * BH))
     # Each bale (with its twine) is its own object, HayBale_0 (bottom) .. HayBale_8 (top), so the game can take
-    # them away as the hay is used (B551). Listed bottom row first; the game hides the highest numbers first.
+    # them away as the hay is used (B571). Listed bottom row first; the game hides the highest numbers first.
     parts = [box("Bale", "hay", c, (BL, BW, BH), rz=rz, bevel=0.03, uv=1.0)]
     for off in (-0.28, 0.28):
         parts.append(box("Twine", "hay_twine", c + Matrix.Rotation(rz, 3, 'Z') @ Vector((off, 0, 0)), (0.012, BW + 0.012, BH + 0.012), rz=rz))

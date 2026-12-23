@@ -804,7 +804,7 @@ namespace Ranch.EditorTools
                 cat.fur = Tex(c.fur);
                 cat.pace = c.pace;
                 cat.startAt = n * 0.37f;
-                // Other places it sits (B552): by the stall fronts along the aisle and by the back bay, on the floor
+                // Other places it sits (B572): by the stall fronts along the aisle and by the back bay, on the floor
                 // (barn frame x, y; floor 0.2), clear of the middle where horses walk. Each cat has its own side.
                 var spots = n == 0
                     ? new[] { (-1.75f, 4.6f, 70f), (-1.75f, -1.4f, 110f), (-1.2f, 7.1f, 160f) }

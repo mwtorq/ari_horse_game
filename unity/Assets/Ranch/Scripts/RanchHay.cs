@@ -4,7 +4,7 @@ using UnityEngine.SceneManagement;
 namespace Ranch
 {
     /// <summary>
-    /// The barn's hay ("When picking hay from barn, diminish the quantity visible", user, Dec 23, 2026; B551).
+    /// The barn's hay ("When picking hay from barn, diminish the quantity visible", user, Dec 23, 2026; B571).
     /// Counted in flakes (an armful at the hay station or a flake packed for the trail is one); four flakes to a
     /// bale, 32 bales in the food room, full on a new game. The stacked bales (HayBale_0 .. HayBale_31 in the
     /// barn model) show as many bales as are left, top ones going first. Town hay deliveries call Add.

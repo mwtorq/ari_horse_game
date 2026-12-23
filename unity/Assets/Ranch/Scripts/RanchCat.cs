@@ -16,7 +16,7 @@ namespace Ranch
         public Vector3[] perches = new Vector3[0];
         public float[] perchFacing = new float[0];
 
-        // "Barn cats should walk around a bit - currently they do nothing" (user, Dec 23, 2026; B552). The model has
+        // "Barn cats should walk around a bit - currently they do nothing" (user, Dec 23, 2026; B572). The model has
         // only its sitting wash, no walk, so a cat does not glide across the floor: every minute or two, while you
         // are not looking at it and are not close, it has moved on to another of its places in the barn, and its
         // washing pace changes. A real walk needs a cat model with a walk cycle (asked for separately).
