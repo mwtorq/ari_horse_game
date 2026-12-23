@@ -707,7 +707,7 @@ namespace World.EditorTools
                 // lamp, which reaches the goods, the walls and the ceiling. (Two spots plus a fill was three, and
                 // some shops lost the fill, so their ceilings went dark.)
                 var lamps = shop
-                    ? new[] { (new Vector3(-2.8f, 2.0f, -0.2f), LightType.Point, 2.6f, 9f), (new Vector3(2.8f, 2.0f, -0.2f), LightType.Point, 2.6f, 9f) }
+                    ? new[] { (new Vector3(-2.2f, 2.0f, -0.2f), LightType.Point, 2.6f, 9f), (new Vector3(2.2f, 2.0f, -0.2f), LightType.Point, 2.6f, 9f) }
                     : new[] { (new Vector3(0f, 2.3f, 0.6f), LightType.Point, 2.2f, 9f) };
                 foreach (var (pos, type, intensity, range) in lamps)
                 {

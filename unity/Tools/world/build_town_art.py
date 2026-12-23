@@ -491,7 +491,7 @@ def clear():
 
 # ------------------------------------------------------------------ buildings
 FLOOR, CEIL, WT = 0.18, 3.0, 0.25           # enterable shops: floor height, ceiling height, wall thickness
-PENDANTS = ((-2.8, 0.2), (2.8, 0.2))       # shop pendant lamps under the side beams (Blender x, y); WorldTown matches
+PENDANTS = ((-2.2, 0.2), (2.2, 0.2))       # shop pendant lamps over the display tables (Blender x, y); WorldTown matches
 DOOR_W, DOOR_H = 1.5, 2.45
 
 
@@ -505,7 +505,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
     LAST_GOODS = None
     store = shop and theme != "home"            # B400: shops get a storefront, homes stay houses
     # B602: every shop has its own layout (counter, tables, shelves, finishes); None keeps the classic one
-    lay = shop_goods.make_layout(layout, name, theme) if (layout is not None and store and theme != "hotel") else {}
+    lay = shop_goods.make_layout(layout, name, theme, w) if (layout is not None and store and theme != "hotel") else {}
     shop_goods.set_layout(lay)
     room = theme in ("home", "hotel")           # the city hotel (B510) has a storefront and a furnished room
     accent = shutters or "t_red"
@@ -524,17 +524,19 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
         solid(wall, (0, hd - WT / 2, zc), (w, WT, hgt))                                             # back wall
         for sx in (-1, 1):
             solid(wall, (sx * (hw - WT / 2), 0, zc), (WT, d - 2 * WT, hgt))                         # side walls
-        # front wall around the doorway and the two shop windows (openings 2.0 x 1.6 at x = -+3, z 1.15..2.75)
+        # front wall around the doorway and the two shop windows (openings 2.0 x 1.6 at x = -+w/3, z 1.15..2.75;
+        # B603: shops come in different widths, and the windows sit a third of the width out, as window() puts them)
         yf = -hd + WT / 2
+        WX0, WX1 = w / 3 - 1.0, w / 3 + 1.0
         for sx in (-1, 1):
             seg = hw - DOOR_W / 2
             cols.append((sx * (DOOR_W / 2 + seg / 2), yf, zc, seg, WT, hgt))                        # one collider per side
             m.box(wall, (sx * (DOOR_W / 2 + seg / 2), yf, FLOOR + (1.15 - FLOOR) / 2), (seg, WT, 1.15 - FLOOR))
             m.box(wall, (sx * (DOOR_W / 2 + seg / 2), yf, 2.75 + (CEIL - 2.75) / 2), (seg, WT, CEIL - 2.75))
-            m.box(wall, (sx * (hw - 0.25), yf, 1.95), (0.5, WT, 1.6))
-            m.box(wall, (sx * (DOOR_W / 2 + (2.0 - DOOR_W / 2) / 2), yf, 1.95), (2.0 - DOOR_W / 2, WT, 1.6))
+            m.box(wall, (sx * (hw + WX1) / 2, yf, 1.95), (hw - WX1, WT, 1.6))
+            m.box(wall, (sx * (DOOR_W / 2 + (WX0 - DOOR_W / 2) / 2), yf, 1.95), (WX0 - DOOR_W / 2, WT, 1.6))
         solid(wall, (0, yf, DOOR_H + FLOOR + (CEIL - DOOR_H - FLOOR) / 2), (DOOR_W, WT, CEIL - DOOR_H - FLOOR))
-        for x in (-2.8, 0, 2.8):                                                                    # ceiling beams
+        for x in (-hw * 0.62, 0, hw * 0.62):                                                        # ceiling beams
             m.box("t_timber", (x, 0, CEIL - 0.09), (0.2, d - 2 * WT, 0.18))
         if store and not room:
             # B511: a real shop room inside, not the outside siding: wood wainscot to 1 m with a chair rail,
@@ -566,8 +568,8 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
                 # the room side of the front wall around the window and over it, in the wall color (it showed the
                 # outside siding or brick)
                 m.box(wallm, (sx * (DOOR_W / 2 + seg / 2), yf, 2.75 + (CEIL - 2.75) / 2), (seg, T, CEIL - 2.75))
-                m.box(wallm, (sx * (hw - WT - 0.125), yf, 1.95), (0.25, T, 1.6))
-                m.box(wallm, (sx * (DOOR_W / 2 + (2.0 - DOOR_W / 2) / 2), yf, 1.95), (2.0 - DOOR_W / 2, T, 1.6))
+                m.box(wallm, (sx * (hw - WT + WX1) / 2, yf, 1.95), (hw - WT - WX1, T, 1.6))
+                m.box(wallm, (sx * (DOOR_W / 2 + (WX0 - DOOR_W / 2) / 2), yf, 1.95), (WX0 - DOOR_W / 2, T, 1.6))
             m.box(wallm, (0, yf, DOOR_H + FLOOR + (CEIL - DOOR_H - FLOOR) / 2), (DOOR_W, T, CEIL - DOOR_H - FLOOR))
             m.box("t_ceiling", (0, 0, CEIL - 0.006), (iw, idp, T))                                   # plastered ceiling (a board one made the whole room brown)
     pitch = math.radians(33)
@@ -795,9 +797,9 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
             cols.append((mid.x, mid.y, FLOOR + 1.15, abs(u.x) * L + abs(u.y) * 0.4, abs(u.y) * L + abs(u.x) * 0.4, 2.3))
             return rows
         nook = lay.get("nook", 0)
-        NX, NY = shop_goods.NOOK_X, shop_goods.NOOK_Y
-        bx0 = -3.9 if nook != -1 else -(NX - 0.12)                      # back shelves stop at the stockroom wall
-        bx1 = 3.9 if nook != 1 else NX - 0.12
+        NX, NY = hw - 1.6, shop_goods.NOOK_Y
+        bx0 = -(hw - 0.6) if nook != -1 else -(NX - 0.12)               # back shelves stop at the stockroom wall
+        bx1 = (hw - 0.6) if nook != 1 else NX - 0.12
         if nook:
             # B602: a stockroom walled off in the rear corner (the shop floor becomes L-shaped), with an open doorway
             # in its front wall and crates stacked inside
@@ -870,7 +872,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
         # B511: two enamel pendant lamps hung from the side beams, over the display tables and out of the view of
         # the trade board from the door (WorldTown puts a downward spot light in each)
         for px_, py_ in PENDANTS:
-            m.box("t_iron", (px_, py_, (CEIL - 0.18 + 2.42) / 2), (0.015, 0.015, CEIL - 0.18 - 2.42))
+            m.box("t_iron", (px_, py_, (CEIL + 2.42) / 2), (0.015, 0.015, CEIL - 2.42))                 # cord from the ceiling
             m.cyl(lay.get("shade", "t_green"), (px_, py_, 2.27), 0.26, 0.16, sides=14, r1=0.06)
             m.cyl("t_iron", (px_, py_, 2.42), 0.04, 0.04, sides=8)
             m.cyl("lamp_bulb", (px_, py_, 2.2), 0.055, 0.09, sides=10, r1=0.04)
@@ -2705,7 +2707,7 @@ def main():
     for k, (first, theme) in enumerate(shops):
         e, wall, roof, sh = looks[k % 3]
         clear()
-        ob, cols = house("Shop_" + first, 9.0, 10.0, e, wall, roof, True, sh, seed=k, theme=theme, layout=k)
+        ob, cols = house("Shop_" + first, shop_goods.shop_width(k, theme), 10.0, e, wall, roof, True, sh, seed=k, theme=theme, layout=k)
         export(shop_parts(ob), "Shop_" + first)
         # Blender (x, y, z) -> Unity local (-x, z, -y); sizes swap y and z
         boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
@@ -2727,7 +2729,7 @@ def main():
                                                            ("Leo", "diner", 6.2, "t_brick", "t_roof_slate", "t_red"),
                                                            ("Horse", "sales", 6.4, "t_brick", "t_roof_brown", "t_green")]):
         clear()
-        ob, cols = house("Shop_" + first, 9.0, 10.0, e, wall, roof, True, sh, seed=30 + k, theme=theme, layout=7 + k)
+        ob, cols = house("Shop_" + first, shop_goods.shop_width(7 + k, theme), 10.0, e, wall, roof, True, sh, seed=30 + k, theme=theme, layout=7 + k)
         export(shop_parts(ob), "Shop_" + first)
         boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
     # More city places (B510): bakery, café, grocery, vet, farrier, jeweler, books, gifts, and the hotel.
@@ -2741,7 +2743,7 @@ def main():
                                                            ("Gwen", "gifts", 6.1, "t_siding_red", "t_roof_slate", "t_white"),
                                                            ("Hotel", "hotel", 6.6, "t_brick", "t_roof_slate", "t_green")]):
         clear()
-        ob, cols = house("Shop_" + first, 9.0, 10.0, e, wall, roof, True, sh, seed=40 + k, theme=theme, layout=14 + k)
+        ob, cols = house("Shop_" + first, shop_goods.shop_width(14 + k, theme), 10.0, e, wall, roof, True, sh, seed=40 + k, theme=theme, layout=14 + k)
         export(shop_parts(ob), "Shop_" + first)
         boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
     # The small towns' stores (B523, B602): a model of their own each, so no two general stores are laid out alike.
@@ -2755,7 +2757,7 @@ def main():
                                                            ("Lou", "general", 6.1, "t_siding_gray", "t_roof_red", "t_white"),
                                                            ("Pearl", "cafe", 6.0, "t_siding", "t_roof_green", "t_green")]):
         clear()
-        ob, cols = house("Shop_" + first, 9.0, 10.0, e, wall, roof, True, sh, seed=60 + k, theme=theme, layout=23 + k)
+        ob, cols = house("Shop_" + first, shop_goods.shop_width(23 + k, theme), 10.0, e, wall, roof, True, sh, seed=60 + k, theme=theme, layout=23 + k)
         export(shop_parts(ob), "Shop_" + first)
         boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
     json.dump({"models": boxes}, open(os.path.join(DATA, "colliders.json"), "w"))
