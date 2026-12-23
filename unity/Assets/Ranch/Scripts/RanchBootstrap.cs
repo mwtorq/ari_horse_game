@@ -113,18 +113,21 @@ namespace Ranch
         {
             try
             {
-                foreach (var t in Terrain.activeTerrains)
-                {
-                    if (t == null) continue;
-                    t.heightmapPixelError = Mathf.Max(t.heightmapPixelError, 12f);
-                    t.basemapDistance = Mathf.Min(t.basemapDistance, 60f);
-                    t.detailObjectDensity = Mathf.Min(t.detailObjectDensity, 0.4f);
-                    t.detailObjectDistance = Mathf.Min(t.detailObjectDistance, 40f);
-                    t.treeDistance = Mathf.Min(t.treeDistance, 350f);
-                    // (no cap on full-LOD trees: past it Unity draws gray billboard slabs for URP trees, B516)
-                }
+                foreach (var t in Terrain.activeTerrains) FitTerrain(t);
             }
             catch (System.Exception e) { Debug.LogWarning("[Ranch] terrain fit skipped: " + e.Message); }
+        }
+
+        /// <summary>The small-device terrain caps, also given to land pieces that stream in later.</summary>
+        internal static void FitTerrain(Terrain t)
+        {
+            if (t == null) return;
+            t.heightmapPixelError = Mathf.Max(t.heightmapPixelError, 12f);
+            t.basemapDistance = Mathf.Min(t.basemapDistance, 60f);
+            t.detailObjectDensity = Mathf.Min(t.detailObjectDensity, 0.4f);
+            t.detailObjectDistance = Mathf.Min(t.detailObjectDistance, 40f);
+            t.treeDistance = Mathf.Min(t.treeDistance, 350f);
+            // (no cap on full-LOD trees: past it Unity draws gray billboard slabs for URP trees, B516)
         }
 
         static void FitRendering()

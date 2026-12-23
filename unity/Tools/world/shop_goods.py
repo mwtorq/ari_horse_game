@@ -235,6 +235,55 @@ def _chalkboards():
     return im.filter(ImageFilter.GaussianBlur(0.7))
 
 
+SIGNS = ["open", "thanks", "sale", "new", "special", "calendar"]      # 2 x 3 on the "signs" cell
+
+
+def _signs():
+    """Printed shop signs (B511 signage pass): OPEN, thank you, sale, new arrivals, today's special, a wall calendar."""
+    W, H = 512, 341
+    im = Image.new("RGB", (1024, 1024), (236, 230, 214))
+    d = ImageDraw.Draw(im)
+    def center(k, text, y, size, fill, serif=False):
+        x0, y0 = (k % 2) * W, (k // 2) * H
+        f = _font(size, serif)
+        d.text((x0 + (W - d.textlength(text, font=f)) / 2, y0 + y), text, font=f, fill=fill)
+    def field(k, fill, edge):
+        x0, y0 = (k % 2) * W, (k // 2) * H
+        d.rectangle([x0, y0, x0 + W - 1, y0 + H - 1], fill=fill)
+        d.rectangle([x0 + 16, y0 + 16, x0 + W - 17, y0 + H - 17], outline=edge, width=7)
+    field(0, (176, 34, 30), (245, 240, 228))
+    center(0, "OPEN", 78, 170, (248, 244, 232))
+    field(1, (236, 228, 204), (36, 84, 52))
+    center(1, "Thank You", 52, 96, (36, 84, 52), True)
+    center(1, "Come Again", 182, 84, (36, 84, 52), True)
+    field(2, (244, 204, 60), (170, 30, 26))
+    center(2, "SALE", 74, 180, (170, 30, 26))
+    field(3, (242, 240, 232), (36, 70, 130))
+    center(3, "NEW", 40, 128, (36, 70, 130))
+    center(3, "ARRIVALS", 190, 88, (36, 70, 130))
+    field(4, (34, 72, 50), (232, 222, 190))
+    center(4, "TODAY'S", 52, 92, (232, 222, 190), True)
+    center(4, "SPECIAL", 176, 100, (244, 204, 60), True)
+    # an advertising calendar: a red band and a month of days
+    x0, y0 = W, 2 * H
+    d.rectangle([x0, y0, x0 + W - 1, y0 + H - 1], fill=(246, 243, 234))
+    d.rectangle([x0, y0, x0 + W - 1, y0 + 78], fill=(160, 36, 32))
+    center(5, "FEED & SUPPLY CO.", 16, 44, (246, 243, 234), True)
+    f = _font(30)
+    for n in range(30):
+        cx, cy = x0 + 40 + (n % 7) * 64, y0 + 96 + (n // 7) * 47
+        d.text((cx, cy), str(n + 1), font=f, fill=(170, 30, 26) if n % 7 == 0 else (50, 50, 55))
+    for j in range(6):
+        d.line([(x0 + 24, y0 + 90 + j * 47), (x0 + W - 24, y0 + 90 + j * 47)], fill=(190, 186, 176), width=2)
+    return im.filter(ImageFilter.GaussianBlur(0.6))
+
+
+def _sign_sub(key):
+    k = SIGNS.index(key)
+    c, r = k % 2, k // 2
+    return (c / 2 + 0.008, 1 - (r + 1) * 341 / 1024 + 0.006, (c + 1) / 2 - 0.008, 1 - r * 341 / 1024 - 0.006)
+
+
 def _sack(text, sub, ink, hessian, seed):
     im = hessian.copy().resize((512, 512))
     d = ImageDraw.Draw(im, "RGBA")
@@ -450,6 +499,7 @@ class Library:
         at.add("tack", rimg("horse_tack_diff.jpg"), rimg("horse_tack_nor.jpg"), smooth=0.4, span=2)
         at.add("paintings", _paintings(), smooth=0.4)
         at.add("chalk", _chalkboards(), smooth=0.1, span=2)
+        at.add("signs", _signs(), smooth=0.3, span=2)
         for b in range(0, len(SIGN_ORDER), 6):
             at.add("trade%d" % (b // 6), _trade_boards(SIGN_ORDER[b:b + 6]), smooth=0.35, span=2)
         for key, (pid, tris, metal, smooth) in ASSETS.items():
@@ -1377,7 +1427,39 @@ TILE_TRADES = ("diner", "cafe", "bakery", "grocery", "vet")                    #
 LAYOUT = {}
 
 
-def make_layout(index, name, theme):
+WIDTHS = [9.0, 7.8, 10.2, 9.0, 8.4, 9.6, 10.2, 8.4, 9.0, 7.8, 9.6]      # B603: shop buildings come in different widths (m)
+
+
+def shop_width(index, theme):
+    """Outer width of shop number `index`. The depth, the door, the sign and the shopkeeper's spot stay the same, so
+    the world layout needs no change; lots are at least 11 m apart. Sale barns and the hotel keep 9 m."""
+    if theme in ("sales", "breeding", "hotel"):
+        return 9.0
+    return WIDTHS[(index * 4 + index // 3) % len(WIDTHS)]
+
+
+SHOP_DEPTHS = [10.0, 11.2, 9.0, 10.0, 12.0, 9.4, 10.6]      # B603: and in different depths (m); the front wall stays put
+
+
+# back yards with fences close behind (measured by the world thread): these stay at 11 m or less
+SHALLOW_LOTS = {"Gary": 11.0, "Ray": 11.0, "Mary": 11.0, "Mark": 11.0, "Owen": 11.0}
+
+
+def shop_depth(index, theme, first=""):
+    """Outer depth of shop number `index`. The front wall, door, porch and sign stay where they are; the back wall
+    moves, and the counter, back shelves and shopkeeper move with it. Sale barns and the hotel keep 10 m."""
+    if theme in ("sales", "breeding", "hotel"):
+        return 10.0
+    return min(SHOP_DEPTHS[(index * 5 + index // 7) % len(SHOP_DEPTHS)], SHALLOW_LOTS.get(first, 99.0))
+
+
+def bk():
+    """How far the back of this shop sits beyond the standard 10 m room, in the room-centered coordinates the shop is
+    built in: add it to anything that goes with the back wall (counter, keeper), subtract it for the door end."""
+    return LAYOUT.get("bk", 0.0)
+
+
+def make_layout(index, name, theme, width=9.0):
     """The layout of shop number `index` (its place in the build list). Counter and table arrangements step through
     their lists with different strides, so neighbors never match; finishes come from a random stream of the name."""
     import random
@@ -1401,11 +1483,14 @@ def make_layout(index, name, theme):
     }
     if theme == "feed" and lay["floor"] == "t_floor_check":
         lay["floor"] = "t_wood_old"
+    if width < 8.8 and lay["counter"] in ("left", "right"):          # a narrow shop has no room for a side counter
+        lay["counter"] = "short" if index % 2 else "full"
     lay["x0"], lay["x1"], lay["ret"] = COUNTERS[lay["counter"]]
+    lay["w"] = width
     # Room shape (B602): some shops have a walled-off stockroom in a rear corner, so the shop floor is L-shaped.
     # Not where the side walls carry the goods (tack, clothing, farrier). It goes on the side the counter leaves free.
     lay["nook"] = 0
-    if SIDE_SHELVES.get(theme, True) and index % 5 in (2, 4):
+    if SIDE_SHELVES.get(theme, True) and index % 5 in (2, 4) and width >= 8.8:
         lay["nook"] = 1 if lay["x0"] < -2.5 else -1 if lay["x1"] > 2.5 else (1 if r.random() < 0.5 else -1)
         if lay["side"] == "one" and lay["one_side"] == lay["nook"]:
             lay["side"] = "long"
@@ -1434,7 +1519,15 @@ def _corners(hw, hd, fl):
 
 
 def _islands(hw, fl):
-    isl = LAYOUT.get("islands", ISLANDS[0])
+    isl = list(LAYOUT.get("islands", ISLANDS[0]))
+    if LAYOUT.get("w", 9.0) >= 9.5:
+        # a wide shop (B603) has floor to spare: a third display table where the layout leaves room
+        for cx, cy in ((-2.1, -2.0), (2.1, -2.0), (-2.1, 0.3), (2.1, 0.3)):
+            if all((cx - x) ** 2 + (cy - y) ** 2 > 1.6 ** 2 for x, y in isl):
+                isl.append((cx, cy))
+                break
+    b = bk()        # a deep shop spreads its tables out; a shallow one pulls the rear tables forward of the counter
+    isl = [(x, y + (b if b < 0 else 0.6 * b) if y > -1 else y - (0.5 * b if b > 0 else 0)) for x, y in isl]
     v = [Vector((x, y, fl)) for x, y in isl]
     return v[::-1] if LAYOUT.get("swap") else v
 
@@ -1463,8 +1556,8 @@ def table_goods(g, top, picks, w=1.0, rz=0.0, rows=2):
 
 def counter_goods(g, picks, n=3):
     x0, x1 = counter_span()
-    top = Vector(((x0 + x1) / 2, 2.3, 0.18 + 1.02))
-    a = Vector((x0 + 1.75, 2.3, top.z))                          # right of the till, bell and ledger; short of the scale
+    top = Vector(((x0 + x1) / 2, 2.3 + bk(), 0.18 + 1.02))
+    a = Vector((x0 + 1.75, 2.3 + bk(), top.z))                          # right of the till, bell and ledger; short of the scale
     if x1 - x0 < 3.5:
         n = 1
     u = Vector((1, 0, 0))
@@ -1563,7 +1656,7 @@ def window_displays(g, theme, hw, hd, fl, WT):
     for side, keys in ((-1, left), (1, right)):
         if not keys:
             continue
-        cx = side * 3.0
+        cx = side * (2 * hw / 3)
         g.box((cx, y, fl + 0.47), (1.8, 0.3, 0.94), 0.0, "rack_wood")
         widths = [max(g.dim(k).x, g.dim(k).y) for k in keys]
         keep = []
@@ -1594,7 +1687,7 @@ def extras(g, theme, hw, hd, fl, WT):
         spots = [(-1.5, 1.75, 0.62, 0.42), (0.3, 1.8, 0.5, 0.36), (2.0, 1.75, 0.62, 0.42)] if bare else \
                 [(-1.2, 1.75, 0.6, 0.4), (1.9, 2.5, 0.42, 0.28)] if side == "short" else [(-1.3, 2.5, 0.42, 0.28), (1.6, 2.5, 0.42, 0.28)]
         for k, (y, z, pw, ph_) in enumerate(spots):
-            if nook and y > 0.2:              # that stretch of wall is inside the stockroom
+            if nook and y > 0.2 + bk():              # that stretch of wall is inside the stockroom
                 continue
             q = g.rnd.randrange(4)
             g.panel("paintings", ((q % 2) / 2, 1 - (q // 2 + 1) / 2, (q % 2 + 1) / 2, 1 - (q // 2) / 2), x, y, fl + z,
@@ -1605,13 +1698,43 @@ def extras(g, theme, hw, hd, fl, WT):
     k = CHALK_OF.get(theme, 0)
     cx0, cx1 = counter_span()
     g.panel("chalk", ((k % 2) / 2 + 0.01, 1 - (k // 2 + 1) / 2 + 0.01, (k % 2 + 1) / 2 - 0.01, 1 - (k // 2) / 2 - 0.01),
-            cx0 + 0.95, 2.3 - 0.31, fl + 0.5, 0.62, 0.62, -math.pi / 2, frame="rack_wood", depth=0.02, border=0.03)
+            cx0 + 0.95, 2.3 + bk() - 0.31, fl + 0.5, 0.62, 0.62, -math.pi / 2, frame="rack_wood", depth=0.02, border=0.03)
     # bell and a ledger on the counter; a scale where goods are weighed
     top = fl + 1.02
-    g.bell(cx0 + 1.05, 2.15, top)
-    g.book(cx0 + 1.4, 2.35, top, 0.2, g.rnd.randrange(8), 0.035, 0.3, 0.22)
+    g.bell(cx0 + 1.05, 2.15 + bk(), top)
+    g.book(cx0 + 1.4, 2.35 + bk(), top, 0.2, g.rnd.randrange(8), 0.035, 0.3, 0.22)
     if theme in ("feed", "grocery", "general", "bakery", "treats", "garden"):
-        g.scale(cx1 - 0.4, 2.35, top, 0.0)
+        g.scale(cx1 - 0.4, 2.35 + bk(), top, 0.0)
+    # ---- signage and the small things a working shop collects (B511 third pass)
+    # OPEN beside the door outside, "Thank You, Come Again" over the door inside
+    g.panel("signs", _sign_sub("open"), 1.18, -hd - 0.03, fl + 1.55, 0.36, 0.24, -math.pi / 2, frame="paint_white", depth=0.015, border=0.015)
+    g.panel("signs", _sign_sub("thanks"), 0.0, -hd + WT + 0.02, fl + 2.64, 0.45, 0.27, math.pi / 2, frame="rack_wood", depth=0.015, border=0.02)
+    # a sign hung from the ceiling over the display table nearest the door
+    isl = [(x, y) for x, y in ((v.x, v.y) for v in _islands(hw, fl)) if y < -1.0]
+    if isl:
+        ix, iy = isl[0]
+        food = theme in ("bakery", "cafe", "diner", "treats", "grocery")
+        key = (("special", "sale") if food else ("sale", "new"))[g.rnd.randrange(2)]
+        for face in (-math.pi / 2, math.pi / 2):                               # readable from the door and from the counter
+            g.panel("signs", _sign_sub(key), ix, iy - 0.012 * (1 if face < 0 else -1), fl + 2.12, 0.6, 0.4, face,
+                    frame="rack_wood", depth=0.01, border=0.02)
+        for sx in (-0.26, 0.26):
+            g.box((ix + sx, iy, fl + 2.57), (0.008, 0.008, 0.5), 0.0, "iron")
+    # a wall calendar on the back wall beside the trade board (not where the back-room door is)
+    g.panel("signs", _sign_sub("calendar"), -1.35 if LAYOUT.get("back") != "split" else -1.75, hd - WT - 0.01, fl + 2.44,
+            0.42, 0.28, -math.pi / 2, frame=None, depth=0.008)
+    # a broom leaning by the door, a stool and a waste bucket behind the counter
+    bx, by = 1.12, -hd + WT + 0.1
+    g.tube([Vector((bx, by + 0.22, fl + 0.06)), Vector((bx, by, fl + 1.42))], 0.014, "rack_wood")
+    g.box((bx, by + 0.23, fl + 0.07), (0.3, 0.07, 0.14), 0.0, "hay")
+    ret = LAYOUT.get("ret", 0)
+    sx_ = cx0 + 0.45 if ret > 0 else cx1 - 0.55
+    sy_ = 2.3 + bk() + 0.85
+    g.lathe((sx_, sy_, fl + 0.6), [(0.0, 0.0), (0.16, 0.0), (0.16, 0.035), (0.0, 0.035)], "rack_wood", sides=12)
+    for a_ in (0.5, 2.6, 4.7):
+        g.tube([Vector((sx_ + 0.1 * math.cos(a_), sy_ + 0.1 * math.sin(a_), fl + 0.6)),
+                Vector((sx_ + 0.17 * math.cos(a_), sy_ + 0.17 * math.sin(a_), fl))], 0.014, "rack_wood")
+    g.put("bucket", cx0 + 0.3 if ret <= 0 else cx1 - 0.3, 2.3 + bk() + 0.62, fl, 0.4, s=0.8)
     window_displays(g, theme, hw, hd, fl, WT)
     # the porch: deck top 0.09 below the floor's 0.18; clear of the 1.5 m doorway
     py, pz = -hd - 0.62, fl - 0.09
@@ -1665,7 +1788,7 @@ def _garden(g, rows, hw, hd, fl, cols, H, WT, CEIL):
         table_goods(g, top, [ph("tray"), ph("plant", 2), ph("clay_pot", 2), seed_rack_f()] if i == 0 else [ph("plant", 3), ph("tray")])
         cols.append((c.x, c.y, fl + 0.4, 1.1, 0.65, 0.8))
     for k, key in enumerate(("spade", "sledge")):
-        g.put("spade", -hw + WT + 0.25, -3.4 + k * 0.25, fl, math.pi / 2, tilt=('X', 0.1))
+        g.put("spade", -hw + WT + 0.25, -3.4 - bk() + k * 0.25, fl, math.pi / 2, tilt=('X', 0.1))
     counter_goods(g, [seed_rack_f(), ph("gloves"), ph("clay_pot", 2)])
 
 
@@ -1779,8 +1902,9 @@ def _clothing(g, rows, hw, hd, fl, cols, H, WT, CEIL):
     # (moved off the doorway, where it blocked the way in: now along the bare stretch of the front wall)
     isx = sum(x for x, _ in LAYOUT.get("islands", ISLANDS[0]))
     jx = -2.3 if isx > 0.1 else 2.3 if isx < -0.1 else (-2.3 if LAYOUT.get("swap") else 2.3)
-    rail(g, jx - 0.75, -3.0, jx + 0.75, -3.0, fl + 1.15, ["denim", "denim", "canvas_tan", "knit_gray"], ["jeans"])
-    cols.append((jx, -3.0, fl + 0.6, 1.6, 0.5, 1.2))
+    jy = -3.0 - bk()
+    rail(g, jx - 0.75, jy, jx + 0.75, jy, fl + 1.15, ["denim", "denim", "canvas_tan", "knit_gray"], ["jeans"])
+    cols.append((jx, jy, fl + 0.6, 1.6, 0.5, 1.2))
     counter_goods(g, [hats("felt_brown"), folded_stack(["plaid_red", "denim"])])
 
 
@@ -1798,7 +1922,7 @@ def _equipment(g, rows, hw, hd, fl, cols, H, WT, CEIL):
         table_goods(g, top, [ph("toolbox"), ph("hatchet", 2), ph("saw"), ph("hammer", 2), ph("tape", 3), ph("crowbar", 2)])
         cols.append((c.x, c.y, fl + 0.4, 1.1, 0.65, 0.8))
     for k in range(3):
-        g.put(("sledge", "spade", "sledge")[k], hw - WT - 0.22, -3.6 + k * 0.25, fl, -math.pi / 2, tilt=('X', 0.1))
+        g.put(("sledge", "spade", "sledge")[k], hw - WT - 0.22, -3.6 - bk() + k * 0.25, fl, -math.pi / 2, tilt=('X', 0.1))
     counter_goods(g, [ph("tape", 2), ph("oil_tin", 2), ph("hammer")])
 
 

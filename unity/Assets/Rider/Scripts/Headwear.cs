@@ -27,7 +27,7 @@ namespace Rider
             public Vector3[] rings;
             public float[] rim;
 
-            float RimAt(float x, float y)
+            public float RimAt(float x, float y)
             {
                 float th = Mathf.Atan2((y - cy) / ry0, x / rx0);
                 if (th < 0f) th += 2f * Mathf.PI;
@@ -139,7 +139,7 @@ namespace Rider
         // Blender (right-handed, Z up, the riders face -Y) to Unity (left-handed, Y up, facing +Z).
         static Vector3 C(Vector3 b) => new Vector3(-b.x, b.z, -b.y);
 
-        static bool IsBoy(GameObject rider)
+        internal static bool IsBoy(GameObject rider)
         {
             foreach (var t in rider.GetComponentsInChildren<Transform>(true))
                 if (t.name == "Hair_prettyShort" || t.name == "Hair_shortPonytail") return true;
@@ -379,9 +379,15 @@ namespace Rider
             var v = source.vertices;
             if (v == null || v.Length == 0) return null;
             int moved = 0;
+            var drop = new bool[v.Length];
             for (int i = 0; i < v.Length; i++)
             {
                 Vector3 f = fit.ToFile(hairToBody.MultiplyPoint3x4(v[i]));
+                // The hairline just under the rim at the face and temples is left as torn tufts once the hair above
+                // it is under the hat (dark shards in the stills): leave it out, as hair pulled back under a hat.
+                // The back, where the ponytail hangs, keeps its hair; the boy's short hair keeps its sideburns.
+                float rimz = shape.hug.RimAt(f.x, f.y);
+                drop[i] = tag == "F" && f.z < rimz && f.z > rimz - 0.045f && f.y < shape.hug.cy + 0.02f;
                 Vector3 q = shape.hug.Squash(f);
                 if ((q - f).sqrMagnitude < 1e-10f) continue;
                 v[i] = bodyToHair.MultiplyPoint3x4(fit.ToGame(q));
@@ -390,6 +396,15 @@ namespace Rider
             var m = Object.Instantiate(source);
             m.name = HairKey(source.name, tag, kind);
             m.vertices = v;
+            for (int sm = 0; sm < m.subMeshCount; sm++)
+            {
+                if (m.GetTopology(sm) != MeshTopology.Triangles) continue;
+                var t = m.GetTriangles(sm);
+                var keep = new List<int>(t.Length);
+                for (int k = 0; k + 2 < t.Length; k += 3)
+                    if (!drop[t[k]] && !drop[t[k + 1]] && !drop[t[k + 2]]) { keep.Add(t[k]); keep.Add(t[k + 1]); keep.Add(t[k + 2]); }
+                if (keep.Count != t.Length) m.SetTriangles(keep, sm, false);
+            }
             m.RecalculateBounds();
             return m;
         }
@@ -417,7 +432,7 @@ namespace Rider
 
         /// <summary>Outside play mode (the CI stills) a shown skinned renderer keeps drawing its old skinned mesh
         /// after a mesh swap; switching it off and on makes it skin the new one. In the game it skins every frame.</summary>
-        static void Refresh(SkinnedMeshRenderer smr)
+        internal static void Refresh(SkinnedMeshRenderer smr)
         {
             if (Application.isPlaying || !smr.gameObject.activeSelf) return;
             smr.gameObject.SetActive(false);
@@ -481,6 +496,7 @@ namespace Rider
             var look = PlayerLook.Instance;
             var fig = look != null ? look.Figure : null;
             if (fig == null) return;
+            TallBoots.Fit(fig);
             string id = Wardrobe.HatNow();
             var it = Wardrobe.Find(id);
             string kind = it != null && it.cat == "hat" ? it.icon : "";

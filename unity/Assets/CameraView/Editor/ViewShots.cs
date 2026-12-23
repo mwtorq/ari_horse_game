@@ -96,6 +96,7 @@ namespace CameraView.EditorTools
                         Debug.Log($"[View] barn wall at {wall.point} ({wall.collider.name})");
                     }
                     Riding(cam, horse, player, spot, 0f, 65f, 14f, Path.Combine(dir, "view-barn-wall"), render);
+                    barnWallSpot = spot;
                     barnSideFrom = new Vector3(spot.x, 0f, b.min.z - 8f);
                     barnSideTo = new Vector3(spot.x, 0f, b.max.z + 8f);
 
@@ -124,7 +125,18 @@ namespace CameraView.EditorTools
                         Debug.Log($"[View] stall closeness {room:F2}, field of view {cam.fieldOfView:F1}");
                         render(cam, Path.Combine(dir, "view-stall-after.png"));
                         cam.fieldOfView = fov0;
+                        // Looking into the stall, at its back wall: the tightest view on foot in the barn.
+                        Vector3 inward = stalls[0].transform.position - mid; inward.y = 0f;
+                        OnFoot(cam, eye - inward.normalized * 0.6f, inward.normalized, Path.Combine(dir, "view-stall-in"), stalls[0].name, fov0, render);
                         HideHorse(horse, false);
+                        stallEye = eye; stallLook = mid + Vector3.up * 1.4f;
+
+                        // Riding the length of the aisle and back out of the door end, at a walk.
+                        float lo = float.MaxValue, hi = float.MinValue;
+                        foreach (var st in stalls) { float t = Vector3.Dot(st.transform.position - mid, along); lo = Mathf.Min(lo, t); hi = Mathf.Max(hi, t); }
+                        Vector3 a0 = mid + along * (lo - 1.5f), a1 = mid + along * (hi + 1.5f);
+                        RideTest("barn aisle", horse, player, new[] { a0, a1 }, 0f, 1.6f);
+                        RideTest("barn aisle back", horse, player, new[] { a1, a0 }, 0f, 1.6f);
                     }
                 }
             }
@@ -156,6 +168,7 @@ namespace CameraView.EditorTools
                 Vector3 spot = door.position - wallDir * (nearest > 6f ? 2.2f : 2.2f - nearest);   // 2.2 m out from the wall
                 Debug.Log($"[View] town door {door.name}, wall {nearest:F1} m away");
                 Riding(cam, horse, player, spot, yaw, Mathf.DeltaAngle(yaw, toWall) * 0.75f, 14f, Path.Combine(dir, "view-town"), render);
+                townSpot = spot; townYaw = yaw; townRide = Mathf.DeltaAngle(yaw, toWall) * 0.75f;
             }
 
             // 8. More places (coordinator, Dec 23): inside a shop on foot, riding by a homestead and on foot in it,
@@ -200,6 +213,9 @@ namespace CameraView.EditorTools
             }
             else Debug.Log("[View] no cave passages in the scene");
             Caves(cam, horse, player, dir, fov0, render);
+            TruckTrailerTown(cam, doors, dir, render);
+            ForestGallop(cam, horse, player, dir, render);
+            IpadShots(cam, horse, player, dir, fov0, render);
             // The truck is made at run time (HorseRig from Resources/Trailer/Truck): stand a copy of the model in town.
             var truckModel = Resources.Load<GameObject>("Trailer/Truck");
             if (truckModel != null && doors.Length > 0)
@@ -440,17 +456,17 @@ namespace CameraView.EditorTools
         }
 
         static void RideTest(string name, RanchHorse horse, RanchPlayer player, Vector3 from, Vector3 to, float rideYaw)
-            => RideTest(name, horse, player, new[] { from, to }, rideYaw);
+            => RideTest(name, horse, player, new[] { from, to }, rideYaw, 4f);
 
         /// <summary>Rides the horse along path at a trot, frame by frame, and logs how the camera copes. The heading
         /// turns smoothly toward each next point, as a rider steering round a bend would.</summary>
-        static void RideTest(string name, RanchHorse horse, RanchPlayer player, Vector3[] path, float rideYaw)
+        static void RideTest(string name, RanchHorse horse, RanchPlayer player, Vector3[] path, float rideYaw, float speed)
         {
             var solver = new ViewSolver();
-            float speed = 4f, dt = 1f / 30f;
+            float dt = 1f / 30f;
             int frames = 0, hidden = 0, leafy = 0, edgy = 0, bodyHidden = 0;
             float worst = 0f, nearestCam = float.MaxValue;
-            string pressedBy = "-", jumpAt = "-";
+            string pressedBy = "-", jumpAt = "-", bodyBy = "-";
             Vector3 last = Vector3.zero, focusSmooth = Vector3.zero, vel = Vector3.zero;
             Transform rider = player != null ? player.transform : null;
             float yaw = float.NaN;
@@ -474,7 +490,13 @@ namespace CameraView.EditorTools
                     Vector3 cam = solver.Solve(focusSmooth, yaw + rideYaw, 14f, 5.2f + speed * 0.12f, horse.transform, rider, dt);
                     Vector3 d = cam - focusSmooth;
                     if (solver.Clear(focusSmooth, d.normalized, d.magnitude, horse.transform, rider) < d.magnitude - 0.1f) hidden++;
-                    if (ViewSolver.BodyHidden(cam, focusSmooth, horse.transform, rider) > 0f) bodyHidden++;
+                    if (ViewSolver.BodyHidden(cam, focusSmooth, horse.transform, rider) > 0f)
+                    {
+                        bodyHidden++;
+                        Vector3 low = focusSmooth + Vector3.down * 1.0f;
+                        if (bodyBy == "-" && Physics.Linecast(cam, low, out RaycastHit bh, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                            bodyBy = bh.collider.name + " at frame " + frames;
+                    }
                     if (Canopy.Depth(cam) > 0f) leafy++;
                     if (ViewSolver.NearSolid(cam, -d.normalized, horse.transform, rider) > 0f) edgy++;
                     if (frames > 0) worst = Mathf.Max(worst, Vector3.Distance(cam, last) - speed * dt);
@@ -486,7 +508,7 @@ namespace CameraView.EditorTools
                     frames++;
                 }
             }
-            Debug.Log($"[View] ride {name}: {frames} frames, rider hidden {hidden}, horse partly hidden {bodyHidden}, camera in leaves {leafy}, solid edge by the lens {edgy}, " +
+            Debug.Log($"[View] ride {name}: {frames} frames, rider hidden {hidden}, horse partly hidden {bodyHidden} (first by {bodyBy}), camera in leaves {leafy}, solid edge by the lens {edgy}, " +
                       $"biggest jump beyond the horse's own move {worst:F2} m, nearest {nearestCam:F2} m (near {pressedBy}; jump at {jumpAt})");
         }
 
@@ -522,7 +544,7 @@ namespace CameraView.EditorTools
                 }
                 Debug.Log($"[View] {cave.name}: {path.Count - 1} lights, path {path.Zip(path.Skip(1), (a, b) => Vector3.Distance(a, b)).Sum():F0} m");
                 if (path.Count < 3) continue;
-                RideTest(cave.name + " passage", horse, player, path.ToArray(), 0f);
+                RideTest(cave.name + " passage", horse, player, path.ToArray(), 0f, 4f);
                 int[] at = { 1, path.Count / 2, path.Count - 1 };
                 string[] tag = { "mouth", "middle", "end" };
                 for (int k = 0; k < at.Length; k++)
@@ -659,13 +681,142 @@ namespace CameraView.EditorTools
             cam.transform.position = pos;
             cam.transform.rotation = Quaternion.LookRotation(focus - pos, Vector3.up);
             cam.nearClipPlane = 0.1f;
-            cam.fieldOfView = fov0 + solver.FovAdd;
+            cam.fieldOfView = fov0;
+            for (int i = 0; i < 120; i++) ViewComfort.Apply(cam, solver.FovAdd, 1f / 30f);   // as RanchPlayer does while riding
+            Debug.Log($"[View] {Path.GetFileName(stem)}: field of view {cam.fieldOfView:F1} at aspect {cam.aspect:F2}");
             Debug.Log($"[View] {Path.GetFileName(stem)}: {Canopy.Count} placed trees known, leaves at the camera {Canopy.Depth(pos):F2} m deep, leafy view {Canopy.Blocked(focus, (pos - focus).normalized, Vector3.Distance(pos, focus)):F2} of 1.65; old distance {dist:F2} m, new {Vector3.Distance(pos, focus):F2} m, widen {solver.FovAdd:F1} deg");
             LensReport(cam, Path.GetFileName(stem), horse.transform, player != null ? player.transform : null);
             Debug.Log($"[View] {Path.GetFileName(stem)} horse hidden: old camera {ViewSolver.BodyHidden(focus + back * dist, focus, horse.transform, player != null ? player.transform : null):F1}, " +
                       $"new {ViewSolver.BodyHidden(pos, focus, horse.transform, player != null ? player.transform : null):F1} (0 = in full view)");
             render(cam, stem + "-after.png");
             cam.fieldOfView = fov0;
+            ViewComfort.Apply(cam, 0f, 10f);
+            cam.fieldOfView = fov0;
+        }
+
+        static Vector3 stallEye, stallLook, barnWallSpot, townSpot;
+        static float townYaw, townRide;
+
+        /// <summary>The same views on a 4:3 iPad screen. The stills are 1280 x 720 pixels, so they come out
+        /// stretched sideways: squeeze them to 960 x 720 to see them as the iPad does.</summary>
+        static void IpadShots(Camera cam, RanchHorse horse, RanchPlayer player, string dir, float fov0, Action<Camera, string> render)
+        {
+            cam.aspect = 4f / 3f;
+            try
+            {
+                if (barnWallSpot != Vector3.zero) Riding(cam, horse, player, barnWallSpot, 0f, 65f, 14f, Path.Combine(dir, "view-ipad-barn-wall"), render);
+                if (townSpot != Vector3.zero) Riding(cam, horse, player, townSpot, townYaw, townRide, 14f, Path.Combine(dir, "view-ipad-town"), render);
+                if (stallEye != Vector3.zero)
+                {
+                    HideHorse(horse, true);
+                    OnFoot(cam, stallEye, (stallLook - stallEye).normalized, Path.Combine(dir, "view-ipad-stall"), "stall", fov0, render);
+                    HideHorse(horse, false);
+                }
+            }
+            finally { cam.aspect = 16f / 9f; }
+        }
+
+        /// <summary>A gallop (12 m/s) through the densest stand of trees on the world's terrain tiles.</summary>
+        static void ForestGallop(Camera cam, RanchHorse horse, RanchPlayer player, string dir, Action<Camera, string> render)
+        {
+            const float cell = 40f;
+            var counts = new System.Collections.Generic.Dictionary<Vector2Int, int>();
+            foreach (var t in Terrain.activeTerrains)
+            {
+                if (t == null || t.terrainData == null) continue;
+                var tc = t.GetComponent<TerrainCollider>();
+                if (tc == null || tc.terrainData == null) continue;             // streamed tiles have no ground here
+                Vector3 size = t.terrainData.size, o = t.transform.position;
+                foreach (var ti in t.terrainData.treeInstances)
+                {
+                    if (ti.position.y * size.y < 1.5f) continue;                  // at the waterline
+                    var k = new Vector2Int(Mathf.FloorToInt((o.x + ti.position.x * size.x) / cell), Mathf.FloorToInt((o.z + ti.position.z * size.z) / cell));
+                    counts.TryGetValue(k, out int c); counts[k] = c + 1;
+                }
+            }
+            if (counts.Count == 0) { Debug.Log("[View] no terrain trees for the forest gallop"); return; }
+            var best = counts.OrderByDescending(kv => kv.Value).First();
+            Vector3 mid = new Vector3((best.Key.x + 0.5f) * cell, 0f, (best.Key.y + 0.5f) * cell);
+            Ground(ref mid, 0f);
+            Debug.Log($"[View] densest trees: {best.Value} in a {cell:F0} m square at {mid}");
+            Vector3 a = mid + Vector3.left * 60f, b = mid + Vector3.right * 60f;
+            RideTest("forest gallop", horse, player, new[] { a, mid, b }, 0f, 12f);
+            Riding(cam, horse, player, mid, 90f, 0f, 14f, Path.Combine(dir, "view-forest"), render);
+        }
+
+        /// <summary>The truck with the horse trailer driven along the town's shop fronts, the chase camera worked
+        /// as VehicleDrive does (13 m back and 3.6 m up with a trailer), with a still half-way.</summary>
+        static void TruckTrailerTown(Camera cam, Transform[] doors, string dir, Action<Camera, string> render)
+        {
+            var truckModel = Resources.Load<GameObject>("Trailer/Truck");
+            var trailerModel = Resources.Load<GameObject>("Trailer/HorseTrailer");
+            if (truckModel == null || trailerModel == null || doors.Length < 3) { Debug.Log("[View] no truck, trailer or street for the truck drive"); return; }
+            var truck = UnityEngine.Object.Instantiate(truckModel).transform;
+            var trailer = UnityEngine.Object.Instantiate(trailerModel).transform;
+            try
+            {
+                // Down the street in front of the shops: a chain of door markers, 5 m out from each.
+                var left = doors.ToList();
+                var path = new System.Collections.Generic.List<Vector3>();
+                Transform here = left[0];
+                while (left.Count > 0 && path.Count < 6)
+                {
+                    left.Remove(here);
+                    path.Add(here.position + here.forward * 5f);
+                    if (left.Count == 0) break;
+                    var nextDoor = left.OrderBy(t => (t.position - here.position).sqrMagnitude).First();
+                    if (Vector3.Distance(nextDoor.position, here.position) > 35f) break;    // the next town's shops
+                    here = nextDoor;
+                }
+                var solver = new ViewSolver { shortest = 2.5f };
+                float speed = 6f, dt = 1f / 30f, worst = 0f, nearest = float.MaxValue;
+                int frames = 0, hidden = 0, edgy = 0;
+                Vector3 last = Vector3.zero;
+                Vector3 stillPos = Vector3.zero, stillLook = Vector3.zero;
+                int half = -1;
+                float total = 0f;
+                for (int i = 0; i + 1 < path.Count; i++) total += Vector3.Distance(path[i], path[i + 1]);
+                float run = 0f;
+                for (int seg = 0; seg + 1 < path.Count; seg++)
+                {
+                    Vector3 from = path[seg], to = path[seg + 1];
+                    Vector3 fwd = to - from; fwd.y = 0f;
+                    if (fwd.sqrMagnitude < 0.01f) continue;
+                    float len = fwd.magnitude; fwd /= len;
+                    int n = Mathf.CeilToInt(len / speed / dt);
+                    for (int i = 0; i <= n; i++)
+                    {
+                        Vector3 p = Vector3.Lerp(from, to, i / (float)n);
+                        Ground(ref p, 0f);
+                        truck.SetPositionAndRotation(p, Quaternion.LookRotation(fwd));
+                        Vector3 tp = p - fwd * 6.5f; Ground(ref tp, 0f);
+                        trailer.SetPositionAndRotation(tp, Quaternion.LookRotation(fwd));
+                        Physics.SyncTransforms();
+                        Vector3 roof = p + Vector3.up * 1.8f;
+                        Vector3 cp = p - fwd * 13f + Vector3.up * 3.6f;
+                        Vector3 off = cp - roof; float far = off.magnitude; Vector3 od = off / far;
+                        float oy = Mathf.Atan2(-od.x, -od.z) * Mathf.Rad2Deg, op = Mathf.Asin(od.y) * Mathf.Rad2Deg;
+                        Vector3 c = solver.Solve(roof, oy, op, far, truck, trailer, dt);
+                        Vector3 d = c - roof;
+                        if (solver.Clear(roof, d.normalized, d.magnitude, truck, trailer) < d.magnitude - 0.1f) hidden++;
+                        if (ViewSolver.NearSolid(c, -d.normalized, truck, trailer) > 0f) edgy++;
+                        if (frames > 0) worst = Mathf.Max(worst, Vector3.Distance(c, last) - speed * dt);
+                        nearest = Mathf.Min(nearest, d.magnitude);
+                        last = c; frames++;
+                        run += speed * dt;
+                        if (half < 0 && run >= total / 2f) { half = frames; stillPos = c; stillLook = p + Vector3.up * 1.1f + fwd * 4f; }
+                    }
+                }
+                Debug.Log($"[View] truck and trailer down the street: {frames} frames, {total:F0} m, truck hidden {hidden}, solid edge by the lens {edgy}, " +
+                          $"biggest jump {worst:F2} m, nearest {nearest:F2} m");
+                if (half >= 0)
+                {
+                    cam.transform.SetPositionAndRotation(stillPos, Quaternion.LookRotation(stillLook - stillPos));
+                    cam.nearClipPlane = 0.1f;
+                    render(cam, Path.Combine(dir, "view-truck-trailer-street.png"));
+                }
+            }
+            finally { UnityEngine.Object.DestroyImmediate(truck.gameObject); UnityEngine.Object.DestroyImmediate(trailer.gameObject); }
         }
     }
 }

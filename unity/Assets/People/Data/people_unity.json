@@ -5846,12 +5846,12 @@
   {
    "model": "Rider_F",
    "name": "M_City_BurgundyShowCoat",
-   "baseMap": "RiderF_Neutral_Coat_col.jpg",
+   "baseMap": "RiderF_City_BurgundyShowCoat_col.jpg",
    "normalMap": "RiderF_Shirt_Button_nor.png",
    "color": [
-    0.4286,
-    0.1,
-    0.1571,
+    1,
+    1,
+    1,
     1
    ],
    "smoothness": 0.22,
@@ -5864,12 +5864,12 @@
   {
    "model": "Rider_F",
    "name": "M_City_CharcoalShowCoat",
-   "baseMap": "RiderF_Neutral_Coat_col.jpg",
+   "baseMap": "RiderF_City_CharcoalShowCoat_col.jpg",
    "normalMap": "RiderF_Shirt_Button_nor.png",
    "color": [
-    0.2571,
-    0.2714,
-    0.3,
+    1,
+    1,
+    1,
     1
    ],
    "smoothness": 0.22,
@@ -5882,12 +5882,12 @@
   {
    "model": "Rider_F",
    "name": "M_City_RoyalShowCoat",
-   "baseMap": "RiderF_Neutral_Coat_col.jpg",
+   "baseMap": "RiderF_City_RoyalShowCoat_col.jpg",
    "normalMap": "RiderF_Shirt_Button_nor.png",
    "color": [
-    0.1429,
-    0.2857,
-    0.7143,
+    1,
+    1,
+    1,
     1
    ],
    "smoothness": 0.22,
@@ -5900,12 +5900,12 @@
   {
    "model": "Rider_F",
    "name": "M_City_PlumShowCoat",
-   "baseMap": "RiderF_Neutral_Coat_col.jpg",
+   "baseMap": "RiderF_City_PlumShowCoat_col.jpg",
    "normalMap": "RiderF_Shirt_Button_nor.png",
    "color": [
-    0.4286,
-    0.1714,
-    0.4286,
+    1,
+    1,
+    1,
     1
    ],
    "smoothness": 0.22,
@@ -5918,12 +5918,12 @@
   {
    "model": "Rider_F",
    "name": "M_City_BrownShowCoat",
-   "baseMap": "RiderF_Neutral_Coat_col.jpg",
+   "baseMap": "RiderF_City_BrownShowCoat_col.jpg",
    "normalMap": "RiderF_Shirt_Button_nor.png",
    "color": [
-    0.5143,
-    0.3857,
-    0.2571,
+    1,
+    1,
+    1,
     1
    ],
    "smoothness": 0.22,
@@ -5936,12 +5936,12 @@
   {
    "model": "Rider_F",
    "name": "M_City_GraniteShowCoat",
-   "baseMap": "RiderF_Neutral_Coat_col.jpg",
+   "baseMap": "RiderF_City_GraniteShowCoat_col.jpg",
    "normalMap": "RiderF_Shirt_Button_nor.png",
    "color": [
-    0.7857,
-    0.8,
-    0.8286,
+    1,
+    1,
+    1,
     1
    ],
    "smoothness": 0.22,
@@ -6728,12 +6728,12 @@
   {
    "model": "Rider_M",
    "name": "M_City_BurgundyShowCoat",
-   "baseMap": "RiderM_Neutral_Coat_col.jpg",
+   "baseMap": "RiderM_City_BurgundyShowCoat_col.jpg",
    "normalMap": "RiderM_Shirt_Button_nor.png",
    "color": [
-    0.4286,
-    0.1,
-    0.1571,
+    1,
+    1,
+    1,
     1
    ],
    "smoothness": 0.22,
@@ -6746,12 +6746,12 @@
   {
    "model": "Rider_M",
    "name": "M_City_CharcoalShowCoat",
-   "baseMap": "RiderM_Neutral_Coat_col.jpg",
+   "baseMap": "RiderM_City_CharcoalShowCoat_col.jpg",
    "normalMap": "RiderM_Shirt_Button_nor.png",
    "color": [
-    0.2571,
-    0.2714,
-    0.3,
+    1,
+    1,
+    1,
     1
    ],
    "smoothness": 0.22,
@@ -6764,12 +6764,12 @@
   {
    "model": "Rider_M",
    "name": "M_City_RoyalShowCoat",
-   "baseMap": "RiderM_Neutral_Coat_col.jpg",
+   "baseMap": "RiderM_City_RoyalShowCoat_col.jpg",
    "normalMap": "RiderM_Shirt_Button_nor.png",
    "color": [
-    0.1429,
-    0.2857,
-    0.7143,
+    1,
+    1,
+    1,
     1
    ],
    "smoothness": 0.22,
@@ -6782,12 +6782,12 @@
   {
    "model": "Rider_M",
    "name": "M_City_PlumShowCoat",
-   "baseMap": "RiderM_Neutral_Coat_col.jpg",
+   "baseMap": "RiderM_City_PlumShowCoat_col.jpg",
    "normalMap": "RiderM_Shirt_Button_nor.png",
    "color": [
-    0.4286,
-    0.1714,
-    0.4286,
+    1,
+    1,
+    1,
     1
    ],
    "smoothness": 0.22,
@@ -6800,12 +6800,12 @@
   {
    "model": "Rider_M",
    "name": "M_City_BrownShowCoat",
-   "baseMap": "RiderM_Neutral_Coat_col.jpg",
+   "baseMap": "RiderM_City_BrownShowCoat_col.jpg",
    "normalMap": "RiderM_Shirt_Button_nor.png",
    "color": [
-    0.5143,
-    0.3857,
-    0.2571,
+    1,
+    1,
+    1,
     1
    ],
    "smoothness": 0.22,
@@ -6818,12 +6818,12 @@
   {
    "model": "Rider_M",
    "name": "M_City_GraniteShowCoat",
-   "baseMap": "RiderM_Neutral_Coat_col.jpg",
+   "baseMap": "RiderM_City_GraniteShowCoat_col.jpg",
    "normalMap": "RiderM_Shirt_Button_nor.png",
    "color": [
-    0.7857,
-    0.8,
-    0.8286,
+    1,
+    1,
+    1,
     1
    ],
    "smoothness": 0.22,

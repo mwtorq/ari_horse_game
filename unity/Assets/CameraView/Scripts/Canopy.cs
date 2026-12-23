@@ -70,8 +70,11 @@ namespace CameraView
             list.Add(c);
         }
 
+        static readonly List<(Vector3 at, string kind, float w, float h)> placed = new List<(Vector3 at, string kind, float w, float h)>();
+
         static void Clear()
         {
+            placed.Clear();
             cells.Clear();
             tiles.Clear();
             ranchDone = false;
@@ -92,6 +95,7 @@ namespace CameraView
                     if (t == null || !Kinds.Contains(t.name)) continue;
                     if (t.parent != null && Kinds.Contains(t.parent.name)) continue;      // the model inside a holder
                     Add(t.position.x, t.position.z, t.position.y, t.name, t.lossyScale.x, t.lossyScale.y);
+                    placed.Add((t.position, t.name, t.lossyScale.x, t.lossyScale.y));
                     Count++;
                 }
             }
@@ -105,7 +109,14 @@ namespace CameraView
                 Vector3 o = t.GetPosition(), size = t.terrainData.size;
                 const float margin = 40f;
                 if (near.x < o.x - margin || near.x > o.x + size.x + margin || near.z < o.z - margin || near.z > o.z + size.z + margin) continue;
-                if (tiles.Count >= MaxTiles) { Clear(); ranchDone = true; }   // the ranch trees are near the start; far rides drop them
+                if (tiles.Count >= MaxTiles)
+                {
+                    // Start the terrain part over, but keep the placed trees: dropping them (as this did) left the
+                    // camera in the ranch's and town's leaves again after any long ride or drive (CI run 51391866932).
+                    cells.Clear();
+                    tiles.Clear();
+                    foreach (var pt in placed) Add(pt.at.x, pt.at.z, pt.at.y, pt.kind, pt.w, pt.h);
+                }
                 tiles.Add(t);
                 var td = t.terrainData;
                 var protos = td.treePrototypes;

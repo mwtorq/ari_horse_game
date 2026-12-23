@@ -129,11 +129,11 @@ namespace CameraView
         }
 
         /// <summary>How much of the horse (or the truck's body) below the focus is cut off from the camera at
-        /// cam: two sight lines, to the saddle and to the chest, 1.3 m under the focus. The focus line itself can
+        /// cam: two sight lines, to the back and the chest, 1 m under the focus. The focus line itself can
         /// be clear while a porch beam crosses the horse (the homestead still, run 51374696806).</summary>
         public static float BodyHidden(Vector3 cam, Vector3 focus, Transform ignoreA, Transform ignoreB)
         {
-            Vector3 low = focus + Vector3.down * 1.3f;
+            Vector3 low = focus + Vector3.down * 1.0f;   // the horse's back and barrel; 1.3 m read bumps in the grass by its knees as cover
             Vector3 flat = focus - cam; flat.y = 0f;
             Vector3 ahead = flat.sqrMagnitude > 0.01f ? flat.normalized : Vector3.forward;
             float n = 0f;
@@ -216,17 +216,33 @@ namespace CameraView
         /// rays and one up; measured four times a second.</summary>
         public static float Closeness(Vector3 eye, Transform ignore)
         {
-            if (Time.realtimeSinceStartup < nextRoom) return room;
+            // Measured again at once after a jump (a teleport, the next CI still): CI stills taken within a quarter
+            // second of each other all read the first spot's value.
+            if (Time.realtimeSinceStartup < nextRoom && (eye - roomAt).sqrMagnitude < 0.25f) return room;
             nextRoom = Time.realtimeSinceStartup + 0.25f;
+            roomAt = eye;
             const float reach = 7f;
             float sum = 0f;
+            // At the eye and at chest height: a stall's walls stop below the eye, with only bars above them, so
+            // rays at the eye alone saw the stall as open (closeness 0.25 looking at its back wall).
+            Vector3 chest = eye + Vector3.down * 0.7f;
             for (int i = 0; i < Around.Length; i++)
-                sum += RayFree(eye, Around[i], reach, ignore);
+            {
+                free[i] = Mathf.Min(RayFree(eye, Around[i], reach, ignore), RayFree(chest, Around[i], reach, ignore));
+                sum += free[i];
+            }
             float avg = sum / Around.Length;
-            float roof = RayFree(eye, Vector3.up, 6f, ignore) < 6f ? 1f : 0f;
-            room = Mathf.Clamp01(Mathf.InverseLerp(6.5f, 2.5f, avg) * (0.6f + 0.4f * roof));   // was 5.5 to 1.8: a stall read only 0.2
+            // Half from the four nearest sides: a stall's open front onto the aisle used to dilute it to 0.35.
+            System.Array.Sort(free);
+            float near4 = (free[0] + free[1] + free[2] + free[3]) / 4f;
+            float d = 0.5f * avg + 0.5f * near4;
+            float roof = RayFree(eye, Vector3.up, 12f, ignore) < 12f ? 1f : 0f;     // a barn's roof is 8-10 m up
+            room = Mathf.Clamp01(Mathf.InverseLerp(6.5f, 2.5f, d) * (0.6f + 0.4f * roof));   // was 5.5 to 1.8: a stall read only 0.2
             return room;
         }
+
+        static Vector3 roomAt = new Vector3(1e6f, 0f, 0f);
+        static readonly float[] free = new float[8];
 
         static readonly RaycastHit[] rayHits = new RaycastHit[12];
 
