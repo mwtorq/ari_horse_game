@@ -121,6 +121,7 @@ namespace People.EditorTools
             RiderFaces(dir, cam, render);
             Lineup(dir, cam, render);
             HoursLog();
+            try { ChatProbe(); } catch (Exception e) { Debug.LogWarning("[People] chat probe failed: " + e); }
             Debug.Log("[People] motion shots -> " + dir);
         }
 
@@ -300,6 +301,39 @@ namespace People.EditorTools
         }
 
         // How many of the cast are out at a few hours (B306), from the same hours rule PersonWander uses.
+        // B576: two neighbours 1.6 m apart should pair up for a chat, one talking and one listening, and part again.
+        static void ChatProbe()
+        {
+            var made = new List<GameObject>();
+            try
+            {
+                var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+                var ws = new List<PersonWander>();
+                foreach (var (n, x) in new[] { ("Background_Female_Adult_04", 0f), ("Background_Male_Adult_05", 1.6f) })
+                {
+                    var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PeopleBuilder.PrefabDir}/{n}.prefab");
+                    var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab); made.Add(go);
+                    go.transform.position = new Vector3(x, 0f, 30f);
+                    var a = go.GetComponent<Animator>(); a.Rebind(); a.Update(0f);
+                    var w = go.GetComponent<PersonWander>();
+                    typeof(PersonWander).GetMethod("Start", flags).Invoke(w, null);
+                    typeof(PersonWander).GetMethod("OnEnable", flags).Invoke(w, null);
+                    typeof(PersonWander).GetField("nextChat", flags).SetValue(w, -100f);
+                    ws.Add(w);
+                }
+                var chat = typeof(PersonWander).GetMethod("Chat", flags);
+                bool on = (bool)chat.Invoke(ws[0], null);
+                var partner = typeof(PersonWander).GetField("partner", flags);
+                var a0 = ws[0].GetComponent<Animator>(); var a1 = ws[1].GetComponent<Animator>();
+                Debug.Log($"[People] chat probe: paired {on}, partners {(partner.GetValue(ws[0]) as PersonWander)?.name} / {(partner.GetValue(ws[1]) as PersonWander)?.name}, " +
+                          $"talking {a0.GetBool("Talking")}/{a1.GetBool("Talking")}, talk/listen {a0.GetInteger("TalkVar")}/{a1.GetInteger("TalkVar")}");
+                typeof(PersonWander).GetMethod("EndChat", flags).Invoke(ws[0], null);
+                Debug.Log($"[People] chat probe ended: partners {partner.GetValue(ws[0]) == null}/{partner.GetValue(ws[1]) == null}, talking {a0.GetBool("Talking")}/{a1.GetBool("Talking")}");
+                foreach (var w in ws) typeof(PersonWander).GetMethod("OnDisable", flags).Invoke(w, null);
+            }
+            finally { foreach (var g in made) UnityEngine.Object.DestroyImmediate(g); }
+        }
+
         static void HoursLog()
         {
             var spots = File.ReadAllText(PeopleBuilder.Root + "/Data/cast_spots.json");
