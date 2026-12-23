@@ -28,18 +28,25 @@ namespace Backlog
             public Func<RanchHorse, Dressage, bool> form; public string pirouette;
         }
 
-        static readonly Step[] Test =
+        // Every movement a rider can show. The freestyle class is the rider's own pick from these (B476).
+        static readonly Step[] Moves =
         {
             new Step { ask = "Collected trot down the center line to X", kind = Kind.Reach, to = X, time = 25f,
                 form = (h, d) => d.Collected && h.Gait == 2 },
-            new Step { ask = "Halt at X and salute", kind = Kind.Hold, need = 3f, time = 12f, form = (h, d) => h.Speed < 0.25f && d.MoveName == "None" },
-            new Step { ask = "Piaffe", kind = Kind.Hold, need = 6f, time = 15f, form = (h, d) => d.MoveName == "Piaffe" },
-            new Step { ask = "Passage", kind = Kind.Hold, need = 6f, time = 15f, form = (h, d) => d.MoveName == "Passage" },
+            new Step { ask = "Halt and salute (stand still)", kind = Kind.Hold, need = 3f, time = 12f, form = (h, d) => h.Speed < 0.25f && d.MoveName == "None" },
+            new Step { ask = "Piaffe (press Piaffe and keep it going)", kind = Kind.Hold, need = 6f, time = 15f, form = (h, d) => d.MoveName == "Piaffe" },
+            new Step { ask = "Passage (press Passage and keep it going)", kind = Kind.Hold, need = 6f, time = 15f, form = (h, d) => d.MoveName == "Passage" },
             new Step { ask = "Collected canter", kind = Kind.Hold, need = 8f, time = 20f, form = (h, d) => d.Collected && h.Gait == 3 },
             new Step { ask = "Canter pirouette left", kind = Kind.Pirouette, pirouette = "PirouetteLeft", time = 15f, form = (h, d) => d.MoveName == "PirouetteLeft" },
             new Step { ask = "Canter pirouette right", kind = Kind.Pirouette, pirouette = "PirouetteRight", time = 15f, form = (h, d) => d.MoveName == "PirouetteRight" },
             new Step { ask = "Collected walk to C", kind = Kind.Reach, to = C, time = 35f, form = (h, d) => d.Collected && h.Gait == 1 },
         };
+        // The set test, five movements, one prompt at a time ("dressage shows don't make sense - very complicated",
+        // user, Dec 22, 2026; B463): trot to X, halt, piaffe, collected canter, walk to C.
+        static readonly Step[] SetTest = { Moves[0], Moves[1], Moves[2], Moves[4], Moves[7] };
+        Step[] Test = SetTest;
+        bool picking, freestyle;
+        readonly System.Collections.Generic.List<int> picked = new System.Collections.Generic.List<int>();
 
         public static DressageShow Instance { get; private set; }
         /// <summary>True while a test is on (Rider.Wardrobe changes into the show outfit).</summary>
@@ -48,10 +55,12 @@ namespace Backlog
 
         RanchPlayer player;
         bool running, nearA;
+        float goAt;
+        GUIStyle letter;
         int step;
         float stepAt, held, inForm, seen, total, bannerUntil;
         bool pirouetted;
-        readonly float[] marks = new float[Test.Length];
+        readonly float[] marks = new float[8];
         string banner = "";
         GUIStyle title, button;
 
@@ -95,12 +104,15 @@ namespace Backlog
         {
             if (player == null) player = GetComponent<RanchPlayer>();
             RanchHorse mount = player != null ? player.Mount : null;
-            nearA = mount != null && !running && (Flat - A).magnitude < StartReach && InArena(Flat, LeaveMargin - 2f);
+            // Entered at A, or beside Abby, who runs the test; Start then sets the horse at A.
+            nearA = mount != null && !running && (((Flat - A).magnitude < StartReach && InArena(Flat, LeaveMargin - 2f)) ||
+                RanchQuests.HostInReach("dressage host", transform.position));
             if (!running) return;
             if (mount == null) { Finish("You got off: the test is over."); return; }
             if (!InArena(Flat, LeaveMargin)) { Finish("You left the arena: the test is over."); return; }
             var d = Dressage.Instance;
             if (d == null) { Finish(""); return; }
+            if (Time.time < goAt) { stepAt = Time.time; return; }
 
             var s = Test[step];
             float e = Time.time - stepAt;
@@ -158,7 +170,15 @@ namespace Backlog
 
         void Begin()
         {
+            RanchHorse ridden = player != null ? player.Mount : null;
+            if (ridden != null && (Flat - A).magnitude > 4f)
+            {
+                Vector3 spot = new Vector3(A.x, ridden.transform.position.y, A.y + 1.5f);
+                if (Physics.Raycast(spot + Vector3.up * 30f, Vector3.down, out RaycastHit ground, 80f, ~0, QueryTriggerInteraction.Ignore)) spot.y = ground.point.y;
+                ridden.PlaceAt(spot + Vector3.up * 0.1f, 0f);      // at A, facing up the center line to C
+            }
             running = true;
+            goAt = Time.time + 3f;          // the test begins three seconds after Start
             step = 0;
             total = 0f;
             NextStep();
@@ -194,15 +214,21 @@ namespace Backlog
             RanchStore.SetInt(key, rounds + 1);
             bool best = score > Best;
             if (best) RanchStore.SetInt("dressage_show_best", score);
-            int coins = Mathf.Clamp(Mathf.RoundToInt((pct - 40f) * 4f), 0, 150);
-            if (rounds > 0) coins /= 4;
+            // Prizes by place, as for jumping (user, Dec 22, 2026; B462): 50 coins and 5 gems, 30 coins and 1 gem,
+            // 10 coins, then nothing. Later rounds of a day pay 80%, 75%, then 70% of the coins (B475) and no gems.
+            int place = pct >= 70f ? 0 : pct >= 62f ? 1 : pct >= 55f ? 2 : 3;
+            int coins = new[] { 50, 30, 10, 0 }[place], gems = new[] { 5, 1, 0, 0 }[place];
+            if (rounds > 0) { coins = RanchChampionship.RepeatPay(coins, rounds); gems = 0; }
             string pay = RanchWallet.Earn(coins, Mathf.RoundToInt(pct / 4f));
+            if (gems > 0) pay += "  " + RanchWallet.EarnGems(gems);
+            RanchChampionship.FreestyleClass = freestyle;
             string champ = RanchChampionship.Report("dressage", pct);
+            RanchChampionship.FreestyleClass = false;
             if (champ.Length > 0) pay += "\n" + champ;
             if (h != null && h.Needs != null) HorseStats.TrainObedience(h, 0.02f);
             if (player != null) player.Did("dressage");
             RanchStore.Flush();
-            banner = $"Test score {pct:0.0}%.  {ribbon}" + (best ? "  A new best!" : "") + "\n" + pay;
+            banner = $"{(freestyle ? "Freestyle" : "Test")} score {pct:0.0}%.  {ribbon}" + (best ? "  A new best!" : "") + "\n" + pay;
             bannerUntil = Time.time + 11f;
         }
 
@@ -212,11 +238,15 @@ namespace Backlog
             return new Rect(h * 0.5f, Screen.height * 0.42f, h * 3.4f, h);
         }
 
-        bool Over(Vector2 gui) => nearA && StartRect().Contains(gui);
+        bool Over(Vector2 gui) => picking || (nearA && (StartRect().Contains(gui) || FreeRect().Contains(gui)));
+
+        static Rect FreeRect() { Rect r = StartRect(); r.y += r.height * 1.15f; return r; }
 
         void OnGUI()
         {
             if (RanchMap.IsOpen) return;
+            DrawLetters();
+            if (!nearA || running) picking = false;
             if (!running && !nearA && Time.time >= bannerUntil) return;
             if (title == null)
             {
@@ -226,7 +256,15 @@ namespace Backlog
             int u = Mathf.Max(13, Ranch.RanchHud.FontBase / 30);
             title.fontSize = Mathf.RoundToInt(u * 1.2f); button.fontSize = Mathf.RoundToInt(u * 1.05f);
 
-            if (running)
+            if (running && Time.time < goAt)
+            {
+                // Three, two, one.
+                int keep = title.fontSize;
+                title.fontSize = Mathf.RoundToInt(u * 4f);
+                Shadowed(new Rect(Screen.width * 0.3f, Screen.height * 0.36f, Screen.width * 0.4f, u * 5f), Mathf.Clamp(Mathf.CeilToInt(goAt - Time.time), 1, 3).ToString());
+                title.fontSize = keep;
+            }
+            else if (running)
             {
                 var s = Test[step];
                 int left = Mathf.Max(0, Mathf.CeilToInt(s.time - (Time.time - stepAt)));
@@ -237,11 +275,82 @@ namespace Backlog
             else if (nearA)
             {
                 GUI.color = new Color(1f, 1f, 1f, 0.9f);
-                if (Ranch.RanchHud.Button(StartRect(), Best > 0 ? $"Start dressage test (best {Best}%)" : "Start dressage test", button)) Begin();
+                if (RanchQuests.HostButton("dressage host", StartRect(), Best > 0 ? $"Start dressage test (best {Best}%)" : "Start dressage test", button,
+                        transform.position, out string hostSaid)) { freestyle = false; Test = SetTest; Begin(); }
+                // Championship days: the freestyle class, your own choice of movements.
+                if (RanchChampionship.DressageOpen && RanchQuests.HostReady("dressage host") && !picking &&
+                    Ranch.RanchHud.Button(FreeRect(), "Freestyle: choose your moves", button)) { picking = true; picked.Clear(); }
+                if (picking) DrawPicker(u);
+                if (hostSaid != null) { banner = hostSaid; bannerUntil = Time.time + 6f; }
                 GUI.color = Color.white;
             }
             if (Time.time < bannerUntil)
                 Shadowed(new Rect(Screen.width * 0.15f, Screen.height * 0.26f, Screen.width * 0.7f, u * 6f), banner);
+        }
+
+        // The arena letters, large and plain (B464): a white board with a black letter stands over each marker
+        // on screen whenever you ride near the arena, and the one the test sends you to is yellow and bigger.
+        static readonly string[] LetterNames = { "A", "X", "C", "B", "E" };
+        static readonly Vector2[] LetterSpots = { A, X, C, new Vector2(Center.x + HalfW, Center.y), new Vector2(Center.x - HalfW, Center.y) };
+
+        void DrawLetters()
+        {
+            var cam = Camera.main;
+            if (cam == null || player == null || player.Mount == null || Ranch.RanchHud.Covered) return;
+            if ((Flat - Center).magnitude > 80f) return;
+            if (letter == null) letter = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+            int u = Mathf.Max(13, Ranch.RanchHud.FontBase / 30);
+            float ground = player.Mount.transform.position.y;
+            for (int i = 0; i < LetterNames.Length; i++)
+            {
+                Vector3 sp = cam.WorldToScreenPoint(new Vector3(LetterSpots[i].x, ground + 2.6f, LetterSpots[i].y));
+                if (sp.z < 1.5f) continue;
+                bool target = running && Time.time >= goAt && Test[step].kind == Kind.Reach && (Test[step].to - LetterSpots[i]).sqrMagnitude < 1f;
+                float size = Mathf.Clamp(u * 45f / sp.z, u * 1.7f, u * 4.2f) * (target ? 1.35f + 0.1f * Mathf.Sin(Time.time * 5f) : 1f);
+                var r = new Rect(sp.x - size * 0.5f, Screen.height - sp.y - size * 0.5f, size, size);
+                GUI.color = new Color(0f, 0f, 0f, 0.7f);
+                GUI.DrawTexture(new Rect(r.x - 3f, r.y - 3f, r.width + 6f, r.height + 6f), Texture2D.whiteTexture);
+                GUI.color = target ? new Color(1f, 0.85f, 0.2f) : new Color(1f, 1f, 1f, 0.95f);
+                GUI.DrawTexture(r, Texture2D.whiteTexture);
+                GUI.color = Color.black;
+                letter.fontSize = Mathf.RoundToInt(size * 0.72f);
+                GUI.Label(r, LetterNames[i], letter);
+            }
+            GUI.color = Color.white;
+        }
+
+        // The freestyle picker: tap the movements you want, in the order you will ride them, then Start.
+        void DrawPicker(int u)
+        {
+            float w = Ranch.RanchHud.PanelWidth(0.5f), row = Mathf.Max(40f, u * 2.4f), h = row * (Moves.Length + 3.2f);
+            var p = new Rect((Screen.width - w) * 0.5f, Mathf.Max(Ranch.RanchHud.TopInset, (Screen.height - h) * 0.5f), w, h);
+            GUI.color = new Color(0f, 0f, 0f, 0.78f);
+            GUI.DrawTexture(p, Texture2D.whiteTexture);
+            GUI.color = Color.white;
+            Ranch.RanchHud.Label(new Rect(p.x, p.y, p.width, row * 1.2f), "Freestyle: tap three or more movements, in your order. Marks are for accuracy.", title);
+            float y = p.y + row * 1.3f;
+            for (int i = 0; i < Moves.Length; i++)
+            {
+                int at = picked.IndexOf(i);
+                GUI.color = at >= 0 ? new Color(1f, 0.85f, 0.3f) : Color.white;
+                if (Ranch.RanchHud.Button(new Rect(p.x + row * 0.3f, y, p.width - row * 0.6f, row * 0.92f), (at >= 0 ? (at + 1) + ". " : "") + Moves[i].ask, button))
+                { if (at >= 0) picked.RemoveAt(at); else picked.Add(i); }
+                y += row;
+            }
+            GUI.color = Color.white;
+            GUI.enabled = picked.Count >= 3;
+            if (Ranch.RanchHud.Button(new Rect(p.x + row * 0.3f, y + row * 0.3f, p.width * 0.5f, row * 1.2f), picked.Count >= 3 ? $"Start ({picked.Count} movements)" : "Pick three or more", button))
+            {
+                var mine = new Step[picked.Count];
+                for (int i = 0; i < mine.Length; i++) mine[i] = Moves[picked[i]];
+                Test = mine;
+                freestyle = true;
+                picking = false;
+                RanchQuests.HostUsed("dressage host");
+                Begin();
+            }
+            GUI.enabled = true;
+            if (Ranch.RanchHud.Button(new Rect(p.xMax - row * 0.3f - p.width * 0.3f, y + row * 0.3f, p.width * 0.3f, row * 1.2f), "Cancel", button)) picking = false;
         }
 
         void Shadowed(Rect r, string text)

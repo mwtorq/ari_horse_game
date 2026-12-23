@@ -147,7 +147,7 @@ namespace Ranch
             int level = RanchWallet.Level;
             string xpLine = level >= RanchWallet.MaxLevel ? $"Level {level}" : $"Level {level}   XP {RanchWallet.Xp - RanchWallet.XpFor(level)}/{RanchWallet.XpFor(level + 1) - RanchWallet.XpFor(level)}";
             {
-                float ih = u * 1.25f, gap = u * 0.45f, hy0 = RanchHud.Narrow ? RanchHud.Row(ih).y : Screen.height * 0.012f + u * 0.2f;
+                float ih = u * 1.25f, gap = u * 0.45f, hy0 = RanchHud.CoinsY;
                 bool hasGems = RanchWallet.Gems > 0;
                 string coinText = RanchWallet.Coins.ToString(), gemText = RanchWallet.Gems.ToString(), lv = "Lv " + level;
                 if (topStyle == null) topStyle = new GUIStyle(title) { alignment = TextAnchor.MiddleLeft };
@@ -187,21 +187,50 @@ namespace Ranch
                 GUI.color = Color.white;
                 if (tasksOpen)
                 {
+                    // One list for everything there is to do (B460): the main task (mending the ranch), today's
+                    // tasks, and the favors taken on for people. Nothing of it is written on the play screen.
+                    string main = RanchRepairUI.Summary();
+                    var favors = RanchQuests.Active();
+                    int lines = today.Length + (main.Length > 0 ? 1 : 0) + Mathf.Max(1, favors.Count);
                     Rect q = PanelRect();
-                    q.height = u * 12.5f;
-                    q.height = u * 14.5f;
-                    q.y = Screen.height * 0.012f + u * 2.2f;
+                    q.height = Mathf.Min(Screen.height * 0.9f, u * (11.5f + 2.3f * lines));
+                    q.y = Mathf.Max(RanchHud.TopInset, (Screen.height - q.height) * 0.5f);
                     GUI.color = new Color(0f, 0f, 0f, 0.78f);
                     GUI.DrawTexture(q, Texture2D.whiteTexture);
                     GUI.color = Color.white;
-                    Ranch.RanchHud.Label(new Rect(q.x, q.y + u * 0.4f, q.width, u * 2f), "Today's tasks", title);
+                    Ranch.RanchHud.Label(new Rect(q.x, q.y + u * 0.4f, q.width, u * 2f), "Tasks", title);
                     Ranch.RanchHud.Label(new Rect(q.x, q.y + u * 2.3f, q.width, u * 1.6f), xpLine, title);
                     float ty = q.y + u * 4.4f;
+                    Rect line = new Rect(q.x + u, ty, q.width - u * 2f, u * 2.2f);
+                    if (main.Length > 0)
+                    {
+                        GUI.color = new Color(1f, 0.9f, 0.55f);
+                        Ranch.RanchHud.Label(line, "Main task", label);
+                        GUI.color = Color.white;
+                        line.y += u * 1.9f;
+                        Ranch.RanchHud.Label(line, main, label);
+                        line.y += u * 2.6f;
+                    }
+                    GUI.color = new Color(1f, 0.9f, 0.55f);
+                    Ranch.RanchHud.Label(line, "Today", label);
+                    GUI.color = Color.white;
+                    line.y += u * 1.9f;
                     foreach (var t in today)
                     {
                         string state = RanchTasks.Done(t) ? "done" : t.need > 1 ? $"{RanchTasks.Progress(t)}/{t.need}" : "to do";
-                        Ranch.RanchHud.Label(new Rect(q.x + u, ty, q.width - u * 2f, u * 2.2f), $"{t.text}  ({state})   {t.coins} coins, {t.xp} XP", label);
-                        ty += u * 2.3f;
+                        Ranch.RanchHud.Label(line, $"{t.text}  ({state})   {t.coins} coins, {t.xp} XP", label);
+                        line.y += u * 2.3f;
+                    }
+                    line.y += u * 0.3f;
+                    GUI.color = new Color(1f, 0.9f, 0.55f);
+                    Ranch.RanchHud.Label(line, "Favors for people", label);
+                    GUI.color = Color.white;
+                    line.y += u * 1.9f;
+                    if (favors.Count == 0) Ranch.RanchHud.Label(line, "None taken on. People in town ask for one a day.", label);
+                    foreach (var f in favors)
+                    {
+                        Ranch.RanchHud.Label(line, f, label);
+                        line.y += u * 2.3f;
                     }
                     if (Ranch.RanchHud.Button(new Rect(q.x + q.width * 0.35f, q.yMax - u * 2.6f, q.width * 0.3f, u * 2.2f), "Close", button)) tasksOpen = false;
                     return;

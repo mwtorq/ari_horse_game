@@ -108,12 +108,23 @@ namespace Ranch
 
         void Apply()
         {
-            // The sun turns from due east at 6 AM through the south at noon to due west at 6 PM.
-            float a = (hour - 6f) / 12f * Mathf.PI;
+            // Day length goes by the season (user, Dec 22, 2026; B474). Summer: bright through the afternoon,
+            // sunset until 9 PM, then dusk, and fully dark at 11 PM. Winter has the shortest days, but 6 PM is
+            // never dark. The sun turns from due east at sunrise through the south to due west at sunset.
+            int season = ((Mathf.Max(1, day) - 1) / 7) % 4;          // spring, summer, fall, winter (Seasons.DaysPerSeason)
+            float rise = season == 1 ? 5.5f : season == 3 ? 7f : 6.25f;
+            float set = season == 1 ? 21f : season == 3 ? 19f : 20f;
+            float a = hour >= rise && hour <= set
+                ? (hour - rise) / (set - rise) * Mathf.PI
+                : Mathf.PI + Mathf.Repeat(hour - set, 24f) / (24f - (set - rise)) * Mathf.PI;
             Vector3 east = Vector3.right, upSouth = Quaternion.AngleAxis(-Latitude, Vector3.right) * Vector3.up;
             Vector3 toSun = (Mathf.Cos(a) * east + Mathf.Sin(a) * upSouth).normalized;
             float elevation = Mathf.Asin(Mathf.Clamp(toSun.y, -1f, 1f)) * Mathf.Rad2Deg;
-            float day01 = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-4f, 12f, elevation));
+            // Full daylight from half an hour after sunrise to half an hour before sunset; the light then goes
+            // over two hours of dusk (one and a half of dawn).
+            float day01 = hour < 12f
+                ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(rise - 1.5f, rise + 0.5f, hour))
+                : 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(set - 0.5f, set + 2f, hour));
             float lowSun = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(2f, 24f, elevation));
             Daylight = day01;
 
@@ -156,10 +167,9 @@ namespace Ranch
             if (labelStyle == null) labelStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleRight, fontStyle = FontStyle.Bold };
             float h = Mathf.Max(30f, Ranch.RanchHud.ButtonBase * 0.075f);
             labelStyle.fontSize = Mathf.Max(12, Ranch.RanchHud.FontBase / 40);
-            var r = new Rect(Screen.width - h * 2.2f - h * 5.3f, h * 0.5f, h * 5.3f, h);          // left of the three-dot button
+            var r = RanchHud.ClockRect;          // one fixed place: top center, under the coins (B451)
+            labelStyle.alignment = TextAnchor.MiddleCenter;
             string text = Label;
-            // A narrow screen has no room for it beside the buttons and the coins: it takes a status row (B416).
-            if (RanchHud.Narrow) r = RanchHud.Row(text, labelStyle);
             GUI.color = new Color(0f, 0f, 0f, 0.6f);
             Ranch.RanchHud.Label(new Rect(r.x + 1.5f, r.y + 1.5f, r.width, r.height), text, labelStyle);
             GUI.color = Color.white;

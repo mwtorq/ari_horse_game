@@ -344,7 +344,8 @@ namespace Backlog
             label.alignment = TextAnchor.MiddleLeft;
             y += u * 1.7f;
 
-            var list = Stock();
+            // Only the horses a rider of your level may buy are shown (user, Dec 22, 2026; B468).
+            var list = Stock().FindAll(o => RanchWallet.Level >= o.level);
             float row = (p.yMax - y - u * 6.2f) / Mathf.Max(1, list.Count);
             for (int i = 0; i < list.Count; i++)
             {

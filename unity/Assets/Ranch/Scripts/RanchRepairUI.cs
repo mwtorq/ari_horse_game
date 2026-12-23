@@ -56,6 +56,15 @@ namespace Ranch
 
         void Note(string text) { said = text; saidUntil = Time.time + 4.5f; }
 
+        /// <summary>The main task, for the Tasks list: how far the ranch repairs are, and the supplies in hand. "" when all is mended.</summary>
+        public static string Summary()
+        {
+            int total = RanchRepairs.Spots.Count, done = RanchRepairs.FixedCount();
+            if (total <= 0) return "";
+            if (done >= total) return "Mend the ranch: all " + total + " repairs done.";
+            return $"Mend the ranch: {done} of {total} repairs done.   Boards {RanchRepairs.Boards}, nails {RanchRepairs.Nails}, paint {RanchRepairs.Paint}";
+        }
+
         static Rect ButtonRect()
         {
             float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
@@ -79,14 +88,7 @@ namespace Ranch
             label.fontSize = u;
             small.fontSize = Mathf.RoundToInt(u * 0.85f);
 
-            int total = RanchRepairs.Spots.Count, done = RanchRepairs.FixedCount();
-            // Under the Menu and Bag buttons (B430); the horse panel takes that spot while it is open.
-            if (total > 0 && done < total)
-            {
-                string line = $"Ranch repairs {done} of {total}    Boards {RanchRepairs.Boards}   Nails {RanchRepairs.Nails}   Paint {RanchRepairs.Paint}";
-                small.wordWrap = true;
-                Shadowed(RanchHud.Row(line, small), line, small);
-            }
+            // The repairs count is no longer written top left: it is in the Tasks list (three dots), see Summary (B460).
 
             var b = ButtonRect();
             if (working != null)

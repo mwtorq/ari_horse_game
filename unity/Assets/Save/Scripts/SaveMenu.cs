@@ -142,7 +142,7 @@ namespace Saves
 
         void Styles()
         {
-            float h = UnityEngine.Screen.height;
+            float h = Ranch.RanchHud.FontBase;          // follows the screen's shape, so the words fit a phone held upright
             if (title == null)
             {
                 title = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
@@ -164,6 +164,14 @@ namespace Saves
 
         void OnGUI()
         {
+            // This menu's own words always show, also while it covers the game's (B452).
+            Ranch.RanchHud.MenuDraws(true);
+            try { DrawAll(); }
+            finally { Ranch.RanchHud.MenuDraws(false); }
+        }
+
+        void DrawAll()
+        {
             var d = SaveDirector.Instance;
             if (d == null) return;
             Styles();
@@ -173,6 +181,7 @@ namespace Saves
             if (d.Loading)
             {
                 var was = GUI.color;
+                Ranch.RanchHud.Cover();
                 GUI.color = Color.black;
                 GUI.DrawTexture(new Rect(0, 0, UnityEngine.Screen.width, UnityEngine.Screen.height), Texture2D.whiteTexture);
                 GUI.color = was;
@@ -194,6 +203,7 @@ namespace Saves
 
             GUI.DrawTexture(new Rect(0, 0, UnityEngine.Screen.width, UnityEngine.Screen.height), shade);
             Rect panel = Center(safe, Mathf.Min(0.9f, 1.25f * safe.height / Mathf.Max(1f, safe.width)), 0.9f);
+            Ranch.RanchHud.Cover();          // the game's own words and buttons stay hidden under this menu
             switch (screen)
             {
                 case Screen.Title: DrawTitle(panel, d); break;

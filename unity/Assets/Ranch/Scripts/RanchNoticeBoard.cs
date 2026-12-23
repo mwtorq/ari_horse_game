@@ -34,7 +34,7 @@ namespace Ranch
             string when = e.Open(clock != null ? clock.day : 1, clock != null ? clock.hour : 8f)
                 ? "OPEN NOW until " + RanchChampionship.HourText(e.hour + RanchChampionship.OpenHours)
                 : "Day " + e.day + ", " + RanchChampionship.HourText(e.hour) + " to " + RanchChampionship.HourText(e.hour + RanchChampionship.OpenHours);
-            return RanchChampionship.VenueName(e.venue).ToUpperInvariant() + "\n" + when + "\nat " + RanchChampionship.VenuePlace(e.venue) + "\nPrize 250 coins + 5 gems";
+            return RanchChampionship.VenueName(e.venue).ToUpperInvariant() + (e.final ? " GRAND FINAL" : "") + "\n" + when + "\nat " + RanchChampionship.VenuePlace(e.venue) + "\nPrize " + RanchChampionship.FirstPrize(e);
         }
 
         void OnDestroy() { if (Instance == this) Instance = null; }
