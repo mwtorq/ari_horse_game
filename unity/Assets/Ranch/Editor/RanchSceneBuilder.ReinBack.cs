@@ -18,8 +18,36 @@ namespace Ranch.EditorTools
 
         static AnimationClip MakeReinBack(string model, AnimationClip trot)
         {
+            bool Leg(string p) => p.Contains("Clavicle") || p.Contains("Thing") || p.Contains("scapula") || p.Contains("femur") ||
+                                  p.Contains("Leg") || p.Contains("leg") || p.Contains("Hoof") || p.Contains("hoof") ||
+                                  p.Contains("Foot") || p.Contains("foot") || p.Contains("Arm") || p.Contains("Hand");
+            bool Sway(string p) => p.Contains("Hair") || p.Contains("Tail") || p.Contains("tail") || p.Contains("mane") || p.Contains("hair");
+            return Derive(trot, model + "_ReinBack", true, p => Sway(p) ? 1f : Leg(p) ? ReinBackGain : ReinBackTrunk, ReinBackTrunk);
+        }
+
+        /// <summary>Calm halt (user, Dec 23: "Horse head still at weird angles", at a halt). The model's idle swings the
+        /// head 70 to 75 degrees to each side and back every six seconds, looking about; under a rider, and against the
+        /// neck straightening, that read as a head wrenched round at the poll. The calm idle keeps the idle's breathing,
+        /// weight shifts, ears and tail, and draws the neck and head in to their average, which is straight ahead.</summary>
+        static AnimationClip MakeCalmIdle(string model, AnimationClip idle)
+        {
+            bool NeckOrHead(string p)
+            {
+                // The path holds every bone from the root, so take the bone's own name.
+                int k = p.LastIndexOf('/');
+                string n = k >= 0 ? p.Substring(k + 1) : p;
+                return n.Contains("Neck") || n.Contains("neck") || n.Contains("Head") || n.Contains("head") || n.Contains("spine.00") ||
+                       n.Contains("Jaw") || n.Contains("jaw");
+            }
+            return Derive(idle, model + "_IdleCalm", false, p => NeckOrHead(p) ? 0.1f : 1f, 1f);
+        }
+
+        /// <summary>A copy of a clip with each bone's turning drawn in toward its average by gainOf(path) (1 keeps it),
+        /// positions by posGain, played backward when reverse.</summary>
+        static AnimationClip Derive(AnimationClip trot, string clipName, bool reverse, System.Func<string, float> gainOf, float posGain)
+        {
             if (trot == null) return null;
-            string path = $"{Gen}/{model}_ReinBack.anim";
+            string path = $"{Gen}/{clipName}.anim";
             var old = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
             if (old != null) AssetDatabase.DeleteAsset(path);
 
@@ -39,11 +67,7 @@ namespace Ranch.EditorTools
             float len = Mathf.Max(0.1f, trot.length);
             float rate = trot.frameRate > 1f ? trot.frameRate : 30f;
             int frames = Mathf.Max(8, Mathf.RoundToInt(len * rate));
-            var clip = new AnimationClip { name = model + "_ReinBack", frameRate = rate };
-            bool Leg(string p) => p.Contains("Clavicle") || p.Contains("Thing") || p.Contains("scapula") || p.Contains("femur") ||
-                                  p.Contains("Leg") || p.Contains("leg") || p.Contains("Hoof") || p.Contains("hoof") ||
-                                  p.Contains("Foot") || p.Contains("foot") || p.Contains("Arm") || p.Contains("Hand");
-            bool Sway(string p) => p.Contains("Hair") || p.Contains("Tail") || p.Contains("tail") || p.Contains("mane") || p.Contains("hair");
+            var clip = new AnimationClip { name = clipName, frameRate = rate };
 
             foreach (var kv in rot)
             {
@@ -59,7 +83,7 @@ namespace Ranch.EditorTools
                 Vector4 sum = Vector4.zero;
                 for (int f = 0; f <= frames; f++)
                 {
-                    float t = len * (1f - f / (float)frames);                        // backward
+                    float t = reverse ? len * (1f - f / (float)frames) : len * f / (float)frames;
                     var v = new Vector4(c[0].Evaluate(t), c[1].Evaluate(t), c[2].Evaluate(t), c[3].Evaluate(t));
                     if (f > 0 && Vector4.Dot(v, sum) < 0f) v = -v;
                     q[f] = new Quaternion(v.x, v.y, v.z, v.w).normalized;
@@ -67,7 +91,7 @@ namespace Ranch.EditorTools
                 }
                 sum.Normalize();
                 var mean = new Quaternion(sum.x, sum.y, sum.z, sum.w);
-                float gain = Sway(kv.Key) ? 1f : Leg(kv.Key) ? ReinBackGain : ReinBackTrunk;
+                float gain = gainOf(kv.Key);
                 var o = new[] { new AnimationCurve(), new AnimationCurve(), new AnimationCurve(), new AnimationCurve() };
                 for (int f = 0; f <= frames; f++)
                 {
@@ -88,8 +112,8 @@ namespace Ranch.EditorTools
                 var o = new AnimationCurve();
                 for (int f = 0; f <= frames; f++)
                 {
-                    float v = src.Evaluate(len * (1f - f / (float)frames));
-                    if (pos) v = Mathf.Lerp(mean, v, ReinBackTrunk);                  // a steadier back, no bounce
+                    float v = src.Evaluate(reverse ? len * (1f - f / (float)frames) : len * f / (float)frames);
+                    if (pos) v = Mathf.Lerp(mean, v, posGain);                        // a steadier back
                     o.AddKey(len * f / frames, v);
                 }
                 AnimationUtility.SetEditorCurve(clip, b, o);
@@ -99,7 +123,7 @@ namespace Ranch.EditorTools
             AnimationUtility.SetAnimationClipSettings(clip, settings);
             if (!AssetDatabase.IsValidFolder(Gen)) AssetDatabase.CreateFolder("Assets/Ranch", "Generated");
             AssetDatabase.CreateAsset(clip, path);
-            Debug.Log($"[Ranch] rein back for {model}: {rot.Count} bones turned, {other.Count} other curves, {len:0.00} s");
+            Debug.Log($"[Ranch] {clipName}: {rot.Count} bones turned, {other.Count} other curves, {len:0.00} s");
             return clip;
         }
     }

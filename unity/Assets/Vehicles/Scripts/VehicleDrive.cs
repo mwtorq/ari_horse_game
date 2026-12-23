@@ -208,8 +208,32 @@ namespace Vehicles
 
         // ------------------------------------------------------------------ driving
 
+        /// <summary>Called at the start of each new game day while the vehicle is not being driven; its owner puts it back
+        /// at the ranch if it was left away (user, Dec 23: a car left somewhere overnight is "returned to the ranch").</summary>
+        public System.Action GoHome;
+        int dayWas = -1;
+        float dayCheckAt;
+
         void Update()
         {
+            if (Time.unscaledTime > dayCheckAt)
+            {
+                dayCheckAt = Time.unscaledTime + 2f;
+                var clock = RanchClock.Instance;
+                if (clock != null)
+                {
+                    if (dayWas < 0) dayWas = clock.day;
+                    else if (clock.day != dayWas)
+                    {
+                        dayWas = clock.day;
+                        if (!Driving && GoHome != null)
+                        {
+                            try { GoHome(); SaveParked(); }
+                            catch (System.Exception e) { Debug.LogWarning("[Vehicles] going home failed: " + e.Message); }
+                        }
+                    }
+                }
+            }
             if (!Driving) return;
             float dt = Mathf.Min(Time.deltaTime, 0.05f);
             Vector2 stick = Vector2.zero, look = Vector2.zero;

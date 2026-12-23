@@ -374,6 +374,7 @@ Last updated: Dec 23, 2026, 2:10 PM CST (backlog through B651).
 - **Dec 23 (B533):** "You can't start anything that you won't have enough time before midnight (bedtime) to finish - rule across the whole game." **(B542):** applies to shows, stores, lessons and trainers.
 - **Dec 23 (B514):** camp where you are instead of going home: 100 coins; at midnight you're asked to camp or go back to the ranch for free.
 - **Dec 22 (B406):** stay the night at a homestead for 5-15 coins.
+- **Dec 23, 4:11 PM (B646):** "No, I want it returned to the ranch": a car or truck left away from the ranch overnight is back at the ranch the next morning (the family car on the drive, the truck and trailer in the yard; not while a horse is in the trailer).
 
 ## 17. Sound
 
