@@ -120,6 +120,7 @@ namespace People.EditorTools
             }
             RiderFaces(dir, cam, render);
             TownsfolkSunlit(dir, cam, render);
+            try { MerIdle(dir, cam, render); } catch (Exception e) { Debug.LogWarning("[People] merfolk stills failed: " + e.Message); }
             Lineup(dir, cam, render);
             HoursLog();
             try { ChatProbe(); } catch (Exception e) { Debug.LogWarning("[People] chat probe failed: " + e); }
@@ -193,6 +194,32 @@ namespace People.EditorTools
         }
 
         // Named townsfolk faces in side sunlight with soft shadows (B644): people-townsfolk_<name>-sunlit.png.
+        // Each merperson hovering in the Idle clip, whole body, front on: people-mer_<name>-idle.png.
+        static void MerIdle(string dir, Camera cam, Action<Camera, string> render)
+        {
+            foreach (var file in Directory.GetFiles(PeopleBuilder.PrefabDir, "Mer_*.prefab").OrderBy(x => x))
+            {
+                var stem = Path.GetFileNameWithoutExtension(file);
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PeopleBuilder.PrefabDir}/{stem}.prefab");
+                if (prefab == null) continue;
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+                try
+                {
+                    go.transform.SetPositionAndRotation(new Vector3(0f, 0.6f, 0f), Quaternion.identity);
+                    foreach (var mb in go.GetComponentsInChildren<MonoBehaviour>()) mb.enabled = false;
+                    var anim = go.GetComponent<Animator>();
+                    if (anim == null) continue;
+                    anim.applyRootMotion = false; anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                    Pose(anim, "Idle", 0.3f, 0f);
+                    var c = go.transform.position + Vector3.up * 1.0f;
+                    cam.transform.position = c + go.transform.forward * 3.4f + Vector3.up * 0.2f;
+                    cam.transform.LookAt(c);
+                    Shoot(anim, cam, render, Path.Combine(dir, $"people-{stem.ToLowerInvariant()}-idle.png"), false);
+                }
+                finally { UnityEngine.Object.DestroyImmediate(go); }
+            }
+        }
+
         static void TownsfolkSunlit(string dir, Camera cam, Action<Camera, string> render)
         {
             var sun = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None).FirstOrDefault(l => l.type == LightType.Directional);
