@@ -20,6 +20,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 argv = sys.argv[sys.argv.index("--") + 1:]
 SHOPS_ONLY = "--shops-only" in argv
 CAVES_ONLY = "--caves-only" in argv          # only the explorable caves (B524)
+MER_ONLY = "--mer-only" in argv              # only the mer-city models and their room boxes (B528)
 argv = [a for a in argv if not a.startswith("--")]
 PH, DATA, ART = argv[0], argv[1], argv[2]
 GOODS_SRC = argv[3] if len(argv) > 3 else None
@@ -785,8 +786,9 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
             rx = (cx0 + 0.31) if cret < 0 else (cx1 - 0.31)
             solid(front, (rx, cy + 0.31 + 0.85, FLOOR + 0.48), (0.62, 1.7, 0.96))
             m.box("t_wood", (rx, cy + 0.31 + 0.85, FLOOR + 0.99), (0.8, 1.76, 0.06))
-        m.box("t_iron", (cx0 + 0.55, cy, FLOOR + 1.12), (0.42, 0.36, 0.2))                             # till
-        m.box("t_iron", (cx0 + 0.55, cy + 0.1, FLOOR + 1.28), (0.34, 0.1, 0.12))
+        if GOODS is None or theme not in shop_goods.THEMES:                                            # dressed shops get a brass register from shop_goods
+            m.box("t_iron", (cx0 + 0.55, cy, FLOOR + 1.12), (0.42, 0.36, 0.2))                         # till
+            m.box("t_iron", (cx0 + 0.55, cy + 0.1, FLOOR + 1.28), (0.34, 0.1, 0.12))
         yb = hd - WT - 0.2
         def shelf(c0, c1, depth_dir):
             """Shelf unit between two floor points; returns [(point, along unit vector, usable length, board z)]."""
@@ -908,7 +910,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
                     c_ = me_.vertices[me_.loops[li].vertex_index].co
                     # the texture is strongest along its middle (u 0.5) and fades to the sides: floor trail across u,
                     # counter scuffs from the middle (foot of the counter) to the edge (knee height)
-                    me_.uv_layers.active.data[li].uv = (0.5 + 0.5 * (c_.z - FLOOR) / 0.5, 0.32 + 0.5 * (c_.x - kx0) / (kx1 - kx0)) \
+                    me_.uv_layers.active.data[li].uv = (0.5 + 0.5 * (c_.z - FLOOR) / 0.5, 0.05 + 0.15 * (c_.x - kx0) / (kx1 - kx0)) \
                         if upright else ((c_.x + 1.05) / 2.1, (c_.y - y0) / (y1 - y0))
     if BK:
         # built centered on the room; slide it back so the front wall, door and porch stay where every shop has them
@@ -1960,34 +1962,204 @@ def _dome(m, mat, c, r, h, segs=32, rings=10, r_in=0.0):
     m._tag(faces, mat)
 
 
-def mer_dome():
-    m = Mesh("MerDome")
-    m.cyl("m_stone", (0, 0, -0.5), 5.4, 0.9, sides=32, r1=5.1)                       # footing
-    m.cyl("m_stone", (0, 0, 0.3), 4.8, 3.0, sides=32)
-    m.cyl("m_shell", (0, 0, 3.3), 5.15, 0.35, sides=32)                              # cornice
-    _dome(m, "m_mosaic", (0, 0, 3.65), 4.9, 4.2)                                    # tiled like fish scales
-    m.cyl("m_glow", (0, 0, 7.75), 0.45, 0.5, sides=12, r1=0.3)                       # pearl finial
-    m.cyl("m_shell", (0, 0, 8.2), 0.5, 0.6, sides=12, r1=0.05)
-    # arched doorway on the front (-Y): dark recess with a shell surround
-    m.box("c_dark", (0, -4.75, 1.45), (1.9, 0.3, 2.5))
-    m.cyl("c_dark", (0, -4.6, 2.7), 0.95, 0.3, sides=16, rot=Matrix.Rotation(math.radians(90), 4, 'X'))
+def _ring(m, mat, c, r_in, r_out, z0, z1, gap=None, segs=36, r_in1=None, r_out1=None, cols=None, col_z=None):
+    """A closed thick ring (a round wall), optionally tapering (r_in1/r_out1 at the top) and open over the angle
+    gap = (center, half-angle) for a doorway. With cols, add an axis-aligned collider box per segment."""
+    bm = m.bm
+    r_in1 = r_in if r_in1 is None else r_in1
+    r_out1 = r_out if r_out1 is None else r_out1
+    if gap:
+        a0, a1 = gap[0] + gap[1], gap[0] + 2 * math.pi - gap[1]
+        angs = [a0 + (a1 - a0) * i / segs for i in range(segs + 1)]
+    else:
+        angs = [2 * math.pi * i / segs for i in range(segs)]
+    def V(r, a, z):
+        return bm.verts.new((c[0] + r * math.cos(a), c[1] + r * math.sin(a), c[2] + z))
+    q = [(V(r_out, a, z0), V(r_out1, a, z1), V(r_in1, a, z1), V(r_in, a, z0)) for a in angs]
+    faces = []
+    n = len(q) - (1 if gap else 0)
+    for i in range(n):
+        A, B = q[i], q[(i + 1) % len(q)]
+        for k in range(4):
+            faces.append(bm.faces.new([A[k], B[k], B[(k + 1) % 4], A[(k + 1) % 4]]))
+        if cols is not None:
+            pts = [(r * math.cos(a), r * math.sin(a)) for r in (min(r_in, r_in1), max(r_out, r_out1))
+                   for a in (angs[i], angs[(i + 1) % len(angs)], (angs[i] + angs[(i + 1) % len(angs)]) / 2)]
+            xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+            zb, zt = col_z if col_z else (z0, z1)
+            cols.append(((min(xs) + max(xs)) / 2 + c[0], (min(ys) + max(ys)) / 2 + c[1], (zb + zt) / 2 + c[2],
+                         max(xs) - min(xs), max(ys) - min(ys), zt - zb))
+    if gap:
+        faces.append(bm.faces.new(list(q[0])[::-1]))
+        faces.append(bm.faces.new(list(q[-1])))
+    m._tag(faces, mat)
+
+
+def _shell_dome(m, mat, c, r, h, t, segs=32, rings=10):
+    """A dome with thickness t, closed at its base, so it looks right from outside and from the room under it."""
+    bm = m.bm
+    def rows(rr, hh):
+        out = []
+        for j in range(rings + 1):
+            a = (math.pi / 2) * j / rings
+            ra, za = rr * math.cos(a), hh * math.sin(a)
+            if j == rings:
+                out.append([bm.verts.new((c[0], c[1], c[2] + za))])
+            else:
+                out.append([bm.verts.new((c[0] + ra * math.cos(2 * math.pi * i / segs), c[1] + ra * math.sin(2 * math.pi * i / segs), c[2] + za))
+                            for i in range(segs)])
+        return out
+    o, n = rows(r, h), rows(r - t, h - t)
+    faces = []
+    for R in (o, n):
+        for j in range(rings):
+            a, b = R[j], R[j + 1]
+            for i in range(segs):
+                k = (i + 1) % segs
+                faces.append(bm.faces.new([a[i], a[k], b[0]] if len(b) == 1 else [a[i], a[k], b[k], b[i]]))
+    for i in range(segs):
+        k = (i + 1) % segs
+        faces.append(bm.faces.new([o[0][i], n[0][i], n[0][k], o[0][k]]))
+    m._tag(faces, mat)
+
+
+def _ball(m, mat, c, r, seg=12):
+    bm = m.bm
+    s = bmesh.ops.create_uvsphere(bm, u_segments=seg, v_segments=max(6, seg * 2 // 3), radius=r)
+    bmesh.ops.translate(bm, vec=c, verts=s["verts"])
+    m._tag({f for v in s["verts"] for f in v.link_faces}, mat)
+
+
+FLOOR = 0.15          # room floor of the mer buildings, above their footing (B528)
+MER_ROOMS = ["Home", "Pearl", "Library", "Tea", "Shrine", "Loom"]
+
+
+def _mer_room(m, kind, cols):
+    """Furniture of one dome room (B528). Door at -y; the way from the door to the middle stays clear for a horse."""
+    F = FLOOR
+    def solid(mat, ctr, size, collide=True):
+        m.box(mat, ctr, size)
+        if collide:
+            cols.append((ctr[0], ctr[1], ctr[2], size[0], size[1], size[2]))
+    def post(mat, x, y, r, h, collide=True, r1=None):
+        m.cyl(mat, (x, y, F), r, h, sides=14, r1=r1)
+        if collide:
+            cols.append((x, y, F + h / 2, 2 * r, 2 * r, h))
+    def scrolls(x, y, z, w):
+        for k in range(int(w / 0.16)):
+            m.cyl("m_kelp" if k % 3 == 0 else "m_shell", (x - w / 2 + 0.08 + k * 0.16, y, z), 0.06, 0.32, sides=8,
+                  rot=Matrix.Rotation(math.radians(90), 4, 'X'))
+    # lamps of glowing pearls on the wall, both sides
     for sx in (-1, 1):
-        m.cyl("m_shell", (sx * 1.2, -4.95, 0.3), 0.22, 2.5, sides=10)
-    m.box("m_shell", (0, -4.95, 3.75), (3.0, 0.3, 0.3))
-    for k in range(8):                                                               # round windows that glow
+        m.box("m_shell", (sx * 4.2, 0.9, F + 2.0), (0.2, 0.4, 0.12))
+        _ball(m, "m_glow", (sx * 4.05, 0.9, F + 2.2), 0.16)
+    m.cyl("m_mosaic", (0, 0.4, F), 1.5, 0.02, sides=24)                                   # a round rug of tiles
+    if kind == "Home":
+        solid("m_stone", (2.3, 1.8, F + 0.22), (1.2, 2.1, 0.44))                           # shell bed
+        m.box("m_kelp", (2.3, 1.65, F + 0.5), (1.15, 1.7, 0.12))
+        _ball(m, "m_shell", (2.3, 2.6, F + 0.6), 0.25)
+        post("m_shell", -2.2, 1.4, 0.65, 0.72)                                             # table and stools
+        m.cyl("m_coral", (-2.2, 1.4, F + 0.72), 0.12, 0.25, sides=8, r1=0.05)
+        for dx, dy in ((-0.95, 0.2), (0.6, -0.6)):
+            post("m_stone", -2.2 + dx, 1.4 + dy, 0.24, 0.45)
+        solid("m_shell", (0, 3.75, F + 0.8), (1.8, 0.45, 1.6))                              # shelf of pots
+        for k in range(4):
+            m.cyl("m_coral" if k % 2 else "m_glow", (-0.6 + k * 0.4, 3.7, F + 1.6), 0.12, 0.25, sides=10, r1=0.08)
+    elif kind == "Pearl":
+        solid("m_shell", (0, 2.2, F + 0.5), (3.4, 0.7, 1.0))                                # counter
+        m.box("m_stone", (0, 2.2, F + 1.03), (3.5, 0.8, 0.06))
+        for k in range(5):
+            x = -1.4 + k * 0.7
+            m.cyl("m_stone", (x, 2.2, F + 1.06), 0.12, 0.14, sides=10, r1=0.08)
+            _ball(m, "m_glow", (x, 2.2, F + 1.3), 0.1 + 0.03 * (k % 3))
+        for sx in (-1, 1):                                                                 # clam displays
+            post("m_stone", sx * 3.0, 0.2, 0.45, 0.8)
+            m.cyl("m_shell", (sx * 3.0, 0.2, F + 0.8), 0.42, 0.2, sides=16, r1=0.15)
+            _ball(m, "m_glow", (sx * 3.0, 0.2, F + 1.05), 0.14)
+        solid("m_shell", (0, 3.85, F + 1.0), (2.2, 0.35, 2.0))                              # shelf behind
+    elif kind == "Library":
+        for a_deg in (40, 70, 110, 140):                                                   # shelves of scrolls on the back wall
+            a = math.radians(a_deg)
+            x, y = 3.85 * math.cos(a), 3.85 * math.sin(a)
+            solid("m_shell", (x, y, F + 1.1), (1.0, 0.45, 2.2) if a_deg in (70, 110) else (0.45, 1.0, 2.2))
+            for z in (0.5, 1.15, 1.8):
+                if a_deg in (70, 110):
+                    scrolls(x, y - 0.28, F + z, 0.9)
+                else:
+                    for k in range(5):
+                        m.cyl("m_kelp" if k % 2 else "m_shell", (x - math.copysign(0.28, x), y - 0.4 + k * 0.2, F + z), 0.06, 0.3, sides=8,
+                              rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+        solid("m_stone", (0, 1.6, F + 0.38), (1.8, 0.8, 0.76))                              # reading table, two benches
+        for sy in (-1, 1):
+            solid("m_shell", (0, 1.6 + sy * 0.75, F + 0.22), (1.6, 0.35, 0.44))
+        m.cyl("m_glow", (0.4, 1.6, F + 0.76), 0.1, 0.18, sides=8)
+    elif kind == "Tea":
+        for x, y in ((-2.3, 1.2), (2.3, 1.2), (0, 2.6)):                                    # low tables and kelp cushions
+            post("m_shell", x, y, 0.55, 0.4)
+            m.cyl("m_coral", (x, y, F + 0.4), 0.08, 0.12, sides=8)
+            for k in range(3):
+                a = math.radians(120 * k + 30)
+                m.cyl("m_kelp", (x + 0.85 * math.cos(a), y + 0.85 * math.sin(a), F), 0.3, 0.16, sides=12)
+        m.lathe("m_stone", [(Vector((-2.4, 2.9, F)), 0.35), (Vector((-2.4, 2.9, F + 0.4)), 0.55),
+                            (Vector((-2.4, 2.9, F + 0.9)), 0.4), (Vector((-2.4, 2.9, F + 1.15)), 0.22)], sides=14, tip=False)
+        cols.append((-2.4, 2.9, F + 0.58, 1.1, 1.1, 1.15))                                # the big tea urn
+    elif kind == "Shrine":
+        post("m_stone", 0, 2.6, 0.8, 0.9, r1=0.6)                                          # pedestal with the great pearl
+        _ball(m, "m_glow", (0, 2.6, F + 1.45), 0.5, seg=18)
+        for sx in (-1, 1):
+            solid("m_shell", (sx * 2.2, 0.6, F + 0.22), (0.4, 1.8, 0.44))                   # benches facing it
+            post("m_shell", sx * 1.6, 3.2, 0.2, 2.6)                                       # shell pillars
+            _ball(m, "m_glow", (sx * 1.6, 3.2, F + 2.75), 0.18)
+    elif kind == "Loom":
+        for sx in (-1, 1):                                                                 # the loom frame on the back wall
+            post("m_shell", sx * 1.2, 3.4, 0.09, 2.3)
+        m.box("m_shell", (0, 3.4, F + 2.25), (2.6, 0.14, 0.14))
+        m.box("m_shell", (0, 3.4, F + 0.45), (2.6, 0.14, 0.12))
+        m.box("m_kelp", (0, 3.42, F + 1.35), (2.2, 0.04, 1.7))
+        cols.append((0, 3.4, F + 1.2, 2.6, 0.3, 2.4))
+        for x, y in ((-2.8, 1.2), (2.8, 1.6), (-2.4, 2.6)):                                 # baskets of kelp thread
+            post("m_stone", x, y, 0.38, 0.5, r1=0.45)
+            m.cyl("m_kelp", (x, y, F + 0.5), 0.36, 0.1, sides=12)
+        solid("m_shell", (2.4, 0.2, F + 0.22), (0.45, 1.4, 0.44))                           # bench
+
+
+def mer_dome(kind="Home"):
+    """A walk-in mer house (B528): stone wall with a real doorway at the front (-y), a dome over the room."""
+    m = Mesh("MerDome" + kind)
+    cols = []
+    gap = (math.radians(270), math.asin(1.25 / 4.8))
+    _ring(m, "m_stone", (0, 0, 0), 4.3, 5.4, -0.5, FLOOR, segs=32, r_out1=5.1)               # footing (and threshold)
+    m.cyl("m_mosaic", (0, 0, -0.2), 4.4, 0.2 + FLOOR, sides=32)                             # tiled floor
+    _ring(m, "m_stone", (0, 0, 0), 4.35, 4.8, FLOOR, 3.3, gap=gap, segs=36, cols=cols, col_z=(FLOOR, 3.65))
+    _ring(m, "m_shell", (0, 0, 0), 4.35, 5.15, 3.3, 3.65, segs=32)                          # cornice, the lintel over the door
+    _shell_dome(m, "m_mosaic", (0, 0, 3.65), 4.9, 4.2, 0.35)                                # tiled like fish scales
+    m.cyl("m_glow", (0, 0, 7.75), 0.45, 0.5, sides=12, r1=0.3)                               # pearl finial
+    m.cyl("m_shell", (0, 0, 8.2), 0.5, 0.6, sides=12, r1=0.05)
+    for sx in (-1, 1):                                                                       # shell door posts
+        m.cyl("m_shell", (sx * 1.42, -4.92, FLOOR), 0.2, 3.15, sides=10)
+    for k in range(8):                                                                       # round windows that glow, through the wall
         a = math.radians(45 * k + 22.5)
         if abs(a - math.radians(270)) < 0.5:
             continue
-        m.cyl("m_glow", (4.78 * math.cos(a), 4.78 * math.sin(a), 2.2), 0.42, 0.12, sides=12,
-              rot=Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.radians(90), 4, 'Y'))
-    return m.finish()
+        m.cyl("m_glow", (4.58 * math.cos(a), 4.58 * math.sin(a), 2.2), 0.42, 0.56, sides=12,
+              rot=Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.radians(90), 4, 'Y') @ Matrix.Translation((0, 0, -0.28)))
+    _mer_room(m, kind, cols)
+    cols.append((0, 0, FLOOR - 0.1, 8.6, 8.6, 0.2))                                         # floor
+    return m.finish(), cols
 
 
 def mer_spire():
+    """A walk-in mer tower (B528): the bottom tier is a round room with a doorway and shell stairs up the wall."""
     m = Mesh("MerSpire")
-    m.cyl("m_stone", (0, 0, -0.5), 3.6, 1.0, sides=16, r1=3.3)
-    z, r = 0.5, 3.0
-    for k in range(6):                                                               # stacked tapering tiers, like a turret shell
+    cols = []
+    _ring(m, "m_stone", (0, 0, 0), 2.5, 3.6, -0.5, FLOOR, segs=24, r_out1=3.3)
+    m.cyl("m_mosaic", (0, 0, -0.2), 2.6, 0.2 + FLOOR, sides=24)
+    h0 = 3.9 - FLOOR
+    _ring(m, "m_stone", (0, 0, 0), 2.6, 3.0, FLOOR, 3.9, gap=(math.radians(270), math.asin(1.3 / 3.0)), segs=28,
+          r_in1=2.2, r_out1=2.55, cols=cols)
+    m.cyl("m_shell", (0, 0, 3.8), 2.7, 0.3, sides=16)
+    z, r = 3.9, 2.52
+    for k in range(1, 6):                                                                    # stacked tapering tiers, like a turret shell
         h = 3.4 - k * 0.25
         m.cyl("m_stone" if k % 2 == 0 else "m_shell", (0, 0, z), r, h, sides=16, r1=r * 0.84)
         m.cyl("m_shell", (0, 0, z + h - 0.1), r * 0.9, 0.3, sides=16)
@@ -1999,7 +2171,119 @@ def mer_spire():
         r *= 0.84
     m.cyl("m_shell", (0, 0, z), r, 3.2, sides=16, r1=0.05)
     m.cyl("m_glow", (0, 0, z + 3.1), 0.35, 0.5, sides=10, r1=0.2)
-    m.box("c_dark", (0, -3.0, 1.6), (1.6, 0.3, 2.4))
+    for sx in (-1, 1):
+        m.cyl("m_shell", (sx * 1.45, -3.0, FLOOR), 0.17, h0, sides=10)
+    # shell stairs winding up the wall from the right of the door round to the left, to a hatch in the ceiling
+    steps = 10
+    for k in range(steps):
+        a = math.radians(-35 + 22 * k)
+        top = FLOOR + 0.36 * (k + 1)
+        x, y = 1.85 * math.cos(a), 1.85 * math.sin(a)
+        m.box("m_shell", (x, y, top - 0.06), (0.75, 0.75, 0.12), rot=(0, 0, a))
+        m.cyl("m_stone", (x * 1.12, y * 1.12, FLOOR), 0.08, top - FLOOR - 0.1, sides=6)
+        if k < 4:                                                                            # the low steps can be stood on
+            cols.append((x, y, (FLOOR + top) / 2, 0.7, 0.7, top - FLOOR))
+    m.cyl("c_dark", (-0.9, 1.7, 3.74), 0.5, 0.04, sides=12)
+    for a_deg in (0, 180):
+        a = math.radians(a_deg)
+        _ball(m, "m_glow", (2.25 * math.cos(a), 2.25 * math.sin(a) + 0.6, FLOOR + 2.3), 0.15)
+    cols.append((0, 0, FLOOR - 0.1, 5.2, 5.2, 0.2))
+    return m.finish(), cols
+
+
+def mer_stable():
+    """Kelp Stables (B529): four open stalls under a shell vault, kelp in the troughs. Open at the front (-y)."""
+    m = Mesh("MerStable")
+    m.box("m_mosaic", (0, 0.3, 0.07), (13.4, 6.0, 0.14))
+    m.box("m_stone", (0, 3.1, 1.85), (13.4, 0.45, 3.7))                                       # back wall
+    for x in (-6.6, -3.3, 0.0, 3.3, 6.6):
+        m.box("m_shell" if x % 6.6 else "m_stone", (x, 1.0, 0.85), (0.28, 3.8, 1.5))          # stall partitions
+        m.cyl("m_shell", (x, -2.4, 0.1), 0.26, 3.5, sides=14)                                # front columns
+        m.cyl("m_shell", (x, -2.4, 3.55), 0.36, 0.25, sides=14, r1=0.26)
+    for x in (-4.95, -1.65, 1.65, 4.95):                                                      # troughs of kelp, one per stall
+        m.box("m_stone", (x, 2.45, 0.4), (1.8, 0.6, 0.55))
+        m.box("m_kelp", (x, 2.45, 0.66), (1.6, 0.42, 0.06))
+        for k in range(5):
+            m.beam("m_kelp", (x - 0.6 + k * 0.3, 2.45, 0.66), (x - 0.55 + k * 0.3 + 0.1 * (k % 2), 2.4, 1.15 + 0.1 * (k % 3)), 0.06, 0.02)
+        _ball(m, "m_glow", (x, 2.9, 2.4), 0.14)
+    # the shell vault: wedge-cut stones from the column line over to the top of the back wall
+    n = 9
+    for k in range(n):
+        a0, a1 = math.pi * k / n, math.pi * (k + 1) / n
+        ring = [(0.35 - 2.9 * math.cos(a0), 3.6 + 1.5 * math.sin(a0)), (0.35 - 3.25 * math.cos(a0), 3.6 + 1.75 * math.sin(a0)),
+                (0.35 - 3.25 * math.cos(a1), 3.6 + 1.75 * math.sin(a1)), (0.35 - 2.9 * math.cos(a1), 3.6 + 1.5 * math.sin(a1))]
+        m.prism("m_shell" if k % 2 else "m_mosaic", ring, 'x', -6.9, 6.9)
+    return m.finish()
+
+
+def mer_theater():
+    """Shell Theater (B529): four curved tiers of seats round a tiled stage, a fan of tall shells behind it."""
+    m = Mesh("MerTheater")
+    m.cyl("m_mosaic", (0, 0, 0), 4.2, 0.5, sides=40)                                         # the stage
+    m.cyl("m_shell", (0, 0, 0), 4.45, 0.36, sides=40)
+    half = (math.radians(270), math.radians(70))                                               # seats round the back (+y)
+    for k in range(4):
+        _ring(m, "m_stone" if k % 2 == 0 else "m_shell", (0, 0, 0), 6.0 + 1.3 * k, 7.3 + 1.3 * k, 0.0, 0.45 * (k + 1),
+              gap=half, segs=28)
+    for k in range(7):                                                                         # the shell fan behind the stage
+        a = math.radians(205 + 21.7 * k)
+        h = 3.2 + 2.0 * math.sin(math.pi * (k + 0.5) / 7)
+        x, y = 4.0 * math.cos(a), 4.0 * math.sin(a)
+        m.box("m_shell" if k % 2 else "m_mosaic", (x, y, 0.5 + h / 2), (1.8, 0.22, h), rot=(0, 0, a + math.pi / 2))
+        _ball(m, "m_glow", (x * 1.02, y * 1.02, 0.6 + h), 0.2)
+    for sx in (-1, 1):
+        m.cyl("m_stone", (sx * 2.6, -1.0, 0.5), 0.3, 0.9, sides=12, r1=0.2)                   # pearl lamps on the stage
+        _ball(m, "m_glow", (sx * 2.6, -1.0, 1.55), 0.22)
+    return m.finish()
+
+
+def mer_wreck():
+    """Sunken Ship (B529): the broken ribs and planks of an old wooden ship, rolled on its side in the sand, with a
+    gap amidships to walk in through, its mast snapped off."""
+    import random as _r
+    rnd = _r.Random(11)
+    m = Mesh("MerWreck")
+    L, B, D = 8.2, 2.4, 2.7
+    def half_beam(x):
+        return B * max(0.08, 1 - (x / (L + 0.4)) ** 2) ** 0.6
+    def pt(x, phi):
+        b = half_beam(x)
+        d = D * (0.75 + 0.25 * (1 - abs(x) / L))
+        return Vector((x, b * math.sin(phi), d * (1 - math.cos(phi)) * (1 - 0.3 * (abs(x) / L) ** 2)))
+    phis = [math.radians(-90 + 22.5 * k) for k in range(9)]
+    xs = [-L + 1.025 * i for i in range(17)]
+    for i, x in enumerate(xs):                                                                # ribs
+        if i % 2:
+            continue
+        for k in range(8):
+            if 6 <= i <= 10 and k in (1, 2) or rnd.random() < 0.08:
+                continue
+            m.beam("t_wood_old", pt(x, phis[k]), pt(x, phis[k + 1]), 0.18, 0.2)
+    for k in range(9):                                                                        # hull planks
+        for i in range(16):
+            if (5 <= i <= 10 and k in (1, 2, 3)) or rnd.random() < 0.12:                      # the break amidships, and lost planks
+                continue
+            a, b = pt(xs[i], phis[k]), pt(xs[i + 1], phis[k])
+            m.beam("t_wood_old" if (i + k) % 3 else "t_wood", a, b, 0.42, 0.07)
+    m.beam("t_wood_old", (-L - 0.3, 0, 0.1), (L + 0.3, 0, 0.1), 0.3, 0.35)                   # keel
+    m.beam("t_wood_old", (L - 0.2, 0, 0.2), (L + 1.4, 0, 2.9), 0.25, 0.25)                   # stem post
+    for i in range(10, 16):                                                                   # what is left of the deck at the stern
+        if rnd.random() < 0.25:
+            continue
+        x = -L + 0.6 + 0.48 * (i - 10)
+        b = half_beam(x) * 0.95
+        m.beam("t_wood", (x, -b, D * 0.8), (x, b, D * 0.8), 0.42, 0.06)
+    m.cyl("t_wood_old", (0.6, 0, 0.2), 0.24, 4.2, sides=10, r1=0.2)                           # snapped mast
+    # rolled 16 degrees onto its port side (where the break is) and settled into the sand
+    bmesh.ops.transform(m.bm, matrix=Matrix.Translation((0, 0, -0.55)) @ Matrix.Rotation(math.radians(16), 4, 'X'),
+                        verts=list(m.bm.verts))
+    m.cyl("t_wood_old", (1.4, 3.4, 0.2), 0.2, 6.5, sides=10, r1=0.15,                        # the top of the mast, on the sand
+          rot=Matrix.Rotation(math.radians(-88), 4, 'X') @ Matrix.Rotation(math.radians(10), 4, 'Y'))
+    for k in range(3):                                                                        # barrels spilled from the hold
+        x, y = -3.4 + k * 1.2, -3.3 - 0.5 * k
+        m.cyl("t_wood_old", (x, y, 0.32), 0.32, 0.8, sides=12, rot=Matrix.Rotation(math.radians(90), 4, 'Y') @ Matrix.Rotation(math.radians(30 * k), 4, 'X'))
+        m.cyl("t_iron", (x, y, 0.32), 0.335, 0.06, sides=12, rot=Matrix.Rotation(math.radians(90), 4, 'Y') @ Matrix.Translation((0, 0, 0.2)))
+    _ball(m, "m_glow", (-2.0, -0.6, 0.12), 0.12)
     return m.finish()
 
 
@@ -2726,6 +3010,10 @@ def main():
         bpy.ops.wm.read_factory_settings(use_empty=True)
         export_caves()
         return
+    if MER_ONLY:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        export_mer()
+        return
     if not SHOPS_ONLY:
         copy_textures()
         siding_textures()
@@ -2885,15 +3173,28 @@ def main():
             soften(ob, angle=50.0)
         export([ob], name, smooth=round_)
 
-    # the hidden mer-city
-    for name, fn in [("MerDome", mer_dome), ("MerSpire", mer_spire), ("MerColumn", mer_column),
+    export_mer()
+
+
+def export_mer():
+    """The hidden mer-city (B151); domes and spires are walk-in rooms (B528) whose boxes go into colliders.json."""
+    mer_boxes = []
+    for name, fn in [("MerSpire", mer_spire), ("MerColumn", mer_column),
                      ("MerColumnBroken", lambda: mer_column(True)), ("MerArch", mer_arch), ("MerPlaza", mer_plaza),
-                     ("MerLamp", mer_lamp), ("Kelp", kelp), ("Coral", coral)]:
+                     ("MerLamp", mer_lamp), ("Kelp", kelp), ("Coral", coral), ("MerStable", mer_stable),
+                     ("MerTheater", mer_theater), ("MerWreck", mer_wreck)] + \
+                    [("MerDome" + k, (lambda k=k: mer_dome(k))) for k in MER_ROOMS]:
         clear()
         ob = fn()
+        if isinstance(ob, tuple):
+            ob, cols = ob
+            mer_boxes.append({"m": name, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
         if name != "Kelp":                       # kelp blades are single faces; everything else is round stone and shell
-            soften(ob, recalc=name == "MerArch")
+            soften(ob, recalc=name in ("MerArch", "MerStable"))
         export([ob], name, smooth=name != "Kelp")
-
+    path = os.path.join(DATA, "colliders.json")
+    old = json.load(open(path))["models"] if os.path.exists(path) else []
+    keep = [e for e in old if not (e["m"].startswith("MerDome") or e["m"] == "MerSpire")]
+    json.dump({"models": keep + mer_boxes}, open(path, "w"))
 
 main()

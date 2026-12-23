@@ -137,6 +137,7 @@ namespace Backlog
             var h = go.GetComponent<RanchHorse>();
             var hb = go.GetComponent<HorseBreed>();
             if (hb != null) hb.breed = "Mer-horse";            // keeps the Arabian build, but not an Arabian to copy or sell
+            LongMane(hb);
             h.wild = true;
             h.herd = null;
             h.kind = Kinds[i % Kinds.Length];
@@ -249,6 +250,23 @@ namespace Backlog
             // The fluke spreads in the horse's own up-and-down plane, so it shows broadside from either side.
             var fluke = Part("MerFluke", FlukeMesh(0.78f * k, 0.98f * k), Mat(baseMat, FinTexture(), fin, 0.55f));
             Fix(fluke, bones[dock], dockW, Matrix4x4.TRS(dockP, Quaternion.LookRotation(along, h.transform.right), Vector3.one));
+        }
+
+        /// <summary>A longer, flowing sea mane than the Arabian it is copied from (Dec 23). Before the copy wakes up,
+        /// so HorseBreed takes it as the mane's own scale.</summary>
+        static void LongMane(HorseBreed hb)
+        {
+            if (hb == null || hb.bones == null) return;
+            if (hb.scale == null) hb.scale = new float[0];
+            int had = hb.scale.Length;
+            if (had < hb.bones.Length)
+            {
+                System.Array.Resize(ref hb.scale, hb.bones.Length);
+                for (int i = had; i < hb.scale.Length; i++) hb.scale[i] = 1f;   // bones with no scale edit stay as they are
+            }
+            for (int i = 0; i < hb.bones.Length; i++)
+                if (hb.bones[i] != null && hb.bones[i].name.StartsWith("BN_Hair_0"))
+                    hb.scale[i] *= 1.2f;
         }
 
         static Transform Part(string name, Mesh mesh, Material mat)
