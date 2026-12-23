@@ -44,7 +44,11 @@ namespace Rider
             p.gameObject.AddComponent<Seasons>();
             if (p.GetComponent<MidnightSleep>() == null) p.gameObject.AddComponent<MidnightSleep>();
             if (p.GetComponent<RiderStamina>() == null) p.gameObject.AddComponent<RiderStamina>();
-            if (p.GetComponent<SnowTracks>() == null) p.gameObject.AddComponent<SnowTracks>();
+            // The classic look has winter snow now (B436): let the Style thread's snow prints run there too. By
+            // reflection, so this builds whether or not that code has landed.
+            var tracks = System.Type.GetType("Style.SnowTracks");
+            var flag = tracks != null ? tracks.GetField("SnowInClassic", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static) : null;
+            if (flag != null && flag.FieldType == typeof(bool)) flag.SetValue(null, true);
         }
 
         Season shown = (Season)(-1);

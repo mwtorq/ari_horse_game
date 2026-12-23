@@ -23,16 +23,6 @@ namespace Rider.EditorTools
         [MenuItem("A Horse Chapter/Bake hair under hats")]
         public static void Bake()
         {
-            // Winter track prints (B436): a saved material keeps its transparent shader variant in the build.
-            const string printPath = "Assets/Rider/Resources/" + SnowTracks.MaterialResource + ".mat";
-            var print = SnowTracks.MakeMaterial();
-            if (print != null)
-            {
-                var mask = print.GetTexture("_BaseMap");
-                AssetDatabase.DeleteAsset(printPath);
-                AssetDatabase.CreateAsset(print, printPath);
-                if (mask != null) AssetDatabase.AddObjectToAsset(mask, printPath);
-            }
             Directory.CreateDirectory(Dir);
             int made = 0;
             foreach (var model in new[] { "Rider_F", "Rider_M" })
