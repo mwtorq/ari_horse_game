@@ -288,7 +288,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - A **city** in the northeast, a **desert** in the southwest and a **tundra** in the southeast.
 - A **hidden underwater city** in the northwest, about 35 m down. Nothing shows from the surface; you find it only by exploring the caves: there are seven around the world, and just one of them goes through. Its own cave leads back.
 - **Signposts** at road forks, and landmarks you can see from a distance.
-- **World map screen** (Map button): places stay fogged until you discover them, then show in gold. The seven caves are marked from the start, all alike.
+- **World map screen** (Map button): the land stays fogged until you explore it, but every landmark is marked from the start without a name, so you can see there is something to find. Go there and it gets its name, turns gold and becomes a place you can travel to. The seven caves have their own marker, all alike.
 - **Fast travel:** tap a gold place on the map and "Travel here"; your horse comes along. **(Checked on device: "fast travel worked".)**
 - World bounds and respawn, so you can't ride off a cliff into nothing.
 

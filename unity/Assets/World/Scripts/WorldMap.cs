@@ -411,10 +411,12 @@ namespace World
             {
                 var p = places[pi];
                 bool can = Found(pi);
-                if (p.hidden ? !foundSeaCity : !(can || p.cave || Seen(p.x, p.z))) continue;
+                // Every landmark is marked from the start, also under the unexplored cover, but it is named only once
+                // the player has been there (B403). The sea city stays off the map until it has been found.
+                if (p.hidden && !foundSeaCity) continue;
                 if (p.x < x0 || p.x > x0 + span || p.z < z0 || p.z > z0 + span) continue;
                 var s = ToScreen(p.x, p.z);
-                float d = u * (can ? 0.34f : 0.2f);
+                float d = u * (can ? 0.34f : 0.24f);
                 if (can)
                 {
                     // a found place is a button: tap it, then "Travel"
@@ -436,11 +438,14 @@ namespace World
                     GUI.color = new Color(0.06f, 0.05f, 0.05f, 1f);
                     GUI.DrawTexture(new Rect(s.x - d * 0.5f, s.y - d * 0.35f, d, d * 1.35f), pixel);
                 }
-                var r = new Rect(s.x - u * 6f, s.y + d, u * 12f, u * 0.9f);
-                GUI.color = new Color(0f, 0f, 0f, 0.8f);
-                Ranch.RanchHud.Label(new Rect(r.x + 1.5f, r.y + 1.5f, r.width, r.height), p.Shown, label);
-                GUI.color = Color.white;
-                Ranch.RanchHud.Label(r, p.Shown, label);
+                if (can)
+                {
+                    var r = new Rect(s.x - u * 6f, s.y + d, u * 12f, u * 0.9f);
+                    GUI.color = new Color(0f, 0f, 0f, 0.8f);
+                    Ranch.RanchHud.Label(new Rect(r.x + 1.5f, r.y + 1.5f, r.width, r.height), p.Shown, label);
+                    GUI.color = Color.white;
+                    Ranch.RanchHud.Label(r, p.Shown, label);
+                }
             }
 
             if (v != null && vp.x >= x0 && vp.x <= x0 + span && vp.z >= z0 && vp.z <= z0 + span)
