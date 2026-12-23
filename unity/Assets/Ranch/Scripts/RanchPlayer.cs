@@ -567,6 +567,8 @@ namespace Ranch
             if (st.kind == RanchStation.Kind.Hay)
             {
                 if (hay + grain >= CarryMax) { Say("Your arms are full (" + CarryMax + " at most)."); return; }
+                // The barn's hay runs down as it is used and is refilled by deliveries from town (B551).
+                if (RanchHay.Take(1) == 0) { Say(RanchHay.EmptyLine); return; }
                 hay++;
                 Say(hay == 1 && grain == 0 ? "You picked up an armful of hay. Take it to a horse." : "Hay in hand: " + hay + (grain > 0 ? ", grain: " + grain : "") + ".");
             }
