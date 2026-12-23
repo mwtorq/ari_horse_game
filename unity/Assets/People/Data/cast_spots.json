@@ -67,37 +67,37 @@
   {
    "prefab": "Townsfolk_Danny",
    "place": "town",
-   "dx": 27.9,
-   "dz": -2.4,
-   "yaw": -85.1,
-   "wander": 2,
+   "dx": 32.0,
+   "dz": -7.2,
+   "yaw": 118,
+   "wander": 1,
    "dy": 0
   },
   {
    "prefab": "Townsfolk_Joe",
    "place": "town",
    "dx": 33.5,
-   "dz": -5.0,
-   "yaw": -90.0,
-   "wander": 2,
+   "dz": -8.0,
+   "yaw": -62,
+   "wander": 1,
    "dy": 0
   },
   {
    "prefab": "Townsfolk_Addie",
    "place": "town",
-   "dx": 30.3,
-   "dz": 0.5,
-   "yaw": -90.9,
-   "wander": 2,
+   "dx": 39.0,
+   "dz": -7.2,
+   "yaw": -90,
+   "wander": 1,
    "dy": 0
   },
   {
    "prefab": "Townsfolk_Caroline",
    "place": "town",
-   "dx": -33.5,
-   "dz": 5.0,
-   "yaw": 90.0,
-   "wander": 2,
+   "dx": -32.5,
+   "dz": 7.2,
+   "yaw": -90,
+   "wander": 1,
    "dy": 0
   },
   {
