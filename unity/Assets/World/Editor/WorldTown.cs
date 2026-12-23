@@ -689,7 +689,7 @@ namespace World.EditorTools
                 bool shop = model.StartsWith("Shop_");
                 var lamps = shop
                     ? new[] { (new Vector3(-2.8f, 2.12f, -0.2f), LightType.Spot, 3.2f, 7.5f), (new Vector3(2.8f, 2.12f, -0.2f), LightType.Spot, 3.2f, 7.5f),
-                              (new Vector3(0f, 1.9f, 0.8f), LightType.Point, 0.9f, 9f) }
+                              (new Vector3(0f, 1.9f, 0.8f), LightType.Point, 1.3f, 9f) }
                     : new[] { (new Vector3(0f, 2.3f, 0.6f), LightType.Point, 2.2f, 9f) };
                 foreach (var (pos, type, intensity, range) in lamps)
                 {
@@ -704,6 +704,9 @@ namespace World.EditorTools
                     lamp.intensity = intensity;
                     lamp.range = range;
                     lamp.shadows = LightShadows.None;
+                    // A shop is one mesh and gets only its few strongest lights; mark the shop's own lamps important so
+                    // street lamps outside do not push them out (Gary's ceiling went dark without its fill light).
+                    if (shop) lamp.renderMode = LightRenderMode.ForcePixel;
                 }
                 return;
             }
