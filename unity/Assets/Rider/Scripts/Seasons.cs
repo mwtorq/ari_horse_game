@@ -116,6 +116,15 @@ namespace Rider
 
             /// <summary>Leaf cards of the broadleaf trees (shared by the ranch and the world).</summary>
             static bool IsLeaf(string n) => n.StartsWith("leaf_cards");
+            /// <summary>Roof materials that get a snowy copy in winter (B436): roof_slate, roof_metal, roof_rust,
+            /// roof_slate_worn. Null for anything else.</summary>
+            static string RoofKey(string n)
+            {
+                int cut = n.IndexOf(' ');
+                if (cut > 0) n = n.Substring(0, cut);                    // "roof_slate (Instance)"
+                return n == "roof_slate" || n == "roof_metal" || n == "roof_rust" || n == "roof_slate_worn" ? n : null;
+            }
+            static readonly List<Material> roofs = new List<Material>();
             static bool IsAutumnLeaf(string n) => n.StartsWith("leaf_autumn");
             /// <summary>The seasonal copy of a grass layer's ground texture (Tools/seasons/make_season_ground.py), by
             /// layer name: the ranch's "Layer_grass", "Layer_dry" and "Layer_path" (winter only), the world's "grass", "meadow" and "forest".
@@ -144,6 +153,7 @@ namespace Rider
             {
                 var lv = new List<Material>(); var gr = new List<Material>(); var fl = new List<Material>();
                 leaves = lv; grass = gr; flowers = fl; ground = new List<TerrainLayer>();
+                roofs.Clear();
                 autumn.Clear();
                 var seen = new HashSet<Material>();
                 void FromObject(GameObject go, bool detail, string protoName)
@@ -189,12 +199,21 @@ namespace Rider
                         if (IsAutumnLeaf(m.name) && autumnLeaves == null && m.HasProperty(BaseMap)) autumnLeaves = m.GetTexture(BaseMap);
                         if (IsAutumnLeaf(m.name)) { Keep(m); autumn.Add(m); }
                         if (IsLeaf(m.name)) { Keep(m); leaves.Add(m); }
+                        if (RoofKey(m.name) != null) { Keep(m); roofs.Add(m); }
                     }
             }
 
             public static void Apply(Season s)
             {
                 Gather(out var leaves, out var grass, out var flowers, out var ground);
+                // Roofs: snow lies on them in winter (B436).
+                foreach (var m in roofs)
+                {
+                    var k = mats[m];
+                    var snowy = s == Season.Winter ? Resources.Load<Texture2D>("Seasons/" + RoofKey(m.name) + "_winter") : null;
+                    if (m.HasProperty(BaseMap)) m.SetTexture(BaseMap, snowy != null ? snowy : k.map);
+                    if (m.HasProperty(BaseColor)) m.SetColor(BaseColor, snowy != null ? Color.white : k.color);
+                }
                 // Leaves: the green atlas in spring and summer; the world's own autumn atlas (gold and rust) in
                 // fall; in winter a thinned copy of it, dead brown and dusted with snow (B436), as oaks hold their
                 // dry leaves. The world's own autumn trees take the winter leaves too.
