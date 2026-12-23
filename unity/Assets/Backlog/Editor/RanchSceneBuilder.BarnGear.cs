@@ -32,6 +32,7 @@ namespace Ranch.EditorTools
             var refs = root.gameObject.AddComponent<Backlog.BarnGearRefs>();
 
             var rooms = AddModel("BarnRooms", root, Vector3.zero, Quaternion.identity, Vector3.one);
+            WeatheredHay.Clear();
             WeatherBales(rooms, true);
             WeatherBales(barn.gameObject, false);     // the bales in the barn aisle too, so all the hay matches
             foreach (var mf in rooms.GetComponentsInChildren<MeshFilter>(true))
@@ -461,6 +462,8 @@ namespace Ranch.EditorTools
     
         // Weathered hay ("they look a bit clean and yellow", B571): each stacked bale gets one of four duller straw
         // tints, from sun-bleached to gray-brown, and the twine is a faded orange.
+        static readonly Dictionary<string, Material> WeatheredHay = new Dictionary<string, Material>();
+
         static void WeatherBales(GameObject rooms, bool onlyBales)
         {
             // Strong enough to read in the dim food room: the hay texture itself is a bright yellow (first pass at
@@ -471,7 +474,10 @@ namespace Ranch.EditorTools
             // richer color, the earlier red-leaning gray straw read as pink (user, Dec 23: "hay is pink in tack room").
             var tints = new[] { new Color(0.92f, 0.93f, 0.84f), new Color(0.79f, 0.80f, 0.70f), new Color(0.97f, 0.97f, 0.86f), new Color(0.70f, 0.71f, 0.60f) };
             var worn = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Ranch/Art/Textures/hay_weathered_diff.jpg");
-            var made = new Dictionary<string, Material>();
+            // One set of materials for every call (the food room, then the aisle): a second call used to save new
+            // materials over the first call's files, which destroyed the ones already on the bales and left those
+            // bales bright pink (user, Dec 23: "hay is pink in tack room", in both styles).
+            var made = WeatheredHay;
             int k = 0;
             foreach (var r in rooms.GetComponentsInChildren<MeshRenderer>(true))
             {
@@ -484,7 +490,7 @@ namespace Ranch.EditorTools
                     bool twine = m.name.Contains("twine");
                     if (!twine && !m.name.StartsWith("hay")) continue;
                     string key = twine ? "twine" : "hay" + (k % tints.Length);
-                    if (!made.TryGetValue(key, out var v))
+                    if (!made.TryGetValue(key, out var v) || v == null)
                     {
                         v = new Material(m) { name = "HayWeathered_" + key };
                         Color c = twine ? new Color(0.46f, 0.39f, 0.31f) : tints[k % tints.Length];
