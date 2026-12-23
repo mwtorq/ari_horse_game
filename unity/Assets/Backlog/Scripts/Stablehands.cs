@@ -11,12 +11,13 @@ namespace Backlog
     /// Hire the town's stablehands (design point 39, backlog B246). The four stablehands stand in town near
     /// Mark's Equipment (B230). On foot beside one, a Hire button shows their job and daily wage. A hired hand
     /// moves to the ranch, works by the barn water trough and does their job for your horses all day:
-    ///   Danny feeds and waters (and keeps the troughs full), Joe grooms, Addie trains speed, Caroline trains jumping.
+    ///   Danny feeds and waters (and keeps the troughs full), Joe grooms, Addie trains racing (speed), Caroline trains
+    ///   barrels (turning) and obedience (user, Dec 22, 2026: "Caroline only trains barrel/obedience"; B503).
     /// Wages are paid each morning (the first day on hiring). A hand you can't pay goes back to town.
     /// Beside a hired hand at the ranch the same button lets them go. Hires are kept per profile.
     /// Traits (design point 39, backlog B312): each hand has a work ethic (how fully they top up needs and how
     /// much a trainer's day adds) and a calmness (a calm hand's care makes the horses calmer). The trainers
-    /// also have a show specialty: Addie trains turning for barrels, Caroline obedience for dressage.
+    /// train inside their wage, slowly and only up to 75; paid trainers (Training.HorseTraining) go on to 100.
     /// Needs no scene-build step: it adds itself to the player when the ranch scene loads.
     /// </summary>
     public class Stablehands : MonoBehaviour
@@ -24,7 +25,7 @@ namespace Backlog
         public const string Role = "stablehand";
         const string HiredKey = "hand_hired_", PaidKey = "hand_paid_day";
         const float Reach = 3.6f, WorkEvery = 20f;     // seconds between rounds (a game day is 24 real minutes)
-        const float TrainPerDay = 0.03f, TrainCap = 0.65f;
+        const float TrainPerDay = 0.03f, TrainCap = 0.75f;
 
         enum Job { Feed, Groom, Speed, Jump }
 
@@ -46,8 +47,8 @@ namespace Backlog
         };
 
         static string JobText(Job j) => j == Job.Feed ? "feeds and waters your horses" : j == Job.Groom ? "grooms your horses"
-            : j == Job.Speed ? "trains your horses' speed" : "trains your horses to jump";
-        static string JobShort(Job j) => j == Job.Feed ? "feeding" : j == Job.Groom ? "grooming" : j == Job.Speed ? "speed" : "jumping";
+            : j == Job.Speed ? "trains your horses for racing" : "trains your horses for barrels and obedience";
+        static string JobShort(Job j) => j == Job.Feed ? "feeding" : j == Job.Groom ? "grooming" : j == Job.Speed ? "racing" : "barrels";
         static int Wage(Job j) => j == Job.Feed ? 20 : j == Job.Groom ? 15 : 30;
 
         /// <summary>Work ethic and calmness, 0 to 1, by name (B312).</summary>
@@ -62,8 +63,7 @@ namespace Backlog
             var t = TraitsOf(h);
             string ethic = t.x >= 0.8f ? "hard worker" : t.x >= 0.65f ? "steady worker" : "easygoing worker";
             string calm = t.y >= 0.8f ? "very calm with horses" : t.y >= 0.6f ? "calm with horses" : "brisk with horses";
-            string extra = h.job == Job.Speed ? ", also trains barrel turns" : h.job == Job.Jump ? ", also trains dressage obedience" : "";
-            return ethic + ", " + calm + extra;
+            return ethic + ", " + calm;
         }
 
         RanchPlayer player;
@@ -261,12 +261,11 @@ namespace Backlog
                 if (groom && n.coat < 0.6f) n.Brush(fill - n.coat);
                 float per = TrainPerDay * trainBy;
                 if (trainToday && speed && n.speed >= 0f && n.speed < TrainCap) n.TrainSpeed(Mathf.Min(per, TrainCap - n.speed));
-                if (trainToday && jump && n.jumping >= 0f && n.jumping < TrainCap) n.TrainJumping(Mathf.Min(per, TrainCap - n.jumping));
-                // Show specialties and a calm hand's care (B312), up to the same cap.
-                if (trainToday && speed && HorseStats.Turn(horse) < TrainCap) HorseStats.Train(horse, 0, Mathf.Min(per * 0.7f, TrainCap - HorseStats.Turn(horse)));
-                if (trainToday && jump && HorseStats.Obedience(horse) < TrainCap) HorseStats.Train(horse, 1, Mathf.Min(per * 0.7f, TrainCap - HorseStats.Obedience(horse)));
+                // Caroline: barrels (turning) and obedience (B503). A calm hand's care (B312), up to the same cap.
+                if (trainToday && jump && HorseStats.Turn(horse) < TrainCap) HorseStats.Train(horse, 0, Mathf.Min(per, TrainCap - HorseStats.Turn(horse)));
+                if (trainToday && jump && HorseStats.Obedience(horse) < TrainCap) HorseStats.Train(horse, 1, Mathf.Min(per, TrainCap - HorseStats.Obedience(horse)));
                 if (calmBy > 0f && RanchStore.GetInt("hand_calm_day", 0) < day && HorseStats.Calm(horse) < TrainCap) HorseStats.TrainCalm(horse, Mathf.Min(0.015f * calmBy, TrainCap - HorseStats.Calm(horse)));
-                if (trainToday && speed && !jump) n.Feed(0f);  // TrainSpeed does not save on its own; TrainJumping does
+                if (trainToday && speed) n.Feed(0f);           // TrainSpeed does not save on its own
             }
             if (trainToday) { RanchStore.SetInt("hand_trained_day", day); RanchStore.Flush(); }
             if (calmBy > 0f && RanchStore.GetInt("hand_calm_day", 0) < day) { RanchStore.SetInt("hand_calm_day", day); RanchStore.Flush(); }
