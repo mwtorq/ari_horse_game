@@ -12,7 +12,7 @@ from PIL import Image, ImageFilter
 from scipy import ndimage
 
 src, dst = sys.argv[1], sys.argv[2]
-frac = float(sys.argv[3]) if len(sys.argv) > 3 else 0.28
+frac = float(sys.argv[3]) if len(sys.argv) > 3 else 0.36
 rng = np.random.default_rng(int(sys.argv[4]) if len(sys.argv) > 4 else 7)
 
 img = Image.open(src).convert('RGB')
@@ -58,7 +58,7 @@ core = np.asarray(Image.fromarray((lit * 255).astype(np.uint8)).filter(ImageFilt
 glow = np.asarray(Image.fromarray((lit * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(5))).astype(np.float32) / 255.0
 warm = np.array([1.0, 0.74, 0.42], np.float32)
 tone = rng.uniform(0.9, 1.1)
-light = core[..., None] * warm * 0.62 * tone + glow[..., None] * warm * 0.12
+light = core[..., None] * warm * 0.95 * tone + glow[..., None] * warm * 0.22
 out = 1.0 - (1.0 - a) * (1.0 - light)              # screen blend
 Image.fromarray((out.clip(0, 1) * 255 + 0.5).astype(np.uint8)).save(dst, quality=92)
 print(f'lit {chosen} window panes of {n} dark blobs; sky {sky.mean():.0%} of the frame')

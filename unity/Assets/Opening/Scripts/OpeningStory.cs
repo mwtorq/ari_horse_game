@@ -894,7 +894,7 @@ namespace Opening
             // You step out: the view comes down from the yard to your own eyes by the driver's door, with no fade
             // (B589). Skipped, or with no player to stand there, it fades as before.
             bool stepped = !skip && stoppedAt >= 0f && StepOut(car);
-            if (stepped) yield return GlideToEyes(2.2f);
+            if (stepped) yield return GlideToEyes(2.4f, car.transform.position + Vector3.up * 0.9f);
             else yield return Fade(1f, 0.8f);
             if (carSrc != null) { carSrc.Stop(); Destroy(carSrc); }
             if (car != FamilyCar.Car) Destroy(car.gameObject);
@@ -922,12 +922,12 @@ namespace Opening
             Vector3 local = FamilyCar.Drive != null ? FamilyCar.Drive.driverDoor : new Vector3(-1.45f, 0f, 0.25f);
             feet = car.TransformPoint(local);
             feet.y = OpeningDrive.Ground(feet) + 0.05f;
-            facing = Quaternion.Euler(0f, car.eulerAngles.y - 28f, 0f);
+            facing = Quaternion.Euler(0f, car.eulerAngles.y - 16f, 0f);   // the car's nose at the edge of view, the house ahead
         }
 
         /// <summary>Carries the camera from where it is to the player's own view (the place End puts it back),
         /// up over the car's roof rather than through it.</summary>
-        IEnumerator GlideToEyes(float secs)
+        IEnumerator GlideToEyes(float secs, Vector3 carAt)
         {
             Vector3 a = cam.position;
             Quaternion ra = cam.rotation;
@@ -939,7 +939,12 @@ namespace Opening
             for (float t = 0f; t < secs; t += Time.unscaledDeltaTime)
             {
                 float u = Mathf.SmoothStep(0f, 1f, t / secs);
-                cam.SetPositionAndRotation(Bezier(new[] { a, mid, b }, u), Quaternion.Slerp(ra, rb, u));
+                // Keep the car in view while coming down over it, then turn to where you will look.
+                Vector3 pos = Bezier(new[] { a, mid, b }, u);
+                Vector3 toCar = carAt - pos;
+                Quaternion onCar = toCar.sqrMagnitude > 1f ? Quaternion.LookRotation(toCar) : rb;
+                Quaternion look = Quaternion.Slerp(Quaternion.Slerp(ra, onCar, Mathf.Clamp01(u * 2.5f)), rb, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.45f, 1f, u)));
+                cam.SetPositionAndRotation(pos, look);
                 if (camera3d != null) camera3d.fieldOfView = Mathf.Lerp(fov0, camFov, u);
                 yield return null;
             }

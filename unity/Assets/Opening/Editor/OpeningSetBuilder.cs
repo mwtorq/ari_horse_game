@@ -652,7 +652,7 @@ namespace Opening.EditorTools
                 mid.y = Mathf.Max(a.y, b.y, OpeningDrive.Ground(mid) + 2.6f);
                 Vector3 carAt = go.transform.position + Vector3.up * 0.9f;
                 Vector3 half = Vector3.Lerp(Vector3.Lerp(a, mid, 0.5f), Vector3.Lerp(mid, b, 0.5f), 0.5f);
-                cam.transform.SetPositionAndRotation(half, Quaternion.Slerp(Quaternion.LookRotation(carAt - a), facing, 0.5f));
+                cam.transform.SetPositionAndRotation(half, Quaternion.Slerp(Quaternion.LookRotation(carAt - half), facing, 0.09f));   // as GlideToEyes at u = 0.5
                 car.StepDust(0f);
                 Render(cam, Path.Combine(dir, "opening-drive-stepout-mid.png"), 1600, 900);
                 cam.transform.SetPositionAndRotation(b, facing);
