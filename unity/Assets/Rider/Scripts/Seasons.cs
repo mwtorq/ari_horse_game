@@ -44,6 +44,7 @@ namespace Rider
             p.gameObject.AddComponent<Seasons>();
             if (p.GetComponent<MidnightSleep>() == null) p.gameObject.AddComponent<MidnightSleep>();
             if (p.GetComponent<RiderStamina>() == null) p.gameObject.AddComponent<RiderStamina>();
+            if (p.GetComponent<SnowTracks>() == null) p.gameObject.AddComponent<SnowTracks>();
         }
 
         Season shown = (Season)(-1);
