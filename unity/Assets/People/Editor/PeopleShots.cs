@@ -198,8 +198,27 @@ namespace People.EditorTools
             var sun = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None).FirstOrDefault(l => l.type == LightType.Directional);
             if (sun == null) return;
             var (shadows, rot) = (sun.shadows, sun.transform.rotation);
+            var (intensity, color) = (sun.intensity, sun.color);
+            var (ambMode, ambSky, ambEq, ambGround) = (RenderSettings.ambientMode, RenderSettings.ambientSkyColor, RenderSettings.ambientEquatorColor, RenderSettings.ambientGroundColor);
             sun.shadows = LightShadows.Soft;
             sun.transform.rotation = Quaternion.Euler(30f, 235f, 0f);
+            // The game's own daylight (RanchSceneBuilder.BuildLighting: sun 1.0 warm, three-colour sky fill, Neutral
+            // tonemap), so these stills show skin the way it reads in play, not under the brighter probe light.
+            sun.intensity = 1f; sun.color = new Color(1f, 0.955f, 0.87f);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.52f, 0.60f, 0.74f);
+            RenderSettings.ambientEquatorColor = new Color(0.44f, 0.47f, 0.44f);
+            RenderSettings.ambientGroundColor = new Color(0.24f, 0.24f, 0.18f);
+            var volGo = new GameObject("Sunlit tonemap");
+            var vol = volGo.AddComponent<UnityEngine.Rendering.Volume>();
+            vol.isGlobal = true;
+            var profile = ScriptableObject.CreateInstance<UnityEngine.Rendering.VolumeProfile>();
+            var tone = profile.Add<UnityEngine.Rendering.Universal.Tonemapping>(true);
+            tone.mode.value = UnityEngine.Rendering.Universal.TonemappingMode.Neutral;
+            vol.sharedProfile = profile;
+            var camData = UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam);
+            bool post = camData.renderPostProcessing;
+            camData.renderPostProcessing = true;
             try
             {
                 foreach (var n in Directory.GetFiles(PeopleBuilder.PrefabDir, "Townsfolk_*.prefab").Select(x => Path.GetFileNameWithoutExtension(x).Substring(10)).OrderBy(x => x))
@@ -221,7 +240,14 @@ namespace People.EditorTools
                     finally { UnityEngine.Object.DestroyImmediate(go); }
                 }
             }
-            finally { sun.shadows = shadows; sun.transform.rotation = rot; }
+            finally
+            {
+                sun.shadows = shadows; sun.transform.rotation = rot; sun.intensity = intensity; sun.color = color;
+                RenderSettings.ambientMode = ambMode; RenderSettings.ambientSkyColor = ambSky;
+                RenderSettings.ambientEquatorColor = ambEq; RenderSettings.ambientGroundColor = ambGround;
+                camData.renderPostProcessing = post;
+                UnityEngine.Object.DestroyImmediate(volGo); UnityEngine.Object.DestroyImmediate(profile);
+            }
         }
 
         // Every background person side by side (B308), seven to a picture: people-background-lineup-N.png.

@@ -1767,6 +1767,18 @@ def extras(g, theme, hw, hd, fl, WT):
     # a wall clock on the back wall, on the other side of the trade board from the calendar
     if theme not in ("gifts", "jewelry"):
         g.wall_clock(1.35 if LAYOUT.get("back") != "split" else 1.75, hd - WT - 0.012, fl + 2.44, g.rnd.randrange(12), g.rnd.randrange(12))
+    # a cork notice board by the door, on the wall without the stove: notices, a horse-for-sale flyer, receipts
+    nside = -LAYOUT.get("stove", 0) or (1 if LAYOUT.get("swap") else -1)
+    nx, ny, nz = nside * (hw - WT - 0.012), -hd + WT + 1.05, fl + 1.5
+    face = 0.0 if nside < 0 else math.pi
+    g.panel("hessian", (0.0, 0.0, 1.0, 1.0), nx, ny, nz, 0.8, 0.55, face, frame="rack_wood", depth=0.015, border=0.03)
+    for k in range(6):
+        px_ = ny - 0.3 + (k % 3) * 0.3 + g.rnd.uniform(-0.04, 0.04)
+        pz_ = nz + (0.12 if k < 3 else -0.13) + g.rnd.uniform(-0.03, 0.03)
+        cell = ("paint_white", "paint_white", "ceramic_white", "chalk_paper" if "chalk_paper" in g.lib.atlas.cells else "paint_white")[k % 4]
+        w_, h_ = (0.16, 0.2) if k % 2 else (0.2, 0.14)
+        g.box((nx - nside * 0.026, px_, pz_), (0.004, w_, h_), g.rnd.uniform(-0.08, 0.08), cell)
+        g.box((nx - nside * 0.03, px_, pz_ + h_ / 2 - 0.02), (0.008, 0.012, 0.012), 0.0, ("paint_red", "plastic_blue", "gold")[k % 3])
     # the small things a working shop collects, picked per shop so no two look alike (B511 clutter variety)
     r = g.rnd
     bx, by = 1.12, -hd + WT + 0.1
