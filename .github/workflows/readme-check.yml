@@ -1,0 +1,52 @@
+name: README check
+
+# Keeps README.md current (user rule, Dec 20, 2026; check added Dec 23, 2026). A PR into ongoing or main
+# that changes the game (unity/Assets/**) must also change README.md, unless its description says
+# [no readme] (for changes a player can't see: build hooks, test stills, tools).
+#
+# pull_request_target, so a [skip ci] head commit cannot skip it. It never checks out or runs the PR's
+# code: it only reads the PR's file list and description through the API, with read-only permissions.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, edited]
+    branches: [ongoing, main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  readme:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Game changes come with a README change
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          BODY: ${{ github.event.pull_request.body }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          set -euo pipefail
+          # A merge of ongoing into main carries README changes already checked on ongoing.
+          if [ "$HEAD_REF" = "ongoing" ]; then echo "ongoing into main: checked on each PR into ongoing."; exit 0; fi
+          files="$(mktemp)"
+          page=1
+          while :; do
+            gh api "repos/$REPO/pulls/$PR/files?per_page=100&page=$page" --jq '.[].filename' > page.txt
+            cat page.txt >> "$files"
+            [ "$(wc -l < page.txt)" -lt 100 ] && break
+            page=$((page + 1))
+          done
+          game="$(grep -c '^unity/Assets/' "$files" || true)"
+          readme="$(grep -cx 'README.md' "$files" || true)"
+          echo "Files changed: $(wc -l < "$files"); game files: $game; README changed: $readme"
+          if [ "$game" -eq 0 ]; then echo "No game files changed."; exit 0; fi
+          if [ "$readme" -gt 0 ]; then echo "README.md is updated in this PR."; exit 0; fi
+          # HTML comments (the PR template's hints) don't count.
+          if printf '%s' "$BODY" | perl -0pe 's/<!--.*?-->//gs' | tr 'A-Z' 'a-z' | grep -qF '[no readme]'; then
+            echo "The PR description says [no readme]: no player-facing change."; exit 0
+          fi
+          echo "::error title=README not updated::This PR changes the game (unity/Assets) but not README.md. Update \"The game\" and \"What's in the game\" (and the 42-point table if a design point moved), or add [no readme] to the PR description if a player can't see the change."
+          exit 1
