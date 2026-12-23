@@ -59,7 +59,24 @@ namespace Backlog
         /// <summary>A pirouette was finished ("PirouetteLeft" or "PirouetteRight").</summary>
         public static event System.Action<string> PirouetteDone;
 
-        bool Active => player != null && player.Riding && player.Mount != null && !player.Mount.Swimming;
+        // Only in real riding play: never while the opening story or the drive up to the ranch runs ("dressage
+        // button shows up during opening scene and drive up to ranch", user, Dec 22, 2026; B534).
+        bool Active => player != null && player.Riding && player.Mount != null && !player.Mount.Swimming && !InStory;
+
+        static float storyCheckAt = -1f;
+        static bool storyOn;
+        static bool InStory
+        {
+            get
+            {
+                if (Time.unscaledTime >= storyCheckAt)
+                {
+                    storyCheckAt = Time.unscaledTime + 0.5f;
+                    storyOn = GameObject.Find("Opening Story") != null;
+                }
+                return storyOn;
+            }
+        }
 
         void Update()
         {

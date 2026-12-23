@@ -280,7 +280,7 @@ namespace Ranch
                 if (running == Kind.Barrels)
                 {
                     GUI.color = new Color(1f, 1f, 1f, 0.9f);
-                    if (GUI.RepeatButton(TightRect(), "Tight turn", button)) tightHeld = true;
+                    if (Ranch.RanchHud.RepeatButton(TightRect(), "Tight turn", button)) tightHeld = true;
                     GUI.color = Color.white;
                 }
                 float clock = Time.time - startedAt;

@@ -261,11 +261,11 @@ namespace Training.EditorTools
 
         static Vector3 At(Transform t, float lx, float lz) => OnGround(t.TransformPoint(new Vector3(lx, 0f, lz)));
 
-        static void Person(Transform parent, string prefabName, string name, Vector3 at, float yaw)
+        static GameObject Person(Transform parent, string prefabName, string name, Vector3 at, float yaw)
         {
             try { People.EditorTools.PeopleBuilder.EnsureBuilt(); } catch (Exception e) { Debug.LogWarning("[Training] people not built: " + e.Message); }
             var prefab = Load(PeoplePrefabs + prefabName + ".prefab");
-            if (prefab == null) return;
+            if (prefab == null) return null;
             var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
             go.name = "Trainer_" + name;
             go.transform.SetPositionAndRotation(OnGround(at), Quaternion.Euler(0f, yaw, 0f));
@@ -280,6 +280,7 @@ namespace Training.EditorTools
             info.place = "training";
             var w = go.GetComponent<People.PersonWander>();
             if (w != null) w.radius = 2.5f;
+            return go;
         }
 
         // ------------------------------------------------------------------ training tracks (B502)
@@ -319,7 +320,7 @@ namespace Training.EditorTools
             // The track hand stands outside the gap, with a water trough and hay beside the rail.
             RanchPiece("WaterTrough", At(t, -outerA - 2.2f, 6.5f), yaw + 90f, t, new Vector3(0f, 0.31f, 0f), new Vector3(1.9f, 0.62f, 0.78f));
             RanchPiece("HayStack", At(t, -outerA - 2.6f, 10.5f), yaw + 20f, t, Vector3.zero, Vector3.zero);
-            Person(t, handPrefab, hand, At(t, -outerA - 3.2f, 4f), yaw - 90f);
+            var person = Person(t, handPrefab, hand, At(t, -outerA - 3.2f, 4f), yaw - 90f);
 
             var spot = new GameObject("TrainerSpot").AddComponent<TrainerSpot>();
             spot.transform.SetParent(t, false);
@@ -328,6 +329,7 @@ namespace Training.EditorTools
             spot.place = "the training track";
             spot.lessons = new[] { HorseTraining.Speed };
             spot.reach = 13f;
+            spot.person = person;
             Debug.Log($"[Training] {name} at {t.position}");
         }
 
@@ -375,7 +377,7 @@ namespace Training.EditorTools
             RanchPiece("WaterTrough", At(t, -3.6f, 20.5f), 90f, t, new Vector3(0f, 0.31f, 0f), new Vector3(1.9f, 0.62f, 0.78f));
             RanchPiece("HayStack", At(t, 4.2f, 21f), 30f, t, Vector3.zero, Vector3.zero);
             RanchPiece("HayStack", At(t, 5.6f, 22.6f), 75f, t, Vector3.zero, Vector3.zero);
-            Person(t, "Background_Female_Adult_08", "June", At(t, 1.2f, 6f), 180f);
+            var june = Person(t, "Background_Female_Adult_08", "June", At(t, 1.2f, 6f), 180f);
 
             var spot = new GameObject("TrainerSpot").AddComponent<TrainerSpot>();
             spot.transform.SetParent(t, false);
@@ -384,6 +386,7 @@ namespace Training.EditorTools
             spot.place = "the training farm";
             spot.lessons = new[] { HorseTraining.Jumping, HorseTraining.Obedience };
             spot.reach = 16f;
+            spot.person = june;
             Debug.Log($"[Training] training farm at {t.position}");
         }
 
