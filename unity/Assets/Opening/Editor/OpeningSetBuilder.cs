@@ -325,15 +325,26 @@ namespace Opening.EditorTools
                         stage.phoneFacesCamera = 0f;
                         stage.ui.page = OpeningPhoneUI.Page.Video;
                         stage.Update(0f);
-                        if (stage.rider != null) { stage.rider.logHands = 2; stage.rider.Pose(0f); }
+                        if (stage.rider != null)
+                        {
+                            stage.rider.logHands = 2; stage.rider.Pose(0f);
+                            Debug.Log("[Opening] hands check: " + stage.rider.SkinThroughPhone(0.038f, 0.078f, 0.006f));
+                        }
                         Vector3 eye = ph.position + ph.forward * 0.24f - Vector3.up * 0.12f + ph.right * 0.06f;
                         cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(ph.position - eye, ph.up));
                         cam.fieldOfView = 40f;
                         Canvas.ForceUpdateCanvases();
-                        Render(cam, Path.Combine(dir, "opening-hands-front.png"), 1200, 900);
+                        // Baked: the skin exactly as the bones stand now (a batch render of the live skin can lag
+                        // the pose). The live render is kept beside it to compare.
+                        var fig = stage.rider != null ? stage.rider.gameObject : null;
+                        RenderBaked(cam, Path.Combine(dir, "opening-hands-front.png"), 1200, 900, fig);
+                        Render(cam, Path.Combine(dir, "opening-hands-front-live.png"), 1200, 900);
                         Vector3 side = ph.position + ph.right * 0.32f - ph.forward * 0.06f + ph.up * 0.04f;
                         cam.transform.SetPositionAndRotation(side, Quaternion.LookRotation(ph.position - side, Vector3.up));
-                        Render(cam, Path.Combine(dir, "opening-hands-side.png"), 1200, 900);
+                        RenderBaked(cam, Path.Combine(dir, "opening-hands-side.png"), 1200, 900, fig);
+                        Vector3 back = ph.position - ph.forward * 0.24f + ph.up * 0.02f;
+                        cam.transform.SetPositionAndRotation(back, Quaternion.LookRotation(ph.position - back, ph.up));
+                        RenderBaked(cam, Path.Combine(dir, "opening-hands-back.png"), 1200, 900, fig);
                         stage.phoneFacesCamera = keep0;
                     }
                 }
@@ -443,6 +454,7 @@ namespace Opening.EditorTools
         /// <summary>Renders with the figure's skinned meshes swapped for baked copies (pose and blend shapes as set).</summary>
         static void RenderBaked(Camera cam, string outPath, int width, int height, GameObject figure)
         {
+            if (!global::Ranch.EditorTools.ShotFilter.Want(outPath)) return;   // only the stills this build asks for (B610)
             var copies = new List<GameObject>();
             var hidden = new List<SkinnedMeshRenderer>();
             try
@@ -470,6 +482,7 @@ namespace Opening.EditorTools
 
         static void Render(Camera cam, string outPath, int width, int height)
         {
+            if (!global::Ranch.EditorTools.ShotFilter.Want(outPath)) return;   // only the stills this build asks for (B610)
             var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             rt.Create();
             for (int pass = 0; pass < 2; pass++)

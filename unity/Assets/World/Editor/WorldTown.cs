@@ -59,6 +59,9 @@ namespace World.EditorTools
             { "t_siding_cream", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.93f, 0.86f, 0.66f), 0.1f) },
             { "t_siding_sage", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.62f, 0.70f, 0.58f), 0.1f) },
             { "t_siding_blue", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.58f, 0.68f, 0.78f), 0.1f) },
+            { "t_siding_yellow", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.92f, 0.82f, 0.52f), 0.1f) },
+            { "t_siding_gray", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.56f, 0.60f, 0.64f), 0.1f) },
+            { "t_roof_red", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.46f, 0.22f, 0.18f), 0.12f) },
             { "t_siding_red", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.46f, 0.12f, 0.10f), 0.1f) },
             { "t_brick", new Spec(Tex + "town_brick_diff.jpg", Tex + "town_brick_nor.jpg", Color.white, 0.08f) },
             { "t_trim", new Spec(null, null, C(0.93f, 0.93f, 0.90f), 0.15f) },
@@ -389,7 +392,11 @@ namespace World.EditorTools
         {
             if (Prefabs.TryGetValue(model, out var cached)) return cached;
             GameObject prefab = null;
-            if (model.StartsWith("ranch:"))
+            if (model.StartsWith("Veh"))
+            {
+                prefab = VehiclePrefab(model);
+            }
+            else if (model.StartsWith("ranch:"))
             {
                 prefab = AssetDatabase.LoadAssetAtPath<GameObject>(RanchPrefabs + model.Substring(6) + ".prefab");
                 if (prefab == null) Debug.LogWarning("[World] ranch prefab missing: " + model);
@@ -432,6 +439,73 @@ namespace World.EditorTools
                 }
             }
             Prefabs[model] = prefab;
+            return prefab;
+        }
+
+        [Serializable] class VehMat { public string name, baseMap, msMap; public float[] color; public float smoothness, metallic; public bool transparent; }
+        [Serializable] class VehFile { public VehMat[] materials; }
+
+        /// <summary>Parked cars and pickups (B521): "VehCar_&lt;paint&gt;" is the opening's SUV, "VehTruck_&lt;paint&gt;" the
+        /// ranch pickup, both from the CC-BY car pack, with the body texture from Art/Textures/Vehicles
+        /// (Tools/world/repaint_vehicles.py) unless the paint is the model's own (sage, red).</summary>
+        static GameObject VehiclePrefab(string model)
+        {
+            var parts = model.Substring(3).Split('_');
+            string kind = parts[0], paint = parts.Length > 1 ? parts[1] : "";
+            string dir = kind == "Car" ? "Assets/Opening/Art" : "Assets/Trailer/Resources/Trailer";
+            string fbx = kind == "Car" ? dir + "/Models/Car.fbx" : dir + "/Truck.fbx";
+            string texDir = kind == "Car" ? dir + "/Textures/" : dir + "/";
+            string json = Path.GetFullPath(kind == "Car" ? dir + "/car.json" : dir + "/truck.json");
+            var src = AssetDatabase.LoadAssetAtPath<GameObject>(fbx);
+            if (src == null || !File.Exists(json)) { Debug.LogWarning("[World] vehicle model missing: " + model); return null; }
+            var specs = JsonUtility.FromJson<VehFile>(File.ReadAllText(json)).materials ?? new VehMat[0];
+            string bodyTex = Art + "/Textures/Vehicles/" + kind + "_Body_" + paint + ".png";
+            var mats = new Dictionary<string, Material>();
+            foreach (var sp in specs)
+            {
+                string key = "Veh_" + kind + "_" + sp.name + (sp.name.EndsWith("_Body") ? "_" + paint : "");
+                if (!Mats.TryGetValue(key, out var m))
+                {
+                    m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = key };
+                    var c = sp.color != null && sp.color.Length >= 3 ? new Color(sp.color[0], sp.color[1], sp.color[2], sp.color.Length > 3 ? sp.color[3] : 1f) : Color.white;
+                    m.SetColor("_BaseColor", c);
+                    Texture2D bt = null;
+                    if (sp.name.EndsWith("_Body")) bt = AssetDatabase.LoadAssetAtPath<Texture2D>(bodyTex);
+                    if (bt == null && !string.IsNullOrEmpty(sp.baseMap)) bt = AssetDatabase.LoadAssetAtPath<Texture2D>(texDir + sp.baseMap);
+                    if (bt) m.SetTexture("_BaseMap", bt);
+                    var ms = string.IsNullOrEmpty(sp.msMap) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(texDir + sp.msMap);
+                    if (ms) { m.SetTexture("_MetallicGlossMap", ms); m.EnableKeyword("_METALLICSPECGLOSSMAP"); }
+                    m.SetFloat("_Smoothness", Mathf.Clamp01(sp.smoothness));
+                    m.SetFloat("_Metallic", sp.metallic);
+                    if (sp.transparent)
+                    {
+                        m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f);
+                        m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                        m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                        m.SetFloat("_ZWrite", 0f); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                        m.SetOverrideTag("RenderType", "Transparent"); m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+                    }
+                    m.enableInstancing = true;
+                    AssetDatabase.CreateAsset(m, $"{Gen}/Materials/Town_{key}.mat");
+                    Mats[key] = m;
+                }
+                mats[sp.name] = m;
+            }
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(src);
+            PrefabUtility.UnpackPrefabInstance(inst, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            foreach (var r in inst.GetComponentsInChildren<Renderer>(true))
+            {
+                var shared = r.sharedMaterials;
+                for (int i = 0; i < shared.Length; i++)
+                {
+                    string key = shared[i] ? shared[i].name.Split(' ')[0] : "";
+                    if (mats.TryGetValue(key, out var m)) shared[i] = m;
+                }
+                r.sharedMaterials = shared;
+                if (r.sharedMaterial != null && r.sharedMaterial.name.EndsWith("_Glass")) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            var prefab = PrefabUtility.SaveAsPrefabAsset(inst, $"{Gen}/Prefabs/Town_{model}.prefab");
+            UnityEngine.Object.DestroyImmediate(inst);
             return prefab;
         }
 
@@ -555,15 +629,29 @@ namespace World.EditorTools
                     box.center = new Vector3(b[i], b[i + 1], b[i + 2]);
                     box.size = new Vector3(Mathf.Abs(b[i + 3]), Mathf.Abs(b[i + 4]), Mathf.Abs(b[i + 5]));
                 }
-                var lampGo = new GameObject("ShopLamp");
-                lampGo.transform.SetParent(first.transform, false);
-                lampGo.transform.localPosition = new Vector3(0f, 2.3f, 0.6f);
-                var lamp = lampGo.AddComponent<Light>();
-                lamp.type = LightType.Point;
-                lamp.color = new Color(1f, 0.86f, 0.62f);
-                lamp.intensity = model.StartsWith("Shop_") ? 3f : 2.2f;                 // lit per pixel once URP additional lights are on (ranch thread)
-                lamp.range = 9f;
-                lamp.shadows = LightShadows.None;
+                // Shops (B511): a wide downward spot under each of the two pendant lamps (build_town_art.PENDANTS at
+                // Blender (+-2.8, 0.2), so Unity (-+2.8, z -0.2)), like light out of an enamel shade, and one soft
+                // fill so walls and ceiling are not black; no hot spot on the ceiling. Homes keep one lamp. Lit per
+                // pixel once URP additional lights are on (ranch thread).
+                bool shop = model.StartsWith("Shop_");
+                var lamps = shop
+                    ? new[] { (new Vector3(-2.8f, 2.12f, -0.2f), LightType.Spot, 3.2f, 7.5f), (new Vector3(2.8f, 2.12f, -0.2f), LightType.Spot, 3.2f, 7.5f),
+                              (new Vector3(0f, 1.9f, 0.8f), LightType.Point, 0.9f, 8f) }
+                    : new[] { (new Vector3(0f, 2.3f, 0.6f), LightType.Point, 2.2f, 9f) };
+                foreach (var (pos, type, intensity, range) in lamps)
+                {
+                    var lampGo = new GameObject("ShopLamp");
+                    lampGo.transform.SetParent(first.transform, false);
+                    lampGo.transform.localPosition = pos;
+                    if (type == LightType.Spot) lampGo.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);   // straight down
+                    var lamp = lampGo.AddComponent<Light>();
+                    lamp.type = type;
+                    if (type == LightType.Spot) { lamp.spotAngle = 150f; lamp.innerSpotAngle = 70f; }
+                    lamp.color = new Color(1f, 0.86f, 0.62f);
+                    lamp.intensity = intensity;
+                    lamp.range = range;
+                    lamp.shadows = LightShadows.None;
+                }
                 return;
             }
             if (kind == 4)
