@@ -73,13 +73,27 @@ namespace Ranch
 
         void LateUpdate()
         {
+            Step();
+            // Last of all the horse's bone edits this frame: the neck pass and the breed's shape edits note the
+            // pose as it ends, so a frame where the Animator wrote nothing (culled, far away, or a bone no clip
+            // moves) is seen as such and their edits are not stacked again on top of themselves (B627).
+            if (horse != null) horse.NoteBonesFinal();
+            if (breed == null && !breedLooked) { breed = GetComponentInChildren<Breeds.HorseBreed>(); breedLooked = true; }
+            if (breed != null) breed.NoteFinal();
+        }
+
+        Breeds.HorseBreed breed;
+        bool breedLooked;
+
+        void Step()
+        {
             if (legs == null || horse == null || horse.model == null) return;
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
             var cam = Camera.main;
             if (cam != null && (cam.transform.position - transform.position).sqrMagnitude > 60f * 60f) return;
             // Full at a stand and a walk, less at speed (the hooves are mostly in the air), none in a jump or swimming.
-            float want = horse.Jumping || horse.Swimming ? 0f : Mathf.Lerp(1f, 0.45f, Mathf.InverseLerp(2f, 9f, horse.Speed));
+            float want = horse.Jumping || horse.Swimming || horse.UnderSea ? 0f : Mathf.Lerp(1f, 0.45f, Mathf.InverseLerp(2f, 9f, horse.Speed));
             weight = Mathf.MoveTowards(weight, want, dt * 3f);
             if (weight < 0.01f) return;
             Solve(weight, 1f - Mathf.Exp(-12f * dt), false);
