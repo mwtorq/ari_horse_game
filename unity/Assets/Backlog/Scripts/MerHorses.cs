@@ -27,9 +27,10 @@ namespace Backlog
         const string Template = "Arabian";
         static readonly string[] Kinds = { "mare", "stallion", "mare" };
         static readonly string[] CoatNames = { "Sea-green mer-horse", "Silver-blue mer-horse", "Pearl mer-horse" };
-        static readonly Color[] CoatTints = { new Color(0.70f, 0.90f, 0.84f), new Color(0.74f, 0.84f, 1.00f), new Color(1.00f, 0.97f, 0.93f) };
-        static readonly Color[] HairTints = { new Color(0.30f, 0.58f, 0.58f), new Color(0.36f, 0.46f, 0.74f), new Color(0.72f, 0.90f, 0.93f) };
-        static readonly Color[] FinTints = { new Color(0.36f, 0.82f, 0.72f), new Color(0.44f, 0.62f, 1.00f), new Color(0.90f, 0.95f, 1.00f) };
+        // Deeper sea colors with darker manes and fins (Dec 23): the paler first tints went flat cyan in the sea light.
+        static readonly Color[] CoatTints = { new Color(0.40f, 0.68f, 0.60f), new Color(0.50f, 0.60f, 0.86f), new Color(0.96f, 0.93f, 0.90f) };
+        static readonly Color[] HairTints = { new Color(0.10f, 0.30f, 0.32f), new Color(0.14f, 0.20f, 0.44f), new Color(0.50f, 0.70f, 0.80f) };
+        static readonly Color[] FinTints = { new Color(0.16f, 0.60f, 0.56f), new Color(0.26f, 0.40f, 0.90f), new Color(0.62f, 0.80f, 0.95f) };
 
         RanchPlayer player;
         readonly List<RanchHorse> horses = new List<RanchHorse>();
@@ -220,7 +221,7 @@ namespace Backlog
             // Fluke: from the end of the dock, back along the tail and flaring into two lobes.
             // Carried out behind and a little down, like a fish's tail. (The Paint rig's tail bones hang straight
             // down, so following them left the fluke dangling flat against the hocks: user, Dec 23.)
-            Vector3 along = (-fwd * 0.82f - up * 0.57f).normalized;
+            Vector3 along = (-fwd * 0.9f - up * 0.42f).normalized;
             if (hair >= 0 && !Application.isPlaying) Debug.Log("[Backlog] mer fluke carried back, tail bones hang " + Vector3.Angle(((Vector3)BindWorld(hair).GetColumn(3) - dockP), -up).ToString("0") + " deg from down");
             // The fluke spreads in the horse's own up-and-down plane, so it shows broadside from either side.
             var fluke = Part("MerFluke", FlukeMesh(0.78f * k, 0.98f * k), Mat(baseMat, FinTexture(), fin, 0.55f));
