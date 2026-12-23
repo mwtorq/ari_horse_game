@@ -235,6 +235,55 @@ def _chalkboards():
     return im.filter(ImageFilter.GaussianBlur(0.7))
 
 
+SIGNS = ["open", "thanks", "sale", "new", "special", "calendar"]      # 2 x 3 on the "signs" cell
+
+
+def _signs():
+    """Printed shop signs (B511 signage pass): OPEN, thank you, sale, new arrivals, today's special, a wall calendar."""
+    W, H = 512, 341
+    im = Image.new("RGB", (1024, 1024), (236, 230, 214))
+    d = ImageDraw.Draw(im)
+    def center(k, text, y, size, fill, serif=False):
+        x0, y0 = (k % 2) * W, (k // 2) * H
+        f = _font(size, serif)
+        d.text((x0 + (W - d.textlength(text, font=f)) / 2, y0 + y), text, font=f, fill=fill)
+    def field(k, fill, edge):
+        x0, y0 = (k % 2) * W, (k // 2) * H
+        d.rectangle([x0, y0, x0 + W - 1, y0 + H - 1], fill=fill)
+        d.rectangle([x0 + 16, y0 + 16, x0 + W - 17, y0 + H - 17], outline=edge, width=7)
+    field(0, (176, 34, 30), (245, 240, 228))
+    center(0, "OPEN", 78, 170, (248, 244, 232))
+    field(1, (236, 228, 204), (36, 84, 52))
+    center(1, "Thank You", 52, 96, (36, 84, 52), True)
+    center(1, "Come Again", 182, 84, (36, 84, 52), True)
+    field(2, (244, 204, 60), (170, 30, 26))
+    center(2, "SALE", 74, 180, (170, 30, 26))
+    field(3, (242, 240, 232), (36, 70, 130))
+    center(3, "NEW", 40, 128, (36, 70, 130))
+    center(3, "ARRIVALS", 190, 88, (36, 70, 130))
+    field(4, (34, 72, 50), (232, 222, 190))
+    center(4, "TODAY'S", 52, 92, (232, 222, 190), True)
+    center(4, "SPECIAL", 176, 100, (244, 204, 60), True)
+    # an advertising calendar: a red band and a month of days
+    x0, y0 = W, 2 * H
+    d.rectangle([x0, y0, x0 + W - 1, y0 + H - 1], fill=(246, 243, 234))
+    d.rectangle([x0, y0, x0 + W - 1, y0 + 78], fill=(160, 36, 32))
+    center(5, "FEED & SUPPLY CO.", 16, 44, (246, 243, 234), True)
+    f = _font(30)
+    for n in range(30):
+        cx, cy = x0 + 40 + (n % 7) * 64, y0 + 96 + (n // 7) * 47
+        d.text((cx, cy), str(n + 1), font=f, fill=(170, 30, 26) if n % 7 == 0 else (50, 50, 55))
+    for j in range(6):
+        d.line([(x0 + 24, y0 + 90 + j * 47), (x0 + W - 24, y0 + 90 + j * 47)], fill=(190, 186, 176), width=2)
+    return im.filter(ImageFilter.GaussianBlur(0.6))
+
+
+def _sign_sub(key):
+    k = SIGNS.index(key)
+    c, r = k % 2, k // 2
+    return (c / 2 + 0.008, 1 - (r + 1) * 341 / 1024 + 0.006, (c + 1) / 2 - 0.008, 1 - r * 341 / 1024 - 0.006)
+
+
 def _sack(text, sub, ink, hessian, seed):
     im = hessian.copy().resize((512, 512))
     d = ImageDraw.Draw(im, "RGBA")
@@ -450,6 +499,7 @@ class Library:
         at.add("tack", rimg("horse_tack_diff.jpg"), rimg("horse_tack_nor.jpg"), smooth=0.4, span=2)
         at.add("paintings", _paintings(), smooth=0.4)
         at.add("chalk", _chalkboards(), smooth=0.1, span=2)
+        at.add("signs", _signs(), smooth=0.3, span=2)
         for b in range(0, len(SIGN_ORDER), 6):
             at.add("trade%d" % (b // 6), _trade_boards(SIGN_ORDER[b:b + 6]), smooth=0.35, span=2)
         for key, (pid, tris, metal, smooth) in ASSETS.items():
@@ -1655,6 +1705,36 @@ def extras(g, theme, hw, hd, fl, WT):
     g.book(cx0 + 1.4, 2.35 + bk(), top, 0.2, g.rnd.randrange(8), 0.035, 0.3, 0.22)
     if theme in ("feed", "grocery", "general", "bakery", "treats", "garden"):
         g.scale(cx1 - 0.4, 2.35 + bk(), top, 0.0)
+    # ---- signage and the small things a working shop collects (B511 third pass)
+    # OPEN beside the door outside, "Thank You, Come Again" over the door inside
+    g.panel("signs", _sign_sub("open"), 1.18, -hd - 0.03, fl + 1.55, 0.36, 0.24, -math.pi / 2, frame="paint_white", depth=0.015, border=0.015)
+    g.panel("signs", _sign_sub("thanks"), 0.0, -hd + WT + 0.02, fl + 2.64, 0.45, 0.27, math.pi / 2, frame="rack_wood", depth=0.015, border=0.02)
+    # a sign hung from the ceiling over the display table nearest the door
+    isl = [(x, y) for x, y in ((v.x, v.y) for v in _islands(hw, fl)) if y < -1.0]
+    if isl:
+        ix, iy = isl[0]
+        food = theme in ("bakery", "cafe", "diner", "treats", "grocery")
+        key = (("special", "sale") if food else ("sale", "new"))[g.rnd.randrange(2)]
+        for face in (-math.pi / 2, math.pi / 2):                               # readable from the door and from the counter
+            g.panel("signs", _sign_sub(key), ix, iy - 0.012 * (1 if face < 0 else -1), fl + 2.12, 0.6, 0.4, face,
+                    frame="rack_wood", depth=0.01, border=0.02)
+        for sx in (-0.26, 0.26):
+            g.box((ix + sx, iy, fl + 2.57), (0.008, 0.008, 0.5), 0.0, "iron")
+    # a wall calendar on the back wall beside the trade board (not where the back-room door is)
+    g.panel("signs", _sign_sub("calendar"), -1.35 if LAYOUT.get("back") != "split" else -1.75, hd - WT - 0.01, fl + 2.44,
+            0.42, 0.28, -math.pi / 2, frame=None, depth=0.008)
+    # a broom leaning by the door, a stool and a waste bucket behind the counter
+    bx, by = 1.12, -hd + WT + 0.1
+    g.tube([Vector((bx, by + 0.22, fl + 0.06)), Vector((bx, by, fl + 1.42))], 0.014, "rack_wood")
+    g.box((bx, by + 0.23, fl + 0.07), (0.3, 0.07, 0.14), 0.0, "hay")
+    ret = LAYOUT.get("ret", 0)
+    sx_ = cx0 + 0.45 if ret > 0 else cx1 - 0.55
+    sy_ = 2.3 + bk() + 0.85
+    g.lathe((sx_, sy_, fl + 0.6), [(0.0, 0.0), (0.16, 0.0), (0.16, 0.035), (0.0, 0.035)], "rack_wood", sides=12)
+    for a_ in (0.5, 2.6, 4.7):
+        g.tube([Vector((sx_ + 0.1 * math.cos(a_), sy_ + 0.1 * math.sin(a_), fl + 0.6)),
+                Vector((sx_ + 0.17 * math.cos(a_), sy_ + 0.17 * math.sin(a_), fl))], 0.014, "rack_wood")
+    g.put("bucket", cx0 + 0.3 if ret <= 0 else cx1 - 0.3, 2.3 + bk() + 0.62, fl, 0.4, s=0.8)
     window_displays(g, theme, hw, hd, fl, WT)
     # the porch: deck top 0.09 below the floor's 0.18; clear of the 1.5 m doorway
     py, pz = -hd - 0.62, fl - 0.09
