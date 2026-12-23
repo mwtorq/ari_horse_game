@@ -34,6 +34,7 @@ def material(name, base_override=None, tint=(1,1,1)):
         mix = nt.nodes.new("ShaderNodeMix"); mix.data_type = 'RGBA'; mix.blend_type = 'MULTIPLY'
         mix.inputs["Factor"].default_value = 1; mix.inputs[7].default_value = (*tint, 1)
         nt.links.new(t.outputs["Color"], mix.inputs[6]); nt.links.new(mix.outputs[2], p.inputs["Base Color"])
+        if spec.get("alphaClip", 0) > 0: nt.links.new(t.outputs["Alpha"], p.inputs["Alpha"])
         if spec.get("alphaClip"):
             c = nt.nodes.new("ShaderNodeMath"); c.operation = 'GREATER_THAN'; c.inputs[1].default_value = spec["alphaClip"]
             nt.links.new(t.outputs["Alpha"], c.inputs[0]); nt.links.new(c.outputs[0], p.inputs["Alpha"])
@@ -88,6 +89,56 @@ def shape_mesh(o, arm, b, R):
                 d += g.weight * (k - 1) * off
         v.co = inv @ (mw @ v.co + __import__("mathutils").Vector(d))
 
+FEATHER_BONES = ("orearm", "Hand", "Toe", "HorseLink", "Foot")   # Paint rig: fore and hind cannon, pastern, hoof
+
+def feathers(o, arm, b, _hair):
+    """Feathering: long hair on the lower legs of the heavy breeds (B481). Hair cards hang from the coat around and
+    behind the fetlock down over the hoof, skinned like the coat under them. Same maths as BreedSetup.Feathers."""
+    f = b.get("feather", 0.0)
+    if f <= 0: return None
+    mw = o.matrix_world
+    gname = {g.index: g.name for g in o.vertex_groups}
+    me = o.data; me.calc_loop_triangles() if hasattr(me, "calc_loop_triangles") else None
+    top = 0.10 + 0.22 * f; tipz = 0.012; reach = 0.03 + 0.07 * f; width = 0.024
+    vuv = {}
+    uvd = me.uv_layers.active.data
+    for l in me.loops: vuv.setdefault(l.vertex_index, tuple(uvd[l.index].uv))
+    verts, faces, uvs, groups = [], [], [], []
+    rng = np.random.default_rng(7)
+    for v in me.vertices:
+        gs = [(gname[g.group], g.weight) for g in v.groups if g.weight > 1e-3]
+        if not gs or not any(k in max(gs, key=lambda x: x[1])[0] for k in FEATHER_BONES): continue
+        pw = mw @ v.co
+        if not (0.045 < pw.z < top): continue
+        n = (mw.to_3x3() @ v.normal).normalized(); n.z = 0
+        if n.length < 0.2: continue
+        n.normalize()
+        back = max(0.0, n.y)            # +Y is behind the horse
+        if rng.random() > 0.5 + 0.5 * back: continue
+        t = n.cross(Vector((0, 0, 1))).normalized() * width * (0.8 + 0.4 * rng.random())
+        root = pw - n * 0.004
+        tip = Vector((pw.x, pw.y, tipz + 0.01 * rng.random())) + n * reach * (0.6 + 0.4 * back + 0.3 * rng.random())
+        mid = (root + tip) * 0.5 + n * reach * 0.35
+        i = len(verts)
+        verts += [root - t, root + t, mid - t * 1.2, mid + t * 1.2, tip - t * 1.4, tip + t * 1.4]
+        faces += [(i, i + 1, i + 3, i + 2), (i + 2, i + 3, i + 5, i + 4)]
+        uvs += [vuv.get(v.index, (0.5, 0.5))] * 6   # the coat's color under the hair: white socks, white feathers
+        groups += [gs] * 6
+    if not verts: return None
+    m = bpy.data.meshes.new("Feathers"); m.from_pydata([tuple(x) for x in verts], [], faces); m.update()
+    uvl = m.uv_layers.new()
+    for poly in m.polygons:
+        for li in poly.loop_indices: uvl.data[li].uv = uvs[m.loops[li].vertex_index]
+    ob = bpy.data.objects.new("Feathers", m); bpy.context.scene.collection.objects.link(ob)
+    ob.parent = arm; ob.matrix_parent_inverse = arm.matrix_world.inverted()
+    for vi, gs in enumerate(groups):
+        for nm, w in gs:
+            g = ob.vertex_groups.get(nm) or ob.vertex_groups.new(name=nm); g.add([vi], w, 'REPLACE')
+    md = ob.modifiers.new("arm", 'ARMATURE'); md.object = arm
+    ob.data.materials.append(o.material_slots[0].material)
+    print("feathers", b.get("name"), len(faces), "cards")
+    return ob
+
 def place(spec_name, x):
     model = "AkhalTekeHorse"; b = {}
     if spec_name.startswith("base:"): model = spec_name[5:]
@@ -111,6 +162,11 @@ def place(spec_name, x):
                 else: s.material = material(n)
     for o in new:
         if o.type == 'MESH' and o.vertex_groups: shape_mesh(o, arm, b, RIGS[model])
+    hairmat = next((s.material for o in new if o.type == 'MESH' for s in o.material_slots if "hair" in s.material.name), None)
+    for o in list(new):
+        if o.type == 'MESH' and any(s.material.name.startswith("horse_coat") for s in o.material_slots):
+            fo = feathers(o, arm, b, hairmat)
+            if fo: new.append(fo)
     # bake the Idle pose at frame 1, then drop the action so edits stick
     act = [a for a in bpy.data.actions if a.name.endswith("|Idle")]
     arm.animation_data_create(); arm.animation_data.action = act[0]
@@ -126,6 +182,7 @@ def place(spec_name, x):
         for bone in find(arm, roles.get(e["bone"], e["bone"])):
             if "pitch" in e: horse_space_edit(arm, bone, Matrix.Rotation(math.radians(e["pitch"]), 4, 'X'))
             if "scale" in e: horse_space_edit(arm, bone, Matrix.Scale(e["scale"], 4))
+            if e.get("roll"): horse_space_edit(arm, bone, Matrix.Rotation(math.radians(e["roll"]), 4, 'Y'))
     # longer or shorter legs: scale from the elbow and stifle down, and raise the body to keep hooves on the ground
     ls = b.get("legLength", 1.0)
     if ls != 1.0:

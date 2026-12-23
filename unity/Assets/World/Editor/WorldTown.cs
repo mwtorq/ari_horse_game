@@ -59,6 +59,9 @@ namespace World.EditorTools
             { "t_siding_cream", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.93f, 0.86f, 0.66f), 0.1f) },
             { "t_siding_sage", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.62f, 0.70f, 0.58f), 0.1f) },
             { "t_siding_blue", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.58f, 0.68f, 0.78f), 0.1f) },
+            { "t_siding_yellow", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.92f, 0.82f, 0.52f), 0.1f) },
+            { "t_siding_gray", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.56f, 0.60f, 0.64f), 0.1f) },
+            { "t_roof_red", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.46f, 0.22f, 0.18f), 0.12f) },
             { "t_siding_red", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.46f, 0.12f, 0.10f), 0.1f) },
             { "t_brick", new Spec(Tex + "town_brick_diff.jpg", Tex + "town_brick_nor.jpg", Color.white, 0.08f) },
             { "t_trim", new Spec(null, null, C(0.93f, 0.93f, 0.90f), 0.15f) },
@@ -626,20 +629,27 @@ namespace World.EditorTools
                     box.center = new Vector3(b[i], b[i + 1], b[i + 2]);
                     box.size = new Vector3(Mathf.Abs(b[i + 3]), Mathf.Abs(b[i + 4]), Mathf.Abs(b[i + 5]));
                 }
-                // Shops (B511): one light under each of the two pendant lamps (build_town_art.PENDANTS at Blender
-                // y -1.8 and 1.0, so Unity z 1.8 and -1.0), softer each, for even light without a hot spot on the
-                // ceiling. Homes keep one lamp. Lit per pixel once URP additional lights are on (ranch thread).
+                // Shops (B511): a wide downward spot under each of the two pendant lamps (build_town_art.PENDANTS at
+                // Blender (+-2.8, 0.2), so Unity (-+2.8, z -0.2)), like light out of an enamel shade, and one soft
+                // fill so walls and ceiling are not black; no hot spot on the ceiling. Homes keep one lamp. Lit per
+                // pixel once URP additional lights are on (ranch thread).
                 bool shop = model.StartsWith("Shop_");
-                foreach (var z in shop ? new[] { 1.8f, -1.0f } : new[] { 0.6f })
+                var lamps = shop
+                    ? new[] { (new Vector3(-2.8f, 2.12f, -0.2f), LightType.Spot, 3.2f, 7.5f), (new Vector3(2.8f, 2.12f, -0.2f), LightType.Spot, 3.2f, 7.5f),
+                              (new Vector3(0f, 1.9f, 0.8f), LightType.Point, 0.9f, 8f) }
+                    : new[] { (new Vector3(0f, 2.3f, 0.6f), LightType.Point, 2.2f, 9f) };
+                foreach (var (pos, type, intensity, range) in lamps)
                 {
                     var lampGo = new GameObject("ShopLamp");
                     lampGo.transform.SetParent(first.transform, false);
-                    lampGo.transform.localPosition = new Vector3(0f, shop ? 2.12f : 2.3f, z);
+                    lampGo.transform.localPosition = pos;
+                    if (type == LightType.Spot) lampGo.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);   // straight down
                     var lamp = lampGo.AddComponent<Light>();
-                    lamp.type = LightType.Point;
+                    lamp.type = type;
+                    if (type == LightType.Spot) { lamp.spotAngle = 150f; lamp.innerSpotAngle = 70f; }
                     lamp.color = new Color(1f, 0.86f, 0.62f);
-                    lamp.intensity = shop ? 2.1f : 2.2f;
-                    lamp.range = shop ? 7.5f : 9f;
+                    lamp.intensity = intensity;
+                    lamp.range = range;
                     lamp.shadows = LightShadows.None;
                 }
                 return;

@@ -114,6 +114,7 @@ namespace Ranch.EditorTools
 
         static void Render(Camera cam, string outPath, int width, int height)
         {
+            if (!global::Ranch.EditorTools.ShotFilter.Want(outPath)) return;   // only the stills this build asks for (B610)
             var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             rt.Create();
             for (int pass = 0; pass < 2; pass++)
@@ -263,6 +264,13 @@ namespace Ranch.EditorTools
                     cam.transform.LookAt(t.position + Vector3.up * 1.0f * t.localScale.y);
                     string file = ("breed-" + hb.breed + "-" + coat).ToLowerInvariant().Replace(" ", "");
                     Render(cam, Path.Combine(dir, file + ".png"), 800, 450);
+                    if (c == 0)
+                    {
+                        // The mane falls on the horse's left: a second still from that side (B481).
+                        cam.transform.position = t.position - t.right * 5.4f + Vector3.up * 1.4f + t.forward * 0.3f;
+                        cam.transform.LookAt(t.position + Vector3.up * 1.0f * t.localScale.y);
+                        Render(cam, Path.Combine(dir, file + "-left.png"), 800, 450);
+                    }
                 }
             }
             cam.transform.SetPositionAndRotation(keepPos, keepRot);

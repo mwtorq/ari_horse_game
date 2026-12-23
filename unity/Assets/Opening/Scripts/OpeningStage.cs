@@ -80,8 +80,10 @@ namespace Opening
             glowGo.transform.SetParent(root.transform, false);
             glow = glowGo.AddComponent<Light>();
             glow.type = LightType.Point;
-            glow.intensity = 0.05f;
-            glow.range = 0.7f;
+            // A faint screen glow on her face and hands. A point light falls off with the square of distance, so
+            // it sits on the glass and stays very weak (at 30 cm out it had made her face glow white).
+            glow.intensity = 0.012f;
+            glow.range = 0.9f;
             glow.shadows = LightShadows.None;
 
             if (phone != null)
@@ -325,7 +327,7 @@ namespace Opening
             if (glow != null && phone != null)
             {
                 glow.color = Color.Lerp(screenColor, Color.white, 0.3f);
-                glow.transform.position = phone.position + phone.forward * 0.3f;
+                glow.transform.position = phone.position + phone.forward * 0.05f;
             }
         }
 
