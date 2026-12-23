@@ -34,7 +34,7 @@ SIGN_FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"   # Bitstream
 UVS = {"t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
        "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_wood_old": 2.0, "t_white": 2.0, "t_snow": 3.0,
        "t_corr": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
-       "t_siding_red": 1.2, "t_brick": 2.4, "t_roof_brown": 2.2, "t_roof_green": 2.2, "t_trim": 2.0, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
+       "t_siding_red": 1.2, "t_siding_yellow": 1.2, "t_siding_gray": 1.2, "t_roof_red": 2.2, "t_brick": 2.4, "t_roof_brown": 2.2, "t_roof_green": 2.2, "t_trim": 2.0, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
        "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_asphalt": 6.0, "c_pave": 4.0, "c_concrete": 4.0, "c_roof": 4.0,
        "t_beachrock": 1.6, "t_hay": 0.9, "t_driftwood": 1.4, "t_rope": 1.0,
        "m_stone": 3.0, "m_shell": 2.5, "m_mosaic": 3.0, "m_kelp": 1.0, "m_coral": 1.0}
@@ -356,7 +356,7 @@ def clear():
 
 # ------------------------------------------------------------------ buildings
 FLOOR, CEIL, WT = 0.18, 3.0, 0.25
-PENDANTS = (-1.8, 1.0)                     # shop pendant lamps along the middle beam (Blender y); WorldTown matches          # enterable shops: floor height, ceiling height, wall thickness
+PENDANTS = ((-2.8, 0.2), (2.8, 0.2))       # shop pendant lamps under the side beams (Blender x, y); WorldTown matches          # enterable shops: floor height, ceiling height, wall thickness
 DOOR_W, DOOR_H = 1.5, 2.45
 
 
@@ -625,12 +625,13 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
             stock_shop(m, theme if theme in ("garden", "sales", "breeding", "treats", "tack", "clothing", "equipment") else "garden",
                        rows, hw, hd, seed, cols)
     if store:
-        # B511: two enamel pendant lamps hung from the middle beam (WorldTown puts a point light in each)
-        for py_ in PENDANTS:
-            m.box("t_iron", (0, py_, (CEIL - 0.18 + 2.42) / 2), (0.015, 0.015, CEIL - 0.18 - 2.42))
-            m.cyl("t_green", (0, py_, 2.27), 0.26, 0.16, sides=14, r1=0.06)
-            m.cyl("t_iron", (0, py_, 2.42), 0.04, 0.04, sides=8)
-            m.cyl("lamp_bulb", (0, py_, 2.2), 0.055, 0.09, sides=10, r1=0.04)
+        # B511: two enamel pendant lamps hung from the side beams, over the display tables and out of the view of
+        # the trade board from the door (WorldTown puts a downward spot light in each)
+        for px_, py_ in PENDANTS:
+            m.box("t_iron", (px_, py_, (CEIL - 0.18 + 2.42) / 2), (0.015, 0.015, CEIL - 0.18 - 2.42))
+            m.cyl("t_green", (px_, py_, 2.27), 0.26, 0.16, sides=14, r1=0.06)
+            m.cyl("t_iron", (px_, py_, 2.42), 0.04, 0.04, sides=8)
+            m.cyl("lamp_bulb", (px_, py_, 2.2), 0.055, 0.09, sides=10, r1=0.04)
     else:
         # a lantern under the middle beam
         m.box("t_iron", (0, -0.6, CEIL - 0.35), (0.03, 0.03, 0.4))
@@ -1928,6 +1929,11 @@ def main():
              ("House2", 8.6, 9.6, 6.0, "t_siding_cream", "t_roof_brown", False, None),
              ("House3", 7.6, 9.0, 5.6, "t_siding_sage", "t_roof_slate", False, "t_white"),
              ("House4", 9.0, 9.8, 6.1, "t_siding_blue", "t_roof_brown", False, "t_white"),
+             # more paint for a less repetitive street (world thread, Dec 23): butter yellow, gray-blue, barn red, sage
+             ("House5", 8.4, 9.4, 5.8, "t_siding_yellow", "t_roof_brown", False, "t_green"),
+             ("House6", 8.8, 9.6, 6.0, "t_siding_gray", "t_roof_slate", False, "t_white"),
+             ("House7", 8.2, 9.2, 5.7, "t_siding_red", "t_roof_slate", False, "t_white"),
+             ("House8", 8.6, 9.8, 6.2, "t_siding_sage", "t_roof_red", False, "t_red"),
              ]
     boxes = []
     for k, (name, w, d, e, wall, roof, shop, sh) in enumerate(specs):
