@@ -43,7 +43,7 @@ ASSETS = {
     "statue": ("horse_statue_01", 800, 0.9, 0.6), "frame": ("fancy_picture_frame_01", 60, 0.4, 0.5), "photo": ("standing_picture_frame_01", 80, 0.2, 0.5),
     "clock": ("wall_clock", 200, 0.2, 0.5), "binder": ("binder_notebook", 200, 0, 0.3), "medbox": ("medical_box", 200, 0, 0.45),
     "medtape": ("medical_tape", 60, 0, 0.3), "bleach": ("bleach_bottle", 200, 0, 0.5), "spray": ("multi_cleaner_bottle", 250, 0, 0.55),
-    "watch": ("pocket_watch", 220, 0.9, 0.75), "brass_a": ("brass_vase_03", 200, 0.9, 0.65), "brass_b": ("brass_vase_04", 200, 0.9, 0.65),
+    "watch": ("pocket_watch", 120, 0.9, 0.75), "brass_a": ("brass_vase_03", 200, 0.9, 0.65), "brass_b": ("brass_vase_04", 200, 0.9, 0.65),
     "vase": ("ceramic_vase_01", 300, 0, 0.7), "vase_old": ("antique_ceramic_vase_01", 300, 0, 0.65),
 }
 
@@ -1080,10 +1080,11 @@ class Goods:
                       face + math.pi / 2 - math.pi / 2, "rosette", sub)
 
     def ring(self, x, y, z, metal="gold", gem=None):
-        pts = [Vector((x + math.cos(2 * math.pi * k / 8) * 0.011, y, z + 0.012 + math.sin(2 * math.pi * k / 8) * 0.011)) for k in range(9)]
-        self.tube(pts, 0.0025, metal, sides=4)
+        # a ring is 2 cm across: six segments and three sides are plenty (B233 triangle budget, 3 GB iPad)
+        pts = [Vector((x + math.cos(2 * math.pi * k / 6) * 0.011, y, z + 0.012 + math.sin(2 * math.pi * k / 6) * 0.011)) for k in range(7)]
+        self.tube(pts, 0.0025, metal, sides=3)
         if gem is not None:
-            self.lathe((x, y, z + 0.022), [(0.0, 0), (0.005, 0.003), (0.004, 0.007), (0.0, 0.008)], "gem", sides=6,
+            self.lathe((x, y, z + 0.022), [(0.0, 0), (0.005, 0.003), (0.004, 0.007), (0.0, 0.008)], "gem", sides=4,
                        sub=(gem / 4, 0, (gem + 1) / 4, 1))
 
     def necklace(self, x, y, z, face, metal="gold", gem=0):
@@ -1091,9 +1092,9 @@ class Goods:
         side = Vector((-d.y, d.x, 0))
         pts = [Vector((x, y, z)) + side * (math.sin(a) * 0.07) + Vector((0, 0, -0.1 + math.cos(a) * 0.1)) for a in
                [math.radians(-100 + k * 25) for k in range(9)]]
-        self.tube(pts, 0.0025, metal, sides=4)
+        self.tube(pts, 0.0025, metal, sides=3)
         lo = Vector((x, y, z - 0.004))
-        self.lathe(lo, [(0.0, 0), (0.01, 0.006), (0.0, 0.016)], "gem", sides=6, sub=(gem / 4, 0, (gem + 1) / 4, 1))
+        self.lathe(lo, [(0.0, 0), (0.01, 0.006), (0.0, 0.016)], "gem", sides=5, sub=(gem / 4, 0, (gem + 1) / 4, 1))
 
     def brush(self, x, y, z, rz):
         self.box((x, y, z + 0.03), (0.2, 0.07, 0.03), rz, "brush_wood")
@@ -1151,6 +1152,28 @@ class Goods:
         self._face([V[0, 1, 1], V[1, 1, 1], V[1, 1, 0], V[0, 1, 0]], cell, edge)
         self._face([V[0, 0, 0], V[0, 0, 1], V[0, 1, 1], V[0, 1, 0]], cell, edge)
         self._face([V[1, 0, 1], V[1, 0, 0], V[1, 1, 0], V[1, 1, 1]], cell, edge)
+
+    def register(self, x, y, z):
+        """A brass cash register (B511 close-up pass): drawer base, body, three stepped rows of ivory keys on the
+        shopkeeper's side (+y), a glass-fronted price window on top facing the customer, and a crank."""
+        self.box((x, y, z + 0.05), (0.44, 0.40, 0.10), 0.0, "rack_wood")                 # drawer base
+        self.box((x, y + 0.201, z + 0.05), (0.36, 0.006, 0.05), 0.0, "gold")              # drawer front plate
+        self.lathe((x, y + 0.215, z + 0.05), [(0.0, 0.0), (0.012, 0.0), (0.012, 0.012), (0.0, 0.012)], "gold", sides=6)
+        self.box((x, y - 0.06, z + 0.21), (0.40, 0.24, 0.22), 0.0, "gold")                # body
+        self.box((x, y - 0.06, z + 0.325), (0.42, 0.26, 0.012), 0.0, "iron")              # dark band under the head
+        for r_ in range(3):                                                               # stepped key rows
+            sy, sz = y + 0.085 + r_ * 0.04, z + 0.20 - r_ * 0.045
+            self.box((x, sy, sz - 0.02), (0.38, 0.04, 0.04 + 0.09 - r_ * 0.045), 0.0, "iron")
+            for k in range(6):
+                self.lathe((x - 0.15 + k * 0.06, sy, sz + 0.025 - r_ * 0.0), [(0.0, 0.0), (0.014, 0.0), (0.014, 0.01), (0.0, 0.01)],
+                           "paint_white", sides=6)
+        self.box((x, y - 0.08, z + 0.39), (0.34, 0.14, 0.12), 0.0, "gold")                # price window head
+        self.box((x, y - 0.151, z + 0.39), (0.26, 0.004, 0.07), 0.0, "paint_white")       # the price card, customer side
+        self.box((x, y - 0.009, z + 0.39), (0.26, 0.004, 0.07), 0.0, "paint_white")       # and the keeper's side
+        self.box((x, y - 0.08, z + 0.455), (0.36, 0.16, 0.012), 0.0, "iron")
+        self.tube([Vector((x + 0.2, y - 0.06, z + 0.2)), Vector((x + 0.25, y - 0.06, z + 0.2)), Vector((x + 0.25, y - 0.06, z + 0.27))],
+                  0.008, "iron", sides=5)                                                 # crank
+        self.lathe((x + 0.25, y - 0.06, z + 0.27), [(0.0, 0.0), (0.014, 0.0), (0.014, 0.03), (0.0, 0.03)], "rack_wood", sides=6)
 
     def bell(self, x, y, z):
         """A brass counter bell."""
@@ -1701,6 +1724,7 @@ def extras(g, theme, hw, hd, fl, WT):
             cx0 + 0.95, 2.3 + bk() - 0.31, fl + 0.5, 0.62, 0.62, -math.pi / 2, frame="rack_wood", depth=0.02, border=0.03)
     # bell and a ledger on the counter; a scale where goods are weighed
     top = fl + 1.02
+    g.register(cx0 + 0.55, 2.3 + bk(), top)
     g.bell(cx0 + 1.05, 2.15 + bk(), top)
     g.book(cx0 + 1.4, 2.35 + bk(), top, 0.2, g.rnd.randrange(8), 0.035, 0.3, 0.22)
     if theme in ("feed", "grocery", "general", "bakery", "treats", "garden"):

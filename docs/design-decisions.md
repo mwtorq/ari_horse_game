@@ -7,7 +7,7 @@ Every design decision made for **A Horse Chapter**, from the first Cursor-era pr
 - **"Thread's reading"** marks a choice a build thread made to fill a gap the user left open. The user can overrule it at any time.
 - **Upkeep:** every thread adds each new user decision here, in the same PR as the work (rule in [`CLAUDE.md`](../CLAUDE.md)). A new decision that replaces an old one strikes the old line and points to the new one. The same record is published as a page for the user.
 
-Last updated: Dec 23, 2026, 2:00 PM CST (backlog through B643).
+Last updated: Dec 23, 2026, 2:10 PM CST (backlog through B651).
 
 ## Contents
 
@@ -176,6 +176,7 @@ Last updated: Dec 23, 2026, 2:00 PM CST (backlog through B643).
 - The cave is a secret passage to the underwater city, which is "more hidden and mostly accessible by cave."
 - Everyone underwater is merfolk or a mer-horse.
 - **Dec 23 (B632):** horse and rider must look like they swim in the sea city, on foot and on horseback.
+- **Dec 23 (B528, B529):** "All buildings in sea city should be enterable", and the sea city gets more places to visit. Also Dec 23: "Not all towns should have square/fountain", with "random other features instead" (small towns each have a different middle).
 - **Dec 23 (B573):** merfolk come within talking reach.
 
 ## 6. Ranch, barn and house
@@ -367,6 +368,7 @@ Last updated: Dec 23, 2026, 2:00 PM CST (backlog through B643).
 - **Design point 9:** 24 live minutes = 24 game hours.
 - **Nov 26 (B78, B270):** seasons start in spring; you go to bed at midnight.
 - **Dec 22 (B474):** darkness follows the season: bright until at least 5 PM, sunset until 9 PM, fully dark at 11 PM.
+- **Dec 23, 1:16 PM (B436):** "Winter snow": winter on the classic look has snow on the ground, grass buried to its tips and snow-dusted brown leaves. Snow stays a little under pure white (about 233, 238, 245).
 - **Dec 23 (B533):** "You can't start anything that you won't have enough time before midnight (bedtime) to finish - rule across the whole game." **(B542):** applies to shows, stores, lessons and trainers.
 - **Dec 23 (B514):** camp where you are instead of going home: 100 coins; at midnight you're asked to camp or go back to the ranch for free.
 - **Dec 22 (B406):** stay the night at a homestead for 5-15 coins.
@@ -436,6 +438,7 @@ Last updated: Dec 23, 2026, 2:00 PM CST (backlog through B643).
 - **Dec 23, 11 AM:** "I don't want apologies, I want action."
 - **Dec 23, 12:57 PM:** a one-click status page of what's in progress, kept current.
 - **Dec 23, 1:50 PM:** this record of every design decision, kept current, as a markdown file and a page.
+- **Dec 23, 2026, 2:05 PM:** The complete backlog also gets its own page ("Complete backlog should also be an artifact link"), and it is kept up to date ("And keep it up to date"): the page is rebuilt from `docs/request-backlog.md` whenever rows change (B651).
 
 ## 24. Decisions still open
 
@@ -444,4 +447,3 @@ Last updated: Dec 23, 2026, 2:00 PM CST (backlog through B643).
 - Asset purchases (none approved).
 - Fate of the old SceneKit PRs 42-49.
 - Pink hay in the tack room (B633): which Style it shows in.
-- Winter snow look (yes in principle; design in progress).
