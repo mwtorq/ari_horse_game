@@ -14,13 +14,15 @@ namespace Rider
     /// into by yourself when a jumping round, race lap or barrel round starts, and out of when it ends.
     /// What you own and your show outfit are kept per profile. The looks are textures on the riders' own
     /// garments (Tools/people/make_wardrobe.py), so they need no new meshes. Puts itself on the player.
+    /// Nora's Clothing in the city market (B432) opens the same pages with everything Ray sells, plus a few
+    /// pieces sold only in the city.
     /// </summary>
     public class Wardrobe : MonoBehaviour
     {
-        public const string ShopName = "Ray's Clothing";
+        public const string ShopName = "Ray's Clothing", CityShopName = "Nora's Clothing";
         const string OwnedKey = "wardrobe_owned", ShowKey = "wardrobe_show_";
 
-        public class Item { public string id, cat, name; public int price; public bool show; }
+        public class Item { public string id, cat, name; public int price; public bool show, city; }
 
         public static readonly Item[] Items =
         {
@@ -37,6 +39,10 @@ namespace Rider
             new Item { id = "whiteBreeches", cat = "pants", name = "White breeches", price = 60, show = true },
             new Item { id = "grayBreeches", cat = "pants", name = "Gray breeches", price = 55, show = true },
             new Item { id = "blackTallBoots", cat = "shoes", name = "Black paddock boots", price = 70, show = true },
+            // Only at Nora's Clothing in the city.
+            new Item { id = "charcoalSweater", cat = "shirt", name = "Charcoal cable sweater", price = 60, city = true },
+            new Item { id = "burgundyShowCoat", cat = "shirt", name = "Burgundy show coat", price = 160, show = true, city = true },
+            new Item { id = "tanBreeches", cat = "pants", name = "Tan breeches", price = 65, show = true, city = true },
         };
 
         public static Item Find(string id)
@@ -92,7 +98,7 @@ namespace Rider
         RanchPlayer player;
         RanchShow show;
         RanchRace race;
-        bool open, showPage, inShowClothes;
+        bool open, showPage, inShowClothes, inCity;
         Vector3 openedAt;
         string said = "";
         float saidUntil;
@@ -119,7 +125,10 @@ namespace Rider
 
         bool OpenFor(string shop)
         {
-            if (shop == null || !shop.Contains("Ray")) return false;
+            if (shop == null) return false;
+            bool ray = shop.Contains("Ray"), nora = shop.Contains("Nora");
+            if (!ray && !nora) return false;
+            inCity = nora;
             open = true;
             openedAt = transform.position;
             said = "";
@@ -204,7 +213,7 @@ namespace Rider
             GUI.DrawTexture(p, Texture2D.whiteTexture);
             GUI.color = Color.white;
             float pad = u * 0.8f, y = p.y + pad;
-            Ranch.RanchHud.Label(new Rect(p.x, y, p.width, u * 1.8f), ShopName + $"   (coins {RanchWallet.Coins})", title);
+            Ranch.RanchHud.Label(new Rect(p.x, y, p.width, u * 1.8f), (inCity ? CityShopName : ShopName) + $"   (coins {RanchWallet.Coins})", title);
             y += u * 2.1f;
             // Two pages: everyday and show.
             float tw = p.width * 0.3f;
@@ -227,7 +236,9 @@ namespace Rider
             }
 
             var rows = new List<Item>();
-            foreach (var it in Items) if (it.show == showPage) rows.Add(it);
+            // Ray sells the town range. Nora sells all of it and the city-only pieces; a city piece you already own
+            // still lists at Ray's, so you can wear it or pick it for shows there.
+            foreach (var it in Items) if (it.show == showPage && (inCity || !it.city || Owned(it.id))) rows.Add(it);
             float bottom = p.yMax - u * 5.2f;
             float row = Mathf.Min(u * 2.6f, (bottom - y) / Mathf.Max(1, rows.Count));
             var app = PlayerLook.Instance != null ? PlayerLook.Instance.Appearance : null;
@@ -236,7 +247,7 @@ namespace Rider
                 bool owned = Owned(it.id);
                 bool wearing = app != null && !inShowClothes && CurrentOf(app, it.cat) == it.id;
                 bool forShows = ShowPick(it.cat) == it.id;
-                Ranch.RanchHud.Label(new Rect(p.x + pad, y, p.width * 0.48f, row), it.name + (owned ? "" : $"   {it.price} coins"), label);
+                Ranch.RanchHud.Label(new Rect(p.x + pad, y, p.width * 0.48f, row), it.name + (it.city ? "  (city)" : "") + (owned ? "" : $"   {it.price} coins"), label);
                 float bw = p.width * 0.2f, bh = row * 0.84f, by = y + row * 0.08f;
                 if (!owned)
                 {

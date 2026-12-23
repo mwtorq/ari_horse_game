@@ -103,10 +103,18 @@ LOOKS = [
     ('blackTallBoots', 'shoes', ['Shoes_Western', 'Shoes_WesternShaft'], 'M_Shoes_BlackTall', ('boots', 'leather', [0.07, 0.065, 0.06], 0.55)),
 ]
 
+# Sold only at Nora's Clothing in the city market (B432). Made in a second pass, after every look above, so
+# the weave noise of the earlier textures does not move.
+CITY = [
+    ('charcoalSweater', 'shirt', ['Shirt_Sweater'], 'M_Shirt_CharcoalSweater', ('sweater', 'solid', [0.24, 0.25, 0.27], 0.1)),
+    ('burgundyShowCoat', 'shirt', ['Shirt_Button'], 'M_Shirt_BurgundyShowCoat', ('button', 'wool', [0.3, 0.07, 0.11], 0.22)),
+    ('tanBreeches', 'pants', ['Pants_Jods'], 'M_Pants_TanBreeches', ('jods', 'twill', [0.7, 0.58, 0.4], 0.15)),
+]
+
 man = json.load(open(os.path.join(DATA, 'people_manifest.json')))
 uni = json.load(open(os.path.join(DATA, 'people_unity.json')))
 made = 0
-for tag in ('F', 'M'):
+for tag, looks in (('F', LOOKS), ('M', LOOKS), ('F', CITY), ('M', CITY)):
     model = f'Rider_{tag}'
     P = f'Rider{tag}_'
     shade = {'button': button_shading(tag), 'tee': recovered(tag, 'Shirt_HorseTee'),
@@ -117,7 +125,7 @@ for tag in ('F', 'M'):
     mats = man['materials'][model]
     r = man['riders'][model]
     urider = next(x for x in uni['riders'] if x['model'] == model)
-    for oid, cat, meshes, mname, (part, kind, col, smooth) in LOOKS:
+    for oid, cat, meshes, mname, (part, kind, col, smooth) in looks:
         if part == 'jeans':
             # Black denim: the jeans' own wear and seams, from their luminance, in near-black.
             g = jeans.mean(-1)
