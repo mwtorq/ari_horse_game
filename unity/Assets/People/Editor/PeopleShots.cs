@@ -202,7 +202,7 @@ namespace People.EditorTools
             sun.transform.rotation = Quaternion.Euler(30f, 235f, 0f);
             try
             {
-                foreach (var n in new[] { "Heather", "Frank", "Rosa", "Danny", "Mary", "Juan", "Hilary", "Mark" })
+                foreach (var n in Directory.GetFiles(PeopleBuilder.PrefabDir, "Townsfolk_*.prefab").Select(x => Path.GetFileNameWithoutExtension(x).Substring(10)).OrderBy(x => x))
                 {
                     var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PeopleBuilder.PrefabDir}/Townsfolk_{n}.prefab");
                     if (prefab == null) continue;

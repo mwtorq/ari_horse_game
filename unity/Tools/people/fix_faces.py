@@ -129,19 +129,23 @@ for sex in ('F', 'M'):
     pw = os.path.join(root, f'Rider{sex}_Skin_white_col.jpg')
     if os.path.exists(pw): masks[sex] = _mouth_mask(np.asarray(Image.open(pw).convert('RGB')).astype(np.float32))
 
-# The named townsfolk (B644) use MakeHuman skins on the same base-mesh UVs: one light skin gives their mask.
-_cast_ref = os.path.join(root, 'Cast_Skin_young_caucasian_female_col.jpg')
-if os.path.exists(_cast_ref):
-    masks['C'] = _mouth_mask(np.asarray(Image.open(_cast_ref).convert('RGB')).astype(np.float32))
-    if masks['C'] is None: masks['C'] = masks.get('F')
-CAST_SKINS = sorted(x for x in os.listdir(root) if x.startswith('Cast_Skin_') and x.endswith('_col.jpg'))
+# The named townsfolk (B644) use MakeHuman skins on the same base-mesh UVs. Their mask comes from the first skin that
+# still shows the red island at its normal size (a dark skin's own colour can leak into the test and give a far larger area).
+CAST_SKINS = sorted(x for x in os.listdir(root) if x.endswith('_Skin_col.jpg') and not x.startswith('Rider')
+                    or x.startswith('Cast_Skin_') and x.endswith('_col.jpg'))   # Frank_Skin_col.jpg ... and the shared Cast skins
+for _f in CAST_SKINS:
+    _m = _mouth_mask(np.asarray(Image.open(os.path.join(root, _f)).convert('RGB')).astype(np.float32))
+    if _m is not None and 15000 < _m.sum() < 22000: masks['C'] = _m; break
 
 for f in RIDER_SKINS + CAST_SKINS:
     p = os.path.join(root, f)
     if not os.path.exists(p): continue
     a = np.asarray(Image.open(p).convert('RGB')).astype(np.float32)
-    m = masks.get('C' if f.startswith('Cast_') else f[5])
+    m = masks.get(f[5] if f.startswith('Rider') else 'C')
     if m is None or m.shape != a.shape[:2]: print('mouth', f, 'nothing to do'); continue
+    core = _nd.binary_erosion(m, iterations=20)
+    # Already muted (run before)? The untouched island is strongly red in its middle; the muted one is not.
+    if core.any() and float((a[..., 0] - a[..., 1])[core].mean()) < 0.5 * float(a[..., 0][core].mean()): print('mouth', f, 'already'); continue
     # Muted pink at the lip edge (the island's outer rim), darker inside, keeping the texture's own detail.
     dist = _nd.distance_transform_edt(m)
     t = np.clip(dist / 26.0, 0, 1)[..., None]

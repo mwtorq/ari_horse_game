@@ -15,7 +15,7 @@ ONLY = set(argv[3:])
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import people_common as pc
 
-BROWN, DARK, GRAY, BLONDE, BLACK = [0.33, 0.21, 0.13], [0.16, 0.1, 0.07], [0.55, 0.53, 0.5], [0.8, 0.66, 0.42], [0.04, 0.035, 0.03]
+BROWN, DARK, GRAY, BLONDE, BLACK = [0.33, 0.21, 0.13], [0.16, 0.1, 0.07], [0.55, 0.53, 0.5], [0.8, 0.66, 0.42], [0.1, 0.082, 0.068]   # soft black: 0.04 rendered as a flat black blob in sunlight (B644)
 # name: role, sex, phenotype, skin, hair (asset, colour), clothes [(asset, recolour or None)]
 CAST = {
     'Frank': dict(role='gardener', sex='m', age=0.85, weight=0.58, muscle=0.5, height=0.5, race=(0, 1, 0),
@@ -26,9 +26,9 @@ CAST = {
                  clothes=[('toigo_fisherman_sweater', [0.3, 0.38, 0.27]), ('cortu_cargo_pants', [0.36, 0.32, 0.25]),
                           ('toigo_ankle_boots_female', [0.3, 0.18, 0.1])]),
     'Juan': dict(role='horse breeder', sex='m', age=0.66, weight=0.55, muscle=0.6, height=0.55, race=(0.1, 0.55, 0.35),
-                 skin='middleage_caucasian_male', hair=('short01', BLACK),
+                 skin='middleage_caucasian_male', hair=('short04', BLACK),   # short04 + fedora01: short01 poked through the cocked hat (B644)
                  clothes=[('male_casualsuit03', None), ('toigo_ankle_boots_male', [0.36, 0.22, 0.12]),
-                          ('fedora_cocked', [0.62, 0.52, 0.36])]),
+                          ('fedora01', [0.62, 0.52, 0.36])]),
     'Mary': dict(role='treat shop', sex='f', age=0.72, weight=0.6, muscle=0.4, height=0.45, race=(0, 1, 0),
                  skin='middleage_caucasian_female', hair=('toigo_curled_under_bob', [0.6, 0.45, 0.33]),
                  clothes=[('female_elegantsuit01', None), ('toigo_flats', None)]),
@@ -39,7 +39,7 @@ CAST = {
                 skin='young_african_male', hair=('culturalibre_hair_02', BLACK),
                 clothes=[('namuhekam_male_polo_shirt', None), ('toigo_wool_pants', [0.22, 0.24, 0.3]), ('shoes04', None)]),
     'Mark': dict(role='equipment shop', sex='m', age=0.58, weight=0.55, muscle=0.62, height=0.55, race=(1, 0, 0),
-                 skin='middleage_asian_male', hair=('cortu_short_messy_hair', BLACK),
+                 skin='middleage_asian_male', hair=('short02', BLACK),   # the messy strand hair read as black wires (B644)
                  clothes=[('male_casualsuit01', None), ('shoes02', None)]),
     # --- game-design-42 items 37-39: farm owners, show hosts, stablehands. 'suit:top'/'suit:bottom' takes half of
     # a combined outfit; a third clothes field reuses a texture already in Art/Textures (the riders' plaid and denim).

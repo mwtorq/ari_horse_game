@@ -1223,9 +1223,9 @@
    "baseMap": "Juan_Hair_col.png",
    "normalMap": "",
    "color": [
-    0.04,
-    0.035,
-    0.03,
+    0.1,
+    0.082,
+    0.068,
     1
    ],
    "smoothness": 0.35,
@@ -1273,8 +1273,8 @@
   },
   {
    "model": "Townsfolk_Juan",
-   "name": "M_Juan_fedora_cocked",
-   "baseMap": "Juan_fedora_cocked_col.jpg",
+   "name": "M_Juan_fedora01",
+   "baseMap": "Juan_fedora01_col.jpg",
    "normalMap": "",
    "color": [
     1,
@@ -1673,9 +1673,9 @@
    "baseMap": "Ray_Hair_col.png",
    "normalMap": "",
    "color": [
-    0.04,
-    0.035,
-    0.03,
+    0.1,
+    0.082,
+    0.068,
     1
    ],
    "smoothness": 0.35,
@@ -1835,9 +1835,9 @@
    "baseMap": "Mark_Hair_col.png",
    "normalMap": "",
    "color": [
-    0.04,
-    0.035,
-    0.03,
+    0.1,
+    0.082,
+    0.068,
     1
    ],
    "smoothness": 0.35,
@@ -2969,9 +2969,9 @@
    "baseMap": "Cast_Hair_ponytail01_col.png",
    "normalMap": "",
    "color": [
-    0.04,
-    0.035,
-    0.03,
+    0.1,
+    0.082,
+    0.068,
     1
    ],
    "smoothness": 0.35,
@@ -3635,9 +3635,9 @@
    "baseMap": "Cast_Hair_culturalibre_hair_05_col.png",
    "normalMap": "",
    "color": [
-    0.04,
-    0.035,
-    0.03,
+    0.1,
+    0.082,
+    0.068,
     1
    ],
    "smoothness": 0.35,
@@ -3959,9 +3959,9 @@
    "baseMap": "Cast_Hair_toigo_blunt_bob_col.png",
    "normalMap": "",
    "color": [
-    0.04,
-    0.035,
-    0.03,
+    0.1,
+    0.082,
+    0.068,
     1
    ],
    "smoothness": 0.35,
