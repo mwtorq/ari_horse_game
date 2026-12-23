@@ -196,7 +196,7 @@ namespace CameraView.EditorTools
                 for (int r = 0; r < rooms; r++)
                     foreach (float radius in new[] { 0.3f, 0.2f })
                         WalkTest(house, r, radius);
-                foreach (float radius in new[] { 0.3f, 0.2f }) HouseReach(house, radius);
+                foreach (float radius in new[] { 0.3f, 0.2f }) HouseReach(house, radius, dir);
                 HideHorse(horse, false);
             }
 
@@ -242,13 +242,18 @@ namespace CameraView.EditorTools
         {
             if (Physics.Raycast(p + Vector3.up * 1.2f, Vector3.down, out RaycastHit floor, 2.5f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) p = floor.point;
             int nb = Physics.OverlapCapsuleNonAlloc(p + Vector3.up * (radius + 0.36f), p + Vector3.up * (1.75f - radius), radius, blockers, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-            for (int k = 0; k < nb; k++) if (!(blockers[k] is CharacterController)) return false;
+            for (int k = 0; k < nb; k++)
+            {
+                if (blockers[k] is CharacterController) continue;
+                if (blockers[k].GetComponentInParent<RanchDoor>() != null) continue;   // doors swing open as you come
+                return false;
+            }
             return true;
         }
 
         /// <summary>Doorways: one grid over every ground-floor room, flooded from the first room's middle, so a
         /// doorway the body does not fit through shows up as a room reached 0%.</summary>
-        static void HouseReach(RanchHouse house, float radius)
+        static void HouseReach(RanchHouse house, float radius, string dir)
         {
             int rooms = Mathf.Min(house.roomMin.Length, house.roomMax.Length);
             if (rooms == 0) return;
@@ -303,7 +308,20 @@ namespace CameraView.EditorTools
                     }
                 sb.Append($"room {r + 1} {(f > 0 ? 100f * got / f : 0f):F0}%; ");
             }
-            Debug.Log($"[View] house doorways, body {radius:F1} m, from room 1: {sb}");
+            // A map from above (house +z up the picture): dark = no room for the body, green = reached from
+            // the middle of the house, orange = room to stand but walled off.
+            var map = new Texture2D(nx, nz, TextureFormat.RGB24, false);
+            int reachedCells = 0;
+            for (int i = 0; i < nx; i++)
+                for (int j = 0; j < nz; j++)
+                {
+                    if (seen[i, j]) reachedCells++;
+                    map.SetPixel(i, j, !fits[i, j] ? new Color(0.15f, 0.15f, 0.15f) : seen[i, j] ? new Color(0.3f, 0.8f, 0.3f) : new Color(1f, 0.6f, 0.1f));
+                }
+            map.Apply();
+            File.WriteAllBytes(Path.Combine(dir, $"view-house-walkmap-{Mathf.RoundToInt(radius * 100)}.png"), map.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(map);
+            Debug.Log($"[View] house doorways, body {radius:F1} m, from room 1: {sb}reached {reachedCells * cell * cell:F1} m2 of floor");
         }
 
         static void WalkTest(RanchHouse house, int room, float radius)
