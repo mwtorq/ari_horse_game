@@ -25,7 +25,7 @@ SIGN_FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"   # Bitstream
 
 # meters per texture repeat for planar UVs
 UVS = {"t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
-       "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_wood_old": 2.0, "t_white": 2.0,
+       "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_wood_old": 2.0, "t_white": 2.0, "t_snow": 3.0,
        "t_corr": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
        "t_siding_red": 1.2, "t_brick": 2.4, "t_roof_brown": 2.2, "t_roof_green": 2.2, "t_trim": 2.0, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
        "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_asphalt": 6.0, "c_pave": 4.0, "c_concrete": 4.0, "c_roof": 4.0,
@@ -94,10 +94,10 @@ def fit_font(draw, text, size, maxw, font=None):
 
 
 def sign_atlas(texts):
-    """4 x 16 cells of 512 x 128. Road signs ('Name|0.4 mi', miles on the right) are white painted boards with heavy
+    """4 x 20 cells of 512 x 128. Road signs ('Name|0.4 mi', miles on the right) are white painted boards with heavy
     black sans lettering that fills the board, so they read from the saddle at a distance (B291). Shop and farm
     names are cream on dark green paint. '#A' is a dressage letter (black on white, in the cell's left square)."""
-    cw, ch, cols, rows = 512, 128, 4, 16
+    cw, ch, cols, rows = 512, 128, 4, 20      # 80 cells; the sheet is squeezed to 2048 x 2048 at the end
     atlas = Image.new("RGB", (cw * cols, ch * rows), (60, 45, 32))
     import numpy as np
     rng = np.random.default_rng(11)
@@ -155,6 +155,7 @@ def sign_atlas(texts):
         else:
             name_block(name, 18, cw - 36, 78, middle=True)
         atlas.paste(cell, (x0, y0))
+    atlas = atlas.resize((cw * cols, 2048), Image.LANCZOS)
     atlas.save(os.path.join(TEX, "town_sign_diff.png"))
 
 
@@ -1800,6 +1801,27 @@ def main():
         ob, cols = house("Shop_" + first, 9.0, 10.0, e, wall, roof, True, sh, seed=k, theme=theme)
         export([ob], "Shop_" + first)
         # Blender (x, y, z) -> Unity local (-x, z, -y); sizes swap y and z
+        boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
+    # Village homes (B407, B408): snow-roofed board houses for the winter village, plastered clay-roofed ones for
+    # the desert village; and the new stores: two village general stores, the city's brick market stores (B409).
+    for k, (name, e, wall, roof, sh) in enumerate([("WinterHouse1", 5.8, "t_siding_red", "t_snow", "t_white"),
+                                                   ("WinterHouse2", 6.1, "t_wood_old", "t_snow", "t_green"),
+                                                   ("DesertHouse1", 5.4, "t_plaster_ochre", "t_roof_clay", "t_blue"),
+                                                   ("DesertHouse2", 5.6, "t_plaster_rose", "t_roof_clay", None)]):
+        clear()
+        ob, cols = house(name, 9.0, 10.0, e, wall, roof, True, sh, seed=20 + k, theme="home")
+        export([ob], name)
+        boxes.append({"m": name, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
+    for k, (first, theme, e, wall, roof, sh) in enumerate([("Greta", "equipment", 6.0, "t_wood_old", "t_snow", "t_red"),
+                                                           ("Diego", "treats", 5.8, "t_plaster_ochre", "t_roof_clay", "t_blue"),
+                                                           ("Nora", "clothing", 6.4, "t_brick", "t_roof_slate", "t_blue"),
+                                                           ("Owen", "tack", 6.4, "t_brick", "t_roof_slate", "t_green"),
+                                                           ("Ida", "garden", 6.2, "t_brick", "t_roof_brown", None),
+                                                           ("Leo", "treats", 6.2, "t_brick", "t_roof_slate", "t_red"),
+                                                           ("Horse", "sales", 6.4, "t_brick", "t_roof_brown", "t_green")]):
+        clear()
+        ob, cols = house("Shop_" + first, 9.0, 10.0, e, wall, roof, True, sh, seed=30 + k, theme=theme)
+        export([ob], "Shop_" + first)
         boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
     json.dump({"models": boxes}, open(os.path.join(DATA, "colliders.json"), "w"))
     for old in ("Shop1", "Shop2", "Shop3"):
