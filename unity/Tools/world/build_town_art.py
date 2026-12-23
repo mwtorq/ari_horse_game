@@ -355,8 +355,8 @@ def clear():
 
 
 # ------------------------------------------------------------------ buildings
-FLOOR, CEIL, WT = 0.18, 3.0, 0.25
-PENDANTS = ((-2.8, 0.2), (2.8, 0.2))       # shop pendant lamps under the side beams (Blender x, y); WorldTown matches          # enterable shops: floor height, ceiling height, wall thickness
+FLOOR, CEIL, WT = 0.18, 3.0, 0.25           # enterable shops: floor height, ceiling height, wall thickness
+PENDANTS = ((-2.8, 0.2), (2.8, 0.2))       # shop pendant lamps under the side beams (Blender x, y); WorldTown matches
 DOOR_W, DOOR_H = 1.5, 2.45
 
 
@@ -398,6 +398,29 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
         solid(wall, (0, yf, DOOR_H + FLOOR + (CEIL - DOOR_H - FLOOR) / 2), (DOOR_W, WT, CEIL - DOOR_H - FLOOR))
         for x in (-2.8, 0, 2.8):                                                                    # ceiling beams
             m.box("t_timber", (x, 0, CEIL - 0.09), (0.2, d - 2 * WT, 0.18))
+        if store and not room:
+            # B511: a real shop room inside, not the outside siding: wood wainscot to 1 m with a chair rail,
+            # plaster above, a baseboard and a board ceiling between the beams. 1 cm liners on the room side.
+            T, WN = 0.012, 1.0
+            iw, idp = w - 2 * WT, d - 2 * WT
+            ph = CEIL - FLOOR - WN - 0.01
+            for sx in (-1, 1):
+                x = sx * (hw - WT - T / 2)
+                m.box("t_wood", (x, 0, FLOOR + WN / 2), (T, idp, WN))
+                m.box("t_plaster", (x, 0, FLOOR + WN + ph / 2), (T, idp, ph))
+                m.box("t_trim", (sx * (hw - WT - 0.02), 0, FLOOR + WN), (0.04, idp, 0.05))      # chair rail
+                m.box("t_trim", (sx * (hw - WT - 0.015), 0, FLOOR + 0.07), (0.03, idp, 0.14))  # baseboard
+            y = hd - WT - T / 2
+            m.box("t_wood", (0, y, FLOOR + WN / 2), (iw, T, WN))
+            m.box("t_plaster", (0, y, FLOOR + WN + ph / 2), (iw, T, ph))
+            m.box("t_trim", (0, hd - WT - 0.02, FLOOR + WN), (iw, 0.04, 0.05))
+            m.box("t_trim", (0, hd - WT - 0.015, FLOOR + 0.07), (iw, 0.03, 0.14))
+            yf = -hd + WT + T / 2                                                                   # front wall, beside the windows
+            for sx in (-1, 1):
+                seg = hw - WT - DOOR_W / 2
+                m.box("t_wood", (sx * (DOOR_W / 2 + seg / 2), yf, FLOOR + (1.15 - FLOOR) / 2), (seg, T, 1.15 - FLOOR))
+                m.box("t_trim", (sx * (DOOR_W / 2 + seg / 2), -hd + WT + 0.02, 1.15), (seg, 0.04, 0.05))
+            m.box("t_wood", (0, 0, CEIL - 0.006), (iw, idp, T))                                      # board ceiling
     pitch = math.radians(33)
     rise = hd * math.tan(pitch)
     gable = [(-hd, eave), (hd, eave), (0, eave + rise)]
