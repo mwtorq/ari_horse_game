@@ -193,9 +193,9 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - A **3D New York apartment at dusk**: brick walls, radiator, moving boxes, a city view out the window. Your own rider sits on the couch holding a pink phone.
 - A phone call from Mom about Great-Grandma Nina's farm, with messages and **then-and-now photos** of the farm, rendered live from the actual ranch (repaired, then rundown).
 - A hint that the town is "like another world" (strange lights, horses that seem to understand you), without giving away the hidden sea city.
-- The phone's pages (a video of you riding at age five, the ringing call, Mom's messages and photos) are shown on the 3D phone's glass, and you tap them there. Your rider holds the phone in both hands.
+- The phone's pages (a video of you riding at age five, the ringing call, Mom's messages and photos) are shown on the 3D phone's glass, and you tap them there. Your rider holds the phone in one hand, fingers round its edge and thumb on the screen, the other hand on her lap (the picture filmed onto the glass and the new hold are *in progress*, B560/B561).
 - Your rider's **face reacts** through the call: shock, sadness at the news, tears, a smile at the horse, then resolve, with blinks and talking. The camera moves around your rider's head, never through it.
-- A **car ride** up the country lane to the ranch, then you step out at the yard. City, phone and car sounds throughout. Skippable.
+- A **car ride** up the country lane to the ranch, then you step out at the yard. Quiet New York sounds through the window (a distant horn now and then), phone and car sounds; the world's own background stays silent until you reach the ranch. Only the Skip button shows during the opening.
 - The **family car stays parked** in the drive after the opening, and you can drive it ("Drive the car" / "Get out"). Where you leave it is saved.
 
 ### The ranch
