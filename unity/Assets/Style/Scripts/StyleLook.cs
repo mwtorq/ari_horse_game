@@ -490,7 +490,22 @@ namespace Style
                 {
                     // Horses and people keep their models, textures and colors. Only the fine surface relief and
                     // the sheen ease a little, so coats, skin and clothes take the same soft, clean light.
-                    if (KeepsShine(m.name)) continue;
+                    if (KeepsShine(m.name))
+                    {
+                        // Glass keeps its shine, but takes a painted copy of its picture when there is one (the
+                        // city's glass towers), so it reads as clear drawn blue glass.
+                        if (m.HasProperty(BaseMap))
+                        {
+                            var pane = m.GetTexture(BaseMap);
+                            var drawn = Painted(pane);
+                            if (drawn != null && drawn != pane)
+                            {
+                                m.SetTexture(BaseMap, drawn);
+                                mats[m] = new MatKeep { map = pane, paintedMap = drawn };
+                            }
+                        }
+                        continue;
+                    }
                     var body = new MatKeep { hasBump = m.HasProperty(BumpScale), hasSmooth = m.HasProperty(Smoothness) };
                     if (body.hasBump) { body.bump = m.GetFloat(BumpScale); m.SetFloat(BumpScale, body.bump * BodyBumpGain); }
                     if (body.hasSmooth) { body.smooth = m.GetFloat(Smoothness); m.SetFloat(Smoothness, body.smooth * BodySmoothGain); }
