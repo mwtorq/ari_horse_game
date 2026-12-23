@@ -77,7 +77,9 @@ for rel in BACKGROUND:
             nf = f'RB_{base}_nor.png'
             Image.open(n).convert('RGB').resize((512, 512), Image.LANCZOS).save(os.path.join(TEX, nf), optimize=True)
             s['normal'] = nf
-        if alpha: s.update(alphaClip=0.4, doubleSided=True)
+        # Rocketbox hair cards already come in back-to-back pairs: culling off made the inward copy z-fight
+        # the outer one, showing flat gray patches in sunlight (B644).
+        if alpha: s.update(alphaClip=0.4, doubleSided=False)
         spec[base] = s
     mats[f'RB_{name}'] = spec
     bg[name] = {'model': f'RB_{name}', 'sex': 'female' if name.lower().startswith('female') else 'male'}
