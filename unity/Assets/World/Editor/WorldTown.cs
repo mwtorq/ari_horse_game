@@ -653,6 +653,13 @@ namespace World.EditorTools
                 lamp.intensity = 2.4f;
                 lamp.range = 15f;
                 lamp.shadows = LightShadows.None;
+                // cave sound (B524): dripping water close by, outside sounds muffled, and a stony echo
+                var zone = GameSound.AmbientZone.Create("Cave", t.position, 9f, 3f, 20, t);
+                zone.halfHeight = 6f;
+                var echo = t.gameObject.AddComponent<AudioReverbZone>();
+                echo.reverbPreset = AudioReverbPreset.Cave;
+                echo.minDistance = 7f;
+                echo.maxDistance = 11f;
                 n++;
             }
             // Gem veins (user: "Some caves should have gems to harvest randomly"): each CaveGem piece is a gather spot
