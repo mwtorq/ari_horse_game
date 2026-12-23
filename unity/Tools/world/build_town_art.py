@@ -1613,6 +1613,14 @@ def cave_system(k):
     for li, (line0, is_main, _) in enumerate(lines):
         line = densify(line0)
         rings = ring_list(line, is_main)
+        # texture across the passage: one u per point column, the mean arc length over the whole line, so the
+        # rock texture runs straight along the passage instead of shearing where bumps and ledges change a ring's length
+        col_u = [0.0] * len(rings[0])
+        for pts in rings:
+            a_ = 0.0
+            for i in range(1, len(pts)):
+                a_ += (pts[i] - pts[i - 1]).length
+                col_u[i] += a_ / len(rings)
         for s0 in range(0, len(rings) - 1, SEG):
             s1 = min(len(rings) - 1, s0 + SEG)
             bm = bmesh.new()
@@ -1638,7 +1646,7 @@ def cave_system(k):
                     for l in f.loops:
                         r_ = jj if l.vert in V[jj] else jj + 1
                         ii = V[r_].index(l.vert)
-                        l[uvl].uv = (acc[r_][ii] / 4.0, (s0 + r_) * HSTEP / 4.0)
+                        l[uvl].uv = (col_u[ii] / 4.0, (s0 + r_) * HSTEP / 4.0)
             if s1 == len(rings) - 1:                      # the far end: close the last ring onto a point
                 x, y, fl, w, hgt = line[-1]
                 hd = Vector((line[-1][0] - line[-2][0], line[-1][1] - line[-2][1], 0)).normalized()
