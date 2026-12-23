@@ -158,6 +158,52 @@ namespace CameraView.EditorTools
                 Riding(cam, horse, player, spot, yaw, Mathf.DeltaAngle(yaw, toWall) * 0.75f, 14f, Path.Combine(dir, "view-town"), render);
             }
 
+            // 8. More places (coordinator, Dec 23): inside a shop on foot, riding by a homestead and on foot in it,
+            //    at a cave passage, and the truck's chase camera beside a shop front.
+            var doors = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Where(t => t.name.StartsWith("ShopDoor ")).OrderBy(t => t.name).ToArray();
+            if (doors.Length > 0)
+            {
+                HideHorse(horse, true);
+                for (int k = 0; k < Mathf.Min(2, doors.Length); k++)
+                {
+                    // The marker stands in front of the shop facing out: step in through the door and look in.
+                    Vector3 inDir = -doors[k].forward; inDir.y = 0f; inDir.Normalize();
+                    Vector3 eye = doors[k].position + Vector3.up * 1.62f;
+                    float depth = Physics.Raycast(eye, inDir, out RaycastHit wh, 20f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ? wh.distance : 20f;
+                    // Through the doorway: the first thing hit may be the door leaf or the front wall a step away.
+                    Vector3 inside = eye + inDir * Mathf.Min(depth + 1.6f, 4f);
+                    OnFoot(cam, inside, inDir, Path.Combine(dir, $"view-shop{k + 1}"), doors[k].name, fov0, render);
+                }
+                HideHorse(horse, false);
+            }
+            var inn = UnityEngine.Object.FindFirstObjectByType<global::World.WorldInn>();
+            if (inn != null && inn.inns.Length > 0)
+            {
+                var it = inn.inns[0];
+                Vector3 at = new Vector3(it.x, it.y, it.z);
+                Debug.Log($"[View] homestead {it.name} at {at}");
+                BesideWall(cam, horse, player, at, "view-homestead-ride", dir, render);
+                HideHorse(horse, true);
+                Vector3 face = Quaternion.Euler(0f, it.face, 0f) * Vector3.forward;
+                Vector3 eye = at; Ground(ref eye, 1.62f);
+                OnFoot(cam, eye, face, Path.Combine(dir, "view-homestead-inside"), it.name, fov0, render);
+                HideHorse(horse, false);
+            }
+            var portal = UnityEngine.Object.FindObjectsByType<global::World.WorldPortal>(FindObjectsSortMode.None).OrderBy(x => x.name).FirstOrDefault();
+            if (portal != null)
+            {
+                Debug.Log($"[View] cave passage {portal.transform.position} to {portal.target}");
+                Vector3 at = portal.target;
+                Ground(ref at, 0f);
+                Riding(cam, horse, player, at, portal.targetYaw, 0f, 14f, Path.Combine(dir, "view-cave-ride"), render);
+                BesideWall(cam, horse, player, at + Vector3.up * 1.5f, "view-cave-wall", dir, render);
+            }
+            else Debug.Log("[View] no cave passages in the scene");
+            var truck = UnityEngine.Object.FindObjectsByType<global::Vehicles.VehicleDrive>(FindObjectsSortMode.None).FirstOrDefault();
+            if (truck != null && doors.Length > 0)
+                TruckBesideWall(cam, truck, doors[0].position + Vector3.up * 1.5f, Path.Combine(dir, "view-truck-town"), render);
+            else Debug.Log("[View] no truck in the scene");
+
             // 7. On foot in the ranch house rooms (B563), looking the longest way across each room.
             var house = UnityEngine.Object.FindFirstObjectByType<RanchHouse>();
             if (house != null)
@@ -430,6 +476,84 @@ namespace CameraView.EditorTools
         static void HideHorse(RanchHorse horse, bool hide)
         {
             foreach (var r in horse.GetComponentsInChildren<Renderer>(true)) r.enabled = !hide;
+        }
+
+        /// <summary>First person on foot at eye looking along fwd: the plain view, then the view widened by how
+        /// closed-in the spot is (what RanchPlayer does on foot).</summary>
+        static void OnFoot(Camera cam, Vector3 eye, Vector3 fwd, string stem, string where, float fov0, Action<Camera, string> render)
+        {
+            cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(fwd + Vector3.down * 0.12f));
+            cam.nearClipPlane = 0.3f; cam.fieldOfView = fov0;
+            render(cam, stem + "-before.png");
+            float close = ViewComfort.Closeness(eye, null);
+            cam.nearClipPlane = 0.1f;
+            for (int i = 0; i < 120; i++) ViewComfort.Apply(cam, close * 16f, 1f / 30f);
+            float wall = Physics.Raycast(eye, fwd, out RaycastHit h, 30f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ? h.distance : 30f;
+            Debug.Log($"[View] {Path.GetFileName(stem)} ({where}): closeness {close:F2}, field of view {fov0:F0} -> {cam.fieldOfView:F1}, {wall:F1} m clear ahead" +
+                      (h.collider != null ? $" to {h.collider.name}" : ""));
+            render(cam, stem + "-after.png");
+            cam.fieldOfView = fov0;
+            ViewComfort.Apply(cam, 0f, 10f);
+            cam.fieldOfView = fov0;
+        }
+
+        /// <summary>The nearest wall to at (within 6 m): direction and distance.</summary>
+        static float NearestWall(Vector3 at, out Vector3 wallDir)
+        {
+            wallDir = Vector3.forward;
+            float nearest = float.MaxValue;
+            for (int k = 0; k < 16; k++)
+            {
+                Vector3 d = Quaternion.Euler(0f, k * 22.5f, 0f) * Vector3.forward;
+                if (Physics.Raycast(at, d, out RaycastHit h, 6f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && h.distance < nearest)
+                { nearest = h.distance; wallDir = d; }
+            }
+            return nearest;
+        }
+
+        /// <summary>Riding along the nearest wall to at, 2.2 m out from it, the view swung toward it.</summary>
+        static void BesideWall(Camera cam, RanchHorse horse, RanchPlayer player, Vector3 at, string name, string dir, Action<Camera, string> render)
+        {
+            float nearest = NearestWall(at, out Vector3 wallDir);
+            Vector3 along = Vector3.Cross(Vector3.up, wallDir);
+            float yaw = Mathf.Atan2(along.x, along.z) * Mathf.Rad2Deg;
+            float toWall = Mathf.Atan2(-wallDir.x, -wallDir.z) * Mathf.Rad2Deg;
+            Vector3 spot = at - wallDir * (nearest > 6f ? 0f : 2.2f - nearest);
+            Debug.Log($"[View] {name}: wall {(nearest > 6f ? "none within 6" : nearest.ToString("F1"))} m away");
+            Riding(cam, horse, player, spot, yaw, Mathf.DeltaAngle(yaw, toWall) * 0.75f, 14f, Path.Combine(dir, name), render);
+        }
+
+        /// <summary>The truck parked 2.5 m out from the nearest wall, its chase camera swung toward the wall: the
+        /// plain chase spot first, then what VehicleDrive's solver makes of it.</summary>
+        static void TruckBesideWall(Camera cam, global::Vehicles.VehicleDrive truck, Vector3 at, string stem, Action<Camera, string> render)
+        {
+            float nearest = NearestWall(at, out Vector3 wallDir);
+            Vector3 fwd = Vector3.Cross(Vector3.up, wallDir).normalized;
+            Vector3 xz = at - wallDir * (nearest > 6f ? 0f : 2.5f - nearest);
+            truck.Pose(xz, fwd, out var pos, out var rot);
+            truck.transform.SetPositionAndRotation(pos, rot);
+            Physics.SyncTransforms();
+            Transform trailer = truck.trailer != null ? truck.trailer.transform : null;
+            // Swung 70 degrees toward the wall, as two fingers would.
+            Vector3 behind = Quaternion.AngleAxis(Mathf.Sign(Vector3.Dot(Vector3.Cross(-fwd, wallDir), Vector3.up)) * 70f, Vector3.up) * -fwd;
+            Vector3 cp = pos + behind * 7.2f + Vector3.up * 2.6f;
+            Vector3 look = pos + Vector3.up * 1.1f + fwd * 4f;
+            cam.transform.SetPositionAndRotation(cp, Quaternion.LookRotation(look - cp));
+            cam.nearClipPlane = 0.3f;
+            render(cam, stem + "-before.png");
+            var solver = new ViewSolver { shortest = 2.5f };
+            Vector3 roof = pos + Vector3.up * 1.8f;
+            Vector3 off = cp - roof;
+            float far = off.magnitude;
+            Vector3 od = off / Mathf.Max(0.01f, far);
+            float oy = Mathf.Atan2(-od.x, -od.z) * Mathf.Rad2Deg, op = Mathf.Asin(Mathf.Clamp(od.y, -1f, 1f)) * Mathf.Rad2Deg;
+            Vector3 p = cp;
+            for (int i = 0; i < 60; i++) p = solver.Solve(roof, oy, op, far, truck.transform, trailer, 1f / 30f);
+            cam.transform.SetPositionAndRotation(p, Quaternion.LookRotation(look - p));
+            cam.nearClipPlane = 0.1f;
+            Debug.Log($"[View] {Path.GetFileName(stem)}: wall {nearest:F1} m from the marker, plain chase spot {(solver.Clear(roof, od, far, truck.transform, trailer) < far - 0.1f ? "blocked" : "clear")}, solved {Vector3.Distance(p, roof):F2} m from the roof");
+            LensReport(cam, Path.GetFileName(stem), truck.transform, trailer);
+            render(cam, stem + "-after.png");
         }
 
         /// <summary>Stands the horse at spot facing yaw, then renders the old and the new riding camera.</summary>
