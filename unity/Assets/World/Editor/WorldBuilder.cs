@@ -610,7 +610,7 @@ namespace World.EditorTools
                     ("world-town-air", new Vector2(350f, -80f), new Vector2(440f, 30f), 85f),
                     ("world-town-lane", new Vector2(441f, 92f), new Vector2(440f, 30f), 1.8f),
                     ("world-town-sidewalk", new Vector2(462f, 25.6f), new Vector2(500f, 33f), 1.7f),
-                    ("world-city-sidewalk", new Vector2(2700f, 2645.5f), new Vector2(2760f, 2647f), 1.7f),
+                    ("world-city-sidewalk", new Vector2(2693f, 2645f), new Vector2(2760f, 2646.5f), 1.7f),
                     ("world-town-lane-poles", new Vector2(398f, 82f), new Vector2(470f, 76f), 1.7f),
                     ("world-city-corner", new Vector2(2722f, 2652f), new Vector2(2748f, 2634f), 1.7f),
                     ("world-town-top", new Vector2(441f, 31f), new Vector2(440f, 30f), 140f),
@@ -717,6 +717,7 @@ namespace World.EditorTools
 
         static void Render(Camera cam, string outPath, int width, int height)
         {
+            if (!global::Ranch.EditorTools.ShotFilter.Want(outPath)) return;   // only the stills this build asks for (B610)
             var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             rt.Create();
             for (int pass = 0; pass < 2; pass++)
