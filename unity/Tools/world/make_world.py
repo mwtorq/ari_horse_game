@@ -745,14 +745,23 @@ for name, (lx, side) in SHOP_LOTS.items():
                        "cx": x, "cz": z})
     town_lots.append((x, z, 8.5 if name.startswith("Rosa") else 6.5 if name.startswith("Juan") else 5.0, 5.5, face))
 rng_t = np.random.default_rng(77)
-for lot in HOME_LOTS:
+# Eight house colors (House1-8: the shop-interiors thread added yellow, gray-blue, barn red and sage, B521): each
+# appears about evenly, and no two homes in a row repeat one.
+_house_picks = []
+for k_ in range(len(HOME_LOTS)):
+    if k_ % 8 == 0:
+        _bag = list(rng_t.permutation(8) + 1)
+        if _house_picks and _bag[0] == _house_picks[-1]:
+            _bag.append(_bag.pop(0))
+    _house_picks.append(int(_bag[k_ % 8]))
+for k_lot, lot in enumerate(HOME_LOTS):
     if len(lot) == 3:                                 # (x along Main Street, side, yaw)
         x, z, face = C[0] + lot[0], C[1] + lot[1] * MAIN_Z, lot[2]
     else:
         x, z, face = C[0] + lot[0], C[1] + lot[1], lot[2]
         if lot[3] == "z":                             # facing a back lane: the lane is past the home's front
             face = 0.0 if lot[1] > 0 else 180.0
-    put("House%d" % (1 + int(rng_t.integers(0, 4))), x, z, r=face + float(rng_t.uniform(-1.5, 1.5)), col=1, y=base_y)
+    put("House%d" % _house_picks[k_lot], x, z, r=face + float(rng_t.uniform(-1.5, 1.5)), col=1, y=base_y)
     town_lots.append((x, z, 5.0, 5.5, face))
 # Main Street sidewalk lamps, both sides, between the lots; a few barrels by the shop porches.
 for lx in (-62, -51.5, -42, -30.5, 30.5, 42, 51.5):
