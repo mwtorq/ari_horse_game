@@ -275,7 +275,9 @@ namespace Rider
                 }
             }
             var tris = new int[b.tris.Length];
-            for (int i = 0; i + 2 < tris.Length; i += 3) { tris[i] = b.tris[i]; tris[i + 1] = b.tris[i + 2]; tris[i + 2] = b.tris[i + 1]; }   // mirrored axes: flip the winding
+            // C() mirrors one axis and Unity winds front faces the other way round from Blender: the two cancel,
+            // so Blender's order stays (flipping it showed the inner wall, and skin poked through it: run 51411814098)
+            System.Array.Copy(b.tris, tris, tris.Length);
             var m = new Mesh { name = name };
             if (v.Length > 65000) m.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
             m.vertices = v;
