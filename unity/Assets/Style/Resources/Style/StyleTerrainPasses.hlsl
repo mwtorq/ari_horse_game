@@ -511,6 +511,12 @@ void SplatmapFragment(
 #if defined(_ADDITIONAL_LIGHTS_VERTEX)
     light += inputData.vertexLighting;
 #endif
+    // Snow (B449, winter): pale ground that is at least as blue as it is red is snow. The warm sun turned it to
+    // the color of pale sand, so snow takes the same amount of light without the sun's yellow: near white in the
+    // sun and clearly blue in shade.
+    half snow = smoothstep(0.60h, 0.78h, min(albedo.r, albedo.g)) * step(albedo.r, albedo.b + 0.02h);
+    half amount = dot(light, half3(0.3h, 0.59h, 0.11h)) * 1.3h;
+    light = lerp(light, amount * lerp(half3(0.80h, 0.88h, 1.06h), half3(1.03h, 1.03h, 1.04h), smoothstep(0.62h, 0.95h, lit)), snow);
     half4 color = half4(albedo * light, alpha);
 
     SplatmapFinalColor(color, inputData.fogCoord);

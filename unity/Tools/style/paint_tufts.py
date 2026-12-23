@@ -75,3 +75,18 @@ os.makedirs(out_dir, exist_ok=True)
 dst = os.path.join(out_dir, "ground_tuft_atlas.png")
 base.save(dst)
 print("made ->", dst)
+
+# Winter: the seasons' dry tuft atlas, frosted. Blades go pale blue-white with a little straw left in them, so
+# grass standing in the snow reads as snowed on instead of covering the snow with tan.
+import numpy as _np
+_src = os.path.join(os.path.dirname(os.path.abspath(sys.argv[-1])), "..", "..", "..", "Rider", "Resources", "Seasons", "ground_tuft_winter_atlas.png")
+if os.path.exists(_src):
+    _a = _np.asarray(Image.open(_src).convert("RGBA"), _np.float32)
+    _lum = (_a[..., :3] @ _np.array([0.3, 0.59, 0.11], _np.float32))[..., None] / 255.0
+    _frost = _np.array([222, 232, 248], _np.float32) * (0.92 + 0.08 * _lum)        # keeps each blade's light and shade
+    _a[..., :3] = _np.clip(_a[..., :3] * 0.08 + _frost * 0.92, 0, 250)
+    _dst = os.path.join(sys.argv[-1], "ground_tuft_winter_atlas.png")
+    Image.fromarray(_a.astype(_np.uint8), "RGBA").save(_dst)
+    print("made ->", _dst)
+else:
+    print("missing", _src)
