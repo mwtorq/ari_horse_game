@@ -111,11 +111,13 @@ namespace CameraView
             float n = 0f;
             // Inside the frame: about 17 and 31 degrees to each side, and up. The rays used to point at 37 and
             // 56 degrees, outside a 40 degree view, so the barn's corner post at the frame's edge was never seen.
-            n += RayHits(cam, (ahead + side * 0.3f).normalized, 2.4f, ignoreA, ignoreB) ? 1f : 0f;
-            n += RayHits(cam, (ahead - side * 0.3f).normalized, 2.4f, ignoreA, ignoreB) ? 1f : 0f;
-            n += RayHits(cam, (ahead + side * 0.6f).normalized, 2.0f, ignoreA, ignoreB) ? 0.8f : 0f;
-            n += RayHits(cam, (ahead - side * 0.6f).normalized, 2.0f, ignoreA, ignoreB) ? 0.8f : 0f;
-            n += RayHits(cam, (ahead + Vector3.up * 0.3f).normalized, 2.2f, ignoreA, ignoreB) ? 0.8f : 0f;
+            // Reach 3 m: the barn corner in the barn-wall still stood 2.5 m from the lens and filled a fifth of
+            // the frame, just past the old 2.0-2.4 m rays (run 51361561593).
+            n += RayHits(cam, (ahead + side * 0.3f).normalized, 3.2f, ignoreA, ignoreB) ? 1f : 0f;
+            n += RayHits(cam, (ahead - side * 0.3f).normalized, 3.2f, ignoreA, ignoreB) ? 1f : 0f;
+            n += RayHits(cam, (ahead + side * 0.6f).normalized, 3.0f, ignoreA, ignoreB) ? 0.8f : 0f;
+            n += RayHits(cam, (ahead - side * 0.6f).normalized, 3.0f, ignoreA, ignoreB) ? 0.8f : 0f;
+            n += RayHits(cam, (ahead + Vector3.up * 0.3f).normalized, 2.6f, ignoreA, ignoreB) ? 0.8f : 0f;
             return n;
         }
 
