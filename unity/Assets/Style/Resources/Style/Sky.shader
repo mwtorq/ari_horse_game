@@ -14,8 +14,8 @@ Shader "Style/Sky"
         _Horizon ("Horizon", Color) = (0.74, 0.91, 0.98, 1)
         _CloudTop ("Cloud tops", Color) = (1.0, 1.0, 1.0, 1)
         _CloudBase ("Cloud bases", Color) = (0.80, 0.88, 0.98, 1)
-        _Cover ("Cloud cover", Range(0, 1)) = 0.41
-        _Scale ("Cloud size", Float) = 0.42
+        _Cover ("Cloud cover", Range(0, 1)) = 0.38
+        _Scale ("Cloud size", Float) = 3.0
         _Drift ("Drift speed", Float) = 0.004
     }
     SubShader
@@ -103,7 +103,7 @@ Shader "Style/Sky"
                 float shape = Billow(uv);
                 half edge = smoothstep(1.0 - _Cover, 1.0 - _Cover + 0.035, shape);
                 // Lit from the sun's side: sample the shape a little toward the sun for the bright tops.
-                float2 toward = normalize(sunDir.xz + float2(1e-4, 0.0)) * 0.09;
+                float2 toward = normalize(sunDir.xz + float2(1e-4, 0.0)) * 0.22;
                 float lifted = Billow(uv + toward);
                 half top = smoothstep(-0.02, 0.10, shape - lifted + (shape - (1.0 - _Cover)) * 0.9);
                 half3 cloud = lerp(_CloudBase.rgb, _CloudTop.rgb, top);
