@@ -385,9 +385,9 @@ namespace Rider
                 Vector3 f = fit.ToFile(hairToBody.MultiplyPoint3x4(v[i]));
                 // The hairline just under the rim at the face and temples is left as torn tufts once the hair above
                 // it is under the hat (dark shards in the stills): leave it out, as hair pulled back under a hat.
-                // The back, where the ponytail hangs, keeps its hair.
+                // The back, where the ponytail hangs, keeps its hair; the boy's short hair keeps its sideburns.
                 float rimz = shape.hug.RimAt(f.x, f.y);
-                drop[i] = f.z < rimz && f.z > rimz - 0.045f && f.y < shape.hug.cy + 0.02f;
+                drop[i] = tag == "F" && f.z < rimz && f.z > rimz - 0.045f && f.y < shape.hug.cy + 0.02f;
                 Vector3 q = shape.hug.Squash(f);
                 if ((q - f).sqrMagnitude < 1e-10f) continue;
                 v[i] = bodyToHair.MultiplyPoint3x4(fit.ToGame(q));
