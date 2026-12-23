@@ -1,1489 +1,2500 @@
 {
- "breeds": [
-  {
-   "name": "Saddlebred",
-   "about": "American Saddlebred: tall and elegant, neck carried high, high tail. Five gaits, including the slow gait and the rack.",
-   "model": "PaintHorse",
-   "price": 2400,
-   "size": 1.03,
-   "legLength": 1.05,
-   "wide": 1.0,
-   "deep": 1.0,
-   "neck": 1.04,
-   "legs": 1.0,
-   "edits": [
+  "breeds": [
     {
-     "bone": "neck_base",
-     "pitch": -24,
-     "scale": 1.0
-    },
-    {
-     "bone": "neck_mid",
-     "pitch": -6,
-     "scale": 1.0
-    },
-    {
-     "bone": "head",
-     "pitch": 20,
-     "scale": 1.0
-    },
-    {
-     "bone": "tail",
-     "pitch": 32,
-     "scale": 1.0
-    },
-    {
-     "bone": "BN_Hair_0",
-     "pitch": 0.0,
-     "scale": 1.4
-    }
-   ],
-   "coats": [
-    {
-     "name": "Chestnut",
-     "source": "horse_coat_chestnut.jpg",
-     "texture": "Breeds/Art/Textures/horse_coat_saddlebred_chestnut.jpg",
-     "tint": [
-      1,
-      1,
-      1
-     ],
-     "hair": [
-      0.95,
-      0.75,
-      0.6
-     ],
-     "mark": {
-      "legs": [
-       0.42,
-       0.42,
-       0.48,
-       0.48
+      "name": "Saddlebred",
+      "about": "American Saddlebred: tall and elegant, neck carried high, high tail. Five gaits, including the slow gait and the rack.",
+      "model": "PaintHorse",
+      "price": 2400,
+      "size": 1.03,
+      "legLength": 1.05,
+      "wide": 1.0,
+      "deep": 1.0,
+      "neck": 1.04,
+      "legs": 1.0,
+      "edits": [
+        {
+          "bone": "neck_base",
+          "pitch": -24,
+          "scale": 1.0
+        },
+        {
+          "bone": "neck_mid",
+          "pitch": -6,
+          "scale": 1.0
+        },
+        {
+          "bone": "head",
+          "pitch": 20,
+          "scale": 1.0
+        },
+        {
+          "bone": "tail",
+          "pitch": 32,
+          "scale": 1.0
+        },
+        {
+          "bone": "BN_Hair_0",
+          "pitch": 0.0,
+          "scale": 1.66
+        }
       ],
-      "face": {
-       "kind": "blaze",
-       "width": 0.03
-      }
-     }
-    },
-    {
-     "name": "Bay",
-     "source": "horse_coat_bay.jpg",
-     "texture": "Breeds/Art/Textures/horse_coat_saddlebred_bay.jpg",
-     "tint": [
-      1,
-      1,
-      1
-     ],
-     "hair": [
-      0.3,
-      0.28,
-      0.27
-     ],
-     "mark": {
-      "legs": [
-       0,
-       0,
-       0.2,
-       0.2
+      "coats": [
+        {
+          "name": "Chestnut",
+          "source": "horse_coat_chestnut.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_saddlebred_chestnut.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.95,
+            0.75,
+            0.6
+          ],
+          "mark": {
+            "legs": [
+              0.42,
+              0.42,
+              0.48,
+              0.48
+            ],
+            "face": {
+              "kind": "blaze",
+              "width": 0.03
+            }
+          }
+        },
+        {
+          "name": "Bay",
+          "source": "horse_coat_bay.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_saddlebred_bay.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.3,
+            0.28,
+            0.27
+          ],
+          "mark": {
+            "legs": [
+              0,
+              0,
+              0.2,
+              0.2
+            ],
+            "face": {
+              "kind": "star",
+              "width": 0.04
+            }
+          }
+        },
+        {
+          "name": "Black",
+          "source": "horse_coat_black.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_saddlebred_black.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.22,
+            0.22,
+            0.22
+          ],
+          "mark": {
+            "legs": [
+              0.12,
+              0,
+              0,
+              0.18
+            ],
+            "face": {
+              "kind": "stripe",
+              "width": 0.04
+            }
+          }
+        }
       ],
-      "face": {
-       "kind": "star",
-       "width": 0.04
-      }
-     }
+      "rack": true
     },
     {
-     "name": "Black",
-     "source": "horse_coat_black.jpg",
-     "texture": "Breeds/Art/Textures/horse_coat_saddlebred_black.jpg",
-     "tint": [
-      1,
-      1,
-      1
-     ],
-     "hair": [
-      0.22,
-      0.22,
-      0.22
-     ],
-     "mark": {
-      "legs": [
-       0.12,
-       0,
-       0,
-       0.18
+      "name": "Arabian",
+      "about": "Arabian: small, fine and hardy, with a high-carried tail. One of the oldest breeds.",
+      "model": "PaintHorse",
+      "price": 2600,
+      "size": 0.9,
+      "legLength": 0.98,
+      "wide": 1.02,
+      "deep": 1.04,
+      "neck": 1.02,
+      "legs": 1.0,
+      "edits": [
+        {
+          "bone": "neck_base",
+          "pitch": -10,
+          "scale": 1.0
+        },
+        {
+          "bone": "head",
+          "pitch": 10,
+          "scale": 1.0
+        },
+        {
+          "bone": "tail",
+          "pitch": 40,
+          "scale": 1.0
+        },
+        {
+          "bone": "BN_Hair_0",
+          "pitch": 0.0,
+          "scale": 1.57
+        }
       ],
-      "face": {
-       "kind": "stripe",
-       "width": 0.04
-      }
-     }
-    }
-   ],
-   "rack": true
-  },
-  {
-   "name": "Arabian",
-   "about": "Arabian: small, fine and hardy, with a high-carried tail. One of the oldest breeds.",
-   "model": "PaintHorse",
-   "price": 2600,
-   "size": 0.9,
-   "legLength": 0.98,
-   "wide": 1.02,
-   "deep": 1.04,
-   "neck": 1.02,
-   "legs": 1.0,
-   "edits": [
-    {
-     "bone": "neck_base",
-     "pitch": -10,
-     "scale": 1.0
-    },
-    {
-     "bone": "head",
-     "pitch": 10,
-     "scale": 1.0
-    },
-    {
-     "bone": "tail",
-     "pitch": 40,
-     "scale": 1.0
-    },
-    {
-     "bone": "BN_Hair_0",
-     "pitch": 0.0,
-     "scale": 1.35
-    }
-   ],
-   "coats": [
-    {
-     "name": "Gray",
-     "source": "horse_coat_palomino.jpg",
-     "texture": "Breeds/Art/Textures/horse_coat_gray.jpg",
-     "tint": [
-      1,
-      1,
-      1
-     ],
-     "hair": [
-      0.9,
-      0.9,
-      0.9
-     ]
-    },
-    {
-     "name": "Chestnut",
-     "source": "horse_coat_chestnut.jpg",
-     "texture": "Breeds/Art/Textures/horse_coat_arabian_chestnut.jpg",
-     "tint": [
-      1,
-      1,
-      1
-     ],
-     "hair": [
-      0.95,
-      0.7,
-      0.5
-     ],
-     "mark": {
-      "legs": [
-       0,
-       0.15,
-       0.15,
-       0
+      "coats": [
+        {
+          "name": "Gray",
+          "source": "horse_coat_palomino.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_gray.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.9,
+            0.9,
+            0.9
+          ]
+        },
+        {
+          "name": "Chestnut",
+          "source": "horse_coat_chestnut.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_arabian_chestnut.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.95,
+            0.7,
+            0.5
+          ],
+          "mark": {
+            "legs": [
+              0,
+              0.15,
+              0.15,
+              0
+            ],
+            "face": {
+              "kind": "snip",
+              "width": 0.04
+            }
+          }
+        },
+        {
+          "name": "Bay",
+          "source": "horse_coat_bay.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_arabian_bay.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.3,
+            0.28,
+            0.27
+          ],
+          "mark": {
+            "face": {
+              "kind": "star",
+              "width": 0.035
+            }
+          }
+        }
       ],
-      "face": {
-       "kind": "snip",
-       "width": 0.04
-      }
-     }
+      "rack": false
     },
     {
-     "name": "Bay",
-     "source": "horse_coat_bay.jpg",
-     "texture": "Breeds/Art/Textures/horse_coat_arabian_bay.jpg",
-     "tint": [
-      1,
-      1,
-      1
-     ],
-     "hair": [
-      0.3,
-      0.28,
-      0.27
-     ],
-     "mark": {
-      "face": {
-       "kind": "star",
-       "width": 0.035
-      }
-     }
-    }
-   ],
-   "rack": false
-  },
-  {
-   "name": "Thoroughbred",
-   "about": "Thoroughbred: long-legged and fast, bred for racing and jumping.",
-   "model": "PaintHorse",
-   "price": 2800,
-   "size": 1.1,
-   "legLength": 1.1,
-   "wide": 1.0,
-   "deep": 1.05,
-   "neck": 1.0,
-   "legs": 1.0,
-   "edits": [
-    {
-     "bone": "neck_base",
-     "pitch": -8,
-     "scale": 1.0
-    },
-    {
-     "bone": "tail",
-     "pitch": 6,
-     "scale": 1.0
-    },
-    {
-     "bone": "BN_Hair_0",
-     "pitch": 0.0,
-     "scale": 1.25
-    },
-    {
-     "bone": "head",
-     "pitch": 6,
-     "scale": 1.0
-    }
-   ],
-   "coats": [
-    {
-     "name": "Bay",
-     "source": "horse_coat_bay.jpg",
-     "texture": "Breeds/Art/Textures/horse_coat_thoroughbred_bay.jpg",
-     "tint": [
-      1,
-      1,
-      1
-     ],
-     "hair": [
-      0.3,
-      0.28,
-      0.27
-     ],
-     "mark": {
-      "legs": [
-       0,
-       0,
-       0.14,
-       0
+      "name": "Thoroughbred",
+      "about": "Thoroughbred: long-legged and fast, bred for racing and jumping.",
+      "model": "PaintHorse",
+      "price": 2800,
+      "size": 1.1,
+      "legLength": 1.1,
+      "wide": 1.0,
+      "deep": 1.05,
+      "neck": 1.0,
+      "legs": 1.0,
+      "edits": [
+        {
+          "bone": "neck_base",
+          "pitch": -8,
+          "scale": 1.0
+        },
+        {
+          "bone": "tail",
+          "pitch": 6,
+          "scale": 1.0
+        },
+        {
+          "bone": "BN_Hair_0",
+          "pitch": 0.0,
+          "scale": 1.4
+        },
+        {
+          "bone": "head",
+          "pitch": 6,
+          "scale": 1.0
+        }
       ],
-      "face": {
-       "kind": "star",
-       "width": 0.035
-      }
-     }
-    },
-    {
-     "name": "Dark bay",
-     "source": "horse_coat_bay.jpg",
-     "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
-     "tint": [
-      0.66,
-      0.6,
-      0.58
-     ],
-     "hair": [
-      0.25,
-      0.24,
-      0.24
-     ]
-    },
-    {
-     "name": "Chestnut",
-     "source": "horse_coat_chestnut.jpg",
-     "texture": "Breeds/Art/Textures/horse_coat_thoroughbred_chestnut.jpg",
-     "tint": [
-      1,
-      1,
-      1
-     ],
-     "hair": [
-      0.85,
-      0.6,
-      0.45
-     ],
-     "mark": {
-      "legs": [
-       0.16,
-       0,
-       0,
-       0.2
+      "coats": [
+        {
+          "name": "Bay",
+          "source": "horse_coat_bay.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_thoroughbred_bay.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.3,
+            0.28,
+            0.27
+          ],
+          "mark": {
+            "legs": [
+              0,
+              0,
+              0.14,
+              0
+            ],
+            "face": {
+              "kind": "star",
+              "width": 0.035
+            }
+          }
+        },
+        {
+          "name": "Dark bay",
+          "source": "horse_coat_bay.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
+          "tint": [
+            0.66,
+            0.6,
+            0.58
+          ],
+          "hair": [
+            0.25,
+            0.24,
+            0.24
+          ]
+        },
+        {
+          "name": "Chestnut",
+          "source": "horse_coat_chestnut.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_thoroughbred_chestnut.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.85,
+            0.6,
+            0.45
+          ],
+          "mark": {
+            "legs": [
+              0.16,
+              0,
+              0,
+              0.2
+            ],
+            "face": {
+              "kind": "blaze",
+              "width": 0.025
+            }
+          }
+        }
       ],
-      "face": {
-       "kind": "blaze",
-       "width": 0.025
-      }
-     }
+      "rack": false
+    },
+    {
+      "name": "Morgan",
+      "about": "Morgan: compact and strong, with a proud arched neck. An all-round American breed.",
+      "model": "PaintHorse",
+      "price": 1800,
+      "size": 0.92,
+      "legLength": 0.95,
+      "wide": 1.2,
+      "deep": 1.2,
+      "neck": 1.2,
+      "legs": 1.08,
+      "edits": [
+        {
+          "bone": "neck_base",
+          "pitch": -9,
+          "scale": 1.0
+        },
+        {
+          "bone": "head",
+          "pitch": 8,
+          "scale": 1.0
+        },
+        {
+          "bone": "tail",
+          "pitch": 8.0,
+          "scale": 1.0
+        },
+        {
+          "bone": "BN_Hair_0",
+          "pitch": 0.0,
+          "scale": 1.84
+        }
+      ],
+      "coats": [
+        {
+          "name": "Bay",
+          "source": "horse_coat_bay.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.3,
+            0.28,
+            0.27
+          ]
+        },
+        {
+          "name": "Black",
+          "source": "horse_coat_black.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_morgan_paint_black.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.22,
+            0.22,
+            0.22
+          ],
+          "mark": {
+            "face": {
+              "kind": "star",
+              "width": 0.03
+            }
+          }
+        },
+        {
+          "name": "Chestnut",
+          "source": "horse_coat_chestnut.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_morgan_paint_chestnut.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.85,
+            0.6,
+            0.45
+          ],
+          "mark": {
+            "legs": [
+              0,
+              0,
+              0.18,
+              0.18
+            ]
+          }
+        }
+      ],
+      "rack": false
+    },
+    {
+      "name": "Friesian",
+      "about": "Friesian: black, powerful and showy, with a long thick mane.",
+      "model": "PaintHorse",
+      "price": 3200,
+      "size": 1.06,
+      "legLength": 1.02,
+      "wide": 1.12,
+      "deep": 1.12,
+      "neck": 1.14,
+      "legs": 1.08,
+      "edits": [
+        {
+          "bone": "neck_base",
+          "pitch": -10,
+          "scale": 1.0
+        },
+        {
+          "bone": "head",
+          "pitch": 8,
+          "scale": 1.0
+        },
+        {
+          "bone": "BN_Hair_0",
+          "pitch": 0.0,
+          "scale": 1.93
+        },
+        {
+          "bone": "BN_Hair_1",
+          "pitch": 0.0,
+          "scale": 1.0
+        }
+      ],
+      "coats": [
+        {
+          "name": "Black",
+          "source": "horse_coat_black.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_black.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.2,
+            0.2,
+            0.2
+          ]
+        }
+      ],
+      "rack": false,
+      "feather": 0.55
+    },
+    {
+      "name": "Clydesdale",
+      "about": "Clydesdale: a big, gentle draft horse with a wide blaze and white legs.",
+      "model": "PaintHorse",
+      "price": 2200,
+      "size": 1.16,
+      "legLength": 0.97,
+      "wide": 1.25,
+      "deep": 1.25,
+      "neck": 1.25,
+      "legs": 1.25,
+      "edits": [
+        {
+          "bone": "neck_base",
+          "pitch": -10,
+          "scale": 1.0
+        },
+        {
+          "bone": "BN_Hair_0",
+          "pitch": 0.0,
+          "scale": 1.48
+        },
+        {
+          "bone": "head",
+          "pitch": 8,
+          "scale": 1.0
+        }
+      ],
+      "coats": [
+        {
+          "name": "Bay",
+          "source": "horse_coat_bay.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_clydesdale_bay.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.3,
+            0.28,
+            0.27
+          ],
+          "mark": {
+            "legs": [
+              0.4,
+              0.4,
+              0.46,
+              0.46
+            ],
+            "face": {
+              "kind": "blaze",
+              "width": 0.06
+            }
+          }
+        },
+        {
+          "name": "Black",
+          "source": "horse_coat_black.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_clydesdale_black.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.22,
+            0.22,
+            0.22
+          ],
+          "mark": {
+            "legs": [
+              0.38,
+              0.38,
+              0.44,
+              0.44
+            ],
+            "face": {
+              "kind": "blaze",
+              "width": 0.055
+            }
+          }
+        }
+      ],
+      "rack": false,
+      "feather": 1.0
+    },
+    {
+      "name": "Quarter Horse",
+      "about": "American Quarter Horse: muscular and quick over short distances; the classic ranch horse.",
+      "model": "PaintHorse",
+      "price": 1500,
+      "size": 1.0,
+      "legLength": 1.0,
+      "wide": 1.08,
+      "deep": 1.08,
+      "neck": 1.06,
+      "legs": 1.04,
+      "edits": [
+        {
+          "bone": "neck_base",
+          "pitch": -5,
+          "scale": 1.0
+        },
+        {
+          "bone": "head",
+          "pitch": 4,
+          "scale": 1.0
+        },
+        {
+          "bone": "BN_Hair_0",
+          "pitch": 0.0,
+          "scale": 1.23
+        }
+      ],
+      "coats": [
+        {
+          "name": "Sorrel",
+          "source": "horse_coat_chestnut.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_quarterhorse_sorrel.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.85,
+            0.6,
+            0.45
+          ],
+          "mark": {
+            "face": {
+              "kind": "blaze",
+              "width": 0.03
+            },
+            "legs": [
+              0,
+              0,
+              0.15,
+              0
+            ]
+          }
+        },
+        {
+          "name": "Bay",
+          "source": "horse_coat_bay.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.3,
+            0.28,
+            0.27
+          ]
+        },
+        {
+          "name": "Palomino",
+          "source": "horse_coat_palomino.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_palomino.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.99,
+            0.98,
+            0.96
+          ]
+        },
+        {
+          "name": "Buckskin",
+          "source": "horse_coat_buckskin.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_buckskin.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.3,
+            0.28,
+            0.27
+          ]
+        }
+      ],
+      "rack": false
+    },
+    {
+      "name": "Appaloosa",
+      "about": "Appaloosa: known for its spotted coat, often a white blanket over the hips.",
+      "model": "PaintHorse",
+      "price": 1600,
+      "size": 0.98,
+      "legLength": 1.0,
+      "wide": 1.04,
+      "deep": 1.04,
+      "neck": 1.0,
+      "legs": 1.0,
+      "edits": [
+        {
+          "bone": "neck_base",
+          "pitch": -5,
+          "scale": 1.0
+        },
+        {
+          "bone": "head",
+          "pitch": 4,
+          "scale": 1.0
+        },
+        {
+          "bone": "BN_Hair_0",
+          "pitch": 0.0,
+          "scale": 1.31
+        }
+      ],
+      "coats": [
+        {
+          "name": "Blanket",
+          "source": "horse_coat_chestnut.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_appaloosa_blanket.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.6,
+            0.45,
+            0.35
+          ],
+          "mark": {
+            "spots": {
+              "kind": "blanket",
+              "reach": 0.6,
+              "count": 220,
+              "radius": 0.04,
+              "color": [
+                92,
+                52,
+                32
+              ],
+              "low": 0.75
+            }
+          }
+        },
+        {
+          "name": "Bay blanket",
+          "source": "horse_coat_bay.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_appaloosa_bayblanket.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.3,
+            0.28,
+            0.27
+          ],
+          "mark": {
+            "spots": {
+              "kind": "blanket",
+              "reach": 0.5,
+              "count": 200,
+              "radius": 0.038,
+              "color": [
+                70,
+                42,
+                28
+              ],
+              "low": 0.8
+            },
+            "legs": [
+              0,
+              0,
+              0.12,
+              0.12
+            ]
+          }
+        }
+      ],
+      "rack": false
+    },
+    {
+      "name": "Mustang",
+      "about": "Mustang: a free-roaming horse of the American West; sure-footed and tough.",
+      "model": "PaintHorse",
+      "price": 600,
+      "size": 0.94,
+      "legLength": 1.0,
+      "wide": 1.02,
+      "deep": 1.02,
+      "neck": 1.04,
+      "legs": 1.0,
+      "edits": [
+        {
+          "bone": "neck_base",
+          "pitch": -6,
+          "scale": 1.0
+        },
+        {
+          "bone": "head",
+          "pitch": 4,
+          "scale": 1.0
+        },
+        {
+          "bone": "BN_Hair_0",
+          "pitch": 0.0,
+          "scale": 1.66
+        }
+      ],
+      "coats": [
+        {
+          "name": "Dun",
+          "source": "horse_coat_buckskin.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_buckskin.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.4,
+            0.36,
+            0.33
+          ]
+        },
+        {
+          "name": "Grulla",
+          "source": "horse_coat_buckskin.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_buckskin.jpg",
+          "tint": [
+            0.62,
+            0.6,
+            0.6
+          ],
+          "hair": [
+            0.3,
+            0.3,
+            0.3
+          ]
+        },
+        {
+          "name": "Bay",
+          "source": "horse_coat_bay.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.3,
+            0.28,
+            0.27
+          ]
+        }
+      ],
+      "rack": false
+    },
+    {
+      "name": "Shetland pony",
+      "about": "Shetland pony: small, sturdy and clever, with a thick mane.",
+      "model": "PaintHorse",
+      "price": 900,
+      "size": 0.62,
+      "legLength": 0.8,
+      "wide": 1.22,
+      "deep": 1.25,
+      "neck": 1.2,
+      "legs": 1.15,
+      "edits": [
+        {
+          "bone": "head",
+          "pitch": 0.0,
+          "scale": 1.1
+        },
+        {
+          "bone": "BN_Hair_0",
+          "pitch": 0.0,
+          "scale": 1.48
+        }
+      ],
+      "coats": [
+        {
+          "name": "Chestnut",
+          "source": "horse_coat_chestnut.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_shetlandpony_chestnut.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            1.0,
+            0.85,
+            0.7
+          ],
+          "mark": {
+            "face": {
+              "kind": "blaze",
+              "width": 0.03
+            }
+          }
+        },
+        {
+          "name": "Black",
+          "source": "horse_coat_black.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_black.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.22,
+            0.22,
+            0.22
+          ]
+        },
+        {
+          "name": "Pinto",
+          "source": "",
+          "texture": "Ranch/Art/Textures/horse_coat_diff.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.99,
+            0.98,
+            0.96
+          ]
+        }
+      ],
+      "rack": false,
+      "feather": 0.3
+    },
+    {
+      "name": "Akhal-Teke",
+      "about": "Akhal-Teke: lean desert horse with a metallic sheen; fast, tough and loyal to one rider.",
+      "model": "PaintHorse",
+      "price": 2500,
+      "size": 1.02,
+      "legLength": 1.1,
+      "wide": 1.0,
+      "deep": 1.0,
+      "neck": 1.0,
+      "legs": 1.0,
+      "edits": [
+        {
+          "bone": "neck_base",
+          "pitch": -20,
+          "scale": 1.0
+        },
+        {
+          "bone": "head",
+          "pitch": 10,
+          "scale": 1.0
+        },
+        {
+          "bone": "BN_Hair_0",
+          "pitch": 0.0,
+          "scale": 0.85
+        }
+      ],
+      "coats": [
+        {
+          "name": "Golden palomino",
+          "source": "horse_coat_palomino.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_palomino.jpg",
+          "tint": [
+            1.06,
+            0.98,
+            0.8
+          ],
+          "hair": [
+            0.9,
+            0.8,
+            0.6
+          ]
+        },
+        {
+          "name": "Buckskin",
+          "source": "horse_coat_buckskin.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_buckskin.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.3,
+            0.28,
+            0.27
+          ]
+        },
+        {
+          "name": "Black",
+          "source": "horse_coat_black.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_black.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.22,
+            0.22,
+            0.22
+          ]
+        }
+      ],
+      "rack": false
+    },
+    {
+      "name": "Paint",
+      "about": "Paint: stock horse with bold patches of white; steady, kind and easy to ride.",
+      "model": "PaintHorse",
+      "price": 1200,
+      "size": 1.0,
+      "legLength": 1.0,
+      "wide": 1.0,
+      "deep": 1.0,
+      "neck": 1.0,
+      "legs": 1.0,
+      "edits": [
+        {
+          "bone": "neck_base",
+          "pitch": -5,
+          "scale": 1.0
+        },
+        {
+          "bone": "head",
+          "pitch": 4,
+          "scale": 1.0
+        },
+        {
+          "bone": "BN_Hair_0",
+          "pitch": 0.0,
+          "scale": 1.31
+        }
+      ],
+      "coats": [
+        {
+          "name": "Pinto",
+          "source": "",
+          "texture": "Ranch/Art/Textures/horse_coat_diff.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.99,
+            0.98,
+            0.96
+          ]
+        },
+        {
+          "name": "Dark pinto",
+          "source": "",
+          "texture": "Ranch/Art/Textures/horse_coat_diff.jpg",
+          "tint": [
+            0.6,
+            0.5,
+            0.44
+          ],
+          "hair": [
+            0.7,
+            0.65,
+            0.6
+          ]
+        },
+        {
+          "name": "Black pinto",
+          "source": "horse_coat_piebald.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_piebald.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.45,
+            0.45,
+            0.45
+          ]
+        }
+      ],
+      "rack": false
+    },
+    {
+      "name": "Andalusian",
+      "about": "Andalusian: proud Spanish horse with an arched neck and a long mane; a natural at dressage.",
+      "model": "PaintHorse",
+      "price": 3000,
+      "size": 1.02,
+      "legLength": 1.0,
+      "wide": 1.06,
+      "deep": 1.08,
+      "neck": 1.12,
+      "legs": 1.04,
+      "edits": [
+        {
+          "bone": "neck_base",
+          "pitch": -9,
+          "scale": 1.0
+        },
+        {
+          "bone": "head",
+          "pitch": 8,
+          "scale": 1.0
+        },
+        {
+          "bone": "BN_Hair_0",
+          "pitch": 0.0,
+          "scale": 1.75
+        }
+      ],
+      "coats": [
+        {
+          "name": "Dapple gray",
+          "source": "horse_coat_palomino.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_dapplegray.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.92,
+            0.92,
+            0.92
+          ]
+        },
+        {
+          "name": "Bay",
+          "source": "horse_coat_bay.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.3,
+            0.28,
+            0.27
+          ]
+        }
+      ],
+      "rack": false
+    },
+    {
+      "name": "Haflinger",
+      "about": "Haflinger: small golden mountain horse with a pale mane; strong, willing and sure-footed.",
+      "model": "PaintHorse",
+      "price": 1400,
+      "size": 0.94,
+      "legLength": 0.96,
+      "wide": 1.14,
+      "deep": 1.16,
+      "neck": 1.12,
+      "legs": 1.1,
+      "edits": [
+        {
+          "bone": "BN_Hair_0",
+          "pitch": 0.0,
+          "scale": 1.57
+        },
+        {
+          "bone": "neck_base",
+          "pitch": -8,
+          "scale": 1.0
+        },
+        {
+          "bone": "head",
+          "pitch": 6,
+          "scale": 1.0
+        }
+      ],
+      "coats": [
+        {
+          "name": "Chestnut",
+          "source": "horse_coat_chestnut.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_chestnut.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            1.0,
+            0.93,
+            0.78
+          ]
+        },
+        {
+          "name": "Golden",
+          "source": "horse_coat_palomino.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_palomino.jpg",
+          "tint": [
+            1.0,
+            0.84,
+            0.7
+          ],
+          "hair": [
+            0.99,
+            0.98,
+            0.96
+          ]
+        }
+      ],
+      "rack": false
+    },
+    {
+      "name": "Gypsy Vanner",
+      "about": "Gypsy Vanner: heavy little cob with a flowing mane and patches of color; gentle and unshakable.",
+      "model": "PaintHorse",
+      "price": 3400,
+      "size": 0.97,
+      "legLength": 0.95,
+      "wide": 1.2,
+      "deep": 1.2,
+      "neck": 1.2,
+      "legs": 1.25,
+      "edits": [
+        {
+          "bone": "neck_base",
+          "pitch": -8,
+          "scale": 1.0
+        },
+        {
+          "bone": "BN_Hair_0",
+          "pitch": 0.0,
+          "scale": 2.02
+        },
+        {
+          "bone": "head",
+          "pitch": 6,
+          "scale": 1.0
+        }
+      ],
+      "coats": [
+        {
+          "name": "Pinto",
+          "source": "",
+          "texture": "Ranch/Art/Textures/horse_coat_diff.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.99,
+            0.98,
+            0.96
+          ]
+        },
+        {
+          "name": "Black pinto",
+          "source": "horse_coat_piebald.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_piebald.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.85,
+            0.84,
+            0.82
+          ]
+        }
+      ],
+      "rack": false,
+      "feather": 1.0
+    },
+    {
+      "name": "Percheron",
+      "about": "Percheron: big French draft horse, gray or black; calm, powerful and light on its feet for its size.",
+      "model": "PaintHorse",
+      "price": 2300,
+      "size": 1.14,
+      "legLength": 0.98,
+      "wide": 1.25,
+      "deep": 1.25,
+      "neck": 1.22,
+      "legs": 1.2,
+      "edits": [
+        {
+          "bone": "neck_base",
+          "pitch": -10,
+          "scale": 1.0
+        },
+        {
+          "bone": "head",
+          "pitch": 8,
+          "scale": 1.0
+        },
+        {
+          "bone": "BN_Hair_0",
+          "pitch": 0.0,
+          "scale": 1.57
+        }
+      ],
+      "coats": [
+        {
+          "name": "Dapple gray",
+          "source": "horse_coat_palomino.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_dapplegray.jpg",
+          "tint": [
+            0.95,
+            0.95,
+            0.97
+          ],
+          "hair": [
+            0.55,
+            0.55,
+            0.58
+          ]
+        },
+        {
+          "name": "Black",
+          "source": "horse_coat_black.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_black.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.22,
+            0.22,
+            0.22
+          ]
+        }
+      ],
+      "rack": false
+    },
+    {
+      "name": "Knabstrupper",
+      "about": "Knabstrupper: rare Danish horse, white with dark leopard spots; clever, athletic and eye-catching.",
+      "model": "PaintHorse",
+      "price": 3600,
+      "size": 1.0,
+      "legLength": 1.02,
+      "wide": 1.02,
+      "deep": 1.02,
+      "neck": 1.02,
+      "legs": 1.0,
+      "edits": [
+        {
+          "bone": "neck_base",
+          "pitch": -10,
+          "scale": 1.0
+        },
+        {
+          "bone": "head",
+          "pitch": 8,
+          "scale": 1.0
+        },
+        {
+          "bone": "BN_Hair_0",
+          "pitch": 0.0,
+          "scale": 1.48
+        }
+      ],
+      "coats": [
+        {
+          "name": "Leopard",
+          "source": "horse_coat_palomino.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_knabstrupper_leopard.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.85,
+            0.83,
+            0.8
+          ]
+        }
+      ],
+      "rack": false
+    },
+    {
+      "name": "Shire",
+      "about": "Shire: the tallest draft horse, black with white stockings and heavy feathered legs; gentle and strong.",
+      "model": "PaintHorse",
+      "price": 4200,
+      "size": 1.2,
+      "legLength": 0.98,
+      "wide": 1.28,
+      "deep": 1.28,
+      "neck": 1.18,
+      "legs": 1.22,
+      "edits": [
+        {
+          "bone": "neck_base",
+          "pitch": -8,
+          "scale": 1.0
+        },
+        {
+          "bone": "head",
+          "pitch": 6,
+          "scale": 1.0
+        },
+        {
+          "bone": "BN_Hair_0",
+          "pitch": 0.0,
+          "scale": 1.48
+        }
+      ],
+      "coats": [
+        {
+          "name": "Black",
+          "source": "horse_coat_black.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_shire_black.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.22,
+            0.2,
+            0.19
+          ],
+          "mark": {
+            "legs": [
+              0.4,
+              0.4,
+              0.46,
+              0.46
+            ],
+            "face": {
+              "kind": "blaze",
+              "width": 0.05
+            }
+          }
+        },
+        {
+          "name": "Bay",
+          "source": "horse_coat_bay.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_shire_bay.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.22,
+            0.2,
+            0.19
+          ],
+          "mark": {
+            "legs": [
+              0.38,
+              0.38,
+              0.44,
+              0.44
+            ],
+            "face": {
+              "kind": "blaze",
+              "width": 0.05
+            }
+          }
+        }
+      ],
+      "rack": false,
+      "feather": 1.0
+    },
+    {
+      "name": "Belgian Draft",
+      "about": "Belgian Draft: broad sorrel draft horse with a flaxen mane; massive, calm and hard working.",
+      "model": "PaintHorse",
+      "price": 3800,
+      "size": 1.15,
+      "legLength": 0.95,
+      "wide": 1.32,
+      "deep": 1.3,
+      "neck": 1.2,
+      "legs": 1.2,
+      "edits": [
+        {
+          "bone": "neck_base",
+          "pitch": -6,
+          "scale": 1.0
+        },
+        {
+          "bone": "head",
+          "pitch": 4,
+          "scale": 1.0
+        },
+        {
+          "bone": "BN_Hair_0",
+          "pitch": 0.0,
+          "scale": 1.15
+        }
+      ],
+      "coats": [
+        {
+          "name": "Sorrel",
+          "source": "horse_coat_chestnut.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_belgiandraft_sorrel.jpg",
+          "tint": [
+            1.12,
+            0.96,
+            0.8
+          ],
+          "hair": [
+            0.99,
+            0.93,
+            0.8
+          ],
+          "mark": {
+            "face": {
+              "kind": "blaze",
+              "width": 0.05
+            }
+          }
+        }
+      ],
+      "rack": false,
+      "feather": 0.35
+    },
+    {
+      "name": "Suffolk Punch",
+      "about": "Suffolk Punch: rare English draft horse, always chestnut, round and short-legged.",
+      "model": "PaintHorse",
+      "price": 3400,
+      "size": 1.08,
+      "legLength": 0.92,
+      "wide": 1.3,
+      "deep": 1.3,
+      "neck": 1.18,
+      "legs": 1.18,
+      "edits": [
+        {
+          "bone": "neck_base",
+          "pitch": -6,
+          "scale": 1.0
+        },
+        {
+          "bone": "head",
+          "pitch": 4,
+          "scale": 1.0
+        },
+        {
+          "bone": "BN_Hair_0",
+          "pitch": 0.0,
+          "scale": 1.15
+        }
+      ],
+      "coats": [
+        {
+          "name": "Chestnut",
+          "source": "",
+          "texture": "Ranch/Art/Textures/horse_coat_chestnut.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.62,
+            0.36,
+            0.22
+          ]
+        }
+      ],
+      "rack": false
+    },
+    {
+      "name": "Fjord",
+      "about": "Fjord: hardy Norwegian dun with a short upright mane; calm, strong and sure-footed.",
+      "model": "PaintHorse",
+      "price": 2600,
+      "size": 0.9,
+      "legLength": 0.92,
+      "wide": 1.18,
+      "deep": 1.18,
+      "neck": 1.15,
+      "legs": 1.1,
+      "edits": [
+        {
+          "bone": "neck_base",
+          "pitch": -6,
+          "scale": 1.0
+        },
+        {
+          "bone": "head",
+          "pitch": 4,
+          "scale": 1.0
+        },
+        {
+          "bone": "BN_Hair_0",
+          "pitch": 0.0,
+          "scale": 0.6
+        }
+      ],
+      "coats": [
+        {
+          "name": "Dun",
+          "source": "",
+          "texture": "Ranch/Art/Textures/horse_coat_buckskin.jpg",
+          "tint": [
+            0.96,
+            0.86,
+            0.74
+          ],
+          "hair": [
+            0.92,
+            0.88,
+            0.8
+          ]
+        }
+      ],
+      "rack": false
+    },
+    {
+      "name": "Icelandic",
+      "about": "Icelandic horse: small, shaggy and tough, with a thick mane and a smooth fifth gait, the tolt.",
+      "model": "PaintHorse",
+      "price": 2800,
+      "size": 0.82,
+      "legLength": 0.88,
+      "wide": 1.15,
+      "deep": 1.16,
+      "neck": 1.1,
+      "legs": 1.1,
+      "edits": [
+        {
+          "bone": "neck_base",
+          "pitch": -6,
+          "scale": 1.0
+        },
+        {
+          "bone": "head",
+          "pitch": 5,
+          "scale": 1.0
+        },
+        {
+          "bone": "BN_Hair_0",
+          "pitch": 0.0,
+          "scale": 2.02
+        }
+      ],
+      "coats": [
+        {
+          "name": "Chestnut",
+          "source": "",
+          "texture": "Ranch/Art/Textures/horse_coat_chestnut.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.99,
+            0.93,
+            0.8
+          ]
+        },
+        {
+          "name": "Black",
+          "source": "",
+          "texture": "Ranch/Art/Textures/horse_coat_black.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.22,
+            0.2,
+            0.19
+          ]
+        },
+        {
+          "name": "Gray",
+          "source": "",
+          "texture": "Breeds/Art/Textures/horse_coat_gray.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.99,
+            0.98,
+            0.96
+          ]
+        }
+      ],
+      "rack": true
+    },
+    {
+      "name": "Tennessee Walking Horse",
+      "about": "Tennessee Walking Horse: tall, gentle gaited horse famous for its smooth running walk.",
+      "model": "PaintHorse",
+      "price": 2400,
+      "size": 1.04,
+      "legLength": 1.06,
+      "wide": 1.0,
+      "deep": 1.02,
+      "neck": 0.98,
+      "legs": 0.98,
+      "edits": [
+        {
+          "bone": "neck_base",
+          "pitch": -10,
+          "scale": 1.0
+        },
+        {
+          "bone": "head",
+          "pitch": 8,
+          "scale": 1.0
+        },
+        {
+          "bone": "BN_Hair_0",
+          "pitch": 0.0,
+          "scale": 1.57
+        }
+      ],
+      "coats": [
+        {
+          "name": "Black",
+          "source": "horse_coat_black.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_tennesseewalkinghorse_black.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.22,
+            0.2,
+            0.19
+          ],
+          "mark": {
+            "legs": [
+              0,
+              0,
+              0.16,
+              0.16
+            ],
+            "face": {
+              "kind": "star",
+              "width": 0.035
+            }
+          }
+        },
+        {
+          "name": "Chestnut",
+          "source": "",
+          "texture": "Ranch/Art/Textures/horse_coat_chestnut.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.99,
+            0.93,
+            0.8
+          ]
+        }
+      ],
+      "rack": true
+    },
+    {
+      "name": "Missouri Fox Trotter",
+      "about": "Missouri Fox Trotter: sure-footed gaited trail horse with a smooth fox-trot gait.",
+      "model": "PaintHorse",
+      "price": 2200,
+      "size": 1.0,
+      "legLength": 1.02,
+      "wide": 1.04,
+      "deep": 1.04,
+      "neck": 1.02,
+      "legs": 1.0,
+      "edits": [
+        {
+          "bone": "neck_base",
+          "pitch": -8,
+          "scale": 1.0
+        },
+        {
+          "bone": "head",
+          "pitch": 6,
+          "scale": 1.0
+        },
+        {
+          "bone": "BN_Hair_0",
+          "pitch": 0.0,
+          "scale": 1.4
+        }
+      ],
+      "coats": [
+        {
+          "name": "Sorrel",
+          "source": "",
+          "texture": "Ranch/Art/Textures/horse_coat_chestnut.jpg",
+          "tint": [
+            1.08,
+            0.95,
+            0.82
+          ],
+          "hair": [
+            0.99,
+            0.93,
+            0.8
+          ]
+        },
+        {
+          "name": "Palomino",
+          "source": "",
+          "texture": "Ranch/Art/Textures/horse_coat_palomino.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.99,
+            0.98,
+            0.96
+          ]
+        }
+      ],
+      "rack": true
+    },
+    {
+      "name": "Hanoverian",
+      "about": "Hanoverian: tall German warmblood bred for dressage and show jumping.",
+      "model": "PaintHorse",
+      "price": 4600,
+      "size": 1.1,
+      "legLength": 1.08,
+      "wide": 1.04,
+      "deep": 1.06,
+      "neck": 1.02,
+      "legs": 1.0,
+      "edits": [
+        {
+          "bone": "neck_base",
+          "pitch": -10,
+          "scale": 1.0
+        },
+        {
+          "bone": "head",
+          "pitch": 8,
+          "scale": 1.0
+        },
+        {
+          "bone": "BN_Hair_0",
+          "pitch": 0.0,
+          "scale": 0.9
+        }
+      ],
+      "coats": [
+        {
+          "name": "Bay",
+          "source": "horse_coat_bay.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_hanoverian_bay.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.22,
+            0.2,
+            0.19
+          ],
+          "mark": {
+            "legs": [
+              0,
+              0,
+              0.14,
+              0.14
+            ],
+            "face": {
+              "kind": "star",
+              "width": 0.035
+            }
+          }
+        },
+        {
+          "name": "Chestnut",
+          "source": "",
+          "texture": "Ranch/Art/Textures/horse_coat_chestnut.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.62,
+            0.36,
+            0.22
+          ]
+        }
+      ],
+      "rack": false
+    },
+    {
+      "name": "Dutch Warmblood",
+      "about": "Dutch Warmblood: powerful sport horse, a top choice for jumping and dressage.",
+      "model": "PaintHorse",
+      "price": 4800,
+      "size": 1.1,
+      "legLength": 1.08,
+      "wide": 1.05,
+      "deep": 1.06,
+      "neck": 1.02,
+      "legs": 1.0,
+      "edits": [
+        {
+          "bone": "neck_base",
+          "pitch": -10,
+          "scale": 1.0
+        },
+        {
+          "bone": "head",
+          "pitch": 8,
+          "scale": 1.0
+        },
+        {
+          "bone": "BN_Hair_0",
+          "pitch": 0.0,
+          "scale": 0.9
+        }
+      ],
+      "coats": [
+        {
+          "name": "Bay",
+          "source": "horse_coat_bay.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_dutchwarmblood_bay.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.22,
+            0.2,
+            0.19
+          ],
+          "mark": {
+            "face": {
+              "kind": "blaze",
+              "width": 0.03
+            }
+          }
+        },
+        {
+          "name": "Black",
+          "source": "",
+          "texture": "Ranch/Art/Textures/horse_coat_black.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.22,
+            0.2,
+            0.19
+          ]
+        }
+      ],
+      "rack": false
+    },
+    {
+      "name": "Lipizzaner",
+      "about": "Lipizzaner: noble white horse of the classical riding schools; born dark, turning white with age.",
+      "model": "PaintHorse",
+      "price": 5200,
+      "size": 1.0,
+      "legLength": 0.98,
+      "wide": 1.1,
+      "deep": 1.1,
+      "neck": 1.1,
+      "legs": 1.05,
+      "edits": [
+        {
+          "bone": "neck_base",
+          "pitch": -12,
+          "scale": 1.0
+        },
+        {
+          "bone": "head",
+          "pitch": 9,
+          "scale": 1.0
+        },
+        {
+          "bone": "BN_Hair_0",
+          "pitch": 0.0,
+          "scale": 1.66
+        }
+      ],
+      "coats": [
+        {
+          "name": "Gray",
+          "source": "",
+          "texture": "Breeds/Art/Textures/horse_coat_gray.jpg",
+          "tint": [
+            1.06,
+            1.06,
+            1.06
+          ],
+          "hair": [
+            0.99,
+            0.98,
+            0.96
+          ]
+        }
+      ],
+      "rack": false
+    },
+    {
+      "name": "Paso Fino",
+      "about": "Paso Fino: small, fiery gaited horse with a very smooth, quick four-beat step.",
+      "model": "PaintHorse",
+      "price": 2600,
+      "size": 0.88,
+      "legLength": 0.94,
+      "wide": 1.04,
+      "deep": 1.05,
+      "neck": 1.04,
+      "legs": 1.0,
+      "edits": [
+        {
+          "bone": "neck_base",
+          "pitch": -10,
+          "scale": 1.0
+        },
+        {
+          "bone": "head",
+          "pitch": 8,
+          "scale": 1.0
+        },
+        {
+          "bone": "BN_Hair_0",
+          "pitch": 0.0,
+          "scale": 1.84
+        }
+      ],
+      "coats": [
+        {
+          "name": "Bay",
+          "source": "",
+          "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.22,
+            0.2,
+            0.19
+          ]
+        },
+        {
+          "name": "Chestnut",
+          "source": "",
+          "texture": "Ranch/Art/Textures/horse_coat_chestnut.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.62,
+            0.36,
+            0.22
+          ]
+        }
+      ],
+      "rack": true
+    },
+    {
+      "name": "Connemara",
+      "about": "Connemara pony: tall Irish pony, athletic and a great jumper.",
+      "model": "PaintHorse",
+      "price": 1800,
+      "size": 0.88,
+      "legLength": 0.94,
+      "wide": 1.08,
+      "deep": 1.08,
+      "neck": 1.06,
+      "legs": 1.04,
+      "edits": [
+        {
+          "bone": "neck_base",
+          "pitch": -8,
+          "scale": 1.0
+        },
+        {
+          "bone": "head",
+          "pitch": 6,
+          "scale": 1.0
+        },
+        {
+          "bone": "BN_Hair_0",
+          "pitch": 0.0,
+          "scale": 1.4
+        }
+      ],
+      "coats": [
+        {
+          "name": "Gray",
+          "source": "",
+          "texture": "Breeds/Art/Textures/horse_coat_gray.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.99,
+            0.98,
+            0.96
+          ]
+        },
+        {
+          "name": "Dun",
+          "source": "",
+          "texture": "Ranch/Art/Textures/horse_coat_buckskin.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.22,
+            0.2,
+            0.19
+          ]
+        }
+      ],
+      "rack": false
+    },
+    {
+      "name": "Welsh pony",
+      "about": "Welsh pony: pretty, spirited pony with a dished face; a favorite for young riders.",
+      "model": "PaintHorse",
+      "price": 1200,
+      "size": 0.74,
+      "legLength": 0.85,
+      "wide": 1.12,
+      "deep": 1.14,
+      "neck": 1.1,
+      "legs": 1.08,
+      "edits": [
+        {
+          "bone": "neck_base",
+          "pitch": -8,
+          "scale": 1.0
+        },
+        {
+          "bone": "head",
+          "pitch": 6,
+          "scale": 1.0
+        },
+        {
+          "bone": "BN_Hair_0",
+          "pitch": 0.0,
+          "scale": 1.57
+        }
+      ],
+      "coats": [
+        {
+          "name": "Chestnut",
+          "source": "horse_coat_chestnut.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_welshpony_chestnut.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.99,
+            0.93,
+            0.8
+          ],
+          "mark": {
+            "face": {
+              "kind": "blaze",
+              "width": 0.03
+            },
+            "legs": [
+              0,
+              0,
+              0.14,
+              0
+            ]
+          }
+        },
+        {
+          "name": "Gray",
+          "source": "",
+          "texture": "Breeds/Art/Textures/horse_coat_gray.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.99,
+            0.98,
+            0.96
+          ]
+        }
+      ],
+      "rack": false
+    },
+    {
+      "name": "Falabella",
+      "about": "Falabella: one of the smallest horses in the world, a true miniature horse.",
+      "model": "PaintHorse",
+      "price": 1600,
+      "size": 0.48,
+      "legLength": 0.78,
+      "wide": 1.15,
+      "deep": 1.2,
+      "neck": 1.2,
+      "legs": 1.15,
+      "edits": [
+        {
+          "bone": "neck_base",
+          "pitch": -4,
+          "scale": 1.0
+        },
+        {
+          "bone": "head",
+          "pitch": 4,
+          "scale": 1.0
+        },
+        {
+          "bone": "BN_Hair_0",
+          "pitch": 0.0,
+          "scale": 1.66
+        },
+        {
+          "bone": "head",
+          "pitch": 0.0,
+          "scale": 1.12
+        }
+      ],
+      "coats": [
+        {
+          "name": "Pinto",
+          "source": "",
+          "texture": "Ranch/Art/Textures/horse_coat_diff.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.99,
+            0.98,
+            0.96
+          ]
+        },
+        {
+          "name": "Bay",
+          "source": "",
+          "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.22,
+            0.2,
+            0.19
+          ]
+        }
+      ],
+      "rack": false
+    },
+    {
+      "name": "Rocky Mountain Horse",
+      "about": "Rocky Mountain Horse: gaited trail horse, chocolate brown with a flaxen mane.",
+      "model": "PaintHorse",
+      "price": 2400,
+      "size": 0.98,
+      "legLength": 1.0,
+      "wide": 1.04,
+      "deep": 1.04,
+      "neck": 1.02,
+      "legs": 1.0,
+      "edits": [
+        {
+          "bone": "neck_base",
+          "pitch": -8,
+          "scale": 1.0
+        },
+        {
+          "bone": "head",
+          "pitch": 6,
+          "scale": 1.0
+        },
+        {
+          "bone": "BN_Hair_0",
+          "pitch": 0.0,
+          "scale": 1.57
+        }
+      ],
+      "coats": [
+        {
+          "name": "Chocolate",
+          "source": "",
+          "texture": "Ranch/Art/Textures/horse_coat_chestnut.jpg",
+          "tint": [
+            0.5,
+            0.36,
+            0.3
+          ],
+          "hair": [
+            0.99,
+            0.93,
+            0.8
+          ]
+        }
+      ],
+      "rack": true
+    },
+    {
+      "name": "Standardbred",
+      "about": "Standardbred: steady harness racer, fast at the trot and a calm riding horse.",
+      "model": "PaintHorse",
+      "price": 1800,
+      "size": 1.02,
+      "legLength": 1.02,
+      "wide": 1.04,
+      "deep": 1.05,
+      "neck": 1.0,
+      "legs": 1.0,
+      "edits": [
+        {
+          "bone": "neck_base",
+          "pitch": -6,
+          "scale": 1.0
+        },
+        {
+          "bone": "head",
+          "pitch": 4,
+          "scale": 1.0
+        },
+        {
+          "bone": "BN_Hair_0",
+          "pitch": 0.0,
+          "scale": 1.0
+        }
+      ],
+      "coats": [
+        {
+          "name": "Bay",
+          "source": "",
+          "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.22,
+            0.2,
+            0.19
+          ]
+        },
+        {
+          "name": "Brown",
+          "source": "",
+          "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
+          "tint": [
+            0.62,
+            0.58,
+            0.56
+          ],
+          "hair": [
+            0.22,
+            0.2,
+            0.19
+          ]
+        }
+      ],
+      "rack": false
     }
-   ],
-   "rack": false
-  },
-  {
-   "name": "Morgan",
-   "about": "Morgan: compact and strong, with a proud arched neck. An all-round American breed.",
-   "model": "PaintHorse",
-   "price": 1800,
-   "size": 0.92,
-   "legLength": 0.95,
-   "wide": 1.2,
-   "deep": 1.2,
-   "neck": 1.2,
-   "legs": 1.08,
-   "edits": [
+  ],
+  "rigs": [
     {
-     "bone": "neck_base",
-     "pitch": -9,
-     "scale": 1.0
-    },
-    {
-     "bone": "head",
-     "pitch": 8,
-     "scale": 1.0
-    },
-    {
-     "bone": "tail",
-     "pitch": 8.0,
-     "scale": 1.0
-    },
-    {
-     "bone": "BN_Hair_0",
-     "pitch": 0.0,
-     "scale": 1.5
-    }
-   ],
-   "coats": [
-    {
-     "name": "Bay",
-     "source": "horse_coat_bay.jpg",
-     "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
-     "tint": [
-      1,
-      1,
-      1
-     ],
-     "hair": [
-      0.3,
-      0.28,
-      0.27
-     ]
-    },
-    {
-     "name": "Black",
-     "source": "horse_coat_black.jpg",
-     "texture": "Breeds/Art/Textures/horse_coat_morgan_paint_black.jpg",
-     "tint": [
-      1,
-      1,
-      1
-     ],
-     "hair": [
-      0.22,
-      0.22,
-      0.22
-     ],
-     "mark": {
-      "face": {
-       "kind": "star",
-       "width": 0.03
-      }
-     }
-    },
-    {
-     "name": "Chestnut",
-     "source": "horse_coat_chestnut.jpg",
-     "texture": "Breeds/Art/Textures/horse_coat_morgan_paint_chestnut.jpg",
-     "tint": [
-      1,
-      1,
-      1
-     ],
-     "hair": [
-      0.85,
-      0.6,
-      0.45
-     ],
-     "mark": {
+      "model": "AkhalTekeHorse",
+      "roles": [
+        {
+          "role": "neck_base",
+          "bone": "DEF-neck_01"
+        },
+        {
+          "role": "neck_mid",
+          "bone": "DEF-neck_03"
+        },
+        {
+          "role": "head",
+          "bone": "DEF-head_46"
+        },
+        {
+          "role": "tail",
+          "bone": "DEF-tail_01"
+        },
+        {
+          "role": "tail_hair",
+          "bone": "DEF-tail_hair_01"
+        },
+        {
+          "role": "fore",
+          "bone": "DEF-radius"
+        },
+        {
+          "role": "hind",
+          "bone": "DEF-tibia"
+        }
+      ],
+      "body": [
+        "spine",
+        "pelvis",
+        "belly",
+        "girth",
+        "pectoral"
+      ],
+      "neck": [
+        "neck_"
+      ],
       "legs": [
-       0,
-       0,
-       0.18,
-       0.18
+        "humerus",
+        "radius",
+        "metacarpus",
+        "fore_pastern",
+        "femur",
+        "tibia",
+        "metatarsus",
+        "hind_pastern",
+        "elbow_helper"
       ]
-     }
-    }
-   ],
-   "rack": false
-  },
-  {
-   "name": "Friesian",
-   "about": "Friesian: black, powerful and showy, with a long thick mane.",
-   "model": "PaintHorse",
-   "price": 3200,
-   "size": 1.06,
-   "legLength": 1.02,
-   "wide": 1.12,
-   "deep": 1.12,
-   "neck": 1.14,
-   "legs": 1.08,
-   "edits": [
-    {
-     "bone": "neck_base",
-     "pitch": -10,
-     "scale": 1.0
     },
     {
-     "bone": "head",
-     "pitch": 8,
-     "scale": 1.0
-    },
-    {
-     "bone": "BN_Hair_0",
-     "pitch": 0.0,
-     "scale": 1.55
-    },
-    {
-     "bone": "BN_Hair_1",
-     "pitch": 0.0,
-     "scale": 1.0
-    }
-   ],
-   "coats": [
-    {
-     "name": "Black",
-     "source": "horse_coat_black.jpg",
-     "texture": "Ranch/Art/Textures/horse_coat_black.jpg",
-     "tint": [
-      1,
-      1,
-      1
-     ],
-     "hair": [
-      0.2,
-      0.2,
-      0.2
-     ]
-    }
-   ],
-   "rack": false,
-   "feather": 0.55
-  },
-  {
-   "name": "Clydesdale",
-   "about": "Clydesdale: a big, gentle draft horse with a wide blaze and white legs.",
-   "model": "PaintHorse",
-   "price": 2200,
-   "size": 1.16,
-   "legLength": 0.97,
-   "wide": 1.25,
-   "deep": 1.25,
-   "neck": 1.25,
-   "legs": 1.25,
-   "edits": [
-    {
-     "bone": "neck_base",
-     "pitch": -10,
-     "scale": 1.0
-    },
-    {
-     "bone": "BN_Hair_0",
-     "pitch": 0.0,
-     "scale": 1.3
-    },
-    {
-     "bone": "head",
-     "pitch": 8,
-     "scale": 1.0
-    }
-   ],
-   "coats": [
-    {
-     "name": "Bay",
-     "source": "horse_coat_bay.jpg",
-     "texture": "Breeds/Art/Textures/horse_coat_clydesdale_bay.jpg",
-     "tint": [
-      1,
-      1,
-      1
-     ],
-     "hair": [
-      0.3,
-      0.28,
-      0.27
-     ],
-     "mark": {
-      "legs": [
-       0.4,
-       0.4,
-       0.46,
-       0.46
+      "model": "PaintHorse",
+      "roles": [
+        {
+          "role": "neck_base",
+          "bone": "BN_Neck_00"
+        },
+        {
+          "role": "neck_mid",
+          "bone": "BN_Neck_02"
+        },
+        {
+          "role": "head",
+          "bone": "BN_Head_00"
+        },
+        {
+          "role": "tail",
+          "bone": "BN_Tail_00"
+        },
+        {
+          "role": "tail_hair",
+          "bone": "BN_Tail_02"
+        },
+        {
+          "role": "fore",
+          "bone": "orearm"
+        },
+        {
+          "role": "hind",
+          "bone": "Calf"
+        }
       ],
-      "face": {
-       "kind": "blaze",
-       "width": 0.06
-      }
-     }
-    },
-    {
-     "name": "Black",
-     "source": "horse_coat_black.jpg",
-     "texture": "Breeds/Art/Textures/horse_coat_clydesdale_black.jpg",
-     "tint": [
-      1,
-      1,
-      1
-     ],
-     "hair": [
-      0.22,
-      0.22,
-      0.22
-     ],
-     "mark": {
-      "legs": [
-       0.38,
-       0.38,
-       0.44,
-       0.44
+      "body": [
+        "Spine",
+        "Pelvis",
+        "Stomach",
+        "Clavicle"
       ],
-      "face": {
-       "kind": "blaze",
-       "width": 0.055
-      }
-     }
-    }
-   ],
-   "rack": false,
-   "feather": 1.0
-  },
-  {
-   "name": "Quarter Horse",
-   "about": "American Quarter Horse: muscular and quick over short distances; the classic ranch horse.",
-   "model": "PaintHorse",
-   "price": 1500,
-   "size": 1.0,
-   "legLength": 1.0,
-   "wide": 1.08,
-   "deep": 1.08,
-   "neck": 1.06,
-   "legs": 1.04,
-   "edits": [
-    {
-     "bone": "neck_base",
-     "pitch": -5,
-     "scale": 1.0
-    },
-    {
-     "bone": "head",
-     "pitch": 4,
-     "scale": 1.0
-    },
-    {
-     "bone": "BN_Hair_0",
-     "pitch": 0.0,
-     "scale": 1.15
-    }
-   ],
-   "coats": [
-    {
-     "name": "Sorrel",
-     "source": "horse_coat_chestnut.jpg",
-     "texture": "Breeds/Art/Textures/horse_coat_quarterhorse_sorrel.jpg",
-     "tint": [
-      1,
-      1,
-      1
-     ],
-     "hair": [
-      0.85,
-      0.6,
-      0.45
-     ],
-     "mark": {
-      "face": {
-       "kind": "blaze",
-       "width": 0.03
-      },
+      "neck": [
+        "Neck"
+      ],
       "legs": [
-       0,
-       0,
-       0.15,
-       0
+        "UpperArm",
+        "orearm",
+        "Hand",
+        "Thing",
+        "Calf",
+        "HorseLink",
+        "Foot"
+      ],
+      "feather": [
+        "orearm",
+        "Hand",
+        "Toe",
+        "HorseLink",
+        "Foot"
       ]
-     }
-    },
-    {
-     "name": "Bay",
-     "source": "horse_coat_bay.jpg",
-     "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
-     "tint": [
-      1,
-      1,
-      1
-     ],
-     "hair": [
-      0.3,
-      0.28,
-      0.27
-     ]
-    },
-    {
-     "name": "Palomino",
-     "source": "horse_coat_palomino.jpg",
-     "texture": "Ranch/Art/Textures/horse_coat_palomino.jpg",
-     "tint": [
-      1,
-      1,
-      1
-     ],
-     "hair": [
-      0.99,
-      0.98,
-      0.96
-     ]
-    },
-    {
-     "name": "Buckskin",
-     "source": "horse_coat_buckskin.jpg",
-     "texture": "Ranch/Art/Textures/horse_coat_buckskin.jpg",
-     "tint": [
-      1,
-      1,
-      1
-     ],
-     "hair": [
-      0.3,
-      0.28,
-      0.27
-     ]
     }
-   ],
-   "rack": false
-  },
-  {
-   "name": "Appaloosa",
-   "about": "Appaloosa: known for its spotted coat, often a white blanket over the hips.",
-   "model": "PaintHorse",
-   "price": 1600,
-   "size": 0.98,
-   "legLength": 1.0,
-   "wide": 1.04,
-   "deep": 1.04,
-   "neck": 1.0,
-   "legs": 1.0,
-   "edits": [
-    {
-     "bone": "neck_base",
-     "pitch": -5,
-     "scale": 1.0
-    },
-    {
-     "bone": "head",
-     "pitch": 4,
-     "scale": 1.0
-    },
-    {
-     "bone": "BN_Hair_0",
-     "pitch": 0.0,
-     "scale": 1.2
-    }
-   ],
-   "coats": [
-    {
-     "name": "Blanket",
-     "source": "horse_coat_chestnut.jpg",
-     "texture": "Breeds/Art/Textures/horse_coat_appaloosa_blanket.jpg",
-     "tint": [
-      1,
-      1,
-      1
-     ],
-     "hair": [
-      0.6,
-      0.45,
-      0.35
-     ],
-     "mark": {
-      "spots": {
-       "kind": "blanket",
-       "reach": 0.6,
-       "count": 220,
-       "radius": 0.04,
-       "color": [
-        92,
-        52,
-        32
-       ],
-       "low": 0.75
-      }
-     }
-    },
-    {
-     "name": "Bay blanket",
-     "source": "horse_coat_bay.jpg",
-     "texture": "Breeds/Art/Textures/horse_coat_appaloosa_bayblanket.jpg",
-     "tint": [
-      1,
-      1,
-      1
-     ],
-     "hair": [
-      0.3,
-      0.28,
-      0.27
-     ],
-     "mark": {
-      "spots": {
-       "kind": "blanket",
-       "reach": 0.5,
-       "count": 200,
-       "radius": 0.038,
-       "color": [
-        70,
-        42,
-        28
-       ],
-       "low": 0.8
-      },
-      "legs": [
-       0,
-       0,
-       0.12,
-       0.12
-      ]
-     }
-    }
-   ],
-   "rack": false
-  },
-  {
-   "name": "Mustang",
-   "about": "Mustang: a free-roaming horse of the American West; sure-footed and tough.",
-   "model": "PaintHorse",
-   "price": 600,
-   "size": 0.94,
-   "legLength": 1.0,
-   "wide": 1.02,
-   "deep": 1.02,
-   "neck": 1.04,
-   "legs": 1.0,
-   "edits": [
-    {
-     "bone": "neck_base",
-     "pitch": -6,
-     "scale": 1.0
-    },
-    {
-     "bone": "head",
-     "pitch": 4,
-     "scale": 1.0
-    },
-    {
-     "bone": "BN_Hair_0",
-     "pitch": 0.0,
-     "scale": 1.4
-    }
-   ],
-   "coats": [
-    {
-     "name": "Dun",
-     "source": "horse_coat_buckskin.jpg",
-     "texture": "Ranch/Art/Textures/horse_coat_buckskin.jpg",
-     "tint": [
-      1,
-      1,
-      1
-     ],
-     "hair": [
-      0.4,
-      0.36,
-      0.33
-     ]
-    },
-    {
-     "name": "Grulla",
-     "source": "horse_coat_buckskin.jpg",
-     "texture": "Ranch/Art/Textures/horse_coat_buckskin.jpg",
-     "tint": [
-      0.62,
-      0.6,
-      0.6
-     ],
-     "hair": [
-      0.3,
-      0.3,
-      0.3
-     ]
-    },
-    {
-     "name": "Bay",
-     "source": "horse_coat_bay.jpg",
-     "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
-     "tint": [
-      1,
-      1,
-      1
-     ],
-     "hair": [
-      0.3,
-      0.28,
-      0.27
-     ]
-    }
-   ],
-   "rack": false
-  },
-  {
-   "name": "Shetland pony",
-   "about": "Shetland pony: small, sturdy and clever, with a thick mane.",
-   "model": "PaintHorse",
-   "price": 900,
-   "size": 0.62,
-   "legLength": 0.8,
-   "wide": 1.22,
-   "deep": 1.25,
-   "neck": 1.2,
-   "legs": 1.15,
-   "edits": [
-    {
-     "bone": "head",
-     "pitch": 0.0,
-     "scale": 1.1
-    },
-    {
-     "bone": "BN_Hair_0",
-     "pitch": 0.0,
-     "scale": 1.3
-    }
-   ],
-   "coats": [
-    {
-     "name": "Chestnut",
-     "source": "horse_coat_chestnut.jpg",
-     "texture": "Breeds/Art/Textures/horse_coat_shetlandpony_chestnut.jpg",
-     "tint": [
-      1,
-      1,
-      1
-     ],
-     "hair": [
-      1.0,
-      0.85,
-      0.7
-     ],
-     "mark": {
-      "face": {
-       "kind": "blaze",
-       "width": 0.03
-      }
-     }
-    },
-    {
-     "name": "Black",
-     "source": "horse_coat_black.jpg",
-     "texture": "Ranch/Art/Textures/horse_coat_black.jpg",
-     "tint": [
-      1,
-      1,
-      1
-     ],
-     "hair": [
-      0.22,
-      0.22,
-      0.22
-     ]
-    },
-    {
-     "name": "Pinto",
-     "source": "",
-     "texture": "Ranch/Art/Textures/horse_coat_diff.jpg",
-     "tint": [
-      1,
-      1,
-      1
-     ],
-     "hair": [
-      0.99,
-      0.98,
-      0.96
-     ]
-    }
-   ],
-   "rack": false,
-   "feather": 0.3
-  },
-  {
-   "name": "Akhal-Teke",
-   "about": "Akhal-Teke: lean desert horse with a metallic sheen; fast, tough and loyal to one rider.",
-   "model": "PaintHorse",
-   "price": 2500,
-   "size": 1.02,
-   "legLength": 1.1,
-   "wide": 1.0,
-   "deep": 1.0,
-   "neck": 1.0,
-   "legs": 1.0,
-   "edits": [
-    {
-     "bone": "neck_base",
-     "pitch": -20,
-     "scale": 1.0
-    },
-    {
-     "bone": "head",
-     "pitch": 10,
-     "scale": 1.0
-    },
-    {
-     "bone": "BN_Hair_0",
-     "pitch": 0.0,
-     "scale": 0.85
-    }
-   ],
-   "coats": [
-    {
-     "name": "Golden palomino",
-     "source": "horse_coat_palomino.jpg",
-     "texture": "Ranch/Art/Textures/horse_coat_palomino.jpg",
-     "tint": [
-      1.06,
-      0.98,
-      0.8
-     ],
-     "hair": [
-      0.9,
-      0.8,
-      0.6
-     ]
-    },
-    {
-     "name": "Buckskin",
-     "source": "horse_coat_buckskin.jpg",
-     "texture": "Ranch/Art/Textures/horse_coat_buckskin.jpg",
-     "tint": [
-      1,
-      1,
-      1
-     ],
-     "hair": [
-      0.3,
-      0.28,
-      0.27
-     ]
-    },
-    {
-     "name": "Black",
-     "source": "horse_coat_black.jpg",
-     "texture": "Ranch/Art/Textures/horse_coat_black.jpg",
-     "tint": [
-      1,
-      1,
-      1
-     ],
-     "hair": [
-      0.22,
-      0.22,
-      0.22
-     ]
-    }
-   ],
-   "rack": false
-  },
-  {
-   "name": "Paint",
-   "about": "Paint: stock horse with bold patches of white; steady, kind and easy to ride.",
-   "model": "PaintHorse",
-   "price": 1200,
-   "size": 1.0,
-   "legLength": 1.0,
-   "wide": 1.0,
-   "deep": 1.0,
-   "neck": 1.0,
-   "legs": 1.0,
-   "edits": [
-    {
-     "bone": "neck_base",
-     "pitch": -5,
-     "scale": 1.0
-    },
-    {
-     "bone": "head",
-     "pitch": 4,
-     "scale": 1.0
-    },
-    {
-     "bone": "BN_Hair_0",
-     "pitch": 0.0,
-     "scale": 1.2
-    }
-   ],
-   "coats": [
-    {
-     "name": "Pinto",
-     "source": "",
-     "texture": "Ranch/Art/Textures/horse_coat_diff.jpg",
-     "tint": [
-      1,
-      1,
-      1
-     ],
-     "hair": [
-      0.99,
-      0.98,
-      0.96
-     ]
-    },
-    {
-     "name": "Dark pinto",
-     "source": "",
-     "texture": "Ranch/Art/Textures/horse_coat_diff.jpg",
-     "tint": [
-      0.6,
-      0.5,
-      0.44
-     ],
-     "hair": [
-      0.7,
-      0.65,
-      0.6
-     ]
-    },
-    {
-     "name": "Black pinto",
-     "source": "horse_coat_piebald.jpg",
-     "texture": "Ranch/Art/Textures/horse_coat_piebald.jpg",
-     "tint": [
-      1,
-      1,
-      1
-     ],
-     "hair": [
-      0.45,
-      0.45,
-      0.45
-     ]
-    }
-   ],
-   "rack": false
-  },
-  {
-   "name": "Andalusian",
-   "about": "Andalusian: proud Spanish horse with an arched neck and a long mane; a natural at dressage.",
-   "model": "PaintHorse",
-   "price": 3000,
-   "size": 1.02,
-   "legLength": 1.0,
-   "wide": 1.06,
-   "deep": 1.08,
-   "neck": 1.12,
-   "legs": 1.04,
-   "edits": [
-    {
-     "bone": "neck_base",
-     "pitch": -9,
-     "scale": 1.0
-    },
-    {
-     "bone": "head",
-     "pitch": 8,
-     "scale": 1.0
-    },
-    {
-     "bone": "BN_Hair_0",
-     "pitch": 0.0,
-     "scale": 1.45
-    }
-   ],
-   "coats": [
-    {
-     "name": "Dapple gray",
-     "source": "horse_coat_palomino.jpg",
-     "texture": "Breeds/Art/Textures/horse_coat_dapplegray.jpg",
-     "tint": [
-      1,
-      1,
-      1
-     ],
-     "hair": [
-      0.92,
-      0.92,
-      0.92
-     ]
-    },
-    {
-     "name": "Bay",
-     "source": "horse_coat_bay.jpg",
-     "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
-     "tint": [
-      1,
-      1,
-      1
-     ],
-     "hair": [
-      0.3,
-      0.28,
-      0.27
-     ]
-    }
-   ],
-   "rack": false
-  },
-  {
-   "name": "Haflinger",
-   "about": "Haflinger: small golden mountain horse with a pale mane; strong, willing and sure-footed.",
-   "model": "PaintHorse",
-   "price": 1400,
-   "size": 0.86,
-   "legLength": 0.94,
-   "wide": 1.14,
-   "deep": 1.16,
-   "neck": 1.12,
-   "legs": 1.1,
-   "edits": [
-    {
-     "bone": "BN_Hair_0",
-     "pitch": 0.0,
-     "scale": 1.35
-    },
-    {
-     "bone": "neck_base",
-     "pitch": -8,
-     "scale": 1.0
-    },
-    {
-     "bone": "head",
-     "pitch": 6,
-     "scale": 1.0
-    }
-   ],
-   "coats": [
-    {
-     "name": "Chestnut",
-     "source": "horse_coat_chestnut.jpg",
-     "texture": "Ranch/Art/Textures/horse_coat_chestnut.jpg",
-     "tint": [
-      1,
-      1,
-      1
-     ],
-     "hair": [
-      1.0,
-      0.93,
-      0.78
-     ]
-    },
-    {
-     "name": "Golden",
-     "source": "horse_coat_palomino.jpg",
-     "texture": "Ranch/Art/Textures/horse_coat_palomino.jpg",
-     "tint": [
-      1.0,
-      0.84,
-      0.7
-     ],
-     "hair": [
-      0.99,
-      0.98,
-      0.96
-     ]
-    }
-   ],
-   "rack": false
-  },
-  {
-   "name": "Gypsy Vanner",
-   "about": "Gypsy Vanner: heavy little cob with a flowing mane and patches of color; gentle and unshakable.",
-   "model": "PaintHorse",
-   "price": 3400,
-   "size": 0.97,
-   "legLength": 0.95,
-   "wide": 1.2,
-   "deep": 1.2,
-   "neck": 1.2,
-   "legs": 1.25,
-   "edits": [
-    {
-     "bone": "neck_base",
-     "pitch": -8,
-     "scale": 1.0
-    },
-    {
-     "bone": "BN_Hair_0",
-     "pitch": 0.0,
-     "scale": 1.6
-    },
-    {
-     "bone": "head",
-     "pitch": 6,
-     "scale": 1.0
-    }
-   ],
-   "coats": [
-    {
-     "name": "Black pinto",
-     "source": "horse_coat_piebald.jpg",
-     "texture": "Ranch/Art/Textures/horse_coat_piebald.jpg",
-     "tint": [
-      1,
-      1,
-      1
-     ],
-     "hair": [
-      0.6,
-      0.6,
-      0.6
-     ]
-    },
-    {
-     "name": "Pinto",
-     "source": "",
-     "texture": "Ranch/Art/Textures/horse_coat_diff.jpg",
-     "tint": [
-      1,
-      1,
-      1
-     ],
-     "hair": [
-      0.99,
-      0.98,
-      0.96
-     ]
-    }
-   ],
-   "rack": false,
-   "feather": 1.0
-  },
-  {
-   "name": "Percheron",
-   "about": "Percheron: big French draft horse, gray or black; calm, powerful and light on its feet for its size.",
-   "model": "PaintHorse",
-   "price": 2300,
-   "size": 1.14,
-   "legLength": 0.98,
-   "wide": 1.25,
-   "deep": 1.25,
-   "neck": 1.22,
-   "legs": 1.2,
-   "edits": [
-    {
-     "bone": "neck_base",
-     "pitch": -10,
-     "scale": 1.0
-    },
-    {
-     "bone": "head",
-     "pitch": 8,
-     "scale": 1.0
-    },
-    {
-     "bone": "BN_Hair_0",
-     "pitch": 0.0,
-     "scale": 1.35
-    }
-   ],
-   "coats": [
-    {
-     "name": "Dapple gray",
-     "source": "horse_coat_palomino.jpg",
-     "texture": "Breeds/Art/Textures/horse_coat_dapplegray.jpg",
-     "tint": [
-      0.95,
-      0.95,
-      0.97
-     ],
-     "hair": [
-      0.55,
-      0.55,
-      0.58
-     ]
-    },
-    {
-     "name": "Black",
-     "source": "horse_coat_black.jpg",
-     "texture": "Ranch/Art/Textures/horse_coat_black.jpg",
-     "tint": [
-      1,
-      1,
-      1
-     ],
-     "hair": [
-      0.22,
-      0.22,
-      0.22
-     ]
-    }
-   ],
-   "rack": false
-  },
-  {
-   "name": "Knabstrupper",
-   "about": "Knabstrupper: rare Danish horse, white with dark leopard spots; clever, athletic and eye-catching.",
-   "model": "PaintHorse",
-   "price": 3600,
-   "size": 1.0,
-   "legLength": 1.02,
-   "wide": 1.02,
-   "deep": 1.02,
-   "neck": 1.02,
-   "legs": 1.0,
-   "edits": [
-    {
-     "bone": "neck_base",
-     "pitch": -10,
-     "scale": 1.0
-    },
-    {
-     "bone": "head",
-     "pitch": 8,
-     "scale": 1.0
-    },
-    {
-     "bone": "BN_Hair_0",
-     "pitch": 0.0,
-     "scale": 1.3
-    }
-   ],
-   "coats": [
-    {
-     "name": "Leopard",
-     "source": "horse_coat_palomino.jpg",
-     "texture": "Breeds/Art/Textures/horse_coat_knabstrupper_leopard.jpg",
-     "tint": [
-      1,
-      1,
-      1
-     ],
-     "hair": [
-      0.85,
-      0.83,
-      0.8
-     ]
-    }
-   ],
-   "rack": false
-  }
- ],
- "rigs": [
-  {
-   "model": "AkhalTekeHorse",
-   "roles": [
-    {
-     "role": "neck_base",
-     "bone": "DEF-neck_01"
-    },
-    {
-     "role": "neck_mid",
-     "bone": "DEF-neck_03"
-    },
-    {
-     "role": "head",
-     "bone": "DEF-head_46"
-    },
-    {
-     "role": "tail",
-     "bone": "DEF-tail_01"
-    },
-    {
-     "role": "tail_hair",
-     "bone": "DEF-tail_hair_01"
-    },
-    {
-     "role": "fore",
-     "bone": "DEF-radius"
-    },
-    {
-     "role": "hind",
-     "bone": "DEF-tibia"
-    }
-   ],
-   "body": [
-    "spine",
-    "pelvis",
-    "belly",
-    "girth",
-    "pectoral"
-   ],
-   "neck": [
-    "neck_"
-   ],
-   "legs": [
-    "humerus",
-    "radius",
-    "metacarpus",
-    "fore_pastern",
-    "femur",
-    "tibia",
-    "metatarsus",
-    "hind_pastern",
-    "elbow_helper"
-   ]
-  },
-  {
-   "model": "PaintHorse",
-   "roles": [
-    {
-     "role": "neck_base",
-     "bone": "BN_Neck_00"
-    },
-    {
-     "role": "neck_mid",
-     "bone": "BN_Neck_02"
-    },
-    {
-     "role": "head",
-     "bone": "BN_Head_00"
-    },
-    {
-     "role": "tail",
-     "bone": "BN_Tail_00"
-    },
-    {
-     "role": "tail_hair",
-     "bone": "BN_Tail_02"
-    },
-    {
-     "role": "fore",
-     "bone": "orearm"
-    },
-    {
-     "role": "hind",
-     "bone": "Calf"
-    }
-   ],
-   "body": [
-    "Spine",
-    "Pelvis",
-    "Stomach",
-    "Clavicle"
-   ],
-   "neck": [
-    "Neck"
-   ],
-   "legs": [
-    "UpperArm",
-    "orearm",
-    "Hand",
-    "Thing",
-    "Calf",
-    "HorseLink",
-    "Foot"
-   ],
-   "feather": [
-    "orearm",
-    "Hand",
-    "Toe",
-    "HorseLink",
-    "Foot"
-   ]
-  }
- ]
+  ]
 }
