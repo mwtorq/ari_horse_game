@@ -37,13 +37,18 @@ namespace Rider.EditorTools
                 }
                 if (pants != null && shaft != null)
                 {
-                    var t = TallBoots.Tuck(pants, pants.sharedMesh, shaft, TallBoots.Key(pants.sharedMesh.name, model == "Rider_M" ? "M" : "F"));
-                    if (t != null)
+                    string tag = model == "Rider_M" ? "M" : "F";
+                    Directory.CreateDirectory(TuckDir);
+                    var english = TallBoots.EnglishShaft(shaft, shaft.sharedMesh, tag, TallBoots.ShaftKey(tag));
+                    foreach (var m in new[] {
+                        TallBoots.Tuck(pants, pants.sharedMesh, shaft, shaft.sharedMesh, TallBoots.Key(pants.sharedMesh.name, tag), 0.01f),
+                        english,
+                        english != null ? TallBoots.Tuck(pants, pants.sharedMesh, shaft, english, TallBoots.Key(pants.sharedMesh.name, tag, true), 0.008f) : null })
                     {
-                        Directory.CreateDirectory(TuckDir);
-                        string tp = $"{TuckDir}/{t.name}.asset";
+                        if (m == null) continue;
+                        string tp = $"{TuckDir}/{m.name}.asset";
                         AssetDatabase.DeleteAsset(tp);
-                        AssetDatabase.CreateAsset(t, tp);
+                        AssetDatabase.CreateAsset(m, tp);
                         made++;
                     }
                 }
