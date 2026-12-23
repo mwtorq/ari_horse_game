@@ -193,7 +193,7 @@ namespace Rider
 
         // ------------------------------------------------------------------ the English shaft
 
-        class Boot { public Vector3 lo, hi; public Vector3[] v; public int[] tris; }
+        class Boot { public Vector3 lo, hi; public Vector2 uv0; public Vector3[] v; public int[] tris; }
         static Dictionary<string, Boot> boots;
 
         static bool LoadBoots()
@@ -206,12 +206,12 @@ namespace Rider
             {
                 using (var r = new System.IO.BinaryReader(new System.IO.MemoryStream(asset.bytes)))
                 {
-                    if (new string(r.ReadChars(4)) != "TBT1") return false;
+                    if (new string(r.ReadChars(4)) != "TBT2") return false;
                     int n = r.ReadInt32();
                     for (int i = 0; i < n; i++)
                     {
                         string tag = new string(r.ReadChars(r.ReadByte()));
-                        var b = new Boot { lo = V(r), hi = V(r) };
+                        var b = new Boot { lo = V(r), hi = V(r), uv0 = new Vector2(r.ReadSingle(), r.ReadSingle()) };
                         b.v = new Vector3[r.ReadInt32()];
                         for (int j = 0; j < b.v.Length; j++) b.v[j] = V(r);
                         b.tris = new int[r.ReadInt32()];
@@ -248,14 +248,26 @@ namespace Rider
             Vector3 t = (ulo + uhi) * 0.5f - s * (clo + chi) * 0.5f;
             var v = new Vector3[b.v.Length];
             for (int i = 0; i < v.Length; i++) v[i] = fromRoot.MultiplyPoint3x4(s * C(b.v[i]) + t);
-            var ww = western.boneWeights; var wuv = western.uv;
+            var ww = western.boneWeights;
             var bw = new BoneWeight[v.Length]; var uv = new Vector2[v.Length];
             for (int i = 0; i < v.Length; i++)
             {
                 int best = 0; float bd = float.MaxValue;
                 for (int j = 0; j < wv.Length; j++) { float d = (wv[j] - v[i]).sqrMagnitude; if (d < bd) { bd = d; best = j; } }
                 if (ww != null && ww.Length == wv.Length) bw[i] = ww[best];
-                if (wuv != null && wuv.Length == wv.Length) uv[i] = wuv[best];
+            }
+            // Texture: the Western shaft's UV islands are cut up, and nearest-point UVs fell across their edges
+            // onto the texture's blank background (blotches in run 51401294253). The English shaft takes a small
+            // patch of plain leather instead (make_tallboots.py picks it), laid around and up the leg.
+            {
+                float vlo = float.MaxValue, vhi = float.MinValue;
+                foreach (var p in b.v) { vlo = Mathf.Min(vlo, p.z); vhi = Mathf.Max(vhi, p.z); }
+                for (int i = 0; i < v.Length; i++)
+                {
+                    float h = (b.v[i].z - vlo) / Mathf.Max(1e-4f, vhi - vlo);
+                    float a = Mathf.Atan2(b.v[i].y, b.v[i].x);
+                    uv[i] = b.uv0 + new Vector2(0.008f * Mathf.Sin(a), 0.016f * (h - 0.5f));
+                }
             }
             var tris = new int[b.tris.Length];
             for (int i = 0; i + 2 < tris.Length; i += 3) { tris[i] = b.tris[i]; tris[i + 1] = b.tris[i + 2]; tris[i + 2] = b.tris[i + 1]; }   // mirrored axes: flip the winding

@@ -9,7 +9,8 @@ two shafts' bounding boxes), copies each point's bone weights and UVs from the n
 and swaps it in for the show tall boots.
 
   <bpy python> -I make_tallboots.py <unity/Assets>
-Format TBT1: tag count; per rider: tag, the Western shaft's bounding box (min, max), vertex count, vertices,
+Format TBT2: tag count; per rider: tag, the Western shaft's bounding box (min, max), a UV inside plain leather
+of the boots texture, vertex count, vertices,
 triangle index count, indices.
 """
 import bpy, sys, os, math, struct
@@ -24,6 +25,25 @@ def world(o):
     M = np.array(o.matrix_world)
     v = np.array([x.co[:] for x in o.data.vertices])
     return v @ M[:3, :3].T + M[:3, 3]
+
+
+def leather_uv(tag, shaft):
+    """A UV point of the Western shaft inside plain leather (no texture edge nearby), for the English shaft."""
+    from PIL import Image
+    im = np.asarray(Image.open(os.path.join(A, 'People', 'Art', 'Textures', f'Rider{tag}_Neutral_Boots_col.jpg')).convert('L'), np.float32)
+    S = im.shape[0]; r = int(0.016 * S)
+    uvl = shaft.data.uv_layers.active.data
+    best, bs = None, 1e9
+    for l in list(shaft.data.loops)[::3]:
+        u, v = uvl[l.index].uv
+        x, y = int(u * S), int((1 - v) * S)
+        if x < r or y < r or x >= S - r or y >= S - r: continue
+        p = im[y - r:y + r, x - r:x + r]
+        if p.max() > 200: continue
+        sc = p.std()
+        if sc < bs: bs, best = sc, (float(u), float(v))
+    print('RESULT', tag, 'leather uv', best, 'std', round(bs, 1))
+    return best
 
 
 def build(tag):
@@ -79,16 +99,16 @@ def build(tag):
             a = base + i * N + t; b = base + i * N + (t + 1) % N
             quad(a, a + nz * N, b + nz * N, b)
     print('RESULT', tag, 'boot', round(Z[0], 3), '-', round(top, 3), 'm,', len(verts), 'points')
-    return sh.min(0), sh.max(0), np.array(verts, np.float32), tris
+    return sh.min(0), sh.max(0), np.array(verts, np.float32), tris, leather_uv(tag, O['Shoes_WesternShaft'])
 
 
 riders = [(t, *build(t)) for t in 'FM']
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 with open(OUT, 'wb') as f:
-    f.write(b'TBT1'); f.write(struct.pack('<i', len(riders)))
-    for tag, lo, hi, v, tris in riders:
+    f.write(b'TBT2'); f.write(struct.pack('<i', len(riders)))
+    for tag, lo, hi, v, tris, uv0 in riders:
         f.write(struct.pack('<B', 1) + tag.encode())
-        f.write(struct.pack('<6f', *lo, *hi))
+        f.write(struct.pack('<6f', *lo, *hi)); f.write(struct.pack('<2f', *uv0))
         f.write(struct.pack('<i', len(v))); f.write(v.astype('<f4').tobytes())
         f.write(struct.pack('<i', len(tris))); f.write(np.array(tris, '<i4').tobytes())
 print('RESULT wrote', OUT, os.path.getsize(OUT))
