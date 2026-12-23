@@ -113,6 +113,8 @@ namespace World.EditorTools
             { "g_leather", new Spec(null, null, C(0.30f, 0.17f, 0.09f), 0.3f) },
             { "g_black", new Spec(null, null, C(0.05f, 0.05f, 0.055f), 0.3f) },
             { "t_hay", new Spec(RanchTex + "hay_diff.jpg", null, C(1.0f, 0.95f, 0.85f), 0.05f) },
+            { "g_soil", new Spec(null, null, C(0.16f, 0.11f, 0.07f), 0.04f) },
+            { "g_leaf", new Spec(null, null, C(0.20f, 0.40f, 0.15f), 0.12f) },
             { "g_ember", new Spec(null, null, C(1.0f, 0.42f, 0.08f), 0.2f, 0f, 2.2f) },
             { "c_dark", new Spec(null, null, C(0.012f, 0.012f, 0.014f), 0f) },
             { "rock_face", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", Color.white, 0.05f) },
