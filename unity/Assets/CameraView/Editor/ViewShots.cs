@@ -190,6 +190,12 @@ namespace CameraView.EditorTools
                     render(cam, Path.Combine(dir, $"view-house-room{r + 1}-after.png"));
                     cam.fieldOfView = fov0;
                 }
+                // Walk test: how much of each room's floor a person fits on (a standing capsule, the old 0.3 m
+                // body and the new 0.2 m indoor one), and how much of it can be reached from the room's middle
+                // without squeezing through a gap the body does not fit.
+                for (int r = 0; r < rooms; r++)
+                    foreach (float radius in new[] { 0.3f, 0.2f })
+                        WalkTest(house, r, radius);
                 HideHorse(horse, false);
             }
 
@@ -202,6 +208,49 @@ namespace CameraView.EditorTools
         }
 
         static Vector3 barnSideFrom, barnSideTo;
+
+        static void WalkTest(RanchHouse house, int room, float radius)
+        {
+            Vector3 a = house.roomMin[room], b = house.roomMax[room];
+            const float cell = 0.25f;
+            int nx = Mathf.Max(1, Mathf.FloorToInt((b.x - a.x) / cell)), nz = Mathf.Max(1, Mathf.FloorToInt((b.z - a.z) / cell));
+            var fits = new bool[nx, nz];
+            int free = 0;
+            for (int i = 0; i < nx; i++)
+                for (int j = 0; j < nz; j++)
+                {
+                    Vector3 p = house.transform.TransformPoint(new Vector3(a.x + (i + 0.5f) * cell, a.y, a.z + (j + 0.5f) * cell));
+                    // Stand on the floor below the cell (the room box starts at floor height).
+                    if (Physics.Raycast(p + Vector3.up * 1.2f, Vector3.down, out RaycastHit floor, 2.5f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) p = floor.point;
+                    bool ok = !Physics.CheckCapsule(p + Vector3.up * (radius + 0.36f), p + Vector3.up * (1.75f - radius), radius, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                    fits[i, j] = ok;
+                    if (ok) free++;
+                }
+            // Reach: flood out from the free cell nearest the middle.
+            int si = -1, sj = -1; float bestD = float.MaxValue;
+            for (int i = 0; i < nx; i++)
+                for (int j = 0; j < nz; j++)
+                    if (fits[i, j]) { float d = (i - nx / 2f) * (i - nx / 2f) + (j - nz / 2f) * (j - nz / 2f); if (d < bestD) { bestD = d; si = i; sj = j; } }
+            int reached = 0;
+            if (si >= 0)
+            {
+                var seen = new bool[nx, nz];
+                var q = new System.Collections.Generic.Queue<(int, int)>();
+                q.Enqueue((si, sj)); seen[si, sj] = true;
+                while (q.Count > 0)
+                {
+                    var (i, j) = q.Dequeue(); reached++;
+                    foreach (var (di, dj) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                    {
+                        int x = i + di, z = j + dj;
+                        if (x < 0 || z < 0 || x >= nx || z >= nz || seen[x, z] || !fits[x, z]) continue;
+                        seen[x, z] = true; q.Enqueue((x, z));
+                    }
+                }
+            }
+            Debug.Log($"[View] house room {room + 1} walk, body {radius:F1} m: fits on {100f * free / (nx * nz):F0}% of the floor, " +
+                      $"reaches {(free > 0 ? 100f * reached / free : 0f):F0}% of that from the middle");
+        }
 
         static void RideTest(string name, RanchHorse horse, RanchPlayer player, Vector3 from, Vector3 to, float rideYaw)
         {

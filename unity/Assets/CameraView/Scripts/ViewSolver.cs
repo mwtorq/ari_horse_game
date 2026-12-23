@@ -101,20 +101,21 @@ namespace CameraView
 
         static readonly RaycastHit[] edgeHits = new RaycastHit[12];
 
-        /// <summary>How many of three short rays from the camera into the edges of its view (ahead-left,
-        /// ahead-right, ahead-up, 2.2 m) hit something solid: a post or a wall corner there fills a side of the
+        /// <summary>How much of five short rays from the camera into its view (two each side, one up, about
+        /// 2 m) hit something solid: a post or a wall corner there fills a side of the
         /// frame even when the rider is in clear view (the barn-wall still, run 51287357111).</summary>
         public static float NearSolid(Vector3 cam, Vector3 ahead, Transform ignoreA, Transform ignoreB)
         {
             Vector3 side = Vector3.Cross(Vector3.up, ahead);
             side = side.sqrMagnitude > 0.001f ? side.normalized : Vector3.right;
             float n = 0f;
-            n += RayHits(cam, (ahead + side * 0.75f).normalized, 2.2f, ignoreA, ignoreB) ? 1f : 0f;
-            n += RayHits(cam, (ahead - side * 0.75f).normalized, 2.2f, ignoreA, ignoreB) ? 1f : 0f;
-            n += RayHits(cam, (ahead + Vector3.up * 0.45f).normalized, 2.2f, ignoreA, ignoreB) ? 1f : 0f;
-            // Wider, toward the frame's side edges (the barn corner post sat there in run 51341382948).
-            n += RayHits(cam, (ahead + side * 1.5f).normalized, 1.8f, ignoreA, ignoreB) ? 0.7f : 0f;
-            n += RayHits(cam, (ahead - side * 1.5f).normalized, 1.8f, ignoreA, ignoreB) ? 0.7f : 0f;
+            // Inside the frame: about 17 and 31 degrees to each side, and up. The rays used to point at 37 and
+            // 56 degrees, outside a 40 degree view, so the barn's corner post at the frame's edge was never seen.
+            n += RayHits(cam, (ahead + side * 0.3f).normalized, 2.4f, ignoreA, ignoreB) ? 1f : 0f;
+            n += RayHits(cam, (ahead - side * 0.3f).normalized, 2.4f, ignoreA, ignoreB) ? 1f : 0f;
+            n += RayHits(cam, (ahead + side * 0.6f).normalized, 2.0f, ignoreA, ignoreB) ? 0.8f : 0f;
+            n += RayHits(cam, (ahead - side * 0.6f).normalized, 2.0f, ignoreA, ignoreB) ? 0.8f : 0f;
+            n += RayHits(cam, (ahead + Vector3.up * 0.3f).normalized, 2.2f, ignoreA, ignoreB) ? 0.8f : 0f;
             return n;
         }
 
