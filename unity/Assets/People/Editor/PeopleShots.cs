@@ -182,7 +182,7 @@ namespace People.EditorTools
                         go.transform.SetPositionAndRotation(new Vector3(x, 0f, 0f), Quaternion.Euler(0f, 180f, 0f));
                         foreach (var mb in go.GetComponentsInChildren<MonoBehaviour>()) mb.enabled = false;
                         var anim = go.GetComponent<Animator>();
-                        if (anim != null) { anim.applyRootMotion = false; Pose(anim, "Idle", 0.3f, 0f); copies.AddRange(Bake(anim, 0f)); }
+                        if (anim != null) { anim.applyRootMotion = false; anim.cullingMode = AnimatorCullingMode.AlwaysAnimate; Pose(anim, "Idle", 0.3f, 0f); copies.AddRange(Bake(anim, 0f)); }
                         made.Add(go); x += 0.9f;
                     }
                     cam.transform.position = new Vector3(0f, 1.0f, -11.5f);
