@@ -51,8 +51,8 @@ CAST = {
                     race=(0, 0, 1), skin='young_african_female', hair=('ponytail01', BLACK), shared=True,
                     clothes=[('toigo_basic_tucked_t-shirt', [0.48, 0.55, 0.42]), ('cortu_cargo_pants', [0.5, 0.44, 0.33]),
                              ('toigo_ankle_boots_female', [0.26, 0.16, 0.09])]),
-    'Liz': dict(role='farm owner', place='farm_liz', sex='f', age=0.78, weight=0.55, muscle=0.45, height=0.5,
-                race=(0, 1, 0), skin='middleage_caucasian_female', hair=('bob01', [0.62, 0.58, 0.52]), shared=True,
+    'Liz': dict(role='farm owner', place='farm_liz', sex='f', age=0.78, weight=0.62, muscle=0.5, height=0.57,
+                race=(0, 1, 0), skin='middleage_caucasian_female', hair=('elvs_unkempt_french_braid', [0.62, 0.58, 0.52]), shared=True,   # bob01 hung over one eye and read like Mary's bob
                 clothes=[('female_elegantsuit01:top', None, 'RiderF_Shirt_BluePlaid_col.jpg'),
                          ('female_casualsuit01:bottom', None, 'RiderF_Pants_Jeans_col.jpg'),
                          ('toigo_ankle_boots_female', [0.36, 0.22, 0.12])]),
@@ -76,8 +76,10 @@ CAST = {
                   race=(0, 1, 0), skin='young_caucasian_male', hair=('short02', [0.4, 0.27, 0.16]), shared=True,
                   clothes=[('elvs_crude_t-shirt_male', [0.4, 0.45, 0.36]), ('male_casualsuit02:bottom', None, 'RiderM_Pants_Jeans_col.jpg'),
                            ('toigo_ankle_boots_male', [0.3, 0.19, 0.11])]),
-    'Joe': dict(role='stablehand', place='ranch', sex='m', age=0.5, weight=0.55, muscle=0.65, height=0.56,
-                race=(0, 0, 1), skin='young_african_male', hair=('culturalibre_hair_05', BLACK), shared=True,
+    # Joe: older and stockier than Ray, mixed heritage, close-cropped graying hair, so the two no longer look alike
+    # (user: "Ray and Joe are very similar").
+    'Joe': dict(role='stablehand', place='ranch', sex='m', age=0.66, weight=0.72, muscle=0.6, height=0.5,
+                race=(0.0, 0.35, 0.65), skin='middleage_african_male', hair=('short01', [0.2, 0.19, 0.18]), shared=True,
                 clothes=[('toigo_basic_tucked_t-shirt', [0.55, 0.3, 0.2]), ('cortu_cargo_pants', [0.3, 0.3, 0.24]),
                          ('toigo_ankle_boots_male', [0.24, 0.15, 0.09])]),
     'Addie': dict(role='stablehand', place='ranch', sex='f', age=0.38, weight=0.42, muscle=0.5, height=0.55,
