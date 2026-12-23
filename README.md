@@ -95,12 +95,12 @@ Somewhere in the northwest a cave runs from the forest toward the sea. At the ba
 
 ### The world
 The world is a large, continuous mainland about 4.8 miles across, laid out from the user's own map, with no labels on the land. Your ranch sits near the middle. Close by are a small American country town and four neighbor farms (Heather's, Arianna's, Liz's and Willow), with the show grounds (all four venues side by side) and a beach a short ride away. Forests and a darker pine forest lie between them. Farther out:
-- a busy **city** with a Main Street of shops, a market square, the City Horse Market and the Grand Hotel, and a gem mine nearby, to the northeast
+- a big **city** filling the northeast corner, about 1.3 square miles of blocks with towers downtown and lower streets farther out, small parks, Central Park with its fountain, the City Hall clock tower, the City Arena show ring and Old Town, plus a Main Street of shops, a market square, the City Horse Market and the Grand Hotel, with a gem mine just outside it
 - **desert** dunes and a desert village to the southwest
 - snowy **tundra** and a winter village to the southeast
 - the sea, the cave and the hidden underwater city to the northwest
 
-Along the long roads lie five small towns (Pine Hollow, Copper Creek, Maple Ridge, Dry Wells and Bluebell) and ten homesteads where you can pay to stay the night, or you can camp anywhere far from home. Six caves under the hills can be explored on horseback, with chambers, side branches, lanterns and gem veins. Signposts mark the road forks and road signs line the town streets. The map screen starts fogged and fills in as you explore, and once you have found a place you can fast-travel there with your horse.
+Along the long roads lie five small towns (Pine Hollow, Copper Creek, Maple Ridge, Dry Wells and Bluebell) and ten homesteads where you can pay to stay the night, or you can camp anywhere far from home. Six caves under the hills can be explored on horseback, with chambers, side branches, lanterns and gem veins. Signposts mark the road forks and road signs line the town streets. The map screen starts fogged and fills in as you explore. A place counts as found when you come within 165 ft of it and can see it, and a region (forest, desert, tundra, city, beach) when you ride into it. Once you have found a place you can fast-travel there with your horse.
 
 <p align="center"><img src="docs/screenshots/world-map.jpg" alt="The in-game world map" width="640"></p>
 
