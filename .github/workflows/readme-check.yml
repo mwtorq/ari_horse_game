@@ -1,15 +1,29 @@
 name: README check
 
-# Keeps README.md current (user rule, Dec 20, 2026; check added Dec 23, 2026). A PR into ongoing or main
-# that changes the game (unity/Assets/**) must also change README.md, unless its description says
+# Keeps README.md current (user rule, Dec 20, 2026; check added Dec 23, 2026, B641). A PR into ongoing or
+# main that changes the game (unity/Assets/**) must also change README.md, unless its description says
 # [no readme] (for changes a player can't see: build hooks, test stills, tools).
 #
-# pull_request_target, so a [skip ci] head commit cannot skip it. It never checks out or runs the PR's
-# code: it only reads the PR's file list and description through the API, with read-only permissions.
+# It runs three ways (B642: the first version used pull_request_target, which GitHub refused to start):
+#   - pull_request: on every PR into ongoing or main, when it opens, gets a push or its description is edited.
+#     GitHub skips this for a head commit that says [skip ci], so:
+#   - push: after a merge into ongoing or main, the merged PR is checked again. A miss shows as a red X on
+#     the branch, to fix in the next PR.
+#   - workflow_dispatch: check one PR by number.
+# It never checks out or runs the PR's code: it only reads the PR's file list and description through the
+# API, with a read-only token.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, edited]
     branches: [ongoing, main]
+  push:
+    branches: [ongoing, main]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: 'Pull request number to check'
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -17,18 +31,30 @@ permissions:
 
 jobs:
   readme:
+    name: Game changes come with a README change
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Game changes come with a README change
+      - name: Check the pull request
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          PR: ${{ github.event.pull_request.number }}
-          BODY: ${{ github.event.pull_request.body }}
-          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          EVENT: ${{ github.event_name }}
+          PR_IN: ${{ github.event.pull_request.number || inputs.pr }}
+          SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
+          PR="$PR_IN"
+          if [ "$EVENT" = "push" ]; then
+            # The PR that this pushed (merge) commit came from, if any.
+            PR="$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '[.[] | select(.merged_at != null)][0].number // empty')"
+            if [ -z "$PR" ]; then echo "This push is not a merged pull request."; exit 0; fi
+          fi
+          case "$PR" in ''|*[!0-9]*) echo "::error::No pull request number."; exit 1 ;; esac
+          echo "Checking pull request #$PR"
+          # Description and head branch come from the API, so an edit made since the event counts.
+          BODY="$(gh api "repos/$REPO/pulls/$PR" --jq '.body // ""')"
+          HEAD_REF="$(gh api "repos/$REPO/pulls/$PR" --jq '.head.ref')"
           # A merge of ongoing into main carries README changes already checked on ongoing.
           if [ "$HEAD_REF" = "ongoing" ]; then echo "ongoing into main: checked on each PR into ongoing."; exit 0; fi
           files="$(mktemp)"
@@ -48,5 +74,5 @@ jobs:
           if printf '%s' "$BODY" | perl -0pe 's/<!--.*?-->//gs' | tr 'A-Z' 'a-z' | grep -qF '[no readme]'; then
             echo "The PR description says [no readme]: no player-facing change."; exit 0
           fi
-          echo "::error title=README not updated::This PR changes the game (unity/Assets) but not README.md. Update \"The game\" and \"What's in the game\" (and the 42-point table if a design point moved), or add [no readme] to the PR description if a player can't see the change."
+          echo "::error title=README not updated::Pull request #$PR changes the game (unity/Assets) but not README.md. Update \"The game\" and \"What's in the game\" (and the 42-point table if a design point moved), or add [no readme] to the PR description if a player can't see the change."
           exit 1
