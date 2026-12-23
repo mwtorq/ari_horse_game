@@ -9,7 +9,7 @@ name: README check
 on:
   pull_request_target:
     types: [opened, synchronize, reopened, edited]
-    branches: [ongoing, main]
+    branches: [ongoing, main, claude/project-thread-amzn3p]
   # Hand-started: check one PR by number (also how the workflow itself is tested from a branch).
   workflow_dispatch:
     inputs:
