@@ -54,7 +54,7 @@ namespace World
         Color32[] fogPixels;
         bool fogDirty, dirtySave, whole, foundSeaCity, loaded;
         float nextScan;
-        int found;                                 // bit i: places[i] has been reached
+        int found, found2;                               // bit i: places[i] has been reached
         int picked = -1;                           // place chosen on the map, waiting for "Travel"
         string toast;
         float toastUntil, fadeUntil;
