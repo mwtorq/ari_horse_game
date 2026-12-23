@@ -109,7 +109,7 @@ Shader "Style/Sky"
                 half3 cloud = lerp(_CloudBase.rgb, _CloudTop.rgb, top);
                 half fade = smoothstep(0.03, 0.22, d.y);
                 // and thin out again high overhead, where the flat layer stretched them into hanging streaks
-                fade *= 1.0 - smoothstep(0.50, 0.80, d.y);
+                fade *= 1.0 - smoothstep(0.30, 0.48, d.y);
                 sky = lerp(sky, cloud, edge * fade);
 
                 // Below the horizon: the haze color, so no hard line shows behind far hills.
