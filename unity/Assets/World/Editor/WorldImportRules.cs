@@ -48,6 +48,7 @@ namespace World.EditorTools
                 // Lettering read at a slant from the road: sharper filtering and the better compressor (B291).
                 ti.anisoLevel = 9;
                 ti.textureCompression = TextureImporterCompression.CompressedHQ;
+                ti.maxTextureSize = 4096;         // 4 x 40 name cells (B674 city landmarks)
             }
             if (file.EndsWith("_atlas"))
             {

@@ -328,6 +328,7 @@ namespace Style
         {
             // Under the sea the water sets its own light and murk; leave those alone.
             bool openAir = !RenderSettings.fog || RenderSettings.fogMode == FogMode.Linear;
+            Shader.SetGlobalFloat(StyleUnder, openAir ? 0f : 1f);           // sunlight nets on the sea floor
 
             // The sky material (the day clock's own copy while playing): a little deeper and bluer. A different
             // material in its place starts fresh.
@@ -635,6 +636,7 @@ namespace Style
             }
         }
 
+        static readonly int StyleUnder = Shader.PropertyToID("_StyleUnder");
         static readonly int StyleSnow = Shader.PropertyToID("_StyleSnow");
 
         /// <summary>In fall and winter the seasons give broadleaf crowns their gold and rust leaves, but the crown's

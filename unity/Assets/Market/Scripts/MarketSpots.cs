@@ -16,7 +16,7 @@ namespace Market
     public class MarketSpots : MonoBehaviour
     {
         /// <summary>Where the city's market square is (world thread), for the stand-in button.</summary>
-        static readonly Vector3 CityMarket = new Vector3(2776f, 0f, 2676f);
+        static readonly Vector3 CityMarket = new Vector3(2468f, 0f, 2357.5f);   // the store's door at the city's southwest edge (world PR 410, Dec 23); used only until the store itself loads
         const float CityReach = 60f;
 
         RanchPlayer player;

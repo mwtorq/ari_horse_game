@@ -30,6 +30,7 @@ Shader "Style/Toon"
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "StyleUnder.hlsl"
 
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap);
@@ -164,6 +165,7 @@ Shader "Style/Toon"
                 LIGHT_LOOP_END
             #endif
                 light += i.fogAndVertexLight.yzw;
+                light += sun.color * (StyleCaustic(i.positionWS, N) * cast * 0.85h);
 
                 half3 col = albedo * light;
 

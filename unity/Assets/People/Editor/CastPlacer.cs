@@ -57,7 +57,9 @@ namespace People.EditorTools
             group.SetParent(parent, false);
             int placed = 0, total = 0, recoloured = 0;
             var seen = new Dictionary<string, int>();
-            foreach (var s in Spots())
+            var all = Spots();
+            int spread = Spread(all);
+            foreach (var s in all)
             {
                 if (s.place == "ranch") continue;
                 total++;
@@ -79,6 +81,14 @@ namespace People.EditorTools
                 {
                     seen.TryGetValue(s.prefab, out int k); seen[s.prefab] = k + 1;
                     if (k % 3 != 0 && Outfit(go, "v" + (k % 3))) recoloured++;
+                    // And each copy is a little taller or shorter, with lighter or darker hair
+                    // (PersonTint), so two copies of one body don't read as twins (user: "duplicate people").
+                    var rnd = new System.Random(Mathf.RoundToInt(s.x * 31f + s.z * 17f) ^ s.prefab.GetHashCode());
+                    bool child = s.prefab.Contains("_Child_");
+                    float h = 1f + ((float)rnd.NextDouble() * 2f - 1f) * (child ? 0.06f : 0.045f);
+                    go.transform.localScale = Vector3.one * h;
+                    var tint = go.AddComponent<PersonTint>();
+                    tint.hair = (float)rnd.NextDouble() * 2f - 1f;
                 }
                 var info = go.GetComponent<PersonInfo>();
                 if (info != null)
@@ -96,8 +106,48 @@ namespace People.EditorTools
                 }
                 placed++;
             }
-            Debug.Log($"[People] world cast placed: {placed} of {total}, {recoloured} in another outfit colouring");
+            Debug.Log($"[People] world cast placed: {placed} of {total}, {recoloured} in another outfit colouring, {spread} background bodies swapped to spread look-alikes apart");
             return placed;
+        }
+
+        /// <summary>Background bodies are handed out again, within the same kind (women, men, children), so that
+        /// copies of one body stand as far apart as the spots allow: each spot in turn takes the body whose nearest
+        /// copy so far is farthest away (fewest uses on a tie). Named stand-ins keep their spot's name and role.
+        /// Bodies tied to a job (Wood_Male_01) keep their spots. Returns how many spots changed body.</summary>
+        static int Spread(Spot[] spots)
+        {
+            string Kind(string p) => p.Contains("_Child_") ? "child"
+                : p.Contains("Female_Adult") ? "woman" : p.Contains("Male_Adult") ? "man" : null;
+            var bodies = new Dictionary<string, List<string>>();
+            foreach (var s in spots)
+            {
+                var k = s.place == "ranch" || s.prefab == null || !s.prefab.StartsWith("Background_") ? null : Kind(s.prefab);
+                if (k == null) continue;
+                if (!bodies.TryGetValue(k, out var l)) bodies[k] = l = new List<string>();
+                if (!l.Contains(s.prefab)) l.Add(s.prefab);
+            }
+            var at = new Dictionary<string, List<Vector2>>();
+            int changed = 0;
+            foreach (var s in spots)
+            {
+                var k = s.place == "ranch" || s.prefab == null || !s.prefab.StartsWith("Background_") ? null : Kind(s.prefab);
+                if (k == null) continue;
+                var here = new Vector2(s.x, s.z);
+                string best = s.prefab; float bestD = -1f; int bestUses = int.MaxValue;
+                foreach (var b in bodies[k])
+                {
+                    at.TryGetValue(b, out var l);
+                    float d = float.MaxValue;
+                    if (l != null) foreach (var q in l) d = Mathf.Min(d, (q - here).magnitude);
+                    int uses = l?.Count ?? 0;
+                    if (d > bestD + 0.01f || (Mathf.Abs(d - bestD) <= 0.01f && uses < bestUses)) { best = b; bestD = d; bestUses = uses; }
+                }
+                if (best != s.prefab) changed++;
+                s.prefab = best;
+                if (!at.TryGetValue(best, out var list)) at[best] = list = new List<Vector2>();
+                list.Add(here);
+            }
+            return changed;
         }
 
         /// <summary>Swaps each body material of a placed person for its outfit variant (PeopleBuilder makes them as

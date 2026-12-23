@@ -123,6 +123,13 @@ namespace Trailer
                 drive = root.gameObject.AddComponent<Vehicles.VehicleDrive>();   // finds Wheel_* and boxes the body
                 drive.displayName = "truck";
                 drive.saveKey = "rig_truck";
+                // Left away from the ranch overnight, the truck and trailer are back at the ranch in the morning
+                // (user, Dec 23). Not while a horse rides in the trailer.
+                drive.GoHome = () =>
+                {
+                    Vector3 home = RanchCenter(), off = drive.transform.position - home; off.y = 0f;
+                    if (off.magnitude > 150f && loaded.Count == 0 && Spot(home, 16f, out Vector3 at, out float yaw)) Park(at, yaw);
+                };
                 drive.hitch = hitch;
                 drive.trailer = tow;
                 drive.driverDoor = doorLocal;
