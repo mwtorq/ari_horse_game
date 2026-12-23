@@ -200,7 +200,12 @@ namespace Ranch
             // few seconds after the last water.
             if (sea > 0.05f) wetUntil = Time.time + 4f;
             body.slopeLimit = Time.time < wetUntil ? 80f : 50f;
-            speed = swim ? Mathf.Min(speed, RanchWater.SwimSpeed) : speed * RanchWater.Slow(sea);
+            // Under the sea (the sea city, where the world has no water so people can walk): you swim there too,
+            // off the sea bed, and Dive and Up take you lower or higher (user, Dec 23: "will need to swim in sea
+            // city"; B632).
+            if (Time.time >= seaBedAt) { seaBedAt = Time.time + 0.5f; overSeaBed = RanchWater.SeaBed(transform.position); }
+            bool underSea = !swim && transform.position.y < -3f && overSeaBed;
+            speed = swim || underSea ? Mathf.Min(speed, RanchWater.SwimSpeed) : speed * RanchWater.Slow(sea);
             Vector3 wish = push > 0.001f ? transform.forward * Mathf.Sign(move.y) * speed : Vector3.zero;
             float rate = wish.sqrMagnitude > velocity.sqrMagnitude ? acceleration : braking;
             velocity = Vector3.MoveTowards(velocity, wish, rate * dt);
@@ -209,7 +214,7 @@ namespace Ranch
             if (body.isGrounded && fallSpeed < 0f) fallSpeed = -2f - velocity.magnitude * 1.2f;
             fallSpeed -= 18f * dt;
             Vector3 before = transform.position;
-            if (!swim) { diveDepth = 0f; diveDir = 0; }
+            if (!swim && !underSea) { diveDepth = 0f; diveDir = 0; }
             if (swim)
             {
                 // Chest at the surface (the sea is at height 0), with a slow bob; never down to the sea bed.
@@ -220,7 +225,19 @@ namespace Ranch
                 float level = -SwimChest - diveDepth + Mathf.Sin(Time.time * 2.2f) * 0.04f;
                 fallSpeed = Mathf.Clamp((level - transform.position.y) * 4f, -2.5f, 2.5f);
             }
-            Swimming = swim;
+            if (underSea)
+            {
+                // Float from 0.4 m over the bed up to just under the surface, with a slow bob.
+                float bed = transform.position.y;
+                if (Physics.Raycast(transform.position + Vector3.up * 0.5f, Vector3.down, out RaycastHit under, 30f, ~0, QueryTriggerInteraction.Ignore)) bed = under.point.y;
+                float top = Mathf.Max(0f, -SwimChest - 0.6f - bed);
+                seaLift = Mathf.Clamp(seaLift - diveDir * 1.6f * dt, 0f, top);
+                float level = bed + 0.4f + seaLift + Mathf.Sin(Time.time * 2.2f) * 0.06f;
+                fallSpeed = Mathf.Clamp((level - transform.position.y) * 4f, -2.5f, 2.5f);
+                diveDepth = 1f;                            // keeps the Up button showing
+            }
+            else seaLift = 0f;
+            Swimming = swim || underSea;
             body.Move((velocity + Vector3.up * fallSpeed) * dt);
             // Sliding along a fence should not leave stored speed pushing into it.
             Vector3 moved = transform.position - before;
@@ -977,6 +994,8 @@ namespace Ranch
         float waterCheckAt;
         float diveDepth;          // meters under the surface swim level
         int diveDir;              // +1 while Dive is held, -1 while Up is held
+        float seaLift, seaBedAt;  // under the sea: meters swum up off the sea bed
+        bool overSeaBed;
         bool hasScuba;
 
         static Rect WaterButtonRect()
@@ -1045,7 +1064,7 @@ namespace Ranch
             }
             // Scuba (B108): on foot, swimming, with the set from Mark's Equipment. Hold to go down or come up.
             if (Event.current.type == EventType.Repaint) diveDir = 0;
-            if (mount == null && Swimming && hasScuba)
+            if (mount == null && Swimming && (hasScuba || transform.position.y < -3f))
             {
                 GUI.color = new Color(1f, 1f, 1f, 0.9f);
                 if (Ranch.RanchHud.RepeatButton(ActionRect(1), "Dive", buttonStyle)) diveDir = 1;

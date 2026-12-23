@@ -41,6 +41,7 @@ Also read [`docs/world-map-guide.md`](docs/world-map-guide.md) (world layout and
 - Give an estimate before starting new work, as percentages with ranges of the 5-hour limit, the weekly all-models limit and the weekly per-model limit (user rule, Dec 19, 2026; no dollar figures). Token counts may be added as the basis. Never call it "Copilot credits."
 - End answers with an honest confidence note, such as "(confidence: 70% ± 10%)".
 - Show every new graphic for acceptance, with full-frame before/after images and honest percentage judgments against the concept. Label previews honestly (for example, "Blender preview, not a Unity screenshot").
+- **Record every design decision** (user rule, Dec 23, 2026, B650): when the user decides how something in the game works or looks, or sets a rule, add a dated line to [`docs/design-decisions.md`](docs/design-decisions.md) in the right section, in the same PR as the work (or a docs PR with `[skip ci]` commits). Strike through any line it replaces and point to the new one. The coordinator republishes the matching page for the user.
 - Track every new ask and bug in `docs/request-backlog.md` with a new B-ID, and update its rows as work progresses. Move a row to Done only after the user confirms it live. Don't drop open items when priorities shift.
 - Don't re-ask decisions already made. Report what changed in the game, not which agents ran.
 - Propose alternatives when there is a real choice. Be token-conservative, but don't skip steps that cause rework.

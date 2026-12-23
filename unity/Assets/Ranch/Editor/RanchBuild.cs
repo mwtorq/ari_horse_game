@@ -402,6 +402,9 @@ namespace Ranch.EditorTools
                     Transform t = horse.transform;
                     playerRig.SeatRider(horse);
                     var ra = playerRig.riderFigure.GetComponent<Animator>();
+                    // Editor renders skin from the last player-loop pose; without this the stills showed the rider's
+                    // rest pose (legs hanging straight), not the sit pose or the feet put in the irons.
+                    foreach (var smr in playerRig.riderFigure.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.forceMatrixRecalculationPerRender = true;
                     try
                     {
                         if (ra != null) { ra.Rebind(); ra.SetBool("Riding", true); ra.Update(0f); ra.Update(0.4f); ra.Update(0.4f); }

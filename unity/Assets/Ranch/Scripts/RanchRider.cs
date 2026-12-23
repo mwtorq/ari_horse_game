@@ -213,9 +213,11 @@ namespace Ranch
             // How a baked mesh maps to the world differs with the model's import scale (the western saddle's
             // model sits under a 100x node): of the three readings, keep the one that lands on the drawn saddle.
             Bounds drawn = smr.bounds;
-            Vector3[] world = null;
-            float bestErr = float.MaxValue;
-            for (int way = 0; way < 3; way++)
+            Vector3[] world = SkinnedPoints(smr);
+            float bestErr = world != null ? 0f : float.MaxValue;
+            // Skinned by hand from the bones is exact (what the GPU draws). The bake is the fallback for a mesh the
+            // game can't read, and it is a few centimeters off on a scaled horse (the Akhal-Teke body).
+            for (int way = world != null ? 3 : 0; way < 3; way++)
             {
                 smr.BakeMesh(bakeMesh, way == 0);
                 var vs = bakeMesh.vertices;
@@ -268,6 +270,34 @@ namespace Ranch
             hasStir = true;
         }
 
+        /// <summary>The saddle's points where they are drawn now: each point moved by its bones, as the GPU skins it.</summary>
+        static Vector3[] SkinnedPoints(SkinnedMeshRenderer smr)
+        {
+            var mesh = smr.sharedMesh;
+            var bones = smr.bones;
+            if (mesh == null || !mesh.isReadable || bones == null || bones.Length == 0) return null;
+            var bind = mesh.bindposes;
+            var weights = mesh.boneWeights;
+            var verts = mesh.vertices;
+            if (bind.Length != bones.Length || weights.Length != verts.Length) return null;
+            var mats = new Matrix4x4[bones.Length];
+            for (int i = 0; i < bones.Length; i++)
+            {
+                if (bones[i] == null) return null;
+                mats[i] = bones[i].localToWorldMatrix * bind[i];
+            }
+            var world = new Vector3[verts.Length];
+            for (int i = 0; i < verts.Length; i++)
+            {
+                var w = weights[i];
+                Vector3 v = verts[i];
+                world[i] = mats[w.boneIndex0].MultiplyPoint3x4(v) * w.weight0 + mats[w.boneIndex1].MultiplyPoint3x4(v) * w.weight1 +
+                           mats[w.boneIndex2].MultiplyPoint3x4(v) * w.weight2 + mats[w.boneIndex3].MultiplyPoint3x4(v) * w.weight3;
+            }
+            if (!Application.isPlaying) Debug.Log($"[Ranch] saddle skinned by hand: {verts.Length} points, middle {(world.Length > 0 ? world[0] : Vector3.zero)} vs drawn {smr.bounds.center}");
+            return world;
+        }
+
         /// <summary>For the build's stills, where LateUpdate does not run: feet into the irons once.</summary>
         public bool PoseStirrupsNow()
         {
@@ -315,7 +345,8 @@ namespace Ranch
             Vector3 a = upper.position, b = mid.position, c = end.position;
             float lab = (b - a).magnitude, lcb = (c - b).magnitude;
             // Out of reach (irons hung for a longer leg): a leg locked straight looks worse than one bent as posed.
-            if ((t - a).magnitude > lab + lcb + 0.01f) return;
+            // A few centimeters short is taken up by the leg reaching down straight (heel down) to the iron.
+            if ((t - a).magnitude > lab + lcb + 0.05f) return;
             float lat = Mathf.Clamp((t - a).magnitude, 0.05f, lab + lcb - 0.002f);
             Vector3 ca = (c - a).normalized, ba = (b - a).normalized, ab = (a - b).normalized, cb = (c - b).normalized, ta = (t - a).normalized;
             float ac_ab_0 = Mathf.Acos(Mathf.Clamp(Vector3.Dot(ca, ba), -1f, 1f));
