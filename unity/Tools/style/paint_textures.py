@@ -30,7 +30,7 @@ SIZE = 1024
 
 # Grass ground is also made lighter and greener: bare ground past the reach of the grass blades (far hills) was a
 # dull dark olive next to the bright blades near the camera.
-GRASS_TONE = (0.94, 1.22, 0.80)
+GRASS_TONE = (1.08, 1.14, 0.86)
 # Paths and sand are made lighter and warmer: a clean sandy track instead of dark brown dirt.
 PATH_TONE = (1.20, 1.08, 0.98)
 SAND_TONE = (1.04, 1.00, 0.90)
@@ -39,11 +39,11 @@ ROCK_TONE = (1.10, 0.98, 1.10)
 
 # file (under Assets/), median radius (0 = none), sharpen percent, saturation gain, local contrast gain
 JOBS = [
-    ("Ranch/Art/Textures/terrain_grass_matte.png", 1, 120, 1.12, 1.10),
-    ("Ranch/Art/Textures/terrain_dry_matte.png", 1, 120, 1.10, 1.10),
+    ("Ranch/Art/Textures/terrain_grass_matte.png", 1, 120, 0.85, 1.10),
+    ("Ranch/Art/Textures/terrain_dry_matte.png", 1, 120, 0.85, 1.10),
     ("Ranch/Art/Textures/terrain_path_matte.png", 1, 120, 1.25, 1.12),
-    ("World/Art/Textures/world_grass_diff.png", 1, 120, 1.12, 1.10),
-    ("World/Art/Textures/world_meadow_diff.png", 1, 120, 1.12, 1.10),
+    ("World/Art/Textures/world_grass_diff.png", 1, 120, 0.85, 1.10),
+    ("World/Art/Textures/world_meadow_diff.png", 1, 120, 0.85, 1.10),
     ("World/Art/Textures/world_forest_diff.png", 1, 120, 1.25, 1.10),
     ("World/Art/Textures/world_field_diff.png", 1, 120, 1.20, 1.10),
     ("World/Art/Textures/world_path_diff.png", 1, 120, 1.25, 1.12),

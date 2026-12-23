@@ -20,18 +20,20 @@ Shader "Style/Sky"
     }
     SubShader
     {
-        Tags { "Queue" = "Background" "RenderType" = "Background" "PreviewType" = "Skybox" "RenderPipeline" = "UniversalPipeline" }
+        // Written the way Unity's own Skybox/Cubemap is (plain CG, no pipeline tag): the first build, written as a
+        // URP shader, drew a blank pale sky.
+        Tags { "Queue" = "Background" "RenderType" = "Background" "PreviewType" = "Skybox" }
         Cull Off
         ZWrite Off
 
         Pass
         {
-            HLSLPROGRAM
+            CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #pragma target 2.0
+            #include "UnityCG.cginc"
 
-            CBUFFER_START(UnityPerMaterial)
                 half4 _Tint;
                 half _Exposure;
                 half4 _Zenith;
@@ -42,7 +44,7 @@ Shader "Style/Sky"
                 half _Cover;
                 float _Scale;
                 float _Drift;
-            CBUFFER_END
+                float4 _MainLightPosition;      // set by the render pipeline: direction to the sun
 
             struct Attributes { float4 positionOS : POSITION; };
             struct Varyings
@@ -54,7 +56,7 @@ Shader "Style/Sky"
             Varyings vert(Attributes input)
             {
                 Varyings o;
-                o.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                o.positionCS = UnityObjectToClipPos(input.positionOS);
                 o.dir = input.positionOS.xyz;
                 return o;
             }
@@ -88,33 +90,33 @@ Shader "Style/Sky"
             {
                 float3 d = normalize(i.dir);
                 half up = saturate(d.y);
-                half3 sky = lerp(_Horizon.rgb, _Mid.rgb, smoothstep(0.0h, 0.28h, up));
-                sky = lerp(sky, _Zenith.rgb, smoothstep(0.22h, 0.95h, up));
+                half3 sky = lerp(_Horizon.rgb, _Mid.rgb, smoothstep(0.0, 0.28, up));
+                sky = lerp(sky, _Zenith.rgb, smoothstep(0.22, 0.95, up));
 
                 float3 sunDir = _MainLightPosition.xyz;
                 half toSun = saturate(dot(d, sunDir));
-                sky += half3(1.0h, 0.92h, 0.72h) * (pow(toSun, 18.0h) * 0.22h + pow(toSun, 600.0h) * 2.0h);
+                sky += half3(1.0, 0.92, 0.72) * (pow(toSun, 18.0) * 0.22 + pow(toSun, 600.0) * 2.0);
 
                 // Clouds on a flat layer overhead; they thin out and fade into the haze toward the horizon.
                 // (stretched sideways: long, flat-bottomed banks rather than round puffs)
-                float2 uv = d.xz / (d.y + 0.22) * _Scale * float2(0.6, 1.0) + _Time.y * _Drift * float2(1.0, 0.35);
+                float2 uv = d.xz / (max(d.y, 0.0) + 0.22) * _Scale * float2(0.6, 1.0) + _Time.y * _Drift * float2(1.0, 0.35);
                 float shape = Billow(uv);
-                half edge = smoothstep(1.0h - _Cover, 1.0h - _Cover + 0.035h, shape);
+                half edge = smoothstep(1.0 - _Cover, 1.0 - _Cover + 0.035, shape);
                 // Lit from the sun's side: sample the shape a little toward the sun for the bright tops.
                 float2 toward = normalize(sunDir.xz + float2(1e-4, 0.0)) * 0.09;
                 float lifted = Billow(uv + toward);
-                half top = smoothstep(-0.02h, 0.10h, shape - lifted + (shape - (1.0h - _Cover)) * 0.9h);
+                half top = smoothstep(-0.02, 0.10, shape - lifted + (shape - (1.0 - _Cover)) * 0.9);
                 half3 cloud = lerp(_CloudBase.rgb, _CloudTop.rgb, top);
-                half fade = smoothstep(0.03h, 0.22h, d.y);
+                half fade = smoothstep(0.03, 0.22, d.y);
                 sky = lerp(sky, cloud, edge * fade);
 
                 // Below the horizon: the haze color, so no hard line shows behind far hills.
-                sky = lerp(_Horizon.rgb, sky, smoothstep(-0.06h, 0.0h, d.y));
+                sky = lerp(_Horizon.rgb, sky, smoothstep(-0.06, 0.0, d.y));
 
-                sky *= _Tint.rgb * 4.5948h * _Exposure;        // as Skybox/Cubemap does in linear color
-                return half4(sky, 1.0h);
+                sky = saturate(sky) * _Tint.rgb * unity_ColorSpaceDouble.rgb * _Exposure;        // as Skybox/Cubemap does
+                return half4(sky, 1.0);
             }
-            ENDHLSL
+            ENDCG
         }
     }
     FallBack Off

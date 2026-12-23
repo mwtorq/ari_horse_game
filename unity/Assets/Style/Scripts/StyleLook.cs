@@ -372,7 +372,7 @@ namespace Style
             var color = profile.Add<ColorAdjustments>(false);
             color.postExposure.Override(0.02f);
             color.contrast.Override(5f);
-            color.saturation.Override(13f);
+            color.saturation.Override(4f);       // was 13 while the textures were photos; drawn textures are already clean color
             color.colorFilter.Override(new Color(1f, 0.998f, 0.985f));
 
             var wb = profile.Add<WhiteBalance>(false);

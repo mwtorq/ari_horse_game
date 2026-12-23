@@ -10,9 +10,9 @@ from PIL import Image, ImageDraw
 out_dir = sys.argv[1]
 S = 2            # drawn at twice the size, then reduced, for clean edges
 TILE = 512 * S
-GREENS = [(36, 92, 44), (50, 114, 46), (68, 136, 52), (90, 156, 60)]       # deeper: the game tints and grades these up
+GREENS = [(44, 86, 50), (60, 106, 54), (80, 126, 60), (102, 146, 70)]       # deeper: the game tints and grades these up
 DEEP = (24, 66, 44)
-LIGHT = (124, 178, 78)
+LIGHT = (134, 170, 88)
 
 
 def leaf(d, cx, cy, length, width, ang, fill, edge, vein):
