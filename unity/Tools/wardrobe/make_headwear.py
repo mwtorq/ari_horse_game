@@ -73,7 +73,7 @@ class Hug:
     level rings (z, rx, ry) of superellipses with exponent E around (0, cy), closed at the last ring, and the
     rim height for N_RIM directions around the head. Hair above the rim that is outside is pulled toward
     (0, cy, zc) until it is inside LIMIT of the wall; within FADE below the rim it is pulled part way."""
-    LIMIT, FADE = 0.96, 0.03
+    LIMIT, FADE = 0.96, 0.05
 
     def __init__(self, E, cy, zc, rings, rim, rx0, ry0):
         self.E, self.cy, self.zc, self.rings, self.rim, self.rx0, self.ry0 = E, cy, zc, rings, list(rim), rx0, ry0
@@ -116,6 +116,21 @@ class Hug:
             else: hi = m
         q = (c[0] + (x - c[0]) * lo, c[1] + (y - c[1]) * lo, c[2] + (z - c[2]) * lo)
         return tuple(p[i] + (q[i] - p[i]) * w for i in range(3))
+
+
+def blob(M, c, r, sub=1, tilt=0.0, nu=10, nv=6):
+    """A small ellipsoid at c with radii r (x, y, z), turned by tilt radians about y (the bow and button)."""
+    rows = []
+    for i in range(nv + 1):
+        ph = max(1e-3, min(math.pi - 1e-3, i / nv * math.pi))
+        row = []
+        for j in range(nu):
+            th = j / nu * math.tau
+            x, y, z = r[0] * math.sin(ph) * math.cos(th), r[1] * math.sin(ph) * math.sin(th), r[2] * math.cos(ph)
+            x, z = x * math.cos(tilt) - z * math.sin(tilt), x * math.sin(tilt) + z * math.cos(tilt)
+            row.append((c[0] + x, c[1] + y, c[2] + z))
+        rows.append(row)
+    M.grid(rows, sub, True)
 
 
 def lift_rim(rim, skull, E, cx_r, cy, ry, below, clear=0.006):
@@ -173,6 +188,14 @@ def helmet(pts):
         return rows[-1]
     M = Mesh()
     rim_out = dome(shell, False, M)
+    # a velvet show helmet's button on top and ribbon bow at the back
+    blob(M, (0.0, cy, cz + rz + shell - 0.002), (0.008, 0.008, 0.004))
+    bz = rim_b + 0.03
+    by_ = cy + ry + shell + 0.002
+    for sx in (-1, 1):
+        blob(M, (sx * 0.013, by_, bz + 0.002), (0.012, 0.0035, 0.007), tilt=sx * 0.25)
+        blob(M, (sx * 0.008, by_ - 0.001, bz - 0.017), (0.004, 0.002, 0.015), tilt=-sx * 0.3)
+    blob(M, (0.0, by_ + 0.001, bz + 0.001), (0.005, 0.004, 0.006))
     rim_in = dome(0.0, True, M, 1)
     M.grid([rim_out, rim_in], 1, False)
     # the peak over the eyes, tipped down a little
