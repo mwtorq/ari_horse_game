@@ -148,6 +148,13 @@ namespace Economy
             jade.AddRange(Pick("Mary", "goldenoats", "tonic"));
             Lists["Jade"] = jade.ToArray();
             Lists["Gwen"] = new Entry[0];      // buys seashells and wildflowers; nothing to sell yet
+            // Small-town shops (world thread B523): general stores stock Greta's list, the bakery Bea's, the diner Leo's,
+            // the tack shop Gary's and the cafe Cal's.
+            foreach (var n_ in new[] { "Hank", "Walt", "Ruth", "Earl", "Lou" }) Lists[n_] = Lists["Greta"];
+            Lists["Hazel"] = Lists["Bea"];
+            Lists["Dot"] = Lists["Leo"];
+            Lists["Amos"] = Lists["Gary"];
+            Lists["Pearl"] = Lists["Cal"];
         }
 
         static string Owner(string shop) { int i = shop.IndexOf('\''); return i > 0 ? shop.Substring(0, i) : shop; }

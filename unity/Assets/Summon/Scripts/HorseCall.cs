@@ -368,7 +368,7 @@ namespace Summon
                 var h = yours[i];
                 float gap = Gap(h);
                 string where = h.StallNumber > 0 && RanchStall.Near(h.transform.position, 1.9f) != null ? "in stall " + h.StallNumber
-                    : gap < 1000f ? Mathf.RoundToInt(gap) + " m away" : (gap / 1000f).ToString("0.0") + " km away";
+                    : gap < 160f ? Mathf.RoundToInt(gap * 1.0936f / 5f) * 5 + " yd away" : (gap / 1609.34f).ToString("0.0") + " mi away";   // miles (user, Dec 23)
                 if (Ranch.RanchHud.Button(new Rect(0f, i * u * 1.15f, inner.width, u), Name(h) + "   (" + where + ")", row)) { Whistle(h); break; }
             }
             GUI.EndScrollView();

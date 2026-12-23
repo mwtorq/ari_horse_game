@@ -19,6 +19,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 SHOPS_ONLY = "--shops-only" in argv
+CAVES_ONLY = "--caves-only" in argv          # only the explorable caves (B524)
 argv = [a for a in argv if not a.startswith("--")]
 PH, DATA, ART = argv[0], argv[1], argv[2]
 GOODS_SRC = argv[3] if len(argv) > 3 else None
@@ -31,7 +32,7 @@ FONT = "/usr/share/fonts/truetype/crosextra/Caladea-Bold.ttf"     # Apache 2.0; 
 SIGN_FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"   # Bitstream Vera license; baked into the sign atlas
 
 # meters per texture repeat for planar UVs
-UVS = {"t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
+UVS = {"cave_floor": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
        "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_wood_old": 2.0, "t_white": 2.0, "t_snow": 3.0,
        "t_corr": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
        "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2,
@@ -102,10 +103,10 @@ def fit_font(draw, text, size, maxw, font=None):
 
 
 def sign_atlas(texts):
-    """4 x 24 cells of 512 x 128. Road signs ('Name|0.4 mi', miles on the right) are white painted boards with heavy
+    """4 x 28 cells of 512 x 128. Road signs ('Name|0.4 mi', miles on the right) are white painted boards with heavy
     black sans lettering that fills the board, so they read from the saddle at a distance (B291). Shop and farm
     names are cream on dark green paint. '#A' is a dressage letter (black on white, in the cell's left square)."""
-    cw, ch, cols, rows = 512, 128, 4, 24      # 96 cells; the sheet is squeezed to 2048 x 2048 at the end
+    cw, ch, cols, rows = 512, 128, 4, 28      # 112 cells (B523 small towns); the sheet is squeezed to 2048 x 2048 at the end
     atlas = Image.new("RGB", (cw * cols, ch * rows), (60, 45, 32))
     import numpy as np
     rng = np.random.default_rng(11)
@@ -168,6 +169,95 @@ def sign_atlas(texts):
         atlas.paste(cell, (x0, y0))
     atlas = atlas.resize((cw * cols, 2048), Image.LANCZOS)
     atlas.save(os.path.join(TEX, "town_sign_diff.png"))
+
+
+# Town road signs (B522): user, Dec 23: 'Signs indicating things like "horse crossing" in town'. Drawn here in the
+# style of US road signs; the horse is a silhouette of the game's own Paint Horse (Tools/world/art).
+RS_W, RS_H = 2048, 1024
+RS_CELLS = {"horse": (0, 0, 512, 682), "stop": (512, 0, 1024, 512), "speed": (1024, 0, 1434, 512),
+            "parking": (1434, 0, 1844, 548), "yield": (512, 512, 1024, 955)}
+
+
+def _rs_shape(kind):
+    """The sign's outline in its own unit box (x right, z up, 0..1), matching its atlas cell."""
+    if kind == "horse":                 # diamond above a XING plate
+        return [[(0.5, 1.0), (1.0, 0.625), (0.5, 0.25), (0.0, 0.625)], [(0.12, 0.0), (0.88, 0.0), (0.88, 0.2), (0.12, 0.2)]]
+    if kind == "stop":
+        k = 0.2929
+        return [[(k, 0), (1 - k, 0), (1, k), (1, 1 - k), (1 - k, 1), (k, 1), (0, 1 - k), (0, k)]]
+    if kind == "yield":
+        return [[(0.0, 1.0), (1.0, 1.0), (0.5, 0.0)]]
+    return [[(0, 0), (1, 0), (1, 1), (0, 1)]]
+
+
+def road_sign_atlas():
+    img = Image.new("RGB", (RS_W, RS_H), (120, 120, 120))
+    sil = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "art", "horse_silhouette.png")).convert("L")
+    def font(sz):
+        return ImageFont.truetype(SIGN_FONT, sz)
+    for kind, (x0, y0, x1, y1) in RS_CELLS.items():
+        w, h = x1 - x0, y1 - y0
+        cell = Image.new("RGB", (w, h), (120, 120, 120))
+        d = ImageDraw.Draw(cell)
+        def P(u, v):                    # unit box (v up) to cell pixels
+            return (u * (w - 1), (1 - v) * (h - 1))
+        shapes = _rs_shape(kind)
+        def ctext(t, cy, sz, fill):
+            f = font(sz)
+            l, tp, r, b = d.textbbox((0, 0), t, font=f)
+            d.text((w / 2 - (r - l) / 2 - l, cy - (b - tp) / 2 - tp), t, font=f, fill=fill)
+        if kind == "horse":
+            for sh in shapes:
+                d.polygon([P(*q) for q in sh], fill=(20, 20, 20))
+            inset = [[(0.5, 0.985), (0.985, 0.625), (0.5, 0.265), (0.015, 0.625)], [(0.135, 0.012), (0.865, 0.012), (0.865, 0.188), (0.135, 0.188)]]
+            for sh in inset:
+                d.polygon([P(*q) for q in sh], fill=(250, 200, 30))
+            sw = int(w * 0.5); s2 = sil.resize((sw, int(sil.height * sw / sil.width)), Image.LANCZOS)
+            mask = s2.point(lambda v: 255 - v)
+            cx, cy = P(0.5, 0.625)
+            cell.paste((15, 15, 15), (int(cx - s2.width / 2), int(cy - s2.height / 2)), mask)
+            ctext("XING", P(0.5, 0.1)[1], 92, (15, 15, 15))
+        elif kind == "stop":
+            d.polygon([P(*q) for q in shapes[0]], fill=(250, 250, 250))
+            k = 0.2929; e = 0.035
+            d.polygon([P(e + (q[0] - 0.5) * (1 - 2 * e) + 0.5 - e, e + (q[1] - 0.5) * (1 - 2 * e) + 0.5 - e) for q in shapes[0]], fill=(196, 20, 26))
+            ctext("STOP", h / 2, 150, (250, 250, 250))
+        elif kind == "yield":
+            d.polygon([P(*q) for q in shapes[0]], fill=(196, 20, 26))
+            d.polygon([P(0.2, 0.89), P(0.8, 0.89), P(0.5, 0.27)], fill=(250, 250, 250))
+            ctext("YIELD", P(0.5, 0.74)[1], 62, (196, 20, 26))
+        elif kind == "speed":
+            d.rectangle((0, 0, w - 1, h - 1), fill=(248, 248, 244))
+            d.rounded_rectangle((10, 10, w - 11, h - 11), 22, outline=(15, 15, 15), width=9)
+            ctext("SPEED", h * 0.17, 74, (15, 15, 15))
+            ctext("LIMIT", h * 0.32, 74, (15, 15, 15))
+            ctext("15", h * 0.66, 210, (15, 15, 15))
+        elif kind == "parking":
+            d.rectangle((0, 0, w - 1, h - 1), fill=(22, 98, 58))
+            d.rounded_rectangle((10, 10, w - 11, h - 11), 20, outline=(250, 250, 248), width=8)
+            ctext("HORSE", h * 0.14, 70, (250, 250, 248))
+            sw = int(w * 0.62); s2 = sil.resize((sw, int(sil.height * sw / sil.width)), Image.LANCZOS)
+            cell.paste((250, 250, 248), (int(w / 2 - s2.width / 2), int(h * 0.44 - s2.height / 2)), s2.point(lambda v: 255 - v))
+            ctext("PARKING", h * 0.72, 66, (250, 250, 248))
+            ctext("\u2192", h * 0.88, 70, (250, 250, 248))
+        img.paste(cell, (x0, y0))
+    img.save(os.path.join(TEX, "town_roadsign_diff.png"))
+
+
+def road_sign(kind, name, width, post_h=2.1):
+    """A US-style road sign on a galvanized post (B522); faces -y (Unity +Z, the model's front)."""
+    x0, y0, x1, y1 = RS_CELLS[kind]
+    aspect = (y1 - y0) / (x1 - x0)
+    W, H = width, width * aspect
+    m = Mesh(name)
+    m.box("t_iron", (0, 0.03, (post_h + H) / 2), (0.05, 0.05, post_h + H))
+    for sh in _rs_shape(kind):
+        pts = [(-W / 2 + u * W, post_h + v * H) for u, v in sh]
+        m.prism("t_iron", pts, 'y', -0.002, 0.004)
+        m.poly("t_roadsign", [(x, -0.006, z) for x, z in pts][::-1])
+    ob = m.finish()
+    set_uv_rect(ob, "t_roadsign", x0 / RS_W, 1 - y1 / RS_H, x1 / RS_W, 1 - y0 / RS_H, 0, 2)
+    return ob
 
 
 def clock_face():
@@ -1300,7 +1390,7 @@ def mine_track():
     return m.finish()
 
 
-def cave_mouth(path):
+def cave_mouth(path, open_back=False):
     """Rock outcrop with a dark mouth: a noise-shaped mound clad with scanned rock sheets (Poly Haven rock_face_01).
     Front (the mouth) is Blender -Y. The mouth is 4.4 m wide and 4.6 m high; its floor is open to walk into."""
     import random
@@ -1358,8 +1448,8 @@ def cave_mouth(path):
         v.co = Vector((x, y, z))
     # open the mouth: drop the mound faces in front of the tunnel (the scanned sheets hide the ragged rim)
     for f in [f for f in bm.faces if abs(f.calc_center_median().x) < 2.5 and f.calc_center_median().z < 5.0
-              and f.calc_center_median().y < 4.0]:
-        bm.faces.remove(f)
+              and (f.calc_center_median().y < 4.0 or open_back)]:
+        bm.faces.remove(f)            # open_back (B524): the mound is open behind the tunnel too, for the cave beyond
     bm.normal_update()
     uv = bm.loops.layers.uv.new("UVMap")
     for f in bm.faces:
@@ -1381,11 +1471,158 @@ def cave_mouth(path):
     t.box("c_dark", (-W / 2 - 0.3, D / 2 - 1.2, Hh / 2), (0.6, D, Hh + 0.6))
     t.box("c_dark", (W / 2 + 0.3, D / 2 - 1.2, Hh / 2), (0.6, D, Hh + 0.6))
     t.box("c_dark", (0, D / 2 - 1.2, Hh + 0.3), (W + 1.2, D, 0.6))
-    t.box("c_dark", (0, D - 1.2 + 0.3, Hh / 2), (W + 1.2, 0.6, Hh + 0.6))
+    if not open_back:
+        t.box("c_dark", (0, D - 1.2 + 0.3, Hh / 2), (W + 1.2, 0.6, Hh + 0.6))
     tun = t.finish()
     for o in sheets:
         o.name = "CaveRock"
     return [mound, tun] + sheets
+
+
+def cave_system(k):
+    """An explorable cave (B524) behind a CaveMouthOpen: the passage and chambers of cave_layout.layout(k), as a few
+    inward-facing rock pieces (each lit by its own lanterns in Unity: URP lights at most 8 per piece), a gravel floor,
+    lanterns on iron posts, glowing crystals and a few stalagmites. Empties named CaveLight mark where WorldTown puts
+    a point light. The mouth's own tunnel ends at y 7.8; this starts at y 6.8."""
+    import cave_layout
+    from mathutils import noise
+    L = cave_layout.layout(k)
+    st = L["stations"]
+    NF, NA = 7, 20                                        # floor points across, wall and roof points over the arch
+
+    def ring_list(line, smooth_start):
+        rings = []
+        for j, (x, y, fl, w, hgt) in enumerate(line):
+            nx, ny = cave_layout._normal(line, j)
+            pts = []
+            for i in range(NF):
+                u = -1 + 2 * i / (NF - 1)
+                px, py = x + nx * u * w / 2 * 0.94, y + ny * u * w / 2 * 0.94
+                pts.append(Vector((px, py, fl + 0.07 * noise.noise(Vector((px * 0.5, py * 0.5, 3.0))))))
+            for i in range(1, NA):
+                a = math.pi * i / NA
+                lat, up = math.cos(a) * w / 2, hgt * math.sin(a) ** 0.7
+                q = Vector((x + nx * lat, y + ny * lat, fl + up))
+                k_ = 1 + 0.2 * noise.noise(q * 0.2) + 0.09 * noise.noise(q * 0.75)
+                if smooth_start and j < 4:
+                    k_ = 1 + (k_ - 1) * j / 4             # smooth where it meets the mouth's straight tunnel
+                pts.append(Vector((x + nx * lat * k_, y + ny * lat * k_, fl + up * k_)))
+            pts.append(pts[0].copy())                     # closing copy, so the wall texture has no wrap seam
+            rings.append(pts)
+        return rings
+
+    def opening(c, br):
+        """True where a main-passage wall face stands in the mouth of side branch br (it is cut away)."""
+        for j in range(min(7, len(br))):
+            x, y, fl, w, hgt = br[j]
+            if math.hypot(c.x - x, c.y - y) < w / 2 * 0.9 and fl + 0.15 < c.z < fl + hgt * 0.92:
+                return True
+        return False
+
+    obs = []
+    SEG = 14
+    lines = [(st, True, [])] + [(br, False, None) for br in L["branches"]]
+    for li, (line, is_main, _) in enumerate(lines):
+        rings = ring_list(line, is_main)
+        for s0 in range(0, len(rings) - 1, SEG):
+            s1 = min(len(rings) - 1, s0 + SEG)
+            bm = bmesh.new()
+            V = [[bm.verts.new(p) for p in rings[j]] for j in range(s0, s1 + 1)]
+            uvl = bm.loops.layers.uv.new("UVMap")
+            acc = []
+            for pts in rings[s0:s1 + 1]:
+                d, a_ = [0.0], 0.0
+                for i in range(1, len(pts)):
+                    a_ += (pts[i] - pts[i - 1]).length
+                    d.append(a_)
+                acc.append(d)
+            K = len(rings[0])
+            for jj in range(len(V) - 1):
+                for i in range(K - 1):
+                    quad = (V[jj][i], V[jj + 1][i], V[jj + 1][i + 1], V[jj][i + 1])
+                    if is_main and i >= NF - 1:
+                        cc = sum((v.co for v in quad), Vector()) / 4
+                        if any(opening(cc, br) for br in L["branches"]):
+                            continue
+                    f = bm.faces.new(quad)
+                    f.material_index = 0 if i < NF - 1 else 1
+                    f.smooth = True
+                    for l in f.loops:
+                        r_ = jj if l.vert in V[jj] else jj + 1
+                        ii = V[r_].index(l.vert)
+                        l[uvl].uv = (acc[r_][ii] / 4.0, (s0 + r_) * cave_layout.STEP / 4.0)
+            if s1 == len(rings) - 1:                      # the far end: close the last ring onto a point
+                x, y, fl, w, hgt = line[-1]
+                hd = Vector((line[-1][0] - line[-2][0], line[-1][1] - line[-2][1], 0)).normalized()
+                # the floor runs on level to its own end point; the walls close over it onto a point higher up
+                cf = bm.verts.new(Vector((x, y, fl)) + hd * min(3.0, w * 0.3))
+                cr = bm.verts.new(Vector((x, y, fl + hgt * 0.45)) + hd * min(2.2, w * 0.22))
+                last = V[-1]
+                tris = [(last[i], cf, last[i + 1], 0) for i in range(NF - 1)] + \
+                       [(last[i], cr, last[i + 1], 1) for i in range(NF - 1, K - 1)] + \
+                       [(last[NF - 1], cf, cr, 1), (last[K - 1], cr, cf, 1)]
+                for (a0, b0, c0, mi) in tris:
+                    f = bm.faces.new((a0, b0, c0))
+                    f.material_index = mi
+                    f.smooth = True
+                    for l in f.loops:
+                        l[uvl].uv = (l.vert.co.x / 4.0, l.vert.co.z / 4.0)
+            loose = [v for v in bm.verts if not v.link_faces]
+            if loose:
+                bmesh.ops.delete(bm, geom=loose, context='VERTS')
+            bm.normal_update()
+            # inward: the floor's faces must look up
+            if sum(f.normal.z for f in bm.faces if f.material_index == 0) < 0:
+                for f in bm.faces:
+                    f.normal_flip()
+            me = bpy.data.meshes.new("CaveRock%d" % len(obs))
+            bm.to_mesh(me)
+            bm.free()
+            for m in ("cave_floor", "rock_face"):
+                me.materials.append(bpy.data.materials.get(m) or bpy.data.materials.new(m))
+            ob = bpy.data.objects.new("CaveRock%d" % len(obs), me)
+            bpy.context.scene.collection.objects.link(ob)
+            obs.append(ob)
+    # lanterns, crystals, stalagmites
+    t = Mesh("CaveDressing")
+    for (x, y, z, side) in L["lanterns"]:
+        t.cyl("t_iron", (x, y, z), 0.05, 2.2, sides=6)
+        t.box("t_iron", (x, y, z + 2.2), (0.36, 0.36, 0.05))
+        t.box("lamp_bulb", (x, y, z + 1.98), (0.24, 0.24, 0.36))
+        t.box("t_iron", (x, y, z + 1.78), (0.32, 0.32, 0.04))
+    for (x, y, z, size, tilt, turn) in L["crystals"]:
+        for q in range(4):
+            a = math.radians(turn + q * 87)
+            rx = Matrix.Rotation(math.radians(tilt + (q - 1.5) * 14), 4, 'X') @ Matrix.Rotation(a, 4, 'Z')
+            h_ = size * (1.2 - 0.18 * q)
+            t.cyl("m_glow", (x + 0.12 * math.cos(a) * q, y + 0.12 * math.sin(a) * q, z - 0.15), 0.11 * size, h_, sides=6, r1=0.01, rot=rx)
+    for (x, y, r, h_) in L["rocks"]:
+        t.cyl("rock_face", (x, y, _floor_at(st, x, y) - 0.1), r, h_, sides=7, r1=0.08)
+    dress = t.finish()
+    soften(dress, angle=50.0)
+    obs.append(dress)
+    for gi, (x, y, z, turn) in enumerate(L["gems"]):
+        g = Mesh("CaveGem%d" % gi)
+        g.cyl("rock_face", (0, 0, -0.1), 0.45, 0.35, sides=7, r1=0.3)
+        for q in range(5):
+            a = math.radians(turn + q * 72)
+            rx = Matrix.Rotation(math.radians(18 + 8 * (q % 2)), 4, 'X') @ Matrix.Rotation(a, 4, 'Z')
+            g.cyl("m_gem", (0.1 * math.cos(a), 0.1 * math.sin(a), 0.12), 0.07 + 0.015 * q, 0.35 + 0.08 * q, sides=6, r1=0.01, rot=rx)
+        go = g.finish()
+        soften(go, angle=50.0)
+        go.location = (x, y, z)
+        obs.append(go)
+    for (x, y, z, rng) in L["lights"]:
+        e = bpy.data.objects.new("CaveLight", None)
+        e.location = (x, y, z)
+        bpy.context.scene.collection.objects.link(e)
+        obs.append(e)
+    return obs
+
+
+def _floor_at(st, x, y):
+    j = min(range(len(st)), key=lambda i: (st[i][0] - x) ** 2 + (st[i][1] - y) ** 2)
+    return st[j][2]
 
 
 def facade_textures():
@@ -2299,13 +2536,26 @@ def shop_parts(ob):
     return [ob] + ([LAST_GOODS] if LAST_GOODS is not None else [])
 
 
+def export_caves():
+    clear()
+    export(cave_mouth(os.path.join(PH, "rock_face_01", "rock_face_01.gltf"), open_back=True), "CaveMouthOpen")
+    for k in range(1, 7):
+        clear()
+        export(cave_system(k), "CaveSystem%d" % k, smooth=True)
+
+
 def main():
     global GOODS, shop_goods
+    if CAVES_ONLY:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        export_caves()
+        return
     if not SHOPS_ONLY:
         copy_textures()
         siding_textures()
         props = json.load(open(os.path.join(DATA, "props.json")))
         sign_atlas(props["signs"])
+        road_sign_atlas()
         clock_face()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     if GOODS_SRC:
@@ -2443,6 +2693,7 @@ def main():
         export([city_building(name, tiers, fac, crown)], name)
     clear()
     export(cave_mouth(os.path.join(PH, "rock_face_01", "rock_face_01.gltf")), "CaveMouth")
+    export_caves()
 
     # the beach (B342)
     for name, fn, round_ in [("Pier", pier, False), ("Rowboat", rowboat, True),
@@ -2450,7 +2701,7 @@ def main():
                              ("BeachUmbrellaBlue", lambda: beach_umbrella("BeachUmbrellaBlue", "t_blue"), False),
                              ("BeachChair", beach_chair, False), ("Driftwood", driftwood, True),
                              ("BeachRock", beach_rock, True), ("DuneGrass", dune_grass, False),
-                             ("TownStreet", lambda: town_street("TownStreet", 3.5, 2.35), False), ("TownStreetEnd", lambda: town_street_end(3.5, 2.35), False), ("TownStreetEndB", lambda: town_street_end(3.0, 1.85), False), ("HitchRail", hitch_rail, False), ("WaterTrough", water_trough, False), ("Bench", bench, False), ("Planter", lambda: planter(3), False), ("FlowerPot", lambda: flower_pot(4), False), ("Mailbox", mailbox, False), ("TreeGrate", tree_grate, False), ("StreetSign", lambda: street_blade("StreetSign", 2.62, True), False), ("StreetBlade", lambda: street_blade("StreetBlade", 2.9), False), ("FireHydrant", fire_hydrant, False), ("TrashCan", trash_can, False), ("UtilityPole", utility_pole, False), ("PowerLine", power_line, False), ("TrafficLight", traffic_light, False), ("ManholeCover", manhole_cover, False), ("StormDrain", storm_drain, False), ("AsphaltPatch", lambda: asphalt_patch(7), False), ("Crosswalk", crosswalk, False), ("TownStreetB", lambda: town_street("TownStreetB", 3.0, 1.85), False), ("PicketFence", picket_fence, False), ("GardenBed", lambda: garden_bed(5), False), ("CampTent", camp_tent, False), ("Campfire", campfire, False), ("HayStack", hay_stack, False)]:
+                             ("TownStreet", lambda: town_street("TownStreet", 3.5, 2.35), False), ("TownStreetEnd", lambda: town_street_end(3.5, 2.35), False), ("TownStreetEndB", lambda: town_street_end(3.0, 1.85), False), ("HitchRail", hitch_rail, False), ("WaterTrough", water_trough, False), ("Bench", bench, False), ("Planter", lambda: planter(3), False), ("FlowerPot", lambda: flower_pot(4), False), ("Mailbox", mailbox, False), ("TreeGrate", tree_grate, False), ("StreetSign", lambda: street_blade("StreetSign", 2.62, True), False), ("StreetBlade", lambda: street_blade("StreetBlade", 2.9), False), ("FireHydrant", fire_hydrant, False), ("TrashCan", trash_can, False), ("UtilityPole", utility_pole, False), ("PowerLine", power_line, False), ("TrafficLight", traffic_light, False), ("RoadSignHorse", lambda: road_sign("horse", "RoadSignHorse", 0.95), False), ("RoadSignStop", lambda: road_sign("stop", "RoadSignStop", 0.76), False), ("RoadSignSpeed", lambda: road_sign("speed", "RoadSignSpeed", 0.6), False), ("RoadSignParking", lambda: road_sign("parking", "RoadSignParking", 0.45), False), ("RoadSignYield", lambda: road_sign("yield", "RoadSignYield", 0.9), False), ("ManholeCover", manhole_cover, False), ("StormDrain", storm_drain, False), ("AsphaltPatch", lambda: asphalt_patch(7), False), ("Crosswalk", crosswalk, False), ("TownStreetB", lambda: town_street("TownStreetB", 3.0, 1.85), False), ("PicketFence", picket_fence, False), ("GardenBed", lambda: garden_bed(5), False), ("CampTent", camp_tent, False), ("Campfire", campfire, False), ("HayStack", hay_stack, False)]:
         clear()
         ob = fn()
         if round_:
