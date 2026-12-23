@@ -892,7 +892,9 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
         # the trade board from the door (WorldTown puts a downward spot light in each)
         for px_, py_ in PENDANTS:
             m.box("t_iron", (px_, py_, (CEIL + 2.42) / 2), (0.015, 0.015, CEIL - 2.42))                 # cord from the ceiling
-            m.cyl(lay.get("shade", "t_green"), (px_, py_, 2.27), 0.26, 0.16, sides=14, r1=0.06)
+            m.cyl(lay.get("shade", "t_green"), (px_, py_, 2.27), 0.26, 0.16, sides=24, r1=0.06)          # enamel shade
+            m.cyl("t_white", (px_, py_, 2.262), 0.27, 0.012, sides=24)                                    # rolled white rim
+            m.cyl("lamp_bulb", (px_, py_, 2.255), 0.235, 0.008, sides=24)                                 # lit inside of the shade
             m.cyl("t_iron", (px_, py_, 2.42), 0.04, 0.04, sides=8)
             m.cyl("lamp_bulb", (px_, py_, 2.2), 0.055, 0.09, sides=10, r1=0.04)
     else:
