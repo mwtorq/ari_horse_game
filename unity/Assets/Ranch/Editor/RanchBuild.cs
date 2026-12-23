@@ -79,6 +79,9 @@ namespace Ranch.EditorTools
             catch (Exception e) { Debug.LogWarning("[Style] skipped: " + e); }
 
             MemoryReport();
+            // Far land loads only near the player (B540). Last, after every still.
+            try { RanchTileStream.Prepare(scene); }
+            catch (Exception e) { Debug.LogWarning("[Ranch] land streaming skipped: " + e); }
 
             ConfigurePlayer();
             var options = new BuildPlayerOptions
