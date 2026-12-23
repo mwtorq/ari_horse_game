@@ -213,7 +213,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - **Two barn cats** that wander the barn. (Checked in stills: "cats are good".)
 
 ### Horses
-- **17 breeds**, all rideable with their own gaits and tack. Six are common: Akhal-Teke, Arabian, Thoroughbred, Quarter Horse, Morgan and Paint. Eleven are rare: American Saddlebred (with the rack in place of the trot), Friesian, Clydesdale, Appaloosa, Mustang, Shetland pony and, *in progress* (B491), Andalusian, Haflinger, Gypsy Vanner, Percheron and Knabstrupper. They are reshaped from two rigged models, a paint horse and an Akhal-Teke.
+- **17 breeds**, all rideable with their own gaits and tack. Six are common: Akhal-Teke, Arabian, Thoroughbred, Quarter Horse, Morgan and Paint. Eleven are rare: American Saddlebred (with the rack in place of the trot), Friesian, Clydesdale, Appaloosa, Mustang, Shetland pony and, *in progress* (B491), Andalusian, Haflinger, Gypsy Vanner, Percheron and Knabstrupper. Every breed is reshaped from the same rigged horse with a full mane, each with its own height, build, neck and tail carriage and coats (*in progress*, B481: Akhal-Teke, Saddlebred, Arabian, Thoroughbred and Morgan moved onto it). Nana's starter Morgan is on it too.
 - **Realistic coats** for each breed, and random but realistic coats on wild horses.
 - **Name** any horse, including your starting ones.
 - Every horse is a **mare, stallion or gelding**, shown beside its name.
@@ -228,6 +228,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 
 ### Riding
 - **Controls:** one finger moves you (and steers while riding); two fingers move the camera. No on-screen stick.
+- **Camera that never looks through things** (in progress): the riding camera rises over fences, swings round building corners, drops below tree branches and comes in close in the barn, so walls, buildings, hills and leaves never block your view of the horse. The truck camera does the same. In stalls, aisles and small rooms the view widens a little so it is easy to see where to go, and on an iPad the view is never narrower than 62 degrees across.
 - **Gaits** with planted hooves: walk, trot, posting trot (the rider rises on every other beat), canter and gallop, built for each horse. **(Riding checked on device: "riding works"; rider fit: "legs and rider are better now".)**
 - **Shows start with their host** (in progress): talk to the person who runs the show, press Start, and the round begins after a 3, 2, 1 count with your horse set on the line. Championships pay double; every three game weeks a Grand Final, rotating through the four shows, pays triple. The dressage arena letters are large boards, and the one to ride to is lit.
 - **Dressage** (in progress): the set test is five movements, one prompt at a time. On championship days a freestyle class lets you choose your own movements and marks them for accuracy.

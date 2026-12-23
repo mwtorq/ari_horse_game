@@ -12,7 +12,7 @@ from mathutils import Matrix, Vector
 ART, SPEC, OUT = os.path.abspath(sys.argv[1]), sys.argv[2], sys.argv[3]
 NAMES = sys.argv[4:]
 _spec = json.load(open(SPEC))
-BREEDS = {b['name']: b for b in _spec['breeds']} if isinstance(_spec.get('breeds'), list) else _spec
+BREEDS = {b['name']: b for b in _spec['breeds'] if not b.get('starterOnly')} if isinstance(_spec.get('breeds'), list) else _spec
 ASSETS = os.path.dirname(os.path.dirname(os.path.abspath(ART)))
 MATS = {m["name"]: m for m in json.load(open(os.path.join(ART, "materials.json")))["materials"]}
 bpy.ops.wm.read_factory_settings(use_empty=True)
