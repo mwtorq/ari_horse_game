@@ -54,6 +54,8 @@ namespace Ranch
         bool statsOpen;
         /// <summary>The horse last ridden: it comes along when the player travels by the map on foot (B456).</summary>
         public RanchHorse Companion => lastMount != null && lastMount.Tamed ? lastMount : null;
+        /// <summary>The horse left the ranch (sold, Market.HorseLedger; B492): it is no longer the one that follows you.</summary>
+        public void Forget(RanchHorse h) { if (h != null && lastMount == h && mount != h) lastMount = null; }
         bool swam;
         float swimNoteAt;
         /// <summary>True while the player is on a horse.</summary>

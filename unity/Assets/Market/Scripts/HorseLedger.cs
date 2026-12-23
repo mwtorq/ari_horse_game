@@ -37,6 +37,49 @@ namespace Market
             return d;
         }
 
+        // ------------------------------------------------------------------ selling (B492)
+
+        static string SoldKey(string name) => "market_sold_" + name;
+
+        /// <summary>True when the horse of this object name was sold. Backlog.HorseDealer and Backlog.Breeding do
+        /// not bring a sold horse back; HorseList takes a sold wild-caught horse out of the world at the start.</summary>
+        public static bool Sold(string objectName) => RanchStore.GetInt(SoldKey(objectName), 0) == 1;
+
+        /// <summary>Why this horse can't be sold now, or null when it can.</summary>
+        public static string NoSale(RanchHorse h, RanchPlayer player, int owned)
+        {
+            if (h == null) return "";
+            string n = h.gameObject.name;
+            bool sellable = n.StartsWith("Bought") || n.StartsWith("Foal") || (h.wild && n.StartsWith("Wild"));
+            if (!sellable) return "Stays with you";
+            if (owned <= 1) return "Your only horse";
+            if (player != null && player.Mount == h) return "Get off first";
+            if (Breeding.InFoal(h)) return "In foal";
+            if (Breeding.IsFoal(h) && Breeding.AgeDays(h) < Breeding.RideDays) return "Too young";
+            return null;
+        }
+
+        /// <summary>Sells the horse for its worth: the coins are paid, its stall is free and it leaves the ranch for
+        /// good. Returns the line to show.</summary>
+        public static string Sell(RanchHorse h, RanchPlayer player, int owned)
+        {
+            string no = NoSale(h, player, owned);
+            if (no != null) return no + ".";
+            int price = HorseMarket.Worth(h);
+            string n = h.gameObject.name, who = h.Needs != null ? h.Needs.displayName : "The horse";
+            RanchStore.SetInt(SoldKey(n), 1);
+            RanchStore.SetInt("ranch_stall_" + n, 0);
+            RanchWallet.Earn(price, 0);
+            RanchStore.Flush();
+            if (player != null) player.Forget(h);
+            // Switched off, not destroyed: scripts that hold the horse (its old herd, the stall gates) keep a live
+            // object, and the horse dealers still copy a sold herd horse of a breed.
+            h.gameObject.SetActive(false);
+            RanchHorse.Roster++;
+            Debug.Log($"[Market] sold {n} for {price}");
+            return char.ToUpperInvariant(who[0]) + who.Substring(1) + " is sold for " + price + " coins. Rosa found it a good home.";
+        }
+
         /// <summary>Coins paid for the horse; 0 for one that was caught, born here or given.</summary>
         public static int Paid(RanchHorse h) => h == null ? 0 : RanchStore.GetInt(PaidKey(h.gameObject.name), 0);
 

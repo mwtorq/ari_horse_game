@@ -235,7 +235,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - **Evenings by season** (in progress): summer stays bright through the afternoon, with sunset until 9 PM and full dark at 11 PM; winter days are shorter.
 - **Rosa's Horse Sales** shows only the horses your level may buy (in progress).
 - **Rare horses farther out** (*in progress*, B488 and B489): the farther a seller is from town, the more of its horses are rare breeds. The City Horse Market sells almost only rare breeds, and now and then a homestead where you can stay the night has one or two horses for sale.
-- **Your horses list** (*in progress*, B490): "Horses" on the three-dot list shows every horse you own with its name, breed, stats, the day it became yours, what you paid and what it could be sold for.
+- **Your horses list** (*in progress*, B490): "Horses" on the three-dot list shows every horse you own with its name, breed, stats, the day it became yours, what you paid and what it could be sold for. Each horse has a Sell button (B492): better stats mean a better price.
 - **Sprint** with an energy bar that drains while you sprint and refills when you ease off.
 - **Natural strides:** long, ground-covering walk and trot strides, one gait shown at a time so the hooves keep pace with the ground through gait changes, and a slight look into a real turn.
 - **Speed arrows:** an up arrow and a down arrow step the horse up or down a gait; the keyboard arrow keys do the same.
