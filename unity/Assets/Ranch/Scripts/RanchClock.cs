@@ -31,6 +31,25 @@ namespace Ranch
         Material sky;
         float saveAt;
 
+        /// <summary>Bedtime: the day ends at midnight.</summary>
+        public const float Bedtime = 24f;
+
+        /// <summary>Whether something that takes this many game hours (one game hour is one real minute) can
+        /// finish before midnight. The game-wide rule: nothing starts that cannot finish before bedtime ("You
+        /// can't start anything that you won't have enough time before midnight (bedtime) to finish - rule across
+        /// the whole game", user, Dec 22, 2026; B533). Other scripts call this, or TooLate(), before starting.</summary>
+        public static bool CanFinish(float gameHours)
+        {
+            if (Instance == null) return true;
+            float h = Instance.hour;
+            if (h < WakeHour - 1.5f) return false;            // between midnight and 5 AM nothing starts
+            return h + Mathf.Max(0f, gameHours) <= Bedtime;
+        }
+
+        /// <summary>The line to show when CanFinish says no; null when there is time.</summary>
+        public static string TooLate(float gameHours) =>
+            CanFinish(gameHours) ? null : "Not enough time left before midnight to finish that. Try again tomorrow.";
+
         /// <summary>True from 6 PM to 5 AM, when the bed lets you sleep.</summary>
         public bool Night => hour >= 18f || hour < 5f;
         public float Daylight { get; private set; } = 1f;

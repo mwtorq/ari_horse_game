@@ -14,6 +14,10 @@ namespace Ranch
         public Vector3 wakeSpot;
         public float wakeYaw;
         public float reach = 2.2f;
+        /// <summary>The front porch (world space) and the way out from it, for "Step out to the porch" (B536).</summary>
+        public Vector3 porchSpot;
+        public float porchYaw;
+        float porchUntil;
 
         RanchPlayer player;
         GUIStyle buttonStyle, textStyle;
@@ -24,7 +28,11 @@ namespace Ranch
         void Update()
         {
             if (player == null) player = FindFirstObjectByType<RanchPlayer>();
+            if (!hooked) { hooked = true; RanchPlayer.ExtraOver += Over; }
         }
+
+        bool hooked;
+        void OnDestroy() { if (hooked) RanchPlayer.ExtraOver -= Over; }
 
         bool Near => player != null && !player.Riding && !sleeping &&
                      (player.transform.position - transform.position).sqrMagnitude < reach * reach;
@@ -46,7 +54,15 @@ namespace Ranch
             }
             buttonStyle.fontSize = Mathf.Max(14, Ranch.RanchHud.FontBase / 26);
             textStyle.fontSize = Mathf.Max(15, Ranch.RanchHud.FontBase / 28);
-            if (Near)
+            // After waking, one button takes you straight out to the front porch ("When waking up, button to just
+            // exit house to front porch", user, Dec 22, 2026; B536). It shows for a minute, or until you leave.
+            if (!sleeping && porchSpot != Vector3.zero && Time.time < porchUntil && player != null && !player.Riding
+                && RanchClock.Indoor > 0.5f)
+            {
+                GUI.color = new Color(1f, 1f, 1f, 0.9f);
+                if (Ranch.RanchHud.Button(PorchRect(), "Out to porch", buttonStyle)) { porchUntil = 0f; Place(porchSpot, porchYaw, true); }
+            }
+            else if (Near)
             {
                 GUI.color = new Color(1f, 1f, 1f, 0.9f);
                 if (Ranch.RanchHud.Button(ButtonRect(), "Sleep", buttonStyle)) TrySleep();
@@ -66,6 +82,16 @@ namespace Ranch
             }
             GUI.color = Color.white;
         }
+
+        static Rect PorchRect()
+        {
+            Rect r = ButtonRect();
+            r.y -= r.height * 1.25f;
+            return r;
+        }
+
+        /// <summary>True over the porch button, so a tap there does not also turn the view.</summary>
+        public bool Over(Vector2 gui) => !sleeping && Time.time < porchUntil && PorchRect().Contains(gui);
 
         void Say(string text, float seconds = 3.5f)
         {
@@ -91,6 +117,7 @@ namespace Ranch
             foreach (var needs in FindObjectsByType<HorseNeeds>(FindObjectsSortMode.None))
                 if (needs != null) needs.Tick(hours * 60f, 0f);
             WakeUp();
+            porchUntil = Time.time + 60f;
             Say("Good morning! " + clock.Label + ".\nThe horses will be hungry and thirsty.", 5f);
             yield return new WaitForSeconds(1.2f);
             for (float t = 1f; t > 0f; t -= Time.deltaTime / 1.5f) { fade = t; yield return null; }
@@ -100,16 +127,23 @@ namespace Ranch
 
         void WakeUp()
         {
+            Place(wakeSpot, wakeYaw, false);
+        }
+
+        void Place(Vector3 spot, float yaw, bool toGround)
+        {
             if (player == null) return;
+            if (toGround && Physics.Raycast(spot + Vector3.up * 2.5f, Vector3.down, out var hit, 6f, ~0, QueryTriggerInteraction.Ignore))
+                spot = hit.point + Vector3.up * 0.05f;
             var body = player.GetComponent<CharacterController>();
             if (body != null) body.enabled = false;
-            player.transform.position = wakeSpot;
+            player.transform.position = spot;
             if (body != null) body.enabled = true;
             // RanchPlayer keeps its view direction in a private field; turn it if it's there.
             try
             {
                 var f = typeof(RanchPlayer).GetField("yaw", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-                if (f != null) f.SetValue(player, wakeYaw);
+                if (f != null) f.SetValue(player, yaw);
             }
             catch (System.Exception) { }
         }

@@ -108,9 +108,19 @@ namespace Ranch
         /// <summary>Draws the start button of a show. Until its host has been talked to it reads "Talk to
         /// (name)" (in reach of the host) or "See (name) first". Returns true when Start itself is pressed.
         /// said is a line for the show's banner, or null.</summary>
+        /// <summary>Game hours a show round may take, for the before-midnight rule (B533).</summary>
+        public const float ShowHours = 1.5f;
+
         public static bool HostButton(string role, Rect at, string startText, GUIStyle style, Vector3 from, out string said)
         {
             said = null;
+            // Nothing starts that cannot finish before midnight (B533).
+            string late = RanchClock.TooLate(ShowHours);
+            if (late != null)
+            {
+                if (Ranch.RanchHud.Button(at, "Closed for tonight", style)) said = late;
+                return false;
+            }
             if (people.Count == 0) FindPeople();
             Person host = null;
             foreach (var p in people) if (p.role == role && p.at != null) { host = p; break; }
