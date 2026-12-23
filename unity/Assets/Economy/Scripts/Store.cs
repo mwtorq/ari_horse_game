@@ -38,6 +38,7 @@ namespace Economy
                 C("Treats", "carrot", "Bunch of carrots", "5 carrots: a little food, and wild horses warm to you", 10, 5),
                 C("Treats", "sugar", "Sugar cubes", "8 cubes: a tiny reward, and wild horses warm to you", 9, 8),
                 new Entry { section = "Treats", id = "mertreat", name = "Kelp crunch mer treats", what = "6 treats for a mer-horse", price = 30, pack = 6, need = "mer_owned" },
+                C("Feed and water", "haybale", "Bale of hay, delivered", "a bale of hay taken straight to the hay stack in your barn", 10),
                 C("Feed and water", "sweetfeed", "Sweet feed", "3 scoops: fills a horse up, keeps it fed longer and its sprints last longer for a while", 24, 3),
                 C("Feed and water", "electrolytes", "Electrolyte water mix", "3 doses: quenches a horse fully and keeps it watered longer for a game day", 18, 3),
                 C("Feed and water", "powergrain", "Power grain", "fills a horse up and gives it full sprint energy", 24),
@@ -87,6 +88,7 @@ namespace Economy
             },
             ["Frank"] = new[]
             {
+                C("Seeds and treats", "haybale", "Bale of hay, delivered", "a bale of hay taken straight to the hay stack in your barn", 10),
                 C("Seeds and treats", "treat", "Bunch of carrots", "3 treats for a horse", 12, 3),
                 C("Seeds and treats", "seed_carrot", "Carrot seeds", "plants one garden bed; 3 watered days to 4 carrots (horse treats)", 6),
                 C("Seeds and treats", "seed_lettuce", "Lettuce seeds", "plants one garden bed; 2 watered days to 6 heads Frank buys", 8),
@@ -307,7 +309,7 @@ namespace Economy
                 bool owned = Owned(e), locked = e.level > 0 && RanchWallet.Level < e.level;
                 bool afford = e.gems > 0 ? RanchWallet.Gems >= e.gems : RanchWallet.Coins >= e.price;
                 int have = RanchWallet.Count(e.id);
-                string line = e.section + (!e.keeps && have > 0 && e.id != "snack" && e.boost == 0 ? $"\nYou have {have}" : e.pack > 1 ? $"\nPack of {e.pack}" : "");
+                string line = e.section + (!e.keeps && have > 0 && e.id != "snack" && e.boost == 0 && e.id != "haybale" ? $"\nYou have {have}" : e.pack > 1 ? $"\nPack of {e.pack}" : "");
                 string cost = e.gems > 0 ? $"{e.gems} gem{(e.gems > 1 ? "s" : "")}" : $"{e.price} coins";
                 var cell = Cards.Cell(area, i - page * per, cols, rows);
                 if (Ranch.RanchHud.Button(new Rect(cell.x, cell.y, cell.width, cell.height * 0.75f), GUIContent.none, GUIStyle.none)) Say($"{e.name}: {e.what}.", 8f);
@@ -362,6 +364,14 @@ namespace Economy
 
         void Buy(Entry e)
         {
+            if (e.id == "haybale")   // B551: delivered to the barn, not carried
+            {
+                if (HayDelivery.Room <= 0) { Say("Your barn's hay stack is full."); return; }
+                if (!RanchWallet.Spend(e.price)) { Say("Not enough coins."); return; }
+                HayDelivery.Deliver(1);
+                Say($"A bale of hay is on its way to your barn. Room for {HayDelivery.Room} more.");
+                return;
+            }
             if (e.gems > 0 ? !RanchWallet.SpendGems(e.gems) : !RanchWallet.Spend(e.price)) { Say(e.gems > 0 ? "Not enough gems." : "Not enough coins."); return; }
             if (e.boost > 0) { RanchWallet.BoostUntil = Mathf.Max(RanchWallet.BoostUntil, Time.time + e.boost); Say("That hit the spot."); return; }
             if (e.id == "snack") { RanchWallet.BoostUntil = Time.time + 180f; Say("You feel quick on your feet."); return; }
