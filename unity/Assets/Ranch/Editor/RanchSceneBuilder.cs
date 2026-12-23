@@ -1231,6 +1231,8 @@ namespace Ranch.EditorTools
             ctrl.AddParameter("Turn", AnimatorControllerParameterType.Float);
             ctrl.AddParameter("Graze", AnimatorControllerParameterType.Bool);
             ctrl.AddParameter(new AnimatorControllerParameter { name = "JumpRate", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
+            ctrl.AddParameter("Backing", AnimatorControllerParameterType.Bool);
+            ctrl.AddParameter(new AnimatorControllerParameter { name = "BackRate", type = AnimatorControllerParameterType.Float, defaultFloat = 0.4f });
             var sm = ctrl.layers[0].stateMachine;
             var move = ctrl.CreateBlendTreeInController("Move", out BlendTree tree, 0);
             tree.blendType = BlendTreeType.Simple1D;
@@ -1261,6 +1263,24 @@ namespace Ranch.EditorTools
                 back.hasExitTime = false;
                 back.duration = 0.5f;
                 back.AddCondition(AnimatorConditionMode.IfNot, 0f, "Graze");
+            }
+
+            // Rein back: diagonal pairs stepping backward, slow and short (RanchSceneBuilder.ReinBack.cs).
+            var reinBack = trot != walk ? MakeReinBack(h.model, trot) : null;
+            if (reinBack != null)
+            {
+                var rb = sm.AddState("ReinBack");
+                rb.motion = reinBack;
+                rb.speedParameter = "BackRate";
+                rb.speedParameterActive = true;
+                var into = move.AddTransition(rb);
+                into.hasExitTime = false;
+                into.duration = 0.3f;
+                into.AddCondition(AnimatorConditionMode.If, 0f, "Backing");
+                var outof = rb.AddTransition(move);
+                outof.hasExitTime = false;
+                outof.duration = 0.3f;
+                outof.AddCondition(AnimatorConditionMode.IfNot, 0f, "Backing");
             }
 
             // The jump clip carries its own rise and landing. RanchHorse starts it and sets its pace.
@@ -1315,6 +1335,7 @@ namespace Ranch.EditorTools
             horse.jumpLength = data.jump.length;
             horse.home = holder.position;
             horse.gaitSpeeds = gaits;
+            horse.reinBackClipSpeed = Mathf.Max(0.2f, cs.Trot * ReinBackShare);
             horse.boundsCenter = B2U(2f, 10f, 0f);
             horse.boundsRadius = 240f;
             var needs = holder.gameObject.AddComponent<Ranch.HorseNeeds>();
