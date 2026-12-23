@@ -162,6 +162,7 @@ namespace Opening.EditorTools
             if (nl > 0 && nrt > 0) car.track = Mathf.Abs(xl / nl - xr / nrt);
             foreach (var r in rootGo.GetComponentsInChildren<Renderer>(true))
                 if (r.gameObject.name.StartsWith("CarGlass")) { r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false; }
+            GroundShadow(rootGo.transform, wheels, car.wheelRadius, car.track, car.wheelbase);
             PrefabUtility.SaveAsPrefabAsset(rootGo, Gen + "/Car.prefab");
             UnityEngine.Object.DestroyImmediate(rootGo);
             AssetDatabase.SaveAssets();
@@ -213,6 +214,49 @@ namespace Opening.EditorTools
             r.shadowCastingMode = ShadowCastingMode.Off;
         }
 
+        /// <summary>A soft dark patch on the ground under the car, the shade a real car throws on the gravel
+        /// under itself even where the sun's shadow misses (without it the car looked set on the drive, not
+        /// standing on it). A flat quad 2 cm above the tyres' contact line, with a blurred-rectangle alpha.</summary>
+        static void GroundShadow(Transform root, List<Transform> wheels, float radius, float track, float wheelbase)
+        {
+            if (wheels.Count == 0) return;
+            Vector3 mid = Vector3.zero; float y = 0f;
+            foreach (var w in wheels) { mid += w.localPosition; y += w.localPosition.y; }
+            mid /= wheels.Count; y = y / wheels.Count - radius + 0.02f;
+            const int N = 128;
+            var tex = new Texture2D(N, N, TextureFormat.RGBA32, false) { name = "Car_GroundShadow", wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[N * N];
+            for (int j = 0; j < N; j++)
+                for (int i = 0; i < N; i++)
+                {
+                    float u = Mathf.Abs(i / (N - 1f) * 2f - 1f), v = Mathf.Abs(j / (N - 1f) * 2f - 1f);
+                    float a = Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(0.55f, 1f, u)) * Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(0.7f, 1f, v));
+                    px[j * N + i] = new Color32(0, 0, 0, (byte)(a * 170f));
+                }
+            tex.SetPixels32(px); tex.Apply();
+            AssetDatabase.CreateAsset(tex, Gen + "/Materials/Car_GroundShadow.asset");
+            var m = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "Car_GroundShadow" };
+            m.SetTexture("_BaseMap", tex);
+            m.SetColor("_BaseColor", Color.white);
+            m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f);
+            m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_ZWrite", 0f);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.renderQueue = (int)RenderQueue.Transparent - 10;
+            AssetDatabase.CreateAsset(m, Gen + "/Materials/Car_GroundShadow.mat");
+            var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            UnityEngine.Object.DestroyImmediate(q.GetComponent<Collider>());
+            q.name = "GroundShadow";
+            q.transform.SetParent(root, false);
+            q.transform.localPosition = new Vector3(mid.x, y, mid.z);
+            q.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);       // faces up
+            q.transform.localScale = new Vector3(Mathf.Max(track, 1.2f) + 0.55f, Mathf.Max(wheelbase, 2f) + 1.5f, 1f);
+            var r = q.GetComponent<MeshRenderer>();
+            r.sharedMaterial = m;
+            r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
+        }
+
         static Material SavedMat(string name, Color c, float smooth, Texture2D tex)
         {
             var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = name };
@@ -221,25 +265,6 @@ namespace Opening.EditorTools
             if (tex != null) m.SetTexture("_BaseMap", tex);
             AssetDatabase.CreateAsset(m, Gen + "/Materials/" + name + ".mat");
             return m;
-        }
-
-        /// <summary>Saves the rider's slim-finger meshes (made by CouchRider in the editor, where meshes can be
-        /// read) as assets the game loads, since the rider's own meshes aren't readable in a player build.</summary>
-        static void SaveSlimFingers(GameObject rider)
-        {
-            string dir = Gen + "/SlimFingers";
-            if (!AssetDatabase.IsValidFolder(dir)) AssetDatabase.CreateFolder(Gen, "SlimFingers");
-            foreach (var smr in rider.GetComponentsInChildren<SkinnedMeshRenderer>(true))
-            {
-                var m = smr.sharedMesh;
-                if (m == null || !m.name.EndsWith(CouchRider.SlimTag)) continue;
-                string name = m.name.Substring(0, m.name.Length - CouchRider.SlimTag.Length);
-                var copy = UnityEngine.Object.Instantiate(m);
-                copy.name = name;
-                AssetDatabase.CreateAsset(copy, dir + "/" + name + ".asset");
-                Debug.Log("[Opening] saved slim fingers " + name + " (" + copy.vertexCount + " vertices)");
-            }
-            AssetDatabase.SaveAssets();
         }
 
         static IEnumerable<Transform> Children(Transform t) { foreach (Transform c in t) yield return c; }
@@ -419,7 +444,6 @@ namespace Opening.EditorTools
                         stage.Update(0f);
                         if (stage.rider != null)
                         {
-                            SaveSlimFingers(stage.rider.gameObject);
                             stage.rider.logHands = 2; stage.rider.Pose(0f);
                             Debug.Log("[Opening] hands check: " + stage.rider.SkinThroughPhone(0.038f, 0.078f, 0.006f));
                         }

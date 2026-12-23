@@ -4,8 +4,9 @@
 
 URP's terrain shader ignores TerrainLayer.diffuseRemapMax, so Rider.Seasons swaps a grass layer's diffuse map
 for one of these in fall and winter. Each keeps the source's blades and soil; only the color moves: tawny,
-drying grass in fall, dormant straw-tan grass in winter. Written as matte RGB (no smoothness alpha) 1024 JPEGs
-into Rider/Resources/Seasons, loaded only in those seasons.
+drying grass in fall, dormant straw-tan grass in winter. Written as 1024 RGBA PNGs with alpha 13 of 255 into
+Rider/Resources/Seasons, loaded only in those seasons: URP Terrain Lit reads a layer's smoothness from the diffuse
+alpha, and an RGB JPEG imports with alpha 1 on iOS, which made the ground shine white like a mirror.
 """
 import os, sys
 import numpy as np
@@ -23,7 +24,9 @@ for key, rel in SRC.items():
     lum = (a * np.array([0.3, 0.59, 0.11])).sum(-1, keepdims=True)
     for s, (tgt, k, b) in SEASON.items():
         out = (a * (1 - k) + lum * tgt * k) * b
-        Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)).save(os.path.join(OUT, f'{key}_{s}.jpg'), quality=90)
+        im = Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8))
+        im.putalpha(13)          # URP Terrain Lit takes smoothness from the diffuse alpha: keep it matte
+        im.save(os.path.join(OUT, f'{key}_{s}.png'))
 
 # Ground-cover cards (GrassLawn, GrassTall, Wildflowers share ground_tuft_atlas: grass tiles 0-3 on the top row,
 # flower tiles 4-7 below). Fall: tawny grass, faded seed-head flowers. Winter: straw-tan grass, and the flower
