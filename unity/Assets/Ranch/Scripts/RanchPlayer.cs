@@ -988,8 +988,8 @@ namespace Ranch
             if (mount == null && Swimming && hasScuba)
             {
                 GUI.color = new Color(1f, 1f, 1f, 0.9f);
-                if (GUI.RepeatButton(ActionRect(1), "Dive", buttonStyle)) diveDir = 1;
-                if (diveDepth > 0.05f && GUI.RepeatButton(ActionRect(2), "Up", buttonStyle)) diveDir = -1;
+                if (Ranch.RanchHud.RepeatButton(ActionRect(1), "Dive", buttonStyle)) diveDir = 1;
+                if (diveDepth > 0.05f && Ranch.RanchHud.RepeatButton(ActionRect(2), "Up", buttonStyle)) diveDir = -1;
             }
             GUI.color = new Color(1f, 1f, 1f, 0.9f);
             buttonStyle.fontSize = Mathf.Max(14, Ranch.RanchHud.FontBase / 26);

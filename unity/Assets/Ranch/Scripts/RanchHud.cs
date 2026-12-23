@@ -171,21 +171,51 @@ namespace Ranch
         public static void Label(Rect r, GUIContent content) { if (!Covered) GUI.Label(r, content); }
         public static void Label(Rect r, GUIContent content, GUIStyle style) { if (!Covered) GUI.Label(r, content, style); }
 
+        /// <summary>The one text size of every button in the game ("all button text same font size", user, Dec 22,
+        /// 2026; B513): the size that fits the riding buttons. Every button drawn through Button() uses it, whatever
+        /// size its own style asks for; words that do not fit on one line wrap, and only shrink if they still spill.</summary>
+        public static int ButtonFont => Mathf.Max(13, Mathf.RoundToInt(Mathf.Max(40f, ButtonBase * 0.088f) * 0.36f));
+
         public static bool Button(Rect r, string text, GUIStyle style)
         {
             if (Covered) return false;
+            int was = style.fontSize;
+            bool wrap = style.wordWrap;
+            style.fontSize = ButtonFont;
+            style.wordWrap = true;
             // A button's words keep off its rounded edge.
-            int was = Shrink(new Rect(r.x, r.y, r.width - 8f, r.height), text, style);
+            Shrink(new Rect(r.x, r.y, r.width - 8f, r.height), text, style);
             bool hit = GUI.Button(r, text, style);
+            style.fontSize = was;
+            style.wordWrap = wrap;
+            return hit;
+        }
+
+        /// <summary>A hold-down button with the shared text size.</summary>
+        public static bool RepeatButton(Rect r, string text, GUIStyle style)
+        {
+            if (Covered) return false;
+            int was = style.fontSize;
+            style.fontSize = ButtonFont;
+            bool hit = GUI.RepeatButton(r, text, style);
             style.fontSize = was;
             return hit;
         }
 
-        public static bool Button(Rect r, string text) => !Covered && GUI.Button(r, text);
+        public static bool Button(Rect r, string text) => Button(r, text, GUI.skin.button);
         public static bool Button(Rect r, Texture image) => !Covered && GUI.Button(r, image);
         public static bool Button(Rect r, Texture image, GUIStyle style) => !Covered && GUI.Button(r, image, style);
-        public static bool Button(Rect r, GUIContent content) => !Covered && GUI.Button(r, content);
-        public static bool Button(Rect r, GUIContent content, GUIStyle style) => !Covered && GUI.Button(r, content, style);
+        public static bool Button(Rect r, GUIContent content) => Button(r, content, GUI.skin.button);
+        public static bool Button(Rect r, GUIContent content, GUIStyle style)
+        {
+            if (Covered) return false;
+            if (content == null || string.IsNullOrEmpty(content.text)) return GUI.Button(r, content, style);
+            int was = style.fontSize;
+            style.fontSize = ButtonFont;
+            bool hit = GUI.Button(r, content, style);
+            style.fontSize = was;
+            return hit;
+        }
 
         /// <summary>The next free status row of a given height, across the screen.</summary>
         public static Rect Row(float height)
