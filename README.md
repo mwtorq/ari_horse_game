@@ -95,12 +95,12 @@ Somewhere in the northwest a cave runs from the forest toward the sea. At the ba
 
 ### The world
 The world is a large, continuous mainland about 4.8 miles across, laid out from the user's own map, with no labels on the land. Your ranch sits near the middle. Close by are a small American country town and four neighbor farms (Heather's, Arianna's, Liz's and Willow), with the show grounds (all four venues side by side) and a beach a short ride away. Forests and a darker pine forest lie between them. Farther out:
-- a busy **city** with a Main Street of shops, a market square, the City Horse Market and the Grand Hotel, and a gem mine nearby, to the northeast
+- a big **city** filling the northeast corner, about 1.3 square miles of blocks with towers downtown and lower streets farther out, small parks, Central Park with its fountain, the City Hall clock tower, the City Arena show ring and Old Town, plus a Main Street of shops, a market square, the City Horse Market and the Grand Hotel, with a gem mine just outside it
 - **desert** dunes and a desert village to the southwest
 - snowy **tundra** and a winter village to the southeast
 - the sea, the cave and the hidden underwater city to the northwest
 
-Along the long roads lie five small towns (Pine Hollow, Copper Creek, Maple Ridge, Dry Wells and Bluebell) and ten homesteads where you can pay to stay the night, or you can camp anywhere far from home. Six caves under the hills can be explored on horseback, with chambers, side branches, lanterns and gem veins. Signposts mark the road forks and road signs line the town streets. The map screen starts fogged and fills in as you explore, and once you have found a place you can fast-travel there with your horse.
+Along the long roads lie five small towns (Pine Hollow, Copper Creek, Maple Ridge, Dry Wells and Bluebell) and ten homesteads where you can pay to stay the night, or you can camp anywhere far from home. Six caves under the hills can be explored on horseback, with chambers, side branches, lanterns and gem veins. Signposts mark the road forks and road signs line the town streets. The map screen starts fogged and fills in as you explore. A place counts as found when you come within 165 ft of it and can see it, and a region (forest, desert, tundra, city, beach) when you ride into it. Once you have found a place you can fast-travel there with your horse.
 
 <p align="center"><img src="docs/screenshots/world-map.jpg" alt="The in-game world map" width="640"></p>
 
@@ -203,7 +203,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - A live 3D view of the real rider and horse that you can drag to turn while you design.
 
 ### Opening story
-- A **3D New York apartment at dusk**: brick walls, radiator, moving boxes, a city view out the window with lights coming on in the windows across the street. Your own rider sits on the couch holding a pink phone.
+- A **3D New York apartment at dusk**: brick walls, radiator, moving boxes, a city view out the window with New York's wooden water towers on the roofs and lights coming on in the windows across the street. Your own rider sits on the couch holding a pink phone.
 - A phone call from Mom about Great-Grandma Nina's farm, with messages and **then-and-now photos** of the farm, rendered live from the actual ranch (repaired, then rundown).
 - A hint that the town is "like another world" (strange lights, horses that seem to understand you), without giving away the hidden sea city.
 - The phone's pages (a video of you riding at age five, the ringing call, Mom's messages and photos) are shown on the 3D phone's glass, and you tap them there. Your rider holds the phone in one hand, the phone resting on her palm with each finger bent round its far edge and the thumb along the near edge, the other hand on her lap, with framed prints of the farm on the wall behind her. The apartment is furnished like a home: display shelves with a horse figure, a photo, a plant and an unpacked box, and a reading chair by the window, each standing in its own soft shade on the floor.

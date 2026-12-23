@@ -163,6 +163,10 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23 (B517):** caves are built into rolling hills and small cliffs, never so steep a horse can't cross them.
 - **Dec 23 (B524):** caves are fully explorable, with random side branches and gems.
 - **Dec 23 (B525):** distances in **miles**, not km.
+- **Dec 23 (B674):** the city is about six times bigger and fills the north-east corner ("city should be 6x bigger than it is, taking up NE corner"). Its landmarks are labeled on the World map page, and in the game they appear only once found.
+- **Dec 23 (B677-B682):** the empty south and east get a river valley, rolling hill country, canyon and mesa land, a pine forest with a logging camp, more homesteads with two small towns, and event grounds (user picked ideas 1, 3, 4, 5, 7 and 8).
+- **Dec 23 (B683, B684):** the north and northwest, away from the city, get a lighthouse headland, a fishing village, castle ruins and a marsh, with the sea a bit smaller; the mountain pass goes near the tundra.
+- **Dec 23 (B676):** the Dark Forest is more substantial and clearly different from the normal forest.
 
 ### Map screen and travel
 
@@ -171,6 +175,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 22 (B456):** the horse teleports with you.
 - **Dec 23 (B513):** every farm and place, once found, can be traveled to from the map where space allows.
 - **Dec 22 (B404):** close place names must not pile up; each stays tappable.
+- **Dec 23 (B675):** one discovery rule everywhere: a place is found within **165 ft (50 m) when it is in view**; a region (forest, desert, tundra, city, beach) is found when you step inside it. Replaces the old 32 m, 110 m, 170 m and 300 m distances.
+- **Dec 23 (B685):** the full labeled world map is kept as a page and updated with every layout change.
 
 ### Underwater city and mer systems (Nov 27, B108-B112)
 
@@ -418,6 +424,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 20, 11:07 AM (B341):** "keep the readme up to date." **Dec 23 (B640, B641):** the user chose a failing PR check that requires README changes with game changes.
 - **Dec 23, 10:37 AM:** before telling the user to merge a PR, check whether they already have.
 - **Merging:** the user merges by day. Overnight on Dec 19 and Dec 23 the user let threads merge their own compiled PRs into `ongoing` (never `main`); "It isn't overnight anymore" (Dec 23, 7:02 AM) ended it.
+- **Dec 23, 3:09 PM:** "You need to act on these failures yourself": the README thread watches every Actions run on `ongoing`, `main` and open PRs every 10 minutes, fixes what it can and sends the exact error to the owning thread otherwise.
+- **Dec 23, 4:33 PM:** "every 10 ongoing PR, make ongoing->main PR": after every 10 PRs merged into `ongoing` (counted from the last `ongoing` → `main` merge), a thread opens the `ongoing` → `main` PR, titled with what players get, listing the PRs, after checking that the `ongoing` build is green and the README is current. The user merges it.
 
 ## 22. Assets, licenses and secrets
 
