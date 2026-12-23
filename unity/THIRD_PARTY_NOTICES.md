@@ -178,6 +178,7 @@ No attribution is required; recorded here for provenance. Files under `unity/Ass
 | [CarArriveAndStop.wav](https://freesound.org/s/136536/) | jmdh | `Opening/Car/arrive` |
 | [car door close.wav](https://freesound.org/s/173009/) | ninebilly | `Opening/Car/door` |
 | [Car Driving Interior](https://freesound.org/s/237374/) | squareal | `Vehicle/drive_loop` (12 s from 0:58, looped) |
+| [drops in a cave.mp3](https://freesound.org/s/663021/) | METKIR | `Ambient/Cave/spot_day_01`-`10` (five 2.2 s drips from 0:00, 0:03.4, 0:06.9, 0:10.3, 0:13.7, each also pitched 0.9x or 1.12x) |
 | [Shine Chime](https://freesound.org/s/879797/) | Qvantor | `Opening/Magic/shimmer` |
 | [MAGShim_Sparkling Twinkle Bleep 1](https://freesound.org/s/825544/) | newlocknew | `Opening/Magic/shimmer` |
 | [Horse_Whinny.wav](https://freesound.org/s/149024/) | foxen10 | `Horse/Voice/whinny` |
