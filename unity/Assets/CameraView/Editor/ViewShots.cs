@@ -47,15 +47,20 @@ namespace CameraView.EditorTools
             catch (Exception e) { Debug.LogWarning("[View] rider not seated: " + e.Message); }
 
             // 1. Along the barn wall, view swung toward it.
-            var barn = GameObject.Find("Barn");
+            // The ranch barn: the "Barn" holder above the stall markers (the first "Barn" by name can be another one).
+            var firstStall = UnityEngine.Object.FindObjectsByType<RanchStall>(FindObjectsSortMode.None).FirstOrDefault();
+            Transform barn = firstStall != null ? firstStall.transform : null;
+            while (barn != null && barn.name != "Barn") barn = barn.parent;
+            if (barn == null) { var go = GameObject.Find("Barn"); barn = go != null ? go.transform : null; }
             if (barn != null)
             {
-                var cols = barn.GetComponentsInChildren<Collider>().Where(c => !c.isTrigger).ToArray();
-                if (cols.Length > 0)
+                var rends = barn.GetComponentsInChildren<MeshRenderer>().Where(r => r.enabled).ToArray();
+                if (rends.Length > 0)
                 {
-                    Bounds b = cols[0].bounds;
-                    foreach (var c in cols) b.Encapsulate(c.bounds);
-                    Vector3 spot = new Vector3(b.max.x + 1.9f, 0f, b.center.z);
+                    Bounds b = rends[0].bounds;
+                    foreach (var r in rends) b.Encapsulate(r.bounds);
+                    Debug.Log($"[View] barn {barn.name} bounds {b.center} size {b.size}");
+                    Vector3 spot = new Vector3(b.max.x + 1.6f, 0f, b.center.z);
                     Riding(cam, horse, player, spot, 0f, 65f, 14f, Path.Combine(dir, "view-barn-wall"), render);
 
                     // 3. In the aisle between the stalls, view swung toward a stall.
