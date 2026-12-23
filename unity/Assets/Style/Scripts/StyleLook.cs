@@ -206,7 +206,7 @@ namespace Style
             // this one larger on phones and iPads (user, Dec 22: "\"style\" button currently large text").
             buttonStyle.fontSize = Mathf.Max(12, Ranch.RanchHud.FontBase / 38);
             GUI.color = new Color(1f, 1f, 1f, 0.92f);
-            if (Ranch.RanchHud.Button(Ranch.RanchHud.MenuSlot(4), On ? "Style: new" : "Style: classic", buttonStyle))
+            if (Ranch.RanchHud.Button(Ranch.RanchHud.MenuSlot(4), On ? "Style: new" + Plain() : "Style: classic", buttonStyle))
             {
                 if (On) Restore(); else Apply();
                 PlayerPrefs.SetInt(Pref, On ? 1 : 0);
@@ -642,6 +642,24 @@ namespace Style
                 groundMats[m] = m.shader;
                 m.shader = groundShader;
             }
+        }
+
+        /// <summary>Names the drawn parts this device cannot show (a style shader that is missing from the build or
+        /// not supported by the device), for the Style button, so a tester can read it off the screen: for example
+        /// " (plain: ground)". Empty when everything is drawn.</summary>
+        static string Plain()
+        {
+            string list = "";
+            void Check(bool looked, Shader sh, string what)
+            {
+                if (looked && (sh == null || !sh.isSupported)) list += (list.Length > 0 ? ", " : "") + what;
+            }
+            Check(groundLooked, groundShader, "ground");
+            Check(toonLooked, toonShader, "shading");
+            Check(leafLooked, leafShader, "leaves");
+            Check(skyLooked, skyShader, "sky");
+            Check(seaLooked, seaShader, "water");
+            return list.Length > 0 ? " (plain: " + list + ")" : "";
         }
 
         static readonly Dictionary<Material, Shader> groundMats = new Dictionary<Material, Shader>();

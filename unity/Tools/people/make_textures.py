@@ -109,6 +109,25 @@ def add_print(arr, region, poly, rgb, scale=0.9, knit=None):
     return arr
 
 
+def paint_nails(im, tris):
+    """Nail beds a touch lighter and pinker than the fingertip skin, with a fine darker edge (hands pass, Dec 23)."""
+    if not tris:
+        return im
+    from PIL import ImageDraw
+    W, H = im.size
+    m = Image.new('L', (W, H), 0); d = ImageDraw.Draw(m)
+    for t in tris:
+        d.polygon([(u * W, (1 - v) * H) for u, v in t], fill=255)
+    m = m.filter(ImageFilter.MaxFilter(3))
+    edge = np.asarray(m.filter(ImageFilter.MaxFilter(3)), np.float32) / 255 - np.asarray(m, np.float32) / 255
+    inner = np.asarray(m.filter(ImageFilter.GaussianBlur(0.8)), np.float32)[..., None] / 255
+    a = np.asarray(im, np.float32)
+    nail = a * 0.72 + np.array([236, 196, 190], np.float32) * 0.28
+    a = a * (1 - inner * 0.7) + nail * inner * 0.7
+    a = a * (1 - edge[..., None] * 0.18)
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+
+
 materials = {}
 for tag in ('F', 'M'):
     man = json.load(open(os.path.join(BUILD, f'rider_{tag}_build.json')))
@@ -122,6 +141,7 @@ for tag in ('F', 'M'):
     skins = {}
     for k in ('white', 'black'):
         im = fit(load(src[f'Skin{tag}_{k}']['diffuseTexture']).convert('RGB'), 1024)
+        im = paint_nails(im, man.get('nailUV', []))
         skins[k] = save_rgb(np.asarray(im, np.float32) / 255, f'{P}Skin_{k}_col.jpg')
     mats['M_Skin'] = {'base': skins['white'], 'smoothness': 0.38, 'variants': skins}
     mats['M_Cornea'] = {'base': None, 'color': [1, 1, 1, 0.06], 'transparent': True, 'smoothness': 0.96}

@@ -412,8 +412,8 @@ def ph_import(asset, loc, rot_z=0.0, scale=1.0, tint=None):
 
 PH_DONE = {}
 def convert_ph_material(asset, m, tint):
-    key = m.name
-    if key in PH_DONE: return PH_DONE[key]
+    key = m.name.rsplit('.', 1)[0] if m.name[-4:-3] == '.' and m.name[-3:].isdigit() else m.name
+    if (key, tint) in PH_DONE: return PH_DONE[(key, tint)]   # a second copy of an asset shares its material
     nt = m.node_tree
     imgs = {}
     for n in nt.nodes:
@@ -442,15 +442,24 @@ def convert_ph_material(asset, m, tint):
     else:
         nm = new_mat(safe, col, 0.6, base=base, nor=nor, ms=ms, ao=ao,
                      alpha_clip=0.4 if leaves else 0.0, double=leaves)
-    PH_DONE[key] = nm
+    PH_DONE[(key, tint)] = nm
     return nm
 
 side = ph_import('side_table_01', (LAMP.x, LAMP.y, 0), 90)
 ph_import('modern_coffee_table_01', (SX + 0.1, SY + 1.15, 0), 90)
 ph_import('potted_plant_02', (WIN_X1 + 0.38, RY1 - 0.42, 0), 30, 1.25)
 ph_import('potted_plant_04', (cx + 0.75, RY1 - 0.08, WIN_Z0), 0)
-ph_import('hanging_picture_frame_01', (RX0 + 0.02, SY + 0.1, 1.55), -90)
+ph_import('hanging_picture_frame_01', (RX0 + 0.02, SY + 0.1, 1.55), 90)   # its picture faces -Y: turned into the room
 ph_import('standing_picture_frame_01', (LAMP.x + 0.12, LAMP.y - 0.12, 0.55), 70)
+# A lived-in room: display shelves on the side wall, a reading chair by the window, and a small horse
+# figure by the lamp (she grew up riding at Nina's).
+ph_import('wooden_display_shelves_01', (RX0 + 0.2, SY + 1.45, 0), 0)
+ph_import('modern_arm_chair_01', (RX1 - 0.75, SY + 1.5, 0), -57)
+SHX, SHY = RX0 + 0.2, SY + 1.45   # shelf boards at 0.40, 0.79, 1.16 m; top at 1.55 m
+ph_import('horse_statue_01', (SHX, SHY - 0.25, 1.165), 75, 1.1)
+ph_import('standing_picture_frame_01', (SHX, SHY + 0.2, 0.795), 10, 1.3)
+ph_import('potted_plant_04', (SHX, SHY + 0.3, 1.555), 0, 0.8)
+ph_import('cardboard_box_01', (SHX - 0.02, SHY - 0.15, 0.405), 90, 0.55)
 # Three moving boxes by the right wall: "one car, three boxes".
 ph_import('cardboard_box_01', (RX1 - 0.4, SY - 0.6, 0), 8)
 ph_import('cardboard_box_01', (RX1 - 0.38, SY - 0.05, 0), -5)
