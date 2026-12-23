@@ -51,6 +51,18 @@ for key, rel in SRC.items():
         im.putalpha(13)          # URP Terrain Lit takes smoothness from the diffuse alpha: keep it matte
         im.save(os.path.join(OUT, f'{key}_{s}.png'))
 
+# The ranch's dirt paths in winter (B436): mostly bare, trodden dirt, with old snow lying in patches and along
+# the edges, so the snowy grass beside a path doesn't end in a hard white line. Winter only (no fall copy).
+a = np.asarray(Image.open(os.path.join(A, 'Ranch/Art/Textures/terrain_path_matte.png')).convert('RGB'), np.float32) / 255
+n = a.shape[0]
+m = np.clip((tiling_noise(n, 7, 401) * 0.7 + tiling_noise(n, 36, 402) * 0.3 - 0.5) / 0.08, 0, 1)[..., None]
+lum = (a * np.array([0.3, 0.59, 0.11])).sum(-1, keepdims=True)
+dirt = (a * 0.55 + lum * np.array([1.0, 0.92, 0.8]) * 0.45) * 0.86 * (1 - 0.2 * m)   # dull, dry weeds, damp dirt by the snow
+old = SNOW * 0.9 * (0.9 + 0.1 * np.clip(lum / max(1e-3, float(lum.mean())), 0, 1.5) / 1.5)   # packed, grayer snow
+im = Image.fromarray((np.clip(dirt * (1 - m) + old * m, 0, 1) * 255).astype(np.uint8))
+im.putalpha(13)
+im.save(os.path.join(OUT, 'ranch_path_winter.png'))
+
 # Ground-cover cards (GrassLawn, GrassTall, Wildflowers share ground_tuft_atlas: grass tiles 0-3 on the top row,
 # flower tiles 4-7 below). Fall: tawny grass, faded seed-head flowers. Winter: straw-tan grass, and the flower
 # tiles become dry tall grass (copies of tiles 2, 3, 0, 3), so nothing blooms. Kept RGBA for the alpha cut.
@@ -89,9 +101,9 @@ src = Image.open(os.path.join(A, 'World/Art/Textures/world_leaf_autumn_atlas.png
 a = np.asarray(src, np.float32) / 255
 n = a.shape[0]
 lum = (a[..., :3] * np.array([0.3, 0.59, 0.11])).sum(-1, keepdims=True)
-brown = np.clip(lum * np.array([0.74, 0.56, 0.42]) * 0.85, 0, 1)
+brown = np.clip(lum * np.array([0.7, 0.53, 0.4]) * 0.72, 0, 1)   # dark: sunlit leaf cards read much lighter
 gone = tiling_noise(n, 48, 11) > 0.47
-dust = np.clip((tiling_noise(n, 70, 23) * 0.6 + lum[..., 0] * 0.55 - 0.64) / 0.08, 0, 1)[..., None]
+dust = np.clip((tiling_noise(n, 70, 23) * 0.6 + lum[..., 0] * 0.55 - 0.72) / 0.03, 0, 1)[..., None]
 a[..., :3] = brown * (1 - dust) + SNOW * dust
 a[..., 3] = np.where(gone, 0, a[..., 3])
 # Clear pixels take the leaves' mean brown: far trees are drawn from small mips, where clear pixels' color
