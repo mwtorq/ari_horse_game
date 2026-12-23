@@ -259,7 +259,7 @@ namespace Ranch
             if (view != null && hasMoved)
             {
                 if (viewCam == null) viewCam = view.GetComponent<Camera>();
-                CameraView.ViewComfort.Apply(viewCam, CameraView.ViewComfort.Closeness(view.position, transform) * 12f, dt);
+                CameraView.ViewComfort.Apply(viewCam, CameraView.ViewComfort.Closeness(view.position, transform) * 16f, dt);
             }
             if (hasMoved) hintAlpha = Mathf.MoveTowards(hintAlpha, 0f, Time.deltaTime * 0.8f);
         }

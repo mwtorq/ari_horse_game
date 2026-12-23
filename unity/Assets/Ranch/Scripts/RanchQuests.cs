@@ -128,6 +128,14 @@ namespace Ranch
             if (people.Count == 0) FindPeople();
             Person host = null;
             foreach (var p in people) if (p.role == role && p.at != null) { host = p; break; }
+            // The host keeps their own hours (B306): no show starts while they are home for the day.
+            if (host != null && !People.PersonWander.IsAround(host.name))
+            {
+                hostTalked.Remove(role);
+                if (Ranch.RanchHud.Button(at, host.name + " is away", style))
+                    said = host.name + " has gone home for now. Come back when " + host.name + " is at the show grounds.";
+                return false;
+            }
             bool ready = host == null || (hostTalked.TryGetValue(role, out float when) && Time.time - when < HostMemory);
             if (ready)
             {
