@@ -116,18 +116,12 @@ Shader "Style/Leaf"
             half Dabs(float3 p)
             {
                 float3 c = floor(p), f = frac(p);
-                float best = 8.0, pick = 0.0;
-                for (int z = -1; z <= 1; z++)
-                for (int y = -1; y <= 1; y++)
-                for (int x = -1; x <= 1; x++)
-                {
-                    float3 g = float3(x, y, z);
-                    float3 o = float3(DabHash(c + g), DabHash(c + g + 19.7), DabHash(c + g + 41.3));
-                    float3 r = g + o - f;
-                    float dd = dot(r, r);
-                    if (dd < best) { best = dd; pick = o.x; }
-                }
-                return pick;
+                f = f * f * (3.0 - 2.0 * f);
+                float a0 = lerp(DabHash(c), DabHash(c + float3(1, 0, 0)), f.x);
+                float a1 = lerp(DabHash(c + float3(0, 1, 0)), DabHash(c + float3(1, 1, 0)), f.x);
+                float b0 = lerp(DabHash(c + float3(0, 0, 1)), DabHash(c + float3(1, 0, 1)), f.x);
+                float b1 = lerp(DabHash(c + float3(0, 1, 1)), DabHash(c + float3(1, 1, 1)), f.x);
+                return lerp(lerp(a0, a1, f.y), lerp(b0, b1, f.y), f.z);
             }
 
             half4 frag(Varyings i) : SV_Target
@@ -136,8 +130,8 @@ Shader "Style/Leaf"
                 half3 albedo = LeafSample(i.uv).rgb * _BaseColor.rgb;
                 if (_Flat > 0.5h)
                 {
-                    half dab = Dabs(i.positionWS * 3.2);
-                    albedo *= dab < 0.34h ? 0.78h : dab < 0.74h ? 0.94h : 1.10h;
+                    half dab = Dabs(i.positionWS * 4.5);
+                    albedo *= dab < 0.40h ? 0.78h : dab < 0.60h ? 0.94h : 1.10h;
                 }
                 // The mesh normals are the rounded normals of each leaf mass, the same on both faces of a card.
                 // The solid core of a crown is lit evenly as leaf shade (its own facets would show otherwise).
