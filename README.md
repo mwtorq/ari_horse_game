@@ -335,7 +335,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 
 ### App
 - **iPhone, iPad and Android (B660):** the same game on all three, from one Unity project: the same world, features, look, controls and save format. On Android the picture fills the whole screen, under a camera cut-out too, and the buttons and text keep clear of it, as they do around an iPhone's notch. *(The Android build is new and still awaits its first check on a device.)*
-- **Game font (B700):** every label, button, notice board and phone screen uses Signika, a free font made for road signs: clear at small phone sizes, with friendly rounded letters. It ships inside the app, so iPhone, iPad and Android show the same letters.
+- **Game font (B700):** every label, menu, button and phone screen, and the lettering on shop, road and street signs, barn signs, the farm stand, notice posters and the town clock, uses Signika, a free font made for road signs: clear at small phone sizes, with friendly rounded letters. It ships inside the app, so iPhone, iPad and Android show the same letters.
 - App icon: the paint horse on a blue background.
 - The app is named A Horse Chapter under the icon and on the title screen.
 

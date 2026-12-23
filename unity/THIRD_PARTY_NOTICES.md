@@ -161,7 +161,7 @@ No attribution is required. It is recorded here for provenance.
 
 ## Caladea Bold font — Apache License 2.0
 
-Used only to draw the lettering baked into the world's sign texture (`Assets/World`); the font file itself is not shipped. Source: [fonts.google.com/specimen/Caladea](https://fonts.google.com/specimen/Caladea).
+No longer used: the world's sign, road sign and clock textures are lettered in Signika since B700 (see "Game font" below). Earlier versions drew them with Caladea Bold; the font file was never shipped.
 
 ## Freesound sounds — CC0 1.0 (public domain)
 
@@ -229,7 +229,7 @@ Changes: scaled to life size, turned and re-exported by `Tools/blender/build_cat
 
 ## Town notice board (B235)
 
-`Assets/Ranch/Art/Textures/notice_poster_diff.png`, `notice_hay_diff.png` and `notice_lost_diff.png` are made by `Tools/notices/make_poster.py` and `make_old_notices.py` (original art, procedural paper). The lettering is rendered with the DejaVu Serif fonts (Bitstream Vera license, free to use; no font files are in this repository). The live lines on the poster use Unity's built-in LegacyRuntime font.
+`Assets/Ranch/Art/Textures/notice_poster_diff.png`, `notice_hay_diff.png` and `notice_lost_diff.png` are made by `Tools/notices/make_poster.py` and `make_old_notices.py` (original art, procedural paper). The lettering, and the live lines on the poster, use the game font Signika (SIL OFL, see "Game font" below).
 
 ## Economy: farm stand and things to gather (B80, B82)
 
@@ -248,7 +248,7 @@ Models in `Assets/Economy/Art/Models/` are built by `Tools/blender/build_economy
 | rock_09 (model) | field stones to gather (seven pebbles scaled into a small pile, 8.4k triangles) | [polyhaven.com/a/rock_09](https://polyhaven.com/a/rock_09) |
 | flower_gazania (model) | wildflowers to gather (four clumps in a patch, 7.8k triangles) | [polyhaven.com/a/flower_gazania](https://polyhaven.com/a/flower_gazania) |
 
-The mushrooms, crystals and their rock, the stand's posts, boards and corrugated roof are modeled in the script. The FARM STAND header and the chalk writing (`econ_header_diff.jpg`, `econ_chalk_*_diff.jpg`) and the mushroom cap texture are drawn by the script (lettering in DejaVu Serif Bold, Bitstream Vera license). The stand reuses the ranch's planks and corrugated iron textures, and the crystal rock reuses the town stone texture.
+The mushrooms, crystals and their rock, the stand's posts, boards and corrugated roof are modeled in the script. The FARM STAND header and the chalk writing (`econ_header_diff.jpg`, `econ_chalk_*_diff.jpg`) and the mushroom cap texture are drawn by the script (lettering in Signika Bold, the game font). The stand reuses the ranch's planks and corrugated iron textures, and the crystal rock reuses the town stone texture.
 
 ## Drawn graphics style ground shader (B449)
 
@@ -264,4 +264,4 @@ The saddles on the racks and stands are cut from the paint horse's Western saddl
 
 | Asset | Used for | Source | License |
 |-------|----------|--------|---------|
-| Signika Regular and Bold (`Assets/Fonts/Resources/GameFont/Signika-*.ttf`) | all HUD text, buttons, the notice board and the opening phone screen | [github.com/googlefonts/Signika](https://github.com/googlefonts/Signika), files from Google Fonts | SIL Open Font License 1.1, Copyright 2018 The Signika Project Authors; full text in `Assets/Fonts/OFL-Signika.txt` |
+| Signika Regular and Bold (`Assets/Fonts/Resources/GameFont/Signika-*.ttf`) | all HUD text, menus and buttons, the opening phone screen, the notice board, and the lettering painted into the shop and road signs, street name signs, town clock, Rosa's and Juan's barn signs, the FARM STAND board and its chalkboard | [github.com/googlefonts/Signika](https://github.com/googlefonts/Signika), files from Google Fonts | SIL Open Font License 1.1, Copyright 2018 The Signika Project Authors; full text in `Assets/Fonts/OFL-Signika.txt` |
