@@ -249,11 +249,16 @@ namespace Rider
             var v = new Vector3[b.v.Length];
             for (int i = 0; i < v.Length; i++) v[i] = fromRoot.MultiplyPoint3x4(s * C(b.v[i]) + t);
             var ww = western.boneWeights;
+            float cuff = ulo.y + 0.7f * (uhi.y - ulo.y);
             var bw = new BoneWeight[v.Length]; var uv = new Vector2[v.Length];
             for (int i = 0; i < v.Length; i++)
             {
                 int best = 0; float bd = float.MaxValue;
-                for (int j = 0; j < wv.Length; j++) { float d = (wv[j] - v[i]).sqrMagnitude; if (d < bd) { bd = d; best = j; } }
+                for (int j = 0; j < wv.Length; j++)
+                {
+                    if (wr[j].y > cuff) continue;      // the folded cuff's weights pull the boot top apart (run 51404760420)
+                    float d = (wv[j] - v[i]).sqrMagnitude; if (d < bd) { bd = d; best = j; }
+                }
                 if (ww != null && ww.Length == wv.Length) bw[i] = ww[best];
             }
             // Texture: the Western shaft's UV islands are cut up, and nearest-point UVs fell across their edges
