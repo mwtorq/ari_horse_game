@@ -18,7 +18,7 @@ namespace Economy
 
         static System.Type Hay()
         {
-            if (!looked) { looked = true; hay = System.Type.GetType("Ranch.RanchHay, Assembly-CSharp"); }
+            if (!looked) { looked = true; hay = System.Type.GetType("Ranch.RanchHay") ?? System.Type.GetType("Ranch.RanchHay, Assembly-CSharp"); }
             return hay;
         }
 
