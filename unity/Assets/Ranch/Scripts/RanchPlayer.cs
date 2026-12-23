@@ -431,6 +431,9 @@ namespace Ranch
             if (Physics.SphereCast(from, 0.3f, side, out _, 1.6f, ~0, QueryTriggerInteraction.Ignore)) side = -side;
             Vector3 spot = h.transform.position + side * 1.5f + Vector3.up * 0.3f;
             transform.position = spot;
+            // Where you get off is good ground now: the safety net must not send you back to where you last walked
+            // (user: "got off horse and it took back to town (from sea city)", which lies 80 m lower).
+            SetSafeSpot(spot);
             yaw = h.transform.eulerAngles.y;
             pitch = 4f;
             body.enabled = true;
