@@ -221,6 +221,11 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
         w = g[..., None] + (w - g[..., None]) * 0.25
         w = w * np.array([1.06, 1.0, 0.96], np.float32)
         rgb = Image.fromarray(np.clip(w, 0, 255).astype(np.uint8), "RGB")
+    if "asphalt" in name or "city_concrete" in name or "city_pave" in name:
+        # city ground: an even painted surface, cracks and stains kept only as a hint
+        w = np.asarray(rgb, np.float32)
+        paint = np.median(w.reshape(-1, 3), axis=0)
+        rgb = Image.fromarray(np.clip(paint + (w - paint) * 0.45, 0, 255).astype(np.uint8), "RGB")
     if "rock" in name:
         # Rocks as the reference games paint them: a few broad flat planes in soft pink-lilac stone colors with
         # crisp borders, light planes and shade planes, and only a hint of the photo's cracks.
@@ -246,6 +251,8 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
     target = np.clip(mean_before * np.array(tone, np.float32), 0, 1)
     if "bark" in name:
         target = np.array([100, 76, 56], np.float32) / 255.0      # trunks a warm mid brown, not gray-olive
+    if "asphalt" in name:
+        target = np.array([112, 116, 126], np.float32) / 255.0    # a lighter blue-gray street, as drawn games paint roads
     if "slate_worn" in name:
         target = np.array([132, 124, 118], np.float32) / 255.0    # a lighter warm gray roof
     if "barn_red" in name:
