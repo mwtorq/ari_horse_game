@@ -1388,6 +1388,27 @@ def shop_width(index, theme):
     return WIDTHS[(index * 4 + index // 3) % len(WIDTHS)]
 
 
+SHOP_DEPTHS = [10.0, 11.2, 9.0, 10.0, 12.0, 9.4, 10.6]      # B603: and in different depths (m); the front wall stays put
+
+
+# back yards with fences close behind (measured by the world thread): these stay at 11 m or less
+SHALLOW_LOTS = {"Gary": 11.0, "Ray": 11.0, "Mary": 11.0, "Mark": 11.0, "Owen": 11.0}
+
+
+def shop_depth(index, theme, first=""):
+    """Outer depth of shop number `index`. The front wall, door, porch and sign stay where they are; the back wall
+    moves, and the counter, back shelves and shopkeeper move with it. Sale barns and the hotel keep 10 m."""
+    if theme in ("sales", "breeding", "hotel"):
+        return 10.0
+    return min(SHOP_DEPTHS[(index * 5 + index // 7) % len(SHOP_DEPTHS)], SHALLOW_LOTS.get(first, 99.0))
+
+
+def bk():
+    """How far the back of this shop sits beyond the standard 10 m room, in the room-centered coordinates the shop is
+    built in: add it to anything that goes with the back wall (counter, keeper), subtract it for the door end."""
+    return LAYOUT.get("bk", 0.0)
+
+
 def make_layout(index, name, theme, width=9.0):
     """The layout of shop number `index` (its place in the build list). Counter and table arrangements step through
     their lists with different strides, so neighbors never match; finishes come from a random stream of the name."""
@@ -1455,6 +1476,8 @@ def _islands(hw, fl):
             if all((cx - x) ** 2 + (cy - y) ** 2 > 1.6 ** 2 for x, y in isl):
                 isl.append((cx, cy))
                 break
+    b = bk()        # a deep shop spreads its tables out; a shallow one pulls the rear tables forward of the counter
+    isl = [(x, y + (b if b < 0 else 0.6 * b) if y > -1 else y - (0.5 * b if b > 0 else 0)) for x, y in isl]
     v = [Vector((x, y, fl)) for x, y in isl]
     return v[::-1] if LAYOUT.get("swap") else v
 
@@ -1483,8 +1506,8 @@ def table_goods(g, top, picks, w=1.0, rz=0.0, rows=2):
 
 def counter_goods(g, picks, n=3):
     x0, x1 = counter_span()
-    top = Vector(((x0 + x1) / 2, 2.3, 0.18 + 1.02))
-    a = Vector((x0 + 1.75, 2.3, top.z))                          # right of the till, bell and ledger; short of the scale
+    top = Vector(((x0 + x1) / 2, 2.3 + bk(), 0.18 + 1.02))
+    a = Vector((x0 + 1.75, 2.3 + bk(), top.z))                          # right of the till, bell and ledger; short of the scale
     if x1 - x0 < 3.5:
         n = 1
     u = Vector((1, 0, 0))
@@ -1614,7 +1637,7 @@ def extras(g, theme, hw, hd, fl, WT):
         spots = [(-1.5, 1.75, 0.62, 0.42), (0.3, 1.8, 0.5, 0.36), (2.0, 1.75, 0.62, 0.42)] if bare else \
                 [(-1.2, 1.75, 0.6, 0.4), (1.9, 2.5, 0.42, 0.28)] if side == "short" else [(-1.3, 2.5, 0.42, 0.28), (1.6, 2.5, 0.42, 0.28)]
         for k, (y, z, pw, ph_) in enumerate(spots):
-            if nook and y > 0.2:              # that stretch of wall is inside the stockroom
+            if nook and y > 0.2 + bk():              # that stretch of wall is inside the stockroom
                 continue
             q = g.rnd.randrange(4)
             g.panel("paintings", ((q % 2) / 2, 1 - (q // 2 + 1) / 2, (q % 2 + 1) / 2, 1 - (q // 2) / 2), x, y, fl + z,
@@ -1625,13 +1648,13 @@ def extras(g, theme, hw, hd, fl, WT):
     k = CHALK_OF.get(theme, 0)
     cx0, cx1 = counter_span()
     g.panel("chalk", ((k % 2) / 2 + 0.01, 1 - (k // 2 + 1) / 2 + 0.01, (k % 2 + 1) / 2 - 0.01, 1 - (k // 2) / 2 - 0.01),
-            cx0 + 0.95, 2.3 - 0.31, fl + 0.5, 0.62, 0.62, -math.pi / 2, frame="rack_wood", depth=0.02, border=0.03)
+            cx0 + 0.95, 2.3 + bk() - 0.31, fl + 0.5, 0.62, 0.62, -math.pi / 2, frame="rack_wood", depth=0.02, border=0.03)
     # bell and a ledger on the counter; a scale where goods are weighed
     top = fl + 1.02
-    g.bell(cx0 + 1.05, 2.15, top)
-    g.book(cx0 + 1.4, 2.35, top, 0.2, g.rnd.randrange(8), 0.035, 0.3, 0.22)
+    g.bell(cx0 + 1.05, 2.15 + bk(), top)
+    g.book(cx0 + 1.4, 2.35 + bk(), top, 0.2, g.rnd.randrange(8), 0.035, 0.3, 0.22)
     if theme in ("feed", "grocery", "general", "bakery", "treats", "garden"):
-        g.scale(cx1 - 0.4, 2.35, top, 0.0)
+        g.scale(cx1 - 0.4, 2.35 + bk(), top, 0.0)
     window_displays(g, theme, hw, hd, fl, WT)
     # the porch: deck top 0.09 below the floor's 0.18; clear of the 1.5 m doorway
     py, pz = -hd - 0.62, fl - 0.09
@@ -1685,7 +1708,7 @@ def _garden(g, rows, hw, hd, fl, cols, H, WT, CEIL):
         table_goods(g, top, [ph("tray"), ph("plant", 2), ph("clay_pot", 2), seed_rack_f()] if i == 0 else [ph("plant", 3), ph("tray")])
         cols.append((c.x, c.y, fl + 0.4, 1.1, 0.65, 0.8))
     for k, key in enumerate(("spade", "sledge")):
-        g.put("spade", -hw + WT + 0.25, -3.4 + k * 0.25, fl, math.pi / 2, tilt=('X', 0.1))
+        g.put("spade", -hw + WT + 0.25, -3.4 - bk() + k * 0.25, fl, math.pi / 2, tilt=('X', 0.1))
     counter_goods(g, [seed_rack_f(), ph("gloves"), ph("clay_pot", 2)])
 
 
@@ -1799,8 +1822,9 @@ def _clothing(g, rows, hw, hd, fl, cols, H, WT, CEIL):
     # (moved off the doorway, where it blocked the way in: now along the bare stretch of the front wall)
     isx = sum(x for x, _ in LAYOUT.get("islands", ISLANDS[0]))
     jx = -2.3 if isx > 0.1 else 2.3 if isx < -0.1 else (-2.3 if LAYOUT.get("swap") else 2.3)
-    rail(g, jx - 0.75, -3.0, jx + 0.75, -3.0, fl + 1.15, ["denim", "denim", "canvas_tan", "knit_gray"], ["jeans"])
-    cols.append((jx, -3.0, fl + 0.6, 1.6, 0.5, 1.2))
+    jy = -3.0 - bk()
+    rail(g, jx - 0.75, jy, jx + 0.75, jy, fl + 1.15, ["denim", "denim", "canvas_tan", "knit_gray"], ["jeans"])
+    cols.append((jx, jy, fl + 0.6, 1.6, 0.5, 1.2))
     counter_goods(g, [hats("felt_brown"), folded_stack(["plaid_red", "denim"])])
 
 
@@ -1818,7 +1842,7 @@ def _equipment(g, rows, hw, hd, fl, cols, H, WT, CEIL):
         table_goods(g, top, [ph("toolbox"), ph("hatchet", 2), ph("saw"), ph("hammer", 2), ph("tape", 3), ph("crowbar", 2)])
         cols.append((c.x, c.y, fl + 0.4, 1.1, 0.65, 0.8))
     for k in range(3):
-        g.put(("sledge", "spade", "sledge")[k], hw - WT - 0.22, -3.6 + k * 0.25, fl, -math.pi / 2, tilt=('X', 0.1))
+        g.put(("sledge", "spade", "sledge")[k], hw - WT - 0.22, -3.6 - bk() + k * 0.25, fl, -math.pi / 2, tilt=('X', 0.1))
     counter_goods(g, [ph("tape", 2), ph("oil_tin", 2), ph("hammer")])
 
 
