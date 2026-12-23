@@ -1,46 +1,66 @@
-"""Style copy of the grass and wildflower tuft atlas (B447): broader, softer blades that are lighter toward the tips
-and deeper at the base, and stronger flower colors. Same size, layout and name, so Style.StyleLook swaps it in by
-name while the style is on.
+"""Style copy of the grass and wildflower tuft atlas (B449 step 3): chunky, clearly drawn blades in three greens with
+a light midline, and bold five-petal flowers. Same size (1024 x 512), 4 x 2 layout and name as the original
+(top row: lawn, lawn, tall, tall-dry; bottom row: four wildflower tufts), so Style.StyleLook swaps it in by name.
 
-Run from unity/: python3 -I Tools/style/paint_tufts.py Assets/Ranch/Art/Textures/ground_tuft_atlas.png Assets/Style/Resources/Style/Tex
+Run from unity/: python3 -I Tools/style/paint_tufts.py Assets/Style/Resources/Style/Tex
 """
-import os, sys
-import numpy as np
-from PIL import Image, ImageFilter
+import math, os, random, sys
+from PIL import Image, ImageDraw
 
-src, out_dir = sys.argv[1], sys.argv[2]
-im = Image.open(src).convert("RGBA")
-w, h = im.size
-a = np.asarray(im, np.float32) / 255.0
-rgb, alpha = a[..., :3], a[..., 3]
+out_dir = sys.argv[1]
+S = 3
+T = 256 * S
+GREENS = [(48, 110, 40), (68, 134, 48), (92, 156, 56), (118, 178, 70)]
+LIGHT = (158, 204, 100)
+PETALS = [[(250, 250, 244)], [(246, 160, 192), (238, 112, 156)], [(252, 214, 72)], [(250, 250, 244), (236, 120, 160), (252, 214, 72)]]
 
-# Spread each blade's color into the clear pixels round it, then widen the blades by about a pixel and a half.
-pre = Image.fromarray((np.clip(rgb * alpha[..., None], 0, 1) * 255).astype(np.uint8))
-al = Image.fromarray((alpha * 255).astype(np.uint8))
-pre_b = np.asarray(pre.filter(ImageFilter.GaussianBlur(2.2)), np.float32) / 255.0
-al_b = np.asarray(al.filter(ImageFilter.GaussianBlur(2.2)), np.float32) / 255.0
-spread = pre_b / np.maximum(al_b[..., None], 1e-3)
-solid = alpha[..., None]
-color = rgb * solid + spread * (1 - solid)
-wide = np.asarray(al.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(0.7)), np.float32) / 255.0
-alpha2 = np.clip(np.maximum(alpha, wide * 1.15), 0, 1)
 
-# Blades (greens) go lighter and a little yellower toward the tips and deeper at the base; flowers keep their own
-# color and get stronger. Two rows of tiles, each row's base at its bottom edge.
-rows = 2
-v = 1.0 - (np.arange(h) % (h // rows)) / float(h // rows - 1)          # 0 at the base of a row, 1 at its top
-v = v[:, None, None]
-mx, mn = color.max(-1, keepdims=True), color.min(-1, keepdims=True)
-is_green = ((color[..., 1:2] >= color[..., 0:1]) & (color[..., 1:2] > color[..., 2:3])).astype(np.float32)
-tip = np.array([1.06, 1.08, 0.94], np.float32)
-base = np.array([0.80, 0.92, 0.80], np.float32)
-grass = color * (base + (tip - base) * v ** 0.8)
-gray = color.mean(-1, keepdims=True)
-flower = gray + (color - gray) * 1.3
-color = np.clip(grass * is_green + flower * (1 - is_green), 0, 1)
+def blade(d, x0, h, w, lean, tone):
+    """A tapered blade from the tile's bottom edge, bending to one side."""
+    left, right = [], []
+    for k in range(13):
+        t = k / 12.0
+        cx = x0 + lean * t * t
+        y = T - 2 - h * t
+        ww = w * (1 - t) ** 0.7
+        left.append((cx - ww, y)); right.append((cx + ww, y))
+    d.polygon(left + right[::-1], fill=GREENS[tone])
+    mid = [((l[0] + r[0]) / 2, l[1]) for l, r in zip(left, right)]
+    d.line(mid[1:10], fill=LIGHT if tone >= 2 else GREENS[tone + 1], width=max(2, int(w * 0.22)))
+    return mid[-1]
 
-out = np.dstack([color, alpha2[..., None]])
+
+def tile(seed, height, flowers=None):
+    r = random.Random(seed)
+    im = Image.new("RGBA", (T, T), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    tips = []
+    for layer, tone in ((0, 0), (1, 1), (2, 2), (3, 3)):          # back blades darker and taller
+        n = 9 - layer
+        for k in range(n):
+            x = T * (0.08 + 0.84 * (k + r.uniform(0.1, 0.9)) / n)
+            h = T * height * r.uniform(0.7, 1.0) * (1.0 - 0.14 * layer)
+            tips.append(blade(d, x, h, T * r.uniform(0.030, 0.046), T * r.uniform(-0.12, 0.12), tone))
+    if flowers:
+        for tip in r.sample(tips, 7):
+            s = T * r.uniform(0.030, 0.042)
+            x, y = min(max(tip[0], s * 2.2), T - s * 2.2), max(tip[1] + T * 0.02, s * 2.2)
+            col = r.choice(flowers)
+            for p in range(5):
+                a = p / 5 * math.tau + r.uniform(0, 1)
+                d.ellipse([x + math.cos(a) * s - s, y + math.sin(a) * s - s, x + math.cos(a) * s + s, y + math.sin(a) * s + s], fill=col)
+            d.ellipse([x - s * 0.6, y - s * 0.6, x + s * 0.6, y + s * 0.6], fill=(246, 190, 60) if col != (252, 214, 72) else (236, 150, 50))
+    return im.resize((256, 256), Image.LANCZOS)
+
+
+im = Image.new("RGBA", (1024, 512), (0, 0, 0, 0))
+for k, height in enumerate((0.78, 0.82, 0.94, 0.94)):
+    im.paste(tile(100 + k, height), (k * 256, 0))
+for k in range(4):
+    im.paste(tile(200 + k, 0.80, PETALS[k]), (k * 256, 256))
+base = Image.new("RGBA", im.size, GREENS[1] + (0,))        # clear pixels carry grass green: no dark fringe
+base.alpha_composite(im)
 os.makedirs(out_dir, exist_ok=True)
-dst = os.path.join(out_dir, os.path.basename(src))
-Image.fromarray((out * 255 + 0.5).astype(np.uint8), "RGBA").save(dst)
+dst = os.path.join(out_dir, "ground_tuft_atlas.png")
+base.save(dst)
 print("made ->", dst)
