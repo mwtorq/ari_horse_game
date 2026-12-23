@@ -27,6 +27,7 @@ namespace Opening
         const int DustMax = 80;
         const float DustLife = 2.6f;
         Transform dustRoot;
+        Mesh dustMesh;
         Transform[] puff;
         float[] age, grow, spinA;
         Vector3[] vel;
@@ -47,7 +48,13 @@ namespace Opening
             puff = new Transform[DustMax]; age = new float[DustMax]; grow = new float[DustMax]; spinA = new float[DustMax];
             vel = new Vector3[DustMax];
             dustBlock = new MaterialPropertyBlock();
-            var mesh = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
+            // Our own unit quad, facing -Z like Unity's (no reliance on built-in resources).
+            var mesh = new Mesh { name = "DustQuad" };
+            mesh.vertices = new[] { new Vector3(-0.5f, -0.5f, 0f), new Vector3(0.5f, -0.5f, 0f), new Vector3(-0.5f, 0.5f, 0f), new Vector3(0.5f, 0.5f, 0f) };
+            mesh.uv = new[] { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f) };
+            mesh.triangles = new[] { 0, 2, 1, 2, 3, 1 };
+            mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            dustMesh = mesh;
             for (int i = 0; i < DustMax; i++)
             {
                 var g = new GameObject("Puff");
@@ -111,7 +118,10 @@ namespace Opening
             int newest = (nextPuff + DustMax - 1) % DustMax;
             var cam = dustCam != null ? dustCam : Camera.main;
             string view = cam != null && puff[newest].gameObject.activeSelf ? $", newest in view at {cam.WorldToViewportPoint(puff[newest].position)}" : "";
-            return $"{live} live puffs, layer {puff[0].gameObject.layer}, shader {dustMat.shader.name}{first}{view}";
+            var mr = puff[newest].GetComponent<MeshRenderer>();
+            var mf = puff[newest].GetComponent<MeshFilter>();
+            string rend = $", mesh {(mf.sharedMesh != null ? mf.sharedMesh.vertexCount : -1)} verts, bounds {mr.bounds.size}, queue {dustMat.renderQueue}, pass ok {dustMat.passCount}";
+            return $"{live} live puffs, layer {puff[0].gameObject.layer}, shader {dustMat.shader.name}{first}{view}{rend}";
         }
 
         public void ClearDust()
@@ -124,6 +134,7 @@ namespace Opening
         void OnDestroy()
         {
             if (dustRoot != null) { if (Application.isPlaying) Destroy(dustRoot.gameObject); else DestroyImmediate(dustRoot.gameObject); }
+            if (dustMesh != null) { if (Application.isPlaying) Destroy(dustMesh); else DestroyImmediate(dustMesh); }
         }
 
         /// <summary>Turns the wheels for metres travelled, with the front pair steered by steerDeg.</summary>
