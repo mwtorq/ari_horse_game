@@ -8,7 +8,8 @@ namespace Ranch
     /// between 9 AM and 1 PM and stays open for six game hours. The notice board on the town plaza
     /// (RanchNoticeBoard) announces the next one. While it is open, any normal round at that venue is a
     /// championship entry; the three rival riders' results are fixed per championship. Placing pays once per
-    /// championship (a better place later pays the difference): 1st 250 coins and 5 gems, 2nd 100 coins and
+    /// championship (a better place later pays the difference). Prizes since B465: double a normal round, triple
+    /// at the grand final every 21 game days (see PrizeCoins). Before that: 1st 250 coins and 5 gems, 2nd 100 coins and
     /// 1 gem, 3rd 40 coins. The schedule is worked out from a per-profile seed, so nothing but the seed and the
     /// best place reached is saved. The dressage test at the Dressage Arena (Backlog.DressageShow, B311) joined
     /// the rotation later: profiles that already had a schedule keep their announced championships, and
@@ -49,14 +50,38 @@ namespace Ranch
             }
         }
         static readonly string[] Rivals = { "Heather", "Arianna", "Liz", "Willow" };
-        static readonly int[] PrizeCoins = { 250, 100, 40, 0 };
-        static readonly int[] PrizeGems = { 5, 1, 0, 0 };
+        // Prizes (user, Dec 22, 2026; B465). A championship pays double a normal round at that show, and the
+        // grand final, held every three game weeks at each show in turn, pays triple. The dressage final's set
+        // test has its own prizes. The race never pays gems.
+        static readonly int[] NoPrize = { 0, 0, 0, 0 };
+        static readonly int[] RingCoins = { 50, 30, 10, 0 }, RingGems = { 5, 1, 0, 0 };          // jumping and dressage, a normal round
+        static readonly int[] TimedCoins = { 30, 20, 10, 0 }, BarrelGems = { 1, 0, 0, 0 };       // barrels and the race
+        static readonly int[] DressageFinalCoins = { 120, 90, 30, 0 }, DressageFinalGems = { 5, 3, 1, 0 };
+        public const int FinalEvery = 21;          // game days
+
+        static int PrizeCoins(Event e, int place)
+        {
+            if (e.final && e.venue == "dressage") return DressageFinalCoins[place];
+            bool ring = e.venue == "jump" || e.venue == "dressage";
+            return (ring ? RingCoins : TimedCoins)[place] * (e.final ? 3 : 2);
+        }
+
+        static int PrizeGems(Event e, int place)
+        {
+            if (e.final && e.venue == "dressage") return DressageFinalGems[place];
+            int[] gems = e.venue == "jump" || e.venue == "dressage" ? RingGems : e.venue == "barrel" ? BarrelGems : NoPrize;
+            return gems[place] * (e.final ? 3 : 2);
+        }
+
+        /// <summary>"Championship", or "Grand Final" for the big one every three game weeks.</summary>
+        public static string Title(Event e) => e.final ? "Grand Final" : "Championship";
 
         public struct Event
         {
             public int index, day;
             public float hour;
             public string venue;
+            public bool final;          // the grand final, every three game weeks
             public bool Open(int d, float h) => d == day && h >= hour && h < hour + OpenHours;
             public bool Over(int d, float h) => d > day || (d == day && h >= hour + OpenHours);
         }
@@ -121,7 +146,17 @@ namespace Ranch
             // A different venue from the last one.
             int v = (int)(Hash(seed, i, 2) % (uint)venues.Length);
             if (i > 0 && venues[v] == before[i - 1].venue) v = (v + 1 + (int)(Hash(seed, i, 3) % (uint)(venues.Length - 1))) % venues.Length;
-            return new Event { index = i, day = day, hour = 9f + Hash(seed, i, 4) % 5u, venue = venues[v] };
+            var made = new Event { index = i, day = day, hour = 9f + Hash(seed, i, 4) % 5u, venue = venues[v] };
+            // Every three game weeks the next one is the grand final, at each of the four shows in turn.
+            int round = day / FinalEvery, lastRound = i == 0 ? 0 : before[i - 1].day / FinalEvery;
+            if (round > lastRound)
+            {
+                made.final = true;
+                made.day = round * FinalEvery;
+                made.hour = 10f;
+                made.venue = Venues4[(round - 1) % Venues4.Length];
+            }
+            return made;
         }
 
         static int Today => RanchClock.Instance != null ? RanchClock.Instance.day : 1;
@@ -195,10 +230,14 @@ namespace Ranch
         /// <summary>Best place reached in this championship (0 = 1st), or -1 when not entered.</summary>
         public static int BestPlace(Event e) => RanchStore.GetInt(Key(e), 0) - 1;
 
-        static string PrizeText(int place)
+        /// <summary>The first prize, for the poster.</summary>
+        public static string FirstPrize(Event e) => PrizeText(e, 0);
+
+        static string PrizeText(Event e, int place)
         {
-            if (PrizeCoins[place] <= 0) return "no prize";
-            return PrizeGems[place] > 0 ? $"{PrizeCoins[place]} coins and {PrizeGems[place]} gem{(PrizeGems[place] > 1 ? "s" : "")}" : $"{PrizeCoins[place]} coins";
+            int coins = PrizeCoins(e, place), gems = PrizeGems(e, place);
+            if (coins <= 0) return "no prize";
+            return gems > 0 ? $"{coins} coins and {gems} gem{(gems > 1 ? "s" : "")}" : $"{coins} coins";
         }
 
         /// <summary>Called by RanchShow and RanchRace when a round ends. Returns a line for the result banner, or
@@ -212,13 +251,13 @@ namespace Ranch
             int place = 0;
             foreach (float m in marks) if (lower ? m <= mark : m >= mark) place++;
             int before = BestPlace(e);
-            string head = $"Championship: {PlaceText(place)} place.";
-            if (place == 0) head = "Championship won! 1st place.";
+            string head = $"{Title(e)}: {PlaceText(place)} place.";
+            if (place == 0) head = Title(e) + " won! 1st place.";
             else head += $"  {names[0]} leads with {Mark(venue, marks[0])}.";
             if (before >= 0 && place >= before)
                 return head + (before < 3 ? $"  You already placed {PlaceText(before)}." : "  Try again while it is open.");
-            int coins = PrizeCoins[Mathf.Min(place, 3)] - (before >= 0 ? PrizeCoins[Mathf.Min(before, 3)] : 0);
-            int gems = PrizeGems[Mathf.Min(place, 3)] - (before >= 0 ? PrizeGems[Mathf.Min(before, 3)] : 0);
+            int coins = PrizeCoins(e, Mathf.Min(place, 3)) - (before >= 0 ? PrizeCoins(e, Mathf.Min(before, 3)) : 0);
+            int gems = PrizeGems(e, Mathf.Min(place, 3)) - (before >= 0 ? PrizeGems(e, Mathf.Min(before, 3)) : 0);
             RanchStore.SetInt(Key(e), place + 1);
             string pay = coins > 0 ? RanchWallet.Earn(coins, 0) : "";
             if (gems > 0) pay += (pay.Length > 0 ? ", " : "") + RanchWallet.EarnGems(gems);
@@ -249,9 +288,10 @@ namespace Ranch
             var e = Current();
             Field(e, out string[] names, out float[] marks);
             var sb = new System.Text.StringBuilder();
-            sb.Append($"{VenueName(e.venue)} Championship at {VenuePlace(e.venue)}\n");
+            sb.Append($"{VenueName(e.venue)} {Title(e)} at {VenuePlace(e.venue)}\n");
+            if (e.final) sb.Append("The big one: held every three weeks, with triple prizes.\n");
             sb.Append(WhenText(e)).Append('\n');
-            sb.Append($"Prizes: 1st {PrizeText(0)}, 2nd {PrizeText(1)}, 3rd {PrizeText(2)}\n");
+            sb.Append($"Prizes: 1st {PrizeText(e, 0)}, 2nd {PrizeText(e, 1)}, 3rd {PrizeText(e, 2)}\n");
             sb.Append("Riders entered: ");
             for (int k = 0; k < 3; k++) sb.Append(k > 0 ? ", " : "").Append($"{names[k]} {Mark(e.venue, marks[k])}");
             sb.Append('\n');
@@ -259,6 +299,15 @@ namespace Ranch
             if (best >= 0) sb.Append($"Your best so far: {PlaceText(best)} place\n");
             else if (e.Open(Today, Hour)) sb.Append("Ride to " + VenuePlace(e.venue) + " and start a round: it counts as your entry.\n");
             else sb.Append("When it opens, any round you ride there counts as your entry.\n");
+            // The grand final is advertised well ahead.
+            if (!e.final)
+                for (int i = e.index + 1; i < e.index + 40; i++)
+                {
+                    var f = Get(i);
+                    if (!f.final) continue;
+                    sb.Append($"Coming: the {VenueName(f.venue)} Grand Final on day {f.day} (in {f.day - Today} days), triple prizes: 1st {PrizeText(f, 0)}\n");
+                    break;
+                }
             var p = Previous();
             if (p.index >= 0)
             {
@@ -281,7 +330,7 @@ namespace Ranch
 
             if (nearBoard)
             {
-                float w = Mathf.Min(Ranch.RanchHud.PanelWidth(0.62f), Screen.height * 1.15f), h = u * 12.5f;
+                float w = Mathf.Min(Ranch.RanchHud.PanelWidth(0.62f), Screen.height * 1.15f), h = u * 15.5f;
                 var r = new Rect((Screen.width - w) / 2f, Screen.height * 0.2f, w, h);
                 GUI.color = new Color(0f, 0f, 0f, 0.62f);
                 GUI.DrawTexture(r, Texture2D.whiteTexture);
@@ -295,7 +344,7 @@ namespace Ranch
             var e = Current();
             if (e.Open(Today, Hour) && BestPlace(e) != 0)
             {
-                string line = $"{VenueName(e.venue)} Championship open until {HourText(e.hour + OpenHours)} at {VenuePlace(e.venue)}";
+                string line = $"{VenueName(e.venue)} {Title(e)} open until {HourText(e.hour + OpenHours)} at {VenuePlace(e.venue)}";
                 var lr = RanchHud.Row(line, title);          // its own row under the top bar, as tall as the wrapped words (B416)
                 GUI.color = new Color(0f, 0f, 0f, 0.6f);
                 Ranch.RanchHud.Label(new Rect(lr.x + 2f, lr.y + 2f, lr.width, lr.height), line, title);

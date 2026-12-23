@@ -281,6 +281,7 @@ namespace Ranch
         void MountHorse(RanchHorse h)
         {
             if (leading != null) { if (leading != h) leading.Lead(null); leading = null; }
+            if (lastMount != null && lastMount != h) lastMount.StayWith(null);
             mount = h;
             lastMount = h;
             sipsSeen = -1;
@@ -369,7 +370,7 @@ namespace Ranch
             mount = null;
             h.Dismount();
             SeatRider(null);
-            SettleInStall(h);
+            if (!SettleInStall(h)) h.StayWith(transform);      // it stays close until ridden, led or stabled (B471)
             // Step down on the horse's left, the side riders use, or the right if that is blocked.
             Vector3 side = -h.transform.right;
             Vector3 from = h.transform.position + Vector3.up * 1.0f;

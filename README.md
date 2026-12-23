@@ -224,6 +224,10 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 ### Riding
 - **Controls:** one finger moves you (and steers while riding); two fingers move the camera. No on-screen stick.
 - **Gaits** with planted hooves: walk, trot, posting trot (the rider rises on every other beat), canter and gallop, built for each horse. **(Riding checked on device: "riding works"; rider fit: "legs and rider are better now".)**
+- **Shows start with their host** (in progress): talk to the person who runs the show, press Start, and the round begins after a 3, 2, 1 count with your horse set on the line. Championships pay double; every three game weeks a Grand Final, rotating through the four shows, pays triple. The dressage arena letters are large boards, and the one to ride to is lit.
+- **Your horse stays with you** (in progress): get off and it stands close and walks after you. The Jump button jumps at once. Standing horses carry their heads straight.
+- **Evenings by season** (in progress): summer stays bright through the afternoon, with sunset until 9 PM and full dark at 11 PM; winter days are shorter.
+- **Rosa's Horse Sales** shows only the horses your level may buy (in progress).
 - **Sprint** with an energy bar that drains while you sprint and refills when you ease off.
 - **Natural strides:** long, ground-covering walk and trot strides, one gait shown at a time so the hooves keep pace with the ground through gait changes, and a slight look into a real turn.
 - **Speed arrows:** an up arrow and a down arrow step the horse up or down a gait; the keyboard arrow keys do the same.

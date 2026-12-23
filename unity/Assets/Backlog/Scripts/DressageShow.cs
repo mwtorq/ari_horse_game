@@ -48,6 +48,8 @@ namespace Backlog
 
         RanchPlayer player;
         bool running, nearA;
+        float goAt;
+        GUIStyle letter;
         int step;
         float stepAt, held, inForm, seen, total, bannerUntil;
         bool pirouetted;
@@ -95,12 +97,15 @@ namespace Backlog
         {
             if (player == null) player = GetComponent<RanchPlayer>();
             RanchHorse mount = player != null ? player.Mount : null;
-            nearA = mount != null && !running && (Flat - A).magnitude < StartReach && InArena(Flat, LeaveMargin - 2f);
+            // Entered at A, or beside Abby, who runs the test; Start then sets the horse at A.
+            nearA = mount != null && !running && (((Flat - A).magnitude < StartReach && InArena(Flat, LeaveMargin - 2f)) ||
+                RanchQuests.HostInReach("dressage host", transform.position));
             if (!running) return;
             if (mount == null) { Finish("You got off: the test is over."); return; }
             if (!InArena(Flat, LeaveMargin)) { Finish("You left the arena: the test is over."); return; }
             var d = Dressage.Instance;
             if (d == null) { Finish(""); return; }
+            if (Time.time < goAt) { stepAt = Time.time; return; }
 
             var s = Test[step];
             float e = Time.time - stepAt;
@@ -158,7 +163,15 @@ namespace Backlog
 
         void Begin()
         {
+            RanchHorse ridden = player != null ? player.Mount : null;
+            if (ridden != null && (Flat - A).magnitude > 4f)
+            {
+                Vector3 spot = new Vector3(A.x, ridden.transform.position.y, A.y + 1.5f);
+                if (Physics.Raycast(spot + Vector3.up * 30f, Vector3.down, out RaycastHit ground, 80f, ~0, QueryTriggerInteraction.Ignore)) spot.y = ground.point.y;
+                ridden.PlaceAt(spot + Vector3.up * 0.1f, 0f);      // at A, facing up the center line to C
+            }
             running = true;
+            goAt = Time.time + 3f;          // the test begins three seconds after Start
             step = 0;
             total = 0f;
             NextStep();
@@ -221,6 +234,7 @@ namespace Backlog
         void OnGUI()
         {
             if (RanchMap.IsOpen) return;
+            DrawLetters();
             if (!running && !nearA && Time.time >= bannerUntil) return;
             if (title == null)
             {
@@ -230,7 +244,15 @@ namespace Backlog
             int u = Mathf.Max(13, Ranch.RanchHud.FontBase / 30);
             title.fontSize = Mathf.RoundToInt(u * 1.2f); button.fontSize = Mathf.RoundToInt(u * 1.05f);
 
-            if (running)
+            if (running && Time.time < goAt)
+            {
+                // Three, two, one.
+                int keep = title.fontSize;
+                title.fontSize = Mathf.RoundToInt(u * 4f);
+                Shadowed(new Rect(Screen.width * 0.3f, Screen.height * 0.36f, Screen.width * 0.4f, u * 5f), Mathf.Clamp(Mathf.CeilToInt(goAt - Time.time), 1, 3).ToString());
+                title.fontSize = keep;
+            }
+            else if (running)
             {
                 var s = Test[step];
                 int left = Mathf.Max(0, Mathf.CeilToInt(s.time - (Time.time - stepAt)));
@@ -241,11 +263,44 @@ namespace Backlog
             else if (nearA)
             {
                 GUI.color = new Color(1f, 1f, 1f, 0.9f);
-                if (Ranch.RanchHud.Button(StartRect(), Best > 0 ? $"Start dressage test (best {Best}%)" : "Start dressage test", button)) Begin();
+                if (RanchQuests.HostButton("dressage host", StartRect(), Best > 0 ? $"Start dressage test (best {Best}%)" : "Start dressage test", button,
+                        transform.position, out string hostSaid)) Begin();
+                if (hostSaid != null) { banner = hostSaid; bannerUntil = Time.time + 6f; }
                 GUI.color = Color.white;
             }
             if (Time.time < bannerUntil)
                 Shadowed(new Rect(Screen.width * 0.15f, Screen.height * 0.26f, Screen.width * 0.7f, u * 6f), banner);
+        }
+
+        // The arena letters, large and plain (B464): a white board with a black letter stands over each marker
+        // on screen whenever you ride near the arena, and the one the test sends you to is yellow and bigger.
+        static readonly string[] LetterNames = { "A", "X", "C", "B", "E" };
+        static readonly Vector2[] LetterSpots = { A, X, C, new Vector2(Center.x + HalfW, Center.y), new Vector2(Center.x - HalfW, Center.y) };
+
+        void DrawLetters()
+        {
+            var cam = Camera.main;
+            if (cam == null || player == null || player.Mount == null || Ranch.RanchHud.Covered) return;
+            if ((Flat - Center).magnitude > 80f) return;
+            if (letter == null) letter = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+            int u = Mathf.Max(13, Ranch.RanchHud.FontBase / 30);
+            float ground = player.Mount.transform.position.y;
+            for (int i = 0; i < LetterNames.Length; i++)
+            {
+                Vector3 sp = cam.WorldToScreenPoint(new Vector3(LetterSpots[i].x, ground + 2.6f, LetterSpots[i].y));
+                if (sp.z < 1.5f) continue;
+                bool target = running && Time.time >= goAt && Test[step].kind == Kind.Reach && (Test[step].to - LetterSpots[i]).sqrMagnitude < 1f;
+                float size = Mathf.Clamp(u * 45f / sp.z, u * 1.7f, u * 4.2f) * (target ? 1.35f + 0.1f * Mathf.Sin(Time.time * 5f) : 1f);
+                var r = new Rect(sp.x - size * 0.5f, Screen.height - sp.y - size * 0.5f, size, size);
+                GUI.color = new Color(0f, 0f, 0f, 0.7f);
+                GUI.DrawTexture(new Rect(r.x - 3f, r.y - 3f, r.width + 6f, r.height + 6f), Texture2D.whiteTexture);
+                GUI.color = target ? new Color(1f, 0.85f, 0.2f) : new Color(1f, 1f, 1f, 0.95f);
+                GUI.DrawTexture(r, Texture2D.whiteTexture);
+                GUI.color = Color.black;
+                letter.fontSize = Mathf.RoundToInt(size * 0.72f);
+                GUI.Label(r, LetterNames[i], letter);
+            }
+            GUI.color = Color.white;
         }
 
         void Shadowed(Rect r, string text)

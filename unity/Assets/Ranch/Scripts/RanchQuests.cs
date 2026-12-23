@@ -74,6 +74,56 @@ namespace Ranch
             return null;
         }
 
+        // Every competition is started through the person who runs it (user, Dec 22, 2026; B466): talk to them
+        // first, then a Start button appears, and the round begins three seconds after it is pressed.
+        static readonly Dictionary<string, float> hostTalked = new Dictionary<string, float>();
+        const float HostReach = 16f, HostMemory = 240f;
+
+        /// <summary>True when the person with this role is within talking reach of that spot.</summary>
+        public static bool HostInReach(string role, Vector3 from)
+        {
+            if (people.Count == 0) FindPeople();
+            foreach (var p in people)
+            {
+                if (p.role != role || p.at == null) continue;
+                Vector3 gap = p.at.position - from;
+                gap.y = 0f;
+                return gap.magnitude <= HostReach;
+            }
+            return false;
+        }
+
+        /// <summary>Draws the start button of a show. Until its host has been talked to it reads "Talk to
+        /// (name)" (in reach of the host) or "See (name) first". Returns true when Start itself is pressed.
+        /// said is a line for the show's banner, or null.</summary>
+        public static bool HostButton(string role, Rect at, string startText, GUIStyle style, Vector3 from, out string said)
+        {
+            said = null;
+            if (people.Count == 0) FindPeople();
+            Person host = null;
+            foreach (var p in people) if (p.role == role && p.at != null) { host = p; break; }
+            bool ready = host == null || (hostTalked.TryGetValue(role, out float when) && Time.time - when < HostMemory);
+            if (ready)
+            {
+                if (!Ranch.RanchHud.Button(at, startText, style)) return false;
+                hostTalked.Remove(role);
+                return true;
+            }
+            Vector3 gap = host.at.position - from;
+            gap.y = 0f;
+            if (gap.magnitude <= HostReach)
+            {
+                if (Ranch.RanchHud.Button(at, "Talk to " + host.name, style))
+                {
+                    hostTalked[role] = Time.time;
+                    said = host.name + ": Ready when you are. Press Start, and you go on three.";
+                }
+            }
+            else if (Ranch.RanchHud.Button(at, "See " + host.name + " first", style))
+                said = host.name + " runs this show. Ride over and talk to " + host.name + " before you start.";
+            return false;
+        }
+
         /// <summary>The favors taken on today and not yet paid, one line each, for the Tasks list (B460).</summary>
         public static List<string> Active()
         {
