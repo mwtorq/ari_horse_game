@@ -142,6 +142,7 @@ namespace World.EditorTools
             { "m_gem", new Spec(null, null, C(0.86f, 0.16f, 0.5f), 0.85f, 0f, 1.4f) },
             { "cave_floor", new Spec(Tex + "cave_floor_diff.jpg", Tex + "cave_floor_nor.jpg", C(0.8f, 0.76f, 0.7f), 0.05f) },
             { "cave_wall", new Spec(Tex + "cave_wall_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.72f, 0.66f, 0.6f), 0.08f) },
+            { "cave_water", new Spec(null, null, C(0.05f, 0.065f, 0.07f), 0.96f) },              // shallow puddles in the caves (B672)
             { "rock_face", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", Color.white, 0.05f) },
             { "c_fac_brick", new Spec(Tex + "city_facade_brick.jpg", null, Color.white, 0.18f) },
             { "c_fac_concrete", new Spec(Tex + "city_facade_concrete.jpg", null, Color.white, 0.2f) },

@@ -1797,6 +1797,36 @@ def cave_system(k):
                 continue
             ln = min(room, rnd.uniform(0.4, 1.7))
             spire("cave_wall", (px, py, top + 0.35), 0.12 + 0.1 * ln, ln + 0.35, down=True, lump=0.1)
+    # scree along the foot of the walls and shallow puddles on the floor (B672)
+    def pebble(cx, cy, fz, r):
+        h = r * rnd.uniform(0.45, 0.8)
+        rings = [(Vector((cx, cy, fz - 0.05)), r * 0.85), (Vector((cx, cy, fz + h * 0.45)), r),
+                 (Vector((cx + rnd.uniform(-0.2, 0.2) * r, cy + rnd.uniform(-0.2, 0.2) * r, fz + h)), r * 0.45)]
+        t.lathe("cave_wall", rings, sides=7, jitter=0.22, tip=True)
+    for i in range(1, len(ALL) - 1, 2):
+        (x0, y0), (x1, y1) = ALL[i - 1][:2], ALL[i + 1][:2]
+        dl = math.hypot(x1 - x0, y1 - y0)
+        if dl < 0.5 or dl > 9.0:
+            continue
+        nx, ny = -(y1 - y0) / dl, (x1 - x0) / dl
+        x, y, fl, w, hgt = ALL[i]
+        for sd in (-1, 1):
+            for _ in range(rnd.randint(2, 5)):
+                off = sd * w * rnd.uniform(0.36, 0.46)
+                px, py = x + nx * off + rnd.uniform(-0.8, 0.8) * (x1 - x0) / dl, y + ny * off + rnd.uniform(-0.8, 0.8) * (y1 - y0) / dl
+                pebble(px, py, _floor_at(st, px, py) + 0.18, rnd.uniform(0.08, 0.32))
+    for i in range(4, len(ALL), 7):
+        if rnd.random() > 0.4:
+            continue
+        x, y, fl, w, hgt = ALL[i]
+        px, py = x + rnd.uniform(-0.2, 0.2) * w, y + rnd.uniform(-0.2, 0.2) * w
+        fz = _floor_at(st, px, py) + 0.06
+        R = rnd.uniform(0.6, 1.5)
+        n_ = 14
+        rim = [t.bm.verts.new((px + R * (1 + rnd.uniform(-0.3, 0.2)) * math.cos(2 * math.pi * j / n_) * 1.3,
+                               py + R * (1 + rnd.uniform(-0.3, 0.2)) * math.sin(2 * math.pi * j / n_), fz)) for j in range(n_)]
+        mid = t.bm.verts.new((px, py, fz))
+        t._tag([t.bm.faces.new([mid, rim[j], rim[(j + 1) % n_]]) for j in range(n_)], "cave_water")
     dress = t.finish()
     soften(dress, angle=50.0)
     obs.append(dress)
