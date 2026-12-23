@@ -1351,12 +1351,77 @@ def theme(name):
 
 
 # --- what each kind of shop shows. Each returns (shelf picks, side-wall builder or None, floor builder, counter builder)
+# ------------------------------------------------------------------ layouts (B602)
+# "All the shops are generally laid out the same way. Make them more randomized." Every shop gets its own layout,
+# picked from its place in the build list and its name, so it differs from the next shop but is the same every
+# build. build_town_art.house() reads LAYOUT for the shell (counter, shelves, wall and floor finish, lamp shades);
+# the goods read it for where the tables, counter things and corner displays go.
+# The shopkeeper stands at Blender (0, 3.45) in every shop (make_world.py), so every counter keeps x = 0 covered.
+COUNTERS = {            # name: (x0, x1, return side) at y = 2.3; a return is a short leg back to the wall shelves
+    "full": (-2.2, 2.2, 0), "short": (-1.45, 1.45, 0), "left": (-3.1, 0.9, 0), "right": (-0.9, 3.1, 0),
+    "L_left": (-2.3, 1.7, -1), "L_right": (-1.7, 2.3, 1)}
+ISLANDS = [             # two display tables on the shop floor; the 1.5 m aisle from the door to the counter stays clear
+    ((-1.9, -1.3), (1.9, -1.3)),      # side by side near the door
+    ((-1.9, -0.2), (1.9, -0.2)),      # side by side, deeper in
+    ((-1.9, -1.9), (1.9, 0.1)),       # staggered
+    ((-1.9, 0.1), (1.9, -1.9)),       # staggered the other way
+    ((-2.0, -2.0), (-2.0, 0.3)),      # both on the left, the right side open
+    ((2.0, -2.0), (2.0, 0.3)),        # both on the right
+]
+WALLS = ["t_plaster", "t_wall_sage", "t_wall_butter", "t_wall_blue", "t_wall_rose", "t_plaster", "t_wall_gray"]
+WAINSCOTS = ["t_wood", "t_trim", "t_wood_old", None, "t_wood", "t_trim"]      # None = plaster to the baseboard
+FLOORS = ["t_wood", "t_wood_old", "t_wood", "t_floor_check", "t_wood_old"]
+SHADES = ["t_green", "t_red", "t_white", "t_iron", "t_blue"]
+COUNTER_FRONTS = ["t_wood_old", "t_trim", "t_wood", "t_wood_old", "t_green", "t_blue"]
+TILE_TRADES = ("diner", "cafe", "bakery", "grocery", "vet")                    # these lean to a tiled floor
+LAYOUT = {}
+
+
+def make_layout(index, name, theme):
+    """The layout of shop number `index` (its place in the build list). Counter and table arrangements step through
+    their lists with different strides, so neighbors never match; finishes come from a random stream of the name."""
+    import random
+    import zlib
+    r = random.Random(zlib.crc32(name.encode()))
+    ckeys = ["full", "L_right", "left", "short", "L_left", "right"]
+    lay = {
+        "counter": ckeys[index % len(ckeys)],
+        "islands": ISLANDS[(index * 5 + index // 6) % len(ISLANDS)],
+        "back": "split" if (index % 3 == 1) else "full",                 # split = two shelf units with a back-room door between
+        "side": ("long", "short", "long", "one")[(index + index // 4) % 4],
+        "wall": WALLS[(index * 3 + r.randrange(2)) % len(WALLS)],
+        "wains": WAINSCOTS[(index * 5 + 1) % len(WAINSCOTS)],
+        "floor": "t_floor_check" if (theme in TILE_TRADES and r.random() < 0.7) else FLOORS[(index * 2 + r.randrange(2)) % len(FLOORS)],
+        "shade": SHADES[(index * 3) % len(SHADES)],
+        "front": COUNTER_FRONTS[(index * 5 + 2) % len(COUNTER_FRONTS)],
+        "swap": bool(index % 2),                                          # which side gets which corner display and table
+        "one_side": -1 if r.random() < 0.5 else 1,
+        "rug": r.random() < 0.45,
+    }
+    if theme == "feed" and lay["floor"] == "t_floor_check":
+        lay["floor"] = "t_wood_old"
+    lay["x0"], lay["x1"], lay["ret"] = COUNTERS[lay["counter"]]
+    return lay
+
+
+def set_layout(lay):
+    LAYOUT.clear()
+    LAYOUT.update(lay)
+
+
+def counter_span():
+    return LAYOUT.get("x0", -2.2), LAYOUT.get("x1", 2.2)
+
+
 def _corners(hw, hd, fl):
-    return [Vector((sx * (hw - 1.1), -hd + 1.2, fl)) for sx in (-1, 1)]
+    c = [Vector((sx * (hw - 1.1), -hd + 1.2, fl)) for sx in (-1, 1)]
+    return c[::-1] if LAYOUT.get("swap") else c
 
 
 def _islands(hw, fl):
-    return [Vector((sx * 1.9, -1.3, fl)) for sx in (-1, 1)]
+    isl = LAYOUT.get("islands", ISLANDS[0])
+    v = [Vector((x, y, fl)) for x, y in isl]
+    return v[::-1] if LAYOUT.get("swap") else v
 
 
 def table(g, c, rz=0.0, w=1.1, d=0.65, h=0.78, cell="rack_wood"):
@@ -1382,8 +1447,11 @@ def table_goods(g, top, picks, w=1.0, rz=0.0, rows=2):
 
 
 def counter_goods(g, picks, n=3):
-    top = Vector((0.0, 2.3, 0.18 + 1.02))
-    a = top + Vector((-0.2, 0, 0))
+    x0, x1 = counter_span()
+    top = Vector(((x0 + x1) / 2, 2.3, 0.18 + 1.02))
+    a = Vector((x0 + 1.75, 2.3, top.z))                          # right of the till, bell and ledger; short of the scale
+    if x1 - x0 < 3.5:
+        n = 1
     u = Vector((1, 0, 0))
     t = 0.0
     for k in range(n):
@@ -1500,24 +1568,32 @@ def extras(g, theme, hw, hd, fl, WT):
     are weighed) on the counter, and goods out on the front porch."""
     # door mat just inside
     g.box((0.0, -hd + WT + 0.55, fl + 0.006), (1.2, 0.7, 0.012), 0.0, "hessian")
-    # pictures high on the side walls (above shelves and racks, under the beams)
+    # pictures high on the side walls (above shelves and racks, under the beams); where the layout leaves a wall
+    # bare (B602: short or one-sided shelves) bigger pictures hang at eye level there
+    side = LAYOUT.get("side", "long")
     for s in ((-1, 1) if wants_side_shelves(theme) else ()):      # tack, clothing, farrier: the walls carry goods
         x = s * (hw - WT)
         face = math.pi if s > 0 else 0.0
-        for k, y in enumerate((-1.3, 1.6)):
+        bare = side == "one" and s != LAYOUT.get("one_side", 1)
+        spots = [(-1.5, 1.75, 0.62, 0.42), (0.3, 1.8, 0.5, 0.36), (2.0, 1.75, 0.62, 0.42)] if bare else \
+                [(-1.2, 1.75, 0.6, 0.4), (1.9, 2.5, 0.42, 0.28)] if side == "short" else [(-1.3, 2.5, 0.42, 0.28), (1.6, 2.5, 0.42, 0.28)]
+        for k, (y, z, pw, ph_) in enumerate(spots):
             q = g.rnd.randrange(4)
-            g.panel("paintings", ((q % 2) / 2, 1 - (q // 2 + 1) / 2, (q % 2 + 1) / 2, 1 - (q // 2) / 2), x, y, fl + 2.5,
-                    0.42, 0.28, face, frame="gold" if (k + s) % 2 else "rack_wood")
+            g.panel("paintings", ((q % 2) / 2, 1 - (q // 2 + 1) / 2, (q % 2 + 1) / 2, 1 - (q // 2) / 2), x, y, fl + z,
+                    pw, ph_, face, frame="gold" if (k + s) % 2 else "rack_wood")
+    if LAYOUT.get("rug"):
+        g.box((0.0, -1.1, fl + 0.005), (1.25, 2.7, 0.01), 0.0, ("plaid_red", "hessian", "plaid_green", "knit_cream")[g.rnd.randrange(4)])
     # chalkboard on the counter front, facing the door
     k = CHALK_OF.get(theme, 0)
+    cx0, cx1 = counter_span()
     g.panel("chalk", ((k % 2) / 2 + 0.01, 1 - (k // 2 + 1) / 2 + 0.01, (k % 2 + 1) / 2 - 0.01, 1 - (k // 2) / 2 - 0.01),
-            -1.3, 2.3 - 0.31, fl + 0.5, 0.62, 0.62, -math.pi / 2, frame="rack_wood", depth=0.02, border=0.03)
+            cx0 + 0.95, 2.3 - 0.31, fl + 0.5, 0.62, 0.62, -math.pi / 2, frame="rack_wood", depth=0.02, border=0.03)
     # bell and a ledger on the counter; a scale where goods are weighed
     top = fl + 1.02
-    g.bell(-0.9, 2.15, top)
-    g.book(-0.45, 2.35, top, 0.2, g.rnd.randrange(8), 0.035, 0.3, 0.22)
+    g.bell(cx0 + 1.05, 2.15, top)
+    g.book(cx0 + 1.4, 2.35, top, 0.2, g.rnd.randrange(8), 0.035, 0.3, 0.22)
     if theme in ("feed", "grocery", "general", "bakery", "treats", "garden"):
-        g.scale(1.75, 2.35, top, 0.0)
+        g.scale(cx1 - 0.4, 2.35, top, 0.0)
     window_displays(g, theme, hw, hd, fl, WT)
     # the porch: deck top 0.09 below the floor's 0.18; clear of the 1.5 m doorway
     py, pz = -hd - 0.62, fl - 0.09
@@ -1660,8 +1736,11 @@ def _clothing(g, rows, hw, hd, fl, cols, H, WT, CEIL):
         table_goods(g, top, [folded_stack(["denim", "canvas_tan"]), folded_stack(["plaid_red", "plaid_blue", "knit_cream"])])
         cols.append((c.x, c.y, fl + 0.4, 1.1, 0.65, 0.8))
     # a rack of jeans by the door
-    rail(g, -0.9, -4.0, 0.9, -4.0, fl + 1.15, ["denim", "denim", "canvas_tan", "knit_gray"], ["jeans"])
-    cols.append((0.0, -4.0, fl + 0.6, 2.0, 0.5, 1.2))
+    # (moved off the doorway, where it blocked the way in: now along the bare stretch of the front wall)
+    isx = sum(x for x, _ in LAYOUT.get("islands", ISLANDS[0]))
+    jx = -2.3 if isx > 0.1 else 2.3 if isx < -0.1 else (-2.3 if LAYOUT.get("swap") else 2.3)
+    rail(g, jx - 0.75, -3.0, jx + 0.75, -3.0, fl + 1.15, ["denim", "denim", "canvas_tan", "knit_gray"], ["jeans"])
+    cols.append((jx, -3.0, fl + 0.6, 1.6, 0.5, 1.2))
     counter_goods(g, [hats("felt_brown"), folded_stack(["plaid_red", "denim"])])
 
 
