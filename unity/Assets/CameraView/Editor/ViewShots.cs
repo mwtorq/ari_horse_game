@@ -143,6 +143,41 @@ namespace CameraView.EditorTools
                 Riding(cam, horse, player, spot, yaw, Mathf.DeltaAngle(yaw, toWall) * 0.75f, 14f, Path.Combine(dir, "view-town"), render);
             }
 
+            // 7. On foot in the ranch house rooms (B563), looking the longest way across each room.
+            var house = UnityEngine.Object.FindFirstObjectByType<RanchHouse>();
+            if (house != null)
+            {
+                if (house.inside != null) house.inside.SetActive(true);
+                HideHorse(horse, true);
+                int rooms = Mathf.Min(4, Mathf.Min(house.roomMin.Length, house.roomMax.Length));
+                for (int r = 0; r < rooms; r++)
+                {
+                    Vector3 lc = (house.roomMin[r] + house.roomMax[r]) * 0.5f;
+                    lc.y = house.roomMin[r].y;
+                    Vector3 eye = house.transform.TransformPoint(lc) + Vector3.up * 1.62f;
+                    Vector3 best = Vector3.forward;
+                    float far = 0f;
+                    for (int k = 0; k < 8; k++)
+                    {
+                        Vector3 d = Quaternion.Euler(0f, k * 45f, 0f) * Vector3.forward;
+                        float free = Physics.Raycast(eye, d, out RaycastHit h, 15f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ? h.distance : 15f;
+                        if (free > far) { far = free; best = d; }
+                    }
+                    // Stand back against the far side so the room is in front.
+                    float back = Physics.Raycast(eye, -best, out RaycastHit bh, 15f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ? bh.distance : 0f;
+                    eye -= best * Mathf.Max(0f, back - 0.45f);
+                    cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(best + Vector3.down * 0.12f));
+                    cam.nearClipPlane = 0.3f; cam.fieldOfView = fov0;
+                    render(cam, Path.Combine(dir, $"view-house-room{r + 1}-before.png"));
+                    cam.nearClipPlane = house.indoorNear;
+                    for (int i = 0; i < 120; i++) ViewComfort.Apply(cam, 16f, 1f / 30f);
+                    Debug.Log($"[View] house room {r + 1}: {far:F1} m across, field of view {fov0:F0} -> {cam.fieldOfView:F1}");
+                    render(cam, Path.Combine(dir, $"view-house-room{r + 1}-after.png"));
+                    cam.fieldOfView = fov0;
+                }
+                HideHorse(horse, false);
+            }
+
             // 6. A ride past the barn's side and one under the yard tree, step by step: how far the camera jumps
             //    in one frame, and how often the rider is out of sight, in leaves or has a solid edge by the lens.
             if (barn != null && barnSideTo != barnSideFrom) RideTest("barn side", horse, player, barnSideFrom, barnSideTo, 40f);

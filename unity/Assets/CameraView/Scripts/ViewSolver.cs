@@ -154,7 +154,8 @@ namespace CameraView
             float minVertical = 2f * Mathf.Atan(Mathf.Tan(31f * Mathf.Deg2Rad) / aspect) * Mathf.Rad2Deg;
             float floor = Mathf.Max(baseFov, Mathf.Min(minVertical, 60f));
             add = Mathf.Lerp(add, extra, 1f - Mathf.Exp(-3f * dt));
-            written = Mathf.Min(floor + add, 75f);
+            float maxVertical = 2f * Mathf.Atan(Mathf.Tan(47.5f * Mathf.Deg2Rad) / aspect) * Mathf.Rad2Deg;   // never wider than 95 degrees across
+            written = Mathf.Min(floor + add, Mathf.Max(floor, Mathf.Min(maxVertical, 75f)));
             cam.fieldOfView = written;
         }
 
