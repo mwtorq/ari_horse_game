@@ -1223,9 +1223,9 @@
    "baseMap": "Juan_Hair_col.png",
    "normalMap": "",
    "color": [
-    0.04,
-    0.035,
-    0.03,
+    0.1,
+    0.082,
+    0.068,
     1
    ],
    "smoothness": 0.35,
@@ -1273,8 +1273,8 @@
   },
   {
    "model": "Townsfolk_Juan",
-   "name": "M_Juan_fedora_cocked",
-   "baseMap": "Juan_fedora_cocked_col.jpg",
+   "name": "M_Juan_fedora01",
+   "baseMap": "Juan_fedora01_col.jpg",
    "normalMap": "",
    "color": [
     1,
@@ -1673,9 +1673,9 @@
    "baseMap": "Ray_Hair_col.png",
    "normalMap": "",
    "color": [
-    0.04,
-    0.035,
-    0.03,
+    0.1,
+    0.082,
+    0.068,
     1
    ],
    "smoothness": 0.35,
@@ -1835,9 +1835,9 @@
    "baseMap": "Mark_Hair_col.png",
    "normalMap": "",
    "color": [
-    0.04,
-    0.035,
-    0.03,
+    0.1,
+    0.082,
+    0.068,
     1
    ],
    "smoothness": 0.35,
@@ -1899,7 +1899,16 @@
    "doubleSided": false,
    "transparent": false,
    "hairTint": false,
-   "variants": []
+   "variants": [
+    {
+     "id": "v1",
+     "baseMap": "RB_f004_body_v1_col.jpg"
+    },
+    {
+     "id": "v2",
+     "baseMap": "RB_f004_body_v2_col.jpg"
+    }
+   ]
   },
   {
    "model": "RB_Female_Adult_04",
@@ -1953,7 +1962,16 @@
    "doubleSided": false,
    "transparent": false,
    "hairTint": false,
-   "variants": []
+   "variants": [
+    {
+     "id": "v1",
+     "baseMap": "RB_f008_body_v1_col.jpg"
+    },
+    {
+     "id": "v2",
+     "baseMap": "RB_f008_body_v2_col.jpg"
+    }
+   ]
   },
   {
    "model": "RB_Female_Adult_08",
@@ -2007,7 +2025,16 @@
    "doubleSided": false,
    "transparent": false,
    "hairTint": false,
-   "variants": []
+   "variants": [
+    {
+     "id": "v1",
+     "baseMap": "RB_f019_body_v1_col.jpg"
+    },
+    {
+     "id": "v2",
+     "baseMap": "RB_f019_body_v2_col.jpg"
+    }
+   ]
   },
   {
    "model": "RB_Female_Adult_13",
@@ -2061,7 +2088,16 @@
    "doubleSided": false,
    "transparent": false,
    "hairTint": false,
-   "variants": []
+   "variants": [
+    {
+     "id": "v1",
+     "baseMap": "RB_m009_body_v1_col.jpg"
+    },
+    {
+     "id": "v2",
+     "baseMap": "RB_m009_body_v2_col.jpg"
+    }
+   ]
   },
   {
    "model": "RB_Male_Adult_05",
@@ -2115,7 +2151,16 @@
    "doubleSided": false,
    "transparent": false,
    "hairTint": false,
-   "variants": []
+   "variants": [
+    {
+     "id": "v1",
+     "baseMap": "RB_m010_body_v1_col.jpg"
+    },
+    {
+     "id": "v2",
+     "baseMap": "RB_m010_body_v2_col.jpg"
+    }
+   ]
   },
   {
    "model": "RB_Male_Adult_13",
@@ -2151,7 +2196,16 @@
    "doubleSided": false,
    "transparent": false,
    "hairTint": false,
-   "variants": []
+   "variants": [
+    {
+     "id": "v1",
+     "baseMap": "RB_m110_body_v1_col.jpg"
+    },
+    {
+     "id": "v2",
+     "baseMap": "RB_m110_body_v2_col.jpg"
+    }
+   ]
   },
   {
    "model": "RB_Wood_Male_01",
@@ -2915,9 +2969,9 @@
    "baseMap": "Cast_Hair_ponytail01_col.png",
    "normalMap": "",
    "color": [
-    0.04,
-    0.035,
-    0.03,
+    0.1,
+    0.082,
+    0.068,
     1
    ],
    "smoothness": 0.35,
@@ -3074,7 +3128,7 @@
   {
    "model": "Townsfolk_Bob",
    "name": "M_Bob_Hair",
-   "baseMap": "Cast_Hair_short03_col.png",
+   "baseMap": "Cast_Hair_short04_col.png",
    "normalMap": "",
    "color": [
     0.2,
@@ -3581,9 +3635,9 @@
    "baseMap": "Cast_Hair_culturalibre_hair_05_col.png",
    "normalMap": "",
    "color": [
-    0.04,
-    0.035,
-    0.03,
+    0.1,
+    0.082,
+    0.068,
     1
    ],
    "smoothness": 0.35,
@@ -3905,9 +3959,9 @@
    "baseMap": "Cast_Hair_toigo_blunt_bob_col.png",
    "normalMap": "",
    "color": [
-    0.04,
-    0.035,
-    0.03,
+    0.1,
+    0.082,
+    0.068,
     1
    ],
    "smoothness": 0.35,
@@ -4455,7 +4509,16 @@
    "doubleSided": false,
    "transparent": false,
    "hairTint": false,
-   "variants": []
+   "variants": [
+    {
+     "id": "v1",
+     "baseMap": "RB_cf001_body_v1_col.jpg"
+    },
+    {
+     "id": "v2",
+     "baseMap": "RB_cf001_body_v2_col.jpg"
+    }
+   ]
   },
   {
    "model": "RB_Female_Child_01",
@@ -4491,7 +4554,16 @@
    "doubleSided": false,
    "transparent": false,
    "hairTint": false,
-   "variants": []
+   "variants": [
+    {
+     "id": "v1",
+     "baseMap": "RB_cm001_body_v1_col.jpg"
+    },
+    {
+     "id": "v2",
+     "baseMap": "RB_cm001_body_v2_col.jpg"
+    }
+   ]
   },
   {
    "model": "RB_Male_Child_01",
@@ -4527,7 +4599,16 @@
    "doubleSided": false,
    "transparent": false,
    "hairTint": false,
-   "variants": []
+   "variants": [
+    {
+     "id": "v1",
+     "baseMap": "RB_m003_body_v1_col.jpg"
+    },
+    {
+     "id": "v2",
+     "baseMap": "RB_m003_body_v2_col.jpg"
+    }
+   ]
   },
   {
    "model": "RB_Male_Adult_02",
@@ -4581,7 +4662,16 @@
    "doubleSided": false,
    "transparent": false,
    "hairTint": false,
-   "variants": []
+   "variants": [
+    {
+     "id": "v1",
+     "baseMap": "RB_m014_body_v1_col.jpg"
+    },
+    {
+     "id": "v2",
+     "baseMap": "RB_m014_body_v2_col.jpg"
+    }
+   ]
   },
   {
    "model": "RB_Male_Adult_08",
@@ -4635,7 +4725,16 @@
    "doubleSided": false,
    "transparent": false,
    "hairTint": false,
-   "variants": []
+   "variants": [
+    {
+     "id": "v1",
+     "baseMap": "RB_f007_body_v1_col.jpg"
+    },
+    {
+     "id": "v2",
+     "baseMap": "RB_f007_body_v2_col.jpg"
+    }
+   ]
   },
   {
    "model": "RB_Female_Adult_07",
@@ -4689,7 +4788,16 @@
    "doubleSided": false,
    "transparent": false,
    "hairTint": false,
-   "variants": []
+   "variants": [
+    {
+     "id": "v1",
+     "baseMap": "RB_f017_body_v1_col.jpg"
+    },
+    {
+     "id": "v2",
+     "baseMap": "RB_f017_body_v2_col.jpg"
+    }
+   ]
   },
   {
    "model": "RB_Female_Adult_14",
@@ -4743,7 +4851,16 @@
    "doubleSided": false,
    "transparent": false,
    "hairTint": false,
-   "variants": []
+   "variants": [
+    {
+     "id": "v1",
+     "baseMap": "RB_f001_body_v1_col.jpg"
+    },
+    {
+     "id": "v2",
+     "baseMap": "RB_f001_body_v2_col.jpg"
+    }
+   ]
   },
   {
    "model": "RB_Female_Adult_01",
@@ -4797,7 +4914,16 @@
    "doubleSided": false,
    "transparent": false,
    "hairTint": false,
-   "variants": []
+   "variants": [
+    {
+     "id": "v1",
+     "baseMap": "RB_m001_body_v1_col.jpg"
+    },
+    {
+     "id": "v2",
+     "baseMap": "RB_m001_body_v2_col.jpg"
+    }
+   ]
   },
   {
    "model": "RB_Male_Adult_11",

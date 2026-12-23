@@ -727,9 +727,15 @@ namespace World.EditorTools
                 // lamp, which reaches the goods, the walls and the ceiling. (Two spots plus a fill was three, and
                 // some shops lost the fill, so their ceilings went dark.)
                 float lz = -0.2f - ((ShopDepth.TryGetValue(model, out float roomDepth) ? roomDepth : 10f) - 10f) / 2f;   // room middle
+                // Mer rooms (B528): the pearl ring under the dome lights the room and a second, warmer glow sits at the
+                // back where the room's main piece stands; a tower gets one light per floor. Two lights each, as above.
+                bool mer = model.StartsWith("Mer"), spire = model == "MerSpire";
                 var lamps = shop
                     ? new[] { (new Vector3(-2.2f, 2.0f, lz), LightType.Point, 2.6f, 9f), (new Vector3(2.2f, 2.0f, lz), LightType.Point, 2.6f, 9f) }
+                    : spire ? new[] { (new Vector3(0f, 2.6f, 0f), LightType.Point, 2.4f, 7f), (new Vector3(0f, 6.2f, 0f), LightType.Point, 2.2f, 6f) }
+                    : mer ? new[] { (new Vector3(0f, 4.4f, 0f), LightType.Point, 3.4f, 11f), (new Vector3(0f, 1.9f, -2.2f), LightType.Point, 1.8f, 5f) }
                     : new[] { (new Vector3(0f, 2.3f, 0.6f), LightType.Point, 2.2f, 9f) };
+                int lampNo = 0;
                 foreach (var (pos, type, intensity, range) in lamps)
                 {
                     var lampGo = new GameObject("ShopLamp");
@@ -739,7 +745,10 @@ namespace World.EditorTools
                     var lamp = lampGo.AddComponent<Light>();
                     lamp.type = type;
                     if (type == LightType.Spot) { lamp.spotAngle = 150f; lamp.innerSpotAngle = 70f; }
-                    lamp.color = new Color(1f, 0.86f, 0.62f);
+                    // the mer-city's rooms are lit by glowing pearls: cool sea-green, not lamp-warm (B528)
+                    lamp.color = !mer ? new Color(1f, 0.86f, 0.62f) : lampNo == 1 && !spire ? new Color(1f, 0.93f, 0.78f) : new Color(0.72f, 0.98f, 0.95f);
+                    lampNo++;
+                    if (mer) lamp.renderMode = LightRenderMode.ForcePixel;
                     lamp.intensity = intensity;
                     lamp.range = range;
                     lamp.shadows = LightShadows.None;

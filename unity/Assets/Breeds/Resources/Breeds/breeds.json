@@ -795,6 +795,21 @@
       ],
       "coats": [
         {
+          "name": "Grulla",
+          "source": "",
+          "texture": "Breeds/Art/Textures/horse_coat_mustang_grulla.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.16,
+            0.15,
+            0.15
+          ]
+        },
+        {
           "name": "Dun",
           "source": "horse_coat_buckskin.jpg",
           "texture": "Ranch/Art/Textures/horse_coat_buckskin.jpg",
@@ -807,21 +822,6 @@
             0.4,
             0.36,
             0.33
-          ]
-        },
-        {
-          "name": "Grulla",
-          "source": "horse_coat_buckskin.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_buckskin.jpg",
-          "tint": [
-            0.62,
-            0.6,
-            0.6
-          ],
-          "hair": [
-            0.3,
-            0.3,
-            0.3
           ]
         },
         {
@@ -1636,6 +1636,21 @@
       ],
       "coats": [
         {
+          "name": "Silver dapple",
+          "source": "",
+          "texture": "Breeds/Art/Textures/horse_coat_icelandic_silverdapple.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.93,
+            0.9,
+            0.84
+          ]
+        },
+        {
           "name": "Gray",
           "source": "",
           "texture": "Breeds/Art/Textures/horse_coat_gray.jpg",
@@ -1923,9 +1938,9 @@
       ],
       "coats": [
         {
-          "name": "Bay",
-          "source": "horse_coat_bay.jpg",
-          "texture": "Breeds/Art/Textures/horse_coat_dutchwarmblood_bay.jpg",
+          "name": "Dark bay",
+          "source": "",
+          "texture": "Breeds/Art/Textures/horse_coat_dutchwarmblood_darkbay.jpg",
           "tint": [
             1,
             1,
@@ -1935,13 +1950,7 @@
             0.22,
             0.2,
             0.19
-          ],
-          "mark": {
-            "face": {
-              "kind": "blaze",
-              "width": 0.03
-            }
-          }
+          ]
         },
         {
           "name": "Black",
@@ -1991,13 +2000,13 @@
       ],
       "coats": [
         {
-          "name": "Gray",
+          "name": "White",
           "source": "",
-          "texture": "Breeds/Art/Textures/horse_coat_gray.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_lipizzaner_white.jpg",
           "tint": [
-            1.06,
-            1.06,
-            1.06
+            1,
+            1,
+            1
           ],
           "hair": [
             0.99,
@@ -2037,6 +2046,21 @@
         }
       ],
       "coats": [
+        {
+          "name": "Palomino",
+          "source": "",
+          "texture": "Ranch/Art/Textures/horse_coat_palomino.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.99,
+            0.98,
+            0.96
+          ]
+        },
         {
           "name": "Bay",
           "source": "",
@@ -2100,21 +2124,6 @@
       ],
       "coats": [
         {
-          "name": "Gray",
-          "source": "",
-          "texture": "Breeds/Art/Textures/horse_coat_gray.jpg",
-          "tint": [
-            1,
-            1,
-            1
-          ],
-          "hair": [
-            0.99,
-            0.98,
-            0.96
-          ]
-        },
-        {
           "name": "Dun",
           "source": "",
           "texture": "Ranch/Art/Textures/horse_coat_buckskin.jpg",
@@ -2127,6 +2136,21 @@
             0.22,
             0.2,
             0.19
+          ]
+        },
+        {
+          "name": "Gray",
+          "source": "",
+          "texture": "Breeds/Art/Textures/horse_coat_gray.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.99,
+            0.98,
+            0.96
           ]
         }
       ],
@@ -2350,6 +2374,21 @@
       ],
       "coats": [
         {
+          "name": "Brown",
+          "source": "",
+          "texture": "Breeds/Art/Textures/horse_coat_standardbred_brown.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.18,
+            0.16,
+            0.15
+          ]
+        },
+        {
           "name": "Bay",
           "source": "",
           "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
@@ -2357,21 +2396,6 @@
             1,
             1,
             1
-          ],
-          "hair": [
-            0.22,
-            0.2,
-            0.19
-          ]
-        },
-        {
-          "name": "Brown",
-          "source": "",
-          "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
-          "tint": [
-            0.62,
-            0.58,
-            0.56
           ],
           "hair": [
             0.22,

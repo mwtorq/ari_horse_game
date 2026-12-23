@@ -1,0 +1,449 @@
+# A Horse Chapter: design decisions record
+
+Every design decision made for **A Horse Chapter**, from the first Cursor-era prompt (Nov 10, 2026) to now, grouped by area. Each line gives the date, the decision and, where it helps, the user's own words and the backlog ID (B-number in [`request-backlog.md`](request-backlog.md)).
+
+- **Times** are America/Chicago (CST). Dates before Dec 18, 2026 come from the old Cursor project, through [`build-handoff.md`](build-handoff.md), [`preferences.md`](preferences.md), [`game-design-42.md`](game-design-42.md) and [`world-map-guide.md`](world-map-guide.md).
+- **Superseded** decisions are kept and marked ~~struck through~~ with what replaced them. The newest decision wins.
+- **"Thread's reading"** marks a choice a build thread made to fill a gap the user left open. The user can overrule it at any time.
+- **Upkeep:** every thread adds each new user decision here, in the same PR as the work (rule in [`CLAUDE.md`](../CLAUDE.md)). A new decision that replaces an old one strikes the old line and points to the new one. The same record is published as a page for the user.
+
+Last updated: Dec 23, 2026, 2:10 PM CST (backlog through B651).
+
+## Contents
+
+1. [Product and scope](#1-product-and-scope)
+2. [Names](#2-names)
+3. [Platform, engine and distribution](#3-platform-engine-and-distribution)
+4. [Art direction and look](#4-art-direction-and-look)
+5. [World map and places](#5-world-map-and-places)
+6. [Ranch, barn and house](#6-ranch-barn-and-house)
+7. [Horses: models, breeds and looks](#7-horses-models-breeds-and-looks)
+8. [Riding, controls and screen layout](#8-riding-controls-and-screen-layout)
+9. [Horse care and needs](#9-horse-care-and-needs)
+10. [Taming, buying, selling, breeding and training](#10-taming-buying-selling-breeding-and-training)
+11. [Shows, championships and prizes](#11-shows-championships-and-prizes)
+12. [Economy, shops and goods](#12-economy-shops-and-goods)
+13. [Rider, character creator and clothes](#13-rider-character-creator-and-clothes)
+14. [Townsfolk and people](#14-townsfolk-and-people)
+15. [Opening story](#15-opening-story)
+16. [Time, seasons, sleep and staying out](#16-time-seasons-sleep-and-staying-out)
+17. [Sound](#17-sound)
+18. [Camera](#18-camera)
+19. [Device memory and performance](#19-device-memory-and-performance)
+20. [Profiles, saves and accounts](#20-profiles-saves-and-accounts)
+21. [Builds, CI and repository](#21-builds-ci-and-repository)
+22. [Assets, licenses and secrets](#22-assets-licenses-and-secrets)
+23. [How the user wants the work run](#23-how-the-user-wants-the-work-run)
+24. [Decisions still open](#24-decisions-still-open)
+
+---
+
+## 1. Product and scope
+
+- **Nov 10:** a native iOS game, "highly interactive, highly graphical, custom-build." Core fantasy: "ride/care/show/race - all of the above, plus quests."
+- **Nov 11:** gameplay is character and horse driven.
+- **Nov 26:** the canonical scope is the 42-point design ([`game-design-42.md`](game-design-42.md)) plus the request backlog. Both are mandatory context for every revision; no vignette-only work (Nov 27: "Must keep that entire checklist in mind... And the request-backlog!").
+- **Nov 26:** **100% feature parity**, never a cut-down demo ("need the FULL GAME", "100% all functionality must be ported to iOS").
+- **Nov 26 (B82):** no apartments in town, overriding design point 24.
+- **Nov 26 (B59, B87):** players start at level 1; no auto-start at level 3, and level 3 doesn't need every quest done.
+- **Nov 26 (B4):** the town is open from level 1; every place can be visited; fast travel only after a place is found.
+- **Nov 26 (B86):** the "find junk" requirement is 4 items.
+- **Design point 21:** up to 50 levels.
+- **Dec 18, 8:22 PM:** gameplay first (walk the ranch, care loop, riding) before accounts and saves in the Unity port order (B127).
+- **Dec 19, 8:31 AM (B190):** the inherited farm starts run down and the player repairs it.
+- **Dec 22, 3:57 PM:** "this is still in alpha testing, so ALL features should be in ALL versions." No preview-only or branch-only features.
+- **Dec 22, 8:15 PM:** "do everything I've asked" and "no, proceed": build every open ask without pausing.
+- **Dec 23, 12:41 PM:** an Android copy of the game with exact iOS parity, kept at 100% parity going forward (threads start at 2:40 PM CST Dec 23).
+
+## 2. Names
+
+- ~~**Nov 10:** display name "Horse Game" "for now; this will change."~~ Replaced Dec 19.
+- **Nov 26:** working title "A Horse Chapter"; default farm name **Emerald Pasture**, shown on the profile.
+- **Dec 19, 9:02 AM:** the game and app are **A Horse Chapter** everywhere: app name, title screen, docs, README and replies ("All references should be A Horse Chapter").
+- **Nov 27:** never address the user by a name and never ask for one ("Don't worry about my name"). "Steve" in old docs is a retired nickname.
+- **Nov 26 (B44):** never say "Barbie Closet." Say "Ride and Rescue proportions plus ranch neutrals."
+- **Nov 11:** say "rebublish" (not "republish") when talking about the concept gallery.
+- Never call usage estimates "Copilot credits."
+
+## 3. Platform, engine and distribution
+
+- ~~**Nov 10:** SpriteKit + Swift, chosen by the coordinator.~~ Rejected Nov 26 ("I TOLD YOU 3D FROM THE BEGINNING").
+- ~~**Nov 25:** browser 3D game (Three.js + Rapier), private app.~~ Dropped Nov 26 for lag; kept only as a parity reference. **Never publish the web build** unless the user asks again (B41).
+- **Nov 26:** back to native iOS for iPhone and iPad, "build for both sidestore and app store"; immersive 3D required.
+- ~~**Nov 26-29:** SceneKit/Metal immersive 3D.~~ About 26 visual passes rejected ("0% of expectations"); replaced Nov 29.
+- **Nov 29, 5:58 PM:** move to a game engine: **Unity 6.3 LTS (`6000.3.29f1`) with URP**, free assets only for the test. Kill criteria: if license activation can't be automated, or the user judges the look below about 70%, fall back to **Godot 4**. Unreal ruled out (needs a Mac).
+- **Nov 29 (Unity port order):** accounts/saves, ranch care loop, horse/rider and tack, opening, world map and travel, densify importer, release hardening; then retire the Swift app. Changed Dec 18: gameplay first.
+- **Dec 2026:** the Swift/SceneKit app in `HorseGame/` stays the shipping app until Unity passes the user's 70% judgment; the Swift workflow runs only by hand (B125).
+- **No Mac:** GitHub-hosted macOS runners are the only Apple build machines; check every API and symbol before a CI push.
+- ~~**Nov 10:** bundle ID `com.timberwilde.horse_game`.~~ Invalid underscore; replaced Nov 29.
+- **Nov 29, 12:39 PM:** bundle ID **`com.timberwilde.ahorsechapter`** for new work.
+- **Nov 10:** no minimum iOS version from the product side; pick a practical modern target.
+- ~~**Nov 11:** SideStore IPA builds on every push.~~ Replaced Nov 29.
+- **Nov 29 (B117):** packaging runs build the **SideStore unsigned IPA only**; don't run the App Store job unless asked.
+- **Nov 29 (B119):** every IPA handed over must be judgeable and carry the latest work from every stream.
+- **Dec 19 (B133):** the newest dev IPA is always at the `unity-dev-latest` release; feature-branch builds go to `unity-dev-preview`.
+- **Dec 19 (B211):** each full build writes release notes into the GitHub release.
+- **Dec 19:** no run ID label inside the game itself.
+- **Dec 19:** app icon option C: the paint horse on blue, no tack (B164, B165); eye fixed through three rounds, v3 accepted ("Horse icon looks better", B200).
+- **Dec 22, 3:57 PM:** every feature goes into `ongoing` and every download.
+- **Dec 23, 12:41 PM:** Android copy with exact parity (section 1).
+
+## 4. Art direction and look
+
+### Evolution (newest last)
+
+1. ~~**Nov 10:** "realistic but also a little tiny bit cartoony," then "a little less realistic."~~
+2. ~~**Nov 10:** like Schleich Horse Club Adventures, then "too ai like," then "more realistic."~~
+3. **Nov 12:** match the overall look of **Horse Tales: Emerald Valley Ranch** (bright soft light, no harsh outlines, saturated greens and sky blues, soft cool shadows, clean textures, graceful horses).
+4. **Nov 25 (B32):** **Barbie Horse Adventures: Ride and Rescue** for body **proportions** only: connected parts, "not chunky"; ranch neutrals, not its pink theme.
+5. **Nov 26 (B60):** a graphics upgrade must be a full rewrite with before/after proof; subtle polish fails ("GRAPHICS ARE NO DIFFERENT").
+6. **Nov 27:** **REALISTIC is a hard ship gate** ("It hasn't been"). Bare minimum is browser-build quality; target is lush realistic 3D matching the storyboards.
+7. **Nov 27, 11:03 PM:** the accepted world-map render's look is the style for the **whole game**.
+8. **Nov 29:** judge against "our realistic concept art in the repo"; Unity Milestone 1 target is the storyboard frame "farm fifteen years ago."
+9. **Dec 21, 7:55 PM (B440):** "Need to test out overhauling graphics... more like Horse Tales Emerald Valley Ranch (Nintendo Switch) and Barbie Horse Ride and Rescue (iOS)... Horse/people shouldn't look just like those two games - just the overall graphics." Built as a **prototype behind a Style switch**, with the realism gate standing until the user decides. User: "Good idea."
+10. **Dec 21 (B442):** "Keep working on the graphics overhaul" / "Reach 100%."
+11. **Dec 22, 3:56 PM (B448):** the Style switch goes into **all downloads** ("Style: new / classic" on the three-dot list, new by default, remembered on the device).
+12. **Dec 22, ~6 PM (B449):** "it just changes colors, it doesn't actually change the graphics" and "proceed": a real five-step overhaul (drawn shading, trees, grass, sky and water, textures). Base it on real screenshots of the two reference games, looked at only, never stored.
+13. **Dec 23, 8:30 AM:** on the drawn-style stills: "Looks pretty good." Later: "The work is only 70ish% though": keep going.
+
+### Standing bans and must-haves
+
+- **Nov 26-27 (B14, B15, B92-B94):** never blocky, voxel or Minecraft-like; no cuboid hero props, prism grass or faceted ground; no bubbly blob trees, chibi props or KayKit/Roblox mannequins; no pond-green or wet-looking ground (dry matte turf).
+- **Nov 27 (B11):** stall gates are hinged, connected panels on posts.
+- **Nov 27 (B94):** the rider sits astride: no T-pose, standing or floating limbs.
+- **Nov 26 (B63):** natural horse eyes, not huge blue "Barbie" eyes, but slightly bigger than the tiny first version.
+- **Nov 26 (B58):** longer manes.
+- **Nov 12:** prefer the first Western/English tack concept set.
+- **Dec 19 (B189, rule from the cause):** every terrain or ground texture must be RGBA with a low alpha, so iOS never turns the ground into a mirror (gray grass Dec 19; white fall and winter ground Dec 23, B435, B624).
+- **Dec 23, 11:30 AM:** white ground is fine only if it clearly reads as snow; the user said yes to real winter snow, which is in progress.
+- **Dec 21 (B441):** painted textures must stay sharp and detailed ("too blurry", "still blurry"; drawn-from-flat ground "too basic/bland").
+- **Dec 22:** in the new style, horse and people models, textures and colors stay unchanged; only their light is softened (B445).
+- **Dec 23 (B642, B575):** rider faces and hands must look natural: no red strip behind parted lips, soft brown brows, slim real fingers ("Typical AI that can't get fingers right").
+
+### Review rules for art
+
+- **Nov 11:** show every new graphic in chat for acceptance, with full-frame before/after images and honest percentage judgments; label previews honestly ("Blender preview, not a Unity screenshot").
+- **Nov 12:** keep older concept sheets beside new ones; show only the latest unless told otherwise.
+- **Nov 12:** the concept gallery stays private; republish ("rebublish") only when asked.
+- **Dec 22:** "images don't help me assess turning": motion is judged on the device, not from stills.
+
+## 5. World map and places
+
+### Layout
+
+- **Nov 27:** the user's sketch is the map guide ([`world-map-guide.md`](world-map-guide.md)); no words on the map. Compass: **desert SW, tundra SE, busy city NE, underwater city NW**.
+- **Nov 27:** **mainland**, not an island ("it is a drive from New York City, after all").
+- **Nov 27:** a **vast** world, made of interlocked pieces if needed; the town hub keeps its size ("the town is actually a good size").
+- **Nov 27:** keep every element of the original map, every revision ("KEEP EVERYTHING"): town, your farm and house, 4 neighbor farms, normal forest, dark forest, dressage + jumping, barrel + racetrack, one cave, mine near the city, beaches except at the city, desert, tundra, city, underwater city.
+- **Nov 27:** venues must not dwarf the town; the racetrack is grass, not desert sand; the desert is irregular dunes, not a circle; normal and dark forest look clearly different; some forest cover between farms, town and paths.
+- **Nov 27:** one dressage arena, one jumping ring, one barrel pen, one racetrack (not two jumps).
+- **Nov 27 (B107):** a bigger, smoother racetrack.
+- **Nov 27:** the cave must not dominate the overview; the farm sits farther from the cave.
+- **Dec 18:** the secret cave sits in the **NW**, between the normal forest and the coast, right beside the underwater city.
+- **Dec 19 (B151):** "the world map cannot give away that the hidden ocean world is there - it needs to be discovered": nothing shows from land, sea surface or any map until found through the cave.
+- **Dec 19 (B175):** landmarks were too spread out; town, show venues and beach moved closer to the ranch.
+- **Dec 19 (B196):** remove the walls around town.
+- **Dec 19 (B198):** the town should look less medieval; the American country town style was accepted ("Town looks better").
+- **Dec 20 (B342, B292):** beaches look like beaches, with real shallows, not forest that turns into water.
+- **Dec 20 (B343):** more caves, but only one leads to the underwater city.
+- ~~**Dec 20 (B345):** show caves on the map with names, without saying which leads to the sea city.~~ Replaced by B403.
+- **Dec 21 (B400):** shops look like shops, not houses.
+- **Dec 21 (B401):** all show arenas sit together like a show grounds (now east of town).
+- **Dec 22 (B403):** the map shows landmarks (such as the arenas) as unnamed markers from the start, "to encourage exploring"; names and travel only once found.
+- **Dec 22 (B406):** homesteads scattered round the map where people live; pay 5-15 coins to stay the night.
+- **Dec 22 (B407-B409):** more towns: a winter village and a desert village; the city "will be very important" (clothing, tack, horse feed, people's food that quietly makes the rider run faster as an elixir without saying so); drive the car to the city. B510: "need many more options in the city than that."
+- **Dec 23 (B519):** city shops line a real shopping street with sidewalks, not random spots.
+- **Dec 23 (B520):** the town becomes a real town with small streets ("This should be a big change"), with a town square where the streets meet. User: "Town layout seems better."
+- **Dec 23 (B522):** road signs such as "horse crossing" in town. **Dec 20 (B291):** road signs more legible.
+- **Dec 23 (B523):** more small towns scattered round the world (five built).
+- **Dec 23 (B517):** caves are built into rolling hills and small cliffs, never so steep a horse can't cross them.
+- **Dec 23 (B524):** caves are fully explorable, with random side branches and gems.
+- **Dec 23 (B525):** distances in **miles**, not km.
+
+### Map screen and travel
+
+- **Dec 19 (B197):** a world map button, with areas hidden until discovered.
+- **Dec 19 (B240):** fast travel to found places; the horse comes along. Confirmed: "fast travel worked."
+- **Dec 22 (B456):** the horse teleports with you.
+- **Dec 23 (B513):** every farm and place, once found, can be traveled to from the map where space allows.
+- **Dec 22 (B404):** close place names must not pile up; each stays tappable.
+
+### Underwater city and mer systems (Nov 27, B108-B112)
+
+- Scuba gear is sold at Mark's Equipment.
+- Mer-horses are tamable only underwater and gain trust from kelp; they look like a mix of horse, unicorn and mermaid, **with four equine legs**.
+- Mary's mer treats appear only once you own a mer-horse ("they aren't visible before").
+- The cave is a secret passage to the underwater city, which is "more hidden and mostly accessible by cave."
+- Everyone underwater is merfolk or a mer-horse.
+- **Dec 23 (B632):** horse and rider must look like they swim in the sea city, on foot and on horseback.
+- **Dec 23 (B528, B529):** "All buildings in sea city should be enterable", and the sea city gets more places to visit. Also Dec 23: "Not all towns should have square/fountain", with "random other features instead" (small towns each have a different middle).
+- **Dec 23 (B573):** merfolk come within talking reach.
+
+## 6. Ranch, barn and house
+
+- **Design point 7:** the barn starts with 5 empty stalls (the Unity barn has six walk-in stalls).
+- **Design point 9:** the house is on the same property as the barn; you wake there each day.
+- **Nov 26 (B49, B90, B91):** stall backs, a path from house to barn, a fenced pasture with a sign in the barn; stalled horses may move inside but can't leave; barn signs hang straight.
+- **Nov 26 (B50, D2):** water stays inside ponds, troughs and beaches.
+- **Dec 19 (B161, B162):** the barn is walk-in; you choose each horse's stall.
+- **Dec 19 (B199):** hay, trough and pump are inside the barn.
+- **Dec 19 (B190):** the ranch starts run down: "Barn needs more rundown," then "Barn is good." The house was first too damaged: "House is too run down now - it was being lived in"; keep it lightly worn ("House is better", "house is good").
+- **Dec 19 (B191):** a walk-in ranch house; user chose "House plus day clock." "Toilet is not a Toilet! Make sure all elements are realistic." Every stair needs head room.
+- **Dec 19 (B209):** a couple of barn cats. **Dec 23 (B572):** they should walk around.
+- **Dec 21 (B411):** horses can enter stalls. **Dec 22 (B454):** you can lead or ride a horse out of a stall and back up.
+- **Dec 22 (B479):** a three-dot menu button puts every horse in its stall at once.
+- **Dec 22 (B480):** a door from the food room out to the stable.
+- **Dec 22 (B485):** "whole fence should work well, just look old."
+- **Dec 23 (B628):** stall doors are not broken, "just look old."
+- **Dec 22 (B486):** next to the ranch barn is pasture with no jumps; beside it a mini outdoor practice arena where you put up jumps and barrels (bought at the store) with buttons.
+- **Dec 23 (B571):** the barn holds 32 hay bales, and the stack visibly shrinks as you take hay.
+- **Dec 23 (B536):** on waking, a button takes you straight out to the front porch.
+- **Dec 19 (B334):** the family car from the opening stays parked in the driveway and can be driven.
+- **Design point 25 (B247):** a kitchen garden where seeds grow.
+
+## 7. Horses: models, breeds and looks
+
+- ~~**Nov 29:** the Sleipner horse.~~ **Dec 18:** "move on from Sleipner" (B123); use free horses that may be in a public repo.
+- **Dec 18, 9:04 PM:** picked the free rigged paint horse ("Horse" by henry_7, CC BY) and, as a second horse, the Akhal-Teke stallion (Animal Animator, CC BY) (B131, B132).
+- **Dec 19, 9:25 AM:** new games start with **one starter horse**, designed in the character creator; the opening calls it Nana's horse.
+- **Nov 11:** the starter breed is a **Morgan**; all colors (tan, black, brown, white, bay and similar) unlocked from the start.
+- **Dec 19 (B226):** "Add American Saddlebreds," then "Add varied breeds in fact." The Saddlebred has its rack gait.
+- **Dec 19 (B207):** wild horse colors random but realistic, not all the same as the first two horses.
+- **Dec 19 (B208):** every horse can be named, including the first ones.
+- **Dec 19 (B147, B185):** the Akhal-Teke must not look frightening or starved.
+- **Dec 22, 8:31 PM (B481):** Friesian, Clydesdale, Paint, Quarter Horse, Appaloosa, Mustang and Shetland "should look as in the Blender photo"; the rest similar. So every breed uses the paint horse body, and the starter Morgan moved to it too (user said yes). "Quarter horse and appaloosa look too similar."
+- **Dec 23, ~9:20 AM:** keep the current body, with the Saddlebred as the reference look.
+- **Dec 23 (B493):** a breed chart from the user as "possible horse breeds" (not to copy exactly, and never committed): 16 more breeds, 33 in all. "The halflinger is too small." Feathering must not "mess up their legs"; stills were "too dark"; the mer-horse must be fixed.
+- **Dec 23 (B627, B473, B625):** heads must never twist or sit crooked, standing, ridden, or in wild herds, near or far; apply to all horses.
+- **Dec 23 (B626):** the rider's feet sit in the stirrups.
+- **Design point 8 (B79, B260):** every horse is a mare, stallion or gelding.
+
+## 8. Riding, controls and screen layout
+
+### Gaits and controls
+
+- **Design point 40:** walk, trot, canter, gallop; dressage adds passage, piaffe, pirouette and collected walk, trot and canter. **Nov 26 (B62):** dressage moves in free play; pirouette at the canter.
+- **Design points 41-42:** gallop locked in jumping; a fast-turn button only in barrel racing; sprint uses energy and isn't allowed in jumping or dressage.
+- ~~**Nov 25 (B31):** arrow keys steer and step gaits; mouse only looks; Space jumps.~~ Web and keyboard era.
+- **Dec 19 (B129, B130):** one finger moves, two fingers move the camera; no on-screen circle.
+- **Dec 19 (B188):** horses can sprint; energy drains while sprinting and refills when you stop.
+- **Dec 20 (B323):** up and down arrows for faster and slower gaits.
+- **Dec 22 (B459):** sprint is the step above gallop, with no separate button.
+- **Dec 22 (B469, B621, B631):** the jump button jumps right away.
+- **Dec 23 (B630):** clearly show when a rail is hit, and clearly clear it when not.
+- **Dec 23 (B620):** a hungry or thirsty horse just can't sprint (nothing else changes).
+- **Dec 22 (B482):** in races, sprint lasts 33% longer.
+- **Dec 22 (B471):** when not ridden, your horse stays very close.
+- **Dec 23 (B636):** backing up must look realistic.
+- **Dec 20 (B315):** the Dressage button starts a real-looking passage.
+- **Dec 20 (B321, B322, B450, B453):** horse motion realistic: gaits, gait changes, turns, no sideways head, no robotic turns.
+- **Dec 19 (B160):** posting trot. Confirmed: "person posts well when trotting."
+- **Dec 22 (B472):** the rider sits on the saddle, not above it. **Dec 23 (B532):** legs never go into the horse.
+
+### Screen layout (HUD)
+
+- **Dec 20 (B324):** fewer words on the screen.
+- **Dec 22 (B416-B418):** all text lays itself out from the screen size and orientation, never clipped or overlapping, anywhere.
+- **Dec 22 (B419):** the iPhone turns between portrait and landscape like the iPad.
+- **Dec 22 (B451):** the time of day stays at the top of the screen on every device and orientation.
+- **Dec 22 (B458):** all horse movement buttons smaller but still intuitive.
+- **Dec 22 (B459):** riding buttons are only gaits up and down, jump, get off, dressage, menu, bag and the three-dot menu.
+- **Dec 22 (B483):** on foot, the fixed buttons are only menu, three-dot menu and bag; the person always runs.
+- **Dec 22 (B460):** horse stats only under the three-dot menu; daily, main quest and side quest tasks all under three-dot menu > Tasks; no task text at the top left.
+- **Dec 22 (B530, B531):** the dressage button sits with the riding buttons; all button text the same size.
+- **Dec 23 (B534, B541):** no Dressage button or other buttons during the opening and the drive to the ranch, apart from Skip.
+- **Dec 23 (B535):** the horse stats panel has a visible Hide button and never covers the XP, level and day info.
+- **Dec 20 (B327):** no Exit water button; you walk out on flat sand (B325).
+
+## 9. Horse care and needs
+
+- **Design points 3, 5, 6:** near a horse: feed, mount, brush, lead; care area: wash, brush, feed, change clothes and tack; dismount when stopped.
+- **Design point 13:** free well water, free hay (optional) and free grain; you must feed and water your horse. **Nov 26 (D3):** carry at most 5 hay or grain (later raised, below).
+- **Design points 14, 28:** pasture turnout.
+- **Dec 19 (B153, B154):** feed and water drain slowly enough to reach town; brushing drains slowest. **Dec 21 (B415):** water drains slower still.
+- **Dec 20 (B326):** horses can drink sea water.
+- **Dec 23 (B537):** a horse can graze wildflowers along the ride, with a button.
+- **Dec 23 (B538, B539):** carry hay and water in the bag for long rides, and feed and water from the three-dot menu while riding.
+- **Dec 23 (B570):** carry twice the hay and water needed. **(B622):** carry twice the grain needed to fill the horse.
+- **Dec 23 (B551):** buy hay in town and have it delivered to the ranch.
+- **Nov 26 (D4, B265):** a stall auto-care machine at Mark's, level 3, 225 coins.
+- **Nov 26 (B53, B261):** muck stalls with the wheelbarrow. **(B48, B262):** a hose to the trough and buckets.
+- **Nov 26 (B89):** a wash rack ("bathe" button later cancelled by the user); built behind the barn (B244).
+- **Nov 26 (B64, D1):** a mower that costs 10 coins, and grass that grows back.
+
+## 10. Taming, buying, selling, breeding and training
+
+- **Design point 8:** tame wild horses, breed them, buy them.
+- **Nov 26 (B35):** wild herds of about 5 to 10, random.
+- **Dec 19 (B156):** wild herds a short way from the ranch, not in town or near buildings.
+- **Dec 21 (B412):** taming needs pets and treats, not hay; hay can help.
+- **Dec 23 (B634):** once bonded enough, send a wild horse to a stall.
+- **Dec 23 (B635):** wild horses walk slower, at random paces, so you can get near them.
+- **Nov 26 (B81):** Rosa sells a beginner horse for 275 coins; stock rotates.
+- **Dec 22 (B468):** Rosa shows and sells only horses your level allows.
+- **Dec 22 (B487):** Akhal-Teke, Arabian, Thoroughbred, Quarter Horse, Morgan and Paint are sold at Rosa's most of the time; other breeds only rarely.
+- **Dec 22 (B488):** rare horses are more common farther from town; ultimately rare horses can be bought in the city.
+- **Dec 22 (B489):** now and then a homestead sells one or two horses, rare or common at random.
+- **Dec 22 (B490):** the three-dot menu lists all your horses: name, stats, breed, day adopted, price paid and sale value.
+- **Dec 22 (B492):** you can sell horses (user said yes).
+- **Dec 23 (B494):** sale horses stand bare (no tack) and show their stats; level-only listings at Rosa's and Juan's; you can sell your first horse but must always keep at least one.
+- **Dec 22 (B424, B425):** Rosa's and Juan's are barns (not exactly like your ranch barn) where you can see all their horses; breed at Juan's with his studs or your own.
+- **Design point 22 (B310):** breeding better horses costs more. Foals grow up.
+- **Dec 22 (B500-B505):** paid training: train horses again and again to make them better, and trained horses sell for more; it costs coins, less for better horses and rare horses, more for common or weaker ones; a trainer at a farm by town for dressage and jumping; small training racetracks by the ranch; stablehands train racing and barrels as part of their wage; trainers only work reasonable hours. "Caroline only trains barrel/obedience." "Yes, build now."
+- **Design points 16, 39 (B312, B246):** horse stats and specialties (speed, jumping, turn, obedience, calmness); stablehands Danny, Joe, Addie, Caroline hired at the equipment shop, each with different strengths.
+
+## 11. Shows, championships and prizes
+
+- **Design points 10, 11, 17-19:** jumping, dressage, barrel racing and racing; a jump timing bar; weekly rotating shows; shows townsfolk ask for; shows at places on the map.
+- **Nov 26 (B45):** rails fall when hit. **(B85, B272):** fast turn only in barrels; races count down from 3.
+- **Dec 19, 2:07 PM (B235):** a town notice board announces a championship every 2-5 **game days** (not calendar days), with a time; win gems and coins. Gems are a new currency. Confirmed on device Dec 22.
+- **Dec 22 (B462):** prizes. Jumping and dressage: 1st 50 coins + 5 gems, 2nd 30 coins + 1 gem, 3rd 10 coins, nothing lower. Barrels: 1st 30 coins + 1 gem, 2nd 20, 3rd 10. Racing: same coins, no gems.
+- **Dec 22 (B465):** championships pay double. Every 3 game weeks an advertised final championship rotates through the four shows and pays triple.
+- **Dec 22 (B476):** the dressage final has a freestyle class (pick your moves, scored on accuracy): 150 coins + 8 gems, 110 + 5, 75 + 2. The set-moves class: 120 + 5, 90 + 3, 30 + 1.
+- **Dec 22 (B475):** repeat rounds pay less: the 2nd run drops 20%, the 3rd 25%, later runs 30%, each from the first run. (Gems on the first round only: thread's reading.)
+- **Dec 22 (B463):** dressage shows were "very complicated"; now a simpler guided test (thread's reading of an open card).
+- **Dec 22 (B464):** arena letters (A, B, C) larger and clearer.
+- **Dec 22 (B466):** talk to the show's director first, get a Start button, then 3 seconds before it begins.
+- **Dec 23 (B629):** starting any show takes you to the starting spot.
+- **Dec 23 (B542):** shows keep reasonable hours and can't start if midnight bedtime would interrupt them.
+
+## 12. Economy, shops and goods
+
+- **Design point 2:** coins are common, XP harder to get. **Dec 21 (B423):** XP is never money, only progress and levels.
+- **Nov 26 (B73):** start with 5 XP and 350 coins.
+- **Dec 21 (B422):** gems are rarer than coins and buy better items.
+- **Design points 4, 12:** coins buy tack, outfits, food, ranch upgrades; town shops sell treats (horse treats, people's snacks and elixirs with boosts, boosted horse food and water), tack, clothes, equipment (jumps, barrels, trailer) and garden supplies (seeds, watering can, rake, nutrients, grow elixirs); sell crops to the gardener.
+- **Design points 30-39:** Frank gardener, Rosa horse seller, Juan breeder, Mary treats, Gary tack, Ray clothes, Mark equipment; Heather, Arianna and Liz (plus Willow) farms; Bob racetrack, Abby dressage, Hilary jumping, Olivia barrels.
+- **Nov 26 (B80):** sell plants and resources to shop owners; a backpack (Bag) with sections.
+- **Dec 21 (B420):** shops sell their full lists.
+- **Dec 21 (B421):** collect resources around the world.
+- **Nov 26 (B82):** the farm stand shows CLOSED when closed.
+- **Dec 20 (B267):** buy and use all tack, including saddles and bridles.
+- **Nov 10 (tack):** choose Western or English at the start; once you collect more tack you can use either.
+- **Nov 25 (B72):** English starter tack is saddle, bridle and martingale. **Dec 22 (B478):** martingales are free and come with the saddle.
+- **Dec 20 (B313):** user chose a **visible truck and two-horse trailer** for farther shows.
+- **Dec 22 (B426):** shopkeepers show pictures of what's for sale, not walls of text.
+- **Dec 22 (B427, B428):** ribbons and championships in the bag with day and time; XP shown in the bag.
+- **Dec 22 (B511, B601-B603):** every shop's walls and shelves show what it sells, "very descriptive/graphical/realistic"; layouts and building sizes vary, across the new towns too.
+- **Dec 23 (B550):** stores keep reasonable hours by the game clock.
+
+## 13. Rider, character creator and clothes
+
+- **Nov 10-11:** design a male or female character, then the starting Morgan; name the player and the horse. Everything unlocked from the start (outfits, hair, skin, Morgan colors, tack).
+- **Nov 11:** shirts: red plaid, blue plaid, a rearing-horse tee, a horse sweater. Pants: Western jeans, English jodhpurs, jean shorts. Shoes: short English boots, long Western boots with only one heel.
+- **Nov 11:** girl hair: long, short bob, wavy long, wavy bob, braid, pigtails, ponytail, bun. Boy hair: pretty short, short ponytail, **no bald**. Colors include brown, black, blonde. Skin: white, black.
+- **Nov 11:** hair on people, not horses.
+- **Dec 19 (B225):** "you need to be able to see what you're designing" (B234).
+- **Dec 18, 9:21 PM:** MakeHuman for the player and named townsfolk, plus Rocketbox for background people (B135).
+- **Nov 26 (B76, B273):** more clothes at Ray's, everyday and show outfits; you change into show clothes for shows.
+- **Dec 22 (B432, B510):** a city clothing store (Nora's) with "many more options."
+- **Dec 22 (B433):** helmets and hats at the clothing stores ("no, proceed"). **Dec 23 (B434):** hats sit properly on the head, not perched.
+- **Nov 26 (B77):** no human energy; stamina drains only if you run too long.
+- **Dec 21 (B431):** running on foot shouldn't need much energy. **Dec 22 (B461):** people use **no energy at all**. **Dec 22 (B455):** the person walks faster, not the horse.
+
+## 14. Townsfolk and people
+
+- **Design point 20 (B181):** each townsperson has one daily favor for a reward.
+- **Dec 19 (B230):** stablehands are in town, not on the ranch.
+- **Dec 19 (B290):** how many people are about varies and suits the time of day. **Dec 23 (B306):** "I already told you this": people thin out through evening and night.
+- **Dec 20 (B300-B304):** feet on the ground, no strange hand motions or bad faces; gestures "completely realistic for how normal people act." **Dec 23 (B307):** tone hand gestures down "a lot."
+- **Dec 23 (B308):** townsfolk faces, hair and outfits plain, "befitting a ranch town... basically unnoticed and not memorable."
+- **Dec 23 (B579):** town streets have people walking on them.
+
+## 15. Opening story
+
+- **Nov 10:** after designing your character and horse, the story starts in New York City: over the shoulder of the player on the couch, the bustling city outside, a rubbery pastel-pink phone, a video of riding an old lesson horse at age five at great-grandma's farm; a text says she passed away and left you the farm, with photos of the farm 15 years ago and now run down.
+- **Nov 10:** great-grandma **Nina** died and **Mom** sent the message. **Nov 11:** in beat 1, turn the phone so the screen faces you.
+- **Nov 26 (B10, B54):** a full interactive prologue (apartment, phone, call, photos, drive to the farm), with good car-ride graphics.
+- **Dec 19 (B205):** a 3D, engaging, realistic opening with sounds.
+- **Dec 19 (B206):** a hint that the town is "magical or like another world," keeping the sea city secret.
+- **Dec 19:** user chose a brandless free car, then the free generic car pack it supplied.
+- **Dec 19 (B227):** the farm photos match the real barn and ranch.
+- **Dec 20 (B333):** the rider's face shows emotion during the call with Mom.
+- **Dec 23 (B582):** opening background sounds normal and simple, fit for New York City.
+- **Dec 23 (B586):** the opening can't be skipped the first time on a device or for the first profile; after that it always can.
+
+## 16. Time, seasons, sleep and staying out
+
+- **Design point 9:** 24 live minutes = 24 game hours.
+- **Nov 26 (B78, B270):** seasons start in spring; you go to bed at midnight.
+- **Dec 22 (B474):** darkness follows the season: bright until at least 5 PM, sunset until 9 PM, fully dark at 11 PM.
+- **Dec 23, 1:16 PM (B436):** "Winter snow": winter on the classic look has snow on the ground, grass buried to its tips and snow-dusted brown leaves. Snow stays a little under pure white (about 233, 238, 245).
+- **Dec 23 (B533):** "You can't start anything that you won't have enough time before midnight (bedtime) to finish - rule across the whole game." **(B542):** applies to shows, stores, lessons and trainers.
+- **Dec 23 (B514):** camp where you are instead of going home: 100 coins; at midnight you're asked to camp or go back to the ranch for free.
+- **Dec 22 (B406):** stay the night at a homestead for 5-15 coins.
+
+## 17. Sound
+
+- **Dec 19 (B140, B141):** realistic sound driven by ground, actions and place, plus horse sounds.
+- **Dec 19 (B223):** no hissy, grainy or droning sound; no continuous background beds, only sparse single sounds over silence. User: "sounds is good for now."
+- **Dec 23 (B590):** sounds suit the time of day (no daytime birds at dusk or 9 PM).
+- **Dec 23 (B515):** water splashing when riding through water.
+- **Dec 23 (B623):** driving sounds like a vehicle, not hooves.
+
+## 18. Camera
+
+- **Dec 22 (B560, B561):** the camera never looks through buildings, walls or branches, anywhere in the game, including the truck camera.
+- **Dec 22 (B562, B563):** in barns, stalls, the ranch house and every tight space the camera keeps enough distance to move around easily.
+
+## 19. Device memory and performance
+
+- **Dec 19:** the user's iPad is a 9th-gen iPad (A13, 3 GB); size memory for it.
+- **Dec 20, 3:40 PM (B328):** "ipad crashes MUST be fixed."
+- **Dec 23 (B540):** draw what is visible, and don't keep what isn't visible in memory, for low-memory devices.
+
+## 20. Profiles, saves and accounts
+
+- **Nov 26 (B7, B98):** centrally managed accounts with secure sign-up, email checks and MFA (accounts API built).
+- **Dec 19 (B164):** profiles, new games from the start, and saved progress on the device.
+- **Dec 19, 2:38 AM:** "No cloud profiles yet": cloud sign-in is parked until asked.
+
+## 21. Builds, CI and repository
+
+- **Nov 10:** all game code in `mwtorq/ari_horse_game`; `main` is the default branch.
+- **Dec 18, 8 PM:** `ongoing` restored as the working branch: feature branch → `ongoing` → `main`. The user merges `ongoing` → `main`. There is no `dev` branch.
+- **Dec 18:** repo made public with branch protections (to clear the Actions billing lock): `main` needs a PR; `ongoing` blocks force-push and deletion.
+- **Nov 29 (B114):** one IPA run in flight at a time; no cancel-and-redispatch loops ("STOP WASTING GH TOKENS"); `[skip ci]` on work-in-progress commits.
+- **Nov 27:** don't build IPAs while visuals fail the realism gate, unless the user asks.
+- **Dec 19 (B146):** every build time or ETA comes with its linked GitHub Actions run ID.
+- **Dec 19 (B128):** threads watch their own builds and report results unprompted.
+- **Dec 22, 6:19 PM:** ETAs come from actual recent run times, not padded guesses.
+- **Dec 22, 7:55 PM (B484):** PR titles and build names say what is in them, in player terms; never put `[skip ci]` in a PR title.
+- **Dec 23, 7:57 AM (B610-B612):** thread-branch pushes are Linux-only check builds; `[ipa]` asks for a preview IPA; `[shots: ...]` or `[no shots]` picks the stills; builds of `ongoing` always make the IPA and render no stills (user chose "Skip stills on ongoing").
+- **Dec 20, 11:07 AM (B341):** "keep the readme up to date." **Dec 23 (B640, B641):** the user chose a failing PR check that requires README changes with game changes.
+- **Dec 23, 10:37 AM:** before telling the user to merge a PR, check whether they already have.
+- **Merging:** the user merges by day. Overnight on Dec 19 and Dec 23 the user let threads merge their own compiled PRs into `ongoing` (never `main`); "It isn't overnight anymore" (Dec 23, 7:02 AM) ended it.
+
+## 22. Assets, licenses and secrets
+
+- **Nov 29:** free assets only unless the user approves a purchase.
+- Never commit copyrighted reference art (other games' screenshots, covers, the breed chart) or licensed models; the Sleipner files were dropped and are never redistributed.
+- Record every asset's license in `THIRD_PARTY_NOTICES.md`.
+- **Dec 19:** Mixamo ruled out (no redistribution in a public repo); MakeHuman/MPFB (CC0) and Rocketbox (MIT) approved.
+- **Dec 19:** allowed sources added at the user's OK: Sketchfab, Poly Haven, Quaternius, MakeHuman, Freesound, OpenGameArt, Kenney, and, for looking at reference shots only, PikPok and Steam.
+- **Dec 19:** banned sound sources: Pixabay, Mixkit, BBC, Sonniss, ElevenLabs, and any non-commercial license.
+- Never print or commit secret values, and never ask the user to paste one into chat.
+
+## 23. How the user wants the work run
+
+- **Nov 26:** track every ask and bug in the backlog with a B-ID, immediately, and update rows as work moves ("DO NOT LOSE TRACK"). Move a row to Done only after the user confirms it live.
+- **Nov 27-28; Dec 21, 8:08 PM; Dec 23, 6:49-7:06 AM:** no idling below 100%: keep working while builds run, never end a turn just to wait, don't pause for device tests ("Threads keep stopping when not done", "Do not allow them to go idle like that again").
+- **Nov 28:** "No idle does not mean constant commits."
+- **Nov 27:** "Stop" or "Pause everything" means everything; resume only when told.
+- **Nov 27:** don't re-ask decisions already made; report what changed in the game, not which agents ran.
+- ~~**Nov (handoff):** token and dollar estimates by phase.~~ **Dec 19, 1:16 AM:** estimates as percentages of the 5-hour, weekly all-models and weekly per-model limits, never dollars. **Dec 22, 8:22 PM:** earlier estimates ran "too high"; scale them down and calibrate with the user's meter readings.
+- End answers with an honest confidence note.
+- **Dec 19, 8:38 AM:** when a usage window runs out, resume in the next one; the same for weekly limits.
+- **Dec 21-23 (models):** "Use fable for all agents until Thursday"; then "scale agents back to Opus from Fable"; then (Dec 22, 8:51 PM and Dec 23, 7:47 AM) "Use Fable when appropriate." **Dec 23, 1:57 PM:** "Start using Fable more now til 11am tomorrow to use it up."
+- **Dec 23, 11 AM:** "I don't want apologies, I want action."
+- **Dec 23, 12:57 PM:** a one-click status page of what's in progress, kept current.
+- **Dec 23, 1:50 PM:** this record of every design decision, kept current, as a markdown file and a page.
+- **Dec 23, 2026, 2:05 PM:** The complete backlog also gets its own page ("Complete backlog should also be an artifact link"), and it is kept up to date ("And keep it up to date"): the page is rebuilt from `docs/request-backlog.md` whenever rows change (B651).
+
+## 24. Decisions still open
+
+- The user's go/no-go on Unity against the 70% bar (Swift app retirement waits on it).
+- Classic look versus the new drawn Style as the default for release (both ship behind the switch now).
+- Asset purchases (none approved).
+- Fate of the old SceneKit PRs 42-49.
+- Pink hay in the tack room (B633): which Style it shows in.

@@ -649,6 +649,17 @@ namespace World.EditorTools
                     ("world-shop-inside", new Vector2(465f, 38.6f), new Vector2(465f, 46.5f), 1.75f),
                     ("world-mer-city", new Vector2(-2222f, 2496f), new Vector2(-2300f, 2500f), 2.2f),
                     ("world-mer-plaza", new Vector2(-2262f, 2478f), new Vector2(-2300f, 2500f), 5f),
+                    ("world-mer-room-pearl", new Vector2(-2300.0f, 2527.2f), new Vector2(-2300.0f, 2533.0f), 1.7f),
+                    ("world-mer-room-library", new Vector2(-2323.6f, 2513.6f), new Vector2(-2328.6f, 2516.5f), 1.7f),
+                    ("world-mer-room-home", new Vector2(-2276.4f, 2513.6f), new Vector2(-2271.4f, 2516.5f), 1.7f),
+                    ("world-mer-room-shrine", new Vector2(-2300.0f, 2472.8f), new Vector2(-2300.0f, 2467.0f), 1.7f),
+                    ("world-mer-spire-inside", new Vector2(-2300.0f, 2550.4f), new Vector2(-2300.0f, 2554.0f), 1.6f),
+                    ("world-mer-spire-upstairs", new Vector2(-2300.0f, 2550.9f), new Vector2(-2300.0f, 2553.6f), 5.7f),
+                    ("world-mer-dome-door", new Vector2(-2316.5f, 2490.5f), new Vector2(-2326.0f, 2485.0f), 1.8f),
+                    ("world-mer-theater", new Vector2(-2257.6f, 2542.4f), new Vector2(-2243.4f, 2556.6f), 4f),
+                    ("world-mer-stables", new Vector2(-2345.3f, 2454.7f), new Vector2(-2356.6f, 2443.4f), 2.5f),
+                    ("world-mer-wreck", new Vector2(-2248.4f, 2448.4f), new Vector2(-2237.8f, 2437.8f), 3f),
+                    ("world-mer-garden", new Vector2(-2343.8f, 2543.8f), new Vector2(-2356.6f, 2556.6f), 3f),
                     ("world-sea-above-city", new Vector2(-2180f, 2380f), new Vector2(-2300f, 2500f), 60f),
                     ("world-mine", new Vector2(2134f, 2003f), new Vector2(2131f, 2065f), 2.2f),
                     ("world-cave", new Vector2(-997f, 1922f), new Vector2(-1039f, 1930f), 2f),
@@ -716,7 +727,8 @@ namespace World.EditorTools
             var cam = ShotCamera(68f, 200f);
             try
             {
-                foreach (var who in new[] { "Gary", "Mary", "Frank", "Ray", "Mark", "Gus", "Bea", "Jade", "Ida", "Greta", "Diego", "Leo", "Owen", "Nora" })
+                foreach (var who in new[] { "Gary", "Mary", "Frank", "Ray", "Mark", "Gus", "Bea", "Jade", "Ida", "Greta", "Diego", "Leo", "Owen", "Nora",
+                                           "Hank", "Hazel", "Dot", "Amos", "Pearl" })
                 {
                     var door = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
                         .FirstOrDefault(t => t.name.StartsWith("ShopDoor " + who));
@@ -735,6 +747,22 @@ namespace World.EditorTools
                         cam.transform.position = pb;
                         cam.transform.rotation = Quaternion.LookRotation(qb - pb);
                         Render(cam, Path.Combine(dir, "world-shop-back-" + who.ToLowerInvariant() + ".png"), 1600, 900);
+                    }
+                    if (who == "Gary" || who == "Mary" || who == "Bea" || who == "Nora" || who == "Hank" || who == "Hazel" || who == "Dot")
+                    {
+                        // B511: what a shopper sees up close, at eye height: the back shelves over the counter, and a
+                        // display table with the side wall behind it
+                        var right = Vector3.Cross(Vector3.up, fwd).normalized;
+                        var pc = center + fwd * 0.2f + right * 1.1f + Vector3.up * (0.18f + 1.6f);
+                        var qc = center - fwd * 4.6f + right * 1.9f + Vector3.up * (0.18f + 1.3f);
+                        cam.transform.position = pc;
+                        cam.transform.rotation = Quaternion.LookRotation(qc - pc);
+                        Render(cam, Path.Combine(dir, "world-shop-close-" + who.ToLowerInvariant() + "-shelves.png"), 1600, 900);
+                        var pt = center + fwd * 2.4f - right * 0.3f + Vector3.up * (0.18f + 1.6f);
+                        var qt = center + fwd * 0.4f + right * 3.2f + Vector3.up * (0.18f + 0.85f);
+                        cam.transform.position = pt;
+                        cam.transform.rotation = Quaternion.LookRotation(qt - pt);
+                        Render(cam, Path.Combine(dir, "world-shop-close-" + who.ToLowerInvariant() + "-table.png"), 1600, 900);
                     }
                     if (who == "Gary" || who == "Bea" || who == "Frank" || who == "Gus")
                     {

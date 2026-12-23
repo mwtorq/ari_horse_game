@@ -3178,9 +3178,9 @@
     "doubleSided": true,
     "smoothness": 0.35,
     "color": [
-     0.04,
-     0.035,
-     0.03,
+     0.1,
+     0.082,
+     0.068,
      1
     ]
    },
@@ -3192,8 +3192,8 @@
     "base": "Juan_toigo_ankle_boots_male_col.jpg",
     "smoothness": 0.2
    },
-   "M_Juan_fedora_cocked": {
-    "base": "Juan_fedora_cocked_col.jpg",
+   "M_Juan_fedora01": {
+    "base": "Juan_fedora01_col.jpg",
     "smoothness": 0.2
    }
   },
@@ -3341,9 +3341,9 @@
     "doubleSided": true,
     "smoothness": 0.35,
     "color": [
-     0.04,
-     0.035,
-     0.03,
+     0.1,
+     0.082,
+     0.068,
      1
     ]
    },
@@ -3398,9 +3398,9 @@
     "doubleSided": true,
     "smoothness": 0.35,
     "color": [
-     0.04,
-     0.035,
-     0.03,
+     0.1,
+     0.082,
+     0.068,
      1
     ]
    },
@@ -3417,7 +3417,11 @@
    "f004_body": {
     "base": "RB_f004_body_col.jpg",
     "smoothness": 0.3,
-    "normal": "RB_f004_body_nor.png"
+    "normal": "RB_f004_body_nor.png",
+    "variants": {
+     "v1": "RB_f004_body_v1_col.jpg",
+     "v2": "RB_f004_body_v2_col.jpg"
+    }
    },
    "f004_head": {
     "base": "RB_f004_head_col.jpg",
@@ -3435,7 +3439,11 @@
    "f008_body": {
     "base": "RB_f008_body_col.jpg",
     "smoothness": 0.3,
-    "normal": "RB_f008_body_nor.png"
+    "normal": "RB_f008_body_nor.png",
+    "variants": {
+     "v1": "RB_f008_body_v1_col.jpg",
+     "v2": "RB_f008_body_v2_col.jpg"
+    }
    },
    "f008_head": {
     "base": "RB_f008_head_col.jpg",
@@ -3453,7 +3461,11 @@
    "f019_body": {
     "base": "RB_f019_body_col.jpg",
     "smoothness": 0.3,
-    "normal": "RB_f019_body_nor.png"
+    "normal": "RB_f019_body_nor.png",
+    "variants": {
+     "v1": "RB_f019_body_v1_col.jpg",
+     "v2": "RB_f019_body_v2_col.jpg"
+    }
    },
    "f019_head": {
     "base": "RB_f019_head_col.jpg",
@@ -3471,7 +3483,11 @@
    "m009_body": {
     "base": "RB_m009_body_col.jpg",
     "smoothness": 0.3,
-    "normal": "RB_m009_body_nor.png"
+    "normal": "RB_m009_body_nor.png",
+    "variants": {
+     "v1": "RB_m009_body_v1_col.jpg",
+     "v2": "RB_m009_body_v2_col.jpg"
+    }
    },
    "m009_head": {
     "base": "RB_m009_head_col.jpg",
@@ -3489,7 +3505,11 @@
    "m010_body": {
     "base": "RB_m010_body_col.jpg",
     "smoothness": 0.3,
-    "normal": "RB_m010_body_nor.png"
+    "normal": "RB_m010_body_nor.png",
+    "variants": {
+     "v1": "RB_m010_body_v1_col.jpg",
+     "v2": "RB_m010_body_v2_col.jpg"
+    }
    },
    "m010_head": {
     "base": "RB_m010_head_col.jpg",
@@ -3501,7 +3521,11 @@
    "m110_body": {
     "base": "RB_m110_body_col.jpg",
     "smoothness": 0.3,
-    "normal": "RB_m110_body_nor.png"
+    "normal": "RB_m110_body_nor.png",
+    "variants": {
+     "v1": "RB_m110_body_v1_col.jpg",
+     "v2": "RB_m110_body_v2_col.jpg"
+    }
    },
    "m110_head": {
     "base": "RB_m110_head_col.jpg",
@@ -3775,9 +3799,9 @@
     "doubleSided": true,
     "smoothness": 0.35,
     "color": [
-     0.04,
-     0.035,
-     0.03,
+     0.1,
+     0.082,
+     0.068,
      1
     ]
    },
@@ -3827,7 +3851,7 @@
     "smoothness": 0.2
    },
    "M_Bob_Hair": {
-    "base": "Cast_Hair_short03_col.png",
+    "base": "Cast_Hair_short04_col.png",
     "alphaClip": 0.4,
     "doubleSided": true,
     "smoothness": 0.35,
@@ -4007,9 +4031,9 @@
     "doubleSided": true,
     "smoothness": 0.35,
     "color": [
-     0.04,
-     0.035,
-     0.03,
+     0.1,
+     0.082,
+     0.068,
      1
     ]
    },
@@ -4121,9 +4145,9 @@
     "doubleSided": true,
     "smoothness": 0.35,
     "color": [
-     0.04,
-     0.035,
-     0.03,
+     0.1,
+     0.082,
+     0.068,
      1
     ]
    },
@@ -4323,7 +4347,11 @@
    "cf001_body": {
     "base": "RB_cf001_body_col.jpg",
     "smoothness": 0.3,
-    "normal": "RB_cf001_body_nor.png"
+    "normal": "RB_cf001_body_nor.png",
+    "variants": {
+     "v1": "RB_cf001_body_v1_col.jpg",
+     "v2": "RB_cf001_body_v2_col.jpg"
+    }
    },
    "cf001_head": {
     "base": "RB_cf001_head_col.jpg",
@@ -4335,7 +4363,11 @@
    "cm001_body": {
     "base": "RB_cm001_body_col.jpg",
     "smoothness": 0.3,
-    "normal": "RB_cm001_body_nor.png"
+    "normal": "RB_cm001_body_nor.png",
+    "variants": {
+     "v1": "RB_cm001_body_v1_col.jpg",
+     "v2": "RB_cm001_body_v2_col.jpg"
+    }
    },
    "cm001_head": {
     "base": "RB_cm001_head_col.jpg",
@@ -4347,7 +4379,11 @@
    "m003_body": {
     "base": "RB_m003_body_col.jpg",
     "smoothness": 0.3,
-    "normal": "RB_m003_body_nor.png"
+    "normal": "RB_m003_body_nor.png",
+    "variants": {
+     "v1": "RB_m003_body_v1_col.jpg",
+     "v2": "RB_m003_body_v2_col.jpg"
+    }
    },
    "m003_head": {
     "base": "RB_m003_head_col.jpg",
@@ -4365,7 +4401,11 @@
    "m014_body": {
     "base": "RB_m014_body_col.jpg",
     "smoothness": 0.3,
-    "normal": "RB_m014_body_nor.png"
+    "normal": "RB_m014_body_nor.png",
+    "variants": {
+     "v1": "RB_m014_body_v1_col.jpg",
+     "v2": "RB_m014_body_v2_col.jpg"
+    }
    },
    "m014_head": {
     "base": "RB_m014_head_col.jpg",
@@ -4383,7 +4423,11 @@
    "f007_body": {
     "base": "RB_f007_body_col.jpg",
     "smoothness": 0.3,
-    "normal": "RB_f007_body_nor.png"
+    "normal": "RB_f007_body_nor.png",
+    "variants": {
+     "v1": "RB_f007_body_v1_col.jpg",
+     "v2": "RB_f007_body_v2_col.jpg"
+    }
    },
    "f007_head": {
     "base": "RB_f007_head_col.jpg",
@@ -4401,7 +4445,11 @@
    "f017_body": {
     "base": "RB_f017_body_col.jpg",
     "smoothness": 0.3,
-    "normal": "RB_f017_body_nor.png"
+    "normal": "RB_f017_body_nor.png",
+    "variants": {
+     "v1": "RB_f017_body_v1_col.jpg",
+     "v2": "RB_f017_body_v2_col.jpg"
+    }
    },
    "f017_head": {
     "base": "RB_f017_head_col.jpg",
@@ -4419,7 +4467,11 @@
    "f001_body": {
     "base": "RB_f001_body_col.jpg",
     "smoothness": 0.3,
-    "normal": "RB_f001_body_nor.png"
+    "normal": "RB_f001_body_nor.png",
+    "variants": {
+     "v1": "RB_f001_body_v1_col.jpg",
+     "v2": "RB_f001_body_v2_col.jpg"
+    }
    },
    "f001_head": {
     "base": "RB_f001_head_col.jpg",
@@ -4437,7 +4489,11 @@
    "m001_body": {
     "base": "RB_m001_body_col.jpg",
     "smoothness": 0.3,
-    "normal": "RB_m001_body_nor.png"
+    "normal": "RB_m001_body_nor.png",
+    "variants": {
+     "v1": "RB_m001_body_v1_col.jpg",
+     "v2": "RB_m001_body_v2_col.jpg"
+    }
    },
    "m001_head": {
     "base": "RB_m001_head_col.jpg",
@@ -4449,6 +4505,7 @@
  "townsfolk": {
   "Frank": {
    "role": "gardener",
+   "place": "town",
    "sex": "male",
    "model": "Townsfolk_Frank"
   },
@@ -4460,6 +4517,7 @@
   },
   "Juan": {
    "role": "horse breeder",
+   "place": "town",
    "sex": "male",
    "model": "Townsfolk_Juan"
   },
@@ -4481,6 +4539,7 @@
   },
   "Mark": {
    "role": "equipment shop",
+   "place": "town",
    "sex": "male",
    "model": "Townsfolk_Mark"
   },

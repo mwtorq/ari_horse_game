@@ -119,6 +119,7 @@ namespace People.EditorTools
                 finally { UnityEngine.Object.DestroyImmediate(go); }
             }
             RiderFaces(dir, cam, render);
+            TownsfolkSunlit(dir, cam, render);
             Lineup(dir, cam, render);
             HoursLog();
             try { ChatProbe(); } catch (Exception e) { Debug.LogWarning("[People] chat probe failed: " + e); }
@@ -189,6 +190,38 @@ namespace People.EditorTools
                 }
                 finally { UnityEngine.Object.DestroyImmediate(go); }
             }
+        }
+
+        // Named townsfolk faces in side sunlight with soft shadows (B644): people-townsfolk_<name>-sunlit.png.
+        static void TownsfolkSunlit(string dir, Camera cam, Action<Camera, string> render)
+        {
+            var sun = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None).FirstOrDefault(l => l.type == LightType.Directional);
+            if (sun == null) return;
+            var (shadows, rot) = (sun.shadows, sun.transform.rotation);
+            sun.shadows = LightShadows.Soft;
+            sun.transform.rotation = Quaternion.Euler(30f, 235f, 0f);
+            try
+            {
+                foreach (var n in Directory.GetFiles(PeopleBuilder.PrefabDir, "Townsfolk_*.prefab").Select(x => Path.GetFileNameWithoutExtension(x).Substring(10)).OrderBy(x => x))
+                {
+                    var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PeopleBuilder.PrefabDir}/Townsfolk_{n}.prefab");
+                    if (prefab == null) continue;
+                    var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+                    try
+                    {
+                        go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+                        foreach (var mb in go.GetComponentsInChildren<MonoBehaviour>()) mb.enabled = false;
+                        var anim = go.GetComponent<Animator>();
+                        if (anim == null) continue;
+                        anim.applyRootMotion = false; anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                        Pose(anim, "Idle", 0.25f, 0f);
+                        Face(cam, anim);
+                        Shoot(anim, cam, render, Path.Combine(dir, $"people-townsfolk_{n.ToLowerInvariant()}-sunlit.png"), true);
+                    }
+                    finally { UnityEngine.Object.DestroyImmediate(go); }
+                }
+            }
+            finally { sun.shadows = shadows; sun.transform.rotation = rot; }
         }
 
         // Every background person side by side (B308), seven to a picture: people-background-lineup-N.png.
@@ -270,6 +303,8 @@ namespace People.EditorTools
         static void Lineup(string dir, Camera cam, Action<Camera, string> render)
         {
             var paths = Directory.GetFiles(PeopleBuilder.PrefabDir, "Background_*.prefab").OrderBy(x => x).ToArray();
+            // The plain outfits, then the two other colourings each body can wear in town (B643): -v1, -v2 stills.
+            foreach (var outfit in new[] { "", "v1", "v2" })
             for (int part = 0; part * 7 < paths.Length; part++)
             {
                 var made = new List<GameObject>();
@@ -283,13 +318,14 @@ namespace People.EditorTools
                         var go = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(path));
                         go.transform.SetPositionAndRotation(new Vector3(x, 0f, 0f), Quaternion.Euler(0f, 180f, 0f));
                         foreach (var mb in go.GetComponentsInChildren<MonoBehaviour>()) mb.enabled = false;
+                        if (outfit != "") CastPlacer.Outfit(go, outfit);
                         var anim = go.GetComponent<Animator>();
                         if (anim != null) { anim.applyRootMotion = false; anim.cullingMode = AnimatorCullingMode.AlwaysAnimate; Pose(anim, "Idle", 0.3f, 0f); copies.AddRange(Bake(anim, 0f)); }
                         made.Add(go); x += 0.9f;
                     }
                     cam.transform.position = new Vector3(0f, 1.0f, -11.5f);
                     cam.transform.LookAt(new Vector3(0f, 0.9f, 0f));
-                    render(cam, Path.Combine(dir, $"people-background-lineup-{part + 1}.png"));
+                    render(cam, Path.Combine(dir, $"people-background-lineup-{part + 1}{(outfit == "" ? "" : "-" + outfit)}.png"));
                     Debug.Log($"[People] lineup {part + 1}: " + string.Join(", ", group.Select(Path.GetFileNameWithoutExtension)));
                 }
                 finally

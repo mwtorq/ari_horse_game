@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.IO;
 using UnityEditor;
@@ -54,7 +55,8 @@ namespace People.EditorTools
             Physics.SyncTransforms();   // edit-mode scene: make the just-built terrain and props visible to raycasts
             var group = new GameObject("Cast").transform;
             group.SetParent(parent, false);
-            int placed = 0, total = 0;
+            int placed = 0, total = 0, recoloured = 0;
+            var seen = new Dictionary<string, int>();
             foreach (var s in Spots())
             {
                 if (s.place == "ranch") continue;
@@ -71,6 +73,13 @@ namespace People.EditorTools
                 cap.radius = 0.26f;
                 var w = go.GetComponent<PersonWander>();
                 if (w != null) { w.radius = s.wander; w.lane = s.lane; }
+                // Clothing variety (B643): the same background body turns up 4 to 10 times, so every second and third
+                // copy wears one of its other outfit colourings (Tools/people/make_outfit_variants.py).
+                if (s.prefab.StartsWith("Background_"))
+                {
+                    seen.TryGetValue(s.prefab, out int k); seen[s.prefab] = k + 1;
+                    if (k % 3 != 0 && Outfit(go, "v" + (k % 3))) recoloured++;
+                }
                 var info = go.GetComponent<PersonInfo>();
                 if (info != null)
                 {
@@ -87,8 +96,27 @@ namespace People.EditorTools
                 }
                 placed++;
             }
-            Debug.Log($"[People] world cast placed: {placed} of {total}");
+            Debug.Log($"[People] world cast placed: {placed} of {total}, {recoloured} in another outfit colouring");
             return placed;
+        }
+
+        /// <summary>Swaps each body material of a placed person for its outfit variant (PeopleBuilder makes them as
+        /// Generated/Materials/&lt;material&gt;__&lt;variant&gt;.mat). False when the body has no such variant.</summary>
+        internal static bool Outfit(GameObject go, string variant)
+        {
+            bool any = false;
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+            {
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    if (mats[i] == null || !mats[i].name.EndsWith("_body")) continue;
+                    var v = AssetDatabase.LoadAssetAtPath<Material>($"{PeopleBuilder.Root}/Generated/Materials/{mats[i].name}__{variant}.mat");
+                    if (v != null) { mats[i] = v; any = true; }
+                }
+                if (any) r.sharedMaterials = mats;
+            }
+            return any;
         }
 
         /// <summary>Sea floor under p from World.WorldSea.GroundAt (looked up by name, so People does not depend on World
