@@ -34,6 +34,7 @@ SIGN_FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"   # Bitstream
 UVS = {"t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
        "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_wood_old": 2.0, "t_white": 2.0, "t_snow": 3.0,
        "t_corr": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
+       "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2,
        "t_siding_red": 1.2, "t_siding_yellow": 1.2, "t_siding_gray": 1.2, "t_roof_red": 2.2, "t_brick": 2.4, "t_roof_brown": 2.2, "t_roof_green": 2.2, "t_trim": 2.0, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
        "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_asphalt": 6.0, "c_patch": 6.0, "c_pave": 4.0, "c_concrete": 4.0, "c_roof": 4.0,
        "t_beachrock": 1.6, "t_hay": 0.9, "t_driftwood": 1.4, "t_rope": 1.0,
@@ -452,7 +453,7 @@ PENDANTS = ((-2.8, 0.2), (2.8, 0.2))       # shop pendant lamps under the side b
 DOOR_W, DOOR_H = 1.5, 2.45
 
 
-def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme=None):
+def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme=None, layout=None):
     """A country-town house: painted lap siding, white trim, brick footing and chimney (B198). With shop=True the ground floor is a hollow room with an open doorway, see-through
     shop windows, a counter, shelves and goods (theme); returns (object, collider boxes) instead of the object."""
     m = Mesh(name)
@@ -461,6 +462,9 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
     global LAST_GOODS
     LAST_GOODS = None
     store = shop and theme != "home"            # B400: shops get a storefront, homes stay houses
+    # B602: every shop has its own layout (counter, tables, shelves, finishes); None keeps the classic one
+    lay = shop_goods.make_layout(layout, name, theme) if (layout is not None and store and theme != "hotel") else {}
+    shop_goods.set_layout(lay)
     room = theme in ("home", "hotel")           # the city hotel (B510) has a storefront and a furnished room
     accent = shutters or "t_red"
     def solid(mat, c, sz):
@@ -471,7 +475,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
         m.box(wall, (0, 0, 0.75 + (eave - 0.75) / 2), (w, d, eave - 0.75))
     else:
         solid("t_brick", (0, 0, FLOOR / 2 - 0.2), (w + 0.12, d + 0.12, FLOOR + 0.4 - 0.02))      # footing under the floor
-        m.box("t_wood", (0, 0, FLOOR - 0.01), (w - 2 * WT, d - 2 * WT, 0.04))                       # plank floor
+        m.box(lay.get("floor", "t_wood"), (0, 0, FLOOR - 0.01), (w - 2 * WT, d - 2 * WT, 0.04))    # plank (or tile) floor
         solid(wall, (0, 0, CEIL + (eave - CEIL) / 2), (w, d, eave - CEIL))                          # upper floor, solid
         hgt = CEIL - FLOOR
         zc = FLOOR + hgt / 2
@@ -495,24 +499,29 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
             # plaster above, a baseboard and a board ceiling between the beams. 1 cm liners on the room side.
             T, WN = 0.012, 1.0
             iw, idp = w - 2 * WT, d - 2 * WT
+            wallm, wains = lay.get("wall", "t_plaster"), lay.get("wains", "t_wood")
+            if wains is None:
+                WN = 0.0
             ph = CEIL - FLOOR - WN - 0.01
             for sx in (-1, 1):
                 x = sx * (hw - WT - T / 2)
-                m.box("t_wood", (x, 0, FLOOR + WN / 2), (T, idp, WN))
-                m.box("t_plaster", (x, 0, FLOOR + WN + ph / 2), (T, idp, ph))
-                m.box("t_trim", (sx * (hw - WT - 0.02), 0, FLOOR + WN), (0.04, idp, 0.05))      # chair rail
+                if wains:
+                    m.box(wains, (x, 0, FLOOR + WN / 2), (T, idp, WN))
+                    m.box("t_trim", (sx * (hw - WT - 0.02), 0, FLOOR + WN), (0.04, idp, 0.05))  # chair rail
+                m.box(wallm, (x, 0, FLOOR + WN + ph / 2), (T, idp, ph))
                 m.box("t_trim", (sx * (hw - WT - 0.015), 0, FLOOR + 0.07), (0.03, idp, 0.14))  # baseboard
             y = hd - WT - T / 2
-            m.box("t_wood", (0, y, FLOOR + WN / 2), (iw, T, WN))
-            m.box("t_plaster", (0, y, FLOOR + WN + ph / 2), (iw, T, ph))
-            m.box("t_trim", (0, hd - WT - 0.02, FLOOR + WN), (iw, 0.04, 0.05))
+            if wains:
+                m.box(wains, (0, y, FLOOR + WN / 2), (iw, T, WN))
+                m.box("t_trim", (0, hd - WT - 0.02, FLOOR + WN), (iw, 0.04, 0.05))
+            m.box(wallm, (0, y, FLOOR + WN + ph / 2), (iw, T, ph))
             m.box("t_trim", (0, hd - WT - 0.015, FLOOR + 0.07), (iw, 0.03, 0.14))
             yf = -hd + WT + T / 2                                                                   # front wall, beside the windows
             for sx in (-1, 1):
                 seg = hw - WT - DOOR_W / 2
-                m.box("t_wood", (sx * (DOOR_W / 2 + seg / 2), yf, FLOOR + (1.15 - FLOOR) / 2), (seg, T, 1.15 - FLOOR))
+                m.box(wains or wallm, (sx * (DOOR_W / 2 + seg / 2), yf, FLOOR + (1.15 - FLOOR) / 2), (seg, T, 1.15 - FLOOR))
                 m.box("t_trim", (sx * (DOOR_W / 2 + seg / 2), -hd + WT + 0.02, 1.15), (seg, 0.04, 0.05))
-            m.box("t_wood", (0, 0, CEIL - 0.006), (iw, idp, T))                                      # board ceiling
+            m.box("t_plaster", (0, 0, CEIL - 0.006), (iw, idp, T))                                   # plastered ceiling (a board one made the whole room brown)
     pitch = math.radians(33)
     rise = hd * math.tan(pitch)
     gable = [(-hd, eave), (hd, eave), (0, eave + rise)]
@@ -707,10 +716,19 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
     else:
         # counter across the room, shelves on the back and side walls
         cy = 2.3
-        solid("t_wood_old", (0, cy, FLOOR + 0.48), (4.4, 0.62, 0.96))
-        m.box("t_wood", (0, cy, FLOOR + 0.99), (4.7, 0.8, 0.06))
-        m.box("t_iron", (-1.5, cy, FLOOR + 1.12), (0.42, 0.36, 0.2))                                   # till
-        m.box("t_iron", (-1.5, cy + 0.1, FLOOR + 1.28), (0.34, 0.1, 0.12))
+        cx0, cx1, cret = lay.get("x0", -2.2), lay.get("x1", 2.2), lay.get("ret", 0)
+        cmid, cw = (cx0 + cx1) / 2, cx1 - cx0
+        front = lay.get("front", "t_wood_old")
+        solid(front, (cmid, cy, FLOOR + 0.48), (cw, 0.62, 0.96))
+        m.box("t_wood", (cmid, cy, FLOOR + 0.99), (cw + 0.3, 0.8, 0.06))
+        if front not in ("t_wood_old", "t_wood"):                                                      # painted counters get a wood kick board
+            m.box("t_wood_old", (cmid, cy - 0.315, FLOOR + 0.07), (cw, 0.012, 0.14))
+        if cret:                                                                                       # L-shaped: a leg back toward the wall shelves
+            rx = (cx0 + 0.31) if cret < 0 else (cx1 - 0.31)
+            solid(front, (rx, cy + 0.31 + 0.85, FLOOR + 0.48), (0.62, 1.7, 0.96))
+            m.box("t_wood", (rx, cy + 0.31 + 0.85, FLOOR + 0.99), (0.8, 1.76, 0.06))
+        m.box("t_iron", (cx0 + 0.55, cy, FLOOR + 1.12), (0.42, 0.36, 0.2))                             # till
+        m.box("t_iron", (cx0 + 0.55, cy + 0.1, FLOOR + 1.28), (0.34, 0.1, 0.12))
         yb = hd - WT - 0.2
         def shelf(c0, c1, depth_dir):
             """Shelf unit between two floor points; returns [(point, along unit vector, usable length, board z)]."""
@@ -728,11 +746,26 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
                 rows.append((a, u, L, FLOOR + z + 0.02))
             cols.append((mid.x, mid.y, FLOOR + 1.15, abs(u.x) * L + abs(u.y) * 0.4, abs(u.y) * L + abs(u.x) * 0.4, 2.3))
             return rows
-        rows = shelf((-3.9, yb), (3.9, yb), 1)
+        if lay.get("back") == "split":
+            # two shelf units with the back-room door between them, behind the shopkeeper
+            rows = shelf((-3.9, yb), (-0.8, yb), 1) + shelf((0.8, yb), (3.9, yb), 1)
+            yw = hd - WT
+            m.box("t_trim", (0, yw - 0.02, FLOOR + 1.04), (1.16, 0.04, 2.08))
+            m.box("t_wood_old", (0, yw - 0.035, FLOOR + 1.0), (0.96, 0.04, 2.0))
+            m.cyl("t_iron", (0.36, yw - 0.06, FLOOR + 1.0), 0.03, 0.05, sides=8, rot=Matrix.Rotation(math.pi / 2, 4, 'X'))
+        else:
+            rows = shelf((-3.9, yb), (3.9, yb), 1)
         dressed = GOODS is not None and theme in shop_goods.THEMES
         if not dressed or shop_goods.wants_side_shelves(theme):     # tack, clothing, farrier hang goods on the walls
+            side = lay.get("side", "long")
             for sx in (-1, 1):
-                rows += shelf((sx * (hw - WT - 0.2), -2.2), (sx * (hw - WT - 0.2), 3.6), sx)
+                if side == "one" and sx != lay.get("one_side", 1):
+                    solid("t_wood_old", (sx * (hw - WT - 0.24), 0.2, FLOOR + 0.45), (0.42, 1.6, 0.06))   # a bench on the bare wall
+                    for by in (-0.7, 0.7):
+                        m.box("t_wood_old", (sx * (hw - WT - 0.24), 0.2 + by, FLOOR + 0.21), (0.36, 0.06, 0.42))
+                    continue
+                y0 = 0.3 if side == "short" else -2.2
+                rows += shelf((sx * (hw - WT - 0.2), y0), (sx * (hw - WT - 0.2), 3.6), sx)
         if dressed:
             # B511: what the shop really sells, from the shared goods library (one material, one atlas)
             LAST_GOODS = shop_goods.dress(GOODS, theme, rows, hw, hd, seed, cols, FLOOR, WT, CEIL).finish(name + "_Goods")
@@ -744,7 +777,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
         # the trade board from the door (WorldTown puts a downward spot light in each)
         for px_, py_ in PENDANTS:
             m.box("t_iron", (px_, py_, (CEIL - 0.18 + 2.42) / 2), (0.015, 0.015, CEIL - 0.18 - 2.42))
-            m.cyl("t_green", (px_, py_, 2.27), 0.26, 0.16, sides=14, r1=0.06)
+            m.cyl(lay.get("shade", "t_green"), (px_, py_, 2.27), 0.26, 0.16, sides=14, r1=0.06)
             m.cyl("t_iron", (px_, py_, 2.42), 0.04, 0.04, sides=8)
             m.cyl("lamp_bulb", (px_, py_, 2.2), 0.055, 0.09, sides=10, r1=0.04)
     else:
@@ -2350,7 +2383,7 @@ def main():
     for k, (first, theme) in enumerate(shops):
         e, wall, roof, sh = looks[k % 3]
         clear()
-        ob, cols = house("Shop_" + first, 9.0, 10.0, e, wall, roof, True, sh, seed=k, theme=theme)
+        ob, cols = house("Shop_" + first, 9.0, 10.0, e, wall, roof, True, sh, seed=k, theme=theme, layout=k)
         export(shop_parts(ob), "Shop_" + first)
         # Blender (x, y, z) -> Unity local (-x, z, -y); sizes swap y and z
         boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
@@ -2372,7 +2405,7 @@ def main():
                                                            ("Leo", "diner", 6.2, "t_brick", "t_roof_slate", "t_red"),
                                                            ("Horse", "sales", 6.4, "t_brick", "t_roof_brown", "t_green")]):
         clear()
-        ob, cols = house("Shop_" + first, 9.0, 10.0, e, wall, roof, True, sh, seed=30 + k, theme=theme)
+        ob, cols = house("Shop_" + first, 9.0, 10.0, e, wall, roof, True, sh, seed=30 + k, theme=theme, layout=7 + k)
         export(shop_parts(ob), "Shop_" + first)
         boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
     # More city places (B510): bakery, café, grocery, vet, farrier, jeweler, books, gifts, and the hotel.
@@ -2386,7 +2419,21 @@ def main():
                                                            ("Gwen", "gifts", 6.1, "t_siding_red", "t_roof_slate", "t_white"),
                                                            ("Hotel", "hotel", 6.6, "t_brick", "t_roof_slate", "t_green")]):
         clear()
-        ob, cols = house("Shop_" + first, 9.0, 10.0, e, wall, roof, True, sh, seed=40 + k, theme=theme)
+        ob, cols = house("Shop_" + first, 9.0, 10.0, e, wall, roof, True, sh, seed=40 + k, theme=theme, layout=14 + k)
+        export(shop_parts(ob), "Shop_" + first)
+        boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
+    # The small towns' stores (B523, B602): a model of their own each, so no two general stores are laid out alike.
+    for k, (first, theme, e, wall, roof, sh) in enumerate([("Hank", "general", 6.0, "t_siding_sage", "t_roof_brown", "t_white"),
+                                                           ("Hazel", "bakery", 5.9, "t_siding_cream", "t_roof_red", "t_red"),
+                                                           ("Walt", "general", 6.1, "t_siding_red", "t_roof_slate", "t_white"),
+                                                           ("Dot", "diner", 6.0, "t_siding_blue", "t_roof_slate", "t_white"),
+                                                           ("Ruth", "general", 6.2, "t_siding_yellow", "t_roof_brown", "t_green"),
+                                                           ("Amos", "tack", 6.0, "t_wood_old", "t_roof_green", "t_red"),
+                                                           ("Earl", "general", 5.8, "t_plaster_ochre", "t_roof_clay", "t_blue"),
+                                                           ("Lou", "general", 6.1, "t_siding_gray", "t_roof_red", "t_white"),
+                                                           ("Pearl", "cafe", 6.0, "t_siding", "t_roof_green", "t_green")]):
+        clear()
+        ob, cols = house("Shop_" + first, 9.0, 10.0, e, wall, roof, True, sh, seed=60 + k, theme=theme, layout=23 + k)
         export(shop_parts(ob), "Shop_" + first)
         boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
     json.dump({"models": boxes}, open(os.path.join(DATA, "colliders.json"), "w"))
