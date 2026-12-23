@@ -89,9 +89,9 @@ src = Image.open(os.path.join(A, 'World/Art/Textures/world_leaf_autumn_atlas.png
 a = np.asarray(src, np.float32) / 255
 n = a.shape[0]
 lum = (a[..., :3] * np.array([0.3, 0.59, 0.11])).sum(-1, keepdims=True)
-brown = np.clip(lum * np.array([0.74, 0.56, 0.42]) * 0.85, 0, 1)
+brown = np.clip(lum * np.array([0.7, 0.53, 0.4]) * 0.72, 0, 1)   # dark: sunlit leaf cards read much lighter
 gone = tiling_noise(n, 48, 11) > 0.47
-dust = np.clip((tiling_noise(n, 70, 23) * 0.6 + lum[..., 0] * 0.55 - 0.64) / 0.08, 0, 1)[..., None]
+dust = np.clip((tiling_noise(n, 70, 23) * 0.6 + lum[..., 0] * 0.55 - 0.72) / 0.03, 0, 1)[..., None]
 a[..., :3] = brown * (1 - dust) + SNOW * dust
 a[..., 3] = np.where(gone, 0, a[..., 3])
 # Clear pixels take the leaves' mean brown: far trees are drawn from small mips, where clear pixels' color
