@@ -223,9 +223,12 @@ namespace CameraView
             roomAt = eye;
             const float reach = 7f;
             float sum = 0f;
+            // At the eye and at chest height: a stall's walls stop below the eye, with only bars above them, so
+            // rays at the eye alone saw the stall as open (closeness 0.25 looking at its back wall).
+            Vector3 chest = eye + Vector3.down * 0.7f;
             for (int i = 0; i < Around.Length; i++)
             {
-                free[i] = RayFree(eye, Around[i], reach, ignore);
+                free[i] = Mathf.Min(RayFree(eye, Around[i], reach, ignore), RayFree(chest, Around[i], reach, ignore));
                 sum += free[i];
             }
             float avg = sum / Around.Length;
@@ -233,7 +236,7 @@ namespace CameraView
             System.Array.Sort(free);
             float near4 = (free[0] + free[1] + free[2] + free[3]) / 4f;
             float d = 0.5f * avg + 0.5f * near4;
-            float roof = RayFree(eye, Vector3.up, 6f, ignore) < 6f ? 1f : 0f;
+            float roof = RayFree(eye, Vector3.up, 12f, ignore) < 12f ? 1f : 0f;     // a barn's roof is 8-10 m up
             room = Mathf.Clamp01(Mathf.InverseLerp(6.5f, 2.5f, d) * (0.6f + 0.4f * roof));   // was 5.5 to 1.8: a stall read only 0.2
             return room;
         }

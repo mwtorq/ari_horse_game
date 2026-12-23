@@ -466,7 +466,7 @@ namespace CameraView.EditorTools
             float dt = 1f / 30f;
             int frames = 0, hidden = 0, leafy = 0, edgy = 0, bodyHidden = 0;
             float worst = 0f, nearestCam = float.MaxValue;
-            string pressedBy = "-", jumpAt = "-";
+            string pressedBy = "-", jumpAt = "-", bodyBy = "-";
             Vector3 last = Vector3.zero, focusSmooth = Vector3.zero, vel = Vector3.zero;
             Transform rider = player != null ? player.transform : null;
             float yaw = float.NaN;
@@ -490,7 +490,13 @@ namespace CameraView.EditorTools
                     Vector3 cam = solver.Solve(focusSmooth, yaw + rideYaw, 14f, 5.2f + speed * 0.12f, horse.transform, rider, dt);
                     Vector3 d = cam - focusSmooth;
                     if (solver.Clear(focusSmooth, d.normalized, d.magnitude, horse.transform, rider) < d.magnitude - 0.1f) hidden++;
-                    if (ViewSolver.BodyHidden(cam, focusSmooth, horse.transform, rider) > 0f) bodyHidden++;
+                    if (ViewSolver.BodyHidden(cam, focusSmooth, horse.transform, rider) > 0f)
+                    {
+                        bodyHidden++;
+                        Vector3 low = focusSmooth + Vector3.down * 1.3f;
+                        if (bodyBy == "-" && Physics.Linecast(cam, low, out RaycastHit bh, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                            bodyBy = bh.collider.name + " at frame " + frames;
+                    }
                     if (Canopy.Depth(cam) > 0f) leafy++;
                     if (ViewSolver.NearSolid(cam, -d.normalized, horse.transform, rider) > 0f) edgy++;
                     if (frames > 0) worst = Mathf.Max(worst, Vector3.Distance(cam, last) - speed * dt);
@@ -502,7 +508,7 @@ namespace CameraView.EditorTools
                     frames++;
                 }
             }
-            Debug.Log($"[View] ride {name}: {frames} frames, rider hidden {hidden}, horse partly hidden {bodyHidden}, camera in leaves {leafy}, solid edge by the lens {edgy}, " +
+            Debug.Log($"[View] ride {name}: {frames} frames, rider hidden {hidden}, horse partly hidden {bodyHidden} (first by {bodyBy}), camera in leaves {leafy}, solid edge by the lens {edgy}, " +
                       $"biggest jump beyond the horse's own move {worst:F2} m, nearest {nearestCam:F2} m (near {pressedBy}; jump at {jumpAt})");
         }
 
@@ -718,9 +724,12 @@ namespace CameraView.EditorTools
             foreach (var t in Terrain.activeTerrains)
             {
                 if (t == null || t.terrainData == null) continue;
+                var tc = t.GetComponent<TerrainCollider>();
+                if (tc == null || tc.terrainData == null) continue;             // streamed tiles have no ground here
                 Vector3 size = t.terrainData.size, o = t.transform.position;
                 foreach (var ti in t.terrainData.treeInstances)
                 {
+                    if (ti.position.y * size.y < 1.5f) continue;                  // at the waterline
                     var k = new Vector2Int(Mathf.FloorToInt((o.x + ti.position.x * size.x) / cell), Mathf.FloorToInt((o.z + ti.position.z * size.z) / cell));
                     counts.TryGetValue(k, out int c); counts[k] = c + 1;
                 }
@@ -755,7 +764,9 @@ namespace CameraView.EditorTools
                     left.Remove(here);
                     path.Add(here.position + here.forward * 5f);
                     if (left.Count == 0) break;
-                    here = left.OrderBy(t => (t.position - here.position).sqrMagnitude).First();
+                    var nextDoor = left.OrderBy(t => (t.position - here.position).sqrMagnitude).First();
+                    if (Vector3.Distance(nextDoor.position, here.position) > 35f) break;    // the next town's shops
+                    here = nextDoor;
                 }
                 var solver = new ViewSolver { shortest = 2.5f };
                 float speed = 6f, dt = 1f / 30f, worst = 0f, nearest = float.MaxValue;
