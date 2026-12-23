@@ -180,6 +180,24 @@
       "materialOn": [
        "Shirt_Button"
       ]
+     },
+     "charcoalSweater": {
+      "meshes": [
+       "Shirt_Sweater"
+      ],
+      "material": "M_Shirt_CharcoalSweater",
+      "materialOn": [
+       "Shirt_Sweater"
+      ]
+     },
+     "burgundyShowCoat": {
+      "meshes": [
+       "Shirt_Button"
+      ],
+      "material": "M_Shirt_BurgundyShowCoat",
+      "materialOn": [
+       "Shirt_Button"
+      ]
      }
     },
     "pants": {
@@ -233,6 +251,15 @@
        "Pants_Jods"
       ],
       "material": "M_Pants_GrayBreeches",
+      "materialOn": [
+       "Pants_Jods"
+      ]
+     },
+     "tanBreeches": {
+      "meshes": [
+       "Pants_Jods"
+      ],
+      "material": "M_Pants_TanBreeches",
       "materialOn": [
        "Pants_Jods"
       ]
@@ -532,6 +559,24 @@
       "materialOn": [
        "Shirt_Button"
       ]
+     },
+     "charcoalSweater": {
+      "meshes": [
+       "Shirt_Sweater"
+      ],
+      "material": "M_Shirt_CharcoalSweater",
+      "materialOn": [
+       "Shirt_Sweater"
+      ]
+     },
+     "burgundyShowCoat": {
+      "meshes": [
+       "Shirt_Button"
+      ],
+      "material": "M_Shirt_BurgundyShowCoat",
+      "materialOn": [
+       "Shirt_Button"
+      ]
      }
     },
     "pants": {
@@ -585,6 +630,15 @@
        "Pants_Jods"
       ],
       "material": "M_Pants_GrayBreeches",
+      "materialOn": [
+       "Pants_Jods"
+      ]
+     },
+     "tanBreeches": {
+      "meshes": [
+       "Pants_Jods"
+      ],
+      "material": "M_Pants_TanBreeches",
       "materialOn": [
        "Pants_Jods"
       ]
@@ -876,6 +930,19 @@
    "M_Shoes_BlackTall": {
     "base": "RiderF_Shoes_BlackTall_col.jpg",
     "smoothness": 0.55
+   },
+   "M_Shirt_CharcoalSweater": {
+    "base": "RiderF_Shirt_CharcoalSweater_col.jpg",
+    "smoothness": 0.1
+   },
+   "M_Shirt_BurgundyShowCoat": {
+    "base": "RiderF_Shirt_BurgundyShowCoat_col.jpg",
+    "smoothness": 0.22,
+    "normal": "RiderF_Shirt_Button_nor.png"
+   },
+   "M_Pants_TanBreeches": {
+    "base": "RiderF_Pants_TanBreeches_col.jpg",
+    "smoothness": 0.15
    }
   },
   "Rider_M": {
@@ -1040,6 +1107,19 @@
    "M_Shoes_BlackTall": {
     "base": "RiderM_Shoes_BlackTall_col.jpg",
     "smoothness": 0.55
+   },
+   "M_Shirt_CharcoalSweater": {
+    "base": "RiderM_Shirt_CharcoalSweater_col.jpg",
+    "smoothness": 0.1
+   },
+   "M_Shirt_BurgundyShowCoat": {
+    "base": "RiderM_Shirt_BurgundyShowCoat_col.jpg",
+    "smoothness": 0.22,
+    "normal": "RiderM_Shirt_Button_nor.png"
+   },
+   "M_Pants_TanBreeches": {
+    "base": "RiderM_Pants_TanBreeches_col.jpg",
+    "smoothness": 0.15
    }
   },
   "Townsfolk_Frank": {
