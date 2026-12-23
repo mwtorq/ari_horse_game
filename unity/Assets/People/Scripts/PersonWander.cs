@@ -44,6 +44,13 @@ namespace People
         // Daily hours (B306): out of hours a person walks off and is hidden once out of view, and comes back the
         // same way. Shopkeepers, hosts and owners keep working hours; children go home first.
         bool hidden, leaving, outNow = true;
+        // Neighbours chatting (B576): two people standing near each other turn to each other and take turns talking.
+        static readonly System.Collections.Generic.List<PersonWander> All = new System.Collections.Generic.List<PersonWander>();
+        PersonWander partner;
+        bool chatLead;
+        float chatUntil, nextChat, nextTurn;
+        [Tooltip("Two people standing this close (m) may stop for a chat.")]
+        public float chatDistance = 2.6f;
         float nextClock, baseFrom, baseTo; int seed;
         Renderer[] rends; Collider[] cols;
         static System.Func<float> clockHour; static System.Func<int> clockDay; static bool clockLooked;
@@ -113,6 +120,66 @@ namespace People
 
         bool Talking() => hasTalking && anim.GetBool(TalkingId);
 
+        void OnEnable() { if (!All.Contains(this)) All.Add(this); nextChat = Time.time + Random.Range(4f, 30f); }
+        void OnDisable() { All.Remove(this); if (partner != null) EndChat(); }
+
+        bool FreeToChat() =>
+            isActiveAndEnabled && hasTalking && hasVars && partner == null && !walking && !leaving && !hidden && !greetTalking && !engaged && !Talking();
+
+        /// <summary>Chat with a neighbour: true while chatting (the person stands, faces them and talks or listens).</summary>
+        bool Chat()
+        {
+            if (partner != null)
+            {
+                bool over = partner.partner != this || !partner.isActiveAndEnabled || partner.leaving || partner.hidden || leaving || hidden || Time.time > chatUntil;
+                if (over) { EndChat(); return false; }
+                var to = partner.transform.position - transform.position; to.y = 0f;
+                if (to.sqrMagnitude > 0.01f)
+                    transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to.normalized, Vector3.up), 110f * Time.deltaTime);
+                SetSpeed(0f);
+                if (chatLead && Time.time > nextTurn)
+                {
+                    // One speaks, the other listens; the turn passes now and then (mostly short turns, B307).
+                    bool meSpeak = anim.GetInteger(TalkVarId) == 1;
+                    anim.SetInteger(TalkVarId, meSpeak ? 0 : 1);
+                    partner.anim.SetInteger(TalkVarId, meSpeak ? 1 : 0);
+                    nextTurn = Time.time + Random.Range(2.5f, 6f);
+                }
+                return true;
+            }
+            if (Time.time < nextChat || !FreeToChat()) return false;
+            nextChat = Time.time + Random.Range(4f, 9f);
+            PersonWander best = null;
+            float bestD = chatDistance * chatDistance;
+            foreach (var o in All)
+            {
+                if (o == this || o == null || !o.FreeToChat() || Time.time < o.nextChat - 3f) continue;
+                float d = (o.transform.position - transform.position).sqrMagnitude;
+                if (d < bestD && d > 0.5f) { bestD = d; best = o; }
+            }
+            if (best == null) return false;
+            float until = Time.time + Random.Range(12f, 35f);
+            foreach (var (a, b, lead) in new[] { (this, best, true), (best, this, false) })
+            {
+                a.partner = b; a.chatLead = lead; a.chatUntil = until;
+                a.anim.SetBool(TalkingId, true);
+                a.anim.SetInteger(TalkVarId, lead ? 0 : 1);
+                a.anim.SetFloat(TalkOffsetId, Random.value);
+            }
+            nextTurn = Time.time + Random.Range(2f, 4.5f);
+            return true;
+        }
+
+        void EndChat()
+        {
+            var p = partner;
+            partner = null;
+            if (anim != null && hasTalking && !greetTalking) anim.SetBool(TalkingId, false);
+            nextChat = Time.time + Random.Range(25f, 90f);
+            wait = Random.Range(1f, 4f);
+            if (p != null && p.partner == this) p.EndChat();
+        }
+
         void Update()
         {
             var cam = Camera.main;
@@ -120,6 +187,7 @@ namespace People
             if (cam != null && (cam.transform.position - transform.position).sqrMagnitude > activeDistance * activeDistance) return;
             Vary();
             if (!leaving && cam != null && Greet(cam.transform.position)) return;
+            if (Chat()) return;
             if (radius <= 0.05f || Talking())
             {
                 SetSpeed(0f);
@@ -291,7 +359,7 @@ namespace People
         {
             if (!hasVars) return;
             bool talking = Talking();
-            if (talking)
+            if (talking && partner == null)
             {
                 if (Time.time > nextTalk)
                 {
