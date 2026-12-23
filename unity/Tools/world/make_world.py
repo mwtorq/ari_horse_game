@@ -152,7 +152,7 @@ ROADS = [
     {"pts": [[-300, 196], [-360, 120], [-420, -60], [-440, -250], [-408, -445]], "w": 2.6},          # ranch west -> the beach lane
     {"pts": [[-150, -300], [-170, -360], [-185, -431], [-235, -425]], "w": 2.6},                     # ranch south -> the coast lane
     {"pts": [P["farm_heather"], [330, 850], [200, 1150], [-150, 1350], [-600, 1650], [-900, 1850], [P["cave"][0] + 40, P["cave"][1]]], "w": 2.4},
-    {"pts": [P["farm_arianna"], [1250, 800], [1650, 1100], [1950, 1700], P["mine"], [2500, 2400], [P["city"][0] - 300, P["city"][1] - 300]], "w": 3.0},
+    {"pts": [P["farm_arianna"], [1250, 800], [1650, 1100], [1950, 1700], P["mine"], [2500, 2400], [P["city"][0] - 259, P["city"][1] - 259]], "w": 3.0},   # ends at a street corner
     {"pts": [P["farm_willow"], [1300, -850], [1700, -1300], [2150, -1900], [P["tundra"][0] - 500, P["tundra"][1] + 450]], "w": 2.6},
     {"pts": [P["farm_liz"], [150, -900], [-300, -1250], [-1100, -1600], [P["desert"][0] + 700, P["desert"][1] + 550], P["village_desert"]], "w": 2.6},
     {"pts": [BEACH, [(BEACH[0] - 300) / 2, -445], [-300, -432], [-235, -425]], "w": 2.4},             # coast lane
@@ -171,6 +171,10 @@ south_edge = smoothstep(-3200, -3900, Z) * (1 - tundra) * (1 - desert)
 road_d = raster_lines(ROADS)
 road = 1.0 - smoothstep(2.6, 4.6, road_d)
 road_shoulder = 1.0 - smoothstep(4.0, 16.0, road_d)
+# The way to the city is a wide graded road for the truck (B409 "drive car to the city"): ranch gate, town, the
+# fork, Arianna's farm, the mine, the city's south-west street corner.
+DRIVE = [ROADS[0], ROADS[5], ROADS[2], next(r for r in ROADS if r["pts"][0] is P["farm_arianna"] and r["w"] == 3.0)]
+drive_d = raster_lines(DRIVE)
 
 pads = [("town", P["town"], 100, 60), ("city", P["city"], P["cityR"] + 30, 80),
         ("village_winter", P["village_winter"], 62, 55), ("village_desert", P["village_desert"], 62, 55)]
@@ -287,8 +291,8 @@ for k_, (name_, price_, (nx_, nz_)) in enumerate([
 # The paths to the caves and homesteads join the roads from here on.
 ROADS += [{"pts": pts_, "w": 1.8} for pts_ in SPURS if len(pts_) > 1]
 road_d = raster_lines(ROADS)
-road = 1.0 - smoothstep(2.6, 4.6, road_d)
-road_shoulder = 1.0 - smoothstep(4.0, 16.0, road_d)
+road = np.maximum(1.0 - smoothstep(2.6, 4.6, road_d), 1.0 - smoothstep(4.6, 6.6, drive_d))
+road_shoulder = np.maximum(1.0 - smoothstep(4.0, 16.0, road_d), 1.0 - smoothstep(6.5, 22.0, drive_d))
 
 smooth = ndimage.gaussian_filter(h, 40 / D)
 for name, c, r, fall in pads:
@@ -451,7 +455,7 @@ W /= W.sum(axis=0, keepdims=True)
 PROTOS = ["TreeA", "TreeB", "TreeC", "TreeFarA", "TreeFarB", "PineA", "PineB", "AutumnA"]
 PI = {k: i for i, k in enumerate(PROTOS)}
 clear = np.ones((N, N), np.float32)
-clear *= smoothstep(6, 14, road_d)
+clear *= smoothstep(6, 14, road_d) * smoothstep(10, 19, drive_d)
 for name, c, r, fall in pads:
     d = np.hypot(X - c[0], Z - c[1])
     clear *= smoothstep(r, r + 15, d)
@@ -767,11 +771,11 @@ for key, name, came_from, tall in FARMS:
     put(tall, tx_, tz_, r=face + 30, col=1)
     for k, (lx, lz) in enumerate([(9, -18), (12, -20), (10.5, -22.5)]):
         put("ranch:HayStack", *local(F, face, lx, lz), r=face + 40 * k, s=1.3, col=1)
-    pc = local(F, face, -8, -34)
+    pc = local(F, face, -38, -24)        # beside the house: the paddock used to stand across the road that leaves the farm
     corners = [local(pc, face, -20, -13), local(pc, face, 20, -13), local(pc, face, 20, 13), local(pc, face, -20, 13)]
     for i in range(4):
         fence_line(corners[i], corners[(i + 1) % 4], gap=(17, 23) if i == 2 else None)
-    put("FarmSign", *local(F, face, 4, 34), r=face, col=1, cell=cell(name))
+    put("FarmSign", *local(F, face, 8, 34), r=face, col=1, cell=cell(name))
 
 # --- homesteads (B406): a house facing the road, a run-in shed, a small paddock, a name board at the lane
 inns = []
@@ -941,7 +945,7 @@ for ci_ in range(-6, 7):
         if dc > 392:
             continue
         put("CityBlock", bx_, bz_, col=1, y=c_y + 0.05)
-        if (ci_, cj_) in ((-1, -1), (-2, -1)):                  # the market square and the horse market (B409)
+        if (ci_, cj_) in ((-1, -1), (-2, -1), (-1, -2), (-2, -2), (0, -2)):   # market, horse market (B409), more places (B510)
             continue
         if dc < 130:
             picks = [(0.0, 0.0, TALL)] if rng_c.random() < 0.7 else [(-15.0, -15.0, MID), (15.0, 15.0, TALL)]
@@ -970,6 +974,25 @@ yc_ = [(Hm[0] - 26, Hm[1] - 2), (Hm[0] + 4, Hm[1] - 2), (Hm[0] + 4, Hm[1] + 22),
 for i in range(4):
     fence_line(yc_[i], yc_[(i + 1) % 4], gap=(12, 16) if i == 1 else None)
 P["city_market"] = [float(Mk[0]), float(Mk[1])]
+# More places in the city (B510): two blocks of shops south of the market, each facing its street, and the Grand
+# Hotel by a fountain, where a room for the night (and a stall for the horse) costs 15 coins.
+for (bi_, bj_), row_ in [((-1, -2), [("Shop_Bea", "Bea's Bakery"), ("Shop_Cal", "Cal's Café"), ("Shop_Gus", "Gus's Grocery"), ("Shop_Vera", "Vera's Vet Clinic")]),
+                         ((-2, -2), [("Shop_Finn", "Finn's Farrier"), ("Shop_Jade", "Jade's Jewelers"), ("Shop_Ben", "Ben's Books"), ("Shop_Gwen", "Gwen's Gifts")])]:
+    Bc_ = (Ct[0] + bi_ * CELL, Ct[1] + bj_ * CELL)
+    for (ox_, oz_), (model_, sname_) in zip(((0, 21), (21, 0), (0, -21), (-21, 0)), row_):
+        store(model_, sname_, Bc_[0] + ox_, Bc_[1] + oz_, yaw_to(ox_, oz_), my_, "city")
+Ho = (Ct[0], Ct[1] - 2 * CELL)
+put("Shop_Hotel", Ho[0], Ho[1] + 12, r=0, col=5, y=my_)
+hx_, hz_ = local((Ho[0], Ho[1] + 12), 0, 0.0, 5.24)
+put("ShopSignBig", hx_, hz_, r=0, col=0, y=my_ + 4.78, cell=cell("Grand Hotel"))
+hdx_, hdz_ = local((Ho[0], Ho[1] + 12), 0, 0.0, 6.5)
+inns.append({"name": "Grand Hotel", "x": round(hdx_, 2), "z": round(hdz_, 2), "y": round(my_, 2), "face": 0.0, "price": 15})
+put("Fountain", Ho[0], Ho[1] - 10, col=2, y=my_)
+for k_ in range(6):
+    th_ = 2 * math.pi * (k_ + 0.5) / 6
+    put("StreetLamp", Ho[0] + 11 * math.cos(th_), Ho[1] - 10 + 11 * math.sin(th_), r=math.degrees(-th_) + 90, col=1, y=my_)
+P["city_hotel"] = [float(Ho[0]), float(Ho[1])]
+signpost(Ct[0] - 266, Ct[1] - 252, [("City Market", Mk, (Ct[0] - 111, Ct[1] - 259)), ("Gem Mine", P["mine"], (2500, 2400))])
 P["city_horse_yard"] = [float(Hm[0] - 11), float(Hm[1] + 10)]
 
 # --- the hidden mer-city on the deep sea floor. Nothing of it reaches the surface: the water is opaque below 2 m and

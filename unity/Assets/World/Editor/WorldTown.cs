@@ -22,7 +22,7 @@ namespace World.EditorTools
         const string Tex = Art + "/Textures/Town/";
         const string RanchTex = "Assets/Ranch/Art/Textures/";
         const string RanchPrefabs = "Assets/Ranch/Generated/Prefabs/";
-        const int SignCols = 4, SignRows = 20;
+        const int SignCols = 4, SignRows = 24;
 
         [Serializable] class Prop { public string m; public float x, y, z, r; public float[] s; public int col; public int c; }
         [Serializable] class Shop { public string name; public float x, y, z, face; }
@@ -401,7 +401,7 @@ namespace World.EditorTools
             return prefab;
         }
 
-        /// <summary>Sign faces share one atlas of 4 x 20 cells; each sign gets a mesh copy whose text faces map to its cell.</summary>
+        /// <summary>Sign faces share one atlas of 4 x 24 cells; each sign gets a mesh copy whose text faces map to its cell.</summary>
         static void ApplySign(GameObject inst, int cell)
         {
             foreach (var mf in inst.GetComponentsInChildren<MeshFilter>(true))

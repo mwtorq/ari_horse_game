@@ -169,10 +169,14 @@ namespace Backlog
         // Left side while riding: the show and race start buttons use the +0 slot, so dressage takes the three
         // slots below it in two columns. The on-foot buttons (Talk, Hire, Garden, Mow) that share them are hidden
         // while riding.
+        // With the other riding buttons on the right ("dressage button in a random place on the side", user,
+        // Dec 22, 2026; B487): Dressage above Jump, Collected above it, and the four movements in the column
+        // just left of them. Rows and columns as before: (2,0) Dressage, (2,1) Collected, (0,0) Piaffe,
+        // (0,1) Passage, (1,0) and (1,1) the pirouettes.
         static Rect Slot(int row, int col)
         {
-            float h = H;
-            return new Rect(h * 0.5f + col * h * 2.9f, Screen.height * 0.42f + h * (1.25f + row * 1.25f), h * 2.6f, h);
+            if (row == 2) return Ranch.RanchHud.ActionSlot(col == 0 ? 4 : 5);
+            return Ranch.RanchHud.ActionSlot(row == 0 ? 5 - col : 3 - col, 1);
         }
 
         bool Over(Vector2 gui)

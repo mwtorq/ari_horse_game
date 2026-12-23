@@ -167,6 +167,14 @@ namespace Ranch.EditorTools
                     econ?.GetMethod("AddToScene", new[] { typeof(Transform) })?.Invoke(null, new object[] { world });
                 }
                 catch (Exception e) { Debug.LogWarning("[Ranch] economy skipped: " + e); }
+                // Training thread (unity/Assets/Training): two training tracks by the ranch, the training farm near town (B501, B502).
+                try
+                {
+                    var training = AppDomain.CurrentDomain.GetAssemblies()
+                        .Select(asm => asm.GetType("Training.EditorTools.TrainingBuild")).FirstOrDefault(t => t != null);
+                    training?.GetMethod("AddToScene", new[] { typeof(Transform) })?.Invoke(null, new object[] { world });
+                }
+                catch (Exception e) { Debug.LogWarning("[Ranch] training places skipped: " + e); }
                 // Wild herds get the wider land: a short ride out, still well inside the map.
                 foreach (var herd in herds) { herd.minRange = 160f; herd.maxRange = 460f; }
                 RenderSettings.fogStartDistance = 300f;

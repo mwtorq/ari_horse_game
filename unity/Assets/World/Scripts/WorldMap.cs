@@ -54,7 +54,7 @@ namespace World
         Color32[] fogPixels;
         bool fogDirty, dirtySave, whole, foundSeaCity, loaded;
         float nextScan;
-        int found, found2;                               // bit i: places[i] has been reached
+        int found, found2;                                 // bit i: places[i] has been reached
         int picked = -1;                           // place chosen on the map, waiting for "Travel"
         string toast;
         float toastUntil, fadeUntil;
@@ -395,10 +395,11 @@ namespace World
             float sw = Screen.width, sh = Screen.height;
             var safe = Screen.safeArea;
             var area = new Rect(safe.x, sh - safe.yMax, safe.width, safe.height);      // GUI space has y down
-            float u = Mathf.Max(14f, sh / 26f);
+            // sized from the shorter side, so an upright phone gets the same small header as a sideways one (B512)
+            float u = Mathf.Max(13f, Mathf.Min(sh / 26f, sw / 22f));
             title.fontSize = Mathf.RoundToInt(u * 1.1f);
             label.fontSize = Mathf.RoundToInt(u * 0.62f);
-            button.fontSize = Mathf.RoundToInt(u);
+            button.fontSize = Mathf.RoundToInt(u * 0.8f);
 
             GUI.color = new Color(0.07f, 0.09f, 0.08f, 0.94f);
             GUI.DrawTexture(new Rect(0, 0, sw, sh), pixel);
@@ -512,11 +513,21 @@ namespace World
             }
 
             GUI.color = Color.white;
-            Ranch.RanchHud.Label(new Rect(box.x, area.y + u * 0.2f, box.width * 0.5f, bar - u * 0.4f), "World Map", title);
-            float bw = u * 6.2f, bh = bar - u * 0.6f;
-            if (Ranch.RanchHud.Button(new Rect(box.xMax - bw, area.y + u * 0.3f, bw, bh), "Close", button)) Close();
-            if (Ranch.RanchHud.Button(new Rect(box.xMax - 2f * bw - u * 0.4f, area.y + u * 0.3f, bw, bh), whole ? "Nearby" : "Whole world", button))
+            // header: the two buttons on the right, the title in what is left of the row, or no title when it has no
+            // room (it used to be drawn under the buttons on an upright phone, B512)
+            float bh = Mathf.Min(bar - u * 0.6f, u * 1.9f);
+            float bw = Mathf.Min(u * 5.2f, (box.width - u * 0.4f) * 0.3f);
+            var closeR = new Rect(box.xMax - bw, area.y + (bar - bh) / 2f, bw, bh);
+            var wholeR = new Rect(closeR.x - bw - u * 0.4f, closeR.y, bw, bh);
+            float titleW = wholeR.x - box.x - u * 0.4f;
+            if (titleW >= title.CalcSize(new GUIContent("World Map")).x)
+                Ranch.RanchHud.Label(new Rect(box.x, area.y + u * 0.2f, titleW, bar - u * 0.4f), "World Map", title);
+            if (Ranch.RanchHud.Button(closeR, "Close", button)) Close();
+            if (Ranch.RanchHud.Button(wholeR, whole ? "Nearby" : "Whole world", button))
+            {
                 whole = !whole;
+                cluster.Clear();
+            }
 
             // travel bar under the map: what to do, or the chosen place and its button
             var hint = new Rect(box.x, box.yMax, box.width, u * 2.4f);
