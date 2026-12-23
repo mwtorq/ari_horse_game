@@ -891,13 +891,59 @@ namespace Opening
             card = "";
             Say(null, null);
             flying = true;
-            yield return Fade(1f, 0.8f);
+            // You step out: the view comes down from the yard to your own eyes by the driver's door, with no fade
+            // (B589). Skipped, or with no player to stand there, it fades as before.
+            bool stepped = !skip && stoppedAt >= 0f && StepOut(car);
+            if (stepped) yield return GlideToEyes(2.2f);
+            else yield return Fade(1f, 0.8f);
             if (carSrc != null) { carSrc.Stop(); Destroy(carSrc); }
             if (car != FamilyCar.Car) Destroy(car.gameObject);
             else carParked = true;      // it stays where it stopped, by the house
             if (camera3d != null) camera3d.fieldOfView = camFov;
-            OpeningFade.FromBlack(1.2f);
+            if (!stepped) OpeningFade.FromBlack(1.2f);
             End();
+        }
+
+        /// <summary>Puts the player on foot beside the driver's door, looking past the car's nose toward the
+        /// house, as if they had just got out and shut the door.</summary>
+        bool StepOut(OpeningCar car)
+        {
+            var player = FindFirstObjectByType<RanchPlayer>();
+            if (player == null || car == null || !camSaved || camParent != player.transform) return false;
+            StepOutPose(car.transform, out var feet, out var facing);
+            player.transform.SetPositionAndRotation(feet, facing);
+            return true;
+        }
+
+        /// <summary>Where the player stands after getting out (beside the driver's door) and which way they face.
+        /// Also used by the CI stills (opening-drive-stepout*.png).</summary>
+        public static void StepOutPose(Transform car, out Vector3 feet, out Quaternion facing)
+        {
+            Vector3 local = FamilyCar.Drive != null ? FamilyCar.Drive.driverDoor : new Vector3(-1.45f, 0f, 0.25f);
+            feet = car.TransformPoint(local);
+            feet.y = OpeningDrive.Ground(feet) + 0.05f;
+            facing = Quaternion.Euler(0f, car.eulerAngles.y - 28f, 0f);
+        }
+
+        /// <summary>Carries the camera from where it is to the player's own view (the place End puts it back),
+        /// up over the car's roof rather than through it.</summary>
+        IEnumerator GlideToEyes(float secs)
+        {
+            Vector3 a = cam.position;
+            Quaternion ra = cam.rotation;
+            Vector3 b = camParent.TransformPoint(camLocalPos);
+            Quaternion rb = camParent.rotation * camLocalRot;
+            Vector3 mid = (a + b) * 0.5f;
+            mid.y = Mathf.Max(a.y, b.y, OpeningDrive.Ground(mid) + 2.6f);
+            float fov0 = camera3d != null ? camera3d.fieldOfView : camFov;
+            for (float t = 0f; t < secs; t += Time.unscaledDeltaTime)
+            {
+                float u = Mathf.SmoothStep(0f, 1f, t / secs);
+                cam.SetPositionAndRotation(Bezier(new[] { a, mid, b }, u), Quaternion.Slerp(ra, rb, u));
+                if (camera3d != null) camera3d.fieldOfView = Mathf.Lerp(fov0, camFov, u);
+                yield return null;
+            }
+            cam.SetPositionAndRotation(b, rb);
         }
 
         // ------------------------------------------------------------------ flight

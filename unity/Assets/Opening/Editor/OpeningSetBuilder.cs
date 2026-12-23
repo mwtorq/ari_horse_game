@@ -645,6 +645,19 @@ namespace Opening.EditorTools
                     Debug.Log($"[Opening] drive shot {name}: car {p} heading {r.eulerAngles.y:0} steer {steer:0}, camera {cp}");
                     Render(cam, Path.Combine(dir, "opening-drive-" + name + ".png"), 1600, 900);
                 }
+                // Stepping out (B589): half way down from the yard camera, then the player's own eyes by the door.
+                OpeningStory.StepOutPose(go.transform, out var feet, out var facing);
+                Vector3 a = OpeningDrive.YardCamera(), b = feet + Vector3.up * 1.62f;
+                Vector3 mid = (a + b) * 0.5f;
+                mid.y = Mathf.Max(a.y, b.y, OpeningDrive.Ground(mid) + 2.6f);
+                Vector3 carAt = go.transform.position + Vector3.up * 0.9f;
+                Vector3 half = Vector3.Lerp(Vector3.Lerp(a, mid, 0.5f), Vector3.Lerp(mid, b, 0.5f), 0.5f);
+                cam.transform.SetPositionAndRotation(half, Quaternion.Slerp(Quaternion.LookRotation(carAt - a), facing, 0.5f));
+                car.StepDust(0f);
+                Render(cam, Path.Combine(dir, "opening-drive-stepout-mid.png"), 1600, 900);
+                cam.transform.SetPositionAndRotation(b, facing);
+                Debug.Log($"[Opening] step out: feet {feet}, facing {facing.eulerAngles.y:0}");
+                Render(cam, Path.Combine(dir, "opening-drive-stepout.png"), 1600, 900);
             }
             finally
             {
