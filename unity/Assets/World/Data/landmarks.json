@@ -62,6 +62,18 @@
    "blocks": 1
   },
   {
+   "m": "LM_HorsePlaza",
+   "title": "Horse and Rider Plaza",
+   "w": 44.0,
+   "d": 44.0,
+   "h": 11.2,
+   "door": [
+    0.0,
+    22.0
+   ],
+   "blocks": 1
+  },
+  {
    "m": "LM_Observatory",
    "title": "Observatory",
    "w": 30.0,
