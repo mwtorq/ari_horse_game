@@ -66,7 +66,7 @@ You can sleep from 6 PM on. If you are still up at midnight, the day ends and yo
 The farm starts in the state of the "now" photo. Fence runs and the gate are broken, the barn roof has holes and stall gates hang off, the pump is seized and the trough leaks, and there are weeds and junk piles in the yard. The house was lived in until recently, so it is worn but not wrecked. You buy boards, nails and paint and fix the ranch spot by spot, until it looks like the photo from fifteen years ago. Along the way the ranch grows with you. You get a walk-in barn with six stalls, then a tack room, a food room, a wash rack, a kitchen garden and a farm stand. Later you can add an auto-care machine and hire stablehands.
 
 **Horses**
-Every horse has its own name, breed, coat, sex and talents. There are ten breeds, from a Shetland pony to a Clydesdale, and they include the American Saddlebred with its rack gait. Wild herds roam the open land a short ride from the ranch. Win a wild horse's trust by stroking it (treats and hay speed it up), and ride it home to keep it. Rosa's Horse Sales in town has new horses every few days. Your horses wait in their own stalls, and you can whistle for one from anywhere in the world.
+Every horse has its own name, breed, coat, sex and talents. There are 17 breeds, from a Shetland pony to a Clydesdale, six of them common and the rest rare, and they include the American Saddlebred with its rack gait. Wild herds roam the open land a short ride from the ranch. Win a wild horse's trust by stroking it (treats and hay speed it up), and ride it home to keep it. Rosa's Horse Sales in town has new horses every few days. Your horses wait in their own stalls, and you can whistle for one from anywhere in the world.
 
 **Shows and championships**
 Each sport has a venue out in the countryside, with a host:
@@ -209,7 +209,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - **Two barn cats** that wander the barn. (Checked in stills: "cats are good".)
 
 ### Horses
-- **Ten breeds**, all rideable with their own gaits and tack: American Saddlebred (with the rack in place of the trot), Arabian, Thoroughbred, Morgan, Friesian, Clydesdale, Quarter Horse, Appaloosa, Mustang and Shetland pony. They are reshaped from two rigged models, a paint horse and an Akhal-Teke.
+- **17 breeds**, all rideable with their own gaits and tack. Six are common: Akhal-Teke, Arabian, Thoroughbred, Quarter Horse, Morgan and Paint. Eleven are rare: American Saddlebred (with the rack in place of the trot), Friesian, Clydesdale, Appaloosa, Mustang, Shetland pony and, *in progress* (B491), Andalusian, Haflinger, Gypsy Vanner, Percheron and Knabstrupper. They are reshaped from two rigged models, a paint horse and an Akhal-Teke.
 - **Realistic coats** for each breed, and random but realistic coats on wild horses.
 - **Name** any horse, including your starting ones.
 - Every horse is a **mare, stallion or gelding**, shown beside its name.
@@ -217,7 +217,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - **Breeding and foals** at Juan's Breeding Barn (level 2 and up): breed a grown mare to your own stallion or one of Juan's rotating studs. The foal is born after 4 game days with newborn proportions (long legs, big head) that fade as it grows over 6 days. It can be ridden from 4 days old, and its talents mix its parents'.
 - **Truck and two-horse trailer** (Mark's, 950 coins, level 4): load two horses at the ramp and drive the rig yourself, or use "Drive to..." as a shortcut to any place you have found.
 - **Wild herds** of 5 to 7 horses roam open ground a short ride from the ranch, kept together by a lead mare (never in town or near buildings). Stroke one about ten times and it trusts you; a treat or hay gets you there sooner. Then ride it home and it stays.
-- **Buy horses at Rosa's Horse Sales** in town: five horses that change every three game days, always including a quiet beginner horse for 275 coins. Dearer breeds need a higher level. Rosa brings your new horse to the lowest free stall. Her unsold horses stand in a **show pen** behind the shop with a card over each (breed, coat, kind, price).
+- **Buy horses at Rosa's Horse Sales** in town: her stock changes every three game days and always includes a quiet beginner horse for 275 coins. *In progress* (B487): she carries one horse of each common breed, and only now and then a rare one. Dearer breeds need a higher level. Rosa brings your new horse to the lowest free stall. Her unsold horses stand in a **show pen** behind the shop with a card over each (breed, coat, kind, price).
 - **Call your horse** from anywhere with a whistle (a "Which horse?" list opens when you own more than one). It comes at the pace the distance needs and stands beside you ready to ride; a horse far away, in a stall or blocked comes round out of sight behind you first.
 - **Mer-horses:** three mer-horses (sea-green, silver-blue and pearl, with a pearly spiral horn, a mermaid fluke for a tail and four horse legs) live only in the hidden sea city. They refuse hay and land treats; win them over with kelp from the city's kelp beds or mer treats.
 
@@ -234,6 +234,8 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - **Your horse stays with you** (in progress): get off and it stands close and walks after you. The Jump button jumps at once. Standing horses carry their heads straight.
 - **Evenings by season** (in progress): summer stays bright through the afternoon, with sunset until 9 PM and full dark at 11 PM; winter days are shorter.
 - **Rosa's Horse Sales** shows only the horses your level may buy (in progress).
+- **Rare horses farther out** (*in progress*, B488 and B489): the farther a seller is from town, the more of its horses are rare breeds. The City Horse Market sells almost only rare breeds, and now and then a homestead where you can stay the night has one or two horses for sale.
+- **Your horses list** (*in progress*, B490): "Horses" on the three-dot list shows every horse you own with its name, breed, stats, the day it became yours, what you paid and what it could be sold for.
 - **Sprint** with an energy bar that drains while you sprint and refills when you ease off.
 - **Natural strides:** long, ground-covering walk and trot strides, one gait shown at a time so the hooves keep pace with the ground through gait changes, and a slight look into a real turn.
 - **Speed arrows:** an up arrow and a down arrow step the horse up or down a gait; the keyboard arrow keys do the same.
