@@ -263,7 +263,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 
 ### Care and chores
 - **Fed, Water and Coat** levels for each horse that run down over time (hunger empties in about 36 real minutes at rest, thirst in 30, coat in 96) and faster with work.
-- **Hay and grain:** take hay from the bales or grain from the feed barrels (carry up to five in all), then Feed hay or Feed grain. Grain fills more. The food room holds 32 weathered bales in dull green-tan straw shades, and the stack shrinks bale by bale as you take hay or pack flakes for the trail. Buy a bale at Mary's or Frank's (10 coins) and it is delivered straight to the stack.
+- **Hay and grain:** take hay from the bales or grain from the feed barrels (carry up to five in all), then Feed hay or Feed grain. Grain fills more. The food room holds 32 weathered bales in sun-faded tan straw shades, and the stack shrinks bale by bale as you take hay or pack flakes for the trail. Buy a bale at Mary's or Frank's (10 coins) and it is delivered straight to the stack.
 - **Feed boosts** from Mary's Treats: sweet feed and electrolytes for a horse that works hard.
 - **Water:** the hand pump fills the trough, and horses drink by themselves. The pump button stays up when a horse is standing next to you. A full horse's water lasts about two and a half game days at rest. A **hose** on a reel at the barn's back wall reaches the trough and the stall buckets.
 - **Brushing** to clean a coat.
