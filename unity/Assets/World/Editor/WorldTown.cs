@@ -687,9 +687,12 @@ namespace World.EditorTools
                 // fill so walls and ceiling are not black; no hot spot on the ceiling. Homes keep one lamp. Lit per
                 // pixel once URP additional lights are on (ranch thread).
                 bool shop = model.StartsWith("Shop_");
+                // The render settings give each mesh only its 2 strongest extra lights (RanchSceneBuilder,
+                // m_AdditionalLightsPerObjectLimit), so a shop has exactly two: a point light under each pendant
+                // lamp, which reaches the goods, the walls and the ceiling. (Two spots plus a fill was three, and
+                // some shops lost the fill, so their ceilings went dark.)
                 var lamps = shop
-                    ? new[] { (new Vector3(-2.8f, 2.12f, -0.2f), LightType.Spot, 3.2f, 7.5f), (new Vector3(2.8f, 2.12f, -0.2f), LightType.Spot, 3.2f, 7.5f),
-                              (new Vector3(0f, 1.9f, 0.8f), LightType.Point, 1.3f, 9f) }
+                    ? new[] { (new Vector3(-2.8f, 2.0f, -0.2f), LightType.Point, 2.6f, 9f), (new Vector3(2.8f, 2.0f, -0.2f), LightType.Point, 2.6f, 9f) }
                     : new[] { (new Vector3(0f, 2.3f, 0.6f), LightType.Point, 2.2f, 9f) };
                 foreach (var (pos, type, intensity, range) in lamps)
                 {
