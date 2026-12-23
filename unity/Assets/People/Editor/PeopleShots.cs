@@ -26,6 +26,7 @@ namespace People.EditorTools
             PeopleBuilder.EnsureBuilt();
             Directory.CreateDirectory(dir);
             string before = EditorSceneManager.GetActiveScene().path;
+            try { Sidewalks(dir, render); } catch (Exception e) { Debug.LogWarning("[People] sidewalk stills failed: " + e.Message); }
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             try { ShotsInScene(dir, render); }
             finally { if (!string.IsNullOrEmpty(before)) EditorSceneManager.OpenScene(before, OpenSceneMode.Single); }
@@ -165,6 +166,54 @@ namespace People.EditorTools
         }
 
         // Every background person side by side (B308), seven to a picture: people-background-lineup-N.png.
+        // In the built scene (before the empty one opens): the sidewalk walkers (PersonWander.lane > 0), posed mid-walk,
+        // seen along the town and city sidewalks. Files people-sidewalk-*.png. The scene is opened again from disk afterwards.
+        static void Sidewalks(string dir, Action<Camera, string> render)
+        {
+            var walkers = UnityEngine.Object.FindObjectsByType<PersonWander>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .Where(w => w.lane > 0.05f).ToArray();
+            int i = 0;
+            foreach (var w in walkers)
+            {
+                var anim = w.GetComponent<Animator>();
+                if (anim == null) continue;
+                anim.applyRootMotion = false;
+                anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                Pose(anim, (i % 3 == 2) ? "Idle" : "Walk", (0.17f + 0.29f * i) % 1f, 0f);
+                Bake(anim, 0f);
+                i++;
+            }
+            Debug.Log($"[People] sidewalk walkers: {walkers.Length}, posed {i}");
+            Physics.SyncTransforms();
+            var cam = new GameObject("Sidewalk cam").AddComponent<Camera>();
+            cam.fieldOfView = 50f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 1500f;
+            void Shot(string file, Vector2 from, Vector2 to)
+            {
+                float y = GroundAt(from) + 1.7f;
+                cam.transform.position = new Vector3(from.x, y, from.y);
+                cam.transform.LookAt(new Vector3(to.x, GroundAt(to) + 1.0f, to.y));
+                render(cam, Path.Combine(dir, file));
+            }
+            try
+            {
+                Shot("people-sidewalk-town-south.png", new Vector2(462f, 25.6f), new Vector2(490f, 22.85f));
+                Shot("people-sidewalk-town-north.png", new Vector2(418f, 34.4f), new Vector2(390f, 37.15f));
+                Shot("people-sidewalk-town-cross.png", new Vector2(437.5f, 50f), new Vector2(434.1f, 78f));
+                Shot("people-sidewalk-city-north.png", new Vector2(2668f, 2643.5f), new Vector2(2720f, 2646.5f));
+                Shot("people-sidewalk-city-south.png", new Vector2(2730f, 2633f), new Vector2(2690f, 2629.5f));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(cam.gameObject); }
+        }
+
+        static float GroundAt(Vector2 p)
+        {
+            var hits = Physics.RaycastAll(new Vector3(p.x, 400f, p.y), Vector3.down, 800f, ~0, QueryTriggerInteraction.Ignore);
+            float best = float.NegativeInfinity;
+            foreach (var h in hits) if (h.collider.GetComponentInParent<PersonWander>() == null && h.point.y < 200f) best = Mathf.Max(best, h.point.y);
+            if (float.IsNegativeInfinity(best)) { var t = Terrain.activeTerrain; best = t != null ? t.SampleHeight(new Vector3(p.x, 0f, p.y)) + t.transform.position.y : 0f; }
+            return best;
+        }
+
         static void Lineup(string dir, Camera cam, Action<Camera, string> render)
         {
             var paths = Directory.GetFiles(PeopleBuilder.PrefabDir, "Background_*.prefab").OrderBy(x => x).ToArray();
