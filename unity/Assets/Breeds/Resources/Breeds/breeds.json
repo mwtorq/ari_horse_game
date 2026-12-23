@@ -445,7 +445,7 @@
     {
      "bone": "BN_Hair_0",
      "pitch": 0.0,
-     "scale": 1.35
+     "scale": 1.55
     },
     {
      "bone": "BN_Hair_1",
@@ -470,7 +470,8 @@
      ]
     }
    ],
-   "rack": false
+   "rack": false,
+   "feather": 0.55
   },
   {
    "name": "Clydesdale",
@@ -551,7 +552,8 @@
      }
     }
    ],
-   "rack": false
+   "rack": false,
+   "feather": 1.0
   },
   {
    "name": "Quarter Horse",
@@ -858,7 +860,8 @@
      ]
     }
    ],
-   "rack": false
+   "rack": false,
+   "feather": 0.3
   },
   {
    "name": "Akhal-Teke",
@@ -1023,7 +1026,7 @@
     {
      "bone": "BN_Hair_0",
      "pitch": 0.0,
-     "scale": 1.3
+     "scale": 1.45
     }
    ],
    "coats": [
@@ -1132,7 +1135,7 @@
     {
      "bone": "BN_Hair_0",
      "pitch": 0.0,
-     "scale": 1.4
+     "scale": 1.6
     }
    ],
    "coats": [
@@ -1167,7 +1170,8 @@
      ]
     }
    ],
-   "rack": false
+   "rack": false,
+   "feather": 1.0
   },
   {
    "name": "Percheron",
@@ -1355,6 +1359,13 @@
     "Hand",
     "Thing",
     "Calf",
+    "HorseLink",
+    "Foot"
+   ],
+   "feather": [
+    "orearm",
+    "Hand",
+    "Toe",
     "HorseLink",
     "Foot"
    ]

@@ -28,6 +28,8 @@ namespace Breeds
             /// <summary>Only for the creator's starter, which keeps its own body: never sold, bred or in the herds.</summary>
             public bool starterOnly;
             public float size = 1f, legLength = 1f, wide = 1f, deep = 1f, neck = 1f, legs = 1f;
+            /// <summary>Feathering, the long hair on the lower legs of heavy breeds: 0 none, 1 a Clydesdale's.</summary>
+            public float feather;
             public Edit[] edits;
             public Coat[] coats;
         }
@@ -37,6 +39,8 @@ namespace Breeds
             public string model;
             public Role[] roles;
             public string[] body, neck, legs;
+            /// <summary>Lower-leg bones (cannon, pastern, hoof) that feathering hangs from.</summary>
+            public string[] feather;
             public string Bone(string role) => roles?.FirstOrDefault(r => r.role == role)?.bone ?? role;
         }
         [Serializable] class File { public Breed[] breeds; public Rig[] rigs; }
