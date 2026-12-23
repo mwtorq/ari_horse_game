@@ -42,6 +42,13 @@ namespace Opening
                 vd.saveKey = SaveKey;
                 vd.displayName = "car";
                 Drive = vd;
+                // Left away from the ranch overnight, the car is back on the drive in the morning (user, Dec 23).
+                vd.GoHome = () =>
+                {
+                    OpeningDrive.Pose(OpeningDrive.Length, Car, out var home, out _, out _);
+                    Vector3 off = vd.transform.position - home; off.y = 0f;
+                    if (off.magnitude > 60f) ParkAtHouse();
+                };
                 if (!vd.RestoreParked()) ParkAtHouse();
             }
             catch (System.Exception e) { Debug.LogWarning("[Opening] family car not placed: " + e); }

@@ -70,9 +70,9 @@ Shader "Hidden/Style/TerrainBase"
             #pragma vertex SplatmapVert
             #pragma fragment SplatmapFragment
 
-            #pragma shader_feature_local _NORMALMAP
+            #pragma multi_compile_local _ _NORMALMAP
             // Sample normal in pixel shader when doing instancing
-            #pragma shader_feature_local _TERRAIN_INSTANCED_PERPIXEL_NORMAL
+            #pragma multi_compile_local _ _TERRAIN_INSTANCED_PERPIXEL_NORMAL
             #define TERRAIN_SPLAT_BASEPASS 1
 
             #if USE_DYNAMIC_BRANCH_FOG_KEYWORD && SHADER_API_VULKAN && SHADER_API_MOBILE
@@ -154,9 +154,9 @@ Shader "Hidden/Style/TerrainBase"
             #pragma vertex SplatmapVert
             #pragma fragment SplatmapFragment
 
-            #pragma shader_feature_local _NORMALMAP
+            #pragma multi_compile_local _ _NORMALMAP
             // Sample normal in pixel shader when doing instancing
-            #pragma shader_feature_local _TERRAIN_INSTANCED_PERPIXEL_NORMAL
+            #pragma multi_compile_local _ _TERRAIN_INSTANCED_PERPIXEL_NORMAL
             #define TERRAIN_SPLAT_BASEPASS 1
             #define TERRAIN_GBUFFER 1
 
@@ -203,7 +203,7 @@ Shader "Hidden/Style/TerrainBase"
 
             #pragma multi_compile_instancing
             #pragma instancing_options assumeuniformscaling nomatrices nolightprobe nolightmap
-            #pragma shader_feature_local _NORMALMAP
+            #pragma multi_compile_local _ _NORMALMAP
 
             #include "Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl"
