@@ -51,6 +51,18 @@ for key, rel in SRC.items():
         im.putalpha(13)          # URP Terrain Lit takes smoothness from the diffuse alpha: keep it matte
         im.save(os.path.join(OUT, f'{key}_{s}.png'))
 
+# The ranch's dirt paths in winter (B436): mostly bare, trodden dirt, with old snow lying in patches and along
+# the edges, so the snowy grass beside a path doesn't end in a hard white line. Winter only (no fall copy).
+a = np.asarray(Image.open(os.path.join(A, 'Ranch/Art/Textures/terrain_path_matte.png')).convert('RGB'), np.float32) / 255
+n = a.shape[0]
+m = np.clip((tiling_noise(n, 7, 401) * 0.7 + tiling_noise(n, 36, 402) * 0.3 - 0.5) / 0.08, 0, 1)[..., None]
+lum = (a * np.array([0.3, 0.59, 0.11])).sum(-1, keepdims=True)
+dirt = (a * 0.55 + lum * np.array([1.0, 0.92, 0.8]) * 0.45) * 0.86 * (1 - 0.2 * m)   # dull, dry weeds, damp dirt by the snow
+old = SNOW * 0.9 * (0.9 + 0.1 * np.clip(lum / max(1e-3, float(lum.mean())), 0, 1.5) / 1.5)   # packed, grayer snow
+im = Image.fromarray((np.clip(dirt * (1 - m) + old * m, 0, 1) * 255).astype(np.uint8))
+im.putalpha(13)
+im.save(os.path.join(OUT, 'ranch_path_winter.png'))
+
 # Ground-cover cards (GrassLawn, GrassTall, Wildflowers share ground_tuft_atlas: grass tiles 0-3 on the top row,
 # flower tiles 4-7 below). Fall: tawny grass, faded seed-head flowers. Winter: straw-tan grass, and the flower
 # tiles become dry tall grass (copies of tiles 2, 3, 0, 3), so nothing blooms. Kept RGBA for the alpha cut.
@@ -74,21 +86,29 @@ for s, (tgt, k, b) in TUFT.items():
         # of each tile is cut away), and the snow banks white around the base of each tuft.
         v = (np.arange(H) % th / th)[:, None]                      # 0 at a tile's top, 1 at its ground line
         t[..., 3] *= np.clip((v - 0.42) / 0.08, 0, 1)
-        edge = 0.6 + 0.07 * np.sin(np.arange(W) / W * 2 * np.pi * 36)[None, :] + 0.04 * np.sin(np.arange(W) / W * 2 * np.pi * 91)[None, :]
+        edge = 0.62 + 0.07 * np.sin(np.arange(W) / W * 2 * np.pi * 36)[None, :] + 0.04 * np.sin(np.arange(W) / W * 2 * np.pi * 91)[None, :]
         w = np.clip((v - edge) / 0.06, 0, 1)[..., None]            # snow sits most of the way up each clump
+        # (Tried snow at 65% strength to soften the white strip where tufts meet a dirt path: the fields then
+        # read as tan grass again, run 51432126909. Full snow reads as a snowfield; the strip stays.)
         t[..., :3] = t[..., :3] * (1 - w) + SNOW * w
+        clear = t[..., 3] < 0.5
+        t[clear, :3] = t[~clear, :3].mean(0)
     Image.fromarray((t * 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, f'ground_tuft_{s}_atlas.png'), optimize=True)
 
-# Winter leaves (B436): the world's autumn leaf atlas, thinned (about four leaves in ten gone), dead brown, with
+# Winter leaves (B436): the world's autumn leaf atlas, thinned (more than half the leaves gone), dead brown, with
 # snow lying on what is left.
 src = Image.open(os.path.join(A, 'World/Art/Textures/world_leaf_autumn_atlas.png')).convert('RGBA')
 a = np.asarray(src, np.float32) / 255
 n = a.shape[0]
 lum = (a[..., :3] * np.array([0.3, 0.59, 0.11])).sum(-1, keepdims=True)
-brown = np.clip(lum * np.array([0.78, 0.6, 0.47]) * 0.95, 0, 1)
-gone = tiling_noise(n, 48, 11) > 0.56
-dust = np.clip((tiling_noise(n, 70, 23) * 0.6 + lum[..., 0] * 0.55 - 0.585) / 0.1, 0, 1)[..., None]
+brown = np.clip(lum * np.array([0.7, 0.53, 0.4]) * 0.72, 0, 1)   # dark: sunlit leaf cards read much lighter
+gone = tiling_noise(n, 48, 11) > 0.47
+dust = np.clip((tiling_noise(n, 70, 23) * 0.6 + lum[..., 0] * 0.55 - 0.72) / 0.03, 0, 1)[..., None]
 a[..., :3] = brown * (1 - dust) + SNOW * dust
 a[..., 3] = np.where(gone, 0, a[..., 3])
+# Clear pixels take the leaves' mean brown: far trees are drawn from small mips, where clear pixels' color
+# blends in (the source's clear pixels are pale, which made far trees look white, like blossom).
+solid = a[..., 3] > 0.5
+a[~solid, :3] = brown[solid].mean(0)
 Image.fromarray((a * 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, 'leaf_winter_atlas.png'))
 print('RESULT', len(os.listdir(OUT)))

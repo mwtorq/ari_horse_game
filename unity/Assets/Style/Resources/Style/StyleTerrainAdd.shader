@@ -89,10 +89,10 @@ Shader "Hidden/Style/TerrainAdd"
             #pragma multi_compile_fragment _ DEBUG_DISPLAY
 
             #pragma shader_feature_local_fragment _TERRAIN_BLEND_HEIGHT
-            #pragma shader_feature_local _NORMALMAP
+            #pragma multi_compile_local _ _NORMALMAP
             #pragma shader_feature_local_fragment _MASKMAP
             // Sample normal in pixel shader when doing instancing
-            #pragma shader_feature_local _TERRAIN_INSTANCED_PERPIXEL_NORMAL
+            #pragma multi_compile_local _ _TERRAIN_INSTANCED_PERPIXEL_NORMAL
             #define TERRAIN_SPLAT_ADDPASS
 
             #if USE_DYNAMIC_BRANCH_FOG_KEYWORD && SHADER_API_VULKAN && SHADER_API_MOBILE
@@ -159,10 +159,10 @@ Shader "Hidden/Style/TerrainAdd"
             #pragma instancing_options assumeuniformscaling nomatrices nolightprobe nolightmap
 
             #pragma shader_feature_local _TERRAIN_BLEND_HEIGHT
-            #pragma shader_feature_local _NORMALMAP
+            #pragma multi_compile_local _ _NORMALMAP
             #pragma shader_feature_local _MASKMAP
             // Sample normal in pixel shader when doing instancing
-            #pragma shader_feature_local _TERRAIN_INSTANCED_PERPIXEL_NORMAL
+            #pragma multi_compile_local _ _TERRAIN_INSTANCED_PERPIXEL_NORMAL
             #define TERRAIN_SPLAT_ADDPASS 1
             #define TERRAIN_GBUFFER 1
 

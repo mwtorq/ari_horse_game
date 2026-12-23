@@ -28,7 +28,7 @@ namespace Backlog
         static readonly string[] Kinds = { "mare", "stallion", "mare" };
         static readonly string[] CoatNames = { "Sea-green mer-horse", "Silver-blue mer-horse", "Pearl mer-horse" };
         // Sea colors over the dapple gray coat, light enough for the deep sea light (Dec 23), with darker manes and fins.
-        static readonly Color[] CoatTints = { new Color(0.66f, 0.92f, 0.84f), new Color(0.74f, 0.84f, 1.05f), new Color(1.08f, 1.05f, 1.02f) };
+        static readonly Color[] CoatTints = { new Color(0.86f, 0.98f, 0.94f), new Color(0.80f, 0.88f, 1.06f), new Color(1.06f, 1.06f, 1.04f) };
         static readonly Color[] HairTints = { new Color(0.20f, 0.55f, 0.55f), new Color(0.22f, 0.32f, 0.66f), new Color(0.50f, 0.70f, 0.80f) };
         static readonly Color[] FinTints = { new Color(0.16f, 0.60f, 0.56f), new Color(0.26f, 0.40f, 0.90f), new Color(0.62f, 0.80f, 0.95f) };
 
@@ -159,6 +159,9 @@ namespace Backlog
             h.coatNames = (string[])CoatNames.Clone();
             h.coatTints = (Color[])CoatTints.Clone();
             h.hairTints = (Color[])HairTints.Clone();
+            // A sea-creature skin (Dec 23): blue-green, countershaded, finely scaled (Tools/blender/mer_skin.py).
+            var skin = Resources.Load<Texture2D>("Backlog/mer_skin");
+            if (skin != null) gray = skin;
             h.coatTextures = new[] { gray, gray, gray };
             h.coatIndex = i % CoatNames.Length;
             RanchStore.SetInt("ranch_coat_" + go.name, i % CoatNames.Length);   // one of each color
@@ -247,9 +250,10 @@ namespace Backlog
             // down, so following them left the fluke dangling flat against the hocks: user, Dec 23.)
             Vector3 along = (-fwd * 0.95f - up * 0.28f).normalized;
             if (hair >= 0 && !Application.isPlaying) Debug.Log("[Backlog] mer fluke carried back, tail bones hang " + Vector3.Angle(((Vector3)BindWorld(hair).GetColumn(3) - dockP), -up).ToString("0") + " deg from down");
-            // The fluke spreads in the horse's own up-and-down plane, so it shows broadside from either side.
+            // Laid flat like a whale's (Dec 23): the blades spread to the horse's left and right, so the fluke reads
+            // wide from behind and above; the tips curl up.
             var fluke = Part("MerFluke", FlukeMesh(0.78f * k, 0.98f * k), Mat(baseMat, FinTexture(), fin, 0.55f));
-            Fix(fluke, bones[dock], dockW, Matrix4x4.TRS(dockP, Quaternion.LookRotation(along, h.transform.right), Vector3.one));
+            Fix(fluke, bones[dock], dockW, Matrix4x4.TRS(dockP, Quaternion.LookRotation(along, Vector3.Cross(along, h.transform.right).normalized), Vector3.one));
         }
 
         /// <summary>A longer, flowing sea mane than the Arabian it is copied from (Dec 23). Before the copy wakes up,
@@ -318,7 +322,7 @@ namespace Backlog
         static Texture2D FinTexture()
         {
             if (finTex != null) return finTex;
-            const int W = 64, H = 128;
+            const int W = 128, H = 256;
             finTex = new Texture2D(W, H, TextureFormat.RGBA32, true) { name = "mer_fin", wrapMode = TextureWrapMode.Clamp };
             var px = new Color32[W * H];
             for (int y = 0; y < H; y++)
@@ -326,7 +330,15 @@ namespace Backlog
                 {
                     float u = x / (W - 1f) * 2f - 1f, v = y / (H - 1f);
                     float ray = Mathf.Abs(Mathf.Sin((u * (0.35f + v * 1.4f)) * 18f));
-                    float shade = 0.82f + 0.18f * Mathf.Pow(ray, 6f) - 0.22f * v * v;
+                    // Overlapping fish scales on the stalk, fading into fin rays toward the blade tips (Dec 23).
+                    const float Cell = 9f;
+                    float row = Mathf.Floor(y / Cell), cx = x / Cell + (row % 2f) * 0.5f;
+                    float fx = cx - Mathf.Floor(cx) - 0.5f, fy = y / Cell - row;   // inside one scale: fy 0 at its free edge
+                    float edge = Mathf.Clamp01((Mathf.Sqrt(fx * fx * 4f + fy * fy) - 0.72f) * 3.5f);   // dark rim of each scale
+                    float scaleShade = 0.95f - 0.18f * fy - 0.25f * edge;
+                    float scaled = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.30f, 0.62f, v));
+                    float finShade = 0.80f + 0.18f * Mathf.Pow(ray, 6f) - 0.22f * v * v;
+                    float shade = Mathf.Lerp(finShade, scaleShade, scaled);
                     byte s = (byte)Mathf.Clamp(255f * shade, 0f, 255f);
                     px[y * W + x] = new Color32(s, s, s, 255);
                 }
@@ -396,7 +408,7 @@ namespace Backlog
                         float fin = (0.035f * Mathf.Pow(1f - s, 1.2f) * (1f - u * u) + 0.003f) * length / 0.62f;
                         float th = Mathf.Lerp(fin, 0.11f * length * round, stock);
                         // The blade tips curl up a little, so the fluke shows its shape from behind as well as above.
-                        float curl = 0.16f * span * u * u * flare;
+                        float curl = 0.26f * span * u * u * flare;   // more curl so the fluke reads from behind, not as a thin line (Dec 23)
                         float y = (side == 0 ? th : -th) - 0.08f * length * s * s + curl;
                         v.Add(new Vector3(u * half, y, z));
                         uv.Add(new Vector2(u * 0.5f + 0.5f, s));
@@ -581,6 +593,9 @@ namespace Backlog
             h.coatNames = (string[])CoatNames.Clone();
             h.coatTints = (Color[])CoatTints.Clone();
             h.hairTints = (Color[])HairTints.Clone();
+            // A sea-creature skin (Dec 23): blue-green, countershaded, finely scaled (Tools/blender/mer_skin.py).
+            var skin = Resources.Load<Texture2D>("Backlog/mer_skin");
+            if (skin != null) gray = skin;
             h.coatTextures = new[] { gray, gray, gray };
             h.coatIndex = 0;
             foreach (var r in go.GetComponentsInChildren<Renderer>(true)) r.enabled = true;

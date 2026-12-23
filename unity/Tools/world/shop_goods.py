@@ -156,6 +156,86 @@ def _trade_boards(names):
     return im.filter(ImageFilter.GaussianBlur(0.5))
 
 
+def _trade_prints():
+    """Four framed prints that say what a shop sells, 2 x 2 (original, procedural): a horse's head, a show rosette,
+    a still life of bread and wheat, a bouquet in a jug."""
+    S, h = 512, 256
+    im = Image.new("RGB", (S, S))
+    d = ImageDraw.Draw(im)
+    rnd = random.Random(47)
+    bgs = [(196, 182, 150), (40, 62, 52), (92, 70, 52), (150, 168, 176)]
+    for k in range(4):
+        x0, y0 = (k % 2) * h, (k // 2) * h
+        b = bgs[k]
+        for y in range(h):                                   # soft vignette background
+            t = abs(y - h / 2) / (h / 2)
+            d.line([(x0, y0 + y), (x0 + h, y0 + y)], fill=tuple(int(c * (1 - 0.25 * t)) for c in b))
+        if k == 0:                                           # bay horse head in profile, white blaze
+            def smooth(pts, n=6):
+                out = []
+                for i in range(len(pts)):
+                    p0, p1, p2, p3 = pts[i - 1], pts[i], pts[(i + 1) % len(pts)], pts[(i + 2) % len(pts)]
+                    for j in range(n):
+                        t = j / n
+                        out.append(tuple(0.5 * (2 * p1[c] + (-p0[c] + p2[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t * t
+                                                + (-p0[c] + 3 * p1[c] - 3 * p2[c] + p3[c]) * t ** 3) for c in (0, 1)))
+                return [(x0 + x, y0 + y) for x, y in out]
+            c, dk = (122, 64, 32), (58, 30, 16)
+            head = [(66, 256), (78, 170), (98, 112), (124, 72), (150, 56), (176, 70), (196, 104), (214, 140), (218, 160),
+                    (206, 172), (184, 170), (162, 160), (148, 168), (140, 200), (150, 256)]
+            d.polygon(smooth(head), fill=c)
+            d.polygon(smooth([(132, 66), (136, 28), (152, 58)], 4), fill=c)                       # ear
+            d.polygon(smooth([(60, 256), (70, 170), (92, 108), (120, 68), (130, 64), (104, 116), (84, 180), (76, 256)], 4), fill=dk)  # mane
+            d.polygon(smooth([(150, 64), (160, 62), (198, 118), (212, 150), (204, 152), (186, 118)], 4), fill=(232, 224, 210))  # blaze
+            d.polygon(smooth([(140, 140), (162, 150), (176, 136), (160, 128)], 4), fill=(104, 54, 26))  # cheek shade
+            d.ellipse([x0 + 150, y0 + 92, x0 + 162, y0 + 101], fill=(20, 12, 8))                  # eye
+            d.ellipse([x0 + 202, y0 + 148, x0 + 211, y0 + 157], fill=(40, 22, 14))               # nostril
+            d.line([(x0 + 206, y0 + 167), (x0 + 192, y0 + 166)], fill=(50, 26, 14), width=2)      # mouth
+            d.line([(x0 + 140, y0 + 74), (x0 + 152, y0 + 160)], fill=(70, 44, 30), width=5)       # halter
+            d.line([(x0 + 176, y0 + 128), (x0 + 152, y0 + 140)], fill=(70, 44, 30), width=5)
+        elif k == 1:                                         # blue rosette with tails
+            cx, cy = x0 + 128, y0 + 105
+            d.polygon([(cx - 30, cy + 30), (cx - 55, cy + 140), (cx - 35, cy + 128), (cx - 22, cy + 145), (cx - 5, cy + 35)], fill=(30, 70, 170))
+            d.polygon([(cx + 30, cy + 30), (cx + 55, cy + 140), (cx + 35, cy + 128), (cx + 22, cy + 145), (cx + 5, cy + 35)], fill=(30, 70, 170))
+            for r, col in ((75, (40, 85, 190)), (58, (230, 225, 210)), (50, (35, 75, 175)), (30, (215, 175, 70))):
+                pts = [(cx + math.cos(a) * (r + (5 if j % 2 else 0)), cy + math.sin(a) * (r + (5 if j % 2 else 0)))
+                       for j, a in enumerate(2 * math.pi * q / 36 for q in range(36))]
+                d.polygon(pts, fill=col)
+            d.ellipse([cx - 14, cy - 14, cx + 14, cy + 14], fill=(240, 210, 110))
+        elif k == 2:                                         # loaves and a wheat sheaf on a table
+            d.rectangle([x0, y0 + 190, x0 + h, y0 + h], fill=(70, 46, 28))
+            for j in range(9):                               # wheat stalks
+                a = -0.5 + j * 0.12
+                bx, by = x0 + 175, y0 + 190
+                tx, ty = bx + math.sin(a) * 140, by - math.cos(a) * 140
+                d.line([(bx, by), (tx, ty)], fill=(205, 170, 80), width=3)
+                d.ellipse([tx - 6, ty - 18, tx + 6, ty + 6], fill=(220, 180, 85))
+            d.ellipse([x0 + 30, y0 + 150, x0 + 150, y0 + 205], fill=(185, 120, 55))
+            d.ellipse([x0 + 40, y0 + 155, x0 + 140, y0 + 185], fill=(205, 145, 70))
+            for j in range(3):
+                d.line([(x0 + 60 + j * 25, y0 + 160), (x0 + 75 + j * 25, y0 + 180)], fill=(235, 205, 150), width=3)
+            d.ellipse([x0 + 120, y0 + 168, x0 + 200, y0 + 210], fill=(160, 100, 45))
+        else:                                                # bouquet in a stoneware jug
+            d.rectangle([x0, y0 + 205, x0 + h, y0 + h], fill=(110, 95, 80))
+            d.polygon([(x0 + 100, y0 + 225), (x0 + 95, y0 + 160), (x0 + 110, y0 + 140), (x0 + 146, y0 + 140), (x0 + 161, y0 + 160), (x0 + 156, y0 + 225)], fill=(200, 190, 170))
+            d.rectangle([x0 + 100, y0 + 150, x0 + 156, y0 + 158], fill=(60, 80, 130))
+            for j in range(16):
+                fx, fy = x0 + 128 + rnd.randint(-70, 70), y0 + 95 + rnd.randint(-55, 40)
+                d.line([(x0 + 128, y0 + 145), (fx, fy)], fill=(60, 100, 45), width=2)
+            for j in range(16):
+                fx, fy = x0 + 128 + rnd.randint(-70, 70), y0 + 95 + rnd.randint(-55, 40)
+                col = [(220, 60, 70), (245, 230, 120), (240, 240, 235), (190, 110, 200), (240, 140, 60)][j % 5]
+                r = rnd.randint(9, 15)
+                d.ellipse([fx - r, fy - r, fx + r, fy + r], fill=col)
+                d.ellipse([fx - 3, fy - 3, fx + 3, fy + 3], fill=(120, 90, 30))
+    return im.filter(ImageFilter.GaussianBlur(0.6))
+
+
+TRADE_PRINTS = {"tack": (0, 1), "feed": (0, 1), "treats": (0, 1), "sales": (0, 1), "breeding": (0, 1), "vet": (0,),
+                "farrier": (0, 1), "equipment": (0, 1), "bakery": (2,), "cafe": (2, 3), "diner": (2,), "grocery": (2, 3),
+                "garden": (3,), "gifts": (3, 0), "jewelry": (3,), "books": (0, 3), "clothing": (1, 3), "general": (0, 2, 3)}
+
+
 def _paintings():
     """Four small framed landscapes, 2 x 2 (original, procedural): meadow with a fence, mountains, red barn, sunset."""
     S, h = 512, 256
@@ -500,6 +580,7 @@ class Library:
         at.add("paintings", _paintings(), smooth=0.4)
         at.add("chalk", _chalkboards(), smooth=0.1, span=2)
         at.add("signs", _signs(), smooth=0.3, span=2)
+        at.add("prints", _trade_prints(), smooth=0.35)
         for b in range(0, len(SIGN_ORDER), 6):
             at.add("trade%d" % (b // 6), _trade_boards(SIGN_ORDER[b:b + 6]), smooth=0.35, span=2)
         for key, (pid, tris, metal, smooth) in ASSETS.items():
@@ -1724,13 +1805,19 @@ def extras(g, theme, hw, hd, fl, WT):
         face = math.pi if s > 0 else 0.0
         bare = side == "one" and s != LAYOUT.get("one_side", 1)
         nook = LAYOUT.get("nook", 0) == s
-        spots = [(-1.5, 1.75, 0.62, 0.42), (0.3, 1.8, 0.5, 0.36), (2.0, 1.75, 0.62, 0.42)] if bare else \
-                [(-1.2, 1.75, 0.6, 0.4), (1.9, 2.5, 0.42, 0.28)] if side == "short" else [(-1.3, 2.5, 0.42, 0.28), (1.6, 2.5, 0.42, 0.28)]
+        # B511 (prints read from the door): on an open stretch of wall the trade print hangs big at eye height; where
+        # shelves fill the wall the pictures hang in the clear band above the top row of goods, as large as it allows
+        spots = [(-1.5, 1.6, 0.8, 0.6), (0.3, 1.7, 0.5, 0.36), (2.0, 1.7, 0.62, 0.42)] if bare else \
+                [(-1.2, 1.6, 0.8, 0.6), (1.9, 2.6, 0.54, 0.36)] if side == "short" else [(-1.3, 2.6, 0.54, 0.36), (1.6, 2.6, 0.54, 0.36)]
         for k, (y, z, pw, ph_) in enumerate(spots):
             if nook and y > 0.2 + bk():              # that stretch of wall is inside the stockroom
                 continue
-            q = g.rnd.randrange(4)
-            g.panel("paintings", ((q % 2) / 2, 1 - (q // 2 + 1) / 2, (q % 2 + 1) / 2, 1 - (q // 2) / 2), x, y, fl + z,
+            trade = TRADE_PRINTS.get(theme)
+            if trade and ((k + s) % 2 == 0 or (k == 0 and side != "long")):   # the eye-height one is always the trade print
+                cell, q = "prints", trade[g.rnd.randrange(len(trade))]
+            else:
+                cell, q = "paintings", g.rnd.randrange(4)
+            g.panel(cell, ((q % 2) / 2, 1 - (q // 2 + 1) / 2, (q % 2 + 1) / 2, 1 - (q // 2) / 2), x, y, fl + z,
                     pw, ph_, face, frame="gold" if (k + s) % 2 else "rack_wood")
     if LAYOUT.get("rug"):
         g.box((0.0, -1.1, fl + 0.013), (1.25, 2.7, 0.012), 0.0, ("plaid_red", "hessian", "plaid_green", "knit_cream")[g.rnd.randrange(4)])
@@ -1767,6 +1854,18 @@ def extras(g, theme, hw, hd, fl, WT):
     # a wall clock on the back wall, on the other side of the trade board from the calendar
     if theme not in ("gifts", "jewelry"):
         g.wall_clock(1.35 if LAYOUT.get("back") != "split" else 1.75, hd - WT - 0.012, fl + 2.44, g.rnd.randrange(12), g.rnd.randrange(12))
+    # a cork notice board by the door, on the wall without the stove: notices, a horse-for-sale flyer, receipts
+    nside = -LAYOUT.get("stove", 0) or (1 if LAYOUT.get("swap") else -1)
+    nx, ny, nz = nside * (hw - WT - 0.012), -hd + WT + 1.05, fl + 1.5
+    face = 0.0 if nside < 0 else math.pi
+    g.panel("hessian", (0.0, 0.0, 1.0, 1.0), nx, ny, nz, 0.8, 0.55, face, frame="rack_wood", depth=0.015, border=0.03)
+    for k in range(6):
+        px_ = ny - 0.3 + (k % 3) * 0.3 + g.rnd.uniform(-0.04, 0.04)
+        pz_ = nz + (0.12 if k < 3 else -0.13) + g.rnd.uniform(-0.03, 0.03)
+        cell = ("paint_white", "paint_white", "ceramic_white", "chalk_paper" if "chalk_paper" in g.lib.atlas.cells else "paint_white")[k % 4]
+        w_, h_ = (0.16, 0.2) if k % 2 else (0.2, 0.14)
+        g.box((nx - nside * 0.026, px_, pz_), (0.004, w_, h_), g.rnd.uniform(-0.08, 0.08), cell)
+        g.box((nx - nside * 0.03, px_, pz_ + h_ / 2 - 0.02), (0.008, 0.012, 0.012), 0.0, ("paint_red", "plastic_blue", "gold")[k % 3])
     # the small things a working shop collects, picked per shop so no two look alike (B511 clutter variety)
     r = g.rnd
     bx, by = 1.12, -hd + WT + 0.1
