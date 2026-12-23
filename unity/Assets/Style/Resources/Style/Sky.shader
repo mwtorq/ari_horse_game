@@ -1,6 +1,6 @@
 // Drawn sky for the new graphics style (B449 step 4). Put on the scene's sky material by Style.StyleLook while the
 // style is on (the photo sky cubemap stays for classic). A clean gradient from a deep blue overhead to a pale
-// horizon, with cumulus clouds that have crisp drawn edges and two tones (bright tops, soft lilac bases), a warm
+// horizon, with drawn cumulus clouds (rows of round white puffs on flat bases with soft lilac undersides), a warm
 // glow round the sun, and a slow drift. _Exposure and _Tint mean what they mean on Skybox/Cubemap, so the game's
 // clock keeps dimming and tinting the sky through the day and night.
 Shader "Style/Sky"
@@ -15,7 +15,7 @@ Shader "Style/Sky"
         _CloudTop ("Cloud tops", Color) = (1.0, 1.0, 1.0, 1)
         _CloudBase ("Cloud bases", Color) = (0.72, 0.77, 0.90, 1)
         _Cover ("Cloud cover", Range(0, 1)) = 0.38
-        _Scale ("Cloud size", Float) = 3.0
+        _Scale ("Cloud size (unused)", Float) = 3.0
         _Drift ("Drift speed", Float) = 0.004
     }
     SubShader
@@ -31,7 +31,7 @@ Shader "Style/Sky"
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            #pragma target 2.0
+            #pragma target 3.0
             #include "UnityCG.cginc"
 
                 half4 _Tint;
@@ -77,14 +77,41 @@ Shader "Style/Sky"
                             lerp(Hash(i + float2(0, 1)), Hash(i + float2(1, 1)), u.x), u.y);
             }
 
-            // Billowy shapes: a few octaves, the small ones only nibbling the edges.
-            float Billow(float2 p)
+            float Hash2(float a, float b) { return Hash(float2(a * 17.0 + 3.1, b * 29.0 + 7.7)); }
+
+            // One layer of drawn cumulus clouds, laid out round the horizon by compass direction and height above
+            // the horizon (so they sit upright on screen, like painted clouds on a backdrop). Each cloud is a row
+            // of round puffs, big in the middle, standing on a flat base. Returns how far inside a cloud the
+            // point is (below 0: clear sky) and, in `height`, 0 at the cloud's base to 1 at its top.
+            float Cumulus(float az, float el, float cells, float baseEl, float size, float seed, out float height)
             {
-                float v = Noise(p) * 0.62;
-                v += Noise(p * 2.03 + 17.1) * 0.27;
-                v += Noise(p * 4.01 + 5.3) * 0.08;
-                v += Noise(p * 8.07 + 9.7) * 0.03;
-                return v;
+                float cw = 6.2831853 / cells;                       // a whole number of clouds: no seam behind you
+                float x = (az + 3.14159265) / cw + _Time.y * _Drift * (0.6 + seed * 0.05);
+                float ci = floor(x), fx = x - ci;
+                float best = -1.0;
+                height = 0.0;
+                for (int nb = -1; nb <= 1; nb++)
+                {
+                    float c = ci + nb;
+                    c -= cells * floor(c / cells);
+                    float r0 = Hash2(c, seed + 1.0), r1 = Hash2(c, seed + 2.0), r2 = Hash2(c, seed + 3.0);
+                    if (r2 < 1.0 - _Cover * 1.8) continue;         // some places stay clear
+                    float cx = nb + 0.5 + (r0 - 0.5) * 0.5;
+                    float foot = baseEl + (r1 - 0.5) * 0.10 * size;
+                    float px = (fx - cx) * cw, py = el - foot;
+                    if (py < 0.0) continue;                         // the flat bottom
+                    float d = -1.0;
+                    for (int k = 0; k < 5; k++)
+                    {
+                        float rk = Hash2(c * 7.0 + k, seed + 9.0);
+                        float ox = (k - 2) * 0.075 * size * (0.8 + 0.4 * r0);
+                        float rad = (0.085 - 0.022 * abs(k - 2.0) + 0.03 * rk) * size;
+                        float2 q = float2(px - ox, (py - rad * 0.55) * 1.15);
+                        d = max(d, 1.0 - length(q) / rad);
+                    }
+                    if (d > best) { best = d; height = saturate(py / (0.11 * size)); }
+                }
+                return best;
             }
 
             half4 frag(Varyings i) : SV_Target
@@ -103,27 +130,21 @@ Shader "Style/Sky"
                 half toSun = saturate(dot(d, sunDir));
                 sky += half3(1.0, 0.92, 0.72) * (pow(toSun, 18.0) * 0.22 + pow(toSun, 600.0) * 2.0);
 
-                // Clouds on a flat layer overhead; they thin out and fade into the haze toward the horizon.
-                // (stretched sideways: long, flat-bottomed banks rather than round puffs)
-                float2 uv = d.xz / (max(d.y, 0.0) + 0.22) * _Scale * float2(0.38, 1.0) + _Time.y * _Drift * float2(1.0, 0.35);
-                float shape = Billow(uv);
-                half edge = smoothstep(1.0 - _Cover, 1.0 - _Cover + 0.015, shape);       // crisp drawn outline
-                // Drawn cumulus as in the reference games: white tops, and a soft gray-lilac band along the bottom
-                // of each cloud. On the flat layer "lower on screen" is "farther out", so a point whose neighbor a
-                // little farther out is clear sky sits on the cloud's underside.
-                float2 outward = normalize(d.xz + float2(1e-4, 0.0)) * float2(0.38, 1.0);
-                float below = Billow(uv + outward * 0.20);
-                half under = 1.0 - smoothstep(1.0 - _Cover - 0.02, 1.0 - _Cover + 0.07, below);
-                // and lit from the sun's side: a cloud edge facing the sun stays white
-                float2 toward = normalize(sunDir.xz + float2(1e-4, 0.0)) * 0.22;
-                float lifted = Billow(uv + toward);
-                half sunny = smoothstep(-0.02, 0.10, shape - lifted + (shape - (1.0 - _Cover)) * 0.9);
-                half3 cloud = lerp(_CloudTop.rgb, _CloudBase.rgb, saturate(under * 0.9 + (1.0 - sunny) * 0.25));
-                half fade = smoothstep(0.03, 0.22, d.y);
-                // and thin out again high overhead, where the flat layer stretched them into hanging streaks
-                fade *= 1.0 - smoothstep(0.15, 0.26, d.y);
-                cloud = lerp(cloud, cloud * half3(1.0, 0.80, 0.78) + half3(0.06, 0.02, 0.04), warm);   // pink at sunset
-                sky = lerp(sky, cloud, edge * fade);
+                // Drawn cumulus as in the reference games: white puffs on flat bases with a soft gray-lilac
+                // underside, a big row higher up and a smaller, paler row near the horizon.
+                float az = atan2(d.x, d.z), el = asin(clamp(d.y, -1.0, 1.0));
+                float h1, h2;
+                float c1 = Cumulus(az, el, 10.0, 0.17, 1.0, 0.0, h1);
+                float c2 = Cumulus(az, el, 17.0, 0.07, 0.55, 13.0, h2);
+                half e1 = smoothstep(0.0, 0.035, c1), e2 = smoothstep(0.0, 0.05, c2);
+                half3 under = _CloudBase.rgb, top = _CloudTop.rgb;
+                half3 cloud1 = lerp(under, top, smoothstep(0.04, 0.42, h1));
+                half3 cloud2 = lerp(lerp(under, _Horizon.rgb, 0.45), lerp(top, _Horizon.rgb, 0.25), smoothstep(0.04, 0.42, h2));
+                half3 pink = half3(1.0, 0.80, 0.78);                      // clouds blush at sunset
+                cloud1 = lerp(cloud1, cloud1 * pink + half3(0.06, 0.02, 0.04), warm);
+                cloud2 = lerp(cloud2, cloud2 * pink + half3(0.06, 0.02, 0.04), warm);
+                sky = lerp(sky, cloud2, e2);
+                sky = lerp(sky, cloud1, e1);
 
                 // Below the horizon: the haze color, so no hard line shows behind far hills.
                 sky = lerp(_Horizon.rgb, sky, smoothstep(-0.06, 0.0, d.y));
