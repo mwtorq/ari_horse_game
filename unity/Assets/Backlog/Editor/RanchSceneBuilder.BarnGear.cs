@@ -464,7 +464,10 @@ namespace Ranch.EditorTools
         {
             // Strong enough to read in the dim food room: the hay texture itself is a bright yellow (first pass at
             // 0.6 to 0.86 hardly showed in the game stills).
-            var tints = new[] { new Color(0.60f, 0.57f, 0.48f), new Color(0.50f, 0.48f, 0.42f), new Color(0.68f, 0.63f, 0.50f), new Color(0.45f, 0.42f, 0.36f) };
+            // and a tint alone cannot take the yellow out, so the bales use a desaturated, gray-brown straw texture
+            // (hay_weathered_diff.jpg, made from hay_diff.jpg) with four light shades on top.
+            var tints = new[] { new Color(0.95f, 0.92f, 0.86f), new Color(0.82f, 0.79f, 0.72f), new Color(1f, 0.96f, 0.88f), new Color(0.74f, 0.70f, 0.62f) };
+            var worn = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Ranch/Art/Textures/hay_weathered_diff.jpg");
             var made = new Dictionary<string, Material>();
             int k = 0;
             foreach (var r in rooms.GetComponentsInChildren<MeshRenderer>(true))
@@ -483,6 +486,7 @@ namespace Ranch.EditorTools
                         v = new Material(m) { name = "HayWeathered_" + key };
                         Color c = twine ? new Color(0.62f, 0.40f, 0.20f) : tints[k % tints.Length];
                         if (v.HasProperty("_BaseColor")) v.SetColor("_BaseColor", c);
+                        if (!twine && worn != null && v.HasProperty("_BaseMap")) v.SetTexture("_BaseMap", worn);
                         if (v.HasProperty("_Smoothness")) v.SetFloat("_Smoothness", 0.02f);
                         AssetDatabase.CreateAsset(v, $"{Gen}/HayWeathered_{key}.mat");
                         made[key] = v;
