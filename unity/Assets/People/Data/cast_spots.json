@@ -441,6 +441,159 @@
    "yaw": -3.9,
    "wander": 5,
    "dy": 0
+  },
+  {
+   "prefab": "Background_Male_Adult_08",
+   "place": "village_winter",
+   "dx": -14.63,
+   "dz": -16.9,
+   "yaw": 45.0,
+   "wander": 2,
+   "dy": 0
+  },
+  {
+   "prefab": "Background_Female_Adult_11",
+   "place": "village_desert",
+   "dx": -16.06,
+   "dz": -15.55,
+   "yaw": 50.0,
+   "wander": 2,
+   "dy": 0
+  },
+  {
+   "prefab": "Background_Male_Adult_17",
+   "place": "city_market",
+   "dx": -12.3,
+   "dz": -1.6,
+   "yaw": 90.0,
+   "wander": 2,
+   "dy": 0
+  },
+  {
+   "prefab": "Background_Female_Adult_15",
+   "place": "city_market",
+   "dx": 12.3,
+   "dz": 1.6,
+   "yaw": -90.0,
+   "wander": 2,
+   "dy": 0
+  },
+  {
+   "prefab": "Background_Wood_Male_01",
+   "place": "city_market",
+   "dx": -1.6,
+   "dz": 12.3,
+   "yaw": 180.0,
+   "wander": 2,
+   "dy": 0
+  },
+  {
+   "prefab": "Background_Female_Adult_02",
+   "place": "city_market",
+   "dx": 1.6,
+   "dz": -12.3,
+   "yaw": 0.0,
+   "wander": 2,
+   "dy": 0
+  },
+  {
+   "prefab": "Background_Male_Adult_02",
+   "place": "city_market",
+   "dx": -49.3,
+   "dz": -9.6,
+   "yaw": 90,
+   "wander": 2,
+   "dy": 0
+  },
+  {
+   "prefab": "Background_Female_Adult_13",
+   "place": "village_winter",
+   "dx": 4.76,
+   "dz": 2.75,
+   "yaw": 210,
+   "wander": 5,
+   "dy": 0
+  },
+  {
+   "prefab": "Background_Male_Adult_13",
+   "place": "village_winter",
+   "dx": -5.36,
+   "dz": 4.5,
+   "yaw": 320,
+   "wander": 5,
+   "dy": 0
+  },
+  {
+   "prefab": "Background_Female_Adult_08",
+   "place": "village_winter",
+   "dx": -2.05,
+   "dz": -5.64,
+   "yaw": 430,
+   "wander": 5,
+   "dy": 0
+  },
+  {
+   "prefab": "Background_Male_Adult_05",
+   "place": "village_winter",
+   "dx": 13.86,
+   "dz": -8.0,
+   "yaw": 510,
+   "wander": 5,
+   "dy": 0
+  },
+  {
+   "prefab": "Background_Female_Adult_04",
+   "place": "village_desert",
+   "dx": 4.76,
+   "dz": 2.75,
+   "yaw": 210,
+   "wander": 5,
+   "dy": 0
+  },
+  {
+   "prefab": "Background_Female_Child_01",
+   "place": "village_desert",
+   "dx": -5.36,
+   "dz": 4.5,
+   "yaw": 320,
+   "wander": 5,
+   "dy": 0
+  },
+  {
+   "prefab": "Background_Male_Child_01",
+   "place": "village_desert",
+   "dx": -2.05,
+   "dz": -5.64,
+   "yaw": 430,
+   "wander": 5,
+   "dy": 0
+  },
+  {
+   "prefab": "Background_Male_Adult_08",
+   "place": "village_desert",
+   "dx": 13.86,
+   "dz": -8.0,
+   "yaw": 510,
+   "wander": 5,
+   "dy": 0
+  },
+  {
+   "prefab": "Background_Female_Adult_11",
+   "place": "city_market",
+   "dx": 3.0,
+   "dz": 2.0,
+   "yaw": 45,
+   "wander": 5,
+   "dy": 0
+  },
+  {
+   "prefab": "Background_Male_Adult_17",
+   "place": "city_market",
+   "dx": -4.0,
+   "dz": -3.0,
+   "yaw": 45,
+   "wander": 5,
+   "dy": 0
   }
  ]
 }

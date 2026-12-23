@@ -21,6 +21,13 @@ namespace Rider.EditorTools
             ("flannel", "greenFlannel", "blackJeans", "longWesternBoots"),
             ("western-show", "westernShowShirt", "blackJeans", "longWesternBoots"),
             ("sweater", "creamSweater", "grayBreeches", "shortEnglishBoots"),
+            // Nora's Clothing, city (B432): color versions.
+            ("city-show", "burgundyShowCoat", "tanBreeches", "brownShowBoots"),
+            ("city-royal", "royalShowCoat", "beigeBreeches", "blackTallBoots"),
+            ("city-western", "turquoiseWestern", "blackBreeches", "blackTallBoots"),
+            ("city-sweater", "charcoalSweater", "indigoJeans", "brownBoots"),
+            ("city-blazer", "camelBlazer", "lightJeans", "tanBoots"),
+            ("city-tee", "coralTee", "grayJeans", "shortEnglishBoots"),
         };
 
         static void ClothesShots(string dir, Action<Camera, string> render)

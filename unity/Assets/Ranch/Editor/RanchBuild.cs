@@ -199,10 +199,14 @@ namespace Ranch.EditorTools
             float keepFov = cam.fieldOfView;
             cam.fieldOfView = 34f;
             var seen = new System.Collections.Generic.HashSet<string>();
-            foreach (var hb in UnityEngine.Object.FindObjectsByType<Breeds.HorseBreed>(FindObjectsSortMode.InstanceID))
+            // Grown horses first; a breed whose only herd horse is a young one is shown by that one (B490).
+            var breedHorses = new System.Collections.Generic.List<Breeds.HorseBreed>(UnityEngine.Object.FindObjectsByType<Breeds.HorseBreed>(FindObjectsSortMode.InstanceID));
+            bool Young(Breeds.HorseBreed b) { var rh = b.GetComponent<Ranch.RanchHorse>(); return rh != null && (rh.kind == "colt" || rh.kind == "filly"); }
+            breedHorses.Sort((a, b) => Young(a).CompareTo(Young(b)));
+            foreach (var hb in breedHorses)
             {
                 var horse = hb.GetComponent<Ranch.RanchHorse>();
-                if (horse == null || string.IsNullOrEmpty(hb.breed) || horse.kind == "colt" || horse.kind == "filly" || !seen.Add(hb.breed)) continue;
+                if (horse == null || string.IsNullOrEmpty(hb.breed) || !seen.Add(hb.breed)) continue;
                 // The breed's neck, head and tail carriage is set after the animation at run time: set it once here.
                 try
                 {
