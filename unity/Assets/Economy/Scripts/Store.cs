@@ -21,6 +21,7 @@ namespace Economy
             public string id, name, what, section;
             public int price, gems, pack = 1, level;
             public bool keeps;                     // bought once (a tool, set or upgrade)
+            public int boost;                       // a dish eaten at once (Leo's Diner): seconds, kept to ourselves
             public string need;                    // shown only once this RanchStore int is 1 (mer treats)
         }
 
@@ -75,7 +76,8 @@ namespace Economy
                 C("Tools", "pickaxe", "Pickaxe", "chip crystals in the caves and mine gems in the gem mine", 60, keeps: true),
                 C("Tools", "hatchet", "Hatchet", "twice the firewood from every pile", 40, keeps: true),
                 C("Tools", "scuba", "Scuba set", "mask, fins and air tank: dive below the surface of the sea", 400, keeps: true),
-                C("Ranch upgrades", "practicejumps", "Practice jumps", "three more schooling fences in your home paddock", 90, keeps: true),
+                C("Ranch upgrades", "practicejumps", "Practice jumps", "three more jumps for the practice arena beside your pasture", 90, keeps: true),
+                C("Ranch upgrades", "practicebarrels", "Practice barrels", "three barrels for the practice arena beside your pasture", 60, keeps: true),
                 C("Ranch upgrades", "lights", "Barn yard lights", "lamps over the feed, water and wash spots, on at night", 120, keeps: true),
                 C("Ranch upgrades", "mats", "Comfort stall mats", "horses in their stalls wake each day with full energy and a little calmer", 180, 1, 3, true),
                 C("Ranch upgrades", "waterers", "Automatic waterers", "horses in their stalls get thirsty a third as fast", 220, 1, 4, true),
@@ -96,6 +98,42 @@ namespace Economy
                 G("Gem garden", "fastgrow", "Everbloom pack", "3 fast-grow elixirs", 2, 3),
             },
         };
+
+        static Entry D(string id, string name, string what, int price, int boost) =>
+            new Entry { section = "Hot from the kitchen", id = id, name = name, what = what, price = price, boost = boost };
+
+        // Stores in the city and the two villages (world thread, B407-B409). Owen and Ida carry what Gary and Mary
+        // carry; Greta and Diego keep a small mix; Leo's dishes are eaten at the counter.
+        static Entry[] Pick(string owner, params string[] ids)
+        {
+            var l = new List<Entry>();
+            foreach (var e in Lists[owner]) if (System.Array.IndexOf(ids, e.id) >= 0) l.Add(e);
+            return l.ToArray();
+        }
+
+        static Store()
+        {
+            Lists["Owen"] = Lists["Gary"];
+            Lists["Ida"] = Pick("Mary", "treat", "carrot", "sugar", "sweetfeed", "electrolytes", "powergrain", "mash", "springwater", "calmtea", "gallop", "springstep", "goldenoats", "tonic");
+            Lists["Leo"] = new[]
+            {
+                D("dish_pancakes", "Stack of pancakes", "three pancakes with butter and syrup", 12, 240),
+                D("dish_burger", "Cheeseburger", "a big one, with everything on it", 15, 300),
+                D("dish_chili", "Bowl of chili", "hot, with beans", 14, 270),
+                D("dish_pie", "Slice of apple pie", "still warm", 10, 180),
+                D("dish_cocoa", "Hot cocoa", "with whipped cream", 8, 120),
+            };
+            var greta = new List<Entry>(Pick("Mary", "treat", "carrot", "sweetfeed", "springwater", "apple"));
+            greta.AddRange(Pick("Mark", "boards", "nails", "hatchet", "pickaxe"));
+            greta.AddRange(Pick("Gary", "tack_halter", "brush"));
+            greta.Add(D("dish_cocoa", "Hot cocoa", "with whipped cream", 8, 120));
+            Lists["Greta"] = greta.ToArray();
+            var diego = new List<Entry>(Pick("Mary", "treat", "sugar", "electrolytes", "springwater", "powergrain", "lemonade"));
+            diego.AddRange(Pick("Mark", "boards", "nails", "pickaxe"));
+            diego.AddRange(Pick("Gary", "tack_halter", "tack_bridle_western"));
+            diego.Add(D("dish_chili", "Bowl of chili", "hot, with beans", 14, 270));
+            Lists["Diego"] = diego.ToArray();
+        }
 
         static string Owner(string shop) { int i = shop.IndexOf('\''); return i > 0 ? shop.Substring(0, i) : shop; }
 
@@ -255,7 +293,7 @@ namespace Economy
                 bool owned = Owned(e), locked = e.level > 0 && RanchWallet.Level < e.level;
                 bool afford = e.gems > 0 ? RanchWallet.Gems >= e.gems : RanchWallet.Coins >= e.price;
                 int have = RanchWallet.Count(e.id);
-                string line = e.section + (!e.keeps && have > 0 && e.id != "snack" ? $"\nYou have {have}" : e.pack > 1 ? $"\nPack of {e.pack}" : "");
+                string line = e.section + (!e.keeps && have > 0 && e.id != "snack" && e.boost == 0 ? $"\nYou have {have}" : e.pack > 1 ? $"\nPack of {e.pack}" : "");
                 string cost = e.gems > 0 ? $"{e.gems} gem{(e.gems > 1 ? "s" : "")}" : $"{e.price} coins";
                 var cell = Cards.Cell(area, i - page * per, cols, rows);
                 if (GUI.Button(new Rect(cell.x, cell.y, cell.width, cell.height * 0.75f), GUIContent.none, GUIStyle.none)) Say($"{e.name}: {e.what}.", 8f);
@@ -311,9 +349,10 @@ namespace Economy
         void Buy(Entry e)
         {
             if (e.gems > 0 ? !RanchWallet.SpendGems(e.gems) : !RanchWallet.Spend(e.price)) { Say(e.gems > 0 ? "Not enough gems." : "Not enough coins."); return; }
+            if (e.boost > 0) { RanchWallet.BoostUntil = Mathf.Max(RanchWallet.BoostUntil, Time.time + e.boost); Say("That hit the spot."); return; }
             if (e.id == "snack") { RanchWallet.BoostUntil = Time.time + 180f; Say("You feel quick on your feet."); return; }
             RanchWallet.Add(e.id, e.pack);
-            string tip = e.id == "practicejumps" ? "  The fences are up in your paddock."
+            string tip = e.id == "practicejumps" || e.id == "practicebarrels" ? "  Put them up with the buttons at your practice arena."
                 : e.id == "lights" ? "  The lamps come on at dusk."
                 : Kit.IsSet(e.id) ? "  Open your bag and pick Ride in it." : "";
             Say("Bought: " + e.name + "." + tip);

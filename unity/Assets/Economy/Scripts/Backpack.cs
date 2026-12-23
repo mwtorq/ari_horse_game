@@ -194,9 +194,9 @@ namespace Economy
                 Cards.Pager(new Rect(rarea.x, rarea.yMax + u * 0.3f, rarea.width, u * 2f), ref ribbonPage, wins.Count, rper, u);
                 for (int i = ribbonPage * rper; i < wins.Count && i < (ribbonPage + 1) * rper; i++)
                 {
-                    var w = wins[i];
-                    Cards.Draw(Cards.Cell(rarea, i - ribbonPage * rper, rcols, rrows), Ribbons.Icon(w.Icon), $"{w.Place}  {w.what}",
-                        $"{w.When}\n{(w.horse.Length > 0 ? w.horse + ", " : "")}{w.result}", null, false, u);
+                    var win = wins[i];
+                    Cards.Draw(Cards.Cell(rarea, i - ribbonPage * rper, rcols, rrows), Ribbons.Icon(win.Icon), $"{win.Place}  {win.what}",
+                        $"{win.When}\n{(win.horse.Length > 0 ? win.horse + ", " : "")}{win.result}", null, false, u);
                 }
                 if (Ranch.RanchHud.Button(new Rect(p.x + p.width * 0.35f, p.yMax - u * 3f, p.width * 0.3f, u * 2.4f), "Close", button)) { open = false; ribbons = false; }
                 return;
