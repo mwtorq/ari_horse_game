@@ -24,7 +24,7 @@ namespace Opening
         public float dustWidth = 1.7f;
         public float dustPerMetre = 3f;
         public static Camera dustCam;                   // the CI shots set this; else Camera.main
-        const int DustMax = 48;
+        const int DustMax = 80;
         const float DustLife = 2.6f;
         Transform dustRoot;
         Transform[] puff;
