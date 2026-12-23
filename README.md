@@ -291,7 +291,9 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - A **city** in the northeast, a **desert** in the southwest and a **tundra** in the southeast.
 - A **hidden underwater city** in the northwest, about 35 m down. Nothing shows from the surface; you find it only by exploring the caves: there are seven around the world, and just one of them goes through. Its own cave leads back.
 - **Signposts** at road forks, and landmarks you can see from a distance.
-- **World map screen** (Map button): the land stays fogged until you explore it, but every landmark is marked from the start without a name, so you can see there is something to find. Go there and it gets its name, turns gold and becomes a place you can travel to. The seven caves have their own marker, all alike.
+- **Homesteads to stay the night:** ten small farms along the far roads, each with the people who live there, a house, a shed and a paddock. From 5 PM you can pay 5 to 15 coins at the door to stay the night instead of riding home; you wake there in the morning and your horse has been fed and watered. On the map each is an unnamed marker until you visit it.
+- **Caves in sight of the road:** each of the six side caves stands about 85 m from a road with a path leading to its mouth, and counts as found only when you reach it.
+- **World map screen** (Map button): the land stays fogged until you explore it, but every landmark is marked from the start without a name, so you can see there is something to find. Go there and it gets its name, turns gold and becomes a place you can travel to. The seven caves have their own marker, all alike. Names of places that sit close together no longer stack: tap a crowded spot and a short list lets you pick the place.
 - **Fast travel:** tap a gold place on the map and "Travel here"; your horse comes along. **(Checked on device: "fast travel worked".)**
 - World bounds and respawn, so you can't ride off a cliff into nothing.
 

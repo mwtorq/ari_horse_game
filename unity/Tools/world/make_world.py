@@ -215,11 +215,29 @@ h += dark * 10 * np.abs(fbm(260, 2, seed=23))                                   
 _gy, _gx = np.gradient(ndimage.gaussian_filter(h, 12 / D), D)
 _slope0 = np.degrees(np.arctan(np.hypot(_gx, _gy)))
 _rgy, _rgx = np.gradient(ndimage.gaussian_filter(np.minimum(road_d, 600).astype(np.float32), 20 / D), D)
+SPURS = []
+_dgy, _dgx = np.gradient(ndimage.gaussian_filter(np.minimum(road_d, 600).astype(np.float32), 3 / D), D)
+def _spur(x, z):
+    """A path from (x, z) down the distance field to the nearest road."""
+    pts_ = [[round(x, 1), round(z, 1)]]
+    for _ in range(80):
+        i_, j_ = int((z + HALF) / D), int((x + HALF) / D)
+        if road_d[i_, j_] < 2.5:
+            break
+        gx_, gz_ = float(_dgx[i_, j_]), float(_dgy[i_, j_])
+        gl_ = math.hypot(gx_, gz_)
+        if gl_ < 1e-4:
+            break
+        x, z = x - 4.0 * gx_ / gl_, z - 4.0 * gz_ / gl_
+        pts_.append([round(x, 1), round(z, 1)])
+    return pts_[::3] + ([pts_[-1]] if (len(pts_) - 1) % 3 else [])
+
 CAVES = []                      # (key, map name, mouth position, yaw the mouth looks along)
 for key_, label_, (nx_, nz_) in [("cave_pine", "Pine Hollow Cave", (1620, 1380)), ("cave_frost", "Frost Cave", (2150, -2180)),
                                  ("cave_canyon", "Canyon Cave", (-1850, -1900)), ("cave_cliff", "Sea Cliff Cave", (-1180, 1450)),
                                  ("cave_hill", "Hilltop Cave", (250, 1600)), ("cave_fox", "Fox Hollow Cave", (250, -1150))]:
-    ok_ = (sd > 140) & (road_d > 30) & (road_d < 420) & (_slope0 < 14) & (np.hypot(X - nx_, Z - nz_) < 420)
+    # In sight of a road (B405): the mouths used to sit up to 420 m off it, unseen behind the trees.
+    ok_ = (sd > 140) & (road_d > 48) & (road_d < 85) & (_slope0 < 14) & (np.hypot(X - nx_, Z - nz_) < 900)
     for _n, c_, r_, _f in pads:
         ok_ &= np.hypot(X - c_[0], Z - c_[1]) > r_ + 70
     if not ok_.any():
@@ -236,6 +254,38 @@ for key_, label_, (nx_, nz_) in [("cave_pine", "Pine Hollow Cave", (1620, 1380))
     pads.append((key_, P[key_], 30, 25))
     CAVES.append((key_, label_, mouth_, math.degrees(math.atan2(fx_, fz_))))
     print("cave", key_, mouth_, "road %.0f m" % road_d[ci_, cj_])
+    SPURS.append(_spur(mouth_[0] + 7 * fx_, mouth_[1] + 7 * fz_))
+
+# Homesteads (B406): small farms scattered along the far roads, where the people who live there put the player up
+# for the night. Each sits beside a road on its own level yard, with a lane to the door.
+HOMES = []                      # (key, name, yard center, yaw the house looks along, price in coins)
+for k_, (name_, price_, (nx_, nz_)) in enumerate([
+        ("Miller Homestead", 8, (60, 1250)), ("Birch Creek Farm", 10, (-750, 1750)), ("Dawson Homestead", 12, (1500, 980)),
+        ("Hollis Farm", 15, (2250, 2180)), ("Tanner Homestead", 7, (1500, -1080)), ("Snowline Farm", 14, (2050, -1750)),
+        ("Abbott Homestead", 5, (-100, -1080)), ("Dry Creek Farm", 11, (-1050, -1570)), ("Calloway Homestead", 9, (1900, 1550)),
+        ("Whitfield Farm", 6, (-520, -700))]):
+    key_ = "home_%d" % (k_ + 1)
+    ok_ = (sd > 160) & (road_d > 40) & (road_d < 60) & (_slope0 < 8) & (np.hypot(X - nx_, Z - nz_) < 700)
+    for _n, c_, r_, _f in pads:
+        ok_ &= np.hypot(X - c_[0], Z - c_[1]) > r_ + 130
+    if not ok_.any():
+        raise SystemExit("no site for " + key_)
+    kk_ = int(np.argmin(np.where(ok_, np.hypot(X - nx_, Z - nz_), 1e9)))
+    ci_, cj_ = divmod(kk_, N)
+    fx_, fz_ = -float(_rgx[ci_, cj_]), -float(_rgy[ci_, cj_])
+    fl_ = math.hypot(fx_, fz_) or 1.0
+    fx_, fz_ = fx_ / fl_, fz_ / fl_
+    P[key_] = [round(float(X[ci_, cj_]), 1), round(float(Z[ci_, cj_]), 1)]
+    pads.append((key_, P[key_], 44, 34))
+    HOMES.append((key_, name_, P[key_], math.degrees(math.atan2(fx_, fz_)), price_))
+    print("home", key_, name_, P[key_], "road %.0f m" % road_d[ci_, cj_])
+    SPURS.append(_spur(P[key_][0] + 9 * fx_, P[key_][1] + 9 * fz_))
+
+# The paths to the caves and homesteads join the roads from here on.
+ROADS += [{"pts": pts_, "w": 1.8} for pts_ in SPURS if len(pts_) > 1]
+road_d = raster_lines(ROADS)
+road = 1.0 - smoothstep(2.6, 4.6, road_d)
+road_shoulder = 1.0 - smoothstep(4.0, 16.0, road_d)
 
 smooth = ndimage.gaussian_filter(h, 40 / D)
 for name, c, r, fall in pads:
@@ -720,6 +770,26 @@ for key, name, came_from, tall in FARMS:
         fence_line(corners[i], corners[(i + 1) % 4], gap=(17, 23) if i == 2 else None)
     put("FarmSign", *local(F, face, 4, 34), r=face, col=1, cell=cell(name))
 
+# --- homesteads (B406): a house facing the road, a run-in shed, a small paddock, a name board at the lane
+inns = []
+for k_, (key_, name_, c_, yaw_, price_) in enumerate(HOMES):
+    hy_ = ground(*c_)
+    put("House%d" % (1 + k_ % 4), *local(c_, yaw_, 0, -2), r=yaw_, col=1, y=hy_)
+    put("HomesteadShed", *local(c_, yaw_, 19, -6), r=yaw_ - 35, col=2, y=hy_)
+    pc_ = local(c_, yaw_, -22, -6)
+    cn_ = [local(pc_, yaw_, -11, -13), local(pc_, yaw_, 11, -13), local(pc_, yaw_, 11, 13), local(pc_, yaw_, -11, 13)]
+    for i in range(4):
+        fence_line(cn_[i], cn_[(i + 1) % 4], gap=(10, 14) if i == 2 else None)
+    if k_ % 3 == 0:
+        put("Windmill", *local(c_, yaw_, 24, -26), r=yaw_ + 30, col=1)
+    elif k_ % 3 == 1:
+        put("Silo", *local(c_, yaw_, 27, -22), r=yaw_, col=1)
+    for lx_, lz_ in ((5.6, 4.2), (6.3, 4.4)):
+        put("Barrel", *local(c_, yaw_, lx_, lz_), col=1)
+    put("FarmSign", *local(c_, yaw_, 4.5, 14), r=yaw_, col=1, cell=cell(name_))
+    dx_, dz_ = local(c_, yaw_, 0, 6)
+    inns.append({"name": name_, "x": round(dx_, 2), "z": round(dz_, 2), "y": round(hy_, 2), "face": round(yaw_, 1), "price": price_})
+
 # --- show grounds: dressage arena (20 x 60), jump ring (40 x 70, one course), barrel pen (cloverleaf)
 Dc = P["dressage"]
 for (a, b) in [((-10, -30), (-10, 30)), ((-10, 30), (10, 30)), ((10, 30), (10, -30)), ((10, -30), (-10, -30))]:
@@ -778,6 +848,7 @@ for mp_ in map_places:
         mp_["cave"], mp_["label"] = True, "Mossy Cave"
 # Appended after the sea city so the saved "found places" bits keep their meaning (WorldMap stores them by index).
 map_places += [{"name": label_, "x": float(mouth_[0]), "z": float(mouth_[1]), "hidden": False, "cave": True} for _k, label_, mouth_, _y in CAVES]
+map_places += [{"name": name_, "x": float(c_[0]), "z": float(c_[1]), "hidden": False} for _k, name_, c_, _y, _p in HOMES]
 markers = [marker("RaceStart", Rc[0], Rc[1] - rz_, 90.0),          # finish line before the grandstand; counter-clockwise
            marker("RaceCenter", Rc[0], Rc[1]),
            marker("BarrelStart", Bc[0], Bc[1] - 25.0, 0.0),        # the pen's gate (south side), facing in
@@ -901,7 +972,7 @@ zones = [{"x": float(c[0]), "z": float(c[1]), "r": float(r)} for name, c, r, fal
 road_flat = [{"flat": [float(v) for pt in rd["pts"] for v in pt]} for rd in ROADS] + \
             [{"flat": [float(v) for pt in ln for v in pt]} for ln in LANES]
 json.dump({"props": props, "signs": sign_texts, "shops": shop_doors, "people": people, "zones": zones, "roads": road_flat,
-           "portals": portals, "sea": sea, "markers": markers, "mapPlaces": map_places, "half": float(HALF),
+           "portals": portals, "sea": sea, "inns": inns, "markers": markers, "mapPlaces": map_places, "half": float(HALF),
            "lanes": [{"flat": [float(v) for pt in ln for v in pt]} for ln in LANES]}, open(os.path.join(OUT, "props.json"), "w"))
 print("props", len(props), "signs", len(sign_texts))
 
