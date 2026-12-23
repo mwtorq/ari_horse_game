@@ -65,6 +65,8 @@ namespace Rider
             // Standing still for a moment ends the run, so the next walk is a walk.
             stillFor = pace < 0.3f ? stillFor + dt : 0f;
             if (RunOn && stillFor > 1.5f) RunOn = false;
+            // People use no energy (user, Dec 22, 2026; B461): running never tires, and no bar is shown.
+            if (NoEnergy) { Stamina = 1f; Winded = false; Apply(); return; }
             if (running)
             {
                 // Harder the faster you go: full speed drains in runSeconds.
@@ -78,6 +80,8 @@ namespace Rider
             if (Winded && Stamina >= recoverAt) Winded = false;
             Apply();
         }
+
+        static readonly bool NoEnergy = true;
 
         void Refill(float amount) => Stamina = Mathf.Min(1f, Stamina + amount);
         /// <summary>Gives breath back (Economy.Kit: an apple or pink lemonade from Mary's Treats).</summary>
@@ -115,6 +119,7 @@ namespace Rider
             }
             GUI.color = Color.white;
 
+            if (NoEnergy) return;
             shown = Mathf.MoveTowards(shown, Stamina >= 0.999f && !RunOn ? 0f : 1f, Time.deltaTime * 2f);
             if (shown <= 0.01f && Time.time >= noteUntil) return;
             if (label == null) label = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.LowerCenter, fontStyle = FontStyle.Bold, wordWrap = false };

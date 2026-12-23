@@ -89,6 +89,10 @@ namespace Ranch
             if (back != null && seat.parent != null)
             {
                 Vector3 now = seat.parent.InverseTransformPoint(back.position);
+                // The back's resting place is read again at every halt. It used to be read once, on getting on:
+                // from a horse with its head down or mid-stride, the rider then sat above the saddle for the whole
+                // ride ("not sitting on the saddle - hovering above", user, Dec 22, 2026; B472).
+                if (horse.Speed < 0.05f && !horse.Jumping) backRest = Vector3.Lerp(backRest, now, 1f - Mathf.Exp(-dt / 0.5f));
                 Vector3 delta = now - backRest;
                 delta.x = 0f;
                 delta.y = Mathf.Clamp(delta.y, -0.4f, 2.5f);     // a jump lifts the back well over a meter

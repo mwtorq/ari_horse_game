@@ -18,6 +18,7 @@ namespace Ranch
         Transform host;
         float lookAt = 3f, endAt, bannerUntil;
         bool running, nearHost;
+        float goAt;
         int score, clean, rails, jumpsSeen;
         string banner = "";
         GUIStyle title, button;
@@ -42,6 +43,7 @@ namespace Ranch
             if (!running) return;
             if (mount == null) { Finish("You got off: the round is over."); return; }
             if (gap > LeaveReach) { Finish("You left the ring: the round is over."); return; }
+            if (Time.time < goAt) { jumpsSeen = mount.JumpsTaken; return; }
             if (mount.JumpsTaken != jumpsSeen)
             {
                 jumpsSeen = mount.JumpsTaken;
@@ -56,7 +58,8 @@ namespace Ranch
             running = true;
             score = clean = rails = 0;
             jumpsSeen = player.Mount.JumpsTaken;
-            endAt = Time.time + RoundSeconds;
+            goAt = Time.time + 3f;          // the round begins three seconds after Start
+            endAt = goAt + RoundSeconds;
             banner = "Jump as many fences as you can. Clean jumps score most.";
             bannerUntil = Time.time + 5f;
         }
@@ -70,9 +73,13 @@ namespace Ranch
             RanchStore.SetInt(key, rounds + 1);
             bool best = score > Best;
             if (best) RanchStore.SetInt("ranch_show_jump_best", score);
-            int coins = Mathf.Min(150, score);
-            if (rounds > 0) coins /= 4;
+            // Prizes by place (user, Dec 22, 2026; B462): 50 coins and 5 gems, 30 coins and 1 gem, 10 coins, then
+            // nothing. In full for the first round of a day; later rounds pay 80%, 75%, then 70% of the coins (B475) and no gems.
+            int place = score >= 90 ? 0 : score >= 60 ? 1 : score >= 30 ? 2 : 3;
+            int coins = new[] { 50, 30, 10, 0 }[place], gems = new[] { 5, 1, 0, 0 }[place];
+            if (rounds > 0) { coins = RanchChampionship.RepeatPay(coins, rounds); gems = 0; }
             string pay = score > 0 ? RanchWallet.Earn(coins, score / 2) : "";
+            if (gems > 0) pay += (pay.Length > 0 ? "  " : "") + RanchWallet.EarnGems(gems);
             string champ = RanchChampionship.Report("jump", score);
             if (champ.Length > 0) pay += (pay.Length > 0 ? "\n" : "") + champ;
             RanchStore.Flush();
@@ -101,7 +108,15 @@ namespace Ranch
             int u = Mathf.Max(13, Ranch.RanchHud.FontBase / 30);
             title.fontSize = Mathf.RoundToInt(u * 1.25f); button.fontSize = Mathf.RoundToInt(u * 1.1f);
 
-            if (running)
+            if (running && Time.time < goAt)
+            {
+                // Three, two, one.
+                int keep = title.fontSize;
+                title.fontSize = Mathf.RoundToInt(u * 4f);
+                Shadowed(new Rect(Screen.width * 0.3f, Screen.height * 0.36f, Screen.width * 0.4f, u * 5f), Mathf.Clamp(Mathf.CeilToInt(goAt - Time.time), 1, 3).ToString());
+                title.fontSize = keep;
+            }
+            else if (running)
             {
                 int left = Mathf.Max(0, Mathf.CeilToInt(endAt - Time.time));
                 Shadowed(new Rect(Screen.width * 0.2f, Screen.height * 0.2f, Screen.width * 0.6f, u * 2f),
@@ -110,7 +125,9 @@ namespace Ranch
             else if (nearHost)
             {
                 GUI.color = new Color(1f, 1f, 1f, 0.9f);
-                if (Ranch.RanchHud.Button(StartRect(), Best > 0 ? $"Start jumping round (best {Best})" : "Start jumping round", button)) Begin();
+                if (RanchQuests.HostButton("jumping host", StartRect(), Best > 0 ? $"Start jumping round (best {Best})" : "Start jumping round", button,
+                        transform.position, out string hostSaid)) Begin();
+                if (hostSaid != null) { banner = hostSaid; bannerUntil = Time.time + 6f; }
                 GUI.color = Color.white;
             }
             if (Time.time < bannerUntil)

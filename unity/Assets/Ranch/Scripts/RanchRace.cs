@@ -8,7 +8,7 @@ namespace Ranch
     /// round of the barrel pen. The world leaves markers in the scene: "RaceStart" (on the finish line, facing
     /// the way of travel), "RaceCenter", "BarrelStart" (the pen gate) and "Barrel 1" to "Barrel 3". Ride up to
     /// a start marker and a button starts the clock. Ribbons by time; the first run of a day pays in full,
-    /// later runs that day a quarter of the coins; the best time is kept per profile.
+    /// later runs that day 80%, 75%, then 70% of the coins; the best time is kept per profile.
     /// Every run starts with a countdown from 3 with the horse held at a halt; the clock starts on "Go!"
     /// (backlog B85). In the barrel pen a Tight turn button (held) swings the horse round the barrel faster
     /// than a normal turn, for the barrel round only.
@@ -74,8 +74,13 @@ namespace Ranch
             if (running == Kind.None)
             {
                 if (mount == null) return;
-                if (raceStart != null && raceCenter != null && Flat(at, raceStart.position) < 16f) offer = Kind.Race;
-                else if (barrelStart != null && barrels[0] != null && barrels[1] != null && barrels[2] != null && Flat(at, barrelStart.position) < 9f) offer = Kind.Barrels;
+                // Entered at the start itself or beside the person who runs it; Start then sets the horse on the
+                // line ("can't enter racing show", user, Dec 22, 2026; B470).
+                bool race = raceStart != null && raceCenter != null, pen = barrelStart != null && barrels[0] != null && barrels[1] != null && barrels[2] != null;
+                if (race && Flat(at, raceStart.position) < 16f) offer = Kind.Race;
+                else if (pen && Flat(at, barrelStart.position) < 9f) offer = Kind.Barrels;
+                else if (race && RanchQuests.HostInReach("racetrack host", at)) offer = Kind.Race;
+                else if (pen && RanchQuests.HostInReach("barrel racing host", at)) offer = Kind.Barrels;
                 return;
             }
             if (mount == null) { countdownEnd = -1f; Stop("You got off: the run is over."); return; }
@@ -160,6 +165,18 @@ namespace Ranch
         void Begin(Kind kind)
         {
             running = kind;
+            // The horse is set on the line, facing the way of travel (the first barrel, in the pen).
+            RanchHorse onLine = player != null ? player.Mount : null;
+            Transform line = kind == Kind.Race ? raceStart : barrelStart;
+            if (onLine != null && line != null)
+            {
+                Vector3 spot = line.position, face = line.forward;
+                if (kind == Kind.Barrels) face = (barrels[0].position + barrels[1].position + barrels[2].position) / 3f - spot;
+                face.y = 0f;
+                if (Physics.Raycast(spot + Vector3.up * 30f, Vector3.down, out RaycastHit ground, 80f, ~0, QueryTriggerInteraction.Ignore)) spot.y = ground.point.y;
+                if (Flat(onLine.transform.position, spot) > 3f || kind == Kind.Race)
+                    onLine.PlaceAt(spot + Vector3.up * 0.1f, face.sqrMagnitude > 0.01f ? Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg : onLine.transform.eulerAngles.y);
+            }
             startedAt = Time.time;
             countdownEnd = Time.time + CountdownSeconds;
             tightHeld = false;
@@ -192,15 +209,19 @@ namespace Ranch
             float blue = kind == Kind.Race ? 33f : 45f, red = kind == Kind.Race ? 39f : 56f, yellow = kind == Kind.Race ? 50f : 72f;
             int place = seconds <= blue ? 0 : seconds <= red ? 1 : seconds <= yellow ? 2 : 3;
             string ribbon = new[] { "Blue ribbon!", "Red ribbon.", "Yellow ribbon.", "No ribbon this time." }[place];
-            int coins = new[] { 80, 50, 30, 10 }[place], xp = new[] { 40, 25, 15, 5 }[place];
+            // Prizes by place (user, Dec 22, 2026; B462): 30, 20, 10 coins, then nothing; a gem for a barrel win,
+            // none for the race.
+            int coins = new[] { 30, 20, 10, 0 }[place], xp = new[] { 40, 25, 15, 5 }[place];
+            int gems = kind == Kind.Barrels && place == 0 ? 1 : 0;
             string id = Id(kind), key = "ranch_show_" + id + "_" + Day;
             int runs = RanchStore.GetInt(key, 0);
             RanchStore.SetInt(key, runs + 1);
-            if (runs > 0) coins /= 4;
+            if (runs > 0) { coins = RanchChampionship.RepeatPay(coins, runs); gems = 0; }
             float best = Best(id);
             bool isBest = best <= 0f || seconds < best;
             if (isBest) RanchStore.SetFloat("ranch_show_" + id + "_best", seconds);
             string pay = RanchWallet.Earn(coins, xp);
+            if (gems > 0) pay += "  " + RanchWallet.EarnGems(gems);
             string champ = RanchChampionship.Report(id, seconds);
             if (champ.Length > 0) pay += "\n" + champ;
             RanchStore.Flush();
@@ -276,7 +297,9 @@ namespace Ranch
                 float best = Best(Id(offer));
                 string text = (offer == Kind.Race ? "Start race lap" : "Start barrel round") + (best > 0f ? $" (best {best:0.0} s)" : "");
                 GUI.color = new Color(1f, 1f, 1f, 0.9f);
-                if (Ranch.RanchHud.Button(StartRect(), text, button)) Begin(offer);
+                if (RanchQuests.HostButton(offer == Kind.Race ? "racetrack host" : "barrel racing host", StartRect(), text, button,
+                        transform.position, out string hostSaid)) Begin(offer);
+                if (hostSaid != null) { banner = hostSaid; bannerUntil = Time.time + 6f; }
                 GUI.color = Color.white;
             }
             if (Time.time < bannerUntil)

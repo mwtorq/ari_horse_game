@@ -27,6 +27,8 @@ namespace Ranch.EditorTools
             {
                 Screenshot(scene, shot, 1920, 1080);
                 HorseShots(scene, Path.GetDirectoryName(Path.GetFullPath(shot)));
+                try { BreedShots(Path.GetDirectoryName(Path.GetFullPath(shot))); }      // every breed in every coat (B477)
+                catch (Exception e) { Debug.LogWarning("[Ranch] breed stills failed: " + e.Message); }
                 try { Creator.EditorTools.CreatorShots.Shots(Path.GetDirectoryName(Path.GetFullPath(shot))); }   // B225
                 catch (Exception e) { Debug.LogWarning("[Creator] shots failed: " + e); }
                 EditorSceneManager.OpenScene(scene, OpenSceneMode.Single);
@@ -183,6 +185,46 @@ namespace Ranch.EditorTools
             var top = new System.Text.StringBuilder();
             for (int i = 0; i < Mathf.Min(14, sized.Count); i++) top.Append($"\n[Memory]    {sized[i].size / 1048576f:0.0} MB  {sized[i].name}");
             Debug.Log($"[Memory] {kind}: {all.Length} loaded, {total / 1048576} MB{top}");
+        }
+
+        /// <summary>One side-on still of every horse breed in each of its coats ("need to see pictures of all horses",
+        /// user, Dec 22, 2026; B477): breed-(breed)-(coat).png. Uses one herd horse per breed, in the scene as
+        /// HorseShots left it open; nothing is saved.</summary>
+        static void BreedShots(string dir)
+        {
+            var cam = Camera.main;
+            if (cam == null) return;
+            Vector3 keepPos = cam.transform.position;
+            Quaternion keepRot = cam.transform.rotation;
+            float keepFov = cam.fieldOfView;
+            cam.fieldOfView = 34f;
+            var seen = new System.Collections.Generic.HashSet<string>();
+            foreach (var hb in UnityEngine.Object.FindObjectsByType<Breeds.HorseBreed>(FindObjectsSortMode.InstanceID))
+            {
+                var horse = hb.GetComponent<Ranch.RanchHorse>();
+                if (horse == null || string.IsNullOrEmpty(hb.breed) || horse.kind == "colt" || horse.kind == "filly" || !seen.Add(hb.breed)) continue;
+                // The breed's neck, head and tail carriage is set after the animation at run time: set it once here.
+                try
+                {
+                    var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+                    typeof(Breeds.HorseBreed).GetMethod("Awake", flags)?.Invoke(hb, null);
+                    typeof(Breeds.HorseBreed).GetMethod("LateUpdate", flags)?.Invoke(hb, null);
+                }
+                catch (Exception e) { Debug.LogWarning("[Ranch] breed pose failed: " + e.Message); }
+                Transform t = horse.transform;
+                int coats = horse.coatNames != null ? horse.coatNames.Length : 0;
+                for (int c = 0; c < Mathf.Max(1, coats); c++)
+                {
+                    string coat = coats > 0 ? horse.coatNames[c] : "plain";
+                    if (coats > 0) { horse.coatIndex = c; horse.ApplyCoat(); }
+                    cam.transform.position = t.position + t.right * 5.4f + Vector3.up * 1.4f + t.forward * 0.3f;
+                    cam.transform.LookAt(t.position + Vector3.up * 1.0f * t.localScale.y);
+                    string file = ("breed-" + hb.breed + "-" + coat).ToLowerInvariant().Replace(" ", "");
+                    Render(cam, Path.Combine(dir, file + ".png"), 800, 450);
+                }
+            }
+            cam.transform.SetPositionAndRotation(keepPos, keepRot);
+            cam.fieldOfView = keepFov;
         }
 
         static void HorseShots(string scenePath, string dir)
