@@ -48,6 +48,9 @@ namespace World.EditorTools
         // Material names are the contract with Tools/world/build_town_art.py.
         static readonly Dictionary<string, Spec> Specs = new Dictionary<string, Spec>
         {
+            // Shop goods (B511, Tools/world/shop_goods.py): one atlas for everything on the shelves; metal and
+            // smoothness come from goods_atlas_mask.png (set up in Mat()).
+            { "pg_goods", new Spec(Tex + "goods_atlas_diff.jpg", Tex + "goods_atlas_nor.jpg", Color.white, 1f) },
             { "t_plaster", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(1f, 0.98f, 0.94f)) },
             { "t_plaster_ochre", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.95f, 0.80f, 0.55f)) },
             { "t_plaster_rose", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.93f, 0.74f, 0.66f)) },
@@ -339,6 +342,17 @@ namespace World.EditorTools
             }
             m.SetFloat("_Smoothness", s.smooth);
             m.SetFloat("_Metallic", s.metal);
+            if (key == "pg_goods")
+            {
+                var mask = AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "goods_atlas_mask.png");
+                if (mask != null)
+                {
+                    m.SetTexture("_MetallicGlossMap", mask);         // R metal, A smoothness (linear)
+                    m.SetFloat("_SmoothnessTextureChannel", 0f);
+                    m.EnableKeyword("_METALLICSPECGLOSSMAP");
+                }
+                else Debug.LogWarning("[World] goods mask missing: " + Tex + "goods_atlas_mask.png");
+            }
             if (key == "m_kelp" || key == "t_dunegrass")
             {
                 m.SetFloat("_Cull", 0f);                     // blades are single sheets, seen from both sides
@@ -396,6 +410,16 @@ namespace World.EditorTools
                         r.sharedMaterials = shared;
                     }
                     PrefabUtility.UnpackPrefabInstance(inst, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+                    // Shop goods (B511): culled once the shop is small on screen, so far shops cost no draw time.
+                    foreach (var gr in inst.GetComponentsInChildren<MeshRenderer>(true))
+                    {
+                        if (!gr.name.EndsWith("_Goods")) continue;
+                        gr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                        var lg = gr.gameObject.AddComponent<LODGroup>();
+                        lg.fadeMode = LODFadeMode.None;
+                        lg.SetLODs(new[] { new LOD(0.04f, new Renderer[] { gr }) });
+                        lg.RecalculateBounds();
+                    }
                     if (model == "Windmill")
                     {
                         var sails = inst.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Sails");
@@ -516,7 +540,7 @@ namespace World.EditorTools
             {
                 // Enterable building: wall, floor, counter and shelf boxes written by build_town_art.py, in the
                 // model's own space. A warm lamp inside so the room is not a dark hole.
-                var first = inst.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.sharedMesh != null);
+                var first = inst.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(f => f.sharedMesh != null && !f.name.EndsWith("_Goods"));
                 if (first == null || !ModelBoxes.TryGetValue(model, out var b))
                 {
                     Debug.LogWarning("[World] no collider boxes for '" + model + "'; left without colliders");

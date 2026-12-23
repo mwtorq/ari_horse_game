@@ -35,6 +35,12 @@ namespace World.EditorTools
                 ti.sRGBTexture = false;
                 ti.wrapMode = TextureWrapMode.Repeat;
             }
+            if (file.EndsWith("_mask"))
+            {
+                // Packed metal (R) and smoothness (A) for URP Lit, e.g. the shop goods atlas (B511): linear data.
+                ti.sRGBTexture = false;
+                ti.alphaSource = TextureImporterAlphaSource.FromInput;
+            }
             if (file == "town_sign_diff")
             {
                 // Lettering read at a slant from the road: sharper filtering and the better compressor (B291).

@@ -1,0 +1,1708 @@
+"""Realistic shop goods (B511): what each shop sells, on its shelves, walls, tables and counter.
+
+Imported by build_town_art.py (run inside Blender's Python). Goods are CC0 Poly Haven models (decimated) plus
+goods drawn here (saddles from the paint horse, bridles, garments, hats, books, labeled sacks, jars and tins).
+Every good shares ONE material, "pg_goods", over one 2048 texture atlas (color, normal and a metal/smoothness
+mask), so a shop's goods add one draw call and about 5 MB of textures in all.
+
+Shop room coordinates come from build_town_art.house(): room centered on 0, door wall at -y, back wall at +y,
+floor at FLOOR, counter across y = 2.3.
+"""
+import bpy, bmesh, json, math, os, random
+from mathutils import Vector, Matrix
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps
+
+FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+SERIF = "/usr/share/fonts/truetype/crosextra/Caladea-Bold.ttf"
+A, G = 2048, 12                       # atlas size and cells per side
+CELL = A // G                         # px per cell
+MAT = "pg_goods"
+STATS = {}
+# Triangle budget (iPad 9th gen, 3 GB, B233): Poly Haven goods get this share of their listed budget, turned shapes
+# drawn here this share of their sides, so a shop's goods stay near 20-30k triangles.
+TRI_SCALE, SIDE_SCALE = 0.35, 0.5
+
+# key: (Poly Haven id, triangle budget, metal, smoothness)
+ASSETS = {
+    "apple": ("food_apple_01", 90, 0, 0.5), "lemon": ("lemon", 70, 0, 0.5), "lime": ("food_lime_01", 60, 0, 0.5),
+    "pear": ("food_pears_asian_01", 110, 0, 0.45), "bananas": ("bananas", 320, 0, 0.35), "yam": ("sweet_potato", 60, 0, 0.2),
+    "croissant": ("croissant", 120, 0, 0.35), "buns": ("hamburger_buns", 320, 0, 0.3), "cake": ("carrot_cake", 420, 0, 0.3),
+    "cheese": ("CheeseBox_01", 100, 0, 0.2), "cans": ("russian_food_cans_01", 120, 0.6, 0.5), "cartons": ("long_life_food", 300, 0, 0.3),
+    "gallon": ("plastic_bottle_gallon", 240, 0, 0.55), "jug": ("jug_01", 260, 0, 0.6), "plate": ("carved_wooden_plate", 90, 0, 0.3),
+    "bowl": ("wooden_bowl_02", 120, 0, 0.3), "bowl_big": ("wooden_bowl_01", 200, 0, 0.3), "enamel": ("pot_enamel_01", 300, 0, 0.55),
+    "crock": ("ceramic_pot", 300, 0, 0.45), "basket": ("wicker_basket_02", 380, 0, 0.15), "bucket": ("wooden_bucket_02", 300, 0, 0.2),
+    "crate": ("wooden_crate_02", 200, 0, 0.15), "tray": ("seeding_tray_01", 250, 0, 0.3), "clay_pot": ("planter_pot_clay", 150, 0, 0.2),
+    "plant": ("potted_plant_04", 520, 0, 0.3), "compost": ("compost_bag_02", 300, 0, 0.35), "can_water": ("watering_can_metal_01", 400, 0.8, 0.45),
+    "gloves": ("garden_gloves_01", 240, 0, 0.15), "spade": ("rusted_spade_01", 300, 0.5, 0.35), "sprinkler": ("garden_sprinkler_01", 300, 0.3, 0.5),
+    "planter": ("planter_box_01", 400, 0, 0.2), "jerry": ("plastic_jerrycan", 300, 0, 0.45), "jerry_metal": ("metal_jerrycan_green", 300, 0.6, 0.45),
+    "cleaner": ("leather_cleaner_can", 120, 0.7, 0.5), "toolbox": ("metal_toolbox", 400, 0.7, 0.45), "hatchet": ("hatchet", 150, 0.5, 0.4),
+    "saw": ("handsaw_wood", 150, 0.6, 0.45), "hammer": ("cross_pein_hammer", 120, 0.5, 0.4), "sledge": ("sledgehammer_01", 150, 0.5, 0.35),
+    "crowbar": ("crowbar_01", 100, 0.8, 0.4), "oil_tin": ("oil_tin", 150, 0.7, 0.45), "oil_can": ("small_oil_can_01", 260, 0.8, 0.5),
+    "tape": ("measuring_tape_01", 120, 0.2, 0.5), "mallet": ("wooden_hammer_01", 120, 0, 0.25), "lamp": ("vintage_oil_lamp", 420, 0.7, 0.6),
+    "bucket_hat": ("fishermans_hat", 300, 0, 0.1), "boots_rubber": ("rubber_boots", 640, 0, 0.45), "horse_bust": ("horse_head", 800, 0, 0.45),
+    "statue": ("horse_statue_01", 800, 0.9, 0.6), "frame": ("fancy_picture_frame_01", 60, 0.4, 0.5), "photo": ("standing_picture_frame_01", 80, 0.2, 0.5),
+    "clock": ("wall_clock", 200, 0.2, 0.5), "binder": ("binder_notebook", 200, 0, 0.3), "medbox": ("medical_box", 200, 0, 0.45),
+    "medtape": ("medical_tape", 60, 0, 0.3), "bleach": ("bleach_bottle", 200, 0, 0.5), "spray": ("multi_cleaner_bottle", 250, 0, 0.55),
+    "watch": ("pocket_watch", 220, 0.9, 0.75), "brass_a": ("brass_vase_03", 200, 0.9, 0.65), "brass_b": ("brass_vase_04", 200, 0.9, 0.65),
+    "vase": ("ceramic_vase_01", 300, 0, 0.7), "vase_old": ("antique_ceramic_vase_01", 300, 0, 0.65),
+}
+
+
+# ====================================================================== textures drawn here
+def _font(size, serif=False):
+    return ImageFont.truetype(SERIF if serif else FONT, size)
+
+
+def _noise(size, base, amp, seed, blur=0.6):
+    rnd = random.Random(seed)
+    im = Image.new("RGB", (size, size), base)
+    px = im.load()
+    for y in range(size):
+        for x in range(size):
+            d = rnd.randint(-amp, amp)
+            r, g, b = base
+            px[x, y] = (max(0, min(255, r + d)), max(0, min(255, g + d)), max(0, min(255, b + d)))
+    return im.filter(ImageFilter.GaussianBlur(blur))
+
+
+def _plaid(c1, c2, c3, seed):
+    S = 256
+    im = _noise(S, c1, 10, seed)
+    d = ImageDraw.Draw(im, "RGBA")
+    for k in range(0, S, 64):
+        d.rectangle([k + 10, 0, k + 34, S], fill=c2 + (150,))
+        d.rectangle([0, k + 10, S, k + 34], fill=c2 + (150,))
+        d.rectangle([k + 48, 0, k + 51, S], fill=c3 + (200,))
+        d.rectangle([0, k + 48, S, k + 51], fill=c3 + (200,))
+    return im
+
+
+def _twill(base, seed):
+    S = 256
+    im = _noise(S, base, 14, seed, 0.4)
+    d = ImageDraw.Draw(im, "RGBA")
+    for k in range(-S, S, 5):
+        d.line([(k, S), (k + S, 0)], fill=(255, 255, 255, 26), width=1)
+    return im
+
+
+def _rib(base, seed):
+    S = 256
+    im = _noise(S, base, 8, seed)
+    d = ImageDraw.Draw(im, "RGBA")
+    for k in range(0, S, 8):
+        d.rectangle([k, 0, k + 2, S], fill=(0, 0, 0, 30))
+    return im
+
+
+def _columns(items, draw):
+    """A cell split into len(items) vertical strips, each drawn by draw(d, box, item)."""
+    S = 512
+    im = Image.new("RGB", (S, S), (200, 200, 200))
+    d = ImageDraw.Draw(im)
+    w = S / len(items)
+    for i, it in enumerate(items):
+        draw(d, (int(i * w), 0, int((i + 1) * w), S), it)
+    return im
+
+
+def _label_strip(d, box, it):
+    """Jar or tin: lid on top, a printed label in the middle, contents below."""
+    x0, y0, x1, y1 = box
+    name, label_col, contents = it
+    d.rectangle([x0, y0, x1, y0 + 70], fill=(150, 150, 150))
+    d.rectangle([x0, y0 + 70, x1, y1], fill=contents)
+    d.rectangle([x0, y0 + 170, x1, y0 + 380], fill=label_col)
+    d.rectangle([x0 + 6, y0 + 180, x1 - 6, y0 + 370], outline=(250, 245, 230), width=4)
+    f = _font(30)
+    words = name.split()
+    for k, wd in enumerate(words):
+        tw = d.textlength(wd, font=f)
+        d.text(((x0 + x1 - tw) / 2, y0 + 240 + k * 40 - 20 * (len(words) - 1)), wd, font=f, fill=(250, 245, 230))
+
+
+# Painted trade boards over the back shelves (B511: the walls say what the shop sells). Six boards per atlas block.
+TRADE_SIGNS = {
+    "garden": ("SEEDS  ·  PLANTS  ·  TOOLS", (40, 80, 45)), "feed": ("FEED  ·  HAY  ·  GRAIN", (110, 35, 30)),
+    "treats": ("HORSE TREATS & FEED", (120, 40, 60)), "tack": ("SADDLES  ·  BRIDLES  ·  TACK", (70, 40, 25)),
+    "clothing": ("WESTERN WEAR  ·  BOOTS", (35, 55, 95)), "equipment": ("HARDWARE  ·  RANCH TOOLS", (45, 45, 50)),
+    "farrier": ("HORSESHOES  ·  FARRIER", (60, 50, 45)), "general": ("GENERAL MERCHANDISE", (95, 30, 30)),
+    "sales": ("HORSES BOUGHT & SOLD", (40, 70, 50)), "breeding": ("STUD SERVICE  ·  FOALS", (70, 45, 30)),
+    "vet": ("VETERINARY CARE", (30, 85, 110)), "bakery": ("FRESH BAKED DAILY", (130, 70, 30)),
+    "cafe": ("COFFEE  ·  CAKES  ·  LUNCH", (75, 45, 35)), "diner": ("HOT MEALS  ·  OPEN LATE", (140, 30, 30)),
+    "grocery": ("GROCERIES  ·  FRESH PRODUCE", (45, 95, 45)), "jewelry": ("FINE JEWELRY  ·  WATCHES", (25, 25, 45)),
+    "books": ("BOOKS  ·  MAPS  ·  PAPERS", (60, 35, 70)), "gifts": ("GIFTS & KEEPSAKES", (110, 60, 90)),
+}
+SIGN_ORDER = sorted(TRADE_SIGNS)
+
+
+def _trade_boards(names):
+    """Six painted boards stacked in one square image (each 1024 x 170)."""
+    S, H = 1024, 170
+    im = Image.new("RGB", (S, S), (60, 45, 30))
+    d = ImageDraw.Draw(im)
+    for k, nm in enumerate(names):
+        text, col = TRADE_SIGNS[nm]
+        y0 = k * H
+        d.rectangle([0, y0, S, y0 + H], fill=col)
+        d.rectangle([10, y0 + 10, S - 10, y0 + H - 10], outline=(225, 205, 150), width=5)
+        size = 92
+        f = _font(size, serif=True)
+        while d.textlength(text, font=f) > S - 80 and size > 40:
+            size -= 4
+            f = _font(size, serif=True)
+        tw = d.textlength(text, font=f)
+        d.text(((S - tw) / 2, y0 + (H - size) / 2 - 8), text, font=f, fill=(240, 228, 195))
+    return im.filter(ImageFilter.GaussianBlur(0.5))
+
+
+def _sack(text, sub, ink, hessian, seed):
+    im = hessian.copy().resize((512, 512))
+    d = ImageDraw.Draw(im, "RGBA")
+    d.rectangle([60, 150, 452, 380], fill=(240, 232, 210, 200))
+    d.rectangle([70, 160, 442, 370], outline=ink + (255,), width=6)
+    f = _font(64 if len(text) < 8 else 48)
+    tw = d.textlength(text, font=f)
+    d.text(((512 - tw) / 2, 200), text, font=f, fill=ink + (255,))
+    f2 = _font(30)
+    tw = d.textlength(sub, font=f2)
+    d.text(((512 - tw) / 2, 300), sub, font=f2, fill=ink + (230,))
+    return im
+
+
+def _books(seed):
+    rnd = random.Random(seed)
+    cloth = [(120, 30, 30), (30, 50, 90), (40, 80, 50), (90, 60, 30), (20, 20, 25), (130, 100, 40), (70, 30, 70), (160, 140, 110)]
+    def draw(d, box, c):
+        x0, y0, x1, y1 = box
+        d.rectangle(box, fill=c)
+        g = (200, 170, 80)
+        for yy in (40, 60, 440, 460):
+            d.rectangle([x0 + 4, y0 + yy, x1 - 4, y0 + yy + 6], fill=g)
+        for k in range(3):
+            yy = 150 + k * 40 + rnd.randint(0, 20)
+            d.rectangle([x0 + 14, yy, x1 - 14, yy + 14], fill=g)
+    return _columns(cloth, draw)
+
+
+def _seed_packets():
+    veg = [("CARROT", (230, 120, 30)), ("TOMATO", (200, 40, 30)), ("BEANS", (70, 140, 50)), ("SQUASH", (220, 170, 40)),
+           ("LETTUCE", (120, 180, 60)), ("RADISH", (200, 60, 90)), ("PEAS", (90, 160, 70)), ("CORN", (230, 200, 60))]
+    S = 512
+    im = Image.new("RGB", (S, S), (240, 235, 220))
+    d = ImageDraw.Draw(im)
+    f = _font(26)
+    for i, (n, c) in enumerate(veg):
+        x0, y0 = (i % 4) * 128, (i // 4) * 256
+        d.rectangle([x0 + 4, y0 + 4, x0 + 124, y0 + 252], fill=(245, 240, 225), outline=(120, 100, 80), width=2)
+        d.ellipse([x0 + 24, y0 + 40, x0 + 104, y0 + 150], fill=c)
+        d.rectangle([x0 + 60, y0 + 18, x0 + 68, y0 + 48], fill=(60, 120, 40))
+        tw = d.textlength(n, font=f)
+        d.text((x0 + 64 - tw / 2, y0 + 180), n, font=f, fill=(60, 40, 20))
+    return im
+
+
+def _boxes_grocery():
+    items = [("OATS", (200, 160, 70)), ("FLOUR", (235, 230, 215)), ("SUGAR", (60, 110, 170)), ("CRACKERS", (190, 50, 40))]
+    def draw(d, box, it):
+        x0, y0, x1, y1 = box
+        n, c = it
+        d.rectangle(box, fill=c)
+        d.ellipse([x0 + 20, y0 + 230, x1 - 20, y0 + 400], fill=(250, 245, 230))
+        f = _font(26 if len(n) > 6 else 34)
+        tw = d.textlength(n, font=f)
+        d.text(((x0 + x1 - tw) / 2, y0 + 120), n, font=f, fill=(250, 245, 230) if sum(c) < 500 else (60, 40, 20))
+    return _columns(items, draw)
+
+
+def _rosettes():
+    cols = [(30, 60, 160), (190, 30, 30), (240, 240, 240), (230, 190, 40)]
+    S = 512
+    im = Image.new("RGB", (S, S), (200, 200, 200))
+    d = ImageDraw.Draw(im)
+    for i, c in enumerate(cols):
+        x0 = i * 128
+        d.rectangle([x0, 0, x0 + 128, S], fill=c)
+        for k in range(0, S, 12):
+            d.line([(x0, k), (x0 + 128, k + 6)], fill=tuple(max(0, v - 40) for v in c), width=3)
+        d.ellipse([x0 + 34, 200, x0 + 94, 260], fill=(240, 200, 60))
+    return im
+
+
+def _flat(c, seed=0, amp=6):
+    return _noise(128, c, amp, seed)
+
+
+def _height_normal(im, strength=2.0):
+    """A normal map from an image's brightness (for the textures drawn here)."""
+    g = ImageOps.grayscale(im).filter(ImageFilter.GaussianBlur(1))
+    w, h = g.size
+    p = g.load()
+    out = Image.new("RGB", (w, h))
+    o = out.load()
+    for y in range(h):
+        for x in range(w):
+            dx = (p[(x + 1) % w, y] - p[(x - 1) % w, y]) / 255.0 * strength
+            dy = (p[x, (y + 1) % h] - p[x, (y - 1) % h]) / 255.0 * strength
+            n = Vector((-dx, dy, 1.0)).normalized()
+            o[x, y] = (int((n.x * 0.5 + 0.5) * 255), int((n.y * 0.5 + 0.5) * 255), int((n.z * 0.5 + 0.5) * 255))
+    return out
+
+
+# ====================================================================== the atlas
+class Atlas:
+    def __init__(self):
+        self.diff = Image.new("RGB", (A, A), (128, 128, 128))
+        self.nor = Image.new("RGB", (A, A), (128, 128, 255))
+        self.mask = Image.new("RGBA", (A, A), (0, 0, 0, 60))
+        self.cells, self.n = {}, 0
+        self.used = set()
+
+    def add(self, key, diff, nor=None, metal=0.0, smooth=0.25, span=1, bump=0.0):
+        # find a free span x span block
+        i = 0
+        while True:
+            cx, cy = i % G, i // G
+            assert cy + span <= G, "goods atlas is full at " + key
+            block = {(cx + a, cy + b) for a in range(span) for b in range(span)}
+            if cx + span <= G and cy + span <= G and not (block & self.used):
+                break
+            i += 1
+        self.used |= block
+        px, py, sz = cx * CELL, cy * CELL, CELL * span
+        d = diff.convert("RGB").resize((sz, sz), Image.LANCZOS)
+        self.diff.paste(d, (px, py))
+        if nor is None and bump > 0:
+            nor = _height_normal(d.resize((min(sz, 256), min(sz, 256))), bump)
+        if nor is not None:
+            self.nor.paste(nor.convert("RGB").resize((sz, sz), Image.LANCZOS), (px, py))
+        self.mask.paste((int(metal * 255), 0, 0, int(smooth * 255)), (px, py, px + sz, py + sz))
+        pad = 2.0
+        self.cells[key] = ((px + pad) / A, 1.0 - (py + sz - pad) / A, (sz - 2 * pad) / A)
+
+    def uv(self, key, u, v, sub=None):
+        u0, v0, s = self.cells[key]
+        u, v = min(1.0, max(0.0, u)), min(1.0, max(0.0, v))
+        if sub:
+            a, b, c, d = sub
+            u, v = a + (c - a) * u, b + (d - b) * v
+        return (u0 + u * s, v0 + v * s)
+
+    def save(self, tex_dir):
+        self.diff.save(os.path.join(tex_dir, "goods_atlas_diff.jpg"), quality=90)
+        self.nor.save(os.path.join(tex_dir, "goods_atlas_nor.jpg"), quality=92)
+        self.mask.save(os.path.join(tex_dir, "goods_atlas_mask.png"))
+
+
+# ====================================================================== the goods library
+class Library:
+    def __init__(self, src, ranch_art, tex_dir):
+        self.atlas = Atlas()
+        self.meshes, self.dims = {}, {}
+        self.src, self.ranch_art = src, ranch_art
+        rtex = os.path.join(ranch_art, "Textures")
+        def rimg(n):
+            return Image.open(os.path.join(rtex, n))
+        at = self.atlas
+        hessian = rimg("br_hessian_diff.jpg")
+        # cloth, leather, metal and other surfaces for the goods drawn here
+        at.add("plaid_red", _plaid((150, 30, 30), (40, 20, 20), (230, 220, 200), 1), bump=1.0, smooth=0.08)
+        at.add("plaid_blue", _plaid((40, 70, 130), (20, 30, 50), (220, 210, 180), 2), bump=1.0, smooth=0.08)
+        at.add("plaid_green", _plaid((50, 90, 50), (20, 35, 25), (200, 60, 40), 3), bump=1.0, smooth=0.08)
+        at.add("denim", _twill((60, 85, 130), 4), bump=1.5, smooth=0.08)
+        at.add("knit_cream", _rib((225, 215, 190), 5), bump=2.0, smooth=0.05)
+        at.add("knit_gray", _rib((120, 120, 125), 6), bump=2.0, smooth=0.05)
+        at.add("canvas_tan", _twill((170, 140, 95), 7), bump=1.2, smooth=0.08)
+        at.add("felt_brown", _noise(128, (110, 75, 45), 8, 8), smooth=0.1)
+        at.add("felt_black", _noise(128, (35, 32, 30), 6, 9), smooth=0.12)
+        at.add("felt_white", _noise(128, (225, 218, 200), 6, 10), smooth=0.1)
+        at.add("leather", rimg("br_leather_diff.jpg"), rimg("br_leather_nor.jpg"), smooth=0.4)
+        at.add("leather_black", ImageOps.colorize(ImageOps.grayscale(rimg("br_leather_diff.jpg")), (8, 8, 8), (90, 85, 80)),
+               rimg("br_leather_nor.jpg"), smooth=0.45)
+        at.add("wool_red", rimg("br_wool_red_diff.jpg"), rimg("br_wool_red_nor.jpg"), smooth=0.05)
+        at.add("wool_navy", rimg("br_wool_navy_diff.jpg"), rimg("br_wool_navy_nor.jpg"), smooth=0.05)
+        at.add("hay", rimg("hay_diff.jpg"), bump=2.0, smooth=0.05)
+        at.add("hessian", hessian, rimg("br_hessian_nor.jpg"), smooth=0.05)
+        at.add("sack_oats", _sack("OATS", "WHOLE ROLLED", (40, 70, 40), hessian, 1), rimg("br_hessian_nor.jpg"), smooth=0.05)
+        at.add("sack_sweet", _sack("SWEET FEED", "MOLASSES MIX", (120, 30, 25), hessian, 2), rimg("br_hessian_nor.jpg"), smooth=0.05)
+        at.add("sack_pellet", _sack("PELLETS", "COMPLETE FEED", (30, 50, 110), hessian, 3), rimg("br_hessian_nor.jpg"), smooth=0.05)
+        at.add("sack_bran", _sack("BRAN", "WHEAT MASH", (100, 70, 30), hessian, 4), rimg("br_hessian_nor.jpg"), smooth=0.05)
+        at.add("sack_seed", _sack("GRASS SEED", "PASTURE MIX", (50, 100, 40), hessian, 5), rimg("br_hessian_nor.jpg"), smooth=0.05)
+        at.add("sack_flour", _sack("FLOUR", "STONE GROUND", (60, 60, 60), _noise(256, (232, 226, 210), 8, 11), 6), smooth=0.05)
+        at.add("jars_treat", _columns([("APPLE BITS", (170, 40, 30), (200, 90, 60)), ("PEPPER MINTS", (40, 120, 60), (240, 240, 240)),
+                                       ("OAT COOKIES", (140, 90, 40), (190, 150, 90)), ("SUGAR CUBES", (60, 90, 160), (245, 245, 245))],
+                                      _label_strip), smooth=0.6)
+        at.add("jars_food", _columns([("HONEY", (190, 140, 30), (210, 150, 40)), ("JAM", (130, 30, 60), (150, 30, 50)),
+                                      ("PICKLES", (70, 110, 40), (110, 140, 60)), ("PEACHES", (210, 120, 50), (240, 160, 80))],
+                                     _label_strip), smooth=0.6)
+        at.add("tins_care", _columns([("HOOF OIL", (30, 30, 30), (60, 60, 60)), ("FLY SPRAY", (200, 160, 30), (230, 230, 230)),
+                                      ("SHAMPOO", (40, 120, 170), (230, 230, 230)), ("LINIMENT", (150, 40, 40), (230, 230, 230))],
+                                     _label_strip), smooth=0.5, metal=0.3)
+        at.add("tins_vet", _columns([("ELECTRO LYTES", (40, 110, 170), (240, 240, 240)), ("CALM TEA", (90, 130, 70), (240, 240, 240)),
+                                     ("TONIC", (130, 40, 120), (240, 240, 240)), ("WORMER", (180, 60, 30), (240, 240, 240))],
+                                    _label_strip), smooth=0.5)
+        at.add("books", _books(12), bump=0.8, smooth=0.25)
+        at.add("seeds", _seed_packets(), smooth=0.2)
+        at.add("grocery", _boxes_grocery(), smooth=0.2)
+        at.add("rosette", _rosettes(), smooth=0.3)
+        at.add("lick", _noise(128, (175, 120, 90), 18, 13), bump=1.5, smooth=0.1)
+        at.add("carrot", _noise(128, (225, 115, 30), 14, 14), bump=1.0, smooth=0.3)
+        at.add("leafy", _noise(128, (70, 120, 40), 22, 15), smooth=0.3)
+        at.add("bread", _noise(128, (175, 110, 50), 16, 16), bump=1.0, smooth=0.25)
+        at.add("iron", _noise(128, (58, 58, 60), 14, 17), metal=0.9, smooth=0.35)
+        at.add("steel", _noise(128, (175, 178, 182), 6, 18), metal=1.0, smooth=0.6)
+        at.add("gold", _noise(128, (215, 170, 70), 6, 19), metal=1.0, smooth=0.8)
+        at.add("silver", _noise(128, (210, 210, 215), 4, 20), metal=1.0, smooth=0.85)
+        at.add("gem", _columns([(c,) for c in ((180, 20, 40), (30, 60, 190), (30, 150, 80), (240, 240, 250))],
+                               lambda d, b, it: d.rectangle(b, fill=it[0])), smooth=0.95)
+        at.add("velvet", _noise(128, (40, 30, 60), 6, 21), smooth=0.15)
+        at.add("brush_wood", _noise(128, (150, 105, 60), 10, 22), smooth=0.4)
+        at.add("bristle", _rib((60, 50, 40), 23), smooth=0.1)
+        at.add("paint_red", _flat((170, 35, 30)), smooth=0.5)
+        at.add("paint_white", _flat((235, 232, 225)), smooth=0.5)
+        at.add("plastic_blue", _flat((40, 90, 170)), smooth=0.55)
+        at.add("ceramic_white", _flat((240, 238, 232), amp=3), smooth=0.8)
+        at.add("rack_wood", Image.open(os.path.join(tex_dir, "town_wood_diff.jpg")), Image.open(os.path.join(tex_dir, "town_wood_nor.jpg")),
+               smooth=0.2)
+        at.add("tack", rimg("horse_tack_diff.jpg"), rimg("horse_tack_nor.jpg"), smooth=0.4, span=2)
+        for b in range(0, len(SIGN_ORDER), 6):
+            at.add("trade%d" % (b // 6), _trade_boards(SIGN_ORDER[b:b + 6]), smooth=0.35, span=2)
+        for key, (pid, tris, metal, smooth) in ASSETS.items():
+            self._load(key, pid, tris, metal, smooth)
+        self._saddle(os.path.join(ranch_art, "Models", "PaintHorse.fbx"))
+
+    def _keep(self, key, ob):
+        me = ob.data
+        me.name = "PG_" + key
+        me.use_fake_user = True
+        if me.uv_layers:
+            me.uv_layers[0].name = "UVMap"
+        vs = [v.co for v in me.vertices]
+        lo = Vector([min(v[i] for v in vs) for i in range(3)])
+        hi = Vector([max(v[i] for v in vs) for i in range(3)])
+        off = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
+        for v in me.vertices:
+            v.co -= off
+        self.meshes[key] = me
+        self.dims[key] = hi - lo
+        bpy.data.objects.remove(ob, do_unlink=True)
+
+    def _load(self, key, pid, tris, metal, smooth):
+        before = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=os.path.join(self.src, pid, pid + ".gltf"))
+        new = [o for o in bpy.data.objects if o not in before]
+        meshes = [o for o in new if o.type == 'MESH']
+        for o in new:
+            if o.type != 'MESH':
+                bpy.data.objects.remove(o, do_unlink=True)
+        for o in bpy.context.selected_objects:
+            o.select_set(False)
+        for o in meshes:
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = meshes[0]
+        if len(meshes) > 1:
+            bpy.ops.object.join()
+        ob = bpy.context.view_layer.objects.active
+        bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+        me = ob.data
+        # one atlas cell per material of the asset
+        cells = []
+        for k, mt in enumerate(me.materials):
+            diff = nor = None
+            if mt and mt.node_tree:
+                for n in mt.node_tree.nodes:
+                    if n.type == 'TEX_IMAGE' and n.image:
+                        p = bpy.path.abspath(n.image.filepath_raw or n.image.filepath)
+                        if not os.path.isabs(p):
+                            p = os.path.join(self.src, pid, p)
+                        b = os.path.basename(p)
+                        if "_diff" in b:
+                            diff = p
+                        elif "_nor" in b:
+                            nor = p
+            ck = f"{key}:{k}"
+            self.atlas.add(ck, Image.open(diff) if diff else _flat((180, 180, 180)), Image.open(nor) if nor else None, metal, smooth)
+            cells.append(ck)
+        n = sum(len(p.vertices) - 2 for p in me.polygons)
+        if me.shape_keys:
+            ob.shape_key_clear()                  # some scans ship a basis shape key, which blocks the decimate
+        tris = max(24, int(tris * TRI_SCALE))
+        def tri_count(m_):
+            return sum(len(p.vertices) - 2 for p in m_.polygons)
+        if n > tris:
+            keep = me.copy()
+            d = ob.modifiers.new("dec", 'DECIMATE')
+            d.ratio = tris / n
+            bpy.ops.object.modifier_apply(modifier="dec")
+            if tri_count(ob.data) > 2 * tris:
+                # glTF splits vertices at UV seams, which can stop the collapse short (the vase kept 560 tris):
+                # weld them and try again from the original; keep whichever came out smaller
+                first = ob.data
+                ob.data = keep
+                bm = bmesh.new()
+                bm.from_mesh(keep)
+                bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+                bm.to_mesh(keep)
+                bm.free()
+                d = ob.modifiers.new("dec", 'DECIMATE')
+                d.ratio = tris / max(1, tri_count(keep))
+                bpy.ops.object.modifier_apply(modifier="dec")
+                if tri_count(ob.data) > tri_count(first):
+                    welded, ob.data = ob.data, first
+                    bpy.data.meshes.remove(welded)
+                else:
+                    bpy.data.meshes.remove(first)
+            else:
+                bpy.data.meshes.remove(keep)
+        me = ob.data
+        uvl = me.uv_layers.active.data if me.uv_layers else None
+        for p in me.polygons:
+            ck = cells[min(p.material_index, len(cells) - 1)]
+            for li in p.loop_indices:
+                u, v = uvl[li].uv if uvl else (0.5, 0.5)
+                uvl[li].uv = self.atlas.uv(ck, u, v)
+            p.use_smooth = True
+            p.material_index = 0
+        me.materials.clear()
+        me.materials.append(bpy.data.materials.get(MAT) or bpy.data.materials.new(MAT))
+        print("GOODS asset", key, pid, "tris", sum(len(p.vertices) - 2 for p in me.polygons), "cells", len(cells))
+        self._keep(key, ob)
+
+    def _saddle(self, path):
+        """The paint horse's Western saddle (CC BY, see THIRD_PARTY_NOTICES), girth cut away, seat base at 0,
+        pommel toward +x."""
+        before = set(bpy.data.objects)
+        bpy.ops.import_scene.fbx(filepath=path)
+        new = [o for o in bpy.data.objects if o not in before]
+        sad = None
+        for o in new:
+            if o.type == 'MESH' and [m.name for m in o.data.materials] == ["horse_tack"]:
+                if sad is None or len(o.data.vertices) > len(sad.data.vertices):
+                    sad = o
+        sad.parent = None
+        sad.modifiers.clear()
+        if sad.data.shape_keys:
+            sad.shape_key_clear()
+        mw = sad.matrix_world.copy()
+        for o in new:
+            if o is not sad:
+                bpy.data.objects.remove(o, do_unlink=True)
+        sad.matrix_world = mw
+        for o in bpy.context.selected_objects:
+            o.select_set(False)
+        sad.select_set(True)
+        bpy.context.view_layer.objects.active = sad
+        bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+        while len(sad.data.uv_layers) > 1:
+            sad.data.uv_layers.remove(sad.data.uv_layers[-1])
+        hi_z = max(v.co.z for v in sad.data.vertices)
+        bm = bmesh.new()
+        bm.from_mesh(sad.data)
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < hi_z - 0.62], context='VERTS')
+        bm.to_mesh(sad.data)
+        bm.free()
+        n = sum(len(p.vertices) - 2 for p in sad.data.polygons)
+        if n > 700:
+            d = sad.modifiers.new("dec", 'DECIMATE')
+            d.ratio = 700 / n
+            bpy.ops.object.modifier_apply(modifier="dec")
+        me = sad.data
+        vs = [v.co for v in me.vertices]
+        cx = sum(v.x for v in vs) / len(vs)
+        cy = sum(v.y for v in vs) / len(vs)
+        mid = [v for v in vs if abs(v.x - cx) < 0.05 and abs(v.y - cy) < 0.12]
+        seat = min(v.z for v in mid) if mid else min(v.z for v in vs)
+        R = Matrix.Rotation(math.pi / 2, 3, 'Z')
+        for v in me.vertices:
+            v.co = R @ (v.co - Vector((cx, cy, seat)))
+        uvl = me.uv_layers.active.data
+        for p in me.polygons:
+            for li in p.loop_indices:
+                u, v = uvl[li].uv
+                uvl[li].uv = self.atlas.uv("tack", u % 1.0 if u != 1.0 else 1.0, v % 1.0 if v != 1.0 else 1.0)
+            p.use_smooth = True
+            p.material_index = 0
+        me.materials.clear()
+        me.materials.append(bpy.data.materials.get(MAT) or bpy.data.materials.new(MAT))
+        lo_z = min(v.co.z for v in me.vertices)
+        self.saddle_drop = -lo_z                      # how far the skirts hang below the seat base
+        me.name = "PG_saddle"
+        me.use_fake_user = True
+        if me.uv_layers:
+            me.uv_layers[0].name = "UVMap"
+        vs = [v.co for v in me.vertices]
+        self.dims["saddle"] = Vector([max(v[i] for v in vs) - min(v[i] for v in vs) for i in range(3)])
+        self.meshes["saddle"] = me
+        print("GOODS saddle tris", sum(len(p.vertices) - 2 for p in me.polygons), "size", tuple(round(x, 2) for x in self.dims["saddle"]))
+        bpy.data.objects.remove(sad, do_unlink=True)
+
+
+# ====================================================================== one shop's goods
+class Goods:
+    """Goods of one shop, gathered into one bmesh with the shared material."""
+
+    def __init__(self, lib, seed):
+        self.lib, self.at = lib, lib.atlas
+        self.bm = bmesh.new()
+        self.uv = self.bm.loops.layers.uv.new("UVMap")
+        self.rnd = random.Random(seed)
+
+    # -- placing a library model
+    def put(self, key, x, y, z, rz=0.0, s=1.0, tilt=None):
+        me = self.lib.meshes[key]
+        STATS[key] = STATS.get(key, 0) + sum(len(p_.vertices) - 2 for p_ in me.polygons)
+        n0 = len(self.bm.verts)
+        self.bm.from_mesh(me)
+        self.bm.verts.ensure_lookup_table()
+        new = self.bm.verts[n0:]
+        M = Matrix.Translation((x, y, z)) @ Matrix.Rotation(rz, 4, 'Z')
+        if tilt:
+            M = M @ Matrix.Rotation(tilt[1], 4, tilt[0])
+        M = M @ Matrix.Scale(s, 4)
+        bmesh.ops.transform(self.bm, matrix=M, verts=new)
+        return self.lib.dims[key] * s
+
+    def dim(self, key):
+        return self.lib.dims[key]
+
+    # -- shapes drawn here, UV'd into an atlas cell (or a part of it)
+    def _face(self, vs, cell, uvs, smooth=False):
+        try:
+            f = self.bm.faces.new(vs)
+        except ValueError:
+            return None
+        for l, (u, v) in zip(f.loops, uvs):
+            l[self.uv].uv = self.at.uv(cell, u, v, self.sub)
+        f.smooth = smooth
+        return f
+
+    sub = None
+
+    def box(self, c, size, rz, cell, sub=None):
+        self.sub = sub
+        c = Vector(c)
+        R = Matrix.Rotation(rz, 3, 'Z')
+        sx, sy, sz = size[0] / 2, size[1] / 2, size[2] / 2
+        P = [c + R @ Vector((x, y, z)) for z in (-sz, sz) for y in (-sy, sy) for x in (-sx, sx)]
+        V = [self.bm.verts.new(p) for p in P]
+        quads = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
+        for q in quads:
+            self._face([V[i] for i in q], cell, [(0, 0), (1, 0), (1, 1), (0, 1)])
+        self.sub = None
+
+    def lathe(self, c, prof, cell, sides=12, rz=0.0, sub=None, sx=1.0, sy=1.0):
+        """Turn a profile [(radius, z), ...] (bottom to top) around a vertical axis; v runs along the profile."""
+        self.sub = sub
+        sides = max(5, int(round(sides * SIDE_SCALE)))
+        c = Vector(c)
+        L = [0.0]
+        for i in range(1, len(prof)):
+            L.append(L[-1] + math.hypot(prof[i][0] - prof[i - 1][0], prof[i][1] - prof[i - 1][1]))
+        tot = L[-1] or 1.0
+        rings = []
+        for (r, z) in prof:
+            ring = []
+            for k in range(sides):
+                a = 2 * math.pi * k / sides + rz
+                ring.append(self.bm.verts.new(c + Vector((math.cos(a) * r * sx, math.sin(a) * r * sy, z))))
+            rings.append(ring)
+        for i in range(len(prof) - 1):
+            for k in range(sides):
+                k2 = (k + 1) % sides
+                uv = [(k / sides, L[i] / tot), ((k + 1) / sides, L[i] / tot), ((k + 1) / sides, L[i + 1] / tot), (k / sides, L[i + 1] / tot)]
+                q = [rings[i][k], rings[i][k2], rings[i + 1][k2], rings[i + 1][k]]
+                # a ring of radius 0 (a pole) makes triangles, not quads with a collapsed edge
+                if prof[i][0] < 1e-4:
+                    q, uv = q[1:], uv[1:]
+                elif prof[i + 1][0] < 1e-4:
+                    q, uv = q[:3], uv[:3]
+                self._face(q, cell, uv, smooth=True)
+        if prof[0][0] > 1e-4:
+            self._face(rings[0][::-1], cell, [(0.5, 0)] * sides)
+        if prof[-1][0] > 1e-4:
+            self._face(rings[-1], cell, [(0.5, 1)] * sides)
+        self.sub = None
+
+    def tube(self, pts, r, cell, sides=6, sub=None):
+        self.sub = sub
+        pts = [Vector(p) for p in pts]
+        rings = []
+        for i, p in enumerate(pts):
+            t = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
+            n = t.cross(Vector((0, 0, 1)))
+            if n.length < 1e-3:
+                n = t.cross(Vector((1, 0, 0)))
+            n.normalize()
+            b = t.cross(n)
+            rings.append([self.bm.verts.new(p + (n * math.cos(2 * math.pi * k / sides) + b * math.sin(2 * math.pi * k / sides)) * r)
+                          for k in range(sides)])
+        for i in range(len(pts) - 1):
+            for k in range(sides):
+                k2 = (k + 1) % sides
+                self._face([rings[i][k], rings[i][k2], rings[i + 1][k2], rings[i + 1][k]], cell,
+                           [(k / sides, i / len(pts)), ((k + 1) / sides, i / len(pts)), ((k + 1) / sides, (i + 1) / len(pts)),
+                            (k / sides, (i + 1) / len(pts))], smooth=True)
+        self.sub = None
+
+    def slab(self, outline, depth, c, rz, cell, sub=None, lean=0.0):
+        """A flat shape: outline [(x, z), ...] in the item's front plane, `depth` thick, front toward -y, rotated rz."""
+        self.sub = sub
+        c = Vector(c)
+        R = Matrix.Rotation(rz, 3, 'Z') @ Matrix.Rotation(lean, 3, 'X')
+        xs = [p[0] for p in outline]
+        zs = [p[1] for p in outline]
+        x0, x1, z0, z1 = min(xs), max(xs), min(zs), max(zs)
+        F = [self.bm.verts.new(c + R @ Vector((x, -depth / 2, z))) for x, z in outline]
+        B = [self.bm.verts.new(c + R @ Vector((x, depth / 2, z))) for x, z in outline]
+        uvs = [((x - x0) / (x1 - x0), (z - z0) / (z1 - z0)) for x, z in outline]
+        self._face(F, cell, uvs)
+        self._face(B[::-1], cell, uvs[::-1])
+        n = len(outline)
+        for i in range(n):
+            j = (i + 1) % n
+            self._face([F[i], B[i], B[j], F[j]], cell, [uvs[i], uvs[i], uvs[j], uvs[j]])
+        self.sub = None
+
+    def lump(self, c, size, cell, rz=0.0, sub=None, noise=0.08, top=0.0):
+        """A soft sack shape: a rounded box, slightly squashed under its own weight."""
+        self.sub = sub
+        c = Vector(c)
+        R = Matrix.Rotation(rz, 3, 'Z')
+        N = 3
+        grid = {}
+        rnd = self.rnd
+        def vert(i, j, k):
+            key = (i, j, k)
+            if key not in grid:
+                p = Vector((i / N * 2 - 1, j / N * 2 - 1, k / N * 2 - 1))
+                q = p.normalized() * 1.0
+                p = p.lerp(q * 1.2, 0.45)
+                p.x *= size[0] / 2 * (1 + rnd.uniform(-noise, noise))
+                p.y *= size[1] / 2 * (1 + rnd.uniform(-noise, noise))
+                p.z = (p.z + 1) / 2 * size[2]
+                if top and k == N:
+                    p.z -= top
+                grid[key] = self.bm.verts.new(c + R @ p)
+            return grid[key]
+        def quad(a, b, cc, d, uvs):
+            self._face([a, b, cc, d], cell, uvs, smooth=True)
+        for a in range(N):
+            for b in range(N):
+                u0, u1, v0, v1 = a / N, (a + 1) / N, b / N, (b + 1) / N
+                quad(vert(a, 0, b), vert(a + 1, 0, b), vert(a + 1, 0, b + 1), vert(a, 0, b + 1), [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])  # front
+                quad(vert(a + 1, N, b), vert(a, N, b), vert(a, N, b + 1), vert(a + 1, N, b + 1), [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
+                quad(vert(0, a + 1, b), vert(0, a, b), vert(0, a, b + 1), vert(0, a + 1, b + 1), [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
+                quad(vert(N, a, b), vert(N, a + 1, b), vert(N, a + 1, b + 1), vert(N, a, b + 1), [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
+                quad(vert(a, b, N), vert(a + 1, b, N), vert(a + 1, b + 1, N), vert(a, b + 1, N), [(0.05, 0.05)] * 4)
+                quad(vert(a, b + 1, 0), vert(a + 1, b + 1, 0), vert(a + 1, b, 0), vert(a, b, 0), [(0.05, 0.05)] * 4)
+        self.sub = None
+
+    def finish(self, name):
+        bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
+        me = bpy.data.meshes.new(name)
+        self.bm.to_mesh(me)
+        self.bm.free()
+        me.materials.append(bpy.data.materials.get(MAT) or bpy.data.materials.new(MAT))
+        ob = bpy.data.objects.new(name, me)
+        bpy.context.scene.collection.objects.link(ob)
+        return ob
+
+    def tris(self):
+        return sum(len(f.verts) - 2 for f in self.bm.faces)
+
+    # ================================================================== goods drawn here
+    def saddle(self, x, y, z, rz):
+        """Saddle with its seat base at (x, y, z), pommel toward rz."""
+        self.put("saddle", x, y, z, rz)
+
+    def saddle_rack(self, x, y, z, face):
+        """A wall rack (arms out from the wall along `face`, an angle) and the saddle on it."""
+        d = Vector((math.cos(face), math.sin(face), 0))
+        base = Vector((x, y, z))
+        self.box(base + d * 0.02, (0.04, 0.44, 0.34), face, "rack_wood")
+        for s in (-0.13, 0.13):
+            side = Vector((-d.y, d.x, 0)) * s
+            self.box(base + d * 0.3 + side + Vector((0, 0, -0.12)), (0.56, 0.05, 0.05), face, "rack_wood")
+        self.box(base + d * 0.32 + Vector((0, 0, -0.06)), (0.6, 0.18, 0.06), face, "rack_wood")
+        self.saddle(base.x + d.x * 0.36, base.y + d.y * 0.36, base.z - 0.03, face)
+
+    def saddle_stand(self, x, y, z, rz):
+        """A floor stand (A-frame trestle) with a saddle on top; z is the floor."""
+        R = Matrix.Rotation(rz, 3, 'Z')
+        for s in (-0.3, 0.3):
+            for t in (-0.16, 0.16):
+                self.box(Vector((x, y, z)) + R @ Vector((s, t * 0.6, 0.42)), (0.05, 0.05, 0.84), rz, "rack_wood")
+        self.box(Vector((x, y, z + 0.86)), (0.75, 0.16, 0.06), rz, "rack_wood")
+        self.box(Vector((x, y, z + 0.25)), (0.75, 0.05, 0.05), rz, "rack_wood")
+        self.saddle(x, y, z + 0.9, rz)
+
+    def bridle(self, x, y, z, face, leather="leather"):
+        """A bridle hung on a peg: crown, cheeks, browband, noseband, bit and looped reins, flat toward `face`."""
+        d = Vector((math.cos(face), math.sin(face), 0))
+        side = Vector((-d.y, d.x, 0))
+        o = Vector((x, y, z))
+        self.lathe(o + d * 0.0, [(0.02, 0), (0.02, 0.09)], "rack_wood", sides=6)       # peg is short; drawn as a stub
+        P = lambda a, dz, out=0.06: o + side * a + d * out + Vector((0, 0, dz))
+        self.tube([P(-0.07, -0.03), P(0, 0.05), P(0.07, -0.03)], 0.01, leather)
+        for s in (-1, 1):
+            self.tube([P(s * 0.072, -0.03), P(s * 0.07, -0.2, 0.07), P(s * 0.06, -0.36, 0.08)], 0.009, leather)
+        self.tube([P(-0.07, -0.07, 0.075), P(0, -0.085, 0.09), P(0.07, -0.07, 0.075)], 0.008, "paint_white")
+        self.tube([P(-0.065, -0.3, 0.08), P(0, -0.33, 0.13), P(0.065, -0.3, 0.08)], 0.009, leather)
+        self.tube([P(-0.07, -0.39, 0.085), P(0.07, -0.39, 0.085)], 0.006, "steel")
+        for s in (-1, 1):
+            self.tube([P(s * 0.07, -0.36, 0.085), P(s * 0.09, -0.39, 0.085), P(s * 0.07, -0.42, 0.085), P(s * 0.05, -0.39, 0.085),
+                       P(s * 0.07, -0.36, 0.085)], 0.004, "steel", sides=4)
+        self.tube([P(-0.07, -0.4, 0.09), P(-0.06, -0.72, 0.1), P(0, -0.86, 0.1), P(0.06, -0.72, 0.1), P(0.07, -0.4, 0.09)], 0.008, leather)
+
+    def blanket(self, x, y, z, along, cell, w=0.75, hang=0.5):
+        """A folded blanket or saddle pad draped over a bar running along `along` (an angle)."""
+        u = Vector((math.cos(along), math.sin(along), 0))
+        n = Vector((-u.y, u.x, 0))
+        self.sub = None
+        rows = []
+        NV, NU = 10, 6
+        for j in range(NV + 1):
+            t = j / NV * 2 - 1
+            if abs(t) < 0.2:
+                a = t / 0.2 * math.pi / 2
+                off, dz = math.sin(a) * 0.035, math.cos(a) * 0.035
+            else:
+                k = (abs(t) - 0.2) / 0.8
+                off, dz = math.copysign(0.035 + 0.02 * k, t), -k * hang
+            row = []
+            for i in range(NU + 1):
+                s = (i / NU - 0.5) * w
+                fold = 0.01 * math.sin(i * 1.7 + j) * min(1.0, abs(t) * 2)
+                row.append(self.bm.verts.new(Vector((x, y, z)) + u * s + n * (off + math.copysign(fold, t or 1)) + Vector((0, 0, dz))))
+            rows.append(row)
+        # A thin closed pad (front sheet, back sheet 6 mm toward the bar, edge strips), so the normals can be
+        # oriented as one solid and both sides render.
+        bar = Vector((x, y, z))
+        back = []
+        for row in rows:
+            br = []
+            for v in row:
+                w = v.co - bar
+                w -= w.project(u)
+                d = -w.normalized() * 0.006 if w.length > 1e-4 else Vector((0, 0, -0.006))
+                br.append(self.bm.verts.new(v.co + d))
+            back.append(br)
+        for j in range(NV):
+            for i in range(NU):
+                uv = [(i / NU, j / NV), ((i + 1) / NU, j / NV), ((i + 1) / NU, (j + 1) / NV), (i / NU, (j + 1) / NV)]
+                self._face([rows[j][i], rows[j][i + 1], rows[j + 1][i + 1], rows[j + 1][i]], cell, uv, smooth=True)
+                self._face([back[j + 1][i], back[j + 1][i + 1], back[j][i + 1], back[j][i]], cell, uv[::-1], smooth=True)
+        edge = [(j, 0) for j in range(NV + 1)] + [(NV, i) for i in range(1, NU + 1)] + \
+               [(j, NU) for j in range(NV - 1, -1, -1)] + [(0, i) for i in range(NU - 1, 0, -1)]
+        for k in range(len(edge)):
+            (j0, i0), (j1, i1) = edge[k], edge[(k + 1) % len(edge)]
+            self._face([rows[j0][i0], rows[j1][i1], back[j1][i1], back[j0][i0]], cell, [(0, 0), (1, 0), (1, 1), (0, 1)])
+
+    def garment(self, x, y, z, along, cell, kind="shirt", s=1.0):
+        """A shirt, jacket or pair of jeans hanging from a rail at (x, y, z), seen side-on along the rail."""
+        if kind == "jeans":
+            out = [(-0.2, 0), (0.2, 0), (0.19, -0.95), (0.04, -0.95), (0.0, -0.3), (-0.04, -0.95), (-0.19, -0.95)]
+        elif kind == "coat":
+            out = [(-0.22, -0.02), (-0.05, 0.02), (0.05, 0.02), (0.22, -0.02), (0.3, -0.12), (0.34, -0.7), (0.26, -0.7), (0.23, -0.25),
+                   (0.22, -0.95), (-0.22, -0.95), (-0.23, -0.25), (-0.26, -0.7), (-0.34, -0.7), (-0.3, -0.12)]
+        else:
+            out = [(-0.2, -0.02), (-0.05, 0.02), (0.05, 0.02), (0.2, -0.02), (0.29, -0.1), (0.34, -0.42), (0.26, -0.44), (0.21, -0.2),
+                   (0.2, -0.72), (-0.2, -0.72), (-0.21, -0.2), (-0.26, -0.44), (-0.34, -0.42), (-0.29, -0.1)]
+        out = [(a * s, b * s) for a, b in out]
+        # hung side-on: its flat face looks along the rail
+        self.slab(out, 0.05, (x, y, z - 0.05), along + math.pi / 2, cell)
+        self.tube([(x, y, z - 0.04), (x, y, z + 0.04)], 0.004, "steel", sides=4)       # hanger hook
+
+    def folded(self, x, y, z, rz, cells, n=None, w=0.34, d=0.28):
+        """A stack of folded clothes; returns its height."""
+        n = n or self.rnd.randint(3, 6)
+        h = 0
+        for k in range(n):
+            t = 0.06 + self.rnd.uniform(-0.01, 0.01)
+            self.box((x + self.rnd.uniform(-0.01, 0.01), y, z + h + t / 2), (w, d, t), rz + self.rnd.uniform(-0.05, 0.05),
+                     cells[self.rnd.randrange(len(cells))])
+            h += t
+        return h
+
+    def cowboy_hat(self, x, y, z, rz, cell):
+        prof = [(0.0, 0.0), (0.21, 0.0), (0.22, 0.03), (0.19, 0.035), (0.1, 0.04), (0.095, 0.14), (0.075, 0.155), (0.0, 0.13)]
+        self.lathe((x, y, z), prof, cell, sides=14, rz=rz, sx=1.0, sy=0.85)
+
+    def helmet(self, x, y, z, rz, cell):
+        prof = [(0.0, 0.0), (0.12, 0.0), (0.125, 0.05), (0.115, 0.11), (0.08, 0.16), (0.0, 0.18)]
+        self.lathe((x, y, z), prof, cell, sides=12, rz=rz, sx=1.0, sy=1.15)
+        f = Vector((math.cos(rz - math.pi / 2), math.sin(rz - math.pi / 2), 0))
+        self.box(Vector((x, y, z + 0.04)) + f * 0.14, (0.16, 0.06, 0.012), rz, cell)
+
+    def riding_boots(self, x, y, z, rz, cell):
+        f = Vector((math.cos(rz - math.pi / 2), math.sin(rz - math.pi / 2), 0))
+        side = Vector((-f.y, f.x, 0))
+        for s in (-0.06, 0.06):
+            p = Vector((x, y, z)) + side * s
+            self.lathe(p, [(0.045, 0.0), (0.05, 0.12), (0.048, 0.28), (0.055, 0.42), (0.0, 0.42)], cell, sides=8, sx=1.0, sy=1.15)
+            self.box(p + f * 0.07 + Vector((0, 0, 0.04)), (0.085, 0.16, 0.08), rz, cell)
+
+    def jar(self, x, y, z, cell, col, h=0.2, r=0.06):
+        sub = (col / 4, 0, (col + 1) / 4, 1)
+        self.lathe((x, y, z), [(0.0, 0.0), (r, 0.0), (r, h * 0.82), (r * 0.75, h * 0.9), (r * 0.78, h), (0.0, h)], cell, sides=10, sub=sub)
+
+    def tin(self, x, y, z, cell, col, h=0.17, r=0.05):
+        sub = (col / 4, 0, (col + 1) / 4, 1)
+        self.lathe((x, y, z), [(0.0, 0.0), (r, 0.0), (r, h), (0.0, h)], cell, sides=10, sub=sub)
+
+    def bottle(self, x, y, z, cell, col, h=0.26, r=0.045):
+        sub = (col / 4, 0, (col + 1) / 4, 1)
+        self.lathe((x, y, z), [(0.0, 0.0), (r, 0.0), (r, h * 0.62), (r * 0.35, h * 0.82), (r * 0.3, h), (0.0, h)], cell, sides=10, sub=sub)
+
+    def book(self, x, y, z, rz, col, h, w, d=0.2):
+        sub = (col / 8, 0, (col + 1) / 8, 1)
+        self.box((x, y, z + h / 2), (w, d, h), rz, "books", sub)
+
+    def books_row(self, a, u, L, z, rz, hmax, lean_end=True):
+        t = 0.05
+        while t < L - 0.05:
+            h = min(hmax, self.rnd.uniform(0.18, 0.3))
+            w = self.rnd.uniform(0.025, 0.055)
+            p = a + u * (t + w / 2)
+            self.book(p.x, p.y, z, rz, self.rnd.randrange(8), h, w, self.rnd.uniform(0.15, 0.22))
+            t += w + 0.003
+            if self.rnd.random() < 0.04:
+                t += 0.12                                  # a gap with a book lying flat
+                p = a + u * (t - 0.06)
+                self.box((p.x, p.y, z + 0.02), (0.22, 0.16, 0.04), rz + 0.1, "books", (0.3, 0, 0.4, 1))
+
+    def seed_packet(self, x, y, z, rz, k, lean=-0.25):
+        sub = ((k % 4) / 4, (1 - (k // 4)) / 2 if k >= 4 else 0.5, (k % 4 + 1) / 4, 1.0 if k < 4 else 0.5)
+        sub = ((k % 4) / 4, 0.5 if k < 4 else 0.0, (k % 4 + 1) / 4, 1.0 if k < 4 else 0.5)
+        self.slab([(-0.045, 0), (0.045, 0), (0.045, 0.16), (-0.045, 0.16)], 0.006, (x, y, z), rz, "seeds", sub, lean=lean)
+
+    def seed_rack(self, x, y, z, rz, rows=3, cols=6):
+        """A slanted wooden seed-packet display on a shelf or counter."""
+        R = Matrix.Rotation(rz, 3, 'Z')
+        self.box(Vector((x, y, z + 0.25)) + R @ Vector((0, 0.06, 0)), (cols * 0.1 + 0.06, 0.03, 0.5), rz, "rack_wood")
+        for r_ in range(rows):
+            for c_ in range(cols):
+                p = Vector((x, y, z)) + R @ Vector(((c_ - (cols - 1) / 2) * 0.1, 0.03 - r_ * 0.0, 0.04 + r_ * 0.15))
+                self.seed_packet(p.x, p.y, p.z, rz, self.rnd.randrange(8))
+
+    def sack(self, x, y, z, rz, cell, size=(0.46, 0.26, 0.6)):
+        self.lump((x, y, z), size, cell, rz, top=0.04)
+
+    def sack_pile(self, x, y, z, rz, cells, layers=3):
+        R = Matrix.Rotation(rz, 3, 'Z')
+        self.box((x, y, z + 0.06), (1.1, 1.0, 0.12), rz, "rack_wood")               # pallet
+        h = z + 0.12
+        for L_ in range(layers):
+            for i in range(2):
+                for j in range(2):
+                    if L_ == layers - 1 and self.rnd.random() < 0.3:
+                        continue
+                    off = R @ Vector(((i - 0.5) * 0.5, (j - 0.5) * 0.46, 0))
+                    self.lump(Vector((x, y, h)) + off, (0.48, 0.42, 0.2), cells[self.rnd.randrange(len(cells))],
+                              rz + (L_ % 2) * math.pi / 2, noise=0.05)
+            h += 0.19
+
+    def hay_bale(self, x, y, z, rz):
+        self.box((x, y, z + 0.2), (0.9, 0.45, 0.4), rz, "hay")
+        R = Matrix.Rotation(rz, 3, 'Z')
+        for s in (-0.22, 0.22):
+            for t in (-1, 1):
+                p = Vector((x, y, z)) + R @ Vector((s, t * 0.226, 0.2))
+                self.box(p, (0.012, 0.004, 0.41), rz, "hessian")
+
+    def horseshoe(self, x, y, z, face, cell="iron"):
+        d = Vector((math.cos(face), math.sin(face), 0))
+        side = Vector((-d.y, d.x, 0))
+        pts = []
+        for k in range(9):
+            a = math.radians(-110 + k * 27.5)
+            pts.append(Vector((x, y, z)) + side * math.sin(a) * 0.06 + Vector((0, 0, -math.cos(a) * 0.065)) + d * 0.01)
+        self.tube(pts, 0.009, cell, sides=4)
+
+    def carrot_bunch(self, x, y, z, rz, n=5):
+        for k in range(n):
+            a = rz + (k - n / 2) * 0.18
+            dvec = Vector((math.cos(a), math.sin(a), 0))
+            b = Vector((x, y, z + 0.02))
+            self.lathe(b, [(0.0, 0.0), (0.016, 0.03), (0.012, 0.1), (0.0, 0.17)], "carrot", sides=6)
+            self.lathe(b + Vector((0, 0, -0.0)), [(0.0, 0.0), (0.01, -0.01), (0.0, -0.08)], "leafy", sides=4)
+            x += dvec.x * 0.02
+            y += dvec.y * 0.02
+
+    def trophy(self, x, y, z, s=1.0):
+        prof = [(0.0, 0), (0.06, 0), (0.06, 0.03), (0.02, 0.04), (0.015, 0.1), (0.05, 0.12), (0.075, 0.2), (0.07, 0.21), (0.0, 0.2)]
+        self.lathe((x, y, z), [(r * s, h * s) for r, h in prof], "gold", sides=12)
+
+    def rosette(self, x, y, z, face, col):
+        d = Vector((math.cos(face), math.sin(face), 0))
+        sub = (col / 4, 0, (col + 1) / 4, 1)
+        side = Vector((-d.y, d.x, 0))
+        pts = [(math.cos(2 * math.pi * k / 12) * 0.06, math.sin(2 * math.pi * k / 12) * 0.06) for k in range(12)]
+        self.slab(pts, 0.01, (x, y, z), face + math.pi / 2 - math.pi / 2, "rosette", sub)
+        for s in (-0.02, 0.02):
+            p = Vector((x, y, z)) + side * s
+            self.slab([(-0.017, 0), (0.017, 0), (0.017, -0.16), (0, -0.14), (-0.017, -0.16)], 0.004, (p.x, p.y, p.z - 0.04),
+                      face + math.pi / 2 - math.pi / 2, "rosette", sub)
+
+    def ring(self, x, y, z, metal="gold", gem=None):
+        pts = [Vector((x + math.cos(2 * math.pi * k / 8) * 0.011, y, z + 0.012 + math.sin(2 * math.pi * k / 8) * 0.011)) for k in range(9)]
+        self.tube(pts, 0.0025, metal, sides=4)
+        if gem is not None:
+            self.lathe((x, y, z + 0.022), [(0.0, 0), (0.005, 0.003), (0.004, 0.007), (0.0, 0.008)], "gem", sides=6,
+                       sub=(gem / 4, 0, (gem + 1) / 4, 1))
+
+    def necklace(self, x, y, z, face, metal="gold", gem=0):
+        d = Vector((math.cos(face), math.sin(face), 0))
+        side = Vector((-d.y, d.x, 0))
+        pts = [Vector((x, y, z)) + side * (math.sin(a) * 0.07) + Vector((0, 0, -0.1 + math.cos(a) * 0.1)) for a in
+               [math.radians(-100 + k * 25) for k in range(9)]]
+        self.tube(pts, 0.0025, metal, sides=4)
+        lo = Vector((x, y, z - 0.004))
+        self.lathe(lo, [(0.0, 0), (0.01, 0.006), (0.0, 0.016)], "gem", sides=6, sub=(gem / 4, 0, (gem + 1) / 4, 1))
+
+    def brush(self, x, y, z, rz):
+        self.box((x, y, z + 0.03), (0.2, 0.07, 0.03), rz, "brush_wood")
+        self.box((x, y, z + 0.012), (0.19, 0.065, 0.025), rz, "bristle")
+
+    def trade_board(self, theme, x, y, z, w, h, face):
+        """The shop's painted trade board, hung flat on a wall; `face` is the angle the lettering faces.
+        A closed 3 cm slab (so the normals orient as a solid) inside a wood frame; only its front shows the letters."""
+        if theme not in TRADE_SIGNS:
+            return
+        i = SIGN_ORDER.index(theme)
+        cell, k = "trade%d" % (i // 6), i % 6
+        d = Vector((math.cos(face), math.sin(face), 0))
+        side = Vector((-d.y, d.x, 0))                 # to the reader's right
+        up = Vector((0, 0, 1))
+        c = Vector((x, y, z))
+        self.box(c + d * 0.015, (abs(side.x) * (w + 0.08) + abs(d.x) * 0.03, abs(side.y) * (w + 0.08) + abs(d.y) * 0.03, h + 0.08),
+                 0.0, "rack_wood")
+        V = {}
+        for a in (0, 1):
+            for b in (0, 1):
+                for e in (0, 1):             # e = 1 front
+                    V[a, b, e] = self.bm.verts.new(c + side * (a - 0.5) * w + up * (b - 0.5) * h + d * (0.025 + 0.01 * e))
+        v0, v1 = 1.0 - (k + 1) / 6.0 + 0.004, 1.0 - k / 6.0 - 0.004
+        edge = [(0.01, v0), (0.02, v0), (0.02, v0 + 0.002), (0.01, v0 + 0.002)]
+        self.sub = None
+        self._face([V[0, 0, 1], V[1, 0, 1], V[1, 1, 1], V[0, 1, 1]], cell, [(0, v0), (1, v0), (1, v1), (0, v1)])   # front
+        self._face([V[0, 1, 0], V[1, 1, 0], V[1, 0, 0], V[0, 0, 0]], cell, edge)
+        self._face([V[0, 0, 0], V[1, 0, 0], V[1, 0, 1], V[0, 0, 1]], cell, edge)
+        self._face([V[0, 1, 1], V[1, 1, 1], V[1, 1, 0], V[0, 1, 0]], cell, edge)
+        self._face([V[0, 0, 0], V[0, 0, 1], V[0, 1, 1], V[0, 1, 0]], cell, edge)
+        self._face([V[1, 0, 1], V[1, 0, 0], V[1, 1, 0], V[1, 1, 1]], cell, edge)
+
+    def candle(self, x, y, z, h=0.18):
+        self.lathe((x, y, z), [(0.0, 0), (0.025, 0), (0.025, h), (0.0, h)], "paint_white", sides=8)
+
+
+# ====================================================================== dressing a shop
+def row_face(a, u, L):
+    """The angle a shelf row's goods face (into the room)."""
+    mid = a + u * (L / 2)
+    n = Vector((-u.y, u.x, 0))
+    if n.dot(-mid) < 0:
+        n = -n
+    return math.atan2(n.x, -n.y), n
+
+
+def fill_rows(g, rows, picks, hmax_of, skip_mid=True):
+    """Walk every shelf row; picks are callables f(g, p, rz, n, hmax) -> width used (0 = nothing placed)."""
+    for a, u, L, z in rows:
+        rz, n = row_face(a, u, L)
+        hmax = hmax_of(z)
+        t = 0.08
+        while t < L - 0.15:
+            if skip_mid and abs(t - L / 2) < 0.06:
+                t += 0.08
+                continue
+            p = a + u * t
+            f = picks[g.rnd.randrange(len(picks))]
+            w = f(g, Vector((p.x, p.y, z)), rz, n, hmax, u)
+            t += max(0.12, w) + g.rnd.uniform(0.02, 0.07)
+
+
+def ph(key, count=1, gap=0.01, s=1.0, maxh=None):
+    """A Poly Haven good, `count` of them in a row along the shelf."""
+    def f(g, p, rz, n, hmax, u):
+        dm = g.dim(key) * s
+        w, dpt, h = dm.x, dm.y, dm.z
+        rot = 0.0
+        if dpt > w * 1.25 and dpt > 0.36:
+            w, dpt, rot = dpt, w, math.pi / 2
+        if h > hmax:
+            return 0
+        tot = 0
+        for k in range(count):
+            q = p + u * (tot + w / 2)
+            g.put(key, q.x, q.y, q.z, rz + rot + g.rnd.uniform(-0.15, 0.15), s)
+            tot += w + gap
+        return tot
+    return f
+
+
+def in_basket(fruit, n=7):
+    def f(g, p, rz, n_, hmax, u):
+        b = g.dim("basket")
+        if b.z + 0.08 > hmax:
+            return 0
+        q = p + u * (b.x / 2)
+        g.put("basket", q.x, q.y, q.z, rz)
+        fd = g.dim(fruit)
+        for k in range(n):
+            ox, oy = g.rnd.uniform(-0.1, 0.1), g.rnd.uniform(-0.06, 0.06)
+            g.put(fruit, q.x + ox, q.y + oy, q.z + b.z * 0.55 + (k % 3) * fd.z * 0.4, g.rnd.uniform(0, 6.28))
+        return b.x
+    return f
+
+
+def in_crate_tilted(fruit, n=10):
+    """Produce in a shallow crate (the cheese box scaled up), for display tables."""
+    def f(g, p, rz, n_, hmax, u):
+        q = p + u * 0.25
+        g.box((q.x, q.y, q.z + 0.05), (0.48, 0.34, 0.1), rz, "rack_wood")
+        fd = g.dim(fruit)
+        for k in range(n):
+            ox, oy = g.rnd.uniform(-0.19, 0.19), g.rnd.uniform(-0.12, 0.12)
+            g.put(fruit, q.x + ox, q.y + oy, q.z + 0.07 + (k % 2) * fd.z * 0.6, g.rnd.uniform(0, 6.28))
+        return 0.5
+    return f
+
+
+def jars(cell, n=4, h=0.2, r=0.055):
+    def f(g, p, rz, n_, hmax, u):
+        if h > hmax:
+            return 0
+        col = g.rnd.randrange(4)
+        for k in range(n):
+            q = p + u * (r + k * (2 * r + 0.012))
+            g.jar(q.x, q.y, q.z, cell, col, h, r)
+        return n * (2 * r + 0.012)
+    return f
+
+
+def tins(cell, n=5, h=0.17, r=0.045, bottles=False):
+    def f(g, p, rz, n_, hmax, u):
+        if h > hmax:
+            return 0
+        col = g.rnd.randrange(4)
+        for k in range(n):
+            q = p + u * (r + k * (2 * r + 0.01)) + n_ * g.rnd.uniform(-0.04, 0.04)
+            (g.bottle if bottles else g.tin)(q.x, q.y, q.z, cell, col, h, r)
+        return n * (2 * r + 0.01)
+    return f
+
+
+def folded_stack(cells, w=0.34):
+    def f(g, p, rz, n_, hmax, u):
+        q = p + u * (w / 2)
+        g.folded(q.x, q.y, q.z, rz, cells, n=max(2, min(6, int(hmax / 0.065))))
+        return w
+    return f
+
+
+def hats(cell):
+    def f(g, p, rz, n_, hmax, u):
+        if hmax < 0.17:
+            return 0
+        q = p + u * 0.21
+        g.cowboy_hat(q.x, q.y, q.z, rz, cell)
+        return 0.42
+    return f
+
+
+def helmets(cell):
+    def f(g, p, rz, n_, hmax, u):
+        if hmax < 0.2:
+            return 0
+        q = p + u * 0.14
+        g.helmet(q.x, q.y, q.z, rz, cell)
+        return 0.28
+    return f
+
+
+def boots_pair(cell):
+    def f(g, p, rz, n_, hmax, u):
+        if hmax < 0.44:
+            return 0
+        q = p + u * 0.12
+        g.riding_boots(q.x, q.y, q.z, rz, cell)
+        return 0.26
+    return f
+
+
+def books_fill():
+    def f(g, p, rz, n_, hmax, u):
+        L = g.rnd.uniform(0.5, 0.9)
+        g.books_row(p, u, L, p.z, rz, hmax - 0.03)
+        return L
+    return f
+
+
+def seed_rack_f():
+    def f(g, p, rz, n_, hmax, u):
+        if hmax < 0.5:
+            return 0
+        q = p + u * 0.33
+        g.seed_rack(q.x, q.y, q.z, rz, rows=3, cols=6)
+        return 0.66
+    return f
+
+
+def brushes(n=3):
+    def f(g, p, rz, n_, hmax, u):
+        for k in range(n):
+            q = p + u * (0.1 + k * 0.08) + Vector((0, 0, k * 0.0))
+            g.brush(q.x, q.y, q.z + k * 0.032, rz + g.rnd.uniform(-0.2, 0.2))
+        return 0.24
+    return f
+
+
+def trophies():
+    def f(g, p, rz, n_, hmax, u):
+        if hmax < 0.25:
+            return 0
+        for k, s in enumerate((0.9, 1.2, 0.9)):
+            q = p + u * (0.08 + k * 0.15)
+            g.trophy(q.x, q.y, q.z, s)
+        return 0.42
+    return f
+
+
+def grocery_boxes(n=4):
+    def f(g, p, rz, n_, hmax, u):
+        h = min(hmax - 0.02, 0.28)
+        col = g.rnd.randrange(4)
+        for k in range(n):
+            q = p + u * (0.05 + k * 0.1)
+            g.box((q.x, q.y, q.z + h / 2), (0.09, 0.2, h), rz, "grocery", (col / 4, 0, (col + 1) / 4, 1))
+        return n * 0.1
+    return f
+
+
+def carrots():
+    def f(g, p, rz, n_, hmax, u):
+        q = p + u * 0.2
+        g.box((q.x, q.y, q.z + 0.04), (0.4, 0.3, 0.08), rz, "rack_wood")
+        for k in range(3):
+            g.carrot_bunch(q.x - 0.12 + k * 0.12, q.y, q.z + 0.08, rz)
+        return 0.42
+    return f
+
+
+def licks():
+    def f(g, p, rz, n_, hmax, u):
+        for k in range(2):
+            q = p + u * (0.1 + k * 0.22)
+            g.box((q.x, q.y, q.z + 0.07), (0.2, 0.2, 0.14), rz, "lick")
+        return 0.44
+    return f
+
+
+def jewelry_tray():
+    def f(g, p, rz, n_, hmax, u):
+        q = p + u * 0.22
+        g.box((q.x, q.y, q.z + 0.015), (0.4, 0.26, 0.03), rz, "velvet")
+        for i in range(4):
+            for j in range(2):
+                r = Matrix.Rotation(rz, 3, 'Z') @ Vector(((i - 1.5) * 0.08, (j - 0.5) * 0.1, 0))
+                g.ring(q.x + r.x, q.y + r.y, q.z + 0.03, ("gold", "silver")[(i + j) % 2], g.rnd.randrange(4) if g.rnd.random() < 0.7 else None)
+        return 0.44
+    return f
+
+
+def lean(key):
+    """A long tool (spade, sledgehammer) stood on the floor and leaned on the wall behind."""
+    def f(g, p, rz, n_, hmax, u):
+        g.put(key, p.x - n_.x * 0.12, p.y - n_.y * 0.12, p.z, rz, tilt=('X', -0.12))
+        return 0.22
+    return f
+
+
+THEMES = {}
+
+
+def theme(name):
+    def deco(fn):
+        THEMES[name] = fn
+        return fn
+    return deco
+
+
+# --- what each kind of shop shows. Each returns (shelf picks, side-wall builder or None, floor builder, counter builder)
+def _corners(hw, hd, fl):
+    return [Vector((sx * (hw - 1.1), -hd + 1.2, fl)) for sx in (-1, 1)]
+
+
+def _islands(hw, fl):
+    return [Vector((sx * 1.9, -1.3, fl)) for sx in (-1, 1)]
+
+
+def table(g, c, rz=0.0, w=1.1, d=0.65, h=0.78, cell="rack_wood"):
+    g.box((c.x, c.y, c.z + h - 0.025), (w, d, 0.05), rz, cell)
+    R = Matrix.Rotation(rz, 3, 'Z')
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            q = c + R @ Vector((sx * (w / 2 - 0.06), sy * (d / 2 - 0.06), 0))
+            g.box((q.x, q.y, q.z + (h - 0.05) / 2), (0.05, 0.05, h - 0.05), rz, cell)
+    return c + Vector((0, 0, h))
+
+
+def table_goods(g, top, picks, w=1.0, rz=0.0, rows=2):
+    R = Matrix.Rotation(rz, 3, 'Z')
+    u = R @ Vector((1, 0, 0))
+    for r_ in range(rows):
+        a = top + R @ Vector((-w / 2, (r_ - (rows - 1) / 2) * 0.28, 0))
+        t = 0.0
+        while t < w - 0.15:
+            f = picks[g.rnd.randrange(len(picks))]
+            used = f(g, a + u * t, rz if r_ else rz + math.pi, None or Vector((0, -1, 0)), 0.5, u)
+            t += max(0.15, used) + 0.04
+
+
+def counter_goods(g, picks, n=3):
+    top = Vector((0.0, 2.3, 0.18 + 1.02))
+    a = top + Vector((-0.2, 0, 0))
+    u = Vector((1, 0, 0))
+    t = 0.0
+    for k in range(n):
+        f = picks[g.rnd.randrange(len(picks))]
+        used = f(g, a + u * t, 0.0, Vector((0, -1, 0)), 0.45, u)
+        t += max(0.15, used) + 0.08
+
+
+def rail(g, x0, y0, x1, y1, z, cells, kinds, mshop=None):
+    """A clothes rail along a wall with garments on hangers."""
+    a, b = Vector((x0, y0, z)), Vector((x1, y1, z))
+    g.tube([a, b], 0.014, "steel", sides=6)
+    for p in (a, b):
+        g.tube([p, p + Vector((0, 0, -z + 0.18))], 0.014, "steel", sides=6)
+    L = (b - a).length
+    u = (b - a) / L
+    along = math.atan2(u.y, u.x)
+    t = 0.2
+    while t < L - 0.2:
+        p = a + u * t
+        g.garment(p.x, p.y, p.z, along, cells[g.rnd.randrange(len(cells))], kinds[g.rnd.randrange(len(kinds))], s=g.rnd.uniform(0.95, 1.05))
+        t += g.rnd.uniform(0.09, 0.13)
+
+
+def pegboard(g, x, y0, y1, z0, z1, face, items):
+    """Tools hung on a wall board: items are (key) Poly Haven tools or 'shoe' for horseshoes."""
+    d = Vector((math.cos(face), math.sin(face), 0))
+    g.box((x, (y0 + y1) / 2, (z0 + z1) / 2), (0.03, y1 - y0, z1 - z0), 0.0, "rack_wood")
+    y = y0 + 0.15
+    while y < y1 - 0.12:
+        key = items[g.rnd.randrange(len(items))]
+        if key == "shoe":
+            for k in range(3):
+                g.horseshoe(x + d.x * 0.02, y, z1 - 0.15 - k * 0.2, face)
+            y += 0.18
+            continue
+        dm = g.dim(key)
+        h = max(dm.z, dm.y)
+        zc = z0 + (z1 - z0) * 0.5 - h / 2
+        tilt = ('X', 0.0)
+        g.put(key, x + d.x * (0.03 + min(dm.x, dm.y) / 2), y, max(z0 + 0.02, zc), face + math.pi / 2)
+        y += min(dm.x, dm.y, 0.3) + 0.12 if dm.x < 0.25 else 0.25
+
+
+def dress(lib, theme_name, rows, hw, hd, seed, cols, FLOOR, WT, CEIL):
+    """Build the goods object for one shop. rows: back wall shelf rows (and the side rows when the theme keeps
+    side shelves). Returns (object, side-shelves-wanted)."""
+    g = Goods(lib, 500 + seed)
+    fl = FLOOR + 0.0
+    zs = sorted({z for _, _, _, z in rows})
+    def hmax_of(z):
+        above = [q for q in zs if q > z + 0.01]
+        return (above[0] - z - 0.06) if above else min(0.75, CEIL - 0.1 - z)
+    THEMES[theme_name](g, rows, hw, hd, fl, cols, hmax_of, WT, CEIL)
+    # the trade board over the back shelves, facing the door (clear of the shelf tops and the ceiling beam)
+    g.trade_board(theme_name, 0.0, hd - WT, fl + 2.47, 1.9, 0.3, -math.pi / 2)
+    print("GOODS shop", theme_name, "tris", g.tris(), "placed", sorted(STATS.items(), key=lambda kv: -kv[1])[:6])
+    STATS.clear()
+    return g
+
+
+SIDE_SHELVES = {"tack": False, "clothing": False, "equipment": True, "farrier": False}
+
+
+def wants_side_shelves(t):
+    return SIDE_SHELVES.get(t, True)
+
+
+def side_x(hw, WT):
+    return hw - WT - 0.2
+
+
+@theme("garden")
+def _garden(g, rows, hw, hd, fl, cols, H, WT, CEIL):
+    fill_rows(g, rows, [ph("tray"), ph("clay_pot", 3), ph("plant", 2), ph("gloves", 2), ph("can_water"), ph("sprinkler"),
+                        seed_rack_f(), ph("clay_pot", 2), ph("plant")], H)
+    c1, c2 = _corners(hw, hd, fl)
+    g.put("compost", c1.x, c1.y, c1.z, 0.3)
+    g.put("compost", c1.x + 0.5, c1.y + 0.1, c1.z, -0.2)
+    g.put("compost", c1.x + 0.25, c1.y + 0.05, c1.z + g.dim("compost").z * 0.8, 0.1)
+    g.put("planter", c2.x, c2.y, c2.z, 0.0)
+    for k in range(3):
+        g.put("plant", c2.x - 0.3 + k * 0.3, c2.y, c2.z + g.dim("planter").z * 0.85, k)
+    for i, c in enumerate(_islands(hw, fl)):
+        top = table(g, c)
+        table_goods(g, top, [ph("tray"), ph("plant", 2), ph("clay_pot", 2), seed_rack_f()] if i == 0 else [ph("plant", 3), ph("tray")])
+        cols.append((c.x, c.y, fl + 0.4, 1.1, 0.65, 0.8))
+    for k, key in enumerate(("spade", "sledge")):
+        g.put("spade", -hw + WT + 0.25, -3.4 + k * 0.25, fl, math.pi / 2, tilt=('X', 0.1))
+    counter_goods(g, [seed_rack_f(), ph("gloves"), ph("clay_pot", 2)])
+
+
+@theme("feed")
+def _feed(g, rows, hw, hd, fl, cols, H, WT, CEIL):
+    sacks = ["sack_oats", "sack_sweet", "sack_pellet", "sack_bran"]
+    def sack_on_shelf(g_, p, rz, n_, hmax, u):
+        if hmax < 0.36:
+            return 0
+        for k in range(2):
+            q = p + u * (0.13 + k * 0.28)
+            g_.lump(q, (0.26, 0.2, min(0.42, hmax - 0.02)), sacks[g_.rnd.randrange(4)], rz, top=0.03)
+        return 0.56
+    fill_rows(g, rows, [sack_on_shelf, sack_on_shelf, ph("bucket", s=0.6), ph("jerry"), tins("tins_care", 5), licks(),
+                        tins("tins_care", 4, 0.26, 0.05, True)], H)
+    c1, c2 = _corners(hw, hd, fl)
+    for c in (c1, c2):
+        g.hay_bale(c.x, c.y, c.z, 0.0)
+        g.hay_bale(c.x, c.y + 0.46, c.z, 0.0)
+        g.hay_bale(c.x, c.y + 0.2, c.z + 0.4, math.pi / 2 * 0.1)
+    for c in _islands(hw, fl):
+        g.sack_pile(c.x, c.y, c.z, 0.0, sacks, layers=3)
+        cols.append((c.x, c.y, fl + 0.4, 1.1, 1.0, 0.8))
+    counter_goods(g, [tins("tins_care", 3), licks()])
+
+
+@theme("treats")
+def _treats(g, rows, hw, hd, fl, cols, H, WT, CEIL):
+    fill_rows(g, rows, [jars("jars_treat", 4), jars("jars_treat", 3, 0.26, 0.065), in_basket("apple"), carrots(), licks(),
+                        tins("tins_care", 4), jars("jars_treat", 5, 0.16, 0.05)], H)
+    c1, c2 = _corners(hw, hd, fl)
+    for c, fruit in ((c1, "apple"), (c2, "apple")):
+        top = table(g, c, w=0.9, d=0.6, h=0.7)
+        in_crate_tilted(fruit, 12)(g, top + Vector((-0.25, 0, 0)), 0.0, Vector((0, -1, 0)), 0.4, Vector((1, 0, 0)))
+    for i, c in enumerate(_islands(hw, fl)):
+        top = table(g, c)
+        table_goods(g, top, [jars("jars_treat", 3), in_basket("apple", 6), carrots()])
+        cols.append((c.x, c.y, fl + 0.4, 1.1, 0.65, 0.8))
+    counter_goods(g, [jars("jars_treat", 3), in_basket("apple", 6)])
+
+
+@theme("tack")
+def _tack(g, rows, hw, hd, fl, cols, H, WT, CEIL):
+    fill_rows(g, rows, [helmets("felt_black"), helmets("leather_black"), boots_pair("leather_black"), boots_pair("leather"),
+                        ph("cleaner", 3), brushes(), folded_stack(["wool_red", "wool_navy", "knit_cream"]), tins("tins_care", 4)], H)
+    sx = side_x(hw, WT)
+    for s in (-1, 1):
+        x = s * (hw - WT - 0.02)
+        face = math.pi if s > 0 else 0.0
+        for k, y in enumerate((-1.6, -0.2, 1.2)):
+            g.saddle_rack(x, y, fl + 1.05, face)
+            g.saddle_rack(x, y, fl + 1.95, face)
+        for y in (-2.5, -0.9, 0.5, 1.9):
+            g.bridle(x, y, fl + 2.45, face, "leather" if g.rnd.random() < 0.7 else "leather_black")
+        cols.append((s * (hw - WT - 0.35), 0.0, fl + 1.2, 0.7, 4.6, 2.4))
+    c1, c2 = _corners(hw, hd, fl)
+    for c in (c1, c2):
+        g.saddle_stand(c.x, c.y, c.z, 0.0)
+    for i, c in enumerate(_islands(hw, fl)):
+        # a blanket rack: two posts and bars with saddle pads over them
+        for yy in (-0.25, 0.25):
+            g.tube([c + Vector((-0.55, yy, 0.0)), c + Vector((-0.55, yy, 0.9))], 0.02, "steel")
+            g.tube([c + Vector((0.55, yy, 0.0)), c + Vector((0.55, yy, 0.9))], 0.02, "steel")
+            g.tube([c + Vector((-0.55, yy, 0.9)), c + Vector((0.55, yy, 0.9))], 0.016, "steel")
+            g.blanket(c.x, c.y + yy, c.z + 0.92, 0.0, ("wool_red", "wool_navy", "plaid_blue", "canvas_tan")[g.rnd.randrange(4)], w=0.9, hang=0.45)
+        cols.append((c.x, c.y, fl + 0.45, 1.2, 0.7, 0.9))
+    counter_goods(g, [brushes(), ph("cleaner", 2), helmets("felt_black")])
+
+
+@theme("clothing")
+def _clothing(g, rows, hw, hd, fl, cols, H, WT, CEIL):
+    fill_rows(g, rows, [folded_stack(["denim", "denim", "canvas_tan"]), folded_stack(["plaid_red", "plaid_blue", "plaid_green"]),
+                        folded_stack(["knit_cream", "knit_gray"]), hats("felt_brown"), hats("felt_black"), hats("felt_white"),
+                        boots_pair("leather"), ph("bucket_hat"), ph("boots_rubber")], H)
+    for s in (-1, 1):
+        x = s * (hw - WT - 0.35)
+        rail(g, x, -2.4, x, 1.6, fl + 1.75, ["plaid_red", "plaid_blue", "plaid_green", "denim", "knit_cream", "canvas_tan"],
+             ["shirt", "shirt", "coat"])
+        cols.append((x, -0.4, fl + 1.0, 0.6, 4.2, 2.0))
+    c1, c2 = _corners(hw, hd, fl)
+    for c in (c1, c2):
+        top = table(g, c, w=0.9, d=0.6, h=0.75)
+        table_goods(g, top, [hats("felt_brown"), boots_pair("leather_black")], w=0.8, rows=1)
+    for i, c in enumerate(_islands(hw, fl)):
+        top = table(g, c)
+        table_goods(g, top, [folded_stack(["denim", "canvas_tan"]), folded_stack(["plaid_red", "plaid_blue", "knit_cream"])])
+        cols.append((c.x, c.y, fl + 0.4, 1.1, 0.65, 0.8))
+    # a rack of jeans by the door
+    rail(g, -0.9, -4.0, 0.9, -4.0, fl + 1.15, ["denim", "denim", "canvas_tan", "knit_gray"], ["jeans"])
+    cols.append((0.0, -4.0, fl + 0.6, 2.0, 0.5, 1.2))
+    counter_goods(g, [hats("felt_brown"), folded_stack(["plaid_red", "denim"])])
+
+
+@theme("equipment")
+def _equipment(g, rows, hw, hd, fl, cols, H, WT, CEIL):
+    fill_rows(g, rows, [ph("toolbox"), ph("oil_tin", 3), ph("oil_can", 2), ph("jerry"), ph("jerry_metal"), ph("tape", 4), ph("bucket", s=0.55),
+                        ph("cleaner", 3), ph("lamp"), ph("hammer", 3), tins("tins_care", 4)], H)
+    c1, c2 = _corners(hw, hd, fl)
+    for c, k in ((c1, 0), (c2, 1)):
+        g.put("jerry_metal", c.x - 0.3, c.y, c.z, 0.2)
+        g.put("jerry", c.x + 0.25, c.y + 0.1, c.z, -0.3)
+        g.put("toolbox", c.x, c.y + 0.4, c.z, 0.0)
+    for i, c in enumerate(_islands(hw, fl)):
+        top = table(g, c)
+        table_goods(g, top, [ph("toolbox"), ph("hatchet", 2), ph("saw"), ph("hammer", 2), ph("tape", 3), ph("crowbar", 2)])
+        cols.append((c.x, c.y, fl + 0.4, 1.1, 0.65, 0.8))
+    for k in range(3):
+        g.put(("sledge", "spade", "sledge")[k], hw - WT - 0.22, -3.6 + k * 0.25, fl, -math.pi / 2, tilt=('X', 0.1))
+    counter_goods(g, [ph("tape", 2), ph("oil_tin", 2), ph("hammer")])
+
+
+@theme("farrier")
+def _farrier(g, rows, hw, hd, fl, cols, H, WT, CEIL):
+    fill_rows(g, rows, [tins("tins_care", 4), ph("toolbox"), ph("hammer", 3), brushes(), ph("oil_tin", 2), ph("cleaner", 3),
+                        ph("mallet", 2)], H)
+    for s in (-1, 1):
+        x = s * (hw - WT - 0.03)
+        face = math.pi if s > 0 else 0.0
+        pegboard(g, x, -2.6, 2.0, fl + 0.9, fl + 2.4, face, ["shoe", "shoe", "hammer", "hatchet", "saw", "crowbar", "mallet", "tape"])
+        cols.append((s * (hw - WT - 0.1), -0.3, fl + 1.2, 0.2, 4.6, 2.4))
+    # anvil on a stump and a forge corner
+    c1, c2 = _corners(hw, hd, fl)
+    g.lathe(c1, [(0.0, 0), (0.22, 0), (0.24, 0.05), (0.22, 0.55), (0.0, 0.56)], "brush_wood", sides=12)
+    a = c1 + Vector((0, 0, 0.56))
+    g.box(a + Vector((0, 0, 0.06)), (0.28, 0.16, 0.12), 0.0, "iron")
+    g.box(a + Vector((0, 0, 0.16)), (0.12, 0.1, 0.1), 0.0, "iron")
+    g.box(a + Vector((0.04, 0, 0.25)), (0.4, 0.12, 0.08), 0.0, "iron")
+    g.lathe(a + Vector((0.36, 0, 0.21)), [(0.0, 0), (0.05, 0.0), (0.0, 0.08)], "iron", sides=8)
+    g.put("hammer", a.x - 0.05, a.y, a.z + 0.29, 0.0, tilt=('Y', 1.5708))
+    for k in range(4):
+        g.horseshoe(c2.x - 0.3 + k * 0.18, c2.y, c2.z + 0.9, -math.pi / 2)
+    top = table(g, c2, w=0.9, d=0.6, h=0.75)
+    for c in _islands(hw, fl):
+        top = table(g, c)
+        for k in range(8):
+            g.tube([top + Vector((-0.4 + k * 0.11 + math.sin(a_) * 0.05, math.cos(a_) * 0.055, 0.008)) for a_ in
+                    [math.radians(-110 + j * 27.5) for j in range(9)]], 0.009, "iron", sides=4)
+        g.put("toolbox", top.x + 0.2, top.y + 0.15, top.z, 0.0)
+        cols.append((c.x, c.y, fl + 0.4, 1.1, 0.65, 0.8))
+    counter_goods(g, [ph("hammer", 2), tins("tins_care", 3)])
+
+
+@theme("general")
+def _general(g, rows, hw, hd, fl, cols, H, WT, CEIL):
+    fill_rows(g, rows, [ph("cans", 3), ph("cartons"), jars("jars_food", 4), ph("jug"), ph("enamel"), ph("lamp"), in_basket("apple"),
+                        ph("bucket_hat"), ph("gloves", 2), ph("oil_tin", 2), grocery_boxes(), ph("gallon", 2)], H)
+    c1, c2 = _corners(hw, hd, fl)
+    g.sack_pile(c1.x, c1.y, c1.z, 0.0, ["sack_flour", "sack_oats", "sack_seed"], layers=2)
+    g.put("crock", c2.x, c2.y, c2.z, 0.0)
+    g.put("bucket", c2.x + 0.4, c2.y + 0.4, c2.z, 0.0)
+    g.put("crate", c2.x - 0.1, c2.y + 0.55, c2.z, math.pi / 2)
+    for i, c in enumerate(_islands(hw, fl)):
+        top = table(g, c)
+        table_goods(g, top, [in_basket("apple", 6), jars("jars_food", 3), ph("lamp"), folded_stack(["plaid_red", "knit_cream"])])
+        cols.append((c.x, c.y, fl + 0.4, 1.1, 0.65, 0.8))
+    counter_goods(g, [jars("jars_food", 3), ph("lamp")])
+
+
+@theme("sales")
+def _sales(g, rows, hw, hd, fl, cols, H, WT, CEIL):
+    fill_rows(g, rows, [trophies(), ph("horse_bust"), ph("photo", 2), ph("statue"), ph("binder", 2), rosettes_f(), ph("frame")], H)
+    c1, c2 = _corners(hw, hd, fl)
+    g.saddle_stand(c1.x, c1.y, c1.z, 0.0)
+    top = table(g, c2, w=0.9, d=0.6, h=0.78)
+    g.put("horse_bust", top.x, top.y, top.z, 0.0)
+    for i, c in enumerate(_islands(hw, fl)):
+        top = table(g, c)
+        table_goods(g, top, [ph("binder"), ph("photo", 2), trophies(), rosettes_f()])
+        cols.append((c.x, c.y, fl + 0.4, 1.1, 0.65, 0.8))
+    counter_goods(g, [ph("binder"), ph("photo"), trophies()])
+
+
+def rosettes_f():
+    def f(g, p, rz, n_, hmax, u):
+        if hmax < 0.28:
+            return 0
+        for k in range(3):
+            q = p + u * (0.07 + k * 0.14) - n_ * 0.12
+            g.rosette(q.x, q.y, q.z + 0.24, rz, g.rnd.randrange(4))
+        return 0.42
+    return f
+
+
+@theme("breeding")
+def _breeding(g, rows, hw, hd, fl, cols, H, WT, CEIL):
+    fill_rows(g, rows, [ph("binder", 2), ph("medbox"), tins("tins_vet", 4), ph("spray", 3), ph("photo", 2), trophies(), rosettes_f(),
+                        ph("horse_bust")], H)
+    c1, c2 = _corners(hw, hd, fl)
+    for c in (c1, c2):
+        g.hay_bale(c.x, c.y, c.z, 0.0)
+        g.hay_bale(c.x, c.y + 0.46, c.z, 0.0)
+    for i, c in enumerate(_islands(hw, fl)):
+        top = table(g, c)
+        table_goods(g, top, [ph("binder"), ph("photo"), ph("medbox")])
+        cols.append((c.x, c.y, fl + 0.4, 1.1, 0.65, 0.8))
+    counter_goods(g, [ph("binder"), ph("photo")])
+
+
+@theme("vet")
+def _vet(g, rows, hw, hd, fl, cols, H, WT, CEIL):
+    fill_rows(g, rows, [ph("medbox"), tins("tins_vet", 5), tins("tins_vet", 4, 0.24, 0.045, True), ph("spray", 3), ph("bleach", 2),
+                        ph("medtape", 4), ph("binder"), jars("jars_treat", 3)], H)
+    c1, c2 = _corners(hw, hd, fl)
+    top = table(g, c1, w=1.0, d=0.6, h=0.9, cell="steel")              # exam table
+    g.put("medbox", top.x, top.y, top.z, 0.0)
+    g.put("bucket", c2.x, c2.y, c2.z, 0.0)
+    g.sack_pile(c2.x + 0.0, c2.y + 0.6, c2.z, 0.0, ["sack_sweet", "sack_oats"], layers=2)
+    for i, c in enumerate(_islands(hw, fl)):
+        top = table(g, c)
+        table_goods(g, top, [tins("tins_vet", 4), ph("medbox"), ph("spray", 2)])
+        cols.append((c.x, c.y, fl + 0.4, 1.1, 0.65, 0.8))
+    counter_goods(g, [ph("binder"), tins("tins_vet", 3), ph("medtape", 3)])
+
+
+@theme("bakery")
+def _bakery(g, rows, hw, hd, fl, cols, H, WT, CEIL):
+    def tray_of(key, n=5):
+        def f(g_, p, rz, n_, hmax, u):
+            q = p + u * 0.25
+            g_.box((q.x, q.y, q.z + 0.01), (0.48, 0.32, 0.02), rz, "steel")
+            for k in range(n):
+                o = Matrix.Rotation(rz, 3, 'Z') @ Vector(((k % 3 - 1) * 0.14, (k // 3 - 0.5) * 0.12, 0))
+                g_.put(key, q.x + o.x, q.y + o.y, q.z + 0.02, rz + g_.rnd.uniform(-0.3, 0.3))
+            return 0.5
+        return f
+    def loaves(g_, p, rz, n_, hmax, u):
+        for k in range(3):
+            q = p + u * (0.12 + k * 0.2)
+            g_.lump(q, (0.17, 0.28, 0.12), "bread", rz, noise=0.04)
+        return 0.6
+    fill_rows(g, rows, [tray_of("croissant"), ph("buns"), loaves, loaves, in_basket("croissant", 5), ph("cake"), jars("jars_food", 3)], H)
+    c1, c2 = _corners(hw, hd, fl)
+    g.sack_pile(c1.x, c1.y, c1.z, 0.0, ["sack_flour"], layers=2)
+    top = table(g, c2, w=0.9, d=0.6, h=0.8)
+    g.put("cake", top.x - 0.2, top.y, top.z, 0.0)
+    g.put("cake", top.x + 0.2, top.y, top.z, 0.0)
+    for i, c in enumerate(_islands(hw, fl)):
+        top = table(g, c)
+        table_goods(g, top, [tray_of("croissant", 6), loaves, ph("buns")])
+        cols.append((c.x, c.y, fl + 0.4, 1.1, 0.65, 0.8))
+    counter_goods(g, [ph("cake"), tray_of("croissant", 4), loaves])
+
+
+def _dining(g, hw, fl, cols, food):
+    """Café or diner tables with chairs and a meal on each."""
+    for i, c in enumerate(_islands(hw, fl)):
+        top = table(g, c, w=0.9, d=0.9, h=0.76, cell="paint_white")
+        for s in (-1, 1):
+            ch = c + Vector((s * 0.7, 0, 0))
+            g.box(ch + Vector((0, 0, 0.45)), (0.42, 0.42, 0.04), 0.0, "rack_wood")
+            for dx in (-0.18, 0.18):
+                for dy in (-0.18, 0.18):
+                    g.box(ch + Vector((dx, dy, 0.22)), (0.035, 0.035, 0.44), 0.0, "rack_wood")
+            g.box(ch + Vector((s * 0.19, 0, 0.72)), (0.04, 0.42, 0.5), 0.0, "rack_wood")
+            g.put("plate", top.x + s * 0.2, top.y, top.z, 0.0)
+            g.put(food[(i + s) % len(food)], top.x + s * 0.2, top.y, top.z + 0.02, g.rnd.uniform(0, 6.28))
+        g.put("jug", top.x, top.y + 0.25, top.z, 0.0, s=0.7)
+        cols.append((c.x, c.y, fl + 0.4, 2.0, 0.9, 0.8))
+
+
+@theme("cafe")
+def _cafe(g, rows, hw, hd, fl, cols, H, WT, CEIL):
+    fill_rows(g, rows, [ph("jug"), ph("plate", 3), ph("bowl", 3), ph("enamel"), jars("jars_food", 4), ph("cans", 2), in_basket("croissant", 5),
+                        ph("cake")], H)
+    _dining(g, hw, fl, cols, ["croissant", "cake", "croissant"])
+    c1, c2 = _corners(hw, hd, fl)
+    g.put("crock", c1.x, c1.y, c1.z, 0.0)
+    top = table(g, c2, w=0.9, d=0.6, h=0.8)
+    g.put("cake", top.x, top.y, top.z, 0.0)
+    counter_goods(g, [ph("cake"), in_basket("croissant", 5), ph("jug")])
+
+
+@theme("diner")
+def _diner(g, rows, hw, hd, fl, cols, H, WT, CEIL):
+    fill_rows(g, rows, [ph("plate", 3), ph("bowl_big"), ph("enamel"), ph("jug"), ph("cans", 3), jars("jars_food", 4), ph("gallon", 2), ph("buns")], H)
+    _dining(g, hw, fl, cols, ["buns", "cake", "bowl"])
+    c1, c2 = _corners(hw, hd, fl)
+    g.put("crock", c1.x, c1.y, c1.z, 0.0)
+    g.put("enamel", c2.x, c2.y, c2.z + 0.0, 0.0)
+    counter_goods(g, [ph("enamel"), ph("buns"), ph("jug")])
+
+
+@theme("grocery")
+def _grocery(g, rows, hw, hd, fl, cols, H, WT, CEIL):
+    fill_rows(g, rows, [ph("cans", 3), ph("cartons"), grocery_boxes(), grocery_boxes(5), ph("gallon", 2), jars("jars_food", 4), ph("cheese", 2),
+                        in_basket("lemon"), in_basket("lime"), ph("buns")], H)
+    c1, c2 = _corners(hw, hd, fl)
+    for c, picks in ((c1, ["apple", "pear"]), (c2, ["lemon", "yam"])):
+        top = table(g, c, w=1.0, d=0.6, h=0.7)
+        for k, fr in enumerate(picks):
+            in_crate_tilted(fr, 12)(g, top + Vector((-0.5 + k * 0.5, 0, 0)), 0.0, Vector((0, -1, 0)), 0.4, Vector((1, 0, 0)))
+    for i, c in enumerate(_islands(hw, fl)):
+        top = table(g, c)
+        for k, fr in enumerate((["apple", "pear"], ["lime", "yam"])[i]):
+            in_crate_tilted(fr, 12)(g, top + Vector((-0.5 + k * 0.5, -0.0, 0)), 0.0, Vector((0, -1, 0)), 0.4, Vector((1, 0, 0)))
+        g.put("bananas", top.x, top.y + 0.2, top.z + 0.1, 0.0)
+        cols.append((c.x, c.y, fl + 0.4, 1.1, 0.65, 0.8))
+    counter_goods(g, [in_basket("apple", 6), ph("bananas")])
+
+
+@theme("jewelry")
+def _jewelry(g, rows, hw, hd, fl, cols, H, WT, CEIL):
+    fill_rows(g, rows, [ph("brass_a", 2), ph("brass_b", 2), ph("vase"), ph("clock"), jewelry_tray(), ph("watch", 3), ph("vase_old")], H)
+    for i, c in enumerate(_islands(hw, fl)):
+        top = table(g, c, w=1.2, d=0.6, h=0.9, cell="paint_white")
+        g.box((top.x, top.y, top.z + 0.015), (1.1, 0.5, 0.03), 0.0, "velvet")
+        for k in range(3):
+            jewelry_tray()(g, top + Vector((-0.55 + k * 0.38, -0.05, 0.03)), 0.0, Vector((0, -1, 0)), 0.3, Vector((1, 0, 0)))
+        for k in range(3):
+            g.necklace(top.x - 0.4 + k * 0.4, top.y + 0.18, top.z + 0.18, -math.pi / 2, ("gold", "silver")[k % 2], k % 4)
+        cols.append((c.x, c.y, fl + 0.45, 1.2, 0.6, 0.9))
+    c1, c2 = _corners(hw, hd, fl)
+    for c in (c1, c2):
+        top = table(g, c, w=0.7, d=0.5, h=1.0, cell="paint_white")
+        g.put(("statue", "vase_old")[c is c2], top.x, top.y, top.z, 0.0)
+    counter_goods(g, [jewelry_tray(), ph("watch", 2)])
+
+
+@theme("books")
+def _books_shop(g, rows, hw, hd, fl, cols, H, WT, CEIL):
+    fill_rows(g, rows, [books_fill(), books_fill(), books_fill(), ph("photo")], H, skip_mid=False)
+    for i, c in enumerate(_islands(hw, fl)):
+        top = table(g, c)
+        for k in range(5):
+            h = 0.0
+            for j in range(g.rnd.randint(3, 6)):
+                t = g.rnd.uniform(0.03, 0.05)
+                g.box((top.x - 0.4 + k * 0.2, top.y + g.rnd.uniform(-0.05, 0.05), top.z + h + t / 2), (0.16, 0.23, t), g.rnd.uniform(-0.1, 0.1),
+                      "books", (g.rnd.randrange(8) / 8, 0.3, (g.rnd.randrange(8) + 1) / 8, 0.7))
+                h += t
+        cols.append((c.x, c.y, fl + 0.4, 1.1, 0.65, 0.8))
+    c1, c2 = _corners(hw, hd, fl)
+    g.put("lamp", c1.x, c1.y, c1.z + table(g, c1, w=0.6, d=0.6, h=0.75).z - c1.z, 0.0)
+    g.put("clock", c2.x, c2.y + 0.0, c2.z + 1.6, 0.0)
+    counter_goods(g, [books_fill(), ph("lamp")])
+
+
+@theme("gifts")
+def _gifts(g, rows, hw, hd, fl, cols, H, WT, CEIL):
+    def candles(g_, p, rz, n_, hmax, u):
+        for k in range(3):
+            q = p + u * (0.05 + k * 0.08)
+            g_.candle(q.x, q.y, q.z, 0.12 + k * 0.04)
+        return 0.26
+    fill_rows(g, rows, [ph("vase"), ph("vase_old"), ph("brass_a", 2), ph("statue"), ph("photo", 2), ph("bowl_big"), ph("clock"), candles,
+                        ph("basket"), ph("horse_bust"), jars("jars_food", 3)], H)
+    for i, c in enumerate(_islands(hw, fl)):
+        top = table(g, c)
+        table_goods(g, top, [ph("vase"), ph("photo"), candles, ph("bowl"), ph("statue")])
+        cols.append((c.x, c.y, fl + 0.4, 1.1, 0.65, 0.8))
+    c1, c2 = _corners(hw, hd, fl)
+    g.put("crock", c1.x, c1.y, c1.z, 0.0)
+    g.put("basket", c2.x, c2.y, c2.z, 0.0)
+    counter_goods(g, [candles, ph("photo"), ph("brass_b")])

@@ -133,6 +133,7 @@ namespace World.EditorTools
             TryShot(() => Overview(shots + "/world-overview.png"));
             TryShot(() => Overview(shots + "/world-overview-close.png", new Vector3(500f, 2300f, -2000f), new Vector3(500f, 0f, 500f), 52f));
             TryShot(() => GroundShots(shots));
+            TryShot(() => ShopInsideShots(shots));
             _ = scene;
         }
 
@@ -665,6 +666,34 @@ namespace World.EditorTools
                     Render(cam, Path.Combine(dir, v.name + ".png"), 1600, 900);
                     if (seaLook != null) seaLook.Apply(cam, false);
                     foreach (var t in near) WorldGrass.Clear(t);
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(cam.gameObject);
+            }
+        }
+
+        /// <summary>Inside several shops (B511 goods): from just inside the door toward the counter and back shelves.
+        /// Placed from the "ShopDoor" markers (6.5 m out from the shop's center along its front), so layout moves
+        /// need no camera edits.</summary>
+        static void ShopInsideShots(string dir)
+        {
+            var cam = ShotCamera(68f, 200f);
+            try
+            {
+                foreach (var who in new[] { "Gary", "Mary", "Frank", "Ray", "Mark", "Gus", "Bea", "Jade", "Ida", "Greta" })
+                {
+                    var door = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                        .FirstOrDefault(t => t.name.StartsWith("ShopDoor " + who));
+                    if (door == null) { Debug.LogWarning("[World] no shop door for " + who); continue; }
+                    var fwd = door.forward;
+                    var center = door.position - fwd * 6.5f;
+                    var p = center + fwd * 3.9f + Vector3.up * (0.18f + 1.62f);
+                    var q = center - fwd * 4.6f + Vector3.up * (0.18f + 1.1f);
+                    cam.transform.position = p;
+                    cam.transform.rotation = Quaternion.LookRotation(q - p);
+                    Render(cam, Path.Combine(dir, "world-shop-inside-" + who.ToLowerInvariant() + ".png"), 1600, 900);
                 }
             }
             finally
