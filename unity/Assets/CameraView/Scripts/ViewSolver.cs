@@ -216,17 +216,30 @@ namespace CameraView
         /// rays and one up; measured four times a second.</summary>
         public static float Closeness(Vector3 eye, Transform ignore)
         {
-            if (Time.realtimeSinceStartup < nextRoom) return room;
+            // Measured again at once after a jump (a teleport, the next CI still): CI stills taken within a quarter
+            // second of each other all read the first spot's value.
+            if (Time.realtimeSinceStartup < nextRoom && (eye - roomAt).sqrMagnitude < 0.25f) return room;
             nextRoom = Time.realtimeSinceStartup + 0.25f;
+            roomAt = eye;
             const float reach = 7f;
             float sum = 0f;
             for (int i = 0; i < Around.Length; i++)
-                sum += RayFree(eye, Around[i], reach, ignore);
+            {
+                free[i] = RayFree(eye, Around[i], reach, ignore);
+                sum += free[i];
+            }
             float avg = sum / Around.Length;
+            // Half from the four nearest sides: a stall's open front onto the aisle used to dilute it to 0.35.
+            System.Array.Sort(free);
+            float near4 = (free[0] + free[1] + free[2] + free[3]) / 4f;
+            float d = 0.5f * avg + 0.5f * near4;
             float roof = RayFree(eye, Vector3.up, 6f, ignore) < 6f ? 1f : 0f;
-            room = Mathf.Clamp01(Mathf.InverseLerp(6.5f, 2.5f, avg) * (0.6f + 0.4f * roof));   // was 5.5 to 1.8: a stall read only 0.2
+            room = Mathf.Clamp01(Mathf.InverseLerp(6.5f, 2.5f, d) * (0.6f + 0.4f * roof));   // was 5.5 to 1.8: a stall read only 0.2
             return room;
         }
+
+        static Vector3 roomAt = new Vector3(1e6f, 0f, 0f);
+        static readonly float[] free = new float[8];
 
         static readonly RaycastHit[] rayHits = new RaycastHit[12];
 
