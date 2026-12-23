@@ -40,6 +40,7 @@ namespace Economy
             // Horse food.
             new Item { id = "treat", name = "horse treat", plural = "horse treats", section = Section.Horse, about = "Feed one to a horse." },
             new Item { id = "hayflake", name = "flake of hay", plural = "flakes of hay", section = Section.Horse, about = "Pack it at the barn; feed it on the trail." },
+            new Item { id = "grainscoop", name = "scoop of grain", plural = "scoops of grain", section = Section.Horse, about = "Pack it at the barn; your horse eats it on the trail." },
             new Item { id = "waterjug", name = "water jug", plural = "water jugs", section = Section.Horse, about = "Fill it at the barn; your horse drinks it on the trail." },
             new Item { id = "mertreat", name = "mer treat", plural = "mer treats", section = Section.Horse, about = "For a mer-horse." },
             new Item { id = "carrot", name = "carrot", plural = "carrots", section = Section.Horse, about = "A little food; wild horses warm to you." },

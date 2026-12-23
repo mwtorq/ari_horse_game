@@ -34,6 +34,9 @@ namespace GameSound
             Vector3 d = p - last;
             last = p;
             if (link != null && link.Riding) { travelled = 0f; return; }
+            // Sitting in the truck or car the player is carried along: no steps ("when driving, it sounds like you're
+            // walking or trotting very fast", user, Dec 23, 2026; B623).
+            if (Vehicles.VehicleDrive.Current != null) { travelled = 0f; return; }
 
             bool grounded = body == null || body.isGrounded;
             if (!grounded) airTime += dt;

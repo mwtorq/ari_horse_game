@@ -336,9 +336,54 @@ namespace Vehicles
             for (int i = 0; i < n; i++)
             {
                 var h = hits[i];
-                if (h == null || h is TerrainCollider || IsOwn(h)) continue;
+                if (h == null || IsOwn(h)) continue;
+                if (h is TerrainCollider tc) { if (TreeIn(tc, c, half, rot)) return true; continue; }
                 if (player != null && h.transform.IsChildOf(player.transform)) continue;
                 return true;
+            }
+            return false;
+        }
+
+        // Terrain trees are part of the TerrainCollider, and the box always touches the ground, so the overlap test
+        // above skipped every tree and the truck drove through them (user, Dec 23). Check trunks by hand instead.
+        static readonly Dictionary<int, Vector3[]> trunks = new Dictionary<int, Vector3[]>();   // by TerrainData id, so
+        // streamed-out tiles (RanchMemory) are not held in memory by this cache
+
+        static bool TreeIn(TerrainCollider tc, Vector3 c, Vector3 half, Quaternion rot)
+        {
+            var td = tc.terrainData;
+            if (td == null) return false;
+            if (!trunks.TryGetValue(td.GetInstanceID(), out var list))
+            {
+                var inst = td.treeInstances;
+                var protos = td.treePrototypes;
+                list = new Vector3[inst.Length];                  // x, z in tile units (0..1), trunk radius in meters
+                for (int i = 0; i < inst.Length; i++)
+                {
+                    float r = 0.45f;
+                    var pi = inst[i].prototypeIndex;
+                    if (pi >= 0 && pi < protos.Length && protos[pi].prefab != null)
+                    {
+                        var cap = protos[pi].prefab.GetComponent<CapsuleCollider>();
+                        if (cap == null) continue;                    // a tree without a trunk collider is walk-through too
+                        r = cap.radius;
+                    }
+                    list[i] = new Vector3(inst[i].position.x, inst[i].position.z, r * Mathf.Max(0.5f, inst[i].widthScale));
+                }
+                if (trunks.Count > 64) trunks.Clear();
+                trunks[td.GetInstanceID()] = list;
+            }
+            Vector3 o = tc.transform.position, sz = td.size;
+            var inv = Quaternion.Inverse(rot);
+            float reach = Mathf.Max(half.x, half.z) + 1.5f;
+            for (int i = 0; i < list.Length; i++)
+            {
+                if (list[i].z <= 0f) continue;
+                float wx = o.x + list[i].x * sz.x, wz = o.z + list[i].y * sz.z;
+                float dx = wx - c.x, dz = wz - c.z;
+                if (Mathf.Abs(dx) > reach || Mathf.Abs(dz) > reach) continue;
+                var l = inv * new Vector3(dx, 0f, dz);
+                if (Mathf.Abs(l.x) < half.x + list[i].z && Mathf.Abs(l.z) < half.z + list[i].z) return true;
             }
             return false;
         }

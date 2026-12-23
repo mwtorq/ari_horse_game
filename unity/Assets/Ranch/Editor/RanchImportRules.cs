@@ -97,6 +97,6 @@ namespace Ranch.EditorTools
         }
 
         static bool IsHorse(string path) => path.StartsWith(ArtRoot) && path.EndsWith("Horse.fbx");
-        static bool IsAnimated(string path) => IsHorse(path) || (path.StartsWith(ArtRoot) && path.EndsWith("BarnCat.fbx"));
+        static bool IsAnimated(string path) => IsHorse(path) || (path.StartsWith(ArtRoot) && (path.EndsWith("BarnCat.fbx") || path.EndsWith("BarnCatWalk.fbx")));
     }
 }
