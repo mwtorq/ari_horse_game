@@ -221,6 +221,7 @@ namespace Backlog
             if (rounds > 0) { coins = RanchChampionship.RepeatPay(coins, rounds); gems = 0; }
             string pay = RanchWallet.Earn(coins, Mathf.RoundToInt(pct / 4f));
             if (gems > 0) pay += "  " + RanchWallet.EarnGems(gems);
+            if (place < 3) Economy.Ribbons.Record(freestyle ? "Dressage freestyle" : "Dressage", place, $"{pct:0.0}%");   // B427
             RanchChampionship.FreestyleClass = freestyle;
             string champ = RanchChampionship.Report("dressage", pct);
             RanchChampionship.FreestyleClass = false;
