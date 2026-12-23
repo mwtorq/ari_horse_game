@@ -477,6 +477,19 @@ for i, (bx_, by_, lvl) in enumerate(STACK):
 for k in range(14):
     detail.append(box("Loose", "hay", (LX0 + BSX + rng.uniform(0.7, 3.4), IN_Y1 - rng.uniform(2.05, 2.6), LFL + 0.01),
                       (rng.uniform(0.08, 0.25), rng.uniform(0.01, 0.03), 0.01), rz=rng.uniform(0, 3.1)))
+# more loose straw (B571 second pass): strands along the foot of the stack and toward the door, and a few flat
+# trodden patches. Own random stream so nothing else in the room moves.
+srng = random.Random(571)
+for k in range(46):
+    near = k < 26
+    sx_ = LX0 + BSX + srng.uniform(0.5, 3.6)
+    sy_ = IN_Y1 - (srng.uniform(1.95, 2.3) if near else srng.uniform(2.3, 3.6))
+    detail.append(box("Straw", "hay", (sx_, sy_, LFL + 0.006 + srng.uniform(0, 0.01)),
+                      (srng.uniform(0.12, 0.34), srng.uniform(0.006, 0.014), 0.006), rz=srng.uniform(0, 3.1)))
+for k in range(4):
+    detail.append(lump("StrawPatch", "hay", (LX0 + BSX + 0.9 + k * 0.8 + srng.uniform(-0.2, 0.2),
+                       IN_Y1 - srng.uniform(2.05, 2.5), LFL + 0.012), (srng.uniform(0.35, 0.6), srng.uniform(0.25, 0.4), 0.025),
+                       noise=0.3, subdiv=2, seed=571 + k))
 # feed bins: blue plastic drums along the outer wall, galvanized cans by the partition
 drum = gltf("Barrel_02", "br_drum", 3000, height=0.9)
 for k, y in enumerate((0.15, 0.85, 1.55)):
