@@ -127,7 +127,7 @@ Along the long roads lie five small towns (Pine Hollow, Copper Creek, Maple Ridg
 | Walt, Nell | Training tracks, east of the ranch | Track hands: paid speed sessions |
 | Marina, Nereus, Coralyn | Underwater city | Merfolk: they swim over and hover face to face when you come near, so you can talk to them |
 
-Each named person has a favor for you every day. Townsfolk, children and city crowds come and go with the time of day, people walk the town and city sidewalks in natural curves with their feet planted, the same faces turn up in different everyday clothes, nobody stands in step with their neighbour, and neighbours stop to chat.
+Each named person has a favor for you every day. Townsfolk, children and city crowds come and go with the time of day. People walk the town and city sidewalks in natural curves with their feet planted, and neighbours stop to chat. The background townsfolk wear a mix of everyday clothes, so the same outfit doesn't keep turning up, and nobody stands or sways in step with the person next to them.
 
 ### Progression
 - **Coins** are the everyday currency. **XP** only counts your progress and raises your level, up to 50; it is never spent, and selling things pays coins only. **Gems** are rare: won at championships, mined in the gem mine, found now and then in caves and shells, and one a day for finishing every task. They buy the better items in each shop.
