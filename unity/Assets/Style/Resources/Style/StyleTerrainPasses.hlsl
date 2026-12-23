@@ -7,6 +7,7 @@
 half _StyleSnow;   // 1 while winter snow is out with the drawn style (set by Style.StyleLook)
 
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+#include "StyleUnder.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DBuffer.hlsl"
 
@@ -520,6 +521,7 @@ void SplatmapFragment(
     half snow = _StyleSnow * smoothstep(0.66h, 0.80h, min(albedo.r, albedo.g)) * step(albedo.r, albedo.b + 0.02h);
     half amount = dot(light, half3(0.3h, 0.59h, 0.11h)) * 1.3h;
     light = lerp(light, amount * lerp(half3(0.80h, 0.88h, 1.06h), half3(1.03h, 1.03h, 1.04h), smoothstep(0.62h, 0.95h, lit)), snow);
+    light += sun.color * (StyleCaustic(inputData.positionWS, inputData.normalWS) * cast);
     half4 color = half4(albedo * light, alpha);
 
     SplatmapFinalColor(color, inputData.fogCoord);
