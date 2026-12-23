@@ -374,7 +374,7 @@ There are two kinds of run:
 
 Commit tags pick the stills: `[shots: breed,people]` renders only stills whose file names start with those prefixes, and `[no shots]` renders none. Hand-started runs take `ipa` and `shots` inputs. A new push does not cancel a running build; it waits, and only the newest waiting push builds. The runs need the repository secrets `UNITY_LICENSE`, `UNITY_EMAIL` and `UNITY_PASSWORD`.
 
-The **README check** ([`.github/workflows/readme-check.yml`](.github/workflows/readme-check.yml)) runs in seconds on Linux for every PR into `ongoing` or `main`. It fails a PR that changes the game (`unity/Assets/**`) without changing `README.md`, unless the PR description says `[no readme]` (for changes a player can't see, such as build hooks or test stills).
+The **README check** ([`.github/workflows/readme-check.yml`](.github/workflows/readme-check.yml)) runs in seconds on Linux. It fails a PR into `ongoing` or `main` that changes the game (`unity/Assets/**`) without changing `README.md`, unless the PR description says `[no readme]` (for changes a player can't see, such as build hooks or test stills). It runs on each PR, again on the merge into `ongoing` or `main` (which also catches PRs whose last commit said `[skip ci]`), and by hand for one PR number.
 
 Rules for CI (from [`CLAUDE.md`](CLAUDE.md)): one IPA run at a time, put `[skip ci]` on work-in-progress and docs-only commits, and build only the SideStore IPA unless asked otherwise. The older [`build-ios-ipa.yml`](.github/workflows/build-ios-ipa.yml) builds the legacy SceneKit app.
 
