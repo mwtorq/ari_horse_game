@@ -193,7 +193,33 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
         else:
             # and pull the peeled patches halfway back to the paint color: wear stays readable, grime goes
             paint = np.median(w.reshape(-1, 3), axis=0)
-            w = paint + (w - paint) * (0.32 if "barn_red" in name else 0.5)
+            w = paint + (w - paint) * (0.32 if "barn_red" in name else 0.28 if any(k in name for k in ("siding", "fence", "trim", "shutter")) else 0.5)
+        rgb = Image.fromarray(np.clip(w, 0, 255).astype(np.uint8), "RGB")
+    if "bark" in name:
+        # Bark drawn from scratch, as the reference games draw trunks: a smooth warm brown with long, crisp
+        # upright strokes in a darker and a lighter brown. Tiles in both directions.
+        import random
+        rnd = random.Random(7)
+        n = rgb.size[0]
+        im3 = Image.new("RGB", (n * 3, n * 3), (112, 80, 54))
+        from PIL import ImageDraw
+        dr = ImageDraw.Draw(im3)
+        for _ in range(150):
+            x, y = rnd.uniform(0, n), rnd.uniform(0, n)
+            ln, wd = n * rnd.uniform(0.10, 0.34), n * rnd.uniform(0.006, 0.016)
+            col = rnd.choice([(84, 58, 40), (92, 64, 44), (134, 100, 68), (126, 92, 62)])
+            lean = n * rnd.uniform(-0.012, 0.012)
+            for ox in (0, n, 2 * n):
+                for oy in (0, n, 2 * n):
+                    dr.polygon([(x + ox - wd, y + oy), (x + ox + wd, y + oy), (x + ox + lean + wd * 0.3, y + oy + ln),
+                                (x + ox + lean - wd * 0.3, y + oy + ln)], fill=col)
+        rgb = im3.resize((n * 3 // 1, n * 3 // 1)).crop((n, n, 2 * n, 2 * n))
+    if "slate_worn" in name:
+        # the old roof: moss and dark stains out, an even warm gray, each slate still readable
+        w = np.asarray(rgb, np.float32)
+        g = w @ np.array([0.299, 0.587, 0.114], np.float32)
+        w = g[..., None] + (w - g[..., None]) * 0.25
+        w = w * np.array([1.06, 1.0, 0.96], np.float32)
         rgb = Image.fromarray(np.clip(w, 0, 255).astype(np.uint8), "RGB")
     if "rock" in name:
         # Rocks as the reference games paint them: a few broad flat planes in soft pink-lilac stone colors with
@@ -220,6 +246,8 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
     target = np.clip(mean_before * np.array(tone, np.float32), 0, 1)
     if "bark" in name:
         target = np.array([100, 76, 56], np.float32) / 255.0      # trunks a warm mid brown, not gray-olive
+    if "slate_worn" in name:
+        target = np.array([132, 124, 118], np.float32) / 255.0    # a lighter warm gray roof
     if "barn_red" in name:
         target = np.array([138, 50, 42], np.float32) / 255.0      # a clean, bright barn red, as the drawn games paint barns
     if "cobble" in name:

@@ -50,6 +50,7 @@ namespace Style.EditorTools
                 ("forest", new Vector2(150f, 1150f), new Vector2(-420f, 1450f), 1.7f),
                 ("beach", new Vector2(-494f, -474f), new Vector2(-519f, -392f), 1.8f),
                 ("show", new Vector2(584f, 34f), new Vector2(700f, 37f), 1.9f),
+                ("city", new Vector2(2700f, 2640f), new Vector2(2850f, 2750f), 2.2f),
             };
 
             var grower = UnityEngine.Object.FindFirstObjectByType<World.WorldGrass>();
