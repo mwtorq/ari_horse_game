@@ -208,10 +208,10 @@ namespace Backlog
             bool best = score > Best;
             if (best) RanchStore.SetInt("dressage_show_best", score);
             // Prizes by place, as for jumping (user, Dec 22, 2026; B462): 50 coins and 5 gems, 30 coins and 1 gem,
-            // 10 coins, then nothing. Later rounds of a day pay a quarter of the coins and no gems.
+            // 10 coins, then nothing. Later rounds of a day pay 80%, 75%, then 70% of the coins (B475) and no gems.
             int place = pct >= 70f ? 0 : pct >= 62f ? 1 : pct >= 55f ? 2 : 3;
             int coins = new[] { 50, 30, 10, 0 }[place], gems = new[] { 5, 1, 0, 0 }[place];
-            if (rounds > 0) { coins /= 4; gems = 0; }
+            if (rounds > 0) { coins = RanchChampionship.RepeatPay(coins, rounds); gems = 0; }
             string pay = RanchWallet.Earn(coins, Mathf.RoundToInt(pct / 4f));
             if (gems > 0) pay += "  " + RanchWallet.EarnGems(gems);
             string champ = RanchChampionship.Report("dressage", pct);

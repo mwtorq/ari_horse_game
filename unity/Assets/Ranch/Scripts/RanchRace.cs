@@ -8,7 +8,7 @@ namespace Ranch
     /// round of the barrel pen. The world leaves markers in the scene: "RaceStart" (on the finish line, facing
     /// the way of travel), "RaceCenter", "BarrelStart" (the pen gate) and "Barrel 1" to "Barrel 3". Ride up to
     /// a start marker and a button starts the clock. Ribbons by time; the first run of a day pays in full,
-    /// later runs that day a quarter of the coins; the best time is kept per profile.
+    /// later runs that day 80%, 75%, then 70% of the coins; the best time is kept per profile.
     /// Every run starts with a countdown from 3 with the horse held at a halt; the clock starts on "Go!"
     /// (backlog B85). In the barrel pen a Tight turn button (held) swings the horse round the barrel faster
     /// than a normal turn, for the barrel round only.
@@ -216,7 +216,7 @@ namespace Ranch
             string id = Id(kind), key = "ranch_show_" + id + "_" + Day;
             int runs = RanchStore.GetInt(key, 0);
             RanchStore.SetInt(key, runs + 1);
-            if (runs > 0) { coins /= 4; gems = 0; }
+            if (runs > 0) { coins = RanchChampionship.RepeatPay(coins, runs); gems = 0; }
             float best = Best(id);
             bool isBest = best <= 0f || seconds < best;
             if (isBest) RanchStore.SetFloat("ranch_show_" + id + "_best", seconds);
