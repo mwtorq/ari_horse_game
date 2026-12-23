@@ -21,7 +21,7 @@ namespace Ranch
             if (lines != null)
             {
                 textRenderer = lines.GetComponent<MeshRenderer>();
-                if (lines.font == null) lines.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                lines.font = HorseChapter.Fonts.GameFont.Regular;
                 if (lines.font != null && textRenderer != null) textRenderer.sharedMaterial = lines.font.material;
             }
         }
