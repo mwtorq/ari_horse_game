@@ -471,7 +471,7 @@ namespace Ranch.EditorTools
             // and a tint alone cannot take the yellow out, so the bales use a desaturated, gray-brown straw texture
             // (hay_weathered_diff.jpg, made from hay_diff.jpg) with four light shades on top.
             // Sun-faded tan straw, from pale to gray-brown (the pink bales of Dec 23 were destroyed materials, below).
-            var tints = new[] { new Color(0.95f, 0.92f, 0.84f), new Color(0.82f, 0.78f, 0.70f), new Color(1f, 0.96f, 0.87f), new Color(0.74f, 0.70f, 0.61f) };
+            var tints = new[] { new Color(0.97f, 0.91f, 0.83f), new Color(0.84f, 0.77f, 0.69f), new Color(1f, 0.95f, 0.86f), new Color(0.76f, 0.69f, 0.60f) };
             var worn = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Ranch/Art/Textures/hay_weathered_diff.jpg");
             // One set of materials for every call (the food room, then the aisle): a second call used to save new
             // materials over the first call's files, which destroyed the ones already on the bales and left those
