@@ -328,14 +328,19 @@ for tag in ('F', 'M'):
         cat, meshes, part, cloth, smooth, icon = KINDS[kind]
         mname = MAT(oid)
         tint = [round(c / NEUTRAL_GAIN, 4) for c in col] + [1]
-        spec = {'base': neutral[part], 'smoothness': smooth, 'color': tint}
+        base = neutral[part]
+        if oid.endswith('ShowCoat'):
+            # a show coat has the white show shirt in its V, which a tint can't keep white: its own small texture
+            base = save(coat_color(tag, shade['button'] * weave('wool', 0.03), col), f'{P}City_{oid[0].upper() + oid[1:]}_col.jpg')
+            tint = [1, 1, 1, 1]; made += 1
+        spec = {'base': base, 'smoothness': smooth, 'color': tint}
         if part in normals and os.path.exists(os.path.join(TEX, normals[part])): spec['normal'] = normals[part]
         mats[mname] = spec
         opt = {'meshes': meshes, 'material': mname, 'materialOn': meshes}
         r['options'].setdefault(cat, {})[oid] = opt
         urider['options'] = [o for o in urider['options'] if o['id'] != oid] + [{'category': cat, 'id': oid, **opt}]
         uni['materials'] = [m for m in uni['materials'] if not (m['model'] == model and m['name'] == mname)] + [{
-            'model': model, 'name': mname, 'baseMap': neutral[part], 'normalMap': spec.get('normal', ''), 'color': tint,
+            'model': model, 'name': mname, 'baseMap': base, 'normalMap': spec.get('normal', ''), 'color': tint,
             'smoothness': smooth, 'alphaClip': 0.0, 'doubleSided': False, 'transparent': False, 'hairTint': False, 'variants': []}]
 
 # The shop's list of city pieces, for Rider.Wardrobe (one source: this file).

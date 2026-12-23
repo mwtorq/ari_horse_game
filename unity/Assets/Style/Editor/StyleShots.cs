@@ -103,6 +103,8 @@ namespace Style.EditorTools
             }
             try { Evening(cam, main, dir, render); }
             catch (Exception e) { Debug.LogWarning("[Style] evening shots failed: " + e); }
+            try { SeasonShots(cam, dir, render); }
+            catch (Exception e) { Debug.LogWarning("[Style] season shots failed: " + e); }
             finally
             {
                 StyleLook.Restore();
@@ -160,6 +162,53 @@ namespace Style.EditorTools
                 RenderSettings.ambientSkyColor = keep.a1; RenderSettings.ambientEquatorColor = keep.a2; RenderSettings.ambientGroundColor = keep.a3;
                 RenderSettings.fogColor = keep.fog; RenderSettings.reflectionIntensity = keep.refl;
                 clock.hour = keep.hour; clock.day = keep.day;
+            }
+        }
+
+        /// <summary>Fall and winter stills (style-fall-<view>-before/after.png, style-winter-...): the seasons' own look
+        /// is applied as in the game (found by name, so this folder needs no reference to it), then the style on top.
+        /// Views: the forest road, the ground by Mossy Cave and the ranch lane.</summary>
+        static void SeasonShots(Camera cam, string dir, Action<Camera, string> render)
+        {
+            Type look = null, season = null;
+            foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                look = look ?? asm.GetType("Rider.Seasons+Look");
+                season = season ?? asm.GetType("Rider.Seasons+Season");
+            }
+            var apply = look?.GetMethod("Apply", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+            var restore = look?.GetMethod("Restore", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+            if (apply == null || restore == null || season == null) { Debug.LogWarning("[Style] no seasons look for the season stills"); return; }
+            var views = new (string name, Vector2 from, Vector2 to, float eye)[]
+            {
+                ("forest", new Vector2(150f, 1150f), new Vector2(-420f, 1450f), 1.7f),
+                ("cave", new Vector2(-990f, 1880f), new Vector2(-1055f, 1930f), 2.4f),
+                ("lane", new Vector2(6f, 17f), new Vector2(120f, 22f), 1.9f),
+            };
+            try
+            {
+                foreach (string name in new[] { "Fall", "Winter" })
+                {
+                    apply.Invoke(null, new[] { Enum.Parse(season, name) });
+                    for (int pass = 0; pass < 2; pass++)
+                    {
+                        string tag = pass == 0 ? "before" : "after";
+                        if (pass == 1) StyleLook.Apply();
+                        foreach (var v in views)
+                        {
+                            var p = new Vector3(v.from.x, GroundAt(v.from.x, v.from.y) + v.eye, v.from.y);
+                            var q = new Vector3(v.to.x, GroundAt(v.to.x, v.to.y) + Mathf.Min(v.eye * 0.6f, 3f), v.to.y);
+                            cam.transform.SetPositionAndRotation(p, Quaternion.LookRotation(q - p));
+                            render(cam, Path.Combine(dir, $"style-{name.ToLowerInvariant()}-{v.name}-{tag}.png"));
+                        }
+                        StyleLook.Restore();
+                    }
+                }
+            }
+            finally
+            {
+                StyleLook.Restore();
+                restore.Invoke(null, null);
             }
         }
 
