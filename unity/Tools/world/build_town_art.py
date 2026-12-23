@@ -118,9 +118,12 @@ def sign_atlas(texts):
             d.text((64 - tw / 2, 8), t[1:], font=f, fill=(20, 20, 20))
             atlas.paste(cell, (x0, y0))
             continue
-        name, _, dist = t.partition("|")
+        street = t.startswith("@")                # a street name blade (B521): white on bright street-sign green
+        name, _, dist = t.lstrip("@").partition("|")
         road = bool(dist)
         paint, ink = ((243, 240, 230), (16, 18, 16)) if road else ((24, 58, 40), (250, 244, 224))
+        if street:
+            paint, ink = (18, 104, 62), (250, 250, 248)
         # flat paint with a whisper of board grain: lettering must not fight the background
         grain = rng.normal(0, 1, (ch, cw // 32)).repeat(32, axis=1)
         grain = (grain + np.roll(grain, 1, axis=1) + np.roll(grain, -1, axis=1)) / 3
@@ -1794,6 +1797,236 @@ def town_street(name, road_half, walk):
     return m.finish()
 
 
+def town_street_end(road_half, walk):
+    """Where the paved town street meets the dirt road (B520): the asphalt narrows from the street's width to the
+    road's 3.6 m over 9 m and the sidewalks ramp down to the ground, so there is no hard edge. Runs along +x."""
+    m = Mesh("TownStreetEnd" if road_half > 3.2 else "TownStreetEndB")
+    L, end_half = 9.0, 1.8
+    bm = m.bm
+    def slab(mat, pts_top, z0):
+        top = [bm.verts.new((x, y, z)) for x, y, z in pts_top]
+        bot = [bm.verts.new((x, y, z0)) for x, y, _ in pts_top]
+        faces = [bm.faces.new(top), bm.faces.new(bot[::-1])]
+        n = len(top)
+        for i in range(n):
+            j = (i + 1) % n
+            faces.append(bm.faces.new((bot[i], bot[j], top[j], top[i])))
+        m._tag(faces, mat)
+    slab("c_asphalt", [(0, -road_half, 0.05), (L, -end_half, -0.02), (L, end_half, -0.02), (0, road_half, 0.05)], -0.45)
+    for sgn in (-1, 1):
+        a, b = sgn * (road_half + 0.0), sgn * (road_half + 0.15 + walk)
+        pts = [(0, a, 0.15), (4.0, a - sgn * 0.0, 0.02), (4.0, b, 0.02), (0, b, 0.15)]
+        slab("c_pave", pts if sgn > 0 else pts[::-1], -0.4)
+    return m.finish()
+
+
+def hitch_rail():
+    """A hitching rail for tying horses outside a shop (B520): two turned posts and a round rail, 2.6 m."""
+    m = Mesh("HitchRail")
+    for x in (-1.2, 1.2):
+        m.cyl("t_wood_old", (x, 0, 0), 0.07, 1.05, sides=8)
+        m.cyl("t_wood_old", (x, 0, 1.05), 0.085, 0.06, sides=8)
+    m.cyl("t_wood_old", (-1.3, 0, 0.98), 0.045, 2.6, sides=8, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+    for x in (-0.7, 0.4):
+        m.cyl("t_iron", (x, 0.02, 0.92), 0.035, 0.012, sides=10, rot=Matrix.Rotation(math.radians(90), 4, 'X'))
+    return m.finish()
+
+
+def water_trough():
+    """A plank horse trough on legs with water in it (B520), 2.0 x 0.6 m."""
+    m = Mesh("WaterTrough")
+    L, W, H = 2.0, 0.62, 0.62
+    m.box("t_wood_old", (0, 0, 0.16), (L, W, 0.06))
+    for sgn in (-1, 1):
+        m.box("t_wood_old", (0, sgn * (W / 2 - 0.025), H / 2 + 0.08), (L, 0.05, H - 0.16))
+        m.box("t_wood_old", (sgn * (L / 2 - 0.025), 0, H / 2 + 0.08), (0.05, W, H - 0.16))
+        for y in (-1, 1):
+            m.box("t_wood_old", (sgn * (L / 2 - 0.12), y * (W / 2 - 0.08), 0.07), (0.1, 0.1, 0.14))
+    for x in (-0.6, 0.6):
+        m.box("t_iron", (x, 0, H / 2 + 0.08), (0.04, W + 0.02, H - 0.1))
+    m.box("t_water", (0, 0, H - 0.12), (L - 0.1, W - 0.1, 0.02))
+    return m.finish()
+
+
+def bench():
+    """A park bench: slatted seat and back on cast iron ends (B520), 1.8 m. Sitters face -y."""
+    m = Mesh("Bench")
+    for x in (-0.75, 0.75):
+        m.box("t_iron", (x, -0.18, 0.22), (0.05, 0.05, 0.44))
+        m.box("t_iron", (x, 0.2, 0.42), (0.05, 0.05, 0.84), rot=(math.radians(-8), 0, 0))
+        m.box("t_iron", (x, 0.0, 0.43), (0.05, 0.48, 0.04))
+        m.box("t_iron", (x, -0.05, 0.62), (0.04, 0.4, 0.04))
+    for k in range(4):
+        m.box("t_wood", (0, -0.2 + k * 0.12, 0.46), (1.8, 0.09, 0.035))
+    for k in range(3):
+        m.box("t_wood", (0, 0.23 + k * 0.012, 0.6 + k * 0.13), (1.8, 0.03, 0.09), rot=(math.radians(-8), 0, 0))
+    return m.finish()
+
+
+def planter(seed, w=1.4):
+    """A painted wooden planter box spilling with flowers (B520)."""
+    m = Mesh("Planter")
+    import random as _r
+    rnd = _r.Random(seed)
+    d, h = 0.55, 0.5
+    m.box("t_trim", (0, 0, h / 2), (w, d, h))
+    m.box("t_wood", (0, 0, h + 0.02), (w + 0.06, d + 0.06, 0.04))
+    m.box("g_soil", (0, 0, h + 0.02), (w - 0.08, d - 0.08, 0.06))
+    for k in range(int(w * 9)):
+        x, y = rnd.uniform(-w / 2 + 0.12, w / 2 - 0.12), rnd.uniform(-d / 2 + 0.1, d / 2 - 0.1)
+        r = rnd.uniform(0.09, 0.15)
+        m.cyl("g_leaf", (x, y, h + 0.03), r, rnd.uniform(0.12, 0.22), sides=6, r1=r * 0.5)
+        if rnd.random() < 0.7:
+            m.cyl(rnd.choice(["t_red", "g_gold", "g_cream", "t_red"]), (x + rnd.uniform(-0.04, 0.04), y, h + 0.16), 0.05, 0.06, sides=6, r1=0.035)
+    return m.finish()
+
+
+def flower_pot(seed):
+    """A clay pot of red geraniums for a porch step (B520)."""
+    m = Mesh("FlowerPot")
+    import random as _r
+    rnd = _r.Random(seed)
+    m.cyl("g_clay", (0, 0, 0), 0.16, 0.34, sides=12, r1=0.21)
+    m.cyl("g_soil", (0, 0, 0.3), 0.19, 0.03, sides=12)
+    for k in range(9):
+        a = k * 2.4
+        x, y = 0.11 * math.cos(a) * (k % 3) / 2, 0.11 * math.sin(a) * (k % 3) / 2
+        m.cyl("g_leaf", (x, y, 0.32), 0.09, 0.14, sides=6, r1=0.04)
+        if k % 2 == 0:
+            m.cyl("t_red", (x, y, 0.44 + rnd.uniform(0, 0.05)), 0.055, 0.06, sides=6, r1=0.03)
+    return m.finish()
+
+
+def mailbox():
+    """A rural mailbox on a post (B520): a round-topped box with its red flag up."""
+    m = Mesh("Mailbox")
+    m.box("t_wood", (0, 0, 0.55), (0.1, 0.1, 1.1))
+    m.box("t_wood", (0, -0.1, 1.08), (0.14, 0.45, 0.05))
+    m.box("t_iron", (0, -0.1, 1.2), (0.2, 0.46, 0.18))
+    m.cyl("t_iron", (0, 0.13, 1.29), 0.1, 0.46, sides=12, rot=Matrix.Rotation(math.radians(90), 4, 'X'))
+    m.box("t_red", (0.11, -0.05, 1.36), (0.012, 0.05, 0.22))
+    m.box("t_red", (0.11, -0.1, 1.45), (0.012, 0.14, 0.06))
+    return m.finish()
+
+
+def street_blade(name="StreetBlade", z=2.62, post=False):
+    """A green street name blade (B521), 0.95 x 0.24 m, lettered on both faces from its atlas cell; with post=True
+    it stands on a galvanized post. The text runs along x (Unity -x), so turn the blade parallel to its street."""
+    m = Mesh(name)
+    if post:
+        m.cyl("t_iron", (0, 0, 0), 0.035, 2.95, sides=10)
+        m.box("t_iron", (0, 0, 2.93), (0.06, 0.06, 0.06))
+    t = 0.02
+    m.box("t_iron", (0, 0, z), (0.97, t, 0.26))
+    for y in (-t / 2 - 0.003, t / 2 + 0.003):
+        q = [(0.465, y, z - 0.115), (-0.465, y, z - 0.115), (-0.465, y, z + 0.115), (0.465, y, z + 0.115)]
+        m.poly("t_sign", q if y > 0 else q[::-1])
+    ob = m.finish()
+    set_uv_rect(ob, "t_sign", 0, 0, 1, 1, 0, 2)
+    return ob
+
+
+def fire_hydrant():
+    """A red fire hydrant at the curb (B521), 0.8 m: barrel, bonnet, cap and two side nozzles."""
+    m = Mesh("FireHydrant")
+    m.cyl("t_iron", (0, 0, 0), 0.17, 0.06, sides=14)
+    m.cyl("t_red", (0, 0, 0.06), 0.13, 0.5, sides=14, r1=0.12)
+    m.cyl("t_red", (0, 0, 0.56), 0.16, 0.05, sides=14)
+    m.cyl("t_red", (0, 0, 0.61), 0.12, 0.12, sides=14, r1=0.06)
+    m.cyl("t_red", (0, 0, 0.73), 0.035, 0.05, sides=6)
+    for sgn in (-1, 1):
+        m.cyl("t_red", (sgn * 0.12, 0, 0.42), 0.05, 0.1, sides=10, rot=Matrix.Rotation(math.radians(90 * sgn), 4, 'Y'))
+        m.cyl("t_red", (sgn * 0.22, 0, 0.42), 0.04, 0.02, sides=6, rot=Matrix.Rotation(math.radians(90 * sgn), 4, 'Y'))
+    m.cyl("t_red", (0, -0.12, 0.38), 0.065, 0.1, sides=10, rot=Matrix.Rotation(math.radians(90), 4, 'X'))
+    return m.finish()
+
+
+def trash_can():
+    """A dark green slatted litter bin with a domed lid (B521), 0.95 m."""
+    m = Mesh("TrashCan")
+    m.cyl("t_iron", (0, 0, 0), 0.28, 0.06, sides=16)
+    for k in range(16):
+        a = 2 * math.pi * k / 16
+        m.box("t_green", (0.27 * math.cos(a), 0.27 * math.sin(a), 0.47), (0.07, 0.025, 0.82), rot=(0, 0, a + math.pi / 2))
+    for zz in (0.15, 0.82):
+        m.cyl("t_iron", (0, 0, zz), 0.29, 0.04, sides=16, cap=False)
+    m.cyl("t_iron", (0, 0, 0.88), 0.3, 0.07, sides=16, r1=0.22)
+    m.cyl("t_iron", (0, 0, 0.95), 0.06, 0.03, sides=10)
+    return m.finish()
+
+
+def utility_pole():
+    """A creosoted wooden utility pole (B521), 9 m, with a crossarm, braces and glass insulators for three wires
+    at 8.6 m; the wires run along x."""
+    m = Mesh("UtilityPole")
+    m.cyl("t_wood_old", (0, 0, -0.5), 0.15, 9.6, sides=10, r1=0.11)
+    m.box("t_wood_old", (0, 0, 8.45), (0.11, 1.9, 0.1))
+    for sgn in (-1, 1):
+        m.box("t_iron", (0, sgn * 0.33, 8.18), (0.03, 0.03, 0.75), rot=(sgn * math.radians(-50), 0, 0))
+    for y in (-0.85, 0.0, 0.85):
+        yy = y if y else 0.42
+        m.cyl("t_glass", (0, yy, 8.5), 0.045, 0.12, sides=8, r1=0.03)
+    m.cyl("t_iron", (0, -0.25, 6.9), 0.16, 0.55, sides=10)            # a transformer can
+    m.box("t_iron", (0, -0.12, 7.15), (0.06, 0.12, 0.3))
+    return m.finish()
+
+
+def power_line(span=30.0):
+    """Three sagging wires between two utility poles (B521), one span along x from 0 to `span` at the
+    insulators (8.62 m), sagging 0.5 m mid-span. Scale x to fit a shorter span."""
+    m = Mesh("PowerLine")
+    n = 12
+    for y in (-0.85, 0.42, 0.85):
+        for k in range(n):
+            x0, x1 = span * k / n, span * (k + 1) / n
+            def hgt(x):
+                u = x / span
+                return 8.62 - 0.5 * 4 * u * (1 - u)
+            z0, z1 = hgt(x0), hgt(x1)
+            L = math.hypot(x1 - x0, z1 - z0)
+            m.box("g_black", ((x0 + x1) / 2, y, (z0 + z1) / 2), (L + 0.02, 0.018, 0.018), rot=(0, -math.atan2(z1 - z0, x1 - x0), 0))
+    return m.finish()
+
+
+def traffic_light():
+    """A city traffic signal (B521): a steel pole with a mast arm reaching 4.5 m over the road (along -y, the
+    model's front) and a three-lens head facing the oncoming lane, plus a pedestrian head on the pole."""
+    m = Mesh("TrafficLight")
+    m.cyl("t_iron", (0, 0, 0), 0.22, 0.25, sides=12)
+    m.cyl("t_iron", (0, 0, 0.25), 0.12, 6.2, sides=12, r1=0.09)
+    m.box("t_iron", (0, -2.3, 5.9), (0.1, 4.6, 0.12))
+    m.box("t_iron", (0, -0.6, 5.55), (0.06, 1.2, 0.06), rot=(math.radians(-28), 0, 0))
+    for yy in (-2.6, -4.4):
+        m.box("g_black", (0, yy, 5.35), (0.34, 0.26, 0.95))
+        for k, mat in enumerate(("t_red", "g_gold", "t_green")):
+            zc = 5.65 - k * 0.3
+            m.cyl(mat, (0, yy - 0.13, zc), 0.1, 0.02, sides=12, rot=Matrix.Rotation(math.radians(90), 4, 'X'))
+            m.box("g_black", (0, yy - 0.18, zc + 0.08), (0.24, 0.1, 0.02))
+    m.box("g_black", (0.18, 0, 2.7), (0.3, 0.3, 0.32))
+    m.box("g_gold", (0.18, -0.152, 2.7), (0.22, 0.01, 0.22))
+    return m.finish()
+
+
+def tree_grate():
+    """A square iron grate round a street tree's trunk in the sidewalk (B520), 1.4 m."""
+    m = Mesh("TreeGrate")
+    m.box("g_soil", (0, 0, 0.0), (1.3, 1.3, 0.04))
+    for k in range(-3, 4):
+        m.box("t_iron", (k * 0.19, 0, 0.03), (0.03, 1.4, 0.02))
+    for sgn in (-1, 1):
+        m.box("t_iron", (0, sgn * 0.69, 0.03), (1.4, 0.04, 0.03))
+        m.box("t_iron", (sgn * 0.69, 0, 0.03), (0.04, 1.4, 0.03))
+    return m.finish()
+
+
+def crosswalk():
+    """Zebra stripes across a 14 m city street (B520): ten 0.6 m bars, 3 m long, along local x."""
+    m = Mesh("Crosswalk")
+    for k in range(10):
+        m.box("t_white", (-6.3 + k * 1.4, 0, 0.0), (0.6, 3.0, 0.012))
+    return m.finish()
+
+
 def picket_fence():
     """2.4 m of white picket fence for town yards (B520): two posts, two rails, 14 pickets with cut points."""
     m = Mesh("PicketFence")
@@ -2065,7 +2298,7 @@ def main():
                              ("BeachUmbrellaBlue", lambda: beach_umbrella("BeachUmbrellaBlue", "t_blue"), False),
                              ("BeachChair", beach_chair, False), ("Driftwood", driftwood, True),
                              ("BeachRock", beach_rock, True), ("DuneGrass", dune_grass, False),
-                             ("TownStreet", lambda: town_street("TownStreet", 3.5, 2.35), False), ("TownStreetB", lambda: town_street("TownStreetB", 3.0, 1.85), False), ("PicketFence", picket_fence, False), ("GardenBed", lambda: garden_bed(5), False), ("CampTent", camp_tent, False), ("Campfire", campfire, False), ("HayStack", hay_stack, False)]:
+                             ("TownStreet", lambda: town_street("TownStreet", 3.5, 2.35), False), ("TownStreetEnd", lambda: town_street_end(3.5, 2.35), False), ("TownStreetEndB", lambda: town_street_end(3.0, 1.85), False), ("HitchRail", hitch_rail, False), ("WaterTrough", water_trough, False), ("Bench", bench, False), ("Planter", lambda: planter(3), False), ("FlowerPot", lambda: flower_pot(4), False), ("Mailbox", mailbox, False), ("TreeGrate", tree_grate, False), ("StreetSign", lambda: street_blade("StreetSign", 2.62, True), False), ("StreetBlade", lambda: street_blade("StreetBlade", 2.9), False), ("FireHydrant", fire_hydrant, False), ("TrashCan", trash_can, False), ("UtilityPole", utility_pole, False), ("PowerLine", power_line, False), ("TrafficLight", traffic_light, False), ("Crosswalk", crosswalk, False), ("TownStreetB", lambda: town_street("TownStreetB", 3.0, 1.85), False), ("PicketFence", picket_fence, False), ("GardenBed", lambda: garden_bed(5), False), ("CampTent", camp_tent, False), ("Campfire", campfire, False), ("HayStack", hay_stack, False)]:
         clear()
         ob = fn()
         if round_:

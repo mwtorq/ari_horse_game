@@ -63,6 +63,14 @@ namespace Breeds.EditorTools
                 smr.SetBlendShapeWeight(mesh.GetBlendShapeIndex("BreedLegs"), W(b.legs));
             }
 
+            // Feathering on the heavy breeds' lower legs (B481).
+            if (b.feather > 0f && rig.feather != null && rig.feather.Length > 0)
+            {
+                var coatSmr = inst.GetComponentsInChildren<SkinnedMeshRenderer>(true)
+                    .FirstOrDefault(r => r.sharedMaterial != null && r.sharedMaterial.name.ToLowerInvariant().Contains("coat") && r.name != "Feathers");
+                if (coatSmr != null) Feathers(coatSmr, rig, tilt, b);
+            }
+
             // Carriage and bone lengths, applied after the Animator each frame.
             var all = inst.GetComponentsInChildren<Transform>(true);
             Transform[] Match(string role) { string key = rig.Bone(role); return all.Where(t => t.name.Contains(key)).ToArray(); }
@@ -257,6 +265,94 @@ namespace Breeds.EditorTools
             Meshes[key] = mesh;
             Debug.Log($"[Breeds] {path}: {n} vertices, blend shapes {string.Join(", ", Shapes)}");
             return mesh;
+        }
+
+        static Material featherMat;
+
+        /// <summary>
+        /// Feathering: hair cards that hang from the coat around and behind the fetlocks down over the hooves, skinned
+        /// like the coat under them and colored from the coat texture at their root (white socks, white feathers).
+        /// Same maths as Tools/blender/breed_preview.py feathers(). One mesh per breed, shared by its horses.
+        /// </summary>
+        static void Feathers(SkinnedMeshRenderer coat, BreedCatalog.Rig rig, Transform tilt, BreedCatalog.Breed b)
+        {
+            var src = coat.sharedMesh;
+            var bones = coat.bones;
+            if (src == null || bones == null || bones.Length == 0) return;
+            string key = rig.model + "_feathers_" + Sanitize(b.name);
+            if (!Meshes.TryGetValue(key, out var mesh) || mesh == null)
+            {
+                var verts = src.vertices; var normals = src.normals; var uv = src.uv; var weights = src.boneWeights;
+                int n = verts.Length;
+                if (normals.Length != n || uv.Length != n || weights.Length != n) return;
+                Vector3 up = coat.transform.InverseTransformDirection(tilt.up).normalized;
+                float lo = float.MaxValue, hi = float.MinValue;
+                foreach (var v in verts) { float h = Vector3.Dot(v, up); lo = Mathf.Min(lo, h); hi = Mathf.Max(hi, h); }
+                // Sizes below are for a horse 1.6 units tall, as in the Blender preview.
+                float k = (hi - lo) / 1.6f, f = b.feather;
+                float top = (0.10f + 0.22f * f) * k, reach = (0.03f + 0.07f * f) * k, width = 0.024f * k, tipUp = 0.012f * k;
+                Vector3 back = coat.transform.InverseTransformDirection(-tilt.forward).normalized;
+                bool Lower(int bi) => bi >= 0 && bi < bones.Length && bones[bi] != null && rig.feather.Any(x => bones[bi].name.Contains(x));
+                var rng = new System.Random(7);
+                var cv = new List<Vector3>(); var cn = new List<Vector3>(); var cu = new List<Vector2>(); var cw = new List<BoneWeight>(); var tri = new List<int>();
+                for (int v = 0; v < n; v++)
+                {
+                    var w = weights[v];
+                    if (!Lower(w.boneIndex0) || w.weight0 < 0.3f) continue;   // weights come sorted, heaviest first
+                    float h = Vector3.Dot(verts[v], up) - lo;
+                    if (h < 0.045f * k || h > top) continue;
+                    Vector3 nh = normals[v] - Vector3.Dot(normals[v], up) * up;
+                    if (nh.magnitude < 0.2f) continue;
+                    nh.Normalize();
+                    float behind = Mathf.Max(0f, Vector3.Dot(nh, back));
+                    if (rng.NextDouble() > 0.5 + 0.5 * behind) continue;
+                    Vector3 t = Vector3.Cross(nh, up).normalized * width * (0.8f + 0.4f * (float)rng.NextDouble());
+                    Vector3 root = verts[v] - nh * 0.004f * k;
+                    Vector3 tip = verts[v] - (h - tipUp - 0.01f * k * (float)rng.NextDouble()) * up
+                                  + nh * reach * (0.6f + 0.4f * behind + 0.3f * (float)rng.NextDouble());
+                    Vector3 mid = (root + tip) * 0.5f + nh * reach * 0.35f;
+                    int i = cv.Count;
+                    cv.AddRange(new[] { root - t, root + t, mid - t * 1.2f, mid + t * 1.2f, tip - t * 1.4f, tip + t * 1.4f });
+                    for (int j = 0; j < 6; j++) { cn.Add(nh); cu.Add(uv[v]); cw.Add(w); }
+                    tri.AddRange(new[] { i, i + 1, i + 3, i, i + 3, i + 2, i + 2, i + 3, i + 5, i + 2, i + 5, i + 4 });
+                }
+                if (cv.Count == 0) return;
+                mesh = new Mesh { name = key };
+                if (cv.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+                mesh.SetVertices(cv); mesh.SetNormals(cn); mesh.SetUVs(0, cu); mesh.boneWeights = cw.ToArray(); mesh.SetTriangles(tri, 0);
+                mesh.bindposes = src.bindposes;
+                mesh.RecalculateBounds();
+                Directory.CreateDirectory(Path.GetFullPath(Gen));
+                string path = $"{Gen}/{key}.asset";
+                AssetDatabase.DeleteAsset(path);
+                AssetDatabase.CreateAsset(mesh, path);
+                Meshes[key] = mesh;
+                Debug.Log($"[Breeds] {b.name} feathering: {tri.Count / 12} hair cards");
+            }
+            if (featherMat == null)
+            {
+                // The coat's own material, drawn from both sides (a card has no back); "coat" in its name, so
+                // RanchHorse.ApplyCoat gives it the horse's coat texture and tint.
+                featherMat = new Material(coat.sharedMaterial) { name = "horse_coat_feathers" };
+                featherMat.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Off);
+                featherMat.doubleSidedGI = true;
+                Directory.CreateDirectory(Path.GetFullPath(Gen));
+                string mp = $"{Gen}/horse_coat_feathers.mat";
+                AssetDatabase.DeleteAsset(mp);
+                AssetDatabase.CreateAsset(featherMat, mp);
+            }
+            var go = new GameObject("Feathers");
+            go.transform.SetParent(coat.transform.parent, false);
+            go.transform.localPosition = coat.transform.localPosition;
+            go.transform.localRotation = coat.transform.localRotation;
+            go.transform.localScale = coat.transform.localScale;
+            var fr = go.AddComponent<SkinnedMeshRenderer>();
+            fr.sharedMesh = mesh;
+            fr.bones = bones;
+            fr.rootBone = coat.rootBone;
+            fr.sharedMaterial = featherMat;
+            fr.localBounds = coat.localBounds;
+            fr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
         }
 
         static string Sanitize(string s) => new string(s.Select(c => char.IsLetterOrDigit(c) || c == '_' ? c : '_').ToArray());

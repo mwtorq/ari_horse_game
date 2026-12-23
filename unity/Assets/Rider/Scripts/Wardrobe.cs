@@ -260,7 +260,8 @@ namespace Rider
                 cardName = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
                 cardName.normal.textColor = Color.white;
             }
-            int u = Mathf.Max(13, Ranch.RanchHud.FontBase / 32);
+            int u = Mathf.Max(12, Ranch.RanchHud.FontBase / 34);      // the shared card unit (Economy.Cards)
+            float bh0 = Ranch.RanchHud.ButtonFont * 2.2f;               // button heights follow the shared button font
             label.fontSize = u; title.fontSize = Mathf.RoundToInt(u * 1.2f); button.fontSize = u;
             small.fontSize = Mathf.RoundToInt(u * 0.85f); cardName.fontSize = Mathf.RoundToInt(u * 0.82f);
             GUI.depth = -20;
@@ -276,13 +277,13 @@ namespace Rider
             float tw = p.width * 0.25f;
             Color dim = new Color(1f, 1f, 1f, 0.6f);
             GUI.color = !showPage && !hatPage ? Color.white : dim;
-            if (Ranch.RanchHud.Button(new Rect(p.center.x - tw * 1.5f - pad * 0.4f, y, tw, u * 2f), "Everyday", button)) { showPage = false; hatPage = false; page = 0; }
+            if (Ranch.RanchHud.Button(new Rect(p.center.x - tw * 1.5f - pad * 0.4f, y, tw, bh0), "Everyday", button)) { showPage = false; hatPage = false; page = 0; }
             GUI.color = showPage ? Color.white : dim;
-            if (Ranch.RanchHud.Button(new Rect(p.center.x - tw * 0.5f, y, tw, u * 2f), "Show", button)) { showPage = true; hatPage = false; page = 0; }
+            if (Ranch.RanchHud.Button(new Rect(p.center.x - tw * 0.5f, y, tw, bh0), "Show", button)) { showPage = true; hatPage = false; page = 0; }
             GUI.color = hatPage ? Color.white : dim;
-            if (Ranch.RanchHud.Button(new Rect(p.center.x + tw * 0.5f + pad * 0.4f, y, tw, u * 2f), "Hats", button)) { showPage = false; hatPage = true; page = 0; }
+            if (Ranch.RanchHud.Button(new Rect(p.center.x + tw * 0.5f + pad * 0.4f, y, tw, bh0), "Hats", button)) { showPage = false; hatPage = true; page = 0; }
             GUI.color = Color.white;
-            y += u * 2.4f;
+            y += bh0 + u * 0.4f;
             if (showPage)
             {
                 string outfit = "";
@@ -305,32 +306,21 @@ namespace Rider
                 if (inCity || !it.city || Owned(it.id)) rows.Add(it);
             }
 
-            // Picture cards (B432: shops are pictures, not walls of text): the piece drawn in its own color, its
-            // name, its price beside a coin, and one or two buttons. Two rows of cards a page.
-            float footer = u * 5.4f;
-            Rect grid = new Rect(p.x + pad, y, p.width - pad * 2f, p.yMax - footer - y);
-            int cols = Ranch.RanchHud.Narrow ? 3 : 4, perPage = cols * 2;
-            int pages = Mathf.Max(1, (rows.Count + perPage - 1) / perPage);
-            page = Mathf.Clamp(page, 0, pages - 1);
-            float gap = u * 0.5f, cw = (grid.width - gap * (cols - 1)) / cols, chh = (grid.height - gap) / 2f;
+            // Picture cards (B432: shops are pictures, not walls of text), laid out and paged like every other shop
+            // (Economy.Cards): the piece drawn in its own color, its name, its price beside a coin, and one or two
+            // buttons.
+            float fh = bh0, fy = p.yMax - pad - fh;
+            Rect pager = new Rect(p.x + pad, fy - fh - u * 0.4f, p.width - pad * 2f, fh);
+            Rect grid = new Rect(p.x + pad, y, p.width - pad * 2f, pager.y - u * 0.5f - y);
+            Economy.Cards.Layout(false, out int cols, out int rowsPer);
+            if (grid.height / rowsPer < bh0 * 4.2f) rowsPer = Mathf.Max(1, Mathf.FloorToInt(grid.height / (bh0 * 4.2f)));
+            int perPage = cols * rowsPer;
             var app = PlayerLook.Instance != null ? PlayerLook.Instance.Appearance : null;
+            Economy.Cards.Pager(pager, ref page, rows.Count, perPage, u);
             for (int i = page * perPage; i < Mathf.Min(rows.Count, (page + 1) * perPage); i++)
-            {
-                int k = i - page * perPage;
-                DrawCard(new Rect(grid.x + (k % cols) * (cw + gap), grid.y + (k / cols) * (chh + gap), cw, chh), rows[i], app, u);
-            }
+                DrawCard(Economy.Cards.Cell(grid, i - page * perPage, cols, rowsPer), rows[i], app, u, bh0);
 
-            float fy = p.yMax - u * 2.7f, fh = u * 2.2f;
-            if (pages > 1)
-            {
-                GUI.enabled = page > 0;
-                if (Ranch.RanchHud.Button(new Rect(p.x + pad, fy, p.width * 0.2f, fh), "Back", button)) page--;
-                GUI.enabled = page < pages - 1;
-                if (Ranch.RanchHud.Button(new Rect(p.xMax - pad - p.width * 0.2f, fy, p.width * 0.2f, fh), "More", button)) page++;
-                GUI.enabled = true;
-                Ranch.RanchHud.Label(new Rect(p.x, fy - u * 1.5f, p.width, u * 1.4f), $"Page {page + 1} of {pages}", small);
-            }
-            if (Time.time < saidUntil) Ranch.RanchHud.Label(new Rect(p.x + pad, p.yMax - u * 5.3f, p.width - pad * 2f, u * 1.6f), said, title);
+            if (Time.time < saidUntil) Ranch.RanchHud.Label(new Rect(p.x + pad, pager.y - u * 1.8f, p.width - pad * 2f, u * 1.6f), said, title);
             if (Ranch.RanchHud.Button(new Rect(p.x + p.width * 0.35f, fy, p.width * 0.3f, fh), "Close", button)) open = false;
         }
 
@@ -341,7 +331,7 @@ namespace Rider
             return t;
         }
 
-        void DrawCard(Rect c, Item it, RiderAppearance app, int u)
+        void DrawCard(Rect c, Item it, RiderAppearance app, int u, float bh0)
         {
             bool owned = Owned(it.id);
             bool wearing = it.cat == "hat" ? !inShowClothes && (it.id == "noHat" ? CreatorLook.Get("hat", "") == "" : CreatorLook.Get("hat", "") == it.id)
@@ -350,7 +340,7 @@ namespace Rider
             // A pale card, so dark and light clothes both read on it.
             GUI.color = wearing || forShows ? new Color(0.99f, 0.95f, 0.8f, 0.97f) : new Color(0.93f, 0.92f, 0.89f, 0.95f);
             GUI.DrawTexture(c, Texture2D.whiteTexture);
-            float bh = Mathf.Min(u * 1.9f, c.height * 0.2f), nameH = u * 2.3f, m = u * 0.3f;
+            float bh = Mathf.Min(bh0, c.height * 0.22f), nameH = u * 2.3f, m = u * 0.3f;
             bool two = owned && it.show && it.id != "noHat";
             float buttonsH = bh * (two ? 2f : 1f) + m * (two ? 2f : 1f);
             Rect pic = new Rect(c.x + m, c.y + m, c.width - m * 2f, c.height - nameH - buttonsH - m * 2f);
