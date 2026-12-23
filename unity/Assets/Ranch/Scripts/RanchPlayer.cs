@@ -528,6 +528,8 @@ namespace Ranch
 
         // One step faster or slower on the ridden horse. Above the gallop comes the sprint; slower from a sprint
         // is the gallop again; slower from a halt is a rein back.
+        bool jumpHeld;
+
         void GaitStep(int delta)
         {
             if (mount == null) return;
@@ -1034,7 +1036,18 @@ namespace Ranch
                     if (Ranch.RanchHud.Button(ActionRect(3), "Stall " + stallHere.number, buttonStyle) && mount.GoToStall(stallHere))
                         Say((mount.Needs != null ? mount.Needs.displayName : "The horse") + " walks into stall " + stallHere.number + ". Steer to take over.");
                 }
-                else if (Ranch.RanchHud.Button(ActionRect(3), "Jump", buttonStyle) && !mount.Jump() && mount.JumpNote != null) Say(mount.JumpNote);
+                else
+                {
+                    // Jump on the touch itself, not on lifting the finger (a plain button fires on release, which
+                    // read as a delay; B621).
+                    bool held = Ranch.RanchHud.RepeatButton(ActionRect(3), "Jump", buttonStyle);
+                    if (held && !jumpHeld)
+                    {
+                        jumpHeld = true;
+                        if (!mount.Jump() && mount.JumpNote != null) Say(mount.JumpNote);
+                    }
+                    else if (!held && Event.current.type == EventType.Repaint) jumpHeld = false;
+                }
                 // Faster and slower. Sprint has no button of its own: it is the step above the gallop (B459).
                 if (Ranch.RanchHud.Button(ActionRect(2), RanchHud.ArrowUp, buttonStyle) || StepKey(1)) GaitStep(1);
                 if (Ranch.RanchHud.Button(ActionRect(1), RanchHud.ArrowDown, buttonStyle) || StepKey(-1)) GaitStep(-1);
