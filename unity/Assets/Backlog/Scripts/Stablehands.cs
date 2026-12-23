@@ -285,13 +285,13 @@ namespace Backlog
             GUI.DrawTexture(r, Texture2D.whiteTexture);
             GUI.color = Color.white;
             note.fontSize = Mathf.RoundToInt(u * 0.85f);
-            GUI.Label(r, h.Name + ": " + TraitText(h), note);
+            Ranch.RanchHud.Label(r, h.Name + ": " + TraitText(h), note);
             note.fontSize = u;
         }
 
         static Rect ButtonRect()
         {
-            float h = Mathf.Max(44f, Screen.height * 0.12f);
+            float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
             return new Rect(h * 0.5f, Screen.height * 0.42f + h * 2.5f, h * 3.6f, h);
         }
 
@@ -312,7 +312,7 @@ namespace Backlog
             {
                 string text = near.hired ? $"Let {near.Name} go" : $"Hire {near.Name}: {JobShort(near.job)}\n{near.wage} coins a day";
                 if (!near.hired) ShowTraits(near, u);
-                if (GUI.Button(ButtonRect(), text, button))
+                if (Ranch.RanchHud.Button(ButtonRect(), text, button))
                 {
                     if (near.hired) { SendToTown(near); Say($"{near.Name} heads back to town. You can hire them again there."); }
                     else Hire(near);
@@ -324,7 +324,7 @@ namespace Backlog
                 GUI.color = new Color(0f, 0f, 0f, 0.55f);
                 GUI.DrawTexture(r, Texture2D.whiteTexture);
                 GUI.color = Color.white;
-                GUI.Label(r, said, note);
+                Ranch.RanchHud.Label(r, said, note);
             }
         }
     }

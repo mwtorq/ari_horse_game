@@ -274,7 +274,7 @@ namespace Backlog
         static Rect ButtonRect()
         {
             // Left side, below the Talk (RanchQuests, +1.25) and Hire (Stablehands, +2.5) slots, clear of the action column.
-            float h = Mathf.Max(44f, Screen.height * 0.12f);
+            float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
             return new Rect(h * 0.5f, Screen.height * 0.42f + h * 3.75f, h * 2.3f, h);
         }
 
@@ -286,7 +286,7 @@ namespace Backlog
             if (button == null) button = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
             button.fontSize = Mathf.RoundToInt(Mathf.Max(13, Ranch.RanchHud.FontBase / 30) * 1.1f);
             GUI.color = new Color(1f, 1f, 1f, 0.9f);
-            if (GUI.Button(ButtonRect(), mowing ? "Stop mowing" : "Mow", button))
+            if (Ranch.RanchHud.Button(ButtonRect(), mowing ? "Stop mowing" : "Mow", button))
             {
                 if (mowing) Stop(); else StartMowing();
             }

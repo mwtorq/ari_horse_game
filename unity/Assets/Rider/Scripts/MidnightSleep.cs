@@ -102,9 +102,9 @@ namespace Rider
             {
                 var r = new Rect(Screen.width * 0.15f, Screen.height * 0.3f, Screen.width * 0.7f, Screen.height * 0.16f);
                 GUI.color = new Color(0f, 0f, 0f, 0.6f);
-                GUI.Label(new Rect(r.x + 2f, r.y + 2f, r.width, r.height), note, textStyle);
+                Ranch.RanchHud.Label(new Rect(r.x + 2f, r.y + 2f, r.width, r.height), note, textStyle);
                 GUI.color = Color.white;
-                GUI.Label(r, note, textStyle);
+                Ranch.RanchHud.Label(r, note, textStyle);
             }
             GUI.color = Color.white;
         }

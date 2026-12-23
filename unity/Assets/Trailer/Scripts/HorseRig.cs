@@ -458,12 +458,12 @@ namespace Trailer
 
         // ------------------------------------------------------------------ screen
 
-        static float H => Mathf.Max(44f, Screen.height * 0.12f);
+        static float H => Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
         static Rect Slot(int col) => new Rect(H * 0.5f + col * H * 2.9f, Screen.height * 0.42f + H * 1.25f, H * 2.7f, H);
 
         static Rect PanelRect()
         {
-            float w = Mathf.Min(Screen.width * 0.6f, Screen.height * 1.1f), h = Screen.height * 0.8f;
+            float w = Mathf.Min(Ranch.RanchHud.PanelWidth(0.6f), Screen.height * 1.1f), h = Screen.height * 0.8f;
             return new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f, w, h);
         }
 
@@ -500,11 +500,11 @@ namespace Trailer
                 {
                     var led = Led();
                     int col = 0;
-                    if (led != null && loaded.Count < Slots && GUI.Button(Slot(col++), $"Load {Name(led)}\n({loaded.Count}/{Slots} in)", button)) Load(led);
-                    if (loaded.Count > 0 && GUI.Button(Slot(col), loaded.Count == 1 ? $"Unload {Name(loaded[0])}" : "Unload both", button)) Unload();
-                    if (led == null && loaded.Count == 0) { GUI.enabled = false; GUI.Button(Slot(0), "Trailer\nlead a horse here", button); GUI.enabled = true; }
+                    if (led != null && loaded.Count < Slots && Ranch.RanchHud.Button(Slot(col++), $"Load {Name(led)}\n({loaded.Count}/{Slots} in)", button)) Load(led);
+                    if (loaded.Count > 0 && Ranch.RanchHud.Button(Slot(col), loaded.Count == 1 ? $"Unload {Name(loaded[0])}" : "Unload both", button)) Unload();
+                    if (led == null && loaded.Count == 0) { GUI.enabled = false; Ranch.RanchHud.Button(Slot(0), "Trailer\nlead a horse here", button); GUI.enabled = true; }
                 }
-                else if (nearDoor && GUI.Button(Slot(0), truck != null ? "Drive to..." : "Drive the rig", button)) choosing = true;
+                else if (nearDoor && Ranch.RanchHud.Button(Slot(0), truck != null ? "Drive to..." : "Drive the rig", button)) choosing = true;
             }
             if (Time.time < saidUntil && said.Length > 0)
             {
@@ -512,7 +512,7 @@ namespace Trailer
                 GUI.color = new Color(0f, 0f, 0f, 0.55f);
                 GUI.DrawTexture(r, Texture2D.whiteTexture);
                 GUI.color = Color.white;
-                GUI.Label(r, said, note);
+                Ranch.RanchHud.Label(r, said, note);
             }
         }
 
@@ -523,7 +523,7 @@ namespace Trailer
             GUI.DrawTexture(p, Texture2D.whiteTexture);
             GUI.color = Color.white;
             float pad = u * 0.9f, y = p.y + pad;
-            GUI.Label(new Rect(p.x, y, p.width, u * 1.8f), "Drive to", title);
+            Ranch.RanchHud.Label(new Rect(p.x, y, p.width, u * 1.8f), "Drive to", title);
             y += u * 2.2f;
             var list = Places();
             Vector3 me = rig.position;
@@ -532,10 +532,10 @@ namespace Trailer
             {
                 float km = new Vector2(pl.x - me.x, pl.z - me.z).magnitude / 1000f;
                 if (km < 0.12f) continue;                          // where you are now
-                if (GUI.Button(new Rect(p.x + pad, y, p.width - pad * 2f, row * 0.9f), $"{pl.name}   ({km:0.0} km)", button)) StartCoroutine(Drive(pl));
+                if (Ranch.RanchHud.Button(new Rect(p.x + pad, y, p.width - pad * 2f, row * 0.9f), $"{pl.name}   ({km:0.0} km)", button)) StartCoroutine(Drive(pl));
                 y += row;
             }
-            if (GUI.Button(new Rect(p.x + p.width * 0.35f, p.yMax - u * 3f, p.width * 0.3f, u * 2.4f), "Close", button)) choosing = false;
+            if (Ranch.RanchHud.Button(new Rect(p.x + p.width * 0.35f, p.yMax - u * 3f, p.width * 0.3f, u * 2.4f), "Close", button)) choosing = false;
         }
     }
 }

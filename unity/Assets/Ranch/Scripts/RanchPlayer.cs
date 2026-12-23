@@ -476,15 +476,15 @@ namespace Ranch
                 : nearStation.kind == RanchStation.Kind.Grain ? (full ? "Hands full" : grain > 0 ? "Take grain (" + grain + "/" + CarryMax + ")" : "Take grain")
                 : "Pump water";
             bool feedStation = nearStation.kind == RanchStation.Kind.Hay || nearStation.kind == RanchStation.Kind.Grain;
-            if (GUI.Button(at, what, buttonStyle) && !(feedStation && full)) UseStation(nearStation);
+            if (Ranch.RanchHud.Button(at, what, buttonStyle) && !(feedStation && full)) UseStation(nearStation);
             GUI.enabled = true;
         }
 
         Rect ActionRect(int slot)
         {
-            float h = Mathf.Max(44f, Screen.height * 0.12f);
+            float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
             float w = h * 2.3f;
-            return new Rect(Screen.width - w - h * 0.5f, Screen.height - (h * 1.25f) * (slot + 1) - h * 0.3f, w, h);
+            return new Rect(Screen.safeArea.xMax - w - h * 0.5f, Screen.height - RanchHud.BottomInset - (h * 1.25f) * (slot + 1) - h * 0.3f, w, h);
         }
 
         bool OverButton(Vector2 gui)
@@ -662,7 +662,7 @@ namespace Ranch
             GUI.DrawTexture(new Rect(X(Mathf.Clamp(off, near, far)) - h * 0.14f, bar.y - h * 0.3f, h * 0.28f, bar.height + h * 0.6f), white);
             if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
             hintStyle.fontSize = Mathf.Max(13, Ranch.RanchHud.FontBase / 34);
-            GUI.Label(new Rect(bar.x, bar.yMax + 2f, bar.width, h * 1.6f), "Press Jump in the green", hintStyle);
+            Ranch.RanchHud.Label(new Rect(bar.x, bar.yMax + 2f, bar.width, h * 1.6f), "Press Jump in the green", hintStyle);
         }
 
         TouchScreenKeyboard naming;
@@ -712,7 +712,7 @@ namespace Ranch
             label.fontStyle = FontStyle.Bold;
             GUI.color = Color.white;
             string note = NameNote != null ? NameNote(h) : null;                       // "Mare", "Gelding" (Backlog.HorseSex)
-            GUI.Label(new Rect(x, y, w, u * 1.2f), string.IsNullOrEmpty(note) ? h.Needs.displayName : h.Needs.displayName + "  (" + note + ")", label);
+            Ranch.RanchHud.Label(new Rect(x, y, w, u * 1.2f), string.IsNullOrEmpty(note) ? h.Needs.displayName : h.Needs.displayName + "  (" + note + ")", label);
             // Any horse of yours can be given a name: the button opens the keyboard, Done keeps what was typed.
             if (h.Tamed && !brief)
             {
@@ -724,7 +724,7 @@ namespace Ranch
                 if (needsButton == null) needsButton = new GUIStyle(GUI.skin.button);
                 var small = needsButton;
                 small.fontSize = Mathf.RoundToInt(u * 0.62f);
-                if (GUI.Button(NameButtonRect(), "Name", small))
+                if (Ranch.RanchHud.Button(NameButtonRect(), "Name", small))
                 {
                     if (TouchScreenKeyboard.isSupported)
                     {
@@ -759,7 +759,7 @@ namespace Ranch
                 float cx = x + col * (colW + u * 0.8f);
                 float ry = y + u * (1.4f + row * 1.25f);
                 GUI.color = Color.white;
-                GUI.Label(new Rect(cx, ry, u * 3.2f, u), names[i], label);
+                Ranch.RanchHud.Label(new Rect(cx, ry, u * 3.2f, u), names[i], label);
                 var bar = new Rect(cx + u * 3.4f, ry + u * 0.25f, colW - u * 3.4f, u * 0.5f);
                 GUI.color = new Color(1f, 1f, 1f, 0.25f);
                 GUI.DrawTexture(bar, white);
@@ -853,7 +853,7 @@ namespace Ranch
 
         static Rect LookButtonRect()
         {
-            float h = Mathf.Max(30f, Screen.height * 0.075f);
+            float h = Mathf.Max(30f, Ranch.RanchHud.ButtonBase * 0.075f);
             float w = h * 4.6f;
             return new Rect(Screen.width - w - h * 0.9f, h * 0.5f, w, h);
         }
@@ -907,12 +907,12 @@ namespace Ranch
             // Top right: one small three-dot button; Map and the look setting are on its list (B324).
             buttonStyle.fontSize = Mathf.Max(12, Ranch.RanchHud.FontBase / 38);
             GUI.color = new Color(1f, 1f, 1f, 0.8f);
-            if (GUI.Button(RanchHud.MenuRect(), RanchHud.Dots, buttonStyle)) RanchHud.MenuOpen = !RanchHud.MenuOpen;
+            if (Ranch.RanchHud.Button(RanchHud.MenuRect(), RanchHud.Dots, buttonStyle)) RanchHud.MenuOpen = !RanchHud.MenuOpen;
             if (RanchHud.MenuOpen)
             {
                 GUI.color = new Color(1f, 1f, 1f, 0.92f);
-                if (RanchMap.Available && GUI.Button(RanchHud.MenuSlot(0), "Map", buttonStyle)) { RanchHud.MenuOpen = false; RanchMap.Toggle(); GUI.color = Color.white; return; }
-                if (GUI.Button(RanchHud.MenuSlot(3), dragScene ? "Look: drag" : "Look: turn", buttonStyle))
+                if (RanchMap.Available && Ranch.RanchHud.Button(RanchHud.MenuSlot(0), "Map", buttonStyle)) { RanchHud.MenuOpen = false; RanchMap.Toggle(); GUI.color = Color.white; return; }
+                if (Ranch.RanchHud.Button(RanchHud.MenuSlot(3), dragScene ? "Look: drag" : "Look: turn", buttonStyle))
                 {
                     dragScene = !dragScene;
                     PlayerPrefs.SetInt("ranch_look_drag_scene", dragScene ? 1 : 0);
@@ -939,7 +939,7 @@ namespace Ranch
             buttonStyle.fontSize = Mathf.Max(14, Ranch.RanchHud.FontBase / 26);
             // A horse on the lead: the button stays up wherever you walk.
             if (leading != null && leading.Leader != transform) leading = null;       // the rope slipped
-            if (leading != null && mount == null && GUI.Button(ActionRect(4), "Let go", buttonStyle)) LetGo();
+            if (leading != null && mount == null && Ranch.RanchHud.Button(ActionRect(4), "Let go", buttonStyle)) LetGo();
             // The pump, hay and grain stand beside the stalls and the trough, so a horse is often within reach
             // too. Its buttons used to take the station's place, and the pump could not be worked (B414). With
             // both in reach the station's button sits beside the horse's.
@@ -948,24 +948,24 @@ namespace Ranch
             {
                 // In the barn the Jump button becomes the stall button: the horse walks itself in (B411).
                 var stallHere = mount.Stabling ? null : StallFor(mount, true);
-                if (mount.Stabling) { if (GUI.Button(ActionRect(3), "Stop", buttonStyle)) mount.CancelStall(); }
+                if (mount.Stabling) { if (Ranch.RanchHud.Button(ActionRect(3), "Stop", buttonStyle)) mount.CancelStall(); }
                 else if (stallHere != null)
                 {
-                    if (GUI.Button(ActionRect(3), "Stall " + stallHere.number, buttonStyle) && mount.GoToStall(stallHere))
+                    if (Ranch.RanchHud.Button(ActionRect(3), "Stall " + stallHere.number, buttonStyle) && mount.GoToStall(stallHere))
                         Say((mount.Needs != null ? mount.Needs.displayName : "The horse") + " walks into stall " + stallHere.number + ". Steer to take over.");
                 }
-                else if (GUI.Button(ActionRect(3), "Jump", buttonStyle) && !mount.Jump() && mount.JumpNote != null) Say(mount.JumpNote);
-                if (GUI.Button(ActionRect(2), RanchHud.ArrowUp, buttonStyle) || StepKey(1))
+                else if (Ranch.RanchHud.Button(ActionRect(3), "Jump", buttonStyle) && !mount.Jump() && mount.JumpNote != null) Say(mount.JumpNote);
+                if (Ranch.RanchHud.Button(ActionRect(2), RanchHud.ArrowUp, buttonStyle) || StepKey(1))
                 {
                     int before = mount.Gait;
                     mount.StepGait(1);
                     if (mount.Gait == before && mount.Gait < RanchHorse.GaitNames.Length - 1)
                         Say((mount.Needs != null ? mount.Needs.displayName : "The horse") + " is too hungry or thirsty to gallop.");
                 }
-                if (GUI.Button(ActionRect(1), RanchHud.ArrowDown, buttonStyle) || StepKey(-1)) mount.StepGait(-1);
+                if (Ranch.RanchHud.Button(ActionRect(1), RanchHud.ArrowDown, buttonStyle) || StepKey(-1)) mount.StepGait(-1);
                 // Sprint: one tap to go flat out, another to ease back. The bar on the button is the energy left.
                 Rect sr = ActionRect(4);
-                if (GUI.Button(sr, mount.Sprinting ? "Ease up" : "Sprint", buttonStyle))
+                if (Ranch.RanchHud.Button(sr, mount.Sprinting ? "Ease up" : "Sprint", buttonStyle))
                 {
                     if (mount.Sprinting) mount.Sprint(false);
                     else if (!mount.Sprint(true))
@@ -983,15 +983,15 @@ namespace Ranch
                     GUI.color = new Color(1f, 1f, 1f, 0.9f);
                 }
                 DrawJumpTiming();
-                if (GUI.Button(ActionRect(0), "Get off", buttonStyle)) { DismountHorse(); GUI.color = Color.white; return; }
+                if (Ranch.RanchHud.Button(ActionRect(0), "Get off", buttonStyle)) { DismountHorse(); GUI.color = Color.white; return; }
                 if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
                 hintStyle.fontSize = Mathf.Max(16, Ranch.RanchHud.FontBase / 22);
                 var gr = new Rect(0f, Screen.height * 0.04f, Screen.width, Screen.height * 0.08f);
                 string gait = mount.Sprinting ? "Sprint" : !string.IsNullOrEmpty(mount.styleName) ? mount.styleName : Breeds.HorseBreed.GaitName(mount, mount.Gait, RanchHorse.GaitNames);   // "Rack" on a Saddlebred
                 GUI.color = new Color(0f, 0f, 0f, 0.55f);
-                GUI.Label(new Rect(gr.x + 2f, gr.y + 2f, gr.width, gr.height), gait, hintStyle);
+                Ranch.RanchHud.Label(new Rect(gr.x + 2f, gr.y + 2f, gr.width, gr.height), gait, hintStyle);
                 GUI.color = Color.white;
-                GUI.Label(gr, gait, hintStyle);
+                Ranch.RanchHud.Label(gr, gait, hintStyle);
             }
             else if (nearHorse != null)
             {
@@ -1002,7 +1002,7 @@ namespace Ranch
                     string who = nearHorse.Needs != null ? nearHorse.Needs.displayName : "The horse";
                     if (nearHorse.Trust >= 0.999f)
                     {
-                        if (GUI.Button(ActionRect(0), "Ride", buttonStyle))
+                        if (Ranch.RanchHud.Button(ActionRect(0), "Ride", buttonStyle))
                         {
                             MountHorse(nearHorse);
                             Say(who + " trusts you. Ride home to the ranch to give it a stall.");
@@ -1013,7 +1013,7 @@ namespace Ranch
                     else
                     {
                         GUI.enabled = !busy;
-                        if (GUI.Button(ActionRect(0), "Pet", buttonStyle))
+                        if (Ranch.RanchHud.Button(ActionRect(0), "Pet", buttonStyle))
                         {
                             busyUntil = Time.time + 1.4f;
                             nearHorse.Eat(1.6f);
@@ -1026,7 +1026,7 @@ namespace Ranch
                             Did("pet");
                         }
                         GUI.enabled = true;
-                        if (carryingHay && GUI.Button(ActionRect(1), "Feed hay", buttonStyle))
+                        if (carryingHay && Ranch.RanchHud.Button(ActionRect(1), "Feed hay", buttonStyle))
                         {
                             string no = Refused(nearHorse);
                             if (no != null) { Say(no); GUI.color = Color.white; return; }
@@ -1037,7 +1037,7 @@ namespace Ranch
                         }
                     }
                 }
-                else if (GUI.Button(ActionRect(0), "Ride", buttonStyle))
+                else if (Ranch.RanchHud.Button(ActionRect(0), "Ride", buttonStyle))
                 {
                     string no = RefusedRide(nearHorse);
                     if (no != null) Say(no);
@@ -1046,20 +1046,20 @@ namespace Ranch
                 else if (nearHorse.Needs != null)
                 {
                     GUI.enabled = !busy;
-                    if (WashRackAt(nearHorse) != null) { if (GUI.Button(ActionRect(1), "Wash", buttonStyle)) WashHorse(nearHorse); }
-                    else if (GUI.Button(ActionRect(1), "Brush", buttonStyle)) BrushHorse(nearHorse);
+                    if (WashRackAt(nearHorse) != null) { if (Ranch.RanchHud.Button(ActionRect(1), "Wash", buttonStyle)) WashHorse(nearHorse); }
+                    else if (Ranch.RanchHud.Button(ActionRect(1), "Brush", buttonStyle)) BrushHorse(nearHorse);
                     GUI.enabled = true;
-                    if (grain > 0 && GUI.Button(ActionRect(2), "Feed grain (" + grain + ")", buttonStyle)) FeedGrain(nearHorse);
-                    else if (grain == 0 && carryingHay && GUI.Button(ActionRect(2), "Feed hay (" + hay + ")", buttonStyle)) FeedHorse(nearHorse);
+                    if (grain > 0 && Ranch.RanchHud.Button(ActionRect(2), "Feed grain (" + grain + ")", buttonStyle)) FeedGrain(nearHorse);
+                    else if (grain == 0 && carryingHay && Ranch.RanchHud.Button(ActionRect(2), "Feed hay (" + hay + ")", buttonStyle)) FeedHorse(nearHorse);
                     else if (grain == 0 && !carryingHay && ExtraCare != null)
                     {
                         // Sweet feed or electrolytes from the treat shop (Backlog.HorseBoosts).
                         string extra = ExtraCare(nearHorse, false);
-                        if (extra != null && GUI.Button(ActionRect(2), extra, buttonStyle)) { string done = ExtraCare(nearHorse, true); if (!string.IsNullOrEmpty(done)) Say(done); }
+                        if (extra != null && Ranch.RanchHud.Button(ActionRect(2), extra, buttonStyle)) { string done = ExtraCare(nearHorse, true); if (!string.IsNullOrEmpty(done)) Say(done); }
                     }
                 }
                 // Lead a horse of your own on foot: to a stall, to the trough, or out to grass.
-                if (leading == null && nearHorse.Tamed && nearHorse.Leader == null && GUI.Button(ActionRect(4), "Lead", buttonStyle))
+                if (leading == null && nearHorse.Tamed && nearHorse.Leader == null && Ranch.RanchHud.Button(ActionRect(4), "Lead", buttonStyle))
                 {
                     leading = nearHorse;
                     nearHorse.Lead(transform);
@@ -1067,13 +1067,13 @@ namespace Ranch
                 }
                 // Near the barn, a horse of yours can be sent to its stall by itself (B411); the treat button gives way there.
                 var sendTo = nearHorse.Stabling ? null : StallFor(nearHorse, false);
-                if (sendTo != null && GUI.Button(ActionRect(3), "To stall " + sendTo.number, buttonStyle))
+                if (sendTo != null && Ranch.RanchHud.Button(ActionRect(3), "To stall " + sendTo.number, buttonStyle))
                 {
                     if (leading == nearHorse) leading = null;
                     if (nearHorse.GoToStall(sendTo)) Say((nearHorse.Needs != null ? nearHorse.Needs.displayName : "The horse") + " walks to stall " + sendTo.number + ".");
                 }
                 int treats = RanchWallet.Count("treat");
-                if (sendTo == null && treats > 0 && nearHorse != null && GUI.Button(ActionRect(3), "Treat (" + treats + ")", buttonStyle))
+                if (sendTo == null && treats > 0 && nearHorse != null && Ranch.RanchHud.Button(ActionRect(3), "Treat (" + treats + ")", buttonStyle))
                 {
                     string no = Refused(nearHorse);
                     if (no != null) { Say(no); GUI.color = Color.white; return; }
@@ -1104,9 +1104,9 @@ namespace Ranch
                 hintStyle.fontSize = Mathf.Max(14, Ranch.RanchHud.FontBase / 28);
                 var nr = new Rect(0f, Screen.height * 0.74f, Screen.width, Screen.height * 0.1f);
                 GUI.color = new Color(0f, 0f, 0f, 0.6f);
-                GUI.Label(new Rect(nr.x + 2f, nr.y + 2f, nr.width, nr.height), notice, hintStyle);
+                Ranch.RanchHud.Label(new Rect(nr.x + 2f, nr.y + 2f, nr.width, nr.height), notice, hintStyle);
                 GUI.color = Color.white;
-                GUI.Label(nr, notice, hintStyle);
+                Ranch.RanchHud.Label(nr, notice, hintStyle);
             }
 
             if (hintAlpha > 0.01f)
@@ -1119,9 +1119,9 @@ namespace Ranch
                 var rect = new Rect(0f, Screen.height * 0.86f, Screen.width, Screen.height * 0.1f);
                 const string hint = "One finger: move and turn     Two fingers: look around";
                 GUI.color = new Color(0f, 0f, 0f, 0.55f * hintAlpha);
-                GUI.Label(new Rect(rect.x + 2f, rect.y + 2f, rect.width, rect.height), hint, hintStyle);
+                Ranch.RanchHud.Label(new Rect(rect.x + 2f, rect.y + 2f, rect.width, rect.height), hint, hintStyle);
                 GUI.color = new Color(1f, 1f, 1f, hintAlpha);
-                GUI.Label(rect, hint, hintStyle);
+                Ranch.RanchHud.Label(rect, hint, hintStyle);
             }
             GUI.color = Color.white;
         }

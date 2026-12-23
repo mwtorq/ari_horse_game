@@ -85,12 +85,12 @@ namespace Economy
             }
         }
 
-        static float H => Mathf.Max(44f, Screen.height * 0.12f);
+        static float H => Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
         static Rect ButtonRect() => new Rect(H * 0.5f, Screen.height * 0.42f, H * 3.0f, H);
 
         static Rect PanelRect()
         {
-            float w = Mathf.Min(Screen.width * 0.74f, Screen.height * 1.35f), h = Screen.height * 0.82f;
+            float w = Mathf.Min(Ranch.RanchHud.PanelWidth(0.74f), Screen.height * 1.35f), h = Screen.height * 0.82f;
             return new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f, w, h);
         }
 
@@ -117,15 +117,15 @@ namespace Economy
             {
                 var r = new Rect(Screen.width * 0.1f, Screen.height * 0.24f, Screen.width * 0.8f, u * 2.4f);
                 GUI.color = new Color(0f, 0f, 0f, 0.6f);
-                GUI.Label(new Rect(r.x + 2, r.y + 2, r.width, r.height), said, note);
+                Ranch.RanchHud.Label(new Rect(r.x + 2, r.y + 2, r.width, r.height), said, note);
                 GUI.color = Color.white;
-                GUI.Label(r, said, note);
+                Ranch.RanchHud.Label(r, said, note);
             }
             if (!near) return;
             if (!open)
             {
                 GUI.color = new Color(1f, 1f, 1f, 0.9f);
-                if (GUI.Button(ButtonRect(), Till > 0 ? $"Farm stand\n{Till} in the till" : "Farm stand", button))
+                if (Ranch.RanchHud.Button(ButtonRect(), Till > 0 ? $"Farm stand\n{Till} in the till" : "Farm stand", button))
                 {
                     if (RanchWallet.Level < Level) Say($"Reach level {Level} to open your own farm stand.");
                     else { open = true; said = ""; scroll = Vector2.zero; }
@@ -140,17 +140,17 @@ namespace Economy
             GUI.DrawTexture(p, Texture2D.whiteTexture);
             GUI.color = Color.white;
             float pad = u * 0.9f, y = p.y + pad;
-            GUI.Label(new Rect(p.x, y, p.width, u * 1.8f), "Your farm stand", title);
+            Ranch.RanchHud.Label(new Rect(p.x, y, p.width, u * 1.8f), "Your farm stand", title);
             y += u * 1.9f;
             string state = OpenNow ? "Open: customers are stopping by." : Switched ? "Closed for the night (open 8 AM to 6 PM)." : "Closed. Set out goods, then open it.";
             title.fontSize = u;
-            GUI.Label(new Rect(p.x, y, p.width, u * 1.4f), state, title);
+            Ranch.RanchHud.Label(new Rect(p.x, y, p.width, u * 1.4f), state, title);
             title.fontSize = Mathf.RoundToInt(u * 1.25f);
             y += u * 1.7f;
 
             // Open or close, and empty the till.
             float bw = p.width * 0.3f, bh = u * 2.4f;
-            if (GUI.Button(new Rect(p.x + pad, y, bw, bh), Switched ? "Close the stand" : "Open the stand", button))
+            if (Ranch.RanchHud.Button(new Rect(p.x + pad, y, bw, bh), Switched ? "Close the stand" : "Open the stand", button))
             {
                 RanchStore.SetInt(OpenKey, Switched ? 0 : 1);
                 RanchStore.Flush();
@@ -158,7 +158,7 @@ namespace Economy
                 if (Switched && !InHours) Say("The sign stays CLOSED until 8 AM.");
             }
             GUI.enabled = Till > 0;
-            if (GUI.Button(new Rect(p.xMax - pad - bw, y, bw, bh), $"Collect {Till} coins", button))
+            if (Ranch.RanchHud.Button(new Rect(p.xMax - pad - bw, y, bw, bh), $"Collect {Till} coins", button))
             {
                 int t = Till;
                 RanchStore.SetInt(TillKey, 0);
@@ -175,23 +175,23 @@ namespace Economy
             scroll = GUI.BeginScrollView(view, scroll, new Rect(0, 0, view.width - 20f, Mathf.Max(view.height, rows.Count * row)));
             float w = view.width - 20f, ly = 0f;
             if (rows.Count == 0)
-                GUI.Label(new Rect(0, 0, w, row * 2f), "Nothing to sell yet. Grow lettuce, or gather firewood, herbs, mushrooms, shells and crystals, and set them out here.", small);
+                Ranch.RanchHud.Label(new Rect(0, 0, w, row * 2f), "Nothing to sell yet. Grow lettuce, or gather firewood, herbs, mushrooms, shells and crystals, and set them out here.", small);
             foreach (var it in rows)
             {
                 int on = Stock(it.id), have = Goods.Count(it.id);
-                GUI.Label(new Rect(0, ly, w * 0.5f, row * 0.5f), $"{Cap(it.plural)}: {on} on the stand", label);
-                GUI.Label(new Rect(0, ly + row * 0.42f, w * 0.5f, row * 0.55f), $"{have} in your bag. Customers pay {Goods.StandPrice(it)} (shops {it.sell}).", small);
+                Ranch.RanchHud.Label(new Rect(0, ly, w * 0.5f, row * 0.5f), $"{Cap(it.plural)}: {on} on the stand", label);
+                Ranch.RanchHud.Label(new Rect(0, ly + row * 0.42f, w * 0.5f, row * 0.55f), $"{have} in your bag. Customers pay {Goods.StandPrice(it)} (shops {it.sell}).", small);
                 GUI.enabled = have > 0;
-                if (GUI.Button(new Rect(w * 0.52f, ly + row * 0.12f, w * 0.15f, row * 0.72f), "Put out 1", button)) Move(it, 1);
-                if (GUI.Button(new Rect(w * 0.68f, ly + row * 0.12f, w * 0.15f, row * 0.72f), "Put out all", button)) Move(it, have);
+                if (Ranch.RanchHud.Button(new Rect(w * 0.52f, ly + row * 0.12f, w * 0.15f, row * 0.72f), "Put out 1", button)) Move(it, 1);
+                if (Ranch.RanchHud.Button(new Rect(w * 0.68f, ly + row * 0.12f, w * 0.15f, row * 0.72f), "Put out all", button)) Move(it, have);
                 GUI.enabled = on > 0;
-                if (GUI.Button(new Rect(w * 0.84f, ly + row * 0.12f, w * 0.16f, row * 0.72f), "Take back", button)) Move(it, -on);
+                if (Ranch.RanchHud.Button(new Rect(w * 0.84f, ly + row * 0.12f, w * 0.16f, row * 0.72f), "Take back", button)) Move(it, -on);
                 GUI.enabled = true;
                 ly += row;
             }
             GUI.EndScrollView();
-            if (Time.time < saidUntil) GUI.Label(new Rect(p.x + pad, p.yMax - u * 5.6f, p.width - pad * 2f, u * 2.4f), said, title);
-            if (GUI.Button(new Rect(p.x + p.width * 0.35f, p.yMax - u * 3f, p.width * 0.3f, u * 2.4f), "Close", button)) open = false;
+            if (Time.time < saidUntil) Ranch.RanchHud.Label(new Rect(p.x + pad, p.yMax - u * 5.6f, p.width - pad * 2f, u * 2.4f), said, title);
+            if (Ranch.RanchHud.Button(new Rect(p.x + p.width * 0.35f, p.yMax - u * 3f, p.width * 0.3f, u * 2.4f), "Close", button)) open = false;
         }
 
         static string Cap(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);

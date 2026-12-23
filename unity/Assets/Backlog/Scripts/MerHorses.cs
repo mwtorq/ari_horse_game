@@ -451,7 +451,7 @@ namespace Backlog
 
         // ------------------------------------------------------------------ screen
 
-        static float Hgt => Mathf.Max(44f, Screen.height * 0.12f);
+        static float Hgt => Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
         static Rect Slot(int col) => new Rect(Hgt * 0.5f + col * Hgt * 2.9f, Screen.height * 0.42f + Hgt * 2.5f, Hgt * 2.7f, Hgt);
 
         bool Over(Vector2 gui) => (near != null || nearKelp) && (Slot(0).Contains(gui) || Slot(1).Contains(gui));
@@ -473,13 +473,13 @@ namespace Backlog
                 if (near != null)
                 {
                     int col = 0;
-                    if (kelp > 0 && GUI.Button(Slot(col++), $"Give kelp ({kelp})", button)) Give(near, Kelp);
-                    if (treats > 0 && GUI.Button(Slot(col), $"Mer treat ({treats})", button)) Give(near, MerTreat);
+                    if (kelp > 0 && Ranch.RanchHud.Button(Slot(col++), $"Give kelp ({kelp})", button)) Give(near, Kelp);
+                    if (treats > 0 && Ranch.RanchHud.Button(Slot(col), $"Mer treat ({treats})", button)) Give(near, MerTreat);
                 }
                 else if (nearKelp)
                 {
                     GUI.enabled = kelp < KelpMax;
-                    if (GUI.Button(Slot(0), $"Pick kelp\n({kelp}/{KelpMax})", button))
+                    if (Ranch.RanchHud.Button(Slot(0), $"Pick kelp\n({kelp}/{KelpMax})", button))
                     {
                         int add = Mathf.Min(3, KelpMax - kelp);
                         RanchWallet.Add(Kelp, add);
@@ -494,7 +494,7 @@ namespace Backlog
                 GUI.color = new Color(0f, 0f, 0f, 0.55f);
                 GUI.DrawTexture(r, Texture2D.whiteTexture);
                 GUI.color = Color.white;
-                GUI.Label(r, said, note);
+                Ranch.RanchHud.Label(r, said, note);
             }
         }
 

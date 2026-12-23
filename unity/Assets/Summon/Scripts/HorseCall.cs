@@ -309,7 +309,7 @@ namespace Summon
 
         Rect PickRect(int count)
         {
-            float u = Mathf.Max(36f, Screen.height * 0.075f);
+            float u = Mathf.Max(36f, Ranch.RanchHud.ButtonBase * 0.075f);
             float w = Mathf.Min(Screen.width * 0.86f, u * 8f);
             float rows = Mathf.Min(count, 5);
             float hh = u * (1.4f + rows * 1.15f + 1.2f);
@@ -338,7 +338,7 @@ namespace Summon
             button.fontSize = Mathf.Max(12, Ranch.RanchHud.FontBase / 38);
             GUI.color = new Color(1f, 1f, 1f, 0.85f);
             string text = coming != null ? "Calling..." : "Call horse";
-            if ((RanchHud.MenuOpen || coming != null) && GUI.Button(CallRect(), text, button))
+            if ((RanchHud.MenuOpen || coming != null) && Ranch.RanchHud.Button(CallRect(), text, button))
             {
                 RanchHud.MenuOpen = false;
                 if (yours.Count == 1) Whistle(yours[0]);
@@ -353,12 +353,12 @@ namespace Summon
         {
             GUI.depth = -15;
             Rect p = PickRect(yours.Count);
-            float u = Mathf.Max(36f, Screen.height * 0.075f);
+            float u = Mathf.Max(36f, Ranch.RanchHud.ButtonBase * 0.075f);
             GUI.color = new Color(0.08f, 0.07f, 0.06f, 0.88f);
             GUI.DrawTexture(p, white);
             GUI.color = Color.white;
             title.fontSize = Mathf.Max(14, Ranch.RanchHud.FontBase / 30);
-            GUI.Label(new Rect(p.x, p.y + u * 0.2f, p.width, u), "Which horse?", title);
+            Ranch.RanchHud.Label(new Rect(p.x, p.y + u * 0.2f, p.width, u), "Which horse?", title);
             row.fontSize = Mathf.Max(13, Ranch.RanchHud.FontBase / 34);
             var view = new Rect(p.x + u * 0.3f, p.y + u * 1.4f, p.width - u * 0.6f, p.height - u * 2.8f);
             var inner = new Rect(0f, 0f, view.width - (yours.Count > 5 ? u * 0.5f : 0f), yours.Count * u * 1.15f);
@@ -369,11 +369,11 @@ namespace Summon
                 float gap = Gap(h);
                 string where = h.StallNumber > 0 && RanchStall.Near(h.transform.position, 1.9f) != null ? "in stall " + h.StallNumber
                     : gap < 1000f ? Mathf.RoundToInt(gap) + " m away" : (gap / 1000f).ToString("0.0") + " km away";
-                if (GUI.Button(new Rect(0f, i * u * 1.15f, inner.width, u), Name(h) + "   (" + where + ")", row)) { Whistle(h); break; }
+                if (Ranch.RanchHud.Button(new Rect(0f, i * u * 1.15f, inner.width, u), Name(h) + "   (" + where + ")", row)) { Whistle(h); break; }
             }
             GUI.EndScrollView();
             button.fontSize = Mathf.Max(13, Ranch.RanchHud.FontBase / 34);
-            if (GUI.Button(new Rect(p.x + p.width / 2f - u * 1.6f, p.yMax - u * 1.2f, u * 3.2f, u * 0.95f), "Cancel", button)) picking = false;
+            if (Ranch.RanchHud.Button(new Rect(p.x + p.width / 2f - u * 1.6f, p.yMax - u * 1.2f, u * 3.2f, u * 0.95f), "Cancel", button)) picking = false;
         }
 
         void DrawNote()
@@ -382,9 +382,9 @@ namespace Summon
             label.fontSize = Mathf.Max(14, Ranch.RanchHud.FontBase / 28);
             var r = new Rect(Screen.width * 0.1f, Screen.height * 0.64f, Screen.width * 0.8f, Screen.height * 0.09f);
             GUI.color = new Color(0f, 0f, 0f, 0.6f);
-            GUI.Label(new Rect(r.x + 2f, r.y + 2f, r.width, r.height), note, label);
+            Ranch.RanchHud.Label(new Rect(r.x + 2f, r.y + 2f, r.width, r.height), note, label);
             GUI.color = Color.white;
-            GUI.Label(r, note, label);
+            Ranch.RanchHud.Label(r, note, label);
         }
     }
 }

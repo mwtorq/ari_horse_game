@@ -164,7 +164,7 @@ namespace Backlog
 
         // ------------------------------------------------------------------ buttons
 
-        static float H => Mathf.Max(44f, Screen.height * 0.12f);
+        static float H => Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
 
         // Left side while riding: the show and race start buttons use the +0 slot, so dressage takes the three
         // slots below it in two columns. The on-foot buttons (Talk, Hire, Garden, Mow) that share them are hidden
@@ -192,7 +192,7 @@ namespace Backlog
             Color idle = new Color(1f, 1f, 1f, 0.9f), lit = new Color(0.7f, 0.9f, 1f, 1f);
 
             GUI.color = on ? lit : idle;
-            if (GUI.Button(Slot(2, 0), on ? "Dressage: on" : "Dressage", button))
+            if (Ranch.RanchHud.Button(Slot(2, 0), on ? "Dressage: on" : "Dressage", button))
             {
                 on = !on;
                 move = Move.None;
@@ -202,7 +202,7 @@ namespace Backlog
             if (on)
             {
                 GUI.color = collected ? lit : idle;
-                if (GUI.Button(Slot(2, 1), collected ? "Collected: on" : "Collected", button)) collected = !collected;
+                if (Ranch.RanchHud.Button(Slot(2, 1), collected ? "Collected: on" : "Collected", button)) collected = !collected;
                 Pick(Slot(0, 0), "Piaffe", Move.Piaffe);
                 Pick(Slot(0, 1), "Passage", Move.Passage);
                 Pick(Slot(1, 0), "Pirouette left", Move.PirouetteLeft);
@@ -218,14 +218,14 @@ namespace Backlog
                 GUI.color = new Color(0f, 0f, 0f, 0.55f);
                 GUI.DrawTexture(r, Texture2D.whiteTexture);
                 GUI.color = Color.white;
-                GUI.Label(r, said, note);
+                Ranch.RanchHud.Label(r, said, note);
             }
         }
 
         void Pick(Rect r, string label, Move m)
         {
             GUI.color = move == m ? new Color(0.7f, 0.9f, 1f, 1f) : new Color(1f, 1f, 1f, 0.9f);
-            if (GUI.Button(r, label, button)) Begin(m);
+            if (Ranch.RanchHud.Button(r, label, button)) Begin(m);
         }
     }
 }

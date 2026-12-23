@@ -154,16 +154,15 @@ namespace Ranch
         void OnGUI()
         {
             if (labelStyle == null) labelStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleRight, fontStyle = FontStyle.Bold };
-            float h = Mathf.Max(30f, Screen.height * 0.075f);
+            float h = Mathf.Max(30f, Ranch.RanchHud.ButtonBase * 0.075f);
             labelStyle.fontSize = Mathf.Max(12, Ranch.RanchHud.FontBase / 40);
-            var r = new Rect(Screen.width - h * 2.2f - h * 5.3f, h * 0.5f, h * 5.3f, h);          // left of the three-dot button
+            var r = RanchHud.ClockRect;          // one fixed place: top center, under the coins (B451)
+            labelStyle.alignment = TextAnchor.MiddleCenter;
             string text = Label;
-            // A narrow screen has no room for it beside the buttons and the coins: it takes a status row (B416).
-            if (RanchHud.Narrow) r = RanchHud.Row(text, labelStyle);
             GUI.color = new Color(0f, 0f, 0f, 0.6f);
-            GUI.Label(new Rect(r.x + 1.5f, r.y + 1.5f, r.width, r.height), text, labelStyle);
+            Ranch.RanchHud.Label(new Rect(r.x + 1.5f, r.y + 1.5f, r.width, r.height), text, labelStyle);
             GUI.color = Color.white;
-            GUI.Label(r, text, labelStyle);
+            Ranch.RanchHud.Label(r, text, labelStyle);
         }
 
         static Color Tint(Color c, float inside, float amount) =>

@@ -12,11 +12,15 @@ namespace Ranch
     {
         public static bool MenuOpen;
 
-        static float H => Mathf.Max(30f, Screen.height * 0.075f);
+        static float H => Mathf.Max(30f, Ranch.RanchHud.ButtonBase * 0.075f);
 
         /// <summary>Top left (B430): the Menu and Bag buttons sit in the first row. Info that lives in the top left
         /// (the horse panel, the ranch repairs line) starts at this x and below this y, so it never covers them.</summary>
         public static float TopLeftX => Screen.safeArea.x + H * 0.5f;
+        /// <summary>Top of the first row of buttons: under the notch or status area, never closer than half a button.</summary>
+        public static float TopInset => Mathf.Max(Screen.height - Screen.safeArea.yMax, H * 0.5f);
+        /// <summary>How far the bottom buttons stay up from the screen's edge (the home bar on a phone held upright).</summary>
+        public static float BottomInset => Screen.safeArea.y;
         public static float TopLeftY => Mathf.Max(Screen.height - Screen.safeArea.yMax, H * 0.5f) + H * 1.3f;
 
         /// <summary>Set while the horse panel is on screen; the repairs line gives it the top-left spot.</summary>
@@ -27,10 +31,40 @@ namespace Ranch
         /// <summary>The height that text sizes are worked out from (B416). On a wide screen it is the screen
         /// height, as before. On a narrow one (an iPad window, a split view, portrait) it follows the width
         /// instead, so words that were sized for a wide phone do not run into each other.</summary>
-        public static int FontBase => Mathf.Max(240, Mathf.Min(Screen.height, Mathf.RoundToInt(Screen.width * 0.62f)));
+        public static int FontBase
+        {
+            get
+            {
+                // On a phone held upright the width alone would make the words too small to read, so they
+                // keep a least size in real terms (from the screen's dots per inch), as far as the width allows.
+                float byWidth = Screen.width * 0.62f;
+                float dpi = Screen.dpi;
+                if (dpi > 50f) byWidth = Mathf.Max(byWidth, Mathf.Min(dpi * 2.1f, Screen.width * 0.85f));
+                return Mathf.Max(240, Mathf.Min(Screen.height, Mathf.RoundToInt(byWidth)));
+            }
+        }
+
+        /// <summary>The height that button sizes are worked out from (B418): the screen height, or less when
+        /// the screen is narrower than it is tall, so rows of buttons still fit side by side.</summary>
+        public static float ButtonBase => Mathf.Max(240f, Mathf.Min(Screen.height, Screen.width * 0.9f));
+
+        /// <summary>How wide a centered panel may be: its usual share of the screen, or nearly all of a narrow one.</summary>
+        public static float PanelWidth(float share) => Screen.width * (Narrow ? Mathf.Max(share, 0.94f) : share);
 
         /// <summary>True when the screen is too narrow for the clock and the coins to share the top row.</summary>
         public static bool Narrow => Screen.width < Screen.height * 1.15f;
+
+        // The coins and the time of day have one fixed place on every device and either way up (B451): top
+        // center, coins first and the time right under them. They never move with what else is on screen. On a
+        // narrow screen the top row belongs to the Menu and Bag buttons, so the pair sits right under that row.
+        static float TopLine => Mathf.Max(13, FontBase / 30) * 1.35f;
+        static float ClockLine => Mathf.Max(12, FontBase / 40) * 1.5f;
+
+        /// <summary>Top edge of the coins line.</summary>
+        public static float CoinsY => Narrow ? TopLeftY : Mathf.Max(Screen.height - Screen.safeArea.yMax, Screen.height * 0.012f) + 2f;
+
+        /// <summary>Where the time of day is written: centered, right under the coins.</summary>
+        public static Rect ClockRect => new Rect(Screen.width * 0.15f, CoinsY + TopLine, Screen.width * 0.7f, ClockLine);
 
         // Status lines (ranch repairs, an open championship, and on a narrow screen the clock and the coins)
         // are stacked: each asks for the next free row, as tall as its own wrapped text, so no two share a
@@ -47,7 +81,8 @@ namespace Ranch
             if (Time.frameCount == rowFrame && ev == rowEvent) return;
             rowFrame = Time.frameCount;
             rowEvent = ev;
-            rowY = Time.unscaledTime < HorsePanelUntil ? Mathf.Max(TopLeftY, HorsePanelBottom + H * 0.15f) : TopLeftY;
+            float top = Narrow ? TopLeftY + TopLine + ClockLine + 2f : TopLeftY;          // a narrow screen keeps the coins and the time there
+            rowY = Time.unscaledTime < HorsePanelUntil ? Mathf.Max(top, HorsePanelBottom + H * 0.15f) : top;
         }
 
         /// <summary>The next free status row, as tall as this text needs when wrapped to the screen's width.</summary>
@@ -61,6 +96,96 @@ namespace Ranch
             style.wordWrap = wrap;
             return Row(h);
         }
+
+        // Every label and button of the game's screens is drawn through these (B417), so words always fit
+        // the place they are given, whatever the screen: text that is too long is drawn smaller (down to 65%),
+        // and a label that still does not fit gets a taller box (upward for bottom text, downward for top
+        // text, both ways for middle text) instead of being cut off.
+        static readonly GUIContent fitText = new GUIContent();
+
+        static bool TooBig(Rect r, GUIStyle style)
+        {
+            if (style.wordWrap) return style.CalcHeight(fitText, r.width) > r.height + 1f;
+            return style.CalcSize(fitText).x > r.width + 1f;
+        }
+
+        // Returns the font size to put back afterwards.
+        static int Shrink(Rect r, string text, GUIStyle style)
+        {
+            int was = style.fontSize;
+            if (was <= 0 || string.IsNullOrEmpty(text) || r.width < 8f) return was;
+            fitText.text = text;
+            int least = Mathf.Max(9, Mathf.RoundToInt(was * 0.65f));
+            while (style.fontSize > least && TooBig(r, style)) style.fontSize -= 1;
+            return was;
+        }
+
+        /// <summary>The box a text needs: the given one, made taller when the wrapped words do not fit.</summary>
+        public static Rect Fit(Rect r, string text, GUIStyle style)
+        {
+            if (!style.wordWrap || string.IsNullOrEmpty(text) || r.width < 8f) return r;
+            fitText.text = text;
+            float need = style.CalcHeight(fitText, r.width);
+            if (need <= r.height + 1f) return r;
+            var at = style.alignment;
+            float more = need - r.height;
+            if (at == TextAnchor.LowerLeft || at == TextAnchor.LowerCenter || at == TextAnchor.LowerRight) r.y -= more;
+            else if (at == TextAnchor.MiddleLeft || at == TextAnchor.MiddleCenter || at == TextAnchor.MiddleRight) r.y -= more * 0.5f;
+            r.height = need;
+            return r;
+        }
+
+        /// <summary>A box of the text's own height that ends just above another box (a note over its button).</summary>
+        public static Rect Above(Rect below, string text, GUIStyle style, float gap)
+        {
+            fitText.text = text ?? "";
+            bool wrap = style.wordWrap;
+            style.wordWrap = true;
+            float h = style.CalcHeight(fitText, below.width);
+            style.wordWrap = wrap;
+            return new Rect(below.x, below.y - gap - h, below.width, h);
+        }
+
+        // While a full-screen menu (title, profiles) is up, the game's own words and buttons under it are not
+        // drawn and cannot be pressed (B452). The menu marks its own drawing so that it still shows.
+        static float coveredUntil;
+        static bool menuDrawing;
+        /// <summary>Called by a full-screen menu around its own drawing: true before, false after.</summary>
+        public static void MenuDraws(bool on) { menuDrawing = on; }
+        /// <summary>Called each time a full-screen menu is drawn over the game.</summary>
+        public static void Cover() { coveredUntil = Time.unscaledTime + 0.25f; }
+        /// <summary>True for the game's screens while a full-screen menu covers them.</summary>
+        public static bool Covered => !menuDrawing && Time.unscaledTime < coveredUntil;
+
+        public static void Label(Rect r, string text, GUIStyle style)
+        {
+            if (Covered) return;
+            int was = Shrink(r, text, style);
+            GUI.Label(Fit(r, text, style), text, style);
+            style.fontSize = was;
+        }
+
+        public static void Label(Rect r, string text) { if (!Covered) GUI.Label(r, text); }
+        public static void Label(Rect r, Texture image) { if (!Covered) GUI.Label(r, image); }
+        public static void Label(Rect r, Texture image, GUIStyle style) { if (!Covered) GUI.Label(r, image, style); }
+        public static void Label(Rect r, GUIContent content) { if (!Covered) GUI.Label(r, content); }
+        public static void Label(Rect r, GUIContent content, GUIStyle style) { if (!Covered) GUI.Label(r, content, style); }
+
+        public static bool Button(Rect r, string text, GUIStyle style)
+        {
+            if (Covered) return false;
+            // A button's words keep off its rounded edge.
+            int was = Shrink(new Rect(r.x, r.y, r.width - 8f, r.height), text, style);
+            bool hit = GUI.Button(r, text, style);
+            style.fontSize = was;
+            return hit;
+        }
+
+        public static bool Button(Rect r, string text) => !Covered && GUI.Button(r, text);
+        public static bool Button(Rect r, Texture image) => !Covered && GUI.Button(r, image);
+        public static bool Button(Rect r, Texture image, GUIStyle style) => !Covered && GUI.Button(r, image, style);
+        public static bool Button(Rect r, GUIContent content) => !Covered && GUI.Button(r, content);
+        public static bool Button(Rect r, GUIContent content, GUIStyle style) => !Covered && GUI.Button(r, content, style);
 
         /// <summary>The next free status row of a given height, across the screen.</summary>
         public static Rect Row(float height)
@@ -76,14 +201,14 @@ namespace Ranch
         public static Rect MenuRect()
         {
             float h = H;
-            return new Rect(Screen.width - h * 1.9f, h * 0.5f, h * 1.4f, h);
+            return new Rect(Screen.safeArea.xMax - h * 1.9f, TopInset, h * 1.4f, h);          // clear of the notch and the rounded corner
         }
 
         /// <summary>Row i (from 0) of the list under the three-dot button.</summary>
         public static Rect MenuSlot(int i)
         {
             float h = H, w = h * 3.6f;
-            return new Rect(Screen.width - w - h * 0.5f, h * 0.5f + h * 1.15f * (i + 1), w, h);
+            return new Rect(Screen.safeArea.xMax - w - h * 0.5f, TopInset + h * 1.15f * (i + 1), w, h);
         }
 
         /// <summary>True when the point is on the open list (any row), so a touch there does not move the player.</summary>

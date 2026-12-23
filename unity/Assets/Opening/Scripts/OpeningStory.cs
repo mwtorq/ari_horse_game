@@ -972,8 +972,8 @@ namespace Opening
                     box = new Rect(right ? phoneRect.xMax + W * 0.03f : phoneRect.x - W * 0.03f - bw, H * 0.36f, bw, H * 0.3f);
                 }
                 Fill(new Rect(box.x - 12f, box.y - 8f, box.width + 24f, box.height + 8f), new Color(0f, 0f, 0f, 0.45f));
-                if (speaker.Length > 0) GUI.Label(new Rect(box.x, box.y, box.width, box.height * 0.3f), speaker, who);
-                GUI.Label(new Rect(box.x, box.y + box.height * 0.32f, box.width, box.height * 0.68f), line, sub);
+                if (speaker.Length > 0) Ranch.RanchHud.Label(new Rect(box.x, box.y, box.width, box.height * 0.3f), speaker, who);
+                Ranch.RanchHud.Label(new Rect(box.x, box.y + box.height * 0.32f, box.width, box.height * 0.68f), line, sub);
             }
 
             if (!flying)
@@ -982,7 +982,7 @@ namespace Opening
                 Rect safe = Screen.safeArea;
                 var sr = new Rect(safe.xMax - sh * 3.2f, Mathf.Max(H - safe.yMax, sh * 0.4f), sh * 2.8f, sh);
                 GUI.color = new Color(1f, 1f, 1f, 0.75f);
-                if (GUI.Button(sr, "Skip", btn)) skip = true;
+                if (Ranch.RanchHud.Button(sr, "Skip", btn)) skip = true;
                 GUI.color = Color.white;
             }
 
@@ -1072,9 +1072,9 @@ namespace Opening
                 float played = Mathf.Repeat((12f + t) / 68f, 1f);
                 Fill(new Rect(bar.x, bar.y, bar.width * played, bar.height), new Color(0.95f, 0.45f, 0.6f, 0.95f));
                 int sec = 12 + (int)t;
-                GUI.Label(new Rect(bar.x, bar.y - s.height * 0.06f, s.width * 0.5f, s.height * 0.05f),
+                Ranch.RanchHud.Label(new Rect(bar.x, bar.y - s.height * 0.06f, s.width * 0.5f, s.height * 0.05f),
                     string.Format("{0}:{1:00} / 1:08", sec / 60 % 2, sec % 60), phoneText);
-                GUI.Label(new Rect(s.x, s.y + s.height * 0.03f, s.width, s.height * 0.05f), "Nina's farm, summer", phoneSmall);
+                Ranch.RanchHud.Label(new Rect(s.x, s.y + s.height * 0.03f, s.width, s.height * 0.05f), "Nina's farm, summer", phoneSmall);
                 return;
             }
             if (phone == Phone.Ringing || phone == Phone.Call)
@@ -1082,9 +1082,9 @@ namespace Opening
                 // Blurred-looking wallpaper: the farm photo, darkened.
                 DrawCover(s, farmThen, 1.4f, new Vector2(0.6f, 0.5f));
                 Fill(s, new Color(0.04f, 0.05f, 0.07f, 0.72f));
-                GUI.Label(new Rect(s.x, s.y + s.height * 0.12f, s.width, s.height * 0.08f), "Mom", phoneTitle);
+                Ranch.RanchHud.Label(new Rect(s.x, s.y + s.height * 0.12f, s.width, s.height * 0.08f), "Mom", phoneTitle);
                 string status = phone == Phone.Ringing ? "mobile · calling…" : CallClock();
-                GUI.Label(new Rect(s.x, s.y + s.height * 0.2f, s.width, s.height * 0.05f), status, phoneSmall);
+                Ranch.RanchHud.Label(new Rect(s.x, s.y + s.height * 0.2f, s.width, s.height * 0.05f), status, phoneSmall);
                 if (phone == Phone.Ringing)
                 {
                     float pulse = 1f + 0.06f * Mathf.Sin(Time.unscaledTime * 7f);
@@ -1094,11 +1094,11 @@ namespace Opening
                     var accP = Scale(acc, pulse);
                     Disc(dec, new Color(0.9f, 0.25f, 0.22f));
                     Disc(accP, new Color(0.25f, 0.78f, 0.36f));
-                    GUI.Label(new Rect(dec.x - d * 0.3f, dec.yMax, d * 1.6f, d * 0.4f), "Decline", phoneSmall);
-                    GUI.Label(new Rect(acc.x - d * 0.3f, acc.yMax, d * 1.6f, d * 0.4f), "Accept", phoneSmall);
+                    Ranch.RanchHud.Label(new Rect(dec.x - d * 0.3f, dec.yMax, d * 1.6f, d * 0.4f), "Decline", phoneSmall);
+                    Ranch.RanchHud.Label(new Rect(acc.x - d * 0.3f, acc.yMax, d * 1.6f, d * 0.4f), "Accept", phoneSmall);
                     // Generous tap targets: the 3D phone can be small on a phone's screen.
-                    if (GUI.Button(Scale(dec, 1.6f), GUIContent.none, GUIStyle.none)) Decline();
-                    if (GUI.Button(Scale(accP, 1.6f), GUIContent.none, GUIStyle.none)) answered = true;
+                    if (Ranch.RanchHud.Button(Scale(dec, 1.6f), GUIContent.none, GUIStyle.none)) Decline();
+                    if (Ranch.RanchHud.Button(Scale(accP, 1.6f), GUIContent.none, GUIStyle.none)) answered = true;
                 }
                 else
                 {
@@ -1109,10 +1109,10 @@ namespace Opening
             }
             else if (phone == Phone.Messages)
             {
-                GUI.Label(new Rect(s.x, s.y + s.height * 0.04f, s.width, s.height * 0.06f), "Mom", phoneTitle);
+                Ranch.RanchHud.Label(new Rect(s.x, s.y + s.height * 0.04f, s.width, s.height * 0.06f), "Mom", phoneTitle);
                 var bubble = new Rect(s.x + s.width * 0.06f, s.y + s.height * 0.12f, s.width * 0.84f, s.height * 0.12f);
                 Fill(bubble, new Color(0.22f, 0.23f, 0.26f, 1f));
-                GUI.Label(Inset(bubble, s.width * 0.03f), "Here's the farm. Then, and now.", phoneText);
+                Ranch.RanchHud.Label(Inset(bubble, s.width * 0.03f), "Here's the farm. Then, and now.", phoneText);
 
                 float tw = s.width * 0.84f, th = tw * 0.62f;
                 var t1 = new Rect(s.x + s.width * 0.06f, bubble.yMax + s.height * 0.02f, tw, th);
@@ -1121,17 +1121,17 @@ namespace Opening
                 DrawCover(t2, farmNow, 1f, new Vector2(0.5f, 0.5f));
                 Fill(new Rect(t1.x, t1.yMax - s.height * 0.045f, tw, s.height * 0.045f), new Color(0f, 0f, 0f, 0.45f));
                 Fill(new Rect(t2.x, t2.yMax - s.height * 0.045f, tw, s.height * 0.045f), new Color(0f, 0f, 0f, 0.45f));
-                GUI.Label(new Rect(t1.x + 4f, t1.yMax - s.height * 0.045f, tw, s.height * 0.045f), "Then · the summer you were five", phoneText);
-                GUI.Label(new Rect(t2.x + 4f, t2.yMax - s.height * 0.045f, tw, s.height * 0.045f), "Now", phoneText);
-                if (GUI.Button(t1, GUIContent.none, GUIStyle.none)) { fullPhoto = farmThen; fullCaption = "Then: the summer you were five"; sawThen = true; Sfx("Opening/Phone/tap", 0.5f); }
-                if (GUI.Button(t2, GUIContent.none, GUIStyle.none)) { fullPhoto = farmNow; fullCaption = "Now: the farm today"; sawNow = true; Sfx("Opening/Phone/tap", 0.5f); }
+                Ranch.RanchHud.Label(new Rect(t1.x + 4f, t1.yMax - s.height * 0.045f, tw, s.height * 0.045f), "Then · the summer you were five", phoneText);
+                Ranch.RanchHud.Label(new Rect(t2.x + 4f, t2.yMax - s.height * 0.045f, tw, s.height * 0.045f), "Now", phoneText);
+                if (Ranch.RanchHud.Button(t1, GUIContent.none, GUIStyle.none)) { fullPhoto = farmThen; fullCaption = "Then: the summer you were five"; sawThen = true; Sfx("Opening/Phone/tap", 0.5f); }
+                if (Ranch.RanchHud.Button(t2, GUIContent.none, GUIStyle.none)) { fullPhoto = farmNow; fullCaption = "Now: the farm today"; sawNow = true; Sfx("Opening/Phone/tap", 0.5f); }
 
                 if (replyShown)
                 {
                     var rb = new Rect(s.x + s.width * 0.06f, s.yMax - s.height * 0.13f, s.width * 0.88f, s.height * 0.1f);
                     Fill(rb, new Color(0.25f, 0.55f, 0.95f, 1f));
-                    GUI.Label(rb, "I'm coming home, Mom.", phoneSmall);
-                    if (GUI.Button(Scale(rb, 1.4f), GUIContent.none, GUIStyle.none)) replied = true;
+                    Ranch.RanchHud.Label(rb, "I'm coming home, Mom.", phoneSmall);
+                    if (Ranch.RanchHud.Button(Scale(rb, 1.4f), GUIContent.none, GUIStyle.none)) replied = true;
                 }
             }
         }
@@ -1192,9 +1192,9 @@ namespace Opening
         {
             var was = GUI.color;
             GUI.color = new Color(0f, 0f, 0f, 0.6f * was.a);
-            GUI.Label(new Rect(r.x + 2f, r.y + 2f, r.width, r.height), text, style);
+            Ranch.RanchHud.Label(new Rect(r.x + 2f, r.y + 2f, r.width, r.height), text, style);
             GUI.color = was;
-            GUI.Label(r, text, style);
+            Ranch.RanchHud.Label(r, text, style);
         }
 
         /// <summary>Fills r with the picture, cropping what does not fit, zoomed by z around focus (0..1, from top left).</summary>

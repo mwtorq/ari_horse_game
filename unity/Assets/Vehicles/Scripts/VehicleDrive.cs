@@ -371,7 +371,7 @@ namespace Vehicles
 
         static Rect ButtonRect()
         {
-            float h = Mathf.Max(44f, Screen.height * 0.075f), w = h * 3.2f;
+            float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.075f), w = h * 3.2f;
             Rect safe = Screen.safeArea;
             return new Rect(safe.xMax - w - h * 0.4f, Screen.height - safe.y - h * 2.6f, w, h);
         }
@@ -399,7 +399,7 @@ namespace Vehicles
             if (Driving)
             {
                 GUI.depth = -5;
-                if (GUI.Button(r, "Get out", btn)) Exit();
+                if (Ranch.RanchHud.Button(r, "Get out", btn)) Exit();
                 return;
             }
             if (Current != null) return;
@@ -410,7 +410,7 @@ namespace Vehicles
                 if (v != null && v != this && v.CanEnter(near) &&
                     (v.transform.position - near.transform.position).sqrMagnitude < (transform.position - near.transform.position).sqrMagnitude) return;
             GUI.depth = -5;
-            if (GUI.Button(r, "Drive the " + displayName, btn)) Enter(near);
+            if (Ranch.RanchHud.Button(r, "Drive the " + displayName, btn)) Enter(near);
         }
     }
 }

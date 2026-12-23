@@ -142,7 +142,7 @@ namespace Saves
 
         void Styles()
         {
-            float h = UnityEngine.Screen.height;
+            float h = Ranch.RanchHud.FontBase;          // follows the screen's shape, so the words fit a phone held upright
             if (title == null)
             {
                 title = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
@@ -164,6 +164,14 @@ namespace Saves
 
         void OnGUI()
         {
+            // This menu's own words always show, also while it covers the game's (B452).
+            Ranch.RanchHud.MenuDraws(true);
+            try { DrawAll(); }
+            finally { Ranch.RanchHud.MenuDraws(false); }
+        }
+
+        void DrawAll()
+        {
             var d = SaveDirector.Instance;
             if (d == null) return;
             Styles();
@@ -173,11 +181,12 @@ namespace Saves
             if (d.Loading)
             {
                 var was = GUI.color;
+                Ranch.RanchHud.Cover();
                 GUI.color = Color.black;
                 GUI.DrawTexture(new Rect(0, 0, UnityEngine.Screen.width, UnityEngine.Screen.height), Texture2D.whiteTexture);
                 GUI.color = was;
                 var p = Profiles.Active;
-                GUI.Label(Center(safe, 0.8f, 0.2f), "Riding out to " + (p != null ? p.farmName : "the ranch") + "…", body);
+                Ranch.RanchHud.Label(Center(safe, 0.8f, 0.2f), "Riding out to " + (p != null ? p.farmName : "the ranch") + "…", body);
                 return;
             }
             DrawCrashLine(safe);
@@ -186,7 +195,7 @@ namespace Saves
             if (screen == Screen.Hidden)
             {
                 GUI.color = new Color(1f, 1f, 1f, 0.8f);
-                if (GUI.Button(MenuButtonRect(safe), "Menu", button)) Show(Screen.Title);
+                if (Ranch.RanchHud.Button(MenuButtonRect(safe), "Menu", button)) Show(Screen.Title);
                 GUI.color = Color.white;
                 DrawNotice(safe);
                 return;
@@ -194,6 +203,7 @@ namespace Saves
 
             GUI.DrawTexture(new Rect(0, 0, UnityEngine.Screen.width, UnityEngine.Screen.height), shade);
             Rect panel = Center(safe, Mathf.Min(0.9f, 1.25f * safe.height / Mathf.Max(1f, safe.width)), 0.9f);
+            Ranch.RanchHud.Cover();          // the game's own words and buttons stay hidden under this menu
             switch (screen)
             {
                 case Screen.Title: DrawTitle(panel, d); break;
@@ -210,30 +220,30 @@ namespace Saves
             var p = Profiles.Active;
             float row = RowHeight();
             float y = r.y + r.height * 0.06f;
-            GUI.Label(new Rect(r.x, y, r.width, row * 1.6f), "A Horse Chapter", title);
+            Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row * 1.6f), "A Horse Chapter", title);
             y += row * 1.7f;
-            GUI.Label(new Rect(r.x, y, r.width, row), p.playerName + "  ·  " + p.farmName, body);
+            Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row), p.playerName + "  ·  " + p.farmName, body);
             y += row * 0.9f;
-            GUI.Label(new Rect(r.x, y, r.width, row * 0.8f), "Played " + PlayTime(p.playSeconds) + Wallet(p), body);
+            Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row * 0.8f), "Played " + PlayTime(p.playSeconds) + Wallet(p), body);
             y += row * 1.3f;
             Rect b = new Rect(r.x + r.width * 0.2f, y, r.width * 0.6f, row);
-            if (GUI.Button(b, "Continue", button)) Hide();
+            if (Ranch.RanchHud.Button(b, "Continue", button)) Hide();
             b.y += row * 1.25f;
-            if (GUI.Button(b, "New game", button)) Show(Screen.ConfirmNew);
+            if (Ranch.RanchHud.Button(b, "New game", button)) Show(Screen.ConfirmNew);
             b.y += row * 1.25f;
-            if (GUI.Button(b, "Profiles", button)) Show(Screen.Profiles);
+            if (Ranch.RanchHud.Button(b, "Profiles", button)) Show(Screen.Profiles);
             b.y += row * 1.25f;
             Rect half = new Rect(b.x, b.y, b.width * 0.48f, b.height);
-            if (GUI.Button(half, "Change look", button)) OpenCreator(false);
+            if (Ranch.RanchHud.Button(half, "Change look", button)) OpenCreator(false);
             half.x = b.x + b.width * 0.52f;
-            if (GUI.Button(half, "Watch story", button)) StartStory(null);
+            if (Ranch.RanchHud.Button(half, "Watch story", button)) StartStory(null);
         }
 
         void DrawProfiles(Rect r, SaveDirector d)
         {
             float row = RowHeight();
             float y = r.y + r.height * 0.03f;
-            GUI.Label(new Rect(r.x, y, r.width, row * 1.2f), "Profiles", title);
+            Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row * 1.2f), "Profiles", title);
             y += row * 1.4f;
 
             var all = Profiles.All;
@@ -247,37 +257,37 @@ namespace Saves
                 float ry = i * row * 1.2f;
                 bool active = p == Profiles.Active;
                 string label = p.playerName + "  ·  " + p.farmName + "\n" + (active ? "Playing now  ·  " : "") + PlayTime(p.playSeconds) + Wallet(p);
-                GUI.Label(new Rect(8f, ry, content.width * 0.56f, row * 1.1f), label, small);
+                Ranch.RanchHud.Label(new Rect(8f, ry, content.width * 0.56f, row * 1.1f), label, small);
                 Rect pb = new Rect(content.width * 0.58f, ry + row * 0.05f, content.width * 0.22f, row);
-                if (GUI.Button(pb, active ? "Resume" : "Play", button))
+                if (Ranch.RanchHud.Button(pb, active ? "Resume" : "Play", button))
                 {
                     if (active) Hide();
                     else d.Play(p, "Welcome back to " + p.farmName + ".");
                 }
                 pb.x += content.width * 0.23f;
                 pb.width = content.width * 0.19f;
-                if (GUI.Button(pb, "Delete", button)) { toDelete = p; Show(Screen.ConfirmDelete); }
+                if (Ranch.RanchHud.Button(pb, "Delete", button)) { toDelete = p; Show(Screen.ConfirmDelete); }
             }
             GUI.EndScrollView();
 
             Rect b = new Rect(r.x + r.width * 0.05f, r.yMax - row * 1.2f, r.width * 0.43f, row);
-            if (GUI.Button(b, "New profile", button)) d.Play(Profiles.Create("Rider", Profiles.DefaultFarm), null, true);   // the creator asks the names
+            if (Ranch.RanchHud.Button(b, "New profile", button)) d.Play(Profiles.Create("Rider", Profiles.DefaultFarm), null, true);   // the creator asks the names
             b.x = r.x + r.width * 0.52f;
-            if (GUI.Button(b, "Back", button)) Show(Screen.Title);
+            if (Ranch.RanchHud.Button(b, "Back", button)) Show(Screen.Title);
         }
 
         void DrawName(Rect r, SaveDirector d)
         {
             float row = RowHeight();
             float y = r.y + r.height * 0.04f;
-            GUI.Label(new Rect(r.x, y, r.width, row * 1.3f), naming ? "Welcome to the ranch" : "New profile", title);
+            Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row * 1.3f), naming ? "Welcome to the ranch" : "New profile", title);
             y += row * 1.5f;
-            GUI.Label(new Rect(r.x, y, r.width, row * 0.8f), "Your name", body);
+            Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row * 0.8f), "Your name", body);
             y += row * 0.85f;
             Rect f = new Rect(r.x + r.width * 0.15f, y, r.width * 0.7f, row);
             nameField = Field(f, nameField, 1, "Your name");
             y += row * 1.3f;
-            GUI.Label(new Rect(r.x, y, r.width, row * 0.8f), "Farm name", body);
+            Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row * 0.8f), "Farm name", body);
             y += row * 0.85f;
             f.y = y;
             farmField = Field(f, farmField, 2, "Farm name");
@@ -285,7 +295,7 @@ namespace Saves
 
             Rect b = new Rect(r.x + r.width * 0.2f, y, r.width * 0.6f, row);
             if (!naming) b = new Rect(r.x + r.width * 0.05f, y, r.width * 0.43f, row);
-            if (GUI.Button(b, naming ? "Start playing" : "Create and play", button))
+            if (Ranch.RanchHud.Button(b, naming ? "Start playing" : "Create and play", button))
             {
                 string who = Profiles.Clean(nameField, "Rider"), farm = Profiles.Clean(farmField, Profiles.DefaultFarm);
                 if (naming)
@@ -302,7 +312,7 @@ namespace Saves
             if (!naming)
             {
                 b.x = r.x + r.width * 0.52f;
-                if (GUI.Button(b, "Back", button)) Show(Screen.Profiles);
+                if (Ranch.RanchHud.Button(b, "Back", button)) Show(Screen.Profiles);
             }
         }
 
@@ -311,15 +321,15 @@ namespace Saves
             var p = Profiles.Active;
             float row = RowHeight();
             float y = r.y + r.height * 0.1f;
-            GUI.Label(new Rect(r.x, y, r.width, row * 1.3f), "Start over?", title);
+            Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row * 1.3f), "Start over?", title);
             y += row * 1.5f;
-            GUI.Label(new Rect(r.x + r.width * 0.05f, y, r.width * 0.9f, row * 2.6f),
+            Ranch.RanchHud.Label(new Rect(r.x + r.width * 0.05f, y, r.width * 0.9f, row * 2.6f),
                 "A new game on " + p.farmName + " starts from the beginning. Your horses' care, the troughs, the wild horses you brought home and where you are will all go back to the start. Your name and farm stay.", body);
             y += row * 3f;
             Rect b = new Rect(r.x + r.width * 0.05f, y, r.width * 0.43f, row);
-            if (GUI.Button(b, "Start over", button)) d.StartOver();
+            if (Ranch.RanchHud.Button(b, "Start over", button)) d.StartOver();
             b.x = r.x + r.width * 0.52f;
-            if (GUI.Button(b, "Keep playing", button)) Show(Screen.Title);
+            if (Ranch.RanchHud.Button(b, "Keep playing", button)) Show(Screen.Title);
         }
 
         void DrawConfirmDelete(Rect r, SaveDirector d)
@@ -327,13 +337,13 @@ namespace Saves
             float row = RowHeight();
             float y = r.y + r.height * 0.1f;
             if (toDelete == null) { Show(Screen.Profiles); return; }
-            GUI.Label(new Rect(r.x, y, r.width, row * 1.3f), "Delete profile?", title);
+            Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row * 1.3f), "Delete profile?", title);
             y += row * 1.5f;
-            GUI.Label(new Rect(r.x + r.width * 0.05f, y, r.width * 0.9f, row * 2f),
+            Ranch.RanchHud.Label(new Rect(r.x + r.width * 0.05f, y, r.width * 0.9f, row * 2f),
                 toDelete.playerName + " and " + toDelete.farmName + " will be removed from this device. This can't be undone.", body);
             y += row * 2.4f;
             Rect b = new Rect(r.x + r.width * 0.05f, y, r.width * 0.43f, row);
-            if (GUI.Button(b, "Delete", button))
+            if (Ranch.RanchHud.Button(b, "Delete", button))
             {
                 bool wasActive = toDelete == Profiles.Active;
                 Profiles.Delete(toDelete);
@@ -342,7 +352,7 @@ namespace Saves
                 else Show(Screen.Profiles);
             }
             b.x = r.x + r.width * 0.52f;
-            if (GUI.Button(b, "Cancel", button)) { toDelete = null; Show(Screen.Profiles); }
+            if (Ranch.RanchHud.Button(b, "Cancel", button)) { toDelete = null; Show(Screen.Profiles); }
         }
 
         bool crashSeen;
@@ -358,10 +368,10 @@ namespace Saves
             GUI.color = new Color(0f, 0f, 0f, 0.75f);
             GUI.DrawTexture(r, Texture2D.whiteTexture);
             GUI.color = new Color(1f, 0.85f, 0.4f);
-            GUI.Label(new Rect(r.x + 10f, r.y, r.width - 20f, r.height),
+            Ranch.RanchHud.Label(new Rect(r.x + 10f, r.y, r.width - 20f, r.height),
                 "Last time the game closed during: " + Breadcrumb.LastCrash + "   (tap to hide)", small);
             GUI.color = was;
-            if (GUI.Button(r, GUIContent.none, GUIStyle.none)) crashSeen = true;
+            if (Ranch.RanchHud.Button(r, GUIContent.none, GUIStyle.none)) crashSeen = true;
         }
 
         void DrawNotice(Rect safe)
@@ -369,9 +379,9 @@ namespace Saves
             if (Time.unscaledTime >= noticeUntil || notice.Length == 0) return;
             var nr = new Rect(safe.x, safe.y + safe.height * 0.16f, safe.width, safe.height * 0.1f);
             GUI.color = new Color(0f, 0f, 0f, 0.6f);
-            GUI.Label(new Rect(nr.x + 2f, nr.y + 2f, nr.width, nr.height), notice, body);
+            Ranch.RanchHud.Label(new Rect(nr.x + 2f, nr.y + 2f, nr.width, nr.height), notice, body);
             GUI.color = Color.white;
-            GUI.Label(nr, notice, body);
+            Ranch.RanchHud.Label(nr, notice, body);
         }
 
         // ------------------------------------------------------------------ typing
@@ -398,7 +408,7 @@ namespace Saves
                 if (st != TouchScreenKeyboard.Status.Visible) { keyboard = null; typing = 0; }
             }
             string shown = value.Length > 0 ? value : hint;
-            if (GUI.Button(r, shown + (typing == id ? "|" : ""), field))
+            if (Ranch.RanchHud.Button(r, shown + (typing == id ? "|" : ""), field))
             {
                 if (keyboard != null && keyboard.status == TouchScreenKeyboard.Status.Visible)
                 {
@@ -436,7 +446,7 @@ namespace Saves
 
         // ------------------------------------------------------------------ layout
 
-        static float RowHeight() => Mathf.Max(36f, UnityEngine.Screen.height * 0.085f);
+        static float RowHeight() => Mathf.Max(36f, Ranch.RanchHud.ButtonBase * 0.085f);
 
         /// <summary>The part of the screen clear of the notch and home bar, in GUI coordinates.</summary>
         static Rect SafeRect()
@@ -454,7 +464,7 @@ namespace Saves
         /// <summary>Top left, the same height as the look button on the right.</summary>
         static Rect MenuButtonRect(Rect safe)
         {
-            float h = Mathf.Max(30f, UnityEngine.Screen.height * 0.075f);
+            float h = Mathf.Max(30f, Ranch.RanchHud.ButtonBase * 0.075f);
             return new Rect(safe.x + h * 0.5f, Mathf.Max(safe.y, h * 0.5f), h * 2.4f, h);
         }
 

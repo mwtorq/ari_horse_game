@@ -67,7 +67,7 @@ namespace Backlog
 
         // ------------------------------------------------------------------ screen
 
-        static float H => Mathf.Max(44f, Screen.height * 0.12f);
+        static float H => Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
 
         /// <summary>Bottom row, left, beside the Mow button (Mowing, +3.75 h) and clear of the action column.</summary>
         static Rect Slot(int col) => new Rect(H * 3.1f + col * H * 2.6f, Screen.height * 0.42f + H * 3.75f, H * 2.45f, H);
@@ -112,7 +112,7 @@ namespace Backlog
             GUI.color = new Color(1f, 1f, 1f, 0.9f);
             GUI.enabled = Time.time >= busyUntil;
             for (int i = 0; i < shown && i < buttons.Count; i++)
-                if (GUI.Button(Slot(i), buttons[i].text, button)) { buttons[i].act(); break; }
+                if (Ranch.RanchHud.Button(Slot(i), buttons[i].text, button)) { buttons[i].act(); break; }
             GUI.enabled = true;
             GUI.color = Color.white;
             if (TackOpen) DrawTackPanel(u);
@@ -122,7 +122,7 @@ namespace Backlog
                 GUI.color = new Color(0f, 0f, 0f, 0.55f);
                 GUI.DrawTexture(r, Texture2D.whiteTexture);
                 GUI.color = Color.white;
-                GUI.Label(r, said, note);
+                Ranch.RanchHud.Label(r, said, note);
             }
         }
 

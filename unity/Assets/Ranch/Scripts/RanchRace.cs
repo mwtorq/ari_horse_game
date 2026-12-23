@@ -203,13 +203,13 @@ namespace Ranch
 
         static Rect StartRect()
         {
-            float h = Mathf.Max(44f, Screen.height * 0.12f);
+            float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
             return new Rect(h * 0.5f, Screen.height * 0.42f, h * 3.4f, h);
         }
 
         static Rect TightRect()
         {
-            float h = Mathf.Max(44f, Screen.height * 0.12f);
+            float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
             return new Rect(h * 0.5f, Screen.height * 0.42f, h * 2.6f, h);
         }
 
@@ -269,7 +269,7 @@ namespace Ranch
                 float best = Best(Id(offer));
                 string text = (offer == Kind.Race ? "Start race lap" : "Start barrel round") + (best > 0f ? $" (best {best:0.0} s)" : "");
                 GUI.color = new Color(1f, 1f, 1f, 0.9f);
-                if (GUI.Button(StartRect(), text, button)) Begin(offer);
+                if (Ranch.RanchHud.Button(StartRect(), text, button)) Begin(offer);
                 GUI.color = Color.white;
             }
             if (Time.time < bannerUntil)
@@ -279,9 +279,9 @@ namespace Ranch
         void Shadowed(Rect r, string text)
         {
             GUI.color = new Color(0f, 0f, 0f, 0.6f);
-            GUI.Label(new Rect(r.x + 2f, r.y + 2f, r.width, r.height), text, title);
+            Ranch.RanchHud.Label(new Rect(r.x + 2f, r.y + 2f, r.width, r.height), text, title);
             GUI.color = Color.white;
-            GUI.Label(r, text, title);
+            Ranch.RanchHud.Label(r, text, title);
         }
     }
 }

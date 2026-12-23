@@ -182,7 +182,7 @@ namespace Rider
 
         static Rect PanelRect()
         {
-            float w = Mathf.Min(Screen.width * 0.78f, Screen.height * 1.4f), h = Screen.height * 0.8f;
+            float w = Mathf.Min(Ranch.RanchHud.PanelWidth(0.78f), Screen.height * 1.4f), h = Screen.height * 0.8f;
             return new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f, w, h);
         }
 
@@ -204,14 +204,14 @@ namespace Rider
             GUI.DrawTexture(p, Texture2D.whiteTexture);
             GUI.color = Color.white;
             float pad = u * 0.8f, y = p.y + pad;
-            GUI.Label(new Rect(p.x, y, p.width, u * 1.8f), ShopName + $"   (coins {RanchWallet.Coins})", title);
+            Ranch.RanchHud.Label(new Rect(p.x, y, p.width, u * 1.8f), ShopName + $"   (coins {RanchWallet.Coins})", title);
             y += u * 2.1f;
             // Two pages: everyday and show.
             float tw = p.width * 0.3f;
             GUI.color = showPage ? new Color(1f, 1f, 1f, 0.6f) : Color.white;
-            if (GUI.Button(new Rect(p.center.x - tw - pad * 0.3f, y, tw, u * 2f), "Everyday", button)) showPage = false;
+            if (Ranch.RanchHud.Button(new Rect(p.center.x - tw - pad * 0.3f, y, tw, u * 2f), "Everyday", button)) showPage = false;
             GUI.color = showPage ? Color.white : new Color(1f, 1f, 1f, 0.6f);
-            if (GUI.Button(new Rect(p.center.x + pad * 0.3f, y, tw, u * 2f), "Show", button)) showPage = true;
+            if (Ranch.RanchHud.Button(new Rect(p.center.x + pad * 0.3f, y, tw, u * 2f), "Show", button)) showPage = true;
             GUI.color = Color.white;
             y += u * 2.5f;
             if (showPage)
@@ -222,7 +222,7 @@ namespace Rider
                     string id = ShowPick(cat);
                     if (id.Length > 0) outfit += (outfit.Length > 0 ? ", " : "") + Label(id);
                 }
-                GUI.Label(new Rect(p.x + pad, y, p.width - pad * 2f, u * 1.6f), "Show outfit: " + (outfit.Length > 0 ? outfit : "none yet (you show in your everyday clothes)"), label);
+                Ranch.RanchHud.Label(new Rect(p.x + pad, y, p.width - pad * 2f, u * 1.6f), "Show outfit: " + (outfit.Length > 0 ? outfit : "none yet (you show in your everyday clothes)"), label);
                 y += u * 1.9f;
             }
 
@@ -236,12 +236,12 @@ namespace Rider
                 bool owned = Owned(it.id);
                 bool wearing = app != null && !inShowClothes && CurrentOf(app, it.cat) == it.id;
                 bool forShows = ShowPick(it.cat) == it.id;
-                GUI.Label(new Rect(p.x + pad, y, p.width * 0.48f, row), it.name + (owned ? "" : $"   {it.price} coins"), label);
+                Ranch.RanchHud.Label(new Rect(p.x + pad, y, p.width * 0.48f, row), it.name + (owned ? "" : $"   {it.price} coins"), label);
                 float bw = p.width * 0.2f, bh = row * 0.84f, by = y + row * 0.08f;
                 if (!owned)
                 {
                     GUI.enabled = RanchWallet.Coins >= it.price;
-                    if (GUI.Button(new Rect(p.xMax - pad - bw, by, bw, bh), $"Buy  {it.price}", button)) Buy(it);
+                    if (Ranch.RanchHud.Button(new Rect(p.xMax - pad - bw, by, bw, bh), $"Buy  {it.price}", button)) Buy(it);
                     GUI.enabled = true;
                 }
                 else
@@ -249,17 +249,17 @@ namespace Rider
                     if (it.show)
                     {
                         GUI.enabled = !forShows;
-                        if (GUI.Button(new Rect(p.xMax - pad - bw, by, bw, bh), forShows ? "Show outfit" : "For shows", button)) ForShows(it);
+                        if (Ranch.RanchHud.Button(new Rect(p.xMax - pad - bw, by, bw, bh), forShows ? "Show outfit" : "For shows", button)) ForShows(it);
                         GUI.enabled = true;
                     }
                     GUI.enabled = !wearing;
-                    if (GUI.Button(new Rect(p.xMax - pad - bw * (it.show ? 2.08f : 1f), by, bw, bh), wearing ? "Wearing" : "Wear", button)) Wear(it);
+                    if (Ranch.RanchHud.Button(new Rect(p.xMax - pad - bw * (it.show ? 2.08f : 1f), by, bw, bh), wearing ? "Wearing" : "Wear", button)) Wear(it);
                     GUI.enabled = true;
                 }
                 y += row;
             }
-            if (Time.time < saidUntil) GUI.Label(new Rect(p.x + pad, p.yMax - u * 4.9f, p.width - pad * 2f, u * 2f), said, title);
-            if (GUI.Button(new Rect(p.x + p.width * 0.35f, p.yMax - u * 2.7f, p.width * 0.3f, u * 2.2f), "Close", button)) open = false;
+            if (Time.time < saidUntil) Ranch.RanchHud.Label(new Rect(p.x + pad, p.yMax - u * 4.9f, p.width - pad * 2f, u * 2f), said, title);
+            if (Ranch.RanchHud.Button(new Rect(p.x + p.width * 0.35f, p.yMax - u * 2.7f, p.width * 0.3f, u * 2.2f), "Close", button)) open = false;
         }
 
         static string CurrentOf(RiderAppearance app, string cat) =>

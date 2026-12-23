@@ -413,7 +413,7 @@ namespace Backlog
 
         static Rect PanelRect()
         {
-            float w = Mathf.Min(Screen.width * 0.8f, Screen.height * 1.45f), h = Screen.height * 0.84f;
+            float w = Mathf.Min(Ranch.RanchHud.PanelWidth(0.8f), Screen.height * 1.45f), h = Screen.height * 0.84f;
             return new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f, w, h);
         }
 
@@ -442,7 +442,7 @@ namespace Backlog
                     GUI.color = new Color(0f, 0f, 0f, 0.55f);
                     GUI.DrawTexture(r, Texture2D.whiteTexture);
                     GUI.color = Color.white;
-                    GUI.Label(r, said, title);
+                    Ranch.RanchHud.Label(r, said, title);
                 }
                 return;
             }
@@ -452,7 +452,7 @@ namespace Backlog
             GUI.DrawTexture(p, Texture2D.whiteTexture);
             GUI.color = Color.white;
             float pad = u * 0.9f, y = p.y + pad;
-            GUI.Label(new Rect(p.x, y, p.width, u * 1.8f), "Juan's Breeding Barn", title);
+            Ranch.RanchHud.Label(new Rect(p.x, y, p.width, u * 1.8f), "Juan's Breeding Barn", title);
             y += u * 2f;
 
             if (ownedCache == null || Time.unscaledTime > ownedAt) { ownedCache = Owned(); ownedAt = Time.unscaledTime + 0.5f; }
@@ -460,7 +460,7 @@ namespace Backlog
             if (mare == null)
             {
                 label.alignment = TextAnchor.MiddleCenter;
-                GUI.Label(new Rect(p.x + pad, y, p.width - pad * 2f, u * 2.4f),
+                Ranch.RanchHud.Label(new Rect(p.x + pad, y, p.width - pad * 2f, u * 2.4f),
                     RanchWallet.Level < MinLevel ? $"Juan breeds for riders of level {MinLevel} and up." :
                     mares.Count == 0 ? "You need a grown mare at your ranch to breed. Rosa sells them." :
                     $"Pick a mare. Her foal is born in your barn {FoalDays} days later.", label);
@@ -470,9 +470,9 @@ namespace Backlog
                 foreach (var m in mares)
                 {
                     string note = Note(m);
-                    GUI.Label(new Rect(p.x + pad, y, p.width * 0.66f, row), $"{Name(m)}, {BreedLabel(m)}: {Bars(m)}" + (note != null ? $"  ({note})" : ""), label);
+                    Ranch.RanchHud.Label(new Rect(p.x + pad, y, p.width * 0.66f, row), $"{Name(m)}, {BreedLabel(m)}: {Bars(m)}" + (note != null ? $"  ({note})" : ""), label);
                     GUI.enabled = !InFoal(m) && RanchWallet.Level >= MinLevel;
-                    if (GUI.Button(new Rect(p.xMax - pad - p.width * 0.26f, y + row * 0.12f, p.width * 0.26f, row * 0.76f), InFoal(m) ? "In foal" : "Choose", button)) { mare = m; said = ""; }
+                    if (Ranch.RanchHud.Button(new Rect(p.xMax - pad - p.width * 0.26f, y + row * 0.12f, p.width * 0.26f, row * 0.76f), InFoal(m) ? "In foal" : "Choose", button)) { mare = m; said = ""; }
                     GUI.enabled = true;
                     y += row;
                 }
@@ -480,20 +480,20 @@ namespace Backlog
             else
             {
                 label.alignment = TextAnchor.MiddleCenter;
-                GUI.Label(new Rect(p.x + pad, y, p.width - pad * 2f, u * 2.4f), $"{Name(mare)} ({BreedLabel(mare)}, {Bars(mare)}). Pick the sire:", label);
+                Ranch.RanchHud.Label(new Rect(p.x + pad, y, p.width - pad * 2f, u * 2.4f), $"{Name(mare)} ({BreedLabel(mare)}, {Bars(mare)}). Pick the sire:", label);
                 label.alignment = TextAnchor.MiddleLeft;
                 y += u * 2.6f;
                 var sires = Sires();
                 float row = Mathf.Min(u * 3f, (p.yMax - y - u * 6f) / Mathf.Max(1, sires.Count));
-                if (sires.Count == 0) GUI.Label(new Rect(p.x + pad, y, p.width - pad * 2f, row), "No stallions to choose from today.", label);
+                if (sires.Count == 0) Ranch.RanchHud.Label(new Rect(p.x + pad, y, p.width - pad * 2f, row), "No stallions to choose from today.", label);
                 foreach (var s in sires)
                 {
                     string who = s.horse != null ? $"{s.name} (yours), {s.breed ?? BreedLabel(s.horse)}" : $"{s.name}, Juan's {s.breed} stud";
-                    GUI.Label(new Rect(p.x + pad, y, p.width * 0.66f, row), $"{who}: {Bars(s.speed, s.jumping, s.turn, s.obedience, s.calm)}", label);
+                    Ranch.RanchHud.Label(new Rect(p.x + pad, y, p.width * 0.66f, row), $"{who}: {Bars(s.speed, s.jumping, s.turn, s.obedience, s.calm)}", label);
                     bool can = RanchWallet.Level >= s.level;
                     int fee = Fee(mare, s);
                     GUI.enabled = can && RanchWallet.Coins >= fee;
-                    if (GUI.Button(new Rect(p.xMax - pad - p.width * 0.26f, y + row * 0.12f, p.width * 0.26f, row * 0.76f), can ? $"Breed  {fee}" : $"Level {s.level}", button))
+                    if (Ranch.RanchHud.Button(new Rect(p.xMax - pad - p.width * 0.26f, y + row * 0.12f, p.width * 0.26f, row * 0.76f), can ? $"Breed  {fee}" : $"Level {s.level}", button))
                     {
                         Say(Breed(mare, s));
                         mare = null;
@@ -502,9 +502,9 @@ namespace Backlog
                     y += row;
                 }
             }
-            if (Time.time < saidUntil) GUI.Label(new Rect(p.x + pad, p.yMax - u * 5.8f, p.width - pad * 2f, u * 2.6f), said, title);
-            if (mare != null && GUI.Button(new Rect(p.x + p.width * 0.18f, p.yMax - u * 3f, p.width * 0.28f, u * 2.4f), "Back", button)) mare = null;
-            if (GUI.Button(new Rect(p.x + p.width * (mare != null ? 0.54f : 0.35f), p.yMax - u * 3f, p.width * 0.28f, u * 2.4f), "Close", button)) open = false;
+            if (Time.time < saidUntil) Ranch.RanchHud.Label(new Rect(p.x + pad, p.yMax - u * 5.8f, p.width - pad * 2f, u * 2.6f), said, title);
+            if (mare != null && Ranch.RanchHud.Button(new Rect(p.x + p.width * 0.18f, p.yMax - u * 3f, p.width * 0.28f, u * 2.4f), "Back", button)) mare = null;
+            if (Ranch.RanchHud.Button(new Rect(p.x + p.width * (mare != null ? 0.54f : 0.35f), p.yMax - u * 3f, p.width * 0.28f, u * 2.4f), "Close", button)) open = false;
         }
     }
 }

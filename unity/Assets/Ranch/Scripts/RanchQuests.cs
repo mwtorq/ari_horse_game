@@ -111,13 +111,13 @@ namespace Ranch
 
         static Rect TalkRect()
         {
-            float h = Mathf.Max(44f, Screen.height * 0.12f);
+            float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
             return new Rect(h * 0.5f, Screen.height * 0.42f + h * 1.25f, h * 2.6f, h);
         }
 
         static Rect PanelRect()
         {
-            float w = Mathf.Min(Screen.width * 0.7f, Screen.height * 1.25f), h = Screen.height * 0.5f;
+            float w = Mathf.Min(Ranch.RanchHud.PanelWidth(0.7f), Screen.height * 1.25f), h = Screen.height * 0.5f;
             return new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f, w, h);
         }
 
@@ -180,7 +180,7 @@ namespace Ranch
             if (open == null)
             {
                 GUI.color = new Color(1f, 1f, 1f, 0.9f);
-                if (GUI.Button(TalkRect(), "Talk to " + near.name, button)) Talk(near);
+                if (Ranch.RanchHud.Button(TalkRect(), "Talk to " + near.name, button)) Talk(near);
                 GUI.color = Color.white;
                 return;
             }
@@ -191,10 +191,10 @@ namespace Ranch
             GUI.color = Color.white;
             float pad = u * 0.9f;
             string who = open.role.Length > 0 ? $"{open.name}, {open.role}" : open.name;
-            GUI.Label(new Rect(p.x, p.y + pad, p.width, u * 2f), who, title);
-            GUI.Label(new Rect(p.x + pad * 1.5f, p.y + pad + u * 2.6f, p.width - pad * 3f, p.height - u * 9.5f), speech, label);
-            GUI.Label(new Rect(p.x, p.yMax - u * 6.2f, p.width, u * 2f), rewardLine, title);
-            if (GUI.Button(new Rect(p.x + p.width * 0.35f, p.yMax - u * 3.4f, p.width * 0.3f, u * 2.6f), "Close", button)) open = null;
+            Ranch.RanchHud.Label(new Rect(p.x, p.y + pad, p.width, u * 2f), who, title);
+            Ranch.RanchHud.Label(new Rect(p.x + pad * 1.5f, p.y + pad + u * 2.6f, p.width - pad * 3f, p.height - u * 9.5f), speech, label);
+            Ranch.RanchHud.Label(new Rect(p.x, p.yMax - u * 6.2f, p.width, u * 2f), rewardLine, title);
+            if (Ranch.RanchHud.Button(new Rect(p.x + p.width * 0.35f, p.yMax - u * 3.4f, p.width * 0.3f, u * 2.6f), "Close", button)) open = null;
         }
     }
 }

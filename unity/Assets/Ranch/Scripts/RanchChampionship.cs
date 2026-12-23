@@ -281,13 +281,13 @@ namespace Ranch
 
             if (nearBoard)
             {
-                float w = Mathf.Min(Screen.width * 0.62f, Screen.height * 1.15f), h = u * 12.5f;
+                float w = Mathf.Min(Ranch.RanchHud.PanelWidth(0.62f), Screen.height * 1.15f), h = u * 12.5f;
                 var r = new Rect((Screen.width - w) / 2f, Screen.height * 0.2f, w, h);
                 GUI.color = new Color(0f, 0f, 0f, 0.62f);
                 GUI.DrawTexture(r, Texture2D.whiteTexture);
                 GUI.color = Color.white;
-                GUI.Label(new Rect(r.x, r.y + u * 0.4f, r.width, u * 1.8f), "Town notice board", title);
-                GUI.Label(new Rect(r.x + u, r.y + u * 2.4f, r.width - u * 2f, r.height - u * 2.6f), Notice(), body);
+                Ranch.RanchHud.Label(new Rect(r.x, r.y + u * 0.4f, r.width, u * 1.8f), "Town notice board", title);
+                Ranch.RanchHud.Label(new Rect(r.x + u, r.y + u * 2.4f, r.width - u * 2f, r.height - u * 2.6f), Notice(), body);
                 return;
             }
 
@@ -298,9 +298,9 @@ namespace Ranch
                 string line = $"{VenueName(e.venue)} Championship open until {HourText(e.hour + OpenHours)} at {VenuePlace(e.venue)}";
                 var lr = RanchHud.Row(line, title);          // its own row under the top bar, as tall as the wrapped words (B416)
                 GUI.color = new Color(0f, 0f, 0f, 0.6f);
-                GUI.Label(new Rect(lr.x + 2f, lr.y + 2f, lr.width, lr.height), line, title);
+                Ranch.RanchHud.Label(new Rect(lr.x + 2f, lr.y + 2f, lr.width, lr.height), line, title);
                 GUI.color = new Color(1f, 0.9f, 0.55f);
-                GUI.Label(lr, line, title);
+                Ranch.RanchHud.Label(lr, line, title);
                 GUI.color = Color.white;
             }
         }
