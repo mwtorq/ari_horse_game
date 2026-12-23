@@ -160,7 +160,7 @@ namespace People.EditorTools
                         Shoot(anim, cam, render, Path.Combine(dir, $"people-{model.ToLowerInvariant()}-{(shape == "" ? "neutral" : shape.ToLowerInvariant())}.png"), false);
                     }
                     Debug.Log($"[People] face shapes {model}: {string.Join(", ", found)} (meshes carrying each)");
-                    // Sunlit, with shadows, from the side: the face parts casting shadows as they did before, then as built.
+                    // Sunlit from the side, with shadows (B577: the face must stay clean in sunlight).
                     foreach (var r in smrs) for (int i = 0; i < (r.sharedMesh ? r.sharedMesh.blendShapeCount : 0); i++) r.SetBlendShapeWeight(i, 0f);
                     var sun = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None).FirstOrDefault(l => l.type == LightType.Directional);
                     if (sun != null && anim != null)
@@ -168,14 +168,26 @@ namespace People.EditorTools
                         var (shadows, rot) = (sun.shadows, sun.transform.rotation);
                         sun.shadows = LightShadows.Soft;
                         sun.transform.rotation = Quaternion.Euler(30f, 235f, 0f);
-                        var parts = smrs.Where(r => PeopleBuilder.FacePart(r.name)).ToArray();
-                        var modes = parts.Select(r => r.shadowCastingMode).ToArray();
-                        foreach (var r in parts) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
                         Face(cam, anim);
-                        Shoot(anim, cam, render, Path.Combine(dir, $"people-{model.ToLowerInvariant()}-sunlit-before.png"), false);
-                        for (int i = 0; i < parts.Length; i++) parts[i].shadowCastingMode = modes[i];
                         Shoot(anim, cam, render, Path.Combine(dir, $"people-{model.ToLowerInvariant()}-sunlit.png"), false);
-                        Debug.Log($"[People] sunlit {model}: {parts.Length} face parts, shadows now {string.Join(",", modes)}");
+                        // Same light with more shadow bias, and with the body not receiving shadows: which one clears the
+                        // contour bands (shadow acne from the face shading itself)?
+                        var extra = sun.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalLightData>();
+                        if (extra == null) extra = sun.gameObject.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalLightData>();
+                        bool pipe = extra.usePipelineSettings; float db = sun.shadowBias, nb = sun.shadowNormalBias;
+                        extra.usePipelineSettings = false;
+                        foreach (var (d, n, tag) in new[] { (1f, 2.5f, "bias-n25"), (2f, 1f, "bias-d2"), (1.5f, 2f, "bias-d15n2") })
+                        {
+                            sun.shadowBias = d; sun.shadowNormalBias = n;
+                            Shoot(anim, cam, render, Path.Combine(dir, $"people-{model.ToLowerInvariant()}-sunlit-{tag}.png"), false);
+                        }
+                        extra.usePipelineSettings = pipe; sun.shadowBias = db; sun.shadowNormalBias = nb;
+                        var body = smrs.Where(r => r.name.StartsWith("Body")).ToArray();
+                        foreach (var r in body) r.receiveShadows = false;
+                        Shoot(anim, cam, render, Path.Combine(dir, $"people-{model.ToLowerInvariant()}-sunlit-noreceive.png"), false);
+                        foreach (var r in body) r.receiveShadows = true;
+                        var urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
+                        if (urp != null) Debug.Log($"[People] sunlit {model}: pipeline shadow bias depth {urp.shadowDepthBias} normal {urp.shadowNormalBias}, distance {urp.shadowDistance}, cascades {urp.shadowCascadeCount}, res {urp.mainLightShadowmapResolution}");
                         sun.shadows = shadows; sun.transform.rotation = rot;
                     }
                 }
@@ -383,6 +395,7 @@ namespace People.EditorTools
                 var mr = go.AddComponent<MeshRenderer>();
                 mr.sharedMaterials = smr.sharedMaterials;
                 mr.shadowCastingMode = smr.shadowCastingMode;
+                mr.receiveShadows = smr.receiveShadows;
                 smr.enabled = false; Hidden.Add(smr);
                 list.Add(go);
             }
