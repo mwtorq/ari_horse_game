@@ -4839,7 +4839,7 @@
    "model": "Rider_F",
    "name": "M_Shirt_SkyTee",
    "baseMap": "RiderF_Shirt_SkyTee_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderF_Neutral_Tee_nor.png",
    "color": [
     1,
     1,
@@ -4857,7 +4857,7 @@
    "model": "Rider_F",
    "name": "M_Shirt_RoseTee",
    "baseMap": "RiderF_Shirt_RoseTee_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderF_Neutral_Tee_nor.png",
    "color": [
     1,
     1,
@@ -4875,7 +4875,7 @@
    "model": "Rider_F",
    "name": "M_Shirt_CreamSweater",
    "baseMap": "RiderF_Shirt_CreamSweater_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderF_Neutral_Sweater_nor.png",
    "color": [
     1,
     1,
@@ -5001,7 +5001,7 @@
    "model": "Rider_F",
    "name": "M_Pants_WhiteBreeches",
    "baseMap": "RiderF_Pants_WhiteBreeches_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderF_Neutral_Jods_nor.png",
    "color": [
     1,
     1,
@@ -5019,7 +5019,7 @@
    "model": "Rider_F",
    "name": "M_Pants_GrayBreeches",
    "baseMap": "RiderF_Pants_GrayBreeches_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderF_Neutral_Jods_nor.png",
    "color": [
     1,
     1,
@@ -5037,7 +5037,7 @@
    "model": "Rider_F",
    "name": "M_Shoes_BlackTall",
    "baseMap": "RiderF_Shoes_BlackTall_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderF_Neutral_Boots_nor.png",
    "color": [
     1,
     1,
@@ -5073,7 +5073,7 @@
    "model": "Rider_M",
    "name": "M_Shirt_SkyTee",
    "baseMap": "RiderM_Shirt_SkyTee_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderM_Neutral_Tee_nor.png",
    "color": [
     1,
     1,
@@ -5091,7 +5091,7 @@
    "model": "Rider_M",
    "name": "M_Shirt_RoseTee",
    "baseMap": "RiderM_Shirt_RoseTee_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderM_Neutral_Tee_nor.png",
    "color": [
     1,
     1,
@@ -5109,7 +5109,7 @@
    "model": "Rider_M",
    "name": "M_Shirt_CreamSweater",
    "baseMap": "RiderM_Shirt_CreamSweater_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderM_Neutral_Sweater_nor.png",
    "color": [
     1,
     1,
@@ -5235,7 +5235,7 @@
    "model": "Rider_M",
    "name": "M_Pants_WhiteBreeches",
    "baseMap": "RiderM_Pants_WhiteBreeches_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderM_Neutral_Jods_nor.png",
    "color": [
     1,
     1,
@@ -5253,7 +5253,7 @@
    "model": "Rider_M",
    "name": "M_Pants_GrayBreeches",
    "baseMap": "RiderM_Pants_GrayBreeches_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderM_Neutral_Jods_nor.png",
    "color": [
     1,
     1,
@@ -5271,7 +5271,7 @@
    "model": "Rider_M",
    "name": "M_Shoes_BlackTall",
    "baseMap": "RiderM_Shoes_BlackTall_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderM_Neutral_Boots_nor.png",
    "color": [
     1,
     1,
@@ -5289,7 +5289,7 @@
    "model": "Rider_F",
    "name": "M_City_WhiteTee",
    "baseMap": "RiderF_Neutral_Tee_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderF_Neutral_Tee_nor.png",
    "color": [
     1.3143,
     1.3143,
@@ -5307,7 +5307,7 @@
    "model": "Rider_F",
    "name": "M_City_BlackTee",
    "baseMap": "RiderF_Neutral_Tee_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderF_Neutral_Tee_nor.png",
    "color": [
     0.1429,
     0.1429,
@@ -5325,7 +5325,7 @@
    "model": "Rider_F",
    "name": "M_City_NavyTee",
    "baseMap": "RiderF_Neutral_Tee_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderF_Neutral_Tee_nor.png",
    "color": [
     0.1714,
     0.2429,
@@ -5343,7 +5343,7 @@
    "model": "Rider_F",
    "name": "M_City_ForestTee",
    "baseMap": "RiderF_Neutral_Tee_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderF_Neutral_Tee_nor.png",
    "color": [
     0.2,
     0.4714,
@@ -5361,7 +5361,7 @@
    "model": "Rider_F",
    "name": "M_City_SunflowerTee",
    "baseMap": "RiderF_Neutral_Tee_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderF_Neutral_Tee_nor.png",
    "color": [
     1.2857,
     1.0286,
@@ -5379,7 +5379,7 @@
    "model": "Rider_F",
    "name": "M_City_LavenderTee",
    "baseMap": "RiderF_Neutral_Tee_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderF_Neutral_Tee_nor.png",
    "color": [
     0.9429,
     0.8286,
@@ -5397,7 +5397,7 @@
    "model": "Rider_F",
    "name": "M_City_CoralTee",
    "baseMap": "RiderF_Neutral_Tee_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderF_Neutral_Tee_nor.png",
    "color": [
     1.2857,
     0.6429,
@@ -5415,7 +5415,7 @@
    "model": "Rider_F",
    "name": "M_City_TealTee",
    "baseMap": "RiderF_Neutral_Tee_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderF_Neutral_Tee_nor.png",
    "color": [
     0.1714,
     0.7143,
@@ -5433,7 +5433,7 @@
    "model": "Rider_F",
    "name": "M_City_CharcoalSweater",
    "baseMap": "RiderF_Neutral_Sweater_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderF_Neutral_Sweater_nor.png",
    "color": [
     0.3429,
     0.3571,
@@ -5451,7 +5451,7 @@
    "model": "Rider_F",
    "name": "M_City_NavySweater",
    "baseMap": "RiderF_Neutral_Sweater_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderF_Neutral_Sweater_nor.png",
    "color": [
     0.1714,
     0.2286,
@@ -5469,7 +5469,7 @@
    "model": "Rider_F",
    "name": "M_City_BurgundySweater",
    "baseMap": "RiderF_Neutral_Sweater_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderF_Neutral_Sweater_nor.png",
    "color": [
     0.6,
     0.1429,
@@ -5487,7 +5487,7 @@
    "model": "Rider_F",
    "name": "M_City_ForestSweater",
    "baseMap": "RiderF_Neutral_Sweater_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderF_Neutral_Sweater_nor.png",
    "color": [
     0.2143,
     0.4286,
@@ -5505,7 +5505,7 @@
    "model": "Rider_F",
    "name": "M_City_OatmealSweater",
    "baseMap": "RiderF_Neutral_Sweater_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderF_Neutral_Sweater_nor.png",
    "color": [
     1.1143,
     1.0143,
@@ -5523,7 +5523,7 @@
    "model": "Rider_F",
    "name": "M_City_RoseSweater",
    "baseMap": "RiderF_Neutral_Sweater_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderF_Neutral_Sweater_nor.png",
    "color": [
     1.1143,
     0.7143,
@@ -5541,7 +5541,7 @@
    "model": "Rider_F",
    "name": "M_City_MustardSweater",
    "baseMap": "RiderF_Neutral_Sweater_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderF_Neutral_Sweater_nor.png",
    "color": [
     1.1143,
     0.8286,
@@ -5811,7 +5811,7 @@
    "model": "Rider_F",
    "name": "M_City_BrownBoots",
    "baseMap": "RiderF_Neutral_Boots_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderF_Neutral_Boots_nor.png",
    "color": [
     0.5143,
     0.2857,
@@ -5829,7 +5829,7 @@
    "model": "Rider_F",
    "name": "M_City_TanBoots",
    "baseMap": "RiderF_Neutral_Boots_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderF_Neutral_Boots_nor.png",
    "color": [
     0.8571,
     0.6,
@@ -6045,7 +6045,7 @@
    "model": "Rider_F",
    "name": "M_City_TanBreeches",
    "baseMap": "RiderF_Neutral_Jods_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderF_Neutral_Jods_nor.png",
    "color": [
     1.0,
     0.8286,
@@ -6063,7 +6063,7 @@
    "model": "Rider_F",
    "name": "M_City_BeigeBreeches",
    "baseMap": "RiderF_Neutral_Jods_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderF_Neutral_Jods_nor.png",
    "color": [
     1.1714,
     1.0571,
@@ -6081,7 +6081,7 @@
    "model": "Rider_F",
    "name": "M_City_NavyBreeches",
    "baseMap": "RiderF_Neutral_Jods_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderF_Neutral_Jods_nor.png",
    "color": [
     0.1714,
     0.2286,
@@ -6099,7 +6099,7 @@
    "model": "Rider_F",
    "name": "M_City_BlackBreeches",
    "baseMap": "RiderF_Neutral_Jods_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderF_Neutral_Jods_nor.png",
    "color": [
     0.1286,
     0.1286,
@@ -6117,7 +6117,7 @@
    "model": "Rider_F",
    "name": "M_City_ChocolateBreeches",
    "baseMap": "RiderF_Neutral_Jods_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderF_Neutral_Jods_nor.png",
    "color": [
     0.4286,
     0.2857,
@@ -6135,7 +6135,7 @@
    "model": "Rider_F",
    "name": "M_City_OliveBreeches",
    "baseMap": "RiderF_Neutral_Jods_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderF_Neutral_Jods_nor.png",
    "color": [
     0.5143,
     0.5429,
@@ -6153,7 +6153,7 @@
    "model": "Rider_F",
    "name": "M_City_BrownShowBoots",
    "baseMap": "RiderF_Neutral_Boots_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderF_Neutral_Boots_nor.png",
    "color": [
     0.2857,
     0.1571,
@@ -6171,7 +6171,7 @@
    "model": "Rider_M",
    "name": "M_City_WhiteTee",
    "baseMap": "RiderM_Neutral_Tee_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderM_Neutral_Tee_nor.png",
    "color": [
     1.3143,
     1.3143,
@@ -6189,7 +6189,7 @@
    "model": "Rider_M",
    "name": "M_City_BlackTee",
    "baseMap": "RiderM_Neutral_Tee_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderM_Neutral_Tee_nor.png",
    "color": [
     0.1429,
     0.1429,
@@ -6207,7 +6207,7 @@
    "model": "Rider_M",
    "name": "M_City_NavyTee",
    "baseMap": "RiderM_Neutral_Tee_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderM_Neutral_Tee_nor.png",
    "color": [
     0.1714,
     0.2429,
@@ -6225,7 +6225,7 @@
    "model": "Rider_M",
    "name": "M_City_ForestTee",
    "baseMap": "RiderM_Neutral_Tee_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderM_Neutral_Tee_nor.png",
    "color": [
     0.2,
     0.4714,
@@ -6243,7 +6243,7 @@
    "model": "Rider_M",
    "name": "M_City_SunflowerTee",
    "baseMap": "RiderM_Neutral_Tee_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderM_Neutral_Tee_nor.png",
    "color": [
     1.2857,
     1.0286,
@@ -6261,7 +6261,7 @@
    "model": "Rider_M",
    "name": "M_City_LavenderTee",
    "baseMap": "RiderM_Neutral_Tee_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderM_Neutral_Tee_nor.png",
    "color": [
     0.9429,
     0.8286,
@@ -6279,7 +6279,7 @@
    "model": "Rider_M",
    "name": "M_City_CoralTee",
    "baseMap": "RiderM_Neutral_Tee_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderM_Neutral_Tee_nor.png",
    "color": [
     1.2857,
     0.6429,
@@ -6297,7 +6297,7 @@
    "model": "Rider_M",
    "name": "M_City_TealTee",
    "baseMap": "RiderM_Neutral_Tee_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderM_Neutral_Tee_nor.png",
    "color": [
     0.1714,
     0.7143,
@@ -6315,7 +6315,7 @@
    "model": "Rider_M",
    "name": "M_City_CharcoalSweater",
    "baseMap": "RiderM_Neutral_Sweater_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderM_Neutral_Sweater_nor.png",
    "color": [
     0.3429,
     0.3571,
@@ -6333,7 +6333,7 @@
    "model": "Rider_M",
    "name": "M_City_NavySweater",
    "baseMap": "RiderM_Neutral_Sweater_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderM_Neutral_Sweater_nor.png",
    "color": [
     0.1714,
     0.2286,
@@ -6351,7 +6351,7 @@
    "model": "Rider_M",
    "name": "M_City_BurgundySweater",
    "baseMap": "RiderM_Neutral_Sweater_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderM_Neutral_Sweater_nor.png",
    "color": [
     0.6,
     0.1429,
@@ -6369,7 +6369,7 @@
    "model": "Rider_M",
    "name": "M_City_ForestSweater",
    "baseMap": "RiderM_Neutral_Sweater_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderM_Neutral_Sweater_nor.png",
    "color": [
     0.2143,
     0.4286,
@@ -6387,7 +6387,7 @@
    "model": "Rider_M",
    "name": "M_City_OatmealSweater",
    "baseMap": "RiderM_Neutral_Sweater_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderM_Neutral_Sweater_nor.png",
    "color": [
     1.1143,
     1.0143,
@@ -6405,7 +6405,7 @@
    "model": "Rider_M",
    "name": "M_City_RoseSweater",
    "baseMap": "RiderM_Neutral_Sweater_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderM_Neutral_Sweater_nor.png",
    "color": [
     1.1143,
     0.7143,
@@ -6423,7 +6423,7 @@
    "model": "Rider_M",
    "name": "M_City_MustardSweater",
    "baseMap": "RiderM_Neutral_Sweater_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderM_Neutral_Sweater_nor.png",
    "color": [
     1.1143,
     0.8286,
@@ -6693,7 +6693,7 @@
    "model": "Rider_M",
    "name": "M_City_BrownBoots",
    "baseMap": "RiderM_Neutral_Boots_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderM_Neutral_Boots_nor.png",
    "color": [
     0.5143,
     0.2857,
@@ -6711,7 +6711,7 @@
    "model": "Rider_M",
    "name": "M_City_TanBoots",
    "baseMap": "RiderM_Neutral_Boots_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderM_Neutral_Boots_nor.png",
    "color": [
     0.8571,
     0.6,
@@ -6927,7 +6927,7 @@
    "model": "Rider_M",
    "name": "M_City_TanBreeches",
    "baseMap": "RiderM_Neutral_Jods_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderM_Neutral_Jods_nor.png",
    "color": [
     1.0,
     0.8286,
@@ -6945,7 +6945,7 @@
    "model": "Rider_M",
    "name": "M_City_BeigeBreeches",
    "baseMap": "RiderM_Neutral_Jods_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderM_Neutral_Jods_nor.png",
    "color": [
     1.1714,
     1.0571,
@@ -6963,7 +6963,7 @@
    "model": "Rider_M",
    "name": "M_City_NavyBreeches",
    "baseMap": "RiderM_Neutral_Jods_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderM_Neutral_Jods_nor.png",
    "color": [
     0.1714,
     0.2286,
@@ -6981,7 +6981,7 @@
    "model": "Rider_M",
    "name": "M_City_BlackBreeches",
    "baseMap": "RiderM_Neutral_Jods_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderM_Neutral_Jods_nor.png",
    "color": [
     0.1286,
     0.1286,
@@ -6999,7 +6999,7 @@
    "model": "Rider_M",
    "name": "M_City_ChocolateBreeches",
    "baseMap": "RiderM_Neutral_Jods_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderM_Neutral_Jods_nor.png",
    "color": [
     0.4286,
     0.2857,
@@ -7017,7 +7017,7 @@
    "model": "Rider_M",
    "name": "M_City_OliveBreeches",
    "baseMap": "RiderM_Neutral_Jods_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderM_Neutral_Jods_nor.png",
    "color": [
     0.5143,
     0.5429,
@@ -7035,7 +7035,7 @@
    "model": "Rider_M",
    "name": "M_City_BrownShowBoots",
    "baseMap": "RiderM_Neutral_Boots_col.jpg",
-   "normalMap": "",
+   "normalMap": "RiderM_Neutral_Boots_nor.png",
    "color": [
     0.2857,
     0.1571,

@@ -745,14 +745,23 @@ for name, (lx, side) in SHOP_LOTS.items():
                        "cx": x, "cz": z})
     town_lots.append((x, z, 8.5 if name.startswith("Rosa") else 6.5 if name.startswith("Juan") else 5.0, 5.5, face))
 rng_t = np.random.default_rng(77)
-for lot in HOME_LOTS:
+# Eight house colors (House1-8: the shop-interiors thread added yellow, gray-blue, barn red and sage, B521): each
+# appears about evenly, and no two homes in a row repeat one.
+_house_picks = []
+for k_ in range(len(HOME_LOTS)):
+    if k_ % 8 == 0:
+        _bag = list(rng_t.permutation(8) + 1)
+        if _house_picks and _bag[0] == _house_picks[-1]:
+            _bag.append(_bag.pop(0))
+    _house_picks.append(int(_bag[k_ % 8]))
+for k_lot, lot in enumerate(HOME_LOTS):
     if len(lot) == 3:                                 # (x along Main Street, side, yaw)
         x, z, face = C[0] + lot[0], C[1] + lot[1] * MAIN_Z, lot[2]
     else:
         x, z, face = C[0] + lot[0], C[1] + lot[1], lot[2]
         if lot[3] == "z":                             # facing a back lane: the lane is past the home's front
             face = 0.0 if lot[1] > 0 else 180.0
-    put("House%d" % (1 + int(rng_t.integers(0, 4))), x, z, r=face + float(rng_t.uniform(-1.5, 1.5)), col=1, y=base_y)
+    put("House%d" % _house_picks[k_lot], x, z, r=face + float(rng_t.uniform(-1.5, 1.5)), col=1, y=base_y)
     town_lots.append((x, z, 5.0, 5.5, face))
 # Main Street sidewalk lamps, both sides, between the lots; a few barrels by the shop porches.
 for lx in (-62, -51.5, -42, -30.5, 30.5, 42, 51.5):
@@ -834,12 +843,14 @@ put("TownStreetEndB", C[0], C[1] - 66.0, r=90.0, col=2, y=base_y)
 walk_y = base_y + 0.15
 for name, (lx, side) in SHOP_LOTS.items():
     x0, z0 = C[0] + lx, C[1] + side * 4.25
-    put("HitchRail", x0, z0, r=0.0, col=1, y=walk_y)
-    for dx_ in (-3.6, 3.6):
-        if not (name.startswith(("Rosa", "Juan"))):
-            put("Planter", x0 + dx_, C[1] + side * 5.5, r=0.0, col=1, y=walk_y)
+    out_ = 1.0 if lx > 0 else -1.0                    # away from the square
+    # Beside the door, not in front of it: the door probe found the rail blocking every shop's doorway (run 51338868053).
+    barn_ = name.startswith(("Rosa", "Juan"))        # wide barn doors: keep both well to the sides
+    put("HitchRail", x0 - out_ * (5.6 if barn_ else 3.4), z0, r=0.0, col=1, y=walk_y)
     if name.startswith(("Rosa", "Juan", "Gary")):
-        put("WaterTrough", x0 + (3.0 if lx > 0 else -3.0), z0, r=0.0, col=1, y=walk_y)
+        put("WaterTrough", x0 + out_ * (5.6 if barn_ else 3.0), z0, r=0.0, col=1, y=walk_y)
+    else:
+        put("Planter", x0 + out_ * 3.6, C[1] + side * 5.5, r=0.0, col=1, y=walk_y)
 for lot in HOME_LOTS:
     lx, lz = (lot[0], lot[1] * MAIN_Z) if len(lot) == 3 else (lot[0], lot[1])
     face = lot[2]
@@ -860,6 +871,37 @@ for lot in HOME_LOTS:
         put("Mailbox", mx_, mz_, r=face, col=1, y=base_y)
 for tx_, tz_ in TOWN_STREET_TREES:
     put("TreeGrate", C[0] + tx_, C[1] + tz_, r=0.0, col=0, y=walk_y + 0.01)
+# Parked pickups and an SUV or two at the Main Street curbs (B521), staggered so a rider still has room between
+# them, and two on the cross street. Driving is on the right: cars on the south curb face east (+x).
+# Each stands between doorways (the door probe found cars parked across home doors, run 51338868053).
+TOWN_CARS = [(30.5, 1, "VehTruck_red"), (-46.0, 1, "VehTruck_white"), (47.0, 1, "VehCar_sage"),
+             (-30.5, -1, "VehTruck_tan"), (46.0, -1, "VehCar_silver"), (-8.0, -1, "VehTruck_navy")]
+for lx, side, m_ in TOWN_CARS:
+    put(m_, C[0] + lx, C[1] + side * 2.45, r=-90.0 if side > 0 else 90.0, col=1, y=base_y + 0.05)
+put("VehTruck_forest", C[0] + 1.95, C[1] + 30.5, r=0.0, col=1, y=base_y + 0.05)
+put("VehCar_maroon", C[0] - 1.95, C[1] - 30.5, r=180.0, col=1, y=base_y + 0.05)
+# Street furniture (B521): green street name signs where the streets meet the lane round town, fire hydrants at
+# the curbs, litter bins by the benches, and a line of wooden utility poles with sagging wires behind the north and
+# south lanes.
+for sx_, sz_, a_, b_ in ((5.6, 43.4, "@Elm St", "@North Ln"), (-5.6, -43.4, "@Elm St", "@South Ln")):
+    put("StreetSign", C[0] + sx_, C[1] + sz_, r=90.0, col=1, y=ground(C[0] + sx_, C[1] + sz_), cell=cell(a_))
+    put("StreetBlade", C[0] + sx_, C[1] + sz_, r=0.0, col=0, y=ground(C[0] + sx_, C[1] + sz_), cell=cell(b_))
+for sx_, sz_, b_ in ((43.6, 6.6, "@East Ln"), (-43.6, -6.6, "@West Ln")):
+    put("StreetSign", C[0] + sx_, C[1] + sz_, r=0.0, col=1, y=walk_y, cell=cell("@Main St"))
+    put("StreetBlade", C[0] + sx_, C[1] + sz_, r=90.0, col=0, y=walk_y, cell=cell(b_))
+for hx_, hz_ in ((47.0, 4.05), (-47.0, -4.05), (-30.5, -4.05), (3.6, 23.0), (-3.6, -40.0)):
+    put("FireHydrant", C[0] + hx_, C[1] + hz_, r=0.0, col=1, y=walk_y)
+for lot in HOME_LOTS[:5]:
+    tx_, tz_ = local((C[0] + lot[0], C[1] + lot[1] * MAIN_Z), lot[2], -3.9, 7.3)
+    put("TrashCan", tx_, tz_, r=0.0, col=1, y=walk_y)
+for tx_, tz_ in ((-21.5, 7.4), (21.5, -7.4)):
+    put("TrashCan", C[0] + tx_, C[1] + tz_, r=0.0, col=1, y=walk_y)
+for pz_ in (-50.6, 50.6):
+    for k_, px_ in enumerate((-45.0, -15.0, 15.0, 45.0)):
+        put("UtilityPole", C[0] + px_, C[1] + pz_, r=0.0, col=1, y=ground(C[0] + px_, C[1] + pz_) - 0.05)
+        if k_:
+            y0_ = ground(C[0] + px_, C[1] + pz_) - 0.05
+            put("PowerLine", C[0] + px_, C[1] + pz_, r=0.0, col=0, y=y0_)      # spans west to the last pole
 for lx, side in ((-29.8, 1), (20.2, 1), (-20.2, -1), (29.8, -1)):
     put("Barrel", C[0] + lx, C[1] + side * 6.6, r=float(rng_t.uniform(0, 360)), col=1, y=base_y)
 # Where the people stand (B158): each shopkeeper at their shop door, background people around the plaza.
@@ -1205,6 +1247,34 @@ for x_ in slots_:
         put("Planter", x_ - 3.4, zs_ + side_ * 8.6, r=0.0, col=1, y=my_)
 for cx_ in (Ct[0] - 2.5 * CELL + 8.5, Ct[0] - 1.5 * CELL - 8.5, Ct[0] - 1.5 * CELL + 8.5, Ct[0] - 0.5 * CELL - 8.5):
     put("Crosswalk", cx_, zs_, r=90.0, col=0, y=c_y + 0.11)              # across Main Street at each corner
+# Cars parked along both curbs of Main Street (B521), one per store front with a few gaps, clear of the crosswalks.
+CITY_PAINTS = ["VehCar_silver", "VehCar_navy", "VehCar_white", "VehTruck_gray", "VehCar_black", "VehCar_maroon",
+               "VehCar_tan", "VehTruck_white", "VehCar_sage", "VehTruck_red"]
+rng_v = np.random.default_rng(21)
+n_cars = 0
+for side_ in (-1, 1):
+    for i_, x_ in enumerate(slots_):
+        # between two store doors, not across one (the door probe, run 51338868053), and clear of the crosswalks
+        if i_ % 4 == 3 or rng_v.random() < 0.2:
+            continue
+        put(CITY_PAINTS[n_cars % len(CITY_PAINTS)], x_ + 6.5 + float(rng_v.uniform(-0.6, 0.6)), zs_ + side_ * 5.9,
+            r=-90.0 if side_ > 0 else 90.0, col=1, y=c_y + 0.10)
+        n_cars += 1
+print("city parked cars", n_cars)
+# Traffic signals, street name signs, hydrants and litter bins (B521) at Main Street's three corners.
+for k_, ix_ in enumerate((Ct[0] - 2.5 * CELL, Ct[0] - 1.5 * CELL, Ct[0] - 0.5 * CELL)):
+    corners_ = [(7.6, -7.6, 0.0), (-7.6, 7.6, 180.0)] + ([(7.6, 7.6, -90.0), (-7.6, -7.6, 90.0)] if k_ == 1 else [])
+    for ox_, oz_, r_ in corners_:
+        put("TrafficLight", ix_ + ox_, zs_ + oz_, r=r_, col=1, y=my_)
+    sx_, sz_ = ix_ + 8.0, zs_ + 9.4
+    put("StreetSign", sx_, sz_, r=0.0, col=1, y=my_, cell=cell("@Main St"))
+    put("StreetBlade", sx_, sz_, r=90.0, col=0, y=my_, cell=cell(("@2nd Ave", "@3rd Ave", "@4th Ave")[k_]))
+for x_ in slots_[1::2]:
+    for side_ in (-1, 1):
+        put("FireHydrant", x_ - 9.0, zs_ + side_ * 7.5, r=0.0, col=1, y=my_)
+for x_ in slots_[::2]:
+    for side_ in (-1, 1):
+        put("TrashCan", x_ + 7.6, zs_ + side_ * 7.8, r=0.0, col=1, y=my_)
 for sz_ in (-8.5, 8.5):
     put("Crosswalk", Ct[0] - 1.5 * CELL, zs_ + sz_, r=0.0, col=0, y=c_y + 0.11)   # across the side street
 # city buildings on the back halves of the street's blocks
