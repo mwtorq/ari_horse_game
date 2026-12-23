@@ -28,12 +28,13 @@ CAST = {
     'Juan': dict(role='horse breeder', sex='m', age=0.66, weight=0.55, muscle=0.6, height=0.55, race=(0.1, 0.55, 0.35),
                  skin='middleage_caucasian_male', hair=('short04', BLACK),   # short04 + fedora01: short01 poked through the cocked hat (B644)
                  clothes=[('male_casualsuit03', None), ('toigo_ankle_boots_male', [0.36, 0.22, 0.12]),
-                          ('fedora01', [0.62, 0.52, 0.36])]),
+                          ('fedora01', [0.17, 0.13, 0.1])]),   # dark felt, not the same straw colour as Frank's (B645)
     'Mary': dict(role='treat shop', sex='f', age=0.72, weight=0.6, muscle=0.4, height=0.45, race=(0, 1, 0),
                  skin='middleage_caucasian_female', hair=('toigo_curled_under_bob', [0.6, 0.45, 0.33]),
                  clothes=[('female_elegantsuit01', None), ('toigo_flats', None)]),
-    'Gary': dict(role='tack shop', sex='m', age=0.62, weight=0.62, muscle=0.55, height=0.52, race=(0, 1, 0),
-                 skin='middleage_caucasian_male', hair=('short02', [0.42, 0.3, 0.2]),
+    # Gary: heavier, shorter, salt-and-pepper crop, so he no longer reads as an older Danny (B645)
+    'Gary': dict(role='tack shop', sex='m', age=0.68, weight=0.78, muscle=0.5, height=0.47, race=(0, 1, 0),
+                 skin='middleage_caucasian_male', hair=('short01', [0.46, 0.43, 0.4]),
                  clothes=[('male_casualsuit05', None), ('toigo_ankle_boots_male', [0.28, 0.17, 0.1])]),
     'Ray': dict(role='clothes shop', sex='m', age=0.48, weight=0.45, muscle=0.5, height=0.58, race=(0, 0, 1),
                 skin='young_african_male', hair=('culturalibre_hair_02', BLACK),
