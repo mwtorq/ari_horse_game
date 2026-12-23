@@ -59,6 +59,10 @@ namespace Ranch
         static readonly int[] DressageFinalCoins = { 120, 90, 30, 0 }, DressageFinalGems = { 5, 3, 1, 0 };
         public const int FinalEvery = 21;          // game days
 
+        /// <summary>Coins for a repeat round on the same day (user, Dec 22, 2026; B475): the second pays 80% of the
+        /// first, the third 75%, and every one after that 70%. before = rounds already ridden that day.</summary>
+        public static int RepeatPay(int coins, int before) => Mathf.RoundToInt(coins * (before <= 0 ? 1f : before == 1 ? 0.8f : before == 2 ? 0.75f : 0.7f));
+
         static int PrizeCoins(Event e, int place)
         {
             if (e.final && e.venue == "dressage") return DressageFinalCoins[place];
