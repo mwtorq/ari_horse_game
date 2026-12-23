@@ -41,6 +41,46 @@ namespace Opening
             for (int i = 0; i < wheels.Length; i++) rest[i] = wheels[i] != null ? wheels[i].localRotation : Quaternion.identity;
         }
 
+        // The body's lean on its springs: the nose dips under braking and rocks back as the car stops, and the
+        // body rolls a little outward in the bend. Wheels (and the ground shade) stay put.
+        Transform[] body; Vector3[] bodyPos; Quaternion[] bodyRot;
+        float pitch, pitchV, roll, rollV;
+
+        void FindBody()
+        {
+            var list = new List<Transform>();
+            foreach (Transform ch in transform)
+                if (!ch.name.StartsWith("Wheel_") && ch.name != "GroundShadow") list.Add(ch);
+            body = list.ToArray();
+            bodyPos = new Vector3[body.Length]; bodyRot = new Quaternion[body.Length];
+            for (int i = 0; i < body.Length; i++) { bodyPos[i] = body[i].localPosition; bodyRot[i] = body[i].localRotation; }
+        }
+
+        /// <summary>Leans the body for the car's forward acceleration and sideways (turning, + right)
+        /// acceleration, in m/s2, on an under-damped spring so it settles with a small rock.</summary>
+        public void Lean(float accel, float lateral, float dt)
+        {
+            if (body == null) FindBody();
+            if (body.Length == 0 || dt <= 0f) return;
+            float wantPitch = Mathf.Clamp(-accel * 0.5f, -2.4f, 2.4f);       // braking: nose down
+            float wantRoll = Mathf.Clamp(lateral * 0.55f, -2.2f, 2.2f);      // right turn: left side down
+            float left = Mathf.Min(dt, 0.1f);
+            while (left > 0f)
+            {
+                float h = Mathf.Min(left, 0.02f); left -= h;
+                pitchV += ((wantPitch - pitch) * 55f - pitchV * 6.5f) * h; pitch += pitchV * h;
+                rollV += ((wantRoll - roll) * 55f - rollV * 7.5f) * h; roll += rollV * h;
+            }
+            var q = Quaternion.Euler(pitch, 0f, roll);
+            var pivot = new Vector3(0f, wheelRadius, 0f);
+            for (int i = 0; i < body.Length; i++)
+            {
+                if (body[i] == null) continue;
+                body[i].localPosition = pivot + q * (bodyPos[i] - pivot);
+                body[i].localRotation = q * bodyRot[i];
+            }
+        }
+
         void MakeDust()
         {
             if (puff != null || dustMat == null) return;
