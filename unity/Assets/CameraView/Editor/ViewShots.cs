@@ -199,10 +199,15 @@ namespace CameraView.EditorTools
                 BesideWall(cam, horse, player, at + Vector3.up * 1.5f, "view-cave-wall", dir, render);
             }
             else Debug.Log("[View] no cave passages in the scene");
-            var truck = UnityEngine.Object.FindObjectsByType<global::Vehicles.VehicleDrive>(FindObjectsSortMode.None).FirstOrDefault();
-            if (truck != null && doors.Length > 0)
-                TruckBesideWall(cam, truck, doors[0].position + Vector3.up * 1.5f, Path.Combine(dir, "view-truck-town"), render);
-            else Debug.Log("[View] no truck in the scene");
+            // The truck is made at run time (HorseRig from Resources/Trailer/Truck): stand a copy of the model in town.
+            var truckModel = Resources.Load<GameObject>("Trailer/Truck");
+            if (truckModel != null && doors.Length > 0)
+            {
+                var truck = UnityEngine.Object.Instantiate(truckModel);
+                try { TruckBesideWall(cam, truck.transform, doors[doors.Length - 1].position + Vector3.up * 1.5f, Path.Combine(dir, "view-truck-town"), render); }
+                finally { UnityEngine.Object.DestroyImmediate(truck); }
+            }
+            else Debug.Log("[View] no truck model or no shop doors");
 
             // 7. On foot in the ranch house rooms (B563), looking the longest way across each room.
             var house = UnityEngine.Object.FindFirstObjectByType<RanchHouse>();
@@ -525,15 +530,15 @@ namespace CameraView.EditorTools
 
         /// <summary>The truck parked 2.5 m out from the nearest wall, its chase camera swung toward the wall: the
         /// plain chase spot first, then what VehicleDrive's solver makes of it.</summary>
-        static void TruckBesideWall(Camera cam, global::Vehicles.VehicleDrive truck, Vector3 at, string stem, Action<Camera, string> render)
+        static void TruckBesideWall(Camera cam, Transform truck, Vector3 at, string stem, Action<Camera, string> render)
         {
             float nearest = NearestWall(at, out Vector3 wallDir);
             Vector3 fwd = Vector3.Cross(Vector3.up, wallDir).normalized;
-            Vector3 xz = at - wallDir * (nearest > 6f ? 0f : 2.5f - nearest);
-            truck.Pose(xz, fwd, out var pos, out var rot);
-            truck.transform.SetPositionAndRotation(pos, rot);
+            Vector3 pos = at - wallDir * (nearest > 6f ? 0f : 2.5f - nearest);
+            Ground(ref pos, 0f);
+            truck.SetPositionAndRotation(pos, Quaternion.LookRotation(fwd, Vector3.up));
             Physics.SyncTransforms();
-            Transform trailer = truck.trailer != null ? truck.trailer.transform : null;
+            Transform trailer = null;
             // Swung 70 degrees toward the wall, as two fingers would.
             Vector3 behind = Quaternion.AngleAxis(Mathf.Sign(Vector3.Dot(Vector3.Cross(-fwd, wallDir), Vector3.up)) * 70f, Vector3.up) * -fwd;
             Vector3 cp = pos + behind * 7.2f + Vector3.up * 2.6f;
@@ -548,11 +553,11 @@ namespace CameraView.EditorTools
             Vector3 od = off / Mathf.Max(0.01f, far);
             float oy = Mathf.Atan2(-od.x, -od.z) * Mathf.Rad2Deg, op = Mathf.Asin(Mathf.Clamp(od.y, -1f, 1f)) * Mathf.Rad2Deg;
             Vector3 p = cp;
-            for (int i = 0; i < 60; i++) p = solver.Solve(roof, oy, op, far, truck.transform, trailer, 1f / 30f);
+            for (int i = 0; i < 60; i++) p = solver.Solve(roof, oy, op, far, truck, trailer, 1f / 30f);
             cam.transform.SetPositionAndRotation(p, Quaternion.LookRotation(look - p));
             cam.nearClipPlane = 0.1f;
-            Debug.Log($"[View] {Path.GetFileName(stem)}: wall {nearest:F1} m from the marker, plain chase spot {(solver.Clear(roof, od, far, truck.transform, trailer) < far - 0.1f ? "blocked" : "clear")}, solved {Vector3.Distance(p, roof):F2} m from the roof");
-            LensReport(cam, Path.GetFileName(stem), truck.transform, trailer);
+            Debug.Log($"[View] {Path.GetFileName(stem)}: wall {nearest:F1} m from the marker, plain chase spot {(solver.Clear(roof, od, far, truck, trailer) < far - 0.1f ? "blocked" : "clear")}, solved {Vector3.Distance(p, roof):F2} m from the roof");
+            LensReport(cam, Path.GetFileName(stem), truck, trailer);
             render(cam, stem + "-after.png");
         }
 
@@ -588,6 +593,8 @@ namespace CameraView.EditorTools
             cam.fieldOfView = fov0 + solver.FovAdd;
             Debug.Log($"[View] {Path.GetFileName(stem)}: {Canopy.Count} placed trees known, leaves at the camera {Canopy.Depth(pos):F2} m deep, leafy view {Canopy.Blocked(focus, (pos - focus).normalized, Vector3.Distance(pos, focus)):F2} of 1.65; old distance {dist:F2} m, new {Vector3.Distance(pos, focus):F2} m, widen {solver.FovAdd:F1} deg");
             LensReport(cam, Path.GetFileName(stem), horse.transform, player != null ? player.transform : null);
+            Debug.Log($"[View] {Path.GetFileName(stem)} horse hidden: old camera {ViewSolver.BodyHidden(focus + back * dist, focus, horse.transform, player != null ? player.transform : null):F1}, " +
+                      $"new {ViewSolver.BodyHidden(pos, focus, horse.transform, player != null ? player.transform : null):F1} (0 = in full view)");
             render(cam, stem + "-after.png");
             cam.fieldOfView = fov0;
         }
