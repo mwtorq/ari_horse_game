@@ -285,7 +285,12 @@ namespace World
                         System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
                     var mount = t.GetProperty("Mount", F)?.GetValue(mb) as Component;
                     var led = t.GetField("leading", F)?.GetValue(mb) as Component;
-                    if (mount != null) { PutHorse(mount, spot, yaw); moved = true; }
+                    if (mount != null)
+                    {
+                        PutHorse(mount, spot, yaw);
+                        (mb as Ranch.RanchPlayer)?.SetSafeSpot(spot);   // the rider's safety net moves along too
+                        moved = true;
+                    }
                     else
                     {
                         MovePlayer(mb.transform, spot, yaw);
