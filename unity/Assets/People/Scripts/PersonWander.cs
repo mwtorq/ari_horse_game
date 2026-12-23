@@ -49,6 +49,8 @@ namespace People
         PersonWander partner;
         bool chatLead;
         float chatUntil, nextChat, nextTurn;
+        // Glances (B644): someone nearby to look at for a few seconds, and where the head is looking now.
+        PersonWander glanceAt; float glanceUntil, nextGlance; Vector3 lookAt;
         [Tooltip("Two people standing this close (m) may stop for a chat.")]
         public float chatDistance = 2.6f;
         float nextClock, baseFrom, baseTo; int seed;
@@ -195,6 +197,7 @@ namespace People
             if (Schedule(cam)) return;
             if (cam != null && (cam.transform.position - transform.position).sqrMagnitude > activeDistance * activeDistance) return;
             Vary();
+            Glance();
             if (!leaving && cam != null && Greet(cam.transform.position)) return;
             if (Chat()) return;
             if (radius <= 0.05f || Talking())
@@ -422,6 +425,25 @@ namespace People
             if (anim.layerCount > 1) anim.SetLayerWeight(1, calm);
         }
 
+        /// <summary>Every 8 to 20 s a standing person may glance at someone within 7 m in front of them for 1.5 to 4 s.</summary>
+        void Glance()
+        {
+            if (Time.time < nextGlance) return;
+            nextGlance = Time.time + Random.Range(8f, 20f);
+            glanceAt = null;
+            if (walking || partner != null || Random.value < 0.35f) return;
+            float best = 49f;
+            foreach (var o in All)
+            {
+                if (o == this || o == null || !o.isActiveAndEnabled) continue;
+                var d = o.transform.position - transform.position;
+                float sq = d.sqrMagnitude;
+                if (sq > best || sq < 0.5f || Vector3.Dot(transform.forward, d.normalized) < 0.3f) continue;
+                if (Random.value < 0.5f) { best = sq; glanceAt = o; }
+            }
+            if (glanceAt != null) glanceUntil = Time.time + Random.Range(1.5f, 4f);
+        }
+
         /// <summary>Stop, turn to the player and say hello when they come close. True while engaged.</summary>
         bool Greet(Vector3 camPos)
         {
@@ -463,10 +485,23 @@ namespace People
             var to = player - transform.position;
             float d = to.magnitude;
             bool look = player != Vector3.zero && d < lookDistance && Vector3.Dot(transform.forward, to.normalized) > 0.15f;
+            var at = player;
+            // Otherwise people look at whoever they are chatting with, and now and then glance at someone nearby
+            // (B644: natural standing, not a fixed stare ahead).
+            if (!look)
+            {
+                var other = partner != null ? partner : (Time.time < glanceUntil ? glanceAt : null);
+                if (other != null && other.isActiveAndEnabled)
+                {
+                    at = other.transform.position + Vector3.up * 1.55f;
+                    look = Vector3.Dot(transform.forward, (at - transform.position).normalized) > 0.1f;
+                }
+            }
+            if (look) lookAt = Vector3.Lerp(lookAt == Vector3.zero ? at : lookAt, at, Time.deltaTime * 4f);
             lookWeight = Mathf.MoveTowards(lookWeight, look ? 1f : 0f, Time.deltaTime * 1.5f);
             if (lookWeight <= 0.001f) return;
             anim.SetLookAtWeight(lookWeight, 0.15f, 0.8f, 0f, 0.6f);
-            anim.SetLookAtPosition(player);
+            anim.SetLookAtPosition(lookAt);
         }
 
         /// <summary>Ground lift (B300). The shared clips were recorded on other bodies; on some people (Frank) the
