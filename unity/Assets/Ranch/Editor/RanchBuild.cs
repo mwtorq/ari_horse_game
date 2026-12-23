@@ -237,7 +237,17 @@ namespace Ranch.EditorTools
                 {
                     var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
                     typeof(Breeds.HorseBreed).GetMethod("Awake", flags)?.Invoke(hb, null);
+                    var before = new Quaternion[hb.bones.Length];
+                    for (int i = 0; i < hb.bones.Length; i++) if (hb.bones[i] != null) before[i] = hb.bones[i].localRotation;
                     typeof(Breeds.HorseBreed).GetMethod("LateUpdate", flags)?.Invoke(hb, null);
+                    // Diagnostic (B481): which bones the breed edits reach, and how far each one turned.
+                    var sb = new System.Text.StringBuilder($"[Breeds] still pose {hb.breed}: {hb.bones.Length} bones;");
+                    for (int i = 0; i < hb.bones.Length; i++)
+                        if (hb.bones[i] != null)
+                            sb.Append($" {hb.bones[i].name} p{(i < hb.pitch.Length ? hb.pitch[i] : 0f):0} s{(i < hb.scale.Length ? hb.scale[i] : 1f):0.00} turned {Quaternion.Angle(before[i], hb.bones[i].localRotation):0.0} scale {hb.bones[i].localScale.x:0.00};");
+                    var animr = horse.GetComponentInChildren<Animator>(true);
+                    sb.Append($" animator {(animr != null ? animr.enabled + " " + animr.cullingMode : "none")}");
+                    Debug.Log(sb.ToString());
                 }
                 catch (Exception e) { Debug.LogWarning("[Ranch] breed pose failed: " + e.Message); }
                 Transform t = horse.transform;
