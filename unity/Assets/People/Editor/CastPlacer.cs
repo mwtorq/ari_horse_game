@@ -116,16 +116,19 @@ namespace People.EditorTools
         /// Bodies tied to a job (Wood_Male_01) keep their spots. Returns how many spots changed body.</summary>
         static int Spread(Spot[] spots)
         {
-            string Kind(string p) => p.Contains("_Child_") ? "child"
-                : p.Contains("Female_Adult") ? "woman" : p.Contains("Male_Adult") ? "man" : null;
+            string Kind(string p) => p.Contains("Wood_Male") ? null : p.Contains("_Child_") ? "child"
+                : p.Contains("Female") ? "woman" : p.Contains("Male") ? "man" : null;
+            // Every background body that was built, not only those the spots name (B646: 35 more bodies).
             var bodies = new Dictionary<string, List<string>>();
-            foreach (var s in spots)
+            foreach (var f in Directory.GetFiles(PeopleBuilder.PrefabDir, "Background_*.prefab"))
             {
-                var k = s.place == "ranch" || s.prefab == null || !s.prefab.StartsWith("Background_") ? null : Kind(s.prefab);
+                var p = Path.GetFileNameWithoutExtension(f);
+                var k = Kind(p);
                 if (k == null) continue;
                 if (!bodies.TryGetValue(k, out var l)) bodies[k] = l = new List<string>();
-                if (!l.Contains(s.prefab)) l.Add(s.prefab);
+                l.Add(p);
             }
+            foreach (var l in bodies.Values) l.Sort(StringComparer.Ordinal);
             var at = new Dictionary<string, List<Vector2>>();
             int changed = 0;
             foreach (var s in spots)
@@ -134,8 +137,11 @@ namespace People.EditorTools
                 if (k == null) continue;
                 var here = new Vector2(s.x, s.z);
                 string best = s.prefab; float bestD = -1f; int bestUses = int.MaxValue;
+                if (!bodies.ContainsKey(k)) continue;
+                bool inCity = s.place != null && s.place.StartsWith("city");
                 foreach (var b in bodies[k])
                 {
+                    if (CityOnly(b) && !inCity) continue;   // office clothes, uniforms: city streets only
                     at.TryGetValue(b, out var l);
                     float d = float.MaxValue;
                     if (l != null) foreach (var q in l) d = Mathf.Min(d, (q - here).magnitude);
@@ -148,6 +154,14 @@ namespace People.EditorTools
                 list.Add(here);
             }
             return changed;
+        }
+
+        /// <summary>Bodies dressed for the city (office clothes, uniforms, a chef): never in the ranch-country towns.</summary>
+        static bool CityOnly(string prefab)
+        {
+            foreach (var t in new[] { "Business_", "Chef_", "Delivery_", "Construction_", "Security_", "Police_", "Female_Adult_02", "Female_Adult_15", "Male_Adult_17" })
+                if (prefab.Contains(t)) return true;
+            return false;
         }
 
         /// <summary>Swaps each body material of a placed person for its outfit variant (PeopleBuilder makes them as
