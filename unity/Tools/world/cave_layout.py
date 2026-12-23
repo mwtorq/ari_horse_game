@@ -97,8 +97,9 @@ def layout(seed, drop=2.4):
         bend = rnd.uniform(-0.03, 0.03)
         while s_ <= blen:
             g = math.exp(-((s_ - blen) / 4.0) ** 2)
-            bw = 4.0 + 0.4 * math.sin(s_ * 0.3) + 4.5 * g
-            bh = 4.0 + 0.3 * math.sin(s_ * 0.23) + 2.0 * g
+            fl_ = 1 - min(1.0, max(0.0, (s_ - 2.5) / 3.0))      # flared where it breaks through the chamber wall
+            bw = (4.0 + 0.4 * math.sin(s_ * 0.3) + 4.5 * g) * (1 + 0.6 * fl_)
+            bh = (4.0 + 0.3 * math.sin(s_ * 0.23) + 2.0 * g) * (1 + 0.35 * fl_)
             bst.append((bx, by, fl - 0.12 + 0.25 * min(1.0, s_ / 12.0) * math.sin(s_ * 0.2), bw, bh))
             hd += bend + 0.02 * math.sin(s_ * 0.4)
             bx += math.sin(hd) * STEP
