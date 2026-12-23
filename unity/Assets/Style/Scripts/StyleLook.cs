@@ -202,7 +202,9 @@ namespace Style
         {
             if (!Ranch.RanchHud.MenuOpen || Ranch.RanchMap.IsOpen) return;
             if (buttonStyle == null) buttonStyle = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
-            buttonStyle.fontSize = Mathf.Max(12, Screen.height / 38);
+            // Same size as the other rows of the three-dot list (RanchPlayer: FontBase / 38). Screen.height made
+            // this one larger on phones and iPads (user, Dec 22: "\"style\" button currently large text").
+            buttonStyle.fontSize = Mathf.Max(12, Ranch.RanchHud.FontBase / 38);
             GUI.color = new Color(1f, 1f, 1f, 0.92f);
             if (Ranch.RanchHud.Button(Ranch.RanchHud.MenuSlot(4), On ? "Style: new" : "Style: classic", buttonStyle))
             {
