@@ -360,6 +360,22 @@ namespace Ranch.EditorTools
                 cam.transform.LookAt(j.position + Vector3.up * 0.6f);
                 Render(cam, Path.Combine(dir, "ranch-jump.png"), 1280, 720);
             }
+            // The practice arena beside the pasture (B486), and the pasture it left clear of jumps.
+            var arena = GameObject.Find("PracticeArena");
+            if (arena != null)
+            {
+                Transform t = arena.transform;
+                cam.fieldOfView = 55f;
+                cam.transform.position = t.position + new Vector3(4f, 9f, 26f);
+                cam.transform.LookAt(t.position + Vector3.up * 0.5f);
+                Render(cam, Path.Combine(dir, "ranch-arena.png"), 1280, 720);
+                cam.transform.position = t.position + new Vector3(2f, 2.2f, 15f);
+                cam.transform.LookAt(t.position + Vector3.up * 0.8f);
+                Render(cam, Path.Combine(dir, "ranch-arena-gate.png"), 1280, 720);
+                cam.transform.position = new Vector3(-6f, t.position.y + 7f, 2f);
+                cam.transform.LookAt(new Vector3(-22f, t.position.y, -14f));
+                Render(cam, Path.Combine(dir, "ranch-pasture.png"), 1280, 720);
+            }
             cam.transform.SetPositionAndRotation(keepPos, keepRot);
             cam.fieldOfView = keepFov;
         }

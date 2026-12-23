@@ -229,6 +229,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - **Food room door** (in progress): the food room now runs to the back of the barn and has a walk-through door onto the end of the aisle.
 - **Race sprint** lasts a third longer during a race lap or barrel round (in progress).
 - **On foot** the only fixed buttons are Menu, the three dots and Bag; the person always runs at a full push (in progress).
+- **Practice arena** (in progress): a fenced ring beside the home pasture where you put jumps and barrels up or away with two buttons; the pasture itself has no jumps. The old fence stands whole and only looks worn until you mend it.
 - **Stable all** (in progress): one button on the three-dot list sends every horse you own to its stall.
 - **Your horse stays with you** (in progress): get off and it stands close and walks after you. The Jump button jumps at once. Standing horses carry their heads straight.
 - **Evenings by season** (in progress): summer stays bright through the afternoon, with sunset until 9 PM and full dark at 11 PM; winter days are shorter.
