@@ -218,15 +218,22 @@ namespace People
 
             var dir = to / dist;
             var want = Quaternion.LookRotation(dir, Vector3.up);
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, want, 110f * Time.deltaTime);
-            // Only walk once roughly facing the way; a person turns before stepping off.
             float facing = Vector3.Dot(transform.forward, dir);
-            float speed = facing > 0.7f ? walkSpeed : 0f;
+            // People walk in gentle curves: with the target ahead (within about 75 degrees) they keep walking and
+            // bend the path; only a target behind them, or one close by, makes them stop and turn first (B574).
+            bool far = dist > 1.6f;
+            bool go = facing > (far && moveSpeed > 0.2f ? 0.25f : 0.7f);
+            float turnRate = moveSpeed > 0.2f ? 80f : 95f;
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, want, turnRate * Time.deltaTime);
+            float speed = go ? walkSpeed : 0f;
             // Ease in and out with the animator's Idle-Walk blend, so the first and last steps don't skate.
             moveSpeed = Mathf.MoveTowards(moveSpeed, speed, walkSpeed * 4f * Time.deltaTime);
-            speed = moveSpeed;
-            var next = transform.position + transform.forward * speed * Time.deltaTime;
-            if (speed > 0f && Blocked(transform.position, transform.forward, 0.5f))
+            // Step length comes from the walk clip itself when the animator gives it (root motion), so the body
+            // moves exactly as far as the feet do, including through the idle/walk cross-fades (B574).
+            float step = RootStep(moveSpeed * Time.deltaTime);
+            if (!go && moveSpeed <= 0f) step = 0f;
+            var next = transform.position + transform.forward * step;
+            if (step > 0f && Blocked(transform.position, transform.forward, 0.5f))
             {
                 walking = false; moveSpeed = 0f;
                 wait = Random.Range(1f, 3f);
@@ -235,7 +242,29 @@ namespace People
             }
             if (Ground(next, out float y)) next.y = y;
             transform.position = next;
-            SetSpeed(facing > 0.7f ? walkSpeed : 0f);
+            SetSpeed(go ? walkSpeed : 0f);
+        }
+
+        // Root motion of the last animator step, projected on the facing (B574). The clips keep their forward travel
+        // (PeopleImportRules: lockRootPositionXZ off for walks), so this is the distance the feet actually covered.
+        float rootForward; float rootAt = -10f;
+
+        void OnAnimatorMove()
+        {
+            if (anim == null) return;
+            var d = anim.deltaPosition;
+            rootForward = Mathf.Max(0f, Vector3.Dot(d, transform.forward));
+            if (rootForward > 1e-5f) rootAt = Time.time;
+            // Rotation and height stay with PersonWander and the ground probe.
+        }
+
+        /// <summary>The forward step for this frame: the walk clip's own root travel while the animator is producing
+        /// it, else the scripted step (animator culled off screen, or a clip without root motion).</summary>
+        float RootStep(float scripted)
+        {
+            if (anim == null || !anim.isHuman || Time.time - rootAt > 0.5f) return scripted;
+            // Sane bounds: never more than a brisk stride's worth, never runaway on a hitch frame.
+            return Mathf.Min(rootForward, walkSpeed * 1.5f * Time.deltaTime);
         }
 
         static float Rand01(int a, int b)
