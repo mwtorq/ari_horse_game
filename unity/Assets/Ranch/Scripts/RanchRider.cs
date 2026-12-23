@@ -209,16 +209,33 @@ namespace Ranch
             var smr = saddle as SkinnedMeshRenderer;
             if (smr == null) return;
             if (bakeMesh == null) bakeMesh = new Mesh();
-            smr.BakeMesh(bakeMesh, true);
-            var verts = bakeMesh.vertices;
             Transform h = horse.transform, rt = smr.transform;
+            // How a baked mesh maps to the world differs with the model's import scale (the western saddle's
+            // model sits under a 100x node): of the three readings, keep the one that lands on the drawn saddle.
+            Bounds drawn = smr.bounds;
+            Vector3[] world = null;
+            float bestErr = float.MaxValue;
+            for (int way = 0; way < 3; way++)
+            {
+                smr.BakeMesh(bakeMesh, way == 0);
+                var vs = bakeMesh.vertices;
+                if (vs.Length == 0) continue;
+                var w = new Vector3[vs.Length];
+                Bounds b = new Bounds();
+                for (int i = 0; i < vs.Length; i++)
+                {
+                    w[i] = way == 2 ? rt.localToWorldMatrix.MultiplyPoint3x4(vs[i]) : rt.position + rt.rotation * vs[i];
+                    if (i == 0) b = new Bounds(w[i], Vector3.zero); else b.Encapsulate(w[i]);
+                }
+                float err = (b.center - drawn.center).magnitude + (b.size - drawn.size).magnitude;
+                if (err < bestErr) { bestErr = err; world = w; }
+            }
+            if (world == null || bestErr > 0.5f) { Debug.Log($"[Ranch] saddle bake off by {bestErr:0.00} m on {horse.name}"); return; }
             stirSpace = back != null ? back : h;
             Vector3 right = h.right, up = h.up, o = h.position;
             float[] maxSide = new float[2];
-            var world = new Vector3[verts.Length];
-            for (int i = 0; i < verts.Length; i++)
+            for (int i = 0; i < world.Length; i++)
             {
-                world[i] = rt.position + rt.rotation * verts[i];
                 float sd = Vector3.Dot(world[i] - o, right);
                 int k = sd >= 0f ? 1 : 0;
                 maxSide[k] = Mathf.Max(maxSide[k], Mathf.Abs(sd));
