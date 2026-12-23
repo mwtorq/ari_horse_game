@@ -8,7 +8,7 @@ namespace Economy
     /// The town shops' full lists (backlog B420) and the gem counter (B422). Takes over the Shop button at Mary's
     /// Treats, Gary's Tack Shop, Mark's Equipment and Frank's Garden Center through RanchShop.OpenSpecial (Rosa's,
     /// Juan's and Ray's keep their own screens). Three tabs: Buy (coins), Gems (better items paid in gems) and Sell
-    /// (what that shop owner buys from your bag). The list scrolls, by section.
+    /// (what that shop owner buys from your bag). The things are shown as picture cards, a page at a time (B426).
     ///
     /// Items RanchShop already sold keep their ids and prices, so the systems that read them (treats, repairs,
     /// mower, scuba, garden, tack room, auto-care, truck) work as before. What the new ones do is in Economy.Kit.
@@ -121,6 +121,7 @@ namespace Economy
         int tab;                         // 0 buy, 1 gems, 2 sell
         Vector3 openedAt;
         Vector2 scroll;
+        int page;
         string said = "";
         float saidUntil;
         GUIStyle label, small, button, title, tabOn;
@@ -144,6 +145,7 @@ namespace Economy
         {
             shop = name;
             tab = 0;
+            page = 0;
             scroll = Vector2.zero;
             said = "";
             openedAt = transform.position;
@@ -215,7 +217,7 @@ namespace Economy
             for (int i = 0; i < tabs.Length; i++)
             {
                 GUI.color = i == tab ? Color.white : new Color(1f, 1f, 1f, 0.7f);
-                if (Ranch.RanchHud.Button(new Rect(tx + i * tw, y, tw - u * 0.3f, u * 2f), tabs[i], i == tab ? tabOn : button)) { tab = i; scroll = Vector2.zero; }
+                if (Ranch.RanchHud.Button(new Rect(tx + i * tw, y, tw - u * 0.3f, u * 2f), tabs[i], i == tab ? tabOn : button)) { tab = i; scroll = Vector2.zero; page = 0; }
             }
             GUI.color = Color.white;
             y += u * 2.5f;
@@ -228,52 +230,37 @@ namespace Economy
             if (Ranch.RanchHud.Button(new Rect(p.x + p.width * 0.35f, p.yMax - u * 2.9f, p.width * 0.3f, u * 2.3f), "Close", button)) shop = null;
         }
 
+        // Picture cards instead of rows of words (B426): each thing with its picture, name and price. Tapping a
+        // picture tells what the thing does, in the line under the cards.
         void DrawBuy(Rect view, int u, Entry[] list, bool gems)
         {
-            var rows = new List<Entry>();
+            var items = new List<Entry>();
             foreach (var e in list)
             {
                 if ((e.gems > 0) != gems) continue;
                 if (e.need != null && RanchStore.GetInt(e.need, 0) != 1) continue;
-                rows.Add(e);
+                items.Add(e);
             }
-            float row = u * 3.0f, head = u * 1.7f;
-            int sections = 0;
-            string last = null;
-            foreach (var e in rows) if (e.section != last) { sections++; last = e.section; }
-            float w = view.width - 22f, contentH = rows.Count * row + sections * head + (gems ? u * 3.2f : 0f);
-            scroll = GUI.BeginScrollView(view, scroll, new Rect(0, 0, w, Mathf.Max(view.height, contentH)));
-            float ly = 0f;
-            if (gems)
+            float top = u * 1.5f;
+            Ranch.RanchHud.Label(new Rect(view.x, view.y, view.width, top), gems
+                ? "Gems are rare: win them at championships, mine them with a pickaxe, or finish every task in a day. Tap a picture to see what it does."
+                : "Tap a picture to see what it does.", small);
+            Cards.Layout(false, out int cols, out int rows);
+            int per = cols * rows;
+            var area = new Rect(view.x, view.y + top, view.width, view.height - top - u * 2.4f);
+            Cards.Pager(new Rect(area.x, area.yMax + u * 0.3f, area.width, u * 2f), ref page, items.Count, per, u);
+            for (int i = page * per; i < items.Count && i < (page + 1) * per; i++)
             {
-                Ranch.RanchHud.Label(new Rect(0, 0, w, u * 3f), "Gems are rare. Win them at the town championships, mine them in the gem mine with a pickaxe, find them in caves and on the beach, and get one for finishing every task in a day.", small);
-                ly = u * 3.2f;
-            }
-            last = null;
-            foreach (var e in rows)
-            {
-                if (e.section != last)
-                {
-                    last = e.section;
-                    GUI.color = new Color(0.85f, 0.78f, 0.55f);
-                    Ranch.RanchHud.Label(new Rect(0, ly, w, head), e.section, label);
-                    GUI.color = Color.white;
-                    ly += head;
-                }
+                var e = items[i];
                 bool owned = Owned(e), locked = e.level > 0 && RanchWallet.Level < e.level;
                 bool afford = e.gems > 0 ? RanchWallet.Gems >= e.gems : RanchWallet.Coins >= e.price;
                 int have = RanchWallet.Count(e.id);
-                string name = e.name + (!e.keeps && have > 0 && e.id != "snack" ? $"  (you have {have})" : "");
-                Ranch.RanchHud.Label(new Rect(0, ly, w * 0.66f, row * 0.42f), name, label);
-                Ranch.RanchHud.Label(new Rect(0, ly + row * 0.4f, w * 0.66f, row * 0.58f), e.what, small);
-                GUI.enabled = !owned && !locked && afford;
+                string line = e.section + (!e.keeps && have > 0 && e.id != "snack" ? $"\nYou have {have}" : e.pack > 1 ? $"\nPack of {e.pack}" : "");
                 string cost = e.gems > 0 ? $"{e.gems} gem{(e.gems > 1 ? "s" : "")}" : $"{e.price} coins";
-                var br = new Rect(w * 0.69f, ly + row * 0.12f, w * 0.31f, row * 0.72f);
-                if (Ranch.RanchHud.Button(br, owned ? "Owned" : locked ? $"Level {e.level}" : "Buy  " + cost, button)) Buy(e);
-                GUI.enabled = true;
-                ly += row;
+                var cell = Cards.Cell(area, i - page * per, cols, rows);
+                if (GUI.Button(new Rect(cell.x, cell.y, cell.width, cell.height * 0.75f), GUIContent.none, GUIStyle.none)) Say($"{e.name}: {e.what}.", 8f);
+                if (Cards.Draw(cell, Ribbons.Icon(e.id), e.name, line, owned ? "Owned" : locked ? $"Level {e.level}" : cost, !owned && !locked && afford, u)) Buy(e);
             }
-            GUI.EndScrollView();
         }
 
         static List<Goods.Item> SellList(string shop)
@@ -291,23 +278,25 @@ namespace Economy
 
         void DrawSell(Rect view, int u)
         {
-            var rows = SellList(shop);
-            float row = u * 2.8f, w = view.width - 22f;
-            scroll = GUI.BeginScrollView(view, scroll, new Rect(0, 0, w, Mathf.Max(view.height, rows.Count * row + u * 2.2f)));
+            var items = SellList(shop);
             var names = new List<string>();
             foreach (var it in Goods.All) if (Goods.Buys(shop, it)) names.Add(it.plural);
-            Ranch.RanchHud.Label(new Rect(0, 0, w, u * 2f), $"{Owner(shop)} buys {string.Join(", ", names)}.", small);
-            float ly = u * 2.2f;
-            if (rows.Count == 0) Ranch.RanchHud.Label(new Rect(0, ly, w, row), "You have nothing this shop buys right now.", label);
-            foreach (var it in rows)
+            float top = u * 1.5f;
+            Ranch.RanchHud.Label(new Rect(view.x, view.y, view.width, top), items.Count == 0
+                ? $"You have nothing {Owner(shop)} buys right now. {Owner(shop)} buys {string.Join(", ", names)}."
+                : $"{Owner(shop)} buys {string.Join(", ", names)}. Tap a picture to sell one.", small);
+            Cards.Layout(false, out int cols, out int rows);
+            int per = cols * rows;
+            var area = new Rect(view.x, view.y + top, view.width, view.height - top - u * 2.4f);
+            Cards.Pager(new Rect(area.x, area.yMax + u * 0.3f, area.width, u * 2f), ref page, items.Count, per, u);
+            for (int i = page * per; i < items.Count && i < (page + 1) * per; i++)
             {
+                var it = items[i];
                 int n = Goods.Count(it.id);
-                Ranch.RanchHud.Label(new Rect(0, ly, w * 0.56f, row), $"{n} {Goods.Name(it, n)}  ({it.sell} each)", label);
-                if (Ranch.RanchHud.Button(new Rect(w * 0.58f, ly + row * 0.12f, w * 0.19f, row * 0.72f), $"Sell 1\n+{it.sell}", button)) Sell(it, 1);
-                if (n > 1 && Ranch.RanchHud.Button(new Rect(w * 0.8f, ly + row * 0.12f, w * 0.2f, row * 0.72f), $"Sell all\n+{it.sell * n}", button)) Sell(it, n);
-                ly += row;
+                var cell = Cards.Cell(area, i - page * per, cols, rows);
+                if (GUI.Button(new Rect(cell.x, cell.y, cell.width, cell.height * 0.75f), GUIContent.none, GUIStyle.none)) { Sell(it, 1); continue; }
+                if (Cards.Draw(cell, Ribbons.Icon(it.id), $"{n} {Goods.Name(it, n)}", $"{it.sell} coins each", n > 1 ? $"Sell all  +{it.sell * n}" : $"Sell  +{it.sell}", true, u)) Sell(it, n);
             }
-            GUI.EndScrollView();
         }
 
         void Sell(Goods.Item it, int n)
@@ -317,7 +306,7 @@ namespace Economy
             if (player != null) player.Did("sell");
         }
 
-        void Say(string s) { said = s; saidUntil = Time.time + 4f; }
+        void Say(string s, float secs = 4f) { said = s; saidUntil = Time.time + secs; }
 
         void Buy(Entry e)
         {

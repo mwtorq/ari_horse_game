@@ -43,6 +43,7 @@ namespace Backlog
 
         RanchPlayer player;
         bool open;
+        int page;
         Vector3 openedAt;
         string said = "";
         float saidUntil;
@@ -346,25 +347,27 @@ namespace Backlog
 
             // Only the horses a rider of your level may buy are shown (user, Dec 22, 2026; B468).
             var list = Stock().FindAll(o => RanchWallet.Level >= o.level);
-            float row = (p.yMax - y - u * 6.2f) / Mathf.Max(1, list.Count);
-            for (int i = 0; i < list.Count; i++)
+            // Picture cards instead of rows of words (B424, B426): each horse with its picture, as it stands in
+            // Rosa's barn.
+            Economy.Cards.Layout(true, out int cols, out int rows);
+            int per = cols * rows;
+            var area = new Rect(p.x + pad, y, p.width - pad * 2f, p.yMax - y - u * 8.6f);
+            Economy.Cards.Pager(new Rect(area.x, area.yMax + u * 0.3f, area.width, u * 2f), ref page, list.Count, per, u);
+            for (int i = page * per; i < list.Count && i < (page + 1) * per; i++)
             {
                 var o = list[i];
                 bool sold = RanchStore.GetInt(SoldTag(stockPeriod, o), 0) == 1;
-                string head = $"{Cap(o.breed)} {o.coatName} {o.kind}".Replace("  ", " ") + (o.beginner ? " (beginner)" : "");
-                string about = o.about.Length > 110 ? o.about.Substring(0, 107) + "..." : o.about;
-                Ranch.RanchHud.Label(new Rect(p.x + pad, y, p.width * 0.68f - pad, row), head + "\n" + about, label);
-                bool canLevel = RanchWallet.Level >= o.level;
-                string btn = sold ? "Sold" : !canLevel ? $"Level {o.level}" : $"Buy  {o.price}";
-                GUI.enabled = !sold && canLevel && RanchWallet.Coins >= o.price && free != null;
-                if (Ranch.RanchHud.Button(new Rect(p.xMax - pad - p.width * 0.27f, y + row * 0.15f, p.width * 0.27f, row * 0.7f), btn, button))
+                string head = $"{Cap(o.breed)} {o.kind}".Replace("  ", " ");
+                string about = o.coatName + (o.beginner ? ", for beginners" : "") + "\n" + (o.about.Length > 70 ? o.about.Substring(0, 67) + "..." : o.about);
+                string btn = sold ? "Sold" : $"Buy  {o.price} coins";
+                var src = o.paint ? UnownedPaint() : Template(o.breed);
+                var pic = o.paint ? Economy.Portraits.For(src) : Economy.Portraits.For(o.breed, o.coat);
+                if (Economy.Cards.Draw(Economy.Cards.Cell(area, i - page * per, cols, rows), pic, head, about, btn, !sold && RanchWallet.Coins >= o.price && free != null, u))
                 {
                     said = Buy(i, o);
                     freeAt = 0f;
                     saidUntil = Time.time + 5f;
                 }
-                GUI.enabled = true;
-                y += row;
             }
             if (Time.time < saidUntil) Ranch.RanchHud.Label(new Rect(p.x + pad, p.yMax - u * 5.8f, p.width - pad * 2f, u * 2.6f), said, title);
             if (Ranch.RanchHud.Button(new Rect(p.x + p.width * 0.35f, p.yMax - u * 3f, p.width * 0.3f, u * 2.4f), "Close", button)) open = false;

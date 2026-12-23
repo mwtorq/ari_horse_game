@@ -102,8 +102,8 @@ Signposts mark the road forks. The map screen starts fogged and fills in as you 
 |---|---|---|
 | Mom | On the phone | Tells you about the farm in the opening |
 | Frank | Garden center | Seeds and gardening; buys your lettuce and herbs |
-| Rosa | Horse Sales | Sells horses; her stock stands in a show pen behind the shop |
-| Juan | Breeding Barn | Breeds your mares to your stallion or his studs |
+| Rosa | Horse Sales | Sells horses from her white sale barn; her stock stands in its stalls (*in progress*, B424) |
+| Juan | Breeding Barn | Breeds your mares to his studs, which stand in his timber stud barn, or to your own stallions (*in progress*, B425) |
 | Mary | Treats | Horse treats, trail snacks, sweet feed, electrolytes, mer treats |
 | Gary | Tack shop | Grooming and tack |
 | Ray | Clothing | Everyday and show clothes |
@@ -232,6 +232,9 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - **Your horse stays with you** (in progress): get off and it stands close and walks after you. The Jump button jumps at once. Standing horses carry their heads straight.
 - **Evenings by season** (in progress): summer stays bright through the afternoon, with sunset until 9 PM and full dark at 11 PM; winter days are shorter.
 - **Rosa's Horse Sales** shows only the horses your level may buy (in progress).
+- **Barns at Rosa's and Juan's** (*in progress*, B424 and B425): Rosa's Horse Sales is a white shed-row sale barn with a green roof, and her horses for sale stand in its five stalls. Juan's Breeding Barn is a dark timber stud barn on a stone base with a hayloft, and his two studs stand in its stalls. Neither looks like your ranch barn.
+- **Picture shops** (*in progress*, B426): every shop screen shows picture cards instead of rows of words. Mary's, Gary's, Mark's and Frank's show a picture of each thing with its name and price (tap a picture to read what it does). Rosa's shows a portrait of each horse for sale. At Juan's you pick one of your mares by her portrait, then choose between **Juan's studs** and **Your stallions**.
+- **Ribbons and XP in the bag** (*in progress*, B427 and B428): the bag shows your level, your XP toward the next level and a progress bar. Its Ribbons page keeps every ribbon and championship cup you win, with the game day and time, the event, your place, the horse and the score or time.
 - **Sprint** with an energy bar that drains while you sprint and refills when you ease off.
 - **Natural strides:** long, ground-covering walk and trot strides, one gait shown at a time so the hooves keep pace with the ground through gait changes, and a slight look into a real turn.
 - **Speed arrows:** an up arrow and a down arrow step the horse up or down a gait; the keyboard arrow keys do the same.

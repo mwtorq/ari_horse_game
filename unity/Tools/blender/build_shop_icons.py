@@ -1,0 +1,583 @@
+"""Pictures of everything the shops sell, for the picture cards on the shop screens (backlog B426), and the
+ribbons and cups shown in the bag (B427).
+
+Each thing is a small model put together here from simple shapes and photographed on a clear background at
+256 pixels (Cycles). The pictures go to Economy/Resources/Icons/<id>.png, where the game loads them by item id.
+
+Run:  ~/bpyenv/bin/python -I build_shop_icons.py -- <unity/Assets> [--only id,id] [--sheet contact.png]
+"""
+import math, os, sys
+import bpy
+from mathutils import Vector
+
+argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+ASSETS = argv[0]
+ONLY = argv[argv.index("--only") + 1].split(",") if "--only" in argv else None
+SHEET = argv[argv.index("--sheet") + 1] if "--sheet" in argv else None
+OUT = os.path.join(ASSETS, "Economy", "Resources", "Icons")
+os.makedirs(OUT, exist_ok=True)
+R = math.radians
+
+# ---------------------------------------------------------------- helpers
+_mats = {}
+def M(rgb, rough=0.6, metal=0.0, emit=0.0):
+    key = (tuple(rgb), rough, metal, emit)
+    if key in _mats: return _mats[key]
+    m = bpy.data.materials.new("m%d" % len(_mats))
+    m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = (*rgb, 1)
+    b.inputs["Roughness"].default_value = rough
+    b.inputs["Metallic"].default_value = metal
+    if emit > 0:
+        b.inputs["Emission Color"].default_value = (*rgb, 1)
+        b.inputs["Emission Strength"].default_value = emit
+    _mats[key] = m
+    return m
+
+def _fin(o, mat, rot, smooth, scale=None):
+    o.rotation_euler = [R(a) for a in rot]
+    if scale: o.scale = scale
+    o.data.materials.append(mat)
+    if smooth:
+        for p in o.data.polygons: p.use_smooth = True
+    return o
+
+def box(size, loc, mat, rot=(0, 0, 0), bevel=0.0):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=loc)
+    o = bpy.context.object
+    o.scale = size
+    _fin(o, mat, rot, False)
+    if bevel > 0:
+        bpy.ops.object.transform_apply(scale=True)
+        md = o.modifiers.new("b", "BEVEL"); md.width = bevel; md.segments = 3
+        for p in o.data.polygons: p.use_smooth = True
+    return o
+
+def cyl(r, h, loc, mat, rot=(0, 0, 0), r2=None, verts=28):
+    if r2 is None: bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=h, location=loc, vertices=verts)
+    else: bpy.ops.mesh.primitive_cone_add(radius1=r, radius2=r2, depth=h, location=loc, vertices=verts)
+    return _fin(bpy.context.object, mat, rot, True)
+
+def sph(r, loc, mat, scale=(1, 1, 1), rot=(0, 0, 0)):
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=r, location=loc, segments=28, ring_count=14)
+    return _fin(bpy.context.object, mat, rot, True, scale)
+
+def ico(r, loc, mat, scale=(1, 1, 1), rot=(0, 0, 0), sub=1):
+    bpy.ops.mesh.primitive_ico_sphere_add(radius=r, location=loc, subdivisions=sub)
+    return _fin(bpy.context.object, mat, rot, False, scale)
+
+def tor(Rr, r, loc, mat, rot=(0, 0, 0), scale=None):
+    bpy.ops.mesh.primitive_torus_add(major_radius=Rr, minor_radius=r, location=loc, major_segments=36, minor_segments=10)
+    return _fin(bpy.context.object, mat, rot, True, scale)
+
+def rod(a, b, r, mat):
+    a, b = Vector(a), Vector(b)
+    d = b - a
+    bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=d.length, location=(a + b) / 2, vertices=12)
+    o = bpy.context.object
+    o.rotation_mode = "QUATERNION"
+    o.rotation_quaternion = d.to_track_quat("Z", "Y")
+    o.data.materials.append(mat)
+    for p in o.data.polygons: p.use_smooth = True
+    return o
+
+# ---------------------------------------------------------------- colors
+BURLAP = (0.55, 0.43, 0.27); WOOD = (0.42, 0.27, 0.14); WOODL = (0.72, 0.55, 0.34); STEEL = (0.62, 0.63, 0.65)
+LEATHER = (0.33, 0.17, 0.08); LEATHERD = (0.09, 0.07, 0.06); TAN = (0.62, 0.42, 0.22); WHITE = (0.9, 0.9, 0.88)
+GREEN = (0.16, 0.42, 0.12); LEAF = (0.25, 0.55, 0.16); ORANGE = (0.9, 0.38, 0.06); RED = (0.7, 0.07, 0.06)
+GOLD = (0.95, 0.68, 0.16); CORK = (0.62, 0.46, 0.3); BLACK = (0.04, 0.04, 0.04); CREAM = (0.88, 0.82, 0.68)
+steel = lambda: M(STEEL, 0.3, 1.0)
+gold = lambda: M(GOLD, 0.25, 1.0)
+
+# ---------------------------------------------------------------- things
+def sack(band, grain=None, small=False):
+    k = 0.75 if small else 1.0
+    sph(0.3 * k, (0, 0, 0.3 * k), M(BURLAP, 0.95), (1.0, 0.72, 1.15))
+    cyl(0.07 * k, 0.08 * k, (0, 0, 0.66 * k), M(BURLAP, 0.95))
+    cyl(0.07 * k, 0.1 * k, (0, 0, 0.74 * k), M(BURLAP, 0.95), r2=0.15 * k)
+    tor(0.075 * k, 0.012 * k, (0, 0, 0.69 * k), M(CREAM, 0.8))
+    box((0.34 * k, 0.03, 0.22 * k), (0, -0.213 * k, 0.32 * k), M(band, 0.6), bevel=0.01)
+    box((0.2 * k, 0.035, 0.05 * k), (0, -0.215 * k, 0.34 * k), M(CREAM, 0.6))
+    if grain:
+        for i in range(9):
+            a = i * 2.4
+            sph(0.022, (0.33 * k + 0.07 * math.cos(a) * (i % 3), -0.05 + 0.08 * math.sin(a), 0.02), M(grain, 0.5), (1.5, 1, 0.7))
+
+def bottle(liquid, label=WHITE, tall=True):
+    h = 0.42 if tall else 0.3
+    cyl(0.11, h, (0, 0, h / 2), M(liquid, 0.12))
+    cyl(0.11, 0.1, (0, 0, h + 0.05), M(liquid, 0.12), r2=0.045)
+    cyl(0.045, 0.1, (0, 0, h + 0.14), M(liquid, 0.12))
+    cyl(0.05, 0.05, (0, 0, h + 0.21), M(WHITE, 0.4))
+    cyl(0.113, h * 0.4, (0, 0, h * 0.5), M(label, 0.7))
+
+def elixir(liquid, cap=CORK):
+    sph(0.2, (0, 0, 0.2), M(liquid, 0.08), (1, 1, 0.92))
+    cyl(0.06, 0.2, (0, 0, 0.44), M(liquid, 0.08))
+    tor(0.062, 0.016, (0, 0, 0.53), M(liquid, 0.08))
+    cyl(0.05, 0.08, (0, 0, 0.58), M(cap, 0.9))
+    box((0.012, 0.012, 0.14), (0.13, -0.16, 0.25), M(WHITE, 0.3), (0, 30, 0))     # a glint
+
+def carrot(loc=(0, 0, 0), rot=(0, 90, 0), k=1.0):
+    x, y, z = loc
+    o = cyl(0.05 * k, 0.4 * k, loc, M(ORANGE, 0.6), rot, r2=0.006)
+    v = Vector((0, 0, -0.2 * k)); v.rotate(o.rotation_euler)
+    for i in range(4):
+        a = i * 1.57
+        s = sph(0.03 * k, Vector(loc) + v * (1.2 + 0.0) + Vector((0, 0.03 * math.cos(a) * k, 0.03 * math.sin(a) * k)), M(LEAF, 0.8), (1, 1, 1))
+        s.scale = (2.6, 0.6, 0.6); s.rotation_euler = o.rotation_euler; s.rotation_euler.y += R(90)
+
+def carrots(n=4):
+    for i in range(n):
+        carrot((0, (i - (n - 1) / 2) * 0.09, 0.05 + (0.03 if i % 2 else 0)), (0, 90, (i - (n - 1) / 2) * 7))
+    tor(0.07, 0.012, (-0.2, 0, 0.06), M(CREAM, 0.8), (0, 90, 0), (1, n * 0.55, 1))
+
+def apple():
+    sph(0.2, (0, 0, 0.19), M((0.75, 0.06, 0.05), 0.25), (1, 1, 0.9))
+    cyl(0.012, 0.1, (0.01, 0, 0.4), M(WOOD, 0.8), (0, 12, 0))
+    sph(0.05, (0.08, 0, 0.42), M(LEAF, 0.6), (1.6, 0.7, 0.2), (0, -25, 20))
+
+def sugar():
+    w = M((0.96, 0.96, 0.94), 0.7)
+    for (x, y, z, a) in [(-0.1, 0, 0.06, 5), (0.04, -0.03, 0.06, -12), (0.16, 0.06, 0.06, 20), (-0.03, 0.1, 0.06, 40), (0.0, 0.02, 0.18, 30), (0.1, 0.03, 0.18, -8), (0.05, 0.03, 0.3, 14)]:
+        box((0.115, 0.115, 0.115), (x, y, z), w, (0, 0, a), 0.012)
+
+def cookies(dish, cookie, n=7):
+    cyl(0.26, 0.09, (0, 0, 0.045), M(dish, 0.35), r2=0.31)
+    cyl(0.295, 0.012, (0, 0, 0.088), M(tuple(c * 0.6 for c in dish), 0.5))
+    for i in range(n):
+        a = i * 2.39996
+        rr = 0.17 * math.sqrt((i + 0.5) / n)
+        cyl(0.07, 0.035, (rr * math.cos(a), rr * math.sin(a), 0.115 + 0.02 * (i % 3)), M(cookie, 0.9), (12 * math.sin(a * 3), 12 * math.cos(a * 2), 0))
+
+def bar():
+    box((0.42, 0.14, 0.07), (0, 0, 0.05), M((0.5, 0.33, 0.16), 0.9), (0, 0, 15), 0.015)
+    box((0.26, 0.15, 0.08), (-0.085, -0.023, 0.05), M((0.8, 0.3, 0.1), 0.35), (0, 0, 15), 0.012)
+    for i in range(6): sph(0.02, (0.1 + 0.03 * (i % 3), 0.02 + 0.03 * (i // 3), 0.09), M(CREAM, 0.8))
+
+def glass(liquid):
+    cyl(0.1, 0.34, (0, 0, 0.17), M(liquid, 0.1), r2=0.13)
+    cyl(0.133, 0.012, (0, 0, 0.345), M(WHITE, 0.1))
+    rod((0.04, 0, 0.1), (0.14, 0, 0.56), 0.012, M(WHITE, 0.5))
+    cyl(0.08, 0.02, (-0.11, -0.03, 0.36), M((0.95, 0.85, 0.2), 0.5), (70, 0, 20))
+
+def mug(liquid):
+    cyl(0.14, 0.26, (0, 0, 0.13), M(CREAM, 0.3))
+    cyl(0.125, 0.01, (0, 0, 0.262), M(liquid, 0.2))
+    tor(0.085, 0.022, (0.16, 0, 0.14), M(CREAM, 0.3), (90, 0, 0))
+    for i in range(3): sph(0.04, (-0.25 - 0.05 * i, -0.1 + 0.09 * i, 0.012), M(LEAF, 0.7), (1.6, 0.8, 0.25), (0, 0, 40 * i))
+
+def bucket(fill):
+    cyl(0.17, 0.3, (0, 0, 0.15), M((0.2, 0.3, 0.5), 0.5), r2=0.22)
+    cyl(0.21, 0.02, (0, 0, 0.292), M(fill, 0.95))
+    for i in range(8):
+        a = i * 0.8
+        sph(0.035, (0.13 * math.cos(a), 0.13 * math.sin(a), 0.3), M(tuple(c * (0.85 + 0.1 * (i % 2)) for c in fill), 0.95), (1, 1, 0.6))
+    tor(0.215, 0.01, (0, 0, 0.32), steel(), (62, 0, 0))
+
+def packet(band, kind):
+    box((0.3, 0.025, 0.4), (0, 0, 0.21), M(CREAM, 0.7), (-10, 0, 8))
+    box((0.3, 0.03, 0.1), (0.005, 0.03, 0.365), M(band, 0.6), (-10, 0, 8))
+    if kind == "carrot": carrot((0.0, -0.045, 0.18), (0, 205, 8), 0.55)
+    else:
+        for i, s in enumerate((0.085, 0.065, 0.045)):
+            sph(s, (0, -0.03 - 0.012 * i, 0.17), M((0.3 + 0.12 * i, 0.62 + 0.08 * i, 0.2), 0.7), (1, 0.45, 1))
+
+def planks():
+    for i, (y, z, a) in enumerate([(-0.11, 0.03, 0), (0.0, 0.03, 2), (0.11, 0.03, -1), (-0.05, 0.09, 4), (0.06, 0.09, -3), (0.0, 0.15, 7)]):
+        box((0.9, 0.1, 0.05), (0, y, z), M(WOODL if i % 2 else (0.66, 0.5, 0.3), 0.85), (0, 0, a), 0.006)
+
+def nails():
+    box((0.3, 0.22, 0.16), (0, 0, 0.08), M((0.5, 0.36, 0.2), 0.9), bevel=0.008)
+    box((0.2, 0.01, 0.07), (0, -0.112, 0.085), M(CREAM, 0.7))
+    for i in range(7):
+        x = 0.24 + 0.035 * i
+        rod((x, -0.12 + 0.02 * (i % 3), 0.012), (x + 0.03 * ((i % 3) - 1), 0.1, 0.012), 0.008, steel())
+        cyl(0.02, 0.006, (x, -0.12 + 0.02 * (i % 3), 0.012), steel(), (90, 0, 0))
+
+def paint_can(color):
+    cyl(0.17, 0.3, (0, 0, 0.15), steel())
+    cyl(0.172, 0.2, (0, 0, 0.15), M(color, 0.5))
+    cyl(0.16, 0.012, (0, 0, 0.305), steel())
+    tor(0.175, 0.008, (0, 0, 0.33), steel(), (68, 0, 0))
+    sph(0.07, (0.24, -0.1, 0.01), M(color, 0.3), (1.4, 1, 0.12))
+    box((0.035, 0.012, 0.3), (0.3, 0.12, 0.15), M(WOODL, 0.8), (0, 18, 0))
+    box((0.07, 0.02, 0.1), (0.25, 0.12, 0.33), M(color, 0.5), (0, 18, 0))
+
+def pick(head):
+    rod((0.0, 0, 0.0), (0.0, 0, 0.75), 0.022, M(WOODL, 0.8))
+    hm = M(head, 0.3, 1.0) if head == STEEL else M(head, 0.1, 0.3, 0.4)
+    box((0.1, 0.06, 0.07), (0, 0, 0.72), hm)
+    cyl(0.032, 0.34, (0.2, 0, 0.7), hm, (0, 102, 0), r2=0.004, verts=8)
+    cyl(0.032, 0.34, (-0.2, 0, 0.7), hm, (0, -102, 0), r2=0.004, verts=8)
+
+def hatchet():
+    rod((0.0, 0, 0.0), (0.03, 0, 0.6), 0.022, M(WOODL, 0.8))
+    box((0.1, 0.045, 0.12), (0.06, 0, 0.53), M((0.5, 0.1, 0.08), 0.5))
+    o = box((0.14, 0.012, 0.2), (0.17, 0, 0.53), steel())
+    cyl(0.1, 0.02, (0.2, 0, 0.53), steel(), (90, 0, 0), verts=3)
+
+def rake():
+    rod((0, 0, 0.05), (0, 0, 0.95), 0.016, M(WOODL, 0.8))
+    box((0.4, 0.03, 0.03), (0, 0, 0.06), steel())
+    for i in range(9): rod((-0.19 + i * 0.0475, 0, 0.06), (-0.19 + i * 0.0475, -0.03, -0.04), 0.008, steel())
+
+def watering_can():
+    g = M((0.25, 0.5, 0.3), 0.35, 0.6)
+    cyl(0.17, 0.3, (0, 0, 0.15), g)
+    rod((0.14, 0, 0.1), (0.42, 0, 0.36), 0.03, g)
+    cyl(0.03, 0.05, (0.44, 0, 0.38), g, (0, 47, 0), r2=0.07)
+    tor(0.13, 0.016, (-0.14, 0, 0.2), g, (90, 0, 0))
+    tor(0.13, 0.014, (0, 0, 0.31), g, (90, 0, 90), (1, 1, 1))
+
+def brush():
+    sph(0.2, (0, 0, 0.13), M(WOODL, 0.4), (1.2, 0.6, 0.22))
+    box((0.4, 0.2, 0.09), (0, 0, 0.05), M((0.75, 0.68, 0.5), 1.0), bevel=0.03)
+    tor(0.11, 0.012, (0, 0, 0.17), M(LEATHER, 0.7), (90, 0, 90), (1, 0.45, 1))
+
+def mower():
+    b = M(BLACK, 0.6); g = M((0.15, 0.4, 0.15), 0.4, 0.5)
+    for y in (-0.22, 0.22):
+        cyl(0.14, 0.05, (0, y, 0.14), b, (90, 0, 0)); cyl(0.05, 0.06, (0, y, 0.14), g, (90, 0, 0))
+    cyl(0.085, 0.38, (0.02, 0, 0.11), steel(), (90, 0, 0), verts=7)
+    box((0.06, 0.42, 0.02), (0.1, 0, 0.2), g)
+    for y in (-0.18, 0.18): rod((0, y, 0.16), (-0.5, y * 0.7, 0.78), 0.012, g)
+    rod((-0.5, -0.2, 0.78), (-0.5, 0.2, 0.78), 0.018, b)
+
+def scuba():
+    cyl(0.1, 0.5, (-0.15, 0.08, 0.25), M((0.9, 0.75, 0.1), 0.35, 0.4))
+    sph(0.1, (-0.15, 0.08, 0.5), M((0.9, 0.75, 0.1), 0.35, 0.4), (1, 1, 0.6))
+    cyl(0.03, 0.08, (-0.15, 0.08, 0.59), steel())
+    box((0.26, 0.08, 0.12), (0.14, -0.1, 0.36), M((0.05, 0.25, 0.5), 0.3), bevel=0.03)
+    box((0.21, 0.02, 0.08), (0.14, -0.145, 0.36), M((0.55, 0.8, 0.9), 0.05))
+    for x in (0.08, 0.26):
+        box((0.11, 0.34, 0.02), (x, -0.08, 0.012), M((0.05, 0.25, 0.5), 0.5), (0, 0, 10 if x > 0.1 else -6), 0.008)
+
+def jumps():
+    w = M(WHITE, 0.5)
+    for x in (-0.42, 0.42):
+        box((0.06, 0.06, 0.6), (x, 0, 0.3), w); box((0.08, 0.3, 0.04), (x, 0, 0.02), w)
+    for z in (0.26, 0.44):
+        for i in range(5):
+            cyl(0.025, 0.16, (-0.32 + i * 0.16, -0.04, z), M(RED if i % 2 == 0 else WHITE, 0.5), (0, 90, 0), verts=12)
+
+def lamp():
+    box((0.05, 0.05, 0.8), (0, 0, 0.4), M(WOOD, 0.8))
+    rod((0, 0, 0.76), (0.2, 0, 0.8), 0.014, M(BLACK, 0.5))
+    cyl(0.03, 0.09, (0.22, 0, 0.75), M((0.1, 0.3, 0.2), 0.4, 0.6), r2=0.13)
+    sph(0.05, (0.22, 0, 0.7), M((1.0, 0.85, 0.5), 0.3, 0, 6.0))
+
+def mats():
+    for i, (dx, a) in enumerate([(0, 0), (0.05, 6), (-0.03, -4)]):
+        box((0.7, 0.5, 0.035), (dx, 0, 0.02 + i * 0.04), M((0.07, 0.07, 0.075), 0.85), (0, 0, a), 0.008)
+    for i in range(6): box((0.6, 0.012, 0.004), (-0.03, -0.2 + i * 0.08, 0.119), M((0.03, 0.03, 0.03), 0.9), (0, 0, -4))
+
+def waterer():
+    box((0.06, 0.36, 0.4), (-0.17, 0, 0.3), M(WOOD, 0.8))
+    cyl(0.17, 0.14, (0.04, 0, 0.26), steel(), r2=0.1)
+    cyl(0.16, 0.01, (0.04, 0, 0.325), M((0.3, 0.55, 0.8), 0.05))
+    rod((-0.14, 0, 0.5), (-0.14, 0, 0.36), 0.02, steel())
+    rod((-0.14, 0, 0.36), (-0.02, 0, 0.36), 0.02, steel())
+
+def autocare():
+    g = M((0.3, 0.42, 0.36), 0.4, 0.3)
+    box((0.42, 0.3, 0.55), (0, 0, 0.28), g, bevel=0.02)
+    cyl(0.2, 0.2, (0, 0, 0.66), steel(), r2=0.09, verts=4)
+    box((0.2, 0.01, 0.12), (0, -0.152, 0.4), M((0.05, 0.08, 0.07), 0.2))
+    sph(0.02, (-0.06, -0.16, 0.25), M((0.1, 0.9, 0.2), 0.3, 0, 3)); sph(0.02, (0.06, -0.16, 0.25), M((0.9, 0.6, 0.1), 0.3, 0, 3))
+    rod((0.21, 0, 0.2), (0.4, 0, 0.2), 0.03, steel()); rod((0.4, 0, 0.2), (0.4, 0, 0.1), 0.03, steel())
+    cyl(0.1, 0.1, (0.4, 0, 0.05), M((0.2, 0.3, 0.5), 0.5), r2=0.13)
+
+def rig():
+    r = M((0.55, 0.08, 0.06), 0.3, 0.3); k = M(BLACK, 0.7); w = M(WHITE, 0.4); gl = M((0.5, 0.7, 0.85), 0.05)
+    box((0.62, 0.3, 0.14), (0.6, 0, 0.2), r, bevel=0.02)
+    box((0.24, 0.28, 0.14), (0.62, 0, 0.33), r, bevel=0.03); box((0.2, 0.285, 0.08), (0.62, 0, 0.34), gl)
+    for x in (0.4, 0.8):
+        for y in (-0.15, 0.15): cyl(0.07, 0.05, (x, y, 0.09), k, (90, 0, 0))
+    box((0.72, 0.32, 0.36), (-0.2, 0, 0.34), w, bevel=0.03)
+    box((0.3, 0.325, 0.08), (-0.2, 0, 0.42), M((0.2, 0.2, 0.22), 0.3))
+    box((0.74, 0.325, 0.04), (-0.2, 0, 0.24), r)
+    for x in (-0.3, -0.14):
+        for y in (-0.17, 0.17): cyl(0.065, 0.05, (x, y, 0.085), k, (90, 0, 0))
+    rod((0.17, 0, 0.17), (0.3, 0, 0.17), 0.015, k)
+
+def prism(pts, y0, y1, mat, bevel=0.02, rot=(0, 0, 0)):
+    """A side outline (x forward, z up) given thickness from y0 to y1."""
+    import bmesh
+    me = bpy.data.meshes.new("p"); bm = bmesh.new()
+    lo = [bm.verts.new((x, y0, z)) for x, z in pts]; hi = [bm.verts.new((x, y1, z)) for x, z in pts]
+    bm.faces.new(lo); bm.faces.new(list(reversed(hi)))
+    n = len(pts)
+    for i in range(n): bm.faces.new((lo[i], hi[i], hi[(i + 1) % n], lo[(i + 1) % n]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new("p", me); bpy.context.scene.collection.objects.link(o)
+    o.data.materials.append(mat)
+    o.rotation_euler = [R(a) for a in rot]
+    if bevel > 0:
+        md = o.modifiers.new("b", "BEVEL"); md.width = bevel; md.segments = 3; md.limit_method = "ANGLE"
+        for q in o.data.polygons: q.use_smooth = True
+    return o
+
+def saddle(leather, pad, western=False, light=False):
+    L = M(leather, 0.42); D = M(tuple(v * 0.7 for v in leather), 0.5); P = M(pad, 0.95)
+    k = 0.8 if light else 1.0
+    # the pad under the saddle, down both sides
+    padpts = [(-0.36, 0.1), (0.32, 0.1), (0.36, -0.12), (0.3, -0.34 * k), (-0.3, -0.34 * k), (-0.38, -0.1)]
+    if western: padpts = [(-0.4, 0.1), (0.36, 0.1), (0.38, -0.3), (-0.42, -0.3)]
+    prism(padpts, -0.2, -0.17, P, 0.02, (-12, 0, 0)); prism(padpts, 0.17, 0.2, P, 0.02, (12, 0, 0))
+    prism([(-0.36, 0.06), (0.32, 0.06), (0.32, 0.11), (-0.36, 0.11)], -0.17, 0.17, P, 0.02)
+    # the seat: low in the middle, up to the pommel in front and the cantle behind
+    cant = 0.3 if western else 0.26
+    prism([(-0.27, 0.09), (-0.31, cant), (-0.24, cant - 0.01), (-0.1, 0.15), (0.08, 0.15), (0.2, 0.24), (0.27, 0.2), (0.28, 0.09)], -0.14, 0.14, L, 0.045)
+    # the flaps (fenders on a western saddle), one each side
+    flap = [(-0.14, 0.1), (0.2, 0.1), (0.27, -0.08), (0.2, -0.3 * k), (-0.02, -0.33 * k), (-0.16, -0.16)]
+    if western: flap = [(-0.1, 0.1), (0.14, 0.1), (0.17, -0.2), (0.12, -0.42), (-0.06, -0.42), (-0.12, -0.2)]
+    prism(flap, -0.24, -0.21, L, 0.015, (-12, 0, 0)); prism(flap, 0.21, 0.24, L, 0.015, (12, 0, 0))
+    if western:
+        prism([(-0.34, 0.1), (0.3, 0.1), (0.32, -0.14), (-0.36, -0.14)], -0.215, -0.2, D, 0.012, (-12, 0, 0))
+        cyl(0.028, 0.1, (0.22, 0, 0.29), L); sph(0.05, (0.22, 0, 0.35), L, (1, 1, 0.45))
+        box((0.1, 0.06, 0.14), (0.03, -0.33, -0.5), L, bevel=0.015)        # wooden stirrup
+    else:
+        rod((0.05, -0.27, -0.2 * k), (0.05, -0.3, -0.42), 0.012, D)
+        tor(0.06, 0.012, (0.05, -0.3, -0.48), steel(), (90, 0, 0))
+        box((0.12, 0.05, 0.012), (0.05, -0.3, -0.54), steel())
+    rod((0.02, -0.26, -0.3 * k), (0.02, -0.2, -0.56), 0.016, M(CREAM, 0.9)) if not western else None   # girth
+
+def bridle(leather, bit=True, rope=False):
+    """Laid out flat as seen from the front: crown, browband, cheek pieces, noseband, bit and reins."""
+    L = M(leather, 0.5 if not rope else 0.95); t = 0.02 if not rope else 0.024
+    top, brow, nose, mouth = 0.86, 0.7, 0.36, 0.2
+    for x in (-1, 1):
+        rod((x * 0.13, 0, brow), (x * 0.1, 0, mouth), t, L)                       # cheek piece
+        rod((x * 0.13, 0, brow), (x * 0.07, 0, top), t, L)                        # up to the crown
+        rod((x * 0.13, 0, brow), (x * 0.17, 0.02, 0.5), t * 0.7, L)               # throatlatch
+        if bit:
+            tor(0.045, 0.011, (x * 0.12, -0.01, mouth - 0.03), steel(), (90, 0, 0))
+            pts = [(x * 0.14, mouth - 0.05), (x * 0.3, 0.1), (x * 0.32, -0.12), (x * 0.2, -0.3), (0, -0.36)]
+            for (ax, az), (bx, bz) in zip(pts, pts[1:]): rod((ax, 0, az), (bx, 0, bz), t * 0.75, L)   # rein
+    rod((-0.07, 0, top), (0.07, 0, top), t, L)                                     # crown
+    rod((-0.13, -0.02, brow), (0.13, -0.02, brow), t * 1.1, L)                     # browband
+    tor(0.115, t, (0, 0, nose), L, (0, 0, 0), (1, 0.5, 1)); rod((-0.115, -0.03, nose), (0.115, -0.03, nose), t * 1.1, L)   # noseband
+    rod((-0.17, 0.02, 0.5), (0.17, 0.02, 0.5), t * 0.7, L)
+    if bit: rod((-0.12, -0.01, mouth - 0.03), (0.12, -0.01, mouth - 0.03), 0.012, steel())
+    else:
+        rod((-0.1, 0, mouth), (0, 0, mouth - 0.1), t, L); rod((0.1, 0, mouth), (0, 0, mouth - 0.1), t, L)
+        tor(0.03, 0.009, (0, -0.01, mouth - 0.13), steel(), (90, 0, 0))
+        pts = [(0, mouth - 0.16), (0.05, -0.05), (0.25, -0.2)]
+        for (ax, az), (bx, bz) in zip(pts, pts[1:]): rod((ax, 0, az), (bx, 0, bz), t, L)
+        for i in range(3): tor(0.1, t, (0.32, 0.0, -0.26 - i * 0.012), L, (80, 0, 0))
+
+def martingale():
+    L = M(LEATHER, 0.5)
+    tor(0.2, 0.02, (0, 0, 0.5), L, (75, 0, 0), (0.8, 1, 1))
+    rod((0, -0.04, 0.02), (0, -0.05, 0.32), 0.02, L)
+    for x in (-1, 1):
+        rod((0, -0.05, 0.32), (x * 0.14, -0.1, 0.62), 0.018, L)
+        tor(0.03, 0.008, (x * 0.15, -0.1, 0.66), steel(), (90, 0, 0))
+    tor(0.05, 0.012, (0, -0.04, 0.0), L, (90, 0, 0))
+
+def pads():
+    for i, (c, dx, a) in enumerate([((0.07, 0.1, 0.3), 0, 0), ((0.4, 0.05, 0.1), 0.06, 8)]):
+        box((0.6, 0.5, 0.045), (dx, 0, 0.03 + i * 0.05), M(c, 0.95), (0, 0, a), 0.02)
+        box((0.6, 0.5, 0.01), (dx, 0, 0.055 + i * 0.05), M(tuple(min(1, v * 1.25) for v in c), 0.95), (0, 0, a))
+    box((0.62, 0.02, 0.05), (0.06, -0.25, 0.08), M(WHITE, 0.8), (0, 0, 8))
+
+def ribbon(color):
+    c = M(color, 0.4); g = gold()
+    for i in range(16):
+        a = i * math.tau / 16
+        sph(0.07, (0.2 * math.cos(a), 0, 0.62 + 0.2 * math.sin(a)), c, (1, 0.35, 1))
+    cyl(0.2, 0.04, (0, -0.01, 0.62), c, (90, 0, 0))
+    cyl(0.14, 0.05, (0, -0.02, 0.62), M(tuple(min(1, v * 1.35 + 0.05) for v in color), 0.35), (90, 0, 0))
+    cyl(0.06, 0.06, (0, -0.03, 0.62), g, (90, 0, 0))
+    for x, a in ((-0.08, -9), (0.08, 9)):
+        box((0.12, 0.012, 0.44), (x * 1.2, 0.01, 0.24), c, (0, a, 0))
+    cyl(0.06, 0.014, (-0.115, 0.01, 0.03), c, (90, 0, 0), verts=3)
+
+def cup(grand=False):
+    g = gold(); k = 1.2 if grand else 1.0
+    box((0.3 * k, 0.3 * k, 0.1), (0, 0, 0.05), M((0.12, 0.07, 0.04), 0.35), bevel=0.012)
+    cyl(0.1 * k, 0.04, (0, 0, 0.12), g, r2=0.05 * k)
+    cyl(0.035 * k, 0.16, (0, 0, 0.22), g)
+    cyl(0.06 * k, 0.3 * k, (0, 0, 0.3 + 0.15 * k), g, r2=0.2 * k)
+    tor(0.2 * k, 0.014, (0, 0, 0.3 + 0.3 * k), g)
+    for x in (-1, 1): tor(0.09 * k, 0.014, (x * 0.2 * k, 0, 0.3 + 0.18 * k), g, (90, 0, 0), (0.8, 1, 1.1))
+    box((0.16 * k, 0.01, 0.045), (0, -0.152 * k, 0.05), g)
+    if grand:
+        for i, c in enumerate([(0.1, 0.4, 0.95), (0.9, 0.1, 0.2), (0.1, 0.8, 0.4)]):
+            ico(0.035, ((i - 1) * 0.1, -0.17, 0.3 + 0.2 * k), M(c, 0.05, 0.2, 1.2))
+
+def lettuce():
+    for i, s in enumerate((0.24, 0.2, 0.15, 0.1)):
+        sph(s, (0.02 * i, -0.02 * i, 0.2 + 0.03 * i), M((0.28 + 0.1 * i, 0.58 + 0.08 * i, 0.16 + 0.05 * i), 0.7), (1, 1, 0.8), (10 * i, 14 * i, 30 * i))
+    for a in range(5):
+        sph(0.16, (0.2 * math.cos(a * 1.26), 0.2 * math.sin(a * 1.26), 0.14), M((0.22, 0.5, 0.13), 0.75), (1, 0.25, 1), (0, 0, a * 72 + 90))
+
+def grass_bundle():
+    import random; rnd = random.Random(3)
+    for i in range(70):
+        y = rnd.uniform(-0.09, 0.09); z = 0.1 + rnd.uniform(-0.07, 0.07)
+        rod((-0.4 + rnd.uniform(-0.05, 0.05), y * 1.6, z + rnd.uniform(-0.04, 0.04)), (0.4 + rnd.uniform(-0.05, 0.05), y * 1.8, z + rnd.uniform(-0.04, 0.04)), 0.008,
+            M((0.3 + rnd.uniform(0, 0.15), 0.52 + rnd.uniform(-0.1, 0.1), 0.14), 0.9))
+    tor(0.115, 0.014, (0, 0, 0.1), M(CORK, 0.9), (0, 90, 0))
+
+def logs():
+    for (y, z, a) in [(-0.11, 0.1, 3), (0.11, 0.1, -4), (0, 0.27, 6)]:
+        cyl(0.1, 0.7, (0, y, z), M((0.3, 0.2, 0.12), 0.95), (0, 90, a), verts=14)
+        for x in (-0.352, 0.352): cyl(0.085, 0.004, (x * math.cos(R(a)), y + x * math.sin(R(a)), z), M((0.78, 0.62, 0.4), 0.9), (0, 90, a))
+
+def herbs():
+    import random; rnd = random.Random(5)
+    for i in range(9):
+        a = (i - 4) * 9
+        top = (math.sin(R(a)) * 0.5, rnd.uniform(-0.05, 0.05), 0.5 * math.cos(R(a)))
+        rod((0, 0, 0.03), top, 0.008, M((0.2, 0.4, 0.12), 0.8))
+        for j in range(5):
+            t = 0.35 + j * 0.15
+            sph(0.035, (top[0] * t + 0.03 * (-1) ** j, top[1], 0.03 + (top[2] - 0.03) * t), M((0.24, 0.5 + 0.05 * (j % 2), 0.16), 0.7), (1.3, 0.4, 0.7), (0, a, 0))
+    tor(0.04, 0.012, (0, 0, 0.1), M(CORK, 0.9))
+
+def mushrooms():
+    for (x, y, k) in [(-0.14, 0, 1.0), (0.1, -0.05, 0.75), (0.05, 0.14, 0.55)]:
+        cyl(0.05 * k, 0.22 * k, (x, y, 0.11 * k), M(CREAM, 0.7), r2=0.035 * k)
+        sph(0.17 * k, (x, y, 0.22 * k), M((0.5, 0.26, 0.12), 0.5), (1, 1, 0.55))
+
+def shell():
+    c = (0.92, 0.72, 0.62)
+    for i in range(9):
+        k = 0.82 ** i
+        sph(0.17 * k, (-0.2 + 0.52 * (1 - k), 0, 0.17 * 1.0 * (0.6 + 0.4 * k)), M(tuple(v * (0.85 + 0.15 * (i % 2)) for v in c), 0.3), (0.8, 1, 1))
+    sph(0.1, (-0.24, -0.12, 0.1), M((0.98, 0.85, 0.8), 0.2), (0.7, 0.4, 1))
+
+def crystals():
+    v = M((0.55, 0.3, 0.9), 0.05, 0.1, 0.9)
+    for (x, y, h, r, ax, ay) in [(0, 0, 0.6, 0.09, 0, 0), (-0.14, 0.02, 0.4, 0.07, 0, -18), (0.13, 0, 0.34, 0.06, 0, 20), (0.03, -0.12, 0.26, 0.05, 22, 0)]:
+        cyl(r, h, (x, y, h / 2), v, (ax, ay, 0), verts=6)
+        o = bpy.context.object
+        for p in o.data.polygons: p.use_smooth = False
+        cyl(r, r * 1.3, (x + math.sin(R(ay)) * (h / 2 + r * 0.65), y - math.sin(R(ax)) * (h / 2 + r * 0.65), h / 2 + math.cos(R(ay)) * math.cos(R(ax)) * (h / 2 + r * 0.65)), v, (ax, ay, 0), r2=0.004, verts=6)
+        for p in bpy.context.object.data.polygons: p.use_smooth = False
+    ico(0.2, (0, 0.02, 0.03), M((0.35, 0.33, 0.33), 0.9), (1.4, 1, 0.35))
+
+def stones():
+    ico(0.24, (-0.08, 0, 0.15), M((0.5, 0.48, 0.45), 0.9), (1.2, 0.9, 0.62), (10, 5, 30), 2)
+    ico(0.15, (0.23, -0.1, 0.09), M((0.42, 0.4, 0.38), 0.9), (1.1, 1, 0.6), (0, 20, 60), 2)
+
+def flowers():
+    cols = [(0.95, 0.75, 0.1), (0.85, 0.3, 0.6), (0.95, 0.95, 0.9), (0.5, 0.35, 0.85), (0.95, 0.45, 0.1)]
+    for i in range(7):
+        a = (i - 3) * 11
+        top = (math.sin(R(a)) * 0.5, 0.04 * (-1) ** i, 0.08 + 0.48 * math.cos(R(a)))
+        rod((0, 0, 0.05), top, 0.008, M(GREEN, 0.8))
+        c = cols[i % len(cols)]
+        for j in range(6):
+            b = j * math.tau / 6
+            sph(0.04, (top[0] + 0.05 * math.cos(b), top[1] - 0.01, top[2] + 0.05 * math.sin(b)), M(c, 0.6), (1, 0.4, 1))
+        sph(0.03, (top[0], top[1] - 0.02, top[2]), M((0.9, 0.7, 0.1), 0.6))
+    tor(0.04, 0.012, (0, 0, 0.14), M(CREAM, 0.9))
+
+def kelp():
+    for s, (y, ph) in enumerate([(-0.08, 0), (0.06, 1.3), (0.0, 2.4)]):
+        for i in range(12):
+            z = 0.04 + i * 0.055
+            sph(0.05, (0.07 * math.sin(i * 0.8 + ph) + (s - 1) * 0.12, y, z), M((0.12, 0.3 + 0.03 * s, 0.14), 0.25), (1.1, 0.25, 0.8), (0, 25 * math.cos(i * 0.8 + ph), 0))
+
+THINGS = {
+    # Mary
+    "treat": lambda: cookies((0.55, 0.2, 0.15), (0.45, 0.28, 0.12)), "carrot": lambda: carrots(4), "sugar": sugar,
+    "mertreat": lambda: cookies((0.1, 0.5, 0.55), (0.2, 0.45, 0.25)), "sweetfeed": lambda: sack((0.75, 0.25, 0.3), (0.6, 0.42, 0.2)),
+    "electrolytes": lambda: bottle((0.2, 0.6, 0.9), WHITE, False), "powergrain": lambda: sack((0.2, 0.35, 0.7), (0.75, 0.6, 0.3)),
+    "mash": lambda: bucket((0.55, 0.38, 0.2)), "springwater": lambda: bottle((0.6, 0.85, 0.95), (0.2, 0.5, 0.8)),
+    "calmtea": lambda: mug((0.45, 0.55, 0.2)), "gallop": lambda: elixir((0.9, 0.3, 0.1)), "springstep": lambda: elixir((0.3, 0.8, 0.4)),
+    "snack": bar, "apple": apple, "lemonade": lambda: glass((0.98, 0.6, 0.7)),
+    "goldenoats": lambda: sack(GOLD, (0.95, 0.75, 0.2)), "tonic": lambda: elixir((0.95, 0.75, 0.15), (0.5, 0.1, 0.1)),
+    # Gary
+    "tack_saddle_english": lambda: saddle(LEATHER, WHITE), "tack_saddle_western": lambda: saddle(TAN, (0.6, 0.2, 0.15), True),
+    "tack_bridle_english": lambda: bridle(LEATHERD), "tack_bridle_western": lambda: bridle(LEATHER),
+    "tack_martingale": martingale, "tack_pads": pads, "tack_halter": lambda: bridle((0.75, 0.6, 0.35), False, True),
+    "set_jump": lambda: saddle(LEATHER, (0.45, 0.05, 0.12)), "set_barrel": lambda: saddle(TAN, (0.1, 0.65, 0.65), True),
+    "set_dressage": lambda: saddle(LEATHERD, WHITE), "set_race": lambda: saddle(LEATHER, (0.85, 0.15, 0.15), False, True),
+    "set_champion": lambda: saddle(LEATHERD, GOLD), "brush": brush,
+    # Mark
+    "boards": planks, "nails": nails, "paint": lambda: paint_can(RED), "mower": mower, "pickaxe": lambda: pick(STEEL),
+    "gempick": lambda: pick((0.3, 0.85, 0.95)), "hatchet": hatchet, "scuba": scuba, "practicejumps": jumps, "lights": lamp,
+    "mats": mats, "waterers": waterer, "autocare": autocare, "rig": rig,
+    # Frank
+    "seed_carrot": lambda: packet(ORANGE, "carrot"), "seed_lettuce": lambda: packet(LEAF, "lettuce"), "can": watering_can, "rake": rake,
+    "nutrients": lambda: sack((0.2, 0.55, 0.2), None, True), "fastgrow": lambda: elixir((0.5, 0.9, 0.2)), "biggrow": lambda: elixir((0.6, 0.3, 0.85)),
+    # things you find and sell
+    "lettuce": lettuce, "cut_grass": grass_bundle, "wood": logs, "herb": herbs, "mushroom": mushrooms, "shell": shell,
+    "crystal": crystals, "stone": stones, "flower": flowers, "kelp": kelp,
+    # ribbons and cups (bag)
+    "ribbon_1": lambda: ribbon((0.05, 0.15, 0.7)), "ribbon_2": lambda: ribbon((0.75, 0.05, 0.05)), "ribbon_3": lambda: ribbon((0.9, 0.75, 0.08)),
+    "ribbon_4": lambda: ribbon((0.88, 0.88, 0.86)), "ribbon_5": lambda: ribbon((0.9, 0.45, 0.6)), "ribbon_6": lambda: ribbon((0.1, 0.5, 0.15)),
+    "cup": cup, "cup_grand": lambda: cup(True),
+}
+
+# ---------------------------------------------------------------- photograph
+def clear():
+    bpy.ops.object.select_all(action="SELECT")
+    bpy.ops.object.delete()
+
+FRONT = {"tack_bridle_english", "tack_bridle_western", "tack_halter", "tack_martingale", "ribbon_1", "ribbon_2", "ribbon_3", "ribbon_4", "ribbon_5", "ribbon_6"}
+SIDE = {"tack_saddle_english", "tack_saddle_western", "set_jump", "set_barrel", "set_dressage", "set_race", "set_champion"}
+
+def shoot(name):
+    objs = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    bpy.context.view_layer.update()
+    pts = [o.matrix_world @ Vector(c) for o in objs for c in o.bound_box]
+    lo = Vector((min(p[i] for p in pts) for i in range(3))); hi = Vector((max(p[i] for p in pts) for i in range(3)))
+    mid = (lo + hi) / 2
+    d = Vector((0.12, -1.0, 0.1) if name in FRONT else (0.4, -1.0, 0.3) if name in SIDE else (0.55, -1.0, 0.5)).normalized()
+    cam_data = bpy.data.cameras.new("c"); cam_data.type = "ORTHO"
+    cam = bpy.data.objects.new("c", cam_data); bpy.context.scene.collection.objects.link(cam)
+    cam.location = mid + d * 6
+    cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
+    right = Vector((1, 0, 0)); right.rotate(cam.rotation_euler); up = Vector((0, 1, 0)); up.rotate(cam.rotation_euler)
+    ext = max(max(abs((p - mid).dot(right)) for p in pts), max(abs((p - mid).dot(up)) for p in pts))
+    cam_data.ortho_scale = ext * 2 * 1.12
+    bpy.context.scene.camera = cam
+    for (loc, e, col) in [((3, -4, 6), 2.6, (1, 0.96, 0.9)), ((-5, -2, 2), 0.7, (0.8, 0.88, 1))]:
+        ld = bpy.data.lights.new("l", "SUN"); ld.energy = e; ld.color = col; ld.angle = R(12)
+        lo_ = bpy.data.objects.new("l", ld); bpy.context.scene.collection.objects.link(lo_)
+        lo_.rotation_euler = (-(Vector(loc)).normalized()).to_track_quat("-Z", "Y").to_euler()
+    bpy.context.scene.render.filepath = os.path.join(OUT, name + ".png")
+    bpy.ops.render.render(write_still=True)
+
+sc = bpy.context.scene
+sc.render.engine = "CYCLES"
+sc.cycles.samples = 48
+sc.cycles.use_denoising = False
+sc.render.resolution_x = sc.render.resolution_y = 256
+sc.render.film_transparent = True
+sc.render.image_settings.file_format = "PNG"
+sc.render.image_settings.color_mode = "RGBA"
+sc.view_settings.view_transform = "Filmic"
+sc.view_settings.look = "Medium High Contrast"
+w = bpy.data.worlds.new("w"); w.use_nodes = True
+w.node_tree.nodes["Background"].inputs[0].default_value = (0.75, 0.8, 0.9, 1)
+w.node_tree.nodes["Background"].inputs[1].default_value = 0.55
+sc.world = w
+
+done = []
+for name, make in THINGS.items():
+    if ONLY and name not in ONLY: continue
+    clear()
+    for blk in (bpy.data.lights, bpy.data.cameras):
+        for x in list(blk): blk.remove(x)
+    make()
+    shoot(name)
+    done.append(name)
+print("icons:", len(done))
+
+if SHEET:
+    from PIL import Image
+    names = sorted(os.listdir(OUT)); names = [n for n in names if n.endswith(".png")]
+    cols = 10; rows = (len(names) + cols - 1) // cols
+    sheet = Image.new("RGB", (cols * 132, rows * 132), (38, 40, 38))
+    for i, n in enumerate(names):
+        im = Image.open(os.path.join(OUT, n)).convert("RGBA").resize((128, 128))
+        sheet.paste(im, ((i % cols) * 132 + 2, (i // cols) * 132 + 2), im)
+    sheet.save(SHEET)

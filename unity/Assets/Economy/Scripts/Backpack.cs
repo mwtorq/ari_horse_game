@@ -33,6 +33,7 @@ namespace Economy
             p.gameObject.AddComponent<RosaPen>();
             p.gameObject.AddComponent<Kit>();
             p.gameObject.AddComponent<Store>();
+            p.gameObject.AddComponent<StudBarn>();
         }
 
         public static Backpack Instance { get; private set; }
@@ -43,6 +44,8 @@ namespace Economy
         float horseAt;
         bool open;
         Vector2 scroll;
+        bool ribbons;
+        int ribbonPage;
         string said = "";
         float saidUntil, lookAt, nearAt;
         string buyer;                     // the shop at whose door the player stands, if its owner buys anything
@@ -158,6 +161,46 @@ namespace Economy
             title.fontSize = u;
             Ranch.RanchHud.Label(new Rect(p.x, y, p.width, u * 1.4f), sub, title);
             y += u * 1.6f;
+            // Level and XP (B428): XP so far in this level, what the next level needs, and a bar.
+            {
+                int level = RanchWallet.Level, xp = RanchWallet.Xp;
+                bool top = level >= RanchWallet.MaxLevel;
+                int from = RanchWallet.XpFor(level), to = top ? from : RanchWallet.XpFor(level + 1);
+                string line = top ? $"Level {level} (the highest)     {xp} XP in all" : $"Level {level}     {xp - from} of {to - from} XP to level {level + 1}     {xp} XP in all";
+                Ranch.RanchHud.Label(new Rect(p.x, y, p.width, u * 1.4f), line, title);
+                y += u * 1.5f;
+                var bar = new Rect(p.x + p.width * 0.2f, y, p.width * 0.6f, u * 0.5f);
+                GUI.color = new Color(1f, 1f, 1f, 0.22f);
+                GUI.DrawTexture(bar, Texture2D.whiteTexture);
+                GUI.color = new Color(0.96f, 0.78f, 0.25f);
+                GUI.DrawTexture(new Rect(bar.x, bar.y, bar.width * (top ? 1f : Mathf.Clamp01((xp - from) / (float)Mathf.Max(1, to - from))), bar.height), Texture2D.whiteTexture);
+                GUI.color = Color.white;
+                y += u * 0.9f;
+            }
+            // Ribbons and cups (B427): a button on the bag, and a page of picture cards.
+            {
+                int won = Ribbons.All().Count;
+                var rb = new Rect(p.xMax - pad - u * 9f, p.y + pad, u * 9f, u * 2.1f);
+                if (Ranch.RanchHud.Button(rb, ribbons ? "Back to bag" : $"Ribbons ({won})", button)) { ribbons = !ribbons; ribbonPage = 0; }
+            }
+            if (ribbons)
+            {
+                var wins = Ribbons.All();
+                Cards.Layout(false, out int rcols, out int rrows);
+                int rper = rcols * rrows;
+                var rarea = new Rect(p.x + pad, y, p.width - pad * 2f, p.yMax - y - u * 6.2f);
+                if (wins.Count == 0)
+                    Ranch.RanchHud.Label(new Rect(rarea.x, rarea.y, rarea.width, u * 3f), "No ribbons yet. Place 1st, 2nd or 3rd at a show or a town championship and it is kept here.", title);
+                Cards.Pager(new Rect(rarea.x, rarea.yMax + u * 0.3f, rarea.width, u * 2f), ref ribbonPage, wins.Count, rper, u);
+                for (int i = ribbonPage * rper; i < wins.Count && i < (ribbonPage + 1) * rper; i++)
+                {
+                    var w = wins[i];
+                    Cards.Draw(Cards.Cell(rarea, i - ribbonPage * rper, rcols, rrows), Ribbons.Icon(w.Icon), $"{w.Place}  {w.what}",
+                        $"{w.When}\n{(w.horse.Length > 0 ? w.horse + ", " : "")}{w.result}", null, false, u);
+                }
+                if (Ranch.RanchHud.Button(new Rect(p.x + p.width * 0.35f, p.yMax - u * 3f, p.width * 0.3f, u * 2.4f), "Close", button)) { open = false; ribbons = false; }
+                return;
+            }
             if (buyer != null)
             {
                 Ranch.RanchHud.Label(new Rect(p.x, y, p.width, u * 1.4f), $"{Owner(buyer)} buys: {BuyList(buyer)}", title);

@@ -80,6 +80,7 @@ namespace Ranch
             if (rounds > 0) { coins = RanchChampionship.RepeatPay(coins, rounds); gems = 0; }
             string pay = score > 0 ? RanchWallet.Earn(coins, score / 2) : "";
             if (gems > 0) pay += (pay.Length > 0 ? "  " : "") + RanchWallet.EarnGems(gems);
+            if (place < 3) Economy.Ribbons.Record("Show jumping", place, $"{score} points, {clean} clean, {rails} rails down");   // B427
             string champ = RanchChampionship.Report("jump", score);
             if (champ.Length > 0) pay += (pay.Length > 0 ? "\n" : "") + champ;
             RanchStore.Flush();

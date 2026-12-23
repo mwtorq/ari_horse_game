@@ -1,0 +1,502 @@
+{
+ "materials": [
+  {
+   "name": "barn_white",
+   "base": "Ranch/Art/Textures/planks_white_diff.jpg",
+   "normal": "Ranch/Art/Textures/planks_white_nor.jpg",
+   "color": [
+    0.95,
+    0.94,
+    0.9
+   ],
+   "smoothness": 0.08,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "barn_trim",
+   "base": "Ranch/Art/Textures/paint_white_diff.jpg",
+   "normal": "",
+   "color": [
+    0.93,
+    0.92,
+    0.88
+   ],
+   "smoothness": 0.12,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "barn_roof_green",
+   "base": "Ranch/Art/Textures/corrugated_iron_diff.jpg",
+   "normal": "Ranch/Art/Textures/corrugated_iron_nor.jpg",
+   "color": [
+    0.36,
+    0.52,
+    0.42
+   ],
+   "smoothness": 0.28,
+   "metallic": 0.35,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "barn_base_concrete",
+   "base": "Ranch/Art/Textures/wash_concrete_diff.jpg",
+   "normal": "Ranch/Art/Textures/wash_concrete_nor.jpg",
+   "color": [
+    0.8,
+    0.8,
+    0.78
+   ],
+   "smoothness": 0.1,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "barn_walk",
+   "base": "Ranch/Art/Textures/wash_concrete_diff.jpg",
+   "normal": "Ranch/Art/Textures/wash_concrete_nor.jpg",
+   "color": [
+    0.72,
+    0.7,
+    0.66
+   ],
+   "smoothness": 0.1,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "barn_bedding",
+   "base": "Ranch/Art/Textures/hay_diff.jpg",
+   "normal": "",
+   "color": [
+    0.82,
+    0.76,
+    0.6
+   ],
+   "smoothness": 0.03,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "barn_hay",
+   "base": "Ranch/Art/Textures/hay_diff.jpg",
+   "normal": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.03,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "barn_glass",
+   "base": "",
+   "normal": "",
+   "color": [
+    0.16,
+    0.2,
+    0.24
+   ],
+   "smoothness": 0.85,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "barn_timber",
+   "base": "Ranch/Art/Textures/planks_weathered_diff.jpg",
+   "normal": "Ranch/Art/Textures/planks_weathered_nor.jpg",
+   "color": [
+    0.74,
+    0.56,
+    0.42
+   ],
+   "smoothness": 0.08,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "barn_timber_dark",
+   "base": "Ranch/Art/Textures/planks_weathered_diff.jpg",
+   "normal": "Ranch/Art/Textures/planks_weathered_nor.jpg",
+   "color": [
+    0.4,
+    0.3,
+    0.24
+   ],
+   "smoothness": 0.08,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "barn_stone",
+   "base": "World/Art/Textures/Town/town_stone_diff.jpg",
+   "normal": "World/Art/Textures/Town/town_stone_nor.jpg",
+   "color": [
+    0.9,
+    0.88,
+    0.84
+   ],
+   "smoothness": 0.08,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "barn_roof_clay",
+   "base": "World/Art/Textures/Town/town_roof_clay_diff.jpg",
+   "normal": "World/Art/Textures/Town/town_roof_clay_nor.jpg",
+   "color": [
+    0.86,
+    0.74,
+    0.68
+   ],
+   "smoothness": 0.1,
+   "metallic": 0.0,
+   "cull": "off",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "barn_sign_rosa",
+   "base": "Economy/Art/Textures/barn_sign_rosa_diff.jpg",
+   "normal": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.1,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  },
+  {
+   "name": "barn_sign_juan",
+   "base": "Economy/Art/Textures/barn_sign_juan_diff.jpg",
+   "normal": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.1,
+   "metallic": 0.0,
+   "cull": "back",
+   "alphaClip": 0.0,
+   "emission": 0.0
+  }
+ ],
+ "barns": [
+  {
+   "model": "SaleBarnRosa",
+   "width": 16.0,
+   "depth": 7.6,
+   "slots": [
+    {
+     "x": 6.4,
+     "z": -0.25
+    },
+    {
+     "x": 3.2,
+     "z": -0.25
+    },
+    {
+     "x": -0.0,
+     "z": -0.25
+    },
+    {
+     "x": -3.2,
+     "z": -0.25
+    },
+    {
+     "x": -6.4,
+     "z": -0.25
+    }
+   ],
+   "boxes": [
+    {
+     "c": [
+      7.93,
+      1.5,
+      -1.15
+     ],
+     "s": [
+      0.14,
+      3.0,
+      5.3
+     ]
+    },
+    {
+     "c": [
+      -7.93,
+      1.5,
+      -1.15
+     ],
+     "s": [
+      0.14,
+      3.0,
+      5.3
+     ]
+    },
+    {
+     "c": [
+      0,
+      1.5,
+      -3.73
+     ],
+     "s": [
+      16.0,
+      3.0,
+      0.14
+     ]
+    },
+    {
+     "c": [
+      4.8,
+      1.2,
+      -1.15
+     ],
+     "s": [
+      0.12,
+      2.4,
+      5.3
+     ]
+    },
+    {
+     "c": [
+      1.6,
+      1.2,
+      -1.15
+     ],
+     "s": [
+      0.12,
+      2.4,
+      5.3
+     ]
+    },
+    {
+     "c": [
+      -1.6,
+      1.2,
+      -1.15
+     ],
+     "s": [
+      0.12,
+      2.4,
+      5.3
+     ]
+    },
+    {
+     "c": [
+      -4.8,
+      1.2,
+      -1.15
+     ],
+     "s": [
+      0.12,
+      2.4,
+      5.3
+     ]
+    },
+    {
+     "c": [
+      6.4,
+      0.65,
+      1.5
+     ],
+     "s": [
+      3.2,
+      1.3,
+      0.14
+     ]
+    },
+    {
+     "c": [
+      3.2,
+      0.65,
+      1.5
+     ],
+     "s": [
+      3.2,
+      1.3,
+      0.14
+     ]
+    },
+    {
+     "c": [
+      -0.0,
+      0.65,
+      1.5
+     ],
+     "s": [
+      3.2,
+      1.3,
+      0.14
+     ]
+    },
+    {
+     "c": [
+      -3.2,
+      0.65,
+      1.5
+     ],
+     "s": [
+      3.2,
+      1.3,
+      0.14
+     ]
+    },
+    {
+     "c": [
+      -6.4,
+      0.65,
+      1.5
+     ],
+     "s": [
+      3.2,
+      1.3,
+      0.14
+     ]
+    }
+   ]
+  },
+  {
+   "model": "StudBarnJuan",
+   "width": 12.0,
+   "depth": 7.6,
+   "slots": [
+    {
+     "x": 4.05,
+     "z": -0.25
+    },
+    {
+     "x": -4.05,
+     "z": -0.25
+    }
+   ],
+   "boxes": [
+    {
+     "c": [
+      5.93,
+      1.5,
+      -1.15
+     ],
+     "s": [
+      0.14,
+      3.0,
+      5.3
+     ]
+    },
+    {
+     "c": [
+      -5.93,
+      1.5,
+      -1.15
+     ],
+     "s": [
+      0.14,
+      3.0,
+      5.3
+     ]
+    },
+    {
+     "c": [
+      0,
+      1.5,
+      -3.73
+     ],
+     "s": [
+      12.0,
+      3.0,
+      0.14
+     ]
+    },
+    {
+     "c": [
+      2.1,
+      1.2,
+      -1.15
+     ],
+     "s": [
+      0.12,
+      2.4,
+      5.3
+     ]
+    },
+    {
+     "c": [
+      -2.1,
+      1.2,
+      -1.15
+     ],
+     "s": [
+      0.12,
+      2.4,
+      5.3
+     ]
+    },
+    {
+     "c": [
+      4.05,
+      0.65,
+      1.5
+     ],
+     "s": [
+      3.9,
+      1.3,
+      0.14
+     ]
+    },
+    {
+     "c": [
+      -0.0,
+      1.5,
+      1.5
+     ],
+     "s": [
+      4.2,
+      3.0,
+      0.14
+     ]
+    },
+    {
+     "c": [
+      -4.05,
+      0.65,
+      1.5
+     ],
+     "s": [
+      3.9,
+      1.3,
+      0.14
+     ]
+    }
+   ]
+  }
+ ]
+}

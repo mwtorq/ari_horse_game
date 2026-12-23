@@ -26,6 +26,9 @@ namespace Backlog
         const string CountKey = "foal_count", DueKey = "breed_due_", SireKey = "breed_sire_";
 
         public static Breeding Instance { get; private set; }
+        public static bool IsOpen => Instance != null && Instance.open;
+        /// <summary>Juan's studs of this period, for the horses standing in his barn (Economy.StudBarn, B425).</summary>
+        public List<Sire> JuanStuds() => Studs();
 
         /// <summary>A sire: one of your stallions (horse set) or one of Juan's studs (horse null).</summary>
         public class Sire { public RanchHorse horse; public string breed, name; public float speed, jumping, turn = 0.5f, obedience = 0.5f, calm = 0.5f; public int coat = -1, fee, level = 1; }
@@ -42,6 +45,8 @@ namespace Backlog
         static Transform foalRoot;
         readonly List<Sire> studs = new List<Sire>();
         int studPeriod = -1, waitDay;
+        int marePage, sirePage;
+        bool ownSires;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Boot()
@@ -457,51 +462,67 @@ namespace Backlog
 
             if (ownedCache == null || Time.unscaledTime > ownedAt) { ownedCache = Owned(); ownedAt = Time.unscaledTime + 0.5f; }
             var mares = ownedCache.FindAll(h => h != null && HorseSex.Female(h));
+            // Picture cards instead of rows of words (B425, B426): first your mares, then the sires, in two
+            // groups: Juan's studs and your own stallions.
+            Economy.Cards.Layout(true, out int cols, out int rows);
+            int per = cols * rows;
+            label.alignment = TextAnchor.MiddleCenter;
             if (mare == null)
             {
-                label.alignment = TextAnchor.MiddleCenter;
                 Ranch.RanchHud.Label(new Rect(p.x + pad, y, p.width - pad * 2f, u * 2.4f),
                     RanchWallet.Level < MinLevel ? $"Juan breeds for riders of level {MinLevel} and up." :
                     mares.Count == 0 ? "You need a grown mare at your ranch to breed. Rosa sells them." :
-                    $"Pick a mare. Her foal is born in your barn {FoalDays} days later.", label);
-                label.alignment = TextAnchor.MiddleLeft;
+                    $"Pick one of your mares. Her foal is born in your barn {FoalDays} days later.", label);
                 y += u * 2.6f;
-                float row = Mathf.Min(u * 2.8f, (p.yMax - y - u * 6f) / Mathf.Max(1, mares.Count));
-                foreach (var m in mares)
+                var area = new Rect(p.x + pad, y, p.width - pad * 2f, p.yMax - y - u * 8.6f);
+                Economy.Cards.Pager(new Rect(area.x, area.yMax + u * 0.3f, area.width, u * 2f), ref marePage, mares.Count, per, u);
+                for (int i = marePage * per; i < mares.Count && i < (marePage + 1) * per; i++)
                 {
+                    var m = mares[i];
                     string note = Note(m);
-                    Ranch.RanchHud.Label(new Rect(p.x + pad, y, p.width * 0.66f, row), $"{Name(m)}, {BreedLabel(m)}: {Bars(m)}" + (note != null ? $"  ({note})" : ""), label);
-                    GUI.enabled = !InFoal(m) && RanchWallet.Level >= MinLevel;
-                    if (Ranch.RanchHud.Button(new Rect(p.xMax - pad - p.width * 0.26f, y + row * 0.12f, p.width * 0.26f, row * 0.76f), InFoal(m) ? "In foal" : "Choose", button)) { mare = m; said = ""; }
-                    GUI.enabled = true;
-                    y += row;
+                    bool can = !InFoal(m) && RanchWallet.Level >= MinLevel;
+                    if (Economy.Cards.Draw(Economy.Cards.Cell(area, i - marePage * per, cols, rows), Economy.Portraits.For(m), Name(m),
+                        $"{BreedLabel(m)} mare\n{Bars(m)}" + (note != null ? $"\n({note})" : ""), InFoal(m) ? "In foal" : "Choose", can, u)) { mare = m; said = ""; sirePage = 0; }
                 }
             }
             else
             {
-                label.alignment = TextAnchor.MiddleCenter;
-                Ranch.RanchHud.Label(new Rect(p.x + pad, y, p.width - pad * 2f, u * 2.4f), $"{Name(mare)} ({BreedLabel(mare)}, {Bars(mare)}). Pick the sire:", label);
-                label.alignment = TextAnchor.MiddleLeft;
-                y += u * 2.6f;
-                var sires = Sires();
-                float row = Mathf.Min(u * 3f, (p.yMax - y - u * 6f) / Mathf.Max(1, sires.Count));
-                if (sires.Count == 0) Ranch.RanchHud.Label(new Rect(p.x + pad, y, p.width - pad * 2f, row), "No stallions to choose from today.", label);
-                foreach (var s in sires)
+                Ranch.RanchHud.Label(new Rect(p.x + pad, y, p.width - pad * 2f, u * 1.6f), $"Mare: {Name(mare)} ({BreedLabel(mare)}). Pick the sire:", label);
+                y += u * 1.8f;
+                var all = Sires();
+                var his = all.FindAll(s => s.horse == null);
+                var yours = all.FindAll(s => s.horse != null);
+                // The two ways to breed, side by side.
+                float tw = (p.width - pad * 2f) * 0.38f, tx = p.x + (p.width - tw * 2f - pad) / 2f;
+                var wasColor = GUI.backgroundColor;
+                GUI.backgroundColor = ownSires ? wasColor : new Color(0.55f, 0.9f, 0.55f);
+                if (Ranch.RanchHud.Button(new Rect(tx, y, tw, u * 2.1f), $"Juan's studs ({his.Count})", button)) { ownSires = false; sirePage = 0; }
+                GUI.backgroundColor = ownSires ? new Color(0.55f, 0.9f, 0.55f) : wasColor;
+                if (Ranch.RanchHud.Button(new Rect(tx + tw + pad, y, tw, u * 2.1f), $"Your stallions ({yours.Count})", button)) { ownSires = true; sirePage = 0; }
+                GUI.backgroundColor = wasColor;
+                y += u * 2.5f;
+                var sires = ownSires ? yours : his;
+                var area = new Rect(p.x + pad, y, p.width - pad * 2f, p.yMax - y - u * 8.6f);
+                if (sires.Count == 0)
+                    Ranch.RanchHud.Label(new Rect(area.x, area.y, area.width, u * 3f),
+                        ownSires ? "You have no grown stallion at your ranch yet. Rosa sells them, or breed to one of Juan's studs." : "Juan has no studs to offer today.", label);
+                Economy.Cards.Pager(new Rect(area.x, area.yMax + u * 0.3f, area.width, u * 2f), ref sirePage, sires.Count, per, u);
+                for (int i = sirePage * per; i < sires.Count && i < (sirePage + 1) * per; i++)
                 {
-                    string who = s.horse != null ? $"{s.name} (yours), {s.breed ?? BreedLabel(s.horse)}" : $"{s.name}, Juan's {s.breed} stud";
-                    Ranch.RanchHud.Label(new Rect(p.x + pad, y, p.width * 0.66f, row), $"{who}: {Bars(s.speed, s.jumping, s.turn, s.obedience, s.calm)}", label);
+                    var s = sires[i];
                     bool can = RanchWallet.Level >= s.level;
                     int fee = Fee(mare, s);
-                    GUI.enabled = can && RanchWallet.Coins >= fee;
-                    if (Ranch.RanchHud.Button(new Rect(p.xMax - pad - p.width * 0.26f, y + row * 0.12f, p.width * 0.26f, row * 0.76f), can ? $"Breed  {fee}" : $"Level {s.level}", button))
+                    var pic = s.horse != null ? Economy.Portraits.For(s.horse) : Economy.Portraits.For(s.breed, s.coat);
+                    string who = s.horse != null ? $"{s.breed ?? BreedLabel(s.horse)} stallion, yours" : $"Juan's {s.breed} stud";
+                    if (Economy.Cards.Draw(Economy.Cards.Cell(area, i - sirePage * per, cols, rows), pic, s.name,
+                        $"{who}\n{Bars(s.speed, s.jumping, s.turn, s.obedience, s.calm)}", can ? $"Breed  {fee} coins" : $"Level {s.level}", can && RanchWallet.Coins >= fee, u))
                     {
                         Say(Breed(mare, s));
                         mare = null;
                     }
-                    GUI.enabled = true;
-                    y += row;
                 }
             }
+            label.alignment = TextAnchor.MiddleLeft;
             if (Time.time < saidUntil) Ranch.RanchHud.Label(new Rect(p.x + pad, p.yMax - u * 5.8f, p.width - pad * 2f, u * 2.6f), said, title);
             if (mare != null && Ranch.RanchHud.Button(new Rect(p.x + p.width * 0.18f, p.yMax - u * 3f, p.width * 0.28f, u * 2.4f), "Back", button)) mare = null;
             if (Ranch.RanchHud.Button(new Rect(p.x + p.width * (mare != null ? 0.54f : 0.35f), p.yMax - u * 3f, p.width * 0.28f, u * 2.4f), "Close", button)) open = false;
