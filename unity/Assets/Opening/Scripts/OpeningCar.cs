@@ -100,6 +100,17 @@ namespace Opening
 
         void Update() { StepDust(Time.deltaTime); }
 
+        /// <summary>CI log: how the dust stands (material, live puffs, the first live puff's place and size).</summary>
+        public string DustInfo()
+        {
+            if (dustMat == null) return "no dust material";
+            if (puff == null) return "no puffs made";
+            int live = 0; string first = "";
+            for (int i = 0; i < DustMax; i++)
+                if (puff[i].gameObject.activeSelf) { if (live == 0) first = $" first at {puff[i].position} scale {puff[i].localScale.x:0.00} age {age[i]:0.00}"; live++; }
+            return $"{live} live puffs, layer {puff[0].gameObject.layer}, shader {dustMat.shader.name}{first}";
+        }
+
         public void ClearDust()
         {
             if (puff == null) return;
