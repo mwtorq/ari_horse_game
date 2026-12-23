@@ -117,6 +117,8 @@ Shader "Style/Leaf"
                 Light sun = GetMainLight(shadowCoord, i.positionWS, half4(1, 1, 1, 1));
                 half ndl = dot(N, sun.direction);
                 half wrap = saturate((ndl + _Wrap) / (1.0h + _Wrap));
+                // two clear tones across the crown (a lit side and a shaded side) with a soft step between them
+                wrap = lerp(wrap, smoothstep(0.32h, 0.56h, wrap), 0.6h);
                 half shade = lerp(1.0h, sun.shadowAttenuation, _ShadowSoft * (1.0h - _Flat));
 
                 half up = saturate(N.y * 0.5h + 0.5h);

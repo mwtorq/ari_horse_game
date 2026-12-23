@@ -102,11 +102,15 @@ Shader "Style/Water"
                 half3 refl = GlossyEnvironmentReflection(normalize(R), 0.08h, 1.0h);
                 half3 ambient = SampleSH(float3(0, 1, 0));
                 half3 lightIn = ambient + sun.color * saturate(sun.direction.y) * 0.6h;
-                half3 body = lerp(_Shallow.rgb, _Deep.rgb, saturate(depth / 16.0)) * lightIn;
+                // Painted water (B449): the color steps from shallow to deep in three soft-edged bands, as in the
+                // reference games, instead of fading evenly.
+                half d01 = saturate(depth / 16.0);
+                half stepped = (smoothstep(0.10h, 0.16h, d01) + smoothstep(0.40h, 0.48h, d01) + smoothstep(0.78h, 0.86h, d01)) / 3.0h;
+                half3 body = lerp(_Shallow.rgb, _Deep.rgb, lerp(d01, stepped, 0.7h)) * lightIn;
                 half3 H = normalize(sun.direction + V);
                 half3 glint = sun.color * pow(saturate(dot(N, H)), 350.0h) * _Glint;
 
-                half3 col = lerp(body, refl, fres) + glint;
+                half3 col = lerp(body, refl, fres * 0.4h) + glint;     // mostly its own flat color, only a little mirror
                 // clear shallows: the sand shows through as a pale aqua band
                 half shore = 1.0h - saturate(depth / 1.2);
                 col = lerp(col, half3(0.72h, 0.95h, 0.90h) * lightIn, shore * 0.45h);
