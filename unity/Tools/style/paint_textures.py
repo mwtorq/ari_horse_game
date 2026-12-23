@@ -176,8 +176,10 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
     name = os.path.basename(path)
     ground = name.startswith(("terrain_", "world_"))
     # Ground is painted in broad dabs; walls, roofs and planks in finer ones so boards and bricks stay readable.
-    rgb = painted(painted(rgb, 14 if ground or "bark" in name else 8, 0.0), 5 if ground else 3, 0.0)
-    rgb = Image.blend(rgb, load(path)[0], 0.16 if ground else 0.22)
+    masonry = any(k in name for k in ("brick", "cobble", "stone"))
+    # bricks, cobbles and stone in bigger, flatter dabs, so each brick and stone reads as one painted shape
+    rgb = painted(painted(rgb, 14 if ground or "bark" in name else 11 if masonry else 8, 0.0), 5 if ground or masonry else 3, 0.0)
+    rgb = Image.blend(rgb, load(path)[0], 0.16 if ground else 0.12 if masonry else 0.22)
     if "worn" in name or "rust" in name or "bark" in name:
         # Weathered surfaces: take out most of the big dark stains, so the wall reads as painted boards with a
         # little wear instead of a grimy photo.
@@ -220,6 +222,8 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
         target = np.array([100, 76, 56], np.float32) / 255.0      # trunks a warm mid brown, not gray-olive
     if "barn_red" in name:
         target = np.array([138, 50, 42], np.float32) / 255.0      # a clean, bright barn red, as the drawn games paint barns
+    if "cobble" in name:
+        target = target * 0.88                                     # the square's cobbles a little less glaring
     if "rock" in name:
         target = np.array([168, 148, 150], np.float32) / 255.0    # soft pink-beige stone
     return finish(a, target, alpha, os.path.join(out_dir, name))
