@@ -20,7 +20,7 @@ MAT = "pg_goods"
 STATS = {}
 # Triangle budget (iPad 9th gen, 3 GB, B233): Poly Haven goods get this share of their listed budget, turned shapes
 # drawn here this share of their sides, so a shop's goods stay near 20-30k triangles.
-TRI_SCALE, SIDE_SCALE = 0.35, 0.5
+TRI_SCALE, SIDE_SCALE = 0.2, 0.42
 
 # key: (Poly Haven id, triangle budget, metal, smoothness)
 ASSETS = {
