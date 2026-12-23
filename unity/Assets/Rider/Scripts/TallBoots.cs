@@ -75,7 +75,7 @@ namespace Rider
         }
 
         /// <summary>The breeches with every point below the top of the boot shaft pulled inside the shaft's inner
-        /// wall (4 mm in), faded over 2.5 cm above the top. Needs readable meshes (the editor).</summary>
+        /// wall (1 cm in), easing in over the top 1.5 cm. Needs readable meshes (the editor).</summary>
         public static Mesh Tuck(SkinnedMeshRenderer pants, Mesh source, SkinnedMeshRenderer shaft, string name)
         {
             if (source == null || shaft == null || shaft.sharedMesh == null) return null;
@@ -119,26 +119,40 @@ namespace Rider
                 int t = Turn(d, Turns);
                 radius[l, s, t] = Mathf.Min(radius[l, s, t], d.magnitude);
             }
+            var has = new bool[2, Slices];
             for (int l = 0; l < 2; l++)       // fill directions no shaft point fell in
                 for (int s = 0; s < Slices; s++)
                 {
                     float m = 9f;
                     for (int t = 0; t < Turns; t++) m = Mathf.Min(m, radius[l, s, t]);
+                    if (m > 1f) continue;
+                    has[l, s] = true;
                     for (int t = 0; t < Turns; t++) if (radius[l, s, t] > 1f) radius[l, s, t] = m;
+                }
+            for (int l = 0; l < 2; l++)       // and heights between the shaft's rings: from the nearest ring
+                for (int s = 0; s < Slices; s++)
+                {
+                    if (has[l, s]) continue;
+                    int near = -1;
+                    for (int s2 = 0; s2 < Slices; s2++)
+                        if (has[l, s2] && (near < 0 || Mathf.Abs(s2 - s) < Mathf.Abs(near - s))) near = s2;
+                    if (near < 0) continue;
+                    cs[l, s] = cs[l, near];
+                    for (int t = 0; t < Turns; t++) radius[l, s, t] = radius[l, near, t];
                 }
             var toPants = toRoot.inverse;
             var v = source.vertices;
-            const float Fade = 0.025f, Gap = 0.004f;
+            const float Fade = 0.015f, Gap = 0.01f;
             int moved = 0;
             for (int i = 0; i < v.Length; i++)
             {
                 Vector3 p = toRoot.MultiplyPoint3x4(v[i]);
-                if (p[up] > top + Fade) continue;
+                if (p[up] > top) continue;
                 int l = p[side] < mid[side] ? 0 : 1, s = Mathf.Clamp((int)((p[up] - bottom) / step), 0, Slices - 1);
                 var d = new Vector2(p[side], p[depth]) - cs[l, s];
                 float r = d.magnitude, R = radius[l, s, Turn(d, Turns)] - Gap;
                 if (R > 1f || R <= 0.005f || r <= R) continue;
-                float w = Mathf.Clamp01((top + Fade - p[up]) / Fade);
+                float w = Mathf.Clamp01((top - p[up]) / Fade);
                 w = w * w * (3f - 2f * w);
                 var q = cs[l, s] + d * Mathf.Lerp(1f, R / r, w);
                 p[side] = q.x; p[depth] = q.y;
