@@ -58,11 +58,8 @@ namespace Ranch
             bridle = FindBridle();
             var smr = bridle as SkinnedMeshRenderer;
             if (smr == null) return;
-            Vector3[] world = SkinnedPoints(smr);
-            var mesh = smr.sharedMesh;
-            var bones = smr.bones;
-            if (world == null || world.Length == 0) return;
-            var weights = mesh.boneWeights;
+            Vector3[] world = DrawnPoints(smr, horse.name);
+            if (world == null || world.Length == 0) { Debug.Log($"[Ranch] reins on {horse.name}: bridle {bridle.name} not found where drawn"); return; }
             Transform h = horse.transform;
             float front = float.MinValue;
             var local = new Vector3[world.Length];
@@ -80,14 +77,29 @@ namespace Ranch
                 if (p.x < 0f) { if (li < 0 || p.y < local[li].y) li = i; }
                 else if (ri < 0 || p.y < local[ri].y) ri = i;
             }
-            if (li < 0 || ri < 0) return;
-            bitBoneL = bones[weights[li].boneIndex0];
-            bitBoneR = bones[weights[ri].boneIndex0];
+            if (li < 0 || ri < 0) { Debug.Log($"[Ranch] reins on {horse.name}: no bit rings on {bridle.name}"); return; }
+            // Held by the head bone nearest each ring (the build's meshes can't be read for their skin weights).
+            bitBoneL = HeadBone(smr.bones, world[li]);
+            bitBoneR = HeadBone(smr.bones, world[ri]);
             if (bitBoneL == null || bitBoneR == null) { bitBoneL = bitBoneR = null; return; }
             bitLocalL = bitBoneL.InverseTransformPoint(world[li]);
             bitLocalR = bitBoneR.InverseTransformPoint(world[ri]);
             reinLength = 0f;
             Debug.Log($"[Ranch] reins on {horse.name}: bridle {bridle.name}, bit rings {local[li]} and {local[ri]} (horse space)");
+        }
+
+        static Transform HeadBone(Transform[] bones, Vector3 at)
+        {
+            Transform best = null, any = null;
+            float bd = float.MaxValue, ad = float.MaxValue;
+            foreach (var t in bones)
+            {
+                if (t == null) continue;
+                float d = (t.position - at).sqrMagnitude;
+                if (d < ad) { ad = d; any = t; }
+                if (t.name.IndexOf("head", System.StringComparison.OrdinalIgnoreCase) >= 0 && d < bd) { bd = d; best = t; }
+            }
+            return best != null ? best : any;
         }
 
         LineRenderer MakeRein(string n)
