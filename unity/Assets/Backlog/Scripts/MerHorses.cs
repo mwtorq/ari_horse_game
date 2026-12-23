@@ -247,9 +247,10 @@ namespace Backlog
             // down, so following them left the fluke dangling flat against the hocks: user, Dec 23.)
             Vector3 along = (-fwd * 0.95f - up * 0.28f).normalized;
             if (hair >= 0 && !Application.isPlaying) Debug.Log("[Backlog] mer fluke carried back, tail bones hang " + Vector3.Angle(((Vector3)BindWorld(hair).GetColumn(3) - dockP), -up).ToString("0") + " deg from down");
-            // The fluke spreads in the horse's own up-and-down plane, so it shows broadside from either side.
+            // Laid flat like a whale's (Dec 23): the blades spread to the horse's left and right, so the fluke reads
+            // wide from behind and above; the tips curl up.
             var fluke = Part("MerFluke", FlukeMesh(0.78f * k, 0.98f * k), Mat(baseMat, FinTexture(), fin, 0.55f));
-            Fix(fluke, bones[dock], dockW, Matrix4x4.TRS(dockP, Quaternion.LookRotation(along, h.transform.right), Vector3.one));
+            Fix(fluke, bones[dock], dockW, Matrix4x4.TRS(dockP, Quaternion.LookRotation(along, Vector3.Cross(along, h.transform.right).normalized), Vector3.one));
         }
 
         /// <summary>A longer, flowing sea mane than the Arabian it is copied from (Dec 23). Before the copy wakes up,
@@ -318,7 +319,7 @@ namespace Backlog
         static Texture2D FinTexture()
         {
             if (finTex != null) return finTex;
-            const int W = 64, H = 128;
+            const int W = 128, H = 256;
             finTex = new Texture2D(W, H, TextureFormat.RGBA32, true) { name = "mer_fin", wrapMode = TextureWrapMode.Clamp };
             var px = new Color32[W * H];
             for (int y = 0; y < H; y++)
@@ -326,9 +327,15 @@ namespace Backlog
                 {
                     float u = x / (W - 1f) * 2f - 1f, v = y / (H - 1f);
                     float ray = Mathf.Abs(Mathf.Sin((u * (0.35f + v * 1.4f)) * 18f));
-                    // Fine scales across the fin, so it shimmers under the sea lamps (Dec 23).
-                    float scale = 0.06f * Mathf.Abs(Mathf.Sin(x * 1.9f + (y % 6 < 3 ? 0f : 1.6f))) * Mathf.Abs(Mathf.Sin(y * 1.05f));
-                    float shade = 0.80f + 0.18f * Mathf.Pow(ray, 6f) - 0.22f * v * v + scale;
+                    // Overlapping fish scales on the stalk, fading into fin rays toward the blade tips (Dec 23).
+                    const float Cell = 9f;
+                    float row = Mathf.Floor(y / Cell), cx = x / Cell + (row % 2f) * 0.5f;
+                    float fx = cx - Mathf.Floor(cx) - 0.5f, fy = y / Cell - row;   // inside one scale: fy 0 at its free edge
+                    float edge = Mathf.Clamp01((Mathf.Sqrt(fx * fx * 4f + fy * fy) - 0.72f) * 3.5f);   // dark rim of each scale
+                    float scaleShade = 0.95f - 0.18f * fy - 0.25f * edge;
+                    float scaled = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.30f, 0.62f, v));
+                    float finShade = 0.80f + 0.18f * Mathf.Pow(ray, 6f) - 0.22f * v * v;
+                    float shade = Mathf.Lerp(finShade, scaleShade, scaled);
                     byte s = (byte)Mathf.Clamp(255f * shade, 0f, 255f);
                     px[y * W + x] = new Color32(s, s, s, 255);
                 }
