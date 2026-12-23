@@ -785,52 +785,6 @@
    "alphaClip": 0.0
   },
   {
-   "name": "PH_cardboard_box_01_001",
-   "color": [
-    1,
-    1,
-    1,
-    1
-   ],
-   "baseMap": "PH_cardboard_box_01_001_col.jpg",
-   "normalMap": "PH_cardboard_box_01_001_nor.jpg",
-   "msMap": "PH_cardboard_box_01_001_ms.png",
-   "aoMap": "PH_cardboard_box_01_001_ao.png",
-   "smoothness": 0.4,
-   "metallic": 0.0,
-   "emission": [
-    0,
-    0,
-    0
-   ],
-   "transparent": false,
-   "doubleSided": false,
-   "alphaClip": 0.0
-  },
-  {
-   "name": "PH_cardboard_box_01_002",
-   "color": [
-    1,
-    1,
-    1,
-    1
-   ],
-   "baseMap": "PH_cardboard_box_01_002_col.jpg",
-   "normalMap": "PH_cardboard_box_01_002_nor.jpg",
-   "msMap": "PH_cardboard_box_01_002_ms.png",
-   "aoMap": "PH_cardboard_box_01_002_ao.png",
-   "smoothness": 0.4,
-   "metallic": 0.0,
-   "emission": [
-    0,
-    0,
-    0
-   ],
-   "transparent": false,
-   "doubleSided": false,
-   "alphaClip": 0.0
-  },
-  {
    "name": "Phone_Case",
    "color": [
     0.96,
