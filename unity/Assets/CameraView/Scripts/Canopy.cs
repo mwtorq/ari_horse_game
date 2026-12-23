@@ -41,6 +41,10 @@ namespace CameraView
             low = pine ? 1.0f : 1.6f; high = pine ? 16f : 13f; r = pine ? 3.4f : 5.0f; cone = pine;
         }
 
+        static readonly HashSet<string> Kinds = new HashSet<string> { "TreeA", "TreeB", "TreeC", "TreeHero", "TreeFarA", "TreeFarB", "AutumnA", "PineA", "PineB" };
+        /// <summary>Trees placed as objects that were found (for the CI log).</summary>
+        public static int Count { get; private set; }
+
         const float Cell = 16f;              // a crown is never wider than 8 m in radius, so 2 x 2 cells cover it
         const int MaxTiles = 12;             // terrain tiles held at once before the index starts over
         static readonly Dictionary<long, List<Crown>> cells = new Dictionary<long, List<Crown>>();
@@ -71,6 +75,7 @@ namespace CameraView
             cells.Clear();
             tiles.Clear();
             ranchDone = false;
+            Count = 0;
         }
 
         /// <summary>Indexes the trees near a point: the ranch's trees once, terrain tiles as the camera reaches them.</summary>
@@ -80,11 +85,14 @@ namespace CameraView
             if (!ranchDone)
             {
                 ranchDone = true;
-                foreach (var cap in Object.FindObjectsByType<CapsuleCollider>(FindObjectsSortMode.None))
+                // Every placed tree, by its holder's name (the model's name). Far ranch trees have no collider, so
+                // looking only at trunk colliders (the first try) missed them and the camera sat in their leaves.
+                foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
                 {
-                    if (cap == null || !cap.name.StartsWith("Tree")) continue;
-                    Transform t = cap.transform;
-                    Add(t.position.x, t.position.z, t.position.y, cap.name, t.lossyScale.x, t.lossyScale.y);
+                    if (t == null || !Kinds.Contains(t.name)) continue;
+                    if (t.parent != null && Kinds.Contains(t.parent.name)) continue;      // the model inside a holder
+                    Add(t.position.x, t.position.z, t.position.y, t.name, t.lossyScale.x, t.lossyScale.y);
+                    Count++;
                 }
             }
             if (Time.unscaledTime < nextLook) return;
