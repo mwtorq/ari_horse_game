@@ -7,7 +7,7 @@ Every design decision made for **A Horse Chapter**, from the first Cursor-era pr
 - **"Thread's reading"** marks a choice a build thread made to fill a gap the user left open. The user can overrule it at any time.
 - **Upkeep:** every thread adds each new user decision here, in the same PR as the work (rule in [`CLAUDE.md`](../CLAUDE.md)). A new decision that replaces an old one strikes the old line and points to the new one. The same record is published as a page for the user.
 
-Last updated: Dec 23, 2026, 2:30 PM CST (backlog through B643).
+Last updated: Dec 23, 2026, 2:00 PM CST (backlog through B643).
 
 ## Contents
 
