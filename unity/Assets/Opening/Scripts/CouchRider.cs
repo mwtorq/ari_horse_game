@@ -245,6 +245,7 @@ namespace Opening
         {
             if (phone == null) return "no phone";
             int inside = 0, front = 0;
+            Vector3 lo = Vector3.one * 9f, hi = -Vector3.one * 9f;
             foreach (var smr in GetComponentsInChildren<SkinnedMeshRenderer>())
             {
                 if (smr == null || smr.sharedMesh == null || !smr.name.StartsWith("Body")) continue;
@@ -258,12 +259,16 @@ namespace Opening
                 {
                     Vector3 l = phone.InverseTransformPoint(m.MultiplyPoint3x4(lv));
                     if (Mathf.Abs(l.x) > hw - 0.004f || Mathf.Abs(l.y) > hh - 0.004f) continue;
-                    if (l.z > -half && l.z < half + 0.0007f) inside++;
-                    else if (l.z >= half + 0.0007f && l.z < half + 0.03f) front++;
+                    bool inP = l.z > -half && l.z < half + 0.0007f, inF = !inP && l.z >= half + 0.0007f && l.z < half + 0.03f;
+                    if (inP) inside++; else if (inF) front++;
+                    if (inP || inF) { lo = Vector3.Min(lo, l); hi = Vector3.Max(hi, l); }
                 }
                 Object.DestroyImmediate(mesh);
             }
-            return $"{inside} skin vertices inside the phone, {front} in front of the screen";
+            Vector3 sc = phone.lossyScale;
+            return $"{inside} skin vertices inside the phone, {front} in front of the screen" +
+                   (inside + front > 0 ? $", phone-space box {lo.ToString("F3")} to {hi.ToString("F3")}" : "") +
+                   $", phone scale {sc.ToString("F3")}";
         }
 
         /// <summary>The point `d` along the path a -> b -> c (past c, straight on).</summary>

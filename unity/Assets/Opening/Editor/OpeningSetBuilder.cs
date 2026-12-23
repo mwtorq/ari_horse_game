@@ -334,10 +334,17 @@ namespace Opening.EditorTools
                         cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(ph.position - eye, ph.up));
                         cam.fieldOfView = 40f;
                         Canvas.ForceUpdateCanvases();
-                        Render(cam, Path.Combine(dir, "opening-hands-front.png"), 1200, 900);
+                        // Baked: the skin exactly as the bones stand now (a batch render of the live skin can lag
+                        // the pose). The live render is kept beside it to compare.
+                        var fig = stage.rider != null ? stage.rider.gameObject : null;
+                        RenderBaked(cam, Path.Combine(dir, "opening-hands-front.png"), 1200, 900, fig);
+                        Render(cam, Path.Combine(dir, "opening-hands-front-live.png"), 1200, 900);
                         Vector3 side = ph.position + ph.right * 0.32f - ph.forward * 0.06f + ph.up * 0.04f;
                         cam.transform.SetPositionAndRotation(side, Quaternion.LookRotation(ph.position - side, Vector3.up));
-                        Render(cam, Path.Combine(dir, "opening-hands-side.png"), 1200, 900);
+                        RenderBaked(cam, Path.Combine(dir, "opening-hands-side.png"), 1200, 900, fig);
+                        Vector3 back = ph.position - ph.forward * 0.24f + ph.up * 0.02f;
+                        cam.transform.SetPositionAndRotation(back, Quaternion.LookRotation(ph.position - back, ph.up));
+                        RenderBaked(cam, Path.Combine(dir, "opening-hands-back.png"), 1200, 900, fig);
                         stage.phoneFacesCamera = keep0;
                     }
                 }
