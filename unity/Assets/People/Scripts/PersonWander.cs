@@ -222,7 +222,7 @@ namespace People
             // People walk in gentle curves: with the target ahead (within about 75 degrees) they keep walking and
             // bend the path; only a target behind them, or one close by, makes them stop and turn first (B574).
             bool far = dist > 1.6f;
-            bool go = facing > (far && moveSpeed > 0.2f ? 0.25f : 0.7f);
+            bool go = facing > (far ? 0.25f : 0.7f);
             float turnRate = moveSpeed > 0.2f ? 80f : 95f;
             transform.rotation = Quaternion.RotateTowards(transform.rotation, want, turnRate * Time.deltaTime);
             float speed = go ? walkSpeed : 0f;
