@@ -65,6 +65,7 @@ namespace World
                     for (int i = grown.Count - 1; i >= 0; i--)
                     {
                         var g = grown[i];
+                        if (g != null && g.terrainData == null) { grown.RemoveAt(i); continue; }
                         if (g != null && Distance(g, p) <= reach + releaseMargin) continue;
                         if (g != null) Release(g);
                         grown.RemoveAt(i);
@@ -74,7 +75,7 @@ namespace World
                     float bestD = float.MaxValue;
                     foreach (var t in tiles)
                     {
-                        if (t == null || grown.Contains(t)) continue;
+                        if (t == null || t.terrainData == null || !t.isActiveAndEnabled || grown.Contains(t)) continue;   // unloaded far land (B540)
                         float d = Distance(t, p);
                         if (d <= reach && d < bestD) { best = t; bestD = d; }
                     }

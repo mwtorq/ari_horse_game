@@ -15,7 +15,7 @@ namespace Backlog
     /// trusts you, then ride it there. A mer-horse can't leave the sea: ride it toward the cave and it turns back.
     /// Once you own one, Mary's Treats sells kelp-crunch mer treats.
     ///
-    /// Each mer-horse is a copy of a herd Arabian (the Akhal-Teke rig), so it shares that horse's meshes, textures
+    /// Each mer-horse is a copy of a herd Arabian (on the Paint rig since B481), so it shares that horse's meshes, textures
     /// and animations (little extra memory on the 3 GB iPad); its horn and fluke are small meshes made here and
     /// fixed to the head and tail bones. Taming and where it was left are kept per profile by RanchHorse (by name).
     /// Needs no scene-build step: it adds itself when the ranch scene loads.
@@ -188,12 +188,22 @@ namespace Backlog
             {
                 if (bones[i] == null) continue;
                 string n = bones[i].name;
-                if (n.StartsWith("DEF-head")) head = i;
+                // Akhal-Teke rig, or the Paint rig the Arabian is built on since Dec 22, 2026 (B481). The Paint rig
+                // has no neck bone at the Akhal one's spot, so its size comes from the horse's scale.
+                if (n.StartsWith("DEF-head") || n.StartsWith("BN_Head_00")) head = i;
                 else if (n.StartsWith("DEF-neck_05")) neck = i;
-                else if (n.StartsWith("DEF-tail_06")) dock = i;
-                else if (n.StartsWith("DEF-tail_07")) hair = i;
+                else if (n.StartsWith("DEF-tail_06") || n.StartsWith("BN_Tail_02")) dock = i;
+                else if (n.StartsWith("DEF-tail_07") || (n.StartsWith("BN_Tail_04") && !n.Contains("end"))) hair = i;
             }
             if (head < 0 || dock < 0) return;
+            // On the Paint rig the tail hair is part of the mane mesh, so it can't be switched off: fold the hair
+            // past the dock away instead (the fluke hangs on the dock bone, above it).
+            // Every transform of the horse: the coat mesh's own bone list leaves out the bones only the hair uses.
+            foreach (var t in h.GetComponentsInChildren<Transform>(true))
+                if (t.name.StartsWith("BN_Tail_03")) t.localScale = Vector3.one * 0.02f;
+            // Editor stills: skin from the bones as they are now, not from the last player-loop update.
+            if (!Application.isPlaying)
+                foreach (var smr in h.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.forceMatrixRecalculationPerRender = true;
             Matrix4x4 BindWorld(int i) => coat.transform.localToWorldMatrix * binds[i].inverse;
             Matrix4x4 headW = BindWorld(head), dockW = BindWorld(dock);
             Vector3 headP = headW.GetColumn(3), dockP = dockW.GetColumn(3);

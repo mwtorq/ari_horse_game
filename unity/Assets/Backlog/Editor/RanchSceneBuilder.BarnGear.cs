@@ -32,8 +32,9 @@ namespace Ranch.EditorTools
             var refs = root.gameObject.AddComponent<Backlog.BarnGearRefs>();
 
             var rooms = AddModel("BarnRooms", root, Vector3.zero, Quaternion.identity, Vector3.one);
+            WeatherBales(rooms);
             foreach (var mf in rooms.GetComponentsInChildren<MeshFilter>(true))
-                if (mf.sharedMesh != null && mf.gameObject.name.Contains("Solid"))
+                if (mf.sharedMesh != null && (mf.gameObject.name.Contains("Solid") || mf.gameObject.name.StartsWith("HayBale")))   // bales: B571
                     mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
 
             float x0 = L.x[0] + 0.027f, x1 = L.x[1] - L.wall - 0.025f, y0 = L.y[0] + L.wall + 0.025f, y1 = L.y[1] - L.wall - 0.025f;
@@ -73,7 +74,7 @@ namespace Ranch.EditorTools
 
             // Food room stations: grain from the blue drums, hay from the stacked bales (RanchPlayer handles them).
             Station(root, RanchStation.Kind.Grain, BL(x1 - 0.34f, 0.85f, L.floor), 1.7f);
-            Station(root, RanchStation.Kind.Hay, BL(L.x[0] + 2.85f, y1 - 0.95f, L.floor), 2.0f);      // the stack stands 0.8 m clear of the door into the barn (B480)
+            Station(root, RanchStation.Kind.Hay, BL(L.x[0] + 2.85f, y1 - 2.35f, L.floor), 2.0f);      // in front of the 32-bale stack (B571)      // the stack stands 0.8 m clear of the door into the barn (B480)
 
             refs.reel = Marker(root, "HoseReel", BL(2.32f, 7.55f, 1.12f));
             refs.heap = Marker(root, "ManureHeap", BL(L.x[0] + 2.6f, L.y[1] + 3.4f, 0f));
@@ -455,6 +456,46 @@ namespace Ranch.EditorTools
                     tris.Add(p0); tris.Add(p1); tris.Add(p2);
                     tris.Add(p0); tris.Add(p2); tris.Add(p3);
                 }
+        }
+    
+        // Weathered hay ("they look a bit clean and yellow", B571): each stacked bale gets one of four duller straw
+        // tints, from sun-bleached to gray-brown, and the twine is a faded orange.
+        static void WeatherBales(GameObject rooms)
+        {
+            // Strong enough to read in the dim food room: the hay texture itself is a bright yellow (first pass at
+            // 0.6 to 0.86 hardly showed in the game stills).
+            // and a tint alone cannot take the yellow out, so the bales use a desaturated, gray-brown straw texture
+            // (hay_weathered_diff.jpg, made from hay_diff.jpg) with four light shades on top.
+            var tints = new[] { new Color(0.95f, 0.92f, 0.86f), new Color(0.82f, 0.79f, 0.72f), new Color(1f, 0.96f, 0.88f), new Color(0.74f, 0.70f, 0.62f) };
+            var worn = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Ranch/Art/Textures/hay_weathered_diff.jpg");
+            var made = new Dictionary<string, Material>();
+            int k = 0;
+            foreach (var r in rooms.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (!r.gameObject.name.StartsWith("HayBale")) continue;
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    var m = mats[i];
+                    if (m == null) continue;
+                    bool twine = m.name.Contains("twine");
+                    if (!twine && !m.name.StartsWith("hay")) continue;
+                    string key = twine ? "twine" : "hay" + (k % tints.Length);
+                    if (!made.TryGetValue(key, out var v))
+                    {
+                        v = new Material(m) { name = "HayWeathered_" + key };
+                        Color c = twine ? new Color(0.46f, 0.39f, 0.31f) : tints[k % tints.Length];
+                        if (v.HasProperty("_BaseColor")) v.SetColor("_BaseColor", c);
+                        if (!twine && worn != null && v.HasProperty("_BaseMap")) v.SetTexture("_BaseMap", worn);
+                        if (v.HasProperty("_Smoothness")) v.SetFloat("_Smoothness", 0.02f);
+                        AssetDatabase.CreateAsset(v, $"{Gen}/HayWeathered_{key}.mat");
+                        made[key] = v;
+                    }
+                    mats[i] = v;
+                }
+                r.sharedMaterials = mats;
+                k = (k * 7 + 3) % 97;          // a scattered order, not stripes
+            }
         }
     }
 }

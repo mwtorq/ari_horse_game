@@ -15,6 +15,7 @@ namespace Ranch
     /// may still take), puts them in the crash line, and sheds load in three steps when the room runs short or
     /// iOS sends a warning: smaller textures first, then shadows, distance detail and render size.
     /// </summary>
+    [DefaultExecutionOrder(-1000)]       // land under the player is loaded before anything moves this frame
     public class RanchMemory : MonoBehaviour
     {
 #if UNITY_IOS && !UNITY_EDITOR
@@ -102,9 +103,112 @@ namespace Ranch
         Transform player;
         Vector3 lastSpot;
 
+        // Far land is not kept in memory at all (B540: "what is not visible should not be kept in memory for the
+        // sake of devices like low memory ipad"). The build moves each world piece's land data (heights, ground
+        // maps, trees) into Resources and leaves the piece switched off (Ranch.EditorTools.RanchTileStream). Here
+        // the pieces within reach are loaded and switched on, and pieces left behind are switched off and their
+        // data let go. The reach is what the camera can see (it draws to 1500 m), or less on a 3 GB device.
+        const float SeeReach = 1650f;
+        static RanchMemory instance;
+        RanchTileData[] streamed;
+        RanchTileData loading;
+        ResourceRequest loadReq;
+        int loadedCount = -1;
+
+        /// <summary>Loads the land at a point now (fast travel looks for open ground there before moving you).</summary>
+        public static void EnsureLand(float x, float z)
+        {
+            if (instance == null) return;
+            instance.FindStreamed();
+            if (instance.streamed == null) return;
+            var at = new Vector3(x, 0f, z);
+            foreach (var tile in instance.streamed)
+                if (tile != null && Gap(at, tile.transform.position, tile.size) < 40f) instance.LoadNow(tile);
+            Physics.SyncTransforms();
+        }
+
+        void FindStreamed()
+        {
+            if (streamed != null && (streamed.Length == 0 || streamed[0] != null)) return;
+            streamed = FindObjectsByType<RanchTileData>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        }
+
+        void LoadNow(RanchTileData tile)
+        {
+            if (tile.Loaded) { if (!tile.gameObject.activeSelf) tile.gameObject.SetActive(true); return; }
+            if (loading == tile && loadReq != null) { Attach(tile, loadReq.asset as TerrainData); loading = null; loadReq = null; return; }
+            Attach(tile, Resources.Load<TerrainData>(tile.resource));
+        }
+
+        static void Attach(RanchTileData tile, TerrainData td)
+        {
+            if (tile == null) return;
+            if (td == null) { Debug.LogWarning("[Ranch] land piece missing: " + tile.resource); tile.missing = true; return; }
+            var t = tile.GetComponent<Terrain>();
+            var col = tile.GetComponent<TerrainCollider>();
+            if (t != null) t.terrainData = td;
+            if (col != null) col.terrainData = td;
+            tile.data = td;
+            tile.gameObject.SetActive(true);
+        }
+
+        static void Detach(RanchTileData tile)
+        {
+            tile.gameObject.SetActive(false);
+            var td = tile.data;
+            var t = tile.GetComponent<Terrain>();
+            var col = tile.GetComponent<TerrainCollider>();
+            if (col != null) col.terrainData = null;
+            if (t != null) t.terrainData = null;
+            tile.data = null;
+            if (td != null) Resources.UnloadAsset(td);
+        }
+
+        bool firstStream = true;
+
+        void StreamTiles(Vector3 a, Vector3 b, float reach, bool jumped)
+        {
+            // At the start and after a jump (fast travel, a call home) the land around is loaded at once, so no horse,
+            // person or player stands over missing ground while it streams in; farther pieces follow one at a time.
+            float now = firstStream ? reach : jumped ? Mathf.Min(reach, 700f) : 30f;
+            FindStreamed();
+            if (streamed == null || streamed.Length == 0) return;
+            if (loadReq != null && loadReq.isDone)
+            {
+                if (loading != null && !loading.Loaded) Attach(loading, loadReq.asset as TerrainData);
+                loading = null; loadReq = null;
+            }
+            RanchTileData next = null;
+            float nextD = float.MaxValue;
+            int count = 0;
+            foreach (var tile in streamed)
+            {
+                if (tile == null || tile.missing) continue;
+                Vector3 o = tile.transform.position;
+                float d = Mathf.Min(Gap(a, o, tile.size), Gap(b, o, tile.size));
+                if (tile.Loaded)
+                {
+                    if (d > reach + ReachSlack && tile != loading) { Detach(tile); continue; }
+                    count++;
+                    continue;
+                }
+                if (d < now) { LoadNow(tile); count++; continue; }
+                if (d < reach && d < nextD && tile != loading) { next = tile; nextD = d; }
+            }
+            if (streamed.Length > 0) firstStream = false;
+            if (next != null && loadReq == null)
+            {
+                loading = next;
+                loadReq = Resources.LoadAsync<TerrainData>(next.resource);
+            }
+            if (count != loadedCount) { loadedCount = count; Debug.Log($"[Ranch] land loaded: {count} of {streamed.Length} pieces"); }
+        }
+
         void StreamLand()
         {
-            if (!Tiny && Shed < 2) return;
+            instance = this;
+            bool streaming = streamed == null || streamed.Length > 0;
+            if (!streaming && !Tiny && Shed < 2) return;
             // Every quarter second, and at once after a jump in position (fast travel, trailer, a call to the barn).
             bool jumped = player != null && (player.position - lastSpot).sqrMagnitude > 30f * 30f;
             if (Time.unscaledTime < landAt && !jumped) return;
@@ -129,6 +233,8 @@ namespace Ranch
             lastSpot = a;
             Vector3 b = cam != null ? cam.transform.position : a;
             float reach = Shed >= 2 ? NearReachShed : NearReach;
+            if (!Tiny && Shed < 2) reach = SeeReach;
+            StreamTiles(a, b, reach, jumped);
             int drawn = 0;
             foreach (var t in land)
             {
@@ -146,6 +252,7 @@ namespace Ranch
                     if (draw) drawn++;
                     continue;
                 }
+                if (piece.GetComponent<RanchTileData>() != null) { if (piece.activeSelf) drawn++; continue; }   // streamed above
                 bool on = piece.activeSelf ? d < reach + ReachSlack : d < reach;
                 if (piece.activeSelf != on) piece.SetActive(on);
                 if (on) drawn++;
@@ -157,7 +264,9 @@ namespace Ranch
 
         // Buildings, props and people of the wider world, by distance (B410). A building far away keeps nothing
         // loaded but its shared model; a person far away is neither animated nor skinned.
-        const float ThingReach = 650f, ThingSlack = 120f, PersonReach = 260f, PersonSlack = 60f;
+        const float ThingSlack = 120f, PersonReach = 260f, PersonSlack = 60f;
+        // Buildings stay out to what the camera sees on bigger devices; 650 m on a 3 GB one.
+        static float ThingReach => Tiny || Shed >= 2 ? 650f : 1450f;
         class Thing { public GameObject go; public Vector3 at; }
         class Body { public Transform root; public Animator[] animators; public SkinnedMeshRenderer[] skins; public bool[] wasOn; public bool far; }
         Thing[] things;
@@ -268,7 +377,7 @@ namespace Ranch
         float checkAt, shedAt = -100f;
         bool warned;
 
-        void OnEnable() { Application.lowMemory += Warned; }
+        void OnEnable() { instance = this; Application.lowMemory += Warned; }
         void OnDisable() { Application.lowMemory -= Warned; }
         void Warned() { warned = true; }
 

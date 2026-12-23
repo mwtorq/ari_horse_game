@@ -1943,16 +1943,17 @@
    "name": "Paint"
   },
   {
-   "model": "AkhalTekeHorse",
-   "data": "horse_akhal",
+   "model": "PaintHorse",
+   "data": "horse_paint",
    "pos": [
     17.0,
     13.0
    ],
    "rot": -150.0,
-   "seatY": 1.62,
-   "legSpread": 13.0,
-   "name": "Akhal-Teke"
+   "seatY": 1.58,
+   "legSpread": 14.0,
+   "name": "Morgan",
+   "objectName": "AkhalTekeHorse"
   }
  ],
  "props": [

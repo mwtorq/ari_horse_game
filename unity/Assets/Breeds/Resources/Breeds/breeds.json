@@ -3,9 +3,9 @@
   {
    "name": "Saddlebred",
    "about": "American Saddlebred: tall and elegant, neck carried high, high tail. Five gaits, including the slow gait and the rack.",
-   "model": "AkhalTekeHorse",
+   "model": "PaintHorse",
    "price": 2400,
-   "size": 1.0,
+   "size": 1.03,
    "legLength": 1.05,
    "wide": 1.0,
    "deep": 1.0,
@@ -14,7 +14,7 @@
    "edits": [
     {
      "bone": "neck_base",
-     "pitch": -17,
+     "pitch": -24,
      "scale": 1.0
     },
     {
@@ -24,34 +24,34 @@
     },
     {
      "bone": "head",
-     "pitch": 16,
+     "pitch": 20,
      "scale": 1.0
     },
     {
      "bone": "tail",
-     "pitch": 28,
+     "pitch": 32,
      "scale": 1.0
     },
     {
-     "bone": "tail_hair",
-     "pitch": -10,
-     "scale": 1.0
+     "bone": "BN_Hair_0",
+     "pitch": 0.0,
+     "scale": 1.4
     }
    ],
    "coats": [
     {
      "name": "Chestnut",
-     "source": "akhal_coat_chestnut.jpg",
-     "texture": "Breeds/Art/Textures/akhal_coat_saddlebred_chestnut.jpg",
+     "source": "horse_coat_chestnut.jpg",
+     "texture": "Breeds/Art/Textures/horse_coat_saddlebred_chestnut.jpg",
      "tint": [
       1,
       1,
       1
      ],
      "hair": [
-      1,
-      0.8,
-      0.65
+      0.95,
+      0.75,
+      0.6
      ],
      "mark": {
       "legs": [
@@ -68,17 +68,17 @@
     },
     {
      "name": "Bay",
-     "source": "akhal_coat_diff.jpg",
-     "texture": "Breeds/Art/Textures/akhal_coat_saddlebred_bay.jpg",
+     "source": "horse_coat_bay.jpg",
+     "texture": "Breeds/Art/Textures/horse_coat_saddlebred_bay.jpg",
      "tint": [
       1,
       1,
       1
      ],
      "hair": [
-      1,
-      1,
-      1
+      0.3,
+      0.28,
+      0.27
      ],
      "mark": {
       "legs": [
@@ -95,17 +95,17 @@
     },
     {
      "name": "Black",
-     "source": "akhal_coat_black.jpg",
-     "texture": "Breeds/Art/Textures/akhal_coat_saddlebred_black.jpg",
+     "source": "horse_coat_black.jpg",
+     "texture": "Breeds/Art/Textures/horse_coat_saddlebred_black.jpg",
      "tint": [
       1,
       1,
       1
      ],
      "hair": [
-      0.5,
-      0.5,
-      0.5
+      0.22,
+      0.22,
+      0.22
      ],
      "mark": {
       "legs": [
@@ -126,65 +126,65 @@
   {
    "name": "Arabian",
    "about": "Arabian: small, fine and hardy, with a high-carried tail. One of the oldest breeds.",
-   "model": "AkhalTekeHorse",
+   "model": "PaintHorse",
    "price": 2600,
-   "size": 0.93,
+   "size": 0.9,
    "legLength": 0.98,
-   "wide": 1.04,
+   "wide": 1.02,
    "deep": 1.04,
-   "neck": 1.0,
+   "neck": 1.02,
    "legs": 1.0,
    "edits": [
     {
      "bone": "neck_base",
-     "pitch": -9,
+     "pitch": -10,
      "scale": 1.0
     },
     {
      "bone": "head",
-     "pitch": 8,
+     "pitch": 10,
      "scale": 1.0
     },
     {
      "bone": "tail",
-     "pitch": 38,
+     "pitch": 40,
      "scale": 1.0
     },
     {
-     "bone": "tail_hair",
-     "pitch": -6,
-     "scale": 1.0
+     "bone": "BN_Hair_0",
+     "pitch": 0.0,
+     "scale": 1.35
     }
    ],
    "coats": [
     {
      "name": "Gray",
-     "source": "akhal_coat_gray.jpg",
-     "texture": "Ranch/Art/Textures/akhal_coat_gray.jpg",
+     "source": "horse_coat_palomino.jpg",
+     "texture": "Breeds/Art/Textures/horse_coat_gray.jpg",
      "tint": [
       1,
       1,
       1
      ],
      "hair": [
-      0.8,
-      0.8,
-      0.8
+      0.9,
+      0.9,
+      0.9
      ]
     },
     {
      "name": "Chestnut",
-     "source": "akhal_coat_chestnut.jpg",
-     "texture": "Breeds/Art/Textures/akhal_coat_arabian_chestnut.jpg",
+     "source": "horse_coat_chestnut.jpg",
+     "texture": "Breeds/Art/Textures/horse_coat_arabian_chestnut.jpg",
      "tint": [
       1,
       1,
       1
      ],
      "hair": [
-      1,
-      0.8,
-      0.65
+      0.95,
+      0.7,
+      0.5
      ],
      "mark": {
       "legs": [
@@ -201,17 +201,17 @@
     },
     {
      "name": "Bay",
-     "source": "akhal_coat_diff.jpg",
-     "texture": "Breeds/Art/Textures/akhal_coat_arabian_bay.jpg",
+     "source": "horse_coat_bay.jpg",
+     "texture": "Breeds/Art/Textures/horse_coat_arabian_bay.jpg",
      "tint": [
       1,
       1,
       1
      ],
      "hair": [
-      1,
-      1,
-      1
+      0.3,
+      0.28,
+      0.27
      ],
      "mark": {
       "face": {
@@ -226,40 +226,45 @@
   {
    "name": "Thoroughbred",
    "about": "Thoroughbred: long-legged and fast, bred for racing and jumping.",
-   "model": "AkhalTekeHorse",
+   "model": "PaintHorse",
    "price": 2800,
-   "size": 1.02,
-   "legLength": 1.05,
-   "wide": 0.98,
-   "deep": 0.96,
-   "neck": 1.02,
+   "size": 1.1,
+   "legLength": 1.1,
+   "wide": 1.0,
+   "deep": 1.05,
+   "neck": 1.0,
    "legs": 1.0,
    "edits": [
     {
      "bone": "neck_base",
-     "pitch": 2,
+     "pitch": -3,
      "scale": 1.0
     },
     {
      "bone": "tail",
-     "pitch": 8,
+     "pitch": 6,
      "scale": 1.0
+    },
+    {
+     "bone": "BN_Hair_0",
+     "pitch": 0.0,
+     "scale": 1.1
     }
    ],
    "coats": [
     {
      "name": "Bay",
-     "source": "akhal_coat_diff.jpg",
-     "texture": "Breeds/Art/Textures/akhal_coat_thoroughbred_bay.jpg",
+     "source": "horse_coat_bay.jpg",
+     "texture": "Breeds/Art/Textures/horse_coat_thoroughbred_bay.jpg",
      "tint": [
       1,
       1,
       1
      ],
      "hair": [
-      1,
-      1,
-      1
+      0.3,
+      0.28,
+      0.27
      ],
      "mark": {
       "legs": [
@@ -276,32 +281,32 @@
     },
     {
      "name": "Dark bay",
-     "source": "akhal_coat_diff.jpg",
-     "texture": "",
+     "source": "horse_coat_bay.jpg",
+     "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
      "tint": [
-      0.62,
-      0.56,
-      0.54
+      0.66,
+      0.6,
+      0.58
      ],
      "hair": [
-      1,
-      1,
-      1
+      0.25,
+      0.24,
+      0.24
      ]
     },
     {
      "name": "Chestnut",
-     "source": "akhal_coat_chestnut.jpg",
-     "texture": "Breeds/Art/Textures/akhal_coat_thoroughbred_chestnut.jpg",
+     "source": "horse_coat_chestnut.jpg",
+     "texture": "Breeds/Art/Textures/horse_coat_thoroughbred_chestnut.jpg",
      "tint": [
       1,
       1,
       1
      ],
      "hair": [
-      1,
-      0.8,
-      0.65
+      0.85,
+      0.6,
+      0.45
      ],
      "mark": {
       "legs": [
@@ -322,13 +327,13 @@
   {
    "name": "Morgan",
    "about": "Morgan: compact and strong, with a proud arched neck. An all-round American breed.",
-   "model": "AkhalTekeHorse",
+   "model": "PaintHorse",
    "price": 1800,
-   "size": 0.94,
+   "size": 0.92,
    "legLength": 0.95,
-   "wide": 1.16,
+   "wide": 1.2,
    "deep": 1.2,
-   "neck": 1.16,
+   "neck": 1.2,
    "legs": 1.08,
    "edits": [
     {
@@ -343,39 +348,44 @@
     },
     {
      "bone": "tail",
-     "pitch": 14,
+     "pitch": 8.0,
      "scale": 1.0
+    },
+    {
+     "bone": "BN_Hair_0",
+     "pitch": 0.0,
+     "scale": 1.5
     }
    ],
    "coats": [
     {
      "name": "Bay",
-     "source": "akhal_coat_diff.jpg",
-     "texture": "",
+     "source": "horse_coat_bay.jpg",
+     "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
      "tint": [
       1,
       1,
       1
      ],
      "hair": [
-      1,
-      1,
-      1
+      0.3,
+      0.28,
+      0.27
      ]
     },
     {
      "name": "Black",
-     "source": "akhal_coat_black.jpg",
-     "texture": "Breeds/Art/Textures/akhal_coat_morgan_black.jpg",
+     "source": "horse_coat_black.jpg",
+     "texture": "Breeds/Art/Textures/horse_coat_morgan_paint_black.jpg",
      "tint": [
       1,
       1,
       1
      ],
      "hair": [
-      0.5,
-      0.5,
-      0.5
+      0.22,
+      0.22,
+      0.22
      ],
      "mark": {
       "face": {
@@ -386,17 +396,17 @@
     },
     {
      "name": "Chestnut",
-     "source": "akhal_coat_chestnut.jpg",
-     "texture": "Breeds/Art/Textures/akhal_coat_morgan_chestnut.jpg",
+     "source": "horse_coat_chestnut.jpg",
+     "texture": "Breeds/Art/Textures/horse_coat_morgan_paint_chestnut.jpg",
      "tint": [
       1,
       1,
       1
      ],
      "hair": [
-      1,
-      0.8,
-      0.65
+      0.85,
+      0.6,
+      0.45
      ],
      "mark": {
       "legs": [
@@ -835,7 +845,7 @@
     {
      "name": "Pinto",
      "source": "",
-     "texture": "",
+     "texture": "Ranch/Art/Textures/horse_coat_diff.jpg",
      "tint": [
       1,
       1,
@@ -853,59 +863,75 @@
   {
    "name": "Akhal-Teke",
    "about": "Akhal-Teke: lean desert horse with a metallic sheen; fast, tough and loyal to one rider.",
-   "model": "AkhalTekeHorse",
+   "model": "PaintHorse",
    "price": 2500,
-   "size": 1.0,
-   "legLength": 1.0,
+   "size": 1.02,
+   "legLength": 1.1,
    "wide": 1.0,
    "deep": 1.0,
    "neck": 1.0,
    "legs": 1.0,
-   "edits": [],
+   "edits": [
+    {
+     "bone": "neck_base",
+     "pitch": -20,
+     "scale": 1.0
+    },
+    {
+     "bone": "head",
+     "pitch": 10,
+     "scale": 1.0
+    },
+    {
+     "bone": "BN_Hair_0",
+     "pitch": 0.0,
+     "scale": 0.85
+    }
+   ],
    "coats": [
     {
-     "name": "Bay",
-     "source": "akhal_coat_diff.jpg",
-     "texture": "",
+     "name": "Golden palomino",
+     "source": "horse_coat_palomino.jpg",
+     "texture": "Ranch/Art/Textures/horse_coat_palomino.jpg",
      "tint": [
-      1,
-      1,
-      1
+      1.06,
+      0.98,
+      0.8
      ],
      "hair": [
-      1,
-      1,
-      1
+      0.9,
+      0.8,
+      0.6
      ]
     },
     {
-     "name": "Golden palomino",
-     "source": "akhal_coat_palomino.jpg",
-     "texture": "Ranch/Art/Textures/akhal_coat_palomino.jpg",
+     "name": "Buckskin",
+     "source": "horse_coat_buckskin.jpg",
+     "texture": "Ranch/Art/Textures/horse_coat_buckskin.jpg",
      "tint": [
       1,
       1,
       1
      ],
      "hair": [
-      1,
-      1,
-      1
+      0.3,
+      0.28,
+      0.27
      ]
     },
     {
      "name": "Black",
-     "source": "akhal_coat_black.jpg",
-     "texture": "Ranch/Art/Textures/akhal_coat_black.jpg",
+     "source": "horse_coat_black.jpg",
+     "texture": "Ranch/Art/Textures/horse_coat_black.jpg",
      "tint": [
       1,
       1,
       1
      ],
      "hair": [
-      0.5,
-      0.5,
-      0.5
+      0.22,
+      0.22,
+      0.22
      ]
     }
    ],
@@ -927,7 +953,7 @@
     {
      "name": "Pinto",
      "source": "",
-     "texture": "",
+     "texture": "Ranch/Art/Textures/horse_coat_diff.jpg",
      "tint": [
       1,
       1,
@@ -942,7 +968,7 @@
     {
      "name": "Dark pinto",
      "source": "",
-     "texture": "",
+     "texture": "Ranch/Art/Textures/horse_coat_diff.jpg",
      "tint": [
       0.6,
       0.5,
@@ -1128,7 +1154,7 @@
     {
      "name": "Pinto",
      "source": "",
-     "texture": "",
+     "texture": "Ranch/Art/Textures/horse_coat_diff.jpg",
      "tint": [
       1,
       1,

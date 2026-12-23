@@ -176,7 +176,7 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
     name = os.path.basename(path)
     ground = name.startswith(("terrain_", "world_"))
     # Ground is painted in broad dabs; walls, roofs and planks in finer ones so boards and bricks stay readable.
-    rgb = painted(painted(rgb, 14 if ground else 8, 0.0), 5 if ground else 3, 0.0)
+    rgb = painted(painted(rgb, 14 if ground or "bark" in name else 8, 0.0), 5 if ground else 3, 0.0)
     rgb = Image.blend(rgb, load(path)[0], 0.16 if ground else 0.22)
     if "worn" in name or "rust" in name or "bark" in name:
         # Weathered surfaces: take out most of the big dark stains, so the wall reads as painted boards with a
@@ -184,7 +184,11 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
         w = np.asarray(rgb, np.float32)
         low = np.asarray(wrapped(rgb, 96, lambda im: im.filter(ImageFilter.GaussianBlur(40))), np.float32)
         w = w - (low - low.reshape(-1, 3).mean(0)) * 0.65
-        if "bark" not in name:
+        if "bark" in name:
+            # Bark: big simple strokes in one warm brown, as the reference games draw trunks
+            paint = np.array([112, 80, 54], np.float32)          # warm mid brown
+            w = paint + (w - np.median(w.reshape(-1, 3), axis=0)) * 0.42
+        else:
             # and pull the peeled patches halfway back to the paint color: wear stays readable, grime goes
             paint = np.median(w.reshape(-1, 3), axis=0)
             w = paint + (w - paint) * 0.5
@@ -196,6 +200,8 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
     grass = any(k in name for k in ("terrain_grass", "terrain_dry", "world_grass", "world_meadow"))
     tone = ROCK_TONE if "_rock" in name else GRASS_TONE if grass else PATH_TONE if "_path" in name else SAND_TONE if ("sand" in name or "beach" in name) else (1, 1, 1)
     target = np.clip(mean_before * np.array(tone, np.float32), 0, 1)
+    if "bark" in name:
+        target = np.array([100, 76, 56], np.float32) / 255.0      # trunks a warm mid brown, not gray-olive
     return finish(a, target, alpha, os.path.join(out_dir, name))
 
 

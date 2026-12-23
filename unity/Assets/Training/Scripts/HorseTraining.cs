@@ -38,6 +38,10 @@ namespace Training
         static readonly string[] Levels = { "Green", "Started", "Schooled", "Finished", "Champion" };
 
         public const float BaseCost = 60f, BaseGain = 0.05f, MinGain = 0.01f;
+        /// <summary>Trainers work 7 AM to 7 PM, and a lesson takes one game hour (user, Dec 22, 2026: "Trainers should
+        /// only be around/available during appropriate hours of the day"; B505). Nothing starts that could not end
+        /// before midnight (the game-wide rule, B515, Ranch.RanchClock.CanFinish).</summary>
+        public const float OpenHour = 7f, CloseHour = 19f, LessonHours = 1f;
         /// <summary>The three-dot list row of the Training button (rows 0 to 6 belong to other screens).</summary>
         public const int MenuRow = 7;
 
@@ -160,9 +164,45 @@ namespace Training
         public static int Lessons(RanchHorse h) => h == null ? 0 : RanchStore.GetInt("train_count_" + h.gameObject.name, 0);
         public static int Spent(RanchHorse h) => h == null ? 0 : RanchStore.GetInt("train_spent_" + h.gameObject.name, 0);
 
+        static float Hour => RanchClock.Instance != null ? RanchClock.Instance.hour : 12f;
+
+        public static string HoursText => $"{Clock(OpenHour)} to {Clock(CloseHour)}";
+        static string Clock(float h) { int hh = Mathf.FloorToInt(h) % 24; return $"{(hh % 12 == 0 ? 12 : hh % 12)} {(hh < 12 ? "AM" : "PM")}"; }
+
+        /// <summary>True while the trainers are at work.</summary>
+        public static bool Open => Hour >= OpenHour && Hour < CloseHour;
+
+        static System.Reflection.MethodInfo canFinish;
+        static bool canFinishLooked;
+
+        /// <summary>The game-wide rule: true when something taking this many game hours ends before midnight.
+        /// Uses the ranch's shared check (RanchClock.CanFinish) when there is one.</summary>
+        public static bool CanFinish(float hours)
+        {
+            if (!canFinishLooked)
+            {
+                canFinishLooked = true;
+                canFinish = typeof(RanchClock).GetMethod("CanFinish", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static, null, new[] { typeof(float) }, null);
+            }
+            try { if (canFinish != null) return (bool)canFinish.Invoke(null, new object[] { hours }); } catch { }
+            return Hour + hours <= 24f;
+        }
+
+        /// <summary>Why no lesson can start at this hour, or null when one can.</summary>
+        public static string TimeRefusal(string trainer)
+        {
+            string who = string.IsNullOrEmpty(trainer) ? "The trainers work" : trainer + " works";
+            if (!CanFinish(LessonHours)) return "Not enough time left before midnight to finish that. Try again tomorrow.";
+            if (Hour < OpenHour) return $"{who} from {HoursText}. Come back after {Clock(OpenHour)}.";
+            if (Hour + LessonHours > CloseHour) return $"{who} from {HoursText}. The last lesson starts at {Clock(CloseHour - LessonHours)}.";
+            return null;
+        }
+
         /// <summary>Why this horse cannot have this lesson now, or null when it can.</summary>
         public static string Refusal(RanchHorse h, int stat)
         {
+            string late = TimeRefusal(null);
+            if (late != null) return late;
             if (h == null) return "Bring a horse along: ride it here.";
             string name = h.Needs != null ? h.Needs.displayName : "Your horse";
             if (!h.Tamed) return "That horse is not yours yet.";
@@ -197,6 +237,10 @@ namespace Training
             RanchStore.SetInt("train_spent_" + h.gameObject.name, Spent(h) + cost);
             RanchStore.Flush();
             ok = true;
+            // The lesson takes an hour of the day, and the horse works for it.
+            var clock = RanchClock.Instance;
+            if (clock != null) clock.hour = Mathf.Min(23.99f, clock.hour + LessonHours);
+            if (h.Needs != null) h.Needs.Tick(LessonHours * RanchClock.RealMinutesPerDay * 60f / 24f, 0.6f);
             string name = h.Needs != null ? h.Needs.displayName : "Your horse";
             return $"{trainer} worked with {name}. {StatNames[stat]} {Points(before)} to {Points(Get(h, stat))}{extra}.  -{cost} coins";
         }
@@ -295,6 +339,28 @@ namespace Training
                 if (m < s.reach * s.reach && m < best) { best = m; near = s; }
             }
             if (lessonAt != null && near != lessonAt) lessonAt = null;          // walked away from the trainer
+            if (lessonAt != null && !Open) lessonAt = null;                     // closing time
+            ShowTrainers(p);
+        }
+
+        // Trainers stand at their place only in working hours. They come and go out of sight (more than 45 m
+        // away or behind the camera), so nobody pops in or out in front of the player.
+        void ShowTrainers(Vector3 p)
+        {
+            bool open = Open;
+            var cam = Camera.main;
+            foreach (var s in spots)
+            {
+                if (s == null || s.person == null || s.person.activeSelf == open) continue;
+                Vector3 at = s.person.transform.position;
+                bool unseen = (at - p).sqrMagnitude > 45f * 45f;
+                if (!unseen && cam != null)
+                {
+                    Vector3 v = cam.WorldToViewportPoint(at);
+                    unseen = v.z < 0f || v.x < -0.1f || v.x > 1.1f || v.y < -0.1f || v.y > 1.1f;
+                }
+                if (unseen) s.person.SetActive(open);
+            }
         }
 
         void Say(string s, float seconds = 5f) { said = s; saidUntil = Time.time + seconds; }
@@ -388,8 +454,14 @@ namespace Training
                 // Beside a trainer.
                 if (near != null && lessonAt == null && !pageOpen && !busy)
                 {
-                    GUI.color = new Color(1f, 1f, 1f, 0.92f);
-                    if (RanchHud.Button(OfferRect(), "Train with " + near.trainer, button)) { lessonAt = near; RanchHud.MenuOpen = false; }
+                    string closed = TimeRefusal(near.trainer);
+                    GUI.color = new Color(1f, 1f, 1f, closed == null ? 0.92f : 0.6f);
+                    string text = closed == null ? "Train with " + near.trainer : "Lessons " + HoursText;
+                    if (RanchHud.Button(OfferRect(), text, button))
+                    {
+                        if (closed != null) Say(closed, 4.5f);
+                        else { lessonAt = near; RanchHud.MenuOpen = false; }
+                    }
                     GUI.color = Color.white;
                 }
                 if (lessonAt != null && !busy) DrawLessons(lessonAt);
@@ -428,7 +500,7 @@ namespace Training
                 if (h == null || no != null)
                 {
                     GUI.color = new Color(1f, 1f, 1f, 0.55f);
-                    string why = h == null ? "no horse with you" : TrainedToday(h, stat) ? "done for today" : Get(h, stat) >= 0.999f ? "fully trained" : "not now";
+                    string why = h == null ? "no horse with you" : TimeRefusal(null) != null ? "too late today" : TrainedToday(h, stat) ? "done for today" : Get(h, stat) >= 0.999f ? "fully trained" : "not now";
                     if (RanchHud.Button(r, $"{LessonNames[stat]}: {why}", button) && no != null) Say(no, 4f);
                     GUI.color = Color.white;
                     continue;
@@ -511,7 +583,7 @@ namespace Training
                 RanchHud.Label(new Rect(wx, r.y, r.xMax - wx - pad * 0.5f, r.height), Where(h, i), small);
             }
             RanchHud.Label(new Rect(p.x + pad, p.yMax - u * 1.4f, p.width - pad * 2f, u * 1.3f),
-                "Common horses and weaker stats cost more to train; rare horses and stronger stats cost less. One lesson of a kind per horse a day. Riding trains too.", small);
+                $"Common horses and weaker stats cost more to train; rare horses and stronger stats cost less. Trainers work {HoursText}; a lesson takes an hour. One lesson of a kind per horse a day. Riding trains too.", small);
         }
     }
 }

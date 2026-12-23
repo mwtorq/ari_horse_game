@@ -133,6 +133,7 @@ namespace World.EditorTools
             TryShot(() => Overview(shots + "/world-overview.png"));
             TryShot(() => Overview(shots + "/world-overview-close.png", new Vector3(500f, 2300f, -2000f), new Vector3(500f, 0f, 500f), 52f));
             TryShot(() => GroundShots(shots));
+            TryShot(() => ShopInsideShots(shots));
             _ = scene;
         }
 
@@ -319,6 +320,10 @@ namespace World.EditorTools
             t.basemapDistance = 220f;
             t.treeDistance = TreeDistance;
             t.treeBillboardDistance = TreeDistance;
+            // Every tree keeps its own LOD (full mesh near, our impostor far). Past this count Unity swaps in its own
+            // terrain billboards, which it cannot draw for URP Lit trees: they showed as gray slabs ("monoliths",
+            // B516) on the horizon.
+            t.treeMaximumFullLODCount = 1000000;
             t.treeLODBiasMultiplier = 1f;
             t.detailObjectDistance = 0f;
             t.shadowCastingMode = ShadowCastingMode.On;
@@ -600,18 +605,20 @@ namespace World.EditorTools
                     ("world-road-to-town", new Vector2(322f, 20f), new Vector2(440f, 30f), 1.7f),
                     ("world-town-gate", new Vector2(342f, 31f), new Vector2(440f, 30f), 1.8f),
                     ("world-gate-close", new Vector2(366f, 30.5f), new Vector2(440f, 30f), 1.7f),
-                    ("world-shopkeeper", new Vector2(446f, 36f), new Vector2(465f, 40f), 1.6f),
+                    ("world-shopkeeper", new Vector2(465f, 33.5f), new Vector2(465f, 45.9f), 1.6f),
                     ("world-town-plaza", new Vector2(426f, 17f), new Vector2(448f, 42f), 1.8f),
                     ("world-town-air", new Vector2(350f, -80f), new Vector2(440f, 30f), 85f),
+                    ("world-town-lane", new Vector2(441f, 92f), new Vector2(440f, 30f), 1.8f),
+                    ("world-town-top", new Vector2(441f, 31f), new Vector2(440f, 30f), 140f),
                     ("world-farm-heather", new Vector2(430f, 430f), new Vector2(400f, 520f), 2.2f),
                     ("world-show-grounds", new Vector2(560f, 30f), new Vector2(700f, 12f), 42f),
                     ("world-show-avenue", new Vector2(584f, 34f), new Vector2(700f, 37f), 1.9f),
                     ("world-jump-ring", new Vector2(596f, -70f), new Vector2(632f, -45f), 1.9f),
                     ("world-racetrack", new Vector2(735f, 45f), new Vector2(735f, -50f), 12f),
                     ("world-dark-forest", new Vector2(1180f, 980f), new Vector2(1750f, 1500f), 1.7f),
-                    ("world-shop-door", new Vector2(454.3f, 35.9f), new Vector2(468.1f, 41.6f), 1.7f),
-                    ("world-shop-front", new Vector2(441f, 30.4f), new Vector2(468.1f, 41.6f), 1.7f),
-                    ("world-shop-inside", new Vector2(461.6f, 38.9f), new Vector2(468.1f, 41.6f), 1.75f),
+                    ("world-shop-door", new Vector2(460.5f, 30.5f), new Vector2(465f, 42.5f), 1.7f),
+                    ("world-shop-front", new Vector2(446f, 24f), new Vector2(465f, 42.5f), 1.7f),
+                    ("world-shop-inside", new Vector2(465f, 38.6f), new Vector2(465f, 46.5f), 1.75f),
                     ("world-mer-city", new Vector2(-2222f, 2496f), new Vector2(-2300f, 2500f), 2.2f),
                     ("world-mer-plaza", new Vector2(-2262f, 2478f), new Vector2(-2300f, 2500f), 5f),
                     ("world-sea-above-city", new Vector2(-2180f, 2380f), new Vector2(-2300f, 2500f), 60f),
@@ -636,8 +643,8 @@ namespace World.EditorTools
                     ("world-village-winter-air", new Vector2(2056.6f, -1993.4f), new Vector2(2000f, -2050f), 35f),
                     ("world-village-desert", new Vector2(-1720.2f, -1926.6f), new Vector2(-1760f, -1960f), 2.5f),
                     ("world-village-desert-air", new Vector2(-1698.7f, -1908.6f), new Vector2(-1760f, -1960f), 35f),
-                    ("world-city-market", new Vector2(2787f, 2665f), new Vector2(2770f, 2680f), 2f),
-                    ("world-city-market-air", new Vector2(2740f, 2620f), new Vector2(2760f, 2678f), 42f),
+                    ("world-city-market", new Vector2(2672f, 2637f), new Vector2(2800f, 2639f), 1.8f),
+                    ("world-city-market-air", new Vector2(2700f, 2585f), new Vector2(2740f, 2640f), 42f),
                     ("world-barrel-pen", new Vector2(742f, 28f), new Vector2(722f, 75f), 2.2f),
                     ("world-near-air", new Vector2(0f, -900f), new Vector2(60f, 0f), 520f),
                     ("world-north-view", new Vector2(440f, 200f), new Vector2(440f, 3000f), 40f),
@@ -659,6 +666,34 @@ namespace World.EditorTools
                     Render(cam, Path.Combine(dir, v.name + ".png"), 1600, 900);
                     if (seaLook != null) seaLook.Apply(cam, false);
                     foreach (var t in near) WorldGrass.Clear(t);
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(cam.gameObject);
+            }
+        }
+
+        /// <summary>Inside several shops (B511 goods): from just inside the door toward the counter and back shelves.
+        /// Placed from the "ShopDoor" markers (6.5 m out from the shop's center along its front), so layout moves
+        /// need no camera edits.</summary>
+        static void ShopInsideShots(string dir)
+        {
+            var cam = ShotCamera(68f, 200f);
+            try
+            {
+                foreach (var who in new[] { "Gary", "Mary", "Frank", "Ray", "Mark", "Gus", "Bea", "Jade", "Ida", "Greta" })
+                {
+                    var door = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                        .FirstOrDefault(t => t.name.StartsWith("ShopDoor " + who));
+                    if (door == null) { Debug.LogWarning("[World] no shop door for " + who); continue; }
+                    var fwd = door.forward;
+                    var center = door.position - fwd * 6.5f;
+                    var p = center + fwd * 3.9f + Vector3.up * (0.18f + 1.62f);
+                    var q = center - fwd * 4.6f + Vector3.up * (0.18f + 1.1f);
+                    cam.transform.position = p;
+                    cam.transform.rotation = Quaternion.LookRotation(q - p);
+                    Render(cam, Path.Combine(dir, "world-shop-inside-" + who.ToLowerInvariant() + ".png"), 1600, 900);
                 }
             }
             finally

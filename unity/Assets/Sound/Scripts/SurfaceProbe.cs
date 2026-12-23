@@ -16,8 +16,12 @@ namespace GameSound
         static readonly Dictionary<Collider, Surface> colliderCache = new Dictionary<Collider, Surface>();
 
         /// <summary>Ground surface below <paramref name="point"/>, looking up to <paramref name="above"/> m above and 2 m below.</summary>
+        /// <summary>Open water that has no collider (the world's sea, B515): set by World.WorldTown at build time.</summary>
+        public static System.Func<Vector3, bool> InWater;
+
         public static Surface At(Vector3 point, float above = 0.6f)
         {
+            if (InWater != null && InWater(point)) return Surface.Water;
             Vector3 from = point + Vector3.up * above;
             int n = Physics.RaycastNonAlloc(from, Vector3.down, hits, above + 2f, ~0, QueryTriggerInteraction.Collide);
             if (n == 0) return AmbientDirector.ZoneSurfaceOr(Default);

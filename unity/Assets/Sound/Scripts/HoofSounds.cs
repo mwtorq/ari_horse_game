@@ -185,7 +185,7 @@ namespace GameSound
             if (!shod && SurfaceRules.Softness(s) < 0.3f) v *= 0.7f;      // a bare hoof rings less on hard ground
             SoundOut.Play(clip, pos, Bus.Hooves, v, 0.06f, 0.15f, 2f, gait >= 3 ? 70f : 45f);
             if (s == Surface.Water || s == Surface.Mud)
-                SoundOut.Play(SoundBank.PickFirst("Hoof/" + s + "/splash", "Hoof/Water/splash"), pos, Bus.Hooves, v * 0.8f);
+                SoundOut.Play(SoundBank.PickFirst("Hoof/" + s + "/splash", "Hoof/Water/splash", "Foot/Water/walk"), pos, Bus.Hooves, v * 0.8f);
             Footfall?.Invoke(hoof, s, gait);
         }
 

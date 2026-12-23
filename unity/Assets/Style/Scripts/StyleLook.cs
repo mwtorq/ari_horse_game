@@ -37,8 +37,8 @@ namespace Style
         static readonly Color SkyFill = new Color(1.16f, 1.22f, 1.40f, 1f);
         static readonly Color SideFill = new Color(1.30f, 1.38f, 1.52f, 1f);
         static readonly Color GroundFill = new Color(1.38f, 1.34f, 1.24f, 1f);  // warm light bounced up from the ground
-        static readonly Color HazeTint = new Color(0.90f, 0.985f, 1.06f, 1f);
-        const float HazeStart = 0.45f, HazeEnd = 0.85f;
+        static readonly Color HazeTint = new Color(0.94f, 1.03f, 1.12f, 1f);      // pale sky blue, as in both reference games
+        const float HazeStart = 0.45f, HazeEnd = 0.55f;        // far hills and tree lines fade into the haze (were a flat dark green)
         const float ReflectionGain = 0.55f;
         const float SkyGain = 0.9f;
         static readonly Color SkyBlue = new Color(0.86f, 0.93f, 1.20f, 1f);
@@ -301,6 +301,9 @@ namespace Style
             }
             layerMaps.Clear();
             painted.Clear();
+            foreach (var kv in groundMats)
+                if (kv.Key != null && kv.Value != null && kv.Key.shader == groundShader) { kv.Key.shader = kv.Value; ground = true; }
+            groundMats.Clear();
             if (ground) RebakeFarGround();
 
             if (volumeGo != null) Kill(volumeGo);
@@ -570,7 +573,29 @@ namespace Style
                 }
             }
             if (ground) RebakeFarGround();
+            DrawGround();
         }
+
+        /// <summary>Puts the drawn ground shader (Resources/Style/StyleTerrain.shader: URP's terrain shader with a soft,
+        /// wrapped light) on every terrain's material, switched-off terrains included. Same properties, so layers,
+        /// holes and the far base map keep working; classic gets the original shader back.</summary>
+        static void DrawGround()
+        {
+            if (!groundLooked) { groundShader = Resources.Load<Shader>("Style/StyleTerrain"); groundLooked = true; }
+            if (groundShader == null || !groundShader.isSupported) return;
+            foreach (var t in Object.FindObjectsByType<Terrain>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                var m = t != null ? t.materialTemplate : null;
+                if (m == null || m.shader == groundShader || groundMats.ContainsKey(m)) continue;
+                if (m.shader == null || !m.shader.name.Contains("Terrain/Lit")) continue;
+                groundMats[m] = m.shader;
+                m.shader = groundShader;
+            }
+        }
+
+        static readonly Dictionary<Material, Shader> groundMats = new Dictionary<Material, Shader>();
+        static Shader groundShader;
+        static bool groundLooked;
 
         /// <summary>The repainted copy of a texture, by the same name, or null when there is none.</summary>
         static Texture2D Painted(Texture t)

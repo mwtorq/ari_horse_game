@@ -132,20 +132,17 @@ namespace Opening
             Leg(thighL, calfL, footL, footBase - right * 0.1f + f * shift * 0.02f, hipC + f * 1f + up * 0.6f - right * 0.04f);
             Leg(thighR, calfR, footR, footBase + right * 0.12f - f * 0.03f, hipC + f * 1f + up * 0.6f + right * 0.04f);
 
-            // Both hands hold the lower half of the phone the way people do: each palm against the back of the
-            // phone at its side, fingers laid flat across the back toward the middle, and the thumbs coming round
-            // the edges onto the bottom corners of the screen. Nothing but the thumb tips is in front of the glass.
+            // One hand holds the phone the way people read one: the phone resting diagonally in her right palm,
+            // fingers across the back and curled round the far edge, the thumb up the near edge onto the glass.
+            // The other hand rests on her lap.
             if (phone != null)
             {
                 Vector3 pr = phone.right, pu = phone.up, pf = phone.forward;   // phone.forward points out of the screen
                 const float hw = 0.038f, thick = 0.006f;                         // half width and half thickness
-                Vector3 sideL = -pr, sideR = pr;
-                // Which hand is which depends on how the phone faces the rider: put each hand on its own side.
-                if (Vector3.Dot(sideL, right) > 0f) { sideL = pr; sideR = -pr; }
-                Vector3 elbowL = armL.position - right * 0.3f - up * 0.5f - f * 0.05f;
+                Vector3 sideR = Vector3.Dot(pr, right) > 0f ? pr : -pr;          // the phone's edge on her right
                 Vector3 elbowR = armR.position + right * 0.3f - up * 0.5f - f * 0.05f;
-                HoldSide(armL, foreL, handL, midL, fingersL, thumbChainL, false, sideL, pu, pf, hw, thick, -0.05f, elbowL);
-                HoldSide(armR, foreR, handR, midR, fingersR, thumbChainR, true, sideR, pu, pf, hw, thick, -0.035f, elbowR);
+                HoldOne(armR, foreR, handR, midR, fingersR, thumbChainR, true, sideR, pu, pf, hw, thick, elbowR);
+                RestOnLap(armL, foreL, handL, midL, fingersL, thighL, calfL, -right, f, up);
 
                 if (head != null && lookAtPhone > 0f)
                 {
@@ -164,6 +161,109 @@ namespace Opening
                     head.rotation = turn * head.rotation;
                 }
             }
+        }
+
+        /// <summary>The holding hand: knuckles behind the phone near its own edge, the hand running diagonally up
+        /// across the back, each finger laid on the case and wrapped round the far edge (it never reaches the
+        /// glass), the thumb tip on the glass by the near edge.</summary>
+        void HoldOne(Transform arm, Transform fore, Transform hand, Transform mid, Transform[][] fingers, Transform[] thumb,
+                     bool isRight, Vector3 side, Vector3 pu, Vector3 pf, float hw, float half, Vector3 elbow)
+        {
+            const float pad = 0.009f;                                      // finger half-thickness
+            Vector3 c = phone.position;
+            Vector3 along = (-side * 0.8f + pu * 0.6f).normalized;        // wrist low and outside, knuckles up and in
+            float palm = mid != null ? Mathf.Clamp((mid.position - hand.position).magnitude, 0.06f, 0.12f) : 0.09f;
+            Vector3 knuckles = c + side * (hw - 0.008f) - pu * 0.028f - pf * (half + pad + 0.006f);
+            Vector3 wrist = knuckles - along * palm - pf * 0.018f;
+            Limb(arm, fore, hand, wrist, elbow);
+            Orient(hand, mid, fingers, along, pu);
+            if (fingers != null)
+            {
+                Vector3 backAt = c - pf * (half + pad);
+                for (int i = 0; i < fingers.Length; i++)
+                {
+                    var ch = fingers[i];
+                    if (ch == null || ch[0] == null || ch[1] == null) continue;
+                    Vector3 k = ch[0].position;
+                    Vector3 kOn = k + pf * Vector3.Dot(backAt - k, pf);
+                    // Close to the hand's own line, fanned a little (index highest).
+                    Vector3 dir = Vector3.ProjectOnPlane(along + pu * (0.16f - 0.1f * i), pf).normalized;
+                    float l0 = (ch[1].position - ch[0].position).magnitude;
+                    float l1 = ch[2] != null ? (ch[2].position - ch[1].position).magnitude : l0 * 0.6f;
+                    float l2 = l1 * 0.85f;
+                    float h2 = (k - kOn).sqrMagnitude;
+                    Vector3 p1 = kOn + dir * Mathf.Sqrt(Mathf.Max(0f, l0 * l0 - h2));
+                    // Along the back to the far edge, then round it onto the edge's side.
+                    Vector3 far = -side;
+                    float toEdge = Vector3.Dot(dir, far);
+                    float t = toEdge > 0.05f ? Mathf.Max(0f, (hw - Vector3.Dot(p1 - c, far)) / toEdge) : 1f;
+                    Vector3 e = p1 + dir * t;
+                    Vector3 w = e + far * pad + pf * (pad + half);
+                    Vector3 p2 = Along(p1, e, w, l1);
+                    Vector3 p3 = Along(p1, e, w, l1 + l2);
+                    Aim(ch[0], ch[1].position, p1);
+                    if (ch[2] != null) { Aim(ch[1], ch[2].position, p2); Aim(ch[2], ch[2].position + (ch[2].position - ch[1].position), p3); }
+                    else Aim(ch[1], ch[1].position + (ch[1].position - ch[0].position), p2);
+                }
+            }
+            if (thumb != null)
+            {
+                Vector3 tip = c + side * (hw - 0.014f) - pu * 0.012f + pf * (half + 0.007f);
+                for (int it = 0; it < 4; it++)
+                    for (int j = thumb.Length - 1; j >= 0; j--)
+                    {
+                        var jt = thumb[j];
+                        if (jt == null) continue;
+                        Vector3 end = ThumbTip(thumb);
+                        Vector3 from = end - jt.position, to = tip - jt.position;
+                        if (from.sqrMagnitude < 1e-8f || to.sqrMagnitude < 1e-8f) continue;
+                        jt.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(from, to), 0.7f) * jt.rotation;
+                    }
+            }
+            if (logHands > 0) LogHand(isRight ? "R" : "L", hand, fingers, thumb, pu, pf, half);
+        }
+
+        /// <summary>The point `d` along the path a -> b -> c (past c, straight on).</summary>
+        static Vector3 Along(Vector3 a, Vector3 b, Vector3 c, float d)
+        {
+            float ab = (b - a).magnitude;
+            if (d <= ab || ab < 1e-5f && d <= 0f) return ab < 1e-5f ? a : a + (b - a) * (d / ab);
+            d -= ab;
+            Vector3 bc = c - b;
+            float n = bc.magnitude;
+            return n < 1e-5f ? b : b + bc / n * d;
+        }
+
+        /// <summary>The free hand resting palm down on the top of her thigh, fingers relaxed.</summary>
+        void RestOnLap(Transform arm, Transform fore, Transform hand, Transform mid, Transform[][] fingers,
+                       Transform thigh, Transform calf, Vector3 outward, Vector3 f, Vector3 up)
+        {
+            if (thigh == null || calf == null) return;
+            Vector3 lap = Vector3.Lerp(thigh.position, calf.position, 0.5f) + up * 0.085f - outward * 0.02f;
+            Vector3 elbow = arm.position + outward * 0.22f - up * 0.45f - f * 0.08f;
+            Vector3 along = Vector3.ProjectOnPlane(f * 0.9f - outward * 0.35f, up).normalized;
+            float palm = mid != null ? Mathf.Clamp((mid.position - hand.position).magnitude, 0.06f, 0.12f) : 0.09f;
+            Limb(arm, fore, hand, lap - along * palm * 0.5f, elbow);
+            Orient(hand, mid, fingers, along, -outward);      // palm down: the index toward her middle
+            if (fingers == null) return;
+            foreach (var ch in fingers)
+            {
+                if (ch == null) continue;
+                Bend(ch[0], ch[1], -up, 14f);
+                Bend(ch[1], ch[2], -up, 20f);
+                if (ch[2] != null) Bend(ch[2], null, -up, 12f);
+            }
+        }
+
+        /// <summary>Bends a finger joint toward the palm side (palm = the way the palm faces) by deg.</summary>
+        static void Bend(Transform joint, Transform child, Vector3 palm, float deg)
+        {
+            if (joint == null) return;
+            Vector3 d = child != null ? child.position - joint.position
+                      : joint.childCount > 0 ? joint.GetChild(0).position - joint.position : joint.rotation * Vector3.forward;
+            Vector3 axis = Vector3.Cross(d, palm);
+            if (axis.sqrMagnitude < 1e-8f) return;
+            joint.rotation = Quaternion.AngleAxis(deg, axis.normalized) * joint.rotation;
         }
 
         /// <summary>One hand on its side of the phone: wrist placed so the palm sits behind the phone's edge,

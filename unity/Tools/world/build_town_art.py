@@ -1,6 +1,9 @@
 """World map pass 2 art: the walled town, farm buildings, show-ground pieces and signs.
 
-Run (pip bpy works):  python3 -I build_town_art.py -- <polyhaven_dl_dir> <world_data_dir> <world_art_dir>
+Run (pip bpy works):  python3 -I build_town_art.py -- <polyhaven_dl_dir> <world_data_dir> <world_art_dir> [<goods_dl_dir>] [--shops-only]
+  <goods_dl_dir> holds the CC0 Poly Haven shop goods (glTF 1k, one folder per id; fetch with fetch_goods.py). With it
+  every shop is dressed with what it sells (shop_goods.py, B511); without it the shops get the old simple stock.
+  --shops-only rebuilds just the Shop_*.fbx models, colliders.json and the goods atlas (no Poly Haven textures needed).
   <polyhaven_dl_dir> holds the CC0 Poly Haven downloads (textures as <id>_diff_1k.jpg / <id>_nor_gl_1k.jpg and the
   glTF models modular_fort_01, horse_statue_01, street_lamp_01 in folders of their own name).
   <world_data_dir>/props.json (from make_world.py) supplies the sign texts.
@@ -15,7 +18,11 @@ from mathutils import Vector, Matrix, Euler
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 
 argv = sys.argv[sys.argv.index("--") + 1:]
+SHOPS_ONLY = "--shops-only" in argv
+argv = [a for a in argv if not a.startswith("--")]
 PH, DATA, ART = argv[0], argv[1], argv[2]
+GOODS_SRC = argv[3] if len(argv) > 3 else None
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))    # shop_goods.py sits next to this script
 MODELS = os.path.join(ART, "Models", "Town")
 TEX = os.path.join(ART, "Textures", "Town")
 os.makedirs(MODELS, exist_ok=True)
@@ -29,7 +36,7 @@ UVS = {"t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_timbe
        "t_corr": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
        "t_siding_red": 1.2, "t_brick": 2.4, "t_roof_brown": 2.2, "t_roof_green": 2.2, "t_trim": 2.0, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
        "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_asphalt": 6.0, "c_pave": 4.0, "c_concrete": 4.0, "c_roof": 4.0,
-       "t_beachrock": 1.6, "t_driftwood": 1.4, "t_rope": 1.0,
+       "t_beachrock": 1.6, "t_hay": 0.9, "t_driftwood": 1.4, "t_rope": 1.0,
        "m_stone": 3.0, "m_shell": 2.5, "m_mosaic": 3.0, "m_kelp": 1.0, "m_coral": 1.0}
 
 
@@ -343,7 +350,8 @@ def clear():
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o, do_unlink=True)
     for m in list(bpy.data.meshes):
-        bpy.data.meshes.remove(m)
+        if not m.use_fake_user:                 # the shop goods library (PG_* meshes) lives across models
+            bpy.data.meshes.remove(m)
 
 
 # ------------------------------------------------------------------ buildings
@@ -357,6 +365,8 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
     m = Mesh(name)
     hw, hd = w / 2, d / 2
     cols = []                                   # collider boxes in Blender coords: (cx, cy, cz, sx, sy, sz)
+    global LAST_GOODS
+    LAST_GOODS = None
     store = shop and theme != "home"            # B400: shops get a storefront, homes stay houses
     room = theme in ("home", "hotel")           # the city hotel (B510) has a storefront and a furnished room
     accent = shutters or "t_red"
@@ -601,13 +611,24 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
             cols.append((mid.x, mid.y, FLOOR + 1.15, abs(u.x) * L + abs(u.y) * 0.4, abs(u.y) * L + abs(u.x) * 0.4, 2.3))
             return rows
         rows = shelf((-3.9, yb), (3.9, yb), 1)
-        for sx in (-1, 1):
-            rows += shelf((sx * (hw - WT - 0.2), -2.2), (sx * (hw - WT - 0.2), 3.6), sx)
-        stock_shop(m, theme or "garden", rows, hw, hd, seed, cols)
+        dressed = GOODS is not None and theme in shop_goods.THEMES
+        if not dressed or shop_goods.wants_side_shelves(theme):     # tack, clothing, farrier hang goods on the walls
+            for sx in (-1, 1):
+                rows += shelf((sx * (hw - WT - 0.2), -2.2), (sx * (hw - WT - 0.2), 3.6), sx)
+        if dressed:
+            # B511: what the shop really sells, from the shared goods library (one material, one atlas)
+            LAST_GOODS = shop_goods.dress(GOODS, theme, rows, hw, hd, seed, cols, FLOOR, WT, CEIL).finish(name + "_Goods")
+        else:
+            stock_shop(m, theme if theme in ("garden", "sales", "breeding", "treats", "tack", "clothing", "equipment") else "garden",
+                       rows, hw, hd, seed, cols)
     # a lantern under the middle beam
     m.box("t_iron", (0, -0.6, CEIL - 0.35), (0.03, 0.03, 0.4))
     m.box("t_white", (0, -0.6, CEIL - 0.62), (0.16, 0.16, 0.2))
     return m.finish(), cols
+
+
+GOODS = None          # shop_goods.Library, built once in main() when the goods downloads are given
+LAST_GOODS = None     # the goods object of the last shop house() built
 
 
 def stock_shop(m, theme, rows, hw, hd, seed, cols):
@@ -1709,6 +1730,107 @@ def beach_rock():
     return m.finish()
 
 
+def hay_stack():
+    """Square hay bales stacked by a farm shed (B406 haystacks): five on the ground, three on top, two strings each."""
+    m = Mesh("HayStack")
+    import random as _r
+    rnd = _r.Random(9)
+    for layer, n in ((0, 5), (1, 3)):
+        for k in range(n):
+            x = (k - (n - 1) / 2) * 0.95
+            y = rnd.uniform(-0.04, 0.04)
+            z = 0.21 + layer * 0.42
+            a = rnd.uniform(-0.06, 0.06)
+            m.box("t_hay", (x, y, z), (0.9, 0.46, 0.42), rot=(0, 0, a))
+            for sx in (-0.22, 0.22):
+                m.box("t_rope", (x + sx, y, z), (0.02, 0.475, 0.43), rot=(0, 0, a))
+    return m.finish()
+
+
+def town_street(name, road_half, walk):
+    """A 10 m piece of paved town street (B520): asphalt between concrete curbs, a concrete sidewalk each side.
+    Runs along x; the road top is 5 cm and the walks 15 cm above the model's origin."""
+    m = Mesh(name)
+    L = 10.0
+    m.box("c_asphalt", (0, 0, -0.2), (L, road_half * 2, 0.5))
+    for sgn in (-1, 1):
+        m.box("c_concrete", (0, sgn * (road_half + 0.075), -0.08), (L, 0.15, 0.5))       # curb, 2 cm proud of the walk
+        m.box("c_pave", (0, sgn * (road_half + 0.15 + walk / 2), -0.1), (L, walk, 0.5))
+    return m.finish()
+
+
+def picket_fence():
+    """2.4 m of white picket fence for town yards (B520): two posts, two rails, 14 pickets with cut points."""
+    m = Mesh("PicketFence")
+    L, H = 2.4, 0.95
+    for x in (-L / 2 + 0.05, L / 2 - 0.05):
+        m.box("t_trim", (x, 0, H / 2 + 0.03), (0.09, 0.09, H + 0.06))
+    for z in (0.25, 0.72):
+        m.box("t_trim", (0, 0.06, z), (L, 0.035, 0.07))
+    n = 14
+    for k in range(n):
+        x = -L / 2 + 0.17 + k * (L - 0.34) / (n - 1)
+        m.box("t_trim", (x, 0.1, H / 2 - 0.04), (0.075, 0.02, H - 0.08))
+        m.box("t_trim", (x, 0.1, H - 0.05), (0.053, 0.02, 0.053), rot=(0, math.radians(45), 0))
+    return m.finish()
+
+
+def garden_bed(seed):
+    """A raised vegetable bed (B520): plank frame, dark soil, three rows of leafy plants and a few red tomatoes."""
+    m = Mesh("GardenBed")
+    import random as _r
+    rnd = _r.Random(seed)
+    Lx, Ly = 2.6, 1.3
+    m.box("g_soil", (0, 0, 0.17), (Lx - 0.08, Ly - 0.08, 0.3))
+    for sgn in (-1, 1):
+        m.box("t_wood", (0, sgn * (Ly / 2 - 0.02), 0.15), (Lx, 0.05, 0.3))
+        m.box("t_wood", (sgn * (Lx / 2 - 0.02), 0, 0.15), (0.05, Ly, 0.3))
+    for row in (-0.38, 0.0, 0.38):
+        for k in range(6):
+            x = -Lx / 2 + 0.3 + k * (Lx - 0.6) / 5 + rnd.uniform(-0.05, 0.05)
+            r = rnd.uniform(0.13, 0.2)
+            m.cyl("g_leaf", (x, row + rnd.uniform(-0.04, 0.04), 0.32), r, rnd.uniform(0.18, 0.32), sides=7, r1=r * 0.35)
+            if row > 0.1 and rnd.random() < 0.5:
+                m.cyl("t_red", (x + 0.06, row - 0.08, 0.4), 0.04, 0.07, sides=6, r1=0.03)
+    return m.finish()
+
+
+def camp_tent():
+    """A small A-frame canvas tent (B514): two sloped sheets on a ridge pole, closed ends with a door flap,
+    guy ropes to stakes. Door end faces -y."""
+    m = Mesh("CampTent")
+    L, W, H = 2.2, 1.8, 1.3
+    ang = math.atan2(W / 2, H)
+    sl = math.hypot(W / 2, H)
+    for s_ in (-1, 1):
+        m.box("t_canvas", (0, s_ * W / 4, H / 2), (L, 0.03, sl), rot=(s_ * ang, 0, 0))
+    for x_ in (-L / 2, L / 2):
+        m.prism("t_canvas", [(-W / 2 + 0.02, 0.0), (W / 2 - 0.02, 0.0), (0.0, H - 0.02)], 'x', x_ - 0.015, x_ + 0.015)
+    m.prism("c_dark", [(-0.35, 0.0), (0.35, 0.0), (0.0, 0.95)], 'x', -L / 2 - 0.03, -L / 2 - 0.016)
+    m.beam("t_wood", (-L / 2 - 0.15, 0, H + 0.02), (L / 2 + 0.15, 0, H + 0.02), 0.04)
+    for x_ in (-L / 2 - 0.12, L / 2 + 0.12):
+        m.beam("t_wood", (x_, 0, 0), (x_, 0, H + 0.08), 0.035)
+        m.beam("t_rope", (x_, 0, H + 0.04), (x_ + math.copysign(0.9, x_), 0, 0.02), 0.012)
+        m.beam("t_wood", (x_ + math.copysign(0.9, x_), 0, -0.05), (x_ + math.copysign(0.9, x_), 0, 0.12), 0.03)
+    m.box("t_wood_old", (0.2, -0.0, 0.03), (1.6, 0.7, 0.06))                    # bedroll inside
+    return soften(m.finish(), angle=30.0, recalc=True)
+
+
+def campfire():
+    """A ring of stones round crossed logs and glowing embers (B514)."""
+    import random as _r
+    rnd = _r.Random(5)
+    m = Mesh("Campfire")
+    for k in range(9):
+        a = 2 * math.pi * k / 9
+        m.box("t_beachrock", (math.cos(a) * 0.55, math.sin(a) * 0.55, 0.08), (0.24, 0.18, 0.17), rot=(rnd.uniform(-0.2, 0.2), 0, a + rnd.uniform(-0.3, 0.3)))
+    for k in range(4):
+        a = math.pi * k / 4
+        m.cyl("t_driftwood", (0, 0, 0.1), 0.05, 0.75, sides=7, rot=Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.radians(80), 4, 'Y') @ Matrix.Translation((0, 0, -0.37)))
+    m.cyl("g_ember", (0, 0, 0.02), 0.28, 0.06, sides=10, r1=0.2)
+    return m.finish()
+
+
 def driftwood():
     """A bleached log with two broken branch stubs, lying on the sand."""
     from mathutils import noise
@@ -1766,18 +1888,30 @@ def dune_grass():
     return m.finish(recalc=False)
 
 
+def shop_parts(ob):
+    """The shop shell plus its goods (one more mesh with the shared pg_goods material), for export."""
+    return [ob] + ([LAST_GOODS] if LAST_GOODS is not None else [])
+
+
 def main():
-    copy_textures()
-    siding_textures()
-    props = json.load(open(os.path.join(DATA, "props.json")))
-    sign_atlas(props["signs"])
-    clock_face()
+    global GOODS, shop_goods
+    if not SHOPS_ONLY:
+        copy_textures()
+        siding_textures()
+        props = json.load(open(os.path.join(DATA, "props.json")))
+        sign_atlas(props["signs"])
+        clock_face()
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    if GOODS_SRC:
+        import shop_goods
+        GOODS = shop_goods.Library(GOODS_SRC, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(ART))), "Ranch", "Art"), TEX)
+        GOODS.atlas.save(TEX)
 
     clear()
-    pieces = fort_pieces(os.path.join(PH, "modular_fort_01", "modular_fort_01.gltf"))
-    for name, o in pieces.items():
-        export([o], name)
+    if not SHOPS_ONLY:
+        pieces = fort_pieces(os.path.join(PH, "modular_fort_01", "modular_fort_01.gltf"))
+        for name, o in pieces.items():
+            export([o], name)
 
     specs = [("House1", 8.0, 9.0, 5.7, "t_siding", "t_roof_slate", False, "t_green"),
              ("House2", 8.6, 9.6, 6.0, "t_siding_cream", "t_roof_brown", False, None),
@@ -1794,13 +1928,14 @@ def main():
     # The seven shops are enterable (B172): one model each, stocked by trade, with collider boxes for WorldTown.
     looks = [(6.0, "t_siding", "t_roof_green", "t_green"), (6.2, "t_siding_red", "t_roof_slate", None),
              (5.9, "t_siding_cream", "t_roof_brown", "t_blue")]
+    # B511 themes say what each shop sells (shop_goods.THEMES); house() falls back to the old stock for others.
     shops = [("Frank", "garden"), ("Rosa", "sales"), ("Juan", "breeding"), ("Mary", "treats"), ("Gary", "tack"),
              ("Ray", "clothing"), ("Mark", "equipment")]
     for k, (first, theme) in enumerate(shops):
         e, wall, roof, sh = looks[k % 3]
         clear()
         ob, cols = house("Shop_" + first, 9.0, 10.0, e, wall, roof, True, sh, seed=k, theme=theme)
-        export([ob], "Shop_" + first)
+        export(shop_parts(ob), "Shop_" + first)
         # Blender (x, y, z) -> Unity local (-x, z, -y); sizes swap y and z
         boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
     # Village homes (B407, B408): snow-roofed board houses for the winter village, plastered clay-roofed ones for
@@ -1813,32 +1948,34 @@ def main():
         ob, cols = house(name, 9.0, 10.0, e, wall, roof, True, sh, seed=20 + k, theme="home")
         export([ob], name)
         boxes.append({"m": name, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
-    for k, (first, theme, e, wall, roof, sh) in enumerate([("Greta", "equipment", 6.0, "t_wood_old", "t_snow", "t_red"),
-                                                           ("Diego", "treats", 5.8, "t_plaster_ochre", "t_roof_clay", "t_blue"),
+    for k, (first, theme, e, wall, roof, sh) in enumerate([("Greta", "general", 6.0, "t_wood_old", "t_snow", "t_red"),
+                                                           ("Diego", "general", 5.8, "t_plaster_ochre", "t_roof_clay", "t_blue"),
                                                            ("Nora", "clothing", 6.4, "t_brick", "t_roof_slate", "t_blue"),
                                                            ("Owen", "tack", 6.4, "t_brick", "t_roof_slate", "t_green"),
-                                                           ("Ida", "garden", 6.2, "t_brick", "t_roof_brown", None),
-                                                           ("Leo", "treats", 6.2, "t_brick", "t_roof_slate", "t_red"),
+                                                           ("Ida", "feed", 6.2, "t_brick", "t_roof_brown", None),
+                                                           ("Leo", "diner", 6.2, "t_brick", "t_roof_slate", "t_red"),
                                                            ("Horse", "sales", 6.4, "t_brick", "t_roof_brown", "t_green")]):
         clear()
         ob, cols = house("Shop_" + first, 9.0, 10.0, e, wall, roof, True, sh, seed=30 + k, theme=theme)
-        export([ob], "Shop_" + first)
+        export(shop_parts(ob), "Shop_" + first)
         boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
     # More city places (B510): bakery, café, grocery, vet, farrier, jeweler, books, gifts, and the hotel.
-    for k, (first, theme, e, wall, roof, sh) in enumerate([("Bea", "treats", 6.2, "t_brick", "t_roof_brown", "t_red"),
-                                                           ("Cal", "treats", 6.0, "t_siding_cream", "t_roof_slate", "t_green"),
-                                                           ("Gus", "garden", 6.3, "t_brick", "t_roof_slate", "t_green"),
-                                                           ("Vera", "breeding", 6.2, "t_siding_blue", "t_roof_slate", "t_white"),
-                                                           ("Finn", "equipment", 6.0, "t_brick", "t_roof_brown", None),
-                                                           ("Jade", "sales", 6.4, "t_plaster", "t_roof_slate", "t_blue"),
-                                                           ("Ben", "sales", 6.2, "t_siding_sage", "t_roof_brown", "t_red"),
-                                                           ("Gwen", "clothing", 6.1, "t_siding_red", "t_roof_slate", "t_white"),
+    for k, (first, theme, e, wall, roof, sh) in enumerate([("Bea", "bakery", 6.2, "t_brick", "t_roof_brown", "t_red"),
+                                                           ("Cal", "cafe", 6.0, "t_siding_cream", "t_roof_slate", "t_green"),
+                                                           ("Gus", "grocery", 6.3, "t_brick", "t_roof_slate", "t_green"),
+                                                           ("Vera", "vet", 6.2, "t_siding_blue", "t_roof_slate", "t_white"),
+                                                           ("Finn", "farrier", 6.0, "t_brick", "t_roof_brown", None),
+                                                           ("Jade", "jewelry", 6.4, "t_plaster", "t_roof_slate", "t_blue"),
+                                                           ("Ben", "books", 6.2, "t_siding_sage", "t_roof_brown", "t_red"),
+                                                           ("Gwen", "gifts", 6.1, "t_siding_red", "t_roof_slate", "t_white"),
                                                            ("Hotel", "hotel", 6.6, "t_brick", "t_roof_slate", "t_green")]):
         clear()
         ob, cols = house("Shop_" + first, 9.0, 10.0, e, wall, roof, True, sh, seed=40 + k, theme=theme)
-        export([ob], "Shop_" + first)
+        export(shop_parts(ob), "Shop_" + first)
         boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
     json.dump({"models": boxes}, open(os.path.join(DATA, "colliders.json"), "w"))
+    if SHOPS_ONLY:
+        return
     for old in ("Shop1", "Shop2", "Shop3"):
         for ext in (".fbx", ".fbx.meta"):
             pth = os.path.join(MODELS, old + ext)
@@ -1887,7 +2024,8 @@ def main():
                              ("BeachUmbrellaRed", lambda: beach_umbrella("BeachUmbrellaRed", "t_red"), False),
                              ("BeachUmbrellaBlue", lambda: beach_umbrella("BeachUmbrellaBlue", "t_blue"), False),
                              ("BeachChair", beach_chair, False), ("Driftwood", driftwood, True),
-                             ("BeachRock", beach_rock, True), ("DuneGrass", dune_grass, False)]:
+                             ("BeachRock", beach_rock, True), ("DuneGrass", dune_grass, False),
+                             ("TownStreet", lambda: town_street("TownStreet", 3.5, 2.35), False), ("TownStreetB", lambda: town_street("TownStreetB", 3.0, 1.85), False), ("PicketFence", picket_fence, False), ("GardenBed", lambda: garden_bed(5), False), ("CampTent", camp_tent, False), ("Campfire", campfire, False), ("HayStack", hay_stack, False)]:
         clear()
         ob = fn()
         if round_:

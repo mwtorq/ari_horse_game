@@ -1,0 +1,167 @@
+using UnityEngine;
+
+namespace CameraView
+{
+    /// <summary>
+    /// Places a follow camera (riding, the truck) so it never looks through a wall, a building, a hill or a tree
+    /// crown (B560, B561). Each frame it tries the wanted spot and a few spots around it (higher, lower, swung to
+    /// either side), scores how much of each sight line is clear, and eases toward the best one. Behind a fence it
+    /// rises to look over it, at a corner it swings round, under trees it drops below the branches, and in a tight
+    /// room it comes in close and the view widens a little (B562). It never lags into a wall: when something comes
+    /// between, the camera comes in that same frame, and it only eases back out once the way is clear.
+    /// </summary>
+    public class ViewSolver
+    {
+        /// <summary>Size of the camera ball: wider than the near plane, so walls are never cut open.</summary>
+        public float radius = 0.3f;
+        /// <summary>Nearest the camera comes to the focus unless a wall is even nearer: far enough back that the
+        /// rider on the horse stays in view ("want to be able to see character riding the horse", user, Dec 23).
+        /// Branches never pull it nearer than this; it drops under them or swings past them instead.</summary>
+        public float shortest = 2.6f;
+        public float lowestPitch = -14f, highestPitch = 72f;
+
+        float yawOff, pitchOff, targetYaw, targetPitch, dist = -1f, fovAdd;
+
+        /// <summary>Degrees to add to the camera's field of view: more in tight spaces, none in the open.</summary>
+        public float FovAdd => fovAdd;
+
+        /// <summary>Forget the last pose (after a jump cut, mounting, a map trip).</summary>
+        public void Reset() { yawOff = pitchOff = targetYaw = targetPitch = 0f; dist = -1f; }
+
+        static readonly RaycastHit[] hits = new RaycastHit[24];
+        // Swings to either side and steps up or down from the wanted spot. Rising costs least, swinging more.
+        static readonly float[] Yaws = { 0f, -25f, 25f, -50f, 50f, -80f, 80f };
+        static readonly float[] Pitches = { 0f, 15f, 30f, -12f, -24f };   // -24: down under the branches (they start about 1.6 m up)
+
+        /// <summary>
+        /// The camera position for a camera that wants to sit `want` meters from `focus`, at `yaw` (degrees round
+        /// the up axis) and `pitch` (degrees down from level). Colliders under `ignoreA` and `ignoreB` (the horse,
+        /// the rider, the truck) never block it. Look at `focus` from the result.
+        /// </summary>
+        public Vector3 Solve(Vector3 focus, float yaw, float pitch, float want, Transform ignoreA, Transform ignoreB, float dt)
+        {
+            want = Mathf.Max(want, shortest + 0.1f);
+            float best = float.MaxValue, bestYaw = 0f, bestPitch = 0f;
+            for (int i = 0; i < Yaws.Length; i++)
+            {
+                for (int j = 0; j < Pitches.Length; j++)
+                {
+                    float dy = Yaws[i], dp = Pitches[j];
+                    float p = Mathf.Clamp(pitch + dp, lowestPitch, highestPitch);
+                    if (j > 0 && Mathf.Abs(p - pitch) < 1f) continue;          // clamped onto the plain one
+                    Vector3 dir = Quaternion.Euler(p, yaw + dy, 0f) * Vector3.back;
+                    float clear = Clear(focus, dir, want, ignoreA, ignoreB);
+                    float leaves = Canopy.Blocked(focus, dir, clear);
+                    float score = (1f - clear / want) * 4f        // a short view: the camera would be pushed in
+                                  + (clear < shortest ? 3f : 0f)      // so close the rider would fill the screen
+                                  + leaves * 2.6f                     // branches in the way
+                                  + Mathf.Abs(dy) / 90f * 1.3f        // keep behind the rider where possible
+                                  + Mathf.Abs(p - pitch) / 40f * 0.7f
+                                  + (Mathf.Abs(dy - targetYaw) + Mathf.Abs(p - pitch - targetPitch)) / 120f * 0.5f; // stay put
+                    if (score < best) { best = score; bestYaw = dy; bestPitch = p - pitch; }
+                }
+            }
+            targetYaw = bestYaw;
+            targetPitch = bestPitch;
+            // Move off quickly when the view is blocked, settle back slowly once it is clear.
+            float yawRate = Mathf.Abs(targetYaw) > Mathf.Abs(yawOff) ? 4f : 1.6f;
+            float pitchRate = Mathf.Abs(targetPitch) > Mathf.Abs(pitchOff) ? 5f : 1.8f;
+            yawOff = Mathf.Lerp(yawOff, targetYaw, 1f - Mathf.Exp(-yawRate * dt));
+            pitchOff = Mathf.Lerp(pitchOff, targetPitch, 1f - Mathf.Exp(-pitchRate * dt));
+
+            float pitchNow = Mathf.Clamp(pitch + pitchOff, lowestPitch, highestPitch);
+            Vector3 d = Quaternion.Euler(pitchNow, yaw + yawOff, 0f) * Vector3.back;
+            float clearNow = Clear(focus, d, want, ignoreA, ignoreB);
+            float target = Canopy.FreeDistance(focus, d, clearNow, Mathf.Min(shortest, clearNow));
+            if (dist < 0f || target < dist) dist = target;                    // in at once: never through a wall
+            else dist = Mathf.MoveTowards(dist, target, 2.5f * dt);           // out gently
+            dist = Mathf.Min(dist, clearNow);
+
+            float tight = Mathf.InverseLerp(want * 0.75f, shortest, dist);
+            fovAdd = Mathf.Lerp(fovAdd, tight * 12f, 1f - Mathf.Exp(-3f * dt));
+            return focus + d * dist;
+        }
+
+        /// <summary>How far the camera ball can travel from focus along dir (up to length) before it touches
+        /// something solid that is not the rider, the horse or the vehicle.</summary>
+        public float Clear(Vector3 focus, Vector3 dir, float length, Transform ignoreA, Transform ignoreB)
+        {
+            int n = Physics.SphereCastNonAlloc(focus, radius, dir, hits, length, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            float nearest = length;
+            for (int i = 0; i < n; i++)
+            {
+                var h = hits[i];
+                if (h.collider == null || h.distance <= 0f) continue;          // already touching at the start
+                Transform t = h.collider.transform;
+                if (ignoreA != null && t.IsChildOf(ignoreA)) continue;
+                if (ignoreB != null && t.IsChildOf(ignoreB)) continue;
+                if (h.collider is CharacterController) continue;              // people and horses walking past
+                if (h.distance < nearest) nearest = h.distance;
+            }
+            return Mathf.Max(0.2f, nearest - 0.05f);
+        }
+    }
+
+    /// <summary>
+    /// Widens the main camera's view in tight spaces (B562). Other scripts (the opening, the creator) set the field
+    /// of view outright: a value that is not the one written here last becomes the new base, so this only ever adds.
+    /// Also keeps at least a 62 degree wide view across the screen, so a 4:3 iPad does not feel like a tunnel.
+    /// </summary>
+    public static class ViewComfort
+    {
+        static Camera lastCam;
+        static float baseFov = -1f, written = -1f, add;
+
+        public static void Apply(Camera cam, float extra, float dt)
+        {
+            if (cam == null) return;
+            if (cam != lastCam) { lastCam = cam; baseFov = cam.fieldOfView; written = -1f; add = 0f; }
+            if (written >= 0f && Mathf.Abs(cam.fieldOfView - written) > 0.01f) baseFov = cam.fieldOfView;
+            float aspect = cam.aspect > 0.1f ? cam.aspect : 16f / 9f;
+            float minVertical = 2f * Mathf.Atan(Mathf.Tan(31f * Mathf.Deg2Rad) / aspect) * Mathf.Rad2Deg;
+            float floor = Mathf.Max(baseFov, Mathf.Min(minVertical, 60f));
+            add = Mathf.Lerp(add, extra, 1f - Mathf.Exp(-3f * dt));
+            written = Mathf.Min(floor + add, 75f);
+            cam.fieldOfView = written;
+        }
+
+        static float nextRoom, room;
+        static readonly Vector3[] Around =
+        {
+            new Vector3(1f, 0f, 0f), new Vector3(-1f, 0f, 0f), new Vector3(0f, 0f, 1f), new Vector3(0f, 0f, -1f),
+            new Vector3(0.71f, 0f, 0.71f), new Vector3(-0.71f, 0f, 0.71f), new Vector3(0.71f, 0f, -0.71f), new Vector3(-0.71f, 0f, -0.71f),
+        };
+
+        /// <summary>How closed-in a spot is, 0 (open ground) to 1 (a stall or a narrow aisle), from eight level
+        /// rays and one up; measured four times a second.</summary>
+        public static float Closeness(Vector3 eye, Transform ignore)
+        {
+            if (Time.unscaledTime < nextRoom) return room;
+            nextRoom = Time.unscaledTime + 0.25f;
+            const float reach = 7f;
+            float sum = 0f;
+            for (int i = 0; i < Around.Length; i++)
+                sum += RayFree(eye, Around[i], reach, ignore);
+            float avg = sum / Around.Length;
+            float roof = RayFree(eye, Vector3.up, 6f, ignore) < 6f ? 1f : 0f;
+            room = Mathf.Clamp01(Mathf.InverseLerp(5.5f, 1.8f, avg) * (0.6f + 0.4f * roof));
+            return room;
+        }
+
+        static readonly RaycastHit[] rayHits = new RaycastHit[12];
+
+        static float RayFree(Vector3 from, Vector3 dir, float reach, Transform ignore)
+        {
+            int n = Physics.RaycastNonAlloc(from, dir, rayHits, reach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            float nearest = reach;
+            for (int i = 0; i < n; i++)
+            {
+                var h = rayHits[i];
+                if (h.collider == null || h.collider is CharacterController) continue;
+                if (ignore != null && h.collider.transform.IsChildOf(ignore)) continue;
+                if (h.distance < nearest) nearest = h.distance;
+            }
+            return nearest;
+        }
+    }
+}

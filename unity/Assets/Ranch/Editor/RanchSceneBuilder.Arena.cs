@@ -57,7 +57,7 @@ namespace Ranch.EditorTools
             drum.SetFloat("_Metallic", 0.3f);
             AssetDatabase.CreateAsset(drum, Gen + "/ArenaBarrel.mat");
             var list = new List<GameObject>();
-            foreach (var (x, y) in new[] { (46f, 13f), (56f, 13f), (51f, 25f) })
+            foreach (var (x, y) in new[] { (47.5f, 15.5f), (54.5f, 15.5f), (51f, 27f) })      // clear of the jumps, so both can be up
             {
                 var b = new GameObject("ArenaBarrel");
                 b.transform.SetParent(barrels, false);

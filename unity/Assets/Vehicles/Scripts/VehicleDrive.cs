@@ -40,6 +40,7 @@ namespace Vehicles
         Transform view, viewParent;
         Vector3 viewLocalPos; Quaternion viewLocalRot;
         float speed, steer, spin, camYaw, camYawSmooth, saveAt;
+        readonly CameraView.ViewSolver viewSolver = new CameraView.ViewSolver { shortest = 2.5f };
         Quaternion[] rest;
         Collider[] own;
         BoxCollider box;
@@ -175,7 +176,7 @@ namespace Vehicles
             p.enabled = false;
             if (body != null) body.enabled = false;
             Current = this;
-            speed = 0f; camYaw = 0f; camYawSmooth = 0f;
+            speed = 0f; camYaw = 0f; camYawSmooth = 0f; viewSolver.Reset();
             Entered?.Invoke(this);
         }
 
@@ -252,7 +253,17 @@ namespace Vehicles
                 Vector3 behind = Quaternion.Euler(0f, camYawSmooth, 0f) * -fwd;
                 Vector3 cp = transform.position + behind * back + Vector3.up * high;
                 cp.y = Mathf.Max(cp.y, Ground(cp) + 1.2f);
-                view.position = Vector3.Lerp(view.position, cp, 1f - Mathf.Exp(-6f * dt));
+                // Buildings, walls, hills and tree crowns never come between the camera and the truck (B561).
+                Vector3 roof = transform.position + Vector3.up * 1.8f;
+                Vector3 off = cp - roof;
+                float far = off.magnitude;
+                Vector3 offDir = off / Mathf.Max(0.01f, far);
+                float offYaw = Mathf.Atan2(-offDir.x, -offDir.z) * Mathf.Rad2Deg;
+                float offPitch = Mathf.Asin(Mathf.Clamp(offDir.y, -1f, 1f)) * Mathf.Rad2Deg;
+                Vector3 solved = viewSolver.Solve(roof, offYaw, offPitch, far, transform, trailer != null ? trailer.transform : null, dt);
+                view.position = Vector3.Lerp(view.position, solved, 1f - Mathf.Exp(-6f * dt));
+                if (viewSolver.Clear(roof, (view.position - roof).normalized, (view.position - roof).magnitude, transform, trailer != null ? trailer.transform : null) < (view.position - roof).magnitude - 0.1f)
+                    view.position = solved;                    // never let the easing carry it through a wall
                 view.rotation = Quaternion.Slerp(view.rotation, Quaternion.LookRotation(transform.position + Vector3.up * 1.1f + fwd * 4f - view.position), 1f - Mathf.Exp(-8f * dt));
             }
             if (Time.unscaledTime > saveAt) { saveAt = Time.unscaledTime + 5f; SaveParked(); }
@@ -395,6 +406,7 @@ namespace Vehicles
                 note = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter };
             }
             btn.fontSize = Mathf.Max(15, (int)(Ranch.RanchHud.FontBase / 30f));
+            if (Opening.OpeningStory.Running) return;       // only Skip shows during the opening
             var r = ButtonRect();
             if (Driving)
             {
