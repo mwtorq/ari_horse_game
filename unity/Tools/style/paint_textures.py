@@ -31,7 +31,7 @@ SIZE = 1024
 # Grass ground is also made lighter and greener: bare ground past the reach of the grass blades (far hills) was a
 # dull dark olive next to the bright blades near the camera.
 # Lifted (second pass): bare ground past the reach of the drawn blades was much darker than the blades.
-GRASS_TONE = (1.20, 1.27, 0.94)
+GRASS_TONE = (1.04, 1.29, 1.20)
 # Paths and sand are made lighter and warmer: a clean sandy track instead of dark brown dirt.
 PATH_TONE = (1.20, 1.08, 0.98)
 SAND_TONE = (0.97, 0.90, 0.76)
