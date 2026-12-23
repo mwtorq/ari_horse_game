@@ -218,8 +218,10 @@ namespace Backlog
             var horn = Part("MerHorn", HornMesh(0.44f * k, 0.042f * k), Mat(baseMat, null, new Color(1f, 0.97f, 0.88f), 0.8f));
             Fix(horn, bones[head], headW, Matrix4x4.TRS(hornAt, Quaternion.FromToRotation(Vector3.up, axis), Vector3.one));
             // Fluke: from the end of the dock, back along the tail and flaring into two lobes.
-            Vector3 along = hair >= 0 ? ((Vector3)BindWorld(hair).GetColumn(3) - dockP).normalized : -fwd;
-            if (along.sqrMagnitude < 0.5f) along = -fwd;
+            // Carried out behind and a little down, like a fish's tail. (The Paint rig's tail bones hang straight
+            // down, so following them left the fluke dangling flat against the hocks: user, Dec 23.)
+            Vector3 along = (-fwd * 0.82f - up * 0.57f).normalized;
+            if (hair >= 0 && !Application.isPlaying) Debug.Log("[Backlog] mer fluke carried back, tail bones hang " + Vector3.Angle(((Vector3)BindWorld(hair).GetColumn(3) - dockP), -up).ToString("0") + " deg from down");
             // The fluke spreads in the horse's own up-and-down plane, so it shows broadside from either side.
             var fluke = Part("MerFluke", FlukeMesh(0.78f * k, 0.98f * k), Mat(baseMat, FinTexture(), fin, 0.55f));
             Fix(fluke, bones[dock], dockW, Matrix4x4.TRS(dockP, Quaternion.LookRotation(along, h.transform.right), Vector3.one));

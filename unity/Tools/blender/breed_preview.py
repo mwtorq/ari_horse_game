@@ -99,7 +99,7 @@ def feathers(o, arm, b, _hair):
     mw = o.matrix_world
     gname = {g.index: g.name for g in o.vertex_groups}
     me = o.data; me.calc_loop_triangles() if hasattr(me, "calc_loop_triangles") else None
-    top = 0.10 + 0.22 * f; tipz = 0.012; reach = 0.03 + 0.07 * f; width = 0.024
+    top = 0.10 + 0.20 * f; drop = 0.05 + 0.06 * f; reach = 0.012 + 0.025 * f; width = 0.009; floor_h = 0.06
     vuv = {}
     uvd = me.uv_layers.active.data
     for l in me.loops: vuv.setdefault(l.vertex_index, tuple(uvd[l.index].uv))
@@ -109,18 +109,20 @@ def feathers(o, arm, b, _hair):
         gs = [(gname[g.group], g.weight) for g in v.groups if g.weight > 1e-3]
         if not gs or not any(k in max(gs, key=lambda x: x[1])[0] for k in FEATHER_BONES): continue
         pw = mw @ v.co
-        if not (0.045 < pw.z < top): continue
+        if not (0.08 < pw.z < top): continue
         n = (mw.to_3x3() @ v.normal).normalized(); n.z = 0
         if n.length < 0.2: continue
         n.normalize()
-        back = max(0.0, n.y)            # +Y is behind the horse
-        if rng.random() > 0.5 + 0.5 * back: continue
-        t = n.cross(Vector((0, 0, 1))).normalized() * width * (0.8 + 0.4 * rng.random())
-        root = pw - n * 0.004
-        tip = Vector((pw.x, pw.y, tipz + 0.01 * rng.random())) + n * reach * (0.6 + 0.4 * back + 0.3 * rng.random())
-        mid = (root + tip) * 0.5 + n * reach * 0.35
+        back = n.y            # +Y is behind the horse
+        if back < -0.2 or rng.random() > 0.35 + 0.65 * max(0.0, back): continue
+        back = max(0.0, back)
+        t = n.cross(Vector((0, 0, 1))).normalized() * width * (0.7 + 0.6 * rng.random())
+        root = pw - n * 0.003
+        tip_h = max(floor_h, pw.z - drop * (0.6 + 0.6 * rng.random()))
+        tip = Vector((pw.x, pw.y, tip_h)) + n * reach * (0.5 + 0.8 * back + 0.3 * rng.random())
+        mid = (root + tip) * 0.5 + n * reach * 0.25
         i = len(verts)
-        verts += [root - t, root + t, mid - t * 1.2, mid + t * 1.2, tip - t * 1.4, tip + t * 1.4]
+        verts += [root - t, root + t, mid - t * 0.8, mid + t * 0.8, tip - t * 0.15, tip + t * 0.15]
         faces += [(i, i + 1, i + 3, i + 2), (i + 2, i + 3, i + 5, i + 4)]
         uvs += [vuv.get(v.index, (0.5, 0.5))] * 6   # the coat's color under the hair: white socks, white feathers
         groups += [gs] * 6

@@ -296,7 +296,10 @@ namespace Breeds.EditorTools
                 foreach (var v in verts) { float h = Vector3.Dot(v, up); lo = Mathf.Min(lo, h); hi = Mathf.Max(hi, h); }
                 // Sizes below are for a horse 1.6 units tall, as in the Blender preview.
                 float k = (hi - lo) / 1.6f, f = b.feather;
-                float top = (0.10f + 0.22f * f) * k, reach = (0.03f + 0.07f * f) * k, width = 0.024f * k, tipUp = 0.012f * k;
+                // Dec 23: thin tapered strands that hang a short way from the back of the cannon and fetlock and stop
+                // above the hoof (the earlier wide cards ran to the ground and hid the legs in a white bell).
+                float top = (0.10f + 0.20f * f) * k, drop = (0.05f + 0.06f * f) * k, reach = (0.012f + 0.025f * f) * k;
+                float width = 0.009f * k, floorH = 0.06f * k;
                 Vector3 back = coat.transform.InverseTransformDirection(-tilt.forward).normalized;
                 bool Lower(int bi) => bi >= 0 && bi < bones.Length && bones[bi] != null && rig.feather.Any(x => bones[bi].name.Contains(x));
                 var rng = new System.Random(7);
@@ -306,19 +309,20 @@ namespace Breeds.EditorTools
                     var w = weights[v];
                     if (!Lower(w.boneIndex0) || w.weight0 < 0.3f) continue;   // weights come sorted, heaviest first
                     float h = Vector3.Dot(verts[v], up) - lo;
-                    if (h < 0.045f * k || h > top) continue;
+                    if (h < 0.08f * k || h > top) continue;
                     Vector3 nh = normals[v] - Vector3.Dot(normals[v], up) * up;
                     if (nh.magnitude < 0.2f) continue;
                     nh.Normalize();
-                    float behind = Mathf.Max(0f, Vector3.Dot(nh, back));
-                    if (rng.NextDouble() > 0.5 + 0.5 * behind) continue;
-                    Vector3 t = Vector3.Cross(nh, up).normalized * width * (0.8f + 0.4f * (float)rng.NextDouble());
-                    Vector3 root = verts[v] - nh * 0.004f * k;
-                    Vector3 tip = verts[v] - (h - tipUp - 0.01f * k * (float)rng.NextDouble()) * up
-                                  + nh * reach * (0.6f + 0.4f * behind + 0.3f * (float)rng.NextDouble());
-                    Vector3 mid = (root + tip) * 0.5f + nh * reach * 0.35f;
+                    float behind = Vector3.Dot(nh, back);
+                    if (behind < -0.2f || rng.NextDouble() > 0.35 + 0.65 * Mathf.Max(0f, behind)) continue;
+                    behind = Mathf.Max(0f, behind);
+                    Vector3 t = Vector3.Cross(nh, up).normalized * width * (0.7f + 0.6f * (float)rng.NextDouble());
+                    Vector3 root = verts[v] - nh * 0.003f * k;
+                    float tipH = Mathf.Max(floorH, h - drop * (0.6f + 0.6f * (float)rng.NextDouble()));
+                    Vector3 tip = verts[v] - (h - tipH) * up + nh * reach * (0.5f + 0.8f * behind + 0.3f * (float)rng.NextDouble());
+                    Vector3 mid = (root + tip) * 0.5f + nh * reach * 0.25f;
                     int i = cv.Count;
-                    cv.AddRange(new[] { root - t, root + t, mid - t * 1.2f, mid + t * 1.2f, tip - t * 1.4f, tip + t * 1.4f });
+                    cv.AddRange(new[] { root - t, root + t, mid - t * 0.8f, mid + t * 0.8f, tip - t * 0.15f, tip + t * 0.15f });
                     for (int j = 0; j < 6; j++) { cn.Add(nh); cu.Add(uv[v]); cw.Add(w); }
                     tri.AddRange(new[] { i, i + 1, i + 3, i, i + 3, i + 2, i + 2, i + 3, i + 5, i + 2, i + 5, i + 4 });
                 }
