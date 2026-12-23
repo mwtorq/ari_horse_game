@@ -325,7 +325,7 @@
   },
   {
    "name": "horse_hair",
-   "base": "Textures/horse_hair_diff.jpg",
+   "base": "Textures/horse_hair_cut.png",
    "normal": "Textures/horse_hair_nor.jpg",
    "metallicGloss": "",
    "occlusion": "",
@@ -337,7 +337,7 @@
    "smoothness": 0.25,
    "metallic": 0.0,
    "cull": "off",
-   "alphaClip": 0.0,
+   "alphaClip": 0.4,
    "instancing": false
   },
   {
