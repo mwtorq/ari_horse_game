@@ -220,21 +220,6 @@ namespace People.EditorTools
                 m.SetOverrideTag("RenderType", "Transparent");
                 m.renderQueue = (int)RenderQueue.Transparent;
             }
-            if (s.name.Contains("Eyebrow") || s.name.Contains("Eyelash"))
-            {
-                // Eyebrow and eyelash cards are alpha-blended, after the cornea, and stay out of the depth and normals
-                // prepasses: as alpha-tested opaques their whole card reached the screen-space ambient occlusion and lit a
-                // pale, sharp-edged "lens" round each eye out to the temple (B577).
-                m.SetFloat("_Surface", 1f);
-                m.SetFloat("_Blend", 0f);
-                m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
-                m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-                m.SetFloat("_ZWrite", 0f);
-                m.SetFloat("_BlendModePreserveSpecular", 0f);
-                m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-                m.SetOverrideTag("RenderType", "Transparent");
-                m.renderQueue = (int)RenderQueue.Transparent + 1;
-            }
             AssetDatabase.CreateAsset(m, $"{Gen}/Materials/{assetName}.mat");
             return m;
         }

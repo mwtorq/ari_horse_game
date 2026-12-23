@@ -170,22 +170,6 @@ namespace People.EditorTools
                         sun.transform.rotation = Quaternion.Euler(30f, 235f, 0f);
                         Face(cam, anim);
                         Shoot(anim, cam, render, Path.Combine(dir, $"people-{model.ToLowerInvariant()}-sunlit.png"), false);
-                        // Same light with more shadow bias, and with the body not receiving shadows: which one clears the
-                        // contour bands (shadow acne from the face shading itself)?
-                        var extra = sun.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalLightData>();
-                        if (extra == null) extra = sun.gameObject.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalLightData>();
-                        bool pipe = extra.usePipelineSettings; float db = sun.shadowBias, nb = sun.shadowNormalBias;
-                        extra.usePipelineSettings = false;
-                        foreach (var (d, n, tag) in new[] { (1f, 2.5f, "bias-n25"), (2f, 1f, "bias-d2"), (1.5f, 2f, "bias-d15n2") })
-                        {
-                            sun.shadowBias = d; sun.shadowNormalBias = n;
-                            Shoot(anim, cam, render, Path.Combine(dir, $"people-{model.ToLowerInvariant()}-sunlit-{tag}.png"), false);
-                        }
-                        extra.usePipelineSettings = pipe; sun.shadowBias = db; sun.shadowNormalBias = nb;
-                        var body = smrs.Where(r => r.name.StartsWith("Body")).ToArray();
-                        foreach (var r in body) r.receiveShadows = false;
-                        Shoot(anim, cam, render, Path.Combine(dir, $"people-{model.ToLowerInvariant()}-sunlit-noreceive.png"), false);
-                        foreach (var r in body) r.receiveShadows = true;
                         var urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
                         if (urp != null) Debug.Log($"[People] sunlit {model}: pipeline shadow bias depth {urp.shadowDepthBias} normal {urp.shadowNormalBias}, distance {urp.shadowDistance}, cascades {urp.shadowCascadeCount}, res {urp.mainLightShadowmapResolution}");
                         sun.shadows = shadows; sun.transform.rotation = rot;
