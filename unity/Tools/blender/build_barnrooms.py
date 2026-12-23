@@ -449,18 +449,19 @@ for k, dy in enumerate((-0.12, 0.0, 0.12)):
 
 # --- food room (back, partition .. IN_Y1) ------------------------------------------------------------------
 BL, BW, BH = 1.0, 0.46, 0.36
+BSX = 0.8 if "barnDoor" in LEAN else 0.0          # the stack stands clear of the door into the barn (B480)
 for i, (bx_, by_, lvl) in enumerate([(LX0 + 1.0, IN_Y1 - 0.26, 0), (LX0 + 2.05, IN_Y1 - 0.26, 0), (LX0 + 3.1, IN_Y1 - 0.26, 0),
                                      (LX0 + 1.0, IN_Y1 - 0.74, 0), (LX0 + 2.05, IN_Y1 - 0.74, 0),
                                      (LX0 + 1.5, IN_Y1 - 0.26, 1), (LX0 + 2.55, IN_Y1 - 0.26, 1), (LX0 + 1.5, IN_Y1 - 0.74, 1),
                                      (LX0 + 2.0, IN_Y1 - 0.5, 2)]):
     rz = rng.uniform(-0.05, 0.05)
-    c = Vector((bx_, by_, LFL + BH / 2 + lvl * BH))
+    c = Vector((bx_ + BSX, by_, LFL + BH / 2 + lvl * BH))
     solid.append(box("Bale", "hay", c, (BL, BW, BH), rz=rz, bevel=0.03, uv=1.0))
     for off in (-0.28, 0.28):
         detail.append(box("Twine", "hay_twine", c + Matrix.Rotation(rz, 3, 'Z') @ Vector((off, 0, 0)), (0.012, BW + 0.012, BH + 0.012), rz=rz))
 # loose hay on the floor in front of the stack
 for k in range(14):
-    detail.append(box("Loose", "hay", (LX0 + rng.uniform(0.7, 3.4), IN_Y1 - rng.uniform(1.05, 1.6), LFL + 0.01),
+    detail.append(box("Loose", "hay", (LX0 + BSX + rng.uniform(0.7, 3.4), IN_Y1 - rng.uniform(1.05, 1.6), LFL + 0.01),
                       (rng.uniform(0.08, 0.25), rng.uniform(0.01, 0.03), 0.01), rz=rng.uniform(0, 3.1)))
 # feed bins: blue plastic drums along the outer wall, galvanized cans by the partition
 drum = gltf("Barrel_02", "br_drum", 3000, height=0.9)
