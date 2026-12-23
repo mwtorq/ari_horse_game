@@ -9,7 +9,7 @@ namespace Rider
     /// The year (backlog B78): four seasons of seven game days each, and every new game starts on the first
     /// day of spring. The clock reads "Spring, day 3  7:40 AM". Each season changes the land the way a real
     /// ranch year does: fresh green in spring, a warmer, sun-dried green in summer, gold and rust leaves with
-    /// tawny grass in fall, and dormant tan grass with dry brown leaves in winter. It retints loaded materials, and
+    /// tawny grass in fall, and snow over dry grass with dry brown leaves in winter. It retints loaded materials, and
     /// in fall and winter swaps the grass ground textures for seasonal copies (about 5 MB, 3 GB iPad B233).
     /// Puts itself on the player when the ranch scene loads.
     /// </summary>
@@ -103,6 +103,8 @@ namespace Rider
             static readonly Dictionary<Material, MatKeep> mats = new Dictionary<Material, MatKeep>();
             static readonly Dictionary<TerrainLayer, Texture2D> layers = new Dictionary<TerrainLayer, Texture2D>();
             static Texture autumnLeaves;
+            /// <summary>The world's own autumn-leaf materials: in winter they take the snow-dusted winter leaves too.</summary>
+            static readonly List<Material> autumn = new List<Material>();
 
             /// <summary>Leaf cards of the broadleaf trees (shared by the ranch and the world).</summary>
             static bool IsLeaf(string n) => n.StartsWith("leaf_cards");
@@ -133,6 +135,7 @@ namespace Rider
             {
                 var lv = new List<Material>(); var gr = new List<Material>(); var fl = new List<Material>();
                 leaves = lv; grass = gr; flowers = fl; ground = new List<TerrainLayer>();
+                autumn.Clear();
                 var seen = new HashSet<Material>();
                 void FromObject(GameObject go, bool detail, string protoName)
                 {
@@ -144,6 +147,7 @@ namespace Rider
                             string n = m.name;
                             if (IsAutumnLeaf(n) && autumnLeaves == null && m.HasProperty(BaseMap))
                                 autumnLeaves = mats.TryGetValue(m, out var k) ? k.map : m.GetTexture(BaseMap);
+                            if (IsAutumnLeaf(n)) { Keep(m); autumn.Add(m); }
                             if (IsLeaf(n)) { Keep(m); lv.Add(m); }
                             else if (detail)
                             {
@@ -174,6 +178,7 @@ namespace Rider
                     {
                         if (m == null || !seen.Add(m)) continue;
                         if (IsAutumnLeaf(m.name) && autumnLeaves == null && m.HasProperty(BaseMap)) autumnLeaves = m.GetTexture(BaseMap);
+                        if (IsAutumnLeaf(m.name)) { Keep(m); autumn.Add(m); }
                         if (IsLeaf(m.name)) { Keep(m); leaves.Add(m); }
                     }
             }
@@ -182,18 +187,24 @@ namespace Rider
             {
                 Gather(out var leaves, out var grass, out var flowers, out var ground);
                 // Leaves: the green atlas in spring and summer; the world's own autumn atlas (gold and rust) in
-                // fall; the same atlas darkened to dead brown in winter, as oaks hold their dry leaves.
+                // fall; in winter a thinned copy of it, dead brown and dusted with snow (B436), as oaks hold their
+                // dry leaves. The world's own autumn trees take the winter leaves too.
+                Texture winterLeaves = s == Season.Winter ? Resources.Load<Texture2D>("Seasons/leaf_winter_atlas") : null;
                 foreach (var m in leaves)
                 {
                     var k = mats[m];
                     bool turned = (s == Season.Fall || s == Season.Winter) && autumnLeaves != null;
-                    if (m.HasProperty(BaseMap)) m.SetTexture(BaseMap, turned ? autumnLeaves : k.map);
+                    bool snowy = winterLeaves != null;
+                    if (m.HasProperty(BaseMap)) m.SetTexture(BaseMap, snowy ? winterLeaves : turned ? autumnLeaves : k.map);
                     Color c = s == Season.Summer ? new Color(0.96f, 0.98f, 0.86f) :
                               s == Season.Fall ? (turned ? Color.white : new Color(1.15f, 0.82f, 0.45f)) :
-                              s == Season.Winter ? (turned ? new Color(0.62f, 0.5f, 0.42f) : new Color(0.7f, 0.58f, 0.42f)) :
+                              s == Season.Winter ? (snowy ? Color.white : turned ? new Color(0.62f, 0.5f, 0.42f) : new Color(0.7f, 0.58f, 0.42f)) :
                               Color.white;
                     if (m.HasProperty(BaseColor)) m.SetColor(BaseColor, k.color * c);
                 }
+                foreach (var m in autumn)
+                    if (m != null && m.HasProperty(BaseMap) && mats.TryGetValue(m, out var ak))
+                        m.SetTexture(BaseMap, winterLeaves != null ? winterLeaves : ak.map);
                 // Ground cover: the lawn, tall grass and wildflower tufts share one card atlas. In fall and winter it
                 // takes a seasonal copy (tawny grass and faded flowers; then dormant tan grass with no flowers at
                 // all), so the tint below only trims it. A multiply alone can't turn green blades tan.
@@ -217,8 +228,8 @@ namespace Rider
                     if (m.HasProperty(BaseColor)) m.SetColor(BaseColor, mats[m].color * c);
                 }
                 // Ground: URP's terrain shader ignores the layer's diffuse remap, so the grass layers take a
-                // seasonal copy of their texture in fall and winter (loaded only then). Dormant grass is tan, not
-                // white: no snow on the ranch (snow stays in the tundra).
+                // seasonal copy of their texture in fall and winter (loaded only then): tawny in fall, snow over
+                // dry straw in winter (B436), with the grass tufts cut short to stalk tips in the drifts.
                 foreach (var l in ground)
                 {
                     Texture2D t = null;

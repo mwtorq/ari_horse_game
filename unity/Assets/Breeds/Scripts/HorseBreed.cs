@@ -71,6 +71,14 @@ namespace Breeds
                 if (bones[i] != null && (i < pitch.Length ? pitch[i] : 0f) != 0f) written[i] = bones[i].localRotation;
         }
 
+        /// <summary>Applies the breed's bone edits right now. For editor stills, where no frame runs (the
+        /// mer-horse still, Dec 23).</summary>
+        public void PoseNow()
+        {
+            if (restScale == null || restScale.Length != bones.Length) Awake();
+            LateUpdate();
+        }
+
         void LateUpdate()
         {
             if (axis == null) axis = transform;
