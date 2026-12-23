@@ -209,7 +209,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - **Two barn cats** that wander the barn. (Checked in stills: "cats are good".)
 
 ### Horses
-- **17 breeds**, all rideable with their own gaits and tack. Six are common: Akhal-Teke, Arabian, Thoroughbred, Quarter Horse, Morgan and Paint. Eleven are rare: American Saddlebred (with the rack in place of the trot), Friesian, Clydesdale, Appaloosa, Mustang, Shetland pony and, *in progress* (B491), Andalusian, Haflinger, Gypsy Vanner, Percheron and Knabstrupper. They are reshaped from two rigged models, a paint horse and an Akhal-Teke.
+- **17 breeds**, all rideable with their own gaits and tack. Six are common: Akhal-Teke, Arabian, Thoroughbred, Quarter Horse, Morgan and Paint. Eleven are rare: American Saddlebred (with the rack in place of the trot), Friesian, Clydesdale, Appaloosa, Mustang, Shetland pony and, *in progress* (B491), Andalusian, Haflinger, Gypsy Vanner, Percheron and Knabstrupper. Every breed is reshaped from the same rigged horse with a full mane, each with its own height, build, neck and tail carriage and coats (*in progress*, B481: Akhal-Teke, Saddlebred, Arabian, Thoroughbred and Morgan moved onto it). Nana's starter Morgan keeps its own body.
 - **Realistic coats** for each breed, and random but realistic coats on wild horses.
 - **Name** any horse, including your starting ones.
 - Every horse is a **mare, stallion or gelding**, shown beside its name.
