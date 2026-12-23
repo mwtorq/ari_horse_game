@@ -611,8 +611,10 @@ namespace World.EditorTools
                     ("world-town-lane", new Vector2(441f, 92f), new Vector2(440f, 30f), 1.8f),
                     ("world-town-sidewalk", new Vector2(462f, 25.6f), new Vector2(500f, 33f), 1.7f),
                     ("world-city-sidewalk", new Vector2(2693f, 2645f), new Vector2(2760f, 2646.5f), 1.7f),
-                    ("world-town-lane-poles", new Vector2(398f, 82f), new Vector2(470f, 76f), 1.7f),
-                    ("world-city-corner", new Vector2(2722f, 2652f), new Vector2(2748f, 2634f), 1.7f),
+                    ("world-town-lane-poles", new Vector2(402f, 76.5f), new Vector2(470f, 79.5f), 1.7f),
+                    ("world-town-signs", new Vector2(538f, 33.5f), new Vector2(500f, 36f), 1.7f),
+                    ("world-smalltown-pine", new Vector2(163.2f, 1114.7f), new Vector2(131.5f, 1084.3f), 1.7f),
+                    ("world-city-corner", new Vector2(2728f, 2635.5f), new Vector2(2747f, 2645f), 1.7f),
                     ("world-town-top", new Vector2(441f, 31f), new Vector2(440f, 30f), 140f),
                     ("world-farm-heather", new Vector2(430f, 430f), new Vector2(400f, 520f), 2.2f),
                     ("world-show-grounds", new Vector2(560f, 30f), new Vector2(700f, 12f), 42f),
@@ -686,7 +688,7 @@ namespace World.EditorTools
             var cam = ShotCamera(68f, 200f);
             try
             {
-                foreach (var who in new[] { "Gary", "Mary", "Frank", "Ray", "Mark", "Gus", "Bea", "Jade", "Ida", "Greta" })
+                foreach (var who in new[] { "Gary", "Mary", "Frank", "Ray", "Mark", "Gus", "Bea", "Jade", "Ida", "Greta", "Diego", "Leo", "Owen", "Nora" })
                 {
                     var door = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
                         .FirstOrDefault(t => t.name.StartsWith("ShopDoor " + who));
@@ -698,6 +700,15 @@ namespace World.EditorTools
                     cam.transform.position = p;
                     cam.transform.rotation = Quaternion.LookRotation(q - p);
                     Render(cam, Path.Combine(dir, "world-shop-inside-" + who.ToLowerInvariant() + ".png"), 1600, 900);
+                    if (who == "Gary" || who == "Bea" || who == "Frank" || who == "Gus")
+                    {
+                        // B511: the shop front from the street, to show the window displays
+                        var pf = door.position + fwd * 6.5f + Vector3.up * 1.7f;
+                        var qf = door.position - fwd * 1.0f + Vector3.up * 1.6f;
+                        cam.transform.position = pf;
+                        cam.transform.rotation = Quaternion.LookRotation(qf - pf);
+                        Render(cam, Path.Combine(dir, "world-shop-front-" + who.ToLowerInvariant() + ".png"), 1600, 900);
+                    }
                 }
             }
             finally

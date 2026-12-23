@@ -157,6 +157,25 @@ ROADS = [
     {"pts": [P["farm_liz"], [150, -900], [-300, -1250], [-1100, -1600], [P["desert"][0] + 700, P["desert"][1] + 550], P["village_desert"]], "w": 2.6},
     {"pts": [BEACH, [(BEACH[0] - 300) / 2, -445], [-300, -432], [-235, -425]], "w": 2.4},             # coast lane
 ]
+# Small towns along the long roads (B523; user: "Expand the world to have additional small towns scattered around"):
+# each sits 75 m off its road at a bend, with a lane in. (key, name, road, point on it, side, shops)
+TOWNS = [("town_pine", "Pine Hollow", 12, 2, 1, [("Shop_Hank", "Hank's General Store"), ("Shop_Hazel", "Hazel's Bakery")]),
+         ("town_copper", "Copper Creek", 13, 2, -1, [("Shop_Walt", "Walt's General Store"), ("Shop_Dot", "Dot's Diner")]),
+         ("town_maple", "Maple Ridge", 14, 2, 1, [("Shop_Ruth", "Ruth's General Store"), ("Shop_Amos", "Amos's Tack")]),
+         ("town_dry", "Dry Wells", 15, 2, -1, [("Shop_Earl", "Earl's General Store")]),
+         ("town_bluebell", "Bluebell", 12, 4, -1, [("Shop_Lou", "Lou's General Store"), ("Shop_Pearl", "Pearl's Cafe")])]
+TOWN_IN = {}
+for key_, name_, ri_, pi_, side_, shops_ in TOWNS:
+    pts_ = ROADS[ri_]["pts"]
+    a_, b_ = pts_[pi_ - 1], pts_[pi_ + 1]
+    dx_, dz_ = b_[0] - a_[0], b_[1] - a_[1]
+    n_ = math.hypot(dx_, dz_)
+    px_, pz_ = -dz_ / n_ * side_, dx_ / n_ * side_
+    r0_ = pts_[pi_]
+    P[key_] = [round(r0_[0] + px_ * 75.0, 1), round(r0_[1] + pz_ * 75.0, 1)]
+    TOWN_IN[key_] = (float(r0_[0]), float(r0_[1]))
+    ROADS.append({"pts": [list(r0_), P[key_]], "w": 2.4})
+    print("small town", name_, P[key_])
 
 desert = blob(*P["desert"], 900, 380, seed=5, soft=160) * smoothstep(0, 120, sd)   # dunes ramp in from the shore
 tundra = blob(*P["tundra"], 1050, 330, seed=6, soft=180)
@@ -178,6 +197,7 @@ drive_d = raster_lines(DRIVE)
 
 pads = [("town", P["town"], 100, 60), ("city", P["city"], P["cityR"] + 30, 80),
         ("village_winter", P["village_winter"], 62, 55), ("village_desert", P["village_desert"], 62, 55)]
+pads += [(t_[0], P[t_[0]], 62, 55) for t_ in TOWNS]
 for k in ["farm_heather", "farm_arianna", "farm_liz", "farm_willow"]:
     pads.append((k, P[k], 70, 50))
 pads += [("showgrounds", P["showgrounds"], 165, 60), ("dressage", P["dressage"], 55, 40), ("jump", P["jump"], 55, 40), ("racetrack", P["racetrack"], 95, 50),
@@ -373,10 +393,21 @@ h = edge_h * (1 - wb) + h * wb
 # venues: level each of them again so every building sits on its floor and every arena is flat.
 # The town goes last and is square (its street grid runs out to 68 m, B520): the show grounds' falloff reached into
 # its east end and stood Rosa's and Juan's barns a meter into a rise.
+def _home_r1(h_, c, r, fall, target):
+    """Outer edge of a homestead's leveling (B521 follow-up): wide enough that the ramp from the yard to the land
+    round it stays under about 12% (Whitfield Farm's lane climbed at 39% where the yard sat 8 m above the coast)."""
+    th_ = np.linspace(0, 2 * np.pi, 48, endpoint=False)
+    rr_ = r + fall * 0.7
+    ii_ = np.clip(((c[1] + rr_ * np.sin(th_) + HALF) / D).astype(int), 0, N - 1)
+    jj_ = np.clip(((c[0] + rr_ * np.cos(th_) + HALF) / D).astype(int), 0, N - 1)
+    dh_ = float(np.max(np.abs(h_[ii_, jj_] - target)))
+    return r * 0.9 + max(r * 0.1 + fall * 0.7, dh_ / 0.08)
 for name, c, r, fall in sorted(pads, key=lambda p_: p_[0] == "town"):
     if name in ("city", "mine", "mercity") or name.startswith("cave"):
         continue
     r0, r1 = (74, 112) if name == "town" else (r * 0.9, r + fall * 0.7)
+    if name.startswith("home"):
+        r1 = _home_r1(h, c, r, fall, float(h[int((c[1] + HALF) / D), int((c[0] + HALF) / D)]))
     d_p = np.maximum(np.abs(X - c[0]), np.abs(Z - c[1])) if name == "town" else np.hypot(X - c[0], Z - c[1])
     w_p = 1 - smoothstep(r0, r1, d_p)
     h = h * (1 - w_p) + float(h[int((c[1] + HALF) / D), int((c[0] + HALF) / D)]) * w_p
@@ -393,8 +424,42 @@ h = h * (1 - beach_w) + beach_prof * beach_w
 # door: level the homesteads once more, last.
 for name, c, r, fall in pads:
     if name.startswith("home"):
-        w_p = 1 - smoothstep(r * 0.9, r + fall * 0.7, np.hypot(X - c[0], Z - c[1]))
-        h = h * (1 - w_p) + float(h[int((c[1] + HALF) / D), int((c[0] + HALF) / D)]) * w_p
+        t_ = float(h[int((c[1] + HALF) / D), int((c[0] + HALF) / D)])
+        r1_ = _home_r1(h, c, r, fall, t_)
+        w_p = 1 - smoothstep(r * 0.9, r1_, np.hypot(X - c[0], Z - c[1]))
+        h = h * (1 - w_p) + t_ * w_p
+        if r1_ > r + fall * 0.7 + 1:
+            print("homestead", name, "leveling widened to %.0f m" % r1_)
+# The tundra road (B521 follow-up) climbed at up to 40% where it crosses the rises: cut and fill along it so the
+# grade stays under 14%, carried 14 m to each side; its two ends stay put.
+_tr = np.array(ROADS[14]["pts"], np.float64)
+_s = np.concatenate([[0], np.cumsum(np.hypot(*(_tr[1:] - _tr[:-1]).T))])
+_ss = np.arange(0, _s[-1], 2.0)
+_px, _pz = np.interp(_ss, _s, _tr[:, 0]), np.interp(_ss, _s, _tr[:, 1])
+_ii, _jj = np.clip(((_pz + HALF) / D).astype(int), 0, N - 1), np.clip(((_px + HALF) / D).astype(int), 0, N - 1)
+_prof = h[_ii, _jj].astype(np.float64)
+_t = _prof.copy()
+for _ in range(40000):
+    _d = np.diff(_t)
+    _ex = np.sign(_d) * np.maximum(np.abs(_d) - 0.14 * 2.0, 0)
+    if np.abs(_ex).max() < 0.003:
+        break
+    _t[:-1] += 0.25 * _ex
+    _t[1:] -= 0.25 * _ex
+    _t[:40] = _prof[:40]
+    _t[-40:] = _prof[-40:]
+_dl = (_t - _prof).astype(np.float32)
+_acc = np.zeros((N, N), np.float32)
+_wt = np.zeros((N, N), np.float32)
+_wmax = np.zeros((N, N), np.float32)
+for k_ in np.nonzero(np.abs(_dl) > 0.02)[0]:
+    sl_ = (slice(max(_ii[k_] - 7, 0), _ii[k_] + 8), slice(max(_jj[k_] - 7, 0), _jj[k_] + 8))
+    w_ = (1 - smoothstep(6.0, 15.0, np.hypot(X[sl_] - _px[k_], Z[sl_] - _pz[k_]))).astype(np.float32)
+    _acc[sl_] += w_ * _dl[k_]
+    _wt[sl_] += w_
+    _wmax[sl_] = np.maximum(_wmax[sl_], w_)
+h = h + _wmax * np.where(_wt > 0, _acc / np.maximum(_wt, 1e-6), 0.0)
+print("tundra road: worst grade %.0f%% -> %.0f%% along it" % (100 * np.abs(np.diff(_prof)).max() / 2.0, 100 * np.abs(np.diff(_t)).max() / 2.0))
 h[i0:i0 + n_r, i0:i0 + n_r] = rsub
 
 # ------------------------------------------------------------------ splat weights
@@ -875,7 +940,7 @@ for tx_, tz_ in TOWN_STREET_TREES:
 # them, and two on the cross street. Driving is on the right: cars on the south curb face east (+x).
 # Each stands between doorways (the door probe found cars parked across home doors, run 51338868053).
 TOWN_CARS = [(30.5, 1, "VehTruck_red"), (-46.0, 1, "VehTruck_white"), (47.0, 1, "VehCar_sage"),
-             (-30.5, -1, "VehTruck_tan"), (46.0, -1, "VehCar_silver"), (-8.0, -1, "VehTruck_navy")]
+             (-30.5, -1, "VehTruck_tan"), (46.0, -1, "VehCar_silver"), (-40.0, -1, "VehTruck_navy")]   # x -8 was on the square's cobbles, wheels sunk in
 for lx, side, m_ in TOWN_CARS:
     put(m_, C[0] + lx, C[1] + side * 2.45, r=-90.0 if side > 0 else 90.0, col=1, y=base_y + 0.05)
 put("VehTruck_forest", C[0] + 1.95, C[1] + 30.5, r=0.0, col=1, y=base_y + 0.05)
@@ -902,6 +967,32 @@ for pz_ in (-50.6, 50.6):
         if k_:
             y0_ = ground(C[0] + px_, C[1] + pz_) - 0.05
             put("PowerLine", C[0] + px_, C[1] + pz_, r=0.0, col=0, y=y0_)      # spans west to the last pole
+# Road signs (B522; user: 'Signs indicating things like "horse crossing" in town'): horse crossing and speed limit
+# on the four roads into town, yield at the square, stop where the lanes meet the streets, horse parking by the
+# hitching rails. Each faces the traffic it is for, on that traffic's right (driving on the right).
+for ex_, ez_, r_ in ((70.0, 7.6, 90.0), (-70.0, -7.6, -90.0), (-6.9, 70.0, 0.0), (6.9, -70.0, 180.0)):
+    put("RoadSignSpeed", C[0] + ex_, C[1] + ez_, r=r_, col=1, y=ground(C[0] + ex_, C[1] + ez_))
+    hx_, hz_ = (ex_ * 1.25, ez_) if abs(ex_) > 50 else (ex_, ez_ * 1.25)
+    put("RoadSignHorse", C[0] + hx_, C[1] + hz_, r=r_, col=1, y=ground(C[0] + hx_, C[1] + hz_))
+for yx_, yz_, r_ in ((23.5, 6.9, 90.0), (-23.5, -6.9, -90.0), (-5.9, 23.5, 0.0), (5.9, -23.5, 180.0)):
+    put("RoadSignYield", C[0] + yx_, C[1] + yz_, r=r_, col=1, y=walk_y)
+for sx_, sz_, r_ in ((8.0, 50.6, 90.0), (-8.0, 43.4, -90.0), (8.0, -43.4, 90.0), (-8.0, -50.6, -90.0)):
+    put("RoadSignStop", C[0] + sx_, C[1] + sz_, r=r_, col=1, y=ground(C[0] + sx_, C[1] + sz_))
+for name, (lx, side) in SHOP_LOTS.items():
+    if name.startswith(("Gary", "Ray", "Mark", "Rosa", "Juan")):
+        out_ = 1.0 if lx > 0 else -1.0
+        px_ = lx - out_ * ((5.6 if name.startswith(("Rosa", "Juan")) else 3.4) + 1.6)
+        put("RoadSignParking", C[0] + px_, C[1] + side * 4.25, r=0.0 if side < 0 else 180.0, col=1, y=walk_y)
+# Road wear (B521): manhole covers on the center line, storm drains at the curbs, patched asphalt here and there.
+road_y = base_y + 0.05
+for mx_ in (-58.0, -33.0, 27.0, 52.0):
+    put("ManholeCover", C[0] + mx_, C[1] + 0.3, r=0.0, col=0, y=road_y + 0.005)
+for mz_ in (-50.0, 33.0, 55.0):
+    put("ManholeCover", C[0] - 0.2, C[1] + mz_, r=0.0, col=0, y=road_y + 0.005)
+for dx_, side in ((-41.0, 1), (-19.5 - 3.0, -1), (39.0, -1), (62.0, 1), (-63.0, -1)):
+    put("StormDrain", C[0] + dx_, C[1] + side * 3.2, r=0.0, col=0, y=road_y + 0.004)
+for px_, pz_, pr_ in ((-49.0, -1.2, 20.0), (34.0, 1.0, -70.0), (58.0, -0.6, 140.0), (0.8, -45.0, 80.0), (-0.5, 51.0, 10.0)):
+    put("AsphaltPatch", C[0] + px_, C[1] + pz_, r=pr_, col=0, y=road_y + 0.003)
 for lx, side in ((-29.8, 1), (20.2, 1), (-20.2, -1), (29.8, -1)):
     put("Barrel", C[0] + lx, C[1] + side * 6.6, r=float(rng_t.uniform(0, 360)), col=1, y=base_y)
 # Where the people stand (B158): each shopkeeper at their shop door, background people around the plaza.
@@ -1084,6 +1175,61 @@ for key_, vname_, came_, homes_, shop_, sname_ in [
         put("Barrel", V[0] + lx_, V[1] + lz_, col=1, y=vy_)
     ex_, ez_ = V[0] + 44 * math.cos(in_ + 0.16), V[1] + 44 * math.sin(in_ + 0.16)
     put("FarmSign", ex_, ez_, r=yaw_to(math.cos(in_), math.sin(in_)), col=1, cell=cell(vname_))
+# Small towns (B523): the same ring round a little square, homes in all eight colors, one or two shops opposite
+# the way in, lamps, a bench, a hitching rail and a trough, and the town's name board at the lane.
+rng_st = np.random.default_rng(523)
+for key_, vname_, _ri, _pi, _sd, shops_ in TOWNS:
+    V = P[key_]
+    vy_ = ground(*V)
+    came_ = TOWN_IN[key_]
+    in_ = math.atan2(came_[1] - V[1], came_[0] - V[0])
+    colors_ = list(rng_st.permutation(8) + 1)
+    shop_k_ = {4: shops_[0]} if len(shops_) == 1 else {3: shops_[0], 5: shops_[1]}
+    for k_ in range(1, 8):
+        th_ = in_ + 2 * math.pi * k_ / 8
+        rr_ = 31.0 + float(rng_st.uniform(-2.5, 2.5))
+        x_, z_ = V[0] + rr_ * math.cos(th_), V[1] + rr_ * math.sin(th_)
+        face_ = yaw_to(V[0] - x_, V[1] - z_)
+        if k_ in shop_k_:
+            store(shop_k_[k_][0], shop_k_[k_][1], x_, z_, face_, vy_, key_)
+            hx_, hz_ = local((x_, z_), face_, -4.6, 8.6)
+            put("HitchRail", hx_, hz_, r=face_, col=1, y=vy_)
+            if rng_st.random() < 0.7:                  # a pickup or car parked beside the store
+                vx_, vz_ = local((x_, z_), face_, 6.6, 8.4)
+                put(["VehTruck_red", "VehTruck_white", "VehTruck_tan", "VehTruck_forest", "VehCar_silver", "VehCar_navy"][int(rng_st.integers(6))],
+                    vx_, vz_, r=face_ + 180 + float(rng_st.uniform(-6, 6)), col=1, y=vy_ + 0.05)
+            for lx_ in (-2.6, 2.6):
+                fx_, fz_ = local((x_, z_), face_, lx_, 5.9)
+                put("FlowerPot", fx_, fz_, r=face_, col=1, y=vy_ + 0.02)
+        else:
+            put("House%d" % colors_[k_ % 8], x_, z_, r=face_ + float(rng_st.uniform(-4, 4)), col=1, y=vy_)
+            mx_, mz_ = local((x_, z_), face_, 2.8, 7.4)
+            put("Mailbox", mx_, mz_, r=face_, col=1, y=vy_)
+            # a picket-fenced back yard with a garden bed, as in the main town
+            cs_ = [local((x_, z_), face_, u_, v_) for u_, v_ in ((-5.8, -5.2), (-5.8, -14.5), (5.8, -14.5), (5.8, -5.2))]
+            for a_, b_ in zip(cs_, cs_[1:]):
+                L_ = math.hypot(b_[0] - a_[0], b_[1] - a_[1])
+                n_ = max(1, int(round(L_ / 2.4)))
+                ux_, uz_ = (b_[0] - a_[0]) / L_, (b_[1] - a_[1]) / L_
+                for j_ in range(n_):
+                    t_ = (j_ + 0.5) * L_ / n_
+                    put("PicketFence", a_[0] + ux_ * t_, a_[1] + uz_ * t_, r=yaw_to(ux_, uz_) - 90.0, s=[L_ / n_ / 2.4, 1, 1], col=1, y=vy_)
+            gx_, gz_ = local((x_, z_), face_, 0.0, -10.2)
+            put("GardenBed", gx_, gz_, r=face_ + 90, col=1, y=vy_)
+    for k_ in range(4):
+        th_ = in_ + math.pi / 4 + math.pi / 2 * k_
+        put("StreetLamp", V[0] + 11 * math.cos(th_), V[1] + 11 * math.sin(th_), r=math.degrees(-th_) + 90, col=1, y=vy_ + 0.02)
+    put("WaterTrough", V[0] + 2.5 * math.cos(in_ + math.pi / 2), V[1] + 2.5 * math.sin(in_ + math.pi / 2),
+        r=math.degrees(-in_), col=1, y=vy_)
+    bx_, bz_ = V[0] + 7.0 * math.cos(in_ + math.pi), V[1] + 7.0 * math.sin(in_ + math.pi)
+    put("Bench", bx_, bz_, r=yaw_to(math.cos(in_), math.sin(in_)), col=1, y=vy_)
+    put("TrashCan", bx_ + 1.6 * math.cos(in_ + math.pi / 2), bz_ + 1.6 * math.sin(in_ + math.pi / 2), col=1, y=vy_)
+    for lx_, lz_ in ((-1.2, 0.6), (0.9, -0.9)):
+        put("Barrel", V[0] + lx_ - 2.5 * math.cos(in_ + math.pi / 2), V[1] + lz_ - 2.5 * math.sin(in_ + math.pi / 2), col=1, y=vy_)
+    ex_, ez_ = V[0] + 44 * math.cos(in_ + 0.16), V[1] + 44 * math.sin(in_ + 0.16)
+    put("FarmSign", ex_, ez_, r=yaw_to(math.cos(in_), math.sin(in_)), col=1, cell=cell(vname_))
+    sx_, sz_ = came_[0] + 6.0 * math.cos(in_ + 2.4), came_[1] + 6.0 * math.sin(in_ + 2.4)
+    put("RoadSignSpeed", sx_, sz_, r=yaw_to(-math.cos(in_), -math.sin(in_)), col=1)
 
 # --- show grounds: dressage arena (20 x 60), jump ring (40 x 70, one course), barrel pen (cloverleaf)
 Dc = P["dressage"]
@@ -1275,6 +1421,12 @@ for x_ in slots_[1::2]:
 for x_ in slots_[::2]:
     for side_ in (-1, 1):
         put("TrashCan", x_ + 7.6, zs_ + side_ * 7.8, r=0.0, col=1, y=my_)
+for k_, x_ in enumerate(slots_):
+    put("ManholeCover", x_ + 3.0, zs_ + (1.8 if k_ % 2 else -2.2), r=0.0, col=0, y=c_y + 0.105)
+    if k_ % 2 == 0:
+        put("StormDrain", x_ - 6.5, zs_ + (6.75 if k_ % 4 else -6.75), r=0.0, col=0, y=c_y + 0.104)
+    if k_ % 3 == 1:
+        put("AsphaltPatch", x_ - 2.0, zs_ + (3.2 if k_ % 2 else -3.4), r=float(30 * k_), col=0, y=c_y + 0.103)
 for sz_ in (-8.5, 8.5):
     put("Crosswalk", Ct[0] - 1.5 * CELL, zs_ + sz_, r=0.0, col=0, y=c_y + 0.11)   # across the side street
 # city buildings on the back halves of the street's blocks
@@ -1312,6 +1464,7 @@ P["city_horse_yard"] = [float(Hm[0]), float(Hm[1] + 18)]
 map_places += [{"name": "City Market", "x": P["city_market"][0], "z": P["city_market"][1], "hidden": False},
                {"name": "City Horse Market", "x": float(Hm[0]), "z": float(Hm[1]), "hidden": False},
                {"name": "Grand Hotel", "x": P["city_hotel"][0], "z": P["city_hotel"][1], "hidden": False}]
+map_places += [{"name": t_[1], "x": P[t_[0]][0], "z": P[t_[0]][1], "hidden": False} for t_ in TOWNS]   # small towns (B523)
 
 # --- the hidden mer-city on the deep sea floor. Nothing of it reaches the surface: the water is opaque below 2 m and
 # its color stops changing below 16 m; the tallest spire ends 14 m under the surface. The only way in is the cave.
