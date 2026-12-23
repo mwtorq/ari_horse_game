@@ -786,8 +786,9 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
             rx = (cx0 + 0.31) if cret < 0 else (cx1 - 0.31)
             solid(front, (rx, cy + 0.31 + 0.85, FLOOR + 0.48), (0.62, 1.7, 0.96))
             m.box("t_wood", (rx, cy + 0.31 + 0.85, FLOOR + 0.99), (0.8, 1.76, 0.06))
-        m.box("t_iron", (cx0 + 0.55, cy, FLOOR + 1.12), (0.42, 0.36, 0.2))                             # till
-        m.box("t_iron", (cx0 + 0.55, cy + 0.1, FLOOR + 1.28), (0.34, 0.1, 0.12))
+        if GOODS is None or theme not in shop_goods.THEMES:                                            # dressed shops get a brass register from shop_goods
+            m.box("t_iron", (cx0 + 0.55, cy, FLOOR + 1.12), (0.42, 0.36, 0.2))                         # till
+            m.box("t_iron", (cx0 + 0.55, cy + 0.1, FLOOR + 1.28), (0.34, 0.1, 0.12))
         yb = hd - WT - 0.2
         def shelf(c0, c1, depth_dir):
             """Shelf unit between two floor points; returns [(point, along unit vector, usable length, board z)]."""
