@@ -355,7 +355,8 @@ def clear():
 
 
 # ------------------------------------------------------------------ buildings
-FLOOR, CEIL, WT = 0.18, 3.0, 0.25          # enterable shops: floor height, ceiling height, wall thickness
+FLOOR, CEIL, WT = 0.18, 3.0, 0.25
+PENDANTS = (-1.8, 1.0)                     # shop pendant lamps along the middle beam (Blender y); WorldTown matches          # enterable shops: floor height, ceiling height, wall thickness
 DOOR_W, DOOR_H = 1.5, 2.45
 
 
@@ -518,7 +519,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
             col_ = accent if k % 2 == 0 else "t_canvas"
             m.box(col_, (x, -hd - 0.75, 3.02), (sw, 1.6, 0.06), rot=(math.radians(-13), 0, 0))
             m.box(col_, (x, -hd - 1.54, 2.72), (sw, 0.03, 0.26))
-        # goods out on the boardwalk, clear of the doorway
+        # goods out on the boardwalk, clear of the doorway (dressed shops get real ones from shop_goods.extras)
         gz = 0.09
         def crate(x, y, sz_=0.5, z=gz):
             m.box("t_wood_old", (x, y, z + sz_ / 2), (sz_ * 1.2, sz_, sz_))
@@ -532,7 +533,9 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
             m.cyl("g_clay", (x, y, gz), r_ * 0.75, r_ * 1.5, sides=10, r1=r_)
             _blob(m, "t_green", (x, y, gz + r_ * 1.5 + r_ * 0.9), (r_ * 1.3, r_ * 1.3, r_ * 1.1), seed + x, sub=2, rough=0.35)
         xl, xr, yg = -pw / 2 + 0.75, pw / 2 - 0.75, -hd - 0.55
-        if theme == "garden":
+        if GOODS is not None and theme in shop_goods.THEMES:
+            pass
+        elif theme == "garden":
             for k, (x, y) in enumerate(((xl, yg), (xl + 0.55, yg - 0.35), (xr, yg), (xr - 0.55, yg - 0.3), (xl + 1.0, yg + 0.1))):
                 pot(x, y, 0.2 + 0.04 * (k % 2))
         elif theme in ("treats", "clothing"):
@@ -621,9 +624,17 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
         else:
             stock_shop(m, theme if theme in ("garden", "sales", "breeding", "treats", "tack", "clothing", "equipment") else "garden",
                        rows, hw, hd, seed, cols)
-    # a lantern under the middle beam
-    m.box("t_iron", (0, -0.6, CEIL - 0.35), (0.03, 0.03, 0.4))
-    m.box("t_white", (0, -0.6, CEIL - 0.62), (0.16, 0.16, 0.2))
+    if store:
+        # B511: two enamel pendant lamps hung from the middle beam (WorldTown puts a point light in each)
+        for py_ in PENDANTS:
+            m.box("t_iron", (0, py_, (CEIL - 0.18 + 2.42) / 2), (0.015, 0.015, CEIL - 0.18 - 2.42))
+            m.cyl("t_green", (0, py_, 2.27), 0.26, 0.16, sides=14, r1=0.06)
+            m.cyl("t_iron", (0, py_, 2.42), 0.04, 0.04, sides=8)
+            m.cyl("lamp_bulb", (0, py_, 2.2), 0.055, 0.09, sides=10, r1=0.04)
+    else:
+        # a lantern under the middle beam
+        m.box("t_iron", (0, -0.6, CEIL - 0.35), (0.03, 0.03, 0.4))
+        m.box("t_white", (0, -0.6, CEIL - 0.62), (0.16, 0.16, 0.2))
     return m.finish(), cols
 
 

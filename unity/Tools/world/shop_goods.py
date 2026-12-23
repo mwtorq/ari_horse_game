@@ -156,6 +156,85 @@ def _trade_boards(names):
     return im.filter(ImageFilter.GaussianBlur(0.5))
 
 
+def _paintings():
+    """Four small framed landscapes, 2 x 2 (original, procedural): meadow with a fence, mountains, red barn, sunset."""
+    S, h = 512, 256
+    im = Image.new("RGB", (S, S))
+    d = ImageDraw.Draw(im)
+    rnd = random.Random(31)
+    def sky(x0, y0, top, bot):
+        for y in range(h):
+            t = y / h
+            d.line([(x0, y0 + y), (x0 + h, y0 + y)], fill=tuple(int(a + (b - a) * t) for a, b in zip(top, bot)))
+    for k in range(4):
+        x0, y0 = (k % 2) * h, (k // 2) * h
+        if k == 3:
+            sky(x0, y0, (250, 150, 70), (120, 60, 90))
+            d.ellipse([x0 + 100, y0 + 120, x0 + 156, y0 + 176], fill=(255, 210, 120))
+        else:
+            sky(x0, y0, (110, 160, 215), (215, 230, 240))
+        if k == 1:
+            for j in range(3):
+                cx = x0 + 40 + j * 80 + rnd.randint(-10, 10)
+                d.polygon([(cx - 70, y0 + 170), (cx, y0 + 70 + rnd.randint(0, 30)), (cx + 70, y0 + 170)], fill=(95, 100, 120))
+                d.polygon([(cx - 16, y0 + 100), (cx, y0 + 78), (cx + 16, y0 + 100)], fill=(240, 240, 245))
+        ground = (110, 140, 60) if k != 3 else (70, 60, 45)
+        d.polygon([(x0, y0 + 170), (x0 + 90, y0 + 150), (x0 + 180, y0 + 165), (x0 + h, y0 + 150), (x0 + h, y0 + h), (x0, y0 + h)], fill=ground)
+        if k == 0:
+            for j in range(9):
+                fx = x0 + 10 + j * 30
+                d.rectangle([fx, y0 + 175, fx + 5, y0 + 215], fill=(240, 235, 225))
+            for fy in (183, 200):
+                d.rectangle([x0, y0 + fy, x0 + h, y0 + fy + 4], fill=(240, 235, 225))
+        if k == 2:
+            d.rectangle([x0 + 80, y0 + 120, x0 + 180, y0 + 190], fill=(150, 35, 30))
+            d.polygon([(x0 + 72, y0 + 122), (x0 + 130, y0 + 85), (x0 + 188, y0 + 122)], fill=(80, 75, 70))
+            d.rectangle([x0 + 115, y0 + 145, x0 + 145, y0 + 190], fill=(235, 225, 210))
+        if k == 3:
+            # a horse and rider seen against the sunset
+            hx, hy = x0 + 150, y0 + 190
+            d.ellipse([hx - 30, hy - 22, hx + 26, hy + 2], fill=(25, 20, 25))
+            d.polygon([(hx + 20, hy - 18), (hx + 42, hy - 44), (hx + 52, hy - 38), (hx + 30, hy - 8)], fill=(25, 20, 25))
+            for lx in (-24, -12, 10, 20):
+                d.rectangle([hx + lx, hy - 4, hx + lx + 4, hy + 26], fill=(25, 20, 25))
+            d.rectangle([hx - 6, hy - 46, hx + 4, hy - 18], fill=(25, 20, 25))
+            d.ellipse([hx - 8, hy - 58, hx + 6, hy - 44], fill=(25, 20, 25))
+    return im.filter(ImageFilter.GaussianBlur(1.2))
+
+
+# Chalkboard price lists, by kind of shop (4 boards, 2 x 2 in one block).
+CHALK = [
+    ("TODAY", ["Saddle pads ...... 12", "Hoof oil ........... 6", "Sweet feed ........ 8", "Carrots .............. 3"]),
+    ("FRESH TODAY", ["Apple pie ........... 10", "Pancakes ........... 12", "Hot cocoa .......... 8", "Lemonade ........... 4"]),
+    ("THIS WEEK", ["Nails, 1 lb ....... 3", "Boards ............... 5", "Seed packets ..... 2", "Lantern oil ........ 4"]),
+    ("NEW IN", ["Felt hats", "Riding boots", "Silver rings", "Picture books"]),
+]
+CHALK_OF = {"tack": 0, "feed": 0, "treats": 0, "vet": 0, "farrier": 0, "sales": 0, "breeding": 0,
+            "bakery": 1, "cafe": 1, "diner": 1, "grocery": 1, "general": 2, "equipment": 2, "garden": 2,
+            "clothing": 3, "jewelry": 3, "books": 3, "gifts": 3}
+
+
+def _chalkboards():
+    S, h = 1024, 512
+    im = Image.new("RGB", (S, S), (40, 30, 22))
+    d = ImageDraw.Draw(im)
+    for k, (title, lines) in enumerate(CHALK):
+        x0, y0 = (k % 2) * h, (k // 2) * h
+        d.rectangle([x0 + 22, y0 + 22, x0 + h - 22, y0 + h - 22], fill=(38, 44, 40))
+        for j in range(40):                                  # chalk dust smears
+            r = random.Random(k * 100 + j)
+            x, y = x0 + r.randint(30, h - 60), y0 + r.randint(30, h - 40)
+            d.line([(x, y), (x + r.randint(20, 60), y + r.randint(-4, 4))], fill=(58, 64, 60), width=r.randint(3, 8))
+        f = _font(64, serif=True)
+        tw = d.textlength(title, font=f)
+        d.text((x0 + (h - tw) / 2, y0 + 50), title, font=f, fill=(235, 235, 225))
+        d.line([(x0 + 80, y0 + 130), (x0 + h - 80, y0 + 130)], fill=(220, 220, 210), width=4)
+        f2 = _font(38)
+        for i, ln in enumerate(lines):
+            d.text((x0 + 60, y0 + 165 + i * 72), ln, font=f2, fill=(230, 230, 220) if i % 2 == 0 else (240, 225, 160))
+    return im.filter(ImageFilter.GaussianBlur(0.7))
+
+
 def _sack(text, sub, ink, hessian, seed):
     im = hessian.copy().resize((512, 512))
     d = ImageDraw.Draw(im, "RGBA")
@@ -288,7 +367,11 @@ class Atlas:
             u, v = a + (c - a) * u, b + (d - b) * v
         return (u0 + u * s, v0 + v * s)
 
+    def free(self):
+        return G * G - len(self.used)
+
     def save(self, tex_dir):
+        print("GOODS atlas cells used", len(self.used), "of", G * G)
         self.diff.save(os.path.join(tex_dir, "goods_atlas_diff.jpg"), quality=90)
         self.nor.save(os.path.join(tex_dir, "goods_atlas_nor.jpg"), quality=92)
         self.mask.save(os.path.join(tex_dir, "goods_atlas_mask.png"))
@@ -365,6 +448,8 @@ class Library:
         at.add("rack_wood", Image.open(os.path.join(tex_dir, "town_wood_diff.jpg")), Image.open(os.path.join(tex_dir, "town_wood_nor.jpg")),
                smooth=0.2)
         at.add("tack", rimg("horse_tack_diff.jpg"), rimg("horse_tack_nor.jpg"), smooth=0.4, span=2)
+        at.add("paintings", _paintings(), smooth=0.4)
+        at.add("chalk", _chalkboards(), smooth=0.1, span=2)
         for b in range(0, len(SIGN_ORDER), 6):
             at.add("trade%d" % (b // 6), _trade_boards(SIGN_ORDER[b:b + 6]), smooth=0.35, span=2)
         for key, (pid, tris, metal, smooth) in ASSETS.items():
@@ -992,6 +1077,42 @@ class Goods:
         self._face([V[0, 0, 0], V[0, 0, 1], V[0, 1, 1], V[0, 1, 0]], cell, edge)
         self._face([V[1, 0, 1], V[1, 0, 0], V[1, 1, 0], V[1, 1, 1]], cell, edge)
 
+    def panel(self, cell, sub, x, y, z, w, h, face, frame="rack_wood", depth=0.025, border=0.04):
+        """A flat picture on a wall (painting, chalkboard): a closed slab in a wood frame, `face` = facing angle.
+        sub = (u0, v0, u1, v1) part of the cell shown on the front."""
+        d = Vector((math.cos(face), math.sin(face), 0))
+        side = Vector((-d.y, d.x, 0))
+        up = Vector((0, 0, 1))
+        c = Vector((x, y, z))
+        if frame:
+            self.box(c + d * (depth / 2), (abs(side.x) * (w + 2 * border) + abs(d.x) * depth,
+                                            abs(side.y) * (w + 2 * border) + abs(d.y) * depth, h + 2 * border), 0.0, frame)
+        V = {}
+        for a in (0, 1):
+            for b in (0, 1):
+                for e in (0, 1):
+                    V[a, b, e] = self.bm.verts.new(c + side * (a - 0.5) * w + up * (b - 0.5) * h + d * (depth + 0.004 * e - 0.002))
+        u0, v0, u1, v1 = sub
+        edge = [(u0, v0)] * 4
+        self.sub = None
+        self._face([V[0, 0, 1], V[1, 0, 1], V[1, 1, 1], V[0, 1, 1]], cell, [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
+        self._face([V[0, 1, 0], V[1, 1, 0], V[1, 0, 0], V[0, 0, 0]], cell, edge)
+        self._face([V[0, 0, 0], V[1, 0, 0], V[1, 0, 1], V[0, 0, 1]], cell, edge)
+        self._face([V[0, 1, 1], V[1, 1, 1], V[1, 1, 0], V[0, 1, 0]], cell, edge)
+        self._face([V[0, 0, 0], V[0, 0, 1], V[0, 1, 1], V[0, 1, 0]], cell, edge)
+        self._face([V[1, 0, 1], V[1, 0, 0], V[1, 1, 0], V[1, 1, 1]], cell, edge)
+
+    def bell(self, x, y, z):
+        """A brass counter bell."""
+        self.lathe((x, y, z), [(0.0, 0.0), (0.045, 0.0), (0.045, 0.01), (0.04, 0.03), (0.022, 0.05), (0.0, 0.058)], "gold", sides=10)
+
+    def scale(self, x, y, z, rz):
+        """A shop scale: iron base, column and a steel pan."""
+        self.box((x, y, z + 0.03), (0.3, 0.22, 0.06), rz, "iron")
+        self.box((x, y, z + 0.14), (0.05, 0.05, 0.16), rz, "iron")
+        self.lathe((x, y, z + 0.22), [(0.0, 0.0), (0.13, 0.0), (0.15, 0.03), (0.0, 0.03)], "steel", sides=12)
+        self.box((x, y - 0.11, z + 0.1), (0.16, 0.02, 0.1), rz, "paint_white")
+
     def candle(self, x, y, z, h=0.18):
         self.lathe((x, y, z), [(0.0, 0), (0.025, 0), (0.025, h), (0.0, h)], "paint_white", sides=8)
 
@@ -1319,9 +1440,71 @@ def dress(lib, theme_name, rows, hw, hd, seed, cols, FLOOR, WT, CEIL):
     THEMES[theme_name](g, rows, hw, hd, fl, cols, hmax_of, WT, CEIL)
     # the trade board over the back shelves, facing the door (clear of the shelf tops and the ceiling beam)
     g.trade_board(theme_name, 0.0, hd - WT, fl + 2.47, 1.9, 0.3, -math.pi / 2)
+    extras(g, theme_name, hw, hd, fl, WT)
     print("GOODS shop", theme_name, "tris", g.tris(), "placed", sorted(STATS.items(), key=lambda kv: -kv[1])[:6])
     STATS.clear()
     return g
+
+
+PORCH = {   # goods out on the boardwalk in front of the shop, clear of the doorway (left end, right end)
+    "garden": (["plant", "clay_pot", "plant"], ["planter", "can_water"]), "feed": (["sacks"], ["bale", "bucket"]),
+    "treats": (["apples"], ["sacks", "bucket"]), "tack": (["saddle"], ["bucket", "crate"]),
+    "clothing": (["boots_rubber", "bucket_hat"], ["crate"]), "equipment": (["jerry_metal", "jerry"], ["crate", "bucket"]),
+    "farrier": (["bucket", "crate"], ["bale"]), "general": (["sacks"], ["crate", "apples"]),
+    "sales": (["bale"], ["bucket", "crate"]), "breeding": (["bale"], ["bucket"]), "vet": (["bucket"], ["crate"]),
+    "bakery": (["crate"], ["plant"]), "cafe": (["plant"], ["plant"]), "diner": (["crate"], ["plant"]),
+    "grocery": (["apples", "crate"], ["apples"]), "jewelry": (["plant"], ["plant"]), "books": (["crate"], ["plant"]),
+    "gifts": (["plant", "crock"], ["basket"]),
+}
+
+
+def extras(g, theme, hw, hd, fl, WT):
+    """What every real shop has besides its stock (B511 second pass): a door mat, framed pictures on
+    the side walls above the shelves, a chalkboard price list on the counter front, a bell (and a scale where goods
+    are weighed) on the counter, and goods out on the front porch."""
+    # door mat just inside
+    g.box((0.0, -hd + WT + 0.55, fl + 0.006), (1.2, 0.7, 0.012), 0.0, "hessian")
+    # pictures high on the side walls (above shelves and racks, under the beams)
+    for s in ((-1, 1) if wants_side_shelves(theme) else ()):      # tack, clothing, farrier: the walls carry goods
+        x = s * (hw - WT)
+        face = math.pi if s > 0 else 0.0
+        for k, y in enumerate((-1.3, 1.6)):
+            q = g.rnd.randrange(4)
+            g.panel("paintings", ((q % 2) / 2, 1 - (q // 2 + 1) / 2, (q % 2 + 1) / 2, 1 - (q // 2) / 2), x, y, fl + 2.5,
+                    0.42, 0.28, face, frame="gold" if (k + s) % 2 else "rack_wood")
+    # chalkboard on the counter front, facing the door
+    k = CHALK_OF.get(theme, 0)
+    g.panel("chalk", ((k % 2) / 2 + 0.01, 1 - (k // 2 + 1) / 2 + 0.01, (k % 2 + 1) / 2 - 0.01, 1 - (k // 2) / 2 - 0.01),
+            -1.3, 2.3 - 0.31, fl + 0.5, 0.62, 0.62, -math.pi / 2, frame="rack_wood", depth=0.02, border=0.03)
+    # bell and a ledger on the counter; a scale where goods are weighed
+    top = fl + 1.02
+    g.bell(-0.9, 2.15, top)
+    g.book(-0.45, 2.35, top, 0.2, g.rnd.randrange(8), 0.035, 0.3, 0.22)
+    if theme in ("feed", "grocery", "general", "bakery", "treats", "garden"):
+        g.scale(1.75, 2.35, top, 0.0)
+    # the porch: deck top 0.09 below the floor's 0.18; clear of the 1.5 m doorway
+    py, pz = -hd - 0.62, fl - 0.09
+    left, right = PORCH.get(theme, ([], []))
+    for side, keys in ((-1, left), (1, right)):
+        x = side * (hw - 0.95)
+        for key in keys:
+            if key == "sacks":
+                g.sack_pile(x, py, pz, 0.0, ["sack_oats", "sack_sweet", "sack_pellet", "sack_bran"], layers=2)
+                w = 1.0
+            elif key == "bale":
+                g.hay_bale(x, py, pz, 0.0)
+                w = 0.95
+            elif key == "apples":
+                in_crate_tilted("apple", 10)(g, Vector((x - 0.25 * side, py, pz)), 0.0, Vector((0, -1, 0)), 0.5, Vector((side, 0, 0)))
+                w = 0.6
+            elif key == "saddle":
+                g.saddle_stand(x, py, pz, 0.0)
+                w = 0.9
+            else:
+                dm = g.dim(key)
+                g.put(key, x, py, pz, g.rnd.uniform(-0.4, 0.4))
+                w = max(dm.x, dm.y) + 0.15
+            x -= side * w
 
 
 SIDE_SHELVES = {"tack": False, "clothing": False, "equipment": True, "farrier": False}
