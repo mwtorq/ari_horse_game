@@ -1,12 +1,13 @@
 # A Horse Chapter
 
-**A Horse Chapter** is a realistic 3D horse ranch game for **iPhone and iPad**. You leave a New York apartment to take over your great-grandmother Nina's rundown ranch. You repair it, care for and ride your horses, tame wild ones, buy and breed more, compete in shows and championships, earn coins in town, and explore a large world with a country town, neighbor farms, a city, a desert, a tundra and a hidden city under the sea.
+**A Horse Chapter** is a realistic 3D horse ranch game for **iPhone and iPad, and for Android phones and tablets**. You leave a New York apartment to take over your great-grandmother Nina's rundown ranch. You repair it, care for and ride your horses, tame wild ones, buy and breed more, compete in shows and championships, earn coins in town, and explore a large world with a country town, neighbor farms, a city, a desert, a tundra and a hidden city under the sea.
 
 A Horse Chapter is being built in **Unity 6.3 LTS with URP**, in the [`unity/`](unity/) folder. Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
 
 - **Bundle ID:** `com.timberwilde.ahorsechapter`
 - **Engine:** Unity `6000.3.29f1`, Universal Render Pipeline (fallback: Godot 4)
-- **Distribution:** unsigned IPA for SideStore, built on GitHub-hosted macOS runners (there is no Mac in the loop)
+- **Distribution:** unsigned IPA for SideStore, built on GitHub-hosted macOS runners (there is no Mac in the loop), and an APK for Android to install by hand, built on Linux runners. Neither is published to a store.
+- **One game on both:** the iOS and Android builds come from the same Unity project and the same generated scene, and every feature ships on both (rule in [`CLAUDE.md`](CLAUDE.md)).
 
 Status as of December 23, 2026 (through PR 325): in active development. Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*. Each merge reaches the dev download with the next `ongoing` build. Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check. The live status of each item, by backlog ID, is in [`docs/request-backlog.md`](docs/request-backlog.md).
 
@@ -181,6 +182,8 @@ Still wanted beyond the 42 points: cloud accounts and saves across devices (scaf
 
 The latest build of the `ongoing` branch is published to the prerelease **[`unity-dev-latest`](https://github.com/mwtorq/ari_horse_game/releases/tag/unity-dev-latest)** as `AHorseChapter-dev-unsigned.ipa`. Install it with SideStore. The release notes name the GitHub Actions run that built it and list the pull requests and commits it added.
 
+The **Android** build of the same commit is on the same page as `AHorseChapter-dev.apk`. Download it on the phone or tablet, open it and allow the install ("install unknown apps" for the browser or files app). It needs a 64-bit ARM device. A new APK installs over the old one and keeps its saves; the notes' "Android APK" line names the run that built it.
+
 Feature-branch builds go to `unity-dev-preview`, and the world map branch goes to `unity-dev-world`. Use those only for testing a branch.
 
 ## What's in the game (feature by feature)
@@ -331,6 +334,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - Hoof beats and footsteps that match the ground, horse breathing (rising with the gait) and voice (whinny, nicker, snort), tack, gate, pump and hay sounds, and background sound per region. All CC0. **(Checked on device: "sounds is good for now".)** See [`unity/Assets/Sound/README.md`](unity/Assets/Sound/README.md).
 
 ### App
+- **iPhone, iPad and Android (B660):** the same game on all three, from one Unity project: the same world, features, look, controls and save format. On Android the picture fills the whole screen, under a camera cut-out too, and the buttons and text keep clear of it, as they do around an iPhone's notch. *(The Android build is new and still awaits its first check on a device.)*
 - App icon: the paint horse on a blue background.
 - The app is named A Horse Chapter under the icon and on the title screen.
 
@@ -357,6 +361,7 @@ The full design checklist is [`docs/game-design-42.md`](docs/game-design-42.md),
 | [`unity/THIRD_PARTY_NOTICES.md`](unity/THIRD_PARTY_NOTICES.md) | License of every asset in the game |
 | [`docs/`](docs/) | Build handoff, request backlog, 42-point design, preferences, world map guide |
 | `concept-art-gallery/`, `media/` | Concept art the game is judged against |
+| `.github/workflows/` | The iOS build (`unity-ios.yml`), the Android build (`unity-android.yml`), the README check |
 | `HorseGame/` | **Legacy** Swift/SceneKit app (old bundle ID `com.timberwilde.horse_game`). Kept for reference. |
 | `web-3d-game/` | **Legacy** Three.js prototype. Reference only; never published. |
 | `accounts-api/` | Scaffold for cross-device accounts and cloud saves (not yet wired to the Unity game) |
@@ -374,6 +379,8 @@ There are two kinds of run:
 - **Download builds** (`ongoing`): always make the IPA and render no stills. About 24 to 31 minutes (for example run [51378984628](https://github.com/mwtorq/ari_horse_game/actions/runs/51378984628), 24 minutes).
 
 Commit tags pick the stills: `[shots: breed,people]` renders only stills whose file names start with those prefixes, and `[no shots]` renders none. Hand-started runs take `ipa` and `shots` inputs. A new push does not cancel a running build; it waits, and only the newest waiting push builds. The runs need the repository secrets `UNITY_LICENSE`, `UNITY_EMAIL` and `UNITY_PASSWORD`.
+
+The **Android build** ([`.github/workflows/unity-android.yml`](.github/workflows/unity-android.yml)) runs beside the iOS one on Linux only: it generates the same scene and packs an APK (package `com.timberwilde.ahorsechapter`). Builds of `ongoing` always make it and add it to `unity-dev-latest` as `AHorseChapter-dev.apk`; feature branches make it only when the head commit says `[apk]` (it goes to `unity-dev-preview`). The APK is signed with one key that CI derives from the Unity license secret, so it is the same in every build and is stored nowhere.
 
 The **README check** ([`.github/workflows/readme-check.yml`](.github/workflows/readme-check.yml)) runs in seconds on Linux. It fails a PR into `ongoing` or `main` that changes the game (`unity/Assets/**`) without changing `README.md`, unless the PR description says `[no readme]` (for changes a player can't see, such as build hooks or test stills). It runs on each PR, again on the merge into `ongoing` or `main` (which also catches PRs whose last commit said `[skip ci]`), and by hand for one PR number.
 

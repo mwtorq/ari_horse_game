@@ -7,7 +7,7 @@ Every design decision made for **A Horse Chapter**, from the first Cursor-era pr
 - **"Thread's reading"** marks a choice a build thread made to fill a gap the user left open. The user can overrule it at any time.
 - **Upkeep:** every thread adds each new user decision here, in the same PR as the work (rule in [`CLAUDE.md`](../CLAUDE.md)). A new decision that replaces an old one strikes the old line and points to the new one. The same record is published as a page for the user.
 
-Last updated: Dec 23, 2026, 2:10 PM CST (backlog through B651).
+Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 
 ## Contents
 
@@ -87,6 +87,9 @@ Last updated: Dec 23, 2026, 2:10 PM CST (backlog through B651).
 - **Dec 19:** app icon option C: the paint horse on blue, no tack (B164, B165); eye fixed through three rounds, v3 accepted ("Horse icon looks better", B200).
 - **Dec 22, 3:57 PM:** every feature goes into `ongoing` and every download.
 - **Dec 23, 12:41 PM:** Android copy with exact parity (section 1).
+- **Dec 23, 2:41 PM (B660):** the Android copy is built from the same Unity project as the iPhone and iPad game (one code base, one generated scene, the same settings), as an APK to install by hand, package name `com.timberwilde.ahorsechapter`, never published to a store. *Thread's reading of "an exact representation of the iOS version".*
+- **Dec 23, 2:41 PM (B661):** from now on every feature, fix, look and save ships on iOS and Android in the same PR; platform-only code needs its match for the other platform. Rule in `CLAUDE.md`.
+- **Dec 23 (B660, thread's choice):** the APK is signed with one key that is the same in every build (derived in CI from the Unity license secret, stored nowhere), so a new APK installs over the old one and keeps its saves. The APK sits beside the IPA on `unity-dev-latest` as `AHorseChapter-dev.apk`.
 
 ## 4. Art direction and look
 
