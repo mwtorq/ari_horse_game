@@ -212,19 +212,43 @@ CITY_CELL = 74.0
 CITY_MARKET_BLOCKS = ((-1, -1), (-2, -1), (-1, -2), (-2, -2), (0, -2))
 CENTRAL_PARK = ((3, 3), (3, 4), (4, 3), (4, 4))
 CITY_HALL = (0, 2)
+CITY_HORSE_BLOCK = (-5, -5)                           # the horse market by the road in (B674)
 CITY_ARENA = ((-5, 5), (-5, 6), (-4, 5), (-4, 6))
 OLD_TOWN = (8, 8)                                      # the far north-east: low, older streets (label only)
 def city_block_xz(ci_, cj_):
     return P["city"][0] + ci_ * CITY_CELL, P["city"][1] + cj_ * CITY_CELL
+# Landmark buildings (B674, user: "city needs substantially more landmarks", "it is a CITY"): model, map name, the
+# block (or the south-west block of a 2 x 2 group) and the group size. Models: build_town_art.py LANDMARK_MODELS.
+LANDMARKS = [("LmStation", "Union Station", (6, -3), 1), ("LmBusDepot", "Bus Terminal", (7, -3), 1),
+             ("LmMuseum", "City Museum", (5, 3), 1), ("LmLibrary", "Public Library", (2, 4), 1),
+             ("LmCourthouse", "Courthouse", (1, 3), 1), ("LmCathedral", "St. Mary's Cathedral", (-2, 3), 1),
+             ("LmTheater", "Grand Theater", (2, -1), 1), ("LmOpera", "Opera House", (3, -1), 1),
+             ("LmObsTower", "Observation Tower", (-1, 1), 1), ("LmStadium", "City Stadium", (8, 2), 2),
+             ("LmEquestrian", "Equestrian Center", (-8, 3), 2), ("LmUniversity", "City University", (4, 8), 2),
+             ("LmConservatory", "Botanic Garden", (6, 6), 1), ("LmMall", "Westgate Mall", (-4, -3), 1),
+             ("LmPolice", "Police Station", (-3, 1), 1), ("LmFire", "Fire Station", (-3, 2), 1),
+             ("LmHospital", "City Hospital", (4, -5), 1), ("LmMarketHall", "Market Hall", (-3, -2), 1),
+             ("LmMonument", "Liberty Monument", (5, 0), 1), ("LmGallery", "Art Gallery", (6, 3), 1),
+             ("LmConvention", "Convention Center", (9, -1), 1), ("LmScience", "Science Center", (10, 5), 1),
+             ("LmWaterTower", "Old Water Tower", (9, 9), 1), ("LmLanternGate", "Lantern Street", (-6, 0), 1),
+             ("LmCanal", "Canal Bridge", (-5, -1), 1)]
+LANDMARK_BLOCKS = {(l_[2][0] + a_, l_[2][1] + b_) for l_ in LANDMARKS for a_ in range(l_[3]) for b_ in range(l_[3])}
+for l_ in LANDMARKS:
+    for a_ in range(l_[3]):
+        for b_ in range(l_[3]):
+            bx_, bz_ = city_block_xz(l_[2][0] + a_, l_[2][1] + b_)
+            if float(city_sd_at(bx_, bz_)) > -45:
+                raise SystemExit("landmark %s block outside the city" % l_[1])
 rng_pk = np.random.default_rng(78)
 CITY_PARKS = set()
 for ci_ in range(-14, 15):
     for cj_ in range(-14, 15):
         bx_, bz_ = city_block_xz(ci_, cj_)
         if (rng_pk.random() < 0.1 and math.hypot(bx_ - P["city"][0], bz_ - P["city"][1]) > 420 and float(city_sd_at(bx_, bz_)) < -45
-                and (ci_, cj_) not in CITY_MARKET_BLOCKS + CENTRAL_PARK + CITY_ARENA + (CITY_HALL,)):
+                and (ci_, cj_) not in CITY_MARKET_BLOCKS + CENTRAL_PARK + CITY_ARENA + (CITY_HALL, CITY_HORSE_BLOCK)
+                and (ci_, cj_) not in LANDMARK_BLOCKS):
             CITY_PARKS.add((ci_, cj_))
-CITY_LAWNS = sorted(CITY_PARKS) + list(CENTRAL_PARK)
+CITY_LAWNS = sorted(CITY_PARKS) + list(CENTRAL_PARK) + [l_[2] for l_ in LANDMARKS if l_[0] == "LmConservatory"]
 cliffs = np.exp(-(((X - P["cave"][0]) / 520) ** 2 + ((Z - P["cave"][1]) / 700) ** 2)).astype(np.float32)
 north = smoothstep(3000, 3800, Z) * smoothstep(-1400, -900, X)
 east_edge = smoothstep(3200, 3900, X)
@@ -1598,7 +1622,7 @@ for ci_ in range(-14, 15):
             n_parks += 1
             continue
         put("CityBlock", bx_, bz_, col=1, y=c_y + 0.05)
-        if (ci_, cj_) in CITY_MARKET_BLOCKS + CITY_ARENA + (CITY_HALL,):   # market, horse market (B409), more places (B510), landmarks
+        if (ci_, cj_) in CITY_MARKET_BLOCKS + CITY_ARENA + (CITY_HALL, CITY_HORSE_BLOCK) or (ci_, cj_) in LANDMARK_BLOCKS:   # market, horse market (B409), more places (B510), landmarks
             continue
         if dc < 260 or (ci_ in (1, 2) and cj_ in (0, 1)):
             picks = [(0.0, 0.0, TALL)] if rng_c.random() < 0.7 else [(-15.0, -15.0, MID), (15.0, 15.0, TALL)]
@@ -1635,15 +1659,31 @@ for k_ in range(4):
 put("Grandstand", Ca[0], Ca[1] - 40, r=0, col=2, y=c_y + 0.05)
 put("Grandstand", Ca[0], Ca[1] + 40, r=180, col=2, y=c_y + 0.05)
 put("JudgeBox", Ca[0] + 46, Ca[1], r=-90, col=2, y=c_y + 0.05)
+for model_, name_, (li_, lj_), n_ in LANDMARKS:
+    lx_, lz_ = city_block_xz(li_ + (n_ - 1) / 2, lj_ + (n_ - 1) / 2)
+    face_ = 180.0 if lj_ > 0 else 0.0                      # fronts look back toward downtown
+    put(model_, lx_, lz_, r=face_, col=2, y=c_y + 0.2)
+    if model_ in ("LmEquestrian",):                       # the outdoor ring is fenced
+        ox_, oz_ = local((lx_, lz_), face_, -18.0, 24.0)
+        cs_ = [local((ox_, oz_), face_, u_, v_) for u_, v_ in ((-32, -22), (32, -22), (32, 22), (-32, 22))]
+        for k_ in range(4):
+            fence_line(cs_[k_], cs_[(k_ + 1) % 4], gap=(4.0, 8.0) if k_ == 0 else None)
+    if model_ in ("LmMuseum", "LmLibrary", "LmCourthouse", "LmTheater", "LmHospital", "LmMonument"):
+        for u_ in (-14.0, 14.0):
+            lpx_, lpz_ = local((lx_, lz_), face_, u_, 26.0)
+            put("StreetLamp", lpx_, lpz_, r=face_, col=1, y=c_y + 0.2)
+put("LmBandshell", Cp[0], Cp[1] + 52.0, r=180.0, col=2, y=c_y + 0.05)
 CITY_LANDMARKS = [("Central Park", Cp), ("City Hall", Ch), ("City Arena", Ca), ("Downtown", (P["city"][0] + 37.0, P["city"][1] + 37.0)),
                   ("Old Town", city_block_xz(*OLD_TOWN))]
+CITY_LANDMARKS += [(name_, city_block_xz(li_ + (n_ - 1) / 2, lj_ + (n_ - 1) / 2)) for _m, name_, (li_, lj_), n_ in LANDMARKS]
+CITY_LANDMARKS += [("Bandshell", (Cp[0], Cp[1] + 52.0))]
 # Main Street (B519; was a market square with stores facing four ways, B409/B510): the city's stores stand side by
 # side along one street a block south-west of the center, facing each other across it like a real shopping street,
 # with sidewalks, lamps and benches, and city buildings behind them. The Grand Hotel closes the street's east end and
 # the horse market's yard lies behind its store.
 my_ = c_y + 0.2
 zs_ = Ct[1] - 1.5 * CELL                              # the street's center line
-NORTH = [("Shop_Horse", "City Horse Market"), ("Shop_Owen", "Owen's Tack"), ("Shop_Ida", "Ida's Horse Feed"), ("Shop_Finn", "Finn's Farrier"),
+NORTH = [None, ("Shop_Owen", "Owen's Tack"), ("Shop_Ida", "Ida's Horse Feed"), ("Shop_Finn", "Finn's Farrier"),
          ("Shop_Nora", "Nora's Clothing"), ("Shop_Gwen", "Gwen's Gifts"), ("Shop_Jade", "Jade's Jewelers"), ("Shop_Ben", "Ben's Books")]
 SOUTH = [("Shop_Vera", "Vera's Vet Clinic"), None, ("Shop_Gus", "Gus's Grocery"), ("Shop_Bea", "Bea's Bakery"),
          ("Shop_Cal", "Cal's Café"), ("Shop_Leo", "Leo's Diner"), None, None]
@@ -1711,11 +1751,13 @@ for bi_, bj_ in ((-2, -1), (-1, -1), (-2, -2), (-1, -2)):
     bx_, bz_ = Ct[0] + bi_ * CELL, Ct[1] + bj_ * CELL
     back_ = 1 if bj_ == -1 else -1
     for ox_ in (-15.0, 15.0):
-        if (bi_, bj_) == (-2, -1) and ox_ < 0:
-            continue                                  # the horse market's yard
         put(MID[int(rng_c.integers(0, 3))], bx_ + ox_, bz_ + back_ * 16.0, r=180.0 if back_ < 0 else 0.0, col=1, y=c_y + 0.2)
 Mk = (Ct[0] - 1.5 * CELL, zs_)
-Hx_, Hz_ = street_store_xz["City Horse Market"]
+# The City Horse Market stands on the city's south-west edge, on the corner where the road from the country comes in
+# (user, Dec 23: "city horse market should be more on the sw edge of the city than it is now"), its yard behind it.
+Hb = city_block_xz(*CITY_HORSE_BLOCK)
+Hx_, Hz_ = Hb[0] - 12.0, Hb[1] - 16.0
+store("Shop_Horse", "City Horse Market", Hx_, Hz_, 180.0, my_, "city_market")
 Hm = (Hx_, Hz_)
 yc_ = [(Hx_ - 11, Hz_ + 7), (Hx_ + 11, Hz_ + 7), (Hx_ + 11, Hz_ + 29), (Hx_ - 11, Hz_ + 29)]
 for i in range(4):
