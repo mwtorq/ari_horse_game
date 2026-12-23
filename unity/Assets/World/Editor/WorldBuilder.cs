@@ -612,6 +612,7 @@ namespace World.EditorTools
                     ("world-town-sidewalk", new Vector2(462f, 25.6f), new Vector2(500f, 33f), 1.7f),
                     ("world-city-sidewalk", new Vector2(2693f, 2645f), new Vector2(2760f, 2646.5f), 1.7f),
                     ("world-town-lane-poles", new Vector2(398f, 82f), new Vector2(470f, 76f), 1.7f),
+                    ("world-town-signs", new Vector2(538f, 33.5f), new Vector2(500f, 36f), 1.7f),
                     ("world-city-corner", new Vector2(2722f, 2652f), new Vector2(2748f, 2634f), 1.7f),
                     ("world-town-top", new Vector2(441f, 31f), new Vector2(440f, 30f), 140f),
                     ("world-farm-heather", new Vector2(430f, 430f), new Vector2(400f, 520f), 2.2f),

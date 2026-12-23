@@ -902,6 +902,22 @@ for pz_ in (-50.6, 50.6):
         if k_:
             y0_ = ground(C[0] + px_, C[1] + pz_) - 0.05
             put("PowerLine", C[0] + px_, C[1] + pz_, r=0.0, col=0, y=y0_)      # spans west to the last pole
+# Road signs (B522; user: 'Signs indicating things like "horse crossing" in town'): horse crossing and speed limit
+# on the four roads into town, yield at the square, stop where the lanes meet the streets, horse parking by the
+# hitching rails. Each faces the traffic it is for, on that traffic's right (driving on the right).
+for ex_, ez_, r_ in ((70.0, 7.6, 90.0), (-70.0, -7.6, -90.0), (-6.9, 70.0, 0.0), (6.9, -70.0, 180.0)):
+    put("RoadSignSpeed", C[0] + ex_, C[1] + ez_, r=r_, col=1, y=ground(C[0] + ex_, C[1] + ez_))
+    hx_, hz_ = (ex_ * 1.25, ez_) if abs(ex_) > 50 else (ex_, ez_ * 1.25)
+    put("RoadSignHorse", C[0] + hx_, C[1] + hz_, r=r_, col=1, y=ground(C[0] + hx_, C[1] + hz_))
+for yx_, yz_, r_ in ((23.5, 6.9, 90.0), (-23.5, -6.9, -90.0), (-5.9, 23.5, 0.0), (5.9, -23.5, 180.0)):
+    put("RoadSignYield", C[0] + yx_, C[1] + yz_, r=r_, col=1, y=walk_y)
+for sx_, sz_, r_ in ((8.0, 50.6, 90.0), (-8.0, 43.4, -90.0), (8.0, -43.4, 90.0), (-8.0, -50.6, -90.0)):
+    put("RoadSignStop", C[0] + sx_, C[1] + sz_, r=r_, col=1, y=ground(C[0] + sx_, C[1] + sz_))
+for name, (lx, side) in SHOP_LOTS.items():
+    if name.startswith(("Gary", "Ray", "Mark", "Rosa", "Juan")):
+        out_ = 1.0 if lx > 0 else -1.0
+        px_ = lx - out_ * ((5.6 if name.startswith(("Rosa", "Juan")) else 3.4) + 1.6)
+        put("RoadSignParking", C[0] + px_, C[1] + side * 4.25, r=0.0 if side < 0 else 180.0, col=1, y=walk_y)
 # Road wear (B521): manhole covers on the center line, storm drains at the curbs, patched asphalt here and there.
 road_y = base_y + 0.05
 for mx_ in (-58.0, -33.0, 27.0, 52.0):

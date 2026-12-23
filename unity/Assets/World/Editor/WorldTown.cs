@@ -81,6 +81,7 @@ namespace World.EditorTools
             { "t_iron", new Spec(null, null, C(0.10f, 0.10f, 0.11f), 0.4f, 0.7f) },
             { "t_water", new Spec(null, null, C(0.16f, 0.36f, 0.42f), 0.92f) },
             { "t_sign", new Spec(Tex + "town_sign_diff.png", null, Color.white, 0.08f) },
+            { "t_roadsign", new Spec(Tex + "town_roadsign_diff.png", null, Color.white, 0.25f) },   // town road signs (B522)
             { "t_clock", new Spec(Tex + "town_clock_diff.png", null, Color.white, 0.2f) },
             { "t_red", new Spec(null, null, C(0.62f, 0.10f, 0.09f), 0.2f) },
             { "t_blue", new Spec(null, null, C(0.13f, 0.26f, 0.52f), 0.2f) },
