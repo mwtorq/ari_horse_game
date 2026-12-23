@@ -70,6 +70,8 @@ namespace CameraView.EditorTools
                         Debug.Log($"[View] barn wall at {wall.point} ({wall.collider.name})");
                     }
                     Riding(cam, horse, player, spot, 0f, 65f, 14f, Path.Combine(dir, "view-barn-wall"), render);
+                    barnSideFrom = new Vector3(spot.x, 0f, b.min.z - 8f);
+                    barnSideTo = new Vector3(spot.x, 0f, b.max.z + 8f);
 
                     // 3. In the aisle between the stalls, view swung toward a stall.
                     var stalls = UnityEngine.Object.FindObjectsByType<RanchStall>(FindObjectsSortMode.None);
@@ -92,7 +94,7 @@ namespace CameraView.EditorTools
                         render(cam, Path.Combine(dir, "view-stall-before.png"));
                         cam.nearClipPlane = 0.1f;
                         float room = ViewComfort.Closeness(eye, player != null ? player.transform : null);
-                        for (int i = 0; i < 120; i++) ViewComfort.Apply(cam, room * 12f, 1f / 30f);
+                        for (int i = 0; i < 120; i++) ViewComfort.Apply(cam, room * 16f, 1f / 30f);
                         Debug.Log($"[View] stall closeness {room:F2}, field of view {cam.fieldOfView:F1}");
                         render(cam, Path.Combine(dir, "view-stall-after.png"));
                         cam.fieldOfView = fov0;
@@ -109,8 +111,65 @@ namespace CameraView.EditorTools
                 Vector3 trunk = tree.transform.position;
                 Riding(cam, horse, player, trunk + new Vector3(3.2f, 0f, 0f), 90f, 15f, 14f, Path.Combine(dir, "view-tree"), render);
             }
+            // 5. In town, beside a shop front, the view swung toward the building.
+            var door = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).FirstOrDefault(t => t.name.StartsWith("ShopDoor "));
+            if (door != null)
+            {
+                Vector3 at = door.position + Vector3.up * 1.5f;
+                Vector3 wallDir = Vector3.forward;
+                float nearest = float.MaxValue;
+                for (int k = 0; k < 16; k++)
+                {
+                    Vector3 d = Quaternion.Euler(0f, k * 22.5f, 0f) * Vector3.forward;
+                    if (Physics.Raycast(at, d, out RaycastHit h, 6f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && h.distance < nearest)
+                    { nearest = h.distance; wallDir = d; }
+                }
+                Vector3 along = Vector3.Cross(Vector3.up, wallDir);
+                float yaw = Mathf.Atan2(along.x, along.z) * Mathf.Rad2Deg;
+                float toWall = Mathf.Atan2(-wallDir.x, -wallDir.z) * Mathf.Rad2Deg;
+                Vector3 spot = door.position - wallDir * (nearest > 6f ? 2.2f : 2.2f - nearest);   // 2.2 m out from the wall
+                Debug.Log($"[View] town door {door.name}, wall {nearest:F1} m away");
+                Riding(cam, horse, player, spot, yaw, Mathf.DeltaAngle(yaw, toWall) * 0.75f, 14f, Path.Combine(dir, "view-town"), render);
+            }
+
+            // 6. A ride past the barn's side and one under the yard tree, step by step: how far the camera jumps
+            //    in one frame, and how often the rider is out of sight, in leaves or has a solid edge by the lens.
+            if (barn != null && barnSideTo != barnSideFrom) RideTest("barn side", horse, player, barnSideFrom, barnSideTo, 40f);
+            if (tree != null) RideTest("yard tree", horse, player, tree.transform.position + new Vector3(-9f, 0f, 3.5f), tree.transform.position + new Vector3(9f, 0f, 3.5f), 20f);
             cam.fieldOfView = fov0;
             cam.ResetAspect();
+        }
+
+        static Vector3 barnSideFrom, barnSideTo;
+
+        static void RideTest(string name, RanchHorse horse, RanchPlayer player, Vector3 from, Vector3 to, float rideYaw)
+        {
+            var solver = new ViewSolver();
+            Vector3 flat = to - from; flat.y = 0f;
+            float yaw = Mathf.Atan2(flat.x, flat.z) * Mathf.Rad2Deg;
+            float length = flat.magnitude, speed = 4f, dt = 1f / 30f;
+            int frames = Mathf.CeilToInt(length / speed / dt), hidden = 0, leafy = 0, edgy = 0;
+            float worst = 0f, nearestCam = float.MaxValue;
+            Vector3 last = Vector3.zero, focusSmooth = Vector3.zero, vel = Vector3.zero;
+            for (int i = 0; i <= frames; i++)
+            {
+                Vector3 p = Vector3.Lerp(from, to, i / (float)frames);
+                Ground(ref p, 0f);
+                horse.transform.SetPositionAndRotation(p, Quaternion.Euler(0f, yaw, 0f));
+                Physics.SyncTransforms();
+                Vector3 focus = horse.seat.position + Vector3.up * 0.45f;
+                focusSmooth = i == 0 ? focus : Vector3.SmoothDamp(focusSmooth, focus, ref vel, 0.08f, Mathf.Infinity, dt);
+                Vector3 cam = solver.Solve(focusSmooth, yaw + rideYaw, 14f, 5.2f + speed * 0.12f, horse.transform, player != null ? player.transform : null, dt);
+                Vector3 d = cam - focusSmooth;
+                if (solver.Clear(focusSmooth, d.normalized, d.magnitude, horse.transform, player != null ? player.transform : null) < d.magnitude - 0.1f) hidden++;
+                if (Canopy.Depth(cam) > 0f) leafy++;
+                if (ViewSolver.NearSolid(cam, -d.normalized, horse.transform, player != null ? player.transform : null) > 0f) edgy++;
+                if (i > 0) worst = Mathf.Max(worst, Vector3.Distance(cam, last) - speed * dt);
+                nearestCam = Mathf.Min(nearestCam, d.magnitude);
+                last = cam;
+            }
+            Debug.Log($"[View] ride {name}: {frames} frames, rider hidden {hidden}, camera in leaves {leafy}, solid edge by the lens {edgy}, " +
+                      $"biggest jump beyond the horse's own move {worst:F2} m, nearest {nearestCam:F2} m");
         }
 
         static void Ground(ref Vector3 p, float above)
