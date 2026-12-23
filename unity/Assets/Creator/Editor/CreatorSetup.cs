@@ -20,12 +20,13 @@ namespace Creator.EditorTools
         // always overwrites the last one.
         static readonly (string tex, Color tint, Color hair)[] Coats =
         {
-            (Tex + "akhal_coat_diff.jpg", new Color(0.9f, 0.82f, 0.78f), new Color(0.32f, 0.3f, 0.29f)),   // bay: darker, black-brown mane and tail
-            (Tex + "akhal_coat_palomino.jpg", new Color(0.97f, 0.9f, 0.78f), new Color(0.99f, 0.97f, 0.92f)),
-            (MorganTex + "akhal_coat_morgan_black.jpg", Color.white, new Color(0.5f, 0.5f, 0.5f)),
-            (Tex + "akhal_coat_diff.jpg", new Color(0.62f, 0.56f, 0.54f), new Color(0.98f, 0.98f, 0.98f)),
-            (MorganTex + "akhal_coat_morgan_chestnut.jpg", Color.white, new Color(1f, 0.8f, 0.65f)),
-            (Tex + "akhal_coat_gray.jpg", new Color(1.12f, 1.12f, 1.1f), new Color(0.95f, 0.95f, 0.95f)),
+            // On the Paint body since Dec 22, 2026 (B481): the same full-mane horse as the herd Morgans.
+            (Tex + "horse_coat_bay.jpg", Color.white, new Color(0.3f, 0.28f, 0.27f)),                       // bay: black mane and tail
+            (Tex + "horse_coat_palomino.jpg", new Color(0.97f, 0.9f, 0.8f), new Color(0.99f, 0.97f, 0.92f)),  // tan
+            (MorganTex + "horse_coat_morgan_paint_black.jpg", Color.white, new Color(0.22f, 0.22f, 0.22f)),
+            (Tex + "horse_coat_bay.jpg", new Color(0.66f, 0.6f, 0.58f), new Color(0.25f, 0.24f, 0.24f)),     // brown: dark bay
+            (MorganTex + "horse_coat_morgan_paint_chestnut.jpg", Color.white, new Color(0.85f, 0.6f, 0.45f)),
+            (MorganTex + "horse_coat_gray.jpg", new Color(1.08f, 1.08f, 1.06f), new Color(0.95f, 0.95f, 0.95f)), // white
         };
 
         public static void Install(RanchPlayer player, GameObject riderF)
@@ -64,7 +65,7 @@ namespace Creator.EditorTools
             }
             foreach (var h in Object.FindObjectsByType<RanchHorse>(FindObjectsSortMode.None))
                 if (!h.wild && h.gameObject.name == look.starterObjectName) look.starter = h;
-            // The starter is a Morgan (user, Nov 10): the breeds thread's Morgan shape on the Akhal-Teke body.
+            // The starter is a Morgan (user, Nov 10): the breeds thread's Morgan shape, on the Paint body (B481).
             // PlayerLook puts the creator's coats back at run time. Full-size holder so the rider stays full size.
             if (look.starter != null)
             {
