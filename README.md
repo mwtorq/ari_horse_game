@@ -228,6 +228,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 
 ### Riding
 - **Controls:** one finger moves you (and steers while riding); two fingers move the camera. No on-screen stick.
+- **Camera that never looks through things** (in progress): the riding camera rises over fences, swings round building corners, drops below tree branches and comes in close in the barn, so walls, buildings, hills and leaves never block your view of the horse. The truck camera does the same. In stalls, aisles and small rooms the view widens a little so it is easy to see where to go, and on an iPad the view is never narrower than 62 degrees across.
 - **Gaits** with planted hooves: walk, trot, posting trot (the rider rises on every other beat), canter and gallop, built for each horse. **(Riding checked on device: "riding works"; rider fit: "legs and rider are better now".)**
 - **Shows start with their host** (in progress): talk to the person who runs the show, press Start, and the round begins after a 3, 2, 1 count with your horse set on the line. Championships pay double; every three game weeks a Grand Final, rotating through the four shows, pays triple. The dressage arena letters are large boards, and the one to ride to is lit.
 - **Dressage** (in progress): the set test is five movements, one prompt at a time. On championship days a freestyle class lets you choose your own movements and marks them for accuracy.

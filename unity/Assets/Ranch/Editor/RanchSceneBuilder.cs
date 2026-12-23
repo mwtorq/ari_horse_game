@@ -661,7 +661,7 @@ namespace Ranch.EditorTools
             var go = new GameObject("Main Camera") { tag = "MainCamera" };
             var cam = go.AddComponent<Camera>();
             cam.fieldOfView = c.fovY;
-            cam.nearClipPlane = 0.3f;
+            cam.nearClipPlane = 0.1f;          // was 0.3, wider than the body: walls were cut open up close (B545)
             cam.farClipPlane = 1500f;
             cam.clearFlags = CameraClearFlags.Skybox;
             go.transform.position = B2U(c.pos[0], c.pos[1], c.pos[2]);
