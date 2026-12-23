@@ -29,7 +29,7 @@ namespace Backlog
         static readonly string[] CoatNames = { "Sea-green mer-horse", "Silver-blue mer-horse", "Pearl mer-horse" };
         // Sea colors over the dapple gray coat, light enough for the deep sea light (Dec 23), with darker manes and fins.
         static readonly Color[] CoatTints = { new Color(0.66f, 0.92f, 0.84f), new Color(0.74f, 0.84f, 1.05f), new Color(1.08f, 1.05f, 1.02f) };
-        static readonly Color[] HairTints = { new Color(0.10f, 0.30f, 0.32f), new Color(0.14f, 0.20f, 0.44f), new Color(0.50f, 0.70f, 0.80f) };
+        static readonly Color[] HairTints = { new Color(0.20f, 0.55f, 0.55f), new Color(0.22f, 0.32f, 0.66f), new Color(0.50f, 0.70f, 0.80f) };
         static readonly Color[] FinTints = { new Color(0.16f, 0.60f, 0.56f), new Color(0.26f, 0.40f, 0.90f), new Color(0.62f, 0.80f, 0.95f) };
 
         RanchPlayer player;
@@ -245,7 +245,7 @@ namespace Backlog
             // Fluke: from the end of the dock, back along the tail and flaring into two lobes.
             // Carried out behind and a little down, like a fish's tail. (The Paint rig's tail bones hang straight
             // down, so following them left the fluke dangling flat against the hocks: user, Dec 23.)
-            Vector3 along = (-fwd * 0.9f - up * 0.42f).normalized;
+            Vector3 along = (-fwd * 0.95f - up * 0.28f).normalized;
             if (hair >= 0 && !Application.isPlaying) Debug.Log("[Backlog] mer fluke carried back, tail bones hang " + Vector3.Angle(((Vector3)BindWorld(hair).GetColumn(3) - dockP), -up).ToString("0") + " deg from down");
             // The fluke spreads in the horse's own up-and-down plane, so it shows broadside from either side.
             var fluke = Part("MerFluke", FlukeMesh(0.78f * k, 0.98f * k), Mat(baseMat, FinTexture(), fin, 0.55f));
@@ -266,7 +266,12 @@ namespace Backlog
             }
             for (int i = 0; i < hb.bones.Length; i++)
                 if (hb.bones[i] != null && hb.bones[i].name.StartsWith("BN_Hair_0"))
-                    hb.scale[i] *= 1.2f;
+                    hb.scale[i] *= 1.35f;
+            // The Arabian's high tail carriage lifted the fluke like a flag (seen once the still posed the bones,
+            // Dec 23): a mer-horse trails its fluke, so the tail keeps its own angle.
+            if (hb.pitch != null)
+                for (int i = 0; i < hb.bones.Length && i < hb.pitch.Length; i++)
+                    if (hb.bones[i] != null && hb.bones[i].name.StartsWith("BN_Tail")) hb.pitch[i] = 0f;
         }
 
         static Transform Part(string name, Mesh mesh, Material mat)
@@ -379,7 +384,7 @@ namespace Backlog
                 {
                     float s = j / (float)Along;
                     float flare = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.28f, 1f, s));
-                    float half = Mathf.Lerp(0.075f * length, span * 0.5f, Mathf.Pow(flare, 0.8f));
+                    float half = Mathf.Lerp(0.13f * length * (1f - 0.45f * Mathf.SmoothStep(0f, 1f, s / 0.3f)), span * 0.5f, Mathf.Pow(flare, 0.8f));   // a thick stalk at the croup, narrowing before the blades (Dec 23)
                     for (int i = 0; i <= Across; i++)
                     {
                         float u = i / (float)Across * 2f - 1f;
@@ -389,7 +394,7 @@ namespace Backlog
                         float stock = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 0.38f, s));
                         float round = Mathf.Sqrt(Mathf.Max(0f, 1f - u * u));
                         float fin = (0.035f * Mathf.Pow(1f - s, 1.2f) * (1f - u * u) + 0.003f) * length / 0.62f;
-                        float th = Mathf.Lerp(fin, 0.075f * length * round, stock);
+                        float th = Mathf.Lerp(fin, 0.11f * length * round, stock);
                         // The blade tips curl up a little, so the fluke shows its shape from behind as well as above.
                         float curl = 0.16f * span * u * u * flare;
                         float y = (side == 0 ? th : -th) - 0.08f * length * s * s + curl;
@@ -582,6 +587,9 @@ namespace Backlog
             h.ApplyCoat();
             h.SetTack(false);
             Dress(h, FinTints[0]);
+            // The still shows the same longer mane as the game: no frame runs here, so pose the bones by hand.
+            var hb = go.GetComponent<HorseBreed>();
+            if (hb != null && hb.bones != null) { LongMane(hb); hb.PoseNow(); }
             return go;
         }
     }
