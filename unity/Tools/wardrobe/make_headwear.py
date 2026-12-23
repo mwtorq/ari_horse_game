@@ -73,7 +73,7 @@ class Hug:
     level rings (z, rx, ry) of superellipses with exponent E around (0, cy), closed at the last ring, and the
     rim height for N_RIM directions around the head. Hair above the rim that is outside is pulled toward
     (0, cy, zc) until it is inside LIMIT of the wall; within FADE below the rim it is pulled part way."""
-    LIMIT, FADE = 0.96, 0.05
+    LIMIT, FADE = 0.96, 0.07
 
     def __init__(self, E, cy, zc, rings, rim, rx0, ry0):
         self.E, self.cy, self.zc, self.rings, self.rim, self.rx0, self.ry0 = E, cy, zc, rings, list(rim), rx0, ry0
