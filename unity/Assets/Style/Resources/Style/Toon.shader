@@ -19,7 +19,7 @@ Shader "Style/Toon"
         _BandEdge ("Light band edge", Range(-0.5, 0.5)) = 0.06
         _BandSoft ("Light band softness", Range(0.01, 0.5)) = 0.11
         _Form ("Real falloff kept", Range(0, 1)) = 0.22
-        _ShadeTint ("Shade tint", Color) = (0.80, 0.90, 1.14, 1)
+        _ShadeTint ("Shade tint", Color) = (0.70, 0.80, 1.22, 1)
         _Rim ("Rim light", Range(0, 2)) = 0.15
         _Sheen ("Drawn highlight", Range(0, 2)) = 0.5
     }

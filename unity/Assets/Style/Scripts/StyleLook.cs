@@ -98,7 +98,7 @@ namespace Style
         static Shader toonShader;
         static bool toonLooked;
         static readonly int ToonRim = Shader.PropertyToID("_Rim"), ToonSheen = Shader.PropertyToID("_Sheen");
-        const float SceneryRim = 0.14f, ScenerySheen = 0.35f, BodyRim = 0.5f, BodySheen = 0.9f;
+        const float SceneryRim = 0.12f, ScenerySheen = 0.35f, BodyRim = 0.5f, BodySheen = 0.9f;
 
         /// <summary>Puts the stylized surface shader on an opaque Lit material; false when it has to stay on Lit.</summary>
         static bool Toon(Material m, MatKeep keep, bool body)
@@ -135,7 +135,7 @@ namespace Style
         // its own facets it showed from below as a hard shape, in the stills of runs 50988710292 to 50998704185).
         static readonly Color CoreGain = new Color(7.0f, 7.4f, 6.2f, 1f);
         // The sea: clear turquoise shallows over a brighter blue (World/Water's own colors are darker and grayer).
-        static readonly Color SeaShallow = new Color(0.16f, 0.80f, 0.78f, 1f), SeaDeep = new Color(0.04f, 0.34f, 0.66f, 1f);
+        static readonly Color SeaShallow = new Color(0.26f, 0.80f, 0.90f, 1f), SeaDeep = new Color(0.06f, 0.40f, 0.84f, 1f);
         static readonly int Shallow = Shader.PropertyToID("_Shallow"), Deep = Shader.PropertyToID("_Deep");
         static readonly Dictionary<Material, (Color shallow, Color deep)> seas = new Dictionary<Material, (Color, Color)>();
         // The sea also takes the style's own water shader (Resources/Style/Water.shader: surf and a foam line).
@@ -153,6 +153,8 @@ namespace Style
         static VolumeProfile profile;
         static TextureCurve hueCurve, satCurve;
         static Material sky;
+        static Shader skyShader, skyWas;
+        static bool skyLooked;
         static bool firstPass;
 
         static GUIStyle buttonStyle;
@@ -240,7 +242,9 @@ namespace Style
             {
                 if (skyPower.Undo(F(sky.GetFloat(Exposure)), out var e1)) sky.SetFloat(Exposure, e1.r);
                 if (skyColor.Undo(sky.GetColor(SkyTint), out var e2)) sky.SetColor(SkyTint, e2);
+                if (skyWas != null && sky.shader == skyShader) sky.shader = skyWas;
             }
+            skyWas = null;
             skyPower.has = false;
             skyColor.has = false;
             sky = null;
@@ -317,11 +321,20 @@ namespace Style
                 sky = current != null && current.HasProperty(Exposure) && current.HasProperty(SkyTint) ? current : null;
                 skyPower.has = false;
                 skyColor.has = false;
+                skyWas = null;
+                // The photo sky gives way to the drawn one (Resources/Style/Sky.shader): a clean gradient with
+                // drawn clouds. It reads the same _Exposure and _Tint, so the day clock keeps working on it.
+                if (sky != null && sky.shader != null && sky.shader.name == "Skybox/Cubemap")
+                {
+                    if (!skyLooked) { skyShader = Resources.Load<Shader>("Style/Sky"); skyLooked = true; }
+                    if (skyShader != null && skyShader.isSupported) { skyWas = sky.shader; sky.shader = skyShader; }
+                }
             }
             if (sky != null)
             {
-                sky.SetFloat(Exposure, skyPower.Put(F(skyPower.Take(F(sky.GetFloat(Exposure))).r * SkyGain)).r);
-                sky.SetColor(SkyTint, skyColor.Put(skyColor.Take(sky.GetColor(SkyTint)) * SkyBlue));
+                bool drawn = skyWas != null;
+                sky.SetFloat(Exposure, skyPower.Put(F(skyPower.Take(F(sky.GetFloat(Exposure))).r * (drawn ? 1f : SkyGain))).r);
+                sky.SetColor(SkyTint, skyColor.Put(skyColor.Take(sky.GetColor(SkyTint)) * (drawn ? Color.white : SkyBlue)));
             }
 
             if (!openAir) return;

@@ -1,5 +1,8 @@
 """Makes rich, clean copies of the scenery's photo textures for the bright style prototype (B441).
 
+Since B449 step 5 every copy is first repainted as flat, crisp-edged dabs (see painted()), after the user found
+that the style "just changes colors". The notes below are the earlier history and still hold for sharpness.
+
 History, from the user's judgments: brushed copies were "too blurry" (twice), and ground drawn fresh from flat
 color and sharp strokes was "too basic/bland". So this version keeps every bit of the photo's detail and sharpness
 and changes only what makes it look gritty and dull:
@@ -27,18 +30,18 @@ SIZE = 1024
 
 # Grass ground is also made lighter and greener: bare ground past the reach of the grass blades (far hills) was a
 # dull dark olive next to the bright blades near the camera.
-GRASS_TONE = (1.10, 1.30, 0.98)
+GRASS_TONE = (0.94, 1.22, 0.80)
 # Paths and sand are made lighter and warmer: a clean sandy track instead of dark brown dirt.
 PATH_TONE = (1.20, 1.08, 0.98)
-SAND_TONE = (0.97, 0.94, 0.86)
+SAND_TONE = (1.04, 1.00, 0.90)
 
 # file (under Assets/), median radius (0 = none), sharpen percent, saturation gain, local contrast gain
 JOBS = [
-    ("Ranch/Art/Textures/terrain_grass_matte.png", 1, 120, 1.30, 1.10),
-    ("Ranch/Art/Textures/terrain_dry_matte.png", 1, 120, 1.20, 1.10),
+    ("Ranch/Art/Textures/terrain_grass_matte.png", 1, 120, 1.12, 1.10),
+    ("Ranch/Art/Textures/terrain_dry_matte.png", 1, 120, 1.10, 1.10),
     ("Ranch/Art/Textures/terrain_path_matte.png", 1, 120, 1.25, 1.12),
-    ("World/Art/Textures/world_grass_diff.png", 1, 120, 1.30, 1.10),
-    ("World/Art/Textures/world_meadow_diff.png", 1, 120, 1.30, 1.10),
+    ("World/Art/Textures/world_grass_diff.png", 1, 120, 1.12, 1.10),
+    ("World/Art/Textures/world_meadow_diff.png", 1, 120, 1.12, 1.10),
     ("World/Art/Textures/world_forest_diff.png", 1, 120, 1.25, 1.10),
     ("World/Art/Textures/world_field_diff.png", 1, 120, 1.20, 1.10),
     ("World/Art/Textures/world_path_diff.png", 1, 120, 1.25, 1.12),
@@ -100,6 +103,41 @@ def finish(a, mean_before, alpha, dst):
     return dst
 
 
+def painted(rgb, r, keep):
+    """Repaints a tileable photo as flat, crisp-edged dabs of color (B449 step 5), the way the two reference
+    games paint their surfaces: each pixel takes the average of whichever neighboring square (of four) is the
+    most even, so areas go flat while the borders between them stay sharp. Nothing is blurred across an edge.
+    `keep` is how much of the photo's fine detail is laid back over the dabs."""
+    def box(x, n):
+        """Average over an n x n square around each pixel, wrapping at the borders (the pictures tile)."""
+        for axis in (0, 1):
+            pad = [(0, 0)] * x.ndim
+            pad[axis] = (n // 2 + 1, n - n // 2 - 1)
+            c = np.cumsum(np.pad(x, pad, mode="wrap"), axis=axis, dtype=np.float64)
+            x = ((np.take(c, range(n, c.shape[axis]), axis=axis) - np.take(c, range(0, c.shape[axis] - n), axis=axis)) / n).astype(np.float32)
+        return x
+
+    a = np.asarray(rgb, np.float32) / 255.0
+    lum = a @ np.array([0.299, 0.587, 0.114], np.float32)
+    n = r + 1
+    mean = box(a, n)
+    m1 = box(lum, n)
+    var = box(lum * lum, n) - m1 * m1
+    h = r // 2
+    best, out = None, None
+    for dy, dx in ((-h, -h), (-h, h), (h, -h), (h, h)):
+        v = np.roll(var, (dy, dx), (0, 1))
+        m = np.roll(mean, (dy, dx), (0, 1))
+        if best is None:
+            best, out = v, m.copy()
+        else:
+            pick = v < best
+            out[pick] = m[pick]
+            best = np.minimum(best, v)
+    out = out + (a - mean) * keep
+    return Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8), "RGB")
+
+
 def rich(path, out_dir, r, sharpen, sat, contrast):
     rgb, alpha = load(path)
     src = np.asarray(rgb, np.float32) / 255.0
@@ -110,11 +148,15 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
             im = im.filter(ImageFilter.MedianFilter(2 * r + 1))
         return im.filter(ImageFilter.UnsharpMask(radius=1.6, percent=sharpen, threshold=1))
 
+    name = os.path.basename(path)
+    ground = name.startswith(("terrain_", "world_"))
+    # Ground is painted in broad dabs; walls, roofs and planks in finer ones so boards and bricks stay readable.
+    rgb = painted(painted(rgb, 14 if ground else 8, 0.0), 5 if ground else 3, 0.0)
+    rgb = Image.blend(rgb, load(path)[0], 0.16 if ground else 0.22)
     out = wrapped(rgb, 16, clean)
     a = np.asarray(out, np.float32) / 255.0
     a = mean_before + (a - mean_before) * contrast
     a = saturate(a, sat)
-    name = os.path.basename(path)
     grass = any(k in name for k in ("terrain_grass", "terrain_dry", "world_grass", "world_meadow"))
     tone = GRASS_TONE if grass else PATH_TONE if "_path" in name else SAND_TONE if ("sand" in name or "beach" in name) else (1, 1, 1)
     target = np.clip(mean_before * np.array(tone, np.float32), 0, 1)
