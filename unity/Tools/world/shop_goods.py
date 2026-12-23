@@ -1175,6 +1175,23 @@ class Goods:
                   0.008, "iron", sides=5)                                                 # crank
         self.lathe((x + 0.25, y - 0.06, z + 0.27), [(0.0, 0.0), (0.014, 0.0), (0.014, 0.03), (0.0, 0.03)], "rack_wood", sides=6)
 
+    def wall_clock(self, x, y, z, hour, five):
+        """A round wall clock on the back wall, facing the door (-y): wood rim, white face, hour dots, two hands."""
+        R, n = 0.15, 11
+        for k in range(n):                                                    # the face, as chords of a disc
+            zz = -R + (k + 0.5) * 2 * R / n
+            self.box((x, y, z + zz), (2 * math.sqrt(R * R - zz * zz), 0.008, 2 * R / n + 0.001), 0.0, "paint_white")
+        self.tube([Vector((x + math.cos(a) * R, y - 0.004, z + math.sin(a) * R)) for a in [2 * math.pi * k / 16 for k in range(17)]],
+                  0.016, "rack_wood", sides=5)
+        for k in range(12):
+            a = 2 * math.pi * k / 12
+            d = 0.02 if k % 3 == 0 else 0.011
+            self.box((x + math.sin(a) * (R - 0.035), y - 0.006, z + math.cos(a) * (R - 0.035)), (d, 0.004, d), 0.0, "iron")
+        c = Vector((x, y - 0.009, z))
+        ah, am = 2 * math.pi * (hour + five / 12) / 12, 2 * math.pi * five / 12
+        self.tube([c, c + Vector((-math.sin(ah) * 0.075, 0, math.cos(ah) * 0.075))], 0.006, "iron", sides=4)
+        self.tube([c, c + Vector((-math.sin(am) * 0.115, 0, math.cos(am) * 0.115))], 0.004, "iron", sides=4)
+
     def bell(self, x, y, z):
         """A brass counter bell."""
         self.lathe((x, y, z), [(0.0, 0.0), (0.045, 0.0), (0.045, 0.01), (0.04, 0.03), (0.022, 0.05), (0.0, 0.058)], "gold", sides=10)
@@ -1747,6 +1764,21 @@ def extras(g, theme, hw, hd, fl, WT):
     # a wall calendar on the back wall beside the trade board (not where the back-room door is)
     g.panel("signs", _sign_sub("calendar"), -1.35 if LAYOUT.get("back") != "split" else -1.75, hd - WT - 0.01, fl + 2.44,
             0.42, 0.28, -math.pi / 2, frame=None, depth=0.008)
+    # a wall clock on the back wall, on the other side of the trade board from the calendar
+    if theme not in ("gifts", "jewelry"):
+        g.wall_clock(1.35 if LAYOUT.get("back") != "split" else 1.75, hd - WT - 0.012, fl + 2.44, g.rnd.randrange(12), g.rnd.randrange(12))
+    # a cork notice board by the door, on the wall without the stove: notices, a horse-for-sale flyer, receipts
+    nside = -LAYOUT.get("stove", 0) or (1 if LAYOUT.get("swap") else -1)
+    nx, ny, nz = nside * (hw - WT - 0.012), -hd + WT + 1.05, fl + 1.5
+    face = 0.0 if nside < 0 else math.pi
+    g.panel("hessian", (0.0, 0.0, 1.0, 1.0), nx, ny, nz, 0.8, 0.55, face, frame="rack_wood", depth=0.015, border=0.03)
+    for k in range(6):
+        px_ = ny - 0.3 + (k % 3) * 0.3 + g.rnd.uniform(-0.04, 0.04)
+        pz_ = nz + (0.12 if k < 3 else -0.13) + g.rnd.uniform(-0.03, 0.03)
+        cell = ("paint_white", "paint_white", "ceramic_white", "chalk_paper" if "chalk_paper" in g.lib.atlas.cells else "paint_white")[k % 4]
+        w_, h_ = (0.16, 0.2) if k % 2 else (0.2, 0.14)
+        g.box((nx - nside * 0.026, px_, pz_), (0.004, w_, h_), g.rnd.uniform(-0.08, 0.08), cell)
+        g.box((nx - nside * 0.03, px_, pz_ + h_ / 2 - 0.02), (0.008, 0.012, 0.012), 0.0, ("paint_red", "plastic_blue", "gold")[k % 3])
     # the small things a working shop collects, picked per shop so no two look alike (B511 clutter variety)
     r = g.rnd
     bx, by = 1.12, -hd + WT + 0.1
@@ -2217,3 +2249,64 @@ def _gifts(g, rows, hw, hd, fl, cols, H, WT, CEIL):
     g.put("crock", c1.x, c1.y, c1.z, 0.0)
     g.put("basket", c2.x, c2.y, c2.z, 0.0)
     counter_goods(g, [candles, ph("photo"), ph("brass_b")])
+
+
+# ====================================================================== sea city rooms (B511 for the mer city)
+def mer_goods(g, kind, F=0.15):
+    """Goods for a round sea-city room (world thread's mer_dome; Blender model coordinates, door at -y, floor top F).
+    kind: "Pearl" (the Pearl Market), "Tea" (kelp tea house) or "Home". Only undersea things: pearls, rings,
+    necklaces, vases, bowls, jugs and crocks. The caller exports g.finish(name + "_Goods")."""
+    def pearl(x, y, z, r=0.012):
+        g.lathe((x, y, z), [(0.0, 0.0), (r * 0.7, r * 0.2), (r, r), (r * 0.7, r * 1.8), (0.0, 2 * r)], "ceramic_white", sides=6)
+
+    def pearl_bowl(x, y, z):
+        g.put("bowl", x, y, z, g.rnd.uniform(0, 3.1), s=0.9)
+        for k in range(7):
+            a = 2 * math.pi * k / 7
+            pearl(x + math.cos(a) * 0.045, y + math.sin(a) * 0.045, z + 0.03)
+        pearl(x, y, z + 0.045, 0.014)
+
+    def shelf_rows(cx, cy, width, z0, step, n=3):
+        # rows of a shelf unit opening toward -y: (start point, along, usable length, board top)
+        a = Vector((cx - (width - 0.3) / 2, cy, 0))
+        return [(a, Vector((1, 0, 0)), width - 0.3, F + z0 + j * step) for j in range(n)]
+
+    def fill(rows, picks, clear):
+        for a, u, L, z in rows:
+            t = 0.06
+            while t < L - 0.12:
+                p = a + u * t
+                w = picks[g.rnd.randrange(len(picks))](g, Vector((p.x, p.y - 0.02, z)), math.pi, Vector((0, -1, 0)), clear, u)
+                t += max(0.12, w) + g.rnd.uniform(0.03, 0.08)
+
+    def pearls_f(g_, p, rz, n_, hmax, u):
+        pearl_bowl(p.x + 0.07, p.y, p.z)
+        return 0.16
+
+    vessels = [ph("vase", maxh=0.48), ph("vase_old"), ph("crock"), ph("jug"), ph("bowl", 2), ph("bowl_big"), ph("brass_a"), ph("brass_b")]
+    if kind == "Pearl":
+        top = F + 1.025
+        # the counter: a velvet pad of rings, two pearl bowls, necklaces on a stand
+        g.box((-0.9, 2.2, top + 0.012), (0.9, 0.5, 0.024), 0.0, "velvet")
+        jewelry_tray()(g, Vector((-1.35, 2.2, top + 0.024)), 0.0, Vector((0, -1, 0)), 0.3, Vector((1, 0, 0)))
+        for k in range(3):
+            g.necklace(-0.75 + k * 0.32, 2.38, top + 0.2, -math.pi / 2, ("gold", "silver")[k % 2], k % 4)
+            g.box((-0.75 + k * 0.32, 2.38, top + 0.1), (0.012, 0.012, 0.2), 0.0, "silver")
+        pearl_bowl(0.55, 2.15, top)
+        pearl_bowl(1.05, 2.25, top)
+        g.put("vase", 1.5, 2.3, top, 0.4)
+        rows = shelf_rows(-1.15, 3.85, 1.9, 0.145, 0.617) + shelf_rows(1.15, 3.85, 1.9, 0.145, 0.617)
+        fill(rows, [pearls_f, jewelry_tray(), ph("brass_a"), ph("brass_b"), ph("vase", maxh=0.48), ph("watch", 2)], 0.5)
+    elif kind == "Tea":
+        for x, y in ((-2.3, 1.0), (2.3, 1.0), (0.0, 2.7)):
+            z = F + 0.42
+            g.put("jug", x - 0.15, y + 0.1, z, g.rnd.uniform(0, 6.2), s=0.8)
+            for k in range(3):
+                a = 2 * math.pi * k / 3 + 0.4
+                g.put("bowl", x + math.cos(a) * 0.38, y + math.sin(a) * 0.38, z, a, s=0.75)
+        fill(shelf_rows(2.3, 3.45, 1.5, 0.145, 0.483), [ph("crock"), ph("jug"), ph("bowl", 2), ph("enamel"), ph("vase_old")], 0.42)
+    elif kind == "Home":
+        fill(shelf_rows(0.0, 3.8, 1.9, 0.145, 0.617), vessels + [pearls_f], 0.5)
+    print("GOODS mer", kind, "tris", g.tris())
+    STATS.clear()
+    return g

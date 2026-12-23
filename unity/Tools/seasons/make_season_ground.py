@@ -74,21 +74,29 @@ for s, (tgt, k, b) in TUFT.items():
         # of each tile is cut away), and the snow banks white around the base of each tuft.
         v = (np.arange(H) % th / th)[:, None]                      # 0 at a tile's top, 1 at its ground line
         t[..., 3] *= np.clip((v - 0.42) / 0.08, 0, 1)
-        edge = 0.6 + 0.07 * np.sin(np.arange(W) / W * 2 * np.pi * 36)[None, :] + 0.04 * np.sin(np.arange(W) / W * 2 * np.pi * 91)[None, :]
+        edge = 0.62 + 0.07 * np.sin(np.arange(W) / W * 2 * np.pi * 36)[None, :] + 0.04 * np.sin(np.arange(W) / W * 2 * np.pi * 91)[None, :]
         w = np.clip((v - edge) / 0.06, 0, 1)[..., None]            # snow sits most of the way up each clump
+        # (Tried snow at 65% strength to soften the white strip where tufts meet a dirt path: the fields then
+        # read as tan grass again, run 51432126909. Full snow reads as a snowfield; the strip stays.)
         t[..., :3] = t[..., :3] * (1 - w) + SNOW * w
+        clear = t[..., 3] < 0.5
+        t[clear, :3] = t[~clear, :3].mean(0)
     Image.fromarray((t * 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, f'ground_tuft_{s}_atlas.png'), optimize=True)
 
-# Winter leaves (B436): the world's autumn leaf atlas, thinned (about four leaves in ten gone), dead brown, with
+# Winter leaves (B436): the world's autumn leaf atlas, thinned (more than half the leaves gone), dead brown, with
 # snow lying on what is left.
 src = Image.open(os.path.join(A, 'World/Art/Textures/world_leaf_autumn_atlas.png')).convert('RGBA')
 a = np.asarray(src, np.float32) / 255
 n = a.shape[0]
 lum = (a[..., :3] * np.array([0.3, 0.59, 0.11])).sum(-1, keepdims=True)
-brown = np.clip(lum * np.array([0.78, 0.6, 0.47]) * 0.95, 0, 1)
-gone = tiling_noise(n, 48, 11) > 0.56
-dust = np.clip((tiling_noise(n, 70, 23) * 0.6 + lum[..., 0] * 0.55 - 0.585) / 0.1, 0, 1)[..., None]
+brown = np.clip(lum * np.array([0.74, 0.56, 0.42]) * 0.85, 0, 1)
+gone = tiling_noise(n, 48, 11) > 0.47
+dust = np.clip((tiling_noise(n, 70, 23) * 0.6 + lum[..., 0] * 0.55 - 0.64) / 0.08, 0, 1)[..., None]
 a[..., :3] = brown * (1 - dust) + SNOW * dust
 a[..., 3] = np.where(gone, 0, a[..., 3])
+# Clear pixels take the leaves' mean brown: far trees are drawn from small mips, where clear pixels' color
+# blends in (the source's clear pixels are pale, which made far trees look white, like blossom).
+solid = a[..., 3] > 0.5
+a[~solid, :3] = brown[solid].mean(0)
 Image.fromarray((a * 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, 'leaf_winter_atlas.png'))
 print('RESULT', len(os.listdir(OUT)))
