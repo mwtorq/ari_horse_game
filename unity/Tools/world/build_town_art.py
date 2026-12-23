@@ -3121,7 +3121,13 @@ def main():
         ob, cols = house("Shop_" + first, shop_goods.shop_width(23 + k, theme), shop_goods.shop_depth(23 + k, theme, first), e, wall, roof, True, sh, seed=60 + k, theme=theme, layout=23 + k)
         export(shop_parts(ob), "Shop_" + first)
         boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
-    json.dump({"models": boxes}, open(os.path.join(DATA, "colliders.json"), "w"))
+    # keep the entries of models this run did not build (the sea city's, from --mer-only), so a shop rebuild never
+    # drops them
+    cpath = os.path.join(DATA, "colliders.json")
+    built = {e["m"] for e in boxes}
+    if os.path.exists(cpath):
+        boxes += [e for e in json.load(open(cpath)).get("models", []) if e["m"] not in built]
+    json.dump({"models": boxes}, open(cpath, "w"))
     json.dump({"shops": SHOP_ROOMS}, open(os.path.join(DATA, "shop_rooms.json"), "w"), indent=0)
     if SHOPS_ONLY:
         return
