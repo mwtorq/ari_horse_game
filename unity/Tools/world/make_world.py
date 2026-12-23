@@ -1030,7 +1030,7 @@ for dx_, side in ((-41.0, 1), (-19.5 - 3.0, -1), (39.0, -1), (62.0, 1), (-63.0, 
     put("StormDrain", C[0] + dx_, C[1] + side * 3.2, r=0.0, col=0, y=road_y + 0.004)
 for px_, pz_, pr_ in ((-49.0, -1.2, 20.0), (34.0, 1.0, -70.0), (58.0, -0.6, 140.0), (0.8, -45.0, 80.0), (-0.5, 51.0, 10.0)):
     put("AsphaltPatch", C[0] + px_, C[1] + pz_, r=pr_, col=0, y=road_y + 0.003)
-for lx, side in ((-29.8, 1), (20.2, 1), (-20.2, -1), (29.8, -1)):
+for lx, side in ((-30.9, 1), (19.1, 1), (-19.1, -1), (30.9, -1)):  # clear of the wider shop porches (B603)
     put("Barrel", C[0] + lx, C[1] + side * 6.6, r=float(rng_t.uniform(0, 360)), col=1, y=base_y)
 # Where the people stand (B158): each shopkeeper at their shop door, background people around the plaza.
 KEEPERS = {"Frank": "Townsfolk_Frank", "Rosa": "Townsfolk_Rosa", "Juan": "Townsfolk_Juan", "Mary": "Townsfolk_Mary",
