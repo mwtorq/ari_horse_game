@@ -157,6 +157,25 @@ ROADS = [
     {"pts": [P["farm_liz"], [150, -900], [-300, -1250], [-1100, -1600], [P["desert"][0] + 700, P["desert"][1] + 550], P["village_desert"]], "w": 2.6},
     {"pts": [BEACH, [(BEACH[0] - 300) / 2, -445], [-300, -432], [-235, -425]], "w": 2.4},             # coast lane
 ]
+# Small towns along the long roads (B523; user: "Expand the world to have additional small towns scattered around"):
+# each sits 75 m off its road at a bend, with a lane in. (key, name, road, point on it, side, shops)
+TOWNS = [("town_pine", "Pine Hollow", 12, 2, 1, [("Shop_Greta", "Hank's General Store"), ("Shop_Bea", "Hazel's Bakery")]),
+         ("town_copper", "Copper Creek", 13, 2, -1, [("Shop_Greta", "Walt's General Store"), ("Shop_Leo", "Dot's Diner")]),
+         ("town_maple", "Maple Ridge", 14, 2, 1, [("Shop_Greta", "Ruth's General Store"), ("Shop_Owen", "Amos's Tack")]),
+         ("town_dry", "Dry Wells", 15, 2, -1, [("Shop_Greta", "Earl's General Store")]),
+         ("town_bluebell", "Bluebell", 12, 4, -1, [("Shop_Greta", "Lou's General Store"), ("Shop_Cal", "Pearl's Cafe")])]
+TOWN_IN = {}
+for key_, name_, ri_, pi_, side_, shops_ in TOWNS:
+    pts_ = ROADS[ri_]["pts"]
+    a_, b_ = pts_[pi_ - 1], pts_[pi_ + 1]
+    dx_, dz_ = b_[0] - a_[0], b_[1] - a_[1]
+    n_ = math.hypot(dx_, dz_)
+    px_, pz_ = -dz_ / n_ * side_, dx_ / n_ * side_
+    r0_ = pts_[pi_]
+    P[key_] = [round(r0_[0] + px_ * 75.0, 1), round(r0_[1] + pz_ * 75.0, 1)]
+    TOWN_IN[key_] = (float(r0_[0]), float(r0_[1]))
+    ROADS.append({"pts": [list(r0_), P[key_]], "w": 2.4})
+    print("small town", name_, P[key_])
 
 desert = blob(*P["desert"], 900, 380, seed=5, soft=160) * smoothstep(0, 120, sd)   # dunes ramp in from the shore
 tundra = blob(*P["tundra"], 1050, 330, seed=6, soft=180)
@@ -178,6 +197,7 @@ drive_d = raster_lines(DRIVE)
 
 pads = [("town", P["town"], 100, 60), ("city", P["city"], P["cityR"] + 30, 80),
         ("village_winter", P["village_winter"], 62, 55), ("village_desert", P["village_desert"], 62, 55)]
+pads += [(t_[0], P[t_[0]], 62, 55) for t_ in TOWNS]
 for k in ["farm_heather", "farm_arianna", "farm_liz", "farm_willow"]:
     pads.append((k, P[k], 70, 50))
 pads += [("showgrounds", P["showgrounds"], 165, 60), ("dressage", P["dressage"], 55, 40), ("jump", P["jump"], 55, 40), ("racetrack", P["racetrack"], 95, 50),
@@ -875,7 +895,7 @@ for tx_, tz_ in TOWN_STREET_TREES:
 # them, and two on the cross street. Driving is on the right: cars on the south curb face east (+x).
 # Each stands between doorways (the door probe found cars parked across home doors, run 51338868053).
 TOWN_CARS = [(30.5, 1, "VehTruck_red"), (-46.0, 1, "VehTruck_white"), (47.0, 1, "VehCar_sage"),
-             (-30.5, -1, "VehTruck_tan"), (46.0, -1, "VehCar_silver"), (-8.0, -1, "VehTruck_navy")]
+             (-30.5, -1, "VehTruck_tan"), (46.0, -1, "VehCar_silver"), (-40.0, -1, "VehTruck_navy")]   # x -8 was on the square's cobbles, wheels sunk in
 for lx, side, m_ in TOWN_CARS:
     put(m_, C[0] + lx, C[1] + side * 2.45, r=-90.0 if side > 0 else 90.0, col=1, y=base_y + 0.05)
 put("VehTruck_forest", C[0] + 1.95, C[1] + 30.5, r=0.0, col=1, y=base_y + 0.05)
@@ -1110,6 +1130,42 @@ for key_, vname_, came_, homes_, shop_, sname_ in [
         put("Barrel", V[0] + lx_, V[1] + lz_, col=1, y=vy_)
     ex_, ez_ = V[0] + 44 * math.cos(in_ + 0.16), V[1] + 44 * math.sin(in_ + 0.16)
     put("FarmSign", ex_, ez_, r=yaw_to(math.cos(in_), math.sin(in_)), col=1, cell=cell(vname_))
+# Small towns (B523): the same ring round a little square, homes in all eight colors, one or two shops opposite
+# the way in, lamps, a bench, a hitching rail and a trough, and the town's name board at the lane.
+rng_st = np.random.default_rng(523)
+for key_, vname_, _ri, _pi, _sd, shops_ in TOWNS:
+    V = P[key_]
+    vy_ = ground(*V)
+    came_ = TOWN_IN[key_]
+    in_ = math.atan2(came_[1] - V[1], came_[0] - V[0])
+    colors_ = list(rng_st.permutation(8) + 1)
+    shop_k_ = {4: shops_[0]} if len(shops_) == 1 else {3: shops_[0], 5: shops_[1]}
+    for k_ in range(1, 8):
+        th_ = in_ + 2 * math.pi * k_ / 8
+        rr_ = 31.0 + float(rng_st.uniform(-2.5, 2.5))
+        x_, z_ = V[0] + rr_ * math.cos(th_), V[1] + rr_ * math.sin(th_)
+        face_ = yaw_to(V[0] - x_, V[1] - z_)
+        if k_ in shop_k_:
+            store(shop_k_[k_][0], shop_k_[k_][1], x_, z_, face_, vy_, key_)
+            hx_, hz_ = local((x_, z_), face_, -4.6, 8.6)
+            put("HitchRail", hx_, hz_, r=face_, col=1, y=vy_)
+        else:
+            put("House%d" % colors_[k_ % 8], x_, z_, r=face_ + float(rng_st.uniform(-4, 4)), col=1, y=vy_)
+            mx_, mz_ = local((x_, z_), face_, 2.8, 7.4)
+            put("Mailbox", mx_, mz_, r=face_, col=1, y=vy_)
+    for k_ in range(4):
+        th_ = in_ + math.pi / 4 + math.pi / 2 * k_
+        put("StreetLamp", V[0] + 11 * math.cos(th_), V[1] + 11 * math.sin(th_), r=math.degrees(-th_) + 90, col=1, y=vy_ + 0.02)
+    put("WaterTrough", V[0] + 2.5 * math.cos(in_ + math.pi / 2), V[1] + 2.5 * math.sin(in_ + math.pi / 2),
+        r=math.degrees(-in_), col=1, y=vy_)
+    bx_, bz_ = V[0] + 7.0 * math.cos(in_ + math.pi), V[1] + 7.0 * math.sin(in_ + math.pi)
+    put("Bench", bx_, bz_, r=yaw_to(math.cos(in_), math.sin(in_)), col=1, y=vy_)
+    for lx_, lz_ in ((-1.2, 0.6), (0.9, -0.9)):
+        put("Barrel", V[0] + lx_ - 2.5 * math.cos(in_ + math.pi / 2), V[1] + lz_ - 2.5 * math.sin(in_ + math.pi / 2), col=1, y=vy_)
+    ex_, ez_ = V[0] + 44 * math.cos(in_ + 0.16), V[1] + 44 * math.sin(in_ + 0.16)
+    put("FarmSign", ex_, ez_, r=yaw_to(math.cos(in_), math.sin(in_)), col=1, cell=cell(vname_))
+    sx_, sz_ = came_[0] + 6.0 * math.cos(in_ + 2.4), came_[1] + 6.0 * math.sin(in_ + 2.4)
+    put("RoadSignSpeed", sx_, sz_, r=yaw_to(-math.cos(in_), -math.sin(in_)), col=1)
 
 # --- show grounds: dressage arena (20 x 60), jump ring (40 x 70, one course), barrel pen (cloverleaf)
 Dc = P["dressage"]
@@ -1344,6 +1400,7 @@ P["city_horse_yard"] = [float(Hm[0]), float(Hm[1] + 18)]
 map_places += [{"name": "City Market", "x": P["city_market"][0], "z": P["city_market"][1], "hidden": False},
                {"name": "City Horse Market", "x": float(Hm[0]), "z": float(Hm[1]), "hidden": False},
                {"name": "Grand Hotel", "x": P["city_hotel"][0], "z": P["city_hotel"][1], "hidden": False}]
+map_places += [{"name": t_[1], "x": P[t_[0]][0], "z": P[t_[0]][1], "hidden": False} for t_ in TOWNS]   # small towns (B523)
 
 # --- the hidden mer-city on the deep sea floor. Nothing of it reaches the surface: the water is opaque below 2 m and
 # its color stops changing below 16 m; the tallest spire ends 14 m under the surface. The only way in is the cave.
