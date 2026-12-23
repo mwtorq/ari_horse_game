@@ -201,6 +201,10 @@ namespace Opening
                     Vector3 w = e + far * pad + pf * (pad + half);
                     Vector3 p2 = Along(p1, e, w, l1);
                     Vector3 p3 = Along(p1, e, w, l1 + l2);
+                    // Nothing of a finger may sit inside the phone: any point over the case is kept on the back.
+                    p1 = KeepBehind(p1, side, pu, pf, hw, half, pad);
+                    p2 = KeepBehind(p2, side, pu, pf, hw, half, pad);
+                    p3 = KeepBehind(p3, side, pu, pf, hw, half, pad + 0.002f);
                     Aim(ch[0], ch[1].position, p1);
                     if (ch[2] != null) { Aim(ch[1], ch[2].position, p2); Aim(ch[2], ch[2].position + (ch[2].position - ch[1].position), p3); }
                     else Aim(ch[1], ch[1].position + (ch[1].position - ch[0].position), p2);
@@ -208,7 +212,8 @@ namespace Opening
             }
             if (thumb != null)
             {
-                Vector3 tip = c + side * (hw - 0.014f) - pu * 0.012f + pf * (half + 0.007f);
+                // Just inside the near edge, low on the screen: the thumb rests along the edge, not across the picture.
+                Vector3 tip = c + side * (hw - 0.008f) - pu * 0.03f + pf * (half + 0.006f);
                 for (int it = 0; it < 4; it++)
                     for (int j = thumb.Length - 1; j >= 0; j--)
                     {
@@ -221,6 +226,44 @@ namespace Opening
                     }
             }
             if (logHands > 0) LogHand(isRight ? "R" : "L", hand, fingers, thumb, pu, pf, half);
+        }
+
+        /// <summary>A point over the phone's footprint is moved back to `pad` behind its back face.</summary>
+        Vector3 KeepBehind(Vector3 p, Vector3 side, Vector3 pu, Vector3 pf, float hw, float half, float pad)
+        {
+            const float hh = 0.078f;                                       // half height of the case
+            Vector3 d = p - phone.position;
+            float x = Vector3.Dot(d, side), y = Vector3.Dot(d, pu), z = Vector3.Dot(d, pf);
+            if (Mathf.Abs(x) > hw + pad * 0.5f || Mathf.Abs(y) > hh + pad * 0.5f) return p;
+            float zMax = -(half + pad);
+            return z > zMax ? p + pf * (zMax - z) : p;
+        }
+
+        /// <summary>CI check: how many skin vertices of the hands sit inside the phone or in front of its glass,
+        /// over the screen (a finger showing through the phone). Logged by the opening shots.</summary>
+        public string SkinThroughPhone(float hw, float hh, float half)
+        {
+            if (phone == null) return "no phone";
+            int inside = 0, front = 0;
+            foreach (var smr in GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                if (smr == null || smr.sharedMesh == null || !smr.name.StartsWith("Body")) continue;
+                var mesh = new Mesh();
+                smr.BakeMesh(mesh, true);
+                var v = mesh.vertices;
+                var m = smr.transform.localToWorldMatrix;
+                // BakeMesh with useScale already holds the scale: place it with position and rotation only.
+                m = Matrix4x4.TRS(smr.transform.position, smr.transform.rotation, Vector3.one);
+                foreach (var lv in v)
+                {
+                    Vector3 l = phone.InverseTransformPoint(m.MultiplyPoint3x4(lv));
+                    if (Mathf.Abs(l.x) > hw - 0.004f || Mathf.Abs(l.y) > hh - 0.004f) continue;
+                    if (l.z > -half && l.z < half + 0.0007f) inside++;
+                    else if (l.z >= half + 0.0007f && l.z < half + 0.03f) front++;
+                }
+                Object.DestroyImmediate(mesh);
+            }
+            return $"{inside} skin vertices inside the phone, {front} in front of the screen";
         }
 
         /// <summary>The point `d` along the path a -> b -> c (past c, straight on).</summary>
