@@ -243,23 +243,30 @@ def western(pts):
         band.append((zf + zb) / 2 + s_ * (zb - zf) / 2)
     band = lift_rim(band, skull, E, rx, cy, ry, brow + 0.04)
     zmid = sum(band) / N_RIM
-    top = max(float(top_part[:, 2].max()) + 0.03, zf + 0.10)
+    top = max(float(top_part[:, 2].max()) + 0.024, zf + 0.09)
     H = top - zmid
-    def ring(sx, sy, z, dz=None, follow=0.0):
+    def ring(sx, sy, z, dz=None, follow=0.0, pinch=0.0):
         row = []
         for j in range(N_RIM):
             th = j / N_RIM * math.tau
             c, s_ = math.cos(th), math.sin(th)
             k = (abs(c) ** E + abs(s_) ** E) ** (-1 / E)
             zz = z + (band[j] - zmid) * follow + (dz(c, s_) if dz else 0)
-            row.append((rx * sx * c * k, cy + ry * sy * s_ * k, zz))
+            # the front pinch: the sides drawn in toward the front of the crown
+            px = 1.0 - pinch * max(0.0, -s_) ** 1.5
+            row.append((rx * sx * c * k * px, cy + ry * sy * s_ * k, zz))
         return row
     M = Mesh()
-    crown = [(1.0, 1.0, 0.0, 1.0), (0.99, 0.99, 0.35, 0.4), (0.96, 0.96, 0.75, 0.0), (0.91, 0.925, 0.95, 0.0)]
-    rows = [ring(sx, sy, zmid + H * f, follow=fl) for (sx, sy, f, fl) in crown]
-    rows += [ring(0.75, 0.8, zmid + H, lambda c, s_: -0.008 * max(0.0, -s_)),
-             ring(0.42, 0.62, zmid + H * 0.93), ring(0.12, 0.5, zmid + H * 0.84), ring(0.01, 0.2, zmid + H * 0.82)]
-    rows[3] = ring(0.91, 0.925, zmid + H * 0.95, lambda c, s_: -0.006 * max(0.0, -s_))
+    # A cattleman crown: tapered, the sides pinched in at the front, a long crease from front to back
+    # with the top edge rolled over into it.
+    crown = [(1.0, 1.0, 0.0, 1.0, 0.0), (0.985, 0.985, 0.35, 0.4, 0.04), (0.945, 0.95, 0.72, 0.0, 0.1), (0.9, 0.915, 0.9, 0.0, 0.15)]
+    rows = [ring(sx, sy, zmid + H * f, follow=fl, pinch=pc) for (sx, sy, f, fl, pc) in crown]
+    crease = lambda d: (lambda c, s_: -d * max(0.0, -s_) ** 0.8)
+    rows += [ring(0.84, 0.88, zmid + H * 0.985, crease(0.010), pinch=0.18),
+             ring(0.7, 0.8, zmid + H * 1.0, crease(0.014), pinch=0.2),
+             ring(0.46, 0.68, zmid + H * 0.95, crease(0.012), pinch=0.18),
+             ring(0.2, 0.56, zmid + H * 0.83, crease(0.008), pinch=0.1),
+             ring(0.04, 0.46, zmid + H * 0.76), ring(0.005, 0.2, zmid + H * 0.75)]
     M.grid(rows, 0)
     M.grid([ring(1.012, 1.012, zmid + 0.001, follow=1.0), ring(1.008, 1.008, zmid + 0.024, follow=0.95)], 1)
     def curl(t):
@@ -269,9 +276,13 @@ def western(pts):
     M.grid(brim, 0, False)
     M.grid([[(x, y, z - 0.003) for (x, y, z) in r] for r in brim], 0, True)
     M.grid([brim[-1], [(x, y, z - 0.003) for (x, y, z) in brim[-1]]], 0, True)
+    # a bound edge: a thin ribbon round the rim of the brim, like the binding on a felt hat
+    edge_in = ring(1 + bx * 0.96, 1 + by * 0.96, zmid, curl(0.96), follow=1.0)
+    M.grid([[(x, y, z + 0.0012) for (x, y, z) in edge_in], [(x, y, z + 0.0012) for (x, y, z) in brim[-1]]], 1, False)
+    M.grid([[(x, y, z - 0.0042) for (x, y, z) in edge_in], [(x, y, z - 0.0042) for (x, y, z) in brim[-1]]], 1, True)
     rings = [(min(band) - 0.05, rx, ry)]
-    for (sx, sy, f, fl) in crown:
-        rings.append((zmid + H * f, rx * sx, ry * sy))
+    for (sx, sy, f, fl, pc) in crown:
+        rings.append((zmid + H * f, rx * sx * (1 - pc), ry * sy))
     hug = Hug(E, cy, zmid + H * 0.3, rings, band, rx, ry)
     nr = np.array([hug.norm(*q) for q in top_part])
     assert nr.max() <= 0.985 * (rx / (rx - allow)), nr.max()

@@ -193,6 +193,8 @@ namespace Rider
                 mats = new[] { NewMat(skin.sharedMaterial), NewMat(skin.sharedMaterial) };
             Tint(mats[0], shell, smooth);
             Tint(mats[1], trim, Mathf.Min(0.3f, smooth + 0.1f));
+            Surface(mats[0], kind == "helmet" ? "velvet" : "felt");
+            Surface(mats[1], kind == "helmet" ? null : "felt");
             mr.sharedMaterials = mats;
             mr.shadowCastingMode = skin.shadowCastingMode;
             LetDownBun(rider, app, true);
@@ -218,6 +220,25 @@ namespace Rider
             if (m.HasProperty("_EnvironmentReflections")) m.SetFloat("_EnvironmentReflections", 0f);
             m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
             return m;
+        }
+
+        /// <summary>Felt or velvet on a hat material (null: plain, for the helmet's harness and peak).</summary>
+        static void Surface(Material m, string name)
+        {
+            Texture2D col = null, nor = null;
+            if (name != null)
+            {
+                col = Resources.Load<Texture2D>("Headwear/" + name + "_col");
+                nor = Resources.Load<Texture2D>("Headwear/" + name + "_n");
+            }
+            if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", col);
+            if (m.HasProperty("_MainTex")) m.SetTexture("_MainTex", col);
+            if (m.HasProperty("_BumpMap"))
+            {
+                m.SetTexture("_BumpMap", nor);
+                if (m.HasProperty("_BumpScale")) m.SetFloat("_BumpScale", 1f);
+                if (nor != null) m.EnableKeyword("_NORMALMAP"); else m.DisableKeyword("_NORMALMAP");
+            }
         }
 
         static void Tint(Material m, Color c, float smooth)
@@ -277,10 +298,31 @@ namespace Rider
                 v[i] = fit.toBone.MultiplyPoint3x4(fit.ToGame(s.v[i]));
                 n[i] = fit.toBone.MultiplyVector(fit.R * C(s.n[i])).normalized;
             }
-            var m = new Mesh { vertices = v, normals = n, subMeshCount = s.subs.Length };
+            var m = new Mesh { vertices = v, normals = n, uv = TextureCoords(s), subMeshCount = s.subs.Length };
             for (int j = 0; j < s.subs.Length; j++) m.SetTriangles(s.subs[j], j);
             m.RecalculateBounds();
+            m.RecalculateTangents();
             return m;
+        }
+
+        /// <summary>Texture coordinates in meters, so the felt or velvet keeps one grain size: wrapped around the
+        /// head on the crown and sides, laid flat on the brim and the top.</summary>
+        static Vector2[] TextureCoords(Shape s)
+        {
+            const float tile = 1f / 0.09f;                      // one texture repeat per 9 cm
+            var uv = new Vector2[s.v.Length];
+            float cy = s.hug != null ? s.hug.cy : 0f;
+            for (int i = 0; i < uv.Length; i++)
+            {
+                Vector3 p = s.v[i], q = s.n[i];
+                if (Mathf.Abs(q.z) > 0.7f) uv[i] = new Vector2(p.x, p.y - cy) * tile;
+                else
+                {
+                    float r = new Vector2(p.x, p.y - cy).magnitude;
+                    uv[i] = new Vector2(Mathf.Atan2(p.y - cy, p.x) * Mathf.Max(0.05f, r), p.z) * tile;
+                }
+            }
+            return uv;
         }
 
         // ------------------------------------------------------------------ hair under the hat
