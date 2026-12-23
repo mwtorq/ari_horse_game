@@ -168,8 +168,8 @@ namespace Opening
         // at all three joints to curl round the far edge, the little finger lowest and most bent. Degrees per
         // finger, index to little. Human limits: knuckle 0-90, middle joint 0-110, end joint 0-80.
         static readonly float[] GripMcp = { 10f, 12f, 16f, 24f };
-        static readonly float[] GripPip = { 62f, 66f, 70f, 74f };
-        static readonly float[] GripDip = { 18f, 20f, 22f, 24f };
+        static readonly float[] GripPip = { 68f, 72f, 76f, 80f };
+        static readonly float[] GripDip = { 22f, 24f, 26f, 28f };
         static readonly float[] GripSpread = { 7f, 1f, -5f, -12f };     // toward the index (+) or little finger (-)
         const float HalfHeight = 0.078f;                               // half height of the case
         Quaternion[] fingerRest;
@@ -314,7 +314,7 @@ namespace Opening
                 for (int k = 0; k <= 3; k++) pen += OverGlass(Vector3.Lerp(j1, j2, k / 3f), pu, pf, hw, half) + OverGlass(Vector3.Lerp(j2, tip, k / 3f), pu, pf, hw, half);
                 gap += Mathf.Abs(CaseDistance(j0, pu, pf, hw, half) - 0.012f) * 0.5f;
             }
-            return pen * 40f + gap;
+            return pen * 40f + gap * 2f;
         }
 
         /// <summary>A point over the phone's footprint is moved back to `pad` behind its back face.</summary>
