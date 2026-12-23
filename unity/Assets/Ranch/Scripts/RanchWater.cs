@@ -44,6 +44,9 @@ namespace Ranch
             return Land(p.x, p.z, out float y) && y < -SwimDepth - 0.5f ? -y : d;
         }
 
+        /// <summary>True under the open sea: the terrain here lies below the sea (not a cave under a hill).</summary>
+        public static bool SeaBed(Vector3 p) => Land(p.x, p.z, out float y) && y < -2f;
+
         /// <summary>How far under the surface a diver with the scuba set can go (B108).</summary>
         public const float DiveLimit = 14f;
 

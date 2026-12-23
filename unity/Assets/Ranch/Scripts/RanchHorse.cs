@@ -222,6 +222,7 @@ namespace Ranch
         float strideTempo = 1f, neckBend, straight;
         Transform[] neck;
         float restUntil;
+        float amble;
         Vector3 wanderGoal;
         bool wandering, grazing;
         int layerMask;
@@ -293,12 +294,18 @@ namespace Ranch
                 knockAt = LastJumpClean ? null : JumpAhead;
                 JumpsTaken++;
             }
+            // A clean jump visibly clears the top rail (user, Dec 23: "clearly jump over them if you don't knock
+            // them down"): the body is carried up over the fence by what the clip's own arc lacks. A knocked rail
+            // gets no lift, so the legs are seen to hit it.
+            jumpLift = 0f;
+            if (JumpAhead != null && LastJumpClean)
+                jumpLift = Mathf.Clamp(JumpAhead.TopY - transform.position.y - 0.55f, 0.12f, 0.6f);
             Jumping = true;
             jumpPace = Mathf.Clamp(Speed, jumpClipSpeed * 0.9f, jumpClipSpeed * 1.35f);
             jumpRate = jumpPace / Mathf.Max(0.1f, jumpClipSpeed);
             jumpClock = jumpStart;
             animator.SetFloat(JumpRateId, jumpRate);
-            animator.CrossFadeInFixedTime("Jump", 0.06f, 0, jumpStart);
+            animator.CrossFadeInFixedTime("Jump", 0.03f, 0, jumpStart);
             foreach (var rail in rails) if (rail != null) Physics.IgnoreCollision(body, rail, true);
             return true;
         }
@@ -399,7 +406,9 @@ namespace Ranch
             if (GetComponent<RanchHoofIK>() == null) gameObject.AddComponent<RanchHoofIK>();     // hooves on hills (B518)
             // "Jump is still delayed" (user, Dec 23, 2026; B621): the clips gather for up to 0.58 s before the
             // forelegs leave the ground. Start no more than 0.2 s before takeoff, so the horse is in the air at once.
-            jumpStart = Mathf.Max(jumpStart, jumpTakeoff - 0.2f);
+            // Still "too slow after you hit the button" with 0.2 s (user, Dec 23, build 510): now the clip starts
+            // just 0.06 s before the forelegs leave the ground.
+            jumpStart = Mathf.Max(jumpStart, jumpTakeoff - 0.06f);
             body = GetComponent<CharacterController>();
             body.minMoveDistance = 0f;   // the default drops moves under a millimeter, which is every first step
             animator = GetComponentInChildren<Animator>();
@@ -624,6 +633,14 @@ namespace Ranch
                 if (pitchTilt > 14f && gaitSpeeds.Length > 3) want = Mathf.Min(want, gaitSpeeds[3]);
             }
             if (route != null && routePace >= 0f && !Jumping) want = Mathf.Min(want, routePace);      // the short walk through a stall turn
+            if (UnderSea && gaitSpeeds.Length > 2) want = Mathf.Min(want, gaitSpeeds[2]);                 // swimming, not galloping
+            // Wild horses amble, each at its own pace (user, Dec 23: "wild horses need to walk around a little slower",
+            // "randomize that"): 45 to 80% of a walk while they wander, more when they hurry after the herd.
+            if (wild && !Tamed && !Ridden && Time.time >= fleeUntil)
+            {
+                if (amble <= 0f) amble = Random.Range(0.45f, 0.8f);
+                want *= amble;
+            }
             float rate = want > Speed ? 2.6f : 4.2f;
             if (!Ridden && Time.time >= fleeUntil) rate = want > Speed ? 1.1f : 1.6f;          // a loose horse eases off and on
             if (route != null) rate = want > Speed ? 1.6f : 2.2f;
@@ -718,6 +735,12 @@ namespace Ranch
                     float tempo = Speed < pace * 0.5f ? 0.75f : Mathf.Clamp(Speed / pace, 0.68f, 1.5f);
                     strideTempo = Mathf.MoveTowards(strideTempo, tempo, 2.5f * dt);
                     animator.speed = Jumping ? 1f : strideTempo;
+                    // Under the sea the legs paddle in slow, long strokes, and no faster than a trot.
+                    if (UnderSea)
+                    {
+                        animator.SetFloat(SpeedId, Speed > 0.3f ? gaitSpeeds[2] : 0f, 0.3f, dt);
+                        animator.speed = 0.6f;
+                    }
                 }
                 animator.SetFloat(TurnId, Mathf.Abs(spin) > 1f && Ridden ? Mathf.Sign(spin) * 0.7f : Speed > 0.3f ? steer : 0f, 0.2f, dt);
                 animator.SetBool(GrazeId, (grazing || seaDrinking) && Speed < 0.05f);
@@ -806,9 +829,72 @@ namespace Ranch
         /// <summary>After the animation has posed the horse: a slight look into a real turn. Kept small (7 degrees
         /// at a walk, 4 at a gallop) and only past a clear steer: the first version bent up to 26 degrees for any
         /// small sideways push of the finger, which held the head turned sideways while riding (B322).</summary>
+        float jumpLift, liftShown;
+        /// <summary>Under the sea (the sea city): more than 3 m below the surface and not swimming at it.</summary>
+        public bool UnderSea
+        {
+            get
+            {
+                if (transform.position.y > -3f || Swimming) return false;
+                if (Time.time >= underSeaAt) { underSeaAt = Time.time + 0.5f; underSea = RanchWater.SeaBed(transform.position); }
+                return underSea;
+            }
+        }
+        bool underSea;
+        float underSeaAt;
+
+        void LiftOverFence()
+        {
+            if (model == null || model == transform) return;
+            float lift = 0f;
+            // In the sea city (under the sea, where the world has no water so people can walk): the horse swims a
+            // little off the sea bed, rising and sinking with its strokes (user, Dec 23: "needs to look like horse
+            // is swimming in sea city"; B632).
+            if (UnderSea) lift = 0.45f + Mathf.Sin(Time.time * (1.6f + Speed * 0.3f)) * 0.09f;
+            if (Jumping && jumpLift > 0f)
+            {
+                float a = jumpTakeoff - 0.08f, b = jumpTakeoff + jumpAir + 0.12f;
+                float p = Mathf.InverseLerp(a, b, jumpClock);
+                if (p > 0f && p < 1f) lift = jumpLift * Mathf.Sin(p * Mathf.PI);
+            }
+            // Added as a change on what is there (a foal's own height offset also moves this node).
+            if (lift == liftShown) return;
+            model.localPosition += Vector3.up * (lift - liftShown);
+            liftShown = lift;
+        }
+
+        Quaternion[] neckFinal;
+        bool neckFinalKept;
+
+        /// <summary>Called last in the frame (RanchHoofIK): the neck as every script left it.</summary>
+        public void NoteBonesFinal()
+        {
+            if (neck == null) return;
+            if (neckFinal == null || neckFinal.Length != neck.Length) neckFinal = new Quaternion[neck.Length];
+            for (int i = 0; i < neck.Length; i++) if (neck[i] != null) neckFinal[i] = neck[i].localRotation;
+            neckFinalKept = true;
+        }
+
+        bool NeckUntouched()
+        {
+            if (!neckFinalKept || neckFinal == null || neckFinal.Length != neck.Length) return false;
+            for (int i = 0; i < neck.Length; i++)
+            {
+                if (neck[i] == null) continue;
+                Quaternion q = neck[i].localRotation, w = neckFinal[i];
+                if (q.x != w.x || q.y != w.y || q.z != w.z || q.w != w.w) return false;
+            }
+            return true;
+        }
+
         void LateUpdate()
         {
+            LiftOverFence();
             if (neck == null || neck.Length == 0 || animator == null || !animator.enabled) return;
+            // The Animator did not pose the neck this frame (culled, or far away): what we turned last frame is
+            // still in place, and turning it again stacked up into twisted heads on the wild herds (user, Dec 23:
+            // "the wild herd heads look messed up").
+            if (NeckUntouched()) return;
             float dt = Time.deltaTime;
             if (dt <= 0f) return;          // paused: the animation is not re-posing the bones, so nothing may be added
             // Standing, the head is carried straight: the standing pose of the model held the head and neck off
@@ -829,15 +915,27 @@ namespace Ranch
                     if (i > 0) next = neck[i - 1].position;
                     else
                     {
+                        // The head: toward its farthest child (the muzzle end), not the middle of all its children,
+                        // which the ears and jaw pull up and back.
                         if (neck[0].childCount == 0) break;
-                        next = Vector3.zero;
-                        foreach (Transform c in neck[0]) next += c.position;
-                        next /= neck[0].childCount;
+                        next = neck[0].position;
+                        float far = 0f;
+                        foreach (Transform c in neck[0])
+                        {
+                            float d = (c.position - neck[0].position).sqrMagnitude;
+                            if (d > far) { far = d; next = c.position; }
+                        }
                     }
                     Vector3 v = next - neck[i].position;
                     float f = Vector3.Dot(v, ahead), l = Vector3.Dot(v, side);
-                    if (f < 0.03f) continue;
-                    neck[i].Rotate(mid, -Mathf.Clamp(Mathf.Atan2(l, f) * Mathf.Rad2Deg, -45f, 45f) * straight, Space.World);
+                    // Only a joint that points well forward is turned about the upright. One pointing up (a head
+                    // carried high by the breed's shape) has almost no forward reach, and turning it by the full
+                    // angle wrenched the head round and up (user, Dec 23: "Head messed up").
+                    float flat = Mathf.Sqrt(f * f + l * l), len = v.magnitude;
+                    if (f < 0.03f || len < 1e-4f) continue;
+                    float trust = Mathf.InverseLerp(0.45f, 0.8f, flat / len);
+                    if (trust <= 0f) continue;
+                    neck[i].Rotate(mid, -Mathf.Clamp(Mathf.Atan2(l, f) * Mathf.Rad2Deg, -20f, 20f) * straight * trust, Space.World);
                 }
             }
             float hard = Mathf.InverseLerp(0.4f, 1f, Mathf.Abs(steer)) * Mathf.Sign(steer);

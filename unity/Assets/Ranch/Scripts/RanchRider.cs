@@ -276,6 +276,9 @@ namespace Ranch
             FindStirrups();
             if (!hasStir) return false;
             stirAt = float.MaxValue;
+            // As in play: the legs open round the barrel first (LateUpdate does not run for the stills).
+            Spread(thighL, calfL);
+            Spread(thighR, calfR);
             Vector3 l0 = footL.position, r0 = footR.position;
             Stirrups();
             stirAt = 0f;
@@ -298,8 +301,9 @@ namespace Ranch
             Transform h = horse.transform;
             // The ankle sits above and a little behind the ball of the foot, which rests on the tread.
             Vector3 lift = h.up * 0.075f - h.forward * 0.06f;
-            Place(thighL, calfL, footL, stirSpace.TransformPoint(stirL) + lift - h.right * 0.015f);
-            Place(thighR, calfR, footR, stirSpace.TransformPoint(stirR) + lift + h.right * 0.015f);
+            // A little outside the tread's middle, so the leg comes down outside the fender or flap.
+            Place(thighL, calfL, footL, stirSpace.TransformPoint(stirL) + lift - h.right * 0.04f);
+            Place(thighR, calfR, footR, stirSpace.TransformPoint(stirR) + lift + h.right * 0.04f);
         }
 
         void Place(Transform upper, Transform mid, Transform end, Vector3 t)

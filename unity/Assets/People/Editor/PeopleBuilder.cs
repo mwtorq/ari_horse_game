@@ -207,6 +207,9 @@ namespace People.EditorTools
                 m.SetFloat("_Cutoff", s.alphaClip);
                 m.EnableKeyword("_ALPHATEST_ON");
                 m.renderQueue = (int)RenderQueue.AlphaTest;
+                // Soft stroke edges with MSAA (alpha to coverage) on brows and lashes, instead of hard cut lines (B642).
+                if (baseMap != null && (baseMap.Contains("Eyebrow") || baseMap.Contains("Eyelash")) && m.HasProperty("_AlphaToMask"))
+                    m.SetFloat("_AlphaToMask", 1f);
             }
             if (s.transparent)
             {
