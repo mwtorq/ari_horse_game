@@ -945,7 +945,7 @@ for ci_ in range(-6, 7):
         if dc > 392:
             continue
         put("CityBlock", bx_, bz_, col=1, y=c_y + 0.05)
-        if (ci_, cj_) in ((-1, -1), (-2, -1)):                  # the market square and the horse market (B409)
+        if (ci_, cj_) in ((-1, -1), (-2, -1), (-1, -2), (-2, -2), (0, -2)):   # market, horse market (B409), more places (B510)
             continue
         if dc < 130:
             picks = [(0.0, 0.0, TALL)] if rng_c.random() < 0.7 else [(-15.0, -15.0, MID), (15.0, 15.0, TALL)]
@@ -974,6 +974,24 @@ yc_ = [(Hm[0] - 26, Hm[1] - 2), (Hm[0] + 4, Hm[1] - 2), (Hm[0] + 4, Hm[1] + 22),
 for i in range(4):
     fence_line(yc_[i], yc_[(i + 1) % 4], gap=(12, 16) if i == 1 else None)
 P["city_market"] = [float(Mk[0]), float(Mk[1])]
+# More places in the city (B510): two blocks of shops south of the market, each facing its street, and the Grand
+# Hotel by a fountain, where a room for the night (and a stall for the horse) costs 15 coins.
+for (bi_, bj_), row_ in [((-1, -2), [("Shop_Bea", "Bea's Bakery"), ("Shop_Cal", "Cal's Café"), ("Shop_Gus", "Gus's Grocery"), ("Shop_Vera", "Vera's Vet Clinic")]),
+                         ((-2, -2), [("Shop_Finn", "Finn's Farrier"), ("Shop_Jade", "Jade's Jewelers"), ("Shop_Ben", "Ben's Books"), ("Shop_Gwen", "Gwen's Gifts")])]:
+    Bc_ = (Ct[0] + bi_ * CELL, Ct[1] + bj_ * CELL)
+    for (ox_, oz_), (model_, sname_) in zip(((0, 21), (21, 0), (0, -21), (-21, 0)), row_):
+        store(model_, sname_, Bc_[0] + ox_, Bc_[1] + oz_, yaw_to(ox_, oz_), my_, "city")
+Ho = (Ct[0], Ct[1] - 2 * CELL)
+put("Shop_Hotel", Ho[0], Ho[1] + 12, r=0, col=5, y=my_)
+hx_, hz_ = local((Ho[0], Ho[1] + 12), 0, 0.0, 5.24)
+put("ShopSignBig", hx_, hz_, r=0, col=0, y=my_ + 4.78, cell=cell("Grand Hotel"))
+hdx_, hdz_ = local((Ho[0], Ho[1] + 12), 0, 0.0, 6.5)
+inns.append({"name": "Grand Hotel", "x": round(hdx_, 2), "z": round(hdz_, 2), "y": round(my_, 2), "face": 0.0, "price": 15})
+put("Fountain", Ho[0], Ho[1] - 10, col=2, y=my_)
+for k_ in range(6):
+    th_ = 2 * math.pi * (k_ + 0.5) / 6
+    put("StreetLamp", Ho[0] + 11 * math.cos(th_), Ho[1] - 10 + 11 * math.sin(th_), r=math.degrees(-th_) + 90, col=1, y=my_)
+P["city_hotel"] = [float(Ho[0]), float(Ho[1])]
 signpost(Ct[0] - 266, Ct[1] - 252, [("City Market", Mk, (Ct[0] - 111, Ct[1] - 259)), ("Gem Mine", P["mine"], (2500, 2400))])
 P["city_horse_yard"] = [float(Hm[0] - 11), float(Hm[1] + 10)]
 

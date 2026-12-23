@@ -94,10 +94,10 @@ def fit_font(draw, text, size, maxw, font=None):
 
 
 def sign_atlas(texts):
-    """4 x 20 cells of 512 x 128. Road signs ('Name|0.4 mi', miles on the right) are white painted boards with heavy
+    """4 x 24 cells of 512 x 128. Road signs ('Name|0.4 mi', miles on the right) are white painted boards with heavy
     black sans lettering that fills the board, so they read from the saddle at a distance (B291). Shop and farm
     names are cream on dark green paint. '#A' is a dressage letter (black on white, in the cell's left square)."""
-    cw, ch, cols, rows = 512, 128, 4, 20      # 80 cells; the sheet is squeezed to 2048 x 2048 at the end
+    cw, ch, cols, rows = 512, 128, 4, 24      # 96 cells; the sheet is squeezed to 2048 x 2048 at the end
     atlas = Image.new("RGB", (cw * cols, ch * rows), (60, 45, 32))
     import numpy as np
     rng = np.random.default_rng(11)
@@ -358,6 +358,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
     hw, hd = w / 2, d / 2
     cols = []                                   # collider boxes in Blender coords: (cx, cy, cz, sx, sy, sz)
     store = shop and theme != "home"            # B400: shops get a storefront, homes stay houses
+    room = theme in ("home", "hotel")           # the city hotel (B510) has a storefront and a furnished room
     accent = shutters or "t_red"
     def solid(mat, c, sz):
         m.box(mat, c, sz)
@@ -536,7 +537,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
     m.box("t_trim", (0, -hd - 1.45, 2.80), (pw + 0.2, 0.1, 0.18))                                   # fascia
     for x in (-pw / 2 + 0.1, -1.7, 1.7, pw / 2 - 0.1):
         solid("t_trim", (x, -hd - 1.45, 0.09 + 1.31), (0.14, 0.14, 2.62))
-    if theme == "home":
+    if room:
         # a lived-in room instead of a shop floor (B212): table and chairs, bed, wardrobe, brick hearth, rug, shelf
         quilt = ("t_blue", "t_red", "t_green", "g_clay")[seed % 4]
         m.box(("g_clay", "t_green", "t_blue", "t_red")[seed % 4], (0.2, -1.6, FLOOR + 0.012), (2.6, 1.7, 0.02))      # rug
@@ -1821,6 +1822,20 @@ def main():
                                                            ("Horse", "sales", 6.4, "t_brick", "t_roof_brown", "t_green")]):
         clear()
         ob, cols = house("Shop_" + first, 9.0, 10.0, e, wall, roof, True, sh, seed=30 + k, theme=theme)
+        export([ob], "Shop_" + first)
+        boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
+    # More city places (B510): bakery, café, grocery, vet, farrier, jeweler, books, gifts, and the hotel.
+    for k, (first, theme, e, wall, roof, sh) in enumerate([("Bea", "treats", 6.2, "t_brick", "t_roof_brown", "t_red"),
+                                                           ("Cal", "treats", 6.0, "t_siding_cream", "t_roof_slate", "t_green"),
+                                                           ("Gus", "garden", 6.3, "t_brick", "t_roof_slate", "t_green"),
+                                                           ("Vera", "breeding", 6.2, "t_siding_blue", "t_roof_slate", "t_white"),
+                                                           ("Finn", "equipment", 6.0, "t_brick", "t_roof_brown", None),
+                                                           ("Jade", "sales", 6.4, "t_plaster", "t_roof_slate", "t_blue"),
+                                                           ("Ben", "sales", 6.2, "t_siding_sage", "t_roof_brown", "t_red"),
+                                                           ("Gwen", "clothing", 6.1, "t_siding_red", "t_roof_slate", "t_white"),
+                                                           ("Hotel", "hotel", 6.6, "t_brick", "t_roof_slate", "t_green")]):
+        clear()
+        ob, cols = house("Shop_" + first, 9.0, 10.0, e, wall, roof, True, sh, seed=40 + k, theme=theme)
         export([ob], "Shop_" + first)
         boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
     json.dump({"models": boxes}, open(os.path.join(DATA, "colliders.json"), "w"))
