@@ -3178,9 +3178,9 @@
     "doubleSided": true,
     "smoothness": 0.35,
     "color": [
-     0.04,
-     0.035,
-     0.03,
+     0.1,
+     0.082,
+     0.068,
      1
     ]
    },
@@ -3192,8 +3192,8 @@
     "base": "Juan_toigo_ankle_boots_male_col.jpg",
     "smoothness": 0.2
    },
-   "M_Juan_fedora_cocked": {
-    "base": "Juan_fedora_cocked_col.jpg",
+   "M_Juan_fedora01": {
+    "base": "Juan_fedora01_col.jpg",
     "smoothness": 0.2
    }
   },
@@ -3341,9 +3341,9 @@
     "doubleSided": true,
     "smoothness": 0.35,
     "color": [
-     0.04,
-     0.035,
-     0.03,
+     0.1,
+     0.082,
+     0.068,
      1
     ]
    },
@@ -3398,9 +3398,9 @@
     "doubleSided": true,
     "smoothness": 0.35,
     "color": [
-     0.04,
-     0.035,
-     0.03,
+     0.1,
+     0.082,
+     0.068,
      1
     ]
    },
@@ -3799,9 +3799,9 @@
     "doubleSided": true,
     "smoothness": 0.35,
     "color": [
-     0.04,
-     0.035,
-     0.03,
+     0.1,
+     0.082,
+     0.068,
      1
     ]
    },
@@ -3851,7 +3851,7 @@
     "smoothness": 0.2
    },
    "M_Bob_Hair": {
-    "base": "Cast_Hair_short03_col.png",
+    "base": "Cast_Hair_short04_col.png",
     "alphaClip": 0.4,
     "doubleSided": true,
     "smoothness": 0.35,
@@ -4031,9 +4031,9 @@
     "doubleSided": true,
     "smoothness": 0.35,
     "color": [
-     0.04,
-     0.035,
-     0.03,
+     0.1,
+     0.082,
+     0.068,
      1
     ]
    },
@@ -4145,9 +4145,9 @@
     "doubleSided": true,
     "smoothness": 0.35,
     "color": [
-     0.04,
-     0.035,
-     0.03,
+     0.1,
+     0.082,
+     0.068,
      1
     ]
    },
@@ -4505,6 +4505,7 @@
  "townsfolk": {
   "Frank": {
    "role": "gardener",
+   "place": "town",
    "sex": "male",
    "model": "Townsfolk_Frank"
   },
@@ -4516,6 +4517,7 @@
   },
   "Juan": {
    "role": "horse breeder",
+   "place": "town",
    "sex": "male",
    "model": "Townsfolk_Juan"
   },
@@ -4537,6 +4539,7 @@
   },
   "Mark": {
    "role": "equipment shop",
+   "place": "town",
    "sex": "male",
    "model": "Townsfolk_Mark"
   },

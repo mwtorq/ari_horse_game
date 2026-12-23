@@ -32,6 +32,7 @@ namespace Ranch.EditorTools
             var refs = root.gameObject.AddComponent<Backlog.BarnGearRefs>();
 
             var rooms = AddModel("BarnRooms", root, Vector3.zero, Quaternion.identity, Vector3.one);
+            WeatheredHay.Clear();
             WeatherBales(rooms, true);
             WeatherBales(barn.gameObject, false);     // the bales in the barn aisle too, so all the hay matches
             foreach (var mf in rooms.GetComponentsInChildren<MeshFilter>(true))
@@ -461,15 +462,21 @@ namespace Ranch.EditorTools
     
         // Weathered hay ("they look a bit clean and yellow", B571): each stacked bale gets one of four duller straw
         // tints, from sun-bleached to gray-brown, and the twine is a faded orange.
+        static readonly Dictionary<string, Material> WeatheredHay = new Dictionary<string, Material>();
+
         static void WeatherBales(GameObject rooms, bool onlyBales)
         {
             // Strong enough to read in the dim food room: the hay texture itself is a bright yellow (first pass at
             // 0.6 to 0.86 hardly showed in the game stills).
             // and a tint alone cannot take the yellow out, so the bales use a desaturated, gray-brown straw texture
             // (hay_weathered_diff.jpg, made from hay_diff.jpg) with four light shades on top.
-            var tints = new[] { new Color(0.95f, 0.92f, 0.86f), new Color(0.82f, 0.79f, 0.72f), new Color(1f, 0.96f, 0.88f), new Color(0.74f, 0.70f, 0.62f) };
+            // Sun-faded tan straw, from pale to gray-brown (the pink bales of Dec 23 were destroyed materials, below).
+            var tints = new[] { new Color(0.97f, 0.91f, 0.83f), new Color(0.84f, 0.77f, 0.69f), new Color(1f, 0.95f, 0.86f), new Color(0.76f, 0.69f, 0.60f) };
             var worn = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Ranch/Art/Textures/hay_weathered_diff.jpg");
-            var made = new Dictionary<string, Material>();
+            // One set of materials for every call (the food room, then the aisle): a second call used to save new
+            // materials over the first call's files, which destroyed the ones already on the bales and left those
+            // bales bright pink (user, Dec 23: "hay is pink in tack room", in both styles).
+            var made = WeatheredHay;
             int k = 0;
             foreach (var r in rooms.GetComponentsInChildren<MeshRenderer>(true))
             {
@@ -482,7 +489,7 @@ namespace Ranch.EditorTools
                     bool twine = m.name.Contains("twine");
                     if (!twine && !m.name.StartsWith("hay")) continue;
                     string key = twine ? "twine" : "hay" + (k % tints.Length);
-                    if (!made.TryGetValue(key, out var v))
+                    if (!made.TryGetValue(key, out var v) || v == null)
                     {
                         v = new Material(m) { name = "HayWeathered_" + key };
                         Color c = twine ? new Color(0.46f, 0.39f, 0.31f) : tints[k % tints.Length];

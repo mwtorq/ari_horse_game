@@ -572,6 +572,8 @@ namespace Opening.EditorTools
                     }
                     else OpeningDrive.Chase(p, r, out cp, out cr);
                     cam.transform.SetPositionAndRotation(cp, cr);
+                    car.StepDust(0f);                                               // turn the puffs to this shot's camera (they faced the last shot's)
+                    Debug.Log("[Opening] dust: " + car.DustInfo());
                     Debug.Log($"[Opening] drive shot {name}: car {p} heading {r.eulerAngles.y:0} steer {steer:0}, camera {cp}");
                     Render(cam, Path.Combine(dir, "opening-drive-" + name + ".png"), 1600, 900);
                 }

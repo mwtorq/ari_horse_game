@@ -15,7 +15,7 @@ ONLY = set(argv[3:])
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import people_common as pc
 
-BROWN, DARK, GRAY, BLONDE, BLACK = [0.33, 0.21, 0.13], [0.16, 0.1, 0.07], [0.55, 0.53, 0.5], [0.8, 0.66, 0.42], [0.04, 0.035, 0.03]
+BROWN, DARK, GRAY, BLONDE, BLACK = [0.33, 0.21, 0.13], [0.16, 0.1, 0.07], [0.55, 0.53, 0.5], [0.8, 0.66, 0.42], [0.1, 0.082, 0.068]   # soft black: 0.04 rendered as a flat black blob in sunlight (B644)
 # name: role, sex, phenotype, skin, hair (asset, colour), clothes [(asset, recolour or None)]
 CAST = {
     'Frank': dict(role='gardener', sex='m', age=0.85, weight=0.58, muscle=0.5, height=0.5, race=(0, 1, 0),
@@ -26,9 +26,9 @@ CAST = {
                  clothes=[('toigo_fisherman_sweater', [0.3, 0.38, 0.27]), ('cortu_cargo_pants', [0.36, 0.32, 0.25]),
                           ('toigo_ankle_boots_female', [0.3, 0.18, 0.1])]),
     'Juan': dict(role='horse breeder', sex='m', age=0.66, weight=0.55, muscle=0.6, height=0.55, race=(0.1, 0.55, 0.35),
-                 skin='middleage_caucasian_male', hair=('short01', BLACK),
+                 skin='middleage_caucasian_male', hair=('short04', BLACK),   # short04 + fedora01: short01 poked through the cocked hat (B644)
                  clothes=[('male_casualsuit03', None), ('toigo_ankle_boots_male', [0.36, 0.22, 0.12]),
-                          ('fedora_cocked', [0.62, 0.52, 0.36])]),
+                          ('fedora01', [0.62, 0.52, 0.36])]),
     'Mary': dict(role='treat shop', sex='f', age=0.72, weight=0.6, muscle=0.4, height=0.45, race=(0, 1, 0),
                  skin='middleage_caucasian_female', hair=('toigo_curled_under_bob', [0.6, 0.45, 0.33]),
                  clothes=[('female_elegantsuit01', None), ('toigo_flats', None)]),
@@ -39,7 +39,7 @@ CAST = {
                 skin='young_african_male', hair=('culturalibre_hair_02', BLACK),
                 clothes=[('namuhekam_male_polo_shirt', None), ('toigo_wool_pants', [0.22, 0.24, 0.3]), ('shoes04', None)]),
     'Mark': dict(role='equipment shop', sex='m', age=0.58, weight=0.55, muscle=0.62, height=0.55, race=(1, 0, 0),
-                 skin='middleage_asian_male', hair=('cortu_short_messy_hair', BLACK),
+                 skin='middleage_asian_male', hair=('short02', BLACK),   # the messy strand hair read as black wires (B644)
                  clothes=[('male_casualsuit01', None), ('shoes02', None)]),
     # --- game-design-42 items 37-39: farm owners, show hosts, stablehands. 'suit:top'/'suit:bottom' takes half of
     # a combined outfit; a third clothes field reuses a texture already in Art/Textures (the riders' plaid and denim).
@@ -57,7 +57,7 @@ CAST = {
                          ('female_casualsuit01:bottom', None, 'RiderF_Pants_Jeans_col.jpg'),
                          ('toigo_ankle_boots_female', [0.36, 0.22, 0.12])]),
     'Bob': dict(role='racetrack host', place='racetrack', sex='m', age=0.8, weight=0.6, muscle=0.5, height=0.52,
-                race=(0, 0, 1), skin='middleage_african_male', hair=('short03', [0.2, 0.19, 0.18]), shared=True,
+                race=(0, 0, 1), skin='middleage_african_male', hair=('short04', [0.2, 0.19, 0.18]), shared=True,   # short03 swept out over the hat and one eye (B644)
                 clothes=[('male_elegantsuit01', None), ('shoes01', None), ('fedora01', [0.42, 0.4, 0.37])]),
     'Abby': dict(role='dressage host', place='dressage', sex='f', age=0.66, weight=0.45, muscle=0.5, height=0.56,
                  race=(1, 0, 0), skin='middleage_asian_female', hair=('elvs_reverse_french_braid_bun', DARK), boots='over', shared=True,
@@ -170,6 +170,26 @@ for name, c in CAST.items():
         if src is not o:
             bpy.data.objects.remove(src, do_unlink=True)
         objs[key] = o
+    # Hats: hair under the crown is cut away, or it pokes through the hat (B644, Juan). A hair face is under the hat
+    # when a ray from it, away from the middle of the head, meets the hat within 8 cm.
+    hat = next((o for k, o in objs.items() if 'fedora' in k or 'hat' in k.split(':')[0]), None)
+    hair_o = objs.get(c['hair'][0])
+    if hat is not None and hair_o is not None:
+        import bmesh
+        centre = pc.bone_head_world(arm, 'head') + Vector((0, 0, 0.09))
+        ht = pc._bvh(hat)
+        bm = bmesh.new(); bm.from_mesh(hair_o.data); mwh = hair_o.matrix_world
+        gone = []
+        for f in bm.faces:
+            q = mwh @ f.calc_center_median()
+            d = q - centre
+            if d.length < 1e-4: continue
+            hit = ht.ray_cast(q - d.normalized() * 0.005, d.normalized(), 0.08)
+            if hit[0] is not None: gone.append(f)
+        n_all = len(bm.faces)
+        bmesh.ops.delete(bm, geom=gone, context='FACES')
+        bm.to_mesh(hair_o.data); bm.free()
+        print(f'[hat] {name}: {len(gone)} of {n_all} hair faces under the hat removed')
     # waistbands hug the skin so tops cover them (before the hidden skin is deleted, or they snap onto the arms)
     for key, o in objs.items():
         if key.startswith(('cortu_cargo', 'toigo_wool', 'cortu_jeans')) or key.endswith(':bottom'):

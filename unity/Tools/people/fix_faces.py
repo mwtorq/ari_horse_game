@@ -63,8 +63,8 @@ for f in BROWS:
 # only the saturated red, which it removes).
 from scipy import ndimage as _nd
 
-RIDER_BROWS = ['RiderF_Eyebrows_col.png', 'RiderM_Eyebrows_col.png']
-RIDER_LASHES = ['RiderF_Eyelashes_col.png', 'RiderM_Eyelashes_col.png']
+RIDER_BROWS = ['RiderF_Eyebrows_col.png', 'RiderM_Eyebrows_col.png', 'NPC_Eyebrows_col.png', 'NPC_EyebrowsF_col.png']   # NPC: B644
+RIDER_LASHES = ['RiderF_Eyelashes_col.png', 'RiderM_Eyelashes_col.png', 'NPC_Eyelashes_col.png']
 RIDER_SKINS = ['RiderF_Skin_white_col.jpg', 'RiderF_Skin_black_col.jpg', 'RiderM_Skin_white_col.jpg', 'RiderM_Skin_black_col.jpg']
 
 def _marked(im): return im.info.get('fix_faces2') == '1'
@@ -129,19 +129,35 @@ for sex in ('F', 'M'):
     pw = os.path.join(root, f'Rider{sex}_Skin_white_col.jpg')
     if os.path.exists(pw): masks[sex] = _mouth_mask(np.asarray(Image.open(pw).convert('RGB')).astype(np.float32))
 
-for f in RIDER_SKINS:
+# The named townsfolk (B644) use MakeHuman skins on the same base-mesh UVs. Their mask comes from the first skin that
+# still shows the red island at its normal size (a dark skin's own colour can leak into the test and give a far larger area).
+CAST_SKINS = sorted(x for x in os.listdir(root) if x.endswith('_Skin_col.jpg') and not x.startswith('Rider')
+                    or x.startswith('Cast_Skin_') and x.endswith('_col.jpg'))   # Frank_Skin_col.jpg ... and the shared Cast skins
+# Once every skin is muted no file shows the island any more, so its shape is kept with the tools.
+_saved = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'mouth_island_mask.png')
+if os.path.exists(_saved): masks['C'] = np.asarray(Image.open(_saved).convert('L')) > 127
+for _f in ([] if 'C' in masks else CAST_SKINS):
+    _m = _mouth_mask(np.asarray(Image.open(os.path.join(root, _f)).convert('RGB')).astype(np.float32))
+    if _m is not None and 15000 < _m.sum() < 22000: masks['C'] = _m; break
+
+for f in RIDER_SKINS + CAST_SKINS:
     p = os.path.join(root, f)
     if not os.path.exists(p): continue
     a = np.asarray(Image.open(p).convert('RGB')).astype(np.float32)
-    m = masks.get(f[5])
-    if m is None or m.shape != a.shape[:2]: print('mouth', f, 'nothing to do'); continue
+    m = masks.get(f[5] if f.startswith('Rider') else 'C')
+    if m is not None and m.shape != a.shape[:2]:
+        m = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).resize((a.shape[1], a.shape[0]), Image.BILINEAR)) > 127
+    if m is None: print('mouth', f, 'nothing to do'); continue
+    core = _nd.binary_erosion(m, iterations=max(4, a.shape[0] // 50))
+    # Already muted (run before)? The untouched island is strongly red in its middle; the muted one is not.
+    if core.any() and float((a[..., 0] - a[..., 1])[core].mean()) < 0.42 * float(a[..., 0][core].mean()): print('mouth', f, 'already'); continue
     # Muted pink at the lip edge (the island's outer rim), darker inside, keeping the texture's own detail.
     dist = _nd.distance_transform_edt(m)
-    t = np.clip(dist / 26.0, 0, 1)[..., None]
+    t = np.clip(dist / (26.0 * a.shape[0] / 1024), 0, 1)[..., None]
     lum = (a @ LUMA)[..., None] / 255
     detail = lum / max(float(lum[m].mean()), 1e-3)
     edge = np.array([150, 96, 94], np.float32); deep = np.array([80, 52, 50], np.float32)
-    if 'black' in f: edge, deep = edge * 0.72, deep * 0.75
+    if 'black' in f or 'african' in f: edge, deep = edge * 0.72, deep * 0.75
     col = (edge * (1 - t) + deep * t) * np.clip(0.85 + 0.15 * detail, 0.7, 1.15)
     feather = np.clip(_nd.gaussian_filter(m.astype(np.float32), 2.0), 0, 1)[..., None]
     out = a * (1 - feather) + col * feather
