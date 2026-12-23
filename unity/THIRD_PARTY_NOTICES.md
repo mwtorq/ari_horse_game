@@ -90,6 +90,8 @@ No attribution is required. It is recorded here for provenance.
 | rectangular_facade_tiles | world city facades | [polyhaven.com/a/rectangular_facade_tiles](https://polyhaven.com/a/rectangular_facade_tiles) |
 | concrete_pavement | world city pavement | [polyhaven.com/a/concrete_pavement](https://polyhaven.com/a/concrete_pavement) |
 | rock_face_01 (model and its textures) | world cave mouth rock | [polyhaven.com/a/rock_face_01](https://polyhaven.com/a/rock_face_01) |
+| cliff_side (textures) | explorable cave walls (`cave_wall_*`) | [polyhaven.com/a/cliff_side](https://polyhaven.com/a/cliff_side) |
+| rock_ground (textures) | explorable cave floors (`cave_floor_*`) | [polyhaven.com/a/rock_ground](https://polyhaven.com/a/rock_ground) |
 | old_wooden_floor_01 | house floors downstairs (`Assets/Ranch/Art/House/Textures`) | [polyhaven.com/a/old_wooden_floor_01](https://polyhaven.com/a/old_wooden_floor_01) |
 | oak_wood_planks | house floors upstairs, kitchen counter, mantel (`Assets/Ranch/Art/House/Textures`) | [polyhaven.com/a/oak_wood_planks](https://polyhaven.com/a/oak_wood_planks) |
 | interior_tiles | house kitchen floor (`Assets/Ranch/Art/House/Textures`) | [polyhaven.com/a/interior_tiles](https://polyhaven.com/a/interior_tiles) |

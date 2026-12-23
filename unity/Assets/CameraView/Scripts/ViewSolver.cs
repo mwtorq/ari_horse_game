@@ -56,11 +56,13 @@ namespace CameraView
                     float clear = Clear(focus, dir, want, ignoreA, ignoreB);
                     float leaves = Canopy.Blocked(focus, dir, clear);
                     float edges = NearSolid(focus + dir * clear, -dir, ignoreA, ignoreB);
+                    float body = BodyHidden(focus + dir * clear, focus, ignoreA, ignoreB);
                     float roofed = openSky && RayHits(focus + dir * clear, Vector3.up, 6f, ignoreA, ignoreB) ? 1f : 0f;
                     float score = (1f - clear / want) * 4f        // a short view: the camera would be pushed in
                                   + (clear < shortest ? 3f : 0f)      // so close the rider would fill the screen
                                   + leaves * 2.6f                     // branches in the way
                                   + edges * 1.6f                      // a post or wall edge right by the lens
+                                  + body * 2.5f                       // a rail or beam across the horse below the sight line
                                   + roofed * 3.5f                     // inside a building while the rider is outside
                                   + Mathf.Abs(dy) / 90f * 1.3f        // keep behind the rider where possible
                                   + Mathf.Abs(p - pitch) / 40f * 0.7f
@@ -123,6 +125,24 @@ namespace CameraView
             n += RayHits(cam, (ahead + side * 0.6f).normalized, 3.0f, ignoreA, ignoreB) ? 0.8f : 0f;
             n += RayHits(cam, (ahead - side * 0.6f).normalized, 3.0f, ignoreA, ignoreB) ? 0.8f : 0f;
             n += RayHits(cam, (ahead + Vector3.up * 0.3f).normalized, 2.6f, ignoreA, ignoreB) ? 0.8f : 0f;
+            return n;
+        }
+
+        /// <summary>How much of the horse (or the truck's body) below the focus is cut off from the camera at
+        /// cam: two sight lines, to the saddle and to the chest, 1.3 m under the focus. The focus line itself can
+        /// be clear while a porch beam crosses the horse (the homestead still, run 51374696806).</summary>
+        public static float BodyHidden(Vector3 cam, Vector3 focus, Transform ignoreA, Transform ignoreB)
+        {
+            Vector3 low = focus + Vector3.down * 1.3f;
+            Vector3 flat = focus - cam; flat.y = 0f;
+            Vector3 ahead = flat.sqrMagnitude > 0.01f ? flat.normalized : Vector3.forward;
+            float n = 0f;
+            foreach (Vector3 t in new[] { low, low + ahead * 0.7f })
+            {
+                Vector3 d = t - cam;
+                float len = d.magnitude - 0.4f;       // stop short of the horse itself
+                if (len > 0.1f && RayHits(cam, d / d.magnitude, len, ignoreA, ignoreB)) n += 0.5f;
+            }
             return n;
         }
 
