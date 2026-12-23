@@ -35,6 +35,12 @@ namespace World.EditorTools
                 ti.sRGBTexture = false;
                 ti.wrapMode = TextureWrapMode.Repeat;
             }
+            if (file.EndsWith("_mask"))
+            {
+                // Packed metal (R) and smoothness (A) for URP Lit, e.g. the shop goods atlas (B511): linear data.
+                ti.sRGBTexture = false;
+                ti.alphaSource = TextureImporterAlphaSource.FromInput;
+            }
             if (file == "town_sign_diff")
             {
                 // Lettering read at a slant from the road: sharper filtering and the better compressor (B291).
@@ -59,7 +65,9 @@ namespace World.EditorTools
             mi.importCameras = false;
             mi.importLights = false;
             mi.importBlendShapes = false;
-            mi.isReadable = assetPath.Contains("/Models/Town/");     // sign meshes are copied with new UVs per sign
+            // Sign meshes are copied with new UVs per sign, so town models stay readable; shops are not (their goods,
+            // B511, would keep a second, CPU copy of every mesh in memory on the device).
+            mi.isReadable = assetPath.Contains("/Models/Town/") && !System.IO.Path.GetFileName(assetPath).StartsWith("Shop_");
             mi.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
             mi.materialLocation = ModelImporterMaterialLocation.InPrefab;
             mi.animationType = ModelImporterAnimationType.None;
