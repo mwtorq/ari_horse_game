@@ -14,8 +14,10 @@ namespace CameraView
     {
         /// <summary>Size of the camera ball: wider than the near plane, so walls are never cut open.</summary>
         public float radius = 0.3f;
-        /// <summary>Nearest the camera comes to the focus unless a wall is even nearer.</summary>
-        public float shortest = 1.4f;
+        /// <summary>Nearest the camera comes to the focus unless a wall is even nearer: far enough back that the
+        /// rider on the horse stays in view ("want to be able to see character riding the horse", user, Dec 23).
+        /// Branches never pull it nearer than this; it drops under them or swings past them instead.</summary>
+        public float shortest = 2.6f;
         public float lowestPitch = -14f, highestPitch = 72f;
 
         float yawOff, pitchOff, targetYaw, targetPitch, dist = -1f, fovAdd;
@@ -51,6 +53,7 @@ namespace CameraView
                     float clear = Clear(focus, dir, want, ignoreA, ignoreB);
                     float leaves = Canopy.Blocked(focus, dir, clear);
                     float score = (1f - clear / want) * 4f        // a short view: the camera would be pushed in
+                                  + (clear < shortest ? 3f : 0f)      // so close the rider would fill the screen
                                   + leaves * 2.6f                     // branches in the way
                                   + Mathf.Abs(dy) / 90f * 1.3f        // keep behind the rider where possible
                                   + Mathf.Abs(p - pitch) / 40f * 0.7f
