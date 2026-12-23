@@ -484,7 +484,7 @@ namespace Ranch
         {
             float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
             float w = h * 2.3f;
-            return new Rect(Screen.width - w - h * 0.5f, Screen.height - (h * 1.25f) * (slot + 1) - h * 0.3f, w, h);
+            return new Rect(Screen.safeArea.xMax - w - h * 0.5f, Screen.height - RanchHud.BottomInset - (h * 1.25f) * (slot + 1) - h * 0.3f, w, h);
         }
 
         bool OverButton(Vector2 gui)
