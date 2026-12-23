@@ -11,7 +11,7 @@ namespace HorseChapter.UiLook.EditorTools
     /// CI stills of the on-screen HUD (B703): the camera view with the game's IMGUI drawn over it, at iPhone, iPad and
     /// Android screen sizes, so the font (B700), speech bubbles (B701) and leather buttons (B702) can be checked in
     /// Unity, not only in mocks. IMGUI normally draws only inside a running game's OnGUI; here the editor opens a GUI
-    /// frame by hand (Unity's internal GUIUtility.BeginGUI/EndGUI, found by reflection) over a RenderTexture, then
+    /// frame by hand the way Unity's IMGUIContainer does (internal GUIUtility.BeginContainerFromOwner, BeginGUI, GUIClip parent clip, EndContainer, found by reflection) over a RenderTexture, then
     /// calls the OnGUI of every scene component, then a speech bubble and a row of buttons.
     /// Files: hud-DEVICE.png and hud-DEVICE-talk.png. [shots: hud] asks for them.
     /// </summary>
@@ -29,20 +29,34 @@ namespace HorseChapter.UiLook.EditorTools
         {
             var cam = Camera.main;
             if (cam == null) { Debug.Log("[HUD] stills skipped: no camera"); return; }
-            var begin = typeof(GUIUtility).GetMethod("BeginGUI", BindingFlags.Static | BindingFlags.NonPublic);
-            var end = typeof(GUIUtility).GetMethod("EndGUI", BindingFlags.Static | BindingFlags.NonPublic);
-            Debug.Log($"[HUD] BeginGUI {(begin != null ? Sig(begin) : "missing")}, EndGUI {(end != null ? Sig(end) : "missing")}");
-            if (begin == null || end == null) return;
+            var begin = Find(typeof(GUIUtility), "BeginContainerFromOwner", 1);
+            var gui = Find(typeof(GUIUtility), "BeginGUI", 3);
+            var end = Find(typeof(GUIUtility), "EndContainer", 0);
+            var clipType = typeof(GUIUtility).Assembly.GetType("UnityEngine.GUIClip");
+            var push = clipType != null ? Find(clipType, "Internal_PushParentClip", 3) : null;
+            var pop = clipType != null ? Find(clipType, "Internal_PopParentClip", 0) : null;
+            Debug.Log($"[HUD] container {begin != null}, BeginGUI {gui != null}, EndContainer {end != null}, clip {push != null}/{pop != null}");
+            if (begin == null || gui == null || end == null || push == null || pop == null) return;
+            frame = (begin, gui, end, push, pop);
             foreach (var d in Devices)
             {
                 foreach (bool talk in new[] { false, true })
                 {
                     string path = Path.Combine(dir, $"hud-{d.name}{(talk ? "-talk" : "")}.png");
                     if (!global::Ranch.EditorTools.ShotFilter.Want(path)) continue;
-                    try { One(cam, d.w, d.h, talk, path, begin, end); }
+                    try { One(cam, d.w, d.h, talk, path); }
                     catch (Exception e) { Debug.LogWarning($"[HUD] {path} failed: {e}"); }
                 }
             }
+        }
+
+        static (MethodInfo begin, MethodInfo gui, MethodInfo end, MethodInfo push, MethodInfo pop) frame;
+
+        static MethodInfo Find(Type t, string name, int args)
+        {
+            foreach (var m in t.GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic))
+                if (m.Name == name && m.GetParameters().Length == args) return m;
+            return null;
         }
 
         static string Sig(MethodInfo m)
@@ -67,7 +81,7 @@ namespace HorseChapter.UiLook.EditorTools
             return a;
         }
 
-        static void One(Camera cam, int w, int h, bool talk, string path, MethodInfo begin, MethodInfo end)
+        static void One(Camera cam, int w, int h, bool talk, string path)
         {
             var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             rt.Create();
@@ -84,15 +98,22 @@ namespace HorseChapter.UiLook.EditorTools
             GL.PushMatrix();
             GL.LoadPixelMatrix(0, w, h, 0);
             var keepEvent = Event.current;
-            bool begun = false;
+            var owner = ScriptableObject.CreateInstance<HudOwner>();
+            bool begun = false, clipped = false;
             try
             {
-                Event.current = new Event { type = EventType.Repaint, mousePosition = new Vector2(-100, -100) };
-                begin.Invoke(null, Args(begin, cam.GetInstanceID()));
+                // The way Unity's own IMGUIContainer opens a GUI frame: container, GUI state, then a parent clip.
+                var evt = new Event { type = EventType.Repaint, mousePosition = new Vector2(-100, -100) };
+                frame.begin.Invoke(null, new object[] { owner });
                 begun = true;
+                Event.current = evt;
+                frame.gui.Invoke(null, new object[] { 0, owner.GetInstanceID(), 0 });
+                frame.push.Invoke(null, new object[] { Matrix4x4.identity, Matrix4x4.identity, new Rect(0, 0, w, h) });
+                clipped = true;
                 Debug.Log($"[HUD] {Path.GetFileName(path)}: Screen {Screen.width}x{Screen.height}, target {w}x{h}");
                 // Screen.* drives every HUD layout; if the editor reports another size, scale so the HUD fills the still.
                 GUI.matrix = Matrix4x4.Scale(new Vector3(w / (float)Mathf.Max(1, Screen.width), h / (float)Mathf.Max(1, Screen.height), 1f));
+                GUI.color = Color.white;
                 GUI.skin.font = HorseChapter.Fonts.GameFont.Regular;
                 GameSkin.Apply();
                 foreach (var mb in UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
@@ -107,14 +128,18 @@ namespace HorseChapter.UiLook.EditorTools
                         fails++;
                         if (firstFail.Length == 0) firstFail = mb.GetType().Name + ": " + (e.InnerException ?? e).Message;
                     }
+                    GUI.matrix = Matrix4x4.Scale(new Vector3(w / (float)Mathf.Max(1, Screen.width), h / (float)Mathf.Max(1, Screen.height), 1f));
+                    GUI.color = Color.white;
                 }
                 Demo(talk, cam);
             }
             finally
             {
-                if (begun) { try { end.Invoke(null, Args(end, 0)); } catch (Exception e) { Debug.LogWarning("[HUD] EndGUI: " + e.Message); } }
+                try { if (clipped) frame.pop.Invoke(null, null); } catch (Exception e) { Debug.LogWarning("[HUD] pop clip: " + e.Message); }
+                try { if (begun) frame.end.Invoke(null, null); } catch (Exception e) { Debug.LogWarning("[HUD] end: " + e.Message); }
                 Event.current = keepEvent;
                 GL.PopMatrix();
+                UnityEngine.Object.DestroyImmediate(owner);
             }
             Debug.Log($"[HUD] {Path.GetFileName(path)}: OnGUI of {calls} components, {fails} failed{(fails > 0 ? " (first: " + firstFail + ")" : "")}");
             var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
