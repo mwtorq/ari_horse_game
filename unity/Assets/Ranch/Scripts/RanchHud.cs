@@ -278,6 +278,16 @@ namespace Ranch
 
         public static Rect MenuSlot(int i)
         {
+            // Upright phone (user, Dec 23: the open list covered about half the screen): a compact grid of
+            // smaller buttons, two across and read left to right, kept in the top quarter of the screen.
+            if (Screen.height > Screen.width * 1.2f)
+            {
+                float ph = Mathf.Max(38f, H * 0.8f), gap = ph * 0.14f;
+                float pw = Mathf.Min(ph * 3.0f, (Screen.safeArea.width - ph * 0.8f - gap) * 0.5f);
+                int c = i % 2, r = i / 2;
+                float right = Screen.safeArea.xMax - ph * 0.4f;
+                return new Rect(right - (2 - c) * pw - (1 - c) * gap, TopInset + H * 1.15f + r * (ph + gap), pw, ph);
+            }
             float h = H, w = h * 3.6f;
             // Rows that would run off the bottom of a short screen go on in a second column to the left.
             int fit = Mathf.Max(1, Mathf.FloorToInt((Screen.height - BottomInset - TopInset - h * 0.2f) / (h * 1.15f)) - 1);
