@@ -739,7 +739,8 @@ namespace World.EditorTools
                     var lamp = lampGo.AddComponent<Light>();
                     lamp.type = type;
                     if (type == LightType.Spot) { lamp.spotAngle = 150f; lamp.innerSpotAngle = 70f; }
-                    lamp.color = new Color(1f, 0.86f, 0.62f);
+                    // the mer-city's rooms are lit by glowing pearls: cool sea-green, not lamp-warm (B528)
+                    lamp.color = model.StartsWith("Mer") ? new Color(0.70f, 0.98f, 0.95f) : new Color(1f, 0.86f, 0.62f);
                     lamp.intensity = intensity;
                     lamp.range = range;
                     lamp.shadows = LightShadows.None;

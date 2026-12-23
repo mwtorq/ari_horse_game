@@ -4,7 +4,7 @@
 
 URP's terrain shader ignores TerrainLayer.diffuseRemapMax, so Rider.Seasons swaps a grass layer's diffuse map
 for one of these in fall and winter. Each keeps the source's blades and soil; only the color moves: tawny,
-drying grass in fall, dormant straw-tan grass in winter. Written as 1024 RGBA PNGs with alpha 13 of 255 into
+drying grass in fall, snow over straw-tan grass in winter. Written as 1024 RGBA PNGs with alpha 13 of 255 into
 Rider/Resources/Seasons, loaded only in those seasons: URP Terrain Lit reads a layer's smoothness from the diffuse
 alpha, and an RGB JPEG imports with alpha 1 on iOS, which made the ground shine white like a mirror.
 """
@@ -19,11 +19,34 @@ SRC = {'ranch_grass': 'Ranch/Art/Textures/terrain_grass_matte.png', 'ranch_dry':
        'world_forest': 'World/Art/Textures/world_forest_diff.png'}
 # (target color the luminance is pushed toward, how far, brightness)
 SEASON = {'fall': (np.array([1.12, 0.94, 0.55]), 0.55, 0.97), 'winter': (np.array([1.04, 0.9, 0.66]), 0.82, 0.93)}
+SNOW = np.array([233, 238, 245]) / 255           # a little under white: devices without HDR burn white out
+
+
+def tiling_noise(n, scale, seed):
+    """Smooth noise that tiles (made in frequency space), 0..1."""
+    r = np.random.default_rng(seed)
+    f = np.fft.fftfreq(n)[:, None] ** 2 + np.fft.fftfreq(n)[None, :] ** 2
+    spec = (r.normal(size=(n, n)) + 1j * r.normal(size=(n, n))) * np.exp(-f * (n / scale) ** 2)
+    x = np.real(np.fft.ifft2(spec))
+    return (x - x.min()) / (np.ptp(x) or 1)
+
+
 for key, rel in SRC.items():
     a = np.asarray(Image.open(os.path.join(A, rel)).convert('RGB'), np.float32) / 255
     lum = (a * np.array([0.3, 0.59, 0.11])).sum(-1, keepdims=True)
     for s, (tgt, k, b) in SEASON.items():
         out = (a * (1 - k) + lum * tgt * k) * b
+        if s == 'winter':
+            # Snow (B436): drifts over most of the ground, the ground's own relief showing as soft blue-gray
+            # hollows, and dry straw breaking through in patches.
+            n = a.shape[0]
+            big = tiling_noise(n, 6, sum(map(ord, key)))
+            fine = tiling_noise(n, 40, sum(map(ord, key)) + 7)
+            m = np.clip((big * 0.75 + fine * 0.25 - 0.3) / 0.12, 0, 1)[..., None]
+            relief = lum / max(1e-3, float(lum.mean()))
+            snow = SNOW * (0.86 + 0.14 * np.clip(relief, 0, 1.6) / 1.6)
+            snow = snow * (1 - 0.06 * (1 - m)) - np.array([0.03, 0.015, -0.01]) * (1 - np.clip(relief, 0, 1))
+            out = out * (1 - m) + snow * m
         im = Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8))
         im.putalpha(13)          # URP Terrain Lit takes smoothness from the diffuse alpha: keep it matte
         im.save(os.path.join(OUT, f'{key}_{s}.png'))
@@ -46,5 +69,26 @@ for s, (tgt, k, b) in TUFT.items():
         # Petals go papery: pull their brightness down toward the stalks.
         lum = np.minimum(lum, 0.55)
     t[..., :3] = np.clip((rgb * (1 - k) + lum * tgt * k) * b, 0, 1)
+    if s == 'winter':
+        # Snow (B436): the grass stands half as tall, only dry stalk tips coming up out of the drifts (the top
+        # of each tile is cut away), and the snow banks white around the base of each tuft.
+        v = (np.arange(H) % th / th)[:, None]                      # 0 at a tile's top, 1 at its ground line
+        t[..., 3] *= np.clip((v - 0.42) / 0.08, 0, 1)
+        edge = 0.6 + 0.07 * np.sin(np.arange(W) / W * 2 * np.pi * 36)[None, :] + 0.04 * np.sin(np.arange(W) / W * 2 * np.pi * 91)[None, :]
+        w = np.clip((v - edge) / 0.06, 0, 1)[..., None]            # snow sits most of the way up each clump
+        t[..., :3] = t[..., :3] * (1 - w) + SNOW * w
     Image.fromarray((t * 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, f'ground_tuft_{s}_atlas.png'), optimize=True)
+
+# Winter leaves (B436): the world's autumn leaf atlas, thinned (about four leaves in ten gone), dead brown, with
+# snow lying on what is left.
+src = Image.open(os.path.join(A, 'World/Art/Textures/world_leaf_autumn_atlas.png')).convert('RGBA')
+a = np.asarray(src, np.float32) / 255
+n = a.shape[0]
+lum = (a[..., :3] * np.array([0.3, 0.59, 0.11])).sum(-1, keepdims=True)
+brown = np.clip(lum * np.array([0.78, 0.6, 0.47]) * 0.95, 0, 1)
+gone = tiling_noise(n, 48, 11) > 0.56
+dust = np.clip((tiling_noise(n, 70, 23) * 0.6 + lum[..., 0] * 0.55 - 0.585) / 0.1, 0, 1)[..., None]
+a[..., :3] = brown * (1 - dust) + SNOW * dust
+a[..., 3] = np.where(gone, 0, a[..., 3])
+Image.fromarray((a * 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, 'leaf_winter_atlas.png'))
 print('RESULT', len(os.listdir(OUT)))
