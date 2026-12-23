@@ -628,13 +628,6 @@ namespace Style
                 var plain = now == kv.Value.paintedMap ? kv.Value.map : now;       // the picture under our copy
                 if (plain == null) continue;
                 var copy = Painted(plain);
-                // The seasons keep the fall leaves through winter. Under snow the style shows them dry and
-                // brown with snow on top, from its winter leaf picture.
-                if (winter && plain.name.Contains("autumn"))
-                {
-                    if (winterLeaves == null) winterLeaves = Resources.Load<Texture2D>("Style/Tex/world_leaf_winter_atlas");
-                    if (winterLeaves != null) copy = winterLeaves;
-                }
                 if (copy == null || copy == now) continue;
                 kv.Value.map = plain;
                 kv.Value.paintedMap = copy;
@@ -642,7 +635,6 @@ namespace Style
             }
         }
 
-        static Texture2D winterLeaves;
         static readonly int StyleSnow = Shader.PropertyToID("_StyleSnow");
 
         /// <summary>In fall and winter the seasons give broadleaf crowns their gold and rust leaves, but the crown's

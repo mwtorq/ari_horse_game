@@ -151,7 +151,8 @@ warm.save(os.path.join(out_dir, "world_leaf_autumn_atlas.png"))
 print("made ->", os.path.join(out_dir, "world_leaf_autumn_atlas.png"))
 atlas("foliage_bloom_atlas.png", 40, blossoms=[(250, 250, 244), (246, 168, 196), (238, 120, 160)])
 
-# Winter: the autumn clumps as dry brown leaves under snow. Snow sits on the top edge of every clump and on the
+# Winter: style copy of the seasons' leaf_winter_atlas (same name, so the style swaps it in by name): the autumn
+# clumps as dry brown leaves under snow. Snow sits on the top edge of every clump and on the
 # dabs that catch the light, a little under pure white (devices without HDR clip anything brighter), with blue shade.
 import numpy as np
 a = np.asarray(warm.convert("RGBA"), np.float32)
@@ -174,5 +175,5 @@ snowy = solid & ((cap & (patch > 0.25)) | (lit & (patch > 0.5)))
 white = np.where((lum > np.percentile(lum[solid], 45))[..., None], np.array([232, 238, 247], np.float32), np.array([188, 206, 236], np.float32))
 out = np.where(snowy[..., None], white, dry)
 img = np.dstack([np.clip(out, 0, 247), al]).astype(np.uint8)
-Image.fromarray(img, "RGBA").save(os.path.join(out_dir, "world_leaf_winter_atlas.png"))
-print("made ->", os.path.join(out_dir, "world_leaf_winter_atlas.png"))
+Image.fromarray(img, "RGBA").save(os.path.join(out_dir, "leaf_winter_atlas.png"))
+print("made ->", os.path.join(out_dir, "leaf_winter_atlas.png"))
