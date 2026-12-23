@@ -588,6 +588,24 @@ for fx, fz, a_, b_, ang, kind in field_centers:
                 continue
             proto = [PI["TreeFarA"], PI["TreeFarB"], PI["TreeC"], PI["AutumnA"]][hr.integers(0, 4)]
             trees.append((wx, wz, proto, hr.uniform(0.75, 1.15), hr.uniform(0, 360)))
+# Shade trees in the town's back yards and the corners of its blocks (B520), clear of buildings, streets and the square.
+yt = np.random.default_rng(43)
+_foot = town_footprints()
+_town_trees = 0
+for _lx in np.arange(-62, 63, 6.5):
+    for _lz in np.arange(-62, 63, 6.5):
+        tx_, tz_ = _lx + yt.uniform(-1.8, 1.8), _lz + yt.uniform(-1.8, 1.8)
+        if math.hypot(tx_, tz_) < 24 or yt.uniform() > 0.42:
+            continue
+        if any(abs(tx_ - fx_) < hw_ + 3.5 and abs(tz_ - fz_) < hd_ + 3.5 for fx_, fz_, hw_, hd_ in _foot):
+            continue
+        if any((abs(tz_ - az_) < hw_ + 3.0 and ax_ - 3 < tx_ < bx_ + 3) if az_ == bz_ else
+               (abs(tx_ - ax_) < hw_ + 3.0 and az_ - 3 < tz_ < bz_ + 3) for (ax_, az_), (bx_, bz_), hw_ in TOWN_STREETS):
+            continue
+        trees.append((P["town"][0] + tx_, P["town"][1] + tz_, [PI["TreeA"], PI["TreeB"], PI["TreeC"]][int(yt.integers(0, 3))],
+                      yt.uniform(0.7, 0.95), yt.uniform(0, 360)))
+        _town_trees += 1
+print("town yard trees", _town_trees)
 trees = np.array(trees, np.float32)
 print("trees", len(trees), {p: int((trees[:, 2] == i).sum()) for i, p in enumerate(PROTOS)})
 
