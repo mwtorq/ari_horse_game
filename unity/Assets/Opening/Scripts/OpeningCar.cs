@@ -22,11 +22,12 @@ namespace Opening
         public Material dustMat;                        // OpeningSetBuilder: URP/Unlit transparent, soft round puff
         public Vector3 dustLocal;                       // centre of the strip behind the rear tyres, car space
         public float dustWidth = 1.7f;
-        public float dustPerMetre = 1.6f;
+        public float dustPerMetre = 3f;
         public static Camera dustCam;                   // the CI shots set this; else Camera.main
-        const int DustMax = 48;
+        const int DustMax = 80;
         const float DustLife = 2.6f;
         Transform dustRoot;
+        Mesh dustMesh;
         Transform[] puff;
         float[] age, grow, spinA;
         Vector3[] vel;
@@ -47,7 +48,13 @@ namespace Opening
             puff = new Transform[DustMax]; age = new float[DustMax]; grow = new float[DustMax]; spinA = new float[DustMax];
             vel = new Vector3[DustMax];
             dustBlock = new MaterialPropertyBlock();
-            var mesh = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
+            // Our own unit quad, facing -Z like Unity's (no reliance on built-in resources).
+            var mesh = new Mesh { name = "DustQuad" };
+            mesh.vertices = new[] { new Vector3(-0.5f, -0.5f, 0f), new Vector3(0.5f, -0.5f, 0f), new Vector3(-0.5f, 0.5f, 0f), new Vector3(0.5f, 0.5f, 0f) };
+            mesh.uv = new[] { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f) };
+            mesh.triangles = new[] { 0, 2, 1, 2, 3, 1 };
+            mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            dustMesh = mesh;
             for (int i = 0; i < DustMax; i++)
             {
                 var g = new GameObject("Puff");
@@ -90,15 +97,32 @@ namespace Opening
                 float u = age[i] / DustLife;
                 puff[i].position += vel[i] * dt;
                 vel[i] *= Mathf.Exp(-dt * 0.8f);
-                puff[i].localScale = Vector3.one * Mathf.Lerp(0.6f, 2.6f, Mathf.Sqrt(u)) * grow[i];
+                puff[i].localScale = Vector3.one * Mathf.Lerp(0.9f, 3.4f, Mathf.Sqrt(u)) * grow[i];
                 if (cam != null) puff[i].rotation = Quaternion.LookRotation(puff[i].position - cam.transform.position) * Quaternion.Euler(0f, 0f, spinA[i]);
-                float a = (u < 0.15f ? u / 0.15f : 1f - (u - 0.15f) / 0.85f) * 0.2f;
-                dustBlock.SetColor("_BaseColor", new Color(0.64f, 0.56f, 0.46f, a));
+                float a = (u < 0.12f ? u / 0.12f : 1f - (u - 0.12f) / 0.88f) * 0.55f;
+                dustBlock.SetColor("_BaseColor", new Color(0.86f, 0.80f, 0.70f, a));   // lighter than the lane, as real dust reads
                 puff[i].GetComponent<MeshRenderer>().SetPropertyBlock(dustBlock);
             }
         }
 
         void Update() { StepDust(Time.deltaTime); }
+
+        /// <summary>CI log: how the dust stands (material, live puffs, the first live puff's place and size).</summary>
+        public string DustInfo()
+        {
+            if (dustMat == null) return "no dust material";
+            if (puff == null) return "no puffs made";
+            int live = 0; string first = "";
+            for (int i = 0; i < DustMax; i++)
+                if (puff[i].gameObject.activeSelf) { if (live == 0) first = $" first at {puff[i].position} scale {puff[i].localScale.x:0.00} age {age[i]:0.00}"; live++; }
+            int newest = (nextPuff + DustMax - 1) % DustMax;
+            var cam = dustCam != null ? dustCam : Camera.main;
+            string view = cam != null && puff[newest].gameObject.activeSelf ? $", newest in view at {cam.WorldToViewportPoint(puff[newest].position)}" : "";
+            var mr = puff[newest].GetComponent<MeshRenderer>();
+            var mf = puff[newest].GetComponent<MeshFilter>();
+            string rend = $", mesh {(mf.sharedMesh != null ? mf.sharedMesh.vertexCount : -1)} verts, bounds {mr.bounds.size}, queue {dustMat.renderQueue}, pass ok {dustMat.passCount}";
+            return $"{live} live puffs, layer {puff[0].gameObject.layer}, shader {dustMat.shader.name}{first}{view}{rend}";
+        }
 
         public void ClearDust()
         {
@@ -110,6 +134,7 @@ namespace Opening
         void OnDestroy()
         {
             if (dustRoot != null) { if (Application.isPlaying) Destroy(dustRoot.gameObject); else DestroyImmediate(dustRoot.gameObject); }
+            if (dustMesh != null) { if (Application.isPlaying) Destroy(dustMesh); else DestroyImmediate(dustMesh); }
         }
 
         /// <summary>Turns the wheels for metres travelled, with the front pair steered by steerDeg.</summary>
