@@ -698,6 +698,15 @@ namespace World.EditorTools
                     cam.transform.position = p;
                     cam.transform.rotation = Quaternion.LookRotation(q - p);
                     Render(cam, Path.Combine(dir, "world-shop-inside-" + who.ToLowerInvariant() + ".png"), 1600, 900);
+                    if (who == "Gary" || who == "Bea" || who == "Frank" || who == "Gus")
+                    {
+                        // B511: the shop front from the street, to show the window displays
+                        var pf = door.position + fwd * 6.5f + Vector3.up * 1.7f;
+                        var qf = door.position - fwd * 1.0f + Vector3.up * 1.6f;
+                        cam.transform.position = pf;
+                        cam.transform.rotation = Quaternion.LookRotation(qf - pf);
+                        Render(cam, Path.Combine(dir, "world-shop-front-" + who.ToLowerInvariant() + ".png"), 1600, 900);
+                    }
                 }
             }
             finally

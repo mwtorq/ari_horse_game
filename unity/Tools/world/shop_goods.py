@@ -1458,6 +1458,42 @@ PORCH = {   # goods out on the boardwalk in front of the shop, clear of the door
 }
 
 
+WINDOW = {   # B511: a dressed display behind each front window, so the street can see what the shop sells (left, right)
+    "tack": (["horse_bust", "brass_a"], ["lamp", "bucket"]), "clothing": (["bucket_hat", "boots_rubber"], ["boots_rubber", "bucket_hat"]),
+    "treats": (["basket", "crock"], ["jug", "basket"]), "feed": (["bucket", "crock"], ["gallon", "basket"]),
+    "garden": (["plant", "clay_pot", "can_water"], ["plant", "sprinkler", "gloves"]),
+    "equipment": (["toolbox", "oil_can"], ["lamp", "oil_tin", "hatchet"]), "farrier": (["hammer", "toolbox"], ["lamp", "bucket"]),
+    "general": (["lamp", "crock"], ["cans", "basket"]), "vet": (["medbox", "spray"], ["bleach", "medtape"]),
+    "bakery": (["cake", "buns"], ["croissant", "bowl_big"]), "cafe": (["plate", "cake"], ["vase", "plant"]),
+    "diner": (["plate", "jug"], ["bowl", "cake"]), "grocery": (["bananas", "basket"], ["cans", "cartons"]),
+    "jewelry": (["watch", "vase"], ["brass_a", "statue"]), "books": (["binder", "clock"], ["frame", "lamp"]),
+    "gifts": (["vase_old", "horse_bust"], ["photo", "crock"]), "sales": (["horse_bust"], ["photo"]),
+    "breeding": (["horse_bust"], ["photo"]),
+}
+
+
+def window_displays(g, theme, hw, hd, fl, WT):
+    """A wood display base behind each front window (openings x 2..4 each side, sill at 1.15) with the trade's goods
+    on it, spaced along the base and turned to the street."""
+    left, right = WINDOW.get(theme, ([], []))
+    y, top = -hd + WT + 0.17, fl + 0.94
+    for side, keys in ((-1, left), (1, right)):
+        if not keys:
+            continue
+        cx = side * 3.0
+        g.box((cx, y, fl + 0.47), (1.8, 0.3, 0.94), 0.0, "rack_wood")
+        widths = [max(g.dim(k).x, g.dim(k).y) for k in keys]
+        keep = []
+        for k, wd in zip(keys, widths):
+            if sum(w for _, w in keep) + wd + 0.1 * len(keep) <= 1.7:
+                keep.append((k, wd))
+        span = sum(w for _, w in keep) + 0.12 * (len(keep) - 1)
+        x = cx - span / 2
+        for k, wd in keep:
+            g.put(k, x + wd / 2, y, top, -math.pi / 2 + g.rnd.uniform(-0.35, 0.35))
+            x += wd + 0.12
+
+
 def extras(g, theme, hw, hd, fl, WT):
     """What every real shop has besides its stock (B511 second pass): a door mat, framed pictures on
     the side walls above the shelves, a chalkboard price list on the counter front, a bell (and a scale where goods
@@ -1482,6 +1518,7 @@ def extras(g, theme, hw, hd, fl, WT):
     g.book(-0.45, 2.35, top, 0.2, g.rnd.randrange(8), 0.035, 0.3, 0.22)
     if theme in ("feed", "grocery", "general", "bakery", "treats", "garden"):
         g.scale(1.75, 2.35, top, 0.0)
+    window_displays(g, theme, hw, hd, fl, WT)
     # the porch: deck top 0.09 below the floor's 0.18; clear of the 1.5 m doorway
     py, pz = -hd - 0.62, fl - 0.09
     left, right = PORCH.get(theme, ([], []))
