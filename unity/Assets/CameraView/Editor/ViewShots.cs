@@ -158,6 +158,58 @@ namespace CameraView.EditorTools
                 Riding(cam, horse, player, spot, yaw, Mathf.DeltaAngle(yaw, toWall) * 0.75f, 14f, Path.Combine(dir, "view-town"), render);
             }
 
+            // 8. More places (coordinator, Dec 23): inside a shop on foot, riding by a homestead and on foot in it,
+            //    at a cave passage, and the truck's chase camera beside a shop front.
+            var doors = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Where(t => t.name.StartsWith("ShopDoor ")).OrderBy(t => t.name).ToArray();
+            if (doors.Length > 0)
+            {
+                HideHorse(horse, true);
+                for (int k = 0; k < Mathf.Min(2, doors.Length); k++)
+                {
+                    // The marker stands in front of the shop facing out: step in through the door and look in.
+                    Vector3 inDir = -doors[k].forward; inDir.y = 0f; inDir.Normalize();
+                    Vector3 eye = doors[k].position + Vector3.up * 1.62f;
+                    float depth = Physics.Raycast(eye, inDir, out RaycastHit wh, 20f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ? wh.distance : 20f;
+                    // Through the doorway: the first thing hit may be the door leaf or the front wall a step away.
+                    Vector3 inside = eye + inDir * Mathf.Min(depth + 1.6f, 4f);
+                    OnFoot(cam, inside, inDir, Path.Combine(dir, $"view-shop{k + 1}"), doors[k].name, fov0, render);
+                }
+                HideHorse(horse, false);
+            }
+            var inn = UnityEngine.Object.FindFirstObjectByType<global::World.WorldInn>();
+            if (inn != null && inn.inns.Length > 0)
+            {
+                var it = inn.inns[0];
+                Vector3 at = new Vector3(it.x, it.y, it.z);
+                Debug.Log($"[View] homestead {it.name} at {at}");
+                BesideWall(cam, horse, player, at, "view-homestead-ride", dir, render);
+                HideHorse(horse, true);
+                Vector3 face = Quaternion.Euler(0f, it.face, 0f) * Vector3.forward;
+                Vector3 eye = at; Ground(ref eye, 1.62f);
+                OnFoot(cam, eye, face, Path.Combine(dir, "view-homestead-inside"), it.name, fov0, render);
+                HideHorse(horse, false);
+            }
+            var portal = UnityEngine.Object.FindObjectsByType<global::World.WorldPortal>(FindObjectsSortMode.None).OrderBy(x => x.name).FirstOrDefault();
+            if (portal != null)
+            {
+                Debug.Log($"[View] cave passage {portal.transform.position} to {portal.target}");
+                Vector3 at = portal.target;
+                Ground(ref at, 0f);
+                Riding(cam, horse, player, at, portal.targetYaw, 0f, 14f, Path.Combine(dir, "view-cave-ride"), render);
+                BesideWall(cam, horse, player, at + Vector3.up * 1.5f, "view-cave-wall", dir, render);
+            }
+            else Debug.Log("[View] no cave passages in the scene");
+            Caves(cam, horse, player, dir, fov0, render);
+            // The truck is made at run time (HorseRig from Resources/Trailer/Truck): stand a copy of the model in town.
+            var truckModel = Resources.Load<GameObject>("Trailer/Truck");
+            if (truckModel != null && doors.Length > 0)
+            {
+                var truck = UnityEngine.Object.Instantiate(truckModel);
+                try { TruckBesideWall(cam, truck.transform, doors[doors.Length - 1].position + Vector3.up * 1.5f, Path.Combine(dir, "view-truck-town"), render); }
+                finally { UnityEngine.Object.DestroyImmediate(truck); }
+            }
+            else Debug.Log("[View] no truck model or no shop doors");
+
             // 7. On foot in the ranch house rooms (B563), looking the longest way across each room.
             var house = UnityEngine.Object.FindFirstObjectByType<RanchHouse>();
             if (house != null)
@@ -196,6 +248,7 @@ namespace CameraView.EditorTools
                 for (int r = 0; r < rooms; r++)
                     foreach (float radius in new[] { 0.3f, 0.2f })
                         WalkTest(house, r, radius);
+                foreach (float radius in new[] { 0.3f, 0.2f }) HouseReach(house, radius, dir);
                 HideHorse(horse, false);
             }
 
@@ -208,6 +261,123 @@ namespace CameraView.EditorTools
         }
 
         static Vector3 barnSideFrom, barnSideTo;
+
+        static readonly Collider[] blockers = new Collider[16];
+        static readonly System.Collections.Generic.Dictionary<string, int> blockedBy = new System.Collections.Generic.Dictionary<string, int>();
+
+        /// <summary>What the riding camera sees right by the lens: the solver's edge value and what five rays
+        /// across the middle of the frame hit within 3 m (the barn corner post question).</summary>
+        static void LensReport(Camera cam, string stem, Transform ignoreA, Transform ignoreB)
+        {
+            var sb = new System.Text.StringBuilder();
+            bool back = Physics.queriesHitBackfaces;
+            Physics.queriesHitBackfaces = true;     // a single-sided board seen from behind still counts here
+            foreach (float x in new[] { 0.05f, 0.15f, 0.25f, 0.5f, 0.85f, 0.95f })
+            {
+                Ray ray = cam.ViewportPointToRay(new Vector3(x, 0.5f, 0f));
+                int n = Physics.RaycastNonAlloc(ray, edgeProbe, 10f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide);
+                string what = "nothing";
+                float best = 9f;
+                for (int k = 0; k < n; k++)
+                {
+                    var h = edgeProbe[k];
+                    if (h.distance >= best) continue;
+                    best = h.distance;
+                    what = $"{h.collider.name} ({h.collider.GetType().Name}{(h.collider.isTrigger ? ", trigger" : "")}) {h.distance:F2} m";
+                }
+                sb.Append($"x{x:F2}: {what}; ");
+            }
+            Physics.queriesHitBackfaces = back;
+            Vector3 ahead = cam.transform.forward;
+            Debug.Log($"[View] {stem} lens: edge value {ViewSolver.NearSolid(cam.transform.position, ahead, ignoreA, ignoreB):F1}, field of view {cam.fieldOfView:F0}, aspect {cam.aspect:F2}; {sb}");
+        }
+        static readonly RaycastHit[] edgeProbe = new RaycastHit[12];
+
+        static bool Fits(Vector3 p, float radius)
+        {
+            if (Physics.Raycast(p + Vector3.up * 1.2f, Vector3.down, out RaycastHit floor, 2.5f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) p = floor.point;
+            int nb = Physics.OverlapCapsuleNonAlloc(p + Vector3.up * (radius + 0.36f), p + Vector3.up * (1.75f - radius), radius, blockers, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (int k = 0; k < nb; k++)
+            {
+                if (blockers[k] is CharacterController) continue;
+                if (blockers[k].GetComponentInParent<RanchDoor>() != null) continue;   // doors swing open as you come
+                return false;
+            }
+            return true;
+        }
+
+        /// <summary>Doorways: one grid over every ground-floor room, flooded from the first room's middle, so a
+        /// doorway the body does not fit through shows up as a room reached 0%.</summary>
+        static void HouseReach(RanchHouse house, float radius, string dir)
+        {
+            int rooms = Mathf.Min(house.roomMin.Length, house.roomMax.Length);
+            if (rooms == 0) return;
+            float y0 = house.roomMin[0].y;
+            Vector3 lo = house.roomMin[0], hi = house.roomMax[0];
+            for (int r = 1; r < rooms; r++)
+            {
+                if (Mathf.Abs(house.roomMin[r].y - y0) > 1f) continue;   // another floor
+                lo = Vector3.Min(lo, house.roomMin[r]); hi = Vector3.Max(hi, house.roomMax[r]);
+            }
+            const float cell = 0.2f;
+            int nx = Mathf.Max(1, Mathf.FloorToInt((hi.x - lo.x) / cell)), nz = Mathf.Max(1, Mathf.FloorToInt((hi.z - lo.z) / cell));
+            if (nx * nz > 40000) return;
+            var fits = new bool[nx, nz];
+            for (int i = 0; i < nx; i++)
+                for (int j = 0; j < nz; j++)
+                    fits[i, j] = Fits(house.transform.TransformPoint(new Vector3(lo.x + (i + 0.5f) * cell, y0, lo.z + (j + 0.5f) * cell)), radius);
+            Vector3 mid = (house.roomMin[0] + house.roomMax[0]) * 0.5f;
+            int si = -1, sj = -1; float bestD = float.MaxValue;
+            for (int i = 0; i < nx; i++)
+                for (int j = 0; j < nz; j++)
+                {
+                    if (!fits[i, j]) continue;
+                    float x = lo.x + (i + 0.5f) * cell - mid.x, z = lo.z + (j + 0.5f) * cell - mid.z;
+                    if (x * x + z * z < bestD) { bestD = x * x + z * z; si = i; sj = j; }
+                }
+            if (si < 0) return;
+            var seen = new bool[nx, nz];
+            var q = new System.Collections.Generic.Queue<(int, int)>();
+            q.Enqueue((si, sj)); seen[si, sj] = true;
+            while (q.Count > 0)
+            {
+                var (i, j) = q.Dequeue();
+                foreach (var (di, dj) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                {
+                    int x = i + di, z = j + dj;
+                    if (x < 0 || z < 0 || x >= nx || z >= nz || seen[x, z] || !fits[x, z]) continue;
+                    seen[x, z] = true; q.Enqueue((x, z));
+                }
+            }
+            var sb = new System.Text.StringBuilder();
+            for (int r = 0; r < rooms; r++)
+            {
+                if (Mathf.Abs(house.roomMin[r].y - y0) > 1f) { sb.Append($"room {r + 1} upstairs; "); continue; }
+                int f = 0, got = 0;
+                for (int i = 0; i < nx; i++)
+                    for (int j = 0; j < nz; j++)
+                    {
+                        float x = lo.x + (i + 0.5f) * cell, z = lo.z + (j + 0.5f) * cell;
+                        if (x < house.roomMin[r].x || x > house.roomMax[r].x || z < house.roomMin[r].z || z > house.roomMax[r].z || !fits[i, j]) continue;
+                        f++; if (seen[i, j]) got++;
+                    }
+                sb.Append($"room {r + 1} {(f > 0 ? 100f * got / f : 0f):F0}%; ");
+            }
+            // A map from above (house +z up the picture): dark = no room for the body, green = reached from
+            // the middle of the house, orange = room to stand but walled off.
+            var map = new Texture2D(nx, nz, TextureFormat.RGB24, false);
+            int reachedCells = 0;
+            for (int i = 0; i < nx; i++)
+                for (int j = 0; j < nz; j++)
+                {
+                    if (seen[i, j]) reachedCells++;
+                    map.SetPixel(i, j, !fits[i, j] ? new Color(0.15f, 0.15f, 0.15f) : seen[i, j] ? new Color(0.3f, 0.8f, 0.3f) : new Color(1f, 0.6f, 0.1f));
+                }
+            map.Apply();
+            File.WriteAllBytes(Path.Combine(dir, $"view-house-walkmap-{Mathf.RoundToInt(radius * 100)}.png"), map.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(map);
+            Debug.Log($"[View] house doorways, body {radius:F1} m, from room 1: {sb}reached {reachedCells * cell * cell:F1} m2 of floor");
+        }
 
         static void WalkTest(RanchHouse house, int room, float radius)
         {
@@ -222,11 +392,28 @@ namespace CameraView.EditorTools
                     Vector3 p = house.transform.TransformPoint(new Vector3(a.x + (i + 0.5f) * cell, a.y, a.z + (j + 0.5f) * cell));
                     // Stand on the floor below the cell (the room box starts at floor height).
                     if (Physics.Raycast(p + Vector3.up * 1.2f, Vector3.down, out RaycastHit floor, 2.5f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) p = floor.point;
-                    bool ok = !Physics.CheckCapsule(p + Vector3.up * (radius + 0.36f), p + Vector3.up * (1.75f - radius), radius, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                    int nb = Physics.OverlapCapsuleNonAlloc(p + Vector3.up * (radius + 0.36f), p + Vector3.up * (1.75f - radius), radius, blockers, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                    bool ok = true;
+                    for (int k = 0; k < nb; k++)
+                    {
+                        if (blockers[k] is CharacterController) continue;
+                        ok = false;
+                        string key = blockers[k].name + " (" + blockers[k].GetType().Name + ")";
+                        blockedBy.TryGetValue(key, out int c); blockedBy[key] = c + 1;
+                    }
                     fits[i, j] = ok;
                     if (ok) free++;
                 }
             // Reach: flood out from the free cell nearest the middle.
+            if (radius < 0.25f)
+            {
+                var top = new System.Collections.Generic.List<System.Collections.Generic.KeyValuePair<string, int>>(blockedBy);
+                top.Sort((x, y) => y.Value.CompareTo(x.Value));
+                var sb = new System.Text.StringBuilder();
+                for (int k = 0; k < Mathf.Min(6, top.Count); k++) sb.Append(top[k].Key).Append(' ').Append(top[k].Value).Append(", ");
+                Debug.Log($"[View] house room {room + 1}: {nx}x{nz} cells of {cell} m; blocked by {sb}");
+            }
+            blockedBy.Clear();
             int si = -1, sj = -1; float bestD = float.MaxValue;
             for (int i = 0; i < nx; i++)
                 for (int j = 0; j < nz; j++)
@@ -253,37 +440,105 @@ namespace CameraView.EditorTools
         }
 
         static void RideTest(string name, RanchHorse horse, RanchPlayer player, Vector3 from, Vector3 to, float rideYaw)
+            => RideTest(name, horse, player, new[] { from, to }, rideYaw);
+
+        /// <summary>Rides the horse along path at a trot, frame by frame, and logs how the camera copes. The heading
+        /// turns smoothly toward each next point, as a rider steering round a bend would.</summary>
+        static void RideTest(string name, RanchHorse horse, RanchPlayer player, Vector3[] path, float rideYaw)
         {
             var solver = new ViewSolver();
-            Vector3 flat = to - from; flat.y = 0f;
-            float yaw = Mathf.Atan2(flat.x, flat.z) * Mathf.Rad2Deg;
-            float length = flat.magnitude, speed = 4f, dt = 1f / 30f;
-            int frames = Mathf.CeilToInt(length / speed / dt), hidden = 0, leafy = 0, edgy = 0;
+            float speed = 4f, dt = 1f / 30f;
+            int frames = 0, hidden = 0, leafy = 0, edgy = 0, bodyHidden = 0;
             float worst = 0f, nearestCam = float.MaxValue;
             string pressedBy = "-", jumpAt = "-";
             Vector3 last = Vector3.zero, focusSmooth = Vector3.zero, vel = Vector3.zero;
-            for (int i = 0; i <= frames; i++)
+            Transform rider = player != null ? player.transform : null;
+            float yaw = float.NaN;
+            for (int seg = 0; seg + 1 < path.Length; seg++)
             {
-                Vector3 p = Vector3.Lerp(from, to, i / (float)frames);
-                Ground(ref p, 0f);
-                horse.transform.SetPositionAndRotation(p, Quaternion.Euler(0f, yaw, 0f));
-                Physics.SyncTransforms();
-                Vector3 focus = horse.seat.position + Vector3.up * 0.45f;
-                focusSmooth = i == 0 ? focus : Vector3.SmoothDamp(focusSmooth, focus, ref vel, 0.08f, Mathf.Infinity, dt);
-                Vector3 cam = solver.Solve(focusSmooth, yaw + rideYaw, 14f, 5.2f + speed * 0.12f, horse.transform, player != null ? player.transform : null, dt);
-                Vector3 d = cam - focusSmooth;
-                if (solver.Clear(focusSmooth, d.normalized, d.magnitude, horse.transform, player != null ? player.transform : null) < d.magnitude - 0.1f) hidden++;
-                if (Canopy.Depth(cam) > 0f) leafy++;
-                if (ViewSolver.NearSolid(cam, -d.normalized, horse.transform, player != null ? player.transform : null) > 0f) edgy++;
-                if (i > 0) worst = Mathf.Max(worst, Vector3.Distance(cam, last) - speed * dt);
-                if (d.magnitude < nearestCam && Physics.SphereCast(focusSmooth, 0.3f, d.normalized, out RaycastHit what, 5.4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-                    pressedBy = what.collider.name + " at frame " + i;
-                if (d.magnitude < nearestCam && i > 0 && Vector3.Distance(cam, last) - speed * dt > 1f) jumpAt = "frame " + i;
-                nearestCam = Mathf.Min(nearestCam, d.magnitude);
-                last = cam;
+                Vector3 from = path[seg], to = path[seg + 1];
+                Vector3 flat = to - from; flat.y = 0f;
+                if (flat.sqrMagnitude < 0.01f) continue;
+                float segYaw = Mathf.Atan2(flat.x, flat.z) * Mathf.Rad2Deg;
+                if (float.IsNaN(yaw)) yaw = segYaw;
+                int n = Mathf.CeilToInt(flat.magnitude / speed / dt);
+                for (int i = 0; i <= n; i++)
+                {
+                    Vector3 p = Vector3.Lerp(from, to, i / (float)n);
+                    Ground(ref p, 0f);
+                    yaw = Mathf.MoveTowardsAngle(yaw, segYaw, 60f * dt);
+                    horse.transform.SetPositionAndRotation(p, Quaternion.Euler(0f, yaw, 0f));
+                    Physics.SyncTransforms();
+                    Vector3 focus = horse.seat.position + Vector3.up * 0.45f;
+                    focusSmooth = frames == 0 ? focus : Vector3.SmoothDamp(focusSmooth, focus, ref vel, 0.08f, Mathf.Infinity, dt);
+                    Vector3 cam = solver.Solve(focusSmooth, yaw + rideYaw, 14f, 5.2f + speed * 0.12f, horse.transform, rider, dt);
+                    Vector3 d = cam - focusSmooth;
+                    if (solver.Clear(focusSmooth, d.normalized, d.magnitude, horse.transform, rider) < d.magnitude - 0.1f) hidden++;
+                    if (ViewSolver.BodyHidden(cam, focusSmooth, horse.transform, rider) > 0f) bodyHidden++;
+                    if (Canopy.Depth(cam) > 0f) leafy++;
+                    if (ViewSolver.NearSolid(cam, -d.normalized, horse.transform, rider) > 0f) edgy++;
+                    if (frames > 0) worst = Mathf.Max(worst, Vector3.Distance(cam, last) - speed * dt);
+                    if (d.magnitude < nearestCam && Physics.SphereCast(focusSmooth, 0.3f, d.normalized, out RaycastHit what, 5.4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                        pressedBy = what.collider.name + " at frame " + frames;
+                    if (d.magnitude < nearestCam && frames > 0 && Vector3.Distance(cam, last) - speed * dt > 1f) jumpAt = "frame " + frames;
+                    nearestCam = Mathf.Min(nearestCam, d.magnitude);
+                    last = cam;
+                    frames++;
+                }
             }
-            Debug.Log($"[View] ride {name}: {frames} frames, rider hidden {hidden}, camera in leaves {leafy}, solid edge by the lens {edgy}, " +
+            Debug.Log($"[View] ride {name}: {frames} frames, rider hidden {hidden}, horse partly hidden {bodyHidden}, camera in leaves {leafy}, solid edge by the lens {edgy}, " +
                       $"biggest jump beyond the horse's own move {worst:F2} m, nearest {nearestCam:F2} m (near {pressedBy}; jump at {jumpAt})");
+        }
+
+        /// <summary>Explorable caves (world thread, B524): ride in from the mouth past the lanterns (CaveLight
+        /// markers) to the last chamber, with stills at the mouth, mid-way and in a chamber, and stand on foot in
+        /// a chamber.</summary>
+        static void Caves(Camera cam, RanchHorse horse, RanchPlayer player, string dir, float fov0, Action<Camera, string> render)
+        {
+            var caves = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None)
+                .Where(t => t.name.StartsWith("CaveSystem") && (t.parent == null || !t.parent.name.StartsWith("CaveSystem")))
+                .OrderBy(t => t.name).ToArray();
+            Debug.Log($"[View] explorable caves in the scene: {caves.Length}");
+            for (int c = 0; c < Mathf.Min(2, caves.Length); c++)
+            {
+                Transform cave = caves[c];
+                // Floor points under the lights, in order along the passage (each next one the nearest left).
+                var left = cave.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith("CaveLight")).Select(t => t.position).ToList();
+                var path = new System.Collections.Generic.List<Vector3>();
+                Vector3 here = cave.position;
+                Ground(ref here, 0f);
+                path.Add(here);
+                while (left.Count > 0)
+                {
+                    Vector3 next = left.OrderBy(q => (q - here).sqrMagnitude).First();
+                    left.Remove(next);
+                    Vector3 floor = next;
+                    if (Physics.Raycast(next, Vector3.down, out RaycastHit fh, 15f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) floor = fh.point;
+                    // A lantern stands by the wall: ride a little in from it, toward the passage's middle.
+                    Vector3 mid = (here + floor) * 0.5f;
+                    floor = Vector3.Lerp(floor, mid, 0.3f);
+                    path.Add(floor);
+                    here = floor;
+                }
+                Debug.Log($"[View] {cave.name}: {path.Count - 1} lights, path {path.Zip(path.Skip(1), (a, b) => Vector3.Distance(a, b)).Sum():F0} m");
+                if (path.Count < 3) continue;
+                RideTest(cave.name + " passage", horse, player, path.ToArray(), 0f);
+                int[] at = { 1, path.Count / 2, path.Count - 1 };
+                string[] tag = { "mouth", "middle", "end" };
+                for (int k = 0; k < at.Length; k++)
+                {
+                    int i = at[k];
+                    Vector3 prev = path[i - 1], spot = path[i];
+                    Vector3 d = spot - prev; d.y = 0f;
+                    float yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+                    Riding(cam, horse, player, spot, yaw, 0f, 14f, Path.Combine(dir, $"view-cave{c + 1}-{tag[k]}"), render);
+                }
+                HideHorse(horse, true);
+                Vector3 eye = path[path.Count - 1] + Vector3.up * 1.62f;
+                Vector3 look = path[path.Count - 2] - path[path.Count - 1]; look.y = 0f;
+                OnFoot(cam, eye, look.normalized, Path.Combine(dir, $"view-cave{c + 1}-onfoot"), cave.name, fov0, render);
+                HideHorse(horse, false);
+            }
         }
 
         static void Ground(ref Vector3 p, float above)
@@ -295,6 +550,84 @@ namespace CameraView.EditorTools
         static void HideHorse(RanchHorse horse, bool hide)
         {
             foreach (var r in horse.GetComponentsInChildren<Renderer>(true)) r.enabled = !hide;
+        }
+
+        /// <summary>First person on foot at eye looking along fwd: the plain view, then the view widened by how
+        /// closed-in the spot is (what RanchPlayer does on foot).</summary>
+        static void OnFoot(Camera cam, Vector3 eye, Vector3 fwd, string stem, string where, float fov0, Action<Camera, string> render)
+        {
+            cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(fwd + Vector3.down * 0.12f));
+            cam.nearClipPlane = 0.3f; cam.fieldOfView = fov0;
+            render(cam, stem + "-before.png");
+            float close = ViewComfort.Closeness(eye, null);
+            cam.nearClipPlane = 0.1f;
+            for (int i = 0; i < 120; i++) ViewComfort.Apply(cam, close * 16f, 1f / 30f);
+            float wall = Physics.Raycast(eye, fwd, out RaycastHit h, 30f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ? h.distance : 30f;
+            Debug.Log($"[View] {Path.GetFileName(stem)} ({where}): closeness {close:F2}, field of view {fov0:F0} -> {cam.fieldOfView:F1}, {wall:F1} m clear ahead" +
+                      (h.collider != null ? $" to {h.collider.name}" : ""));
+            render(cam, stem + "-after.png");
+            cam.fieldOfView = fov0;
+            ViewComfort.Apply(cam, 0f, 10f);
+            cam.fieldOfView = fov0;
+        }
+
+        /// <summary>The nearest wall to at (within 6 m): direction and distance.</summary>
+        static float NearestWall(Vector3 at, out Vector3 wallDir)
+        {
+            wallDir = Vector3.forward;
+            float nearest = float.MaxValue;
+            for (int k = 0; k < 16; k++)
+            {
+                Vector3 d = Quaternion.Euler(0f, k * 22.5f, 0f) * Vector3.forward;
+                if (Physics.Raycast(at, d, out RaycastHit h, 6f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && h.distance < nearest)
+                { nearest = h.distance; wallDir = d; }
+            }
+            return nearest;
+        }
+
+        /// <summary>Riding along the nearest wall to at, 2.2 m out from it, the view swung toward it.</summary>
+        static void BesideWall(Camera cam, RanchHorse horse, RanchPlayer player, Vector3 at, string name, string dir, Action<Camera, string> render)
+        {
+            float nearest = NearestWall(at, out Vector3 wallDir);
+            Vector3 along = Vector3.Cross(Vector3.up, wallDir);
+            float yaw = Mathf.Atan2(along.x, along.z) * Mathf.Rad2Deg;
+            float toWall = Mathf.Atan2(-wallDir.x, -wallDir.z) * Mathf.Rad2Deg;
+            Vector3 spot = at - wallDir * (nearest > 6f ? 0f : 2.2f - nearest);
+            Debug.Log($"[View] {name}: wall {(nearest > 6f ? "none within 6" : nearest.ToString("F1"))} m away");
+            Riding(cam, horse, player, spot, yaw, Mathf.DeltaAngle(yaw, toWall) * 0.75f, 14f, Path.Combine(dir, name), render);
+        }
+
+        /// <summary>The truck parked 2.5 m out from the nearest wall, its chase camera swung toward the wall: the
+        /// plain chase spot first, then what VehicleDrive's solver makes of it.</summary>
+        static void TruckBesideWall(Camera cam, Transform truck, Vector3 at, string stem, Action<Camera, string> render)
+        {
+            float nearest = NearestWall(at, out Vector3 wallDir);
+            Vector3 fwd = Vector3.Cross(Vector3.up, wallDir).normalized;
+            Vector3 pos = at - wallDir * (nearest > 6f ? 0f : 2.5f - nearest);
+            Ground(ref pos, 0f);
+            truck.SetPositionAndRotation(pos, Quaternion.LookRotation(fwd, Vector3.up));
+            Physics.SyncTransforms();
+            Transform trailer = null;
+            // Swung 70 degrees toward the wall, as two fingers would.
+            Vector3 behind = Quaternion.AngleAxis(Mathf.Sign(Vector3.Dot(Vector3.Cross(-fwd, wallDir), Vector3.up)) * 70f, Vector3.up) * -fwd;
+            Vector3 cp = pos + behind * 7.2f + Vector3.up * 2.6f;
+            Vector3 look = pos + Vector3.up * 1.1f + fwd * 4f;
+            cam.transform.SetPositionAndRotation(cp, Quaternion.LookRotation(look - cp));
+            cam.nearClipPlane = 0.3f;
+            render(cam, stem + "-before.png");
+            var solver = new ViewSolver { shortest = 2.5f };
+            Vector3 roof = pos + Vector3.up * 1.8f;
+            Vector3 off = cp - roof;
+            float far = off.magnitude;
+            Vector3 od = off / Mathf.Max(0.01f, far);
+            float oy = Mathf.Atan2(-od.x, -od.z) * Mathf.Rad2Deg, op = Mathf.Asin(Mathf.Clamp(od.y, -1f, 1f)) * Mathf.Rad2Deg;
+            Vector3 p = cp;
+            for (int i = 0; i < 60; i++) p = solver.Solve(roof, oy, op, far, truck, trailer, 1f / 30f);
+            cam.transform.SetPositionAndRotation(p, Quaternion.LookRotation(look - p));
+            cam.nearClipPlane = 0.1f;
+            Debug.Log($"[View] {Path.GetFileName(stem)}: wall {nearest:F1} m from the marker, plain chase spot {(solver.Clear(roof, od, far, truck, trailer) < far - 0.1f ? "blocked" : "clear")}, solved {Vector3.Distance(p, roof):F2} m from the roof");
+            LensReport(cam, Path.GetFileName(stem), truck, trailer);
+            render(cam, stem + "-after.png");
         }
 
         /// <summary>Stands the horse at spot facing yaw, then renders the old and the new riding camera.</summary>
@@ -328,6 +661,9 @@ namespace CameraView.EditorTools
             cam.nearClipPlane = 0.1f;
             cam.fieldOfView = fov0 + solver.FovAdd;
             Debug.Log($"[View] {Path.GetFileName(stem)}: {Canopy.Count} placed trees known, leaves at the camera {Canopy.Depth(pos):F2} m deep, leafy view {Canopy.Blocked(focus, (pos - focus).normalized, Vector3.Distance(pos, focus)):F2} of 1.65; old distance {dist:F2} m, new {Vector3.Distance(pos, focus):F2} m, widen {solver.FovAdd:F1} deg");
+            LensReport(cam, Path.GetFileName(stem), horse.transform, player != null ? player.transform : null);
+            Debug.Log($"[View] {Path.GetFileName(stem)} horse hidden: old camera {ViewSolver.BodyHidden(focus + back * dist, focus, horse.transform, player != null ? player.transform : null):F1}, " +
+                      $"new {ViewSolver.BodyHidden(pos, focus, horse.transform, player != null ? player.transform : null):F1} (0 = in full view)");
             render(cam, stem + "-after.png");
             cam.fieldOfView = fov0;
         }

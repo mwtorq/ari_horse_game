@@ -89,6 +89,14 @@ namespace Ranch
         float safeAt;
         GUIStyle hintStyle, buttonStyle;
 
+        /// <summary>Last good ground after a jump elsewhere (a cave passage, map travel), so the safety net
+        /// doesn't send the player back from a place far below where they were (Mossy Cave to the sea city).</summary>
+        public void SetSafeSpot(Vector3 spot)
+        {
+            safeSpot = spot + Vector3.up * 0.2f;
+            safeAt = Time.time + 3f;
+        }
+
         void Start()
         {
             body = GetComponent<CharacterController>();
@@ -535,6 +543,8 @@ namespace Ranch
 
         // One step faster or slower on the ridden horse. Above the gallop comes the sprint; slower from a sprint
         // is the gallop again; slower from a halt is a rein back.
+        bool jumpHeld;
+
         void GaitStep(int delta)
         {
             if (mount == null) return;
@@ -1041,7 +1051,18 @@ namespace Ranch
                     if (Ranch.RanchHud.Button(ActionRect(3), "Stall " + stallHere.number, buttonStyle) && mount.GoToStall(stallHere))
                         Say((mount.Needs != null ? mount.Needs.displayName : "The horse") + " walks into stall " + stallHere.number + ". Steer to take over.");
                 }
-                else if (Ranch.RanchHud.Button(ActionRect(3), "Jump", buttonStyle) && !mount.Jump() && mount.JumpNote != null) Say(mount.JumpNote);
+                else
+                {
+                    // Jump on the touch itself, not on lifting the finger (a plain button fires on release, which
+                    // read as a delay; B621).
+                    bool held = Ranch.RanchHud.RepeatButton(ActionRect(3), "Jump", buttonStyle);
+                    if (held && !jumpHeld)
+                    {
+                        jumpHeld = true;
+                        if (!mount.Jump() && mount.JumpNote != null) Say(mount.JumpNote);
+                    }
+                    else if (!held && Event.current.type == EventType.Repaint) jumpHeld = false;
+                }
                 // Faster and slower. Sprint has no button of its own: it is the step above the gallop (B459).
                 if (Ranch.RanchHud.Button(ActionRect(2), RanchHud.ArrowUp, buttonStyle) || StepKey(1)) GaitStep(1);
                 if (Ranch.RanchHud.Button(ActionRect(1), RanchHud.ArrowDown, buttonStyle) || StepKey(-1)) GaitStep(-1);

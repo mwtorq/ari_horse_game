@@ -13,6 +13,8 @@ namespace People
     {
         [Tooltip("Metres from the home spot this person strolls. 0 = stand still.")]
         public float radius = 4f;
+        [Tooltip("Sidewalk walker: half-length (m) of a straight lane along the home facing that this person paces up and down, instead of a circle (0 = off).")]
+        public float lane = 0f;
         public float walkSpeed = 1.15f;
         [Tooltip("Ground speed of the walk clip on the skeleton it was recorded on (m/s), measured in Blender.")]
         public float strideSpeed = 0f;
@@ -42,6 +44,13 @@ namespace People
         // Daily hours (B306): out of hours a person walks off and is hidden once out of view, and comes back the
         // same way. Shopkeepers, hosts and owners keep working hours; children go home first.
         bool hidden, leaving, outNow = true;
+        // Neighbours chatting (B576): two people standing near each other turn to each other and take turns talking.
+        static readonly System.Collections.Generic.List<PersonWander> All = new System.Collections.Generic.List<PersonWander>();
+        PersonWander partner;
+        bool chatLead;
+        float chatUntil, nextChat, nextTurn;
+        [Tooltip("Two people standing this close (m) may stop for a chat.")]
+        public float chatDistance = 2.6f;
         float nextClock, baseFrom, baseTo; int seed;
         Renderer[] rends; Collider[] cols;
         static System.Func<float> clockHour; static System.Func<int> clockDay; static bool clockLooked;
@@ -89,6 +98,7 @@ namespace People
             }
             home = transform.position;
             yawHome = transform.eulerAngles.y;
+            if (lane > 0.05f) idleSeconds = new Vector2(1.5f, 6f);   // walkers stop briefly, then walk on
             rends = GetComponentsInChildren<Renderer>(true);
             cols = GetComponentsInChildren<Collider>(true);
             var info = GetComponent<PersonInfo>();
@@ -110,6 +120,66 @@ namespace People
 
         bool Talking() => hasTalking && anim.GetBool(TalkingId);
 
+        void OnEnable() { if (!All.Contains(this)) All.Add(this); nextChat = Time.time + Random.Range(4f, 30f); }
+        void OnDisable() { All.Remove(this); if (partner != null) EndChat(); }
+
+        bool FreeToChat() =>
+            isActiveAndEnabled && hasTalking && hasVars && partner == null && !walking && !leaving && !hidden && !greetTalking && !engaged && !Talking();
+
+        /// <summary>Chat with a neighbour: true while chatting (the person stands, faces them and talks or listens).</summary>
+        bool Chat()
+        {
+            if (partner != null)
+            {
+                bool over = partner.partner != this || !partner.isActiveAndEnabled || partner.leaving || partner.hidden || leaving || hidden || Time.time > chatUntil;
+                if (over) { EndChat(); return false; }
+                var to = partner.transform.position - transform.position; to.y = 0f;
+                if (to.sqrMagnitude > 0.01f)
+                    transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to.normalized, Vector3.up), 110f * Time.deltaTime);
+                SetSpeed(0f);
+                if (chatLead && Time.time > nextTurn)
+                {
+                    // One speaks, the other listens; the turn passes now and then (mostly short turns, B307).
+                    bool meSpeak = anim.GetInteger(TalkVarId) == 1;
+                    anim.SetInteger(TalkVarId, meSpeak ? 0 : 1);
+                    partner.anim.SetInteger(TalkVarId, meSpeak ? 1 : 0);
+                    nextTurn = Time.time + Random.Range(2.5f, 6f);
+                }
+                return true;
+            }
+            if (Time.time < nextChat || !FreeToChat()) return false;
+            nextChat = Time.time + Random.Range(4f, 9f);
+            PersonWander best = null;
+            float bestD = chatDistance * chatDistance;
+            foreach (var o in All)
+            {
+                if (o == this || o == null || !o.FreeToChat() || Time.time < o.nextChat - 3f) continue;
+                float d = (o.transform.position - transform.position).sqrMagnitude;
+                if (d < bestD && d > 0.5f) { bestD = d; best = o; }
+            }
+            if (best == null) return false;
+            float until = Time.time + Random.Range(12f, 35f);
+            foreach (var (a, b, lead) in new[] { (this, best, true), (best, this, false) })
+            {
+                a.partner = b; a.chatLead = lead; a.chatUntil = until;
+                a.anim.SetBool(TalkingId, true);
+                a.anim.SetInteger(TalkVarId, lead ? 0 : 1);
+                a.anim.SetFloat(TalkOffsetId, Random.value);
+            }
+            nextTurn = Time.time + Random.Range(2f, 4.5f);
+            return true;
+        }
+
+        void EndChat()
+        {
+            var p = partner;
+            partner = null;
+            if (anim != null && hasTalking && !greetTalking) anim.SetBool(TalkingId, false);
+            nextChat = Time.time + Random.Range(25f, 90f);
+            wait = Random.Range(1f, 4f);
+            if (p != null && p.partner == this) p.EndChat();
+        }
+
         void Update()
         {
             var cam = Camera.main;
@@ -117,6 +187,7 @@ namespace People
             if (cam != null && (cam.transform.position - transform.position).sqrMagnitude > activeDistance * activeDistance) return;
             Vary();
             if (!leaving && cam != null && Greet(cam.transform.position)) return;
+            if (Chat()) return;
             if (radius <= 0.05f || Talking())
             {
                 SetSpeed(0f);
@@ -288,7 +359,7 @@ namespace People
         {
             if (!hasVars) return;
             bool talking = Talking();
-            if (talking)
+            if (talking && partner == null)
             {
                 if (Time.time > nextTalk)
                 {
@@ -386,6 +457,7 @@ namespace People
 
         bool PickTarget(out Vector3 p)
         {
+            if (lane > 0.05f) return PickLane(out p);
             // Every few strolls, head back to the home spot.
             if (Random.value < 0.35f && (home - transform.position).sqrMagnitude > 1f)
             {
@@ -401,6 +473,29 @@ namespace People
                 if (d.magnitude < 1f) continue;
                 if (!Ground(q, out float y)) continue;
                 if (Mathf.Abs(y - home.y) > 1.2f) continue;   // no wandering up banks or down into ditches
+                q.y = y;
+                if (Blocked(transform.position, d.normalized, d.magnitude)) continue;
+                p = q;
+                return true;
+            }
+            p = home;
+            return false;
+        }
+
+        // A point on the lane, mostly near its far ends, so the person walks the length of the sidewalk.
+        bool PickLane(out Vector3 p)
+        {
+            var axis = Quaternion.Euler(0f, yawHome, 0f) * Vector3.forward;
+            var side = Vector3.Cross(Vector3.up, axis);
+            float along = Vector3.Dot(transform.position - home, axis);
+            for (int i = 0; i < 6; i++)
+            {
+                float t = (along > 0f ? -1f : 1f) * Random.Range(0.4f, 1f) * lane;
+                var q = home + axis * t + side * Random.Range(-0.25f, 0.25f);
+                var d = q - transform.position;
+                d.y = 0f;
+                if (d.magnitude < 1f) continue;
+                if (!Ground(q, out float y) || Mathf.Abs(y - home.y) > 0.6f) continue;
                 q.y = y;
                 if (Blocked(transform.position, d.normalized, d.magnitude)) continue;
                 p = q;

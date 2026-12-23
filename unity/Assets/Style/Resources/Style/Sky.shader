@@ -134,8 +134,8 @@ Shader "Style/Sky"
                 // underside, a big row higher up and a smaller, paler row near the horizon.
                 float az = atan2(d.x, d.z), el = asin(clamp(d.y, -1.0, 1.0));
                 float h1, h2;
-                float c1 = Cumulus(az, el, 10.0, 0.17, 1.0, 0.0, h1);
-                float c2 = Cumulus(az, el, 17.0, 0.07, 0.55, 13.0, h2);
+                float c1 = Cumulus(az, el, 12.0, 0.19, 0.82, 0.0, h1);
+                float c2 = Cumulus(az, el, 19.0, 0.08, 0.48, 13.0, h2);
                 half e1 = smoothstep(0.0, 0.035, c1), e2 = smoothstep(0.0, 0.05, c2);
                 half3 under = _CloudBase.rgb, top = _CloudTop.rgb;
                 half3 cloud1 = lerp(under, top, smoothstep(0.04, 0.42, h1));
@@ -150,6 +150,23 @@ Shader "Style/Sky"
                 sky = lerp(_Horizon.rgb, sky, smoothstep(-0.06, 0.0, d.y));
 
                 sky = saturate(sky) * _Tint.rgb * unity_ColorSpaceDouble.rgb * _Exposure;        // as Skybox/Cubemap does
+
+                // Night: when the light is the blue moon, small drawn stars come out in the clear sky
+                half night = saturate((_MainLightColor.b - _MainLightColor.r) / max(_MainLightColor.b, 1e-3) * 3.0);
+                // a deep blue night sky, lighter toward the horizon, with clouds as soft blue-gray shapes
+                half3 nightSky = lerp(half3(0.07, 0.11, 0.22), half3(0.025, 0.045, 0.12), smoothstep(0.0, 0.6, up));
+                nightSky = lerp(nightSky, half3(0.10, 0.13, 0.22), max(e1, e2 * 0.7));
+                sky = lerp(sky, max(sky, nightSky), night * smoothstep(-0.02, 0.02, d.y));
+                if (night > 0.01 && d.y > 0.02)
+                {
+                    float2 sp = float2(az * 40.0, el * 40.0);
+                    float2 cell = floor(sp);
+                    float pick = Hash(cell + 91.0);
+                    float2 at = float2(Hash(cell + 3.0), Hash(cell + 57.0)) * 0.7 + 0.15;
+                    float star = 1.0 - smoothstep(0.03, 0.09 + 0.06 * pick, length(frac(sp) - at));
+                    star *= step(0.72, pick) * (1.0 - max(e1, e2));
+                    sky += half3(0.85, 0.90, 1.0) * (star * night * 0.55);
+                }
                 return half4(sky, 1.0);
             }
             ENDCG

@@ -552,6 +552,14 @@ namespace Ranch.EditorTools
                     smoothness = 0f,
                     metallic = 0f,
                 };
+                // The dry tan lane rendered as dark mud in the stills (about half its texture's brightness, while
+                // the grass held about 80%). Lift the path layer toward the concept's sunlit dirt lane.
+                if (layers[i].key == "path")
+                {
+                    tl[i].diffuseRemapMin = Vector4.zero;
+                    tl[i].diffuseRemapMax = new Vector4(1.3f, 1.3f, 1.34f, 1f);
+                    tl[i].normalScale = 0.7f;
+                }
                 AssetDatabase.CreateAsset(tl[i], $"{Gen}/Layer_{layers[i].key}.terrainlayer");
             }
             td.alphamapResolution = t.splatRes;
@@ -777,6 +785,30 @@ namespace Ranch.EditorTools
                 state.speedParameterActive = true;
                 state.speedParameter = "Pace";
             }
+            // The walking cat (B572): a second model, shown while a cat walks between its places in the barn.
+            AnimatorController walkCtrl = null;
+            float walkSpeed = 0.22f;
+            bool hasWalk = File.Exists(Path.GetFullPath($"{Art}/Models/BarnCatWalk.fbx"));
+            if (hasWalk)
+            {
+                var wclip = AssetDatabase.LoadAllAssetsAtPath($"{Art}/Models/BarnCatWalk.fbx").OfType<AnimationClip>()
+                    .FirstOrDefault(c => !c.name.StartsWith("__preview__"));
+                if (wclip != null)
+                {
+                    walkCtrl = AnimatorController.CreateAnimatorControllerAtPath($"{Gen}/BarnCatWalk.controller");
+                    walkCtrl.AddParameter(new AnimatorControllerParameter { name = "Pace", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
+                    var ws = walkCtrl.layers[0].stateMachine.AddState("Walk");
+                    ws.motion = wclip;
+                    ws.speedParameterActive = true;
+                    ws.speedParameter = "Pace";
+                }
+                string wj = Path.GetFullPath(Data + "/cat_walk.json");
+                if (File.Exists(wj))
+                {
+                    var m = System.Text.RegularExpressions.Regex.Match(File.ReadAllText(wj), "\"speed\"\\s*:\\s*([0-9.]+)");
+                    if (m.Success) walkSpeed = float.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+                }
+            }
             // name, x, y, z, facing (degrees, 0 = toward the front door), coat texture, fur texture, pace, size
             var cats = new (string name, float x, float y, float z, float face, string coat, string fur, float pace, float size)[]
             {
@@ -804,6 +836,22 @@ namespace Ranch.EditorTools
                 cat.fur = Tex(c.fur);
                 cat.pace = c.pace;
                 cat.startAt = n * 0.37f;
+                if (hasWalk && walkCtrl != null)
+                {
+                    var walker = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("BarnCatWalk"), holder);
+                    walker.name = "Walking";
+                    walker.transform.localPosition = Vector3.zero;
+                    var wa = walker.GetComponent<Animator>();
+                    if (wa == null) wa = walker.AddComponent<Animator>();
+                    wa.runtimeAnimatorController = walkCtrl;
+                    wa.applyRootMotion = false;
+                    wa.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
+                    walker.SetActive(false);
+                    cat.walker = walker;
+                    cat.walkerCoat = Tex(n == 0 ? "Textures/cat_walk_gray.jpg" : "Textures/cat_walk_ginger.jpg");
+                    cat.walkSpeed = walkSpeed;
+                    cat.sitter = inst;
+                }
                 // Other places it sits (B572): by the stall fronts along the aisle and by the back bay, on the floor
                 // (barn frame x, y; floor 0.2), clear of the middle where horses walk. Each cat has its own side.
                 var spots = n == 0
