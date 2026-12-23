@@ -222,6 +222,7 @@ namespace Ranch
         float strideTempo = 1f, neckBend, straight;
         Transform[] neck;
         float restUntil;
+        float amble;
         Vector3 wanderGoal;
         bool wandering, grazing;
         int layerMask;
@@ -632,6 +633,13 @@ namespace Ranch
                 if (pitchTilt > 14f && gaitSpeeds.Length > 3) want = Mathf.Min(want, gaitSpeeds[3]);
             }
             if (route != null && routePace >= 0f && !Jumping) want = Mathf.Min(want, routePace);      // the short walk through a stall turn
+            // Wild horses amble, each at its own pace (user, Dec 23: "wild horses need to walk around a little slower",
+            // "randomize that"): 45 to 80% of a walk while they wander, more when they hurry after the herd.
+            if (wild && !Tamed && !Ridden && Time.time >= fleeUntil)
+            {
+                if (amble <= 0f) amble = Random.Range(0.45f, 0.8f);
+                want *= amble;
+            }
             float rate = want > Speed ? 2.6f : 4.2f;
             if (!Ridden && Time.time >= fleeUntil) rate = want > Speed ? 1.1f : 1.6f;          // a loose horse eases off and on
             if (route != null) rate = want > Speed ? 1.6f : 2.2f;
