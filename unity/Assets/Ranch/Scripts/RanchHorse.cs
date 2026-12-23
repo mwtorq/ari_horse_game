@@ -24,6 +24,10 @@ namespace Ranch
         public float homeRadius = 14f;
         /// <summary>Ground speed of each gait in meters per second: halt, walk, trot, canter, gallop.</summary>
         public float[] gaitSpeeds = { 0f, 1.7f, 3.8f, 6.6f, 11.5f };
+        [Tooltip("Ground the rein-back clip covers per second at x1 (set by the scene builder).")]
+        public float reinBackClipSpeed = 1.8f;
+        /// <summary>Rein back pace: about a diagonal step every 0.7 s, a little over half a meter a second.</summary>
+        const float ReinBackPace = 0.55f;
         /// <summary>The built part of the ranch: the horse is turned back at this circle and never leaves it.</summary>
         public Vector3 boundsCenter;
         public float boundsRadius = 240f;
@@ -230,6 +234,8 @@ namespace Ranch
         static readonly int SpeedId = Animator.StringToHash("Speed");
         static readonly int TurnId = Animator.StringToHash("Turn");
         static readonly int GrazeId = Animator.StringToHash("Graze");
+        static readonly int BackingId = Animator.StringToHash("Backing");
+        static readonly int BackRateId = Animator.StringToHash("BackRate");
 
         static readonly int JumpRateId = Animator.StringToHash("JumpRate");
 
@@ -663,7 +669,7 @@ namespace Ranch
                     bool behind = Physics.SphereCast(transform.position + Vector3.up * 1.0f, bodyRadius * 0.8f, rear, out RaycastHit rearHit, 1.5f, layerMask,
                             QueryTriggerInteraction.Ignore) && !rearHit.collider.transform.IsChildOf(transform) && !(rearHit.collider is TerrainCollider);
                     if (behind) Backing = false;
-                    else body.Move(rear * 0.8f * dt);
+                    else body.Move(rear * ReinBackPace * dt);
                 }
             }
 
@@ -735,6 +741,13 @@ namespace Ranch
                     float tempo = Speed < pace * 0.5f ? 0.75f : Mathf.Clamp(Speed / pace, 0.68f, 1.5f);
                     strideTempo = Mathf.MoveTowards(strideTempo, tempo, 2.5f * dt);
                     animator.speed = Jumping ? 1f : strideTempo;
+                    // Backing plays the rein-back clip (diagonal pairs stepping back) at the pace the body moves.
+                    animator.SetBool(BackingId, Backing);
+                    if (Backing)
+                    {
+                        animator.SetFloat(BackRateId, Mathf.Clamp(ReinBackPace / Mathf.Max(0.2f, reinBackClipSpeed), 0.15f, 1f));
+                        animator.speed = 1f;
+                    }
                     // Under the sea the legs paddle in slow, long strokes, and no faster than a trot.
                     if (UnderSea)
                     {
