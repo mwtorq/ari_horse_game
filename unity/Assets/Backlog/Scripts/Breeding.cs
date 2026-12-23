@@ -425,7 +425,7 @@ namespace Backlog
         }
 
         static int P(float v) => Mathf.RoundToInt(Mathf.Clamp01(v) * 100f);
-        static string Bars(float sp, float jp, float tu, float ob, float ca) => $"speed {P(sp)}, jump {P(jp)}, turn {P(tu)}, obey {P(ob)}, calm {P(ca)}";
+        public static string Bars(float sp, float jp, float tu, float ob, float ca) => $"speed {P(sp)}, jump {P(jp)}, turn {P(tu)}, obey {P(ob)}, calm {P(ca)}";
         static string Bars(RanchHorse h) => Bars(h.Needs.speed, h.Needs.jumping, HorseStats.Turn(h), HorseStats.Obedience(h), HorseStats.Calm(h));
 
         void OnGUI()
@@ -492,7 +492,8 @@ namespace Backlog
                 Ranch.RanchHud.Label(new Rect(p.x + pad, y, p.width - pad * 2f, u * 1.6f), $"Mare: {Name(mare)} ({BreedLabel(mare)}). Pick the sire:", label);
                 y += u * 1.8f;
                 var all = Sires();
-                var his = all.FindAll(s => s.horse == null);
+                // Only the studs your level allows are shown (user, Dec 23: "Juan's, too").
+                var his = all.FindAll(s => s.horse == null && s.level <= RanchWallet.Level);
                 var yours = all.FindAll(s => s.horse != null);
                 // The two ways to breed, side by side.
                 float tw = (p.width - pad * 2f) * 0.38f, tx = p.x + (p.width - tw * 2f - pad) / 2f;
