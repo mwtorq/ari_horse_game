@@ -71,6 +71,9 @@ namespace World.EditorTools
             { "t_wall_blue", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.70f, 0.80f, 0.88f)) },
             { "t_wall_rose", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.93f, 0.76f, 0.72f)) },
             { "t_wall_gray", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.80f, 0.80f, 0.78f)) },
+            // Shop ceilings glow faintly warm, as if lit by the lamps below: a shop is one big mesh and Unity gives a
+            // mesh only its few strongest lights, so beside street lamps a ceiling could go dark (Gary's did).
+            { "t_ceiling", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.98f, 0.95f, 0.88f), 0.06f, 0f, 0.22f) },
             { "t_floor_check", new Spec(Tex + "town_floor_check_diff.jpg", null, Color.white, 0.35f) },
             { "t_roof_brown", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.50f, 0.38f, 0.32f), 0.12f) },
             { "t_roof_green", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.34f, 0.44f, 0.38f), 0.12f) },
