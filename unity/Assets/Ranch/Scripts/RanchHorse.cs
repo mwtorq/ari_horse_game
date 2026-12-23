@@ -1075,6 +1075,18 @@ namespace Ranch
             }
         }
 
+        /// <summary>Stands the horse in this stall at once (a horse too far off to walk in; B479).</summary>
+        public void PutInStall(RanchStall stall)
+        {
+            if (stall == null || Ridden) return;
+            if (Leader != null) Lead(null);
+            CancelStall();
+            staying = null;
+            PlaceAt(stall.transform.position + Vector3.up * 0.1f, heading);
+            routeStall = stall;
+            ArriveInStall();
+        }
+
         void ArriveInStall()
         {
             var stall = routeStall;
