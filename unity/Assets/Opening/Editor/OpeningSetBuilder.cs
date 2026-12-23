@@ -115,6 +115,7 @@ namespace Opening.EditorTools
             foreach (var r in pivot.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = ShadowCastingMode.Off;
 
             WallPhotos(rootGo.transform, file.markers);
+            ContactShades(rootGo.transform, room);
 
             var m = file.markers;
             set.seat = V(m.seat); set.facing = V(m.facing); set.lamp = V(m.lamp); set.window = V(m.window);
@@ -168,6 +169,73 @@ namespace Opening.EditorTools
             UnityEngine.Object.DestroyImmediate(rootGo);
             AssetDatabase.SaveAssets();
             Debug.Log($"[Opening] car built: {wheels.Count} wheels, wheelbase {car.wheelbase:0.00} m, track {car.track:0.00} m, front wheel z {(nf > 0 ? zf / nf : 0f):0.00}");
+        }
+
+        /// <summary>Soft dark patches on the floor under the furniture (the lamp and the window light throw no
+        /// shadow under the couch, tables, chair or shelves, so they looked set on the floor, not standing on
+        /// it). One patch per piece, sized from its footprint, 1.5 cm above its lowest point.</summary>
+        static void ContactShades(Transform root, GameObject room)
+        {
+            const int N = 96;
+            var tex = new Texture2D(N, N, TextureFormat.RGBA32, false) { name = "Apt_ContactShade", wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[N * N];
+            for (int j = 0; j < N; j++)
+                for (int i = 0; i < N; i++)
+                {
+                    float u = Mathf.Abs(i / (N - 1f) * 2f - 1f), v = Mathf.Abs(j / (N - 1f) * 2f - 1f);
+                    float a = Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(0.5f, 1f, u)) * Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(0.5f, 1f, v));
+                    px[j * N + i] = new Color32(0, 0, 0, (byte)(a * 150f));
+                }
+            tex.SetPixels32(px); tex.Apply();
+            AssetDatabase.CreateAsset(tex, Gen + "/Materials/Apt_ContactShade.asset");
+            var m = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "Apt_ContactShade" };
+            m.SetTexture("_BaseMap", tex);
+            m.SetColor("_BaseColor", Color.white);
+            m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f);
+            m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_ZWrite", 0f);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.renderQueue = (int)RenderQueue.Transparent - 10;
+            AssetDatabase.CreateAsset(m, Gen + "/Materials/Apt_ContactShade.mat");
+
+            // Pieces by their materials: the couch (fabric, cushions, legs) is one piece, each asset another;
+            // every moving box is its own.
+            var groups = new Dictionary<string, Bounds>();
+            float floor = float.MaxValue;
+            foreach (var r in room.GetComponentsInChildren<Renderer>(true))
+            {
+                var mat = r.sharedMaterial;
+                string n = mat != null ? mat.name : "";
+                if (n == "Apt_Floor") floor = Mathf.Min(floor, r.bounds.max.y);
+                string key = n == "Apt_SofaFabric" || n == "Apt_LegWood" || n.StartsWith("Apt_PillowFabric") ? "couch"
+                           : n.StartsWith("PH_modern_arm_chair_01") ? "chair"
+                           : n == "PH_side_table_01" || n == "PH_modern_coffee_table_01" || n == "PH_wooden_display_shelves_01" ? n
+                           : n == "PH_potted_plant_02_pot" ? "plant"
+                           : n == "PH_cardboard_box_01" ? "box " + r.GetInstanceID() : null;
+                if (key == null) continue;
+                if (groups.TryGetValue(key, out var b)) { b.Encapsulate(r.bounds); groups[key] = b; }
+                else groups[key] = r.bounds;
+            }
+            int made = 0;
+            foreach (var kv in groups)
+            {
+                var b = kv.Value;
+                // Only what stands on the floor or the rug (not the box on the shelf).
+                if (floor < float.MaxValue && b.min.y > floor + 0.12f) continue;
+                var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                UnityEngine.Object.DestroyImmediate(q.GetComponent<Collider>());
+                q.name = "ContactShade_" + kv.Key.Split(' ')[0];
+                q.transform.SetParent(root, true);
+                q.transform.position = new Vector3(b.center.x, b.min.y + 0.015f, b.center.z);
+                q.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+                q.transform.localScale = new Vector3(b.size.x * 1.22f + 0.1f, b.size.z * 1.22f + 0.1f, 1f);
+                var mr = q.GetComponent<MeshRenderer>();
+                mr.sharedMaterial = m;
+                mr.shadowCastingMode = ShadowCastingMode.Off; mr.receiveShadows = false;
+                made++;
+            }
+            Debug.Log($"[Opening] contact shades under {made} pieces, floor at {floor:0.000}");
         }
 
         /// <summary>Framed prints of Nina's farm on the wall behind the couch (it was a bare dark wall in the face
