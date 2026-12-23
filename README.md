@@ -117,7 +117,7 @@ Signposts mark the road forks. The map screen starts fogged and fills in as you 
 | Walt, Nell | Training tracks, east of the ranch | Track hands: paid speed sessions (in progress, B502) |
 | Marina, Nereus, Coralyn | Underwater city | Merfolk |
 
-Each named person has a favor for you every day. Townsfolk, children and city crowds come and go with the time of day.
+Each named person has a favor for you every day. Townsfolk, children and city crowds come and go with the time of day, and people walk the town and city sidewalks.
 
 ### Progression
 - **Coins** are the everyday currency. **XP** only counts your progress and raises your level, up to 50; it is never spent, and selling things pays coins only. **Gems** are rare: won at championships, mined in the gem mine, found now and then in caves and shells, and one a day for finishing every task. They buy the better items in each shop.
