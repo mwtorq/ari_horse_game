@@ -7,7 +7,7 @@ Every design decision made for **A Horse Chapter**, from the first Cursor-era pr
 - **"Thread's reading"** marks a choice a build thread made to fill a gap the user left open. The user can overrule it at any time.
 - **Upkeep:** every thread adds each new user decision here, in the same PR as the work (rule in [`CLAUDE.md`](../CLAUDE.md)). A new decision that replaces an old one strikes the old line and points to the new one. The same record is published as a page for the user.
 
-Last updated: Dec 23, 2026, 2:00 PM CST (backlog through B643).
+Last updated: Dec 23, 2026, 2:10 PM CST (backlog through B651).
 
 ## Contents
 
@@ -437,6 +437,7 @@ Last updated: Dec 23, 2026, 2:00 PM CST (backlog through B643).
 - **Dec 23, 11 AM:** "I don't want apologies, I want action."
 - **Dec 23, 12:57 PM:** a one-click status page of what's in progress, kept current.
 - **Dec 23, 1:50 PM:** this record of every design decision, kept current, as a markdown file and a page.
+- **Dec 23, 2026, 2:05 PM:** The complete backlog also gets its own page ("Complete backlog should also be an artifact link"), and it is kept up to date ("And keep it up to date"): the page is rebuilt from `docs/request-backlog.md` whenever rows change (B651).
 
 ## 24. Decisions still open
 
