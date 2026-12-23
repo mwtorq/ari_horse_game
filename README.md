@@ -323,6 +323,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - **Hills and caves**: rolling hills across the open country, and each cave mouth sits in a rock face at the front of its own hill that a horse can climb from the sides. The tundra's slopes are gentler, and horse and rider keep their feet on the ground going downhill.
 - **Camping**: far from the ranch you can pitch a tent and a campfire wherever you are for 100 coins and sleep there till morning (button from 8 PM). At midnight, if you are far from home, the game asks whether to camp or go home to bed for free.
 - **World map screen** (Map button): the land stays fogged until you explore it, but every landmark is marked from the start without a name, so you can see there is something to find. Go there and it gets its name, turns gold and becomes a place you can travel to: every farm, homestead, village and cave, and in the city the market, the horse market and the hotel (farms and villages count as found from about 560 ft). The seven caves have their own marker, all alike. Names of places that sit close together no longer stack: tap a crowded spot and a short list lets you pick the place.
+- **The sea city you can walk into:** every dome and tower of the hidden sea city has a real doorway, tall and wide enough to ride through, and a room inside lit by glowing pearls: a mer home with a shell bed, the Pearl Market with its counter of pearls, a library of scrolls, a kelp tea house, a pearl shrine and a weaver's loom, and towers with shell stairs winding up the wall. Out on the sea floor are four more places to find: the Shell Theater with its tiered seats and stage, the Kelp Stables, the Coral Garden and a Sunken Ship to climb through. They show on the map once you have found the sea city.
 - **Fast travel:** tap a gold place on the map and "Travel here"; your horse comes along, and you arrive on open ground, never inside a fountain or pen. Getting off your horse anywhere, even in the sea city, leaves you right there. **(Checked on device: "fast travel worked".)**
 - World bounds and respawn, so you can't ride off a cliff into nothing.
 
@@ -337,7 +338,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - Sixteen more rare horse breeds, for 33 in all, and two more wild herds (B493).
 - More work on the drawn style (B449), the rider's and townsfolk's faces in sunlight (B577), shop lighting, and the cave interiors.
 - iPad memory: the 3 GB iPad crash fixes (land, buildings and people streamed by distance) still await a check on the device.
-- Realism work on gaits, jumping and horse faces, and a richer sea city.
+- Realism work on gaits, jumping and horse faces, and more life in the sea city.
 - Cloud accounts and saves across devices (scaffold in `accounts-api/`, parked).
 
 The full design checklist is [`docs/game-design-42.md`](docs/game-design-42.md), and every request and bug, with its status, is in [`docs/request-backlog.md`](docs/request-backlog.md).

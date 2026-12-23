@@ -1618,14 +1618,44 @@ Mc = P["mercity"]
 mc_y = ground(*Mc)
 rng_m = np.random.default_rng(5)
 put("MerPlaza", Mc[0], Mc[1], col=2, y=mc_y + 0.05)
-for k in range(6):
+# Every dome is a walk-in room of its own (B528): build_town_art writes their wall and furniture boxes.
+for k, room in enumerate(["Home", "Pearl", "Library", "Tea", "Shrine", "Loom"]):
     th = math.radians(60 * k + 30)
     x, z = Mc[0] + 30 * math.cos(th), Mc[1] + 30 * math.sin(th)
-    put("MerDome", x, z, r=yaw_to(Mc[0] - x, Mc[1] - z), s=float(rng_m.uniform(0.9, 1.15)), col=1, y=mc_y)
+    put("MerDome" + room, x, z, r=yaw_to(Mc[0] - x, Mc[1] - z), s=float(rng_m.uniform(0.95, 1.15)), col=5, y=mc_y)
 for th_deg, rad in ((90, 52), (270, 52), (180, 58)):
     th = math.radians(th_deg)
     x, z = Mc[0] + rad * math.cos(th), Mc[1] + rad * math.sin(th)
-    put("MerSpire", x, z, r=yaw_to(Mc[0] - x, Mc[1] - z), s=1.15 if th_deg == 180 else 1.0, col=1, y=mc_y)
+    put("MerSpire", x, z, r=yaw_to(Mc[0] - x, Mc[1] - z), s=1.15 if th_deg == 180 else 1.0, col=5, y=mc_y)
+# More places out on the sea floor (B529), on the diagonals between the spires and the processional way.
+MER_SPOTS = {}
+for name, deg, rad in (("Shell Theater", 45, 80), ("Coral Garden", 135, 80), ("Kelp Stables", 225, 80), ("Sunken Ship", 315, 88)):
+    th = math.radians(deg)
+    MER_SPOTS[name] = (Mc[0] + rad * math.cos(th), Mc[1] + rad * math.sin(th))
+# on the map once the sea city is found; appended last so earlier places keep their found-bit
+map_places += [{"name": n_, "x": float(v_[0]), "z": float(v_[1]), "hidden": True} for n_, v_ in MER_SPOTS.items()]
+for name, model in (("Shell Theater", "MerTheater"), ("Kelp Stables", "MerStable")):
+    x, z = MER_SPOTS[name]
+    put(model, x, z, r=yaw_to(Mc[0] - x, Mc[1] - z), col=2, y=mc_y)          # open side toward the city
+x, z = MER_SPOTS["Sunken Ship"]
+put("MerWreck", x, z, r=yaw_to(Mc[0] - x, Mc[1] - z) + 75, col=2, y=mc_y)
+x, z = MER_SPOTS["Kelp Stables"]
+for sx in (-1, 1):
+    put("MerLamp", *local((x, z), yaw_to(Mc[0] - x, Mc[1] - z), sx * 8.5, 4.0), col=1, y=mc_y)
+gx, gz = MER_SPOTS["Coral Garden"]                         # a ring of big corals round a broken column, lamps and seats
+for k in range(11):
+    th = math.radians(360 * k / 11 + 8)
+    put("Coral", gx + 9.5 * math.cos(th), gz + 9.5 * math.sin(th), r=float(rng_m.uniform(0, 360)), s=float(rng_m.uniform(2.6, 3.8)), col=0, y=mc_y)
+for k in range(4):
+    th = math.radians(90 * k + 45)
+    put("MerLamp", gx + 5.5 * math.cos(th), gz + 5.5 * math.sin(th), col=1, y=mc_y)
+    put("MerColumnBroken", gx + 3.6 * math.cos(th + 0.6), gz + 3.6 * math.sin(th + 0.6), r=float(math.degrees(-th)), col=1, y=mc_y)
+put("MerColumn", gx, gz, col=1, y=mc_y)
+for k in range(5):
+    th = math.radians(72 * k)
+    put("Kelp", gx + 13.5 * math.cos(th), gz + 13.5 * math.sin(th), r=float(rng_m.uniform(0, 360)), s=1.3, col=0, y=mc_y)
+def mer_clear(x, z):
+    return all((x - a) ** 2 + (z - b) ** 2 > 15.0 ** 2 for a, b in MER_SPOTS.values())
 for dist in (22, 44, 66):                                   # the processional way from the cave (east) to the plaza
     put("MerArch", Mc[0] + dist, Mc[1], r=90, col=0, y=mc_y)
 for dist in range(18, 80, 8):
@@ -1641,13 +1671,13 @@ for k in range(12):
 for _ in range(90):
     th, rad = rng_m.uniform(0, 2 * math.pi), rng_m.uniform(40, 118)
     x, z = Mc[0] + rad * math.cos(th), Mc[1] + rad * math.sin(th)
-    if abs(z - Mc[1]) < 9 and x > Mc[0]:
+    if abs(z - Mc[1]) < 9 and x > Mc[0] or not mer_clear(x, z):
         continue
     put("Kelp", x, z, r=float(rng_m.uniform(0, 360)), s=float(rng_m.uniform(0.8, 1.5)), col=0, y=mc_y)
 for _ in range(60):
     th, rad = rng_m.uniform(0, 2 * math.pi), rng_m.uniform(19, 110)
     x, z = Mc[0] + rad * math.cos(th), Mc[1] + rad * math.sin(th)
-    if abs(z - Mc[1]) < 5 and x > Mc[0]:
+    if abs(z - Mc[1]) < 5 and x > Mc[0] or not mer_clear(x, z):
         continue
     put("Coral", x, z, r=float(rng_m.uniform(0, 360)), s=float(rng_m.uniform(1.2, 3.0)), col=0, y=mc_y)
 # The passage: the back of the land cave drops you at the mer-city's own cave mouth, and that one takes you back up.

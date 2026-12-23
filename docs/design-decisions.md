@@ -176,6 +176,7 @@ Last updated: Dec 23, 2026, 2:00 PM CST (backlog through B643).
 - The cave is a secret passage to the underwater city, which is "more hidden and mostly accessible by cave."
 - Everyone underwater is merfolk or a mer-horse.
 - **Dec 23 (B632):** horse and rider must look like they swim in the sea city, on foot and on horseback.
+- **Dec 23 (B528, B529):** "All buildings in sea city should be enterable", and the sea city gets more places to visit. Also Dec 23: "Not all towns should have square/fountain", with "random other features instead" (small towns each have a different middle).
 - **Dec 23 (B573):** merfolk come within talking reach.
 
 ## 6. Ranch, barn and house
