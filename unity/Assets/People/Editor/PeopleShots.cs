@@ -196,9 +196,9 @@ namespace People.EditorTools
             }
             try
             {
-                Shot("people-sidewalk-town-south.png", new Vector2(462f, 25.6f), new Vector2(490f, 22.85f));
-                Shot("people-sidewalk-town-north.png", new Vector2(418f, 34.4f), new Vector2(390f, 37.15f));
-                Shot("people-sidewalk-town-cross.png", new Vector2(437.5f, 50f), new Vector2(434.1f, 78f));
+                Shot("people-sidewalk-town-south.png", new Vector2(462f, 25.6f), new Vector2(490f, 25f));
+                Shot("people-sidewalk-town-north.png", new Vector2(418f, 34.4f), new Vector2(390f, 35f));
+                Shot("people-sidewalk-town-cross.png", new Vector2(442.5f, 2f), new Vector2(445f, -20f));
                 Shot("people-sidewalk-city-north.png", new Vector2(2668f, 2643.5f), new Vector2(2720f, 2646.5f));
                 Shot("people-sidewalk-city-south.png", new Vector2(2730f, 2633f), new Vector2(2690f, 2629.5f));
             }
