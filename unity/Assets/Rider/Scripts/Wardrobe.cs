@@ -53,7 +53,7 @@ namespace Rider
             new Item { id = "silverbellyHat", cat = "hat", name = "Silverbelly Western hat", price = 85, show = true, city = true, icon = "western", color = new Color(0.74f, 0.7f, 0.62f) },
             new Item { id = "whiteWesternHat", cat = "hat", name = "White Western hat", price = 85, show = true, city = true, icon = "western", color = new Color(0.9f, 0.89f, 0.85f) },
             new Item { id = "grayWesternHat", cat = "hat", name = "Gray Western hat", price = 85, show = true, city = true, icon = "western", color = new Color(0.4f, 0.4f, 0.41f) },
-            new Item { id = "blackTallBoots", cat = "shoes", name = "Black paddock boots", price = 70, show = true, icon = "boots", color = new Color(0.07f, 0.065f, 0.06f) },
+            new Item { id = "blackTallBoots", cat = "shoes", name = "Black tall boots", price = 70, show = true, icon = "boots", color = new Color(0.07f, 0.065f, 0.06f) },
         };
 
         static Item[] all;

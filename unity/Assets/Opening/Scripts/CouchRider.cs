@@ -63,7 +63,6 @@ namespace Opening
             thumbChainL = Chain(HumanBodyBones.LeftThumbProximal);
             thumbChainR = Chain(HumanBodyBones.RightThumbProximal);
             if (fingersL == null || fingersR == null) Debug.LogWarning("[Opening] rider has no finger bones; hands stay as the clip has them");
-            else SlimFingers();
             WarmSkin();
         }
 
@@ -96,108 +95,8 @@ namespace Opening
             Debug.Log($"[Opening] warmer matte skin on {made.Count} materials");
         }
 
-        Mesh slimMesh;
-        public const string SlimTag = " (slim fingers)";
-
-        /// <summary>The rider model's fingers are thick and round-ended; this clone (only the opening's) gets a
-        /// copy of the body mesh with each finger drawn in toward its bone, about 18% slimmer, the end
-        /// segments tapered to the tip and the palm 14% thinner, so the nails and pads read as a real hand's. Weights and blend shapes stay.</summary>
-        void SlimFingers()
-        {
-            foreach (var smr in GetComponentsInChildren<SkinnedMeshRenderer>(true))
-            {
-                var src = smr.sharedMesh;
-                if (src == null || smr.bones == null) continue;
-                // The rider's meshes aren't readable in a player build: the editor bakes the slim copy into
-                // Resources/OpeningGen/SlimFingers (OpeningSetBuilder), and the game swaps it in here.
-                var baked = Resources.Load<Mesh>("OpeningGen/SlimFingers/" + src.name);
-                if (baked != null && baked.vertexCount == src.vertexCount) { smr.sharedMesh = baked; continue; }
-                if (!src.isReadable && !Application.isEditor) { Debug.LogWarning("[Opening] " + src.name + " is not readable; fingers keep their shape"); continue; }
-                var bones = smr.bones;
-                var bind = src.bindposes;
-                // Finger bone index -> segment in mesh space (start, end) and its place in the finger (0, 1, 2).
-                var seg = new Dictionary<int, (Vector3 a, Vector3 b, int part)>();
-                void Add(Transform[][] fs)
-                {
-                    foreach (var ch in fs)
-                        for (int k = 0; k < ch.Length; k++)
-                        {
-                            int bi = System.Array.IndexOf(bones, ch[k]);
-                            if (bi < 0 || bi >= bind.Length) continue;
-                            Vector3 a = bind[bi].inverse.MultiplyPoint3x4(Vector3.zero);
-                            Vector3 b;
-                            int ci = k + 1 < ch.Length && ch[k + 1] != null ? System.Array.IndexOf(bones, ch[k + 1]) : -1;
-                            if (ci >= 0 && ci < bind.Length) b = bind[ci].inverse.MultiplyPoint3x4(Vector3.zero);
-                            else
-                            {
-                                int pi = k > 0 ? System.Array.IndexOf(bones, ch[k - 1]) : -1;
-                                Vector3 pa = pi >= 0 && pi < bind.Length ? bind[pi].inverse.MultiplyPoint3x4(Vector3.zero) : a;
-                                b = a + (a - pa) * 0.85f;                   // the end segment: as long as most of the one before
-                            }
-                            if ((b - a).sqrMagnitude < 1e-8f) continue;
-                            seg[bi] = (a, b, k);
-                        }
-                }
-                if (fingersL != null) Add(fingersL);
-                if (fingersR != null) Add(fingersR);
-                if (seg.Count == 0) continue;
-                // The palm: thinner front to back (the model's palms are puffy). Bone index -> (centre, normal).
-                var palms = new Dictionary<int, (Vector3 c, Vector3 n)>();
-                void Palm(Transform hand, Transform[][] fs)
-                {
-                    int hi = System.Array.IndexOf(bones, hand);
-                    if (hi < 0 || hi >= bind.Length || fs == null) return;
-                    int i0 = System.Array.IndexOf(bones, fs[0][0]), i1 = System.Array.IndexOf(bones, fs[1][0]), i3 = System.Array.IndexOf(bones, fs[3][0]);
-                    if (i0 < 0 || i1 < 0 || i3 < 0) return;
-                    Vector3 h = bind[hi].inverse.MultiplyPoint3x4(Vector3.zero);
-                    Vector3 k0 = bind[i0].inverse.MultiplyPoint3x4(Vector3.zero), k1 = bind[i1].inverse.MultiplyPoint3x4(Vector3.zero),
-                            k3 = bind[i3].inverse.MultiplyPoint3x4(Vector3.zero);
-                    Vector3 n = Vector3.Cross(k1 - h, k0 - k3);
-                    if (n.sqrMagnitude < 1e-10f) return;
-                    palms[hi] = ((h + k1) * 0.5f, n.normalized);
-                }
-                Palm(handL, fingersL);
-                Palm(handR, fingersR);
-                var mesh = Instantiate(src);
-                mesh.name = src.name + SlimTag;
-                var v = mesh.vertices;
-                var w = mesh.boneWeights;
-                if (w == null || w.Length != v.Length) { DestroyImmediate(mesh); continue; }
-                int moved = 0;
-                for (int i = 0; i < v.Length; i++)
-                {
-                    var bw = w[i];
-                    int b0 = bw.boneIndex0; float wt = bw.weight0;
-                    if (bw.weight1 > wt) { b0 = bw.boneIndex1; wt = bw.weight1; }
-                    if (palms.TryGetValue(b0, out var pm) && wt >= 0.5f)
-                    {
-                        float off = Vector3.Dot(v[i] - pm.c, pm.n);
-                        v[i] -= pm.n * off * (1f - 0.86f) * Mathf.Clamp01((wt - 0.5f) * 2.5f);
-                        moved++;
-                        continue;
-                    }
-                    if (!seg.TryGetValue(b0, out var sg) || wt < 0.35f) continue;
-                    Vector3 ab = sg.b - sg.a;
-                    float t = Mathf.Clamp(Vector3.Dot(v[i] - sg.a, ab) / ab.sqrMagnitude, 0f, 1.25f);
-                    Vector3 on = sg.a + ab * Mathf.Min(t, 1f);
-                    float k = 0.82f;
-                    if (sg.part == 0) k = Mathf.Lerp(1f, 0.82f, Mathf.InverseLerp(0f, 0.3f, t));   // no dent at the knuckle
-                    else if (sg.part == 2) k = Mathf.Lerp(0.82f, 0.66f, Mathf.InverseLerp(0.2f, 1.1f, t)); // taper to the tip
-                    k = Mathf.Lerp(1f, k, Mathf.Clamp01(wt * 1.4f));
-                    v[i] = on + (v[i] - on) * k;
-                    moved++;
-                }
-                mesh.vertices = v;
-                mesh.RecalculateBounds();
-                smr.sharedMesh = mesh;
-                slimMesh = mesh;
-                Debug.Log($"[Opening] slimmer fingers on {smr.name}: {moved} vertices");
-            }
-        }
-
         void OnDestroy()
         {
-            if (slimMesh != null) { if (Application.isPlaying) Destroy(slimMesh); else DestroyImmediate(slimMesh); }
             foreach (var m in skinCopies) if (m != null) { if (Application.isPlaying) Destroy(m); else DestroyImmediate(m); }
         }
 

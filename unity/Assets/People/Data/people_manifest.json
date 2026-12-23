@@ -2119,67 +2119,67 @@
     "normal": "RiderF_Neutral_Boots_nor.png"
    },
    "M_City_BurgundyShowCoat": {
-    "base": "RiderF_Neutral_Coat_col.jpg",
+    "base": "RiderF_City_BurgundyShowCoat_col.jpg",
     "smoothness": 0.22,
     "color": [
-     0.4286,
-     0.1,
-     0.1571,
+     1,
+     1,
+     1,
      1
     ],
     "normal": "RiderF_Shirt_Button_nor.png"
    },
    "M_City_CharcoalShowCoat": {
-    "base": "RiderF_Neutral_Coat_col.jpg",
+    "base": "RiderF_City_CharcoalShowCoat_col.jpg",
     "smoothness": 0.22,
     "color": [
-     0.2571,
-     0.2714,
-     0.3,
+     1,
+     1,
+     1,
      1
     ],
     "normal": "RiderF_Shirt_Button_nor.png"
    },
    "M_City_RoyalShowCoat": {
-    "base": "RiderF_Neutral_Coat_col.jpg",
+    "base": "RiderF_City_RoyalShowCoat_col.jpg",
     "smoothness": 0.22,
     "color": [
-     0.1429,
-     0.2857,
-     0.7143,
+     1,
+     1,
+     1,
      1
     ],
     "normal": "RiderF_Shirt_Button_nor.png"
    },
    "M_City_PlumShowCoat": {
-    "base": "RiderF_Neutral_Coat_col.jpg",
+    "base": "RiderF_City_PlumShowCoat_col.jpg",
     "smoothness": 0.22,
     "color": [
-     0.4286,
-     0.1714,
-     0.4286,
+     1,
+     1,
+     1,
      1
     ],
     "normal": "RiderF_Shirt_Button_nor.png"
    },
    "M_City_BrownShowCoat": {
-    "base": "RiderF_Neutral_Coat_col.jpg",
+    "base": "RiderF_City_BrownShowCoat_col.jpg",
     "smoothness": 0.22,
     "color": [
-     0.5143,
-     0.3857,
-     0.2571,
+     1,
+     1,
+     1,
      1
     ],
     "normal": "RiderF_Shirt_Button_nor.png"
    },
    "M_City_GraniteShowCoat": {
-    "base": "RiderF_Neutral_Coat_col.jpg",
+    "base": "RiderF_City_GraniteShowCoat_col.jpg",
     "smoothness": 0.22,
     "color": [
-     0.7857,
-     0.8,
-     0.8286,
+     1,
+     1,
+     1,
      1
     ],
     "normal": "RiderF_Shirt_Button_nor.png"
@@ -2828,67 +2828,67 @@
     "normal": "RiderM_Neutral_Boots_nor.png"
    },
    "M_City_BurgundyShowCoat": {
-    "base": "RiderM_Neutral_Coat_col.jpg",
+    "base": "RiderM_City_BurgundyShowCoat_col.jpg",
     "smoothness": 0.22,
     "color": [
-     0.4286,
-     0.1,
-     0.1571,
+     1,
+     1,
+     1,
      1
     ],
     "normal": "RiderM_Shirt_Button_nor.png"
    },
    "M_City_CharcoalShowCoat": {
-    "base": "RiderM_Neutral_Coat_col.jpg",
+    "base": "RiderM_City_CharcoalShowCoat_col.jpg",
     "smoothness": 0.22,
     "color": [
-     0.2571,
-     0.2714,
-     0.3,
+     1,
+     1,
+     1,
      1
     ],
     "normal": "RiderM_Shirt_Button_nor.png"
    },
    "M_City_RoyalShowCoat": {
-    "base": "RiderM_Neutral_Coat_col.jpg",
+    "base": "RiderM_City_RoyalShowCoat_col.jpg",
     "smoothness": 0.22,
     "color": [
-     0.1429,
-     0.2857,
-     0.7143,
+     1,
+     1,
+     1,
      1
     ],
     "normal": "RiderM_Shirt_Button_nor.png"
    },
    "M_City_PlumShowCoat": {
-    "base": "RiderM_Neutral_Coat_col.jpg",
+    "base": "RiderM_City_PlumShowCoat_col.jpg",
     "smoothness": 0.22,
     "color": [
-     0.4286,
-     0.1714,
-     0.4286,
+     1,
+     1,
+     1,
      1
     ],
     "normal": "RiderM_Shirt_Button_nor.png"
    },
    "M_City_BrownShowCoat": {
-    "base": "RiderM_Neutral_Coat_col.jpg",
+    "base": "RiderM_City_BrownShowCoat_col.jpg",
     "smoothness": 0.22,
     "color": [
-     0.5143,
-     0.3857,
-     0.2571,
+     1,
+     1,
+     1,
      1
     ],
     "normal": "RiderM_Shirt_Button_nor.png"
    },
    "M_City_GraniteShowCoat": {
-    "base": "RiderM_Neutral_Coat_col.jpg",
+    "base": "RiderM_City_GraniteShowCoat_col.jpg",
     "smoothness": 0.22,
     "color": [
-     0.7857,
-     0.8,
-     0.8286,
+     1,
+     1,
+     1,
      1
     ],
     "normal": "RiderM_Shirt_Button_nor.png"

@@ -65,6 +65,9 @@ No attribution is required. It is recorded here for provenance.
 | potted_plant_04 | opening apartment furniture | [polyhaven.com/a/potted_plant_04](https://polyhaven.com/a/potted_plant_04) |
 | hanging_picture_frame_01 | opening apartment furniture | [polyhaven.com/a/hanging_picture_frame_01](https://polyhaven.com/a/hanging_picture_frame_01) |
 | standing_picture_frame_01 | opening apartment furniture | [polyhaven.com/a/standing_picture_frame_01](https://polyhaven.com/a/standing_picture_frame_01) |
+| wooden_display_shelves_01 | opening apartment furniture | [polyhaven.com/a/wooden_display_shelves_01](https://polyhaven.com/a/wooden_display_shelves_01) |
+| modern_arm_chair_01 | opening apartment furniture | [polyhaven.com/a/modern_arm_chair_01](https://polyhaven.com/a/modern_arm_chair_01) |
+| horse_statue_01 | opening apartment decor | [polyhaven.com/a/horse_statue_01](https://polyhaven.com/a/horse_statue_01) |
 | cardboard_box_01 | opening apartment furniture | [polyhaven.com/a/cardboard_box_01](https://polyhaven.com/a/cardboard_box_01) |
 | herringbone_parquet | opening apartment floor | [polyhaven.com/a/herringbone_parquet](https://polyhaven.com/a/herringbone_parquet) |
 | red_brick_03 | opening apartment brick wall | [polyhaven.com/a/red_brick_03](https://polyhaven.com/a/red_brick_03) |
