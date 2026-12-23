@@ -89,6 +89,14 @@ namespace Ranch
         float safeAt;
         GUIStyle hintStyle, buttonStyle;
 
+        /// <summary>Last good ground after a jump elsewhere (a cave passage, map travel), so the safety net
+        /// doesn't send the player back from a place far below where they were (Mossy Cave to the sea city).</summary>
+        public void SetSafeSpot(Vector3 spot)
+        {
+            safeSpot = spot + Vector3.up * 0.2f;
+            safeAt = Time.time + 3f;
+        }
+
         void Start()
         {
             body = GetComponent<CharacterController>();
@@ -173,9 +181,16 @@ namespace Ranch
             float raw = Mathf.Clamp01(Mathf.Abs(move.y));
             float push = Mathf.Clamp01((raw - dead) / (1f - dead));
             if (push > 0.05f || Mathf.Abs(turn) > 0.05f) hasMoved = true;
-            yaw += turn * Mathf.Abs(turn) * turnDegreesPerSecond * dt;
+            // Close quarters (the house rooms, stalls, aisles): slower turns and walking, a slimmer body that slips
+            // through doorways, and a wider view (B562, B563: "moving around in there is difficult").
+            float tight = Mathf.Max(RanchHouse.CameraInside ? 1f : 0f,
+                                    view != null ? CameraView.ViewComfort.Closeness(view.position, transform) : 0f);
+            float wantRadius = Mathf.Lerp(0.3f, 0.2f, tight);
+            if (Mathf.Abs(body.radius - wantRadius) > 0.01f) body.radius = wantRadius;
+            yaw += turn * Mathf.Abs(turn) * Mathf.Lerp(turnDegreesPerSecond, 90f, tight) * dt;
             ApplyLook();
             float speed = push < 0.6f ? walkSpeed * (push / 0.6f) : Mathf.Lerp(walkSpeed, runSpeed, (push - 0.6f) / 0.4f);
+            speed = Mathf.Lerp(speed, Mathf.Min(speed, 2.4f), tight);
             if (move.y < 0f) speed *= 0.6f;                                  // backing up is slower
             if (Time.time < RanchWallet.BoostUntil) speed *= 1.2f;           // trail snack
             // Water: wading slows you; past swimming depth you float at the surface and swim.
@@ -259,7 +274,7 @@ namespace Ranch
             if (view != null && hasMoved)
             {
                 if (viewCam == null) viewCam = view.GetComponent<Camera>();
-                CameraView.ViewComfort.Apply(viewCam, CameraView.ViewComfort.Closeness(view.position, transform) * 16f, dt);
+                CameraView.ViewComfort.Apply(viewCam, Mathf.Max(RanchHouse.CameraInside ? 1f : 0f, CameraView.ViewComfort.Closeness(view.position, transform)) * 16f, dt);
             }
             if (hasMoved) hintAlpha = Mathf.MoveTowards(hintAlpha, 0f, Time.deltaTime * 0.8f);
         }

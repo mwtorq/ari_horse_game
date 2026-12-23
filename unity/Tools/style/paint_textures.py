@@ -31,10 +31,10 @@ SIZE = 1024
 # Grass ground is also made lighter and greener: bare ground past the reach of the grass blades (far hills) was a
 # dull dark olive next to the bright blades near the camera.
 # Lifted (second pass): bare ground past the reach of the drawn blades was much darker than the blades.
-GRASS_TONE = (1.20, 1.27, 0.94)
+GRASS_TONE = (1.04, 1.29, 1.20)
 # Paths and sand are made lighter and warmer: a clean sandy track instead of dark brown dirt.
 PATH_TONE = (1.20, 1.08, 0.98)
-SAND_TONE = (1.04, 1.00, 0.90)
+SAND_TONE = (0.97, 0.90, 0.76)
 # Rock leans a warm lilac, like the painted cliffs of the reference games, instead of gray-olive.
 ROCK_TONE = (1.10, 0.98, 1.10)
 
@@ -176,8 +176,10 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
     name = os.path.basename(path)
     ground = name.startswith(("terrain_", "world_"))
     # Ground is painted in broad dabs; walls, roofs and planks in finer ones so boards and bricks stay readable.
-    rgb = painted(painted(rgb, 14 if ground or "bark" in name else 8, 0.0), 5 if ground else 3, 0.0)
-    rgb = Image.blend(rgb, load(path)[0], 0.16 if ground else 0.22)
+    masonry = any(k in name for k in ("brick", "cobble", "stone"))
+    # bricks, cobbles and stone in bigger, flatter dabs, so each brick and stone reads as one painted shape
+    rgb = painted(painted(rgb, 14 if ground or "bark" in name else 11 if masonry else 8, 0.0), 5 if ground or masonry else 3, 0.0)
+    rgb = Image.blend(rgb, load(path)[0], 0.16 if ground else 0.12 if masonry else 0.22)
     if "worn" in name or "rust" in name or "bark" in name:
         # Weathered surfaces: take out most of the big dark stains, so the wall reads as painted boards with a
         # little wear instead of a grimy photo.
@@ -191,7 +193,49 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
         else:
             # and pull the peeled patches halfway back to the paint color: wear stays readable, grime goes
             paint = np.median(w.reshape(-1, 3), axis=0)
-            w = paint + (w - paint) * 0.5
+            w = paint + (w - paint) * (0.32 if "barn_red" in name else 0.28 if any(k in name for k in ("siding", "fence", "trim", "shutter")) else 0.5)
+        rgb = Image.fromarray(np.clip(w, 0, 255).astype(np.uint8), "RGB")
+    if "bark" in name:
+        # Bark drawn from scratch, as the reference games draw trunks: a smooth warm brown with long, crisp
+        # upright strokes in a darker and a lighter brown. Tiles in both directions.
+        import random
+        rnd = random.Random(7)
+        n = rgb.size[0]
+        im3 = Image.new("RGB", (n * 3, n * 3), (112, 80, 54))
+        from PIL import ImageDraw
+        dr = ImageDraw.Draw(im3)
+        for _ in range(150):
+            x, y = rnd.uniform(0, n), rnd.uniform(0, n)
+            ln, wd = n * rnd.uniform(0.10, 0.34), n * rnd.uniform(0.006, 0.016)
+            col = rnd.choice([(84, 58, 40), (92, 64, 44), (134, 100, 68), (126, 92, 62)])
+            lean = n * rnd.uniform(-0.012, 0.012)
+            for ox in (0, n, 2 * n):
+                for oy in (0, n, 2 * n):
+                    dr.polygon([(x + ox - wd, y + oy), (x + ox + wd, y + oy), (x + ox + lean + wd * 0.3, y + oy + ln),
+                                (x + ox + lean - wd * 0.3, y + oy + ln)], fill=col)
+        rgb = im3.resize((n * 3 // 1, n * 3 // 1)).crop((n, n, 2 * n, 2 * n))
+    if "slate_worn" in name:
+        # the old roof: moss and dark stains out, an even warm gray, each slate still readable
+        w = np.asarray(rgb, np.float32)
+        g = w @ np.array([0.299, 0.587, 0.114], np.float32)
+        w = g[..., None] + (w - g[..., None]) * 0.25
+        w = w * np.array([1.06, 1.0, 0.96], np.float32)
+        rgb = Image.fromarray(np.clip(w, 0, 255).astype(np.uint8), "RGB")
+    if "rock" in name:
+        # Rocks as the reference games paint them: a few broad flat planes in soft pink-lilac stone colors with
+        # crisp borders, light planes and shade planes, and only a hint of the photo's cracks.
+        g = np.asarray(rgb.convert("L").convert("RGB"), np.float32)[..., 0]
+        broad = np.asarray(wrapped(rgb.convert("L").convert("RGB"), 96, lambda im: im.filter(ImageFilter.GaussianBlur(26))), np.float32)[..., 0]
+        mid = np.asarray(wrapped(rgb.convert("L").convert("RGB"), 32, lambda im: im.filter(ImageFilter.GaussianBlur(7))), np.float32)[..., 0]
+        v = (broad - broad.mean()) / (broad.std() + 1e-3) * 0.8 + (mid - mid.mean()) / (mid.std() + 1e-3) * 0.2
+        lo, hi = np.percentile(v, 4), np.percentile(v, 96)
+        v = np.clip((v - lo) / (hi - lo + 1e-4), 0, 0.999)
+        tones = np.array([(132, 112, 118), (160, 138, 142), (186, 166, 164), (206, 190, 184)], np.float32)
+        flat = tones[(v * 4).astype(int)]
+        smooth = tones[0] + (tones[3] - tones[0]) * v[..., None]
+        w = flat * 0.7 + smooth * 0.3
+        crack = (g - mid) / 255.0
+        w = w * (1.0 + np.clip(crack, -0.3, 0.2)[..., None] * 0.6)
         rgb = Image.fromarray(np.clip(w, 0, 255).astype(np.uint8), "RGB")
     out = wrapped(rgb, 16, clean)
     a = np.asarray(out, np.float32) / 255.0
@@ -202,6 +246,14 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
     target = np.clip(mean_before * np.array(tone, np.float32), 0, 1)
     if "bark" in name:
         target = np.array([100, 76, 56], np.float32) / 255.0      # trunks a warm mid brown, not gray-olive
+    if "slate_worn" in name:
+        target = np.array([132, 124, 118], np.float32) / 255.0    # a lighter warm gray roof
+    if "barn_red" in name:
+        target = np.array([138, 50, 42], np.float32) / 255.0      # a clean, bright barn red, as the drawn games paint barns
+    if "cobble" in name:
+        target = target * 0.88                                     # the square's cobbles a little less glaring
+    if "rock" in name:
+        target = np.array([168, 148, 150], np.float32) / 255.0    # soft pink-beige stone
     return finish(a, target, alpha, os.path.join(out_dir, name))
 
 

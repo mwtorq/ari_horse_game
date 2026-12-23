@@ -43,7 +43,7 @@ for tri in me.loop_triangles:
 rng = np.random.default_rng(3)
 p = pos[have]
 cell = np.floor(p / SPACING).astype(int)
-best1 = np.full(len(p), 9.0); best2 = np.full(len(p), 9.0)
+best1 = np.full(len(p), 9.0); best2 = np.full(len(p), 9.0); rad = np.full(len(p), 0.45)
 for dx in (-1, 0, 1):
     for dy in (-1, 0, 1):
         for dz in (-1, 0, 1):
@@ -51,17 +51,21 @@ for dx in (-1, 0, 1):
             h = (cc[:, 0] * 73856093 ^ cc[:, 1] * 19349663 ^ cc[:, 2] * 83492791) & 0xffffff
             jit = np.stack([(h % 1000) / 1000, ((h // 1000) % 1000) / 1000, ((h // 7) % 1000) / 1000], 1)
             d = np.linalg.norm(p - (cc + 0.15 + 0.7 * jit) * SPACING, axis=1)
-            best2 = np.where(d < best1, best1, np.minimum(best2, d)); best1 = np.minimum(best1, d)
-# Soft light rounds (F1 distance) with a wide, blurred darker gray between them.
+            best2 = np.where(d < best1, best1, np.minimum(best2, d))
+            rad = np.where(d < best1, 0.44 + 0.16 * (((h // 13) % 1000) / 1000), rad)
+            best1 = np.minimum(best1, d)
+# Light rounds of varied size (F1 distance against a per-cell radius) inside a soft darker ring, on a
+# darker gray net between them; finer and fainter toward the shoulders' front and the hindquarters' top.
 r = best1 / SPACING
-spot = np.clip((0.52 - r) / 0.16, 0, 1)
+spot = np.clip((rad - r) / 0.22, 0, 1)
 spot = spot * spot * (3 - 2 * spot)
+ring = np.exp(-((r - rad - 0.06) / 0.07) ** 2)
 shade = np.ones((S, S))
 k = bw[have]
 low = np.clip((p[:, 2] - 0.15) / 0.45, 0, 1)            # legs below the knee darken
-shade_v = ((0.56 + 0.44 * spot) * k + 0.75 * (1 - k)) * (0.62 + 0.38 * np.maximum(low, k))
+shade_v = ((0.66 + 0.36 * spot - 0.06 * ring) * k + 0.82 * (1 - k)) * (0.62 + 0.38 * np.maximum(low, k))
 shade[have] = shade_v
-sh = Image.fromarray((np.clip(shade, 0, 1.2) / 1.2 * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3))
+sh = Image.fromarray((np.clip(shade, 0, 1.2) / 1.2 * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(4))
 im = Image.open(SRC).convert("RGB")
 if im.size != (S, S): im = im.resize((S, S), Image.LANCZOS)
 out = np.asarray(im, float) * (np.asarray(sh, float)[..., None] / 255 * 1.2)

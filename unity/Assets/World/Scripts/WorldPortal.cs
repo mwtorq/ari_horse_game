@@ -26,11 +26,19 @@ namespace World
             if (body == null) body = other.GetComponentInParent<CharacterController>();
             if (body == null) return;
             lastUse = Time.time;
+            Ranch.RanchMemory.EnsureLand(target.x, target.z);    // far land is loaded only near the player
             bool was = body.enabled;
             body.enabled = false;                                 // a CharacterController ignores position changes while on
             body.transform.SetPositionAndRotation(target, Quaternion.Euler(0f, targetYaw, 0f));
             body.enabled = was;
             Physics.SyncTransforms();
+            // The safety net puts anyone more than 40 m below their last good ground back on it, and the sea city
+            // lies 80 m below Mossy Cave: that sent the player straight back out (user, Dec 23). Reset it here.
+            var player = body.GetComponent<Ranch.RanchPlayer>();
+            if (player == null) player = FindFirstObjectByType<Ranch.RanchPlayer>();
+            if (player != null) player.SetSafeSpot(target);
+            var horse = body.GetComponent<Ranch.RanchHorse>();
+            if (horse != null) horse.SetSafeSpot(target);
         }
     }
 }

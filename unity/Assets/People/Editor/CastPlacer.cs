@@ -19,7 +19,7 @@ namespace People.EditorTools
 
         const string WorldFile = "Assets/World/Data/world.json";
 
-        [Serializable] public class Spot { public string prefab, place; public float dx, dz, yaw, wander, dy; [NonSerialized] public float x, z; }
+        [Serializable] public class Spot { public string prefab, place; public float dx, dz, yaw, wander, dy, lane; [NonSerialized] public float x, z; }
         [Serializable] class SpotFile { public Spot[] spots; }
 
         /// <summary>All spots, including the ranch ones (x/z unused for those), for callers that place people themselves.</summary>
@@ -70,7 +70,7 @@ namespace People.EditorTools
                 cap.height = 1.76f;
                 cap.radius = 0.26f;
                 var w = go.GetComponent<PersonWander>();
-                if (w != null) w.radius = s.wander;
+                if (w != null) { w.radius = s.wander; w.lane = s.lane; }
                 var mw = go.GetComponent<MerWander>();
                 if (mw != null)
                 {

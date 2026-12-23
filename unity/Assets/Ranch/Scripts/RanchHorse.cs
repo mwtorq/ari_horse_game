@@ -744,6 +744,14 @@ namespace Ranch
             Speed = 0f;
             sea = 0f;
             Swimming = false;
+            SetSafeSpot(spot);
+        }
+
+        /// <summary>Last good ground after a jump elsewhere (cave passage, map travel): the safety net measures from it.</summary>
+        public void SetSafeSpot(Vector3 spot)
+        {
+            safeSpot = spot + Vector3.up * 0.2f;
+            safeAt = Time.time + 3f;
         }
 
         void KeepOnRanch(float dt)
@@ -762,7 +770,7 @@ namespace Ranch
                 heading += side * 120f * dt;
             }
             // Safety net: anything that ever drops below the land goes back to where it lives.
-            if (transform.position.y < home.y - 40f || float.IsNaN(transform.position.y))
+            if (transform.position.y < Mathf.Min(home.y, safeSpot.y) - 40f || float.IsNaN(transform.position.y))
             {
                 body.enabled = false;
                 transform.position = safeSpot;

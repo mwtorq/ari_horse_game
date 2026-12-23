@@ -50,6 +50,8 @@ namespace Style.EditorTools
                 ("forest", new Vector2(150f, 1150f), new Vector2(-420f, 1450f), 1.7f),
                 ("beach", new Vector2(-494f, -474f), new Vector2(-519f, -392f), 1.8f),
                 ("show", new Vector2(584f, 34f), new Vector2(700f, 37f), 1.9f),
+                ("city", new Vector2(2700f, 2640f), new Vector2(2850f, 2750f), 2.2f),
+                ("pines", new Vector2(1630f, 1300f), new Vector2(1687.7f, 1346.4f), 1.9f),
             };
 
             var grower = UnityEngine.Object.FindFirstObjectByType<World.WorldGrass>();
@@ -98,9 +100,67 @@ namespace Style.EditorTools
             finally
             {
                 StyleLook.Restore();
+            }
+            try { Evening(cam, main, dir, render); }
+            catch (Exception e) { Debug.LogWarning("[Style] evening shots failed: " + e); }
+            finally
+            {
+                StyleLook.Restore();
                 UnityEngine.Object.DestroyImmediate(go);
             }
             Debug.Log("[Style] before and after stills -> " + dir);
+        }
+
+        /// <summary>Sunset and night stills of the yard and the lane (style-<view>-sunset/night-before/after.png): the
+        /// day clock is set to the hour and its lighting applied once, as in the game, then everything is put back.</summary>
+        static void Evening(Camera cam, Camera main, string dir, Action<Camera, string> render)
+        {
+            var clock = UnityEngine.Object.FindFirstObjectByType<Ranch.RanchClock>();
+            if (clock == null) { Debug.LogWarning("[Style] no day clock for the evening stills"); return; }
+            var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+            var start = typeof(Ranch.RanchClock).GetMethod("Start", flags);
+            var apply = typeof(Ranch.RanchClock).GetMethod("Apply", flags);
+            if (start == null || apply == null) { Debug.LogWarning("[Style] day clock has no Start/Apply"); return; }
+
+            var sun = clock.GetComponent<Light>();
+            if (sun == null) { Debug.LogWarning("[Style] day clock has no light"); return; }
+            // Awake does not run in the editor: hand the clock its light the way Awake would
+            typeof(Ranch.RanchClock).GetField("sun", flags)?.SetValue(clock, sun);
+            var keep = (rot: clock.transform.rotation, color: sun.color, power: sun.intensity, shadow: sun.shadowStrength,
+                sky: RenderSettings.skybox, a1: RenderSettings.ambientSkyColor, a2: RenderSettings.ambientEquatorColor,
+                a3: RenderSettings.ambientGroundColor, fog: RenderSettings.fogColor, refl: RenderSettings.reflectionIntensity,
+                hour: clock.hour, day: clock.day);
+            try
+            {
+                clock.day = 1;                                  // spring: sunset at 8 PM
+                start.Invoke(clock, null);                      // reads the scene's daylight as the base, as in the game
+                foreach (var (name, hour) in new[] { ("sunset", 19.7f), ("night", 22.5f) })
+                {
+                    clock.hour = hour;
+                    apply.Invoke(clock, null);
+                    for (int pass = 0; pass < 2; pass++)
+                    {
+                        string tag = pass == 0 ? "before" : "after";
+                        if (pass == 1) StyleLook.Apply();
+                        cam.transform.SetPositionAndRotation(main.transform.position, main.transform.rotation);
+                        render(cam, Path.Combine(dir, $"style-yard-{name}-{tag}.png"));
+                        var p = new Vector3(6f, GroundAt(6f, 17f) + 1.9f, 17f);
+                        var q = new Vector3(120f, GroundAt(120f, 22f) + 1.2f, 22f);
+                        cam.transform.SetPositionAndRotation(p, Quaternion.LookRotation(q - p));
+                        render(cam, Path.Combine(dir, $"style-lane-{name}-{tag}.png"));
+                        StyleLook.Restore();
+                    }
+                }
+            }
+            finally
+            {
+                clock.transform.rotation = keep.rot;
+                sun.color = keep.color; sun.intensity = keep.power; sun.shadowStrength = keep.shadow;
+                RenderSettings.skybox = keep.sky;
+                RenderSettings.ambientSkyColor = keep.a1; RenderSettings.ambientEquatorColor = keep.a2; RenderSettings.ambientGroundColor = keep.a3;
+                RenderSettings.fogColor = keep.fog; RenderSettings.reflectionIntensity = keep.refl;
+                clock.hour = keep.hour; clock.day = keep.day;
+            }
         }
 
         static float GroundAt(float x, float z)
