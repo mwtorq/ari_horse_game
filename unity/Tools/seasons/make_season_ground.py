@@ -76,7 +76,12 @@ for s, (tgt, k, b) in TUFT.items():
         t[..., 3] *= np.clip((v - 0.42) / 0.08, 0, 1)
         edge = 0.72 + 0.06 * np.sin(np.arange(W) / W * 2 * np.pi * 36)[None, :] + 0.04 * np.sin(np.arange(W) / W * 2 * np.pi * 91)[None, :]
         w = np.clip((v - edge) / 0.06, 0, 1)[..., None]            # snow sits most of the way up each clump
+        # Snow clings to the stalks (65% at most), not a solid white wall, so tufts on a dirt path's edge read
+        # as snowy grass rather than a white strip.
+        w = w * 0.65
         t[..., :3] = t[..., :3] * (1 - w) + SNOW * w
+        clear = t[..., 3] < 0.5
+        t[clear, :3] = t[~clear, :3].mean(0)
     Image.fromarray((t * 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, f'ground_tuft_{s}_atlas.png'), optimize=True)
 
 # Winter leaves (B436): the world's autumn leaf atlas, thinned (more than half the leaves gone), dead brown, with
@@ -90,5 +95,9 @@ gone = tiling_noise(n, 48, 11) > 0.47
 dust = np.clip((tiling_noise(n, 70, 23) * 0.6 + lum[..., 0] * 0.55 - 0.64) / 0.08, 0, 1)[..., None]
 a[..., :3] = brown * (1 - dust) + SNOW * dust
 a[..., 3] = np.where(gone, 0, a[..., 3])
+# Clear pixels take the leaves' mean brown: far trees are drawn from small mips, where clear pixels' color
+# blends in (the source's clear pixels are pale, which made far trees look white, like blossom).
+solid = a[..., 3] > 0.5
+a[~solid, :3] = brown[solid].mean(0)
 Image.fromarray((a * 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, 'leaf_winter_atlas.png'))
 print('RESULT', len(os.listdir(OUT)))
