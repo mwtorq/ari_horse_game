@@ -1723,18 +1723,42 @@ def extras(g, theme, hw, hd, fl, WT):
     # a wall calendar on the back wall beside the trade board (not where the back-room door is)
     g.panel("signs", _sign_sub("calendar"), -1.35 if LAYOUT.get("back") != "split" else -1.75, hd - WT - 0.01, fl + 2.44,
             0.42, 0.28, -math.pi / 2, frame=None, depth=0.008)
-    # a broom leaning by the door, a stool and a waste bucket behind the counter
+    # the small things a working shop collects, picked per shop so no two look alike (B511 clutter variety)
+    r = g.rnd
     bx, by = 1.12, -hd + WT + 0.1
-    g.tube([Vector((bx, by + 0.22, fl + 0.06)), Vector((bx, by, fl + 1.42))], 0.014, "rack_wood")
-    g.box((bx, by + 0.23, fl + 0.07), (0.3, 0.07, 0.14), 0.0, "hay")
+    door = r.randrange(3)
+    if door != 1:                                                              # a broom leaning by the door
+        g.tube([Vector((bx, by + 0.22, fl + 0.06)), Vector((bx, by, fl + 1.42))], 0.014, "rack_wood")
+        g.box((bx, by + 0.23, fl + 0.07), (0.3, 0.07, 0.14), 0.0, "hay")
+    if door == 1:                                                              # a potted plant instead
+        g.put("plant", bx + 0.05, by + 0.2, fl, r.uniform(0, 3.0), s=0.9)
+    elif door == 2:                                                            # and a pair of rubber boots left by it
+        g.put("boots_rubber", bx + 0.32, by + 0.12, fl, 0.3, s=0.9)
     ret = LAYOUT.get("ret", 0)
+    cy_ = 2.3 + bk()
     sx_ = cx0 + 0.45 if ret > 0 else cx1 - 0.55
-    sy_ = 2.3 + bk() + 0.85
-    g.lathe((sx_, sy_, fl + 0.6), [(0.0, 0.0), (0.16, 0.0), (0.16, 0.035), (0.0, 0.035)], "rack_wood", sides=12)
-    for a_ in (0.5, 2.6, 4.7):
-        g.tube([Vector((sx_ + 0.1 * math.cos(a_), sy_ + 0.1 * math.sin(a_), fl + 0.6)),
-                Vector((sx_ + 0.17 * math.cos(a_), sy_ + 0.17 * math.sin(a_), fl))], 0.014, "rack_wood")
-    g.put("bucket", cx0 + 0.3 if ret <= 0 else cx1 - 0.3, 2.3 + bk() + 0.62, fl, 0.4, s=0.8)
+    behind = r.randrange(3)
+    if behind != 2:                                                            # a stool behind the counter
+        sy_ = cy_ + 0.85
+        g.lathe((sx_, sy_, fl + 0.6), [(0.0, 0.0), (0.16, 0.0), (0.16, 0.035), (0.0, 0.035)], "rack_wood", sides=12)
+        for a_ in (0.5, 2.6, 4.7):
+            g.tube([Vector((sx_ + 0.1 * math.cos(a_), sy_ + 0.1 * math.sin(a_), fl + 0.6)),
+                    Vector((sx_ + 0.17 * math.cos(a_), sy_ + 0.17 * math.sin(a_), fl))], 0.014, "rack_wood")
+    else:                                                                      # or a crate to sit on
+        g.put("crate", sx_, cy_ + 0.85, fl, r.uniform(-0.3, 0.3), s=0.75)
+    g.put(("bucket", "basket", "bucket")[behind], cx0 + 0.3 if ret <= 0 else cx1 - 0.3, cy_ + 0.62, fl, 0.4, s=0.8)
+    # stock still in its crates at the end of the counter, where there is floor to spare
+    nook = LAYOUT.get("nook", 0)
+    for side_, edge in ((1, cx1), (-1, cx0)):
+        if hw - abs(edge) > 1.95 and nook != side_ and ret != side_ and r.random() < 0.7:
+            kx = edge + side_ * 0.48
+            dm = g.dim("crate")
+            g.put("crate", kx, cy_ - 0.05, fl, r.uniform(-0.2, 0.2))
+            if r.random() < 0.6:
+                g.put("crate", kx + r.uniform(-0.05, 0.05), cy_ - 0.05, fl + dm.z, r.uniform(0.3, 0.9), s=0.8)
+            else:
+                g.put("basket", kx, cy_ - 0.05, fl + dm.z, r.uniform(0, 3.0), s=0.8)
+            break
     window_displays(g, theme, hw, hd, fl, WT)
     # the porch: deck top 0.09 below the floor's 0.18; clear of the 1.5 m doorway
     py, pz = -hd - 0.62, fl - 0.09

@@ -21,6 +21,7 @@ while the style is on. Sources are the project's own textures (licenses as liste
 
 Run from unity/:  python3 -I Tools/style/paint_textures.py Assets Assets/Style/Resources/Style/Tex
 """
+import math
 import os
 import sys
 import numpy as np
@@ -276,6 +277,32 @@ SEASON_GROUND = {
 SEASON_SHINE = 13          # the same low alpha as the summer ground
 
 
+def litter(im, stem):
+    """Fallen leaves drawn on the fall and winter ground: rust, orange and gold in fall (thick under the forest),
+    a few dry brown ones in winter. Each leaf is drawn on every wrapped copy, so the tile still repeats cleanly."""
+    import random
+    from PIL import ImageDraw
+    fall = stem.endswith("_fall")
+    count = (520 if "forest" in stem else 240) if fall else (220 if "forest" in stem else 70)
+    tones = [(170, 72, 26), (204, 112, 30), (222, 162, 46), (236, 198, 86), (132, 52, 24)] if fall else \
+            [(128, 92, 58), (150, 112, 70), (108, 76, 50)]
+    rng = random.Random(sum(map(ord, stem)))
+    w, h = im.size
+    d = ImageDraw.Draw(im)
+    for _ in range(count):
+        x, y = rng.uniform(0, w), rng.uniform(0, h)
+        ln, wd, ang = rng.uniform(9, 17), rng.uniform(4.5, 8), rng.uniform(0, math.pi)
+        col = rng.choice(tones)
+        ca, sa = math.cos(ang), math.sin(ang)
+        pts = [(ln, 0), (ln * 0.3, wd), (-ln * 0.7, wd * 0.6), (-ln, 0), (-ln * 0.7, -wd * 0.6), (ln * 0.3, -wd)]
+        for ox in (-w, 0, w):
+            for oy in (-h, 0, h):
+                if not (-20 < x + ox < w + 20 and -20 < y + oy < h + 20):
+                    continue
+                d.polygon([(x + ox + px * ca - py * sa, y + oy + px * sa + py * ca) for px, py in pts], fill=col)
+    return im
+
+
 def season_ground(assets, out_dir):
     made = []
     for stem, tone in SEASON_GROUND.items():
@@ -290,6 +317,7 @@ def season_ground(assets, out_dir):
         a = np.asarray(wrapped(rgb, 48, lambda im: painted(im, 14, 0.30)), np.float32)
         mean = a.reshape(-1, 3).mean(0)
         a = np.clip(mean + (a - mean) * 0.7 + (np.array(tone, np.float32) - mean), 0, 255).astype(np.uint8)
+        a = np.asarray(litter(Image.fromarray(a, "RGB"), stem), np.uint8)
         out = np.dstack([a, np.full(a.shape[:2], SEASON_SHINE, np.uint8)])
         dst = os.path.join(out_dir, stem + ".png")
         Image.fromarray(out, "RGBA").save(dst)
