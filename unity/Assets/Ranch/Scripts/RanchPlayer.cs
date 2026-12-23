@@ -380,6 +380,28 @@ namespace Ranch
 
         /// <summary>The stall a horse of yours would be sent to: its own, or else the nearest one no other horse has.
         /// Only offered near the barn (inside it when asked so), and not while the horse already stands in it.</summary>
+        /// <summary>A bonded wild horse leaves its herd and goes to the first free stall in the home barn.</summary>
+        void SendHome(RanchHorse h)
+        {
+            string who = h.Needs != null ? h.Needs.displayName : "The horse";
+            RanchStall free = null;
+            float nearest = float.MaxValue;
+            foreach (var st in RanchStall.All())
+            {
+                if (st == null) continue;
+                bool taken = false;
+                foreach (var other in FindObjectsByType<RanchHorse>(FindObjectsSortMode.None))
+                    if (other != null && other != h && other.StallNumber == st.number && (!other.wild || (other.Tamed && other.AtRanch))) taken = true;
+                float d = RanchBarn.Home != null ? (st.transform.position - RanchBarn.Home.transform.position).sqrMagnitude : 0f;
+                if (!taken && d < nearest) { nearest = d; free = st; }
+            }
+            if (free == null) { Say("Every stall in your barn is taken. Free one up first."); return; }
+            h.Tame();
+            h.PutInStall(free);
+            if (!h.AtRanch) h.TakeStall(free);
+            Say(who + " is in stall " + free.number + " at your barn now.");
+        }
+
         RanchStall StallFor(RanchHorse h, bool insideOnly)
         {
             var barn = RanchBarn.Home;
@@ -1105,6 +1127,9 @@ namespace Ranch
                             GUI.color = Color.white;
                             return;
                         }
+                        // Bonded: it can go straight home to a free stall (user, Dec 23: "once you bond with a wild
+                        // horse enough, you should be able to send to a stall"; B634).
+                        if (Ranch.RanchHud.Button(ActionRect(1), "Send to stall", buttonStyle)) { SendHome(nearHorse); GUI.color = Color.white; return; }
                     }
                     else
                     {
@@ -1161,6 +1186,9 @@ namespace Ranch
                     nearHorse.Lead(transform);
                     Say((nearHorse.Needs != null ? nearHorse.Needs.displayName : "The horse") + " follows you. Let go in a stall or out at grass.");
                 }
+                // A tamed wild horse not yet home: send it to a free stall from wherever it is (B634).
+                if (nearHorse.wild && nearHorse.Tamed && !nearHorse.AtRanch && leading == null &&
+                    Ranch.RanchHud.Button(ActionRect(1), "Send to stall", buttonStyle)) { SendHome(nearHorse); GUI.color = Color.white; return; }
                 // Near the barn, a horse of yours can be sent to its stall by itself (B411); the treat button gives way there.
                 var sendTo = nearHorse.Stabling ? null : StallFor(nearHorse, false);
                 // A horse of yours standing in a stall can be brought out onto the aisle (B454).
