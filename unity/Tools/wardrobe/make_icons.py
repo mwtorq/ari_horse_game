@@ -3,7 +3,7 @@ each piece's color. Drawn here, no outside art.
 
   python3 -I make_icons.py <unity/Assets>
 
-Writes Rider/Resources/Wardrobe/icon_{tee,shirt,sweater,coat,pants,boots}.png (256 px, RGBA).
+Writes Rider/Resources/Wardrobe/icon_{tee,shirt,sweater,coat,pants,boots,helmet,western,nohat}.png (256 px, RGBA).
 """
 import os, sys
 from PIL import Image, ImageDraw, ImageFilter
@@ -88,10 +88,47 @@ def boots(name):
     finish(m, sh, name)
 
 
+def helmet(name):
+    m, sh = canvas(); d, ds = ImageDraw.Draw(m), ImageDraw.Draw(sh)
+    d.chord([200, 190, 824, 830], 180, 360, fill=255)                 # the dome
+    d.rectangle([200, 500, 824, 560], fill=255)
+    d.polygon([(560, 520), (900, 560), (880, 600), (560, 590)], fill=255)   # the peak, to the right
+    ds.polygon([(560, 520), (900, 560), (880, 600), (560, 590)], fill=60)
+    ds.rectangle([200, 540, 824, 560], fill=70)                      # rim
+    ds.arc([260, 250, 764, 770], 200, 300, fill=235, width=22)        # a soft highlight
+    ds.line([(240, 560), (330, 760), (420, 800)], fill=40, width=14)  # harness
+    d.line([(240, 560), (330, 760), (420, 800)], fill=255, width=14)
+    finish(m, sh, name)
+
+
+def western(name):
+    m, sh = canvas(); d, ds = ImageDraw.Draw(m), ImageDraw.Draw(sh)
+    d.ellipse([90, 520, 934, 700], fill=255)                          # brim
+    d.polygon([(310, 610), (340, 300), (430, 250), (512, 290), (594, 250), (684, 300), (714, 610)], fill=255)   # crown, creased
+    ds.ellipse([90, 520, 934, 700], fill=215)
+    ds.polygon([(310, 610), (340, 300), (430, 250), (512, 290), (594, 250), (684, 300), (714, 610)], fill=245)
+    ds.rectangle([318, 520, 706, 585], fill=70)                       # band
+    ds.line([(512, 300), (512, 470)], fill=210, width=10)             # crease
+    for sx in (1, -1): ds.arc([512 + sx * 300 - 140, 470, 512 + sx * 300 + 140, 640], 0, 360, fill=200, width=6)
+    finish(m, sh, name)
+
+
+def nohat(name):
+    m, sh = canvas(); d, ds = ImageDraw.Draw(m), ImageDraw.Draw(sh)
+    d.ellipse([292, 200, 732, 700], fill=255)                         # a head, bare
+    d.rectangle([432, 650, 592, 860], fill=255)
+    d.line([(220, 860), (804, 160)], fill=255, width=60)              # struck through
+    ds.line([(220, 860), (804, 160)], fill=110, width=60)
+    finish(m, sh, name)
+
+
 top('tee', 430, 'crew')
 top('sweater', 760, 'crew', ribs=True)
 top('shirt', 760, 'shirt', placket=True)
 top('coat', 770, 'none', lapels=True, hem=860)
 pants('pants')
 boots('boots')
+helmet('helmet')
+western('western')
+nohat('nohat')
 print('RESULT icons', len(os.listdir(OUT)))
