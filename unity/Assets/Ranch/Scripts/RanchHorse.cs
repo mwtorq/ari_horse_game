@@ -606,6 +606,14 @@ namespace Ranch
             body.slopeLimit = Time.time < wetUntil ? 80f : 45f;
             if (!Jumping) want = Swimming ? Mathf.Min(want, RanchWater.SwimSpeed) : want * RanchWater.Slow(sea);
             if (paceOverride >= 0f && Ridden && !Jumping && !Swimming) want = paceOverride;
+            // Hills (B518, "did we fix the horse walking on/down hills/tundra?"): a horse slows on a steep grade, up or
+            // down, and picks its way down at no more than a canter. pitchTilt is the body's slope, negative uphill.
+            if (!Jumping && !Swimming && Mathf.Abs(pitchTilt) > 10f)
+            {
+                float grade = Mathf.Abs(pitchTilt);
+                want *= Mathf.Lerp(1f, pitchTilt > 0f ? 0.6f : 0.72f, Mathf.InverseLerp(10f, 26f, grade));
+                if (pitchTilt > 14f && gaitSpeeds.Length > 3) want = Mathf.Min(want, gaitSpeeds[3]);
+            }
             if (route != null && routePace >= 0f && !Jumping) want = Mathf.Min(want, routePace);      // the short walk through a stall turn
             float rate = want > Speed ? 2.6f : 4.2f;
             if (!Ridden && Time.time >= fleeUntil) rate = want > Speed ? 1.1f : 1.6f;          // a loose horse eases off and on
@@ -660,6 +668,9 @@ namespace Ranch
             }
             Vector3 before = transform.position;
             body.Move(fwd * step + Vector3.up * fallSpeed * dt);
+            // Over a crest or down a steep grade the controller can lose the ground for a few frames and drift down
+            // through the air (the floating look on tundra hills). Within 0.6 m, set the hooves straight back down.
+            if (!body.isGrounded && !Jumping && !Swimming && fallSpeed <= 0f && SnapToGround(0.6f)) fallSpeed = -2f;
             Vector3 moved = transform.position - before;
             moved.y = 0f;
             float real = moved.magnitude / dt;
@@ -818,6 +829,26 @@ namespace Ranch
             float each = neckBend / neck.Length;
             // From the withers outward, so each joint adds its share on top of the one before.
             for (int i = neck.Length - 1; i >= 0; i--) neck[i].Rotate(up, each, Space.World);
+        }
+
+        static readonly RaycastHit[] snapHits = new RaycastHit[8];
+
+        /// <summary>Moves the horse down onto the ground when it is no more than reach meters below the hooves.</summary>
+        bool SnapToGround(float reach)
+        {
+            Vector3 from = transform.position + Vector3.up * 0.4f;
+            int n = Physics.RaycastNonAlloc(from, Vector3.down, snapHits, reach + 0.4f, layerMask, QueryTriggerInteraction.Ignore);
+            float best = float.MaxValue;
+            for (int i = 0; i < n; i++)
+            {
+                if (snapHits[i].collider == null || snapHits[i].collider.transform.IsChildOf(transform)) continue;
+                if (snapHits[i].distance < best) best = snapHits[i].distance;
+            }
+            if (best == float.MaxValue) return false;
+            float drop = best - 0.4f;
+            if (drop < 0.02f || drop > reach) return false;
+            body.Move(Vector3.down * (drop + 0.01f));
+            return true;
         }
 
         void TiltToGround(float dt)
