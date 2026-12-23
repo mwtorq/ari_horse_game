@@ -902,6 +902,16 @@ for pz_ in (-50.6, 50.6):
         if k_:
             y0_ = ground(C[0] + px_, C[1] + pz_) - 0.05
             put("PowerLine", C[0] + px_, C[1] + pz_, r=0.0, col=0, y=y0_)      # spans west to the last pole
+# Road wear (B521): manhole covers on the center line, storm drains at the curbs, patched asphalt here and there.
+road_y = base_y + 0.05
+for mx_ in (-58.0, -33.0, 27.0, 52.0):
+    put("ManholeCover", C[0] + mx_, C[1] + 0.3, r=0.0, col=0, y=road_y + 0.005)
+for mz_ in (-50.0, 33.0, 55.0):
+    put("ManholeCover", C[0] - 0.2, C[1] + mz_, r=0.0, col=0, y=road_y + 0.005)
+for dx_, side in ((-41.0, 1), (-19.5 - 3.0, -1), (39.0, -1), (62.0, 1), (-63.0, -1)):
+    put("StormDrain", C[0] + dx_, C[1] + side * 3.2, r=0.0, col=0, y=road_y + 0.004)
+for px_, pz_, pr_ in ((-49.0, -1.2, 20.0), (34.0, 1.0, -70.0), (58.0, -0.6, 140.0), (0.8, -45.0, 80.0), (-0.5, 51.0, 10.0)):
+    put("AsphaltPatch", C[0] + px_, C[1] + pz_, r=pr_, col=0, y=road_y + 0.003)
 for lx, side in ((-29.8, 1), (20.2, 1), (-20.2, -1), (29.8, -1)):
     put("Barrel", C[0] + lx, C[1] + side * 6.6, r=float(rng_t.uniform(0, 360)), col=1, y=base_y)
 # Where the people stand (B158): each shopkeeper at their shop door, background people around the plaza.
@@ -1275,6 +1285,12 @@ for x_ in slots_[1::2]:
 for x_ in slots_[::2]:
     for side_ in (-1, 1):
         put("TrashCan", x_ + 7.6, zs_ + side_ * 7.8, r=0.0, col=1, y=my_)
+for k_, x_ in enumerate(slots_):
+    put("ManholeCover", x_ + 3.0, zs_ + (1.8 if k_ % 2 else -2.2), r=0.0, col=0, y=c_y + 0.105)
+    if k_ % 2 == 0:
+        put("StormDrain", x_ - 6.5, zs_ + (6.75 if k_ % 4 else -6.75), r=0.0, col=0, y=c_y + 0.104)
+    if k_ % 3 == 1:
+        put("AsphaltPatch", x_ - 2.0, zs_ + (3.2 if k_ % 2 else -3.4), r=float(30 * k_), col=0, y=c_y + 0.103)
 for sz_ in (-8.5, 8.5):
     put("Crosswalk", Ct[0] - 1.5 * CELL, zs_ + sz_, r=0.0, col=0, y=c_y + 0.11)   # across the side street
 # city buildings on the back halves of the street's blocks
