@@ -63,16 +63,24 @@ namespace Ranch
         /// first, the third 75%, and every one after that 70%. before = rounds already ridden that day.</summary>
         public static int RepeatPay(int coins, int before) => Mathf.RoundToInt(coins * (before <= 0 ? 1f : before == 1 ? 0.8f : before == 2 ? 0.75f : 0.7f));
 
+        /// <summary>Set by DressageShow for a freestyle test (the rider's own choice of movements): at the dressage
+        /// Grand Final that class pays 150 coins and 8 gems, 110 and 5, 75 and 2 (user, Dec 22, 2026; B476).</summary>
+        public static bool FreestyleClass;
+        static readonly int[] FreestyleCoins = { 150, 110, 75, 0 }, FreestyleGems = { 8, 5, 2, 0 };
+
+        /// <summary>True while a dressage championship or Grand Final is open for entries.</summary>
+        public static bool DressageOpen { get { var e = Current(); return e.venue == "dressage" && e.Open(Today, Hour); } }
+
         static int PrizeCoins(Event e, int place)
         {
-            if (e.final && e.venue == "dressage") return DressageFinalCoins[place];
+            if (e.final && e.venue == "dressage") return (FreestyleClass ? FreestyleCoins : DressageFinalCoins)[place];
             bool ring = e.venue == "jump" || e.venue == "dressage";
             return (ring ? RingCoins : TimedCoins)[place] * (e.final ? 3 : 2);
         }
 
         static int PrizeGems(Event e, int place)
         {
-            if (e.final && e.venue == "dressage") return DressageFinalGems[place];
+            if (e.final && e.venue == "dressage") return (FreestyleClass ? FreestyleGems : DressageFinalGems)[place];
             int[] gems = e.venue == "jump" || e.venue == "dressage" ? RingGems : e.venue == "barrel" ? BarrelGems : NoPrize;
             return gems[place] * (e.final ? 3 : 2);
         }
