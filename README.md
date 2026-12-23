@@ -125,7 +125,7 @@ Along the long roads lie five small towns (Pine Hollow, Copper Creek, Maple Ridg
 | Danny, Joe, Addie, Caroline | Town, by Mark's | Stablehands for hire: feeding and water, grooming, racing (speed) training, barrel and obedience training |
 | June | Training farm, north-east of town | Trainer: paid jumping and dressage lessons |
 | Walt, Nell | Training tracks, east of the ranch | Track hands: paid speed sessions |
-| Marina, Nereus, Coralyn | Underwater city | Merfolk |
+| Marina, Nereus, Coralyn | Underwater city | Merfolk: they swim over and hover face to face when you come near, so you can talk to them |
 
 Each named person has a favor for you every day. Townsfolk, children and city crowds come and go with the time of day, people walk the town and city sidewalks in natural curves with their feet planted, and neighbours stop to chat.
 
