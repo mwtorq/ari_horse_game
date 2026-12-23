@@ -45,6 +45,7 @@ Shader "Style/Sky"
                 float _Scale;
                 float _Drift;
                 float4 _MainLightPosition;      // set by the render pipeline: direction to the sun
+                half4 _MainLightColor;          // and its color (the game's clock turns it orange at sunset, blue at night)
 
             struct Attributes { float4 positionOS : POSITION; };
             struct Varyings
@@ -93,6 +94,11 @@ Shader "Style/Sky"
                 half3 sky = lerp(_Horizon.rgb, _Mid.rgb, smoothstep(0.0, 0.28, up));
                 sky = lerp(sky, _Zenith.rgb, smoothstep(0.22, 0.95, up));
 
+                // Sunset: when the sun's light turns orange, the low sky goes peach and pink, as drawn skies do
+                half warm = saturate(((_MainLightColor.r - _MainLightColor.b) / max(_MainLightColor.r, 1e-3) - 0.12) * 1.6);   // daylight is a little warm already
+                half low = 1.0 - smoothstep(0.0, 0.45, up);
+                sky = lerp(sky, lerp(half3(0.62, 0.62, 0.86), half3(1.0, 0.70, 0.56), low), warm * (0.35 + 0.5 * low));
+
                 float3 sunDir = _MainLightPosition.xyz;
                 half toSun = saturate(dot(d, sunDir));
                 sky += half3(1.0, 0.92, 0.72) * (pow(toSun, 18.0) * 0.22 + pow(toSun, 600.0) * 2.0);
@@ -115,7 +121,8 @@ Shader "Style/Sky"
                 half3 cloud = lerp(_CloudTop.rgb, _CloudBase.rgb, saturate(under * 0.9 + (1.0 - sunny) * 0.25));
                 half fade = smoothstep(0.03, 0.22, d.y);
                 // and thin out again high overhead, where the flat layer stretched them into hanging streaks
-                fade *= 1.0 - smoothstep(0.20, 0.36, d.y);
+                fade *= 1.0 - smoothstep(0.15, 0.26, d.y);
+                cloud = lerp(cloud, cloud * half3(1.0, 0.80, 0.78) + half3(0.06, 0.02, 0.04), warm);   // pink at sunset
                 sky = lerp(sky, cloud, edge * fade);
 
                 // Below the horizon: the haze color, so no hard line shows behind far hills.
