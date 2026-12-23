@@ -73,7 +73,7 @@ namespace Ranch.EditorTools
 
             // Food room stations: grain from the blue drums, hay from the stacked bales (RanchPlayer handles them).
             Station(root, RanchStation.Kind.Grain, BL(x1 - 0.34f, 0.85f, L.floor), 1.7f);
-            Station(root, RanchStation.Kind.Hay, BL(L.x[0] + 2.05f, y1 - 0.95f, L.floor), 2.0f);
+            Station(root, RanchStation.Kind.Hay, BL(L.x[0] + 2.85f, y1 - 0.95f, L.floor), 2.0f);      // the stack stands 0.8 m clear of the door into the barn (B480)
 
             refs.reel = Marker(root, "HoseReel", BL(2.32f, 7.55f, 1.12f));
             refs.heap = Marker(root, "ManureHeap", BL(L.x[0] + 2.6f, L.y[1] + 3.4f, 0f));

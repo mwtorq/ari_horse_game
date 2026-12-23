@@ -71,6 +71,7 @@ namespace Ranch
             RanchHorse mount = player != null ? player.Mount : null;
             Vector3 at = transform.position;
             offer = Kind.None;
+            RanchHorse.SprintLast = running != Kind.None ? 1.33f : 1f;
             if (running == Kind.None)
             {
                 if (mount == null) return;

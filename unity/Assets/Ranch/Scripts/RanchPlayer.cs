@@ -324,6 +324,31 @@ namespace Ranch
             return true;
         }
 
+        /// <summary>Every horse of yours goes to its stall at once ("a button to put all horses into their stalls at
+        /// once - under ellipses", user, Dec 22, 2026; B479): those near the barn walk in, the rest are stood in
+        /// their stalls. A horse with no stall yet takes a free one. The horse you are riding stays out.</summary>
+        void StableAll()
+        {
+            if (horses == null || RanchBarn.Home == null) { Say("There is no barn to stable them in."); return; }
+            int sent = 0, noStall = 0;
+            foreach (var h in horses)
+            {
+                if (h == null || h == mount || !h.Tamed || (h.wild && !h.AtRanch) || h.InStall || h.Stabling) continue;
+                if (h.gameObject.name.StartsWith("MerHorse")) continue;
+                RanchStall stall = StallFor(h, false);
+                if (stall == null && h.StallNumber > 0) stall = RanchStall.Numbered(h.StallNumber);
+                if (stall == null) { noStall++; continue; }
+                if (h.StallNumber != stall.number) h.TakeStall(stall);
+                if (leading == h) leading = null;
+                Vector3 gap = RanchBarn.Home.transform.position - h.transform.position;
+                gap.y = 0f;
+                if (gap.magnitude > 80f || !h.GoToStall(stall)) h.PutInStall(stall);
+                sent++;
+            }
+            Say(sent == 0 && noStall == 0 ? "Every horse is already in its stall."
+                : sent + (sent == 1 ? " horse is" : " horses are") + " going to the stalls." + (noStall > 0 ? "  " + noStall + " had no free stall." : ""));
+        }
+
         /// <summary>The stall a horse of yours would be sent to: its own, or else the nearest one no other horse has.
         /// Only offered near the barn (inside it when asked so), and not while the horse already stands in it.</summary>
         RanchStall StallFor(RanchHorse h, bool insideOnly)
@@ -518,7 +543,7 @@ namespace Ranch
 
         bool OverButton(Vector2 gui)
         {
-            if (RanchHud.OverMenu(gui, 6)) return true;
+            if (RanchHud.OverMenu(gui, 7)) return true;
             if (mount == null && Swimming && hasScuba && (ActionRect(1).Contains(gui) || ActionRect(2).Contains(gui))) return true;
             var shown = mount != null ? mount : nearHorse;
             if (shown != null && shown.Tamed && mount == null && NameButtonRect().Contains(gui)) return true;
@@ -942,6 +967,7 @@ namespace Ranch
                 GUI.color = new Color(1f, 1f, 1f, 0.92f);
                 if (RanchMap.Available && Ranch.RanchHud.Button(RanchHud.MenuSlot(0), "Map", buttonStyle)) { RanchHud.MenuOpen = false; RanchMap.Toggle(); GUI.color = Color.white; return; }
                 if (Ranch.RanchHud.Button(RanchHud.MenuSlot(5), statsOpen ? "Hide horse" : "Horse", buttonStyle)) { statsOpen = !statsOpen; RanchHud.MenuOpen = false; }
+                if (Ranch.RanchHud.Button(RanchHud.MenuSlot(6), "Stable all", buttonStyle)) { RanchHud.MenuOpen = false; StableAll(); }
                 if (Ranch.RanchHud.Button(RanchHud.MenuSlot(3), dragScene ? "Look: drag" : "Look: turn", buttonStyle))
                 {
                     dragScene = !dragScene;

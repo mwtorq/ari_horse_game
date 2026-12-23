@@ -522,6 +522,9 @@ namespace Ranch
         /// <summary>Shown in place of the gait name while a dressage move or collected gait is held ("Piaffe").</summary>
         [System.NonSerialized] public string styleName;
         public const float SprintPace = 1.3f, SprintSeconds = 12f;
+        /// <summary>How much longer a sprint lasts than normal: 1.33 during a race lap or barrel round (user, Dec 22,
+        /// 2026: "when racing, sprint needs to last longer than normal", "33% longer"; B482). Set by RanchRace.</summary>
+        public static float SprintLast = 1f;
 
         /// <summary>Flat out, or back to a gallop. Needs a fit horse with some energy left; goes straight up to a gallop.</summary>
         public bool Sprint(bool on)
@@ -573,7 +576,7 @@ namespace Ranch
             if (Sprinting)
             {
                 if (!Jumping) want *= SprintPace;
-                Stamina = Mathf.Max(0f, Stamina - dt / (SprintSeconds * Mathf.Max(0.5f, staminaFactor)));
+                Stamina = Mathf.Max(0f, Stamina - dt / (SprintSeconds * SprintLast * Mathf.Max(0.5f, staminaFactor)));
                 if (Stamina <= 0f) Sprinting = false;
             }
             else
@@ -1073,6 +1076,18 @@ namespace Ranch
                 // About the haunches: the point half a metre behind the middle stays where it is.
                 if (routePhase == 0 && body != null && body.enabled) body.Move((after - before) * 0.5f);
             }
+        }
+
+        /// <summary>Stands the horse in this stall at once (a horse too far off to walk in; B479).</summary>
+        public void PutInStall(RanchStall stall)
+        {
+            if (stall == null || Ridden) return;
+            if (Leader != null) Lead(null);
+            CancelStall();
+            staying = null;
+            PlaceAt(stall.transform.position + Vector3.up * 0.1f, heading);
+            routeStall = stall;
+            ArriveInStall();
         }
 
         void ArriveInStall()
