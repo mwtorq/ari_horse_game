@@ -1248,6 +1248,9 @@ namespace Ranch.EditorTools
             kids[2].timeScale = Mathf.Clamp(gaits[2] / Mathf.Max(0.1f, cs.Trot), 0.6f, 2.2f);
             kids[3].timeScale = Mathf.Clamp(gaits[3] / Mathf.Max(0.1f, canter != null ? cs.Canter : cs.Gallop), 0.6f, 2.2f);
             kids[4].timeScale = Mathf.Clamp(gaits[4] / Mathf.Max(0.1f, cs.Gallop), 0.6f, 2.2f);
+            // Each gait starts on the feet the one below it stands on, so changes of gait don't scissor the legs (B648).
+            var phase = GaitPhases(h.model, new[] { walk, trot, canter != null ? canter : gallop, gallop });
+            for (int g = 0; g < 4; g++) kids[g + 1].cycleOffset = phase[g];
             tree.children = kids;
             Debug.Log($"[Ranch] {h.model} gait speeds {string.Join(", ", gaits)}; clip pace x{kids[1].timeScale:0.00}, x{kids[2].timeScale:0.00}, x{kids[3].timeScale:0.00}, x{kids[4].timeScale:0.00}");
             sm.defaultState = move;

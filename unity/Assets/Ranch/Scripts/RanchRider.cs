@@ -6,7 +6,7 @@ namespace Ranch
     /// The rider figure in the saddle. The seat point follows the horse's moving back (not a rigid point),
     /// the legs open to wrap the horse's barrel, and the upper body leans and gives with the gait.
     /// </summary>
-    public class RanchRider : MonoBehaviour
+    public partial class RanchRider : MonoBehaviour
     {
         public Transform anchor;
         [Tooltip("Share of the back's movement the seat follows.")]
@@ -217,6 +217,7 @@ namespace Ranch
             Reach(armR, foreR, handR, mid + h.right * HandsApart, h.right);
             Grip(foreL, handL, middleL, thumbL, fingersL, h.right);
             Grip(foreR, handR, middleR, thumbR, fingersR, -h.right);
+            Reins();
         }
 
         /// <summary>The hand closed on the rein as a rider holds it: thumb on top, fingers closed round the rein,
