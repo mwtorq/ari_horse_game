@@ -204,10 +204,16 @@ namespace GameSound
                     gain = 0.8f;
                     break;
             }
+            if (layer.biome == "Cave")                       // water dripping close by, the same day and night
+            {
+                clip = SoundBank.PickFirst(b + "/spot_day", b + "/spot");
+                gap = Random.Range(1.5f, 5f) / Mathf.Max(0.3f, layer.weight);
+                gain = 1f; near = 2.5f; far = 12f;
+            }
             layer.nextSpot = Time.time + gap;
             if (clip == null) return;
             Vector2 r = Random.insideUnitCircle.normalized * Random.Range(near, far);
-            Vector3 p = at + new Vector3(r.x, Random.Range(0f, 8f), r.y);
+            Vector3 p = at + new Vector3(r.x, layer.biome == "Cave" ? Random.Range(-0.5f, 3f) : Random.Range(0f, 8f), r.y);
             SoundOut.Play(clip, p, Bus.Ambient, gain * layer.weight * (1f - 0.8f * muffle) * Random.Range(0.4f, 0.9f), 0.06f, 0.1f, 8f, 240f);
         }
     }
