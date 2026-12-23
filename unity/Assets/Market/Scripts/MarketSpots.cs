@@ -1,0 +1,107 @@
+using Backlog;
+using Ranch;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Market
+{
+    /// <summary>
+    /// The horse sellers out in the world (user, Dec 22, 2026; backlog B488, B489):
+    ///   Homesteads (World.WorldInn, the farms that put you up for the night): now and then one has one or two
+    ///     horses to sell. At its door, on foot or in the saddle, a "Horses for sale" button opens the list (Backlog.HorseDealer).
+    ///   The City Horse Market: the world map's store of that name opens through its Shop button
+    ///     (HorseDealer.OpenFor). Until that store is in the scene, a button near the city's market square stands in.
+    /// Adds itself to the player when the ranch scene loads; needs no scene-build step.
+    /// </summary>
+    public class MarketSpots : MonoBehaviour
+    {
+        /// <summary>Where the city's market square is (world thread), for the stand-in button.</summary>
+        static readonly Vector3 CityMarket = new Vector3(2776f, 0f, 2676f);
+        const float CityReach = 60f;
+
+        RanchPlayer player;
+        World.WorldInn inns;
+        Seller near;
+        float scanAt, lookAt;
+        bool cityStore, looked;
+        GUIStyle button;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void Boot()
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            SceneManager.sceneLoaded += OnSceneLoaded;
+        }
+
+        static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            var p = FindFirstObjectByType<RanchPlayer>();
+            if (p == null || p.GetComponent<MarketSpots>() != null) return;
+            p.gameObject.AddComponent<MarketSpots>().player = p;
+        }
+
+        void Awake() { RanchPlayer.ExtraOver += Over; }
+        void OnDestroy() { RanchPlayer.ExtraOver -= Over; }
+
+        bool Over(Vector2 gui) => near != null && Shown && ButtonRect().Contains(gui);
+
+        bool Shown => !HorseDealer.IsOpen && !RanchMap.IsOpen && !HorseList.IsOpen && player != null;
+
+        void Update()
+        {
+            if (Time.unscaledTime < scanAt) return;
+            scanAt = Time.unscaledTime + 0.5f;
+            near = null;
+            if (player == null) player = GetComponent<RanchPlayer>();
+            var dealer = HorseDealer.Instance;
+            if (player == null || dealer == null) return;
+            // The world arrives in pieces on small devices: look again for the inns and the city store now and then.
+            if (!looked || (Time.unscaledTime > lookAt && (inns == null || !cityStore)))
+            {
+                looked = true;
+                lookAt = Time.unscaledTime + 15f;
+                if (inns == null) inns = FindFirstObjectByType<World.WorldInn>();
+                if (!cityStore)
+                    foreach (var t in FindObjectsByType<Transform>(FindObjectsSortMode.None))
+                        if (t.name.StartsWith("ShopDoor ") && t.name.Contains(HorseMarket.CityShop)) { cityStore = true; break; }
+            }
+            Vector3 p = transform.position;
+            if (!cityStore)
+            {
+                float dx = CityMarket.x - p.x, dz = CityMarket.z - p.z;
+                if (dx * dx + dz * dz < CityReach * CityReach) { near = HorseMarket.City; return; }
+            }
+            if (inns == null || inns.inns == null) return;
+            foreach (var inn in inns.inns)
+            {
+                if (inn == null) continue;
+                float dx = inn.x - p.x, dz = inn.z - p.z;
+                if (dx * dx + dz * dz > inns.reach * inns.reach || Mathf.Abs(inn.y - p.y) > 6f) continue;
+                var s = HorseMarket.Homestead(inn.name, new Vector3(inn.x, inn.y, inn.z), HorseDealer.StockSeed, HorseDealer.Period);
+                if (s == null) return;
+                // Nothing to offer once its horses are sold.
+                foreach (var o in dealer.StockOf(s)) if (!dealer.IsSold(o)) { near = s; break; }
+                return;
+            }
+        }
+
+        static Rect ButtonRect()
+        {
+            // Left edge, under the homestead's "Stay the night" button (World.WorldInn).
+            float h = Mathf.Max(44f, RanchHud.ButtonBase * 0.1f);
+            float w = Mathf.Min(h * 5.2f, Screen.width * 0.6f);
+            return new Rect(Screen.safeArea.x + h * 0.4f, Screen.height * 0.44f + h * 1.2f, w, h);
+        }
+
+        void OnGUI()
+        {
+            if (near == null || !Shown) return;
+            if (button == null) button = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
+            button.fontSize = Mathf.Max(14, RanchHud.FontBase / 28);
+            GUI.color = new Color(1f, 1f, 1f, 0.92f);
+            if (RanchHud.Button(ButtonRect(), near == HorseMarket.City ? "City Horse Market" : "Horses for sale", button))
+                HorseDealer.Instance?.OpenSeller(near);
+            GUI.color = Color.white;
+        }
+    }
+}

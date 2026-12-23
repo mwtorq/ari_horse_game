@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Breeds;
+using Market;
 using Ranch;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -8,9 +9,11 @@ namespace Backlog
 {
     /// <summary>
     /// Rosa's Horse Sales (design points 8 and 31, backlog B46 and B81): buy a horse in town and Rosa brings it
-    /// to a free stall in your barn. Five horses are for sale, and the stock changes every three game days: one
-    /// quiet beginner horse for 275 coins, and four horses of the breeds in Breeds/breeds.json at about their
-    /// catalog price. The dearest breeds need a higher level.
+    /// to a free stall in your barn. The stock changes every three game days: one quiet beginner horse for 275
+    /// coins and one horse of each common breed (Akhal-Teke, Arabian, Thoroughbred, Quarter Horse, Morgan, Paint)
+    /// at about its catalog price; now and then a rare breed too. The dearest breeds need a higher level.
+    /// The same screen sells for the other horse sellers (Market.HorseMarket: the City Horse Market and, now and
+    /// then, a homestead), whose horses are rarer the farther they are from town (B487 to B489).
     ///
     /// A bought horse is a copy of a herd horse of the same breed (it shares that horse's meshes, textures and
     /// animations, so it costs the 3 GB iPad almost no memory), with tack, its own coat and its own name.
@@ -22,13 +25,12 @@ namespace Backlog
         public const string ShopName = "Horse Sales";
         public const int BeginnerPrice = 275, StockSize = 5, DaysPerStock = 3;
         const string CountKey = "dealer_bought", SeedKey = "dealer_seed", SoldKey = "dealer_sold_";
-        static readonly string[] Beginners = { "Quarter Horse", "Mustang", "Appaloosa", "Morgan" };
         static readonly string[] Kinds = { "mare", "gelding", "gelding", "mare", "stallion" };
 
         public static HorseDealer Instance { get; private set; }
         public static bool IsOpen => Instance != null && Instance.open;
 
-        public class Offer { public string breed, kind, about; public int coat, price, level; public bool beginner, paint; public string coatName; }
+        public class Offer { public string breed, kind, about; public int coat, price, level; public bool beginner, paint, rare; public string coatName, key; }
 
         public const int PaintPrice = 1200;
 
@@ -47,8 +49,11 @@ namespace Backlog
         string said = "";
         float saidUntil;
         GUIStyle label, button, title;
-        readonly List<Offer> stock = new List<Offer>();
-        int stockPeriod = -1;
+        readonly Dictionary<string, List<Offer>> stocks = new Dictionary<string, List<Offer>>();
+        readonly Dictionary<string, int> stockPeriods = new Dictionary<string, int>();
+        Seller seller = HorseMarket.Rosa;
+        int page;
+        const int RowsPerPage = 5;
         static Transform ownedRoot;
         RanchStall free;
         float freeAt;
@@ -89,12 +94,20 @@ namespace Backlog
 
         bool OpenFor(string shop)
         {
-            if (shop == null || !shop.Contains(ShopName)) return false;
+            if (shop == null) return false;
+            if (shop.Contains(ShopName)) { OpenSeller(HorseMarket.Rosa); if (player != null) player.Did("town"); return true; }
+            if (shop.Contains(HorseMarket.CityShop)) { OpenSeller(HorseMarket.City); return true; }
+            return false;
+        }
+
+        /// <summary>Opens the horse list of a seller (Rosa, the City Horse Market or a homestead).</summary>
+        public void OpenSeller(Seller s)
+        {
+            seller = s ?? HorseMarket.Rosa;
             open = true;
+            page = 0;
             openedAt = transform.position;
             said = "";
-            if (player != null) player.Did("town");
-            return true;
         }
 
         bool Over(Vector2 gui) => open;
@@ -102,7 +115,7 @@ namespace Backlog
         void Update()
         {
             if (!open) return;
-            if (player != null && player.Riding) { open = false; return; }
+            if (player != null && player.Riding && seller.town) { open = false; return; }     // a homestead sells from the saddle too
             Vector3 d = transform.position - openedAt;
             d.y = 0f;
             if (d.magnitude > 9f) open = false;
@@ -122,35 +135,41 @@ namespace Backlog
             }
         }
 
-        /// <summary>Horses for sale now. Changes every three game days; a horse once bought stays sold.</summary>
-        public List<Offer> Stock()
+        /// <summary>The current stock period (stock changes every three game days) and this profile's stock seed.</summary>
+        public static int Period => (Day - 1) / DaysPerStock;
+        public static int StockSeed => Seed;
+
+        /// <summary>Rosa's horses for sale now. Changes every three game days; a horse once bought stays sold.</summary>
+        public List<Offer> Stock() => StockOf(HorseMarket.Rosa);
+
+        /// <summary>A seller's horses for sale now (Market.HorseMarket says which breeds each seller has).</summary>
+        public List<Offer> StockOf(Seller s)
         {
-            int period = (Day - 1) / DaysPerStock;
-            if (period == stockPeriod && stock.Count > 0) return stock;
-            stockPeriod = period;
-            stock.Clear();
-            var rng = new System.Random(Seed * 31 + period * 7919);
+            s ??= HorseMarket.Rosa;
+            int period = Period;
+            if (stocks.TryGetValue(s.id, out var stock) && stock.Count > 0 && stockPeriods.TryGetValue(s.id, out int was) && was == period) return stock;
+            stock = new List<Offer>();
+            stocks[s.id] = stock;
+            stockPeriods[s.id] = period;
+            int salt = 0;
+            foreach (char c in s.id) salt = salt * 31 + c;
+            var rng = new System.Random(Seed * 31 + period * 7919 + salt);
             var breeds = new List<BreedCatalog.Breed>();
             foreach (var b in BreedCatalog.All) if (b != null && Template(b.name) != null) breeds.Add(b);
             if (breeds.Count == 0) return stock;
 
-            // One beginner horse: quiet, older and cheap.
-            var easy = breeds.FindAll(b => System.Array.IndexOf(Beginners, b.name) >= 0);
-            if (easy.Count == 0) easy = breeds;
-            var first = easy[rng.Next(easy.Count)];
-            stock.Add(Make(first, rng, true));
-            if (UnownedPaint() != null)
-                stock.Add(new Offer { breed = "Paint", kind = "horse", coatName = "", price = PaintPrice, level = 1, paint = true,
-                    about = "Nana's own Paint horse, raised on this farm. Rosa kept it for you." });
-            // Then four more, each a different breed where there are enough.
-            var rest = new List<BreedCatalog.Breed>(breeds);
-            rest.Remove(first);
-            while (stock.Count < StockSize && breeds.Count > 0)
+            var picks = HorseMarket.Pick(s, breeds, rng);
+            for (int i = 0; i < picks.Count; i++)
             {
-                if (rest.Count == 0) rest.AddRange(breeds);
-                var b = rest[rng.Next(rest.Count)];
-                rest.Remove(b);
-                stock.Add(Make(b, rng, false));
+                // Rosa's first horse is the beginner horse: quiet, older and cheap.
+                var o = Make(picks[i], rng, s.town && i == 0);
+                o.rare = !HorseMarket.IsCommon(o.breed);
+                o.key = SoldTag(s, period, o);
+                stock.Add(o);
+                if (s.town && i == 0 && UnownedPaint() != null)
+                    stock.Add(new Offer { breed = "Paint", kind = "horse", coatName = "", price = PaintPrice, level = 1, paint = true,
+                        about = "Nana's own Paint horse, raised on this farm. Rosa kept it for you.",
+                        key = SoldKey + period + "_Paint_horse_" + PaintPrice });
             }
             return stock;
         }
@@ -168,9 +187,11 @@ namespace Backlog
         }
 
         /// <summary>True when this offer in the current stock has been bought (Economy.RosaPen takes it off show).</summary>
-        public bool IsSold(Offer o) => RanchStore.GetInt(SoldTag(stockPeriod, o), 0) == 1;
+        public bool IsSold(Offer o) => o != null && !string.IsNullOrEmpty(o.key) && RanchStore.GetInt(o.key, 0) == 1;
 
-        static string SoldTag(int period, Offer o) => SoldKey + period + "_" + o.breed.Replace(" ", "") + "_" + o.kind + "_" + o.price;
+        // Rosa's keys keep their first form (no seller part), so a save made before the other sellers still fits.
+        static string SoldTag(Seller s, int period, Offer o) =>
+            SoldKey + (string.IsNullOrEmpty(s.id) ? "" : s.id + "_") + period + "_" + o.breed.Replace(" ", "") + "_" + o.kind + "_" + o.price;
 
         /// <summary>A herd horse of this breed to copy, preferring a grown one. Null when none is in the scene.</summary>
         public static RanchHorse Template(string breed)
@@ -205,12 +226,13 @@ namespace Backlog
 
         string Buy(int slot, Offer o)
         {
-            if (RanchWallet.Level < o.level) return $"Rosa: that one is for riders of level {o.level} and up.";
+            string who = seller.who;
+            if (seller.town && RanchWallet.Level < o.level) return $"{who}: that one is for riders of level {o.level} and up.";
             var stall = FreeStall();
-            if (stall == null) return "Rosa: your barn is full. Every stall has a horse.";
+            if (stall == null) return $"{who}: your barn is full. Every stall has a horse.";
             if (o.paint) return BuyPaint(slot, o, stall);
             var src = Template(o.breed);
-            if (src == null) return "Rosa: that horse isn't ready to go yet.";
+            if (src == null) return $"{who}: that horse isn't ready to go yet.";
             if (!RanchWallet.Spend(o.price)) return "Not enough coins.";
 
             int n = RanchStore.GetInt(CountKey, 0) + 1;
@@ -219,15 +241,16 @@ namespace Backlog
             RanchStore.SetInt(k + "coat", o.coat);
             RanchStore.SetText(k + "kind", o.kind);
             RanchStore.SetInt(CountKey, n);
-            RanchStore.SetInt(SoldTag(stockPeriod, o), 1);
+            RanchStore.SetInt(o.key, 1);
             var h = Spawn(n, src, o.coat, o.kind, stall);
-            if (h == null) { RanchWallet.Earn(o.price, 0); RanchStore.SetInt(CountKey, n - 1); return "Rosa: something went wrong; your coins are back."; }
+            if (h == null) { RanchWallet.Earn(o.price, 0); RanchStore.SetInt(CountKey, n - 1); RanchStore.SetInt(o.key, 0); return $"{who}: something went wrong; your coins are back."; }
             h.TakeStall(stall);
+            HorseLedger.Record("Bought" + n, Day, o.price);      // day bought and price, for the horse list (B490)
             RanchStore.Flush();
             RanchHorse.Roster++;
             if (player != null) player.Did("buyhorse");
-            string who = h.Needs != null ? h.Needs.displayName : "Your new horse";
-            return $"{Cap(who)} is yours. Rosa is taking it to stall {stall.number} in your barn.";
+            string name = h.Needs != null ? h.Needs.displayName : "Your new horse";
+            return $"{Cap(name)} is yours. {who} is {(seller.town ? "taking" : "sending")} it to stall {stall.number} in your barn.";
         }
 
         string BuyPaint(int slot, Offer o, RanchStall stall)
@@ -236,7 +259,8 @@ namespace Backlog
             if (paint == null) return "Rosa: the Paint is already yours.";
             if (!RanchWallet.Spend(o.price)) return "Not enough coins.";
             RanchStore.SetInt(Creator.PlayerLook.OwnedKey, 1);
-            RanchStore.SetInt(SoldTag(stockPeriod, o), 1);
+            RanchStore.SetInt(o.key, 1);
+            HorseLedger.Record(paint.gameObject.name, Day, o.price);
             if (Creator.PlayerLook.Instance != null) Creator.PlayerLook.Instance.ApplyOwnership();
             else paint.gameObject.SetActive(true);
             var cc = paint.GetComponent<CharacterController>();     // its Start may not have run yet
@@ -335,7 +359,7 @@ namespace Backlog
             GUI.color = Color.white;
             float pad = u * 0.9f, y = p.y + pad;
             int left = DaysPerStock - (Day - 1) % DaysPerStock;
-            Ranch.RanchHud.Label(new Rect(p.x, y, p.width, u * 1.8f), "Rosa's Horse Sales", title);
+            Ranch.RanchHud.Label(new Rect(p.x, y, p.width, u * 1.8f), seller.title, title);
             y += u * 1.9f;
             if (Time.unscaledTime > freeAt) { freeAt = Time.unscaledTime + 0.5f; free = FreeStall(); }
             string sub = (free != null ? $"Free stall: {free.number}" : "Barn full") + $"     New horses in {left} day{(left == 1 ? "" : "s")}";
@@ -345,16 +369,21 @@ namespace Backlog
             y += u * 1.7f;
 
             // Only the horses a rider of your level may buy are shown (user, Dec 22, 2026; B468).
-            var list = Stock().FindAll(o => RanchWallet.Level >= o.level);
-            float row = (p.yMax - y - u * 6.2f) / Mathf.Max(1, list.Count);
-            for (int i = 0; i < list.Count; i++)
+            // The other sellers have no level rule: their prices and the ride out to them are the bar.
+            var list = StockOf(seller).FindAll(o => !seller.town || RanchWallet.Level >= o.level);
+            // Five to a page, so every row has room for its two lines on a phone (B487: Rosa lists up to nine).
+            int pages = Mathf.Max(1, (list.Count + RowsPerPage - 1) / RowsPerPage);
+            page = Mathf.Clamp(page, 0, pages - 1);
+            int from = page * RowsPerPage, shownRows = Mathf.Min(RowsPerPage, list.Count - from);
+            float row = (p.yMax - y - u * 6.2f) / Mathf.Max(pages > 1 ? RowsPerPage : 1, shownRows);
+            for (int i = from; i < from + shownRows; i++)
             {
                 var o = list[i];
-                bool sold = RanchStore.GetInt(SoldTag(stockPeriod, o), 0) == 1;
-                string head = $"{Cap(o.breed)} {o.coatName} {o.kind}".Replace("  ", " ") + (o.beginner ? " (beginner)" : "");
+                bool sold = IsSold(o);
+                string head = $"{Cap(o.breed)} {o.coatName} {o.kind}".Replace("  ", " ") + (o.beginner ? " (beginner)" : o.rare ? " (rare breed)" : "");
                 string about = o.about.Length > 110 ? o.about.Substring(0, 107) + "..." : o.about;
                 Ranch.RanchHud.Label(new Rect(p.x + pad, y, p.width * 0.68f - pad, row), head + "\n" + about, label);
-                bool canLevel = RanchWallet.Level >= o.level;
+                bool canLevel = !seller.town || RanchWallet.Level >= o.level;
                 string btn = sold ? "Sold" : !canLevel ? $"Level {o.level}" : $"Buy  {o.price}";
                 GUI.enabled = !sold && canLevel && RanchWallet.Coins >= o.price && free != null;
                 if (Ranch.RanchHud.Button(new Rect(p.xMax - pad - p.width * 0.27f, y + row * 0.15f, p.width * 0.27f, row * 0.7f), btn, button))
@@ -368,6 +397,14 @@ namespace Backlog
             }
             if (Time.time < saidUntil) Ranch.RanchHud.Label(new Rect(p.x + pad, p.yMax - u * 5.8f, p.width - pad * 2f, u * 2.6f), said, title);
             if (Ranch.RanchHud.Button(new Rect(p.x + p.width * 0.35f, p.yMax - u * 3f, p.width * 0.3f, u * 2.4f), "Close", button)) open = false;
+            if (pages > 1)
+            {
+                GUI.enabled = page > 0;
+                if (Ranch.RanchHud.Button(new Rect(p.x + pad, p.yMax - u * 3f, p.width * 0.24f, u * 2.4f), "Back", button)) page--;
+                GUI.enabled = page < pages - 1;
+                if (Ranch.RanchHud.Button(new Rect(p.xMax - pad - p.width * 0.24f, p.yMax - u * 3f, p.width * 0.24f, u * 2.4f), "More horses", button)) page++;
+                GUI.enabled = true;
+            }
         }
     }
 }
