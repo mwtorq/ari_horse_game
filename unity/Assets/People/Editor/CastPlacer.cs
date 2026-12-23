@@ -57,7 +57,10 @@ namespace People.EditorTools
             group.SetParent(parent, false);
             int placed = 0, total = 0, recoloured = 0;
             var seen = new Dictionary<string, int>();
-            var all = Spots();
+            var listed = Spots();
+            var extra = CitySpots(listed);
+            var all = new Spot[listed.Length + extra.Count];
+            listed.CopyTo(all, 0); extra.CopyTo(all, listed.Length);
             int spread = Spread(all);
             foreach (var s in all)
             {
@@ -110,6 +113,68 @@ namespace People.EditorTools
             return placed;
         }
 
+        [Serializable] class Landmark { public string name, model; public float x, z, doorX, doorZ, face; }
+        [Serializable] class LandmarkFile { public Landmark[] landmarks; }
+        const string PropsFile = "Assets/World/Data/props.json";
+
+        /// <summary>The resized city (B646): a worker or two outside every landmark's door, and pedestrians on the
+        /// block sidewalks. Only once props.json lists "landmarks" (the world thread's 6x city), so the old small city
+        /// never gets them. City layout from the world thread: a 74 m block grid centred on place "city", the
+        /// sidewalk ~30 m from each block centre, streets halfway between blocks; the city is the box x -950..+990,
+        /// z -900..+1090 around "city" with the corner dx + dz &lt; -900 cut off; nobody within 6 m of the Central
+        /// Park fountain or on the City Arena blocks (-5..-4, 5..6). Spots are made from a fixed seed: the same
+        /// every build.</summary>
+        static List<Spot> CitySpots(Spot[] listed)
+        {
+            var list = new List<Spot>();
+            if (!File.Exists(PropsFile)) return list;
+            var lm = JsonUtility.FromJson<LandmarkFile>(File.ReadAllText(PropsFile)).landmarks;
+            if (lm == null || lm.Length == 0) return list;
+            Vector2 city = Vector2.zero; bool found = false;
+            foreach (var s in listed) if (s.place == "city") { city = new Vector2(s.x - s.dx, s.z - s.dz); found = true; break; }
+            if (!found) return list;
+            var rnd = new System.Random(646);
+            string Body(int i) => (i % 2 == 0) ? "Background_Female_Adult_01" : "Background_Male_Adult_02";   // re-handed by Spread
+            Vector2 fountain = new Vector2(float.NaN, float.NaN);
+            foreach (var l in lm)
+            {
+                if (l.name != null && l.name.Contains("Fountain")) fountain = new Vector2(l.x, l.z);
+                // Door workers: 2.5 to 4 m out from the door, facing the street, a small patch to stroll in.
+                int n = 1 + (rnd.NextDouble() < 0.4 ? 1 : 0);
+                var fwd = Quaternion.Euler(0f, l.face, 0f) * Vector3.forward;
+                var side = Vector3.Cross(Vector3.up, fwd);
+                for (int k = 0; k < n; k++)
+                {
+                    float out_ = 2.5f + (float)rnd.NextDouble() * 1.5f, across = (k == 0 ? -1f : 1f) * (1.2f + (float)rnd.NextDouble() * 1.5f);
+                    var p = new Vector3(l.doorX, 0f, l.doorZ) + fwd * out_ + side * across;
+                    list.Add(new Spot { prefab = Body(list.Count), place = "city", x = p.x, z = p.z, dx = p.x - city.x, dz = p.z - city.y,
+                        yaw = l.face + (float)(rnd.NextDouble() * 50 - 25), wander = 3f, role = "background" });
+                }
+            }
+            // Sidewalk walkers: about one in twenty block sides (some 120 people), each walking a 15-22 m stretch along its sidewalk.
+            for (int bx = -13; bx <= 13; bx++)
+            for (int bz = -12; bz <= 14; bz++)
+            {
+                float cx = bx * 74f, cz = bz * 74f;
+                if (cx < -950f || cx > 990f || cz < -900f || cz > 1090f || cx + cz < -900f) continue;
+                if ((bx == -5 || bx == -4) && (bz == 5 || bz == 6)) continue;   // City Arena track
+                for (int sd = 0; sd < 4; sd++)
+                {
+                    if (rnd.NextDouble() > 0.05) continue;
+                    var n = sd == 0 ? Vector2.up : sd == 1 ? Vector2.down : sd == 2 ? Vector2.right : Vector2.left;
+                    var along = new Vector2(n.y, -n.x);
+                    float t = (float)(rnd.NextDouble() * 24 - 12);
+                    var p = city + new Vector2(cx, cz) + n * 31.5f + along * t;
+                    if (!float.IsNaN(fountain.x) && (p - fountain).magnitude < 8f) continue;
+                    float yaw = Mathf.Atan2(along.x, along.y) * Mathf.Rad2Deg + (rnd.NextDouble() < 0.5 ? 180f : 0f);
+                    list.Add(new Spot { prefab = Body(list.Count), place = "city", x = p.x, z = p.y, dx = p.x - city.x, dz = p.y - city.y,
+                        yaw = yaw, wander = 0f, lane = 7.5f + (float)rnd.NextDouble() * 3.5f, role = "background" });
+                }
+            }
+            Debug.Log($"[People] city cast: {list.Count} spots from {lm.Length} landmarks and the block sidewalks");
+            return list;
+        }
+
         /// <summary>Background bodies are handed out again, within the same kind (women, men, children), so that
         /// copies of one body stand as far apart as the spots allow: each spot in turn takes the body whose nearest
         /// copy so far is farthest away (fewest uses on a tie). Named stand-ins keep their spot's name and role.
@@ -156,10 +221,10 @@ namespace People.EditorTools
             return changed;
         }
 
-        /// <summary>Bodies dressed for the city (office clothes, uniforms, a chef): never in the ranch-country towns.</summary>
+        /// <summary>Bodies dressed for the city (office clothes, uniforms): never in the ranch-country towns.</summary>
         static bool CityOnly(string prefab)
         {
-            foreach (var t in new[] { "Business_", "Chef_", "Delivery_", "Construction_", "Security_", "Police_", "Female_Adult_02", "Female_Adult_15", "Male_Adult_17" })
+            foreach (var t in new[] { "Business_", "Delivery_", "Construction_", "Security_", "Police_", "Female_Adult_02", "Female_Adult_15", "Male_Adult_17" })
                 if (prefab.Contains(t)) return true;
             return false;
         }

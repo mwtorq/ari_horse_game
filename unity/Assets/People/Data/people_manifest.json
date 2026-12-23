@@ -5091,13 +5091,6 @@
     "normal": "RB_m015_head_nor.png"
    }
   },
-  "RB_Chef_Female_01": {
-   "f110_body": {
-    "base": "RB_f110_body_col.jpg",
-    "smoothness": 0.3,
-    "normal": "RB_f110_body_nor.png"
-   }
-  },
   "RB_Delivery_Male_01": {
    "m112_body": {
     "base": "RB_m112_body_col.jpg",
@@ -5108,35 +5101,6 @@
     "base": "RB_m112_head_col.jpg",
     "smoothness": 0.3,
     "normal": "RB_m112_head_nor.png"
-   }
-  },
-  "RB_Construction_Male_01": {
-   "m111_body": {
-    "base": "RB_m111_body_col.jpg",
-    "smoothness": 0.3,
-    "normal": "RB_m111_body_nor.png"
-   },
-   "m111_head": {
-    "base": "RB_m111_head_col.jpg",
-    "smoothness": 0.3,
-    "normal": "RB_m111_head_nor.png"
-   },
-   "m111_helmet": {
-    "base": "RB_m111_helmet_col.jpg",
-    "smoothness": 0.3,
-    "normal": "RB_m111_helmet_nor.png"
-   },
-   "m111_opacity": {
-    "base": "RB_m111_opacity_col.png",
-    "smoothness": 0.3,
-    "normal": "RB_m111_opacity_nor.png",
-    "alphaClip": 0.4,
-    "doubleSided": false
-   },
-   "m111_tools": {
-    "base": "RB_m111_tools_col.jpg",
-    "smoothness": 0.3,
-    "normal": "RB_m111_tools_nor.png"
    }
   },
   "RB_Construction_Male_02": {
@@ -5488,18 +5452,8 @@
    "sex": "male",
    "city": true
   },
-  "Chef_Female_01": {
-   "model": "RB_Chef_Female_01",
-   "sex": "female",
-   "city": true
-  },
   "Delivery_Male_01": {
    "model": "RB_Delivery_Male_01",
-   "sex": "male",
-   "city": true
-  },
-  "Construction_Male_01": {
-   "model": "RB_Construction_Male_01",
    "sex": "male",
    "city": true
   },

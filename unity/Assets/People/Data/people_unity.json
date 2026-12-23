@@ -8859,24 +8859,6 @@
    "variants": []
   },
   {
-   "model": "RB_Chef_Female_01",
-   "name": "f110_body",
-   "baseMap": "RB_f110_body_col.jpg",
-   "normalMap": "RB_f110_body_nor.png",
-   "color": [
-    1,
-    1,
-    1,
-    1
-   ],
-   "smoothness": 0.3,
-   "alphaClip": 0.0,
-   "doubleSided": false,
-   "transparent": false,
-   "hairTint": false,
-   "variants": []
-  },
-  {
    "model": "RB_Delivery_Male_01",
    "name": "m112_body",
    "baseMap": "RB_m112_body_col.jpg",
@@ -8899,96 +8881,6 @@
    "name": "m112_head",
    "baseMap": "RB_m112_head_col.jpg",
    "normalMap": "RB_m112_head_nor.png",
-   "color": [
-    1,
-    1,
-    1,
-    1
-   ],
-   "smoothness": 0.3,
-   "alphaClip": 0.0,
-   "doubleSided": false,
-   "transparent": false,
-   "hairTint": false,
-   "variants": []
-  },
-  {
-   "model": "RB_Construction_Male_01",
-   "name": "m111_body",
-   "baseMap": "RB_m111_body_col.jpg",
-   "normalMap": "RB_m111_body_nor.png",
-   "color": [
-    1,
-    1,
-    1,
-    1
-   ],
-   "smoothness": 0.3,
-   "alphaClip": 0.0,
-   "doubleSided": false,
-   "transparent": false,
-   "hairTint": false,
-   "variants": []
-  },
-  {
-   "model": "RB_Construction_Male_01",
-   "name": "m111_head",
-   "baseMap": "RB_m111_head_col.jpg",
-   "normalMap": "RB_m111_head_nor.png",
-   "color": [
-    1,
-    1,
-    1,
-    1
-   ],
-   "smoothness": 0.3,
-   "alphaClip": 0.0,
-   "doubleSided": false,
-   "transparent": false,
-   "hairTint": false,
-   "variants": []
-  },
-  {
-   "model": "RB_Construction_Male_01",
-   "name": "m111_helmet",
-   "baseMap": "RB_m111_helmet_col.jpg",
-   "normalMap": "RB_m111_helmet_nor.png",
-   "color": [
-    1,
-    1,
-    1,
-    1
-   ],
-   "smoothness": 0.3,
-   "alphaClip": 0.0,
-   "doubleSided": false,
-   "transparent": false,
-   "hairTint": false,
-   "variants": []
-  },
-  {
-   "model": "RB_Construction_Male_01",
-   "name": "m111_opacity",
-   "baseMap": "RB_m111_opacity_col.png",
-   "normalMap": "RB_m111_opacity_nor.png",
-   "color": [
-    1,
-    1,
-    1,
-    1
-   ],
-   "smoothness": 0.3,
-   "alphaClip": 0.4,
-   "doubleSided": false,
-   "transparent": false,
-   "hairTint": false,
-   "variants": []
-  },
-  {
-   "model": "RB_Construction_Male_01",
-   "name": "m111_tools",
-   "baseMap": "RB_m111_tools_col.jpg",
-   "normalMap": "RB_m111_tools_nor.png",
    "color": [
     1,
     1,
@@ -11619,26 +11511,10 @@
    "wander": 10.0
   },
   {
-   "name": "Chef_Female_01",
-   "role": "background",
-   "sex": "female",
-   "model": "RB_Chef_Female_01",
-   "place": "city",
-   "wander": 10.0
-  },
-  {
    "name": "Delivery_Male_01",
    "role": "background",
    "sex": "male",
    "model": "RB_Delivery_Male_01",
-   "place": "city",
-   "wander": 10.0
-  },
-  {
-   "name": "Construction_Male_01",
-   "role": "background",
-   "sex": "male",
-   "model": "RB_Construction_Male_01",
    "place": "city",
    "wander": 10.0
   },

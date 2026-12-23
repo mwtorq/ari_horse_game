@@ -21,8 +21,8 @@ BACKGROUND = ['Adults/Female_Adult_04', 'Adults/Female_Adult_08', 'Adults/Female
               'Children/Female_Child_01', 'Children/Male_Child_01', 'Adults/Female_Adult_07', 'Adults/Female_Adult_14',
               'Adults/Female_Adult_01', 'Adults/Male_Adult_02', 'Adults/Male_Adult_08', 'Adults/Male_Adult_11']
 # Dec 23 (B646, the bigger world needs many more people, user: "duplicate people ... should be lessened"): more
-# everyday bodies for anywhere, and city-only ones (office clothes, a chef, delivery, builders, a guard, a
-# policeman) that CastPlacer only hands to spots in the city. New ones keep the head at 1024 but the body and hair
+# everyday bodies for anywhere, and city-only ones (office clothes, delivery, a builder, a guard, a policeman;
+# the chef's head rendered black and one builder wore a mesh face shield, so both were dropped) that CastPlacer only hands to spots in the city. New ones keep the head at 1024 but the body and hair
 # at 512, so 35 more people cost little memory on the 3 GB iPad.
 EVERYDAY = ['Adults/Female_Adult_03', 'Adults/Female_Adult_05', 'Adults/Female_Adult_09', 'Adults/Female_Adult_12',
             'Adults/Female_Adult_17', 'Adults/Male_Adult_01', 'Adults/Male_Adult_03', 'Adults/Male_Adult_04',
@@ -32,8 +32,8 @@ EVERYDAY = ['Adults/Female_Adult_03', 'Adults/Female_Adult_05', 'Adults/Female_A
 CITY = ['Adults/Female_Adult_02', 'Adults/Female_Adult_15', 'Adults/Male_Adult_17',
         'Professions/Business_Female_01', 'Professions/Business_Female_02', 'Professions/Business_Female_03',
         'Professions/Business_Male_01', 'Professions/Business_Male_02', 'Professions/Business_Male_03',
-        'Professions/Business_Male_04', 'Professions/Chef_Female_01', 'Professions/Delivery_Male_01',
-        'Professions/Construction_Male_01', 'Professions/Construction_Male_02', 'Professions/Security_Male_01',
+        'Professions/Business_Male_04', 'Professions/Delivery_Male_01',
+        'Professions/Construction_Male_02', 'Professions/Security_Male_01',
         'Professions/Police_Male_01']
 SMALL = {os.path.basename(r) for r in EVERYDAY + CITY}
 BACKGROUND = BACKGROUND + EVERYDAY + CITY
