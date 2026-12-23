@@ -532,7 +532,7 @@ namespace Trailer
             {
                 float km = new Vector2(pl.x - me.x, pl.z - me.z).magnitude / 1000f;
                 if (km < 0.12f) continue;                          // where you are now
-                if (Ranch.RanchHud.Button(new Rect(p.x + pad, y, p.width - pad * 2f, row * 0.9f), $"{pl.name}   ({km:0.0} km)", button)) StartCoroutine(Drive(pl));
+                if (Ranch.RanchHud.Button(new Rect(p.x + pad, y, p.width - pad * 2f, row * 0.9f), $"{pl.name}   ({km / 1.60934f:0.0} mi)", button)) StartCoroutine(Drive(pl));
                 y += row;
             }
             if (Ranch.RanchHud.Button(new Rect(p.x + p.width * 0.35f, p.yMax - u * 3f, p.width * 0.3f, u * 2.4f), "Close", button)) choosing = false;

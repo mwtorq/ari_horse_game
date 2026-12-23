@@ -460,6 +460,17 @@ for k_ in np.nonzero(np.abs(_dl) > 0.02)[0]:
     _wmax[sl_] = np.maximum(_wmax[sl_], w_)
 h = h + _wmax * np.where(_wt > 0, _acc / np.maximum(_wt, 1e-6), 0.0)
 print("tundra road: worst grade %.0f%% -> %.0f%% along it" % (100 * np.abs(np.diff(_prof)).max() / 2.0, 100 * np.abs(np.diff(_t)).max() / 2.0))
+# Side caves (user, Dec 23: "Hilltop Cave - can't enter?"): the hills raised behind the mouths (B517) filled the
+# tunnels with ground, so the floor stood up to 13 m high inside them. Cut a level floor through each tunnel.
+for key_, label_, mouth_, yaw_ in CAVES:
+    fx_, fz_ = math.sin(math.radians(yaw_)), math.cos(math.radians(yaw_))
+    into_ = -((X - mouth_[0]) * fx_ + (Z - mouth_[1]) * fz_)
+    side_ = -(X - mouth_[0]) * fz_ + (Z - mouth_[1]) * fx_
+    fl_ = float(h[int((P[key_][1] + HALF) / D), int((P[key_][0] + HALF) / D)])
+    w_ = (1 - smoothstep(3.2, 6.0, np.abs(side_))) * (1 - smoothstep(11.0, 15.0, into_)) * smoothstep(-12.0, -8.0, into_)
+    before_ = float(np.max(np.where(w_ > 0.99, h - fl_, -99)))
+    h = np.where(w_ > 0, h * (1 - w_) + np.minimum(h, fl_) * w_, h)
+    print("cave floor", key_, "highest ground in the tunnel %.1f m above the mouth, now %.1f m" % (before_, float(np.max(np.where(w_ > 0.99, h - fl_, -99)))))
 h[i0:i0 + n_r, i0:i0 + n_r] = rsub
 
 # ------------------------------------------------------------------ splat weights

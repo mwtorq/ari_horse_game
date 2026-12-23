@@ -89,6 +89,14 @@ namespace Ranch
         float safeAt;
         GUIStyle hintStyle, buttonStyle;
 
+        /// <summary>Last good ground after a jump elsewhere (a cave passage, map travel), so the safety net
+        /// doesn't send the player back from a place far below where they were (Mossy Cave to the sea city).</summary>
+        public void SetSafeSpot(Vector3 spot)
+        {
+            safeSpot = spot + Vector3.up * 0.2f;
+            safeAt = Time.time + 3f;
+        }
+
         void Start()
         {
             body = GetComponent<CharacterController>();
