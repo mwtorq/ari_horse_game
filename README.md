@@ -200,7 +200,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - A live 3D view of the real rider and horse that you can drag to turn while you design.
 
 ### Opening story
-- A **3D New York apartment at dusk**: brick walls, radiator, moving boxes, a city view out the window with lights coming on in the windows across the street. Your own rider sits on the couch holding a pink phone.
+- A **3D New York apartment at dusk**: brick walls, radiator, moving boxes, a city view out the window with New York's wooden water towers on the roofs and lights coming on in the windows across the street. Your own rider sits on the couch holding a pink phone.
 - A phone call from Mom about Great-Grandma Nina's farm, with messages and **then-and-now photos** of the farm, rendered live from the actual ranch (repaired, then rundown).
 - A hint that the town is "like another world" (strange lights, horses that seem to understand you), without giving away the hidden sea city.
 - The phone's pages (a video of you riding at age five, the ringing call, Mom's messages and photos) are shown on the 3D phone's glass, and you tap them there. Your rider holds the phone in one hand, the phone resting on her palm with each finger bent round its far edge and the thumb along the near edge, the other hand on her lap, with framed prints of the farm on the wall behind her. The apartment is furnished like a home: display shelves with a horse figure, a photo, a plant and an unpacked box, and a reading chair by the window, each standing in its own soft shade on the floor.
