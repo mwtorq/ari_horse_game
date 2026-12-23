@@ -257,8 +257,11 @@ namespace Ranch
             FindStirrups();
             if (!hasStir) return false;
             stirAt = float.MaxValue;
+            Vector3 l0 = footL.position, r0 = footR.position;
             Stirrups();
             stirAt = 0f;
+            Debug.Log($"[Ranch] stirrups on {horse.name}: saddle {saddle.name}, left tread {stirSpace.TransformPoint(stirL)} foot {l0} -> {footL.position}, " +
+                      $"right tread {stirSpace.TransformPoint(stirR)} foot {r0} -> {footR.position}, horse at {horse.transform.position}");
             return true;
         }
 
@@ -284,7 +287,7 @@ namespace Ranch
         {
             if (upper == null || mid == null || end == null) return;
             // A tread found far from the foot is a wrong find (an odd saddle mesh): leave that leg as posed.
-            if ((end.position - t).sqrMagnitude > 0.5f * 0.5f) return;
+            if ((end.position - t).sqrMagnitude > 0.5f * 0.5f) { Debug.Log($"[Ranch] stirrup too far for {end.name}: {(end.position - t).magnitude:0.00} m"); return; }
             Quaternion keepFoot = end.rotation;
             Vector3 a = upper.position, b = mid.position, c = end.position;
             float lab = (b - a).magnitude, lcb = (c - b).magnitude;
