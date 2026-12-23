@@ -49,11 +49,11 @@ namespace Opening
                 case Mood.Nostalgic: want[Smile] = 50f; want[Brows] = 18f; break;
                 case Mood.Curious: want[Brows] = 28f; want[Smile] = 10f; break;
                 case Mood.Worried: want[Brows] = 55f; want[Sad] = 18f; break;
-                case Mood.Shock: want[Surprise] = 62f; want[Brows] = 40f; break;
+                case Mood.Shock: want[Surprise] = 48f; want[Brows] = 46f; break;
                 case Mood.Sad: want[Sad] = 62f; want[Brows] = 38f; break;
                 case Mood.Cry: want[Cry] = 55f; want[Sad] = 40f; want[Closed] = 38f; break;
                 case Mood.Moved: want[Sad] = 28f; want[Smile] = 30f; want[Brows] = 32f; break;
-                case Mood.Amazed: want[Surprise] = 65f; want[Smile] = 45f; want[Brows] = 30f; want[Mouth] = 12f; break;
+                case Mood.Amazed: want[Surprise] = 42f; want[Smile] = 50f; want[Brows] = 34f; break;   // lips stay closed: parted, the inner lip read as a red strip
                 case Mood.Smile: want[Smile] = 85f; want[Brows] = 10f; break;
                 case Mood.Resolve: want[Smile] = 55f; want[Brows] = 8f; break;
             }
@@ -71,7 +71,7 @@ namespace Opening
             float b = blinkAt < 0f ? 0f : t - blinkAt;
             float blink = b < 0.07f ? b / 0.07f : b < 0.2f ? 1f - (b - 0.07f) / 0.13f : 0f;
             // Talking: the mouth opens and closes with the syllables.
-            float mouth = talking ? 18f + 26f * Mathf.Abs(Mathf.Sin(t * 10.5f)) * (0.6f + 0.4f * Mathf.Sin(t * 3.1f + 1f)) : 0f;
+            float mouth = talking ? 10f + 22f * Mathf.Abs(Mathf.Sin(t * 10.5f)) * (0.6f + 0.4f * Mathf.Sin(t * 3.1f + 1f)) : 0f;
             foreach (var (r, idx) in parts)
             {
                 if (r == null) continue;

@@ -235,6 +235,7 @@ namespace World
                     foreach (var c in Physics.OverlapSphere(hit.point + Vector3.up * 1.2f, 1.3f, ~0, QueryTriggerInteraction.Ignore))
                         if (!(c is TerrainCollider)) { blocked = true; break; }
                     if (blocked) continue;
+                    if (!OpenAround(hit.point)) continue;                       // inside a fountain basin, a pen, a nook
                     float score = hit.point.y + r * 0.08f;                      // low ground near the middle
                     if (score >= bestScore) continue;
                     bestScore = score;
@@ -244,6 +245,21 @@ namespace World
                 if (any && ring >= 3) break;
             }
             return any;
+        }
+
+        /// <summary>True when the ground stays open terrain for 3 m all round: eight rays down must all land on the
+        /// terrain within half a meter of the spot's height (user: "teleport to town puts you IN the fountain": the
+        /// middle of a basin is open sky over terrain, but its rim is not).</summary>
+        static bool OpenAround(Vector3 p)
+        {
+            for (int k = 0; k < 8; k++)
+            {
+                float a = k * Mathf.PI / 4f;
+                var from = new Vector3(p.x + Mathf.Cos(a) * 3f, p.y + 40f, p.z + Mathf.Sin(a) * 3f);
+                if (!Physics.Raycast(from, Vector3.down, out RaycastHit h, 80f, ~0, QueryTriggerInteraction.Ignore)) return false;
+                if (!(h.collider is TerrainCollider) || Mathf.Abs(h.point.y - p.y) > 0.5f) return false;
+            }
+            return true;
         }
 
         void TravelTo(int i)
@@ -269,7 +285,12 @@ namespace World
                         System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
                     var mount = t.GetProperty("Mount", F)?.GetValue(mb) as Component;
                     var led = t.GetField("leading", F)?.GetValue(mb) as Component;
-                    if (mount != null) { PutHorse(mount, spot, yaw); moved = true; }
+                    if (mount != null)
+                    {
+                        PutHorse(mount, spot, yaw);
+                        (mb as Ranch.RanchPlayer)?.SetSafeSpot(spot);   // the rider's safety net moves along too
+                        moved = true;
+                    }
                     else
                     {
                         MovePlayer(mb.transform, spot, yaw);

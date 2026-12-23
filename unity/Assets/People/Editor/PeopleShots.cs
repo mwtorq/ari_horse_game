@@ -122,6 +122,7 @@ namespace People.EditorTools
             Lineup(dir, cam, render);
             HoursLog();
             try { ChatProbe(); } catch (Exception e) { Debug.LogWarning("[People] chat probe failed: " + e); }
+            try { StrideProbe(); } catch (Exception e) { Debug.LogWarning("[People] stride probe failed: " + e); }
             Debug.Log("[People] motion shots -> " + dir);
         }
 
@@ -297,6 +298,74 @@ namespace People.EditorTools
                     Hidden.Clear();
                     foreach (var go in made) UnityEngine.Object.DestroyImmediate(go);
                 }
+            }
+        }
+
+        // B574: how far the planted foot slides while walking. The planted (lower) foot should stay still on the
+        // ground: its own forward speed relative to the body plus the body's ground speed is the slide. Measured with
+        // the old scripted speed (walkSpeed) and with the clip's root travel that PersonWander now uses.
+        static void StrideProbe()
+        {
+            var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            foreach (var n in new[] { "Townsfolk_Heather", "Townsfolk_Danny", "Background_Female_Adult_04", "Background_Male_Adult_05" })
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PeopleBuilder.PrefabDir}/{n}.prefab");
+                if (prefab == null) { Debug.Log("[People] stride probe: no prefab " + n); continue; }
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+                try
+                {
+                    go.transform.SetPositionAndRotation(new Vector3(0f, 0f, 40f), Quaternion.identity);
+                    var a = go.GetComponent<Animator>(); a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                    a.Rebind(); a.Update(0f);
+                    var w = go.GetComponent<PersonWander>();
+                    typeof(PersonWander).GetMethod("Start", flags).Invoke(w, null);
+                    // Keep the walk: with Speed 0 the Any State transitions take the animator straight back to Idle.
+                    int style = a.GetInteger("WalkVar"); string ws = style == 0 ? "Walk" : "Walk" + (style + 1);
+                    a.SetFloat("Speed", w.walkSpeed); a.SetBool("Talking", false);
+                    a.Play(ws, 0, 0f); a.Update(0f);
+                    var lf = a.GetBoneTransform(HumanBodyBones.LeftFoot); var rf = a.GetBoneTransform(HumanBodyBones.RightFoot);
+                    const float dt = 1f / 60f; const int frames = 180;
+                    float root = 0f, slipScript = 0f, slipRoot = 0f; int planted = 0;
+                    Vector3 pl = go.transform.InverseTransformPoint(lf.position), pr = go.transform.InverseTransformPoint(rf.position);
+                    for (int i = 0; i < frames; i++)
+                    {
+                        a.Update(dt);
+                        float step = Mathf.Max(0f, Vector3.Dot(a.deltaPosition, go.transform.forward));
+                        root += step;
+                        var l = go.transform.InverseTransformPoint(lf.position); var r = go.transform.InverseTransformPoint(rf.position);
+                        bool left = l.y < r.y;
+                        float footV = ((left ? l.z - pl.z : r.z - pr.z)) / dt;   // planted foot moves back relative to the body
+                        if (i > 10)
+                        {
+                            slipScript += Mathf.Abs(footV + w.walkSpeed);
+                            slipRoot += Mathf.Abs(footV + step / dt);
+                            planted++;
+                        }
+                        pl = l; pr = r;
+                    }
+                    float rootSpeed = root / (frames * dt);
+                    float nt = a.GetCurrentAnimatorStateInfo(0).normalizedTime;
+                    // Second measure that does not rely on the animator clock: pose the clip at 48 points and take
+                    // the planted foot's backward speed (median of the frames where the lower foot moves back).
+                    var clip = a.GetCurrentAnimatorClipInfo(0).Length > 0 ? a.GetCurrentAnimatorClipInfo(0)[0].clip : null;
+                    float len = clip != null ? clip.length : 1f;
+                    var back = new List<float>();
+                    Vector3 ql = Vector3.zero, qr = Vector3.zero;
+                    for (int i = 0; i <= 48; i++)
+                    {
+                        a.SetFloat("Speed", w.walkSpeed); a.Play(ws, 0, i / 48f); a.Update(0f); a.Update(0f);
+                        var l = go.transform.InverseTransformPoint(lf.position); var r = go.transform.InverseTransformPoint(rf.position);
+                        if (i > 0) { bool left = l.y < r.y; float v = -((left ? l.z - ql.z : r.z - qr.z)) / (len / 48f); back.Add(v); }
+                        ql = l; qr = r;
+                    }
+                    back.Sort();
+                    float stance = back.Count > 0 ? back[back.Count / 2] : 0f;
+                    Debug.Log($"[People] stride probe2 {n} ({ws}): clip {(clip != null ? clip.name : "-")} length {len:F2} s, avgSpeed {(clip != null ? clip.averageSpeed.magnitude : 0f):F3} x humanScale {a.humanScale:F3}, " +
+                              $"planted foot moves back at {stance:F3} m/s (median), animator clock after 3 s: {nt:F2} cycles, hips z {go.transform.InverseTransformPoint(a.GetBoneTransform(HumanBodyBones.Hips).position).z:F3}");
+                    Debug.Log($"[People] stride probe {n}: scripted {w.walkSpeed:F3} m/s, clip root {rootSpeed:F3} m/s, " +
+                              $"planted-foot slide {slipScript / Mathf.Max(1, planted):F3} m/s scripted vs {slipRoot / Mathf.Max(1, planted):F3} m/s root");
+                }
+                finally { UnityEngine.Object.DestroyImmediate(go); }
             }
         }
 

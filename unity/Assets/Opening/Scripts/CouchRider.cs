@@ -230,8 +230,8 @@ namespace Opening
             float bestScore = float.MaxValue;
             restTaken = false;                                              // read the clip's finger pose this frame
             if (fingers != null)
-                for (int ix = -4; ix <= 6; ix++)
-                    for (int iz = -1; iz <= 4; iz++)
+                for (int ix = -5; ix <= 7; ix++)
+                    for (int iz = -1; iz <= 6; iz++)
                     {
                         Vector3 off = side * (ix * 0.004f) - pf * (iz * 0.003f);
                         PlaceHand(arm, fore, hand, mid, fingers, knuckle0 + off, along, p2i, palm, pf, elbow);
@@ -323,8 +323,8 @@ namespace Opening
         {
             Vector3 d = p - phone.position;
             float x = Mathf.Abs(Vector3.Dot(d, phone.right)), y = Mathf.Abs(Vector3.Dot(d, pu)), z = Vector3.Dot(d, pf);
-            if (z < half - 0.002f || x > hw - 0.003f || y > HalfHeight) return 0f;
-            return 0.01f + (hw - 0.003f - x);
+            if (z < half - 0.004f || x > hw + 0.002f || y > HalfHeight) return 0f;   // the rider's rebuilt fingers (PR 330) are a little fuller than the opening's old slim ones
+            return 0.01f + (hw + 0.002f - x);
         }
 
         /// <summary>Lower is better: any finger, knuckle or palm point inside the case costs a lot; finger pads
@@ -340,12 +340,12 @@ namespace Opening
                 for (int k = 0; k <= 3; k++)
                 {
                     float t = k / 3f;
-                    pen += Mathf.Max(0f, 0.0085f - CaseDistance(Vector3.Lerp(j0, j1, t), pu, pf, hw, half));
-                    pen += Mathf.Max(0f, 0.0078f - CaseDistance(Vector3.Lerp(j1, j2, t), pu, pf, hw, half));
-                    pen += Mathf.Max(0f, 0.0070f - CaseDistance(Vector3.Lerp(j2, tip, t), pu, pf, hw, half));
-                    pen += Mathf.Max(0f, 0.0120f - CaseDistance(Vector3.Lerp(hand.position, j0, t), pu, pf, hw, half));
+                    pen += Mathf.Max(0f, 0.0092f - CaseDistance(Vector3.Lerp(j0, j1, t), pu, pf, hw, half));
+                    pen += Mathf.Max(0f, 0.0085f - CaseDistance(Vector3.Lerp(j1, j2, t), pu, pf, hw, half));
+                    pen += Mathf.Max(0f, 0.0077f - CaseDistance(Vector3.Lerp(j2, tip, t), pu, pf, hw, half));
+                    pen += Mathf.Max(0f, 0.0130f - CaseDistance(Vector3.Lerp(hand.position, j0, t), pu, pf, hw, half));
                 }
-                gap += Mathf.Abs(CaseDistance(tip, pu, pf, hw, half) - 0.007f);
+                gap += Mathf.Abs(CaseDistance(tip, pu, pf, hw, half) - 0.0078f);
                 // Nothing over the picture: any finger point in front of the glass, inside its edges, costs a lot.
                 for (int k = 0; k <= 3; k++) pen += OverGlass(Vector3.Lerp(j1, j2, k / 3f), pu, pf, hw, half) + OverGlass(Vector3.Lerp(j2, tip, k / 3f), pu, pf, hw, half);
                 gap += Mathf.Abs(CaseDistance(j0, pu, pf, hw, half) - 0.012f) * 0.5f;
