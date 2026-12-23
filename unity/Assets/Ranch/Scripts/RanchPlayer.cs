@@ -538,9 +538,7 @@ namespace Ranch
         Rect ActionRect(int slot)
         {
             // Smaller than they were (0.12 of the screen): "all the horse movement buttons are too big" (B458).
-            float h = Mathf.Max(40f, Ranch.RanchHud.ButtonBase * 0.088f);
-            float w = h * 2.5f;
-            return new Rect(Screen.safeArea.xMax - w - h * 0.5f, Screen.height - RanchHud.BottomInset - (h * 1.25f) * (slot + 1) - h * 0.3f, w, h);
+            return RanchHud.ActionSlot(slot);
         }
 
         bool OverButton(Vector2 gui)

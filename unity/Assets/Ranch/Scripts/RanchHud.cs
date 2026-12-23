@@ -205,6 +205,16 @@ namespace Ranch
         }
 
         /// <summary>Row i (from 0) of the list under the three-dot button.</summary>
+        /// <summary>The right-hand column of action buttons, slot 0 at the bottom (riding: 0 Get off, 1 slower,
+        /// 2 faster, 3 Jump, 4 Dressage, 5 Collected). col 1 is the column just left of it.</summary>
+        public static Rect ActionSlot(int slot, int col = 0)
+        {
+            // Smaller than they were (0.12 of the screen): "all the horse movement buttons are too big" (B458).
+            float h = Mathf.Max(40f, ButtonBase * 0.088f);
+            float w = h * 2.5f;
+            return new Rect(Screen.safeArea.xMax - w - h * 0.5f - col * (w + h * 0.25f), Screen.height - BottomInset - (h * 1.25f) * (slot + 1) - h * 0.3f, w, h);
+        }
+
         public static Rect MenuSlot(int i)
         {
             float h = H, w = h * 3.6f;
