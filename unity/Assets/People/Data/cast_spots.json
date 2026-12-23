@@ -67,37 +67,37 @@
   {
    "prefab": "Townsfolk_Danny",
    "place": "town",
-   "dx": 27.9,
-   "dz": -2.4,
-   "yaw": -85.1,
-   "wander": 2,
+   "dx": 35.0,
+   "dz": -4.7,
+   "yaw": 110,
+   "wander": 0.6,
    "dy": 0
   },
   {
    "prefab": "Townsfolk_Joe",
    "place": "town",
-   "dx": 33.5,
-   "dz": -5.0,
-   "yaw": -90.0,
-   "wander": 2,
+   "dx": 36.4,
+   "dz": -5.2,
+   "yaw": -70,
+   "wander": 0.6,
    "dy": 0
   },
   {
    "prefab": "Townsfolk_Addie",
    "place": "town",
-   "dx": 30.3,
-   "dz": 0.5,
-   "yaw": -90.9,
-   "wander": 2,
+   "dx": -50.0,
+   "dz": 4.7,
+   "yaw": 110,
+   "wander": 0.6,
    "dy": 0
   },
   {
    "prefab": "Townsfolk_Caroline",
    "place": "town",
-   "dx": -33.5,
-   "dz": 5.0,
-   "yaw": 90.0,
-   "wander": 2,
+   "dx": -48.6,
+   "dz": 5.2,
+   "yaw": -70,
+   "wander": 0.6,
    "dy": 0
   },
   {
@@ -666,6 +666,146 @@
    "yaw": 180.0,
    "wander": 2,
    "dy": 0
+  },
+  {
+   "prefab": "Background_Female_Adult_04",
+   "place": "town",
+   "dx": 35,
+   "dz": 5,
+   "yaw": 90,
+   "wander": 2.5,
+   "dy": 0,
+   "lane": 2.5
+  },
+  {
+   "prefab": "Background_Male_Adult_05",
+   "place": "town",
+   "dx": -58,
+   "dz": 5,
+   "yaw": -90,
+   "wander": 2.5,
+   "dy": 0,
+   "lane": 2.5
+  },
+  {
+   "prefab": "Background_Female_Adult_13",
+   "place": "town",
+   "dx": 56,
+   "dz": 5,
+   "yaw": -90,
+   "wander": 2.5,
+   "dy": 0,
+   "lane": 2.5
+  },
+  {
+   "prefab": "Background_Male_Adult_13",
+   "place": "town",
+   "dx": -34.5,
+   "dz": -5,
+   "yaw": 90,
+   "wander": 2.5,
+   "dy": 0,
+   "lane": 2.5
+  },
+  {
+   "prefab": "Background_Female_Adult_08",
+   "place": "town",
+   "dx": 48,
+   "dz": -5,
+   "yaw": -90,
+   "wander": 2.5,
+   "dy": 0,
+   "lane": 2.5
+  },
+  {
+   "prefab": "Background_Wood_Male_01",
+   "place": "town",
+   "dx": -54.5,
+   "dz": -5,
+   "yaw": 90,
+   "wander": 2.5,
+   "dy": 0,
+   "lane": 2.5
+  },
+  {
+   "prefab": "Background_Female_Adult_07",
+   "place": "town",
+   "dx": 5,
+   "dz": -50,
+   "yaw": 0,
+   "wander": 2.5,
+   "dy": 0,
+   "lane": 2.5
+  },
+  {
+   "prefab": "Background_Male_Adult_02",
+   "place": "town",
+   "dx": -5,
+   "dz": 26.5,
+   "yaw": 180,
+   "wander": 2.5,
+   "dy": 0,
+   "lane": 2.5
+  },
+  {
+   "prefab": "Background_Male_Adult_08",
+   "place": "city",
+   "dx": -154,
+   "dz": -120.5,
+   "yaw": 90,
+   "wander": 3.0,
+   "dy": 0,
+   "lane": 3.0
+  },
+  {
+   "prefab": "Background_Female_Adult_14",
+   "place": "city",
+   "dx": -100,
+   "dz": -120.5,
+   "yaw": -90,
+   "wander": 3.0,
+   "dy": 0,
+   "lane": 3.0
+  },
+  {
+   "prefab": "Background_Male_Adult_11",
+   "place": "city",
+   "dx": -67,
+   "dz": -120.5,
+   "yaw": 90,
+   "wander": 3.0,
+   "dy": 0,
+   "lane": 3.0
+  },
+  {
+   "prefab": "Background_Female_Adult_01",
+   "place": "city",
+   "dx": -174,
+   "dz": -103.5,
+   "yaw": 90,
+   "wander": 3.0,
+   "dy": 0,
+   "lane": 3.0
+  },
+  {
+   "prefab": "Background_Male_Adult_05",
+   "place": "city",
+   "dx": -143,
+   "dz": -103.5,
+   "yaw": -90,
+   "wander": 3.0,
+   "dy": 0,
+   "lane": 3.0
+  },
+  {
+   "prefab": "Background_Female_Adult_04",
+   "place": "city",
+   "dx": -69,
+   "dz": -103.5,
+   "yaw": -90,
+   "wander": 3.0,
+   "dy": 0,
+   "lane": 3.0
   }
  ]
 }

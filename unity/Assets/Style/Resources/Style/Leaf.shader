@@ -104,10 +104,35 @@ Shader "Style/Leaf"
                 return o;
             }
 
+            float DabHash(float3 p)
+            {
+                p = frac(p * 0.1031);
+                p += dot(p, p.yzx + 33.33);
+                return frac((p.x + p.y) * p.z);
+            }
+
+            // Leaf-sized patches of lighter and darker green in world space, with crisp edges: painted on the
+            // solid crown core, so it reads as leaf masses in shade rather than one flat green slab.
+            half Dabs(float3 p)
+            {
+                float3 c = floor(p), f = frac(p);
+                f = f * f * (3.0 - 2.0 * f);
+                float a0 = lerp(DabHash(c), DabHash(c + float3(1, 0, 0)), f.x);
+                float a1 = lerp(DabHash(c + float3(0, 1, 0)), DabHash(c + float3(1, 1, 0)), f.x);
+                float b0 = lerp(DabHash(c + float3(0, 0, 1)), DabHash(c + float3(1, 0, 1)), f.x);
+                float b1 = lerp(DabHash(c + float3(0, 1, 1)), DabHash(c + float3(1, 1, 1)), f.x);
+                return lerp(lerp(a0, a1, f.y), lerp(b0, b1, f.y), f.z);
+            }
+
             half4 frag(Varyings i) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(i);
                 half3 albedo = LeafSample(i.uv).rgb * _BaseColor.rgb;
+                if (_Flat > 0.5h)
+                {
+                    half dab = Dabs(i.positionWS * 4.5);
+                    albedo *= dab < 0.40h ? 0.78h : dab < 0.60h ? 0.94h : 1.10h;
+                }
                 // The mesh normals are the rounded normals of each leaf mass, the same on both faces of a card.
                 // The solid core of a crown is lit evenly as leaf shade (its own facets would show otherwise).
                 half3 N = normalize(lerp(normalize(i.normalWS), half3(0.0h, -1.0h, 0.0h), _Flat));
