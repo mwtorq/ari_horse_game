@@ -193,6 +193,14 @@ No attribution is required; recorded here for provenance. Files under `unity/Ass
 | [Blackbird song, solo](https://freesound.org/s/725332/) | Sacha.Julien | `Ambient/Forest/spot_day` (gated) |
 | [Blackbird (isolated)](https://freesound.org/s/811988/) | richwise | `Ambient/Ranch/spot_day`, `Ambient/Forest/spot_day` (gated) |
 | [Crow Caw](https://freesound.org/s/813115/) | qubodup | `Ambient/Ranch/spot_day`, `Ambient/Forest/spot_day` |
+| [Great Horned Owls](https://freesound.org/s/763194/) | Bansemer | `Ambient/Ranch/spot_night`, `Ambient/Forest/spot_night` (single hoots, gated) |
+| [Great Horned Owl Duet at Canaveral Seashore](https://freesound.org/s/612651/) | felix.blume | `Ambient/Ranch/spot_night`, `Ambient/Forest/spot_night` (gated) |
+| [Cricket singing (close recording)](https://freesound.org/s/476082/) | felix.blume | `Ambient/Ranch/spot_night`, `Ambient/Forest/spot_night` (chirps re-spaced into short bursts) |
+| [Single Cricket Chirping, Close Perspective 01](https://freesound.org/s/753271/) | HECKFRICKER | `Ambient/Ranch/spot_night`, `Ambient/Forest/spot_night` |
+| [A coyote is howling at night in the Gran Sabana](https://freesound.org/s/376832/) | felix.blume | `Ambient/Ranch/coyote_night`, `Ambient/Forest/coyote_night` (gated) |
+| [Rooster crow](https://freesound.org/s/200339/) | jsbarrett | `Ambient/Ranch/rooster_dawn` |
+| [Rooster crows](https://freesound.org/s/200334/) | jsbarrett | `Ambient/Ranch/rooster_dawn` |
+| [Rooster crow](https://freesound.org/s/582624/) | arelitron | `Ambient/Ranch/rooster_dawn` |
 | [clatter of hooves 2.wav](https://freesound.org/s/571312/) | maciejadach | `Hoof/Stone/trot`, `Hoof/Wood/walk (layer)` |
 | [SFX - Horse - Walk.wav](https://freesound.org/s/581833/) | MrFizzywig | `Hoof/Dirt/walk`, `Hoof/Gravel/walk (layer)`, `Hoof/Water/walk (layer)` |
 | [SFX - Horse - Trot.wav](https://freesound.org/s/581834/) | MrFizzywig | `Hoof/Dirt/trot` |
