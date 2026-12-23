@@ -356,17 +356,19 @@ namespace Style
             if (sun == null) sun = RenderSettings.sun;
             // Night, as drawn games show it: readable blue moonlight rather than near black. The day clock turns
             // the light blue for the moon, so its color says how far into the night it is.
-            float night = 0f;
+            float night = 0f, dusk = 0f;
             if (sun != null)
             {
                 Color raw = sunColor.Take(sun.color);
                 night = Mathf.Clamp01((raw.b - raw.r) / Mathf.Max(raw.b, 1e-3f) * 3f);
+                // Sunset: the low orange sun leaves the ground dim; drawn games keep it glowing warm
+                dusk = Mathf.Clamp01(((raw.r - raw.b) / Mathf.Max(raw.r, 1e-3f) - 0.2f) * 2.5f);
                 sun.color = sunColor.Put(raw * SunTint);
-                sun.intensity = sunPower.Put(F(sunPower.Take(F(sun.intensity)).r * SunGain * (1f + 0.7f * night))).r;
+                sun.intensity = sunPower.Put(F(sunPower.Take(F(sun.intensity)).r * SunGain * (1f + 0.7f * night + 0.7f * dusk))).r;
                 sun.shadowStrength = sunShadow.Put(F(sunShadow.Take(F(sun.shadowStrength)).r * ShadowGain)).r;
             }
-            RenderSettings.ambientSkyColor = ambSky.Put(ambSky.Take(RenderSettings.ambientSkyColor) * SkyFill + NightFill * night);
-            RenderSettings.ambientEquatorColor = ambSide.Put(ambSide.Take(RenderSettings.ambientEquatorColor) * SideFill + NightFill * (0.8f * night));
+            RenderSettings.ambientSkyColor = ambSky.Put(ambSky.Take(RenderSettings.ambientSkyColor) * SkyFill + NightFill * night + DuskFill * dusk);
+            RenderSettings.ambientEquatorColor = ambSide.Put(ambSide.Take(RenderSettings.ambientEquatorColor) * SideFill + NightFill * (0.8f * night) + DuskFill * (0.9f * dusk));
             RenderSettings.ambientGroundColor = ambGround.Put(ambGround.Take(RenderSettings.ambientGroundColor) * GroundFill);
             RenderSettings.fogColor = fogColor.Put(fogColor.Take(RenderSettings.fogColor) * HazeTint);
             RenderSettings.fogStartDistance = fogStart.Put(F(fogStart.Take(F(RenderSettings.fogStartDistance)).r * HazeStart)).r;
@@ -619,6 +621,7 @@ namespace Style
             if (!on) grassWas.Clear();
         }
 
+        static readonly Color DuskFill = new Color(0.17f, 0.115f, 0.10f, 0f);
         static readonly Color NightFill = new Color(0.05f, 0.075f, 0.15f, 0f);
         const float GrassTall = 1.35f, GrassWide = 1.1f;
         static bool grassTall;

@@ -26,6 +26,7 @@ namespace People.EditorTools
             PeopleBuilder.EnsureBuilt();
             Directory.CreateDirectory(dir);
             string before = EditorSceneManager.GetActiveScene().path;
+            try { Sidewalks(dir, render); } catch (Exception e) { Debug.LogWarning("[People] sidewalk stills failed: " + e.Message); }
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             try { ShotsInScene(dir, render); }
             finally { if (!string.IsNullOrEmpty(before)) EditorSceneManager.OpenScene(before, OpenSceneMode.Single); }
@@ -120,6 +121,7 @@ namespace People.EditorTools
             RiderFaces(dir, cam, render);
             Lineup(dir, cam, render);
             HoursLog();
+            try { ChatProbe(); } catch (Exception e) { Debug.LogWarning("[People] chat probe failed: " + e); }
             Debug.Log("[People] motion shots -> " + dir);
         }
 
@@ -159,12 +161,101 @@ namespace People.EditorTools
                         Shoot(anim, cam, render, Path.Combine(dir, $"people-{model.ToLowerInvariant()}-{(shape == "" ? "neutral" : shape.ToLowerInvariant())}.png"), false);
                     }
                     Debug.Log($"[People] face shapes {model}: {string.Join(", ", found)} (meshes carrying each)");
+                    // Sunlit from the side, with shadows (B577: the face must stay clean in sunlight).
+                    foreach (var r in smrs) for (int i = 0; i < (r.sharedMesh ? r.sharedMesh.blendShapeCount : 0); i++) r.SetBlendShapeWeight(i, 0f);
+                    var sun = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None).FirstOrDefault(l => l.type == LightType.Directional);
+                    if (sun != null && anim != null)
+                    {
+                        var (shadows, rot) = (sun.shadows, sun.transform.rotation);
+                        sun.shadows = LightShadows.Soft;
+                        sun.transform.rotation = Quaternion.Euler(30f, 235f, 0f);
+                        Face(cam, anim);
+                        Shoot(anim, cam, render, Path.Combine(dir, $"people-{model.ToLowerInvariant()}-sunlit.png"), false);
+                        var urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
+                        if (urp != null) Debug.Log($"[People] sunlit {model}: pipeline shadow bias depth {urp.shadowDepthBias} normal {urp.shadowNormalBias}, distance {urp.shadowDistance}, cascades {urp.shadowCascadeCount}, res {urp.mainLightShadowmapResolution}");
+                        sun.shadows = shadows; sun.transform.rotation = rot;
+                    }
                 }
                 finally { UnityEngine.Object.DestroyImmediate(go); }
             }
         }
 
         // Every background person side by side (B308), seven to a picture: people-background-lineup-N.png.
+        // In the built scene (before the empty one opens): the sidewalk walkers (PersonWander.lane > 0), posed mid-walk,
+        // seen along the town and city sidewalks. Files people-sidewalk-*.png. The scene is opened again from disk afterwards.
+        static void Sidewalks(string dir, Action<Camera, string> render)
+        {
+            var walkers = UnityEngine.Object.FindObjectsByType<PersonWander>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .Where(w => w.lane > 0.05f).ToArray();
+            int i = 0;
+            foreach (var w in walkers)
+            {
+                var anim = w.GetComponent<Animator>();
+                if (anim == null) continue;
+                anim.applyRootMotion = false;
+                anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                Pose(anim, (i % 3 == 2) ? "Idle" : "Walk", (0.17f + 0.29f * i) % 1f, 0f);
+                Bake(anim, 0f);
+                i++;
+            }
+            Debug.Log($"[People] sidewalk walkers: {walkers.Length}, posed {i}");
+            Physics.SyncTransforms();
+            var cam = new GameObject("Sidewalk cam").AddComponent<Camera>();
+            cam.fieldOfView = 50f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 1500f;
+            void Shot(string file, Vector2 from, Vector2 to)
+            {
+                float y = GroundAt(from) + 1.7f;
+                cam.transform.position = new Vector3(from.x, y, from.y);
+                cam.transform.LookAt(new Vector3(to.x, GroundAt(to) + 1.0f, to.y));
+                render(cam, Path.Combine(dir, file));
+            }
+            try
+            {
+                Shot("people-sidewalk-town-south.png", new Vector2(462f, 25.6f), new Vector2(490f, 25f));
+                Shot("people-sidewalk-town-north.png", new Vector2(418f, 34.4f), new Vector2(390f, 35f));
+                Shot("people-sidewalk-town-cross.png", new Vector2(442.5f, 2f), new Vector2(445f, -20f));
+                Shot("people-sidewalk-city-north.png", new Vector2(2668f, 2643.5f), new Vector2(2720f, 2646.5f));
+                Shot("people-sidewalk-city-south.png", new Vector2(2730f, 2633f), new Vector2(2690f, 2629.5f));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(cam.gameObject); }
+            Keepers(dir, render);
+        }
+
+        // Small-town shopkeepers behind their counters, seen from just inside the door, and the townsfolk on the green.
+        static void Keepers(string dir, Action<Camera, string> render)
+        {
+            var cam = new GameObject("Keeper cam").AddComponent<Camera>();
+            cam.fieldOfView = 55f; cam.nearClipPlane = 0.05f; cam.farClipPlane = 600f;
+            try
+            {
+                foreach (var info in UnityEngine.Object.FindObjectsByType<PersonInfo>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                {
+                    if (info.role != "shopkeeper" || (info.displayName != "Hank" && info.displayName != "Pearl" && info.displayName != "Dot")) continue;
+                    var anim = info.GetComponent<Animator>();
+                    if (anim != null) { anim.applyRootMotion = false; anim.cullingMode = AnimatorCullingMode.AlwaysAnimate; Pose(anim, "Idle", 0.3f, 0f); Bake(anim, 0f); }
+                    var t = info.transform;
+                    cam.transform.position = t.position + t.forward * 3.6f + Vector3.up * 1.6f;
+                    cam.transform.LookAt(t.position + Vector3.up * 1.2f);
+                    Debug.Log($"[People] keeper {info.displayName} at {t.position}");
+                    render(cam, Path.Combine(dir, $"people-keeper-{info.displayName.ToLowerInvariant()}.png"));
+                    // the town green behind them: stand in the shop door and look out across the square
+                    cam.transform.position = t.position + t.forward * 11f + Vector3.up * 1.7f;
+                    cam.transform.rotation = Quaternion.LookRotation(t.forward, Vector3.up) * Quaternion.Euler(8f, 0f, 0f);
+                    render(cam, Path.Combine(dir, $"people-smalltown-{info.displayName.ToLowerInvariant()}.png"));
+                }
+            }
+            finally { UnityEngine.Object.DestroyImmediate(cam.gameObject); }
+        }
+
+        static float GroundAt(Vector2 p)
+        {
+            var hits = Physics.RaycastAll(new Vector3(p.x, 400f, p.y), Vector3.down, 800f, ~0, QueryTriggerInteraction.Ignore);
+            float best = float.NegativeInfinity;
+            foreach (var h in hits) if (h.collider.GetComponentInParent<PersonWander>() == null && h.point.y < 200f) best = Mathf.Max(best, h.point.y);
+            if (float.IsNegativeInfinity(best)) { var t = Terrain.activeTerrain; best = t != null ? t.SampleHeight(new Vector3(p.x, 0f, p.y)) + t.transform.position.y : 0f; }
+            return best;
+        }
+
         static void Lineup(string dir, Camera cam, Action<Camera, string> render)
         {
             var paths = Directory.GetFiles(PeopleBuilder.PrefabDir, "Background_*.prefab").OrderBy(x => x).ToArray();
@@ -200,6 +291,39 @@ namespace People.EditorTools
         }
 
         // How many of the cast are out at a few hours (B306), from the same hours rule PersonWander uses.
+        // B576: two neighbours 1.6 m apart should pair up for a chat, one talking and one listening, and part again.
+        static void ChatProbe()
+        {
+            var made = new List<GameObject>();
+            try
+            {
+                var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+                var ws = new List<PersonWander>();
+                foreach (var (n, x) in new[] { ("Background_Female_Adult_04", 0f), ("Background_Male_Adult_05", 1.6f) })
+                {
+                    var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PeopleBuilder.PrefabDir}/{n}.prefab");
+                    var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab); made.Add(go);
+                    go.transform.position = new Vector3(x, 0f, 30f);
+                    var a = go.GetComponent<Animator>(); a.Rebind(); a.Update(0f);
+                    var w = go.GetComponent<PersonWander>();
+                    typeof(PersonWander).GetMethod("Start", flags).Invoke(w, null);
+                    typeof(PersonWander).GetMethod("OnEnable", flags).Invoke(w, null);
+                    typeof(PersonWander).GetField("nextChat", flags).SetValue(w, -100f);
+                    ws.Add(w);
+                }
+                var chat = typeof(PersonWander).GetMethod("Chat", flags);
+                bool on = (bool)chat.Invoke(ws[0], null);
+                var partner = typeof(PersonWander).GetField("partner", flags);
+                var a0 = ws[0].GetComponent<Animator>(); var a1 = ws[1].GetComponent<Animator>();
+                Debug.Log($"[People] chat probe: paired {on}, partners {(partner.GetValue(ws[0]) as PersonWander)?.name} / {(partner.GetValue(ws[1]) as PersonWander)?.name}, " +
+                          $"talking {a0.GetBool("Talking")}/{a1.GetBool("Talking")}, talk/listen {a0.GetInteger("TalkVar")}/{a1.GetInteger("TalkVar")}");
+                typeof(PersonWander).GetMethod("EndChat", flags).Invoke(ws[0], null);
+                Debug.Log($"[People] chat probe ended: partners {partner.GetValue(ws[0]) == null}/{partner.GetValue(ws[1]) == null}, talking {a0.GetBool("Talking")}/{a1.GetBool("Talking")}");
+                foreach (var w in ws) typeof(PersonWander).GetMethod("OnDisable", flags).Invoke(w, null);
+            }
+            finally { foreach (var g in made) UnityEngine.Object.DestroyImmediate(g); }
+        }
+
         static void HoursLog()
         {
             var spots = File.ReadAllText(PeopleBuilder.Root + "/Data/cast_spots.json");
@@ -286,7 +410,10 @@ namespace People.EditorTools
                 var go = new GameObject("baked " + smr.name);
                 go.transform.SetPositionAndRotation(smr.transform.position + Vector3.up * up, smr.transform.rotation);
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
-                go.AddComponent<MeshRenderer>().sharedMaterials = smr.sharedMaterials;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterials = smr.sharedMaterials;
+                mr.shadowCastingMode = smr.shadowCastingMode;
+                mr.receiveShadows = smr.receiveShadows;
                 smr.enabled = false; Hidden.Add(smr);
                 list.Add(go);
             }

@@ -237,7 +237,7 @@
    "edits": [
     {
      "bone": "neck_base",
-     "pitch": -3,
+     "pitch": -8,
      "scale": 1.0
     },
     {
@@ -248,7 +248,12 @@
     {
      "bone": "BN_Hair_0",
      "pitch": 0.0,
-     "scale": 1.1
+     "scale": 1.25
+    },
+    {
+     "bone": "head",
+     "pitch": 6,
+     "scale": 1.0
     }
    ],
    "coats": [
@@ -487,13 +492,18 @@
    "edits": [
     {
      "bone": "neck_base",
-     "pitch": -4,
+     "pitch": -10,
      "scale": 1.0
     },
     {
      "bone": "BN_Hair_0",
      "pitch": 0.0,
-     "scale": 1.15
+     "scale": 1.3
+    },
+    {
+     "bone": "head",
+     "pitch": 8,
+     "scale": 1.0
     }
    ],
    "coats": [
@@ -566,7 +576,23 @@
    "deep": 1.08,
    "neck": 1.06,
    "legs": 1.04,
-   "edits": [],
+   "edits": [
+    {
+     "bone": "neck_base",
+     "pitch": -5,
+     "scale": 1.0
+    },
+    {
+     "bone": "head",
+     "pitch": 4,
+     "scale": 1.0
+    },
+    {
+     "bone": "BN_Hair_0",
+     "pitch": 0.0,
+     "scale": 1.15
+    }
+   ],
    "coats": [
     {
      "name": "Sorrel",
@@ -654,7 +680,23 @@
    "deep": 1.04,
    "neck": 1.0,
    "legs": 1.0,
-   "edits": [],
+   "edits": [
+    {
+     "bone": "neck_base",
+     "pitch": -5,
+     "scale": 1.0
+    },
+    {
+     "bone": "head",
+     "pitch": 4,
+     "scale": 1.0
+    },
+    {
+     "bone": "BN_Hair_0",
+     "pitch": 0.0,
+     "scale": 1.2
+    }
+   ],
    "coats": [
     {
      "name": "Blanket",
@@ -734,7 +776,23 @@
    "deep": 1.02,
    "neck": 1.04,
    "legs": 1.0,
-   "edits": [],
+   "edits": [
+    {
+     "bone": "neck_base",
+     "pitch": -6,
+     "scale": 1.0
+    },
+    {
+     "bone": "head",
+     "pitch": 4,
+     "scale": 1.0
+    },
+    {
+     "bone": "BN_Hair_0",
+     "pitch": 0.0,
+     "scale": 1.4
+    }
+   ],
    "coats": [
     {
      "name": "Dun",
@@ -951,7 +1009,23 @@
    "deep": 1.0,
    "neck": 1.0,
    "legs": 1.0,
-   "edits": [],
+   "edits": [
+    {
+     "bone": "neck_base",
+     "pitch": -5,
+     "scale": 1.0
+    },
+    {
+     "bone": "head",
+     "pitch": 4,
+     "scale": 1.0
+    },
+    {
+     "bone": "BN_Hair_0",
+     "pitch": 0.0,
+     "scale": 1.2
+    }
+   ],
    "coats": [
     {
      "name": "Pinto",
@@ -1078,7 +1152,17 @@
     {
      "bone": "BN_Hair_0",
      "pitch": 0.0,
-     "scale": 1.2
+     "scale": 1.35
+    },
+    {
+     "bone": "neck_base",
+     "pitch": -8,
+     "scale": 1.0
+    },
+    {
+     "bone": "head",
+     "pitch": 6,
+     "scale": 1.0
     }
    ],
    "coats": [
@@ -1129,13 +1213,18 @@
    "edits": [
     {
      "bone": "neck_base",
-     "pitch": -4,
+     "pitch": -8,
      "scale": 1.0
     },
     {
      "bone": "BN_Hair_0",
      "pitch": 0.0,
      "scale": 1.6
+    },
+    {
+     "bone": "head",
+     "pitch": 6,
+     "scale": 1.0
     }
    ],
    "coats": [
@@ -1187,8 +1276,18 @@
    "edits": [
     {
      "bone": "neck_base",
-     "pitch": -5,
+     "pitch": -10,
      "scale": 1.0
+    },
+    {
+     "bone": "head",
+     "pitch": 8,
+     "scale": 1.0
+    },
+    {
+     "bone": "BN_Hair_0",
+     "pitch": 0.0,
+     "scale": 1.35
     }
    ],
    "coats": [
@@ -1236,7 +1335,23 @@
    "deep": 1.02,
    "neck": 1.02,
    "legs": 1.0,
-   "edits": [],
+   "edits": [
+    {
+     "bone": "neck_base",
+     "pitch": -10,
+     "scale": 1.0
+    },
+    {
+     "bone": "head",
+     "pitch": 8,
+     "scale": 1.0
+    },
+    {
+     "bone": "BN_Hair_0",
+     "pitch": 0.0,
+     "scale": 1.3
+    }
+   ],
    "coats": [
     {
      "name": "Leopard",

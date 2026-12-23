@@ -314,6 +314,8 @@ namespace World
             if (body != null) body.enabled = false;                 // a CharacterController ignores position changes while on
             who.SetPositionAndRotation(spot, Quaternion.Euler(0f, yaw, 0f));
             if (body != null) body.enabled = was;
+            var player = who.GetComponent<Ranch.RanchPlayer>();
+            if (player != null) player.SetSafeSpot(spot);         // or the safety net sends them back (sea city)
         }
 
         void OnApplicationPause(bool paused) { if (paused) Save(); }
