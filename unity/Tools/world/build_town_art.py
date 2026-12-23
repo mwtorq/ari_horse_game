@@ -32,7 +32,7 @@ FONT = "/usr/share/fonts/truetype/crosextra/Caladea-Bold.ttf"     # Apache 2.0; 
 SIGN_FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"   # Bitstream Vera license; baked into the sign atlas
 
 # meters per texture repeat for planar UVs
-UVS = {"cave_floor": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
+UVS = {"cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
        "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_wood_old": 2.0, "t_white": 2.0, "t_snow": 3.0,
        "t_corr": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
        "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2,
@@ -1459,13 +1459,24 @@ def cave_system(k):
             rings.append(pts)
         return rings
 
-    def opening(c, br):
-        """True where a main-passage wall face stands in the mouth of side branch br (it is cut away)."""
-        for j in range(min(7, len(br))):
+    def inside(p, br):
+        """True where point p lies well inside the cross-section of side branch br near its start."""
+        for j in range(min(8, len(br))):
             x, y, fl, w, hgt = br[j]
-            if math.hypot(c.x - x, c.y - y) < w / 2 * 0.9 and fl + 0.15 < c.z < fl + hgt * 0.92:
+            nx, ny = cave_layout._normal(br, j)
+            dx, dy = p.x - x, p.y - y
+            lat = abs(dx * nx + dy * ny)
+            along = abs(dx * ny - dy * nx)
+            if along > cave_layout.STEP * 0.75 or lat > w / 2 * 0.62:
+                continue
+            if fl + 0.2 < p.z < fl + 0.7 * hgt * max(0.0, 1 - (lat / (w / 2)) ** 2) ** 0.35:
                 return True
         return False
+
+    def opening(quad, br):
+        """A main-passage wall face whose middle lies inside a side branch's mouth is cut away. The branch flares
+        where it meets the chamber wall, so the ragged hole stays inside it and nothing beyond can show through."""
+        return inside(sum((v.co for v in quad), Vector()) / 4, br)
 
     obs = []
     SEG = 14
@@ -1489,8 +1500,7 @@ def cave_system(k):
                 for i in range(K - 1):
                     quad = (V[jj][i], V[jj + 1][i], V[jj + 1][i + 1], V[jj][i + 1])
                     if is_main and i >= NF - 1:
-                        cc = sum((v.co for v in quad), Vector()) / 4
-                        if any(opening(cc, br) for br in L["branches"]):
+                        if any(opening(quad, br) for br in L["branches"]):
                             continue
                     f = bm.faces.new(quad)
                     f.material_index = 0 if i < NF - 1 else 1
@@ -1526,7 +1536,7 @@ def cave_system(k):
             me = bpy.data.meshes.new("CaveRock%d" % len(obs))
             bm.to_mesh(me)
             bm.free()
-            for m in ("cave_floor", "rock_face"):
+            for m in ("cave_floor", "cave_wall"):
                 me.materials.append(bpy.data.materials.get(m) or bpy.data.materials.new(m))
             ob = bpy.data.objects.new("CaveRock%d" % len(obs), me)
             bpy.context.scene.collection.objects.link(ob)
@@ -1545,7 +1555,7 @@ def cave_system(k):
             h_ = size * (1.2 - 0.18 * q)
             t.cyl("m_glow", (x + 0.12 * math.cos(a) * q, y + 0.12 * math.sin(a) * q, z - 0.15), 0.11 * size, h_, sides=6, r1=0.01, rot=rx)
     for (x, y, r, h_) in L["rocks"]:
-        t.cyl("rock_face", (x, y, _floor_at(st, x, y) - 0.1), r, h_, sides=7, r1=0.08)
+        t.cyl("cave_wall", (x, y, _floor_at(st, x, y) - 0.1), r, h_, sides=7, r1=0.08)
     dress = t.finish()
     soften(dress, angle=50.0)
     obs.append(dress)
