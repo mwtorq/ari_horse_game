@@ -34,7 +34,7 @@ SIZE = 1024
 GRASS_TONE = (1.20, 1.27, 0.94)
 # Paths and sand are made lighter and warmer: a clean sandy track instead of dark brown dirt.
 PATH_TONE = (1.20, 1.08, 0.98)
-SAND_TONE = (1.04, 1.00, 0.90)
+SAND_TONE = (0.97, 0.90, 0.76)
 # Rock leans a warm lilac, like the painted cliffs of the reference games, instead of gray-olive.
 ROCK_TONE = (1.10, 0.98, 1.10)
 
