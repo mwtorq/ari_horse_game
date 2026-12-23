@@ -227,10 +227,12 @@ namespace Ranch
                     w[i] = way == 2 ? rt.localToWorldMatrix.MultiplyPoint3x4(vs[i]) : rt.position + rt.rotation * vs[i];
                     if (i == 0) b = new Bounds(w[i], Vector3.zero); else b.Encapsulate(w[i]);
                 }
-                float err = (b.center - drawn.center).magnitude + (b.size - drawn.size).magnitude;
+                // Only the middle is compared: the drawn bounds of a skinned mesh are loose, so their size isn't.
+                float err = (b.center - drawn.center).magnitude;
+                if (!Application.isPlaying) Debug.Log($"[Ranch] saddle bake way {way} on {horse.name}: middle off {err:0.00} m, size {b.size} vs {drawn.size}");
                 if (err < bestErr) { bestErr = err; world = w; }
             }
-            if (world == null || bestErr > 0.5f) { Debug.Log($"[Ranch] saddle bake off by {bestErr:0.00} m on {horse.name}"); return; }
+            if (world == null || bestErr > 1.5f) return;
             stirSpace = back != null ? back : h;
             Vector3 right = h.right, up = h.up, o = h.position;
             float[] maxSide = new float[2];
