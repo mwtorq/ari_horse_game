@@ -57,7 +57,7 @@ CAST = {
                          ('female_casualsuit01:bottom', None, 'RiderF_Pants_Jeans_col.jpg'),
                          ('toigo_ankle_boots_female', [0.36, 0.22, 0.12])]),
     'Bob': dict(role='racetrack host', place='racetrack', sex='m', age=0.8, weight=0.6, muscle=0.5, height=0.52,
-                race=(0, 0, 1), skin='middleage_african_male', hair=('short03', [0.2, 0.19, 0.18]), shared=True,
+                race=(0, 0, 1), skin='middleage_african_male', hair=('short04', [0.2, 0.19, 0.18]), shared=True,   # short03 swept out over the hat and one eye (B644)
                 clothes=[('male_elegantsuit01', None), ('shoes01', None), ('fedora01', [0.42, 0.4, 0.37])]),
     'Abby': dict(role='dressage host', place='dressage', sex='f', age=0.66, weight=0.45, muscle=0.5, height=0.56,
                  race=(1, 0, 0), skin='middleage_asian_female', hair=('elvs_reverse_french_braid_bun', DARK), boots='over', shared=True,
@@ -170,6 +170,26 @@ for name, c in CAST.items():
         if src is not o:
             bpy.data.objects.remove(src, do_unlink=True)
         objs[key] = o
+    # Hats: hair under the crown is cut away, or it pokes through the hat (B644, Juan). A hair face is under the hat
+    # when a ray from it, away from the middle of the head, meets the hat within 8 cm.
+    hat = next((o for k, o in objs.items() if 'fedora' in k or 'hat' in k.split(':')[0]), None)
+    hair_o = objs.get(c['hair'][0])
+    if hat is not None and hair_o is not None:
+        import bmesh
+        centre = pc.bone_head_world(arm, 'head') + Vector((0, 0, 0.09))
+        ht = pc._bvh(hat)
+        bm = bmesh.new(); bm.from_mesh(hair_o.data); mwh = hair_o.matrix_world
+        gone = []
+        for f in bm.faces:
+            q = mwh @ f.calc_center_median()
+            d = q - centre
+            if d.length < 1e-4: continue
+            hit = ht.ray_cast(q - d.normalized() * 0.005, d.normalized(), 0.08)
+            if hit[0] is not None: gone.append(f)
+        n_all = len(bm.faces)
+        bmesh.ops.delete(bm, geom=gone, context='FACES')
+        bm.to_mesh(hair_o.data); bm.free()
+        print(f'[hat] {name}: {len(gone)} of {n_all} hair faces under the hat removed')
     # waistbands hug the skin so tops cover them (before the hidden skin is deleted, or they snap onto the arms)
     for key, o in objs.items():
         if key.startswith(('cortu_cargo', 'toigo_wool', 'cortu_jeans')) or key.endswith(':bottom'):

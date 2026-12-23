@@ -3851,7 +3851,7 @@
     "smoothness": 0.2
    },
    "M_Bob_Hair": {
-    "base": "Cast_Hair_short03_col.png",
+    "base": "Cast_Hair_short04_col.png",
     "alphaClip": 0.4,
     "doubleSided": true,
     "smoothness": 0.35,
@@ -4505,6 +4505,7 @@
  "townsfolk": {
   "Frank": {
    "role": "gardener",
+   "place": "town",
    "sex": "male",
    "model": "Townsfolk_Frank"
   },

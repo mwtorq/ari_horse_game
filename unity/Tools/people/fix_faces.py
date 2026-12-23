@@ -133,7 +133,10 @@ for sex in ('F', 'M'):
 # still shows the red island at its normal size (a dark skin's own colour can leak into the test and give a far larger area).
 CAST_SKINS = sorted(x for x in os.listdir(root) if x.endswith('_Skin_col.jpg') and not x.startswith('Rider')
                     or x.startswith('Cast_Skin_') and x.endswith('_col.jpg'))   # Frank_Skin_col.jpg ... and the shared Cast skins
-for _f in CAST_SKINS:
+# Once every skin is muted no file shows the island any more, so its shape is kept with the tools.
+_saved = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'mouth_island_mask.png')
+if os.path.exists(_saved): masks['C'] = np.asarray(Image.open(_saved).convert('L')) > 127
+for _f in ([] if 'C' in masks else CAST_SKINS):
     _m = _mouth_mask(np.asarray(Image.open(os.path.join(root, _f)).convert('RGB')).astype(np.float32))
     if _m is not None and 15000 < _m.sum() < 22000: masks['C'] = _m; break
 
@@ -142,13 +145,15 @@ for f in RIDER_SKINS + CAST_SKINS:
     if not os.path.exists(p): continue
     a = np.asarray(Image.open(p).convert('RGB')).astype(np.float32)
     m = masks.get(f[5] if f.startswith('Rider') else 'C')
-    if m is None or m.shape != a.shape[:2]: print('mouth', f, 'nothing to do'); continue
-    core = _nd.binary_erosion(m, iterations=20)
+    if m is not None and m.shape != a.shape[:2]:
+        m = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).resize((a.shape[1], a.shape[0]), Image.BILINEAR)) > 127
+    if m is None: print('mouth', f, 'nothing to do'); continue
+    core = _nd.binary_erosion(m, iterations=max(4, a.shape[0] // 50))
     # Already muted (run before)? The untouched island is strongly red in its middle; the muted one is not.
-    if core.any() and float((a[..., 0] - a[..., 1])[core].mean()) < 0.5 * float(a[..., 0][core].mean()): print('mouth', f, 'already'); continue
+    if core.any() and float((a[..., 0] - a[..., 1])[core].mean()) < 0.42 * float(a[..., 0][core].mean()): print('mouth', f, 'already'); continue
     # Muted pink at the lip edge (the island's outer rim), darker inside, keeping the texture's own detail.
     dist = _nd.distance_transform_edt(m)
-    t = np.clip(dist / 26.0, 0, 1)[..., None]
+    t = np.clip(dist / (26.0 * a.shape[0] / 1024), 0, 1)[..., None]
     lum = (a @ LUMA)[..., None] / 255
     detail = lum / max(float(lum[m].mean()), 1e-3)
     edge = np.array([150, 96, 94], np.float32); deep = np.array([80, 52, 50], np.float32)
