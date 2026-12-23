@@ -1600,7 +1600,7 @@ def extras(g, theme, hw, hd, fl, WT):
             g.panel("paintings", ((q % 2) / 2, 1 - (q // 2 + 1) / 2, (q % 2 + 1) / 2, 1 - (q // 2) / 2), x, y, fl + z,
                     pw, ph_, face, frame="gold" if (k + s) % 2 else "rack_wood")
     if LAYOUT.get("rug"):
-        g.box((0.0, -1.1, fl + 0.005), (1.25, 2.7, 0.01), 0.0, ("plaid_red", "hessian", "plaid_green", "knit_cream")[g.rnd.randrange(4)])
+        g.box((0.0, -1.1, fl + 0.013), (1.25, 2.7, 0.012), 0.0, ("plaid_red", "hessian", "plaid_green", "knit_cream")[g.rnd.randrange(4)])
     # chalkboard on the counter front, facing the door
     k = CHALK_OF.get(theme, 0)
     cx0, cx1 = counter_span()
