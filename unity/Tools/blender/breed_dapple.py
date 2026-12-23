@@ -64,7 +64,7 @@ shade = np.ones((S, S))
 k = bw[have]
 low = np.clip((p[:, 2] - 0.15) / 0.45, 0, 1)            # legs below the knee darken
 shade_v = ((0.66 + 0.36 * spot - 0.06 * ring) * k + 0.82 * (1 - k)) * (0.62 + 0.38 * np.maximum(low, k))
-shade[have] = shade_v
+shade[have] = np.minimum(shade_v * 1.2, 1.15)   # Unity lights the coat darker than Blender
 sh = Image.fromarray((np.clip(shade, 0, 1.2) / 1.2 * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(4))
 im = Image.open(SRC).convert("RGB")
 if im.size != (S, S): im = im.resize((S, S), Image.LANCZOS)

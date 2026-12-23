@@ -1124,7 +1124,7 @@ namespace Ranch.EditorTools
             var root = new GameObject("WildHerds").transform;
             root.SetParent(parent, false);
             var herds = new List<RanchHerd>();
-            int[] sizes = { 5, 7, 6 };
+            int[] sizes = Breeds.EditorTools.BreedSetup.HerdSizes;   // herds 4 and 5 carry the chart breeds (Dec 23)
             string[] kinds = { "mare", "mare", "mare", "colt", "filly", "mare", "stallion" };
             Vector3 center = B2U(2f, 10f, 0f);
             var used = new HashSet<string>();
@@ -1132,8 +1132,9 @@ namespace Ranch.EditorTools
             {
                 var go = new GameObject("Herd" + (k + 1));
                 go.transform.SetParent(root, false);
-                float ang = (40f + 120f * k) * Mathf.Deg2Rad;
-                float bx = 2f + Mathf.Sin(ang) * 150f, by = 10f + Mathf.Cos(ang) * 150f;
+                // Herds 4 and 5 sit between the first three, a little farther out.
+                float ang = (k < 3 ? 40f + 120f * k : 100f + 120f * (k - 3)) * Mathf.Deg2Rad, hr = k < 3 ? 150f : 200f;
+                float bx = 2f + Mathf.Sin(ang) * hr, by = 10f + Mathf.Cos(ang) * hr;
                 go.transform.position = B2U(bx, by, 0f);
                 var herd = go.AddComponent<RanchHerd>();
                 var members = new List<RanchHorse>();
