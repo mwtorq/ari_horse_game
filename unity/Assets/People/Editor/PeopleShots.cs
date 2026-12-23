@@ -118,6 +118,8 @@ namespace People.EditorTools
                 finally { UnityEngine.Object.DestroyImmediate(go); }
             }
             RiderFaces(dir, cam, render);
+            Lineup(dir, cam, render);
+            HoursLog();
             Debug.Log("[People] motion shots -> " + dir);
         }
 
@@ -160,6 +162,59 @@ namespace People.EditorTools
                 }
                 finally { UnityEngine.Object.DestroyImmediate(go); }
             }
+        }
+
+        // Every background person side by side (B308), seven to a picture: people-background-lineup-N.png.
+        static void Lineup(string dir, Camera cam, Action<Camera, string> render)
+        {
+            var paths = Directory.GetFiles(PeopleBuilder.PrefabDir, "Background_*.prefab").OrderBy(x => x).ToArray();
+            for (int part = 0; part * 7 < paths.Length; part++)
+            {
+                var made = new List<GameObject>();
+                var copies = new List<GameObject>();
+                try
+                {
+                    var group = paths.Skip(part * 7).Take(7).ToArray();
+                    float x = -(group.Length - 1) * 0.45f;
+                    foreach (var path in group)
+                    {
+                        var go = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(path));
+                        go.transform.SetPositionAndRotation(new Vector3(x, 0f, 0f), Quaternion.Euler(0f, 180f, 0f));
+                        foreach (var mb in go.GetComponentsInChildren<MonoBehaviour>()) mb.enabled = false;
+                        var anim = go.GetComponent<Animator>();
+                        if (anim != null) { anim.applyRootMotion = false; Pose(anim, "Idle", 0.3f, 0f); copies.AddRange(Bake(anim, 0f)); }
+                        made.Add(go); x += 0.9f;
+                    }
+                    cam.transform.position = new Vector3(0f, 1.0f, -11.5f);
+                    cam.transform.LookAt(new Vector3(0f, 0.9f, 0f));
+                    render(cam, Path.Combine(dir, $"people-background-lineup-{part + 1}.png"));
+                    Debug.Log($"[People] lineup {part + 1}: " + string.Join(", ", group.Select(Path.GetFileNameWithoutExtension)));
+                }
+                finally
+                {
+                    foreach (var c in copies) { UnityEngine.Object.DestroyImmediate(c.GetComponent<MeshFilter>().sharedMesh); UnityEngine.Object.DestroyImmediate(c); }
+                    Hidden.Clear();
+                    foreach (var go in made) UnityEngine.Object.DestroyImmediate(go);
+                }
+            }
+        }
+
+        // How many of the cast are out at a few hours (B306), from the same hours rule PersonWander uses.
+        static void HoursLog()
+        {
+            var spots = File.ReadAllText(PeopleBuilder.Root + "/Data/cast_spots.json");
+            var names = System.Text.RegularExpressions.Regex.Matches(spots, "\"prefab\": \"(Background_[^\"]+|Townsfolk_[^\"]+)\"");
+            int n = 0; var counts = new Dictionary<float, int>();
+            float[] at = { 8f, 12f, 17f, 19f, 20f, 21f, 22f };
+            foreach (System.Text.RegularExpressions.Match m in names)
+            {
+                string pre = m.Groups[1].Value; n++;
+                bool bg = pre.StartsWith("Background_");
+                string role = bg ? "background" : (pre.Contains("Danny") || pre.Contains("Joe") || pre.Contains("Addie") || pre.Contains("Caroline") ? "stablehand" : "host");
+                var h = People.PersonWander.HoursFor(role, pre.Contains("Child"), (pre + n).GetHashCode());
+                foreach (var t in at) { counts.TryGetValue(t, out int c); counts[t] = c + (t >= h.x && t < h.y ? 1 : 0); }
+            }
+            Debug.Log($"[People] hours: of {n} cast spots out at " + string.Join(", ", at.Select(t => $"{t:0}h {counts[t]}")));
         }
 
         static float HandTravel(Animator anim, string state, float calm)

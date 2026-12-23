@@ -26,7 +26,9 @@ namespace People
         [Tooltip("Ground speed of walk styles 1 and 2 (stroll, brisk) relative to style 0, measured on the clips.")]
         public float strollSpeed = 0.77f, briskSpeed = 1.07f;
         [Tooltip("Weight of the arms-only calm layer while talking: lower = bigger gestures.")]
-        public float calmArms = 0.45f;
+        public float calmArms = 0.8f;
+        [Tooltip("Game hours this person is out (from, to). Negative = pick from the role at start (B306).")]
+        public Vector2 hours = new Vector2(-1f, -1f);
         [Tooltip("No updates beyond this distance from the main camera.")]
         public float activeDistance = 120f;
 
@@ -37,6 +39,19 @@ namespace People
         bool engaged, greetTalking;
         float greetUntil, nextGreet, lookWeight, lift;
         bool hasVars; float nextIdle, nextTalk, calm;
+        // Daily hours (B306): out of hours a person walks off and is hidden once out of view, and comes back the
+        // same way. Shopkeepers, hosts and owners keep working hours; children go home first.
+        bool hidden, leaving, outNow = true;
+        float nextClock, baseFrom, baseTo; int seed;
+        Renderer[] rends; Collider[] cols;
+        static System.Func<float> clockHour; static System.Func<int> clockDay; static bool clockLooked;
+        static readonly System.Collections.Generic.Dictionary<string, PersonWander> byName = new System.Collections.Generic.Dictionary<string, PersonWander>();
+
+        /// <summary>False while the named person (PersonInfo.displayName) is off duty and away. True for anyone unknown.</summary>
+        public static bool IsAround(string displayName) =>
+            string.IsNullOrEmpty(displayName) || !byName.TryGetValue(displayName, out var p) || p == null || (p.outNow && !p.hidden);
+        /// <summary>This person's hours today (from, to), in game hours.</summary>
+        public Vector2 Hours => new Vector2(baseFrom, baseTo);
         static readonly int IdleVarId = Animator.StringToHash("IdleVar"), WalkVarId = Animator.StringToHash("WalkVar"),
             TalkVarId = Animator.StringToHash("TalkVar"), TalkOffsetId = Animator.StringToHash("TalkOffset");
         Vector3 player;
@@ -74,6 +89,12 @@ namespace People
             }
             home = transform.position;
             yawHome = transform.eulerAngles.y;
+            rends = GetComponentsInChildren<Renderer>(true);
+            cols = GetComponentsInChildren<Collider>(true);
+            var info = GetComponent<PersonInfo>();
+            if (info != null && !string.IsNullOrEmpty(info.displayName)) byName[info.displayName] = this;
+            seed = (name + Mathf.RoundToInt(home.x) + "," + Mathf.RoundToInt(home.z)).GetHashCode();
+            PickHours(info != null ? info.role : "", name.Contains("Child"));
             // Different people should not all start walking on the same frame.
             wait = Random.Range(0.5f, idleSeconds.y);
         }
@@ -92,9 +113,10 @@ namespace People
         void Update()
         {
             var cam = Camera.main;
+            if (Schedule(cam)) return;
             if (cam != null && (cam.transform.position - transform.position).sqrMagnitude > activeDistance * activeDistance) return;
             Vary();
-            if (cam != null && Greet(cam.transform.position)) return;
+            if (!leaving && cam != null && Greet(cam.transform.position)) return;
             if (radius <= 0.05f || Talking())
             {
                 SetSpeed(0f);
@@ -145,6 +167,120 @@ namespace People
             SetSpeed(facing > 0.7f ? walkSpeed : 0f);
         }
 
+        static float Rand01(int a, int b)
+        {
+            unchecked
+            {
+                uint h = (uint)(a * 73856093) ^ (uint)(b * 19349663);
+                h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15;
+                return (h & 0xFFFF) / 65535f;
+            }
+        }
+
+        void PickHours(string role, bool child)
+        {
+            if (hours.x >= 0f && hours.y >= 0f) { baseFrom = hours.x; baseTo = hours.y; return; }
+            var h = HoursFor(role, child, seed); baseFrom = h.x; baseTo = h.y;
+        }
+
+        /// <summary>The hours (from, to) a person of this role keeps; seed picks where in the range they fall.</summary>
+        public static Vector2 HoursFor(string role, bool child, int seed)
+        {
+            float a = Rand01(seed, 1), b = Rand01(seed, 2);
+            role = role ?? "";
+            if (child) return new Vector2(8.5f + a, 16.5f + b * 1.5f);
+            // Passers-by: out from 7 to 9:30, home between 4:30 PM and 9:30 PM (most by 7), so the streets thin out
+            // through the evening and are empty by 10 PM.
+            if (role == "background") return new Vector2(7f + a * 2.5f, 16.5f + b * b * 5f);
+            if (role == "stablehand") return new Vector2(6.5f + a * 0.5f, 18f + b * 0.5f);
+            return new Vector2(7.5f + a * 0.5f, 18.5f + b * 0.5f);               // shopkeepers, hosts, farm owners
+        }
+
+        static void FindClock()
+        {
+            clockLooked = true;
+            foreach (var asm in System.AppDomain.CurrentDomain.GetAssemblies())
+            {
+                var t = asm.GetType("Ranch.RanchClock");
+                if (t == null) continue;
+                var inst = t.GetProperty("Instance"); var fh = t.GetField("hour"); var fd = t.GetField("day");
+                if (inst == null || fh == null || fd == null) return;
+                clockHour = () => { var c = inst.GetValue(null); return c != null ? (float)fh.GetValue(c) : 10f; };
+                clockDay = () => { var c = inst.GetValue(null); return c != null ? (int)fd.GetValue(c) : 1; };
+                return;
+            }
+        }
+
+        bool Seen(Camera cam)
+        {
+            if (cam == null) return false;
+            var to = transform.position - cam.transform.position;
+            float d = to.magnitude;
+            if (d > 45f) return false;
+            return d < 4f || Vector3.Dot(cam.transform.forward, to / d) > 0.1f;
+        }
+
+        /// <summary>True when this frame needs nothing more (hidden, or waiting at a counter to slip away).</summary>
+        bool Schedule(Camera cam)
+        {
+            if (Time.time >= nextClock)
+            {
+                nextClock = Time.time + 1f + Rand01(seed, 3) * 0.5f;
+                if (!clockLooked) FindClock();
+                if (clockHour != null)
+                {
+                    float h = Mathf.Repeat(clockHour(), 24f);
+                    int d = clockDay();
+                    // a little different each day: up to 40 minutes either way
+                    float from = baseFrom + (Rand01(seed, d * 7 + 4) - 0.5f) * 0.7f, to = baseTo + (Rand01(seed, d * 7 + 5) - 0.5f) * 0.7f;
+                    outNow = h >= from && h < to;
+                }
+            }
+            if (outNow)
+            {
+                if (hidden) { if (Seen(cam)) return true; Show(); }
+                leaving = false;
+                return false;
+            }
+            if (hidden) return true;
+            if (!Seen(cam)) { Hide(); return true; }
+            // Off duty in view: finish the sentence and head off, away from the player.
+            if (!leaving)
+            {
+                leaving = true;
+                if (hasTalking) anim.SetBool(TalkingId, false);
+                greetTalking = false; engaged = false; walking = false;
+            }
+            if (radius <= 0.05f) { SetSpeed(0f); return true; }     // behind a counter: slips out once unseen
+            if (!walking && cam != null)
+            {
+                var away = transform.position - cam.transform.position; away.y = 0f;
+                if (away.sqrMagnitude < 0.01f) away = transform.forward;
+                away = Quaternion.Euler(0f, (Random.value - 0.5f) * 80f, 0f) * away.normalized;
+                target = transform.position + away * 25f;
+                walking = true; wait = 0f;
+            }
+            return false;
+        }
+
+        void Hide()
+        {
+            hidden = true; leaving = false; walking = false; moveSpeed = 0f;
+            foreach (var r in rends) if (r != null) r.enabled = false;
+            foreach (var c in cols) if (c != null) c.enabled = false;
+            if (anim != null) anim.enabled = false;
+        }
+
+        void Show()
+        {
+            hidden = false;
+            transform.SetPositionAndRotation(home, Quaternion.Euler(0f, yawHome, 0f));
+            foreach (var r in rends) if (r != null) r.enabled = true;
+            foreach (var c in cols) if (c != null) c.enabled = true;
+            if (anim != null) anim.enabled = true;
+            wait = Random.Range(1f, idleSeconds.y);
+        }
+
         /// <summary>Small changes that keep a crowd from looking like copies (B303): a standing person shifts between
         /// idles now and then (looking around only briefly), a person in a conversation alternates talking and
         /// listening, and talk gestures are toned down by the arms-only Calm layer.</summary>
@@ -156,9 +292,10 @@ namespace People
             {
                 if (Time.time > nextTalk)
                 {
-                    bool speak = anim.GetInteger(TalkVarId) == 1 ? Random.value < 0.7f : Random.value < 0.35f;
+                    // Mostly listening, short turns at talking (B307: gestures toned right down).
+                    bool speak = anim.GetInteger(TalkVarId) == 1 ? Random.value < 0.45f : Random.value < 0.2f;
                     anim.SetInteger(TalkVarId, speak ? 0 : 1);
-                    nextTalk = Time.time + (speak ? Random.Range(3f, 8f) : Random.Range(2.5f, 6f));
+                    nextTalk = Time.time + (speak ? Random.Range(2f, 4.5f) : Random.Range(4f, 9f));
                 }
             }
             else if (Time.time > nextIdle && !walking)
