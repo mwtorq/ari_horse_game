@@ -215,6 +215,7 @@ namespace People.EditorTools
                 m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
                 m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
                 m.SetFloat("_ZWrite", 0f);
+                m.SetFloat("_BlendModePreserveSpecular", 0f);   // the cornea's shine fades with its alpha: no pale glassy sheen
                 m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
                 m.SetOverrideTag("RenderType", "Transparent");
                 m.renderQueue = (int)RenderQueue.Transparent;
@@ -241,10 +242,15 @@ namespace People.EditorTools
                 }
                 r.sharedMaterials = shared;
                 if (r is SkinnedMeshRenderer smr) smr.updateWhenOffscreen = false;
-                r.shadowCastingMode = ShadowCastingMode.On;
+                // The thin face parts (eyebrow and eyelash cards, the glassy cornea shell) cast no shadows: their cards
+                // reach out to the temples, and in sunlight their shadow drew pale "lens" bands round the eyes.
+                r.shadowCastingMode = FacePart(r.name) ? ShadowCastingMode.Off : ShadowCastingMode.On;
             }
             return go;
         }
+
+        public static bool FacePart(string meshName) =>
+            meshName.Contains("Eyebrow") || meshName.Contains("Eyelash") || meshName.Contains("Cornea");
 
         static AnimationClip Clip(string fbxModel, string suffix, string folder = "Models")
         {

@@ -160,6 +160,20 @@ namespace People.EditorTools
                         Shoot(anim, cam, render, Path.Combine(dir, $"people-{model.ToLowerInvariant()}-{(shape == "" ? "neutral" : shape.ToLowerInvariant())}.png"), false);
                     }
                     Debug.Log($"[People] face shapes {model}: {string.Join(", ", found)} (meshes carrying each)");
+                    // Sunlit from the side, with shadows (B577: the face must stay clean in sunlight).
+                    foreach (var r in smrs) for (int i = 0; i < (r.sharedMesh ? r.sharedMesh.blendShapeCount : 0); i++) r.SetBlendShapeWeight(i, 0f);
+                    var sun = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None).FirstOrDefault(l => l.type == LightType.Directional);
+                    if (sun != null && anim != null)
+                    {
+                        var (shadows, rot) = (sun.shadows, sun.transform.rotation);
+                        sun.shadows = LightShadows.Soft;
+                        sun.transform.rotation = Quaternion.Euler(30f, 235f, 0f);
+                        Face(cam, anim);
+                        Shoot(anim, cam, render, Path.Combine(dir, $"people-{model.ToLowerInvariant()}-sunlit.png"), false);
+                        var urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
+                        if (urp != null) Debug.Log($"[People] sunlit {model}: pipeline shadow bias depth {urp.shadowDepthBias} normal {urp.shadowNormalBias}, distance {urp.shadowDistance}, cascades {urp.shadowCascadeCount}, res {urp.mainLightShadowmapResolution}");
+                        sun.shadows = shadows; sun.transform.rotation = rot;
+                    }
                 }
                 finally { UnityEngine.Object.DestroyImmediate(go); }
             }
@@ -201,6 +215,33 @@ namespace People.EditorTools
                 Shot("people-sidewalk-town-cross.png", new Vector2(442.5f, 2f), new Vector2(445f, -20f));
                 Shot("people-sidewalk-city-north.png", new Vector2(2668f, 2643.5f), new Vector2(2720f, 2646.5f));
                 Shot("people-sidewalk-city-south.png", new Vector2(2730f, 2633f), new Vector2(2690f, 2629.5f));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(cam.gameObject); }
+            Keepers(dir, render);
+        }
+
+        // Small-town shopkeepers behind their counters, seen from just inside the door, and the townsfolk on the green.
+        static void Keepers(string dir, Action<Camera, string> render)
+        {
+            var cam = new GameObject("Keeper cam").AddComponent<Camera>();
+            cam.fieldOfView = 55f; cam.nearClipPlane = 0.05f; cam.farClipPlane = 600f;
+            try
+            {
+                foreach (var info in UnityEngine.Object.FindObjectsByType<PersonInfo>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                {
+                    if (info.role != "shopkeeper" || (info.displayName != "Hank" && info.displayName != "Pearl" && info.displayName != "Dot")) continue;
+                    var anim = info.GetComponent<Animator>();
+                    if (anim != null) { anim.applyRootMotion = false; anim.cullingMode = AnimatorCullingMode.AlwaysAnimate; Pose(anim, "Idle", 0.3f, 0f); Bake(anim, 0f); }
+                    var t = info.transform;
+                    cam.transform.position = t.position + t.forward * 3.6f + Vector3.up * 1.6f;
+                    cam.transform.LookAt(t.position + Vector3.up * 1.2f);
+                    Debug.Log($"[People] keeper {info.displayName} at {t.position}");
+                    render(cam, Path.Combine(dir, $"people-keeper-{info.displayName.ToLowerInvariant()}.png"));
+                    // the town green behind them: stand in the shop door and look out across the square
+                    cam.transform.position = t.position + t.forward * 11f + Vector3.up * 1.7f;
+                    cam.transform.rotation = Quaternion.LookRotation(t.forward, Vector3.up) * Quaternion.Euler(8f, 0f, 0f);
+                    render(cam, Path.Combine(dir, $"people-smalltown-{info.displayName.ToLowerInvariant()}.png"));
+                }
             }
             finally { UnityEngine.Object.DestroyImmediate(cam.gameObject); }
         }
@@ -335,7 +376,10 @@ namespace People.EditorTools
                 var go = new GameObject("baked " + smr.name);
                 go.transform.SetPositionAndRotation(smr.transform.position + Vector3.up * up, smr.transform.rotation);
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
-                go.AddComponent<MeshRenderer>().sharedMaterials = smr.sharedMaterials;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterials = smr.sharedMaterials;
+                mr.shadowCastingMode = smr.shadowCastingMode;
+                mr.receiveShadows = smr.receiveShadows;
                 smr.enabled = false; Hidden.Add(smr);
                 list.Add(go);
             }
