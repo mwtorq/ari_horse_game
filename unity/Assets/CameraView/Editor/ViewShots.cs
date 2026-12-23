@@ -146,7 +146,7 @@ namespace CameraView.EditorTools
             cam.transform.rotation = Quaternion.LookRotation(focus - pos, Vector3.up);
             cam.nearClipPlane = 0.1f;
             cam.fieldOfView = fov0 + solver.FovAdd;
-            Debug.Log($"[View] {Path.GetFileName(stem)}: old distance {dist:F2} m, new {Vector3.Distance(pos, focus):F2} m, widen {solver.FovAdd:F1} deg");
+            Debug.Log($"[View] {Path.GetFileName(stem)}: {Canopy.Count} placed trees known, leaves at the camera {Canopy.Depth(pos):F2} m deep; old distance {dist:F2} m, new {Vector3.Distance(pos, focus):F2} m, widen {solver.FovAdd:F1} deg");
             render(cam, stem + "-after.png");
             cam.fieldOfView = fov0;
         }
