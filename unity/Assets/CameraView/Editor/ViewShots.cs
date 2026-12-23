@@ -60,7 +60,15 @@ namespace CameraView.EditorTools
                     Bounds b = rends[0].bounds;
                     foreach (var r in rends) b.Encapsulate(r.bounds);
                     Debug.Log($"[View] barn {barn.name} bounds {b.center} size {b.size}");
+                    // Find the barn's outer wall from the outside in, then stand the horse 1.6 m out from it, side on,
+                    // with the view swung toward the wall (the old camera ended up inside the barn there).
+                    Vector3 outside = new Vector3(b.max.x + 12f, b.min.y + 2.2f, b.center.z);
                     Vector3 spot = new Vector3(b.max.x + 1.6f, 0f, b.center.z);
+                    if (Physics.Raycast(outside, Vector3.left, out RaycastHit wall, 30f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                    {
+                        spot = wall.point + Vector3.right * 1.6f;
+                        Debug.Log($"[View] barn wall at {wall.point} ({wall.collider.name})");
+                    }
                     Riding(cam, horse, player, spot, 0f, 65f, 14f, Path.Combine(dir, "view-barn-wall"), render);
 
                     // 3. In the aisle between the stalls, view swung toward a stall.
