@@ -324,13 +324,13 @@ def snow(a, stem):
     seed = sum(map(ord, stem))
     drift = soft_noise(size, 5, seed, 70)                          # broad drifts: light crests, blue hollows
     fine = soft_noise(size, 24, seed + 1, 14)
-    light, shade = np.array([233, 238, 245], np.float32), np.array([204, 219, 240], np.float32)
+    light, shade = np.array([228, 237, 250], np.float32), np.array([172, 198, 240], np.float32)   # bluer than they should read: the style's warm light and grade pull them back to white
     t = np.clip(drift * 0.85 + fine * 0.15, 0, 1)
     # two flat tones with a short soft edge between them, as the rest of the style is painted
     step = np.clip((t - 0.42) / 0.05, 0, 1)[..., None]
     white = shade + (light - shade) * step
     bare = soft_noise(size, 9, seed + 2, 30) * 0.75 + soft_noise(size, 40, seed + 3, 7) * 0.25
-    cut = 0.27 if forest else 0.10                                 # how much ground shows through
+    cut = 0.24 if forest else 0.045                                # how much ground shows through
     show = np.clip((cut - bare) / 0.03, 0, 1)[..., None]
     out = white * (1 - show) + a.astype(np.float32) * 0.92 * show
     im = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGB")

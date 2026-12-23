@@ -600,6 +600,26 @@ namespace Style
             DrawGround();
             TallGrass(true);
             TurnCores();
+            Repaint();
+        }
+
+        /// <summary>The seasons hand a material another picture when the season turns (fall leaves, winter grass
+        /// tufts). A material the style already holds then shows the plain picture, so every scan gives it the
+        /// painted copy of whatever it carries now, when there is one.</summary>
+        static void Repaint()
+        {
+            foreach (var kv in mats)
+            {
+                var m = kv.Key;
+                if (m == null || !m.HasProperty(BaseMap)) continue;
+                var now = m.GetTexture(BaseMap);
+                if (now == null || now == kv.Value.paintedMap) continue;
+                var copy = Painted(now);
+                if (copy == null || copy == now) continue;
+                kv.Value.map = now;
+                kv.Value.paintedMap = copy;
+                m.SetTexture(BaseMap, copy);
+            }
         }
 
         /// <summary>In fall and winter the seasons give broadleaf crowns their gold and rust leaves, but the crown's
