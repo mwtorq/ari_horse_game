@@ -368,6 +368,7 @@ Last updated: Dec 23, 2026, 2:10 PM CST (backlog through B651).
 - **Design point 9:** 24 live minutes = 24 game hours.
 - **Nov 26 (B78, B270):** seasons start in spring; you go to bed at midnight.
 - **Dec 22 (B474):** darkness follows the season: bright until at least 5 PM, sunset until 9 PM, fully dark at 11 PM.
+- **Dec 23, 1:16 PM (B436):** "Winter snow": winter on the classic look has snow on the ground, grass buried to its tips and snow-dusted brown leaves. Snow stays a little under pure white (about 233, 238, 245).
 - **Dec 23 (B533):** "You can't start anything that you won't have enough time before midnight (bedtime) to finish - rule across the whole game." **(B542):** applies to shows, stores, lessons and trainers.
 - **Dec 23 (B514):** camp where you are instead of going home: 100 coins; at midnight you're asked to camp or go back to the ranch for free.
 - **Dec 22 (B406):** stay the night at a homestead for 5-15 coins.
@@ -446,4 +447,3 @@ Last updated: Dec 23, 2026, 2:10 PM CST (backlog through B651).
 - Asset purchases (none approved).
 - Fate of the old SceneKit PRs 42-49.
 - Pink hay in the tack room (B633): which Style it shows in.
-- Winter snow look (yes in principle; design in progress).
