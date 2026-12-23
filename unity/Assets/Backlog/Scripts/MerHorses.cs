@@ -27,8 +27,8 @@ namespace Backlog
         const string Template = "Arabian";
         static readonly string[] Kinds = { "mare", "stallion", "mare" };
         static readonly string[] CoatNames = { "Sea-green mer-horse", "Silver-blue mer-horse", "Pearl mer-horse" };
-        // Deeper sea colors with darker manes and fins (Dec 23): the paler first tints went flat cyan in the sea light.
-        static readonly Color[] CoatTints = { new Color(0.40f, 0.68f, 0.60f), new Color(0.50f, 0.60f, 0.86f), new Color(0.96f, 0.93f, 0.90f) };
+        // Sea colors over the dapple gray coat, light enough for the deep sea light (Dec 23), with darker manes and fins.
+        static readonly Color[] CoatTints = { new Color(0.66f, 0.92f, 0.84f), new Color(0.74f, 0.84f, 1.05f), new Color(1.08f, 1.05f, 1.02f) };
         static readonly Color[] HairTints = { new Color(0.10f, 0.30f, 0.32f), new Color(0.14f, 0.20f, 0.44f), new Color(0.50f, 0.70f, 0.80f) };
         static readonly Color[] FinTints = { new Color(0.16f, 0.60f, 0.56f), new Color(0.26f, 0.40f, 0.90f), new Color(0.62f, 0.80f, 0.95f) };
 

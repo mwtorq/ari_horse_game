@@ -150,7 +150,17 @@ namespace Ranch
             if (col != null) col.terrainData = td;
             tile.data = td;
             tile.gameObject.SetActive(true);
+            // The ground layers are shared by many pieces and carry the season's and the drawn style's textures.
+            // Held here, they are never let go while every piece using them is away, so a piece that comes back
+            // finds the same layers, already dressed (user, Dec 23: ground all white by Mossy Cave).
+            foreach (var l in td.terrainLayers) if (l != null) KeptLayers.Add(l);
+            if (t != null && Tiny) RanchBootstrap.FitTerrain(t);
+            if (Rider.Seasons.Instance != null) Rider.Seasons.Instance.Refresh();
         }
+
+        static readonly System.Collections.Generic.HashSet<TerrainLayer> KeptLayers = new System.Collections.Generic.HashSet<TerrainLayer>();
+        static int letGo;
+        float freeAt;
 
         static void Detach(RanchTileData tile)
         {
@@ -161,7 +171,18 @@ namespace Ranch
             if (col != null) col.terrainData = null;
             if (t != null) t.terrainData = null;
             tile.data = null;
-            if (td != null) Resources.UnloadAsset(td);
+            // No Resources.UnloadAsset here: it dropped the land piece alone and left its splat maps behind, so a
+            // piece loaded again could come back with no ground texture. The piece and everything inside it are
+            // let go together by UnloadUnusedAssets below, and come back together from the build.
+            if (td != null) letGo++;
+        }
+
+        void FreeLetGo()
+        {
+            if (letGo < 3 || Time.unscaledTime < freeAt) return;
+            letGo = 0;
+            freeAt = Time.unscaledTime + 30f;
+            try { Resources.UnloadUnusedAssets(); } catch (Exception) { }
         }
 
         bool firstStream = true;
@@ -235,6 +256,7 @@ namespace Ranch
             float reach = Shed >= 2 ? NearReachShed : NearReach;
             if (!Tiny && Shed < 2) reach = SeeReach;
             StreamTiles(a, b, reach, jumped);
+            FreeLetGo();
             int drawn = 0;
             foreach (var t in land)
             {

@@ -1171,9 +1171,9 @@
           "source": "horse_coat_chestnut.jpg",
           "texture": "Ranch/Art/Textures/horse_coat_chestnut.jpg",
           "tint": [
-            1,
-            1,
-            1
+            0.98,
+            0.9,
+            0.8
           ],
           "hair": [
             1.0,
@@ -1492,8 +1492,8 @@
           "source": "horse_coat_chestnut.jpg",
           "texture": "Breeds/Art/Textures/horse_coat_belgiandraft_sorrel.jpg",
           "tint": [
-            1.12,
-            0.96,
+            1.0,
+            0.9,
             0.8
           ],
           "hair": [
@@ -1636,6 +1636,21 @@
       ],
       "coats": [
         {
+          "name": "Gray",
+          "source": "",
+          "texture": "Breeds/Art/Textures/horse_coat_gray.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.99,
+            0.98,
+            0.96
+          ]
+        },
+        {
           "name": "Chestnut",
           "source": "",
           "texture": "Ranch/Art/Textures/horse_coat_chestnut.jpg",
@@ -1663,21 +1678,6 @@
             0.22,
             0.2,
             0.19
-          ]
-        },
-        {
-          "name": "Gray",
-          "source": "",
-          "texture": "Breeds/Art/Textures/horse_coat_gray.jpg",
-          "tint": [
-            1,
-            1,
-            1
-          ],
-          "hair": [
-            0.99,
-            0.98,
-            0.96
           ]
         }
       ],
@@ -1791,9 +1791,9 @@
           "source": "",
           "texture": "Ranch/Art/Textures/horse_coat_chestnut.jpg",
           "tint": [
-            1.08,
-            0.95,
-            0.82
+            0.9,
+            0.8,
+            0.72
           ],
           "hair": [
             0.99,
@@ -2162,6 +2162,21 @@
       ],
       "coats": [
         {
+          "name": "Gray",
+          "source": "",
+          "texture": "Breeds/Art/Textures/horse_coat_gray.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.99,
+            0.98,
+            0.96
+          ]
+        },
+        {
           "name": "Chestnut",
           "source": "horse_coat_chestnut.jpg",
           "texture": "Breeds/Art/Textures/horse_coat_welshpony_chestnut.jpg",
@@ -2187,21 +2202,6 @@
               0
             ]
           }
-        },
-        {
-          "name": "Gray",
-          "source": "",
-          "texture": "Breeds/Art/Textures/horse_coat_gray.jpg",
-          "tint": [
-            1,
-            1,
-            1
-          ],
-          "hair": [
-            0.99,
-            0.98,
-            0.96
-          ]
         }
       ],
       "rack": false
