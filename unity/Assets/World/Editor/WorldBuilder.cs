@@ -654,6 +654,7 @@ namespace World.EditorTools
                     ("world-mer-room-home", new Vector2(-2276.4f, 2513.6f), new Vector2(-2271.4f, 2516.5f), 1.7f),
                     ("world-mer-room-shrine", new Vector2(-2300.0f, 2472.8f), new Vector2(-2300.0f, 2467.0f), 1.7f),
                     ("world-mer-spire-inside", new Vector2(-2300.0f, 2550.4f), new Vector2(-2300.0f, 2554.0f), 1.6f),
+                    ("world-mer-spire-upstairs", new Vector2(-2300.0f, 2550.9f), new Vector2(-2300.0f, 2553.6f), 5.7f),
                     ("world-mer-dome-door", new Vector2(-2316.5f, 2490.5f), new Vector2(-2326.0f, 2485.0f), 1.8f),
                     ("world-mer-theater", new Vector2(-2257.6f, 2542.4f), new Vector2(-2243.4f, 2556.6f), 4f),
                     ("world-mer-stables", new Vector2(-2345.3f, 2454.7f), new Vector2(-2356.6f, 2443.4f), 2.5f),
