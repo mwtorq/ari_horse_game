@@ -294,7 +294,7 @@ namespace Opening.EditorTools
                 // The phone's own pages close up, as the rider sees them, and the hands from the side.
                 if (stage.ui != null)
                 {
-                    foreach (var pg in new[] { OpeningPhoneUI.Page.Video, OpeningPhoneUI.Page.Ringing })
+                    foreach (var pg in new[] { OpeningPhoneUI.Page.Video, OpeningPhoneUI.Page.Ringing, OpeningPhoneUI.Page.Messages })
                     {
                         stage.ui.page = pg;
                         stage.Go(OpeningStage.Shot.PhoneClose, 0f);
@@ -303,6 +303,19 @@ namespace Opening.EditorTools
                         stage.Update(0f);
                         Canvas.ForceUpdateCanvases();
                         Render(cam, Path.Combine(dir, "opening-phone-" + pg.ToString().ToLowerInvariant() + ".png"), 1600, 900);
+                        if (stage.ui.Texture != null)
+                        {
+                            // What the glass shows, straight from the filmed texture.
+                            var keepRt = RenderTexture.active;
+                            RenderTexture.active = stage.ui.Texture;
+                            var tex = new Texture2D(stage.ui.Texture.width, stage.ui.Texture.height, TextureFormat.RGB24, false);
+                            tex.ReadPixels(new Rect(0, 0, tex.width, tex.height), 0, 0);
+                            tex.Apply();
+                            RenderTexture.active = keepRt;
+                            File.WriteAllBytes(Path.Combine(dir, "opening-glass-" + pg.ToString().ToLowerInvariant() + ".png"), tex.EncodeToPNG());
+                            UnityEngine.Object.DestroyImmediate(tex);
+                        }
+                        else Debug.LogWarning("[Opening] phone pages are not filmed onto the glass");
                     }
                     if (stage.phone != null)
                     {
