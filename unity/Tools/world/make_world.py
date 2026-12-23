@@ -495,7 +495,8 @@ for (ax_, az_), (bx_, bz_), hw_ in TOWN_STREETS:                                
         d_ = np.where((lx_ > ax_) & (lx_ < bx_), np.abs(lz_ - az_), 99.0)
     else:
         d_ = np.where((lz_ > az_) & (lz_ < bz_), np.abs(lx_ - ax_), 99.0)
-    streets = np.maximum(streets, 1 - smoothstep(hw_ - 0.6, hw_ + 0.6, d_))
+    pad_ = 2.6 if hw_ >= 5.0 else 0.0                # paved streets: bare out past the walks (grass cells are 2.3 m)
+    streets = np.maximum(streets, 1 - smoothstep(hw_ + pad_ - 0.6, hw_ + pad_ + 0.6, d_))
 W[L["path"]] += streets * 6.0
 for fx_, fz_, hw_, hd_ in town_footprints():                         # bare earth under the buildings (no grass indoors)
     W[L["path"]] += ((1 - smoothstep(hw_ + 0.5, hw_ + 2.0, np.abs(lx_ - fx_))) *
@@ -612,6 +613,16 @@ for _lx in np.arange(-62, 63, 6.5):
                       yt.uniform(0.7, 0.95), yt.uniform(0, 360)))
         _town_trees += 1
 print("town yard trees", _town_trees)
+# Street trees in iron grates (B520 follow-up): along the town's cross street, and in front of each city store.
+TOWN_STREET_TREES = [(sx_ * 4.3, sz_ * zz_) for sx_ in (-1, 1) for sz_ in (-1, 1) for zz_ in (30.5, 42.0)]
+_cc, _cell = P["city"], 74.0
+CITY_ZS = _cc[1] - 1.5 * _cell
+CITY_SLOTS = [_cc[0] + bi_ * _cell + o_ for bi_ in (-2, -1) for o_ in (-19.5, -6.5, 6.5, 19.5)]
+CITY_STREET_TREES = [(x_ + 4.0, CITY_ZS + side_ * 7.9) for x_ in CITY_SLOTS for side_ in (-1, 1)]
+for tx_, tz_ in TOWN_STREET_TREES:
+    trees.append((P["town"][0] + tx_, P["town"][1] + tz_, PI["TreeB"], 0.62, yt.uniform(0, 360)))
+for tx_, tz_ in CITY_STREET_TREES:
+    trees.append((tx_, tz_, PI["TreeA"], 0.55, yt.uniform(0, 360)))
 trees = np.array(trees, np.float32)
 print("trees", len(trees), {p: int((trees[:, 2] == i).sum()) for i, p in enumerate(PROTOS)})
 
@@ -812,6 +823,43 @@ for i_, (fx_, fz_, hw_, hd_) in enumerate(_feet):
         put("GardenBed", gx_, gz_, r=0.0 if not along_x else 90.0, col=1, y=base_y)
         n_bed += 1
 print("town yards: fence pieces", n_fence, "garden beds", n_bed)
+# Where the paving meets the dirt roads: the asphalt narrows and the sidewalks ramp down (no hard edge).
+put("TownStreetEnd", C[0] + 66.0, C[1], r=0.0, col=2, y=base_y)
+put("TownStreetEnd", C[0] - 66.0, C[1], r=180.0, col=2, y=base_y)
+put("TownStreetEndB", C[0], C[1] + 66.0, r=-90.0, col=2, y=base_y)
+put("TownStreetEndB", C[0], C[1] - 66.0, r=90.0, col=2, y=base_y)
+# Sidewalk life (B520 follow-up): a hitching rail at the curb in front of every shop, troughs by the horse shops,
+# planters at the shop fronts, benches in front of the Main Street homes, a mailbox at every home's walk, geraniums
+# by every front door and grates round the street trees.
+walk_y = base_y + 0.15
+for name, (lx, side) in SHOP_LOTS.items():
+    x0, z0 = C[0] + lx, C[1] + side * 4.25
+    put("HitchRail", x0, z0, r=0.0, col=1, y=walk_y)
+    for dx_ in (-3.6, 3.6):
+        if not (name.startswith(("Rosa", "Juan"))):
+            put("Planter", x0 + dx_, C[1] + side * 5.5, r=0.0, col=1, y=walk_y)
+    if name.startswith(("Rosa", "Juan", "Gary")):
+        put("WaterTrough", x0 + (3.0 if lx > 0 else -3.0), z0, r=0.0, col=1, y=walk_y)
+for lot in HOME_LOTS:
+    lx, lz = (lot[0], lot[1] * MAIN_Z) if len(lot) == 3 else (lot[0], lot[1])
+    face = lot[2]
+    hx_, hz_ = C[0] + lx, C[1] + lz
+    for sx_ in (-1.25, 1.25):
+        px_, pz_ = local((hx_, hz_), face, sx_, 5.75)
+        put("FlowerPot", px_, pz_, r=face, col=1, y=base_y + 0.02)
+    if len(lot) == 3:                                 # on Main Street: a bench on the walk, and the mailbox at the curb
+        bx_, bz_ = local((hx_, hz_), face, -2.6, 7.2)
+        put("Bench", bx_, bz_, r=face, col=1, y=walk_y)
+        mx_, mz_ = local((hx_, hz_), face, 2.8, 8.2)
+        put("Mailbox", mx_, mz_, r=face, col=1, y=walk_y)
+    elif lot[3] == "x":                               # on the cross street: mailbox at the curb
+        mx_, mz_ = local((hx_, hz_), face, 2.8, 7.6)
+        put("Mailbox", mx_, mz_, r=face, col=1, y=walk_y)
+    else:                                             # on a back lane: mailbox at the lane's edge
+        mx_, mz_ = local((hx_, hz_), face, 2.8, 7.3)
+        put("Mailbox", mx_, mz_, r=face, col=1, y=base_y)
+for tx_, tz_ in TOWN_STREET_TREES:
+    put("TreeGrate", C[0] + tx_, C[1] + tz_, r=0.0, col=0, y=walk_y + 0.01)
 for lx, side in ((-29.8, 1), (20.2, 1), (-20.2, -1), (29.8, -1)):
     put("Barrel", C[0] + lx, C[1] + side * 6.6, r=float(rng_t.uniform(0, 360)), col=1, y=base_y)
 # Where the people stand (B158): each shopkeeper at their shop door, background people around the plaza.
@@ -1150,6 +1198,15 @@ for side_, row_ in ((1, NORTH), (-1, SOUTH)):
         put("StreetLamp", lx_, zs_ + side_ * 9.2, r=face_, col=1, y=my_)
         if int(lx_) % 2 == 0:
             put("Barrel", lx_ + 1.8, zs_ + side_ * 9.6, r=face_, col=1, y=my_)
+for tx_, tz_ in CITY_STREET_TREES:
+    put("TreeGrate", tx_, tz_, r=0.0, col=0, y=c_y + 0.26)
+for x_ in slots_:
+    for side_ in (-1, 1):
+        put("Planter", x_ - 3.4, zs_ + side_ * 8.6, r=0.0, col=1, y=my_)
+for cx_ in (Ct[0] - 2.5 * CELL + 8.5, Ct[0] - 1.5 * CELL - 8.5, Ct[0] - 1.5 * CELL + 8.5, Ct[0] - 0.5 * CELL - 8.5):
+    put("Crosswalk", cx_, zs_, r=90.0, col=0, y=c_y + 0.11)              # across Main Street at each corner
+for sz_ in (-8.5, 8.5):
+    put("Crosswalk", Ct[0] - 1.5 * CELL, zs_ + sz_, r=0.0, col=0, y=c_y + 0.11)   # across the side street
 # city buildings on the back halves of the street's blocks
 for bi_, bj_ in ((-2, -1), (-1, -1), (-2, -2), (-1, -2)):
     bx_, bz_ = Ct[0] + bi_ * CELL, Ct[1] + bj_ * CELL
