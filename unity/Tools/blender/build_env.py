@@ -137,13 +137,35 @@ prof = [(-hw, 0.0), (hw, 0.0), (hw, WALL), (knee[0], knee[1]), (0.0, ridge), (-k
 T = 0.16                       # wall thickness
 DW, DH = 2.2, 4.0              # doorway half width and height
 FL = 0.2                       # floor height above the ground
+# Walk-through door from the food room (the lean-to on +X) into the barn's back bay, at the end of the aisle
+# ("door in food room out to stable", user, Dec 22, 2026; B480): center along the barn, half width, height.
+FDY, FDW, FDH = 7.0, 0.55, 2.3
+
+
+def side_wall(mat, x, thick, y0, y1, z0, z1, door):
+    """A wall along the barn's side from y0 to y1; with door, an opening FDW either side of FDY up to FL + FDH."""
+    if not door:
+        m.box(mat, (x, (y0 + y1) / 2, (z0 + z1) / 2), (thick, y1 - y0, z1 - z0))
+        return
+    for a, b in ((y0, FDY - FDW), (FDY + FDW, y1)):
+        if b - a > 0.01:
+            m.box(mat, (x, (a + b) / 2, (z0 + z1) / 2), (thick, b - a, z1 - z0))
+    top = FL + FDH
+    m.box(mat, (x, FDY, (top + z1) / 2), (thick, 2 * FDW, z1 - top))
+
+
 m.prism("barn_red", prof, hl - T, hl)                                               # back gable
 m.prism("barn_red", [(-hw, DH), (hw, DH), (hw, WALL), (knee[0], knee[1]), (0.0, ridge), (-knee[0], knee[1]), (-hw, WALL)],
         -hl, -hl + T)                                                               # front gable over the door
 for s in (-1, 1):
     m.box("barn_red", (s * (hw + DW) / 2, -hl + T / 2, DH / 2), (hw - DW, T, DH))   # front, beside the door
-    m.box("barn_red", (s * (hw - T / 2), 0, WALL / 2), (T, L, WALL))                # side walls
-    m.box("porch_wood", (s * (hw - T - 0.015), 0, WALL / 2), (0.03, L - 2 * T, WALL))   # raw board lining inside
+    side_wall("barn_red", s * (hw - T / 2), T, -hl, hl, 0.0, WALL, s > 0)                       # side walls
+    side_wall("porch_wood", s * (hw - T - 0.015), 0.03, -hl + T, hl - T, 0.0, WALL, s > 0)      # raw board lining inside
+# the food room door: jambs and a header through the wall, and a sill between the two floors
+for dy in (-(FDW + 0.04), FDW + 0.04):
+    m.box("porch_wood", (hw - T / 2, FDY + dy, FL + FDH / 2), (T + 0.1, 0.08, FDH))
+m.box("porch_wood", (hw - T / 2, FDY, FL + FDH + 0.04), (T + 0.1, 2 * FDW + 0.16, 0.08))
+m.box("porch_wood", (hw - T / 2, FDY, FL - 0.03), (T + 0.2, 2 * FDW, 0.06))
 m.box("porch_wood", (0, hl - T - 0.015, WALL / 2), (W - 2 * T, 0.03, WALL))
 m.box("foundation", (0, 0, -0.15), (W + 0.12, L + 0.12, 0.7))
 m.beam("foundation", (0, -hl - 1.9, -0.06), (0, -hl + 0.05, FL - 0.045), 2 * DW, 0.09)   # ramp up to the floor
@@ -202,9 +224,9 @@ for i, (bx, by, lvl, turn) in enumerate([(-4.75, 7.5, 0, 0), (-3.7, 7.52, 0, 0),
     m.box("hay", c, (BL_, BW_, BH_), rz=rz)
     for off in (-0.28, 0.28):
         m.box("hay_twine", c + Matrix.Rotation(rz, 3, 'Z') @ Vector((off, 0, 0)), (0.012, BW_ + 0.012, BH_ + 0.012), rz=rz)
-for bx in (3.0, 3.75):                                                                               # feed barrels, lidded
-    round_part(m, "trough_rim", (bx, 7.35, FL + 0.42), 0.27, 0.3, 0.84, sides=16)
-    round_part(m, "metal_dark", (bx, 7.35, FL + 0.855), 0.32, 0.32, 0.03, sides=16)
+for bx in (3.0, 3.75):                                                                               # feed barrels, lidded (clear of the food room door)
+    round_part(m, "trough_rim", (bx, 7.5, FL + 0.42), 0.27, 0.3, 0.84, sides=16)
+    round_part(m, "metal_dark", (bx, 7.5, FL + 0.855), 0.32, 0.32, 0.03, sides=16)
 m.box("porch_wood", (4.5, hl - T - 0.05, FL + 1.75), (1.3, 0.04, 0.2))                               # tack board
 for dx in (-0.45, 0.0, 0.45):
     m.box("metal_dark", (4.5 + dx, hl - T - 0.12, FL + 1.75), (0.03, 0.12, 0.03))
@@ -323,7 +345,7 @@ m.box("metal_dark", (0.45, 0, cz + 2.75), (0.12, 0.02, 0.14), rz=0.0)
 # lean-to on +X: a walk-in tack room (front) and food room (back) with their own door (backlog B260-B262).
 # Hollow walls with board lining, a plank floor, rafters under the sloped roof, a partition with an open doorway,
 # and real window openings. The door leaf is its own model (Tools/blender/build_barnrooms.py) hung by the builder.
-lx0, lx1, ly0, ly1, lz_hi, lz_lo = hw, hw + 4.6, -hl + 0.6, hl - 3.0, 4.2, 3.0
+lx0, lx1, ly0, ly1, lz_hi, lz_lo = hw, hw + 4.6, -hl + 0.6, hl - 0.3, 4.2, 3.0      # back end reaches the barn's back bay (B480)
 LT = 0.14                                       # lean-to wall thickness
 LDX, LDW, LDH = lx0 + 2.3, 0.75, 2.45           # door center, half width, height
 LPY = -0.6                                      # partition between the tack room (front) and the food room (back)
@@ -384,7 +406,9 @@ for wy, ws, wz in WIN:
     m.box("porch_wood", (lx1 - LT - LIN / 2, wy, (wz + ws / 2 + lz_lo) / 2), (LIN, ws, lz_lo - wz - ws / 2))
 lean_wall_y(ly0 + LT, ly0 + LT + LIN, lx0 + LIN, lx1 - LT - LIN, holes=[(LDX, LDW, LDH)], mat="porch_wood", bottom=LFL)
 lean_wall_y(ly1 - LT - LIN, ly1 - LT, lx0 + LIN, lx1 - LT - LIN, mat="porch_wood", bottom=LFL)
-m.box("porch_wood", (lx0 + LIN / 2 + 0.002, (ly0 + ly1) / 2, (LFL + lz_hi) / 2), (LIN, ly1 - ly0 - 2 * LT, lz_hi - LFL))
+for a, b in ((ly0 + LT, FDY - FDW), (FDY + FDW, ly1 - LT)):                                               # the barn's wall, around the door
+    m.box("porch_wood", (lx0 + LIN / 2 + 0.002, (a + b) / 2, (LFL + lz_hi) / 2), (LIN, b - a, lz_hi - LFL))
+m.box("porch_wood", (lx0 + LIN / 2 + 0.002, FDY, (FL + FDH + lz_hi) / 2), (LIN, 2 * FDW, lz_hi - FL - FDH))
 # rafters under the roof, and a ledger along the barn wall
 x0r, x1r = lx0 + 0.05, lx1 - LT
 for y in [ly0 + LT + 0.1 + k * 1.2 for k in range(int((ly1 - ly0) / 1.2))]:
@@ -416,7 +440,7 @@ while x < lx1:
 for sy in (ly0, ly1):
     m.box("trim_white", (lx1 - 0.06, sy + (0.06 if sy == ly0 else -0.06), lz_lo / 2), (0.16, 0.16, lz_lo))
 _lean = {"door": [LDX, ly0, LFL], "doorHalf": LDW, "doorHeight": LDH, "partition": LPY, "floor": LFL,
-         "x": [lx0, lx1], "y": [ly0, ly1], "wall": LT, "roof": [lz_hi, lz_lo]}
+         "x": [lx0, lx1], "y": [ly0, ly1], "wall": LT, "roof": [lz_hi, lz_lo], "barnDoor": [hw, FDY, FDW, FDH]}
 barn = m.finish()
 export([barn], "Barn")
 with open(os.path.join(ART, "..", "Data", "barn_leanto.json"), "w") as f:

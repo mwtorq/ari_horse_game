@@ -39,7 +39,9 @@ namespace Rider
             if (player != null && baseRun > 0f) player.runSpeed = baseRun;
         }
 
-        bool ShowButton => player != null && player.enabled && !player.Riding && !player.Swimming && !RanchMap.IsOpen;
+        // No Run button: the person always runs at a full push of the stick (user, Dec 22, 2026: "person should
+        // always run"; on foot the only fixed buttons are Menu, the three dots and Bag; B483).
+        bool ShowButton => !NoEnergy && player != null && player.enabled && !player.Riding && !player.Swimming && !RanchMap.IsOpen;
         bool Over(Vector2 gui) => ShowButton && RunRect().Contains(gui);
 
         void Start()
@@ -65,6 +67,8 @@ namespace Rider
             // Standing still for a moment ends the run, so the next walk is a walk.
             stillFor = pace < 0.3f ? stillFor + dt : 0f;
             if (RunOn && stillFor > 1.5f) RunOn = false;
+            // People use no energy (user, Dec 22, 2026; B461): running never tires, and no bar is shown.
+            if (NoEnergy) { Stamina = 1f; Winded = false; Apply(); return; }
             if (running)
             {
                 // Harder the faster you go: full speed drains in runSeconds.
@@ -79,6 +83,8 @@ namespace Rider
             Apply();
         }
 
+        static readonly bool NoEnergy = true;
+
         void Refill(float amount) => Stamina = Mathf.Min(1f, Stamina + amount);
         /// <summary>Gives breath back (Economy.Kit: an apple or pink lemonade from Mary's Treats).</summary>
         public void Restore(float amount) => Refill(amount);
@@ -86,7 +92,7 @@ namespace Rider
         void Apply()
         {
             // Walking (no Run, or winded): a full push is a brisk walk. Running: near empty the run eases off on its own.
-            bool run = (RunOn || Input.GetKey(KeyCode.LeftShift)) && !Winded;
+            bool run = NoEnergy || ((RunOn || Input.GetKey(KeyCode.LeftShift)) && !Winded);
             float top = !run ? player.walkSpeed * briskWalk : Mathf.Lerp(player.walkSpeed * 1.6f, baseRun, Mathf.InverseLerp(0f, 0.25f, Stamina));
             player.runSpeed = Mathf.MoveTowards(player.runSpeed, top, Time.deltaTime * 6f);
         }
@@ -115,6 +121,7 @@ namespace Rider
             }
             GUI.color = Color.white;
 
+            if (NoEnergy) return;
             shown = Mathf.MoveTowards(shown, Stamina >= 0.999f && !RunOn ? 0f : 1f, Time.deltaTime * 2f);
             if (shown <= 0.01f && Time.time >= noteUntil) return;
             if (label == null) label = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.LowerCenter, fontStyle = FontStyle.Bold, wordWrap = false };

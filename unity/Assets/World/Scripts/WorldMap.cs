@@ -31,7 +31,8 @@ namespace World
         public const int Cells = 64;               // fog grid; one cell is about 122 m
         const string Key = "world_map_fog_", FoundKey = "world_map_found_sea_city", PlacesKey = "world_map_places";
         public float findRadius = 110f;            // a place counts as found within this distance
-        public float findRadiusWide = 300f;        // ... or this, for whole regions (forest, desert, city ...)
+        public float findRadiusWide = 300f;
+        public float findRadiusCave = 32f;         // a cave is found at its mouth, not from across the woods (B405)        // ... or this, for whole regions (forest, desert, city ...)
 
         public static bool IsOpen { get; private set; }
         /// <summary>True when the scene has a map to show (the HUD draws its Map button only then).</summary>
@@ -53,7 +54,7 @@ namespace World
         Color32[] fogPixels;
         bool fogDirty, dirtySave, whole, foundSeaCity, loaded;
         float nextScan;
-        int found;                                 // bit i: places[i] has been reached
+        int found, found2;                                 // bit i: places[i] has been reached
         int picked = -1;                           // place chosen on the map, waiting for "Travel"
         string toast;
         float toastUntil, fadeUntil;
@@ -96,20 +97,21 @@ namespace World
             }
             foundSeaCity = getInt(FoundKey, 0) != 0;
             Reveal(Vector3.zero, startRadius);
+            found2 = getInt(PlacesKey + "_b", 0);
             found = getInt(PlacesKey, -1);
             if (found < 0)
             {
                 // first run with travel: what the map already names counts as found
                 found = 0;
-                for (int i = 0; i < places.Length && i < 30; i++)
-                    if (!places[i].hidden && Seen(places[i].x, places[i].z)) found |= 1 << i;
+                for (int i = 0; i < places.Length && i < 60; i++)
+                    if (!places[i].hidden && Seen(places[i].x, places[i].z)) Mark(i);
                 dirtySave = true;
             }
-            for (int i = 0; i < places.Length && i < 30; i++)
+            for (int i = 0; i < places.Length && i < 60; i++)
             {
                 var pl = places[i];
-                if (pl.hidden && foundSeaCity) found |= 1 << i;
-                if (pl.x * pl.x + pl.z * pl.z < 1f) found |= 1 << i;          // home
+                if (pl.hidden && foundSeaCity) Mark(i);
+                if (pl.x * pl.x + pl.z * pl.z < 1f) Mark(i);          // home
             }
 
             fog = new Texture2D(Cells, Cells, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
@@ -149,16 +151,28 @@ namespace World
             }
             setInt(FoundKey, foundSeaCity ? 1 : 0);
             setInt(PlacesKey, found);
+            setInt(PlacesKey + "_b", found2);
         }
 
-        bool Found(int i) => i >= 0 && i < 30 && (found & (1 << i)) != 0;
+        readonly System.Collections.Generic.List<int> cluster = new System.Collections.Generic.List<int>();     // found places under one tap
+        readonly System.Collections.Generic.List<Rect> labelRects = new System.Collections.Generic.List<Rect>();
+
+        Rect ClusterRect(Rect box, float u)
+        {
+            float w = Mathf.Min(box.width - u, u * 16f), h = u * 2.4f * (cluster.Count + 1) + u * 0.3f;
+            return new Rect(box.x + (box.width - w) / 2f, box.y + Mathf.Max(0f, (box.height - h) / 2f), w, h);
+        }
+
+        // found places: 30 per saved number (places 30 and up were added with the homesteads, B406)
+        bool Found(int i) => i >= 0 && i < 60 && ((i < 30 ? found : found2) & (1 << (i % 30))) != 0;
+        void Mark(int i) { if (i < 30) found |= 1 << i; else if (i < 60) found2 |= 1 << (i - 30); }
 
         static bool Wide(string name) =>
             name == "Forest" || name == "Dark Forest" || name == "Desert" || name == "Tundra" || name == "City" || name == "Beach";
 
         void FindPlaces(Vector3 p)
         {
-            for (int i = 0; i < places.Length && i < 30; i++)
+            for (int i = 0; i < places.Length && i < 60; i++)
             {
                 if (Found(i)) continue;
                 var pl = places[i];
@@ -166,11 +180,11 @@ namespace World
                 if (pl.hidden) here = foundSeaCity;
                 else
                 {
-                    float r = Wide(pl.name) ? findRadiusWide : findRadius, dx = pl.x - p.x, dz = pl.z - p.z;
+                    float r = pl.cave ? findRadiusCave : Wide(pl.name) ? findRadiusWide : findRadius, dx = pl.x - p.x, dz = pl.z - p.z;
                     here = dx * dx + dz * dz < r * r;
                 }
                 if (!here) continue;
-                found |= 1 << i;
+                Mark(i);
                 dirtySave = true;
                 toast = "You found " + (pl.Shown.StartsWith("the ", StringComparison.OrdinalIgnoreCase) ? pl.Shown : Article(pl.Shown)) +
                         ". You can travel here from the map now.";
@@ -253,6 +267,8 @@ namespace World
                     {
                         MovePlayer(mb.transform, spot, yaw);
                         moved = true;
+                        // On foot the horse comes along: the one on the lead rope, or else the one last ridden (B456).
+                        if (led == null) led = t.GetProperty("Companion", F)?.GetValue(mb) as Component;
                         if (led != null) PutHorse(led, spot + Quaternion.Euler(0f, yaw, 0f) * new Vector3(1.8f, 0f, -1.2f), yaw);
                     }
                     break;
@@ -360,7 +376,7 @@ namespace World
                 GUI.color = Color.white;
                 Ranch.RanchHud.Label(tr, toast, ts);
             }
-            if (!IsOpen || map == null) { picked = -1; return; }
+            if (!IsOpen || map == null) { picked = -1; cluster.Clear(); return; }
             if (fogDirty)
             {
                 // texture row 0 is the bottom = south, the same as cell row 0
@@ -379,10 +395,11 @@ namespace World
             float sw = Screen.width, sh = Screen.height;
             var safe = Screen.safeArea;
             var area = new Rect(safe.x, sh - safe.yMax, safe.width, safe.height);      // GUI space has y down
-            float u = Mathf.Max(14f, sh / 26f);
+            // sized from the shorter side, so an upright phone gets the same small header as a sideways one (B512)
+            float u = Mathf.Max(13f, Mathf.Min(sh / 26f, sw / 22f));
             title.fontSize = Mathf.RoundToInt(u * 1.1f);
             label.fontSize = Mathf.RoundToInt(u * 0.62f);
-            button.fontSize = Mathf.RoundToInt(u);
+            button.fontSize = Mathf.RoundToInt(u * 0.8f);
 
             GUI.color = new Color(0.07f, 0.09f, 0.08f, 0.94f);
             GUI.DrawTexture(new Rect(0, 0, sw, sh), pixel);
@@ -405,24 +422,51 @@ namespace World
             Vector2 ToScreen(float x, float z) =>
                 new Vector2(box.x + (x - x0) / span * box.width, box.y + (1f - (z - z0) / span) * box.height);
 
+            // Places that sit close together would stack their names and their tap areas (B404). So: a tap is matched
+            // to the places under it here, and when it covers more than one a short list opens to choose from; a name
+            // is drawn only where it does not run into a name already drawn (the chosen place always shows its name).
+            var ev = Event.current;
+            float hitR = u * 1.5f;
+            if (cluster.Count > 0 && ev.type == EventType.MouseDown && !ClusterRect(box, u).Contains(ev.mousePosition))
+            {
+                cluster.Clear();                                    // a tap beside the list closes it
+                ev.Use();
+            }
+            else if (cluster.Count == 0 && ev.type == EventType.MouseDown && box.Contains(ev.mousePosition))
+            {
+                int best = -1;
+                float bestD = float.MaxValue;
+                for (int pi = 0; pi < places.Length; pi++)
+                {
+                    var p = places[pi];
+                    if (!Found(pi) || (p.hidden && !foundSeaCity)) continue;
+                    if (p.x < x0 || p.x > x0 + span || p.z < z0 || p.z > z0 + span) continue;
+                    float dd = (ToScreen(p.x, p.z) - ev.mousePosition).sqrMagnitude;
+                    if (dd > hitR * hitR) continue;
+                    cluster.Add(pi);
+                    if (dd < bestD) { bestD = dd; best = pi; }
+                }
+                if (cluster.Count == 1) { picked = best; cluster.Clear(); }
+                else if (cluster.Count > 1) { picked = -1; if (cluster.Count > 8) cluster.RemoveRange(8, cluster.Count - 8); }
+                if (best >= 0) ev.Use();
+            }
+
+            labelRects.Clear();
+            // two passes: every marker first, then the names on top (the chosen place first, so it always gets its name)
             for (int pi = 0; pi < places.Length; pi++)
             {
                 var p = places[pi];
                 bool can = Found(pi);
-                if (p.hidden ? !foundSeaCity : !(can || p.cave || Seen(p.x, p.z))) continue;
+                // Every landmark is marked from the start, also under the unexplored cover, but it is named only once
+                // the player has been there (B403). The sea city stays off the map until it has been found.
+                if (p.hidden && !foundSeaCity) continue;
                 if (p.x < x0 || p.x > x0 + span || p.z < z0 || p.z > z0 + span) continue;
                 var s = ToScreen(p.x, p.z);
-                float d = u * (can ? 0.34f : 0.2f);
-                if (can)
+                float d = u * (can ? 0.34f : 0.24f);
+                if (picked == pi)
                 {
-                    // a found place is a button: tap it, then "Travel"
-                    float hitR = u * 1.3f;
-                    if (Ranch.RanchHud.Button(new Rect(s.x - hitR, s.y - hitR, 2f * hitR, 2f * hitR), GUIContent.none, GUIStyle.none)) picked = pi;
-                    if (picked == pi)
-                    {
-                        GUI.color = Color.white;
-                        GUI.DrawTexture(new Rect(s.x - d - 4f, s.y - d - 4f, 2f * d + 8f, 2f * d + 8f), pixel);
-                    }
+                    GUI.color = Color.white;
+                    GUI.DrawTexture(new Rect(s.x - d - 4f, s.y - d - 4f, 2f * d + 8f, 2f * d + 8f), pixel);
                 }
                 GUI.color = new Color(0f, 0f, 0f, 0.85f);
                 GUI.DrawTexture(new Rect(s.x - d - 1f, s.y - d - 1f, 2f * d + 2f, 2f * d + 2f), pixel);
@@ -434,9 +478,25 @@ namespace World
                     GUI.color = new Color(0.06f, 0.05f, 0.05f, 1f);
                     GUI.DrawTexture(new Rect(s.x - d * 0.5f, s.y - d * 0.35f, d, d * 1.35f), pixel);
                 }
-                var r = new Rect(s.x - u * 6f, s.y + d, u * 12f, u * 0.9f);
-                GUI.color = new Color(0f, 0f, 0f, 0.8f);
-                Ranch.RanchHud.Label(new Rect(r.x + 1.5f, r.y + 1.5f, r.width, r.height), p.Shown, label);
+            }
+            for (int k = -1; k < places.Length; k++)
+            {
+                int pi = k < 0 ? picked : k;
+                if (pi < 0 || pi >= places.Length || (k >= 0 && pi == picked)) continue;
+                var p = places[pi];
+                if (!Found(pi) || (p.hidden && !foundSeaCity)) continue;
+                if (p.x < x0 || p.x > x0 + span || p.z < z0 || p.z > z0 + span) continue;
+                var s = ToScreen(p.x, p.z);
+                float d = u * 0.34f;
+                float lw = label.CalcSize(new GUIContent(p.Shown)).x + u * 0.5f, lh = u * 0.9f;
+                var r = new Rect(Mathf.Clamp(s.x - lw / 2f, box.x, Mathf.Max(box.x, box.xMax - lw)), s.y + d, lw, lh);
+                bool clash = false;
+                if (pi != picked)
+                    for (int q = 0; q < labelRects.Count && !clash; q++) clash = labelRects[q].Overlaps(r);
+                if (clash) continue;                                  // its name is in the list a tap opens
+                labelRects.Add(r);
+                GUI.color = new Color(0f, 0f, 0f, pi == picked ? 0.75f : 0.45f);
+                GUI.DrawTexture(r, pixel);
                 GUI.color = Color.white;
                 Ranch.RanchHud.Label(r, p.Shown, label);
             }
@@ -453,11 +513,21 @@ namespace World
             }
 
             GUI.color = Color.white;
-            Ranch.RanchHud.Label(new Rect(box.x, area.y + u * 0.2f, box.width * 0.5f, bar - u * 0.4f), "World Map", title);
-            float bw = u * 6.2f, bh = bar - u * 0.6f;
-            if (Ranch.RanchHud.Button(new Rect(box.xMax - bw, area.y + u * 0.3f, bw, bh), "Close", button)) Close();
-            if (Ranch.RanchHud.Button(new Rect(box.xMax - 2f * bw - u * 0.4f, area.y + u * 0.3f, bw, bh), whole ? "Nearby" : "Whole world", button))
+            // header: the two buttons on the right, the title in what is left of the row, or no title when it has no
+            // room (it used to be drawn under the buttons on an upright phone, B512)
+            float bh = Mathf.Min(bar - u * 0.6f, u * 1.9f);
+            float bw = Mathf.Min(u * 5.2f, (box.width - u * 0.4f) * 0.3f);
+            var closeR = new Rect(box.xMax - bw, area.y + (bar - bh) / 2f, bw, bh);
+            var wholeR = new Rect(closeR.x - bw - u * 0.4f, closeR.y, bw, bh);
+            float titleW = wholeR.x - box.x - u * 0.4f;
+            if (titleW >= title.CalcSize(new GUIContent("World Map")).x)
+                Ranch.RanchHud.Label(new Rect(box.x, area.y + u * 0.2f, titleW, bar - u * 0.4f), "World Map", title);
+            if (Ranch.RanchHud.Button(closeR, "Close", button)) Close();
+            if (Ranch.RanchHud.Button(wholeR, whole ? "Nearby" : "Whole world", button))
+            {
                 whole = !whole;
+                cluster.Clear();
+            }
 
             // travel bar under the map: what to do, or the chosen place and its button
             var hint = new Rect(box.x, box.yMax, box.width, u * 2.4f);
@@ -472,6 +542,23 @@ namespace World
                     TravelTo(picked);
             }
             else Ranch.RanchHud.Label(hint, "Tap a gold place you have found to travel there", label);
+
+            if (cluster.Count > 1)
+            {
+                var cr = ClusterRect(box, u);
+                GUI.color = new Color(0.05f, 0.07f, 0.06f, 0.96f);
+                GUI.DrawTexture(cr, pixel);
+                GUI.color = Color.white;
+                float row = u * 2.4f;
+                Ranch.RanchHud.Label(new Rect(cr.x + u * 0.6f, cr.y, cr.width - u * 1.2f, row), "Which place?", title);
+                int chosen = -1;
+                for (int k = 0; k < cluster.Count; k++)
+                {
+                    var br = new Rect(cr.x + u * 0.5f, cr.y + row * (k + 1), cr.width - u, row - u * 0.3f);
+                    if (Ranch.RanchHud.Button(br, places[cluster[k]].Shown, button)) chosen = cluster[k];
+                }
+                if (chosen >= 0) { picked = chosen; cluster.Clear(); }
+            }
         }
     }
 }

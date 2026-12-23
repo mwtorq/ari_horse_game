@@ -6,9 +6,10 @@ using UnityEngine;
 namespace Economy
 {
     /// <summary>
-    /// Horses on show at Rosa's (backlog B46, design point 8): the horses Rosa has for sale stand in a fenced show
-    /// pen behind her shop, each in its own coat, and a name card over each says what it is and what it costs.
-    /// The pen (fence, trough, slot markers PenSlot0-4) is built by Economy/Editor/EconomyBuild; the horses are
+    /// Horses on show at Rosa's (backlog B46, design point 8): the horses Rosa has for sale stand in the
+    /// stalls of her sale barn in town (B424; first a fenced pen behind her shop), each in its own coat, and a name
+    /// card over each says what it is and what it costs. The barn and its slot markers PenSlot0-4 are built by
+    /// Economy/Editor/EconomyBuild; the horses are
     /// made here only while the player is near town, as copies of herd horses with everything but the model, its
     /// Animator and its breed build taken off (they share the herd horse's meshes and textures, so they cost the
     /// 3 GB iPad almost nothing). Bought horses leave the pen; the stock changes every three game days.

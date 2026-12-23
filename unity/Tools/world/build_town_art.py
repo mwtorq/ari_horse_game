@@ -25,7 +25,7 @@ SIGN_FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"   # Bitstream
 
 # meters per texture repeat for planar UVs
 UVS = {"t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
-       "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_wood_old": 2.0, "t_white": 2.0,
+       "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_wood_old": 2.0, "t_white": 2.0, "t_snow": 3.0,
        "t_corr": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
        "t_siding_red": 1.2, "t_brick": 2.4, "t_roof_brown": 2.2, "t_roof_green": 2.2, "t_trim": 2.0, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
        "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_asphalt": 6.0, "c_pave": 4.0, "c_concrete": 4.0, "c_roof": 4.0,
@@ -94,10 +94,10 @@ def fit_font(draw, text, size, maxw, font=None):
 
 
 def sign_atlas(texts):
-    """4 x 16 cells of 512 x 128. Road signs ('Name|0.4 mi', miles on the right) are white painted boards with heavy
+    """4 x 24 cells of 512 x 128. Road signs ('Name|0.4 mi', miles on the right) are white painted boards with heavy
     black sans lettering that fills the board, so they read from the saddle at a distance (B291). Shop and farm
     names are cream on dark green paint. '#A' is a dressage letter (black on white, in the cell's left square)."""
-    cw, ch, cols, rows = 512, 128, 4, 16
+    cw, ch, cols, rows = 512, 128, 4, 24      # 96 cells; the sheet is squeezed to 2048 x 2048 at the end
     atlas = Image.new("RGB", (cw * cols, ch * rows), (60, 45, 32))
     import numpy as np
     rng = np.random.default_rng(11)
@@ -155,6 +155,7 @@ def sign_atlas(texts):
         else:
             name_block(name, 18, cw - 36, 78, middle=True)
         atlas.paste(cell, (x0, y0))
+    atlas = atlas.resize((cw * cols, 2048), Image.LANCZOS)
     atlas.save(os.path.join(TEX, "town_sign_diff.png"))
 
 
@@ -357,6 +358,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
     hw, hd = w / 2, d / 2
     cols = []                                   # collider boxes in Blender coords: (cx, cy, cz, sx, sy, sz)
     store = shop and theme != "home"            # B400: shops get a storefront, homes stay houses
+    room = theme in ("home", "hotel")           # the city hotel (B510) has a storefront and a furnished room
     accent = shutters or "t_red"
     def solid(mat, c, sz):
         m.box(mat, c, sz)
@@ -535,7 +537,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
     m.box("t_trim", (0, -hd - 1.45, 2.80), (pw + 0.2, 0.1, 0.18))                                   # fascia
     for x in (-pw / 2 + 0.1, -1.7, 1.7, pw / 2 - 0.1):
         solid("t_trim", (x, -hd - 1.45, 0.09 + 1.31), (0.14, 0.14, 2.62))
-    if theme == "home":
+    if room:
         # a lived-in room instead of a shop floor (B212): table and chairs, bed, wardrobe, brick hearth, rug, shelf
         quilt = ("t_blue", "t_red", "t_green", "g_clay")[seed % 4]
         m.box(("g_clay", "t_green", "t_blue", "t_red")[seed % 4], (0.2, -1.6, FLOOR + 0.012), (2.6, 1.7, 0.02))      # rug
@@ -954,6 +956,38 @@ def grandstand():
         m.beam("t_timber", (x, 1.0, 0.3), (x, 5.0, 2.5), 0.14)
     m.box("t_roof_slate", (0, 3.0, 4.7), (W + 0.8, 6.0, 0.12), rot=(math.radians(-8), 0, 0))
     m.box("t_wood", (0, 0.5, 0.45), (W, 0.06, 0.9))
+    return m.finish()
+
+
+def homestead_shed():
+    """Run-in shed for a homestead (B406): three board walls, open front (Blender -Y), a lean-to tin roof, a water
+    trough and a stack of firewood beside it. 7 m wide, 4.6 m deep."""
+    m = Mesh("HomesteadShed")
+    W, Dp, HF, HB = 7.0, 4.6, 3.3, 2.5
+    m.box("t_siding_red", (0, Dp / 2, HB / 2), (W, 0.14, HB))                               # back wall
+    for sx in (-1, 1):
+        m.box("t_siding_red", (sx * W / 2, 0, HB / 2), (0.14, Dp, HB))                      # side walls
+        m.prism("t_siding_red", [(-Dp / 2, HB), (Dp / 2, HB), (-Dp / 2, HF)], 'x', sx * W / 2 - 0.07, sx * W / 2 + 0.07)
+    for x in (-W / 2, 0, W / 2):
+        m.box("t_timber", (x, -Dp / 2, HF / 2), (0.2, 0.2, HF))                             # front posts
+    m.box("t_timber", (0, -Dp / 2, HF - 0.1), (W + 0.3, 0.2, 0.22))                         # front beam
+    m.box("t_trim", (0, Dp / 2 - 0.08, HB - 0.05), (W + 0.2, 0.1, 0.16))
+    pitch = math.atan2(HF - HB, Dp)
+    m.box("t_corr", (0, 0.0, (HF + HB) / 2 + 0.12), (W + 0.9, Dp / math.cos(pitch) + 0.9, 0.08), rot=(-pitch, 0, 0))
+    # trough in front, left
+    m.box("t_wood_old", (-1.9, -Dp / 2 - 1.3, 0.38), (2.2, 0.7, 0.5))
+    m.box("t_water", (-1.9, -Dp / 2 - 1.3, 0.6), (2.0, 0.5, 0.06))
+    for x in (-2.85, -0.95):
+        m.box("t_timber", (x, -Dp / 2 - 1.3, 0.2), (0.14, 0.8, 0.4))
+    # firewood against the right wall, outside
+    rnd = __import__("random").Random(5)
+    for row in range(4):
+        for k in range(9 - row):
+            m.cyl("t_wood_old" if rnd.random() < 0.6 else "t_timber", (W / 2 + 0.55, -1.7 + k * 0.36 + row * 0.18, 0.17 + row * 0.31),
+                  0.15 + rnd.uniform(-0.02, 0.02), 0.7, sides=8, rot=Matrix.Rotation(math.radians(90), 4, 'Y') @ Matrix.Translation((0, 0, -0.35)))
+    # hay bales inside
+    for x, y, z in ((1.6, 1.3, 0.3), (2.5, 1.3, 0.3), (2.05, 1.3, 0.9), (1.7, 0.4, 0.3)):
+        m.box("t_plaster_ochre", (x, y, z), (0.85, 0.5, 0.58))
     return m.finish()
 
 
@@ -1769,6 +1803,41 @@ def main():
         export([ob], "Shop_" + first)
         # Blender (x, y, z) -> Unity local (-x, z, -y); sizes swap y and z
         boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
+    # Village homes (B407, B408): snow-roofed board houses for the winter village, plastered clay-roofed ones for
+    # the desert village; and the new stores: two village general stores, the city's brick market stores (B409).
+    for k, (name, e, wall, roof, sh) in enumerate([("WinterHouse1", 5.8, "t_siding_red", "t_snow", "t_white"),
+                                                   ("WinterHouse2", 6.1, "t_wood_old", "t_snow", "t_green"),
+                                                   ("DesertHouse1", 5.4, "t_plaster_ochre", "t_roof_clay", "t_blue"),
+                                                   ("DesertHouse2", 5.6, "t_plaster_rose", "t_roof_clay", None)]):
+        clear()
+        ob, cols = house(name, 9.0, 10.0, e, wall, roof, True, sh, seed=20 + k, theme="home")
+        export([ob], name)
+        boxes.append({"m": name, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
+    for k, (first, theme, e, wall, roof, sh) in enumerate([("Greta", "equipment", 6.0, "t_wood_old", "t_snow", "t_red"),
+                                                           ("Diego", "treats", 5.8, "t_plaster_ochre", "t_roof_clay", "t_blue"),
+                                                           ("Nora", "clothing", 6.4, "t_brick", "t_roof_slate", "t_blue"),
+                                                           ("Owen", "tack", 6.4, "t_brick", "t_roof_slate", "t_green"),
+                                                           ("Ida", "garden", 6.2, "t_brick", "t_roof_brown", None),
+                                                           ("Leo", "treats", 6.2, "t_brick", "t_roof_slate", "t_red"),
+                                                           ("Horse", "sales", 6.4, "t_brick", "t_roof_brown", "t_green")]):
+        clear()
+        ob, cols = house("Shop_" + first, 9.0, 10.0, e, wall, roof, True, sh, seed=30 + k, theme=theme)
+        export([ob], "Shop_" + first)
+        boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
+    # More city places (B510): bakery, café, grocery, vet, farrier, jeweler, books, gifts, and the hotel.
+    for k, (first, theme, e, wall, roof, sh) in enumerate([("Bea", "treats", 6.2, "t_brick", "t_roof_brown", "t_red"),
+                                                           ("Cal", "treats", 6.0, "t_siding_cream", "t_roof_slate", "t_green"),
+                                                           ("Gus", "garden", 6.3, "t_brick", "t_roof_slate", "t_green"),
+                                                           ("Vera", "breeding", 6.2, "t_siding_blue", "t_roof_slate", "t_white"),
+                                                           ("Finn", "equipment", 6.0, "t_brick", "t_roof_brown", None),
+                                                           ("Jade", "sales", 6.4, "t_plaster", "t_roof_slate", "t_blue"),
+                                                           ("Ben", "sales", 6.2, "t_siding_sage", "t_roof_brown", "t_red"),
+                                                           ("Gwen", "clothing", 6.1, "t_siding_red", "t_roof_slate", "t_white"),
+                                                           ("Hotel", "hotel", 6.6, "t_brick", "t_roof_slate", "t_green")]):
+        clear()
+        ob, cols = house("Shop_" + first, 9.0, 10.0, e, wall, roof, True, sh, seed=40 + k, theme=theme)
+        export([ob], "Shop_" + first)
+        boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
     json.dump({"models": boxes}, open(os.path.join(DATA, "colliders.json"), "w"))
     for old in ("Shop1", "Shop2", "Shop3"):
         for ext in (".fbx", ".fbx.meta"):
@@ -1780,7 +1849,7 @@ def main():
                 ("ArenaBoard", arena_board), ("TrackRail", track_rail), ("ArenaLetter", arena_letter),
                 ("JudgeBox", judge_box), ("JumpVertical", lambda: jump("JumpVertical", False)),
                 ("JumpOxer", lambda: jump("JumpOxer", True)), ("Barrel", barrel), ("Grandstand", grandstand),
-                ("Signpost", signpost), ("SignBoard", sign_board),
+                ("Signpost", signpost), ("HomesteadShed", homestead_shed), ("SignBoard", sign_board),
                 ("ShopSign", lambda: flat_sign("ShopSign", 2.6, 0.62, False)),
                 ("ShopSignBig", lambda: flat_sign("ShopSignBig", 6.4, 1.6, False)),
                 ("FarmSign", lambda: flat_sign("FarmSign", 2.3, 0.56, True))]

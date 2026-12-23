@@ -2007,24 +2007,6 @@
    "inBarn": true
   },
   {
-   "model": "JumpRail",
-   "kind": "jump",
-   "pos": [
-    21.0,
-    6.5
-   ],
-   "rot": 60.0
-  },
-  {
-   "model": "JumpRail",
-   "kind": "jump",
-   "pos": [
-    26.5,
-    17.0
-   ],
-   "rot": 100.0
-  },
-  {
    "model": "GardenBeds",
    "kind": "garden",
    "pos": [

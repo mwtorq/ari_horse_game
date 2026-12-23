@@ -166,10 +166,10 @@ namespace Backlog
 
         public static bool Martingale(RanchHorse h)
         {
-            if (h == null || !Owns("tack_martingale")) return false;
-            int v = RanchStore.GetInt(MartKey + Key(h), -1);
-            if (v >= 0) return v == 1;
-            return EnglishStarter(h);
+            // The martingale comes with every saddle, free ("martingales need to be free, but attached to saddle -
+            // come with the saddle", user, Dec 22, 2026; B478): on unless taken off in the tack room.
+            if (h == null) return false;
+            return RanchStore.GetInt(MartKey + Key(h), 1) == 1;
         }
 
         static void Show(GameObject go, bool on) { if (go != null && go.activeSelf != on) go.SetActive(on); }
@@ -295,15 +295,11 @@ namespace Backlog
                 bool canMart = saddle != "none" && bridle != "halter";
                 GUI.enabled = canMart;
                 bool mart = Martingale(h);
-                string mLabel = !Owns("tack_martingale") ? "Martingale at Gary's" : !canMart ? "Martingale: saddle and bridle" : mart ? "Martingale on" : "No martingale";
+                string mLabel = !canMart ? "Martingale: saddle and bridle" : mart ? "Martingale on" : "No martingale";
                 if (Ranch.RanchHud.Button(new Rect((bw + gap) * 3f, by, bw, bh), mLabel, button))
                 {
-                    if (!Owns("tack_martingale")) Say("A running martingale costs 30 at Gary's Tack Shop.");
-                    else
-                    {
-                        RanchStore.SetInt(MartKey + Key(h), mart ? 0 : 1);
-                        Changed(mart ? "Martingale off for " + name + "." : "A running martingale for " + name + ": it keeps the head from coming up too high.");
-                    }
+                    RanchStore.SetInt(MartKey + Key(h), mart ? 0 : 1);
+                    Changed(mart ? "Martingale off for " + name + "." : "A running martingale for " + name + ": it keeps the head from coming up too high.");
                 }
                 GUI.enabled = true;
                 y += block;
