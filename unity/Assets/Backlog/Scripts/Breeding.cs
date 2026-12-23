@@ -85,6 +85,7 @@ namespace Backlog
         bool OpenFor(string shop)
         {
             if (shop == null || !shop.Contains(ShopName)) return false;
+            if (Economy.ShopHours.Shut(shop)) return true;          // B550: Juan keeps shop hours
             open = true;
             mare = null;
             openedAt = transform.position;

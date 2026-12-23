@@ -95,6 +95,7 @@ namespace Backlog
         bool OpenFor(string shop)
         {
             if (shop == null) return false;
+            if ((shop.Contains(ShopName) || shop.Contains(HorseMarket.CityShop)) && Economy.ShopHours.Shut(shop)) return true;   // B550
             if (shop.Contains(ShopName)) { OpenSeller(HorseMarket.Rosa); if (player != null) player.Did("town"); return true; }
             if (shop.Contains(HorseMarket.CityShop)) { OpenSeller(HorseMarket.City); return true; }
             return false;
