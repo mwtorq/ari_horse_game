@@ -139,7 +139,7 @@ namespace Rider
         // Blender (right-handed, Z up, the riders face -Y) to Unity (left-handed, Y up, facing +Z).
         static Vector3 C(Vector3 b) => new Vector3(-b.x, b.z, -b.y);
 
-        static bool IsBoy(GameObject rider)
+        internal static bool IsBoy(GameObject rider)
         {
             foreach (var t in rider.GetComponentsInChildren<Transform>(true))
                 if (t.name == "Hair_prettyShort" || t.name == "Hair_shortPonytail") return true;
@@ -432,7 +432,7 @@ namespace Rider
 
         /// <summary>Outside play mode (the CI stills) a shown skinned renderer keeps drawing its old skinned mesh
         /// after a mesh swap; switching it off and on makes it skin the new one. In the game it skins every frame.</summary>
-        static void Refresh(SkinnedMeshRenderer smr)
+        internal static void Refresh(SkinnedMeshRenderer smr)
         {
             if (Application.isPlaying || !smr.gameObject.activeSelf) return;
             smr.gameObject.SetActive(false);
@@ -496,6 +496,7 @@ namespace Rider
             var look = PlayerLook.Instance;
             var fig = look != null ? look.Figure : null;
             if (fig == null) return;
+            TallBoots.Fit(fig);
             string id = Wardrobe.HatNow();
             var it = Wardrobe.Find(id);
             string kind = it != null && it.cat == "hat" ? it.icon : "";
