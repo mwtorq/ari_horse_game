@@ -18,4 +18,14 @@ half StyleCaustic(float3 positionWS, half3 normalWS)
     return _StyleUnder * lines * up;
 }
 
+// Sand ripples on the sea floor: soft parallel ridges that bend with the current, lighter on their crests.
+half StyleRipple(float3 positionWS)
+{
+    if (_StyleUnder < 0.01h || positionWS.y > -1.5) return 1.0h;
+    float2 p = positionWS.xz;
+    float bend = sin(p.x * 0.11 + sin(p.y * 0.07) * 2.0) * 2.2;
+    float r = sin(dot(p, float2(0.82, 0.57)) * 2.1 + bend);
+    return 1.0h + _StyleUnder * (0.13h * (half)r - 0.03h);
+}
+
 #endif
