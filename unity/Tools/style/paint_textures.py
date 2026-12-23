@@ -34,6 +34,8 @@ GRASS_TONE = (0.94, 1.22, 0.80)
 # Paths and sand are made lighter and warmer: a clean sandy track instead of dark brown dirt.
 PATH_TONE = (1.20, 1.08, 0.98)
 SAND_TONE = (1.04, 1.00, 0.90)
+# Rock leans a warm lilac, like the painted cliffs of the reference games, instead of gray-olive.
+ROCK_TONE = (1.10, 0.98, 1.10)
 
 # file (under Assets/), median radius (0 = none), sharpen percent, saturation gain, local contrast gain
 JOBS = [
@@ -158,7 +160,7 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
     a = mean_before + (a - mean_before) * contrast
     a = saturate(a, sat)
     grass = any(k in name for k in ("terrain_grass", "terrain_dry", "world_grass", "world_meadow"))
-    tone = GRASS_TONE if grass else PATH_TONE if "_path" in name else SAND_TONE if ("sand" in name or "beach" in name) else (1, 1, 1)
+    tone = ROCK_TONE if "_rock" in name else GRASS_TONE if grass else PATH_TONE if "_path" in name else SAND_TONE if ("sand" in name or "beach" in name) else (1, 1, 1)
     target = np.clip(mean_before * np.array(tone, np.float32), 0, 1)
     return finish(a, target, alpha, os.path.join(out_dir, name))
 

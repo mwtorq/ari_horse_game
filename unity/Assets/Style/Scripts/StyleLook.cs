@@ -98,6 +98,7 @@ namespace Style
         static Shader toonShader;
         static bool toonLooked;
         static readonly int ToonRim = Shader.PropertyToID("_Rim"), ToonSheen = Shader.PropertyToID("_Sheen");
+        static readonly int ToonBandSoft = Shader.PropertyToID("_BandSoft");
         const float SceneryRim = 0.12f, ScenerySheen = 0.35f, BodyRim = 0.5f, BodySheen = 0.9f;
 
         /// <summary>Puts the stylized surface shader on an opaque Lit material; false when it has to stay on Lit.</summary>
@@ -113,6 +114,9 @@ namespace Style
             m.shader = toonShader;
             m.renderQueue = keep.queue;
             m.SetFloat(ToonRim, body ? BodyRim : SceneryRim);
+            // Horses and people shade smoothly (a soft turn from light to shade, as in both reference games);
+            // scenery keeps the crisper drawn edge.
+            m.SetFloat(ToonBandSoft, body ? 0.34f : 0.11f);
             m.SetFloat(ToonSheen, body ? BodySheen : ScenerySheen);
             return true;
         }
