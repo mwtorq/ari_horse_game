@@ -484,7 +484,7 @@ namespace Ranch.EditorTools
                     if (!made.TryGetValue(key, out var v))
                     {
                         v = new Material(m) { name = "HayWeathered_" + key };
-                        Color c = twine ? new Color(0.62f, 0.40f, 0.20f) : tints[k % tints.Length];
+                        Color c = twine ? new Color(0.46f, 0.39f, 0.31f) : tints[k % tints.Length];
                         if (v.HasProperty("_BaseColor")) v.SetColor("_BaseColor", c);
                         if (!twine && worn != null && v.HasProperty("_BaseMap")) v.SetTexture("_BaseMap", worn);
                         if (v.HasProperty("_Smoothness")) v.SetFloat("_Smoothness", 0.02f);
