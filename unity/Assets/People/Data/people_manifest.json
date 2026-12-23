@@ -3288,9 +3288,9 @@
     "doubleSided": true,
     "smoothness": 0.35,
     "color": [
-     0.42,
-     0.3,
-     0.2,
+     0.46,
+     0.43,
+     0.4,
      1
     ]
    },
@@ -4528,6 +4528,7 @@
   },
   "Gary": {
    "role": "tack shop",
+   "place": "town",
    "sex": "male",
    "model": "Townsfolk_Gary"
   },
