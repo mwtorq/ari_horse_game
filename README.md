@@ -237,7 +237,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - **Practice arena** (in progress): a fenced ring beside the home pasture where you put jumps and barrels up or away with two buttons; the pasture itself has no jumps. The old fence stands whole and only looks worn until you mend it.
 - **Stable all** (in progress): one button on the three-dot list sends every horse you own to its stall.
 - **Trail care** (in progress): ride past wildflowers and a "Let horse graze" button lets your horse eat them; at home, "Pack hay and water" on the three-dot list fills your bag with hay flakes and water jugs, and "Feed and water" on the same list feeds and waters your horse from the bag in the middle of a long ride.
-- **Before midnight** (in progress): nothing starts that cannot finish before bedtime; the show hosts close for the night when a round would run past midnight.
+- **Before midnight** (in progress): nothing starts that cannot finish before bedtime; the show grounds run rounds from 8 AM and close by 8 PM, and nothing runs past midnight.
 - **Riding buttons** (in progress): Dressage and its moves sit with the other riding buttons, only in real riding (never in the opening), and every button in the game uses one text size. The horse panel has its own Hide button and keeps clear of the coins, level and day line.
 - **Morning** (in progress): after waking, "Out to porch" takes you straight to the front porch.
 - **Your horse stays with you** (in progress): get off and it stands close and walks after you. The Jump button jumps at once. Standing horses carry their heads straight.
