@@ -23,6 +23,7 @@ namespace CameraView.EditorTools
 
         public static void Shots(string scene, string dir, Action<Camera, string> render)
         {
+            if (!global::Ranch.EditorTools.ShotFilter.Want("view-")) return;      // [shots: view] asks for these (B610)
             EditorSceneManager.OpenScene(scene, OpenSceneMode.Single);
             try { Run(dir, render); }
             finally
