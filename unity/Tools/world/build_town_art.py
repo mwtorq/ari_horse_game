@@ -908,7 +908,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
                     c_ = me_.vertices[me_.loops[li].vertex_index].co
                     # the texture is strongest along its middle (u 0.5) and fades to the sides: floor trail across u,
                     # counter scuffs from the middle (foot of the counter) to the edge (knee height)
-                    me_.uv_layers.active.data[li].uv = (0.5 + 0.5 * (c_.z - FLOOR) / 0.5, 0.32 + 0.5 * (c_.x - kx0) / (kx1 - kx0)) \
+                    me_.uv_layers.active.data[li].uv = (0.5 + 0.5 * (c_.z - FLOOR) / 0.5, 0.05 + 0.15 * (c_.x - kx0) / (kx1 - kx0)) \
                         if upright else ((c_.x + 1.05) / 2.1, (c_.y - y0) / (y1 - y0))
     if BK:
         # built centered on the room; slide it back so the front wall, door and porch stay where every shop has them
