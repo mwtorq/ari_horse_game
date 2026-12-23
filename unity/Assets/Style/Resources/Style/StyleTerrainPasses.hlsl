@@ -522,6 +522,7 @@ void SplatmapFragment(
     half amount = dot(light, half3(0.3h, 0.59h, 0.11h)) * 1.3h;
     light = lerp(light, amount * lerp(half3(0.80h, 0.88h, 1.06h), half3(1.03h, 1.03h, 1.04h), smoothstep(0.62h, 0.95h, lit)), snow);
     light += sun.color * (StyleCaustic(inputData.positionWS, inputData.normalWS) * cast);
+    albedo *= StyleRipple(inputData.positionWS);
     half4 color = half4(albedo * light, alpha);
 
     SplatmapFinalColor(color, inputData.fogCoord);
