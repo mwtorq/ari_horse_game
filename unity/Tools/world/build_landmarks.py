@@ -53,14 +53,14 @@ def windows(m, face, at, a0, a1, z0, z1, na, nz, ww, wh, frame="t_trim", pane="t
                 m_.cyl(pane, c, ww / 2, 0.06, sides=12, rot=rot @ Matrix.Translation((0, 0, -0.03)))
 
 
-def column(m, x, y, z0, h, r, mat="t_stone"):
+def column(m, x, y, z0, h, r, mat="t_plaster"):
     m.box(mat, (x, y, z0 + 0.15), (r * 2.6, r * 2.6, 0.3))           # plinth
     m.cyl(mat, (x, y, z0 + 0.3), r * 1.08, h - 0.75, sides=14, r1=r * 0.94)
     m.cyl(mat, (x, y, z0 + h - 0.45), r * 0.98, 0.2, sides=14, r1=r * 1.25)
     m.box(mat, (x, y, z0 + h - 0.12), (r * 2.8, r * 2.8, 0.25))       # capital abacus
 
 
-def portico(m, w, y, z0, h, n, r=0.45, depth=4.0, mat="t_stone", ped=True):
+def portico(m, w, y, z0, h, n, r=0.45, depth=4.0, mat="t_plaster", ped=True):
     """A row of n columns across w at y (front), a deep entablature and a triangular pediment."""
     for i in range(n):
         column(m, -w / 2 + r * 1.4 + (w - r * 2.8) * i / (n - 1), y, z0, h, r, mat)
@@ -76,7 +76,7 @@ def portico(m, w, y, z0, h, n, r=0.45, depth=4.0, mat="t_stone", ped=True):
     return z0 + h + 0.9
 
 
-def pediment_at(m, w, y0, y1, z, mat="t_stone", ratio=0.16):
+def pediment_at(m, w, y0, y1, z, mat="t_plaster", ratio=0.16):
     ph = w * ratio
     m.prism(mat, [(-w / 2, z), (w / 2, z), (0, z + ph)], 'y', y0, y1)
     for sgn in (-1, 1):
@@ -84,7 +84,7 @@ def pediment_at(m, w, y0, y1, z, mat="t_stone", ratio=0.16):
     return z + ph
 
 
-def steps(m, w, y_front, n, rise=0.18, run=0.38, mat="t_stone"):
+def steps(m, w, y_front, n, rise=0.18, run=0.38, mat="c_concrete"):
     for k in range(n):
         m.box(mat, (0, y_front + k * run + (n - k) * run / 2 - run * n / 2, rise * (k + 0.5)), (w - k * 0.2, (n - k) * run, rise))
 
@@ -155,7 +155,7 @@ def fix_clocks(ob):
             uvl[li].uv = (0.5 + a / (2 * r) * 0.92, 0.5 + d.z / (2 * r) * 0.92)
 
 
-def shell(m, w, d, h, wall="t_stone", base="c_concrete", cornice=True, roof="c_roof"):
+def shell(m, w, d, h, wall="t_plaster", base="t_stone", cornice=True, roof="c_roof"):
     m.box(base, (0, 0, 0.45), (w + 0.6, d + 0.6, 0.9))
     m.box(wall, (0, 0, h / 2 + 0.4), (w, d, h - 0.8))
     if cornice:
@@ -174,6 +174,45 @@ def door(m, x, y, w=2.4, h=3.6, mat="t_wood", frame="t_trim"):
 def sign(m, x, y, z, w, h, mat="t_sign"):
     m.box("t_trim", (x, y - 0.05, z), (w + 0.2, 0.1, h + 0.2))
     m.box(mat, (x, y - 0.12, z), (w, 0.04, h))
+
+
+def rooftop(m, w, d, z, seed=0):
+    """Plant on a flat roof: a stair house, air handlers with fan grilles, vent stacks and a low railing."""
+    import random
+    r = random.Random(seed)
+    m.box("c_concrete", (w * 0.28, d * 0.22, z + 1.4), (min(5.0, w * 0.2), min(4.0, d * 0.2), 2.8))
+    for k in range(3 + (w > 30)):
+        x, y = -w * 0.32 + k * min(4.5, w * 0.16), -d * 0.2 + r.uniform(-1, 1)
+        m.box("t_corr", (x, y, z + 0.75), (2.2, 1.4, 1.2))
+        m.cyl("g_black", (x, y, z + 1.36), 0.5, 0.04, sides=14)
+    for k in range(4):
+        m.cyl("t_iron", (r.uniform(-w * 0.4, w * 0.4), r.uniform(-d * 0.4, d * 0.4), z), 0.18, 1.6, sides=8)
+    for s_ in (-1, 1):
+        m.box("t_iron", (0, s_ * (d / 2 - 0.4), z + 1.0), (w - 1.0, 0.05, 0.05))
+        m.box("t_iron", (s_ * (w / 2 - 0.4), 0, z + 1.0), (0.05, d - 1.0, 0.05))
+
+
+def forecourt(m, w, y, lamps=True, benches=2, planters=4, mat="c_pave"):
+    """Street life in front of a public building: paving, lamp standards, planters with shrubs and benches."""
+    m.box(mat, (0, y - 4.0, 0.04), (w, 8.0, 0.08))
+    for k in range(planters):
+        x = -w / 2 + 2 + k * (w - 4) / max(1, planters - 1)
+        if abs(x) < 4.0:
+            continue
+        m.box("t_stone", (x, y - 6.5, 0.4), (1.6, 1.6, 0.8))
+        m.cyl("g_leaf", (x, y - 6.5, 0.8), 0.8, 1.0, sides=10, r1=0.4)
+    if lamps:
+        for x in (-w / 2 + 1.0, w / 2 - 1.0):
+            m.cyl("t_iron", (x, y - 7.6, 0), 0.1, 4.2, sides=8)
+            m.box("t_iron", (x, y - 7.6, 4.2), (0.3, 0.3, 0.15))
+            m.cyl("lamp_glass", (x, y - 7.6, 4.35), 0.22, 0.55, sides=8, r1=0.28)
+            m.cyl("t_iron", (x, y - 7.6, 4.9), 0.3, 0.2, sides=8, r1=0.05)
+    for k in range(benches):
+        x = (-1 if k % 2 else 1) * (w / 4)
+        m.box("t_wood", (x, y - 7.0, 0.45), (1.8, 0.45, 0.06))
+        m.box("t_wood", (x, y - 7.2, 0.75), (1.8, 0.05, 0.4))
+        for sx in (-0.8, 0.8):
+            m.box("t_iron", (x + sx, y - 7.05, 0.22), (0.06, 0.45, 0.44))
 
 
 LANDMARKS = {}
@@ -195,13 +234,13 @@ def post_office(m):
     for sgn in (-1, 1):                                                   # stone quoins
         for k in range(8):
             for sy in (-1, 1):
-                m.box("t_stone", (sgn * (w / 2 + 0.02), sy * (d / 2 - 0.5), 2.6 + k * 1.3), (0.1, 1.0 if k % 2 else 0.6, 0.6))
+                m.box("t_plaster", (sgn * (w / 2 + 0.02), sy * (d / 2 - 0.5), 2.6 + k * 1.3), (0.1, 1.0 if k % 2 else 0.6, 0.6))
     windows(m, 'y', -d / 2, -w / 2 + 2, -4.5, 2.5, 11.5, 3, 2, 2.0, 3.0, arch=True)
     windows(m, 'y', -d / 2, 4.5, w / 2 - 2, 2.5, 11.5, 3, 2, 2.0, 3.0, arch=True)
     windows(m, 'x', w / 2, -d / 2 + 2, d / 2 - 2, 2.5, 11.5, 4, 2, 1.8, 3.0)
     windows(m, 'x', -w / 2, -d / 2 + 2, d / 2 - 2, 2.5, 11.5, 4, 2, 1.8, 3.0)
     windows(m, 'y', d / 2, -w / 2 + 2, w / 2 - 2, 2.5, 11.5, 7, 2, 1.8, 3.0)
-    m.box("t_stone", (0, -d / 2 - 0.3, 6.5), (8.6, 0.8, 13.0))            # central bay with a pediment and a clock
+    m.box("t_plaster", (0, -d / 2 - 0.3, 6.5), (8.6, 0.8, 13.0))            # central bay with a pediment and a clock
     pediment_at(m, 9.2, -d / 2 - 0.75, -d / 2 + 0.3, h + 0.7, ratio=0.22)
     clock(m, "LM_PostOffice", (0, -d / 2 - 0.78, 10.6), '-y', 1.3)
     door(m, -1.4, -d / 2 - 0.7, 2.2, 3.8)
@@ -213,6 +252,10 @@ def post_office(m):
         m.box("t_red", (x + 0.12, -d / 2 - 4.5, 9.6), (0.04, 2.2, 1.3))
         m.box("t_blue", (x * 0.55, -d / 2 - 4.2, 0.6), (0.6, 0.55, 1.2))
         m.cyl("t_blue", (x * 0.55, -d / 2 - 4.2, 1.2), 0.3, 0.55, sides=12, rot=RY(90) @ Matrix.Translation((0, 0, -0.275)))
+    rooftop(m, w, d, h + 0.75, 1)
+    forecourt(m, w, -d / 2 - 2.6)
+    for k in range(14):                                                   # cornice brackets
+        m.box("t_trim", (-w / 2 + 1.2 + k * (w - 2.4) / 13, -d / 2 - 0.3, h - 0.7), (0.25, 0.5, 0.5))
     for k in range(3):                                                    # loading dock and mail vans' bays at the back
         x = -8 + k * 8
         m.box("c_concrete", (x, d / 2 + 1.5, 0.6), (6.5, 3.0, 1.2))
@@ -223,11 +266,11 @@ def post_office(m):
 @landmark("LM_Bank", "City Bank")
 def bank(m):
     w, d, h = 30.0, 26.0, 16.0
-    shell(m, w, d, h, wall="t_stone")
+    shell(m, w, d, h, wall="t_plaster")
     for k in range(int(h / 0.9)):                                         # rusticated stone courses
         m.box("t_trim", (0, 0, 1.2 + k * 0.9), (w + 0.06, d + 0.06, 0.06))
     zt = portico(m, w - 4, -d / 2 - 3.2, 1.8, h - 3.0, 6, r=0.65, depth=3.6)
-    m.box("t_stone", (0, -d / 2 - 1.4, 0.9), (w - 2, 4.2, 1.8))           # podium
+    m.box("t_plaster", (0, -d / 2 - 1.4, 0.9), (w - 2, 4.2, 1.8))           # podium
     steps(m, w - 6, -d / 2 - 5.2, 6, rise=0.3, run=0.45)
     door(m, 0, -d / 2, 3.2, 6.0, mat="t_iron")
     windows(m, 'y', -d / 2, -w / 2 + 3, -3, 3, 13, 2, 2, 1.8, 3.4, frame="t_iron")
@@ -237,6 +280,9 @@ def bank(m):
     m.box("t_roof_green", (0, 2, h + 1.8), (w * 0.55, d * 0.5, 3.0))       # attic storey with a copper roof
     m.box("t_trim", (0, 2, h + 0.4), (w * 0.6, d * 0.55, 0.3))
     m.box("g_gold", (0, -d / 2 - 3.9, zt - 0.5), (8.0, 0.08, 0.6))         # gilded name band
+    forecourt(m, w, -d / 2 - 5.2, lamps=False, benches=2, planters=4)
+    for k in range(16):                                                   # dentils under the cornice
+        m.box("t_trim", (-w / 2 + 1 + k * (w - 2) / 15, -d / 2 - 0.1, h - 0.65), (0.3, 0.3, 0.3))
     for x in (-w / 2 + 2, w / 2 - 2):                                     # bronze lamp standards
         m.cyl("t_iron", (x, -d / 2 - 5.8, 0), 0.12, 4.0, sides=8)
         m.cyl("lamp_glass", (x, -d / 2 - 5.8, 4.0), 0.3, 0.7, sides=8)
@@ -257,10 +303,11 @@ def dept_store(m):
         for k in range(5):
             y = -d / 2 + 4 + k * (d - 8) / 4
             m.box("t_glass", (s * (w / 2 + 0.22), y, 2.4), (0.06, 5.0, 3.6))
-    windows(m, 'y', -d / 2, -w / 2 + 2, w / 2 - 2, 6, h - 2, 12, 4, 2.4, 2.8, frame="c_concrete", sill=False)
-    for s in (-1, 1):
-        windows(m, 'x', s * w / 2, -d / 2 + 2, d / 2 - 2, 6, h - 2, 9, 4, 2.4, 2.8, frame="c_concrete", sill=False)
-    windows(m, 'y', d / 2, -w / 2 + 2, w / 2 - 2, 6, h - 2, 12, 4, 2.4, 2.8, frame="c_concrete", sill=False)
+    for k in range(4):                                                    # stone string courses between floors
+        m.box("c_concrete", (0, 0, 8.5 + k * 4.2), (w + 0.25, d + 0.25, 0.3))
+    for s in (-1, 1):                                                     # corner pilasters
+        for t in (-1, 1):
+            m.box("c_concrete", (s * (w / 2 - 0.4), t * (d / 2 - 0.4), h / 2), (1.2, 1.2, h))
     m.box("c_concrete", (0, 0, h + 0.5), (w + 1.0, d + 1.0, 1.0))         # deep cornice
     m.box("c_roof", (0, 0, h + 1.1), (w - 1, d - 1, 0.4))
     m.box("c_fac_glass", (0, -d / 2 - 0.4, h / 2 + 2), (10.0, 1.2, h - 2))  # glass stair tower over the corner door
@@ -270,6 +317,8 @@ def dept_store(m):
         m.cyl("t_iron", (x, -d / 2 - 3.9, 0), 0.12, 5.1, sides=8)
     m.box("t_red", (0, -d / 2 - 1.05, h - 1.5), (9.0, 0.1, 2.0))          # red name panel high on the tower
     clock(m, "LM_DeptStore", (0, -d / 2 - 1.05, h - 5.0), '-y', 1.4)
+    rooftop(m, w, d, h + 1.3, 3)
+    forecourt(m, w, -d / 2 - 2.2, benches=2, planters=6)
     m.box("t_iron", (12, 6, h + 3.0), (8, 6, 4.0))                        # rooftop plant and a flag
     m.cyl("t_iron", (-18, -14, h + 1), 0.08, 9.0, sides=6)
     m.box("t_blue", (-17.1, -14, h + 8.6), (1.8, 0.04, 1.1))
@@ -292,7 +341,10 @@ def aquarium(m):
         pts += [(w / 2 - 3 - (w - 6) * q / 10, 0.8 + (h0 + h1) / 2 * (0.55 + 0.45 * math.sin(math.pi * q / 10))) for q in range(1, 10)]
         pts += [(-w / 2 + 3, 0.8 + (h0 + h1) / 2 * 0.55)]
         m.prism("c_fac_glass" if k % 3 else "t_white", pts, 'y', y0, y1)
-    m.box("t_white", (0, -d / 2 + 1.4, 6.5), (w - 4, 1.0, 11.4))            # white front frame
+    m.box("c_concrete", (0, -d / 2 + 1.4, 6.5), (w - 4, 1.0, 11.4))         # concrete front frame
+    for k in range(13):                                                   # vertical fins over the upper wall
+        m.box("t_white", (-w / 2 + 3 + k * (w - 6) / 12, -d / 2 + 0.75, 9.6), (0.35, 0.5, 5.0))
+    forecourt(m, w, -d / 2 - 0.5, benches=3, planters=6)
     m.box("t_glass", (0, -d / 2 + 0.85, 4.0), (w - 14, 0.1, 6.0))
     for k in range(9):
         x = -w / 2 + 7 + k * (w - 14) / 8
@@ -380,8 +432,18 @@ def concert_hall(m):
             t = k / 8
             rr = rw / 2 * math.sqrt(max(0.0, 1 - (t * 0.92) ** 2))
             rings.append((Vector((cx + lean * hh * t, cy, 0.6 + hh * t)), rr))
-        m.lathe("c_fac_concrete", rings, sides=22, tip=False)
+        m.lathe("c_concrete", rings, sides=22, tip=False)
         m.cyl("t_trim", (cx, cy, 0.6), rw / 2 + 0.3, 0.5, sides=22)
+    for cx, cy, rw, hh, lean in shells:                                   # standing-seam ribs on each shell
+        for k in range(10):
+            a = 2 * math.pi * k / 10
+            pts = []
+            for q in range(8):
+                t = q / 8
+                rr = rw / 2 * math.sqrt(max(0.0, 1 - (t * 0.92) ** 2)) * 1.01
+                pts.append(Vector((cx + lean * hh * t + math.cos(a) * rr, cy + math.sin(a) * rr, 0.6 + hh * t)))
+            for p_, q_ in zip(pts, pts[1:]):
+                m.beam("t_trim", p_, q_, 0.16)
     m.box("c_fac_glass", (0, -d / 2 + 8, 5.0), (40.0, 10.0, 9.0))         # glass foyer
     m.box("t_white", (0, -d / 2 + 8, 9.7), (42.0, 11.0, 0.5))
     m.box("t_white", (0, -d / 2 + 1.5, 5.6), (30.0, 3.0, 0.3))            # entrance canopy
@@ -398,7 +460,7 @@ def concert_hall(m):
 @landmark("LM_Observatory", "Observatory")
 def observatory(m):
     w, d, h = 30.0, 22.0, 9.0
-    shell(m, w, d, h, wall="t_stone")
+    shell(m, w, d, h, wall="t_plaster")
     windows(m, 'y', -d / 2, -w / 2 + 2, w / 2 - 2, 1.8, 8.0, 7, 1, 1.6, 2.8, arch=True)
     for s in (-1, 1):
         windows(m, 'x', s * w / 2, -d / 2 + 2, d / 2 - 2, 1.8, 8.0, 4, 1, 1.6, 2.8, arch=True)
@@ -411,6 +473,7 @@ def observatory(m):
     m.beam("t_iron", (0, 2.0, h + 6), (0, -3.5, h + 12.0), 0.9)          # the telescope tube peeking out
     for s in (-1, 1):                                                     # two small side domes
         dome(m, (s * 11.5, 4.0, h + 0.7), 2.6, h=2.4, mat="t_roof_green", sides=18, drum=1.2, lantern=False)
+    forecourt(m, w, -d / 2 - 4.4, benches=2, planters=4)
     m.cyl("t_iron", (-12, -d / 2 - 6, 0), 0.08, 6.0, sides=6)             # a sundial and weather mast out front
     m.cyl("t_stone", (8, -d / 2 - 6, 0), 1.2, 1.0, sides=16)
     m.prism("g_gold", [(8, 1.0), (8.9, 1.0), (8, 1.8)], 'y', -d / 2 - 6.04, -d / 2 - 5.96)
@@ -546,8 +609,8 @@ def zoo(m):
     for s in (-1, 1):
         m.box("t_stone", (s * 6.0, -62.0, 4.0), (2.6, 2.6, 8.0))
         m.cyl("t_stone", (s * 6.0, -62.0, 8.0), 1.6, 1.0, sides=12, r1=0.3)
-        m.box("c_fac_brick", (s * 16.0, -62.0, 2.0), (12.0, 2.0, 4.0))     # perimeter wall
-        m.box("c_fac_brick", (s * 42.0, -62.0, 2.0), (36.0, 1.0, 4.0))
+        m.box("t_brick", (s * 16.0, -62.0, 2.0), (12.0, 2.0, 4.0))     # perimeter wall
+        m.box("t_brick", (s * 42.0, -62.0, 2.0), (36.0, 1.0, 4.0))
         m.box("t_wood", (s * 11.0, -61.0, 1.8), (3.4, 3.0, 3.0))           # ticket booths
         m.box("t_roof_green", (s * 11.0, -61.0, 3.6), (4.0, 3.6, 0.5))
     pts = [Vector((math.cos(math.pi * k / 16) * 6.0, -62.0, 8.0 + math.sin(math.pi * k / 16) * 3.5)) for k in range(17)]
@@ -557,8 +620,8 @@ def zoo(m):
     for k in range(5):                                                     # leaping animals cut from iron on the arch
         m.box("g_gold", (-2.8 + k * 1.4, -62.42, 10.2), (0.8, 0.04, 0.5 + 0.2 * (k % 2)))
     for s in (-1, 1):                                                      # side walls of the zoo
-        m.box("c_fac_brick", (s * 62.0, 0, 1.5), (1.0, 126.0, 3.0))
-    m.box("c_fac_brick", (0, 62.0, 1.5), (126.0, 1.0, 3.0))
+        m.box("t_brick", (s * 62.0, 0, 1.5), (1.0, 126.0, 3.0))
+    m.box("t_brick", (0, 62.0, 1.5), (126.0, 1.0, 3.0))
     def fence(cx, cy, w, d, mat="t_wood"):
         for s in (-1, 1):
             m.box(mat, (cx, cy + s * d / 2, 1.2), (w, 0.15, 0.12))
