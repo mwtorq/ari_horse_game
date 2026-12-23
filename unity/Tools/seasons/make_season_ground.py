@@ -88,6 +88,11 @@ for s, (tgt, k, b) in TUFT.items():
         t[..., 3] *= np.clip((v - 0.42) / 0.08, 0, 1)
         edge = 0.62 + 0.07 * np.sin(np.arange(W) / W * 2 * np.pi * 36)[None, :] + 0.04 * np.sin(np.arange(W) / W * 2 * np.pi * 91)[None, :]
         w = np.clip((v - edge) / 0.06, 0, 1)[..., None]            # snow sits most of the way up each clump
+        # The base of each clump breaks up into holes toward the ground line, so where clumps overhang a path the
+        # ground shows through instead of a solid white wall (the step-shaped snow edge, B436).
+        depth = np.clip((v - edge) / (1 - edge), 0, 1)
+        holes = tiling_noise(max(H, W), max(H, W) / 10, 436)[:H, :W] < depth * 1.15   # soft blobs, big enough to survive the mips
+        t[..., 3] = np.where(holes, 0, t[..., 3])
         # (Tried snow at 65% strength to soften the white strip where tufts meet a dirt path: the fields then
         # read as tan grass again, run 51432126909. Full snow reads as a snowfield; the strip stays.)
         t[..., :3] = t[..., :3] * (1 - w) + SNOW * w
