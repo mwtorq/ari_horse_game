@@ -462,7 +462,9 @@ namespace Ranch.EditorTools
         // tints, from sun-bleached to gray-brown, and the twine is a faded orange.
         static void WeatherBales(GameObject rooms)
         {
-            var tints = new[] { new Color(0.80f, 0.73f, 0.57f), new Color(0.69f, 0.64f, 0.53f), new Color(0.86f, 0.78f, 0.60f), new Color(0.63f, 0.57f, 0.47f) };
+            // Strong enough to read in the dim food room: the hay texture itself is a bright yellow (first pass at
+            // 0.6 to 0.86 hardly showed in the game stills).
+            var tints = new[] { new Color(0.60f, 0.57f, 0.48f), new Color(0.50f, 0.48f, 0.42f), new Color(0.68f, 0.63f, 0.50f), new Color(0.45f, 0.42f, 0.36f) };
             var made = new Dictionary<string, Material>();
             int k = 0;
             foreach (var r in rooms.GetComponentsInChildren<MeshRenderer>(true))
