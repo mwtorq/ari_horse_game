@@ -69,5 +69,12 @@ for s, (tgt, k, b) in TUFT.items():
         # Petals go papery: pull their brightness down toward the stalks.
         lum = np.minimum(lum, 0.55)
     t[..., :3] = np.clip((rgb * (1 - k) + lum * tgt * k) * b, 0, 1)
+    if s == 'winter':
+        # Snow (B436): the grass stands half as tall, only dry stalk tips coming up out of the drifts (the top
+        # of each tile is cut away), and the snow banks white around the base of each tuft.
+        v = (np.arange(H) % th / th)[:, None]                      # 0 at a tile's top, 1 at its ground line
+        t[..., 3] *= np.clip((v - 0.42) / 0.08, 0, 1)
+        w = np.clip((v - 0.8) / 0.15, 0, 1)[..., None]
+        t[..., :3] = t[..., :3] * (1 - w) + SNOW * w
     Image.fromarray((t * 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, f'ground_tuft_{s}_atlas.png'), optimize=True)
 print('RESULT', len(os.listdir(OUT)))

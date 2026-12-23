@@ -9,7 +9,7 @@ namespace Rider
     /// The year (backlog B78): four seasons of seven game days each, and every new game starts on the first
     /// day of spring. The clock reads "Spring, day 3  7:40 AM". Each season changes the land the way a real
     /// ranch year does: fresh green in spring, a warmer, sun-dried green in summer, gold and rust leaves with
-    /// tawny grass in fall, and dormant tan grass with dry brown leaves in winter. It retints loaded materials, and
+    /// tawny grass in fall, and snow over dry grass with dry brown leaves in winter. It retints loaded materials, and
     /// in fall and winter swaps the grass ground textures for seasonal copies (about 5 MB, 3 GB iPad B233).
     /// Puts itself on the player when the ranch scene loads.
     /// </summary>
@@ -217,8 +217,8 @@ namespace Rider
                     if (m.HasProperty(BaseColor)) m.SetColor(BaseColor, mats[m].color * c);
                 }
                 // Ground: URP's terrain shader ignores the layer's diffuse remap, so the grass layers take a
-                // seasonal copy of their texture in fall and winter (loaded only then). Dormant grass is tan, not
-                // white: no snow on the ranch (snow stays in the tundra).
+                // seasonal copy of their texture in fall and winter (loaded only then): tawny in fall, snow over
+                // dry straw in winter (B436), with the grass tufts cut short to stalk tips in the drifts.
                 foreach (var l in ground)
                 {
                     Texture2D t = null;
