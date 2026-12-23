@@ -25,6 +25,8 @@ namespace Breeds
             public string name, about, model;
             public int price;
             public bool rack;
+            /// <summary>Only for the creator's starter, which keeps its own body: never sold, bred or in the herds.</summary>
+            public bool starterOnly;
             public float size = 1f, legLength = 1f, wide = 1f, deep = 1f, neck = 1f, legs = 1f;
             public Edit[] edits;
             public Coat[] coats;
@@ -56,9 +58,20 @@ namespace Breeds
             }
         }
 
-        public static Breed[] All => Data.breeds;
-        public static string[] Names => Data.breeds.Select(b => b.name).ToArray();
-        public static Breed Find(string name) => Data.breeds.FirstOrDefault(b => string.Equals(b.name, name, StringComparison.OrdinalIgnoreCase));
+        static Breed[] all;
+        /// <summary>Every breed of the game (starter-only shapes left out).</summary>
+        public static Breed[] All => all ??= Data.breeds.Where(b => b != null && !b.starterOnly).ToArray();
+        public static string[] Names => All.Select(b => b.name).ToArray();
+        public static Breed Find(string name) => All.FirstOrDefault(b => string.Equals(b.name, name, StringComparison.OrdinalIgnoreCase));
+
+        /// <summary>The breed's shape for a horse of this model: its own entry when the model matches, else a
+        /// starter-only entry of that name for the model (the creator's starter Morgan on the Akhal-Teke body).</summary>
+        public static Breed FindFor(string name, string model)
+        {
+            var b = Find(name);
+            if (b == null || b.model == model || string.IsNullOrEmpty(model)) return b;
+            return Data.breeds.FirstOrDefault(x => x != null && x.model == model && string.Equals(x.name, name, StringComparison.OrdinalIgnoreCase)) ?? b;
+        }
         public static Rig RigFor(string model) => Data.rigs.FirstOrDefault(r => r.model == model);
     }
 }
