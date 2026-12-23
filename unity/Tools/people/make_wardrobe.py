@@ -98,6 +98,28 @@ def with_boot_detail(tag, shading):
     return shading * (1 - 0.6 * data_mask(f'boot_sole_{tag}.png')) * (1 - 0.15 * data_mask(f'boot_seam_{tag}.png'))
 
 
+def coat_parts(tag):
+    """The tailoring of a show coat or blazer on the button top (coat_mask.py): the lapels' V opening, the sewn
+    lapel edges and front closure, and two buttons."""
+    return (data_mask(f'coat_open_{tag}.png'), data_mask(f'coat_lines_{tag}.png'), data_mask(f'coat_buttons_{tag}.png'))
+
+
+def coat_color(tag, shading, col):
+    """A colored show coat: the coat cloth, its sewn edges and buttons a shade darker, and the white show shirt
+    in the V of the lapels."""
+    o, l, b = coat_parts(tag)
+    c = np.array(col, np.float32)[None, None]
+    cloth = c * (1 - 0.35 * l - 0.45 * b)[..., None]
+    shirt = np.array([0.9, 0.9, 0.88], np.float32)[None, None]
+    return (cloth * (1 - o)[..., None] + shirt * o[..., None]) * shading[..., None]
+
+
+def coat_neutral(tag, shading):
+    """The same tailoring for the tinted city coats: edges and buttons darker, the V in the shadow of the lapels."""
+    o, l, b = coat_parts(tag)
+    return shading * (1 - 0.35 * l - 0.45 * b) * (1 - 0.3 * o)
+
+
 def with_knees(tag, shading):
     """Breeches shading with suede knee patches: a touch darker, with a soft nap."""
     m = knee_patch(tag)
@@ -165,8 +187,8 @@ KINDS = {
     'tee':     ('shirt', ['Shirt_Tee'], 'tee', 'jersey', 0.15, 'tee'),
     'sweater': ('shirt', ['Shirt_Sweater'], 'sweater', 'jersey', 0.1, 'sweater'),
     'shirt':   ('shirt', ['Shirt_Button'], 'button', 'jersey', 0.2, 'shirt'),
-    'jacket':  ('shirt', ['Shirt_Button'], 'button', 'wool', 0.2, 'coat'),
-    'coat':    ('shirt', ['Shirt_Button'], 'button', 'wool', 0.22, 'coat'),
+    'jacket':  ('shirt', ['Shirt_Button'], 'coat', 'wool', 0.2, 'coat'),
+    'coat':    ('shirt', ['Shirt_Button'], 'coat', 'wool', 0.22, 'coat'),
     'western': ('shirt', ['Shirt_Button'], 'button', 'jersey', 0.3, 'shirt'),
     'breeches': ('pants', ['Pants_Jods'], 'jods', 'twill', 0.15, 'pants'),
     'jeans':   ('pants', ['Pants_Jeans'], 'jeans', 'twill', 0.2, 'pants'),
@@ -248,6 +270,8 @@ for tag, looks in (('F', LOOKS), ('M', LOOKS)):
             g = jeans.mean(-1)
             g = g / g[g > 0.05].mean()
             arr = np.clip(g, 0, 1.8)[..., None] * np.array(col)[None, None] * weave('twill', 0.05)[..., None]
+        elif kind == 'wool' and part == 'button':
+            arr = coat_color(tag, shade[part] * weave('wool', 0.03), col)
         elif kind == 'plaid':
             arr = plaid(col, 22 if tag == 'F' else 34) * (shade[part] * weave('twill', 0.04))[..., None]
         else:
@@ -284,11 +308,13 @@ for tag in ('F', 'M'):
              'boots': with_boot_detail(tag, recovered(tag, 'Shoes_Western'))}
     g = (np.asarray(load(os.path.join(TEX, f'{P}Pants_Jeans_col.jpg')), np.float32) / 255).mean(-1)
     shade['jeans'] = np.clip(g / g[g > 0.05].mean(), 0, 1.6)
+    shade['coat'] = coat_neutral(tag, shade['button'])
     normals = {'button': f'{P}Shirt_Button_nor.png', 'jeans': f'{P}Pants_Jeans_nor.png'}
     for part in ('tee', 'sweater', 'jods', 'boots'):
         normals[part] = f'{P}Neutral_{part.capitalize()}_nor.png'
+    normals['coat'] = normals['button']
     neutral = {}
-    for part, cloth, amount in (('tee', 'jersey', 0.04), ('sweater', 'jersey', 0.04), ('button', 'wool', 0.03),
+    for part, cloth, amount in (('tee', 'jersey', 0.04), ('sweater', 'jersey', 0.04), ('button', 'wool', 0.03), ('coat', 'wool', 0.03),
                                 ('jods', 'twill', 0.018), ('jeans', 'twill', 0.05), ('boots', 'leather', 0.08)):
         arr = (shade[part] * weave(cloth, amount) * NEUTRAL_GAIN)[..., None] * np.ones(3, np.float32)[None, None]
         neutral[part] = save(arr, f'{P}Neutral_{part.capitalize()}_col.jpg'); made += 1
