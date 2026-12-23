@@ -234,6 +234,23 @@ namespace Breeds.EditorTools
             var spineHeads = Enumerable.Range(0, bones.Length).Where(i => bones[i] != null && bones[i].name.Contains(rig.body[0])).Select(i => Vector3.Dot(head[i], up)).ToArray();
             float spineUp = spineHeads.Length > 0 ? spineHeads.Average() : 0f;
 
+            // Rounded barrel (user, Dec 23: "most chests are too square"). Widening is strongest at mid-body height and
+            // eases off toward the back and the brisket; deepening is strongest on the centerline and eases off toward
+            // the sides. Pushing every point out by the same share made flat sides and a boxy chest.
+            Vector3 ahead = smr.transform.InverseTransformDirection(tilt.forward).normalized;
+            float lowBody = float.MaxValue, maxSide = 1e-4f, rearBody = float.MaxValue, frontBody = float.MinValue;
+            for (int v = 0; v < n; v++)
+            {
+                int b0 = weights[v].boneIndex0;
+                if (b0 < 0 || b0 >= bones.Length || cat[b0] != 1 || weights[v].weight0 < 0.5f) continue;
+                lowBody = Mathf.Min(lowBody, Vector3.Dot(verts[v], up));
+                maxSide = Mathf.Max(maxSide, Mathf.Abs(Vector3.Dot(verts[v], side)));
+                float along = Vector3.Dot(verts[v], ahead);
+                rearBody = Mathf.Min(rearBody, along); frontBody = Mathf.Max(frontBody, along);
+            }
+            float bodyLen = Mathf.Max(1e-4f, frontBody - rearBody);
+            if (lowBody == float.MaxValue || lowBody >= spineUp) lowBody = spineUp - 0.3f;
+            float midBody = 0.5f * (spineUp + lowBody), halfBody = Mathf.Max(1e-4f, 0.5f * (spineUp - lowBody));
             var dWide = new Vector3[n]; var dDeep = new Vector3[n]; var dNeck = new Vector3[n]; var dLegs = new Vector3[n];
             for (int v = 0; v < n; v++)
             {
@@ -250,8 +267,13 @@ namespace Breeds.EditorTools
                     switch (cat[bi])
                     {
                         case 1:
-                            dWide[v] += w * ShapeStep * Vector3.Dot(off, side) * side;
-                            dDeep[v] += w * ShapeStep * Mathf.Min(0f, Vector3.Dot(p, up) - spineUp) * up;
+                            float tz = Mathf.Clamp((Vector3.Dot(p, up) - midBody) / halfBody, -1f, 1f);
+                            float tx = Mathf.Clamp01(Mathf.Abs(Vector3.Dot(p, side)) / maxSide);
+                            dWide[v] += w * ShapeStep * (1f - 0.65f * tz * tz) * Vector3.Dot(off, side) * side;
+                            // ... and eases off toward the breast and the flank, so the chest curves into the belly.
+                            float ty = Mathf.Clamp01((Vector3.Dot(p, ahead) - rearBody) / bodyLen);
+                            float ends = 1f - 0.7f * Mathf.SmoothStep(0f, 1f, (ty - 0.6f) / 0.4f) - 0.4f * Mathf.SmoothStep(0f, 1f, (0.25f - ty) / 0.25f);
+                            dDeep[v] += w * ShapeStep * (1f - 0.55f * tx * tx) * ends * Mathf.Min(0f, Vector3.Dot(p, up) - spineUp) * up;
                             break;
                         case 2: dNeck[v] += w * ShapeStep * off; break;
                         case 3: dLegs[v] += w * ShapeStep * off; break;

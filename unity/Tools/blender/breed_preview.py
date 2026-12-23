@@ -5,7 +5,7 @@ files the same way Breeds/HorseBreed.cs and Breeds/Editor/BreedSetup.cs shape th
 
 Writes /tmp/out_0.png, /tmp/out_1.png ... one per name ('base:Model' = the model unchanged). Env: VIEW=front for a
 three-quarter front view, TACK=1 to keep the saddle and bridle, COAT=n for a breed's n-th coat, SAMPLES=n."""
-import bpy, json, math, os, sys
+import os, bpy, json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from breed_rigs import RIGS
 from mathutils import Matrix, Vector
@@ -66,6 +66,22 @@ def shape_mesh(o, arm, b, R):
     seg = {bn.name: (np.array(aw @ bn.head_local), np.array(aw @ bn.tail_local)) for bn in arm.data.bones}
     gname = {g.index: g.name for g in o.vertex_groups}
     spine_z = np.mean([h[2] for n_, (h, t) in seg.items() if any(k in n_ for k in BODY[:1])])
+    # Rounded barrel, as BreedSetup.BreedMesh (Dec 23): widen most at mid height, deepen most on the centerline.
+    lows, sides, alongs = [], [], []   # -Y is ahead of the horse
+    for v in o.data.vertices:
+        gs = [(gname.get(g.group), g.weight) for g in v.groups]
+        gs = [x for x in gs if x[0]]
+        if not gs: continue
+        top = max(gs, key=lambda x: x[1])
+        if top[1] >= 0.5 and any(k in top[0] for k in BODY):
+            pw = mw @ v.co; lows.append(pw.z); sides.append(abs(pw.x)); alongs.append(-pw.y)
+    low = min(lows) if lows else spine_z - 0.3
+    if low >= spine_z: low = spine_z - 0.3
+    mid, half, max_side = 0.5 * (spine_z + low), max(1e-4, 0.5 * (spine_z - low)), max(sides) if sides else 1.0
+    rear, front = (min(alongs), max(alongs)) if alongs else (-1.0, 1.0)
+    blen = max(1e-4, front - rear)
+    def sstep(x): x = min(1.0, max(0.0, x)); return x * x * (3 - 2 * x)
+    ROUND = os.environ.get("ROUND", "1") == "1"
     for v in o.data.vertices:
         p = np.array(mw @ v.co); d = np.zeros(3)
         for g in v.groups:
@@ -83,6 +99,11 @@ def shape_mesh(o, arm, b, R):
                 # spine line: wider sideways, deeper only below the spine, length unchanged
                 off = off - np.dot(off, ax) / max(L, 1e-9) * ax
                 lat = np.array([off[0], 0, 0]); vert = np.array([0, 0, min(0.0, p[2] - spine_z)])
+                if ROUND:
+                    tz = np.clip((p[2] - mid) / half, -1, 1); tx = min(1.0, abs(p[0]) / max_side)
+                    ty = min(1.0, max(0.0, (-p[1] - rear) / blen))
+                    ends = 1 - 0.7 * sstep((ty - 0.6) / 0.4) - 0.4 * sstep((0.25 - ty) / 0.25)
+                    lat *= 1 - 0.65 * tz * tz; vert *= (1 - 0.55 * tx * tx) * ends
                 d += g.weight * ((k - 1) * lat + (deep - 1) * vert)
             else:
                 off = off - np.dot(off, ax) / max(L, 1e-9) * ax
