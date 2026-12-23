@@ -55,7 +55,8 @@ namespace World
         Color32[] fogPixels;
         bool fogDirty, dirtySave, whole, foundSeaCity, loaded;
         float nextScan;
-        int found, found2;                                 // bit i: places[i] has been reached
+        int found, found2, found3, found4;                 // bit i: places[i] has been reached (30 a block, B674: 120 places)
+        public const int MaxPlaces = 120;
         int picked = -1;                           // place chosen on the map, waiting for "Travel"
         string toast;
         float toastUntil, fadeUntil;
@@ -99,16 +100,18 @@ namespace World
             foundSeaCity = getInt(FoundKey, 0) != 0;
             Reveal(Vector3.zero, startRadius);
             found2 = getInt(PlacesKey + "_b", 0);
+            found3 = getInt(PlacesKey + "_c", 0);
+            found4 = getInt(PlacesKey + "_d", 0);
             found = getInt(PlacesKey, -1);
             if (found < 0)
             {
                 // first run with travel: what the map already names counts as found
                 found = 0;
-                for (int i = 0; i < places.Length && i < 60; i++)
+                for (int i = 0; i < places.Length && i < MaxPlaces; i++)
                     if (!places[i].hidden && Seen(places[i].x, places[i].z)) Mark(i);
                 dirtySave = true;
             }
-            for (int i = 0; i < places.Length && i < 60; i++)
+            for (int i = 0; i < places.Length && i < MaxPlaces; i++)
             {
                 var pl = places[i];
                 if (pl.hidden && foundSeaCity) Mark(i);
@@ -153,6 +156,8 @@ namespace World
             setInt(FoundKey, foundSeaCity ? 1 : 0);
             setInt(PlacesKey, found);
             setInt(PlacesKey + "_b", found2);
+            setInt(PlacesKey + "_c", found3);
+            setInt(PlacesKey + "_d", found4);
         }
 
         readonly System.Collections.Generic.List<int> cluster = new System.Collections.Generic.List<int>();     // found places under one tap
@@ -165,8 +170,13 @@ namespace World
         }
 
         // found places: 30 per saved number (places 30 and up were added with the homesteads, B406)
-        bool Found(int i) => i >= 0 && i < 60 && ((i < 30 ? found : found2) & (1 << (i % 30))) != 0;
-        void Mark(int i) { if (i < 30) found |= 1 << i; else if (i < 60) found2 |= 1 << (i - 30); }
+        bool Found(int i) => i >= 0 && i < MaxPlaces && ((i < 30 ? found : i < 60 ? found2 : i < 90 ? found3 : found4) & (1 << (i % 30))) != 0;
+        void Mark(int i)
+        {
+            if (i < 0 || i >= MaxPlaces) return;
+            int bit = 1 << (i % 30);
+            if (i < 30) found |= bit; else if (i < 60) found2 |= bit; else if (i < 90) found3 |= bit; else found4 |= bit;
+        }
 
         // farms, homesteads and villages are big yards: riding past the gate counts (B513)
         // In view: a line from eye height to 2 m above the place's ground is not blocked short of the place itself
@@ -184,7 +194,7 @@ namespace World
 
         void FindPlaces(Vector3 p)
         {
-            for (int i = 0; i < places.Length && i < 60; i++)
+            for (int i = 0; i < places.Length && i < MaxPlaces; i++)
             {
                 if (Found(i)) continue;
                 var pl = places[i];

@@ -185,6 +185,18 @@ namespace Backlog.EditorTools
                     render(cam, Path.Combine(dir, $"mer-horse-{v.Item1}.png"));
                     sea.Apply(cam, false);
                 }
+                // The swim pose (Dec 23): legs tucked, from the side.
+                var swim = m.GetComponent<Backlog.MerSwimPose>();
+                if (swim != null)
+                {
+                    swim.force = 1f;
+                    swim.Pose(0f);
+                    cam.transform.position = views[0].Item2;
+                    cam.transform.LookAt(views[0].Item3);
+                    sea.Apply(cam, true);
+                    render(cam, Path.Combine(dir, "mer-horse-swim.png"));
+                    sea.Apply(cam, false);
+                }
             }
             finally
             {

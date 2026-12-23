@@ -28,6 +28,13 @@ namespace People
         float top = 1.7f, bottom = 0f;
         bool meeting;
         static Transform player; static float playerLookAt = -10f;
+        // Every merperson in the scene, so they keep apart and share out the places around the player.
+        static readonly System.Collections.Generic.List<MerWander> All = new System.Collections.Generic.List<MerWander>();
+        [Tooltip("Merfolk keep at least this far apart (m), and at least this far from the camera.")]
+        public float personalSpace = 1.6f;
+
+        void OnEnable() { if (!All.Contains(this)) All.Add(this); }
+        void OnDisable() { All.Remove(this); }
 
         void Start()
         {
@@ -72,9 +79,23 @@ namespace People
                 return false;
             }
             meeting = true;
-            // A spot 1.8 m from the player on our side, at face height (never into the sea floor).
-            var side = across > 0.05f ? -d / across : -p.forward;
-            var spot = p.position + side * 1.8f;
+            // The nearest merperson takes the place 2 m in front of the player as the camera sees it, so they are
+            // never between the camera and the player; the others take places 55 degrees either side of it
+            // (B573 follow-up: two merfolk met the player at the same spot and swam through each other).
+            int slot = 0;
+            foreach (var o in All)
+            {
+                if (o == this || o == null || !o.meeting) continue;
+                var od = p.position - o.transform.position; od.y = 0f;
+                if (od.sqrMagnitude < across * across || (Mathf.Approximately(od.sqrMagnitude, across * across) && o.GetInstanceID() < GetInstanceID())) slot++;
+            }
+            var cam = Camera.main;
+            var front = cam != null ? p.position - cam.transform.position : -p.forward;
+            front.y = 0f;
+            front = front.sqrMagnitude > 0.01f ? front.normalized : Vector3.forward;
+            float ang = slot == 0 ? 0f : (slot % 2 == 1 ? 1f : -1f) * 55f * ((slot + 1) / 2);
+            var side = Quaternion.Euler(0f, ang, 0f) * front;
+            var spot = p.position + side * (slot == 0 ? 2.0f : 2.4f);
             float floor = SeaFloor(new Vector3(spot.x, p.position.y + 1.5f, spot.z));
             spot.y = Mathf.Max(p.position.y + 1.65f - top + 0.1f, floor + bottom + 0.15f);
             var to = spot - transform.position;
@@ -88,6 +109,7 @@ namespace People
             float speed = dist > 0.25f ? swimSpeed * Mathf.Clamp01(dist / 1.5f + 0.2f) : 0f;
             if (dist > 0.01f) transform.position += to / dist * Mathf.Min(speed * Time.deltaTime, dist);
             SetSpeed(dist > 1.2f ? speed : 0f);
+            KeepApart();
             return true;
         }
 
@@ -107,6 +129,7 @@ namespace People
             if (!swimming)
             {
                 SetSpeed(0f);
+                KeepApart();
                 wait -= Time.deltaTime;
                 if (wait > 0f) return;
                 var c = Random.insideUnitCircle * radius;
@@ -134,6 +157,33 @@ namespace People
             float speed = swimSpeed * Mathf.Clamp01((facing - 0.2f) / 0.6f) * Mathf.Clamp01(dist / 1.5f + 0.3f);
             transform.position += to / dist * speed * Time.deltaTime;
             SetSpeed(speed);
+            KeepApart();
+        }
+
+        /// <summary>Ease away from any other merperson closer than <see cref="personalSpace"/>, and from the camera,
+        /// so nobody swims through anybody and the camera never ends up inside a body.</summary>
+        void KeepApart()
+        {
+            var push = Vector3.zero;
+            var me = transform.position + Vector3.up * (top * 0.5f);
+            foreach (var o in All)
+            {
+                if (o == this || o == null) continue;
+                var d = me - (o.transform.position + Vector3.up * (o.top * 0.5f));
+                float m = d.magnitude;
+                if (m >= personalSpace) continue;
+                if (m < 0.01f) d = Quaternion.Euler(0f, GetInstanceID() % 360, 0f) * Vector3.forward;
+                push += d.normalized * (personalSpace - m);
+            }
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                var d = me - cam.transform.position; d.y = 0f;   // the body's whole height, not just its middle
+                float m = d.magnitude, keep = personalSpace * 0.8f;
+                if (m < keep) push += (m > 0.01f ? d / m : transform.forward) * (keep - m) * 2f;
+            }
+            if (push.sqrMagnitude < 1e-6f) return;
+            transform.position += Vector3.ClampMagnitude(push, 1f) * Mathf.Min(1f, 3f * Time.deltaTime);
         }
 
         void SetSpeed(float s)
