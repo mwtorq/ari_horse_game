@@ -358,6 +358,7 @@ The background townsfolk have calm, relaxed eyes, with the upper lids resting ju
 Nobody's head tips over to one side as they talk.
 Their hands rest in a loose, natural curl at their sides, fingers together and bent gently toward the palm and the thumb alongside.
 Their hair has soft edges instead of hard cut-out strands, and stays full rather than thinning to wisps a few metres away.
+Abby wears a neat shoulder-length bob and Addie short, tousled hair, so neither has a fringe over one eye and they no longer share the same hairstyle.
 Their everyday clothes are muted too: no neon trim or loud magenta tops, no sunglasses floating off a face, natural skin tones, and darker faces that still show their features in bright sun.
 People look at whoever they are chatting with and now and then glance at someone passing.
 Someone standing alone lets their gaze wander over the street with small, level turns of the head and shifts round a little from time to time instead of holding one pose.
