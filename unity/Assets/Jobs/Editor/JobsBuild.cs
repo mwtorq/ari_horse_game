@@ -372,8 +372,9 @@ namespace Jobs.EditorTools
                     t.gameObject.SetActive(false);
                     render(cam, Path.Combine(dir, $"jobs-{id}-before.png"));
                     t.gameObject.SetActive(true);
-                    // The horses tied at the plaza, the vet, the police station and Ida's are made near the player in the game (Jobs.JobHorses).
-                    GameObject horse = id == "plaza" ? Jobs.JobHorses.Make(0) : id == "vet" ? Jobs.JobHorses.Make(1) : id == "police" ? Jobs.JobHorses.Make(2) : id == "feed" ? Jobs.JobHorses.Make(3) : null;
+                    // The horses tied at the plaza, the vet, the police station, Ida's and the Equestrian Center are made near the player in the game (Jobs.JobHorses).
+                    GameObject horse = id == "plaza" ? Jobs.JobHorses.Make(0) : id == "vet" ? Jobs.JobHorses.Make(1) : id == "police" ? Jobs.JobHorses.Make(2) : id == "feed" ? Jobs.JobHorses.Make(3) : id == "equestrian" ? Jobs.JobHorses.Make(4) : null;
+                    GameObject horse2 = id == "equestrian" ? Jobs.JobHorses.Make(5) : null;
                     if (horse != null)
                     {
                         var hb = horse.GetComponentInChildren<Renderer>() != null ? horse.GetComponentInChildren<Renderer>().bounds : new Bounds(horse.transform.position, Vector3.zero);
@@ -381,7 +382,7 @@ namespace Jobs.EditorTools
                     }
                     var baked = BakePeople(t);                  // coworkers standing at ease, not in the bind pose
                     try { render(cam, Path.Combine(dir, $"jobs-{id}-after.png")); }
-                    finally { Unbake(baked); if (horse != null) UnityEngine.Object.DestroyImmediate(horse); }
+                    finally { Unbake(baked); if (horse != null) UnityEngine.Object.DestroyImmediate(horse); if (horse2 != null) UnityEngine.Object.DestroyImmediate(horse2); }
                 }
             }
             finally

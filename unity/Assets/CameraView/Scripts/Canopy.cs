@@ -51,6 +51,7 @@ namespace CameraView
         static readonly HashSet<Terrain> tiles = new HashSet<Terrain>();
         static bool ranchDone, hooked;
         static float nextLook;
+        internal static void LookNow() { nextLook = -1f; }
 
         static long Key(int cx, int cz) => ((long)cx << 32) ^ (uint)cz;
 
@@ -101,8 +102,8 @@ namespace CameraView
             }
             // Real time: it also moves in the editor's CI stills, where the game clock stands still (the town still had the
             // camera in a street tree's leaves because the town tile was never looked at).
-            if (Time.realtimeSinceStartup < nextLook) return;
-            nextLook = Time.realtimeSinceStartup + 0.5f;
+            if (ViewSolver.Now < nextLook) return;
+            nextLook = ViewSolver.Now + 0.5f;
             foreach (var t in Terrain.activeTerrains)
             {
                 if (t == null || t.terrainData == null || tiles.Contains(t)) continue;
