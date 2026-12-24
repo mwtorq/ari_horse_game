@@ -26,7 +26,7 @@ namespace Travelers
         public readonly List<Offer> stock = new List<Offer>();
         public readonly List<Offer> wants = new List<Offer>();
         public Errand errand;
-        public string greeting, tip;
+        public string greeting, tip, about = "";
         // TravelerRoads' state.
         public bool turning;
         public float turnAt, turnedAt = -100f;
@@ -53,17 +53,160 @@ namespace Travelers
         static readonly (string id, int need)[] Fetches = { ("herb", 3), ("mushroom", 2), ("flower", 3), ("wood", 2), ("stone", 4) };
         static readonly string[] Parcels = { "letter", "parcel", "small package", "bundle of letters" };
 
+        // News from the road (B790): each names a place on the map. Nothing about what lies under the sea, and
+        // nothing about where any cave leads.
         static readonly string[] Tips =
         {
             "The desert is far to the southwest, and the tundra to the southeast. Bring water for your horse.",
             "The city is a long ride to the northeast. The roads there are good.",
             "Wild herds graze out past the fences. Go slowly, and they may let you close.",
             "There are caves by the roads if you know where to look. Some have crystals in them.",
-            "The gem mine is out to the northeast, past the dark forest.",
+            "The Gem Mine is out to the northeast, past the Dark Forest.",
             "If night catches you on the road, the homesteads will put you up.",
             "Town has a notice board. The championships pay well.",
-            "Herbs and mushrooms grow in the forests. A cook will always buy them.",
+            "Herbs and mushrooms grow in the Forest up north. A cook will always buy them.",
+            "The Oasis is the only sweet water deep in the desert. Ride for it before noon.",
+            "Desert Village folk trade at the Old Well. Mind the heat on the way down.",
+            "Red Rock Canyon is a sight. Walk your horse under the Stone Arch, not trot.",
+            "Have you seen the Hoodoo Garden? Stone pillars taller than a barn.",
+            "There's a waterfall at Hidden Falls, way down past the canyon. Worth the ride.",
+            "From the Mesa Overlook you can see half the canyon country at sunset.",
+            "Canyon Camp keeps a fire going most nights. Good place to rest a horse.",
+            "Winter Village is snug, but the road past Snowline Farm ices over early.",
+            "On a clear night the lights over Aurora Lookout are something to see.",
+            "Folks skate on the Frozen Lake. I wouldn't take a horse onto it.",
+            "The trapper at Trapper's Cabin knows the tundra better than anyone.",
+            "Igloo Camp is out on the open snow. Pack a blanket for your horse.",
+            "The Mountain Pass is steep. Rest your horse at the Mountain Hut on top.",
+            "The Logging Camp in the Pine Woods always needs wood hauled.",
+            "The Old Quarry up north has good stone for the taking, if you can carry it.",
+            "Castle Ruins sit far to the north. Nobody's sure who built them.",
+            "Mirror Lake is so still you can see the clouds in it. Lovely spot.",
+            "The rangers at the Ranger Station keep an eye on the northern woods.",
+            "Fernhill has the friendliest folk in the north country.",
+            "Lakeside Homestead sells fresh eggs, if you're passing that way.",
+            "Gull Harbor is a fishing town way up the northwest coast. Smells of salt.",
+            "The light at Point Lookout guides the boats home after dark.",
+            "The Saltmarsh is boggy. Keep to the road there, or your horse sinks to the hocks.",
+            "Driftwood Cove is a fine beach for a gallop at low tide.",
+            "Windmill Ridge catches every breeze. Seabreeze Farm is close by.",
+            "The County Fairground fills up for the shows. Get there early for a stall.",
+            "The Cross-Country Course has a water jump. Ride it slow the first time.",
+            "Eastfield Orchard has apples in the fall. They let riders pick a few.",
+            "From Hilltop Lookout you can see clear over the Hill Country.",
+            "The Covered Bridge is the dry way over the river. Fisher's Bend is just past it.",
+            "Juniper Junction Depot is busy when the freight comes in.",
+            "Juniper Ford is shallow most days, but don't cross it after a rain.",
+            "River Valley has the best grazing in the south. The horses love it there.",
+            "Dry Creek Ford hardly has water in it till spring.",
+            "Coyote Ranch has a fine string of cow horses. Ask for the foreman.",
+            "Sagebrush is the last stop for water before the dry country.",
+            "Copper Pond is a cool place to water your horse on a hot day.",
+            "Maple Ridge is pretty when the leaves turn. Red as a barn door.",
+            "Pine Hollow is a quiet little place north of your ranch. Good bakery.",
+            "Copper Creek has a blacksmith who shoes a horse right.",
+            "Bluebell is up by the Forest. The meadows there are full of flowers.",
+            "Dry Wells is a dusty stop south of here. Water your horse before.",
+            "The City Horse Market has horses from all over. Bring plenty of coins.",
+            "The Equestrian Center in the city puts on grand shows.",
+            "The Beach is just southwest of here. Shells wash up after a storm.",
+            "Heather's Farm is north of town, and Liz's Farm south of it.",
+            "The Dressage Arena and the Jump Ring are just east of town.",
+            "The Racetrack is past the Jump Ring. Fast horses race there.",
         };
+
+        // Who they are, by trade (said when you first talk): where they're headed or what they carry. {to} is a place.
+        static readonly string[] PeddlerAbout =
+        {
+            "I'm bound for {to} with pots, pins and a little of everything.",
+            "These saddlebags have been to {to} and back more times than I can count.",
+            "I sell a bit here, a bit there. {to} is my next stop.",
+            "Thread, buttons, horse treats. I carry it all to {to} and beyond.",
+            "My old mule retired, so this horse carries the shop now. On to {to}.",
+            "I buy cheap in the city and sell fair on the road. Heading for {to}.",
+            "Folks out at {to} wait all month for my bags. Can't be late.",
+        };
+        static readonly string[] TrailRiderAbout =
+        {
+            "Just riding for the joy of it. I thought I'd see {to} today.",
+            "I'm riding every road in the county this year. {to} is next.",
+            "My horse needs the miles before the show season. Off to {to}.",
+            "I've a bedroll and a canteen. That's all I need to reach {to}.",
+            "Someone told me {to} is lovely this time of year. Going to see.",
+            "I camp where night finds me. Tonight, maybe near {to}.",
+            "I ride to clear my head. The road to {to} does it every time.",
+        };
+        static readonly string[] MailRiderAbout =
+        {
+            "I carry the post. {to} is on my round today.",
+            "Rain or shine, the letters go through. Next stop, {to}.",
+            "I've a bag of letters for {to}, and they're waiting on me.",
+            "Thirty miles a day on the mail round. {to} is next.",
+            "This horse knows the mail route better than I do. On to {to}.",
+            "A parcel for {to}, a postcard for the farms. Busy day.",
+            "Folks run out to meet me at {to}. Mail day is a big day.",
+        };
+        static readonly string[] CookAbout =
+        {
+            "I cook for the work crews. They're out past {to} this week.",
+            "Beans, biscuits and coffee for a road crew near {to}.",
+            "My pots ride behind the saddle. The crew at {to} is hungry.",
+            "I'm off to cook for the hands at {to}. Stew tonight.",
+            "Got flour, salt and a skillet. Feeding a crew out by {to}.",
+            "A good cook finds herbs along the road. I'm gathering on the way to {to}.",
+            "The crew at {to} says my cornbread is the best in the county.",
+        };
+        static readonly string[] Destinations =
+        {
+            "Town", "Pine Hollow", "Copper Creek", "Maple Ridge", "Dry Wells", "Bluebell", "Eastfield", "Juniper Junction",
+            "Fernhill", "Sagebrush", "Gull Harbor", "Winter Village", "Desert Village", "the city", "the County Fairground",
+            "Canyon Camp", "the Logging Camp", "Coyote Ranch", "Seabreeze Farm", "Lakeside Homestead", "Fisher's Bend",
+            "Mirror Lake", "the Ranger Station", "the Mountain Hut", "Snowline Farm", "Hollis Farm", "Dawson Homestead",
+        };
+
+        // The same line twice in a row on the roads is dull: each pick skips the last few that were said.
+        static readonly List<string> recentTips = new List<string>(), recentHello = new List<string>(), recentAbout = new List<string>();
+
+        /// <summary>A line from the pool that none of the last few travelers said.</summary>
+        internal static string Fresh(string[] pool, List<string> recent, int keep, System.Func<int, int> next)
+        {
+            string pick = pool[next(pool.Length)];
+            for (int k = 0; k < 8 && recent.Contains(pick); k++) pick = pool[next(pool.Length)];
+            recent.Add(pick);
+            while (recent.Count > keep) recent.RemoveAt(0);
+            return pick;
+        }
+
+        /// <summary>Hello lines by time of day ("morning", "afternoon", "evening"), trade and season.</summary>
+        internal static List<string> HelloPool(string part, string kind, Rider.Seasons.Season season)
+        {
+            var l = new List<string>
+            {
+                $"Good {part}! Fine day to be on the road.",
+                "Well, hello there. Not many riders out this way.",
+                $"Good {part} to you. That's a handsome horse you have.",
+                "Hello! Always nice to meet another rider.",
+                "Whoa there, easy. Hello, friend.",
+            };
+            if (part == "morning") l.AddRange(new[] { "Hello! I've been riding since first light.", "Morning! The dew's still on the grass.", "Early riser, are you? Me too." });
+            else if (part == "afternoon") l.AddRange(new[] { "Afternoon! Half the day gone already.", "Good afternoon. Warm one, isn't it?", "Hello! Just stopped my horse for a breather." });
+            else l.AddRange(new[] { "Evening! The light's going gold.", "Good evening. I hope to make camp before dark.", "Evening, friend. Long day in the saddle?" });
+            switch (kind)
+            {
+                case "peddler": l.AddRange(new[] { "Hello, hello! Care to see my wares?", "Good day! A peddler's always glad of a customer." }); break;
+                case "trail rider": l.AddRange(new[] { "Hello! Lovely country to ride through.", "Hi there. Out for a long ride myself." }); break;
+                case "mail rider": l.AddRange(new[] { "Hello! Can't stop long, the mail won't wait.", "Hello! Rain or shine, the post goes through." }); break;
+                case "camp cook": l.AddRange(new[] { "Hello! Smell that? Coffee's in my saddlebag.", "Howdy! Hungry? I'm a cook, I always ask." }); break;
+            }
+            switch (season)
+            {
+                case Rider.Seasons.Season.Spring: l.AddRange(new[] { "Hello! The meadows are all coming green.", "Spring at last! My horse is full of beans." }); break;
+                case Rider.Seasons.Season.Summer: l.AddRange(new[] { "Hello! Hot enough for you?", "Summer roads are dusty, but I love them." }); break;
+                case Rider.Seasons.Season.Fall: l.AddRange(new[] { "Hello! Leaves are turning all along the road.", "Crisp air today. Good riding weather." }); break;
+                case Rider.Seasons.Season.Winter: l.AddRange(new[] { "Brr! Hello there. Cold one today.", "Hello! My horse has his winter coat in." }); break;
+            }
+            return l;
+        }
 
         public static Traveler Make(System.Random rng, TravelerHorse horse)
         {
@@ -119,15 +262,10 @@ namespace Travelers
 
             float hour = Ranch.RanchClock.Instance != null ? Ranch.RanchClock.Instance.hour : 12f;
             string part = hour < 12f ? "morning" : hour < 17f ? "afternoon" : "evening";
-            string[] hello =
-            {
-                $"Good {part}! Fine day to be on the road.",
-                $"Well, hello there. Not many riders out this way.",
-                $"Good {part} to you. That's a handsome horse you have.",
-                $"Hello! I've been riding since first light.",
-            };
-            t.greeting = hello[rng.Next(hello.Length)];
-            t.tip = Tips[rng.Next(Tips.Length)];
+            t.greeting = Fresh(HelloPool(part, t.kind, Rider.Seasons.Now).ToArray(), recentHello, 6, rng.Next);
+            t.tip = Fresh(Tips, recentTips, 12, rng.Next);
+            var about = t.kind == "peddler" ? PeddlerAbout : t.kind == "trail rider" ? TrailRiderAbout : t.kind == "mail rider" ? MailRiderAbout : CookAbout;
+            t.about = Fresh(about, recentAbout, 6, rng.Next).Replace("{to}", Destinations[rng.Next(Destinations.Length)]);
             return t;
         }
 
