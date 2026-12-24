@@ -1691,7 +1691,7 @@ def dept_store(m):
         m.cyl("g_gold", (cx + 1.2, cy + 0.15, 1.11), 0.015, 0.3, sides=6)
         m.box("g_gold", (cx + 1.2, cy + 0.15, 1.62), (0.5, 0.04, 0.62))
         m.box("t_glass", (cx + 1.2, cy + 0.12, 1.62), (0.42, 0.02, 0.54))
-    runner(m, 0, -9.5, 0.0, 3.0, 9.0)
+    runner(m, 0, -9.5, 0.0, 3.0, 9.0, field="g_leather")
     # ladies' and men's clothing on the left and right: rails, tables, mannequins and wall shelves
     for side in (-1, 1):
         for i in range(3):
@@ -1759,7 +1759,7 @@ def dept_store(m):
     for k in range(6):                                                    # handbags on a stand
         m.box(("g_leather", "t_red", "g_black")[k % 3], (-2.0 + (k % 3) * 0.55, -9.5 + (k // 3) * 0.6, 1.0), (0.4, 0.15, 0.3))
     m.box("t_wood", (-1.45, -9.2, 0.42), (1.8, 1.4, 0.84))
-    runner(m, 0.0, -2.0, 0.0, 6.0, 4.0, axis='x')
+    runner(m, 0.0, -2.0, 0.0, 6.0, 4.0, axis="x", field="g_leather")
     # B1031: panelled dados, beams on the column lines and a cornice round the sales floor ceiling
     for sx, xw in ((-1, x0 + 0.04), (1, x1 - 0.04)):
         wainscot(m, 'y', xw, y0, BY, 0.0, h=1.1, sgn=-sx)
