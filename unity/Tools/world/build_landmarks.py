@@ -5609,6 +5609,27 @@ def lm_bandshell_in(m):
     table(m, 2.0, y1 - 0.7, 0.0, w=1.6, d=0.6)
     for k in range(4):
         m.box(("t_red", "t_blue", "g_gold", "t_wood")[k], (x0 + 0.5, 12.2 + k * 0.6, 0.3 + (k % 2) * 0.2), (0.6, 0.5, 0.6 + (k % 2) * 0.4))
+    # second pass (the band room was bare): a dressing mirror ringed with bulbs over the table, a rail of band
+    # jackets, music stands, a drum case and a guitar case, set-list sheets and old concert posters on the walls
+    for q in range(6):
+        m.cyl("lamp_bulb", (2.0 - 0.6 + q * 0.24, y1 - 0.08, 2.1), 0.04, 0.05, sides=8, rot=RXq(90))
+    for e in (-0.72, 0.72):
+        for q in range(3):
+            m.cyl("lamp_bulb", (2.0 + e, y1 - 0.08, 1.3 + q * 0.3), 0.04, 0.05, sides=8, rot=RXq(90))
+    m.beam("t_iron", (-1.2, 11.6, 1.7), (0.6, 11.6, 1.7), 0.03)
+    for sx_ in (-1.2, 0.6):
+        m.beam("t_iron", (sx_, 11.6, 0.0), (sx_, 11.6, 1.7), 0.03)
+    for q in range(5):
+        m.box(("t_red", "t_blue", "t_red", "g_black", "t_red")[q], (-1.0 + q * 0.35, 11.6, 1.2), (0.06, 0.45, 0.85))
+    for q in range(3):
+        sx_ = 3.0 + q * 0.7
+        m.beam("t_iron", (sx_, 14.0, 0.0), (sx_, 14.0, 1.1), 0.02)
+        m.box("t_iron", (sx_, 14.0, 1.15), (0.45, 0.03, 0.3), rot=(math.radians(-20), 0, 0))
+        m.box("t_white", (sx_, 13.98, 1.17), (0.4, 0.01, 0.26), rot=(math.radians(-20), 0, 0))
+    m.cyl("g_black", (x1 - 0.7, 12.0, 0.0), 0.4, 0.5, sides=14)
+    m.box("g_black", (x1 - 0.25, 14.8, 0.6), (0.18, 0.4, 1.2), rot=(0, math.radians(8), 0))
+    for k in range(3):
+        painting(m, -4.5 + k * 2.2, y0, 2.0, 0.6, 0.85, axis='x', sgn=1, seed=520 + k * 2, frame="t_wood")
     return 24, 24, 9.2
 
 
