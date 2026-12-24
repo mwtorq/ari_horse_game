@@ -196,20 +196,26 @@ namespace Jobs.EditorTools
             return holder.gameObject;
         }
 
-        /// <summary>A ranch model the ranch builds without a prefab (the wheelbarrow): a copy of the one on the ranch,
-        /// with its scripts and the hidden muck load taken off, so it is only scenery here.</summary>
+        /// <summary>A ranch model whose prefab the ranch has not made yet when we run (the wheelbarrow comes with the
+        /// barn gear, after us): the model file itself, wearing the ranch's own materials by name.</summary>
         static GameObject CopyOfRanch(string model, Vector3 at, float yaw, Transform parent)
         {
-            GameObject src = null;
-            foreach (var tr in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
-                if (tr.name == model && tr.GetComponentInChildren<MeshFilter>() != null && !Ours(tr)) { src = tr.gameObject; break; }
-            if (src == null) { Debug.LogWarning("[Jobs] no ranch " + model + " to copy"); return null; }
-            var go = UnityEngine.Object.Instantiate(src, at, Quaternion.Euler(0f, yaw, 0f), parent);
+            var src = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Ranch/Art/Models/" + model + ".fbx");
+            if (src == null) { Debug.LogWarning("[Jobs] no ranch model " + model); return null; }
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(src, parent);
             go.name = model;
-            var load = go.transform.Find("Load");
-            if (load != null) UnityEngine.Object.DestroyImmediate(load.gameObject);
-            foreach (var mb in go.GetComponentsInChildren<MonoBehaviour>(true)) UnityEngine.Object.DestroyImmediate(mb);
-            foreach (var c in go.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
+            go.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+            {
+                var shared = r.sharedMaterials;
+                for (int i = 0; i < shared.Length; i++)
+                {
+                    if (shared[i] == null) continue;
+                    var m = AssetDatabase.LoadAssetAtPath<Material>("Assets/Ranch/Generated/Materials/" + shared[i].name + ".mat");
+                    if (m != null) shared[i] = m; else Debug.LogWarning($"[Jobs] no ranch material '{shared[i].name}' for {model}");
+                }
+                r.sharedMaterials = shared;
+            }
             foreach (var mf in go.GetComponentsInChildren<MeshFilter>(true))
             {
                 if (mf.sharedMesh == null) continue;
