@@ -114,6 +114,8 @@ namespace Ranch.EditorTools
                 catch (Exception e) { Debug.LogWarning("[People] shots failed: " + e); }
                 try { Travelers.EditorTools.TravelerShots.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B790
                 catch (Exception e) { Debug.LogWarning("[Travelers] shots failed: " + e); }
+                try { CityLife.EditorTools.CityLifeBuild.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B1050-B1053
+                catch (Exception e) { Debug.LogWarning("[CityLife] shots failed: " + e); }
             }
             catch (Exception e)
             {
@@ -319,7 +321,59 @@ namespace Ranch.EditorTools
                         Render(cam, Path.Combine(dir, "ranch-head-hoof-dust.png"), 1280, 720);
                         foreach (Transform p in dust.transform) p.gameObject.SetActive(false);
                     }
+                    // Hoof prints in dry dirt (B1001): a walking line of prints behind the horse, the nearest fresh and the
+                    // farthest older and fading, seen low and close along the lane.
+                    var prints = UnityEngine.Object.FindFirstObjectByType<Ranch.RanchHoofPrints>();
+                    if (prints != null)
+                    {
+                        // The nearest lane to the horse (it stands on grass, where no prints are left).
+                        Vector3 pg = t.position, pf = t.forward;
+                        if (!Ranch.RanchHoofPrints.FindLane(t.position, 25f, out pg, out pf))
+                        { pg = t.position; pf = t.forward; Debug.LogWarning("[Ranch] hoof prints still: no lane near the horse"); }
+                        Vector3 pr = Vector3.Cross(Vector3.up, pf);
+                        var trail = new Vector3[10];
+                        var trailAge = new float[10];
+                        for (int pk = 0; pk < trail.Length; pk++)
+                        {
+                            trail[pk] = pg + pf * (pk * 0.42f) + pr * ((pk % 2 == 0) ? -0.12f : 0.12f);
+                            trailAge[pk] = pk * 7f;
+                        }
+                        cam.fieldOfView = 40f;
+                        cam.transform.position = pg - pf * 1.3f + pr * 0.3f + Vector3.up * 0.8f;
+                        cam.transform.LookAt(pg + pf * 1.4f);
+                        Ranch.RanchHoofPrints.PoseForStill(prints, trail, pf, trailAge, cam);
+                        Debug.Log($"[Ranch] hoof prints still at {pg}, along {pf}");
+                        Render(cam, Path.Combine(dir, "ranch-head-hoof-prints.png"), 1280, 720);
+                        prints.ClearStill();
+                    }
                     if (added) UnityEngine.Object.DestroyImmediate(face);
+                }
+                // Resting a hind leg (B1002): the left hind cocked on its toe and that hip dropped, from the side and
+                // behind on the resting side.
+                if (calm != null)
+                {
+                    var rest = horse.GetComponent<Ranch.RanchHorseRest>();
+                    bool addedRest = rest == null;
+                    if (addedRest) rest = horse.gameObject.AddComponent<Ranch.RanchHorseRest>();
+                    calm.SampleAnimation(anim.gameObject, 1.4f);
+                    bool posed = rest.PoseForStill(0, out Vector3 toe);
+                    float onSide = Vector3.Dot(toe - t.position, t.right) >= 0f ? 1f : -1f;
+                    Vector3 hind = t.position - t.forward * 0.55f;
+                    // From a little above, so the hooves show over the grass; the same view without the rest beside it.
+                    cam.fieldOfView = 34f;
+                    cam.transform.position = hind + t.right * (onSide * 2.7f) - t.forward * 1.9f + Vector3.up * 1.7f;
+                    cam.transform.LookAt(hind + Vector3.up * 0.4f);
+                    Render(cam, Path.Combine(dir, "ranch-head-rest-leg.png"), 1280, 720);
+                    // The grass covers the hooves: once more without it, to check the tipped toe meets the ground.
+                    var lawns = Terrain.activeTerrains;
+                    var drew = new bool[lawns.Length];
+                    for (int i = 0; i < lawns.Length; i++) { drew[i] = lawns[i].drawTreesAndFoliage; lawns[i].drawTreesAndFoliage = false; }
+                    Render(cam, Path.Combine(dir, "ranch-head-rest-leg-nograss.png"), 1280, 720);
+                    for (int i = 0; i < lawns.Length; i++) lawns[i].drawTreesAndFoliage = drew[i];
+                    calm.SampleAnimation(anim.gameObject, 1.4f);
+                    Render(cam, Path.Combine(dir, "ranch-head-rest-leg-off.png"), 1280, 720);
+                    Debug.Log($"[Ranch] rest-leg still: posed {posed}, resting toe {toe - t.position}");
+                    if (addedRest) UnityEngine.Object.DestroyImmediate(rest);
                 }
             }
             catch (Exception e) { Debug.LogWarning("[Ranch] head stills failed: " + e.Message); }

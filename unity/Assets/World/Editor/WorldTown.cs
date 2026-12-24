@@ -141,6 +141,7 @@ namespace World.EditorTools
             { "g_soil", new Spec(null, null, C(0.16f, 0.11f, 0.07f), 0.04f) },
             { "g_leaf", new Spec(null, null, C(0.20f, 0.40f, 0.15f), 0.12f) },
             { "g_ember", new Spec(null, null, C(1.0f, 0.42f, 0.08f), 0.2f, 0f, 2.2f) },
+            { "g_flame", new Spec(null, null, C(1.0f, 0.62f, 0.18f), 0.1f, 0f, 3.2f) },   // the campfire's flames (B1101)
             { "t_grape", new Spec(null, null, C(0.15f, 0.06f, 0.17f), 0.45f) },                   // Ridge Vineyard bunches (B1021)
             { "c_dark", new Spec(null, null, C(0.012f, 0.012f, 0.014f), 0f) },
             { "m_gem", new Spec(null, null, C(0.86f, 0.16f, 0.5f), 0.85f, 0f, 1.4f) },
@@ -172,6 +173,7 @@ namespace World.EditorTools
         [Serializable] class RoomSet { public string m; public float w; public float d; public float[] keeper; }
         [Serializable] class RoomFile { public RoomSet[] shops; }
         static readonly Dictionary<string, float> ShopDepth = new Dictionary<string, float>();
+        static readonly Dictionary<string, float> ShopWidth = new Dictionary<string, float>();   // B1090: city stores are wider
         // Lamps inside walk-in landmarks (interiors thread): landmarks.json "lampsFlat" = x, y, z, intensity, range per lamp,
         // in the model's Unity local coordinates.
         static readonly Dictionary<string, float[]> ModelLamps = new Dictionary<string, float[]>();
@@ -267,10 +269,11 @@ namespace World.EditorTools
                 foreach (var set in JsonUtility.FromJson<BoxFile>(File.ReadAllText(boxJson)).models ?? new BoxSet[0])
                     ModelBoxes[set.m] = set.b;
             ShopDepth.Clear();
+            ShopWidth.Clear();
             string roomJson = Path.GetFullPath(Data + "/shop_rooms.json");
             if (File.Exists(roomJson))
                 foreach (var room in JsonUtility.FromJson<RoomFile>(File.ReadAllText(roomJson)).shops ?? new RoomSet[0])
-                    ShopDepth[room.m] = room.d;
+                { ShopDepth[room.m] = room.d; ShopWidth[room.m] = room.w; }
 
             ModelLamps.Clear();
             string lmJson = Path.GetFullPath(Data + "/landmarks.json");
@@ -913,14 +916,18 @@ namespace World.EditorTools
                 // some shops lost the fill, so their ceilings went dark.)
                 float lz = -0.2f - ((ShopDepth.TryGetValue(model, out float roomDepth) ? roomDepth : 10f) - 10f) / 2f;   // room middle
                 float extraDepth = Mathf.Max(0f, roomDepth - 10f);   // roomDepth is 0 when the model has no entry
-                float shopReach = 9f + extraDepth * 0.7f, shopGlow = 2.6f + extraDepth * 0.15f;
+                // B1090: the city's big stores (up to 27 m wide) put the two lamps a quarter of the width out and reach
+                // across the extra width too
+                float extraWidth = Mathf.Max(0f, (ShopWidth.TryGetValue(model, out float roomWidth) ? roomWidth : 9f) - 10.2f);
+                float lampX = roomWidth > 12f ? roomWidth / 4f : 2.2f;       // town shops keep theirs over the two tables
+                float shopReach = 9f + extraDepth * 0.7f + extraWidth * 0.55f, shopGlow = 2.6f + extraDepth * 0.15f + extraWidth * 0.12f;
                 // Mer rooms (B528): the pearl ring under the dome lights the room and a second, warmer glow sits at the
                 // back where the room's main piece stands; a tower gets one light per floor. Two lights each, as above.
                 bool mer = model.StartsWith("Mer"), spire = model == "MerSpire";
                 var lamps = shop
                     // deeper rooms (B603) reach farther and burn a little brighter, so the back shelves and the door end
                     // are as well lit as in a 10 m shop; shallow rooms keep the 10 m values
-                    ? new[] { (new Vector3(-2.2f, 2.0f, lz), LightType.Point, shopGlow, shopReach), (new Vector3(2.2f, 2.0f, lz), LightType.Point, shopGlow, shopReach) }
+                    ? new[] { (new Vector3(-lampX, 2.0f, lz), LightType.Point, shopGlow, shopReach), (new Vector3(lampX, 2.0f, lz), LightType.Point, shopGlow, shopReach) }
                     : spire ? new[] { (new Vector3(0f, 2.6f, 0f), LightType.Point, 2.4f, 7f), (new Vector3(0f, 6.2f, 0f), LightType.Point, 2.2f, 6f) }
                     : mer ? new[] { (new Vector3(0f, 4.4f, 0f), LightType.Point, 3.4f, 11f), (new Vector3(0f, 1.9f, -2.2f), LightType.Point, 1.8f, 5f) }
                     : new[] { (new Vector3(0f, 2.3f, 0.6f), LightType.Point, 2.2f, 9f) };

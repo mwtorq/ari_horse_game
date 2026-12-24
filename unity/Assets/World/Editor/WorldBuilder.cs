@@ -137,6 +137,7 @@ namespace World.EditorTools
             AssetDatabase.SaveAssets();
             Debug.Log($"[World] {made} tiles ({skipped} open-sea tiles left out), {placed} trees, built in {(DateTime.Now - started).TotalSeconds:F0} s");
 
+            TryShot(() => TravelCheck());
             TryShot(() => Overview(shots + "/world-overview.png"));
             TryShot(() => Overview(shots + "/world-overview-close.png", new Vector3(500f, 2300f, -2000f), new Vector3(500f, 0f, 500f), 52f));
             TryShot(() => GroundShots(shots));
@@ -656,7 +657,8 @@ namespace World.EditorTools
                     ("world-shop-door", new Vector2(460.5f, 30.5f), new Vector2(465f, 42.5f), 1.7f),
                     ("world-shop-front", new Vector2(446f, 24f), new Vector2(465f, 42.5f), 1.7f),
                     ("world-shop-inside", new Vector2(465f, 38.6f), new Vector2(465f, 46.5f), 1.75f),
-                    ("world-canal-street", new Vector2(3117f, 3276f), new Vector2(3060f, 3276f), 4.0f),     // the city canal (B1061)
+                    ("world-campfire", new Vector2(3270.0f, 1444.4f), new Vector2(3268f, 1442f), 1.3f),     // round stones and flames (B1101)
+                    ("world-canal-street", new Vector2(3117f, 3262f), new Vector2(3060f, 3276f), 7.5f),     // the city canal (B1061)
                     ("world-canal-quay", new Vector2(2990f, 3292f), new Vector2(3060f, 3276f), 1.7f),
                     ("world-canal-air", new Vector2(3080f, 3190f), new Vector2(3080f, 3276f), 45f),
                     ("world-mer-city", new Vector2(-2222f, 2496f), new Vector2(-2300f, 2500f), 2.2f),
@@ -776,7 +778,7 @@ namespace World.EditorTools
                     ("world-ridge-winery-inside", new Vector2(3418.0f, 330.6f), new Vector2(3432.0f, 330.0f), 1.8f),
                     ("world-ridge-vineyard", new Vector2(3462.5f, 236.0f), new Vector2(3466.0f, 330.0f), 1.8f),
                     ("world-ridge-vineyard-over", new Vector2(3424.0f, 210.0f), new Vector2(3480.0f, 310.0f), 14.0f),
-                    ("world-ridge-stones", new Vector2(3160.0f, 284.0f), new Vector2(3185.0f, 300.0f), 2.0f),
+                    ("world-ridge-stones", new Vector2(3166.0f, 290.0f), new Vector2(3187.0f, 301.0f), 1.9f),
                     ("world-ridge-lane", new Vector2(3380.0f, 80.0f), new Vector2(3370.0f, 200.0f), 2.0f),
                     ("world-new-canyon", new Vector2(250.0f, -2900.0f), new Vector2(650.0f, -3500.0f), 45.0f),
                     ("world-new-logcamp", new Vector2(3170.0f, 1480.0f), new Vector2(3250.0f, 1420.0f), 2.0f),
@@ -894,6 +896,32 @@ namespace World.EditorTools
         /// (the style thread's evening stills do the same), then everything is put back.</summary>
         /// <summary>Ponds frozen over in winter (B759), beside the same view in summer, with the season's ground
         /// applied so the world tiles' winter look shows too (the far gray hill, B754).</summary>
+        /// <summary>Tries map travel to every place on the map, the way the game does, and logs each one that would say
+        /// "No clear ground to arrive on there" (B1100: user, Dec 24, "most landmarks in the city say this").</summary>
+        static void TravelCheck()
+        {
+            Physics.SyncTransforms();
+            var map = UnityEngine.Object.FindFirstObjectByType<WorldMap>(FindObjectsInactive.Include);
+            if (map == null || map.places == null) { Debug.LogWarning("[World] travel check: no world map"); return; }
+            var portals = UnityEngine.Object.FindObjectsByType<WorldPortal>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            var bad = new List<string>();
+            int ok = 0;
+            foreach (var pl in map.places)
+            {
+                if (pl == null || pl.hidden) continue;
+                bool through = false;
+                foreach (var portal in portals)
+                {
+                    float dx = portal.target.x - pl.x, dz = portal.target.z - pl.z;
+                    if (dx * dx + dz * dz <= 100f * 100f) { through = true; break; }
+                }
+                if (through || WorldMap.FindArrival(pl.x, pl.z, out _)) ok++;
+                else bad.Add($"{pl.name} ({pl.x:F0}, {pl.z:F0})");
+            }
+            if (bad.Count == 0) Debug.Log($"[World] travel check: all {ok} places on the map have ground to arrive on");
+            else Debug.LogWarning($"[World] travel check: {bad.Count} of {ok + bad.Count} places have no ground to arrive on: " + string.Join("; ", bad));
+        }
+
         static void WinterPondShots(string dir)
         {
             var cam = ShotCamera(60f, 2500f);
