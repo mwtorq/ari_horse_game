@@ -35,7 +35,7 @@ Work is still in progress.
 | ![The city Main Street](docs/screenshots/city-main-street.jpg) | ![The show grounds from above](docs/screenshots/show-grounds.jpg) |
 | The city's Main Street | The show grounds: dressage arena, jump ring, racetrack and barrel pen |
 | ![Pine Hollow, a small town on the long road](docs/screenshots/small-town-pine-hollow.jpg) | ![Inside a cave under a hill](docs/screenshots/cave-inside.jpg) |
-| Pine Hollow, one of ten small towns | A cave passage you can ride through |
+| Pine Hollow, one of eleven small towns | A cave passage you can ride through |
 | ![The winter village](docs/screenshots/village-winter.jpg) | ![The desert village](docs/screenshots/village-desert.jpg) |
 | The winter village at the end of the tundra road | The desert village |
 | ![A dapple gray Andalusian and a black Friesian](docs/screenshots/breeds-andalusian-friesian.jpg) | ![A chestnut American Saddlebred](docs/screenshots/breed-saddlebred.jpg) |
@@ -712,7 +712,7 @@ Use those only for testing a branch.
   - **Frank's Garden Center:** carrots, seeds, watering can, rake, growing aids and hay bales; for gems, an everbloom pack.
   - **Ray's Clothing**, **Rosa's Horse Sales** and **Juan's Breeding Barn** (see Rider and Horses).
   - In the city and the villages: Nora's Clothing, Owen's Tack, Ida's Horse Feed, Leo's Diner, Bea's Bakery, Cal's Café, Gus's Grocery, Vera's Vet Clinic, Finn's Farrier, Jade's Jewelers, Gwen's Gifts, the City Horse Market, Greta's General Store and Diego's Trading Post;
-    the ten small towns have their own stores (among them Ada's Bakery and Wes's Tack in Fernhill, Marge's Fish Market in Gull Harbor, Nell's General Store and Otis's Feed and Seed in Eastfield, and Clem's General Store and Rhea's Diner in Juniper Junction, and Tess's General Store and Milo's Cafe in Sagebrush).
+    the eleven small towns have their own stores (among them Ada's Bakery and Wes's Tack in Fernhill, Marge's Fish Market in Gull Harbor, Nell's General Store and Otis's Feed and Seed in Eastfield, and Clem's General Store and Rhea's Diner in Juniper Junction, Tess's General Store and Milo's Cafe in Sagebrush, and Hal's Fish Market and Opal's General Store in Westport).
     Each of those nine has a building and layout of its own; the fish market sells whole fish (mackerel, trout, snapper, cod and more, each with fins and a forked tail) laid out on beds of ice, with nets and buoys on the walls and a lobster pot by the door.
 - **Horse jobs in the city:** three-dot menu > Jobs lists nine jobs, each at a real place in the city, with its pay, hours, shift length, level and how far away it is.
   **Stable hand** at the Equestrian Center (muck out, hay, feed, water, brush, warm up horses;
@@ -780,7 +780,7 @@ Use those only for testing a branch.
 ### People
 - Realistic people built from MakeHuman (CC0) and Microsoft Rocketbox (MIT) models: your rider (slim, tapered fingers with knuckles and nails;
   soft brown brows, light lashes and a natural inner lip when she smiles or speaks),
-  seven town shopkeepers, the city's shopkeepers, the eighteen in the small towns (Hank, Hazel, Walt, Dot, Ruth, Amos, Earl, Lou, Pearl, Marge, Nell, Otis, Clem, Rhea, Ada, Wes, Tess and Milo) and Greta and Diego in the villages, all behind their counters during shop hours, neighbor-farm owners Heather, Arianna and Liz, show hosts (Bob, Abby, Hilary, Olivia),
+  seven town shopkeepers, the city's shopkeepers, the twenty in the small towns (Hank, Hazel, Walt, Dot, Ruth, Amos, Earl, Lou, Pearl, Marge, Nell, Otis, Clem, Rhea, Ada, Wes, Tess, Milo, Hal and Opal) and Greta and Diego in the villages, all behind their counters during shop hours, neighbor-farm owners Heather, Arianna and Liz, show hosts (Bob, Abby, Hilary, Olivia),
   four stablehands, townsfolk, children, city pedestrians and three merfolk (Marina, Nereus and Coralyn) in the sea city.
 - People walk, idle and talk with natural hands and feet on the ground.
   Each person has a walk of their own (usual, stroll or brisk) and several standing idles, including looking around.
@@ -850,7 +850,7 @@ Use those only for testing a branch.
   Cars and pickups in different colors are parked along both curbs, and its corners have traffic signals, street name signs, hydrants and litter bins; the city buildings have cornices, shop awnings, rooftop air conditioners and iron fire escapes.
   The Grand Hotel stands by a fountain at its end; a night costs 15 coins.
 - **Far trees** are drawn as tree cards, so no gray slabs stand on the horizon.
-- **Homesteads to stay the night:** eighteen small farms along the far roads, each with the people who live there, a house, a shed and a paddock.
+- **Homesteads to stay the night:** twenty small farms along the far roads, each with the people who live there, a house, a shed and a paddock.
   From 5 PM you can pay 5 to 15 coins at the door to stay the night instead of riding home; you wake there in the morning and your horse has been fed and watered.
   On the map each is an unnamed marker until you visit it.
 - **Caves in sight of the road:** each of the six side caves stands about 280 ft from a road with a path leading to its mouth, and counts as found only when you reach it.
