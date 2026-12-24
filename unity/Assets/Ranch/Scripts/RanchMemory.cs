@@ -90,6 +90,7 @@ namespace Ranch
             long gfx = Read(gfxUsed), gc = Read(gcReserved);
             if (gfx > 0) s += ", gfx " + gfx;
             if (gc > 0) s += ", gc " + gc;
+            try { if (QualitySettings.streamingMipmapsActive) s += ", tex " + (Texture.currentTextureMemory / (1024 * 1024)) + "/" + (Texture.desiredTextureMemory / (1024 * 1024)); } catch (Exception) { }
             if (foot >= 0 && firstFoot > 0 && Time.realtimeSinceStartup - firstAt > 30f)
                 s += ", grew " + (foot - firstFoot) + " in " + Mathf.RoundToInt((Time.realtimeSinceStartup - firstAt) / 60f) + " min";
             if (RanchPlaceStream.LoadedCount > 0) s += ", places " + RanchPlaceStream.LoadedCount;
@@ -515,6 +516,7 @@ namespace Ranch
             {
                 if (level >= 1 && Shed < 1)
                 {
+                    QualitySettings.streamingMipmapsMemoryBudget = Mathf.Min(QualitySettings.streamingMipmapsMemoryBudget, 64f);   // B807
                     QualitySettings.globalTextureMipmapLimit = Mathf.Max(QualitySettings.globalTextureMipmapLimit, 3);
                     QualitySettings.antiAliasing = 0;
                 }

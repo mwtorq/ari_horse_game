@@ -28,8 +28,16 @@ namespace Ranch
         {
             try
             {
-                if (LowMemory) QualitySettings.globalTextureMipmapLimit = TinyMemory ? 2 : 1;
-                Debug.Log($"[Ranch] device memory {SystemInfo.systemMemorySize} MB, texture limit {QualitySettings.globalTextureMipmapLimit}");
+                // Texture streaming (B807): near the camera a texture loads one step sharper than before on 3 and 4 GB
+                // devices, far ones never blurrier than before (at most one step under the limit), all inside a budget.
+                // The memory freed by B800-B803 pays for it. RanchMemory lowers the budget if memory runs short.
+                if (LowMemory) QualitySettings.globalTextureMipmapLimit = TinyMemory ? 1 : 0;
+                QualitySettings.streamingMipmapsActive = true;
+                QualitySettings.streamingMipmapsAddAllCameras = true;
+                QualitySettings.streamingMipmapsMemoryBudget = TinyMemory ? 96f : LowMemory ? 200f : 512f;
+                QualitySettings.streamingMipmapsMaxLevelReduction = LowMemory ? 1 : 2;
+                Debug.Log($"[Ranch] device memory {SystemInfo.systemMemorySize} MB, texture limit {QualitySettings.globalTextureMipmapLimit}, " +
+                          $"streaming budget {QualitySettings.streamingMipmapsMemoryBudget} MB");
             }
             catch (System.Exception e) { Debug.LogWarning("[Ranch] texture fit skipped: " + e.Message); }
         }
