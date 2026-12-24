@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using Ranch;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 
 namespace Rider
@@ -100,10 +102,32 @@ namespace Rider
             Color tint = FogTint(s);
             RenderSettings.fogColor = Color.Lerp(RenderSettings.fogColor, RenderSettings.fogColor * tint, day);
             RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, RenderSettings.ambientEquatorColor * Color.Lerp(Color.white, tint, 0.6f), day);
+            SnowVolume().weight = s == Season.Winter ? day : 0f;
             if (s != Season.Winter) return;
             RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, RenderSettings.ambientSkyColor * 1.3f, day);
             RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, RenderSettings.ambientEquatorColor * 1.22f, day);
             RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, Color.Lerp(RenderSettings.ambientGroundColor, new Color(0.78f, 0.8f, 0.85f), 0.5f), day);
+        }
+
+        static Volume snowVolume;
+
+        /// <summary>Winter's brighter exposure (B436): snow under a low winter sun rendered mid-gray (about 150 of 255),
+        /// so a global volume opens the exposure by 0.4 of a stop while snow lies. Priority 1: above the ranch
+        /// grading (0), below the drawn style's own volume (5), which sets its own exposure.</summary>
+        static Volume SnowVolume()
+        {
+            if (snowVolume != null) return snowVolume;
+            var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            profile.hideFlags = HideFlags.DontSave;
+            var color = profile.Add<ColorAdjustments>(false);
+            color.postExposure.Override(0.4f);
+            var go = new GameObject("Snow Light Volume") { hideFlags = HideFlags.DontSave };
+            snowVolume = go.AddComponent<Volume>();
+            snowVolume.isGlobal = true;
+            snowVolume.priority = 1f;
+            snowVolume.weight = 0f;
+            snowVolume.sharedProfile = profile;
+            return snowVolume;
         }
 
         static Color FogTint(Season s) =>

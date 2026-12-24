@@ -119,6 +119,51 @@
               "width": 0.04
             }
           }
+        },
+        {
+          "name": "Palomino",
+          "source": "horse_coat_palomino.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_palomino.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.99,
+            0.98,
+            0.96
+          ]
+        },
+        {
+          "name": "Dapple gray",
+          "source": "",
+          "texture": "Breeds/Art/Textures/horse_coat_dapplegray.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.9,
+            0.9,
+            0.88
+          ]
+        },
+        {
+          "name": "Pinto",
+          "source": "",
+          "texture": "Ranch/Art/Textures/horse_coat_diff.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.99,
+            0.98,
+            0.96
+          ]
         }
       ],
       "rack": true
@@ -219,6 +264,21 @@
               "width": 0.035
             }
           }
+        },
+        {
+          "name": "Black",
+          "source": "horse_coat_black.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_black.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.22,
+            0.22,
+            0.22
+          ]
         }
       ],
       "rack": false
@@ -325,6 +385,36 @@
               "width": 0.025
             }
           }
+        },
+        {
+          "name": "Black",
+          "source": "horse_coat_black.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_black.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.22,
+            0.22,
+            0.22
+          ]
+        },
+        {
+          "name": "Dapple gray",
+          "source": "",
+          "texture": "Breeds/Art/Textures/horse_coat_dapplegray.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.9,
+            0.9,
+            0.88
+          ]
         }
       ],
       "rack": false
@@ -421,6 +511,66 @@
               0.18
             ]
           }
+        },
+        {
+          "name": "Palomino",
+          "source": "horse_coat_palomino.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_palomino.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.99,
+            0.98,
+            0.96
+          ]
+        },
+        {
+          "name": "Buckskin",
+          "source": "horse_coat_buckskin.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_buckskin_points.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.16,
+            0.14,
+            0.13
+          ]
+        },
+        {
+          "name": "Dapple gray",
+          "source": "",
+          "texture": "Breeds/Art/Textures/horse_coat_dapplegray.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.9,
+            0.9,
+            0.88
+          ]
+        },
+        {
+          "name": "Dun",
+          "source": "",
+          "texture": "Breeds/Art/Textures/horse_coat_dun.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.2,
+            0.17,
+            0.15
+          ]
         }
       ],
       "rack": false
@@ -654,16 +804,61 @@
         {
           "name": "Buckskin",
           "source": "horse_coat_buckskin.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_buckskin.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_buckskin_points.jpg",
           "tint": [
             1,
             1,
             1
           ],
           "hair": [
-            0.3,
-            0.28,
-            0.27
+            0.16,
+            0.14,
+            0.13
+          ]
+        },
+        {
+          "name": "Black",
+          "source": "horse_coat_black.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_black.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.22,
+            0.22,
+            0.22
+          ]
+        },
+        {
+          "name": "Dun",
+          "source": "",
+          "texture": "Breeds/Art/Textures/horse_coat_dun.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.2,
+            0.17,
+            0.15
+          ]
+        },
+        {
+          "name": "Dapple gray",
+          "source": "",
+          "texture": "Breeds/Art/Textures/horse_coat_dapplegray.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.9,
+            0.9,
+            0.88
           ]
         }
       ],
@@ -761,6 +956,21 @@
               0.12
             ]
           }
+        },
+        {
+          "name": "Leopard",
+          "source": "",
+          "texture": "Breeds/Art/Textures/horse_coat_knabstrupper_leopard.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.85,
+            0.83,
+            0.8
+          ]
         }
       ],
       "rack": false
@@ -837,6 +1047,81 @@
             0.3,
             0.28,
             0.27
+          ]
+        },
+        {
+          "name": "Buckskin",
+          "source": "horse_coat_buckskin.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_buckskin_points.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.16,
+            0.14,
+            0.13
+          ]
+        },
+        {
+          "name": "Chestnut",
+          "source": "horse_coat_chestnut.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_chestnut.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.85,
+            0.6,
+            0.45
+          ]
+        },
+        {
+          "name": "Black",
+          "source": "horse_coat_black.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_black.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.22,
+            0.22,
+            0.22
+          ]
+        },
+        {
+          "name": "Pinto",
+          "source": "",
+          "texture": "Ranch/Art/Textures/horse_coat_diff.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.99,
+            0.98,
+            0.96
+          ]
+        },
+        {
+          "name": "Palomino",
+          "source": "horse_coat_palomino.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_palomino.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.99,
+            0.98,
+            0.96
           ]
         }
       ],
@@ -921,6 +1206,51 @@
             0.98,
             0.96
           ]
+        },
+        {
+          "name": "Bay",
+          "source": "horse_coat_bay.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.3,
+            0.28,
+            0.27
+          ]
+        },
+        {
+          "name": "Palomino",
+          "source": "horse_coat_palomino.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_palomino.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.99,
+            0.98,
+            0.96
+          ]
+        },
+        {
+          "name": "Dapple gray",
+          "source": "",
+          "texture": "Breeds/Art/Textures/horse_coat_dapplegray.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.9,
+            0.9,
+            0.88
+          ]
         }
       ],
       "rack": false,
@@ -973,16 +1303,16 @@
         {
           "name": "Buckskin",
           "source": "horse_coat_buckskin.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_buckskin.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_buckskin_points.jpg",
           "tint": [
             1,
             1,
             1
           ],
           "hair": [
-            0.3,
-            0.28,
-            0.27
+            0.16,
+            0.14,
+            0.13
           ]
         },
         {
@@ -998,6 +1328,36 @@
             0.22,
             0.22,
             0.22
+          ]
+        },
+        {
+          "name": "Bay",
+          "source": "horse_coat_bay.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.3,
+            0.28,
+            0.27
+          ]
+        },
+        {
+          "name": "Dapple gray",
+          "source": "",
+          "texture": "Breeds/Art/Textures/horse_coat_dapplegray.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.9,
+            0.9,
+            0.88
           ]
         }
       ],
@@ -1137,6 +1497,21 @@
             0.3,
             0.28,
             0.27
+          ]
+        },
+        {
+          "name": "Black",
+          "source": "horse_coat_black.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_black.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.22,
+            0.22,
+            0.22
           ]
         }
       ],
@@ -1372,6 +1747,21 @@
             0.83,
             0.8
           ]
+        },
+        {
+          "name": "Bay",
+          "source": "horse_coat_bay.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.3,
+            0.28,
+            0.27
+          ]
         }
       ],
       "rack": false
@@ -1458,6 +1848,21 @@
               "width": 0.05
             }
           }
+        },
+        {
+          "name": "Dapple gray",
+          "source": "",
+          "texture": "Breeds/Art/Textures/horse_coat_dapplegray.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.9,
+            0.9,
+            0.88
+          ]
         }
       ],
       "rack": false,
@@ -1709,6 +2114,66 @@
             0.2,
             0.19
           ]
+        },
+        {
+          "name": "Bay",
+          "source": "horse_coat_bay.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.3,
+            0.28,
+            0.27
+          ]
+        },
+        {
+          "name": "Dun",
+          "source": "",
+          "texture": "Breeds/Art/Textures/horse_coat_dun.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.2,
+            0.17,
+            0.15
+          ]
+        },
+        {
+          "name": "Buckskin",
+          "source": "horse_coat_buckskin.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_buckskin_points.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.16,
+            0.14,
+            0.13
+          ]
+        },
+        {
+          "name": "Pinto",
+          "source": "",
+          "texture": "Ranch/Art/Textures/horse_coat_diff.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.99,
+            0.98,
+            0.96
+          ]
         }
       ],
       "rack": true
@@ -1783,6 +2248,51 @@
             0.93,
             0.8
           ]
+        },
+        {
+          "name": "Bay",
+          "source": "horse_coat_bay.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.3,
+            0.28,
+            0.27
+          ]
+        },
+        {
+          "name": "Palomino",
+          "source": "horse_coat_palomino.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_palomino.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.99,
+            0.98,
+            0.96
+          ]
+        },
+        {
+          "name": "Pinto",
+          "source": "",
+          "texture": "Ranch/Art/Textures/horse_coat_diff.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.99,
+            0.98,
+            0.96
+          ]
         }
       ],
       "rack": true
@@ -1844,6 +2354,51 @@
             0.99,
             0.98,
             0.96
+          ]
+        },
+        {
+          "name": "Bay",
+          "source": "horse_coat_bay.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.3,
+            0.28,
+            0.27
+          ]
+        },
+        {
+          "name": "Black",
+          "source": "horse_coat_black.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_black.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.22,
+            0.22,
+            0.22
+          ]
+        },
+        {
+          "name": "Buckskin",
+          "source": "horse_coat_buckskin.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_buckskin_points.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.16,
+            0.14,
+            0.13
           ]
         }
       ],
@@ -1919,6 +2474,36 @@
             0.36,
             0.22
           ]
+        },
+        {
+          "name": "Black",
+          "source": "horse_coat_black.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_black.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.22,
+            0.22,
+            0.22
+          ]
+        },
+        {
+          "name": "Dapple gray",
+          "source": "",
+          "texture": "Breeds/Art/Textures/horse_coat_dapplegray.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.9,
+            0.9,
+            0.88
+          ]
         }
       ],
       "rack": false
@@ -1980,6 +2565,36 @@
             0.22,
             0.2,
             0.19
+          ]
+        },
+        {
+          "name": "Chestnut",
+          "source": "horse_coat_chestnut.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_chestnut.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.85,
+            0.6,
+            0.45
+          ]
+        },
+        {
+          "name": "Dapple gray",
+          "source": "",
+          "texture": "Breeds/Art/Textures/horse_coat_dapplegray.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.9,
+            0.9,
+            0.88
           ]
         }
       ],
@@ -2105,6 +2720,36 @@
             0.36,
             0.22
           ]
+        },
+        {
+          "name": "Black",
+          "source": "horse_coat_black.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_black.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.22,
+            0.22,
+            0.22
+          ]
+        },
+        {
+          "name": "Buckskin",
+          "source": "horse_coat_buckskin.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_buckskin_points.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.16,
+            0.14,
+            0.13
+          ]
         }
       ],
       "rack": true
@@ -2167,6 +2812,51 @@
             0.98,
             0.96
           ]
+        },
+        {
+          "name": "Bay",
+          "source": "horse_coat_bay.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.3,
+            0.28,
+            0.27
+          ]
+        },
+        {
+          "name": "Black",
+          "source": "horse_coat_black.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_black.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.22,
+            0.22,
+            0.22
+          ]
+        },
+        {
+          "name": "Buckskin",
+          "source": "horse_coat_buckskin.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_buckskin_points.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.16,
+            0.14,
+            0.13
+          ]
         }
       ],
       "rack": false
@@ -2177,21 +2867,21 @@
       "model": "PaintHorse",
       "price": 1200,
       "size": 0.74,
-      "legLength": 0.8,
-      "wide": 1.18,
-      "deep": 1.24,
-      "neck": 1.16,
-      "legs": 1.08,
+      "legLength": 0.76,
+      "wide": 1.3,
+      "deep": 1.36,
+      "neck": 1.24,
+      "legs": 1.16,
       "edits": [
         {
           "bone": "neck_base",
-          "pitch": -12,
+          "pitch": -14,
           "scale": 0.94
         },
         {
           "bone": "head",
           "pitch": 9,
-          "scale": 1.14
+          "scale": 1.2
         },
         {
           "bone": "BN_Hair_0",
@@ -2241,6 +2931,51 @@
               0
             ]
           }
+        },
+        {
+          "name": "Bay",
+          "source": "horse_coat_bay.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.3,
+            0.28,
+            0.27
+          ]
+        },
+        {
+          "name": "Palomino",
+          "source": "horse_coat_palomino.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_palomino.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.99,
+            0.98,
+            0.96
+          ]
+        },
+        {
+          "name": "Black",
+          "source": "horse_coat_black.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_black.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.22,
+            0.22,
+            0.22
+          ]
         }
       ],
       "rack": false
@@ -2251,11 +2986,11 @@
       "model": "PaintHorse",
       "price": 1600,
       "size": 0.48,
-      "legLength": 0.7,
-      "wide": 1.26,
-      "deep": 1.36,
-      "neck": 1.24,
-      "legs": 1.15,
+      "legLength": 0.66,
+      "wide": 1.36,
+      "deep": 1.46,
+      "neck": 1.28,
+      "legs": 1.2,
       "edits": [
         {
           "bone": "neck_base",
@@ -2265,7 +3000,7 @@
         {
           "bone": "head",
           "pitch": 4,
-          "scale": 1.36
+          "scale": 1.44
         },
         {
           "bone": "BN_Hair_0",
@@ -2302,6 +3037,51 @@
             0.22,
             0.2,
             0.19
+          ]
+        },
+        {
+          "name": "Black",
+          "source": "horse_coat_black.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_black.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.22,
+            0.22,
+            0.22
+          ]
+        },
+        {
+          "name": "Chestnut",
+          "source": "horse_coat_chestnut.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_chestnut.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.85,
+            0.6,
+            0.45
+          ]
+        },
+        {
+          "name": "Leopard",
+          "source": "",
+          "texture": "Breeds/Art/Textures/horse_coat_knabstrupper_leopard.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.85,
+            0.83,
+            0.8
           ]
         }
       ],
@@ -2411,6 +3191,36 @@
             0.22,
             0.2,
             0.19
+          ]
+        },
+        {
+          "name": "Black",
+          "source": "horse_coat_black.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_black.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.22,
+            0.22,
+            0.22
+          ]
+        },
+        {
+          "name": "Chestnut",
+          "source": "horse_coat_chestnut.jpg",
+          "texture": "Ranch/Art/Textures/horse_coat_chestnut.jpg",
+          "tint": [
+            1,
+            1,
+            1
+          ],
+          "hair": [
+            0.85,
+            0.6,
+            0.45
           ]
         }
       ],

@@ -20,7 +20,7 @@ namespace People.EditorTools
 
         const string WorldFile = "Assets/World/Data/world.json";
 
-        [Serializable] public class Spot { public string prefab, place; public float dx, dz, yaw, wander, dy, lane; public string name, role; [NonSerialized] public float x, z; [NonSerialized] public string kind; }
+        [Serializable] public class Spot { public string prefab, place; public float dx, dz, yaw, wander, dy, lane; public string name, role; [NonSerialized] public float x, z; [NonSerialized] public string kind; [NonSerialized] public float floorY; [NonSerialized] public bool hasFloor; }
         [Serializable] class SpotFile { public Spot[] spots; }
 
         /// <summary>All spots, including the ranch ones (x/z unused for those), for callers that place people themselves.</summary>
@@ -55,12 +55,13 @@ namespace People.EditorTools
             Physics.SyncTransforms();   // edit-mode scene: make the just-built terrain and props visible to raycasts
             var group = new GameObject("Cast").transform;
             group.SetParent(parent, false);
-            int placed = 0, total = 0, recoloured = 0;
+            int placed = 0, total = 0, recoloured = 0, blocked = 0;
             var seen = new Dictionary<string, int>();
             var listed = Spots();
             var extra = CitySpots(listed);
             extra.AddRange(CountrySpots(listed));
             extra.AddRange(PropSpots());
+            extra.AddRange(KeeperSpots(listed));
             var all = new Spot[listed.Length + extra.Count];
             listed.CopyTo(all, 0); extra.CopyTo(all, listed.Length);
             int spread = Spread(all);
@@ -68,11 +69,14 @@ namespace People.EditorTools
             {
                 if (s.place == "ranch") continue;
                 total++;
+                // Made-up spots (city, country, fair, camp) must stand on open ground, not on a roof, a shed or a log
+                // pile: try the spot, then up to 8 nearby ones, and leave the person out if none is clear.
+                if (s.kind != null && !ClearSpot(ref s.x, ref s.z)) { blocked++; continue; }
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PeopleBuilder.PrefabDir}/{s.prefab}.prefab");
                 if (prefab == null) { Debug.LogWarning("[People] cast prefab missing: " + s.prefab); continue; }
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, group);
                 var pos = new Vector3(s.x, 0f, s.z);
-                pos.y = s.dy > 0f ? SeaFloorY(pos) + s.dy : GroundY(pos, s.role == "shopkeeper");
+                pos.y = s.hasFloor ? s.floorY : s.dy > 0f ? SeaFloorY(pos) + s.dy : GroundY(pos, s.role == "shopkeeper");
                 go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, s.yaw, 0f));
                 var cap = go.AddComponent<CapsuleCollider>();
                 cap.center = new Vector3(0f, 0.88f, 0f);
@@ -111,19 +115,49 @@ namespace People.EditorTools
                 }
                 placed++;
             }
-            Debug.Log($"[People] world cast placed: {placed} of {total}, {recoloured} in another outfit colouring, {spread} background bodies swapped to spread look-alikes apart");
+            Debug.Log($"[People] world cast placed: {placed} of {total}, {recoloured} in another outfit colouring, {spread} background bodies swapped to spread look-alikes apart, {blocked} made-up spots left out (no open ground)");
             return placed;
         }
 
         [Serializable] class Landmark { public string name, model; public float x, z, doorX, doorZ, face; }
         [Serializable] class LandmarkFile { public Landmark[] landmarks; }
-        [Serializable] class Front { public string name; public float x, z, face; }
+        [Serializable] class Front { public string name; public float x, y, z, face; }
         [Serializable] class FrontFile { public Front[] shops, inns; }
 
         /// <summary>Small towns, villages and homesteads (B652): one or two people outside each small-town shop's
         /// front (shells are 9 x 10 m, so the front is ~5 m out; they stand 7 to 9 m out, to one side of the door), and
         /// one or two at each homestead (props.json "inns"), 8 to 11 m in front of the house. The main town and the
         /// city have their own cast. Background bodies, re-handed by Spread; fixed seed.</summary>
+        /// <summary>True when (x, z) is open ground: the highest thing a ray down meets is level and within 0.6 m of the
+        /// terrain (a plaza, a sidewalk, a road pad). Otherwise tries 8 points 2.5 m around, then 5 m around,
+        /// and moves (x, z) to the first clear one.</summary>
+        internal static bool ClearSpot(ref float x, ref float z)
+        {
+            bool Clear(float px, float pz)
+            {
+                var hits = Physics.RaycastAll(new Vector3(px, 2000f, pz), Vector3.down, 4000f, ~0, QueryTriggerInteraction.Ignore);
+                RaycastHit top = default; bool any = false; float ground = float.NegativeInfinity;
+                foreach (var h in hits)
+                {
+                    if (!any || h.point.y > top.point.y) { top = h; any = true; }
+                    if (h.collider is TerrainCollider) ground = Mathf.Max(ground, h.point.y);
+                }
+                if (!any) return false;
+                // Open ground = the top surface is level and within 0.6 m of the land (a road, a plaza, a porch step),
+                // not a roof, a shed or a log pile standing over it.
+                if (top.normal.y < 0.8f) return false;
+                return float.IsNegativeInfinity(ground) || top.point.y - ground < 0.6f;
+            }
+            if (Clear(x, z)) return true;
+            foreach (float r in new[] { 2.5f, 5f })
+                for (int k = 0; k < 8; k++)
+                {
+                    float a = k * Mathf.PI / 4f, px = x + Mathf.Cos(a) * r, pz = z + Mathf.Sin(a) * r;
+                    if (Clear(px, pz)) { x = px; z = pz; return true; }
+                }
+            return false;
+        }
+
         /// <summary>Daily hours for the generated crowd (B652, time of day), from a hash of the spot so they stay put
         /// between builds. City workers 8-9 AM to 5-6:30 PM. City walkers come in three kinds: commuters (7-9 AM to
         /// 5-7 PM), daytime shoppers (10 AM-noon to 3-6 PM) and an evening crowd (5-7 PM to 9-11:30 PM), so the
@@ -147,6 +181,70 @@ namespace People.EditorTools
         }
 
         [Serializable] class Prop { public string m; public float x, z, r; }
+        [Serializable] class Room { public string m; public float[] keeper; }
+        [Serializable] class RoomFile { public Room[] shops; }
+
+        /// <summary>First names of the shopkeepers that are women; every other owner is a man.</summary>
+        static readonly HashSet<string> Women = new HashSet<string> { "Marge", "Nell", "Rhea", "Ada", "Tess", "Greta",
+            "Hazel", "Dot", "Ruth", "Pearl", "Nora", "Ida", "Bea", "Vera", "Jade", "Gwen", "Rosa", "Mary", "Abby", "Liz",
+            "Heather", "Arianna", "Hilary", "Olivia", "Addie", "Caroline", "June", "Mae", "Iris", "Opal", "Faye", "Lottie" };
+
+        /// <summary>A shopkeeper behind the counter of every shop in props.json that has none in cast_spots.json
+        /// (B652: the towns added since PR 434, and any the world adds later). The owner is the first word of the
+        /// shop name ("Marge's Fish Market"), the spot is the shop model's keeper point from shop_rooms.json,
+        /// facing the door, and the body is a background man or woman to match the name. Listed shopkeepers with a
+        /// body of the wrong sex (Greta, Diego) are given one that matches.</summary>
+        static List<Spot> KeeperSpots(Spot[] listed)
+        {
+            var list = new List<Spot>();
+            const string RoomsFile = "Assets/World/Data/shop_rooms.json";
+            if (!File.Exists(PropsFile) || !File.Exists(RoomsFile)) return list;
+            var names = new HashSet<string>();
+            foreach (var s in listed)
+            {
+                if (!string.IsNullOrEmpty(s.name)) names.Add(s.name);
+                if (s.prefab != null && s.prefab.StartsWith("Townsfolk_")) names.Add(s.prefab.Substring(10));
+                if (s.role == "shopkeeper" && s.prefab != null && s.prefab.StartsWith("Background_") && s.name != null)
+                {
+                    bool woman = Women.Contains(s.name);
+                    if (woman != s.prefab.Contains("Female")) s.prefab = woman ? "Background_Female_Adult_01" : "Background_Male_Adult_02";
+                }
+            }
+            var text = File.ReadAllText(PropsFile);
+            // The town's named shopkeepers (Gary, Frank, Ray ...) stand in props.json "people", placed by the world.
+            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(text, "\"name\"\\s*:\\s*\"Townsfolk_([A-Za-z]+)\""))
+                names.Add(m.Groups[1].Value);
+            var fronts = JsonUtility.FromJson<FrontFile>(text).shops;
+            var props = JsonUtility.FromJson<PropList>(text).props;
+            var rooms = new Dictionary<string, float[]>();
+            foreach (var r in JsonUtility.FromJson<RoomFile>(File.ReadAllText(RoomsFile)).shops ?? new Room[0])
+                if (r.keeper != null && r.keeper.Length == 2) rooms[r.m] = r.keeper;
+            if (fronts == null || props == null) return list;
+            foreach (var f in fronts)
+            {
+                int cut = f.name == null ? -1 : f.name.IndexOf('\'');
+                if (cut <= 0) continue;
+                var owner = f.name.Substring(0, cut);
+                if (names.Contains(owner)) continue;
+                Prop shop = null; float bd = 12f * 12f;
+                foreach (var q in props)
+                {
+                    if (q.m == null || !q.m.StartsWith("Shop_") || !rooms.ContainsKey(q.m)) continue;
+                    float d = (q.x - f.x) * (q.x - f.x) + (q.z - f.z) * (q.z - f.z);
+                    if (d < bd) { bd = d; shop = q; }
+                }
+                if (shop == null) continue;
+                var k = rooms[shop.m];
+                var at = new Vector3(shop.x, 0f, shop.z) + Quaternion.Euler(0f, shop.r, 0f) * new Vector3(k[0], 0f, k[1]);
+                bool woman = Women.Contains(owner);
+                list.Add(new Spot { prefab = woman ? "Background_Female_Adult_01" : "Background_Male_Adult_02", place = "shop",
+                    x = at.x, z = at.z, yaw = shop.r, wander = 0f, name = owner, role = "shopkeeper",
+                    floorY = f.y, hasFloor = true });   // the shop's floor: Gull Harbor's stand on posts over the pier, a ray down finds the pier
+                names.Add(owner);
+            }
+            Debug.Log($"[People] shopkeepers added for shops without one: {list.Count} ({string.Join(", ", list.ConvertAll(x => x.name))})");
+            return list;
+        }
         [Serializable] class PropList { public Prop[] props; }
 
         /// <summary>People at the fairground and the logging camp (B652, the world thread's PR 434), found by the props
@@ -220,7 +318,7 @@ namespace People.EditorTools
                 {
                     var q = p + fwd * (near + (float)rnd.NextDouble() * (far - near)) + side * ((k == 0 ? -1f : 1f) * (1.8f + (float)rnd.NextDouble() * 1.5f));
                     list.Add(new Spot { prefab = list.Count % 2 == 0 ? "Background_Female_Adult_04" : "Background_Male_Adult_05", place = inn ? "homestead" : "smalltown",
-                        x = q.x, z = q.y, yaw = fr.face + 180f + (float)(rnd.NextDouble() * 80 - 40), wander = inn ? 5f : 3f, role = "background" });
+                        x = q.x, z = q.y, yaw = fr.face + 180f + (float)(rnd.NextDouble() * 80 - 40), wander = inn ? 5f : 3f, role = "background", kind = "country" });
                 }
             }
             if (f.shops != null) foreach (var s in f.shops) Add(s, 7f, 9f, false);

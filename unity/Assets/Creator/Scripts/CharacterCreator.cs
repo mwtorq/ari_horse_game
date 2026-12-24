@@ -321,7 +321,7 @@ namespace Creator
 
         float DrawHorse(Rect r, float y, float row)
         {
-            Pick("coat", Row(r, ref y, row, "Color", CreatorLook.Coats, CreatorLook.Get("coat", "bay")), false);
+            Pick("coat", Row(r, ref y, row, "Color", CreatorLook.Coats, CreatorLook.Coat()), false);
             Pick("horseSex", Row(r, ref y, row, "Horse", CreatorLook.HorseSexes, CreatorLook.Get("horseSex", "mare")), false);
             Pick("tackStyle", Row(r, ref y, row, "Tack", CreatorLook.TackStyles, CreatorLook.Get("tackStyle", "western")), false);
             Pick("tackColor", Row(r, ref y, row, "Leather", CreatorLook.TackColors, CreatorLook.Get("tackColor", "brown")), false);

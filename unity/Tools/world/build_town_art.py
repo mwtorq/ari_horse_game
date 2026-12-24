@@ -2735,16 +2735,150 @@ def c_railtrack():
     return m.finish()
 
 
+def c_rockarch():
+    """A natural red sandstone arch a rider passes under: 17 m between the feet, 10 m high. Spans along x."""
+    m = Mesh("RockArch")
+    rings = []
+    for k in range(15):
+        a = math.pi * k / 14
+        rings.append(((-8.5 * math.cos(a), 0.4 * math.sin(3 * a), 10.4 * math.sin(a) - 0.8), 3.0 - 1.25 * math.sin(a)))
+    m.lathe("t_redrock", rings, sides=12, jitter=0.16, tip=False)
+    for sx, seed in ((-9.6, 3), (9.4, 5)):
+        _blob(m, "t_redrock", (sx, 0.6, 0.6), (3.6, 3.0, 2.2), seed, sub=3, rough=0.45, freq=1.5)
+    _blob(m, "t_redrock", (-6.8, -1.2, 9.0), (2.2, 1.8, 1.3), 7, sub=3, rough=0.4, freq=1.8)
+    return m.finish()
+
+
+def c_hoodoo():
+    """A red rock spire with a harder cap stone, 10 m tall."""
+    m = Mesh("Hoodoo")
+    m.lathe("t_redrock", [((0, 0, -0.6), 2.3), ((0.1, 0, 1.6), 1.8), ((0.25, 0.1, 4.2), 1.25), ((0.3, 0.1, 6.6), 0.95),
+                          ((0.3, 0.1, 7.6), 1.05), ((0.35, 0.1, 8.1), 1.9), ((0.3, 0.1, 9.2), 1.95), ((0.3, 0.1, 10.0), 1.2)],
+            sides=11, jitter=0.15, tip=True)
+    _blob(m, "t_redrock", (1.9, -0.8, 0.3), (1.4, 1.1, 0.8), 4, sub=3, rough=0.45, freq=1.7)
+    return m.finish()
+
+
+def c_cairn():
+    """A waymark of stacked stones, 1.6 m."""
+    m = Mesh("Cairn")
+    for k, (r, z) in enumerate(((0.62, 0.22), (0.5, 0.6), (0.4, 0.92), (0.3, 1.2), (0.2, 1.42))):
+        _blob(m, "t_beachrock", (0.05 * (k % 2), 0.04 * k, z), (r, r * 0.9, 0.24), 11 + k, sub=3, rough=0.4, freq=1.9)
+    return m.finish()
+
+
+def c_waterfall():
+    """The hidden waterfall: a red rock face 14 m high with water falling down a notch into the pool at its foot.
+    The water faces -y; the model's origin is the pool's surface."""
+    m = Mesh("Waterfall")
+    _blob(m, "t_redrock", (0, 4.2, 5.5), (11.0, 4.6, 9.5), 21, sub=4, rough=0.35, freq=1.2)
+    _blob(m, "t_redrock", (-8.5, 1.5, 3.0), (5.0, 4.0, 6.0), 22, sub=3, rough=0.4, freq=1.4)
+    _blob(m, "t_redrock", (8.8, 1.2, 3.4), (5.2, 4.2, 6.6), 23, sub=3, rough=0.4, freq=1.4)
+    m.lathe("t_water", [((0, 0.9, 13.6), 1.5), ((0, 0.2, 12.6), 1.25), ((0, -0.3, 9.0), 1.15), ((0, -0.5, 4.0), 1.25),
+                        ((0, -0.6, -0.3), 1.5)], sides=10, jitter=0.05, tip=False)
+    _blob(m, "t_white", (0, -0.8, 0.1), (2.6, 1.9, 0.45), 24, sub=3, rough=0.35, freq=2.2)       # foam where it lands
+    return m.finish()
+
+
+def c_igloo():
+    """A snow house with its entry tunnel toward -y."""
+    m = Mesh("Igloo")
+    _dome(m, "t_snow", (0, 0, 0), 2.7, 2.3, segs=24, rings=8)
+    rx = Matrix.Rotation(math.radians(90), 4, 'X')
+    m.cyl("t_snow", (0, -2.0, 0), 1.05, 2.0, sides=14, rot=rx)
+    m.cyl("c_dark", (0, -4.02, 0), 0.78, 0.04, sides=14, rot=rx)
+    return m.finish()
+
+
+def c_icehut():
+    """An ice-fishing shack on skids with a stovepipe, its door toward -y, and a hole in the ice beside it."""
+    m = Mesh("IceHut")
+    for x in (-0.9, 0.9):
+        m.box("t_wood_old", (x, 0, 0.08), (0.14, 2.8, 0.16))
+    m.box("t_siding_red", (0, 0, 1.25), (2.2, 2.2, 2.2))
+    _prism(m, "t_corr", (0, 0, 2.35), 2.6, 2.6, 0.7)
+    m.box("t_wood", (0, -1.12, 1.05), (0.8, 0.06, 1.7))
+    m.box("t_glass", (1.12, 0, 1.5), (0.05, 0.6, 0.5))
+    m.cyl("t_iron", (0.6, 0.6, 2.4), 0.09, 1.3, sides=8)
+    m.cyl("c_dark", (2.1, -0.6, 0.0), 0.42, 0.03, sides=14)
+    m.box("t_wood_old", (2.1, 0.1, 0.25), (0.5, 0.4, 0.5))                        # a crate to sit on
+    return m.finish()
+
+
+def c_frozenlake():
+    """The ice of the frozen lake: a round sheet 100 m in radius."""
+    m = Mesh("FrozenLake")
+    m.cyl("t_ice", (0, 0, 0), 100.0, 0.06, sides=64)
+    return m.finish()
+
+
+def c_palm():
+    """A date palm for the oasis, 7.5 m: a leaning ringed trunk and a crown of drooping fronds."""
+    m = Mesh("Palm")
+    top = None
+    rings = []
+    for k in range(9):
+        t = k / 8
+        c = (0.9 * t * t, 0.15 * t, 7.2 * t - 0.3)
+        rings.append((c, 0.3 - 0.11 * t + (0.03 if k % 2 else 0)))
+        top = c
+    m.lathe("t_wood_old", rings, sides=9, jitter=0.05, tip=False)
+    _blob(m, "g_leaf", (top[0], top[1], top[2] + 0.1), (0.45, 0.45, 0.4), 31, sub=2, rough=0.2, freq=2.0)
+    for k in range(15):
+        a = 2 * math.pi * k / 15 + 0.2 * (k % 3)
+        dx, dy = math.cos(a), math.sin(a)
+        lift = 0.9 if k % 2 else 0.4
+        pts = [(top[0], top[1], top[2] + 0.2), (top[0] + dx * 1.1, top[1] + dy * 1.1, top[2] + 0.2 + lift),
+               (top[0] + dx * 2.3, top[1] + dy * 2.3, top[2] + lift * 0.6), (top[0] + dx * 3.2, top[1] + dy * 3.2, top[2] - 0.9 + lift * 0.2)]
+        for j, w in enumerate((1.0, 1.25, 0.7)):
+            m.beam("g_leaf", pts[j], pts[j + 1], w, 0.04)
+    return m.finish()
+
+
+def c_stonewell():
+    """An old stone well with a little roof and a bucket."""
+    m = Mesh("StoneWell")
+    _ring(m, "t_stone", (0, 0, 0), 0.75, 1.1, 0.0, 0.95)
+    m.cyl("c_dark", (0, 0, 0.35), 0.76, 0.03, sides=20)
+    for x in (-1.0, 1.0):
+        m.box("t_timber", (x, 0, 1.6), (0.16, 0.16, 2.3))
+    m.cyl("t_wood_old", (-1.1, 0, 2.2), 0.07, 2.2, sides=8, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+    _prism(m, "t_wood_old", (0, 0, 2.7), 2.8, 1.8, 0.7)
+    m.cyl("t_iron", (0.2, 0, 1.25), 0.17, 0.3, sides=10, r1=0.2)
+    m.box("t_rope", (0.2, 0, 1.9), (0.03, 0.03, 0.7))
+    return m.finish()
+
+
+def c_wagonwreck():
+    """A sun-bleached wagon left by the road: a tilted bed, one wheel still on, one lying in the sand, bare hoops."""
+    m = Mesh("WagonWreck")
+    rx = Matrix.Rotation(math.radians(90), 4, 'X')
+    m.box("t_wood_old", (0, 0, 0.75), (3.3, 1.3, 0.12), rot=(0, 0.13, 0))
+    for y in (-0.65, 0.65):
+        m.box("t_wood_old", (0, y, 1.0), (3.3, 0.06, 0.5), rot=(0, 0.13, 0))
+    m.box("t_wood_old", (-2.4, 0, 0.45), (1.8, 0.1, 0.1), rot=(0, 0.3, 0))        # the tongue, down in the sand
+    _ring(m, "t_wood_old", (1.1, -0.78, 0.62), 0.5, 0.62, -0.04, 0.04)            # a wheel lying beside it
+    m.cyl("t_wood_old", (1.0, 0.72, 0.62), 0.62, 0.08, sides=16, rot=rx)          # one wheel still on
+    for x in (-1.1, 0.0, 1.1):
+        hoop = [((x, 0.62 * math.cos(math.pi * k / 8), 1.2 + 0.95 * math.sin(math.pi * k / 8)), 0.03) for k in range(9)]
+        m.lathe("t_iron", hoop, sides=5, jitter=0.0, tip=False)
+    return m.finish()
+
+
 COUNTRY_MODELS = [("Lighthouse", c_lighthouse), ("RuinWall", c_ruinwall), ("RuinTower", c_ruintower),
                   ("CoveredBridge", c_coveredbridge), ("LogPile", c_logpile), ("Sawmill", c_sawmill),
                   ("MountainHut", c_mountainhut), ("FairTent", c_fairtent), ("XcLog", c_xclog), ("XcBrush", c_xcbrush),
-                  ("LookoutTower", c_lookout), ("RailStation", c_railstation), ("RailTrack", c_railtrack)]
+                  ("LookoutTower", c_lookout), ("RailStation", c_railstation), ("RailTrack", c_railtrack),
+                  # more for the mesa, tundra and desert (B750)
+                  ("RockArch", c_rockarch), ("Hoodoo", c_hoodoo), ("Cairn", c_cairn), ("Waterfall", c_waterfall), ("Igloo", c_igloo),
+                  ("IceHut", c_icehut), ("FrozenLake", c_frozenlake), ("Palm", c_palm), ("StoneWell", c_stonewell),
+                  ("WagonWreck", c_wagonwreck)]
 
 
 def export_country():
     for name, fn in COUNTRY_MODELS:
         clear()
-        export([fn()], name)
+        export([fn()], name, smooth=name in ("RockArch", "Hoodoo", "Cairn", "Waterfall", "Igloo", "Palm"))
 
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)
@@ -4016,6 +4150,7 @@ def main():
         export_caves()
         return
     if COUNTRY_ONLY:
+        sign_atlas(json.load(open(os.path.join(DATA, "props.json")))["signs"])     # new places bring new name boards
         bpy.ops.wm.read_factory_settings(use_empty=True)
         export_country()
         return

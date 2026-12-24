@@ -159,6 +159,9 @@ namespace Ranch
             return false;
         }
 
+        /// <summary>More lines for the Tasks list from elsewhere: the errands taken on for travelers (B790).</summary>
+        public static Func<List<string>> MoreActive;
+
         /// <summary>The favors taken on today and not yet paid, one line each, for the Tasks list (B460).</summary>
         public static List<string> Active()
         {
@@ -172,6 +175,12 @@ namespace Ranch
                 lines.Add(got >= f.need ? $"{f.doing}: done. Go and tell {p.name}.   {f.coins} coins, {f.xp} XP"
                                         : $"{f.doing} for {p.name}  ({got}/{f.need})   {f.coins} coins, {f.xp} XP");
             }
+            if (MoreActive != null)
+                foreach (Func<List<string>> more in MoreActive.GetInvocationList())
+                {
+                    var extra = more();
+                    if (extra != null) lines.AddRange(extra);
+                }
             return lines;
         }
 
