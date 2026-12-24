@@ -479,6 +479,35 @@ def picture(m, x, y, z, w=1.2, h=0.9, axis='x', mat="t_canvas", frame="g_gold", 
         m.box(mat, (x + sgn * 0.055, y, z), (0.01, w, h))
 
 
+def painting(m, x, y, z, w, h, axis='x', sgn=1, seed=0, frame="g_gold"):
+    """A framed painting with something on it (B760 realism): a landscape (sky, hills, sun), an abstract of
+    colored blocks, or a portrait (a dark ground with a head and shoulders), chosen by seed."""
+    import random as _r
+    rr = _r.Random(seed)
+    def put(mat, u, v, pw, ph, lay):                                  # u, v: offsets from the centre on the canvas
+        o = 0.056 + 0.004 * lay
+        if axis == 'x':
+            m.box(mat, (x + u, y + sgn * o, z + v), (pw, 0.004, ph))
+        else:
+            m.box(mat, (x + sgn * o, y + u, z + v), (0.004, pw, ph))
+    picture(m, x, y, z, w, h, axis=axis, mat="t_canvas", frame=frame, sgn=sgn)
+    kind = seed % 3
+    if kind == 0:
+        put(rr.choice(("t_blue", "t_wall_blue", "g_orange")), 0, h * 0.2, w, h * 0.6, 1)
+        put(rr.choice(("t_green", "t_wall_sage", "g_leaf")), 0, -h * 0.3, w, h * 0.4, 1)
+        put("t_green", -w * 0.2, -h * 0.12, w * 0.5, h * 0.14, 2)
+        put("g_gold", w * 0.25, h * 0.3, h * 0.16, h * 0.16, 2)
+    elif kind == 1:
+        cols = ("t_red", "t_blue", "g_gold", "g_black", "t_white", "g_orange", "t_green")
+        for q in range(rr.randint(3, 5)):
+            pw, ph = rr.uniform(0.2, 0.6) * w, rr.uniform(0.2, 0.6) * h
+            put(rr.choice(cols), rr.uniform(-0.5, 0.5) * (w - pw), rr.uniform(-0.5, 0.5) * (h - ph), pw, ph, 1 + q)
+    else:
+        put(rr.choice(("g_black", "t_wood", "t_wall_blue")), 0, 0, w, h, 1)
+        put(rr.choice(("t_red", "t_blue", "g_black")), 0, -h * 0.3, w * 0.6, h * 0.4, 2)
+        put("t_plaster_rose", 0, h * 0.12, w * 0.22, h * 0.3, 2)
+
+
 def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray", floor="t_floor_check", seed=0,
                 left="mail", right="cafe", lift_n=4, frame="g_gold", cy=0.0):
     """The ground floor of an office or hotel tower as a lobby you walk into (B760): a lift core with brass doors,
@@ -2868,13 +2897,16 @@ def lm_gallery_in(m):
         for s in (-1, 1):
             for q in (-1.5, 1.5):
                 w_, h_ = rr.uniform(1.0, 1.8), rr.uniform(0.8, 1.4)
-                m.box("g_black", (wx + q, wy + s * 0.17, 1.8), (w_ + 0.08, 0.03, h_ + 0.08))
-                m.box(rr.choice(cols), (wx + q, wy + s * 0.19, 1.8), (w_, 0.01, h_))
+                painting(m, wx + q, wy + s * 0.12, 1.8, w_, h_, axis='x', sgn=s, seed=k * 4 + int(q) + s + 7, frame="g_black")
+                m.box("t_white", (wx + q + w_ / 2 + 0.25, wy + s * 0.17, 1.4), (0.2, 0.01, 0.14))
     for k in range(5):
-        picture(m, -15.0 + k * 7.5, y1, 2.0, 2.6, 1.8, axis='x', mat=cols[k], frame="g_black", sgn=-1)
+        painting(m, -15.0 + k * 7.5, y1, 2.0, 2.6, 1.8, axis='x', sgn=-1, seed=30 + k)
     for sx in (-1, 1):
         for k in range(3):
-            picture(m, sx * x1, -3.0 + k * 6.0, 2.0, 2.4, 1.6, axis='y', mat=cols[(k + 3) % 8], frame="g_black", sgn=-sx)
+            painting(m, sx * x1, -3.0 + k * 6.0, 2.0, 2.4, 1.6, axis='y', sgn=-sx, seed=40 + k + (sx > 0) * 3)
+        for k in range(4):                                              # track lights along the walls
+            m.box("t_iron", (sx * (x1 - 1.2), 4.0, 7.4), (0.08, 22.0, 0.08))
+            m.cyl("g_black", (sx * (x1 - 1.2), -6.0 + k * 6.0, 7.1), 0.09, 0.3, sides=8)
     for k, (x, y) in enumerate(((0.0, 2.0), (0.0, 8.0), (-12.0, -4.0), (12.0, -4.0))):
         m.box("t_white", (x, y, 0.5), (1.0, 1.0, 1.0))
         if k % 2:
@@ -2883,6 +2915,13 @@ def lm_gallery_in(m):
             m.beam("g_black", (x - 0.3, y, 1.0), (x + 0.3, y, 2.4), 0.12)
             m.beam("t_red", (x + 0.3, y, 2.4), (x - 0.2, y + 0.3, 2.9), 0.1)
     benches(m, -1.1, 5.0, 0.0, 1, gap=1.0)
+    for x in (-15.0, -7.5, 0.0, 7.5, 15.0):                            # a rope barrier before the back wall
+        m.cyl("g_gold", (x, y1 - 1.2, 0.0), 0.05, 0.95, sides=8)
+    for x in (-11.25, -3.75, 3.75, 11.25):
+        m.beam("t_red", (x - 3.7, y1 - 1.2, 0.9), (x + 3.7, y1 - 1.2, 0.9), 0.04)
+    m.box("t_iron", (0, y1 - 0.5, 7.4), (32.0, 0.08, 0.08))
+    for k in range(5):
+        m.cyl("g_black", (-15.0 + k * 7.5, y1 - 0.5, 7.1), 0.09, 0.3, sides=8)
     desk(m, -12.0, -6.0, 0.0, w=2.6, d=0.7, h=1.05, mat="t_white", top="t_wood", screens=1)
     return 36, 30, 19.0
 
@@ -3086,6 +3125,18 @@ def lm_busdepot_in(m):
         for x in (-12, 0, 12):
             m.box("t_white", (x, y - 4.4, 0.02), (0.15, 6, 0.01))
         benches(m, -14.0, y, 0.24, 3, gap=14.0)
+        if k != 2:                                                        # a bus waiting at the bay
+            bx_ = (-9.0, 6.0, 0.0, 11.0)[k]
+            by_ = y - 3.4
+            m.box(("t_blue", "t_red", "t_green", "t_white")[k], (bx_, by_, 1.75), (12.0, 2.5, 2.7))
+            m.box("t_white", (bx_, by_, 3.15), (12.0, 2.5, 0.1))
+            m.box("t_glass", (bx_, by_, 2.15), (11.2, 2.52, 0.9))
+            m.box("t_glass", (bx_ - 6.01, by_, 2.0), (0.04, 2.2, 1.4))
+            m.box("g_black", (bx_ - 6.03, by_, 3.0), (0.04, 1.8, 0.3))
+            for wx in (-4.0, 4.0):
+                for s_ in (-1, 1):
+                    m.cyl("g_black", (bx_ + wx, by_ + s_ * 1.15, 0.5), 0.5, 0.3, sides=12, rot=RXq(90))
+            m.box("t_iron", (bx_, by_, 0.42), (11.6, 2.3, 0.3))
     # the waiting hall: ticket counter, benches, a departures board, vending machines and restroom doors
     m.box("t_wood", (8.0, y1 - 1.0, 0.55), (6.0, 0.8, 1.1))
     for k in range(3):
