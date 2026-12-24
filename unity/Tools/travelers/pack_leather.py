@@ -24,7 +24,7 @@ def noise(scale, octaves=4):
 
 grain = noise(6, 3)                    # fine pebbled grain
 mottle = noise(96, 3)                  # broad worn patches
-v = 0.86 + 0.10 * (grain - 0.5) + 0.16 * (mottle - 0.5)
+v = 0.72 + 0.22 * (grain - 0.5) + 0.36 * (mottle - 0.5)
 # scuffs: short light streaks
 img = Image.fromarray(np.clip(v * 255, 0, 255).astype(np.uint8))
 sc = Image.new("L", (N, N), 0)
@@ -40,14 +40,14 @@ a = np.asarray(img, np.float32) + np.asarray(sc, np.float32)
 # stitches: dashed light thread with a dark needle-hole groove beside it
 def hline(yf):
     y = int(yf * N)
-    a[y + 2:y + 4, :] *= 0.93
+    a[y + 2:y + 4, :] *= 0.8
     for x in range(0, N, 8):
-        a[y - 1:y + 2, x:x + 5] = 250
+        a[y - 1:y + 2, x:x + 5] = 255
 def vline(xf):
     x = int(xf * N)
-    a[:, x + 2:x + 4] *= 0.93
+    a[:, x + 2:x + 4] *= 0.8
     for y in range(0, N, 8):
-        a[y:y + 5, x - 1:x + 2] = 250
+        a[y:y + 5, x - 1:x + 2] = 255
 for c in (0.125, 0.375, 0.625, 0.875):
     vline(c - 0.022); vline(c + 0.022)
 for c in (0.25, 0.75):
