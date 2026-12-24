@@ -197,13 +197,41 @@ namespace Ranch
                 spine.rotation = Quaternion.AngleAxis(lean + bounce, transform.right) * spine.rotation;
             if (pelvis != null)
                 pelvis.rotation = Quaternion.AngleAxis(-bounce * 0.5f, transform.right) * pelvis.rotation;
+            LookAhead(dt);
             Hands();
+        }
+
+        // ------------------------------------------------------------------ looking where she rides
+        // A rider looks where she is going (B659): into a turn the head turns first and furthest, the shoulders a
+        // little after it. Before, she stared straight between the horse's ears through every turn.
+        Transform riderHead, riderNeck, riderChest;
+        float lookTurn;
+        bool lookFound;
+
+        void LookAhead(float dt)
+        {
+            if (!lookFound)
+            {
+                lookFound = true;
+                riderHead = Bone(HumanBodyBones.Head, "head");
+                riderNeck = Bone(HumanBodyBones.Neck, "neck_01");
+                riderChest = Bone(HumanBodyBones.Chest, "spine_03");
+            }
+            float want = horse.Speed > 0.2f || horse.Pivoting ? horse.Steering : 0f;
+            lookTurn = Mathf.Lerp(lookTurn, want, 1f - Mathf.Exp(-4f * dt));
+            if (Mathf.Abs(lookTurn) < 0.01f) return;
+            Vector3 up = horse.transform.up;
+            if (riderChest != null && riderChest != spine) riderChest.Rotate(up, lookTurn * 7f, Space.World);
+            if (riderNeck != null) riderNeck.Rotate(up, lookTurn * 10f, Space.World);
+            if (riderHead != null) riderHead.Rotate(up, lookTurn * 16f, Space.World);
         }
 
         // ------------------------------------------------------------------ hands on the reins
         // A rider carries the hands just above and in front of the withers, a hand's width apart, elbows bent at
         // the sides; the sit pose left them hanging on the thighs. Each arm reaches there, shoulder to elbow to wrist.
         const float HandsAhead = 0.24f, HandsUp = 0.0f, HandsApart = 0.075f;
+        Vector3 bitRest;
+        bool bitSeen;
 
         void Hands()
         {
@@ -213,6 +241,18 @@ namespace Ranch
             // Faster gaits: the hands come a little forward and lower with the rider's forward seat.
             float pace = Mathf.InverseLerp(horse.gaitSpeeds[1], horse.gaitSpeeds[horse.gaitSpeeds.Length - 1], horse.Speed);
             mid += h.forward * (0.05f * pace) - h.up * (0.04f * pace);
+            // Following hands (B657): the head nods with every stride (over 20 cm at a canter), and a rider's
+            // hands go with it, elbows opening and closing, so the reins neither snatch nor flap. The hands take
+            // half of the bit's swing forward and back and a quarter of its rise and fall, about where it rests.
+            if (bitBoneL != null && bitBoneR != null)
+            {
+                Vector3 bit = h.InverseTransformPoint((bitBoneL.TransformPoint(bitLocalL) + bitBoneR.TransformPoint(bitLocalR)) * 0.5f);
+                float dt = Time.deltaTime;
+                if (!bitSeen || (bit - bitRest).sqrMagnitude > 0.6f * 0.6f) { bitRest = bit; bitSeen = true; }
+                else if (dt > 0f) bitRest = Vector3.Lerp(bitRest, bit, 1f - Mathf.Exp(-1.1f * dt));
+                Vector3 swing = bit - bitRest;
+                mid += h.forward * Mathf.Clamp(swing.z * 0.5f, -0.05f, 0.08f) + h.up * Mathf.Clamp(swing.y * 0.25f, -0.03f, 0.03f);
+            }
             Reach(armL, foreL, handL, mid - h.right * HandsApart, -h.right);
             Reach(armR, foreR, handR, mid + h.right * HandsApart, h.right);
             Grip(foreL, handL, middleL, thumbL, fingersL, h.right);
