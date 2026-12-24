@@ -202,7 +202,8 @@ namespace Backlog
                 var s = new Sire { breed = b.name, name = names[rng.Next(names.Length)], speed = sp, jumping = jp, coat = coats > 0 ? rng.Next(coats) : 0,
                     turn = 0.45f + 0.35f * (float)rng.NextDouble(), obedience = 0.45f + 0.35f * (float)rng.NextDouble(), calm = 0.45f + 0.35f * (float)rng.NextDouble() };
                 float best = Mathf.Max(sp, jp);
-                s.fee = Mathf.RoundToInt((150f + b.price * 0.08f + 500f * (best - 0.5f)) / 25f) * 25;
+                // Breed prices were cut on Dec 24 (B1131: new = 100 + old / 5); 110 + 0.4 x the new price keeps the stud fees as they were.
+                s.fee = Mathf.RoundToInt((110f + b.price * 0.4f + 500f * (best - 0.5f)) / 25f) * 25;
                 s.level = best >= 0.78f ? 8 : best >= 0.68f ? 5 : 2;
                 studs.Add(s);
             }

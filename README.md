@@ -641,7 +641,8 @@ Use those only for testing a branch.
   Stroke one about ten times and it trusts you; a treat or hay gets you there sooner.
   Then ride it home and it stays.
 - **Buying horses:** Rosa's Horse Sales in town is a white shed-row sale barn with a green roof; her horses stand in its five stalls and in a show pen behind the shop, each with a card (breed, coat, kind, price), and her shop screen shows a portrait of each one.
-  Her stock changes every three game days: a quiet beginner horse for 275 coins, one horse of each common breed and only now and then a rare one, and she shows only the horses your level may buy.
+  Her stock changes every three game days: a quiet beginner horse for 200 coins, one horse of each common breed and only now and then a rare one, and she shows only the horses your level may buy.
+  Horses are affordable: almost every breed costs under 1,000 coins, from about 220 for a Mustang and 400 for a Quarter Horse to about 660 for a Thoroughbred, and only the Hanoverian, Dutch Warmblood and Lipizzaner cost a little more (about 1,000 to 1,150).
   The farther a seller is from town, the more of its horses are rare: the City Horse Market sells sixteen horses at a time, almost all rare breeds, and they stand in its barns' stalls, its paddocks, its sale ring, its arena and its round pen, each with a card (breed, coat, price, stats) when you walk up;
   you buy them at the market office inside the gate.
   Now and then a homestead where you can stay the night has one or two horses for sale.
