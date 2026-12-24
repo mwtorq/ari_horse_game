@@ -1,0 +1,2 @@
+## backlog: Open
+| B754 | Seasons thread via coordinator: a black seam and a gray hill north of the ranch's land, in every season | built (world map thread): the seam was an 11 m cliff in the ranch's own land on the line x = 0 (its noise lattice did not wrap); Tools/blender/make_data.py now wraps it past the yard and ramps the old seams, the yard is unchanged and the world is stitched to it again. Gray hill: still open, the hill's ground layer does not take the winter texture | Coordinator → world thread | 2026-12-24 | Diagnostic stills world-seam-* | B753 |
