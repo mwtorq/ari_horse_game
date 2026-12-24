@@ -1429,9 +1429,14 @@ for a_ in range(-7, 8):
 print("orchard trees", _on)
 # Shade trees on the east ridge (B1020): an old oak by the churchyard gate, two at the winery, a few along the vines.
 for tx_, tz_, pk_, ts_ in ((P["chapel"][0] - 6, P["chapel"][1] + 34, "TreeA", 1.45), (P["chapel"][0] + 24, P["chapel"][1] + 30, "TreeC", 1.1),
-                           (P["winery"][0] - 14, P["winery"][1] + 18, "TreeB", 1.2), (P["winery"][0] - 12, P["winery"][1] - 16, "TreeA", 1.05),
+                           (P["winery"][0] - 14, P["winery"][1] + 18, "TreeB", 1.2), (P["winery"][0] - 6, P["winery"][1] - 28, "TreeA", 1.05),
                            (P["vineyard"][0] - 30, P["vineyard"][1] + 58, "TreeC", 1.0), (P["vineyard"][0] + 30, P["vineyard"][1] - 60, "TreeB", 0.95)):
     trees.append((tx_, tz_, PI[pk_], ts_, yt.uniform(0, 360)))
+# Cottonwood Spring and the Red Bluffs stand in open range (B1017, B1016): clear the forest round the spring
+# (its own cottonwoods are added just below) and off the bluffs and their foot, so both read from the trail.
+trees = [t_ for t_ in trees if math.hypot(t_[0] - P["cottonwood"][0], t_[1] - P["cottonwood"][1]) > 80
+         and math.hypot(t_[0] - P["bluffs"][0], t_[1] - P["bluffs"][1]) > 150
+         and bluff[int((t_[1] + HALF) / D), int((t_[0] + HALF) / D)] < 0.05]
 _rcw = np.random.default_rng(1017)                    # Cottonwood Spring (B1017): big shade trees round the pond
 for k_ in range(7):
     th_ = 2 * math.pi * k_ / 7 + float(_rcw.uniform(-0.3, 0.3))
@@ -2263,6 +2268,15 @@ for sx_ in (city_block_xz(-6, 0)[0] + 37.0, city_block_xz(-5, 0)[0] + 37.0):
     put("CanalStreetBridge", sx_, CANAL_Z, col=2, y=c_y + 0.02)
 for bx_, dz_, yaw_ in ((city_block_xz(-6, 0)[0] + 14.0, -9.6, 84.0), (city_block_xz(-4, 0)[0] - 11.0, 9.4, 265.0), (city_block_xz(-4, 0)[0] + 2.0, 9.6, 272.0)):
     put("Rowboat", bx_, CANAL_Z + dz_, r=yaw_, col=1, y=c_y - 0.86)
+# Lamps along both quays of the end blocks, with planters between them (B1061 second pass).
+for ci_ in (-6, -4):
+    bx_ = city_block_xz(ci_, 0)[0]
+    for k_ in range(4):
+        x_ = bx_ - 22.5 + 15.0 * k_
+        for sz_ in (-1, 1):
+            put("StreetLamp", x_, CANAL_Z + sz_ * 14.4, r=0.0 if sz_ < 0 else 180.0, col=1, y=c_y + 0.26)
+            if k_ < 3:
+                put("Planter", x_ + 7.5, CANAL_Z + sz_ * 14.2, col=1, y=c_y + 0.26)
 CANAL_RIBBON = {"flat": [float(round(v_, 2)) for x_ in np.linspace(CANAL_X[0] + 0.6, CANAL_X[1] - 0.6, 12) for v_ in (x_, c_y - 0.98, CANAL_Z, 11.4)]}
 # Two of the shop thread's walk-in buildings stand in for a filler building (PR 485): the downtown office tower and
 # the Old Town tavern take the place of the tower and the low house the city grid puts on those lots.
@@ -2272,6 +2286,7 @@ for q_ in props:
         if q_["m"] == old_ and abs(q_["x"] - qx_) < 0.5 and abs(q_["z"] - qz_) < 0.5:
             q_["m"] = new_
             q_["y"] = round(q_["y"] + 0.06, 3)                # its floor sits on the paving top
+            q_["col"] = 2                                     # its own mesh collider, so the doors are open (the filler's box filled it)
 # City landmarks (B674): found on the map like every other place (WorldMap shows a place once it has been seen).
 Cp = (P["city"][0] + 3.5 * CITY_CELL, P["city"][1] + 3.5 * CITY_CELL)           # Central Park
 put("Fountain", Cp[0], Cp[1], col=2, y=c_y + 0.05)
@@ -2832,6 +2847,27 @@ for k_ in range(22):
     if road_d[int((z_ + HALF) / D), int((x_ + HALF) / D)] < 10:
         continue
     put("Hoodoo", x_, z_, r=float(rng_w.uniform(0, 360)), s=float(rng_w.uniform(0.5, 1.3)), col=2, dy=-0.3)
+# Layered sandstone faces set into both slopes of the escarpment where it stands (B1016), so its sides read as
+# bedded rock, not a smooth red bank.
+_bxs, _bzs = [p_[0] for p_ in BLUFF_LINE], [p_[1] for p_ in BLUFF_LINE]
+_bln = 0
+for x_ in np.arange(BLUFF_LINE[0][0] + 20, BLUFF_LINE[-1][0] - 20, 17.0):
+    for sd_ in (1, -1):
+        xx_ = float(x_ + rng_w.uniform(-5, 5))
+        zl_ = float(np.interp(xx_, _bxs, _bzs))
+        if bluff[int((zl_ + HALF) / D), int((xx_ + HALF) / D)] < 0.7:
+            continue
+        yaw_ = math.degrees(math.atan2(np.interp(xx_ + 5, _bxs, _bzs) - np.interp(xx_ - 5, _bxs, _bzs), 10.0))
+        for d_, s_ in ((22.5, 1.25), (17.0, 1.0)):
+            sc_, dd_ = s_ * float(rng_w.uniform(0.85, 1.15)), d_ + float(rng_w.uniform(-1.5, 1.5))
+            bx_ = xx_ + float(rng_w.uniform(-3, 3))                               # its foot sits on the lower side
+            y_ = ground(bx_, zl_ + sd_ * (dd_ + 3.4 * sc_)) - 0.6
+            sy_ = min(0.8 * sc_, (ground(bx_, zl_) - 2.5 - y_) / 9.0)             # its top stays under the crest,
+            if sy_ < 0.3:                                                         # so it reads as a band of rock
+                continue                                                          # in the bank, not stacked on top
+            put("BluffLedge", bx_, zl_ + sd_ * dd_, r=-yaw_ + float(rng_w.uniform(-8, 8)), s=[sc_, sy_, sc_], col=2, y=y_)
+            _bln += 1
+print("bluff ledges", _bln)
 _bt = ROADS[WR0 + 4]["pts"][-1]
 put("Cairn", _bt[0] - 6, _bt[1] - 6, s=1.3, col=1)
 put("Bench", _bt[0] + 5, _bt[1] + 2, r=180, col=1)

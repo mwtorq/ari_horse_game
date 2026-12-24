@@ -151,8 +151,20 @@ def sale_hall(m):
     # brick walls with a stone plinth, wide doors at the front (the gate end), the drive side and the back (paddocks)
     wall_x(m, "t_brick", y0 + T / 2, x0, x1, 0.0, E, T, [(cx, 5.0, 4.6), (cx - 11.0, 1.6, 2.6), (cx + 11.0, 1.6, 2.6)])
     wall_x(m, "t_brick", y1 - T / 2, x0, x1, 0.0, E, T, [(cx, 4.0, 4.0)])
-    wall_y(m, "t_brick", x0 + T / 2, y0 + T, y1 - T, 0.0, E, T)
-    wall_y(m, "t_brick", x1 - T / 2, y0 + T, y1 - T, 0.0, E, T, [(y0 + 9.0, 3.4, 3.6), (cy + 10.0, 3.4, 3.6)])
+    # long walls in two bands: the lower one with the side doors, the upper one a row of clerestory windows, open to
+    # the sky as in a real sale barn, so daylight falls across the stands and the ring (URP lights each room piece with
+    # only a few lamps, so lamps alone left the hall dim)
+    WZ, WH = 4.7, 1.7
+    wins = [(y0 + 4.0 + k * (D - 8.0) / 6, 2.6, WH) for k in range(7)]
+    wall_y(m, "t_brick", x0 + T / 2, y0 + T, y1 - T, 0.0, WZ, T)
+    wall_y(m, "t_brick", x1 - T / 2, y0 + T, y1 - T, 0.0, WZ, T, [(y0 + 9.0, 3.4, 3.6), (cy + 10.0, 3.4, 3.6)])
+    for xw in (x0 + T / 2, x1 - T / 2):
+        wall_y(m, "t_brick", xw, y0 + T, y1 - T, WZ, E, T, wins)
+        for wy, ww, _ in wins:
+            m.box("t_stone", (xw, wy, WZ + 0.05), (T + 0.16, ww + 0.2, 0.1))                 # sill
+            m.box("t_wood", (xw, wy, WZ + WH - 0.04), (T + 0.04, ww, 0.08))                # head
+            for k in (-1, 0, 1):                                                           # frame and mullions
+                m.box("t_wood", (xw, wy + k * (ww / 2 - 0.04), WZ + WH / 2), (T + 0.04, 0.08, WH))
     for (ax, ay, sx, sy) in ((cx, y0 - 0.02, W + 0.1, 0.04), (cx, y1 + 0.02, W + 0.1, 0.04)):
         m.box("t_stone", (ax, ay, 0.45), (sx, 0.3, 0.9))                 # plinth
     for xx in (x0 - 0.02, x1 + 0.02):
@@ -284,10 +296,9 @@ def sale_hall(m):
         m.box("t_wood", (cx + sx * 2.4, y1 - 2.2, 0.75), (0.1, 3.6, 1.5))
     for k in range(6):
         pendant(m, cx + (-6.0 if k % 2 else 6.0), y0 + 8.0 + (k // 2) * 12.0, E, drop=1.8, shade="t_iron")
-    # every pendant is a lamp, so each piece of the hall (the model is cut into rooms for URP's per-object light limit)
-    # has its own lights over the stands and the ring
-    LAMPS["LM_HorseMarket"] = [(cx, rcy, 6.2), (cx, y0 + 5.0, 4.5)] + [
-        (cx + (-6.0 if k % 2 else 6.0), y0 + 8.0 + (k // 2) * 12.0, E - 2.0) for k in range(6)]
+    # four lamps in all: the model is cut into rooms for URP's per-object light limit (4 lights), and with more lamps the
+    # room pieces picked different ones, which drew a hard bright edge across the ceiling and the floor
+    LAMPS["LM_HorseMarket"] = [(cx, rcy, 6.2), (cx, y0 + 5.0, 4.5), (cx - 6.0, y0 + 14.0, E - 1.6), (cx + 6.0, y1 - 10.0, E - 1.6)]
 
 
 # ------------------------------------------------------------------ the stable barns

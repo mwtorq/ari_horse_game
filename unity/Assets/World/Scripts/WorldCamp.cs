@@ -203,15 +203,17 @@ namespace World
             camp = new GameObject("Camp");
             campAt = Here();
             Place(tentPrefab, p + f * 4.5f + right * 1.5f, Quaternion.LookRotation(-f));
-            Place(firePrefab, p + f * 2.2f - right * 1.2f, Quaternion.identity);
+            var fire = Place(firePrefab, p + f * 2.2f - right * 1.2f, Quaternion.identity);
+            if (fire != null) fire.AddComponent<FireFlicker>();         // its warm, wavering light (B1101)
         }
 
-        void Place(GameObject prefab, Vector3 at, Quaternion rot)
+        GameObject Place(GameObject prefab, Vector3 at, Quaternion rot)
         {
-            if (prefab == null) return;
+            if (prefab == null) return null;
             if (Physics.Raycast(at + Vector3.up * 30f, Vector3.down, out RaycastHit hit, 80f, ~0, QueryTriggerInteraction.Ignore)) at.y = hit.point.y;
             var go = Instantiate(prefab, at, rot, camp.transform);
             foreach (var c in go.GetComponentsInChildren<Collider>()) Destroy(c);
+            return go;
         }
     }
 }

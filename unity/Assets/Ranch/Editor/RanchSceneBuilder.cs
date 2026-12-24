@@ -272,7 +272,11 @@ namespace Ranch.EditorTools
             // looked flat. Devices with 3 GB or less keep two (RanchBootstrap).
             SetInt(so, "m_AdditionalLightsRenderingMode", 1);
             SetInt(so, "m_AdditionalLightsPerObjectLimit", 4);
-            SetBool(so, "m_AdditionalLightShadowsSupported", false);
+            // Lamp shadows only for the one soft-shadow lamp of each city hall (landmarks.json "shadowLamp", B1038), in
+            // a 1024 atlas (about 2 MB, agreed with the memory thread, B809); 3 GB devices switch them off at start
+            // (RanchBootstrap.FitTiny). Every other lamp keeps LightShadows.None.
+            SetBool(so, "m_AdditionalLightShadowsSupported", true);
+            SetInt(so, "m_AdditionalLightsShadowmapResolution", 1024);
             so.ApplyModifiedPropertiesWithoutUndo();
 
             GraphicsSettings.defaultRenderPipeline = urp;
@@ -1366,6 +1370,47 @@ namespace Ranch.EditorTools
                     stop.duration = 0.3f;
                     stop.AddCondition(AnimatorConditionMode.If, 0f, flag);
                 }
+            }
+
+            // Hard halt (B1000): pulled up from a canter or faster, the horse plays the model's own RunStop clip once,
+            // hind legs planted under it, and RanchHorse stops the body in the first half of it.
+            var runStop = HorseClip(h.model, "RunStop");
+            if (runStop != null)
+            {
+                ctrl.AddParameter("Halting", AnimatorControllerParameterType.Bool);
+                // The clip alone is a reining slide: the forehand comes up about 25 degrees, which reads as a rear
+                // under a rider whose seat keeps level (check 51599855930). Blended 55% with the calm stand, the hind
+                // legs still come under and the front lifts, as in a hard stop on an ordinary saddle horse. The stand
+                // is time-scaled to the clip's length so the blend keeps the clip's own two seconds.
+                ctrl.AddParameter(new AnimatorControllerParameter { name = "HaltDepth", type = AnimatorControllerParameterType.Float, defaultFloat = 0.55f });
+                var halt = sm.AddState("RunStop");
+                var stand = kids[0].motion as AnimationClip;
+                if (stand != null)
+                {
+                    var softened = new BlendTree { name = "HardHalt", blendType = BlendTreeType.Simple1D, blendParameter = "HaltDepth", useAutomaticThresholds = false };
+                    AssetDatabase.AddObjectToAsset(softened, ctrl);
+                    softened.AddChild(stand, 0f);
+                    softened.AddChild(runStop, 1f);
+                    var both = softened.children;
+                    both[0].timeScale = Mathf.Max(0.1f, stand.length / Mathf.Max(0.1f, runStop.length));
+                    softened.children = both;
+                    halt.motion = softened;
+                }
+                else halt.motion = runStop;
+                var into = move.AddTransition(halt);
+                into.hasExitTime = false;
+                into.duration = 0.2f;
+                into.AddCondition(AnimatorConditionMode.If, 0f, "Halting");
+                into.AddCondition(AnimatorConditionMode.Greater, 1f, "Speed");
+                var done = halt.AddTransition(move);
+                done.hasExitTime = true;
+                done.exitTime = 0.9f;
+                done.duration = 0.3f;
+                // Asked to go on again (or anything else that ends the halt), it leaves the clip at once.
+                var off = halt.AddTransition(move);
+                off.hasExitTime = false;
+                off.duration = 0.3f;
+                off.AddCondition(AnimatorConditionMode.IfNot, 0f, "Halting");
             }
 
             // Rein back: diagonal pairs stepping backward, slow and short (RanchSceneBuilder.ReinBack.cs).

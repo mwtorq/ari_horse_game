@@ -154,7 +154,8 @@ namespace World.EditorTools
             { "t_turf", new Spec(RanchTex + "terrain_dry_diff.jpg", null, C(0.92f, 0.76f, 0.44f), 0.03f) },
             { "g_leaf", new Spec(null, null, C(0.20f, 0.40f, 0.15f), 0.12f) },
             { "g_ember", new Spec(null, null, C(1.0f, 0.42f, 0.08f), 0.2f, 0f, 2.2f) },
-            { "g_flame", new Spec(null, null, C(1.0f, 0.62f, 0.18f), 0.1f, 0f, 3.2f) },   // the campfire's flames (B1101)
+            { "t_canalwater", new Spec(Tex + "canal_water_diff.png", Tex + "canal_water_nor.png", C(0.13f, 0.21f, 0.19f), 0.94f) },   // the city canal: dark, still, rippled (B1061)
+            { "g_flame", new Spec(null, null, C(1.0f, 0.46f, 0.12f), 0.1f, 0f, 2.4f) },   // the campfire's flames (B1101)
             { "t_vineleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(0.9f, 0.95f, 0.82f), 0.12f) },          // Ridge Vineyard leaf cards (cut out, two-sided)
             { "t_vinecore", new Spec(null, null, C(0.11f, 0.22f, 0.08f), 0.08f) },                  // the dark hedge inside them
             { "t_grape", new Spec(null, null, C(0.15f, 0.06f, 0.17f), 0.45f) },                   // Ridge Vineyard bunches (B1021)
@@ -196,7 +197,8 @@ namespace World.EditorTools
         // Lamps inside walk-in landmarks (interiors thread): landmarks.json "lampsFlat" = x, y, z, intensity, range per lamp,
         // in the model's Unity local coordinates.
         static readonly Dictionary<string, float[]> ModelLamps = new Dictionary<string, float[]>();
-        [Serializable] class LmSet { public string m; public float[] lampsFlat; }
+        static readonly HashSet<string> ShadowLampModels = new HashSet<string>();    // halls whose first lamp casts shadows (B1038)
+        [Serializable] class LmSet { public string m; public float[] lampsFlat; public bool shadowLamp; }
         [Serializable] class LmFile { public LmSet[] landmarks; }
 
         // Rivers (B677): a ribbon of the sea's own water material laid on the river's surface (x, y, z, half width
@@ -295,10 +297,14 @@ namespace World.EditorTools
                 { ShopDepth[room.m] = room.d; ShopWidth[room.m] = room.w; }
 
             ModelLamps.Clear();
+            ShadowLampModels.Clear();
             string lmJson = Path.GetFullPath(Data + "/landmarks.json");
             if (File.Exists(lmJson))
                 foreach (var lm in JsonUtility.FromJson<LmFile>(File.ReadAllText(lmJson)).landmarks ?? new LmSet[0])
+                {
                     if (lm.lampsFlat != null && lm.lampsFlat.Length >= 5) ModelLamps[lm.m] = lm.lampsFlat;
+                    if (lm.shadowLamp) ShadowLampModels.Add(lm.m);
+                }
 
             var parent = new GameObject("Places").transform;
             parent.SetParent(holder, false);
@@ -507,7 +513,11 @@ namespace World.EditorTools
                 Mats[key] = null;
                 return null;
             }
-            var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Town_" + key };
+            // B1095: lamp bulbs and ceiling panels draw unlit at their own color. Their URP Lit emission never showed
+            // in any Unity still (shop and landmark threads, Dec 23-24): the bulbs read as pale paint. Unlit is lit-looking
+            // at any light level; the _EMISSION keyword stays on so the style switch leaves them on this shader.
+            bool glow = key == "lamp_bulb" || key == "lamp_panel";
+            var m = new Material(Shader.Find(glow ? "Universal Render Pipeline/Unlit" : "Universal Render Pipeline/Lit")) { name = "Town_" + key };
             m.SetColor("_BaseColor", s.tint);
             var t = string.IsNullOrEmpty(s.tex) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(s.tex);
             if (t != null) m.SetTexture("_BaseMap", t);
@@ -606,6 +616,7 @@ namespace World.EditorTools
                         for (int i = 0; i < shared.Length; i++)
                         {
                             string key = shared[i] ? shared[i].name.Split(' ')[0] : "";
+                            if (key == "t_water" && (model == "LmCanal" || model.StartsWith("Canal"))) key = "t_canalwater";   // canal water, not fountain water
                             shared[i] = Mat(key) ?? shared[i];
                         }
                         r.sharedMaterials = shared;
@@ -631,6 +642,7 @@ namespace World.EditorTools
                             vlg.SetLODs(new[] { new LOD(0.02f, new Renderer[] { vr }) });
                             vlg.RecalculateBounds();
                         }
+                    if (model == "Campfire") AddFlames(inst);
                     if (model == "Windmill")
                     {
                         var sails = inst.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Sails");
@@ -855,6 +867,106 @@ namespace World.EditorTools
             Debug.Log($"[World] cave {cave.parent.name}: {n} lights, {gems} gem veins" + (spotType == null ? " (no Economy.GatherSpot)" : ""));
         }
 
+        /// <summary>The campfire's flames (B1101 follow-up): five small soft tongues of two crossed see-through cards
+        /// each, yellow-white at the root, orange toward the tip and fading out, 18-30 cm tall, over the ember bed.
+        /// World.CampfireFlames makes them waver at run time.</summary>
+        static void AddFlames(GameObject inst)
+        {
+            var mat = FlameMaterial();
+            var mesh = FlameMesh();
+            var root = new GameObject("Flames");
+            root.transform.SetParent(inst.transform, false);
+            root.transform.localPosition = new Vector3(0f, 0.08f, 0f);
+            var rnd = new System.Random(1101);
+            for (int k = 0; k < 5; k++)
+            {
+                float a = 2f * Mathf.PI * k / 5f + (float)(rnd.NextDouble() * 0.6 - 0.3);
+                float rr = k == 0 ? 0f : 0.04f + (float)rnd.NextDouble() * 0.06f;
+                float h = k == 0 ? 0.3f : 0.18f + (float)rnd.NextDouble() * 0.08f;
+                float w = h * (0.42f + (float)rnd.NextDouble() * 0.1f);
+                var go = new GameObject("Tongue" + k);
+                go.transform.SetParent(root.transform, false);
+                go.transform.localPosition = new Vector3(Mathf.Cos(a) * rr, 0f, Mathf.Sin(a) * rr);
+                go.transform.localRotation = Quaternion.Euler(0f, (float)rnd.NextDouble() * 90f, 0f);
+                go.transform.localScale = new Vector3(w, h, w);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var r = go.AddComponent<MeshRenderer>();
+                r.sharedMaterial = mat;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                r.receiveShadows = false;
+            }
+            root.AddComponent<CampfireFlames>();
+        }
+
+        static Material flameMat;
+        static Mesh flameMesh;
+
+        static Material FlameMaterial()
+        {
+            if (flameMat != null) return flameMat;
+            const int W = 64, H = 128;
+            var tex = new Texture2D(W, H, TextureFormat.RGBA32, true) { name = "CampFlame", wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[W * H];
+            var root = new Color(1f, 0.93f, 0.62f);
+            var mid = new Color(1f, 0.62f, 0.16f);
+            var tip = new Color(0.93f, 0.32f, 0.06f);
+            for (int y = 0; y < H; y++)
+            {
+                float v = (y + 0.5f) / H;                                       // 0 at the root, 1 at the tip
+                // a teardrop: round at the root, narrowing to a point
+                float half = 0.46f * Mathf.Pow(1f - v, 0.6f) * (0.55f + 0.45f * Mathf.Sin(Mathf.Min(v / 0.3f, 1f) * Mathf.PI * 0.5f));
+                half = Mathf.Max(0.0001f, Mathf.Min(0.48f, half));
+                for (int x = 0; x < W; x++)
+                {
+                    float u = Mathf.Abs((x + 0.5f) / W - 0.5f) / half;              // 0 in the middle, 1 at the edge
+                    float edge = 1f - Mathf.SmoothStep(0.55f, 1f, u);
+                    float a = edge * (1f - Mathf.SmoothStep(0.55f, 1f, v)) * Mathf.SmoothStep(0f, 0.08f, v) * 0.85f;
+                    var c = v < 0.4f ? Color.Lerp(root, mid, v / 0.4f) : Color.Lerp(mid, tip, (v - 0.4f) / 0.6f);
+                    c = Color.Lerp(c, tip, Mathf.Clamp01(u * 0.6f));               // redder at the edges
+                    px[y * W + x] = new Color32((byte)(c.r * 255f), (byte)(c.g * 255f), (byte)(c.b * 255f), (byte)Mathf.RoundToInt(Mathf.Clamp01(a) * 255f));
+                }
+            }
+            tex.SetPixels32(px); tex.Apply();
+            Directory.CreateDirectory($"{Gen}/Materials");
+            AssetDatabase.CreateAsset(tex, $"{Gen}/Materials/CampFlame.asset");
+            var m = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "CampFlame" };
+            m.SetTexture("_BaseMap", tex);
+            m.SetColor("_BaseColor", new Color(1.6f, 1.35f, 1.1f, 1f));          // a little over white, so bloom catches it
+            m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f);
+            m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.One);   // adds light, like flame
+            m.SetFloat("_ZWrite", 0f);
+            m.SetFloat("_Cull", 0f);                                             // both faces of each card
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent + 4;
+            AssetDatabase.CreateAsset(m, $"{Gen}/Materials/CampFlame.mat");
+            return flameMat = m;
+        }
+
+        /// <summary>Two crossed upright cards, 1 wide and 1 tall, standing on their bottom edge.</summary>
+        static Mesh FlameMesh()
+        {
+            if (flameMesh != null) return flameMesh;
+            var v = new List<Vector3>();
+            var uv = new List<Vector2>();
+            var tri = new List<int>();
+            for (int c = 0; c < 2; c++)
+            {
+                var side = c == 0 ? new Vector3(0.5f, 0f, 0f) : new Vector3(0f, 0f, 0.5f);
+                int o = v.Count;
+                v.Add(-side); v.Add(side); v.Add(-side + Vector3.up); v.Add(side + Vector3.up);
+                uv.Add(new Vector2(0, 0)); uv.Add(new Vector2(1, 0)); uv.Add(new Vector2(0, 1)); uv.Add(new Vector2(1, 1));
+                tri.AddRange(new[] { o, o + 2, o + 1, o + 1, o + 2, o + 3 });
+            }
+            var m = new Mesh { name = "CampFlameCards" };
+            m.SetVertices(v); m.SetUVs(0, uv); m.SetTriangles(tri, 0);
+            m.RecalculateNormals(); m.RecalculateBounds();
+            Directory.CreateDirectory($"{Gen}/Materials");
+            AssetDatabase.CreateAsset(m, $"{Gen}/Materials/CampFlameCards.asset");
+            return flameMesh = m;
+        }
+
         /// <summary>A soft round dot (white, alpha falling off from the middle) on an unlit see-through material: the
         /// street lamps' halo and their pool of light on the ground (WorldLamps tints it and sets its strength).</summary>
         static Material LampGlowMaterial()
@@ -899,7 +1011,11 @@ namespace World.EditorTools
                     hall.color = new Color(1f, 0.86f, 0.62f);
                     hall.intensity = hallLamps[i + 3];
                     hall.range = hallLamps[i + 4];
-                    hall.shadows = LightShadows.None;
+                    // The first lamp of a city hall casts soft shadows (B1038), so its columns, desks and counters
+                    // ground the room; URP draws them only on 4 GB+ devices and within the shadow distance.
+                    bool shadowed = i == 0 && ShadowLampModels.Contains(model);
+                    hall.shadows = shadowed ? LightShadows.Soft : LightShadows.None;
+                    if (shadowed) { hall.shadowStrength = 0.75f; hall.shadowNearPlane = 0.3f; }
                     hall.renderMode = LightRenderMode.ForcePixel;
                 }
             if (kind <= 0) return;
