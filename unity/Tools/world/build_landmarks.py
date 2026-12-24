@@ -3955,9 +3955,11 @@ def lm_cathedral_in(m):
             continue
         y = -6 + 7 * k
         for sx in (-1, 1):
-            for r in range(8):
-                for c in range(2):
-                    m.box(SG[(r * 2 + c + k) % 6], (sx * 9.1, y - 0.5 + c * 1.0, 6.5 + r * 1.0), (0.03, 0.94, 0.94))
+            # small panes in lead cames (B760 realism): a dark backing shows between 0.44 m panes on a 0.5 m pitch
+            m.box("g_black", (sx * 9.13, y, 10.0), (0.02, 2.0, 8.0))
+            for r in range(16):
+                for c in range(4):
+                    m.box(SG[(r * 3 + c * 5 + k + (r // 4) * 2) % 6], (sx * 9.1, y - 0.75 + c * 0.5, 6.25 + r * 0.5), (0.03, 0.44, 0.44))
     for k in range(12):
         a = 2 * math.pi * k / 12
         m.box(SG[k % 6], (math.cos(a) * 1.9, -15.1, 16.0 + math.sin(a) * 1.9), (1.1, 0.03, 1.1), rot=(0, -a, 0))
