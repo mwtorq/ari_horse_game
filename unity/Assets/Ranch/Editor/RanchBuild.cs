@@ -297,6 +297,28 @@ namespace Ranch.EditorTools
                         Render(cam, Path.Combine(dir, $"ranch-head-{file}.png"), 1280, 720);
                         Debug.Log($"[Ranch] face still {file}: posed {posed}");
                     }
+                    // Sweat after a hard gallop (B784), beside the dry coat, from the side.
+                    cam.fieldOfView = 38f;
+                    cam.transform.position = t.position + t.right * 4.6f + Vector3.up * 1.5f + t.forward * 0.4f;
+                    cam.transform.LookAt(t.position + Vector3.up * 1.1f);
+                    foreach (var (file, amount) in new[] { ("coat-dry", 0f), ("coat-sweat", 1f) })
+                    {
+                        calm.SampleAnimation(anim.gameObject, 1.4f);
+                        face.SweatForStill(amount);
+                        Render(cam, Path.Combine(dir, $"ranch-head-{file}.png"), 1280, 720);
+                    }
+                    face.RinseSweat();
+                    // Hoof dust at a gallop on dry ground (B785), puffs from four strikes along the lane behind the hooves.
+                    var dust = UnityEngine.Object.FindFirstObjectByType<Ranch.RanchHoofDust>();
+                    if (dust != null)
+                    {
+                        Vector3 g = t.position;
+                        var strikes = new[] { g + t.forward * 0.9f - t.right * 0.15f, g + t.forward * 0.6f + t.right * 0.15f,
+                                              g - t.forward * 0.6f - t.right * 0.15f, g - t.forward * 0.9f + t.right * 0.15f };
+                        Ranch.RanchHoofDust.PoseForStill(dust, strikes, t.forward, cam);
+                        Render(cam, Path.Combine(dir, "ranch-head-hoof-dust.png"), 1280, 720);
+                        foreach (Transform p in dust.transform) p.gameObject.SetActive(false);
+                    }
                     if (added) UnityEngine.Object.DestroyImmediate(face);
                 }
             }
@@ -526,6 +548,19 @@ namespace Ranch.EditorTools
                     cam.transform.position = t.position + t.forward * 4.8f + Vector3.up * 1.8f + t.right * 0.6f;
                     cam.transform.LookAt(t.position + Vector3.up * 1.5f);
                     Render(cam, Path.Combine(dir, $"ranch-rider-{name}-front.png"), 1280, 720);
+                    // The half seat of a flat gallop (B788), from the side.
+                    if (rr != null && !mountShot)
+                    {
+                        try
+                        {
+                            if (ra != null) { ra.Rebind(); ra.SetBool("Riding", true); ra.Update(0f); ra.Update(0.4f); ra.Update(0.4f); }
+                            cam.transform.position = t.position + t.right * 4.6f + Vector3.up * 1.7f + t.forward * 1.2f;
+                            cam.transform.LookAt(t.position + Vector3.up * 1.5f);
+                            rr.PoseHalfSeatForStill();
+                            Render(cam, Path.Combine(dir, "ranch-rider-half-seat.png"), 1280, 720);
+                        }
+                        catch (Exception e) { Debug.LogWarning("[Ranch] half seat still failed: " + e.Message); }
+                    }
                     // Getting on (B783), seen from the left: stepping up into the iron, then swinging over.
                     if (rr != null && !mountShot)
                     {

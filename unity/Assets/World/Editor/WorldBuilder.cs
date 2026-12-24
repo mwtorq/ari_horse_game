@@ -97,6 +97,11 @@ namespace World.EditorTools
             var protos = meta.protos.Select(MakeTreePrefab).ToArray();
 
             var terrainMat = new Material(Shader.Find("Universal Render Pipeline/Terrain/Lit")) { name = "WorldTerrain" };
+            // The tiles draw instanced (drawInstanced below): the shader then reads its normals per pixel from the
+            // terrain's normal map, and needs this switch for it. A material made in code leaves it off, and the
+            // ground then gets no sky fill light on phones: slopes in shade went near black (ranch thread's lead).
+            terrainMat.SetFloat("_EnableInstancedPerPixelNormal", 1f);
+            terrainMat.EnableKeyword("_TERRAIN_INSTANCED_PERPIXEL_NORMAL");
             AssetDatabase.CreateAsset(terrainMat, Gen + "/Materials/WorldTerrain.mat");
 
             var holder = new GameObject("World").transform;
@@ -137,6 +142,7 @@ namespace World.EditorTools
             TryShot(() => GroundShots(shots));
             TryShot(() => ShopInsideShots(shots));
             TryShot(() => SeamShots(shots));
+            TryShot(() => NightShots(shots));
             _ = scene;
         }
 
@@ -698,16 +704,16 @@ namespace World.EditorTools
                     ("world-lm-inside-office-tower", new Vector2(3465.0f, 3374.5f), new Vector2(3465.0f, 3364.5f), 1.9f),
                     ("world-water-copper-pond", new Vector2(1946.8f, 323.4f), new Vector2(1993.0f, 385.0f), 2.2f),
                     ("world-water-ranger-pond", new Vector2(-535.6f, 3317.4f), new Vector2(-504.4f, 3359.0f), 2.2f),
-                    ("world-water-hollis-pond", new Vector2(2316.4f, 1968.0f), new Vector2(2350.0f, 2012.8f), 2.2f),
-                    ("world-water-timber-pond", new Vector2(3235.8f, 1099.4f), new Vector2(3279.0f, 1157.0f), 2.2f),
-                    ("world-water-eastfield-pond", new Vector2(3506.0f, -483.0f), new Vector2(3536.0f, -443.0f), 2.2f),
+                    ("world-water-hollis-pond", new Vector2(2331.5f, 1988.2f), new Vector2(2350.0f, 2012.8f), 3.4f),
+                    ("world-water-timber-pond", new Vector2(3255.2f, 1125.3f), new Vector2(3279.0f, 1157.0f), 3.4f),
+                    ("world-water-eastfield-pond", new Vector2(3519.5f, -465.0f), new Vector2(3536.0f, -443.0f), 3.4f),
                     ("world-water-tanner-pond", new Vector2(1088.2f, -1332.4f), new Vector2(1123.0f, -1286.0f), 2.2f),
                     ("world-water-whitfield-pond", new Vector2(-624.4f, -664.3f), new Vector2(-598.0f, -629.1f), 2.2f),
                     ("world-water-juniper-pond", new Vector2(-517.6f, -2692.8f), new Vector2(-484.0f, -2648.0f), 2.2f),
                     ("world-water-mesa-tank", new Vector2(1108.2f, -2908.4f), new Vector2(1131.0f, -2878.0f), 2.2f),
-                    ("world-water-coyote-spring", new Vector2(-1500.0f, -2471.0f), new Vector2(-1479.0f, -2443.0f), 2.2f),
-                    ("world-water-castle-pond", new Vector2(494.2f, 3141.6f), new Vector2(529.0f, 3188.0f), 2.2f),
-                    ("world-water-black-pond", new Vector2(1278.8f, 1429.4f), new Vector2(1316.0f, 1479.0f), 2.2f),
+                    ("world-water-coyote-spring", new Vector2(-1490.5f, -2458.4f), new Vector2(-1479.0f, -2443.0f), 3.4f),
+                    ("world-water-castle-pond", new Vector2(509.9f, 3162.5f), new Vector2(529.0f, 3188.0f), 3.4f),
+                    ("world-water-black-pond", new Vector2(1295.5f, 1451.7f), new Vector2(1316.0f, 1479.0f), 3.4f),
                     ("world-water-snowmelt-pond", new Vector2(2542.2f, -3424.4f), new Vector2(2571.0f, -3386.0f), 2.2f),
                     ("world-water-fern-river", new Vector2(-897.7f, 2892.3f), new Vector2(-944.0f, 2903.0f), 2.0f),
                     ("world-water-calloway-brook", new Vector2(2216.8f, 1369.8f), new Vector2(2203.0f, 1324.3f), 2.0f),
@@ -725,6 +731,7 @@ namespace World.EditorTools
                     ("world-new-arch", new Vector2(-190.0f, -2880.0f), new Vector2(-140.0f, -2892.0f), 2.5f),
                     ("world-new-hoodoos", new Vector2(-440.0f, -3070.0f), new Vector2(-520.0f, -3120.0f), 3.0f),
                     ("world-new-canyon-camp", new Vector2(480.0f, -3505.0f), new Vector2(505.0f, -3545.0f), 2.5f),
+                    ("world-new-canyon-shade", new Vector2(505.0f, -3545.0f), new Vector2(650.0f, -3500.0f), 2.4f),   // a slope in shade: sky fill light check
                     ("world-new-overlook", new Vector2(870.0f, -3370.0f), new Vector2(650.0f, -3550.0f), 4.0f),
                     ("world-new-falls", new Vector2(1095.0f, -3925.0f), new Vector2(1138.0f, -3975.0f), 2.5f),
                     ("world-new-oasis", new Vector2(-3290.0f, -3410.0f), new Vector2(-3350.0f, -3450.0f), 2.5f),
@@ -750,7 +757,8 @@ namespace World.EditorTools
                     ("world-new-northwest-air", new Vector2(-800.0f, 2400.0f), new Vector2(-2000.0f, 3500.0f), 300.0f),
                     ("world-city-air", new Vector2(2750.0f, 2650.0f), new Vector2(3600.0f, 3600.0f), 260f),
                     ("world-city-road-in", new Vector2(3043.0f, 2790.0f), new Vector2(3043.0f, 3020.0f), 2.2f),
-                    ("world-city-park", new Vector2(3660.0f, 3560.0f), new Vector2(3709.0f, 3609.0f), 2f),
+                    ("world-city-park", new Vector2(3709.0f, 3572.0f), new Vector2(3709.0f, 3640.0f), 2f),
+                    ("world-city-bandshell", new Vector2(3699.0f, 3631.0f), new Vector2(3709.0f, 3655.0f), 1.7f),
                     ("world-city-hall", new Vector2(3450.0f, 3460.0f), new Vector2(3450.0f, 3512.0f), 2f),
                     ("world-city-arena", new Vector2(3180.0f, 3757.0f), new Vector2(3117.0f, 3757.0f), 4f),
                     ("world-farm-fields", new Vector2(330f, 330f), new Vector2(400f, 520f), 2.5f),
@@ -848,6 +856,62 @@ namespace World.EditorTools
             {
                 for (int i = 0; i < terrains.Length; i++)
                     (terrains[i].basemapDistance, terrains[i].heightmapPixelError) = keep[i];
+                UnityEngine.Object.DestroyImmediate(cam.gameObject);
+            }
+        }
+
+        /// <summary>Night stills of the town and the city, without and with the street lamps' light (B756):
+        /// world-night-<view>-before/after.png. The day clock is set to 10:30 PM and applied once, as in the game
+        /// (the style thread's evening stills do the same), then everything is put back.</summary>
+        static void NightShots(string dir)
+        {
+            var lamps = UnityEngine.Object.FindFirstObjectByType<WorldLamps>(FindObjectsInactive.Include);
+            var clock = UnityEngine.Object.FindFirstObjectByType<global::Ranch.RanchClock>();
+            if (lamps == null || clock == null) { Debug.LogWarning("[World] night stills: no street lamps or no day clock"); return; }
+            var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+            var start = typeof(global::Ranch.RanchClock).GetMethod("Start", flags);
+            var apply = typeof(global::Ranch.RanchClock).GetMethod("Apply", flags);
+            var sun = clock.GetComponent<Light>();
+            if (start == null || apply == null || sun == null) { Debug.LogWarning("[World] night stills: the day clock has no Start/Apply or no light"); return; }
+            typeof(global::Ranch.RanchClock).GetField("sun", flags)?.SetValue(clock, sun);   // Awake does not run in the editor
+            var keep = (rot: clock.transform.rotation, color: sun.color, power: sun.intensity, shadow: sun.shadowStrength,
+                sky: RenderSettings.skybox, a1: RenderSettings.ambientSkyColor, a2: RenderSettings.ambientEquatorColor,
+                a3: RenderSettings.ambientGroundColor, fog: RenderSettings.fogColor, refl: RenderSettings.reflectionIntensity,
+                hour: clock.hour, day: clock.day);
+            var cam = ShotCamera(60f, 1500f);
+            try
+            {
+                clock.day = 1;
+                start.Invoke(clock, null);
+                clock.hour = 22.5f;
+                apply.Invoke(clock, null);
+                var views = new (string name, Vector3 from, Vector3 to)[]
+                {
+                    ("town", new Vector3(398f, 1.8f, 32.5f), new Vector3(450f, 1.5f, 30f)),
+                    ("town-air", new Vector3(380f, 30f, -30f), new Vector3(450f, 0f, 30f)),
+                    ("city-park", new Vector3(3709f, 1.8f, 3574f), new Vector3(3709f, 1.5f, 3609f)),
+                    ("city-street", new Vector3(3043f, 2.0f, 2990f), new Vector3(3043f, 1.5f, 3060f)),
+                };
+                foreach (var v in views)
+                {
+                    var p = new Vector3(v.from.x, GroundAt(v.from.x, v.from.z) + v.from.y, v.from.z);
+                    var q = new Vector3(v.to.x, GroundAt(v.to.x, v.to.z) + v.to.y, v.to.z);
+                    cam.transform.SetPositionAndRotation(p, Quaternion.LookRotation(q - p));
+                    lamps.Clear();
+                    Render(cam, $"{dir}/world-night-{v.name}-before.png", 1280, 720);
+                    lamps.Show(p, cam.transform.rotation, 1f);
+                    Render(cam, $"{dir}/world-night-{v.name}-after.png", 1280, 720);
+                }
+            }
+            finally
+            {
+                lamps.Clear();
+                clock.hour = keep.hour; clock.day = keep.day;
+                clock.transform.rotation = keep.rot;
+                sun.color = keep.color; sun.intensity = keep.power; sun.shadowStrength = keep.shadow;
+                RenderSettings.skybox = keep.sky;
+                RenderSettings.ambientSkyColor = keep.a1; RenderSettings.ambientEquatorColor = keep.a2; RenderSettings.ambientGroundColor = keep.a3;
+                RenderSettings.fogColor = keep.fog; RenderSettings.reflectionIntensity = keep.refl;
                 UnityEngine.Object.DestroyImmediate(cam.gameObject);
             }
         }
