@@ -253,6 +253,15 @@ def wall_y(m, mat, x, ya, yb, z0, z1, t=0.25, gaps=()):
         m.box(mat, (x, (low + yb) / 2, (z0 + z1) / 2), (t, yb - low, z1 - z0))
 
 
+def lamp_power(lamps):
+    """Intensity and range for a hall's lamps. Unity lights a landmark mesh with only its two strongest lamps, so the
+    lamps of a big hall must reach across it: the range grows with the spread and height of the lamps."""
+    spread = max([math.hypot(a[0] - b[0], a[1] - b[1]) for a in lamps for b in lamps] + [0.0])
+    high = max(l[2] for l in lamps)
+    reach = round(min(34.0, max(14.0, 9.0 + 0.8 * spread, 8.0 + 2.2 * high)), 1)
+    return round(min(4.6, 2.8 * (reach / 14.0) ** 0.6), 2), reach
+
+
 def tile_floor(m, x0, x1, y0, y1, z, step=1.6, mat="t_plaster", grout="t_trim"):
     """Big polished stone tiles over a floor: a thin slab with fine grout lines (so every hall isn't a checkerboard)."""
     m.box(mat, ((x0 + x1) / 2, (y0 + y1) / 2, z + 0.003), (x1 - x0, y1 - y0, 0.006))
@@ -5237,7 +5246,8 @@ def main():
             fl = LAMPS[name + ":floor"] if name + ":floor" in LAMPS else 0.9
             # flat (x, y, z, intensity, range, x, y, z, ...): Unity's JsonUtility cannot read nested arrays
             out[name].pop("lamps", None)
-            out[name]["lampsFlat"] = [v for x, y, z in LAMPS[name] for v in (round(-x, 2), round(fl + z, 2), round(-y, 2), 2.8, 14.0)]
+            power, reach = lamp_power(LAMPS[name])
+            out[name]["lampsFlat"] = [v for x, y, z in LAMPS[name] for v in (round(-x, 2), round(fl + z, 2), round(-y, 2), power, reach)]
         print("LANDMARK", name, title, "footprint", round(w, 1), "x", round(d, 1), "height", round(h, 1))
     json.dump({"note": "City landmarks from Tools/world/build_landmarks.py. Unity local: x, z footprint w x d centred on the"
                        " origin at the paving top; door at +z (front); blocks 4 = a 2 x 2 group (126 m).",
