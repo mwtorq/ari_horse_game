@@ -19,7 +19,7 @@ namespace Jobs
         /// <summary>Job whose workplace it is, breed, out from the door and to its right (m, as in JobsBuild), turn.</summary>
         static readonly (string job, string breed, string fallback, float o, float s, float turn)[] Spots =
         {
-            ("ponyrides", "Shetland pony", "Welsh pony", 7.2f, -8f, 90f),     // beside the plaza hitch rail (6, -8)
+            ("ponyrides", "Shetland pony", "Welsh pony", 7.2f, -5f, 90f),     // just inside the plaza hitch rail (6, -8), facing it
             ("vetassist", "Quarter Horse", "Mustang", 2.3f, -4.6f, 90f),     // along the curb by the vet's rail (2.9, -4.5)
         };
 
@@ -72,14 +72,24 @@ namespace Jobs
             return go;
         }
 
-        /// <summary>Street, sidewalk or plaza top under the spot. The ray starts low (the city's streets are at about
-        /// 35 m), so awnings and roofs above are never taken for ground.</summary>
+        /// <summary>Street, sidewalk or plaza top under the spot: the terrain under it (the plaza sits above street level),
+        /// then the top of any paving just above that. The ray starts only 3 m up, so awnings and roofs are never taken for ground.</summary>
         static float Ground(Vector3 at)
         {
-            float best = float.NegativeInfinity;
-            foreach (var hit in Physics.RaycastAll(new Vector3(at.x, 38f, at.z), Vector3.down, 8f, ~0, QueryTriggerInteraction.Ignore))
-                if (hit.normal.y > 0.6f && hit.point.y > best && hit.collider.GetComponentInParent<RanchHorse>() == null) best = hit.point.y;
-            return best > float.NegativeInfinity ? best : 34.9f;
+            float g = 34.85f;                                          // the city's street level, when no terrain covers the spot
+            foreach (var t in Terrain.activeTerrains)
+            {
+                if (t == null || t.terrainData == null) continue;
+                Vector3 o = t.transform.position, sz = t.terrainData.size;
+                if (at.x < o.x || at.z < o.z || at.x > o.x + sz.x || at.z > o.z + sz.z) continue;
+                g = t.SampleHeight(at) + o.y;
+                break;
+            }
+            float top = g;
+            foreach (var hit in Physics.RaycastAll(new Vector3(at.x, g + 3f, at.z), Vector3.down, 6f, ~0, QueryTriggerInteraction.Ignore))
+                if (hit.normal.y > 0.6f && hit.point.y > top && hit.collider.GetComponentInParent<RanchHorse>() == null
+                    && hit.collider.GetComponentInParent<JobHorses>() == null) top = hit.point.y;
+            return top;
         }
 
         void OnDestroy()
