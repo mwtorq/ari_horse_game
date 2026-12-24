@@ -400,6 +400,9 @@ namespace Theater.EditorTools
                     ("house", center + house * 24f + Vector3.up * 3.5f, center + Vector3.up * 2.5f - house * 2f),
                     ("stage", center - house * 4f + side * 9f + Vector3.up * 1.8f, center + house * 18f + Vector3.up * 3f),
                     ("balcony", center + house * 34f + Vector3.up * 9.5f, center + Vector3.up * 1.5f),
+                    // The audience as the performer sees it from the apron, and the front rows up close (B739).
+                    ("audience", center + house * 10f + side * 3f + Vector3.up * 2.2f, center + house * 22f + Vector3.up * 1.6f),
+                    ("audience-close", center + house * 14.5f + side * 2f + Vector3.up * 0.6f, center + house * 19f - side * 1.5f + Vector3.up * 0.5f),
                     ("backstage", stage.arrive.position + Vector3.up * 1.7f + house * 1f, stage.stalls.Length > 1 && stage.stalls[1] != null ? stage.stalls[1].position + Vector3.up * 1f : stage.arrive.position - house * 4f),
                 };
                 cam.fieldOfView = 60f;
