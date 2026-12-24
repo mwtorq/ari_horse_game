@@ -187,6 +187,7 @@ namespace Rider
             preview.Find(cam.transform.position);
             preview.go.SetActive(true);
             preview.Fill(cam.transform, 0f, 0.35f);
+            Debug.Log($"[Seasons] breath preview: {preview.headCount} heads" + (preview.headCount > 0 ? $", first at {preview.heads[0].bone.position} ({preview.heads[0].bone.name}), camera {cam.transform.position}" : ""));
         }
     }
 }
