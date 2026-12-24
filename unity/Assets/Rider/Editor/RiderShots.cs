@@ -127,15 +127,22 @@ namespace Rider.EditorTools
                         cam.transform.LookAt(v.look);
                         SeasonFall.Preview(cam, s);                      // falling snow or leaves around this view
                         render(cam, Path.Combine(dir, $"season-{v.name}-{s.ToString().ToLowerInvariant()}.png"));
-                        if (v.name == "overlook")
+                        if (v.name == "overlook" && s == Seasons.Season.Winter)
                         {
-                            // B754 test: the same view drawn with every terrain's full ground shader out to the horizon
-                            // (no distance base map), to see whether the far gray hill is the base map.
+                            // B754 test: which ground draws the gray far hill? Drawn once with no terrain at all, and
+                            // once with only the ranch terrain drawn (world tiles hidden). Logs each terrain and its layers.
                             var ts = Terrain.activeTerrains;
-                            var keepB = new float[ts.Length];
-                            for (int k = 0; k < ts.Length; k++) { keepB[k] = ts[k].basemapDistance; ts[k].basemapDistance = 20000f; }
-                            render(cam, Path.Combine(dir, $"season-{v.name}-{s.ToString().ToLowerInvariant()}-nobasemap.png"));
-                            for (int k = 0; k < ts.Length; k++) ts[k].basemapDistance = keepB[k];
+                            foreach (var t in ts)
+                            {
+                                var names = new System.Text.StringBuilder();
+                                if (t.terrainData != null) foreach (var l in t.terrainData.terrainLayers) names.Append(l != null ? l.name + "(" + (l.diffuseTexture != null ? l.diffuseTexture.name : "-") + ") " : "- ");
+                                Debug.Log($"[Seasons] terrain {t.name} at {t.transform.position} size {(t.terrainData != null ? t.terrainData.size : Vector3.zero)} basemap {t.basemapDistance}: {names}");
+                            }
+                            foreach (var t in ts) t.drawHeightmap = false;
+                            render(cam, Path.Combine(dir, "season-overlook-winter-noterrain.png"));
+                            foreach (var t in ts) t.drawHeightmap = !t.name.Contains("World Tile");
+                            render(cam, Path.Combine(dir, "season-overlook-winter-ranchonly.png"));
+                            foreach (var t in ts) t.drawHeightmap = true;
                         }
                     }
                 }
