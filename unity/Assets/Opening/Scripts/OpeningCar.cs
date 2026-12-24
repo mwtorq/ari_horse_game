@@ -302,7 +302,7 @@ namespace Opening
             float v = s < bend - 26f ? Cruise : s < bend ? Mathf.Lerp(Cruise, Bend, Mathf.SmoothStep(0f, 1f, (s - (bend - 26f)) / 26f))
                     : Mathf.Lerp(Bend, Drive, Mathf.Clamp01((s - bend) / 8f));
             float left = L - s;
-            if (left < 9f) v = Mathf.Min(v, Mathf.Max(0.35f, Drive * Mathf.Sqrt(Mathf.Max(0f, left) / 9f)));
+            if (left < 9f) v = Mathf.Min(v, Mathf.Max(0.07f, Drive * Mathf.Sqrt(Mathf.Max(0f, left) / 9f)));   // rolls right down to a stop (0.35 stopped with a jolt)
             return v;
         }
 

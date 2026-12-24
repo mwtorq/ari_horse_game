@@ -120,7 +120,7 @@ namespace Creator
         void LateUpdate()
         {
             if (camera == null || stageSet == null) return;
-            bool portrait = Screen.width < Screen.height;
+            bool portrait = GameScreen.width < GameScreen.height;
             stageSet.Aim(camera, step == Step.Horse, orbitYaw, orbitPitch, portrait ? 0f : 0.42f);
         }
 
@@ -171,7 +171,7 @@ namespace Creator
 
         void Styles()
         {
-            float h = Screen.height;
+            float h = GameScreen.height;
             if (title == null)
             {
                 title = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleLeft, fontStyle = FontStyle.Bold, wordWrap = true };
@@ -202,8 +202,8 @@ namespace Creator
             if (Event.current.type == EventType.Layout) PollKeyboard();
             Styles();
             GUI.depth = -20;
-            Rect s = Screen.safeArea;
-            Rect safe = new Rect(s.x, Screen.height - s.yMax, s.width, s.height);
+            Rect s = GameScreen.safeArea;
+            Rect safe = new Rect(s.x, GameScreen.height - s.yMax, s.width, s.height);
             bool narrow = safe.width < safe.height;   // portrait: panel along the bottom
             Rect panel = narrow
                 ? new Rect(safe.x, safe.y + safe.height * 0.46f, safe.width, safe.height * 0.54f)
@@ -212,7 +212,7 @@ namespace Creator
             GUI.DrawTexture(panel, panelTex);
             Rect r = new Rect(panel.x + panel.width * 0.05f, panel.y + panel.height * 0.03f, panel.width * 0.9f, panel.height * 0.94f);
 
-            float row = Mathf.Clamp(r.height / 10.2f, 30f, Screen.height * 0.09f);
+            float row = Mathf.Clamp(r.height / 10.2f, 30f, GameScreen.height * 0.09f);
             float y = r.y;
             Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row * 1.1f),
                 step == Step.You ? "Design your rider" : step == Step.Horse ? "Nana's Morgan" : "Names", title);
@@ -268,8 +268,8 @@ namespace Creator
             {
                 Vector2 d = e.mousePosition - lastDrag;
                 lastDrag = e.mousePosition;
-                orbitYaw += d.x * 180f / Mathf.Max(1f, Screen.width * 0.5f);
-                orbitPitch = Mathf.Clamp(orbitPitch + d.y * 60f / Mathf.Max(1f, Screen.height), -5f, 35f);
+                orbitYaw += d.x * 180f / Mathf.Max(1f, GameScreen.width * 0.5f);
+                orbitPitch = Mathf.Clamp(orbitPitch + d.y * 60f / Mathf.Max(1f, GameScreen.height), -5f, 35f);
                 e.Use();
             }
         }
@@ -321,7 +321,7 @@ namespace Creator
 
         float DrawHorse(Rect r, float y, float row)
         {
-            Pick("coat", Row(r, ref y, row, "Color", CreatorLook.Coats, CreatorLook.Get("coat", "bay")), false);
+            Pick("coat", Row(r, ref y, row, "Color", CreatorLook.Coats, CreatorLook.Coat()), false);
             Pick("horseSex", Row(r, ref y, row, "Horse", CreatorLook.HorseSexes, CreatorLook.Get("horseSex", "mare")), false);
             Pick("tackStyle", Row(r, ref y, row, "Tack", CreatorLook.TackStyles, CreatorLook.Get("tackStyle", "western")), false);
             Pick("tackColor", Row(r, ref y, row, "Leather", CreatorLook.TackColors, CreatorLook.Get("tackColor", "brown")), false);
