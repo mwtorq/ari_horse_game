@@ -536,7 +536,7 @@ Use those only for testing a branch.
   Mowed ground grows back after three game days.
 - **Wash rack** behind the barn for washing a horse.
 - **Farm stand** by the ranch gate (from level 3): put things from your bag on it and open it.
-  Between 8 AM and 6 PM customers buy at 1.5 times the shop price and the coins wait in the till.
+  It is self-serve, pay as you go, so it keeps no hours: day and night customers buy at 1.5 times the shop price and the coins wait in the till.
   An OPEN / CLOSED chalkboard shows its state.
 - **Horses with live faces:** they blink, turn an ear back to the rider or out to a sound, prick both ears when you walk up, and lay them back at a flat gallop.
   They breathe, quietly at rest and hard with wide nostrils after a gallop.
