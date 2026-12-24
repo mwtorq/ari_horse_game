@@ -1582,6 +1582,37 @@ def observatory_rooms(m, x0, x1, y0, y1, z, h):
             m.box("t_beachrock", (x - 0.5 + q * 0.5, -4.0, z + 1.0), (0.25, 0.2, 0.18), rot=(0, 0, q))
     for k in range(3):
         picture(m, -3.0 + k * 3.0, y1, z + 3.0, 2.0, 1.4, axis='x', mat="t_blue", sgn=-1)
+    # the entrance hall dressed: pale flags, a night-blue dado with a brass rail, plaster pilasters, a cornice,
+    # a ring of constellations on the ceiling over the orrery, and the daylight of the arched front windows
+    tile_floor(m, -5.85, 5.85, y0, y1, z + 0.02, step=1.5, grout="t_blue")
+    for sx in (-1, 1):
+        xw = sx * 5.86
+        for ya, yb in ((y0 + 0.1, y0 + 2.8), (y0 + 5.2, y1 - 0.1)):
+            m.box("t_blue", (xw, (ya + yb) / 2, z + 0.6), (0.05, yb - ya, 1.2))
+            m.box("g_gold", (xw - sx * 0.02, (ya + yb) / 2, z + 1.23), (0.05, yb - ya, 0.06))
+        for py in (y0 + 6.0, y0 + 12.0, y1 - 0.5):
+            m.box("t_plaster", (xw - sx * 0.04, py, z + (h - z) / 2 - 0.4), (0.2, 0.5, h - z - 0.8))
+        m.box("t_plaster", (xw - sx * 0.05, (y0 + y1) / 2, h - 0.95), (0.22, y1 - y0 - 0.1, 0.3))
+        m.box("lamp_glass", (sx * 3.9, y0 + 0.05, z + 3.0), (1.5, 0.06, 2.6))          # front windows, lit
+        m.cyl("lamp_glass", (sx * 3.9, y0 + 0.08, z + 4.3), 0.75, 0.06, sides=20, rot=RXq(90))
+        m.box("t_plaster", (sx * 3.9, y0 + 0.1, z + 3.2), (0.08, 0.08, 3.4))
+        m.box("t_plaster", (sx * 3.9, y0 + 0.14, z + 1.62), (1.9, 0.26, 0.14))
+    m.box("t_blue", (0, y1 - 0.05, z + 0.6), (11.6, 0.05, 1.2))
+    m.box("g_gold", (0, y1 - 0.07, z + 1.23), (11.6, 0.05, 0.06))
+    m.box("t_plaster", (0, y1 - 0.11, h - 0.95), (11.6, 0.22, 0.3))
+    m.box("t_plaster", (0, y0 + 0.11, h - 0.95), (11.6, 0.22, 0.3))
+    m.cyl("g_black", (0, 1.0, h - 0.72), 4.2, 0.1, sides=40)                           # the sky over the orrery
+    m.cyl("g_gold", (0, 1.0, h - 0.7), 4.35, 0.06, sides=40)
+    import random as _rs
+    rs = _rs.Random(77)
+    for k in range(12):                                                               # twelve constellations
+        a = 2 * math.pi * k / 12
+        cx_, cy_ = math.cos(a) * 3.0, 1.0 + math.sin(a) * 3.0
+        pts = [(cx_ + rs.uniform(-0.55, 0.55), cy_ + rs.uniform(-0.55, 0.55)) for _ in range(4)]
+        for (ax_, ay_), (bx2, by2) in zip(pts, pts[1:]):
+            m.beam("g_gold", (ax_, ay_, h - 0.73), (bx2, by2, h - 0.73), 0.012)
+        for ax_, ay_ in pts:
+            m.cyl("lamp_bulb", (ax_, ay_, h - 0.76), 0.05, 0.04, sides=8)
     # planetarium (left): rows of reclining seats under a dark ceiling with stars, a projector in the middle
     m.box("g_black", ((x0 - 6.0) / 2, (y0 + y1) / 2, h - 0.6), (abs(x0 + 6.0) - 0.3, y1 - y0 - 0.1, 0.2))
     import random as _r
