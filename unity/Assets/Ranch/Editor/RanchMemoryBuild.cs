@@ -30,6 +30,8 @@ namespace Ranch.EditorTools
             Debug.Log($"[Memory] static batching off: {unbatched} objects no longer copied into combined meshes");
             try { StreamPlaces(shotDir, render); }
             catch (Exception e) { Debug.LogWarning("[Memory] place streaming skipped: " + e); }
+            try { StreamPeople(); }
+            catch (Exception e) { Debug.LogWarning("[Memory] people streaming skipped: " + e); }
             var scene = EditorSceneManager.GetActiveScene();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
@@ -179,6 +181,60 @@ namespace Ranch.EditorTools
 
             var checkPs = check != null ? check.GetComponent<RanchPlaceStream>() : null;
             if (checkPs != null) CheckStills(checkPs, shotDir, render);
+        }
+
+        /// <summary>B803: every wandering person's body meshes go to Resources too; RanchMemory loads them within
+        /// 260 m (where it switches their drawing and animation back on) and lets them go beyond. People sharing a
+        /// model share one entry, so a model is freed only once all who wear it are far away.</summary>
+        static void StreamPeople()
+        {
+            string folder = Folder + "/People";
+            if (!AssetDatabase.IsValidFolder(folder)) AssetDatabase.CreateFolder(Folder, "People");
+            var sets = new Dictionary<string, string>();
+            var counted = new HashSet<Mesh>();
+            int people = 0, made = 0;
+            long moved = 0;
+            foreach (var mb in UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (mb == null || mb.GetType().FullName != "People.PersonWander") continue;
+                if (mb.GetComponent<RanchPlaceStream>() != null) continue;
+                var skins = new List<SkinnedMeshRenderer>();
+                foreach (var s in mb.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                    if (s.sharedMesh != null && !string.IsNullOrEmpty(AssetDatabase.GetAssetPath(s.sharedMesh))) skins.Add(s);
+                if (skins.Count == 0) continue;
+                var meshes = new List<Mesh>();
+                var slots = new int[skins.Count];
+                for (int i = 0; i < skins.Count; i++)
+                {
+                    int at = meshes.IndexOf(skins[i].sharedMesh);
+                    if (at < 0) { at = meshes.Count; meshes.Add(skins[i].sharedMesh); }
+                    slots[i] = at;
+                    if (counted.Add(skins[i].sharedMesh)) moved += Geometry(skins[i].sharedMesh);
+                }
+                var key = new System.Text.StringBuilder();
+                foreach (var m in meshes) key.Append(m.GetInstanceID()).Append(',');
+                if (!sets.TryGetValue(key.ToString(), out string res))
+                {
+                    string name = "B" + made.ToString("000");
+                    var set = ScriptableObject.CreateInstance<RanchPlaceMeshes>();
+                    set.meshes = meshes.ToArray();
+                    AssetDatabase.CreateAsset(set, folder + "/" + name + ".asset");
+                    res = "WorldPlaces/People/" + name;
+                    sets[key.ToString()] = res;
+                    made++;
+                }
+                var ps = mb.gameObject.AddComponent<RanchPlaceStream>();
+                ps.resource = res;
+                ps.filters = new MeshFilter[0];
+                ps.walls = new MeshCollider[0];
+                ps.skins = skins.ToArray();
+                ps.slots = slots;
+                ps.center = mb.transform.position;
+                foreach (var s in skins) s.sharedMesh = null;
+                people++;
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[Memory] people streamed: {people} people, {made} body sets, {counted.Count} meshes, {moved / 1048576f:0.0} MB load only within 260 m");
         }
 
         /// <summary>memory-place-*.png: the place with the most geometry as built, with its meshes put back from

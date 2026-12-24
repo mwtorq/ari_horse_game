@@ -17,6 +17,8 @@ namespace Ranch
         /// and which entry of the mesh list each one takes: slots holds the filters' entries, then the colliders'.</summary>
         public MeshFilter[] filters;
         public MeshCollider[] walls;
+        /// <summary>A person's body parts (B803: people far away hold no mesh memory).</summary>
+        public SkinnedMeshRenderer[] skins;
         public int[] slots;
         /// <summary>The place's middle and size, so its distance is known while nothing is loaded.</summary>
         public Vector3 center, size;
@@ -62,14 +64,15 @@ namespace Ranch
         {
             if (set == null || set.meshes == null) { missing = true; Debug.LogWarning("[Ranch] place meshes missing: " + resource); return; }
             held = set;
-            int nf = filters != null ? filters.Length : 0, nw = walls != null ? walls.Length : 0;
+            int nf = filters != null ? filters.Length : 0, nw = walls != null ? walls.Length : 0, ns = skins != null ? skins.Length : 0;
             int n = slots != null ? slots.Length : 0;
-            for (int i = 0; i < n && i < nf + nw; i++)
+            for (int i = 0; i < n && i < nf + nw + ns; i++)
             {
                 int s = slots[i];
                 if (s < 0 || s >= set.meshes.Length) continue;
                 if (i < nf) { if (filters[i] != null) filters[i].sharedMesh = set.meshes[s]; }
-                else if (walls[i - nf] != null) walls[i - nf].sharedMesh = set.meshes[s];     // its collision shape is built now
+                else if (i < nf + nw) { if (walls[i - nf] != null) walls[i - nf].sharedMesh = set.meshes[s]; }    // its collision shape is built now
+                else if (skins[i - nf - nw] != null) skins[i - nf - nw].sharedMesh = set.meshes[s];
             }
             LoadedCount++;
         }
@@ -81,6 +84,7 @@ namespace Ranch
             if (held == null) return;
             if (filters != null) foreach (var f in filters) if (f != null) f.sharedMesh = null;
             if (walls != null) foreach (var w in walls) if (w != null) w.sharedMesh = null;
+            if (skins != null) foreach (var k in skins) if (k != null) k.sharedMesh = null;
             held = null;
             LoadedCount--;
         }

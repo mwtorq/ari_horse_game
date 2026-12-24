@@ -323,7 +323,7 @@ namespace Ranch
         // Buildings stay out to what the camera sees on bigger devices; 650 m on a 3 GB one.
         static float ThingReach => Tiny || Shed >= 2 ? 650f : 1450f;
         class Thing { public GameObject go; public Vector3 at; public RanchPlaceStream stream; }
-        class Body { public Transform root; public Animator[] animators; public SkinnedMeshRenderer[] skins; public bool[] wasOn; public bool far; }
+        class Body { public Transform root; public Animator[] animators; public SkinnedMeshRenderer[] skins; public bool[] wasOn; public bool far; public RanchPlaceStream stream; }
         Thing[] things;
         Body[] bodies;
         float thingsAt;
@@ -362,6 +362,7 @@ namespace Ranch
                     root = mb.transform,
                     animators = mb.GetComponentsInChildren<Animator>(true),
                     skins = mb.GetComponentsInChildren<SkinnedMeshRenderer>(true),
+                    stream = mb.GetComponent<RanchPlaceStream>(),
                 });
             }
             bodies = folk.ToArray();
@@ -401,6 +402,7 @@ namespace Ranch
                 if (body.root == null) continue;
                 float d = Mathf.Min(Flat(a, body.root.position), Flat(b, body.root.position));
                 bool far = body.far ? d > PersonReach : d > PersonReach + PersonSlack;
+                if (!far && body.stream != null && !body.stream.Loaded) body.stream.LoadNow();     // body meshes back first (B803)
                 if (far == body.far) continue;
                 body.far = far;
                 if (far)
@@ -410,6 +412,7 @@ namespace Ranch
                     for (int i = 0; i < body.skins.Length; i++)
                         if (body.skins[i] != null) { body.wasOn[i] = body.skins[i].enabled; body.skins[i].enabled = false; }
                     foreach (var an in body.animators) if (an != null) an.enabled = false;
+                    if (body.stream != null && body.stream.Loaded) { body.stream.Release(); letGo++; }
                 }
                 else
                 {
