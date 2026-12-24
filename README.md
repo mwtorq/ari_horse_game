@@ -336,7 +336,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 ### App
 - **iPhone, iPad and Android (B660):** the same game on all three, from one Unity project: the same world, features, look, controls and save format. On Android the picture fills the whole screen, under a camera cut-out too, and the buttons and text keep clear of it, as they do around an iPhone's notch. *(The Android build is new and still awaits its first check on a device.)*
 - **Game font (B700):** every label, menu, button and phone screen, and the lettering on shop, road and street signs, barn signs, the farm stand, notice posters and the town clock, uses Signika, a free font made for road signs: clear at small phone sizes, with friendly rounded letters. It ships inside the app, so iPhone, iPad and Android show the same letters.
-- **Buttons (B702):** every button is rounded, stitched saddle leather with cream lettering, and turns darker while you press it.
+- **Buttons (B702, B704):** every button, in the HUD, the three-dot menu, the bag, shops and every panel, is rounded, stitched saddle leather with cream Signika lettering, and turns darker while you press it. CI stills (`hud-*`) show the on-screen HUD at iPhone, iPad and Android sizes (B703).
 - App icon: the paint horse on a blue background.
 - The app is named A Horse Chapter under the icon and on the title screen.
 
@@ -373,8 +373,9 @@ The full design checklist is [`docs/game-design-42.md`](docs/game-design-42.md),
 One workflow, [`.github/workflows/build.yml`](.github/workflows/build.yml) ("A Horse Chapter build"), runs on every push and every PR into `ongoing` or `main`. Its jobs run side by side, and each shows as its own check:
 
 1. **README check** (seconds, Linux): fails a PR into `ongoing` or `main` that changes the game (`unity/Assets/**`) without changing `README.md`, unless the PR description says `[no readme]` (for changes a player can't see, such as build hooks or test stills). It runs on each PR, again on the merge into `ongoing` or `main` (which also catches PRs whose last commit said `[skip ci]`), and by hand for one PR number.
-2. **iOS:** the Linux export generates the scene, renders CI stills (pushed to the `ci-screenshots` branch, which keeps only the latest run's) and exports the Xcode project; then the macOS job archives it unsigned and packages the SideStore IPA.
-3. **Android** (Linux only): generates the same scene and packs an APK (package `com.timberwilde.ahorsechapter`), signed with one key that CI derives from the Unity license secret, so it is the same in every build and is stored nowhere.
+2. **UI style check** (seconds, Linux, every run, B704): fails when game code draws a button, gives a style its own background, or uses a font around the shared look (Signika from `Assets/Fonts`, leather buttons from `Assets/UiLook`), or when a texture baker letters with a system font. Script: `unity/Tools/ci/ui_style_check.py`.
+3. **iOS:** the Linux export generates the scene, renders CI stills (pushed to the `ci-screenshots` branch, which keeps only the latest run's) and exports the Xcode project; then the macOS job archives it unsigned and packages the SideStore IPA.
+4. **Android** (Linux only): generates the same scene and packs an APK (package `com.timberwilde.ahorsechapter`), signed with one key that CI derives from the Unity license secret, so it is the same in every build and is stored nowhere.
 
 The iOS and Android jobs run only when a push changes `unity/**` (or the workflow itself). Builds of `ongoing` put the IPA (`AHorseChapter-dev-unsigned.ipa`) and the APK (`AHorseChapter-dev.apk`) on `unity-dev-latest`; the release title lists the PRs in the build.
 

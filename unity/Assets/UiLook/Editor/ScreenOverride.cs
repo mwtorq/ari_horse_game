@@ -49,7 +49,7 @@ namespace HorseChapter.UiLook.EditorTools
                 var bas = asm.GetType("UnityEngine.ScreenShimBase");
                 use = mgr.GetMethod("UseShim", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public, null, new[] { bas }, null);
                 remove = mgr.GetMethod("RemoveShim", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public, null, new[] { bas }, null);
-                active = Activator.CreateInstance(shimType);
+                active = System.Runtime.Serialization.FormatterServices.GetUninitializedObject(shimType);
                 use.Invoke(null, new[] { active });
                 return Screen.width == w && Screen.height == h;
             }
@@ -81,12 +81,7 @@ namespace HorseChapter.UiLook.EditorTools
             Override(tb, bas, "height", typeof(int), nameof(GetH));
             Override(tb, bas, "dpi", typeof(float), nameof(GetDpi));
             Override(tb, bas, "safeArea", typeof(Rect), nameof(GetSafe));
-            var ctor = tb.DefineConstructor(MethodAttributes.Public, CallingConventions.Standard, Type.EmptyTypes);
-            var il = ctor.GetILGenerator();
-            il.Emit(OpCodes.Ldarg_0);
-            il.Emit(OpCodes.Call, bas.GetConstructor(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, Type.EmptyTypes, null));
-            il.Emit(OpCodes.Ret);
-            return tb.CreateType();
+            return tb.CreateType();     // made without running a constructor (the base one is out of reach; it sets nothing)
         }
 
         static void Override(TypeBuilder tb, Type bas, string prop, Type t, string source)
