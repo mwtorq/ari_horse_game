@@ -171,9 +171,9 @@ namespace Ranch
             Vector3 fistR = Vector3.Lerp(handR.position, middleR.position, 0.6f);
             Vector3 bitL = bitBoneL.TransformPoint(bitLocalL), bitR = bitBoneR.TransformPoint(bitLocalR);
             float dL = Vector3.Distance(bitL, fistL), dR = Vector3.Distance(bitR, fistR);
-            // The rein's length is set on the first frame: a little slack at a halt. Faster, the rider shortens up
+            // The rein's length is set on the first frame: a little slack at a halt (a few centimeters of droop). Faster, the rider shortens up
             // into a light contact; between the two the slack shows as a shallow droop.
-            if (reinLength <= 0f) reinLength = Mathf.Max(dL, dR) * 1.04f;
+            if (reinLength <= 0f) reinLength = Mathf.Max(dL, dR) * 1.012f;
             float pace = Mathf.InverseLerp(horse.gaitSpeeds[1], horse.gaitSpeeds[horse.gaitSpeeds.Length - 1], horse.Speed);
             float length = reinLength * Mathf.Lerp(1f, 0.975f, pace);
             Side(reinL, bitL, fistL, -h.right, length);
@@ -207,11 +207,11 @@ namespace Ranch
             // Arc length of a shallow sag s over span d is about d + 8 s^2 / (3 d).
             float slack = Mathf.Max(0f, length - d);
             float sag = Mathf.Min(0.12f, Mathf.Sqrt(3f * d * slack / 8f));
-            float bow = 0.08f * Mathf.Clamp01(d / 1.3f);
+            float bow = 0.105f * Mathf.Clamp01(d / 1.3f);
             for (int i = 0; i < ReinPts; i++)
             {
                 float t = i / (ReinPts - 1f);
-                float wide = Mathf.Sin(Mathf.PI * Mathf.Pow(t, 1.45f));
+                float wide = Mathf.Sin(Mathf.PI * Mathf.Pow(t, 1.25f));
                 reinPts[i] = bit + dir * (d * t) + o * (bow * wide) + down * (sag * Mathf.Sin(Mathf.PI * t));
             }
             lr.positionCount = ReinPts;
