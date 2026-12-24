@@ -263,6 +263,9 @@ namespace People.EditorTools
                         if (anim == null) continue;
                         anim.applyRootMotion = false; anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                         Pose(anim, "Idle", 0.25f, 0f);
+                        // The resting upper lids of the background people (LateUpdate in play; no player loop here).
+                        var lids = go.GetComponent<RestingEyelids>();
+                        if (lids != null) lids.ApplyNow();
                         Face(cam, anim);
                         Shoot(anim, cam, render, Path.Combine(dir, $"people-{stem.ToLowerInvariant()}-sunlit.png"), true);
                     }
