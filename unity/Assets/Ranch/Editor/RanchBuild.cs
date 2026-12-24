@@ -561,6 +561,32 @@ namespace Ranch.EditorTools
                         }
                         catch (Exception e) { Debug.LogWarning("[Ranch] half seat still failed: " + e.Message); }
                     }
+                    // The hard halt from a gallop (B1000): the horse's RunStop clip with the hind legs planted, the
+                    // rider sat deep. Shot from the side, then the horse goes back to standing.
+                    var horseAnim = horse.GetComponentInChildren<Animator>();
+                    if (rr != null && !mountShot && horseAnim != null && horseAnim.HasState(0, Animator.StringToHash("RunStop")))
+                    {
+                        Vector3 keepSeat = horse.seat.localPosition;
+                        try
+                        {
+                            foreach (var (at, label) in new[] { (0.36f, "plant"), (0.5f, "sit"), (0.72f, "square") })
+                            {
+                                if (ra != null) { ra.Rebind(); ra.SetBool("Riding", true); ra.Update(0f); ra.Update(0.4f); ra.Update(0.4f); }
+                                horseAnim.Rebind();
+                                horseAnim.Play("RunStop", 0, at);
+                                horseAnim.Update(0f);
+                                horse.seat.localPosition = keepSeat;
+                                rr.PoseHardHaltForStill();
+                                cam.transform.position = t.position + t.right * 5.2f + Vector3.up * 1.6f + t.forward * 0.6f;
+                                cam.transform.LookAt(t.position + Vector3.up * 1.3f);
+                                Render(cam, Path.Combine(dir, $"ranch-rider-hard-halt-{label}.png"), 1280, 720);
+                            }
+                        }
+                        catch (Exception e) { Debug.LogWarning("[Ranch] hard halt still failed: " + e.Message); }
+                        horse.seat.localPosition = keepSeat;
+                        horseAnim.Rebind();
+                        horseAnim.Update(0f);
+                    }
                     // Getting on (B783), seen from the left: stepping up into the iron, then swinging over.
                     if (rr != null && !mountShot)
                     {

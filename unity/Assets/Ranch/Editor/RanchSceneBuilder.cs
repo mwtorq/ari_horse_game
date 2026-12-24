@@ -1347,6 +1347,30 @@ namespace Ranch.EditorTools
                 }
             }
 
+            // Hard halt (B1000): pulled up from a canter or faster, the horse plays the model's own RunStop clip once,
+            // hind legs planted under it, and RanchHorse stops the body in the first half of it.
+            var runStop = HorseClip(h.model, "RunStop");
+            if (runStop != null)
+            {
+                ctrl.AddParameter("Halting", AnimatorControllerParameterType.Bool);
+                var halt = sm.AddState("RunStop");
+                halt.motion = runStop;
+                var into = move.AddTransition(halt);
+                into.hasExitTime = false;
+                into.duration = 0.2f;
+                into.AddCondition(AnimatorConditionMode.If, 0f, "Halting");
+                into.AddCondition(AnimatorConditionMode.Greater, 1f, "Speed");
+                var done = halt.AddTransition(move);
+                done.hasExitTime = true;
+                done.exitTime = 0.9f;
+                done.duration = 0.3f;
+                // Asked to go on again (or anything else that ends the halt), it leaves the clip at once.
+                var off = halt.AddTransition(move);
+                off.hasExitTime = false;
+                off.duration = 0.3f;
+                off.AddCondition(AnimatorConditionMode.IfNot, 0f, "Halting");
+            }
+
             // Rein back: diagonal pairs stepping backward, slow and short (RanchSceneBuilder.ReinBack.cs).
             var reinBack = trot != walk ? MakeReinBack(h.model, trot) : null;
             if (reinBack != null)
