@@ -155,6 +155,11 @@ namespace Economy
             Lists["Dot"] = Lists["Leo"];
             Lists["Amos"] = Lists["Gary"];
             Lists["Pearl"] = Lists["Cal"];
+            // The bigger world's towns (world thread B681/B683): Gull Harbor's fish market, Eastfield's general store
+            // and feed store, Juniper Junction's general store and diner.
+            foreach (var n_ in new[] { "Marge", "Nell", "Clem" }) Lists[n_] = Lists["Greta"];
+            Lists["Otis"] = Lists["Ida"];
+            Lists["Rhea"] = Lists["Leo"];
         }
 
         static string Owner(string shop) { int i = shop.IndexOf('\''); return i > 0 ? shop.Substring(0, i) : shop; }

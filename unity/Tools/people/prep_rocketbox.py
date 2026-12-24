@@ -20,6 +20,23 @@ BACKGROUND = ['Adults/Female_Adult_04', 'Adults/Female_Adult_08', 'Adults/Female
               # sports-jacket-and-cap people (Female_Adult_02, 11, 15, Male_Adult_17) became jeans-and-boots ones.
               'Children/Female_Child_01', 'Children/Male_Child_01', 'Adults/Female_Adult_07', 'Adults/Female_Adult_14',
               'Adults/Female_Adult_01', 'Adults/Male_Adult_02', 'Adults/Male_Adult_08', 'Adults/Male_Adult_11']
+# Dec 23 (B652, the bigger world needs many more people, user: "duplicate people ... should be lessened"): more
+# everyday bodies for anywhere, and city-only ones (office clothes, delivery, a builder, a guard, a policeman;
+# the chef's head rendered black and one builder wore a mesh face shield, so both were dropped) that CastPlacer only hands to spots in the city. New ones keep the head at 1024 but the body and hair
+# at 512, so 35 more people cost little memory on the 3 GB iPad.
+EVERYDAY = ['Adults/Female_Adult_03', 'Adults/Female_Adult_05', 'Adults/Female_Adult_09', 'Adults/Female_Adult_12',
+            'Adults/Female_Adult_17', 'Adults/Male_Adult_01', 'Adults/Male_Adult_03', 'Adults/Male_Adult_04',
+            'Adults/Male_Adult_06', 'Adults/Male_Adult_07', 'Adults/Male_Adult_09', 'Adults/Male_Adult_10',
+            'Adults/Male_Adult_12', 'Adults/Male_Adult_14', 'Adults/Male_Adult_16', 'Adults/Male_Adult_18',
+            'Adults/Male_Adult_20', 'Children/Female_Child_02', 'Children/Male_Child_02']
+CITY = ['Adults/Female_Adult_02', 'Adults/Female_Adult_15', 'Adults/Male_Adult_17',
+        'Professions/Business_Female_01', 'Professions/Business_Female_02', 'Professions/Business_Female_03',
+        'Professions/Business_Male_01', 'Professions/Business_Male_02', 'Professions/Business_Male_03',
+        'Professions/Business_Male_04', 'Professions/Delivery_Male_01',
+        'Professions/Construction_Male_02', 'Professions/Security_Male_01',
+        'Professions/Police_Male_01']
+SMALL = {os.path.basename(r) for r in EVERYDAY + CITY}
+BACKGROUND = BACKGROUND + EVERYDAY + CITY
 # Bright clothes muted toward dusty ranch colours: (hue from, hue to) in degrees -> new hue, saturation scale.
 # Body textures only (faces and lips untouched).
 MUTE = {'Female_Adult_01': [((300, 360), 210, 0.45)],     # pink blouse -> faded chambray
@@ -67,7 +84,8 @@ for rel in BACKGROUND:
         base = os.path.basename(t)[:-len('_color.tga')]          # e.g. f004_body
         im = Image.open(t)
         alpha = base.endswith('opacity')
-        im = im.convert('RGBA' if alpha else 'RGB').resize((1024, 1024), Image.LANCZOS)
+        size = 512 if name in SMALL and not base.endswith('_head') else 1024
+        im = im.convert('RGBA' if alpha else 'RGB').resize((size, size), Image.LANCZOS)
         if name in MUTE and base.endswith('_body'): im = mute(im, MUTE[name])
         fn = f'RB_{base}_col.' + ('png' if alpha else 'jpg')
         im.save(os.path.join(TEX, fn), quality=88, optimize=True)
@@ -82,7 +100,8 @@ for rel in BACKGROUND:
         if alpha: s.update(alphaClip=0.4, doubleSided=False)
         spec[base] = s
     mats[f'RB_{name}'] = spec
-    bg[name] = {'model': f'RB_{name}', 'sex': 'female' if name.lower().startswith('female') else 'male'}
+    bg[name] = {'model': f'RB_{name}', 'sex': 'female' if 'female' in name.lower() else 'male'}
+    if rel in CITY: bg[name]['city'] = True
 for clip, rel in ({} if ONLY else CLIPS).items():
     shutil.copy(os.path.join(RB, 'Assets', 'Animations', rel), os.path.join(ANI, f'RB_{clip}.fbx'))
 shutil.copy(os.path.join(RB, 'LICENSE.md'), os.path.join(PEOPLE, 'Art', 'ROCKETBOX_LICENSE.md'))

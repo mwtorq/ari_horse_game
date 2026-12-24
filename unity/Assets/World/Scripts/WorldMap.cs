@@ -55,8 +55,8 @@ namespace World
         Color32[] fogPixels;
         bool fogDirty, dirtySave, whole, foundSeaCity, loaded;
         float nextScan;
-        int found, found2, found3, found4;                 // bit i: places[i] has been reached (30 a block, B674: 120 places)
-        public const int MaxPlaces = 120;
+        int found, found2, found3, found4, found5;         // bit i: places[i] has been reached (30 a block, B674/B688: 150 places)
+        public const int MaxPlaces = 150;
         int picked = -1;                           // place chosen on the map, waiting for "Travel"
         string toast;
         float toastUntil, fadeUntil;
@@ -97,11 +97,13 @@ namespace World
                     if (i < seen.Length) seen[i] = (bits & (1 << b)) != 0;
                 }
             }
+            RemapFog(getInt(Key + "half", 3900));
             foundSeaCity = getInt(FoundKey, 0) != 0;
             Reveal(Vector3.zero, startRadius);
             found2 = getInt(PlacesKey + "_b", 0);
             found3 = getInt(PlacesKey + "_c", 0);
             found4 = getInt(PlacesKey + "_d", 0);
+            found5 = getInt(PlacesKey + "_e", 0);
             found = getInt(PlacesKey, -1);
             if (found < 0)
             {
@@ -158,6 +160,8 @@ namespace World
             setInt(PlacesKey + "_b", found2);
             setInt(PlacesKey + "_c", found3);
             setInt(PlacesKey + "_d", found4);
+            setInt(PlacesKey + "_e", found5);
+            setInt(Key + "half", Mathf.RoundToInt(half));
         }
 
         readonly System.Collections.Generic.List<int> cluster = new System.Collections.Generic.List<int>();     // found places under one tap
@@ -170,12 +174,12 @@ namespace World
         }
 
         // found places: 30 per saved number (places 30 and up were added with the homesteads, B406)
-        bool Found(int i) => i >= 0 && i < MaxPlaces && ((i < 30 ? found : i < 60 ? found2 : i < 90 ? found3 : found4) & (1 << (i % 30))) != 0;
+        bool Found(int i) => i >= 0 && i < MaxPlaces && ((i < 30 ? found : i < 60 ? found2 : i < 90 ? found3 : i < 120 ? found4 : found5) & (1 << (i % 30))) != 0;
         void Mark(int i)
         {
             if (i < 0 || i >= MaxPlaces) return;
             int bit = 1 << (i % 30);
-            if (i < 30) found |= bit; else if (i < 60) found2 |= bit; else if (i < 90) found3 |= bit; else found4 |= bit;
+            if (i < 30) found |= bit; else if (i < 60) found2 |= bit; else if (i < 90) found3 |= bit; else if (i < 120) found4 |= bit; else found5 |= bit;
         }
 
         // farms, homesteads and villages are big yards: riding past the gate counts (B513)
@@ -394,6 +398,28 @@ namespace World
                     fogDirty = true;
                     dirtySave = true;
                 }
+        }
+
+        // The fog grid spans the whole world, so a save made when the world was a different size (B688: 7.8 km
+        // grew to 9 km) is moved cell by cell to the same ground in the new grid.
+        void RemapFog(int savedHalf)
+        {
+            if (savedHalf <= 0 || Mathf.Abs(savedHalf - half) < 1f) return;
+            var old = (bool[])seen.Clone();
+            System.Array.Clear(seen, 0, seen.Length);
+            float oc = 2f * savedHalf / Cells, nc = 2f * half / Cells;
+            for (int z = 0; z < Cells; z++)
+                for (int x = 0; x < Cells; x++)
+                {
+                    if (!old[z * Cells + x]) continue;
+                    float wx0 = -savedHalf + x * oc, wz0 = -savedHalf + z * oc;
+                    int x0 = Mathf.FloorToInt((wx0 + half) / nc), x1 = Mathf.FloorToInt((wx0 + oc - 0.01f + half) / nc);
+                    int z0 = Mathf.FloorToInt((wz0 + half) / nc), z1 = Mathf.FloorToInt((wz0 + oc - 0.01f + half) / nc);
+                    for (int zz = Mathf.Max(0, z0); zz <= Mathf.Min(Cells - 1, z1); zz++)
+                        for (int xx = Mathf.Max(0, x0); xx <= Mathf.Min(Cells - 1, x1); xx++)
+                            seen[zz * Cells + xx] = true;
+                }
+            dirtySave = true;
         }
 
         bool Seen(float x, float z)

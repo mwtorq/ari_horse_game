@@ -285,7 +285,7 @@ namespace People.EditorTools
         static void Sidewalks(string dir, Action<Camera, string> render)
         {
             var walkers = UnityEngine.Object.FindObjectsByType<PersonWander>(FindObjectsInactive.Include, FindObjectsSortMode.None)
-                .Where(w => w.lane > 0.05f).ToArray();
+                .Where(w => w.lane > 0.05f || w.transform.position.x > 2000f).ToArray();   // and everyone in the city (B652)
             int i = 0;
             foreach (var w in walkers)
             {
@@ -293,7 +293,7 @@ namespace People.EditorTools
                 if (anim == null) continue;
                 anim.applyRootMotion = false;
                 anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-                Pose(anim, (i % 3 == 2) ? "Idle" : "Walk", (0.17f + 0.29f * i) % 1f, 0f);
+                Pose(anim, (w.lane <= 0.05f || i % 3 == 2) ? "Idle" : "Walk", (0.17f + 0.29f * i) % 1f, 0f);
                 Bake(anim, 0f);
                 i++;
             }
@@ -313,8 +313,20 @@ namespace People.EditorTools
                 Shot("people-sidewalk-town-south.png", new Vector2(462f, 25.6f), new Vector2(490f, 25f));
                 Shot("people-sidewalk-town-north.png", new Vector2(418f, 34.4f), new Vector2(390f, 35f));
                 Shot("people-sidewalk-town-cross.png", new Vector2(442.5f, 2f), new Vector2(445f, -20f));
-                Shot("people-sidewalk-city-north.png", new Vector2(2668f, 2643.5f), new Vector2(2720f, 2646.5f));
-                Shot("people-sidewalk-city-south.png", new Vector2(2730f, 2633f), new Vector2(2690f, 2629.5f));
+                // City stills follow place "city" (it moved +600 m in the world resize).
+                var c = CastPlacer.CityCentre();
+                Shot("people-sidewalk-city-north.png", c + new Vector2(-182f, -106.5f), c + new Vector2(-130f, -103.5f));
+                Shot("people-sidewalk-city-south.png", c + new Vector2(-120f, -117f), c + new Vector2(-160f, -120.5f));
+                // The resized city's block sidewalks and two landmark doors (CastPlacer.CitySpots).
+                Shot("people-sidewalk-city-block.png", c + new Vector2(-34f, 35f), c + new Vector2(20f, 31.5f));
+                int d = 0;
+                foreach (var door in CastPlacer.LandmarkDoors())
+                {
+                    if (d++ >= 2) break;
+                    var f = new Vector2(Mathf.Sin(door.z * Mathf.Deg2Rad), Mathf.Cos(door.z * Mathf.Deg2Rad));
+                    var at = new Vector2(door.x, door.y);
+                    Shot($"people-sidewalk-city-door{d}.png", at + f * 11f + new Vector2(f.y, -f.x) * 3f, at + f * 3f);
+                }
             }
             finally { UnityEngine.Object.DestroyImmediate(cam.gameObject); }
             Keepers(dir, render);

@@ -109,14 +109,20 @@ P = {
 }
 
 # Ocean on the west and north-west (the render's bay), mainland everywhere else (drive from NYC).
-OCEAN = [(-HALF - 50, -1150), (-2400, -1260), (-1750, -1030), (-1200, -820), (-640, -640), (-500, -400), (-640, -120), (-800, 300),
-         (-1160, 820), (-1310, 1260), (-1230, 1680), (-1060, 1950), (-1240, 2260), (-1520, 2520), (-1380, 2920),
-         (-1560, 3300), (-1820, HALF + 50), (-HALF - 50, HALF + 50)]
+# B683/B688: with the bigger world the sea is a bit smaller: the south-west shore runs farther north-west (more land
+# between the sea and the desert, where the river comes out) and the north coast bends west round a lighthouse
+# headland, leaving room for the fishing village, the marsh and the castle ruins.
+OCEAN = [(-HALF - 50, -450), (-3200, -620), (-2500, -900), (-1750, -1030), (-1200, -820), (-640, -640), (-500, -400), (-640, -120), (-800, 300),
+         (-1160, 820), (-1310, 1260), (-1230, 1680), (-1060, 1950), (-1240, 2260), (-1520, 2520), (-1650, 2900),
+         (-1900, 3250), (-2150, 3500), (-2700, 3560), (-2900, 3700), (-2750, 3860), (-2250, 3900), (-2350, 4150),
+         (-2650, HALF + 50), (-HALF - 50, HALF + 50)]
+HEADLAND = (-2600.0, 3720.0)
 
 # ------------------------------------------------------------------ masks
 ocean = polygon_mask(OCEAN)
 sd = ndimage.distance_transform_edt(~ocean).astype(np.float32) * D - ndimage.distance_transform_edt(ocean).astype(np.float32) * D
-sd += fbm(700, 3, seed=1) * 150 + fbm(160, 2, seed=2) * 30          # ragged, natural shoreline
+_hl = np.exp(-(((X - HEADLAND[0]) / 450) ** 2 + ((Z - HEADLAND[1]) / 300) ** 2)).astype(np.float32)
+sd += (fbm(700, 3, seed=1) * 150 + fbm(160, 2, seed=2) * 30) * (1 - 0.85 * _hl)   # ragged, natural shoreline (calmer on the headland)
 land = sd > 0
 SD = sd                            # kept under a second name: a later loop reuses "sd" for shop doors
 
@@ -125,7 +131,7 @@ def _shore(x, z, dx, dz):
     n_ = math.hypot(dx, dz)
     for t_ in range(0, 1500, 4):
         px_, pz_ = x + dx / n_ * t_, z + dz / n_ * t_
-        if sd[int((pz_ + HALF) / D), int((px_ + HALF) / D)] < 14:
+        if SD[int((pz_ + HALF) / D), int((px_ + HALF) / D)] < 14:
             return [round(px_, 1), round(pz_, 1)]
     raise SystemExit("no shore found")
 P["beach"] = _shore(-300.0, -432.0, -1.0, 0.0)
@@ -157,19 +163,45 @@ ROADS = [
     {"pts": [P["farm_liz"], [150, -900], [-300, -1250], [-1100, -1600], [-1550, -2000], [P["desert"][0] + 700, P["desert"][1] + 550], P["village_desert"]], "w": 2.6},
     {"pts": [BEACH, [(BEACH[0] - 300) / 2, -445], [-300, -432], [-235, -425]], "w": 2.4},             # coast lane
 ]
+# The bigger world's new land (B676-B684, B688). Roads 17-24 (appended, so the older indices above stay).
+P.update({
+    "lighthouse": [-2640.0, 3720.0], "ruins": [-1150.0, 3330.0], "marsh": [-1560.0, 2700.0],
+    "fairground": [1250.0, -430.0], "xc": [1650.0, -700.0], "orchard": [2700.0, -520.0], "lookout": [3420.0, -420.0],
+    "hills": [3050.0, -350.0], "canyon": [650.0, -3500.0], "pines": [3550.0, 1450.0], "logcamp": [3250.0, 1420.0],
+    "pass": [4050.0, -1720.0], "hut": [4130.0, -1650.0],
+})
+ROADS += [
+    {"pts": [[-900, 1850], [-850, 2250], [-1100, 2650], [-1400, 2950], [-1650, 3200], [-1800, 3480], [-1950, 3700]], "w": 2.4},   # 17 north coast road
+    {"pts": [[800, 36], [1050, -60], [1350, -250], [1800, -360], [2250, -330], [2700, -250], [3100, -170], [3420, -230]], "w": 2.8},  # 18 east road
+    {"pts": [[150, -900], [250, -1400], [380, -1900], [450, -2350], [560, -2800], [650, -3150]], "w": 2.6},    # 19 south road
+    {"pts": [[1950, 1700], [2400, 1600], [2850, 1530], [3250, 1450]], "w": 2.6},                        # 20 logging road
+    {"pts": [[2600, -2350], [3000, -2160], [3400, -2010], [3700, -1930], [3950, -1820], [3760, -1760], [3980, -1680], [4130, -1660]], "w": 2.4},  # 21 the pass: switchbacks to the hut
+    {"pts": [[-1950, 3700], [-2250, 3760], [-2620, 3725]], "w": 2.2},                                     # 22 lighthouse lane
+    {"pts": [[-1400, 2950], [-1260, 3140], [-1160, 3300]], "w": 2.2},                                     # 23 ruins lane
+    {"pts": [[1350, -250], [1270, -360]], "w": 2.4},                                                      # 24 fairground gate
+    {"pts": [[3100, -170], [3300, -330], [3405, -400]], "w": 2.2},                                         # 25 lookout lane
+]
+# The river (B677): from the east hills across the south to the sea, through a valley it has cut. Roads cross it at
+# a covered bridge (the tundra road) and at two fords (the south road and the desert road).
+RIVER = [(4480, -1450), (3900, -1560), (3300, -1650), (2700, -1700), (2100, -1640), (1500, -1880), (900, -2040),
+         (380, -2130), (-200, -2050), (-800, -1860), (-1300, -1720), (-1900, -1380), (-2500, -1050), (-2900, -800)]
 # Small towns along the long roads (B523; user: "Expand the world to have additional small towns scattered around"):
 # each sits 75 m off its road at a bend, with a lane in. (key, name, road, point on it, side, shops)
 TOWNS = [("town_pine", "Pine Hollow", 12, 2, 1, [("Shop_Hank", "Hank's General Store"), ("Shop_Hazel", "Hazel's Bakery")]),
          ("town_copper", "Copper Creek", 13, 2, -1, [("Shop_Walt", "Walt's General Store"), ("Shop_Dot", "Dot's Diner")]),
          ("town_maple", "Maple Ridge", 14, 2, 1, [("Shop_Ruth", "Ruth's General Store"), ("Shop_Amos", "Amos's Tack")]),
          ("town_dry", "Dry Wells", 15, 2, -1, [("Shop_Earl", "Earl's General Store")]),
-         ("town_bluebell", "Bluebell", 12, 4, -1, [("Shop_Lou", "Lou's General Store"), ("Shop_Pearl", "Pearl's Cafe")])]
+         ("town_bluebell", "Bluebell", 12, 4, -1, [("Shop_Lou", "Lou's General Store"), ("Shop_Pearl", "Pearl's Cafe")]),
+         # B681/B683 (the bigger world): a fishing village on the north coast, an east-road market town and a rail stop
+         ("town_gull", "Gull Harbor", 17, 4, 1, [("Shop_Lou", "Marge's Fish Market")]),
+         ("town_east", "Eastfield", 18, 4, 1, [("Shop_Hank", "Nell's General Store"), ("Shop_Ruth", "Otis's Feed and Seed")]),
+         ("town_rail", "Juniper Junction", 19, 3, -1, [("Shop_Walt", "Clem's General Store"), ("Shop_Dot", "Rhea's Diner")])]
 TOWN_IN = {}
 # Each small town's middle is different (user: "Not all towns should have square/fountain", "Random other features
 # instead"): a cobbled square with a fountain, a village green under a big shade tree, a windmill watering stop,
 # a bare dirt crossroads with hay and barrels, and a flower garden.
 TOWN_CENTRE = {"town_pine": "square", "town_copper": "green", "town_maple": "windmill", "town_dry": "crossroads",
-               "town_bluebell": "garden"}
+               "town_bluebell": "garden", "town_gull": "green", "town_east": "square", "town_rail": "crossroads"}
 for key_, name_, ri_, pi_, side_, shops_ in TOWNS:
     pts_ = ROADS[ri_]["pts"]
     a_, b_ = pts_[pi_ - 1], pts_[pi_ + 1]
@@ -185,7 +217,15 @@ for key_, name_, ri_, pi_, side_, shops_ in TOWNS:
 desert = blob(*P["desert"], 900, 380, seed=5, soft=160) * smoothstep(0, 120, sd)   # dunes ramp in from the shore
 tundra = blob(*P["tundra"], 1050, 330, seed=6, soft=180)
 forest = blob(*P["forest"], 640, 260, seed=7, soft=140)
-dark = np.maximum(blob(*P["darkForest"], 620, 220, seed=8, soft=90), blob(2500, 900, 380, 160, seed=9, soft=90))
+# B676 ("dark forest should be more substantial and differentiated"): bigger, with a third lobe toward the pine woods.
+dark = np.maximum.reduce([blob(*P["darkForest"], 820, 260, seed=8, soft=90), blob(2500, 900, 520, 180, seed=9, soft=90),
+                          blob(2150, 2050, 380, 150, seed=50, soft=90)])
+# The new land (B677-B684): masks for the regions the roads above lead to.
+marsh = blob(*P["marsh"], 300, 110, seed=51, soft=90) * smoothstep(10, 60, sd)
+hills = blob(*P["hills"], 720, 260, seed=52, soft=260)
+canyon = blob(*P["canyon"], 820, 300, seed=53, soft=200)
+pines = blob(*P["pines"], 600, 220, seed=54, soft=110)
+ruin_knoll = np.exp(-(((X - P["ruins"][0]) / 160) ** 2 + ((Z - P["ruins"][1]) / 160) ** 2)).astype(np.float32)
 # The city fills the north-east corner (B674, user Dec 23: "city should be 6x bigger than it is, taking up NE
 # corner"): a box out to the corner's mountain rim, its south-west side cut on a diagonal so Hollis Farm and the
 # gem mine stay in the country. city_sd is the distance outside its edge (negative inside).
@@ -276,6 +316,8 @@ drive_d = raster_lines(DRIVE)
 pads = [("town", P["town"], 100, 60), ("city", P["city"], P["cityR"] + 30, 80),
         ("village_winter", P["village_winter"], 62, 55), ("village_desert", P["village_desert"], 62, 55)]
 pads += [(t_[0], P[t_[0]], 62, 55) for t_ in TOWNS]
+pads += [("lighthouse", P["lighthouse"], 30, 30), ("ruins", P["ruins"], 42, 30), ("fairground", P["fairground"], 105, 60),
+         ("logcamp", P["logcamp"], 55, 40), ("hut", P["hut"], 22, 25)]
 for k in ["farm_heather", "farm_arianna", "farm_liz", "farm_willow"]:
     pads.append((k, P[k], 70, 50))
 pads += [("showgrounds", P["showgrounds"], 165, 60), ("dressage", P["dressage"], 55, 40), ("jump", P["jump"], 55, 40), ("racetrack", P["racetrack"], 95, 50),
@@ -313,7 +355,24 @@ h += rise * (40 + 175 * rid ** 2.0)
 h += north * (120 + 230 * (1 - np.abs(fbm(450, 4, seed=20)))) * smoothstep(5, 120, sd)
 h += east_edge * (60 + 120 * (1 - np.abs(fbm(400, 3, seed=21))))
 h += south_edge * (50 + 90 * (1 - np.abs(fbm(400, 3, seed=22))))
+# The mountain pass by the tundra (B684): a knot of peaks north-east of the tundra that the pass road climbs in
+# switchbacks to a saddle with a mountain hut.
+passm = blob(3950.0, -1900.0, 650, 220, seed=60, soft=220)
+h += passm * (35 + 85 * (1 - np.abs(fbm(300, 3, seed=61))))
 h += dark * 10 * np.abs(fbm(260, 2, seed=23))                                    # a little relief under the pines
+# The new land (B677-B684). Hill country east (B678): long rolling hills, with a high round hill for the lookout.
+h += hills * (18 + 22 * np.clip(fbm(430, 3, seed=55) + 0.4, 0, None) + 14 * (1 - np.abs(fbm(260, 3, seed=56))))
+h += 34 * np.exp(-(((X - P["lookout"][0]) / 260) ** 2 + ((Z - P["lookout"][1]) / 240) ** 2))
+h += 16 * ruin_knoll                                                             # the castle ruins stand on a knoll (B683)
+# Canyon and mesa land south (B679): flat-topped mesas in two tiers with steep sides, and a winding canyon cut
+# through the middle of them.
+_mn = fbm(520, 3, seed=57) + 0.35 * fbm(140, 2, seed=58)
+_tier = smoothstep(0.02, 0.07, _mn) + 0.7 * smoothstep(0.30, 0.34, _mn)
+CANYON_LINE = [(-100, -2900), (300, -3200), (500, -3550), (900, -3700), (1200, -4050)]
+_cdist = raster_lines([{"pts": [list(p_) for p_ in CANYON_LINE], "w": 0.0}])
+_cut = (1 - smoothstep(14, 40, _cdist + 12 * fbm(90, 2, seed=59)))
+mesa_core = smoothstep(0.35, 0.7, canyon)
+h = h + mesa_core * (14 + 42 * _tier) - canyon * 26 * _cut
 
 # Rolling hills (B517): the open land between the regions rolls in long low hills, away from the ranch, the town,
 # the show grounds and the city, which keep their level ground.
@@ -333,7 +392,7 @@ def limit_slope(hh, deg, iters):
     for _ in range(iters):
         g_ = np.minimum(g_, ndimage.minimum_filter(g_, size=3) + k_)
     return g_
-_free = (1 - np.clip(north + east_edge + south_edge, 0, 1)) * (1 - cliffs * smoothstep(8, 40, sd))
+_free = (1 - np.clip(north + east_edge + south_edge, 0, 1)) * (1 - cliffs * smoothstep(8, 40, sd)) * (1 - mesa_core)
 _lim = ndimage.gaussian_filter(limit_slope(h.astype(np.float32), 28.0, 220), 9 / D)   # blur: no flat facets
 h = h * (1 - _free) + _lim * _free
 _gy, _gx = np.gradient(h, D)
@@ -402,14 +461,18 @@ for key_, label_, mouth_, yaw_ in CAVES:
 
 # Homesteads (B406): small farms scattered along the far roads, where the people who live there put the player up
 # for the night. Each sits beside a road on its own level yard, with a lane to the door.
+_river_d0 = raster_lines([{"pts": [list(p_) for p_ in RIVER], "w": 0.0}])   # homesteads keep clear of the river valley
 HOMES = []                      # (key, name, yard center, yaw the house looks along, price in coins)
 for k_, (name_, price_, (nx_, nz_)) in enumerate([
         ("Miller Homestead", 8, (60, 1250)), ("Birch Creek Farm", 10, (-750, 1750)), ("Dawson Homestead", 12, (1500, 980)),
         ("Hollis Farm", 15, (2850, 2780)), ("Tanner Homestead", 7, (1500, -1080)), ("Snowline Farm", 14, (2400, -2100)),
         ("Abbott Homestead", 5, (-100, -1080)), ("Dry Creek Farm", 11, (-1400, -1950)), ("Calloway Homestead", 9, (1900, 1550)),
-        ("Whitfield Farm", 6, (-520, -700))]):
+        ("Whitfield Farm", 6, (-520, -700)),
+        # the bigger world's new land (B681)
+        ("Heron Homestead", 7, (-1250, 2450)), ("Pike Homestead", 9, (1900, -150)), ("Mesa View Farm", 10, (700, -2800)),
+        ("Timber Ridge Farm", 12, (2700, 1450))]):
     key_ = "home_%d" % (k_ + 1)
-    ok_ = (sd > 160) & (road_d > 40) & (road_d < 60) & (_slope0 < 8) & (np.hypot(X - nx_, Z - nz_) < 700)
+    ok_ = (sd > 160) & (road_d > 40) & (road_d < 60) & (_slope0 < 8) & (np.hypot(X - nx_, Z - nz_) < 700) & (_river_d0 > 160)
     for _n, c_, r_, _f in pads:
         ok_ &= pad_dist(_n, c_) > r_ + 130
     if not ok_.any():
@@ -510,34 +573,108 @@ for name, c, r, fall in pads:
             print("homestead", name, "leveling widened to %.0f m" % r1_)
 # The tundra road (B521 follow-up) climbed at up to 40% where it crosses the rises: cut and fill along it so the
 # grade stays under 14%, carried 14 m to each side; its two ends stay put.
-_tr = np.array(ROADS[14]["pts"], np.float64)
-_s = np.concatenate([[0], np.cumsum(np.hypot(*(_tr[1:] - _tr[:-1]).T))])
-_ss = np.arange(0, _s[-1], 2.0)
-_px, _pz = np.interp(_ss, _s, _tr[:, 0]), np.interp(_ss, _s, _tr[:, 1])
-_ii, _jj = np.clip(((_pz + HALF) / D).astype(int), 0, N - 1), np.clip(((_px + HALF) / D).astype(int), 0, N - 1)
-_prof = h[_ii, _jj].astype(np.float64)
-_t = _prof.copy()
-for _ in range(40000):
-    _d = np.diff(_t)
-    _ex = np.sign(_d) * np.maximum(np.abs(_d) - 0.14 * 2.0, 0)
-    if np.abs(_ex).max() < 0.003:
-        break
-    _t[:-1] += 0.25 * _ex
-    _t[1:] -= 0.25 * _ex
-    _t[:40] = _prof[:40]
-    _t[-40:] = _prof[-40:]
-_dl = (_t - _prof).astype(np.float32)
-_acc = np.zeros((N, N), np.float32)
-_wt = np.zeros((N, N), np.float32)
-_wmax = np.zeros((N, N), np.float32)
-for k_ in np.nonzero(np.abs(_dl) > 0.02)[0]:
-    sl_ = (slice(max(_ii[k_] - 7, 0), _ii[k_] + 8), slice(max(_jj[k_] - 7, 0), _jj[k_] + 8))
-    w_ = (1 - smoothstep(6.0, 15.0, np.hypot(X[sl_] - _px[k_], Z[sl_] - _pz[k_]))).astype(np.float32)
-    _acc[sl_] += w_ * _dl[k_]
-    _wt[sl_] += w_
-    _wmax[sl_] = np.maximum(_wmax[sl_], w_)
-h = h + _wmax * np.where(_wt > 0, _acc / np.maximum(_wt, 1e-6), 0.0)
-print("tundra road: worst grade %.0f%% -> %.0f%% along it" % (100 * np.abs(np.diff(_prof)).max() / 2.0, 100 * np.abs(np.diff(_t)).max() / 2.0))
+def grade_road(hh, pts, label, cap=0.14, keep=40):
+    """Cut and fill along a road so its grade stays under cap, carried 6-15 m to each side; the ends stay put."""
+    _tr = np.array(pts, np.float64)
+    _s = np.concatenate([[0], np.cumsum(np.hypot(*(_tr[1:] - _tr[:-1]).T))])
+    _ss = np.arange(0, _s[-1], 2.0)
+    _px, _pz = np.interp(_ss, _s, _tr[:, 0]), np.interp(_ss, _s, _tr[:, 1])
+    _ii, _jj = np.clip(((_pz + HALF) / D).astype(int), 0, N - 1), np.clip(((_px + HALF) / D).astype(int), 0, N - 1)
+    _prof = hh[_ii, _jj].astype(np.float64)
+    _t = _prof.copy()
+    keep = min(keep, len(_t) // 4)
+    for _ in range(150000):
+        _d = np.diff(_t)
+        _ex = np.sign(_d) * np.maximum(np.abs(_d) - cap * 2.0, 0)
+        if np.abs(_ex).max() < 0.003:
+            break
+        _t[:-1] += 0.25 * _ex
+        _t[1:] -= 0.25 * _ex
+        _t[:keep] = _prof[:keep]
+        _t[-keep:] = _prof[-keep:]
+    _dl = (_t - _prof).astype(np.float32)
+    _acc = np.zeros((N, N), np.float32)
+    _wt = np.zeros((N, N), np.float32)
+    _wmax = np.zeros((N, N), np.float32)
+    for k_ in np.nonzero(np.abs(_dl) > 0.02)[0]:
+        sl_ = (slice(max(_ii[k_] - 7, 0), _ii[k_] + 8), slice(max(_jj[k_] - 7, 0), _jj[k_] + 8))
+        w_ = (1 - smoothstep(6.0, 15.0, np.hypot(X[sl_] - _px[k_], Z[sl_] - _pz[k_]))).astype(np.float32)
+        _acc[sl_] += w_ * _dl[k_]
+        _wt[sl_] += w_
+        _wmax[sl_] = np.maximum(_wmax[sl_], w_)
+    _wk = int(np.argmax(np.abs(np.diff(_t))))
+    print("%s: worst grade %.0f%% -> %.0f%% along it (at %.0f, %.0f, sample %d of %d)" % (label, 100 * np.abs(np.diff(_prof)).max() / 2.0,
+          100 * np.abs(np.diff(_t)).max() / 2.0, _px[_wk], _pz[_wk], _wk, len(_t)))
+    return hh + _wmax * np.where(_wt > 0, _acc / np.maximum(_wt, 1e-6), 0.0)
+h = grade_road(h, ROADS[14]["pts"], "tundra road", keep=6)
+for ri_, lab_ in ((17, "north coast road"), (18, "east road"), (19, "south road"), (20, "logging road"), (21, "pass road"),
+                  (22, "lighthouse lane"), (25, "lookout lane")):
+    h = grade_road(h, ROADS[ri_]["pts"], lab_, keep=2 if ri_ == 21 else 10)
+# The marsh (B683 pick 7): low wet ground a hand above the sea, with shallow open pools among the reeds.
+_mh = 0.45 + 0.55 * fbm(70, 2, seed=62) + 0.3 * fbm(25, 1, seed=63)
+_mh = np.where(fbm(110, 2, seed=64) < -0.12, -0.35 + 0.1 * fbm(30, 1, seed=65), _mh)       # pools
+_mw = smoothstep(0.15, 0.6, marsh)
+h = h * (1 - _mw) + _mh * _mw
+# The river (B677). Its surface follows the ground down from the east hills to the sea, never rising; the bed is
+# 0.9 m below it (a horse wades across), and the valley sides rise from the banks at about 9 degrees.
+def _crossing(a_pts, b_pts):
+    """First point where two polylines cross, with the segment direction of the first."""
+    for i_ in range(len(a_pts) - 1):
+        p1, p2 = np.array(a_pts[i_], float), np.array(a_pts[i_ + 1], float)
+        for j_ in range(len(b_pts) - 1):
+            q1, q2 = np.array(b_pts[j_], float), np.array(b_pts[j_ + 1], float)
+            r_, s_ = p2 - p1, q2 - q1
+            den_ = r_[0] * s_[1] - r_[1] * s_[0]
+            if abs(den_) < 1e-9:
+                continue
+            t_ = ((q1 - p1)[0] * s_[1] - (q1 - p1)[1] * s_[0]) / den_
+            u_ = ((q1 - p1)[0] * r_[1] - (q1 - p1)[1] * r_[0]) / den_
+            if 0 <= t_ <= 1 and 0 <= u_ <= 1:
+                return p1 + t_ * r_, r_ / np.linalg.norm(r_)
+    return None, None
+_rv = np.array(RIVER, np.float64)
+_rs = np.concatenate([[0], np.cumsum(np.hypot(*(_rv[1:] - _rv[:-1]).T))])
+_rss = np.arange(0, _rs[-1], 3.0)
+RX, RZ = np.interp(_rss, _rs, _rv[:, 0]), np.interp(_rss, _rs, _rv[:, 1])
+RX = RX + 28 * np.sin(_rss / 97.0) + 14 * np.sin(_rss / 41.0 + 1.3)             # meanders
+RZ = RZ + 28 * np.cos(_rss / 113.0) + 14 * np.sin(_rss / 37.0)
+_ri = np.clip(((RZ + HALF) / D).astype(int), 0, N - 1)
+_rj = np.clip(((RX + HALF) / D).astype(int), 0, N - 1)
+_g = ndimage.gaussian_filter1d(h[_ri, _rj].astype(np.float64), 60)
+RSURF = np.minimum.accumulate(_g) - 1.2
+RSURF = np.minimum(RSURF, np.maximum(-0.3, (len(RSURF) - 1 - np.arange(len(RSURF))) * 0.012 - 0.3))   # reach the sea level at the mouth
+RIVW = 6.5 + 4.5 * _rss / _rss[-1]                                               # half width, wider downstream
+FORDS = []
+for ri_ in (19, 15):                                                          # the south road and the desert road
+    c_, _dir = _crossing(ROADS[ri_]["pts"], [[x_, z_] for x_, z_ in zip(RX, RZ)])
+    if c_ is not None:
+        FORDS.append((float(c_[0]), float(c_[1])))
+BRIDGE, BRIDGE_DIR = _crossing(ROADS[14]["pts"], [[x_, z_] for x_, z_ in zip(RX, RZ)])
+_mark = np.zeros((N, N), bool)
+_mark[_ri, _rj] = True
+_rdist, (_ni, _nj) = ndimage.distance_transform_edt(~_mark, return_indices=True)
+_rdist = _rdist.astype(np.float32) * D
+_ix = -np.ones((N, N), np.int32)
+_ix[_ri, _rj] = np.arange(len(_ri))
+_near = _ix[_ni, _nj]
+_surf = RSURF[_near].astype(np.float32)
+_w = RIVW[_near].astype(np.float32)
+_depth = np.full((N, N), 0.9, np.float32)
+for fx_, fz_ in FORDS:                                                        # fords: wide and shallow
+    _f = 1 - smoothstep(10.0, 30.0, np.hypot(X - fx_, Z - fz_))
+    _depth = _depth * (1 - _f) + 0.32 * _f
+    _w = _w * (1 - _f) + (_w + 5.0) * _f
+_bed = _surf - _depth * (1 - (np.minimum(_rdist, _w) / _w) ** 2)
+_valley = _surf + 0.3 + np.maximum(_rdist - _w, 0) * 0.16
+_inriver = _rdist < _w
+_newh = np.where(_inriver, _bed, np.minimum(h, _valley))
+_rw = 1 - smoothstep(250.0, 400.0, _rdist)                                   # only near the river
+for _n, c_, r_, f_ in pads:                                                   # and never under a yard or a town
+    _rw = _rw * smoothstep(r_ + 10, r_ + f_ + 60, pad_dist(_n, c_))
+h = h * (1 - _rw) + _newh * _rw
+RIVER_SURF = np.where(_inriver, _surf, -1e3).astype(np.float32)               # for the water depth map
+print("river: %.1f km, surface %.0f m at the source, %d fords, bridge at %s" % (_rss[-1] / 1000, RSURF[0], len(FORDS),
+      None if BRIDGE is None else (round(float(BRIDGE[0])), round(float(BRIDGE[1])))))
 # Side caves (user, Dec 23: "Hilltop Cave - can't enter?"): the hills raised behind the mouths (B517) filled the
 # tunnels with ground, so the floor stood up to 13 m high inside them. Cut a level floor through each tunnel.
 for key_, label_, mouth_, yaw_ in CAVES:
@@ -627,7 +764,18 @@ rock = smoothstep(26, 40, slope) + cliffs * smoothstep(12, 30, sd) * smoothstep(
 W[L["rock"]] = rock * 3.0 * (1 - 0.75 * tundra)
 snow = np.maximum(tundra * smoothstep(0.2, 0.7, tundra), smoothstep(165, 250, h + 25 * n1))
 W[L["snow"]] = snow * 3.5 * (1 - smoothstep(34, 48, slope) * 0.7)
-W[L["path"]] = road * 6.0
+# The new land (B676-B684): the canyon's mesas are bare rock and sand, the marsh is rough wet meadow with mud,
+# the river banks are sand and gravel, the pine woods carry a needle floor, the pass is rock above the trees.
+_bare = mesa_core * (0.5 + 0.5 * smoothstep(8, 22, slope))
+W[L["rock"]] += _bare * 4.0 + canyon * _cut * 3.0
+W[L["sand"]] += canyon * 2.2 * (1 - _cut)
+for k_ in ("grass", "meadow", "field"):
+    W[L[k_]] *= 1 - 0.85 * smoothstep(0.2, 0.6, canyon)
+W[L["meadow"]] += _mw * 3.0
+W[L["beach"]] += (1 - smoothstep(0.0, 4.0, _rdist - _w)) * _rw * 4.0
+W[L["forest"]] += pines * 1.4
+W[L["rock"]] += passm * smoothstep(90, 140, h) * 2.5
+W[L["path"]] = road * 6.0 + _mw * 1.6 * smoothstep(0.1, 0.4, fbm(40, 2, seed=66))   # mud in the marsh
 d_city = np.hypot(X - P["city"][0], Z - P["city"][1])
 city_ground = 1 - smoothstep(-8, 22, city_sd)                  # bare ground under the city's street plates
 for ci_, cj_ in CITY_LAWNS:                                     # parks are lawn (B674)
@@ -753,10 +901,13 @@ for name, c, r, fall in pads:
     clear *= smoothstep(r, r + 15, d)
 clear *= smoothstep(45, 95, sd) * (1 - desert) * (fields < 0.05)       # woods stop short of the sand (B342)
 clear *= 1 - beach_zone * (1 - smoothstep(150, 200, sd))
+clear *= (1 - 0.92 * _mw) * smoothstep(4.0, 14.0, _rdist - _w)                    # open marsh; no trees in the river
 clear *= np.maximum(np.abs(X) > 330, np.abs(Z) > 330)            # the ranch places its own trees
 groves = np.clip((fbm(240, 3, seed=40) + 0.12) * 3.4, 0, 1)         # woods between farms, not wall to wall
 dens_broad = np.clip(forest * 1.0 + groves * 0.55 * (1 - dark), 0, 1) * (1 - tundra * 0.9)
-dens_pine = np.clip(dark * 1.25 + north * 0.85 * smoothstep(250, 180, h) + tundra * 0.12 * smoothstep(200, 120, h), 0, 1.25)
+dens_broad *= 1 - 0.88 * canyon
+dens_pine = np.clip(dark * 1.25 + north * 0.85 * smoothstep(250, 180, h) + tundra * 0.12 * smoothstep(200, 120, h)
+                    + pines * 1.15 + passm * 0.7 * smoothstep(150, 95, h), 0, 1.25) * (1 - 0.9 * canyon)
 dens_broad *= clear * smoothstep(36, 26, slope)
 dens_pine *= clear * smoothstep(40, 28, slope) * (1 - snow * 0.6)
 
@@ -781,7 +932,8 @@ for mask, kinds in [(is_pine, None), (is_broad, None)]:
     for k in idx:
         if mask is is_pine:
             proto = PI["PineA"] if pick[k] < 0.55 else PI["PineB"]
-            s = tr.uniform(0.6, 1.5) * (1.1 if dark[ii[k], jj[k]] > 0.5 else 0.95)
+            # B676: the Dark Forest is old growth, with taller, heavier trees than any other wood
+            s = tr.uniform(1.15, 1.95) if dark[ii[k], jj[k]] > 0.5 else tr.uniform(0.6, 1.5) * 0.95
         else:
             if pick[k] < autumn[k]:
                 proto = PI["AutumnA"]
@@ -866,6 +1018,18 @@ for key_, *_rest in TOWNS:
             trees.append((V[0] + r_ * math.cos(th2_), V[1] + r_ * math.sin(th2_),
                           [PI["TreeA"], PI["TreeB"], PI["TreeC"]][int(yt.integers(0, 3))], yt.uniform(0.7, 0.95),
                           yt.uniform(0, 360)))
+# The orchard on the east road (B678): rows of small fruit trees on the hillside below the road.
+_oc = P["orchard"]
+_on = 0
+for a_ in range(-7, 8):
+    for b_ in range(-5, 6):
+        tx_, tz_ = _oc[0] + a_ * 7.5 + yt.uniform(-0.5, 0.5), _oc[1] + b_ * 7.0 + yt.uniform(-0.5, 0.5)
+        i_, j_ = int((tz_ + HALF) / D), int((tx_ + HALF) / D)
+        if road_d[i_, j_] < 9 or slope[i_, j_] > 16:
+            continue
+        trees.append((tx_, tz_, PI["TreeB"], yt.uniform(0.42, 0.55), yt.uniform(0, 360)))
+        _on += 1
+print("orchard trees", _on)
 trees = np.array(trees, np.float32)
 print("trees", len(trees), {p: int((trees[:, 2] == i).sum()) for i, p in enumerate(PROTOS)})
 
@@ -1553,7 +1717,7 @@ map_places = [{"name": n, "x": float(P[k][0]), "z": float(P[k][1]), "hidden": k 
     ("Dark Forest", "darkForest"), ("Cave", "cave"), ("Gem Mine", "mine"), ("City", "city"), ("Desert", "desert"),
     ("Tundra", "tundra"), ("Sea City", "mercity")]]
 # Regions are found by stepping inside them (B675, user Dec 23): their rough radius goes with the place.
-REGION_R = {"Forest": 640.0, "Dark Forest": 620.0, "Desert": 900.0, "Tundra": 1050.0, "City": 750.0, "Beach": 120.0}
+REGION_R = {"Forest": 640.0, "Dark Forest": 820.0, "Desert": 900.0, "Tundra": 1050.0, "City": 750.0, "Beach": 120.0}
 for mp_ in map_places:
     if mp_["name"] in REGION_R:
         mp_["r"] = REGION_R[mp_["name"]]
@@ -1564,7 +1728,7 @@ for mp_ in map_places:
         mp_["cave"], mp_["label"] = True, "Mossy Cave"
 # Appended after the sea city so the saved "found places" bits keep their meaning (WorldMap stores them by index).
 map_places += [{"name": label_, "x": float(mouth_[0]), "z": float(mouth_[1]), "hidden": False, "cave": True} for _k, label_, mouth_, _y in CAVES]
-map_places += [{"name": name_, "x": float(c_[0]), "z": float(c_[1]), "hidden": False} for _k, name_, c_, _y, _p in HOMES]
+map_places += [{"name": name_, "x": float(c_[0]), "z": float(c_[1]), "hidden": False} for _k, name_, c_, _y, _p in HOMES[:10]]
 map_places += [{"name": "Winter Village", "x": P["village_winter"][0], "z": P["village_winter"][1], "hidden": False},
                {"name": "Desert Village", "x": P["village_desert"][0], "z": P["village_desert"][1], "hidden": False}]
 markers = [marker("RaceStart", Rc[0], Rc[1] - rz_, 90.0),          # finish line before the grandstand; counter-clockwise
@@ -1802,8 +1966,152 @@ P["city_horse_yard"] = [float(Hm[0]), float(Hm[1] + 18)]
 map_places += [{"name": "City Market", "x": P["city_market"][0], "z": P["city_market"][1], "hidden": False},
                {"name": "City Horse Market", "x": float(Hm[0]), "z": float(Hm[1]), "hidden": False},
                {"name": "Grand Hotel", "x": P["city_hotel"][0], "z": P["city_hotel"][1], "hidden": False}]
-map_places += [{"name": t_[1], "x": P[t_[0]][0], "z": P[t_[0]][1], "hidden": False} for t_ in TOWNS]   # small towns (B523)
+map_places += [{"name": t_[1], "x": P[t_[0]][0], "z": P[t_[0]][1], "hidden": False} for t_ in TOWNS[:5]]   # small towns (B523)
 _CITY_LANDMARKS_LATE = [{"name": n_, "x": float(c_[0]), "z": float(c_[1]), "hidden": False} for n_, c_ in CITY_LANDMARKS]
+
+# --- the bigger world's new places (B676-B684, B688): what stands at the ends of the new roads
+rng_cp = np.random.default_rng(688)
+COUNTRY_PLACES = []                      # (map name, x, z, region radius or 0), appended last to the map places
+def board(name, x, z, toward):
+    put("FarmSign", x, z, r=yaw_to(toward[0] - x, toward[1] - z), col=1, cell=cell(name))
+# Lighthouse on the headland (B683 pick 1), its door toward the lane, rocks below it.
+Lh = P["lighthouse"]
+lane_ = ROADS[22]["pts"]
+put("Lighthouse", Lh[0], Lh[1], r=yaw_to(lane_[1][0] - Lh[0], lane_[1][1] - Lh[1]), col=2)
+board("Point Lookout Light", lane_[0][0] + 8, lane_[0][1] - 6, lane_[0])
+for k_ in range(14):
+    th_ = rng_cp.uniform(0, 2 * math.pi)
+    x_, z_ = Lh[0] + math.cos(th_) * rng_cp.uniform(40, 120), Lh[1] + math.sin(th_) * rng_cp.uniform(40, 120)
+    if 0 < SD[int((z_ + HALF) / D), int((x_ + HALF) / D)] < 30:
+        put("BeachRock", x_, z_, r=float(rng_cp.uniform(0, 360)), s=float(rng_cp.uniform(1.2, 3.0)), col=1, dy=-0.2)
+COUNTRY_PLACES.append(("Point Lookout Light", Lh[0], Lh[1], 0))
+# Gull Harbor (B683 pick 2): the small-town ring is built with the other towns; here its harbor: a pier, boats,
+# barrels and nets by the water.
+Gh = P["town_gull"]
+_sea = [Gh[0] - TOWN_IN["town_gull"][0], Gh[1] - TOWN_IN["town_gull"][1]]
+hp_ = _shore(Gh[0], Gh[1], _sea[0], _sea[1])
+hy_ = yaw_to(_sea[0], _sea[1])
+put("Pier", hp_[0], hp_[1], r=hy_, col=2, y=0.0)
+for k_, off_ in enumerate((-9.0, 9.0, 14.0)):
+    bx_, bz_ = local(hp_, hy_, off_, 6.0 + 7 * k_)
+    put("Rowboat", bx_, bz_, r=hy_ + 25 * (k_ - 1), col=1, dy=-0.05)
+for k_ in range(6):
+    bx_, bz_ = local(hp_, hy_, rng_cp.uniform(-12, 12), -rng_cp.uniform(4, 14))
+    put("Barrel", bx_, bz_, r=float(rng_cp.uniform(0, 360)), col=1)
+_lane_g = [list(TOWN_IN["town_gull"]), [round(hp_[0] - _sea[0] / math.hypot(*_sea) * 10, 1), round(hp_[1] - _sea[1] / math.hypot(*_sea) * 10, 1)]]
+# The marsh (B683 pick 7): reeds in clumps, a boardwalk-like pier into a pool, a few dead snags.
+Mh = P["marsh"]
+_nr = 0
+for k_ in range(260):
+    x_, z_ = Mh[0] + rng_cp.uniform(-300, 300), Mh[1] + rng_cp.uniform(-300, 300)
+    i_, j_ = int((z_ + HALF) / D), int((x_ + HALF) / D)
+    if marsh[i_, j_] < 0.4 or road_d[i_, j_] < 8:
+        continue
+    put("DuneGrass", x_, z_, r=float(rng_cp.uniform(0, 360)), s=float(rng_cp.uniform(1.1, 2.0)), col=0, dy=-0.05)
+    _nr += 1
+board("Saltmarsh", *local(ROADS[17]["pts"][2], 0, 9, 0), Mh)
+COUNTRY_PLACES.append(("Saltmarsh", Mh[0], Mh[1], 300.0))
+# Castle ruins on their knoll (B683 pick 4): a broken curtain wall round a court, two shattered towers.
+Rn = P["ruins"]
+for k_ in range(6):
+    th_ = 2 * math.pi * k_ / 6 + 0.3
+    if k_ == 4:
+        continue                                                         # the fallen side, toward the lane
+    x_, z_ = Rn[0] + 24 * math.cos(th_), Rn[1] + 24 * math.sin(th_)
+    put("RuinWall", x_, z_, r=math.degrees(-th_) + 90 + float(rng_cp.uniform(-6, 6)), col=2, dy=-0.3)
+for th_ in (0.3 + math.pi / 6, 0.3 + 7 * math.pi / 6):
+    put("RuinTower", Rn[0] + 27 * math.cos(th_), Rn[1] + 27 * math.sin(th_), r=float(rng_cp.uniform(0, 360)), col=2, dy=-0.3)
+board("Castle Ruins", *ROADS[23]["pts"][0], Rn)
+COUNTRY_PLACES.append(("Castle Ruins", Rn[0], Rn[1], 0))
+# The river (B677): the covered bridge where the tundra road crosses it, fords where two more roads do.
+if BRIDGE is not None:
+    put("CoveredBridge", float(BRIDGE[0]), float(BRIDGE[1]), r=yaw_to(float(BRIDGE_DIR[0]), float(BRIDGE_DIR[1])), col=2,
+        y=float(RSURF[int(np.argmin(np.hypot(RX - BRIDGE[0], RZ - BRIDGE[1])))]) + 1.15)   # deck level with the banks at its ends
+    COUNTRY_PLACES.append(("Covered Bridge", float(BRIDGE[0]), float(BRIDGE[1]), 0))
+for k_, (fx_, fz_) in enumerate(FORDS):
+    COUNTRY_PLACES.append((["Juniper Ford", "Dry Creek Ford"][k_], fx_, fz_, 0))
+COUNTRY_PLACES.append(("River Valley", float(RX[len(RX) // 2]), float(RZ[len(RZ) // 2]), 0))
+rivers = [{"flat": [float(round(v_, 2)) for k_ in range(0, len(RX), 3) for v_ in (RX[k_], RSURF[k_], RZ[k_],
+          RIVW[k_] + (5.0 if any(math.hypot(RX[k_] - fx_, RZ[k_] - fz_) < 20 for fx_, fz_ in FORDS) else 0.0))]}]
+# The county fairground and the cross-country course (B682): show barns, vendor tents, a grandstand on a ring,
+# and a loop of logs and brush fences across the meadow beyond it.
+Fg = P["fairground"]
+fy_ = yaw_to(ROADS[24]["pts"][0][0] - Fg[0], ROADS[24]["pts"][0][1] - Fg[1])
+cs_ = [local(Fg, fy_, u_, v_) for u_, v_ in ((-35, -20), (35, -20), (35, 30), (-35, 30))]
+for k_ in range(4):
+    fence_line(cs_[k_], cs_[(k_ + 1) % 4], gap=(4.0, 8.0) if k_ == 0 else None)
+put("Grandstand", *local(Fg, fy_, 0, -32), r=fy_ + 180, col=2)
+for k_ in range(6):
+    tx_, tz_ = local(Fg, fy_, -45 + 18 * k_, 52)
+    put("FairTent", tx_, tz_, r=fy_ + 180, col=2)
+for u_ in (-60, 60):
+    put("HomesteadShed", *local(Fg, fy_, u_, 10), r=fy_ + (90 if u_ < 0 else -90), col=2)
+for k_ in range(8):
+    put("HayStack", *local(Fg, fy_, -70 + 20 * k_, -55), r=float(rng_cp.uniform(0, 360)), col=1)
+board("County Fairground", *ROADS[24]["pts"][0], Fg)
+COUNTRY_PLACES.append(("County Fairground", Fg[0], Fg[1], 0))
+Xc = P["xc"]
+for k_ in range(12):
+    th_ = 2 * math.pi * k_ / 12
+    x_, z_ = Xc[0] + 230 * math.cos(th_) + rng_cp.uniform(-25, 25), Xc[1] + 160 * math.sin(th_) + rng_cp.uniform(-25, 25)
+    i_, j_ = int((z_ + HALF) / D), int((x_ + HALF) / D)
+    if road_d[i_, j_] < 12 or slope[i_, j_] > 12:
+        continue
+    put("XcLog" if k_ % 3 else "XcBrush", x_, z_, r=math.degrees(-th_), col=2)
+COUNTRY_PLACES.append(("Cross-Country Course", Xc[0], Xc[1], 0))
+# Hill country (B678): the orchard below the east road and the lookout tower on the high round hill.
+COUNTRY_PLACES.append(("Hill Country", P["hills"][0], P["hills"][1], 700.0))
+Oc = P["orchard"]
+board("Eastfield Orchard", Oc[0], Oc[1] + 62, ROADS[18]["pts"][5])
+put("HomesteadShed", Oc[0] + 64, Oc[1] + 10, r=-90, col=2)
+COUNTRY_PLACES.append(("Eastfield Orchard", Oc[0], Oc[1], 0))
+Lk = P["lookout"]
+_lk = ROADS[25]["pts"][-1]
+put("LookoutTower", _lk[0] + 9, _lk[1] - 9, r=45, col=2)
+COUNTRY_PLACES.append(("Hilltop Lookout", _lk[0] + 9, _lk[1] - 9, 0))
+# Canyon and mesa land (B679).
+COUNTRY_PLACES.append(("Red Rock Canyon", P["canyon"][0], P["canyon"][1], 800.0))
+# Pine woods and the logging camp (B680): a sawmill, log piles and a bunkhouse in a clearing.
+COUNTRY_PLACES.append(("Pine Woods", P["pines"][0], P["pines"][1], 600.0))
+Lc = P["logcamp"]
+ly_ = yaw_to(ROADS[20]["pts"][-1][0] - Lc[0], ROADS[20]["pts"][-1][1] - Lc[1])
+put("Sawmill", *local(Lc, ly_, 0, -6), r=ly_, col=2)
+for k_ in range(5):
+    put("LogPile", *local(Lc, ly_, -28 + 14 * k_, -32), r=ly_ + float(rng_cp.uniform(-8, 8)), col=2)
+put("HomesteadShed", *local(Lc, ly_, 30, 6), r=ly_ - 90, col=2)
+put("Campfire", *local(Lc, ly_, 18, 22), col=1)
+board("Logging Camp", *ROADS[20]["pts"][-1], Lc)
+COUNTRY_PLACES.append(("Logging Camp", Lc[0], Lc[1], 0))
+# The mountain pass (B684): the hut at the saddle.
+Ht = P["hut"]
+put("MountainHut", Ht[0], Ht[1], r=yaw_to(ROADS[21]["pts"][-2][0] - Ht[0], ROADS[21]["pts"][-2][1] - Ht[1]), col=2)
+put("Campfire", Ht[0] - 8, Ht[1] - 9, col=1)
+board("Mountain Pass", *ROADS[21]["pts"][1], P["pass"])
+COUNTRY_PLACES.append(("Mountain Pass", P["pass"][0], P["pass"][1], 0))
+COUNTRY_PLACES.append(("Mountain Hut", Ht[0], Ht[1], 0))
+# Juniper Junction's rail stop (B681): a depot with its platform on a short stretch of track by the town.
+Jj = P["town_rail"]
+_in = math.atan2(TOWN_IN["town_rail"][1] - Jj[1], TOWN_IN["town_rail"][0] - Jj[0])
+sx_, sz_ = Jj[0] - 60 * math.cos(_in), Jj[1] - 60 * math.sin(_in)
+ty_ = math.degrees(math.atan2(math.cos(_in), -math.sin(_in)))               # the track runs across the way in
+sy_ = ground(sx_, sz_)
+put("RailStation", sx_, sz_, r=ty_ + 90, col=2, y=sy_)
+for k_ in range(-8, 9):
+    rx_, rz_ = local((sx_, sz_), ty_ + 90, 0, 0)
+    tx_, tz_ = sx_ + k_ * 12 * math.sin(math.radians(ty_)), sz_ + k_ * 12 * math.cos(math.radians(ty_))
+    tx_, tz_ = local((tx_, tz_), ty_ + 90, 0, -2.6)
+    put("RailTrack", tx_, tz_, r=ty_, col=0, dy=0.02)
+COUNTRY_PLACES.append(("Juniper Junction Depot", sx_, sz_, 0))
+# The Dark Forest (B676): fallen trunks and old stumps on its floor.
+_nd = 0
+for k_ in range(900):
+    x_, z_ = rng_cp.uniform(900, 2900), rng_cp.uniform(400, 2500)
+    i_, j_ = int((z_ + HALF) / D), int((x_ + HALF) / D)
+    if dark[i_, j_] < 0.6 or road_d[i_, j_] < 10 or pad_clear[i_, j_] < 0.5:
+        continue
+    put("XcLog", x_, z_, r=float(rng_cp.uniform(0, 360)), s=[float(rng_cp.uniform(1.0, 1.8)), 1.0, 1.0], col=1, dy=-0.55)
+    _nd += 1
+print("country places", len(COUNTRY_PLACES), "reeds", _nr, "deadfall", _nd)
 
 # --- the hidden mer-city on the deep sea floor. Nothing of it reaches the surface: the water is opaque below 2 m and
 # its color stops changing below 16 m; the tallest spire ends 14 m under the surface. The only way in is the cave.
@@ -1828,6 +2136,14 @@ for name, deg, rad in (("Shell Theater", 45, 80), ("Coral Garden", 135, 80), ("K
 # on the map once the sea city is found; appended last so earlier places keep their found-bit
 map_places += [{"name": n_, "x": float(v_[0]), "z": float(v_[1]), "hidden": True} for n_, v_ in MER_SPOTS.items()]
 map_places += _CITY_LANDMARKS_LATE                    # city landmarks (B674), last so earlier found-bits keep their index
+# The bigger world's new places (B676-B684, B688), after everything older for the same reason.
+map_places += [{"name": t_[1], "x": P[t_[0]][0], "z": P[t_[0]][1], "hidden": False} for t_ in TOWNS[5:]]
+map_places += [{"name": name_, "x": float(c_[0]), "z": float(c_[1]), "hidden": False} for _k, name_, c_, _y, _p in HOMES[10:]]
+for n_, x_, z_, r_ in COUNTRY_PLACES:
+    map_places.append({"name": n_, "x": float(x_), "z": float(z_), "hidden": False, **({"r": float(r_)} if r_ else {})})
+if len(map_places) > 150:
+    raise SystemExit("too many map places for WorldMap.MaxPlaces (150): %d" % len(map_places))
+print("map places", len(map_places))
 for name, model in (("Shell Theater", "MerTheater"), ("Kelp Stables", "MerStable")):
     x, z = MER_SPOTS[name]
     put(model, x, z, r=yaw_to(Mc[0] - x, Mc[1] - z), col=2, y=mc_y)          # open side toward the city
@@ -1895,7 +2211,7 @@ road_flat = [{"flat": [float(v) for pt in rd["pts"] for v in pt]} for rd in ROAD
             [{"flat": [float(v) for pt in ln for v in pt]} for ln in LANES]
 json.dump({"props": props, "signs": sign_texts, "shops": shop_doors, "people": people, "zones": zones, "roads": road_flat,
            "portals": portals, "sea": sea, "inns": inns, "markers": markers, "mapPlaces": map_places, "half": float(HALF),
-           "landmarks": landmark_doors,
+           "landmarks": landmark_doors, "rivers": rivers,
            "lanes": [{"flat": [float(v) for pt in ln for v in pt]} for ln in LANES]}, open(os.path.join(OUT, "props.json"), "w"))
 print("props", len(props), "signs", len(sign_texts))
 
@@ -1939,7 +2255,8 @@ from PIL import Image
 WD = 1024
 cw = np.linspace(0, N - 1, WD)
 # Image top row is v = 1 = north, so flip rows (array row 0 is south).
-dep = ndimage.map_coordinates(np.clip(-h, 0, 40) / 40.0, np.meshgrid(cw, cw, indexing="ij"), order=1)
+_wdep = np.maximum(np.clip(-h, 0, 40), np.clip(RIVER_SURF - h, 0, 40))      # the river is shaded by the same map (B677)
+dep = ndimage.map_coordinates(_wdep / 40.0, np.meshgrid(cw, cw, indexing="ij"), order=1)
 Image.fromarray(np.uint8(np.round(dep[::-1] * 255))).convert("RGB").save(os.path.join(OUT, "..", "Art", "Textures", "world_water_depth.png"))
 NW = 512
 fr = np.fft.fftfreq(NW)
@@ -1965,7 +2282,7 @@ col = np.array([[0.36, 0.52, 0.20], [0.50, 0.58, 0.26], [0.55, 0.45, 0.32], [0.8
 rgb = np.tensordot(np.moveaxis(W, 0, -1), col, axes=1)
 ls = np.clip(0.75 + (-gx * 0.6 + gy * 0.6) * 1.2, 0.35, 1.3)[..., None]
 rgb = rgb * ls
-water = (h < 0)[..., None]
+water = ((h < 0) | (RIVER_SURF > h))[..., None]             # the river shows on the map too
 deep = np.clip(-h / 30, 0, 1)[..., None]
 rgb = np.where(water, (1 - deep) * np.array([0.25, 0.70, 0.75]) + deep * np.array([0.05, 0.30, 0.55]), rgb)
 img = np.clip(rgb[::-1] * 255, 0, 255).astype(np.uint8)    # north up
