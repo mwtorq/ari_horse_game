@@ -47,9 +47,9 @@ def weather(src, dst, seed, blot, streak, speck, tint):
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else "."
     t = os.path.join(root, TEX)
-    weather(t + "town_brick_diff.jpg", t + "town_brick_worn_diff.jpg", 1092, 0.34, 0.30, 0.12, (0.55, 0.5, 0.45))
-    weather(t + "town_plaster_diff.jpg", t + "town_plaster_worn_diff.jpg", 1093, 0.13, 0.22, 0.06, (0.62, 0.58, 0.52))
-    weather(t + "city_concrete_diff.jpg", t + "city_concrete_worn_diff.jpg", 1094, 0.16, 0.24, 0.08, (0.58, 0.56, 0.54))
+    weather(t + "town_brick_diff.jpg", t + "town_brick_worn_diff.jpg", 1092, 0.36, 0.42, 0.14, (0.55, 0.5, 0.45))
+    weather(t + "town_plaster_diff.jpg", t + "town_plaster_worn_diff.jpg", 1093, 0.15, 0.34, 0.08, (0.62, 0.58, 0.52))
+    weather(t + "city_concrete_diff.jpg", t + "city_concrete_worn_diff.jpg", 1094, 0.18, 0.34, 0.10, (0.58, 0.56, 0.54))
 
 
 if __name__ == "__main__":
