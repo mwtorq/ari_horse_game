@@ -22,7 +22,10 @@ namespace Rider
         readonly Color32[] cols = new Color32[Quads * 4];
 
         // One breathing head: where its mouth is, which way the breath goes, and when it last breathed out.
-        struct Head { public Transform bone, tip; public Transform body; public bool horse; public float phase, every; }
+        struct Head { public Transform bone, tip; public Transform body; public RanchHorse mount; public bool horse; public float phase, every; }
+        // Each head's place in its breath and how winded it is, kept by bone across the 2 s re-finds.
+        readonly System.Collections.Generic.Dictionary<Transform, float> cycles = new System.Collections.Generic.Dictionary<Transform, float>();
+        readonly System.Collections.Generic.Dictionary<Transform, float> blown = new System.Collections.Generic.Dictionary<Transform, float>();
         readonly Head[] heads = new Head[Sources];
         int headCount;
         float findAt;
@@ -77,6 +80,7 @@ namespace Rider
             var clock = RanchClock.Instance;
             if (cam == null || clock == null || !Cold(Seasons.Now, clock.day, clock.hour)) { go.SetActive(false); return; }
             if (Time.time >= findAt) { findAt = Time.time + 2f; Find(cam.transform.position); }
+            Breathe(Time.deltaTime);
             Fill(cam.transform, Time.time);
             go.SetActive(true);
         }
@@ -105,7 +109,41 @@ namespace Rider
         {
             // each head keeps its own rhythm: a horse breathes every 3-4 s, the rider a little more often
             float seed = Mathf.Repeat(bone.GetInstanceID() * 0.6180339f, 1f);
-            heads[headCount++] = new Head { bone = bone, tip = horse ? Tip(bone, body) : null, body = body, horse = horse, phase = seed * 4f, every = horse ? 3f + seed : 2.6f + seed * 0.8f };
+            heads[headCount++] = new Head { bone = bone, tip = horse ? Tip(bone, body) : null, body = body, mount = horse ? body.GetComponent<RanchHorse>() : null, horse = horse, phase = seed * 4f, every = horse ? 3f + seed : 2.6f + seed * 0.8f };
+        }
+
+        /// <summary>How often this head breathes out now. A horse at a canter or gallop breathes once a stride (its gut
+        /// swings with the legs), so the puffs come with the footfalls; at a trot about every 1.6 s; at rest every
+        /// 3-4 s, faster for a while after hard work.</summary>
+        float Every(in Head h)
+        {
+            if (h.mount == null) return h.every;
+            int g = h.mount.Gait;
+            if (g >= 4) return 0.55f;
+            if (g == 3) return 0.72f;
+            if (g == 2) return 1.6f;
+            float b = blown.TryGetValue(h.bone, out var v) ? v : 0f;
+            return Mathf.Lerp(h.every, 1.3f, b);
+        }
+
+        /// <summary>Moves every head on through its breath.</summary>
+        void Breathe(float dt)
+        {
+            for (int k = 0; k < headCount; k++)
+            {
+                var h = heads[k];
+                if (h.bone == null) continue;
+                if (h.mount != null)
+                {
+                    float b = blown.TryGetValue(h.bone, out var v) ? v : 0f;
+                    b = h.mount.Gait >= 3 ? Mathf.Min(1f, b + dt / 8f) : Mathf.Max(0f, b - dt / 25f);   // winded after 8 s of fast work, recovered 25 s later
+                    blown[h.bone] = b;
+                }
+                float c = (cycles.TryGetValue(h.bone, out var cv) ? cv : h.phase) + dt;
+                float every = Every(h);
+                if (c >= every) c = Mathf.Repeat(c, every);
+                cycles[h.bone] = c;
+            }
         }
 
         /// <summary>The bone farthest forward under a horse's head bone (the nose or upper lip on our rigs), or null.
@@ -147,7 +185,8 @@ namespace Rider
                 for (int n = 0; n < Puffs; n++)
                 {
                     bool on = k < headCount && heads[k].bone != null;
-                    Vector3 mouth = Vector3.zero, dir = Vector3.forward;
+                    Vector3 mouth = Vector3.zero, dir = Vector3.forward, vel = Vector3.zero;
+                    float big = 1f;
                     float age = 99f;
                     if (on)
                     {
@@ -157,20 +196,30 @@ namespace Rider
                         mouth = h.horse ? (h.tip != null ? h.tip.position + fwd * 0.04f : h.bone.position + fwd * 0.2f + Vector3.down * 0.2f) : h.bone.position + fwd * 0.11f + Vector3.up * 0.02f;
                         dir = h.horse ? (fwd * 0.8f + Vector3.down * 0.35f).normalized : (fwd + Vector3.down * 0.15f).normalized;
                         // the latest breath (n = 0) and the one before it (n = 1), so one can still fade while the next starts
-                        float cycle = Mathf.Repeat(t + h.phase, h.every);
-                        age = cycle + n * h.every;
-                        if (stillAge >= 0f) age = stillAge + n * h.every;   // CI stills: every head mid-breath
+                        float every = Every(h);
+                        if (h.mount != null)
+                        {
+                            // working hard, a horse blows bigger clouds, and at speed they stream back past its head
+                            float b = blown.TryGetValue(h.bone, out var bv) ? bv : 0f;
+                            big = 1f + 0.4f * Mathf.Max(b, h.mount.Gait >= 3 ? 1f : 0f);
+                            vel = fwd * h.mount.Speed;
+                        }
+                        float cycle = cycles.TryGetValue(h.bone, out var cv) ? cv : Mathf.Repeat(t + h.phase, every);
+                        age = cycle + n * every;
+                        if (stillAge >= 0f) age = stillAge + n * every;   // CI stills: every head mid-breath
                     }
                     for (int j = 0; j < PerPuff; j++, q++)
                     {
                         float life = age / Life;
                         bool show = on && life < 1f;
-                        float half = show ? Mathf.Lerp(0.05f, 0.22f, Mathf.Sqrt(life)) * (1f - 0.15f * j) : 0f;
+                        float half = show ? Mathf.Lerp(0.05f, 0.22f, Mathf.Sqrt(life)) * (1f - 0.15f * j) * big : 0f;
                         // out of the nose fast, then slowing and rising as it warms the air around it
                         float go2 = 0.32f * (1f - Mathf.Exp(-age * 2.2f));   // a plume hangs about a hand's breadth to a foot from the nose
-                        Vector3 w = mouth + dir * (go2 + 0.05f * j) + Vector3.up * (0.08f * age) + right * (0.03f * (j - 1));
+                        Vector3 w = mouth + dir * (go2 + 0.05f * j) + Vector3.up * (0.08f * age) + right * (0.03f * (j - 1)) - vel * (0.7f * age);   // the air it left hangs where it was
                         byte a = (byte)(show ? 235f * Mathf.Clamp01(life * 6f) * Mathf.Pow(1f - life, 1.5f) : 0f);
-                        var c = new Color32(206, 214, 228, a);   // a cool, slightly gray vapor: pure white vanished against the snow
+                        // a bright core with a cooler, grayer shaded side, as vapor looks in daylight: one flat white vanished against the snow
+                        var c = j == 1 ? new Color32(176, 186, 202, (byte)(a * 0.8f)) : new Color32(228, 234, 244, a);
+                        if (j == 1) w += Vector3.down * (half * 0.35f);
                         Vector3 r = right * half, u = up * half;
                         verts[q * 4] = w - r - u; verts[q * 4 + 1] = w + r - u;
                         verts[q * 4 + 2] = w + r + u; verts[q * 4 + 3] = w - r + u;
