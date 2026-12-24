@@ -18,6 +18,7 @@ namespace Jobs.EditorTools
     {
         const string TownPrefabs = "Assets/World/Generated/Prefabs/Town_";
         const string PeoplePrefabs = "Assets/People/Prefabs/";
+        const string RanchPrefabs = "Assets/Ranch/Generated/Prefabs/";   // "R:" in a kit: a ranch model (built before us)
         public const string RootName = "CityJobs";
 
         /// <summary>A workplace door (props.json), as in CityJobs: x, z and the direction out of the door.</summary>
@@ -32,24 +33,34 @@ namespace Jobs.EditorTools
         static readonly Site[] Sites =
         {
             new Site { id = "equestrian", name = "Equestrian Center", x = 2895f, z = 3557f, face = 180f,
-                kit = new[] { ("HitchRail", 5f, 8f, 0f), ("WaterTrough", 5f, 11.5f, 0f), ("HayBig", 6.5f, -10f, 0f), ("Barrel", 4.4f, -6f, 0f) },
+                kit = new[] { ("HitchRail", 5f, 8f, 0f), ("WaterTrough", 5f, 11.5f, 0f), ("HayBig", 6.5f, -10f, 0f), ("Barrel", 4.4f, -6f, 0f),
+                    ("R:Wheelbarrow", 4.2f, -7.6f, 35f), ("R:H_wooden_crate_01", 4.4f, -13.4f, 10f), ("R:H_wooden_crate_01", 5.3f, -13.6f, -15f),
+                    ("R:H_wicker_basket_02", 4.1f, -12.3f, 0f), ("R:WashRack", 9f, 7f, 90f), ("Signpost", 3.2f, 3f, 0f) },
                 coworker = ("Hannah", "Background_Female_Adult_09", "barn manager", 3f, -4f) },
             new Site { id = "plaza", name = "Horse and Rider Plaza", x = 3154f, z = 3076f, face = 0f,
-                kit = new[] { ("HitchRail", 6f, -8f, 0f), ("WaterTrough", 6f, -11.5f, 0f), ("Bench", 4f, 8f, 180f) },
+                kit = new[] { ("HitchRail", 6f, -8f, 0f), ("WaterTrough", 6f, -11.5f, 0f), ("Bench", 4f, 8f, 180f),
+                    ("HayStack", 7.5f, -14f, 0f), ("Planter", 2.5f, 4f, 0f), ("Planter", 2.5f, -4f, 0f), ("SignBoard", 3.2f, -2.2f, 0f), ("TrashCan", 4f, 10.5f, 0f) },
                 coworker = ("Theo", "Background_Male_Adult_11", "tours and pony rides", 3.5f, -5f) },
             new Site { id = "feed", name = "Ida's Horse Feed", x = 3308.5f, z = 3248.5f, face = 180f,
-                kit = new[] { ("HayStack", 1.6f, -4.4f, 0f), ("Barrel", 1.4f, 2.6f, 0f), ("Barrel", 1.6f, 3.4f, 30f), ("HitchRail", 2.9f, 5.5f, 0f) },
+                kit = new[] { ("HayStack", 1.6f, -4.4f, 0f), ("Barrel", 1.4f, 2.6f, 0f), ("Barrel", 1.6f, 3.4f, 30f), ("HitchRail", 2.9f, 5.5f, 0f),
+                    ("R:H_wooden_crate_01", 1.2f, -2.2f, 5f), ("R:H_wooden_crate_01", 1.25f, -1.4f, -10f), ("R:H_wicker_basket_02", 1.1f, 4.3f, 0f),
+                    ("R:Wheelbarrow", 1.5f, -6.8f, 80f) },
                 coworker = ("Dev", "Background_Delivery_Male_01", "delivery dispatcher", 1.8f, 1.2f) },
             new Site { id = "stadium", name = "City Stadium", x = 4079f, z = 3483f, face = 180f,
-                kit = new[] { ("FairTent", 12f, 14f, 0f), ("Bench", 9f, 9f, 90f), ("TrashCan", 9f, 18f, 0f) },
+                kit = new[] { ("FairTent", 12f, 14f, 0f), ("Bench", 9f, 9f, 90f), ("TrashCan", 9f, 18f, 0f),
+                    ("R:H_wooden_crate_01", 12.6f, 15.4f, 0f), ("R:H_wooden_crate_01", 13.2f, 12.8f, 20f), ("Planter", 9f, 6f, 0f), ("Planter", 9f, 21f, 0f),
+                    ("SignBoard", 9.5f, 12f, 90f), ("StreetLamp", 8f, 16f, 0f) },
                 coworker = ("Marcus", "Background_Male_Adult_14", "fan shop", 12f, 11.5f) },
             new Site { id = "park", name = "Central Park", x = 3709f, z = 3609f, face = 0f,
-                kit = new[] { ("HitchRail", 30f, 5f, 0f), ("WaterTrough", 30f, 8.5f, 0f), ("Bench", 29f, -4f, 180f) },
+                kit = new[] { ("HitchRail", 30f, 5f, 0f), ("WaterTrough", 30f, 8.5f, 0f), ("Bench", 29f, -4f, 180f),
+                    ("Signpost", 27f, 6.5f, 0f), ("TrashCan", 29f, -6.5f, 0f), ("HayStack", 32f, 11.5f, 0f), ("R:H_wooden_crate_01", 31.2f, 1.5f, 0f) },
                 coworker = ("Dale", "Background_Male_Adult_16", "park ranger", 28f, 2f) },
             new Site { id = "vet", name = "Vera's Vet Clinic", x = 3282.5f, z = 3229.5f, face = 0f,
-                kit = new[] { ("HitchRail", 2.9f, -4.5f, 0f), ("WaterTrough", 2.3f, -7.6f, 0f) } },
+                kit = new[] { ("HitchRail", 2.9f, -4.5f, 0f), ("WaterTrough", 2.3f, -7.6f, 0f),
+                    ("Planter", 1.4f, 2.4f, 0f), ("R:H_wooden_crate_01", 1.2f, -2.4f, 0f), ("R:H_wicker_basket_02", 1.3f, -9.4f, 0f) } },
             new Site { id = "police", name = "Police Station", x = 3228f, z = 3398f, face = 180f,
-                kit = new[] { ("HitchRail", 5f, 8f, 0f), ("WaterTrough", 5f, 11.5f, 0f), ("HayStack", 6f, -9f, 0f) },
+                kit = new[] { ("HitchRail", 5f, 8f, 0f), ("WaterTrough", 5f, 11.5f, 0f), ("HayStack", 6f, -9f, 0f),
+                    ("R:Wheelbarrow", 4.6f, -6f, 30f), ("Barrel", 4.4f, 14f, 0f), ("SignBoard", 3.4f, -3f, 0f), ("Planter", 2.5f, 3f, 0f) },
                 coworker = ("Rivera", "Background_Police_Male_01", "mounted police", 3f, 5f) },
         };
 
@@ -80,6 +91,10 @@ namespace Jobs.EditorTools
                         {
                             try { JobsBales.Stack(t, At(t, k.o, k.s), site.face + k.turn, seed++, k.model == "HayBig"); props++; }
                             catch (Exception e) { Debug.LogWarning("[Jobs] bales skipped, plain stack instead: " + e.Message); if (Town("HayStack", At(t, k.o, k.s), site.face + k.turn, t) != null) props++; }
+                        }
+                        else if (k.model.StartsWith("R:"))
+                        {
+                            if (Place(RanchPrefabs + k.model.Substring(2) + ".prefab", k.model.Substring(2), At(t, k.o, k.s), site.face + k.turn, t) != null) props++;
                         }
                         else if (Town(k.model, At(t, k.o, k.s), site.face + k.turn, t) != null) props++;
                     }
@@ -149,9 +164,12 @@ namespace Jobs.EditorTools
             return p;
         }
 
-        static GameObject Town(string model, Vector3 at, float yaw, Transform parent)
+        static GameObject Town(string model, Vector3 at, float yaw, Transform parent) =>
+            Place(TownPrefabs + model + ".prefab", model, at, yaw, parent);
+
+        static GameObject Place(string path, string model, Vector3 at, float yaw, Transform parent)
         {
-            var prefab = Load(TownPrefabs + model + ".prefab");
+            var prefab = Load(path);
             if (prefab == null) return null;
             var holder = new GameObject(model).transform;
             holder.SetParent(parent, false);
