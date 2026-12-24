@@ -371,7 +371,7 @@ namespace People.EditorTools
                         {
                             if (!g.name.StartsWith("Grandstand")) continue;
                             var gp = new Vector2(g.position.x, g.position.z);
-                            if ((gp - pl.Value).sqrMagnitude < gd) { gd = (gp - pl.Value).sqrMagnitude; aim = gp - new Vector2(g.forward.x, g.forward.z) * 3f; }
+                            if ((gp - pl.Value).sqrMagnitude < gd) { gd = (gp - pl.Value).sqrMagnitude; aim = gp + new Vector2(g.forward.x, g.forward.z) * 3f; }
                         }
                     }
                     foreach (var w in walkers)
