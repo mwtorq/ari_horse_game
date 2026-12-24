@@ -754,12 +754,16 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
     m.box("g_black", (0, ccy - cd / 2 - 0.04, 3.4), (2.6, 0.04, 0.5))         # floor directory
     for q in range(5):
         m.box("t_white", (0, ccy - cd / 2 - 0.07, 3.25 + q * 0.07), (2.2, 0.01, 0.025))
-    rug(m, 0, (y0 + ccy - cd / 2) / 2, 0.0, 4.0, (ccy - cd / 2 - y0) - 3.0, "t_red" if seed % 2 else "t_blue", frame)
+    narrow = RX < 9.8                                                     # a slim tower: the lounge goes beside a narrower runner
+    rug(m, 0, (y0 + ccy - cd / 2) / 2, 0.0, 2.4 if narrow else 4.0, (ccy - cd / 2 - y0) - 3.0, "t_red" if seed % 2 else "t_blue", frame)
     desk(m, -RX + 3.2, ccy - cd / 2 - 3.0, 0.0, w=3.8, d=0.9, h=1.1, mat="t_wood", top="t_plaster", screens=2)
     chair(m, -RX + 3.2, ccy - cd / 2 - 2.2, 0.0, rot=math.pi, mat="g_leather")
-    for k, (sx, sy, r) in enumerate(((RX - 2.6, y0 + 4.0, -math.pi / 2), (RX - 5.2, y0 + 2.2, 0.0), (RX - 5.2, y0 + 5.8, math.pi))):
-        sofa(m, sx, sy, 0.0, rot=r, w=2.2, mat="g_leather")
-    table(m, RX - 5.2, y0 + 4.0, 0.0, w=1.2, d=0.8, h=0.45, top="t_glass", legs="g_gold")
+    lx = RX - 2.0 if narrow else RX - 5.2
+    seats = ((lx, y0 + 2.2, 0.0), (lx, y0 + 5.8, math.pi)) if narrow else \
+        ((RX - 2.6, y0 + 4.0, -math.pi / 2), (lx, y0 + 2.2, 0.0), (lx, y0 + 5.8, math.pi))
+    for k, (sx, sy, r) in enumerate(seats):
+        sofa(m, sx, sy, 0.0, rot=r, w=2.0 if narrow else 2.2, mat="g_leather")
+    table(m, lx, y0 + 4.0, 0.0, w=1.2, d=0.8, h=0.45, top="t_glass", legs="g_gold")
     for sx in (-1, 1):
         plant(m, sx * (RX - 1.0), y0 + 1.2, 0.0, 1.3)
         plant(m, sx * (cw / 2 + 1.0), ccy - cd / 2 + 0.6, 0.0, 1.1)
