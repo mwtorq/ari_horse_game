@@ -3525,6 +3525,28 @@ def lm_cathedral_in(m):
     front_band(m, L, 18.3, -15.17, 0.0, 12.6, 0.04, [(0.0, 3.2, 6.0)])
     for y in (-15.12, 27.12):
         m.box("t_trim", (0, y, 6.0), (18.3, 0.12, 0.18))
+    # second pass: a ribbed vault over the nave (Unity stills showed a flat ceiling): stone arches spring from the
+    # shafts, diagonal ribs cross each bay and a ridge rib runs down the middle; gilt bosses where they meet
+    def rib(a_, b_, n=8):
+        pts = []
+        for i in range(n + 1):
+            t = i / n
+            pts.append((a_[0] + (b_[0] - a_[0]) * t, a_[1] + (b_[1] - a_[1]) * t, 13.0 + 4.5 * math.sin(t * math.pi / 2)))
+        for p_, q_ in zip(pts, pts[1:]):
+            m.beam("t_trim", p_, q_, 0.22)
+    bays = [-15.0, -9.5, -2.5, 4.5, 10.2]
+    for y in bays[1:-1]:
+        for sx in (-1, 1):
+            rib((sx * 9.0, y, 0), (0, y, 0))
+    for ya, yb in zip(bays, bays[1:]):
+        for sx in (-1, 1):
+            rib((sx * 9.0, ya, 0), (0, (ya + yb) / 2, 0))
+            rib((sx * 9.0, yb, 0), (0, (ya + yb) / 2, 0))
+        m.cyl("g_gold", (0, (ya + yb) / 2, 17.3), 0.35, 0.25, sides=10)
+    m.box("t_trim", (0, (bays[0] + bays[-1]) / 2, 17.48), (0.3, bays[-1] - bays[0], 0.2))
+    for ya, yb in ((22.0, 25.0), (25.0, 27.0)):
+        for sx in (-1, 1):
+            rib((sx * 9.0, ya, 0), (0, (ya + yb) / 2, 0), n=6)
     LAMPS["LmCathedral"] = [(0, -4.0, 9.5), (0, 8.0, 9.5), (0, 16.0, 9.5), (0, 24.0, 5.0)]
     LAMPS["LmCathedral:floor"] = 0.0
     return 40, 50, 48.9
