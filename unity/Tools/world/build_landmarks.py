@@ -9,6 +9,7 @@ Blender front = -y (the main door), which is Unity +Z, as for the shops.
 """
 import json, math, os, sys
 import bpy  # noqa: F401  (provides mathutils)
+import bmesh
 from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -253,6 +254,13 @@ def wall_y(m, mat, x, ya, yb, z0, z1, t=0.25, gaps=()):
         m.box(mat, (x, (low + yb) / 2, (z0 + z1) / 2), (t, yb - low, z1 - z0))
 
 
+# Lowest hall floor per model. The city's paved block tops out 5 cm above the point where the world places a
+# landmark (CityBlock at c_y + 0.05 with a 0.2 m half-height pad; landmarks at c_y + 0.2), so a hall floor at 0
+# was hidden under the gray paving in Unity (run 51504107870). Models with a street-level hall are lifted LIFT.
+FLOORS = {}
+LIFT = 0.07
+
+
 def hall(m, name, w, d, z0, hh, doors, outer="t_plaster", inner="t_plaster", floor="t_floor_check",
          ceil="t_ceiling", T=0.4, cx=0.0, cy=0.0, lamps=(), base="c_concrete", top=0.5, door_frame="t_trim", back=()):
     """A walk-in hall w x d centred at (cx, cy): solid base up to the floor top z0, four outer walls (doors open in
@@ -283,6 +291,7 @@ def hall(m, name, w, d, z0, hh, doors, outer="t_plaster", inner="t_plaster", flo
         m.box("c_pave" if z0 < 0.3 else "t_stone", (cx + x, cy - d / 2 + T / 2, z0 + 0.01), (dw, T + 0.1, 0.02))
     LAMPS.setdefault(name, []).extend(lamps)
     LAMPS[name + ":floor"] = z0
+    FLOORS[name] = min(FLOORS.get(name, 99.0), z0)
     return x0, x1, y0, y1
 
 
@@ -2994,6 +3003,7 @@ def lm_cathedral_in(m):
     m.cyl("t_water", (3.5, -13.0, 1.14), 0.62, 0.02, sides=14)
     LAMPS["LmCathedral"] = [(0, -4.0, 9.5), (0, 8.0, 9.5), (0, 16.0, 9.5), (0, 24.0, 5.0)]
     LAMPS["LmCathedral:floor"] = 0.0
+    FLOORS["LmCathedral"] = 0.0                                   # walls-only build: the nave floor is at street level
     return 40, 50, 48.9
 
 
@@ -4676,6 +4686,9 @@ def main():
         m.box = box
         res = f(m)
         w, d, h = res[:3]
+        lifted = FLOORS.get(name, 99.0) < 0.1
+        if lifted:                                        # clear the city's paving (see FLOORS)
+            bmesh.ops.translate(m.bm, vec=(0, 0, LIFT), verts=m.bm.verts[:])
         ob = m.finish()
         fix_clocks(ob)
         export([ob] + list(res[3]() if len(res) > 3 else []), name)
@@ -4687,10 +4700,11 @@ def main():
         if name in LAMPS:
             # Blender (x, y, z above the hall floor) -> Unity local (-x, floor + z, -y), with intensity and range
             fl = LAMPS[name + ":floor"] if name + ":floor" in LAMPS else 0.9
+            fl += LIFT if lifted else 0.0
             # flat (x, y, z, intensity, range, x, y, z, ...): Unity's JsonUtility cannot read nested arrays
             out[name].pop("lamps", None)
             out[name]["lampsFlat"] = [v for x, y, z in LAMPS[name] for v in (round(-x, 2), round(fl + z, 2), round(-y, 2), 2.8, 14.0)]
-        print("LANDMARK", name, title, "footprint", round(w, 1), "x", round(d, 1), "height", round(h, 1))
+        print("LANDMARK", name, title, "lifted" if lifted else "", "footprint", round(w, 1), "x", round(d, 1), "height", round(h, 1))
     json.dump({"note": "City landmarks from Tools/world/build_landmarks.py. Unity local: x, z footprint w x d centred on the"
                        " origin at the paving top; door at +z (front); blocks 4 = a 2 x 2 group (126 m).",
                "landmarks": sorted(out.values(), key=lambda e: e["m"])}, open(path, "w"), indent=1)
