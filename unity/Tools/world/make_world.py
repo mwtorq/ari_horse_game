@@ -3156,6 +3156,10 @@ for i in range(4):
     fence_line(_bc[i], _bc[(i + 1) % 4], gap=(36, 44) if i == 0 else None)
 for k_ in range(4):
     put("HayStack", Br_[0] - 44 + 6 * k_, Br_[1] - 24, r=30 * k_, col=1)
+rng_bi = np.random.default_rng(1117)                    # the herd: seven bison grazing in the corral (Bison.fbx)
+for u_, v_ in ((-38, 24), (-26, 34), (-14, 22), (-30, 52), (-8, 46), (6, 30), (16, 58)):
+    put("Bison", Br_[0] + u_ + float(rng_bi.uniform(-2, 2)), Br_[1] + v_ + float(rng_bi.uniform(-2, 2)),
+        r=float(rng_bi.uniform(0, 360)), s=float(rng_bi.uniform(0.92, 1.06)), col=1)
 board("Bison Ranch", ROADS[SR0 + 8]["pts"][-1][0] + 8, ROADS[SR0 + 8]["pts"][-1][1] - 10, Br_)
 SEA_PLACES.append(("Bison Ranch", Br_[0], Br_[1], 0))
 # Cattle Drive Camp (B1119): a drovers' camp off the west coast road, two tents, a fire, a rope corral and water.
