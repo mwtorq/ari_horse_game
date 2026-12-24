@@ -3321,31 +3321,34 @@ COUNTRY_MODELS += [("NetShed", c_netshed), ("FishRack", c_fishrack), ("LobsterPo
 # ------------------------------------------------------------------ the old sea bed (B1113-B1119)
 # User, Dec 24: the sea shrank to about 2 sq mi and its old bed holds new places ("new landmarks are good").
 def c_sunflower():
-    """A clump of four sunflowers, 1.6-2.2 m tall, their heads turned toward -y (place them facing the sun)."""
+    """A clump of six sunflowers, 1.7-2.4 m tall over about 2 m of ground, their big heads turned toward -y
+    (place them facing the sun). Six plants, not four, so a field of clumps reads as a full stand (B1115)."""
     import random
     rnd = random.Random(1113)
     m = Mesh("Sunflower")
-    for k in range(4):
-        x0, y0 = rnd.uniform(-0.45, 0.45), rnd.uniform(-0.45, 0.45)
-        hh = rnd.uniform(1.6, 2.2)
+    for k in range(6):
+        a0 = 2 * math.pi * k / 6 + rnd.uniform(-0.4, 0.4)
+        rr = 0.0 if k == 0 else rnd.uniform(0.45, 0.95)
+        x0, y0 = rr * math.cos(a0), rr * math.sin(a0)
+        hh = rnd.uniform(1.7, 2.4)
         lean = rnd.uniform(-0.12, 0.12)
-        top = (x0 + lean, y0 - 0.08, hh)
-        m.beam("g_leaf", (x0, y0, 0.0), top, 0.035)                                           # stem
-        for t, side in ((0.4, 1), (0.65, -1)):                                                # leaves, broad and drooping
-            cx, cy, cz = x0 + lean * t, y0 - 0.08 * t, hh * t
+        top = (x0 + lean, y0 - 0.1, hh)
+        m.beam("g_leaf", (x0, y0, 0.0), top, 0.04)                                            # stem
+        for t, side in ((0.3, 1), (0.52, -1), (0.74, 1)):                                     # leaves, broad and drooping
+            cx, cy, cz = x0 + lean * t, y0 - 0.1 * t, hh * t
             a = rnd.uniform(0, 6.283)
-            m.box("g_leaf", (cx + 0.16 * side * math.cos(a), cy + 0.16 * side * math.sin(a), cz - 0.04),
-                  (0.30, 0.16, 0.015), rot=(0.35 * side, 0.0, a))
+            m.box("g_leaf", (cx + 0.2 * side * math.cos(a), cy + 0.2 * side * math.sin(a), cz - 0.05),
+                  (0.40, 0.24, 0.015), rot=(0.4 * side, 0.0, a))
         hx, hy, hz = top
-        rx = Matrix.Rotation(math.radians(70 + rnd.uniform(-10, 10)), 4, 'X')                 # the head nods toward -y
+        rx = Matrix.Rotation(math.radians(72 + rnd.uniform(-10, 10)), 4, 'X')                 # the head nods toward -y
         rot = Matrix.Translation((hx, hy, hz)) @ rx
-        r = rnd.uniform(0.13, 0.18)
-        m.cyl("t_seedhead", (0, 0, 0), r, 0.06, sides=10, rot=rot)
-        m.cyl("g_leaf", (0, 0, 0), r * 1.02, 0.03, sides=10, rot=rot @ Matrix.Translation((0, 0, -0.035)))   # green back
-        for q in range(9):                                                                     # petals
-            a = 2 * math.pi * q / 9
+        r = rnd.uniform(0.17, 0.24)
+        m.cyl("t_seedhead", (0, 0, 0), r, 0.07, sides=8, rot=rot)
+        m.cyl("g_leaf", (0, 0, 0), r * 1.03, 0.03, sides=8, rot=rot @ Matrix.Translation((0, 0, -0.04)))    # green back
+        for q in range(10):                                                                    # petals
+            a = 2 * math.pi * q / 10
             pr = Matrix.Rotation(a, 4, 'Z')
-            M = rot @ pr @ Matrix.Translation((r + 0.075, 0, 0.03)) @ Matrix.Diagonal((0.17, 0.085, 0.012, 1))
+            M = rot @ pr @ Matrix.Translation((r + 0.09, 0, 0.03)) @ Matrix.Diagonal((0.2, 0.1, 0.012, 1))
             res = bmesh.ops.create_cube(m.bm, size=1.0)
             bmesh.ops.transform(m.bm, matrix=M, verts=res["verts"])
             m._tag({f for v in res["verts"] for f in v.link_faces}, "t_petal")

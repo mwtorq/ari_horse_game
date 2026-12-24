@@ -490,9 +490,29 @@ namespace Ranch.EditorTools
                 for (int s = 0; s < m.vertexBufferCount; s++) b += (long)m.vertexCount * m.GetVertexBufferStride(s);
                 int idx = m.indexFormat == UnityEngine.Rendering.IndexFormat.UInt32 ? 4 : 2;
                 for (int i = 0; i < m.subMeshCount; i++) b += (long)m.GetIndexCount(i) * idx;
-                b += (long)m.blendShapeCount * m.vertexCount * 36;   // positions, normals, tangents per shape (an upper guess)
+                b += BlendShapeBytes(m);
             }
             catch (Exception) { }
+            return b;
+        }
+
+        /// <summary>Blend shapes keep only the vertices a shape moves (40 bytes each: index, position, normal,
+        /// tangent). Counted exactly; the editor can read any mesh.</summary>
+        static long BlendShapeBytes(Mesh m)
+        {
+            if (m.blendShapeCount == 0) return 0;
+            // The editor can read every mesh, readable or not; only the player can't.
+            long b = 0;
+            var dv = new Vector3[m.vertexCount];
+            var dn = new Vector3[m.vertexCount];
+            var dt = new Vector3[m.vertexCount];
+            for (int s = 0; s < m.blendShapeCount; s++)
+                for (int f = 0; f < m.GetBlendShapeFrameCount(s); f++)
+                {
+                    m.GetBlendShapeFrameVertices(s, f, dv, dn, dt);
+                    for (int v = 0; v < dv.Length; v++)
+                        if (dv[v].sqrMagnitude > 0f || dn[v].sqrMagnitude > 0f || dt[v].sqrMagnitude > 0f) b += 40;
+                }
             return b;
         }
 
@@ -525,6 +545,7 @@ namespace Ranch.EditorTools
                 var byPart = new Dictionary<string, long>();
                 long total = 0, readable = 0, colliders = 0, skinned = 0;
                 int readableCount = 0;
+                var biggest = new List<KeyValuePair<string, long>>();
                 void Add(Mesh m, Transform t, ref long kind)
                 {
                     if (m == null || !seen.Add(m)) return;
@@ -532,6 +553,7 @@ namespace Ranch.EditorTools
                     total += g;
                     kind += g;
                     if (m.isReadable) { readable += g; readableCount++; }
+                    biggest.Add(new KeyValuePair<string, long>($"{m.name} ({m.vertexCount} vertices, {m.blendShapeCount} shapes)", g));
                     string k = Part(t);
                     byPart.TryGetValue(k, out long v);
                     byPart[k] = v + g;
@@ -563,6 +585,8 @@ namespace Ranch.EditorTools
                           $"collider-only {colliders / 1048576f:0}); readable {readableCount} meshes, {readable / 1048576f:0} MB kept twice on the device");
                 for (int i = 0; i < Mathf.Min(24, rows.Count); i++) sb.Append($"\n[Memory]    {rows[i].Value / 1048576f:0.0} MB  {rows[i].Key}");
                 for (int i = 0; i < Mathf.Min(15, places.Count); i++) sb.Append($"\n[Memory]      place {places[i].Value / 1048576f:0.0} MB  {places[i].Key}");
+                biggest.Sort((x, y) => y.Value.CompareTo(x.Value));
+                for (int i = 0; i < Mathf.Min(10, biggest.Count); i++) sb.Append($"\n[Memory]      mesh {biggest[i].Value / 1048576f:0.0} MB  {biggest[i].Key}");
                 Debug.Log(sb.ToString());
             }
             catch (Exception e) { Debug.LogWarning("[Memory] mesh report failed: " + e.Message); }
