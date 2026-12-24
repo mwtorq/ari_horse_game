@@ -420,7 +420,7 @@ namespace CityLife.EditorTools
                         w.localPosition = new Vector3(sd * 1.05f, 0.52f, -wx);
                         var tire = new Boxes();
                         tire.Cylinder("g_black", Vector3.zero, 0.52f, 0.34f, 18);
-                        tire.Cylinder("t_iron", new Vector3(sd * 0.18f, 0f, 0f), 0.28f, 0.03f, 12);
+                        tire.Cylinder("t_iron", new Vector3(sd * 0.16f, 0f, 0f), 0.28f, 0.03f, 12);
                         tire.Build("Tire", w, paint, fallback[0]);
                         wheels.Add(w);
                     }
@@ -544,8 +544,10 @@ namespace CityLife.EditorTools
                 // The bus's own tinted glass: dark and glossy, so the band of windows reads as glass and not pale paint.
                 m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "CityBus_Glass" };
                 m.SetColor("_BaseColor", new Color(0.09f, 0.12f, 0.14f));
-                m.SetFloat("_Smoothness", 0.92f);
-                m.SetFloat("_Metallic", 0.35f);
+                m.SetFloat("_Smoothness", 0.55f);                 // glossier reflects the whole sky and reads pale
+                m.SetFloat("_Metallic", 0f);
+                m.SetFloat("_EnvironmentReflections", 0f);
+                m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
                 townMats[name] = m;
                 return m;
             }
