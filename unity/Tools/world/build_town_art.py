@@ -2897,7 +2897,8 @@ COUNTRY_MODELS = [("Lighthouse", c_lighthouse), ("RuinWall", c_ruinwall), ("Ruin
 def export_country():
     for name, fn in COUNTRY_MODELS:
         clear()
-        export([fn()], name, smooth=name in ("RockArch", "Hoodoo", "Cairn", "Waterfall", "Igloo", "Palm", "BluffLedge"))
+        made = fn()                                                      # one object, or a list (Campfire: logs + flames)
+        export(made if isinstance(made, list) else [made], name, smooth=name in ("RockArch", "Hoodoo", "Cairn", "Waterfall", "Igloo", "Palm", "BluffLedge"))
 
 
 # ------------------------------------------------------------------ the city canal (B1061)
@@ -3215,6 +3216,27 @@ def c_missionfacade():
             m.box("t_plaster", (x + rng.uniform(-0.45, 0.45), -T / 2 - 0.006 - 0.004 * j, z + rng.uniform(-0.25, 0.25)),
                   (rng.uniform(0.25, 0.7), 0.012, rng.uniform(0.15, 0.4)))
     m.box("t_plaster", (0, -T / 2 - 0.006, 0.25), (W - 0.2, 0.012, 0.5))  # the splash line at the foot
+    bm = m.bm                                                                     # tapered adobe buttresses at
+    for s_ in (-1, 1):                                                            # the front corners, their tops
+        x0 = s_ * (W / 2 - 0.05)                                                  # rounded by the rain
+        x1 = s_ * (W / 2 + 1.0)
+        def bv(x, y, z):
+            return bm.verts.new((x, y, z))
+        ring = []
+        for zz, out_, dep in ((0.0, 1.0, 1.6), (2.5, 0.85, 1.35), (4.6, 0.6, 1.0), (5.6, 0.35, 0.6), (6.0, 0.06, 0.2)):
+            xo = s_ * (W / 2 - 0.05 + out_)
+            ring.append([bv(x0, -T / 2 - dep, zz), bv(xo, -T / 2 - dep, zz), bv(xo, T / 2, zz), bv(x0, T / 2, zz)])
+        fs = []
+        for r0, r1 in zip(ring, ring[1:]):
+            for j in range(4):
+                q = (r0[j], r0[(j + 1) % 4], r1[(j + 1) % 4], r1[j])
+                fs.append(bm.faces.new(q if s_ > 0 else tuple(reversed(q))))
+        fs.append(bm.faces.new(ring[-1] if s_ > 0 else list(reversed(ring[-1]))))
+        fs.append(bm.faces.new(list(reversed(ring[0])) if s_ > 0 else ring[0]))
+        m._tag(fs, "t_plaster_ochre")
+    for x in (-3.6, 3.6):                                                         # wooden rain spouts (canales)
+        m.box("t_timber", (x, -T / 2 - 0.45, H - 0.15), (0.26, 0.9, 0.2), rot=(math.radians(-8), 0, 0))
+    m.box("t_timber", (0, -0.65, 6.2), (1.2, 0.2, 0.16))                          # a lintel over the niche
     for k in range(8):                                                            # fallen chunks at its foot
         m.box("t_plaster", (rng.uniform(-W / 2, W / 2), rng.uniform(-2.2, -0.9), 0.15),
               (rng.uniform(0.3, 0.7), rng.uniform(0.3, 0.6), rng.uniform(0.2, 0.4)), rot=(0, 0, rng.uniform(0, 3)))
@@ -3224,7 +3246,7 @@ def c_missionfacade():
 def c_bluffledge():
     """A piece of the Red Bluffs' face (B1016): one solid of red sandstone, 26 m long and up to 10 m high, so neighbors overlap into unbroken bands, in
     flat-bedded layers about 1.6 m thick, each set back a little from the one below with a shadowed bedding line
-    under it, split by a few vertical joints, its ends and top weathered round. Set into the escarpment's slope
+    under it, split by a few vertical joints, its ends and top weathered round. No loose blocks: on the steep bank they would float. Set into the escarpment's slope
     along its line; both long faces are worked, so it reads the same from either side."""
     import random as _r
     from mathutils import noise
@@ -3270,10 +3292,60 @@ def c_bluffledge():
             fs.append(bm.faces.new((a_[i], a_[(i + 1) % n], b_[(i + 1) % n], b_[i])))
     fs.append(bm.faces.new(list(reversed(rings[-1]))))
     m._tag(fs, "t_redrock")
-    for k in range(14):                                                           # fallen blocks at the foot
-        sx = rng.choice((-1, 1))
-        e = rng.uniform(0.4, 1.1)
-        _blob(m, "t_redrock", (rng.uniform(-12.0, 12.0), sx * rng.uniform(3.9, 5.6), e * 0.35), (e * rng.uniform(1.0, 1.5), e, e * 0.6), 90 + k, sub=2, rough=0.3, freq=1.9)
+    return m.finish()
+
+
+def c_windpump():
+    """An American farm windpump for the western range: a four-legged galvanized steel lattice tower 10 m high with
+    cross braces and a ladder, a small platform, an 18-blade steel wheel 3 m across facing -y, a tail vane behind,
+    and the pump rod down to a pipe and spout at the foot (a trough is placed beside it). Thin parts are flat
+    strips, so it stays light for the phone."""
+    m = Mesh("WindPump")
+    H, b0, b1 = 10.0, 1.6, 0.35                                                   # tower height, half-base, half-top
+    def leg(sx, sy, z):
+        k = z / H
+        return (sx * (b0 + (b1 - b0) * k), sy * (b0 + (b1 - b0) * k), z)
+    corners = ((-1, -1), (1, -1), (1, 1), (-1, 1))
+    for sx, sy in corners:
+        m.beam("t_iron", leg(sx, sy, 0.0), leg(sx, sy, H), 0.09)
+        m.box("t_stone", (sx * b0, sy * b0, -0.1), (0.45, 0.45, 0.4))            # concrete footings
+    lv = [0.0, 2.6, 4.9, 6.9, 8.6, H]
+    for i, z in enumerate(lv[1:], 1):                                             # girts and X braces on each face
+        for j in range(4):
+            (ax, ay), (bx, by) = corners[j], corners[(j + 1) % 4]
+            m.beam("t_iron", leg(ax, ay, z), leg(bx, by, z), 0.05)
+            z0 = lv[i - 1]
+            m.beam("t_iron", leg(ax, ay, z0), leg(bx, by, z), 0.03)
+            m.beam("t_iron", leg(bx, by, z0), leg(ax, ay, z), 0.03)
+    for z in [0.5 + 0.4 * i for i in range(24)]:                                  # a ladder up one leg face
+        if z > H - 0.2:
+            break
+        k = z / H
+        y_ = -(b0 + (b1 - b0) * k) - 0.06
+        m.beam("t_iron", (-0.22, y_, z), (0.22, y_, z), 0.025)
+    m.box("t_wood_old", (0, 0, H + 0.05), (1.5, 1.5, 0.08))                        # the platform
+    m.cyl("t_iron", (0, 0, H + 0.1), 0.12, 0.9, sides=8)                          # the turntable post
+    hz = H + 1.2                                                                  # the wheel, facing -y
+    rx = Matrix.Rotation(math.radians(90), 4, 'X')
+    m.cyl("t_iron", (0, -0.25, hz), 0.22, 0.9, sides=10, rot=rx)                 # hub and gearbox
+    m.box("t_iron", (0, 0.35, hz - 0.1), (0.4, 0.8, 0.5))
+    for r_ in (0.55, 1.5):                                                        # two rims
+        n_ = 28
+        for k in range(n_):
+            a0, a1 = 2 * math.pi * k / n_, 2 * math.pi * (k + 1) / n_
+            m.beam("t_iron", (r_ * math.cos(a0), -0.62, hz + r_ * math.sin(a0)), (r_ * math.cos(a1), -0.62, hz + r_ * math.sin(a1)), 0.035)
+    for k in range(18):                                                           # the curved steel blades
+        a = 2 * math.pi * k / 18
+        c = Vector((1.02 * math.cos(a), -0.62, hz + 1.02 * math.sin(a)))
+        m.box("t_corr", tuple(c), (1.0, 0.02, 0.34), rot=(math.radians(25), -a, 0))
+    for k in range(6):
+        a = 2 * math.pi * k / 6
+        m.beam("t_iron", (0, -0.62, hz), (1.5 * math.cos(a), -0.62, hz + 1.5 * math.sin(a)), 0.03)
+    m.beam("t_iron", (0, 0.4, hz), (0, 2.7, hz + 0.1), 0.06)                      # the tail boom and vane
+    m.box("t_corr", (0, 3.0, hz + 0.15), (0.02, 1.3, 0.75))
+    m.beam("t_iron", (0, 0, hz - 0.3), (0, 0, 0.6), 0.03)                         # pump rod to the pump at the foot
+    m.cyl("t_iron", (0, 0, 0.0), 0.1, 0.9, sides=8)
+    m.beam("t_iron", (0, 0, 0.75), (0, -1.1, 0.75), 0.07)                          # spout toward the trough
     return m.finish()
 
 
@@ -3314,7 +3386,7 @@ def c_adobewall():
 
 
 COUNTRY_MODELS += [("NetShed", c_netshed), ("FishRack", c_fishrack), ("LobsterPots", c_lobsterpots), ("Boardwalk", c_boardwalk),
-                   ("BirdBlind", c_birdblind), ("MissionFacade", c_missionfacade), ("AdobeWall", c_adobewall), ("BluffLedge", c_bluffledge)]   # the west (B1010-B1019)
+                   ("BirdBlind", c_birdblind), ("MissionFacade", c_missionfacade), ("AdobeWall", c_adobewall), ("BluffLedge", c_bluffledge), ("WindPump", c_windpump)]   # the west (B1010-B1019)
 
 
 
@@ -4607,8 +4679,56 @@ def campfire():
         a = rnd.uniform(0, 2 * math.pi)
         rr = rnd.uniform(0.05, 0.24)
         _fire_stone(m, "g_ember", (math.cos(a) * rr, math.sin(a) * rr, 0.08), (0.04, 0.035, 0.03), rnd)
-    # the flames are soft see-through cards added in Unity (WorldTown.AddFlames), not solid cones
-    return m.finish()
+    # the flames: five small see-through tongues (WorldTown makes g_flame / g_flamecore glowing and see-through),
+    # each its own object with its pivot at its root, so World.CampfireFlames can make each one waver on its own.
+    # A tongue is three teardrop sheets crossed at 60 degrees, faced both ways, with a smooth 16-step outline:
+    # an orange outer tongue round a smaller yellow core.
+    def tongue(fm, mat, h, w, yaw):
+        prof = []
+        for i in range(17):
+            t = i / 16
+            half = w * 0.5 * math.sin(math.pi * min(1.0, 0.18 + t * 0.92)) ** 0.7 * (1 - t) ** 0.45
+            prof.append((max(half, 0.0005), h * t))
+        outline = prof + [(-a_, z) for a_, z in reversed(prof[1:-1])]
+        for k in range(3):
+            ang = yaw + k * math.pi / 3
+            ca, sa = math.cos(ang), math.sin(ang)
+            pts = [(a_ * ca, a_ * sa, z) for a_, z in outline]
+            fm.poly(mat, pts)
+            fm.poly(mat, pts[::-1])
+    flames = []
+    for k in range(5):
+        a = 2 * math.pi * k / 5 + rnd.uniform(-0.3, 0.3)
+        rr = 0.0 if k == 0 else rnd.uniform(0.04, 0.1)
+        h = 0.3 if k == 0 else rnd.uniform(0.17, 0.25)
+        yaw = rnd.uniform(0, math.pi / 3)
+        fm = Mesh("Flame%d" % k)
+        tongue(fm, "g_flame", h, h * 0.46, yaw)
+        tongue(fm, "g_flamecore", h * 0.55, h * 0.3, yaw + 0.5)
+        tongue(fm, "g_flamehot", h * 0.3, h * 0.2, yaw + 1.0)                   # the white-hot heart at the root
+        ob = fm.finish_raw()
+        ob.location = (math.cos(a) * rr, math.sin(a) * rr, 0.08)
+        flames.append(ob)
+    # a wisp of smoke: four soft gray puffs (t_smoke, see-through) that World.CampfireFlames lifts, swells and lets
+    # go in turn, so a thin trail rises from the fire
+    smoke = []
+    for k in range(6):
+        sm = Mesh("Smoke%d" % k)
+        _fire_stone(sm, "t_smoke", (0, 0, 0), (0.07, 0.07, 0.065), rnd)
+        ob = sm.finish()
+        ob.location = (0.015 * k, -0.012 * k, 0.4 + 0.18 * k)                   # a still shows a rising trail
+        ob.scale = (1 + 0.3 * k,) * 3
+        smoke.append(ob)
+    # sparks: tiny glowing specks that CampfireFlames flings up out of the fire and lets fade at the top
+    sparks = []
+    for k in range(8):
+        sp = Mesh("Spark%d" % k)
+        g = bmesh.ops.create_icosphere(sp.bm, subdivisions=1, radius=0.007)
+        sp._tag({f for v in g["verts"] for f in v.link_faces}, "g_spark")
+        ob = sp.finish()
+        ob.location = (rnd.uniform(-0.08, 0.08), rnd.uniform(-0.08, 0.08), 0.3 + 0.12 * k)
+        sparks.append(ob)
+    return [m.finish()] + flames + smoke + sparks
 
 
 def driftwood():

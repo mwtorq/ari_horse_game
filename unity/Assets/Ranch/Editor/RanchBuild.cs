@@ -281,7 +281,7 @@ namespace Ranch.EditorTools
             Directory.CreateDirectory(Path.GetDirectoryName(full));
             File.WriteAllBytes(full, tex.EncodeToPNG());
             UnityEngine.Object.DestroyImmediate(tex);
-            rt.Release();
+            global::Ranch.EditorTools.ShotMemory.After(rt);
             Debug.Log($"[Ranch] screenshot {width}x{height} -> {full} ({SystemInfo.graphicsDeviceType})");
         }
 
@@ -348,6 +348,17 @@ namespace Ranch.EditorTools
                         calm.SampleAnimation(anim.gameObject, 1.4f);
                         face.SweatForStill(amount);
                         Render(cam, Path.Combine(dir, $"ranch-head-{file}.png"), 1280, 720);
+                    }
+                    // Wet after a swim or a wash (B1004): darker and glossier than sweat, mane and tail too.
+                    calm.SampleAnimation(anim.gameObject, 1.4f);
+                    face.WetForStill(1f);
+                    Render(cam, Path.Combine(dir, "ranch-head-coat-wet.png"), 1280, 720);
+                    // Shaking the water off (B1007): the head and neck at the top of two twists, one each way.
+                    foreach (var (file, at) in new[] { ("shake-left", 0.18f), ("shake-right", 0.3f) })
+                    {
+                        calm.SampleAnimation(anim.gameObject, 1.4f);
+                        face.ShakeForStill(at);
+                        Render(cam, Path.Combine(dir, $"ranch-head-coat-{file}.png"), 1280, 720);
                     }
                     face.RinseSweat();
                     // Hoof dust at a gallop on dry ground (B785), puffs from four strikes along the lane behind the hooves.

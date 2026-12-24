@@ -351,7 +351,8 @@ namespace Jobs.EditorTools
                     if (id == "park") { eye = t.TransformPoint(new Vector3(-6f, 0f, 42f)); look = t.TransformPoint(new Vector3(-4f, 1.2f, 30f)); }
                     if (id == "stadium") { eye = t.TransformPoint(new Vector3(2f, 0f, 30f)); look = t.TransformPoint(new Vector3(13f, 1.5f, 12f)); }
                     // Shop rows face each other across a street: stand on this side of it, not under the far awnings.
-                    if (id == "feed" || id == "vet") { eye = t.TransformPoint(new Vector3(-7f, 0f, 11f)); look = t.TransformPoint(new Vector3(1f, 1.2f, 3f)); }
+                    if (id == "feed") { eye = t.TransformPoint(new Vector3(1.5f, 0f, 18f)); look = t.TransformPoint(new Vector3(1.5f, 1f, 3f)); }    // across the street: the whole front, rail to wheelbarrow
+                    else if (id == "vet") { eye = t.TransformPoint(new Vector3(-7f, 0f, 11f)); look = t.TransformPoint(new Vector3(1f, 1.2f, 3f)); }
                     eye.y = Ground(eye.x, eye.z) + 3.2f;
                     look.y = Ground(look.x, look.z) + 1.2f;
                     cam.transform.position = eye;
@@ -371,8 +372,9 @@ namespace Jobs.EditorTools
                     t.gameObject.SetActive(false);
                     render(cam, Path.Combine(dir, $"jobs-{id}-before.png"));
                     t.gameObject.SetActive(true);
-                    // The horses tied at the plaza, the vet and the police station are made near the player in the game (Jobs.JobHorses).
-                    GameObject horse = id == "plaza" ? Jobs.JobHorses.Make(0) : id == "vet" ? Jobs.JobHorses.Make(1) : id == "police" ? Jobs.JobHorses.Make(2) : null;
+                    // The horses tied at the plaza, the vet, the police station, Ida's and the Equestrian Center are made near the player in the game (Jobs.JobHorses).
+                    GameObject horse = id == "plaza" ? Jobs.JobHorses.Make(0) : id == "vet" ? Jobs.JobHorses.Make(1) : id == "police" ? Jobs.JobHorses.Make(2) : id == "feed" ? Jobs.JobHorses.Make(3) : id == "equestrian" ? Jobs.JobHorses.Make(4) : null;
+                    GameObject horse2 = id == "equestrian" ? Jobs.JobHorses.Make(5) : null;
                     if (horse != null)
                     {
                         var hb = horse.GetComponentInChildren<Renderer>() != null ? horse.GetComponentInChildren<Renderer>().bounds : new Bounds(horse.transform.position, Vector3.zero);
@@ -380,7 +382,7 @@ namespace Jobs.EditorTools
                     }
                     var baked = BakePeople(t);                  // coworkers standing at ease, not in the bind pose
                     try { render(cam, Path.Combine(dir, $"jobs-{id}-after.png")); }
-                    finally { Unbake(baked); if (horse != null) UnityEngine.Object.DestroyImmediate(horse); }
+                    finally { Unbake(baked); if (horse != null) UnityEngine.Object.DestroyImmediate(horse); if (horse2 != null) UnityEngine.Object.DestroyImmediate(horse2); }
                 }
             }
             finally

@@ -509,16 +509,44 @@ namespace CityLife
                 foreach (var w in want) if (c.Contains(w)) return w;
                 return null;
             }
-            app.shirt = Have("shirt", warm ? "navyTee" : "navySweater", "navySweater", "navyTee", "blueOxford") ?? app.shirt;
+            // A high-visibility jacket: a light top tinted fluorescent yellow (B1161).
+            app.shirt = Have("shirt", warm ? "whiteTee" : "creamSweater", "whiteTee", "creamSweater", "skyTee") ?? app.shirt;
             app.pants = Have("pants", "navyBreeches", "blackBreeches") ?? app.pants;
             app.shoes = Have("shoes", "blackTallBoots") ?? app.shoes;
             app.Apply();
+            Tint(app, "shirt", app.shirt, HiVis);
+            // The horse: no packs, and a fluorescent saddle cloth under the saddle.
+            try { h.Pack(false, false, Color.black, Color.black); } catch (System.Exception e) { Debug.LogWarning("[CityLife] police pack: " + e.Message); }
+            GameObject cloth = null;
+            foreach (var p in h.pads) if (p != null && (cloth == null || p.name.ToLowerInvariant().Contains("white"))) cloth = p;
+            foreach (var p in h.pads) if (p != null) p.SetActive(p == cloth);
+            if (cloth != null) foreach (var r in cloth.GetComponentsInChildren<Renderer>(true)) SetColor(r, HiVis);
             var black = new Color(0.05f, 0.05f, 0.06f);
             try { Rider.Headwear.Put(fig.gameObject, "helmet", black, black, 0.16f); }
             catch (System.Exception e) { Debug.LogWarning("[CityLife] police helmet: " + e.Message); }
             try { Rider.TallBoots.Fit(fig.gameObject); }
             catch (System.Exception e) { Debug.LogWarning("[CityLife] police boots: " + e.Message); }
             Debug.Log("[CityLife] a mounted police officer rides the city streets");
+        }
+
+        static readonly Color HiVis = new Color(0.86f, 0.95f, 0.12f);
+        static MaterialPropertyBlock tintBlock;
+        static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+
+        static void SetColor(Renderer r, Color c)
+        {
+            tintBlock ??= new MaterialPropertyBlock();
+            r.GetPropertyBlock(tintBlock);
+            tintBlock.SetColor(BaseColorId, c);
+            r.SetPropertyBlock(tintBlock);
+        }
+
+        /// <summary>Tints the meshes of one clothing pick (as Traveler.Wear finds them).</summary>
+        static void Tint(People.RiderAppearance app, string category, string id, Color c)
+        {
+            var names = new HashSet<string>();
+            foreach (var o in app.options) if (o.category == category && o.id == id) foreach (var m in o.meshes) names.Add(m);
+            foreach (var r in app.GetComponentsInChildren<Renderer>(true)) if (names.Contains(r.gameObject.name)) SetColor(r, c);
         }
 
         bool Blocked(Travelers.TravelerHorse h)
@@ -576,6 +604,8 @@ namespace CityLife
                 Visitors?.Remove(who);
                 Travelers.TravelerTalk.Left(who);
             }
+            if (h != null && h == officer)
+                foreach (var p in h.pads) if (p != null) foreach (var r in p.GetComponentsInChildren<Renderer>(true)) r.SetPropertyBlock(null);
             if (h == officer) officer = null;
             if (h == null) return;
             h.hold = false;
