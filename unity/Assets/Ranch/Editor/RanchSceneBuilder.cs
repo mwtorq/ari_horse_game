@@ -582,7 +582,9 @@ namespace Ranch.EditorTools
                 if (layers[i].key == "path")
                 {
                     tl[i].diffuseRemapMin = Vector4.zero;
-                    tl[i].diffuseRemapMax = new Vector4(1.3f, 1.3f, 1.34f, 1f);
+                    // The lift to 1.3 made up for the ground getting no sky fill light (B789); with the fill back,
+                    // 1.3 washed the lane and the arena sand out to near white (check 51548320665).
+                    tl[i].diffuseRemapMax = new Vector4(1f, 1f, 1.02f, 1f);
                     tl[i].normalScale = 0.7f;
                 }
                 AssetDatabase.CreateAsset(tl[i], $"{Gen}/Layer_{layers[i].key}.terrainlayer");
@@ -628,6 +630,12 @@ namespace Ranch.EditorTools
             go.transform.position = new Vector3(-t.size / 2f, 0f, -t.size / 2f);
             terrain = go.GetComponent<Terrain>();
             var tm = new Material(Shader.Find("Universal Render Pipeline/Terrain/Lit")) { name = "RanchTerrain" };
+            // Sky fill light on the ground (B789). On phones URP works the sky's fill light out per vertex, and the
+            // terrain shader's normal-mapped path passes none on (its "SH" is zero) unless the terrain's per-pixel
+            // normal is on. A material made in code has that switch's value but not its keyword, so the ranch ground
+            // got no fill at all: slopes facing away from the sun went near black in every season.
+            tm.SetFloat("_EnableInstancedPerPixelNormal", 1f);
+            tm.EnableKeyword("_TERRAIN_INSTANCED_PERPIXEL_NORMAL");
             AssetDatabase.CreateAsset(tm, Gen + "/Materials/RanchTerrain.mat");
             terrain.materialTemplate = tm;
             terrain.drawInstanced = true;
