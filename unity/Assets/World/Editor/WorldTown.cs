@@ -507,7 +507,11 @@ namespace World.EditorTools
                 Mats[key] = null;
                 return null;
             }
-            var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Town_" + key };
+            // B1095: lamp bulbs and ceiling panels draw unlit at their own color. Their URP Lit emission never showed
+            // in any Unity still (shop and landmark threads, Dec 23-24): the bulbs read as pale paint. Unlit is lit-looking
+            // at any light level; the _EMISSION keyword stays on so the style switch leaves them on this shader.
+            bool glow = key == "lamp_bulb" || key == "lamp_panel";
+            var m = new Material(Shader.Find(glow ? "Universal Render Pipeline/Unlit" : "Universal Render Pipeline/Lit")) { name = "Town_" + key };
             m.SetColor("_BaseColor", s.tint);
             var t = string.IsNullOrEmpty(s.tex) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(s.tex);
             if (t != null) m.SetTexture("_BaseMap", t);
