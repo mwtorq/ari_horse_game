@@ -587,8 +587,9 @@ namespace Ranch.EditorTools
                     // The lift to 1.3 made up for the ground getting no sky fill light (B789). With the fill back the
                     // lane and the arena sand went a pale cream (path about (179,173,129) against (129,113,71) before,
                     // checks 51548320665 and 51590931957; the seasons thread saw the same in the yard): the blue sky fill
-                    // lifts blue most. Scaled per channel back to the dry tan of before, a little brighter in shade.
-                    tl[i].diffuseRemapMax = new Vector4(0.56f, 0.46f, 0.36f, 1f);
+                    // lifts blue most. Scaled per channel back to the dry tan of before (0.56/0.46/0.36 came out a little
+                    // red and damp-looking in check 51598404627, so blue and green are up a touch).
+                    tl[i].diffuseRemapMax = new Vector4(0.58f, 0.49f, 0.41f, 1f);
                     tl[i].normalScale = 0.7f;
                 }
                 AssetDatabase.CreateAsset(tl[i], $"{Gen}/Layer_{layers[i].key}.terrainlayer");
