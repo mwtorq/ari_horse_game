@@ -3,7 +3,7 @@
 Run from unity/ (Blender's bpy module, as build_theater_hall.py):
   python -I Tools/theater/make_crowd_busts.py -- <out_dir>
 For each of the 16 people in PEOPLE it imports Assets/People/Art/Models/<name>.fbx, poses the skeleton sitting
-(thighs forward, shins down, hands in the lap), bakes the pose, drops the alpha-cut lashes and decimates it to about TRIS triangles. Writes <out_dir>/crowd_busts.json
+(thighs forward, shins down, hands in the lap, fingers drawn in), bakes the pose, drops the alpha-cut lashes and decimates it to about TRIS triangles. Writes <out_dir>/crowd_busts.json
 (per person: its atlas cells and its triangles as [is_head, positions relative to the pelvis in meters,
 Blender axes, facing -y, texture UVs of its own head or body map]) and Assets/Theater/Art/Textures/theater_crowd_atlas.jpg: an 8 x 8 grid of 256 px cells, four
 per person (head, then the three body colorways), so one material draws the whole house.
@@ -59,6 +59,11 @@ def seated(name):
         aim("Bip01 %s Forearm" % side, "Bip01 %s Hand" % side, Vector((-0.12 * sx, -1, -0.35)))
         aim("Bip01 %s Thigh" % side, "Bip01 %s Calf" % side, Vector((0.08 * sx, -1, 0.03)))
         aim("Bip01 %s Calf" % side, "Bip01 %s Foot" % side, Vector((0, -0.1, -1)))
+    # Fingers drawn in to a loose fist: at a few hundred triangles, spread fingers decimate into spikes.
+    for pb in arm.pose.bones:
+        if pb.name.endswith(("Finger0", "Finger1", "Finger2", "Finger3", "Finger4")):
+            pb.scale = (0.45, 0.45, 0.45)
+    bpy.context.view_layer.update()
     bpy.ops.object.mode_set(mode='OBJECT')
     pel = arm.matrix_world @ arm.data.bones["Bip01 Pelvis"].head_local
     dg = bpy.context.evaluated_depsgraph_get()

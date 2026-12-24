@@ -1128,7 +1128,8 @@ def main():
     parts = [stage(), stage_house(), curtains(), auditorium(), balcony(), backstage()]
     parts += seats_and_people()
     for p in parts:
-        soften(p, 40.0)
+        # People shade smooth all over: their decimated faces and hands would show every facet at 40 degrees.
+        soften(p, 180.0 if p.name.startswith("Audience_") else 40.0)
     obs = parts + [hoop()] + points()
     bpy.ops.object.select_all(action='DESELECT')
     for o in obs:
