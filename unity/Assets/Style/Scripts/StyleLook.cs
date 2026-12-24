@@ -774,7 +774,7 @@ namespace Style
         }
 
         static readonly Color DuskFill = new Color(0.17f, 0.115f, 0.10f, 0f);
-        static readonly Color NightFill = new Color(0.05f, 0.075f, 0.15f, 0f);
+        static readonly Color NightFill = new Color(0.075f, 0.09f, 0.16f, 0f);   // a little warmer so red rock and sand still read at night
         const float GrassTall = 1.35f, GrassWide = 1.1f;
         static bool grassTall;
         static readonly Dictionary<TerrainData, DetailPrototype[]> grassWas = new Dictionary<TerrainData, DetailPrototype[]>();
