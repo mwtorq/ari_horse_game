@@ -305,6 +305,9 @@ def wall_y(m, mat, x, ya, yb, z0, z1, t=0.25, gaps=()):
         m.box(mat, (x, (low + yb) / 2, (z0 + z1) / 2), (t, yb - low, z1 - z0))
 
 
+SHADOW_HALLS = {"LM_Bank", "LM_DeptStore", "LmStation", "LmMall", "LM_CityHall"}   # one shadowed lamp each (B1038)
+
+
 def lamp_power(lamps):
     """Intensity and range for a hall's lamps. Unity lights a landmark mesh with only its two strongest lamps, so the
     lamps of a big hall must reach across it: the range grows with the spread and height of the lamps."""
@@ -1316,6 +1319,12 @@ def bank(m):
             for dy in (-1.3, 1.3):
                 m.box("t_trim", (sx * (iw / 2 - 0.05), y + dy, F + 6.75), (0.05, 0.06, 1.56))
     clock(m, "LM_Bank", (0, id_ / 2 - 0.06, F + 6.4), '-y', 0.9)
+    for sx in (-1, 1):                                                    # B1038: glowing brass sconces on the pilasters
+        for y in (-10.0, -5.0, 0.0, 5.0, 10.0):
+            px = sx * (iw / 2 - 0.17)
+            m.box("g_gold", (px, y, F + 3.6), (0.05, 0.2, 0.36))
+            m.beam("g_gold", (px, y, F + 3.55), (px - sx * 0.3, y, F + 3.75), 0.03)
+            m.cyl("lamp_glass", (px - sx * 0.3, y, F + 3.75), 0.13, 0.26, sides=10, r1=0.09)
     m.box("t_wood_old", (0, cy - 0.5, F + 1.3), (2.0, 0.06, 0.24))
     text(m, "TELLERS", 0, cy - 0.54, F + 1.3, 0.16, "g_gold", depth=0.01)
     for sx in (-1, 1):
@@ -3572,6 +3581,12 @@ def lm_station_in(m):
     m.box("t_wood", (19.5, 6.2, 0.55), (2.6, 1.0, 1.1))
     for x in (-11, 0, 11):
         pendant(m, x, 0 if x else -4.0, 11.5, drop=2.6, shade="g_gold")
+    for x in (-16.0, -5.5, 5.5, 16.0):                                    # B1038: big glowing globe lamps over the benches
+        for y in (-4.0, 3.0):
+            m.beam("t_iron", (x, y, 11.3), (x, y, 7.4), 0.03)
+            m.cyl("t_iron", (x, y, 7.25), 0.18, 0.16, sides=10, r1=0.1)
+            m.cyl("lamp_glass", (x, y, 6.55), 0.32, 0.36, sides=14, r1=0.44)
+            m.cyl("lamp_glass", (x, y, 6.91), 0.44, 0.32, sides=14, r1=0.2)
     # warm up the tall plain walls (Unity stills, run 51504107870): a stone dado, pilasters, tall arched windows
     # glowing with daylight high on the side walls, and ceiling beams
     for sx in (-1, 1):
@@ -3837,6 +3852,12 @@ def lm_library_in(m):
         m.box("t_stone", (0, -12.2 - 0.45 * k, 1.2 - 0.2 * (k + 1)), (16, 0.9, 0.2))
     Z = 1.2
     desk(m, 0.0, -4.5, Z, w=5.0, d=1.0, h=1.05, mat="t_wood", top="t_wood", screens=2)   # circulation desk
+    m.box("g_black", (0.0, -5.02, Z + 0.06), (5.0, 0.04, 0.12))         # its front: a dark kick, raised panels, a rail
+    for q in range(4):
+        m.box("t_wood", (-1.875 + q * 1.25, -5.03, Z + 0.58), (1.0, 0.06, 0.72))
+    m.box("t_trim", (0.0, -5.04, Z + 1.0), (5.1, 0.06, 0.07))
+    m.box("g_gold", (0.0, -5.07, Z + 0.58), (1.1, 0.02, 0.26))
+    text(m, "LOANS", 0.0, -5.09, Z + 0.58, 0.14, "g_black", depth=0.01)
     for k in range(3):                                            # long reading tables with green lamps
         y = -0.5 + k * 3.6
         table(m, 0.0, y, Z, w=6.0, d=1.4, top="t_wood", legs="t_wood")
@@ -4174,7 +4195,7 @@ def lm_police_in(m):
     return 36, 26, 12.4
 
 
-def fire_truck(m, x, y, z, rot=0.0):
+def fire_truck(m, x, y, z, rot=0.0, label="ENGINE ONE"):
     """A red fire engine nose to the door (-y): a cab with a raked windscreen, a body of roller lockers over a
     chassis, a pump panel, a ladder with rails, light bar, bumper, lamps, mirrors and wheels in arches."""
     def wheel(wx, wy):
@@ -4206,7 +4227,6 @@ def fire_truck(m, x, y, z, rot=0.0):
             m.box("t_white", (x + s * 1.28, ly, z + 1.33), (0.02, 0.5, 0.04))
         m.box("t_white", (x + s * 1.265, y - 0.3, z + 1.05), (0.02, 8.0, 0.14))     # white stripe along the sill
         m.box("g_gold", (x + s * 1.265, y - 0.3, z + 0.94), (0.02, 8.0, 0.05))
-        m.box("lamp_bulb", (x + s * 0.9, y - 4.02, z + 1.25), (0.4, 0.04, 0.22))   # headlamps
         m.box("g_orange", (x + s * 1.18, y - 4.02, z + 1.25), (0.14, 0.04, 0.22))
         m.box("t_red", (x + s * 0.95, y + 4.02, z + 1.3), (0.35, 0.04, 0.3))       # tail lamps
         for q in range(2):                                               # the ladder's side rails
@@ -4215,6 +4235,14 @@ def fire_truck(m, x, y, z, rot=0.0):
     for q in range(5):
         m.box("g_black", (x, y - 4.03, z + 1.36 + q * 0.1), (1.2, 0.02, 0.03))
     m.box("t_iron", (x, y - 4.12, z + 0.82), (2.6, 0.3, 0.28))                 # chrome bumper
+    # the cab front was a flat red slab in the stills: the company name, chrome headlamp rings, corner trims and a
+    # black rubber strip along the bumper's top
+    text(m, label, x, y - 4.03, z + 1.98, 0.17, "t_white", depth=0.01)
+    for s in (-1, 1):
+        m.cyl("t_iron", (x + s * 0.9, y - 4.0, z + 1.25), 0.17, 0.06, sides=14, rot=RXq(90))
+        m.cyl("lamp_bulb", (x + s * 0.9, y - 4.04, z + 1.25), 0.13, 0.03, sides=14, rot=RXq(90))
+        m.box("g_black", (x + s * 1.24, y - 4.0, z + 1.45), (0.04, 0.04, 1.4))
+    m.box("g_black", (x, y - 4.12, z + 0.97), (2.6, 0.3, 0.03))
     m.box("t_white", (x, y - 4.28, z + 0.82), (0.9, 0.02, 0.2))                # number plate
     for q in range(17):                                                   # ladder rungs
         m.box("t_iron", (x, y - 2.2 + q * 0.4, z + 2.9), (0.8, 0.05, 0.05))
@@ -4245,8 +4273,8 @@ def lm_fire_in(m):
     m.box("t_stone", (12, 10, 18.2), (5.6, 5.6, 0.5))
     m.box("t_red", (0, -7.15, 8.0), (14, 0.1, 1.2))
     m.box("c_asphalt", (0, -15, -0.05), (30, 16, 0.12))
-    for x, _, _ in bays:                                          # three engines, a gear wall, the pole, a day room
-        fire_truck(m, x, -0.5, 0.0)
+    for k, (x, _, _) in enumerate(bays):                          # three engines, a gear wall, the pole, a day room
+        fire_truck(m, x, -0.5, 0.0, label=("ENGINE ONE", "ENGINE TWO", "LADDER ONE")[k])
         m.box("g_gold", (x, -5.0, 0.02), (0.12, 3.0, 0.01))
     for k in range(10):
         kx = -13.0 + k * 1.5
@@ -6437,6 +6465,8 @@ def main():
             out[name].pop("lamps", None)
             power, reach = lamp_power(LAMPS[name])
             out[name]["lampsFlat"] = [v for x, y, z in LAMPS[name] for v in (round(-x, 2), round(fl + z, 2), round(-y, 2), power, reach)]
+            if name in SHADOW_HALLS:                      # B1038: the first lamp casts soft shadows (4 GB+ devices)
+                out[name]["shadowLamp"] = True
         print("LANDMARK", name, title, "footprint", round(w, 1), "x", round(d, 1), "height", round(h, 1))
     json.dump({"note": "City landmarks from Tools/world/build_landmarks.py. Unity local: x, z footprint w x d centred on the"
                        " origin at the paving top; door at +z (front); blocks 4 = a 2 x 2 group (126 m).",

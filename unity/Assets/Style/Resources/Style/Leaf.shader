@@ -27,6 +27,7 @@ Shader "Style/Leaf"
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+        #include "StyleUnder.hlsl"
 
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
 
@@ -155,7 +156,7 @@ Shader "Style/Leaf"
                 half through = pow(saturate(dot(V, -sun.direction)), 3.0h) * saturate(0.6h - ndl * 0.6h) * (1.0h - _Flat);
                 lit += albedo * half3(1.0h, 1.05h, 0.55h) * sun.color * (through * _Glow * shade);
 
-                lit = MixFog(lit, i.fogFactor);
+                lit = MixFog(StyleKnee(lit), i.fogFactor);
                 return half4(lit, 1.0h);
             }
             ENDHLSL

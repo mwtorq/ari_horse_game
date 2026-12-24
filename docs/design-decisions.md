@@ -339,6 +339,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   It is a gulf of the open ocean that runs off the map's west edge, not a closed bay ("sea looks more like a lake right now. make it more sea-like but same size"), and the hidden sea city stays deep under it.
 - **Dec 24, 9:17 AM (B1111, B1112):** places tied to the sea move to the new shore (Point Lookout Light, Gull Harbor, Saltmarsh, Driftwood Cove, Westport and its harbor, Heron Marsh), and so does the Beach ("beach is good"), now about 1.4 mi from the ranch by a beach lane.
   The old sea bed becomes land, to hold the twelve approved landmarks ("new landmarks are good").
+- **Dec 24, 11:47 AM (B1082):** "teleport to city horse market should take you to the front of the market": map travel to the City Horse Market lands outside its front gate, facing in.
+- 2026-12-24: A hidden unlock opens every place on the world map: tap the map's title row seven times quickly; it also clears the fog, and the sea city stays secret (user: "need a secret code/button sequence/something to unlock all world map landmarks").
 
 ## 6. Ranch, barn and house
 
@@ -421,6 +423,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: planned)_
 - **Design point 8 (B79, B260):** every horse is a mare, stallion or gelding.
   _(Status: built, awaiting your check)_
+- **Dec 24, 11:48 AM (B1132):** "all pony bodies are small, heads are big" and "make the horses look similar to the reference example provided": ponies keep a head in proportion to their body, as on the reference board (a pony is a smaller horse, not a big head on a small body).
 
 ## 8. Riding, controls and screen layout
 
