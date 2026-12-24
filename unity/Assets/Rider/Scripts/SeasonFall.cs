@@ -7,14 +7,14 @@ namespace Rider
     /// Things falling through the air for the season (B437): light snow on most winter days, and a few leaves
     /// drifting down in fall, so the season reads from the normal camera even where the ground is out of view.
     /// One small mesh of camera-facing quads that wraps around the camera (no particle system, no per-flake
-    /// objects): 260 flakes and 26 leaves at most, cheap on the 3 GB iPad. Nothing falls while the camera is under
+    /// objects): 420 flakes and 60 leaves at most, cheap on the 3 GB iPad. Nothing falls while the camera is under
     /// a roof or below the sea surface. Drawn with the Style thread's soft-spot shader (Resources/Style/SnowPrint).
     /// Puts itself on the player beside Seasons.
     /// </summary>
     public class SeasonFall : MonoBehaviour
     {
-        const int Flakes = 260, Leaves = 26, Count = Flakes + Leaves;
-        static readonly Vector3 Box = new Vector3(26f, 14f, 26f);     // the volume around the camera that things fall in
+        const int Flakes = 420, Leaves = 60, Count = Flakes + Leaves;
+        static readonly Vector3 Box = new Vector3(16f, 10f, 16f);     // the volume around the camera that things fall in
 
         Mesh mesh;
         GameObject go;
@@ -60,7 +60,7 @@ namespace Rider
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var mat = new Material(shader) { name = "Season fall" };
             mat.SetColor("_Color", new Color(1f, 1f, 1f, 0.95f));
-            mat.SetFloat("_Soft", 0.6f);
+            mat.SetFloat("_Soft", 0.85f);
             var mr = go.AddComponent<MeshRenderer>();
             mr.sharedMaterial = mat;
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -117,14 +117,14 @@ namespace Rider
                 {
                     // a leaf flutters down slowly, swinging side to side
                     p += new Vector3(Mathf.Sin(t * 1.3f + ph) * 0.9f + t * 0.35f, -t * 0.75f, Mathf.Cos(t * 0.9f + ph) * 0.6f);
-                    half = 0.05f;
+                    half = 0.085f;
                     c = LeafCols[i % LeafCols.Length];
                 }
                 else
                 {
                     // a snowflake drifts down with a little wobble
                     p += new Vector3(Mathf.Sin(t * 0.7f + ph) * 0.3f + t * 0.25f, -t * (0.9f + 0.4f * Mathf.Repeat(ph, 1f)), Mathf.Cos(t * 0.6f + ph) * 0.3f);
-                    half = 0.022f + 0.012f * Mathf.Repeat(ph * 7.3f, 1f);
+                    half = 0.035f + 0.025f * Mathf.Repeat(ph * 7.3f, 1f);
                     c = new Color32(250, 252, 255, 235);
                 }
                 Vector3 w = origin + new Vector3(Wrap(p.x - origin.x, Box.x), Wrap(p.y - origin.y, Box.y), Wrap(p.z - origin.z, Box.z));
