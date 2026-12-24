@@ -512,7 +512,7 @@ namespace Opening
                 cam.SetPositionAndRotation(pos, Quaternion.Slerp(look, endRot, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.72f, 1f, u))));
                 // The shimmer: motes of light drift past as the land opens up, then settle.
                 sparkle = Mathf.Clamp01(Mathf.Min((u - 0.12f) * 4f, (0.8f - u) * 4f));
-                if (!chimed && u > 0.16f) { chimed = true; Sfx("Opening/Magic/shimmer", 0.5f); }
+                if (!chimed && u > 0.16f) { chimed = true; Sfx("Opening/Magic/shimmer", 0.3f); }
                 if (u > 0.2f && u < 0.5f) Say("", "Nina was right. Even the air out here felt different, like another world.");
                 else if (line.Length > 0 && speaker.Length == 0 && u >= 0.5f) Say(null, null);
                 card = u > 0.55f ? farm : "";
@@ -912,7 +912,7 @@ namespace Opening
                     cam.SetPositionAndRotation(pos, Quaternion.Slerp(look, cr, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1f, u))));
                     // The shimmer: motes of light drift past as the land opens up, then settle.
                     sparkle = Mathf.Clamp01(Mathf.Min((u - 0.1f) * 4f, (1.15f - u) * 2.5f));
-                    if (!chimed && u > 0.14f) { chimed = true; Sfx("Opening/Magic/shimmer", 0.5f); }
+                    if (!chimed && u > 0.14f) { chimed = true; Sfx("Opening/Magic/shimmer", 0.3f); }
                 }
                 else
                 {

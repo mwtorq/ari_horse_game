@@ -185,7 +185,6 @@ No attribution is required; recorded here for provenance. Files under `unity/Ass
 | [Owl Hoot](https://freesound.org/s/465697/) | Breviceps | `Ambient/DarkForest/spot_night_01` |
 | [young trees creaking in the wind](https://freesound.org/s/624737/) | Garuda1982 | `Ambient/DarkForest/spot_night_02`-`03`, `spot_day_08` (two 4 s creaks) |
 | [Shine Chime](https://freesound.org/s/879797/) | Qvantor | `Opening/Magic/shimmer` |
-| [MAGShim_Sparkling Twinkle Bleep 1](https://freesound.org/s/825544/) | newlocknew | `Opening/Magic/shimmer` |
 | [Horse_Whinny.wav](https://freesound.org/s/149024/) | foxen10 | `Horse/Voice/whinny` |
 | [Horse Clip Clopping Downhill (stereo)](https://freesound.org/s/182504/) | swiftoid | `Hoof/Stone/walk` |
 | [clatter of hooves.wav](https://freesound.org/s/204961/) | skitchscharff | `Hoof/Stone/gallop` |
