@@ -6248,6 +6248,9 @@ def old_town_in(m):
         m.cyl("t_white", (-5.0 + k * 3.0, -2.6 + (k % 2) * 3.0, F + 0.76), 0.03, 0.12, sides=6)
         m.cyl("lamp_bulb", (-5.0 + k * 3.0, -2.6 + (k % 2) * 3.0, F + 0.9), 0.015, 0.03, sides=6)
     painting(m, x1, 2.0, F + 2.1, 1.0, 0.7, axis='y', sgn=-1, seed=741, frame="t_wood")
+    for k, px in enumerate((-7.2, -4.6, -2.0)):                          # hunting and horse prints on the back wall
+        painting(m, px, y1, F + 2.15, 1.0, 0.75, axis='x', sgn=-1, seed=752 + k * 2, frame="t_wood")
+    m.box("t_wood_old", (x0 + 0.05, 2.5, F + 2.75), (0.08, 3.2, 0.06))            # a shelf of horse brasses over the fire side
     rug(m, x0 + 2.4, -1.0, F, 1.6, 2.6, "t_red", "g_gold")
     # small-paned windows of daylight on the right wall, plates and tankards on the plate rail, horse prints
     for wy in (y0 + 2.2, y1 - 3.2):
