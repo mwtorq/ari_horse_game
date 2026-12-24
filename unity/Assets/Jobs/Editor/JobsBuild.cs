@@ -59,7 +59,7 @@ namespace Jobs.EditorTools
             new Site { id = "park", name = "Central Park", x = 3709f, z = 3609f, face = 0f,
                 kit = new[] { ("HitchRail", 30f, 5f, 0f), ("WaterTrough", 30f, 8.5f, 0f), ("Bench", 29f, -4f, 180f),
                     ("TrashCan", 29f, -6.5f, 0f), ("HayStack", 32f, 11.5f, 0f), ("R:H_wooden_crate_01", 31.2f, 1.5f, 0f),
-                    ("HomesteadShed", 23f, 11f, 0f), ("RoadSignHorse", 31f, -1.5f, 180f), ("LogPile", 24f, 18f, 90f), ("XcLog", 34f, -10f, 0f), ("Barrel", 26.5f, 7.2f, 0f) },
+                    ("HomesteadShed", 23f, 11f, 0f), ("RoadSignHorse", 29.5f, -2.5f, 0f), ("LogPile", 24f, 18f, 90f), ("XcLog", 34f, -10f, 0f), ("Barrel", 26.5f, 7.2f, 0f) },
                 coworker = ("Dale", "Background_Male_Adult_16", "park ranger", 28f, 2f) },
             new Site { id = "vet", name = "Vera's Vet Clinic", x = 3282.5f, z = 3229.5f, face = 0f,
                 kit = new[] { ("HitchRail", 2.9f, -4.5f, 0f), ("WaterTrough", 2.3f, -7.6f, 0f),
