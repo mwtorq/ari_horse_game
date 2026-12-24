@@ -1,2 +1,0 @@
-## backlog: Open
-| B772 | Coats of the same color looked alike across breeds, and some breed-own coats came out too orange or too brown in the game (found in the B770 stills, Dec 24) | built (breeds thread), awaiting your check: about 55 coats have breed-own textures (PR 660 added 12, checked in Unity stills of run 51628940124); the Akhal-Teke gray read flat white and the Morgan buckskin pinkish, so the gray is darker with more contrast and the buckskin warmer; blacks kept on the shared texture, which already reads truly black |
