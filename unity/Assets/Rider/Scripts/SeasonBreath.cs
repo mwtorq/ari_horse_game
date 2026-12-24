@@ -187,7 +187,8 @@ namespace Rider
             preview.Find(cam.transform.position);
             preview.go.SetActive(true);
             preview.Fill(cam.transform, 0f, 0.35f);
-            Debug.Log($"[Seasons] breath preview: {preview.headCount} heads" + (preview.headCount > 0 ? $", first at {preview.heads[0].bone.position} ({preview.heads[0].bone.name}), camera {cam.transform.position}" : ""));
+            var mr0 = preview.go.GetComponent<MeshRenderer>();
+            Debug.Log($"[Seasons] breath preview: {preview.headCount} heads, quad 0 at {preview.verts[0]}..{preview.verts[2]} alpha {preview.cols[0].a}, bounds {preview.mesh.bounds}, active {preview.go.activeInHierarchy}, renderer {mr0.enabled} {mr0.sharedMaterial.shader.name} layer {preview.go.layer}, camera {cam.transform.position} mask {cam.cullingMask}");
         }
     }
 }
