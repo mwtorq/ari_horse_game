@@ -52,5 +52,14 @@ namespace Theater
             Vector3 l = marks[0].InverseTransformPoint(p);
             return Mathf.Abs(l.x) < 12f && Mathf.Abs(l.z) < 10.5f && Mathf.Abs(l.y) < 3f;
         }
+
+        /// <summary>The hall's own fill light: warm and the same at any hour, since no daylight reaches under the street.
+        /// The clock sets the sky's light every frame, so this is put back each frame while inside.</summary>
+        public static void LightInside()
+        {
+            RenderSettings.ambientSkyColor = new Color(0.40f, 0.37f, 0.33f);
+            RenderSettings.ambientEquatorColor = new Color(0.34f, 0.30f, 0.26f);
+            RenderSettings.ambientGroundColor = new Color(0.20f, 0.17f, 0.14f);
+        }
     }
 }
