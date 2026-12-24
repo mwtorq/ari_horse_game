@@ -40,7 +40,7 @@ CAST = {
                 skin='young_african_male', hair=('culturalibre_hair_02', BLACK),
                 clothes=[('namuhekam_male_polo_shirt', None), ('toigo_wool_pants', [0.22, 0.24, 0.3]), ('shoes04', None)]),
     'Mark': dict(role='equipment shop', sex='m', age=0.58, weight=0.55, muscle=0.62, height=0.55, race=(1, 0, 0),
-                 skin='middleage_asian_male', hair=('short02', BLACK),   # the messy strand hair read as black wires (B644)
+                 skin='middleage_asian_male', hair=('short01', BLACK),   # short02's fringe was a hard cut-out edge   # the messy strand hair read as black wires (B644)
                  clothes=[('male_casualsuit01', None), ('shoes02', None)]),
     # --- game-design-42 items 37-39: farm owners, show hosts, stablehands. 'suit:top'/'suit:bottom' takes half of
     # a combined outfit; a third clothes field reuses a texture already in Art/Textures (the riders' plaid and denim).
@@ -69,12 +69,12 @@ CAST = {
                    clothes=[('female_elegantsuit01:top', [0.93, 0.93, 0.92]), ('toigo_wool_pants', None, 'RiderF_Pants_Jods_col.jpg'),
                             ('culturalibre_heroine_boots_1', [0.05, 0.045, 0.04])]),
     'Olivia': dict(role='barrel racing host', place='barrel', sex='f', age=0.48, weight=0.44, muscle=0.55, height=0.57,
-                   race=(0.35, 0.65, 0), skin='onlytheghosts_young_eurasian_female', hair=('culturalibre_hair_01', [0.55, 0.38, 0.2]),
+                   race=(0.35, 0.65, 0), skin='onlytheghosts_young_eurasian_female', hair=('braid01', [0.55, 0.38, 0.2]),   # one braid: the loose strands of culturalibre_hair_01 poked through the hat brim
                    shared=True, clothes=[('female_elegantsuit01:top', None, 'RiderF_Shirt_RedPlaid_col.jpg'),
                                          ('female_casualsuit01:bottom', None, 'RiderF_Pants_Jeans_col.jpg'),
                                          ('toigo_ankle_boots_female', [0.4, 0.25, 0.14]), ('fedora_cocked', [0.6, 0.5, 0.35])]),
     'Danny': dict(role='stablehand', place='ranch', sex='m', age=0.4, weight=0.45, muscle=0.6, height=0.57,
-                  race=(0, 1, 0), skin='young_caucasian_male', hair=('short02', [0.4, 0.27, 0.16]), shared=True,
+                  race=(0, 1, 0), skin='young_caucasian_male', hair=('short04', [0.4, 0.27, 0.16]), shared=True,   # short02's fringe was a hard cut-out edge; short03 hangs over one eye
                   clothes=[('elvs_crude_t-shirt_male', [0.4, 0.45, 0.36]), ('male_casualsuit02:bottom', None, 'RiderM_Pants_Jeans_col.jpg'),
                            ('toigo_ankle_boots_male', [0.3, 0.19, 0.11])]),
     # Joe: older and stockier than Ray, mixed heritage, close-cropped graying hair, so the two no longer look alike
@@ -299,3 +299,4 @@ json.dump(man, open(mp, 'w'), indent=1)
 # Natural iris and softer brows (B302); the raw MakeHuman eye texture has red irises.
 import subprocess as _sp
 _sp.run([sys.executable, '-I', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fix_faces.py'), TEX], check=True)
+_sp.run([sys.executable, '-I', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'recolor_suit_shirts.py'), TEX], check=True)
