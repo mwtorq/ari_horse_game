@@ -3851,6 +3851,66 @@ def old_town_in(m):
 
 
 
+
+@landmark("LmMarketHall", "Market Hall")
+def lm_markethall_in(m):
+    m.box("t_cobble", (0, 0, 0.02), (50, 30, 0.04))
+    for x in range(-24, 25, 6):
+        for y in (-14, 14):
+            m.cyl("t_iron", (x, y, 0), 0.22, 7.0, sides=8)
+    m.box("t_iron", (0, -14, 7.1), (49, 0.3, 0.4))
+    m.box("t_iron", (0, 14, 7.1), (49, 0.3, 0.4))
+    _P(m, "t_pane", (0, 0, 7.2), 50, 29, 6.5)
+    for x in range(-24, 25, 6):
+        m.beam("t_iron", (x, -14.5, 7.2), (x, 0, 13.7), 0.2)
+        m.beam("t_iron", (x, 14.5, 7.2), (x, 0, 13.7), 0.2)
+    m.box("t_iron", (0, 0, 13.75), (50, 0.4, 0.3))
+    # the stalls (B760 realism): produce in crates, hanging name boards, scales, a flower stall, a cheese counter,
+    # a bakery stall, and a cafe corner with tables under the glass roof
+    cols = ["t_red", "t_green", "t_canvas", "t_blue"]
+    names = ["FRUIT", "VEG", "FLOWERS", "CHEESE", "BREAD", "FISH", "HONEY", "EGGS", "SPICES", "MEAT"]
+    goods = (("g_orange", "g_leaf", "g_gold", "t_red"), ("t_green", "g_leaf", "g_orange", "t_wood"),
+             ("t_red", "t_plaster_rose", "g_gold", "t_white"), ("g_gold", "t_white", "g_gold", "g_orange"),
+             ("t_wood", "g_tan", "t_wood", "g_gold"), ("t_wall_gray", "t_white", "t_blue", "t_wall_gray"),
+             ("g_gold", "g_orange", "g_gold", "g_clay"), ("t_white", "g_tan", "t_white", "g_tan"),
+             ("t_red", "g_orange", "g_clay", "g_gold"), ("t_red", "t_plaster_rose", "t_red", "t_white"))
+    n = 0
+    for i, x in enumerate(range(-20, 21, 8)):
+        for j, y in enumerate((-7, 7)):
+            if i == 5:
+                continue
+            sg = -1 if y < 0 else 1
+            m.box("t_wood", (x, y, 0.5), (5, 2.2, 1.0))
+            m.box(cols[(i + j) % 4], (x, y, 2.6), (5.4, 2.8, 0.1), rot=(math.radians(10 if y < 0 else -10), 0, 0))
+            g = goods[n % len(goods)]
+            for k in range(4):                                      # crates of goods, tipped toward the aisle
+                m.box("t_wood_old", (x - 1.8 + 1.2 * k, y - sg * 0.35, 1.08), (1.0, 0.9, 0.16))
+                for q in range(6):
+                    m.cyl(g[(k + q) % 4], (x - 2.15 + 1.2 * k + (q % 3) * 0.33, y - sg * 0.35 + (q // 3 - 0.5) * 0.36, 1.18),
+                          0.13, 0.16, sides=8)
+            m.cyl("t_wood", (x - 2.4, y + sg * 1.2, 0), 0.06, 2.6, sides=6)
+            m.cyl("t_wood", (x + 2.4, y + sg * 1.2, 0), 0.06, 2.6, sides=6)
+            m.box("t_white", (x, y - sg * 1.25, 2.2), (2.6, 0.05, 0.5))     # the stall's name board
+            text(m, names[n % len(names)], x, y - sg * 1.28, 2.2, 0.3, "g_black", depth=0.02)
+            m.box("t_iron", (x + 1.8, y + sg * 0.5, 1.15), (0.5, 0.35, 0.3))  # scales
+            m.cyl("t_iron", (x + 1.8, y + sg * 0.5, 1.3), 0.22, 0.03, sides=12)
+            for k in range(3):                                      # crates stacked behind
+                m.box("t_wood_old", (x - 1.5 + k * 1.5, y + sg * 1.6, 0.3), (0.9, 0.6, 0.6))
+            n += 1
+    for k in range(4):                                              # the cafe at the east end
+        cafe_set(m, 19.0 + (k % 2) * 3.0, -4.0 + (k // 2) * 4.0, 0.0)
+    m.box("t_wood", (23.0, 0.0, 0.55), (0.8, 5.0, 1.1))
+    m.box("t_stone", (23.0, 0.0, 1.13), (0.95, 5.1, 0.06))
+    m.box("t_iron", (23.0, -1.5, 1.45), (0.45, 0.6, 0.6))
+    for x in (-12, 0, 12):                                          # hanging lamps under the roof
+        for y in (-7, 7):
+            pendant(m, x, y, 7.2, drop=3.2, shade="t_green")
+    LAMPS["LmMarketHall"] = [(-8, 0, 5.0), (8, 0, 5.0)]
+    LAMPS["LmMarketHall:floor"] = 0.0
+    return 50, 30, 14.0
+
+
+
 def main():
     out = {}
     path = os.path.join(DATA, "landmarks.json")
