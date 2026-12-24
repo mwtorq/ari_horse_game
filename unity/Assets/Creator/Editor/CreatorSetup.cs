@@ -15,17 +15,23 @@ namespace Creator.EditorTools
         const string ResDir = "Assets/Creator/Resources";
         const string Tex = "Assets/Ranch/Art/Textures/", MorganTex = "Assets/Breeds/Art/Textures/";
 
-        // Same order as CreatorLook.Coats: bay, tan, black, brown, chestnut, white.
+        // Same order as CreatorLook.Coats: chestnut, bay, gray, black, dun, buckskin, palomino, appaloosa, pinto,
+        // brown, white (B770). All photo textures of the Paint body; the same ones the herd breeds wear.
         // (texture, coat tint, mane and tail tint). A mane tint is never exactly white, so a change back
         // always overwrites the last one.
         static readonly (string tex, Color tint, Color hair)[] Coats =
         {
             // On the Paint body since Dec 22, 2026 (B481): the same full-mane horse as the herd Morgans.
-            (Tex + "horse_coat_bay.jpg", Color.white, new Color(0.3f, 0.28f, 0.27f)),                       // bay: black mane and tail
-            (Tex + "horse_coat_palomino.jpg", new Color(0.97f, 0.9f, 0.8f), new Color(0.99f, 0.97f, 0.92f)),  // tan
-            (MorganTex + "horse_coat_morgan_paint_black.jpg", Color.white, new Color(0.22f, 0.22f, 0.22f)),
-            (Tex + "horse_coat_bay.jpg", new Color(0.66f, 0.6f, 0.58f), new Color(0.25f, 0.24f, 0.24f)),     // brown: dark bay
             (MorganTex + "horse_coat_morgan_paint_chestnut.jpg", Color.white, new Color(0.85f, 0.6f, 0.45f)),
+            (Tex + "horse_coat_bay.jpg", Color.white, new Color(0.3f, 0.28f, 0.27f)),                       // bay: black mane and tail
+            (MorganTex + "horse_coat_dapplegray.jpg", Color.white, new Color(0.9f, 0.9f, 0.88f)),
+            (MorganTex + "horse_coat_morgan_paint_black.jpg", Color.white, new Color(0.22f, 0.22f, 0.22f)),
+            (MorganTex + "horse_coat_dun.jpg", Color.white, new Color(0.2f, 0.17f, 0.15f)),                  // dorsal stripe, dark legs
+            (Tex + "horse_coat_buckskin.jpg", Color.white, new Color(0.3f, 0.28f, 0.27f)),
+            (Tex + "horse_coat_palomino.jpg", Color.white, new Color(0.99f, 0.97f, 0.92f)),
+            (MorganTex + "horse_coat_knabstrupper_leopard.jpg", Color.white, new Color(0.85f, 0.83f, 0.8f)), // leopard spots
+            (Tex + "horse_coat_diff.jpg", Color.white, new Color(0.99f, 0.98f, 0.96f)),                      // the Paint's own pinto
+            (Tex + "horse_coat_bay.jpg", new Color(0.66f, 0.6f, 0.58f), new Color(0.25f, 0.24f, 0.24f)),     // brown: dark bay
             (MorganTex + "horse_coat_gray.jpg", new Color(1.08f, 1.08f, 1.06f), new Color(0.95f, 0.95f, 0.95f)), // white
         };
 

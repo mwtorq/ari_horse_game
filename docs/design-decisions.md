@@ -165,6 +165,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23 (B525):** distances in **miles**, not km.
 - **Dec 23 (B674):** the city is about six times bigger and fills the north-east corner ("city should be 6x bigger than it is, taking up NE corner"). Its landmarks are labeled on the World map page, and in the game they appear only once found.
 - **Dec 23 (B674):** the city needs "substantially more landmarks" ("it is a CITY"): at least 25 distinct landmark buildings, each with its own look. The City Horse Market sits on the city's southwest edge, by the road in.
+- **Dec 24 (B760):** every city landmark can be entered and explored to some extent ("all landmarks in the city can be entered and explored to some extent"): all 54 on the World map page, with working doorways and at least a few rooms or areas each. Open-air landmarks get parts to go into, and the districts (Central Park, Downtown, Old Town) get an enterable building each.
 - **Dec 23 (B685):** the World map page shows the world's size in square miles, in miles only, with no km anywhere.
 - **Dec 23 (B677-B682):** the empty south and east get a river valley, rolling hill country, canyon and mesa land, a pine forest with a logging camp, more homesteads with two small towns, and event grounds (user picked ideas 1, 3, 4, 5, 7 and 8).
 - **Dec 23 (B683, B684):** the north and northwest, away from the city, get a lighthouse headland, a fishing village, castle ruins and a marsh, with the sea a bit smaller; the mountain pass goes near the tundra.
@@ -194,6 +195,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23 (B632):** horse and rider must look like they swim in the sea city, on foot and on horseback.
 - **Dec 23 (B528, B529):** "All buildings in sea city should be enterable", and the sea city gets more places to visit. Also Dec 23: "Not all towns should have square/fountain", with "random other features instead" (small towns each have a different middle).
 - **Dec 23 (B573):** merfolk come within talking reach.
+- **Dec 23, 8:17 PM (B760):** every city landmark can be entered and explored to some extent.
+- **Dec 23, 7:54 PM:** the desert moves into the south-west corner, and new places fill the land between it and the mesa.
+- **Dec 23, 4:48 PM:** the City Horse Market sits on the city's south-west edge.
 
 ## 6. Ranch, barn and house
 
@@ -222,7 +226,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - ~~**Nov 29:** the Sleipner horse.~~ **Dec 18:** "move on from Sleipner" (B123); use free horses that may be in a public repo.
 - **Dec 18, 9:04 PM:** picked the free rigged paint horse ("Horse" by henry_7, CC BY) and, as a second horse, the Akhal-Teke stallion (Animal Animator, CC BY) (B131, B132).
 - **Dec 19, 9:25 AM:** new games start with **one starter horse**, designed in the character creator; the opening calls it Nana's horse.
-- **Nov 11:** the starter breed is a **Morgan**; all colors (tan, black, brown, white, bay and similar) unlocked from the start.
+- ~~**Nov 11:** the starter breed is a **Morgan**; all colors (tan, black, brown, white, bay and similar) unlocked from the start.~~ Colors replaced by the Dec 23 nine-coat line below; the Morgan stays.
 - **Dec 19 (B226):** "Add American Saddlebreds," then "Add varied breeds in fact." The Saddlebred has its rack gait.
 - **Dec 19 (B207):** wild horse colors random but realistic, not all the same as the first two horses.
 - **Dec 19 (B208):** every horse can be named, including the first ones.
@@ -232,7 +236,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23 (B493):** a breed chart from the user as "possible horse breeds" (not to copy exactly, and never committed): 16 more breeds, 33 in all. "The halflinger is too small." Feathering must not "mess up their legs"; stills were "too dark"; the mer-horse must be fixed.
 - **Dec 23 (B627, B473, B625):** heads must never twist or sit crooked, standing, ridden, or in wild herds, near or far; apply to all horses.
 - **Dec 23 (B626):** the rider's feet sit in the stirrups.
+- **Dec 23, 8:26 PM (B770):** coat color ideas from the user (a picture, "do not copy design", never committed): chestnut, bay, gray, black, dun, buckskin, palomino, appaloosa (leopard spots) and pinto. Every coat is a realistic photo texture; each breed offers the ones its real breed comes in, at the sellers too; the starter horse in the creator can be any of the nine (plus dark brown and white).
 - **Design point 8 (B79, B260):** every horse is a mare, stallion or gelding.
+- **Dec 23, 8:26 PM (B770):** horse coats include chestnut, bay, dapple gray, black, dun, buckskin, palomino, appaloosa and pinto (colors only; no copied art).
 
 ## 8. Riding, controls and screen layout
 
@@ -341,6 +347,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Pay and stage fame (B736):** pay is by billing and stars: opening act 60 coins at 5 stars, featured act 90, headliner 130, star of the Grand 180, scaled by stars, plus 25% for the evening show; 4 stars add 1 gem, 5 stars 2 (one more as headliner or star). Good shows add stage fame (stars x 2; a 1-star show takes 2 away); billing moves up at 40, 120 and 300 fame, and the house fills from about a third to full as fame grows. XP with every paid show.
 - **Theater page (B737):** three-dot menu > Theater: today's show times, your billing and fame, your best show, and what each act asks of a horse.
 - **Both platforms (B738):** built once in the Unity project for iPhone, iPad and Android alike; the screens lay out from screen size and safe area.
+- **Dec 23, 7:55 PM:** the city's **Grand Theater** lets you perform with your horses: shows at 2 PM and 7:30 PM, sign-up backstage; acts are dressage to music, liberty (up to 3 horses) or trick riding, with cues tapped on the beat for 1 to 5 stars. Pay is about 20 to 90 coins, plus gems at 4 to 5 stars, and stage fame takes you from opening act to headliner.
 
 ## 12. Economy, shops and goods
 
@@ -361,12 +368,23 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 22 (B427, B428):** ribbons and championships in the bag with day and time; XP shown in the bag.
 - **Dec 22 (B511, B601-B603):** every shop's walls and shelves show what it sells, "very descriptive/graphical/realistic"; layouts and building sizes vary, across the new towns too.
 - **Dec 23 (B550):** stores keep reasonable hours by the game clock.
-- **Dec 23 (B740):** you can get a job in the city: many options at different pay, all horse-related. Built as twelve jobs at real city places, on foot or on horseback, pay 30 to 120 coins a shift, each with its own hours and level.
-- **Dec 23 (B741-B743, thread's reading, user may change):** one job at a time, quit any time; one shift a game day; a shift is a set of stops done within its game hours, paid for the stops done; pay rises 5% every 3 shifts, up to 50%; shifts follow the bedtime rule.
-- **Dec 23 (B740, user: "Good starting ideas", "List all this in the design doc"):** the city horse jobs, found under three-dot menu > Jobs:
-  - On foot: **Stable hand**, Equestrian Center, 30 coins + 4 XP, 6 AM to 2 PM, 2 h, level 1 (muck out, water, hay nets, sweep, turn out ponies). **Pony ride leader**, City Zoo, 35 + 4 XP, 10 AM to 5 PM, 2 h, level 1. **Groom**, City Horse Market, 40 + 5 XP, 8 AM to 6 PM, 2 h, level 2. **Vet assistant**, Equestrian Center, 80 + 8 XP, 9 AM to 5 PM, 2 h, level 7.
-  - On horseback: **Feed delivery rider**, Ida's Horse Feed, 45 + 5 XP, 7 AM to 3 PM, 2 h, level 3 (to the Equestrian Center, Horse Market, Zoo and Horse and Rider Plaza). **Mounted courier**, Post Office, 50 + 5 XP, 8 AM to 5 PM, 2 h, level 3 (4 of 8 city stops a day, then back). **Park ranger**, Botanic Garden, 60 + 6 XP, 7 AM to 7 PM, 2 h, level 5. **Riding instructor's assistant**, Equestrian Center, 70 + 7 XP, 9 AM to 6 PM, 2 h, level 6. **City tour guide**, Horse and Rider Plaza, 75 + 6 XP, 10 AM to 10 PM, 3 h, level 4 (Canal Bridge, Lantern Street, Grand Theater, Liberty Monument, City Museum). **Mounted steward**, City Stadium, 85 + 8 XP, 4 to 10 PM, 2 h, level 7. **Exercise rider**, Equestrian Center, 100 + 9 XP, 5 to 11 AM, 2 h, level 8. **Mounted police officer**, Police Station, 120 + 10 XP, 8 AM to 8 PM, 3 h, level 10.
-  - A shift: press Start shift at the workplace in its hours (on your horse for riding jobs, on foot otherwise; the horse must be fed and watered). Stops show one at a time with an on-screen marker, distance (ft/mi) and direction, and an End shift button. Full pay and XP when every stop is done in the shift's game hours; otherwise pay for the stops done. Riding more than about a mile from the workplace ends the shift.
+- ~~**Dec 23 (B740):** you can get a job in the city: many options at different pay, all horse-related. Built as twelve jobs at real city places, on foot or on horseback, pay 30 to 120 coins a shift, each with its own hours and level.~~ (replaced by the Dec 23 job list below, B744-B747)
+- ~~**Dec 23 (B741-B743, thread's reading, user may change):** one job at a time, quit any time; one shift a game day; a shift is a set of stops done within its game hours, paid for the stops done; pay rises 5% every 3 shifts, up to 50%; shifts follow the bedtime rule.~~ (replaced by the Dec 23 job list below, B744-B747)
+- ~~**Dec 23 (B740, user: "Good starting ideas", "List all this in the design doc"):** the city horse jobs, found under three-dot menu > Jobs:~~ (replaced by the Dec 23 job list below, B744-B747)
+  - ~~On foot: **Stable hand**, Equestrian Center, 30 coins + 4 XP, 6 AM to 2 PM, 2 h, level 1 (muck out, water, hay nets, sweep, turn out ponies). **Pony ride leader**, City Zoo, 35 + 4 XP, 10 AM to 5 PM, 2 h, level 1. **Groom**, City Horse Market, 40 + 5 XP, 8 AM to 6 PM, 2 h, level 2. **Vet assistant**, Equestrian Center, 80 + 8 XP, 9 AM to 5 PM, 2 h, level 7.~~ (replaced by the Dec 23 job list below, B744-B747)
+  - ~~On horseback: **Feed delivery rider**, Ida's Horse Feed, 45 + 5 XP, 7 AM to 3 PM, 2 h, level 3 (to the Equestrian Center, Horse Market, Zoo and Horse and Rider Plaza). **Mounted courier**, Post Office, 50 + 5 XP, 8 AM to 5 PM, 2 h, level 3 (4 of 8 city stops a day, then back). **Park ranger**, Botanic Garden, 60 + 6 XP, 7 AM to 7 PM, 2 h, level 5. **Riding instructor's assistant**, Equestrian Center, 70 + 7 XP, 9 AM to 6 PM, 2 h, level 6. **City tour guide**, Horse and Rider Plaza, 75 + 6 XP, 10 AM to 10 PM, 3 h, level 4 (Canal Bridge, Lantern Street, Grand Theater, Liberty Monument, City Museum). **Mounted steward**, City Stadium, 85 + 8 XP, 4 to 10 PM, 2 h, level 7. **Exercise rider**, Equestrian Center, 100 + 9 XP, 5 to 11 AM, 2 h, level 8. **Mounted police officer**, Police Station, 120 + 10 XP, 8 AM to 8 PM, 3 h, level 10.~~ (replaced by the Dec 23 job list below, B744-B747)
+  - ~~A shift: press Start shift at the workplace in its hours (on your horse for riding jobs, on foot otherwise; the horse must be fed and watered). Stops show one at a time with an on-screen marker, distance (ft/mi) and direction, and an End shift button. Full pay and XP when every stop is done in the shift's game hours; otherwise pay for the stops done. Riding more than about a mile from the workplace ends the shift.~~ (replaced by the Dec 23 job list below, B744-B747)
+- **Dec 23 (B744-B747, user's own job list, "1 shift total per day"):** the city horse jobs, under three-dot menu > Jobs. Hold **2 to 3 jobs at a time** (the game allows 3); **one shift per game day in total**, across all your jobs. No groom (same as stable hand) and no exercise rider; courier and feed delivery are one delivery job.
+  - **Stable hand** (on foot), Equestrian Center: help the big barns in the city: muck out stalls, hay, feed, water, brush, warm up horses for rides. 30 coins + 4 XP, 6 AM to 2 PM, 2 h, level 1.
+  - **Pony rides** (your horse), from the Horse and Rider Plaza: people throughout the city ride your horse (Carousel Plaza, Central Park, Public Library, Market Hall, Canal Bridge). 40 coins + 4 XP, 10 AM to 6 PM, 2 h, level 1. Owning a pony pays 25% extra, bringing the pony 50% extra.
+  - **Delivery rider** (horseback), from Ida's Horse Feed: a delivery-app style round; hay and grain to two city barns (Equestrian Center, City Horse Market, City Zoo, police stables), then lunch orders from Leo's Diner to three people (Courthouse, Library, Union Station, Riverside Apartments, Hospital, Bank), new each day. 50 coins + 5 XP, 7 AM to 7 PM, 2 h, level 2.
+  - **Stadium shop steward** (on foot), City Stadium: work the fan shop selling sports gear. 55 coins + 5 XP, 12 to 10 PM, 2 h, level 3.
+  - **Park ranger** (horseback), Central Park: ride the park making sure everyone is safe (a loop of six checks). 60 coins + 6 XP, 7 AM to 7 PM, 2 h, level 4.
+  - **Tour guide** (horseback), from the Horse and Rider Plaza: lead tourists around the city and tell them about its buildings (Canal Bridge, Lantern Street, Grand Theater, St. Mary's Cathedral, Liberty Monument, City Museum); a guide line at each stop. 75 coins + 6 XP, 10 AM to 8 PM, 3 h, level 4.
+  - **Riding instructor's assistant** (horseback), Equestrian Center: help riders train at the city barns. 70 coins + 7 XP, 9 AM to 6 PM, 2 h, level 5.
+  - **Vet assistant** (on foot), Vera's Vet Clinic: the city vet teaches you to care for sick horses and pets, with a lesson line for each case; paid for every patient healed (pay per patient). 80 coins + 8 XP for six patients, 9 AM to 5 PM, 2 h, level 6.
+  - **Mounted police officer** (horseback), Police Station: ride around the city as a police officer (seven patrol points). 120 coins + 10 XP, 8 AM to 8 PM, 3 h, level 10.
+  - Shifts: Start shift at the workplace in its hours (riding jobs on a fed and watered horse). Stops show one at a time with a marker, distance and direction; full pay and XP for all stops in the shift's game hours, otherwise pay for the stops done; pay rises 5% every 3 shifts at a job, up to 50%; nothing runs past closing or midnight (thread's choices, user may change).
 
 ## 13. Rider, character creator and clothes
 
@@ -390,6 +408,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 20 (B300-B304):** feet on the ground, no strange hand motions or bad faces; gestures "completely realistic for how normal people act." **Dec 23 (B307):** tone hand gestures down "a lot."
 - **Dec 23 (B308):** townsfolk faces, hair and outfits plain, "befitting a ranch town... basically unnoticed and not memorable."
 - **Dec 23 (B579):** town streets have people walking on them.
+- **Dec 23, 8:37 PM (B790):** travelers on horseback ride around the countryside in random, limited numbers; you can talk to them, get tasks from them and buy from them.
 
 ## 15. Opening story
 
@@ -403,9 +422,12 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 20 (B333):** the rider's face shows emotion during the call with Mom.
 - **Dec 23 (B582):** opening background sounds normal and simple, fit for New York City.
 - **Dec 23 (B586):** the opening can't be skipped the first time on a device or for the first profile; after that it always can.
-- **Dec 24 (B691):** nothing from the game's own screen shows during the opening (no coin or gem icons, no empty boxes); what people say comes in the speech bubble, two lines at a time.
-- **Dec 24 (B692):** no spooky sound when the mystery of the ranch land is mentioned ("not helpful"). The far-off siren is gone; the scene keeps only its plain, quiet city sounds.
+- **Dec 24 (B691):** nothing from the game's own screen shows during the opening (no coin or gem icons, no empty boxes); what people say comes in the speech bubble (sized to each statement since B694, below), ~~two lines at a time~~.
+- **Dec 24 (B692):** no spooky sound when the mystery of the ranch land is mentioned ("not helpful"). The far-off siren is gone; the scene keeps only its plain, quiet city sounds. The long ringing chime on the drive in is gone too; only a short, soft, bright chime marks "like another world".
 - **Dec 24 (B693):** crying in the opening shows real tears: brows pinched up, lowered lids, trembling mouth, wet eyes and tears down the cheeks; moods blend smoothly, never snap.
+- **Dec 24 (B694):** in the opening, the speech bubble sizes itself to each statement ("It should adjust size based on the statement"; whole statement at once, also when it runs 3 or more lines) and never sits over the phone or other key imagery.
+- **Dec 24 (B695, B697):** the opening always ends by handing over to the game, and has a Skip button on every viewing after the first (see B586).
+- **Dec 24 (B696):** the car rolls smoothly to a stop when it parks; no twitch.
 
 ## 16. Time, seasons, sleep and staying out
 
@@ -490,6 +512,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23, 12:57 PM:** a one-click status page of what's in progress, kept current.
 - **Dec 23, 1:50 PM:** this record of every design decision, kept current, as a markdown file and a page.
 - **Dec 23, 2026, 2:05 PM:** The complete backlog also gets its own page ("Complete backlog should also be an artifact link"), and it is kept up to date ("And keep it up to date"): the page is rebuilt from `docs/request-backlog.md` whenever rows change (B651).
+- **Dec 23, 4:27 PM:** "design decisions half hourly"; **Dec 23, 8:21 PM:** "design doc/whats in progress/backlog staying realtime": each new decision goes into this file in a docs PR within minutes, and the Design decisions, backlog and status pages are rebuilt within minutes of any change (B651).
 
 ## 24. Decisions still open
 

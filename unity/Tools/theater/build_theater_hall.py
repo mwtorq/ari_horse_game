@@ -34,7 +34,7 @@ os.makedirs(MODELS, exist_ok=True)
 os.makedirs(TEX, exist_ok=True)
 # meters per texture repeat (planar UVs by face)
 _ns["UVS"].update({"th_velvet": 1.2, "th_velvet_dark": 1.2, "th_seat": 0.8, "th_wood": 2.4, "th_sand": 3.0, "th_carpet": 2.0,
-                   "th_wall": 3.0, "th_wall_low": 3.0, "th_ceiling": 4.0, "th_drop": 6.0, "th_board": 2.4, "th_hay": 0.9, "th_white": 2.0})
+                   "th_wall": 3.0, "th_wall_low": 3.0, "th_ceiling": 4.0, "th_drop": 6.0, "th_board": 2.4, "th_hay": 0.9, "th_white": 2.0, "th_backdrop": 24.0})
 RND = random.Random(730)
 
 
@@ -42,6 +42,52 @@ def textures():
     for pid, key in (("velour_velvet", "velvet"), ("dark_wooden_planks", "planks"), ("dirty_carpet", "carpet"), ("dense_sand", "sand")):
         for kind in ("diff", "nor"):
             shutil.copy(os.path.join(PH, f"{pid}_{kind}_1k.jpg"), os.path.join(TEX, f"theater_{key}_{kind}.jpg"))
+
+
+def backdrop_texture():
+    """The painted backcloth: a summer evening over rolling pasture, a far ridge and a lone oak, in soft scenic
+    paint (original, drawn here)."""
+    from PIL import Image, ImageDraw, ImageFilter
+    import numpy as np
+    W, H = 1024, 512
+    y = np.linspace(0, 1, H)[:, None]
+    top, mid, low = np.array([0.16, 0.22, 0.42]), np.array([0.55, 0.50, 0.62]), np.array([0.95, 0.70, 0.45])
+    sky = np.where(y < 0.55, top + (mid - top) * (y / 0.55), mid + (low - mid) * ((y - 0.55) / 0.45))
+    img = np.repeat(sky[:, None, :], W, axis=1).reshape(H, W, 3)
+    rnd = np.random.default_rng(731)
+    im = Image.fromarray((img * 255).astype("uint8"))
+    d = ImageDraw.Draw(im, "RGBA")
+    for _ in range(14):                                         # soft clouds
+        cx, cy, r = rnd.uniform(0, W), rnd.uniform(40, 220), rnd.uniform(40, 120)
+        d.ellipse((cx - r * 2, cy - r * 0.35, cx + r * 2, cy + r * 0.35), fill=(250, 220, 210, 46))
+    im = im.filter(ImageFilter.GaussianBlur(10))
+    d = ImageDraw.Draw(im, "RGBA")
+    def ridge(base, amp, freq, col, seed):
+        r = np.random.default_rng(seed)
+        ph = r.uniform(0, 6.28, 3)
+        pts = [(0, H)]
+        for x in range(0, W + 8, 8):
+            t = x / W
+            h = base - amp * (0.5 * np.sin(t * freq + ph[0]) + 0.3 * np.sin(t * freq * 2.3 + ph[1]) + 0.2 * np.sin(t * freq * 5.1 + ph[2]))
+            pts.append((x, h))
+        pts.append((W, H))
+        d.polygon(pts, fill=col)
+    ridge(330, 40, 5, (104, 98, 128, 255), 1)
+    ridge(370, 30, 7, (86, 98, 84, 255), 2)
+    ridge(420, 22, 4, (70, 88, 56, 255), 3)
+    ridge(465, 14, 6, (58, 74, 44, 255), 4)
+    # a lone oak on the near rise, and a post-and-rail fence line
+    ox, oy = 760, 418
+    d.rectangle((ox - 5, oy - 60, ox + 5, oy), fill=(48, 38, 30, 255))
+    for k in range(9):
+        a = rnd.uniform(-1.2, 1.2)
+        d.ellipse((ox - 70 + k * 16 - 30, oy - 140 + abs(a) * 30, ox - 70 + k * 16 + 30, oy - 70 + abs(a) * 20), fill=(44, 62, 36, 255))
+    for x in range(0, W, 46):
+        d.rectangle((x, 452, x + 4, 482), fill=(74, 60, 48, 255))
+    d.line((0, 460, W, 456), fill=(84, 70, 56, 255), width=3)
+    d.line((0, 472, W, 469), fill=(84, 70, 56, 255), width=3)
+    im = im.filter(ImageFilter.GaussianBlur(1.2))
+    im.save(os.path.join(TEX, "theater_backdrop_diff.jpg"), quality=90)
 
 
 def empty(name, at, yaw_deg=0.0):
@@ -180,11 +226,14 @@ def curtains():
         for sx in (-1, 1):
             drape(m, "th_velvet_dark", sx * 12.6, sx * 10.8, y, 0.0, 11.0, 3, depth=0.1)
         drape(m, "th_velvet_dark", -12.6, 12.6, y, 9.0, 11.5, 14, depth=0.08)
-    # The backdrop: a deep blue cloth across the back with a gap at the middle to the stable.
-    drape(m, "th_drop", -12.0, -2.6, 16.8, 0.0, 12.0, 6, depth=0.08)
-    drape(m, "th_drop", 2.6, 12.0, 16.8, 0.0, 12.0, 6, depth=0.08)
-    drape(m, "th_drop", -2.6, 2.6, 16.8, 4.2, 12.0, 3, depth=0.06)
-    return m.finish()
+    # The painted backcloth across the back, with the way through to the stable in the middle (a cut cloth).
+    m.box("th_backdrop", (-7.3, 16.9, 6.0), (9.4, 0.06, 12.0))
+    m.box("th_backdrop", (7.3, 16.9, 6.0), (9.4, 0.06, 12.0))
+    m.box("th_backdrop", (0, 16.9, 8.1), (5.2, 0.06, 7.8))
+    m.box("th_iron", (0, 16.85, 12.05), (24.4, 0.12, 0.12))             # its batten
+    o = m.finish()
+    _ns["set_uv_rect"](o, "th_backdrop", 0.0, 0.0, 1.0, 1.0, 0, 2)
+    return o
 
 
 AUD_Y0, ROWS, ROW_D, RISE = -10.0, 14, 0.95, 0.24        # first row's y, rows, row pitch, rise per row
@@ -422,6 +471,7 @@ def points():
 def main():
     clear()
     textures()
+    backdrop_texture()
     parts = [stage(), stage_house(), curtains(), auditorium(), balcony(), backstage()]
     parts += seats_and_people()
     for p in parts:
