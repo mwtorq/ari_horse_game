@@ -2482,6 +2482,30 @@ def lm_library_in(m):
             m.box("g_gold", (7.4 + i * 0.24, -7.31, Z + 0.4 + j * 0.35), (0.1, 0.02, 0.04))
     for x in (0, -12, 12):
         pendant(m, x, 0 if x == 0 else 6, Z + 10.4, drop=3.0, shade="t_green")
+    # realism pass: subject signs over the stacks, rolling ladders, armchairs, a newspaper rack and a wall clock
+    subj = ("FICTION", "HISTORY", "SCIENCE", "TRAVEL", "POETRY", "ART", "NATURE", "HORSES")
+    for i, (sx, k) in enumerate([(s, k) for s in (-1, 1) for k in range(4)]):
+        x = sx * (7.5 + k * 2.6)
+        m.box("t_wood", (x, 3.5 - 4.6, Z + 2.7), (0.6, 0.06, 0.4))
+        text(m, subj[i], x, 3.5 - 4.64, Z + 2.7, 0.14, "g_gold", depth=0.01)
+    for sx in (-1, 1):
+        for k in (0, 2):
+            lx = sx * (x1 - 0.75)
+            for s in (-0.25, 0.25):
+                m.beam("t_wood", (lx, -6.0 + k * 4.2 + s, Z), (sx * (x1 - 0.3), -6.0 + k * 4.2 + s, Z + 3.1), 0.05)
+            for q in range(6):
+                f = (q + 0.5) / 6
+                m.box("t_wood", (lx + sx * 0.45 * f, -6.0 + k * 4.2, Z + 3.1 * f), (0.05, 0.5, 0.04))
+        sofa(m, sx * 15.0, 10.5, Z, rot=0.0, w=1.2, mat="g_leather")
+    m.box("t_wood", (-3.0, y1 - 1.2, Z + 0.7), (1.2, 0.4, 1.4))                 # newspaper rack
+    for q in range(4):
+        m.box("t_white", (-3.0, y1 - 1.42, Z + 0.4 + q * 0.3), (1.0, 0.02, 0.26), rot=(math.radians(-15), 0, 0))
+    m.cyl("t_white", (0, y1 - 0.06, Z + 6.0), 0.6, 0.04, sides=20, rot=RXq(90))
+    m.box("g_black", (0, y1 - 0.09, Z + 6.1), (0.04, 0.02, 0.45))
+    m.box("g_black", (0.15, y1 - 0.09, Z + 6.0), (0.32, 0.02, 0.04))
+    m.box("t_blue", (0, -4.0, Z + 3.6), (3.0, 0.05, 0.5))
+    text(m, "QUIET PLEASE", 0, -4.04, Z + 3.6, 0.2, "t_white", depth=0.01)
+    m.beam("t_iron", (0, -4.0, Z + 3.85), (0, -4.0, Z + 10.4), 0.02)
     return 41, 32, 17.8
 
 
@@ -2553,6 +2577,33 @@ def lm_cathedral_in(m):
     benches(m, 12.5, 19.0, 0.0, 2, gap=3.0)
     for y in (-4.0, 8.0, 16.0):
         pendant(m, 0, y, 17.6, drop=7.0, shade="g_gold")
+        for k in range(12):                                       # a ring of candle bulbs on each chandelier
+            a = 2 * math.pi * k / 12
+            m.cyl("lamp_bulb", (math.cos(a) * 1.4, y + math.sin(a) * 1.4, 10.0), 0.07, 0.2, sides=6)
+            m.beam("g_gold", (0, y, 10.35), (math.cos(a) * 1.4, y + math.sin(a) * 1.4, 10.0), 0.03)
+        m.cyl("g_gold", (0, y, 9.95), 1.45, 0.06, sides=24)
+    # realism pass: stained glass in the lancets and the rose window, saints in niches, a stone font
+    SG = ("t_red", "t_blue", "g_gold", "t_green", "lamp_glass", "t_blue")
+    for k in range(5):
+        if k == 3:
+            continue
+        y = -6 + 7 * k
+        for sx in (-1, 1):
+            for r in range(8):
+                for c in range(2):
+                    m.box(SG[(r * 2 + c + k) % 6], (sx * 9.1, y - 0.5 + c * 1.0, 6.5 + r * 1.0), (0.03, 0.94, 0.94))
+    for k in range(12):
+        a = 2 * math.pi * k / 12
+        m.box(SG[k % 6], (math.cos(a) * 1.9, -15.1, 16.0 + math.sin(a) * 1.9), (1.1, 0.03, 1.1), rot=(0, -a, 0))
+    m.cyl("g_gold", (0, -15.12, 16.0), 0.7, 0.03, sides=16, rot=RXq(90))
+    for sx in (-1, 1):
+        for y in (2.5, 16.5):
+            m.box("t_plaster", (sx * 9.4, y, 3.0), (0.8, 1.4, 0.3))
+            m.cyl("t_white", (sx * 9.4, y, 3.15), 0.25, 1.5, sides=10, r1=0.18)
+            m.cyl("t_white", (sx * 9.4, y, 4.65), 0.15, 0.3, sides=10)
+    m.cyl("t_stone", (3.5, -13.0, 0.0), 0.35, 0.9, sides=10)
+    m.cyl("t_stone", (3.5, -13.0, 0.9), 0.7, 0.25, sides=14, r1=0.75)
+    m.cyl("t_water", (3.5, -13.0, 1.14), 0.62, 0.02, sides=14)
     LAMPS["LmCathedral"] = [(0, -4.0, 9.5), (0, 8.0, 9.5), (0, 16.0, 9.5), (0, 24.0, 5.0)]
     LAMPS["LmCathedral:floor"] = 0.0
     return 40, 50, 48.9
