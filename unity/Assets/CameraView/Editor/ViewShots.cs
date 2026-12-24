@@ -102,13 +102,22 @@ namespace CameraView.EditorTools
 
                     // 3. In the aisle between the stalls, view swung toward a stall.
                     var stalls = UnityEngine.Object.FindObjectsByType<RanchStall>(FindObjectsSortMode.None);
+                    // In a fixed order: unsorted, the first stall changed from build to build, and with it the aisle
+                    // ride's direction (straight down the aisle on one build, corner to corner on the next).
+                    System.Array.Sort(stalls, (stA, stB) => string.CompareOrdinal(stA.name, stB.name) != 0 ? string.CompareOrdinal(stA.name, stB.name)
+                        : stA.transform.position.x != stB.transform.position.x ? stA.transform.position.x.CompareTo(stB.transform.position.x)
+                        : stA.transform.position.z.CompareTo(stB.transform.position.z));
                     if (stalls.Length >= 2)
                     {
                         Vector3 mid = Vector3.zero;
                         foreach (var s in stalls) mid += s.transform.position;
                         mid /= stalls.Length;
-                        Vector3 across = stalls[0].transform.position - mid; across.y = 0f;
-                        Vector3 along = Vector3.Cross(Vector3.up, across.normalized);
+                        // The aisle runs along the stalls' long spread (their main axis), not toward any one stall.
+                        float sxx = 0f, szz = 0f, sxz = 0f;
+                        foreach (var st in stalls) { Vector3 off = st.transform.position - mid; sxx += off.x * off.x; szz += off.z * off.z; sxz += off.x * off.z; }
+                        float axis = 0.5f * Mathf.Atan2(2f * sxz, sxx - szz);
+                        Vector3 along = new Vector3(Mathf.Cos(axis), 0f, Mathf.Sin(axis));
+                        if (along.x + along.z < 0f) along = -along;
                         float yaw = Mathf.Atan2(along.x, along.z) * Mathf.Rad2Deg;
                         Riding(cam, horse, player, mid, yaw, 70f, 14f, Path.Combine(dir, "view-barn-aisle"), render);
 
@@ -470,6 +479,15 @@ namespace CameraView.EditorTools
         static void RideOnce(string name, RanchHorse horse, RanchPlayer player, Vector3[] path, float rideYaw, float speed, bool smooth)
         {
             var solver = new ViewSolver { smooth = smooth };
+            ViewSolver.Overflows = 0;
+            ViewSolver.StartTestClock();
+            Transform riderT = player != null ? player.transform : null;
+            string scene = ScenePrint(path, horse.transform, riderT);
+            // The saddle point moves with whatever pose earlier stills left the horse in (1.43 m on one build,
+            // 1.54 m on the next, runs 51650100474 and 51654292365), which made the same ride score differently:
+            // ride with a fixed saddle point instead.
+            Vector3 seatLocal = new Vector3(0f, 1.5f, -0.05f);
+            scene += $", saddle point {seatLocal.x:F2},{seatLocal.y:F2},{seatLocal.z:F2}";
             float dt = 1f / 30f;
             int frames = 0, hidden = 0, leafy = 0, edgy = 0, bodyHidden = 0, jumpy = 0, jolts = 0;
             float worst = 0f, nearestCam = float.MaxValue, turnMax = 0f, worstJolt = 0f;
@@ -494,7 +512,7 @@ namespace CameraView.EditorTools
                     yaw = Mathf.MoveTowardsAngle(yaw, segYaw, 60f * dt);
                     horse.transform.SetPositionAndRotation(p, Quaternion.Euler(0f, yaw, 0f));
                     Physics.SyncTransforms();
-                    Vector3 focus = horse.seat.position + Vector3.up * 0.45f;
+                    Vector3 focus = horse.transform.TransformPoint(seatLocal) + Vector3.up * 0.45f;
                     focusSmooth = frames == 0 ? focus : Vector3.SmoothDamp(focusSmooth, focus, ref vel, 0.08f, Mathf.Infinity, dt);
                     Vector3 cam = solver.Solve(focusSmooth, yaw + rideYaw, 14f, 5.2f + speed * 0.12f, horse.transform, rider, dt);
                     Vector3 d = cam - focusSmooth;
@@ -530,13 +548,45 @@ namespace CameraView.EditorTools
                     if (frames % 2 == 0) series.Append(d.magnitude.ToString("F1")).Append(',').Append(Mathf.Repeat(Mathf.Atan2(-d.x, -d.z) * Mathf.Rad2Deg - yaw + 180f, 360f).ToString("F0")).Append(';');
                     last = cam; lastLook = look;
                     frames++;
+                    ViewSolver.TestClock += dt;
                 }
             }
             string mode = smooth ? "new" : "old";
             Debug.Log($"[View] ride {name} ({mode} camera): {frames} frames, jolts {jolts} (worst {worstJolt:F2} m), fast frames {jumpy}, view changes {solver.Switches}, sharpest turn {turnMax:F1} deg in a frame, " +
                       $"rider hidden {hidden}, horse partly hidden {bodyHidden} (first by {bodyBy}), camera in leaves {leafy} (first {leafAt}), solid edge by the lens {edgy}, " +
                       $"biggest jump beyond the horse's own move {worst:F2} m, nearest {nearestCam:F2} m (near {pressedBy}; jump at {jumpAt})");
+            ViewSolver.TestClock = -1f;
             Debug.Log($"[View] series {name} ({mode}): {series}");
+            Debug.Log($"[View] scene {name} ({mode}): {scene}, crowns {Canopy.Count}, full hit buffers {ViewSolver.Overflows}");
+        }
+
+        /// <summary>A fingerprint of every collider within 10 m of the path (count, and a hash of their rounded
+        /// bounds), so two builds' rides can be told apart when the scene, not the camera, changed.</summary>
+        static readonly System.Collections.Generic.HashSet<Vector3> printed = new System.Collections.Generic.HashSet<Vector3>();
+
+        static string ScenePrint(Vector3[] path, Transform horse, Transform rider)
+        {
+            var b = new Bounds(path[0], Vector3.zero);
+            foreach (var p in path) b.Encapsulate(p);
+            b.Expand(new Vector3(20f, 12f, 20f));
+            var cols = Physics.OverlapBox(b.center, b.extents, Quaternion.identity, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            var keys = new System.Collections.Generic.List<string>();
+            int counted = 0;
+            foreach (var c in cols)
+            {
+                if (c.transform.IsChildOf(horse) || (rider != null && c.transform.IsChildOf(rider))) continue;   // they ride the path
+                counted++;
+                var cb = c.bounds;
+                keys.Add($"{c.name}@{(c.transform.parent != null ? c.transform.parent.name : "-")}|{Mathf.Round(cb.center.x * 10f)}|{Mathf.Round(cb.center.y * 10f)}|{Mathf.Round(cb.center.z * 10f)}|{Mathf.Round(cb.size.magnitude * 10f)}");
+            }
+            keys.Sort(System.StringComparer.Ordinal);
+            if (!printed.Contains(path[0])) { printed.Add(path[0]); Debug.Log("[View] colliders " + path[0] + ": " + string.Join("; ", keys)); }
+            unchecked
+            {
+                int h = 17;
+                foreach (var k in keys) foreach (char ch in k) h = h * 31 + ch;
+                return $"{counted} colliders, hash {h:X8}";
+            }
         }
 
         /// <summary>Explorable caves (world thread, B524): ride in from the mouth past the lanterns (CaveLight

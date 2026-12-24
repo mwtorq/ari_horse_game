@@ -179,7 +179,7 @@ namespace Ranch.EditorTools
             Debug.Log($"[Travelers] pool ready: {slots.Count} horses, riders {(girl != null ? "F" : "-")}{(boy != null ? "M" : "-")}");
         }
 
-        static Material packCloth, packLeather;
+        static Material packCloth, packLeather, packStrap;
 
         /// <summary>A bedroll tied behind the saddle and a pair of leather saddlebags (B790): simple shapes from
         /// Unity's own primitives on the horse's back, switched on and colored for each traveler (TravelerHorse.Pack).</summary>
@@ -194,6 +194,11 @@ namespace Ranch.EditorTools
                 packCloth.SetFloat("_Smoothness", 0.05f);
                 packLeather = new Material(lit) { name = "Traveler_PackLeather" };
                 packLeather.SetFloat("_Smoothness", 0.28f);
+                // Worn grain, scuffs and stitching along the bag's edges (Tools/travelers/pack_leather.py), tinted per traveler.
+                var grain = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Travelers/Art/pack_leather.png");
+                packStrap = new Material(packLeather) { name = "Traveler_PackStrap" };
+                if (grain != null) packLeather.SetTexture("_BaseMap", grain);
+                else Debug.LogWarning("[Travelers] no pack_leather.png; bags stay plain");
             }
             Transform parent = th.back != null ? th.back : (th.model != null ? th.model : horse);
             Vector3 seat = th.seatPoint.position, f = horse.forward, up = horse.up, right = horse.right;
@@ -218,7 +223,7 @@ namespace Ranch.EditorTools
             Quaternion across = horse.rotation * Quaternion.Euler(0f, 0f, 90f);
             Part(PrimitiveType.Capsule, "Roll", roll.transform, rollAt, across, new Vector3(0.17f, 0.31f, 0.17f), packCloth);
             foreach (float side in new[] { -0.16f, 0.16f })
-                Part(PrimitiveType.Cylinder, "Strap", roll.transform, rollAt + right * side, across, new Vector3(0.178f, 0.012f, 0.178f), packLeather);
+                Part(PrimitiveType.Cylinder, "Strap", roll.transform, rollAt + right * side, across, new Vector3(0.178f, 0.012f, 0.178f), packStrap);
             th.bedroll = roll;
             // Saddlebags: a pouch each side behind the rider's leg, flap over the top, joined over the back.
             var bags = new GameObject("Traveler_Saddlebags");
@@ -235,7 +240,7 @@ namespace Ranch.EditorTools
                 var flap = Part(PrimitiveType.Capsule, "Flap", bags.transform, at + up * 0.065f + right * (0.052f * side), lean, new Vector3(0.02f, 0.09f, 0.28f), packLeather);
                 Travelers.SoftShapes.Soften(flap, 0.25f);
                 foreach (float along in new[] { -0.075f, 0.075f })
-                    Part(PrimitiveType.Cube, "Strap", bags.transform, at + up * 0.01f + right * (0.064f * side) + f * along, lean, new Vector3(0.008f, 0.17f, 0.022f), packLeather);
+                    Part(PrimitiveType.Cube, "Strap", bags.transform, at + up * 0.01f + right * (0.064f * side) + f * along, lean, new Vector3(0.008f, 0.17f, 0.022f), packStrap);
             }
             th.bags = bags;
             roll.SetActive(false);

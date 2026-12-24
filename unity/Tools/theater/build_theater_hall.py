@@ -13,8 +13,9 @@ stage manager, start mark, the five stage marks, the three stalls, the spotlight
 audience side), which lands on Unity +Z. The stage floor is z = 0. Original procedural work; textures CC0.
 Reuses the mesh tools of Tools/world/build_town_art.py (loaded without running its main).
 """
-import math, os, random, shutil, sys
+import json, math, os, random, shutil, subprocess, sys
 import bpy
+import bmesh
 from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -150,33 +151,56 @@ def seat(m, x, y, z, yaw=0.0):
     m.box("th_gold", (x, y + 0.32, z + 1.1), (0.46, 0.02, 0.03))       # the brass rim on the back
 
 
-def bust(m, x, y, z, mat, hair, rnd):
-    """A seated theatergoer seen above the seat backs: rounded shoulders, neck, an oval head and hair, facing the
-    stage (+y). Ordinary sizes and muted clothes: they are the house, not the show."""
-    w = rnd.uniform(0.19, 0.23)
-    zt = z + 0.5
-    # The torso is wider than it is deep (a round one reads as a post from the stage), with upper arms down to the armrests.
-    for v in m.lathe(mat, [(Vector((x, y, zt)), w * 0.9), (Vector((x, y, zt + 0.32)), w), (Vector((x, y, zt + 0.5)), w * 0.92),
-                           (Vector((x, y, zt + 0.58)), w * 0.55), (Vector((x, y, zt + 0.6)), 0.0)], sides=12, tip=True):
-        v.co.x = x + (v.co.x - x) * 1.12
-        v.co.y = y + (v.co.y - y) * 0.62
-    for sx in (-1, 1):
-        m.box(mat, (x + sx * w * 1.1, y - 0.03, zt + 0.25), (0.075, 0.13, 0.4), rot=(0, sx * math.radians(6), 0))
-    skin = "th_skin" + str(rnd.randint(0, 2))
-    m.cyl(skin, (x, y, zt + 0.56), 0.05, 0.1, sides=8)
-    x += rnd.uniform(-0.025, 0.025)                    # a slight lean: nobody sits bolt upright
-    hz = zt + 0.66
-    head = [(Vector((x, y, hz)), 0.06), (Vector((x, y, hz + 0.06)), 0.088), (Vector((x, y, hz + 0.14)), 0.094),
-            (Vector((x, y, hz + 0.21)), 0.07), (Vector((x, y, hz + 0.245)), 0.0)]
-    for v in m.lathe(skin, head, sides=12, tip=True):
-        v.co.y += (v.co.y - y) * 0.15
-    long_hair = rnd.random() < 0.45
-    cap = [(Vector((x, y + 0.012, hz + 0.08 - (0.12 if long_hair else 0.0))), 0.098 if long_hair else 0.096),
-           (Vector((x, y + 0.012, hz + 0.16)), 0.1), (Vector((x, y + 0.01, hz + 0.225)), 0.075), (Vector((x, y, hz + 0.26)), 0.0)]
-    m.lathe(hair, cap, sides=10, tip=True)
-    if long_hair and rnd.random() < 0.35:              # some wear it up in a bun
-        m.lathe(hair, [(Vector((x, y - 0.1, hz + 0.1)), 0.0), (Vector((x, y - 0.1, hz + 0.14)), 0.05),
-                       (Vector((x, y - 0.1, hz + 0.2)), 0.04), (Vector((x, y - 0.1, hz + 0.22)), 0.0)], sides=8, tip=True)
+_CROWD = None
+
+
+def crowd_data():
+    """The seated people made by make_crowd_busts.py from the game's Rocketbox townsfolk (made into the download
+    folder on first use; it also writes the atlas texture they share)."""
+    global _CROWD
+    if _CROWD is None:
+        path = os.path.join(PH, "crowd_busts.json")
+        if not os.path.exists(path):
+            subprocess.check_call([sys.executable, "-I", os.path.join(HERE, "make_crowd_busts.py"), "--", PH])
+        _CROWD = json.load(open(path))
+    return _CROWD
+
+
+class Crowd:
+    """One audience group: real seated people (heads with faces, clothes, hands in the lap) in one mesh with one
+    material, th_crowd, the 8 x 8 atlas of their head and clothes maps."""
+
+    def __init__(self, name):
+        self.name, self.bm = name, bmesh.new()
+        self.uv = self.bm.loops.layers.uv.new("UVMap")
+
+    def person(self, x, y, z, rnd, suit=False):
+        """Seats someone on the seat at (x, y, z) (the floor under it), facing the stage (+y). suit: one of the
+        people in dark suits (the orchestra, the private boxes)."""
+        data = crowd_data()
+        g = data["grid"]
+        p = data["people"][rnd.randrange(data["suits"])] if suit else rnd.choice(data["people"])
+        head, body = p["cells"]["head"], rnd.choice(p["cells"]["body"])
+        s = rnd.uniform(0.94, 1.04)
+        M = Matrix.Translation((x, y + 0.08, z + 0.59)) @ Matrix.Rotation(math.pi + rnd.uniform(-0.12, 0.12), 4, 'Z') \
+            @ Matrix.Scale(s, 4)
+        for is_head, pos, uv in p["tris"]:
+            f = self.bm.faces.new([self.bm.verts.new(M @ Vector(pos[3 * k:3 * k + 3])) for k in range(3)])
+            cell = head if is_head else body
+            cx, cy = cell % g, cell // g
+            for k, l in enumerate(f.loops):
+                u = min(max(uv[2 * k], 0.0), 1.0) * 0.98 + 0.01
+                v = min(max(uv[2 * k + 1], 0.0), 1.0) * 0.98 + 0.01
+                l[self.uv].uv = ((cx + u) / g, (g - 1 - cy + v) / g)
+
+    def finish(self):
+        me = bpy.data.meshes.new(self.name)
+        self.bm.to_mesh(me)
+        self.bm.free()
+        me.materials.append(bpy.data.materials.get("th_crowd") or bpy.data.materials.new("th_crowd"))
+        ob = bpy.data.objects.new(self.name, me)
+        bpy.context.scene.collection.objects.link(ob)
+        return ob
 
 
 def stage():
@@ -375,9 +399,7 @@ def auditorium():
 
 def seats_and_people():
     seats = Mesh("Seats")
-    crowd = [Mesh(f"Audience_{k}") for k in range(4)]
-    coats = ["aud_navy", "aud_gray", "aud_wine", "aud_black", "aud_cream", "aud_green", "aud_camel"]
-    hairs = ["aud_hair0", "aud_hair1", "aud_hair2", "aud_hair3"]
+    crowd = [Crowd(f"Audience_{k}") for k in range(4)]
     rnd = random.Random(731)
     for j in range(ROWS):
         y = AUD_Y0 - j * ROW_D - 0.1
@@ -388,12 +410,12 @@ def seats_and_people():
                 x = a + (b - a) * (i + 0.5) / n
                 seat(seats, x, y, z)
                 k = rnd.randrange(4)
-                bust(crowd[k], x, y - 0.05, z, rnd.choice(coats), rnd.choice(hairs), rnd)
+                crowd[k].person(x, y, z, rnd)
     # The orchestra in the pit, in black: there whenever the house is open (the first audience group).
     prnd = random.Random(733)
     for x in range(-12, 13, 3):
         for dx in (-0.7, 0.7):
-            bust(crowd[0], x + dx, -7.2, -2.55, "aud_black", "aud_hair" + str(prnd.randint(0, 3)), prnd)
+            crowd[0].person(x + dx, -7.2, -2.5, prnd, suit=True)
     # Balcony seats (four rows on the balcony tiers).
     for j in range(4):
         y = BAL_Y0 - j * 1.0
@@ -404,18 +426,13 @@ def seats_and_people():
                 x = a + (b - a) * (i + 0.5) / n
                 seat(seats, x, y, z)
                 k = rnd.randrange(4)
-                bust(crowd[k], x, y - 0.05, z, rnd.choice(coats), rnd.choice(hairs), rnd)
+                crowd[k].person(x, y, z, rnd)
     # A couple in each of two private boxes (seated on the box chairs built with the balcony).
     brnd = random.Random(735)
     for k, (sx, y) in ((1, BOXES[0]), (2, BOXES[3])):
         for dy, r in BOX_SEATS:
-            bust(crowd[k], sx * r, y + dy - 0.05, BOX_Z, brnd.choice(coats), brnd.choice(hairs), brnd)
-    out = [c.finish() for c in crowd]
-    # People are round: smooth shading over the lathe rings (flat facets read as carved wood from the stage).
-    for ob in out:
-        for poly in ob.data.polygons:
-            poly.use_smooth = True
-    return [seats.finish()] + out
+            crowd[k].person(sx * r, y + dy, BOX_Z, brnd, suit=True)
+    return [seats.finish()] + [c.finish() for c in crowd]
 
 
 BAL_Y0, BAL_Z = -27.0, 5.2
@@ -1111,7 +1128,8 @@ def main():
     parts = [stage(), stage_house(), curtains(), auditorium(), balcony(), backstage()]
     parts += seats_and_people()
     for p in parts:
-        soften(p, 40.0)
+        # People shade smooth all over: their decimated faces and hands would show every facet at 40 degrees.
+        soften(p, 180.0 if p.name.startswith("Audience_") else 40.0)
     obs = parts + [hoop()] + points()
     bpy.ops.object.select_all(action='DESELECT')
     for o in obs:

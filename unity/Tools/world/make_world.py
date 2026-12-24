@@ -2378,12 +2378,19 @@ CITY_PAINTS = ["VehCar_silver", "VehCar_navy", "VehCar_white", "VehTruck_gray", 
                "VehCar_tan", "VehTruck_white", "VehCar_sage", "VehTruck_red"]
 rng_v = np.random.default_rng(21)
 n_cars = 0
+# the city jobs' hitch rails (Ida's Horse Feed, Vera's Vet Clinic, the police station): no car parked in front of
+# a tied horse (city jobs thread, Dec 24: a parked SUV hid the delivery horse at Ida's)
+HITCH_RAILS = [(3303.0, 3245.6), (3278.0, 3232.4), (3226.0, 3393.0), (3220.0, 3393.0)]
 for side_ in (-1, 1):
     for i_, x_ in enumerate(slots_):
         # between two store doors, not across one (the door probe, run 51338868053), and clear of the crosswalks
         if i_ % 4 == 3 or rng_v.random() < 0.2:
             continue
-        put(CITY_PAINTS[n_cars % len(CITY_PAINTS)], clear_of_doors(x_ + 6.5 + float(rng_v.uniform(-0.6, 0.6)), side_, 3.2), zs_ + side_ * 5.9,
+        cx_ = clear_of_doors(x_ + 6.5 + float(rng_v.uniform(-0.6, 0.6)), side_, 3.2)
+        cz_ = zs_ + side_ * 5.9
+        if any(math.hypot(cx_ - hx, cz_ - hz) < 4.5 for hx, hz in HITCH_RAILS):
+            continue
+        put(CITY_PAINTS[n_cars % len(CITY_PAINTS)], cx_, cz_,
             r=-90.0 if side_ > 0 else 90.0, col=1, y=c_y + 0.10)
         n_cars += 1
 print("city parked cars", n_cars)
@@ -2731,7 +2738,7 @@ put("House5", *_wh, r=wf_, col=1, y=wry_)
 dx_, dz_ = local(_wh, wf_, 0, 8)
 inns.append({"name": "West Range Ranch", "x": round(dx_, 2), "z": round(dz_, 2), "y": round(wry_, 2), "face": round(wf_, 1), "price": 12})
 put("ranch:Barn", *local(Wr, wf_, 22, -6), r=wf_ - 90, col=2)
-put("Windmill", *local(Wr, wf_, 46, 22), r=wf_ + 25, col=1)
+put("WindPump", *local(Wr, wf_, 46, 22), r=wf_ + 25, col=1)   # an American steel windpump
 put("WaterTrough", *local(Wr, wf_, 43, 16), r=wf_ + 90, col=1)
 for k_, (lx_, lz_) in enumerate(((8, -30), (11, -32.5), (9.5, -35), (5, -33))):
     put("HayStack", *local(Wr, wf_, lx_, lz_), r=wf_ + 35 * k_, col=1)
@@ -2832,7 +2839,7 @@ WEST_PLACES.append(("Line Camp", Lc[0], Lc[1], 0))
 # Cottonwood Spring (B1017): big old shade trees round the pond (with the other trees), a trough and a windmill
 # pump where the cattle trail passes.
 Cw = P["cottonwood"]
-put("Windmill", *local(Cw, 0, 40, -42), r=210, s=0.75, col=1)
+put("WindPump", *local(Cw, 0, 40, -42), r=210, col=1)
 put("WaterTrough", *local(Cw, 0, 34, -46), r=30, col=1)
 board("Cottonwood Spring", _lt[2][0] + 6, _lt[2][1] - 6, Cw)
 WEST_PLACES.append(("Cottonwood Spring", Cw[0], Cw[1], 0))

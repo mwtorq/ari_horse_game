@@ -120,7 +120,7 @@ namespace Ranch
             button.fontSize = f; label.fontSize = Mathf.Max(11, Mathf.RoundToInt(f * 0.85f)); left.fontSize = label.fontSize;
             title.fontSize = Mathf.RoundToInt(f * 1.2f);
             float w = RanchHud.PanelWidth(0.5f), u = f * 2.2f;
-            float h = Mathf.Min(GameScreen.height * 0.86f, u * (6.5f + Mathf.Min(highs.Count, 10) * 0.55f));
+            float h = Mathf.Min(GameScreen.height * 0.86f, u * (7.3f + Mathf.Min(highs.Count, 10) * 0.55f));
             var p = new Rect((GameScreen.width - w) * 0.5f, (GameScreen.height - h) * 0.5f, w, h);
             GUI.color = new Color(0.08f, 0.06f, 0.05f, 0.86f);
             GUI.DrawTexture(p, Texture2D.whiteTexture);
@@ -132,6 +132,8 @@ namespace Ranch
             string now = foot > 0 ? $"In use now: {foot} MB" + (free > 0 ? $", {free} MB more allowed" : "") : "In use now: not readable on this device";
             now += $"\nDevice: {SystemInfo.deviceModel}, {SystemInfo.systemMemorySize} MB" + $"\nHere: {area}";
             now += "\nDetails: " + RanchMemory.Report();
+            string kinds = RanchMemory.Kinds();
+            if (kinds.Length > 0) now += "\nIn memory: " + kinds;
             float th = label.CalcHeight(new GUIContent(now), w - pad * 2f);
             RanchHud.Label(new Rect(p.x + pad, y, w - pad * 2f, th), now, label);
             y += th + pad * 0.5f;

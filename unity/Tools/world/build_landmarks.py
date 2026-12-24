@@ -1218,6 +1218,7 @@ def bank(m):
     # a marble floor of big pale slabs inside a dark border, instead of the checkerboard
     m.box("t_wood_old", (0, 0, F + 0.022), (iw - 0.2, id_ - 0.2, 0.004))
     tile_floor(m, -iw / 2 + 0.9, iw / 2 - 0.9, -id_ / 2 + 0.9, id_ / 2 - 0.9, F + 0.02, step=1.5)
+    room_shade(m, -iw / 2, iw / 2, -id_ / 2, id_ / 2, F)                  # B1038: dimmer edges and corners
     m.box("t_ceiling", (0, 0, top + 0.1), (iw, id_, 0.2))
     for sx in (-1, 1):
         m.box("t_wall_sage", (sx * (iw / 2 - 0.02), 0, F + HALL / 2), (0.03, id_, HALL))
@@ -1239,6 +1240,7 @@ def bank(m):
     # the tellers' counter across the back: marble top, six windows with bronze grilles, a gate at one end
     cy = id_ / 2 - 5.0
     m.box("t_wood_old", (0, cy, F + 0.58), (19.0, 0.9, 1.15))
+    shade(m, 0, cy, F, 19.0, 0.9)
     m.box("t_plaster", (0, cy, F + 1.18), (19.4, 1.05, 0.07))
     for k in range(7):
         m.box("t_iron", (-9.0 + k * 3.0, cy, F + 2.25), (0.14, 0.14, 2.1))
@@ -1266,6 +1268,7 @@ def bank(m):
     # standing desks for writing out slips, benches, potted palms, a rope line and chandeliers
     for x in (-4.0, 4.0):                                                 # B1030: panelled pedestal desks, not crates
         pedestal_desk(m, x, -2.0, F, w=2.6, d=1.0, h=1.1)
+        shade(m, x, -2.0, F, 2.6, 1.0)
         m.box("g_gold", (x, -2.0, F + 1.55), (2.24, 0.04, 0.03))
         for e in (-1.1, 1.1):
             m.cyl("g_gold", (x + e, -2.0, F + 1.1), 0.02, 0.45, sides=6)
@@ -1330,6 +1333,7 @@ def bank(m):
     for sx in (-1, 1):
         ox = sx * 11.6
         pedestal_desk(m, ox, -9.6, F, w=2.2, d=1.0, h=0.78, top="g_leather", rot=math.pi)
+        shade(m, ox, -9.6, F, 2.2, 1.0)
         bankers_lamp(m, ox - sx * 0.6, -9.5, F + 0.78)
         chair(m, ox, -8.6, F, rot=0.0, mat="g_leather")
         for e in (-0.5, 0.5):
@@ -1441,6 +1445,34 @@ def medallion(m, x, y, z, r, rings=("t_wood_old", "t_trim", "g_gold", "t_plaster
         m.poly(mt, [r_, tip, l_])
         m.poly(mt, [l_, (x - math.cos(a) * hw * 0.2, y - math.sin(a) * hw * 0.2, tip[2]), r_])
     m.cyl("g_gold", (x, y, zz + 0.008), r * 0.08, 0.004, sides=16)
+
+
+def shade(m, x, y, z, w, d, layers=6, grow=0.12):
+    """B1038 baked-shadow fake: stacked see-through dark sheets (t_shade, about 7% each), smallest on top, so the
+    floor darkens softly toward the middle of whatever stands there (counters, benches, kiosks)."""
+    for k in range(layers):
+        g = grow * (layers - 1 - k)
+        m.box("t_shade", (x, y, z + 0.075 + 0.002 * k), (w + 2 * g, d + 2 * g, 0.001))
+
+
+def shade_disc(m, x, y, z, r, layers=6, grow=0.12):
+    """The round version of shade(), for fountains, round kiosks and planters."""
+    for k in range(layers):
+        m.cyl("t_shade", (x, y, z + 0.075 + 0.002 * k), r + grow * (layers - 1 - k), 0.001, sides=24)
+
+
+def room_shade(m, x0, x1, y0, y1, z, bands=(0.2, 0.45, 0.75, 1.1, 1.6, 2.2), walls="nsew"):
+    """Ambient-occlusion fake for a room's floor: overlapping dark bands along the walls (the corners, where two
+    walls' bands overlap, come out darkest), the way a real room is dimmer at its edges than under its lamps."""
+    for b in bands:
+        if 's' in walls:
+            m.box("t_shade", ((x0 + x1) / 2, y0 + b / 2, z + 0.074), (x1 - x0, b, 0.001))
+        if 'n' in walls:
+            m.box("t_shade", ((x0 + x1) / 2, y1 - b / 2, z + 0.074), (x1 - x0, b, 0.001))
+        if 'w' in walls:
+            m.box("t_shade", (x0 + b / 2, (y0 + y1) / 2, z + 0.074), (b, y1 - y0, 0.001))
+        if 'e' in walls:
+            m.box("t_shade", (x1 - b / 2, (y0 + y1) / 2, z + 0.074), (b, y1 - y0, 0.001))
 
 
 def bankers_lamp(m, x, y, z, rot=0.0):
@@ -1622,6 +1654,7 @@ def dept_store(m):
     x0, x1, y0, y1 = hall(m, "LM_DeptStore", w, d, 0.0, GH, doors, outer="c_concrete", inner="t_wall_butter",
                           floor="t_plaster", ceil="t_ceiling", T=0.45, lamps=[(-12, -6, 3.6), (12, -6, 3.6), (0, 6, 3.6), (0, -14, 3.6), (-19, 2, 3.6), (19, 2, 3.6)])
     tile_floor(m, x0, x1, y0, y1, 0.02, step=1.2)
+    room_shade(m, x0, x1, y0, y1, 0.0)                                    # B1038: dimmer edges and corners
     m.box("c_fac_tile", (0, 0, GH + 0.5 + (h - GH - 0.5) / 2), (w, d, h - GH - 0.5))
     m.box("c_concrete", (0, 0, GH + 0.35), (w + 0.4, d + 0.4, 0.6))   # string course (bottom above the ceiling)
     for s in (-1, 1):                                                     # big display windows on the two streets
@@ -1674,6 +1707,7 @@ def dept_store(m):
     # perfume and jewelry counters by the main door (glass-topped cases)
     for k, (cx, cy) in enumerate(((-6.0, -12.5), (6.0, -12.5), (-6.0, -6.5), (6.0, -6.5))):
         showcase(m, cx, cy, 0.0, w=3.6, d=0.8)                            # B1031: framed glass cases, not boxes
+        shade(m, cx, cy, 0.0, 3.6, 0.8)
         for q in range(6):                                                # bottles, boxes and jewelry trays inside
             gx_ = cx - 1.4 + q * 0.56
             mt = ("g_gold", "t_plaster_rose", "t_white", "t_blue")[(q + k) % 4]
@@ -1691,7 +1725,7 @@ def dept_store(m):
         m.cyl("g_gold", (cx + 1.2, cy + 0.15, 1.11), 0.015, 0.3, sides=6)
         m.box("g_gold", (cx + 1.2, cy + 0.15, 1.62), (0.5, 0.04, 0.62))
         m.box("t_glass", (cx + 1.2, cy + 0.12, 1.62), (0.42, 0.02, 0.54))
-    runner(m, 0, -9.5, 0.0, 3.0, 9.0)
+    runner(m, 0, -9.5, 0.0, 3.0, 9.0, field="g_leather")
     # ladies' and men's clothing on the left and right: rails, tables, mannequins and wall shelves
     for side in (-1, 1):
         for i in range(3):
@@ -1759,7 +1793,7 @@ def dept_store(m):
     for k in range(6):                                                    # handbags on a stand
         m.box(("g_leather", "t_red", "g_black")[k % 3], (-2.0 + (k % 3) * 0.55, -9.5 + (k // 3) * 0.6, 1.0), (0.4, 0.15, 0.3))
     m.box("t_wood", (-1.45, -9.2, 0.42), (1.8, 1.4, 0.84))
-    runner(m, 0.0, -2.0, 0.0, 6.0, 4.0, axis='x')
+    runner(m, 0.0, -2.0, 0.0, 6.0, 4.0, axis="x", field="g_leather")
     # B1031: panelled dados, beams on the column lines and a cornice round the sales floor ceiling
     for sx, xw in ((-1, x0 + 0.04), (1, x1 - 0.04)):
         wainscot(m, 'y', xw, y0, BY, 0.0, h=1.1, sgn=-sx)
@@ -3626,6 +3660,11 @@ def lm_station_in(m):
     for a0_, a1_ in ((x0, -13.4), (-10.6, -1.8), (1.8, 10.6), (13.4, x1)):
         coursing(m, "x", y0 + 0.04, a0_, a1_, 0.02, 4.45, sgn=1, step=0.62)
     tile_floor(m, x0, x1, y0, y1, 0.02, step=2.0)                          # big pale stone tiles
+    room_shade(m, x0, x1, y0, y1, 0.0)                                    # B1038: dimmer edges and corners
+    for r in range(3):
+        for sx in (-1, 1):
+            shade(m, sx * 8.0 - 3.0 + 2.6, -4.5 + r * 2.0, 0.0, 7.4, 0.6, layers=4)
+    shade_disc(m, -4.5, 3.5, 0.0, 1.05)
     for px in (-20.5, -12.0, 12.0, 20.5):                               # potted palms by the pilasters
         plant(m, px, y1 - 1.0, 0.0, s=1.3)
     # the back wall too (the Unity camera looks at it): a stone dado with the back doors cut out, pilasters, the
@@ -3662,12 +3701,30 @@ def lm_station_in(m):
     for q in range(10):
         m.cyl(("t_red", "g_gold", "t_plaster_rose", "t_white", "g_orange")[q % 5], (-19.3 + (q % 2) * 0.6, 1.0 + (q // 2) * 0.5, 0.9), 0.18, 0.35, sides=8, r1=0.22)
     m.box("t_green", (-19.0, 2.0, 2.4), (2.0, 3.0, 0.1))
-    m.cyl("t_wood", (-4.5, 3.5, 0.0), 0.9, 1.1, sides=12)                     # information kiosk
-    m.cyl("t_stone", (-4.5, 3.5, 1.1), 1.0, 0.06, sides=12)
-    m.cyl("t_iron", (-4.5, 3.5, 1.16), 0.05, 1.4, sides=6)
-    m.box("t_blue", (-4.5, 3.5, 2.75), (1.2, 1.2, 0.5))
-    text(m, "INFO", -4.5, 2.88, 2.75, 0.3, "t_white", depth=0.01)
-    for x, word in ((-10.0, "PLATFORM 1"), (10.0, "PLATFORM 2")):              # signs over the back doors
+    # B1038: a round oak and brass information booth instead of a drum and a post sign: panelled counter with a
+    # marble top, four brass posts holding a ring canopy with the sign, and a glowing globe on a brass finial
+    kx, ky = -4.5, 3.5
+    m.cyl("t_wood_old", (kx, ky, 0.0), 1.05, 0.12, sides=20)                  # plinth
+    m.cyl("t_wood", (kx, ky, 0.12), 1.0, 0.95, sides=20)                      # counter drum
+    for k in range(10):                                                       # raised panels round the drum
+        a = 2 * math.pi * (k + 0.5) / 10
+        m.box("t_wood_old", (kx + math.cos(a) * 1.01, ky + math.sin(a) * 1.01, 0.6), (0.06, 0.42, 0.6), rot=(0, 0, a))
+    m.cyl("g_gold", (kx, ky, 1.07), 1.04, 0.04, sides=20)                     # brass rim
+    m.cyl("t_plaster", (kx, ky, 1.11), 1.12, 0.06, sides=20)                  # marble top
+    for k in range(4):
+        a = 2 * math.pi * (k + 0.5) / 4
+        m.cyl("g_gold", (kx + math.cos(a) * 0.85, ky + math.sin(a) * 0.85, 1.17), 0.03, 1.33, sides=8)
+    m.cyl("g_gold", (kx, ky, 2.5), 1.0, 0.08, sides=20)                       # ring canopy
+    m.cyl("t_wood_old", (kx, ky, 2.58), 0.92, 0.3, sides=20, r1=0.6)
+    m.box("t_blue", (kx, ky - 0.8, 2.75), (1.6, 0.05, 0.36))
+    text(m, "INFORMATION", kx, ky - 0.84, 2.75, 0.18, "t_white", depth=0.01)
+    m.cyl("g_gold", (kx, ky, 2.88), 0.05, 0.5, sides=8)                       # finial and glowing globe
+    m.cyl("lamp_bulb", (kx, ky, 3.38), 0.2, 0.2, sides=12, r1=0.16)
+    m.cyl("lamp_bulb", (kx, ky, 3.58), 0.16, 0.08, sides=12, r1=0.08)
+    m.box("g_black", (kx + 0.3, ky - 0.55, 1.2), (0.25, 0.18, 0.06))          # a telephone and a timetable book
+    m.box("t_red", (kx - 0.3, ky - 0.6, 1.17), (0.3, 0.2, 0.04))
+    medallion(m, -3.0, -2.0, 0.02, 2.4, rings=("t_wood_old", "g_gold", "t_trim", "t_wall_blue", "t_plaster"))   # inlaid compass in the aisle
+    for x, word in ((-10.0, "PLATFORM ONE"), (10.0, "PLATFORM TWO")):              # signs over the back doors
         m.box("t_blue", (x, y1 - 0.07, 4.2), (3.0, 0.05, 0.5))
         text(m, word, x, y1 - 0.11, 4.2, 0.24, "t_white", depth=0.01)
     for x in (-21.0, 21.0):
@@ -4511,10 +4568,19 @@ def lm_mall_in(m):
                 display(m, cx - 2.0, yc, 0.0, 1.6, 1.0, seed=340 + k)
                 display(m, cx + 2.0, yc, 0.0, 1.6, 1.0, seed=350 + k)
             m.box("t_wood", (sx * (x1 - 2.0), yc + step / 2 - 0.8, 0.5), (1.6, 0.6, 1.0))   # till counter
-    m.cyl("t_stone", (0, 2.0, 0.0), 3.0, 0.6, sides=24)                    # fountain
-    m.cyl("t_water", (0, 2.0, 0.55), 2.75, 0.06, sides=24)
-    m.cyl("t_stone", (0, 2.0, 0.6), 0.4, 1.6, sides=12)
-    m.cyl("t_stone", (0, 2.0, 2.2), 1.0, 0.25, sides=16, r1=0.6)
+    # B1033: a tiered fountain in dressed stone with a moulded rim and a brass spout, instead of rough cobbles
+    m.cyl("t_plaster", (0, 2.0, 0.0), 3.0, 0.5, sides=32)                  # basin wall
+    shade_disc(m, 0, 2.0, 0.0, 3.0)
+    room_shade(m, -SX, SX, Y0, Y1, 0.0, walls="ew")                       # B1038: dimmer along the shopfronts
+    m.cyl("t_trim", (0, 2.0, 0.5), 3.12, 0.1, sides=32)                    # moulded rim
+    m.cyl("t_water", (0, 2.0, 0.62), 2.8, 0.04, sides=32)                  # water above the rim's inner edge
+    m.cyl("t_plaster", (0, 2.0, 0.6), 0.45, 1.3, sides=16, r1=0.3)         # tapering column
+    m.cyl("t_trim", (0, 2.0, 1.9), 0.3, 0.1, sides=16, r1=1.1)             # upper bowl
+    m.cyl("t_plaster", (0, 2.0, 2.0), 1.1, 0.12, sides=24)
+    m.cyl("t_water", (0, 2.0, 2.1), 1.0, 0.04, sides=24)
+    m.cyl("t_plaster", (0, 2.0, 2.1), 0.16, 0.5, sides=12, r1=0.1)
+    m.cyl("g_gold", (0, 2.0, 2.6), 0.1, 0.18, sides=10, r1=0.03)           # brass spout
+    m.cyl("t_water", (0, 2.0, 2.78), 0.04, 0.35, sides=8, r1=0.12)         # the jet
     for y in (-8.0, 12.0):
         benches(m, -3.5, y, 0.0, 2, gap=7.0)
     for y in (-14.0, -4.0, 8.0, 16.0):
@@ -4601,6 +4667,14 @@ def lm_mall_in(m):
             m.box("lamp_bulb", (sx * (SX + UX + UD / 2), yc, UZ + 3.19), (1.0, 2.4, 0.02))
             shelves(m, bx_ - sx * 0.3, yc, UZ, w=step - 1.2, h=2.2, axis='y', seed=380 + k + 5 * (sx > 0), n=3, plain=True)
             display(m, sx * (SX + UX + 0.9), yc + 1.0, UZ, 1.0, 0.7, seed=390 + k)
+    for sx in (-1, 1):                                                    # the walkway: stone tiles, benches and palms
+        xa, xb = sorted((sx * (SX + 0.05), sx * (SX + UX - 0.02)))
+        tile_floor(m, xa, xb, Y0 + 3.0, Y1, UZ + 0.005, step=1.5)
+        room_shade(m, xa, xb, Y0 + 3.0, Y1, UZ - 0.02, bands=(0.2, 0.5, 0.9, 1.4), walls=("e" if sx > 0 else "w"))
+        for yy in (-5.0, 9.0):
+            benches(m, sx * (SX + 1.0), yy, UZ, 1, axis='y')
+        for yy in (-8.0, 2.0, 15.0):
+            plant(m, sx * (SX + 0.9), yy, UZ, 1.1)
     m.box("lamp_glass", (0, (Y0 + Y1) / 2, 11.47), (5.0, Y1 - Y0, 0.02))     # the skylight down the concourse
     for q in range(int((Y1 - Y0) / 1.6) + 1):
         m.box("t_iron", (0, Y0 + q * 1.6, 11.44), (5.2, 0.08, 0.08))
@@ -5932,6 +6006,8 @@ def city_hall_in(m):
                           floor="t_plaster", ceil="t_ceiling", T=T, base="t_stone", top=0.5, door_frame="t_trim",
                           lamps=[(0, -4, 4.6), (-12, 2, 4.4), (12, 2, 4.4), (0, 6.5, 4.4)])
     tile_floor(m, x0, x1, y0, y1, F + 0.02, step=1.3)                     # marble slabs, not a checkerboard
+    for rx0, rx1 in ((x0, -7.0), (-7.0, 7.0), (7.0, x1)):                 # B1038: dimmer edges and corners per room
+        room_shade(m, rx0, rx1, y0, y1, F)
     zt = F + HH + 0.5
     m.box("t_plaster", (0, 0, zt + 3.2), (w, d, 6.4))                     # the upper floor, solid
     m.box("t_trim", (0, 0, zt + 6.6), (w + 0.6, d + 0.6, 0.4))
