@@ -51,6 +51,21 @@ namespace HorseChapter.UiLook.EditorTools
                 remove = mgr.GetMethod("RemoveShim", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public, null, new[] { bas }, null);
                 active = System.Runtime.Serialization.FormatterServices.GetUninitializedObject(shimType);
                 use.Invoke(null, new[] { active });
+                if (Screen.width == w && Screen.height == h) return true;
+                // Screen.width and height come straight from the editor's screen manager, not the shim: ask the
+                // play mode view for this size too (UnityEditor.PlayModeWindow, by name so a missing API can't
+                // break the build).
+                try
+                {
+                    var pmw = Type.GetType("UnityEditor.PlayModeWindow, UnityEditor.CoreModule") ?? Type.GetType("UnityEditor.PlayModeWindow, UnityEditor");
+                    var set = pmw?.GetMethod("SetCustomRenderingResolution", BindingFlags.Static | BindingFlags.Public);
+                    set?.Invoke(null, new object[] { (uint)w, (uint)h, "HUD still" });
+                    Debug.Log($"[HUD] play mode view asked for {w}x{h} ({(set != null ? "ok" : "no API")}): Screen {Screen.width}x{Screen.height}");
+                }
+                catch (Exception e) { Debug.Log("[HUD] play mode view size: " + (e.InnerException ?? e).Message); }
+                if (Screen.width == w && Screen.height == h) return true;
+                Screen.SetResolution(w, h, FullScreenMode.Windowed);
+                Debug.Log($"[HUD] SetResolution {w}x{h}: Screen {Screen.width}x{Screen.height}, dpi {Screen.dpi}, safe {Screen.safeArea}");
                 return Screen.width == w && Screen.height == h;
             }
             catch (Exception e)
