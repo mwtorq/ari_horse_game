@@ -38,6 +38,7 @@ namespace Travelers
         Transform fig, thighL, calfL, footL, thighR, calfR, footR, armL, foreL, handL, armR, foreR, handR;
         Animator anim;
         RanchRider rr;
+        bool helmetOff;
         static readonly int RidingId = Animator.StringToHash("Riding"), SpeedId = Animator.StringToHash("Speed"), RideSitId = Animator.StringToHash("RideSit");
 
         /// <summary>The traveler's camp object (one per scene), made by TravelerRoads.</summary>
@@ -292,6 +293,13 @@ namespace Travelers
                 Animate();
                 if (sitting && anim != null && anim.isActiveAndEnabled && anim.runtimeAnimatorController != null) anim.Play(RideSitId, 0, 0f);
             }
+            // A riding helmet comes off by the fire (a felt hat stays on).
+            helmetOff = t != null && t.hat == "helmet" && fig != null;
+            if (helmetOff)
+            {
+                try { Rider.Headwear.Put(fig.gameObject, "", t.hatShell, t.hatTrim, 0.16f); }
+                catch (System.Exception e) { Debug.LogWarning("[Travelers] camp helmet: " + e.Message); helmetOff = false; }
+            }
             stage = Stage.Up;
             Debug.Log($"[Travelers] {t.name}'s camp is up ({(sitting ? "sitting" : "standing")} by the fire)");
         }
@@ -329,6 +337,12 @@ namespace Travelers
             var t = Owner;
             var h = t != null ? t.horse : null;
             if (root != null) root.SetActive(false);
+            if (helmetOff && t != null && fig != null)
+            {
+                try { Rider.Headwear.Put(fig.gameObject, t.hat, t.hatShell, t.hatTrim, 0.16f); }
+                catch (System.Exception e) { Debug.LogWarning("[Travelers] camp helmet back: " + e.Message); }
+            }
+            helmetOff = false;
             if (h != null)
             {
                 if (h.bedroll != null && stage == Stage.Up) h.bedroll.SetActive(rollWasOn);
