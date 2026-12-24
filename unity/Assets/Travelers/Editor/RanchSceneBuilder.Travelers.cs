@@ -170,7 +170,7 @@ namespace Ranch.EditorTools
             // Bedroll: a rolled blanket across the horse behind the cantle, with two straps.
             var roll = new GameObject("Traveler_Bedroll");
             roll.transform.SetParent(parent, true);
-            Vector3 rollAt = seat - f * 0.36f + up * 0.03f;
+            Vector3 rollAt = seat - f * 0.34f - up * 0.085f;       // resting on the back, against the cantle
             roll.transform.SetPositionAndRotation(rollAt, horse.rotation);
             Quaternion across = horse.rotation * Quaternion.Euler(0f, 0f, 90f);
             Part(PrimitiveType.Capsule, "Roll", roll.transform, rollAt, across, new Vector3(0.17f, 0.31f, 0.17f), packCloth);
@@ -183,12 +183,14 @@ namespace Ranch.EditorTools
             bags.transform.SetPositionAndRotation(seat, horse.rotation);
             foreach (float side in new[] { -1f, 1f })
             {
-                Quaternion lean = horse.rotation * Quaternion.Euler(-6f, 0f, -12f * side);
-                Vector3 at = seat - f * 0.47f + right * (0.25f * side) - up * 0.2f;
-                Part(PrimitiveType.Capsule, "Pouch", bags.transform, at, lean, new Vector3(0.11f, 0.15f, 0.27f), packLeather);
-                Part(PrimitiveType.Cube, "Flap", bags.transform, at + up * 0.085f + right * (0.012f * side), lean, new Vector3(0.118f, 0.1f, 0.25f), packLeather);
+                // Rounded leather pouches hanging down the flank behind the rider's leg, with a rounded flap over the top.
+                Quaternion lean = horse.rotation * Quaternion.Euler(-4f, 0f, -9f * side);
+                Vector3 at = seat - f * 0.42f + right * (0.285f * side) - up * 0.37f;
+                Part(PrimitiveType.Capsule, "Pouch", bags.transform, at, lean, new Vector3(0.1f, 0.14f, 0.25f), packLeather);
+                Part(PrimitiveType.Capsule, "Flap", bags.transform, at + up * 0.06f + right * (0.01f * side), lean, new Vector3(0.106f, 0.085f, 0.262f), packLeather);
+                // the strap up over the back
+                Part(PrimitiveType.Cube, "Strap", bags.transform, at + up * 0.2f - right * (0.03f * side), horse.rotation * Quaternion.Euler(0f, 0f, -22f * side), new Vector3(0.012f, 0.2f, 0.06f), packLeather);
             }
-            Part(PrimitiveType.Cube, "Yoke", bags.transform, seat - f * 0.47f - up * 0.035f, horse.rotation, new Vector3(0.5f, 0.02f, 0.2f), packLeather);
             th.bags = bags;
             roll.SetActive(false);
             bags.SetActive(false);
