@@ -2881,6 +2881,21 @@ def city_pool(m):
     for sx in (-1, 1):
         for q in range(4):
             m.box(("t_white", "t_blue", "g_gold", "t_red")[q], (sx * (11.0 + q * 0.9), py1 - 2.3, 0.52), (0.6, 0.35, 0.08))
+    # second pass (the changing rooms were bare white boxes): blue wall tiles to shoulder height on the end and
+    # middle walls, mirrors over a shelf, towels on hooks, a suspended tile ceiling and a drain in each room
+    for sx in (-1, 1):
+        xa, xb = sx * 6.1, sx * (px1 - 0.02)
+        for xw, sg in ((xa, sx), (xb, -sx)):
+            m.box("t_blue", (xw + sg * 0.02, (py0 + py1) / 2, 0.2 + 0.75), (0.02, py1 - py0 - 0.1, 1.5))
+            m.box("t_white", (xw + sg * 0.035, (py0 + py1) / 2, 0.2 + 1.52), (0.03, py1 - py0 - 0.1, 0.06))
+        m.box("t_glass", (xa + sx * 0.05, py0 + 2.2, 0.2 + 1.9), (0.02, 2.4, 0.9))
+        m.box("t_white", (xa + sx * 0.12, py0 + 2.2, 0.2 + 1.35), (0.2, 2.4, 0.04))
+        for k in range(5):
+            hy = py0 + 1.0 + k * 1.1
+            m.box("t_iron", (xb - sx * 0.06, hy, 0.2 + 1.8), (0.08, 0.04, 0.04))
+            m.box(("t_white", "t_red", "t_blue", "g_gold", "t_green")[k], (xb - sx * 0.1, hy, 0.2 + 1.45), (0.05, 0.4, 0.7))
+        ceiling_grid(m, min(xa, xb), max(xa, xb), py0, py1, 0.2 + 4.6, step=1.15, lights=4)
+        m.box("t_iron", (sx * 12.5, (py0 + py1) / 2 + 0.3, 0.235), (0.35, 0.35, 0.01))
     return w, d, 6.0
 
 
