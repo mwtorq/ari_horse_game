@@ -487,6 +487,7 @@ Use those only for testing a branch.
   There, land, buildings and people far from you are switched off and come back as you approach.
   On every device, world pieces load as you ride toward them and are let go behind you, so land you cannot see is not kept in memory.
   Shops, city landmarks, caves and farms work the same way: their models load as you come near and leave memory once you are far away.
+  After fast travel or a call to the barn, the area you left is cleared first and the far parts of the new one load after it, so the two areas are never held at once.
   So do the bodies of people more than about 280 yards away.
   The Grand Theater's hall loads the same way, only when you are near it.
   Longer sound effects stay compressed in memory.
