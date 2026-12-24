@@ -423,6 +423,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: planned)_
 - **Design point 8 (B79, B260):** every horse is a mare, stallion or gelding.
   _(Status: built, awaiting your check)_
+- **Dec 24, 11:48 AM (B1132):** "all pony bodies are small, heads are big" and "make the horses look similar to the reference example provided": ponies keep a head in proportion to their body, as on the reference board (a pony is a smaller horse, not a big head on a small body).
 
 ## 8. Riding, controls and screen layout
 
