@@ -34,8 +34,12 @@ SIZE = 1024
 # Lifted (second pass): bare ground past the reach of the drawn blades was much darker than the blades.
 GRASS_TONE = (1.04, 1.29, 1.20)
 # Paths and sand are made lighter and warmer: a clean sandy track instead of dark brown dirt.
-PATH_TONE = (1.02, 0.90, 0.72)       # a sandy path that stays clearly sand-colored in full sun (was near white on a device)
-SAND_TONE = (0.97, 0.90, 0.76)
+# Measured Dec 24 (new-style stills): path texture (225,175,107) rendered orange (181,152,68); beach (209,180,121)
+# rendered pale lemon (213,214,172). These aim at a warm tan path (about 176,136,92 rendered) and a warm beige beach
+# (about 226,206,160 rendered), from the texture-to-render ratio.
+PATH_TONE = (0.96, 0.825, 0.86)     # texture mean about (212,160,128)
+SAND_TONE = (0.96, 0.86, 0.72)      # desert sand, texture mean about (213,164,96)
+BEACH_TONE = (0.99, 0.85, 0.70)     # beach, texture mean about (214,170,112)
 # Rock leans a warm lilac, like the painted cliffs of the reference games, instead of gray-olive.
 ROCK_TONE = (1.10, 0.98, 1.10)
 
@@ -276,7 +280,7 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
     a = mean_before + (a - mean_before) * contrast
     a = saturate(a, sat)
     grass = any(k in name for k in ("terrain_grass", "terrain_dry", "world_grass", "world_meadow"))
-    tone = (1.04, 0.98, 0.94) if "redrock" in name else ROCK_TONE if "_rock" in name else GRASS_TONE if grass else PATH_TONE if "_path" in name else SAND_TONE if ("sand" in name or "beach" in name) else (1, 1, 1)
+    tone = (1.04, 0.98, 0.94) if "redrock" in name else ROCK_TONE if "_rock" in name else GRASS_TONE if grass else PATH_TONE if "_path" in name else BEACH_TONE if "beach" in name else SAND_TONE if "sand" in name else (1, 1, 1)
     target = np.clip(mean_before * np.array(tone, np.float32), 0, 1)
     if "bark" in name:
         target = np.array([100, 76, 56], np.float32) / 255.0      # trunks a warm mid brown, not gray-olive
