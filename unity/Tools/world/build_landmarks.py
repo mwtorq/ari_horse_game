@@ -2773,7 +2773,7 @@ def lm_station_in(m):
 @landmark("LmMuseum", "City Museum")
 def lm_museum_in(m):
     m.box("c_concrete", (0, 2, 0.9), (48, 34, 1.8))
-    x0, x1, y0, y1 = hall(m, "LmMuseum", 42, 26, 1.8, 14.5, [(0.0, 4.0, 6.0)], outer="t_stone", inner="t_plaster",
+    x0, x1, y0, y1 = hall(m, "LmMuseum", 42, 26, 1.8, 14.5, [(0.0, 4.0, 6.0)], outer="t_stone", inner="t_wall_butter",
                           floor="t_floor_check", ceil="t_ceiling", T=0.6, cy=4.0, top=0.5, base="c_concrete",
                           lamps=[(0, 2, 10.0), (-14, 4, 7.0), (14, 4, 7.0)])
     m.box("t_stone", (0, 4, 1.8 + 15.4), (43, 27, 0.8))
@@ -2788,8 +2788,21 @@ def lm_museum_in(m):
         m.box("t_stone", (x, -17, 1.2), (3, 3, 2.4))
     Z = 1.8
     for sx in (-1, 1):                                            # gallery walls with two arches each
-        wall_y(m, "t_plaster", sx * 8.0, y0, y1, Z, Z + 14.5, 0.4, [(-2.0, 3.0, 4.5), (10.0, 3.0, 4.5)])
+        wall_y(m, "t_plaster_rose", sx * 8.0, y0, y1, Z, Z + 14.5, 0.4, [(-2.0, 3.0, 4.5), (10.0, 3.0, 4.5)])
     wall_x(m, "t_plaster", 12.5, -8.0, 8.0, Z, Z + 5.0, 0.3, [(0.0, 2.6, 3.0)])     # gift shop at the back
+    # warm the halls (Unity stills showed bare gray): dark wood skirting and a dado rail round the galleries, a
+    # cornice under the ceiling and a lit lay-light over the dinosaur
+    for wx in (x0 + 0.03, x1 - 0.03, -8.23, -7.77, 7.77, 8.23):
+        m.box("t_wood_old", (wx, (y0 + y1) / 2, Z + 0.15), (0.06, y1 - y0 - 0.1, 0.3))
+        m.box("t_wood_old", (wx, (y0 + y1) / 2, Z + 1.0), (0.05, y1 - y0 - 0.1, 0.06))
+    for wx in (x0 + 0.15, x1 - 0.15):
+        m.box("t_trim", (wx, (y0 + y1) / 2, Z + 14.2), (0.3, y1 - y0, 0.4))
+    for wy in (y0 + 0.15, y1 - 0.15):
+        m.box("t_trim", (0, wy, Z + 14.2), (x1 - x0, 0.3, 0.4))
+    m.box("t_trim", (0, 4.0, Z + 14.38), (8.6, 6.6, 0.2))
+    m.box("lamp_glass", (0, 4.0, Z + 14.3), (8.0, 6.0, 0.04))
+    for k in range(1, 4):
+        m.box("t_trim", (-4.0 + k * 2.0, 4.0, Z + 14.25), (0.08, 6.0, 0.08))
     # the great hall: a dinosaur skeleton on a plinth
     m.box("t_stone", (0, 4.0, Z + 0.3), (10.0, 4.0, 0.6))
     bone = "g_cream"
@@ -3030,6 +3043,33 @@ def lm_cathedral_in(m):
     m.cyl("t_stone", (3.5, -13.0, 0.0), 0.35, 0.9, sides=10)
     m.cyl("t_stone", (3.5, -13.0, 0.9), 0.7, 0.25, sides=14, r1=0.75)
     m.cyl("t_water", (3.5, -13.0, 1.14), 0.62, 0.02, sides=14)
+    # dressed stone inside (Unity stills showed rough fieldstone): plaster ashlar liners with string courses, the
+    # lancets left open, and stone shafts rising between them
+    L = "t_plaster"
+    WY = [-6, 1, 8, 22]
+    for sx in (-1, 1):
+        xi = sx * 9.17
+        for (ya, yb) in ((-15.18, 10.0), (22.0, 27.18)):
+            m.box(L, (xi, (ya + yb) / 2, 3.0), (0.04, yb - ya, 6.0))
+            m.box(L, (xi, (ya + yb) / 2, 15.8), (0.04, yb - ya, 3.6))
+            cuts = [ya] + sum([[w - 1.05, w + 1.05] for w in WY if ya < w < yb], []) + [yb]
+            for i in range(0, len(cuts), 2):
+                if cuts[i + 1] - cuts[i] > 0.05:
+                    m.box(L, (xi, (cuts[i] + cuts[i + 1]) / 2, 10.0), (0.04, cuts[i + 1] - cuts[i], 8.0))
+            for z in (6.0, 14.0):
+                m.box("t_trim", (sx * 9.12, (ya + yb) / 2, z), (0.12, yb - ya, 0.18))
+        for w in (-9.5, -2.5, 4.5, 25.0):
+            m.box("t_trim", (sx * 9.0, w, 8.8), (0.35, 0.5, 17.6))
+        m.box(L, (sx * 19.17, 16.0, 8.0), (0.04, 10.4, 16.0))
+        for yy in (10.82, 21.18):
+            m.box(L, (sx * 14.6, yy, 8.0), (9.2, 0.04, 16.0))
+    m.box(L, (0, 27.17, 9.0), (18.3, 0.04, 17.6))
+    m.box(L, (0, 16.0, 15.8), (18.4, 12.0, 0.4))                         # the crossing ceiling under the transept roof
+    for yy in (10.2, 21.8):
+        m.box("t_trim", (0, yy, 15.4), (18.4, 0.4, 0.5))
+    front_band(m, L, 18.3, -15.17, 0.0, 12.6, 0.04, [(0.0, 3.2, 6.0)])
+    for y in (-15.12, 27.12):
+        m.box("t_trim", (0, y, 6.0), (18.3, 0.12, 0.18))
     LAMPS["LmCathedral"] = [(0, -4.0, 9.5), (0, 8.0, 9.5), (0, 16.0, 9.5), (0, 24.0, 5.0)]
     LAMPS["LmCathedral:floor"] = 0.0
     return 40, 50, 48.9
