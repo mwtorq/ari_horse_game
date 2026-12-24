@@ -551,7 +551,8 @@ namespace CityLife
             Kill(panel);
             var an = fig.GetComponentInChildren<Animator>();
             Transform chest = an != null && an.isHuman ? an.GetBoneTransform(HumanBodyBones.Chest) : null;
-            if (chest == null) return;
+            if (chest == null) foreach (var t in fig.GetComponentsInChildren<Transform>(true)) if (t.name == "spine_03") { chest = t; break; }
+            if (chest == null) { Debug.Log("[CityLife] police panel: no chest bone on the rider"); return; }
             if (panelMat == null)
             {
                 var tex = Resources.Load<Texture2D>("CityLife/police_panel");
@@ -570,6 +571,7 @@ namespace CityLife
             panel.transform.SetPositionAndRotation(chest.position - f * 0.16f + Vector3.up * 0.03f, Quaternion.LookRotation(f, Vector3.up));
             panel.transform.localScale = new Vector3(0.3f, 0.094f, 1f);
             panel.transform.SetParent(chest, true);
+            Debug.Log($"[CityLife] police panel on {chest.name}");
         }
 
         static MaterialPropertyBlock tintBlock;
