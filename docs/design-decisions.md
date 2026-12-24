@@ -173,7 +173,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: built, awaiting your check)_
 - **Dec 22:** in the new style, horse and people models, textures and colors stay unchanged; only their light is softened (B445).
   _(Status: built, awaiting your check)_
-- **Dec 23 (B642, B575):** rider faces and hands must look natural: no red strip behind parted lips, soft brown brows, slim real fingers ("Typical AI that can't get fingers right").
+- **Dec 23 (B990, B575):** rider faces and hands must look natural: no red strip behind parted lips, soft brown brows, slim real fingers ("Typical AI that can't get fingers right").
   _(Status: built, awaiting your check)_
 
 ### Review rules for art
@@ -401,8 +401,6 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: planned)_
 - **Design point 8 (B79, B260):** every horse is a mare, stallion or gelding.
   _(Status: built, awaiting your check)_
-- **Dec 23, 8:26 PM (B770):** horse coats include chestnut, bay, dapple gray, black, dun, buckskin, palomino, appaloosa and pinto (colors only; no copied art).
-  _(Status: planned)_
 
 ## 8. Riding, controls and screen layout
 
