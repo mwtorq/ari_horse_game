@@ -603,9 +603,9 @@ Use those only for testing a branch.
   Every breed, Nana's starter Morgan included, is reshaped from the same rigged horse with a full mane, each with its own height, build, neck and tail carriage.
   Every breed carries its neck and head higher, like the Saddlebred, with a rounded barrel and chest, and manes and tails are fine strands that hang naturally, so flaxen and light manes keep their color.
   Draft and pony breeds (Clydesdale, Shire, Belgian Draft, Gypsy Vanner, Friesian, Shetland) have feathering: fine strands at the back of the leg that stop above the hoof.
-  The pony breeds have their own stocky build: the Shetland is short-legged, round-bellied and broad, heavier through the barrel than any riding breed, with a short, thick neck, a slightly larger head and a full mane;
+  The pony breeds have their own stocky build: the Shetland is short-legged, round-bellied and broad, heavier through the barrel than any riding breed, with a short, thick neck, a head in proportion and a full mane;
   the Icelandic and Fjord are shorter-legged and deeper than the riding horses;
-  the Falabella is a true miniature with a slightly large head on a deep, round little body and short legs;
+  the Falabella is a true miniature, a small horse in true proportion, on a deep, round little body and short legs;
   and the Welsh pony is compact and round-barreled on short legs, with a high, arched neck.
   The draft breeds are massive: the Clydesdale, Shire and Percheron are deep and broad with thick necks and heavy legs, and the Belgian Draft and Suffolk Punch are rounder still on shorter legs.
   The Quarter Horse is stocky and muscular with a lower neck.

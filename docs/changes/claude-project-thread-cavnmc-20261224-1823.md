@@ -1,0 +1,4 @@
+## backlog: Open
+| B1132 | "falabella stallion body is small, head is gigantic in city horse market" and "all pony bodies are small, heads are big" (user, Dec 24, 11:47-11:48 AM CST) | built (breeds thread), awaiting your check: sale-pen and picture-card copies no longer get the breed's bone scales twice (PR 692); pony heads now match the user's reference board, where a pony is a smaller horse in true proportion (Falabella 1.06, Shetland 1.04, Welsh 1.0, from 1.44, 1.36 and 1.2) | Rosa, Juan, City Horse Market, homesteads |
+## decisions: Horses: models, breeds and looks
+- **Dec 24, 11:48 AM (B1132):** "all pony bodies are small, heads are big" and "make the horses look similar to the reference example provided": ponies keep a head in proportion to their body, as on the reference board (a pony is a smaller horse, not a big head on a small body).
