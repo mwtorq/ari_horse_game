@@ -1298,6 +1298,32 @@ def tv_tower(m):
     for k in range(4):
         m.box("t_iron", (-2.0 + k * 1.3, -7.0, 1.95), (0.05, 0.05, 0.95))
     m.box("t_red", (-0.05, -7.0, 2.35), (3.9, 0.04, 0.08))
+    # realism pass: a name band over the front lifts, a model of the tower in a glass case, a postcard spinner,
+    # a ring of ceiling lights, benches and plants round the glass
+    m.box("t_red", (0, -4.45, 5.0), (3.6, 0.1, 0.6))
+    text(m, "TO THE TOP", 0, -4.52, 5.0, 0.3, "t_white", depth=0.01)
+    m.box("t_wood", (-6.5, 3.5, 1.45), (1.0, 1.0, 0.9))
+    m.box("t_glass", (-6.5, 3.5, 2.55), (0.9, 0.9, 1.3))
+    m.cyl("t_white", (-6.5, 3.5, 1.9), 0.12, 0.8, sides=8, r1=0.06)
+    m.cyl("t_white", (-6.5, 3.5, 2.7), 0.25, 0.15, sides=12)
+    m.cyl("t_red", (-6.5, 3.5, 2.85), 0.03, 0.3, sides=6)
+    m.cyl("t_iron", (5.0, -4.5, 1.0), 0.03, 1.6, sides=6)                    # postcard spinner
+    for q in range(4):
+        for r in range(3):
+            a_ = q * math.pi / 2
+            m.box(("t_blue", "g_orange", "t_white", "t_green")[(q + r) % 4], (5.0 + math.cos(a_) * 0.15, -4.5 + math.sin(a_) * 0.15, 1.7 + r * 0.25),
+                  (0.2, 0.02, 0.15), rot=(0, 0, a_ + math.pi / 2))
+    for k in range(16):
+        a_ = 2 * math.pi * k / 16
+        m.box("lamp_bulb", (math.cos(a_) * 7.5, math.sin(a_) * 7.5, 6.53), (0.5, 0.5, 0.03), rot=(0, 0, a_))
+    for k in range(4):
+        a_ = math.radians(120 + k * 25)
+        if k in (1, 2):
+            continue
+        m.box("t_wood", (math.cos(a_) * 8.8, math.sin(a_) * 8.8, 1.45), (0.5, 2.0, 0.08), rot=(0, 0, a_))
+    for k in range(1, 6):
+        a_ = math.radians(15 + k * 30)
+        plant(m, math.cos(a_) * 9.4, math.sin(a_) * 9.4, 1.0, 1.0)
     LAMPS["LM_TVTower"] = [(0, -6.5, 4.8), (0, 6.5, 4.8), (-6.5, 0, 4.8)]
     LAMPS["LM_TVTower:floor"] = 1.0
     m.cyl("c_concrete", (0, 0, 7.0), 11.0, 0.6, sides=24)
