@@ -407,6 +407,10 @@ def hall(m, name, w, d, z0, hh, doors, outer="t_plaster", inner="t_plaster", flo
     return x0, x1, y0, y1
 
 
+# number words for signs: text() draws letters only (digits and punctuation come out as gaps)
+BAY_WORDS = ("ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE", "TEN", "ELEVEN", "TWELVE")
+
+
 def lobby_steps(m, x, y, w, z0, mat="c_concrete"):
     """Steps from the street (z = 0) up to a floor at z0, in front of y (going -y)."""
     n = max(1, int(round(z0 / 0.18)))
@@ -2444,8 +2448,8 @@ def parking_garage(m):
                 for j in (-12.0, 14.0):
                     m.box("lamp_bulb", (-w / 2 + 5 + i * 10.0, j, z - 0.32), (1.2, 0.15, 0.04))
         if k < lv:
-            m.box("g_gold", (-4.8, -0.38, z + 1.6), (0.7, 0.02, 0.5))
-            text(m, str(k + 1), -4.8, -0.4, z + 1.6, 0.35, "g_black", depth=0.01)
+            m.box("g_gold", (-4.8, -0.38, z + 1.6), (1.9, 0.02, 0.5))           # level plates, in words
+            text(m, "LEVEL " + BAY_WORDS[k], -4.8, -0.4, z + 1.6, 0.26, "g_black", depth=0.01)
     for k in range(7):                                                    # parked cars on the top deck
         x = -w / 2 + 6 + k * 6
         car(x, -8, lv * 3.2 + 0.3, ("t_red", "t_blue", "t_white", "t_green", "t_iron")[k % 5])
@@ -2570,8 +2574,8 @@ def arena_inside(m, name, ax, ay, z):
         m.box("t_wood", (ax + sd * 7.0, LY + 2.6, z + 0.45), (8.0, 0.4, 0.06))
     # realism pass: score digits, banners of past wins, rows of high lights, team benches, ball racks, a trophy
     # case in the lobby and the team's horse-head logo in the centre circle
-    text(m, "HOME 42", ax, ay + 1.0 - 2.03, z + 10.75, 0.32, "g_orange", depth=0.01)
-    text(m, "GUEST 38", ax, ay + 1.0 - 2.03, z + 10.25, 0.32, "g_orange", depth=0.01)
+    text(m, "HOME", ax, ay + 1.0 - 2.03, z + 10.75, 0.32, "g_orange", depth=0.01)
+    text(m, "GUEST", ax, ay + 1.0 - 2.03, z + 10.25, 0.32, "g_orange", depth=0.01)
     for k in range(6):
         bx = ax - 12.5 + k * 5.0
         m.box(("t_blue", "t_red", "g_gold")[k % 3], (bx, ay + 1.0 + 16.5, z + 8.5), (1.6, 0.04, 2.6))
@@ -5286,10 +5290,12 @@ def lm_busdepot_in(m):
         m.box("t_trim", (wx, y1 - 0.04, 6.2), (3.0, 0.04, 1.5))
         m.box("lamp_glass", (wx, y1 - 0.07, 6.2), (2.7, 0.03, 1.2))
     m.box("c_concrete", (0, 20, 8.2), (30.5, 12.5, 0.5))
-    wall_x(m, "t_glass", 13.95, -10.0, 10.0, 0.6, 4.2, 0.1, [(0.0, 2.6, 2.6), (-8.0, 2.2, 2.4)])
+    wall_x(m, "t_pane", 13.95, -10.0, 10.0, 0.6, 4.2, 0.1, [(0.0, 2.6, 2.6), (-8.0, 2.2, 2.4)])
     for k in range(4):
         y = -18 + 9 * k
         m.box("c_concrete", (0, y, 0.12), (40, 2.2, 0.24))
+        m.box("g_gold", (0, y - 0.98, 0.245), (40, 0.12, 0.01))             # painted safety line at the kerb edge
+        m.box("c_concrete", (0, y - 1.13, 0.12), (40, 0.06, 0.25))           # a raised kerb lip
         for x in range(-18, 19, 6):
             m.cyl("t_iron", (x, y, 0.2), 0.12, 3.6, sides=8)
         m.box("t_corr", (0, y, 3.9), (42, 4.6, 0.15))
@@ -5312,7 +5318,7 @@ def lm_busdepot_in(m):
         benches(m, -9.0, 18.5 + r * 2.2, 0.0, 4, gap=4.0)
     for k, mt in enumerate(("t_red", "t_blue")):
         m.box(mt, (x1 - 0.5, 17.0 + k * 1.2, 0.95), (0.8, 1.0, 1.9))
-        m.box("t_glass", (x1 - 0.92, 17.0 + k * 1.2, 1.2), (0.04, 0.7, 0.9))
+        m.box("t_pane", (x1 - 0.92, 17.0 + k * 1.2, 1.2), (0.04, 0.7, 0.9))     # clear glass (t_glass reads black)
     for k in range(2):
         m.box("t_wood", (x0 + 0.04, 22.0 + k * 1.6, 1.05), (0.06, 1.0, 2.1))
         m.box("t_white", (x0 + 0.08, 22.0 + k * 1.6, 2.3), (0.02, 0.4, 0.3))
@@ -5342,8 +5348,9 @@ def lm_busdepot_in(m):
         y = -18 + 9 * k
         for i, x in enumerate((-12, 0, 12)):
             m.cyl("t_iron", (x - 2.0, y + 0.9, 0.24), 0.05, 2.8, sides=6)
-            m.box("t_blue", (x - 2.0, y + 0.88, 2.8), (1.4, 0.06, 0.6))
-            text(m, "BAY " + str(k * 3 + i + 1), x - 2.0, y + 0.84, 2.8, 0.22, "t_white", depth=0.01)
+            m.box("t_blue", (x - 2.0, y + 0.88, 2.8), (2.0, 0.06, 0.6))
+            # bay numbers as words: text() has no digits (they showed as gaps)
+            text(m, "BAY " + BAY_WORDS[k * 3 + i], x - 2.0, y + 0.84, 2.8, 0.2, "t_white", depth=0.01)
     # second pass: the plain ceiling gets steel beams with a lit strip between each pair, and painted ceiling
     # hangers for the departure signs
     for k in range(8):
