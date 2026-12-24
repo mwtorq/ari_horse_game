@@ -362,16 +362,16 @@
         {
           "name": "Dark bay",
           "source": "horse_coat_bay.jpg",
-          "texture": "Breeds/Art/Textures/horse_coat_bay_points.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_thoroughbred_darkbay.jpg",
           "tint": [
-            0.66,
-            0.6,
-            0.58
+            1,
+            1,
+            1
           ],
           "hair": [
-            0.25,
-            0.24,
-            0.24
+            0.14,
+            0.12,
+            0.11
           ]
         },
         {
@@ -477,7 +477,7 @@
         {
           "name": "Bay",
           "source": "horse_coat_bay.jpg",
-          "texture": "Breeds/Art/Textures/horse_coat_bay_points.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_morgan_bloodbay.jpg",
           "tint": [
             1,
             1,
@@ -815,7 +815,7 @@
         {
           "name": "Bay",
           "source": "horse_coat_bay.jpg",
-          "texture": "Breeds/Art/Textures/horse_coat_bay_points.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_quarterhorse_lightbay.jpg",
           "tint": [
             1,
             1,
@@ -845,7 +845,7 @@
         {
           "name": "Buckskin",
           "source": "horse_coat_buckskin.jpg",
-          "texture": "Breeds/Art/Textures/horse_coat_buckskin_points.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_quarterhorse_goldenbuckskin.jpg",
           "tint": [
             1,
             1,
@@ -1090,7 +1090,7 @@
         {
           "name": "Bay",
           "source": "horse_coat_bay.jpg",
-          "texture": "Breeds/Art/Textures/horse_coat_bay_points.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_mustang_wildbay.jpg",
           "tint": [
             1,
             1,
@@ -1105,7 +1105,7 @@
         {
           "name": "Buckskin",
           "source": "horse_coat_buckskin.jpg",
-          "texture": "Breeds/Art/Textures/horse_coat_buckskin_points.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_mustang_sootybuckskin.jpg",
           "tint": [
             1,
             1,
@@ -1238,16 +1238,16 @@
         {
           "name": "Black",
           "source": "horse_coat_black.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_black.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_shetlandpony_black.jpg",
           "tint": [
             1,
             1,
             1
           ],
           "hair": [
-            0.22,
-            0.22,
-            0.22
+            0.3,
+            0.24,
+            0.2
           ]
         },
         {
@@ -1381,16 +1381,16 @@
         {
           "name": "Black",
           "source": "horse_coat_black.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_black.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_akhalteke_black.jpg",
           "tint": [
             1,
             1,
             1
           ],
           "hair": [
-            0.22,
-            0.22,
-            0.22
+            0.1,
+            0.1,
+            0.1
           ]
         },
         {
@@ -1562,16 +1562,16 @@
         {
           "name": "Bay",
           "source": "horse_coat_bay.jpg",
-          "texture": "Breeds/Art/Textures/horse_coat_bay_points.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_andalusian_dapplebay.jpg",
           "tint": [
             1,
             1,
             1
           ],
           "hair": [
-            0.3,
-            0.28,
-            0.27
+            0.2,
+            0.18,
+            0.17
           ]
         },
         {
@@ -3017,7 +3017,7 @@
         {
           "name": "Buckskin",
           "source": "horse_coat_buckskin.jpg",
-          "texture": "Breeds/Art/Textures/horse_coat_buckskin_points.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_connemara_palebuckskin.jpg",
           "tint": [
             1,
             1,
