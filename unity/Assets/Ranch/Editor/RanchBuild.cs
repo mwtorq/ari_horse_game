@@ -570,6 +570,22 @@ namespace Ranch.EditorTools
                         }
                         catch (Exception e) { Debug.LogWarning("[Ranch] half seat still failed: " + e.Message); }
                     }
+                    // The canter seat (B1005), from the side and close: hips rolled forward, then back, shoulders upright.
+                    if (rr != null && !mountShot)
+                    {
+                        foreach (var (phase, label) in new[] { (0.25f, "forward"), (0.75f, "back") })
+                        {
+                            try
+                            {
+                                if (ra != null) { ra.Rebind(); ra.SetBool("Riding", true); ra.Update(0f); ra.Update(0.4f); ra.Update(0.4f); }
+                                cam.transform.position = t.position + t.right * 3.4f + Vector3.up * 1.8f + t.forward * 0.6f;
+                                cam.transform.LookAt(t.position + Vector3.up * 1.7f);
+                                rr.PoseCanterSeatForStill(phase);
+                                Render(cam, Path.Combine(dir, $"ranch-rider-canter-seat-{label}.png"), 1280, 720);
+                            }
+                            catch (Exception e) { Debug.LogWarning("[Ranch] canter seat still failed: " + e.Message); }
+                        }
+                    }
                     // The hard halt from a gallop (B1000): the horse's RunStop clip with the hind legs planted, the
                     // rider sat deep. Shot from the side, then the horse goes back to standing.
                     var horseAnim = horse.GetComponentInChildren<Animator>();
