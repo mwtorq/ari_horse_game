@@ -234,8 +234,12 @@ Farther out:
 - in the **tundra**, a trail of cairns from the Winter Village to an igloo camp, the Aurora Lookout, and a **frozen lake** with ice-fishing huts and a trapper's cabin
 - in the **desert** (pushed into the south-west corner, and still the emptiest land), an **oasis** with palms at the end of a track, and an old well with a wagon wreck by the road
 - north-east of the desert, a **coast road** past Windmill Ridge and Seabreeze Farm to Driftwood Cove on the sea's south shore
+- in the **west, between the sea and the desert**, a **west coast road** from Seabreeze Farm to the fishing town of **Westport**, with a long pier, rowboats tied up and drawn up on the shore, net sheds, fish-drying racks and lobster pots, Hal's Fish Market and Opal's General Store
+- **West Range Ranch** down a lane off that road, with a walk-in barn, two corrals, a round pen, a windmill over a stock tank, and a house where you can pay to stay the night
+- **Heron Marsh** on the coast past Westport, with reeds round open pools, a plank boardwalk on posts out over the wet ground and a bird blind at its end
+- the **Old Mission** ruins at the desert's edge, on a trail north from the Old Well: an adobe church front with its bell gable and bell still standing, and the broken walls of the nave and cloister
 
-Along the long roads lie ten small towns (Pine Hollow, Copper Creek, Maple Ridge, Dry Wells, Bluebell, Gull Harbor, Eastfield, Fernhill, Sagebrush and Juniper Junction, a rail stop with its depot) and eighteen homesteads where you can pay to stay the night, or you can camp anywhere far from home.
+Along the long roads lie eleven small towns (Pine Hollow, Copper Creek, Maple Ridge, Dry Wells, Bluebell, Gull Harbor, Eastfield, Fernhill, Sagebrush, Westport and Juniper Junction, a rail stop with its depot) and twenty homesteads and a ranch where you can pay to stay the night, or you can camp anywhere far from home.
 Six caves under the hills can be explored on horseback, with chambers, side branches, lanterns and gem veins.
 Signposts mark the road forks and road signs line the town streets.
 The map screen starts fogged and fills in as you explore.
@@ -807,7 +811,7 @@ Use those only for testing a branch.
 - **Small towns** along the long roads: Pine Hollow, Copper Creek, Maple Ridge, Dry Wells, Bluebell, Gull Harbor (a fishing village with a harbor),
   Eastfield (a market town on the east road),
   Fernhill (on the north road),
-  Juniper Junction (a rail stop with a depot on the south road) and Sagebrush (on the mesa road),
+  Juniper Junction (a rail stop with a depot on the south road), Sagebrush (on the mesa road) and Westport (a fishing town with a harbor on the west coast road),
   each a ring of homes and one or two shops (a general store, and a bakery, diner, tack shop or café) round a middle of its own: a cobbled square with a fountain and a paved street in (Pine Hollow),
   a village green under a big old shade tree (Copper Creek),
   a windmill watering stop with troughs and hitch rails (Maple Ridge),
