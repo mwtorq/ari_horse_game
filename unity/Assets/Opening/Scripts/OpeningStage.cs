@@ -76,6 +76,28 @@ namespace Opening
             lamp.range = 6.5f;
             lamp.shadows = LightShadows.None;
 
+            // The lamp's light thrown up through the shade's open top: a soft warm wash on the ceiling and upper
+            // walls, so the room reads as lit by the lamp rather than as one pool in the dark (B1150).
+            var upGo = new GameObject("Lamp uplight");
+            upGo.transform.SetParent(root.transform, false);
+            upGo.transform.position = set.W(set.lamp) + Vector3.up * 0.55f;
+            var up = upGo.AddComponent<Light>();
+            up.type = LightType.Point;
+            up.color = new Color(1f, 0.78f, 0.56f);
+            up.intensity = 0.45f;
+            up.range = 4.2f;
+            up.shadows = LightShadows.None;
+            // Light bounced off the warm walls and floor into the rest of the room (a cheap stand-in for bounce).
+            var bounceGo = new GameObject("Room bounce");
+            bounceGo.transform.SetParent(root.transform, false);
+            bounceGo.transform.position = Vector3.Lerp(set.W(set.lamp), set.W(set.window), 0.45f) + Vector3.up * 1.4f;
+            var bounce = bounceGo.AddComponent<Light>();
+            bounce.type = LightType.Point;
+            bounce.color = new Color(0.95f, 0.82f, 0.68f);
+            bounce.intensity = 0.22f;
+            bounce.range = 7.5f;
+            bounce.shadows = LightShadows.None;
+
             var glowGo = new GameObject("Phone glow");
             glowGo.transform.SetParent(root.transform, false);
             glow = glowGo.AddComponent<Light>();

@@ -341,6 +341,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   The old sea bed becomes land, to hold the twelve approved landmarks ("new landmarks are good").
 - **Dec 24, 11:47 AM (B1082):** "teleport to city horse market should take you to the front of the market": map travel to the City Horse Market lands outside its front gate, facing in.
 - 2026-12-24: A hidden unlock opens every place on the world map: tap the map's title row seven times quickly; it also clears the fog, and the sea city stays secret (user: "need a secret code/button sequence/something to unlock all world map landmarks").
+- 2026-12-24: The secret world map unlock is a toggle: seven quick taps on the title show every place, seven more show only the places really found, and real finds are kept the whole time (user: "still keep track of discovered landmarks. if you click 7 times again, revert to only discovered landmarks"),
+  and it replaces the 2026-12-24 line "A hidden unlock opens every place on the world map".
 
 ## 6. Ranch, barn and house
 

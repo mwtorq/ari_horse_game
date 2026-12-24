@@ -241,6 +241,15 @@ namespace Ranch.EditorTools
             }
         }
 
+        // Length in seconds of the horse's RunStop clip (B1000), 2 s when it can't be found.
+        static float HaltClipLength(Animator a)
+        {
+            if (a.runtimeAnimatorController != null)
+                foreach (var c in a.runtimeAnimatorController.animationClips)
+                    if (c != null && (c.name == "RunStop" || c.name.EndsWith("|RunStop"))) return c.length;
+            return 2f;
+        }
+
         static void Render(Camera cam, string outPath, int width, int height)
         {
             if (!global::Ranch.EditorTools.ShotFilter.Want(outPath)) return;   // only the stills this build asks for (B610)
@@ -645,6 +654,36 @@ namespace Ranch.EditorTools
                             Render(cam, Path.Combine(dir, "ranch-rider-half-seat.png"), 1280, 720);
                         }
                         catch (Exception e) { Debug.LogWarning("[Ranch] half seat still failed: " + e.Message); }
+                    }
+                    // The hard halt from a gallop (B1000): the horse's RunStop clip with the hind legs planted, the
+                    // rider sat deep. Shot from the side, then the horse goes back to standing.
+                    var horseAnim = horse.GetComponentInChildren<Animator>();
+                    if (rr != null && !mountShot && horseAnim != null && horseAnim.HasState(0, Animator.StringToHash("RunStop")))
+                    {
+                        Vector3 keepSeat = horse.seat.localPosition;
+                        try
+                        {
+                            foreach (var (at, label) in new[] { (0.36f, "plant"), (0.5f, "sit"), (0.72f, "square") })
+                            {
+                                if (ra != null) { ra.Rebind(); ra.SetBool("Riding", true); ra.Update(0f); ra.Update(0.4f); ra.Update(0.4f); }
+                                // Held in the halt (the clip leaves for the gaits when Halting is off), started at its
+                                // first frame and run forward: a zero-length update after Play left the last gait pose.
+                                horseAnim.Rebind();
+                                horseAnim.SetBool("Halting", true);
+                                horseAnim.Play("RunStop", 0, 0f);
+                                horseAnim.Update(0f);
+                                horseAnim.Update(at * HaltClipLength(horseAnim));
+                                horse.seat.localPosition = keepSeat;
+                                rr.PoseHardHaltForStill();
+                                cam.transform.position = t.position + t.right * 5.2f + Vector3.up * 1.6f + t.forward * 0.6f;
+                                cam.transform.LookAt(t.position + Vector3.up * 1.3f);
+                                Render(cam, Path.Combine(dir, $"ranch-rider-hard-halt-{label}.png"), 1280, 720);
+                            }
+                        }
+                        catch (Exception e) { Debug.LogWarning("[Ranch] hard halt still failed: " + e.Message); }
+                        horse.seat.localPosition = keepSeat;
+                        horseAnim.Rebind();
+                        horseAnim.Update(0f);
                     }
                     // Getting on (B783), seen from the left: stepping up into the iron, then swinging over.
                     if (rr != null && !mountShot)
