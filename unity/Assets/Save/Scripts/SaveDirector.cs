@@ -198,8 +198,22 @@ namespace Saves
             if (Profiles.GetInt(SpotKey, 0) != 1) return;
             var p = new Vector3(Profiles.GetFloat(SpotX, 0f), Profiles.GetFloat(SpotY, 0f), Profiles.GetFloat(SpotZ, 0f));
             if (float.IsNaN(p.x) || float.IsNaN(p.y) || float.IsNaN(p.z)) return;
-            // Only stand there if there is still ground under it (the world can change between versions).
-            if (!Physics.Raycast(p + Vector3.up * 3f, Vector3.down, out RaycastHit hit, 12f, ~0, QueryTriggerInteraction.Ignore)) return;
+            // Only stand there if there is still ground under it (the world can change between versions). The
+            // floor is the surface nearest the saved feet, not the first one met from above: indoors the first one
+            // is the floor of the storey over you, and coming back upstairs in the house put you in the attic
+            // (user, Dec 23: "stuck in the attic of the house", after closing the app and choosing Continue).
+            var hits = Physics.RaycastAll(p + Vector3.up * 3f, Vector3.down, 12f, ~0, QueryTriggerInteraction.Ignore);
+            RaycastHit hit = default;
+            float bestGap = float.MaxValue;
+            foreach (var h in hits)
+            {
+                if (h.collider == null || h.collider is CharacterController || h.normal.y < 0.5f) continue;
+                // A floor at or just above the feet (a step) or below them; never one well over the head.
+                if (h.point.y > p.y + 0.6f) continue;
+                float gap = Mathf.Abs(h.point.y - p.y);
+                if (gap < bestGap) { bestGap = gap; hit = h; }
+            }
+            if (bestGap == float.MaxValue) return;
             float yaw = Profiles.GetFloat(SpotYaw, 0f), pitch = Profiles.GetFloat(SpotPitch, 4f);
 
             var body = Player.GetComponent<CharacterController>();
@@ -208,6 +222,10 @@ namespace Saves
             if (body != null) body.enabled = true;
             var view = Player.view != null ? Player.view : (Camera.main != null ? Camera.main.transform : null);
             if (view != null) view.rotation = Quaternion.Euler(pitch, yaw, 0f);
+            // Back inside the house: the "Out to porch" button shows for a minute, as on waking, so a spot that
+            // is somehow shut in (an old save) always has a way out.
+            var bed = FindFirstObjectByType<RanchBed>();
+            if (bed != null) bed.OfferPorchNear(Player.transform.position);
         }
     }
 }

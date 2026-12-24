@@ -93,6 +93,15 @@ namespace Ranch
         /// <summary>True over the porch button, so a tap there does not also turn the view.</summary>
         public bool Over(Vector2 gui) => !sleeping && Time.time < porchUntil && PorchRect().Contains(gui);
 
+        /// <summary>Shows "Out to porch" for a minute if the spot is in or by the house (used when a saved game
+        /// is continued indoors).</summary>
+        public void OfferPorchNear(Vector3 at)
+        {
+            if (porchSpot == Vector3.zero) return;
+            Vector3 d = at - porchSpot; d.y = 0f;
+            if (d.magnitude < 14f) porchUntil = Time.time + 60f;
+        }
+
         void Say(string text, float seconds = 3.5f)
         {
             note = text;

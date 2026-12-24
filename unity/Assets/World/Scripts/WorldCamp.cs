@@ -74,7 +74,7 @@ namespace World
         void OnGUI()
         {
             var clock = Ranch.RanchClock.Instance;
-            bool button = away && clock != null && Evening(clock) && !asking && !sleeping && !WorldMap.IsOpen;
+            bool button = away && clock != null && Evening(clock) && !asking && !sleeping && !WorldPanels.AnyOpen;
             if (!button && !asking && fade <= 0.001f && Time.time >= noteUntil) return;
             if (buttonStyle == null)
             {
@@ -94,7 +94,7 @@ namespace World
                 if (Ranch.RanchHud.Button(r, "Camp here: " + price + " coins", buttonStyle)) TryCamp();
                 GUI.color = Color.white;
             }
-            if (asking && !sleeping)
+            if (asking && !sleeping && !WorldPanels.AnyOpen)
             {
                 float w = Mathf.Min(Screen.width * 0.86f, h * 9.5f);
                 var box = new Rect((Screen.width - w) / 2f, Screen.height * 0.3f, w, h * 3.6f);

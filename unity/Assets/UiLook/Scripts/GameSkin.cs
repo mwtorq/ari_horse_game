@@ -12,6 +12,9 @@ namespace HorseChapter.UiLook
     public sealed class GameSkin : MonoBehaviour
     {
         static int applied = -1;
+        static Texture2D builtinNormal, builtinHover, builtinActive;
+        static Color builtinText = new Color(0.9f, 0.9f, 0.9f, 1f);
+        static bool builtinKnown;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
@@ -37,6 +40,12 @@ namespace HorseChapter.UiLook
             var normal = Resources.Load<Texture2D>($"UiLook/btn_leather_{size}_normal");
             var pressed = Resources.Load<Texture2D>($"UiLook/btn_leather_{size}_pressed");
             if (normal == null || pressed == null) return;      // keep Unity's look if the files are missing
+            if (!builtinKnown)
+            {
+                builtinKnown = true;
+                builtinNormal = b.normal.background; builtinHover = b.hover.background; builtinActive = b.active.background;
+                builtinText = b.normal.textColor;
+            }
             applied = size;
             int border = Mathf.RoundToInt(size * 0.375f);
             var cream = new Color32(252, 244, 228, 255);
@@ -53,6 +62,49 @@ namespace HorseChapter.UiLook
                 st.background = pressed;
                 st.textColor = cream;
             }
+        }
+
+        /// <summary>
+        /// Puts the leather look on a button style that was copied from GUI.skin.button before the skin was dressed
+        /// (or after a screen-size change): its Unity-gray backgrounds become the leather ones, and Unity's default
+        /// text color becomes cream. Styles with no background (picture buttons on GUIStyle.none) and styles with a
+        /// texture of their own are left alone. RanchHud.Button calls this for every button, so all buttons match
+        /// (user, Dec 23 2026: "not all buttons are using the font or the button style").
+        /// </summary>
+        public static void Dress(GUIStyle s)
+        {
+            Apply();
+            var b = GUI.skin.button;
+            if (s == null || s == b || b.normal.background == null) return;
+            var bg = s.normal.background;
+            if (bg == null || bg == b.normal.background) { Font(s); return; }
+            if (!IsBuiltinOrOld(bg)) { Font(s); return; }
+            CopyState(s.normal, b.normal); CopyState(s.hover, b.hover); CopyState(s.focused, b.focused);
+            CopyState(s.onNormal, b.onNormal); CopyState(s.onHover, b.onHover); CopyState(s.onFocused, b.onFocused);
+            CopyState(s.active, b.active); CopyState(s.onActive, b.onActive);
+            s.border = new RectOffset(b.border.left, b.border.right, b.border.top, b.border.bottom);
+            s.padding = new RectOffset(b.padding.left, b.padding.right, b.padding.top, b.padding.bottom);
+            s.overflow = new RectOffset(0, 0, 0, 0);
+            Font(s);
+        }
+
+        // Unity's own gray, or a leather texture of another size (from before a screen-size change).
+        static bool IsBuiltinOrOld(Texture2D bg) =>
+            bg == builtinNormal || bg == builtinHover || bg == builtinActive || bg.name.StartsWith("btn_leather");
+
+        static void CopyState(GUIStyleState to, GUIStyleState from)
+        {
+            to.background = from.background;
+            if (Close(to.textColor, builtinText) || to.textColor == Color.black || to.textColor == Color.white) to.textColor = from.textColor;
+        }
+
+        static bool Close(Color a, Color c) => Mathf.Abs(a.r - c.r) + Mathf.Abs(a.g - c.g) + Mathf.Abs(a.b - c.b) < 0.06f;
+
+        // Every style draws in the game font unless it already names it.
+        static void Font(GUIStyle s)
+        {
+            var f = HorseChapter.Fonts.GameFont.Regular;
+            if (s.font != null && s.font != f) s.font = f;
         }
     }
 }

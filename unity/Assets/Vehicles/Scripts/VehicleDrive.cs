@@ -128,7 +128,9 @@ namespace Vehicles
         public bool RestoreParked()
         {
             if (string.IsNullOrEmpty(saveKey) || RanchStore.GetInt(saveKey + "_set", 0) == 0) return false;
-            var p = new Vector3(RanchStore.GetFloat(saveKey + "_x", 0f), 0f, RanchStore.GetFloat(saveKey + "_z", 0f));
+            // The height is kept too: the ground here may not be loaded yet when the game starts (far land
+            // streams in), and a vehicle stood at height 0 ended up under the ground ("the car is gone").
+            var p = new Vector3(RanchStore.GetFloat(saveKey + "_x", 0f), RanchStore.GetFloat(saveKey + "_y", 0f), RanchStore.GetFloat(saveKey + "_z", 0f));
             float yaw = RanchStore.GetFloat(saveKey + "_yaw", 0f);
             Settle(p, yaw);
             return true;
@@ -140,6 +142,7 @@ namespace Vehicles
             RanchStore.SetInt(saveKey + "_set", 1);
             RanchStore.SetFloat(saveKey + "_x", transform.position.x);
             RanchStore.SetFloat(saveKey + "_z", transform.position.z);
+            RanchStore.SetFloat(saveKey + "_y", transform.position.y);
             RanchStore.SetFloat(saveKey + "_yaw", transform.eulerAngles.y);
         }
 
@@ -212,7 +215,18 @@ namespace Vehicles
         /// at the ranch if it was left away (user, Dec 23: a car left somewhere overnight is "returned to the ranch").</summary>
         public System.Action GoHome;
         int dayWas = -1;
-        float dayCheckAt;
+        float dayCheckAt, groundCheckAt;
+
+        static float TerrainUnder(Vector3 p)
+        {
+            foreach (var t in Terrain.activeTerrains)
+            {
+                if (t == null || t.terrainData == null) continue;
+                var o = t.transform.position; var sz = t.terrainData.size;
+                if (p.x >= o.x && p.x <= o.x + sz.x && p.z >= o.z && p.z <= o.z + sz.z) return t.SampleHeight(p) + o.y;
+            }
+            return float.NegativeInfinity;
+        }
 
         void Update()
         {
@@ -232,6 +246,19 @@ namespace Vehicles
                             catch (System.Exception e) { Debug.LogWarning("[Vehicles] going home failed: " + e.Message); }
                         }
                     }
+                }
+            }
+            if (!Driving && Time.unscaledTime > groundCheckAt)
+            {
+                // Parked, never under the ground: once the land under it has loaded, a vehicle below it (an old
+                // save, or one stood before the land streamed in) is stood back on it.
+                groundCheckAt = Time.unscaledTime + 2f;
+                float g = TerrainUnder(transform.position);
+                if (!float.IsNegativeInfinity(g) && transform.position.y < g - 0.4f)
+                {
+                    Debug.Log($"[Vehicles] {displayName} was under the ground at {transform.position}; stood back on it");
+                    Settle(new Vector3(transform.position.x, g, transform.position.z), transform.eulerAngles.y);
+                    SaveParked();
                 }
             }
             if (!Driving) return;
