@@ -84,7 +84,7 @@ CAST = {
                 clothes=[('toigo_basic_tucked_t-shirt', [0.55, 0.3, 0.2]), ('cortu_cargo_pants', [0.3, 0.3, 0.24]),
                          ('toigo_ankle_boots_male', [0.24, 0.15, 0.09])]),
     'Addie': dict(role='stablehand', place='ranch', sex='f', age=0.38, weight=0.42, muscle=0.5, height=0.55,
-                  race=(0, 1, 0), skin='toigo_light_skin_female_ginger', hair=('culturalibre_hair_05', [0.45, 0.2, 0.1]), shared=True,
+                  race=(0, 1, 0), skin='toigo_light_skin_female_ginger', hair=('ponytail01', [0.45, 0.2, 0.1]), shared=True,
                   clothes=[('joepal_crude_t-shirt_female', [0.45, 0.16, 0.18]), ('female_casualsuit01:bottom', None, 'RiderF_Pants_Jeans_col.jpg'),
                            ('toigo_ankle_boots_female', [0.3, 0.19, 0.11])]),
     'Caroline': dict(role='stablehand', place='ranch', sex='f', age=0.44, weight=0.44, muscle=0.5, height=0.54,

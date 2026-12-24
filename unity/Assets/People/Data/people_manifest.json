@@ -4083,7 +4083,7 @@
     "smoothness": 0.2
    },
    "M_Addie_Hair": {
-    "base": "Cast_Hair_culturalibre_hair_05_col.png",
+    "base": "Cast_Hair_ponytail01_col.png",
     "alphaClip": 0.4,
     "doubleSided": true,
     "smoothness": 0.35,
