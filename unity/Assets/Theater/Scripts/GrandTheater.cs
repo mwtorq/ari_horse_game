@@ -84,7 +84,7 @@ namespace Theater
         RanchPlayer player;
         TheaterStage stage;
         float findAt, scanAt;
-        bool nearManager, inside, hallShown = true;
+        bool nearManager, inside, hallShown = true, hallLit = true;
         public static GrandTheater Instance { get; private set; }
         public static bool IsOpen => Instance != null && (Instance.signUp || Instance.pageOpen || Instance.running || Instance.results);
 
@@ -119,7 +119,7 @@ namespace Theater
                 inside = stage.Inside(p);
                 Vector3 d = stage.boxCenter - p;
                 d.y = 0f;
-                ShowHall(d.sqrMagnitude < 220f * 220f);
+                ShowHall(d.sqrMagnitude < 220f * 220f, inside);
                 nearManager = inside && stage.manager != null && (stage.manager.position - p).sqrMagnitude < 5.5f * 5.5f;
                 if (!nearManager && signUp) signUp = false;
                 if (!inside && !running && vanHorses.Count > 0) SendVanHome();
@@ -131,12 +131,21 @@ namespace Theater
 
         Vector3 Body => player.Mount != null ? player.Mount.transform.position : player.transform.position;
 
-        void ShowHall(bool on)
+        // The hall is drawn when you are near (so it is there the moment you step through the doors), but its
+        // lamps burn only while you are in it: it lies under the street, and its strong lights would otherwise
+        // reach up through the ground and take the two light places of the buildings above.
+        void ShowHall(bool on, bool lit)
         {
-            if (on == hallShown) return;
-            hallShown = on;
-            foreach (var r in stage.renderers) if (r != null) r.enabled = on;
-            foreach (var l in stage.lights) if (l != null) l.enabled = on;
+            if (on != hallShown)
+            {
+                hallShown = on;
+                foreach (var r in stage.renderers) if (r != null) r.enabled = on;
+            }
+            if (lit != hallLit)
+            {
+                hallLit = lit;
+                foreach (var l in stage.lights) if (l != null) l.enabled = lit;
+            }
         }
 
         // The house fills from an hour before curtain, and empties after the show.
@@ -541,6 +550,7 @@ namespace Theater
             foreach (var h in actHorses)
             {
                 if (h == null || h == player.Mount) continue;
+                h.StayWith(null);                                           // the act's "follow me" ends for every horse
                 if (vanHorses.Contains(h) && k < stage.stalls.Length && stage.stalls[k] != null)
                 {
                     h.PlaceAt(stage.stalls[k].position + Vector3.up * 0.1f, stage.stalls[k].eulerAngles.y);

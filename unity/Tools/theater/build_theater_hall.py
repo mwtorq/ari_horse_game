@@ -259,8 +259,20 @@ def curtains():
     m.box("th_backdrop", (7.3, 16.9, 6.0), (9.4, 0.06, 12.0))
     m.box("th_backdrop", (0, 16.9, 8.1), (5.2, 0.06, 7.8))
     m.box("th_iron", (0, 16.85, 12.05), (24.4, 0.12, 0.12))             # its batten
-    o = m.finish()
-    _ns["set_uv_rect"](o, "th_backdrop", 0.0, 0.0, 1.0, 1.0, 0, 2)
+    o = m.finish(recalc=False)        # the drapes are open sheets with their own winding: a normals recount turns both skins one way
+    # The painting spans the three pieces as one picture. (Not build_town_art's set_uv_rect: that turns every
+    # face on the +y side of the model to face +y, which hid the cloth from the house.)
+    me = o.data
+    idx = [i for i, mt in enumerate(me.materials) if mt.name == "th_backdrop"]
+    sel = [p for p in me.polygons if p.material_index in idx and abs(p.normal.y) > 0.9]
+    xs = [me.vertices[vi].co.x for p in sel for vi in p.vertices]
+    zs = [me.vertices[vi].co.z for p in sel for vi in p.vertices]
+    x0, x1, z0, z1 = min(xs), max(xs), min(zs), max(zs)
+    uvl = me.uv_layers.active.data
+    for p in sel:
+        for li in p.loop_indices:
+            c = me.vertices[me.loops[li].vertex_index].co
+            uvl[li].uv = ((c.x - x0) / (x1 - x0), (c.z - z0) / (z1 - z0))
     return o
 
 
