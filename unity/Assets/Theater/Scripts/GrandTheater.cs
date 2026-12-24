@@ -1217,7 +1217,9 @@ namespace Theater
             float u = Unit, pad = u * 0.4f;
             int notes = rehearsal || noteLine.Length == 0 ? 0 : noteLine.Split('\n').Length;
             float noteRows = notes * 1.3f + (notes > 0 ? (fanLetter ? 0.9f : 0f) + 0.2f : 0f);
-            Rect p = PanelRect((!rehearsal && encoreLine.Length > 0 ? 11f : 9.2f) + noteRows);
+            float rows = (!rehearsal && encoreLine.Length > 0 ? 11f : 9.2f) + noteRows;
+            Rect p = PanelRect(rows);
+            if (p.height < rows * u) { u = p.height / rows; pad = u * 0.4f; }   // a short landscape screen: the rows close up to fit the panel
             Box(p, new Color(0.08f, 0.07f, 0.06f, 0.93f));
             string starLine = new string('*', lastStars) + new string('-', 5 - lastStars);
             if (rehearsal)
