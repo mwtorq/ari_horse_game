@@ -5990,7 +5990,12 @@ def city_hall_in(m):
     for sx in (-1, 1):
         chair(m, (RX + x1) / 2 + sx * 0.8, y1 - 4.0, F, mat="g_leather")
     sofa(m, x1 - 1.0, 4.5, F, rot=math.pi / 2)
-    rug(m, (RX + x1) / 2, y1 - 3.4, F, 3.8, 3.4, "t_blue", "g_gold")
+    m.box("t_wood", ((RX + x1) / 2 + 0.04, (1.1 + y1) / 2, F + 0.04), (x1 - RX - 0.17, y1 - 1.14, 0.02))   # B1038 oak boards
+    rug(m, (RX + x1) / 2, y1 - 3.6, F + 0.03, 5.2, 4.2, "t_blue", "g_gold")
+    table(m, x1 - 2.5, 4.5, F + 0.05, w=1.2, d=0.7, h=0.45, top="t_wood", legs="t_wood")   # a sitting corner by the sofa
+    for dy in (-0.9, 0.9):
+        chair(m, x1 - 3.7, 4.5 + dy, F + 0.05, rot=-math.pi / 2, mat="g_leather")
+    rug(m, x1 - 2.4, 4.5, F + 0.03, 3.4, 3.0, "g_leather", "t_wood_old")
     m.cyl("t_iron", (RX + 1.0, y1 - 1.0, F), 0.04, 2.6, sides=6)
     m.box("t_blue", (RX + 1.4, y1 - 1.0, F + 2.2), (0.8, 0.02, 0.5))
     for k in range(4):
@@ -6009,6 +6014,7 @@ def city_hall_in(m):
         for dy in (-1.8, 1.8):
             m.box("t_trim", (-(x1 - 0.06), y + dy, F + 3.3), (0.05, 0.06, 2.66))
     coffered(m, -(x1 - 0.1), -(RX + 0.2), y0 + 0.1, y1 - 0.1, F + HH, 3, 6, rosette=None)   # council ceiling
+    runner(m, cxm, (y0 + 0.6 + y1 - 3.2) / 2, F, 11.0, y1 - 3.2 - y0 - 0.6, field="g_leather", motif=False)   # chamber carpet
     m.box("t_wood_old", (cxm, y1 - 1.6, F + 0.12), (8.0, 3.0, 0.24))            # the dais
     m.box("t_trim", (cxm, y1 - 3.1, F + 0.12), (8.0, 0.06, 0.24))
     for k, mt in enumerate(("t_red", "t_blue")):
@@ -6025,7 +6031,7 @@ def city_hall_in(m):
         m.cyl("lamp_glass", (sx_ + d_ * 0.25, sy_, F + 2.85), 0.09, 0.22, sides=10, r1=0.06)
     # mayor's office: a bookcase wall, a lamp on the desk and a portrait
     for k in range(3):
-        shelves(m, x1 - 0.3, y1 - 1.8 - k * 2.6, F, w=2.4, h=2.6, axis='y', seed=480 + k, n=5, plain=True)
+        shelves(m, x1 - 0.3, y1 - 1.8 - k * 2.6, F, w=2.6, h=2.6, axis='y', seed=480 + k, n=5, plain=True)
     bankers_lamp(m, (RX + x1) / 2 - 0.8, y1 - 2.6, F + 0.78)
     painting(m, (RX + x1) / 2, y1 - 0.04, F + 3.0, 1.2, 1.5, axis='x', sgn=-1, seed=2)
     wainscot(m, 'x', y1 - 0.04, RX + 0.125, x1 - 0.04, F, h=1.2, sgn=-1)
