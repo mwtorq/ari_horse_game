@@ -5935,7 +5935,7 @@ def city_hall_in(m):
         benches(m, sx * 4.6 - 1.1, -1.0, F, 1)
         m.cyl("t_iron", (sx * 2.4, y0 + 1.6, F), 0.05, 2.2, sides=6)
         m.box(("t_red", "t_blue")[sx > 0], (sx * 2.4 + 0.4, y0 + 1.6, F + 1.8), (0.8, 0.02, 0.6))
-    runner(m, 0, -8.95, F, 2.6, 5.0)
+    runner(m, 0, -8.95, F, 2.6, 5.0, field="g_leather")                   # oxblood, like the bank
     # B1034: a coffered ceiling over the lobby, panelled dados, pilasters and a crown moulding, and notices
     coffered(m, -RX + 0.15, RX - 0.15, y0, y1, F + HH, 4, 7)
     for sx in (-1, 1):
