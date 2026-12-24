@@ -5448,6 +5448,16 @@ def lm_stadium_in(m):
         m.beam("t_iron", (x + 0.12, -61.0, 0.95), (x + 0.6, -61.0, 0.95), 0.04)
     for sx in (-1, 1):
         m.box("t_wall_gray", (sx * 2.75, -49.5, 1.5), (0.1, 25.0, 3.0))
+        # realism pass (bare tunnel walls): a team-colored dado with a white line, a steel handrail on brackets,
+        # a cable tray under the roof
+        m.box(("t_blue", "t_red")[sx > 0], (sx * 2.695, -49.5, 0.5), (0.01, 25.0, 1.0))
+        m.box("t_white", (sx * 2.69, -49.5, 1.02), (0.012, 25.0, 0.06))
+        m.box("t_iron", (sx * 2.58, -49.5, 1.0), (0.05, 24.6, 0.05))
+        for k in range(9):
+            m.box("t_iron", (sx * 2.64, -61.5 + k * 3.0, 0.97), (0.08, 0.04, 0.04))
+        m.box("t_iron", (sx * 2.1, -49.5, 2.68), (0.4, 25.0, 0.06))
+        for k in range(9):
+            m.box("t_iron", (sx * 2.1, -61.5 + k * 3.0, 2.76), (0.03, 0.03, 0.12))
     for a in range(0, 360, 30):
         x, y = 62.5 * math.cos(math.radians(a)), 62.5 * math.sin(math.radians(a))
         m.beam("t_iron", (x, y, 3.0), (x * 0.76, y * 0.76, 22.3), 0.5)
