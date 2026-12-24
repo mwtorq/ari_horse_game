@@ -288,14 +288,14 @@ namespace World
             return 0f;
         }
 
-        /// <summary>A clear, dry, fairly level spot near (x, z), searched in rings out to 70 m. Public for the editor
+        /// <summary>A clear, dry, fairly level spot near (x, z), searched in rings out to 112 m. Public for the editor
         /// check that tries every place on the map (WorldBuilder.TravelCheck).</summary>
         public static bool FindArrival(float x, float z, out Vector3 spot)
         {
             bool any = false;
             float bestScore = float.MaxValue;
             spot = Vector3.zero;
-            for (int ring = 0; ring <= 10; ring++)
+            for (int ring = 0; ring <= 16; ring++)                          // out to 112 m: a river place sits on the water (B1100)
             {
                 int steps = ring == 0 ? 1 : 10;
                 for (int k = 0; k < steps; k++)
