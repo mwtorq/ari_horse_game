@@ -282,6 +282,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23 (B704):** the rule is all buttons and all text: no button or text may skip the leather style or Signika; a CI check enforces it.
 - **Dec 23 (B705):** the words on a button always fit on it: they wrap and shrink (to half size at most), and a label that still cannot fit gets shorter words ("Pack feed and water" became "Pack supplies"). The build fails when a menu or riding button label does not fit at iPhone, iPad or Android size.
 - **Dec 23 (B706):** layout code reads the screen from `GameScreen`, never from Unity's `Screen`, so the check stills show the HUD at real device sizes.
+- **Dec 24 (B708):** on a phone held upright, HUD buttons keep a least real size (about a quarter inch tall, from the screen's dots per inch) so they can be tapped and read; tablets and sideways phones keep their sizes.
 
 ## 9. Horse care and needs
 
@@ -460,6 +461,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 19:** the user's iPad is a 9th-gen iPad (A13, 3 GB); size memory for it.
 - **Dec 20, 3:40 PM (B328):** "ipad crashes MUST be fixed."
 - **Dec 23 (B540):** draw what is visible, and don't keep what isn't visible in memory, for low-memory devices.
+- **Dec 23, 8:43 PM (B800):** memory is managed ideally everywhere, with the iPad (9th gen, 3 GB) as the first target (thread "Keep game memory low, especially on iPad").
 
 ## 20. Profiles, saves and accounts
 
