@@ -855,8 +855,8 @@ Use those only for testing a branch.
   On championship days a **freestyle** class lets you pick three or more movements yourself, marked for accuracy.
 - **Prizes:** jumping and dressage pay 50 coins + 5 gems for 1st, 30 + 1 gem for 2nd and 10 for 3rd; barrels pay 30 + 1 gem, 20 and 10; racing pays the same coins with no gems.
   Full pay for the first run of a day; best scores and times are kept per profile.
-- **Horse performances at the Grand Theater** in the city: its front doors open on a foyer, and the doors marked "To the house" at the back lead, on foot or riding, into a real theater, with a backstage stable (three box stalls, hay, tack trunks and the stage manager's desk),
-  a sand-footed stage behind a gilt proscenium (fluted pilasters, an arched crown and velvet panels in gilt frames) with red velvet drapes, a painted pasture backcloth, footlights and an orchestra pit, about 700 seats on a raked floor, a balcony, four private boxes and a domed ceiling with a chandelier.
+- **Horse performances at the Grand Theater** in the city: its front doors open on a foyer, and the doors marked "To the house" at the back lead, on foot or riding, into a real theater, with a timber-framed backstage stable (three box stalls, hay, tack trunks, rolled drops stored high on the walls and the stage manager's desk),
+  a sand-footed stage behind a gilt proscenium (fluted pilasters, an arched crown and velvet panels in gilt frames) with red velvet drapes, a painted pasture backcloth, footlights and an orchestra pit, about 700 seats on a raked floor filled with a smoothly shaded audience, a balcony, four private boxes and a domed ceiling with a chandelier.
   The stage door takes you back out to the street.
   There is a matinee at 2 PM and an evening show at 7:30 PM every game day; Marlowe, the stage manager, signs you up from an hour before curtain.
   Pick an act: **dressage to music** (ridden: walk, trot, passage, collected canter, a canter pirouette, piaffe, trot on, halt and salute),
@@ -970,7 +970,7 @@ Use those only for testing a branch.
   The Crown Hotel (20 coins) and the City Horse Market's bunkhouse (10 coins) also put you up for the night.
 - **City Horse Market grounds**: four city blocks behind a fence and a timber gate with the market's name, where the country road ends.
   Inside: the market office (where you buy),
-  a brick sale hall lit by hanging lamps, with a sawdust auction ring, tiered stands split by an aisle from the doors, the auctioneer's box and the sale board, two stable barns with 48 stalls behind hinged doors on posts, four paddocks with hay feeders and troughs, a fenced try-out arena with jumps and a covered viewing stand, a round pen, the farrier and vet shed, an open hay barn stacked with bales, covered wash racks, a bunkhouse with bunk beds where a night costs 10 coins, and parked trucks and horse trailers.
+  a brick sale hall lit by hanging lamps and a row of high windows down each side, with a sawdust auction ring, tiered stands split by an aisle from the doors, the auctioneer's box and the sale board, two stable barns with 48 stalls behind hinged doors on posts, four paddocks with hay feeders and troughs, a fenced try-out arena with jumps and a covered viewing stand, a round pen, the farrier and vet shed, an open hay barn stacked with bales, covered wash racks, a bunkhouse with bunk beds where a night costs 10 coins, and parked trucks and horse trailers.
   Its sixteen horses for sale stand around the grounds, each with a card when you walk up.
   Traveling there from the map brings you to the front gate, facing in.
 - **Far trees** are drawn as tree cards, so no gray slabs stand on the horizon.
@@ -981,7 +981,7 @@ Use those only for testing a branch.
 - **Hills and caves**: rolling hills across the open country, and each cave mouth sits in a rock face at the front of its own hill that a horse can climb from the sides.
   The tundra's slopes are gentler, and horse and rider keep their feet on the ground going downhill.
 - **Camping**: far from the ranch you can pitch a tent and a campfire wherever you are for 100 coins and sleep there till morning (button from 8 PM, in the action column above the riding buttons, where "Stay the night" also shows at a homestead).
-  Every campfire, yours, a traveler's or one at a camp out in the world, is a ring of rounded fieldstones round charred logs with glowing coals and low flames, and the fire you pitch throws a warm, flickering light.
+  Every campfire, yours, a traveler's or one at a camp out in the world, is a ring of rounded fieldstones round charred logs with glowing coals and a few small, soft flames, yellow at the root and orange at the tips, that waver like a real fire, and the fire you pitch throws a warm, flickering light.
   There is no camping in the city: there, the same spot in the column tells you to find a hotel instead.
   At midnight, if you are far from home, the game asks whether to camp or go home to bed for free.
 - **World map screen** (Map button): the land stays fogged until you explore it, but every landmark is marked from the start without a name, so you can see there is something to find.

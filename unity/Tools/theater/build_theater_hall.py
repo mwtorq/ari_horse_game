@@ -157,7 +157,7 @@ def bust(m, x, y, z, mat, hair, rnd):
     zt = z + 0.5
     # The torso is wider than it is deep (a round one reads as a post from the stage), with upper arms down to the armrests.
     for v in m.lathe(mat, [(Vector((x, y, zt)), w * 0.9), (Vector((x, y, zt + 0.32)), w), (Vector((x, y, zt + 0.5)), w * 0.92),
-                           (Vector((x, y, zt + 0.58)), w * 0.55), (Vector((x, y, zt + 0.6)), 0.0)], sides=10, tip=True):
+                           (Vector((x, y, zt + 0.58)), w * 0.55), (Vector((x, y, zt + 0.6)), 0.0)], sides=12, tip=True):
         v.co.x = x + (v.co.x - x) * 1.12
         v.co.y = y + (v.co.y - y) * 0.62
     for sx in (-1, 1):
@@ -168,7 +168,7 @@ def bust(m, x, y, z, mat, hair, rnd):
     hz = zt + 0.66
     head = [(Vector((x, y, hz)), 0.06), (Vector((x, y, hz + 0.06)), 0.088), (Vector((x, y, hz + 0.14)), 0.094),
             (Vector((x, y, hz + 0.21)), 0.07), (Vector((x, y, hz + 0.245)), 0.0)]
-    for v in m.lathe(skin, head, sides=10, tip=True):
+    for v in m.lathe(skin, head, sides=12, tip=True):
         v.co.y += (v.co.y - y) * 0.15
     long_hair = rnd.random() < 0.45
     cap = [(Vector((x, y + 0.012, hz + 0.08 - (0.12 if long_hair else 0.0))), 0.098 if long_hair else 0.096),
@@ -410,7 +410,12 @@ def seats_and_people():
     for k, (sx, y) in ((1, BOXES[0]), (2, BOXES[3])):
         for dy, r in BOX_SEATS:
             bust(crowd[k], sx * r, y + dy - 0.05, BOX_Z, brnd.choice(coats), brnd.choice(hairs), brnd)
-    return [seats.finish()] + [c.finish() for c in crowd]
+    out = [c.finish() for c in crowd]
+    # People are round: smooth shading over the lathe rings (flat facets read as carved wood from the stage).
+    for ob in out:
+        for poly in ob.data.polygons:
+            poly.use_smooth = True
+    return [seats.finish()] + out
 
 
 BAL_Y0, BAL_Z = -27.0, 5.2
@@ -958,6 +963,11 @@ def dressing(m):
     poster(m, 28.6, -16.0, 1, 2.9, "th_paper", "th_drop", "ring", rnd, xwall=True)
 
 
+def xcyl_y(m, mat, x, y0, y1, z, r, sides=10):
+    """A cylinder lying along y (a rolled drop)."""
+    m.cyl(mat, (x, y0, z), r, y1 - y0, sides=sides, rot=Matrix.Rotation(math.radians(-90), 4, 'X'))
+
+
 def backstage():
     m = Mesh("Backstage")
     # The stable behind the stage: plank floor, board walls, three box stalls on the east side, hay, tack,
@@ -980,6 +990,34 @@ def backstage():
         m.box("th_wall", (sx * 9.75, 18.25, 3.5), (12.5, 0.1, 7.0))
         m.box("th_wood", (sx * 9.75, 18.34, 0.8), (12.5, 0.08, 1.6))
     m.box("th_ceiling", (0, 25.0, 7.2), (32.8, 14.4, 0.4))
+    # The upper walls (bare whitewash read as an empty warehouse): timber framing above the posters, wall lanterns,
+    # and old drops rolled and stored high on brackets, as a working theater stable keeps them.
+    for sx in (-1, 1):
+        xi = sx * 15.95
+        m.box("th_wood", (xi, 25.0, 3.9), (0.14, 13.6, 0.16))               # a mid rail
+        m.box("th_wood", (xi, 25.0, 6.55), (0.18, 13.6, 0.22))              # the wall plate under the beams
+        for y in (18.9, 22.25, 25.6, 28.95, 31.4):
+            m.box("th_wood", (xi, y, 5.22), (0.16, 0.2, 2.5))               # posts from the rail to the plate
+        for y in (20.6, 27.3):
+            m.box("th_wood", (sx * 15.88, y, 5.2), (0.06, 0.12, 2.3), rot=(math.radians(sx * 0 + 38), 0, 0))   # braces
+        for y in (23.9, 30.2):                                             # wall lanterns between the posts
+            m.box("th_iron", (sx * 15.82, y, 4.45), (0.2, 0.05, 0.05))
+            m.cyl("th_iron", (sx * 15.68, y, 4.2), 0.09, 0.03, sides=8)
+            m.cyl("th_bulb", (sx * 15.68, y, 4.23), 0.06, 0.16, sides=8)
+            m.cyl("th_iron", (sx * 15.68, y, 4.39), 0.1, 0.08, sides=8, r1=0.03)
+    for sx in (-1, 1):
+        m.box("th_wood", (sx * 9.0, 31.78, 3.9), (13.6, 0.14, 0.16))
+        m.box("th_wood", (sx * 9.0, 31.75, 6.55), (13.6, 0.18, 0.22))
+        for x in (3.2, 6.6, 10.0, 13.4):
+            m.box("th_wood", (sx * x, 31.75, 5.22), (0.2, 0.16, 2.5))
+    # Rolled drops on iron brackets high on the west wall and over the stage door.
+    for (x0, x1, y, z) in ((-15.55, -15.55, 24.0, 5.75), (-15.55, -15.55, 26.6, 5.2)):
+        for yy in (y - 3.0, y + 3.0):
+            m.box("th_iron", (-15.8, yy, z - 0.2), (0.45, 0.05, 0.05))
+        xcyl_y(m, "th_canvas", -15.5, y - 3.4, y + 3.4, z, 0.16)
+    for x in (-3.2, 3.2):
+        m.box("th_iron", (x, 31.55, 5.85), (0.05, 0.45, 0.05))
+    m.cyl("th_canvas", (-3.6, 31.45, 6.05), 0.15, 7.2, sides=10, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
     for y in (20.5, 25.0, 29.5):
         m.box("th_wood", (0, y, 6.85), (32, 0.25, 0.35))                   # ceiling beams
         m.cyl("th_iron", (0, y, 6.2), 0.02, 0.6, sides=6)
