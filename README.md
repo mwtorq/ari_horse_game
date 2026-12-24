@@ -573,6 +573,7 @@ Use those only for testing a branch.
   Winter's extra light is set for ground that takes the sky's fill light, so snow reads bright white without washing out.
   The old snow lying in patches on the ranch's dirt paths stays white beside the trodden tan dirt.
   Light snow falls on about two winter days in three, and in fall a few leaves drift down around you.
+  On most cold mornings late in fall and early in spring, white frost lies on the grass at dawn and melts off by mid-morning.
   About one spring day in three brings rain showers that come and go through the day, with a slightly grayer sky while it rains.
   Nothing falls indoors or under a roof.
   In winter, and on early mornings late in fall, your breath and the breath of the horses near you puffs out in soft white clouds you can see against the snow.

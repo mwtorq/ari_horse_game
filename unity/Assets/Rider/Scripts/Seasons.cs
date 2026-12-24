@@ -94,6 +94,20 @@ namespace Rider
         {
             if (RanchClock.Instance == null) return;
             Sky(Now, RanchClock.Instance.Daylight);
+            Look.Frost(FrostNow(Now, RanchClock.Instance.day, RanchClock.Instance.hour));
+        }
+
+        /// <summary>Morning frost on the grass (B437): on clear cold mornings in the last third of fall (about two in
+        /// three) and the first week of spring, white at dawn and melted off by about 9:30 AM. Winter has snow instead.</summary>
+        public static float FrostNow(Season s, int day, float hour)
+        {
+            int inSeason = (day - 1) % DaysPerSeason;
+            bool cold = (s == Season.Fall && inSeason >= DaysPerSeason * 2 / 3) || (s == Season.Spring && inSeason < 7);
+            if (!cold) return 0f;
+            uint h = (uint)(day + 3301) * 2654435761u; h ^= h >> 15;
+            if ((h & 0xff) < 85) return 0f;                              // a cloudy, mild morning: no frost
+            if (hour < 4f || hour >= 9.5f) return 0f;
+            return hour < 7f ? 1f : 1f - (hour - 7f) / 2.5f;             // melts from 7 AM as the sun comes on it
         }
 
         /// <summary>Tints this frame's fog and ambient light for the season (after RanchClock has set them).
@@ -198,6 +212,9 @@ namespace Rider
                 return n == "roof_slate" || n == "roof_metal" || n == "roof_rust" || n == "roof_slate_worn" ? n : null;
             }
             static readonly List<Material> roofs = new List<Material>();
+            // Grass and flower cards with the season's color as Apply left it, for the morning frost.
+            static readonly Dictionary<Material, Color> frostBase = new Dictionary<Material, Color>();
+            static float frostShown;
             static bool IsAutumnLeaf(string n) => n.StartsWith("leaf_autumn");
             /// <summary>The world's far-tree billboards (one atlas for every kind, Tools/world/build_world_art.py).</summary>
             static bool IsImpostor(string n) => n.StartsWith("impostor");
@@ -441,15 +458,16 @@ namespace Rider
                               s == Season.Summer ? new Color(1.1f, 0.98f, 0.68f) :
                               s == Season.Fall ? (swap ? Color.white : new Color(1.08f, 0.9f, 0.66f)) :
                               s == Season.Winter ? (swap ? new Color(0.92f, 0.93f, 0.96f) : new Color(0.9f, 0.74f, 0.54f)) : Color.white;
-                    if (m.HasProperty(BaseColor)) m.SetColor(BaseColor, mats[m].color * c);
+                    if (m.HasProperty(BaseColor)) { m.SetColor(BaseColor, mats[m].color * c); frostBase[m] = mats[m].color * c; }
                 }
                 foreach (var m in flowers)
                 {
                     // Spent flowers: seed heads in fall, dry stalks in winter.
                     Color c = s == Season.Fall ? new Color(0.82f, 0.66f, 0.46f) :
                               s == Season.Winter ? new Color(0.5f, 0.42f, 0.33f) : Color.white;
-                    if (m.HasProperty(BaseColor)) m.SetColor(BaseColor, mats[m].color * c);
+                    if (m.HasProperty(BaseColor)) { m.SetColor(BaseColor, mats[m].color * c); frostBase[m] = mats[m].color * c; }
                 }
+                frostShown = 0f;
                 // Ground: URP's terrain shader ignores the layer's diffuse remap, so the grass layers take a
                 // seasonal copy of their texture in fall and winter (loaded only then): tawny in fall, snow over
                 // dry straw in winter (B436), with the grass clumps sunk to half height in the drifts.
@@ -499,6 +517,23 @@ namespace Rider
                 if (changed) td.detailPrototypes = protos;
             }
 
+            /// <summary>White hoarfrost on the grass and flower cards, 0 (none) to 1 (full), over the season's own color.
+            /// Cheap: only touches the materials when the amount moves by a step.</summary>
+            public static void Frost(float k)
+            {
+                k = Mathf.Round(Mathf.Clamp01(k) * 20f) / 20f;
+                if (Mathf.Approximately(k, frostShown)) return;
+                frostShown = k;
+                var rime = new Color(0.9f, 0.93f, 0.98f, 1f);
+                foreach (var kv in frostBase)
+                {
+                    if (kv.Key == null) continue;
+                    var c = Color.Lerp(kv.Value, rime, 0.62f * k);
+                    c.a = kv.Value.a;
+                    kv.Key.SetColor(BaseColor, c);
+                }
+            }
+
             /// <summary>Puts every material and layer back as it was loaded.</summary>
             public static void Restore()
             {
@@ -525,6 +560,8 @@ namespace Rider
                     if (kv.Key != null) SetDrift(kv.Key, false);
                 heights.Clear();
                 mats.Clear();
+                frostBase.Clear();
+                frostShown = 0f;
                 layers.Clear();
                 autumnLeaves = null;
             }

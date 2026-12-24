@@ -156,6 +156,16 @@ namespace Rider.EditorTools
                         SeasonBreath.Preview(cam, s);                    // winter breath from the horses in view
                         render(cam, Path.Combine(dir, $"season-{v.name}-{s.ToString().ToLowerInvariant()}.png"));
                     }
+                    if (s == Seasons.Season.Fall)
+                    {
+                        // a frosty late-fall morning (B437)
+                        cam.transform.position = views[0].pos;
+                        cam.transform.LookAt(views[0].look);
+                        SeasonFall.Preview(null, s);
+                        Seasons.Look.Frost(1f);
+                        render(cam, Path.Combine(dir, "season-yard-fall-frost.png"));
+                        Seasons.Look.Frost(0f);
+                    }
                 }
             }
             finally
