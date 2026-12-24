@@ -1,0 +1,453 @@
+using System.Collections.Generic;
+using Ranch;
+using UnityEngine;
+
+namespace Travelers
+{
+    /// <summary>
+    /// Talking to a traveler on the road (B790), on foot or from the saddle. Near one, "Talk to (name)" stops them;
+    /// they greet you in a speech bubble (HorseChapter.UiLook.SpeechBubble) and offer what they have:
+    ///   Buy: road goods from their saddlebags (each traveler has a few, and only so many of each);
+    ///   Sell: things you gathered, for more than a shop pays (a camp cook pays most);
+    ///   Errand: carry a letter or parcel to a named person (that person pays you on delivery, any day after), or
+    ///           bring them a few gathered things while they wait by the road (they wait until evening);
+    ///   News: a tip about the land.
+    /// Errands taken on show in the Tasks list (RanchQuests.MoreActive). A delivery is kept with your profile; a
+    /// traveler's own errand ends when they ride on.
+    /// </summary>
+    public class TravelerTalk : MonoBehaviour
+    {
+        const float Reach = 7f, KeepTalking = 13f, HandReach = 4f;
+        const string DeliveryKey = "trav_delivery";
+
+        enum Panel { Main, Buy, Sell, Errand }
+
+        public static Traveler Talking { get; private set; }
+        static TravelerTalk instance;
+
+        RanchPlayer player;
+        Traveler near;
+        Panel panel;
+        readonly HorseChapter.UiLook.SpeechBubble bubble = new HorseChapter.UiLook.SpeechBubble();
+        readonly List<Rect> drawn = new List<Rect>(), last = new List<Rect>();
+        GUIStyle button;
+        float nearAt, peopleAt;
+        // Delivery hand-in.
+        Transform recipient;
+        string recipientName = "";
+        string thanks = "";
+        Transform thanksAt;
+        float thanksUntil;
+
+        static readonly List<People.PersonInfo> people = new List<People.PersonInfo>();
+
+        void Awake()
+        {
+            instance = this;
+            RanchQuests.MoreActive -= TaskLines;
+            RanchQuests.MoreActive += TaskLines;
+            RanchPlayer.ExtraOver -= OverGui;
+            RanchPlayer.ExtraOver += OverGui;
+        }
+
+        void OnDestroy()
+        {
+            RanchQuests.MoreActive -= TaskLines;
+            RanchPlayer.ExtraOver -= OverGui;
+            if (instance == this) instance = null;
+        }
+
+        void Start() { player = FindFirstObjectByType<RanchPlayer>(); }
+
+        // ------------------------------------------------------------------ saved delivery
+        class Delivery { public string to, role, what, from; public int coins, xp; }
+
+        static Delivery Carried()
+        {
+            string s = RanchStore.GetText(DeliveryKey, "");
+            if (string.IsNullOrEmpty(s)) return null;
+            var p = s.Split('|');
+            if (p.Length < 6) return null;
+            int.TryParse(p[4], out int coins);
+            int.TryParse(p[5], out int xp);
+            return new Delivery { to = p[0], role = p[1], what = p[2], from = p[3], coins = coins, xp = xp };
+        }
+
+        /// <summary>True while you carry a traveler's letter or parcel (one at a time).</summary>
+        public static bool Carrying => Carried() != null;
+
+        static void Carry(Delivery d)
+        {
+            RanchStore.SetText(DeliveryKey, d == null ? "" : $"{d.to}|{d.role}|{d.what}|{d.from}|{d.coins}|{d.xp}");
+            RanchStore.Flush();
+        }
+
+        // ------------------------------------------------------------------ people
+        static void FindPeople()
+        {
+            people.Clear();
+            foreach (var p in FindObjectsByType<People.PersonInfo>(FindObjectsSortMode.None))
+            {
+                if (p == null || string.IsNullOrEmpty(p.displayName) || p.role == "background" || p.place == "underwater") continue;
+                people.Add(p);
+            }
+        }
+
+        /// <summary>True when a townsperson already has this name (travelers pick another).</summary>
+        public static bool NameTaken(string name)
+        {
+            if (people.Count == 0) FindPeople();
+            foreach (var p in people) if (p != null && p.displayName == name) return true;
+            return false;
+        }
+
+        static string Where(People.PersonInfo p)
+        {
+            switch (p.place)
+            {
+                case "town": return "in town";
+                case "ranch": return "at your ranch";
+                case "farm_heather": return "at Heather's Farm";
+                case "farm_arianna": return "at Arianna's Farm";
+                case "farm_liz": return "at Liz's Farm";
+                case "farm_willow": return "at Willow's Farm";
+                case "dressage": return "at the dressage arena";
+                case "jump": return "at the jump ring";
+                case "racetrack": return "at the racetrack";
+                case "barrel": return "at the barrel pen";
+                case "city": return "in the city";
+            }
+            return string.IsNullOrEmpty(p.place) ? "" : "out at " + p.place.Replace('_', ' ');
+        }
+
+        // ------------------------------------------------------------------ tasks list
+        static List<string> TaskLines()
+        {
+            var lines = new List<string>();
+            var d = Carried();
+            if (d != null) lines.Add($"Take {d.from}'s {d.what} to {d.to}{(string.IsNullOrEmpty(d.role) ? "" : ", " + d.role)}   {d.coins} coins, {d.xp} XP");
+            var roads = TravelerRoads.Instance;
+            if (roads != null)
+                foreach (var t in roads.Out)
+                {
+                    var e = t.errand;
+                    if (e == null || e.deliver || !e.accepted || e.done) continue;
+                    var it = Economy.Goods.Get(e.item);
+                    int have = Mathf.Min(RanchWallet.Count(e.item), e.need);
+                    string what = it != null ? Economy.Goods.Name(it, e.need) : e.item;
+                    lines.Add($"Bring {e.need} {what} to {t.name} on the road, by {RanchClock.HourText(e.until)}  ({have}/{e.need})   {e.coins} coins, {e.xp} XP");
+                }
+            return lines;
+        }
+
+        /// <summary>A traveler rode on: their errand (not a delivery you carry) ends with them.</summary>
+        public static void Left(Traveler t)
+        {
+            if (Talking == t) Talking = null;
+            if (instance != null && instance.near == t) instance.near = null;
+        }
+
+        // ------------------------------------------------------------------ update
+        void Update()
+        {
+            if (player == null) { player = FindFirstObjectByType<RanchPlayer>(); return; }
+            var roads = TravelerRoads.Instance;
+            Vector3 me = player.transform.position;
+            if (Talking != null)
+            {
+                var h = Talking.horse;
+                if (h == null || !h.gameObject.activeInHierarchy || Flat(h.transform.position - me).magnitude > KeepTalking) Close();
+            }
+            if (roads != null)
+            {
+                // Each traveler stops for whoever stands in the way or talks to them, and waits by the road for an errand.
+                float hour = RanchClock.Instance != null ? RanchClock.Instance.hour : 12f;
+                foreach (var t in roads.Out)
+                {
+                    var h = t.horse;
+                    if (h == null) continue;
+                    Vector3 gap = Flat(me - h.transform.position);
+                    bool blocked = gap.magnitude < 5.5f && Vector3.Dot(gap.normalized, h.transform.forward) > 0.4f;
+                    var e = t.errand;
+                    bool waiting = e != null && !e.deliver && e.accepted && !e.done && hour < e.until;
+                    if (e != null && !e.deliver && e.accepted && !e.done && hour >= e.until) { e.accepted = false; e.done = true; }
+                    h.hold = t.turning || Talking == t || blocked || waiting;
+                    h.graze = waiting && Talking != t;
+                }
+            }
+            if (Time.time < nearAt) return;
+            nearAt = Time.time + 0.2f;
+            near = null;
+            if (roads != null && Talking == null)
+            {
+                float best = Reach;
+                foreach (var t in roads.Out)
+                {
+                    if (t.horse == null) continue;
+                    float d = Flat(t.horse.transform.position - me).magnitude;
+                    if (d < best) { best = d; near = t; }
+                }
+            }
+            // Carrying a letter: the person it is for, when you are beside them and they are out.
+            recipient = null;
+            var del = Carried();
+            if (del != null)
+            {
+                if (Time.time >= peopleAt || people.Count == 0) { peopleAt = Time.time + 30f; FindPeople(); }
+                foreach (var p in people)
+                {
+                    if (p == null || p.displayName != del.to) continue;
+                    if (!People.PersonWander.IsAround(p.displayName)) continue;
+                    if (Flat(p.transform.position - me).magnitude <= HandReach) { recipient = p.transform; recipientName = p.displayName; }
+                }
+            }
+        }
+
+        static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
+
+        void Open(Traveler t)
+        {
+            Talking = t;
+            panel = Panel.Main;
+            string intro = t.talkedOnce ? "Back again? What can I do for you?" : $"{t.greeting} I'm {t.name}, a {t.kind}.";
+            t.talkedOnce = true;
+            var e = t.errand;
+            if (e != null && !e.deliver && e.accepted && !e.done) intro = $"Any luck with the {Economy.Goods.Name(Economy.Goods.Get(e.item), e.need)}?";
+            bubble.Say(intro);
+        }
+
+        void Close()
+        {
+            Talking = null;
+            panel = Panel.Main;
+        }
+
+        // ------------------------------------------------------------------ drawing
+        float H => Mathf.Max(44f, RanchHud.ButtonBase * 0.12f);
+
+        Rect Slot(int row, float widthInH = 2.6f)
+        {
+            float h = H;
+            return new Rect(GameScreen.safeArea.x + h * 0.5f, GameScreen.height * 0.42f + h * 1.25f + row * h * 1.15f, h * widthInH, h);
+        }
+
+        bool Press(Rect r, string text)
+        {
+            // Wide enough for its words, every button (B705): grow to the right, up to most of the screen.
+            float need = button.CalcSize(new GUIContent(text)).x + H * 0.6f;
+            r.width = Mathf.Min(Mathf.Max(r.width, need), GameScreen.safeArea.xMax - r.x - H * 0.5f);
+            drawn.Add(r);
+            return RanchHud.Button(r, text, button);
+        }
+
+        bool OverGui(Vector2 gui)
+        {
+            if (Talking != null && bubble.Area.Contains(gui)) return true;
+            foreach (var r in last) if (r.Contains(gui)) return true;
+            return false;
+        }
+
+        void OnGUI()
+        {
+            if (Event.current.type == EventType.Layout)
+            {
+                last.Clear();
+                last.AddRange(drawn);
+                drawn.Clear();
+            }
+            if (RanchMap.IsOpen || RanchHud.MenuOpen || Economy.Backpack.IsOpen) return;
+            if (button == null) button = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
+            int u = Mathf.Max(13, RanchHud.FontBase / 30);
+            button.fontSize = Mathf.RoundToInt(u * 1.1f);
+
+            // A thank-you from the person a delivery was for.
+            if (Time.time < thanksUntil && thanksAt != null)
+            {
+                bubble.Draw(recipientName, thanksAt.position + Vector3.up * 2.05f, u);
+                return;
+            }
+            if (Talking == null && recipient != null)
+            {
+                var d = Carried();
+                if (d != null && Press(Slot(1, 3.4f), $"Give the {d.what} to {d.to}")) HandOver(d);
+            }
+            if (Talking == null)
+            {
+                if (near != null && Press(Slot(0, 3.0f), "Talk to " + near.name)) Open(near);
+                return;
+            }
+
+            var t = Talking;
+            Vector3 head = t.horse != null && t.horse.Rider != null ? t.horse.Rider.position + Vector3.up * 1.9f : t.horse.transform.position + Vector3.up * 3.3f;
+            if (bubble.Draw(t.Title, head, u)) { bubble.Next(); }
+            if (bubble.More) return;          // read to the end first; a tap on the bubble pages on
+
+            int row = 0;
+            switch (panel)
+            {
+                case Panel.Main:
+                    if (t.stock.Count > 0 && Press(Slot(row++), "Buy")) { panel = Panel.Buy; bubble.Say("Here's what I carry. Take your pick."); }
+                    if (t.wants.Count > 0 && Press(Slot(row++), "Sell")) { panel = Panel.Sell; bubble.Say(SellIntro(t)); }
+                    if (t.errand != null && !t.errand.done && (t.errand.deliver ? !t.errand.accepted : true) && Press(Slot(row++), ErrandLabel(t))) { panel = Panel.Errand; bubble.Say(ErrandAsk(t), ErrandReward(t)); }
+                    if (Press(Slot(row++), "News")) bubble.Say(t.tip);
+                    if (Press(Slot(row++), "Goodbye")) { bubble.Say(Bye(t)); Close(); }
+                    break;
+                case Panel.Buy:
+                    foreach (var o in t.stock)
+                    {
+                        var it = Economy.Goods.Get(o.id);
+                        if (it == null || o.left <= 0) continue;
+                        if (Press(Slot(row++, 5.2f), $"{Cap(it.name)}: {o.price} coins ({o.left} left)")) Buy(t, o, it);
+                    }
+                    if (Press(Slot(row++), "Back")) { panel = Panel.Main; bubble.Say("Anything else?"); }
+                    break;
+                case Panel.Sell:
+                    foreach (var o in t.wants)
+                    {
+                        var it = Economy.Goods.Get(o.id);
+                        if (it == null || o.left <= 0) continue;
+                        int have = RanchWallet.Count(o.id);
+                        if (Press(Slot(row++, 5.2f), $"Sell a {it.name}: {o.price} coins (you have {have})")) SellOne(t, o, it, have);
+                    }
+                    if (Press(Slot(row++), "Back")) { panel = Panel.Main; bubble.Say("Anything else?"); }
+                    break;
+                case Panel.Errand:
+                    var e = t.errand;
+                    if (e == null || e.done) { panel = Panel.Main; break; }
+                    if (!e.accepted)
+                    {
+                        if (Press(Slot(row++), "I'll do it")) Accept(t);
+                        if (Press(Slot(row++), "Not today")) { panel = Panel.Main; bubble.Say("No harm in asking."); }
+                    }
+                    else
+                    {
+                        int have = RanchWallet.Count(e.item);
+                        if (have >= e.need && Press(Slot(row++, 3.4f), $"Hand over {e.need}")) Fetched(t);
+                        if (Press(Slot(row++), "Back")) { panel = Panel.Main; bubble.Say(have >= e.need ? "Take your time." : $"You have {have} of {e.need} so far. I'll wait here."); }
+                    }
+                    break;
+            }
+        }
+
+        static string Cap(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);
+
+        static string Bye(Traveler t)
+        {
+            string[] lines = { "Safe riding!", "Take care on the road.", "Good luck to you and your horse.", "Maybe our trails will cross again." };
+            return lines[Mathf.Abs(t.name.GetHashCode()) % lines.Length];
+        }
+
+        static string SellIntro(Traveler t)
+        {
+            var names = new List<string>();
+            foreach (var o in t.wants) { var it = Economy.Goods.Get(o.id); if (it != null) names.Add(it.plural); }
+            return (t.kind == "camp cook" ? "I cook for the road crews, and I pay well for " : "I'm always after ") + string.Join(" and ", names) + ".";
+        }
+
+        static string ErrandLabel(Traveler t) => t.errand.deliver ? "Errand" : t.errand.accepted ? "Hand over" : "Errand";
+
+        string ErrandAsk(Traveler t)
+        {
+            var e = t.errand;
+            if (e.deliver)
+            {
+                var to = PickRecipient(t);
+                if (to == null) return "Never mind, it can wait.";
+                return $"Would you take this {e.what} to {to.displayName}{(string.IsNullOrEmpty(to.role) ? "" : ", the " + to.role)} {Where(to)}? {to.displayName} will pay you when you hand it over.";
+            }
+            if (e.accepted)
+            {
+                int have = RanchWallet.Count(e.item);
+                return have >= e.need ? "You found them! Hand them over and I'll pay you." : $"You have {have} of {e.need}. I'll wait here until {RanchClock.HourText(e.until)}.";
+            }
+            var it = Economy.Goods.Get(e.item);
+            return $"Could you bring me {e.need} {Economy.Goods.Name(it, e.need)}? I'll wait here by the road until evening.";
+        }
+
+        static string ErrandReward(Traveler t)
+        {
+            var e = t.errand;
+            return e.coins > 0 ? $"Reward: {e.coins} coins, {e.xp} XP" : "";
+        }
+
+        People.PersonInfo chosen;
+        Traveler chosenFor;
+
+        People.PersonInfo PickRecipient(Traveler t)
+        {
+            if (chosenFor == t && chosen != null) return chosen;
+            if (people.Count == 0) FindPeople();
+            var list = new List<People.PersonInfo>();
+            foreach (var p in people) if (p != null && p.place != "ranch") list.Add(p);
+            if (list.Count == 0) return null;
+            chosen = list[Mathf.Abs((t.name + t.kind).GetHashCode()) % list.Count];
+            chosenFor = t;
+            // Pay by how far it has to go: a longer ride pays more.
+            float d = t.horse != null ? Flat(chosen.transform.position - t.horse.transform.position).magnitude : 400f;
+            t.errand.coins = Mathf.Clamp(20 + Mathf.RoundToInt(d / 25f), 25, 80);
+            t.errand.xp = Mathf.Clamp(12 + Mathf.RoundToInt(d / 60f), 12, 40);
+            return chosen;
+        }
+
+        void Accept(Traveler t)
+        {
+            var e = t.errand;
+            if (e.deliver)
+            {
+                var to = PickRecipient(t);
+                if (to == null || Carrying) { bubble.Say("You have your hands full already. Another time."); panel = Panel.Main; return; }
+                Carry(new Delivery { to = to.displayName, role = to.role ?? "", what = e.what, from = t.name, coins = e.coins, xp = e.xp });
+                e.accepted = true;
+                e.done = true;          // it is yours to deliver now; the traveler rides on
+                bubble.Say($"Thank you! {to.displayName} will be glad of it. It's in your Tasks list.");
+            }
+            else
+            {
+                float hour = RanchClock.Instance != null ? RanchClock.Instance.hour : 12f;
+                e.accepted = true;
+                e.until = Mathf.Min(TravelerRoads.OutUntil + 0.5f, Mathf.Max(hour + 6f, 17f));
+                int have = RanchWallet.Count(e.item);
+                bubble.Say(have >= e.need ? "Oh, you have some with you already!" : $"Wonderful. I'll rest my horse here until {RanchClock.HourText(e.until)}.");
+            }
+            panel = Panel.Main;
+        }
+
+        void Fetched(Traveler t)
+        {
+            var e = t.errand;
+            if (RanchWallet.Count(e.item) < e.need) return;
+            RanchWallet.Add(e.item, -e.need);
+            e.done = true;
+            string got = RanchWallet.Earn(e.coins, e.xp);
+            bubble.Say("Just what I needed. Thank you kindly! Here's your pay.", got);
+            panel = Panel.Main;
+        }
+
+        void Buy(Traveler t, Traveler.Offer o, Economy.Goods.Item it)
+        {
+            if (!RanchWallet.Spend(o.price)) { bubble.Say("You're a few coins short, I'm afraid."); return; }
+            RanchWallet.Add(o.id, 1);
+            o.left--;
+            RanchStore.Flush();
+            bubble.Say($"One {it.name}. It's in your bag.", $"-{o.price} coins");
+        }
+
+        void SellOne(Traveler t, Traveler.Offer o, Economy.Goods.Item it, int have)
+        {
+            if (have <= 0) { bubble.Say($"You don't have any {it.plural} with you."); return; }
+            RanchWallet.Add(o.id, -1);
+            o.left--;
+            string got = RanchWallet.Earn(o.price, 1);
+            bubble.Say(o.left > 0 ? "Fine quality. I'll take more if you have them." : "That's all I can carry. Thank you!", got);
+        }
+
+        void HandOver(Delivery d)
+        {
+            Carry(null);
+            string got = RanchWallet.Earn(d.coins, d.xp);
+            thanksAt = recipient;
+            thanksUntil = Time.time + 4.5f;
+            bubble.Say($"A {d.what} from {d.from}? Thank you for bringing it all this way.", got);
+        }
+    }
+}

@@ -20,7 +20,7 @@ namespace People.EditorTools
 
         const string WorldFile = "Assets/World/Data/world.json";
 
-        [Serializable] public class Spot { public string prefab, place; public float dx, dz, yaw, wander, dy, lane; public string name, role; [NonSerialized] public float x, z; [NonSerialized] public string kind; }
+        [Serializable] public class Spot { public string prefab, place; public float dx, dz, yaw, wander, dy, lane; public string name, role; [NonSerialized] public float x, z; [NonSerialized] public string kind; [NonSerialized] public float floorY; [NonSerialized] public bool hasFloor; }
         [Serializable] class SpotFile { public Spot[] spots; }
 
         /// <summary>All spots, including the ranch ones (x/z unused for those), for callers that place people themselves.</summary>
@@ -61,6 +61,7 @@ namespace People.EditorTools
             var extra = CitySpots(listed);
             extra.AddRange(CountrySpots(listed));
             extra.AddRange(PropSpots());
+            extra.AddRange(KeeperSpots(listed));
             var all = new Spot[listed.Length + extra.Count];
             listed.CopyTo(all, 0); extra.CopyTo(all, listed.Length);
             int spread = Spread(all);
@@ -75,7 +76,7 @@ namespace People.EditorTools
                 if (prefab == null) { Debug.LogWarning("[People] cast prefab missing: " + s.prefab); continue; }
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, group);
                 var pos = new Vector3(s.x, 0f, s.z);
-                pos.y = s.dy > 0f ? SeaFloorY(pos) + s.dy : GroundY(pos, s.role == "shopkeeper");
+                pos.y = s.hasFloor ? s.floorY : s.dy > 0f ? SeaFloorY(pos) + s.dy : GroundY(pos, s.role == "shopkeeper");
                 go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, s.yaw, 0f));
                 var cap = go.AddComponent<CapsuleCollider>();
                 cap.center = new Vector3(0f, 0.88f, 0f);
@@ -120,7 +121,7 @@ namespace People.EditorTools
 
         [Serializable] class Landmark { public string name, model; public float x, z, doorX, doorZ, face; }
         [Serializable] class LandmarkFile { public Landmark[] landmarks; }
-        [Serializable] class Front { public string name; public float x, z, face; }
+        [Serializable] class Front { public string name; public float x, y, z, face; }
         [Serializable] class FrontFile { public Front[] shops, inns; }
 
         /// <summary>Small towns, villages and homesteads (B652): one or two people outside each small-town shop's
@@ -180,6 +181,70 @@ namespace People.EditorTools
         }
 
         [Serializable] class Prop { public string m; public float x, z, r; }
+        [Serializable] class Room { public string m; public float[] keeper; }
+        [Serializable] class RoomFile { public Room[] shops; }
+
+        /// <summary>First names of the shopkeepers that are women; every other owner is a man.</summary>
+        static readonly HashSet<string> Women = new HashSet<string> { "Marge", "Nell", "Rhea", "Ada", "Tess", "Greta",
+            "Hazel", "Dot", "Ruth", "Pearl", "Nora", "Ida", "Bea", "Vera", "Jade", "Gwen", "Rosa", "Mary", "Abby", "Liz",
+            "Heather", "Arianna", "Hilary", "Olivia", "Addie", "Caroline", "June", "Mae", "Iris", "Opal", "Faye", "Lottie" };
+
+        /// <summary>A shopkeeper behind the counter of every shop in props.json that has none in cast_spots.json
+        /// (B652: the towns added since PR 434, and any the world adds later). The owner is the first word of the
+        /// shop name ("Marge's Fish Market"), the spot is the shop model's keeper point from shop_rooms.json,
+        /// facing the door, and the body is a background man or woman to match the name. Listed shopkeepers with a
+        /// body of the wrong sex (Greta, Diego) are given one that matches.</summary>
+        static List<Spot> KeeperSpots(Spot[] listed)
+        {
+            var list = new List<Spot>();
+            const string RoomsFile = "Assets/World/Data/shop_rooms.json";
+            if (!File.Exists(PropsFile) || !File.Exists(RoomsFile)) return list;
+            var names = new HashSet<string>();
+            foreach (var s in listed)
+            {
+                if (!string.IsNullOrEmpty(s.name)) names.Add(s.name);
+                if (s.prefab != null && s.prefab.StartsWith("Townsfolk_")) names.Add(s.prefab.Substring(10));
+                if (s.role == "shopkeeper" && s.prefab != null && s.prefab.StartsWith("Background_") && s.name != null)
+                {
+                    bool woman = Women.Contains(s.name);
+                    if (woman != s.prefab.Contains("Female")) s.prefab = woman ? "Background_Female_Adult_01" : "Background_Male_Adult_02";
+                }
+            }
+            var text = File.ReadAllText(PropsFile);
+            // The town's named shopkeepers (Gary, Frank, Ray ...) stand in props.json "people", placed by the world.
+            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(text, "\"name\"\\s*:\\s*\"Townsfolk_([A-Za-z]+)\""))
+                names.Add(m.Groups[1].Value);
+            var fronts = JsonUtility.FromJson<FrontFile>(text).shops;
+            var props = JsonUtility.FromJson<PropList>(text).props;
+            var rooms = new Dictionary<string, float[]>();
+            foreach (var r in JsonUtility.FromJson<RoomFile>(File.ReadAllText(RoomsFile)).shops ?? new Room[0])
+                if (r.keeper != null && r.keeper.Length == 2) rooms[r.m] = r.keeper;
+            if (fronts == null || props == null) return list;
+            foreach (var f in fronts)
+            {
+                int cut = f.name == null ? -1 : f.name.IndexOf('\'');
+                if (cut <= 0) continue;
+                var owner = f.name.Substring(0, cut);
+                if (names.Contains(owner)) continue;
+                Prop shop = null; float bd = 12f * 12f;
+                foreach (var q in props)
+                {
+                    if (q.m == null || !q.m.StartsWith("Shop_") || !rooms.ContainsKey(q.m)) continue;
+                    float d = (q.x - f.x) * (q.x - f.x) + (q.z - f.z) * (q.z - f.z);
+                    if (d < bd) { bd = d; shop = q; }
+                }
+                if (shop == null) continue;
+                var k = rooms[shop.m];
+                var at = new Vector3(shop.x, 0f, shop.z) + Quaternion.Euler(0f, shop.r, 0f) * new Vector3(k[0], 0f, k[1]);
+                bool woman = Women.Contains(owner);
+                list.Add(new Spot { prefab = woman ? "Background_Female_Adult_01" : "Background_Male_Adult_02", place = "shop",
+                    x = at.x, z = at.z, yaw = shop.r, wander = 0f, name = owner, role = "shopkeeper",
+                    floorY = f.y, hasFloor = true });   // the shop's floor: Gull Harbor's stand on posts over the pier, a ray down finds the pier
+                names.Add(owner);
+            }
+            Debug.Log($"[People] shopkeepers added for shops without one: {list.Count} ({string.Join(", ", list.ConvertAll(x => x.name))})");
+            return list;
+        }
         [Serializable] class PropList { public Prop[] props; }
 
         /// <summary>People at the fairground and the logging camp (B652, the world thread's PR 434), found by the props
