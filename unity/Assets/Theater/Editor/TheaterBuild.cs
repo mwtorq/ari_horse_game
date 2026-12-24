@@ -237,11 +237,11 @@ namespace Theater.EditorTools
             var edge = Find(inst.transform, "PT_Edge");
             if (edge != null)
             {
-                var wall = new GameObject("Stage Edge");
-                wall.transform.SetParent(root.transform, false);
-                wall.transform.position = edge.position + Vector3.up * 2f;
-                wall.transform.rotation = Quaternion.LookRotation(toHouse.normalized, Vector3.up);
-                var box = wall.AddComponent<BoxCollider>();
+                var stageEdge = new GameObject("Stage Edge");
+                stageEdge.transform.SetParent(root.transform, false);
+                stageEdge.transform.position = edge.position + Vector3.up * 2f;
+                stageEdge.transform.rotation = Quaternion.LookRotation(toHouse.normalized, Vector3.up);
+                var box = stageEdge.AddComponent<BoxCollider>();
                 box.size = new Vector3(36f, 4f, 0.4f);
             }
 
