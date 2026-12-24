@@ -1,0 +1,2 @@
+## backlog: Open
+| B1181 | Finn's Farrier: real anvils and a brighter room | built, awaiting your check | Coordinator (follow-up to B1180: the anvils were blocky and the room dim) | 2026-12-24 | London-pattern anvils (splayed feet, waist, face with a step, a tapering round horn, a hardy hole, a polished face) on banded oak stumps; white walls and rows of glowing ceiling panels (build_city_shops.py anvil()). | B1180 |
