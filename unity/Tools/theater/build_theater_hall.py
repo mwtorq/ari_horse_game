@@ -405,45 +405,271 @@ def seats_and_people():
                 seat(seats, x, y, z)
                 k = rnd.randrange(4)
                 bust(crowd[k], x, y - 0.05, z, rnd.choice(coats), rnd.choice(hairs), rnd)
+    # A couple in each of two private boxes (seated on the box chairs built with the balcony).
+    brnd = random.Random(735)
+    for k, (sx, y) in ((1, BOXES[0]), (2, BOXES[3])):
+        for dy, r in BOX_SEATS:
+            bust(crowd[k], sx * r, y + dy - 0.05, BOX_Z, brnd.choice(coats), brnd.choice(hairs), brnd)
     return [seats.finish()] + [c.finish() for c in crowd]
 
 
 BAL_Y0, BAL_Z = -27.0, 5.2
 
 
+# The private boxes on the side walls: (side, y of the box's middle). Their floor is at BOX_Z; the bowed front
+# stands out from the wall to BOX_R at its ends and BOX_R - BOX_BOW at its middle.
+BOXES = ((-1, -6.0), (-1, -13.0), (1, -6.0), (1, -13.0))
+BOX_Z, BOX_R, BOX_BOW, BOX_HW, BOX_SEG = 6.35, 15.0, 0.32, 1.8, 6
+BOX_SEATS = ((0.3, 15.45), (0.3, 16.05))          # (dy, r) of the two front chairs in each box
+
+
+def box_front_r(dy):
+    """Distance of a box's front from the hall's middle line at dy along the box: a shallow bow."""
+    return BOX_R - BOX_BOW * (1.0 - (dy / BOX_HW) ** 2)
+
+
+def bowed(m, mat, sx, y, off, thick, z0, z1, half=BOX_HW):
+    """One band of a bowed box front: BOX_SEG straight pieces along the bow, the face toward the house off meters
+    proud of the bow, thick meters deep toward the wall."""
+    for i in range(BOX_SEG):
+        d0 = -half + 2 * half * i / BOX_SEG
+        d1 = -half + 2 * half * (i + 1) / BOX_SEG
+        r0, r1 = box_front_r(d0 * BOX_HW / half) - off, box_front_r(d1 * BOX_HW / half) - off
+        dx, dyy = sx * (r1 - r0), d1 - d0
+        L = math.hypot(dx, dyy) + 0.012                 # a hair long so the joints close
+        yaw = math.atan2(-dx, dyy)
+        nx, ny = math.cos(yaw), math.sin(yaw)          # the piece's local x (its depth) in plan
+        rc = (r0 + r1) / 2
+        cx, cy = sx * rc, y + (d0 + d1) / 2
+        # local +x must point toward the wall (away from the house) so thick grows inward
+        sgn = 1.0 if nx * sx > 0 else -1.0
+        cx += sgn * nx * thick / 2
+        cy += sgn * ny * thick / 2
+        m.box(mat, (cx, cy, (z0 + z1) / 2), (thick, L, z1 - z0), rot=(0, 0, yaw))
+
+
+def ycyl(m, mat, c, r, h, sides=8):
+    """A cylinder lying along y, centered on c."""
+    m.cyl(mat, (0, 0, 0), r, h, sides=sides, rot=Matrix.Translation((c[0], c[1] - h / 2, c[2])) @ Matrix.Rotation(math.radians(-90), 4, 'X'))
+
+
+def xcyl(m, mat, x0, x1, y, z, r, sides=10):
+    """A cylinder lying along x from x0 to x1."""
+    m.cyl(mat, (0, 0, 0), r, x1 - x0, sides=sides, rot=Matrix.Translation((x0, y, z)) @ Matrix.Rotation(math.radians(90), 4, 'Y'))
+
+
+def oval(m, mat, c, axis, ry, rz, depth, sides=12):
+    """A flat oval boss: a cylinder of depth along +x (axis 'x', scaled by the side sign in depth) or +y ('y'),
+    with an elliptical face ry wide and rz tall."""
+    n0 = len(m.bm.verts)
+    if axis == 'x':
+        sg = 1 if depth > 0 else -1
+        m.cyl(mat, (0, 0, 0), 1.0, abs(depth), sides=sides, rot=Matrix.Translation(c) @ Matrix.Rotation(math.radians(90 * sg), 4, 'Y'))
+    else:
+        m.cyl(mat, (0, 0, 0), 1.0, depth, sides=sides, rot=Matrix.Translation(c) @ Matrix.Rotation(math.radians(-90), 4, 'X'))
+    m.bm.verts.ensure_lookup_table()
+    for v in m.bm.verts[n0:]:
+        o = v.co - Vector(c)
+        if axis == 'x':
+            v.co = Vector(c) + Vector((o.x, o.y * ry, o.z * rz))
+        else:
+            v.co = Vector(c) + Vector((o.x * ry, o.y, o.z * rz))
+
+
+def tied_drape(m, mat, sx, y_out, y_in, r, z0, z1, z_tie, folds=3, depth=0.09):
+    """A box curtain hung from z1 at its outer edge y_out, its inner edge y_in drawn back to a tie at z_tie, so it
+    falls in an hourglass: full width at the top, gathered at the tie, loosening a little below. Two skins."""
+    n, rows = folds * 6, 5
+    for side in (0, 1):
+        grid = []
+        for j in range(rows + 1):
+            t_z = j / rows
+            z = z0 + (z1 - z0) * t_z
+            if z >= z_tie:
+                wf = 0.28 + 0.72 * ((z - z_tie) / (z1 - z_tie)) ** 1.4
+            else:
+                wf = 0.28 + 0.2 * ((z_tie - z) / (z_tie - z0))
+            amp = depth * (0.55 + 0.6 * (1 - wf))
+            row = []
+            for i in range(n + 1):
+                u = i / n
+                a = y_out + (y_in - y_out) * u * wf
+                w = math.sin(u * folds * 2 * math.pi) * amp + (0.02 if side else -0.02)
+                row.append(m.bm.verts.new((sx * (r - w), a, z)))
+            grid.append(row)
+        faces = []
+        for j in range(rows):
+            for i in range(n):
+                q = [grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]]
+                if side == 0:
+                    q = q[::-1]
+                faces.append(m.bm.faces.new(q))
+        m._tag(faces, mat)
+
+
+def valance(m, mat, sx, y, z_top, swags=3):
+    """The pelmet across the top of a box opening: festoons that sag between hang points, following the bow."""
+    n_per, rows = 6, 3
+    n = n_per * swags
+    for side in (0, 1):
+        grid = []
+        for j in range(rows + 1):
+            row = []
+            for i in range(n + 1):
+                dy = -BOX_HW + 2 * BOX_HW * i / n
+                t = (i % n_per) / n_per if i < n else 0.0
+                drop = 0.16 + 0.24 * math.sin(math.pi * t)
+                z = z_top - drop * (j / rows)
+                bulge = 0.05 * math.sin(math.pi * t) * (j / rows)
+                r = box_front_r(dy) + 0.06 - bulge + (0.018 if side else -0.018)
+                row.append(m.bm.verts.new((sx * r, y + dy, z)))
+            grid.append(row)
+        faces = []
+        for j in range(rows):
+            for i in range(n):
+                q = [grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]]
+                if (side == 0) == (sx > 0):
+                    q = q[::-1]
+                faces.append(m.bm.faces.new(q))
+        m._tag(faces, mat)
+
+
+def solid_profile(m, mat, sx, prof, wall, y0, y1):
+    """A closed solid between the wall (at r = wall) and a carved profile [(r, z)] given top to bottom, y0..y1
+    deep: all quads, so it imports cleanly."""
+    vs = []
+    for r, z in prof:
+        vs.append([m.bm.verts.new((sx * r, yy, z)) for yy in (y0, y1)] + [m.bm.verts.new((sx * wall, yy, z)) for yy in (y0, y1)])
+    faces = []
+    for a, b in zip(vs, vs[1:]):
+        faces.append(m.bm.faces.new((a[0], b[0], b[2], a[2])))      # the y0 side
+        faces.append(m.bm.faces.new((a[3], b[3], b[1], a[1])))      # the y1 side
+        faces.append(m.bm.faces.new((a[1], b[1], b[0], a[0])))      # the carved face
+        faces.append(m.bm.faces.new((a[2], b[2], b[3], a[3])))      # against the wall
+    t, u = vs[0], vs[-1]
+    faces.append(m.bm.faces.new((t[0], t[2], t[3], t[1])))
+    faces.append(m.bm.faces.new((u[1], u[3], u[2], u[0])))
+    m._tag(faces, mat)
+
+
+def corbel(m, sx, y):
+    """A carved bracket under a box: a gilt body curving out from the wall in an ogee, a raised rib on its
+    face, and gilt volutes at both ends."""
+    wall, top, bot = 17.0, BOX_Z - 0.66, BOX_Z - 1.86
+    reach = wall - (box_front_r(0.0) + 0.35)        # how far it stands out at the top
+    def rr(t):                                         # t 0 (bottom) .. 1 (top): an ogee from the wall outward
+        s = t * t * (3 - 2 * t)
+        return wall - 0.18 - (reach - 0.18) * (0.15 + 0.85 * s)
+    def zz(t):
+        return bot + (top - bot) * t
+    prof = [(rr(1 - i / 6) + 0.05, zz(1 - i / 6)) for i in range(7)]      # top to bottom, just inside the rib
+    solid_profile(m, "th_gold", sx, prof, wall, y - 0.1, y + 0.1)
+    pts = [(rr(i / 6), zz(i / 6)) for i in range(7)]
+    for (ra, za), (rb, zb) in zip(pts, pts[1:]):
+        m.beam("th_gold", (sx * ra, y, za), (sx * rb, y, zb), 0.1, 0.24)
+    ycyl(m, "th_gold", (sx * (rr(0) + 0.02), y, bot + 0.02), 0.1, 0.3, sides=8)       # the bottom scroll
+    ycyl(m, "th_gold", (sx * (rr(1) - 0.02), y, top - 0.03), 0.075, 0.3, sides=8)      # the top scroll
+    m.box("th_gold", (sx * (wall - 0.04), y, bot - 0.12), (0.1, 0.24, 0.22))           # a drop under the bracket
+
+
+def private_box(m, sx, y):
+    z = BOX_Z
+    # Floor: strips across the bow, from just inside the front to the wall.
+    for i in range(BOX_SEG):
+        d0 = -BOX_HW + 2 * BOX_HW * i / BOX_SEG
+        d1 = d0 + 2 * BOX_HW / BOX_SEG
+        r_in = (box_front_r(d0) + box_front_r(d1)) / 2 + 0.04
+        m.box("th_wall", (sx * (r_in + 17.05) / 2, y + (d0 + d1) / 2, z - 0.12), (17.05 - r_in, d1 - d0, 0.24))
+    m.box("th_carpet", (sx * (BOX_R + 0.25 + 16.84) / 2, y, z + 0.006), (16.84 - BOX_R - 0.25, 2 * BOX_HW - 0.1, 0.012))
+    # The bowed front: a bellied gilt band under the floor, an ivory soffit, the parapet with gilt mouldings and
+    # ribs, and a velvet-padded ledge on a gilt rail.
+    bowed(m, "th_wall", sx, y, -0.06, 0.3, z - 0.62, z - 0.36)          # soffit, set back
+    bowed(m, "th_gold", sx, y, 0.08, 0.34, z - 0.38, z - 0.1)           # the belly
+    bowed(m, "th_gold", sx, y, 0.04, 0.22, z - 0.12, z + 0.06)          # base moulding
+    bowed(m, "th_wall", sx, y, 0.0, 0.13, z + 0.02, z + 0.74)           # parapet
+    bowed(m, "th_gold", sx, y, 0.035, 0.2, z + 0.68, z + 0.8)           # top moulding
+    bowed(m, "th_velvet", sx, y, 0.07, 0.36, z + 0.78, z + 0.92)         # padded ledge
+    for d in (-1.35, -0.7, 0.7, 1.35):                                     # gilt ribs on the parapet face
+        r = box_front_r(d) - 0.02
+        m.box("th_gold", (sx * r, y + d, z + 0.38), (0.06, 0.07, 0.64))
+    for d in (-1.02, 1.02):                                                # small gilt rosettes between the ribs
+        oval(m, "th_gold", (sx * (box_front_r(d) + 0.01), y + d, z + 0.38), 'x', 0.09, 0.09, -sx * 0.06, sides=8)
+    # The cartouche on the middle: a gilt oval shield with a red field, a boss, a crown and side scrolls.
+    rc = box_front_r(0.0)
+    oval(m, "th_gold", (sx * (rc + 0.02), y, z + 0.38), 'x', 0.26, 0.3, -sx * 0.08, sides=14)
+    oval(m, "th_wall_low", (sx * (rc - 0.04), y, z + 0.38), 'x', 0.18, 0.22, -sx * 0.04, sides=14)
+    oval(m, "th_gold", (sx * (rc - 0.07), y, z + 0.38), 'x', 0.06, 0.06, -sx * 0.04, sides=8)
+    m.box("th_gold", (sx * (rc - 0.03), y, z + 0.72), (0.1, 0.2, 0.08))
+    for d in (-1, 1):                                                      # leaf sprays either side
+        for k, zz in enumerate((z + 0.28, z + 0.5)):
+            m.box("th_gold", (sx * (rc - 0.03), y + d * 0.34, zz), (0.04, 0.2, 0.05), rot=(d * math.radians(35 if k else -35), 0, 0))
+    # Sides and back: partitions with gilt colonnettes at their front corners, a dark red back wall.
+    m.box("th_wall_low", (sx * 16.88, y, z + 2.0), (0.08, 2 * BOX_HW, 4.0))
+    for d in (-BOX_HW - 0.06, BOX_HW + 0.06):
+        m.box("th_wall", (sx * (BOX_R + 0.08 + 16.95) / 2, y + d, z + 2.0), (16.95 - BOX_R - 0.08, 0.16, 4.1))
+        m.cyl("th_gold", (sx * (BOX_R + 0.06), y + d, z + 1.0), 0.075, 3.05, sides=8)
+        m.cyl("th_gold", (sx * (BOX_R + 0.06), y + d, z + 3.95), 0.11, 0.12, sides=8, r1=0.075)
+        m.box("th_gold", (sx * (BOX_R + 0.06), y + d, z + 4.06), (0.24, 0.24, 0.1))
+    # Canopy: an ivory hood following the bow with a gilt cornice and cresting.
+    zc = z + 4.1
+    for i in range(BOX_SEG):
+        d0 = -BOX_HW + 2 * BOX_HW * i / BOX_SEG
+        d1 = d0 + 2 * BOX_HW / BOX_SEG
+        r_in = (box_front_r(d0) + box_front_r(d1)) / 2 + 0.04
+        m.box("th_wall", (sx * (r_in + 17.0) / 2, y + (d0 + d1) / 2, zc + 0.15), (17.0 - r_in, d1 - d0, 0.3))
+    bowed(m, "th_gold", sx, y, 0.06, 0.24, zc - 0.06, zc + 0.08, half=BOX_HW + 0.14)
+    bowed(m, "th_gold", sx, y, 0.03, 0.2, zc + 0.28, zc + 0.36, half=BOX_HW + 0.14)
+    m.box("th_gold", (sx * (box_front_r(0) + 0.02), y, zc + 0.52), (0.1, 0.5, 0.32))      # crest over the middle
+    # Red velvet curtains tied back each side, and a festooned valance across the top.
+    for d in (-1, 1):
+        tied_drape(m, "th_velvet", sx, y + d * (BOX_HW - 0.02), y + d * 0.75, BOX_R + 0.3, z + 0.1, zc - 0.05, z + 1.55, folds=2, depth=0.09)
+        r = BOX_R + 0.2
+        m.cyl("th_gold", (sx * r, y + d * (BOX_HW - 0.28), z + 1.5), 0.06, 0.14, sides=8)   # tassel tie
+        m.cyl("th_gold", (sx * r, y + d * (BOX_HW - 0.28), z + 1.2), 0.025, 0.3, sides=6, r1=0.05)
+    valance(m, "th_velvet", sx, y, zc - 0.06)
+    # Two chairs at the front of every box.
+    for dy, r in BOX_SEATS:
+        seat(m, sx * r, y + dy, z)
+    corbel(m, sx, y - 1.1)
+    corbel(m, sx, y + 1.1)
+
+
 def balcony():
     m = Mesh("Balcony")
     back = AUD_Y0 - ROWS * ROW_D - 10.0
-    # A deep balcony over the back of the house on two columns, with a curved gilt front.
+    # A deep balcony over the back of the house on two columns.
     for j in range(5):
         y0 = BAL_Y0 + 1.0 - j * 1.0
         m.box("th_wood", (0, (y0 + back) / 2, BAL_Z + j * 0.45 - 0.2), (34, y0 - back, 0.4 + j * 0.0))
     m.box("th_ceiling", (0, (BAL_Y0 + 1.0 + back) / 2, BAL_Z - 0.6), (34, BAL_Y0 + 1.0 - back, 0.4))
-    m.box("th_wall_low", (0, BAL_Y0 + 1.0, BAL_Z + 0.3), (34, 0.25, 1.1))
-    m.box("th_gold", (0, BAL_Y0 + 0.85, BAL_Z + 0.85), (34, 0.12, 0.12))
-    m.box("th_gold", (0, BAL_Y0 + 0.85, BAL_Z - 0.15), (34, 0.12, 0.12))
-    for x in range(-15, 16, 2):
-        m.box("th_gold", (x, BAL_Y0 + 0.86, BAL_Z + 0.35), (0.6, 0.04, 0.6))
+    # Its front: an ivory fascia with burgundy raised panels in gilt frames (a rosette on each), gilt mouldings
+    # top and bottom, a velvet-padded rail, and candle sconces between the panels.
+    yf = BAL_Y0 + 1.15                                    # the fascia's face toward the stage
+    W = 34.3
+    m.box("th_wall", (0, yf - 0.16, BAL_Z - 0.03), (W, 0.32, 1.74))            # z 4.3 .. 6.04
+    m.box("th_gold", (0, yf - 0.14, BAL_Z - 0.86), (W, 0.4, 0.14))             # bottom moulding
+    m.box("th_gold", (0, yf - 0.15, BAL_Z - 0.68), (W, 0.36, 0.07))
+    m.box("th_gold", (0, yf - 0.16, BAL_Z + 0.68), (W, 0.37, 0.07))            # frieze bead
+    m.box("th_gold", (0, yf - 0.16, BAL_Z + 0.84), (W, 0.42, 0.1))             # under the rail
+    m.box("th_velvet", (0, yf - 0.17, BAL_Z + 0.93), (W, 0.4, 0.1))
+    xcyl(m, "th_velvet", -W / 2, W / 2, yf - 0.1, BAL_Z + 0.96, 0.15, sides=12)   # the padded roll
+    for i in range(16):
+        x = -15.0 + i * 2.0
+        m.box("th_gold", (x, yf + 0.02, BAL_Z - 0.02), (1.46, 0.06, 1.0))      # frame
+        m.box("th_wall_low", (x, yf + 0.045, BAL_Z - 0.02), (1.28, 0.06, 0.82))  # raised panel
+        oval(m, "th_gold", (x, yf + 0.07, BAL_Z - 0.02), 'y', 0.13, 0.13, 0.05, sides=8)
+    for i in range(8):
+        x = -14.0 + i * 4.0
+        m.box("th_gold", (x, yf + 0.02, BAL_Z + 0.1), (0.14, 0.05, 0.36))     # back plate
+        m.box("th_gold", (x, yf + 0.14, BAL_Z + 0.02), (0.04, 0.22, 0.04))     # arm
+        m.cyl("th_gold", (x, yf + 0.26, BAL_Z + 0.02), 0.07, 0.08, sides=8, r1=0.04)   # drip pan
+        m.cyl("th_bulb", (x, yf + 0.26, BAL_Z + 0.1), 0.045, 0.16, sides=8, r1=0.015)  # flame bulb
     for x in (-9, 9):
         m.cyl("th_wall", (x, BAL_Y0 + 2.0, row_z(ROWS)), 0.32, BAL_Z - row_z(ROWS) - 0.8, sides=14)
         m.cyl("th_gold", (x, BAL_Y0 + 2.0, BAL_Z - 1.0), 0.42, 0.25, sides=14, r1=0.32)
-    # Two private boxes on each side wall, with red curtains.
-    for sx in (-1, 1):
-        for y in (-6.0, -13.0):
-            m.box("th_wall", (sx * 16.0, y, 6.2), (2.2, 3.6, 0.3))
-            m.box("th_wall_low", (sx * 15.0, y, 6.8), (0.2, 3.6, 1.0))
-            m.box("th_gold", (sx * 14.95, y, 7.32), (0.14, 3.7, 0.1))
-            m.box("th_gold", (sx * 14.95, y, 6.3), (0.14, 3.7, 0.08))
-            m.box("th_gold", (sx * 15.0, y, 4.6), (1.1, 3.0, 0.3))
-            drape(m, "th_velvet", y - 1.8, y - 1.0, sx * 15.3, 6.4, 10.2, 2, depth=0.08, along="y", gather=0.6)
-            drape(m, "th_velvet", y + 1.0, y + 1.8, sx * 15.3, 6.4, 10.2, 2, depth=0.08, along="y", gather=0.6)
-            for k in range(3):
-                seat(m, sx * 16.0, y - 1.0 + k * 1.0, 6.35)
-            m.box("th_wall_low", (sx * 16.9, y, 8.3), (0.1, 3.6, 4.2))          # back of the box
-            for yy in (y - 1.85, y + 1.85):
-                m.box("th_wall", (sx * 16.0, yy, 8.3), (2.0, 0.2, 4.2))          # partitions
-            m.box("th_wall", (sx * 16.0, y, 10.55), (2.2, 4.0, 0.3))            # canopy
-            m.box("th_gold", (sx * 14.95, y, 10.4), (0.14, 4.0, 0.2))
+    # Two private boxes on each side wall: bowed gilt fronts on carved brackets, tied-back curtains.
+    for sx, y in BOXES:
+        private_box(m, sx, y)
     return m.finish()
 
 
