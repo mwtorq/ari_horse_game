@@ -174,6 +174,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23 (B689):** Old Town sits by the City Horse Market, on the side toward the ranch and country towns, and Westgate Mall takes Old Town's old spot in the far northeast ("old town should be closer to the horse market/the ranch towns/country area").
 - **Dec 23 (B676-B684, B688):** the bigger world's new land is filled with the places already picked: lighthouse headland, Gull Harbor fishing village, saltmarsh and castle ruins in the northwest with the sea a bit smaller; a bigger old-growth Dark Forest; a river across the south with a covered bridge and fords; hill country with an orchard and lookout; Red Rock Canyon's mesas; pine woods with a logging camp; Eastfield and Juniper Junction (rail stop); the county fairground with a cross-country course; four more homesteads; and the mountain pass with a hut, next to the tundra.
 - **Dec 23 (B711):** the north and north-center are filled too ("north hasn't been filled out yet?"): a north road from Pine Hollow along the foothills to the city, Fernhill, Mirror Lake, the castle ruins moved onto a foothill there, two homesteads and fields; under the north rim an old quarry and a ranger station (thread's picks, offered to the user).
+- **Dec 23 (B750):** "Add more to desert, mesa, and tundra. Least added to desert due to its nature": the mesa gets the most (stone arch, rock spires, canyon camp, overlook, hidden falls, the town of Sagebrush), the tundra a trail with an igloo camp, a lookout, a frozen lake and a trapper's cabin, the desert only an oasis and an old well.
+- **Dec 23 (B751):** "Move desert more to the southwest corner so more landmarks/etc can be added to the east of it, towards the mesa": the desert, its village and the Canyon Cave move about 0.5 mi south-west; the land between is dry scrub with the mesa road.
+- **Dec 23 (B752):** "And more things to the NE of the new desert location, towards the southern part of the sea": a coast road with Windmill Ridge, Seabreeze Farm and Driftwood Cove.
 
 ### Map screen and travel
 
@@ -282,6 +285,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23 (B704):** the rule is all buttons and all text: no button or text may skip the leather style or Signika; a CI check enforces it.
 - **Dec 23 (B705):** the words on a button always fit on it: they wrap and shrink (to half size at most), and a label that still cannot fit gets shorter words ("Pack feed and water" became "Pack supplies"). The build fails when a menu or riding button label does not fit at iPhone, iPad or Android size.
 - **Dec 23 (B706):** layout code reads the screen from `GameScreen`, never from Unity's `Screen`, so the check stills show the HUD at real device sizes.
+- **Dec 24 (B708):** on a phone held upright, HUD buttons keep a least real size (about a quarter inch tall, from the screen's dots per inch) so they can be tapped and read; tablets and sideways phones keep their sizes.
 
 ## 9. Horse care and needs
 
@@ -460,6 +464,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 19:** the user's iPad is a 9th-gen iPad (A13, 3 GB); size memory for it.
 - **Dec 20, 3:40 PM (B328):** "ipad crashes MUST be fixed."
 - **Dec 23 (B540):** draw what is visible, and don't keep what isn't visible in memory, for low-memory devices.
+- **Dec 23, 8:43 PM (B800):** memory is managed ideally everywhere, with the iPad (9th gen, 3 GB) as the first target (thread "Keep game memory low, especially on iPad").
 
 ## 20. Profiles, saves and accounts
 
