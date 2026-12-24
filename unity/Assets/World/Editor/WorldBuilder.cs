@@ -328,7 +328,9 @@ namespace World.EditorTools
                     position = new Vector3((treeData[k] - x0) / meta.tile, 0f, (treeData[k + 1] - z0) / meta.tile),
                     prototypeIndex = kinds.IndexOf((int)treeData[k + 2]),
                     widthScale = s,
-                    heightScale = s * UnityEngine.Random.Range(0.92f, 1.08f),
+                    // a little height variety, the same on every build (from the tree's position, not an unseeded random),
+                    // so stills and camera test rides repeat
+                    heightScale = s * (0.92f + 0.16f * Mathf.Repeat(Mathf.Sin(treeData[k] * 12.9898f + treeData[k + 1] * 78.233f) * 43758.55f, 1f)),
                     rotation = treeData[k + 4] * Mathf.Deg2Rad,
                     color = Color.white,
                     lightmapColor = Color.white,
