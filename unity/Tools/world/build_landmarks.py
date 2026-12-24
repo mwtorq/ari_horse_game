@@ -3650,12 +3650,30 @@ def lm_station_in(m):
     for q in range(10):
         m.cyl(("t_red", "g_gold", "t_plaster_rose", "t_white", "g_orange")[q % 5], (-19.3 + (q % 2) * 0.6, 1.0 + (q // 2) * 0.5, 0.9), 0.18, 0.35, sides=8, r1=0.22)
     m.box("t_green", (-19.0, 2.0, 2.4), (2.0, 3.0, 0.1))
-    m.cyl("t_wood", (-4.5, 3.5, 0.0), 0.9, 1.1, sides=12)                     # information kiosk
-    m.cyl("t_stone", (-4.5, 3.5, 1.1), 1.0, 0.06, sides=12)
-    m.cyl("t_iron", (-4.5, 3.5, 1.16), 0.05, 1.4, sides=6)
-    m.box("t_blue", (-4.5, 3.5, 2.75), (1.2, 1.2, 0.5))
-    text(m, "INFO", -4.5, 2.88, 2.75, 0.3, "t_white", depth=0.01)
-    for x, word in ((-10.0, "PLATFORM 1"), (10.0, "PLATFORM 2")):              # signs over the back doors
+    # B1038: a round oak and brass information booth instead of a drum and a post sign: panelled counter with a
+    # marble top, four brass posts holding a ring canopy with the sign, and a glowing globe on a brass finial
+    kx, ky = -4.5, 3.5
+    m.cyl("t_wood_old", (kx, ky, 0.0), 1.05, 0.12, sides=20)                  # plinth
+    m.cyl("t_wood", (kx, ky, 0.12), 1.0, 0.95, sides=20)                      # counter drum
+    for k in range(10):                                                       # raised panels round the drum
+        a = 2 * math.pi * (k + 0.5) / 10
+        m.box("t_wood_old", (kx + math.cos(a) * 1.01, ky + math.sin(a) * 1.01, 0.6), (0.06, 0.42, 0.6), rot=(0, 0, a))
+    m.cyl("g_gold", (kx, ky, 1.07), 1.04, 0.04, sides=20)                     # brass rim
+    m.cyl("t_plaster", (kx, ky, 1.11), 1.12, 0.06, sides=20)                  # marble top
+    for k in range(4):
+        a = 2 * math.pi * (k + 0.5) / 4
+        m.cyl("g_gold", (kx + math.cos(a) * 0.85, ky + math.sin(a) * 0.85, 1.17), 0.03, 1.33, sides=8)
+    m.cyl("g_gold", (kx, ky, 2.5), 1.0, 0.08, sides=20)                       # ring canopy
+    m.cyl("t_wood_old", (kx, ky, 2.58), 0.92, 0.3, sides=20, r1=0.6)
+    m.box("t_blue", (kx, ky - 0.8, 2.75), (1.6, 0.05, 0.36))
+    text(m, "INFORMATION", kx, ky - 0.84, 2.75, 0.18, "t_white", depth=0.01)
+    m.cyl("g_gold", (kx, ky, 2.88), 0.05, 0.5, sides=8)                       # finial and glowing globe
+    m.cyl("lamp_bulb", (kx, ky, 3.38), 0.2, 0.2, sides=12, r1=0.16)
+    m.cyl("lamp_bulb", (kx, ky, 3.58), 0.16, 0.08, sides=12, r1=0.08)
+    m.box("g_black", (kx + 0.3, ky - 0.55, 1.2), (0.25, 0.18, 0.06))          # a telephone and a timetable book
+    m.box("t_red", (kx - 0.3, ky - 0.6, 1.17), (0.3, 0.2, 0.04))
+    medallion(m, -3.0, -2.0, 0.02, 2.4, rings=("t_wood_old", "g_gold", "t_trim", "t_wall_blue", "t_plaster"))   # inlaid compass in the aisle
+    for x, word in ((-10.0, "PLATFORM ONE"), (10.0, "PLATFORM TWO")):              # signs over the back doors
         m.box("t_blue", (x, y1 - 0.07, 4.2), (3.0, 0.05, 0.5))
         text(m, word, x, y1 - 0.11, 4.2, 0.24, "t_white", depth=0.01)
     for x in (-21.0, 21.0):
