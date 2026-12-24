@@ -159,8 +159,9 @@ namespace Ranch
             {
                 // Over and down: the body arcs over the saddle and turns to face ahead as the right leg swings over.
                 float u = Mathf.SmoothStep(0f, 1f, (climb - StepUpPart) / (1f - StepUpPart));
-                pos = Vector3.Lerp(up, sat, u) + h.up * (0.18f * Mathf.Sin(u * Mathf.PI));
-                rot = Quaternion.Slerp(facing, satRot, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(u * 1.3f)));
+                pos = Vector3.Lerp(up, sat, u) + h.up * (0.08f * Mathf.Sin(u * Mathf.PI));
+                // She turns to face ahead early, so her legs are astride by the time she is over the saddle.
+                rot = Quaternion.Slerp(facing, satRot, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(u * 2.2f)));
             }
             transform.SetPositionAndRotation(pos, rot);
             if (climb >= 1f)
@@ -192,7 +193,7 @@ namespace Ranch
         {
             if (horse == null || seat == null || anim == null || !anim.isActiveAndEnabled) return;
             // Getting on, the legs bend into the sitting pose only as the rider swings over.
-            if (Climbing) { anim.SetBool(RidingId, climb > StepUpPart + 0.08f); notSitting = 0f; return; }
+            if (Climbing) { anim.SetBool(RidingId, climb > StepUpPart); notSitting = 0f; return; }
             anim.SetBool(RidingId, true);
             if (anim.runtimeAnimatorController == null) return;
             var st = anim.GetCurrentAnimatorStateInfo(0);

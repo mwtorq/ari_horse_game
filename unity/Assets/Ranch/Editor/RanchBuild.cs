@@ -528,11 +528,11 @@ namespace Ranch.EditorTools
                         mountShot = true;
                         cam.transform.position = t.position - t.right * 4.4f + Vector3.up * 1.6f + t.forward * 1.0f;
                         cam.transform.LookAt(t.position + Vector3.up * 1.2f);
-                        foreach (var (at, label) in new[] { (0.3f, "step-up"), (0.7f, "swing-over") })
+                        foreach (var (at, label) in new[] { (0.3f, "step-up"), (0.55f, "swing-over"), (0.8f, "settle") })
                         {
                             try
                             {
-                                if (ra != null) { ra.Rebind(); ra.SetBool("Riding", at > 0.46f); ra.Update(0f); ra.Update(0.4f); ra.Update(0.4f); }
+                                if (ra != null) { ra.Rebind(); ra.SetBool("Riding", at > 0.38f); ra.Update(0f); ra.Update(0.4f); ra.Update(0.4f); }
                                 rr.PoseClimbForStill(at);
                                 Render(cam, Path.Combine(dir, $"ranch-rider-mount-{label}.png"), 1280, 720);
                             }
