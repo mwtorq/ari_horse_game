@@ -474,6 +474,14 @@ namespace CameraView.EditorTools
             ViewSolver.StartTestClock();
             Transform riderT = player != null ? player.transform : null;
             string scene = ScenePrint(path, horse.transform, riderT);
+            // The saddle point moves a few centimeters with whatever pose earlier stills left the horse in, which
+            // was enough to make the same ride score differently from build to build: put the horse in its rest
+            // pose and ride with a fixed saddle point, to the centimeter.
+            var anim = horse.GetComponentInChildren<Animator>();
+            if (anim != null && !UnityEditor.AnimationMode.InAnimationMode()) { anim.Rebind(); anim.Update(0f); }
+            Vector3 seatLocal = horse.transform.InverseTransformPoint(horse.seat.position);
+            seatLocal = new Vector3(Mathf.Round(seatLocal.x * 100f), Mathf.Round(seatLocal.y * 100f), Mathf.Round(seatLocal.z * 100f)) / 100f;
+            scene += $", saddle point {seatLocal.x:F2},{seatLocal.y:F2},{seatLocal.z:F2}";
             float dt = 1f / 30f;
             int frames = 0, hidden = 0, leafy = 0, edgy = 0, bodyHidden = 0, jumpy = 0, jolts = 0;
             float worst = 0f, nearestCam = float.MaxValue, turnMax = 0f, worstJolt = 0f;
@@ -498,7 +506,7 @@ namespace CameraView.EditorTools
                     yaw = Mathf.MoveTowardsAngle(yaw, segYaw, 60f * dt);
                     horse.transform.SetPositionAndRotation(p, Quaternion.Euler(0f, yaw, 0f));
                     Physics.SyncTransforms();
-                    Vector3 focus = horse.seat.position + Vector3.up * 0.45f;
+                    Vector3 focus = horse.transform.TransformPoint(seatLocal) + Vector3.up * 0.45f;
                     focusSmooth = frames == 0 ? focus : Vector3.SmoothDamp(focusSmooth, focus, ref vel, 0.08f, Mathf.Infinity, dt);
                     Vector3 cam = solver.Solve(focusSmooth, yaw + rideYaw, 14f, 5.2f + speed * 0.12f, horse.transform, rider, dt);
                     Vector3 d = cam - focusSmooth;
