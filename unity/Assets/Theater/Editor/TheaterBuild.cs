@@ -284,20 +284,20 @@ namespace Theater.EditorTools
             }
             var spotAt = Find(inst.transform, "PT_Spot");
             stage.spot = Add("Follow Spot", LightType.Spot, spotAt != null ? spotAt.position : stage.marks[0].position + toHouse.normalized * 33f + Vector3.up * 8f,
-                70f, 30f, new Color(1f, 0.95f, 0.86f), 18f);
+                70f, 420f, new Color(1f, 0.95f, 0.86f), 18f);
             stage.spot.transform.LookAt(stage.marks[0].position + Vector3.up * 1.2f);
             stage.stageLights = new[]
             {
-                Add("Stage Wash L", LightType.Point, stage.marks[3].position + Vector3.up * 7f, 18f, 3.6f, new Color(1f, 0.84f, 0.66f)),
-                Add("Stage Wash R", LightType.Point, stage.marks[4].position + Vector3.up * 7f, 18f, 3.6f, new Color(1f, 0.84f, 0.66f)),
+                Add("Stage Wash L", LightType.Point, stage.marks[3].position + Vector3.up * 7f, 22f, 45f, new Color(1f, 0.84f, 0.66f)),
+                Add("Stage Wash R", LightType.Point, stage.marks[4].position + Vector3.up * 7f, 22f, 45f, new Color(1f, 0.84f, 0.66f)),
             };
             var chand = Find(inst.transform, "PT_Chandelier");
             stage.houseLights = new[]
             {
-                Add("Chandelier", LightType.Point, chand != null ? chand.position : stage.marks[0].position + toHouse.normalized * 21f + Vector3.up * 12f, 32f, 2.6f, new Color(1f, 0.82f, 0.6f)),
+                Add("Chandelier", LightType.Point, chand != null ? chand.position : stage.marks[0].position + toHouse.normalized * 21f + Vector3.up * 12f, 40f, 70f, new Color(1f, 0.82f, 0.6f)),
             };
-            Add("Stable Lamp", LightType.Point, stage.arrive.position + Vector3.up * 5f, 20f, 4.6f, new Color(1f, 0.86f, 0.68f));
-            Add("Stable Lamp 2", LightType.Point, stage.arrive.position + Vector3.up * 5f + toHouse.normalized * 8f, 18f, 3.8f, new Color(1f, 0.86f, 0.68f));
+            Add("Stable Lamp", LightType.Point, stage.arrive.position + Vector3.up * 5f, 20f, 28f, new Color(1f, 0.86f, 0.68f));
+            Add("Stable Lamp 2", LightType.Point, stage.arrive.position + Vector3.up * 5f + toHouse.normalized * 8f, 18f, 22f, new Color(1f, 0.86f, 0.68f));
             stage.lights = lights.ToArray();
 
             // The stage manager behind the desk.
@@ -392,6 +392,10 @@ namespace Theater.EditorTools
                 TheaterStage.LightInside();
                 if (sun != null) sun.intensity = 0f;
                 foreach (var a in stage.audience) if (a != null) a.SetActive(true);
+                var pit = stage.marks[0].position + (stage.marks[0].position - stage.start.position).normalized * 13f + Vector3.down * 1.2f;
+                foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+                    if (r.enabled && !r.transform.IsChildOf(root.transform) && r.bounds.Contains(pit))
+                        Debug.Log("[Theater] drawn in the pit: " + r.name + " (" + r.GetType().Name + ")");
                 Vector3 center = stage.marks[0].position, start = stage.start.position;
                 Vector3 house = (center - start); house.y = 0f; house.Normalize();
                 Vector3 side = Vector3.Cross(Vector3.up, house);

@@ -255,6 +255,9 @@ def auditorium():
         for a, b in ((-5.4, -3.9), (3.9, 5.4), (-17, -15.6), (15.6, 17)):
             m.box("th_carpet", ((a + b) / 2, y + ROW_D / 2 - 0.475, z + 0.005), (b - a, ROW_D, 0.02))
     m.box("th_carpet", (0, -9.0, -1.99), (34, 2.0, 0.02))               # cross aisle in front of the first row
+    m.box("th_wood", (0, -9.0, -3.5), (34, 2.0, 3.0))                   # under the cross aisle
+    for sx in (-1, 1):                                                    # floor beside the pit
+        m.box("th_wood", (sx * 15.25, -6.0, -3.5), (3.5, 4.0, 3.0))
     back = AUD_Y0 - ROWS * ROW_D                                          # about -23.3
     m.box("th_wood", (0, back - 5.0, row_z(ROWS) - 1.5), (34, 10.0, 3.0))    # promenade under the balcony
     m.box("th_carpet", (0, back - 5.0, row_z(ROWS) + 0.005), (34, 10.0, 0.02))

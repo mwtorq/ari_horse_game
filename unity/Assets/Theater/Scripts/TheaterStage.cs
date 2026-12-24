@@ -57,9 +57,9 @@ namespace Theater
         /// The clock sets the sky's light every frame, so this is put back each frame while inside.</summary>
         public static void LightInside()
         {
-            RenderSettings.ambientSkyColor = new Color(0.32f, 0.27f, 0.22f);
-            RenderSettings.ambientEquatorColor = new Color(0.26f, 0.21f, 0.17f);
-            RenderSettings.ambientGroundColor = new Color(0.16f, 0.12f, 0.10f);
+            RenderSettings.ambientSkyColor = new Color(0.40f, 0.37f, 0.33f);
+            RenderSettings.ambientEquatorColor = new Color(0.34f, 0.30f, 0.26f);
+            RenderSettings.ambientGroundColor = new Color(0.20f, 0.17f, 0.14f);
         }
     }
 }
