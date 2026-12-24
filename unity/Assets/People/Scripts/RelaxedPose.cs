@@ -9,7 +9,8 @@ namespace People
     /// stiff and spread, arms a little out from the sides at rest, and on the children a head that tips hard to one
     /// side in the talk gesture. This holds:
     /// - fingers in a loose relaxed curl with the thumb resting alongside (a pose built once from the bind pose at
-    ///   prefab build time by <see cref="Capture"/>, so it does not depend on how the clip's fingers retarget);
+    ///   prefab build time by <see cref="Capture"/>: each joint is bent to a set angle toward the palm, the palm side
+    ///   taken from the knuckles and checked against the thumb, so it does not depend on how the clip's fingers retarget);
     ///   while talking the clip's own finger motion keeps a share (<see cref="talkingHands"/>);
     /// - upper arms and forearms that hang no further out from the side than the clips do in Blender;
     /// - collarbones within a few degrees of rest, and head and neck roll (side tilt) capped; turning and nodding,
@@ -30,7 +31,7 @@ namespace People
         public float maxShoulderTurn = 12f;
         [Tooltip("Largest side tilt (roll) of the neck and of the head, degrees.")]
         public float maxNeckRoll = 4f, maxHeadRoll = 7f;
-        [Tooltip("Hold fingers in the relaxed pose. Off: the first try (PR 598) curled them backward into claws in Unity.")]
+        [Tooltip("Hold fingers in the relaxed pose (knuckle and middle joints bent to set angles toward the palm).")]
         public bool relaxFingers = true;
         [Tooltip("Turn splayed arms and raised collarbones in. Off: in Unity it bent the elbows forward instead.")]
         public bool capArms = false;
@@ -47,11 +48,13 @@ namespace People
         // The bone axes that point up and forward in the bind pose (person upright, facing +Z).
         [SerializeField, HideInInspector] Vector3 neckUp, neckFwd, headUp, headFwd;
 
-        // Finger curl at the knuckle, middle and end joint (degrees), index to little: a loose resting hand.
-        // Judged in Blender on Female_Adult_04 and Business_Male_01 with the idle and walk clips.
-        static readonly Vector3[] Curl = { new Vector3(18f, 22f, 8f), new Vector3(22f, 26f, 10f), new Vector3(27f, 28f, 12f), new Vector3(32f, 30f, 14f) };
+        // A loose resting hand, index to little: the knuckle and middle joint are bent to these angles toward the palm
+        // (measured from the bind pose, whatever its own curl), the end joint a further few degrees. The first try
+        // added a fixed curl to the bind pose, whose little finger is already bent 28 degrees: the fingers fanned
+        // into a claw (CI run 51615186782 logged the bends).
+        static readonly Vector3[] Bends = { new Vector3(18f, 24f, 8f), new Vector3(23f, 27f, 9f), new Vector3(28f, 30f, 10f), new Vector3(34f, 32f, 11f) };
         const float Unspread = 0.5f;            // share of each finger's spread from the middle finger taken out
-        const float ThumbIn = 0.5f;             // share of the thumb's angle to the curled index fingertip taken out
+        const float ThumbIn = 0.7f;             // share of the thumb's angle to the curled index fingertip taken out
         static readonly Vector2 ThumbFlex = new Vector2(8f, 12f);   // thumb middle and end joint
 
         static readonly int TalkingId = Animator.StringToHash("Talking");
@@ -220,6 +223,15 @@ namespace People
             return a.isHuman ? a.GetBoneTransform(b) : null;
         }
 
+        // Turns a joint so its bone d bends deg degrees toward the palm (negative: away from it).
+        static void CurlJoint(Transform joint, Vector3 d, Vector3 palm, float deg)
+        {
+            var toPalm = Vector3.ProjectOnPlane(palm, d);
+            if (toPalm.sqrMagnitude < 1e-8f || Mathf.Abs(deg) < 0.01f) return;
+            if (deg < 0f) { toPalm = -toPalm; deg = -deg; }
+            joint.rotation = Part(Quaternion.FromToRotation(d, toPalm.normalized), deg / 90f) * joint.rotation;
+        }
+
         static Quaternion Part(Quaternion q, float share) => Quaternion.SlerpUnclamped(Quaternion.identity, q, share);
 
         /// <summary>Builds the relaxed finger pose and stores the rest pose it is measured from. Call in the editor
@@ -268,14 +280,17 @@ namespace People
                         if (d.sqrMagnitude > 1e-8f && m.sqrMagnitude > 1e-8f)
                             ch[k][0].rotation = Part(Quaternion.FromToRotation(d, m), Unspread) * ch[k][0].rotation;
                     }
-                    for (int k = 1; k < 5; k++)   // curl each joint toward the palm
-                        for (int j = 0; j < 3; j++)
-                        {
-                            var d = (j < 2 ? ch[k][j + 1].position - ch[k][j].position : ch[k][2].position - ch[k][1].position).normalized;
-                            var toPalm = Vector3.ProjectOnPlane(palm, d);
-                            if (toPalm.sqrMagnitude < 1e-8f) continue;
-                            ch[k][j].rotation = Part(Quaternion.FromToRotation(d, toPalm.normalized), Curl[k - 1][j] / 90f) * ch[k][j].rotation;
-                        }
+                    for (int k = 1; k < 5; k++)   // bend the knuckle and middle joint to set angles toward the palm, then the end joint a little
+                    {
+                        for (int j = 0; j < 2; j++)
+                            for (int pass = 0; pass < 2; pass++)
+                            {
+                                var parent = j == 0 ? ch[k][0].position - hand.position : ch[k][j].position - ch[k][j - 1].position;
+                                var d = ch[k][j + 1].position - ch[k][j].position;
+                                CurlJoint(ch[k][j], d, palm, Mathf.Clamp(Bends[k - 1][j] - Bend(parent, d, palm), -30f, 45f));
+                            }
+                        CurlJoint(ch[k][2], ch[k][2].position - ch[k][1].position, palm, Bends[k - 1][2]);
+                    }
                     {   // thumb in alongside the curled index finger, its two end joints a little bent
                         var d = ch[0][1].position - ch[0][0].position;
                         var idx = ch[1][2].position - ch[0][0].position;   // toward the curled index finger's last joint
