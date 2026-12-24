@@ -171,6 +171,7 @@ def stage():
         m.cyl("th_gold", (x, y, 0.035), 0.35, 0.012, sides=16)
     # Orchestra pit in front, with a rail on the audience side.
     m.box("th_wall_low", (0, -6.0, -2.6), (26, 4.0, 0.2))
+    m.box("th_black", (0, -6.0, -3.3), (27.0, 4.8, 1.2))                   # solid under the pit floor
     m.box("th_wall_low", (0, -8.0, -1.6), (26, 0.2, 2.0))
     m.box("th_gold", (0, -8.0, -0.55), (26, 0.1, 0.1))
     for x in range(-12, 13, 3):
@@ -254,6 +255,9 @@ def auditorium():
         for a, b in ((-5.4, -3.9), (3.9, 5.4), (-17, -15.6), (15.6, 17)):
             m.box("th_carpet", ((a + b) / 2, y + ROW_D / 2 - 0.475, z + 0.005), (b - a, ROW_D, 0.02))
     m.box("th_carpet", (0, -9.0, -1.99), (34, 2.0, 0.02))               # cross aisle in front of the first row
+    m.box("th_wood", (0, -9.0, -3.5), (34, 2.0, 3.0))                   # under the cross aisle
+    for sx in (-1, 1):                                                    # floor beside the pit
+        m.box("th_wood", (sx * 15.25, -6.0, -3.5), (3.5, 4.0, 3.0))
     back = AUD_Y0 - ROWS * ROW_D                                          # about -23.3
     m.box("th_wood", (0, back - 5.0, row_z(ROWS) - 1.5), (34, 10.0, 3.0))    # promenade under the balcony
     m.box("th_carpet", (0, back - 5.0, row_z(ROWS) + 0.005), (34, 10.0, 0.02))

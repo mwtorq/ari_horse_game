@@ -134,7 +134,13 @@ namespace Travelers
             var app = fig != null ? fig.GetComponent<People.RiderAppearance>() : null;
             if (app == null) return;
             var r = new System.Random(name.GetHashCode() ^ System.Environment.TickCount);
-            string[] shirts = { "redPlaid", "bluePlaid", "greenFlannel", "creamSweater", "chambrayShirt", "sageShirt", "oatmealSweater", "denimJacket", "oliveJacket", "charcoalSweater", "blueOxford", "navySweater", "forestSweater", "whiteTee", "navyTee" };
+            // Dressed for the season: tees and light shirts in summer, sweaters and jackets in fall and winter.
+            var season = Rider.Seasons.Now;
+            string[] shirts =
+                season == Rider.Seasons.Season.Summer ? new[] { "redPlaid", "bluePlaid", "chambrayShirt", "sageShirt", "blueOxford", "whiteTee", "navyTee", "forestTee", "skyTee", "blackTee" } :
+                season == Rider.Seasons.Season.Winter ? new[] { "creamSweater", "oatmealSweater", "charcoalSweater", "navySweater", "forestSweater", "burgundySweater", "denimJacket", "oliveJacket", "redJacket" } :
+                season == Rider.Seasons.Season.Fall ? new[] { "greenFlannel", "redPlaid", "oatmealSweater", "denimJacket", "oliveJacket", "charcoalSweater", "mustardSweater", "chambrayShirt" } :
+                new[] { "redPlaid", "bluePlaid", "greenFlannel", "chambrayShirt", "sageShirt", "creamSweater", "denimJacket", "blueOxford", "navySweater" };
             string[] westernPants = { "westernJeans", "indigoJeans", "brownJeans", "grayJeans", "lightJeans" };
             string[] englishPants = { "tanBreeches", "beigeBreeches", "grayBreeches", "navyBreeches", "englishJods" };
             string[] westernBoots = { "longWesternBoots", "brownBoots", "tanBoots" };
@@ -148,6 +154,16 @@ namespace Travelers
             app.hairColor = colors[r.Next(colors.Length)];
             app.skin = r.Next(4) == 0 ? "black" : "white";
             app.Apply();
+            // Headwear (Rider.Headwear): most English riders wear a helmet; many Western riders a felt hat.
+            string hat = english ? (r.Next(100) < 85 ? "helmet" : "") : (r.Next(100) < 55 ? "western" : "");
+            Color[] felts = { new Color(0.36f, 0.25f, 0.16f), new Color(0.62f, 0.5f, 0.34f), new Color(0.12f, 0.11f, 0.1f), new Color(0.78f, 0.72f, 0.6f) };
+            Color[] shells = { new Color(0.08f, 0.08f, 0.09f), new Color(0.09f, 0.12f, 0.22f), new Color(0.3f, 0.22f, 0.15f) };
+            Color shell = hat == "helmet" ? shells[r.Next(shells.Length)] : felts[r.Next(felts.Length)];
+            Color trim = hat == "helmet" ? new Color(0.05f, 0.05f, 0.05f) : shell * 0.6f;
+            try { Rider.Headwear.Put(fig.gameObject, hat, shell, trim, hat == "helmet" ? 0.16f : 0.08f); }
+            catch (System.Exception e) { Debug.LogWarning("[Travelers] hat: " + e.Message); }
+            try { Rider.TallBoots.Fit(fig.gameObject); }          // tall boots tucked over the breeches, as on your rider
+            catch (System.Exception e) { Debug.LogWarning("[Travelers] boots: " + e.Message); }
         }
 
         static void Pick(People.RiderAppearance app, string category, string[] wanted, System.Random r)

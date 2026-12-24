@@ -225,19 +225,37 @@ namespace Travelers
         // ------------------------------------------------------------------ drawing
         float H => Mathf.Max(44f, RanchHud.ButtonBase * 0.12f);
 
+        int rows, rowsLast = 1;
+
         Rect Slot(int row, float widthInH = 2.6f)
         {
             float h = H;
-            return new Rect(GameScreen.safeArea.x + h * 0.5f, GameScreen.height * 0.42f + h * 1.25f + row * h * 1.15f, h * widthInH, h);
+            rows = Mathf.Max(rows, row + 1);
+            // The column starts where the Talk button sits, and moves up when the list is long, so the last row
+            // stays above the bottom quarter of the screen (the move pad) on an upright phone (B707 sizes).
+            float top = GameScreen.height * 0.42f + h * 1.25f;
+            float bottom = GameScreen.height - RanchHud.BottomInset - GameScreen.height * 0.22f;
+            top = Mathf.Max(RanchHud.TopInset + h * 1.4f, Mathf.Min(top, bottom - rowsLast * h * 1.15f));
+            return new Rect(GameScreen.safeArea.x + h * 0.5f, top + row * h * 1.15f, h * widthInH, h);
         }
 
         bool Press(Rect r, string text)
         {
             // Wide enough for its words, every button (B705): grow to the right, up to most of the screen.
             float need = button.CalcSize(new GUIContent(text)).x + H * 0.6f;
-            r.width = Mathf.Min(Mathf.Max(r.width, need), GameScreen.safeArea.xMax - r.x - H * 0.5f);
+            float room = GameScreen.safeArea.xMax - r.x - H * 0.5f;
+            r.width = Mathf.Min(Mathf.Max(r.width, need), room);
+            // Narrow phone: the words shrink (to 70% at most) rather than run past the button's ends.
+            int was = button.fontSize;
+            while (need > room && button.fontSize > was * 0.7f)
+            {
+                button.fontSize--;
+                need = button.CalcSize(new GUIContent(text)).x + H * 0.6f;
+            }
             drawn.Add(r);
-            return RanchHud.Button(r, text, button);
+            bool hit = RanchHud.Button(r, text, button);
+            button.fontSize = was;
+            return hit;
         }
 
         bool OverGui(Vector2 gui)
@@ -251,6 +269,8 @@ namespace Travelers
         {
             if (Event.current.type == EventType.Layout)
             {
+                rowsLast = Mathf.Max(1, rows);
+                rows = 0;
                 last.Clear();
                 last.AddRange(drawn);
                 drawn.Clear();

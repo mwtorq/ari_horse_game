@@ -12,7 +12,7 @@ namespace GameSound.EditorTools
     public class SoundImportRules : AssetPostprocessor
     {
         // Bump when the rules change so cached imports (the CI Library cache) are redone.
-        public override uint GetVersion() => 3;
+        public override uint GetVersion() => 4;
 
         void OnPreprocessAudio()
         {
@@ -26,8 +26,13 @@ namespace GameSound.EditorTools
             var s = importer.defaultSampleSettings;
             if (oneShot)
             {
-                s.compressionFormat = AudioCompressionFormat.PCM;
-                s.loadType = AudioClipLoadType.DecompressOnLoad;
+                // Short clicks and steps stay raw PCM. Longer one-shots (bird calls, horns, shimmers: 100 KB or more
+                // as wav) are ADPCM, kept compressed: still instant, but about a quarter of the memory (B805).
+                long bytes = 0;
+                try { bytes = new System.IO.FileInfo(assetPath).Length; } catch (System.Exception) { }
+                bool longer = bytes >= 100 * 1024;
+                s.compressionFormat = longer ? AudioCompressionFormat.ADPCM : AudioCompressionFormat.PCM;
+                s.loadType = longer ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad;
             }
             else
             {
