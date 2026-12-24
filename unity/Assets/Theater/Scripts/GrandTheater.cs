@@ -47,7 +47,38 @@ namespace Theater
         /// <summary>Share of the seats taken: about a third for a newcomer, full for the star of the Grand.</summary>
         public static float Fill => Mathf.Clamp01(0.35f + 0.65f * Fame / 300f);
         static int Day => RanchClock.Instance != null ? RanchClock.Instance.day : Mathf.Max(1, RanchStore.GetInt("ranch_clock_day", 1));
+#if UNITY_EDITOR
+        static float stillHour = -1f;
+        static float Hour => stillHour >= 0f ? stillHour : RanchClock.Instance != null ? RanchClock.Instance.hour : 12f;
+
+        /// <summary>Editor stills only (Theater.EditorTools.TheaterHudShots): 0 nothing, 1 the Theater page, 2 signing
+        /// up for the matinee, 3 a cue card in the dressage act, 4 the results. Saves nothing.</summary>
+        public void ForStill(int mode)
+        {
+            stage = FindFirstObjectByType<TheaterStage>();
+            player = FindFirstObjectByType<RanchPlayer>();
+            stillHour = mode == 0 ? -1f : 13.25f;
+            pageOpen = mode == 1;
+            signUp = mode == 2;
+            running = mode == 3;
+            results = mode == 4;
+            nearManager = mode == 2;
+            busy = false; fade = 0f; said = ""; saidUntil = 0f;
+            picks.Clear();
+            chosen = Act.Liberty;
+            act = Act.Dressage;
+            show = 0;
+            cues = Routine(Act.Dressage);
+            cue = 2;
+            gapUntil = 0f;
+            cueAt = Time.time - 3f;
+            cueNote = ""; cueNoteUntil = 0f;
+            lastStars = 4; lastCoins = 50; lastGems = 1; lastFameChange = 8;
+            lastLine = "7 of 9 cues.  +50 coins, +16 XP  +1 gem";
+        }
+#else
         static float Hour => RanchClock.Instance != null ? RanchClock.Instance.hour : 12f;
+#endif
         public static bool Done(int show) => RanchStore.GetInt("theater_done_" + show, 0) >= Day;
 
         /// <summary>The show you can sign up for now (0 matinee, 1 evening), or -1.</summary>
