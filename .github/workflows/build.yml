@@ -1,0 +1,678 @@
+name: A Horse Chapter build
+
+# One workflow, three jobs side by side, each its own check (user ask, Dec 23, 2026, B670):
+#   - README check: a PR into ongoing or main that changes the game (unity/Assets/**) must change README.md, or
+#     say [no readme] in its description (B641-B643). Runs on every PR, again on every merge into ongoing or
+#     main (GitHub skips PR runs when the head commit says [skip ci]; the merge commit never does), and by hand
+#     for one PR number. It never checks out or runs the PR's code: it reads the file list and description
+#     through the API with a read-only token.
+#   - iOS: the Linux job generates the ranch scene, renders the review stills it is asked for and exports the
+#     Xcode project with game-ci; the macOS job archives it unsigned and zips the SideStore IPA (B610-B612).
+#     Builds of ongoing (and main) make the IPA and render no stills unless the commit says [shots: ...];
+#     thread branches are check builds (no IPA unless [ipa], all stills unless [shots: ...] or [no shots]).
+#   - Android: the same project as one APK to install by hand, never published to a store (B660). Builds of
+#     ongoing (and main) always make it; thread branches only when the head commit says [apk].
+# The Unity jobs run only on pushes that change unity/** (or this file), as before. Each Unity job keeps its own
+# per-branch queue: the run in flight always finishes and only the newest waiting push builds.
+# Secrets: UNITY_LICENSE (.ulf contents), UNITY_EMAIL, UNITY_PASSWORD; optional ANDROID_KEYSTORE_BASE64,
+# ANDROID_KEYSTORE_PASS, ANDROID_KEYALIAS_NAME, ANDROID_KEYALIAS_PASS (see the Android "Signing key" step).
+on:
+  push:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+    branches: [ongoing, main]
+  workflow_dispatch:
+    inputs:
+      unity:
+        description: 'Run the Unity builds (no = README check only)'
+        type: choice
+        options: ['yes', 'no']
+        default: 'yes'
+      ipa:
+        description: 'Make the IPA (auto = only on ongoing and main)'
+        type: choice
+        options: [auto, 'yes', 'no']
+        default: auto
+      apk:
+        description: 'Make the APK (auto = only on ongoing and main)'
+        type: choice
+        options: [auto, 'yes', 'no']
+        default: auto
+      shots:
+        description: 'Stills: auto, all, none, or file-name prefixes such as breed,people'
+        type: string
+        default: auto
+      pr:
+        description: 'README check for this pull request number (empty = skip)'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+  pull-requests: read
+
+env:
+  UNITY_VERSION: 6000.3.29f1
+  BUILD_NAME: AHorseChapter
+
+jobs:
+  readme:
+    name: Game changes come with a README change
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref_name == 'ongoing' || github.ref_name == 'main')) || (github.event_name == 'workflow_dispatch' && inputs.pr != '')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          PR_IN: ${{ github.event.pull_request.number || inputs.pr }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          PR="$PR_IN"
+          if [ "$EVENT" = "push" ]; then
+            # The PR that this pushed (merge) commit came from, if any.
+            PR="$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '[.[] | select(.merged_at != null)][0].number // empty')"
+            if [ -z "$PR" ]; then echo "This push is not a merged pull request."; exit 0; fi
+          fi
+          case "$PR" in ''|*[!0-9]*) echo "::error::No pull request number."; exit 1 ;; esac
+          echo "Checking pull request #$PR"
+          # Description and head branch come from the API, so an edit made since the event counts.
+          BODY="$(gh api "repos/$REPO/pulls/$PR" --jq '.body // ""')"
+          HEAD_REF="$(gh api "repos/$REPO/pulls/$PR" --jq '.head.ref')"
+          # A merge of ongoing into main carries README changes already checked on ongoing.
+          if [ "$HEAD_REF" = "ongoing" ]; then echo "ongoing into main: checked on each PR into ongoing."; exit 0; fi
+          files="$(mktemp)"
+          page=1
+          while :; do
+            gh api "repos/$REPO/pulls/$PR/files?per_page=100&page=$page" --jq '.[].filename' > page.txt
+            cat page.txt >> "$files"
+            [ "$(wc -l < page.txt)" -lt 100 ] && break
+            page=$((page + 1))
+          done
+          game="$(grep -c '^unity/Assets/' "$files" || true)"
+          readme="$(grep -cx 'README.md' "$files" || true)"
+          echo "Files changed: $(wc -l < "$files"); game files: $game; README changed: $readme"
+          if [ "$game" -eq 0 ]; then echo "No game files changed."; exit 0; fi
+          if [ "$readme" -gt 0 ]; then echo "README.md is updated in this PR."; exit 0; fi
+          # HTML comments (the PR template's hints) don't count.
+          # No grep -q in a pipe: it exits at the first match, the commands before it then get a broken pipe,
+          # and pipefail turned that into a failure (B643, PR 380). Clean the text first, then test it.
+          clean="$(printf '%s' "$BODY" | perl -0pe 's/<!--.*?-->//gs' | tr 'A-Z' 'a-z')"
+          if [[ "$clean" == *"[no readme]"* ]]; then
+            echo "The PR description says [no readme]: no player-facing change."; exit 0
+          fi
+          echo "::error title=README not updated::Pull request #$PR changes the game (unity/Assets) but not README.md. Update \"The game\" and \"What's in the game\" (and the 42-point table if a design point moved), or add [no readme] to the PR description if a player can't see the change."
+          exit 1
+
+
+  plan:
+    name: Decide what this build makes
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      unity: ${{ steps.plan.outputs.unity }}
+      ipa: ${{ steps.plan.outputs.ipa }}
+      apk: ${{ steps.plan.outputs.apk }}
+      shots: ${{ steps.plan.outputs.shots }}
+    steps:
+      # The commit message goes in through env, never into the script text.
+      - name: Decide Unity, IPA, APK and stills
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref_name }}
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+          HEAD_MSG: ${{ github.event.head_commit.message }}
+          IN_UNITY: ${{ inputs.unity }}
+          IN_IPA: ${{ inputs.ipa }}
+          IN_APK: ${{ inputs.apk }}
+          IN_SHOTS: ${{ inputs.shots }}
+        run: |
+          set -uo pipefail
+          # Unity builds only when the push changes unity/** or this workflow (the old path filter).
+          unity=yes
+          if [ "$EVENT" = "push" ]; then
+            if [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then
+              if files="$(gh api "repos/$REPO/compare/$BEFORE...$SHA" --jq '.files[].filename' 2>/dev/null)"; then
+                n="$(printf '%s\n' "$files" | grep -c . || true)"
+                hit="$(printf '%s\n' "$files" | grep -cE '^(unity/|\.github/workflows/build\.yml$)' || true)"
+                # The compare list stops at 300 files: a bigger push builds to be safe.
+                if [ "$hit" -eq 0 ] && [ "$n" -lt 300 ]; then unity=no; fi
+                echo "Files changed: $n; Unity or workflow files: $hit"
+              fi
+            fi
+          elif [ "$EVENT" = "workflow_dispatch" ] && [ "$IN_UNITY" = "no" ]; then
+            unity=no
+          fi
+          download=no
+          if [ "$REF" = "ongoing" ] || [ "$REF" = "main" ]; then download=yes; fi
+          ipa="$download"; apk="$download"
+          if [ "$download" = "yes" ]; then shots=none; else shots=all; fi
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            case "$IN_IPA" in yes|no) ipa="$IN_IPA" ;; esac
+            case "$IN_APK" in yes|no) apk="$IN_APK" ;; esac
+            want="$(printf '%s' "${IN_SHOTS:-auto}" | tr 'A-Z' 'a-z' | tr -cd 'a-z0-9_,-')"
+            if [ -n "$want" ] && [ "$want" != "auto" ]; then shots="$want"; fi
+          else
+            msg="$(printf '%s' "$HEAD_MSG" | tr 'A-Z' 'a-z')"
+            # A download build always makes the IPA and APK on a push (a squash merge carries every branch
+            # commit's tags). Tags are tested on a variable, never with grep -q in a pipe (B643).
+            if [ "$download" = "no" ]; then
+              if [[ "$msg" == *"[no ipa]"* ]]; then ipa=no; elif [[ "$msg" == *"[ipa]"* ]]; then ipa=yes; fi
+              if [[ "$msg" == *"[apk]"* ]]; then apk=yes; fi
+            fi
+            if [[ "$msg" == *"[no shots]"* ]]; then shots=none; fi
+            tag="$(printf '%s' "$msg" | grep -oE '\[shots: *[a-z0-9_, -]+\]' | head -1 | sed -E 's/^\[shots: *//; s/\]$//' | tr -d ' ' || true)"
+            if [ -n "$tag" ]; then shots="$tag"; fi
+          fi
+          [ -n "$shots" ] || shots=all
+          if [ "$unity" = "no" ]; then ipa=no; apk=no; fi
+          for k in unity ipa apk; do
+            if [ "${!k}" = "yes" ]; then echo "$k=true" >> "$GITHUB_OUTPUT"; else echo "$k=false" >> "$GITHUB_OUTPUT"; fi
+          done
+          echo "shots=$shots" >> "$GITHUB_OUTPUT"
+          {
+            echo "### What this build makes"
+            echo "- Unity builds: $unity"
+            echo "- IPA: $ipa"
+            echo "- APK: $apk"
+            echo "- Stills: \`$shots\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "Unity: $unity, IPA: $ipa, APK: $apk, stills: $shots"
+
+  export:
+    name: iOS export (Linux)
+    needs: plan
+    if: needs.plan.outputs.unity == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    # One iOS export per branch at a time; the one in flight always finishes, only the newest waiting builds.
+    concurrency:
+      group: build-ios-${{ github.ref }}
+      cancel-in-progress: false
+    permissions:
+      contents: write   # only for the ci-screenshots branch below
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Check Unity secrets
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          missing=""
+          [ -n "$UNITY_LICENSE" ] || missing="$missing UNITY_LICENSE"
+          [ -n "$UNITY_EMAIL" ] || missing="$missing UNITY_EMAIL"
+          [ -n "$UNITY_PASSWORD" ] || missing="$missing UNITY_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing (see unity/README.md)"
+            exit 1
+          fi
+
+      # The runners have about 100 GB free, so the old "free disk space" step (1 to 2.5 min) is gone (B612).
+      # Unity's Library: only restored here. GitHub lets a branch read its own caches and main's, never
+      # ongoing's, so ongoing saves its own copy and also hands it to the "Unity cache for thread branches"
+      # workflow, which saves it in main's scope where every thread branch can read it (B612). Thread branches
+      # save nothing, which keeps the 10 GB cache store from evicting the shared copy.
+      - name: Restore Unity Library
+        uses: actions/cache/restore@v6
+        with:
+          path: unity/Library
+          key: unity-library-ios-v2-${{ hashFiles('unity/Packages/manifest.json', 'unity/ProjectSettings/ProjectVersion.txt') }}-${{ github.run_id }}
+          restore-keys: |
+            unity-library-ios-v2-${{ hashFiles('unity/Packages/manifest.json', 'unity/ProjectSettings/ProjectVersion.txt') }}-
+            unity-library-ios-${{ hashFiles('unity/Packages/manifest.json', 'unity/ProjectSettings/ProjectVersion.txt') }}-
+            unity-library-ios-v2-
+
+      - name: Generate scene and export Xcode project
+        uses: game-ci/unity-builder@v5
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity
+          targetPlatform: iOS
+          unityVersion: ${{ env.UNITY_VERSION }}
+          customImage: unityci/editor:ubuntu-${{ env.UNITY_VERSION }}-ios-4
+          buildMethod: Ranch.EditorTools.RanchBuild.BuildIOS
+          buildsPath: build
+          buildName: ${{ env.BUILD_NAME }}
+          versioning: None
+          allowDirtyBuild: true
+          customParameters: -ranchScreenshot /github/workspace/build/screenshots/ranch-editor.png -ranchShots ${{ needs.plan.outputs.shots }}
+
+      - name: Upload ranch screenshot
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: ranch-screenshot
+          path: build/screenshots/
+          if-no-files-found: warn
+          retention-days: 14
+
+      # Artifact downloads need a signed-in browser and a storage host that changes per run. Keeping the latest
+      # render on a one-commit branch makes it readable at a stable raw URL for review. Never fails the build.
+      - name: Publish screenshot to the ci-screenshots branch
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC_SHA: ${{ github.sha }}
+          SRC_REF: ${{ github.ref_name }}
+        run: |
+          if ! ls build/screenshots/*.png >/dev/null 2>&1; then echo "no screenshot to publish"; exit 0; fi
+          tmp="$(mktemp -d)"
+          cp build/screenshots/*.png "$tmp/"
+          printf 'Unity editor render of the ranch scene.\n\nrun: %s\ncommit: %s\nbranch: %s\n' "$GITHUB_RUN_ID" "$SRC_SHA" "$SRC_REF" > "$tmp/README.md"
+          cd "$tmp"
+          git init -q
+          git checkout -q --orphan ci-screenshots
+          git add ./*.png README.md
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Ranch screenshot from run $GITHUB_RUN_ID [skip ci]"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-screenshots
+
+      # Ongoing's Library: saved in ongoing's own scope (its next build starts warm), and handed to the
+      # "Unity cache for thread branches" workflow for main's scope (see "Restore Unity Library" above).
+      - name: Pack Unity Library for thread branches
+        if: github.ref == 'refs/heads/ongoing'
+        continue-on-error: true
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" unity/Library
+          tar -C unity -cf - Library | zstd -T0 -3 -q -o unity-library.tar.zst
+          ls -la unity-library.tar.zst
+
+      - name: Save Unity Library for ongoing
+        if: github.ref == 'refs/heads/ongoing'
+        continue-on-error: true
+        uses: actions/cache/save@v6
+        with:
+          path: unity/Library
+          key: unity-library-ios-v2-${{ hashFiles('unity/Packages/manifest.json', 'unity/ProjectSettings/ProjectVersion.txt') }}-${{ github.run_id }}
+
+      - name: Upload Unity Library
+        if: github.ref == 'refs/heads/ongoing'
+        continue-on-error: true
+        uses: actions/upload-artifact@v6
+        with:
+          name: unity-library
+          path: unity-library.tar.zst
+          if-no-files-found: warn
+          retention-days: 1
+          compression-level: 0
+
+      - name: Pack Xcode project
+        if: needs.plan.outputs.ipa == 'true'
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" build
+          du -sh "build/iOS/$BUILD_NAME"
+          tar -C build/iOS -czf xcode-project.tgz "$BUILD_NAME"
+          ls -la xcode-project.tgz
+
+      - uses: actions/upload-artifact@v6
+        if: needs.plan.outputs.ipa == 'true'
+        with:
+          name: xcode-project
+          path: xcode-project.tgz
+          if-no-files-found: error
+          retention-days: 2
+          compression-level: 0
+
+  ipa:
+    name: iOS IPA (macOS)
+    needs: [plan, export]
+    if: needs.plan.outputs.ipa == 'true' && needs.export.result == 'success'
+    runs-on: macos-15
+    timeout-minutes: 60
+    # One IPA run at a time per branch (CLAUDE.md).
+    concurrency:
+      group: build-ipa-${{ github.ref }}
+      cancel-in-progress: false
+    permissions:
+      contents: write   # only for the unity-dev-latest prerelease below
+    steps:
+      - name: Use Xcode 26
+        run: |
+          XCODE_APP=""
+          for c in /Applications/Xcode_26.3.app /Applications/Xcode_26.2.app /Applications/Xcode_26.1.1.app /Applications/Xcode_26.0.1.app; do
+            if [ -d "$c" ]; then XCODE_APP="$c"; break; fi
+          done
+          if [ -z "$XCODE_APP" ]; then
+            echo "Xcode 26 is not installed on this runner." >&2
+            ls /Applications | grep -i xcode || true
+            exit 1
+          fi
+          sudo xcode-select -s "$XCODE_APP"
+          xcodebuild -version
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: xcode-project
+
+      # B149: a compiler cache (ccache) was tried here and measured: the generated C++ is compiled by
+      # il2cpp's own builder inside a script phase, so it saw 54 files and saved no time. Removed (B612).
+      - name: Archive unsigned
+        run: |
+          tar -xzf xcode-project.tgz
+          cd "$BUILD_NAME"
+          DD="$RUNNER_TEMP/dd"
+          START=$(date +%s)
+          xcodebuild \
+            -project Unity-iPhone.xcodeproj \
+            -scheme Unity-iPhone \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -archivePath "$RUNNER_TEMP/ranch.xcarchive" \
+            -derivedDataPath "$DD" \
+            -quiet \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            archive
+          SECS=$(( $(date +%s) - START ))
+          {
+            echo "### Xcode archive"
+            echo "- Time: ${SECS} s"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "Xcode archive took ${SECS} s"
+
+      - name: Package SideStore IPA
+        run: |
+          APP="$(find "$RUNNER_TEMP/ranch.xcarchive/Products/Applications" -maxdepth 1 -name '*.app' | head -1)"
+          if [ -z "$APP" ]; then echo "No .app in archive" >&2; exit 1; fi
+          BID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")"
+          if [ "$BID" != "com.timberwilde.ahorsechapter" ]; then echo "Unexpected bundle id $BID" >&2; exit 1; fi
+          mkdir -p dist/Payload
+          cp -R "$APP" dist/Payload/
+          IPA="$BUILD_NAME-${GITHUB_RUN_NUMBER}-unsigned.ipa"
+          (cd dist && zip -qry "$IPA" Payload)
+          BYTES="$(stat -f%z "dist/$IPA")"
+          {
+            echo "### Unity SideStore IPA"
+            echo "- File: \`$IPA\`"
+            echo "- Size: $BYTES bytes ($(( BYTES / 1048576 )) MiB)"
+            echo "- Bundle ID: \`$BID\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "IPA=dist/$IPA" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: unity-sidestore-ipa
+          path: ${{ env.IPA }}
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+      # Release notes for every build (user ask, B211): what was merged since the build that the
+      # download last held. Saved as the run artifact `release-notes` and used as the text of the
+      # download page. Never fails the build.
+      - name: Release notes
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SRC_SHA: ${{ github.sha }}
+          SRC_REF: ${{ github.ref_name }}
+        run: |
+          if [ "$SRC_REF" = "ongoing" ]; then tag=unity-dev-latest; elif [ "$SRC_REF" = "claude/project-thread-1uj8tj" ]; then tag=unity-dev-world; else tag=unity-dev-preview; fi
+          run_url="https://github.com/$GH_REPO/actions/runs/$GITHUB_RUN_ID"
+          old="$(gh api "repos/$GH_REPO/releases/tags/$tag" --jq .body 2>/dev/null || true)"
+          prev="$(printf '%s\n' "$old" | grep -oE 'commit [0-9a-f]{40}' | head -1 | cut -d' ' -f2 || true)"
+          prev_run="$(printf '%s\n' "$old" | grep -oE 'Run [0-9]+' | head -1 | cut -d' ' -f2 || true)"
+          BYTES="$(wc -c < "$IPA" | tr -d ' ')"
+          : > commits.tsv
+          if [ -n "$prev" ] && [ "$prev" != "$SRC_SHA" ]; then
+            gh api "repos/$GH_REPO/compare/$prev...$SRC_SHA" \
+              --jq '.commits[] | [.sha[0:7], (.parents|length|tostring), (.commit.message|split("\n")[0])] | @tsv' > commits.tsv 2>/dev/null || : > commits.tsv
+          fi
+          {
+            echo "# A Horse Chapter dev build, run $GITHUB_RUN_ID"
+            echo
+            echo "- Run: [$GITHUB_RUN_ID]($run_url)"
+            echo "- Branch: \`$SRC_REF\`, commit \`$SRC_SHA\`"
+            echo "- Built: $(date -u +%Y-%m-%dT%H:%MZ)"
+            echo "- IPA: $(( BYTES / 1048576 )) MiB, unsigned, for SideStore"
+            echo
+            if [ -s commits.tsv ]; then
+              echo "## Pull requests merged since the last build${prev_run:+ (run $prev_run)}"
+              echo
+              # Merge commits are titled "Merge pull request #N ..." or, with the repository's merge title set
+              # to the pull request title, "PR title (#N)".
+              prs="$(awk -F'\t' '$2 != "1" { print $3 }' commits.tsv | grep -oE '^Merge pull request #[0-9]+|\(#[0-9]+\)$' | grep -oE '[0-9]+' | sort -n -u || true)"
+              : > build-title.txt
+              if [ -n "$prs" ]; then
+                for n in $prs; do
+                  t="$(gh api "repos/$GH_REPO/pulls/$n" --jq .title 2>/dev/null || true)"
+                  printf -- '- #%s %s\n' "$n" "${t% \[skip ci\]}"
+                  printf '#%s %s; ' "$n" "${t% \[skip ci\]}" >> build-title.txt
+                done
+              else
+                echo "- None"
+              fi
+              echo
+              echo "## Commits ($(grep -c . commits.tsv | tr -d ' '))"
+              echo
+              awk -F'\t' '$2 == "1" { printf "- %s %s\n", $1, $3 }' commits.tsv | tail -n 80
+            elif [ -n "$prev" ]; then
+              echo "No changes since the last build${prev_run:+ (run $prev_run)}."
+            else
+              echo "First build for this download; no earlier build to compare with."
+            fi
+          } > release-notes.md
+          cat release-notes.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: release-notes
+          path: release-notes.md
+          if-no-files-found: warn
+          retention-days: 30
+
+      # Fixed download addresses (artifact hosts change per run). Only builds of `ongoing` replace the
+      # tester's download (unity-dev-latest); builds of any other branch go to unity-dev-preview.
+      - name: Publish IPA to a prerelease
+        # A hand-started build of ongoing publishes too (it is the tester's download).
+        if: github.event_name == 'push' || github.ref == 'refs/heads/ongoing'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SRC_SHA: ${{ github.sha }}
+          SRC_REF: ${{ github.ref_name }}
+        run: |
+          if [ "$SRC_REF" = "ongoing" ]; then tag=unity-dev-latest; title="Unity dev build (latest, ongoing)"; elif [ "$SRC_REF" = "claude/project-thread-1uj8tj" ]; then tag=unity-dev-world; title="Unity dev build (world map preview)"; else tag=unity-dev-preview; title="Unity dev build (branch preview)"; fi
+          cp "$IPA" AHorseChapter-dev-unsigned.ipa
+          # The title says what is inside (user rule, Dec 22, 2026): the pull requests since the last build.
+          inside="$(head -c 180 build-title.txt 2>/dev/null | sed 's/; *$//' || true)"
+          title="$title, run $GITHUB_RUN_ID${inside:+: $inside}"
+          notes="Unsigned SideStore dev build from CI. Not a release. Run $GITHUB_RUN_ID (https://github.com/$GH_REPO/actions/runs/$GITHUB_RUN_ID), branch $SRC_REF, commit $SRC_SHA, built $(date -u +%Y-%m-%dT%H:%MZ)."
+          # The first line above must keep "Run <id>" and "commit <sha>": the next build reads them.
+          if [ -s release-notes.md ]; then notes="$notes"$'\n\n'"$(tail -n +2 release-notes.md | head -c 100000)"; fi
+          # Keep the line the Android job wrote about its APK on the same page (B660).
+          apk_line="$(gh release view "$tag" --json body --jq .body 2>/dev/null | grep '^Android APK: ' | tail -1 || true)"
+          if [ -n "$apk_line" ]; then notes="$notes"$'\n\n'"$apk_line"; fi
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release edit "$tag" --prerelease --title "$title" --notes "$notes"
+          else
+            gh release create "$tag" --prerelease --title "$title" --notes "$notes"
+          fi
+          gh release upload "$tag" AHorseChapter-dev-unsigned.ipa --clobber
+
+  apk:
+    name: Android APK (Linux)
+    needs: plan
+    if: needs.plan.outputs.apk == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    concurrency:
+      group: build-android-${{ github.ref }}
+      cancel-in-progress: false
+    permissions:
+      contents: write   # only for the download prerelease below
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Check Unity secrets
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          missing=""
+          [ -n "$UNITY_LICENSE" ] || missing="$missing UNITY_LICENSE"
+          [ -n "$UNITY_EMAIL" ] || missing="$missing UNITY_EMAIL"
+          [ -n "$UNITY_PASSWORD" ] || missing="$missing UNITY_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing (see unity/README.md)"
+            exit 1
+          fi
+          df -h /
+
+      # The signing key. It must be the same in every build, or a new APK will not install over the old one
+      # (and removing the old one removes its saves). With no key secrets set, the key is derived from the
+      # Unity license secret by unity/Tools/ci/android_signing_key.py: the same secret always gives the same
+      # key, and nothing is stored in the repository. The four ANDROID_* secrets, when set, are used instead.
+      # The key file sits inside the project folder (the only place the build container sees) and is deleted
+      # right after the build.
+      - name: Signing key
+        id: key
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          SEED: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            printf '%s' "$KEYSTORE_B64" | base64 --decode > unity/ahc-signing.keystore
+            echo "signed=the key in the repository's ANDROID secrets" >> "$GITHUB_OUTPUT"
+          else
+            python3 -m pip install -q cryptography
+            python3 unity/Tools/ci/android_signing_key.py unity/ahc-signing.keystore > key.txt
+            pass="$(grep '^pass=' key.txt | cut -d= -f2)"
+            alias="$(grep '^alias=' key.txt | cut -d= -f2)"
+            rm -f key.txt
+            echo "::add-mask::$pass"
+            echo "pass=$pass" >> "$GITHUB_OUTPUT"
+            echo "alias=$alias" >> "$GITHUB_OUTPUT"
+            echo "signed=the project's own key (the same in every build)" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Android's imported assets differ from iOS's, so this Library has its own cache. Only ongoing saves it
+      # (a branch can read its own caches and main's, never ongoing's; an [apk] build of a thread branch
+      # imports from scratch).
+      - name: Restore Unity Library
+        uses: actions/cache/restore@v6
+        with:
+          path: unity/Library
+          key: unity-library-android-v1-${{ hashFiles('unity/Packages/manifest.json', 'unity/ProjectSettings/ProjectVersion.txt') }}-${{ github.run_id }}
+          restore-keys: |
+            unity-library-android-v1-${{ hashFiles('unity/Packages/manifest.json', 'unity/ProjectSettings/ProjectVersion.txt') }}-
+            unity-library-android-v1-
+
+      # No stills here: the iOS export renders them, and the scene is the same one.
+      - name: Generate scene and build the APK
+        uses: game-ci/unity-builder@v5
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity
+          targetPlatform: Android
+          unityVersion: ${{ env.UNITY_VERSION }}
+          customImage: unityci/editor:ubuntu-${{ env.UNITY_VERSION }}-android-4
+          buildMethod: Ranch.EditorTools.RanchBuild.BuildAndroid
+          buildsPath: build
+          buildName: ${{ env.BUILD_NAME }}
+          versioning: None
+          allowDirtyBuild: true
+          androidExportType: androidPackage
+          androidVersionCode: ${{ github.run_number }}
+          androidKeystoreName: ahc-signing.keystore
+          androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_PASS || steps.key.outputs.pass }}
+          androidKeyaliasName: ${{ secrets.ANDROID_KEYALIAS_NAME || steps.key.outputs.alias }}
+          androidKeyaliasPass: ${{ secrets.ANDROID_KEYALIAS_PASS || steps.key.outputs.pass }}
+          customParameters: -ranchScreenshot /github/workspace/build/screenshots/ranch-editor.png -ranchShots none
+
+      - name: Remove the signing key file
+        if: always()
+        run: rm -f unity/ahc-signing.keystore
+
+      - name: Save Unity Library for ongoing
+        if: github.ref == 'refs/heads/ongoing'
+        continue-on-error: true
+        uses: actions/cache/save@v6
+        with:
+          path: unity/Library
+          key: unity-library-android-v1-${{ hashFiles('unity/Packages/manifest.json', 'unity/ProjectSettings/ProjectVersion.txt') }}-${{ github.run_id }}
+
+      - name: Check and name the APK
+        env:
+          SIGNED: ${{ steps.key.outputs.signed }}
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" build
+          SRC="build/Android/$BUILD_NAME.apk"
+          if [ ! -f "$SRC" ]; then
+            echo "No APK at $SRC" >&2
+            ls -laR build/Android 2>/dev/null | head -50 || true
+            exit 1
+          fi
+          # The package name, read from the APK itself.
+          AAPT="$(ls -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}"/build-tools/*/ 2>/dev/null | sort -V | tail -1)aapt2"
+          PKG=""
+          if [ -x "$AAPT" ]; then PKG="$("$AAPT" dump packagename "$SRC" 2>/dev/null || true)"; fi
+          if [ -n "$PKG" ] && [ "$PKG" != "com.timberwilde.ahorsechapter" ]; then echo "Unexpected package name $PKG" >&2; exit 1; fi
+          mkdir -p dist
+          APK="dist/$BUILD_NAME-android-${GITHUB_RUN_NUMBER}.apk"
+          cp "$SRC" "$APK"
+          BYTES="$(stat -c%s "$APK")"
+          {
+            echo "### Android APK"
+            echo "- File: \`$(basename "$APK")\`"
+            echo "- Size: $BYTES bytes ($(( BYTES / 1048576 )) MiB)"
+            echo "- Package: \`${PKG:-not read}\`, version code $GITHUB_RUN_NUMBER"
+            echo "- Signed with: $SIGNED"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "APK=$APK" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: unity-android-apk
+          path: ${{ env.APK }}
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+      # The same fixed download pages as the IPA: builds of `ongoing` go to unity-dev-latest, builds of any
+      # other branch to unity-dev-preview. A prerelease on GitHub, not a store. The iOS IPA job writes the
+      # page's title and notes; this adds the APK and one line saying which run built it.
+      - name: Publish APK to a prerelease
+        if: github.event_name == 'push' || github.ref == 'refs/heads/ongoing'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SRC_SHA: ${{ github.sha }}
+          SRC_REF: ${{ github.ref_name }}
+          SIGNED: ${{ steps.key.outputs.signed }}
+        run: |
+          if [ "$SRC_REF" = "ongoing" ]; then tag=unity-dev-latest; else tag=unity-dev-preview; fi
+          cp "$APK" AHorseChapter-dev.apk
+          line="Android APK: Unity Android run $GITHUB_RUN_ID (https://github.com/$GH_REPO/actions/runs/$GITHUB_RUN_ID), branch $SRC_REF, commit $SRC_SHA, built $(date -u +%Y-%m-%dT%H:%MZ), signed with $SIGNED."
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --prerelease --title "Unity dev build" --notes "$line"
+          fi
+          gh release upload "$tag" AHorseChapter-dev.apk --clobber
+          # Replace this job's own line in the notes and keep the rest as the iOS IPA job wrote it.
+          gh release view "$tag" --json body --jq .body | grep -v '^Android APK: ' > notes.md || true
+          printf '\n%s\n' "$line" >> notes.md
+          gh release edit "$tag" --notes-file notes.md

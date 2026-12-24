@@ -434,6 +434,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Merging:** the user merges by day. Overnight on Dec 19 and Dec 23 the user let threads merge their own compiled PRs into `ongoing` (never `main`); "It isn't overnight anymore" (Dec 23, 7:02 AM) ended it.
 - **Dec 23, 3:09 PM:** "You need to act on these failures yourself": the README thread watches every Actions run on `ongoing`, `main` and open PRs every 10 minutes, fixes what it can and sends the exact error to the owning thread otherwise.
 - **Dec 23, 4:33 PM:** "every 10 ongoing PR, make ongoing->main PR": after every 10 PRs merged into `ongoing` (counted from the last `ongoing` → `main` merge), a thread opens the `ongoing` → `main` PR, titled with what players get, listing the PRs, after checking that the `ongoing` build is green and the README is current. The user merges it.
+- **Dec 23, 5:38 PM:** "why did 425 contain 15 PR? the instruction was every 10": each `ongoing` → `main` PR holds exactly 10 PRs. It comes from a branch cut at the 10th PR's merge commit, checked by that branch's own build, without waiting for a later `ongoing` build.
+- **Dec 23, 5:17 PM (B670):** "can we make readme check/IPA/APK one action with 3 steps?" / "parallel steps?": one workflow, `.github/workflows/build.yml`, with the README check, iOS and Android as parallel jobs, each its own check. Tags, caches and download pages unchanged.
 
 ## 22. Assets, licenses and secrets
 
