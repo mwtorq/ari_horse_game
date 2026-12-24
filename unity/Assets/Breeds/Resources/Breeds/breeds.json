@@ -955,9 +955,9 @@
           "source": "",
           "texture": "Breeds/Art/Textures/horse_coat_akhalteke_golden.jpg",
           "tint": [
-            1,
-            1,
-            1
+            1.05,
+            0.95,
+            0.74
           ],
           "hair": [
             0.9,
