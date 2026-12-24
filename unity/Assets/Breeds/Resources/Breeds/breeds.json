@@ -36,6 +36,11 @@
           "bone": "BN_Hair_0",
           "pitch": 0.0,
           "scale": 1.66
+        },
+        {
+          "bone": "tail_hair",
+          "pitch": 0.0,
+          "scale": 1.2
         }
       ],
       "coats": [
@@ -199,6 +204,11 @@
           "bone": "BN_Hair_0",
           "pitch": 0.0,
           "scale": 1.57
+        },
+        {
+          "bone": "tail_hair",
+          "pitch": 0.0,
+          "scale": 1.1
         }
       ],
       "coats": [
@@ -308,12 +318,17 @@
         {
           "bone": "BN_Hair_0",
           "pitch": 0.0,
-          "scale": 1.4
+          "scale": 1.15
         },
         {
           "bone": "head",
           "pitch": 2,
           "scale": 0.96
+        },
+        {
+          "bone": "tail_hair",
+          "pitch": 0.0,
+          "scale": 0.92
         }
       ],
       "coats": [
@@ -450,6 +465,11 @@
           "bone": "BN_Hair_0",
           "pitch": 0.0,
           "scale": 1.84
+        },
+        {
+          "bone": "tail_hair",
+          "pitch": 0.0,
+          "scale": 1.15
         }
       ],
       "coats": [
@@ -600,7 +620,7 @@
         {
           "bone": "BN_Hair_0",
           "pitch": 0.0,
-          "scale": 1.93
+          "scale": 2.05
         },
         {
           "bone": "BN_Hair_1",
@@ -611,6 +631,11 @@
           "bone": "neck_mid",
           "pitch": -6,
           "scale": 1.0
+        },
+        {
+          "bone": "tail_hair",
+          "pitch": 0.0,
+          "scale": 1.25
         }
       ],
       "coats": [
@@ -659,6 +684,11 @@
           "bone": "head",
           "pitch": 8,
           "scale": 1.1
+        },
+        {
+          "bone": "tail_hair",
+          "pitch": 0.0,
+          "scale": 0.8
         }
       ],
       "coats": [
@@ -745,7 +775,12 @@
         {
           "bone": "BN_Hair_0",
           "pitch": 0.0,
-          "scale": 1.23
+          "scale": 1.1
+        },
+        {
+          "bone": "tail_hair",
+          "pitch": 0.0,
+          "scale": 0.95
         }
       ],
       "coats": [
@@ -894,7 +929,12 @@
         {
           "bone": "BN_Hair_0",
           "pitch": 0.0,
-          "scale": 1.31
+          "scale": 1.0
+        },
+        {
+          "bone": "tail_hair",
+          "pitch": 0.0,
+          "scale": 0.75
         }
       ],
       "coats": [
@@ -1006,6 +1046,11 @@
           "bone": "BN_Hair_0",
           "pitch": 0.0,
           "scale": 1.66
+        },
+        {
+          "bone": "tail_hair",
+          "pitch": 0.0,
+          "scale": 1.15
         }
       ],
       "coats": [
@@ -1157,7 +1202,12 @@
         {
           "bone": "BN_Hair_0",
           "pitch": 0.0,
-          "scale": 1.8
+          "scale": 2.0
+        },
+        {
+          "bone": "tail_hair",
+          "pitch": 0.0,
+          "scale": 1.06
         }
       ],
       "coats": [
@@ -1287,6 +1337,11 @@
           "bone": "BN_Hair_0",
           "pitch": 0.0,
           "scale": 0.85
+        },
+        {
+          "bone": "tail_hair",
+          "pitch": 0.0,
+          "scale": 0.8
         }
       ],
       "coats": [
@@ -1470,12 +1525,17 @@
         {
           "bone": "BN_Hair_0",
           "pitch": 0.0,
-          "scale": 1.75
+          "scale": 1.9
         },
         {
           "bone": "neck_mid",
           "pitch": -8,
           "scale": 1.0
+        },
+        {
+          "bone": "tail_hair",
+          "pitch": 0.0,
+          "scale": 1.25
         }
       ],
       "coats": [
@@ -1542,7 +1602,7 @@
         {
           "bone": "BN_Hair_0",
           "pitch": 0.0,
-          "scale": 1.57
+          "scale": 1.8
         },
         {
           "bone": "neck_base",
@@ -1553,6 +1613,11 @@
           "bone": "head",
           "pitch": 6,
           "scale": 1.06
+        },
+        {
+          "bone": "tail_hair",
+          "pitch": 0.0,
+          "scale": 1.1
         }
       ],
       "coats": [
@@ -1615,6 +1680,11 @@
           "bone": "head",
           "pitch": 8,
           "scale": 1.1
+        },
+        {
+          "bone": "tail_hair",
+          "pitch": 0.0,
+          "scale": 1.2
         }
       ],
       "coats": [
@@ -1678,6 +1748,11 @@
           "bone": "BN_Hair_0",
           "pitch": 0.0,
           "scale": 1.57
+        },
+        {
+          "bone": "tail_hair",
+          "pitch": 0.0,
+          "scale": 0.8
         }
       ],
       "coats": [
@@ -1739,7 +1814,12 @@
         {
           "bone": "BN_Hair_0",
           "pitch": 0.0,
-          "scale": 1.48
+          "scale": 1.1
+        },
+        {
+          "bone": "tail_hair",
+          "pitch": 0.0,
+          "scale": 0.85
         }
       ],
       "coats": [
@@ -1802,6 +1882,11 @@
           "bone": "BN_Hair_0",
           "pitch": 0.0,
           "scale": 1.48
+        },
+        {
+          "bone": "tail_hair",
+          "pitch": 0.0,
+          "scale": 0.85
         }
       ],
       "coats": [
@@ -1904,6 +1989,11 @@
           "bone": "BN_Hair_0",
           "pitch": 0.0,
           "scale": 1.15
+        },
+        {
+          "bone": "tail_hair",
+          "pitch": 0.0,
+          "scale": 0.7
         }
       ],
       "coats": [
@@ -1958,6 +2048,11 @@
           "bone": "BN_Hair_0",
           "pitch": 0.0,
           "scale": 1.15
+        },
+        {
+          "bone": "tail_hair",
+          "pitch": 0.0,
+          "scale": 0.75
         }
       ],
       "coats": [
@@ -2010,6 +2105,11 @@
           "bone": "head",
           "pitch": 0.0,
           "scale": 1.08
+        },
+        {
+          "bone": "tail_hair",
+          "pitch": 0.0,
+          "scale": 1.1
         }
       ],
       "coats": [
@@ -2062,6 +2162,11 @@
           "bone": "head",
           "pitch": 0.0,
           "scale": 1.08
+        },
+        {
+          "bone": "tail_hair",
+          "pitch": 0.0,
+          "scale": 1.15
         }
       ],
       "coats": [
@@ -2219,6 +2324,11 @@
           "bone": "tail",
           "pitch": 24,
           "scale": 1.0
+        },
+        {
+          "bone": "tail_hair",
+          "pitch": 0.0,
+          "scale": 1.2
         }
       ],
       "coats": [
@@ -2445,6 +2555,11 @@
           "bone": "BN_Hair_0",
           "pitch": 0.0,
           "scale": 0.9
+        },
+        {
+          "bone": "tail_hair",
+          "pitch": 0.0,
+          "scale": 0.95
         }
       ],
       "coats": [
@@ -2549,6 +2664,11 @@
           "bone": "BN_Hair_0",
           "pitch": 0.0,
           "scale": 0.9
+        },
+        {
+          "bone": "tail_hair",
+          "pitch": 0.0,
+          "scale": 0.95
         }
       ],
       "coats": [
@@ -2640,12 +2760,17 @@
         {
           "bone": "BN_Hair_0",
           "pitch": 0.0,
-          "scale": 1.66
+          "scale": 1.8
         },
         {
           "bone": "neck_mid",
           "pitch": -8,
           "scale": 1.0
+        },
+        {
+          "bone": "tail_hair",
+          "pitch": 0.0,
+          "scale": 1.2
         }
       ],
       "coats": [
@@ -2698,6 +2823,11 @@
           "bone": "tail",
           "pitch": 14,
           "scale": 1.0
+        },
+        {
+          "bone": "tail_hair",
+          "pitch": 0.0,
+          "scale": 1.15
         }
       ],
       "coats": [
@@ -2805,6 +2935,11 @@
           "bone": "BN_Hair_0",
           "pitch": 0.0,
           "scale": 1.4
+        },
+        {
+          "bone": "tail_hair",
+          "pitch": 0.0,
+          "scale": 1.06
         }
       ],
       "coats": [
@@ -2911,7 +3046,12 @@
         {
           "bone": "BN_Hair_0",
           "pitch": 0.0,
-          "scale": 1.66
+          "scale": 1.8
+        },
+        {
+          "bone": "tail_hair",
+          "pitch": 0.0,
+          "scale": 1.06
         }
       ],
       "coats": [
@@ -3137,7 +3277,12 @@
         {
           "bone": "BN_Hair_0",
           "pitch": 0.0,
-          "scale": 1.57
+          "scale": 1.75
+        },
+        {
+          "bone": "tail_hair",
+          "pitch": 0.0,
+          "scale": 1.2
         }
       ],
       "coats": [
