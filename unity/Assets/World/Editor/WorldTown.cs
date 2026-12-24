@@ -158,6 +158,8 @@ namespace World.EditorTools
             { "t_vineleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(0.9f, 0.95f, 0.82f), 0.12f) },          // Ridge Vineyard leaf cards (cut out, two-sided)
             { "t_vinecore", new Spec(null, null, C(0.11f, 0.22f, 0.08f), 0.08f) },                  // the dark hedge inside them
             { "t_grape", new Spec(null, null, C(0.15f, 0.06f, 0.17f), 0.45f) },                   // Ridge Vineyard bunches (B1021)
+            { "t_petal", new Spec(null, null, C(0.93f, 0.70f, 0.08f), 0.15f) },                   // Sunflower Fields petals (B1116)
+            { "t_seedhead", new Spec(null, null, C(0.22f, 0.13f, 0.05f), 0.1f) },                 // and their seed heads
             { "c_dark", new Spec(null, null, C(0.012f, 0.012f, 0.014f), 0f) },
             { "m_gem", new Spec(null, null, C(0.86f, 0.16f, 0.5f), 0.85f, 0f, 1.4f) },
             { "cave_floor", new Spec(Tex + "cave_floor_diff.jpg", Tex + "cave_floor_nor.jpg", C(0.8f, 0.76f, 0.7f), 0.05f) },
