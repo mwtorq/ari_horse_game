@@ -310,6 +310,20 @@ namespace People.EditorTools
                             (w.name + Mathf.RoundToInt(w.transform.position.x) + "," + Mathf.RoundToInt(w.transform.position.z)).GetHashCode());
                     for (int t = 0; t < at.Length; t++) if (at[t] >= hv.x && at[t] < hv.y) counts[t]++;
                 }
+                // Look-alikes: copies of one body (same prefab, outfit aside) standing within 60 m of each other.
+                {
+                    int twins = 0; float nearest = float.MaxValue;
+                    for (int x = 0; x < walkers.Length; x++)
+                        for (int y = x + 1; y < walkers.Length; y++)
+                        {
+                            string bx = walkers[x].name.Replace("(Clone)", "").Split(' ')[0], by = walkers[y].name.Replace("(Clone)", "").Split(' ')[0];
+                            if (!bx.StartsWith("Background_") || bx.Replace("_v1", "").Replace("_v2", "") != by.Replace("_v1", "").Replace("_v2", "")) continue;
+                            float dd = Vector3.Distance(walkers[x].transform.position, walkers[y].transform.position);
+                            nearest = Mathf.Min(nearest, dd);
+                            if (dd < 60f) twins++;
+                        }
+                    Debug.Log($"[People] look-alike probe: {twins} pairs of one body within 60 m, nearest pair {nearest:0} m");
+                }
                 Debug.Log($"[People] hours (all {walkers.Length} placed): " + string.Join(", ", at.Select((t, k) => $"{t:0}h {counts[k]}")));
             }
             Physics.SyncTransforms();
