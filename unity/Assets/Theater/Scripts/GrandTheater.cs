@@ -569,6 +569,7 @@ namespace Theater
             // The house fills and the curtain goes up.
             var clock = RanchClock.Instance;
             if (!rehearsal && clock != null && clock.hour < Curtain[show]) clock.hour = Curtain[show];
+            if (!rehearsal && Billing >= TheaterTroupe.MinBilling && TheaterTroupe.CanPlay(stage)) yield return CurtainRaiser();   // the Silverline Ponies open the show
             actHorses.Clear();
             if (a == Act.Liberty)
             {
@@ -625,6 +626,25 @@ namespace Theater
             for (float t = 1f; t > 0f; t -= Time.unscaledDeltaTime / 0.8f) { fade = t; yield return null; }
             fade = 0f;
             busy = false;
+        }
+
+        bool troupeOn;
+
+        // A featured act or higher waits in the wings while the Silverline Ponies open the show (TheaterTroupe).
+        IEnumerator CurtainRaiser()
+        {
+            var (at, yaw) = TheaterTroupe.Wing(stage);
+            var m = player.Mount;
+            if (m != null) { m.PlaceAt(at + Vector3.up * 0.1f, yaw); m.SetSafeSpot(at); player.SetSafeSpot(at); while (m.Gait > 0) m.StepGait(-1); }
+            else { PlacePlayer(at, stage.start); player.transform.rotation = Quaternion.Euler(0f, yaw, 0f); }
+            troupeOn = true;
+            Say($"Curtain up! {char.ToUpper(TheaterTroupe.Name[0]) + TheaterTroupe.Name.Substring(1)} open the show.", 3.5f);
+            for (float t = 1f; t > 0f; t -= Time.unscaledDeltaTime / 0.6f) { fade = t; yield return null; }
+            fade = 0f;
+            yield return TheaterTroupe.Play(stage, () => troupeOn = false, Applause);
+            troupeOn = false;
+            for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / 0.5f) { fade = t; yield return null; }
+            fade = 1f;
         }
 
         void PlacePlayer(Vector3 at, Transform face)
@@ -1054,6 +1074,7 @@ namespace Theater
                 if (pageOpen) DrawPage();
             }
             if (running) DrawCue();
+            if (troupeOn) { var w = CueRect(); Box(w, new Color(0.06f, 0.05f, 0.05f, 0.72f)); RanchHud.Label(new Rect(w.x, w.y, w.width, w.height * 0.7f), TheaterTroupe.CueCard, big); }
             if (results && !busy) DrawResults();
 
             GUI.depth = -40;

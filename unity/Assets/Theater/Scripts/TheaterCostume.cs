@@ -126,6 +126,10 @@ namespace Theater
             worn.Remove(h);
         }
 
+        /// <summary>Drops the record of a horse's costume and leaves the pieces on it (for a copy whose RanchHorse
+        /// is taken off once dressed, as TheaterTroupe does: the pieces go with the copy).</summary>
+        public static void Forget(RanchHorse h) { if (!ReferenceEquals(h, null)) worn.Remove(h); }
+
         // ------------------------------------------------------------------ fitting
 
         static SkinnedMeshRenderer Coat(RanchHorse h)
