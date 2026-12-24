@@ -155,10 +155,16 @@ def bust(m, x, y, z, mat, hair, rnd):
     stage (+y). Ordinary sizes and muted clothes: they are the house, not the show."""
     w = rnd.uniform(0.19, 0.23)
     zt = z + 0.5
-    m.lathe(mat, [(Vector((x, y, zt)), w * 0.9), (Vector((x, y, zt + 0.32)), w), (Vector((x, y, zt + 0.5)), w * 0.92),
-                  (Vector((x, y, zt + 0.58)), w * 0.55), (Vector((x, y, zt + 0.6)), 0.0)], sides=10, tip=True)
+    # The torso is wider than it is deep (a round one reads as a post from the stage), with upper arms down to the armrests.
+    for v in m.lathe(mat, [(Vector((x, y, zt)), w * 0.9), (Vector((x, y, zt + 0.32)), w), (Vector((x, y, zt + 0.5)), w * 0.92),
+                           (Vector((x, y, zt + 0.58)), w * 0.55), (Vector((x, y, zt + 0.6)), 0.0)], sides=10, tip=True):
+        v.co.x = x + (v.co.x - x) * 1.12
+        v.co.y = y + (v.co.y - y) * 0.62
+    for sx in (-1, 1):
+        m.box(mat, (x + sx * w * 1.1, y - 0.03, zt + 0.25), (0.075, 0.13, 0.4), rot=(0, sx * math.radians(6), 0))
     skin = "th_skin" + str(rnd.randint(0, 2))
     m.cyl(skin, (x, y, zt + 0.56), 0.05, 0.1, sides=8)
+    x += rnd.uniform(-0.025, 0.025)                    # a slight lean: nobody sits bolt upright
     hz = zt + 0.66
     head = [(Vector((x, y, hz)), 0.06), (Vector((x, y, hz + 0.06)), 0.088), (Vector((x, y, hz + 0.14)), 0.094),
             (Vector((x, y, hz + 0.21)), 0.07), (Vector((x, y, hz + 0.245)), 0.0)]
@@ -168,6 +174,9 @@ def bust(m, x, y, z, mat, hair, rnd):
     cap = [(Vector((x, y + 0.012, hz + 0.08 - (0.12 if long_hair else 0.0))), 0.098 if long_hair else 0.096),
            (Vector((x, y + 0.012, hz + 0.16)), 0.1), (Vector((x, y + 0.01, hz + 0.225)), 0.075), (Vector((x, y, hz + 0.26)), 0.0)]
     m.lathe(hair, cap, sides=10, tip=True)
+    if long_hair and rnd.random() < 0.35:              # some wear it up in a bun
+        m.lathe(hair, [(Vector((x, y - 0.1, hz + 0.1)), 0.0), (Vector((x, y - 0.1, hz + 0.14)), 0.05),
+                       (Vector((x, y - 0.1, hz + 0.2)), 0.04), (Vector((x, y - 0.1, hz + 0.22)), 0.0)], sides=8, tip=True)
 
 
 def stage():
