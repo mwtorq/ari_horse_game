@@ -560,6 +560,18 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
         m.box("t_iron", (tx, ccy - cd / 2 - 2.0, 0.5), (0.2, 1.0, 1.0))
     for x, dw, dh in doors:
         m.box("g_black", (x, y0 + 0.9, 0.012), (dw + 0.4, 1.4, 0.02))
+    # warm the gray lobbies (Unity stills, run 51504107870): wood panelling to door height round the main hall,
+    # a brass rail on it, and a grid of lit ceiling panels
+    for sx in (-1, 1):
+        m.box("t_wood", (sx * (RX - 0.14), (y0 + y1) / 2, 1.3), (0.04, y1 - y0 - 0.4, 2.6))
+        m.box("g_gold", (sx * (RX - 0.17), (y0 + y1) / 2, 2.62), (0.03, y1 - y0 - 0.4, 0.05))
+    for k in range(int((2 * RX - 1.0) / 3.0)):
+        px_ = -RX + 2.0 + k * 3.0
+        if all(abs(px_ - x) > dw / 2 + 0.3 for x, dw, dh in doors):
+            m.box("t_wood", (px_, y0 + 0.07, 1.3), (2.6, 0.04, 2.6))
+    for i in range(int((2 * RX - 2.0) / 4.0)):
+        for j in range(int((ccy - cd / 2 - y0 - 1.0) / 4.0)):
+            m.box("lamp_bulb", (-RX + 3.0 + i * 4.0, y0 + 2.5 + j * 4.0, HH - 0.02), (1.2, 1.2, 0.02))
     for sx, kind in ((-1, left), (1, right)):
         xa, xb = (x0, -RX) if sx < 0 else (RX, x1)
         xm = (xa + xb) / 2
@@ -1224,10 +1236,10 @@ def aquarium(m):
     # the ocean tunnel in the middle: a long glass walk with water on both sides and overhead
     TY0, TY1 = -2.0, y1
     for sx in (-1, 1):
-        m.box("t_water", (sx * 6.0, (TY0 + TY1) / 2 + 1.0, Z + 1.8), (2.8, TY1 - TY0 - 2.0, 3.6))
-        m.box("t_glass", (sx * 3.75, (TY0 + TY1) / 2 + 1.0, Z + 1.6), (0.06, TY1 - TY0 - 2.0, 3.2))
+        m.box("t_water", (sx * 6.7, (TY0 + TY1) / 2 + 1.0, Z + 1.8), (2.2, TY1 - TY0 - 2.0, 3.6))   # the deep water behind
+        m.box("t_pane", (sx * 3.75, (TY0 + TY1) / 2 + 1.0, Z + 1.6), (0.06, TY1 - TY0 - 2.0, 3.2))
     m.box("t_water", (0, (TY0 + TY1) / 2 + 1.0, Z + 4.85), (7.5, TY1 - TY0 - 2.0, 1.4))
-    m.box("t_glass", (0, (TY0 + TY1) / 2 + 1.0, Z + 3.63), (7.5, TY1 - TY0 - 2.0, 0.06))
+    m.box("t_pane", (0, (TY0 + TY1) / 2 + 1.0, Z + 3.63), (7.5, TY1 - TY0 - 2.0, 0.06))
     import random as _r
     rr = _r.Random(5)
     for k in range(26):                                                   # fish, rays and two sharks in the tunnel
@@ -1244,16 +1256,16 @@ def aquarium(m):
     # realism pass: a sand bed, kelp, rocks and coral behind the tunnel glass, bigger fish with tails, a jellyfish
     # column in the hall, info panels by the tanks and a whale skeleton hung over the entrance hall
     for sx in (-1, 1):
-        m.box("t_beachrock", (sx * 6.0, (TY0 + TY1) / 2 + 1.0, Z + 0.05), (2.7, TY1 - TY0 - 2.1, 0.1))
+        m.box("t_beachrock", (sx * 4.7, (TY0 + TY1) / 2 + 1.0, Z + 0.05), (1.8, TY1 - TY0 - 2.1, 0.1))
         for k in range(10):
             ky = TY0 + 2.0 + k * (TY1 - TY0 - 3.0) / 9
-            kx = sx * rr.uniform(4.8, 7.0)
+            kx = sx * rr.uniform(4.3, 5.4)
             for q in range(3):
                 m.beam("g_leaf", (kx, ky + q * 0.15, Z + 0.1), (kx + rr.uniform(-0.3, 0.3), ky + q * 0.15 + rr.uniform(-0.3, 0.3), Z + rr.uniform(1.8, 3.2)), 0.1, 0.03)
-            m.box(rr.choice(("t_beachrock", "m_coral", "m_shell")), (sx * rr.uniform(4.2, 7.0), ky + 0.6, Z + 0.3), (0.7, 0.6, 0.5), rot=(0, 0, rr.uniform(0, 3)))
+            m.box(rr.choice(("t_beachrock", "m_coral", "m_shell")), (sx * rr.uniform(4.2, 5.3), ky + 0.6, Z + 0.3), (0.6, 0.6, 0.5), rot=(0, 0, rr.uniform(0, 3)))
     for k in range(18):
         sx = rr.choice((-1, 1))
-        fx, fy, fz = sx * rr.uniform(4.2, 6.5), rr.uniform(TY0 + 1.5, TY1 - 1.0), Z + rr.uniform(0.8, 3.0)
+        fx, fy, fz = sx * rr.uniform(4.0, 5.4), rr.uniform(TY0 + 1.5, TY1 - 1.0), Z + rr.uniform(0.8, 3.0)
         mt = rr.choice(("g_orange", "t_blue", "g_gold", "m_fish", "t_white"))
         s = rr.uniform(0.6, 1.2)
         m.box(mt, (fx, fy, fz), (0.12 * s, 0.55 * s, 0.25 * s))
