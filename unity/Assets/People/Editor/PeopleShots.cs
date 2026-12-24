@@ -380,6 +380,19 @@ namespace People.EditorTools
                     var pi = w.GetComponent<PersonInfo>();
                     if (pi == null || pi.displayName != "Marge") continue;
                     var kt = w.transform;
+                    {
+                        Renderer near = null; float nd = 400f;
+                        foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+                        {
+                            if (!r.name.StartsWith("Shop_")) continue;
+                            float dd = (r.bounds.center - kt.position).sqrMagnitude;
+                            if (dd < nd) { nd = dd; near = r; }
+                        }
+                        Debug.Log($"[People] keeper probe Marge at {kt.position} facing {kt.eulerAngles.y:0}; nearest shop {(near ? near.name + " bounds " + near.bounds : "none")}");
+                    }
+                    cam.transform.position = kt.position + kt.forward * 9.5f + Vector3.up * 1.6f;   // out front, through the door
+                    cam.transform.LookAt(kt.position + Vector3.up * 1.45f);
+                    render(cam, Path.Combine(dir, "people-sidewalk-keeper-marge-door.png"));
                     cam.transform.position = kt.position + kt.forward * 3.2f + kt.right * 0.6f + Vector3.up * 1.6f;
                     cam.transform.LookAt(kt.position + Vector3.up * 1.45f);
                     render(cam, Path.Combine(dir, "people-sidewalk-keeper-marge.png"));
