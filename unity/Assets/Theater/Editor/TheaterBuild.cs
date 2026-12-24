@@ -88,16 +88,7 @@ namespace Theater.EditorTools
             if (n != null) { m.SetTexture("_BumpMap", n); m.SetFloat("_BumpScale", 1f); m.EnableKeyword("_NORMALMAP"); }
             m.SetFloat("_Smoothness", s.smooth);
             m.SetFloat("_Metallic", s.metal);
-            if (key == "th_crowd")
-            {
-                // A soft fill on the audience: the house lights come from the stage side and leave the faces in
-                // hard shadow, so the atlas also glows faintly through itself (about a quarter of its color).
-                m.EnableKeyword("_EMISSION");
-                m.SetTexture("_EmissionMap", t);
-                m.SetColor("_EmissionColor", new Color(0.26f, 0.24f, 0.22f));
-                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
-            }
-            else if (s.emit > 0f)
+            if (s.emit > 0f)
             {
                 m.EnableKeyword("_EMISSION");
                 m.SetColor("_EmissionColor", s.tint * s.emit);

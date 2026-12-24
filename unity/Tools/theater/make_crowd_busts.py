@@ -23,6 +23,7 @@ SUITS = 5                     # the first five wear dark suits: the orchestra an
 HEAD_TRIS, BODY_TRIS = 200, 240     # triangles per person: the face is what people look at
 CELL = 256                     # an 8 x 8 grid: the 16 heads in the top two rows, then the 48 clothes colorways
 ATLAS_W, ATLAS_H = 2048, 2048
+FACE_GAMMA = 0.8
 MODELS = os.path.join("Assets", "People", "Art", "Models")
 PTEX = os.path.join("Assets", "People", "Art", "Textures")
 ATLAS = os.path.join("Assets", "Theater", "Art", "Textures", "theater_crowd_atlas.jpg")
@@ -105,6 +106,10 @@ def main():
                  "RB_%s_body_v2_col.jpg" % rb]
         for (x, y, size), f in zip(spots, files):
             im = Image.open(os.path.join(PTEX, f)).convert("RGB").resize((size, size), Image.LANCZOS)
+            if f.endswith("_head_col.jpg"):
+                # The house lights come from the stage side and leave faces in hard shade, so the faces are lifted
+                # here (a gentle gamma), which keeps the one plain lit material.
+                im = im.point(lambda c: int(255 * (c / 255.0) ** FACE_GAMMA + 0.5))
             atlas.paste(im, (x, y))
         tris = []
         for low, head in pieces:
