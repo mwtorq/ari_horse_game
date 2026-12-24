@@ -26,6 +26,9 @@ namespace Theater
     /// empty stage: house lights up, empty seats, quiet practice music, no applause, no pay or fame, as often as you
     /// like; the results give the stars, the cues hit and a tip for the weakest cue. A rehearsal writes none of the
     /// show's saves (only the count "theater_rehearsals").
+    /// After a show (not a rehearsal) played to the end with 4 or 5 stars, the results offer one encore: three of the
+    /// act's flashiest cues on the same stage, to the same house. Two of the three earn a bonus of a quarter of the
+    /// show's pay and +3 stage fame, through the same saves as the show; fewer earn nothing extra.
     /// The three-dot list has a Theater page (row 10). Needs no scene wiring beyond the hall (TheaterStage): it adds
     /// itself to the player when the ranch scene loads.
     /// </summary>
@@ -81,6 +84,7 @@ namespace Theater
             cueNote = ""; cueNoteUntil = 0f;
             lastStars = 4; lastCoins = 50; lastGems = 1; lastFameChange = 8;
             lastLine = "7 of 9 cues.  +50 coins, +16 XP  +1 gem";
+            encore = false; encoreOffer = true; lastShowCoins = 50; encoreLine = "";
         }
 #else
         static float Hour => RanchClock.Instance != null ? RanchClock.Instance.hour : 12f;
@@ -354,6 +358,116 @@ namespace Theater
         int lastStars, lastCoins, lastGems, lastFameChange;
         string lastLine = "";
         AudioSource music, crowd;
+        // the encore: offered once after a 4- or 5-star show
+        public const int EncoreCues = 2, EncoreFame = 3;                    // cues of 3 to hit for the bonus, and its fame
+        public const float EncoreShare = 0.25f;                             // the bonus: a quarter of the show's pay
+        bool encore, encoreOffer;
+        int lastShowCoins;
+        string encoreLine = "";
+
+        /// <summary>The encore's three cues: the act's hardest and flashiest, taken from its routine.</summary>
+        static Cue[] EncoreRoutine(Act a)
+        {
+            var r = Routine(a);
+            int[] pick = a == Act.Dressage ? new[] { 3, 4, 5 }             // collected canter, pirouette, piaffe
+                : a == Act.Trick ? new[] { 1, 2, 3 }                        // gallop, the flower hoop, sprint
+                : new[] { 1, 2, 7 };                                        // across, back across, the bow on the center mark
+            var e = new Cue[pick.Length];
+            for (int i = 0; i < pick.Length; i++) e[i] = r[pick[i]];
+            e[0].window = Mathf.Max(e[0].window, 10f);                     // the first starts from the halt
+            return e;
+        }
+
+        /// <summary>Why the encore cannot go on now, or null.</summary>
+        string EncoreRefusal()
+        {
+            if (!inside || !stage.Inside(Body)) return "Come back on stage for the encore.";
+            if (act != Act.Liberty && player.Mount == null) return "Get back on your horse for the encore.";
+            if (act == Act.Liberty && player.Mount != null) return "Get off for the liberty encore.";
+            return null;
+        }
+
+        IEnumerator BeginEncore()
+        {
+            busy = true;
+            results = false;
+            encoreOffer = false;                                            // one encore a show
+            encore = true;
+            encoreLine = "";
+            for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / 0.5f) { fade = t; yield return null; }
+            fade = 1f;
+            if (act == Act.Liberty)
+            {
+                PlacePlayer(stage.start.position, stage.start);
+                int k = 0;
+                foreach (var h in actHorses)
+                {
+                    if (h == null) continue;
+                    if (!h.gameObject.activeSelf) h.gameObject.SetActive(true);
+                    h.CancelStall();
+                    Vector3 side = stage.start.right * (k == 0 ? -2.2f : k == 1 ? 2.2f : 0f) - stage.start.forward * (k == 2 ? 2.6f : 0.6f);
+                    h.PlaceAt(stage.start.position + side + Vector3.up * 0.1f, stage.start.eulerAngles.y);
+                    h.SetSafeSpot(stage.start.position + side);
+                    h.StayWith(player.transform);
+                    k++;
+                }
+            }
+            else
+            {
+                var m = player.Mount;
+                m.PlaceAt(stage.start.position + Vector3.up * 0.1f, stage.start.eulerAngles.y);
+                m.SetSafeSpot(stage.start.position);
+                player.SetSafeSpot(stage.start.position);
+                while (m.Gait > 0) m.StepGait(-1);
+            }
+            if (stage.hoop != null) stage.hoop.SetActive(act == Act.Trick);
+            foreach (var ch in actHorses) TheaterCostume.Dress(ch);         // the act's costume again for the encore
+            foreach (var l in stage.houseLights) if (l != null) l.intensity *= 0.35f;
+            cues = EncoreRoutine(act);
+            cueScore = new float[cues.Length];
+            cue = 0;
+            hits = 0;
+            score = 0f;
+            offStageFor = 0f;
+            running = true;
+            gapUntil = Time.time + 4f;
+            cueAt = gapUntil;
+            StartCue();
+            PlayMusic(act);
+            Applause(0.8f);                                                 // the house calls you back
+            Say("Encore! Three more for the house.", 3f);
+            yield return new WaitForSecondsRealtime(0.3f);
+            for (float t = 1f; t > 0f; t -= Time.unscaledDeltaTime / 0.6f) { fade = t; yield return null; }
+            fade = 0f;
+            busy = false;
+        }
+
+        // The encore's end: the bonus (through the show's own pay and fame saves) or a kind word, then the bows.
+        void EndEncore(string why)
+        {
+            encore = false;
+            if (why.Length == 0 && hits >= EncoreCues)
+            {
+                int billing = Billing;
+                int bonus = Mathf.Max(1, Mathf.RoundToInt(lastShowCoins * EncoreShare));
+                RanchStore.SetInt("theater_fame", Fame + EncoreFame);
+                string pay = RanchWallet.Earn(bonus, hits * 2);
+                RanchStore.Flush();
+                lastCoins += bonus;
+                lastFameChange += EncoreFame;
+                int newBilling = Billing;
+                encoreLine = $"Encore: {hits} of {cues.Length} cues!  {pay}  +{EncoreFame} stage fame"
+                    + (newBilling > billing ? $"\nYou're billed as {Billings[newBilling]} from now on!" : "");
+                Applause(1f);
+            }
+            else
+            {
+                encoreLine = (why.Length > 0 ? why + "\n" : "") + $"Encore: {hits} of {cues.Length} cues. The house loved you anyway: no bonus this time.";
+                Applause(0.6f);
+            }
+            StableActHorses();
+            results = true;
+        }
 
         void OnPirouette(string move)
         {
@@ -572,6 +686,7 @@ namespace Theater
             if (stage.hoop != null) stage.hoop.SetActive(false);
             if (!rehearsal) foreach (var l in stage.houseLights) if (l != null) l.intensity /= 0.35f;
             StopMusic();
+            if (encore) { EndEncore(why); return; }
             float cuePart = cues.Length > 0 ? score / cues.Length : 0f;
             if (why.Length > 0) cuePart *= 0.5f;                            // an act left half way earns half
             float mark = Mathf.Clamp01(0.7f * cuePart + 0.3f * HorsePart());
@@ -585,6 +700,8 @@ namespace Theater
                 lastCoins = 0;
                 lastGems = 0;
                 lastFameChange = 0;
+                encoreOffer = false;
+                encoreLine = "";
                 lastLine = (why.Length > 0 ? why + "\n" : "") + $"{hits} of {cues.Length} cues.\n" + Tip();
                 StableActHorses();
                 results = true;
@@ -608,6 +725,9 @@ namespace Theater
             lastCoins = coins;
             lastGems = gems;
             lastFameChange = fameChange;
+            lastShowCoins = coins;
+            encoreOffer = stars >= 4 && why.Length == 0;                    // an act played to the end, 4 or 5 stars
+            encoreLine = "";
             lastLine = (why.Length > 0 ? why + "\n" : "") + $"{hits} of {cues.Length} cues.  {pay}"
                 + (newBilling > billing ? $"\nYou're billed as {Billings[newBilling]} from now on!" : "");
             Applause(stars / 5f + 0.2f);
@@ -894,7 +1014,7 @@ namespace Theater
             Box(r, new Color(0.06f, 0.05f, 0.05f, 0.72f));
             if (Time.time < gapUntil || cues == null || cue >= cues.Length)
             {
-                string between = cue == 0 && Time.time < gapUntil ? (gapUntil - Time.time > 3f ? (rehearsal ? "From the top!" : "Curtain up!") : Mathf.CeilToInt(gapUntil - Time.time).ToString())
+                string between = cue == 0 && Time.time < gapUntil ? (gapUntil - Time.time > 3f ? (rehearsal ? "From the top!" : encore ? "Encore!" : "Curtain up!") : Mathf.CeilToInt(gapUntil - Time.time).ToString())
                     : Time.time < cueNoteUntil ? cueNote : "";
                 RanchHud.Label(new Rect(r.x, r.y, r.width, r.height * 0.7f), between, big);
             }
@@ -915,7 +1035,7 @@ namespace Theater
         {
             GUI.depth = -16;
             float u = Unit, pad = u * 0.4f;
-            Rect p = PanelRect(9.2f);
+            Rect p = PanelRect(!rehearsal && encoreLine.Length > 0 ? 11f : 9.2f);
             Box(p, new Color(0.08f, 0.07f, 0.06f, 0.93f));
             string starLine = new string('*', lastStars) + new string('-', 5 - lastStars);
             if (rehearsal)
@@ -936,6 +1056,24 @@ namespace Theater
             RanchHud.Label(new Rect(p.x + pad, p.y + pad + u * 3.0f, p.width - pad * 2f, u * 2.6f), lastLine, label);
             RanchHud.Label(new Rect(p.x + pad, p.y + pad + u * 5.6f, p.width - pad * 2f, u * 1.2f),
                 $"Stage fame {Fame} ({(lastFameChange >= 0 ? "+" : "")}{lastFameChange})   ·   {BillingName}", label);
+            if (encoreLine.Length > 0)
+                RanchHud.Label(new Rect(p.x + pad, p.y + pad + u * 6.9f, p.width - pad * 2f, u * 2.2f), encoreLine, label);
+            if (encoreOffer)
+            {
+                float bw = Mathf.Min(p.width * 0.4f, (p.width - pad * 3f) / 2f);
+                var enc = new Rect(p.x + (p.width - bw * 2f - pad) / 2f, p.yMax - u * 1.5f, bw, u * 1.2f);
+                var bow = new Rect(enc.xMax + pad, enc.y, bw, enc.height);
+                string no = EncoreRefusal();
+                GUI.color = new Color(1f, 0.92f, 0.7f, no == null ? 1f : 0.5f);
+                if (RanchHud.Button(enc, "Encore", button))
+                {
+                    if (no != null) Say(no, 4f);
+                    else StartCoroutine(BeginEncore());
+                }
+                GUI.color = Color.white;
+                if (RanchHud.Button(bow, "Take a bow", button)) { results = false; encoreOffer = false; }
+                return;
+            }
             var close = new Rect(p.x + p.width * 0.3f, p.yMax - u * 1.5f, p.width * 0.4f, u * 1.2f);
             if (RanchHud.Button(close, "Take a bow", button)) results = false;
         }
