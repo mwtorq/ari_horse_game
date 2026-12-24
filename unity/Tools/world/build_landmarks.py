@@ -1701,14 +1701,31 @@ def parking_garage(m):
     text(m, "P", w / 2 - 5, -d / 2 - 0.34, 19.0, 4.2, "t_white")
     m.box("t_red", (-10, -d / 2 - 2, 1.0), (4.0, 0.12, 0.12))              # barrier arm and booth
     m.box("c_fac_glass", (-14, -d / 2 - 2, 1.3), (2.0, 2.0, 2.6))
-    def car(x, y, z, mt, face=1):                                         # a parked car: body, cabin, wheels
-        m.box(mt, (x, y, z + 0.6), (1.8, 4.2, 0.7))
-        m.box(mt, (x, y - face * 0.2, z + 1.2), (1.6, 2.2, 0.55))
-        m.box("t_glass", (x, y - face * 0.2, z + 1.22), (1.62, 2.0, 0.42))
-        m.box("lamp_bulb", (x, y + face * 2.11, z + 0.75), (1.4, 0.02, 0.12))
+    def car(x, y, z, mt, face=1):                                         # a parked car, nose toward face * y
+        f = face
+        m.box("g_black", (x, y, z + 0.33), (1.6, 3.9, 0.22))                         # sills and floor
+        m.box(mt, (x, y, z + 0.66), (1.78, 4.3, 0.5))                             # body
+        m.box(mt, (x, y + f * 1.55, z + 0.95), (1.7, 1.15, 0.1), rot=(math.radians(-4 * f), 0, 0))   # bonnet
+        m.box(mt, (x, y - f * 1.75, z + 0.95), (1.7, 0.75, 0.1))                    # boot lid
+        m.box("t_glass", (x, y - f * 0.25, z + 1.2), (1.56, 2.0, 0.44))              # glasshouse
+        m.box(mt, (x, y - f * 0.25, z + 1.45), (1.5, 1.7, 0.07))                    # roof
+        m.box("t_glass", (x, y + f * 0.88, z + 1.17), (1.5, 0.05, 0.62), rot=(math.radians(52 * f), 0, 0))    # windscreen
+        m.box("t_glass", (x, y - f * 1.32, z + 1.17), (1.5, 0.05, 0.55), rot=(math.radians(-48 * f), 0, 0))   # rear screen
         for sx in (-1, 1):
-            for sy in (-1.3, 1.3):
-                m.cyl("g_black", (x + sx * 0.82, y + sy, z + 0.33), 0.33, 0.24, sides=12, rot=RY(90))
+            m.box(mt, (x + sx * 0.78, y - f * 0.2, z + 1.2), (0.04, 0.1, 0.46))      # door pillar
+            m.box("g_black", (x + sx * 0.895, y - f * 0.2, z + 0.66), (0.01, 0.02, 0.46))
+            m.box(mt, (x + sx * 0.98, y + f * 0.7, z + 1.0), (0.16, 0.1, 0.1))       # mirror
+            m.box("lamp_bulb", (x + sx * 0.6, y + f * 2.16, z + 0.74), (0.4, 0.02, 0.14))    # headlamps
+            m.box("t_red", (x + sx * 0.62, y - f * 2.16, z + 0.76), (0.4, 0.02, 0.14))       # tail lamps
+            for sy in (-1.35, 1.35):
+                m.cyl("g_black", (x + sx * 0.8, y + sy, z + 0.33), 0.33, 0.22, sides=14,
+                      rot=RY(90) @ Matrix.Translation((0, 0, -0.11)))
+                m.cyl("t_iron", (x + sx * 0.905, y + sy, z + 0.33), 0.18, 0.02, sides=10,
+                      rot=RY(90) @ Matrix.Translation((0, 0, -0.01)))
+        m.box("g_black", (x, y + f * 2.17, z + 0.6), (0.7, 0.02, 0.12))             # grille
+        for sy in (-1, 1):
+            m.box("t_iron", (x, y + sy * 2.2, z + 0.42), (1.74, 0.1, 0.16))          # bumpers
+        m.box("t_white", (x, y - f * 2.26, z + 0.52), (0.5, 0.01, 0.12))            # number plate
     CM = ("t_red", "t_blue", "t_white", "t_green", "t_iron", "g_black", "g_gold")
     import random as _r
     rp = _r.Random(44)
