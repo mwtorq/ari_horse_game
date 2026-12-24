@@ -339,7 +339,7 @@ namespace Ranch
             // Upper body: forward with pace, back when slowing, and a little give against the back's motion.
             float pace = Mathf.InverseLerp(0f, horse.gaitSpeeds[horse.gaitSpeeds.Length - 1], horse.Speed);
             float wantLean = Mathf.Lerp(0f, 13f, pace) + (horse.Airborne ? 9f : 0f) + 7f * up + 12f * halfSeat;
-            wantLean = Mathf.Lerp(wantLean, -9f, brace);
+            wantLean = Mathf.Lerp(wantLean, -12f, brace);
             lean = Mathf.Lerp(lean, wantLean, 1f - Mathf.Exp(-5f * dt));
             // A posting rider takes the trot in the legs, so the upper body stays quieter than when sitting.
             float give = trotting ? 3.5f : 9f;
@@ -653,7 +653,7 @@ namespace Ranch
             Spread(thighL, calfL);
             Spread(thighR, calfR);
             Stirrups();
-            if (spine != null) spine.rotation = Quaternion.AngleAxis(-9f, transform.right) * spine.rotation;
+            if (spine != null) spine.rotation = Quaternion.AngleAxis(-12f, transform.right) * spine.rotation;
             Hands();
         }
 

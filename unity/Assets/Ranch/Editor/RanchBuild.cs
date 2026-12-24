@@ -208,6 +208,15 @@ namespace Ranch.EditorTools
             }
         }
 
+        // Length in seconds of the horse's RunStop clip (B1000), 2 s when it can't be found.
+        static float HaltClipLength(Animator a)
+        {
+            if (a.runtimeAnimatorController != null)
+                foreach (var c in a.runtimeAnimatorController.animationClips)
+                    if (c != null && (c.name == "RunStop" || c.name.EndsWith("|RunStop"))) return c.length;
+            return 2f;
+        }
+
         static void Render(Camera cam, string outPath, int width, int height)
         {
             if (!global::Ranch.EditorTools.ShotFilter.Want(outPath)) return;   // only the stills this build asks for (B610)
@@ -572,9 +581,13 @@ namespace Ranch.EditorTools
                             foreach (var (at, label) in new[] { (0.36f, "plant"), (0.5f, "sit"), (0.72f, "square") })
                             {
                                 if (ra != null) { ra.Rebind(); ra.SetBool("Riding", true); ra.Update(0f); ra.Update(0.4f); ra.Update(0.4f); }
+                                // Held in the halt (the clip leaves for the gaits when Halting is off), started at its
+                                // first frame and run forward: a zero-length update after Play left the last gait pose.
                                 horseAnim.Rebind();
-                                horseAnim.Play("RunStop", 0, at);
+                                horseAnim.SetBool("Halting", true);
+                                horseAnim.Play("RunStop", 0, 0f);
                                 horseAnim.Update(0f);
+                                horseAnim.Update(at * HaltClipLength(horseAnim));
                                 horse.seat.localPosition = keepSeat;
                                 rr.PoseHardHaltForStill();
                                 cam.transform.position = t.position + t.right * 5.2f + Vector3.up * 1.6f + t.forward * 0.6f;
