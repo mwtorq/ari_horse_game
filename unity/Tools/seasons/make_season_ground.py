@@ -16,7 +16,8 @@ A = sys.argv[1]
 OUT = os.path.join(A, 'Rider', 'Resources', 'Seasons'); os.makedirs(OUT, exist_ok=True)
 SRC = {'ranch_grass': 'Ranch/Art/Textures/terrain_grass_matte.png', 'ranch_dry': 'Ranch/Art/Textures/terrain_dry_matte.png',
        'world_grass': 'World/Art/Textures/world_grass_diff.png', 'world_meadow': 'World/Art/Textures/world_meadow_diff.png',
-       'world_forest': 'World/Art/Textures/world_forest_diff.png'}
+       'world_forest': 'World/Art/Textures/world_forest_diff.png',
+       'world_field': 'World/Art/Textures/world_field_diff.png'}       # the world's farm fields (B436: they stayed bare in winter)
 # (target color the luminance is pushed toward, how far, brightness)
 SEASON = {'summer': (np.array([1.06, 1.0, 0.62]), 0.36, 1.0),     # sun-dried, a touch golden (B270 polish)
           'fall': (np.array([1.16, 0.92, 0.5]), 0.68, 0.97), 'winter': (np.array([1.04, 0.9, 0.66]), 0.82, 0.93)}
@@ -37,7 +38,7 @@ for key, rel in SRC.items():
     lum = (a * np.array([0.3, 0.59, 0.11])).sum(-1, keepdims=True)
     for s, (tgt, k, b) in SEASON.items():
         out = (a * (1 - k) + lum * tgt * k) * b
-        if s == 'fall':
+        if s == 'fall' and key != 'world_field':       # no fallen leaves out in the open crop fields
             # Fallen leaves (B270 polish): scattered gold, rust and brown leaves lying in the grass.
             n = a.shape[0]
             r = np.random.default_rng(sum(map(ord, key)) + 90)
