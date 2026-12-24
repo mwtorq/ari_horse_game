@@ -2761,6 +2761,8 @@ def lm_station_in(m):
     for k in range(9):
         m.box("t_wood", (-20.0 + k * 5.0, 0, 11.3), (0.35, y1 - y0 - 0.2, 0.4))
     tile_floor(m, x0, x1, y0, y1, 0.02, step=2.0)                          # big pale stone tiles
+    for px in (-20.5, -12.0, 12.0, 20.5):                               # potted palms by the pilasters
+        plant(m, px, y1 - 1.0, 0.0, s=1.3)
     # the back wall too (the Unity camera looks at it): a stone dado with the back doors cut out, pilasters, the
     # station's name in brass on a dark band, a big clock, brass framing round the departures board, and two tall
     # arched windows of daylight high up
