@@ -109,7 +109,7 @@ namespace Rider
             static readonly Dictionary<TerrainLayer, Texture2D> layers = new Dictionary<TerrainLayer, Texture2D>();
             /// <summary>Ground-cover heights as loaded (min and max per prototype), so winter can lower them.</summary>
             static readonly Dictionary<TerrainData, Vector2[]> heights = new Dictionary<TerrainData, Vector2[]>();
-            const float DriftHeight = 0.55f;
+            const float DriftHeight = 0.45f;
             static Texture autumnLeaves;
             /// <summary>The world's own autumn-leaf materials: in winter they take the snow-dusted winter leaves too.</summary>
             static readonly List<Material> autumn = new List<Material>();
@@ -245,7 +245,7 @@ namespace Rider
                     if (m.name.ToLowerInvariant().Contains("tuft") && m.HasProperty(BaseMap)) m.SetTexture(BaseMap, swap ? tufts : mats[m].map);
                     Color c = s == Season.Summer ? new Color(1.02f, 0.98f, 0.84f) :
                               s == Season.Fall ? (swap ? Color.white : new Color(1.08f, 0.9f, 0.66f)) :
-                              s == Season.Winter ? (swap ? new Color(0.96f, 0.94f, 0.9f) : new Color(0.9f, 0.74f, 0.54f)) : Color.white;
+                              s == Season.Winter ? (swap ? new Color(0.84f, 0.86f, 0.9f) : new Color(0.9f, 0.74f, 0.54f)) : Color.white;
                     if (m.HasProperty(BaseColor)) m.SetColor(BaseColor, mats[m].color * c);
                 }
                 foreach (var m in flowers)
