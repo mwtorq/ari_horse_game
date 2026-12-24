@@ -189,7 +189,7 @@ namespace World.EditorTools
             }
             if (water == null) Debug.LogWarning("[World] river: WorldWater material missing");
             var pts = new List<Vector4>();
-            int n = 0;
+            int n = 0, ponds = 0;
             foreach (var rv in rivers)
             {
                 var f = rv.flat;
@@ -231,9 +231,22 @@ namespace World.EditorTools
                 mr.sharedMaterial = water;
                 mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 mr.receiveShadows = false;
+                // Ponds and lakes freeze in winter (B759); brooks and rivers keep running. A pond's ribbon is short and
+                // wide; the oasis and the canyon pools in the warm south-west and south stay open.
+                float maxW = 0f;
+                for (int i = 0; i < count; i++) maxW = Mathf.Max(maxW, f[i * 4 + 3]);
+                bool warm = (f[0] < -2200f && f[2] < -2200f) || f[2] < -3300f;
+                if (count < 60 && maxW >= 9f && !warm)
+                {
+                    var wi = go.AddComponent<WorldIce>();
+                    wi.water = water;
+                    wi.ice = Mat("t_ice");
+                    ponds++;
+                }
                 n++;
             }
             sea.river = pts.ToArray();
+            Debug.Log($"[World] ponds that freeze in winter: {ponds}");
             Debug.Log($"[World] rivers: {n}, {pts.Count} points");
         }
 
@@ -298,6 +311,7 @@ namespace World.EditorTools
                 var wl = lampGo.AddComponent<WorldLamps>();
                 wl.lamps = lampAt;
                 wl.glow = LampGlowMaterial();
+                wl.windows = new[] { Mat("t_glass") };        // house and shop windows glow warm at night (B759)
                 Debug.Log($"[World] street lamps that light at night: {lampAt.Length}");
             }
 
@@ -512,6 +526,14 @@ namespace World.EditorTools
                 m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
                 m.DisableKeyword("_ALPHATEST_ON");
                 m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            }
+            if (key == "t_glass")
+            {
+                // Windows light up after dark (B759): WorldLamps raises this from black at dusk. The keyword is on
+                // from the start, so the lit shader variant is in every build.
+                m.EnableKeyword("_EMISSION");
+                m.SetColor("_EmissionColor", Color.black);
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             }
             if (s.emit > 0f)
             {

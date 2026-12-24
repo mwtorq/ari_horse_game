@@ -1,0 +1,4 @@
+## backlog: Open
+
+| B759 | Night is very dark between the street lamps | built (world map thread): house and shop windows glow warm after dark (World.WorldLamps.SetWindows on the window glass) | World thread (from the B756 night stills) | 2026-12-24 | Lit windows at night. | B756 |
+| B753 | "Need small to medium water features throughout the landscape - small creeks, a river or two, small lakes / Particularly to allow your horse to drink" (user, Dec 23, 9:12 PM CST) | built, PR 511 (world map thread): Fern River from the north rim through Mirror Lake to the sea, four creeks with fords at roads, 13 ponds; horses drink in any of them. Follow-up: ponds and Mirror Lake freeze over in winter (World.WorldIce), the creeks and rivers keep running, horses can still drink | User → world thread | 2026-12-24 | Map places for all 18 | |
