@@ -86,6 +86,22 @@ def backdrop_texture():
         d.rectangle((x, 452, x + 4, 482), fill=(74, 60, 48, 255))
     d.line((0, 460, W, 456), fill=(84, 70, 56, 255), width=3)
     d.line((0, 472, W, 469), fill=(84, 70, 56, 255), width=3)
+    # A red barn painted round the cut in the cloth (x within 2.6 m of the middle, 4.2 m high: 42.7 px a meter),
+    # so the way through to the stable reads as the barn's open door.
+    cx, ground = W // 2, H
+    wall_top, peak, half = H - 256, H - 345, 196
+    d.polygon([(cx - half - 14, wall_top), (cx, peak - 10), (cx + half + 14, wall_top), (cx + half + 14, wall_top + 12),
+               (cx, peak + 4), (cx - half - 14, wall_top + 12)], fill=(52, 48, 50, 255))          # roof edge
+    d.polygon([(cx - half, wall_top + 8), (cx, peak + 6), (cx + half, wall_top + 8), (cx + half, ground), (cx - half, ground)],
+              fill=(124, 46, 38, 255))
+    for x in range(cx - half, cx + half, 14):                                                      # board lines
+        d.line((x, peak + 14 + (wall_top - peak) * abs(x - cx) / half, x, ground), fill=(98, 34, 30, 255), width=1)
+    d.rectangle((cx - 123, H - 191, cx + 123, ground), fill=(226, 218, 204, 255))                  # white door trim
+    d.rectangle((cx - 111, H - 179, cx + 111, ground), fill=(30, 22, 18, 255))                     # the opening (cut away)
+    d.rectangle((cx - 34, wall_top - 40, cx + 34, wall_top + 26), fill=(226, 218, 204, 255))       # hay door
+    d.rectangle((cx - 28, wall_top - 34, cx + 28, wall_top + 20), fill=(104, 38, 32, 255))
+    d.line((cx - 28, wall_top - 34, cx + 28, wall_top + 20), fill=(226, 218, 204, 255), width=4)
+    d.line((cx + 28, wall_top - 34, cx - 28, wall_top + 20), fill=(226, 218, 204, 255), width=4)
     im = im.filter(ImageFilter.GaussianBlur(1.2))
     im.save(os.path.join(TEX, "theater_backdrop_diff.jpg"), quality=90)
 
