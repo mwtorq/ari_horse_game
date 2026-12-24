@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Ranch;
 using UnityEngine;
@@ -271,6 +272,53 @@ namespace Jobs
         static float Now => RanchClock.Instance != null ? RanchClock.Instance.day * 24f + RanchClock.Instance.hour : Time.time / 60f;
 
         public static bool OnShift => Instance != null && Instance.shift != null;
+
+        // ------------------------------------------------------------------ coworkers
+
+        /// <summary>The coworkers at the workplaces (Jobs/Editor/JobsBuild places them) and the jobs they run:
+        /// their own hello, then what to do next, read from your saved jobs and the game clock (B748).</summary>
+        static readonly Dictionary<string, (string hello, string[] jobs)> Coworkers = new Dictionary<string, (string, string[])>
+        {
+            { "Hannah", ("I'm Hannah, I run the barns at the Equestrian Center. Forty stalls don't muck themselves.", new[] { "stablehand", "instructor" }) },
+            { "Theo", ("Theo. I take visitors round the city on horseback, and give the little ones pony rides here at the plaza.", new[] { "ponyrides", "tour" }) },
+            { "Dev", ("Dev, dispatch. Hay and grain go out to the barns, lunches go out from Leo's. Somebody has to ride them over.", new[] { "delivery" }) },
+            { "Marcus", ("Marcus. I run the fan stall on game days: caps, scarves, foam fingers.", new[] { "steward" }) },
+            { "Dale", ("Dale, park ranger. I ride the loop round Central Park and keep an eye on folks.", new[] { "ranger" }) },
+            { "Rivera", ("Officer Rivera, mounted unit. A horse sees over the crowd, and the crowd sees us.", new[] { "police" }) },
+        };
+
+        /// <summary>What a coworker says when you talk to them, or null for anyone else. Called by
+        /// Ranch.RanchQuests (by reflection) so coworkers talk about their job, not ask ranch favors.</summary>
+        public static string CoworkerLine(string name)
+        {
+            if (name == null || !Coworkers.TryGetValue(name, out var c)) return null;
+            Job held = null, first = null;
+            foreach (var id in c.jobs)
+            {
+                var j = Find(id);
+                if (j == null) continue;
+                if (first == null) first = j;
+                if (held == null && Has(j)) held = j;
+            }
+            if (first == null) return c.hello;
+            if (Instance != null && Instance.shift != null)
+                return Array.IndexOf(c.jobs, Instance.shift.id) >= 0
+                    ? "You're on the clock. Follow the gold coin on your screen to the next stop."
+                    : $"Busy with your {Instance.shift.title.ToLower()} shift? Come back when you're done.";
+            if (held == null)
+            {
+                int lvl = RanchWallet.Level;
+                Job pick = null;
+                foreach (var id in c.jobs) { var j = Find(id); if (j != null && lvl >= j.level) { pick = j; break; } }
+                if (pick == null)
+                    return $"{c.hello} Come back at level {first.level} and I'll have work for you.";
+                return $"{c.hello} We pay {PayNow(pick)} coins a shift for a {pick.title.ToLower()}. Take the job on the Jobs page in the three-dot menu.";
+            }
+            if (WorkedToday) return $"{c.hello} You've done your shift for today. Rest up, and I'll see you tomorrow.";
+            if (!RanchClock.OpenFor(held.open, held.close, held.hours))
+                return $"{c.hello} {held.title} shifts start {RanchClock.HourText(held.open)} to {RanchClock.HourText(held.close - held.hours)}. See you then.";
+            return $"{c.hello} Ready when you are. Press Start shift by the door{(held.riding ? ", and bring your horse" : "")}.";
+        }
 
         // The delivery round: feed to two barns, then lunch orders from the diner to three customers, new each day.
         static Step[] DeliveryRound(int day)
