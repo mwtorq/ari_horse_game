@@ -284,6 +284,11 @@ namespace Ranch
                 delta.x = 0f;
                 delta.y = Mathf.Clamp(delta.y, -0.4f, 2.5f);     // a jump lifts the back well over a meter
                 delta.z = Mathf.Clamp(delta.z, -0.5f, 0.5f);
+                // In the hard halt (B1000) the bone she follows, near the withers, swings forward and up as the horse
+                // sits down behind; the saddle's seat does not, and following it slid her up onto the pommel
+                // (check 51622190444). Braced, she keeps her place in the saddle.
+                delta.z *= 1f - brace;
+                delta.y *= 1f - 0.6f * brace;
                 seat.localPosition = seatRest + delta * follow;
                 backSpeed = (now.y - lastBackY) / dt;
                 lastBackY = now.y;
@@ -647,7 +652,8 @@ namespace Ranch
                 Vector3 delta = seat.parent.InverseTransformPoint(back.position) - backRest;
                 delta.x = 0f;
                 delta.y = Mathf.Clamp(delta.y, -0.4f, 2.5f);
-                delta.z = Mathf.Clamp(delta.z, -0.5f, 0.5f);
+                delta.z = 0f;                                  // braced: she keeps her place in the saddle
+                delta.y *= 0.4f;
                 seat.localPosition = seatRest + delta * follow;
             }
             Spread(thighL, calfL);
