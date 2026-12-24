@@ -6,7 +6,8 @@ namespace World
     /// Makes a campfire's flames move (B1101): each of the model's flame tongues (objects "Flame0".."Flame4", pivot at
     /// the root) stretches, narrows and leans on its own, quickly and unevenly, like a real fire. WorldTown adds this
     /// to the Campfire prop, so your own camp, the travelers' camps and the fires out in the world all get it.
-    /// Only transforms change, so it costs next to nothing on phones and tablets.
+    /// It also lets a thin wisp of smoke rise (objects "Smoke0".."Smoke3"). Only transforms change, so it costs next
+    /// to nothing on phones and tablets.
     /// </summary>
     public class CampfireFlames : MonoBehaviour
     {
@@ -29,12 +30,41 @@ namespace World
                 baseRot[i] = tongues[i].localRotation;
             }
             seed = Random.value * 100f;
+            var sl = new System.Collections.Generic.List<Transform>();
+            foreach (var t in GetComponentsInChildren<Transform>(true))
+                if (t != transform && t.name.StartsWith("Smoke")) sl.Add(t);
+            smoke = sl.ToArray();
+            smokeScale = new Vector3[smoke.Length];
+            for (int i = 0; i < smoke.Length; i++) smokeScale[i] = smoke[i].localScale / (1f + 0.45f * i);
+        }
+
+        Transform[] smoke;
+        Vector3[] smokeScale;
+        const float SmokeTime = 3.2f;                       // seconds for one puff to rise and thin out
+
+        // each puff rises about a meter from just above the flames, swells, drifts a little with the air and shrinks
+        // away at the top, then starts again at the bottom; the puffs take turns, so a thin trail keeps rising
+        void Smoke(float t)
+        {
+            if (smoke == null) return;
+            for (int i = 0; i < smoke.Length; i++)
+            {
+                var tr = smoke[i];
+                if (tr == null) continue;
+                float ph = Mathf.Repeat(t / SmokeTime + (float)i / smoke.Length + seed, 1f);
+                float drift = 0.25f * ph;
+                var side = new Vector3(Mathf.PerlinNoise(t * 0.3f, seed) - 0.5f, 0f, Mathf.PerlinNoise(t * 0.3f, seed + 9f) - 0.5f);
+                tr.position = transform.position + Vector3.up * (0.4f + ph * 1.0f) + side * drift * 2f;
+                float size = Mathf.Lerp(0.7f, 2.4f, ph) * Mathf.Sin(Mathf.PI * Mathf.Clamp01(ph * 1.15f));
+                tr.localScale = smokeScale[i] * Mathf.Max(0.001f, size);
+            }
         }
 
         void Update()
         {
             if (tongues == null) return;
             float t = Time.time;
+            Smoke(t);
             for (int i = 0; i < tongues.Length; i++)
             {
                 var tr = tongues[i];

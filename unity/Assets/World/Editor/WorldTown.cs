@@ -159,6 +159,8 @@ namespace World.EditorTools
             // the campfire's flames (B1101): see-through and glowing, an orange tongue round a yellow core
             { "g_flame", new Spec(null, null, new Color(1.0f, 0.42f, 0.08f, 0.42f), 0.1f, 0f, 2.6f) },
             { "g_flamecore", new Spec(null, null, new Color(1.0f, 0.82f, 0.36f, 0.6f), 0.1f, 0f, 3.2f) },
+            { "g_glow", new Spec(null, null, new Color(1.0f, 0.55f, 0.2f, 0.07f), 0.0f, 0f, 1.6f) },      // the fire's soft glow
+            { "t_smoke", new Spec(null, null, new Color(0.62f, 0.6f, 0.58f, 0.2f), 0.0f, 0f, 0f) },        // campfire smoke
             { "t_vineleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(0.9f, 0.95f, 0.82f), 0.12f) },          // Ridge Vineyard leaf cards (cut out, two-sided)
             { "t_vinecore", new Spec(null, null, C(0.11f, 0.22f, 0.08f), 0.08f) },                  // the dark hedge inside them
             { "t_grape", new Spec(null, null, C(0.15f, 0.06f, 0.17f), 0.45f) },                   // Ridge Vineyard bunches (B1021)
