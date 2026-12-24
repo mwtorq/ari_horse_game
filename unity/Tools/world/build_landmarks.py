@@ -3837,6 +3837,12 @@ def lm_library_in(m):
         m.box("t_stone", (0, -12.2 - 0.45 * k, 1.2 - 0.2 * (k + 1)), (16, 0.9, 0.2))
     Z = 1.2
     desk(m, 0.0, -4.5, Z, w=5.0, d=1.0, h=1.05, mat="t_wood", top="t_wood", screens=2)   # circulation desk
+    m.box("g_black", (0.0, -5.02, Z + 0.06), (5.0, 0.04, 0.12))         # its front: a dark kick, raised panels, a rail
+    for q in range(4):
+        m.box("t_wood", (-1.875 + q * 1.25, -5.03, Z + 0.58), (1.0, 0.06, 0.72))
+    m.box("t_trim", (0.0, -5.04, Z + 1.0), (5.1, 0.06, 0.07))
+    m.box("g_gold", (0.0, -5.07, Z + 0.58), (1.1, 0.02, 0.26))
+    text(m, "LOANS", 0.0, -5.09, Z + 0.58, 0.14, "g_black", depth=0.01)
     for k in range(3):                                            # long reading tables with green lamps
         y = -0.5 + k * 3.6
         table(m, 0.0, y, Z, w=6.0, d=1.4, top="t_wood", legs="t_wood")
