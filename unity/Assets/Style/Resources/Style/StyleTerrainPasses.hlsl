@@ -527,7 +527,7 @@ void SplatmapFragment(
     light = lerp(light, amount * lerp(half3(0.80h, 0.88h, 1.06h), half3(1.03h, 1.03h, 1.04h), smoothstep(0.62h, 0.95h, lit)), snow);
     // The tundra's snow is brighter than the ranch's and burned out to one flat white in the sun, which hid the
     // drifts and the shadows of houses and trees: a little less light keeps both.
-    light *= lerp(1.0h, 0.80h, tundra);
+    light *= lerp(1.0h, 0.92h, tundra);
     light += sun.color * (StyleCaustic(inputData.positionWS, inputData.normalWS) * cast);
     albedo *= StyleRipple(inputData.positionWS);
     // Canyon walls (B449): steep red rock shows level bands of strata, a light and a dark layer in turn, as drawn
