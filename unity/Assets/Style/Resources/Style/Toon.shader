@@ -147,6 +147,10 @@ Shader "Style/Toon"
                 Light sun = GetMainLight(shadowCoord, i.positionWS, half4(1, 1, 1, 1));
                 half ndl = dot(N, sun.direction);
                 half cast = smoothstep(0.25h, 0.65h, sun.shadowAttenuation);       // a firmer shadow edge
+                // Under the sea the sea's surface shadows everything below it; sunlight still comes through the
+                // water, so stone keeps a lit side and the moving light (the flat gray domes and columns of the first
+                // underwater stills).
+                cast = max(cast, _StyleUnder * 0.7h);
                 half lit = Band(ndl) * cast;
 
                 // Ambient light, flattened toward the sky so shaded sides stay one clean tone.
