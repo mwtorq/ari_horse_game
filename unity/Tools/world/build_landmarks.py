@@ -536,7 +536,20 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
         plant(m, sx * (RX - 1.0), y0 + 1.2, 0.0, 1.3)
         plant(m, sx * (cw / 2 + 1.0), ccy - cd / 2 + 0.6, 0.0, 1.1)
     for k in range(3):
-        picture(m, -cw / 2 + 1.8 + k * (cw - 3.6) / 2, ccy - cd / 2, 4.6 if HH > 6 else 3.3, 1.6, 1.0, axis='x', sgn=-1)
+        painting(m, -cw / 2 + 1.8 + k * (cw - 3.6) / 2, ccy - cd / 2, 4.6 if HH > 6 else 3.3, 1.6, 1.0, axis='x', sgn=-1,
+                 seed=seed * 7 + k * 4, frame=frame)
+    # realism pass: the tower's name in brass letters on a stone band over the lifts, plaster pilasters on the core,
+    # security gate posts and a mat at each door
+    title = LANDMARKS.get(name, (name, None))[0].upper()
+    m.box("t_plaster", (0, ccy - cd / 2 - 0.05, HH - 0.9), (cw, 0.1, 1.0))
+    text(m, title[:16], 0, ccy - cd / 2 - 0.11, HH - 0.9, 0.38 if HH > 6 else 0.3, "g_gold", depth=0.02)
+    for sx in (-1, 1):
+        m.box("t_plaster", (sx * (cw / 2 - 0.3), ccy - cd / 2 - 0.05, HH / 2), (0.6, 0.1, HH))
+    for k in range(4):                                                    # security gate posts in front of the lifts
+        tx = -1.8 + k * 1.2
+        m.box("t_iron", (tx, ccy - cd / 2 - 2.0, 0.5), (0.2, 1.0, 1.0))
+    for x, dw, dh in doors:
+        m.box("g_black", (x, y0 + 0.9, 0.012), (dw + 0.4, 1.4, 0.02))
     for sx, kind in ((-1, left), (1, right)):
         xa, xb = (x0, -RX) if sx < 0 else (RX, x1)
         xm = (xa + xb) / 2
