@@ -434,11 +434,21 @@ def backstage():
     # the stage manager's desk and call board, and the stage door to the street.
     m.box("th_wood", (0, 25.0, -0.6), (32, 14.0, 1.2))                     # y 18 .. 32
     m.box("th_sand", (0, 25.0, 0.01), (6.0, 14.0, 0.04))                   # the lane the horses walk
+    # Walls: whitewashed above a plank dado with a rail (dark boards all the way up swallowed the lamplight).
     for sx in (-1, 1):
-        m.box("th_board", (sx * 16.2, 25.0, 3.5), (0.4, 14.0, 7.0))
-    m.box("th_board", (-9.0, 32.0, 3.5), (14.0, 0.4, 7.0))
-    m.box("th_board", (9.0, 32.0, 3.5), (14.0, 0.4, 7.0))
-    m.box("th_board", (0, 32.0, 5.6), (4.0, 0.4, 2.8))
+        m.box("th_wall", (sx * 16.2, 25.0, 3.5), (0.4, 14.0, 7.0))
+        m.box("th_wood", (sx * 15.97, 25.0, 0.8), (0.08, 14.0, 1.6))
+        m.box("th_board", (sx * 15.94, 25.0, 1.64), (0.12, 14.0, 0.1))
+    m.box("th_wall", (-9.0, 32.0, 3.5), (14.0, 0.4, 7.0))
+    m.box("th_wall", (9.0, 32.0, 3.5), (14.0, 0.4, 7.0))
+    m.box("th_wall", (0, 32.0, 5.6), (4.0, 0.4, 2.8))
+    for sx in (-1, 1):
+        m.box("th_wood", (sx * 9.0, 31.77, 0.8), (14.0, 0.08, 1.6))
+        m.box("th_board", (sx * 9.0, 31.74, 1.64), (14.0, 0.12, 0.1))
+    # The stage side of the stable: the back of the stage wall, whitewashed too, with the same dado.
+    for sx in (-1, 1):
+        m.box("th_wall", (sx * 9.75, 18.25, 3.5), (12.5, 0.1, 7.0))
+        m.box("th_wood", (sx * 9.75, 18.34, 0.8), (12.5, 0.08, 1.6))
     m.box("th_ceiling", (0, 25.0, 7.2), (32.8, 14.4, 0.4))
     for y in (20.5, 25.0, 29.5):
         m.box("th_wood", (0, y, 6.85), (32, 0.25, 0.35))                   # ceiling beams
@@ -455,11 +465,12 @@ def backstage():
     # Box stalls along the east wall: low board walls with iron bars on top, the fronts open.
     for i, y in enumerate((20.5, 24.5, 28.5)):
         for yy in (y - 2.0, y + 2.0):
-            m.box("th_board", (12.8, yy, 0.7), (6.4, 0.12, 1.4))
+            m.box("th_wood", (12.8, yy, 0.7), (6.4, 0.12, 1.4))
             for k in range(13):
                 m.box("th_iron", (9.8 + k * 0.5, yy, 1.85), (0.03, 0.03, 0.9))
             m.box("th_iron", (12.8, yy, 2.32), (6.4, 0.06, 0.06))
         m.box("th_hay", (15.4, y + 1.2, 0.3), (1.0, 0.5, 0.6))
+        m.box("th_hay", (12.9, y, 0.045), (6.1, 3.8, 0.09))                 # straw bedding
         m.box("th_wood", (15.6, y - 1.0, 0.9), (0.5, 0.8, 0.12))          # feed box
     # West side: tack trunks, a saddle rack, hay bales, the stage manager's desk with a lamp and the call board.
     for k, y in enumerate((20.0, 21.6)):
