@@ -352,6 +352,20 @@ namespace People.EditorTools
                     var aim = pl.Value;
                     if (key == "fairground")   // aim at the grandstand's visitors
                     {
+                        foreach (var g in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+                        {
+                            if (!g.name.StartsWith("Grandstand")) continue;
+                            var rs = g.GetComponentsInChildren<Renderer>();
+                            var bb = rs.Length > 0 ? rs[0].bounds : new Bounds(g.position, Vector3.zero);
+                            foreach (var r in rs) bb.Encapsulate(r.bounds);
+                            var local = new List<string>();
+                            foreach (var w in walkers)
+                            {
+                                var lp = g.InverseTransformPoint(w.transform.position);
+                                if (Mathf.Abs(lp.x) < 12f && Mathf.Abs(lp.z) < 12f) local.Add($"({lp.x:0.0},{lp.z:0.0})");
+                            }
+                            Debug.Log($"[People] grandstand probe {g.name} at {g.position} yaw {g.eulerAngles.y:0} bounds {bb}; people local {string.Join(" ", local)}");
+                        }
                         float gd = 300f * 300f;
                         foreach (var g in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
                         {
