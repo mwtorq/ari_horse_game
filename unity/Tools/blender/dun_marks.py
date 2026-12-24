@@ -4,7 +4,7 @@ from the Paint horse's own mesh: each coat triangle's height and distance from t
 
     python -I Tools/blender/dun_marks.py <Assets/Ranch/Art> <coat.jpg> <out.jpg> [stripe_dark] [leg_dark]
 
-stripe_dark and leg_dark are how dark the marks go (0.45 and 0.6 by default; 1 = unchanged). Needs bpy, numpy
+stripe_dark and leg_dark are how dark the marks go (0.3 and 0.45 by default; 1 = unchanged). Needs bpy, numpy
 and Pillow.
 """
 import sys, os
@@ -12,8 +12,8 @@ import bpy, numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 art, src, out = sys.argv[1], sys.argv[2], sys.argv[3]
-sd = float(sys.argv[4]) if len(sys.argv) > 4 else 0.45
-ld = float(sys.argv[5]) if len(sys.argv) > 5 else 0.6
+sd = float(sys.argv[4]) if len(sys.argv) > 4 else 0.3
+ld = float(sys.argv[5]) if len(sys.argv) > 5 else 0.45
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.fbx(filepath=os.path.join(art, "Models", "PaintHorse.fbx"))
 coat = None
@@ -40,9 +40,9 @@ for p in me.polygons:
     off = abs(c[side] - mid) / width
     pts = [(uv[li].uv[0] * S, (1 - uv[li].uv[1]) * S) for li in p.loop_indices]
     # Spine: on the top line of the back and croup, within a narrow band of the middle.
-    s = np.clip((0.045 - off) / 0.025, 0, 1) * np.clip((h - 0.62) / 0.08, 0, 1)
+    s = np.clip((0.07 - off) / 0.03, 0, 1) * np.clip((h - 0.62) / 0.08, 0, 1)
     if s > 0: ds.polygon(pts, fill=int(255 * s))
-    l = np.clip((0.30 - h) / 0.12, 0, 1)
+    l = np.clip((0.36 - h) / 0.12, 0, 1)
     if l > 0: dl.polygon(pts, fill=int(255 * l))
 img = Image.open(src).convert("RGB")
 W, H = img.size
