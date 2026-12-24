@@ -215,6 +215,7 @@ jobs:
       cancel-in-progress: false
     permissions:
       contents: write   # only for the ci-screenshots branch below
+      actions: write    # only to drop older Library caches
     steps:
       - uses: actions/checkout@v6
 
@@ -314,6 +315,24 @@ jobs:
         with:
           path: unity/Library
           key: unity-library-ios-v2-${{ hashFiles('unity/Packages/manifest.json', 'unity/ProjectSettings/ProjectVersion.txt') }}-${{ github.run_id }}
+
+      # Keep only the newest Library cache of this kind for this branch. Every build saves a new multi-GB
+      # cache, and with old ones kept the repository passes GitHub's 10 GB cache limit, which then evicts the
+      # least recently used one (that was the Android cache: APKs built cold, about 40 instead of 30 min).
+      - name: Drop older unity-library-ios-v2- caches
+        if: github.ref == 'refs/heads/ongoing'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREFIX: unity-library-ios-v2-
+          CACHE_REF: ${{ github.ref }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/caches?key=$PREFIX&ref=$CACHE_REF&sort=created_at&direction=desc&per_page=100" \
+            --jq '.actions_caches[1:][] | "\(.id) \(.key)"' |
+          while read -r id key; do
+            echo "Deleting old cache $key"
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/caches/$id" || true
+          done
 
       - name: Upload Unity Library
         if: github.ref == 'refs/heads/ongoing'
@@ -536,6 +555,7 @@ jobs:
       cancel-in-progress: false
     permissions:
       contents: write   # only for the download prerelease below
+      actions: write    # only to drop older Library caches
     steps:
       - uses: actions/checkout@v6
 
@@ -630,6 +650,24 @@ jobs:
         with:
           path: unity/Library
           key: unity-library-android-v1-${{ hashFiles('unity/Packages/manifest.json', 'unity/ProjectSettings/ProjectVersion.txt') }}-${{ github.run_id }}
+
+      # Keep only the newest Library cache of this kind for this branch. Every build saves a new multi-GB
+      # cache, and with old ones kept the repository passes GitHub's 10 GB cache limit, which then evicts the
+      # least recently used one (that was the Android cache: APKs built cold, about 40 instead of 30 min).
+      - name: Drop older unity-library-android-v1- caches
+        if: github.ref == 'refs/heads/ongoing'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREFIX: unity-library-android-v1-
+          CACHE_REF: ${{ github.ref }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/caches?key=$PREFIX&ref=$CACHE_REF&sort=created_at&direction=desc&per_page=100" \
+            --jq '.actions_caches[1:][] | "\(.id) \(.key)"' |
+          while read -r id key; do
+            echo "Deleting old cache $key"
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/caches/$id" || true
+          done
 
       - name: Check and name the APK
         env:

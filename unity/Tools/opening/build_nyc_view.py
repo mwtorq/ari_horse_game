@@ -86,7 +86,7 @@ def facade(name, tex, tint, floor_h, cell_w, lit, glass=False, tex_scale=0.5):
         return m2.outputs[0]
     sill = under(band(fv, 0.235, 0.28)) if not glass else None
     lint = under(band(fv, 0.82, 0.86)) if not glass else None
-    wallc = tintn.outputs[0]
+    wallc = weathered(nt, tintn.outputs[0], geo, xyz, oi)
     if sill is not None:
         sm = node(nt, 'ShaderNodeMixRGB', blend_type='MIX'); L(sill, sm.inputs[0]); L(wallc, sm.inputs[1])
         sm.inputs[2].default_value = (0.30, 0.28, 0.25, 1)
@@ -120,7 +120,7 @@ def facade(name, tex, tint, floor_h, cell_w, lit, glass=False, tex_scale=0.5):
         frame = node(nt, 'ShaderNodeMath', operation='SUBTRACT'); L(win2.outputs[0], frame.inputs[0]); L(inner.outputs[0], frame.inputs[1])
         fc = node(nt, 'ShaderNodeValToRGB'); L(oi.outputs['Random'], fc.inputs[0]); fe = fc.color_ramp.elements
         fc.color_ramp.interpolation = 'CONSTANT'
-        fe[0].color = (0.46, 0.44, 0.40, 1); fe[1].position = 0.55; fe[1].color = (0.05, 0.08, 0.06, 1)
+        fe[0].color = (0.33, 0.31, 0.28, 1); fe[1].position = 0.55; fe[1].color = (0.05, 0.08, 0.06, 1)
         fe.new(0.8).color = (0.20, 0.06, 0.05, 1)
         fb = node(nt, 'ShaderNodeBsdfPrincipled'); L(fc.outputs[0], fb.inputs['Base Color']); fb.inputs['Roughness'].default_value = 0.6
         sf = node(nt, 'ShaderNodeMixShader'); L(frame.outputs[0], sf.inputs[0]); L(s1.outputs[0], sf.inputs[1]); L(fb.outputs[0], sf.inputs[2])
@@ -130,6 +130,42 @@ def facade(name, tex, tint, floor_h, cell_w, lit, glass=False, tex_scale=0.5):
     s2 = node(nt, 'ShaderNodeMixShader'); L(lit_out, s2.inputs[0]); L(s1.outputs[0], s2.inputs[1]); L(em.outputs[0], s2.inputs[2])
     hazed(nt, s2.outputs[0], outn)
     return m
+
+def weathered(nt, col, geo, xyz, oi):
+    """Makes a wall less flat: each building a little lighter or darker, broad grime patches, rain streaks
+    running down, darker toward the street (less sky reaches it) and in corners (ambient occlusion)."""
+    L = nt.links.new
+    def mul(a, b):
+        m = node(nt, 'ShaderNodeMixRGB', blend_type='MULTIPLY'); m.inputs[0].default_value = 1.0
+        L(a, m.inputs[1]); L(b, m.inputs[2]) if not isinstance(b, tuple) else None
+        if isinstance(b, tuple): m.inputs[2].default_value = b
+        return m.outputs[0]
+    def ramp(src, lo, hi, a=0.0, b=1.0):
+        r = node(nt, 'ShaderNodeMapRange'); L(src, r.inputs['Value'])
+        r.inputs['From Min'].default_value = a; r.inputs['From Max'].default_value = b
+        r.inputs['To Min'].default_value = lo; r.inputs['To Max'].default_value = hi
+        return r.outputs['Result']
+    def tone(v):
+        c = node(nt, 'ShaderNodeCombineColor'); L(v, c.inputs[0]); L(v, c.inputs[1]); L(v, c.inputs[2])
+        return c.outputs[0]
+    # Per building: 0.78 to 1.15.
+    col = mul(col, tone(ramp(oi.outputs['Random'], 0.7, 1.2)))
+    # Grime patches, a few metres across.
+    n1 = node(nt, 'ShaderNodeTexNoise'); L(geo.outputs['Position'], n1.inputs['Vector'])
+    n1.inputs['Scale'].default_value = 0.08; n1.inputs['Detail'].default_value = 4.0
+    col = mul(col, tone(ramp(n1.outputs['Fac'], 0.55, 1.18, 0.32, 0.68)))
+    # Rain streaks: noise stretched up the wall.
+    mp = node(nt, 'ShaderNodeMapping'); L(geo.outputs['Position'], mp.inputs['Vector'])
+    mp.inputs['Scale'].default_value = (0.35, 0.35, 0.02)
+    n2 = node(nt, 'ShaderNodeTexNoise'); L(mp.outputs[0], n2.inputs['Vector'])
+    n2.inputs['Scale'].default_value = 1.0; n2.inputs['Detail'].default_value = 2.0
+    col = mul(col, tone(ramp(n2.outputs['Fac'], 0.62, 1.08, 0.36, 0.64)))
+    # Darker toward the street: 0.55 at the ground, full from about 30 m up.
+    col = mul(col, tone(ramp(xyz.outputs[2], 0.55, 1.0, 0.0, 30.0)))
+    # Corners and under cornices.
+    ao = node(nt, 'ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value = 4.0; ao.samples = 8
+    L(col, ao.inputs['Color'])
+    return mul(ao.outputs['Color'], tone(ramp(ao.outputs['AO'], 0.55, 1.0)))
 
 def hazed(nt, shader_out, outn):
     """Fades a surface toward the dusk haze with distance (cheap aerial perspective)."""
@@ -150,6 +186,11 @@ def plain(name, col, rough=0.8, metal=0.0):
     b = node(nt, 'ShaderNodeBsdfPrincipled')
     b.inputs['Base Color'].default_value = (*col, 1); b.inputs['Roughness'].default_value = rough
     b.inputs['Metallic'].default_value = metal
+    ao = node(nt, 'ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value = 3.0; ao.samples = 8
+    ao.inputs['Color'].default_value = (*col, 1)
+    mm = node(nt, 'ShaderNodeMixRGB', blend_type='MULTIPLY'); mm.inputs[0].default_value = 1.0
+    nt.links.new(ao.outputs['Color'], mm.inputs[1]); nt.links.new(ao.outputs['AO'], mm.inputs[2])
+    nt.links.new(mm.outputs[0], b.inputs['Base Color'])
     hazed(nt, b.outputs[0], outn)
     return m
 
