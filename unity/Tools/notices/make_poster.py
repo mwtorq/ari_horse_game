@@ -1,5 +1,5 @@
 # Makes Assets/Ranch/Art/Textures/notice_poster_diff.png (B235). Usage: python3 -I make_poster.py <out.png>
-import sys, random, math
+import os, sys, random, math
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 out = sys.argv[1]
 W, H = 512, 680
@@ -23,8 +23,8 @@ img = Image.composite(Image.new("RGB", (W, H), (178, 150, 104)), img, st)
 d = ImageDraw.Draw(img)
 ink = (38, 30, 24)
 red = (128, 26, 22)
-serif = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
-f1 = ImageFont.truetype(serif, 50); f2 = ImageFont.truetype(serif, 30); f3 = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf", 20)
+serif = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Assets", "Fonts", "Resources", "GameFont", "Signika-Bold.ttf")   # the game font (B700)
+f1 = ImageFont.truetype(serif, 50); f2 = ImageFont.truetype(serif, 30); f3 = ImageFont.truetype(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Assets", "Fonts", "Resources", "GameFont", "Signika-Regular.ttf"), 21)
 d.rectangle((22, 22, W - 23, H - 23), outline=ink, width=3)
 d.rectangle((30, 30, W - 31, H - 31), outline=ink, width=1)
 def ctext(y, t, f, c):

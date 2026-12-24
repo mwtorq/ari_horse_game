@@ -169,6 +169,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23 (B677-B682):** the empty south and east get a river valley, rolling hill country, canyon and mesa land, a pine forest with a logging camp, more homesteads with two small towns, and event grounds (user picked ideas 1, 3, 4, 5, 7 and 8).
 - **Dec 23 (B683, B684):** the north and northwest, away from the city, get a lighthouse headland, a fishing village, castle ruins and a marsh, with the sea a bit smaller; the mountain pass goes near the tundra.
 - **Dec 23 (B676):** the Dark Forest is more substantial and clearly different from the normal forest.
+- **Dec 23 (B688):** the world grows to about **5.6 miles a side** (about 31 sq mi; first asked as 6 mi and 36 sq mi, then "5.6ish miles each side instead"). The ranch, town and nearby farms stay put; the city, gem mine, desert, tundra and both villages move out with the new corners, and the new land gets the places already chosen (B676-B684).
+- **Dec 23 (B689):** Old Town sits by the City Horse Market, on the side toward the ranch and country towns, and Westgate Mall takes Old Town's old spot in the far northeast ("old town should be closer to the horse market/the ranch towns/country area").
 
 ### Map screen and travel
 
@@ -266,6 +268,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23 (B534, B541):** no Dressage button or other buttons during the opening and the drive to the ranch, apart from Skip.
 - **Dec 23 (B535):** the horse stats panel has a visible Hide button and never covers the XP, level and day info.
 - **Dec 20 (B327):** no Exit water button; you walk out on flat sand (B325).
+- **Dec 23 (B700):** all game text uses one font, Signika (free, SIL Open Font License), picked by the user for being very readable but still distinctive; the same font on iPhone, iPad and Android. User, same day: "use this font for all text in the game", including lettering painted on signs and notices.
+- **Dec 23 (B701):** when someone talks to you, their words show in a short speech bubble over their head with their name, at most two lines at a time; tap for more. No walls of text.
+- **Dec 23 (B702):** every button is rounded stitched saddle leather with cream text (user's pick over honey wood and painted sign styles).
 
 ## 9. Horse care and needs
 
@@ -429,6 +434,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Merging:** the user merges by day. Overnight on Dec 19 and Dec 23 the user let threads merge their own compiled PRs into `ongoing` (never `main`); "It isn't overnight anymore" (Dec 23, 7:02 AM) ended it.
 - **Dec 23, 3:09 PM:** "You need to act on these failures yourself": the README thread watches every Actions run on `ongoing`, `main` and open PRs every 10 minutes, fixes what it can and sends the exact error to the owning thread otherwise.
 - **Dec 23, 4:33 PM:** "every 10 ongoing PR, make ongoing->main PR": after every 10 PRs merged into `ongoing` (counted from the last `ongoing` → `main` merge), a thread opens the `ongoing` → `main` PR, titled with what players get, listing the PRs, after checking that the `ongoing` build is green and the README is current. The user merges it.
+- **Dec 23, 5:38 PM:** "why did 425 contain 15 PR? the instruction was every 10": each `ongoing` → `main` PR holds exactly 10 PRs. It comes from a branch cut at the 10th PR's merge commit, checked by that branch's own build, without waiting for a later `ongoing` build.
+- **Dec 23, 5:17 PM (B670):** "can we make readme check/IPA/APK one action with 3 steps?" / "parallel steps?": one workflow, `.github/workflows/build.yml`, with the README check, iOS and Android as parallel jobs, each its own check. Tags, caches and download pages unchanged.
 
 ## 22. Assets, licenses and secrets
 

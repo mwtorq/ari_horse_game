@@ -165,7 +165,7 @@ Shader "Style/Toon"
                 LIGHT_LOOP_END
             #endif
                 light += i.fogAndVertexLight.yzw;
-                light += sun.color * (StyleCaustic(i.positionWS, N) * cast * 0.85h);
+                light += sun.color * (StyleCaustic(i.positionWS, N) * cast * 1.3h);
 
                 half3 col = albedo * light;
 

@@ -6,7 +6,7 @@ This folder holds a Unity 6.3 LTS (`6000.3.29f1`) project that uses URP. It is s
 
 The scene is **generated at build time**, so no hand-made `.unity` or `.meta` files need to be merged:
 
-1. The CI job in `.github/workflows/unity-ios.yml` runs `Ranch.EditorTools.RanchBuild.BuildIOS` on Ubuntu with game-ci.
+1. The iOS export job in `.github/workflows/build.yml` runs `Ranch.EditorTools.RanchBuild.BuildIOS` on Ubuntu with game-ci.
 2. `RanchSceneBuilder` builds the URP asset, materials, terrain, grass and placements into `Assets/Ranch/Generated/`. That folder is git-ignored.
 3. The editor renders an editor screenshot, `build/screenshots/ranch-editor.png`.
 4. Unity exports the iOS Xcode project.

@@ -63,6 +63,21 @@ im = Image.fromarray((np.clip(dirt * (1 - m) + old * m, 0, 1) * 255).astype(np.u
 im.putalpha(13)
 im.save(os.path.join(OUT, 'ranch_path_winter.png'))
 
+# Roofs in winter (B436): snow lying over most of each roof, the slates or tin showing through in thinner, wind-
+# scoured patches. Loaded only in winter by Rider.Seasons, by material name (roof_slate, roof_metal, ...).
+ROOFS = {'roof_slate': 'roof_slates_diff.jpg', 'roof_metal': 'corrugated_iron_diff.jpg',
+         'roof_rust': 'roof_rust_diff.jpg', 'roof_slate_worn': 'roof_slate_worn_diff.jpg'}
+for i, (key, f) in enumerate(ROOFS.items()):
+    a = np.asarray(Image.open(os.path.join(A, 'Ranch/Art/Textures', f)).convert('RGB').resize((1024, 1024)), np.float32) / 255
+    n = a.shape[0]
+    cover = tiling_noise(n, 5, 500 + i) * 0.65 + tiling_noise(n, 30, 510 + i) * 0.35
+    m = np.clip((cover - 0.3) / 0.1, 0, 1)[..., None]
+    lum = (a * np.array([0.3, 0.59, 0.11])).sum(-1, keepdims=True)
+    relief = np.clip(lum / max(1e-3, float(lum.mean())), 0, 1.6) / 1.6
+    snow = SNOW * (0.88 + 0.12 * relief)                         # the roof's own ridges shade the snow a little
+    out = a * (1 - m) * 0.85 + snow * m
+    Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)).save(os.path.join(OUT, f'{key}_winter.png'))
+
 # Ground-cover cards (GrassLawn, GrassTall, Wildflowers share ground_tuft_atlas: grass tiles 0-3 on the top row,
 # flower tiles 4-7 below). Fall: tawny grass, faded seed-head flowers. Winter: straw-tan grass, and the flower
 # tiles become dry tall grass (copies of tiles 2, 3, 0, 3), so nothing blooms. Kept RGBA for the alpha cut.
@@ -88,6 +103,11 @@ for s, (tgt, k, b) in TUFT.items():
         t[..., 3] *= np.clip((v - 0.42) / 0.08, 0, 1)
         edge = 0.62 + 0.07 * np.sin(np.arange(W) / W * 2 * np.pi * 36)[None, :] + 0.04 * np.sin(np.arange(W) / W * 2 * np.pi * 91)[None, :]
         w = np.clip((v - edge) / 0.06, 0, 1)[..., None]            # snow sits most of the way up each clump
+        # The base of each clump breaks up into holes toward the ground line, so where clumps overhang a path the
+        # ground shows through instead of a solid white wall (the step-shaped snow edge, B436).
+        depth = np.clip((v - edge) / (1 - edge), 0, 1)
+        holes = tiling_noise(max(H, W), max(H, W) / 10, 436)[:H, :W] < depth * 1.15   # soft blobs, big enough to survive the mips
+        t[..., 3] = np.where(holes, 0, t[..., 3])
         # (Tried snow at 65% strength to soften the white strip where tufts meet a dirt path: the fields then
         # read as tan grass again, run 51432126909. Full snow reads as a snowfield; the strip stays.)
         t[..., :3] = t[..., :3] * (1 - w) + SNOW * w

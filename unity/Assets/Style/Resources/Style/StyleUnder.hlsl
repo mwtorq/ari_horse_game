@@ -14,8 +14,18 @@ half StyleCaustic(float3 positionWS, half3 normalWS)
     q += 0.8 * float2(sin(q.y * 1.2 + 1.9 - t * 0.7), cos(q.x * 1.1 + 2.3 + t * 0.6));
     half a = abs(sin(q.x * 1.4) + sin(q.y * 1.4));
     half lines = pow(saturate(1.0h - a * 0.9h), 4.0h);
-    half up = saturate(normalWS.y * 0.75h + 0.3h);                  // tops catch the most, walls a little
+    half up = saturate(normalWS.y * 0.6h + 0.5h);                   // tops catch the most, walls and kelp about half
     return _StyleUnder * lines * up;
+}
+
+// Sand ripples on the sea floor: soft parallel ridges that bend with the current, lighter on their crests.
+half StyleRipple(float3 positionWS)
+{
+    if (_StyleUnder < 0.01h || positionWS.y > -1.5) return 1.0h;
+    float2 p = positionWS.xz;
+    float bend = sin(p.x * 0.11 + sin(p.y * 0.07) * 2.0) * 2.2;
+    float r = sin(dot(p, float2(0.82, 0.57)) * 2.1 + bend);
+    return 1.0h + _StyleUnder * (0.13h * (half)r - 0.03h);
 }
 
 #endif
