@@ -340,6 +340,8 @@ namespace Ranch
             camFocusFresh = true;
             if (view != null) view.SetParent(null, true);
             SeatRider(h);
+            var climber = riderFigure != null ? riderFigure.GetComponent<RanchRider>() : null;
+            if (climber != null) climber.ClimbOn();    // steps up and swings over (B783)
         }
 
         /// <summary>Puts the rider figure on a horse's seat (its seat anchor on the seat point), or hides it.</summary>
