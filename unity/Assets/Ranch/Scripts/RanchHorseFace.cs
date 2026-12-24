@@ -44,6 +44,9 @@ namespace Ranch
         Vector3 maneLast, maneVel;
         float maneBob, maneBobV, maneSway, maneSwayV, lastYaw;
         bool maneSeen;
+        Animator anim;
+        bool canLook;
+        float lookAt;
         bool found;
 
         void Start()
@@ -52,6 +55,10 @@ namespace Ranch
             Find();
             blinkAt = Time.time + Random.Range(1f, 5f);
             swishAt = Time.time + Random.Range(2f, 9f);
+            lookAt = Time.time + Random.Range(15f, 50f);
+            anim = horse != null && horse.model != null ? horse.model.GetComponent<Animator>() : GetComponentInChildren<Animator>();
+            if (anim != null && anim.runtimeAnimatorController != null)
+                foreach (var p in anim.parameters) if (p.name == "Look" && p.type == AnimatorControllerParameterType.Trigger) canLook = true;
         }
 
         Part Bone(Transform root, string starts)
@@ -117,6 +124,7 @@ namespace Ranch
             var cam = Camera.main;
             if (cam != null && (cam.transform.position - transform.position).sqrMagnitude > 45f * 45f) return;
             Think(dt);
+            LookUp();
             Breathe(dt);
             Pose(1f - blink);
             Swish();
@@ -185,6 +193,16 @@ namespace Ranch
                     c[i].t.Rotate(up, Mathf.Clamp(maneSway * 60f * w, -12f, 12f), Space.World);
                 }
             foreach (var c in mane) foreach (var b in c) b.End();
+        }
+
+        /// <summary>Every half minute to a minute or so, a horse standing loose looks up and paws (B782).</summary>
+        void LookUp()
+        {
+            if (!canLook || Time.time < lookAt) return;
+            lookAt = Time.time + Random.Range(30f, 80f);
+            if (horse.Ridden || horse.Speed > 0.05f || horse.Jumping || horse.Backing || horse.Pivoting || horse.Swimming ||
+                horse.Stabling || anim.GetBool("Graze") || anim.IsInTransition(0)) return;
+            anim.SetTrigger("Look");
         }
 
         void Think(float dt)
