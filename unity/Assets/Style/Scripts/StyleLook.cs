@@ -768,12 +768,22 @@ namespace Style
             return copy;
         }
 
+        /// <summary>The seasons' summer ground (ranch_grass_summer and the like) is drawn in the style the same as the
+        /// everyday ground, so it borrows that copy instead of keeping a second one.</summary>
+        static string SummerBase(string name)
+        {
+            if (!name.EndsWith("_summer")) return name;
+            string stem = name.Substring(0, name.Length - 7);
+            if (stem.StartsWith("ranch_")) return "terrain_" + stem.Substring(6) + "_matte";
+            return stem + "_diff";
+        }
+
         static Texture2D Painted(Texture t)
         {
             if (t == null) return null;
             if (!painted.TryGetValue(t.name, out var copy))
             {
-                copy = Resources.Load<Texture2D>("Style/Tex/" + t.name);
+                copy = Resources.Load<Texture2D>("Style/Tex/" + SummerBase(t.name));
                 painted[t.name] = copy;
             }
             return copy;
