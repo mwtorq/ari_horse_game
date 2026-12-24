@@ -131,7 +131,52 @@ namespace Opening
             lp.cutoffFrequency = 1600f;
         }
 
-        void Start() { Running = true; MuteWorld(true); StartCoroutine(Run()); }
+        void Start() { Running = true; MuteWorld(true); QuietGameGui(true); StartCoroutine(Run()); }
+
+        // ------------------------------------------------------------------ the game's own on-screen things
+
+        /// <summary>The game's other on-screen scripts draw their shapes even while their words are hidden
+        /// (the coin and gem icons, empty note boxes such as the camp prompt; user screenshot, Dec 24 2026,
+        /// B691). While the opening plays they are switched off and switched back on at its end. Scripts that
+        /// set the look or the clock, or that the opening itself uses, keep running.</summary>
+        static readonly HashSet<string> KeepGui = new HashSet<string> {
+            "GameSkin", "GameFont", "StyleLook", "RanchClock", "SaveMenu", "VehicleDrive", "RanchPlayer",
+            "OpeningFade", "HorseRig", "MerHorses", "Garden", "Mowing", "Breeding", "BarnChores", "Stablehands" };
+        static readonly Dictionary<Type, bool> hasGui = new Dictionary<Type, bool>();
+        readonly List<Behaviour> quieted = new List<Behaviour>();
+        float quietAt;
+
+        static bool DrawsGui(Type t)
+        {
+            if (hasGui.TryGetValue(t, out bool b)) return b;
+            b = false;
+            for (var k = t; k != null && k != typeof(MonoBehaviour); k = k.BaseType)
+                if (k.GetMethod("OnGUI", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public |
+                                 System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.DeclaredOnly) != null) { b = true; break; }
+            if (b && (KeepGui.Contains(t.Name) || t.Namespace == "Opening")) b = false;
+            hasGui[t] = b;
+            return b;
+        }
+
+        void QuietGameGui(bool quiet)
+        {
+            if (quiet)
+            {
+                foreach (var mb in FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+                    if (mb != null && mb != this && mb.enabled && DrawsGui(mb.GetType())) { mb.enabled = false; quieted.Add(mb); }
+            }
+            else
+            {
+                foreach (var b in quieted) if (b != null) b.enabled = true;
+                quieted.Clear();
+            }
+        }
+
+        /// <summary>Picks up anything that starts while the opening plays (the ranch's scripts as the drive comes in).</summary>
+        void KeepQuiet()
+        {
+            if (Running && Time.unscaledTime - quietAt > 1f) { quietAt = Time.unscaledTime; QuietGameGui(true); }
+        }
 
         void OnDestroy()
         {
@@ -144,6 +189,7 @@ namespace Opening
 
         void Update()
         {
+            KeepQuiet();
             if (stage == null) return;
             stageT += Time.unscaledDeltaTime;
             if (stage.face != null) stage.face.talking = line.Length > 0 && speaker.Length > 0 && speaker == meName;
@@ -190,24 +236,22 @@ namespace Opening
             else ringSrc.Stop();
         }
 
-        /// <summary>New York through a closed window, kept plain: now and then a distant car horn, and at most one
-        /// far-off siren some way into the scene. No beds, nothing close.</summary>
+        /// <summary>New York through a closed window, kept plain: now and then a distant car horn. No beds,
+        /// nothing close, and no siren: its far-off wail came in as Mom spoke of the land's secrets and read as
+        /// spooky music (user, Dec 24 2026, B692).</summary>
         IEnumerator City()
         {
             float start = Time.unscaledTime;
             float next = start + UnityEngine.Random.Range(6f, 10f);
-            bool sirenPlayed = false;
             while (cityOn)
             {
                 if (Time.unscaledTime >= next)
                 {
-                    bool siren = !sirenPlayed && Time.unscaledTime - start > 35f && UnityEngine.Random.value < 0.5f;
-                    var clip = SoundBank.Pick(siren ? "Opening/City/siren" : "Opening/City/horn");
+                    var clip = SoundBank.Pick("Opening/City/horn");
                     if (clip != null)
                     {
-                        citySrc.pitch = siren ? 1f : UnityEngine.Random.Range(0.92f, 1.05f);
-                        citySrc.PlayOneShot(clip, (siren ? 0.12f : UnityEngine.Random.Range(0.06f, 0.11f)) * AmbientVol);
-                        if (siren) sirenPlayed = true;
+                        citySrc.pitch = UnityEngine.Random.Range(0.92f, 1.05f);
+                        citySrc.PlayOneShot(clip, UnityEngine.Random.Range(0.06f, 0.11f) * AmbientVol);
                     }
                     next = Time.unscaledTime + UnityEngine.Random.Range(14f, 26f);
                 }
@@ -497,6 +541,7 @@ namespace Opening
         void End()
         {
             Running = false;
+            QuietGameGui(false);
             PlayerPrefs.SetInt(SeenKey, 1);
             PlayerPrefs.Save();
             MuteWorld(false);
@@ -679,23 +724,35 @@ namespace Opening
             phoneSince = Time.unscaledTime;
         }
 
+        // What is said shows in the game's speech bubble: two lines at a time, a tap (or time) for the next (B691).
+        readonly HorseChapter.UiLook.SpeechBubble bubble = new HorseChapter.UiLook.SpeechBubble();
+
         void Say(string speakerName, string text)
         {
             speaker = speakerName ?? "";
             line = text ?? "";
             lineSince = Time.unscaledTime;
             tapped = false;
+            bubble.Say(line);
         }
 
         IEnumerator Say(string speakerName, string text, float secs)
         {
             if (skip) yield break;
             Say(speakerName, text);
-            float until = Time.unscaledTime + secs + text.Length * 0.02f;
-            while (!skip && Time.unscaledTime < until)
+            yield return null;                          // one frame drawn, so the bubble has split its pages
+            float per = secs * 0.55f + 0.9f;            // reading time for each two-line page
+            float until = Time.unscaledTime + per + text.Length * 0.012f;
+            while (!skip)
             {
-                if (tapped && Time.unscaledTime - lineSince > 0.5f) break;
+                bool next = (tapped && Time.unscaledTime - lineSince > 0.5f) || Time.unscaledTime >= until;
                 tapped = false;
+                if (next)
+                {
+                    if (!bubble.Next()) break;
+                    lineSince = Time.unscaledTime;
+                    until = Time.unscaledTime + per + text.Length * 0.012f * 0.5f;
+                }
                 yield return null;
             }
             tapped = false;
@@ -1082,18 +1139,8 @@ namespace Opening
 
             if (line.Length > 0 && fullPhoto == null)
             {
-                float bh = H * 0.2f;
-                var box = new Rect(W * 0.12f, H - bh - H * 0.03f, W * 0.76f, bh);
-                // Keep the words clear of the phone: beside it when it fills the lower half.
-                if (phoneRect.width > 0f && phoneRect.yMax > box.y)
-                {
-                    bool right = phoneRect.center.x < W * 0.5f;
-                    float bw = Mathf.Max(W * 0.3f, right ? W - phoneRect.xMax - W * 0.06f : phoneRect.x - W * 0.06f);
-                    box = new Rect(right ? phoneRect.xMax + W * 0.03f : phoneRect.x - W * 0.03f - bw, H * 0.36f, bw, H * 0.3f);
-                }
-                Fill(new Rect(box.x - 12f, box.y - 8f, box.width + 24f, box.height + 8f), new Color(0f, 0f, 0f, 0.45f));
-                if (speaker.Length > 0) Ranch.RanchHud.Label(new Rect(box.x, box.y, box.width, box.height * 0.3f), speaker, who);
-                Ranch.RanchHud.Label(new Rect(box.x, box.y + box.height * 0.32f, box.width, box.height * 0.68f), line, sub);
+                int u = Mathf.Max(13, Ranch.RanchHud.FontBase / 30);
+                if (bubble.Draw(speaker, null, u)) tapped = true;
             }
 
             if (!flying && CanSkip)
