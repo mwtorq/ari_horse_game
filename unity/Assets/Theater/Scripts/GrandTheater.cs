@@ -391,6 +391,7 @@ namespace Theater
                 actHorses.Add(m);
             }
             if (stage.hoop != null) stage.hoop.SetActive(a == Act.Trick);
+            foreach (var ch in actHorses) TheaterCostume.Dress(ch);     // plume and spangled show blanket for the act
             foreach (var l in stage.houseLights) if (l != null) l.intensity *= 0.35f;
             cues = Routine(a);
             cue = 0;
@@ -544,6 +545,7 @@ namespace Theater
         void Finish(string why)
         {
             running = false;
+            foreach (var ch in actHorses) TheaterCostume.Undress(ch);
             foreach (var g in stage.markGlows) if (g != null) g.SetActive(false);
             if (stage.hoop != null) stage.hoop.SetActive(false);
             foreach (var l in stage.houseLights) if (l != null) l.intensity /= 0.35f;
