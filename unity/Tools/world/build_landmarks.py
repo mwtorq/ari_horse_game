@@ -3294,6 +3294,7 @@ def lm_hospital_in(m):
     wall_x(m, "t_glass", -15.05, 9.0, 15.0, 0.0, 3.4, 0.1, [(12.0, 2.6, 3.1)])
     m.cyl("c_concrete", (-8, 6, 30.4), 6.0, 0.3, sides=24)
     m.box("t_white", (-8, 6, 30.75), (6, 0.5, 0.05))
+    tile_floor(m, x0, x1, y0, y1, 0.02, step=0.6, mat="t_white", grout="t_wall_sage")   # pale vinyl tiles
     # inside: reception and waiting room, a pharmacy, then a ward of beds behind curtains and an exam room
     desk(m, 18.0, -9.5, 0.0, w=4.0, d=0.8, h=1.1, mat="t_white", top="t_wood", screens=2)
     for r in range(2):
