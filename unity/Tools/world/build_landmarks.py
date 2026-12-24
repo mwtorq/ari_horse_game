@@ -1549,6 +1549,26 @@ def mannequin(m, x, y, z, dress="t_red", skin="t_white", yaw=0.0, skirt=True):
         m.beam(skin, (sxp + c * e * 0.04, syp + s_ * e * 0.04, z + 1.12), (sxp + c * e * 0.05, syp + s_ * e * 0.05, z + 0.86), 0.05)
 
 
+def pews(m, x0, x1, y0, n, z, step=1.1, mat="t_wood_old", trim="t_wood"):
+    """B1039: rows of wooden public pews from y0 going +y, facing +y: a seat with a front lip, a panelled back
+    with a top rail, shaped end panels and a centre support (instead of block seats)."""
+    L, cx = x1 - x0, (x0 + x1) / 2
+    for r in range(n):
+        y = y0 + r * step
+        m.box(mat, (cx, y, z + 0.44), (L, 0.44, 0.05))                    # seat
+        m.box(trim, (cx, y + 0.21, z + 0.42), (L, 0.04, 0.07))            # front lip
+        m.box(mat, (cx, y - 0.22, z + 0.72), (L, 0.04, 0.52), rot=(math.radians(-8), 0, 0))   # back
+        m.box(trim, (cx, y - 0.26, z + 0.99), (L + 0.04, 0.07, 0.05))     # top rail
+        for k in range(max(1, int(L / 1.2))):
+            u = x0 + (k + 0.5) * L / max(1, int(L / 1.2))
+            m.box(trim, (u, y - 0.2, z + 0.72), (L / max(1, int(L / 1.2)) - 0.16, 0.012, 0.36), rot=(math.radians(-8), 0, 0))
+        for e in (x0, x1):                                                 # shaped ends
+            m.box(mat, (e, y - 0.02, z + 0.48), (0.06, 0.5, 0.96))
+            m.box(trim, (e, y + 0.18, z + 0.86), (0.07, 0.12, 0.14))
+        m.box(mat, (cx, y, z + 0.21), (0.06, 0.36, 0.42))                 # centre support
+        m.box(mat, (cx, y - 0.12, z + 0.08), (L - 0.1, 0.05, 0.05))        # stretcher
+
+
 def text_yaw(m, string, x, y, z, hgt, mat="t_white", yaw=0.0, depth=0.02):
     """text() turned about z by yaw (radians) round (x, y): yaw -90 deg faces -x, +90 deg faces +x."""
     class _Rec:
@@ -4885,6 +4905,16 @@ def lm_science_in(m):
             m.box("c_concrete", (px, py, 3.0), (0.5, 3.1, 2.0), rot=(0, 0, a))
             continue
         m.box("c_concrete", (px, py, 2.0), (0.5, 3.1, 4.0), rot=(0, 0, a))
+        # realism pass: a blue dado and lit exhibit posters on the round hall's bare gray panels
+        ix, iy = math.cos(a) * (R - 0.53), cyx + math.sin(a) * (R - 0.53)
+        m.box("t_blue", (ix, iy, 0.55), (0.04, 3.1, 1.1), rot=(0, 0, a))
+        m.box("t_white", (ix - math.cos(a) * 0.01, iy - math.sin(a) * 0.01, 1.12), (0.04, 3.1, 0.06), rot=(0, 0, a))
+        if k % 2 == 0:
+            m.box("g_black", (ix, iy, 2.3), (0.04, 2.0, 1.3), rot=(0, 0, a))
+            m.box(("g_orange", "t_green", "t_red", "g_tan")[(k // 2) % 4], (ix - math.cos(a) * 0.02, iy - math.sin(a) * 0.02, 2.3),
+                  (0.03, 1.8, 1.1), rot=(0, 0, a))
+            m.box("t_white", (ix - math.cos(a) * 0.03, iy - math.sin(a) * 0.03, 2.65), (0.02, 1.4, 0.16), rot=(0, 0, a))
+            m.box("lamp_bulb", (ix - math.cos(a) * 0.2, iy - math.sin(a) * 0.2, 3.1), (0.12, 1.6, 0.06), rot=(0, 0, a))
     ang = math.asin((yj - cyx) / R)
     pts = []
     for q in range(25):                                           # ceiling disc, cut along the wing's front wall
@@ -4906,7 +4936,11 @@ def lm_science_in(m):
     m.cyl("t_wood", (4.0, -13.0, 0.0), 0.5, 0.8, sides=10)
     m.cyl("t_blue", (4.0, -13.0, 0.8), 1.3, 2.4, sides=18, r1=1.3)
     m.cyl("t_green", (4.0, -13.0, 1.6), 1.32, 0.8, sides=18)
-    m.cyl("t_stone", (0.0, -8.5, 0.0), 1.6, 0.4, sides=20)
+    m.cyl("t_plaster", (0.0, -8.5, 0.0), 1.6, 0.45, sides=24)       # the pendulum's pit: a dressed stone rim, a dark
+    m.cyl("t_iron", (0.0, -8.5, 0.45), 1.35, 0.012, sides=24)        # dial with brass hour pins round its edge
+    for q in range(24):
+        a = 2 * math.pi * q / 24
+        m.box("g_gold", (math.cos(a) * 1.22, -8.5 + math.sin(a) * 1.22, 0.5), (0.05, 0.05, 0.08 + 0.06 * (q % 6 == 0)))
     m.beam("t_iron", (0.0, -8.5, 3.85), (0.4, -8.5, 0.9), 0.02)
     m.cyl("g_gold", (0.4, -8.5, 0.6), 0.25, 0.4, sides=12)
     for k in range(5):
@@ -5912,7 +5946,7 @@ def city_hall_in(m):
         cx_, cy_ = -(x1 + RX) / 2 + math.cos(a) * 4.2, 3.0 + math.sin(a) * 3.0
         table(m, cx_, cy_, F, w=1.4, d=0.6, top="t_wood", legs="t_wood")
         chair(m, cx_ - math.cos(a) * 0.6, cy_ - math.sin(a) * 0.6, F, rot=a + math.pi / 2, mat="g_leather")
-    rows_of_seats(m, -(x1 - 1.0), -(RX + 1.0), y0 + 1.5, 4, F, mat="t_wood", step=1.0)
+    pews(m, -(x1 - 1.0), -(RX + 1.0), y0 + 1.5, 4, F, step=1.1)
     m.box("t_blue", (-(x1 + RX) / 2, y1 - 0.05, F + 3.6), (4.0, 0.04, 2.2))
     m.cyl("g_gold", (-(x1 + RX) / 2, y1 - 0.09, F + 3.6), 0.8, 0.03, sides=24, rot=RXq(90))
     # the mayor's office (east, back) and the records room (east, front)
@@ -5935,6 +5969,12 @@ def city_hall_in(m):
     wainscot(m, 'y', -(x1 - 0.04), y0, y1, F, h=1.3, sgn=1)
     wainscot(m, 'y', -(RX + 0.125), y0, y1, F, h=1.3, sgn=-1, gaps=[(-6.0, 2.6), (6.0, 2.6)])
     wainscot(m, 'x', y1 - 0.04, -(x1 - 0.04), -(RX + 0.125), F, h=1.3, sgn=-1)
+    for y in (-8.0, -2.7, 2.6):                                           # moulded frames above the dado
+        for dz in (0.0, 2.6):
+            m.box("t_trim", (-(x1 - 0.06), y, F + 2.0 + dz), (0.05, 3.6, 0.06))
+        for dy in (-1.8, 1.8):
+            m.box("t_trim", (-(x1 - 0.06), y + dy, F + 3.3), (0.05, 0.06, 2.66))
+    coffered(m, -(x1 - 0.1), -(RX + 0.2), y0 + 0.1, y1 - 0.1, F + HH, 3, 6, rosette=None)   # council ceiling
     m.box("t_wood_old", (cxm, y1 - 1.6, F + 0.12), (8.0, 3.0, 0.24))            # the dais
     m.box("t_trim", (cxm, y1 - 3.1, F + 0.12), (8.0, 0.06, 0.24))
     for k, mt in enumerate(("t_red", "t_blue")):
