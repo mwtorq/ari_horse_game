@@ -127,6 +127,16 @@ namespace Rider.EditorTools
                         cam.transform.LookAt(v.look);
                         SeasonFall.Preview(cam, s);                      // falling snow or leaves around this view
                         render(cam, Path.Combine(dir, $"season-{v.name}-{s.ToString().ToLowerInvariant()}.png"));
+                        if (v.name == "overlook")
+                        {
+                            // B754 test: the same view drawn with every terrain's full ground shader out to the horizon
+                            // (no distance base map), to see whether the far gray hill is the base map.
+                            var ts = Terrain.activeTerrains;
+                            var keepB = new float[ts.Length];
+                            for (int k = 0; k < ts.Length; k++) { keepB[k] = ts[k].basemapDistance; ts[k].basemapDistance = 20000f; }
+                            render(cam, Path.Combine(dir, $"season-{v.name}-{s.ToString().ToLowerInvariant()}-nobasemap.png"));
+                            for (int k = 0; k < ts.Length; k++) ts[k].basemapDistance = keepB[k];
+                        }
                     }
                 }
             }
