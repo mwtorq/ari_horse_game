@@ -231,6 +231,8 @@ No attribution is required; recorded here for provenance. Files under `unity/Ass
 | [Orchestral Waltz.wav](https://freesound.org/s/543446/) | dominictreis | `Theater/Resources/Theater/music_dressage` (faded ends, looped) |
 | [Wien_bleibt_Wien.WAV](https://freesound.org/s/150025/) | thulitt | `Theater/Resources/Theater/music_trick` (faded ends, looped) |
 | [Piano Happy Solo Sunset Loop Mastered](https://freesound.org/s/519614/) | szegvari | `Theater/Resources/Theater/music_liberty` (looped) |
+| [crowd int medium sophisticated french theater active audience settling down before show or cocktail reception vernissage2 more mellow almost murmur Montreal, Canada.flac](https://freesound.org/s/452483/) | kyles | `Theater/Resources/Theater/house_murmur` (24 s from 0:30, mono, ends crossfaded into a seamless loop) |
+| [Concert Pitch / Orchestra tuning](https://freesound.org/s/677124/) | Breviceps | `Theater/Resources/Theater/orchestra_tuning` (mono, faded ends, level evened) |
 
 ## Barn cat
 
