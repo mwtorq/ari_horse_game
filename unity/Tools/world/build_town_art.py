@@ -23,6 +23,7 @@ CAVES_ONLY = "--caves-only" in argv          # only the explorable caves (B524)
 MER_ONLY = "--mer-only" in argv              # only the mer-city models and their room boxes (B528)
 COUNTRY_ONLY = "--country-only" in argv  # only the country models of the bigger world (B688)
 LANDMARKS_ONLY = "--landmarks-only" in argv  # only the city landmarks and the sign sheet (B674)
+RIDGE_ONLY = "--ridge-only" in argv          # only the chapel, winery, vines and stones on the east ridge (ridge_art.py, B1020)
 argv = [a for a in argv if not a.startswith("--")]
 PH, DATA, ART = argv[0], argv[1], argv[2]
 GOODS_SRC = argv[3] if len(argv) > 3 else None
@@ -2979,6 +2980,237 @@ def c_canalstreetbridge():
 
 COUNTRY_MODELS += [("CanalEnd", c_canalend), ("CanalStreetBridge", c_canalstreetbridge)]   # B1061
 
+# ------------------------------------------------------------------ the west between the sea and the desert (B1010-B1019)
+# Westport's harbor, the Heron Marsh boardwalk and the Old Mission ruins. Blender: z up, the front faces -y.
+def c_netshed():
+    """A fisherman's net shed: weathered boards on a stone sill, a slate roof, a plank door, nets and floats hung
+    on the side, oars and a crate by the wall."""
+    import random as _r
+    rng = _r.Random(1011)
+    m = Mesh("NetShed")
+    W, Dp, H = 4.6, 3.6, 2.5
+    m.box("t_stone", (0, 0, 0.12), (W + 0.3, Dp + 0.3, 0.3))
+    x = -W / 2
+    while x < W / 2 - 0.01:                                                       # vertical boards, uneven widths
+        w = min(rng.uniform(0.18, 0.3), W / 2 - x)
+        for y, wall in ((-Dp / 2, 0), (Dp / 2, 1)):
+            m.box("t_wood_old", (x + w / 2, y, 0.27 + H / 2), (w - 0.012, 0.07, H + rng.uniform(-0.03, 0.03)))
+        x += w
+    y = -Dp / 2
+    while y < Dp / 2 - 0.01:
+        w = min(rng.uniform(0.18, 0.3), Dp / 2 - y)
+        for xx in (-W / 2, W / 2):
+            m.box("t_wood_old", (xx, y + w / 2, 0.27 + H / 2), (0.07, w - 0.012, H))
+        y += w
+    for xx in (-W / 2, W / 2):                                                    # gable ends
+        _prism(m, "t_wood_old", (xx, 0, 0.27 + H), 0.07, Dp, 1.2)
+    for xx in (-W / 2, W / 2):
+        for yy in (-Dp / 2, Dp / 2):
+            m.box("t_timber", (xx, yy, 0.27 + H / 2), (0.16, 0.16, H))           # corner posts
+    _prism(m, "t_roof_slate", (0, 0, 0.27 + H - 0.02), W + 0.7, Dp + 0.8, 1.25)
+    m.box("t_wood", (0.6, -Dp / 2 - 0.05, 1.3), (1.1, 0.08, 2.0))                 # door
+    for z in (0.7, 1.3, 1.9):
+        m.box("t_timber", (0.6, -Dp / 2 - 0.1, z), (1.1, 0.05, 0.1))              # its ledges
+    m.box("t_iron", (1.02, -Dp / 2 - 0.12, 1.3), (0.05, 0.05, 0.18))
+    m.box("t_glass", (-1.3, -Dp / 2 - 0.04, 1.75), (0.7, 0.05, 0.55))             # a small window
+    m.box("t_timber", (-1.3, -Dp / 2 - 0.07, 1.45), (0.85, 0.08, 0.07))
+    for k in range(9):                                                            # a net hung on the side wall
+        yy = -1.4 + k * 0.32
+        m.beam("t_rope", (-W / 2 - 0.08, yy, 2.45), (-W / 2 - 0.1 - 0.06 * (k % 2), yy + 0.1, 0.6), 0.02)
+    for k in range(7):
+        zz = 0.7 + k * 0.28
+        m.beam("t_rope", (-W / 2 - 0.1, -1.45, zz), (-W / 2 - 0.1, 1.2, zz - 0.06 * math.sin(k)), 0.02)
+    for k in range(5):                                                            # cork and painted floats
+        m.cyl("t_red" if k % 2 else "t_white", (-W / 2 - 0.16, -1.2 + 0.55 * k, 2.25), 0.09, 0.14, sides=8,
+              rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+    for k, xx in enumerate((W / 2 + 0.12, W / 2 + 0.2)):                          # oars leaning on the wall
+        m.beam("t_wood", (xx, -0.4 + 0.5 * k, 0.05), (xx - 0.05, -0.2 + 0.5 * k, 2.3), 0.06)
+        m.box("t_wood", (xx, -0.4 + 0.5 * k, 0.4), (0.03, 0.16, 0.5))
+    m.box("t_wood_old", (-1.6, -Dp / 2 - 0.55, 0.3), (0.7, 0.5, 0.45), rot=(0, 0, 0.2))   # a fish crate
+    return m.finish()
+
+
+def c_fishrack():
+    """A drying rack on the shore: two A-frames carrying poles with a net and split fish hung to dry."""
+    m = Mesh("FishRack")
+    L = 4.0
+    for x in (-L / 2, L / 2):
+        for s_ in (-1, 1):
+            m.beam("t_timber", (x, s_ * 0.55, 0.0), (x, 0.0, 2.0), 0.1)
+    m.beam("t_timber", (-L / 2 - 0.2, 0, 1.95), (L / 2 + 0.2, 0, 1.95), 0.09)
+    for s_ in (-1, 1):
+        m.beam("t_timber", (-L / 2, s_ * 0.3, 1.2), (L / 2, s_ * 0.3, 1.2), 0.06)
+    for k in range(10):                                                           # split fish, pairs over the pole
+        x = -L / 2 + 0.3 + k * (L - 0.6) / 9
+        for s_ in (-1, 1):
+            m.box("t_driftwood", (x, s_ * 0.33, 0.95), (0.13, 0.03, 0.5), rot=(s_ * 0.12, 0, 0))
+    for k in range(13):                                                           # a net over the top pole
+        x = -L / 2 + 0.1 + k * (L - 0.2) / 12
+        m.beam("t_rope", (x, -0.04, 1.95), (x + 0.05, -0.5, 0.5), 0.018)
+        m.beam("t_rope", (x, 0.04, 1.95), (x - 0.05, 0.5, 0.6), 0.018)
+    return m.finish()
+
+
+def c_lobsterpots():
+    """A stack of slatted wooden lobster pots with a coil of rope and a buoy."""
+    m = Mesh("LobsterPots")
+    for k, (x, y, z) in enumerate(((-0.45, 0, 0), (0.45, 0.05, 0), (0.0, 0.02, 0.5))):
+        m.box("t_wood_old", (x, y, z + 0.03), (0.8, 0.55, 0.05))
+        for j in range(5):                                                        # slats over three hoops
+            a = math.pi * j / 4
+            m.box("t_wood_old", (x, y + 0.25 * math.cos(a), z + 0.05 + 0.38 * math.sin(a)), (0.82, 0.05, 0.04),
+                  rot=(a, 0, 0))
+        for xx in (-0.37, 0.0, 0.37):
+            m.cyl("t_wood_old", (x + xx, y, z + 0.05), 0.27, 0.03, sides=10, cap=False,
+                  rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+    m.cyl("t_rope", (0.95, -0.2, 0), 0.26, 0.12, sides=12, r1=0.24)
+    m.cyl("t_red", (-0.95, 0.15, 0.0), 0.13, 0.32, sides=10, r1=0.09)
+    return m.finish()
+
+
+def c_boardwalk():
+    """6 m of plank boardwalk on posts (deck top at the origin, the walk runs along y), with a low rail each side."""
+    import random as _r
+    rng = _r.Random(1013)
+    m = Mesh("Boardwalk")
+    L, half = 6.0, 1.0
+    n = int(L / 0.2)
+    for i in range(n):
+        y = -L / 2 + (i + 0.5) * L / n
+        m.box("t_wood_old", (rng.uniform(-0.02, 0.02), y, -0.03), (2 * half + rng.uniform(-0.04, 0.04), L / n - 0.015, 0.05))
+    for x in (-half + 0.1, half - 0.1):
+        m.box("t_timber", (x, 0, -0.14), (0.12, L, 0.16))                         # stringers
+    for y in (-L / 2 + 0.2, L / 2 - 0.2):
+        for x in (-half + 0.08, half - 0.08):
+            m.cyl("t_timber", (x, y, -2.0), 0.08, 2.0 + 0.95, sides=7)            # posts, down into the mud, up as rail posts
+        m.box("t_timber", (0, y, -0.28), (2 * half + 0.1, 0.12, 0.14))
+    for x in (-half + 0.08, half - 0.08):
+        m.box("t_wood", (x, 0, 0.9), (0.08, L, 0.1))                              # rails
+        m.box("t_wood", (x, 0, 0.45), (0.05, L, 0.08))
+    return m.finish()
+
+
+def c_birdblind():
+    """A bird blind on stilts at the end of the boardwalk: a plank hut with a long viewing slot facing the pools
+    (-y), the door at the back (+y), a bench inside, a shingle roof."""
+    m = Mesh("BirdBlind")
+    W, Dp, H = 4.4, 3.0, 2.3
+    m.box("t_wood_old", (0, 0, -0.04), (W + 0.4, Dp + 0.4, 0.08))                 # floor, level with the walk
+    for x in (-W / 2, W / 2):
+        for y in (-Dp / 2, Dp / 2):
+            m.cyl("t_timber", (x, y, -2.0), 0.1, 2.0 + H, sides=7)
+    m.box("t_wood_old", (0, -Dp / 2, 0.5), (W, 0.07, 1.0))                        # front, below the slot
+    m.box("t_wood_old", (0, -Dp / 2, H - 0.45), (W, 0.07, 0.9))                   # and above it
+    m.box("t_timber", (0, -Dp / 2 - 0.08, 1.02), (W, 0.25, 0.05))                 # the sill
+    for x in (-W / 2, W / 2):
+        m.box("t_wood_old", (x, 0, H / 2), (0.07, Dp, H))
+    for x0, x1 in ((-W / 2, -0.55), (0.55, W / 2)):                               # the back, round the doorway
+        m.box("t_wood_old", ((x0 + x1) / 2, Dp / 2, H / 2), (x1 - x0, 0.07, H))
+    m.box("t_wood_old", (0, Dp / 2, H - 0.2), (1.1, 0.07, 0.4))
+    m.box("t_wood_old", (0, -0.6, 0.45), (W - 0.4, 0.4, 0.06))                    # bench
+    for x in (-1.6, 0, 1.6):
+        m.box("t_timber", (x, -0.6, 0.22), (0.08, 0.3, 0.44))
+    m.box("t_roof_slate", (0, 0.1, H + 0.12), (W + 0.6, Dp + 0.9, 0.12), rot=(-0.12, 0, 0))   # lean-to roof
+    return m.finish()
+
+
+def c_missionfacade():
+    """The front of an old adobe mission church: a thick lime-washed wall with a curved top, an arched doorway with
+    old plank doors, a niche and a round window above, and a bell gable on top with two arches and one bell.
+    Weathered: plaster fallen off in patches, showing the brown adobe."""
+    import random as _r
+    rng = _r.Random(1014)
+    m = Mesh("MissionFacade")
+    W, T, H = 11.0, 1.2, 7.0
+    dw, dh = 2.4, 3.4                                                             # doorway
+    for x0, x1 in ((-W / 2, -dw / 2), (dw / 2, W / 2)):
+        m.box("t_plaster", ((x0 + x1) / 2, 0, H / 2), (x1 - x0, T, H))
+    m.box("t_plaster", (0, 0, (dh + 1.2 + H) / 2), (dw, T, H - dh - 1.2))
+    n_ = 16                                                                       # the round arch over the door: wall strips
+    for k in range(n_):                                                           # down to a half circle
+        x0, x1 = -dw / 2 + dw * k / n_, -dw / 2 + dw * (k + 1) / n_
+        xm = (x0 + x1) / 2
+        z0 = dh + math.sqrt(max(0.0, (dw / 2) ** 2 - xm * xm)) * 0.95
+        m.box("t_plaster", (xm, 0, (z0 + dh + 1.2) / 2), (x1 - x0, T, dh + 1.2 - z0))
+    for k in range(17):                                                           # a worn stone edge round the arch
+        a0 = math.pi * k / 17
+        m.box("t_stone", ((dw / 2 + 0.12) * math.cos(a0 + math.pi / 34), -T / 2 - 0.04, dh + (dw / 2 + 0.12) * math.sin(a0 + math.pi / 34) * 0.95),
+              (0.3, 0.1, 0.24), rot=(0, -(a0 + math.pi / 34) + math.pi / 2, 0))
+    for s_ in (-1, 1):
+        m.box("t_stone", (s_ * (dw / 2 + 0.12), -T / 2 - 0.04, dh / 2), (0.24, 0.1, dh))
+    m.box("c_dark", (0, 0.3, dh / 2 + 0.3), (dw - 0.04, 0.1, dh + 0.6))           # dark nave behind
+    for s_ in (-1, 1):
+        m.box("t_wood_old", (s_ * 0.6, -0.35, dh / 2), (1.05, 0.1, dh - 0.05), rot=(0, 0, s_ * 0.35))   # doors standing ajar
+    for s_ in (-1, 1):                                                            # pilasters and a stepped cornice
+        m.box("t_plaster", (s_ * 2.4, -0.7, 2.8), (0.6, 0.3, 5.6))
+        m.box("t_plaster", (s_ * 2.4, -0.75, 5.75), (0.85, 0.4, 0.3))
+    m.box("c_dark", (0, -0.62, 5.6), (0.8, 0.06, 1.1))                            # the statue niche
+    m.cyl("c_dark", (0, -0.62, 4.75), 0.35, 0.06, sides=14, rot=Matrix.Rotation(math.radians(90), 4, 'X'))   # round window
+    pts = [(-W / 2, H), (-W / 2 + 1.2, H + 0.5), (-2.6, H + 1.2), (2.6, H + 1.2), (W / 2 - 1.2, H + 0.5), (W / 2, H)]
+    for (xa, za), (xb, zb) in zip(pts, pts[1:]):                                  # the curved parapet
+        m.box("t_plaster", ((xa + xb) / 2, 0, (za + zb) / 2 - 0.35), (abs(xb - xa) + 0.25, T, (za + zb) / 2 - H + 0.7))
+    bz = H + 1.2                                                                  # the bell gable
+    for x in (-2.3, -0.1, 2.1):
+        m.box("t_plaster", (x + 0.1, 0, bz + 1.1), (0.6, 0.7, 2.2))
+    m.box("t_plaster", (0, 0, bz + 2.45), (5.0, 0.7, 0.5))
+    m.box("t_plaster", (0, 0, bz + 2.95), (2.4, 0.7, 0.5))
+    m.box("t_plaster", (0, 0, bz + 3.55), (0.18, 0.18, 0.7))                      # a plain cross
+    m.box("t_plaster", (0, 0, bz + 3.65), (0.55, 0.18, 0.16))
+    m.cyl("t_iron", (1.0, 0, bz + 0.85), 0.35, 0.7, sides=14, r1=0.18)            # the bell, in the right arch
+    m.box("t_timber", (1.0, 0, bz + 1.7), (1.6, 0.14, 0.14))
+    for k in range(11):                                                           # bare adobe where the plaster fell:
+        x, z = rng.uniform(-W / 2 + 0.8, W / 2 - 0.8), rng.uniform(0.3, H - 0.8)       # ragged patches of small pieces
+        if abs(x) < dw / 2 + 0.6 and z < dh + 1.8:
+            continue
+        for j in range(5):
+            m.box("t_plaster_ochre", (x + rng.uniform(-0.45, 0.45), -T / 2 - 0.006 - 0.004 * j, z + rng.uniform(-0.25, 0.25)),
+                  (rng.uniform(0.25, 0.7), 0.012, rng.uniform(0.15, 0.4)))
+    m.box("t_plaster_ochre", (0, -T / 2 - 0.006, 0.25), (W - 0.2, 0.012, 0.5))  # the splash line at the foot
+    for k in range(8):                                                            # fallen chunks at its foot
+        m.box("t_plaster_ochre", (rng.uniform(-W / 2, W / 2), rng.uniform(-2.2, -0.9), 0.15),
+              (rng.uniform(0.3, 0.7), rng.uniform(0.3, 0.6), rng.uniform(0.2, 0.4)), rot=(0, 0, rng.uniform(0, 3)))
+    return m.finish()
+
+
+def c_adobewall():
+    """8 m of a ruined adobe wall along x: thick, its top melted by the rain into a smooth, uneven line, plaster
+    left on the lower part in places, and the washed-down mud in a low mound along its foot."""
+    import random as _r
+    rng = _r.Random(1015)
+    m = Mesh("AdobeWall")
+    n_, L = 40, 8.0
+    ph = [rng.uniform(0, 6.3) for _ in range(3)]
+    def top(x):
+        return 2.6 + 1.3 * math.sin(x * 0.55 + ph[0]) + 0.45 * math.sin(x * 1.7 + ph[1]) + 0.15 * math.sin(x * 4.3 + ph[2])
+    bm = m.bm                                                                     # one solid: a smooth worn top line
+    xs = [-L / 2 + L * k / n_ for k in range(n_ + 1)]
+    ring = []
+    for x in xs:
+        h = max(0.4, top(x))
+        th = 0.95 - 0.12 * min(1.0, h / 4.0)                                      # thinner toward the worn top
+        ring.append([bm.verts.new(v) for v in ((x, -th / 2, 0), (x, -th / 2, h - 0.12), (x, -th * 0.31, h),
+                                                (x, th * 0.31, h), (x, th / 2, h - 0.12), (x, th / 2, 0))])
+    fs = []
+    for a_, b_ in zip(ring, ring[1:]):
+        for j in range(5):
+            fs.append(bm.faces.new((a_[j], b_[j], b_[j + 1], a_[j + 1])))
+        fs.append(bm.faces.new((a_[5], b_[5], b_[0], a_[0])))
+    fs.append(bm.faces.new(list(reversed(ring[0]))))
+    fs.append(bm.faces.new(ring[-1]))
+    m._tag(fs, "t_plaster_ochre")
+    for x0, x1 in ((-3.6, -1.2), (0.6, 2.4)):                                    # plaster still on the lower wall
+        for s_ in (-1, 1):
+            m.box("t_plaster", ((x0 + x1) / 2, s_ * 0.48, 0.75), (x1 - x0, 0.03, rng.uniform(0.9, 1.4)))
+    _prism(m, "t_plaster_ochre", (0, 0, 0), L + 0.6, 2.2, 0.55)                  # washed-down mud along the foot
+    for k in range(8):
+        m.box("t_plaster_ochre", (rng.uniform(-4, 4), rng.choice((-1, 1)) * rng.uniform(1.0, 1.8), 0.1),
+              (rng.uniform(0.25, 0.55), rng.uniform(0.2, 0.4), rng.uniform(0.15, 0.3)), rot=(0, 0, rng.uniform(0, 3)))
+    return m.finish()
+
+
+COUNTRY_MODELS += [("NetShed", c_netshed), ("FishRack", c_fishrack), ("LobsterPots", c_lobsterpots), ("Boardwalk", c_boardwalk),
+                   ("BirdBlind", c_birdblind), ("MissionFacade", c_missionfacade), ("AdobeWall", c_adobewall)]   # the west (B1010-B1019)
+
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)
 def _dome(m, mat, c, r, h, segs=32, rings=10, r_in=0.0):
@@ -4242,8 +4474,18 @@ def export_caves():
         export(cave_system(k), "CaveSystem%d" % k, smooth=True)
 
 
+def export_ridge():
+    import ridge_art                             # Hillside Chapel, Ridge Vineyard, Standing Stones (B1020-B1029)
+    ridge_art.export_ridge(globals())
+
+
 def main():
     global GOODS, shop_goods
+    if RIDGE_ONLY:
+        sign_atlas(json.load(open(os.path.join(DATA, "props.json")))["signs"])
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        export_ridge()
+        return
     if CAVES_ONLY:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         export_caves()
@@ -4382,6 +4624,13 @@ def main():
         ob, cols = house("Shop_" + first, shop_goods.shop_width(32 + k, theme), shop_goods.shop_depth(32 + k, theme, first), e, wall, roof, True, sh, seed=70 + k, theme=theme, layout=32 + k)
         export(shop_parts(ob), "Shop_" + first)
         boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
+    # Westport on the west coast road (B1011): Hal's fish market and Opal's general store.
+    for k, (first, theme, e, wall, roof, sh) in enumerate([("Hal", "fish", 6.0, "t_siding_gray", "t_roof_slate", "t_blue"),
+                                                           ("Opal", "general", 6.1, "t_siding_sage", "t_roof_red", "t_white")]):
+        clear()
+        ob, cols = house("Shop_" + first, shop_goods.shop_width(41 + k, theme), shop_goods.shop_depth(41 + k, theme, first), e, wall, roof, True, sh, seed=80 + k, theme=theme, layout=41 + k)
+        export(shop_parts(ob), "Shop_" + first)
+        boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
     # keep the entries of models this run did not build (the sea city's, from --mer-only), so a shop rebuild never
     # drops them
     cpath = os.path.join(DATA, "colliders.json")
@@ -4452,6 +4701,7 @@ def main():
     export_mer()
     export_landmarks()
     export_country()
+    export_ridge()
 
 
 def export_mer():

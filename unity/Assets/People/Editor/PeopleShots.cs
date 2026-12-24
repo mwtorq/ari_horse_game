@@ -697,6 +697,9 @@ namespace People.EditorTools
             if (anim.layerCount > 1) { anim.SetLayerWeight(1, calm); anim.Play("Idle", 1, normalized); }
             anim.Update(0f);
             anim.Update(0f);   // the first update after Rebind only enters the state
+            // The background people's relaxed hands, arms and head (LateUpdate in play; no player loop here).
+            var relax = anim.GetComponent<RelaxedPose>();
+            if (relax != null) relax.ApplyNow();
         }
 
         // Skinning only runs in the player loop, so a posed person renders in the bind pose in a batch-mode editor.

@@ -83,13 +83,16 @@ namespace World
         /// so a tent never goes up on the city's doorstep).</summary>
         public static bool InCity(Vector3 p) => p.x > 2450f && p.z > 2400f && p.x + p.z > 5850f;
 
+        /// <summary>For the HUD stills: show the city's "find a hotel" line in place of the camp button.</summary>
+        public static bool StillCityHint;
+
         bool Evening(Ranch.RanchClock c) => c.hour >= 20f || c.hour < 5f;
 
         void OnGUI()
         {
             var clock = Ranch.RanchClock.Instance;
-            bool button = WorldPanels.StillShow || (away && clock != null && Evening(clock) && !asking && !sleeping && !WorldPanels.AnyOpen);
-            bool hint = !button && inCityHint && clock != null && Evening(clock) && !sleeping && !WorldPanels.AnyOpen;
+            bool button = !StillCityHint && (WorldPanels.StillShow || (away && clock != null && Evening(clock) && !asking && !sleeping && !WorldPanels.AnyOpen));
+            bool hint = StillCityHint || (!button && inCityHint && clock != null && Evening(clock) && !sleeping && !WorldPanels.AnyOpen);
             if (!button && !hint && !asking && fade <= 0.001f && Time.time >= noteUntil) return;
             if (buttonStyle == null)
             {
