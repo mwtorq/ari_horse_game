@@ -283,16 +283,16 @@ namespace HorseChapter.UiLook.EditorTools
                 var drawn = new List<Rect>();
                 Rect Put(Rect r) { drawn.Add(r); return r; }
                 Ranch.RanchHud.Button(Put(Ranch.RanchHud.ActionSlot(0)), "Get off", style);
-                Ranch.RanchHud.Button(Put(Ranch.RanchHud.ActionSlot(1)), Ranch.RanchHud.ArrowDown, style);
-                Ranch.RanchHud.Button(Put(Ranch.RanchHud.ActionSlot(2)), Ranch.RanchHud.ArrowUp, style);
-                Ranch.RanchHud.Button(Put(Ranch.RanchHud.ActionSlot(3)), "Jump", style);
+                Ranch.RanchHud.Button(Put(Ranch.RanchHud.GaitArrow(false)), Ranch.RanchHud.ArrowDown, style);
+                Ranch.RanchHud.Button(Put(Ranch.RanchHud.GaitArrow(true)), Ranch.RanchHud.ArrowUp, style);
+                Ranch.RanchHud.Button(Put(Ranch.RanchHud.JumpSlot), "Jump", style);
                 Ranch.RanchHud.Button(Put(TopLeft(0)), "Menu", style);
                 Ranch.RanchHud.Button(Put(TopLeft(1)), "Bag", style);
                 Put(Ranch.RanchHud.MenuRect());
-                Cap(drawn, "riding HUD", 0.15f);
+                Cap(drawn, "riding HUD", 0.08f);
                 var list = new[] { (0, "Map"), (2, "Call horse"), (3, "Look: turn"), (4, "Style: new"), (5, "Horse"), (6, "Stable all") };
                 foreach (var (slot, name) in list) Ranch.RanchHud.Button(Put(Ranch.RanchHud.MenuSlot(slot)), name, style);
-                Cap(drawn, "riding HUD with the three-dot list open", 0.22f);
+                Cap(drawn, "riding HUD with the three-dot list open", 0.15f);
             }
         }
 

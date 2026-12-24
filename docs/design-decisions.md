@@ -283,7 +283,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23 (B705):** the words on a button always fit on it: they wrap and shrink (to half size at most), and a label that still cannot fit gets shorter words ("Pack feed and water" became "Pack supplies"). The build fails when a menu or riding button label does not fit at iPhone, iPad or Android size.
 - **Dec 23 (B706):** layout code reads the screen from `GameScreen`, never from Unity's `Screen`, so the check stills show the HUD at real device sizes.
 - **Dec 24 (B708):** on a phone held upright, HUD buttons keep a least real size (about a quarter inch tall, from the screen's dots per inch) so they can be tapped and read; tablets and sideways phones keep their sizes.
-- **Dec 24 (B709):** buttons never take up the screen: the riding HUD covers at most 15% of it (22% with the three-dot list open), and the middle of the screen stays clear of buttons, on every phone and tablet either way up.
+- **Dec 24 (B709):** buttons never take up the screen. Riding buttons are a short cluster in the lower right: Get off, then the slower and faster arrows as two small square buttons side by side, then Jump. The three-dot list is a compact panel. The riding HUD covers at most 8% of the screen (15% with the list open), and the middle of the screen stays clear of buttons, on every phone and tablet either way up.
 
 ## 9. Horse care and needs
 
