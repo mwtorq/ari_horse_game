@@ -2521,7 +2521,7 @@ def arena_inside(m, name, ax, ay, z):
         for q in range(4):
             m.cyl("g_orange", (ax + sd * 9.5 - 0.42 + q * 0.28, ay + 1.0 - 8.8, z + 1.14), 0.12, 0.24, sides=10, r1=0.12)
     m.box("t_wood", (ax - 4.0, ay - 26.4, z + 0.45), (3.0, 0.6, 0.9))         # trophy case
-    m.box("t_glass", (ax - 4.0, ay - 26.4, z + 1.55), (3.0, 0.6, 1.3))
+    m.box("t_pane", (ax - 4.0, ay - 26.4, z + 1.55), (3.0, 0.6, 1.3))       # clear (t_glass shows near black in Unity)
     for q in range(5):
         m.cyl("g_gold", (ax - 5.2 + q * 0.6, ay - 26.4, z + 0.9), 0.12, 0.35 + 0.1 * (q % 2), sides=10, r1=0.06)
         m.cyl("g_gold", (ax - 5.2 + q * 0.6, ay - 26.4, z + 1.25 + 0.1 * (q % 2)), 0.15, 0.12, sides=10, r1=0.18)
@@ -4059,7 +4059,7 @@ def lm_police_in(m):
     m.box("c_fac_concrete", (0, 3, 4.6 + 7.4 / 2), (36, 22, 7.4))
     m.box("t_blue", (0, -8.1, 9.2), (36.2, 0.3, 1.2))
     m.box("c_concrete", (0, 3, 12.2), (36.5, 22.5, 0.5))
-    wall_x(m, "t_glass", -8.05, -4.0, 4.0, 0.0, 3.6, 0.1, [(0.0, 2.4, 3.1)])
+    wall_x(m, "t_pane", -8.05, -4.0, 4.0, 0.0, 3.6, 0.1, [(0.0, 2.4, 3.1)])
     m.box("c_concrete", (0, -10, 4.4), (12, 4.5, 0.4))
     for x in (-5.5, 5.5):
         m.cyl("c_concrete", (x, -11.8, 0), 0.3, 4.4, sides=10)
@@ -4068,7 +4068,7 @@ def lm_police_in(m):
     _FLAG(m, -15, -12)
     # inside: front desk behind glass, waiting chairs, a notice board, offices with desks, a holding cell
     m.box("t_wood", (0.0, -2.0, 0.55), (8.0, 0.8, 1.1))
-    m.box("t_glass", (0.0, -2.0, 1.75), (8.0, 0.04, 1.3))
+    m.box("t_pane", (0.0, -2.0, 1.75), (8.0, 0.04, 1.3))
     m.box("t_blue", (0.0, -1.98, 3.4), (5.0, 0.06, 0.7))
     text(m, "POLICE", 0.0, -2.02, 3.4, 0.4, "t_white", depth=0.03)
     # the front desk gets a panelled front on a dark kick base, a brass badge, a top rail and a speaking slot
