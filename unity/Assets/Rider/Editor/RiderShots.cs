@@ -1,8 +1,6 @@
 using System;
 using System.IO;
-using System.Collections.Generic;
 using Ranch;
-using UnityEditor;
 using UnityEngine;
 
 namespace Rider.EditorTools
@@ -127,7 +125,8 @@ namespace Rider.EditorTools
                     Seasons.Sky(s, 1f);                                  // the season's light, as in the game
                     // Edit mode does not rebuild the ambient light from the three colors by itself (the game does, every
                     // frame), so the stills showed every season under the scene's saved fill light. Hand the renderer
-                    // the same three-color light directly. (DynamicGI.UpdateEnvironment stalls a batch build.)
+                    // a close match of the three-color light directly. (DynamicGI.UpdateEnvironment stalls a batch
+                    // build.) The terrain itself takes no fill light in these stills in any season (B754).
                     var sh = new UnityEngine.Rendering.SphericalHarmonicsL2();
                     sh.AddAmbientLight(RenderSettings.ambientEquatorColor);
                     sh.AddDirectionalLight(Vector3.up, RenderSettings.ambientSkyColor - RenderSettings.ambientEquatorColor, 0.5f);
@@ -140,42 +139,6 @@ namespace Rider.EditorTools
                         cam.transform.LookAt(v.look);
                         SeasonFall.Preview(cam, s);                      // falling snow or leaves around this view
                         render(cam, Path.Combine(dir, $"season-{v.name}-{s.ToString().ToLowerInvariant()}.png"));
-                        if (v.name == "overlook" && s == Seasons.Season.Winter)
-                        {
-                            // B754 test: which ground draws the gray far hill? Drawn once with no terrain at all, and
-                            // once with only the ranch terrain drawn (world tiles hidden). Logs each terrain and its layers.
-                            var ts = Terrain.activeTerrains;
-                            foreach (var t in ts)
-                            {
-                                var names = new System.Text.StringBuilder();
-                                if (t.terrainData != null) foreach (var l in t.terrainData.terrainLayers) names.Append(l != null ? l.name + "(" + (l.diffuseTexture != null ? l.diffuseTexture.name : "-") + ") " : "- ");
-                                Debug.Log($"[Seasons] terrain {t.name} at {t.transform.position} size {(t.terrainData != null ? t.terrainData.size : Vector3.zero)} basemap {t.basemapDistance}: {names}");
-                            }
-                            // With the sun off the terrain drew black while trees and grass kept their fill light, so the
-                            // ground shader's ambient occlusion is the suspect: a layer made in script may carry a mask
-                            // remap of 0..0, which the shader reads as "fully occluded". Log it, set it to 0..1, draw again.
-                            var seenL = new HashSet<TerrainLayer>();
-                            var keepL = new List<(TerrainLayer l, Vector4 min, Vector4 max)>();
-                            foreach (var t in ts)
-                            {
-                                if (t.terrainData == null) continue;
-                                foreach (var l in t.terrainData.terrainLayers)
-                                {
-                                    if (l == null || !seenL.Add(l)) continue;
-                                    Debug.Log($"[Seasons] layer {l.name}: mask remap {l.maskMapRemapMin} .. {l.maskMapRemapMax}, metallic {l.metallic}, smoothness {l.smoothness}, mask {(l.maskMapTexture != null ? l.maskMapTexture.name : "-")}");
-                                    keepL.Add((l, l.maskMapRemapMin, l.maskMapRemapMax));
-                                    l.maskMapRemapMin = Vector4.zero;
-                                    l.maskMapRemapMax = Vector4.one;
-                                }
-                            }
-                            render(cam, Path.Combine(dir, "season-overlook-winter-maskfix.png"));
-                            var suns = new List<(Light l, float i)>();
-                            foreach (var l in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
-                                if (l.type == LightType.Directional && l.enabled) { suns.Add((l, l.intensity)); l.intensity = 0f; }
-                            render(cam, Path.Combine(dir, "season-overlook-winter-maskfix-nosun.png"));
-                            foreach (var (l, i) in suns) l.intensity = i;
-                            foreach (var (l, min, max) in keepL) { l.maskMapRemapMin = min; l.maskMapRemapMax = max; }
-                        }
                     }
                 }
             }
