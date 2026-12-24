@@ -422,6 +422,7 @@ namespace Theater
             }
             if (stage.hoop != null) stage.hoop.SetActive(act == Act.Trick);
             foreach (var ch in actHorses) TheaterCostume.Dress(ch);         // the act's costume again for the encore
+            if (player.riderFigure != null) TheaterRiderCostume.Dress(player.riderFigure.gameObject);
             foreach (var l in stage.houseLights) if (l != null) l.intensity *= 0.35f;
             cues = EncoreRoutine(act);
             cueScore = new float[cues.Length];
