@@ -49,6 +49,12 @@ namespace Ranch
         // A wet coat (B1004): after a swim, belly-deep wading or a wash the coat, mane and tail go darker and glossier
         // than sweat does, and dry over three to five minutes. Sweat and wet never stack: the darker of the two shows.
         float wet, waterAt;
+        // Shaking off (B1007): out of the water and standing, a soaked horse shakes once, the twist starting at the
+        // head and running down the neck (about four turns a second, dying away over a second and a half).
+        Transform[] shakeNeck;          // withers to head
+        float shakeAt = -1f, shakeDue;
+        bool shakeOwed;
+        const float ShakeLength = 1.5f, ShakeHz = 4.2f;
         const float WetDarken = 0.72f, WetSmooth = 0.55f, BellyDeep = 0.85f;
         static readonly int BaseColorId = Shader.PropertyToID("_BaseColor"), SmoothnessId = Shader.PropertyToID("_Smoothness");
         /// <summary>How wet the coat is: 1 just out of the water, 0 dry.</summary>
@@ -86,6 +92,8 @@ namespace Ranch
             return null;
         }
 
+        static int Depth(Transform t) { int d = 0; for (var p = t.parent; p != null; p = p.parent) d++; return d; }
+
         void Find()
         {
             found = true;
@@ -111,6 +119,18 @@ namespace Ranch
                 if (System.Array.TrueForAll(ps, b => b != null)) m.Add(ps);
             }
             if (m.Count > 0) { mane = m.ToArray(); maneRoot = mane[0][0].t.parent; }
+            // The neck chain, withers to head: bones named neck, ordered by depth, and the head on the end.
+            var nk = new System.Collections.Generic.List<Transform>();
+            foreach (var t in root.GetComponentsInChildren<Transform>(true))
+                if (t.name.IndexOf("neck", System.StringComparison.OrdinalIgnoreCase) >= 0 && t.name.IndexOf("end", System.StringComparison.OrdinalIgnoreCase) < 0) nk.Add(t);
+            nk.Sort((a, b) => Depth(a).CompareTo(Depth(b)));
+            if (nk.Count > 0)
+            {
+                var last = nk[nk.Count - 1];
+                foreach (Transform c in last)
+                    if (c.name.IndexOf("head", System.StringComparison.OrdinalIgnoreCase) >= 0) { nk.Add(c); break; }
+                shakeNeck = nk.ToArray();
+            }
             if (nl != null && nr != null) { noseL = nl.t; noseR = nr.t; noseScaleL = noseL.localScale; noseScaleR = noseR.localScale; }
         }
 
@@ -147,7 +167,59 @@ namespace Ranch
             Sweat(dt);
             Pose(1f - blink);
             Swish();
+            Shake();
             Mane(dt);
+        }
+
+        /// <summary>Starts the shake once the soaked horse is out of the water and has stood still for a moment.</summary>
+        void Shake()
+        {
+            if (shakeNeck == null || shakeNeck.Length == 0) return;
+            if (shakeOwed && shakeAt < 0f)
+            {
+                var washer = GetComponent<Backlog.HorseWash>();
+                bool still = (washer == null || !washer.enabled) && !horse.Swimming && !horse.AtWater && horse.Speed < 0.4f && !horse.Jumping;
+                if (!still) shakeDue = 0f;
+                else if (shakeDue <= 0f) shakeDue = Time.time + Random.Range(0.6f, 1.6f);
+                else if (Time.time >= shakeDue) { shakeAt = Time.time; shakeOwed = false; }
+            }
+            if (shakeAt < 0f) return;
+            float since = Time.time - shakeAt;
+            if (since >= ShakeLength + 0.3f) { shakeAt = -1f; return; }
+            ShakePose(since);
+        }
+
+        /// <summary>The shake at a time into it: each neck bone twists about its own length, the head first and most,
+        /// the twist reaching the withers a little later and weaker.</summary>
+        void ShakePose(float since)
+        {
+            int n = shakeNeck.Length;
+            for (int i = n - 1; i >= 0; i--)
+            {
+                var b = shakeNeck[i];
+                if (b == null) continue;
+                float lag = (n - 1 - i) * 0.05f;                         // head (last) leads
+                float u = (since - lag) / ShakeLength;
+                if (u <= 0f || u >= 1f) continue;
+                float swell = Mathf.Sin(Mathf.Min(u * 4f, 1f) * Mathf.PI * 0.5f) * (1f - u) * (1f - u);
+                float share = Mathf.Lerp(0.35f, 1f, n > 1 ? i / (float)(n - 1) : 1f);
+                float twist = Mathf.Sin((since - lag) * ShakeHz * Mathf.PI * 2f) * 26f * swell * share;
+                Vector3 along = b.childCount > 0 ? (b.GetChild(0).position - b.position) : b.up;
+                if (along.sqrMagnitude < 1e-6f) continue;
+                b.Rotate(along.normalized, twist, Space.World);
+            }
+            if (ears != null)
+                foreach (var e in ears) e.t.Rotate(transform.right, -18f * Mathf.Clamp01(1f - since / ShakeLength), Space.World);
+            // The mane springs get a kick sideways with each twist.
+            maneSwayV += Mathf.Cos(since * ShakeHz * Mathf.PI * 2f) * 6f * Mathf.Clamp01(1f - since / ShakeLength) * Time.deltaTime * 60f;
+        }
+
+        /// <summary>Editor stills: the head and neck a given time into the shake.</summary>
+        public void ShakeForStill(float since)
+        {
+            if (horse == null) horse = GetComponent<RanchHorse>();
+            if (!found) Find();
+            if (shakeNeck != null) ShakePose(since);
         }
 
         /// <summary>A standing or walking horse swishes its tail at flies every few seconds (B780):
@@ -278,6 +350,7 @@ namespace Ranch
                     else if (depth > RanchWater.WadeDepth) soak = 0.45f * Mathf.InverseLerp(RanchWater.WadeDepth, BellyDeep, depth);
                 }
                 if (soak > wet) { wet = soak; sweat = 0f; }               // the water rinses the sweat off too
+                if (soak >= 0.9f) { shakeOwed = true; shakeDue = 0f; }   // soaked: it will shake once out and stood
                 if (soak > 0f) return;
             }
             var season = global::Rider.Seasons.Now;
@@ -340,6 +413,8 @@ namespace Ranch
             sweat = 0f;
             wet = 1f;
             sweatAt = 0f;
+            shakeOwed = true;                                             // and it shakes the water off (B1007)
+            shakeDue = 0f;
         }
 
         /// <summary>Editor stills: the coat just out of the water (1) or dry (0).</summary>
