@@ -764,14 +764,12 @@ namespace Theater
         void Finish(string why)
         {
             running = false;
-            foreach (var ch in actHorses) TheaterCostume.Undress(ch);
-            TheaterRiderCostume.Undress();
             foreach (var g in stage.markGlows) if (g != null) g.SetActive(false);
             if (stage.hoop != null) stage.hoop.SetActive(false);
             TheaterProps.Hide();
             if (!rehearsal) foreach (var l in stage.houseLights) if (l != null) l.intensity /= 0.35f;
             StopMusic();
-            if (encore) { EndEncore(why); return; }
+            if (encore) { UndressAll(); EndEncore(why); return; }
             float cuePart = cues.Length > 0 ? score / cues.Length : 0f;
             if (why.Length > 0) cuePart *= 0.5f;                            // an act left half way earns half
             float mark = Mathf.Clamp01(0.7f * cuePart + 0.3f * HorsePart());
@@ -851,7 +849,14 @@ namespace Theater
             Invoke(nameof(StableAfterBow), TheaterBow.Duration);
         }
 
-        void StableAfterBow() { if (!running) StableActHorses(); }
+        // The costumes stay on for the bow and come off with it (the top hat too).
+        void StableAfterBow() { if (!running) { UndressAll(); StableActHorses(); } }
+
+        void UndressAll()
+        {
+            foreach (var ch in actHorses) TheaterCostume.Undress(ch);
+            TheaterRiderCostume.Undress();
+        }
 
         // The horses go back to the stalls backstage; the van takes its horses home when you leave.
         void StableActHorses()
