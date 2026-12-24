@@ -136,6 +136,7 @@ namespace World.EditorTools
             { "t_dunegrass", new Spec(null, null, C(0.56f, 0.58f, 0.34f), 0.05f) },
             // shop interiors (B172)
             { "t_pane", new Spec(null, null, new Color(0.75f, 0.85f, 0.9f, 0.22f), 0.9f) },
+            { "t_skylight", new Spec(null, null, new Color(0.86f, 0.9f, 0.88f, 0.3f), 0.7f) },   // clear roof panels (City Horse Market sale hall)
             { "g_tan", new Spec(null, null, C(0.66f, 0.54f, 0.36f), 0.05f) },
             { "g_cream", new Spec(null, null, C(0.86f, 0.82f, 0.70f), 0.08f) },
             { "g_clay", new Spec(null, null, C(0.62f, 0.33f, 0.20f), 0.1f) },
@@ -570,6 +571,8 @@ namespace World.EditorTools
                 m.DisableKeyword("_ALPHATEST_ON");
                 m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
             }
+            if (key == "t_skylight")
+                m.SetShaderPassEnabled("ShadowCaster", false);   // the sun comes through clear roof panels
             if (key == "t_glass")
             {
                 // Windows light up after dark (B759): WorldLamps raises this from black at dusk. The keyword is on
@@ -874,9 +877,12 @@ namespace World.EditorTools
         {
             var mat = FlameMaterial();
             var mesh = FlameMesh();
+            // built upright in world space, then parented keeping that pose: the imported model's root can carry the
+            // Blender axis turn and unit scale, which tipped the first cards over into the ground
             var root = new GameObject("Flames");
-            root.transform.SetParent(inst.transform, false);
-            root.transform.localPosition = new Vector3(0f, 0.08f, 0f);
+            root.transform.SetPositionAndRotation(inst.transform.position + Vector3.up * 0.08f, Quaternion.identity);
+            root.transform.SetParent(inst.transform, true);
+            Debug.Log($"[World] campfire flames: model root rot {inst.transform.rotation.eulerAngles}, scale {inst.transform.lossyScale}, flames scale {root.transform.lossyScale}");
             var rnd = new System.Random(1101);
             for (int k = 0; k < 5; k++)
             {

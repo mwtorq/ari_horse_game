@@ -229,11 +229,13 @@ namespace Ranch.EditorTools
                 // Rounded leather pouches hanging down the flank behind the rider's leg, with a rounded flap over the top.
                 Quaternion lean = horse.rotation * Quaternion.Euler(-4f, 0f, -9f * side);
                 Vector3 at = seat - f * 0.42f + right * (0.285f * side) - up * 0.37f;
-                Part(PrimitiveType.Capsule, "Pouch", bags.transform, at, lean, new Vector3(0.1f, 0.14f, 0.25f), packLeather);
-                Part(PrimitiveType.Capsule, "Flap", bags.transform, at + up * 0.06f + right * (0.01f * side), lean, new Vector3(0.106f, 0.085f, 0.262f), packLeather);
-                // Two dark buckle straps down the face of the flap, so the pouch reads as a bag, not a patch on the coat.
+                // A soft leather bag: flat faces with rounded edges, a flap over its top half and two dark buckle straps.
+                var pouch = Part(PrimitiveType.Capsule, "Pouch", bags.transform, at, lean, new Vector3(0.1f, 0.15f, 0.27f), packLeather);
+                Travelers.SoftShapes.Soften(pouch, 0.3f);
+                var flap = Part(PrimitiveType.Capsule, "Flap", bags.transform, at + up * 0.065f + right * (0.052f * side), lean, new Vector3(0.02f, 0.09f, 0.28f), packLeather);
+                Travelers.SoftShapes.Soften(flap, 0.25f);
                 foreach (float along in new[] { -0.075f, 0.075f })
-                    Part(PrimitiveType.Cube, "Strap", bags.transform, at + up * 0.02f + right * (0.054f * side) + f * along, lean, new Vector3(0.008f, 0.15f, 0.022f), packLeather);
+                    Part(PrimitiveType.Cube, "Strap", bags.transform, at + up * 0.01f + right * (0.064f * side) + f * along, lean, new Vector3(0.008f, 0.17f, 0.022f), packLeather);
             }
             th.bags = bags;
             roll.SetActive(false);
