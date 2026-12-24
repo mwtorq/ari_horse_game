@@ -161,11 +161,11 @@ namespace Ranch
                     float off = pass == 0 ? 2f : 0f;
                     float hx = (GameScreen.width - total) / 2f + off, hy = hy0 + off;
                     GUI.color = pass == 0 ? new Color(0f, 0f, 0f, 0.6f) : Color.white;
-                    GUI.DrawTexture(new Rect(hx, hy, ih, ih), RanchHud.Coin); hx += ih + gap * 0.5f;
+                    Ranch.RanchHud.Shape(new Rect(hx, hy, ih, ih), RanchHud.Coin); hx += ih + gap * 0.5f;
                     Ranch.RanchHud.Label(new Rect(hx, hy, wc, ih), coinText, leftStyle); hx += wc + gap * 2f;
                     if (hasGems)
                     {
-                        GUI.DrawTexture(new Rect(hx, hy, ih, ih), RanchHud.Gem); hx += ih + gap * 0.5f;
+                        Ranch.RanchHud.Shape(new Rect(hx, hy, ih, ih), RanchHud.Gem); hx += ih + gap * 0.5f;
                         Ranch.RanchHud.Label(new Rect(hx, hy, wgt, ih), gemText, leftStyle); hx += wgt + gap * 2f;
                     }
                     Ranch.RanchHud.Label(new Rect(hx, hy, wl, ih), lv, leftStyle);
@@ -196,7 +196,7 @@ namespace Ranch
                     q.height = Mathf.Min(GameScreen.height * 0.9f, u * (11.5f + 2.3f * lines));
                     q.y = Mathf.Max(RanchHud.TopInset, (GameScreen.height - q.height) * 0.5f);
                     GUI.color = new Color(0f, 0f, 0f, 0.78f);
-                    GUI.DrawTexture(q, Texture2D.whiteTexture);
+                    Ranch.RanchHud.Shape(q, Texture2D.whiteTexture);
                     GUI.color = Color.white;
                     Ranch.RanchHud.Label(new Rect(q.x, q.y + u * 0.4f, q.width, u * 2f), "Tasks", title);
                     Ranch.RanchHud.Label(new Rect(q.x, q.y + u * 2.3f, q.width, u * 1.6f), xpLine, title);
@@ -248,7 +248,7 @@ namespace Ranch
 
             Rect p = PanelRect();
             GUI.color = new Color(0f, 0f, 0f, 0.78f);
-            GUI.DrawTexture(p, Texture2D.whiteTexture);
+            Ranch.RanchHud.Shape(p, Texture2D.whiteTexture);
             GUI.color = Color.white;
             float pad = u * 0.9f, row = u * 3.1f, y = p.y + pad;
             if (open.items.Length > 3) row = Mathf.Min(row, (p.height - pad - u * 2.4f - u * 4.2f) / (open.items.Length * 1.1f));   // room for Close

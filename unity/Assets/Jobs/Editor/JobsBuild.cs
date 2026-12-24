@@ -370,7 +370,8 @@ namespace Jobs.EditorTools
                         cam.transform.LookAt(look);
                     }
                     t.gameObject.SetActive(false);
-                    render(cam, Path.Combine(dir, $"jobs-{id}-before.png"));
+                    // Townsfolk at ease too (editor renders show the bind pose otherwise): People.EditorTools.PeopleShots.
+                    using (People.EditorTools.PeopleShots.PoseForStills()) render(cam, Path.Combine(dir, $"jobs-{id}-before.png"));
                     t.gameObject.SetActive(true);
                     // The horses tied at the plaza, the vet, the police station, Ida's and the Equestrian Center are made near the player in the game (Jobs.JobHorses).
                     GameObject horse = id == "plaza" ? Jobs.JobHorses.Make(0) : id == "vet" ? Jobs.JobHorses.Make(1) : id == "police" ? Jobs.JobHorses.Make(2) : id == "feed" ? Jobs.JobHorses.Make(3) : id == "equestrian" ? Jobs.JobHorses.Make(4) : null;
@@ -381,7 +382,7 @@ namespace Jobs.EditorTools
                         Debug.Log($"[Jobs] still {id}: tied horse {horse.name} at {horse.transform.position}, size {hb.size}, in view {cam.WorldToViewportPoint(hb.center)}");
                     }
                     var baked = BakePeople(t);                  // coworkers standing at ease, not in the bind pose
-                    try { render(cam, Path.Combine(dir, $"jobs-{id}-after.png")); }
+                    try { using (People.EditorTools.PeopleShots.PoseForStills()) render(cam, Path.Combine(dir, $"jobs-{id}-after.png")); }
                     finally { Unbake(baked); if (horse != null) UnityEngine.Object.DestroyImmediate(horse); if (horse2 != null) UnityEngine.Object.DestroyImmediate(horse2); }
                 }
             }

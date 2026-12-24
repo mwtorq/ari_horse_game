@@ -37,7 +37,7 @@ FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Ass
 SIGN_FONT = FONT                   # signs use the game font too (B700)
 
 # meters per texture repeat for planar UVs
-UVS = {"t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
+UVS = {"t_smokepuff": 1.0, "t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
        "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_wood_old": 2.0, "t_white": 2.0, "t_snow": 3.0,
        "t_corr": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
        "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
@@ -4771,18 +4771,32 @@ def campfire():
     # A tongue is three teardrop sheets crossed at 60 degrees, faced both ways, with a smooth 16-step outline:
     # an orange outer tongue round a smaller yellow core.
     def tongue(fm, mat, h, w, yaw):
-        prof = []
-        for i in range(17):
-            t = i / 16
-            half = w * 0.5 * math.sin(math.pi * min(1.0, 0.18 + t * 0.92)) ** 0.7 * (1 - t) ** 0.45
-            prof.append((max(half, 0.0005), h * t))
-        outline = prof + [(-a_, z) for a_, z in reversed(prof[1:-1])]
+        # three crossed soft cards (60 degrees apart, both faces) that carry the painted flame (flame_card_diff.png),
+        # so the tongue has a soft, ragged glowing edge from every side instead of a hard cone
+        cw = w * 1.4
         for k in range(3):
             ang = yaw + k * math.pi / 3
             ca, sa = math.cos(ang), math.sin(ang)
-            pts = [(a_ * ca, a_ * sa, z) for a_, z in outline]
+            pts = [(-cw / 2 * ca, -cw / 2 * sa, 0), (cw / 2 * ca, cw / 2 * sa, 0),
+                   (cw / 2 * ca, cw / 2 * sa, h), (-cw / 2 * ca, -cw / 2 * sa, h)]
             fm.poly(mat, pts)
             fm.poly(mat, pts[::-1])
+
+    def card_uvs(ob):
+        # each card face gets the whole picture: u across the card (0..1), v from the root (0) to the tip (1)
+        me = ob.data
+        uvl = me.uv_layers[0].data
+        for poly in me.polygons:
+            nx, ny = poly.normal.x, poly.normal.y
+            ln = math.hypot(nx, ny) or 1.0
+            hx, hy = -ny / ln, nx / ln
+            cos_ = [me.vertices[me.loops[li].vertex_index].co for li in poly.loop_indices]
+            ds = [c.x * hx + c.y * hy for c in cos_]
+            zs = [c.z for c in cos_]
+            d0, d1, z0, z1 = min(ds), max(ds), min(zs), max(zs)
+            for li, c, d in zip(poly.loop_indices, cos_, ds):
+                uvl[li].uv = ((d - d0) / max(d1 - d0, 1e-6), (c.z - z0) / max(z1 - z0, 1e-6))
+
     flames = []
     for k in range(5):
         a = 2 * math.pi * k / 5 + rnd.uniform(-0.3, 0.3)
@@ -4794,23 +4808,26 @@ def campfire():
         tongue(fm, "g_flamecore", h * 0.55, h * 0.3, yaw + 0.5)
         tongue(fm, "g_flamehot", h * 0.3, h * 0.2, yaw + 1.0)                   # the white-hot heart at the root
         ob = fm.finish_raw()
+        card_uvs(ob)
         ob.location = (math.cos(a) * rr, math.sin(a) * rr, 0.08)
         flames.append(ob)
-    # a wisp of smoke: four soft gray puffs (t_smoke, see-through) that World.CampfireFlames lifts, swells and lets
-    # go in turn, so a thin trail rises from the fire
+    # a wisp of smoke: six flat 1 m cards with a soft, fuzzy puff texture (t_smokepuff, faded to nothing at the edge)
+    # that World.CampfireFlames turns to face the camera, lifts, swells and lets go in turn, so a soft trail rises.
+    # The puff is painted around the texture's corner: the planar UVs of a card centered on its origin run -0.5..0.5.
     smoke = []
     for k in range(6):
         sm = Mesh("Smoke%d" % k)
-        _fire_stone(sm, "t_smoke", (0, 0, 0), (0.07, 0.07, 0.065), rnd)
-        ob = sm.finish()
-        ob.location = (0.015 * k, -0.012 * k, 0.4 + 0.18 * k)                   # a still shows a rising trail
-        ob.scale = (1 + 0.3 * k,) * 3
+        sm.poly("t_smokepuff", [(-0.5, 0, -0.5), (0.5, 0, -0.5), (0.5, 0, 0.5), (-0.5, 0, 0.5)])   # the card that faces you
+        sm.poly("t_smokepuff", [(0, -0.5, -0.5), (0, 0.5, -0.5), (0, 0.5, 0.5), (0, -0.5, 0.5)])   # a crossed one, so a still
+        ob = sm.finish_raw()
+        ob.location = (0.015 * k, -0.012 * k, 0.45 + 0.17 * k)                  # a still shows a rising trail
+        ob.scale = (0.45 * (1 + 0.3 * k),) * 3
         smoke.append(ob)
     # sparks: tiny glowing specks that CampfireFlames flings up out of the fire and lets fade at the top
     sparks = []
     for k in range(8):
         sp = Mesh("Spark%d" % k)
-        g = bmesh.ops.create_icosphere(sp.bm, subdivisions=1, radius=0.007)
+        g = bmesh.ops.create_icosphere(sp.bm, subdivisions=1, radius=0.016)
         sp._tag({f for v in g["verts"] for f in v.link_faces}, "g_spark")
         ob = sp.finish()
         ob.location = (rnd.uniform(-0.08, 0.08), rnd.uniform(-0.08, 0.08), 0.3 + 0.12 * k)

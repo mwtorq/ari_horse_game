@@ -355,7 +355,7 @@ namespace Summon
             Rect p = PickRect(yours.Count);
             float u = Mathf.Max(36f, Ranch.RanchHud.ButtonBase * 0.075f);
             GUI.color = new Color(0.08f, 0.07f, 0.06f, 0.88f);
-            GUI.DrawTexture(p, white);
+            Ranch.RanchHud.Shape(p, white);
             GUI.color = Color.white;
             title.fontSize = Mathf.Max(14, Ranch.RanchHud.FontBase / 30);
             Ranch.RanchHud.Label(new Rect(p.x, p.y + u * 0.2f, p.width, u), "Which horse?", title);

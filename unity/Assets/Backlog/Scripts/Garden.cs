@@ -281,7 +281,7 @@ namespace Backlog
             {
                 var r = new Rect(GameScreen.width * 0.2f, GameScreen.height * 0.22f, GameScreen.width * 0.6f, u * 2.6f);
                 GUI.color = new Color(0f, 0f, 0f, 0.55f);
-                GUI.DrawTexture(r, Texture2D.whiteTexture);
+                Ranch.RanchHud.Shape(r, Texture2D.whiteTexture);
                 GUI.color = Color.white;
                 Ranch.RanchHud.Label(r, said, note);
             }
