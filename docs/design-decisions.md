@@ -846,8 +846,6 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24 (B695, B697):** the opening always ends by handing over to the game, and has a Skip button on every viewing after the first (see B586).
   _(Status: built, awaiting your check)_
 - **Dec 24 (B696):** the car rolls smoothly to a stop when it parks; no twitch.
-- **Dec 24 (B699):** watching the opening again later in a game never moves you: when it ends (or is skipped) you are back where you were, at the same time of day, and the family car stays where you left it. Only a new game ends at the ranch.
-- **Dec 24 (B698):** Mom's two farm photos always show the ranch's barn and house from the front of the yard, never trees.
   _(Status: built, awaiting your check)_
 
 ## 16. Time, seasons, sleep and staying out
