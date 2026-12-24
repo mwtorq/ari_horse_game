@@ -2345,47 +2345,63 @@ def _gifts(g, rows, hw, hd, fl, cols, H, WT, CEIL):
 
 # ====================================================================== sea city rooms (B511 for the mer city)
 # ------------------------------------------------------------------ fish market (Gull Harbor, B681/B683)
-FISH_KINDS = (("wool_navy", "steel"), ("felt_brown", "knit_cream"), ("paint_red", "paint_red"), ("knit_gray", "steel"),
-              ("wool_navy", "steel"), ("leather", "knit_cream"))        # (back, belly): mackerel, trout, snapper, cod, bass
+FISH_KINDS = (  # (back, belly, depth of body / length, tail spread): mackerel, trout, snapper, cod, bass, sea bream
+    ("wool_navy", "steel", 0.2, 1.0), ("felt_brown", "knit_cream", 0.21, 0.8), ("paint_red", "knit_cream", 0.3, 0.9),
+    ("knit_gray", "knit_cream", 0.22, 0.7), ("wool_navy", "steel", 0.26, 0.8), ("steel", "knit_cream", 0.33, 0.9))
 
 
 def fish(g, x, y, z, rz, L=0.34, kind=0):
-    """A whole fish lying on its side on the ice: a tapered body with a dark back and a pale belly, an eye and an
-    open tail."""
-    back, belly = FISH_KINDS[kind % len(FISH_KINDS)]
+    """A whole fish lying on its side on the ice: a body that is deep behind the head and narrows to the tail stalk,
+    flattened side to side, with a dark back shading to a pale belly, a gill line, an eye, a side fin, a back fin
+    standing off the top edge and a forked tail."""
+    back, belly, deep, spread = FISH_KINDS[kind % len(FISH_KINDS)]
     R = Matrix.Rotation(rz, 3, 'Z')
     c = Vector((x, y, z))
-    H, W = L * 0.14, L * 0.055                   # half the body depth (lying flat, so across y) and half its thickness (up)
-    prof = [(0.0, 0.0), (0.04, 0.42), (0.12, 0.74), (0.26, 0.95), (0.42, 1.0), (0.6, 0.85), (0.78, 0.55), (0.9, 0.3), (0.95, 0.22)]
-    sides = 10
+    H, W = L * deep * 0.7, L * 0.05               # half the body depth (across y as it lies) and half its thickness (up)
+    # (place along the fish from the snout, depth, thickness): a blunt head, deepest a third back, a slim tail stalk
+    prof = [(0.0, 0.08, 0.2), (0.03, 0.45, 0.45), (0.09, 0.72, 0.7), (0.18, 0.9, 0.9), (0.3, 1.0, 1.0), (0.45, 0.95, 0.92),
+            (0.6, 0.78, 0.72), (0.74, 0.52, 0.48), (0.85, 0.3, 0.3), (0.9, 0.22, 0.22)]
+    sides = 12
     g.sub = None
     rings = []
-    for t, r in prof:
+    for t, r, th in prof:
         ring = []
         for k in range(sides):
             a = 2 * math.pi * k / sides
-            ring.append(g.bm.verts.new(c + R @ Vector(((0.5 - t) * L, math.cos(a) * H * r, W * (1 + math.sin(a)) * r * 0.9))))
+            # a lens-shaped section: deep across y, thin vertically, its lower side flat on the ice
+            v = math.sin(a)
+            ring.append(g.bm.verts.new(c + R @ Vector(((0.5 - t) * L, math.cos(a) * H * r, W * th * (1 + v * (0.9 if v > 0 else 0.6))))))
         rings.append(ring)
     for i in range(len(prof) - 1):
         for k in range(sides):
             k2 = (k + 1) % sides
             mid = math.cos(2 * math.pi * (k + 0.5) / sides)
-            cell = back if mid > 0.2 else belly              # the +y edge is the fish's back
+            cell = back if mid > 0.05 else belly              # the +y edge is the fish's back
             q = [rings[i][k], rings[i][k2], rings[i + 1][k2], rings[i + 1][k]]
             uv = [(prof[i][0], k / sides), (prof[i][0], (k + 1) / sides), (prof[i + 1][0], (k + 1) / sides), (prof[i + 1][0], k / sides)]
-            if i == 0:
-                q, uv = q[1:], uv[1:]
             g._face(q, cell, uv, smooth=True)
+    g._face(rings[0][::-1], belly, [(0.0, 0.5)] * sides)        # the snout
     def P(u, v, w):
         return c + R @ Vector(((0.5 - u) * L, v, w))
-    # the eye on the upturned side, near the head
-    e = P(0.09, H * 0.12, W * 1.62)
-    g.lathe((e.x, e.y, e.z - 0.006), [(0.0, 0.0), (L * 0.024, 0.004), (L * 0.02, 0.008), (0.0, 0.01)], "iron", sides=8)
-    # tail: a forked fan past the narrow end, lying on the ice
-    T = [P(0.94, -H * 0.18, W * 0.45), P(1.14, -H * 1.15, W * 0.4), P(1.07, 0.0, W * 0.45), P(1.14, H * 1.15, W * 0.4), P(0.94, H * 0.18, W * 0.45)]
-    # two faces a few millimeters apart (one each way up), so the fan shows from above whichever way it was wound
-    g._face([g.bm.verts.new(v + Vector((0, 0, 0.002))) for v in T], back, [(0.95, 0.5)] * 5)
-    g._face([g.bm.verts.new(v) for v in T[::-1]], back, [(0.95, 0.5)] * 5)
+    top = W * 1.85
+    # the eye and the gill cover's edge on the upturned side
+    e = P(0.07, H * 0.25, top * 0.62)
+    g.lathe((e.x, e.y, e.z - 0.004), [(0.0, 0.0), (L * 0.026, 0.004), (L * 0.022, 0.009), (0.0, 0.011)], "iron", sides=8)
+    g.tube([P(0.15, H * (0.85 - 0.3 * j), top * (0.45 + 0.22 * math.sin(math.pi * j / 4)) + 0.002) for j in range(5)], L * 0.006, back, sides=4)
+    def flap(pts, cell):
+        # a thin fin: a face each way up, a millimeter apart, so it shows from above whichever way it was wound
+        g._face([g.bm.verts.new(p + Vector((0, 0, 0.0015))) for p in pts], cell, [(0.5, 0.9)] * len(pts))
+        g._face([g.bm.verts.new(p) for p in pts[::-1]], cell, [(0.5, 0.9)] * len(pts))
+    # side fin behind the gill, lying on the upturned flank
+    flap([P(0.19, -H * 0.1, top * 0.66), P(0.33, -H * 0.05, top * 0.6), P(0.3, -H * 0.45, top * 0.58)], back)
+    # back fin standing off the top edge (lying flat on the ice beside the body) and the belly fin opposite
+    flap([P(0.3, H * 0.95, W * 0.9), P(0.38, H * 1.45, W * 0.7), P(0.6, H * 1.25, W * 0.7), P(0.64, H * 0.78, W * 0.8)], back)
+    flap([P(0.62, -H * 0.72, W * 0.6), P(0.7, -H * 1.1, W * 0.5), P(0.78, -H * 0.5, W * 0.5)], belly)
+    # tail: a forked fan past the stalk, lying on the ice
+    # tail: two lobes of a forked fan past the stalk, lying on the ice (two convex faces, so any triangulation holds)
+    sp = L * 0.14 * spread
+    flap([P(0.89, 0.0, W * 0.4), P(0.89, -H * 0.22, W * 0.4), P(1.1, -sp, W * 0.35), P(1.03, -sp * 0.2, W * 0.36)], back)
+    flap([P(0.89, H * 0.22, W * 0.4), P(0.89, 0.0, W * 0.4), P(1.03, sp * 0.2, W * 0.36), P(1.1, sp, W * 0.35)], back)
 
 
 def ice_bed(g, c, w, d, rz=0.0, tilt=0.0):
@@ -2415,7 +2431,8 @@ def fish_on_ice(g, top, w, d, rz=0.0, n=None):
     for k in range(2):
         q = top + R @ Vector((g.rnd.uniform(-w / 2 + 0.1, w / 2 - 0.1), -d / 2 + 0.06, 0))
         g.put("lemon", q.x, q.y, q.z + 0.01, g.rnd.uniform(0, 6.28))
-        g.lump((q.x + 0.06, q.y, q.z + 0.01), (0.08, 0.06, 0.03), "leafy", noise=0.3)
+        for j in range(4):                    # a sprig of parsley: a few small leafy tufts
+            g.lump((q.x + 0.05 + g.rnd.uniform(-0.02, 0.03), q.y + g.rnd.uniform(-0.025, 0.025), q.z + 0.01), (0.03, 0.03, 0.02), "leafy", noise=0.4)
 
 
 def buoy(g, x, y, z, col):
