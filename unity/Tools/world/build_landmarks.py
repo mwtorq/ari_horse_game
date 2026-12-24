@@ -1723,6 +1723,21 @@ def ferris_wheel(m):
         m.box("t_iron", (x, -4.0, 1.4), (0.05, 4.0, 1.0))
     for k in range(5):
         m.box("t_iron", (-4 + k * 2, -13.5, 1.2), (0.06, 4.0, 0.06))
+    # realism pass: a "TICKETS" board, a height chart for children, a queue line to the back door, a photo booth
+    # counter with prints, a bench and a plant
+    m.box("t_red", (-3.0, -8.24, 2.7), (2.4, 0.04, 0.4))
+    text(m, "TICKETS", -3.0, -8.27, 2.7, 0.22, "t_white", depth=0.01)
+    m.box("t_white", (-1.2, -8.24, 1.4), (0.3, 0.03, 1.6))
+    for q in range(8):
+        m.box(("t_red", "g_gold")[q % 2], (-1.2, -8.27, 0.7 + q * 0.2), (0.25, 0.01, 0.02))
+    for k in range(4):
+        m.cyl("g_gold", (1.0 + k * 0.6, -10.6, 0.4), 0.03, 0.95, sides=6)
+    m.beam("t_red", (1.0, -10.6, 1.25), (2.8, -10.6, 1.25), 0.04)
+    m.box("t_wood", (3.8, -11.3, 0.9), (1.4, 0.5, 1.0))
+    for q in range(5):
+        m.box("t_white", (3.3 + q * 0.25, -11.3, 1.53), (0.2, 0.02, 0.26), rot=(math.radians(-15), 0, 0))
+    m.box("t_wood", (-1.5, -11.6, 0.85), (1.6, 0.4, 0.06))
+    plant(m, 4.4, -8.7, 0.4, 0.9)
     return 40.0, 30.0, hub + R + 1.5
 
 
