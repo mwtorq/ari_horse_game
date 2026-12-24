@@ -2732,6 +2732,24 @@ for k_ in range(22):
     if road_d[int((z_ + HALF) / D), int((x_ + HALF) / D)] < 10:
         continue
     put("Hoodoo", x_, z_, r=float(rng_w.uniform(0, 360)), s=float(rng_w.uniform(0.5, 1.3)), col=2, dy=-0.3)
+# Layered sandstone faces set into both slopes of the escarpment where it stands (B1016), so its sides read as
+# bedded rock, not a smooth red bank.
+_bxs, _bzs = [p_[0] for p_ in BLUFF_LINE], [p_[1] for p_ in BLUFF_LINE]
+_bln = 0
+for x_ in np.arange(BLUFF_LINE[0][0] + 20, BLUFF_LINE[-1][0] - 20, 17.0):
+    for sd_ in (1, -1):
+        xx_ = float(x_ + rng_w.uniform(-5, 5))
+        zl_ = float(np.interp(xx_, _bxs, _bzs))
+        if bluff[int((zl_ + HALF) / D), int((xx_ + HALF) / D)] < 0.7:
+            continue
+        yaw_ = math.degrees(math.atan2(np.interp(xx_ + 5, _bxs, _bzs) - np.interp(xx_ - 5, _bxs, _bzs), 10.0))
+        for d_, s_ in ((22.5, 1.25), (17.0, 1.0)):
+            sc_, dd_ = s_ * float(rng_w.uniform(0.85, 1.15)), d_ + float(rng_w.uniform(-1.5, 1.5))
+            bx_ = xx_ + float(rng_w.uniform(-3, 3))                               # its foot sits on the lower side
+            put("BluffLedge", bx_, zl_ + sd_ * dd_, r=-yaw_ + float(rng_w.uniform(-8, 8)), s=sc_, col=2,
+                y=ground(bx_, zl_ + sd_ * (dd_ + 3.4 * sc_)) - 0.6)
+            _bln += 1
+print("bluff ledges", _bln)
 _bt = ROADS[WR0 + 4]["pts"][-1]
 put("Cairn", _bt[0] - 6, _bt[1] - 6, s=1.3, col=1)
 put("Bench", _bt[0] + 5, _bt[1] + 2, r=180, col=1)

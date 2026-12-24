@@ -2879,7 +2879,7 @@ COUNTRY_MODELS = [("Lighthouse", c_lighthouse), ("RuinWall", c_ruinwall), ("Ruin
 def export_country():
     for name, fn in COUNTRY_MODELS:
         clear()
-        export([fn()], name, smooth=name in ("RockArch", "Hoodoo", "Cairn", "Waterfall", "Igloo", "Palm"))
+        export([fn()], name, smooth=name in ("RockArch", "Hoodoo", "Cairn", "Waterfall", "Igloo", "Palm", "BluffLedge"))
 
 
 # ------------------------------------------------------------------ the city canal (B1061)
@@ -3201,6 +3201,62 @@ def c_missionfacade():
     return m.finish()
 
 
+def c_bluffledge():
+    """A piece of the Red Bluffs' face (B1016): one solid of red sandstone, 14 m long and up to 10 m high, in
+    flat-bedded layers about 1.6 m thick, each set back a little from the one below with a shadowed bedding line
+    under it, split by a few vertical joints, its ends and top weathered round. Set into the escarpment's slope
+    along its line; both long faces are worked, so it reads the same from either side."""
+    import random as _r
+    from mathutils import noise
+    rng = _r.Random(1016)
+    m = Mesh("BluffLedge")
+    L, nx, nz, LAY = 7.0, 57, 44, 1.6
+    joints = [rng.uniform(-6.0, 6.0) for _ in range(5)]
+    def ztop(x):
+        return 9.0 + 0.9 * noise.noise(Vector((x * 0.21, 3.1, 0.7))) - 1.2 * (x / L) ** 2
+    bed = [0.0]                                                                   # uneven layer tops
+    while bed[-1] < 12:
+        bed.append(bed[-1] + rng.uniform(0.7, 2.3))
+    back = [rng.uniform(0.0, 0.5) for _ in bed]                                   # how far each layer sits back
+    cut = [rng.uniform(0.08, 0.42) for _ in bed]                                  # how deep its bedding line is
+    def depth(x, z, side):
+        zz = z + 0.3 * noise.noise(Vector((x * 0.13, side * 1.3, 4.4)))             # bedding lines wander a little
+        i = max(0, min(len(bed) - 2, sum(1 for b_ in bed if b_ <= zz) - 1))
+        f = (zz - bed[i]) / (bed[i + 1] - bed[i])
+        d = 3.3 - sum(back[:i + 1])                                               # each layer set back a little
+        d -= cut[i] * math.exp(-(f * (bed[i + 1] - bed[i]) / 0.16) ** 2) + 0.12 * math.exp(-((1 - f) * (bed[i + 1] - bed[i]) / 0.1) ** 2)
+        for jx in joints:                                                         # vertical joints
+            d -= 0.3 * math.exp(-((x - jx) / 0.18) ** 2) * max(0.0, math.sin(z * 0.45 + jx * 2.1))
+        d += 0.16 * noise.noise(Vector((x * 0.9, z * 0.6, side * 5.0))) + 0.05 * noise.noise(Vector((x * 3.1, z * 3.3, side * 2.0)))
+        u = min(1.0, abs(x) / L)
+        v = min(1.0, z / ztop(x))
+        return max(0.04, d * (1 - u ** 3) ** 0.5 * (1 - v ** 8) ** 0.5)
+    bm = m.bm
+    xs = [-L + 2 * L * k / (nx - 1) for k in range(nx)]
+    rings = []
+    for j in range(nz):
+        ring = []
+        for x in xs:
+            z = ztop(x) * j / (nz - 1)
+            ring.append(bm.verts.new((x, -depth(x, z, -1), z)))
+        for x in reversed(xs):
+            z = ztop(x) * j / (nz - 1)
+            ring.append(bm.verts.new((x, depth(x, z, 1) * 0.85, z)))
+        rings.append(ring)
+    fs = []
+    n = len(rings[0])
+    for a_, b_ in zip(rings, rings[1:]):
+        for i in range(n):
+            fs.append(bm.faces.new((a_[i], a_[(i + 1) % n], b_[(i + 1) % n], b_[i])))
+    fs.append(bm.faces.new(list(reversed(rings[-1]))))
+    m._tag(fs, "t_redrock")
+    for k in range(9):                                                            # fallen blocks at the foot
+        sx = rng.choice((-1, 1))
+        e = rng.uniform(0.4, 1.1)
+        _blob(m, "t_redrock", (rng.uniform(-6.0, 6.0), sx * rng.uniform(3.9, 5.6), e * 0.35), (e * rng.uniform(1.0, 1.5), e, e * 0.6), 90 + k, sub=2, rough=0.3, freq=1.9)
+    return m.finish()
+
+
 def c_adobewall():
     """8 m of a ruined adobe wall along x: thick, its top melted by the rain into a smooth, uneven line, plaster
     left on the lower part in places, and the washed-down mud in a low mound along its foot."""
@@ -3238,7 +3294,7 @@ def c_adobewall():
 
 
 COUNTRY_MODELS += [("NetShed", c_netshed), ("FishRack", c_fishrack), ("LobsterPots", c_lobsterpots), ("Boardwalk", c_boardwalk),
-                   ("BirdBlind", c_birdblind), ("MissionFacade", c_missionfacade), ("AdobeWall", c_adobewall)]   # the west (B1010-B1019)
+                   ("BirdBlind", c_birdblind), ("MissionFacade", c_missionfacade), ("AdobeWall", c_adobewall), ("BluffLedge", c_bluffledge)]   # the west (B1010-B1019)
 
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)
