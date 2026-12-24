@@ -128,11 +128,9 @@ namespace CameraView
             float pitchNow = Mathf.Clamp(pitch + pitchOff, lowestPitch, highestPitch);
             Vector3 d = Quaternion.Euler(pitchNow, yaw + yawOff, 0f) * Vector3.back;
             float clearNow = Clear(focus, d, want, ignoreA, ignoreB);
-            // Look-ahead: the same line with a ball 0.35 m fatter, so the camera starts coming in before it
-            // reaches the wall instead of being stopped dead by it.
-            float early = ClearWith(focus, d, want, radius + 0.35f, ignoreA, ignoreB);
-            float soft = Mathf.Min(early, clearNow);
-            float target = Canopy.FreeDistance(focus, d, soft, Mathf.Min(shortest, soft));
+            // (A fatter look-ahead ball was tried first: riding along a wall it grazed the wall all the way and
+            // pulled the camera in to 1.7 m for nothing, CI run 51606711577.)
+            float target = Canopy.FreeDistance(focus, d, clearNow, Mathf.Min(shortest, clearNow));
             if (dist < 0f) { dist = target; distVel = 0f; }
             else dist = Mathf.SmoothDamp(dist, target, ref distVel, target < dist ? 0.12f : 0.7f, 12f, dt);
             if (dist > clearNow) { dist = clearNow; distVel = Mathf.Min(distVel, 0f); }   // never through a wall
