@@ -31,6 +31,10 @@ namespace Travelers
         public bool turning;
         public float turnAt, turnedAt = -100f;
         public bool talkedOnce;
+        // On the road: a hello as you pass, a rest now and then, a stretch at a trot.
+        public float hailAgainAt, hailUntil, restAt, restUntil, trotAt, trotUntil;
+        public string hail = "";
+        public bool Resting => UnityEngine.Time.time < restUntil;
 
         public string Title => $"{name}, {kind}";
 
@@ -137,14 +141,23 @@ namespace Travelers
             // Dressed for the season: tees and light shirts in summer, sweaters and jackets in fall and winter.
             var season = Rider.Seasons.Now;
             string[] shirts =
-                season == Rider.Seasons.Season.Summer ? new[] { "redPlaid", "bluePlaid", "chambrayShirt", "sageShirt", "blueOxford", "whiteTee", "navyTee", "forestTee", "skyTee", "blackTee" } :
-                season == Rider.Seasons.Season.Winter ? new[] { "creamSweater", "oatmealSweater", "charcoalSweater", "navySweater", "forestSweater", "burgundySweater", "denimJacket", "oliveJacket", "redJacket" } :
-                season == Rider.Seasons.Season.Fall ? new[] { "greenFlannel", "redPlaid", "oatmealSweater", "denimJacket", "oliveJacket", "charcoalSweater", "mustardSweater", "chambrayShirt" } :
-                new[] { "redPlaid", "bluePlaid", "greenFlannel", "chambrayShirt", "sageShirt", "creamSweater", "denimJacket", "blueOxford", "navySweater" };
-            string[] westernPants = { "westernJeans", "indigoJeans", "brownJeans", "grayJeans", "lightJeans" };
-            string[] englishPants = { "tanBreeches", "beigeBreeches", "grayBreeches", "navyBreeches", "englishJods" };
-            string[] westernBoots = { "longWesternBoots", "brownBoots", "tanBoots" };
-            string[] englishBoots = { "blackTallBoots", "shortEnglishBoots", "brownBoots" };
+                season == Rider.Seasons.Season.Summer ? new[] { "redPlaid", "bluePlaid", "chambrayShirt", "sageShirt", "blueOxford", "pinkOxford", "whiteTee", "navyTee", "forestTee", "skyTee", "blackTee", "roseTee", "sunflowerTee", "coralTee", "tealTee", "lavenderTee", "blackShirt" } :
+                season == Rider.Seasons.Season.Winter ? new[] { "creamSweater", "oatmealSweater", "charcoalSweater", "navySweater", "forestSweater", "burgundySweater", "roseSweater", "mustardSweater", "denimJacket", "oliveJacket", "redJacket" } :
+                season == Rider.Seasons.Season.Fall ? new[] { "greenFlannel", "redPlaid", "bluePlaid", "oatmealSweater", "denimJacket", "oliveJacket", "charcoalSweater", "mustardSweater", "burgundySweater", "chambrayShirt", "blackShirt" } :
+                new[] { "redPlaid", "bluePlaid", "greenFlannel", "chambrayShirt", "sageShirt", "creamSweater", "roseSweater", "denimJacket", "blueOxford", "pinkOxford", "navySweater", "tealTee", "skyTee" };
+            // Each trade leans to its own look: the mail rider in a plain blue or navy, the camp cook in plaid
+            // and flannel, and on a cool day an English trail rider may wear a tweedy blazer.
+            bool warm = season == Rider.Seasons.Season.Summer;
+            if (kind == "mail rider" && r.Next(3) < 2)
+                shirts = warm ? new[] { "blueOxford", "chambrayShirt", "navyTee", "skyTee" } : new[] { "navySweater", "denimJacket", "blueOxford", "chambrayShirt" };
+            else if (kind == "camp cook" && r.Next(2) == 0)
+                shirts = warm ? new[] { "redPlaid", "bluePlaid", "whiteTee", "greenFlannel" } : new[] { "redPlaid", "greenFlannel", "bluePlaid", "oatmealSweater" };
+            else if (english && !warm && r.Next(4) == 0)
+                shirts = new[] { "camelBlazer", "charcoalBlazer" };
+            string[] westernPants = { "westernJeans", "indigoJeans", "brownJeans", "grayJeans", "lightJeans", "blackJeans", "westernJeans" };
+            string[] englishPants = { "tanBreeches", "beigeBreeches", "grayBreeches", "navyBreeches", "englishJods", "blackBreeches", "chocolateBreeches", "oliveBreeches" };
+            string[] westernBoots = { "longWesternBoots", "brownBoots", "tanBoots", "longWesternBoots" };
+            string[] englishBoots = { "blackTallBoots", "shortEnglishBoots", "brownBoots", "blackTallBoots" };
             Pick(app, "shirt", shirts, r);
             Pick(app, "pants", english ? englishPants : westernPants, r);
             Pick(app, "shoes", english ? englishBoots : westernBoots, r);
@@ -154,6 +167,9 @@ namespace Travelers
             app.hairColor = colors[r.Next(colors.Length)];
             app.skin = r.Next(4) == 0 ? "black" : "white";
             app.Apply();
+            // Worn in: the same shirt or jeans a shade lighter, darker, warmer or more faded than the next rider's.
+            try { Wear(app, "shirt", app.shirt, r, 0.8f, 1.06f); Wear(app, "pants", app.pants, r, 0.76f, 1.1f); }
+            catch (System.Exception e) { Debug.LogWarning("[Travelers] wear: " + e.Message); }
             // Headwear (Rider.Headwear): most English riders wear a helmet; many Western riders a felt hat.
             string hat = english ? (r.Next(100) < 85 ? "helmet" : "") : (r.Next(100) < 55 ? "western" : "");
             Color[] felts = { new Color(0.36f, 0.25f, 0.16f), new Color(0.62f, 0.5f, 0.34f), new Color(0.12f, 0.11f, 0.1f), new Color(0.78f, 0.72f, 0.6f) };
@@ -164,6 +180,17 @@ namespace Travelers
             catch (System.Exception e) { Debug.LogWarning("[Travelers] hat: " + e.Message); }
             try { Rider.TallBoots.Fit(fig.gameObject); }          // tall boots tucked over the breeches, as on your rider
             catch (System.Exception e) { Debug.LogWarning("[Travelers] boots: " + e.Message); }
+            // The load behind the saddle goes with the trade; the horse is a little bigger or smaller.
+            try
+            {
+                Color[] leathers = { new Color(0.46f, 0.3f, 0.17f), new Color(0.36f, 0.23f, 0.13f), new Color(0.55f, 0.38f, 0.22f), new Color(0.3f, 0.2f, 0.13f) };   // saddle browns, lit like the saddle
+                Color[] blankets = { new Color(0.55f, 0.5f, 0.42f), new Color(0.4f, 0.41f, 0.42f), new Color(0.45f, 0.16f, 0.13f), new Color(0.16f, 0.2f, 0.3f), new Color(0.3f, 0.34f, 0.22f), new Color(0.62f, 0.55f, 0.38f) };
+                bool withBags = kind != "trail rider" || r.Next(3) == 0;
+                bool withRoll = kind == "trail rider" || kind == "camp cook" || r.Next(2) == 0;
+                horse.Pack(withBags, withRoll, leathers[r.Next(leathers.Length)], blankets[r.Next(blankets.Length)]);
+                horse.transform.localScale = Vector3.one * (0.95f + (float)r.NextDouble() * 0.09f);
+            }
+            catch (System.Exception e) { Debug.LogWarning("[Travelers] pack: " + e.Message); }
             try { Face(fig.gameObject, app, r); }
             catch (System.Exception e) { Debug.LogWarning("[Travelers] face: " + e.Message); }
         }
@@ -206,10 +233,14 @@ namespace Travelers
             One(0.7f, 90f, "Id_BrowLow", "Id_BrowArch", "Id_BrowDown");
             One(0.3f, 80f, "Id_Dimples");
             if (tired || r.Next(4) == 0) id["Id_EyeBags"] = F(30f, 90f);   // weathered from the road
+            One(0.6f, 100f, "Id_EyesUp", "Id_EyesDown", "Id_EyesHooded", "Id_EyesNarrow");
+            One(0.6f, 100f, "Id_FaceFull", "Id_FaceLean");
+            bool older = r.Next(3) == 0;                                     // one in three is past middle age
+            if (older) { id["Id_Older"] = F(55f, 100f); if (!id.ContainsKey("Id_EyeBags")) id["Id_EyeBags"] = F(30f, 70f); }
             string[] ids = { "Id_NoseWide", "Id_NoseNarrow", "Id_NoseLong", "Id_NoseUp", "Id_NoseHump", "Id_NoseFlat", "Id_JawWide", "Id_JawNarrow",
                              "Id_ChinLong", "Id_ChinOut", "Id_ChinIn", "Id_ChinCleft", "Id_CheekFull", "Id_CheekBones", "Id_CheekLow", "Id_LipsFull",
                              "Id_LipsThin", "Id_MouthWide", "Id_LipBowed", "Id_MouthHigh", "Id_MouthLow", "Id_BrowLow", "Id_BrowArch", "Id_BrowDown",
-                             "Id_Dimples", "Id_EyeBags" };
+                             "Id_Dimples", "Id_EyeBags", "Id_EyesUp", "Id_EyesDown", "Id_EyesHooded", "Id_EyesNarrow", "Id_Older", "Id_FaceFull", "Id_FaceLean" };
             foreach (var smr in fig.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
                 var im = smr.sharedMesh;
@@ -242,16 +273,52 @@ namespace Travelers
             Color[] hair = { new Color(0.24f, 0.15f, 0.09f), new Color(0.15f, 0.09f, 0.055f), new Color(0.36f, 0.17f, 0.08f),
                              new Color(0.42f, 0.29f, 0.17f), new Color(0.035f, 0.03f, 0.028f), new Color(0.78f, 0.62f, 0.38f),
                              new Color(0.56f, 0.42f, 0.25f) };
-            Color hc = !girl && r.Next(5) == 0 ? new Color(0.5f, 0.48f, 0.45f) : hair[r.Next(hair.Length)];
-            if (app.skin == "black" && r.Next(3) > 0) hc = new Color(0.035f, 0.03f, 0.028f);
+            // Older travelers are often gray (men and women); a few younger men too.
+            Color gray = new Color(0.5f, 0.48f, 0.45f), silver = new Color(0.72f, 0.71f, 0.69f);
+            Color hc = older && r.Next(3) > 0 ? (r.Next(2) == 0 ? gray : silver) : !girl && r.Next(8) == 0 ? gray : hair[r.Next(hair.Length)];
+            if (app.skin == "black" && !older && r.Next(3) > 0) hc = new Color(0.035f, 0.03f, 0.028f);
+            // Brows go with the hair: darker under black hair, lighter and warmer or grayer under fair and gray hair.
+            float lum = 0.3f * hc.r + 0.59f * hc.g + 0.11f * hc.b, top = Mathf.Max(hc.r, Mathf.Max(hc.g, hc.b), 0.01f);
+            float bf = Mathf.Clamp(Mathf.Sqrt(lum / 0.17f), 0.45f, 1.9f);
+            Color brow = Color.Lerp(Color.white, new Color(hc.r / top, hc.g / top, hc.b / top), 0.4f) * bf;
+            brow.a = 1f;
             foreach (var smr in fig.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
-                if (!smr.name.StartsWith("Hair_")) continue;
+                bool isBrow = smr.name == "Eyebrows";
+                if (!isBrow && !smr.name.StartsWith("Hair_")) continue;
                 smr.GetPropertyBlock(faceBlock);
-                faceBlock.SetColor(BaseColor, hc);
+                Color bc = smr.sharedMaterial != null && smr.sharedMaterial.HasProperty(BaseColor) ? smr.sharedMaterial.GetColor(BaseColor) : Color.white;
+                faceBlock.SetColor(BaseColor, isBrow ? new Color(bc.r * brow.r, bc.g * brow.g, bc.b * brow.b, bc.a) : hc);
                 smr.SetPropertyBlock(faceBlock);
             }
             Debug.Log($"[Travelers] face {name}: {string.Join(" ", System.Linq.Enumerable.Select(id, kv => kv.Key.Substring(3) + " " + kv.Value.ToString("0")))}; skin {app.skin} tone {tone.r:0.00}/{tone.g:0.00}/{tone.b:0.00}, smile {w[0]:0}, brows {w[1]:0}, tired {w[2]:0}, hair {hc.r:0.00}");
+        }
+
+        static MaterialPropertyBlock wearBlock;
+
+        /// <summary>Tints the worn meshes of one clothing pick by a small random shade (lighter or darker,
+        /// a little warmer or cooler, a little faded toward gray), per renderer, so the shared materials stay
+        /// as they are for the player and every other rider.</summary>
+        static void Wear(People.RiderAppearance app, string category, string id, System.Random r, float lo, float hi)
+        {
+            wearBlock ??= new MaterialPropertyBlock();
+            float v = lo + (float)r.NextDouble() * (hi - lo);
+            float warm = ((float)r.NextDouble() - 0.5f) * 0.08f;
+            float fade = (float)r.NextDouble() * 0.18f;
+            var names = new HashSet<string>();
+            foreach (var o in app.options) if (o.category == category && o.id == id) foreach (var m in o.meshes) names.Add(m);
+            foreach (var rend in app.GetComponentsInChildren<Renderer>(true))
+            {
+                if (!names.Contains(rend.gameObject.name) || rend.sharedMaterial == null) continue;
+                var mat = rend.sharedMaterial;
+                Color c = mat.HasProperty(BaseColor) ? mat.GetColor(BaseColor) : Color.white;
+                float g = c.grayscale;
+                Color t = Color.Lerp(c, new Color(g, g, g, c.a), fade) * v;
+                t.r *= 1f + warm; t.b *= 1f - warm; t.a = c.a;
+                rend.GetPropertyBlock(wearBlock);
+                wearBlock.SetColor(BaseColor, t);
+                rend.SetPropertyBlock(wearBlock);
+            }
         }
 
         static void Pick(People.RiderAppearance app, string category, string[] wanted, System.Random r)

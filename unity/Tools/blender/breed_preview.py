@@ -55,6 +55,70 @@ def find(arm, key):
     return [b.name for b in arm.pose.bones if key in b.name]
 
 import numpy as np
+def hair_style(o, b, arm):
+    """Mane and tail cuts by breed (Dec 24), on the rest-pose hair mesh, before bones move. Same maths as
+    BreedSetup.HairStyle. mane: "pulled" (shortened, neat), "roached" (cropped close, the Fjord).
+    tail: "banged" (cut square above the hocks), "thin" (sparse, narrow below the dock).
+    The rest pose grazes, so the mane is measured from the neck bones (its crest is "up" from the bone line)."""
+    mane, tail = b.get("mane", ""), b.get("tail", "")
+    if not (mane or tail) or not any("hair" in s.material.name for s in o.material_slots): return
+    mw = o.matrix_world; inv = mw.inverted(); aw = arm.matrix_world
+    gname = {g.index: g.name for g in o.vertex_groups}
+    P, cls, dom = [], [], []
+    for v in o.data.vertices:
+        g = max(v.groups, key=lambda g: g.weight, default=None)
+        n = gname.get(g.group, "") if g else ""
+        P.append(np.array(mw @ v.co)); dom.append(n)
+        cls.append(2 if "Tail" in n else 1 if any(k in n for k in ("Neck", "Hair", "Spine")) else 0)
+    P = np.array(P); cls = np.array(cls)
+    UP, SIDE = np.array([0.0, 0.0, 1.0]), np.array([1.0, 0.0, 0.0])
+    def sstep(x): x = min(1.0, max(0.0, x)); return x * x * (3 - 2 * x)
+    m = np.where(cls == 1)[0]
+    if mane in ("pulled", "roached") and len(m):
+        names = sorted({dom[i] for i in m if "Hair" not in dom[i]})
+        segs = []
+        for nm in names:
+            bn = arm.data.bones.get(nm)
+            if bn is None: continue
+            h, t = np.array(aw @ bn.head_local), np.array(aw @ bn.tail_local)
+            ax = t - h; L = max(1e-6, float(ax @ ax)); nrm = UP - (UP @ ax) / L * ax; nrm /= max(1e-6, np.linalg.norm(nrm))
+            segs.append((h, ax, L, nrm))
+        if segs:
+            key, hn, hs, sg = {}, np.zeros(len(P)), np.zeros(len(P)), np.zeros(len(P), int)
+            for i in m:
+                best = None
+                for k, (h, ax, L, nrm) in enumerate(segs):
+                    u = min(1.0, max(0.0, float((P[i] - h) @ ax) / L)); q = P[i] - (h + ax * u); d = float(q @ q)
+                    if best is None or d < best[0]: best = (d, k, u, q)
+                _, k, u, q = best
+                sg[i] = k; hn[i] = q @ segs[k][3]; hs[i] = q @ SIDE
+                bk = (k, min(11, int(u * 12)))
+                if bk not in key or hn[i] > key[bk][0]: key[bk] = (hn[i], hs[i])
+                key.setdefault(("v", i), bk)
+            for i in m:
+                top, stop = key[key[("v", i)]]
+                if mane == "pulled": n2, s2 = top + (hn[i] - top) * 0.55, stop + (hs[i] - stop) * 0.55
+                else: n2, s2 = top + (hn[i] - top) * 0.3, stop + (hs[i] - stop) * 0.3
+                P[i] = P[i] + (n2 - hn[i]) * segs[sg[i]][3] + (s2 - hs[i]) * SIDE
+    t_ = np.where(cls == 2)[0]
+    if tail in ("banged", "thin") and len(t_):
+        h1, h0 = P[t_, 2].max(), P[t_, 2].min(); span = max(1e-6, h1 - h0)
+        if tail == "banged":
+            cut = h1 - span * 0.5
+            for i in t_:
+                if P[i, 2] < cut: P[i, 2] = cut + (P[i, 2] - cut) * 0.1
+        else:
+            NB = 24; bi = np.clip(((h1 - P[:, 2]) / span * NB).astype(int), 0, NB - 1)
+            cx, cy, cn = np.zeros(NB), np.zeros(NB), np.zeros(NB)
+            for i in t_: cx[bi[i]] += P[i, 0]; cy[bi[i]] += P[i, 1]; cn[bi[i]] += 1
+            cn = np.maximum(cn, 1); cx /= cn; cy /= cn
+            for i in t_:
+                f = 1.0 - 0.55 * sstep(((h1 - P[i, 2]) / span) / 0.3)
+                P[i, 0] = cx[bi[i]] + (P[i, 0] - cx[bi[i]]) * f; P[i, 1] = cy[bi[i]] + (P[i, 1] - cy[bi[i]]) * f
+    for v, p in zip(o.data.vertices, P): v.co = inv @ Vector(tuple(p))
+    print("hair style", b.get("name"), mane, tail)
+
+
 def shape_mesh(o, arm, b, R):
     BODY, NECKB, LEGB = R['body'], R['neck'], R['legs']
     """Breed body shape: wider/deeper barrel, thicker neck and legs. Pushes each vertex away from the bones
@@ -184,6 +248,7 @@ def place(spec_name, x):
                 elif "hair" in n: s.material = material(n, None, hair)
                 else: s.material = material(n)
     for o in new:
+        if o.type == 'MESH' and o.vertex_groups: hair_style(o, b, arm)
         if o.type == 'MESH' and o.vertex_groups: shape_mesh(o, arm, b, RIGS[model])
     hairmat = next((s.material for o in new if o.type == 'MESH' for s in o.material_slots if "hair" in s.material.name), None)
     for o in list(new):

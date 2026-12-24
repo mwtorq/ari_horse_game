@@ -29,6 +29,19 @@ namespace Travelers
         Traveler near;
         Panel panel;
         readonly HorseChapter.UiLook.SpeechBubble bubble = new HorseChapter.UiLook.SpeechBubble();
+        readonly HorseChapter.UiLook.SpeechBubble hailBubble = new HorseChapter.UiLook.SpeechBubble();
+        Traveler hailing;
+
+        /// <summary>A short hello in passing, by the time of day.</summary>
+        static string Hail(Traveler t, float hour)
+        {
+            string[] any = { "Howdy.", "Nice day for a ride.", "Fine horse you have there.", "Hello there.", "Safe travels." };
+            string[] early = { "Morning!", "Good morning.", "Early start, same as me." };
+            string[] late = { "Evening.", "Good evening.", "Getting on toward dark." };
+            var pick = hour < 10.5f ? early : hour >= 17f ? late : any;
+            if (Random.value < 0.4f) pick = any;
+            return pick[Random.Range(0, pick.Length)];
+        }
         readonly List<Rect> drawn = new List<Rect>(), last = new List<Rect>();
         GUIStyle button;
         float nearAt, peopleAt;
@@ -145,6 +158,7 @@ namespace Travelers
         {
             if (Talking == t) Talking = null;
             if (instance != null && instance.near == t) instance.near = null;
+            if (instance != null && instance.hailing == t) instance.hailing = null;
         }
 
         // ------------------------------------------------------------------ update
@@ -171,8 +185,20 @@ namespace Travelers
                     var e = t.errand;
                     bool waiting = e != null && !e.deliver && e.accepted && !e.done && hour < e.until;
                     if (e != null && !e.deliver && e.accepted && !e.done && hour >= e.until) { e.accepted = false; e.done = true; }
-                    h.hold = t.turning || Talking == t || blocked || waiting;
-                    h.graze = waiting && Talking != t;
+                    h.hold = t.turning || Talking == t || blocked || waiting || t.Resting;
+                    h.graze = (waiting || t.Resting) && Talking != t && !blocked;
+                    // Passing you: down to a walk, a look your way, and a hello the first time (then not for a while).
+                    float dist = gap.magnitude;
+                    h.easy = dist < 20f;
+                    if (h.Look != null) h.Look.target = dist < 24f ? player.transform : null;
+                    if (dist < 13f && Talking == null && Time.time >= t.hailAgainAt && Time.time >= thanksUntil)
+                    {
+                        t.hailAgainAt = Time.time + 120f;
+                        t.hailUntil = Time.time + 3.5f;
+                        t.hail = Hail(t, hour);
+                        hailing = t;
+                        hailBubble.Say(t.hail);
+                    }
                 }
             }
             if (Time.time < nearAt) return;
@@ -293,6 +319,8 @@ namespace Travelers
             }
             if (Talking == null)
             {
+                if (hailing != null && hailing.horse != null && hailing.horse.Rider != null && Time.time < hailing.hailUntil)
+                    hailBubble.Draw(hailing.name, hailing.horse.Rider.position + Vector3.up * 1.9f, u);
                 if (near != null && Press(Slot(0, 3.0f), "Talk to " + near.name)) Open(near);
                 return;
             }

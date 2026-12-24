@@ -2575,6 +2575,39 @@ for _ in range(60):
     if abs(z - Mc[1]) < 5 and x > Mc[0] or not mer_clear(x, z):
         continue
     put("Coral", x, z, r=float(rng_m.uniform(0, 360)), s=float(rng_m.uniform(1.2, 3.0)), col=0, y=mc_y)
+# Rocks on the sea floor (B686: the bare, flat floor round the plaza): boulder groups in a broken ring just outside
+# the plaza's lamps, clear of the processional way and of the six paths to the dome doors, then boulders and
+# smaller stones scattered out through the city. Their own random stream, so nothing placed above moves.
+rng_mr = np.random.default_rng(686)
+_mer_keep = ([(Mc[0] + 30 * math.cos(math.radians(60 * k_ + 30)), Mc[1] + 30 * math.sin(math.radians(60 * k_ + 30)), 12.0) for k_ in range(6)]
+             + [(Mc[0] + r_ * math.cos(math.radians(d_)), Mc[1] + r_ * math.sin(math.radians(d_)), 11.0) for d_, r_ in ((90, 52), (270, 52), (180, 58))]
+             + [(sea_x_, Mc[1], 14.0) for sea_x_ in (Mc[0] + 92.0,)])
+def mer_rock_ok(x, z):
+    if abs(z - Mc[1]) < 9.5 and x > Mc[0] or not mer_clear(x, z):
+        return False
+    return all((x - a_) ** 2 + (z - b_) ** 2 > r_ ** 2 for a_, b_, r_ in _mer_keep)
+_n_mr = 0
+for k_ in range(18):
+    deg_ = 20 * k_ + 10 + float(rng_mr.uniform(-4, 4))
+    if min(abs((deg_ - d_ + 180) % 360 - 180) for d_ in (0, 30, 90, 150, 210, 270, 330)) < 8.5:
+        continue                                              # the way in from the cave and the paths to the domes stay open
+    rad_ = float(rng_mr.uniform(18.6, 21.5))
+    x, z = Mc[0] + rad_ * math.cos(math.radians(deg_)), Mc[1] + rad_ * math.sin(math.radians(deg_))
+    put("BeachRock", x, z, r=float(rng_mr.uniform(0, 360)), s=float(rng_mr.uniform(1.3, 2.4)), col=1, y=mc_y - 0.18)
+    for _j in range(int(rng_mr.integers(1, 4))):              # a few small stones beside each group
+        a_, d_ = float(rng_mr.uniform(0, 2 * math.pi)), float(rng_mr.uniform(1.6, 3.2))
+        put("BeachRock", x + d_ * math.cos(a_), z + d_ * math.sin(a_), r=float(rng_mr.uniform(0, 360)), s=float(rng_mr.uniform(0.35, 0.7)), col=0, y=mc_y - 0.06)
+    _n_mr += 1
+for _ in range(150):
+    th, rad = float(rng_mr.uniform(0, 2 * math.pi)), float(rng_mr.uniform(24, 116))
+    x, z = Mc[0] + rad * math.cos(th), Mc[1] + rad * math.sin(th)
+    if not mer_rock_ok(x, z):
+        continue
+    big_ = rng_mr.random() < 0.35
+    put("BeachRock", x, z, r=float(rng_mr.uniform(0, 360)), s=float(rng_mr.uniform(1.6, 3.4) if big_ else rng_mr.uniform(0.4, 1.1)),
+        col=1 if big_ else 0, y=mc_y - (0.25 if big_ else 0.08))
+    _n_mr += 1
+print("sea city rocks", _n_mr)
 # The passage: the back of the land cave drops you at the mer-city's own cave mouth, and that one takes you back up.
 sea_cave = (Mc[0] + 92.0, Mc[1])
 put("CaveMouth", sea_cave[0], sea_cave[1], r=270, col=2, y=mc_y - 0.35)       # its mouth looks west, down the way

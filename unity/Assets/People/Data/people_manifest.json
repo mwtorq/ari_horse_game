@@ -3908,7 +3908,7 @@
     "smoothness": 0.2
    },
    "M_Olivia_Hair": {
-    "base": "Cast_Hair_culturalibre_hair_01_col.png",
+    "base": "Cast_Hair_ponytail01_col.png",
     "alphaClip": 0.4,
     "doubleSided": true,
     "smoothness": 0.35,
@@ -3969,7 +3969,7 @@
     "smoothness": 0.2
    },
    "M_Danny_Hair": {
-    "base": "Cast_Hair_short02_col.png",
+    "base": "Cast_Hair_short04_col.png",
     "alphaClip": 0.4,
     "doubleSided": true,
     "smoothness": 0.35,
