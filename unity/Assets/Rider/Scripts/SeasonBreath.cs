@@ -170,7 +170,7 @@ namespace Rider
                         float go2 = 0.32f * (1f - Mathf.Exp(-age * 2.2f));   // a plume hangs about a hand's breadth to a foot from the nose
                         Vector3 w = mouth + dir * (go2 + 0.05f * j) + Vector3.up * (0.08f * age) + right * (0.03f * (j - 1));
                         byte a = (byte)(show ? 150f * Mathf.Clamp01(life * 6f) * (1f - life) * (1f - life) : 0f);
-                        var c = new Color32(238, 242, 248, a);
+                        var c = new Color32(206, 214, 228, a);   // a cool, slightly gray vapor: pure white vanished against the snow
                         Vector3 r = right * half, u = up * half;
                         verts[q * 4] = w - r - u; verts[q * 4 + 1] = w + r - u;
                         verts[q * 4 + 2] = w + r + u; verts[q * 4 + 3] = w - r + u;
