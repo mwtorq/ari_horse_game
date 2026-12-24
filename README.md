@@ -311,6 +311,7 @@ and every named person has their own face, hair, build, hat and shirt (Gary, Jua
 and nobody stands or sways in step with the person next to them.
 The background townsfolk have calm, relaxed eyes, with the upper lids resting just over the iris instead of a wide-eyed stare.
 Their hands rest in a loose, natural curl with the thumb alongside, whether they stand, talk or walk, their arms hang close to their sides, and nobody's head tips over to one side as they talk.
+Their everyday clothes are muted too: no neon trim or loud magenta tops, no sunglasses floating off a face, natural skin tones, and darker faces that still show their features in bright sun.
 People look at whoever they are chatting with and now and then glance at someone passing.
 Someone standing alone lets their gaze wander over the street with small, level turns of the head and shifts round a little from time to time instead of holding one pose.
 
@@ -503,7 +504,9 @@ Use those only for testing a branch.
   and the sky and fog shift with them (in winter the snow brightens the light, so snowfields and shaded slopes read white in low winter sun).
   Light snow falls on about two winter days in three, and in fall a few leaves drift down around you.
   Nothing falls indoors or under a roof.
-  In spring some boughs of the broadleaf trees carry white and pale pink blossom.
+  In spring some boughs of the broadleaf trees carry white and pale pink blossom, and about a third of the trees are in full blossom.
+  In fall the woods are a mix of scarlet, gold and still-green trees rather than one color.
+  Far trees on the horizon change with the seasons too.
   In winter, footprints and hoof prints show in the snow, in both looks.
   The tundra keeps its snow all year.
 - **Kitchen garden:** six raised beds in the picket-fenced yard.
@@ -744,6 +747,7 @@ Use those only for testing a branch.
   Horses work there too: a Shetland pony waits at the Horse and Rider Plaza's hitch rail for pony rides, and a patient stands tied outside Vera's Vet Clinic.
   Hold up to three jobs and quit any time; you work one shift a day in total.
   Go to the workplace in its hours and press Start shift: a shift is a list of stops, the next one marked on screen with its distance and direction.
+  A shift's time grows with its route, so even the long pony-ride and tour loops can be finished at an easy canter, and a shift cut short by closing the game pays for the stops already done.
   Finish them in the shift's game hours for full pay and XP; ending early pays for the stops done.
   Pay rises 5% every 3 shifts at the same job, up to 50%.
   Same on iPhone, iPad and Android.
