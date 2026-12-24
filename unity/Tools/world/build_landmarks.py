@@ -1846,10 +1846,10 @@ def aquarium(m):
         y = 4.0 + k * 7.0
         fish(m, (-1.2, 1.4)[k], y, Z + 3.85, 4.0, "t_iron", 'y', (1, -1)[k])           # two sharks overhead
     m.box("g_black", (0, 8.0, Z + 3.85), (1.8, 1.2, 0.06))                  # a ray gliding overhead
-    # second pass (B760 realism): a dark walkway down the tunnel with blue edge lights, and the acrylic panel joints
+    # second pass (B760 realism): a dark steel walkway (g_black read as a void in Unity run 51630398014) down the tunnel with blue edge lights, and the acrylic panel joints
     # as slim frames every 2.4 m, so the tunnel reads as glass panels and not a cobbled street
     ty_mid, ty_len = (TY0 + TY1) / 2 + 1.0, TY1 - TY0 - 2.0
-    m.box("g_black", (0, ty_mid, Z + 0.034), (6.8, ty_len, 0.012))
+    m.box("t_iron", (0, ty_mid, Z + 0.034), (6.8, ty_len, 0.012))
     for sx in (-1, 1):
         m.box("lamp_glass", (sx * 3.3, ty_mid, Z + 0.042), (0.06, ty_len, 0.01))
         m.box("t_iron", (sx * 3.55, ty_mid, Z + 0.12), (0.3, ty_len, 0.24))             # the sill the glass stands on
@@ -4675,6 +4675,9 @@ def lm_opera_in(m):
                           lamps=[(-6, -15.2, 5.0), (6, -15.2, 5.0), (0, -12.0, 2.6)])
     m.box("t_wall_rose", (0, y1 - 0.03, Z + 3.5), (x1 - x0, 0.06, 7.0))
     rug(m, 0, -14.5, Z, 24.0, 3.5, "t_red", "g_gold")
+    # realism pass: a coffered ceiling with gilt bosses over the foyer and a panelled dado on the rose back wall
+    coffers(m, x0, x1, y0, y1, Z + 7.0, step=3.0, depth=0.4, boss="g_gold")
+    wainscot(m, 'x', y1 - 0.06, -10.0, 10.0, Z, h=1.1, sgn=-1, mat="t_trim", face="t_wall_rose", gaps=((-4.0, 2.0), (4.0, 2.0)))
     for k, x in enumerate((-4.0, 4.0)):
         m.box("t_red", (x, y1 - 0.1, Z + 1.5), (1.8, 0.06, 2.8))
         m.box("g_gold", (x, y1 - 0.12, Z + 3.05), (2.0, 0.04, 0.2))

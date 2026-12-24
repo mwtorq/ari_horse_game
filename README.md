@@ -250,7 +250,7 @@ Farther out:
   The bandshell's band room has a dressing mirror ringed with bulbs, a rail of band jackets, music stands, instrument cases and prints.
   The Convention Center's hall has steel roof trusses on columns, a saw-cut concrete floor, a carpet runner to registration, exit signs and acoustic panels.
   The Majestic Cinema's lobby has a picture-palace carpet with a dark border, a gold pinstripe and small gold and blue lozenges.
-  The aquarium's ocean tunnel has a dark walkway lit along its edges in blue, with the glass set on steel sills and framed in panels.
+  The aquarium's ocean tunnel has a dark steel walkway lit along its edges in blue, with the glass set on steel sills and framed in panels.
   St. Mary's Cathedral has warm sandstone vault ribs and stained glass in small leaded panes.
   The museum's dinosaur has a shaped skull and stands on a dig bed scattered with fossil pieces, with a bronze name plaque on the plinth.
   In the slimmer office towers the lobby's sofas sit beside the entrance runner instead of on it.
@@ -259,6 +259,7 @@ Farther out:
   The Police Station front desk has a panelled wood front on a dark kick base with a brass badge, steel posts in its glass screen and a speaking slot.
   The police front desk screen, the police entrance glass and the Sports Center trophy case are now clear glass you can see through.
   The Post Office counter screens, the cinema's snack case and poster frames, the observatory display cases, the bus terminal ticket windows, the stadium box windows and the park café counter case are clear glass too.
+  The Opera House foyer has a coffered ceiling with gilt bosses and a panelled dado along its rose back wall.
   The hospital lobby has green and blue floor lines that lead from reception to the ward and the pharmacy, a wood-banded reception desk and a wood top on the pharmacy counter.
   The round halls of the TV tower, the observation tower and the science center have pale terrazzo floors with brass rings and rays instead of checkerboards, and the Sports Center foyer has stone slabs.
   The City Horse Market is a whole market grounds of four city blocks on the southwest edge, where the road from the country ends at its gate: a brick sale hall with an auction ring and stands, two red stable barns of 24 stalls each, paddocks, a try-out arena, a round pen, a farrier's shed, a hay barn, wash racks, a bunkhouse and parked horse trailers, with its horses for sale standing in the stalls, paddocks and ring.
