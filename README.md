@@ -206,6 +206,7 @@ Farther out:
   a carousel plaza (step up among round carved horses with manes, tails, ears, bridles and gold-trimmed saddles;
   a ticket booth) and the bronze Horse and Rider Plaza (every one of the 54 places on the World map now has a way in,
   and the new City Hall, arena stables, park café, office tower and tavern stand in their places in the city).
+  Front desks, ticket counters and the opera's grand stairs inside these places are smooth marble rather than rough fieldstone.
   It also has a Main Street of shops, a market square and the Grand Hotel, with the City Horse Market on the southwest edge where the road comes in and a gem mine just outside
 - **desert** dunes and a desert village to the southwest
 - snowy **tundra** and a winter village to the southeast
@@ -265,7 +266,7 @@ People walk the town and city sidewalks in natural curves with their feet plante
 The named townsfolk have soft brown brows, light lashes and a natural inner lip like your rider, and their hats sit cleanly with no hair poking through, and lighter skin keeps a warm, natural tone in bright sun instead of bleaching to ivory.
 The background townsfolk's hair stays clean in sunlight, and they wear a mix of everyday clothes, so the same outfit doesn't keep turning up;
 the small towns, villages and homesteads have people out front, every shop has its keeper behind the counter (Gull Harbor, Eastfield, Juniper Junction, Fernhill and the city shops too),
-the fairground has visitors and the logging camp has loggers, all standing on open ground rather than on a roof or a woodpile, the big city has workers at every landmark and walkers on its sidewalks, busiest at the rush hours with a few still out late in the evening, nearly fifty different bodies are shared out so copies of one stand far apart and differ in height and hair shade, and every named person has their own face, hair, build and hat, and nobody stands or sways in step with the person next to them.
+the fairground has visitors at its tents and in front of the grandstand, facing the ring, and the logging camp has loggers, all standing on open ground rather than on a roof or a woodpile, the big city has workers at every landmark and walkers on its sidewalks, busiest at the rush hours with a few still out late in the evening, nearly fifty different bodies are shared out so copies of one stand far apart and differ in height and hair shade, and every named person has their own face, hair, build and hat, and nobody stands or sways in step with the person next to them.
 People look at whoever they are chatting with and now and then glance at someone passing.
 Someone standing alone lets their gaze wander over the street with small, level turns of the head and shifts round a little from time to time instead of holding one pose.
 
