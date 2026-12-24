@@ -98,7 +98,11 @@ namespace Jobs.EditorTools
                         }
                         else if (k.model.StartsWith("R:"))
                         {
-                            if (Place(RanchPrefabs + k.model.Substring(2) + ".prefab", k.model.Substring(2), At(t, k.o, k.s), site.face + k.turn, t) != null) props++;
+                            string m = k.model.Substring(2);
+                            var go = AssetDatabase.LoadAssetAtPath<GameObject>(RanchPrefabs + m + ".prefab") != null
+                                ? Place(RanchPrefabs + m + ".prefab", m, At(t, k.o, k.s), site.face + k.turn, t)
+                                : CopyOfRanch(m, At(t, k.o, k.s), site.face + k.turn, t);
+                            if (go != null) props++;
                         }
                         else if (Town(k.model, At(t, k.o, k.s), site.face + k.turn, t) != null) props++;
                     }
@@ -190,6 +194,30 @@ namespace Jobs.EditorTools
                 box.size = mf.sharedMesh.bounds.size;
             }
             return holder.gameObject;
+        }
+
+        /// <summary>A ranch model the ranch builds without a prefab (the wheelbarrow): a copy of the one on the ranch,
+        /// with its scripts and the hidden muck load taken off, so it is only scenery here.</summary>
+        static GameObject CopyOfRanch(string model, Vector3 at, float yaw, Transform parent)
+        {
+            GameObject src = null;
+            foreach (var tr in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+                if (tr.name == model && tr.GetComponentInChildren<MeshFilter>() != null && !Ours(tr)) { src = tr.gameObject; break; }
+            if (src == null) { Debug.LogWarning("[Jobs] no ranch " + model + " to copy"); return null; }
+            var go = UnityEngine.Object.Instantiate(src, at, Quaternion.Euler(0f, yaw, 0f), parent);
+            go.name = model;
+            var load = go.transform.Find("Load");
+            if (load != null) UnityEngine.Object.DestroyImmediate(load.gameObject);
+            foreach (var mb in go.GetComponentsInChildren<MonoBehaviour>(true)) UnityEngine.Object.DestroyImmediate(mb);
+            foreach (var c in go.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
+            foreach (var mf in go.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (mf.sharedMesh == null) continue;
+                var box = mf.gameObject.AddComponent<BoxCollider>();
+                box.center = mf.sharedMesh.bounds.center;
+                box.size = mf.sharedMesh.bounds.size;
+            }
+            return go;
         }
 
         static GameObject Person(Transform parent, string prefabName, string name, string role, Vector3 at, float yaw)
