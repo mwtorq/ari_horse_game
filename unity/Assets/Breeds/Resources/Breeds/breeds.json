@@ -432,7 +432,8 @@
           ]
         }
       ],
-      "rack": false
+      "rack": false,
+      "mane": "pulled"
     },
     {
       "name": "Morgan",
@@ -902,7 +903,8 @@
           ]
         }
       ],
-      "rack": false
+      "rack": false,
+      "mane": "pulled"
     },
     {
       "name": "Appaloosa",
@@ -1018,7 +1020,8 @@
           ]
         }
       ],
-      "rack": false
+      "rack": false,
+      "tail": "thin"
     },
     {
       "name": "Mustang",
@@ -1421,7 +1424,9 @@
           ]
         }
       ],
-      "rack": false
+      "rack": false,
+      "mane": "pulled",
+      "tail": "thin"
     },
     {
       "name": "Paint",
@@ -1854,7 +1859,8 @@
           ]
         }
       ],
-      "rack": false
+      "rack": false,
+      "tail": "banged"
     },
     {
       "name": "Shire",
@@ -2129,7 +2135,8 @@
           ]
         }
       ],
-      "rack": false
+      "rack": false,
+      "mane": "roached"
     },
     {
       "name": "Icelandic",
@@ -2636,7 +2643,9 @@
           ]
         }
       ],
-      "rack": false
+      "rack": false,
+      "mane": "pulled",
+      "tail": "banged"
     },
     {
       "name": "Dutch Warmblood",
@@ -2733,7 +2742,9 @@
           ]
         }
       ],
-      "rack": false
+      "rack": false,
+      "mane": "pulled",
+      "tail": "banged"
     },
     {
       "name": "Lipizzaner",
@@ -3394,7 +3405,8 @@
           ]
         }
       ],
-      "rack": false
+      "rack": false,
+      "mane": "pulled"
     }
   ],
   "rigs": [
