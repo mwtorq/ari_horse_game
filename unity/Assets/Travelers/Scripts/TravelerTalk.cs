@@ -81,6 +81,43 @@ namespace Travelers
             string[] lines = { "Back again? What can I do for you?", "Hello again! Need something?", "Oh, it's you again. Good to see you.", "Still here? What can I do for you?", "Couldn't keep away, eh? What'll it be?" };
             return lines[Random.Range(0, lines.Length)];
         }
+
+        static readonly List<string> recentCamp = new List<string>();
+
+        /// <summary>An evening hello from a traveler camped by the road (TravelerCamp), by trade.</summary>
+        static string CampHello(Traveler t)
+        {
+            var l = new List<string>
+            {
+                "Evening! Come and warm yourself by the fire.",
+                "Good evening. I'm camping here tonight and riding on at first light.",
+                "Evening, friend. Not much of a camp, but the fire's warm.",
+                "Hello there! My horse and I are done riding for the day.",
+                "Evening! Pull up a spot by the fire.",
+                "Good evening. A fire, a bedroll and a grazing horse. What more does a rider need?",
+            };
+            switch (t.kind)
+            {
+                case "peddler": l.Add("Evening! The shop's still open, by firelight."); break;
+                case "trail rider": l.Add("Evening! Nothing beats a night under the stars."); break;
+                case "mail rider": l.Add("Evening. Even the mail stops when the sun goes down."); break;
+                case "camp cook": l.Add("Evening! Coffee's on, if you'd like a cup."); break;
+            }
+            return Traveler.Fresh(l.ToArray(), recentCamp, 3, n => Random.Range(0, n));
+        }
+
+        static string CampInvite()
+        {
+            string[] lines = { "Sit by the fire a while.", "I'm camped here for the night.", "Warm yourself by the fire." };
+            return lines[Random.Range(0, lines.Length)];
+        }
+
+        static string CampAgain()
+        {
+            string[] lines = { "Back by the fire? What can I do for you?", "Hello again! The fire's still going.", "Still out riding this late? Need something?" };
+            return lines[Random.Range(0, lines.Length)];
+        }
+
         readonly List<Rect> drawn = new List<Rect>(), last = new List<Rect>();
         GUIStyle button;
         float nearAt, peopleAt;
@@ -209,7 +246,7 @@ namespace Travelers
             if (Talking != null)
             {
                 var h = Talking.horse;
-                if (h == null || !h.gameObject.activeInHierarchy || Flat(h.transform.position - me).magnitude > KeepTalking) Close();
+                if (h == null || !h.gameObject.activeInHierarchy || Flat(TravelerCamp.Where(Talking) - me).magnitude > KeepTalking) Close();
             }
             if (roads != null)
             {
@@ -233,10 +270,12 @@ namespace Travelers
                     var pace = lead ?? t;
                     bool resting = pace.Resting;
                     bool leadHeld = lead != null && lead.horse != null && lead.horse.hold;
-                    h.hold = pace.turning || Talking == t || mateTalk || blocked || waiting || mateWait || resting || leadHeld;
-                    h.graze = (waiting || mateWait || resting) && Talking != t && !blocked;
+                    // Camping (TravelerCamp): the horse stands tied by the camp and grazes.
+                    bool camped = TravelerCamp.Holds(t);
+                    h.hold = pace.turning || Talking == t || mateTalk || blocked || waiting || mateWait || resting || leadHeld || camped;
+                    h.graze = ((waiting || mateWait || resting) && Talking != t && !blocked) || TravelerCamp.IsUp(t);
                     // Passing you: down to a walk, a look your way, and a hello the first time (then not for a while).
-                    float dist = gap.magnitude;
+                    float dist = Flat(me - TravelerCamp.Where(t)).magnitude;
                     h.easy = dist < 20f;
                     if (h.Look != null) h.Look.target = dist < 24f ? player.transform : null;
                     if (dist < 13f && Talking == null && Time.time >= t.hailAgainAt && Time.time >= thanksUntil)
@@ -258,7 +297,7 @@ namespace Travelers
                 foreach (var t in roads.Out)
                 {
                     if (t.horse == null) continue;
-                    float d = Flat(t.horse.transform.position - me).magnitude;
+                    float d = Mathf.Min(Flat(t.horse.transform.position - me).magnitude, Flat(TravelerCamp.Where(t) - me).magnitude);
                     if (d < best) { best = d; near = t; }
                 }
             }
@@ -290,7 +329,10 @@ namespace Travelers
         {
             Talking = t;
             panel = Panel.Main;
-            string intro = t.talkedOnce ? Again(t) : t.returning ? MetBefore(t) : $"{t.greeting} I'm {t.name}, a {t.kind}. {t.about}".TrimEnd();
+            bool camped = TravelerCamp.IsUp(t);
+            string intro = t.talkedOnce ? (camped ? CampAgain() : Again(t))
+                         : t.returning ? (camped ? $"{MetBefore(t)} {CampInvite()}" : MetBefore(t))
+                         : $"{(camped ? CampHello(t) : t.greeting)} I'm {t.name}, a {t.kind}. {t.about}".TrimEnd();
             if (!t.talkedOnce)
             {
                 // Remember this meeting (TravelerMemory); from the third one on, a friend's price: 10% off.
@@ -387,13 +429,14 @@ namespace Travelers
             if (Talking == null)
             {
                 if (hailing != null && hailing.horse != null && hailing.horse.Rider != null && Time.time < hailing.hailUntil)
-                    hailBubble.Draw(hailing.name, hailing.horse.Rider.position + Vector3.up * 1.9f, u);
+                    hailBubble.Draw(hailing.name, TravelerCamp.BubbleAt(hailing, out var hp) ? hp : hailing.horse.Rider.position + Vector3.up * 1.9f, u);
                 if (near != null && Press(Slot(0, 3.0f), "Talk to " + near.name)) Open(near);
                 return;
             }
 
             var t = Talking;
             Vector3 head = t.horse != null && t.horse.Rider != null ? t.horse.Rider.position + Vector3.up * 1.9f : t.horse.transform.position + Vector3.up * 3.3f;
+            if (TravelerCamp.BubbleAt(t, out var campHead)) head = campHead;
             if (bubble.Draw(t.Title, head, u)) { bubble.Next(); }
             if (bubble.More) return;          // read to the end first; a tap on the bubble pages on
 

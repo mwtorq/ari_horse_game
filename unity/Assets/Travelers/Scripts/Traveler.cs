@@ -31,6 +31,8 @@ namespace Travelers
         public bool turning;
         public float turnAt, turnedAt = -100f;
         public bool talkedOnce;
+        /// <summary>Evening camp (TravelerCamp): 0 not yet rolled, 1 wants to camp, 2 rides on.</summary>
+        public int campRoll;
         // Memory (TravelerMemory): the seed every look roll comes from, the horse coat roll, and, for one you have
         // met before, what they remember of you.
         public int seed, coat;

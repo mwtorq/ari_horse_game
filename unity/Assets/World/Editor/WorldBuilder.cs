@@ -137,6 +137,7 @@ namespace World.EditorTools
             AssetDatabase.SaveAssets();
             Debug.Log($"[World] {made} tiles ({skipped} open-sea tiles left out), {placed} trees, built in {(DateTime.Now - started).TotalSeconds:F0} s");
 
+            TryShot(() => TravelCheck());
             TryShot(() => Overview(shots + "/world-overview.png"));
             TryShot(() => Overview(shots + "/world-overview-close.png", new Vector3(500f, 2300f, -2000f), new Vector3(500f, 0f, 500f), 52f));
             TryShot(() => GroundShots(shots));
@@ -904,6 +905,32 @@ namespace World.EditorTools
         /// (the style thread's evening stills do the same), then everything is put back.</summary>
         /// <summary>Ponds frozen over in winter (B759), beside the same view in summer, with the season's ground
         /// applied so the world tiles' winter look shows too (the far gray hill, B754).</summary>
+        /// <summary>Tries map travel to every place on the map, the way the game does, and logs each one that would say
+        /// "No clear ground to arrive on there" (B1100: user, Dec 24, "most landmarks in the city say this").</summary>
+        static void TravelCheck()
+        {
+            Physics.SyncTransforms();
+            var map = UnityEngine.Object.FindFirstObjectByType<WorldMap>(FindObjectsInactive.Include);
+            if (map == null || map.places == null) { Debug.LogWarning("[World] travel check: no world map"); return; }
+            var portals = UnityEngine.Object.FindObjectsByType<WorldPortal>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            var bad = new List<string>();
+            int ok = 0;
+            foreach (var pl in map.places)
+            {
+                if (pl == null || pl.hidden) continue;
+                bool through = false;
+                foreach (var portal in portals)
+                {
+                    float dx = portal.target.x - pl.x, dz = portal.target.z - pl.z;
+                    if (dx * dx + dz * dz <= 100f * 100f) { through = true; break; }
+                }
+                if (through || WorldMap.FindArrival(pl.x, pl.z, out _)) ok++;
+                else bad.Add($"{pl.name} ({pl.x:F0}, {pl.z:F0})");
+            }
+            if (bad.Count == 0) Debug.Log($"[World] travel check: all {ok} places on the map have ground to arrive on");
+            else Debug.LogWarning($"[World] travel check: {bad.Count} of {ok + bad.Count} places have no ground to arrive on: " + string.Join("; ", bad));
+        }
+
         static void WinterPondShots(string dir)
         {
             var cam = ShotCamera(60f, 2500f);

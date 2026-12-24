@@ -14,7 +14,8 @@ as `[Sound] no clips yet for ...`. Adding a sound is just dropping a file into t
 | `SoundBootstrap` | Starts at scene load. Every 2 s finds `RanchHorse`, `RanchPlayer`, `RanchGate`, `RanchStation` (by type name) and adds the sound components. Adds a Ranch ambient zone and a Barn indoor zone with a wooden-room echo if nobody placed zones. |
 | `SurfaceProbe` / `SurfaceRules` / `SurfaceTag` | What is under a hoof or foot: a `SurfaceTag` on the collider (also on water or mud triggers), else the strongest terrain layer at that spot, else the material of the mesh face hit, else the object name, else the zone's ground (sand on a beach), else dirt. Names are matched by keyword (`Layer_path` → Dirt, `planks_weathered` → Wood, `hay` → Straw, `corrugated_iron` → Metal). |
 | `HoofSounds` | One beat per hoof landing, timed from the animation (the lowest bone in each corner of the skeleton coming down onto the ground). Falls back to a timer with the real gait rhythms: walk four even beats, trot two diagonal beats, canter three beats then suspension, gallop four beats then suspension. Jump landings play a heavy double beat. |
-| `HorseVoice` | Breathing that builds with work (about a minute) and settles at rest (two to three minutes); one breath per stride at canter and gallop; a blow when pulling up after hard work; snorts; a nicker when someone walks up or brings hay; a rare whinny; chewing, grazing and drinking from the horse's needs; bit jingle and saddle creak in step with the stride while ridden; mount and dismount. |
+| `HorseBlowing` | Blowing after work (B1003): one breath per stride at canter and gallop; below that, hard breaths in time with `RanchHorseFace`'s belly and nostrils (its `BreathState`), fading over about 35 s as the horse cools; a blow when pulling up; fluttering blows while cooling and now and then at a walk. Only the ridden horse and horses within 15 m, from two sources at the nostrils. |
+| `HorseVoice` | Breathing loops that build with work (about a minute) and settle at rest (two to three minutes); snorts; a nicker when someone walks up or brings hay; a rare whinny; chewing, grazing and drinking from the horse's needs; bit jingle and saddle creak in step with the stride while ridden; mount and dismount. |
 | `FootstepSounds` | The player's steps every stride length travelled (walk or run), quiet while riding. |
 | `GateSounds`, `CareSounds`, `GameSounds` | Gate creak and latch from the gate's swing; pump strokes and pouring when the trough fills; hay rustle on pick-up and hand-over. `GameSounds.Play(key, position)` for anything else. |
 | `AmbientZone` / `AmbientDirector` | Regions with their own background: a day or night bed loop, a detail loop and occasional spot sounds placed around the listener. Higher-priority zones take over (the barn inside the ranch). Gusting wind that grows with height, rain bed (`AmbientDirector.Rain`), indoor muffling, and a low-pass filter underwater. `AmbientDirector.Hour` is the hook for a day/night clock. |
@@ -47,7 +48,8 @@ Loops must loop cleanly.
 |---|---|
 | `Hoof/{Surface}/walk`, `trot`, `canter`, `gallop`, `land`, `splash` | One hoof strike per file. Missing gaits fall back to `walk`; missing surfaces fall back (DryGrass → Grass → Dirt, Concrete → Stone, Straw → DryGrass, Ice → Snow, Mud → Water, Metal → Wood, Sand → Gravel, then Dirt). |
 | `Foot/{Surface}/walk`, `run`, `land` | One boot step per file. |
-| `Horse/Breath/calm`, `hard` (loops), `stride` (one breath) | Breathing. |
+| `Horse/Breath/calm`, `hard` (loops) | Breathing loops (none yet). |
+| `Horse/Blowing/breath` (one hard breath), `snort` (a fluttering blow; `Horse/Voice/blow` is mixed in) | Blowing after work. |
 | `Horse/Voice/snort`, `blow`, `nicker`, `whinny`, `effort` | Voice. |
 | `Horse/Eat/chew`, `graze` (loops), `drink` (loop) | Eating and drinking. |
 | `Tack/Bit/jingle`, `Tack/Saddle/creak`, `mount`, `dismount` | Tack. |
