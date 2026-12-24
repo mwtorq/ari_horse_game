@@ -28,7 +28,7 @@ namespace World.EditorTools
         [Serializable] class Shop { public string name; public float x, y, z, face; }
         [Serializable] class Lane { public float[] flat; }
         [Serializable] class Zone { public float x, z, r; }
-        [Serializable] class PropFile { public Prop[] props; public string[] signs; public Shop[] shops; public Lane[] lanes; public Zone[] zones; public Lane[] roads; public Shop[] people; public Portal[] portals; public Sea sea; public Shop[] markers; public WorldMap.Place[] mapPlaces; public float half; public WorldInn.Inn[] inns; }
+        [Serializable] class PropFile { public Prop[] props; public string[] signs; public Shop[] shops; public Lane[] lanes; public Zone[] zones; public Lane[] roads; public Shop[] people; public Portal[] portals; public Sea sea; public Shop[] markers; public WorldMap.Place[] mapPlaces; public float half; public WorldInn.Inn[] inns; public Lane[] rivers; public Zone[] gloom; }
         [Serializable] class Portal { public float x, y, z, sx, sy, sz, tx, ty, tz, yaw; }
         [Serializable] class Sea { public float x, z, r, y; }
 
@@ -166,6 +166,66 @@ namespace World.EditorTools
         [Serializable] class RoomSet { public string m; public float w; public float d; public float[] keeper; }
         [Serializable] class RoomFile { public RoomSet[] shops; }
         static readonly Dictionary<string, float> ShopDepth = new Dictionary<string, float>();
+
+        // Rivers (B677): a ribbon of the sea's own water material laid on the river's surface (x, y, z, half width
+        // every few meters from make_world.py), and the same points handed to WorldSea for wading.
+        static void BuildRivers(Lane[] rivers, Transform parent, WorldSea sea)
+        {
+            Material water = null;
+            foreach (var g in AssetDatabase.FindAssets("WorldWater t:Material"))
+            {
+                water = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(g));
+                if (water != null) break;
+            }
+            if (water == null) Debug.LogWarning("[World] river: WorldWater material missing");
+            var pts = new List<Vector4>();
+            int n = 0;
+            foreach (var rv in rivers)
+            {
+                var f = rv.flat;
+                int count = f.Length / 4;
+                if (count < 2) continue;
+                var v = new List<Vector3>();
+                var tri = new List<int>();
+                for (int i = 0; i < count; i++)
+                {
+                    var c = new Vector3(f[i * 4], f[i * 4 + 1] + 0.03f, f[i * 4 + 2]);
+                    float w = f[i * 4 + 3] + 0.6f;
+                    pts.Add(new Vector4(c.x, f[i * 4 + 1], c.z, f[i * 4 + 3]));
+                    int a = Mathf.Max(0, i - 1), b = Mathf.Min(count - 1, i + 1);
+                    var d = new Vector3(f[b * 4] - f[a * 4], 0f, f[b * 4 + 2] - f[a * 4 + 2]).normalized;
+                    var side = new Vector3(-d.z, 0f, d.x);
+                    v.Add(c - side * w);
+                    v.Add(c + side * w);
+                    if (i > 0)
+                    {
+                        int k = 2 * i;
+                        tri.AddRange(new[] { k - 2, k - 1, k, k, k - 1, k + 1 });
+                    }
+                }
+                var mesh = new Mesh { name = "River" + n };
+                if (v.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+                mesh.SetVertices(v);
+                mesh.SetTriangles(tri, 0);
+                mesh.RecalculateNormals();
+                var nrm = new Vector3[v.Count];
+                for (int i = 0; i < nrm.Length; i++) nrm[i] = Vector3.up;      // flat water, whatever the winding
+                mesh.normals = nrm;
+                mesh.RecalculateBounds();
+                Directory.CreateDirectory("Assets/World/Generated");
+                AssetDatabase.CreateAsset(mesh, "Assets/World/Generated/River" + n + ".asset");
+                var go = new GameObject("River " + n);
+                go.transform.SetParent(parent, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = water;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+                n++;
+            }
+            sea.river = pts.ToArray();
+            Debug.Log($"[World] rivers: {n}, {pts.Count} points");
+        }
 
         public static void Build(Transform holder, Terrain ranchTerrain)
         {
@@ -324,6 +384,11 @@ namespace World.EditorTools
                     low.Add(new Vector3(file.sea.x + rad * Mathf.Cos(deg * Mathf.Deg2Rad), file.sea.y, file.sea.z + rad * Mathf.Sin(deg * Mathf.Deg2Rad)));
                 fish.lowSpots = low.ToArray();
             }
+            // The Dark Forest has its own sounds (B676): ravens, a woodpecker and creaking trunks by day, an owl at night.
+            if (file.gloom != null)
+                foreach (var g in file.gloom)
+                    GameSound.AmbientZone.Create("DarkForest", new Vector3(g.x, 0f, g.z), g.r, 90f, 5, holder);
+            if (file.rivers != null && file.rivers.Length > 0) BuildRivers(file.rivers, holder, seaComp);      // under the world root, not Places: Places children stream by distance
             if (file.portals != null)
             {
                 foreach (var pt in file.portals)

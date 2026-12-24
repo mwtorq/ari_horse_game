@@ -56,7 +56,7 @@ namespace World
             }
             buttonStyle.fontSize = Mathf.Max(14, Ranch.RanchHud.FontBase / 28);
             textStyle.fontSize = Mathf.Max(15, Ranch.RanchHud.FontBase / 28);
-            if (near >= 0 && !sleeping && !WorldMap.IsOpen)
+            if (near >= 0 && !sleeping && !WorldPanels.AnyOpen)
             {
                 var inn = inns[near];
                 GUI.color = new Color(1f, 1f, 1f, 0.92f);

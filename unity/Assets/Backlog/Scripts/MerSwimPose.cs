@@ -17,10 +17,10 @@ namespace Backlog
         bool ready;
 
         // Degrees about the horse's right axis: + swings a hanging limb back. Forearms fold hard back, the upper
-        // arms reach forward a little; thighs swing back and the gaskins open, so the hind legs trail.
+        // arms reach forward a little; the hind legs trail only a little and fold at the hock, clear of the fluke (Dec 23).
         static readonly (string part, float deg)[] Bends =
         {
-            ("UpperArm", -28f), ("orearm", 82f), ("Hand", 30f), ("Thing", 34f), ("Calf", -12f), ("HorseLink", -20f),
+            ("UpperArm", -28f), ("orearm", 82f), ("Hand", 30f), ("Thing", 16f), ("Calf", 10f), ("HorseLink", -28f),
         };
 
         void Setup()

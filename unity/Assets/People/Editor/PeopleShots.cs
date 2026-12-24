@@ -285,7 +285,7 @@ namespace People.EditorTools
         static void Sidewalks(string dir, Action<Camera, string> render)
         {
             var walkers = UnityEngine.Object.FindObjectsByType<PersonWander>(FindObjectsInactive.Include, FindObjectsSortMode.None)
-                .Where(w => w.lane > 0.05f).ToArray();
+                .ToArray();   // everyone, so the city, country and camp stills show nobody in the bind pose (B652)
             int i = 0;
             foreach (var w in walkers)
             {
@@ -293,7 +293,7 @@ namespace People.EditorTools
                 if (anim == null) continue;
                 anim.applyRootMotion = false;
                 anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-                Pose(anim, (i % 3 == 2) ? "Idle" : "Walk", (0.17f + 0.29f * i) % 1f, 0f);
+                Pose(anim, (w.lane <= 0.05f || i % 3 == 2) ? "Idle" : "Walk", (0.17f + 0.29f * i) % 1f, 0f);
                 Bake(anim, 0f);
                 i++;
             }
@@ -313,8 +313,35 @@ namespace People.EditorTools
                 Shot("people-sidewalk-town-south.png", new Vector2(462f, 25.6f), new Vector2(490f, 25f));
                 Shot("people-sidewalk-town-north.png", new Vector2(418f, 34.4f), new Vector2(390f, 35f));
                 Shot("people-sidewalk-town-cross.png", new Vector2(442.5f, 2f), new Vector2(445f, -20f));
-                Shot("people-sidewalk-city-north.png", new Vector2(2668f, 2643.5f), new Vector2(2720f, 2646.5f));
-                Shot("people-sidewalk-city-south.png", new Vector2(2730f, 2633f), new Vector2(2690f, 2629.5f));
+                // City stills follow place "city" (it moved +600 m in the world resize).
+                var c = CastPlacer.CityCentre();
+                Shot("people-sidewalk-city-north.png", c + new Vector2(-182f, -106.5f), c + new Vector2(-130f, -103.5f));
+                Shot("people-sidewalk-city-south.png", c + new Vector2(-120f, -117f), c + new Vector2(-160f, -120.5f));
+                // The resized city's block sidewalks and two landmark doors (CastPlacer.CitySpots).
+                Shot("people-sidewalk-city-block.png", c + new Vector2(-34f, 35f), c + new Vector2(20f, 31.5f));
+                // A small-town shop (Hank's, the 9th shop) and a homestead, with their new people (B652).
+                void Front(string file, Vector3 fr)
+                {
+                    var f = new Vector2(Mathf.Sin(fr.z * Mathf.Deg2Rad), Mathf.Cos(fr.z * Mathf.Deg2Rad));
+                    var at = new Vector2(fr.x, fr.y);
+                    Shot(file, at + f * 20f + new Vector2(f.y, -f.x) * 5f, at + f * 7f);
+                }
+                var shops = CastPlacer.Fronts(false); var inns = CastPlacer.Fronts(true);
+                if (shops.Count > 9) Front("people-sidewalk-smalltown.png", shops[9]);
+                if (inns.Count > 0) Front("people-sidewalk-homestead.png", inns[0]);
+                foreach (var key in new[] { "fairground", "logcamp" })
+                {
+                    var pl = CastPlacer.Place(key);
+                    if (pl.HasValue) Shot($"people-sidewalk-{key}.png", pl.Value + new Vector2(-30f, -30f), pl.Value);
+                }
+                int d = 0;
+                foreach (var door in CastPlacer.LandmarkDoors())
+                {
+                    if (d++ >= 2) break;
+                    var f = new Vector2(Mathf.Sin(door.z * Mathf.Deg2Rad), Mathf.Cos(door.z * Mathf.Deg2Rad));
+                    var at = new Vector2(door.x, door.y);
+                    Shot($"people-sidewalk-city-door{d}.png", at + f * 11f + new Vector2(f.y, -f.x) * 3f, at + f * 3f);
+                }
             }
             finally { UnityEngine.Object.DestroyImmediate(cam.gameObject); }
             Keepers(dir, render);

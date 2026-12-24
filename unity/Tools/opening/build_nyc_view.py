@@ -52,8 +52,8 @@ def facade(name, tex, tint, floor_h, cell_w, lit, glass=False, tex_scale=0.5):
         l = node(nt, 'ShaderNodeMath', operation='LESS_THAN'); L(src, l.inputs[0]); l.inputs[1].default_value = hi
         mm = node(nt, 'ShaderNodeMath', operation='MULTIPLY'); L(g.outputs[0], mm.inputs[0]); L(l.outputs[0], mm.inputs[1])
         return mm.outputs[0]
-    wu = band(fu, 0.12, 0.88) if glass else band(fu, 0.22, 0.78)
-    wv = band(fv, 0.10, 0.92) if glass else band(fv, 0.28, 0.82)
+    wu = band(fu, 0.12, 0.88) if glass else band(fu, 0.21, 0.79)
+    wv = band(fv, 0.10, 0.92) if glass else band(fv, 0.28, 0.83)
     win = node(nt, 'ShaderNodeMath', operation='MULTIPLY'); L(wu, win.inputs[0]); L(wv, win.inputs[1])
     # Not the ground floor's shop fronts, and no windows on the roof (normal z).
     nz = node(nt, 'ShaderNodeSeparateXYZ'); L(geo.outputs['Normal'], nz.inputs[0])
@@ -86,7 +86,7 @@ def facade(name, tex, tint, floor_h, cell_w, lit, glass=False, tex_scale=0.5):
         return m2.outputs[0]
     sill = under(band(fv, 0.235, 0.28)) if not glass else None
     lint = under(band(fv, 0.82, 0.86)) if not glass else None
-    wallc = tintn.outputs[0]
+    wallc = weathered(nt, tintn.outputs[0], geo, xyz, oi)
     if sill is not None:
         sm = node(nt, 'ShaderNodeMixRGB', blend_type='MIX'); L(sill, sm.inputs[0]); L(wallc, sm.inputs[1])
         sm.inputs[2].default_value = (0.30, 0.28, 0.25, 1)
@@ -110,9 +110,62 @@ def facade(name, tex, tint, floor_h, cell_w, lit, glass=False, tex_scale=0.5):
     st.inputs['To Min'].default_value = 0.35; st.inputs['To Max'].default_value = 1.15
     L(st.outputs['Result'], em.inputs['Strength'])
     s1 = node(nt, 'ShaderNodeMixShader'); L(win2.outputs[0], s1.inputs[0]); L(wall.outputs[0], s1.inputs[1]); L(pane.outputs[0], s1.inputs[2])
-    s2 = node(nt, 'ShaderNodeMixShader'); L(lit_m.outputs[0], s2.inputs[0]); L(s1.outputs[0], s2.inputs[1]); L(em.outputs[0], s2.inputs[2])
+    lit_out = lit_m.outputs[0]
+    if not glass:
+        # Painted window frames and a meeting rail (double-hung sash) round each pane; the frame colour is
+        # one per building: off-white, dark green or oxblood.
+        ip = node(nt, 'ShaderNodeMath', operation='MULTIPLY'); L(band(fu, 0.26, 0.74), ip.inputs[0]); L(band(fv, 0.32, 0.79), ip.inputs[1])
+        rail = node(nt, 'ShaderNodeMath', operation='SUBTRACT'); L(ip.outputs[0], rail.inputs[0]); L(band(fv, 0.545, 0.575), rail.inputs[1])
+        inner = node(nt, 'ShaderNodeMath', operation='MAXIMUM'); L(rail.outputs[0], inner.inputs[0]); inner.inputs[1].default_value = 0.0
+        frame = node(nt, 'ShaderNodeMath', operation='SUBTRACT'); L(win2.outputs[0], frame.inputs[0]); L(inner.outputs[0], frame.inputs[1])
+        fc = node(nt, 'ShaderNodeValToRGB'); L(oi.outputs['Random'], fc.inputs[0]); fe = fc.color_ramp.elements
+        fc.color_ramp.interpolation = 'CONSTANT'
+        fe[0].color = (0.33, 0.31, 0.28, 1); fe[1].position = 0.55; fe[1].color = (0.05, 0.08, 0.06, 1)
+        fe.new(0.8).color = (0.20, 0.06, 0.05, 1)
+        fb = node(nt, 'ShaderNodeBsdfPrincipled'); L(fc.outputs[0], fb.inputs['Base Color']); fb.inputs['Roughness'].default_value = 0.6
+        sf = node(nt, 'ShaderNodeMixShader'); L(frame.outputs[0], sf.inputs[0]); L(s1.outputs[0], sf.inputs[1]); L(fb.outputs[0], sf.inputs[2])
+        s1 = sf
+        lm2 = node(nt, 'ShaderNodeMath', operation='MULTIPLY'); L(lit_m.outputs[0], lm2.inputs[0]); L(inner.outputs[0], lm2.inputs[1])
+        lit_out = lm2.outputs[0]
+    s2 = node(nt, 'ShaderNodeMixShader'); L(lit_out, s2.inputs[0]); L(s1.outputs[0], s2.inputs[1]); L(em.outputs[0], s2.inputs[2])
     hazed(nt, s2.outputs[0], outn)
     return m
+
+def weathered(nt, col, geo, xyz, oi):
+    """Makes a wall less flat: each building a little lighter or darker, broad grime patches, rain streaks
+    running down, darker toward the street (less sky reaches it) and in corners (ambient occlusion)."""
+    L = nt.links.new
+    def mul(a, b):
+        m = node(nt, 'ShaderNodeMixRGB', blend_type='MULTIPLY'); m.inputs[0].default_value = 1.0
+        L(a, m.inputs[1]); L(b, m.inputs[2]) if not isinstance(b, tuple) else None
+        if isinstance(b, tuple): m.inputs[2].default_value = b
+        return m.outputs[0]
+    def ramp(src, lo, hi, a=0.0, b=1.0):
+        r = node(nt, 'ShaderNodeMapRange'); L(src, r.inputs['Value'])
+        r.inputs['From Min'].default_value = a; r.inputs['From Max'].default_value = b
+        r.inputs['To Min'].default_value = lo; r.inputs['To Max'].default_value = hi
+        return r.outputs['Result']
+    def tone(v):
+        c = node(nt, 'ShaderNodeCombineColor'); L(v, c.inputs[0]); L(v, c.inputs[1]); L(v, c.inputs[2])
+        return c.outputs[0]
+    # Per building: 0.78 to 1.15.
+    col = mul(col, tone(ramp(oi.outputs['Random'], 0.7, 1.2)))
+    # Grime patches, a few metres across.
+    n1 = node(nt, 'ShaderNodeTexNoise'); L(geo.outputs['Position'], n1.inputs['Vector'])
+    n1.inputs['Scale'].default_value = 0.08; n1.inputs['Detail'].default_value = 4.0
+    col = mul(col, tone(ramp(n1.outputs['Fac'], 0.55, 1.18, 0.32, 0.68)))
+    # Rain streaks: noise stretched up the wall.
+    mp = node(nt, 'ShaderNodeMapping'); L(geo.outputs['Position'], mp.inputs['Vector'])
+    mp.inputs['Scale'].default_value = (0.35, 0.35, 0.02)
+    n2 = node(nt, 'ShaderNodeTexNoise'); L(mp.outputs[0], n2.inputs['Vector'])
+    n2.inputs['Scale'].default_value = 1.0; n2.inputs['Detail'].default_value = 2.0
+    col = mul(col, tone(ramp(n2.outputs['Fac'], 0.62, 1.08, 0.36, 0.64)))
+    # Darker toward the street: 0.55 at the ground, full from about 30 m up.
+    col = mul(col, tone(ramp(xyz.outputs[2], 0.55, 1.0, 0.0, 30.0)))
+    # Corners and under cornices.
+    ao = node(nt, 'ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value = 4.0; ao.samples = 8
+    L(col, ao.inputs['Color'])
+    return mul(ao.outputs['Color'], tone(ramp(ao.outputs['AO'], 0.55, 1.0)))
 
 def hazed(nt, shader_out, outn):
     """Fades a surface toward the dusk haze with distance (cheap aerial perspective)."""
@@ -133,6 +186,11 @@ def plain(name, col, rough=0.8, metal=0.0):
     b = node(nt, 'ShaderNodeBsdfPrincipled')
     b.inputs['Base Color'].default_value = (*col, 1); b.inputs['Roughness'].default_value = rough
     b.inputs['Metallic'].default_value = metal
+    ao = node(nt, 'ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value = 3.0; ao.samples = 8
+    ao.inputs['Color'].default_value = (*col, 1)
+    mm = node(nt, 'ShaderNodeMixRGB', blend_type='MULTIPLY'); mm.inputs[0].default_value = 1.0
+    nt.links.new(ao.outputs['Color'], mm.inputs[1]); nt.links.new(ao.outputs['AO'], mm.inputs[2])
+    nt.links.new(mm.outputs[0], b.inputs['Base Color'])
     hazed(nt, b.outputs[0], outn)
     return m
 
@@ -143,6 +201,9 @@ M_STONE = facade('limestone', 'beige_wall_001', (0.72, 0.66, 0.58), 3.6, 2.6, 0.
 M_CONC = facade('concrete', 'concrete_wall_006', (0.62, 0.60, 0.58), 3.5, 2.4, 0.10, tex_scale=0.1)
 M_GLASS = facade('glass', 'concrete_wall_006', (0.20, 0.25, 0.32), 3.8, 1.6, 0.09, glass=True, tex_scale=0.1)
 M_ROOF = plain('roof', (0.07, 0.065, 0.06), 0.9)
+ROOFS = [M_ROOF, plain('gravel', (0.15, 0.14, 0.13), 0.95), plain('silver', (0.30, 0.30, 0.31), 0.5, 0.3),
+         plain('tarpatch', (0.045, 0.045, 0.05), 0.8)]
+FACADES = [M_BROWN, M_RED, M_LOFT, M_STONE, M_CONC]
 M_TRIM = plain('trim', (0.17, 0.15, 0.13), 0.8)
 M_IRON = plain('iron', (0.025, 0.025, 0.025), 0.5, 0.7)
 M_WOOD = [plain(f'stave{i}', (0.13 + 0.03 * i, 0.10 + 0.02 * i, 0.08 + 0.015 * i), 0.9) for i in range(3)]
@@ -167,23 +228,62 @@ def cube(loc, scale, m, rot=(0, 0, 0)):
 def box(x0, y0, z0, x1, y1, z1, m):
     return cube(((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), (x1 - x0, y1 - y0, z1 - z0), m)
 
-def roof_cap(x0, y0, x1, y1, z):
-    box(x0 + 0.05, y0 + 0.05, z, x1 - 0.05, y1 - 0.05, z + 0.05, M_ROOF)
+def roof_cap(x0, y0, x1, y1, z, m=None):
+    box(x0 + 0.05, y0 + 0.05, z, x1 - 0.05, y1 - 0.05, z + 0.05, m or M_ROOF)
 
-def building(x0, y0, x1, y1, h, m, cornice=True):
-    box(x0, y0, 0, x1, y1, h, m)
-    roof_cap(x0, y0, x1, y1, h)
-    # Roof clutter: a stair bulkhead and a few air-handling boxes.
+M_CHIMNEY = plain('chimney', (0.24, 0.12, 0.09), 0.9)   # plain brick, no windows
+
+def block(x0, y0, x1, y1, h, m, cornice=True):
+    """One part of a building: walls, a roof of its own (tar, gravel, silver coat), a parapet of its own height,
+    and roof clutter: a stair bulkhead, air-handling boxes, chimneys, an antenna, sometimes a penthouse."""
     w, d = x1 - x0, y1 - y0
+    box(x0, y0, 0, x1, y1, h, m)
+    roof_cap(x0, y0, x1, y1, h, rnd.choice(ROOFS))
     bx, by = x0 + w * rnd.uniform(0.2, 0.7), y0 + d * rnd.uniform(0.3, 0.7)
     box(bx, by, h, bx + min(4.0, w * 0.3), by + min(3.5, d * 0.3), h + 3.0, m)
     roof_cap(bx, by, bx + min(4.0, w * 0.3), by + min(3.5, d * 0.3), h + 3.0)
     for _ in range(rnd.randint(0, 3)):
         ax, ay = x0 + w * rnd.uniform(0.1, 0.85), y0 + d * rnd.uniform(0.1, 0.85)
         box(ax, ay, h, ax + rnd.uniform(1.0, 2.5), ay + rnd.uniform(1.0, 2.0), h + rnd.uniform(0.8, 1.6), M_TRIM)
+    for _ in range(rnd.randint(0, 3)):
+        cx = x0 + w * rnd.choice([0.06, 0.94]) + rnd.uniform(-0.3, 0.3); cy = y0 + d * rnd.uniform(0.2, 0.9)
+        box(cx - 0.4, cy - 0.3, h, cx + 0.4, cy + 0.3, h + rnd.uniform(1.2, 2.4), M_CHIMNEY)
+    if rnd.random() < 0.3:
+        ax, ay = x0 + w * rnd.uniform(0.2, 0.8), y0 + d * rnd.uniform(0.2, 0.8)
+        box(ax - 0.04, ay - 0.04, h, ax + 0.04, ay + 0.04, h + rnd.uniform(3, 7), M_IRON)
+    if rnd.random() < 0.22 and w > 12 and d > 12:
+        px0, py0 = x0 + w * 0.25, y0 + d * 0.35
+        box(px0, py0, h, x1 - w * 0.2, y1 - d * 0.15, h + 3.4, m)
+        roof_cap(px0, py0, x1 - w * 0.2, y1 - d * 0.15, h + 3.4)
     if cornice:
-        box(x0 - 0.35, y0 - 0.35, h - 0.6, x1 + 0.35, y1 + 0.35, h, M_TRIM)
-        box(x0, y0, h, x1, y0 + 0.25, h + 0.9, M_TRIM)        # parapet along the front
+        k = rnd.uniform(0.2, 0.6)
+        box(x0 - k, y0 - k, h - rnd.uniform(0.4, 0.9), x1 + k, y1 + k, h, M_TRIM)
+        ph = rnd.uniform(0.5, 1.4)
+        box(x0, y0, h, x1, y0 + 0.25, h + ph, M_TRIM)          # parapet: front, sides
+        if rnd.random() < 0.6:
+            box(x0, y0, h, x0 + 0.25, y1, h + ph * 0.8, M_TRIM)
+            box(x1 - 0.25, y0, h, x1, y1, h + ph * 0.8, M_TRIM)
+
+def building(x0, y0, x1, y1, h, m, cornice=True):
+    """A city building in one of a few shapes, so blocks aren't all plain boxes: stepped (two parts of
+    different heights side by side), set back above the street wall, L-shaped round a light court, or plain."""
+    w, d = x1 - x0, y1 - y0
+    r = rnd.random()
+    if r < 0.3 and w > 10:
+        t = x0 + w * rnd.uniform(0.35, 0.65)
+        block(x0, y0, t, y1, h, m, cornice)
+        block(t, y0 + rnd.uniform(0, 2), x1, y1, max(7.0, h * rnd.uniform(0.6, 1.35)), m if rnd.random() < 0.5 else rnd.choice(FACADES), cornice)
+    elif r < 0.5 and d > 12 and h > 25:
+        base = h * rnd.uniform(0.6, 0.8)
+        block(x0, y0, x1, y1, base, m, cornice)
+        block(x0 + 1.5, y0 + rnd.uniform(3, 6), x1 - 1.5, y1, h, m, cornice)
+    elif r < 0.65 and w > 14 and d > 14:
+        cw = w * rnd.uniform(0.3, 0.45)
+        block(x0, y0, x1, y0 + d * 0.45, h, m, cornice)                    # street wing
+        block(x0, y0 + d * 0.45 - 0.1, x0 + cw, y1, h, m, cornice)         # side wing, a light court behind
+        block(x1 - cw * 0.8, y0 + d * 0.45 - 0.1, x1, y1, h * rnd.uniform(0.7, 1.0), m, cornice)
+    else:
+        block(x0, y0, x1, y1, h, m, cornice)
 
 def water_tower(x, y, z, scale=1.0):
     R, TH, LEG = 1.9 * scale, 3.4 * scale, 2.6 * scale

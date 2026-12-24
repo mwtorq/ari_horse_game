@@ -6,7 +6,7 @@ namespace Ranch
     /// The rider figure in the saddle. The seat point follows the horse's moving back (not a rigid point),
     /// the legs open to wrap the horse's barrel, and the upper body leans and gives with the gait.
     /// </summary>
-    public class RanchRider : MonoBehaviour
+    public partial class RanchRider : MonoBehaviour
     {
         public Transform anchor;
         [Tooltip("Share of the back's movement the seat follows.")]
@@ -217,6 +217,7 @@ namespace Ranch
             Reach(armR, foreR, handR, mid + h.right * HandsApart, h.right);
             Grip(foreL, handL, middleL, thumbL, fingersL, h.right);
             Grip(foreR, handR, middleR, thumbR, fingersR, -h.right);
+            Reins();
         }
 
         /// <summary>The hand closed on the rein as a rider holds it: thumb on top, fingers closed round the rein,
@@ -321,32 +322,9 @@ namespace Ranch
             var smr = saddle as SkinnedMeshRenderer;
             if (smr == null) return;
             if (bakeMesh == null) bakeMesh = new Mesh();
-            Transform h = horse.transform, rt = smr.transform;
-            // How a baked mesh maps to the world differs with the model's import scale (the western saddle's
-            // model sits under a 100x node): of the three readings, keep the one that lands on the drawn saddle.
-            Bounds drawn = smr.bounds;
-            Vector3[] world = SkinnedPoints(smr);
-            float bestErr = world != null ? 0f : float.MaxValue;
-            // Skinned by hand from the bones is exact (what the GPU draws). The bake is the fallback for a mesh the
-            // game can't read, and it is a few centimeters off on a scaled horse (the Akhal-Teke body).
-            for (int way = world != null ? 3 : 0; way < 3; way++)
-            {
-                smr.BakeMesh(bakeMesh, way == 0);
-                var vs = bakeMesh.vertices;
-                if (vs.Length == 0) continue;
-                var w = new Vector3[vs.Length];
-                Bounds b = new Bounds();
-                for (int i = 0; i < vs.Length; i++)
-                {
-                    w[i] = way == 2 ? rt.localToWorldMatrix.MultiplyPoint3x4(vs[i]) : rt.position + rt.rotation * vs[i];
-                    if (i == 0) b = new Bounds(w[i], Vector3.zero); else b.Encapsulate(w[i]);
-                }
-                // Only the middle is compared: the drawn bounds of a skinned mesh are loose, so their size isn't.
-                float err = (b.center - drawn.center).magnitude;
-                if (!Application.isPlaying) Debug.Log($"[Ranch] saddle bake way {way} on {horse.name}: middle off {err:0.00} m, size {b.size} vs {drawn.size}");
-                if (err < bestErr) { bestErr = err; world = w; }
-            }
-            if (world == null || bestErr > 1.5f) return;
+            Transform h = horse.transform;
+            Vector3[] world = DrawnPoints(smr, horse.name);
+            if (world == null) return;
             stirSpace = back != null ? back : h;
             Vector3 right = h.right, up = h.up, o = h.position;
             float[] maxSide = new float[2];
@@ -380,6 +358,38 @@ namespace Ranch
                 if (k == 1) stirR = tread; else stirL = tread;
             }
             hasStir = true;
+        }
+
+        /// <summary>A skinned mesh's points where they are drawn now. Skinned by hand from the bones is exact (what
+        /// the GPU draws); the bake is the fallback for a mesh the game can't read (the build's meshes aren't), and
+        /// it is a few centimeters off on a scaled horse (the Akhal-Teke body). How a baked mesh maps to the world
+        /// differs with the model's import scale (the western saddle's model sits under a 100x node): of the three
+        /// readings, the one that lands on the drawn mesh is kept. Null if none does.</summary>
+        static Vector3[] DrawnPoints(SkinnedMeshRenderer smr, string who)
+        {
+            Transform rt = smr.transform;
+            Bounds drawn = smr.bounds;
+            Vector3[] world = SkinnedPoints(smr);
+            float bestErr = world != null ? 0f : float.MaxValue;
+            if (bakeMesh == null) bakeMesh = new Mesh();
+            for (int way = world != null ? 3 : 0; way < 3; way++)
+            {
+                smr.BakeMesh(bakeMesh, way == 0);
+                var vs = bakeMesh.vertices;
+                if (vs.Length == 0) continue;
+                var w = new Vector3[vs.Length];
+                Bounds b = new Bounds();
+                for (int i = 0; i < vs.Length; i++)
+                {
+                    w[i] = way == 2 ? rt.localToWorldMatrix.MultiplyPoint3x4(vs[i]) : rt.position + rt.rotation * vs[i];
+                    if (i == 0) b = new Bounds(w[i], Vector3.zero); else b.Encapsulate(w[i]);
+                }
+                // Only the middle is compared: the drawn bounds of a skinned mesh are loose, so their size isn't.
+                float err = (b.center - drawn.center).magnitude;
+                if (!Application.isPlaying) Debug.Log($"[Ranch] {smr.name} bake way {way} on {who}: middle off {err:0.00} m, size {b.size} vs {drawn.size}");
+                if (err < bestErr) { bestErr = err; world = w; }
+            }
+            return world != null && bestErr <= 1.5f ? world : null;
         }
 
         /// <summary>The saddle's points where they are drawn now: each point moved by its bones, as the GPU skins it.</summary>

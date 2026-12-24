@@ -511,7 +511,7 @@ namespace Ranch
         }
 
         /// <summary>True while the horse turns round on the spot (it steps round at a slow walk).</summary>
-        bool Pivoting => (Ridden || route != null) && Speed < 0.3f && !Backing && !Jumping && !Swimming && !grazing && (Mathf.Abs(steer) > 0.15f || (Ridden && Mathf.Abs(spin) > 1f));
+        public bool Pivoting => (Ridden || route != null) && Speed < 0.3f && !Backing && !Jumping && !Swimming && !grazing && (Mathf.Abs(steer) > 0.15f || (Ridden && Mathf.Abs(spin) > 1f));
 
         /// <summary>True while the ridden horse is stepping backward.</summary>
         public bool Backing { get; private set; }

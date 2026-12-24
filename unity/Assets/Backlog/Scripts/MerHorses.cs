@@ -243,7 +243,7 @@ namespace Backlog
             // Horn: a pearly spiral, rising from the forehead and leaning forward.
             Vector3 axis = (up * Mathf.Cos(35f * Mathf.Deg2Rad) + fwd * Mathf.Sin(35f * Mathf.Deg2Rad)).normalized;
             Vector3 hornAt = headP + fwd * (0.07f * k) + up * (0.075f * k) - axis * (0.025f * k);
-            var horn = Part("MerHorn", HornMesh(0.44f * k, 0.042f * k), Mat(baseMat, null, new Color(1f, 0.97f, 0.88f), 0.8f, 0.35f));
+            var horn = Part("MerHorn", HornMesh(0.44f * k, 0.042f * k), Mat(baseMat, null, new Color(1f, 0.97f, 0.88f), 0.8f, 0.75f));
             Fix(horn, bones[head], headW, Matrix4x4.TRS(hornAt, Quaternion.FromToRotation(Vector3.up, axis), Vector3.one));
             // Fluke: from the end of the dock, back along the tail and flaring into two lobes.
             // Carried out behind and a little down, like a fish's tail. (The Paint rig's tail bones hang straight
@@ -252,7 +252,7 @@ namespace Backlog
             if (hair >= 0 && !Application.isPlaying) Debug.Log("[Backlog] mer fluke carried back, tail bones hang " + Vector3.Angle(((Vector3)BindWorld(hair).GetColumn(3) - dockP), -up).ToString("0") + " deg from down");
             // Laid flat like a whale's (Dec 23): the blades spread to the horse's left and right, so the fluke reads
             // wide from behind and above; the tips curl up.
-            var fluke = Part("MerFluke", FlukeMesh(0.78f * k, 0.98f * k), Mat(baseMat, FinTexture(), fin, 0.55f, 0.22f));
+            var fluke = Part("MerFluke", FlukeMesh(0.78f * k, 0.98f * k), Mat(baseMat, FinTexture(), fin, 0.55f, 0.5f));
             Fix(fluke, bones[dock], dockW, Matrix4x4.TRS(dockP, Quaternion.LookRotation(along, Vector3.Cross(along, h.transform.right).normalized), Vector3.one));
             if (Application.isPlaying) fluke.gameObject.AddComponent<MerFlukeSway>().body = h.transform;   // beats as it moves
             if (Application.isPlaying && h.GetComponent<MerManeDrift>() == null) h.gameObject.AddComponent<MerManeDrift>();   // mane drifts in the current

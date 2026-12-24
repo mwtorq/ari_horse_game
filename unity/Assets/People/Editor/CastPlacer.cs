@@ -20,7 +20,7 @@ namespace People.EditorTools
 
         const string WorldFile = "Assets/World/Data/world.json";
 
-        [Serializable] public class Spot { public string prefab, place; public float dx, dz, yaw, wander, dy, lane; public string name, role; [NonSerialized] public float x, z; }
+        [Serializable] public class Spot { public string prefab, place; public float dx, dz, yaw, wander, dy, lane; public string name, role; [NonSerialized] public float x, z; [NonSerialized] public string kind; }
         [Serializable] class SpotFile { public Spot[] spots; }
 
         /// <summary>All spots, including the ranch ones (x/z unused for those), for callers that place people themselves.</summary>
@@ -57,7 +57,12 @@ namespace People.EditorTools
             group.SetParent(parent, false);
             int placed = 0, total = 0, recoloured = 0;
             var seen = new Dictionary<string, int>();
-            var all = Spots();
+            var listed = Spots();
+            var extra = CitySpots(listed);
+            extra.AddRange(CountrySpots(listed));
+            extra.AddRange(PropSpots());
+            var all = new Spot[listed.Length + extra.Count];
+            listed.CopyTo(all, 0); extra.CopyTo(all, listed.Length);
             int spread = Spread(all);
             foreach (var s in all)
             {
@@ -74,7 +79,7 @@ namespace People.EditorTools
                 cap.height = 1.76f;
                 cap.radius = 0.26f;
                 var w = go.GetComponent<PersonWander>();
-                if (w != null) { w.radius = s.wander; w.lane = s.lane; }
+                if (w != null) { w.radius = s.wander; w.lane = s.lane; if (s.kind != null) w.hours = HoursFor(s.kind, pos); }
                 // Clothing variety (B643): the same background body turns up 4 to 10 times, so every second and third
                 // copy wears one of its other outfit colourings (Tools/people/make_outfit_variants.py).
                 if (s.prefab.StartsWith("Background_"))
@@ -110,22 +115,226 @@ namespace People.EditorTools
             return placed;
         }
 
+        [Serializable] class Landmark { public string name, model; public float x, z, doorX, doorZ, face; }
+        [Serializable] class LandmarkFile { public Landmark[] landmarks; }
+        [Serializable] class Front { public string name; public float x, z, face; }
+        [Serializable] class FrontFile { public Front[] shops, inns; }
+
+        /// <summary>Small towns, villages and homesteads (B652): one or two people outside each small-town shop's
+        /// front (shells are 9 x 10 m, so the front is ~5 m out; they stand 7 to 9 m out, to one side of the door), and
+        /// one or two at each homestead (props.json "inns"), 8 to 11 m in front of the house. The main town and the
+        /// city have their own cast. Background bodies, re-handed by Spread; fixed seed.</summary>
+        /// <summary>Daily hours for the generated crowd (B652, time of day), from a hash of the spot so they stay put
+        /// between builds. City workers 8-9 AM to 5-6:30 PM. City walkers come in three kinds: commuters (7-9 AM to
+        /// 5-7 PM), daytime shoppers (10 AM-noon to 3-6 PM) and an evening crowd (5-7 PM to 9-11:30 PM), so the
+        /// city is busiest at the rush hours and still has a few people out late. Fair folk 9-10 AM to 6-8 PM;
+        /// loggers 6:30-7 AM to 4-5 PM.</summary>
+        static Vector2 HoursFor(string kind, Vector3 at)
+        {
+            var r = new System.Random(Mathf.RoundToInt(at.x * 13f) ^ Mathf.RoundToInt(at.z * 7f) ^ kind.GetHashCode());
+            float a = (float)r.NextDouble(), b = (float)r.NextDouble(), g = (float)r.NextDouble();
+            switch (kind)
+            {
+                case "cityworker": return new Vector2(8f + a, 17f + b * 1.5f);
+                case "citywalker":
+                    if (g < 0.4f) return new Vector2(7f + a * 2f, 17f + b * 2f);
+                    if (g < 0.75f) return new Vector2(10f + a * 2f, 15f + b * 3f);
+                    return new Vector2(17f + a * 2f, 21f + b * 2.5f);
+                case "fair": return new Vector2(9f + a, 18f + b * 2f);
+                case "logger": return new Vector2(6.5f + a * 0.5f, 16f + b);
+            }
+            return new Vector2(-1f, -1f);
+        }
+
+        [Serializable] class Prop { public string m; public float x, z, r; }
+        [Serializable] class PropList { public Prop[] props; }
+
+        /// <summary>People at the fairground and the logging camp (B652, the world thread's PR 434), found by the props
+        /// there: two or three visitors around each fair tent and below the grandstand, a logger at each log pile, two
+        /// at the sawmill and two by the campfire. Each stands on a ring just outside the prop, at a random angle.</summary>
+        static List<Spot> PropSpots()
+        {
+            var list = new List<Spot>();
+            if (!File.Exists(PropsFile)) return list;
+            var props = JsonUtility.FromJson<PropList>(File.ReadAllText(PropsFile)).props;
+            if (props == null) return list;
+            var rnd = new System.Random(434);
+            foreach (var p in props)
+            {
+                int n; float ring; string kind;
+                switch (p.m)
+                {
+                    case "FairTent": n = 2 + (rnd.NextDouble() < 0.5 ? 1 : 0); ring = 5.5f; kind = "fair"; break;
+                    case "Grandstand": n = 3; ring = 9f; kind = "fair"; break;
+                    case "LogPile": n = 1; ring = 3.5f; kind = "logger"; break;
+                    case "Sawmill": n = 2; ring = 8f; kind = "logger"; break;
+                    case "Campfire": n = 2; ring = 2.2f; kind = "logger"; break;
+                    default: continue;
+                }
+                for (int k = 0; k < n; k++)
+                {
+                    float ang = (float)(rnd.NextDouble() * 360.0);
+                    var dir = Quaternion.Euler(0f, ang, 0f) * Vector3.forward;
+                    var q = new Vector3(p.x, 0f, p.z) + dir * (ring + (float)rnd.NextDouble() * 1.5f);
+                    list.Add(new Spot { prefab = list.Count % 2 == 0 ? "Background_Female_Adult_07" : "Background_Male_Adult_08", place = kind,
+                        x = q.x, z = q.z, yaw = ang + 180f + (float)(rnd.NextDouble() * 60 - 30), wander = p.m == "Campfire" ? 0f : 3f,
+                        role = "background", kind = kind });
+                }
+            }
+            Debug.Log($"[People] fair and camp cast: {list.Count} spots");
+            return list;
+        }
+
+        /// <summary>Shop and homestead fronts in props.json as (x, z, face), for stills.</summary>
+        internal static List<Vector3> Fronts(bool inns)
+        {
+            var list = new List<Vector3>();
+            if (!File.Exists(PropsFile)) return list;
+            var f = JsonUtility.FromJson<FrontFile>(File.ReadAllText(PropsFile));
+            var a = inns ? f.inns : f.shops;
+            if (a != null) foreach (var s in a) list.Add(new Vector3(s.x, s.z, s.face));
+            return list;
+        }
+
+        static List<Spot> CountrySpots(Spot[] listed)
+        {
+            var list = new List<Spot>();
+            if (!File.Exists(PropsFile)) return list;
+            var f = JsonUtility.FromJson<FrontFile>(File.ReadAllText(PropsFile));
+            Vector2 town = Vector2.zero, city = Vector2.zero; bool hasTown = false, hasCity = false;
+            foreach (var s in listed)
+            {
+                if (!hasTown && s.place == "town") { town = new Vector2(s.x - s.dx, s.z - s.dz); hasTown = true; }
+                if (!hasCity && s.place == "city") { city = new Vector2(s.x - s.dx, s.z - s.dz); hasCity = true; }
+            }
+            bool InCity(Vector2 p) { var d = p - city; return hasCity && d.x > -1000f && d.x < 1040f && d.y > -950f && d.y < 1140f && d.x + d.y > -950f; }
+            var rnd = new System.Random(652);
+            void Add(Front fr, float near, float far, bool inn)
+            {
+                var p = new Vector2(fr.x, fr.z);
+                if ((hasTown && (p - town).magnitude < 110f) || InCity(p)) return;
+                var fwd = new Vector2(Mathf.Sin(fr.face * Mathf.Deg2Rad), Mathf.Cos(fr.face * Mathf.Deg2Rad));
+                var side = new Vector2(fwd.y, -fwd.x);
+                int n = 1 + (rnd.NextDouble() < 0.5 ? 1 : 0);
+                for (int k = 0; k < n; k++)
+                {
+                    var q = p + fwd * (near + (float)rnd.NextDouble() * (far - near)) + side * ((k == 0 ? -1f : 1f) * (1.8f + (float)rnd.NextDouble() * 1.5f));
+                    list.Add(new Spot { prefab = list.Count % 2 == 0 ? "Background_Female_Adult_04" : "Background_Male_Adult_05", place = inn ? "homestead" : "smalltown",
+                        x = q.x, z = q.y, yaw = fr.face + 180f + (float)(rnd.NextDouble() * 80 - 40), wander = inn ? 5f : 3f, role = "background" });
+                }
+            }
+            if (f.shops != null) foreach (var s in f.shops) Add(s, 7f, 9f, false);
+            if (f.inns != null) foreach (var s in f.inns) Add(s, 8f, 11f, true);
+            Debug.Log($"[People] country cast: {list.Count} spots outside small-town shops and homesteads");
+            return list;
+        }
+        const string PropsFile = "Assets/World/Data/props.json";
+
+        /// <summary>The resized city (B652): a worker or two outside every landmark's door, and pedestrians on the
+        /// block sidewalks. Only once props.json lists "landmarks" (the world thread's 6x city), so the old small city
+        /// never gets them. City layout from the world thread: a 74 m block grid centred on place "city", the
+        /// sidewalk ~30 m from each block centre, streets halfway between blocks; the city is the box x -950..+990,
+        /// z -900..+1090 around "city" with the corner dx + dz &lt; -900 cut off; nobody within 6 m of the Central
+        /// Park fountain or on the City Arena blocks (-5..-4, 5..6). Spots are made from a fixed seed: the same
+        /// every build.</summary>
+        /// <summary>Place "city" (x, z) from the spots file, or zero when no spot is in the city.</summary>
+        internal static Vector2 CityCentre()
+        {
+            foreach (var s in Spots()) if (s.place == "city") return new Vector2(s.x - s.dx, s.z - s.dz);
+            return Vector2.zero;
+        }
+
+        /// <summary>A place's (x, z) from world.json, or null.</summary>
+        internal static Vector2? Place(string key)
+        {
+            if (!File.Exists(WorldFile)) return null;
+            var m = System.Text.RegularExpressions.Regex.Match(File.ReadAllText(WorldFile),
+                "\"" + System.Text.RegularExpressions.Regex.Escape(key) + "\"\\s*:\\s*\\[\\s*(-?[0-9.eE+-]+)\\s*,\\s*(-?[0-9.eE+-]+)");
+            if (!m.Success) return null;
+            var ci = System.Globalization.CultureInfo.InvariantCulture;
+            return new Vector2(float.Parse(m.Groups[1].Value, ci), float.Parse(m.Groups[2].Value, ci));
+        }
+
+        /// <summary>Every landmark door in props.json as (doorX, doorZ, face); empty before the world resize.</summary>
+        internal static List<Vector3> LandmarkDoors()
+        {
+            var list = new List<Vector3>();
+            if (!File.Exists(PropsFile)) return list;
+            var lm = JsonUtility.FromJson<LandmarkFile>(File.ReadAllText(PropsFile)).landmarks;
+            if (lm != null) foreach (var l in lm) list.Add(new Vector3(l.doorX, l.doorZ, l.face));
+            return list;
+        }
+
+        static List<Spot> CitySpots(Spot[] listed)
+        {
+            var list = new List<Spot>();
+            if (!File.Exists(PropsFile)) return list;
+            var lm = JsonUtility.FromJson<LandmarkFile>(File.ReadAllText(PropsFile)).landmarks;
+            if (lm == null || lm.Length == 0) return list;
+            Vector2 city = Vector2.zero; bool found = false;
+            foreach (var s in listed) if (s.place == "city") { city = new Vector2(s.x - s.dx, s.z - s.dz); found = true; break; }
+            if (!found) return list;
+            var rnd = new System.Random(646);
+            string Body(int i) => (i % 2 == 0) ? "Background_Female_Adult_01" : "Background_Male_Adult_02";   // re-handed by Spread
+            Vector2 fountain = new Vector2(float.NaN, float.NaN);
+            foreach (var l in lm)
+            {
+                if (l.name != null && l.name.Contains("Fountain")) fountain = new Vector2(l.x, l.z);
+                // Door workers: 2.5 to 4 m out from the door, facing the street, a small patch to stroll in.
+                int n = 1 + (rnd.NextDouble() < 0.4 ? 1 : 0);
+                var fwd = Quaternion.Euler(0f, l.face, 0f) * Vector3.forward;
+                var side = Vector3.Cross(Vector3.up, fwd);
+                for (int k = 0; k < n; k++)
+                {
+                    float out_ = 2.5f + (float)rnd.NextDouble() * 1.5f, across = (k == 0 ? -1f : 1f) * (1.2f + (float)rnd.NextDouble() * 1.5f);
+                    var p = new Vector3(l.doorX, 0f, l.doorZ) + fwd * out_ + side * across;
+                    list.Add(new Spot { prefab = Body(list.Count), place = "city", x = p.x, z = p.z, dx = p.x - city.x, dz = p.z - city.y,
+                        yaw = l.face + (float)(rnd.NextDouble() * 50 - 25), wander = 3f, role = "background", kind = "cityworker" });
+                }
+            }
+            // Sidewalk walkers: about one in twenty block sides (some 120 people), each walking a 15-22 m stretch along its sidewalk.
+            for (int bx = -13; bx <= 13; bx++)
+            for (int bz = -12; bz <= 14; bz++)
+            {
+                float cx = bx * 74f, cz = bz * 74f;
+                if (cx < -950f || cx > 990f || cz < -900f || cz > 1090f || cx + cz < -900f) continue;
+                if ((bx == -5 || bx == -4) && (bz == 5 || bz == 6)) continue;   // City Arena track
+                for (int sd = 0; sd < 4; sd++)
+                {
+                    if (rnd.NextDouble() > 0.05) continue;
+                    var n = sd == 0 ? Vector2.up : sd == 1 ? Vector2.down : sd == 2 ? Vector2.right : Vector2.left;
+                    var along = new Vector2(n.y, -n.x);
+                    float t = (float)(rnd.NextDouble() * 24 - 12);
+                    var p = city + new Vector2(cx, cz) + n * 31.5f + along * t;
+                    if (!float.IsNaN(fountain.x) && (p - fountain).magnitude < 8f) continue;
+                    float yaw = Mathf.Atan2(along.x, along.y) * Mathf.Rad2Deg + (rnd.NextDouble() < 0.5 ? 180f : 0f);
+                    list.Add(new Spot { prefab = Body(list.Count), place = "city", x = p.x, z = p.y, dx = p.x - city.x, dz = p.y - city.y,
+                        yaw = yaw, wander = 0f, lane = 7.5f + (float)rnd.NextDouble() * 3.5f, role = "background", kind = "citywalker" });
+                }
+            }
+            Debug.Log($"[People] city cast: {list.Count} spots from {lm.Length} landmarks and the block sidewalks");
+            return list;
+        }
+
         /// <summary>Background bodies are handed out again, within the same kind (women, men, children), so that
         /// copies of one body stand as far apart as the spots allow: each spot in turn takes the body whose nearest
         /// copy so far is farthest away (fewest uses on a tie). Named stand-ins keep their spot's name and role.
         /// Bodies tied to a job (Wood_Male_01) keep their spots. Returns how many spots changed body.</summary>
         static int Spread(Spot[] spots)
         {
-            string Kind(string p) => p.Contains("_Child_") ? "child"
-                : p.Contains("Female_Adult") ? "woman" : p.Contains("Male_Adult") ? "man" : null;
+            string Kind(string p) => p.Contains("Wood_Male") ? null : p.Contains("_Child_") ? "child"
+                : p.Contains("Female") ? "woman" : p.Contains("Male") ? "man" : null;
+            // Every background body that was built, not only those the spots name (B652: 35 more bodies).
             var bodies = new Dictionary<string, List<string>>();
-            foreach (var s in spots)
+            foreach (var f in Directory.GetFiles(PeopleBuilder.PrefabDir, "Background_*.prefab"))
             {
-                var k = s.place == "ranch" || s.prefab == null || !s.prefab.StartsWith("Background_") ? null : Kind(s.prefab);
+                var p = Path.GetFileNameWithoutExtension(f);
+                var k = Kind(p);
                 if (k == null) continue;
                 if (!bodies.TryGetValue(k, out var l)) bodies[k] = l = new List<string>();
-                if (!l.Contains(s.prefab)) l.Add(s.prefab);
+                l.Add(p);
             }
+            foreach (var l in bodies.Values) l.Sort(StringComparer.Ordinal);
             var at = new Dictionary<string, List<Vector2>>();
             int changed = 0;
             foreach (var s in spots)
@@ -134,8 +343,11 @@ namespace People.EditorTools
                 if (k == null) continue;
                 var here = new Vector2(s.x, s.z);
                 string best = s.prefab; float bestD = -1f; int bestUses = int.MaxValue;
+                if (!bodies.ContainsKey(k)) continue;
+                bool inCity = s.place != null && s.place.StartsWith("city");
                 foreach (var b in bodies[k])
                 {
+                    if (CityOnly(b) && !inCity) continue;   // office clothes, uniforms: city streets only
                     at.TryGetValue(b, out var l);
                     float d = float.MaxValue;
                     if (l != null) foreach (var q in l) d = Mathf.Min(d, (q - here).magnitude);
@@ -148,6 +360,14 @@ namespace People.EditorTools
                 list.Add(here);
             }
             return changed;
+        }
+
+        /// <summary>Bodies dressed for the city (office clothes, uniforms): never in the ranch-country towns.</summary>
+        static bool CityOnly(string prefab)
+        {
+            foreach (var t in new[] { "Business_", "Delivery_", "Construction_", "Security_", "Police_", "Female_Adult_02", "Female_Adult_15", "Male_Adult_17" })
+                if (prefab.Contains(t)) return true;
+            return false;
         }
 
         /// <summary>Swaps each body material of a placed person for its outfit variant (PeopleBuilder makes them as

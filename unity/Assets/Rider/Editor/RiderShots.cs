@@ -108,12 +108,19 @@ namespace Rider.EditorTools
                 ("yard", keepPos, keepPos + keepRot * Vector3.forward * 20f),
                 ("overlook", at - fwd * 28f + Vector3.up * 16f, at + fwd * 40f),
             };
+            var fog = RenderSettings.fogColor;
+            var skyA = RenderSettings.ambientSkyColor;
+            var eqA = RenderSettings.ambientEquatorColor;
+            var gndA = RenderSettings.ambientGroundColor;
             try
             {
                 foreach (Seasons.Season s in Enum.GetValues(typeof(Seasons.Season)))
                 {
                     Seasons.Look.Restore();
                     if (s != Seasons.Season.Spring) Seasons.Look.Apply(s);
+                    RenderSettings.fogColor = fog; RenderSettings.ambientSkyColor = skyA;
+                    RenderSettings.ambientEquatorColor = eqA; RenderSettings.ambientGroundColor = gndA;
+                    Seasons.Sky(s, 1f);                                  // the season's light, as in the game
                     foreach (var v in views)
                     {
                         cam.transform.position = v.pos;
@@ -124,6 +131,8 @@ namespace Rider.EditorTools
             }
             finally
             {
+                RenderSettings.fogColor = fog; RenderSettings.ambientSkyColor = skyA;
+                RenderSettings.ambientEquatorColor = eqA; RenderSettings.ambientGroundColor = gndA;
                 Seasons.Look.Restore();
                 cam.transform.SetPositionAndRotation(keepPos, keepRot);
             }
