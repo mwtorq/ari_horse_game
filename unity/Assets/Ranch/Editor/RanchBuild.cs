@@ -319,6 +319,26 @@ namespace Ranch.EditorTools
                         Render(cam, Path.Combine(dir, "ranch-head-hoof-dust.png"), 1280, 720);
                         foreach (Transform p in dust.transform) p.gameObject.SetActive(false);
                     }
+                    // Hoof prints in dry dirt (B1001): a walking line of prints behind the horse, the nearest fresh and the
+                    // farthest older and fading, seen low and close along the lane.
+                    var prints = UnityEngine.Object.FindFirstObjectByType<Ranch.RanchHoofPrints>();
+                    if (prints != null)
+                    {
+                        Vector3 pg = t.position;
+                        var trail = new Vector3[10];
+                        var trailAge = new float[10];
+                        for (int pk = 0; pk < trail.Length; pk++)
+                        {
+                            trail[pk] = pg - t.forward * (1.5f + pk * 0.42f) + t.right * ((pk % 2 == 0) ? -0.12f : 0.12f);
+                            trailAge[pk] = pk * 7f;
+                        }
+                        Ranch.RanchHoofPrints.PoseForStill(prints, trail, t.forward, trailAge, cam);
+                        cam.fieldOfView = 40f;
+                        cam.transform.position = pg - t.forward * 0.9f + t.right * 0.9f + Vector3.up * 0.75f;
+                        cam.transform.LookAt(pg - t.forward * 2.6f);
+                        Render(cam, Path.Combine(dir, "ranch-head-hoof-prints.png"), 1280, 720);
+                        prints.ClearStill();
+                    }
                     if (added) UnityEngine.Object.DestroyImmediate(face);
                 }
             }
