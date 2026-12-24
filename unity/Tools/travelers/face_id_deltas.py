@@ -43,7 +43,19 @@ ID = {
     'Id_BrowLow': {T + 'eyebrows/eyebrows-trans-down': 0.6, T + 'forehead/forehead-trans-forward': 0.3},
     'Id_BrowArch': {T + 'eyebrows/eyebrows-angle-up': 0.7},
     'Id_Dimples': {T + 'mouth/mouth-dimples-in': 0.7, T + 'mouth/mouth-laugh-lines-in': 0.5},
+    # part 4: more ways to differ
+    'Id_NoseFlat': {T + 'nose/nose-scale-depth-decr': 0.7, T + 'nose/nose-base-up': 0.3},
+    'Id_ChinOut': {T + 'chin/chin-prognathism-incr': 0.8},
+    'Id_ChinIn': {T + 'chin/chin-prognathism-decr': 0.7, T + 'chin/chin-height-decr': 0.3},
+    'Id_EyeBags': {T + 'eyes/l-eye-bag-incr': 0.7, T + 'eyes/r-eye-bag-incr': 0.7, T + 'mouth/mouth-laugh-lines-in': 0.6},
+    'Id_BrowDown': {T + 'eyebrows/eyebrows-angle-down': 0.8},
+    'Id_MouthHigh': {T + 'mouth/mouth-trans-up': 0.6},
+    'Id_MouthLow': {T + 'mouth/mouth-trans-down': 0.6},
+    'Id_CheekLow': {T + 'cheek/l-cheek-trans-down': 0.8, T + 'cheek/r-cheek-trans-down': 0.8},
+    'Id_LipBowed': {T + 'mouth/mouth-cupidsbow-incr': 0.8},
 }
+# part 4: every mix at 1.6 times (weights 0-100 in the game reach further from the riders' own face)
+ID = {n: {u: w * 1.6 for u, w in mix.items()} for n, mix in ID.items()}
 
 # Same body as build_player.py (keep in step with it).
 hi = HumanService._create_default_human_info_dict()
