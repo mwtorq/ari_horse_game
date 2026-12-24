@@ -165,6 +165,58 @@ def fix_clocks(ob):
             uvl[li].uv = (0.5 + a / (2 * r) * 0.92, 0.5 + d.z / (2 * r) * 0.92)
 
 
+def split_rooms(ob, lamps):
+    """Cut a landmark into pieces of floor plan, so each piece is its own renderer in Unity. URP lights a renderer
+    with only its nearest few lamps (two on a 3 GB iPad), so one big mesh shows only two of a hall's lamps; pieces
+    about one lamp spacing wide each pick up the lamps over them. Faces are cut at the piece edges (bisect), so
+    long floors and walls are split too. Pieces keep the model's name with a _R<i>_<j> suffix."""
+    import bmesh
+    me = ob.data
+    if not lamps or len(lamps) < 3 or not me.vertices:
+        return [ob]
+    xs = [v.co.x for v in me.vertices]
+    ys = [v.co.y for v in me.vertices]
+    ax0, ax1, ay0, ay1 = min(xs), max(xs), min(ys), max(ys)
+    lx = [l[0] for l in lamps]
+    ly = [l[1] for l in lamps]
+    spread = max(max(lx) - min(lx), max(ly) - min(ly), 1.0)
+    cell = max(12.0, spread / 2.5, (ax1 - ax0) / 4.0, (ay1 - ay0) / 4.0)        # at most 4 x 4 pieces
+    nx, ny = max(1, math.ceil((ax1 - ax0) / cell)), max(1, math.ceil((ay1 - ay0) / cell))
+    if nx * ny == 1:
+        return [ob]
+    cx, cy = (ax1 - ax0) / nx, (ay1 - ay0) / ny
+    pieces = []
+    coll = ob.users_collection[0]
+    for i in range(nx):
+        for j in range(ny):
+            bm = bmesh.new()
+            bm.from_mesh(me)
+            cuts = []
+            if i > 0:
+                cuts.append(((ax0 + i * cx, 0, 0), (1, 0, 0), True))          # drop x below the cell
+            if i < nx - 1:
+                cuts.append(((ax0 + (i + 1) * cx, 0, 0), (1, 0, 0), False))   # drop x above
+            if j > 0:
+                cuts.append(((0, ay0 + j * cy, 0), (0, 1, 0), True))
+            if j < ny - 1:
+                cuts.append(((0, ay0 + (j + 1) * cy, 0), (0, 1, 0), False))
+            for co, no, inner in cuts:
+                geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+                bmesh.ops.bisect_plane(bm, geom=geom, plane_co=co, plane_no=no, clear_inner=inner, clear_outer=not inner)
+            if not bm.faces:
+                bm.free()
+                continue
+            nm = me.copy()
+            nm.name = "%s_R%d_%d" % (ob.name, i, j)
+            bm.to_mesh(nm)
+            bm.free()
+            o = bpy.data.objects.new(nm.name, nm)
+            coll.objects.link(o)
+            pieces.append(o)
+    bpy.data.objects.remove(ob, do_unlink=True)
+    return pieces
+
+
 def shell(m, w, d, h, wall="t_plaster", base="t_stone", cornice=True, roof="c_roof"):
     m.box(base, (0, 0, 0.45), (w + 0.6, d + 0.6, 0.9))
     m.box(wall, (0, 0, h / 2 + 0.4), (w, d, h - 0.8))
@@ -452,7 +504,7 @@ def rack(m, x, y, z, w=1.8, seed=0, axis='x'):
             m.box(rr.choice(cols), (x, y - w / 2 + 0.1 + k * 0.14, z + 1.05), (0.5, 0.06, rr.uniform(0.6, 0.85)))
 
 
-def shelves(m, x, y, z, w=2.4, h=2.2, axis='x', seed=0, goods=True, mat="t_wood", n=4):
+def shelves(m, x, y, z, w=2.4, h=2.2, axis='x', seed=0, goods=True, mat="t_wood", n=4, plain=False):
     """A wall shelf unit 0.45 deep with boxed goods; axis = the wall's direction."""
     import random as _r
     rr = _r.Random(seed)
@@ -472,9 +524,35 @@ def shelves(m, x, y, z, w=2.4, h=2.2, axis='x', seed=0, goods=True, mat="t_wood"
             while u < w / 2 - 0.2:
                 gw = rr.uniform(0.12, 0.32)
                 gh = rr.uniform(0.15, (h - 0.1) / n - 0.08)
-                c = (x + u + gw / 2, y, zz + gh / 2) if axis == 'x' else (x, y + u + gw / 2, zz + gh / 2)
-                s = (gw, 0.32, gh) if axis == 'x' else (0.32, gw, gh)
-                m.box(rr.choice(cols), c, s)
+                kind = 1.0 if plain else rr.random()             # plain = boxes only (book stacks: many units)
+                def pos(du, zc):
+                    return (x + u + du, y, zc) if axis == 'x' else (x, y + u + du, zc)
+                if kind < 0.3:                                           # a bottle or two: body, shoulder, neck
+                    for q in range(2 if gw > 0.2 else 1):
+                        r_ = min(0.055, gw / 4.4)
+                        du = r_ + q * (2 * r_ + 0.02)
+                        bm_ = rr.choice(("t_green", "g_tan", "t_blue", "t_white", "t_red"))
+                        m.cyl(bm_, pos(du, zz), r_, gh * 0.68, sides=6)              # cheap: 2 x 6 sides
+                        m.cyl(bm_, pos(du, zz + gh * 0.68), r_, gh * 0.3, sides=6, r1=r_ * 0.35)
+                    gw = (2 if gw > 0.2 else 1) * (2 * min(0.055, gw / 4.4) + 0.02)
+                elif kind < 0.45:                                        # a jar with a lid
+                    r_ = min(0.09, gw / 2)
+                    m.cyl(rr.choice(("g_cream", "g_orange", "t_canvas", "t_red")), pos(r_, zz), r_, min(gh, 0.22) * 0.85, sides=7)
+                    m.cyl("t_iron", pos(r_, zz + min(gh, 0.22) * 0.85), r_ * 1.05, 0.02, sides=7)
+                    gw = 2 * r_
+                elif kind < 0.62:                                        # a short row of books or folders
+                    du = 0.0
+                    while du < gw - 0.03:
+                        bw = rr.uniform(0.045, 0.09)
+                        bh = gh * rr.uniform(0.8, 1.0)
+                        c = pos(du + bw / 2, zz + bh / 2)
+                        m.box(rr.choice(cols), c, (bw, 0.24, bh) if axis == 'x' else (0.24, bw, bh))
+                        du += bw + 0.004
+                else:                                                    # a boxed item with a label band
+                    c = pos(gw / 2, zz + gh / 2)
+                    m.box(rr.choice(cols), c, (gw, 0.32, gh) if axis == 'x' else (0.32, gw, gh))
+                    if not plain:
+                        m.box("t_white", pos(gw / 2, zz + gh * 0.55), (gw * 0.7, 0.325, gh * 0.25) if axis == 'x' else (0.325, gw * 0.7, gh * 0.25))
                 u += gw + rr.uniform(0.02, 0.1)
 
 
@@ -1207,7 +1285,7 @@ def dept_store(m):
                 else:
                     display(m, x, y, 0.0, 1.8, 1.0, seed=41 + i * 5 + j + side)
         for k in range(4):                                                # wall shelves of folded goods
-            shelves(m, side * (x1 - 0.25), -16.0 + k * 3.4, 0.0, w=3.0, h=2.4, axis='y', seed=50 + k + side * 9)
+            shelves(m, side * (x1 - 0.25), -16.0 + k * 3.4, 0.0, w=3.0, h=2.4, axis='y', seed=50 + k + side * 9, plain=True)
         for k in range(3):                                                # mannequins in the aisle
             mx, my = side * 9.0, -16.0 + k * 3.0
             m.box("c_concrete", (mx, my, 0.05), (0.5, 0.5, 0.1))
@@ -3140,11 +3218,11 @@ def lm_library_in(m):
         for k in range(4):
             x = sx * (7.5 + k * 2.6)
             for face in (-0.24, 0.24):
-                shelves(m, x + face, 3.5, Z, w=9.0, h=2.3, axis='y', seed=220 + k * 3 + sx + (face > 0), n=5)
+                shelves(m, x + face, 3.5, Z, w=9.0, h=2.3, axis='y', seed=220 + k * 3 + sx + (face > 0), n=5, plain=True)
         for k in range(4):                                        # tall wall cases on the side walls
-            shelves(m, sx * (x1 - 0.25), -6.0 + k * 4.2, Z, w=3.8, h=3.0, axis='y', seed=240 + k + sx, n=6)
+            shelves(m, sx * (x1 - 0.25), -6.0 + k * 4.2, Z, w=3.8, h=3.0, axis='y', seed=240 + k + sx, n=6, plain=True)
     for k in range(6):
-        shelves(m, -10.0 + k * 4.0, y1 - 0.25, Z, w=3.8, h=3.0, axis='x', seed=250 + k, n=6)
+        shelves(m, -10.0 + k * 4.0, y1 - 0.25, Z, w=3.8, h=3.0, axis='x', seed=250 + k, n=6, plain=True)
     rug(m, -12.0, -6.0, Z, 5.0, 3.6, "t_blue", "g_gold")                  # children's corner
     for k in range(4):
         m.cyl(("t_red", "g_orange", "t_green", "t_blue")[k], (-13.5 + k, -6.0 + (k % 2) * 0.8, Z), 0.4, 0.4, sides=10, r1=0.25)
@@ -4571,8 +4649,8 @@ def lm_university_in(m):
             m.cyl("g_gold", (33.0 + (q - 0.5) * 0.8, 40.0 + k * 4.0, 0.75), 0.04, 0.35, sides=6)
             m.box("t_green", (33.0 + (q - 0.5) * 0.8, 40.0 + k * 4.0, 1.12), (0.4, 0.18, 0.1))
     for k in range(5):                                              # the college library at the east end
-        shelves(m, x1 - 0.3, y0 + 1.5 + k * 3.0, 0.0, w=2.8, h=3.0, axis='y', seed=450 + k, n=6)
-        shelves(m, 30.0, y0 + 1.5 + k * 3.0, 0.0, w=2.8, h=2.2, axis='y', seed=460 + k, n=4)
+        shelves(m, x1 - 0.3, y0 + 1.5 + k * 3.0, 0.0, w=2.8, h=3.0, axis='y', seed=450 + k, n=6, plain=True)
+        shelves(m, 30.0, y0 + 1.5 + k * 3.0, 0.0, w=2.8, h=2.2, axis='y', seed=460 + k, n=4, plain=True)
     for k in range(2):
         table(m, 33.0, 40.0 + k * 4.0, 0.0, w=1.6, d=2.4, top="t_wood")
     for x in (-20, 0, 20):
@@ -5290,7 +5368,8 @@ def main():
         w, d, h = res[:3]
         ob = m.finish()
         fix_clocks(ob)
-        export([ob] + list(res[3]() if len(res) > 3 else []), name)
+        parts = split_rooms(ob, LAMPS.get(name))
+        export(parts + list(res[3]() if len(res) > 3 else []), name)
         if name.startswith("Lm"):                         # the world thread's own models: only their hall lamps
             out[name] = {"m": name}
         else:

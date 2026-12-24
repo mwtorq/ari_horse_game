@@ -108,6 +108,8 @@ namespace Ranch.EditorTools
             foreach (var prop in layout.props ?? new PropSpec[0]) BuildProp(prop, world);
             try { BuildArena(world); }                                     // practice arena beside the pasture (B486)
             catch (Exception e) { Debug.LogWarning("[Ranch] practice arena skipped: " + e); }
+            try { BuildHoofDust(world); }                                  // dust where hooves land on dry ground (B785)
+            catch (Exception e) { Debug.LogWarning("[Ranch] hoof dust skipped: " + e); }
             // The run-down start (B190): broken and worn versions of the house, barn, fences and yard, each a repair spot.
             try { RundownHouse(house, world); RundownBarn(barn, world); RundownYard(world); }
             catch (Exception e) { Debug.LogWarning("[Ranch] rundown skipped: " + e); }
@@ -255,10 +257,11 @@ namespace Ranch.EditorTools
             var so = new SerializedObject(urp);
             SetBool(so, "m_SoftShadowsSupported", true);
             SetBool(so, "m_UseSRPBatcher", true);
-            // Lamps (the barn's, and any the world adds) are lit per pixel, at most two on one object and
-            // without shadows. They were switched off before, which is why the barn aisle stayed dark.
+            // Lamps (the barn's, and any the world adds) are lit per pixel, without shadows. At most four light one
+            // object (B790): with two, a room built as one piece showed only its two nearest lamps and the rest of it
+            // looked flat. Devices with 3 GB or less keep two (RanchBootstrap).
             SetInt(so, "m_AdditionalLightsRenderingMode", 1);
-            SetInt(so, "m_AdditionalLightsPerObjectLimit", 2);
+            SetInt(so, "m_AdditionalLightsPerObjectLimit", 4);
             SetBool(so, "m_AdditionalLightShadowsSupported", false);
             so.ApplyModifiedPropertiesWithoutUndo();
 

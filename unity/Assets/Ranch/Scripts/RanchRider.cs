@@ -99,6 +99,7 @@ namespace Ranch
                 lastBackY = backRest.y;
             }
             lean = 0f;
+            halfSeat = 0f;
             bounce = 0f;
             saddle = null;
             stirAt = 0f;
@@ -242,7 +243,7 @@ namespace Ranch
 
         static readonly int RidingId = Animator.StringToHash("Riding");
         static readonly int RideSitId = Animator.StringToHash("RideSit");
-        float notSitting;
+        float notSitting, halfSeat;
 
         // Keeps the sitting pose on. An Animator forgets its parameters whenever its object is switched off and
         // on again (outfit, hat or look changes, memory saving), and the rider then stood in the stirrups with
@@ -309,6 +310,20 @@ namespace Ranch
                 Extend(thighR, calfR, 15f * up);
             }
 
+            // Half seat (B788): at a gallop and over a jump a rider gets up off the horse's back, seat just clear of the
+            // saddle, weight in the stirrups, body folded forward from the hips. Before, she sat upright in the
+            // saddle at a flat gallop. At a canter she still sits.
+            float top = horse.gaitSpeeds[horse.gaitSpeeds.Length - 1];
+            float canterSpeed = horse.gaitSpeeds.Length > 3 ? horse.gaitSpeeds[3] : top * 0.6f;
+            float wantHalf = horse.Jumping ? 1f : Mathf.InverseLerp(Mathf.Lerp(canterSpeed, top, 0.35f), top * 0.92f, horse.Speed);
+            halfSeat = Mathf.Lerp(halfSeat, wantHalf, 1f - Mathf.Exp(-3.5f * dt));
+            if (halfSeat > 0.01f && up < 0.5f)
+            {
+                seat.localPosition += Vector3.up * (0.065f * halfSeat);
+                Extend(thighL, calfL, 11f * halfSeat);
+                Extend(thighR, calfR, 11f * halfSeat);
+            }
+
             // Legs wrap the barrel.
             Spread(thighL, calfL);
             Spread(thighR, calfR);
@@ -317,7 +332,7 @@ namespace Ranch
 
             // Upper body: forward with pace, back when slowing, and a little give against the back's motion.
             float pace = Mathf.InverseLerp(0f, horse.gaitSpeeds[horse.gaitSpeeds.Length - 1], horse.Speed);
-            float wantLean = Mathf.Lerp(0f, 13f, pace) + (horse.Airborne ? 9f : 0f) + 7f * up;
+            float wantLean = Mathf.Lerp(0f, 13f, pace) + (horse.Airborne ? 9f : 0f) + 7f * up + 12f * halfSeat;
             lean = Mathf.Lerp(lean, wantLean, 1f - Mathf.Exp(-5f * dt));
             // A posting rider takes the trot in the legs, so the upper body stays quieter than when sitting.
             float give = trotting ? 3.5f : 9f;
@@ -348,6 +363,12 @@ namespace Ranch
             }
             float want = horse.Speed > 0.2f || horse.Pivoting ? horse.Steering : 0f;
             lookTurn = Mathf.Lerp(lookTurn, want, 1f - Mathf.Exp(-4f * dt));
+            // Folded forward in the half seat, she still looks ahead, not down at the mane.
+            if (halfSeat > 0.01f)
+            {
+                if (riderNeck != null) riderNeck.Rotate(transform.right, -7f * halfSeat, Space.World);
+                if (riderHead != null) riderHead.Rotate(transform.right, -9f * halfSeat, Space.World);
+            }
             if (Mathf.Abs(lookTurn) < 0.01f) return;
             Vector3 up = horse.transform.up;
             if (riderChest != null && riderChest != spine) riderChest.Rotate(up, lookTurn * 7f, Space.World);
@@ -590,6 +611,23 @@ namespace Ranch
         }
 
         /// <summary>For the build's stills, where LateUpdate does not run: feet into the irons once.</summary>
+        /// <summary>Editor stills: the half seat of a flat gallop (call on a freshly posed, seated rider).</summary>
+        public void PoseHalfSeatForStill()
+        {
+            if (horse == null || seat == null) return;
+            FindBones();
+            if (!hasStir) FindStirrups();
+            seat.localPosition += Vector3.up * 0.065f;
+            Extend(thighL, calfL, 11f);
+            Extend(thighR, calfR, 11f);
+            Spread(thighL, calfL);
+            Spread(thighR, calfR);
+            Stirrups();
+            if (spine != null) spine.rotation = Quaternion.AngleAxis(25f, transform.right) * spine.rotation;
+            Hands();
+            seat.localPosition -= Vector3.up * 0.065f;
+        }
+
         public bool PoseStirrupsNow()
         {
             if (horse == null) return false;

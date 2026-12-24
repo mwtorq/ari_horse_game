@@ -86,6 +86,22 @@ def backdrop_texture():
         d.rectangle((x, 452, x + 4, 482), fill=(74, 60, 48, 255))
     d.line((0, 460, W, 456), fill=(84, 70, 56, 255), width=3)
     d.line((0, 472, W, 469), fill=(84, 70, 56, 255), width=3)
+    # A red barn painted round the cut in the cloth (x within 2.6 m of the middle, 4.2 m high: 42.7 px a meter),
+    # so the way through to the stable reads as the barn's open door.
+    cx, ground = W // 2, H
+    wall_top, peak, half = H - 256, H - 345, 196
+    d.polygon([(cx - half - 14, wall_top), (cx, peak - 10), (cx + half + 14, wall_top), (cx + half + 14, wall_top + 12),
+               (cx, peak + 4), (cx - half - 14, wall_top + 12)], fill=(52, 48, 50, 255))          # roof edge
+    d.polygon([(cx - half, wall_top + 8), (cx, peak + 6), (cx + half, wall_top + 8), (cx + half, ground), (cx - half, ground)],
+              fill=(124, 46, 38, 255))
+    for x in range(cx - half, cx + half, 14):                                                      # board lines
+        d.line((x, peak + 14 + (wall_top - peak) * abs(x - cx) / half, x, ground), fill=(98, 34, 30, 255), width=1)
+    d.rectangle((cx - 123, H - 191, cx + 123, ground), fill=(226, 218, 204, 255))                  # white door trim
+    d.rectangle((cx - 111, H - 179, cx + 111, ground), fill=(30, 22, 18, 255))                     # the opening (cut away)
+    d.rectangle((cx - 34, wall_top - 40, cx + 34, wall_top + 26), fill=(226, 218, 204, 255))       # hay door
+    d.rectangle((cx - 28, wall_top - 34, cx + 28, wall_top + 20), fill=(104, 38, 32, 255))
+    d.line((cx - 28, wall_top - 34, cx + 28, wall_top + 20), fill=(226, 218, 204, 255), width=4)
+    d.line((cx + 28, wall_top - 34, cx - 28, wall_top + 20), fill=(226, 218, 204, 255), width=4)
     im = im.filter(ImageFilter.GaussianBlur(1.2))
     im.save(os.path.join(TEX, "theater_backdrop_diff.jpg"), quality=90)
 
@@ -162,6 +178,7 @@ def stage():
     m.box("th_sand", (0, 7.2, 0.01), (21.6, 18.4, 0.05))                   # footing, y -2 .. 16.4
     m.box("th_gold", (0, -4.0, -0.05), (23.2, 0.12, 0.12))                # brass nosing on the apron edge
     m.box("th_wall_low", (0, -4.02, -0.75), (23.0, 0.06, 1.3))            # the apron's face down to the pit
+    m.box("th_wall_low", (0, -4.08, -1.8), (34.4, 0.1, 3.6))             # closes the space under the stage from the house
     # Footlights in a brass trough along the edge.
     m.box("th_iron", (0, -3.7, 0.06), (20.5, 0.28, 0.12))
     for k in range(29):
@@ -177,6 +194,11 @@ def stage():
     for x in range(-12, 13, 3):
         m.box("th_gold", (x, -8.0, -0.6), (0.06, 0.06, 0.1))
         m.box("th_iron", (x, -6.6, -2.25), (0.5, 0.5, 0.5))                # music stands
+    # The orchestra's chairs behind the stands, and the conductor's stand at the rail.
+    for x in range(-12, 13, 3):
+        for dx in (-0.7, 0.7):
+            m.box("th_iron", (x + dx, -7.2, -2.27), (0.42, 0.42, 0.46))    # chairs; the players come with the audience
+    m.box("th_wood", (0, -4.6, -1.9), (0.9, 0.5, 1.2))
     return m.finish()
 
 
@@ -195,6 +217,32 @@ def stage_house():
     m.box("th_gold", (0, 0.92, 10.3), (22.2, 0.25, 0.6))
     m.box("th_gold", (0, 0.95, 11.0), (22.6, 0.2, 0.2))
     m.cyl("th_gold", (0, 0.9, 10.6), 1.4, 0.3, sides=20, rot=Matrix.Translation((0, 0.9, 11.4)) @ Matrix.Rotation(math.radians(90), 4, 'X'))
+    # Second pass: fluted pilasters with capitals and bases, a gilt arch over the opening, rosettes,
+    # and red velvet panels in gilt frames on the proscenium wall either side.
+    for sx in (-1, 1):
+        for k in range(5):
+            m.box("th_gold", (sx * (10.45 + k * 0.3), 0.8, 5.0), (0.12, 0.1, 9.0))
+        m.box("th_gold", (sx * 11.05, 0.78, 9.75), (1.9, 0.3, 0.35))          # capital
+        m.box("th_gold", (sx * 11.05, 0.78, 9.45), (1.6, 0.25, 0.12))
+        m.box("th_gold", (sx * 11.05, 0.78, 0.45), (1.9, 0.3, 0.5))           # base
+        m.box("th_seat", (sx * 14.2, 0.98, 5.4), (3.2, 0.04, 6.4))           # velvet panel
+        for dz in (2.15, 8.65):
+            m.box("th_gold", (sx * 14.2, 0.95, dz), (3.4, 0.08, 0.14))
+        for dx in (-1.65, 1.65):
+            m.box("th_gold", (sx * 14.2 + dx, 0.95, 5.4), (0.14, 0.08, 6.64))
+        m.cyl("th_gold", (sx * 14.2, 0.9, 10.2), 0.55, 0.12, sides=16,
+              rot=Matrix.Rotation(math.radians(90), 4, 'X'))
+    SEG = 14
+    for i in range(SEG):
+        t0, t1 = i / SEG, (i + 1) / SEG
+        x0, x1 = -10.6 + 21.2 * t0, -10.6 + 21.2 * t1
+        z0 = 11.3 + 1.1 * math.sin(math.pi * t0)
+        z1 = 11.3 + 1.1 * math.sin(math.pi * t1)
+        m.beam("th_gold", (x0, 0.86, z0), (x1, 0.86, z1), 0.16)
+        if i % 2 == 0 and 0 < i < SEG - 1:
+            xc, zc = (x0 + x1) / 2, (z0 + z1) / 2 + 0.5
+            m.cyl("th_gold", (xc, 0.9, zc), 0.22, 0.1, sides=12,
+                  rot=Matrix.Rotation(math.radians(90), 4, 'X'))
     # Stage house walls, back wall with its gap to the backstage stable, and the fly tower roof.
     m.box("th_board", (-16.2, 9.8, 8.5), (0.4, 16.0, 17.0))
     m.box("th_board", (16.2, 9.8, 8.5), (0.4, 16.0, 17.0))
@@ -232,8 +280,20 @@ def curtains():
     m.box("th_backdrop", (7.3, 16.9, 6.0), (9.4, 0.06, 12.0))
     m.box("th_backdrop", (0, 16.9, 8.1), (5.2, 0.06, 7.8))
     m.box("th_iron", (0, 16.85, 12.05), (24.4, 0.12, 0.12))             # its batten
-    o = m.finish()
-    _ns["set_uv_rect"](o, "th_backdrop", 0.0, 0.0, 1.0, 1.0, 0, 2)
+    o = m.finish(recalc=False)        # the drapes are open sheets with their own winding: a normals recount turns both skins one way
+    # The painting spans the three pieces as one picture. (Not build_town_art's set_uv_rect: that turns every
+    # face on the +y side of the model to face +y, which hid the cloth from the house.)
+    me = o.data
+    idx = [i for i, mt in enumerate(me.materials) if mt.name == "th_backdrop"]
+    sel = [p for p in me.polygons if p.material_index in idx and abs(p.normal.y) > 0.9]
+    xs = [me.vertices[vi].co.x for p in sel for vi in p.vertices]
+    zs = [me.vertices[vi].co.z for p in sel for vi in p.vertices]
+    x0, x1, z0, z1 = min(xs), max(xs), min(zs), max(zs)
+    uvl = me.uv_layers.active.data
+    for p in sel:
+        for li in p.loop_indices:
+            c = me.vertices[me.loops[li].vertex_index].co
+            uvl[li].uv = ((c.x - x0) / (x1 - x0), (c.z - z0) / (z1 - z0))
     return o
 
 
@@ -320,6 +380,11 @@ def seats_and_people():
                 seat(seats, x, y, z)
                 k = rnd.randrange(4)
                 bust(crowd[k], x, y - 0.05, z, rnd.choice(coats), rnd.choice(hairs), rnd)
+    # The orchestra in the pit, in black: there whenever the house is open (the first audience group).
+    prnd = random.Random(733)
+    for x in range(-12, 13, 3):
+        for dx in (-0.7, 0.7):
+            bust(crowd[0], x + dx, -7.2, -2.55, "aud_black", "aud_hair" + str(prnd.randint(0, 3)), prnd)
     # Balcony seats (four rows on the balcony tiers).
     for j in range(4):
         y = BAL_Y0 - j * 1.0
@@ -379,11 +444,21 @@ def backstage():
     # the stage manager's desk and call board, and the stage door to the street.
     m.box("th_wood", (0, 25.0, -0.6), (32, 14.0, 1.2))                     # y 18 .. 32
     m.box("th_sand", (0, 25.0, 0.01), (6.0, 14.0, 0.04))                   # the lane the horses walk
+    # Walls: whitewashed above a plank dado with a rail (dark boards all the way up swallowed the lamplight).
     for sx in (-1, 1):
-        m.box("th_board", (sx * 16.2, 25.0, 3.5), (0.4, 14.0, 7.0))
-    m.box("th_board", (-9.0, 32.0, 3.5), (14.0, 0.4, 7.0))
-    m.box("th_board", (9.0, 32.0, 3.5), (14.0, 0.4, 7.0))
-    m.box("th_board", (0, 32.0, 5.6), (4.0, 0.4, 2.8))
+        m.box("th_wall", (sx * 16.2, 25.0, 3.5), (0.4, 14.0, 7.0))
+        m.box("th_wood", (sx * 15.97, 25.0, 0.8), (0.08, 14.0, 1.6))
+        m.box("th_board", (sx * 15.94, 25.0, 1.64), (0.12, 14.0, 0.1))
+    m.box("th_wall", (-9.0, 32.0, 3.5), (14.0, 0.4, 7.0))
+    m.box("th_wall", (9.0, 32.0, 3.5), (14.0, 0.4, 7.0))
+    m.box("th_wall", (0, 32.0, 5.6), (4.0, 0.4, 2.8))
+    for sx in (-1, 1):
+        m.box("th_wood", (sx * 9.0, 31.77, 0.8), (14.0, 0.08, 1.6))
+        m.box("th_board", (sx * 9.0, 31.74, 1.64), (14.0, 0.12, 0.1))
+    # The stage side of the stable: the back of the stage wall, whitewashed too, with the same dado.
+    for sx in (-1, 1):
+        m.box("th_wall", (sx * 9.75, 18.25, 3.5), (12.5, 0.1, 7.0))
+        m.box("th_wood", (sx * 9.75, 18.34, 0.8), (12.5, 0.08, 1.6))
     m.box("th_ceiling", (0, 25.0, 7.2), (32.8, 14.4, 0.4))
     for y in (20.5, 25.0, 29.5):
         m.box("th_wood", (0, y, 6.85), (32, 0.25, 0.35))                   # ceiling beams
@@ -400,11 +475,12 @@ def backstage():
     # Box stalls along the east wall: low board walls with iron bars on top, the fronts open.
     for i, y in enumerate((20.5, 24.5, 28.5)):
         for yy in (y - 2.0, y + 2.0):
-            m.box("th_board", (12.8, yy, 0.7), (6.4, 0.12, 1.4))
+            m.box("th_wood", (12.8, yy, 0.7), (6.4, 0.12, 1.4))
             for k in range(13):
                 m.box("th_iron", (9.8 + k * 0.5, yy, 1.85), (0.03, 0.03, 0.9))
             m.box("th_iron", (12.8, yy, 2.32), (6.4, 0.06, 0.06))
         m.box("th_hay", (15.4, y + 1.2, 0.3), (1.0, 0.5, 0.6))
+        m.box("th_hay", (12.9, y, 0.045), (6.1, 3.8, 0.09))                 # straw bedding
         m.box("th_wood", (15.6, y - 1.0, 0.9), (0.5, 0.8, 0.12))          # feed box
     # West side: tack trunks, a saddle rack, hay bales, the stage manager's desk with a lamp and the call board.
     for k, y in enumerate((20.0, 21.6)):
