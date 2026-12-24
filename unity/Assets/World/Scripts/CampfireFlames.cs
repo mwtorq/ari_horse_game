@@ -6,8 +6,9 @@ namespace World
     /// Makes a campfire's flames move (B1101): each of the model's flame tongues (objects "Flame0".."Flame4", pivot at
     /// the root) stretches, narrows and leans on its own, quickly and unevenly, like a real fire. WorldTown adds this
     /// to the Campfire prop, so your own camp, the travelers' camps and the fires out in the world all get it.
-    /// It also lets a thin wisp of smoke rise (objects "Smoke0".."Smoke5") and flings up sparks ("Spark0".."Spark7"). Only transforms change, so it costs next
-    /// to nothing on phones and tablets.
+    /// It also lets a soft trail of smoke rise (flat cards "Smoke0".."Smoke5" with a fuzzy puff texture, turned to face
+    /// the camera and faded as they climb) and flings up sparks ("Spark0".."Spark7"). Only transforms and one color per
+    /// smoke card change, so it costs next to nothing on phones and tablets.
     /// </summary>
     public class CampfireFlames : MonoBehaviour
     {
@@ -35,7 +36,21 @@ namespace World
                 if (t != transform && t.name.StartsWith("Smoke")) sl.Add(t);
             smoke = sl.ToArray();
             smokeScale = new Vector3[smoke.Length];
-            for (int i = 0; i < smoke.Length; i++) smokeScale[i] = smoke[i].localScale / (1f + 0.3f * i);
+            smokeFace = new Quaternion[smoke.Length];
+            smokeRend = new Renderer[smoke.Length];
+            smokeSpin = new float[smoke.Length];
+            for (int i = 0; i < smoke.Length; i++)
+            {
+                smokeScale[i] = smoke[i].localScale / (1f + 0.3f * i);
+                // each card is flat: find the way its face points in its own space, so it can be turned to the camera
+                // (read at build time by Bake: a phone build can't read the mesh, which is not kept readable)
+                var n = smokeNormals != null && i < smokeNormals.Length ? smokeNormals[i] : Vector3.back;
+                smokeFace[i] = Quaternion.FromToRotation(n, Vector3.forward);
+                smokeRend[i] = smoke[i].GetComponent<Renderer>();
+                smokeSpin[i] = Random.Range(0f, 360f);
+            }
+            smokeTint = smokeRend.Length > 0 && smokeRend[0] != null && smokeRend[0].sharedMaterial != null &&
+                        smokeRend[0].sharedMaterial.HasProperty(BaseColor) ? smokeRend[0].sharedMaterial.GetColor(BaseColor) : new Color(0.78f, 0.77f, 0.75f, 0.75f);
             var kl = new System.Collections.Generic.List<Transform>();
             foreach (var t in GetComponentsInChildren<Transform>(true))
                 if (t != transform && t.name.StartsWith("Spark")) kl.Add(t);
@@ -70,12 +85,36 @@ namespace World
             }
         }
 
+        [SerializeField, HideInInspector] Vector3[] smokeNormals;
+
+#if UNITY_EDITOR
+        /// Called by World.Editor.WorldTown when it makes the campfire prefab: stores the way each smoke card faces.
+        public void Bake()
+        {
+            var list = new System.Collections.Generic.List<Vector3>();
+            foreach (var t in GetComponentsInChildren<Transform>(true))
+            {
+                if (t == transform || !t.name.StartsWith("Smoke")) continue;
+                var mf = t.GetComponent<MeshFilter>();
+                var me = mf != null ? mf.sharedMesh : null;
+                list.Add(me != null && me.triangles.Length > 0 && me.normals.Length > 0 ? me.normals[me.triangles[0]] : Vector3.back);
+            }
+            smokeNormals = list.ToArray();
+        }
+#endif
+
         Transform[] smoke;
         Vector3[] smokeScale;
+        Quaternion[] smokeFace;
+        Renderer[] smokeRend;
+        float[] smokeSpin;
+        Color smokeTint;
+        MaterialPropertyBlock smokeBlock;
+        static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         const float SmokeTime = 3.2f;                       // seconds for one puff to rise and thin out
 
-        // each puff rises about a meter from just above the flames, swells, drifts a little with the air and shrinks
-        // away at the top, then starts again at the bottom; the puffs take turns, so a thin trail keeps rising
+        // each puff rises about a meter from just above the flames, swells, drifts a little with the air and fades
+        // away at the top, then starts again at the bottom; the puffs take turns, so a soft trail keeps rising
         void Smoke(float t)
         {
             if (smoke == null) return;
@@ -87,8 +126,27 @@ namespace World
                 float drift = 0.25f * ph;
                 var side = new Vector3(Mathf.PerlinNoise(t * 0.3f, seed) - 0.5f, 0f, Mathf.PerlinNoise(t * 0.3f, seed + 9f) - 0.5f);
                 tr.position = transform.position + Vector3.up * (0.4f + ph * 1.0f) + side * drift * 2f;
-                float size = Mathf.Lerp(0.7f, 2.0f, ph) * Mathf.Sin(Mathf.PI * Mathf.Clamp01(ph * 1.15f));
-                tr.localScale = smokeScale[i] * Mathf.Max(0.001f, size);
+                // the puff keeps swelling as it rises and fades out instead of shrinking, like real smoke
+                float size = Mathf.Lerp(0.6f, 2.3f, ph);
+                tr.localScale = smokeScale[i] * size;
+                var cam = Camera.main;
+                if (cam != null)
+                {
+                    var to = cam.transform.position - tr.position;
+                    if (to.sqrMagnitude > 1e-4f)
+                        tr.rotation = Quaternion.LookRotation(to.normalized, Vector3.up) *
+                                      Quaternion.AngleAxis(smokeSpin[i] + 20f * ph, Vector3.forward) * smokeFace[i];
+                }
+                var r = smokeRend[i];
+                if (r != null)
+                {
+                    if (smokeBlock == null) smokeBlock = new MaterialPropertyBlock();
+                    var c = smokeTint;
+                    c.a *= Mathf.Clamp01(ph * 6f) * (1f - ph) * (1f - ph);      // in fast at the bottom, out slowly at the top
+                    r.GetPropertyBlock(smokeBlock);
+                    smokeBlock.SetColor(BaseColor, c);
+                    r.SetPropertyBlock(smokeBlock);
+                }
             }
         }
 
