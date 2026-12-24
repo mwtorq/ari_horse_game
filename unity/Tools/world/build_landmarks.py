@@ -1447,21 +1447,21 @@ def medallion(m, x, y, z, r, rings=("t_wood_old", "t_trim", "g_gold", "t_plaster
     m.cyl("g_gold", (x, y, zz + 0.008), r * 0.08, 0.004, sides=16)
 
 
-def shade(m, x, y, z, w, d, layers=4, grow=0.2):
-    """B1038 baked-shadow fake: stacked see-through dark sheets (t_shade, about 14% each), smallest on top, so the
+def shade(m, x, y, z, w, d, layers=6, grow=0.12):
+    """B1038 baked-shadow fake: stacked see-through dark sheets (t_shade, about 7% each), smallest on top, so the
     floor darkens softly toward the middle of whatever stands there (counters, benches, kiosks)."""
     for k in range(layers):
         g = grow * (layers - 1 - k)
         m.box("t_shade", (x, y, z + 0.075 + 0.002 * k), (w + 2 * g, d + 2 * g, 0.001))
 
 
-def shade_disc(m, x, y, z, r, layers=4, grow=0.2):
+def shade_disc(m, x, y, z, r, layers=6, grow=0.12):
     """The round version of shade(), for fountains, round kiosks and planters."""
     for k in range(layers):
         m.cyl("t_shade", (x, y, z + 0.075 + 0.002 * k), r + grow * (layers - 1 - k), 0.001, sides=24)
 
 
-def room_shade(m, x0, x1, y0, y1, z, bands=(0.3, 0.7, 1.3), walls="nsew"):
+def room_shade(m, x0, x1, y0, y1, z, bands=(0.2, 0.45, 0.75, 1.1, 1.6, 2.2), walls="nsew"):
     """Ambient-occlusion fake for a room's floor: overlapping dark bands along the walls (the corners, where two
     walls' bands overlap, come out darkest), the way a real room is dimmer at its edges than under its lamps."""
     for b in bands:
@@ -3651,7 +3651,7 @@ def lm_station_in(m):
     room_shade(m, x0, x1, y0, y1, 0.0)                                    # B1038: dimmer edges and corners
     for r in range(3):
         for sx in (-1, 1):
-            shade(m, sx * 8.0 - 3.0, -4.5 + r * 2.0, 0.0, 7.6, 0.7, layers=3)
+            shade(m, sx * 8.0 - 3.0 + 2.6, -4.5 + r * 2.0, 0.0, 7.4, 0.6, layers=4)
     shade_disc(m, -4.5, 3.5, 0.0, 1.05)
     for px in (-20.5, -12.0, 12.0, 20.5):                               # potted palms by the pilasters
         plant(m, px, y1 - 1.0, 0.0, s=1.3)
@@ -4647,7 +4647,7 @@ def lm_mall_in(m):
     for sx in (-1, 1):                                                    # the walkway: stone tiles, benches and palms
         xa, xb = sorted((sx * (SX + 0.05), sx * (SX + UX - 0.02)))
         tile_floor(m, xa, xb, Y0 + 3.0, Y1, UZ + 0.005, step=1.5)
-        room_shade(m, xa, xb, Y0 + 3.0, Y1, UZ - 0.02, bands=(0.3, 0.8), walls=("e" if sx > 0 else "w"))
+        room_shade(m, xa, xb, Y0 + 3.0, Y1, UZ - 0.02, bands=(0.2, 0.5, 0.9, 1.4), walls=("e" if sx > 0 else "w"))
         for yy in (-5.0, 9.0):
             benches(m, sx * (SX + 1.0), yy, UZ, 1, axis='y')
         for yy in (-8.0, 2.0, 15.0):
