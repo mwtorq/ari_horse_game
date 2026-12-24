@@ -176,6 +176,8 @@ namespace Theater
                 if (!nearManager && signUp) signUp = false;
                 if (!inside && !running && vanHorses.Count > 0) SendVanHome();
                 ShowAudience();
+                int open = OpenShow();                                   // the house's murmur and the orchestra tuning up
+                TheaterAmbience.For(stage).Set(inside, seated, running, open >= 0 ? (Curtain[open] - Hour) * 60f : -1f, Day * 2 + open);
             }
             if (running) RunCue();
             if (running || results) FollowSpot();
@@ -207,7 +209,10 @@ namespace Theater
             int groups = house ? Mathf.Clamp(Mathf.CeilToInt(Fill * stage.audience.Length), 1, stage.audience.Length) : 0;
             for (int i = 0; i < stage.audience.Length; i++)
                 if (stage.audience[i] != null && stage.audience[i].activeSelf != (i < groups)) stage.audience[i].SetActive(i < groups);
+            seated = stage.audience.Length > 0 ? groups / (float)stage.audience.Length : 0f;
         }
+
+        float seated;                                                       // share of the house seated, for the murmur
 
         // The hall lies under the street: inside, the sky's light and the sun are not there. The clock sets them
         // every frame (Ranch.RanchClock.Update), so they are only turned down for this frame's drawing.
