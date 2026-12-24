@@ -350,7 +350,7 @@ def cafe_set(m, x, y, z, mat="t_wood"):
         chair(m, x + math.cos(a) * 0.8, y + math.sin(a) * 0.8, z, rot=a + math.pi / 2)
 
 
-def desk(m, x, y, z, w=4.0, d=0.8, h=1.1, mat="t_wood", top="t_stone", screens=1):
+def desk(m, x, y, z, w=4.0, d=0.8, h=1.1, mat="t_wood", top="t_plaster", screens=1):
     """A reception or ticket desk facing -y (the visitor side), with a screen and a bell on it."""
     m.box(mat, (x, y, z + h / 2), (w, d, h))
     m.box(top, (x, y - 0.05, z + h + 0.03), (w + 0.1, d + 0.15, 0.06))
@@ -537,7 +537,7 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
     for q in range(5):
         m.box("t_white", (0, ccy - cd / 2 - 0.07, 3.25 + q * 0.07), (2.2, 0.01, 0.025))
     rug(m, 0, (y0 + ccy - cd / 2) / 2, 0.0, 4.0, (ccy - cd / 2 - y0) - 3.0, "t_red" if seed % 2 else "t_blue", frame)
-    desk(m, -RX + 3.2, ccy - cd / 2 - 3.0, 0.0, w=3.8, d=0.9, h=1.1, mat="t_wood", top="t_stone", screens=2)
+    desk(m, -RX + 3.2, ccy - cd / 2 - 3.0, 0.0, w=3.8, d=0.9, h=1.1, mat="t_wood", top="t_plaster", screens=2)
     chair(m, -RX + 3.2, ccy - cd / 2 - 2.2, 0.0, rot=math.pi, mat="g_leather")
     for k, (sx, sy, r) in enumerate(((RX - 2.6, y0 + 4.0, -math.pi / 2), (RX - 5.2, y0 + 2.2, 0.0), (RX - 5.2, y0 + 5.8, math.pi))):
         sofa(m, sx, sy, 0.0, rot=r, w=2.2, mat="g_leather")
@@ -577,7 +577,7 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
         xm = (xa + xb) / 2
         if kind == "cafe":
             m.box("t_wood", (xm, y1 - 1.6, 0.55), (xb - xa - 1.5, 0.8, 1.1))
-            m.box("t_stone", (xm, y1 - 1.65, 1.13), (xb - xa - 1.4, 0.95, 0.06))
+            m.box("t_plaster", (xm, y1 - 1.65, 1.13), (xb - xa - 1.4, 0.95, 0.06))
             shelves(m, xm, y1 - 0.3, 1.2, w=xb - xa - 2.0, h=1.4, axis='x', seed=seed + 3, n=3)
             m.box("t_iron", (xm - 1.0, y1 - 1.5, 1.4), (0.6, 0.45, 0.5))      # coffee machine
             n = int((y1 - 2.8 - y0) / 3.0)
@@ -1424,7 +1424,7 @@ def concert_foyer(m, x0, x1, y0, y1, z):
                 m.box("g_gold", (x - 0.6 + q * 0.4, y1 - 0.16, z + 0.5 + r * 0.38), (0.04, 0.02, 0.04))
         m.box("lamp_bulb", (x, y1 - 0.12, z + 3.3), (0.9, 0.04, 0.25))
     rug(m, 0, (y0 + y1) / 2, z, 20.0, 4.5, "t_red", "g_gold")
-    desk(m, -9.0, y1 - 1.6, z, w=3.4, d=0.8, h=1.15, mat="t_wood", top="t_stone", screens=2)   # box office
+    desk(m, -9.0, y1 - 1.6, z, w=3.4, d=0.8, h=1.15, mat="t_wood", top="t_plaster", screens=2)   # box office
     m.box("g_black", (-9.0, y1 - 0.1, z + 2.4), (3.4, 0.04, 1.0))
     text(m, "BOX OFFICE", -9.0, y1 - 0.13, z + 2.4, 0.4, "t_white", depth=0.03)
     for k in range(3):                                                    # posters on the back wall
@@ -3529,16 +3529,16 @@ def lm_opera_in(m):
     for k, x in enumerate((-4.0, 4.0)):
         m.box("t_red", (x, y1 - 0.1, Z + 1.5), (1.8, 0.06, 2.8))
         m.box("g_gold", (x, y1 - 0.12, Z + 3.05), (2.0, 0.04, 0.2))
-    desk(m, -14.0, y0 + 2.2, Z, w=3.0, d=0.8, h=1.1, mat="t_wood", top="t_stone", screens=1)
+    desk(m, -14.0, y0 + 2.2, Z, w=3.0, d=0.8, h=1.1, mat="t_wood", top="t_plaster", screens=1)
     m.box("g_black", (-14.0, y0 + 2.62, Z + 2.2), (3.0, 0.04, 0.6))
     text(m, "BOX OFFICE", -14.0, y0 + 2.6, Z + 2.2, 0.3, "g_gold", depth=0.02)
     m.box("t_wood", (14.0, -15.6, Z + 0.55), (0.8, 3.6, 1.1))                  # cloakroom counter
-    m.box("t_stone", (14.0, -15.6, Z + 1.13), (0.95, 3.7, 0.06))
+    m.box("t_plaster", (14.0, -15.6, Z + 1.13), (0.95, 3.7, 0.06))
     rack(m, 16.5, -15.6, Z, 3.0, seed=401, axis='y')
     # two curved-looking stone stairs up the side walls to the balcony bar along the back (B760 realism pass)
     BY = y1 - 1.2
-    stair(m, x0 + 0.6, BY, Z, Z + 3.6, w=2.0, axis='x', sgn=1, mat="t_stone", rail="g_gold")
-    stair(m, x1 - 0.6, BY, Z, Z + 3.6, w=2.0, axis='x', sgn=-1, mat="t_stone", rail="g_gold")
+    stair(m, x0 + 0.6, BY, Z, Z + 3.6, w=2.0, axis='x', sgn=1, mat="t_plaster", rail="g_gold")
+    stair(m, x1 - 0.6, BY, Z, Z + 3.6, w=2.0, axis='x', sgn=-1, mat="t_plaster", rail="g_gold")
     m.box("t_wood", (0, y1 - 1.2, Z + 3.45), (22.4, 2.4, 0.3))                 # balcony along the back wall
     m.box("t_white", (0, y1 - 1.2, Z + 3.25), (22.4, 2.4, 0.1))
     for x in range(-10, 11, 2):
@@ -3547,7 +3547,7 @@ def lm_opera_in(m):
     for x in (-6.0, 6.0):                                                     # columns under the balcony
         m.cyl("t_white", (x, y1 - 2.2, Z), 0.25, 3.3, sides=12)
     m.box("t_wood", (0, y1 - 0.5, Z + 4.15), (6.0, 0.6, 1.1))                  # the balcony bar
-    m.box("t_stone", (0, y1 - 0.55, Z + 4.73), (6.1, 0.75, 0.06))
+    m.box("t_plaster", (0, y1 - 0.55, Z + 4.73), (6.1, 0.75, 0.06))
     for x in (-7.0, 7.0):
         cafe_set(m, x, y1 - 1.4, Z + 3.6)
     for sx in (-1, 1):
@@ -3778,11 +3778,11 @@ def lm_theater_in(m):
     m.box("g_black", (0, y1 - 0.06, 3.7), (4.6, 0.04, 0.7))
     text(m, "TO THE HOUSE", 0, y1 - 0.09, 3.7, 0.4, "g_gold", depth=0.03)
     rug(m, 0, -9.0, 0.0, 4.0, 9.0, "t_red", "g_gold")
-    desk(m, -12.5, y1 - 1.4, 0.0, w=3.4, d=0.8, h=1.1, mat="t_wood", top="t_stone", screens=1)
+    desk(m, -12.5, y1 - 1.4, 0.0, w=3.4, d=0.8, h=1.1, mat="t_wood", top="t_plaster", screens=1)
     m.box("g_black", (-12.5, y1 - 0.07, 2.6), (3.4, 0.04, 0.8))
     text(m, "BOX OFFICE", -12.5, y1 - 0.1, 2.6, 0.36, "g_gold", depth=0.03)
     m.box("t_wood", (12.5, y1 - 1.2, 0.55), (5.0, 0.8, 1.1))                 # the bar
-    m.box("t_stone", (12.5, y1 - 1.25, 1.13), (5.1, 0.95, 0.06))
+    m.box("t_plaster", (12.5, y1 - 1.25, 1.13), (5.1, 0.95, 0.06))
     shelves(m, 12.5, y1 - 0.25, 1.2, w=4.6, h=1.6, axis='x', seed=431, n=3)
     for sx in (-1, 1):
         for k in range(3):
@@ -4522,7 +4522,7 @@ def arena_hall_in(m):
     m.box("t_wood", ((2.35 + x1) / 2, 0.0, 0.03), (x1 - 2.35, y1 - y0, 0.04))
     # the cafe: a counter with a coffee machine and cakes, tables by a window onto the arena
     m.box("t_wood", (8.5, y1 - 1.0, 0.55), (6.0, 0.8, 1.1))
-    m.box("t_stone", (8.5, y1 - 1.05, 1.13), (6.1, 0.95, 0.06))
+    m.box("t_plaster", (8.5, y1 - 1.05, 1.13), (6.1, 0.95, 0.06))
     m.box("t_iron", (6.6, y1 - 1.1, 1.45), (0.6, 0.45, 0.6))
     for k in range(3):
         m.cyl("t_glass", (9.0 + k * 0.9, y1 - 1.1, 1.16), 0.3, 0.35, sides=12)
@@ -4589,7 +4589,7 @@ def park_pavilion_in(m):
     text(m, "PARK CAFE", 0, -d / 2 - 0.1, 0.6 + HH - 0.4, 0.38, "t_white", depth=0.03)
     # inside: the cafe counter, tables, an ice cream freezer, boat and bike rental desk, restrooms
     m.box("t_wood", (2.0, y1 - 1.0, 0.6 + 0.55), (6.0, 0.8, 1.1))
-    m.box("t_stone", (2.0, y1 - 1.05, 0.6 + 1.13), (6.1, 0.95, 0.06))
+    m.box("t_plaster", (2.0, y1 - 1.05, 0.6 + 1.13), (6.1, 0.95, 0.06))
     shelves(m, 2.0, y1 - 0.25, 0.6 + 1.3, w=5.0, h=1.4, axis='x', seed=491, n=3)
     m.box("t_white", (6.0, y1 - 1.0, 0.6 + 0.45), (1.6, 0.8, 0.9))
     m.box("t_glass", (6.0, y1 - 1.0, 0.6 + 0.92), (1.5, 0.7, 0.04))
@@ -4794,7 +4794,7 @@ def lm_markethall_in(m):
     for k in range(4):                                              # the cafe at the east end
         cafe_set(m, 19.0 + (k % 2) * 3.0, -4.0 + (k // 2) * 4.0, 0.0)
     m.box("t_wood", (23.0, 0.0, 0.55), (0.8, 5.0, 1.1))
-    m.box("t_stone", (23.0, 0.0, 1.13), (0.95, 5.1, 0.06))
+    m.box("t_plaster", (23.0, 0.0, 1.13), (0.95, 5.1, 0.06))
     m.box("t_iron", (23.0, -1.5, 1.45), (0.45, 0.6, 0.6))
     for x in (-12, 0, 12):                                          # hanging lamps under the roof
         for y in (-7, 7):
