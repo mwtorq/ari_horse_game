@@ -9,7 +9,7 @@ namespace Style
     public class SeaRays : MonoBehaviour
     {
         const int Count = 12;
-        const float Near = 7f, Far = 46f, Height = 34f;
+        const float Near = 9f, Far = 38f, Height = 34f;
 
         static SeaRays live;
         Mesh mesh;
@@ -118,7 +118,7 @@ namespace Style
                     var dir = Quaternion.Euler(0, ang * Mathf.Rad2Deg, 0) * fwd;
                     float d = Mathf.Lerp(Near, Far, (float)rnd.NextDouble());
                     at[i] = new Vector3(c.x, 0, c.z) + dir * d;
-                    width[i] = Mathf.Lerp(1.6f, 4.8f, (float)rnd.NextDouble());
+                    width[i] = Mathf.Lerp(2.4f, 6.5f, (float)rnd.NextDouble());
                     life[i] = Mathf.Lerp(8f, 15f, (float)rnd.NextDouble());
                     born[i] = t - (float)rnd.NextDouble() * (life[i] * 0.5f);
                     if (t < 1f || age < 0f) born[i] = t - life[i] * (float)rnd.NextDouble();   // first frame: some already up

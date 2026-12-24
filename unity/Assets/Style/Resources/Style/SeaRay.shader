@@ -4,7 +4,7 @@ Shader "Style/SeaRay"
 {
     Properties
     {
-        _Color ("Color", Color) = (0.72, 0.94, 1.0, 0.38)
+        _Color ("Color", Color) = (0.74, 0.95, 1.0, 0.6)
     }
     SubShader
     {
@@ -44,7 +44,7 @@ Shader "Style/SeaRay"
             {
                 half across = sin(i.uv.x * 3.14159h);
                 across *= across;
-                half down = smoothstep(0.0h, 0.75h, i.uv.y);                         // fades toward the floor
+                half down = smoothstep(0.0h, 0.55h, i.uv.y);                         // fades toward the floor
                 half near = smoothstep(4.0h, 10.0h, i.dist);
                 half far = exp(-i.dist * 0.016h);
                 half a = _Color.a * across * down * near * far * i.color.a;
