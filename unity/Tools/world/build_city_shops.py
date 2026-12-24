@@ -493,9 +493,9 @@ shop_goods.fill_rows = fill_rows
 _town_jewelry = shop_goods.THEMES["jewelry"]
 
 
-def _showcase(m, x, y, cols, w=1.3, dd=0.62):
+def _showcase(m, x, y, cols, w=1.3, dd=0.62, body="t_wood"):
     fl = FLOOR
-    m.box("t_wood", (x, y, fl + 0.43), (w, dd, 0.86))                                  # cabinet
+    m.box(body, (x, y, fl + 0.43), (w, dd, 0.86))                                      # cabinet
     m.box("t_trim", (x, y, fl + 0.04), (w + 0.04, dd + 0.04, 0.08))                    # kick plinth
     m.box("g_gold", (x, y, fl + 0.87), (w + 0.02, dd + 0.02, 0.02))                    # brass rim
     m.box("t_pane", (x, y, fl + 1.18), (w, dd, 0.012))                                 # glass lid
@@ -544,6 +544,53 @@ def _city_jewelry(g, rows, hw, hd, fl, cols, H, WT, CEIL):
 shop_goods.THEMES["jewelry"] = _city_jewelry
 
 
+# ------------------------------------------------------------------ the city bakery (B1097)
+# Bea's had the town layout (plain wood tables of bread, a white rug). A city bakery sells from glass pastry cases:
+# white cases with a brass rim, steel trays of croissants, buns and cakes inside, loaves on the wall racks, flour
+# sacks and a tall cake stand in the corners.
+_town_bakery = shop_goods.THEMES["bakery"]
+
+
+def _city_bakery(g, rows, hw, hd, fl, cols, H, WT, CEIL):
+    m = CUR.get("m")
+    if m is None or CUR.get("theme") != "bakery":
+        return _town_bakery(g, rows, hw, hd, fl, cols, H, WT, CEIL)
+    S = shop_goods
+
+    def tray(key, n=6):
+        def f(top, dx):
+            q = top + Vector((dx, 0, 0))
+            g.box((q.x, q.y, q.z + 0.01), (0.5, 0.42, 0.02), 0.0, "steel")
+            for k in range(n):
+                g.put(key, q.x + (k % 3 - 1) * 0.15, q.y + (k // 3 - 0.5) * 0.16, q.z + 0.02, g.rnd.uniform(-0.3, 0.3))
+        return f
+
+    def loaves(g_, p, rz, n_, hmax, u):
+        for k in range(3):
+            q = p + u * (0.12 + k * 0.2)
+            g_.lump(q, (0.17, 0.28, 0.12), "bread", rz, noise=0.04)
+        return 0.6
+    S.fill_rows(g, rows, [loaves, S.ph("buns"), loaves, S.in_basket("croissant", 5), S.ph("cake"), S.jars("jars_food", 3)], H)
+    picks = [tray("croissant"), tray("buns", 3), tray("croissant", 4)]
+    for i, c in enumerate(S._islands(hw, fl)):
+        top = _showcase(m, c.x, c.y, cols, body="t_white")
+        for k, dx in enumerate((-0.38, 0.38)):
+            if (i + k) % 3 == 2:
+                g.put("cake", top.x + dx, top.y, top.z, 0.0)
+            else:
+                picks[(i + k) % 3](top, dx)
+    c1, c2 = S._corners(hw, hd, fl)
+    g.sack_pile(c1.x, c1.y, c1.z, 0.0, ["sack_flour"], layers=2)
+    top = S.table(g, c2, w=0.8, d=0.6, h=0.8, cell="paint_white")
+    for k, z in enumerate((0.0, 0.32)):                                                  # a two-tier cake stand
+        g.put("cake", top.x, top.y, top.z + z, 0.0)
+    m.box("t_white", (c2.x, c2.y, fl + 0.8 + 0.3), (0.5, 0.5, 0.02))
+    S.counter_goods(g, [S.ph("cake"), loaves])
+
+
+shop_goods.THEMES["bakery"] = _city_bakery
+
+
 def main():
     GOODS_SRC = sys.argv[sys.argv.index("--") + 1:][3]
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -559,6 +606,8 @@ def main():
         lay = {}
         if theme != "hotel":
             lay = {"islands": grid(theme, w, d, theme == "grocery"), "isl_fixed": True}
+            if theme == "bakery":                       # B1097: a tiled floor, butter walls, no rug
+                lay.update(floor="t_floor_check", wall="t_wall_butter", rug=False)
             if theme == "jewelry":                      # B1096: a pale stone floor, blue walls, a red runner (no plaid rug)
                 lay.update(floor="t_plaster", wall="t_wall_blue", shade="g_gold", rug=False)
         city = {"front": front, "shell": shell, "aisles": aisles, "lay": lay, "lobby": lobby}
