@@ -141,6 +141,13 @@ for name, c in CAST.items():
     s = HumanService.get_default_deserialization_settings()
     s.update(override_skin_model='ENHANCED', override_rig='game_engine', subdiv_levels=0, material_instances='NEVER')
     body = HumanService.deserialize_from_dict(hi, s); arm = body.parent; arm.name = name
+    # A relaxed, friendly resting face: MakeHuman's neutral mouth turns down at the corners and read as stern in
+    # the game ("bad facial expressions", B302). A little of the corner-puller unit lifts the corners; it is baked
+    # into the mesh with the other shape keys below. c['smile'] overrides the amount.
+    units = os.path.join(MPFB_SRC, 'data', 'targets', 'expression', 'units',
+                         max(zip(c['race'], ('asian', 'caucasian', 'african')))[1])
+    for unit, w in (('mouth-corner-puller', c.get('smile', 0.32)), ('mouth-elevation', 0.08)):
+        TargetService.load_target(body, os.path.join(units, unit + '.target.gz'), weight=w, name='rest_' + unit)
     items = [(c['hair'][0], None)] + [tuple(x) + (None,) * (3 - len(x)) for x in c['clothes']]
     items = [(x[0], x[1], x[2] if len(x) > 2 else None) for x in items]
     objs = {}
