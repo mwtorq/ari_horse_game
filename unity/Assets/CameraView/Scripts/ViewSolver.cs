@@ -35,7 +35,11 @@ namespace CameraView
         /// <summary>Forget the last pose (after a jump cut, mounting, a map trip).</summary>
         public void Reset() { yawOff = pitchOff = targetYaw = targetPitch = 0f; dist = -1f; yawVel = pitchVel = distVel = waitBetter = 0f; hasLastFocus = false; }
 
-        static readonly RaycastHit[] hits = new RaycastHit[24];
+        // Room for every hit: when a cast hits more than the buffer holds, the physics engine keeps an arbitrary
+        // subset, so the nearest wall could be dropped and the same ride came out differently from build to build.
+        static readonly RaycastHit[] hits = new RaycastHit[128];
+        /// <summary>Casts that filled a hit buffer (the result may then miss something); CI rides log it.</summary>
+        public static int Overflows;
         // Swings to either side and steps up or down from the wanted spot. Rising costs least, swinging more.
         static readonly float[] Yaws = { 0f, -25f, 25f, -50f, 50f, -80f, 80f };
         static readonly float[] Pitches = { 0f, 15f, 30f, -12f, -24f };   // -24: down under the branches (they start about 1.6 m up)
@@ -223,7 +227,7 @@ namespace CameraView
             return focus + d * dist;
         }
 
-        static readonly RaycastHit[] edgeHits = new RaycastHit[12];
+        static readonly RaycastHit[] edgeHits = new RaycastHit[64];
 
         /// <summary>How much of five short rays from the camera into its view (two each side, one up, about
         /// 2 m) hit something solid: a post or a wall corner there fills a side of the
@@ -266,6 +270,7 @@ namespace CameraView
         static bool RayHits(Vector3 from, Vector3 dir, float reach, Transform ignoreA, Transform ignoreB)
         {
             int n = Physics.RaycastNonAlloc(from, dir, edgeHits, reach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            if (n == edgeHits.Length) Overflows++;
             for (int i = 0; i < n; i++)
             {
                 var h = edgeHits[i];
@@ -286,6 +291,7 @@ namespace CameraView
         float ClearWith(Vector3 focus, Vector3 dir, float length, float ball, Transform ignoreA, Transform ignoreB)
         {
             int n = Physics.SphereCastNonAlloc(focus, ball, dir, hits, length, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            if (n == hits.Length) Overflows++;
             float nearest = length;
             for (int i = 0; i < n; i++)
             {
@@ -364,11 +370,12 @@ namespace CameraView
         static Vector3 roomAt = new Vector3(1e6f, 0f, 0f);
         static readonly float[] free = new float[8];
 
-        static readonly RaycastHit[] rayHits = new RaycastHit[12];
+        static readonly RaycastHit[] rayHits = new RaycastHit[64];
 
         static float RayFree(Vector3 from, Vector3 dir, float reach, Transform ignore)
         {
             int n = Physics.RaycastNonAlloc(from, dir, rayHits, reach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            if (n == rayHits.Length) ViewSolver.Overflows++;
             float nearest = reach;
             for (int i = 0; i < n; i++)
             {

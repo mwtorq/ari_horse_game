@@ -470,6 +470,8 @@ namespace CameraView.EditorTools
         static void RideOnce(string name, RanchHorse horse, RanchPlayer player, Vector3[] path, float rideYaw, float speed, bool smooth)
         {
             var solver = new ViewSolver { smooth = smooth };
+            ViewSolver.Overflows = 0;
+            string scene = ScenePrint(path);
             float dt = 1f / 30f;
             int frames = 0, hidden = 0, leafy = 0, edgy = 0, bodyHidden = 0, jumpy = 0, jolts = 0;
             float worst = 0f, nearestCam = float.MaxValue, turnMax = 0f, worstJolt = 0f;
@@ -537,6 +539,30 @@ namespace CameraView.EditorTools
                       $"rider hidden {hidden}, horse partly hidden {bodyHidden} (first by {bodyBy}), camera in leaves {leafy} (first {leafAt}), solid edge by the lens {edgy}, " +
                       $"biggest jump beyond the horse's own move {worst:F2} m, nearest {nearestCam:F2} m (near {pressedBy}; jump at {jumpAt})");
             Debug.Log($"[View] series {name} ({mode}): {series}");
+            Debug.Log($"[View] scene {name} ({mode}): {scene}, crowns {Canopy.Count}, full hit buffers {ViewSolver.Overflows}");
+        }
+
+        /// <summary>A fingerprint of every collider within 10 m of the path (count, and a hash of their rounded
+        /// bounds), so two builds' rides can be told apart when the scene, not the camera, changed.</summary>
+        static string ScenePrint(Vector3[] path)
+        {
+            var b = new Bounds(path[0], Vector3.zero);
+            foreach (var p in path) b.Encapsulate(p);
+            b.Expand(new Vector3(20f, 12f, 20f));
+            var cols = Physics.OverlapBox(b.center, b.extents, Quaternion.identity, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            var keys = new System.Collections.Generic.List<string>();
+            foreach (var c in cols)
+            {
+                var cb = c.bounds;
+                keys.Add($"{c.name}|{Mathf.Round(cb.center.x * 10f)}|{Mathf.Round(cb.center.y * 10f)}|{Mathf.Round(cb.center.z * 10f)}|{Mathf.Round(cb.size.magnitude * 10f)}");
+            }
+            keys.Sort(System.StringComparer.Ordinal);
+            unchecked
+            {
+                int h = 17;
+                foreach (var k in keys) foreach (char ch in k) h = h * 31 + ch;
+                return $"{cols.Length} colliders, hash {h:X8}";
+            }
         }
 
         /// <summary>Explorable caves (world thread, B524): ride in from the mouth past the lanterns (CaveLight
