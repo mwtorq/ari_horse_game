@@ -22,8 +22,12 @@ namespace HorseChapter.UiLook.EditorTools
         {
             ("iphone", 2532, 1170, 460f, new Rect(141, 63, 2250, 1107)),          // iPhone 13/14, landscape: notch side and home bar
             ("iphone-portrait", 1170, 2532, 460f, new Rect(0, 102, 1170, 2289)),  // notch at the top, home bar at the bottom
+            ("android-portrait", 1080, 2400, 400f, new Rect(0, 80, 1080, 2256)),  // a common Android phone held upright
             ("ipad", 2160, 1620, 264f, new Rect(0, 0, 2160, 1620)),              // iPad 9th gen, landscape
             ("android", 2400, 1080, 400f, new Rect(0, 0, 2400, 1080)),           // a common 20:9 Android phone
+            ("ipad-portrait", 1620, 2160, 264f, new Rect(0, 0, 1620, 2160)),     // iPad held upright
+            ("android-small", 720, 1600, 270f, new Rect(0, 48, 720, 1552)),      // a small, low-cost Android phone held upright
+            ("android-tablet", 2000, 1200, 224f, new Rect(0, 0, 2000, 1200)),    // a 10-inch Android tablet
         };
 
         public static void Shots(string dir)
@@ -62,6 +66,11 @@ namespace HorseChapter.UiLook.EditorTools
                     catch (Exception e) { Debug.LogWarning($"[HUD] {path} failed: {e}"); }
                     finally { try { panel.show(false); } catch { } GameScreen.StopSimulating(); }
                 }
+            if (TooMuch.Count > 0)
+            {
+                foreach (var o in TooMuch) Debug.LogError("[HUD] buttons take up too much of the screen: " + o);
+                throw new HudOverflowException(TooMuch.Count + " HUD layout(s) cover too much of the screen, first: " + TooMuch[0]);
+            }
             if (Overflows.Count > 0)
             {
                 foreach (var o in Overflows) Debug.LogError("[HUD] button text does not fit: " + o);
@@ -77,6 +86,31 @@ namespace HorseChapter.UiLook.EditorTools
         public class HudOverflowException : Exception { public HudOverflowException(string m) : base(m) { } }
 
         static (MethodInfo begin, MethodInfo gui, MethodInfo end, MethodInfo push, MethodInfo pop) frame;
+        static bool noDemo;
+
+        /// <summary>One still of the scene's own on-screen drawing as it stands, at one device's size, without the
+        /// sample bubble and buttons. For other features' stills (the opening story's screen, B691).</summary>
+        public static bool Still(Camera cam, string path, string device = "iphone")
+        {
+            if (cam == null || !global::Ranch.EditorTools.ShotFilter.Want(path)) return false;
+            if (frame.begin == null)
+            {
+                var clipType = typeof(GUIUtility).Assembly.GetType("UnityEngine.GUIClip");
+                frame = (Find(typeof(GUIUtility), "BeginContainerFromOwner", 1), Find(typeof(GUIUtility), "BeginGUI", 3), Find(typeof(GUIUtility), "EndContainer", 0),
+                         clipType != null ? Find(clipType, "Internal_PushParentClip", 3) : null, clipType != null ? Find(clipType, "Internal_PopParentClip", 0) : null);
+            }
+            if (frame.begin == null || frame.gui == null || frame.end == null || frame.push == null || frame.pop == null) { Debug.Log("[HUD] still skipped: no GUI frame"); return false; }
+            foreach (var d in Devices)
+            {
+                if (d.name != device) continue;
+                GameScreen.Simulate(d.w, d.h, d.dpi, d.safe);
+                noDemo = true;
+                try { One(cam, d.w, d.h, false, path); }
+                finally { noDemo = false; GameScreen.StopSimulating(); }
+                return true;
+            }
+            return false;
+        }
 
         static MethodInfo Find(Type t, string name, int args)
         {
@@ -155,8 +189,9 @@ namespace HorseChapter.UiLook.EditorTools
                     GUI.matrix = Matrix4x4.identity;
                     GUI.color = Color.white;
                 }
-                if (demo) Demo(talk, cam);
-                if (demo && !talk) Sweep(Path.GetFileNameWithoutExtension(path));
+                capDevice = Path.GetFileNameWithoutExtension(path);
+                if (demo && !noDemo) Demo(talk, cam);
+                if (demo && !noDemo && !talk) Sweep(Path.GetFileNameWithoutExtension(path));
             }
             finally
             {
@@ -241,15 +276,53 @@ namespace HorseChapter.UiLook.EditorTools
             }
             else
             {
-                string[] names = { "Ride", "Tasks", "Bag", "Jump" };
-                float x = GameScreen.safeArea.xMax - bh * 0.3f;
-                for (int i = 0; i < names.Length; i++)
-                {
-                    float bw = bh * 2.2f;
-                    x -= bw + bh * 0.15f;
-                    Ranch.RanchHud.Button(new Rect(x, GameScreen.height * 0.5f, bw, bh), names[i], style);
-                }
+                // The riding HUD as the game lays it out (the check scene has no horse under the rider, so the
+                // still draws these buttons itself, at the game's own places from RanchHud): the riding column
+                // bottom right, the open three-dot list top right, and Menu and Bag top left. Nothing here is a
+                // made-up place, so a still never shows a button where the game has none.
+                var drawn = new List<Rect>();
+                Rect Put(Rect r) { drawn.Add(r); return r; }
+                Ranch.RanchHud.Button(Put(Ranch.RanchHud.ActionSlot(0)), "Get off", style);
+                Ranch.RanchHud.Button(Put(Ranch.RanchHud.GaitArrow(false)), Ranch.RanchHud.ArrowDown, style);
+                Ranch.RanchHud.Button(Put(Ranch.RanchHud.GaitArrow(true)), Ranch.RanchHud.ArrowUp, style);
+                Ranch.RanchHud.Button(Put(Ranch.RanchHud.JumpSlot), "Jump", style);
+                Ranch.RanchHud.Button(Put(TopLeft(0)), "Menu", style);
+                Ranch.RanchHud.Button(Put(TopLeft(1)), "Bag", style);
+                Put(Ranch.RanchHud.MenuRect());
+                Cap(drawn, "riding HUD", 0.08f);
+                var list = new[] { (0, "Map"), (2, "Call horse"), (3, "Look: turn"), (4, "Style: new"), (5, "Horse"), (6, "Stable all") };
+                foreach (var (slot, name) in list) Ranch.RanchHud.Button(Put(Ranch.RanchHud.MenuSlot(slot)), name, style);
+                Cap(drawn, "riding HUD with the three-dot list open", 0.15f);
             }
+        }
+
+        /// <summary>HUD layouts that cover too much of the screen, "device: what (share)". Fails the build (B709).</summary>
+        public static readonly List<string> TooMuch = new List<string>();
+        static string capDevice = "";
+
+        // Buttons must not take up the screen (user, Dec 24: "Buttons should NOT take up the whole screen", B709):
+        // the HUD's buttons together cover at most a small share of the screen, and the middle of the screen
+        // (the center 30% each way, where the horse and the way ahead are) is always clear of them.
+        static void Cap(List<Rect> rects, string what, float most)
+        {
+            float w = GameScreen.width, h = GameScreen.height, area = 0f;
+            var middle = new Rect(w * 0.35f, h * 0.35f, w * 0.3f, h * 0.3f);
+            bool inMiddle = false;
+            foreach (var r in rects) { area += r.width * r.height; if (r.Overlaps(middle)) inMiddle = true; }
+            float share = area / Mathf.Max(1f, w * h);
+            Debug.Log($"[HUD] {capDevice}: {what}: buttons cover {share:P0} of the screen (most {most:P0}), middle {(inMiddle ? "COVERED" : "clear")}");
+            if (share > most) TooMuch.Add($"{capDevice}: {what} covers {share:P0} of the screen (most {most:P0})");
+            if (inMiddle) TooMuch.Add($"{capDevice}: {what} has a button in the middle of the screen");
+        }
+
+        // Menu (SaveMenu.MenuButtonRect) and Bag (Backpack.ButtonRect) at their own places, top left.
+        static Rect TopLeft(int which)
+        {
+            Rect s = GameScreen.safeArea;
+            float h = Mathf.Max(30f, Ranch.RanchHud.ButtonBase * 0.075f);
+            float y = Mathf.Max(GameScreen.height - s.yMax, h * 0.5f);
+            return which == 0 ? new Rect(s.x + h * 0.5f, y, h * 2.4f, h)
+                              : new Rect(s.x + h * 0.5f + h * 2.4f + h * 0.35f, y, h * 2.6f, h);
         }
     }
 }

@@ -47,7 +47,21 @@ namespace Ranch
 
         /// <summary>The height that button sizes are worked out from (B418): the screen height, or less when
         /// the screen is narrower than it is tall, so rows of buttons still fit side by side.</summary>
-        public static float ButtonBase => Mathf.Max(240f, Mathf.Min(GameScreen.height, GameScreen.width * 0.9f));
+        public static float ButtonBase
+        {
+            get
+            {
+                float b = Mathf.Max(240f, Mathf.Min(GameScreen.height, GameScreen.width * 0.9f));
+                // A phone held upright (user, Dec 24: the buttons and words were tiny): the width alone made every
+                // button too small to tap or read, so buttons keep a least size in real terms, from the screen's
+                // dots per inch (a HUD button about 0.25 inch tall), as far as the screen's height allows.
+                // Tablets and sideways phones are already above it and do not change.
+                float dpi = GameScreen.dpi;
+                if (dpi > 50f && GameScreen.height > GameScreen.width * 1.2f)
+                    b = Mathf.Max(b, Mathf.Min(dpi * 3.4f, GameScreen.height * 0.6f));
+                return b;
+            }
+        }
 
         /// <summary>How wide a centered panel may be: its usual share of the screen, or nearly all of a narrow one.</summary>
         public static float PanelWidth(float share) => GameScreen.width * (Narrow ? Mathf.Max(share, 0.94f) : share);
@@ -320,10 +334,24 @@ namespace Ranch
         public static Rect ActionSlot(int slot, int col = 0)
         {
             // Smaller than they were (0.12 of the screen): "all the horse movement buttons are too big" (B458).
-            float h = Mathf.Max(40f, ButtonBase * 0.088f);
-            float w = h * 2.5f;
+            // Smaller again and narrower (user, Dec 24: "Buttons should NOT take up the whole screen", B709): the
+            // riding buttons are a short cluster in the lower right, as tall as the top-row buttons.
+            float h = Mathf.Max(40f, ButtonBase * 0.075f);
+            float w = h * 2.1f;
             return new Rect(GameScreen.safeArea.xMax - w - h * 0.5f - col * (w + h * 0.25f), GameScreen.height - BottomInset - (h * 1.25f) * (slot + 1) - h * 0.3f, w, h);
         }
+
+        /// <summary>The slower (left) and faster (right) gait arrows: two square buttons side by side in action
+        /// slot 1, so the riding cluster is three rows, not four (B709).</summary>
+        public static Rect GaitArrow(bool faster)
+        {
+            Rect r = ActionSlot(1);
+            float gap = r.height * 0.15f, w = (r.width - gap) * 0.5f;
+            return new Rect(faster ? r.xMax - w : r.x, r.y, w, r.height);
+        }
+
+        /// <summary>Where Jump (and the stall buttons that take its place) sits while riding: action slot 2.</summary>
+        public static Rect JumpSlot => ActionSlot(2);
 
         public static Rect MenuSlot(int i)
         {
@@ -331,17 +359,23 @@ namespace Ranch
             // smaller buttons, two across and read left to right, kept in the top quarter of the screen.
             if (GameScreen.height > GameScreen.width * 1.2f)
             {
-                float ph = Mathf.Max(38f, H * 0.8f), gap = ph * 0.14f;
+                float ph = Mathf.Max(38f, H * 0.82f), gap = ph * 0.14f;
                 float pw = Mathf.Min(ph * 3.0f, (GameScreen.safeArea.width - ph * 0.8f - gap) * 0.5f);
                 int c = i % 2, r = i / 2;
                 float right = GameScreen.safeArea.xMax - ph * 0.4f;
-                return new Rect(right - (2 - c) * pw - (1 - c) * gap, TopInset + H * 1.15f + r * (ph + gap), pw, ph);
+                // The grid starts under the coins and the time, which keep their place (B451), so it never hides them.
+                float top = Mathf.Max(TopInset + H * 1.15f, ClockRect.yMax + gap);
+                return new Rect(right - (2 - c) * pw - (1 - c) * gap, top + r * (ph + gap), pw, ph);
             }
-            float h = H, w = h * 3.6f;
+            // A compact list (B709): rows a little shorter and narrower than the top-row buttons.
+            float h = H * 0.82f, w = H * 2.7f, first = TopInset + H * 1.12f, step = h * 1.12f;
             // Rows that would run off the bottom of a short screen go on in a second column to the left.
-            int fit = Mathf.Max(1, Mathf.FloorToInt((GameScreen.height - BottomInset - TopInset - h * 0.2f) / (h * 1.15f)) - 1);
+            // The list stops above the riding buttons (bottom right), so an open list never covers them on a
+            // short, sideways screen (B707).
+            float bottom = Mathf.Min(GameScreen.height - BottomInset, ActionSlot(3).y - h * 0.2f);
+            int fit = Mathf.Max(1, Mathf.FloorToInt((bottom - first - h) / step) + 1);
             int col = i / fit, row = i % fit;
-            return new Rect(GameScreen.safeArea.xMax - w - h * 0.5f - col * (w + h * 0.2f), TopInset + h * 1.15f * (row + 1), w, h);
+            return new Rect(GameScreen.safeArea.xMax - w - H * 0.5f - col * (w + h * 0.2f), first + step * row, w, h);
         }
 
         /// <summary>True when the point is on the open list (any row), so a touch there does not move the player.</summary>

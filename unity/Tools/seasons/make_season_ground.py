@@ -16,7 +16,8 @@ A = sys.argv[1]
 OUT = os.path.join(A, 'Rider', 'Resources', 'Seasons'); os.makedirs(OUT, exist_ok=True)
 SRC = {'ranch_grass': 'Ranch/Art/Textures/terrain_grass_matte.png', 'ranch_dry': 'Ranch/Art/Textures/terrain_dry_matte.png',
        'world_grass': 'World/Art/Textures/world_grass_diff.png', 'world_meadow': 'World/Art/Textures/world_meadow_diff.png',
-       'world_forest': 'World/Art/Textures/world_forest_diff.png'}
+       'world_forest': 'World/Art/Textures/world_forest_diff.png',
+       'world_field': 'World/Art/Textures/world_field_diff.png'}       # the world's farm fields (B436: they stayed bare in winter)
 # (target color the luminance is pushed toward, how far, brightness)
 SEASON = {'summer': (np.array([1.06, 1.0, 0.62]), 0.36, 1.0),     # sun-dried, a touch golden (B270 polish)
           'fall': (np.array([1.16, 0.92, 0.5]), 0.68, 0.97), 'winter': (np.array([1.04, 0.9, 0.66]), 0.82, 0.93)}
@@ -37,7 +38,7 @@ for key, rel in SRC.items():
     lum = (a * np.array([0.3, 0.59, 0.11])).sum(-1, keepdims=True)
     for s, (tgt, k, b) in SEASON.items():
         out = (a * (1 - k) + lum * tgt * k) * b
-        if s == 'fall':
+        if s == 'fall' and key != 'world_field':       # no fallen leaves out in the open crop fields
             # Fallen leaves (B270 polish): scattered gold, rust and brown leaves lying in the grass.
             n = a.shape[0]
             r = np.random.default_rng(sum(map(ord, key)) + 90)
@@ -67,10 +68,12 @@ for key, rel in SRC.items():
 # the edges, so the snowy grass beside a path doesn't end in a hard white line. Winter only (no fall copy).
 a = np.asarray(Image.open(os.path.join(A, 'Ranch/Art/Textures/terrain_path_matte.png')).convert('RGB'), np.float32) / 255
 n = a.shape[0]
-m = np.clip((tiling_noise(n, 7, 401) * 0.7 + tiling_noise(n, 36, 402) * 0.3 - 0.5) / 0.08, 0, 1)[..., None]
+cov = tiling_noise(n, 7, 401) * 0.7 + tiling_noise(n, 36, 402) * 0.3
+m = np.clip((cov - 0.5) / 0.16, 0, 1)[..., None]                 # soft edges: thin snow fading into the dirt
+grain = tiling_noise(n, 160, 403)[..., None]                       # crusty grain, so the patches don't read as flat stone
 lum = (a * np.array([0.3, 0.59, 0.11])).sum(-1, keepdims=True)
 dirt = (a * 0.55 + lum * np.array([1.0, 0.92, 0.8]) * 0.45) * 0.86 * (1 - 0.2 * m)   # dull, dry weeds, damp dirt by the snow
-old = SNOW * 0.9 * (0.9 + 0.1 * np.clip(lum / max(1e-3, float(lum.mean())), 0, 1.5) / 1.5)   # packed, grayer snow
+old = SNOW * (0.9 + 0.06 * np.clip(lum / max(1e-3, float(lum.mean())), 0, 1.5) / 1.5 + 0.06 * grain)   # packed old snow, barely grayer than the fields
 im = Image.fromarray((np.clip(dirt * (1 - m) + old * m, 0, 1) * 255).astype(np.uint8))
 im.putalpha(13)
 im.save(os.path.join(OUT, 'ranch_path_winter.png'))

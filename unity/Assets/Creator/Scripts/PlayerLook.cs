@@ -150,7 +150,7 @@ namespace Creator
                 var names = new string[n];
                 for (int i = 0; i < n; i++) names[i] = CreatorLook.Label(CreatorLook.Coats[i]);
                 h.coatNames = names;
-                h.coatIndex = Mathf.Max(0, System.Array.IndexOf(CreatorLook.Coats, CreatorLook.Get("coat", "bay")));
+                h.coatIndex = Mathf.Max(0, System.Array.IndexOf(CreatorLook.Coats, CreatorLook.Coat()));
                 h.ApplyCoat();
             }
             h.kind = CreatorLook.Get("horseSex", "mare");

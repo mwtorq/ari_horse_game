@@ -518,6 +518,22 @@ namespace Opening.EditorTools
                     }
                     stage.face.Set(OpeningFace.Mood.Calm, 0f);
                 }
+                // The opening's own screen, at phone and tablet size: Mom's words in the bubble and nothing of the
+                // game's screen behind them (B691).
+                {
+                    stage.Go(OpeningStage.Shot.Face, 0f);
+                    stage.Update(0f);
+                    var storyGo = new GameObject("Opening Story (still)");
+                    var story = storyGo.AddComponent<OpeningStory>();
+                    try
+                    {
+                        story.PoseForStill(true, "Mom", "She swore it was like stepping into another world. Strange lights some nights. Horses that seem to understand every word.", stage, cam);
+                        foreach (var device in new[] { "iphone", "ipad" })
+                            HorseChapter.UiLook.EditorTools.HudShots.Still(cam, Path.Combine(dir, "opening-hud-" + device + ".png"), device);
+                    }
+                    catch (System.Exception e) { Debug.LogWarning("[Opening] screen still failed: " + e); }
+                    finally { story.PoseForStill(false); UnityEngine.Object.DestroyImmediate(storyGo); }
+                }
                 // The phone's own pages close up, as the rider sees them, and the hands from the side.
                 if (stage.ui != null)
                 {
