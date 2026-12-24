@@ -313,12 +313,12 @@ namespace Theater.EditorTools
             Vector3 inAt = new Vector3(TheaterAt.x, street + 1.5f, doorZ + 0.7f);
             Vector3 inSize = new Vector3(20f, 3f, 1.4f);
             Physics.SyncTransforms();
-            if (Physics.Raycast(new Vector3(TheaterAt.x, street + 1.5f, doorZ + 3f), Vector3.back, out RaycastHit wall, 25f)
-                && wall.point.z < doorZ - 6f)
+            if (Physics.Raycast(new Vector3(TheaterAt.x, street + 1.5f, doorZ + 3f), Vector3.back, out RaycastHit houseHit, 25f)
+                && houseHit.point.z < doorZ - 6f)
             {
-                inAt = new Vector3(TheaterAt.x, street + 1.5f, wall.point.z + 1f);
+                inAt = new Vector3(TheaterAt.x, street + 1.5f, houseHit.point.z + 1f);
                 inSize = new Vector3(4.4f, 3f, 3f);
-                Debug.Log("[Theater] foyer found, house doors at z " + wall.point.z.ToString("0.00"));
+                Debug.Log("[Theater] foyer found, house doors at z " + houseHit.point.z.ToString("0.00"));
             }
             Portal(root.transform, "Theater Doors", inAt, inSize, stage.arrive.position + Vector3.up * 0.1f, arriveYaw);
             Portal(root.transform, "Stage Door", stage.exit.position + Vector3.up * 1.5f, new Vector3(3f, 3f, 1.2f), outside, 0f);
