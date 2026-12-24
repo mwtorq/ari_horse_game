@@ -862,50 +862,108 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
     return x0, x1, y0, y1
 
 
-FONT5 = {  # 5 x 7 sign letters, rows top to bottom
-    "A": "01110 10001 10001 11111 10001 10001 10001", "B": "11110 10001 10001 11110 10001 10001 11110",
-    "C": "01111 10000 10000 10000 10000 10000 01111", "D": "11110 10001 10001 10001 10001 10001 11110",
-    "E": "11111 10000 10000 11110 10000 10000 11111", "F": "11111 10000 10000 11110 10000 10000 10000",
-    "G": "01111 10000 10000 10011 10001 10001 01111", "H": "10001 10001 10001 11111 10001 10001 10001",
-    "I": "11111 00100 00100 00100 00100 00100 11111", "J": "00111 00001 00001 00001 00001 10001 01110",
-    "K": "10001 10010 10100 11000 10100 10010 10001", "L": "10000 10000 10000 10000 10000 10000 11111",
-    "M": "10001 11011 10101 10101 10001 10001 10001", "N": "10001 11001 10101 10101 10011 10001 10001",
-    "O": "01110 10001 10001 10001 10001 10001 01110", "P": "11110 10001 10001 11110 10000 10000 10000",
-    "Q": "01110 10001 10001 10001 10101 10010 01101", "R": "11110 10001 10001 11110 10100 10010 10001",
-    "S": "01111 10000 10000 01110 00001 00001 11110", "T": "11111 00100 00100 00100 00100 00100 00100",
-    "U": "10001 10001 10001 10001 10001 10001 01110", "V": "10001 10001 10001 10001 10001 01010 00100",
-    "W": "10001 10001 10001 10101 10101 11011 10001", "X": "10001 10001 01010 00100 01010 10001 10001",
-    "Y": "10001 10001 01010 00100 00100 00100 00100", "Z": "11111 00001 00010 00100 01000 10000 11111",
+# B1191 (user, Dec 24: "Vary font and design of all shop and business signs", "Outside and inside signs"): the
+# landmarks' lettering is real type, cut from free sign fonts (Tools/world/art/fonts, SIL OFL / Apache 2.0), in a
+# face that suits each sign, instead of one blocky 5 x 7 letter for every building.
+SIGN_FONT_DIR = os.path.join(HERE, "art", "fonts")
+SIGN_FONTS = {"playfair": "PlayfairDisplaySC-Bold.ttf", "yeseva": "YesevaOne-Regular.ttf", "abril": "AbrilFatface-Regular.ttf",
+              "limelight": "Limelight-Regular.ttf", "bebas": "BebasNeue-Regular.ttf", "righteous": "Righteous-Regular.ttf",
+              "alfa": "AlfaSlabOne-Regular.ttf", "holtwood": "HoltwoodOneSC-Regular.ttf", "rye": "Rye-Regular.ttf",
+              "ultra": "Ultra-Regular.ttf", "lobster": "Lobster-Regular.ttf", "oleo": "OleoScript-Bold.ttf"}
+TEXT_FONT = {   # the big name signs, each in a face that suits the building
+    "POST OFFICE": "playfair", "CITY BANK": "playfair", "HARTWELL": "limelight", "AQUARIUM": "righteous",
+    "CONCERT HALL": "yeseva", "THE NIGHT SKY": "limelight", "PARKING": "bebas", "P": "bebas", "SPORTS CENTER": "alfa",
+    "CITY ZOO": "ultra", "CROWN HOTEL": "limelight", "MAJESTIC": "limelight", "NOW SHOWING": "bebas", "ICE RINK": "righteous",
+    "CITY POOL": "righteous", "CAROUSEL": "lobster", "FOR EVERY HORSE": "yeseva", "AND RIDER": "yeseva",
+    "UNION STATION": "playfair", "PUBLIC LIBRARY": "yeseva", "POLICE": "bebas", "HALL OF JUSTICE": "playfair",
+    "WELCOME": "lobster", "HORSE EXPO": "holtwood", "HOW THINGS WORK": "righteous", "GIFT SHOP": "yeseva",
+    "CANDY  POPCORN": "limelight", "SNACKS": "oleo", "SKATE HIRE": "righteous", "BOX OFFICE": "limelight",
+    "TICKETS": "bebas", "MOUNTED PATROL": "playfair", "MOUNTED UNIT": "playfair", "STAMPS  PARCELS": "playfair",
+    "TELLERS": "playfair", "REPTILES": "rye", "TO THE TOP": "righteous", "GATE A": "bebas", "TO THE PITCH": "bebas",
 }
+_FONTS, _CAP, _GLYPHS = {}, {}, {}
 
 
-def text(m, string, x, y, z, hgt, mat="t_white", vertical=False, depth=0.08):
-    """Raised block lettering on a wall facing -y, centred at (x, z): each letter is built from bars (runs of a
-    5 x 7 grid), like cut-out sign letters. vertical=True stacks the letters downward (a blade sign)."""
-    cell = hgt / 7.0
-    lw = cell * 5
-    gap = cell * 1.4
+def _sign_font(string, mat, hgt):
+    if string in TEXT_FONT:
+        return TEXT_FONT[string]
+    if mat == "g_gold":                       # gilt lettering: a serif
+        return "playfair" if hgt < 0.5 else "yeseva"
+    return "bebas" if hgt < 0.3 else "righteous"      # wayfinding and small notices: a clean sans
+
+
+def _glyphs(string, key, solid):
+    """Triangles of `string` set in font `key` at size 1 (x along the line, y up; z -0.5..0.5 when solid, else a
+    single face at z 0 facing +z), cached; plus the box (x0, x1)."""
+    ck = (string, key, solid)
+    if ck in _GLYPHS:
+        return _GLYPHS[ck]
+    if key not in _FONTS:
+        _FONTS[key] = bpy.data.fonts.load(os.path.join(SIGN_FONT_DIR, SIGN_FONTS[key]), check_existing=True)
+    cu = bpy.data.curves.new("sign_text", "FONT")
+    cu.body, cu.font, cu.size, cu.resolution_u = string, _FONTS[key], 1.0, 2
+    cu.extrude = 0.5 if solid else 0.0
+    ob = bpy.data.objects.new("sign_text", cu)
+    bpy.context.scene.collection.objects.link(ob)
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
+    verts = [tuple(v.co) for v in me.vertices]
+    faces = [tuple(p.vertices) for p in me.polygons]
+    bpy.data.objects.remove(ob)
+    bpy.data.curves.remove(cu)
+    bpy.data.meshes.remove(me)
+    xs = [v[0] for v in verts] or [0.0]
+    _GLYPHS[ck] = (verts, faces, min(xs), max(xs))
+    return _GLYPHS[ck]
+
+
+def _cap(key):
+    """Capital height of a font at size 1 (from its H), so a sign of height hgt has capitals hgt tall."""
+    if key not in _CAP:
+        v = _glyphs("H", key, False)[0]
+        _CAP[key] = max(p[1] for p in v) - min(p[1] for p in v) if v else 0.7
+    return _CAP[key]
+
+
+def text(m, string, x, y, z, hgt, mat="t_white", vertical=False, depth=0.08, font=None, yaw=0.0):
+    """Sign lettering on a wall facing -y, capitals hgt tall, centred at (x, z) (B1191: real type, see TEXT_FONT).
+    The line is never wider than the old block letters were (wide faces are narrowed to fit), so every sign still
+    fits its building. Letters are always closed solids (cut-out letters, however thin), so their faces turn the
+    right way when the mesh's normals are recalculated. vertical=True stacks the letters downward (a blade sign). yaw turns the whole sign
+    about z round (x, y)."""
+    key = font or _sign_font(string, mat, hgt)
     n = len(string)
-    tot = n * lw + (n - 1) * gap if not vertical else n * hgt + (n - 1) * gap
-    for i, ch in enumerate(string.upper()):
-        rows = FONT5.get(ch)
-        if not rows:
+    gap = hgt / 7.0 * 1.4
+    old_w = n * hgt / 7.0 * 5 + (n - 1) * gap           # width of the old 5 x 7 block line
+    solid = True
+    sc = hgt / _cap(key)
+    slot = m.slot(mat)
+    c_, s_ = math.cos(yaw), math.sin(yaw)
+    lines = [(ch, i) for i, ch in enumerate(string) if not ch.isspace()] if vertical else [(string, 0)]
+    for part, i in lines:
+        verts, faces, x0, x1 = _glyphs(part, key, solid)
+        if not verts:
             continue
+        sx = sc
+        if not vertical and (x1 - x0) * sc > old_w * 1.1:
+            sx = old_w * 1.1 / (x1 - x0)
         if vertical:
-            ox, oz = x - lw / 2, z + tot / 2 - i * (hgt + gap)
+            tot = n * hgt + (n - 1) * gap
+            zb = z + tot / 2 - i * (hgt + gap) - hgt
         else:
-            ox, oz = x - tot / 2 + i * (lw + gap), z + hgt / 2
-        for r, row in enumerate(rows.split()):
-            c = 0
-            while c < 5:
-                if row[c] == "1":
-                    c1 = c
-                    while c1 < 5 and row[c1] == "1":
-                        c1 += 1
-                    m.box(mat, (ox + (c + c1) / 2 * cell, y - depth / 2, oz - (r + 0.5) * cell), ((c1 - c) * cell, depth, cell * 1.02))
-                    c = c1
-                else:
-                    c += 1
+            zb = z - hgt / 2
+        xm = (x0 + x1) / 2
+        bv = []
+        for vx, vy, vz in verts:
+            px = (vx - xm) * sx
+            py = -depth / 2 - vz * depth
+            bv.append(m.bm.verts.new((x + px * c_ - py * s_, y + px * s_ + py * c_, zb + vy * sc)))
+        for f in faces:
+            try:
+                face = m.bm.faces.new([bv[k] for k in f])
+                face.material_index = slot
+            except ValueError:
+                pass
 
 
 def bush(m, x, y, z, r, mat="g_leaf"):
@@ -1617,17 +1675,7 @@ def pews(m, x0, x1, y0, n, z, step=1.1, mat="t_wood_old", trim="t_wood"):
 
 def text_yaw(m, string, x, y, z, hgt, mat="t_white", yaw=0.0, depth=0.02):
     """text() turned about z by yaw (radians) round (x, y): yaw -90 deg faces -x, +90 deg faces +x."""
-    class _Rec:
-        def __init__(self):
-            self.boxes = []
-        def box(self, mt, c, sz, rot=(0, 0, 0)):
-            self.boxes.append((mt, c, sz))
-    rec = _Rec()
-    text(rec, string, x, y, z, hgt, mat, depth=depth)
-    c_, s_ = math.cos(yaw), math.sin(yaw)
-    for mt, c, sz in rec.boxes:
-        dx, dy = c[0] - x, c[1] - y
-        m.box(mt, (x + dx * c_ - dy * s_, y + dx * s_ + dy * c_, c[2]), sz, rot=(0, 0, yaw))
+    text(m, string, x, y, z, hgt, mat, depth=depth, yaw=yaw)
 
 
 def showcase(m, x, y, z, w=2.6, d=0.8, h=1.05, base=0.55, body="t_wood_old", panel="t_wood", lit=True):
