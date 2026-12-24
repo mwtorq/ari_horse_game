@@ -97,6 +97,11 @@ namespace World.EditorTools
             var protos = meta.protos.Select(MakeTreePrefab).ToArray();
 
             var terrainMat = new Material(Shader.Find("Universal Render Pipeline/Terrain/Lit")) { name = "WorldTerrain" };
+            // The tiles draw instanced (drawInstanced below): the shader then reads its normals per pixel from the
+            // terrain's normal map, and needs this switch for it. A material made in code leaves it off, and the
+            // ground then gets no sky fill light on phones: slopes in shade went near black (ranch thread's lead).
+            terrainMat.SetFloat("_EnableInstancedPerPixelNormal", 1f);
+            terrainMat.EnableKeyword("_TERRAIN_INSTANCED_PERPIXEL_NORMAL");
             AssetDatabase.CreateAsset(terrainMat, Gen + "/Materials/WorldTerrain.mat");
 
             var holder = new GameObject("World").transform;
@@ -726,6 +731,7 @@ namespace World.EditorTools
                     ("world-new-arch", new Vector2(-190.0f, -2880.0f), new Vector2(-140.0f, -2892.0f), 2.5f),
                     ("world-new-hoodoos", new Vector2(-440.0f, -3070.0f), new Vector2(-520.0f, -3120.0f), 3.0f),
                     ("world-new-canyon-camp", new Vector2(480.0f, -3505.0f), new Vector2(505.0f, -3545.0f), 2.5f),
+                    ("world-new-canyon-shade", new Vector2(505.0f, -3545.0f), new Vector2(650.0f, -3500.0f), 2.4f),   // a slope in shade: sky fill light check
                     ("world-new-overlook", new Vector2(870.0f, -3370.0f), new Vector2(650.0f, -3550.0f), 4.0f),
                     ("world-new-falls", new Vector2(1095.0f, -3925.0f), new Vector2(1138.0f, -3975.0f), 2.5f),
                     ("world-new-oasis", new Vector2(-3290.0f, -3410.0f), new Vector2(-3350.0f, -3450.0f), 2.5f),

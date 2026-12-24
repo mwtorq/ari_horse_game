@@ -2022,6 +2022,10 @@ for ci_ in range(-14, 15):
             n_parks += 1
             continue
         put("CityBlock", bx_, bz_, col=1, y=c_y + 0.05)
+        # Street lamps on two opposite corners of every paved block (B756): along each street that is a lamp about
+        # every 37 m, on alternating sides. They light up after dark (World.WorldLamps).
+        for sg_ in (-1.0, 1.0):
+            put("StreetLamp", bx_ + sg_ * 29.1, bz_ + sg_ * 29.1, r=45.0 if sg_ > 0 else 225.0, col=1, y=c_y + 0.25)
         if (ci_, cj_) in CITY_MARKET_BLOCKS + CITY_ARENA + (CITY_HALL, CITY_HORSE_BLOCK) or (ci_, cj_) in LANDMARK_BLOCKS:   # market, horse market (B409), more places (B510), landmarks
             continue
         if math.hypot(ci_ - OLD_TOWN[0], cj_ - OLD_TOWN[1]) < 1.6:      # Old Town: a full row of low old buildings

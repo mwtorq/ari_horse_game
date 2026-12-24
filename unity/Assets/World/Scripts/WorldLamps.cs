@@ -13,12 +13,12 @@ namespace World
         public Vector3[] lamps;             // lamp bases, world space (set by WorldTown from props.json)
         public Material glow;               // soft warm dot, alpha blended (made by WorldTown)
         public float headHeight = 3.45f;    // the bulb of StreetLamp.fbx
-        public float lightRange = 16f;
-        public float lightPower = 3.4f;
+        public float lightRange = 24f;
+        public float lightPower = 16f;
         public float lightReach = 75f;      // real lights only on lamps this near
         public float glowReach = 320f;      // halos and ground pools out to here
         public int maxLights = 6;
-        public int maxGlows = 30;
+        public int maxGlows = 40;
 
         static readonly Color Warm = new Color(1f, 0.83f, 0.56f);
 
@@ -62,8 +62,8 @@ namespace World
             if (!holder.gameObject.activeSelf) { holder.gameObject.SetActive(true); resort = true; }
             if (resort) Sort(eye);
 
-            haloMat.SetColor("_BaseColor", new Color(Warm.r, Warm.g, Warm.b, 0.85f * night));
-            poolMat.SetColor("_BaseColor", new Color(Warm.r, Warm.g, Warm.b, 0.2f * night));
+            haloMat.SetColor("_BaseColor", new Color(Warm.r, Warm.g, Warm.b, 1f * night));
+            poolMat.SetColor("_BaseColor", new Color(Warm.r, Warm.g, Warm.b, 0.42f * night));
             for (int k = 0; k < lights.Length; k++)
             {
                 int i = k < order.Length ? order[k] : -1;
@@ -81,7 +81,7 @@ namespace World
                 if (haloR[k].enabled != on) { haloR[k].enabled = on; poolR[k].enabled = on; }
                 if (!on) continue;
                 Vector3 head = lamps[i] + Vector3.up * headHeight;
-                float s = Mathf.Lerp(1.5f, 3.2f, Mathf.InverseLerp(10f, 200f, dist[i]));   // holds its size on screen a little
+                float s = Mathf.Lerp(2.2f, 6f, Mathf.InverseLerp(10f, 250f, dist[i]));   // holds its size on screen a little
                 halos[k].SetPositionAndRotation(head, look);
                 halos[k].localScale = new Vector3(s, s, s);
                 pools[k].position = lamps[i] + Vector3.up * 0.09f;
@@ -165,7 +165,7 @@ namespace World
                 halos[k] = Quad("Halo", haloMat, out haloR[k]);
                 pools[k] = Quad("Pool", poolMat, out poolR[k]);
                 pools[k].rotation = Quaternion.Euler(90f, 0f, 0f);
-                pools[k].localScale = new Vector3(13f, 13f, 13f);
+                pools[k].localScale = new Vector3(19f, 19f, 19f);
                 bool has = glow != null;
                 haloR[k].enabled = false; poolR[k].enabled = false;
                 if (!has) { haloR[k].gameObject.SetActive(false); poolR[k].gameObject.SetActive(false); }
