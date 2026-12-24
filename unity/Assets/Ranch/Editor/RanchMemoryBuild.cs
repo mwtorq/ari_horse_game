@@ -106,7 +106,13 @@ namespace Ranch.EditorTools
                 foreach (var f in child.GetComponentsInChildren<MeshFilter>(true)) g += Geometry(f.sharedMesh);
                 if (g > checkBytes) { checkBytes = g; check = child; checkBox = box; }
             }
-            if (check != null) Aim(checkBox.center, checkBox.size, shotDir, "memory-place-built.png", render);
+            if (check != null)
+            {
+                // The check place alone, with every other place hidden, so the three stills compare only it.
+                var hidden = Isolate(places, check);
+                try { Aim(checkBox.center, checkBox.size, shotDir, "memory-place-built.png", render); }
+                finally { foreach (var h in hidden) h.SetActive(true); }
+            }
             foreach (Transform child in places)
             {
                 if (child.GetComponent<RanchPlaceStream>() != null || !streamable.Contains(child)) continue;
@@ -239,8 +245,17 @@ namespace Ranch.EditorTools
 
         /// <summary>memory-place-*.png: the place with the most geometry as built, with its meshes put back from
         /// Resources (must match), and its meshes let go again before the scene is saved.</summary>
+        static List<GameObject> Isolate(Transform places, Transform keep)
+        {
+            var hidden = new List<GameObject>();
+            foreach (Transform c in places)
+                if (c != keep && c.gameObject.activeSelf) { c.gameObject.SetActive(false); hidden.Add(c.gameObject); }
+            return hidden;
+        }
+
         static void CheckStills(RanchPlaceStream ps, string shotDir, Action<Camera, string> render)
         {
+            var hidden = Isolate(ps.transform.parent, ps.transform);
             try
             {
                 Aim(ps.center, ps.size, shotDir, "memory-place-away.png", render);
@@ -257,6 +272,7 @@ namespace Ranch.EditorTools
             {
                 ps.Release();
                 ps.missing = false;
+                foreach (var h in hidden) h.SetActive(true);
             }
         }
 
