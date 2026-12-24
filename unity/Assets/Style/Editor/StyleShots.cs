@@ -110,7 +110,7 @@ namespace Style.EditorTools
             {
                 StyleLook.Restore();
             }
-            try { Evening(cam, main, dir, render); }
+            try { Evening(cam, main, dir, render, views, grower); }
             catch (Exception e) { Debug.LogWarning("[Style] evening shots failed: " + e); }
             try { SeaShots(cam, dir, render); }
             catch (Exception e) { Debug.LogWarning("[Style] sea shots failed: " + e); }
@@ -125,8 +125,10 @@ namespace Style.EditorTools
         }
 
         /// <summary>Sunset and night stills of the yard and the lane (style-<view>-sunset/night-before/after.png): the
-        /// day clock is set to the hour and its lighting applied once, as in the game, then everything is put back.</summary>
-        static void Evening(Camera cam, Camera main, string dir, Action<Camera, string> render)
+        /// day clock is set to the hour and its lighting applied once, as in the game, then everything is put back.
+        /// Also the town, the beach and the canyon from their midday views (style-evening-<view>-sunset/night-before/after.png).</summary>
+        static void Evening(Camera cam, Camera main, string dir, Action<Camera, string> render,
+            (string name, Vector2 from, Vector2 to, float eye)[] views, World.WorldGrass grower)
         {
             var clock = UnityEngine.Object.FindFirstObjectByType<Ranch.RanchClock>();
             if (clock == null) { Debug.LogWarning("[Style] no day clock for the evening stills"); return; }
@@ -163,6 +165,48 @@ namespace Style.EditorTools
                         render(cam, Path.Combine(dir, $"style-lane-{name}-{tag}.png"));
                         StyleLook.Restore();
                     }
+                }
+                // world views at sunset and night: the last view of each name, as in the midday stills
+                foreach (string want in new[] { "town", "beach", "canyon" })
+                {
+                    int i = Array.FindLastIndex(views, x => x.name == want);
+                    if (i < 0) continue;
+                    var v = views[i];
+                    string stem = $"style-evening-{v.name}-";
+                    bool wanted = false;                        // no grass growing for skipped stills
+                    foreach (string end in new[] { "sunset-before", "sunset-after", "night-before", "night-after" })
+                        wanted |= global::Ranch.EditorTools.ShotFilter.Want(stem + end + ".png");
+                    if (!wanted) continue;
+                    var p = new Vector3(v.from.x, GroundAt(v.from.x, v.from.y) + v.eye, v.from.y);
+                    var q = new Vector3(v.to.x, GroundAt(v.to.x, v.to.y) + Mathf.Min(v.eye * 0.6f, 3f), v.to.y);
+                    cam.transform.SetPositionAndRotation(p, Quaternion.LookRotation(q - p));
+                    var grown = new System.Collections.Generic.List<Terrain>();
+                    if (grower != null)
+                        foreach (var t in Terrain.activeTerrains)
+                        {
+                            if (t == null || t.terrainData == null || t.GetComponentInParent<World.WorldGrass>() == null) continue;
+                            Vector3 o = t.transform.position, s = t.terrainData.size;
+                            if (new Rect(o.x - 200f, o.z - 200f, s.x + 400f, s.z + 400f).Contains(new Vector2(p.x, p.z)))
+                            {
+                                grower.Grow(t);
+                                grown.Add(t);
+                            }
+                        }
+                    try
+                    {
+                        foreach (var (name, hour) in new[] { ("sunset", 19.7f), ("night", 22.5f) })
+                        {
+                            clock.hour = hour;
+                            apply.Invoke(clock, null);
+                            for (int pass = 0; pass < 2; pass++)
+                            {
+                                if (pass == 1) StyleLook.Apply();
+                                render(cam, Path.Combine(dir, $"{stem}{name}-{(pass == 0 ? "before" : "after")}.png"));
+                                StyleLook.Restore();
+                            }
+                        }
+                    }
+                    finally { foreach (var t in grown) World.WorldGrass.Clear(t); }
                 }
             }
             finally

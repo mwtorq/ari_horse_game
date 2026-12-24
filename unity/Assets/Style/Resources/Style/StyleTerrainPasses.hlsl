@@ -523,7 +523,15 @@ void SplatmapFragment(
     // (gray gravel and stone are not bluer than red, so they stay as they are).
     half tundra = smoothstep(0.42h, 0.56h, min(albedo.r, albedo.g)) * smoothstep(0.035h, 0.07h, albedo.b - albedo.r);
     snow = max(snow, tundra);
-    half amount = dot(light, half3(0.3h, 0.59h, 0.11h)) * 1.3h;
+    // On flat open snow in full sun (Winter Village's square) that light passed the tonemap's white, so the
+    // whole square went one flat color with no drifts and no shadows. The snow's light in the open is capped
+    // at about what the open tundra's slopes get (they read near white and keep both), and shade keeps its
+    // share of that, so a shadow always shows. Only the brightest open snow is changed.
+    half3 lum = half3(0.3h, 0.59h, 0.11h);
+    half litOpen = lerp(0.62h, 1.0h, wrap);                         // the same light with no shadow cast on it
+    half3 lightOpen = sun.color * litOpen * 0.92h + inputData.bakedGI * occlusion * lerp(shadeTint, half3(1.0h, 1.0h, 1.0h), litOpen);
+    half open = dot(lightOpen, lum);
+    half amount = min(open * 1.3h, 1.55h) * dot(light, lum) / max(open, 0.001h);
     light = lerp(light, amount * lerp(half3(0.80h, 0.88h, 1.06h), half3(1.03h, 1.03h, 1.04h), smoothstep(0.62h, 0.95h, lit)), snow);
     // The tundra's snow is brighter than the ranch's and burned out to one flat white in the sun, which hid the
     // drifts and the shadows of houses and trees: a little less light keeps both.
