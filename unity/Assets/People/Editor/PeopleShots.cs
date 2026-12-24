@@ -320,7 +320,7 @@ namespace People.EditorTools
                             if (!bx.StartsWith("Background_") || bx.Replace("_v1", "").Replace("_v2", "") != by.Replace("_v1", "").Replace("_v2", "")) continue;
                             float dd = Vector3.Distance(walkers[x].transform.position, walkers[y].transform.position);
                             nearest = Mathf.Min(nearest, dd);
-                            if (dd < 60f) twins++;
+                            if (dd < 60f) { twins++; if (twins <= 5) Debug.Log($"[People] look-alike pair: {bx} {dd:0} m apart at {walkers[x].transform.position}"); }
                         }
                     Debug.Log($"[People] look-alike probe: {twins} pairs of one body within 60 m, nearest pair {nearest:0} m");
                 }
