@@ -78,6 +78,10 @@ def front(m, w, d, wall, cols, lay):
     lines.sort()
     for x in lines:
         m.box(wall, (x, yf, CEIL / 2), (PW, WT, CEIL))
+    # B1093: a dark stone plinth along the foot of the storefront, splashed and dirty where the street meets it
+    for sx in (-1, 1):                                  # either side of the door, not across it
+        seg = hw + 0.02 - DOOR_W / 2
+        m.box("c_plinth", (sx * (DOOR_W / 2 + seg / 2), -hd - 0.025, 0.24), (seg, 0.09, 0.48))
     for a, b in zip(lines[:-1], lines[1:]):
         if a < 0 < b:                                   # the doorway
             continue
@@ -107,7 +111,7 @@ def pendant(m, x, y, shade):
 
 # B1092: city walls are weathered (soot, rain streaks, dirt) with the copies of make_worn_tex.py
 WORN = {"t_brick": "t_brick_worn", "t_plaster": "t_plaster_worn", "c_concrete": "c_concrete_worn"}
-_ns["UVS"].update({"t_brick_worn": _ns["UVS"]["t_brick"], "t_plaster_worn": _ns["UVS"]["t_plaster"],
+_ns["UVS"].update({"c_plinth": _ns["UVS"]["c_concrete"], "t_brick_worn": _ns["UVS"]["t_brick"], "t_plaster_worn": _ns["UVS"]["t_plaster"],
                    "c_concrete_worn": _ns["UVS"]["c_concrete"]})
 SKIN = {"c_fac_brick": "t_brick_worn", "c_fac_tile": "t_plaster_worn", "c_fac_concrete": "c_concrete_worn"}
 
@@ -387,7 +391,7 @@ def shell(m, w, d, wall, accent, solid, lay):
                 if not -idp / 2 + 1.0 < y < idp / 2 - 1.0:
                     continue
                 m.box("t_white", (x, y, CEIL - 0.02), (0.72, 1.32, 0.03))                          # panel frame
-                m.box("lamp_bulb", (x, y, CEIL - 0.037), (0.6, 1.2, 0.01))                          # lit diffuser
+                m.box("lamp_panel", (x, y, CEIL - 0.037), (0.6, 1.2, 0.01))                         # lit diffuser (B1093)
 
 
 # ------------------------------------------------------------------ the floor of a big shop

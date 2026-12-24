@@ -24,6 +24,7 @@ The live status of each item, by backlog ID, is in [`docs/request-backlog.md`](d
 These are stills rendered by the Unity build itself on CI, not captures from a phone, in the default (realistic) style.
 The first six rows are from run [51388819481](https://github.com/mwtorq/ari_horse_game/actions/runs/51388819481) (December 23, 2026);
 the ranch, house, opening and older town rows below them are from run [50634115913](https://github.com/mwtorq/ari_horse_game/actions/runs/50634115913) (December 20, 2026).
+The Grand Theater row is from run [51631497376](https://github.com/mwtorq/ari_horse_game/actions/runs/51631497376) (December 24, 2026).
 Work is still in progress.
 
 | | |
@@ -34,6 +35,8 @@ Work is still in progress.
 | Gary's Tack Shop: saddles and bridles on the walls | Mary's Treats: feed and treats on the shelves |
 | ![The city Main Street](docs/screenshots/city-main-street.jpg) | ![The show grounds from above](docs/screenshots/show-grounds.jpg) |
 | The city's Main Street | The show grounds: dressage arena, jump ring, racetrack and barrel pen |
+| ![The Grand Theater from the balcony](docs/screenshots/theater-house.jpg) | ![A rider in the red show coat and top hat on a horse in a show blanket](docs/screenshots/theater-rider-costume.jpg) |
+| The Grand Theater from the balcony: gilt boxes, red velvet and a painted barn backcloth | On stage in the show coat and top hat, the horse in its spangled blanket |
 | ![Pine Hollow, a small town on the long road](docs/screenshots/small-town-pine-hollow.jpg) | ![Inside a cave under a hill](docs/screenshots/cave-inside.jpg) |
 | Pine Hollow, one of eleven small towns | A cave passage you can ride through |
 | ![The winter village](docs/screenshots/village-winter.jpg) | ![The desert village](docs/screenshots/village-desert.jpg) |
@@ -174,7 +177,7 @@ Close by are a small American country town and four neighbor farms (Heather's, A
 Forests and a darker pine forest lie between them.
 Farther out:
 - a big **city** filling the northeast corner, about 1.3 square miles of blocks with towers downtown and lower streets farther out, small parks and 54 landmarks to find: Central Park with its bandshell (climb onto the stage among the band's chairs, a green room behind the shell) and a park café pavilion (a veranda, a café counter under a menu board with cakes under glass, an ice cream freezer, tables with flowers under green lamps, white wainscot and tall windows onto the park, and a boat and bike hire desk with helmets),
-  the City Hall clock tower and City Hall itself (a rotunda lobby with marble slab floors, panelled walls and a coffered ceiling, the city seal inlaid in the floor as a stone compass under a chandelier and four columns, twin marble stairs up to a gallery of past mayors, the clerk's counter, a panelled council chamber with public seats and a dais between flags, the mayor's office with a bookcase wall, a banker's lamp and a portrait, and a records room of filing cabinets and a map table),
+  the City Hall clock tower and City Hall itself (a rotunda lobby with marble slab floors, panelled walls and a coffered ceiling, the city seal inlaid in the floor as a stone compass under a chandelier and four columns, twin marble stairs up to a gallery of past mayors, the clerk's counter, a panelled council chamber under a coffered ceiling, with wooden public pews and a dais between flags, the mayor's office with a bookcase wall, a banker's lamp and a portrait, and a records room of filing cabinets and a map table),
   Union Station (a concourse of big pale stone tiles between walls of dressed stone blocks, under tall arched windows and a timber-beamed ceiling, its name in brass over a big clock between potted palms, with an oak ticket office of four numbered brass-grilled windows under a lettered TICKETS frieze, a departures board, a hanging clock, an information kiosk, benches, luggage trolleys, a flower stall, a newsstand and a cafe, with signed doors out to the platforms),
   the Bus Terminal (a tiled waiting hall with a wood dado under high windows, a signed ticket counter, benches with luggage, a departures board, a route map, a clock, travel posters, a coffee kiosk and vending machines, beside numbered covered bus bays where city buses wait, each with doors, window pillars, a lit route sign, mirrors and bumpers),
   the City Museum (a dinosaur skeleton with an info stand in a warm, stone-floored great hall under banners and a lit skylight, a big globe, rose-walled galleries of landscapes and portraits with name cards above a wood dado rail, statues, vases, two suits of armor and a gilded sarcophagus, and a gift shop with its name in gold over the door),
@@ -272,6 +275,10 @@ Farther out:
   Gannet Rock, a small island of bare rock and sea grass, sits in the gulf's mouth.
   The Mossy Cave is in the hills above the east shore.
 - the **old sea bed**, the wide prairie the smaller sea left between the ranch and the west, crossed by a prairie road from the beach lane to the west coast road, with a lane to Driftwood Cove and a shallow ford over the river (Prairie Ford)
+- **landmarks on the old sea bed**: Wild Horse Flats, an open grass plain with no trees, and the Endurance Trail, a 1.5 mi loop of stone cairns off the west coast road
+- Willowmere, a hamlet on the prairie road with an inn for the night (no shops yet), and Cattle Drive Camp, a drovers' camp off the west coast road where you can also sleep
+- Sunflower Fields west of the ranch, a Picnic Meadow by the beach lane, the Rodeo Grounds (an arena with barrels and a grandstand), and the Hunt Club with a polo field and a course of brush fences and logs
+- the Old Stone Bridge, a ruined arch where the prairie road crosses Pine Brook, and in the north-west, Bison Ranch (no bison yet), Blackberry Homestead (both with a bed for the night) and the Hawk Ridge Overlook tower
 - the **north**: a road from Pine Hollow along the foothills to the city's west side, with the town of Fernhill, Mirror Lake (a shallow lake to wade, with a pier and a rowboat),
   castle ruins on a foothill, farm fields, and under the north rim an old quarry cut into the hillside and a ranger station with a fire lookout
 - **street lamps that light up after dark** in the town, the small towns and the city (two on every city block): each lamp glows and throws a warm pool of light on the street, coming on through dusk
@@ -370,6 +377,7 @@ You hear the city as you ride in: a steady traffic hum by day, quieter at night,
 Realism is the hard bar.
 The goal is a believable American countryside with real-proportioned horses and people, matte dry turf, hinged stall gates on posts and a rider who sits astride.
 Indoors, up to four lamps light each wall and floor (two on devices with 3 GB of memory or less), so rooms with several lamps no longer look flat.
+Ranch ground on slopes that face away from the sun is lit by the sky, as in life, instead of going near black.
 It must never look blocky, voxel, bubbly or chibi.
 The look is judged against the concept art in [`media/`](media/), above all the "farm fifteen years ago" frame.
 Every model, texture and sound is free (CC0, CC BY or MIT), the Signika font is free under the SIL Open Font License, and all are credited in [`unity/THIRD_PARTY_NOTICES.md`](unity/THIRD_PARTY_NOTICES.md).
@@ -600,7 +608,7 @@ Use those only for testing a branch.
   Blacks run from the blue-black Percheron and raven Arabian to a brown-black Thoroughbred, and the Quarter Horse comes in red dun and the Icelandic in yellow dun.
   Bays and buckskins vary as well: a blood bay Morgan, a light bay Quarter Horse, a dark bay Thoroughbred, a dappled bay Andalusian, a wild bay Mustang, and golden, sooty and pale buckskins.
   More breeds wear their own shade: a deep golden bay and a pale cream buckskin Akhal-Teke with a sheen, a red buckskin Morgan, a dappled buckskin Missouri Fox Trotter, a bay Knabstrupper with white snowflake spots, a very dark bay Shetland pony with a mealy muzzle, and a bay dun Connemara.
-  Grays differ too: a Shire with a dark head and legs, a steel-gray Hanoverian and a silver-gray Akhal-Teke, plus a dusky dun and a sooty palomino Mustang.
+  Grays differ too: a Shire with a dark head and legs, a steel-gray Hanoverian and a pewter-gray Akhal-Teke with a silver sheen, plus a dusky dun and a sooty palomino Mustang.
   The light riding breeds differ in outline too: the Arabian has a small, fine head and carries its tail high, the Akhal-Teke is tall and leggy with a long, upright neck, and the Andalusian and Lipizzaner are compact and deep-bodied on sturdy legs, with thick, crested necks held high and arched at the poll.
 - **Coats:** every breed comes in the real colors of its breed among the nine classic coats: chestnut, bay, dapple gray, black, dun, buckskin, palomino, appaloosa (leopard spots) and pinto, all from photo-based textures, 126 coats across the 33 breeds.
   So a Mustang can be grulla, dun, bay, buckskin, chestnut, black, pinto or palomino, a Welsh pony palomino and a Falabella spotted, while the Friesian stays black, the Fjord dun and the Paint pinto, as in real life (B770).
@@ -867,7 +875,7 @@ Use those only for testing a branch.
   Each has a face of their own: a different nose, jaw, chin, cheeks, mouth, eyelids and brows, a fuller or leaner face, some older and gray, some weathered from the road (33 MakeHuman face shapes, on the travelers only),
   skin tones over a wide range, a resting smile or road-tired brows, and hair from blonde and auburn to black and gray.
   They walk or trot on the right-hand side of the road, stop for you, and turn back at a town's edge.
-  They carry their load behind the saddle: leather saddlebags, a rolled blanket, or both, in different colors, and English saddles sit on pads of different colors.
+  They carry their load behind the saddle: leather saddlebags with buckled straps, a rolled blanket, or both, in different colors, and English saddles sit on pads of different colors.
   Their horses differ a little in size.
   You hear their hoofbeats in step with the walk or trot, fading with distance, and now and then a snort or a blow when a horse stops or grazes, and at a trot their horses kick up the same puffs of dust on dry dirt roads as yours.
   Some of their horses wear soft-edged white markings, a star, a strip or a blaze on the face and white socks or stockings on the legs, and each mane and tail is a shade lighter, darker, redder or grayer than the next within the coat's natural range.
@@ -936,8 +944,8 @@ Use those only for testing a branch.
   Gus's Grocery is a supermarket with aisles of shelves and a produce row, Ida's Horse Feed is a farm supply warehouse with a loading dock, Vera's Vet Clinic is a two-floor animal hospital and Leo's Diner is a full-size diner.
   Owen's Tack, Nora's Clothing, Jade's Jewelers, Ben's Books, Gwen's Gifts, Bea's Bakery and Cal's Café are four- to six-storey brick, stone or tile shop buildings, several with iron fire escapes and rooftop water tanks, and Finn's Farrier has a shoeing bay door.
   Inside, each ground floor is a full shop floor with rows of display tables, more pendant lamps and wider lighting.
-  Their ceilings are flat and plastered with a crown molding, and the supermarket, feed warehouse and vet clinic have rows of lit ceiling panels.
-  The walls show their age, with soot, rain streaks and dirt on the brick, render and concrete.
+  Their ceilings are flat and plastered with a crown molding, and the supermarket, feed warehouse and vet clinic have rows of glowing ceiling panels.
+  The walls show their age, with soot, rain streaks and dirt on the brick, render and concrete, and a dark stone plinth runs along the foot of each storefront.
   Their upper floors have real windows set in brick, render or stone, with frames, sills, lintels and glass that lights up at night, brick string courses, rain downpipes and a few window air conditioners.
   Street trees in grates, flower planters and crosswalks line it.
   Cars and pickups in different colors are parked along both curbs, and its corners have traffic signals, street name signs, hydrants and litter bins; the city buildings have cornices, shop awnings, rooftop air conditioners and iron fire escapes.
