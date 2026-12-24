@@ -681,6 +681,10 @@ namespace World.EditorTools
                     ("world-city-stadium", new Vector2(3959.0f, 3415.0f), new Vector2(4079.0f, 3535.0f), 40.0f),
                     ("world-city-museum", new Vector2(3820.0f, 3510.0f), new Vector2(3820.0f, 3572.0f), 2.0f),
                     ("world-city-horse-market", new Vector2(3052.0f, 2918.0f), new Vector2(3068.0f, 2964.0f), 2.2f),
+                    // the City Horse Market grounds on four blocks by the road in (B1080): from the air, the gate, the yard
+                    ("world-city-horse-market-air", new Vector2(2985.0f, 2835.0f), new Vector2(3117.0f, 2943.0f), 75.0f),
+                    ("world-city-horse-market-gate", new Vector2(3012.0f, 2938.0f), new Vector2(3117.0f, 2943.0f), 1.8f),
+                    ("world-city-horse-market-yard", new Vector2(3160.0f, 2890.0f), new Vector2(3090.0f, 2975.0f), 6.0f),
                     ("world-city-skyline", new Vector2(2750.0f, 2650.0f), new Vector2(3450.0f, 3350.0f), 25.0f),
                     ("world-city-theater", new Vector2(3590.0f, 3338.0f), new Vector2(3598.0f, 3276.0f), 2.0f),
                     ("world-city-equestrian", new Vector2(2985.0f, 3519.0f), new Vector2(2895.0f, 3609.0f), 12.0f),
