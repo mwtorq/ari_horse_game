@@ -578,8 +578,8 @@ namespace Ranch.EditorTools
                             try
                             {
                                 if (ra != null) { ra.Rebind(); ra.SetBool("Riding", true); ra.Update(0f); ra.Update(0.4f); ra.Update(0.4f); }
-                                cam.transform.position = t.position + t.right * 3.4f + Vector3.up * 1.8f + t.forward * 0.6f;
-                                cam.transform.LookAt(t.position + Vector3.up * 1.7f);
+                                cam.transform.position = t.position + t.right * 2.5f + Vector3.up * 1.7f + t.forward * 0.15f;
+                                cam.transform.LookAt(t.position + Vector3.up * 1.6f - t.forward * 0.1f);
                                 rr.PoseCanterSeatForStill(phase);
                                 Render(cam, Path.Combine(dir, $"ranch-rider-canter-seat-{label}.png"), 1280, 720);
                             }
