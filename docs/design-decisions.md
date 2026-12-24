@@ -379,6 +379,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 20 (B333):** the rider's face shows emotion during the call with Mom.
 - **Dec 23 (B582):** opening background sounds normal and simple, fit for New York City.
 - **Dec 23 (B586):** the opening can't be skipped the first time on a device or for the first profile; after that it always can.
+- **Dec 24 (B691):** nothing from the game's own screen shows during the opening (no coin or gem icons, no empty boxes); what people say comes in the speech bubble, two lines at a time.
+- **Dec 24 (B692):** no spooky sound when the mystery of the ranch land is mentioned ("not helpful"). The far-off siren is gone; the scene keeps only its plain, quiet city sounds.
 
 ## 16. Time, seasons, sleep and staying out
 

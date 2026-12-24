@@ -236,24 +236,22 @@ namespace Opening
             else ringSrc.Stop();
         }
 
-        /// <summary>New York through a closed window, kept plain: now and then a distant car horn, and at most one
-        /// far-off siren some way into the scene. No beds, nothing close.</summary>
+        /// <summary>New York through a closed window, kept plain: now and then a distant car horn. No beds,
+        /// nothing close, and no siren: its far-off wail came in as Mom spoke of the land's secrets and read as
+        /// spooky music (user, Dec 24 2026, B692).</summary>
         IEnumerator City()
         {
             float start = Time.unscaledTime;
             float next = start + UnityEngine.Random.Range(6f, 10f);
-            bool sirenPlayed = false;
             while (cityOn)
             {
                 if (Time.unscaledTime >= next)
                 {
-                    bool siren = !sirenPlayed && Time.unscaledTime - start > 35f && UnityEngine.Random.value < 0.5f;
-                    var clip = SoundBank.Pick(siren ? "Opening/City/siren" : "Opening/City/horn");
+                    var clip = SoundBank.Pick("Opening/City/horn");
                     if (clip != null)
                     {
-                        citySrc.pitch = siren ? 1f : UnityEngine.Random.Range(0.92f, 1.05f);
-                        citySrc.PlayOneShot(clip, (siren ? 0.12f : UnityEngine.Random.Range(0.06f, 0.11f)) * AmbientVol);
-                        if (siren) sirenPlayed = true;
+                        citySrc.pitch = UnityEngine.Random.Range(0.92f, 1.05f);
+                        citySrc.PlayOneShot(clip, UnityEngine.Random.Range(0.06f, 0.11f) * AmbientVol);
                     }
                     next = Time.unscaledTime + UnityEngine.Random.Range(14f, 26f);
                 }

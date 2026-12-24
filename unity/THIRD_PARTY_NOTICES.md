@@ -174,7 +174,6 @@ No attribution is required; recorded here for provenance. Files under `unity/Ass
 | [Phone Vibrating](https://freesound.org/s/730939/) | SoundBiterSFX | `Opening/Phone/vibrate` |
 | [Message Received Chime](https://freesound.org/s/879791/) | Qvantor | `Opening/Phone/message` |
 | [Message Receive](https://freesound.org/s/760369/) | Froey_ | `Opening/Phone/tap` |
-| [AmbientSiren](https://freesound.org/s/796199/) | Colin.LeBlanc.Sound | `Opening/City/siren` (two cuts) |
 | [Car Horn Honk 01 - Single, Distant](https://freesound.org/s/553150/) | Brett+Butter | `Opening/City/horn` |
 | [CarArriveAndStop.wav](https://freesound.org/s/136536/) | jmdh | `Opening/Car/arrive` |
 | [car door close.wav](https://freesound.org/s/173009/) | ninebilly | `Opening/Car/door` |
