@@ -453,6 +453,7 @@ Use those only for testing a branch.
   and the sky and fog shift with them (in winter the snow brightens the light, so snowfields and shaded slopes read white in low winter sun).
   Light snow falls on about two winter days in three, and in fall a few leaves drift down around you.
   Nothing falls indoors or under a roof.
+  In spring some boughs of the broadleaf trees carry white and pale pink blossom.
   In winter, footprints and hoof prints show in the snow, in both looks.
   The tundra keeps its snow all year.
 - **Kitchen garden:** six raised beds in the picket-fenced yard.

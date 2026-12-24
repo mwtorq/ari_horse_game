@@ -119,7 +119,7 @@ namespace Rider.EditorTools
                 foreach (Seasons.Season s in Enum.GetValues(typeof(Seasons.Season)))
                 {
                     Seasons.Look.Restore();
-                    if (s != Seasons.Season.Spring) Seasons.Look.Apply(s);
+                    Seasons.Look.Apply(s);                               // spring too: it has its own tints and blossom
                     RenderSettings.fogColor = fog; RenderSettings.ambientSkyColor = skyA;
                     RenderSettings.ambientEquatorColor = eqA; RenderSettings.ambientGroundColor = gndA;
                     Seasons.Sky(s, 1f);                                  // the season's light, as in the game
