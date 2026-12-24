@@ -923,6 +923,21 @@
    ]
   },
   {
+   "m": "LmMarketHall",
+   "lampsFlat": [
+    8,
+    5.0,
+    0,
+    2.8,
+    14.0,
+    -8,
+    5.0,
+    0,
+    2.8,
+    14.0
+   ]
+  },
+  {
    "m": "LmMonument",
    "lampsFlat": [
     0,

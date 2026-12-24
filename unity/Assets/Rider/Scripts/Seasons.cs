@@ -96,7 +96,7 @@ namespace Rider
 
         /// <summary>Tints this frame's fog and ambient light for the season (after RanchClock has set them).
         /// In winter the snow throws light back up (B436): brighter sky and ground ambient, so snowfields and
-        /// shaded slopes read white instead of gray. Public for the CI stills.</summary>
+        /// shaded slopes read white instead of gray (slopes facing away from the sun got about half the light). Public for the CI stills.</summary>
         public static void Sky(Season s, float day)
         {
             Color tint = FogTint(s);
@@ -104,9 +104,9 @@ namespace Rider
             RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, RenderSettings.ambientEquatorColor * Color.Lerp(Color.white, tint, 0.6f), day);
             SnowVolume().weight = s == Season.Winter ? day : 0f;
             if (s != Season.Winter) return;
-            RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, RenderSettings.ambientSkyColor * 1.3f, day);
-            RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, RenderSettings.ambientEquatorColor * 1.22f, day);
-            RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, Color.Lerp(RenderSettings.ambientGroundColor, new Color(0.78f, 0.8f, 0.85f), 0.5f), day);
+            RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, RenderSettings.ambientSkyColor * 1.55f, day);
+            RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, RenderSettings.ambientEquatorColor * 1.35f, day);
+            RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, Color.Lerp(RenderSettings.ambientGroundColor, new Color(0.82f, 0.84f, 0.9f), 0.7f), day);
         }
 
         static Volume snowVolume;
@@ -175,7 +175,7 @@ namespace Rider
                 if (n == "layer_grass") return "ranch_grass";
                 if (n == "layer_dry") return "ranch_dry";
                 if (n == "layer_path") return "ranch_path";           // winter only: patchy old snow (B436)
-                if (n == "grass" || n == "meadow" || n == "forest") return "world_" + n;
+                if (n == "grass" || n == "meadow" || n == "forest" || n == "field") return "world_" + n;   // field: B436
                 return null;
             }
 

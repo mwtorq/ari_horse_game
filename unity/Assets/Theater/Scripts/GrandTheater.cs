@@ -153,10 +153,7 @@ namespace Theater
         void LateUpdate()
         {
             if (!inside) return;
-            RenderSettings.ambientSkyColor *= 0.3f;
-            RenderSettings.ambientEquatorColor *= 0.3f;
-            RenderSettings.ambientGroundColor *= 0.3f;
-            RenderSettings.reflectionIntensity *= 0.3f;
+            TheaterStage.LightInside();
             var clock = RanchClock.Instance;
             var sun = clock != null ? clock.GetComponent<Light>() : null;
             if (sun != null) sun.intensity = 0f;
