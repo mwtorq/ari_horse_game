@@ -8,8 +8,14 @@ namespace Ranch
     /// animator blends idle, walk, trot, canter and gallop from the real ground speed.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
-    public class RanchHorse : MonoBehaviour
+    public class RanchHorse : MonoBehaviour, IRiderMount
     {
+        // The rider figure reads these through IRiderMount (shared with the travelers' horses, B790).
+        Transform IRiderMount.seat => seat;
+        Transform IRiderMount.backBone => backBone;
+        float IRiderMount.riderLegSpread => riderLegSpread;
+        float[] IRiderMount.gaitSpeeds => gaitSpeeds;
+
         /// <summary>Goes up when horses are added at run time (Backlog.HorseDealer), so cached horse lists refresh.</summary>
         public static int Roster;
         public static readonly string[] GaitNames = { "Halt", "Walk", "Trot", "Canter", "Gallop" };

@@ -68,7 +68,7 @@ namespace Opening
                 case Mood.Shock: want[Surprise] = 42f; want[Brows] = 40f; break;      // lips only just parted: an open mouth shows the flat inner lip
                 case Mood.Sad: want[Sad] = 60f; want[Brows] = 42f; want[Closed] = 14f; break;
                 // Crying: inner brows up and pinched (Cry + Sad + Brows), lids well down, corners of the mouth down.
-                case Mood.Cry: want[Cry] = 60f; want[Sad] = 30f; want[Brows] = 34f; want[Closed] = 30f; break;
+                case Mood.Cry: want[Cry] = 42f; want[Sad] = 22f; want[Brows] = 42f; want[Closed] = 34f; break;      // the brows and lids carry it; a deep frown read as a mask
                 // Moved: still tearful, a small smile coming through.
                 case Mood.Moved: want[Sad] = 24f; want[Cry] = 14f; want[Smile] = 34f; want[Brows] = 34f; want[Closed] = 16f; break;
                 case Mood.Amazed: want[Surprise] = 44f; want[Smile] = 52f; want[Brows] = 30f; break;
@@ -249,9 +249,9 @@ namespace Opening
                     float fromTip = tip - d;
                     float bead = Mathf.Exp(-(fromTip * fromTip) / (0.0016f * 0.0016f));           // the drop at the head
                     float atLid = Mathf.Exp(-(d * d) / (0.003f * 0.003f));                        // wet at the lid
-                    float w = 0.0006f + 0.0011f * bead + 0.0006f * atLid;
+                    float w = 0.0011f + 0.0015f * bead + 0.0008f * atLid;     // wide enough to read from the story camera, not only in a close-up
                     if (k == Steps) w *= 0.35f;                                                 // rounded end
-                    float lift = 0.00025f + 0.0007f * bead;
+                    float lift = 0.0003f + 0.0009f * bead;
                     verts.Add(c + nn * lift - side * w); verts.Add(c + nn * lift + side * w);
                     norms.Add((nn - side * 0.6f).normalized); norms.Add((nn + side * 0.6f).normalized);
                     if (k > 0) { int a = (k - 1) * 2; tris.Add(a); tris.Add(a + 2); tris.Add(a + 1); tris.Add(a + 1); tris.Add(a + 2); tris.Add(a + 3); }
