@@ -3208,6 +3208,16 @@ def lm_stadium_in(m):
     _RING(m, "c_fac_concrete", (0, 0, 0), 58.0, 62.0, 3.0, 20.0, segs=48)
     _RING(m, "c_roof", (0, 0, 0), 46.0, 63.0, 22.0, 22.8, segs=48)
     m.box("t_iron", (0, -49.5, 2.85), (5.6, 25.0, 0.1))                      # tunnel roof under the stands
+    for k in range(6):                                                    # tunnel lights, team banners, turnstiles
+        m.box("lamp_glass", (0, -60.0 + k * 4.2, 2.78), (1.2, 0.3, 0.05))
+    for sx in (-1, 1):
+        for k in range(3):
+            m.box(("t_blue", "t_red")[sx > 0], (sx * 2.68, -56.0 + k * 6.0, 1.7), (0.04, 1.6, 1.8))
+            m.box("t_white", (sx * 2.66, -56.0 + k * 6.0, 1.7), (0.02, 0.9, 0.2))
+    for k in range(4):
+        x = -1.8 + k * 1.2
+        m.box("t_iron", (x, -61.0, 0.5), (0.25, 0.9, 1.0))
+        m.beam("t_iron", (x + 0.12, -61.0, 0.95), (x + 0.6, -61.0, 0.95), 0.04)
     for sx in (-1, 1):
         m.box("t_wall_gray", (sx * 2.75, -49.5, 1.5), (0.1, 25.0, 3.0))
     for a in range(0, 360, 30):
@@ -3554,7 +3564,24 @@ def city_hall_in(m):
         m.cyl("t_iron", (sx * 2.4, y0 + 1.6, F), 0.05, 2.2, sides=6)
         m.box(("t_red", "t_blue")[sx > 0], (sx * 2.4 + 0.4, y0 + 1.6, F + 1.8), (0.8, 0.02, 0.6))
     rug(m, 0, -9.0, F, 3.0, 7.0, "t_red", "g_gold")
-    pendant(m, 0, -4.0, F + HH, drop=1.4, shade="g_gold")
+    m.box("t_stone", (0, y1 - 8.0, F + 2.3), (14.0, 2.0, 0.2))                 # the gallery joining the two stairs
+    m.box("t_plaster", (0, y1 - 8.0, F + 2.15), (14.0, 2.0, 0.1))
+    for x in [k * 0.7 - 6.3 for k in range(19)]:
+        m.cyl("g_gold", (x, y1 - 8.95, F + 2.4), 0.03, 0.9, sides=6)
+    m.box("g_gold", (0, y1 - 8.95, F + 3.32), (14.0, 0.06, 0.06))
+    for sx in (-1, 1):                                                    # four columns round the rotunda
+        for sy in (-1, 1):
+            m.cyl("t_plaster", (sx * 4.0, -4.0 + sy * 3.0, F), 0.32, HH, sides=14)
+            m.box("t_trim", (sx * 4.0, -4.0 + sy * 3.0, F + HH - 0.2), (0.9, 0.9, 0.3))
+            m.box("t_trim", (sx * 4.0, -4.0 + sy * 3.0, F + 0.15), (0.8, 0.8, 0.3))
+    for k in range(10):                                                   # the chandelier over the seal
+        a = 2 * math.pi * k / 10
+        m.cyl("lamp_bulb", (math.cos(a) * 1.1, -4.0 + math.sin(a) * 1.1, F + HH - 1.6), 0.08, 0.16, sides=6)
+        m.beam("g_gold", (0, -4.0, F + HH - 1.4), (math.cos(a) * 1.1, -4.0 + math.sin(a) * 1.1, F + HH - 1.6), 0.03)
+    m.cyl("g_gold", (0, -4.0, F + HH - 1.5), 0.25, 0.3, sides=10)
+    m.beam("t_iron", (0, -4.0, F + HH - 1.2), (0, -4.0, F + HH), 0.02)
+    for k in range(4):                                                    # past mayors on the gallery wall
+        picture(m, -5.4 + k * 3.6, y1, F + 4.2, 1.0, 1.3, axis='x', mat="t_canvas", sgn=-1)
     # the council chamber (west): a horseshoe of desks round the mayor's bench, seats for the public
     m.box("t_wood", (-(x1 - 2.0), 9.0, F + 0.3), (3.6, 1.0, 0.6))
     m.box("t_wood", (-(x1 - 3.0), 9.0, F + 0.9), (3.0, 0.8, 1.0))
