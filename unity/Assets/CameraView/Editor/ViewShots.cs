@@ -471,7 +471,9 @@ namespace CameraView.EditorTools
         {
             var solver = new ViewSolver { smooth = smooth };
             ViewSolver.Overflows = 0;
-            string scene = ScenePrint(path);
+            ViewSolver.StartTestClock();
+            Transform riderT = player != null ? player.transform : null;
+            string scene = ScenePrint(path, horse.transform, riderT);
             float dt = 1f / 30f;
             int frames = 0, hidden = 0, leafy = 0, edgy = 0, bodyHidden = 0, jumpy = 0, jolts = 0;
             float worst = 0f, nearestCam = float.MaxValue, turnMax = 0f, worstJolt = 0f;
@@ -532,27 +534,32 @@ namespace CameraView.EditorTools
                     if (frames % 2 == 0) series.Append(d.magnitude.ToString("F1")).Append(',').Append(Mathf.Repeat(Mathf.Atan2(-d.x, -d.z) * Mathf.Rad2Deg - yaw + 180f, 360f).ToString("F0")).Append(';');
                     last = cam; lastLook = look;
                     frames++;
+                    ViewSolver.TestClock += dt;
                 }
             }
             string mode = smooth ? "new" : "old";
             Debug.Log($"[View] ride {name} ({mode} camera): {frames} frames, jolts {jolts} (worst {worstJolt:F2} m), fast frames {jumpy}, view changes {solver.Switches}, sharpest turn {turnMax:F1} deg in a frame, " +
                       $"rider hidden {hidden}, horse partly hidden {bodyHidden} (first by {bodyBy}), camera in leaves {leafy} (first {leafAt}), solid edge by the lens {edgy}, " +
                       $"biggest jump beyond the horse's own move {worst:F2} m, nearest {nearestCam:F2} m (near {pressedBy}; jump at {jumpAt})");
+            ViewSolver.TestClock = -1f;
             Debug.Log($"[View] series {name} ({mode}): {series}");
             Debug.Log($"[View] scene {name} ({mode}): {scene}, crowns {Canopy.Count}, full hit buffers {ViewSolver.Overflows}");
         }
 
         /// <summary>A fingerprint of every collider within 10 m of the path (count, and a hash of their rounded
         /// bounds), so two builds' rides can be told apart when the scene, not the camera, changed.</summary>
-        static string ScenePrint(Vector3[] path)
+        static string ScenePrint(Vector3[] path, Transform horse, Transform rider)
         {
             var b = new Bounds(path[0], Vector3.zero);
             foreach (var p in path) b.Encapsulate(p);
             b.Expand(new Vector3(20f, 12f, 20f));
             var cols = Physics.OverlapBox(b.center, b.extents, Quaternion.identity, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             var keys = new System.Collections.Generic.List<string>();
+            int counted = 0;
             foreach (var c in cols)
             {
+                if (c.transform.IsChildOf(horse) || (rider != null && c.transform.IsChildOf(rider))) continue;   // they ride the path
+                counted++;
                 var cb = c.bounds;
                 keys.Add($"{c.name}|{Mathf.Round(cb.center.x * 10f)}|{Mathf.Round(cb.center.y * 10f)}|{Mathf.Round(cb.center.z * 10f)}|{Mathf.Round(cb.size.magnitude * 10f)}");
             }
@@ -561,7 +568,7 @@ namespace CameraView.EditorTools
             {
                 int h = 17;
                 foreach (var k in keys) foreach (char ch in k) h = h * 31 + ch;
-                return $"{cols.Length} colliders, hash {h:X8}";
+                return $"{counted} colliders, hash {h:X8}";
             }
         }
 

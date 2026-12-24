@@ -40,6 +40,15 @@ namespace CameraView
         static readonly RaycastHit[] hits = new RaycastHit[128];
         /// <summary>Casts that filled a hit buffer (the result may then miss something); CI rides log it.</summary>
         public static int Overflows;
+
+        /// <summary>The clock the camera's once-every-so-often checks use. Normally real time; CI test rides set
+        /// TestClock and step it by their fixed frame time, so a ride no longer depends on how fast the build
+        /// machine is (the same ride scored differently from one build to the next).</summary>
+        public static float TestClock = -1f;
+        public static float Now => TestClock >= 0f ? TestClock : Time.realtimeSinceStartup;
+
+        /// <summary>Starts the test clock at zero and makes the timed checks due at once.</summary>
+        public static void StartTestClock() { TestClock = 0f; Canopy.LookNow(); ViewComfort.MeasureNow(); }
         // Swings to either side and steps up or down from the wanted spot. Rising costs least, swinging more.
         static readonly float[] Yaws = { 0f, -25f, 25f, -50f, 50f, -80f, 80f };
         static readonly float[] Pitches = { 0f, 15f, 30f, -12f, -24f };   // -24: down under the branches (they start about 1.6 m up)
@@ -344,8 +353,8 @@ namespace CameraView
         {
             // Measured again at once after a jump (a teleport, the next CI still): CI stills taken within a quarter
             // second of each other all read the first spot's value.
-            if (Time.realtimeSinceStartup < nextRoom && (eye - roomAt).sqrMagnitude < 0.25f) return room;
-            nextRoom = Time.realtimeSinceStartup + 0.25f;
+            if (ViewSolver.Now < nextRoom && (eye - roomAt).sqrMagnitude < 0.25f) return room;
+            nextRoom = ViewSolver.Now + 0.25f;
             roomAt = eye;
             const float reach = 7f;
             float sum = 0f;
@@ -368,6 +377,7 @@ namespace CameraView
         }
 
         static Vector3 roomAt = new Vector3(1e6f, 0f, 0f);
+        internal static void MeasureNow() { nextRoom = -1f; roomAt = new Vector3(1e6f, 0f, 0f); }
         static readonly float[] free = new float[8];
 
         static readonly RaycastHit[] rayHits = new RaycastHit[64];
