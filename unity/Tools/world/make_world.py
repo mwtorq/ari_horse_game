@@ -1432,6 +1432,11 @@ for tx_, tz_, pk_, ts_ in ((P["chapel"][0] - 6, P["chapel"][1] + 34, "TreeA", 1.
                            (P["winery"][0] - 14, P["winery"][1] + 18, "TreeB", 1.2), (P["winery"][0] - 12, P["winery"][1] - 16, "TreeA", 1.05),
                            (P["vineyard"][0] - 30, P["vineyard"][1] + 58, "TreeC", 1.0), (P["vineyard"][0] + 30, P["vineyard"][1] - 60, "TreeB", 0.95)):
     trees.append((tx_, tz_, PI[pk_], ts_, yt.uniform(0, 360)))
+# Cottonwood Spring and the Red Bluffs stand in open range (B1017, B1016): clear the forest round the spring
+# (its own cottonwoods are added just below) and off the bluffs and their foot, so both read from the trail.
+trees = [t_ for t_ in trees if math.hypot(t_[0] - P["cottonwood"][0], t_[1] - P["cottonwood"][1]) > 80
+         and math.hypot(t_[0] - P["bluffs"][0], t_[1] - P["bluffs"][1]) > 150
+         and bluff[int((t_[1] + HALF) / D), int((t_[0] + HALF) / D)] < 0.05]
 _rcw = np.random.default_rng(1017)                    # Cottonwood Spring (B1017): big shade trees round the pond
 for k_ in range(7):
     th_ = 2 * math.pi * k_ / 7 + float(_rcw.uniform(-0.3, 0.3))
@@ -2272,6 +2277,7 @@ for q_ in props:
         if q_["m"] == old_ and abs(q_["x"] - qx_) < 0.5 and abs(q_["z"] - qz_) < 0.5:
             q_["m"] = new_
             q_["y"] = round(q_["y"] + 0.06, 3)                # its floor sits on the paving top
+            q_["col"] = 2                                     # its own mesh collider, so the doors are open (the filler's box filled it)
 # City landmarks (B674): found on the map like every other place (WorldMap shows a place once it has been seen).
 Cp = (P["city"][0] + 3.5 * CITY_CELL, P["city"][1] + 3.5 * CITY_CELL)           # Central Park
 put("Fountain", Cp[0], Cp[1], col=2, y=c_y + 0.05)
@@ -2832,6 +2838,24 @@ for k_ in range(22):
     if road_d[int((z_ + HALF) / D), int((x_ + HALF) / D)] < 10:
         continue
     put("Hoodoo", x_, z_, r=float(rng_w.uniform(0, 360)), s=float(rng_w.uniform(0.5, 1.3)), col=2, dy=-0.3)
+# Layered sandstone faces set into both slopes of the escarpment where it stands (B1016), so its sides read as
+# bedded rock, not a smooth red bank.
+_bxs, _bzs = [p_[0] for p_ in BLUFF_LINE], [p_[1] for p_ in BLUFF_LINE]
+_bln = 0
+for x_ in np.arange(BLUFF_LINE[0][0] + 20, BLUFF_LINE[-1][0] - 20, 17.0):
+    for sd_ in (1, -1):
+        xx_ = float(x_ + rng_w.uniform(-5, 5))
+        zl_ = float(np.interp(xx_, _bxs, _bzs))
+        if bluff[int((zl_ + HALF) / D), int((xx_ + HALF) / D)] < 0.7:
+            continue
+        yaw_ = math.degrees(math.atan2(np.interp(xx_ + 5, _bxs, _bzs) - np.interp(xx_ - 5, _bxs, _bzs), 10.0))
+        for d_, s_ in ((22.5, 1.25), (17.0, 1.0)):
+            sc_, dd_ = s_ * float(rng_w.uniform(0.85, 1.15)), d_ + float(rng_w.uniform(-1.5, 1.5))
+            bx_ = xx_ + float(rng_w.uniform(-3, 3))                               # its foot sits on the lower side
+            put("BluffLedge", bx_, zl_ + sd_ * dd_, r=-yaw_ + float(rng_w.uniform(-8, 8)), s=sc_, col=2,
+                y=ground(bx_, zl_ + sd_ * (dd_ + 3.4 * sc_)) - 0.6)
+            _bln += 1
+print("bluff ledges", _bln)
 _bt = ROADS[WR0 + 4]["pts"][-1]
 put("Cairn", _bt[0] - 6, _bt[1] - 6, s=1.3, col=1)
 put("Bench", _bt[0] + 5, _bt[1] + 2, r=180, col=1)

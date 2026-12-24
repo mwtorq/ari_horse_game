@@ -1,2 +1,0 @@
-## backlog: Open
-| B1039 | City Hall side rooms realism pass | built, awaiting your check | Coordinator | 2026-12-24 | Council chamber: panelled walls with moulded frames, a coffered ceiling, wooden public pews facing the dais (the block seats faced away from it), a raised dais between two flags, brass wall sconces. Mayor's office: bookcase wall, banker's lamp, portrait, panelled dado. Records room: steel filing cabinets and maps on the table (PRs 657, 673). | B1034 |

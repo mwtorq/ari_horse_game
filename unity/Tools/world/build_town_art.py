@@ -2897,7 +2897,7 @@ COUNTRY_MODELS = [("Lighthouse", c_lighthouse), ("RuinWall", c_ruinwall), ("Ruin
 def export_country():
     for name, fn in COUNTRY_MODELS:
         clear()
-        export([fn()], name, smooth=name in ("RockArch", "Hoodoo", "Cairn", "Waterfall", "Igloo", "Palm"))
+        export([fn()], name, smooth=name in ("RockArch", "Hoodoo", "Cairn", "Waterfall", "Igloo", "Palm", "BluffLedge"))
 
 
 # ------------------------------------------------------------------ the city canal (B1061)
@@ -3166,18 +3166,47 @@ def c_missionfacade():
         m.box("t_plaster_ochre", (s_ * 2.4, -0.75, 5.75), (0.85, 0.4, 0.3))
     m.box("c_dark", (0, -0.62, 5.6), (0.8, 0.06, 1.1))                            # the statue niche
     m.cyl("c_dark", (0, -0.62, 4.75), 0.35, 0.06, sides=14, rot=Matrix.Rotation(math.radians(90), 4, 'X'))   # round window
-    pts = [(-W / 2, H), (-W / 2 + 1.2, H + 0.5), (-2.6, H + 1.2), (2.6, H + 1.2), (W / 2 - 1.2, H + 0.5), (W / 2, H)]
-    for (xa, za), (xb, zb) in zip(pts, pts[1:]):                                  # the curved parapet
-        m.box("t_plaster_ochre", ((xa + xb) / 2, 0, (za + zb) / 2 - 0.35), (abs(xb - xa) + 0.25, T, (za + zb) / 2 - H + 0.7))
-    bz = H + 1.2                                                                  # the bell gable
-    for x in (-2.3, -0.1, 2.1):
-        m.box("t_plaster_ochre", (x + 0.1, 0, bz + 1.1), (0.6, 0.7, 2.2))
-    m.box("t_plaster_ochre", (0, 0, bz + 2.45), (5.0, 0.7, 0.5))
-    m.box("t_plaster_ochre", (0, 0, bz + 2.95), (2.4, 0.7, 0.5))
-    m.box("t_plaster_ochre", (0, 0, bz + 3.55), (0.18, 0.18, 0.7))                      # a plain cross
-    m.box("t_plaster_ochre", (0, 0, bz + 3.65), (0.55, 0.18, 0.16))
-    m.cyl("t_iron", (1.0, 0, bz + 0.85), 0.35, 0.7, sides=14, r1=0.18)            # the bell, in the right arch
-    m.box("t_timber", (1.0, 0, bz + 1.7), (1.6, 0.14, 0.14))
+    def slab(mat, x0, x1, zb, zt, th, n):                                         # one smooth solid along x between
+        bm = m.bm                                                                 # a bottom and a top line
+        ring = []
+        for k in range(n + 1):
+            x = x0 + (x1 - x0) * k / n
+            ring.append([bm.verts.new(v) for v in ((x, -th / 2, zb(x)), (x, -th / 2, zt(x)), (x, th / 2, zt(x)), (x, th / 2, zb(x)))])
+        fs = []
+        for a_, b_ in zip(ring, ring[1:]):
+            for j in range(4):
+                fs.append(bm.faces.new((a_[j], b_[j], b_[(j + 1) % 4], a_[(j + 1) % 4])))
+        fs.append(bm.faces.new(list(reversed(ring[0]))))
+        fs.append(bm.faces.new(ring[-1]))
+        m._tag(fs, mat)
+    def crest(x):                                                                 # the curved parapet: a rising swell
+        u = min(1.0, abs(x) / (W / 2))                                            # with a scroll at each shoulder
+        return H + 1.25 * (1 - u * u) ** 0.65 + 0.28 * math.exp(-((abs(x) - 3.7) / 0.45) ** 2)
+    slab("t_plaster_ochre", -W / 2, W / 2, lambda x: H, crest, T, 56)
+    slab("t_plaster_ochre", -W / 2 - 0.05, W / 2 + 0.05, lambda x: crest(x) - 0.02, lambda x: crest(x) + 0.12, T + 0.14, 56)   # coping
+    bz = H + 1.15                                                                 # the bell gable: two round-arched
+    gw, oc, ow = 2.5, 1.15, 0.6                                                   # openings, a curved top and a cross
+    gtop = lambda x: bz + 2.75 + 0.45 * (1 - (x / gw) ** 2)
+    nst = 40
+    for k in range(nst):
+        x0, x1 = -gw + 2 * gw * k / nst, -gw + 2 * gw * (k + 1) / nst
+        xm = (x0 + x1) / 2
+        c_ = oc if xm > 0 else -oc
+        if abs(xm - c_) < ow:
+            slab("t_plaster_ochre", x0, x1, lambda x: bz - 0.2, lambda x: bz + 0.35, 0.7, 1)
+            ar = lambda x, c_=c_: bz + 1.6 + math.sqrt(max(0.0, ow * ow - (x - c_) ** 2))
+            slab("t_plaster_ochre", x0, x1, ar, gtop, 0.7, 2)
+        else:
+            slab("t_plaster_ochre", x0, x1, lambda x: bz - 0.2, gtop, 0.7, 1)
+    slab("t_plaster", -gw - 0.05, gw + 0.05, lambda x: gtop(x) - 0.02, lambda x: gtop(x) + 0.1, 0.84, 30)   # its coping
+    m.box("t_stone", (0, 0, bz + 0.38), (2 * gw + 0.2, 0.84, 0.08))               # the sill under the bells
+    m.box("t_iron", (0, 0, bz + 3.55), (0.12, 0.12, 0.9))                         # a wrought-iron cross
+    m.box("t_iron", (0, 0, bz + 3.75), (0.5, 0.12, 0.1))
+    for c_ in (-oc, oc):                                                          # a bronze bell in each arch,
+        m.cyl("t_iron", (c_, 0, bz + 1.05), 0.34, 0.62, sides=18, r1=0.2)          # hung from a timber beam
+        m.cyl("t_iron", (c_, 0, bz + 1.0), 0.38, 0.06, sides=18)                  # with a lip at its mouth
+        m.cyl("t_iron", (c_, 0, bz + 1.67), 0.2, 0.08, sides=14)
+        m.box("t_timber", (c_, 0, bz + 1.85), (1.3, 0.16, 0.16))
     for k in range(11):                                                           # lime wash still left on the adobe:
         x, z = rng.uniform(-W / 2 + 0.8, W / 2 - 0.8), rng.uniform(0.3, H - 0.8)       # ragged patches of small pieces
         if abs(x) < dw / 2 + 0.6 and z < dh + 1.8:
@@ -3189,6 +3218,62 @@ def c_missionfacade():
     for k in range(8):                                                            # fallen chunks at its foot
         m.box("t_plaster", (rng.uniform(-W / 2, W / 2), rng.uniform(-2.2, -0.9), 0.15),
               (rng.uniform(0.3, 0.7), rng.uniform(0.3, 0.6), rng.uniform(0.2, 0.4)), rot=(0, 0, rng.uniform(0, 3)))
+    return m.finish()
+
+
+def c_bluffledge():
+    """A piece of the Red Bluffs' face (B1016): one solid of red sandstone, 14 m long and up to 10 m high, in
+    flat-bedded layers about 1.6 m thick, each set back a little from the one below with a shadowed bedding line
+    under it, split by a few vertical joints, its ends and top weathered round. Set into the escarpment's slope
+    along its line; both long faces are worked, so it reads the same from either side."""
+    import random as _r
+    from mathutils import noise
+    rng = _r.Random(1016)
+    m = Mesh("BluffLedge")
+    L, nx, nz, LAY = 7.0, 57, 44, 1.6
+    joints = [rng.uniform(-6.0, 6.0) for _ in range(5)]
+    def ztop(x):
+        return 9.0 + 0.9 * noise.noise(Vector((x * 0.21, 3.1, 0.7))) - 1.2 * (x / L) ** 2
+    bed = [0.0]                                                                   # uneven layer tops
+    while bed[-1] < 12:
+        bed.append(bed[-1] + rng.uniform(0.7, 2.3))
+    back = [rng.uniform(0.0, 0.5) for _ in bed]                                   # how far each layer sits back
+    cut = [rng.uniform(0.08, 0.42) for _ in bed]                                  # how deep its bedding line is
+    def depth(x, z, side):
+        zz = z + 0.3 * noise.noise(Vector((x * 0.13, side * 1.3, 4.4)))             # bedding lines wander a little
+        i = max(0, min(len(bed) - 2, sum(1 for b_ in bed if b_ <= zz) - 1))
+        f = (zz - bed[i]) / (bed[i + 1] - bed[i])
+        d = 3.3 - sum(back[:i + 1])                                               # each layer set back a little
+        d -= cut[i] * math.exp(-(f * (bed[i + 1] - bed[i]) / 0.16) ** 2) + 0.12 * math.exp(-((1 - f) * (bed[i + 1] - bed[i]) / 0.1) ** 2)
+        for jx in joints:                                                         # vertical joints
+            d -= 0.3 * math.exp(-((x - jx) / 0.18) ** 2) * max(0.0, math.sin(z * 0.45 + jx * 2.1))
+        d += 0.16 * noise.noise(Vector((x * 0.9, z * 0.6, side * 5.0))) + 0.05 * noise.noise(Vector((x * 3.1, z * 3.3, side * 2.0)))
+        u = min(1.0, abs(x) / L)
+        v = min(1.0, z / ztop(x))
+        return max(0.04, d * (1 - u ** 3) ** 0.5 * (1 - v ** 8) ** 0.5)
+    bm = m.bm
+    xs = [-L + 2 * L * k / (nx - 1) for k in range(nx)]
+    rings = []
+    for j in range(nz):
+        ring = []
+        for x in xs:
+            z = ztop(x) * j / (nz - 1)
+            ring.append(bm.verts.new((x, -depth(x, z, -1), z)))
+        for x in reversed(xs):
+            z = ztop(x) * j / (nz - 1)
+            ring.append(bm.verts.new((x, depth(x, z, 1) * 0.85, z)))
+        rings.append(ring)
+    fs = []
+    n = len(rings[0])
+    for a_, b_ in zip(rings, rings[1:]):
+        for i in range(n):
+            fs.append(bm.faces.new((a_[i], a_[(i + 1) % n], b_[(i + 1) % n], b_[i])))
+    fs.append(bm.faces.new(list(reversed(rings[-1]))))
+    m._tag(fs, "t_redrock")
+    for k in range(9):                                                            # fallen blocks at the foot
+        sx = rng.choice((-1, 1))
+        e = rng.uniform(0.4, 1.1)
+        _blob(m, "t_redrock", (rng.uniform(-6.0, 6.0), sx * rng.uniform(3.9, 5.6), e * 0.35), (e * rng.uniform(1.0, 1.5), e, e * 0.6), 90 + k, sub=2, rough=0.3, freq=1.9)
     return m.finish()
 
 
@@ -3229,7 +3314,7 @@ def c_adobewall():
 
 
 COUNTRY_MODELS += [("NetShed", c_netshed), ("FishRack", c_fishrack), ("LobsterPots", c_lobsterpots), ("Boardwalk", c_boardwalk),
-                   ("BirdBlind", c_birdblind), ("MissionFacade", c_missionfacade), ("AdobeWall", c_adobewall)]   # the west (B1010-B1019)
+                   ("BirdBlind", c_birdblind), ("MissionFacade", c_missionfacade), ("AdobeWall", c_adobewall), ("BluffLedge", c_bluffledge)]   # the west (B1010-B1019)
 
 
 

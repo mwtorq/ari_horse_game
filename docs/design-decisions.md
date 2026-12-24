@@ -593,6 +593,10 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: built, awaiting your check)_
 - **Design points 16, 39 (B312, B246):** horse stats and specialties (speed, jumping, turn, obedience, calmness); stablehands Danny, Joe, Addie, Caroline hired at the equipment shop, each with different strengths.
   _(Status: built, awaiting your check)_
+- **Dec 24, 11:46 AM (B1131):** "horses in general need to cost less.
+  Almost all should cost less than 1000 coins.": horse prices are 100 + one fifth of the old breed prices, so almost every breed costs under 1,000 coins (Mustang 220 up to Shire 940) and only the three top warmblood and Lipizzaner breeds cost a little more (up to about 1,140);
+  the beginner horse costs 200 coins.
+  Sale prices follow from these, and the level each breed needs is unchanged.
 
 ## 11. Shows, championships and prizes
 
