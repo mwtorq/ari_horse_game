@@ -4180,7 +4180,7 @@ def lm_police_in(m):
     return 36, 26, 12.4
 
 
-def fire_truck(m, x, y, z, rot=0.0):
+def fire_truck(m, x, y, z, rot=0.0, label="ENGINE ONE"):
     """A red fire engine nose to the door (-y): a cab with a raked windscreen, a body of roller lockers over a
     chassis, a pump panel, a ladder with rails, light bar, bumper, lamps, mirrors and wheels in arches."""
     def wheel(wx, wy):
@@ -4212,7 +4212,6 @@ def fire_truck(m, x, y, z, rot=0.0):
             m.box("t_white", (x + s * 1.28, ly, z + 1.33), (0.02, 0.5, 0.04))
         m.box("t_white", (x + s * 1.265, y - 0.3, z + 1.05), (0.02, 8.0, 0.14))     # white stripe along the sill
         m.box("g_gold", (x + s * 1.265, y - 0.3, z + 0.94), (0.02, 8.0, 0.05))
-        m.box("lamp_bulb", (x + s * 0.9, y - 4.02, z + 1.25), (0.4, 0.04, 0.22))   # headlamps
         m.box("g_orange", (x + s * 1.18, y - 4.02, z + 1.25), (0.14, 0.04, 0.22))
         m.box("t_red", (x + s * 0.95, y + 4.02, z + 1.3), (0.35, 0.04, 0.3))       # tail lamps
         for q in range(2):                                               # the ladder's side rails
@@ -4221,6 +4220,14 @@ def fire_truck(m, x, y, z, rot=0.0):
     for q in range(5):
         m.box("g_black", (x, y - 4.03, z + 1.36 + q * 0.1), (1.2, 0.02, 0.03))
     m.box("t_iron", (x, y - 4.12, z + 0.82), (2.6, 0.3, 0.28))                 # chrome bumper
+    # the cab front was a flat red slab in the stills: the company name, chrome headlamp rings, corner trims and a
+    # black rubber strip along the bumper's top
+    text(m, label, x, y - 4.03, z + 1.98, 0.17, "t_white", depth=0.01)
+    for s in (-1, 1):
+        m.cyl("t_iron", (x + s * 0.9, y - 4.0, z + 1.25), 0.17, 0.06, sides=14, rot=RXq(90))
+        m.cyl("lamp_bulb", (x + s * 0.9, y - 4.04, z + 1.25), 0.13, 0.03, sides=14, rot=RXq(90))
+        m.box("g_black", (x + s * 1.24, y - 4.0, z + 1.45), (0.04, 0.04, 1.4))
+    m.box("g_black", (x, y - 4.12, z + 0.97), (2.6, 0.3, 0.03))
     m.box("t_white", (x, y - 4.28, z + 0.82), (0.9, 0.02, 0.2))                # number plate
     for q in range(17):                                                   # ladder rungs
         m.box("t_iron", (x, y - 2.2 + q * 0.4, z + 2.9), (0.8, 0.05, 0.05))
@@ -4251,8 +4258,8 @@ def lm_fire_in(m):
     m.box("t_stone", (12, 10, 18.2), (5.6, 5.6, 0.5))
     m.box("t_red", (0, -7.15, 8.0), (14, 0.1, 1.2))
     m.box("c_asphalt", (0, -15, -0.05), (30, 16, 0.12))
-    for x, _, _ in bays:                                          # three engines, a gear wall, the pole, a day room
-        fire_truck(m, x, -0.5, 0.0)
+    for k, (x, _, _) in enumerate(bays):                          # three engines, a gear wall, the pole, a day room
+        fire_truck(m, x, -0.5, 0.0, label=("ENGINE ONE", "ENGINE TWO", "LADDER ONE")[k])
         m.box("g_gold", (x, -5.0, 0.02), (0.12, 3.0, 0.01))
     for k in range(10):
         kx = -13.0 + k * 1.5
