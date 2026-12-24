@@ -3661,7 +3661,11 @@ def lm_museum_in(m):
     sp = [(-4.8, 4.0, 2.0), (-3.0, 4.0, 2.9), (-1.0, 4.0, 3.6), (1.0, 4.0, 3.9), (2.6, 4.0, 4.3), (3.6, 4.0, 5.2)]
     for a_, b_ in zip(sp, sp[1:]):
         m.beam(bone, (a_[0], a_[1], Z + a_[2]), (b_[0], b_[1], Z + b_[2]), 0.22)
-    m.box(bone, (4.3, 4.0, Z + 5.4), (1.4, 0.6, 0.7))                     # skull
+    # the skull: a tapering snout and a deep cranium instead of a plain block (B760 realism)
+    m.cyl(bone, (3.6, 4.0, Z + 5.45), 0.4, 1.55, sides=8, r1=0.2, rot=RY(90) @ Matrix.Scale(0.75, 4, Vector((0, 1, 0))))
+    m.box(bone, (3.85, 4.0, Z + 5.62), (0.7, 0.62, 0.62))
+    for s_ in (-1, 1):
+        m.box("g_black", (3.9, 4.0 + s_ * 0.31, Z + 5.38), (0.34, 0.02, 0.22))   # the openings behind the eye
     m.box("g_black", (4.6, 4.0, Z + 5.1), (0.9, 0.5, 0.15))
     for k in range(6):                                            # ribs
         x = -1.6 + k * 0.7
@@ -3688,6 +3692,16 @@ def lm_museum_in(m):
             f = (q + 0.5) / 3
             m.box(bone, (ax_ + (bx_ - ax_) * f, 4.0, Z + az_ + (bz_ - az_) * f + 0.14 - k * 0.02), (0.1, 0.14, 0.22 - k * 0.04))
     m.box("t_plaster", (-6.3, 4.0, Z + 0.3), (2.6, 1.4, 0.6))               # the plinth runs on under the tail
+    # the plinth's top is a dig bed of dusty rock with loose fossil pieces, and a bronze label on its front
+    m.box("t_beachrock", (0, 4.0, Z + 0.62), (9.6, 3.6, 0.04))
+    m.box("t_trim", (0, 4.0 - 2.02, Z + 0.55), (10.0, 0.04, 0.1))
+    import random as _rm
+    rq = _rm.Random(37)
+    for q in range(14):
+        m.box(rq.choice(("g_cream", "t_beachrock", "t_stone")), (rq.uniform(-4.5, 4.5), 4.0 + rq.uniform(-1.6, 1.6), Z + 0.67),
+              (rq.uniform(0.12, 0.35), rq.uniform(0.08, 0.25), rq.uniform(0.05, 0.12)), rot=(0, 0, rq.uniform(0, 3.1)))
+    m.box("g_gold", (0, 4.0 - 2.02, Z + 0.32), (3.2, 0.03, 0.3))
+    text(m, "TYRANNOSAURUS REX", 0, 4.0 - 2.04, Z + 0.32, 0.1, "g_black", depth=0.01)
     m.box("t_wood_old", (-6.3, 4.0, Z + 0.08), (2.7, 1.5, 0.16))
     m.beam("t_iron", (-6.8, 4.0, Z + 0.6), (-6.8, 4.0, Z + 0.95), 0.04)
     m.box(bone, (4.5, 4.0, Z + 4.85), (1.1, 0.45, 0.16), rot=(0, math.radians(-12), 0))     # lower jaw
@@ -3955,9 +3969,11 @@ def lm_cathedral_in(m):
             continue
         y = -6 + 7 * k
         for sx in (-1, 1):
-            for r in range(8):
-                for c in range(2):
-                    m.box(SG[(r * 2 + c + k) % 6], (sx * 9.1, y - 0.5 + c * 1.0, 6.5 + r * 1.0), (0.03, 0.94, 0.94))
+            # small panes in lead cames (B760 realism): a dark backing shows between 0.44 m panes on a 0.5 m pitch
+            m.box("g_black", (sx * 9.13, y, 10.0), (0.02, 2.0, 8.0))
+            for r in range(16):
+                for c in range(4):
+                    m.box(SG[(r * 3 + c * 5 + k + (r // 4) * 2) % 6], (sx * 9.1, y - 0.75 + c * 0.5, 6.25 + r * 0.5), (0.03, 0.44, 0.44))
     for k in range(12):
         a = 2 * math.pi * k / 12
         m.box(SG[k % 6], (math.cos(a) * 1.9, -15.1, 16.0 + math.sin(a) * 1.9), (1.1, 0.03, 1.1), rot=(0, -a, 0))
@@ -4005,7 +4021,7 @@ def lm_cathedral_in(m):
             t = i / n
             pts.append((a_[0] + (b_[0] - a_[0]) * t, a_[1] + (b_[1] - a_[1]) * t, 13.0 + 4.5 * math.sin(t * math.pi / 2)))
         for p_, q_ in zip(pts, pts[1:]):
-            m.beam("t_trim", p_, q_, 0.22)
+            m.beam("t_plaster_ochre", p_, q_, 0.32)                          # warm sandstone ribs against the pale vault
     bays = [-15.0, -9.5, -2.5, 4.5, 10.2]
     for y in bays[1:-1]:
         for sx in (-1, 1):
@@ -4015,7 +4031,7 @@ def lm_cathedral_in(m):
             rib((sx * 9.0, ya, 0), (0, (ya + yb) / 2, 0))
             rib((sx * 9.0, yb, 0), (0, (ya + yb) / 2, 0))
         m.cyl("g_gold", (0, (ya + yb) / 2, 17.3), 0.35, 0.25, sides=10)
-    m.box("t_trim", (0, (bays[0] + bays[-1]) / 2, 17.48), (0.3, bays[-1] - bays[0], 0.2))
+    m.box("t_plaster_ochre", (0, (bays[0] + bays[-1]) / 2, 17.48), (0.4, bays[-1] - bays[0], 0.24))
     for ya, yb in ((22.0, 25.0), (25.0, 27.0)):
         for sx in (-1, 1):
             rib((sx * 9.0, ya, 0), (0, (ya + yb) / 2, 0), n=6)
