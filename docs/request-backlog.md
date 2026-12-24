@@ -60,6 +60,7 @@ Appearance/storyboard catalog: `internal/character-appearance-spec-3d.md`, `pref
 
 | ID | Title | Status | Source | Date | Detail | Related |
 |----|-------|--------|--------|------|--------|---------|
+| B800 | Ideal memory management, iPad first | open (thread "Keep game memory low, especially on iPad") | User → coordinator | 2026-12-23 | | B19x iPad crash rows |
 | B790 | Travelers on horseback in the countryside: random, limited numbers; talk to them, get tasks, buy from them | open | User → coordinator | 2026-12-23 | | |
 | B770 | Horse coat colors: chestnut, bay, dapple gray, black, dun, buckskin, palomino, appaloosa and pinto | open (breeds thread "Expand horse breeds and where to buy them") | User → coordinator | 2026-12-23 | Color list only, no copied art. | B487-B491 |
 | B740 | "begin to build functionality to get a job in the city - many options/different pay/all somehow horse related" | built: `Assets/Jobs/Scripts/CityJobs.cs`, three-dot menu > Jobs (row 11); PR into ongoing (thread "Add horse-related jobs in the city"); awaiting device check | User → coordinator | 2026-12-23 | Twelve jobs at city landmarks and shops (doors from `World/Data/props.json`): stable hand, groom, pony ride leader, vet assistant on foot; mounted courier, feed delivery rider, city tour guide, park ranger, instructor's assistant, exercise rider, mounted steward, mounted police on horseback. Pay 30 to 120 coins a shift plus 4 to 10 XP, levels 1 to 10. Same code on iOS and Android | B741-B743, B550 |
