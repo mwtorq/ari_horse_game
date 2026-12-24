@@ -3229,20 +3229,60 @@ def lm_police_in(m):
 
 
 def fire_truck(m, x, y, z, rot=0.0):
-    """A red fire engine nose to the door (-y): cab, pump body, ladder on top, wheels."""
-    m.box("t_red", (x, y + 1.0, z + 1.6), (2.5, 6.0, 2.2))
-    m.box("t_red", (x, y - 3.0, z + 1.5), (2.5, 2.2, 2.4))
-    m.box("t_glass", (x, y - 4.12, z + 2.0), (2.2, 0.04, 0.9))
+    """A red fire engine nose to the door (-y): a cab with a raked windscreen, a body of roller lockers over a
+    chassis, a pump panel, a ladder with rails, light bar, bumper, lamps, mirrors and wheels in arches."""
+    def wheel(wx, wy):
+        m.cyl("g_black", (wx, wy, z + 0.55), 0.55, 0.38, sides=18, rot=RY(90) @ Matrix.Translation((0, 0, -0.19)))
+        sgn = 1 if wx > x else -1
+        m.cyl("t_iron", (wx + sgn * 0.2, wy, z + 0.55), 0.3, 0.03, sides=14, rot=RY(90) @ Matrix.Translation((0, 0, -0.015)))
+        m.cyl("t_white", (wx + sgn * 0.22, wy, z + 0.55), 0.1, 0.03, sides=10, rot=RY(90) @ Matrix.Translation((0, 0, -0.015)))
+    m.box("g_black", (x, y - 0.2, z + 0.62), (2.1, 8.2, 0.3))                  # chassis
+    m.box("t_red", (x, y + 1.3, z + 1.75), (2.5, 5.4, 1.9))                    # body
+    m.box("t_red", (x, y - 2.85, z + 1.45), (2.5, 2.3, 1.4))                   # cab, lower half
+    m.box("t_red", (x, y - 2.6, z + 2.5), (2.5, 1.8, 0.75))                    # cab, upper half (set back)
+    m.box("t_red", (x, y - 2.6, z + 2.92), (2.4, 1.7, 0.1))
+    m.box("t_glass", (x, y - 3.6, z + 2.48), (2.2, 0.05, 0.7), rot=(math.radians(-16), 0, 0))   # raked windscreen
+    m.box("t_red", (x, y - 3.72, z + 2.1), (2.5, 0.5, 0.12))
     for s in (-1, 1):
-        m.box("t_glass", (x + s * 1.27, y - 3.0, z + 2.1), (0.04, 1.4, 0.7))
-        for wy in (-3.0, 0.5, 2.6):
-            m.cyl("g_black", (x + s * 1.15, y + wy, z + 0.5), 0.5, 0.35, sides=12, rot=RY(90) @ Matrix.Translation((0, 0, -0.17)))
-        m.box("t_iron", (x + s * 1.28, y + 1.0, z + 1.6), (0.04, 5.6, 0.12))
-    m.box("t_white", (x, y - 4.13, z + 0.9), (2.0, 0.04, 0.3))
-    m.box("t_iron", (x, y + 1.0, z + 2.85), (1.0, 6.4, 0.12))
-    for k in range(16):
-        m.box("t_iron", (x, y - 2.0 + k * 0.4, z + 2.9), (1.0, 0.05, 0.05))
-    m.box("t_blue", (x, y - 3.2, z + 2.8), (1.4, 0.3, 0.15))
+        m.box("t_glass", (x + s * 1.26, y - 2.6, z + 2.5), (0.03, 1.3, 0.6))  # door windows
+        m.box("g_black", (x + s * 1.26, y - 2.1, z + 1.6), (0.02, 0.03, 1.5))  # door seam
+        m.box("t_iron", (x + s * 1.28, y - 2.25, z + 1.75), (0.04, 0.18, 0.05))   # handle
+        m.box("t_iron", (x + s * 1.5, y - 3.55, z + 2.6), (0.25, 0.05, 0.4))   # mirror
+        m.beam("t_iron", (x + s * 1.25, y - 3.5, z + 2.5), (x + s * 1.45, y - 3.55, z + 2.6), 0.03)
+        for wy in (-2.9, 1.5, 2.9):
+            wheel(x + s * 1.08, y + wy)
+            m.box("g_black", (x + s * 1.26, y + wy, z + 1.15), (0.04, 1.3, 0.12))   # arch lip
+        for k in range(3):                                                # roller lockers down the side
+            ly = y - 0.6 + k * 1.75
+            m.box("t_iron", (x + s * 1.26, ly, z + 1.9), (0.03, 1.5, 1.2))
+            for q in range(6):
+                m.box("g_black", (x + s * 1.275, ly, z + 1.4 + q * 0.2), (0.01, 1.5, 0.02))
+            m.box("t_white", (x + s * 1.28, ly, z + 1.33), (0.02, 0.5, 0.04))
+        m.box("t_white", (x + s * 1.265, y - 0.3, z + 1.05), (0.02, 8.0, 0.14))     # white stripe along the sill
+        m.box("g_gold", (x + s * 1.265, y - 0.3, z + 0.94), (0.02, 8.0, 0.05))
+        m.box("lamp_bulb", (x + s * 0.9, y - 4.02, z + 1.25), (0.4, 0.04, 0.22))   # headlamps
+        m.box("g_orange", (x + s * 1.18, y - 4.02, z + 1.25), (0.14, 0.04, 0.22))
+        m.box("t_red", (x + s * 0.95, y + 4.02, z + 1.3), (0.35, 0.04, 0.3))       # tail lamps
+        for q in range(2):                                               # the ladder's side rails
+            m.box("t_iron", (x + s * 0.42, y + 0.9, z + 2.84 + q * 0.14), (0.06, 6.6, 0.06))
+    m.box("t_iron", (x, y - 4.0, z + 1.55), (1.3, 0.05, 0.5))                  # grille
+    for q in range(5):
+        m.box("g_black", (x, y - 4.03, z + 1.36 + q * 0.1), (1.2, 0.02, 0.03))
+    m.box("t_iron", (x, y - 4.12, z + 0.82), (2.6, 0.3, 0.28))                 # chrome bumper
+    m.box("t_white", (x, y - 4.28, z + 0.82), (0.9, 0.02, 0.2))                # number plate
+    for q in range(17):                                                   # ladder rungs
+        m.box("t_iron", (x, y - 2.2 + q * 0.4, z + 2.9), (0.8, 0.05, 0.05))
+    m.box("t_iron", (x, y + 4.05, z + 0.75), (2.4, 0.4, 0.08))                 # rear step
+    m.box("t_iron", (x, y + 4.02, z + 1.9), (1.6, 0.04, 1.3))                  # rear roller door
+    m.cyl("t_iron", (x - 0.6, y + 3.4, z + 2.72), 0.35, 0.5, sides=14, rot=RY(90))   # hose reel
+    m.cyl("g_tan", (x - 0.6, y + 3.4, z + 2.72), 0.28, 0.4, sides=14, rot=RY(90) @ Matrix.Translation((0, 0, 0.05)))
+    m.box("t_iron", (x + 1.27, y - 1.45, z + 1.8), (0.03, 0.5, 1.2))           # pump panel with gauges
+    for q in range(4):
+        m.cyl("t_white", (x + 1.29, y - 1.57 + (q % 2) * 0.24, z + 2.1 - (q // 2) * 0.3), 0.08, 0.02, sides=10, rot=RY(90))
+    m.box("t_iron", (x, y - 2.8, z + 3.02), (1.7, 0.3, 0.06))                  # light bar
+    for s in (-1, 1):
+        m.box("t_red" if s < 0 else "t_blue", (x + s * 0.5, y - 2.8, z + 3.1), (0.6, 0.26, 0.14))
+    m.box("lamp_bulb", (x, y - 2.8, z + 3.1), (0.3, 0.24, 0.12))
 
 
 @landmark("LmFire", "Fire Station")
