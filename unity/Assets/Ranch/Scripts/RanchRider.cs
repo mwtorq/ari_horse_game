@@ -101,6 +101,8 @@ namespace Ranch
             lean = 0f;
             halfSeat = 0f;
             brace = 0f;
+            canterSeat = 0f;
+            hipRoll = 0f;
             bounce = 0f;
             saddle = null;
             stirAt = 0f;
@@ -244,7 +246,7 @@ namespace Ranch
 
         static readonly int RidingId = Animator.StringToHash("Riding");
         static readonly int RideSitId = Animator.StringToHash("RideSit");
-        float notSitting, halfSeat, brace;
+        float notSitting, halfSeat, brace, canterSeat, hipRoll, backSwing = 0.3f;
 
         // Keeps the sitting pose on. An Animator forgets its parameters whenever its object is switched off and
         // on again (outfit, hat or look changes, memory saving), and the rider then stood in the stirrups with
@@ -335,6 +337,22 @@ namespace Ranch
                 Extend(thighR, calfR, 11f * halfSeat);
             }
 
+            // Canter seat (B1005): a good rider sits the canter, seat in the saddle and the hips swinging with the
+            // horse's rocking back, the pelvis rolling about 6 degrees forward and back in each stride while the
+            // shoulders stay quiet and upright. It fades in at canter speed and out as the half seat takes over.
+            // The roll follows the back's own rise and fall, scaled by how far it swings, so it keeps time with the clip.
+            float wantCanter = horse.Jumping || horse.Airborne ? 0f
+                : Mathf.InverseLerp(Mathf.Lerp(horse.gaitSpeeds[2], canterSpeed, 0.55f), canterSpeed, horse.Speed);
+            wantCanter *= (1f - halfSeat) * (1f - brace) * (1f - up);
+            canterSeat = Mathf.Lerp(canterSeat, wantCanter, 1f - Mathf.Exp(-4f * dt));
+            backSwing = Mathf.Max(Mathf.Abs(backSpeed), Mathf.Lerp(backSwing, 0.3f, 1f - Mathf.Exp(-1.5f * dt)));
+            // The back coming up rolls the pelvis back under her; going down, the seat swings forward into the stride.
+            float wantRoll = -6f * canterSeat * Mathf.Clamp(backSpeed / Mathf.Max(backSwing, 0.05f), -1f, 1f);
+            hipRoll = Mathf.Lerp(hipRoll, wantRoll, 1f - Mathf.Exp(-16f * dt));
+            // Rolled before the legs are posed, so the feet still find the irons.
+            if (pelvis != null)
+                pelvis.rotation = Quaternion.AngleAxis(hipRoll, transform.right) * pelvis.rotation;
+
             // Legs wrap the barrel.
             Spread(thighL, calfL);
             Spread(thighR, calfR);
@@ -347,10 +365,12 @@ namespace Ranch
             wantLean = Mathf.Lerp(wantLean, -12f, brace);
             lean = Mathf.Lerp(lean, wantLean, 1f - Mathf.Exp(-5f * dt));
             // A posting rider takes the trot in the legs, so the upper body stays quieter than when sitting.
-            float give = trotting ? 3.5f : 9f;
+            // Sitting the canter, the hips take the stride, so the shoulders give only half as much.
+            float give = (trotting ? 3.5f : 9f) * (1f - 0.5f * canterSeat);
             bounce = Mathf.Lerp(bounce, Mathf.Clamp(-backSpeed * give, -7f, 7f), 1f - Mathf.Exp(-14f * dt));
+            // The spine turns back by the hip roll (the pelvis was rolled above), so the upper body stays upright.
             if (spine != null)
-                spine.rotation = Quaternion.AngleAxis(lean + bounce, transform.right) * spine.rotation;
+                spine.rotation = Quaternion.AngleAxis(lean + bounce - hipRoll, transform.right) * spine.rotation;
             if (pelvis != null)
                 pelvis.rotation = Quaternion.AngleAxis(-bounce * 0.5f, transform.right) * pelvis.rotation;
             LookAhead(dt);
@@ -660,6 +680,22 @@ namespace Ranch
             Spread(thighR, calfR);
             Stirrups();
             if (spine != null) spine.rotation = Quaternion.AngleAxis(-12f, transform.right) * spine.rotation;
+            Hands();
+        }
+
+        /// <summary>Still of the canter seat (B1005): sat in the saddle, the pelvis rolled by the stride, the upper body
+        /// upright. phase 0..1 runs one stride: 0.25 is the hips furthest forward, 0.75 furthest back.</summary>
+        public void PoseCanterSeatForStill(float phase)
+        {
+            if (horse == null || seat == null) return;
+            FindBones();
+            if (!hasStir) FindStirrups();
+            float roll = 6f * Mathf.Sin(phase * 2f * Mathf.PI);
+            if (pelvis != null) pelvis.rotation = Quaternion.AngleAxis(roll, transform.right) * pelvis.rotation;
+            Spread(thighL, calfL);
+            Spread(thighR, calfR);
+            Stirrups();
+            if (spine != null) spine.rotation = Quaternion.AngleAxis(6f - roll, transform.right) * spine.rotation;
             Hands();
         }
 
