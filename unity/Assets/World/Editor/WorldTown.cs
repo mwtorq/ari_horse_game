@@ -154,6 +154,7 @@ namespace World.EditorTools
             { "t_turf", new Spec(RanchTex + "terrain_dry_diff.jpg", null, C(0.92f, 0.76f, 0.44f), 0.03f) },
             { "g_leaf", new Spec(null, null, C(0.20f, 0.40f, 0.15f), 0.12f) },
             { "g_ember", new Spec(null, null, C(1.0f, 0.42f, 0.08f), 0.2f, 0f, 2.2f) },
+            { "t_canalwater", new Spec(Tex + "canal_water_diff.png", Tex + "canal_water_nor.png", C(0.13f, 0.21f, 0.19f), 0.94f) },   // the city canal: dark, still, rippled (B1061)
             { "g_flame", new Spec(null, null, C(1.0f, 0.46f, 0.12f), 0.1f, 0f, 2.4f) },   // the campfire's flames (B1101)
             { "t_vineleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(0.9f, 0.95f, 0.82f), 0.12f) },          // Ridge Vineyard leaf cards (cut out, two-sided)
             { "t_vinecore", new Spec(null, null, C(0.11f, 0.22f, 0.08f), 0.08f) },                  // the dark hedge inside them
@@ -606,6 +607,7 @@ namespace World.EditorTools
                         for (int i = 0; i < shared.Length; i++)
                         {
                             string key = shared[i] ? shared[i].name.Split(' ')[0] : "";
+                            if (key == "t_water" && (model == "LmCanal" || model.StartsWith("Canal"))) key = "t_canalwater";   // canal water, not fountain water
                             shared[i] = Mat(key) ?? shared[i];
                         }
                         r.sharedMaterials = shared;
