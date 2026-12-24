@@ -728,6 +728,8 @@ Use those only for testing a branch.
   most English riders in a helmet and many Western riders in a felt hat.
   Each has a face of their own: a different nose, jaw, chin, cheeks, mouth and brows, some weathered from the road (26 MakeHuman face shapes, on the travelers only), skin tones over a wide range, a resting smile or road-tired brows, and hair from blonde and auburn to black and gray.
   They walk or trot on the right-hand side of the road, stop for you, and turn back at a town's edge.
+  As you pass they slow to a walk, turn to look at you and say hello.
+  Now and then one pulls up to let the horse graze, or takes a stretch at a trot.
   Ride or walk up and press **Talk**: **Buy** apples, sugar cubes, spring water, power grain or elixirs from their saddlebags;
   **Sell** them herbs, mushrooms, flowers, firewood and other finds for more than a shop pays;
   **News** for a tip about the land;

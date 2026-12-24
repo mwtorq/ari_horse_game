@@ -31,6 +31,10 @@ namespace Travelers
         public bool turning;
         public float turnAt, turnedAt = -100f;
         public bool talkedOnce;
+        // On the road: a hello as you pass, a rest now and then, a stretch at a trot.
+        public float hailAgainAt, hailUntil, restAt, restUntil, trotAt, trotUntil;
+        public string hail = "";
+        public bool Resting => UnityEngine.Time.time < restUntil;
 
         public string Title => $"{name}, {kind}";
 

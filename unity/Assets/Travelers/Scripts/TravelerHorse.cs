@@ -48,6 +48,10 @@ namespace Travelers
         [System.NonSerialized] public bool graze;
         /// <summary>The pace asked for: 1 walk, 2 trot.</summary>
         [System.NonSerialized] public int pace = 1;
+        /// <summary>Kept to a walk while true (passing close by you).</summary>
+        [System.NonSerialized] public bool easy;
+        /// <summary>The rider's look toward you (added in Awake).</summary>
+        public TravelerLook Look { get; private set; }
 
         readonly List<Vector3> path = new List<Vector3>();
         int next;
@@ -64,6 +68,8 @@ namespace Travelers
         void Awake()
         {
             animator = GetComponentInChildren<Animator>();
+            Look = GetComponent<TravelerLook>();
+            if (Look == null) Look = gameObject.AddComponent<TravelerLook>();
             if (seatPoint != null && !seatKnown) { seatKnown = true; seatBase = seatPoint.localPosition.y; }
             // Hoof beats on the road, from the sound system's own hoof player (it reads Gait, Speed and model).
             if (GetComponent<GameSound.HoofSounds>() == null)
@@ -87,6 +93,8 @@ namespace Travelers
             Gait = 0;
             hold = false;
             graze = false;
+            easy = false;
+            if (Look != null) Look.target = null;
             pitch = roll = 0f;
             Coat(coat);
             Tack(english);
@@ -126,7 +134,7 @@ namespace Travelers
                 float wantYaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
                 float off = Mathf.DeltaAngle(heading, wantYaw);
                 wantSteer = Mathf.Clamp(off / 35f, -1f, 1f);
-                int g = Mathf.Clamp(pace, 1, Mathf.Min(2, gaits.Length - 1));
+                int g = Mathf.Clamp(easy ? 1 : pace, 1, Mathf.Min(2, gaits.Length - 1));
                 want = gaits[g];
                 // A sharp bend is taken at a walk.
                 if (Mathf.Abs(off) > 50f) { want = Mathf.Min(want, gaits[1] * 0.7f); g = 1; }

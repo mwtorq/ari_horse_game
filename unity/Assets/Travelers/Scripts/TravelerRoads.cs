@@ -103,6 +103,24 @@ namespace Travelers
                     if (!t.turning) { t.turning = true; t.turnAt = Time.time + Random.Range(2f, 5f); h.hold = true; }
                 }
                 if (t.turning && Time.time >= t.turnAt) { t.turning = false; t.turnedAt = Time.time; h.hold = false; h.TurnBack(); }
+                // Life on the road: now and then a traveler pulls up and lets the horse graze for a while, and one
+                // who rides at a walk takes a stretch at a trot (the mail rider trots all the way).
+                if (!t.turning && TravelerTalk.Talking != t)
+                {
+                    float now = Time.time;
+                    if (t.restAt <= 0f) { t.restAt = now + Random.Range(90f, 240f); t.trotAt = now + Random.Range(40f, 150f); }
+                    if (now >= t.restAt && !NearPlace(h.transform.position, 20f))
+                    {
+                        t.restUntil = now + Random.Range(14f, 32f);
+                        t.restAt = t.restUntil + Random.Range(150f, 360f);
+                    }
+                    if (t.pace == 1 && now >= t.trotAt)
+                    {
+                        t.trotUntil = now + Random.Range(18f, 40f);
+                        t.trotAt = t.trotUntil + Random.Range(80f, 220f);
+                    }
+                    h.pace = t.pace == 2 || now < t.trotUntil ? 2 : 1;
+                }
                 if (busy) continue;
                 if (!seen && (d > FarAway || !daytime)) Leave(i);
             }
