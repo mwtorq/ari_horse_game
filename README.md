@@ -181,7 +181,7 @@ Farther out:
   the Market Hall (a glass-roofed hall of market stalls: fruit, vegetables, flowers, cheese, bread, fish, honey and more in crates under striped awnings with name boards and scales, and a café at one end),
   the Liberty Monument (a memorial room inside its base with bronze plaques, an eternal flame, wreaths, flags and a book of names under a coffered ceiling),
   the Art Gallery (white rooms of landscapes, portraits and abstracts with name cards under track lights, sculptures on plinths and a roped-off back wall),
-  the Convention Center (a warm, pale-floored horse expo hall: twelve exhibitors' stands with name boards, screens and banners under lighting trusses, a stage with a lectern and a coffee bar) and the Science Center (a round hall under the planetarium dome with a rocket, a globe and a pendulum, and a "How Things Work" wing with a DNA helix, hanging planets and push-button experiments),
+  the Convention Center (a warm, pale-floored horse expo hall: twelve exhibitors' stands with name boards, screens and banners under lighting trusses, a stage with a lectern and a coffee bar) and the Science Center (a round hall under the planetarium dome with a rocket, a globe and a pendulum, and a bright white "How Things Work" wing over pale blue-grouted tiles with a DNA helix, hanging planets and push-button experiments),
   the Old Water Tower (a brick pump house at its feet with pumps, pipes and a tool rack and a ladder up to the catwalk round the tank),
   Lantern Street, a downtown office tower (a lobby with its name in brass over the lifts, paintings, a café and a mail room),
   the Canal Bridge (steps down to a towpath under the arch, with a narrow boat moored),

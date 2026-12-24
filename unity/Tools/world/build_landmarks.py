@@ -3743,7 +3743,7 @@ def lm_convention_in(m):
 
 @landmark("LmScience", "Science Center")
 def lm_science_in(m):
-    x0, x1, y0, y1 = hall(m, "LmScience", 46, 20, 0.0, 9.5, [(0.0, 11.0, 4.0)], outer="c_concrete", inner="t_wall_blue",
+    x0, x1, y0, y1 = hall(m, "LmScience", 46, 20, 0.0, 9.5, [(0.0, 11.0, 4.0)], outer="c_concrete", inner="t_white",
                           floor="t_floor_check", ceil="t_ceiling", T=0.4, cy=8.0, top=0.5,
                           lamps=[(-12, 8, 7.0), (12, 8, 7.0), (0, -10, 3.2)])
     # the round hall under the planetarium dome: a ring of wall panels open to the street and to the wing
@@ -3788,6 +3788,11 @@ def lm_science_in(m):
         m.cyl(("t_glass", "lamp_glass", "t_blue", "g_orange", "t_green")[k], (tx, 12.0, 0.75), 0.25, 0.5, sides=12)
     for x in (-15.0, -5.0, 5.0, 15.0):                             # industrial pendants over the wing
         pendant(m, x, 10.0, 9.5, drop=3.0, shade="t_iron")
+    # a bright gallery: white walls over a blue dado, and pale tiles with blue grout in the wing
+    tile_floor(m, x0, x1, yj + 0.1, y1, 0.02, step=1.0, mat="t_white", grout="t_wall_blue")
+    m.box("t_blue", (0, y1 - 0.03, 0.6), (x1 - x0, 0.04, 1.2))
+    for sx in (-1, 1):
+        m.box("t_blue", (sx * (x1 - 0.03), (yj + y1) / 2, 0.6), (0.04, y1 - yj, 1.2))
     m.box("t_blue", (0, y1 - 0.06, 7.6), (14.0, 0.06, 1.2))                   # the gallery's name band
     text(m, "HOW THINGS WORK", 0, y1 - 0.1, 7.6, 0.7, "t_white", depth=0.03)
     for k in range(6):                                            # lit info panels along the back wall
