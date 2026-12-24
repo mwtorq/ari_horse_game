@@ -189,8 +189,31 @@ namespace Travelers
             var face = new[] { "Face_Smile", "Face_BrowsUp", "Face_Sad" };
             // Resting look: most are pleasant, a few look tired from the road.
             float[] w = r.Next(5) == 0 ? new[] { F(0f, 12f), F(22f, 45f), F(15f, 32f) } : new[] { F(22f, 62f), F(0f, 30f), 0f };
+            // Face shape (Id_* shapes, travelers only): one pick from each pair of opposites, so no two look alike.
+            var id = new Dictionary<string, float>();
+            void One(float chance, float max, params string[] names) { if (r.NextDouble() < chance) id[names[r.Next(names.Length)]] = F(max * 0.3f, max); }
+            One(0.8f, 85f, "Id_NoseWide", "Id_NoseNarrow");
+            One(0.5f, 80f, "Id_NoseLong", "Id_NoseUp");
+            One(0.3f, 80f, "Id_NoseHump");
+            One(0.8f, 80f, "Id_JawWide", "Id_JawNarrow");
+            One(0.5f, 60f, "Id_ChinLong");
+            One(0.2f, 70f, "Id_ChinCleft");
+            One(0.7f, 80f, "Id_CheekFull", "Id_CheekBones");
+            One(0.7f, 80f, "Id_LipsFull", "Id_LipsThin");
+            One(0.4f, 70f, "Id_MouthWide");
+            One(0.6f, 80f, "Id_BrowLow", "Id_BrowArch");
+            One(0.3f, 70f, "Id_Dimples");
+            string[] ids = { "Id_NoseWide", "Id_NoseNarrow", "Id_NoseLong", "Id_NoseUp", "Id_NoseHump", "Id_JawWide", "Id_JawNarrow", "Id_ChinLong",
+                             "Id_ChinCleft", "Id_CheekFull", "Id_CheekBones", "Id_LipsFull", "Id_LipsThin", "Id_MouthWide", "Id_BrowLow", "Id_BrowArch", "Id_Dimples" };
             foreach (var smr in fig.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
+                var im = smr.sharedMesh;
+                if (im != null && im.blendShapeCount > 0)
+                    foreach (var n in ids)
+                    {
+                        int k = im.GetBlendShapeIndex(n);
+                        if (k >= 0) smr.SetBlendShapeWeight(k, id.TryGetValue(n, out var v) ? v : 0f);
+                    }
                 if (skinMats.Contains(smr.sharedMaterial))
                 {
                     var c = smr.sharedMaterial.HasProperty(BaseColor) ? smr.sharedMaterial.GetColor(BaseColor) : Color.white;
@@ -223,7 +246,7 @@ namespace Travelers
                 faceBlock.SetColor(BaseColor, hc);
                 smr.SetPropertyBlock(faceBlock);
             }
-            Debug.Log($"[Travelers] face {name}: skin {app.skin} tone {tone.r:0.00}/{tone.g:0.00}/{tone.b:0.00}, smile {w[0]:0}, brows {w[1]:0}, tired {w[2]:0}, hair {hc.r:0.00}");
+            Debug.Log($"[Travelers] face {name}: {string.Join(" ", System.Linq.Enumerable.Select(id, kv => kv.Key.Substring(3) + " " + kv.Value.ToString("0")))}; skin {app.skin} tone {tone.r:0.00}/{tone.g:0.00}/{tone.b:0.00}, smile {w[0]:0}, brows {w[1]:0}, tired {w[2]:0}, hair {hc.r:0.00}");
         }
 
         static void Pick(People.RiderAppearance app, string category, string[] wanted, System.Random r)
