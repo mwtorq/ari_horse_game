@@ -4404,6 +4404,37 @@ def lm_science_in(m):
     for x in (-6, 6):
         m.beam("t_iron", (x * 0.4, 8.0, 7.2), (x * 0.4, 8.0, 9.5), 0.02)
     desk(m, 10.0, 0.5, 0.0, w=3.0, d=0.8, h=1.05, mat="t_blue", top="t_white", screens=2)
+    # second pass (the wing's west end was bare white): touch-screen kiosks, a ball-and-stick molecule on a plinth,
+    # a magnet table, hanging sound baffles under the ceiling, colored floor rings round the exhibits and a bench
+    for k in range(4):
+        kx = -20.5 + k * 3.2
+        m.box("t_blue", (kx, 15.5, 0.5), (0.9, 0.6, 1.0))
+        m.box("g_black", (kx, 15.32, 1.2), (0.8, 0.06, 0.55), rot=(math.radians(-25), 0, 0))
+        m.box("lamp_glass", (kx, 15.28, 1.2), (0.7, 0.02, 0.45), rot=(math.radians(-25), 0, 0))
+    mx, my = -14.0, 6.0
+    m.cyl("t_white", (mx, my, 0.0), 0.9, 0.8, sides=16)
+    m.cyl("t_blue", (mx, my, 0.8), 0.92, 0.04, sides=16)
+    atoms = [(0, 0, 2.2, "t_red", 0.32), (0.8, 0.3, 2.7, "t_white", 0.2), (-0.7, 0.4, 2.8, "t_white", 0.2),
+             (0.1, -0.8, 2.6, "g_black", 0.26), (0.5, -1.2, 3.3, "t_white", 0.18), (-0.4, -0.2, 1.5, "t_blue", 0.26)]
+    for x, y, z, mt, r in atoms:
+        m.cyl(mt, (mx + x, my + y, z - r), r, 2 * r, sides=12)
+        m.cyl(mt, (mx + x, my + y, z - r * 0.6), r * 1.15, r * 1.2, sides=12)
+    for i in (1, 2, 3, 5):
+        m.beam("t_iron", (mx, my, 2.2), (mx + atoms[i][0], my + atoms[i][1], atoms[i][2]), 0.05)
+    m.beam("t_iron", (mx + 0.1, my - 0.8, 2.6), (mx + 0.5, my - 1.2, 3.3), 0.05)
+    m.beam("t_iron", (mx - 0.4, my - 0.2, 0.84), (mx - 0.4, my - 0.2, 1.3), 0.05)
+    table(m, -19.0, 4.0, 0.0, w=2.4, d=1.2, top="t_white", legs="t_iron")
+    for q in range(6):
+        m.box(("t_red", "t_iron")[q % 2], (-19.8 + q * 0.3, 4.0, 0.8), (0.18, 0.3, 0.06))
+    for k in range(6):
+        bx_ = -22.0 + k * 2.6
+        m.box("t_white", (bx_, 8.0, 8.4), (0.06, 16.0, 1.0))
+        for e in (-7.5, 7.5):
+            m.beam("t_iron", (bx_, 8.0 + e, 8.9), (bx_, 8.0 + e, 9.5), 0.015)
+    for (cx_, cy_, mt) in ((mx, my, "t_wall_blue"), (-19.0, 4.0, "g_orange")):
+        m.box(mt, (cx_, cy_, 0.024), (2.8, 2.8, 0.006))
+        m.box("t_white", (cx_, cy_, 0.026), (2.5, 2.5, 0.006))
+    benches(m, -14.0, 11.0, 0.0, 1, gap=1.0)
     return 46, 40, 21.0
 
 
