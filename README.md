@@ -709,6 +709,7 @@ Use those only for testing a branch.
   and **mounted police officer** (120, level 10).
   Each workplace has a coworker by the door (Hannah at the Equestrian Center, Theo at the Horse and Rider Plaza, Dev at Ida's, Marcus at the stadium fan stall, Dale in Central Park, Officer Rivera at the Police Station) and the kit of the job: hitch rails, water troughs, golden straw bales, barrels, wheelbarrows, crates, baskets, planters, signs, practice jumps, a ranger hut in Central Park, a lamp-lit two-tent stall at the stadium and a wash rack at the Equestrian Center.
   Talk to a coworker and they introduce themselves and tell you what's next: the pay and how to take their job, the level you need, when shifts start, or that you've worked enough for today.
+  Shifts have small moments along the way, different for each job: a mare nickering for breakfast, a child asking the pony's name, a tourist asking the way, and now and then a tip of a few coins (one tip a shift at most).
   Hold up to three jobs and quit any time; you work one shift a day in total.
   Go to the workplace in its hours and press Start shift: a shift is a list of stops, the next one marked on screen with its distance and direction.
   Finish them in the shift's game hours for full pay and XP; ending early pays for the stops done.
