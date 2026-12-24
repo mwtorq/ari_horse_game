@@ -386,7 +386,7 @@ The full design checklist is [`docs/game-design-42.md`](docs/game-design-42.md),
 | [`unity/THIRD_PARTY_NOTICES.md`](unity/THIRD_PARTY_NOTICES.md) | License of every asset in the game |
 | [`docs/`](docs/) | Build handoff, request backlog, 42-point design, preferences, world map guide |
 | `concept-art-gallery/`, `media/` | Concept art the game is judged against |
-| `.github/workflows/` | One build workflow (`build.yml`) with the README check, the UI style check, the iOS build and the Android build as parallel jobs; `unity-cache-promote.yml` shares the `ongoing` build cache with thread branches; `build-ios-ipa.yml` builds the legacy app |
+| `.github/workflows/` | One build workflow (`build.yml`) with the README check, the UI style check, the README counts check, the iOS build and the Android build as parallel jobs; `unity-cache-promote.yml` shares the `ongoing` build cache with thread branches; `build-ios-ipa.yml` builds the legacy app |
 | `HorseGame/` | **Legacy** Swift/SceneKit app (old bundle ID `com.timberwilde.horse_game`). Kept for reference. |
 | `web-3d-game/` | **Legacy** Three.js prototype. Reference only; never published. |
 | `accounts-api/` | Scaffold for cross-device accounts and cloud saves (not yet wired to the Unity game) |
@@ -397,8 +397,9 @@ One workflow, [`.github/workflows/build.yml`](.github/workflows/build.yml) ("A H
 
 1. **README check** (seconds, Linux): fails a PR into `ongoing` or `main` that changes the game (`unity/Assets/**`) without changing `README.md`, unless the PR description says `[no readme]` (for changes a player can't see, such as build hooks or test stills). It runs on each PR, again on the merge into `ongoing` or `main` (which also catches PRs whose last commit said `[skip ci]`), and by hand for one PR number.
 2. **UI style check** (seconds, Linux, every run, B704): fails when game code draws a button, gives a style its own background, or uses a font around the shared look (Signika from `Assets/Fonts`, leather buttons from `Assets/UiLook`), or when a texture baker letters with a system font. Script: `unity/Tools/ci/ui_style_check.py`. It also fails code that reads Unity's `Screen` size directly instead of `GameScreen` (B706), which is what lets the HUD stills (`hud-iphone`, `hud-ipad`, `hud-android`) lay out at real device sizes; those stills fail the build when a menu or riding button label does not fit its button (B705).
-3. **iOS:** the Linux export generates the scene, renders CI stills (pushed to the `ci-screenshots` branch, which keeps only the latest run's) and exports the Xcode project; then the macOS job archives it unsigned and packages the SideStore IPA.
-4. **Android** (Linux only): generates the same scene and packs an APK (package `com.timberwilde.ahorsechapter`), signed with one key that CI derives from the Unity license secret, so it is the same in every build and is stored nowhere.
+3. **README counts check** (seconds, Linux, every run, B811): fails when a number in the README (breeds, city landmarks and city map places, small towns, homesteads, caves, city jobs, days per season, movements in the set dressage test) disagrees with the game's data files. Script: `unity/Tools/ci/readme_counts.py`; if a README sentence is reworded, update its pattern there.
+4. **iOS:** the Linux export generates the scene, renders CI stills (pushed to the `ci-screenshots` branch, which keeps only the latest run's) and exports the Xcode project; then the macOS job archives it unsigned and packages the SideStore IPA.
+5. **Android** (Linux only): generates the same scene and packs an APK (package `com.timberwilde.ahorsechapter`), signed with one key that CI derives from the Unity license secret, so it is the same in every build and is stored nowhere.
 
 The iOS and Android jobs run only when a push changes `unity/**` (or the workflow itself). Builds of `ongoing` put the IPA (`AHorseChapter-dev-unsigned.ipa`) and the APK (`AHorseChapter-dev.apk`) on `unity-dev-latest`; the release title lists the PRs in the build.
 
