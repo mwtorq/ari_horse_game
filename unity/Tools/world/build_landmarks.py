@@ -2808,23 +2808,45 @@ def lm_opera_in(m):
     fd = [(-8.0, 2.4, 3.2), (0.0, 3.0, 3.4), (8.0, 2.4, 3.2)]
     x0, x1, y0, y1 = hall(m, "LmOpera", 36, 9, Z, 7.0, fd, outer="c_fac_glass", inner="c_fac_glass", floor="t_floor_check",
                           ceil="t_white", T=0.3, cy=-14.5, top=0.4, base="t_stone", door_frame="g_gold",
-                          lamps=[(-6, -14.5, 5.5), (6, -14.5, 5.5), (0, -14.5, 3.0)])
+                          lamps=[(-6, -15.2, 5.0), (6, -15.2, 5.0), (0, -12.0, 2.6)])
     m.box("t_wall_rose", (0, y1 - 0.03, Z + 3.5), (x1 - x0, 0.06, 7.0))
     rug(m, 0, -14.5, Z, 24.0, 3.5, "t_red", "g_gold")
     for k, x in enumerate((-4.0, 4.0)):
         m.box("t_red", (x, y1 - 0.1, Z + 1.5), (1.8, 0.06, 2.8))
         m.box("g_gold", (x, y1 - 0.12, Z + 3.05), (2.0, 0.04, 0.2))
-    desk(m, -14.0, y1 - 1.4, Z, w=3.0, d=0.8, h=1.1, mat="t_wood", top="t_stone", screens=1)
-    m.box("t_wood", (14.0, (y0 + y1) / 2, Z + 0.55), (0.8, 5.0, 1.1))         # cloakroom counter
-    rack(m, 16.5, (y0 + y1) / 2, Z, 4.0, seed=401, axis='y')
-    top = stair(m, 0.0, y0 + 1.0, Z, Z + 3.6, w=2.4, axis='y', sgn=1, mat="t_stone")
-    m.box("t_wood", (0, y1 - 1.0, Z + 3.45), (14.0, 2.0, 0.3))                # balcony along the back wall
-    m.box("g_gold", (0, y1 - 2.0, Z + 4.5), (14.0, 0.05, 0.05))
-    for k in range(4):
-        cafe_set(m, -5.0 + k * 3.4, y1 - 1.0, Z + 3.6)
-    for x in (-10.0, 10.0):
+    desk(m, -14.0, y0 + 2.2, Z, w=3.0, d=0.8, h=1.1, mat="t_wood", top="t_stone", screens=1)
+    m.box("g_black", (-14.0, y0 + 2.62, Z + 2.2), (3.0, 0.04, 0.6))
+    text(m, "BOX OFFICE", -14.0, y0 + 2.6, Z + 2.2, 0.3, "g_gold", depth=0.02)
+    m.box("t_wood", (14.0, -15.6, Z + 0.55), (0.8, 3.6, 1.1))                  # cloakroom counter
+    m.box("t_stone", (14.0, -15.6, Z + 1.13), (0.95, 3.7, 0.06))
+    rack(m, 16.5, -15.6, Z, 3.0, seed=401, axis='y')
+    # two curved-looking stone stairs up the side walls to the balcony bar along the back (B760 realism pass)
+    BY = y1 - 1.2
+    stair(m, x0 + 0.6, BY, Z, Z + 3.6, w=2.0, axis='x', sgn=1, mat="t_stone", rail="g_gold")
+    stair(m, x1 - 0.6, BY, Z, Z + 3.6, w=2.0, axis='x', sgn=-1, mat="t_stone", rail="g_gold")
+    m.box("t_wood", (0, y1 - 1.2, Z + 3.45), (22.4, 2.4, 0.3))                 # balcony along the back wall
+    m.box("t_white", (0, y1 - 1.2, Z + 3.25), (22.4, 2.4, 0.1))
+    for x in range(-10, 11, 2):
+        m.cyl("g_gold", (x, y1 - 2.35, Z + 3.6), 0.04, 1.0, sides=6)
+    m.box("g_gold", (0, y1 - 2.35, Z + 4.6), (21.2, 0.08, 0.08))
+    for x in (-6.0, 6.0):                                                     # columns under the balcony
+        m.cyl("t_white", (x, y1 - 2.2, Z), 0.25, 3.3, sides=12)
+    m.box("t_wood", (0, y1 - 0.5, Z + 4.15), (6.0, 0.6, 1.1))                  # the balcony bar
+    m.box("t_stone", (0, y1 - 0.55, Z + 4.73), (6.1, 0.75, 0.06))
+    for x in (-7.0, 7.0):
+        cafe_set(m, x, y1 - 1.4, Z + 3.6)
+    for sx in (-1, 1):
+        for k in range(3):
+            picture(m, sx * x1, -17.6 + k * 2.2, Z + 2.0, 1.0, 1.5, axis='y', mat=("t_sign", "t_canvas", "t_red")[k], sgn=-sx)
+        sofa(m, sx * 11.0, -16.4, Z, rot=0.0, w=2.4, mat="t_red")
+    for x in (-11.0, 11.0):
         plant(m, x, y0 + 0.8, Z, 1.3)
-        pendant(m, x * 0.6, -14.5, Z + 7.0, drop=1.2, shade="g_gold")
+    for x in (-9.0, 0.0, 9.0):                                                # three gilt chandeliers
+        pendant(m, x, -15.2, Z + 7.0, drop=1.4, shade="g_gold")
+        for k in range(8):
+            a = 2 * math.pi * k / 8
+            m.cyl("lamp_bulb", (x + math.cos(a) * 0.9, -15.2 + math.sin(a) * 0.9, Z + 5.4), 0.08, 0.16, sides=6)
+            m.beam("g_gold", (x, -15.2, Z + 5.5), (x + math.cos(a) * 0.9, -15.2 + math.sin(a) * 0.9, Z + 5.4), 0.03)
     return 54, 44, 27.0
 
 
@@ -2907,18 +2929,18 @@ def lm_convention_in(m):
 
 @landmark("LmScience", "Science Center")
 def lm_science_in(m):
-    x0, x1, y0, y1 = hall(m, "LmScience", 46, 20, 0.0, 9.5, [(0.0, 26.0, 4.0)], outer="c_concrete", inner="t_wall_blue",
+    x0, x1, y0, y1 = hall(m, "LmScience", 46, 20, 0.0, 9.5, [(0.0, 11.0, 4.0)], outer="c_concrete", inner="t_wall_blue",
                           floor="t_floor_check", ceil="t_ceiling", T=0.4, cy=8.0, top=0.5,
-                          lamps=[(-12, 8, 7.0), (12, 8, 7.0), (0, -8, 3.2)])
+                          lamps=[(-12, 8, 7.0), (12, 8, 7.0), (0, -10, 3.2)])
     # the round hall under the planetarium dome: a ring of wall panels open to the street and to the wing
-    cyx, R = -8.0, 15.5
+    cyx, R = -10.0, 10.0
     yj = -2.0
-    for k in range(32):
-        a = 2 * math.pi * (k + 0.5) / 32
+    for k in range(20):
+        a = 2 * math.pi * (k + 0.5) / 20
         px, py = math.cos(a) * (R - 0.25), cyx + math.sin(a) * (R - 0.25)
         if py > yj - 0.3:
             continue
-        if k in (23, 24):                                         # the front doors (-y)
+        if k in (14, 15):                                         # the front doors (-y)
             m.box("c_concrete", (px, py, 3.0), (0.5, 3.1, 2.0), rot=(0, 0, a))
             continue
         m.box("c_concrete", (px, py, 2.0), (0.5, 3.1, 4.0), rot=(0, 0, a))
@@ -2927,30 +2949,33 @@ def lm_science_in(m):
     for q in range(25):                                           # ceiling disc, cut along the wing's front wall
         t = (math.pi - ang) + (math.pi + 2 * ang) * q / 24
         pts.append((math.cos(t) * (R - 0.5), cyx + math.sin(t) * (R - 0.5), 3.9))
-    m.poly("t_ceiling", pts)
-    m.poly("t_ceiling", pts[::-1])
-    m.cyl("t_floor_check", (0, -8.0, 0.0), R - 0.5, 0.02, sides=32)
-    _DOME(m, "t_white", (0, -8, 4), 15.5, 13, segs=32, rings=10)
-    m.cyl("c_concrete", (0, -8, 3.9), 15.5, 0.2, sides=32)
-    m.box("t_glass", (0, -2.1, 7.0), (14, 0.1, 5.6))
+    m.cyl("t_ceiling", (0, cyx, 3.8), R - 0.5, 0.1, sides=32)       # the round hall's ceiling (a lip of it shows in the wing)
+    m.cyl("t_floor_check", (0, cyx, 0.0), R - 0.5, 0.02, sides=32)
+    _DOME(m, "t_white", (0, cyx, 4), R, 9, segs=32, rings=10)
+    m.cyl("c_concrete", (0, cyx, 3.9), R, 0.2, sides=32)
+    m.box("t_glass", (0, -2.1, 6.6), (9, 0.1, 4.0))
     m.cyl("t_iron", (16, 14, 10), 2.0, 4, sides=16)
     _DOME(m, "t_white", (16, 14, 14), 2.6, 2.4, segs=16, rings=6)
     # exhibits: a rocket, a big globe, a pendulum, a plasma ball, a hanging plane, tables of experiments
-    m.cyl("t_white", (-8.0, -12.0, 0.0), 0.8, 3.0, sides=14)
-    m.cyl("t_red", (-8.0, -12.0, 3.0), 0.8, 0.8, sides=14, r1=0.05)
+    m.cyl("t_white", (-4.0, -13.0, 0.0), 0.8, 3.0, sides=14)
+    m.cyl("t_red", (-4.0, -13.0, 3.0), 0.8, 0.8, sides=14, r1=0.05)
     for k in range(3):
         a = 2 * math.pi * k / 3
-        m.box("t_red", (-8.0 + math.cos(a) * 0.9, -12.0 + math.sin(a) * 0.9, 0.6), (0.5, 0.08, 1.2), rot=(0, 0, a))
-    m.cyl("t_wood", (7.0, -12.0, 0.0), 0.5, 0.8, sides=10)
-    m.cyl("t_blue", (7.0, -12.0, 0.8), 1.3, 2.4, sides=18, r1=1.3)
-    m.cyl("t_green", (7.0, -12.0, 1.6), 1.32, 0.8, sides=18)
-    m.cyl("t_stone", (0.0, -8.0, 0.0), 1.6, 0.4, sides=20)
-    m.beam("t_iron", (0.0, -8.0, 3.85), (0.4, -8.0, 0.9), 0.02)
-    m.cyl("g_gold", (0.4, -8.0, 0.6), 0.25, 0.4, sides=12)
+        m.box("t_red", (-4.0 + math.cos(a) * 0.9, -13.0 + math.sin(a) * 0.9, 0.6), (0.5, 0.08, 1.2), rot=(0, 0, a))
+    m.cyl("t_wood", (4.0, -13.0, 0.0), 0.5, 0.8, sides=10)
+    m.cyl("t_blue", (4.0, -13.0, 0.8), 1.3, 2.4, sides=18, r1=1.3)
+    m.cyl("t_green", (4.0, -13.0, 1.6), 1.32, 0.8, sides=18)
+    m.cyl("t_stone", (0.0, -8.5, 0.0), 1.6, 0.4, sides=20)
+    m.beam("t_iron", (0.0, -8.5, 3.85), (0.4, -8.5, 0.9), 0.02)
+    m.cyl("g_gold", (0.4, -8.5, 0.6), 0.25, 0.4, sides=12)
     for k in range(5):
         tx = -16.0 + k * 8.0
         table(m, tx, 12.0, 0.0, w=2.4, d=1.2, top="t_white", legs="t_iron")
         m.cyl(("t_glass", "lamp_glass", "t_blue", "g_orange", "t_green")[k], (tx, 12.0, 0.75), 0.25, 0.5, sides=12)
+    for x in (-15.0, -5.0, 5.0, 15.0):                             # industrial pendants over the wing
+        pendant(m, x, 10.0, 9.5, drop=3.0, shade="t_iron")
+    m.box("t_blue", (0, y1 - 0.06, 7.6), (14.0, 0.06, 1.2))                   # the gallery's name band
+    text(m, "HOW THINGS WORK", 0, y1 - 0.1, 7.6, 0.7, "t_white", depth=0.03)
     for k in range(6):                                            # lit info panels along the back wall
         picture(m, -17.5 + k * 7.0, y1, 2.4, 2.6, 1.8, axis='x', mat=("t_sign", "t_blue", "g_orange")[k % 3], sgn=-1)
     for q in range(28):                                           # a DNA helix you walk round
