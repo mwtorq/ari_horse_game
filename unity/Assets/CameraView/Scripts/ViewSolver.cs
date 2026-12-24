@@ -21,12 +21,19 @@ namespace CameraView
         public float lowestPitch = -14f, highestPitch = 72f;
 
         float yawOff, pitchOff, targetYaw, targetPitch, dist = -1f, fovAdd;
+        /// <summary>Smooth moves (user, Dec 24: "camera angles changing due to obstructions too jumpy"): hold the
+        /// chosen view unless another is clearly better for a moment, damp every swing and pull-in, and keep
+        /// hard cuts for the rare case of a wall right at the rider. false = the earlier behaviour (CI compares).</summary>
+        public bool smooth = true;
+        float yawVel, pitchVel, distVel, waitBetter, pendingYaw, pendingPitch;
+        /// <summary>How many times the chosen view changed (for the CI ride logs).</summary>
+        public int Switches { get; private set; }
 
         /// <summary>Degrees to add to the camera's field of view: more in tight spaces, none in the open.</summary>
         public float FovAdd => fovAdd;
 
         /// <summary>Forget the last pose (after a jump cut, mounting, a map trip).</summary>
-        public void Reset() { yawOff = pitchOff = targetYaw = targetPitch = 0f; dist = -1f; }
+        public void Reset() { yawOff = pitchOff = targetYaw = targetPitch = 0f; dist = -1f; yawVel = pitchVel = distVel = waitBetter = 0f; hasLastFocus = false; }
 
         static readonly RaycastHit[] hits = new RaycastHit[24];
         // Swings to either side and steps up or down from the wanted spot. Rising costs least, swinging more.
@@ -68,10 +75,97 @@ namespace CameraView
                                   + Mathf.Abs(p - pitch) / 40f * 0.7f
                                   + (Mathf.Abs(dy - targetYaw) + Mathf.Abs(p - pitch - targetPitch)) / 120f * 0.5f; // stay put
                     if (score < best) { best = score; bestYaw = dy; bestPitch = p - pitch; }
+                    if (Mathf.Abs(dy - targetYaw) < 0.5f && Mathf.Abs(p - pitch - targetPitch) < 0.5f) { heldScore = score; heldClear = clear; heldLeaves = leaves; }
                 }
             }
-            targetYaw = bestYaw;
-            targetPitch = bestPitch;
+            if (!smooth)
+            {
+                if (Mathf.Abs(bestYaw - targetYaw) > 0.5f || Mathf.Abs(bestPitch - targetPitch) > 0.5f) Switches++;
+                targetYaw = bestYaw;
+                targetPitch = bestPitch;
+                return SolveOld(focus, yaw, pitch, want, ignoreA, ignoreB, dt);
+            }
+            // Hold the view: change only when another is better by a clear margin for a fifth of a second, or at
+            // once when the held one is pressed against something (a thin branch flicking in and out of a
+            // sight line no longer swings the camera back and forth).
+            bool changed = Mathf.Abs(bestYaw - targetYaw) > 0.5f || Mathf.Abs(bestPitch - targetPitch) > 0.5f;
+            // Leave a view as soon as it starts closing in (not once it is already pressed to the rider, which
+            // the first try waited for: CI run 51606711577 had the camera at 1.4-1.7 m and then cutting).
+            bool heldBad = heldScore == float.MaxValue || heldClear < want * 0.85f || heldLeaves > 0.3f;
+            // Look a third of a second ahead along the rider's path: a wall corner the horse is about to pass
+            // would block the held view next, so start swinging now, smoothly, instead of cutting when it does.
+            Vector3 ahead = focus;
+            if (hasLastFocus && dt > 0f) ahead += Vector3.ClampMagnitude((focus - lastFocus) / dt, 20f) * 0.35f;
+            lastFocus = focus; hasLastFocus = true;
+            if (!heldBad && (ahead - focus).sqrMagnitude > 0.04f)
+            {
+                Vector3 heldDir = Quaternion.Euler(Mathf.Clamp(pitch + targetPitch, lowestPitch, highestPitch), yaw + targetYaw, 0f) * Vector3.back;
+                if (Clear(ahead, heldDir, want, ignoreA, ignoreB) < want * 0.7f) heldBad = true;
+            }
+            if (changed && (heldBad || best < heldScore - 0.6f))
+            {
+                if (heldBad || (Mathf.Abs(bestYaw - pendingYaw) < 0.5f && Mathf.Abs(bestPitch - pendingPitch) < 0.5f && (waitBetter += dt) >= 0.2f))
+                {
+                    targetYaw = bestYaw; targetPitch = bestPitch; waitBetter = 0f; Switches++;
+                }
+                else if (Mathf.Abs(bestYaw - pendingYaw) >= 0.5f || Mathf.Abs(bestPitch - pendingPitch) >= 0.5f)
+                {
+                    pendingYaw = bestYaw; pendingPitch = bestPitch; waitBetter = 0f;
+                }
+            }
+            else waitBetter = 0f;
+            return SolveSmooth(focus, yaw, pitch, want, ignoreA, ignoreB, dt);
+        }
+
+        float heldScore = float.MaxValue, heldClear, heldLeaves;
+        Vector3 lastFocus; bool hasLastFocus;
+
+        /// <summary>Damped moves: swings away from a blocked view take about a third of a second, coming back
+        /// behind the rider about a second; the distance eases in and out, and starts in early, before the
+        /// wall itself (a fatter test ball), so only a wall right on top of the camera is a hard stop.</summary>
+        Vector3 SolveSmooth(Vector3 focus, float yaw, float pitch, float want, Transform ignoreA, Transform ignoreB, float dt)
+        {
+            heldScore = float.MaxValue;
+            float pitchNow0 = Mathf.Clamp(pitch + pitchOff, lowestPitch, highestPitch);
+            float clearHere = Clear(focus, Quaternion.Euler(pitchNow0, yaw + yawOff, 0f) * Vector3.back, want, ignoreA, ignoreB);
+            // Swing faster when pressed against something or sitting in leaves; otherwise unhurried.
+            bool pressed = clearHere < shortest || (dist > 0f && Canopy.Depth(focus + Quaternion.Euler(pitchNow0, yaw + yawOff, 0f) * Vector3.back * dist) > 0f);
+            float outTime = pressed ? 0.12f : 0.25f, backTime = 0.9f;
+            float yTime = Mathf.Abs(targetYaw) > Mathf.Abs(yawOff) ? outTime : backTime;
+            float pTime = Mathf.Abs(targetPitch) > Mathf.Abs(pitchOff) ? outTime : backTime;
+            yawOff = Mathf.SmoothDamp(yawOff, targetYaw, ref yawVel, yTime, 240f, dt);
+            pitchOff = Mathf.SmoothDamp(pitchOff, targetPitch, ref pitchVel, pTime, 160f, dt);
+
+            float pitchNow = Mathf.Clamp(pitch + pitchOff, lowestPitch, highestPitch);
+            Vector3 d = Quaternion.Euler(pitchNow, yaw + yawOff, 0f) * Vector3.back;
+            float clearNow = Clear(focus, d, want, ignoreA, ignoreB);
+            // (A fatter look-ahead ball was tried first: riding along a wall it grazed the wall all the way and
+            // pulled the camera in to 1.7 m for nothing, CI run 51606711577.)
+            float target = Canopy.FreeDistance(focus, d, clearNow, Mathf.Min(shortest, clearNow));
+            if (dist < 0f) { dist = target; distVel = 0f; }
+            else dist = Mathf.SmoothDamp(dist, target, ref distVel, target < dist ? 0.12f : 0.7f, 12f, dt);
+            if (dist > clearNow) { dist = clearNow; distVel = Mathf.Min(distVel, 0f); }   // never through a wall
+            // Only when something is right at the rider's head is there a cut (above that it comes in close for a
+            // moment and swings out quickly, which reads as one smooth move instead of a jump).
+            if (clearNow < 0.7f)
+            {
+                Vector3 to = Quaternion.Euler(Mathf.Clamp(pitch + targetPitch, lowestPitch, highestPitch), yaw + targetYaw, 0f) * Vector3.back;
+                float c = Clear(focus, to, want, ignoreA, ignoreB);
+                if (c > shortest + 0.5f)
+                {
+                    yawOff = targetYaw; pitchOff = targetPitch; yawVel = pitchVel = 0f;
+                    d = to; clearNow = c;
+                    dist = Mathf.Min(Canopy.FreeDistance(focus, d, c, Mathf.Min(shortest, c)), c); distVel = 0f;
+                }
+            }
+            float tight = Mathf.InverseLerp(want * 0.75f, shortest, dist);
+            fovAdd = Mathf.Lerp(fovAdd, tight * 12f, 1f - Mathf.Exp(-3f * dt));
+            return focus + d * dist;
+        }
+
+        Vector3 SolveOld(Vector3 focus, float yaw, float pitch, float want, Transform ignoreA, Transform ignoreB, float dt)
+        {
+            heldScore = float.MaxValue;
             // Move off quickly when the view is blocked, settle back slowly once it is clear.
             float yawRate = Mathf.Abs(targetYaw) > Mathf.Abs(yawOff) ? 4f : 1.6f;
             float pitchRate = Mathf.Abs(targetPitch) > Mathf.Abs(pitchOff) ? 5f : 1.8f;
@@ -177,8 +271,11 @@ namespace CameraView
         /// <summary>How far the camera ball can travel from focus along dir (up to length) before it touches
         /// something solid that is not the rider, the horse or the vehicle.</summary>
         public float Clear(Vector3 focus, Vector3 dir, float length, Transform ignoreA, Transform ignoreB)
+            => ClearWith(focus, dir, length, radius, ignoreA, ignoreB);
+
+        float ClearWith(Vector3 focus, Vector3 dir, float length, float ball, Transform ignoreA, Transform ignoreB)
         {
-            int n = Physics.SphereCastNonAlloc(focus, radius, dir, hits, length, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            int n = Physics.SphereCastNonAlloc(focus, ball, dir, hits, length, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             float nearest = length;
             for (int i = 0; i < n; i++)
             {

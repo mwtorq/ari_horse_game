@@ -107,11 +107,17 @@ namespace Ranch
                 if (urp != null)
                 {
                     urp.supportsHDR = false;
-                    urp.maxAdditionalLightsCount = Mathf.Min(urp.maxAdditionalLightsCount, 2);   // lamps per object (B790)
+                    urp.maxAdditionalLightsCount = Mathf.Min(urp.maxAdditionalLightsCount, 3);   // lamps per object (B790; 3 for lit halls, B1038)
                     urp.shadowDistance = Mathf.Min(urp.shadowDistance, 45f);
                     urp.shadowCascadeCount = 1;
                     urp.mainLightShadowmapResolution = 1024;
                     urp.msaaSampleCount = 1;
+                    // No lamp shadows here: the city halls' one soft-shadow lamp (B1038) needs a 2 MB shadow atlas
+                    // that 3 GB devices never make (memory thread, B809). The flag has no public setter.
+                    var f = typeof(UniversalRenderPipelineAsset).GetField("m_AdditionalLightShadowsSupported",
+                        System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                    if (f != null) f.SetValue(urp, false);
+                    else Debug.LogWarning("[Ranch] could not switch lamp shadows off on this 3 GB device");
                 }
                 Debug.Log("[Ranch] 3 GB device: quarter-size textures, 1024 shadows, no HDR");
             }

@@ -137,15 +137,46 @@ namespace Ranch.EditorTools
             catch (Exception e) { Debug.LogWarning("[Style] skipped: " + e); }
 
             MemoryReport();
+            FreeEditorMemory("after the stills");
             // Static batching off and far places' meshes moved to Resources (B800-B802), before the land is streamed,
             // so the check stills of a place stand on its ground.
             try { RanchMemoryBuild.Prepare(scene, Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }
             catch (Exception e) { Debug.LogWarning("[Memory] memory steps skipped: " + e); }
+            FreeEditorMemory("after the memory steps");
             // Far land loads only near the player (B540). Last, after every still.
             try { RanchTileStream.Prepare(scene); }
             catch (Exception e) { Debug.LogWarning("[Ranch] land streaming skipped: " + e); }
 
+            // Let go of everything the scene builders and stills loaded before the player is built (B809: the CI
+            // container peaked at 12.97 of 13 GB in the player build, with about 9.6 GB still held from building
+            // the scene). BuildPlayer opens the saved scene again by itself.
+            FreeEditorMemory("before the player build");
             return scene;
+        }
+
+        /// <summary>Closes the open scene and frees every asset nothing still uses, then logs the editor's memory
+        /// (B809). Statics that scripts hold are kept as roots, so nothing a later step still reads goes away.</summary>
+        internal static void FreeEditorMemory(string when)
+        {
+            try
+            {
+                long before = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576;
+                AssetDatabase.SaveAssets();
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                EditorUtility.UnloadUnusedAssetsImmediate(true);
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                GC.Collect();
+                long after = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576;
+                Debug.Log($"[Memory] editor freed {when}: allocated {before} -> {after} MB, managed heap {UnityEngine.Profiling.Profiler.GetMonoHeapSizeLong() / 1048576} MB, " +
+                          $"system {GetProcessMb()} MB");
+            }
+            catch (Exception e) { Debug.LogWarning("[Memory] editor free skipped: " + e.Message); }
+        }
+
+        static long GetProcessMb()
+        {
+            try { return System.Diagnostics.Process.GetCurrentProcess().WorkingSet64 / 1048576; } catch (Exception) { return -1; }
         }
 
         [MenuItem("Ranch/Save Editor Screenshot")]
@@ -208,6 +239,15 @@ namespace Ranch.EditorTools
                 ht.SetPositionAndRotation(keepPos, keepRot);
                 Physics.SyncTransforms();
             }
+        }
+
+        // Length in seconds of the horse's RunStop clip (B1000), 2 s when it can't be found.
+        static float HaltClipLength(Animator a)
+        {
+            if (a.runtimeAnimatorController != null)
+                foreach (var c in a.runtimeAnimatorController.animationClips)
+                    if (c != null && (c.name == "RunStop" || c.name.EndsWith("|RunStop"))) return c.length;
+            return 2f;
         }
 
         static void Render(Camera cam, string outPath, int width, int height)
@@ -618,6 +658,36 @@ namespace Ranch.EditorTools
                             Render(cam, Path.Combine(dir, "ranch-rider-half-seat.png"), 1280, 720);
                         }
                         catch (Exception e) { Debug.LogWarning("[Ranch] half seat still failed: " + e.Message); }
+                    }
+                    // The hard halt from a gallop (B1000): the horse's RunStop clip with the hind legs planted, the
+                    // rider sat deep. Shot from the side, then the horse goes back to standing.
+                    var horseAnim = horse.GetComponentInChildren<Animator>();
+                    if (rr != null && !mountShot && horseAnim != null && horseAnim.HasState(0, Animator.StringToHash("RunStop")))
+                    {
+                        Vector3 keepSeat = horse.seat.localPosition;
+                        try
+                        {
+                            foreach (var (at, label) in new[] { (0.36f, "plant"), (0.5f, "sit"), (0.72f, "square") })
+                            {
+                                if (ra != null) { ra.Rebind(); ra.SetBool("Riding", true); ra.Update(0f); ra.Update(0.4f); ra.Update(0.4f); }
+                                // Held in the halt (the clip leaves for the gaits when Halting is off), started at its
+                                // first frame and run forward: a zero-length update after Play left the last gait pose.
+                                horseAnim.Rebind();
+                                horseAnim.SetBool("Halting", true);
+                                horseAnim.Play("RunStop", 0, 0f);
+                                horseAnim.Update(0f);
+                                horseAnim.Update(at * HaltClipLength(horseAnim));
+                                horse.seat.localPosition = keepSeat;
+                                rr.PoseHardHaltForStill();
+                                cam.transform.position = t.position + t.right * 5.2f + Vector3.up * 1.6f + t.forward * 0.6f;
+                                cam.transform.LookAt(t.position + Vector3.up * 1.3f);
+                                Render(cam, Path.Combine(dir, $"ranch-rider-hard-halt-{label}.png"), 1280, 720);
+                            }
+                        }
+                        catch (Exception e) { Debug.LogWarning("[Ranch] hard halt still failed: " + e.Message); }
+                        horse.seat.localPosition = keepSeat;
+                        horseAnim.Rebind();
+                        horseAnim.Update(0f);
                     }
                     // Getting on (B783), seen from the left: stepping up into the iron, then swinging over.
                     if (rr != null && !mountShot)

@@ -4,7 +4,7 @@
       "name": "Saddlebred",
       "about": "American Saddlebred: tall and elegant, neck carried high, high tail. Five gaits, including the slow gait and the rack.",
       "model": "PaintHorse",
-      "price": 2400,
+      "price": 580,
       "size": 1.03,
       "legLength": 1.05,
       "wide": 1.0,
@@ -177,7 +177,7 @@
       "name": "Arabian",
       "about": "Arabian: small, fine and hardy, with a high-carried tail. One of the oldest breeds.",
       "model": "PaintHorse",
-      "price": 2600,
+      "price": 620,
       "size": 0.9,
       "legLength": 0.98,
       "wide": 1.02,
@@ -297,7 +297,7 @@
       "name": "Thoroughbred",
       "about": "Thoroughbred: long-legged and fast, bred for racing and jumping.",
       "model": "PaintHorse",
-      "price": 2800,
+      "price": 660,
       "size": 1.1,
       "legLength": 1.16,
       "wide": 1.0,
@@ -439,7 +439,7 @@
       "name": "Morgan",
       "about": "Morgan: compact and strong, with a proud arched neck. An all-round American breed.",
       "model": "PaintHorse",
-      "price": 1800,
+      "price": 460,
       "size": 0.92,
       "legLength": 0.93,
       "wide": 1.22,
@@ -551,7 +551,7 @@
         {
           "name": "Buckskin",
           "source": "horse_coat_buckskin.jpg",
-          "texture": "Breeds/Art/Textures/horse_coat_buckskin_points.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_morgan_buckskin.jpg",
           "tint": [
             1,
             1,
@@ -600,7 +600,7 @@
       "name": "Friesian",
       "about": "Friesian: black, powerful and showy, with a long thick mane.",
       "model": "PaintHorse",
-      "price": 3200,
+      "price": 740,
       "size": 1.06,
       "legLength": 1.02,
       "wide": 1.16,
@@ -663,7 +663,7 @@
       "name": "Clydesdale",
       "about": "Clydesdale: a big, gentle draft horse with a wide blaze and white legs.",
       "model": "PaintHorse",
-      "price": 2200,
+      "price": 540,
       "size": 1.16,
       "legLength": 0.95,
       "wide": 1.36,
@@ -755,7 +755,7 @@
       "name": "Quarter Horse",
       "about": "American Quarter Horse: muscular and quick over short distances; the classic ranch horse.",
       "model": "PaintHorse",
-      "price": 1500,
+      "price": 400,
       "size": 1.0,
       "legLength": 0.96,
       "wide": 1.2,
@@ -910,7 +910,7 @@
       "name": "Appaloosa",
       "about": "Appaloosa: known for its spotted coat, often a white blanket over the hips.",
       "model": "PaintHorse",
-      "price": 1600,
+      "price": 420,
       "size": 0.98,
       "legLength": 0.95,
       "wide": 1.2,
@@ -1027,7 +1027,7 @@
       "name": "Mustang",
       "about": "Mustang: a free-roaming horse of the American West; sure-footed and tough.",
       "model": "PaintHorse",
-      "price": 600,
+      "price": 220,
       "size": 0.9,
       "legLength": 0.92,
       "wide": 1.14,
@@ -1075,7 +1075,7 @@
         {
           "name": "Dun",
           "source": "",
-          "texture": "Breeds/Art/Textures/horse_coat_dun.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_mustang_dun.jpg",
           "tint": [
             1,
             1,
@@ -1165,17 +1165,13 @@
         {
           "name": "Palomino",
           "source": "horse_coat_palomino.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_palomino.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_mustang_palomino.jpg",
           "tint": [
             1,
             1,
             1
           ],
-          "hair": [
-            0.99,
-            0.98,
-            0.96
-          ]
+          "hair": [0.93, 0.88, 0.78]
         }
       ],
       "rack": false
@@ -1184,7 +1180,7 @@
       "name": "Shetland pony",
       "about": "Shetland pony: small, sturdy and clever, with a thick mane.",
       "model": "PaintHorse",
-      "price": 900,
+      "price": 280,
       "size": 0.68,
       "legLength": 0.68,
       "wide": 1.44,
@@ -1200,7 +1196,7 @@
         {
           "bone": "head",
           "pitch": 0.0,
-          "scale": 1.36
+          "scale": 1.04
         },
         {
           "bone": "BN_Hair_0",
@@ -1268,17 +1264,13 @@
         {
           "name": "Bay",
           "source": "horse_coat_bay.jpg",
-          "texture": "Breeds/Art/Textures/horse_coat_bay_points.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_shetlandpony_bay.jpg",
           "tint": [
             1,
             1,
             1
           ],
-          "hair": [
-            0.3,
-            0.28,
-            0.27
-          ]
+          "hair": [0.18, 0.16, 0.15]
         },
         {
           "name": "Palomino",
@@ -1318,7 +1310,7 @@
       "name": "Akhal-Teke",
       "about": "Akhal-Teke: lean desert horse with a metallic sheen; fast, tough and loyal to one rider.",
       "model": "PaintHorse",
-      "price": 2500,
+      "price": 600,
       "size": 1.02,
       "legLength": 1.14,
       "wide": 1.0,
@@ -1366,7 +1358,7 @@
         {
           "name": "Buckskin",
           "source": "horse_coat_buckskin.jpg",
-          "texture": "Breeds/Art/Textures/horse_coat_buckskin_points.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_akhalteke_buckskin.jpg",
           "tint": [
             1,
             1,
@@ -1396,7 +1388,7 @@
         {
           "name": "Bay",
           "source": "horse_coat_bay.jpg",
-          "texture": "Breeds/Art/Textures/horse_coat_bay_points.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_akhalteke_bay.jpg",
           "tint": [
             1,
             1,
@@ -1411,7 +1403,7 @@
         {
           "name": "Dapple gray",
           "source": "",
-          "texture": "Breeds/Art/Textures/horse_coat_dapplegray.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_akhalteke_gray.jpg",
           "tint": [
             1,
             1,
@@ -1432,7 +1424,7 @@
       "name": "Paint",
       "about": "Paint: stock horse with bold patches of white; steady, kind and easy to ride.",
       "model": "PaintHorse",
-      "price": 1200,
+      "price": 340,
       "size": 1.0,
       "legLength": 1.0,
       "wide": 1.0,
@@ -1509,7 +1501,7 @@
       "name": "Andalusian",
       "about": "Andalusian: proud Spanish horse with an arched neck and a long mane; a natural at dressage.",
       "model": "PaintHorse",
-      "price": 3000,
+      "price": 700,
       "size": 1.02,
       "legLength": 0.95,
       "wide": 1.14,
@@ -1596,7 +1588,7 @@
       "name": "Haflinger",
       "about": "Haflinger: small golden mountain horse with a pale mane; strong, willing and sure-footed.",
       "model": "PaintHorse",
-      "price": 1400,
+      "price": 380,
       "size": 0.94,
       "legLength": 0.88,
       "wide": 1.26,
@@ -1663,7 +1655,7 @@
       "name": "Gypsy Vanner",
       "about": "Gypsy Vanner: heavy little cob with a flowing mane and patches of color; gentle and unshakable.",
       "model": "PaintHorse",
-      "price": 3400,
+      "price": 780,
       "size": 0.97,
       "legLength": 0.86,
       "wide": 1.36,
@@ -1731,7 +1723,7 @@
       "name": "Percheron",
       "about": "Percheron: big French draft horse, gray or black; calm, powerful and light on its feet for its size.",
       "model": "PaintHorse",
-      "price": 2300,
+      "price": 560,
       "size": 1.14,
       "legLength": 0.93,
       "wide": 1.4,
@@ -1798,7 +1790,7 @@
       "name": "Knabstrupper",
       "about": "Knabstrupper: rare Danish horse, white with dark leopard spots; clever, athletic and eye-catching.",
       "model": "PaintHorse",
-      "price": 3600,
+      "price": 820,
       "size": 1.06,
       "legLength": 1.06,
       "wide": 1.08,
@@ -1846,7 +1838,7 @@
         {
           "name": "Bay",
           "source": "horse_coat_bay.jpg",
-          "texture": "Breeds/Art/Textures/horse_coat_bay_points.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_knabstrupper_bay.jpg",
           "tint": [
             1,
             1,
@@ -1866,7 +1858,7 @@
       "name": "Shire",
       "about": "Shire: the tallest draft horse, black with white stockings and heavy feathered legs; gentle and strong.",
       "model": "PaintHorse",
-      "price": 4200,
+      "price": 940,
       "size": 1.2,
       "legLength": 0.96,
       "wide": 1.4,
@@ -1953,7 +1945,7 @@
         {
           "name": "Dapple gray",
           "source": "",
-          "texture": "Breeds/Art/Textures/horse_coat_dapplegray.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_shire_dapplegray.jpg",
           "tint": [
             1,
             1,
@@ -1973,7 +1965,7 @@
       "name": "Belgian Draft",
       "about": "Belgian Draft: broad sorrel draft horse with a flaxen mane; massive, calm and hard working.",
       "model": "PaintHorse",
-      "price": 3800,
+      "price": 860,
       "size": 1.15,
       "legLength": 0.88,
       "wide": 1.48,
@@ -2032,7 +2024,7 @@
       "name": "Suffolk Punch",
       "about": "Suffolk Punch: rare English draft horse, always chestnut, round and short-legged.",
       "model": "PaintHorse",
-      "price": 3400,
+      "price": 780,
       "size": 1.08,
       "legLength": 0.82,
       "wide": 1.5,
@@ -2084,7 +2076,7 @@
       "name": "Fjord",
       "about": "Fjord: hardy Norwegian dun with a short upright mane; calm, strong and sure-footed.",
       "model": "PaintHorse",
-      "price": 2600,
+      "price": 620,
       "size": 0.9,
       "legLength": 0.84,
       "wide": 1.24,
@@ -2142,7 +2134,7 @@
       "name": "Icelandic",
       "about": "Icelandic horse: small, shaggy and tough, with a thick mane and a smooth fifth gait, the tolt.",
       "model": "PaintHorse",
-      "price": 2800,
+      "price": 660,
       "size": 0.82,
       "legLength": 0.8,
       "wide": 1.2,
@@ -2304,7 +2296,7 @@
       "name": "Tennessee Walking Horse",
       "about": "Tennessee Walking Horse: tall, gentle gaited horse famous for its smooth running walk.",
       "model": "PaintHorse",
-      "price": 2400,
+      "price": 580,
       "size": 1.06,
       "legLength": 1.08,
       "wide": 1.02,
@@ -2433,7 +2425,7 @@
       "name": "Missouri Fox Trotter",
       "about": "Missouri Fox Trotter: sure-footed gaited trail horse with a smooth fox-trot gait.",
       "model": "PaintHorse",
-      "price": 2200,
+      "price": 540,
       "size": 0.97,
       "legLength": 0.9,
       "wide": 1.2,
@@ -2521,7 +2513,7 @@
         {
           "name": "Buckskin",
           "source": "horse_coat_buckskin.jpg",
-          "texture": "Breeds/Art/Textures/horse_coat_buckskin_points.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_missourifoxtrotter_buckskin.jpg",
           "tint": [
             1,
             1,
@@ -2540,7 +2532,7 @@
       "name": "Hanoverian",
       "about": "Hanoverian: tall German warmblood bred for dressage and show jumping.",
       "model": "PaintHorse",
-      "price": 4600,
+      "price": 1020,
       "size": 1.14,
       "legLength": 1.04,
       "wide": 1.18,
@@ -2630,7 +2622,7 @@
         {
           "name": "Dapple gray",
           "source": "",
-          "texture": "Breeds/Art/Textures/horse_coat_dapplegray.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_hanoverian_dapplegray.jpg",
           "tint": [
             1,
             1,
@@ -2651,7 +2643,7 @@
       "name": "Dutch Warmblood",
       "about": "Dutch Warmblood: powerful sport horse, a top choice for jumping and dressage.",
       "model": "PaintHorse",
-      "price": 4800,
+      "price": 1060,
       "size": 1.12,
       "legLength": 1.14,
       "wide": 1.06,
@@ -2750,7 +2742,7 @@
       "name": "Lipizzaner",
       "about": "Lipizzaner: noble white horse of the classical riding schools; born dark, turning white with age.",
       "model": "PaintHorse",
-      "price": 5200,
+      "price": 1140,
       "size": 1.0,
       "legLength": 0.95,
       "wide": 1.14,
@@ -2807,7 +2799,7 @@
       "name": "Paso Fino",
       "about": "Paso Fino: small, fiery gaited horse with a very smooth, quick four-beat step.",
       "model": "PaintHorse",
-      "price": 2600,
+      "price": 620,
       "size": 0.86,
       "legLength": 0.92,
       "wide": 1.06,
@@ -2924,7 +2916,7 @@
       "name": "Connemara",
       "about": "Connemara pony: tall Irish pony, athletic and a great jumper.",
       "model": "PaintHorse",
-      "price": 1800,
+      "price": 460,
       "size": 0.88,
       "legLength": 0.88,
       "wide": 1.16,
@@ -2957,17 +2949,13 @@
         {
           "name": "Dun",
           "source": "",
-          "texture": "Breeds/Art/Textures/horse_coat_dun.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_connemara_dun.jpg",
           "tint": [
             1,
             1,
             1
           ],
-          "hair": [
-            0.22,
-            0.2,
-            0.19
-          ]
+          "hair": [0.16, 0.14, 0.13]
         },
         {
           "name": "Gray",
@@ -3036,7 +3024,7 @@
       "name": "Welsh pony",
       "about": "Welsh pony: pretty, spirited pony with a dished face; a favorite for young riders.",
       "model": "PaintHorse",
-      "price": 1200,
+      "price": 340,
       "size": 0.74,
       "legLength": 0.76,
       "wide": 1.3,
@@ -3052,7 +3040,7 @@
         {
           "bone": "head",
           "pitch": 9,
-          "scale": 1.2
+          "scale": 1.0
         },
         {
           "bone": "BN_Hair_0",
@@ -3160,7 +3148,7 @@
       "name": "Falabella",
       "about": "Falabella: one of the smallest horses in the world, a true miniature horse.",
       "model": "PaintHorse",
-      "price": 1600,
+      "price": 420,
       "size": 0.48,
       "legLength": 0.66,
       "wide": 1.36,
@@ -3176,7 +3164,7 @@
         {
           "bone": "head",
           "pitch": 4,
-          "scale": 1.44
+          "scale": 1.06
         },
         {
           "bone": "BN_Hair_0",
@@ -3267,7 +3255,7 @@
       "name": "Rocky Mountain Horse",
       "about": "Rocky Mountain Horse: gaited trail horse, chocolate brown with a flaxen mane.",
       "model": "PaintHorse",
-      "price": 2400,
+      "price": 580,
       "size": 0.95,
       "legLength": 0.92,
       "wide": 1.16,
@@ -3319,7 +3307,7 @@
       "name": "Standardbred",
       "about": "Standardbred: steady harness racer, fast at the trot and a calm riding horse.",
       "model": "PaintHorse",
-      "price": 1800,
+      "price": 460,
       "size": 1.0,
       "legLength": 0.98,
       "wide": 1.04,

@@ -278,6 +278,14 @@ namespace Style
                 }
             }
             mats.Clear();
+            foreach (var kv in glows)
+            {
+                if (kv.Key == null) continue;
+                kv.Key.SetColor(EmissionColor, kv.Value.emission);
+                if (!kv.Value.keyword) kv.Key.DisableKeyword("_EMISSION");
+            }
+            glows.Clear();
+            glowNow = -1f;
             coresTurned = 0;
             foreach (var kv in seas)
             {
@@ -332,6 +340,9 @@ namespace Style
             // Under the sea the water sets its own light and murk; leave those alone.
             bool openAir = !RenderSettings.fog || RenderSettings.fogMode == FogMode.Linear;
             Shader.SetGlobalFloat(StyleUnder, openAir ? 0f : 1f);           // sunlight nets on the sea floor
+            // Devices that draw without HDR (3 GB tier) cut colors off at white: the style shaders roll the top off.
+            var pipe = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+            Shader.SetGlobalFloat(StyleLDR, pipe != null && !pipe.supportsHDR ? 1f : 0f);
 
             // The sky material (the day clock's own copy while playing): a little deeper and bluer. A different
             // material in its place starts fresh.
@@ -372,6 +383,13 @@ namespace Style
                 sun.intensity = sunPower.Put(F(sunPower.Take(F(sun.intensity)).r * SunGain * (1f + 0.7f * night + 0.7f * dusk))).r;
                 sun.shadowStrength = sunShadow.Put(F(sunShadow.Take(F(sun.shadowStrength)).r * ShadowGain)).r;
             }
+            // Lit windows and lamps: they come on over the sunset and glow warm all night. By the day clock's own
+            // daylight (the editor's stills have no Instance, so they look the clock up), else by the moon's color.
+            var clock = Ranch.RanchClock.Instance;
+            if (clock == null && !Application.isPlaying) clock = Object.FindFirstObjectByType<Ranch.RanchClock>();
+            float dark = clock != null ? 1f - clock.Daylight : night;
+            dark *= 1f - Mathf.Clamp01(Ranch.RanchClock.Indoor);       // from inside the house the night stays dark
+            SetGlow(Mathf.Clamp01(Mathf.Max(dark * 1.4f, (dusk - 0.3f) * 0.5f)));
             RenderSettings.ambientSkyColor = ambSky.Put(ambSky.Take(RenderSettings.ambientSkyColor) * SkyFill + NightFill * night + DuskFill * dusk);
             RenderSettings.ambientEquatorColor = ambSide.Put(ambSide.Take(RenderSettings.ambientEquatorColor) * SideFill + NightFill * (0.8f * night) + DuskFill * (0.9f * dusk));
             RenderSettings.ambientGroundColor = ambGround.Put(ambGround.Take(RenderSettings.ambientGroundColor) * GroundFill);
@@ -379,6 +397,41 @@ namespace Style
             RenderSettings.fogStartDistance = fogStart.Put(F(fogStart.Take(F(RenderSettings.fogStartDistance)).r * HazeStart)).r;
             RenderSettings.fogEndDistance = fogEnd.Put(F(fogEnd.Take(F(RenderSettings.fogEndDistance)).r * HazeEnd)).r;
             RenderSettings.reflectionIntensity = reflection.Put(F(reflection.Take(F(RenderSettings.reflectionIntensity)).r * ReflectionGain)).r;
+        }
+
+        // Window glass and lamp heads (URP Lit; they never take the toon shader): their emission is raised toward a
+        // warm lamplight at night. Windows had none, so _EMISSION is turned on with a black glow by day.
+        static readonly Dictionary<string, float> GlowGains = new Dictionary<string, float>
+        {
+            { "Town_t_glass", 0.9f },          // town houses, shops' upper floors, landmarks' glass walls
+            { "Town_t_pane", 1.6f },           // see-through shop windows (alpha 0.22 dims the glow)
+            { "glass", 0.55f },                // ranch buildings' windows (Ranch/Art/materials.json)
+            { "Town_lamp_glass", 1.6f },       // street lamp heads
+            { "Town_lamp_bulb", 1.8f },        // bulbs: street lamps, cave lanterns, shop pendants, theater marquee
+        };
+        static readonly Color GlowWarm = new Color(1f, 0.78f, 0.42f, 0f);
+        static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
+        static readonly Dictionary<Material, (Color emission, bool keyword, float gain)> glows =
+            new Dictionary<Material, (Color, bool, float)>();
+        static float glowNow = -1f;
+
+        /// <summary>Notes a window or lamp material (by its exact name) so SetGlow can light it.</summary>
+        static void Glow(Material m)
+        {
+            if (glows.ContainsKey(m) || !GlowGains.TryGetValue(m.name, out float gain) || !m.HasProperty(EmissionColor)) return;
+            bool had = m.IsKeywordEnabled("_EMISSION");
+            glows[m] = (m.GetColor(EmissionColor), had, gain);
+            if (!had) { m.SetColor(EmissionColor, Color.black); m.EnableKeyword("_EMISSION"); }
+            glowNow = -1f;                                   // lit to the hour on the next Step
+        }
+
+        /// <summary>0 by day, 1 at night. Writes the materials only when the value has moved (a few times a game hour).</summary>
+        static void SetGlow(float g)
+        {
+            if (glowNow >= 0f && Mathf.Abs(g - glowNow) < 0.01f && (g > 0f || glowNow == 0f)) return;
+            glowNow = g;
+            foreach (var kv in glows)
+                if (kv.Key != null) kv.Key.SetColor(EmissionColor, kv.Value.emission + GlowWarm * (g * kv.Value.gain));
         }
 
         // ------------------------------------------------------------------ color
@@ -491,6 +544,7 @@ namespace Style
                 if (m.shader.name != "Universal Render Pipeline/Lit") continue;
                 // A copy made after the style came on already carries the softened values of its source.
                 if (!firstPass && m.name.EndsWith("(Instance)")) continue;
+                Glow(m);
                 if (IsCharacter(m.name))
                 {
                     // Horses and people keep their models, textures and colors. Only the fine surface relief and
@@ -657,6 +711,7 @@ namespace Style
 
         static readonly int StyleUnder = Shader.PropertyToID("_StyleUnder");
         static readonly int StyleSnow = Shader.PropertyToID("_StyleSnow");
+        static readonly int StyleLDR = Shader.PropertyToID("_StyleLDR");
 
         /// <summary>In fall and winter the seasons give broadleaf crowns their gold and rust leaves, but the crown's
         /// inner core stayed summer green and showed through as green patches. While the leaves are turned, the
@@ -723,7 +778,7 @@ namespace Style
         }
 
         static readonly Color DuskFill = new Color(0.17f, 0.115f, 0.10f, 0f);
-        static readonly Color NightFill = new Color(0.05f, 0.075f, 0.15f, 0f);
+        static readonly Color NightFill = new Color(0.075f, 0.09f, 0.16f, 0f);   // a little warmer so red rock and sand still read at night
         const float GrassTall = 1.35f, GrassWide = 1.1f;
         static bool grassTall;
         static readonly Dictionary<TerrainData, DetailPrototype[]> grassWas = new Dictionary<TerrainData, DetailPrototype[]>();
