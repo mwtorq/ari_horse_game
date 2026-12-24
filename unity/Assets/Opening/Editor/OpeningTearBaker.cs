@@ -45,7 +45,9 @@ namespace Opening.EditorTools
             m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.EnableKeyword("_ALPHAPREMULTIPLY_ON");
             m.SetOverrideTag("RenderType", "Transparent");
             m.renderQueue = 3000;
-            m.SetColor("_BaseColor", new Color(0.60f, 0.42f, 0.36f, 0.15f));   // barely darkens the skin: the shine does the work
+            m.SetColor("_BaseColor", new Color(0.78f, 0.62f, 0.55f, 0.24f));   // a light wet streak; the shine and a faint glint do the rest
+            m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", new Color(0.085f, 0.07f, 0.06f));
+            m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             m.SetFloat("_Smoothness", 0.96f); m.SetFloat("_Metallic", 0f);
             AssetDatabase.DeleteAsset(path);
             AssetDatabase.CreateAsset(m, path);
@@ -60,7 +62,7 @@ namespace Opening.EditorTools
             Vector3 F = go.transform.forward, U = Vector3.up, R = go.transform.right;
 
             // The crying face, as OpeningFace sets it.
-            var weights = new Dictionary<string, float> { { "Face_Cry", 60f }, { "Face_Sad", 30f }, { "Face_BrowsUp", 34f }, { "Face_EyesClosed", 30f } };
+            var weights = new Dictionary<string, float> { { "Face_Cry", 42f }, { "Face_Sad", 22f }, { "Face_BrowsUp", 42f }, { "Face_EyesClosed", 34f } };
             var verts = new List<Vector3>(); var tris = new List<int>();
             Vector3[] eyeVerts = null;
             foreach (var smr in go.GetComponentsInChildren<SkinnedMeshRenderer>(true))

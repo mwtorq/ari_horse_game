@@ -67,10 +67,12 @@ for key, rel in SRC.items():
 # the edges, so the snowy grass beside a path doesn't end in a hard white line. Winter only (no fall copy).
 a = np.asarray(Image.open(os.path.join(A, 'Ranch/Art/Textures/terrain_path_matte.png')).convert('RGB'), np.float32) / 255
 n = a.shape[0]
-m = np.clip((tiling_noise(n, 7, 401) * 0.7 + tiling_noise(n, 36, 402) * 0.3 - 0.5) / 0.08, 0, 1)[..., None]
+cov = tiling_noise(n, 7, 401) * 0.7 + tiling_noise(n, 36, 402) * 0.3
+m = np.clip((cov - 0.5) / 0.16, 0, 1)[..., None]                 # soft edges: thin snow fading into the dirt
+grain = tiling_noise(n, 160, 403)[..., None]                       # crusty grain, so the patches don't read as flat stone
 lum = (a * np.array([0.3, 0.59, 0.11])).sum(-1, keepdims=True)
 dirt = (a * 0.55 + lum * np.array([1.0, 0.92, 0.8]) * 0.45) * 0.86 * (1 - 0.2 * m)   # dull, dry weeds, damp dirt by the snow
-old = SNOW * 0.9 * (0.9 + 0.1 * np.clip(lum / max(1e-3, float(lum.mean())), 0, 1.5) / 1.5)   # packed, grayer snow
+old = SNOW * (0.9 + 0.06 * np.clip(lum / max(1e-3, float(lum.mean())), 0, 1.5) / 1.5 + 0.06 * grain)   # packed old snow, barely grayer than the fields
 im = Image.fromarray((np.clip(dirt * (1 - m) + old * m, 0, 1) * 255).astype(np.uint8))
 im.putalpha(13)
 im.save(os.path.join(OUT, 'ranch_path_winter.png'))

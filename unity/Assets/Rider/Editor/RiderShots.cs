@@ -133,6 +133,7 @@ namespace Rider.EditorTools
             {
                 RenderSettings.fogColor = fog; RenderSettings.ambientSkyColor = skyA;
                 RenderSettings.ambientEquatorColor = eqA; RenderSettings.ambientGroundColor = gndA;
+                Seasons.Sky(Seasons.Season.Spring, 0f);                  // snow exposure off again
                 Seasons.Look.Restore();
                 cam.transform.SetPositionAndRotation(keepPos, keepRot);
             }
