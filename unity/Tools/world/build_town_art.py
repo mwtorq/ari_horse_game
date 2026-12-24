@@ -553,7 +553,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
                 m.box(wall, (sx * (hw + WX1) / 2, yf, 1.95), (hw - WX1, WT, 1.6))
                 m.box(wall, (sx * (DOOR_W / 2 + (WX0 - DOOR_W / 2) / 2), yf, 1.95), (WX0 - DOOR_W / 2, WT, 1.6))
             solid(wall, (0, yf, DOOR_H + FLOOR + (CEIL - DOOR_H - FLOOR) / 2), (DOOR_W, WT, CEIL - DOOR_H - FLOOR))
-        for x in (-hw * 0.62, 0, hw * 0.62):                                                        # ceiling beams
+        for x in (() if city else (-hw * 0.62, 0, hw * 0.62)):                                     # ceiling beams (city: flat ceiling, B1092)
             m.box("t_timber", (x, 0, CEIL - 0.09), (0.2, d - 2 * WT, 0.18))
         if store and not room:
             # B511: a real shop room inside, not the outside siding: wood wainscot to 1 m with a chair rail,
@@ -746,7 +746,9 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
         m.box("t_trim", (0, -hd - 1.45, 2.80), (pw + 0.2, 0.1, 0.18))                                   # fascia
         for x in (-pw / 2 + 0.1, -1.7, 1.7, pw / 2 - 0.1):
             solid("t_trim", (x, -hd - 1.45, 0.09 + 1.31), (0.14, 0.14, 2.62))
-    if room:
+    if room and city and city.get("lobby"):
+        city["lobby"](m, w, d, solid, cols)       # B1091: the city hotel's lobby (build_city_shops.py)
+    elif room:
         # a lived-in room instead of a shop floor (B212): table and chairs, bed, wardrobe, brick hearth, rug, shelf
         quilt = ("t_blue", "t_red", "t_green", "g_clay")[seed % 4]
         m.box(("g_clay", "t_green", "t_blue", "t_red")[seed % 4], (0.2, -1.6, FLOOR + 0.012), (2.6, 1.7, 0.02))      # rug
@@ -905,7 +907,8 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
     if store and theme != "hotel" and layout is not None and layout % 2 == 0:
         # B511: a ceiling fan under the middle beam in every other shop: iron rod and hub, four wooden blades
         fx, fy, fz = 0.0, -1.3, 2.58
-        m.box("t_iron", (fx, fy, (fz + 2.82) / 2), (0.03, 0.03, 2.82 - fz))
+        ftop = CEIL if city else 2.82                                                               # rod up to the beam, or the flat city ceiling
+        m.box("t_iron", (fx, fy, (fz + ftop) / 2), (0.03, 0.03, ftop - fz))
         m.cyl("t_iron", (fx, fy, fz - 0.07), 0.09, 0.12, sides=12)
         m.cyl("lamp_bulb", (fx, fy, fz - 0.13), 0.07, 0.06, sides=10, r1=0.05)
         for kb in range(4):
