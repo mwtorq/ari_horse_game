@@ -291,6 +291,7 @@ the small towns, villages and homesteads have people out front, every shop has i
 the fairground has visitors at its tents and in front of the grandstand, facing the ring, and the logging camp has loggers, men in work and everyday clothes, all standing on open ground rather than on a roof or a woodpile, the big city has workers at every landmark and walkers on its sidewalks, busiest at the rush hours with a few still out late in the evening, nearly fifty different bodies are shared out so copies of one almost never stand within sight of each other and differ in height and hair shade,
 and every named person has their own face, hair, build, hat and shirt (Gary, Juan and Mary no longer share one striped shirt),
 and nobody stands or sways in step with the person next to them.
+The background townsfolk have calm, relaxed eyes, with the upper lids resting just over the iris instead of a wide-eyed stare.
 People look at whoever they are chatting with and now and then glance at someone passing.
 Someone standing alone lets their gaze wander over the street with small, level turns of the head and shifts round a little from time to time instead of holding one pose.
 
