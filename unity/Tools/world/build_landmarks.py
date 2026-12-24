@@ -874,10 +874,10 @@ TEXT_FONT = {   # the big name signs, each in a face that suits the building
     "POST OFFICE": "playfair", "CITY BANK": "playfair", "HARTWELL": "limelight", "AQUARIUM": "righteous",
     "CONCERT HALL": "yeseva", "THE NIGHT SKY": "limelight", "PARKING": "bebas", "P": "bebas", "SPORTS CENTER": "alfa",
     "CITY ZOO": "ultra", "CROWN HOTEL": "limelight", "MAJESTIC": "limelight", "NOW SHOWING": "bebas", "ICE RINK": "righteous",
-    "CITY POOL": "righteous", "CAROUSEL": "lobster", "FOR EVERY HORSE": "yeseva", "AND RIDER": "yeseva",
+    "CITY POOL": "righteous", "CAROUSEL": "rye", "FOR EVERY HORSE": "yeseva", "AND RIDER": "yeseva",
     "UNION STATION": "playfair", "PUBLIC LIBRARY": "yeseva", "POLICE": "bebas", "HALL OF JUSTICE": "playfair",
-    "WELCOME": "lobster", "HORSE EXPO": "holtwood", "HOW THINGS WORK": "righteous", "GIFT SHOP": "yeseva",
-    "CANDY  POPCORN": "limelight", "SNACKS": "oleo", "SKATE HIRE": "righteous", "BOX OFFICE": "limelight",
+    "WELCOME": "yeseva", "HORSE EXPO": "holtwood", "HOW THINGS WORK": "righteous", "GIFT SHOP": "yeseva",
+    "CANDY  POPCORN": "limelight", "SNACKS": "alfa", "SKATE HIRE": "righteous", "BOX OFFICE": "limelight",
     "TICKETS": "bebas", "MOUNTED PATROL": "playfair", "MOUNTED UNIT": "playfair", "STAMPS  PARCELS": "playfair",
     "TELLERS": "playfair", "REPTILES": "rye", "TO THE TOP": "righteous", "GATE A": "bebas", "TO THE PITCH": "bebas",
 }
