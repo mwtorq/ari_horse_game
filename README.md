@@ -171,7 +171,7 @@ Farther out:
   the Grand Theater (a foyer with a box office, a bar, posters and the doors "to the house"),
   the Opera House (a glass foyer under three gilt chandeliers, with a box office, a cloakroom, red sofas, posters, and stone stairs up both sides to a balcony bar),
   the Observation Tower (a round glass ticket hall at its foot, with photos of the view and a roped way to the lift up),
-  the City Stadium (walk through the turnstiles and a lit tunnel hung with team banners onto the pitch with its goals, team benches and scoreboard),
+  the City Stadium (walk through the turnstiles and a lit tunnel hung with team banners onto the pitch with its goals, corner flags, team benches and scoreboard, ringed by advertising boards and rows of red and blue seats),
   the Equestrian Center (ride into the indoor arena with its jumps, white rail, sponsor boards, lamps hung from the roof, a viewing stand and a judge's box, and walk down the stable row of ten stalls with tack on the wall),
   the City University (a Great Hall with long tables, portraits of past deans, college banners, candle chandeliers, a crest over the dais and a college library with leather sofas, green lamps and a globe, under the bell tower),
   the Botanic Garden (walk into the two glass greenhouse wings: planting beds edged with labeled flowers, hanging baskets, potted ferns along the glass, a lily pond and potting tables),
@@ -198,7 +198,7 @@ Farther out:
   a parking garage (walk up its ramps deck by deck to the roof, past painted bays with parked cars, numbered levels and strip lights;
   a lift lobby with a pay machine),
   the TV Tower (a round glass ticket hall with lifts under a "TO THE TOP" sign, a souvenir shop with a postcard spinner, a model of the tower in a glass case, a ring of ceiling lights and the tower's story on the walls),
-  the Sports Center (walk into its arena: a foyer with tickets, snacks and a trophy case, a basketball court with team benches and ball racks ringed by stands under a lit scoreboard, banners of past wins and rows of high lights, and locker rooms),
+  the Sports Center (walk into its arena: a foyer with tickets, snacks and a trophy case, a basketball court with team benches and ball racks ringed by stands and a team-blue wall under a lit scoreboard, banners of past wins and rows of high lights, and locker rooms),
   the City Zoo (with a Reptile House of terrariums with lizards on branches under heat lamps and name cards, vines from the beams, a rock-ringed turtle pool and a dark night room, and steps into the aviary),
   the Majestic Cinema (walk into its lobby: red carpet, a candy counter with a popcorn machine, popcorn tubs and a drinks fridge under a "NOW SHOWING" board, a horse film standee, lit posters and the doors to two screens),
   an ice rink (walk through the skate hire hut, with skates hung in pairs, a wood stove, a cocoa stand and photos of past winter fairs, to the ice),

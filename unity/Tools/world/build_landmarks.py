@@ -1767,9 +1767,9 @@ def arena_inside(m, name, ax, ay, z):
     """Inside the Sports Center arena: a foyer with a snack bar, a basketball court ringed by stands, a scoreboard,
     and two locker rooms at the back."""
     FY = ay - 21.0                                                        # foyer wall
-    wall_x(m, "t_wall_gray", FY, ax - 12.0, ax + 12.0, z, z + 4.5, 0.3, [(ax - 6.0, 3.0, 3.2), (ax + 6.0, 3.0, 3.2)])
+    wall_x(m, "t_wall_butter", FY, ax - 12.0, ax + 12.0, z, z + 4.5, 0.3, [(ax - 6.0, 3.0, 3.2), (ax + 6.0, 3.0, 3.2)])
     for sd in (-1, 1):                                                    # foyer side walls, inside the drum
-        wall_y(m, "t_wall_gray", ax + sd * 12.0, ay - 26.5, FY, z, z + 4.5, 0.3)
+        wall_y(m, "t_wall_butter", ax + sd * 12.0, ay - 26.5, FY, z, z + 4.5, 0.3)
     m.box("t_floor_check", (ax, (FY + ay - 27.0) / 2, z + 0.01), (22.0, FY - ay + 27.0, 0.02))
     m.box("t_wood", (ax + 11.4, ay - 23.8, z + 0.55), (0.8, 4.0, 1.1))      # snack bar on the right wall
     m.box("t_red", (ax + 11.82, ay - 23.8, z + 2.6), (0.06, 4.0, 1.0))
@@ -1842,6 +1842,17 @@ def arena_inside(m, name, ax, ay, z):
         m.cyl("g_gold", (ax - 5.2 + q * 0.6, ay - 26.4, z + 1.25 + 0.1 * (q % 2)), 0.15, 0.12, sides=10, r1=0.18)
     m.cyl("t_blue", (ax, ay + 1.0, z + 0.063), 1.2, 0.006, sides=20)
     m.box("g_gold", (ax, ay + 1.0, z + 0.07), (0.5, 1.3, 0.004), rot=(0, 0, 0.4))
+    # warm the foyer and the drum (Unity stills showed bare gray): a team-blue dado and a lit ring under the roof
+    for k in range(36):
+        if k == 27:
+            continue
+        a = 2 * math.pi * k / 36
+        m.box("t_blue", (ax + math.cos(a) * 29.42, ay + math.sin(a) * 29.42, z + 1.25), (0.05, 5.2, 2.5), rot=(0, 0, a))
+        m.box("t_white", (ax + math.cos(a) * 29.41, ay + math.sin(a) * 29.41, z + 2.55), (0.05, 5.2, 0.12), rot=(0, 0, a))
+        m.box("lamp_bulb", (ax + math.cos(a) * 29.3, ay + math.sin(a) * 29.3, z + 13.2), (0.1, 4.4, 0.25), rot=(0, 0, a))
+    for sd in (-1, 1):
+        if sd < 0:
+            m.box("t_blue", (ax - 11.83, ay - 23.8, z + 0.6), (0.04, 5.0, 1.2))
     LAMPS.setdefault(name, []).extend([(ax - 8, ay + 1, 10.0), (ax + 8, ay + 1, 10.0), (ax, ay - 25.0, 3.6)])
     LAMPS[name + ":floor"] = z
 
@@ -1863,7 +1874,7 @@ def sports_center(m):
                 m.box("c_fac_concrete", (cx_ + sd * 2.35, cy_, 0.3 + 2.15), (0.5, 0.6, 4.3), rot=(0, 0, a))
             continue
         m.box("c_fac_concrete", (cx_, cy_, 0.3 + 7.0), (0.5, 5.3, 14.0), rot=(0, 0, a))
-        m.box("t_wall_gray", (ax + math.cos(a) * 29.47, ay + math.sin(a) * 29.47, 0.3 + 6.85), (0.06, 5.25, 13.7), rot=(0, 0, a))
+        m.box("t_wall_butter", (ax + math.cos(a) * 29.47, ay + math.sin(a) * 29.47, 0.3 + 6.85), (0.06, 5.25, 13.7), rot=(0, 0, a))
     m.cyl("t_ceiling", (ax, ay, 14.0), 29.6, 0.3, sides=36)
     for k in range(18):                                                   # vertical fins round the drum
         a = 2 * math.pi * k / 18
@@ -3962,6 +3973,30 @@ def lm_stadium_in(m):
     m.box("g_black", (0, 40.0, 12.0), (14.0, 0.5, 6.0))
     for r in range(3):
         m.box("lamp_bulb", (0, 39.7, 10.4 + r * 1.6), (12.0, 0.02, 0.6))
+    # realism pass: rows of seats up the stands in club colors, advertising boards round the pitch, corner flags,
+    # a center circle and a players' tunnel sign
+    for i in range(13):
+        r = 39.0 + i * 1.4
+        z = 3.0 + (r - 38.0) * 15.0 / 18.0
+        seg = 2 * math.pi * r / 48 - 0.25
+        for k in range(48):
+            a_ = 2 * math.pi * (k + 0.5) / 48
+            col = "t_white" if (k % 8 in (3, 4) and 4 <= i <= 8) else ("t_blue" if (k // 12) % 2 else "t_red")
+            m.box(col, (r * math.cos(a_), r * math.sin(a_), z + 0.2), (seg, 0.5, 0.4), rot=(0, 0, a_ + math.pi / 2))
+    for k in range(48):
+        a_ = 2 * math.pi * (k + 0.5) / 48
+        if abs(math.atan2(math.sin(a_ + math.pi / 2), math.cos(a_ + math.pi / 2))) < 0.12:
+            continue
+        m.box(("g_orange", "t_white", "t_blue", "t_green")[k % 4], (36.85 * math.cos(a_), 36.85 * math.sin(a_), 0.6),
+              (2 * math.pi * 36.85 / 48 - 0.3, 0.12, 0.9), rot=(0, 0, a_ + math.pi / 2))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            m.cyl("t_white", (sx * 20.0, sy * 26.0, 0.12), 0.03, 1.5, sides=6)
+            m.box("g_orange", (sx * 20.0 + 0.2, sy * 26.0, 1.45), (0.4, 0.01, 0.28))
+    m.cyl("t_white", (0, 0, 0.125), 4.6, 0.01, sides=32)
+    m.cyl("t_green", (0, 0, 0.13), 4.4, 0.012, sides=32)
+    m.box("t_blue", (0, -37.2, 2.45), (5.4, 0.12, 0.8))
+    text(m, "TO THE PITCH", 0, -37.28, 2.45, 0.42, "t_white", depth=0.02)
     LAMPS["LmStadium"] = [(0, -55.0, 2.4)]
     LAMPS["LmStadium:floor"] = 0.0
     return 134, 134, 36.0
