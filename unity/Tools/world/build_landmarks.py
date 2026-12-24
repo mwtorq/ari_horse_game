@@ -253,6 +253,15 @@ def wall_y(m, mat, x, ya, yb, z0, z1, t=0.25, gaps=()):
         m.box(mat, (x, (low + yb) / 2, (z0 + z1) / 2), (t, yb - low, z1 - z0))
 
 
+def tile_floor(m, x0, x1, y0, y1, z, step=1.6, mat="t_plaster", grout="t_trim"):
+    """Big polished stone tiles over a floor: a thin slab with fine grout lines (so every hall isn't a checkerboard)."""
+    m.box(mat, ((x0 + x1) / 2, (y0 + y1) / 2, z + 0.003), (x1 - x0, y1 - y0, 0.006))
+    for k in range(1, int((x1 - x0) / step)):
+        m.box(grout, (x0 + k * step, (y0 + y1) / 2, z + 0.007), (0.035, y1 - y0, 0.003))
+    for k in range(1, int((y1 - y0) / step)):
+        m.box(grout, ((x0 + x1) / 2, y0 + k * step, z + 0.007), (x1 - x0, 0.035, 0.003))
+
+
 def hall(m, name, w, d, z0, hh, doors, outer="t_plaster", inner="t_plaster", floor="t_floor_check",
          ceil="t_ceiling", T=0.4, cx=0.0, cy=0.0, lamps=(), base="c_concrete", top=0.5, door_frame="t_trim", back=()):
     """A walk-in hall w x d centred at (cx, cy): solid base up to the floor top z0, four outer walls (doors open in
@@ -527,6 +536,7 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
                           T=0.5, top=0.5, cy=cy, door_frame=frame,
                           lamps=[(0, cy - D * 0.2, HH - 1.4), (-(W / 2 - 4.5), cy, HH - 1.6), (W / 2 - 4.5, cy, HH - 1.6)])
     RX = W / 2 - 8.0                                                      # the side rooms' walls
+    tile_floor(m, -RX, RX, y0, y1, 0.02, step=(1.2, 1.6, 2.0)[seed % 3])      # polished stone in the main hall
     for sx in (-1, 1):
         wall_y(m, inner, sx * RX, y0, y1, 0.0, HH, 0.25, [(cy - D * 0.25, 2.4, 2.8), (cy + D * 0.15, 2.4, 2.8)])
     cw, cd = min(11.0, 2 * RX - 6.0), min(7.0, D * 0.25)                 # the lift core near the back
@@ -1380,7 +1390,7 @@ def tv_tower(m):
 def skyscraper(m):
     w, H = 30.0, 160.0
     dr = [(0.0, 3.0, 3.4), (-6.0, 2.0, 3.0), (6.0, 2.0, 3.0)]
-    tower_lobby(m, "LM_Skyscraper", w + 6, w + 6, 8.0, dr, outer="c_concrete", inner="t_wall_gray", floor="t_floor_check",
+    tower_lobby(m, "LM_Skyscraper", w + 6, w + 6, 8.0, dr, outer="c_concrete", inner="t_plaster", floor="t_floor_check",
                 seed=1, left="mail", right="cafe", lift_n=4, frame="g_gold")
     wall_x(m, "t_glass", -(w + 6) / 2 - 0.05, -(w - 2) / 2, (w - 2) / 2, 0.5, 6.7, 0.1, [(x, dw + 0.3, dh + 0.2) for x, dw, dh in dr])
     for k in range(9):
@@ -2750,6 +2760,7 @@ def lm_station_in(m):
             m.box("t_plaster", (sx * (x1 - 0.2), -8.0 + k * 4.0, 5.75), (0.35, 0.6, 11.5))
     for k in range(9):
         m.box("t_wood", (-20.0 + k * 5.0, 0, 11.3), (0.35, y1 - y0 - 0.2, 0.4))
+    tile_floor(m, x0, x1, y0, y1, 0.02, step=2.0)                          # big pale stone tiles
     # the back wall too (the Unity camera looks at it): a stone dado with the back doors cut out, pilasters, the
     # station's name in brass on a dark band, a big clock, brass framing round the departures board, and two tall
     # arched windows of daylight high up
@@ -4669,7 +4680,7 @@ def downtown_tower_in(m):
     BAYm = 3.4
     W, D, H = 8 * BAYm, 6 * BAYm, 23 * BAYm                          # the CityTower3 footprint and height
     dr = [(0.0, 2.6, 3.2), (-7.0, 2.0, 3.0), (7.0, 2.0, 3.0)]
-    tower_lobby(m, "LM_DowntownTower", W, D, 2 * BAYm, dr, outer="c_concrete", inner="t_wall_gray", floor="t_floor_check",
+    tower_lobby(m, "LM_DowntownTower", W, D, 2 * BAYm, dr, outer="c_concrete", inner="t_wall_rose", floor="t_floor_check",
                 seed=5, left="cafe", right="mail", lift_n=3, frame="g_gold")
     z = 2 * BAYm
     m.box("c_fac_concrete", (0, 0, z + (H - z) / 2), (W, D, H - z))
