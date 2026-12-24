@@ -24,6 +24,7 @@ The live status of each item, by backlog ID, is in [`docs/request-backlog.md`](d
 These are stills rendered by the Unity build itself on CI, not captures from a phone, in the default (realistic) style.
 The first six rows are from run [51388819481](https://github.com/mwtorq/ari_horse_game/actions/runs/51388819481) (December 23, 2026);
 the ranch, house, opening and older town rows below them are from run [50634115913](https://github.com/mwtorq/ari_horse_game/actions/runs/50634115913) (December 20, 2026).
+The Grand Theater row is from run [51631497376](https://github.com/mwtorq/ari_horse_game/actions/runs/51631497376) (December 24, 2026).
 Work is still in progress.
 
 | | |
@@ -34,6 +35,8 @@ Work is still in progress.
 | Gary's Tack Shop: saddles and bridles on the walls | Mary's Treats: feed and treats on the shelves |
 | ![The city Main Street](docs/screenshots/city-main-street.jpg) | ![The show grounds from above](docs/screenshots/show-grounds.jpg) |
 | The city's Main Street | The show grounds: dressage arena, jump ring, racetrack and barrel pen |
+| ![The Grand Theater from the balcony](docs/screenshots/theater-house.jpg) | ![A rider in the red show coat and top hat on a horse in a show blanket](docs/screenshots/theater-rider-costume.jpg) |
+| The Grand Theater from the balcony: gilt boxes, red velvet and a painted barn backcloth | On stage in the show coat and top hat, the horse in its spangled blanket |
 | ![Pine Hollow, a small town on the long road](docs/screenshots/small-town-pine-hollow.jpg) | ![Inside a cave under a hill](docs/screenshots/cave-inside.jpg) |
 | Pine Hollow, one of eleven small towns | A cave passage you can ride through |
 | ![The winter village](docs/screenshots/village-winter.jpg) | ![The desert village](docs/screenshots/village-desert.jpg) |
