@@ -1128,7 +1128,7 @@ namespace World.EditorTools
             Directory.CreateDirectory(Path.GetDirectoryName(outPath));
             File.WriteAllBytes(outPath, tex.EncodeToPNG());
             UnityEngine.Object.DestroyImmediate(tex);
-            global::Ranch.EditorTools.ShotMemory.After(rt);
+            global::Ranch.EditorTools.ShotMemory.After(rt, outPath);
             Debug.Log("[World] screenshot -> " + outPath);
         }
     }
