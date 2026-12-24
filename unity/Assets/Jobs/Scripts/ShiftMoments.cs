@@ -1,7 +1,7 @@
 namespace Jobs
 {
     /// <summary>Small moments on a shift: a line now and then as a stop is done, so each job feels lived in.
-    /// Each job has five moments; two of them carry a tip of a few coins. <see cref="Pick"/> is deterministic
+    /// Each job has five moments, two of them with a tip of a few coins, plus two no-tip moments for each season. <see cref="Pick"/> is deterministic
     /// from (job id, day, stop index), so the same stop on the same day always gives the same moment, and about
     /// half of the stops give none. CityJobs pays at most one tip a shift: it passes <c>tipAllowed</c> false
     /// once a tip is paid, and a later tip moment then shows its no-tip wording with a tip of 0.</summary>
@@ -77,8 +77,64 @@ namespace Jobs
             }
         }
 
+        // Two moments per season per job, no tips, in Spring, Summer, Fall, Winter order (Rider.Seasons.Season).
+        static string[][] Seasonal(string jobId)
+        {
+            switch (jobId)
+            {
+                case "stablehand": return new[] {
+                    new[] { "A new foal wobbles out to the paddock for the first time.", "The horses are shedding, and their winter hair sticks to everything." },
+                    new[] { "You hose down a sweaty horse and he leans into the cool water.", "Flies buzz in the aisle, so you hang a fresh fly sheet." },
+                    new[] { "You stack fresh hay bales for the winter ahead.", "A crisp breeze carries leaves into the barn aisle." },
+                    new[] { "You break the ice on the water trough.", "The horses' breath steams in the cold barn air." } };
+                case "ponyrides": return new[] {
+                    new[] { "A girl picks a dandelion and tucks it in the pony's mane.", "The pony steps neatly around a spring puddle." },
+                    new[] { "A child offers the pony a lick of her ice cream. You say no, kindly.", "The pony swishes his tail at the summer flies." },
+                    new[] { "A boy in a pumpkin sweater can't stop giggling.", "The pony crunches through a pile of fallen leaves." },
+                    new[] { "A little girl in mittens hugs the pony's fuzzy winter coat.", "A boy asks if the pony is cold. You show him the warm blanket." } };
+                case "delivery": return new[] {
+                    new[] { "Spring rain drums on your hat as you ride.", "Cherry blossoms drift across the street in front of your horse." },
+                    new[] { "A kid at a lemonade stand waves you over.", "You ride on the shady side of the street to keep your horse cool." },
+                    new[] { "The bakery window is full of pumpkin pies.", "A gust sends leaves skittering under your horse's hooves." },
+                    new[] { "Holiday lights twinkle in the shop windows.", "Your horse picks his way carefully over the packed snow." } };
+                case "steward": return new[] {
+                    new[] { "Opening day crowds fill the gates.", "A light spring shower sends fans under the awning." },
+                    new[] { "Fans fan themselves with their programs in the heat.", "The smell of hot dogs drifts across the stands." },
+                    new[] { "Fans in sweatshirts sip hot cider in the stands.", "The stadium lights come on early as the evenings get shorter." },
+                    new[] { "Fans stamp their boots to keep warm.", "A family shares a thermos of hot cocoa by the gate." } };
+                case "ranger": return new[] {
+                    new[] { "Ducklings follow their mother across the pond.", "Wildflowers bloom along the trail." },
+                    new[] { "Kids splash at the edge of the pond.", "Your horse stops for a long drink at the creek." },
+                    new[] { "Leaves crunch under your horse's hooves.", "Geese honk overhead, flying south." },
+                    new[] { "Fresh snow covers the trail, and yours are the first tracks.", "A cardinal flashes red against the snowy branches." } };
+                case "tour": return new[] {
+                    new[] { "Tulips line the square in every color.", "A visitor asks about the old clock tower as spring rain clears." },
+                    new[] { "Tourists in sun hats crowd around to listen.", "A family stops for ice cream along the route." },
+                    new[] { "The maples along the avenue glow red and gold.", "A visitor asks about the fall harvest festival." },
+                    new[] { "Snow dusts the rooftops on the old main street.", "A visitor in a wool scarf asks where to find hot cocoa." } };
+                case "instructor": return new[] {
+                    new[] { "The arena smells of fresh rain and new grass.", "Your rider's first canter of the year goes smoothly." },
+                    new[] { "You end the lesson early in the shade to keep the horse cool.", "Your rider asks to try a little jump." },
+                    new[] { "Leaves blow across the arena, and the lesson horse stays calm.", "Your rider pulls on gloves as the morning turns brisk." },
+                    new[] { "You move the lesson to the indoor arena out of the snow.", "Your rider's cheeks are pink from the cold, but she's smiling." } };
+                case "vetassist": return new[] {
+                    new[] { "You help check a mare who is about to foal.", "The vet gives spring shots, and you hold each horse steady." },
+                    new[] { "You sponge cool water on a horse who got too hot.", "The vet checks a pony for a bug bite." },
+                    new[] { "You help float a horse's teeth before winter.", "The vet checks a horse's weight before the cold sets in." },
+                    new[] { "You warm your hands before you help with the exam.", "The vet checks a horse's hooves for packed snow and ice." } };
+                case "police": return new[] {
+                    new[] { "Spring puddles splash under your horse's hooves.", "Kids on bikes ring their bells as they pass." },
+                    new[] { "A kid hands your horse a carrot from the farmers market.", "Heat shimmers over the pavement on your patrol." },
+                    new[] { "Kids in costumes wave at your horse.", "Leaves swirl down the sidewalk as you ride." },
+                    new[] { "Snow muffles the traffic as you patrol.", "A crossing guard in a puffy coat waves you through." } };
+                default: return null;
+            }
+        }
+
         /// <summary>The moment for this stop, or (null, 0) for none (about half of stops). Deterministic from a small
-        /// integer hash of the job id, the day and the stop index. With <paramref name="tipAllowed"/> false a tip
+        /// integer hash of the job id, the day and the stop index. About one moment in three is one of the two
+        /// season moments for the season of <paramref name="day"/> (<see cref="Rider.Seasons.Of"/>), which carry no
+        /// tip; the rest come from the job's five base moments. With <paramref name="tipAllowed"/> false a tip
         /// moment comes back in its no-tip wording with a tip of 0.</summary>
         public static (string line, int tip) Pick(string jobId, int day, int stopIndex, bool tipAllowed = true)
         {
@@ -90,7 +146,14 @@ namespace Jobs
             h = (h ^ (uint)stopIndex) * 16777619u;
             h ^= h >> 13; h *= 0x5bd1e995u; h ^= h >> 15;
             if ((h & 1u) == 0u) return (null, 0);
-            var m = list[(h >> 1) % (uint)list.Length];
+            // About one pick in three comes from the season of this game day (no tip), from the same hash.
+            var seasonal = Seasonal(jobId);
+            if (seasonal != null && ((h >> 1) % 3u) == 0u)
+            {
+                var pair = seasonal[(int)Rider.Seasons.Of(day)];
+                return (pair[(h >> 3) % (uint)pair.Length], 0);
+            }
+            var m = list[(h >> 3) % (uint)list.Length];
             if (m.tip > 0 && !tipAllowed) return (m.plain, 0);
             return (m.line, m.tip);
         }

@@ -32,15 +32,36 @@ namespace Travelers
         readonly HorseChapter.UiLook.SpeechBubble hailBubble = new HorseChapter.UiLook.SpeechBubble();
         Traveler hailing;
 
-        /// <summary>A short hello in passing, by the time of day.</summary>
+        /// <summary>A short hello in passing, by the time of day, the traveler's trade and the season; never the
+        /// same as the last few hellos you heard.</summary>
         static string Hail(Traveler t, float hour)
         {
-            string[] any = { "Howdy.", "Nice day for a ride.", "Fine horse you have there.", "Hello there.", "Safe travels." };
-            string[] early = { "Morning!", "Good morning.", "Early start, same as me." };
-            string[] late = { "Evening.", "Good evening.", "Getting on toward dark." };
-            var pick = hour < 10.5f ? early : hour >= 17f ? late : any;
-            if (Random.value < 0.4f) pick = any;
-            return pick[Random.Range(0, pick.Length)];
+            var pick = new List<string> { "Howdy.", "Nice day for a ride.", "Fine horse you have there.", "Hello there.", "Safe travels.", "Afternoon, neighbor.", "Hi! Lovely road, this one." };
+            if (hour < 10.5f) { pick.Clear(); pick.AddRange(new[] { "Morning!", "Good morning.", "Early start, same as me.", "Morning! Sun's barely up.", "Up with the roosters, are you?", "Good morning to you and your horse." }); }
+            else if (hour >= 17f) { pick.Clear(); pick.AddRange(new[] { "Evening.", "Good evening.", "Getting on toward dark.", "Evening! Heading home?", "Nearly suppertime.", "Evening, friend. Ride safe in the dusk." }); }
+            switch (t.kind)
+            {
+                case "peddler": pick.AddRange(new[] { "Wares for sale! Stop me anytime.", "Hello! Got a little of everything back here.", "Need anything? Just ask." }); break;
+                case "trail rider": pick.AddRange(new[] { "Happy trails!", "Hello! Grand country for riding.", "Lovely day on the trail." }); break;
+                case "mail rider": pick.AddRange(new[] { "Mail coming through!", "Hello! Can't stop, letters to deliver.", "The post is on its way!" }); break;
+                case "camp cook": pick.AddRange(new[] { "Howdy! Supper's on later.", "Hello! Hungry crews ahead.", "Smell that coffee? That's me." }); break;
+            }
+            switch (global::Rider.Seasons.Now)
+            {
+                case global::Rider.Seasons.Season.Spring: pick.AddRange(new[] { "Smell the blossoms?", "Spring's here at last!" }); break;
+                case global::Rider.Seasons.Season.Summer: pick.AddRange(new[] { "Warm one today!", "Mind the heat, now." }); break;
+                case global::Rider.Seasons.Season.Fall: pick.AddRange(new[] { "Pretty leaves this time of year.", "Crisp day for a ride." }); break;
+                case global::Rider.Seasons.Season.Winter: pick.AddRange(new[] { "Cold one! Stay warm.", "Brr! Keep your horse moving." }); break;
+            }
+            return Traveler.Fresh(pick.ToArray(), recentHails, 5, n => Random.Range(0, n));
+        }
+        static readonly List<string> recentHails = new List<string>();
+
+        /// <summary>What a traveler says when you talk to them again.</summary>
+        static string Again(Traveler t)
+        {
+            string[] lines = { "Back again? What can I do for you?", "Hello again! Need something?", "Oh, it's you again. Good to see you.", "Still here? What can I do for you?", "Couldn't keep away, eh? What'll it be?" };
+            return lines[Random.Range(0, lines.Length)];
         }
         readonly List<Rect> drawn = new List<Rect>(), last = new List<Rect>();
         GUIStyle button;
@@ -183,10 +204,19 @@ namespace Travelers
                     Vector3 gap = Flat(me - h.transform.position);
                     bool blocked = gap.magnitude < 5.5f && Vector3.Dot(gap.normalized, h.transform.forward) > 0.4f;
                     var e = t.errand;
-                    bool waiting = e != null && !e.deliver && e.accepted && !e.done && hour < e.until;
+                    bool waiting = Waits(t, hour);
                     if (e != null && !e.deliver && e.accepted && !e.done && hour >= e.until) { e.accepted = false; e.done = true; }
-                    h.hold = t.turning || Talking == t || blocked || waiting || t.Resting;
-                    h.graze = (waiting || t.Resting) && Talking != t && !blocked;
+                    // Two riding together stop together: for a talk with either, an errand either waits on, and
+                    // whatever stops the one in front (its rests and turns are the pair's).
+                    var lead = roads.LeaderOf(t);
+                    var mate = roads.PartnerOf(t);
+                    bool mateTalk = mate != null && Talking == mate;
+                    bool mateWait = mate != null && Waits(mate, hour);
+                    var pace = lead ?? t;
+                    bool resting = pace.Resting;
+                    bool leadHeld = lead != null && lead.horse != null && lead.horse.hold;
+                    h.hold = pace.turning || Talking == t || mateTalk || blocked || waiting || mateWait || resting || leadHeld;
+                    h.graze = (waiting || mateWait || resting) && Talking != t && !blocked;
                     // Passing you: down to a walk, a look your way, and a hello the first time (then not for a while).
                     float dist = gap.magnitude;
                     h.easy = dist < 20f;
@@ -231,11 +261,18 @@ namespace Travelers
 
         static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
 
+        /// <summary>True while a traveler waits by the road for things you said you would bring.</summary>
+        static bool Waits(Traveler t, float hour)
+        {
+            var e = t.errand;
+            return e != null && !e.deliver && e.accepted && !e.done && hour < e.until;
+        }
+
         void Open(Traveler t)
         {
             Talking = t;
             panel = Panel.Main;
-            string intro = t.talkedOnce ? "Back again? What can I do for you?" : $"{t.greeting} I'm {t.name}, a {t.kind}.";
+            string intro = t.talkedOnce ? Again(t) : $"{t.greeting} I'm {t.name}, a {t.kind}. {t.about}".TrimEnd();
             t.talkedOnce = true;
             var e = t.errand;
             if (e != null && !e.deliver && e.accepted && !e.done) intro = $"Any luck with the {Economy.Goods.Name(Economy.Goods.Get(e.item), e.need)}?";

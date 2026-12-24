@@ -19,8 +19,12 @@ namespace World
         public float glowReach = 320f;      // halos and ground pools out to here
         public int maxLights = 6;
         public int maxGlows = 40;
+        public Material[] windows;          // window glass of the houses and shops (B759): lit from inside after dark
+        public float windowGlow = 0.85f;
 
         static readonly Color Warm = new Color(1f, 0.83f, 0.56f);
+        static readonly Color Lamplight = new Color(1f, 0.70f, 0.40f);   // a room lit by lamps, seen through the glass
+        float windowsAt = -1f;
 
         Light[] lights;
         Transform[] halos, pools;
@@ -46,10 +50,12 @@ namespace World
             float night = NightAmount();
             if (night <= 0.01f)
             {
+                SetWindows(0f);
                 if (holder != null && holder.gameObject.activeSelf) holder.gameObject.SetActive(false);
                 return;
             }
             Show(cam.transform.position, cam.transform.rotation, night, Time.unscaledTime >= nextSort);
+            SetWindows(night);
             if (Time.unscaledTime >= nextSort) nextSort = Time.unscaledTime + 0.4f;
         }
 
@@ -91,6 +97,7 @@ namespace World
         /// <summary>Removes the pooled lights and glows (the editor's stills leave nothing behind in the scene).</summary>
         public void Clear()
         {
+            SetWindows(0f);
             if (holder != null)
             {
                 if (Application.isPlaying) Destroy(holder.gameObject); else DestroyImmediate(holder.gameObject);
@@ -98,6 +105,17 @@ namespace World
             holder = null;
             DestroyNow(haloMat); DestroyNow(poolMat); DestroyNow(quad);
             haloMat = poolMat = null; quad = null; lights = null;
+        }
+
+        /// <summary>Lights the window glass from inside: black by day, warm lamplight once it is dark. Only touches
+        /// the materials when the amount changes, so a still night costs nothing.</summary>
+        public void SetWindows(float night)
+        {
+            if (windows == null || Mathf.Abs(night - windowsAt) < 0.01f) return;
+            windowsAt = night;
+            var c = Lamplight * (windowGlow * night);
+            foreach (var w in windows)
+                if (w != null && w.HasProperty("_EmissionColor")) w.SetColor("_EmissionColor", c);
         }
 
         static void DestroyNow(Object o)
