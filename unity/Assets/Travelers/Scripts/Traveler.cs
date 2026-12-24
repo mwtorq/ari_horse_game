@@ -171,7 +171,7 @@ namespace Travelers
             // The load behind the saddle goes with the trade; the horse is a little bigger or smaller.
             try
             {
-                Color[] leathers = { new Color(0.3f, 0.19f, 0.11f), new Color(0.2f, 0.13f, 0.08f), new Color(0.42f, 0.29f, 0.17f), new Color(0.12f, 0.1f, 0.09f) };
+                Color[] leathers = { new Color(0.46f, 0.3f, 0.17f), new Color(0.36f, 0.23f, 0.13f), new Color(0.55f, 0.38f, 0.22f), new Color(0.3f, 0.2f, 0.13f) };   // saddle browns, lit like the saddle
                 Color[] blankets = { new Color(0.55f, 0.5f, 0.42f), new Color(0.4f, 0.41f, 0.42f), new Color(0.45f, 0.16f, 0.13f), new Color(0.16f, 0.2f, 0.3f), new Color(0.3f, 0.34f, 0.22f), new Color(0.62f, 0.55f, 0.38f) };
                 bool withBags = kind != "trail rider" || r.Next(3) == 0;
                 bool withRoll = kind == "trail rider" || kind == "camp cook" || r.Next(2) == 0;

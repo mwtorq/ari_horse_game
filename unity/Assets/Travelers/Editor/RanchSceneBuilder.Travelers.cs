@@ -188,8 +188,6 @@ namespace Ranch.EditorTools
                 Vector3 at = seat - f * 0.42f + right * (0.285f * side) - up * 0.37f;
                 Part(PrimitiveType.Capsule, "Pouch", bags.transform, at, lean, new Vector3(0.1f, 0.14f, 0.25f), packLeather);
                 Part(PrimitiveType.Capsule, "Flap", bags.transform, at + up * 0.06f + right * (0.01f * side), lean, new Vector3(0.106f, 0.085f, 0.262f), packLeather);
-                // the strap up over the back
-                Part(PrimitiveType.Cube, "Strap", bags.transform, at + up * 0.2f - right * (0.03f * side), horse.rotation * Quaternion.Euler(0f, 0f, -22f * side), new Vector3(0.012f, 0.2f, 0.06f), packLeather);
             }
             th.bags = bags;
             roll.SetActive(false);
