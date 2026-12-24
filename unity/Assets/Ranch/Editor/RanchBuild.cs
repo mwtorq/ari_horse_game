@@ -297,6 +297,28 @@ namespace Ranch.EditorTools
                         Render(cam, Path.Combine(dir, $"ranch-head-{file}.png"), 1280, 720);
                         Debug.Log($"[Ranch] face still {file}: posed {posed}");
                     }
+                    // Sweat after a hard gallop (B784), beside the dry coat, from the side.
+                    cam.fieldOfView = 38f;
+                    cam.transform.position = t.position + t.right * 4.6f + Vector3.up * 1.5f + t.forward * 0.4f;
+                    cam.transform.LookAt(t.position + Vector3.up * 1.1f);
+                    foreach (var (file, amount) in new[] { ("coat-dry", 0f), ("coat-sweat", 1f) })
+                    {
+                        calm.SampleAnimation(anim.gameObject, 1.4f);
+                        face.SweatForStill(amount);
+                        Render(cam, Path.Combine(dir, $"ranch-head-{file}.png"), 1280, 720);
+                    }
+                    face.RinseSweat();
+                    // Hoof dust at a gallop on dry ground (B785), puffs from four strikes along the lane behind the hooves.
+                    var dust = UnityEngine.Object.FindFirstObjectByType<Ranch.RanchHoofDust>();
+                    if (dust != null)
+                    {
+                        Vector3 g = t.position;
+                        var strikes = new[] { g + t.forward * 0.9f - t.right * 0.15f, g + t.forward * 0.6f + t.right * 0.15f,
+                                              g - t.forward * 0.6f - t.right * 0.15f, g - t.forward * 0.9f + t.right * 0.15f };
+                        Ranch.RanchHoofDust.PoseForStill(dust, strikes, t.forward, cam);
+                        Render(cam, Path.Combine(dir, "ranch-head-hoof-dust.png"), 1280, 720);
+                        foreach (Transform p in dust.transform) p.gameObject.SetActive(false);
+                    }
                     if (added) UnityEngine.Object.DestroyImmediate(face);
                 }
             }

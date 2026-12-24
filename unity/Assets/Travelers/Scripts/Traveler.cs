@@ -188,23 +188,28 @@ namespace Travelers
             foreach (var s in app.skins) if (s.material != null) skinMats.Add(s.material);
             var face = new[] { "Face_Smile", "Face_BrowsUp", "Face_Sad" };
             // Resting look: most are pleasant, a few look tired from the road.
-            float[] w = r.Next(5) == 0 ? new[] { F(0f, 12f), F(22f, 45f), F(15f, 32f) } : new[] { F(22f, 62f), F(0f, 30f), 0f };
+            bool tired = r.Next(5) == 0;
+            float[] w = tired ? new[] { F(0f, 12f), F(22f, 45f), F(15f, 32f) } : new[] { F(22f, 62f), F(0f, 30f), 0f };
             // Face shape (Id_* shapes, travelers only): one pick from each pair of opposites, so no two look alike.
             var id = new Dictionary<string, float>();
-            void One(float chance, float max, params string[] names) { if (r.NextDouble() < chance) id[names[r.Next(names.Length)]] = F(max * 0.3f, max); }
-            One(0.8f, 85f, "Id_NoseWide", "Id_NoseNarrow");
-            One(0.5f, 80f, "Id_NoseLong", "Id_NoseUp");
-            One(0.3f, 80f, "Id_NoseHump");
-            One(0.8f, 80f, "Id_JawWide", "Id_JawNarrow");
-            One(0.5f, 60f, "Id_ChinLong");
-            One(0.2f, 70f, "Id_ChinCleft");
-            One(0.7f, 80f, "Id_CheekFull", "Id_CheekBones");
-            One(0.7f, 80f, "Id_LipsFull", "Id_LipsThin");
-            One(0.4f, 70f, "Id_MouthWide");
-            One(0.6f, 80f, "Id_BrowLow", "Id_BrowArch");
-            One(0.3f, 70f, "Id_Dimples");
-            string[] ids = { "Id_NoseWide", "Id_NoseNarrow", "Id_NoseLong", "Id_NoseUp", "Id_NoseHump", "Id_JawWide", "Id_JawNarrow", "Id_ChinLong",
-                             "Id_ChinCleft", "Id_CheekFull", "Id_CheekBones", "Id_LipsFull", "Id_LipsThin", "Id_MouthWide", "Id_BrowLow", "Id_BrowArch", "Id_Dimples" };
+            void One(float chance, float max, params string[] names) { if (r.NextDouble() < chance) id[names[r.Next(names.Length)]] = F(max * 0.45f, max); }
+            One(0.9f, 100f, "Id_NoseWide", "Id_NoseNarrow");
+            One(0.6f, 90f, "Id_NoseLong", "Id_NoseUp", "Id_NoseFlat");
+            One(0.35f, 90f, "Id_NoseHump");
+            One(0.9f, 100f, "Id_JawWide", "Id_JawNarrow");
+            One(0.6f, 80f, "Id_ChinLong", "Id_ChinOut", "Id_ChinIn");
+            One(0.2f, 80f, "Id_ChinCleft");
+            One(0.8f, 100f, "Id_CheekFull", "Id_CheekBones", "Id_CheekLow");
+            One(0.8f, 100f, "Id_LipsFull", "Id_LipsThin");
+            One(0.4f, 80f, "Id_MouthWide", "Id_LipBowed");
+            One(0.4f, 70f, "Id_MouthHigh", "Id_MouthLow");
+            One(0.7f, 90f, "Id_BrowLow", "Id_BrowArch", "Id_BrowDown");
+            One(0.3f, 80f, "Id_Dimples");
+            if (tired || r.Next(4) == 0) id["Id_EyeBags"] = F(30f, 90f);   // weathered from the road
+            string[] ids = { "Id_NoseWide", "Id_NoseNarrow", "Id_NoseLong", "Id_NoseUp", "Id_NoseHump", "Id_NoseFlat", "Id_JawWide", "Id_JawNarrow",
+                             "Id_ChinLong", "Id_ChinOut", "Id_ChinIn", "Id_ChinCleft", "Id_CheekFull", "Id_CheekBones", "Id_CheekLow", "Id_LipsFull",
+                             "Id_LipsThin", "Id_MouthWide", "Id_LipBowed", "Id_MouthHigh", "Id_MouthLow", "Id_BrowLow", "Id_BrowArch", "Id_BrowDown",
+                             "Id_Dimples", "Id_EyeBags" };
             foreach (var smr in fig.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
                 var im = smr.sharedMesh;

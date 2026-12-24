@@ -338,6 +338,11 @@ jobs:
           sudo swapon /mnt/swapfile
           free -h
 
+      # Unity's container defaults to 95% of the runner's 16 GB, and with swap on it could take nearly all of the
+      # RAM, so the runner's own agent was starved and the job died as "The hosted runner lost communication with
+      # the server" (runs 51508853512 and 51511108799, Dec 24, both at the start of BuildPlayer). Capping the
+      # container at 13 GB keeps about 3 GB of RAM for the runner; past the cap the editor uses the swap file.
+
       - name: Generate scene and export Xcode project
         uses: game-ci/unity-builder@v5
         env:
@@ -354,6 +359,7 @@ jobs:
           buildName: ${{ env.BUILD_NAME }}
           versioning: None
           allowDirtyBuild: true
+          dockerMemoryLimit: 13312m
           customParameters: -ranchScreenshot /github/workspace/build/screenshots/ranch-editor.png -ranchShots ${{ needs.plan.outputs.shots }}
 
       - name: Upload ranch screenshot
