@@ -55,7 +55,7 @@ namespace Jobs
             var job = CityJobs.Find(sp.job);
             if (job == null) return null;
             var src = HorseDealer.Template(sp.breed) ?? HorseDealer.Template(sp.fallback);
-            if (src == null) return null;
+            if (src == null) { Debug.Log($"[Jobs] no herd {sp.breed} or {sp.fallback} to tie at {job.at.name}"); return null; }
             Vector3 at = job.at.At(sp.o, sp.s);
             at.y = Ground(at);
             var slot = new GameObject("JobHorseSlot" + i).transform;

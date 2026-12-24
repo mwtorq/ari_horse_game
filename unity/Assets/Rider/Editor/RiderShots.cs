@@ -137,7 +137,8 @@ namespace Rider.EditorTools
                     {
                         cam.transform.position = v.pos;
                         cam.transform.LookAt(v.look);
-                        SeasonFall.Preview(cam, s);                      // falling snow or leaves around this view
+                        SeasonFall.Preview(cam, s);                      // falling snow, leaves or rain around this view
+                        SeasonBreath.Preview(cam, s);                    // winter breath from the horses in view
                         render(cam, Path.Combine(dir, $"season-{v.name}-{s.ToString().ToLowerInvariant()}.png"));
                     }
                 }
@@ -149,6 +150,7 @@ namespace Rider.EditorTools
                 Seasons.Sky(Seasons.Season.Spring, 0f);                  // snow exposure off again
                 RenderSettings.ambientMode = ambMode; RenderSettings.ambientProbe = ambProbe;
                 SeasonFall.Preview(null, Seasons.Season.Spring);
+                SeasonBreath.Preview(null, Seasons.Season.Spring);
                 Seasons.Look.Restore();
                 cam.transform.SetPositionAndRotation(keepPos, keepRot);
             }
