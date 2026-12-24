@@ -194,6 +194,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23 (B632):** horse and rider must look like they swim in the sea city, on foot and on horseback.
 - **Dec 23 (B528, B529):** "All buildings in sea city should be enterable", and the sea city gets more places to visit. Also Dec 23: "Not all towns should have square/fountain", with "random other features instead" (small towns each have a different middle).
 - **Dec 23 (B573):** merfolk come within talking reach.
+- **Dec 23, 8:17 PM (B760):** every city landmark can be entered and explored to some extent.
+- **Dec 23, 7:54 PM:** the desert moves into the south-west corner, and new places fill the land between it and the mesa.
+- **Dec 23, 4:48 PM:** the City Horse Market sits on the city's south-west edge.
 
 ## 6. Ranch, barn and house
 
@@ -233,6 +236,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23 (B627, B473, B625):** heads must never twist or sit crooked, standing, ridden, or in wild herds, near or far; apply to all horses.
 - **Dec 23 (B626):** the rider's feet sit in the stirrups.
 - **Design point 8 (B79, B260):** every horse is a mare, stallion or gelding.
+- **Dec 23, 8:26 PM (B770):** horse coats include chestnut, bay, dapple gray, black, dun, buckskin, palomino, appaloosa and pinto (colors only; no copied art).
 
 ## 8. Riding, controls and screen layout
 
@@ -341,6 +345,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Pay and stage fame (B736):** pay is by billing and stars: opening act 60 coins at 5 stars, featured act 90, headliner 130, star of the Grand 180, scaled by stars, plus 25% for the evening show; 4 stars add 1 gem, 5 stars 2 (one more as headliner or star). Good shows add stage fame (stars x 2; a 1-star show takes 2 away); billing moves up at 40, 120 and 300 fame, and the house fills from about a third to full as fame grows. XP with every paid show.
 - **Theater page (B737):** three-dot menu > Theater: today's show times, your billing and fame, your best show, and what each act asks of a horse.
 - **Both platforms (B738):** built once in the Unity project for iPhone, iPad and Android alike; the screens lay out from screen size and safe area.
+- **Dec 23, 7:55 PM:** the city's **Grand Theater** lets you perform with your horses: shows at 2 PM and 7:30 PM, sign-up backstage; acts are dressage to music, liberty (up to 3 horses) or trick riding, with cues tapped on the beat for 1 to 5 stars. Pay is about 20 to 90 coins, plus gems at 4 to 5 stars, and stage fame takes you from opening act to headliner.
 
 ## 12. Economy, shops and goods
 
@@ -501,6 +506,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23, 12:57 PM:** a one-click status page of what's in progress, kept current.
 - **Dec 23, 1:50 PM:** this record of every design decision, kept current, as a markdown file and a page.
 - **Dec 23, 2026, 2:05 PM:** The complete backlog also gets its own page ("Complete backlog should also be an artifact link"), and it is kept up to date ("And keep it up to date"): the page is rebuilt from `docs/request-backlog.md` whenever rows change (B651).
+- **Dec 23, 4:27 PM:** "design decisions half hourly"; **Dec 23, 8:21 PM:** "design doc/whats in progress/backlog staying realtime": each new decision goes into this file in a docs PR within minutes, and the Design decisions, backlog and status pages are rebuilt within minutes of any change (B651).
 
 ## 24. Decisions still open
 
