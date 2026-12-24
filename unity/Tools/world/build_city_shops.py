@@ -683,6 +683,68 @@ def _city_farrier(g, rows, hw, hd, fl, cols, H, WT, CEIL):
 shop_goods.THEMES["farrier"] = _city_farrier
 
 
+# ------------------------------------------------------------------ the city bookshop (B1182)
+# Ben's had the town layout: plain tables with stacks of books and a rug on a barn floor. A city bookshop is lined
+# with stock: the front row keeps display tables of new books, the rest of the floor is tall double-sided oak
+# bookcases running front to back, and the back corner is a reading nook with two leather armchairs and a lamp.
+_town_books = shop_goods.THEMES["books"]
+
+
+def bookcase(m, g, x, y, fl, L=1.7, H=1.9, D=0.6):
+    """A double-sided oak bookcase along y, full of books on four shelves a side."""
+    m.box("t_wood_old", (x, y, fl + 0.05), (D + 0.04, L + 0.04, 0.1))                 # plinth
+    m.box("t_wood_old", (x, y, fl + H / 2), (0.03, L, H))                              # spine board
+    for sy in (-1, 1):
+        m.box("t_wood_old", (x, y + sy * (L / 2 - 0.02), fl + H / 2), (D, 0.04, H))    # end panels
+    m.box("t_wood_old", (x, y, fl + H - 0.03), (D + 0.06, L + 0.08, 0.06))             # top
+    for z in (0.1, 0.55, 1.0, 1.45):
+        m.box("t_wood_old", (x, y, fl + z + 0.012), (D, L - 0.04, 0.025))
+        for sx in (-1, 1):
+            g.books_row(Vector((x + sx * 0.17, y - L / 2 + 0.04, fl + z + 0.025)), Vector((0, 1, 0)), L - 0.1,
+                        fl + z + 0.025, math.pi / 2, 0.38)
+
+
+def armchair(m, x, y, fl, rz):
+    """A leather club armchair facing rz (0 faces -y)."""
+    R = Matrix.Rotation(rz, 3, 'Z')
+    P = lambda dx, dy, z: tuple(Vector((x, y, fl)) + R @ Vector((dx, dy, z)))
+    m.box("t_wood_old", P(0, 0, 0.05), (0.78, 0.74, 0.1), rot=(0, 0, rz))              # base
+    m.box("g_leather", P(0, -0.03, 0.27), (0.56, 0.66, 0.34), rot=(0, 0, rz))           # seat
+    m.box("g_leather", P(0, 0.29, 0.58), (0.74, 0.16, 0.62), rot=(0, 0, rz))            # back
+    for sx in (-1, 1):
+        m.box("g_leather", P(sx * 0.31, -0.02, 0.4), (0.15, 0.7, 0.42), rot=(0, 0, rz))  # arms
+
+
+def _city_books(g, rows, hw, hd, fl, cols, H, WT, CEIL):
+    m = CUR.get("m")
+    if m is None or CUR.get("theme") != "books":
+        return _town_books(g, rows, hw, hd, fl, cols, H, WT, CEIL)
+    S = shop_goods
+    isl = S._islands(hw, fl)
+    y0 = min(c.y for c in isl)
+    y1 = max(c.y for c in isl)
+    front = [c for c in isl if abs(c.y - y0) < 0.3]
+    nook = max((c for c in isl if abs(c.y - y1) < 0.3), key=lambda c: c.x)
+    S.LAYOUT["islands"] = [(c.x, c.y) for c in front]
+    _town_books(g, rows, hw, hd, fl, cols, H, WT, CEIL)                  # wall shelves, front tables, corners, counter
+    for c in isl:
+        if c in front or c is nook:
+            continue
+        bookcase(m, g, c.x, c.y, fl)
+        cols.append((c.x, c.y, fl + 0.95, 0.66, 1.76, 1.9))
+    x, y = nook.x, nook.y                                                # the reading nook
+    m.box("t_red", (x, y, fl + 0.012), (2.2, 1.8, 0.014))
+    for sx in (-1, 1):
+        armchair(m, x + sx * 0.7, y, fl, sx * math.pi / 2)
+    m.cyl("t_wood_old", (x, y, fl), 0.28, 0.5, sides=16)                               # side table
+    m.cyl("t_wood_old", (x, y, fl + 0.5), 0.32, 0.04, sides=16)
+    g.put("lamp", x, y, fl + 0.54, 0.0)
+    cols.append((x, y, fl + 0.45, 2.2, 1.0, 0.9))
+
+
+shop_goods.THEMES["books"] = _city_books
+
+
 def main():
     GOODS_SRC = sys.argv[sys.argv.index("--") + 1:][3]
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -698,6 +760,8 @@ def main():
         lay = {}
         if theme != "hotel":
             lay = {"islands": grid(theme, w, d, theme == "grocery"), "isl_fixed": True}
+            if theme == "books":                        # B1182: oak plank floor, gray walls, no rug
+                lay.update(floor="t_wood", wall="t_wall_gray", rug=False)
             if theme == "farrier":                      # B1100: sealed concrete floor, gray walls, no rug
                 lay.update(floor="c_concrete", wall="t_plaster", rug=False)
             if theme == "tack":                         # B1098: dark plank floor, sage walls, no rug
