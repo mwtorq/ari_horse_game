@@ -168,15 +168,15 @@ namespace CityLife
             return OtherCorner(pick, at);
         }
 
-        /// <summary>A car within <paramref name="reach"/> of the line a to b that is moving, or about to move onto it.</summary>
+        /// <summary>A moving car within <paramref name="reach"/> of the line a to b.</summary>
         public bool CarClose(Vector3 a, Vector3 b, float reach)
         {
             foreach (var c in cars)
             {
                 if (c == null || !c.gameObject.activeSelf) continue;
                 Vector3 p = c.transform.position;
+                // A car standing at its red light is no danger: walkers cross in front of it.
                 if (Flat(Closest(a, b, p) - p).magnitude < reach && c.Speed > 0.5f) return true;
-                if (Flat(Closest(a, b, p) - p).magnitude < 4f) return true;
             }
             return false;
         }
@@ -284,7 +284,7 @@ namespace CityLife
                 if (c == null || !c.gameObject.activeSelf) continue;
                 float d = Flat(c.transform.position - me).magnitude;
                 bool seen = Seen(cam, c.transform.position + Vector3.up, 200f);
-                bool over = out_ >= want;
+                bool over = out_ >= want || (c is CityWalker cw && cw.child && (Hour < 8f || Hour >= 19f));   // children are home by 7 PM
                 if ((!seen && (d > gone || over)) || d > gone * 1.5f || i >= cap) { c.gameObject.SetActive(false); continue; }
                 out_++;
             }
