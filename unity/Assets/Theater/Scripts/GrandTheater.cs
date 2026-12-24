@@ -493,7 +493,7 @@ namespace Theater
                 float pts = 1f - 0.5f * Mathf.Clamp01(t / c.window);
                 score += pts;
                 hits++;
-                Applause(pts);
+                Applause(pts * 0.9f);                                    // mid-act cheers never reach a standing ovation (that is for the bows)
                 cueNote = pts > 0.8f ? "Bravo!" : pts > 0.6f ? "Lovely!" : "Well done.";
                 cueNoteUntil = Time.time + 1.6f;
                 Next();
