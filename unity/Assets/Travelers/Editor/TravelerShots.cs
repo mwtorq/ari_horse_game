@@ -82,29 +82,6 @@ namespace Travelers.EditorTools
                     cam.transform.LookAt(hp);
                     render(cam, Path.Combine(dir, $"traveler-face-{k + 1}.png"));
                 }
-                // Hat check (bare temples): the same girl with a ponytail, side on: no hat, hat, and the pressed hair with the hat hidden.
-                {
-                    fh.Unseat();
-                    var rr = fh.Seat(true);
-                    var app = rr.GetComponent<People.RiderAppearance>();
-                    app.hair = "bun"; app.hairColor = "brown"; app.skin = "white"; app.Apply();
-                    Rider.Headwear.Put(rr.gameObject, "", Color.white, Color.white, 0f);
-                    Pose(fh, rr);
-                    var an = rr.GetComponent<Animator>();
-                    var head = an.GetBoneTransform(HumanBodyBones.Head);
-                    head.localScale = Vector3.one;
-                    Vector3 hp = head.position + Vector3.up * 0.08f;
-                    cam.fieldOfView = 14f;
-                    cam.transform.position = hp + fh.transform.right * 1.6f + Vector3.ProjectOnPlane(fh.transform.forward, Vector3.up).normalized * 0.35f;
-                    cam.transform.LookAt(hp);
-                    render(cam, Path.Combine(dir, "traveler-hatcheck-1-plain.png"));
-                    Rider.Headwear.Put(rr.gameObject, "western", new Color(0.36f, 0.25f, 0.16f), new Color(0.2f, 0.14f, 0.09f), 0.08f);
-                    render(cam, Path.Combine(dir, "traveler-hatcheck-2-hat.png"));
-                    var hat = head.Find("Headwear");
-                    if (hat != null) hat.gameObject.SetActive(false);
-                    render(cam, Path.Combine(dir, "traveler-hatcheck-3-pressed.png"));
-                    if (hat != null) hat.gameObject.SetActive(true);
-                }
                 Debug.Log($"[Travelers] stills on the road from {a} to {b}");
             }
             catch (Exception e) { Debug.LogWarning("[Travelers] stills failed: " + e); }

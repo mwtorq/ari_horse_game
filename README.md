@@ -618,6 +618,7 @@ Use those only for testing a branch.
   A **Hats** page has riding helmets (with harness) and Western hats: a black helmet and a tan hat at Ray's, and twelve colors at Nora's.
   Hats can be part of your show outfit.
   Hats sit down on the head, with the hair pressed flat under them.
+  The hair at the temples and over the ears stays in place below the brim, and a bun is let down into a ponytail under a hat.
   Western hats are wool felt with a creased cattleman crown and a rolled brim.
   Riding helmets are matte velvet with a button on top and a ribbon bow at the back.
   The cloth shows its folds.
