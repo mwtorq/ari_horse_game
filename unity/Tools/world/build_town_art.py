@@ -2941,6 +2941,7 @@ def c_canalend():
     the water on under the city, behind an iron grille."""
     m = Mesh("CanalEnd")
     _canal_walls(m, -29.4, 30)
+    m.box("t_water", (0.3, 0, -1.0), (59.4, 24, 0.05))                            # the water, level with the Canal Bridge's
     _canal_quay_sides(m, -30, 30, gap=(4.0, 10.0, 1))
     _canal_steps(m, 4.0, 1)
     m.box("t_stone", (-29.4, -8.4, -1.5), (1.2, 7.2, 3.6))                        # the end wall either side of the arch
@@ -2970,6 +2971,7 @@ def c_canalstreetbridge():
     floor run on underneath. The street runs along y."""
     m = Mesh("CanalStreetBridge")
     _canal_walls(m, -7, 7)
+    m.box("t_water", (0, 0, -0.76), (14, 24, 0.05))                              # the water under the arch (this piece sits 0.24 m lower)
     m.box("c_asphalt", (0, 0, -0.15), (11.0, 27.6, 0.3))                          # the roadway, level with the street
     for sx in (-1, 1):
         m.box("c_concrete", (sx * 6.25, 0, -0.05), (1.5, 27.6, 0.3))              # sidewalks
@@ -4403,18 +4405,53 @@ def camp_tent():
     return soften(m.finish(), angle=30.0, recalc=True)
 
 
+def _fire_stone(m, mat, c, s, rnd):
+    """One fieldstone of a fire ring: a squashed, lumpy round rock, flatter on the bottom, never a cube."""
+    from mathutils import noise
+    r = bmesh.ops.create_icosphere(m.bm, subdivisions=2, radius=1.0)
+    vs = r["verts"]
+    off = Vector((rnd.uniform(0, 50), rnd.uniform(0, 50), rnd.uniform(0, 50)))
+    for v in vs:
+        d = v.co.normalized()
+        k = 1.0 + 0.22 * noise.noise(d * 1.6 + off) + 0.08 * noise.noise(d * 4.0 + off)
+        z = d.z * s[2] * k
+        if z < 0:
+            z *= 0.35                                                             # sits on the ground
+        v.co = Vector((c[0] + d.x * s[0] * k, c[1] + d.y * s[1] * k, c[2] + z))
+    m._tag({f for v in vs for f in v.link_faces}, mat)
+
+
 def campfire():
-    """A ring of stones round crossed logs and glowing embers (B514)."""
+    """A ring of rounded fieldstones round crossed, charred logs, a bed of glowing embers and low flames (B514;
+    travelers thread, Dec 24: the stones read as cubes and there was no flame)."""
     import random as _r
     rnd = _r.Random(5)
     m = Mesh("Campfire")
-    for k in range(9):
-        a = 2 * math.pi * k / 9
-        m.box("t_beachrock", (math.cos(a) * 0.55, math.sin(a) * 0.55, 0.08), (0.24, 0.18, 0.17), rot=(rnd.uniform(-0.2, 0.2), 0, a + rnd.uniform(-0.3, 0.3)))
+    n = 11
+    for k in range(n):
+        a = 2 * math.pi * k / n + rnd.uniform(-0.1, 0.1)
+        rr = 0.56 + rnd.uniform(-0.04, 0.05)
+        sz = rnd.uniform(0.85, 1.2)
+        _fire_stone(m, "t_beachrock", (math.cos(a) * rr, math.sin(a) * rr, 0.03),
+                    (0.13 * sz, 0.10 * sz, 0.09 * sz), rnd)
     for k in range(4):
-        a = math.pi * k / 4
-        m.cyl("t_driftwood", (0, 0, 0.1), 0.05, 0.75, sides=7, rot=Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.radians(80), 4, 'Y') @ Matrix.Translation((0, 0, -0.37)))
-    m.cyl("g_ember", (0, 0, 0.02), 0.28, 0.06, sides=10, r1=0.2)
+        a = math.pi * k / 4 + rnd.uniform(-0.15, 0.15)
+        m.cyl("t_driftwood", (0, 0, 0.1), 0.05, 0.75, sides=8, rot=Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.radians(80), 4, 'Y') @ Matrix.Translation((0, 0, -0.37)))
+        for sx in (-1, 1):                                                         # the burnt ends in the middle
+            m.cyl("c_dark", (sx * 0.12 * math.cos(a), sx * 0.12 * math.sin(a), 0.13), 0.053, 0.14, sides=8,
+                  rot=Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.radians(80), 4, 'Y') @ Matrix.Translation((0, 0, -0.07)))
+    m.cyl("c_dark", (0, 0, 0.005), 0.36, 0.03, sides=12, r1=0.32)                  # ash under the fire
+    m.cyl("g_ember", (0, 0, 0.02), 0.28, 0.07, sides=12, r1=0.2)                   # the ember bed
+    for k in range(7):                                                            # glowing coals
+        a = rnd.uniform(0, 2 * math.pi)
+        rr = rnd.uniform(0.05, 0.24)
+        _fire_stone(m, "g_ember", (math.cos(a) * rr, math.sin(a) * rr, 0.08), (0.04, 0.035, 0.03), rnd)
+    for k in range(6):                                                            # low flames: slim tapering tongues
+        a = 2 * math.pi * k / 6 + rnd.uniform(-0.3, 0.3)
+        rr = rnd.uniform(0.0, 0.1)
+        h = rnd.uniform(0.32, 0.55)
+        x, y = math.cos(a) * rr, math.sin(a) * rr
+        m.cyl("g_flame", (x, y, 0.08), rnd.uniform(0.05, 0.08), h, sides=7, r1=0.004)
     return m.finish()
 
 

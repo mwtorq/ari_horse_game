@@ -534,8 +534,10 @@ Use those only for testing a branch.
   Standing or walking, they swish their tails at flies.
   After hard work their coats darken and shine with sweat until they dry or are washed.
   At a trot or faster on dry dirt, sand or a path, their hooves kick up little puffs of dust.
+  On the same dry ground, at a walk too, each hoof leaves a faint pressed print turned the way the horse was heading, which fades away over a minute or so (none in snow or water).
   Their manes and forelocks bounce with each step and swing out in turns.
   Standing loose, a horse now and then lifts its head to look at something and paws the ground.
+  A horse left standing for a while rests a hind leg, tipping that hoof onto its toe with the hip dropped, and every half minute or so shifts its weight to rest the other one.
 - **Two barn cats** that get up now and then, walk along the aisle to another spot (moving off and stopping gently, turning on a curve with the head leading), stand and look about, then lower themselves into a sit with the tail curled round, and wash when you are not looking.
   (Checked in stills: "cats are good".)
 
@@ -904,6 +906,7 @@ Use those only for testing a branch.
 - **Hills and caves**: rolling hills across the open country, and each cave mouth sits in a rock face at the front of its own hill that a horse can climb from the sides.
   The tundra's slopes are gentler, and horse and rider keep their feet on the ground going downhill.
 - **Camping**: far from the ranch you can pitch a tent and a campfire wherever you are for 100 coins and sleep there till morning (button from 8 PM, in the action column above the riding buttons, where "Stay the night" also shows at a homestead).
+  Every campfire, yours, a traveler's or one at a camp out in the world, is a ring of rounded fieldstones round charred logs with glowing coals and low flames.
   There is no camping in the city: there, the same spot in the column tells you to find a hotel instead.
   At midnight, if you are far from home, the game asks whether to camp or go home to bed for free.
 - **World map screen** (Map button): the land stays fogged until you explore it, but every landmark is marked from the start without a name, so you can see there is something to find.
@@ -924,6 +927,7 @@ Use those only for testing a branch.
 - Hoof beats and footsteps that match the ground, horse breathing (rising with the gait) and voice (whinny, nicker, snort), tack, gate, pump and hay sounds, and background sound per region.
   All CC0.
   **(Checked on device: "sounds is good for now".)**
+- A horse blows hard after work: one breath a stride at a canter or gallop, then hard breaths in time with its belly and nostrils that ease off over about half a minute, and fluttering blows through the nose, heard from the horse you ride and any horse within about 15 m.
   See [`unity/Assets/Sound/README.md`](unity/Assets/Sound/README.md).
 
 ### App

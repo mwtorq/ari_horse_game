@@ -2214,7 +2214,7 @@ for ci_, model_, yaw_ in ((-6, "CanalEnd", 0.0), (-4, "CanalEnd", 180.0)):
 for sx_ in (city_block_xz(-6, 0)[0] + 37.0, city_block_xz(-5, 0)[0] + 37.0):
     put("CanalStreetBridge", sx_, CANAL_Z, col=2, y=c_y + 0.02)
 for bx_, dz_, yaw_ in ((city_block_xz(-6, 0)[0] + 14.0, -9.6, 84.0), (city_block_xz(-4, 0)[0] - 11.0, 9.4, 265.0), (city_block_xz(-4, 0)[0] + 2.0, 9.6, 272.0)):
-    put("Rowboat", bx_, CANAL_Z + dz_, r=yaw_, col=1, y=c_y - 1.0)
+    put("Rowboat", bx_, CANAL_Z + dz_, r=yaw_, col=1, y=c_y - 0.86)
 CANAL_RIBBON = {"flat": [float(round(v_, 2)) for x_ in np.linspace(CANAL_X[0] + 0.6, CANAL_X[1] - 0.6, 12) for v_ in (x_, c_y - 0.98, CANAL_Z, 11.4)]}
 # Two of the shop thread's walk-in buildings stand in for a filler building (PR 485): the downtown office tower and
 # the Old Town tavern take the place of the tower and the low house the city grid puts on those lots.

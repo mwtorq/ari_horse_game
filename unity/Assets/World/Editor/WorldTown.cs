@@ -141,6 +141,7 @@ namespace World.EditorTools
             { "g_soil", new Spec(null, null, C(0.16f, 0.11f, 0.07f), 0.04f) },
             { "g_leaf", new Spec(null, null, C(0.20f, 0.40f, 0.15f), 0.12f) },
             { "g_ember", new Spec(null, null, C(1.0f, 0.42f, 0.08f), 0.2f, 0f, 2.2f) },
+            { "g_flame", new Spec(null, null, C(1.0f, 0.62f, 0.18f), 0.1f, 0f, 3.2f) },   // the campfire's flames (B1101)
             { "t_grape", new Spec(null, null, C(0.15f, 0.06f, 0.17f), 0.45f) },                   // Ridge Vineyard bunches (B1021)
             { "c_dark", new Spec(null, null, C(0.012f, 0.012f, 0.014f), 0f) },
             { "m_gem", new Spec(null, null, C(0.86f, 0.16f, 0.5f), 0.85f, 0f, 1.4f) },

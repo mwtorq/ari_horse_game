@@ -110,6 +110,8 @@ namespace Ranch.EditorTools
             catch (Exception e) { Debug.LogWarning("[Ranch] practice arena skipped: " + e); }
             try { BuildHoofDust(world); }                                  // dust where hooves land on dry ground (B785)
             catch (Exception e) { Debug.LogWarning("[Ranch] hoof dust skipped: " + e); }
+            try { BuildHoofPrints(world); }                                // faint prints where hooves plant on dry ground (B1001)
+            catch (Exception e) { Debug.LogWarning("[Ranch] hoof prints skipped: " + e); }
             // The run-down start (B190): broken and worn versions of the house, barn, fences and yard, each a repair spot.
             try { RundownHouse(house, world); RundownBarn(barn, world); RundownYard(world); }
             catch (Exception e) { Debug.LogWarning("[Ranch] rundown skipped: " + e); }
