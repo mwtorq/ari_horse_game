@@ -4262,7 +4262,7 @@ def lm_university_in(m):
         _P(m, "t_roof_slate", (cx, cy, 14.4), w + 0.8, d + 0.8, 6, along=rot)
     # the north hall is the Great Hall you walk into (B760): long tables, portraits, a lectern, chandeliers, a library
     x0, x1, y0, y1 = hall(m, "LmUniversity", 76, 18, 0.0, 13.6, [(-2.0, 2.2, 3.8), (2.0, 2.2, 3.8), (-26.0, 2.0, 3.0), (26.0, 2.0, 3.0)],
-                          outer="t_brick", inner="t_wood", floor="t_floor_check", ceil="t_ceiling", T=0.5, cy=44.0, top=0.4,
+                          outer="t_brick", inner="t_plaster", floor="t_plaster", ceil="t_ceiling", T=0.5, cy=44.0, top=0.4,
                           lamps=[(-20, 44, 9.0), (0, 44, 9.0), (20, 44, 9.0)])
     m.box("t_stone", (0, 44, 14.2), (76.6, 18.6, 0.5))
     _P(m, "t_roof_slate", (0, 44, 14.4), 76.8, 18.8, 6, along="x")
@@ -4295,6 +4295,27 @@ def lm_university_in(m):
     m.box("t_wood", (0, y1 - 0.06, 1.3), (x1 - x0 - 0.2, 0.08, 2.6))
     m.box("t_wood", (0, y0 + 0.06, 1.3), (x1 - x0 - 0.2, 0.08, 2.6))
     m.box("g_gold", (0, y1 - 0.11, 2.62), (x1 - x0 - 0.2, 0.04, 0.06))
+    # a great hall, not a wooden box: plaster above the panelling, stone flags, tall windows, hammer beams
+    tile_floor(m, x0, x1, y0, y1, 0.02, step=1.2)
+    for sx, xe in ((1, x0), (-1, x1)):
+        m.box("t_wood", (xe + sx * 0.06, 44, 1.3), (0.08, y1 - y0 - 0.2, 2.6))
+        m.box("g_gold", (xe + sx * 0.11, 44, 2.62), (0.04, y1 - y0 - 0.2, 0.06))
+        m.box("lamp_glass", (xe + sx * 0.05, 44, 8.0), (0.06, 4.0, 5.0))             # a great end window
+        m.cyl("lamp_glass", (xe + sx * 0.02, 44, 10.5), 2.0, 0.06, sides=24, rot=RY(90))
+        for q in (-1.0, 0.0, 1.0):
+            m.box("t_plaster", (xe + sx * 0.09, 44 + q * 1.0, 8.6), (0.1, 0.12, 6.4))
+        m.box("t_plaster", (xe + sx * 0.09, 44, 8.2), (0.1, 4.0, 0.12))
+    for wx in (-30, -22, -14, -6, 2, 22, 30):                                   # tall windows over the portraits
+        m.box("lamp_glass", (wx, y1 - 0.05, 9.0), (1.6, 0.06, 3.6))
+        m.cyl("lamp_glass", (wx, y1 - 0.02, 10.8), 0.8, 0.06, sides=20, rot=RXq(90))
+        m.box("t_plaster", (wx, y1 - 0.09, 9.2), (0.1, 0.1, 4.0))
+        m.box("t_plaster", (wx, y1 - 0.12, 7.1), (2.0, 0.24, 0.14))
+    for k in range(9):                                                         # hammer beams under the ceiling
+        bx = -34.0 + k * 8.5
+        m.box("t_wood_old", (bx, 44, 13.2), (0.4, y1 - y0, 0.5))
+        for s in (-1, 1):
+            m.beam("t_wood_old", (bx, 44 + s * (y1 - y0) / 2, 10.6), (bx, 44 + s * ((y1 - y0) / 2 - 2.6), 13.0), 0.16)
+            m.box("t_wood_old", (bx, 44 + s * ((y1 - y0) / 2 - 0.2), 10.4), (0.5, 0.4, 0.3))
     for k, mt in enumerate(("t_red", "t_blue", "t_green", "g_orange", "t_red", "t_blue", "t_green", "g_orange")):
         bx = -30.0 + k * 8.6
         m.beam("t_iron", (bx - 0.6, y0 + 0.3, 11.5), (bx + 0.6, y0 + 0.3, 11.5), 0.03)
