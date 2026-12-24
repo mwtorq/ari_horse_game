@@ -4637,25 +4637,17 @@ def campfire():
         ob = fm.finish_raw()
         ob.location = (math.cos(a) * rr, math.sin(a) * rr, 0.08)
         flames.append(ob)
-    # a soft glow round the flames: three nested, very faint glowing shells (g_glow), thickest light in the middle
-    glow = Mesh("FireGlow")
-    for r_, z_ in ((0.16, 0.14), (0.26, 0.16), (0.38, 0.18)):
-        g = bmesh.ops.create_icosphere(glow.bm, subdivisions=3, radius=r_)
-        for v in g["verts"]:
-            v.co.z = v.co.z * 0.8 + z_
-        glow._tag({f for v in g["verts"] for f in v.link_faces}, "g_glow")
-    glow_ob = glow.finish()
     # a wisp of smoke: four soft gray puffs (t_smoke, see-through) that World.CampfireFlames lifts, swells and lets
     # go in turn, so a thin trail rises from the fire
     smoke = []
     for k in range(4):
         sm = Mesh("Smoke%d" % k)
-        _fire_stone(sm, "t_smoke", (0, 0, 0), (0.09, 0.09, 0.08), rnd)
+        _fire_stone(sm, "t_smoke", (0, 0, 0), (0.06, 0.06, 0.055), rnd)
         ob = sm.finish()
-        ob.location = (0.02 * k, -0.015 * k, 0.4 + 0.26 * k)                    # a still shows a rising trail
-        ob.scale = (1 + 0.45 * k,) * 3
+        ob.location = (0.02 * k, -0.015 * k, 0.4 + 0.22 * k)                    # a still shows a rising trail
+        ob.scale = (1 + 0.3 * k,) * 3
         smoke.append(ob)
-    return [m.finish()] + flames + [glow_ob] + smoke
+    return [m.finish()] + flames + smoke
 
 
 def driftwood():

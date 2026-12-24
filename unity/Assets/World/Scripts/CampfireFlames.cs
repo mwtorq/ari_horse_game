@@ -35,7 +35,7 @@ namespace World
                 if (t != transform && t.name.StartsWith("Smoke")) sl.Add(t);
             smoke = sl.ToArray();
             smokeScale = new Vector3[smoke.Length];
-            for (int i = 0; i < smoke.Length; i++) smokeScale[i] = smoke[i].localScale / (1f + 0.45f * i);
+            for (int i = 0; i < smoke.Length; i++) smokeScale[i] = smoke[i].localScale / (1f + 0.3f * i);
         }
 
         Transform[] smoke;
@@ -55,7 +55,7 @@ namespace World
                 float drift = 0.25f * ph;
                 var side = new Vector3(Mathf.PerlinNoise(t * 0.3f, seed) - 0.5f, 0f, Mathf.PerlinNoise(t * 0.3f, seed + 9f) - 0.5f);
                 tr.position = transform.position + Vector3.up * (0.4f + ph * 1.0f) + side * drift * 2f;
-                float size = Mathf.Lerp(0.7f, 2.4f, ph) * Mathf.Sin(Mathf.PI * Mathf.Clamp01(ph * 1.15f));
+                float size = Mathf.Lerp(0.7f, 2.0f, ph) * Mathf.Sin(Mathf.PI * Mathf.Clamp01(ph * 1.15f));
                 tr.localScale = smokeScale[i] * Mathf.Max(0.001f, size);
             }
         }
