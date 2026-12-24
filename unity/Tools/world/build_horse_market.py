@@ -198,8 +198,8 @@ def sale_hall(m):
     for xw in (x0 + T + 0.012, x1 - T - 0.012):
         wall_y(m, "t_plaster_worn", xw, y0 + T, y1 - T, WZ, E, LT, wins)
     ang_ = math.atan2(6.0, W / 2)
-    for s_ in (-1, 1):                                                   # boarded roof lining under the slates
-        m.box("t_plaster", (cx + s_ * W / 4, cy, E + 3.0 - 0.16), (math.hypot(W / 2, 6.0) - 0.3, D - 2 * T, 0.03), rot=(0, s_ * ang_, 0))
+    for s_ in (-1, 1):                                                   # boarded roof lining just under the slates (their underside is ~0.24 m below the slope line), crossed by the rafters
+        m.box("t_plaster", (cx + s_ * W / 4, cy, E + 3.0 - 0.30), (math.hypot(W / 2, 6.0) - 0.3, D - 2 * T, 0.03), rot=(0, s_ * ang_, 0))
     for (ax, ay, sx, sy) in ((cx, y0 - 0.02, W + 0.1, 0.04), (cx, y1 + 0.02, W + 0.1, 0.04)):
         m.box("t_stone", (ax, ay, 0.45), (sx, 0.3, 0.9))                 # plinth
     for xx in (x0 - 0.02, x1 + 0.02):
