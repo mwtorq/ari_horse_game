@@ -182,6 +182,14 @@ namespace Ranch.EditorTools
                     training?.GetMethod("AddToScene", new[] { typeof(Transform) })?.Invoke(null, new object[] { world });
                 }
                 catch (Exception e) { Debug.LogWarning("[Ranch] training places skipped: " + e); }
+                // City jobs thread (unity/Assets/Jobs): coworkers and kit at the city job places (B748).
+                try
+                {
+                    var jobs = AppDomain.CurrentDomain.GetAssemblies()
+                        .Select(asm => asm.GetType("Jobs.EditorTools.JobsBuild")).FirstOrDefault(t => t != null);
+                    jobs?.GetMethod("AddToScene", new[] { typeof(Transform) })?.Invoke(null, new object[] { world });
+                }
+                catch (Exception e) { Debug.LogWarning("[Ranch] city job places skipped: " + e); }
                 // Theater thread (unity/Assets/Theater): the Grand Theater's hall under the theater in the city (B731).
                 try
                 {
