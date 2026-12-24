@@ -35,7 +35,7 @@ Work is still in progress.
 | ![The city Main Street](docs/screenshots/city-main-street.jpg) | ![The show grounds from above](docs/screenshots/show-grounds.jpg) |
 | The city's Main Street | The show grounds: dressage arena, jump ring, racetrack and barrel pen |
 | ![Pine Hollow, a small town on the long road](docs/screenshots/small-town-pine-hollow.jpg) | ![Inside a cave under a hill](docs/screenshots/cave-inside.jpg) |
-| Pine Hollow, one of ten small towns | A cave passage you can ride through |
+| Pine Hollow, one of eleven small towns | A cave passage you can ride through |
 | ![The winter village](docs/screenshots/village-winter.jpg) | ![The desert village](docs/screenshots/village-desert.jpg) |
 | The winter village at the end of the tundra road | The desert village |
 | ![A dapple gray Andalusian and a black Friesian](docs/screenshots/breeds-andalusian-friesian.jpg) | ![A chestnut American Saddlebred](docs/screenshots/breed-saddlebred.jpg) |
@@ -231,6 +231,12 @@ Farther out:
   The science center's west wing has touch-screen kiosks, a ball-and-stick molecule, a magnet table, hanging sound baffles and a bench.
   The equestrian center's barrel roof has steel arch ribs over a pale board liner, with a ridge light down its whole length.
   The city pool's changing rooms have blue wall tiles, mirrors over a shelf, towels on hooks and tile ceilings, and the ice rink's hire hut has real skates with boots, cuffs and blades on its shelves.
+  The Riverside apartment lobbies have stone slab floors, a wood wainscot, a plaster cornice, a sofa and a slatted bench, and the Ferris wheel ticket hut has a terrazzo floor.
+  The water tower's pump room has pressure gauges, red valve wheels, a control panel with dials, a log book and a caged lamp over the door.
+  The zoo's reptile house has a jungle leaf band round its upper walls, a rock-work dado and warm heat-lamp strips over the tanks.
+  The Concert Hall's bar and cloakroom have wood panelling, framed concert posters, brass sconces and a long mirror behind the bar.
+  The bandshell's band room has a dressing mirror ringed with bulbs, a rail of band jackets, music stands, instrument cases and prints.
+  The round halls of the TV tower, the observation tower and the science center have pale terrazzo floors with brass rings and rays instead of checkerboards, and the Sports Center foyer has stone slabs.
   It also has a Main Street of shops, a market square and the Grand Hotel, with the City Horse Market on the southwest edge where the road comes in and a gem mine just outside
 - **desert** dunes and a desert village to the southwest
 - snowy **tundra** and a winter village to the southeast
@@ -249,8 +255,12 @@ Farther out:
 - in the **tundra**, a trail of cairns from the Winter Village to an igloo camp, the Aurora Lookout, and a **frozen lake** with ice-fishing huts and a trapper's cabin
 - in the **desert** (pushed into the south-west corner, and still the emptiest land), an **oasis** with palms at the end of a track, and an old well with a wagon wreck by the road
 - north-east of the desert, a **coast road** past Windmill Ridge and Seabreeze Farm to Driftwood Cove on the sea's south shore
+- in the **west, between the sea and the desert**, a **west coast road** from Seabreeze Farm to the fishing town of **Westport**, with a long pier, rowboats tied up and drawn up on the shore, net sheds, fish-drying racks and lobster pots, Hal's Fish Market and Opal's General Store
+- **West Range Ranch** down a lane off that road, with a walk-in barn, two corrals, a round pen, a windmill over a stock tank, and a house where you can pay to stay the night
+- **Heron Marsh** on the coast past Westport, with reeds round open pools, a plank boardwalk on posts out over the wet ground and a bird blind at its end
+- the **Old Mission** ruins at the desert's edge, on a trail north from the Old Well: an adobe church front with its bell gable and bell still standing, and the broken walls of the nave and cloister
 
-Along the long roads lie ten small towns (Pine Hollow, Copper Creek, Maple Ridge, Dry Wells, Bluebell, Gull Harbor, Eastfield, Fernhill, Sagebrush and Juniper Junction, a rail stop with its depot) and eighteen homesteads where you can pay to stay the night, or you can camp anywhere far from home.
+Along the long roads lie eleven small towns (Pine Hollow, Copper Creek, Maple Ridge, Dry Wells, Bluebell, Gull Harbor, Eastfield, Fernhill, Sagebrush, Westport and Juniper Junction, a rail stop with its depot) and twenty homesteads and a ranch where you can pay to stay the night, or you can camp anywhere far from home.
 Six caves under the hills can be explored on horseback, with chambers, side branches, lanterns and gem veins.
 Signposts mark the road forks and road signs line the town streets.
 The map screen starts fogged and fills in as you explore.
@@ -297,6 +307,8 @@ the fairground has visitors at its tents and in front of the grandstand, facing 
 and every named person has their own face, hair, build, hat and shirt (Gary, Juan and Mary no longer share one striped shirt),
 and nobody stands or sways in step with the person next to them.
 The background townsfolk have calm, relaxed eyes, with the upper lids resting just over the iris instead of a wide-eyed stare.
+Their hands rest in a loose, natural curl with the thumb alongside, whether they stand, talk or walk, their arms hang close to their sides, and nobody's head tips over to one side as they talk.
+Their everyday clothes are muted too: no neon trim or loud magenta tops, no sunglasses floating off a face, natural skin tones, and darker faces that still show their features in bright sun.
 People look at whoever they are chatting with and now and then glance at someone passing.
 Someone standing alone lets their gaze wander over the street with small, level turns of the head and shifts round a little from time to time instead of holding one pose.
 
@@ -489,7 +501,9 @@ Use those only for testing a branch.
   and the sky and fog shift with them (in winter the snow brightens the light, so snowfields and shaded slopes read white in low winter sun).
   Light snow falls on about two winter days in three, and in fall a few leaves drift down around you.
   Nothing falls indoors or under a roof.
-  In spring some boughs of the broadleaf trees carry white and pale pink blossom.
+  In spring some boughs of the broadleaf trees carry white and pale pink blossom, and about a third of the trees are in full blossom.
+  In fall the woods are a mix of scarlet, gold and still-green trees rather than one color.
+  Far trees on the horizon change with the seasons too.
   In winter, footprints and hoof prints show in the snow, in both looks.
   The tundra keeps its snow all year.
 - **Kitchen garden:** six raised beds in the picket-fenced yard.
@@ -698,6 +712,10 @@ Use those only for testing a branch.
   with its own goods on the shelves, walls, tables, counter, porch and in the front windows.
   Every shop screen shows **picture cards**: a picture of each thing with its name and price (tap it to read what it does), with Buy, Gems and Sell tabs.
   Shops keep hours by the game clock, most from 8 AM to 8 PM (the diner and café 7 AM to 10 PM, the bakery 6 AM to 6 PM), and a closed shop tells you when it opens.
+  A closed shop can't be entered, in town, the small towns and villages and the city: walk up to its door and it says it is closed and when it opens, and stepping in puts you back on the step.
+  The city's walk-in landmarks keep hours too (the museum 9 AM to 5 PM, the bank 9 to 5, the cinema and concert halls until 11:30 PM, the Equestrian Center from 6 AM), and their every door is shut while they are closed.
+  The station, bus terminal, hospital, police and fire stations, hotel, apartments, parking garage, plazas and the horse barns never close.
+  Shopkeepers arrive a quarter hour before their shop opens and leave a quarter hour after it closes, and anyone inside at closing time can still walk out.
   In town:
   - **Mary's Treats:** horse treats, carrots and sugar cubes (wild horses warm to them),
     sweet feed, electrolytes, power grain, energy mash, spring water, calm tea, gallop and spring-step elixirs, a trail snack, apples and pink lemonade for you, hay bales delivered to your barn, mer treats once you own a mer-horse;
@@ -707,7 +725,7 @@ Use those only for testing a branch.
   - **Frank's Garden Center:** carrots, seeds, watering can, rake, growing aids and hay bales; for gems, an everbloom pack.
   - **Ray's Clothing**, **Rosa's Horse Sales** and **Juan's Breeding Barn** (see Rider and Horses).
   - In the city and the villages: Nora's Clothing, Owen's Tack, Ida's Horse Feed, Leo's Diner, Bea's Bakery, Cal's Café, Gus's Grocery, Vera's Vet Clinic, Finn's Farrier, Jade's Jewelers, Gwen's Gifts, the City Horse Market, Greta's General Store and Diego's Trading Post;
-    the ten small towns have their own stores (among them Ada's Bakery and Wes's Tack in Fernhill, Marge's Fish Market in Gull Harbor, Nell's General Store and Otis's Feed and Seed in Eastfield, and Clem's General Store and Rhea's Diner in Juniper Junction, and Tess's General Store and Milo's Cafe in Sagebrush).
+    the eleven small towns have their own stores (among them Ada's Bakery and Wes's Tack in Fernhill, Marge's Fish Market in Gull Harbor, Nell's General Store and Otis's Feed and Seed in Eastfield, and Clem's General Store and Rhea's Diner in Juniper Junction, Tess's General Store and Milo's Cafe in Sagebrush, and Hal's Fish Market and Opal's General Store in Westport).
     Each of those nine has a building and layout of its own; the fish market sells whole fish (mackerel, trout, snapper, cod and more, each with fins and a forked tail) laid out on beds of ice, with nets and buoys on the walls and a lobster pot by the door.
 - **Horse jobs in the city:** three-dot menu > Jobs lists nine jobs, each at a real place in the city, with its pay, hours, shift length, level and how far away it is.
   **Stable hand** at the Equestrian Center (muck out, hay, feed, water, brush, warm up horses;
@@ -730,6 +748,7 @@ Use those only for testing a branch.
   Horses work there too: a Shetland pony waits at the Horse and Rider Plaza's hitch rail for pony rides, and a patient stands tied outside Vera's Vet Clinic.
   Hold up to three jobs and quit any time; you work one shift a day in total.
   Go to the workplace in its hours and press Start shift: a shift is a list of stops, the next one marked on screen with its distance and direction.
+  A shift's time grows with its route, so even the long pony-ride and tour loops can be finished at an easy canter, and a shift cut short by closing the game pays for the stops already done.
   Finish them in the shift's game hours for full pay and XP; ending early pays for the stops done.
   Pay rises 5% every 3 shifts at the same job, up to 50%.
   Same on iPhone, iPad and Android.
@@ -775,7 +794,7 @@ Use those only for testing a branch.
 ### People
 - Realistic people built from MakeHuman (CC0) and Microsoft Rocketbox (MIT) models: your rider (slim, tapered fingers with knuckles and nails;
   soft brown brows, light lashes and a natural inner lip when she smiles or speaks),
-  seven town shopkeepers, the city's shopkeepers, the eighteen in the small towns (Hank, Hazel, Walt, Dot, Ruth, Amos, Earl, Lou, Pearl, Marge, Nell, Otis, Clem, Rhea, Ada, Wes, Tess and Milo) and Greta and Diego in the villages, all behind their counters during shop hours, neighbor-farm owners Heather, Arianna and Liz, show hosts (Bob, Abby, Hilary, Olivia),
+  seven town shopkeepers, the city's shopkeepers, the twenty in the small towns (Hank, Hazel, Walt, Dot, Ruth, Amos, Earl, Lou, Pearl, Marge, Nell, Otis, Clem, Rhea, Ada, Wes, Tess, Milo, Hal and Opal) and Greta and Diego in the villages, all behind their counters during shop hours, neighbor-farm owners Heather, Arianna and Liz, show hosts (Bob, Abby, Hilary, Olivia),
   four stablehands, townsfolk, children, city pedestrians and three merfolk (Marina, Nereus and Coralyn) in the sea city.
 - People walk, idle and talk with natural hands and feet on the ground.
   Each person has a walk of their own (usual, stroll or brisk) and several standing idles, including looking around.
@@ -831,7 +850,7 @@ Use those only for testing a branch.
 - **Small towns** along the long roads: Pine Hollow, Copper Creek, Maple Ridge, Dry Wells, Bluebell, Gull Harbor (a fishing village with a harbor),
   Eastfield (a market town on the east road),
   Fernhill (on the north road),
-  Juniper Junction (a rail stop with a depot on the south road) and Sagebrush (on the mesa road),
+  Juniper Junction (a rail stop with a depot on the south road), Sagebrush (on the mesa road) and Westport (a fishing town with a harbor on the west coast road),
   each a ring of homes and one or two shops (a general store, and a bakery, diner, tack shop or café) round a middle of its own: a cobbled square with a fountain and a paved street in (Pine Hollow),
   a village green under a big old shade tree (Copper Creek),
   a windmill watering stop with troughs and hitch rails (Maple Ridge),
@@ -845,7 +864,7 @@ Use those only for testing a branch.
   Cars and pickups in different colors are parked along both curbs, and its corners have traffic signals, street name signs, hydrants and litter bins; the city buildings have cornices, shop awnings, rooftop air conditioners and iron fire escapes.
   The Grand Hotel stands by a fountain at its end; a night costs 15 coins.
 - **Far trees** are drawn as tree cards, so no gray slabs stand on the horizon.
-- **Homesteads to stay the night:** eighteen small farms along the far roads, each with the people who live there, a house, a shed and a paddock.
+- **Homesteads to stay the night:** twenty small farms along the far roads, each with the people who live there, a house, a shed and a paddock.
   From 5 PM you can pay 5 to 15 coins at the door to stay the night instead of riding home; you wake there in the morning and your horse has been fed and watered.
   On the map each is an unnamed marker until you visit it.
 - **Caves in sight of the road:** each of the six side caves stands about 280 ft from a road with a path leading to its mouth, and counts as found only when you reach it.

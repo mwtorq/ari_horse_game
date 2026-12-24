@@ -1,0 +1,146 @@
+"""Seasonal tree colors that read from the normal camera distance (backlog B437).
+
+  python3 -I make_season_trees.py <unity/Assets>
+
+Rider.Seasons gives a share of the broadleaf trees one of these instead of the one shared leaf atlas, so a fall
+wood is a mix of scarlet, gold and late green trees, and in spring some trees are in full blossom. Far trees are
+drawn from the world's impostor atlas (Tools/world/build_world_art.py: 4 x 4 tiles of 512 px, kind i's side view at
+column i % 4, row i // 4, its top view two rows lower), which never changed with the seasons, so it gets a copy per
+season too, recolored kind by kind to match the near trees. All written into Rider/Resources/Seasons as *_atlas.png
+(RiderImportRules: alpha-tested, coverage kept in the mips). Clear pixels take the leaves' mean color, because far
+trees are drawn from small mips, where clear pixels blend in.
+"""
+import os, sys
+import numpy as np
+from PIL import Image
+
+A = sys.argv[1]
+OUT = os.path.join(A, 'Rider', 'Resources', 'Seasons'); os.makedirs(OUT, exist_ok=True)
+SNOW = np.array([233, 238, 245]) / 255
+LW = np.array([0.3, 0.59, 0.11])
+
+
+def tiling_noise(n, scale, seed):
+    """Smooth noise that tiles (made in frequency space), 0..1."""
+    r = np.random.default_rng(seed)
+    f = np.fft.fftfreq(n)[:, None] ** 2 + np.fft.fftfreq(n)[None, :] ** 2
+    spec = (r.normal(size=(n, n)) + 1j * r.normal(size=(n, n))) * np.exp(-f * (n / scale) ** 2)
+    x = np.real(np.fft.ifft2(spec))
+    return (x - x.min()) / (np.ptp(x) or 1)
+
+
+def recolor(rgb, solid, colors, mix, seed, keep_green=0.0):
+    """Moves leaf pixels to a blend of target colors by their brightness: each pixel keeps its light and shade
+    (relative to the mean leaf), takes a color picked by smooth noise from `colors`, and keeps keep_green of the
+    original green where a second noise says the leaf has not turned yet."""
+    H, W = rgb.shape[:2]
+    n = max(H, W)
+    lum = (rgb * LW).sum(-1, keepdims=True)
+    rel = lum / max(float(lum[solid].mean()), 1e-3)
+    pick = tiling_noise(n, mix, seed)[:H, :W]
+    cols = np.array(colors)
+    idx = pick * (len(cols) - 1)
+    lo = np.floor(idx).astype(int); fr = (idx - lo)[..., None]
+    hi = np.minimum(lo + 1, len(cols) - 1)
+    tgt = cols[lo] * (1 - fr) + cols[hi] * fr
+    out = np.clip(tgt * rel, 0, 1)
+    if keep_green > 0:
+        g = np.clip((tiling_noise(n, mix * 0.7, seed + 1)[:H, :W] - (1 - keep_green)) / 0.12, 0, 1)[..., None]
+        out = out * (1 - g) + rgb * g
+    return out
+
+
+def bleed(a, solid):
+    a[~solid, :3] = a[solid, :3].mean(0)
+    return a
+
+
+def blossom(rgb, solid, share, seed, scale_petal=220):
+    """White and pale pink flower clusters over about `share` of the leaves (some boughs only)."""
+    H, W = rgb.shape[:2]
+    n = max(H, W)
+    bough = tiling_noise(n, 5, seed)[:H, :W]
+    petal = tiling_noise(n, scale_petal, seed + 1)[:H, :W]
+    pink = tiling_noise(n, 20, seed + 2)[:H, :W, None]
+    cut = np.quantile(bough[solid], 1 - min(0.98, share * 1.6))
+    on = np.clip((bough - cut) / 0.12, 0, 1)
+    bloom = np.clip((petal - (1.0 - 0.56 * on)) / 0.03, 0, 1)[..., None] * 0.92
+    flower = np.array([0.98, 0.96, 0.94]) * (1 - pink) + np.array([0.98, 0.78, 0.85]) * pink
+    return rgb * (1 - bloom) + flower * bloom, float(bloom[solid].mean())
+
+
+# Fall colors (linear 0..1 at the mean leaf's brightness, so shade stays shade).
+SCARLET = [[0.66, 0.14, 0.07], [0.54, 0.09, 0.06], [0.74, 0.26, 0.07], [0.46, 0.11, 0.09]]
+GOLD = [[0.86, 0.6, 0.12], [0.78, 0.46, 0.1], [0.9, 0.7, 0.2]]
+LATE = [[0.55, 0.62, 0.16], [0.8, 0.66, 0.14], [0.42, 0.55, 0.18]]
+EMBER = [[0.85, 0.36, 0.08], [0.74, 0.22, 0.08], [0.88, 0.5, 0.12]]
+
+leaf = np.asarray(Image.open(os.path.join(A, 'Ranch/Art/Textures/foliage_leaf_atlas.png')).convert('RGBA'), np.float32) / 255
+solid = leaf[..., 3] > 0.5
+for name, cols, keep, seed in (('leaf_fall_red_atlas', SCARLET, 0.0, 41), ('leaf_fall_late_atlas', LATE, 0.45, 42)):
+    a = leaf.copy()
+    a[..., :3] = recolor(a[..., :3], solid, cols, 6, seed, keep)
+    Image.fromarray((bleed(a, solid) * 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, name + '.png'))
+    print(name, (a[solid, :3].mean(0) * 255).round())
+a = leaf.copy()
+a[..., :3] = np.clip(a[..., :3] * np.array([1.04, 1.1, 0.9]), 0, 1)
+a[..., :3], share = blossom(a[..., :3], solid, 0.42, 51)
+Image.fromarray((bleed(a, solid) * 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, 'leaf_blossom_atlas.png'))
+print('leaf_blossom_atlas share', round(share, 2))
+
+# Far trees: the world's impostor atlas, a copy per season. Kinds (build_world_art.KINDS): 0 TreeA, 1 TreeB,
+# 2 TreeC, 3 TreeFarA, 4 TreeFarB (broadleaf), 5 PineA, 6 PineB (stay as they are), 7 AutumnA (the world's own
+# autumn tree: keeps its colors, winter brown).
+imp = np.asarray(Image.open(os.path.join(A, 'World/Art/Textures/world_impostor_atlas.png')).convert('RGBA'), np.float32) / 255
+T = imp.shape[0] // 4
+FALL = {0: SCARLET, 1: GOLD, 2: LATE, 3: EMBER, 4: GOLD}
+FALL_KEEP = {2: 0.45}
+SPRING_BLOSSOM = {1, 4}                     # the same kinds Seasons gives the blossom leaves (TreeB, TreeFarB)
+
+
+def tiles(i):
+    c, r = i % 4, i // 4
+    return [(slice(r * T, (r + 1) * T), slice(c * T, (c + 1) * T)), (slice((2 + r) * T, (3 + r) * T), slice(c * T, (c + 1) * T))]
+
+
+def leafy(t):
+    """Leaf pixels of a tile: solid and greener than the bark."""
+    return (t[..., 3] > 0.5) & (t[..., 1] > t[..., 0] * 1.05)
+
+
+for season in ('spring', 'fall', 'winter'):
+    a = imp.copy()
+    for i in range(8):
+        if i in (5, 6):
+            continue
+        for ys, xs in tiles(i):
+            t = a[ys, xs]
+            sol = t[..., 3] > 0.5
+            lf = leafy(t) if i != 7 else sol & (t[..., 0] > t[..., 2] * 1.3)
+            if not lf.any():
+                continue
+            rgb = t[..., :3].copy()
+            if season == 'fall' and i in FALL:
+                new = recolor(rgb, lf, FALL[i], 5, 60 + i, FALL_KEEP.get(i, 0.0))
+            elif season == 'spring' and i != 7:
+                new = np.clip(rgb * np.array([1.04, 1.1, 0.9]), 0, 1)
+                if i in SPRING_BLOSSOM:
+                    new, _ = blossom(new, lf, 0.38, 70 + i, scale_petal=140)
+            elif season == 'winter':
+                lum = (rgb * LW).sum(-1, keepdims=True)
+                brown = np.clip(lum * np.array([0.7, 0.53, 0.4]) * 2.6, 0, 1)
+                dust = np.clip((tiling_noise(T, 40, 80 + i) * 0.6 + lum[..., 0] * 1.2 - 0.66) / 0.05, 0, 1)[..., None]
+                new = brown * (1 - dust) + SNOW * dust
+                gone = (tiling_noise(T, 30, 90 + i) > 0.5) & lf
+                t[..., 3] = np.where(gone, 0, t[..., 3])
+            else:
+                continue
+            t[..., :3] = np.where(lf[..., None], new, rgb)
+            # clear pixels near this tree take its new mean color (mips)
+            s2 = t[..., 3] > 0.5
+            if s2.any():
+                t[~s2, :3] = t[s2, :3].mean(0)
+            a[ys, xs] = t
+    Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, f'world_impostor_{season}_atlas.png'))
+    print('impostor', season)
+print('RESULT', len(os.listdir(OUT)))

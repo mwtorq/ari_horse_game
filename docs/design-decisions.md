@@ -319,6 +319,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: in progress)_
 - **Dec 23, 7:54 PM:** the desert moves into the south-west corner, and new places fill the land between it and the mesa.
 - **Dec 23, 4:48 PM:** the City Horse Market sits on the city's south-west edge.
+- **Dec 24, 7:55 AM (B1010):** "Western map, south of sea, needs to be filled out", "North of desert": the west between the sea and the desert gets Westport (a fishing town with a pier and fish market),
+  West Range Ranch (stay the night),
+  Heron Marsh with a boardwalk, the Old Mission ruins at the desert's edge and two homesteads, on a new west coast road from Seabreeze Farm.
 
 ## 6. Ranch, barn and house
 
