@@ -44,11 +44,9 @@ namespace Style.EditorTools
             {
                 ("lane", new Vector2(6f, 17f), new Vector2(120f, 22f), 1.9f),
                 ("hills", new Vector2(40f, -40f), new Vector2(440f, 200f), 14f),
-                ("town", new Vector2(426f, 17f), new Vector2(448f, 42f), 1.8f),
                 ("shop", new Vector2(441f, 30.4f), new Vector2(468.1f, 41.6f), 1.7f),
                 ("farm", new Vector2(430f, 430f), new Vector2(400f, 520f), 2.2f),
                 ("forest", new Vector2(150f, 1150f), new Vector2(-420f, 1450f), 1.7f),
-                ("beach", new Vector2(-1667.2f, 1900.1f), new Vector2(-1676.1f, 1985.3f), 1.8f),
                 ("show", new Vector2(584f, 34f), new Vector2(700f, 37f), 1.9f),
                 ("city", new Vector2(3300f, 3240f), new Vector2(3450f, 3350f), 2.2f),      // the city moved +600 m (world resize)
                 ("pines", new Vector2(1630f, 1300f), new Vector2(1687.7f, 1346.4f), 1.9f),
