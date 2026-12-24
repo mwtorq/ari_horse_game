@@ -2976,8 +2976,23 @@ def cinema(m):
     ly0, ly1 = y0 + T, y0 + LD
     lc = (ly0 + ly1) / 2
     m.box("t_red", (0, lc, 0.03), (iw, LD - T, 0.04))
-    for k in range(5):                                                    # a border pattern in the carpet
-        m.box("g_orange", (0, ly0 + 1.0 + k * (LD - T - 2.0) / 4, 0.052), (iw - 2.0, 0.12, 0.005))
+    # a picture-palace carpet (B760 realism): a dark border with a gold pinstripe, and small gold and blue lozenges
+    # set on a diagonal grid, instead of a plain red slab with stripes
+    cl = LD - T
+    for sx in (-1, 1):
+        m.box("g_black", (sx * (iw / 2 - 0.25), lc, 0.052), (0.5, cl, 0.004))
+        m.box("g_gold", (sx * (iw / 2 - 0.58), lc, 0.053), (0.05, cl - 1.1, 0.004))
+    for sy, yy in ((-1, ly0), (1, ly1)):
+        m.box("g_black", (0, yy - sy * 0.25, 0.052), (iw - 1.0, 0.5, 0.004))
+        m.box("g_gold", (0, yy - sy * 0.58, 0.053), (iw - 1.1, 0.05, 0.004))
+    nx, ny = int((iw - 1.6) / 1.1), int((cl - 1.6) / 1.1)
+    for i in range(nx):
+        for j in range(ny):
+            px = -(nx - 1) * 0.55 + i * 1.1
+            py = lc - (ny - 1) * 0.55 + j * 1.1
+            mat = "g_gold" if (i + j) % 2 == 0 else "t_blue"
+            r_ = 0.13 if mat == "g_gold" else 0.08
+            m.box(mat, (px, py, 0.053), (r_ * 2, r_ * 2, 0.004), rot=(0, 0, math.radians(45)))
     m.box("t_plaster_rose", (0, lc, LH + 0.05), (iw, LD - T, 0.1))       # ceiling
     for sx in (-1, 1):
         m.box("t_plaster_rose", (sx * (iw / 2 - 0.02), lc, LH / 2), (0.03, LD - T, LH))
