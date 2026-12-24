@@ -285,7 +285,7 @@ namespace People.EditorTools
         static void Sidewalks(string dir, Action<Camera, string> render)
         {
             var walkers = UnityEngine.Object.FindObjectsByType<PersonWander>(FindObjectsInactive.Include, FindObjectsSortMode.None)
-                .Where(w => w.lane > 0.05f || w.transform.position.x > 2000f).ToArray();   // and everyone in the city (B652)
+                .Where(w => w.lane > 0.05f || w.transform.position.x > 2000f || w.radius >= 3f).ToArray();   // and everyone in the city and out in the country (B652)
             int i = 0;
             foreach (var w in walkers)
             {
@@ -319,6 +319,16 @@ namespace People.EditorTools
                 Shot("people-sidewalk-city-south.png", c + new Vector2(-120f, -117f), c + new Vector2(-160f, -120.5f));
                 // The resized city's block sidewalks and two landmark doors (CastPlacer.CitySpots).
                 Shot("people-sidewalk-city-block.png", c + new Vector2(-34f, 35f), c + new Vector2(20f, 31.5f));
+                // A small-town shop (Hank's, the 9th shop) and a homestead, with their new people (B652).
+                void Front(string file, Vector3 fr)
+                {
+                    var f = new Vector2(Mathf.Sin(fr.z * Mathf.Deg2Rad), Mathf.Cos(fr.z * Mathf.Deg2Rad));
+                    var at = new Vector2(fr.x, fr.y);
+                    Shot(file, at + f * 20f + new Vector2(f.y, -f.x) * 5f, at + f * 7f);
+                }
+                var shops = CastPlacer.Fronts(false); var inns = CastPlacer.Fronts(true);
+                if (shops.Count > 9) Front("people-sidewalk-smalltown.png", shops[9]);
+                if (inns.Count > 0) Front("people-sidewalk-homestead.png", inns[0]);
                 int d = 0;
                 foreach (var door in CastPlacer.LandmarkDoors())
                 {
