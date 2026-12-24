@@ -180,6 +180,14 @@ namespace Ranch.EditorTools
                     training?.GetMethod("AddToScene", new[] { typeof(Transform) })?.Invoke(null, new object[] { world });
                 }
                 catch (Exception e) { Debug.LogWarning("[Ranch] training places skipped: " + e); }
+                // Theater thread (unity/Assets/Theater): the Grand Theater's hall under the theater in the city (B731).
+                try
+                {
+                    var theater = AppDomain.CurrentDomain.GetAssemblies()
+                        .Select(asm => asm.GetType("Theater.EditorTools.TheaterBuild")).FirstOrDefault(t => t != null);
+                    theater?.GetMethod("AddToScene", new[] { typeof(Transform) })?.Invoke(null, new object[] { world });
+                }
+                catch (Exception e) { Debug.LogWarning("[Ranch] theater hall skipped: " + e); }
                 // Wild herds get the wider land: a short ride out, still well inside the map.
                 foreach (var herd in herds) { herd.minRange = 160f; herd.maxRange = 460f; }
                 RenderSettings.fogStartDistance = 300f;
