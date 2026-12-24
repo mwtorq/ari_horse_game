@@ -112,6 +112,8 @@ namespace Rider.EditorTools
             var skyA = RenderSettings.ambientSkyColor;
             var eqA = RenderSettings.ambientEquatorColor;
             var gndA = RenderSettings.ambientGroundColor;
+            var ambMode = RenderSettings.ambientMode;
+            var ambProbe = RenderSettings.ambientProbe;
             try
             {
                 foreach (Seasons.Season s in Enum.GetValues(typeof(Seasons.Season)))
@@ -121,7 +123,15 @@ namespace Rider.EditorTools
                     RenderSettings.fogColor = fog; RenderSettings.ambientSkyColor = skyA;
                     RenderSettings.ambientEquatorColor = eqA; RenderSettings.ambientGroundColor = gndA;
                     Seasons.Sky(s, 1f);                                  // the season's light, as in the game
-                    DynamicGI.UpdateEnvironment();                       // edit mode: rebuild the ambient probe from these colors
+                    // Edit mode does not rebuild the ambient light from the three colors by itself (the game does, every
+                    // frame), so the stills showed every season under the scene's saved fill light. Hand the renderer
+                    // the same three-color light directly. (DynamicGI.UpdateEnvironment stalls a batch build.)
+                    var sh = new UnityEngine.Rendering.SphericalHarmonicsL2();
+                    sh.AddAmbientLight(RenderSettings.ambientEquatorColor);
+                    sh.AddDirectionalLight(Vector3.up, RenderSettings.ambientSkyColor - RenderSettings.ambientEquatorColor, 0.5f);
+                    sh.AddDirectionalLight(Vector3.down, RenderSettings.ambientGroundColor - RenderSettings.ambientEquatorColor, 0.5f);
+                    RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Custom;
+                    RenderSettings.ambientProbe = sh;
                     foreach (var v in views)
                     {
                         cam.transform.position = v.pos;
@@ -153,7 +163,7 @@ namespace Rider.EditorTools
                 RenderSettings.fogColor = fog; RenderSettings.ambientSkyColor = skyA;
                 RenderSettings.ambientEquatorColor = eqA; RenderSettings.ambientGroundColor = gndA;
                 Seasons.Sky(Seasons.Season.Spring, 0f);                  // snow exposure off again
-                DynamicGI.UpdateEnvironment();
+                RenderSettings.ambientMode = ambMode; RenderSettings.ambientProbe = ambProbe;
                 SeasonFall.Preview(null, Seasons.Season.Spring);
                 Seasons.Look.Restore();
                 cam.transform.SetPositionAndRotation(keepPos, keepRot);
