@@ -22,7 +22,7 @@ namespace Jobs
             ("ponyrides", "Shetland pony", "Welsh pony", 7.2f, -5f, 90f),     // just inside the plaza hitch rail (6, -8), facing it
             ("vetassist", "Quarter Horse", "Mustang", 2.3f, -4.6f, 90f),     // along the curb by the vet's rail (2.9, -4.5)
             ("police", "Percheron", "Thoroughbred", 4.3f, 1.4f, 90f),        // the mounted police horse at the station's rail (5, 2)
-            ("delivery", "Morgan", "Quarter Horse", 3.6f, 5.5f, 90f),         // the delivery rider's horse at Ida's rail (2.9, 5.5)
+            ("delivery", "Morgan", "Quarter Horse", 2.2f, 5.5f, 90f),         // the delivery rider's horse on the sidewalk side of Ida's rail (2.9, 5.5)
         };
 
         readonly GameObject[] shown = new GameObject[Spots.Length];
@@ -75,7 +75,7 @@ namespace Jobs
         }
 
         /// <summary>Street, sidewalk or plaza top under the spot: the terrain under it (the plaza sits above street level),
-        /// then the top of any paving just above that. The ray starts only 3 m up, so awnings and roofs are never taken for ground.</summary>
+        /// then the top of any paving just above that (a curb or sidewalk, never a parked car's roof). The ray starts only 3 m up, so awnings and roofs are never taken for ground.</summary>
         static float Ground(Vector3 at)
         {
             float g = 34.85f;                                          // the city's street level, when no terrain covers the spot
@@ -89,7 +89,7 @@ namespace Jobs
             }
             float top = g;
             foreach (var hit in Physics.RaycastAll(new Vector3(at.x, g + 3f, at.z), Vector3.down, 6f, ~0, QueryTriggerInteraction.Ignore))
-                if (hit.normal.y > 0.6f && hit.point.y > top && hit.collider.GetComponentInParent<RanchHorse>() == null
+                if (hit.normal.y > 0.6f && hit.point.y > top && hit.point.y < g + 0.6f && hit.collider.GetComponentInParent<RanchHorse>() == null
                     && hit.collider.GetComponentInParent<JobHorses>() == null) top = hit.point.y;
             return top;
         }
