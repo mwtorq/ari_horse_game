@@ -191,12 +191,41 @@ namespace Ranch.EditorTools
                 ps.LoadNow();
                 Debug.Log($"[Memory] check place {ps.name} ({ps.resource}): loaded {ps.Loaded}");
                 Aim(ps.center, ps.size, shotDir, "memory-place-loaded.png", render);
+                float back = Differ(shotDir, "memory-place-built.png", "memory-place-loaded.png");
+                float gone = Differ(shotDir, "memory-place-built.png", "memory-place-away.png");
+                // Loaded must look as built (a few hundredths of noise from the sky and grass); away must differ.
+                Debug.Log($"[Memory] check stills: loaded vs built differ {back:0.000}, away vs built {gone:0.000} " +
+                          (back >= 0f && back < 0.02f && gone > back ? "(place comes back as built)" : "(CHECK: place may not come back as built)"));
             }
             finally
             {
                 ps.Release();
                 ps.missing = false;
             }
+        }
+
+        /// <summary>Mean difference of two stills, 0 (same) to 1; -1 when one is missing.</summary>
+        static float Differ(string dir, string a, string b)
+        {
+            try
+            {
+                string pa = System.IO.Path.Combine(dir, a), pb = System.IO.Path.Combine(dir, b);
+                if (!System.IO.File.Exists(pa) || !System.IO.File.Exists(pb)) return -1f;
+                var ta = new Texture2D(2, 2);
+                var tb = new Texture2D(2, 2);
+                ta.LoadImage(System.IO.File.ReadAllBytes(pa));
+                tb.LoadImage(System.IO.File.ReadAllBytes(pb));
+                if (ta.width != tb.width || ta.height != tb.height) return 1f;
+                var ca = ta.GetPixels32();
+                var cb = tb.GetPixels32();
+                double sum = 0;
+                for (int i = 0; i < ca.Length; i++)
+                    sum += Mathf.Abs(ca[i].r - cb[i].r) + Mathf.Abs(ca[i].g - cb[i].g) + Mathf.Abs(ca[i].b - cb[i].b);
+                UnityEngine.Object.DestroyImmediate(ta);
+                UnityEngine.Object.DestroyImmediate(tb);
+                return (float)(sum / (ca.Length * 3.0 * 255.0));
+            }
+            catch (Exception) { return -1f; }
         }
 
         static void Aim(Vector3 center, Vector3 size, string shotDir, string file, Action<Camera, string> render)
