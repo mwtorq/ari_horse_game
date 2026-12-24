@@ -25,6 +25,9 @@ namespace World
         public Texture2D map;                      // north up, covers [-half, half] on x and z
         public float half = 3900f;
         public Place[] places = new Place[0];
+        /// <summary>Other features draw their own small badges on the map here, after the place markers: given the
+        /// world-to-screen mapping of the map as drawn and the map's text unit (Jobs.CityJobs marks the workplaces, B748).</summary>
+        public static System.Action<System.Func<float, float, Vector2>, float> ExtraMarkers;
         public float revealRadius = 260f;          // cleared around the player as they travel
         public float startRadius = 430f;           // cleared around the ranch at the start
         public float nearSpan = 2400f;             // width of the zoomed view (m)
@@ -556,6 +559,7 @@ namespace World
                     GUI.DrawTexture(new Rect(s.x - d * 0.5f, s.y - d * 0.35f, d, d * 1.35f), pixel);
                 }
             }
+            ExtraMarkers?.Invoke(ToScreen, u);
             for (int k = -1; k < places.Length; k++)
             {
                 int pi = k < 0 ? picked : k;
