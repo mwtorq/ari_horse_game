@@ -107,12 +107,24 @@ namespace Rider
             class MatKeep { public Texture map; public Color color; }
             static readonly Dictionary<Material, MatKeep> mats = new Dictionary<Material, MatKeep>();
             static readonly Dictionary<TerrainLayer, Texture2D> layers = new Dictionary<TerrainLayer, Texture2D>();
+            /// <summary>Ground-cover heights as loaded (min and max per prototype), so winter can lower them.</summary>
+            static readonly Dictionary<TerrainData, Vector2[]> heights = new Dictionary<TerrainData, Vector2[]>();
+            const float DriftHeight = 0.55f;
             static Texture autumnLeaves;
             /// <summary>The world's own autumn-leaf materials: in winter they take the snow-dusted winter leaves too.</summary>
             static readonly List<Material> autumn = new List<Material>();
 
             /// <summary>Leaf cards of the broadleaf trees (shared by the ranch and the world).</summary>
             static bool IsLeaf(string n) => n.StartsWith("leaf_cards");
+            /// <summary>Roof materials that get a snowy copy in winter (B436): roof_slate, roof_metal, roof_rust,
+            /// roof_slate_worn. Null for anything else.</summary>
+            static string RoofKey(string n)
+            {
+                int cut = n.IndexOf(' ');
+                if (cut > 0) n = n.Substring(0, cut);                    // "roof_slate (Instance)"
+                return n == "roof_slate" || n == "roof_metal" || n == "roof_rust" || n == "roof_slate_worn" ? n : null;
+            }
+            static readonly List<Material> roofs = new List<Material>();
             static bool IsAutumnLeaf(string n) => n.StartsWith("leaf_autumn");
             /// <summary>The seasonal copy of a grass layer's ground texture (Tools/seasons/make_season_ground.py), by
             /// layer name: the ranch's "Layer_grass", "Layer_dry" and "Layer_path" (winter only), the world's "grass", "meadow" and "forest".
@@ -141,6 +153,7 @@ namespace Rider
             {
                 var lv = new List<Material>(); var gr = new List<Material>(); var fl = new List<Material>();
                 leaves = lv; grass = gr; flowers = fl; ground = new List<TerrainLayer>();
+                roofs.Clear();
                 autumn.Clear();
                 var seen = new HashSet<Material>();
                 void FromObject(GameObject go, bool detail, string protoName)
@@ -186,12 +199,21 @@ namespace Rider
                         if (IsAutumnLeaf(m.name) && autumnLeaves == null && m.HasProperty(BaseMap)) autumnLeaves = m.GetTexture(BaseMap);
                         if (IsAutumnLeaf(m.name)) { Keep(m); autumn.Add(m); }
                         if (IsLeaf(m.name)) { Keep(m); leaves.Add(m); }
+                        if (RoofKey(m.name) != null) { Keep(m); roofs.Add(m); }
                     }
             }
 
             public static void Apply(Season s)
             {
                 Gather(out var leaves, out var grass, out var flowers, out var ground);
+                // Roofs: snow lies on them in winter (B436).
+                foreach (var m in roofs)
+                {
+                    var k = mats[m];
+                    var snowy = s == Season.Winter ? Resources.Load<Texture2D>("Seasons/" + RoofKey(m.name) + "_winter") : null;
+                    if (m.HasProperty(BaseMap)) m.SetTexture(BaseMap, snowy != null ? snowy : k.map);
+                    if (m.HasProperty(BaseColor)) m.SetColor(BaseColor, snowy != null ? Color.white : k.color);
+                }
                 // Leaves: the green atlas in spring and summer; the world's own autumn atlas (gold and rust) in
                 // fall; in winter a thinned copy of it, dead brown and dusted with snow (B436), as oaks hold their
                 // dry leaves. The world's own autumn trees take the winter leaves too.
@@ -235,7 +257,7 @@ namespace Rider
                 }
                 // Ground: URP's terrain shader ignores the layer's diffuse remap, so the grass layers take a
                 // seasonal copy of their texture in fall and winter (loaded only then): tawny in fall, snow over
-                // dry straw in winter (B436), with the grass tufts cut short to stalk tips in the drifts.
+                // dry straw in winter (B436), with the grass clumps sunk to half height in the drifts.
                 foreach (var l in ground)
                 {
                     Texture2D t = null;
@@ -247,6 +269,32 @@ namespace Rider
                 if (ground.Count > 0)
                     foreach (var t in Terrain.activeTerrains)
                         if (t != null && t.terrainData != null) t.terrainData.SetBaseMapDirty();
+                // Winter (B436): ground cover sinks into the snow, about half height, so a grass edge beside a path
+                // reads as a low drift rather than a white wall.
+                foreach (var t in Terrain.activeTerrains)
+                    if (t != null && t.terrainData != null) SetDrift(t.terrainData, s == Season.Winter);
+            }
+
+            static void SetDrift(TerrainData td, bool on)
+            {
+                var protos = td.detailPrototypes;
+                if (protos == null || protos.Length == 0) return;
+                if (!heights.TryGetValue(td, out var keep) || keep.Length != protos.Length)
+                {
+                    if (!on) return;                                     // never lowered: nothing to put back
+                    keep = new Vector2[protos.Length];
+                    for (int i = 0; i < protos.Length; i++) keep[i] = new Vector2(protos[i].minHeight, protos[i].maxHeight);
+                    heights[td] = keep;
+                }
+                float k = on ? DriftHeight : 1f;
+                bool changed = false;
+                for (int i = 0; i < protos.Length; i++)
+                {
+                    float lo = keep[i].x * k, hi = keep[i].y * k;
+                    if (Mathf.Approximately(protos[i].minHeight, lo) && Mathf.Approximately(protos[i].maxHeight, hi)) continue;
+                    protos[i].minHeight = lo; protos[i].maxHeight = hi; changed = true;
+                }
+                if (changed) td.detailPrototypes = protos;
             }
 
             /// <summary>Puts every material and layer back as it was loaded.</summary>
@@ -263,6 +311,9 @@ namespace Rider
                 if (layers.Count > 0)
                     foreach (var t in Terrain.activeTerrains)
                         if (t != null && t.terrainData != null) t.terrainData.SetBaseMapDirty();
+                foreach (var kv in heights)
+                    if (kv.Key != null) SetDrift(kv.Key, false);
+                heights.Clear();
                 mats.Clear();
                 layers.Clear();
                 autumnLeaves = null;
