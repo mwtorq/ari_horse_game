@@ -74,10 +74,11 @@ namespace Ranch.EditorTools
                 door.midpoint = hinge.TransformPoint(new Vector3(-L.doorHalf, 0f, 0f));
             }
 
-            // The galvanized cans beside the doorway between the two rooms and the feed drums are low enough to be
-            // walked up onto by accident, and standing on the can by the doorway blocked the way through (user,
-            // Dec 23; B654). Each gets an unseen post as tall as the room, so you walk round it, never onto it.
-            foreach (var (bx, by, r) in new[] { (L.door[0] + 0.95f, L.partition + 0.38f, 0.28f), (L.door[0] + 1.6f, L.partition + 0.38f, 0.28f),
+            // The galvanized cans and the feed drums are low enough to be walked up onto by accident, and standing on
+            // a can by the doorway blocked the way through (user, Dec 23 and again Dec 24; B654). The cans now stand
+            // in the far corner by the barn wall (CAN_SPOTS in Tools/blender/build_barnrooms.py, no mesh collider), and
+            // each can and drum gets an unseen post as tall as the room, so you walk round it, never onto it.
+            foreach (var (bx, by, r) in new[] { (x0 + 0.32f, L.partition + 0.35f, 0.3f), (x0 + 0.92f, L.partition + 0.35f, 0.3f),
                                                 (x1 - 0.34f, 0.15f, 0.33f), (x1 - 0.34f, 0.85f, 0.33f), (x1 - 0.34f, 1.55f, 0.33f) })
             {
                 var post = new GameObject("PropBlock");

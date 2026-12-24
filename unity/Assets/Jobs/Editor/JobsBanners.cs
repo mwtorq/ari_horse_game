@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Jobs.EditorTools
 {
     /// <summary>Team banners for the stadium's fan shop (B748): a steel pole by the stadium wall with a cloth banner in
-    /// the home team's colors hung from a short arm, so the stall no longer stands against a bare wall.</summary>
+    /// the home team's colors hung from a short arm above the tent roofs, so the stall no longer stands against a bare wall.</summary>
     public static class JobsBanners
     {
         const string Gen = "Assets/Jobs/Generated";
@@ -59,14 +59,53 @@ namespace Jobs.EditorTools
             root.SetParent(parent, false);
             root.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
             Material cloth = style == 0 ? navy : red, band = style == 0 ? gold : white;
-            Part(PrimitiveType.Cylinder, root, new Vector3(0f, 2.9f, 0f), new Vector3(0.1f, 2.9f, 0.1f), steel, true);      // 5.8 m pole
+            Part(PrimitiveType.Cylinder, root, new Vector3(0f, 3.7f, 0f), new Vector3(0.1f, 3.7f, 0.1f), steel, true);      // 7.4 m pole
             Part(PrimitiveType.Cube, root, new Vector3(0f, 0.04f, 0f), new Vector3(0.36f, 0.08f, 0.36f), steel);              // base plate
-            Part(PrimitiveType.Cylinder, root, new Vector3(0.62f, 5.5f, 0.06f), new Vector3(0.05f, 0.62f, 0.05f), steel)
+            Part(PrimitiveType.Cylinder, root, new Vector3(0.62f, 7.1f, 0.06f), new Vector3(0.05f, 0.62f, 0.05f), steel)
                 .transform.localRotation = Quaternion.Euler(0f, 0f, 90f);                                                       // arm
-            Part(PrimitiveType.Cube, root, new Vector3(0.66f, 4.1f, 0.06f), new Vector3(1.1f, 2.8f, 0.03f), cloth);          // cloth
-            Part(PrimitiveType.Cube, root, new Vector3(0.66f, 4.55f, 0.085f), new Vector3(1.1f, 0.34f, 0.01f), band);        // band
-            Part(PrimitiveType.Cube, root, new Vector3(0.66f, 3.1f, 0.085f), new Vector3(1.1f, 0.12f, 0.01f), band);         // hem stripe
-            Part(PrimitiveType.Cube, root, new Vector3(0.66f, 2.69f, 0.06f), new Vector3(1.14f, 0.05f, 0.05f), steel);       // bottom rod
+            Part(PrimitiveType.Cube, root, new Vector3(0.66f, 5.7f, 0.06f), new Vector3(1.1f, 2.8f, 0.03f), cloth);          // cloth
+            Part(PrimitiveType.Cube, root, new Vector3(0.66f, 6.15f, 0.085f), new Vector3(1.1f, 0.34f, 0.01f), band);        // band
+            Part(PrimitiveType.Cube, root, new Vector3(0.66f, 4.7f, 0.085f), new Vector3(1.1f, 0.12f, 0.01f), band);         // hem stripe
+            Part(PrimitiveType.Cube, root, new Vector3(0.66f, 4.29f, 0.06f), new Vector3(1.14f, 0.05f, 0.05f), steel);       // bottom rod
+            return root.gameObject;
+        }
+
+        /// <summary>Sports gear on the stall's counter: folded jerseys in both team colors, caps and a row of balls,
+        /// set on whatever surface is under <paramref name="at"/> (the counter top), else 1 m up.</summary>
+        public static GameObject Gear(Transform parent, Vector3 at, float yaw)
+        {
+            Ensure();
+            float top = at.y + 1f;
+            Physics.SyncTransforms();
+            foreach (var hit in Physics.RaycastAll(at + Vector3.up * 2.4f, Vector3.down, 2.3f, ~0, QueryTriggerInteraction.Ignore))
+                if (hit.normal.y > 0.7f && hit.point.y > at.y + 0.5f && hit.point.y < at.y + 1.4f) { top = hit.point.y; break; }
+            Debug.Log($"[Jobs] fan gear at {at}, counter top {top - at.y:F2} m up");
+            var root = new GameObject("FanGear").transform;
+            root.SetParent(parent, false);
+            root.SetPositionAndRotation(new Vector3(at.x, top, at.z), Quaternion.Euler(0f, yaw, 0f));
+            // Two stacks of folded jerseys, navy and red, each with a band of the other color on top.
+            for (int k = 0; k < 2; k++)
+            {
+                float x = k == 0 ? -0.75f : -0.3f;
+                for (int n = 0; n < 4; n++)
+                    Part(PrimitiveType.Cube, root, new Vector3(x, 0.035f + n * 0.065f, 0f), new Vector3(0.36f, 0.06f, 0.3f),
+                        (n + k) % 2 == 0 ? navy : red).transform.localRotation = Quaternion.Euler(0f, (n % 2) * 4f - 2f, 0f);
+                Part(PrimitiveType.Cube, root, new Vector3(x, 0.27f, 0f), new Vector3(0.36f, 0.012f, 0.06f), k == 0 ? gold : white);
+            }
+            // Caps: a dome and a brim each.
+            for (int k = 0; k < 3; k++)
+            {
+                var cap = new GameObject("Cap").transform;
+                cap.SetParent(root, false);
+                cap.localPosition = new Vector3(0.12f + k * 0.2f, 0f, -0.02f);
+                cap.localRotation = Quaternion.Euler(0f, k * 25f - 20f, 0f);
+                Material m = k == 1 ? red : navy;
+                Part(PrimitiveType.Sphere, cap, new Vector3(0f, 0.04f, 0f), new Vector3(0.17f, 0.1f, 0.17f), m);
+                Part(PrimitiveType.Cube, cap, new Vector3(0f, 0.008f, 0.12f), new Vector3(0.14f, 0.012f, 0.1f), m);
+            }
+            // Balls in a row at the front edge.
+            for (int k = 0; k < 3; k++)
+                Part(PrimitiveType.Sphere, root, new Vector3(0.75f + k * 0.24f, 0.11f, 0.02f), Vector3.one * 0.22f, k == 1 ? white : gold);
             return root.gameObject;
         }
     }

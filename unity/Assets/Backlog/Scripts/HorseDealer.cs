@@ -23,7 +23,7 @@ namespace Backlog
     public class HorseDealer : MonoBehaviour
     {
         public const string ShopName = "Horse Sales";
-        public const int BeginnerPrice = 275, StockSize = 5, DaysPerStock = 3;
+        public const int BeginnerPrice = 200, StockSize = 5, DaysPerStock = 3;
         const string CountKey = "dealer_bought", SeedKey = "dealer_seed", SoldKey = "dealer_sold_";
         static readonly string[] Kinds = { "mare", "gelding", "gelding", "mare", "stallion" };
 
@@ -32,7 +32,7 @@ namespace Backlog
 
         public class Offer { public string breed, kind, about; public int coat, price, level; public bool beginner, paint, rare; public string coatName, key; }
 
-        public const int PaintPrice = 1200;
+        public const int PaintPrice = 340;     // the Paint's catalog price (B1131: horses cost less, Dec 24)
 
         /// <summary>The farm's Paint horse, for a profile made with the creator that does not own it yet.</summary>
         static RanchHorse UnownedPaint()
@@ -181,8 +181,8 @@ namespace Backlog
             int coat = coats > 0 ? rng.Next(coats) : 0;
             string coatName = coats > 0 ? b.coats[coat].name.ToLowerInvariant() : "";
             string kind = beginner ? (rng.Next(2) == 0 ? "mare" : "gelding") : Kinds[rng.Next(Kinds.Length)];
-            int price = beginner ? BeginnerPrice : Mathf.RoundToInt(Mathf.Max(400, b.price) * (0.9f + 0.2f * (float)rng.NextDouble()) / 25f) * 25;
-            int level = beginner ? 1 : b.price >= 3000 ? 10 : b.price >= 2400 ? 6 : b.price >= 1600 ? 3 : 1;
+            int price = beginner ? BeginnerPrice : Mathf.RoundToInt(Mathf.Max(200, b.price) * (0.9f + 0.2f * (float)rng.NextDouble()) / 25f) * 25;
+            int level = beginner ? 1 : b.price >= 700 ? 10 : b.price >= 580 ? 6 : b.price >= 420 ? 3 : 1;   // same breeds as before the Dec 24 price cut (B1131)
             string about = beginner ? "Quiet and older; a safe first horse. " + (b.about ?? "") : b.about ?? "";
             return new Offer { breed = b.name, kind = kind, coat = coat, coatName = coatName, price = price, level = level, beginner = beginner, about = about };
         }

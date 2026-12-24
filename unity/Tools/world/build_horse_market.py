@@ -25,7 +25,7 @@ _src = _src[:_src.rindex("\nmain()")]
 L = {"__file__": os.path.join(HERE, "build_landmarks.py"), "__name__": "build_landmarks"}
 exec(compile(_src, "build_landmarks.py", "exec"), L)
 L["LANDMARKS"].clear()                                  # build only the market
-L["_ns"]["UVS"].update({"t_yard": 3.5, "t_gravel": 3.0, "t_arena": 3.0, "t_turf": 4.0, "t_sawdust": 2.0,
+L["_ns"]["UVS"].update({"t_yard": 3.5, "t_gravel": 3.0, "t_arena": 3.0, "t_turf": 4.0, "t_sawdust": 2.0, "t_skylight": 1.0,
                         "t_barn_red": 2.4, "t_planks_w": 2.4})
 landmark, wall_x, wall_y, pendant, text, LAMPS = L["landmark"], L["wall_x"], L["wall_y"], L["pendant"], L["text"], L["LAMPS"]
 _P, RXq, RY = L["_P"], L["RXq"], L["RY"]
@@ -78,11 +78,33 @@ def tube_gate(m, hinge, yaw, w=3.6, open_deg=0.0):
         m.box("g_black", (hx + ux * 0.1, hy + uy * 0.1, z), (0.22, 0.08, 0.06), rot=(0, 0, a))
 
 
-def gable_roof(m, cx, cy, w, d, eave, rise, roof, gable, over=0.6, along="y"):
-    """Walls' gable ends filled in `gable`, two roof slabs in `roof` with an overhang, ridge cap on top."""
+def gable_roof(m, cx, cy, w, d, eave, rise, roof, gable, over=0.6, along="y", sky=None):
+    """Walls' gable ends filled in `gable`, two roof slabs in `roof` with an overhang, ridge cap on top. sky=(band, n)
+    (along "y" only): a band `band` m wide down from the ridge on each slope is clear roof panels in `n` bays, with
+    roofing strips and iron glazing bars between them."""
     _P(m, gable, (cx, cy, eave), w, d, rise, along=along)
     ang = math.atan2(rise, w / 2)
     sl = math.hypot(w / 2, rise) + over
+    if sky and along == "y":
+        band, n = sky
+        for s in (-1, 1):
+            lo = sl - band                                                 # solid roofing from the overhang edge up
+            def at(u):                                                     # point u m up the slope from the eave edge
+                return (cx + s * (w / 2 + over * math.cos(ang) - u * math.cos(ang)),
+                        eave - over * math.sin(ang) + u * math.sin(ang) + 0.09)
+            px, pz = at(lo / 2)
+            m.box(roof, (px, cy, pz), (lo, d + 2 * over, 0.14), rot=(0, s * ang, 0))
+            px, pz = at(lo + band / 2)
+            bay = (d + 2 * over) / n
+            for k in range(n):
+                yk = cy - (d + 2 * over) / 2 + (k + 0.5) * bay
+                m.box("t_skylight", (px, yk, pz), (band, bay * 0.7, 0.04), rot=(0, s * ang, 0))
+                for e in (-1, 1):                                          # roofing strips between the panels
+                    m.box(roof, (px, yk + e * bay * 0.425, pz), (band, bay * 0.15, 0.14), rot=(0, s * ang, 0))
+                for g in (-1, 0, 1):                                       # glazing bars down the panel
+                    m.box("t_iron", (px, yk + g * bay * 0.33, pz + 0.04), (band, 0.06, 0.06), rot=(0, s * ang, 0))
+        m.box("t_iron", (cx, cy, eave + rise + 0.12), (0.3, d + 2 * over, 0.12))
+        return
     for s in (-1, 1):
         off = (sl / 2 - over) * math.cos(ang)
         zc = eave + (sl / 2 - over) * math.sin(ang) + 0.09
@@ -151,8 +173,20 @@ def sale_hall(m):
     # brick walls with a stone plinth, wide doors at the front (the gate end), the drive side and the back (paddocks)
     wall_x(m, "t_brick", y0 + T / 2, x0, x1, 0.0, E, T, [(cx, 5.0, 4.6), (cx - 11.0, 1.6, 2.6), (cx + 11.0, 1.6, 2.6)])
     wall_x(m, "t_brick", y1 - T / 2, x0, x1, 0.0, E, T, [(cx, 4.0, 4.0)])
-    wall_y(m, "t_brick", x0 + T / 2, y0 + T, y1 - T, 0.0, E, T)
-    wall_y(m, "t_brick", x1 - T / 2, y0 + T, y1 - T, 0.0, E, T, [(y0 + 9.0, 3.4, 3.6), (cy + 10.0, 3.4, 3.6)])
+    # long walls in two bands: the lower one with the side doors, the upper one a row of clerestory windows, open to
+    # the sky as in a real sale barn, so daylight falls across the stands and the ring (URP lights each room piece with
+    # only a few lamps, so lamps alone left the hall dim)
+    WZ, WH = 4.7, 1.7
+    wins = [(y0 + 4.0 + k * (D - 8.0) / 6, 2.6, WH) for k in range(7)]
+    wall_y(m, "t_brick", x0 + T / 2, y0 + T, y1 - T, 0.0, WZ, T)
+    wall_y(m, "t_brick", x1 - T / 2, y0 + T, y1 - T, 0.0, WZ, T, [(y0 + 9.0, 3.4, 3.6), (cy + 10.0, 3.4, 3.6)])
+    for xw in (x0 + T / 2, x1 - T / 2):
+        wall_y(m, "t_brick", xw, y0 + T, y1 - T, WZ, E, T, wins)
+        for wy, ww, _ in wins:
+            m.box("t_stone", (xw, wy, WZ + 0.05), (T + 0.16, ww + 0.2, 0.1))                 # sill
+            m.box("t_wood", (xw, wy, WZ + WH - 0.04), (T + 0.04, ww, 0.08))                # head
+            for k in (-1, 0, 1):                                                           # frame and mullions
+                m.box("t_wood", (xw, wy + k * (ww / 2 - 0.04), WZ + WH / 2), (T + 0.04, 0.08, WH))
     for (ax, ay, sx, sy) in ((cx, y0 - 0.02, W + 0.1, 0.04), (cx, y1 + 0.02, W + 0.1, 0.04)):
         m.box("t_stone", (ax, ay, 0.45), (sx, 0.3, 0.9))                 # plinth
     for xx in (x0 - 0.02, x1 + 0.02):
@@ -174,7 +208,7 @@ def sale_hall(m):
             m.box("t_glass", (xx + sg * 0.02, py, 5.4), (0.06, 1.6, 2.4))
             m.box("t_trim", (xx + sg * 0.1, py, 6.7), (0.14, 1.9, 0.2))
             m.box("t_trim", (xx + sg * 0.12, py, 4.15), (0.2, 1.9, 0.12))
-    gable_roof(m, cx, cy, W + 0.1, D + 0.1, E, 6.0, "t_roof_slate", "t_brick", over=0.8, along="y")
+    gable_roof(m, cx, cy, W + 0.1, D + 0.1, E, 6.0, "t_roof_slate", "t_brick", over=0.8, along="y", sky=(4.0, 8))
     for k in range(3):                                                 # vent cupolas on the ridge
         vy = cy - 14.0 + k * 14.0
         m.box("t_white", (cx, vy, E + 6.6), (1.8, 1.8, 1.4))
@@ -284,10 +318,9 @@ def sale_hall(m):
         m.box("t_wood", (cx + sx * 2.4, y1 - 2.2, 0.75), (0.1, 3.6, 1.5))
     for k in range(6):
         pendant(m, cx + (-6.0 if k % 2 else 6.0), y0 + 8.0 + (k // 2) * 12.0, E, drop=1.8, shade="t_iron")
-    # every pendant is a lamp, so each piece of the hall (the model is cut into rooms for URP's per-object light limit)
-    # has its own lights over the stands and the ring
-    LAMPS["LM_HorseMarket"] = [(cx, rcy, 6.2), (cx, y0 + 5.0, 4.5)] + [
-        (cx + (-6.0 if k % 2 else 6.0), y0 + 8.0 + (k // 2) * 12.0, E - 2.0) for k in range(6)]
+    # four lamps in all: the model is cut into rooms for URP's per-object light limit (4 lights), and with more lamps the
+    # room pieces picked different ones, which drew a hard bright edge across the ceiling and the floor
+    LAMPS["LM_HorseMarket"] = [(cx, rcy, 6.2), (cx, y0 + 5.0, 4.5), (cx - 6.0, y0 + 14.0, E - 1.6), (cx + 6.0, y1 - 10.0, E - 1.6)]
 
 
 # ------------------------------------------------------------------ the stable barns

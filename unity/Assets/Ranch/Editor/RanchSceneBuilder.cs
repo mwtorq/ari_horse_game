@@ -272,7 +272,11 @@ namespace Ranch.EditorTools
             // looked flat. Devices with 3 GB or less keep two (RanchBootstrap).
             SetInt(so, "m_AdditionalLightsRenderingMode", 1);
             SetInt(so, "m_AdditionalLightsPerObjectLimit", 4);
-            SetBool(so, "m_AdditionalLightShadowsSupported", false);
+            // Lamp shadows only for the one soft-shadow lamp of each city hall (landmarks.json "shadowLamp", B1038), in
+            // a 1024 atlas (about 2 MB, agreed with the memory thread, B809); 3 GB devices switch them off at start
+            // (RanchBootstrap.FitTiny). Every other lamp keeps LightShadows.None.
+            SetBool(so, "m_AdditionalLightShadowsSupported", true);
+            SetInt(so, "m_AdditionalLightsShadowmapResolution", 1024);
             so.ApplyModifiedPropertiesWithoutUndo();
 
             GraphicsSettings.defaultRenderPipeline = urp;
@@ -595,7 +599,12 @@ namespace Ranch.EditorTools
                 if (layers[i].key == "path")
                 {
                     tl[i].diffuseRemapMin = Vector4.zero;
-                    tl[i].diffuseRemapMax = new Vector4(1.3f, 1.3f, 1.34f, 1f);
+                    // The lift to 1.3 made up for the ground getting no sky fill light (B789). With the fill back the
+                    // lane and the arena sand went a pale cream (path about (179,173,129) against (129,113,71) before,
+                    // checks 51548320665 and 51590931957; the seasons thread saw the same in the yard): the blue sky fill
+                    // lifts blue most. Scaled per channel back to the dry tan of before (0.56/0.46/0.36 came out a little
+                    // red and damp-looking in check 51598404627, so blue and green are up a touch).
+                    tl[i].diffuseRemapMax = new Vector4(0.58f, 0.49f, 0.41f, 1f);
                     tl[i].normalScale = 0.7f;
                 }
                 AssetDatabase.CreateAsset(tl[i], $"{Gen}/Layer_{layers[i].key}.terrainlayer");
@@ -641,6 +650,12 @@ namespace Ranch.EditorTools
             go.transform.position = new Vector3(-t.size / 2f, 0f, -t.size / 2f);
             terrain = go.GetComponent<Terrain>();
             var tm = new Material(Shader.Find("Universal Render Pipeline/Terrain/Lit")) { name = "RanchTerrain" };
+            // Sky fill light on the ground (B789). On phones URP works the sky's fill light out per vertex, and the
+            // terrain shader's normal-mapped path passes none on (its "SH" is zero) unless the terrain's per-pixel
+            // normal is on. A material made in code has that switch's value but not its keyword, so the ranch ground
+            // got no fill at all: slopes facing away from the sun went near black in every season.
+            tm.SetFloat("_EnableInstancedPerPixelNormal", 1f);
+            tm.EnableKeyword("_TERRAIN_INSTANCED_PERPIXEL_NORMAL");
             AssetDatabase.CreateAsset(tm, Gen + "/Materials/RanchTerrain.mat");
             terrain.materialTemplate = tm;
             terrain.drawInstanced = true;
@@ -1177,6 +1192,11 @@ namespace Ranch.EditorTools
 
         /// <summary>Three wild herds of five to seven. They are built parked out on the land; RanchHerd moves
         /// each one to a random open spot when the game starts.</summary>
+        // Wild Horse Flats (world data places list): middle and size of the open ground, and its herd.
+        static readonly Vector3 FlatsCenter = new Vector3(-3000f, 0f, 420f);
+        const float FlatsRadius = 380f;
+        const int FlatsHerdSize = 8;
+
         static RanchHerd[] BuildHerds(Layout layout, Transform parent)
         {
             var specs = (layout.horses ?? new HorseSpec[0])
@@ -1192,17 +1212,24 @@ namespace Ranch.EditorTools
             string[] kinds = { "mare", "mare", "mare", "colt", "filly", "mare", "stallion" };
             Vector3 center = B2U(2f, 10f, 0f);
             var used = new HashSet<string>();
-            for (int k = 0; k < sizes.Length; k++)
+            // With the world present, one more herd lives out on Wild Horse Flats, the open grass on the old sea
+            // bed about 3 km west of the ranch (map place at Unity x -3000, z 420, radius 380 m; sea thread, Dec 24).
+            bool flats = AppDomain.CurrentDomain.GetAssemblies().Any(asm => asm.GetType("World.EditorTools.WorldBuilder") != null);
+            int herdCount = sizes.Length + (flats ? 1 : 0);
+            for (int k = 0; k < herdCount; k++)
             {
-                var go = new GameObject("Herd" + (k + 1));
+                bool onFlats = k == sizes.Length;
+                var go = new GameObject(onFlats ? "HerdWildHorseFlats" : "Herd" + (k + 1));
                 go.transform.SetParent(root, false);
                 // Herds 4 and 5 sit between the first three, a little farther out.
                 float ang = (k < 3 ? 40f + 120f * k : 100f + 120f * (k - 3)) * Mathf.Deg2Rad, hr = k < 3 ? 150f : 200f;
                 float bx = 2f + Mathf.Sin(ang) * hr, by = 10f + Mathf.Cos(ang) * hr;
+                if (onFlats) { bx = -FlatsCenter.x; by = -FlatsCenter.z; }          // B2U(x, y) = (-x, z, -y)
                 go.transform.position = B2U(bx, by, 0f);
                 var herd = go.AddComponent<RanchHerd>();
                 var members = new List<RanchHorse>();
-                for (int i = 0; i < sizes[k]; i++)
+                int count = onFlats ? FlatsHerdSize : sizes[k];
+                for (int i = 0; i < count; i++)
                 {
                     // Mostly the lighter model; one of the other in each herd.
                     var src = i == 2 && specs.Length > 1 ? light[light.Length - 1] : light[0];
@@ -1224,7 +1251,7 @@ namespace Ranch.EditorTools
                         pos = new[] { bx + Mathf.Sin(a) * r, by + Mathf.Cos(a) * r }, rot = rng.Next(360),
                     };
                     var horse = BuildHorse(spec, root);
-                    horse.gameObject.name = $"Wild{k + 1}_{i + 1}";
+                    horse.gameObject.name = onFlats ? $"WildFlats_{i + 1}" : $"Wild{k + 1}_{i + 1}";
                     horse.wild = true;
                     horse.coatTint = coat.tint;
                     horse.coatTextures = coats.Select(c => Tex(c.tex)).ToArray();
@@ -1244,6 +1271,12 @@ namespace Ranch.EditorTools
                     members.Add(horse);
                 }
                 herd.members = members.ToArray();
+                if (onFlats)
+                {
+                    // It roams the whole of the Flats and is put down only once its land has streamed in (RanchHerd).
+                    herd.roamCenter = FlatsCenter;
+                    herd.roamRadius = FlatsRadius;
+                }
                 herd.ranchCenter = center;
                 herd.minRange = 110f;
                 herd.maxRange = 215f;
@@ -1355,6 +1388,47 @@ namespace Ranch.EditorTools
                     stop.duration = 0.3f;
                     stop.AddCondition(AnimatorConditionMode.If, 0f, flag);
                 }
+            }
+
+            // Hard halt (B1000): pulled up from a canter or faster, the horse plays the model's own RunStop clip once,
+            // hind legs planted under it, and RanchHorse stops the body in the first half of it.
+            var runStop = HorseClip(h.model, "RunStop");
+            if (runStop != null)
+            {
+                ctrl.AddParameter("Halting", AnimatorControllerParameterType.Bool);
+                // The clip alone is a reining slide: the forehand comes up about 25 degrees, which reads as a rear
+                // under a rider whose seat keeps level (check 51599855930). Blended 55% with the calm stand, the hind
+                // legs still come under and the front lifts, as in a hard stop on an ordinary saddle horse. The stand
+                // is time-scaled to the clip's length so the blend keeps the clip's own two seconds.
+                ctrl.AddParameter(new AnimatorControllerParameter { name = "HaltDepth", type = AnimatorControllerParameterType.Float, defaultFloat = 0.55f });
+                var halt = sm.AddState("RunStop");
+                var stand = kids[0].motion as AnimationClip;
+                if (stand != null)
+                {
+                    var softened = new BlendTree { name = "HardHalt", blendType = BlendTreeType.Simple1D, blendParameter = "HaltDepth", useAutomaticThresholds = false };
+                    AssetDatabase.AddObjectToAsset(softened, ctrl);
+                    softened.AddChild(stand, 0f);
+                    softened.AddChild(runStop, 1f);
+                    var both = softened.children;
+                    both[0].timeScale = Mathf.Max(0.1f, stand.length / Mathf.Max(0.1f, runStop.length));
+                    softened.children = both;
+                    halt.motion = softened;
+                }
+                else halt.motion = runStop;
+                var into = move.AddTransition(halt);
+                into.hasExitTime = false;
+                into.duration = 0.2f;
+                into.AddCondition(AnimatorConditionMode.If, 0f, "Halting");
+                into.AddCondition(AnimatorConditionMode.Greater, 1f, "Speed");
+                var done = halt.AddTransition(move);
+                done.hasExitTime = true;
+                done.exitTime = 0.9f;
+                done.duration = 0.3f;
+                // Asked to go on again (or anything else that ends the halt), it leaves the clip at once.
+                var off = halt.AddTransition(move);
+                off.hasExitTime = false;
+                off.duration = 0.3f;
+                off.AddCondition(AnimatorConditionMode.IfNot, 0f, "Halting");
             }
 
             // Rein back: diagonal pairs stepping backward, slow and short (RanchSceneBuilder.ReinBack.cs).

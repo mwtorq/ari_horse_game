@@ -32,6 +32,8 @@ namespace CityLife
         public int[] segA = new int[0], segB = new int[0];
         [Tooltip("Sidewalk corner points (world x, z) and the way into their block (unit x, z).")]
         public Vector2[] corners = new Vector2[0], cornerIn = new Vector2[0];
+        /// <summary>Bus stops (B1059): where each shelter meets the curb, and the way buses at it face.</summary>
+        public Vector2[] busStops = new Vector2[0], busStopDir = new Vector2[0];
         [Tooltip("Sidewalk pieces between corners: along a block side, or across a street.")]
         public int[] walkA = new int[0], walkB = new int[0];
         public bool[] walkCross = new bool[0];
@@ -65,6 +67,8 @@ namespace CityLife
         readonly List<RanchHorse> horses = new List<RanchHorse>();
         readonly List<Travelers.TravelerHorse> riders = new List<Travelers.TravelerHorse>();
         readonly List<Travelers.Traveler> riderPeople = new List<Travelers.Traveler>();
+        /// <summary>The city's mounted police officer, when one is out (one at a time, about one city rider in four).</summary>
+        Travelers.TravelerHorse officer;
         static System.Collections.IList visitors;
         static bool visitorsLooked;
 
@@ -210,6 +214,22 @@ namespace CityLife
         }
 
         public static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
+
+        /// <summary>How far along a lane (from <paramref name="start"/>, heading <paramref name="dir"/>) a bus should
+        /// stop for a shelter beside it, or -1 for none on this street.</summary>
+        public float BusStopAlong(Vector3 start, Vector3 dir, float len)
+        {
+            for (int i = 0; i < busStops.Length; i++)
+            {
+                if (Vector2.Dot(busStopDir[i], new Vector2(dir.x, dir.z)) < 0.9f) continue;
+                Vector3 v = new Vector3(busStops[i].x - start.x, 0f, busStops[i].y - start.z);
+                float along = Vector3.Dot(v, dir);
+                float side = Vector3.Dot(v, new Vector3(dir.z, 0f, -dir.x));
+                if (along < 8f || along > len - 2f || side < 2f || side > 9f) continue;
+                return along - 3f;                                          // the doors either side of the shelter
+            }
+            return -1f;
+        }
 
         public static bool Seen(Camera cam, Vector3 p, float far = 160f)
         {
@@ -374,6 +394,54 @@ namespace CityLife
             return false;
         }
 
+        // ------------------------------------------------------------------ bus stops (B1059)
+
+        /// <summary>A bus has pulled up at the curb: one or two people near its doors get on, and now and then one or
+        /// two step off and walk away along the sidewalk.</summary>
+        public void BusStopped(CityCar bus)
+        {
+            Vector3 front = bus.transform.TransformPoint(new Vector3(bus.halfWidth + 0.3f, 0f, 4.9f));
+            Vector3 rear = bus.transform.TransformPoint(new Vector3(bus.halfWidth + 0.3f, 0f, -0.4f));
+            Vector3 mid = Vector3.Lerp(front, rear, 0.5f);
+            int on = 0, wantOn = rng.Next(3);
+            foreach (var w in walkers)
+            {
+                if (on >= wantOn) break;
+                if (w == null || !w.gameObject.activeSelf || w.OnBusTrip) continue;
+                if (Flat(w.transform.position - mid).magnitude > 8f) continue;
+                w.Board(on % 2 == 0 ? front : rear);
+                on++;
+            }
+            // Off the bus: onto the nearest stretch of sidewalk beside it.
+            int off = rng.Next(100) < 60 ? 1 + rng.Next(2) : 0;
+            if (off == 0) return;
+            int best = -1; float bestD = 14f, bestT = 0.5f;
+            for (int e = 0; e < walkA.Length; e++)
+            {
+                if (walkCross[e]) continue;
+                Vector3 p0 = CornerPos(walkA[e]), p1 = CornerPos(walkB[e]);
+                Vector3 seg = Flat(p1 - p0);
+                float l2 = seg.sqrMagnitude;
+                if (l2 < 1f) continue;
+                float t = Mathf.Clamp01(Vector3.Dot(Flat(rear - p0), seg) / l2);
+                float d = Flat(p0 + seg * t - rear).magnitude;
+                if (d < bestD) { bestD = d; best = e; bestT = t; }
+            }
+            if (best < 0) return;
+            float pieceLen = Flat(CornerPos(walkB[best]) - CornerPos(walkA[best])).magnitude;
+            for (int k = 0, n = 0; k < walkers.Length && n < off && k < walkerCap; k++)
+            {
+                var w = walkers[k];
+                if (w == null || w.gameObject.activeSelf) continue;
+                w.gameObject.SetActive(true);
+                bool ahead = rng.Next(2) == 0;
+                float t = Mathf.Clamp01(bestT + (ahead ? 1f : -1f) * (1.5f + n) / Mathf.Max(1f, pieceLen));
+                if (ahead) w.Alight(n % 2 == 0 ? rear : front, walkA[best], walkB[best], t);
+                else w.Alight(n % 2 == 0 ? rear : front, walkB[best], walkA[best], 1f - t);
+                n++;
+            }
+        }
+
         // ------------------------------------------------------------------ riders (B1052)
 
         void TendRiders(Camera cam, Vector3 me, float hour)
@@ -410,18 +478,47 @@ namespace CityLife
                 var path = RidePath(a, b, 10 + rng.Next(8));
                 path[0] = p;
                 var t = Travelers.Traveler.Make(rng, free);
+                bool police = officer == null && rng.Next(4) == 0;
+                if (police) t.english = true;                               // a police saddle and bridle
                 free.gameObject.SetActive(true);
                 free.Begin(path, rng.Next(64), t.english);
                 free.pace = 1;
                 free.Seat(t.girl);
                 t.Dress();
                 riders.Add(free);
-                riderPeople.Add(t);
+                riderPeople.Add(police ? null : t);                         // officers are on duty: no chat or trade
                 if (t.horse == null) t.horse = free;
-                Visitors?.Add(t);
+                if (police) { officer = free; Police(free); }
+                else Visitors?.Add(t);
                 Debug.Log($"[CityLife] {t.name} rides through the city at {p.x:0},{p.z:0}, {d:0} m away");
                 return;
             }
+        }
+
+        /// <summary>Mounted police (B1059): a navy uniform, black helmet and tall black boots, in place of the
+        /// traveler's own clothes.</summary>
+        public static void Police(Travelers.TravelerHorse h)
+        {
+            var fig = h != null ? h.Rider : null;
+            var app = fig != null ? fig.GetComponent<People.RiderAppearance>() : null;
+            if (app == null) return;
+            bool warm = Rider.Seasons.Now == Rider.Seasons.Season.Summer;
+            string Have(string cat, params string[] want)
+            {
+                var c = app.Choices(cat);
+                foreach (var w in want) if (c.Contains(w)) return w;
+                return null;
+            }
+            app.shirt = Have("shirt", warm ? "navyTee" : "navySweater", "navySweater", "navyTee", "blueOxford") ?? app.shirt;
+            app.pants = Have("pants", "navyBreeches", "blackBreeches") ?? app.pants;
+            app.shoes = Have("shoes", "blackTallBoots") ?? app.shoes;
+            app.Apply();
+            var black = new Color(0.05f, 0.05f, 0.06f);
+            try { Rider.Headwear.Put(fig.gameObject, "helmet", black, black, 0.16f); }
+            catch (System.Exception e) { Debug.LogWarning("[CityLife] police helmet: " + e.Message); }
+            try { Rider.TallBoots.Fit(fig.gameObject); }
+            catch (System.Exception e) { Debug.LogWarning("[CityLife] police boots: " + e.Message); }
+            Debug.Log("[CityLife] a mounted police officer rides the city streets");
         }
 
         bool Blocked(Travelers.TravelerHorse h)
@@ -479,6 +576,7 @@ namespace CityLife
                 Visitors?.Remove(who);
                 Travelers.TravelerTalk.Left(who);
             }
+            if (h == officer) officer = null;
             if (h == null) return;
             h.hold = false;
             h.follow = null;

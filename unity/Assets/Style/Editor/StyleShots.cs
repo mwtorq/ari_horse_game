@@ -44,11 +44,9 @@ namespace Style.EditorTools
             {
                 ("lane", new Vector2(6f, 17f), new Vector2(120f, 22f), 1.9f),
                 ("hills", new Vector2(40f, -40f), new Vector2(440f, 200f), 14f),
-                ("town", new Vector2(426f, 17f), new Vector2(448f, 42f), 1.8f),
                 ("shop", new Vector2(441f, 30.4f), new Vector2(468.1f, 41.6f), 1.7f),
                 ("farm", new Vector2(430f, 430f), new Vector2(400f, 520f), 2.2f),
                 ("forest", new Vector2(150f, 1150f), new Vector2(-420f, 1450f), 1.7f),
-                ("beach", new Vector2(-494f, -474f), new Vector2(-519f, -392f), 1.8f),
                 ("show", new Vector2(584f, 34f), new Vector2(700f, 37f), 1.9f),
                 ("city", new Vector2(3300f, 3240f), new Vector2(3450f, 3350f), 2.2f),      // the city moved +600 m (world resize)
                 ("pines", new Vector2(1630f, 1300f), new Vector2(1687.7f, 1346.4f), 1.9f),
@@ -56,7 +54,7 @@ namespace Style.EditorTools
                 ("desert", new Vector2(-2750f, -2950f), new Vector2(-3150f, -3250f), 2.2f), // the desert from its village
                 ("tundra", new Vector2(2700f, -2700f), new Vector2(3000f, -3000f), 7f),     // the tundra (SE), above its trees
                 ("lake", new Vector2(35f, 2750f), new Vector2(-150f, 2750f), 1.8f),         // Mirror Lake from its east shore
-                ("beach", new Vector2(-440f, -432f), new Vector2(-560f, -432f), 2.0f),      // the beach, looking out to sea
+                ("beach", new Vector2(-1606.3f, 1931.0f), new Vector2(-1723.9f, 1953.8f), 2.0f),      // the beach, looking out to sea
                 ("mine", new Vector2(2690f, 2600f), new Vector2(2750f, 2650f), 2.0f),       // the Gem Mine
                 ("village", new Vector2(2395f, -2445f), new Vector2(2450f, -2500f), 2.0f),  // Winter Village in the tundra
                 ("town", new Vector2(370f, 30f), new Vector2(440f, 30f), 2.0f),             // the town from its west road
@@ -110,7 +108,11 @@ namespace Style.EditorTools
             {
                 StyleLook.Restore();
             }
-            try { Evening(cam, main, dir, render); }
+            try { DeviceGround(cam, main, dir, render); }
+            catch (Exception e) { Debug.LogWarning("[Style] device ground shots failed: " + e); }
+            try { Ldr(cam, main, dir, render); }
+            catch (Exception e) { Debug.LogWarning("[Style] no-HDR shots failed: " + e); }
+            try { Evening(cam, main, dir, render, views, grower); }
             catch (Exception e) { Debug.LogWarning("[Style] evening shots failed: " + e); }
             try { SeaShots(cam, dir, render); }
             catch (Exception e) { Debug.LogWarning("[Style] sea shots failed: " + e); }
@@ -124,9 +126,73 @@ namespace Style.EditorTools
             Debug.Log("[Style] before and after stills -> " + dir);
         }
 
+        /// <summary>The ground as phones draw it: RanchBootstrap.FitTerrain caps every terrain's base map distance at
+        /// 60 m on devices, so past 60 m the ground is drawn from the base map instead of the layers. Editor stills
+        /// otherwise use 220-250 m and hide what the base map looks like (style-device-yard/lane-before/after.png).</summary>
+        static void DeviceGround(Camera cam, Camera main, string dir, Action<Camera, string> render)
+        {
+            if (!global::Ranch.EditorTools.ShotFilter.Want("style-device-lane-after.png")) return;
+            var terrains = Terrain.activeTerrains;
+            var keep = new float[terrains.Length];
+            for (int i = 0; i < terrains.Length; i++) { keep[i] = terrains[i].basemapDistance; terrains[i].basemapDistance = Mathf.Min(keep[i], 60f); }
+            try
+            {
+                for (int pass = 0; pass < 2; pass++)
+                {
+                    string tag = pass == 0 ? "before" : "after";
+                    if (pass == 1) StyleLook.Apply();
+                    cam.transform.SetPositionAndRotation(main.transform.position, main.transform.rotation);
+                    render(cam, Path.Combine(dir, $"style-device-yard-{tag}.png"));
+                    var p = new Vector3(6f, GroundAt(6f, 17f) + 1.9f, 17f);
+                    var q = new Vector3(120f, GroundAt(120f, 22f) + 1.2f, 22f);
+                    cam.transform.SetPositionAndRotation(p, Quaternion.LookRotation(q - p));
+                    render(cam, Path.Combine(dir, $"style-device-lane-{tag}.png"));
+                    StyleLook.Restore();
+                }
+            }
+            finally
+            {
+                for (int i = 0; i < terrains.Length; i++) if (terrains[i] != null) terrains[i].basemapDistance = keep[i];
+            }
+        }
+
+        /// <summary>The ranch yard drawn the way 3 GB devices draw it, without HDR (style-ldr-yard-before/after.png),
+        /// since editor stills otherwise use HDR and never show colors cut off at white.</summary>
+        static void Ldr(Camera cam, Camera main, string dir, Action<Camera, string> render)
+        {
+            if (!global::Ranch.EditorTools.ShotFilter.Want("style-ldr-yard-after.png")) return;
+            var urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+            if (urp == null) return;
+            bool hdr = urp.supportsHDR, camHdr = cam.allowHDR;
+            try
+            {
+                urp.supportsHDR = false;
+                cam.allowHDR = false;
+                for (int pass = 0; pass < 2; pass++)
+                {
+                    string tag = pass == 0 ? "before" : "after";
+                    if (pass == 1) StyleLook.Apply();
+                    cam.transform.SetPositionAndRotation(main.transform.position, main.transform.rotation);
+                    render(cam, Path.Combine(dir, $"style-ldr-yard-{tag}.png"));
+                    var p = new Vector3(6f, GroundAt(6f, 17f) + 1.9f, 17f);
+                    var q = new Vector3(120f, GroundAt(120f, 22f) + 1.2f, 22f);
+                    cam.transform.SetPositionAndRotation(p, Quaternion.LookRotation(q - p));
+                    render(cam, Path.Combine(dir, $"style-ldr-lane-{tag}.png"));
+                    StyleLook.Restore();
+                }
+            }
+            finally
+            {
+                urp.supportsHDR = hdr;
+                cam.allowHDR = camHdr;
+            }
+        }
+
         /// <summary>Sunset and night stills of the yard and the lane (style-<view>-sunset/night-before/after.png): the
-        /// day clock is set to the hour and its lighting applied once, as in the game, then everything is put back.</summary>
-        static void Evening(Camera cam, Camera main, string dir, Action<Camera, string> render)
+        /// day clock is set to the hour and its lighting applied once, as in the game, then everything is put back.
+        /// Also the town, the beach and the canyon from their midday views (style-evening-<view>-sunset/night-before/after.png).</summary>
+        static void Evening(Camera cam, Camera main, string dir, Action<Camera, string> render,
+            (string name, Vector2 from, Vector2 to, float eye)[] views, World.WorldGrass grower)
         {
             var clock = UnityEngine.Object.FindFirstObjectByType<Ranch.RanchClock>();
             if (clock == null) { Debug.LogWarning("[Style] no day clock for the evening stills"); return; }
@@ -163,6 +229,48 @@ namespace Style.EditorTools
                         render(cam, Path.Combine(dir, $"style-lane-{name}-{tag}.png"));
                         StyleLook.Restore();
                     }
+                }
+                // world views at sunset and night: the last view of each name, as in the midday stills
+                foreach (string want in new[] { "town", "beach", "canyon" })
+                {
+                    int i = Array.FindLastIndex(views, x => x.name == want);
+                    if (i < 0) continue;
+                    var v = views[i];
+                    string stem = $"style-evening-{v.name}-";
+                    bool wanted = false;                        // no grass growing for skipped stills
+                    foreach (string end in new[] { "sunset-before", "sunset-after", "night-before", "night-after" })
+                        wanted |= global::Ranch.EditorTools.ShotFilter.Want(stem + end + ".png");
+                    if (!wanted) continue;
+                    var p = new Vector3(v.from.x, GroundAt(v.from.x, v.from.y) + v.eye, v.from.y);
+                    var q = new Vector3(v.to.x, GroundAt(v.to.x, v.to.y) + Mathf.Min(v.eye * 0.6f, 3f), v.to.y);
+                    cam.transform.SetPositionAndRotation(p, Quaternion.LookRotation(q - p));
+                    var grown = new System.Collections.Generic.List<Terrain>();
+                    if (grower != null)
+                        foreach (var t in Terrain.activeTerrains)
+                        {
+                            if (t == null || t.terrainData == null || t.GetComponentInParent<World.WorldGrass>() == null) continue;
+                            Vector3 o = t.transform.position, s = t.terrainData.size;
+                            if (new Rect(o.x - 200f, o.z - 200f, s.x + 400f, s.z + 400f).Contains(new Vector2(p.x, p.z)))
+                            {
+                                grower.Grow(t);
+                                grown.Add(t);
+                            }
+                        }
+                    try
+                    {
+                        foreach (var (name, hour) in new[] { ("sunset", 19.7f), ("night", 22.5f) })
+                        {
+                            clock.hour = hour;
+                            apply.Invoke(clock, null);
+                            for (int pass = 0; pass < 2; pass++)
+                            {
+                                if (pass == 1) StyleLook.Apply();
+                                render(cam, Path.Combine(dir, $"{stem}{name}-{(pass == 0 ? "before" : "after")}.png"));
+                                StyleLook.Restore();
+                            }
+                        }
+                    }
+                    finally { foreach (var t in grown) World.WorldGrass.Clear(t); }
                 }
             }
             finally

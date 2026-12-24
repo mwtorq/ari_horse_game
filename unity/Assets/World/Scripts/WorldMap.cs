@@ -33,7 +33,7 @@ namespace World
         public float nearSpan = 2400f;             // width of the zoomed view (m)
 
         public const int Cells = 64;               // fog grid; one cell is about 122 m
-        const string Key = "world_map_fog_", FoundKey = "world_map_found_sea_city", PlacesKey = "world_map_places";
+        const string Key = "world_map_fog_", FoundKey = "world_map_found_sea_city", UnlockKey = "world_map_unlock_all", PlacesKey = "world_map_places";
         // One rule for every place (user, Dec 23: "make it all 165ft and in view. regions found when you step inside
         // them"): a place is found within 50 m (165 ft) when nothing blocks the view to it; a region when you are inside it.
         public const float FindRadius = 50f;
@@ -114,6 +114,7 @@ namespace World
             }
             RemapFog(getInt(Key + "half", 3900));
             foundSeaCity = getInt(FoundKey, 0) != 0;
+            unlockAll = getInt(UnlockKey, 0) != 0;
             Reveal(Vector3.zero, startRadius);
             found2 = getInt(PlacesKey + "_b", 0);
             found3 = getInt(PlacesKey + "_c", 0);
@@ -194,7 +195,41 @@ namespace World
         }
 
         // found places: 30 per saved number (places 30 and up were added with the homesteads, B406)
-        bool Found(int i) => i >= 0 && i < MaxPlaces && (StillAll || ((i < 30 ? found : i < 60 ? found2 : i < 90 ? found3 : i < 120 ? found4 : i < 150 ? found5 : i < 180 ? found6 : found7) & (1 << (i % 30))) != 0);
+        // Found: shown on the map and open to travel; Have: really found by the player (kept apart so the secret
+        // unlock, B1102/B1104, never changes what was found)
+        bool Found(int i) => i >= 0 && i < MaxPlaces && (StillAll || Have(i) || (unlockAll && i < places.Length && places[i] != null && !places[i].hidden));
+        bool Have(int i) => i >= 0 && i < MaxPlaces && (((i < 30 ? found : i < 60 ? found2 : i < 90 ? found3 : i < 120 ? found4 : i < 150 ? found5 : i < 180 ? found6 : found7) & (1 << (i % 30))) != 0);
+        int secretTaps;
+        bool unlockAll;
+        float secretLast;
+
+        /// <summary>Seven quick taps on the map's title row show every place on the map as found and clear the fog,
+        /// so you can travel anywhere (B1102). Seven more go back to only what you really found (B1104). What you find
+        /// is kept the whole time, unlocked or not; the hidden sea city stays secret.</summary>
+        void SecretTap()
+        {
+            if (Time.unscaledTime - secretLast > 1.2f) secretTaps = 0;
+            secretLast = Time.unscaledTime;
+            if (++secretTaps < 7) return;
+            secretTaps = 0;
+            unlockAll = !unlockAll;
+            int had = 0, all = 0;
+            for (int i = 0; i < places.Length && i < MaxPlaces; i++)
+            {
+                if (places[i] == null || places[i].hidden) continue;
+                all++;
+                if (Have(i)) had++;
+            }
+            if (!Found(picked)) picked = -1;
+            cluster.Clear();
+            setInt(UnlockKey, unlockAll ? 1 : 0);
+            fogDirty = true;
+            toast = unlockAll
+                ? $"Every place on the map is unlocked. You have found {had} of {all} yourself. Tap the title 7 times again to show only those."
+                : $"The map shows only the places you have found: {had} of {all}.";
+            toastUntil = Time.unscaledTime + 5f;
+        }
+
         void Mark(int i)
         {
             if (i < 0 || i >= MaxPlaces) return;
@@ -220,7 +255,7 @@ namespace World
         {
             for (int i = 0; i < places.Length && i < MaxPlaces; i++)
             {
-                if (Found(i)) continue;
+                if (Have(i)) continue;
                 var pl = places[i];
                 bool here;
                 if (pl.hidden) here = foundSeaCity;
@@ -258,8 +293,23 @@ namespace World
                 yaw = portal.targetYaw;
                 return true;
             }
+            // a place whose map point is in its middle but whose way in is at the front (user, Dec 24: "teleport to city
+            // horse market should take you to the front of the market"): arrive outside its gate, facing in
+            foreach (var f in Fronts)
+            {
+                if (pl.name != f.name) continue;
+                yaw = f.yaw;
+                return FindArrival(f.x, f.z, out spot);
+            }
             return FindArrival(pl.x, pl.z, out spot);
         }
+
+        /// <summary>Arrival spots at the front of places that are walled grounds. The City Horse Market's gate faces west,
+        /// where the country road ends (3043, 2943); its fence runs at x = 3053.</summary>
+        static readonly (string name, float x, float z, float yaw)[] Fronts =
+        {
+            ("City Horse Market", 3047f, 2943f, 90f),
+        };
 
         /// <summary>Ground you can stand on: the terrain, or a flat paved surface lying on it (the city's block plates,
         /// streets and plazas, a small town's square), never a roof, a table or a rock. User, Dec 24: "most landmarks in
@@ -288,14 +338,14 @@ namespace World
             return 0f;
         }
 
-        /// <summary>A clear, dry, fairly level spot near (x, z), searched in rings out to 70 m. Public for the editor
+        /// <summary>A clear, dry, fairly level spot near (x, z), searched in rings out to 112 m. Public for the editor
         /// check that tries every place on the map (WorldBuilder.TravelCheck).</summary>
         public static bool FindArrival(float x, float z, out Vector3 spot)
         {
             bool any = false;
             float bestScore = float.MaxValue;
             spot = Vector3.zero;
-            for (int ring = 0; ring <= 10; ring++)
+            for (int ring = 0; ring <= 16; ring++)                          // out to 112 m: a river place sits on the water (B1100)
             {
                 int steps = ring == 0 ? 1 : 10;
                 for (int k = 0; k < steps; k++)
@@ -510,7 +560,7 @@ namespace World
             {
                 // texture row 0 is the bottom = south, the same as cell row 0
                 var cloud = new Color32(226, 222, 208, 255);
-                for (int i = 0; i < fogPixels.Length; i++) { cloud.a = (byte)(seen[i] ? 0 : 255); fogPixels[i] = cloud; }
+                for (int i = 0; i < fogPixels.Length; i++) { cloud.a = (byte)(seen[i] || unlockAll ? 0 : 255); fogPixels[i] = cloud; }
                 fog.SetPixels32(fogPixels);
                 fog.Apply();
                 fogDirty = false;
@@ -665,6 +715,11 @@ namespace World
             float titleW = wholeR.x - box.x - u * 0.4f;
             if (titleW >= title.CalcSize(new GUIContent("World Map")).x)
                 Ranch.RanchHud.Label(new Rect(box.x, area.y + u * 0.2f, titleW, bar - u * 0.4f), "World Map", title);
+            // the hidden unlock (B1102, user: "need a secret code ... to unlock all world map landmarks"): tap the
+            // title row, left of the buttons, 7 times quickly
+            var secretR = new Rect(box.x, area.y, Mathf.Max(0f, wholeR.x - box.x - u * 0.4f), bar);
+            // an invisible tap area, not a drawn button
+            if (ev.type == EventType.MouseDown && secretR.Contains(ev.mousePosition)) { SecretTap(); ev.Use(); }
             if (Ranch.RanchHud.Button(closeR, "Close", button)) Close();
             if (Ranch.RanchHud.Button(wholeR, whole ? "Nearby" : "Whole world", button))
             {
@@ -702,6 +757,15 @@ namespace World
                 }
                 if (chosen >= 0) { picked = chosen; cluster.Clear(); }
             }
+
+            // The map covers the whole screen, so a tap the map itself did not take (on the title, the dark edges, a
+            // name) must not reach the HUD under it. It used to: a tap on the title hit the Menu button below, the
+            // menu opened hidden behind the map and covered every button, the map's own too, and the game looked
+            // locked (user, Dec 24).
+            var left = Event.current;
+            if (left.type == EventType.MouseDown || left.type == EventType.MouseUp || left.type == EventType.MouseDrag
+                || left.type == EventType.ScrollWheel)
+                left.Use();
         }
     }
 }
