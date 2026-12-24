@@ -2750,6 +2750,26 @@ def lm_station_in(m):
             m.box("t_plaster", (sx * (x1 - 0.2), -8.0 + k * 4.0, 5.75), (0.35, 0.6, 11.5))
     for k in range(9):
         m.box("t_wood", (-20.0 + k * 5.0, 0, 11.3), (0.35, y1 - y0 - 0.2, 0.4))
+    # the back wall too (the Unity camera looks at it): a stone dado with the back doors cut out, pilasters, the
+    # station's name in brass on a dark band, a big clock, brass framing round the departures board, and two tall
+    # arched windows of daylight high up
+    front_band(m, "t_plaster", x1 - x0, y1 - 0.06, 0.0, 1.4, 0.08, [(-10.0, 3.0, 3.4), (10.0, 3.0, 3.4)])
+    for px in (-21.0, -13.0, 13.0, 21.0):
+        m.box("t_plaster", (px, y1 - 0.2, 5.75), (0.6, 0.35, 11.5))
+    m.box("g_black", (-6.0, y1 - 0.08, 9.6), (12.0, 0.1, 1.3))
+    text(m, "UNION STATION", -6.0, y1 - 0.15, 9.6, 0.8, "g_gold", depth=0.02)
+    clock(m, "LmStation", (-6.0, y1 - 0.1, 6.2), '-y', 1.1)
+    for dz in (-1.25, 1.25):
+        m.box("g_gold", (6.0, y1 - 0.12, 6.0 + dz), (10.3, 0.06, 0.1))
+    for dx in (-5.1, 5.1):
+        m.box("g_gold", (6.0 + dx, y1 - 0.12, 6.0), (0.1, 0.06, 2.6))
+    for wx in (-17.0, 17.0):
+        m.box("t_iron", (wx, y1 - 0.07, 7.4), (3.0, 0.04, 4.2))
+        m.box("lamp_glass", (wx, y1 - 0.09, 7.4), (2.7, 0.03, 3.9))
+        m.cyl("t_iron", (wx, y1 - 0.07, 9.5), 1.5, 0.04, sides=16, rot=RX(90))
+        m.cyl("lamp_glass", (wx, y1 - 0.09, 9.5), 1.35, 0.03, sides=16, rot=RX(90))
+        for q in range(3):
+            m.box("t_iron", (wx - 0.9 + q * 0.9, y1 - 0.11, 7.9), (0.05, 0.03, 4.9))
     # realism pass: luggage trolleys, a flower stall, an information kiosk, platform signs, plants and posters
     for k in range(3):
         tx = -18.0 + k * 1.2
