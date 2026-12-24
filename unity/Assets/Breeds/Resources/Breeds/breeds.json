@@ -849,25 +849,25 @@
       "price": 900,
       "size": 0.68,
       "legLength": 0.68,
-      "wide": 1.36,
-      "deep": 1.4,
+      "wide": 1.44,
+      "deep": 1.5,
       "neck": 1.32,
       "legs": 1.3,
       "edits": [
         {
-          "bone": "head",
-          "pitch": 0.0,
-          "scale": 1.22
+          "bone": "neck_base",
+          "pitch": -6,
+          "scale": 0.86
         },
         {
-          "bone": "neck_base",
-          "pitch": -4,
-          "scale": 1.0
+          "bone": "head",
+          "pitch": 0.0,
+          "scale": 1.36
         },
         {
           "bone": "BN_Hair_0",
           "pitch": 0.0,
-          "scale": 1.66
+          "scale": 1.8
         }
       ],
       "coats": [
