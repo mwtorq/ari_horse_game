@@ -1988,6 +1988,22 @@ def concert_foyer(m, x0, x1, y0, y1, z):
     for k in range(4):
         m.cyl("g_gold", (-10.5 + k * 1.0, y1 - 3.2, z), 0.03, 0.95, sides=6)
     m.beam("t_red", (-10.5, y1 - 3.2, z + 0.85), (-7.5, y1 - 3.2, z + 0.85), 0.04)
+    # second pass (the bar and cloakroom walls were bare rose plaster): wood panelling with a rail on the room side
+    # of each partition, framed concert posters, a long bar mirror, brass sconces and a picture rail
+    for sx in (-1, 1):
+        xw = sx * (12.0 + 0.13)
+        for ya, yb in ((y0 + 0.05, y0 + 1.75), (y0 + 4.25, y1 - 0.05)):
+            m.box("t_wood", (xw + sx * 0.02, (ya + yb) / 2, z + 0.6), (0.04, yb - ya, 1.2))
+            m.box("t_trim", (xw + sx * 0.05, (ya + yb) / 2, z + 1.22), (0.05, yb - ya, 0.05))
+            m.box("g_gold", (xw + sx * 0.03, (ya + yb) / 2, z + 3.6), (0.03, yb - ya, 0.04))
+        for k, py in enumerate((y0 + 5.2, y0 + 7.0)):
+            if py < y1 - 0.8:
+                painting(m, xw + sx * 0.01, py, z + 2.5, 1.0, 1.4, axis='y', sgn=sx, seed=400 + k + (sx > 0) * 2, frame="g_gold")
+        for py in (y0 + 1.0, y0 + 4.6, y1 - 0.6):
+            m.box("g_gold", (xw + sx * 0.06, py, z + 2.4), (0.08, 0.1, 0.3))
+            m.cyl("lamp_bulb", (xw + sx * 0.16, py, z + 2.5), 0.07, 0.16, sides=8)
+    m.box("t_glass", (x0 + 0.08, (y0 + y1) / 2 + 0.5, z + 3.4), (0.02, 4.0, 0.9))
+    m.box("g_gold", (x0 + 0.07, (y0 + y1) / 2 + 0.5, z + 3.4), (0.02, 4.2, 1.05))
 
 
 @landmark("LM_ConcertHall", "Concert Hall")
