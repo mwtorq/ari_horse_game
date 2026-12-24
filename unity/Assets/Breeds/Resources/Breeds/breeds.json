@@ -182,17 +182,17 @@
       "edits": [
         {
           "bone": "neck_base",
-          "pitch": -10,
+          "pitch": -14,
           "scale": 1.0
         },
         {
           "bone": "head",
-          "pitch": 10,
-          "scale": 1.0
+          "pitch": 12,
+          "scale": 0.85
         },
         {
           "bone": "tail",
-          "pitch": 40,
+          "pitch": 55,
           "scale": 1.0
         },
         {
@@ -1262,7 +1262,7 @@
       "model": "PaintHorse",
       "price": 2500,
       "size": 1.02,
-      "legLength": 1.1,
+      "legLength": 1.14,
       "wide": 1.0,
       "deep": 1.0,
       "neck": 1.0,
@@ -1270,13 +1270,13 @@
       "edits": [
         {
           "bone": "neck_base",
-          "pitch": -20,
-          "scale": 1.0
+          "pitch": -22,
+          "scale": 1.14
         },
         {
           "bone": "head",
-          "pitch": 10,
-          "scale": 1.0
+          "pitch": 12,
+          "scale": 0.95
         },
         {
           "bone": "BN_Hair_0",
@@ -1449,17 +1449,17 @@
       "legLength": 1.0,
       "wide": 1.06,
       "deep": 1.08,
-      "neck": 1.12,
+      "neck": 1.24,
       "legs": 1.04,
       "edits": [
         {
           "bone": "neck_base",
-          "pitch": -9,
+          "pitch": -16,
           "scale": 1.0
         },
         {
           "bone": "head",
-          "pitch": 8,
+          "pitch": 15,
           "scale": 1.0
         },
         {
@@ -2609,17 +2609,17 @@
       "legLength": 0.98,
       "wide": 1.1,
       "deep": 1.1,
-      "neck": 1.1,
+      "neck": 1.24,
       "legs": 1.05,
       "edits": [
         {
           "bone": "neck_base",
-          "pitch": -12,
+          "pitch": -17,
           "scale": 1.0
         },
         {
           "bone": "head",
-          "pitch": 9,
+          "pitch": 15,
           "scale": 1.0
         },
         {
