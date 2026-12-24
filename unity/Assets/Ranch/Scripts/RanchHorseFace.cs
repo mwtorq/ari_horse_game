@@ -37,6 +37,9 @@ namespace Ranch
         Transform belly, noseL, noseR;
         Vector3 bellyScale, noseScaleL, noseScaleR;
         float effort, breath;
+        /// <summary>For the breathing sound (B1003): x is the work (0 rested, 1 blowing hard), y the breath phase in
+        /// radians (belly fullest at π/2, emptiest at 3π/2).</summary>
+        [UnityEngine.Scripting.Preserve] public Vector2 BreathState => new Vector2(effort, breath);
         // Sweat (B784): the coat darkens and shines after hard work, as a washed horse's does but less.
         struct Slot { public Renderer r; public int index; public Color color; public float smooth; }
         readonly System.Collections.Generic.List<Slot> sweatSlots = new System.Collections.Generic.List<Slot>();

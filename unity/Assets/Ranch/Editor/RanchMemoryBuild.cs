@@ -30,14 +30,37 @@ namespace Ranch.EditorTools
             Debug.Log($"[Memory] static batching off: {unbatched} objects no longer copied into combined meshes");
             try { StreamPlaces(shotDir, render); }
             catch (Exception e) { Debug.LogWarning("[Memory] place streaming skipped: " + e); }
+            finally { EndBatch(); }
             try { StreamFar(); }
             catch (Exception e) { Debug.LogWarning("[Memory] far building streaming skipped: " + e); }
+            finally { EndBatch(); }
             try { StreamPeople(); }
             catch (Exception e) { Debug.LogWarning("[Memory] people streaming skipped: " + e); }
+            finally { EndBatch(); }
             var scene = EditorSceneManager.GetActiveScene();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             Report("scene as shipped");
+        }
+
+        // B1121: without batching, every CreateAsset and AddObjectToAsset below re-imported the whole place asset
+        // (9,967 asset refreshes, about 17 minutes of a CI export). Between BeginBatch and EndBatch the asset
+        // database holds the imports and runs them once. EndBatch also runs from Prepare's finally, so an
+        // exception can't leave the database held.
+        static bool batching;
+
+        static void BeginBatch()
+        {
+            if (batching) return;
+            AssetDatabase.StartAssetEditing();
+            batching = true;
+        }
+
+        static void EndBatch()
+        {
+            if (!batching) return;
+            batching = false;
+            AssetDatabase.StopAssetEditing();
         }
 
         // ------------------------------------------------------------------ B800
@@ -115,6 +138,7 @@ namespace Ranch.EditorTools
                 try { Aim(checkBox.center, checkBox.size, shotDir, "memory-place-built.png", render); }
                 finally { foreach (var h in hidden) h.SetActive(true); }
             }
+            BeginBatch();
             foreach (Transform child in places)
             {
                 if (child.GetComponent<RanchPlaceStream>() != null || !streamable.Contains(child)) continue;
@@ -183,6 +207,7 @@ namespace Ranch.EditorTools
                 parts += filters.Count;
                 wallCount += walls.Count;
             }
+            EndBatch();
             AssetDatabase.SaveAssets();
             Debug.Log($"[Memory] places streamed: {count} places, {parts} parts and {wallCount} mesh colliders, {counted.Count} meshes, {moved / 1048576f:0.0} MB of geometry " +
                       $"load only near the player; {kept} parts share a mesh with a collider elsewhere and stay");
@@ -213,6 +238,7 @@ namespace Ranch.EditorTools
             var copies = new Dictionary<Mesh, Mesh>();
             int count = 0;
             long moved = 0;
+            BeginBatch();
             var names = new System.Text.StringBuilder();
             foreach (var root in EditorSceneManager.GetActiveScene().GetRootGameObjects())
             {
@@ -294,6 +320,7 @@ namespace Ranch.EditorTools
                     names.Append($" {root.name}/{child.name} ({bytes / 1048576f:0.0} MB)");
                 }
             }
+            EndBatch();
             AssetDatabase.SaveAssets();
             Debug.Log($"[Memory] far buildings streamed: {count}, {moved / 1048576f:0.0} MB of geometry load only near the player:{names}");
         }
@@ -309,6 +336,7 @@ namespace Ranch.EditorTools
             var counted = new HashSet<Mesh>();
             int people = 0, made = 0;
             long moved = 0;
+            BeginBatch();
             foreach (var mb in UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 if (mb == null || mb.GetType().FullName != "People.PersonWander") continue;
@@ -348,6 +376,7 @@ namespace Ranch.EditorTools
                 foreach (var s in skins) s.sharedMesh = null;
                 people++;
             }
+            EndBatch();
             AssetDatabase.SaveAssets();
             Debug.Log($"[Memory] people streamed: {people} people, {made} body sets, {counted.Count} meshes, {moved / 1048576f:0.0} MB load only within 260 m");
         }
