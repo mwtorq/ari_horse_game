@@ -657,6 +657,9 @@ namespace World.EditorTools
                     ("world-shop-door", new Vector2(460.5f, 30.5f), new Vector2(465f, 42.5f), 1.7f),
                     ("world-shop-front", new Vector2(446f, 24f), new Vector2(465f, 42.5f), 1.7f),
                     ("world-shop-inside", new Vector2(465f, 38.6f), new Vector2(465f, 46.5f), 1.75f),
+                    ("world-canal-street", new Vector2(3117f, 3276f), new Vector2(3060f, 3276f), 4.0f),     // the city canal (B1061)
+                    ("world-canal-quay", new Vector2(2990f, 3292f), new Vector2(3060f, 3276f), 1.7f),
+                    ("world-canal-air", new Vector2(3080f, 3190f), new Vector2(3080f, 3276f), 45f),
                     ("world-mer-city", new Vector2(-2222f, 2496f), new Vector2(-2300f, 2500f), 2.2f),
                     ("world-mer-plaza", new Vector2(-2262f, 2478f), new Vector2(-2300f, 2500f), 5f),
                     ("world-mer-rocks", new Vector2(-2333f, 2468f), new Vector2(-2340f, 2461.5f), 1.6f),        // scanned boulders (B686)
@@ -770,6 +773,17 @@ namespace World.EditorTools
                     ("world-new-fairground", new Vector2(1292.0f, -365.0f), new Vector2(1250.0f, -430.0f), 4.0f),
                     ("world-new-orchard", new Vector2(2700.0f, -420.0f), new Vector2(2700.0f, -520.0f), 3.0f),
                     ("world-new-hills", new Vector2(3420.0f, -420.0f), new Vector2(3050.0f, -350.0f), 22.0f),
+                    // the east ridge between Timber Pond and Hilltop Lookout (B1020-B1022)
+                    ("world-ridge-air", new Vector2(3120.0f, -60.0f), new Vector2(3340.0f, 560.0f), 110.0f),
+                    ("world-ridge-chapel", new Vector2(3302.0f, 724.0f), new Vector2(3346.0f, 750.0f), 2.0f),
+                    ("world-ridge-churchyard", new Vector2(3330.0f, 790.0f), new Vector2(3346.0f, 760.0f), 2.4f),
+                    ("world-ridge-chapel-inside", new Vector2(3342.6f, 742.5f), new Vector2(3356.0f, 742.0f), 1.9f),
+                    ("world-ridge-winery", new Vector2(3386.0f, 312.0f), new Vector2(3424.0f, 332.0f), 2.2f),
+                    ("world-ridge-winery-inside", new Vector2(3418.0f, 330.6f), new Vector2(3432.0f, 330.0f), 1.8f),
+                    ("world-ridge-vineyard", new Vector2(3462.5f, 236.0f), new Vector2(3466.0f, 330.0f), 1.8f),
+                    ("world-ridge-vineyard-over", new Vector2(3424.0f, 210.0f), new Vector2(3480.0f, 310.0f), 14.0f),
+                    ("world-ridge-stones", new Vector2(3160.0f, 284.0f), new Vector2(3185.0f, 300.0f), 2.0f),
+                    ("world-ridge-lane", new Vector2(3380.0f, 80.0f), new Vector2(3370.0f, 200.0f), 2.0f),
                     ("world-new-canyon", new Vector2(250.0f, -2900.0f), new Vector2(650.0f, -3500.0f), 45.0f),
                     ("world-new-logcamp", new Vector2(3170.0f, 1480.0f), new Vector2(3250.0f, 1420.0f), 2.0f),
                     ("world-new-pass", new Vector2(3600.0f, -2000.0f), new Vector2(4130.0f, -1660.0f), 20.0f),

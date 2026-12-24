@@ -30,6 +30,10 @@ namespace People
         public float maxShoulderTurn = 12f;
         [Tooltip("Largest side tilt (roll) of the neck and of the head, degrees.")]
         public float maxNeckRoll = 4f, maxHeadRoll = 7f;
+        [Tooltip("Hold fingers in the relaxed pose. Off: the first try (PR 598) curled them backward into claws in Unity.")]
+        public bool relaxFingers = false;
+        [Tooltip("Turn splayed arms and raised collarbones in. Off: in Unity it bent the elbows forward instead.")]
+        public bool capArms = false;
         [Tooltip("Nothing is done beyond this distance from the main camera.")]
         public float activeDistance = 60f;
 
@@ -87,20 +91,20 @@ namespace People
         void Apply(float hands)
         {
             // Collarbones first: everything below hangs from them.
-            for (int s = 0; s < 2; s++)
+            for (int s = 0; capArms && s < 2; s++)
             {
                 var c = arms[s * 4];
                 if (c != null && Quaternion.Angle(c.localRotation, shoulderRest[s]) > maxShoulderTurn)
                     c.localRotation = Quaternion.RotateTowards(shoulderRest[s], c.localRotation, maxShoulderTurn);
             }
-            for (int s = 0; s < 2; s++)
+            for (int s = 0; capArms && s < 2; s++)
             {
                 var outward = s == 0 ? -transform.right : transform.right;
                 Transform up = arms[s * 4 + 1], fore = arms[s * 4 + 2], hand = arms[s * 4 + 3];
                 if (up != null && fore != null) Hang(up, fore.position, outward, maxArmSplay);
                 if (fore != null && hand != null) Hang(fore, hand.position, outward, maxForearmSplay);
             }
-            if (hands > 0f)
+            if (relaxFingers && hands > 0f)
                 for (int i = 0; i < fingers.Length; i++)
                 {
                     var f = fingers[i];
