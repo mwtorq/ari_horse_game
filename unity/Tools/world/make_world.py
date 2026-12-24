@@ -553,6 +553,16 @@ out_d = np.hypot(X - cx, Z - cz)
 ri = np.clip(np.round((cz + rsize / 2) / D).astype(int), 0, n_r - 1)
 rj = np.clip(np.round((cx + rsize / 2) / D).astype(int), 0, n_r - 1)
 edge_h = rsub[ri, rj]
+# Carry the ranch's edge slope a little way out (it ends at a constant otherwise, and the kink showed as a fold in
+# the ground from the air): the outward slope over the last ~5 m, eased off over about 30 m (at most 4 m of rise).
+_rs = ndimage.gaussian_filter(rsub, 0.7)
+_gz, _gx = np.gradient(_rs, D)
+_ux = np.where(out_d > 0, (X - cx) / np.maximum(out_d, 1e-6), 0.0)
+_uz = np.where(out_d > 0, (Z - cz) / np.maximum(out_d, 1e-6), 0.0)
+_ri_in = np.clip(ri - np.round(_uz).astype(int), 0, n_r - 1)
+_rj_in = np.clip(rj - np.round(_ux).astype(int), 0, n_r - 1)
+_g_out = np.clip(_gx[_ri_in, _rj_in] * _ux + _gz[_ri_in, _rj_in] * _uz, -0.15, 0.15)
+edge_h = edge_h + _g_out * 30.0 * (1 - np.exp(-out_d / 30.0))
 # Edge extension alone streaks outward; blur it with distance so the hills flow out of the ranch naturally.
 e_blur = ndimage.gaussian_filter(edge_h, 60 / D)
 edge_h = edge_h * (1 - smoothstep(0, 90, out_d)) + e_blur * smoothstep(0, 90, out_d)
@@ -1239,6 +1249,14 @@ for a_ in range(-7, 8):
 print("orchard trees", _on)
 trees = np.array(trees, np.float32)
 print("trees", len(trees), {p: int((trees[:, 2] == i).sum()) for i, p in enumerate(PROTOS)})
+
+# Central Park bandshell (LmBandshell, placed below at the park center + 52 m, facing south): bare trodden ground
+# under its footprint (18 x 28 m), so the lawn grass doesn't poke up through its low front steps.
+_bs = (P["city"][0] + 3.5 * CITY_CELL, P["city"][1] + 3.5 * CITY_CELL + 52.0)
+_bsm = (1 - smoothstep(9.0, 10.5, np.abs(X - _bs[0]))) * (1 - smoothstep(0.0, 1.5, np.maximum(_bs[1] - 12.0 - Z, Z - _bs[1] - 16.5)))
+for k_ in range(len(LAYERS)):
+    W[k_] *= 1 - 0.97 * _bsm
+W[L["path"]] += _bsm * 3.0
 
 # ------------------------------------------------------------------ write
 def deflate(path, arr):
