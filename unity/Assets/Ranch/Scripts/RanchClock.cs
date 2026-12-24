@@ -158,7 +158,7 @@ namespace Ranch
             // Day length goes by the season (user, Dec 22, 2026; B474). Summer: bright through the afternoon,
             // sunset until 9 PM, then dusk, and fully dark at 11 PM. Winter has the shortest days, but 6 PM is
             // never dark. The sun turns from due east at sunrise through the south to due west at sunset.
-            int season = ((Mathf.Max(1, day) - 1) / 7) % 4;          // spring, summer, fall, winter (Seasons.DaysPerSeason)
+            int season = ((Mathf.Max(1, day) - 1) / 28) % 4;         // spring, summer, fall, winter: one 28-day month each (Seasons.DaysPerSeason, B438)
             float rise = season == 1 ? 5.5f : season == 3 ? 7f : 6.25f;
             float set = season == 1 ? 21f : season == 3 ? 19f : 20f;
             float a = hour >= rise && hour <= set

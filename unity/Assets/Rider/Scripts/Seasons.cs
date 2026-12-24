@@ -6,8 +6,10 @@ using UnityEngine.SceneManagement;
 namespace Rider
 {
     /// <summary>
-    /// The year (backlog B78): four seasons of seven game days each, and every new game starts on the first
-    /// day of spring. The clock reads "Spring, day 3  7:40 AM". Each season changes the land the way a real
+    /// The year (backlog B78): four seasons of one game month each (user, Dec 23, 2026, B438: "1 month for each
+    /// season - 4 month year"), a month being 28 game days (four 7-day weeks), so a year is 112 days. Every new game
+    /// starts on the first day of spring. The clock reads "Spring, day 3  7:40 AM", and from the second year on
+    /// "Spring, day 3, year 2  7:40 AM". Each season changes the land the way a real
     /// ranch year does: fresh green in spring, a warmer, sun-dried green in summer, gold and rust leaves with
     /// tawny grass in fall, and snow over dry grass with dry brown leaves in winter. It retints loaded materials, and
     /// in fall and winter swaps the grass ground textures for seasonal copies (about 5 MB, 3 GB iPad B233).
@@ -16,7 +18,7 @@ namespace Rider
     public class Seasons : MonoBehaviour
     {
         public enum Season { Spring, Summer, Fall, Winter }
-        public const int DaysPerSeason = 7;
+        public const int DaysPerSeason = 28;          // one game month (B438); RanchClock's sun times use the same number
 
         public static Seasons Instance { get; private set; }
 
@@ -27,7 +29,10 @@ namespace Rider
         public static Season Now => RanchClock.Instance != null ? Of(RanchClock.Instance.day) : Season.Spring;
 
         /// <summary>"Spring, day 3": RanchClock shows this in place of "Day 3".</summary>
-        public static string DayName(int day) => $"{Name(Of(day))}, day {DayOfSeason(day)}";
+        public static string DayName(int day) => $"{Name(Of(day))}, day {DayOfSeason(day)}" + (Year(day) > 1 ? $", year {Year(day)}" : "");
+
+        /// <summary>The game year, from 1: four seasons of DaysPerSeason days each.</summary>
+        public static int Year(int day) => (Mathf.Max(1, day) - 1) / (DaysPerSeason * 4) + 1;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Boot()
@@ -84,16 +89,27 @@ namespace Rider
         void LateUpdate()
         {
             if (RanchClock.Instance == null) return;
-            Color tint = FogTint(Now);
-            float day = RanchClock.Instance.Daylight;
+            Sky(Now, RanchClock.Instance.Daylight);
+        }
+
+        /// <summary>Tints this frame's fog and ambient light for the season (after RanchClock has set them).
+        /// In winter the snow throws light back up (B436): brighter sky and ground ambient, so snowfields and
+        /// shaded slopes read white instead of gray. Public for the CI stills.</summary>
+        public static void Sky(Season s, float day)
+        {
+            Color tint = FogTint(s);
             RenderSettings.fogColor = Color.Lerp(RenderSettings.fogColor, RenderSettings.fogColor * tint, day);
             RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, RenderSettings.ambientEquatorColor * Color.Lerp(Color.white, tint, 0.6f), day);
+            if (s != Season.Winter) return;
+            RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, RenderSettings.ambientSkyColor * 1.3f, day);
+            RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, RenderSettings.ambientEquatorColor * 1.22f, day);
+            RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, Color.Lerp(RenderSettings.ambientGroundColor, new Color(0.78f, 0.8f, 0.85f), 0.5f), day);
         }
 
         static Color FogTint(Season s) =>
             s == Season.Summer ? new Color(1.03f, 1.0f, 0.93f) :
             s == Season.Fall ? new Color(1.04f, 0.97f, 0.88f) :
-            s == Season.Winter ? new Color(0.97f, 1.0f, 1.06f) : Color.white;
+            s == Season.Winter ? new Color(1.02f, 1.04f, 1.08f) : Color.white;   // pale, bright winter haze
 
         /// <summary>
         /// The season's tints on the shared tree, grass and ground materials. Runs in the player and, for the
@@ -224,7 +240,8 @@ namespace Rider
                     bool turned = (s == Season.Fall || s == Season.Winter) && autumnLeaves != null;
                     bool snowy = winterLeaves != null;
                     if (m.HasProperty(BaseMap)) m.SetTexture(BaseMap, snowy ? winterLeaves : turned ? autumnLeaves : k.map);
-                    Color c = s == Season.Summer ? new Color(0.96f, 0.98f, 0.86f) :
+                    Color c = s == Season.Spring ? new Color(1.06f, 1.16f, 0.8f) :     // fresh lime of new leaves
+                              s == Season.Summer ? new Color(0.94f, 0.96f, 0.82f) :
                               s == Season.Fall ? (turned ? Color.white : new Color(1.15f, 0.82f, 0.45f)) :
                               s == Season.Winter ? (snowy ? Color.white : turned ? new Color(0.62f, 0.5f, 0.42f) : new Color(0.7f, 0.58f, 0.42f)) :
                               Color.white;
@@ -243,9 +260,10 @@ namespace Rider
                 {
                     bool swap = tufts != null && m.name.ToLowerInvariant().Contains("tuft") && m.HasProperty(BaseMap);
                     if (m.name.ToLowerInvariant().Contains("tuft") && m.HasProperty(BaseMap)) m.SetTexture(BaseMap, swap ? tufts : mats[m].map);
-                    Color c = s == Season.Summer ? new Color(1.02f, 0.98f, 0.84f) :
+                    Color c = s == Season.Spring ? new Color(1.02f, 1.12f, 0.84f) :
+                              s == Season.Summer ? new Color(1.1f, 0.98f, 0.68f) :
                               s == Season.Fall ? (swap ? Color.white : new Color(1.08f, 0.9f, 0.66f)) :
-                              s == Season.Winter ? (swap ? new Color(0.84f, 0.86f, 0.9f) : new Color(0.9f, 0.74f, 0.54f)) : Color.white;
+                              s == Season.Winter ? (swap ? new Color(0.92f, 0.93f, 0.96f) : new Color(0.9f, 0.74f, 0.54f)) : Color.white;
                     if (m.HasProperty(BaseColor)) m.SetColor(BaseColor, mats[m].color * c);
                 }
                 foreach (var m in flowers)
@@ -261,7 +279,7 @@ namespace Rider
                 foreach (var l in ground)
                 {
                     Texture2D t = null;
-                    if (s == Season.Fall || s == Season.Winter)
+                    if (s != Season.Spring)              // summer: sun-dried copy; fall: tawny with fallen leaves
                         t = Resources.Load<Texture2D>("Seasons/" + GroundKey(l.name) + "_" + s.ToString().ToLowerInvariant());
                     l.diffuseTexture = t != null ? t : layers[l];
                 }
