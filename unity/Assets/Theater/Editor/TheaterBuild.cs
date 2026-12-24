@@ -44,6 +44,7 @@ namespace Theater.EditorTools
             { "th_seat", new Spec(Tex + "theater_velvet_diff.jpg", Tex + "theater_velvet_nor.jpg", C(0.55f, 0.15f, 0.14f), 0.15f) },
             { "th_velvet_dark", new Spec(Tex + "theater_velvet_diff.jpg", Tex + "theater_velvet_nor.jpg", C(0.07f, 0.06f, 0.07f), 0.1f) },
             { "th_drop", new Spec(Tex + "theater_velvet_diff.jpg", Tex + "theater_velvet_nor.jpg", C(0.10f, 0.16f, 0.36f), 0.1f) },
+            { "th_backdrop", new Spec(Tex + "theater_backdrop_diff.jpg", null, C(1f, 1f, 1f), 0.05f) },
             { "th_wood", new Spec(Tex + "theater_planks_diff.jpg", Tex + "theater_planks_nor.jpg", C(0.95f, 0.9f, 0.85f), 0.25f) },
             { "th_board", new Spec(Tex + "theater_planks_diff.jpg", Tex + "theater_planks_nor.jpg", C(0.55f, 0.48f, 0.42f), 0.12f) },
             { "th_sand", new Spec(Tex + "theater_sand_diff.jpg", Tex + "theater_sand_nor.jpg", C(0.92f, 0.86f, 0.78f), 0.04f) },
