@@ -117,6 +117,24 @@ namespace Economy
                 l.cullingMask = 1 << Layer;
                 l.shadows = LightShadows.None;
                 yield return null;
+                // Frame the horse by its size, so a big breed (the Dutch Warmblood, user Dec 24: "too big - doesn't
+                // fit in picture") or a small pony fills the square the same way; same three-quarter view as before.
+                bool any = false;
+                var bb = new Bounds();
+                foreach (var r in horse.GetComponentsInChildren<Renderer>())
+                {
+                    if (!r.enabled || !r.gameObject.activeInHierarchy) continue;      // hidden tack
+                    if (!any) { bb = r.bounds; any = true; } else bb.Encapsulate(r.bounds);
+                }
+                if (any)
+                {
+                    float rad = Mathf.Max(0.3f, bb.extents.magnitude);
+                    Vector3 view = new Vector3(3.9f, 0.53f, 3.2f).normalized;
+                    float dist = rad / Mathf.Sin(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * 0.92f;
+                    camGo.transform.position = bb.center + view * dist;
+                    camGo.transform.LookAt(bb.center);
+                    cam.farClipPlane = dist + rad * 2f + 5f;
+                }
                 yield return null;
                 yield return new WaitForEndOfFrame();
                 cam.targetTexture = null;

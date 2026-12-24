@@ -23,7 +23,8 @@ CAVES_ONLY = "--caves-only" in argv          # only the explorable caves (B524)
 MER_ONLY = "--mer-only" in argv              # only the mer-city models and their room boxes (B528)
 COUNTRY_ONLY = "--country-only" in argv  # only the country models of the bigger world (B688)
 LANDMARKS_ONLY = "--landmarks-only" in argv  # only the city landmarks and the sign sheet (B674)
-RIDGE_ONLY = "--ridge-only" in argv          # only the chapel, winery, vines and stones on the east ridge (ridge_art.py, B1020)
+RIDGE_ONLY = "--ridge-only" in argv
+SEABED_ONLY = "--seabed-only" in argv        # only the old sea bed's models (B1113-B1119)          # only the chapel, winery, vines and stones on the east ridge (ridge_art.py, B1020)
 argv = [a for a in argv if not a.startswith("--")]
 PH, DATA, ART = argv[0], argv[1], argv[2]
 GOODS_SRC = argv[3] if len(argv) > 3 else None
@@ -36,7 +37,7 @@ FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Ass
 SIGN_FONT = FONT                   # signs use the game font too (B700)
 
 # meters per texture repeat for planar UVs
-UVS = {"cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
+UVS = {"t_menhir": 2.2, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
        "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_wood_old": 2.0, "t_white": 2.0, "t_snow": 3.0,
        "t_corr": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
        "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
@@ -553,7 +554,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
                 m.box(wall, (sx * (hw + WX1) / 2, yf, 1.95), (hw - WX1, WT, 1.6))
                 m.box(wall, (sx * (DOOR_W / 2 + (WX0 - DOOR_W / 2) / 2), yf, 1.95), (WX0 - DOOR_W / 2, WT, 1.6))
             solid(wall, (0, yf, DOOR_H + FLOOR + (CEIL - DOOR_H - FLOOR) / 2), (DOOR_W, WT, CEIL - DOOR_H - FLOOR))
-        for x in (-hw * 0.62, 0, hw * 0.62):                                                        # ceiling beams
+        for x in (() if city else (-hw * 0.62, 0, hw * 0.62)):                                     # ceiling beams (city: flat ceiling, B1092)
             m.box("t_timber", (x, 0, CEIL - 0.09), (0.2, d - 2 * WT, 0.18))
         if store and not room:
             # B511: a real shop room inside, not the outside siding: wood wainscot to 1 m with a chair rail,
@@ -746,7 +747,9 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
         m.box("t_trim", (0, -hd - 1.45, 2.80), (pw + 0.2, 0.1, 0.18))                                   # fascia
         for x in (-pw / 2 + 0.1, -1.7, 1.7, pw / 2 - 0.1):
             solid("t_trim", (x, -hd - 1.45, 0.09 + 1.31), (0.14, 0.14, 2.62))
-    if room:
+    if room and city and city.get("lobby"):
+        city["lobby"](m, w, d, solid, cols)       # B1091: the city hotel's lobby (build_city_shops.py)
+    elif room:
         # a lived-in room instead of a shop floor (B212): table and chairs, bed, wardrobe, brick hearth, rug, shelf
         quilt = ("t_blue", "t_red", "t_green", "g_clay")[seed % 4]
         m.box(("g_clay", "t_green", "t_blue", "t_red")[seed % 4], (0.2, -1.6, FLOOR + 0.012), (2.6, 1.7, 0.02))      # rug
@@ -905,7 +908,8 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
     if store and theme != "hotel" and layout is not None and layout % 2 == 0:
         # B511: a ceiling fan under the middle beam in every other shop: iron rod and hub, four wooden blades
         fx, fy, fz = 0.0, -1.3, 2.58
-        m.box("t_iron", (fx, fy, (fz + 2.82) / 2), (0.03, 0.03, 2.82 - fz))
+        ftop = CEIL if city else 2.82                                                               # rod up to the beam, or the flat city ceiling
+        m.box("t_iron", (fx, fy, (fz + ftop) / 2), (0.03, 0.03, ftop - fz))
         m.cyl("t_iron", (fx, fy, fz - 0.07), 0.09, 0.12, sides=12)
         m.cyl("lamp_bulb", (fx, fy, fz - 0.13), 0.07, 0.06, sides=10, r1=0.05)
         for kb in range(4):
@@ -2893,7 +2897,7 @@ COUNTRY_MODELS = [("Lighthouse", c_lighthouse), ("RuinWall", c_ruinwall), ("Ruin
 def export_country():
     for name, fn in COUNTRY_MODELS:
         clear()
-        export([fn()], name, smooth=name in ("RockArch", "Hoodoo", "Cairn", "Waterfall", "Igloo", "Palm"))
+        export([fn()], name, smooth=name in ("RockArch", "Hoodoo", "Cairn", "Waterfall", "Igloo", "Palm", "BluffLedge"))
 
 
 # ------------------------------------------------------------------ the city canal (B1061)
@@ -3162,18 +3166,47 @@ def c_missionfacade():
         m.box("t_plaster_ochre", (s_ * 2.4, -0.75, 5.75), (0.85, 0.4, 0.3))
     m.box("c_dark", (0, -0.62, 5.6), (0.8, 0.06, 1.1))                            # the statue niche
     m.cyl("c_dark", (0, -0.62, 4.75), 0.35, 0.06, sides=14, rot=Matrix.Rotation(math.radians(90), 4, 'X'))   # round window
-    pts = [(-W / 2, H), (-W / 2 + 1.2, H + 0.5), (-2.6, H + 1.2), (2.6, H + 1.2), (W / 2 - 1.2, H + 0.5), (W / 2, H)]
-    for (xa, za), (xb, zb) in zip(pts, pts[1:]):                                  # the curved parapet
-        m.box("t_plaster_ochre", ((xa + xb) / 2, 0, (za + zb) / 2 - 0.35), (abs(xb - xa) + 0.25, T, (za + zb) / 2 - H + 0.7))
-    bz = H + 1.2                                                                  # the bell gable
-    for x in (-2.3, -0.1, 2.1):
-        m.box("t_plaster_ochre", (x + 0.1, 0, bz + 1.1), (0.6, 0.7, 2.2))
-    m.box("t_plaster_ochre", (0, 0, bz + 2.45), (5.0, 0.7, 0.5))
-    m.box("t_plaster_ochre", (0, 0, bz + 2.95), (2.4, 0.7, 0.5))
-    m.box("t_plaster_ochre", (0, 0, bz + 3.55), (0.18, 0.18, 0.7))                      # a plain cross
-    m.box("t_plaster_ochre", (0, 0, bz + 3.65), (0.55, 0.18, 0.16))
-    m.cyl("t_iron", (1.0, 0, bz + 0.85), 0.35, 0.7, sides=14, r1=0.18)            # the bell, in the right arch
-    m.box("t_timber", (1.0, 0, bz + 1.7), (1.6, 0.14, 0.14))
+    def slab(mat, x0, x1, zb, zt, th, n):                                         # one smooth solid along x between
+        bm = m.bm                                                                 # a bottom and a top line
+        ring = []
+        for k in range(n + 1):
+            x = x0 + (x1 - x0) * k / n
+            ring.append([bm.verts.new(v) for v in ((x, -th / 2, zb(x)), (x, -th / 2, zt(x)), (x, th / 2, zt(x)), (x, th / 2, zb(x)))])
+        fs = []
+        for a_, b_ in zip(ring, ring[1:]):
+            for j in range(4):
+                fs.append(bm.faces.new((a_[j], b_[j], b_[(j + 1) % 4], a_[(j + 1) % 4])))
+        fs.append(bm.faces.new(list(reversed(ring[0]))))
+        fs.append(bm.faces.new(ring[-1]))
+        m._tag(fs, mat)
+    def crest(x):                                                                 # the curved parapet: a rising swell
+        u = min(1.0, abs(x) / (W / 2))                                            # with a scroll at each shoulder
+        return H + 1.25 * (1 - u * u) ** 0.65 + 0.28 * math.exp(-((abs(x) - 3.7) / 0.45) ** 2)
+    slab("t_plaster_ochre", -W / 2, W / 2, lambda x: H, crest, T, 56)
+    slab("t_plaster_ochre", -W / 2 - 0.05, W / 2 + 0.05, lambda x: crest(x) - 0.02, lambda x: crest(x) + 0.12, T + 0.14, 56)   # coping
+    bz = H + 1.15                                                                 # the bell gable: two round-arched
+    gw, oc, ow = 2.5, 1.15, 0.6                                                   # openings, a curved top and a cross
+    gtop = lambda x: bz + 2.75 + 0.45 * (1 - (x / gw) ** 2)
+    nst = 40
+    for k in range(nst):
+        x0, x1 = -gw + 2 * gw * k / nst, -gw + 2 * gw * (k + 1) / nst
+        xm = (x0 + x1) / 2
+        c_ = oc if xm > 0 else -oc
+        if abs(xm - c_) < ow:
+            slab("t_plaster_ochre", x0, x1, lambda x: bz - 0.2, lambda x: bz + 0.35, 0.7, 1)
+            ar = lambda x, c_=c_: bz + 1.6 + math.sqrt(max(0.0, ow * ow - (x - c_) ** 2))
+            slab("t_plaster_ochre", x0, x1, ar, gtop, 0.7, 2)
+        else:
+            slab("t_plaster_ochre", x0, x1, lambda x: bz - 0.2, gtop, 0.7, 1)
+    slab("t_plaster", -gw - 0.05, gw + 0.05, lambda x: gtop(x) - 0.02, lambda x: gtop(x) + 0.1, 0.84, 30)   # its coping
+    m.box("t_stone", (0, 0, bz + 0.38), (2 * gw + 0.2, 0.84, 0.08))               # the sill under the bells
+    m.box("t_iron", (0, 0, bz + 3.55), (0.12, 0.12, 0.9))                         # a wrought-iron cross
+    m.box("t_iron", (0, 0, bz + 3.75), (0.5, 0.12, 0.1))
+    for c_ in (-oc, oc):                                                          # a bronze bell in each arch,
+        m.cyl("t_iron", (c_, 0, bz + 1.05), 0.34, 0.62, sides=18, r1=0.2)          # hung from a timber beam
+        m.cyl("t_iron", (c_, 0, bz + 1.0), 0.38, 0.06, sides=18)                  # with a lip at its mouth
+        m.cyl("t_iron", (c_, 0, bz + 1.67), 0.2, 0.08, sides=14)
+        m.box("t_timber", (c_, 0, bz + 1.85), (1.3, 0.16, 0.16))
     for k in range(11):                                                           # lime wash still left on the adobe:
         x, z = rng.uniform(-W / 2 + 0.8, W / 2 - 0.8), rng.uniform(0.3, H - 0.8)       # ragged patches of small pieces
         if abs(x) < dw / 2 + 0.6 and z < dh + 1.8:
@@ -3185,6 +3218,62 @@ def c_missionfacade():
     for k in range(8):                                                            # fallen chunks at its foot
         m.box("t_plaster", (rng.uniform(-W / 2, W / 2), rng.uniform(-2.2, -0.9), 0.15),
               (rng.uniform(0.3, 0.7), rng.uniform(0.3, 0.6), rng.uniform(0.2, 0.4)), rot=(0, 0, rng.uniform(0, 3)))
+    return m.finish()
+
+
+def c_bluffledge():
+    """A piece of the Red Bluffs' face (B1016): one solid of red sandstone, 26 m long and up to 10 m high, so neighbors overlap into unbroken bands, in
+    flat-bedded layers about 1.6 m thick, each set back a little from the one below with a shadowed bedding line
+    under it, split by a few vertical joints, its ends and top weathered round. Set into the escarpment's slope
+    along its line; both long faces are worked, so it reads the same from either side."""
+    import random as _r
+    from mathutils import noise
+    rng = _r.Random(1016)
+    m = Mesh("BluffLedge")
+    L, nx, nz, LAY = 13.0, 97, 44, 1.6
+    joints = [rng.uniform(-12.0, 12.0) for _ in range(9)]
+    def ztop(x):
+        return 9.0 + 0.9 * noise.noise(Vector((x * 0.21, 3.1, 0.7))) - 1.2 * (x / L) ** 2
+    bed = [0.0]                                                                   # uneven layer tops
+    while bed[-1] < 12:
+        bed.append(bed[-1] + rng.uniform(0.7, 2.3))
+    back = [rng.uniform(0.0, 0.5) for _ in bed]                                   # how far each layer sits back
+    cut = [rng.uniform(0.08, 0.42) for _ in bed]                                  # how deep its bedding line is
+    def depth(x, z, side):
+        zz = z + 0.3 * noise.noise(Vector((x * 0.13, side * 1.3, 4.4)))             # bedding lines wander a little
+        i = max(0, min(len(bed) - 2, sum(1 for b_ in bed if b_ <= zz) - 1))
+        f = (zz - bed[i]) / (bed[i + 1] - bed[i])
+        d = 3.3 - sum(back[:i + 1])                                               # each layer set back a little
+        d -= cut[i] * math.exp(-(f * (bed[i + 1] - bed[i]) / 0.16) ** 2) + 0.12 * math.exp(-((1 - f) * (bed[i + 1] - bed[i]) / 0.1) ** 2)
+        for jx in joints:                                                         # vertical joints
+            d -= 0.3 * math.exp(-((x - jx) / 0.18) ** 2) * max(0.0, math.sin(z * 0.45 + jx * 2.1))
+        d += 0.16 * noise.noise(Vector((x * 0.9, z * 0.6, side * 5.0))) + 0.05 * noise.noise(Vector((x * 3.1, z * 3.3, side * 2.0)))
+        u = min(1.0, abs(x) / L)
+        v = min(1.0, z / ztop(x))
+        return max(0.04, d * (1 - u ** 3) ** 0.5 * (1 - v ** 8) ** 0.5)
+    bm = m.bm
+    xs = [-L + 2 * L * k / (nx - 1) for k in range(nx)]
+    rings = []
+    for j in range(nz):
+        ring = []
+        for x in xs:
+            z = ztop(x) * j / (nz - 1)
+            ring.append(bm.verts.new((x, -depth(x, z, -1), z)))
+        for x in reversed(xs):
+            z = ztop(x) * j / (nz - 1)
+            ring.append(bm.verts.new((x, depth(x, z, 1) * 0.85, z)))
+        rings.append(ring)
+    fs = []
+    n = len(rings[0])
+    for a_, b_ in zip(rings, rings[1:]):
+        for i in range(n):
+            fs.append(bm.faces.new((a_[i], a_[(i + 1) % n], b_[(i + 1) % n], b_[i])))
+    fs.append(bm.faces.new(list(reversed(rings[-1]))))
+    m._tag(fs, "t_redrock")
+    for k in range(14):                                                           # fallen blocks at the foot
+        sx = rng.choice((-1, 1))
+        e = rng.uniform(0.4, 1.1)
+        _blob(m, "t_redrock", (rng.uniform(-12.0, 12.0), sx * rng.uniform(3.9, 5.6), e * 0.35), (e * rng.uniform(1.0, 1.5), e, e * 0.6), 90 + k, sub=2, rough=0.3, freq=1.9)
     return m.finish()
 
 
@@ -3225,8 +3314,80 @@ def c_adobewall():
 
 
 COUNTRY_MODELS += [("NetShed", c_netshed), ("FishRack", c_fishrack), ("LobsterPots", c_lobsterpots), ("Boardwalk", c_boardwalk),
-                   ("BirdBlind", c_birdblind), ("MissionFacade", c_missionfacade), ("AdobeWall", c_adobewall)]   # the west (B1010-B1019)
+                   ("BirdBlind", c_birdblind), ("MissionFacade", c_missionfacade), ("AdobeWall", c_adobewall), ("BluffLedge", c_bluffledge)]   # the west (B1010-B1019)
 
+
+
+# ------------------------------------------------------------------ the old sea bed (B1113-B1119)
+# User, Dec 24: the sea shrank to about 2 sq mi and its old bed holds new places ("new landmarks are good").
+def c_sunflower():
+    """A clump of six sunflowers, 1.7-2.4 m tall over about 2 m of ground, their big heads turned toward -y
+    (place them facing the sun). Six plants, not four, so a field of clumps reads as a full stand (B1115)."""
+    import random
+    rnd = random.Random(1113)
+    m = Mesh("Sunflower")
+    for k in range(6):
+        a0 = 2 * math.pi * k / 6 + rnd.uniform(-0.4, 0.4)
+        rr = 0.0 if k == 0 else rnd.uniform(0.45, 0.95)
+        x0, y0 = rr * math.cos(a0), rr * math.sin(a0)
+        hh = rnd.uniform(1.7, 2.4)
+        lean = rnd.uniform(-0.12, 0.12)
+        top = (x0 + lean, y0 - 0.1, hh)
+        m.beam("g_leaf", (x0, y0, 0.0), top, 0.04)                                            # stem
+        for t, side in ((0.3, 1), (0.52, -1), (0.74, 1)):                                     # leaves, broad and drooping
+            cx, cy, cz = x0 + lean * t, y0 - 0.1 * t, hh * t
+            a = rnd.uniform(0, 6.283)
+            m.box("g_leaf", (cx + 0.2 * side * math.cos(a), cy + 0.2 * side * math.sin(a), cz - 0.05),
+                  (0.40, 0.24, 0.015), rot=(0.4 * side, 0.0, a))
+        hx, hy, hz = top
+        rx = Matrix.Rotation(math.radians(72 + rnd.uniform(-10, 10)), 4, 'X')                 # the head nods toward -y
+        rot = Matrix.Translation((hx, hy, hz)) @ rx
+        r = rnd.uniform(0.17, 0.24)
+        m.cyl("t_seedhead", (0, 0, 0), r, 0.07, sides=8, rot=rot)
+        m.cyl("g_leaf", (0, 0, 0), r * 1.03, 0.03, sides=8, rot=rot @ Matrix.Translation((0, 0, -0.04)))    # green back
+        for q in range(10):                                                                    # petals
+            a = 2 * math.pi * q / 10
+            pr = Matrix.Rotation(a, 4, 'Z')
+            M = rot @ pr @ Matrix.Translation((r + 0.09, 0, 0.03)) @ Matrix.Diagonal((0.2, 0.1, 0.012, 1))
+            res = bmesh.ops.create_cube(m.bm, size=1.0)
+            bmesh.ops.transform(m.bm, matrix=M, verts=res["verts"])
+            m._tag({f for v in res["verts"] for f in v.link_faces}, "t_petal")
+    return m.finish()
+
+
+def c_stonebridgeruin():
+    """The Old Stone Bridge: a fieldstone arch bridge, 16 m long along x, broken out in the middle long ago.
+    Its two halves stand on their abutments either side of the creek; the ford runs beside it."""
+    m = Mesh("StoneBridgeRuin")
+    for sx in (-1, 1):
+        m.box("t_stone", (sx * 6.4, 0, 0.9), (3.2, 3.6, 2.6))                                 # abutment
+        for k in range(5):                                                                     # the arch springs out from it
+            t = k / 5
+            x = sx * (4.8 - 1.0 * k)
+            z = 1.6 + 0.55 * math.sin((1 - t) * 1.2) + 0.35 * t
+            m.box("t_stone", (x, 0, z), (1.05, 3.4, 0.7 - 0.05 * k), rot=(0, sx * (0.32 - 0.06 * k), 0))
+        for sy in (-1, 1):                                                                     # parapets, ragged where they broke
+            for k in range(4):
+                m.box("t_stone", (sx * (7.2 - 1.3 * k), sy * 1.55, 2.55 + 0.12 * k - (0.25 if k == 3 else 0)),
+                      (1.25, 0.42, 0.7 - (0.25 if k == 3 else 0)))
+        _blob(m, "t_stone", (sx * 2.4, 0.9 * sx, -0.1), (0.8, 0.7, 0.45), 40 + sx, sub=3, rough=0.4, freq=1.6)   # fallen blocks
+        _blob(m, "t_stone", (sx * 1.6, -1.2 * sx, -0.15), (0.6, 0.55, 0.35), 42 + sx, sub=3, rough=0.4, freq=1.6)
+    bmesh.ops.rotate(m.bm, verts=list(m.bm.verts), cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(90), 3, 'Z'))   # length along y, as placed
+    return m.finish()
+
+
+def c_pologoal():
+    """A polo goal post: a tall padded post in the club's colors, 3 m; place two, 7.3 m apart."""
+    m = Mesh("PoloGoal")
+    m.cyl("t_white", (0, 0, 0), 0.16, 3.0, sides=12)
+    for k in range(3):
+        m.cyl("t_red", (0, 0, 0.5 + 0.9 * k), 0.17, 0.35, sides=12)
+    m.cyl("t_white", (0, 0, 3.0), 0.2, 0.08, sides=12)
+    return m.finish()
+
+
+SEABED_MODELS = [("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridgeruin), ("PoloGoal", c_pologoal)]
+COUNTRY_MODELS += SEABED_MODELS
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)
 def _dome(m, mat, c, r, h, segs=32, rings=10, r_in=0.0):
@@ -4446,12 +4607,7 @@ def campfire():
         a = rnd.uniform(0, 2 * math.pi)
         rr = rnd.uniform(0.05, 0.24)
         _fire_stone(m, "g_ember", (math.cos(a) * rr, math.sin(a) * rr, 0.08), (0.04, 0.035, 0.03), rnd)
-    for k in range(6):                                                            # low flames: slim tapering tongues
-        a = 2 * math.pi * k / 6 + rnd.uniform(-0.3, 0.3)
-        rr = rnd.uniform(0.0, 0.1)
-        h = rnd.uniform(0.32, 0.55)
-        x, y = math.cos(a) * rr, math.sin(a) * rr
-        m.cyl("g_flame", (x, y, 0.08), rnd.uniform(0.05, 0.08), h, sides=7, r1=0.004)
+    # the flames are soft see-through cards added in Unity (WorldTown.AddFlames), not solid cones
     return m.finish()
 
 
@@ -4540,6 +4696,13 @@ def main():
     if CAVES_ONLY:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         export_caves()
+        return
+    if SEABED_ONLY:                         # only the old sea bed's new models (B1113-B1119) and the sign sheet
+        sign_atlas(json.load(open(os.path.join(DATA, "props.json")))["signs"])
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        for name, fn in SEABED_MODELS:
+            clear()
+            export([fn()], name, smooth=False)
         return
     if COUNTRY_ONLY:
         sign_atlas(json.load(open(os.path.join(DATA, "props.json")))["signs"])     # new places bring new name boards

@@ -21,6 +21,39 @@ namespace CityLife
         bool cross, waiting;
         float s, len, inset, waitUntil, waitedFor, standUntil;
         Vector3 a, b;
+        // Getting on or off a bus (B1059): a short straight walk between the sidewalk and the bus door.
+        bool detour, boarding;
+        int afterFrom, afterTo;
+        float afterT;
+
+        /// <summary>Busy on the way to or from a bus: nobody else should send them anywhere.</summary>
+        public bool OnBusTrip => detour;
+
+        /// <summary>Walks from here to the bus door and gets on (the walker leaves the street).</summary>
+        public void Board(Vector3 door)
+        {
+            detour = true; boarding = true; waiting = false; standUntil = 0f;
+            a = transform.position; b = door; b.y = life.roadY;
+            len = Mathf.Max(0.1f, CityLife.Flat(b - a).magnitude);
+            s = 0f; cross = true;
+        }
+
+        /// <summary>Steps off a bus at the door and walks to the sidewalk piece c0 to c1 (fraction t), then on as usual.</summary>
+        public void Alight(Vector3 door, int c0, int c1, float t)
+        {
+            inset = Random.Range(-0.35f, 0.55f);
+            if (hasVar) { float r = Random.value; anim.SetInteger(WalkVarId, r < 0.5f ? 0 : r < 0.8f ? 1 : 2); }
+            if (hasIdle) anim.SetInteger(IdleVarId, Random.Range(0, 2));
+            anim.speed = Random.Range(0.93f, 1.07f);
+            afterFrom = c0; afterTo = c1; afterT = t;
+            from = c0; to = c1;
+            detour = true; boarding = false; waiting = false; standUntil = 0f; cross = true;
+            Vector3 onWalk = Vector3.Lerp(Corner(c0), Corner(c1), t);
+            a = door; a.y = life.roadY; b = onWalk;
+            len = Mathf.Max(0.1f, CityLife.Flat(b - a).magnitude);
+            s = 0f;
+            transform.SetPositionAndRotation(a, Quaternion.LookRotation(CityLife.Flat(b - a).sqrMagnitude > 1e-4f ? CityLife.Flat(b - a) : transform.forward, Vector3.up));
+        }
 
         void Awake()
         {
@@ -39,7 +72,7 @@ namespace CityLife
         {
             inset = Random.Range(-0.35f, 0.55f);
             from = c0; to = c1;
-            cross = false; waiting = false; standUntil = 0f;
+            cross = false; waiting = false; standUntil = 0f; detour = false;
             Leg();
             s = len * Mathf.Clamp01(t);
             if (hasVar) { float r = Random.value; anim.SetInteger(WalkVarId, r < 0.5f ? 0 : r < 0.8f ? 1 : 2); }
@@ -78,6 +111,7 @@ namespace CityLife
                 stop = waiting;
             }
             if (Time.time < standUntil) stop = true;
+            if (detour) { anim.SetFloat(SpeedId, 1.15f, 0.15f, Time.deltaTime); return; }
             // The player (or a horse) right in front: wait for them to pass.
             Vector3 f = CityLife.Flat(transform.forward);
             foreach (var o in life.Obstacles)
@@ -98,6 +132,16 @@ namespace CityLife
             float off = Vector3.Angle(CityLife.Flat(transform.forward), want);
             if (off > 60f) step *= 0.3f;                                    // turn the corner before walking on
             s += step;
+            if (detour && s >= len)
+            {
+                detour = false;
+                if (boarding) { gameObject.SetActive(false); return; }
+                from = afterFrom; to = afterTo; cross = false;
+                Leg();
+                s = len * afterT;
+                Place(false);
+                return;
+            }
             if (s >= len)
             {
                 bool wasCross = cross;
@@ -115,6 +159,7 @@ namespace CityLife
             Vector3 p = a + CityLife.Flat(b - a).normalized * s;
             p.y = cross ? life.roadY : life.walkY;
             if (cross && (s < 0.6f || s > len - 0.6f)) p.y = life.walkY;   // up and down the curb
+            if (detour) p.y = (boarding ? s < 0.6f : s > len - 0.6f) ? life.walkY : life.roadY;
             Vector3 dir = CityLife.Flat(b - a);
             var rot = dir.sqrMagnitude > 1e-4f ? Quaternion.LookRotation(dir, Vector3.up) : transform.rotation;
             if (!snap)

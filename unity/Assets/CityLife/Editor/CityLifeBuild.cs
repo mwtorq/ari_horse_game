@@ -185,11 +185,17 @@ namespace CityLife.EditorTools
             cl.walkCross = walks.Select(w => w.cross).ToArray();
 
             // ---------------------------------------------------------------- pools
-            cl.cars = BuildCars(life.transform);
+            // Buses go in among the cars (at 3rd, 8th and 13th), since the game uses the pool from the front: two of
+            // them on 3 GB devices, which take the first 10.
+            var pool = BuildCars(life.transform).ToList();
+            var buses = BuildBuses(life.transform);
+            for (int k = 0; k < buses.Length; k++) pool.Insert(Mathf.Min(pool.Count, 2 + 5 * k), buses[k]);
+            cl.cars = pool.ToArray();
+            int zones = CitySound(life.transform, center, blocks);
             cl.walkers = BuildWalkers(life.transform);
             Debug.Log($"[CityLife] street map: {blocks.Count} blocks, {cl.nodes.Length} crossings, {cl.segA.Length} streets ({blockedStreets} streets blocked by buildings or joined blocks), " +
                       $"{cl.corners.Length} sidewalk corners, {walks.Count(w => !w.cross)} sidewalk sides, {walks.Count(w => w.cross)} street crossings; " +
-                      $"{cl.cars.Length} cars, {cl.walkers.Length} walkers; road y {roadY:0.00}, sidewalk y {walkY:0.00}");
+                      $"{cl.cars.Length} cars and buses, {cl.walkers.Length} walkers, {zones} city sound zones; road y {roadY:0.00}, sidewalk y {walkY:0.00}");
         }
 
         static Vector2Int Grid(Vector2 c, float x, float z) => new Vector2Int(Mathf.RoundToInt((x - c.x) / Cell), Mathf.RoundToInt((z - c.y) / Cell));
@@ -350,6 +356,239 @@ namespace CityLife.EditorTools
             return src;
         }
 
+        // ------------------------------------------------------------------ buses (B1057)
+
+        const int BusPool = 3;
+
+        /// <summary>City buses, the same bus as the Bus Terminal's bays (build_landmarks.city_bus), built here from
+        /// boxes in the town's own materials: a skirted body with a white roof and waist stripe, a glazed band with
+        /// window pillars, two doors on the curb side, a route sign, bumpers, lamps, mirrors and four turning wheels.
+        /// Faces +Z, wheels on y = 0. Driven by CityCar with bus = true (slower, stops at the curb now and then).</summary>
+        static CityCar[] BuildBuses(Transform root)
+        {
+            var list = new List<CityCar>();
+            string[] paints = { "t_blue", "t_red", "t_green" };
+            Color[] fallback = { new Color(0.16f, 0.3f, 0.6f), new Color(0.62f, 0.12f, 0.1f), new Color(0.15f, 0.42f, 0.24f) };
+            for (int k = 0; k < BusPool; k++)
+            {
+                var go = new GameObject("CityBus_" + (k + 1));
+                go.transform.SetParent(root, false);
+                go.transform.localPosition = new Vector3(k * 16f, 0f, -20f);
+                var body = new Boxes();
+                string paint = paints[k % paints.Length];
+                const float L = 12f, Wd = 2.5f;
+                // Blender (x along the bus, nose at -x; y to the curb; z up) to Unity (nose +z; curb +x; y up).
+                void B(string mat, float x, float y, float z, float sx, float sy, float sz) => body.Add(mat, new Vector3(y, z, -x), new Vector3(sy, sz, sx));
+                B("g_black", 0, 0, 0.5f, L - 0.6f, Wd - 0.3f, 0.3f);
+                B(paint, 0, 0, 1.15f, L, Wd, 1.1f);
+                B("t_white", 0, 0, 1.72f, L + 0.02f, Wd + 0.02f, 0.08f);
+                B("t_glass", 0.2f, 0, 2.3f, L - 0.9f, Wd - 0.04f, 1.05f);
+                B(paint, L / 2 - 0.25f, 0, 2.3f, 0.5f, Wd, 1.1f);
+                B("t_white", 0, 0, 2.98f, L, Wd, 0.32f);
+                B("t_white", 1.0f, 0, 3.22f, 4.0f, 1.6f, 0.18f);
+                for (int sd = -1; sd <= 1; sd += 2)
+                {
+                    for (int q = 0; q < 8; q++) B(paint, -L / 2 + 1.2f + q * 1.4f, sd * (Wd / 2 - 0.01f), 2.3f, 0.12f, 0.03f, 1.06f);
+                    foreach (float wx in new[] { -3.6f, 3.9f }) B("g_black", wx, sd * (Wd / 2 + 0.005f), 1.1f, 1.3f, 0.02f, 0.1f);
+                    B("t_iron", -L / 2 - 0.12f, sd * 1.4f, 2.5f, 0.05f, 0.22f, 0.4f);
+                    B("lamp_bulb", -L / 2 - 0.02f, sd * 0.85f, 0.95f, 0.04f, 0.4f, 0.2f);
+                    B("g_orange", -L / 2 - 0.02f, sd * 1.12f, 0.95f, 0.04f, 0.12f, 0.2f);
+                    B("t_red", L / 2 + 0.02f, sd * 0.95f, 1.2f, 0.04f, 0.3f, 0.4f);
+                }
+                foreach (float dx in new[] { -4.9f, 0.4f })
+                {
+                    B("g_black", dx, Wd / 2 + 0.015f, 1.75f, 1.3f, 0.03f, 2.3f);
+                    foreach (float q in new[] { -0.32f, 0.32f }) B("t_glass", dx + q, Wd / 2 + 0.035f, 1.9f, 0.56f, 0.02f, 1.7f);
+                }
+                B("t_glass", -L / 2 - 0.03f, 0, 2.25f, 0.05f, Wd - 0.3f, 1.15f);
+                B("g_black", -L / 2 - 0.02f, 0, 3.0f, 0.06f, Wd - 0.5f, 0.3f);
+                B("g_orange", -L / 2 - 0.06f, -0.5f, 3.0f, 0.02f, 0.5f, 0.2f);
+                B("lamp_bulb", -L / 2 - 0.06f, 0.3f, 3.0f, 0.02f, 0.9f, 0.12f);
+                B("t_iron", -L / 2 - 0.1f, 0, 0.6f, 0.2f, Wd + 0.04f, 0.25f);
+                B("t_iron", L / 2 + 0.1f, 0, 0.6f, 0.2f, Wd + 0.04f, 0.25f);
+                B("t_white", -L / 2 - 0.21f, 0, 0.62f, 0.02f, 0.6f, 0.16f);
+                B("t_glass", L / 2 + 0.02f, 0, 2.35f, 0.04f, Wd - 0.5f, 0.8f);
+                B("g_black", L / 2 + 0.02f, 0, 1.35f, 0.04f, 1.6f, 0.6f);
+                var bodyGo = body.Build("CityBus_Body", go.transform, paint, fallback[k % fallback.Length]);
+                // Wheels: a tire and a hub each, on their own pivots so they turn.
+                var wheels = new List<Transform>();
+                foreach (float wx in new[] { -3.6f, 3.9f })
+                    for (int sd = -1; sd <= 1; sd += 2)
+                    {
+                        var w = new GameObject((wx < 0 ? "Wheel_F" : "Wheel_R") + (sd < 0 ? "L" : "R")).transform;
+                        w.SetParent(go.transform, false);
+                        w.localPosition = new Vector3(sd * 1.05f, 0.52f, -wx);
+                        var tire = new Boxes();
+                        tire.Cylinder("g_black", Vector3.zero, 0.52f, 0.34f, 18);
+                        tire.Cylinder("t_iron", new Vector3(sd * 0.16f, 0f, 0f), 0.28f, 0.03f, 12);
+                        tire.Build("Tire", w, paint, fallback[0]);
+                        wheels.Add(w);
+                    }
+                wheels.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
+                var car = go.AddComponent<CityCar>();
+                car.bus = true;
+                car.wheels = wheels.ToArray();
+                car.front = wheels.Select(w => w.name.StartsWith("Wheel_F")).ToArray();
+                car.wheelRadius = 0.52f;
+                car.wheelbase = 7.5f;
+                car.halfWidth = 1.27f;
+                car.halfLength = 6.2f;
+                var bc = go.AddComponent<BoxCollider>();
+                bc.center = new Vector3(0f, 1.7f, 0f);
+                bc.size = new Vector3(2.5f, 3.2f, 12.3f);
+                car.lamps = Lamps(go.transform, new Vector3(0f, 0f, 0f), new Vector3(1.25f, 1.6f, 6.05f), true);
+                car.engine = Engine(go);
+                if (car.engine != null) { car.engine.maxDistance = 55f; }
+                var rb = go.AddComponent<Rigidbody>();
+                rb.isKinematic = true;
+                rb.useGravity = false;
+                foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = 2;
+                go.SetActive(false);
+                list.Add(car);
+            }
+            Debug.Log($"[CityLife] {list.Count} buses built");
+            return list.ToArray();
+        }
+
+        /// <summary>Boxes and cylinders gathered into one mesh with a submesh per material.</summary>
+        class Boxes
+        {
+            readonly Dictionary<string, (List<Vector3> v, List<Vector3> n, List<int> t)> parts = new Dictionary<string, (List<Vector3>, List<Vector3>, List<int>)>();
+
+            (List<Vector3> v, List<Vector3> n, List<int> t) Part(string mat)
+            {
+                if (!parts.TryGetValue(mat, out var p)) parts[mat] = p = (new List<Vector3>(), new List<Vector3>(), new List<int>());
+                return p;
+            }
+
+            public void Add(string mat, Vector3 c, Vector3 size)
+            {
+                var p = Part(mat);
+                Vector3 h = size * 0.5f;
+                Vector3[] dirs = { Vector3.right, Vector3.left, Vector3.up, Vector3.down, Vector3.forward, Vector3.back };
+                foreach (var n in dirs)
+                {
+                    Vector3 a = Mathf.Abs(n.y) > 0.5f ? Vector3.right : Vector3.up;
+                    Vector3 u = Vector3.Cross(n, a).normalized, w = Vector3.Cross(n, u);
+                    Vector3 hn = Vector3.Scale(n, h), hu = Vector3.Scale(u, h), hw = Vector3.Scale(w, h);
+                    hu = new Vector3(Mathf.Abs(hu.x) * Mathf.Sign(u.x), Mathf.Abs(hu.y) * Mathf.Sign(u.y), Mathf.Abs(hu.z) * Mathf.Sign(u.z));
+                    int i0 = p.v.Count;
+                    p.v.Add(c + hn - hu - hw); p.v.Add(c + hn + hu - hw); p.v.Add(c + hn + hu + hw); p.v.Add(c + hn - hu + hw);
+                    for (int k = 0; k < 4; k++) p.n.Add(n);
+                    p.t.AddRange(new[] { i0, i0 + 2, i0 + 1, i0, i0 + 3, i0 + 2 });
+                }
+            }
+
+            /// <summary>A wheel-like cylinder whose axis runs along x.</summary>
+            public void Cylinder(string mat, Vector3 c, float r, float width, int sides)
+            {
+                var p = Part(mat);
+                float hw = width * 0.5f;
+                for (int i = 0; i < sides; i++)
+                {
+                    float a0 = i * Mathf.PI * 2f / sides, a1 = (i + 1) * Mathf.PI * 2f / sides;
+                    Vector3 d0 = new Vector3(0f, Mathf.Cos(a0), Mathf.Sin(a0)), d1 = new Vector3(0f, Mathf.Cos(a1), Mathf.Sin(a1));
+                    int i0 = p.v.Count;                                   // tread
+                    p.v.Add(c + d0 * r + Vector3.right * hw); p.v.Add(c + d1 * r + Vector3.right * hw);
+                    p.v.Add(c + d1 * r - Vector3.right * hw); p.v.Add(c + d0 * r - Vector3.right * hw);
+                    p.n.Add(d0); p.n.Add(d1); p.n.Add(d1); p.n.Add(d0);
+                    p.t.AddRange(new[] { i0, i0 + 2, i0 + 1, i0, i0 + 3, i0 + 2 });
+                    foreach (float sx in new[] { 1f, -1f })               // the two faces
+                    {
+                        int j = p.v.Count;
+                        Vector3 f = Vector3.right * (sx * hw);
+                        p.v.Add(c + f); p.v.Add(c + f + d0 * r); p.v.Add(c + f + d1 * r);
+                        for (int k = 0; k < 3; k++) p.n.Add(Vector3.right * sx);
+                        if (sx > 0f) p.t.AddRange(new[] { j, j + 2, j + 1 }); else p.t.AddRange(new[] { j, j + 1, j + 2 });
+                    }
+                }
+            }
+
+            public GameObject Build(string name, Transform parent, string paint, Color paintColor)
+            {
+                var mesh = new Mesh { name = name };
+                var v = new List<Vector3>(); var n = new List<Vector3>();
+                var mats = new List<Material>();
+                var keys = parts.Keys.ToList();
+                foreach (var k in keys) { v.AddRange(parts[k].v); n.AddRange(parts[k].n); }
+                if (v.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+                mesh.SetVertices(v); mesh.SetNormals(n);
+                mesh.subMeshCount = keys.Count;
+                int at = 0;
+                for (int s = 0; s < keys.Count; s++)
+                {
+                    var p = parts[keys[s]];
+                    mesh.SetTriangles(p.t.Select(i => i + at).ToList(), s);
+                    at += p.v.Count;
+                    mats.Add(TownMat(keys[s], keys[s] == paint ? paintColor : (Color?)null));
+                }
+                mesh.RecalculateBounds();
+                var go = new GameObject(name);
+                go.transform.SetParent(parent, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterials = mats.ToArray();
+                return go;
+            }
+        }
+
+        static readonly Dictionary<string, Material> townMats = new Dictionary<string, Material>();
+
+        /// <summary>The town's own material by its Blender name (World/Generated/Materials/Town_&lt;name&gt;.mat), or a
+        /// plain lit stand-in of about the same color when the world build made no such material.</summary>
+        static Material TownMat(string name, Color? want)
+        {
+            if (townMats.TryGetValue(name, out var m) && m != null) return m;
+            if (name == "t_glass")
+            {
+                // The bus's own tinted glass: dark and glossy, so the band of windows reads as glass and not pale paint.
+                m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "CityBus_Glass" };
+                m.SetColor("_BaseColor", new Color(0.09f, 0.12f, 0.14f));
+                m.SetFloat("_Smoothness", 0.55f);                 // glossier reflects the whole sky and reads pale
+                m.SetFloat("_Metallic", 0f);
+                m.SetFloat("_EnvironmentReflections", 0f);
+                m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+                townMats[name] = m;
+                return m;
+            }
+            m = AssetDatabase.LoadAssetAtPath<Material>("Assets/World/Generated/Materials/Town_" + name + ".mat");
+            if (m == null)
+            {
+                var lit = Shader.Find("Universal Render Pipeline/Lit");
+                Color c = want ?? (name == "t_white" ? new Color(0.86f, 0.86f, 0.84f) : name == "t_glass" ? new Color(0.2f, 0.26f, 0.3f)
+                    : name == "t_iron" ? new Color(0.45f, 0.46f, 0.48f) : name == "lamp_bulb" ? new Color(1f, 0.95f, 0.8f)
+                    : name == "g_orange" ? new Color(0.9f, 0.5f, 0.1f) : name == "t_red" ? new Color(0.6f, 0.1f, 0.08f) : new Color(0.08f, 0.08f, 0.08f));
+                m = new Material(lit) { name = "CityBus_" + name };
+                m.SetColor("_BaseColor", c);
+                m.SetFloat("_Smoothness", name == "t_glass" ? 0.85f : 0.4f);
+                Debug.Log("[CityLife] no Town_" + name + " material; using a plain one");
+            }
+            townMats[name] = m;
+            return m;
+        }
+
+        // ------------------------------------------------------------------ city sound (B1056)
+
+        /// <summary>The city's traffic hum (OpenGameArt "High traffic road sounds", CC0) and now and then a horn,
+        /// through the sound system's ambient zones ("City" biome, stone underfoot): one zone every four blocks.</summary>
+        static int CitySound(Transform root, Vector2 center, HashSet<Vector2Int> blocks)
+        {
+            var holder = new GameObject("City sound").transform;
+            holder.SetParent(root, false);
+            int n = 0;
+            for (int i = -16; i <= 16; i += 4)
+            for (int j = -16; j <= 16; j += 4)
+            {
+                int near = 0;
+                for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) if (blocks.Contains(new Vector2Int(i + a, j + b))) near++;
+                if (near < 6) continue;
+                var c = center + new Vector2(i, j) * Cell;
+                GameSound.AmbientZone.Create("City", new Vector3(c.x, 0f, c.y), 220f, 90f, 3, holder);
+                n++;
+            }
+            return n;
+        }
+
         static GameObject VehicleModel(string model)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(VehPrefabs + model + ".prefab");
@@ -426,7 +665,7 @@ namespace CityLife.EditorTools
             var cl = UnityEngine.Object.FindFirstObjectByType<CityLife>(FindObjectsInactive.Include);
             var cam = Camera.main;
             if (cl == null || cam == null || cl.nodes.Length == 0) { Debug.Log("[CityLife] stills skipped"); return; }
-            string[] names = { "city-life-street.png", "city-life-crossing.png", "city-life-rider.png" };
+            string[] names = { "city-life-street.png", "city-life-crossing.png", "city-life-rider.png", "city-life-bus.png" };
             if (!names.Any(n => Ranch.EditorTools.ShotFilter.Want(Path.Combine(dir, n)))) return;
             // The crossing nearest the city center with streets on all four sides.
             int node = -1; float best = float.MaxValue;
@@ -488,6 +727,23 @@ namespace CityLife.EditorTools
                     w.Pose(cl, a, b, t);
                     Bake(w.GetComponent<Animator>(), (float)rnd.NextDouble(), baked, hidden);
                 }
+                // Two people stepping up to the front door of the first bus in the still (B1059).
+                CityCar shotBus = cl.cars.Take(ci).FirstOrDefault(c => c != null && c.bus && c.gameObject.activeSelf);
+                if (shotBus != null)
+                {
+                    Vector3 door = shotBus.transform.TransformPoint(new Vector3(shotBus.halfWidth + 0.4f, 0f, 4.9f));
+                    Vector3 side = shotBus.transform.right, fwd = shotBus.transform.forward;
+                    for (int k = 0; k < 2 && wi < cl.walkers.Length; k++)
+                    {
+                        var w = cl.walkers[wi++];
+                        if (w == null) continue;
+                        w.gameObject.SetActive(true);
+                        Vector3 at = door + side * (1.2f + 1.6f * k) - fwd * (0.5f * k);
+                        at.y = k == 0 ? cl.roadY : cl.walkY;
+                        w.transform.SetPositionAndRotation(at, Quaternion.LookRotation(CityLife.Flat(door - at), Vector3.up));
+                        Bake(w.GetComponent<Animator>(), 0.2f + 0.4f * k, baked, hidden);
+                    }
+                }
                 // A rider at the curb on the first street, walking toward the crossing.
                 Vector3 riderAt = c0;
                 if (horse != null && streets.Count > 0)
@@ -520,6 +776,14 @@ namespace CityLife.EditorTools
                     cam.transform.position = riderAt - r * 7.5f - d * 6f + Vector3.up * 2.1f;
                     cam.transform.LookAt(riderAt + Vector3.up * 1.4f + d * 3f);
                     Render(render, cam, dir, names[2]);
+                }
+                if (shotBus != null)
+                {
+                    Vector3 bp = shotBus.transform.position, side = shotBus.transform.right, fwd = shotBus.transform.forward;
+                    cam.fieldOfView = 50f;
+                    cam.transform.position = bp + side * 10f + fwd * 9f + Vector3.up * (cl.walkY - cl.roadY + 1.7f);
+                    cam.transform.LookAt(bp + fwd * 1.5f + Vector3.up * 1.6f);
+                    Render(render, cam, dir, names[3]);
                 }
             }
             catch (Exception e) { Debug.LogWarning("[CityLife] stills failed: " + e); }
