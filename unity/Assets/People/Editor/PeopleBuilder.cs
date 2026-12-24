@@ -147,6 +147,14 @@ namespace People.EditorTools
                 SetAnimator(go, NpcController(p.sex == "female" ? "F" : "M", p.model, !bg));
                 // Rocketbox upper lids rest wide open (a startled stare in daylight): lowered 8 degrees after animation.
                 if (bg && p.model.StartsWith("RB_")) go.AddComponent<RestingEyelids>();
+                // Relaxed hands (loose curl, thumb alongside), arms hanging close, no side-tipped head: after
+                // animation, from a finger pose built here on the bind pose. Women's arms hang closer (Blender: 4 vs 8 degrees).
+                if (bg && p.model.StartsWith("RB_"))
+                {
+                    var relax = go.AddComponent<RelaxedPose>();
+                    relax.maxArmSplay = fem ? 6f : 9f;
+                    relax.Capture();
+                }
                 CullWhenSmall(go);
                 PrefabUtility.SaveAsPrefabAsset(go, $"{PrefabDir}/{(bg ? "Background_" : "Townsfolk_")}{p.name}.prefab");
                 UnityEngine.Object.DestroyImmediate(go);

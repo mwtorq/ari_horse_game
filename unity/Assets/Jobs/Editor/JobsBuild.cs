@@ -353,9 +353,11 @@ namespace Jobs.EditorTools
                     t.gameObject.SetActive(false);
                     render(cam, Path.Combine(dir, $"jobs-{id}-before.png"));
                     t.gameObject.SetActive(true);
+                    // The horses tied at the plaza and the vet are made near the player in the game (Jobs.JobHorses).
+                    GameObject horse = id == "plaza" ? Jobs.JobHorses.Make(0) : id == "vet" ? Jobs.JobHorses.Make(1) : null;
                     var baked = BakePeople(t);                  // coworkers standing at ease, not in the bind pose
                     try { render(cam, Path.Combine(dir, $"jobs-{id}-after.png")); }
-                    finally { Unbake(baked); }
+                    finally { Unbake(baked); if (horse != null) UnityEngine.Object.DestroyImmediate(horse); }
                 }
             }
             finally

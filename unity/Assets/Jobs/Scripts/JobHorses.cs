@@ -40,22 +40,36 @@ namespace Jobs
                 float d = Mathf.Sqrt(dx * dx + dz * dz);
                 if (d > HideFrom) { if (shown[i] != null) { Destroy(shown[i]); shown[i] = null; } continue; }
                 if (d > ShowFrom || shown[i] != null) continue;
-                var src = HorseDealer.Template(sp.breed) ?? HorseDealer.Template(sp.fallback);
-                if (src == null) continue;
-                at.y = Ground(at);
-                var slot = new GameObject("JobHorseSlot" + i).transform;
-                slot.SetPositionAndRotation(at, Quaternion.Euler(0f, job.at.face + sp.turn, 0f));
-                int coat = src.coatIndex >= 0 ? src.coatIndex : 0;
-                var go = Economy.RosaPen.MakeDisplay(src, coat, slot, "JobHorse_" + sp.job);
-                Destroy(slot.gameObject);
+                var go = Make(i);
                 if (go == null) continue;
-                var anim = go.GetComponentInChildren<Animator>();
-                if (anim != null) anim.speed = Random.Range(0.85f, 1.05f);
-                var box = go.AddComponent<BoxCollider>();      // you bump into a tied horse, not through it
-                box.center = new Vector3(0f, 1.15f, 0.1f);
-                box.size = new Vector3(0.75f, 1.6f, 2.3f);
                 shown[i] = go;
             }
+        }
+
+        /// <summary>Makes the horse of spot i (0 the plaza pony, 1 the vet's patient), or null when no herd horse fits.
+        /// Also used by the editor stills (Jobs/Editor/JobsBuild.Shots), which remove it again.</summary>
+        public static GameObject Make(int i)
+        {
+            if (i < 0 || i >= Spots.Length) return null;
+            var sp = Spots[i];
+            var job = CityJobs.Find(sp.job);
+            if (job == null) return null;
+            var src = HorseDealer.Template(sp.breed) ?? HorseDealer.Template(sp.fallback);
+            if (src == null) return null;
+            Vector3 at = job.at.At(sp.o, sp.s);
+            at.y = Ground(at);
+            var slot = new GameObject("JobHorseSlot" + i).transform;
+            slot.SetPositionAndRotation(at, Quaternion.Euler(0f, job.at.face + sp.turn, 0f));
+            int coat = src.coatIndex >= 0 ? src.coatIndex : 0;
+            var go = Economy.RosaPen.MakeDisplay(src, coat, slot, "JobHorse_" + sp.job);
+            if (Application.isPlaying) Destroy(slot.gameObject); else DestroyImmediate(slot.gameObject);
+            if (go == null) return null;
+            var anim = go.GetComponentInChildren<Animator>();
+            if (anim != null) anim.speed = Random.Range(0.85f, 1.05f);
+            var box = go.AddComponent<BoxCollider>();      // you bump into a tied horse, not through it
+            box.center = new Vector3(0f, 1.15f, 0.1f);
+            box.size = new Vector3(0.75f, 1.6f, 2.3f);
+            return go;
         }
 
         /// <summary>Street, sidewalk or plaza top under the spot. The ray starts low (the city's streets are at about
