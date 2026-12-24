@@ -733,3 +733,15 @@ def horse_market(m):
 
 
 L["main"]()
+
+# The sale hall is one big room lit by only four lamps (URP's per-piece light limit), so the market's lamps burn brighter than
+# lamp_power's usual cap: intensity x 1.7 in this model's landmarks.json entry.
+HALL_LAMP_GAIN = 1.7
+_lj = os.path.join(sys.argv[sys.argv.index("--") + 2], "landmarks.json")
+_doc = json.load(open(_lj))
+for _e in _doc["landmarks"]:
+    if _e.get("m") == "LM_HorseMarket" and _e.get("lampsFlat"):
+        _f = _e["lampsFlat"]
+        for _i in range(3, len(_f), 5):
+            _f[_i] = round(_f[_i] * HALL_LAMP_GAIN, 2)
+json.dump(_doc, open(_lj, "w"), indent=1)
