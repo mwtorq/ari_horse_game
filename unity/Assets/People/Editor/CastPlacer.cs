@@ -448,14 +448,19 @@ namespace People.EditorTools
             foreach (var l in bodies.Values) l.Sort(StringComparer.Ordinal);
             var at = new Dictionary<string, List<Vector2>>();
             int changed = 0;
+            // Two passes: the first hands bodies out in spot order; the second re-hands each spot with every other
+            // spot already known, which splits the pairs the first pass left (2 same-body pairs within 60 m, B652).
+            for (int pass = 0; pass < 2; pass++)
             foreach (var s in spots)
             {
                 bool logger = s.kind == "logger";
                 var k = logger ? "man" : s.place == "ranch" || s.prefab == null || !s.prefab.StartsWith("Background_") ? null : Kind(s.prefab);
                 if (k == null) continue;
                 var here = new Vector2(s.x, s.z);
-                string best = s.prefab; float bestD = -1f; int bestUses = int.MaxValue;
                 if (!bodies.ContainsKey(k)) continue;
+                if (pass == 1 && at.TryGetValue(s.prefab, out var mine)) mine.Remove(here);
+                string first = s.prefab;
+                string best = s.prefab; float bestD = -1f; int bestUses = int.MaxValue;
                 bool inCity = s.place != null && s.place.StartsWith("city");
                 // Loggers are men in work clothes: the woodsman and the construction worker join the everyday men.
                 var pool = logger ? new List<string>(bodies[k]) { "Background_Wood_Male_01", "Background_Construction_Male_02" } : bodies[k];
@@ -469,7 +474,7 @@ namespace People.EditorTools
                     int uses = l?.Count ?? 0;
                     if (d > bestD + 0.01f || (Mathf.Abs(d - bestD) <= 0.01f && uses < bestUses)) { best = b; bestD = d; bestUses = uses; }
                 }
-                if (best != s.prefab) changed++;
+                if (pass == 0 && best != first) changed++;
                 s.prefab = best;
                 if (!at.TryGetValue(best, out var list)) at[best] = list = new List<Vector2>();
                 list.Add(here);
