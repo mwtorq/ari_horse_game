@@ -2478,8 +2478,12 @@ def arena_inside(m, name, ax, ay, z):
         for r in range(8):
             yy = ay + 1.0 + sd * (10.0 + r * 0.85)
             m.box("c_concrete", (ax, yy, z + (r + 1) * 0.22), (30.0, 0.85, (r + 1) * 0.44))
-            for q in range(25):
-                m.box(("t_blue", "t_white")[(r + q) % 7 == 0], (ax - 14.4 + q * 1.2, yy, z + (r + 1) * 0.44 + 0.2), (0.5, 0.45, 0.4))
+            for q in range(25):          # folding seats: a pan on a stem with a back (Unity stills: solid blocks)
+                sm = ("t_blue", "t_white")[(r + q) % 7 == 0]
+                sx_, top = ax - 14.4 + q * 1.2, z + (r + 1) * 0.44
+                m.box("t_iron", (sx_, yy + sd * 0.05, top + 0.2), (0.06, 0.06, 0.4))
+                m.box(sm, (sx_, yy - sd * 0.02, top + 0.42), (0.5, 0.42, 0.07))
+                m.box(sm, (sx_, yy + sd * 0.22, top + 0.68), (0.5, 0.06, 0.5))
     for r in range(6):
         xx = ax + 17.5 + r * 0.85
         m.box("c_concrete", (xx, ay + 1.0, z + (r + 1) * 0.22), (0.85, 16.0, (r + 1) * 0.44))
@@ -2531,6 +2535,8 @@ def arena_inside(m, name, ax, ay, z):
         m.box("t_blue", (ax + math.cos(a) * 29.42, ay + math.sin(a) * 29.42, z + 1.25), (0.05, 5.2, 2.5), rot=(0, 0, a))
         m.box("t_white", (ax + math.cos(a) * 29.41, ay + math.sin(a) * 29.41, z + 2.55), (0.05, 5.2, 0.12), rot=(0, 0, a))
         m.box("lamp_bulb", (ax + math.cos(a) * 29.3, ay + math.sin(a) * 29.3, z + 13.2), (0.1, 4.4, 0.25), rot=(0, 0, a))
+        m.box("g_black", (ax + math.cos(a) * 29.36, ay + math.sin(a) * 29.36, z + 4.6), (0.08, 5.2, 0.9), rot=(0, 0, a))     # ribbon board
+        m.box(("t_blue", "t_red", "g_orange")[k % 3], (ax + math.cos(a) * 29.31, ay + math.sin(a) * 29.31, z + 4.6), (0.02, 3.6, 0.5), rot=(0, 0, a))
     # a real arena roof: steel trusses radiating to a central ring over the scoreboard, a catwalk, a band of high
     # windows round the drum and acoustic panels between the trusses (Unity stills: a flat dark lid over bare walls)
     for k in range(12):
