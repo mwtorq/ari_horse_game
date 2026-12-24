@@ -31,7 +31,7 @@ namespace People
         [Tooltip("Largest side tilt (roll) of the neck and of the head, degrees.")]
         public float maxNeckRoll = 4f, maxHeadRoll = 7f;
         [Tooltip("Hold fingers in the relaxed pose. Off: the first try (PR 598) curled them backward into claws in Unity.")]
-        public bool relaxFingers = false;
+        public bool relaxFingers = true;
         [Tooltip("Turn splayed arms and raised collarbones in. Off: in Unity it bent the elbows forward instead.")]
         public bool capArms = false;
         [Tooltip("Nothing is done beyond this distance from the main camera.")]
@@ -85,7 +85,55 @@ namespace People
         public void ApplyNow()
         {
             Look();
+            string clip = logHands ? Measure() : null;
             Apply(Talking() ? talkingHands : 1f);
+            if (logHands) Debug.Log($"[People] RelaxedPose hands {name}: clip {clip} | after {Measure()}");
+        }
+
+        /// <summary>Editor stills log the finger bends (PeopleShots): positive is toward the palm.</summary>
+        public static bool logHands;
+
+        // Palm normal of a hand from its knuckles, pointing out of the palm: the side the thumb sits on.
+        static Vector3 PalmNormal(Transform hand, Transform index, Transform little, Transform thumbTip, bool left)
+        {
+            var palm = Vector3.Cross(index.position - hand.position, little.position - hand.position).normalized * (left ? 1f : -1f);
+            var knuckles = (index.position + little.position) * 0.5f;
+            if (thumbTip != null && Vector3.Dot(thumbTip.position - knuckles, palm) < 0f) palm = -palm;
+            return palm;
+        }
+
+        // Signed bend at a joint from segment a to segment b, toward the palm positive (degrees).
+        static float Bend(Vector3 a, Vector3 b, Vector3 palm)
+        {
+            var axis = Vector3.Cross(a, palm);
+            return Vector3.SignedAngle(a, b, axis.sqrMagnitude > 1e-10f ? axis : Vector3.up);
+        }
+
+        // "L knuckle/middle/end per finger index..little, thumb flex, palm-to-thigh" for both hands.
+        string Measure()
+        {
+            if (fingers.Length < 30) return "no fingers";
+            var sb = new System.Text.StringBuilder();
+            for (int s = 0; s < 2; s++)
+            {
+                var hand = arms[s * 4 + 3];
+                if (hand == null) continue;
+                Transform F(int k, int j) => fingers[s * 15 + k * 3 + j];
+                var palm = PalmNormal(hand, F(1, 0), F(4, 0), F(0, 2), s == 0);
+                sb.Append(s == 0 ? "L" : " R");
+                for (int k = 1; k < 5; k++)
+                {
+                    Vector3 meta = F(k, 0).position - hand.position, p0 = F(k, 1).position - F(k, 0).position,
+                        p1 = F(k, 2).position - F(k, 1).position;
+                    sb.Append($" {Bend(meta, p0, palm):0}/{Bend(p0, p1, palm):0}");
+                    var end = F(k, 2);
+                    if (end.childCount > 0) sb.Append($"/{Bend(p1, end.GetChild(0).position - end.position, palm):0}");
+                }
+                var inward = Vector3.ProjectOnPlane(transform.position - hand.position, transform.up).normalized;
+                var spread = Vector3.Angle(F(1, 1).position - F(1, 0).position, F(4, 1).position - F(4, 0).position);
+                sb.Append($" spread {spread:0} palm.in {Vector3.Dot(palm, inward):0.00}");
+            }
+            return sb.ToString();
         }
 
         void Apply(float hands)
@@ -209,7 +257,9 @@ namespace People
                     // (left: Cross(index, little) points out of the palm in Unity's left-handed axes).
                     var toIndex = ch[1][0].position - hand.position;
                     var toLittle = ch[4][0].position - hand.position;
-                    var palm = Vector3.Cross(toIndex, toLittle).normalized * (left ? 1f : -1f);
+                    var palm = PalmNormal(hand, ch[1][0], ch[4][0], ch[0][2], left);
+                    if (Vector3.Dot(Vector3.Cross(toIndex, toLittle), palm) * (left ? 1f : -1f) < 0f)
+                        Debug.Log($"[People] RelaxedPose {name}: {(left ? "left" : "right")} palm side taken from the thumb (knuckle order disagrees)");
                     var mid = (ch[2][1].position - ch[2][0].position).normalized;
                     foreach (int k in new[] { 1, 3, 4 })   // close the spread toward the middle finger, in the palm's plane
                     {
@@ -248,10 +298,12 @@ namespace People
             }
             finally
             {
+                fingers = list.ToArray();
+                relaxed = rel.ToArray();
+                string built = Measure();
                 for (int i = 0; i < all.Length; i++) all[i].localRotation = saved[i];
+                Debug.Log($"[People] RelaxedPose built {name}: bind {Measure()} | relaxed {built}");
             }
-            fingers = list.ToArray();
-            relaxed = rel.ToArray();
         }
     }
 }
