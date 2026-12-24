@@ -4071,6 +4071,16 @@ def lm_police_in(m):
     m.box("t_glass", (0.0, -2.0, 1.75), (8.0, 0.04, 1.3))
     m.box("t_blue", (0.0, -1.98, 3.4), (5.0, 0.06, 0.7))
     text(m, "POLICE", 0.0, -2.02, 3.4, 0.4, "t_white", depth=0.03)
+    # the front desk gets a panelled front on a dark kick base, a brass badge, a top rail and a speaking slot
+    m.box("g_black", (0.0, -2.42, 0.06), (8.0, 0.04, 0.12))
+    for q in range(5):
+        m.box("t_wood", (-3.2 + q * 1.6, -2.44, 0.62), (1.3, 0.06, 0.8))
+    m.box("t_trim", (0.0, -2.44, 1.06), (8.1, 0.06, 0.08))
+    m.cyl("g_gold", (0.0, -2.47, 0.62), 0.26, 0.04, sides=6, rot=RXq(90))
+    m.cyl("t_blue", (0.0, -2.5, 0.62), 0.14, 0.02, sides=12, rot=RXq(90))
+    m.box("t_iron", (0.0, -2.0, 1.16), (1.2, 0.06, 0.1))
+    for xx in (-4.0, -1.35, 1.35, 4.0):
+        m.box("t_iron", (xx, -2.0, 1.75), (0.06, 0.07, 1.3))
     for k in range(6):
         chair(m, -8.0 + k * 0.6, y0 + 0.6, 0.0, rot=math.pi, mat="t_blue")
         chair(m, 4.5 + k * 0.6, y0 + 0.6, 0.0, rot=math.pi, mat="t_blue")
@@ -4362,7 +4372,12 @@ def lm_hospital_in(m):
         m.box("t_wood", (xx - sx * 0.08, (y0 + 8.4) / 2, 0.9), (0.05, 8.4 - y0 - 0.4, 0.08))
         for yy in (y0 + 0.15, -0.65, 8.35):
             m.box("t_iron", (xx - sx * 0.06, yy, 0.7), (0.04, 0.12, 1.4))
-    m.box("t_green", (19.0, -2.85, 0.024), (0.25, 11.7, 0.006))
+    m.box("t_green", (19.0, -2.85, 0.036), (0.25, 11.7, 0.006))        # above the tile layers (was hidden)
+    m.box("t_blue", (21.0, -6.2, 0.036), (0.25, 5.2, 0.006))             # and a blue line to the pharmacy
+    m.box("t_blue", (21.9, -3.7, 0.036), (2.0, 0.25, 0.006))
+    m.box("t_wood", (18.0, -9.92, 0.92), (4.0, 0.04, 0.3))               # reception front: wood band, sage kick
+    m.box("t_wall_sage", (18.0, -9.92, 0.1), (4.0, 0.04, 0.2))
+    m.box("t_wood", (x1 - 0.6, -3.5, 1.12), (0.9, 4.1, 0.05))            # pharmacy counter top
     m.cyl("t_white", (16.0, -0.72, 3.4), 0.32, 0.04, sides=18, rot=RXq(90))
     m.box("g_black", (16.0, -0.78, 3.48), (0.03, 0.01, 0.2))
     m.box("g_black", (16.08, -0.78, 3.4), (0.16, 0.01, 0.03))
