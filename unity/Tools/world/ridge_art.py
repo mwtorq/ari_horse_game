@@ -328,18 +328,18 @@ def grave(G, kind):
     Mesh = G["Mesh"]
     m = Mesh("Grave" + kind)
     if kind == "Round":                                                                     # rounded-top headstone
-        m.box("t_beachrock", (0, 0, 0.42), (0.62, 0.12, 0.84))
-        m.cyl("t_beachrock", (0, 0, 0.84), 0.31, 0.12, sides=16, rot=Matrix.Translation((0, 0.06, 0)) @ Matrix.Rotation(math.radians(90), 4, 'X') @ Matrix.Translation((0, 0, -0.06)))
-        m.box("t_beachrock", (0, 0, 0.04), (0.78, 0.26, 0.1))
+        m.box("rock_face", (0, 0, 0.42), (0.62, 0.12, 0.84))
+        m.cyl("rock_face", (0, 0, 0.84), 0.31, 0.12, sides=16, rot=Matrix.Translation((0, 0.06, 0)) @ Matrix.Rotation(math.radians(90), 4, 'X') @ Matrix.Translation((0, 0, -0.06)))
+        m.box("rock_face", (0, 0, 0.04), (0.78, 0.26, 0.1))
     elif kind == "Cross":
-        m.box("t_beachrock", (0, 0, 0.12), (0.5, 0.36, 0.24))
-        m.box("t_beachrock", (0, 0, 0.75), (0.13, 0.12, 1.1))
-        m.box("t_beachrock", (0, 0, 1.0), (0.56, 0.12, 0.13))
+        m.box("rock_face", (0, 0, 0.12), (0.5, 0.36, 0.24))
+        m.box("rock_face", (0, 0, 0.75), (0.13, 0.12, 1.1))
+        m.box("rock_face", (0, 0, 1.0), (0.56, 0.12, 0.13))
     else:                                                                                    # a slab with a low curb
-        m.box("t_beachrock", (0, 0, 0.5), (0.55, 0.1, 1.0))
+        m.box("rock_face", (0, 0, 0.5), (0.55, 0.1, 1.0))
         _prism = G["_prism"]
-        _prism(m, "t_beachrock", (0, 0, 1.0), 0.55, 0.1, 0.16)
-        m.box("t_beachrock", (0, 0.95, 0.06), (0.7, 1.9, 0.12))
+        _prism(m, "rock_face", (0, 0, 1.0), 0.55, 0.1, 0.16)
+        m.box("rock_face", (0, 0.95, 0.06), (0.7, 1.9, 0.12))
     return m.finish()
 
 
@@ -362,7 +362,7 @@ def standing_stone(G, name, h, w, d, seed, lean=0.04, fallen=False):
     if fallen:                                                                              # tipped over long ago, half sunk
         for v in m.bm.verts:
             v.co = Vector((v.co.x, v.co.z - h / 2, -v.co.y * 0.9 + d * 0.25))
-    m._tag(list(m.bm.faces), "t_beachrock")
+    m._tag(list(m.bm.faces), "rock_face")
     return m.finish()
 
 
@@ -370,9 +370,9 @@ def altar_stone(G):
     Mesh = G["Mesh"]
     rng = random.Random(1025)
     m = Mesh("AltarStone")
-    _blob(m, "t_beachrock", (0, 0, 0.25), (1.6, 0.9, 0.42), rng, jitter=0.08, subdiv=2)
+    _blob(m, "rock_face", (0, 0, 0.25), (1.6, 0.9, 0.42), rng, jitter=0.08, subdiv=2)
     for k in range(5):
-        _blob(m, "t_beachrock", (rng.uniform(-2.5, 2.5), rng.uniform(-2.2, 2.2), 0.05), (rng.uniform(0.2, 0.4), rng.uniform(0.2, 0.35), 0.15), rng)
+        _blob(m, "rock_face", (rng.uniform(-2.5, 2.5), rng.uniform(-2.2, 2.2), 0.05), (rng.uniform(0.2, 0.4), rng.uniform(0.2, 0.35), 0.15), rng)
     return m.finish()
 
 

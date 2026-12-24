@@ -15,6 +15,8 @@ namespace Travelers
     /// Now and then (about one ride-out in five, when no one else is out and two may be near you) two travelers ride
     /// together: the second a few lengths behind and a little to the side, at the first one's pace; they rest, wait
     /// and leave together, and talking to either stops both. A pair uses both places near you and two of the horses.
+    /// In the evening (6 PM to 7:30 PM) about one in four travelers still out riding alone makes camp by the road
+    /// instead (TravelerCamp) and stays until you are far away or 10 PM, leaving unseen; one camp at a time.
     /// The talking, trading and errands are TravelerTalk.
     /// </summary>
     public class TravelerRoads : MonoBehaviour
@@ -55,6 +57,7 @@ namespace Travelers
         /// <summary>True when a partner is still out with a horse of its own.</summary>
         bool Present(Traveler t) => t != null && t.horse != null && t.horse.gameObject.activeInHierarchy && Out.Contains(t);
 
+        TravelerCamp camp;
         World.WorldZones zones;
         RanchPlayer player;
         readonly List<Vector2[]> roads = new List<Vector2[]>();
@@ -94,6 +97,7 @@ namespace Travelers
                 totalLength += len;
             }
             nextSpawn = Time.time + Random.Range(20f, 60f);
+            camp = TravelerCamp.Make();
             Debug.Log($"[Travelers] {roads.Count} roads, {totalLength / 1000f:0.0} km, pool {pool.Length}");
         }
 
@@ -121,7 +125,7 @@ namespace Travelers
                 if (i >= Out.Count) continue;                       // a pair left together
                 var t = Out[i];
                 var h = t.horse;
-                if (h == null) { Unpair(t); Out.RemoveAt(i); continue; }
+                if (h == null) { if (camp != null && TravelerCamp.Has(t)) camp.Strike(); Unpair(t); Out.RemoveAt(i); continue; }
                 // Riding behind a companion: the leader decides when to rest, turn and leave.
                 var lead = LeaderOf(t);
                 if (lead != null)
@@ -134,6 +138,23 @@ namespace Travelers
                 float d = Flat(h.transform.position - me).magnitude;
                 bool seen = Seen(cam, h.transform.position, d);
                 bool busy = Busy(t, hour, d);
+                // Camping by the road (TravelerCamp): until you are far away or it is 10 PM, then away unseen.
+                if (camp != null && TravelerCamp.Has(t))
+                {
+                    bool campSeen = seen || camp.FireSeen(cam, me);
+                    if (camp.Tick(t, campSeen))
+                    {
+                        if (!busy && !campSeen && camp.Done(hour, d)) { camp.Strike(); Leave(i); }
+                        continue;
+                    }
+                }
+                // In the evening, now and then a traveler riding alone makes camp instead of riding off.
+                if (camp != null && camp.Owner == null && mate == null && t.campRoll != 2 && !t.turning && !busy &&
+                    hour >= TravelerCamp.From && hour < TravelerCamp.Until && d < TravelerCamp.Keep - 40f)
+                {
+                    if (t.campRoll == 0) t.campRoll = rng.Next(100) < TravelerCamp.Chance ? 1 : 2;
+                    if (t.campRoll == 1 && camp.TryStart(t, rng, this)) { t.campRoll = 2; continue; }
+                }
                 if (mate != null)
                 {
                     float md = Flat(mate.horse.transform.position - me).magnitude;
@@ -186,6 +207,7 @@ namespace Travelers
         void Leave(int i)
         {
             var t = Out[i];
+            if (camp != null && TravelerCamp.Has(t)) camp.Strike();
             var mate = FollowerOf(t);
             Unpair(t);
             Out.RemoveAt(i);
@@ -239,14 +261,15 @@ namespace Travelers
                 if (forward) { path.Add(p); for (int i = seg + 1; i < pts.Length; i++) path.Add(new Vector3(pts[i].x, 0f, pts[i].y)); }
                 else { path.Add(p); for (int i = seg; i >= 0; i--) path.Add(new Vector3(pts[i].x, 0f, pts[i].y)); }
                 KeepRight(path);
-                var t = Traveler.Make(rng, free);
+                // Now and then someone you met on an earlier day rides this way again (TravelerMemory).
+                var t = Traveler.Make(rng, free, TravelerMemory.PickReturning(rng, Day, OutNames()));
                 free.gameObject.SetActive(true);
-                free.Begin(path, rng.Next(64), t.english);
+                free.Begin(path, t.coat, t.english);
                 free.pace = t.pace;
                 free.Seat(t.girl);
                 t.Dress();
                 Out.Add(t);
-                Debug.Log($"[Travelers] {t.name} ({t.kind}) rides out on road {r} at {p.x:0},{p.z:0}, {d:0} m away; {leftToday - 1} more today");
+                Debug.Log($"[Travelers] {t.name} ({t.kind}{(t.returning ? ", met " + t.known.met + "x before" : "")}) rides out on road {r} at {p.x:0},{p.z:0}, {d:0} m away; {leftToday - 1} more today");
                 // Now and then a companion rides along, when no one else is out and two may be near you.
                 if (Out.Count == 1 && Mathf.Min(capToday, MaxOut) >= 2 && leftToday >= 2 && rng.Next(100) < PairChance)
                     Companion(t, path, cam, me);
@@ -277,11 +300,11 @@ namespace Travelers
             if (at.y < 0.6f || Seen(cam, at + Vector3.up, d)) return;
             var start = new List<Vector3>(path);
             start[0] = at;
-            var t = Traveler.Make(rng, free);
+            var t = Traveler.Make(rng, free, TravelerMemory.PickReturning(rng, Day, OutNames()));
             for (int k = 0; k < 4 && t.name == lead.name; k++) t = Traveler.Make(rng, free);
             t.pace = lead.pace;
             free.gameObject.SetActive(true);
-            free.Begin(start, rng.Next(64), t.english);
+            free.Begin(start, t.coat, t.english);
             free.pace = t.pace;
             free.Seat(t.girl);
             t.Dress();
@@ -293,6 +316,14 @@ namespace Travelers
             followerOf[lead] = t;
             leftToday--;
             Debug.Log($"[Travelers] {t.name} ({t.kind}) rides along with {lead.name}, {back:0.0} m behind, {-side:0.0} m to the side");
+        }
+
+        /// <summary>The names of the travelers out now (one who is out does not come back as a second rider).</summary>
+        List<string> OutNames()
+        {
+            var names = new List<string>();
+            foreach (var o in Out) if (o != null && !string.IsNullOrEmpty(o.name)) names.Add(o.name);
+            return names;
         }
 
         /// <summary>Keeps to the right-hand side of the road, 1.6 m off its middle, so two travelers pass.</summary>
@@ -311,8 +342,24 @@ namespace Travelers
             for (int i = 0; i < path.Count; i++) path[i] = moved[i];
         }
 
+        /// <summary>Distance (flat, m) from a spot to the middle of the nearest country road.</summary>
+        internal float RoadDistance(Vector3 p)
+        {
+            var q = new Vector2(p.x, p.z);
+            float best = float.MaxValue;
+            foreach (var pts in roads)
+                for (int i = 0; i + 1 < pts.Length; i++)
+                {
+                    Vector2 a = pts[i], ab = pts[i + 1] - a;
+                    float l = ab.sqrMagnitude;
+                    float u = l > 1e-6f ? Mathf.Clamp01(Vector2.Dot(q - a, ab) / l) : 0f;
+                    best = Mathf.Min(best, (a + ab * u - q).sqrMagnitude);
+                }
+            return best < float.MaxValue ? Mathf.Sqrt(best) : float.MaxValue;
+        }
+
         /// <summary>True in or near a town, farm, venue or other place, or on your ranch.</summary>
-        bool NearPlace(Vector3 p, float margin)
+        internal bool NearPlace(Vector3 p, float margin)
         {
             if (Flat(p).magnitude < RanchRadius + margin) return true;
             foreach (var z in zones.places)
@@ -323,7 +370,7 @@ namespace Travelers
             return false;
         }
 
-        static bool Seen(Camera cam, Vector3 p, float distance)
+        internal static bool Seen(Camera cam, Vector3 p, float distance)
         {
             if (cam == null) return distance < 200f;
             if (distance > 380f) return false;                      // too small to notice coming or going

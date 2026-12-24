@@ -31,6 +31,15 @@ namespace Travelers
         public bool turning;
         public float turnAt, turnedAt = -100f;
         public bool talkedOnce;
+        /// <summary>Evening camp (TravelerCamp): 0 not yet rolled, 1 wants to camp, 2 rides on.</summary>
+        public int campRoll;
+        // Memory (TravelerMemory): the seed every look roll comes from, the horse coat roll, and, for one you have
+        // met before, what they remember of you.
+        public int seed, coat;
+        public TravelerMemory.Known known;
+        /// <summary>True when this one rode out as someone you met on an earlier day.</summary>
+        public bool returning;
+        public bool friendPrice, toldFriendPrice;
         // On the road: a hello as you pass, a rest now and then, a stretch at a trot.
         public float hailAgainAt, hailUntil, restAt, restUntil, trotAt, trotUntil;
         public string hail = "";
@@ -40,7 +49,7 @@ namespace Travelers
 
         static readonly string[] GirlNames = { "Maggie", "Mabel", "Clara", "Bess", "Hattie", "Iris", "Opal", "Lucy", "Elsie", "Tess", "Dora", "Lottie", "Wren", "Faye" };
         static readonly string[] BoyNames = { "Jed", "Roy", "Eli", "Cal", "Otis", "Clem", "Abe", "Silas", "Jasper", "Wade", "Ned", "Cyrus", "Rhett", "Luke" };
-        static readonly string[] Kinds = { "peddler", "trail rider", "mail rider", "camp cook" };
+        internal static readonly string[] Kinds = { "peddler", "trail rider", "mail rider", "camp cook" };
 
         // Road goods, a little dearer than in town (Economy.Store prices), as a peddler would sell them.
         static readonly (string id, int price)[] RoadGoods =
@@ -208,17 +217,33 @@ namespace Travelers
             return l;
         }
 
-        public static Traveler Make(System.Random rng, TravelerHorse horse)
+        /// <summary>A traveler for the road: a new stranger, or (known not null) someone you met on an earlier day,
+        /// with the same name, trade, tack and look seed; what they carry, ask and say is new each day.</summary>
+        public static Traveler Make(System.Random rng, TravelerHorse horse, TravelerMemory.Known known = null)
         {
             var t = new Traveler { horse = horse };
             t.girl = rng.Next(2) == 0;
             var names = t.girl ? GirlNames : BoyNames;
             t.name = names[rng.Next(names.Length)];
-            // A name a townsperson already has would be confusing: pick another.
-            for (int k = 0; k < 6 && TravelerTalk.NameTaken(t.name); k++) t.name = names[rng.Next(names.Length)];
+            // A name a townsperson or a traveler you know already has would be confusing: pick another.
+            var knownNames = TravelerMemory.Names();
+            for (int k = 0; k < 8 && (TravelerTalk.NameTaken(t.name) || knownNames.Contains(t.name)); k++) t.name = names[rng.Next(names.Length)];
             int roll = rng.Next(100);
             t.kind = roll < 34 ? Kinds[0] : roll < 68 ? Kinds[1] : roll < 84 ? Kinds[2] : Kinds[3];
             t.english = rng.Next(100) < 35;
+            t.seed = rng.Next(1, 1000000);
+            t.coat = rng.Next(64);
+            if (known != null && known.kind >= 0 && known.kind < Kinds.Length && !string.IsNullOrEmpty(known.name))
+            {
+                t.girl = known.girl;
+                t.name = known.name;
+                t.kind = Kinds[known.kind];
+                t.english = known.english;
+                t.seed = known.seed;
+                t.coat = known.coat;
+                t.known = known;
+                t.returning = true;
+            }
             t.pace = t.kind == "mail rider" ? 2 : rng.Next(100) < 20 ? 2 : 1;
 
             // Goods to sell: a peddler carries several; others a little or nothing.
@@ -275,7 +300,12 @@ namespace Travelers
             var fig = horse != null ? horse.Rider : null;
             var app = fig != null ? fig.GetComponent<People.RiderAppearance>() : null;
             if (app == null) return;
-            var r = new System.Random(name.GetHashCode() ^ System.Environment.TickCount);
+            // Every look roll comes from the traveler's seed, so one who comes back on a later day looks the same:
+            // clothes (which follow the season) from one stream, and hair, skin, hat, pack and face each from
+            // their own, so a different season's shirt never changes the face.
+            var r = new System.Random(seed);
+            var body = new System.Random(seed ^ 0x5BD1E995);
+            var faceRng = new System.Random(seed ^ 0x2C1B3C6D);
             // Dressed for the season: tees and light shirts in summer, sweaters and jackets in fall and winter.
             var season = Rider.Seasons.Now;
             string[] shirts =
@@ -300,19 +330,19 @@ namespace Travelers
             Pick(app, "pants", english ? englishPants : westernPants, r);
             Pick(app, "shoes", english ? englishBoots : westernBoots, r);
             var hair = app.Choices("hair");
-            if (hair.Count > 0) app.hair = hair[r.Next(hair.Count)];
+            if (hair.Count > 0) app.hair = hair[body.Next(hair.Count)];
             string[] colors = { "brown", "black", "blonde", "brown" };
-            app.hairColor = colors[r.Next(colors.Length)];
-            app.skin = r.Next(4) == 0 ? "black" : "white";
+            app.hairColor = colors[body.Next(colors.Length)];
+            app.skin = body.Next(4) == 0 ? "black" : "white";
             app.Apply();
             // Worn in: the same shirt or jeans a shade lighter, darker, warmer or more faded than the next rider's.
             try { Wear(app, "shirt", app.shirt, r, 0.8f, 1.06f); Wear(app, "pants", app.pants, r, 0.76f, 1.1f); }
             catch (System.Exception e) { Debug.LogWarning("[Travelers] wear: " + e.Message); }
             // Headwear (Rider.Headwear): most English riders wear a helmet; many Western riders a felt hat.
-            string hat = english ? (r.Next(100) < 85 ? "helmet" : "") : (r.Next(100) < 55 ? "western" : "");
+            string hat = english ? (body.Next(100) < 85 ? "helmet" : "") : (body.Next(100) < 55 ? "western" : "");
             Color[] felts = { new Color(0.36f, 0.25f, 0.16f), new Color(0.62f, 0.5f, 0.34f), new Color(0.12f, 0.11f, 0.1f), new Color(0.78f, 0.72f, 0.6f) };
             Color[] shells = { new Color(0.08f, 0.08f, 0.09f), new Color(0.09f, 0.12f, 0.22f), new Color(0.3f, 0.22f, 0.15f) };
-            Color shell = hat == "helmet" ? shells[r.Next(shells.Length)] : felts[r.Next(felts.Length)];
+            Color shell = hat == "helmet" ? shells[body.Next(shells.Length)] : felts[body.Next(felts.Length)];
             Color trim = hat == "helmet" ? new Color(0.05f, 0.05f, 0.05f) : shell * 0.6f;
             try { Rider.Headwear.Put(fig.gameObject, hat, shell, trim, hat == "helmet" ? 0.16f : 0.08f); }
             catch (System.Exception e) { Debug.LogWarning("[Travelers] hat: " + e.Message); }
@@ -323,13 +353,13 @@ namespace Travelers
             {
                 Color[] leathers = { new Color(0.46f, 0.3f, 0.17f), new Color(0.36f, 0.23f, 0.13f), new Color(0.55f, 0.38f, 0.22f), new Color(0.3f, 0.2f, 0.13f) };   // saddle browns, lit like the saddle
                 Color[] blankets = { new Color(0.55f, 0.5f, 0.42f), new Color(0.4f, 0.41f, 0.42f), new Color(0.45f, 0.16f, 0.13f), new Color(0.16f, 0.2f, 0.3f), new Color(0.3f, 0.34f, 0.22f), new Color(0.62f, 0.55f, 0.38f) };
-                bool withBags = kind != "trail rider" || r.Next(3) == 0;
-                bool withRoll = kind == "trail rider" || kind == "camp cook" || r.Next(2) == 0;
-                horse.Pack(withBags, withRoll, leathers[r.Next(leathers.Length)], blankets[r.Next(blankets.Length)]);
-                horse.transform.localScale = Vector3.one * (0.95f + (float)r.NextDouble() * 0.09f);
+                bool withBags = kind != "trail rider" || body.Next(3) == 0;
+                bool withRoll = kind == "trail rider" || kind == "camp cook" || body.Next(2) == 0;
+                horse.Pack(withBags, withRoll, leathers[body.Next(leathers.Length)], blankets[body.Next(blankets.Length)]);
+                horse.transform.localScale = Vector3.one * (0.95f + (float)body.NextDouble() * 0.09f);
             }
             catch (System.Exception e) { Debug.LogWarning("[Travelers] pack: " + e.Message); }
-            try { Face(fig.gameObject, app, r); }
+            try { Face(fig.gameObject, app, faceRng); }
             catch (System.Exception e) { Debug.LogWarning("[Travelers] face: " + e.Message); }
         }
 
