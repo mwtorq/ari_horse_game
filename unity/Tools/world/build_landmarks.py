@@ -788,6 +788,17 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
             for k in range(3):
                 sofa(m, xa + 1.0, y0 + 3.0 + k * 4.0, 0.0, rot=-math.pi / 2, w=2.0, mat="t_red")
                 table(m, xa + 2.2, y0 + 3.0 + k * 4.0, 0.0, w=0.8, d=0.8, h=0.5)
+    # second pass: a plaster cornice and a dark baseboard round the main hall, and deep ceiling beams that frame the
+    # lit panels, so the lobby reads as a finished room rather than a gray box
+    for sx in (-1, 1):
+        m.box("t_plaster", (sx * (RX - 0.2), (y0 + y1) / 2, HH - 0.18), (0.16, y1 - y0 - 0.3, 0.3))
+        m.box("g_black", (sx * (RX - 0.16), (y0 + y1) / 2, 0.08), (0.03, y1 - y0 - 0.4, 0.16))
+    m.box("t_plaster", (0, y0 + 0.2, HH - 0.18), (2 * RX - 0.3, 0.16, 0.3))
+    for i in range(int((2 * RX - 2.0) / 4.0) + 1):
+        m.box("t_plaster", (-RX + 1.0 + i * 4.0, (y0 + ccy - cd / 2) / 2, HH - 0.2),
+              (0.25, ccy - cd / 2 - y0 - 0.2, 0.36))
+    for j in range(int((ccy - cd / 2 - y0 - 1.0) / 4.0) + 1):
+        m.box("t_plaster", (0, y0 + 0.5 + j * 4.0, HH - 0.2), (2 * RX - 0.3, 0.25, 0.36))
     pendant(m, 0, cy - D * 0.2, HH, drop=1.0, shade=frame)
     return x0, x1, y0, y1
 
@@ -5121,6 +5132,26 @@ def arena_hall_in(m):
     m.box("g_tan", (-8.0, y1 - 0.38, 0.1), (0.35, 0.08, 0.15))
     for k in range(3):
         pendant(m, -7.0, y0 + 3.0 + k * 5.0, HH, drop=0.6, shade="t_iron")
+    # second pass: heavy timber posts and ceiling joists over the stables, kick boards and cross bracing on the
+    # stall fronts, and a ladder to the hay loft hatch at the back (the walls were flat boards)
+    for k in range(9):
+        jy = y0 + 0.3 + k * (y1 - y0 - 0.6) / 8
+        m.box("t_wood", ((x0 + 2.2) / 2, jy, HH - 0.16), (2.2 - x0 - 0.3, 0.18, 0.28))
+    for sx in (-1, 1):
+        xs = -7.0 + sx * 2.2
+        m.box("t_wood", (xs, (y0 + y1) / 2, HH - 0.45), (0.25, y1 - y0 - 0.3, 0.3))
+        for k in range(5):
+            m.box("t_wood", (xs, y0 + k * 3.7 + 0.05 if k < 4 else y1 - 0.15, HH / 2), (0.22, 0.22, HH))
+        for k in range(4):
+            y = y0 + 1.9 + k * 3.7
+            m.box("t_wood_old", (xs - sx * 0.06, y, 0.12), (0.04, 3.3, 0.24))
+            m.beam("t_wood", (xs - sx * 0.07, y - 1.5, 0.2), (xs - sx * 0.07, y + 1.5, 1.2), 0.035)
+    m.box("g_black", (-5.6, y1 - 2.2, HH - 0.02), (1.2, 1.2, 0.03))
+    for sx in (-1, 1):
+        m.beam("t_wood", (-5.6 + sx * 0.3, y1 - 0.5, 0.0), (-7.0 + sx * 0.3, y1 - 1.7, HH), 0.035)
+    for q in range(1, 9):
+        z = q * HH / 9
+        m.beam("t_wood", (-5.9, y1 - 0.5 - z * 1.2 / HH, z), (-5.3, y1 - 0.5 - z * 1.2 / HH, z), 0.025)
     for k in range(6):                                                    # rosettes over the cafe counter
         rx = 6.4 + k * 0.85
         m.cyl(("t_blue", "t_red", "g_gold", "t_green", "t_white", "t_plaster_rose")[k], (rx, y1 - 0.05, 3.3), 0.16, 0.03, sides=12, rot=RXq(90))
