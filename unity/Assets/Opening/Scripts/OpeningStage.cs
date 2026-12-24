@@ -356,7 +356,7 @@ namespace Opening
             Vector3 b = cam.WorldToScreenPoint(c + phone.right * w * 0.5f + phone.up * h * 0.5f);
             if (a.z <= 0f || b.z <= 0f) return Rect.zero;
             float x0 = Mathf.Min(a.x, b.x), x1 = Mathf.Max(a.x, b.x), y0 = Mathf.Min(a.y, b.y), y1 = Mathf.Max(a.y, b.y);
-            return new Rect(x0, Screen.height - y1, x1 - x0, y1 - y0);
+            return new Rect(x0, GameScreen.height - y1, x1 - x0, y1 - y0);
         }
     }
 }

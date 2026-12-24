@@ -192,10 +192,12 @@ namespace Style.EditorTools
                     cam.transform.SetPositionAndRotation(p, Quaternion.LookRotation(q - p));
                     sea.Apply(cam, true);
                     Shader.SetGlobalFloat("_StyleUnder", pass == 1 ? 1f : 0f);
+                    SeaRays.Show(cam, 30f, pass == 1);
                     try { render(cam, Path.Combine(dir, $"style-sea-{v.Item1}-{tag}.png")); }
-                    finally { sea.Apply(cam, false); Shader.SetGlobalFloat("_StyleUnder", 0f); }
+                    finally { SeaRays.Show(cam, 0f, false); sea.Apply(cam, false); Shader.SetGlobalFloat("_StyleUnder", 0f); }
                 }
             }
+            SeaRays.Drop();
             StyleLook.Restore();
         }
 

@@ -386,8 +386,8 @@ namespace Training
         {
             // left edge, a little above mid height: clear of the action buttons (bottom right) and the top rows
             float h = Mathf.Max(44f, RanchHud.ButtonBase * 0.1f);
-            float w = Mathf.Min(h * 5.2f, Screen.width * 0.6f);
-            return new Rect(Screen.safeArea.x + h * 0.4f, Screen.height * 0.44f - h * 1.25f, w, h);
+            float w = Mathf.Min(h * 5.2f, GameScreen.width * 0.6f);
+            return new Rect(GameScreen.safeArea.x + h * 0.4f, GameScreen.height * 0.44f - h * 1.25f, w, h);
         }
 
         static Rect LessonRect(int count)
@@ -395,15 +395,15 @@ namespace Training
             float u = Unit;
             float w = Mathf.Min(RanchHud.PanelWidth(0.6f), u * 13f);
             float hh = u * (2.6f + count * 1.75f + 1.5f);
-            return new Rect((Screen.width - w) / 2f, (Screen.height - hh) / 2f, w, hh);
+            return new Rect((GameScreen.width - w) / 2f, (GameScreen.height - hh) / 2f, w, hh);
         }
 
         static Rect PageRect()
         {
-            var safe = Screen.safeArea;
+            var safe = GameScreen.safeArea;
             float w = Mathf.Min(RanchHud.PanelWidth(0.8f), safe.width - 8f);
-            float hh = Mathf.Min(Screen.height * 0.86f, safe.height - 8f);
-            return new Rect(safe.x + (safe.width - w) / 2f, (Screen.height - hh) / 2f, w, hh);
+            float hh = Mathf.Min(GameScreen.height * 0.86f, safe.height - 8f);
+            return new Rect(safe.x + (safe.width - w) / 2f, (GameScreen.height - hh) / 2f, w, hh);
         }
 
         bool Over(Vector2 gui)
@@ -469,10 +469,10 @@ namespace Training
             }
 
             GUI.depth = -40;
-            if (fade > 0.001f) Box(new Rect(0f, 0f, Screen.width, Screen.height), new Color(0f, 0f, 0f, fade));
+            if (fade > 0.001f) Box(new Rect(0f, 0f, GameScreen.width, GameScreen.height), new Color(0f, 0f, 0f, fade));
             if (Time.time < saidUntil && said.Length > 0 && !pageOpen)
             {
-                var r = new Rect(Screen.width * 0.12f, Screen.height * 0.2f, Screen.width * 0.76f, f * 3.2f);
+                var r = new Rect(GameScreen.width * 0.12f, GameScreen.height * 0.2f, GameScreen.width * 0.76f, f * 3.2f);
                 Box(r, new Color(0f, 0f, 0f, 0.6f));
                 RanchHud.Label(r, said, label);
             }

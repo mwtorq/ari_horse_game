@@ -88,16 +88,16 @@ namespace World
             if (button)
             {
                 // left edge, under where the inn button sits
-                float w = Mathf.Min(h * 5.2f, Screen.width * 0.6f);
-                var r = new Rect(Screen.safeArea.x + h * 0.4f, Screen.height * 0.44f + h * 1.25f, w, h);
+                float w = Mathf.Min(h * 5.2f, GameScreen.width * 0.6f);
+                var r = new Rect(GameScreen.safeArea.x + h * 0.4f, GameScreen.height * 0.44f + h * 1.25f, w, h);
                 GUI.color = new Color(1f, 1f, 1f, 0.92f);
                 if (Ranch.RanchHud.Button(r, "Camp here: " + price + " coins", buttonStyle)) TryCamp();
                 GUI.color = Color.white;
             }
             if (asking && !sleeping && !WorldPanels.AnyOpen)
             {
-                float w = Mathf.Min(Screen.width * 0.86f, h * 9.5f);
-                var box = new Rect((Screen.width - w) / 2f, Screen.height * 0.3f, w, h * 3.6f);
+                float w = Mathf.Min(GameScreen.width * 0.86f, h * 9.5f);
+                var box = new Rect((GameScreen.width - w) / 2f, GameScreen.height * 0.3f, w, h * 3.6f);
                 GUI.color = new Color(0f, 0f, 0f, 0.75f);
                 GUI.DrawTexture(box, Texture2D.whiteTexture);
                 GUI.color = Color.white;
@@ -117,11 +117,11 @@ namespace World
             if (fade > 0.001f)
             {
                 GUI.color = new Color(0f, 0f, 0f, fade);
-                GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
+                GUI.DrawTexture(new Rect(0f, 0f, GameScreen.width, GameScreen.height), Texture2D.whiteTexture);
             }
             if (Time.time < noteUntil && note.Length > 0)
             {
-                var r = new Rect(Screen.width * 0.15f, Screen.height * 0.18f, Screen.width * 0.7f, Screen.height * 0.12f);
+                var r = new Rect(GameScreen.width * 0.15f, GameScreen.height * 0.18f, GameScreen.width * 0.7f, GameScreen.height * 0.12f);
                 GUI.color = new Color(0f, 0f, 0f, 0.6f);
                 Ranch.RanchHud.Label(new Rect(r.x + 2f, r.y + 2f, r.width, r.height), note, textStyle);
                 GUI.color = Color.white;
