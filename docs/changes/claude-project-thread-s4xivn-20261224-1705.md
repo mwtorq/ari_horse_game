@@ -1,4 +1,0 @@
-## backlog: Open
-| B1072 | "why does your farmstand have hours if it is just pay as you go?" | built: `FarmStandUI.OpenNow` no longer checks 8 AM to 6 PM; PR into ongoing (thread "Make shop interiors realistic and fix distant monoliths"); awaiting device check | User → coordinator | 2026-12-24 | The ranch farm stand is self-serve: open day and night until the player closes it, and its panel no longer says "Closed for the night". Checked the other unstaffed places: the closed-door hours (B1070) cover only staffed shops and staffed city landmarks; open-air plazas, Lantern Street, the canal bridge, the monument and the bandshell never close. Same on iOS and Android | B1070, B253 |
-## decisions: Economy, shops and goods
-- **Dec 24, 10:57 AM (B1072):** "why does your farmstand have hours if it is just pay as you go?": the self-serve farm stand keeps no hours; customers stop by day and night while it is open.
