@@ -163,8 +163,9 @@ namespace World.EditorTools
             { "g_flame", new Spec(null, null, new Color(1.0f, 0.42f, 0.08f, 0.42f), 0.1f, 0f, 2.6f) },
             { "g_flamecore", new Spec(null, null, new Color(1.0f, 0.82f, 0.36f, 0.6f), 0.1f, 0f, 3.2f) },
             { "g_flamehot", new Spec(null, null, new Color(1.0f, 0.95f, 0.78f, 0.8f), 0.1f, 0f, 4.0f) },  // white-hot heart
-            { "g_spark", new Spec(null, null, C(1.0f, 0.6f, 0.2f), 0.1f, 0f, 4.0f) },                   // flying sparks
-            { "t_smoke", new Spec(null, null, new Color(0.5f, 0.5f, 0.5f, 0.24f), 0.0f, 0f, 0f) },       // campfire smoke
+            { "g_spark", new Spec(null, null, C(1.0f, 0.78f, 0.42f), 0.1f, 0f, 9.0f) },                  // flying sparks, bright
+            { "t_smoke", new Spec(null, null, new Color(0.5f, 0.5f, 0.5f, 0.24f), 0.0f, 0f, 0f) },       // campfire smoke (old lumps)
+            { "t_smokepuff", new Spec(Tex + "smoke_puff_diff.png", null, new Color(0.78f, 0.77f, 0.75f, 0.75f), 0.0f) },   // soft smoke cards, faded edge
             { "t_stained", new Spec(Tex + "stained_glass.png", null, C(1f, 0.97f, 0.9f), 0.5f, 0f, 0.55f) },   // Hillside Chapel leaded glass, lit from outside (B1021)
             { "t_vineleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(0.9f, 0.95f, 0.82f), 0.12f) },          // Ridge Vineyard leaf cards (cut out, two-sided)
             { "t_vinecore", new Spec(null, null, C(0.11f, 0.22f, 0.08f), 0.08f) },                  // the dark hedge inside them
@@ -655,7 +656,7 @@ namespace World.EditorTools
                             vlg.SetLODs(new[] { new LOD(0.02f, new Renderer[] { vr }) });
                             vlg.RecalculateBounds();
                         }
-                    if (model == "Campfire") inst.AddComponent<CampfireFlames>();       // the flames move (B1101)
+                    if (model == "Campfire") inst.AddComponent<CampfireFlames>().Bake();       // the flames move (B1101)
                     if (model == "Windmill")
                     {
                         var sails = inst.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Sails");
