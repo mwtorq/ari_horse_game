@@ -942,6 +942,9 @@ def bank(m):
     iw, id_ = w - 2 * T, d - 2 * T
     top = F + HALL
     m.box("t_floor_check", (0, 0, F + 0.01), (iw, id_, 0.02))
+    # a marble floor of big pale slabs inside a dark border, instead of the checkerboard
+    m.box("t_wood_old", (0, 0, F + 0.022), (iw - 0.2, id_ - 0.2, 0.004))
+    tile_floor(m, -iw / 2 + 0.9, iw / 2 - 0.9, -id_ / 2 + 0.9, id_ / 2 - 0.9, F + 0.02, step=1.5)
     m.box("t_ceiling", (0, 0, top + 0.1), (iw, id_, 0.2))
     for sx in (-1, 1):
         m.box("t_wall_sage", (sx * (iw / 2 - 0.02), 0, F + HALL / 2), (0.03, id_, HALL))
@@ -2834,6 +2837,7 @@ def lm_museum_in(m):
     for sx in (-1, 1):                                            # gallery walls with two arches each
         wall_y(m, "t_plaster_rose", sx * 8.0, y0, y1, Z, Z + 14.5, 0.4, [(-2.0, 3.0, 4.5), (10.0, 3.0, 4.5)])
     wall_x(m, "t_plaster", 12.5, -8.0, 8.0, Z, Z + 5.0, 0.3, [(0.0, 2.6, 3.0)])     # gift shop at the back
+    tile_floor(m, x0, x1, y0, y1, Z + 0.02, step=1.8)                      # stone slabs in the halls
     # warm the halls (Unity stills showed bare gray): dark wood skirting and a dado rail round the galleries, a
     # cornice under the ceiling and a lit lay-light over the dinosaur
     for wx in (x0 + 0.03, x1 - 0.03, -8.23, -7.77, 7.77, 8.23):
