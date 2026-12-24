@@ -109,24 +109,36 @@ P = {
 }
 
 # Ocean on the west and north-west (the render's bay), mainland everywhere else (drive from NYC).
-# B683/B688: with the bigger world the sea is a bit smaller: the south-west shore runs farther north-west (more land
-# between the sea and the desert, where the river comes out) and the north coast bends west round a lighthouse
-# headland, leaving room for the fishing village, the marsh and the castle ruins.
-OCEAN = [(-HALF - 50, -450), (-3200, -620), (-2500, -900), (-1750, -1030), (-1200, -820), (-640, -640), (-500, -400), (-640, -120), (-800, 300),
-         (-1160, 820), (-1310, 1260), (-1230, 1680), (-1060, 1950), (-1240, 2260), (-1520, 2520), (-1650, 2900),
-         (-1900, 3250), (-2150, 3500), (-2700, 3560), (-2900, 3700), (-2750, 3860), (-2250, 3900), (-2350, 4150),
-         (-2650, HALF + 50), (-HALF - 50, HALF + 50)]
-HEADLAND = (-2600.0, 3720.0)
+# B1110 (user, Dec 24: "the sea only 2 sq mi instead of current 6.2 sq mi", then "more sea-like but same size"):
+# a gulf of the open ocean, about 2 sq mi, over the hidden sea city. The whole west edge between its two shores is
+# open water, the shores run in from the edge past a lighthouse cape (north) and a driftwood cove (south), and its
+# east end rounds the sea city at about 880 m, so the city floor stays 33-36 m down (B151: nothing shows from above).
+# Gannet Rock, a small island, sits in the mouth. The old sea's land is filled by later blocks (B1111-B1119).
+SEA_C, SEA_R, SEA_MW = (-2300.0, 2500.0), 880.0, 970.0      # the round east end's center and radius; the mouth's half width
+_sx, _sz = SEA_C
+_sea_e = -HALF - 60
+_ra = lambda a_: SEA_R - 50 * max(0.0, math.sin(math.radians(2 * a_))) if a_ > 0 else SEA_R   # pulled in a little north-east (Gull Harbor)
+OCEAN = ([(_sea_e, _sz + SEA_MW), (-4150, _sz + SEA_MW - 30), (-3750, _sz + SEA_MW - 60), (-3450, _sz + SEA_MW - 100),
+          (-3330, _sz + SEA_MW - 250), (-3200, _sz + SEA_MW - 230), (-3080, _sz + SEA_MW - 80), (-2800, _sz + SEA_MW - 30),
+          (-2550, _sz + SEA_R + 10)] +
+         [(_sx + _ra(a_) * math.cos(math.radians(a_)), _sz + _ra(a_) * math.sin(math.radians(a_))) for a_ in range(90, -91, -15)] +
+         [(-2600, _sz - SEA_R - 40), (-2900, _sz - SEA_MW - 60), (-3150, _sz - SEA_MW + 40), (-3500, _sz - SEA_MW - 20),
+          (-3800, _sz - SEA_MW + 40), (-4150, _sz - SEA_MW + 10), (_sea_e, _sz - SEA_MW)])
+GANNET = [(-4250, 2470), (-4130, 2600), (-3960, 2590), (-3880, 2480), (-3940, 2370), (-4120, 2350)]   # Gannet Rock
+HEADLAND = (-3320.0, 3300.0)                                 # the lighthouse cape
 
 # ------------------------------------------------------------------ masks
-ocean = polygon_mask(OCEAN)
+ocean = polygon_mask(OCEAN) & ~polygon_mask(GANNET)
 sd = ndimage.distance_transform_edt(~ocean).astype(np.float32) * D - ndimage.distance_transform_edt(ocean).astype(np.float32) * D
 _hl = np.exp(-(((X - HEADLAND[0]) / 450) ** 2 + ((Z - HEADLAND[1]) / 300) ** 2)).astype(np.float32)
 sd += (fbm(700, 3, seed=1) * 150 + fbm(160, 2, seed=2) * 30) * (1 - 0.85 * _hl)   # ragged, natural shoreline (calmer on the headland)
+_gn = polygon_mask(GANNET)                                   # the island keeps its shape through the noise
+sd = np.where(_gn, np.maximum(sd, np.minimum(ndimage.distance_transform_edt(_gn).astype(np.float32) * D, 60.0)), sd)
+print("sea %.2f km2 (%.2f sq mi)" % (float((sd < 0).sum()) * D * D / 1e6, float((sd < 0).sum()) * D * D / 2589988.0))
 land = sd > 0
 SD = sd                            # kept under a second name: a later loop reuses "sd" for shop doors
 
-# The beach the coast lane runs to: the nearest shore west-south-west of the barrel pen.
+# The Beach (B1112): where the beach lane from the ranch's west gate meets the sea's south-east shore.
 def _shore(x, z, dx, dz):
     n_ = math.hypot(dx, dz)
     for t_ in range(0, 1500, 4):
@@ -134,12 +146,12 @@ def _shore(x, z, dx, dz):
         if SD[int((pz_ + HALF) / D), int((px_ + HALF) / D)] < 14:
             return [round(px_, 1), round(pz_, 1)]
     raise SystemExit("no shore found")
-P["beach"] = _shore(-300.0, -432.0, -1.0, 0.0)
+P["beach"] = _shore(-1450.0, 1750.0, -850.0, 750.0)
 BEACH = P["beach"]
 # The Beach place (B342): within about 300 m of the lane's end the shore is a wide, flat sand beach with low dunes.
 beach_zone = 1 - smoothstep(190, 320, np.hypot(X - BEACH[0], Z - BEACH[1]))
 print("shore margin (m)", {k_: int(sd[int((P[k_][1] + HALF) / D), int((P[k_][0] + HALF) / D)]) for k_ in ("racetrack", "barrel", "farm_liz", "town")})
-print("beach", BEACH, "from the south gate %.0f m" % math.hypot(BEACH[0] + 150, BEACH[1] + 300))
+print("beach", BEACH, "from the west gate %.0f m" % math.hypot(BEACH[0] + 300, BEACH[1] - 196))
 
 # Dirt roads: town hub to every spoke, plus the long rides out to the far regions.
 T = P["town"]
@@ -156,16 +168,16 @@ ROADS = [
     {"pts": [[722, 36], [722, 47]], "w": 3.0},                                                       # barrel pen gate
     {"pts": [[735, 36], [735, -6]], "w": 3.0},                                                       # track gate (north side)
     {"pts": [[-300, 196], [-360, 120], [-420, -60], [-440, -250], [-408, -445]], "w": 2.6},          # ranch west -> the beach lane
-    {"pts": [[-150, -300], [-170, -360], [-185, -431], [-235, -425]], "w": 2.6},                     # ranch south -> the coast lane
+    {"pts": [[-150, -300], [-170, -360], [-185, -431], [-235, -425], [-300, -432], [-408, -445]], "w": 2.6},   # ranch south -> the west lane
     {"pts": [P["farm_heather"], [330, 850], [200, 1150], [-150, 1350], [-600, 1650], [-900, 1850], [P["cave"][0] + 40, P["cave"][1]]], "w": 2.4},
     {"pts": [P["farm_arianna"], [1250, 800], [1650, 1100], [1950, 1700], [2400, 2250], P["mine"], [3043, 2750], [3043, 2943]], "w": 3.0},   # ends at a street corner on the city's south-west edge (B674)
     {"pts": [P["farm_willow"], [1300, -850], [1700, -1300], [2150, -1900], [2600, -2350], [P["tundra"][0] - 500, P["tundra"][1] + 450]], "w": 2.6},
     {"pts": [P["farm_liz"], [150, -900], [-300, -1250], [-1100, -1600], [-1550, -2000], [P["desert"][0] + 700, P["desert"][1] + 550], P["village_desert"]], "w": 2.6},
-    {"pts": [BEACH, [(BEACH[0] - 300) / 2, -445], [-300, -432], [-235, -425]], "w": 2.4},             # coast lane
+    {"pts": [BEACH, [-1450, 1750], [-1250, 1350], [-1050, 900], [-750, 500], [-360, 120]], "w": 2.4},   # beach lane (B1112)
 ]
 # The bigger world's new land (B676-B684, B688). Roads 17-24 (appended, so the older indices above stay).
 P.update({
-    "lighthouse": [-2640.0, 3720.0], "ruins": [705.0, 3390.0], "marsh": [-1560.0, 2700.0], "lake": [-150.0, 2750.0], "quarry": [1700.0, 3690.0], "ranger": [-240.0, 3610.0],
+    "lighthouse": [-3320.0, 3300.0], "ruins": [705.0, 3390.0], "marsh": [-1530.0, 2880.0], "lake": [-150.0, 2750.0], "quarry": [1700.0, 3690.0], "ranger": [-240.0, 3610.0],
     # more for the mesa, tundra and desert, and the land the desert left (B750-B752)
     "arch": [-140.0, -2892.0], "hoodoos": [-520.0, -3120.0], "overlook": [890.0, -3390.0], "canyoncamp": [505.0, -3545.0],
     "falls": [1130.0, -3965.0], "oasis": [-3350.0, -3450.0], "well": [-2262.0, -2572.0], "igloos": [3000.0, -2672.0],
@@ -175,12 +187,12 @@ P.update({
     "pass": [4050.0, -1720.0], "hut": [4130.0, -1650.0],
 })
 ROADS += [
-    {"pts": [[-900, 1850], [-850, 2250], [-1100, 2650], [-1400, 2950], [-1650, 3200], [-1800, 3480], [-1950, 3700]], "w": 2.4},   # 17 north coast road
+    {"pts": [[-900, 1850], [-850, 2250], [-1100, 2650], [-1400, 2950], [-1560, 3270], [-1800, 3480], [-1950, 3700]], "w": 2.4},   # 17 north coast road
     {"pts": [[800, 36], [1050, -60], [1350, -250], [1800, -360], [2250, -330], [2700, -250], [3100, -170], [3420, -230]], "w": 2.8},  # 18 east road
     {"pts": [[150, -900], [250, -1400], [380, -1900], [450, -2350], [560, -2800], [650, -3150]], "w": 2.6},    # 19 south road
     {"pts": [[1950, 1700], [2400, 1600], [2850, 1530], [3250, 1450]], "w": 2.6},                        # 20 logging road
     {"pts": [[2600, -2350], [3000, -2160], [3400, -2010], [3700, -1930], [3950, -1820], [3760, -1760], [3980, -1680], [4130, -1660]], "w": 2.4},  # 21 the pass: switchbacks to the hut
-    {"pts": [[-1950, 3700], [-2250, 3760], [-2620, 3725]], "w": 2.2},                                     # 22 lighthouse lane
+    {"pts": [[-1950, 3700], [-2500, 3760], [-3000, 3650], [-3260, 3480], [-3315, 3335]], "w": 2.2},       # 22 lighthouse lane, round the north shore to the cape (B1111)
     {"pts": [[900, 3050], [790, 3230], [712, 3372]], "w": 2.2},                                           # 23 ruins lane (off the north road)
     {"pts": [[1350, -250], [1270, -360]], "w": 2.4},                                                      # 24 fairground gate
     {"pts": [[3100, -170], [3300, -330], [3405, -400]], "w": 2.2},                                         # 25 lookout lane
@@ -207,23 +219,33 @@ RIDGE_PATHS = [{"pts": [[3376, 300], [3300, 302], [3205, 300]], "w": 1.6},      
                {"pts": [[3297, 742], [3336, 742]], "w": 1.6},                                    # to the chapel door
                {"pts": [[3374, 330], [3413, 330]], "w": 1.8}]                                    # to the winery door
 ROADS += [RIDGE_LANE] + RIDGE_PATHS
+# --- the old sea bed (B1112): with the sea down to about 2 sq mi, a prairie road runs west from the beach lane across
+# the new land to the west coast road, with a lane north to Driftwood Cove on the sea's south shore.
+SR0 = len(ROADS)                       # ROADS[SR0:SR0 + 2], wherever other blocks put theirs
+ROADS += [
+    {"pts": [[-750, 500], [-1100, 560], [-1600, 640], [-2000, 660], [-2500, 700], [-3000, 720], [-3500, 760], [-3950, 800]], "w": 2.6},   # SR0 prairie road
+    {"pts": [[-3000, 720], [-2950, 1000], [-2900, 1200]], "w": 2.2},                                    # SR0 + 1 Driftwood Cove lane
+]
+SEA_PLACES = []                        # map places of the old sea bed (B1110-B1119), appended after every older place
 ICE_R = 100.0                                         # the frozen lake's radius
 LAKE_A, LAKE_B = 170.0, 110.0                         # Mirror Lake: half length (east-west) and half width
 # The river (B677): from the east hills across the south to the sea, through a valley it has cut. Roads cross it at
 # a covered bridge (the tundra road) and at two fords (the south road and the desert road).
 RIVER = [(4480, -1450), (3900, -1560), (3300, -1650), (2700, -1700), (2100, -1640), (1500, -1880), (900, -2040),
-         (380, -2130), (-200, -2050), (-800, -1860), (-1300, -1720), (-1900, -1380), (-2500, -1050), (-2900, -800)]
+         (380, -2130), (-200, -2050), (-800, -1860), (-1300, -1720), (-1900, -1380), (-2500, -1050), (-2900, -800),
+         (-3150, -250), (-3300, 350), (-3350, 900), (-3400, 1560)]   # B1112: on north across the old sea bed to the sea
 # West between the sea and the desert (B1010-B1019; user Dec 24: "Western map, south of sea, needs to be filled
 # out", "North of desert"): a coast road on west from Seabreeze Farm to the fishing town of Westport and on to the
 # Heron Marsh boardwalk, West Range Ranch down a lane south of it, and the Old Mission ruins on a trail north of
 # the Old Well. Three roads, before the town lanes (nothing looks those up by index).
-P.update({"westrange": [-3420.0, -1430.0], "heron": [-4330.0, -760.0], "mission": [-2400.0, -2160.0],
+P.update({"westrange": [-3420.0, -1430.0], "heron": [-3350.0, 1500.0], "mission": [-2400.0, -2160.0],
           "linecamp": [-4000.0, -1880.0], "bluffs": [-3660.0, -2195.0], "cottonwood": [-3780.0, -1640.0]})
 # Red Bluffs (B1016): a broken sandstone escarpment where the grass meets the desert, west of the mission.
 BLUFF_LINE = [(-4350, -2300), (-3950, -2262), (-3650, -2252), (-3350, -2290), (-3050, -2350)]
 WR0 = len(ROADS)                       # the west's roads are ROADS[WR0:WR0 + 3], wherever other blocks put theirs
 ROADS += [
-    {"pts": [[-2450, -1250], [-2950, -1185], [-3400, -1065], [-3800, -955], [-4060, -960]], "w": 2.4},       # WR0 west coast road
+    {"pts": [[-2450, -1250], [-2950, -1185], [-3400, -1065], [-3800, -955], [-4060, -960], [-4020, -300], [-3990, 300], [-3950, 800],
+             [-3950, 1200], [-3800, 1300], [-3600, 1330]], "w": 2.4},       # WR0 west coast road, on north to the sea (B1111)
     {"pts": [[-3400, -1065], [-3415, -1250], [-3420, -1362]], "w": 2.2},                                  # WR0 + 1 West Range Ranch lane
     {"pts": [[-2240, -2537], [-2290, -2420], [-2370, -2290], [-2395, -2196]], "w": 2.0},                  # WR0 + 2 mission trail
     {"pts": [[-3420, -1505], [-3600, -1640], [-3740, -1700], [-3965, -1850]], "w": 2.0},                  # WR0 + 3 cattle trail to the line camp
@@ -261,7 +283,7 @@ for key_, name_, ri_, pi_, side_, shops_ in TOWNS:
     print("small town", name_, P[key_])
 # West between the sea and the desert (B1010-B1019): Westport, a fishing town off the west coast road on the sea
 # side, with a fish market and a general store; its harbor is built with the other places further down.
-TOWNS += [("town_westport", "Westport", WR0, 3, -1, [("Shop_Hal", "Hal's Fish Market"), ("Shop_Opal", "Opal's General Store")])]
+TOWNS += [("town_westport", "Westport", WR0, 9, 1, [("Shop_Hal", "Hal's Fish Market"), ("Shop_Opal", "Opal's General Store")])]
 TOWN_CENTRE["town_westport"] = "square"
 for key_, name_, ri_, pi_, side_, shops_ in TOWNS[10:11]:
     pts_ = ROADS[ri_]["pts"]
@@ -768,7 +790,7 @@ RSURF = np.minimum.accumulate(_g) - 1.2
 RSURF = np.minimum(RSURF, np.maximum(-0.3, (len(RSURF) - 1 - np.arange(len(RSURF))) * 0.012 - 0.3))   # reach the sea level at the mouth
 RIVW = 6.5 + 4.5 * _rss / _rss[-1]                                               # half width, wider downstream
 FORDS = []
-for ri_ in (19, 15):                                                          # the south road and the desert road
+for ri_ in (19, 15, SR0):                                                     # the south road, the desert road, the prairie road
     c_, _dir = _crossing(ROADS[ri_]["pts"], [[x_, z_] for x_, z_ in zip(RX, RZ)])
     if c_ is not None:
         FORDS.append((float(c_[0]), float(c_[1])))
@@ -829,11 +851,12 @@ def _pond_ribbon(c_, a_, b_, y_):
 # Channels: (name, control points from source to mouth, half width at source and mouth, depth, kind)
 WATER_CHANNELS = [
     ("Fern River", [(300, 4180), (180, 3800), (60, 3450), (-40, 3080), (-10, 2780)], 3.0, 4.5, 0.75, "in"),      # the north rim into Mirror Lake
-    ("Fern River", [(-305, 2752), (-620, 2830), (-950, 2930), (-1250, 3000), (-1500, 3030)], 4.5, 6.5, 0.8, "out"),  # out of the lake to the sea
+    ("Fern River", [(-305, 2752), (-620, 2830), (-950, 2930), (-1250, 3000), (-1500, 3030), (-1760, 2960)], 4.5, 6.5, 0.8, "out"),  # out of the lake to the sea
     ("Calloway Brook", [(2600, 2000), (2380, 1650), (2160, 1250), (2050, 900), (1993, 590)], 1.6, 2.4, 0.5, ""),   # through the Dark Forest's east edge to Copper Pond
     ("Orchard Brook", [(3350, -430), (3080, -800), (2800, -1150), (2520, -1450), (2380, -1640)], 1.6, 2.6, 0.5, ""),  # the east hills to the river
     ("Fox Run", [(600, -1100), (580, -1350), (550, -1650), (520, -1990)], 1.5, 2.3, 0.5, ""),                      # past Fox Hollow to the river
-    ("Pine Brook", [(-150, 1000), (-260, 800), (-380, 590), (-480, 400), (-600, 260), (-680, 190)], 1.5, 2.4, 0.5, "sea"),     # the west woods to the sea
+    ("Pine Brook", [(-150, 1000), (-260, 800), (-380, 590), (-480, 400), (-600, 260), (-680, 190), (-950, 350), (-1250, 700),
+                    (-1500, 1150), (-1750, 1500), (-2020, 1720)], 1.5, 2.6, 0.5, "sea"),     # the west woods, then on across the old sea bed to the sea (B1112)
 ]
 WATER_PONDS = [("Copper Pond", (1993, 545), 55, 38), ("Ranger Pond", (-643, 3279), 30, 22), ("Hollis Pond", (2250, 2186), 34, 24),
                ("Timber Pond", (3279, 1157), 50, 34), ("Eastfield Pond", (3536, -643), 28, 20), ("Tanner Pond", (1093, -1286), 36, 24),
@@ -2429,7 +2452,7 @@ def board(name, x, z, toward):
 # Lighthouse on the headland (B683 pick 1), its door toward the lane, rocks below it.
 Lh = P["lighthouse"]
 lane_ = ROADS[22]["pts"]
-put("Lighthouse", Lh[0], Lh[1], r=yaw_to(lane_[1][0] - Lh[0], lane_[1][1] - Lh[1]), col=2)
+put("Lighthouse", Lh[0], Lh[1], r=yaw_to(lane_[-2][0] - Lh[0], lane_[-2][1] - Lh[1]), col=2)   # door toward the lane's last bend (B1111)
 board("Point Lookout Light", lane_[0][0] + 8, lane_[0][1] - 6, lane_[0])
 for k_ in range(14):
     th_ = rng_cp.uniform(0, 2 * math.pi)
@@ -2583,9 +2606,9 @@ for k_ in range(3):
     put("Windmill", Wm[0] - 16 + 16 * k_, Wm[1] + 6 * (k_ % 2), r=200.0 + 15 * k_, col=1)
 board("Windmill Ridge", Wm[0] + 30, Wm[1] - 70, Wm)
 LATE_PLACES.append(("Windmill Ridge", Wm[0], Wm[1], 0))
-_cv = ROADS[34]["pts"][-1]
+_cv = [-2900.0, 1200.0]                 # B1111: the cove moved to the sea's south shore with the sea
 _cz_ = float(_cv[1])
-while _cz_ < -300 and SD[int((_cz_ + HALF) / D), int((_cv[0] + HALF) / D)] > 12:
+while _cz_ < 2400 and SD[int((_cz_ + HALF) / D), int((_cv[0] + HALF) / D)] > 12:
     _cz_ += 4.0
 for k_ in range(14):
     put("Driftwood", _cv[0] + float(rng_cp.uniform(-45, 45)), _cz_ + float(rng_cp.uniform(-6, 10)), r=float(rng_cp.uniform(0, 360)),
@@ -2614,7 +2637,7 @@ if BRIDGE is not None:
     put("CoveredBridge", float(BRIDGE[0]), float(BRIDGE[1]), r=yaw_to(float(BRIDGE_DIR[0]), float(BRIDGE_DIR[1])), col=2,
         y=float(RSURF[int(np.argmin(np.hypot(RX - BRIDGE[0], RZ - BRIDGE[1])))]) + 1.15)   # deck level with the banks at its ends
     COUNTRY_PLACES.append(("Covered Bridge", float(BRIDGE[0]), float(BRIDGE[1]), 0))
-for k_, (fx_, fz_) in enumerate(FORDS):
+for k_, (fx_, fz_) in enumerate(FORDS[:2]):
     COUNTRY_PLACES.append((["Juniper Ford", "Dry Creek Ford"][k_], fx_, fz_, 0))
 COUNTRY_PLACES.append(("River Valley", float(RX[len(RX) // 2]), float(RZ[len(RZ) // 2]), 0))
 rivers = [{"flat": [float(round(v_, 2)) for k_ in range(0, len(RX), 3) for v_ in (RX[k_], RSURF[k_], RZ[k_],
@@ -2697,7 +2720,10 @@ WEST_PLACES.append(("West Range Ranch", Wr[0], Wr[1], 0))
 # end out over the wet ground, and a bird blind at its far end looking across the water.
 Hm = P["heron"]
 _he = _wr[-1]
-_bw = [(_he[0] - 40, _he[1] + 30), (_he[0] - 95, _he[1] + 62), (_he[0] - 140, _he[1] + 118), (_he[0] - 200, _he[1] + 150), (Hm[0] + 28, Hm[1] - 22)]
+_hv = (Hm[0] - _he[0], Hm[1] - _he[1])                   # B1111: the marsh moved to the river mouth by the new sea
+_hn = math.hypot(*_hv)
+_bw = [(_he[0] + _hv[0] * f_ - _hv[1] / _hn * 22 * math.sin(f_ * 2 * math.pi), _he[1] + _hv[1] * f_ + _hv[0] / _hn * 22 * math.sin(f_ * 2 * math.pi))
+       for f_ in (0.12, 0.35, 0.6, 0.85)] + [(Hm[0] - _hv[0] / _hn * 36, Hm[1] - _hv[1] / _hn * 36)]
 _bwn = 0
 for a_, b_ in zip(_bw[:-1], _bw[1:]):
     sl_ = math.hypot(b_[0] - a_[0], b_[1] - a_[1])
@@ -2978,6 +3004,23 @@ for n_, x_, z_, r_ in WEST_PLACES:                      # the west (B1010-B1019)
 if len(map_places) > 210:
     raise SystemExit("too many map places for WorldMap.MaxPlaces (210): %d" % len(map_places))
 print("map places with the west", len(map_places))
+rng_sea = np.random.default_rng(1110)                 # Gannet Rock (B1110): bare rock and sea grass, a seabird island
+for k_ in range(60):
+    x_, z_ = -4065.0 + float(rng_sea.uniform(-170, 170)), 2480.0 + float(rng_sea.uniform(-120, 120))
+    sd_ = SD[int((z_ + HALF) / D), int((x_ + HALF) / D)]
+    if sd_ > 2:
+        if k_ % 3:
+            put("BeachRock", x_, z_, r=float(rng_sea.uniform(0, 360)), s=float(rng_sea.uniform(1.4, 3.6)), col=1, dy=-0.25)
+        else:
+            put("DuneGrass", x_, z_, r=float(rng_sea.uniform(0, 360)), s=float(rng_sea.uniform(1.0, 1.6)), col=0, dy=-0.05)
+if len(FORDS) > 2:
+    SEA_PLACES.insert(0, ("Prairie Ford", FORDS[2][0], FORDS[2][1], 0))
+SEA_PLACES.insert(0, ("Gannet Rock", -4065.0, 2480.0, 0))
+for n_, x_, z_, r_ in SEA_PLACES:                       # the old sea bed (B1110-B1119), after every older place
+    map_places.append({"name": n_, "x": float(x_), "z": float(z_), "hidden": False, **({"r": float(r_)} if r_ else {})})
+if len(map_places) > 210:
+    raise SystemExit("too many map places for WorldMap.MaxPlaces (210): %d" % len(map_places))
+print("map places with the old sea bed", len(map_places))
 for name, model in (("Shell Theater", "MerTheater"), ("Kelp Stables", "MerStable")):
     x, z = MER_SPOTS[name]
     put(model, x, z, r=yaw_to(Mc[0] - x, Mc[1] - z), col=2, y=mc_y)          # open side toward the city

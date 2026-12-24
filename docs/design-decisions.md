@@ -335,6 +335,10 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: built, awaiting your check)_
 - **Dec 24, 8:52 AM (B1080):** "city horse market needs to be MUCH bigger and more substantial": the City Horse Market is market grounds on four city blocks at the southwest corner where the country road comes in, with a gate, sale hall and auction ring, two stable barns, paddocks, a try-out arena, round pen, farrier shed, hay barn, wash racks, bunkhouse and trailers;
   the dealer's store stays inside the gate as the market office, and its 16 horses for sale stand around the grounds.
+- **Dec 24, 9:17 AM (B1110):** the sea shrinks from about 6.3 to about 2 sq mi ("the sea doesn't really do anything (the sea city is under it), it shouldn't take up so much map space").
+  It is a gulf of the open ocean that runs off the map's west edge, not a closed bay ("sea looks more like a lake right now. make it more sea-like but same size"), and the hidden sea city stays deep under it.
+- **Dec 24, 9:17 AM (B1111, B1112):** places tied to the sea move to the new shore (Point Lookout Light, Gull Harbor, Saltmarsh, Driftwood Cove, Westport and its harbor, Heron Marsh), and so does the Beach ("beach is good"), now about 1.4 mi from the ranch by a beach lane.
+  The old sea bed becomes land, to hold the twelve approved landmarks ("new landmarks are good").
 
 ## 6. Ranch, barn and house
 
