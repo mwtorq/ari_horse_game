@@ -55,7 +55,7 @@ namespace People.EditorTools
             Physics.SyncTransforms();   // edit-mode scene: make the just-built terrain and props visible to raycasts
             var group = new GameObject("Cast").transform;
             group.SetParent(parent, false);
-            int placed = 0, total = 0, recoloured = 0;
+            int placed = 0, total = 0, recoloured = 0, blocked = 0;
             var seen = new Dictionary<string, int>();
             var listed = Spots();
             var extra = CitySpots(listed);
@@ -68,6 +68,9 @@ namespace People.EditorTools
             {
                 if (s.place == "ranch") continue;
                 total++;
+                // Made-up spots (city, country, fair, camp) must stand on open ground, not on a roof, a shed or a log
+                // pile: try the spot, then up to 8 nearby ones, and leave the person out if none is clear.
+                if (s.kind != null && !ClearSpot(ref s.x, ref s.z)) { blocked++; continue; }
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PeopleBuilder.PrefabDir}/{s.prefab}.prefab");
                 if (prefab == null) { Debug.LogWarning("[People] cast prefab missing: " + s.prefab); continue; }
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, group);
@@ -111,7 +114,7 @@ namespace People.EditorTools
                 }
                 placed++;
             }
-            Debug.Log($"[People] world cast placed: {placed} of {total}, {recoloured} in another outfit colouring, {spread} background bodies swapped to spread look-alikes apart");
+            Debug.Log($"[People] world cast placed: {placed} of {total}, {recoloured} in another outfit colouring, {spread} background bodies swapped to spread look-alikes apart, {blocked} made-up spots left out (no open ground)");
             return placed;
         }
 
@@ -124,6 +127,36 @@ namespace People.EditorTools
         /// front (shells are 9 x 10 m, so the front is ~5 m out; they stand 7 to 9 m out, to one side of the door), and
         /// one or two at each homestead (props.json "inns"), 8 to 11 m in front of the house. The main town and the
         /// city have their own cast. Background bodies, re-handed by Spread; fixed seed.</summary>
+        /// <summary>True when (x, z) is open ground: the highest thing a ray down meets is level and within 0.6 m of the
+        /// terrain (a plaza, a sidewalk, a road pad). Otherwise tries 8 points 2.5 m around, then 5 m around,
+        /// and moves (x, z) to the first clear one.</summary>
+        internal static bool ClearSpot(ref float x, ref float z)
+        {
+            bool Clear(float px, float pz)
+            {
+                var hits = Physics.RaycastAll(new Vector3(px, 2000f, pz), Vector3.down, 4000f, ~0, QueryTriggerInteraction.Ignore);
+                RaycastHit top = default; bool any = false; float ground = float.NegativeInfinity;
+                foreach (var h in hits)
+                {
+                    if (!any || h.point.y > top.point.y) { top = h; any = true; }
+                    if (h.collider is TerrainCollider) ground = Mathf.Max(ground, h.point.y);
+                }
+                if (!any) return false;
+                // Open ground = the top surface is level and within 0.6 m of the land (a road, a plaza, a porch step),
+                // not a roof, a shed or a log pile standing over it.
+                if (top.normal.y < 0.8f) return false;
+                return float.IsNegativeInfinity(ground) || top.point.y - ground < 0.6f;
+            }
+            if (Clear(x, z)) return true;
+            foreach (float r in new[] { 2.5f, 5f })
+                for (int k = 0; k < 8; k++)
+                {
+                    float a = k * Mathf.PI / 4f, px = x + Mathf.Cos(a) * r, pz = z + Mathf.Sin(a) * r;
+                    if (Clear(px, pz)) { x = px; z = pz; return true; }
+                }
+            return false;
+        }
+
         /// <summary>Daily hours for the generated crowd (B652, time of day), from a hash of the spot so they stay put
         /// between builds. City workers 8-9 AM to 5-6:30 PM. City walkers come in three kinds: commuters (7-9 AM to
         /// 5-7 PM), daytime shoppers (10 AM-noon to 3-6 PM) and an evening crowd (5-7 PM to 9-11:30 PM), so the
@@ -220,7 +253,7 @@ namespace People.EditorTools
                 {
                     var q = p + fwd * (near + (float)rnd.NextDouble() * (far - near)) + side * ((k == 0 ? -1f : 1f) * (1.8f + (float)rnd.NextDouble() * 1.5f));
                     list.Add(new Spot { prefab = list.Count % 2 == 0 ? "Background_Female_Adult_04" : "Background_Male_Adult_05", place = inn ? "homestead" : "smalltown",
-                        x = q.x, z = q.y, yaw = fr.face + 180f + (float)(rnd.NextDouble() * 80 - 40), wander = inn ? 5f : 3f, role = "background" });
+                        x = q.x, z = q.y, yaw = fr.face + 180f + (float)(rnd.NextDouble() * 80 - 40), wander = inn ? 5f : 3f, role = "background", kind = "country" });
                 }
             }
             if (f.shops != null) foreach (var s in f.shops) Add(s, 7f, 9f, false);

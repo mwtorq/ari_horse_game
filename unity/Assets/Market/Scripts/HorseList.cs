@@ -127,8 +127,8 @@ namespace Market
             GUI.depth = -12;
             int u = Mathf.Max(12, RanchHud.FontBase / 36);
             label.fontSize = u; small.fontSize = Mathf.RoundToInt(u * 0.92f); title.fontSize = Mathf.RoundToInt(u * 1.25f); button.fontSize = Mathf.RoundToInt(u * 1.05f);
-            float w = Mathf.Min(RanchHud.PanelWidth(0.86f), Screen.safeArea.width * 0.98f), hgt = Screen.height * 0.86f;
-            var p = new Rect(Screen.safeArea.x + (Screen.safeArea.width - w) / 2f, (Screen.height - hgt) / 2f, w, hgt);
+            float w = Mathf.Min(RanchHud.PanelWidth(0.86f), GameScreen.safeArea.width * 0.98f), hgt = GameScreen.height * 0.86f;
+            var p = new Rect(GameScreen.safeArea.x + (GameScreen.safeArea.width - w) / 2f, (GameScreen.height - hgt) / 2f, w, hgt);
             GUI.color = new Color(0f, 0f, 0f, 0.85f);
             GUI.DrawTexture(p, Texture2D.whiteTexture);
             GUI.color = Color.white;

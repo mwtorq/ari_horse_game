@@ -436,14 +436,14 @@ namespace World
             if (pixel != null && Time.unscaledTime < fadeUntil)
             {
                 GUI.color = new Color(0f, 0f, 0f, Mathf.Clamp01((fadeUntil - Time.unscaledTime) / 0.5f));
-                GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), pixel);
+                GUI.DrawTexture(new Rect(0, 0, GameScreen.width, GameScreen.height), pixel);
                 GUI.color = Color.white;
             }
             if (!IsOpen && toast != null && Time.unscaledTime < toastUntil)
             {
                 float tu = Mathf.Max(14f, Ranch.RanchHud.FontBase / 26f);
                 var ts = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true, fontSize = Mathf.RoundToInt(tu * 0.85f) };
-                var tr = new Rect(Screen.width * 0.14f, Screen.height * 0.2f, Screen.width * 0.72f, tu * 2.6f);
+                var tr = new Rect(GameScreen.width * 0.14f, GameScreen.height * 0.2f, GameScreen.width * 0.72f, tu * 2.6f);
                 GUI.color = new Color(0.05f, 0.07f, 0.06f, 0.72f);
                 GUI.DrawTexture(tr, pixel);
                 GUI.color = Color.white;
@@ -465,8 +465,8 @@ namespace World
                 label = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = false };
                 button = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
             }
-            float sw = Screen.width, sh = Screen.height;
-            var safe = Screen.safeArea;
+            float sw = GameScreen.width, sh = GameScreen.height;
+            var safe = GameScreen.safeArea;
             var area = new Rect(safe.x, sh - safe.yMax, safe.width, safe.height);      // GUI space has y down
             // sized from the shorter side, so an upright phone gets the same small header as a sideways one (B512)
             float u = Mathf.Max(13f, Mathf.Min(sh / 26f, sw / 22f));

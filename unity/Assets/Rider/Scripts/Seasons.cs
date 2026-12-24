@@ -6,8 +6,10 @@ using UnityEngine.SceneManagement;
 namespace Rider
 {
     /// <summary>
-    /// The year (backlog B78): four seasons of seven game days each, and every new game starts on the first
-    /// day of spring. The clock reads "Spring, day 3  7:40 AM". Each season changes the land the way a real
+    /// The year (backlog B78): four seasons of one game month each (user, Dec 23, 2026, B438: "1 month for each
+    /// season - 4 month year"), a month being 28 game days (four 7-day weeks), so a year is 112 days. Every new game
+    /// starts on the first day of spring. The clock reads "Spring, day 3  7:40 AM", and from the second year on
+    /// "Spring, day 3, year 2  7:40 AM". Each season changes the land the way a real
     /// ranch year does: fresh green in spring, a warmer, sun-dried green in summer, gold and rust leaves with
     /// tawny grass in fall, and snow over dry grass with dry brown leaves in winter. It retints loaded materials, and
     /// in fall and winter swaps the grass ground textures for seasonal copies (about 5 MB, 3 GB iPad B233).
@@ -16,7 +18,7 @@ namespace Rider
     public class Seasons : MonoBehaviour
     {
         public enum Season { Spring, Summer, Fall, Winter }
-        public const int DaysPerSeason = 7;
+        public const int DaysPerSeason = 28;          // one game month (B438); RanchClock's sun times use the same number
 
         public static Seasons Instance { get; private set; }
 
@@ -27,7 +29,10 @@ namespace Rider
         public static Season Now => RanchClock.Instance != null ? Of(RanchClock.Instance.day) : Season.Spring;
 
         /// <summary>"Spring, day 3": RanchClock shows this in place of "Day 3".</summary>
-        public static string DayName(int day) => $"{Name(Of(day))}, day {DayOfSeason(day)}";
+        public static string DayName(int day) => $"{Name(Of(day))}, day {DayOfSeason(day)}" + (Year(day) > 1 ? $", year {Year(day)}" : "");
+
+        /// <summary>The game year, from 1: four seasons of DaysPerSeason days each.</summary>
+        public static int Year(int day) => (Mathf.Max(1, day) - 1) / (DaysPerSeason * 4) + 1;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Boot()

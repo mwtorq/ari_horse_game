@@ -203,7 +203,7 @@ namespace Style
         {
             if (!Ranch.RanchHud.MenuOpen || Ranch.RanchMap.IsOpen) return;
             if (buttonStyle == null) buttonStyle = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
-            // Same size as the other rows of the three-dot list (RanchPlayer: FontBase / 38). Screen.height made
+            // Same size as the other rows of the three-dot list (RanchPlayer: FontBase / 38). GameScreen.height made
             // this one larger on phones and iPads (user, Dec 22: "\"style\" button currently large text").
             buttonStyle.fontSize = Mathf.Max(12, Ranch.RanchHud.FontBase / 38);
             GUI.color = new Color(1f, 1f, 1f, 0.92f);
@@ -526,7 +526,7 @@ namespace Style
                 if (m.HasProperty(BaseMap))
                 {
                     var map = m.GetTexture(BaseMap);
-                    var copy = Painted(map);
+                    var copy = SeaStone(m.name) ?? Painted(map);
                     if (copy != null && copy != map) { keep.map = map; keep.paintedMap = copy; m.SetTexture(BaseMap, copy); }
                 }
                 if (IsLeaf(m.name) && m.HasProperty(Cutoff))
@@ -632,7 +632,7 @@ namespace Style
             foreach (var kv in mats)
             {
                 var m = kv.Key;
-                if (m == null || !m.HasProperty(BaseMap)) continue;
+                if (m == null || !m.HasProperty(BaseMap) || SeaStone(m.name) != null) continue;
                 var now = m.GetTexture(BaseMap);
                 if (now == null) continue;
                 var plain = now == kv.Value.paintedMap ? kv.Value.map : now;       // the picture under our copy
@@ -758,12 +758,33 @@ namespace Style
         static bool groundLooked;
 
         /// <summary>The repainted copy of a texture, by the same name, or null when there is none.</summary>
+        /// <summary>The sea city's own stone (domes, plinths, paving) takes calm drawn masonry (Tools/style/
+        /// paint_mer_stone.py) in place of the busy photo stone it shares with the town.</summary>
+        static Texture2D SeaStone(string material)
+        {
+            string n = material.StartsWith("Town_m_stone") ? "mer_stone" : material.StartsWith("Town_m_mosaic") ? "mer_mosaic"
+                : material.StartsWith("Town_m_shell") ? "mer_shell" : null;
+            if (n == null) return null;
+            if (!painted.TryGetValue(n, out var copy)) { copy = Resources.Load<Texture2D>("Style/Tex/" + n); painted[n] = copy; }
+            return copy;
+        }
+
+        /// <summary>The seasons' summer ground (ranch_grass_summer and the like) is drawn in the style the same as the
+        /// everyday ground, so it borrows that copy instead of keeping a second one.</summary>
+        static string SummerBase(string name)
+        {
+            if (!name.EndsWith("_summer")) return name;
+            string stem = name.Substring(0, name.Length - 7);
+            if (stem.StartsWith("ranch_")) return "terrain_" + stem.Substring(6) + "_matte";
+            return stem + "_diff";
+        }
+
         static Texture2D Painted(Texture t)
         {
             if (t == null) return null;
             if (!painted.TryGetValue(t.name, out var copy))
             {
-                copy = Resources.Load<Texture2D>("Style/Tex/" + t.name);
+                copy = Resources.Load<Texture2D>("Style/Tex/" + SummerBase(t.name));
                 painted[t.name] = copy;
             }
             return copy;

@@ -1091,7 +1091,7 @@ namespace Opening
 
         void Styles()
         {
-            float h = Screen.height;
+            float h = GameScreen.height;
             if (sub == null)
             {
                 sub = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperCenter, wordWrap = true };
@@ -1167,14 +1167,14 @@ namespace Opening
             Vector3 sp = camera3d.WorldToScreenPoint(c);
             if (sp.z < 0.1f) return Rect.zero;
             float r = Mathf.Abs(camera3d.WorldToScreenPoint(c + camera3d.transform.up * 0.17f).y - sp.y);
-            return new Rect(sp.x - r, Screen.height - sp.y - r, r * 2f, r * 2f);
+            return new Rect(sp.x - r, GameScreen.height - sp.y - r, r * 2f, r * 2f);
         }
 
         void DrawGUI()
         {
             Styles();
             GUI.depth = -20;
-            float W = Screen.width, H = Screen.height;
+            float W = GameScreen.width, H = GameScreen.height;
             var all = new Rect(0, 0, W, H);
 
             if (panel != null)
@@ -1223,7 +1223,7 @@ namespace Opening
             if (!flying && CanSkip)
             {
                 float sh = Mathf.Max(30f, H * 0.07f);
-                Rect safe = Screen.safeArea;
+                Rect safe = GameScreen.safeArea;
                 var sr = new Rect(safe.xMax - sh * 3.2f, Mathf.Max(H - safe.yMax, sh * 0.4f), sh * 2.8f, sh);
                 GUI.color = new Color(1f, 1f, 1f, 0.75f);
                 if (Ranch.RanchHud.Button(sr, "Skip", btn)) skip = true;
@@ -1258,7 +1258,7 @@ namespace Opening
         Rect DrawPhone()
         {
             if (phone == Phone.None) return Rect.zero;
-            float W = Screen.width, H = Screen.height;
+            float W = GameScreen.width, H = GameScreen.height;
             if (stage != null)
             {
                 Rect s3 = stage.ScreenRect();

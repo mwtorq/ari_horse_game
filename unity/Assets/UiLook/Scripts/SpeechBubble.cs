@@ -70,7 +70,7 @@ namespace HorseChapter.UiLook
             Styles(unit);
             float u = unit;
             bool docked = DockToEdge && !head.HasValue;
-            float w = docked ? Mathf.Min(Screen.safeArea.width * 0.84f, u * 46f) : Mathf.Min(Screen.width * 0.64f, u * 36f);
+            float w = docked ? Mathf.Min(GameScreen.safeArea.width * 0.84f, u * 46f) : Mathf.Min(GameScreen.width * 0.64f, u * 36f);
             float pad = u * 1.0f;
             float inner = w - pad * 2f;
             if (!Mathf.Approximately(inner, pagedWidth)) Paginate(inner);
@@ -99,27 +99,27 @@ namespace HorseChapter.UiLook
             if (head.HasValue && cam != null)
             {
                 sp = cam.WorldToScreenPoint(head.Value);
-                onScreen = sp.z > 0.2f && sp.x > 0 && sp.x < Screen.width && sp.y > 0 && sp.y < Screen.height;
+                onScreen = sp.z > 0.2f && sp.x > 0 && sp.x < GameScreen.width && sp.y > 0 && sp.y < GameScreen.height;
             }
             if (onScreen)
             {
-                tip = new Vector2(sp.x, Screen.height - sp.y);
-                float x = Mathf.Clamp(tip.x - w * 0.5f, u, Screen.width - w - u);
-                float y = Mathf.Clamp(tip.y - tailH - h, u * 3f, Screen.height * 0.62f - h);
+                tip = new Vector2(sp.x, GameScreen.height - sp.y);
+                float x = Mathf.Clamp(tip.x - w * 0.5f, u, GameScreen.width - w - u);
+                float y = Mathf.Clamp(tip.y - tailH - h, u * 3f, GameScreen.height * 0.62f - h);
                 r = new Rect(x, y, w, h);
                 tip.y = Mathf.Max(tip.y, r.yMax + u * 0.4f);
             }
             else if (docked)
             {
-                Rect safe = Screen.safeArea;                                   // bottom-left origin
+                Rect safe = GameScreen.safeArea;                                   // bottom-left origin
                 float x = safe.x + (safe.width - w) * 0.5f;
-                var low = new Rect(x, Screen.height - safe.y - BottomInset - u * 0.8f - h, w, h);
-                var high = new Rect(x, Screen.height - safe.yMax + TopInset + u * 1.9f, w, h);
+                var low = new Rect(x, GameScreen.height - safe.y - BottomInset - u * 0.8f - h, w, h);
+                var high = new Rect(x, GameScreen.height - safe.yMax + TopInset + u * 1.9f, w, h);
                 float lowCost = 0f, highCost = 0f;
                 foreach (var k in KeepClear) { lowCost += Overlap(low, k); highCost += Overlap(high, k); }
                 r = highCost < lowCost ? high : low;
             }
-            else r = new Rect((Screen.width - w) * 0.5f, Screen.height * 0.6f - h, w, h);
+            else r = new Rect((GameScreen.width - w) * 0.5f, GameScreen.height * 0.6f - h, w, h);
             Area = new Rect(r.x, r.y - u * 1.6f, r.width, r.height + u * 1.6f + (onScreen ? tailH : 0f));
 
             if (Event.current.type == EventType.Repaint)
