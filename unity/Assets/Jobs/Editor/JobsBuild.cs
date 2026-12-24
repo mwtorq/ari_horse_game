@@ -351,7 +351,7 @@ namespace Jobs.EditorTools
                     if (id == "park") { eye = t.TransformPoint(new Vector3(-6f, 0f, 42f)); look = t.TransformPoint(new Vector3(-4f, 1.2f, 30f)); }
                     if (id == "stadium") { eye = t.TransformPoint(new Vector3(2f, 0f, 30f)); look = t.TransformPoint(new Vector3(13f, 1.5f, 12f)); }
                     // Shop rows face each other across a street: stand on this side of it, not under the far awnings.
-                    if (id == "feed") { eye = t.TransformPoint(new Vector3(3f, 0f, 9.5f)); look = t.TransformPoint(new Vector3(-2f, 1.2f, 2.5f)); }    // between the street trees
+                    if (id == "feed") { eye = t.TransformPoint(new Vector3(1f, 0f, 14f)); look = t.TransformPoint(new Vector3(0f, 1f, 3f)); }    // across the street: the whole front, rail to wheelbarrow
                     else if (id == "vet") { eye = t.TransformPoint(new Vector3(-7f, 0f, 11f)); look = t.TransformPoint(new Vector3(1f, 1.2f, 3f)); }
                     eye.y = Ground(eye.x, eye.z) + 3.2f;
                     look.y = Ground(look.x, look.z) + 1.2f;
