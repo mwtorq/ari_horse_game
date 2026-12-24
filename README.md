@@ -777,6 +777,7 @@ Use those only for testing a branch.
   and an **Errand**: carry a letter or parcel to a named person, who pays you when you hand it over (any day),
   or bring a few gathered things to a traveler, who waits by the road until evening.
   Errands show in the Tasks list.
+  Their talk varies, so two travelers rarely say the same thing: hellos by time of day, trade and season, a line about where each is headed or what they carry, and news tips that name over 50 places on the map.
 - **Town crowds follow the clock:** none at night, a few early, the most at lunch and after work, with different people every couple of game hours.
   Children are home by 7 PM, and the stablehands keep working hours.
 
