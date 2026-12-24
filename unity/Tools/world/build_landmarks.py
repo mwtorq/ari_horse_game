@@ -1466,6 +1466,71 @@ def pedestal_desk(m, x, y, z, w=2.4, d=0.9, h=1.05, rot=0.0, top="t_stone", body
             m.box(panel, (*at(u, sv * (d / 2 - 0.06)), z + (h - 0.24) / 2 + 0.02), (0.44, 0.02, h - 0.5), rot=R)
 
 
+def escalator(m, sx, SX, UX, UZ, Y0, run=9.5, w=1.5):
+    """B1035: an escalator up to the mall's upper walkway on side sx, beside the end wall of the shops: a walkable
+    ramp with step grooves between glass balustrades with black handrails, steel skirts and a clad truss, rising
+    toward the centre onto a landing joined to the front end of the walkway, which has glass round its open edges."""
+    yc = Y0 - 1.55                                                        # the escalator's center line
+    xt, xb = sx * (SX + UX), sx * (SX + UX + run)                         # top and bottom ends
+    L = math.hypot(run, UZ)
+    a = math.atan2(UZ, run)
+    ry = -a if sx < 0 else a                                              # tilt so the inner end is up
+    mid = ((xt + xb) / 2, yc, UZ / 2)
+    ux, uz = (xt - xb) / L, UZ / L                                        # unit vector bottom -> top
+    nx_, nz_ = -uz * (1 if xt > xb else -1), ux * (1 if xt > xb else -1)  # up-pointing normal of the ramp
+    if nz_ < 0:
+        nx_, nz_ = -nx_, -nz_
+    def at(t, off):                                                       # t in [-L/2, L/2] along, off along normal
+        return (mid[0] + ux * t + nx_ * off, yc, mid[2] + uz * t + nz_ * off)
+    m.box("t_iron", at(0, -0.1), (L, w, 0.2), rot=(0, ry, 0))             # the treads' surface
+    for k in range(int(L / 0.4)):
+        m.box("g_black", at(-L / 2 + 0.2 + k * 0.4, 0.004), (0.03, w - 0.1, 0.01), rot=(0, ry, 0))
+    m.box("t_trim", at(0, -0.6), (L, w + 0.2, 0.8), rot=(0, ry, 0))      # clad truss underneath
+    for e in (-1, 1):
+        yy = yc + e * (w / 2 + 0.05)
+        cx_, cz_ = at(0, 0.18)[0], at(0, 0.18)[2]
+        m.box("t_iron", (cx_, yy, cz_), (L, 0.1, 0.36), rot=(0, ry, 0))   # skirts
+        g = at(0, 0.82)
+        m.box("t_glass", (g[0], yy, g[2]), (L, 0.03, 0.9), rot=(0, ry, 0))
+        h0, h1 = at(-L / 2, 1.3), at(L / 2, 1.3)
+        m.beam("g_black", (h0[0], yy, h0[2]), (h1[0], yy, h1[2]), 0.08, 0.05)
+    m.box("t_iron", (xb - sx * 0.4, yc, 0.01), (0.8, w, 0.02))            # comb plates
+    # the landing on top of the shops' end, and its glass
+    lx = sx * (SX + UX / 2)
+    m.box("t_plaster", (lx, Y0 - 1.25, UZ - 0.15), (UX, 2.5, 0.3))
+    m.box("t_trim", (lx, Y0 - 2.5, UZ - 0.3), (UX + 0.1, 0.12, 0.6))
+    for gx, gy, gw, gd in ((lx, Y0 - 2.5, UX, 0.03), (sx * SX, Y0 - 1.25, 0.03, 2.5),
+                           (xt, Y0 - 0.38, 0.03, 0.75)):
+        m.box("t_glass", (gx, gy, UZ + 0.55), (gw, gd, 1.0))
+        m.box("t_iron", (gx, gy, UZ + 1.08), (max(gw, 0.08), max(gd, 0.08), 0.06))
+    for px in (sx * (SX + 0.3), sx * (SX + UX - 0.3)):
+        m.cyl("t_iron", (px, Y0 - 2.2, 0.0), 0.12, UZ - 0.3, sides=10)
+
+
+def mannequin(m, x, y, z, dress="t_red", skin="t_white", yaw=0.0, skirt=True):
+    """B1036: a shop-window dress form: a round base and stand, hips, a nipped waist, chest and shoulders in the
+    clothes' color, a neck and an egg head, and arms hanging at the sides."""
+    c, s_ = math.cos(yaw), math.sin(yaw)
+    m.cyl("t_iron", (x, y, z), 0.22, 0.03, sides=12)
+    m.cyl("g_gold", (x, y, z + 0.03), 0.018, 0.75, sides=6)
+    if skirt:
+        m.cyl(dress, (x, y, z + 0.5), 0.3, 0.55, sides=12, r1=0.16)       # skirt flaring from the waist
+    else:
+        for e in (-0.09, 0.09):                                          # trouser legs
+            m.cyl(dress, (x + c * e, y + s_ * e, z + 0.08), 0.075, 0.95, sides=8, r1=0.09)
+    m.cyl(dress, (x, y, z + 1.0), 0.17, 0.12, sides=12, r1=0.14)          # hips to waist
+    m.cyl(dress, (x, y, z + 1.12), 0.14, 0.2, sides=12, r1=0.18)          # waist to chest
+    m.cyl(dress, (x, y, z + 1.32), 0.18, 0.12, sides=12, r1=0.2)
+    m.box(dress, (x, y, z + 1.47), (0.44, 0.2, 0.08), rot=(0, 0, yaw))     # shoulders
+    m.cyl(skin, (x, y, z + 1.5), 0.045, 0.1, sides=8)
+    m.cyl(skin, (x, y, z + 1.6), 0.07, 0.1, sides=10, r1=0.09)
+    m.cyl(skin, (x, y, z + 1.7), 0.09, 0.08, sides=10, r1=0.06)
+    for e in (-1, 1):
+        sxp, syp = x + c * e * 0.22, y + s_ * e * 0.22
+        m.beam(dress, (sxp, syp, z + 1.46), (sxp + c * e * 0.04, syp + s_ * e * 0.04, z + 1.12), 0.07)
+        m.beam(skin, (sxp + c * e * 0.04, syp + s_ * e * 0.04, z + 1.12), (sxp + c * e * 0.05, syp + s_ * e * 0.05, z + 0.86), 0.05)
+
+
 def text_yaw(m, string, x, y, z, hgt, mat="t_white", yaw=0.0, depth=0.02):
     """text() turned about z by yaw (radians) round (x, y): yaw -90 deg faces -x, +90 deg faces +x."""
     class _Rec:
@@ -1591,11 +1656,7 @@ def dept_store(m):
             shelves(m, side * (x1 - 0.25), -16.0 + k * 3.4, 0.0, w=3.0, h=2.4, axis='y', seed=50 + k + side * 9, plain=True)
         for k in range(3):                                                # mannequins in the aisle
             mx, my = side * 9.0, -16.0 + k * 3.0
-            m.box("c_concrete", (mx, my, 0.05), (0.5, 0.5, 0.1))
-            m.cyl("t_white", (mx, my, 0.1), 0.04, 0.9, sides=6)
-            m.cyl(("t_red", "t_blue", "t_green")[k], (mx, my, 0.95), 0.22, 0.7, sides=10, r1=0.17)
-            m.cyl("t_white", (mx, my, 1.65), 0.05, 0.12, sides=6)
-            m.cyl("t_white", (mx, my, 1.77), 0.11, 0.24, sides=10, r1=0.09)
+            mannequin(m, mx, my, 0.0, ("t_red", "t_blue", "t_green")[k], yaw=math.pi / 2, skirt=side < 0)
     # shoes and hats along the back of the sales floor
     for k in range(8):
         shelves(m, -22.0 + k * 2.6 if k < 4 else 1.5 + (k - 4) * 2.6, BY - 0.35, 0.0, w=2.4, h=1.8, axis='x', seed=70 + k)
@@ -4252,11 +4313,7 @@ def lm_mall_in(m):
                 m.beam("t_iron", (bx + e, yc - 1.0, 4.17), (bx + e, yc - 1.0, 5.0), 0.015)
             text(m, names[sx > 0][k], bx, yc - 1.05, 3.9, 0.26, "t_white", depth=0.01)
             mx = sx * (SX + 0.6)
-            m.cyl("t_stone", (mx, yc - 2.0, 0.0), 0.2, 0.04, sides=10)
-            m.cyl("t_iron", (mx, yc - 2.0, 0.04), 0.02, 0.9, sides=6)
-            m.cyl(signs[(k + 2) % 5], (mx, yc - 2.0, 0.9), 0.16, 0.6, sides=10, r1=0.2)
-            m.cyl(signs[(k + 2) % 5], (mx, yc - 2.0, 0.5), 0.2, 0.4, sides=10, r1=0.16)
-            m.cyl("t_white", (mx, yc - 2.0, 1.62), 0.1, 0.18, sides=10, r1=0.07)
+            mannequin(m, mx, yc - 2.0, 0.0, signs[(k + 2) % 5], yaw=0.0, skirt=k % 2 == 0)
             for q in range(2):                                    # lit ceiling panels in each shop
                 m.box("lamp_bulb", (sx * (SX + (x1 - SX) * (0.3 + 0.4 * q)), yc, 4.98), (1.2, 0.6, 0.03))
     for sx in (-1, 1):                                                    # light strips along the concourse ceiling
@@ -4292,9 +4349,10 @@ def lm_mall_in(m):
         m.box("t_iron", (ex + sx * 0.15, (Y0 + Y1) / 2, UZ + 1.08), (0.08, Y1 - Y0, 0.06))
         for q in range(int((Y1 - Y0) / 2.0) + 1):
             m.box("t_iron", (ex + sx * 0.15, Y0 + q * 2.0, UZ + 0.53), (0.05, 0.05, 1.06))
-        for yy in (Y0, Y1):                                               # glass ends of the walkway
+        for yy in (Y1,):                                                  # glass end of the walkway (the front end opens
             m.box("t_glass", (ex + sx * UX / 2, yy, UZ + 0.55), (UX, 0.03, 1.0))
-            m.box("t_iron", (ex + sx * UX / 2, yy, UZ + 1.08), (UX, 0.08, 0.06))
+            m.box("t_iron", (ex + sx * UX / 2, yy, UZ + 1.08), (UX, 0.08, 0.06))   # onto the escalator landing)
+        escalator(m, sx, SX, UX, UZ, Y0)
         fx = sx * (SX + UX)                                               # the upper shopfronts' wall
         gaps = [(Y0 + (k + 0.5) * step, 4.6, 3.2) for k in range(N)]
         wall_y(m, "t_wall_butter", fx, Y0, Y1, UZ, 11.5, 0.3, gaps)
