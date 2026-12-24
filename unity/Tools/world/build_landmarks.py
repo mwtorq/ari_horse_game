@@ -1875,10 +1875,10 @@ def aquarium(m):
         y = 4.0 + k * 7.0
         fish(m, (-1.2, 1.4)[k], y, Z + 3.85, 4.0, "t_iron", 'y', (1, -1)[k])           # two sharks overhead
     m.box("g_black", (0, 8.0, Z + 3.85), (1.8, 1.2, 0.06))                  # a ray gliding overhead
-    # second pass (B760 realism): a dark steel walkway (g_black read as a void in Unity run 51630398014) down the tunnel with blue edge lights, and the acrylic panel joints
+    # second pass (B760 realism): blue edge lights down the mosaic walkway (a dark walkway over it read as a void in
+    # Unity runs 51630398014 and 51637484823), and the acrylic panel joints
     # as slim frames every 2.4 m, so the tunnel reads as glass panels and not a cobbled street
     ty_mid, ty_len = (TY0 + TY1) / 2 + 1.0, TY1 - TY0 - 2.0
-    m.box("t_iron", (0, ty_mid, Z + 0.034), (6.8, ty_len, 0.012))
     for sx in (-1, 1):
         m.box("lamp_glass", (sx * 3.3, ty_mid, Z + 0.042), (0.06, ty_len, 0.01))
         m.box("t_iron", (sx * 3.55, ty_mid, Z + 0.12), (0.3, ty_len, 0.24))             # the sill the glass stands on
@@ -5517,8 +5517,16 @@ def lm_university_in(m):
         table(m, -8.0, y, 0.0, w=24.0, d=1.0, top="t_wood", legs="t_wood")
         for s in (-1, 1):
             m.box("t_wood", (-8.0, y + s * 0.8, 0.45), (24.0, 0.4, 0.08))
+            for q in range(9):                                      # the benches stand on legs (they floated)
+                m.box("t_wood", (-19.6 + q * 2.9, y + s * 0.8, 0.205), (0.08, 0.32, 0.41))
+            m.box("t_wood", (-8.0, y + s * 0.8, 0.12), (23.4, 0.05, 0.05))
+        m.box("t_red", (-8.0, y, 0.757), (23.0, 0.32, 0.012))              # a college-red runner down each table
         for q in range(8):
             m.cyl("g_gold", (-19.0 + q * 3.1, y, 0.75), 0.05, 0.3, sides=6)
+            m.cyl("t_white", (-19.0 + q * 3.1, y, 1.05), 0.025, 0.14, sides=6)      # the candle
+            for s in (-1, 1):                                       # places laid: a plate each side
+                if q < 7:
+                    m.cyl("t_white", (-17.45 + q * 3.1, y + s * 0.3, 0.75), 0.13, 0.015, sides=14)
     m.box("t_wood", (14.0, y1 - 1.6, 0.25), (8.0, 2.4, 0.5))               # the dais with a lectern
     m.box("t_wood", (14.0, y1 - 1.8, 1.1), (0.8, 0.6, 1.2))
     for k in range(6):                                              # portraits of past deans

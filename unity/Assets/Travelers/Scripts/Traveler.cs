@@ -36,6 +36,9 @@ namespace Travelers
         // Memory (TravelerMemory): the seed every look roll comes from, the horse coat roll, and, for one you have
         // met before, what they remember of you.
         public int seed, coat;
+        // The headwear Dress put on (Rider.Headwear kind and colors), for TravelerCamp.
+        public string hat = "";
+        public Color hatShell, hatTrim;
         public TravelerMemory.Known known;
         /// <summary>True when this one rode out as someone you met on an earlier day.</summary>
         public bool returning;
@@ -344,6 +347,7 @@ namespace Travelers
             Color[] shells = { new Color(0.08f, 0.08f, 0.09f), new Color(0.09f, 0.12f, 0.22f), new Color(0.3f, 0.22f, 0.15f) };
             Color shell = hat == "helmet" ? shells[body.Next(shells.Length)] : felts[body.Next(felts.Length)];
             Color trim = hat == "helmet" ? new Color(0.05f, 0.05f, 0.05f) : shell * 0.6f;
+            this.hat = hat; hatShell = shell; hatTrim = trim;      // kept so the camp can take a helmet off and put it back
             try { Rider.Headwear.Put(fig.gameObject, hat, shell, trim, hat == "helmet" ? 0.16f : 0.08f); }
             catch (System.Exception e) { Debug.LogWarning("[Travelers] hat: " + e.Message); }
             try { Rider.TallBoots.Fit(fig.gameObject); }          // tall boots tucked over the breeches, as on your rider
