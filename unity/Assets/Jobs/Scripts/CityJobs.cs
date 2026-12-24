@@ -268,6 +268,7 @@ namespace Jobs
         int next;
         float endsAt;           // in game hours from day 0 (day * 24 + hour)
         float bonus;            // the pony bonus, fixed when the shift starts
+        int tips;               // coins tipped on this shift (ShiftMoments, at most one tip a shift), paid unscaled at the end
 
         static float Now => RanchClock.Instance != null ? RanchClock.Instance.day * 24f + RanchClock.Instance.hour : Time.time / 60f;
 
@@ -342,6 +343,7 @@ namespace Jobs
         {
             stops.Clear();
             next = 0;
+            tips = 0;
             var steps = j.id == "delivery" ? DeliveryRound(Day) : j.steps;
             var ring = j.id == "ranger" ? ParkLoop : Spots;
             int spot = 0;
@@ -371,11 +373,18 @@ namespace Jobs
             int done = next, total = Mathf.Max(1, stops.Count);
             int pay = Mathf.RoundToInt(PayNow(j) * (1f + bonus) * done / (float)total);
             int xp = done == total ? j.xp : Mathf.RoundToInt(j.xp * done / (float)total);
+            int tipped = tips;  // tips are paid on top, not scaled by stops done
+            tips = 0;
             string note = pay > 0 || xp > 0 ? RanchWallet.Earn(pay, xp) : "no pay";
+            if (tipped > 0)
+            {
+                RanchWallet.Earn(tipped, 0);
+                note = (pay > 0 || xp > 0 ? note + ", " : "") + $"plus {tipped} coins in tips";
+            }
             if (done > 0)
             {
                 RanchStore.SetInt("job_shifts_" + j.id, Shifts(j) + 1);
-                RanchStore.SetInt("job_earned_" + j.id, Earned(j) + pay);
+                RanchStore.SetInt("job_earned_" + j.id, Earned(j) + pay + tipped);
                 RanchStore.Flush();
             }
             stops.Clear();
@@ -482,8 +491,11 @@ namespace Jobs
                             next++;
                             if (next >= stops.Count) { string last = !string.IsNullOrEmpty(s.tip) ? s.tip : DoneLine(shift, next - 1); EndShift((last != null ? last + "\n" : "") + "Shift done, well worked!"); return; }
                             string line = !string.IsNullOrEmpty(s.tip) ? s.tip : DoneLine(shift, next - 1);
-                            if (!string.IsNullOrEmpty(line)) Say(line + "\nNext: " + stops[next].what + ".", string.IsNullOrEmpty(s.tip) ? 4f : 6f);
-                            else Say("Done: " + s.what + ".  Next: " + stops[next].what + ".", 3f);
+                            var moment = ShiftMoments.Pick(shift.id, Day, next - 1, tips == 0);
+                            tips += moment.tip;
+                            string extra = string.IsNullOrEmpty(moment.line) ? "" : "\n" + moment.line;
+                            if (!string.IsNullOrEmpty(line)) Say(line + extra + "\nNext: " + stops[next].what + ".", (string.IsNullOrEmpty(s.tip) ? 4f : 6f) + (extra.Length > 0 ? 2f : 0f));
+                            else Say("Done: " + s.what + "." + (extra.Length > 0 ? extra + "\n" : "  ") + "Next: " + stops[next].what + ".", extra.Length > 0 ? 5f : 3f);
                         }
                     }
                 }
@@ -587,7 +599,10 @@ namespace Jobs
             if (Time.time < saidUntil && said.Length > 0 && !pageOpen)
             {
                 float sy = shift != null ? EndRect().yMax + Unit * 0.3f : GameScreen.height * 0.26f;      // under the shift box and its End shift button
-                var r = new Rect(GameScreen.width * 0.12f, sy, GameScreen.width * 0.76f, f * 3.2f);
+                float w = GameScreen.width * 0.76f;
+                // Tall enough for the stop line, a shift moment and "Next: ...", however they wrap.
+                float h = Mathf.Max(f * 3.2f, label.CalcHeight(new GUIContent(said), w - f) + f * 0.8f);
+                var r = new Rect(GameScreen.width * 0.12f, sy, w, h);
                 Box(r, new Color(0f, 0f, 0f, 0.6f));
                 RanchHud.Label(r, said, label);
             }
