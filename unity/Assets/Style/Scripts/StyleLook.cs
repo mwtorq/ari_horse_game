@@ -526,7 +526,7 @@ namespace Style
                 if (m.HasProperty(BaseMap))
                 {
                     var map = m.GetTexture(BaseMap);
-                    var copy = Painted(map);
+                    var copy = SeaStone(m.name) ?? Painted(map);
                     if (copy != null && copy != map) { keep.map = map; keep.paintedMap = copy; m.SetTexture(BaseMap, copy); }
                 }
                 if (IsLeaf(m.name) && m.HasProperty(Cutoff))
@@ -632,7 +632,7 @@ namespace Style
             foreach (var kv in mats)
             {
                 var m = kv.Key;
-                if (m == null || !m.HasProperty(BaseMap)) continue;
+                if (m == null || !m.HasProperty(BaseMap) || SeaStone(m.name) != null) continue;
                 var now = m.GetTexture(BaseMap);
                 if (now == null) continue;
                 var plain = now == kv.Value.paintedMap ? kv.Value.map : now;       // the picture under our copy
@@ -758,6 +758,16 @@ namespace Style
         static bool groundLooked;
 
         /// <summary>The repainted copy of a texture, by the same name, or null when there is none.</summary>
+        /// <summary>The sea city's own stone (domes, plinths, paving) takes calm drawn masonry (Tools/style/
+        /// paint_mer_stone.py) in place of the busy photo stone it shares with the town.</summary>
+        static Texture2D SeaStone(string material)
+        {
+            string n = material.StartsWith("Town_m_stone") ? "mer_stone" : material.StartsWith("Town_m_mosaic") ? "mer_mosaic" : null;
+            if (n == null) return null;
+            if (!painted.TryGetValue(n, out var copy)) { copy = Resources.Load<Texture2D>("Style/Tex/" + n); painted[n] = copy; }
+            return copy;
+        }
+
         static Texture2D Painted(Texture t)
         {
             if (t == null) return null;
