@@ -116,7 +116,7 @@ namespace Travelers
             "Dry Wells is a dusty stop south of here. Water your horse before.",
             "The City Horse Market has horses from all over. Bring plenty of coins.",
             "The Equestrian Center in the city puts on grand shows.",
-            "The Beach is just southwest of here. Shells wash up after a storm.",
+            "The Beach is up northwest of your ranch, on the sea. Shells wash up after a storm.",
             "Heather's Farm is north of town, and Liz's Farm south of it.",
             "The Dressage Arena and the Jump Ring are just east of town.",
             "The Racetrack is past the Jump Ring. Fast horses race there.",
