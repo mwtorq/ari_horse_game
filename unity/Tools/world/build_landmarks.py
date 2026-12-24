@@ -1448,7 +1448,7 @@ def medallion(m, x, y, z, r, rings=("t_wood_old", "t_trim", "g_gold", "t_plaster
 
 
 def shade(m, x, y, z, w, d, layers=6, grow=0.12):
-    """B1038 baked-shadow fake: stacked see-through dark sheets (t_shade, about 7% each), smallest on top, so the
+    """B1038 baked-shadow fake: stacked see-through dark sheets (t_shade, about 10% each), smallest on top, so the
     floor darkens softly toward the middle of whatever stands there (counters, benches, kiosks)."""
     for k in range(layers):
         g = grow * (layers - 1 - k)
