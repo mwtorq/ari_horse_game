@@ -1244,7 +1244,6 @@ def bank(m):
     # standing desks for writing out slips, benches, potted palms, a rope line and chandeliers
     for x in (-4.0, 4.0):                                                 # B1030: panelled pedestal desks, not crates
         pedestal_desk(m, x, -2.0, F, w=2.6, d=1.0, h=1.1)
-        m.box("t_glass", (x, -2.0, F + 1.34), (2.2, 0.03, 0.4))              # a glass divider with a brass rail
         m.box("g_gold", (x, -2.0, F + 1.55), (2.24, 0.04, 0.03))
         for e in (-1.1, 1.1):
             m.cyl("g_gold", (x + e, -2.0, F + 1.1), 0.02, 0.45, sides=6)
@@ -1397,7 +1396,7 @@ def runner(m, x, y, z, w, d, field="t_red", border="t_wood_old", line="g_gold", 
                 m.box("g_cream", (x + e * (w / 2 + 0.06), y + v, z + 0.038), (0.12, 0.03, 0.006))
 
 
-def medallion(m, x, y, z, r, rings=("t_wood_old", "t_trim", "g_gold", "t_stone"), star=("t_wood_old", "t_trim"), points=8):
+def medallion(m, x, y, z, r, rings=("t_wood_old", "t_trim", "g_gold", "t_plaster"), star=("t_wood_old", "t_trim"), points=8):
     """An inlaid stone compass in the floor: concentric marble rings and a star of long and short points."""
     for k, mt in enumerate(rings):
         m.cyl(mt, (x, y, z + 0.034 + 0.006 * k), r * (1.0 - 0.07 * k), 0.006, sides=40)
@@ -1555,8 +1554,10 @@ def showcase(m, x, y, z, w=2.6, d=0.8, h=1.05, base=0.55, body="t_wood_old", pan
         n_ = max(1, int(w / 0.9))
         u = -w / 2 + (k + 0.5) * w / n_
         m.box(panel, (x + u, y - d / 2 - 0.012, z + base / 2 + 0.04), (w / n_ - 0.16, 0.02, base - 0.3))
-    m.box("t_glass", (x, y, z + (base + h) / 2), (w - 0.04, d - 0.04, h - base))
-    m.box(body, (x, y, z + h + 0.02), (w + 0.04, d + 0.04, 0.04))
+    m.box("t_glass", (x, y, z + h - 0.01), (w - 0.04, d - 0.04, 0.02))        # glass top (solid glass boxes read black)
+    for su in (-1, 1):
+        m.box(body, (x, y + su * (d / 2 - 0.02), z + h + 0.02), (w + 0.04, 0.08, 0.04))
+        m.box(body, (x + su * (w / 2 - 0.02), y, z + h + 0.02), (0.08, d + 0.04, 0.04))
     for su in (-1, 1):
         for sv in (-1, 1):
             m.box("g_gold", (x + su * (w / 2 - 0.02), y + sv * (d / 2 - 0.02), z + (base + h) / 2), (0.035, 0.035, h - base))
@@ -5630,7 +5631,7 @@ def city_hall_in(m):
     m.cyl("t_roof_green", (0, 2, zt + 10.1), 4.5, 3.6, sides=20, r1=0.4)
     m.cyl("g_gold", (0, 2, zt + 13.7), 0.15, 1.6, sides=6, r1=0.02)
     # inside: the rotunda lobby with a seal on the floor, the clerk's counter, a grand stair to the gallery
-    medallion(m, 0, -4.0, F, 2.3, rings=("t_wood_old", "g_gold", "t_trim", "t_wall_blue", "t_stone"))   # B1034 inlaid seal
+    medallion(m, 0, -4.0, F, 2.3, rings=("t_wood_old", "g_gold", "t_trim", "t_wall_blue", "t_plaster"))   # B1034 inlaid seal
     RX = 7.0                                                              # walls of the side rooms
     for sx in (-1, 1):
         wall_y(m, "t_wall_butter", sx * RX, y0, y1, F, F + HH, 0.25, [(-6.0, 2.2, 3.0), (6.0, 2.2, 3.0)])
