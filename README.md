@@ -440,7 +440,7 @@ Use those only for testing a branch.
   The clock shows the season and its day, and the year from the second year on.
   Championship Grand Finals still come every three game weeks.
   The grass, wildflowers and broadleaf trees change color (fresh lime-green spring, sun-dried golden-green summer, gold and rust fall with fallen leaves lying in the grass, snow-covered winter: snow on the ground with dry straw showing through, out across the farm fields too, grass clumps sunk low in the drifts, in the same white as the snow around them with only dry tips showing, snow on the roofs, dirt paths with soft-edged patches of old, crusty snow and grass that thins out raggedly toward them, and a few dark brown leaves left on the trees, with only a light dusting of snow, so far trees never look like white blossom),
-  and the sky and fog shift with them (in winter the snow brightens the light, so snowfields read white in low winter sun).
+  and the sky and fog shift with them (in winter the snow brightens the light, so snowfields and shaded slopes read white in low winter sun).
   In winter, footprints and hoof prints show in the snow, in both looks.
   The tundra keeps its snow all year.
 - **Kitchen garden:** six raised beds in the picket-fenced yard.
