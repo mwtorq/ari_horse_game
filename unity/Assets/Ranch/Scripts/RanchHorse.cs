@@ -487,6 +487,9 @@ namespace Ranch
             restUntil = Time.time + Random.Range(6f, 12f);
         }
 
+        /// <summary>The turn being asked for now, -1 (left) to 1 (right).</summary>
+        public float Steering => steer;
+
         /// <summary>Rider input: steer is -1 (left) to 1 (right).</summary>
         public void Steer(float amount)
         {

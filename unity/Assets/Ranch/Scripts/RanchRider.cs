@@ -197,7 +197,33 @@ namespace Ranch
                 spine.rotation = Quaternion.AngleAxis(lean + bounce, transform.right) * spine.rotation;
             if (pelvis != null)
                 pelvis.rotation = Quaternion.AngleAxis(-bounce * 0.5f, transform.right) * pelvis.rotation;
+            LookAhead(dt);
             Hands();
+        }
+
+        // ------------------------------------------------------------------ looking where she rides
+        // A rider looks where she is going (B659): into a turn the head turns first and furthest, the shoulders a
+        // little after it. Before, she stared straight between the horse's ears through every turn.
+        Transform riderHead, riderNeck, riderChest;
+        float lookTurn;
+        bool lookFound;
+
+        void LookAhead(float dt)
+        {
+            if (!lookFound)
+            {
+                lookFound = true;
+                riderHead = Bone(HumanBodyBones.Head, "head");
+                riderNeck = Bone(HumanBodyBones.Neck, "neck_01");
+                riderChest = Bone(HumanBodyBones.Chest, "spine_03");
+            }
+            float want = horse.Speed > 0.2f || horse.Pivoting ? horse.Steering : 0f;
+            lookTurn = Mathf.Lerp(lookTurn, want, 1f - Mathf.Exp(-4f * dt));
+            if (Mathf.Abs(lookTurn) < 0.01f) return;
+            Vector3 up = horse.transform.up;
+            if (riderChest != null && riderChest != spine) riderChest.Rotate(up, lookTurn * 7f, Space.World);
+            if (riderNeck != null) riderNeck.Rotate(up, lookTurn * 10f, Space.World);
+            if (riderHead != null) riderHead.Rotate(up, lookTurn * 16f, Space.World);
         }
 
         // ------------------------------------------------------------------ hands on the reins

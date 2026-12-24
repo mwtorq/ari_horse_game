@@ -8,6 +8,8 @@ namespace Ranch
     /// and both lie back at a flat gallop. Nothing here has a clip in the model, so the eyelid and ear bones are
     /// turned a little after the animation each frame. Works on the Paint body's bones (BN_L_Ear_00, BN_L_UP_Eyelid
     /// and so on); a rig without them is left alone. Added by RanchHorse.
+    /// Breathing too (B658): the flanks rise and fall and the nostrils open with each breath, slowly at rest (about 12
+    /// a minute) and hard and fast after a gallop (up to about 80 a minute), easing back over half a minute.
     /// </summary>
     [DefaultExecutionOrder(90)]
     public class RanchHorseFace : MonoBehaviour
@@ -32,6 +34,9 @@ namespace Ranch
         Part[] upLids, lowLids; // left, right
         readonly float[] earTurn = new float[2], earWant = new float[2], earUntil = new float[2];
         float back, prick, blink = 1f, blinkAt, nextLook;
+        Transform belly, noseL, noseR;
+        Vector3 bellyScale, noseScaleL, noseScaleR;
+        float effort, breath;
         bool found;
 
         void Start()
@@ -59,16 +64,40 @@ namespace Ranch
             var l = new[] { Bone(root, "BN_L_BT_Eyelid"), Bone(root, "BN_R_BT_Eyelid") };
             if (u[0] != null && u[1] != null && l[0] != null && l[1] != null && u[0].end != null && u[1].end != null && l[0].end != null && l[1].end != null)
             { upLids = u; lowLids = l; }
+            var bp = Bone(root, "BN_Stomach");
+            if (bp != null) { belly = bp.t; bellyScale = belly.localScale; }
+            var nl = Bone(root, "BN_L_Nose"); var nr = Bone(root, "BN_R_Nose");
+            if (nl != null && nr != null) { noseL = nl.t; noseR = nr.t; noseScaleL = noseL.localScale; noseScaleR = noseR.localScale; }
+        }
+
+        /// <summary>Effort builds over about 12 s of galloping and wears off over about 35 s; the breath follows it.</summary>
+        void Breathe(float dt)
+        {
+            float top = horse.gaitSpeeds[horse.gaitSpeeds.Length - 1];
+            float work = Mathf.InverseLerp(horse.gaitSpeeds[2], top, horse.Speed);
+            effort = Mathf.MoveTowards(effort, work, dt / (work > effort ? 12f : 35f));
+            float perMinute = Mathf.Lerp(12f, 80f, effort);
+            breath += dt * perMinute / 60f * Mathf.PI * 2f;
+            if (breath > Mathf.PI * 2f) breath -= Mathf.PI * 2f;
+            float inOut = Mathf.Sin(breath) * 0.5f + 0.5f;          // 0 breathed out, 1 breathed in
+            if (belly != null) belly.localScale = bellyScale * (1f + Mathf.Lerp(0.012f, 0.05f, effort) * inOut);
+            if (noseL != null)
+            {
+                float flare = 1f + Mathf.Lerp(0.03f, 0.3f, effort) * inOut;
+                noseL.localScale = noseScaleL * flare;
+                noseR.localScale = noseScaleR * flare;
+            }
         }
 
         void LateUpdate()
         {
-            if (horse == null || (ears == null && upLids == null)) return;
+            if (horse == null || (ears == null && upLids == null && belly == null)) return;
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
             var cam = Camera.main;
             if (cam != null && (cam.transform.position - transform.position).sqrMagnitude > 45f * 45f) return;
             Think(dt);
+            Breathe(dt);
             Pose(1f - blink);
         }
 
