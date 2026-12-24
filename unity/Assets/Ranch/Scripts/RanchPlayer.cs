@@ -149,6 +149,13 @@ namespace Ranch
             if (RanchMap.IsOpen) { move = Vector2.zero; look = Vector2.zero; }
 
             float dt = Time.deltaTime;
+            if (mount != null && steppingDown != null)
+            {
+                // Swinging down: the horse stands while she gets off.
+                mount.Steer(0f);
+                if (steppingDown.OffDone || !steppingDown.Climbing) DismountHorse();
+                return;
+            }
             if (mount != null) { UpdateRiding(move, look, dt); return; }
             FindNearHorse();
 
@@ -327,6 +334,7 @@ namespace Ranch
         {
             if (leading != null) { if (leading != h) leading.Lead(null); leading = null; }
             if (lastMount != null && lastMount != h) lastMount.StayWith(null);
+            steppingDown = null;
             mount = h;
             lastMount = h;
             sipsSeen = -1;
@@ -340,6 +348,8 @@ namespace Ranch
             camFocusFresh = true;
             if (view != null) view.SetParent(null, true);
             SeatRider(h);
+            var climber = riderFigure != null ? riderFigure.GetComponent<RanchRider>() : null;
+            if (climber != null) climber.ClimbOn();    // steps up and swings over (B783)
         }
 
         /// <summary>Puts the rider figure on a horse's seat (its seat anchor on the seat point), or hides it.</summary>
@@ -457,8 +467,21 @@ namespace Ranch
             if (!SettleInStall(h)) Say((h.Needs != null ? h.Needs.displayName : "The horse") + " is turned out here.");
         }
 
+        // Getting off with the button plays the rider's swing down first (B783), seen from the riding view; then the
+        // view goes to the ground as before. Other callers (GetOff) still get off at once.
+        RanchRider steppingDown;
+
+        void StepDown()
+        {
+            if (steppingDown != null) return;
+            var rider = riderFigure != null ? riderFigure.GetComponent<RanchRider>() : null;
+            if (rider != null && rider.ClimbOff()) steppingDown = rider;
+            else DismountHorse();
+        }
+
         void DismountHorse()
         {
+            steppingDown = null;
             RanchHorse h = mount;
             mount = null;
             h.Dismount();
@@ -1123,7 +1146,7 @@ namespace Ranch
                     GUI.color = new Color(1f, 1f, 1f, 0.9f);
                 }
                 DrawJumpTiming();
-                if (Ranch.RanchHud.Button(ActionRect(0), "Get off", buttonStyle)) { DismountHorse(); GUI.color = Color.white; return; }
+                if (Ranch.RanchHud.Button(ActionRect(0), "Get off", buttonStyle)) { StepDown(); GUI.color = Color.white; return; }
                 if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
                 hintStyle.fontSize = Mathf.Max(16, Ranch.RanchHud.FontBase / 22);
                 var gr = new Rect(0f, GameScreen.height * 0.04f, GameScreen.width, GameScreen.height * 0.08f);

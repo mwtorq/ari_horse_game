@@ -1,65 +1,132 @@
 # CLAUDE.md: standing rules for A Horse Chapter
 
-The full history, decisions and verbatim user prompts are in [`docs/build-handoff.md`](docs/build-handoff.md). Read it before design, art, CI or engine work. When an instruction from the user is newer than that file, the newer instruction wins.
+The full history, decisions and verbatim user prompts are in [`docs/build-handoff.md`](docs/build-handoff.md).
+Read it before design, art, CI or engine work.
+When an instruction from the user is newer than that file, the newer instruction wins.
 
-**Mandatory context for every revision:** re-read [`docs/request-backlog.md`](docs/request-backlog.md) (every bug, request and ban, by B-ID) and [`docs/game-design-42.md`](docs/game-design-42.md) (the 42-point design checklist) before each change. Don't do vignette-only work that ignores the rest of the game.
+**Mandatory context for every revision:** re-read [`docs/request-backlog.md`](docs/request-backlog.md) (every bug, request and ban, by B-ID) and [`docs/game-design-42.md`](docs/game-design-42.md) (the 42-point design checklist) before each change.
+Don't do vignette-only work that ignores the rest of the game.
 
 Also read [`docs/world-map-guide.md`](docs/world-map-guide.md) (world layout and the 14 map elements that must stay) before world or map work, and [`docs/preferences.md`](docs/preferences.md) (the user's dated preference log, in which later entries override earlier ones) before art, onboarding or CI work.
 
 ## What we are building
 
-- **A Horse Chapter** (also the app's display name; the user retired "Horse Game" on Dec 19, 2026, so call it A Horse Chapter everywhere): a native **3D game for iPhone and iPad, and for Android phones and tablets** (the Android copy, from Dec 23, 2026, is the same game from the same Unity project), character and horse driven. Ride, care, show, race, plus quests. Full scope is the 42-point design plus the request backlog; **100% feature parity**, never a cut-down demo.
-- **Look:** REALISTIC is a hard ship gate. Judge against the realistic concept art (Unity Milestone 1 target: the "farm fifteen years ago" storyboard frame). Never blocky, voxel, Minecraft-like, bubbly or chibi; matte dry turf, not wet or pond-green ground; hinged stall gates on posts; rider sits astride.
-- **World:** vast, made of interlocked pieces if needed. Compass: desert SW, tundra SE, city NE, underwater city NW. Keep every element of the user's map (see `docs/world-map-guide.md`). Town hub stays its current size.
-- **Engine direction:** Unity 6.3 LTS (`6000.3.29f1`) with URP, Milestone 1 on PR #50 (`unity/` folder). Fallback is Godot 4. The Swift/SceneKit app in `HorseGame/` is the current shipping app until Unity passes the user's 70% judgment. The web build in `web-3d-game/` is a parity reference only; **do not publish it**.
+- **A Horse Chapter** (also the app's display name;
+  the user retired "Horse Game" on Dec 19, 2026, so call it A Horse Chapter everywhere): a native **3D game for iPhone and iPad, and for Android phones and tablets** (the Android copy, from Dec 23, 2026, is the same game from the same Unity project),
+  character and horse driven.
+  Ride, care, show, race, plus quests.
+  Full scope is the 42-point design plus the request backlog; **100% feature parity**, never a cut-down demo.
+- **Look:** REALISTIC is a hard ship gate.
+  Judge against the realistic concept art (Unity Milestone 1 target: the "farm fifteen years ago" storyboard frame).
+  Never blocky, voxel, Minecraft-like, bubbly or chibi; matte dry turf, not wet or pond-green ground; hinged stall gates on posts; rider sits astride.
+- **World:** vast, made of interlocked pieces if needed.
+  Compass: desert SW, tundra SE, city NE, underwater city NW.
+  Keep every element of the user's map (see `docs/world-map-guide.md`).
+  Town hub stays its current size.
+- **Engine direction:** Unity 6.3 LTS (`6000.3.29f1`) with URP, Milestone 1 on PR #50 (`unity/` folder).
+  Fallback is Godot 4.
+  The Swift/SceneKit app in `HorseGame/` is the current shipping app until Unity passes the user's 70% judgment.
+  The web build in `web-3d-game/` is a parity reference only; **do not publish it**.
 
 ## Build and distribution
 
-- **No Mac.** GitHub-hosted macOS runners are the only Apple build machines. Check every API and symbol carefully before any CI push.
-- Bundle ID for new work: **`com.timberwilde.ahorsechapter`**. The Swift app on `main` still uses the old `com.timberwilde.horse_game`.
-- **SideStore unsigned IPA only** for packaging runs. Don't run the App Store job unless asked.
-- **iOS and Android stay identical** (user rule, Dec 23, 2026, B660, B661: "an exact representation of the iOS version - 100% parity going forward"). Every feature, fix, look and save ships on both from the same Unity project in `unity/`, in the same PR:
-  - Never add a feature to one platform only, and never keep a second copy of the game code. Platform-only code (`#if UNITY_IOS`, `#if UNITY_ANDROID`, a file under `Assets/Plugins/iOS` or `Assets/Plugins/Android`, an importer setting for "iPhone") needs its match for the other platform in the same PR, or one line in the PR saying why none is needed.
-  - Lay out every screen from `Screen.width`, `Screen.height` and `Screen.safeArea` (see `RanchHud`), never from a device name, so it fits any phone or tablet either way up. For "is this a tablet", use `DeviceFit.ScreenBudget.IsTablet`.
-  - The Android build is the `apk` job of [`.github/workflows/build.yml`](.github/workflows/build.yml): an APK to install by hand, package name `com.timberwilde.ahorsechapter`, **never published to a store**. Builds of `ongoing` always make the APK and put it beside the IPA on `unity-dev-latest` (`AHorseChapter-dev.apk`); on a thread branch add `[apk]` to the head commit only when a preview APK is really needed. It runs on Linux beside the iOS build and does not count against the one-IPA rule.
+- **No Mac.**
+  GitHub-hosted macOS runners are the only Apple build machines.
+  Check every API and symbol carefully before any CI push.
+- Bundle ID for new work: **`com.timberwilde.ahorsechapter`**.
+  The Swift app on `main` still uses the old `com.timberwilde.horse_game`.
+- **SideStore unsigned IPA only** for packaging runs.
+  Don't run the App Store job unless asked.
+- **iOS and Android stay identical** (user rule, Dec 23, 2026, B660, B661: "an exact representation of the iOS version - 100% parity going forward").
+  Every feature, fix, look and save ships on both from the same Unity project in `unity/`, in the same PR:
+  - Never add a feature to one platform only, and never keep a second copy of the game code.
+    Platform-only code (`#if UNITY_IOS`, `#if UNITY_ANDROID`, a file under `Assets/Plugins/iOS` or `Assets/Plugins/Android`, an importer setting for "iPhone") needs its match for the other platform in the same PR, or one line in the PR saying why none is needed.
+  - Lay out every screen from `Screen.width`, `Screen.height` and `Screen.safeArea` (see `RanchHud`), never from a device name, so it fits any phone or tablet either way up.
+    For "is this a tablet", use `DeviceFit.ScreenBudget.IsTablet`.
+  - The Android build is the `apk` job of [`.github/workflows/build.yml`](.github/workflows/build.yml): an APK to install by hand, package name `com.timberwilde.ahorsechapter`, **never published to a store**.
+    Builds of `ongoing` always make the APK and put it beside the IPA on `unity-dev-latest` (`AHorseChapter-dev.apk`); on a thread branch add `[apk]` to the head commit only when a preview APK is really needed.
+    It runs on Linux beside the iOS build and does not count against the one-IPA rule.
   - Don't change the APK's signing key (derived in CI from the `UNITY_LICENSE` secret by `unity/Tools/ci/android_signing_key.py`): with a different key a new APK will not install over the old one, and removing the old one removes its saves.
-- **One build workflow** (user ask, Dec 23, 2026, B670): [`.github/workflows/build.yml`](.github/workflows/build.yml) runs the README check, the iOS build (Linux export, then the macOS IPA) and the Android APK as parallel jobs, each its own check, in one run per push or PR. Don't add separate workflows for these again.
+- **One build workflow** (user ask, Dec 23, 2026, B670): [`.github/workflows/build.yml`](.github/workflows/build.yml) runs the README check, the iOS build (Linux export, then the macOS IPA) and the Android APK as parallel jobs, each its own check, in one run per push or PR.
+  Don't add separate workflows for these again.
 - **Actions minutes are precious** (macOS bills 10x Linux on a private repo):
-  - One IPA run in flight at a time; let it finish. No cancel-and-redispatch loops.
+  - One IPA run in flight at a time; let it finish.
+    No cancel-and-redispatch loops.
   - Put `[skip ci]` in work-in-progress commits, including docs-only PRs (a PR to `main` or `ongoing` triggers the macOS workflow).
   - Before pushing again after a CI failure, report the exact error.
-  - Whenever you tell the user a build time or ETA, give the linked GitHub Actions run ID with it (user rule, Dec 19, 2026). The run ID is also in the release notes of each download.
+  - Whenever you tell the user a build time or ETA, give the linked GitHub Actions run ID with it (user rule, Dec 19, 2026).
+    The run ID is also in the release notes of each download.
   - Only builds of `ongoing` publish to the `unity-dev-latest` download; feature-branch builds go to `unity-dev-preview`.
-  - **Check builds vs download builds** (Dec 23, 2026, B610-B612): a push to a thread branch is a check build (Linux only: compile, export, stills; no IPA, so it does not count against the one-IPA rule). Add `[ipa]` to the head commit only when a preview IPA is really needed. Builds of `ongoing` always make the IPA and render **no stills** (user choice) unless the commit says `[shots: ...]`.
-  - Ask only for the stills you need: `[shots: breed,people]` in the head commit (file-name prefixes, such as `world-farm` or `clothes-girl`), `[no shots]` for none; the default on thread branches is all 440 (about 10 min). Hand-started runs take `ipa` and `shots` inputs.
-  - A new push no longer cancels a running build; it waits, and only the newest waiting push builds. So push with `[skip ci]` until a change is ready to check.
-  - Don't build IPAs whose visuals fail the realism gate unless the user asks for one. An IPA handed over must include the latest work from every stream.
+  - **Check builds vs download builds** (Dec 23, 2026, B610-B612): a push to a thread branch is a check build (Linux only: compile, export, stills; no IPA, so it does not count against the one-IPA rule).
+    Add `[ipa]` to the head commit only when a preview IPA is really needed.
+    Builds of `ongoing` always make the IPA and render **no stills** (user choice) unless the commit says `[shots: ...]`.
+  - Ask only for the stills you need: `[shots: breed,people]` in the head commit (file-name prefixes, such as `world-farm` or `clothes-girl`), `[no shots]` for none; the default on thread branches is all 440 (about 10 min).
+    Hand-started runs take `ipa` and `shots` inputs.
+  - A new push no longer cancels a running build; it waits, and only the newest waiting push builds.
+    So push with `[skip ci]` until a change is ready to check.
+  - Don't build IPAs whose visuals fail the realism gate unless the user asks for one.
+    An IPA handed over must include the latest work from every stream.
 
 ## Assets, licenses and secrets
 
 - **Free assets only** unless the user approves a purchase.
-- Never commit copyrighted reference art (other games' screenshots or covers) or licensed models. The Sleipner horse may ship inside the build but must **not** be redistributed as files in the repo; it is supplied privately and git-ignored. Record every asset's license in `THIRD_PARTY_NOTICES.md`.
-- Never commit or print secret values, and never ask the user to paste one into chat. Refer to secrets by name only.
+- Never commit copyrighted reference art (other games' screenshots or covers) or licensed models.
+  The Sleipner horse may ship inside the build but must **not** be redistributed as files in the repo; it is supplied privately and git-ignored.
+  Record every asset's license in `THIRD_PARTY_NOTICES.md`.
+- Never commit or print secret values, and never ask the user to paste one into chat.
+  Refer to secrets by name only.
 
 ## Working with the user
 
-- Never address the user by a name, and don't ask for one. Use American English.
-- Give an estimate before starting new work, as percentages with ranges of the 5-hour limit, the weekly all-models limit and the weekly per-model limit (user rule, Dec 19, 2026; no dollar figures). Token counts may be added as the basis. Never call it "Copilot credits."
+- Never address the user by a name, and don't ask for one.
+  Use American English.
+- Give an estimate before starting new work, as percentages with ranges of the 5-hour limit, the weekly all-models limit and the weekly per-model limit (user rule, Dec 19, 2026; no dollar figures).
+  Token counts may be added as the basis.
+  Never call it "Copilot credits."
 - End answers with an honest confidence note, such as "(confidence: 70% ± 10%)".
-- Show every new graphic for acceptance, with full-frame before/after images and honest percentage judgments against the concept. Label previews honestly (for example, "Blender preview, not a Unity screenshot").
-- **Record every design decision** (user rule, Dec 23, 2026, B650): when the user decides how something in the game works or looks, or sets a rule, add a dated line to [`docs/design-decisions.md`](docs/design-decisions.md) in the right section, in the same PR as the work (or a docs PR with `[skip ci]` commits). Strike through any line it replaces and point to the new one. The coordinator republishes the matching page for the user.
-- Track every new ask and bug in `docs/request-backlog.md` with a new B-ID, and update its rows as work progresses. Move a row to Done only after the user confirms it live. Don't drop open items when priorities shift.
-- Don't re-ask decisions already made. Report what changed in the game, not which agents ran.
-- Propose alternatives when there is a real choice. Be token-conservative, but don't skip steps that cause rework.
+- Show every new graphic for acceptance, with full-frame before/after images and honest percentage judgments against the concept.
+  Label previews honestly (for example, "Blender preview, not a Unity screenshot").
+- **Record every design decision** (user rule, Dec 23, 2026, B650): when the user decides how something in the game works or looks, or sets a rule, add a dated line for [`docs/design-decisions.md`](docs/design-decisions.md) in the right section, in the same PR as the work (or a docs PR with `[skip ci]` commits),
+  through the PR's change file (see the merge-conflict rule under Repo and PRs).
+  Strike through any line it replaces and point to the new one.
+  The coordinator republishes the matching page for the user.
+- Track every new ask and bug in `docs/request-backlog.md` with a new B-ID, and update its rows as work progresses, through the PR's change file (see the merge-conflict rule under Repo and PRs).
+  Move a row to Done only after the user confirms it live.
+  Don't drop open items when priorities shift.
+- Don't re-ask decisions already made.
+  Report what changed in the game, not which agents ran.
+- Propose alternatives when there is a real choice.
+  Be token-conservative, but don't skip steps that cause rework.
 - "Stop" or "Pause everything" means everything; resume only when told.
 - Prefer reading specific files and `git log` / `git show` over slow repo-wide searches.
-- Say "Ride and Rescue proportions plus ranch neutrals," never "Barbie Closet." Say "rebublish" when speaking of the concept gallery.
+- Say "Ride and Rescue proportions plus ranch neutrals," never "Barbie Closet."
+  Say "rebublish" when speaking of the concept gallery.
 
 ## Repo and PRs
 
-- `main` is the default branch. **`ongoing` is the working branch** (restored Dec 19, 2026): open every feature PR from its own branch into `ongoing`, then the user merges `ongoing` into `main`. There is no `dev`. The user merges.
-- **Every 10 PRs into `ongoing`, open an `ongoing` → `main` PR** (user rule, Dec 23, 2026): count from the last `ongoing` → `main` merge. It holds **exactly 10** (user, Dec 23, 2026): when the 10th merges, cut a branch `ongoing-to-main-<10th PR number>` at that PR's merge commit and open the PR into `main` from it, even if more PRs merge meanwhile; the check build on that branch is its check (don't wait for a later `ongoing` build). Title it with what players get, list the 10 PRs in the body, and check the README is current. The README thread does this on its 10-minute CI watch (`/mnt/project-files/ci-watch/count.sh` prints the 10th merge commit). The user merges it.
-- Protection: `main` requires a PR for every change, with no force-push or deletion. `ongoing` blocks force-push and deletion, so update it only with fast-forwards or merges.
+- `main` is the default branch.
+  **`ongoing` is the working branch** (restored Dec 19, 2026): open every feature PR from its own branch into `ongoing`, then the user merges `ongoing` into `main`.
+  There is no `dev`.
+  The user merges.
+- **Every 10 PRs into `ongoing`, open an `ongoing` → `main` PR** (user rule, Dec 23, 2026): count from the last `ongoing` → `main` merge.
+  It holds **exactly 10** (user, Dec 23, 2026): when the 10th merges, cut a branch `ongoing-to-main-<10th PR number>` at that PR's merge commit and open the PR into `main` from it, even if more PRs merge meanwhile; the check build on that branch is its check (don't wait for a later `ongoing` build).
+  Title it with what players get, list the 10 PRs in the body, and check the README is current.
+  The README thread does this on its 10-minute CI watch (`/mnt/project-files/ci-watch/count.sh` prints the 10th merge commit).
+  The user merges it.
+- Protection: `main` requires a PR for every change, with no force-push or deletion.
+  `ongoing` blocks force-push and deletion, so update it only with fast-forwards or merges.
 - Keep exclusive files per work track; don't fight another stream's files.
-- **Names say what is inside** (user rule, Dec 22, 2026): give every PR a title that lists what changes in the game, in plain words, and never put `[skip ci]` in a PR title (if the repository's merge commits take the PR title, a skip marker there skips the build). The download's release title lists the PRs in the build.
-- **Keep `README.md` up to date** (user rule, Dec 20, 2026): every PR that adds or changes a player-facing feature also updates the README's "The game" and "What's in the game" sections (and the 42-point status table when a design point moves) in the same PR. Mark unmerged work as in progress, and refresh the screenshots when the look changes noticeably. The **README check** (the `readme` job of `.github/workflows/build.yml`, B641) fails any PR into `ongoing` or `main` that changes `unity/Assets/**` without changing `README.md`; for a change no player can see, write `[no readme]` in the PR description. Describe a PR's own features as built (they are, once it merges); mark *in progress* only work that is not in that PR, and put new lines in the section they belong to, not at the end of Riding.
+- **Names say what is inside** (user rule, Dec 22, 2026): give every PR a title that lists what changes in the game, in plain words, and never put `[skip ci]` in a PR title (if the repository's merge commits take the PR title, a skip marker there skips the build).
+  The download's release title lists the PRs in the build.
+- **No merge conflicts on shared docs** (user: "Mitigate that", Dec 23, 2026, B812):
+  - Don't edit `docs/request-backlog.md` or `docs/design-decisions.md` in a feature PR.
+    Put new and changed backlog rows and new decision lines in a new file `docs/changes/<branch>-<YYYYMMDD-HHMM>.md` (format in [`docs/changes/README.md`](docs/changes/README.md)).
+    After the merge into `ongoing`, the `fold-docs` job of `build.yml` folds them in and deletes the file.
+    Use a new file for each PR.
+  - Keep `README.md` and `docs/design-decisions.md` one sentence per line: run `python3 -I tools/docs/one_sentence_per_line.py README.md` before committing.
+    The build fails a PR that puts two sentences on one line, or a change file whose section doesn't exist.
+  - Before reporting a PR ready, merge the latest `ongoing` into it and check that GitHub shows it mergeable.
+- **Keep `README.md` up to date** (user rule, Dec 20, 2026): every PR that adds or changes a player-facing feature also updates the README's "The game" and "What's in the game" sections (and the 42-point status table when a design point moves) in the same PR.
+  Mark unmerged work as in progress, and refresh the screenshots when the look changes noticeably.
+  The **README check** (the `readme` job of `.github/workflows/build.yml`, B641) fails any PR into `ongoing` or `main` that changes `unity/Assets/**` without changing `README.md`; for a change no player can see, write `[no readme]` in the PR description.
+  Describe a PR's own features as built (they are, once it merges); mark *in progress* only work that is not in that PR, and put new lines in the section they belong to, not at the end of Riding.
