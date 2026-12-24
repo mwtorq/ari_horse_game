@@ -59,6 +59,7 @@ namespace People.EditorTools
             var seen = new Dictionary<string, int>();
             var listed = Spots();
             var extra = CitySpots(listed);
+            extra.AddRange(CountrySpots(listed));
             var all = new Spot[listed.Length + extra.Count];
             listed.CopyTo(all, 0); extra.CopyTo(all, listed.Length);
             int spread = Spread(all);
@@ -115,6 +116,56 @@ namespace People.EditorTools
 
         [Serializable] class Landmark { public string name, model; public float x, z, doorX, doorZ, face; }
         [Serializable] class LandmarkFile { public Landmark[] landmarks; }
+        [Serializable] class Front { public string name; public float x, z, face; }
+        [Serializable] class FrontFile { public Front[] shops, inns; }
+
+        /// <summary>Small towns, villages and homesteads (B652): one or two people outside each small-town shop's
+        /// front (shells are 9 x 10 m, so the front is ~5 m out; they stand 7 to 9 m out, to one side of the door), and
+        /// one or two at each homestead (props.json "inns"), 8 to 11 m in front of the house. The main town and the
+        /// city have their own cast. Background bodies, re-handed by Spread; fixed seed.</summary>
+        /// <summary>Shop and homestead fronts in props.json as (x, z, face), for stills.</summary>
+        internal static List<Vector3> Fronts(bool inns)
+        {
+            var list = new List<Vector3>();
+            if (!File.Exists(PropsFile)) return list;
+            var f = JsonUtility.FromJson<FrontFile>(File.ReadAllText(PropsFile));
+            var a = inns ? f.inns : f.shops;
+            if (a != null) foreach (var s in a) list.Add(new Vector3(s.x, s.z, s.face));
+            return list;
+        }
+
+        static List<Spot> CountrySpots(Spot[] listed)
+        {
+            var list = new List<Spot>();
+            if (!File.Exists(PropsFile)) return list;
+            var f = JsonUtility.FromJson<FrontFile>(File.ReadAllText(PropsFile));
+            Vector2 town = Vector2.zero, city = Vector2.zero; bool hasTown = false, hasCity = false;
+            foreach (var s in listed)
+            {
+                if (!hasTown && s.place == "town") { town = new Vector2(s.x - s.dx, s.z - s.dz); hasTown = true; }
+                if (!hasCity && s.place == "city") { city = new Vector2(s.x - s.dx, s.z - s.dz); hasCity = true; }
+            }
+            bool InCity(Vector2 p) { var d = p - city; return hasCity && d.x > -1000f && d.x < 1040f && d.y > -950f && d.y < 1140f && d.x + d.y > -950f; }
+            var rnd = new System.Random(652);
+            void Add(Front fr, float near, float far, bool inn)
+            {
+                var p = new Vector2(fr.x, fr.z);
+                if ((hasTown && (p - town).magnitude < 110f) || InCity(p)) return;
+                var fwd = new Vector2(Mathf.Sin(fr.face * Mathf.Deg2Rad), Mathf.Cos(fr.face * Mathf.Deg2Rad));
+                var side = new Vector2(fwd.y, -fwd.x);
+                int n = 1 + (rnd.NextDouble() < 0.5 ? 1 : 0);
+                for (int k = 0; k < n; k++)
+                {
+                    var q = p + fwd * (near + (float)rnd.NextDouble() * (far - near)) + side * ((k == 0 ? -1f : 1f) * (1.8f + (float)rnd.NextDouble() * 1.5f));
+                    list.Add(new Spot { prefab = list.Count % 2 == 0 ? "Background_Female_Adult_04" : "Background_Male_Adult_05", place = inn ? "homestead" : "smalltown",
+                        x = q.x, z = q.y, yaw = fr.face + 180f + (float)(rnd.NextDouble() * 80 - 40), wander = inn ? 5f : 3f, role = "background" });
+                }
+            }
+            if (f.shops != null) foreach (var s in f.shops) Add(s, 7f, 9f, false);
+            if (f.inns != null) foreach (var s in f.inns) Add(s, 8f, 11f, true);
+            Debug.Log($"[People] country cast: {list.Count} spots outside small-town shops and homesteads");
+            return list;
+        }
         const string PropsFile = "Assets/World/Data/props.json";
 
         /// <summary>The resized city (B652): a worker or two outside every landmark's door, and pedestrians on the
