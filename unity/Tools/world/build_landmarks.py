@@ -1074,6 +1074,41 @@ def post_office(m):
     for x, y in spots:
         pendant(m, x, y, top, drop=2.4)
     LAMPS["LM_PostOffice"] = [(-6.0, -2.0, 2.6), (6.0, -2.0, 2.6), (0.0, 4.0, 2.4)]
+    # second pass (Unity stills, run 51591688635, showed a flat ceiling over a wide bare floor): plaster beams on the
+    # column lines and across the hall, a frieze band under the ceiling, palms by the doors, a parcel trolley, a
+    # wall map of the postal routes and a hanging "STAMPS  PARCELS" sign over the counter
+    for by in (-4.0, 2.2):
+        m.box("t_trim", (0, by, top - 0.22), (iw - 0.1, 0.4, 0.44))
+    for k in range(9):
+        bx_ = -12.0 + k * 3.0
+        m.box("t_trim", (bx_, 0, top - 0.15), (0.3, id_ - 0.1, 0.3))
+    for sx in (-1, 1):
+        m.box("t_trim", (sx * (iw / 2 - 0.1), 0, top - 0.5), (0.14, id_ - 0.1, 0.5))
+    for sy in (-1, 1):
+        m.box("t_trim", (0, sy * (id_ / 2 - 0.1), top - 0.5), (iw - 0.1, 0.14, 0.5))
+    for x in (-4.6, 4.6):
+        plant(m, x, -id_ / 2 + 1.0, F, 1.3)
+    tx_, ty_ = 9.5, -6.0                                                  # a parcel trolley
+    m.box("t_iron", (tx_, ty_, F + 0.35), (1.2, 0.7, 0.04))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            m.cyl("g_black", (tx_ + sx * 0.5, ty_ + sy * 0.3, F), 0.08, 0.12, sides=8)
+    m.beam("t_iron", (tx_ - 0.6, ty_ - 0.35, F + 0.35), (tx_ - 0.7, ty_ - 0.35, F + 1.1), 0.03)
+    m.beam("t_iron", (tx_ - 0.6, ty_ + 0.35, F + 0.35), (tx_ - 0.7, ty_ + 0.35, F + 1.1), 0.03)
+    m.beam("t_iron", (tx_ - 0.7, ty_ - 0.35, F + 1.1), (tx_ - 0.7, ty_ + 0.35, F + 1.1), 0.03)
+    for q, (sx_, sz_) in enumerate(((0.5, 0.35), (0.4, 0.3), (0.35, 0.25))):
+        m.box("g_tan", (tx_ + 0.1 - q * 0.05, ty_, F + 0.37 + sum(z for _, z in ((0.5, 0.35), (0.4, 0.3), (0.35, 0.25))[:q]) + sz_ / 2),
+              (sx_ * 1.4, sx_, sz_), rot=(0, 0, 0.1 * q))
+    mx_ = iw / 2 - 0.06                                                    # the route map on the right wall
+    m.box("t_wood", (mx_, -6.5, F + 2.4), (0.05, 2.6, 1.7))
+    m.box("t_canvas", (mx_ - 0.035, -6.5, F + 2.4), (0.02, 2.4, 1.5))
+    for q in range(6):
+        m.box(("t_red", "t_blue", "t_green")[q % 3], (mx_ - 0.05, -7.4 + q * 0.35, F + 2.0 + (q * 37 % 9) * 0.1),
+              (0.01, 0.5, 0.04), rot=(0.4 * (q % 2) - 0.2, 0, 0))
+    m.box("g_black", (0, cy - 0.3, F + 3.6), (6.0, 0.06, 0.7))
+    for sx in (-1, 1):
+        m.beam("t_iron", (sx * 2.6, cy - 0.3, F + 3.95), (sx * 2.6, cy - 0.3, top - 0.44), 0.02)
+    text(m, "STAMPS  PARCELS", 0, cy - 0.34, F + 3.6, 0.36, "g_gold", depth=0.02)
     rooftop(m, w, d, h + 0.75, 1)
     forecourt(m, w, -d / 2 - 2.6)
     for k in range(14):                                                   # cornice brackets
@@ -3168,6 +3203,53 @@ def lm_museum_in(m):
             m.beam(bone, (x + 0.4, 4.0 + s * 0.6, Z + 1.6), (x - 0.1, 4.0 + s * 0.6, Z + 0.6), 0.14)
     for sx in (-1, 1):
         m.beam("t_iron", (sx * 1.0, 4.0, Z + 0.6), (sx * 1.0, 4.0, Z + 3.6), 0.05)
+    # second pass: vertebrae along the spine and a long tail sweeping to the plinth, a lower jaw with teeth, small
+    # fore limbs with claws and splayed toes, a brass rail round the plinth, and tall fossil panels and timeline
+    # boards on the great hall's walls
+    path = [(-4.8, 2.0), (-3.0, 2.9), (-1.0, 3.6), (1.0, 3.9), (2.6, 4.3), (3.6, 5.2)]
+    for (ax_, az_), (bx_, bz_) in zip(path, path[1:]):
+        for q in range(4):
+            f = (q + 0.5) / 4
+            m.box(bone, (ax_ + (bx_ - ax_) * f, 4.0, Z + az_ + (bz_ - az_) * f + 0.2), (0.12, 0.2, 0.32))
+    tail = [(-4.8, 2.0), (-5.8, 1.6), (-6.6, 1.15), (-7.2, 0.75)]
+    for k, ((ax_, az_), (bx_, bz_)) in enumerate(zip(tail, tail[1:])):
+        m.beam(bone, (ax_, 4.0, Z + az_), (bx_, 4.0, Z + bz_), 0.18 - k * 0.04)
+        for q in range(3):
+            f = (q + 0.5) / 3
+            m.box(bone, (ax_ + (bx_ - ax_) * f, 4.0, Z + az_ + (bz_ - az_) * f + 0.14 - k * 0.02), (0.1, 0.14, 0.22 - k * 0.04))
+    m.box("t_plaster", (-6.3, 4.0, Z + 0.3), (2.6, 1.4, 0.6))               # the plinth runs on under the tail
+    m.box("t_wood_old", (-6.3, 4.0, Z + 0.08), (2.7, 1.5, 0.16))
+    m.beam("t_iron", (-6.8, 4.0, Z + 0.6), (-6.8, 4.0, Z + 0.95), 0.04)
+    m.box(bone, (4.5, 4.0, Z + 4.85), (1.1, 0.45, 0.16), rot=(0, math.radians(-12), 0))     # lower jaw
+    for q in range(6):
+        m.box("t_white", (4.0 + q * 0.17, 4.0 - 0.2, Z + 5.05), (0.04, 0.04, 0.12))
+        m.box("t_white", (4.0 + q * 0.17, 4.0 + 0.2, Z + 5.05), (0.04, 0.04, 0.12))
+    m.box("g_black", (4.1, 4.0 - 0.31, Z + 5.55), (0.2, 0.02, 0.16))
+    m.box("g_black", (4.1, 4.0 + 0.31, Z + 5.55), (0.2, 0.02, 0.16))
+    for s in (-1, 1):                                                       # small fore limbs
+        m.beam(bone, (2.4, 4.0 + s * 0.35, Z + 3.9), (2.9, 4.0 + s * 0.45, Z + 3.3), 0.06)
+        m.beam(bone, (2.9, 4.0 + s * 0.45, Z + 3.3), (3.3, 4.0 + s * 0.45, Z + 3.5), 0.05)
+        for x, _ in ((-1.0, 0), (1.6, 0)):                                  # toes on each foot
+            fx = x - 0.1
+            for t in (-0.18, 0.0, 0.18):
+                m.beam(bone, (fx, 4.0 + s * 0.6, Z + 0.62), (fx + 0.42, 4.0 + s * 0.6 + t, Z + 0.62), 0.05)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            m.cyl("g_gold", (sx * 5.6, 4.0 + sy * 2.5, Z), 0.04, 0.9, sides=6)
+        m.beam("g_gold", (sx * 5.6, 1.5, Z + 0.88), (sx * 5.6, 6.5, Z + 0.88), 0.03)
+    for sy in (-1, 1):
+        m.beam("g_gold", (-5.6, 4.0 + sy * 2.5, Z + 0.88), (5.6, 4.0 + sy * 2.5, Z + 0.88), 0.03)
+    for sx in (-1, 1):
+        wx = sx * 7.78
+        for k, py in enumerate((-4.0, 4.0)):
+            m.box("t_wood_old", (wx, py, Z + 4.5), (0.06, 3.0, 4.2))
+            m.box("t_stone", (wx - sx * 0.04, py, Z + 4.5), (0.03, 2.7, 3.9))
+            for q in range(5):                                              # a fossil fish in relief
+                m.box("g_cream", (wx - sx * 0.07, py - 0.8 + q * 0.4, Z + 4.5 + 0.25 * math.sin(q)), (0.03, 0.3, 0.5 - abs(q - 2) * 0.12))
+            m.box("t_white", (wx - sx * 0.05, py, Z + 2.1), (0.02, 1.6, 0.3))
+        m.box("g_black", (wx, 0.0, Z + 8.5), (0.05, 7.0, 0.9))              # timeline board
+        for q in range(7):
+            m.box(("t_red", "g_orange", "g_gold", "t_green", "t_blue", "t_white", "t_red")[q], (wx - sx * 0.04, -3.0 + q * 1.0, Z + 8.5), (0.02, 0.9, 0.12))
     benches(m, -2.2, -4.0, Z, 2, gap=4.4)
     # left gallery: paintings in gold frames, rope posts
     for k in range(4):
@@ -5232,6 +5314,25 @@ def park_pavilion_in(m):
             m.box("t_trim", (xw - sx * 0.07, wy, F_ + 2.2), (0.03, 1.6, 0.06))
     m.box("t_white", (0, y1 - 0.03, F_ + 0.55), (x1 - x0, 0.05, 1.1))
     m.box("t_trim", (0, y1 - 0.07, F_ + 1.12), (x1 - x0, 0.1, 0.06))
+    # second pass (Unity stills, run 51591688635, showed a bare sage wall): the same wainscot on both faces of the
+    # rental room wall, park prints on it, white ceiling beams, potted palms in the corners and a menu easel
+    for ya, yb in ((y0, -2.7), (-1.3, y1)):
+        for sx in (-1, 1):
+            m.box("t_white", (-4.0 + sx * 0.1, (ya + yb) / 2, F_ + 0.55), (0.04, yb - ya, 1.1))
+            m.box("t_trim", (-4.0 + sx * 0.13, (ya + yb) / 2, F_ + 1.12), (0.08, yb - ya, 0.06))
+    for k, py in enumerate((-4.4, 1.0, 3.6)):
+        painting(m, -3.92, py, F_ + 2.2, 1.2, 0.85, axis='y', sgn=1, seed=760 + k, frame="t_wood")
+    for k in range(6):
+        bx = x0 + 0.4 + k * (x1 - x0 - 0.8) / 5
+        m.box("t_white", (bx, (y0 + y1) / 2, F_ + HH - 0.15), (0.2, y1 - y0 - 0.1, 0.3))
+    plant(m, x1 - 0.8, y0 + 0.8, F_, 1.2)
+    plant(m, -3.3, y1 - 0.8, F_, 1.0)
+    m.beam("t_wood", (-2.6, -4.6, F_), (-2.6, -4.3, F_ + 1.6), 0.03)
+    m.beam("t_wood", (-2.3, -4.6, F_), (-2.6, -4.3, F_ + 1.6), 0.03)
+    m.beam("t_wood", (-2.9, -4.6, F_), (-2.6, -4.3, F_ + 1.6), 0.03)
+    m.box("g_black", (-2.6, -4.5, F_ + 1.15), (0.7, 0.04, 0.85), rot=(math.radians(-10), 0, 0))
+    for q in range(4):
+        m.box("t_white", (-2.6, -4.53, F_ + 1.35 - q * 0.16), (0.5, 0.01, 0.04), rot=(math.radians(-10), 0, 0))
     return w + 6.0, d + 9.6, 0.6 + HH + 2.9
 
 

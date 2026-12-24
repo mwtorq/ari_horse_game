@@ -218,6 +218,9 @@ Farther out:
   Each landmark is built in floor-plan pieces, so every room is lit by the lamps above it, also on phones and iPads that light each piece with only two lamps.
   The arena stables have heavy timber posts and ceiling joists, braced stall fronts with kick boards and a ladder up to the hay loft.
   The tower lobbies have a plaster cornice, a dark baseboard and a coffered ceiling of deep beams round the lit panels.
+  The Central Park café has beadboard wainscot and park prints on its inner wall, white ceiling beams, potted palms and a menu easel.
+  The Post Office hall has plaster beams across its ceiling, a hanging "STAMPS PARCELS" sign over the counter, a parcel trolley, palms by the doors and a map of the postal routes.
+  The museum's dinosaur has a spine of vertebrae, a long tail, a jaw with teeth and clawed toes, behind a brass rail, with fossil panels and a timeline on the hall walls.
   It also has a Main Street of shops, a market square and the Grand Hotel, with the City Horse Market on the southwest edge where the road comes in and a gem mine just outside
 - **desert** dunes and a desert village to the southwest
 - snowy **tundra** and a winter village to the southeast
