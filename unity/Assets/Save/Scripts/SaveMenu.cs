@@ -29,6 +29,9 @@ namespace Saves
 
         public bool Open => screen != Screen.Hidden;
 
+        /// <summary>Editor HUD stills (B1170): the menu's title page, or hidden again. Time is not stopped.</summary>
+        public void ForStill(bool on) { screen = on ? Screen.Title : Screen.Hidden; }
+
         /// <summary>Called by the save director once the ranch has loaded.</summary>
         public void SceneReady(bool showTitle, string greeting, bool opening)
         {

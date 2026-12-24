@@ -123,7 +123,7 @@ namespace Ranch
             float h = Mathf.Min(GameScreen.height * 0.86f, u * (7.3f + Mathf.Min(highs.Count, 10) * 0.55f));
             var p = new Rect((GameScreen.width - w) * 0.5f, (GameScreen.height - h) * 0.5f, w, h);
             GUI.color = new Color(0.08f, 0.06f, 0.05f, 0.86f);
-            GUI.DrawTexture(p, Texture2D.whiteTexture);
+            Ranch.RanchHud.Shape(p, Texture2D.whiteTexture);
             GUI.color = Color.white;
             float pad = f * 0.8f, y = p.y + pad;
             RanchHud.Label(new Rect(p.x, y, w, u), "Memory", title);

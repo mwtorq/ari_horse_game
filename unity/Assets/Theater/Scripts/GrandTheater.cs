@@ -1070,7 +1070,7 @@ namespace Theater
         static void Box(Rect r, Color c)
         {
             GUI.color = c;
-            GUI.DrawTexture(r, white);
+            Ranch.RanchHud.Shape(r, white);
             GUI.color = Color.white;
         }
 

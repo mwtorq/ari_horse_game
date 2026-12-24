@@ -141,7 +141,7 @@ namespace HorseChapter.UiLook
                 {
                     float tx = Mathf.Clamp(tip.x, r.x + u * 2f, r.xMax - u * 2f);
                     float th = Mathf.Min(tailH, Mathf.Max(u * 0.5f, tip.y - r.yMax));
-                    GUI.DrawTexture(new Rect(tx - u * 0.75f, r.yMax - 2f, u * 1.5f, th + 2f), tail);
+                    Ranch.RanchHud.Shape(new Rect(tx - u * 0.75f, r.yMax - 2f, u * 1.5f, th + 2f), tail);
                 }
             }
 
@@ -151,15 +151,15 @@ namespace HorseChapter.UiLook
                 float nw = name.CalcSize(new GUIContent(speaker)).x + u * 1.6f;
                 var nr = new Rect(r.x + u * 0.9f, r.y - u * 1.05f, Mathf.Min(nw, r.width - u * 1.8f), u * 2.0f);
                 if (Event.current.type == EventType.Repaint) tagStyle.Draw(nr, false, false, false, false);
-                GUI.Label(nr, speaker, name);
+                Ranch.RanchHud.Label(nr, speaker, name);
             }
 
-            GUI.Label(new Rect(r.x + pad, r.y + pad * 1.15f, inner, textH), words, text);
-            if (showFoot) GUI.Label(new Rect(r.x + pad, r.y + pad * 1.15f + textH + u * 0.3f, inner, footH), footer, foot);
+            Ranch.RanchHud.Label(new Rect(r.x + pad, r.y + pad * 1.15f, inner, textH), words, text);
+            if (showFoot) Ranch.RanchHud.Label(new Rect(r.x + pad, r.y + pad * 1.15f + textH + u * 0.3f, inner, footH), footer, foot);
             if (More && Event.current.type == EventType.Repaint)
             {
                 float a = u * 0.9f, bob = Mathf.Sin(Time.unscaledTime * 5f) * u * 0.12f;
-                GUI.DrawTexture(new Rect(r.xMax - pad * 0.55f - a + bob, r.yMax - pad * 0.45f - a, a, a), arrow);
+                Ranch.RanchHud.Shape(new Rect(r.xMax - pad * 0.55f - a + bob, r.yMax - pad * 0.45f - a, a, a), arrow);
             }
 
             var e = Event.current;

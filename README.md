@@ -514,6 +514,7 @@ Use those only for testing a branch.
   The iPhone now turns between portrait and landscape with the phone, as the iPad does.
   The coins and the time of day keep one fixed place at the top center on every device, either way up.
   On a phone held upright the words keep a readable size, the title menu hides the game's own words under it, and buttons keep clear of the notch and the home bar.
+  The menu and the world map hide everything of the game's screens under them, the coin, gem and other icons included, so nothing is left showing through.
 
 ### Character creator
 - Runs at the start of every new game and new profile, and later from **Menu > Change look**.

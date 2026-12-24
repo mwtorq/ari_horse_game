@@ -281,7 +281,7 @@ namespace Backlog
             var b = ButtonRect();
             var r = new Rect(b.xMax + u * 0.6f, b.y + b.height * 0.1f, Mathf.Min(GameScreen.width * 0.4f, u * 22f), b.height * 0.8f);
             GUI.color = new Color(0f, 0f, 0f, 0.5f);
-            GUI.DrawTexture(r, Texture2D.whiteTexture);
+            Ranch.RanchHud.Shape(r, Texture2D.whiteTexture);
             GUI.color = Color.white;
             note.fontSize = Mathf.RoundToInt(u * 0.85f);
             Ranch.RanchHud.Label(r, h.Name + ": " + TraitText(h), note);
@@ -321,7 +321,7 @@ namespace Backlog
             {
                 var r = new Rect(GameScreen.width * 0.2f, GameScreen.height * 0.14f, GameScreen.width * 0.6f, u * 2.8f);
                 GUI.color = new Color(0f, 0f, 0f, 0.55f);
-                GUI.DrawTexture(r, Texture2D.whiteTexture);
+                Ranch.RanchHud.Shape(r, Texture2D.whiteTexture);
                 GUI.color = Color.white;
                 Ranch.RanchHud.Label(r, said, note);
             }
