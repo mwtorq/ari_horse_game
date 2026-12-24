@@ -33,7 +33,7 @@ namespace CameraView
         public float FovAdd => fovAdd;
 
         /// <summary>Forget the last pose (after a jump cut, mounting, a map trip).</summary>
-        public void Reset() { yawOff = pitchOff = targetYaw = targetPitch = 0f; dist = -1f; yawVel = pitchVel = distVel = waitBetter = 0f; hasLastFocus = false; aheadBy = Vector3.zero; }
+        public void Reset() { yawOff = pitchOff = targetYaw = targetPitch = 0f; dist = -1f; yawVel = pitchVel = distVel = waitBetter = 0f; hasLastFocus = false; }
 
         static readonly RaycastHit[] hits = new RaycastHit[24];
         // Swings to either side and steps up or down from the wanted spot. Rising costs least, swinging more.
@@ -100,7 +100,6 @@ namespace CameraView
             Vector3 ahead = focus;
             if (hasLastFocus && dt > 0f) ahead += Vector3.ClampMagnitude((focus - lastFocus) / dt, 20f) * 0.35f;
             lastFocus = focus; hasLastFocus = true;
-            aheadBy = ahead - focus;
             if (!heldBad && (ahead - focus).sqrMagnitude > 0.04f)
             {
                 Vector3 heldDir = Quaternion.Euler(Mathf.Clamp(pitch + targetPitch, lowestPitch, highestPitch), yaw + targetYaw, 0f) * Vector3.back;
@@ -122,11 +121,11 @@ namespace CameraView
         }
 
         float heldScore = float.MaxValue, heldClear, heldLeaves;
-        Vector3 lastFocus, aheadBy; bool hasLastFocus;
+        Vector3 lastFocus; bool hasLastFocus;
 
         /// <summary>Damped moves: swings away from a blocked view take about a third of a second, coming back
         /// behind the rider about a second; the distance eases in and out, and starts in early, before the
-        /// post the horse is about to pass (looking a third of a second ahead), so the hard stop rarely snaps.</summary>
+        /// a swing across the rider's back is fast rather than a cut.</summary>
         Vector3 SolveSmooth(Vector3 focus, float yaw, float pitch, float want, Transform ignoreA, Transform ignoreB, float dt)
         {
             heldScore = float.MaxValue;
@@ -149,13 +148,8 @@ namespace CameraView
             // (A fatter look-ahead ball was tried first: riding along a wall it grazed the wall all the way and
             // pulled the camera in to 1.7 m for nothing, CI run 51606711577.)
             float target = Canopy.FreeDistance(focus, d, clearNow, Mathf.Min(shortest, clearNow));
-            // A post or wall the horse is about to pass would come between in a moment: start coming in now,
-            // so the hard limit below rarely has to snap the camera in (barn aisle 3.4 to 0.7 m in a frame).
-            if (aheadBy.sqrMagnitude > 0.04f)
-            {
-                float soon = Clear(focus + aheadBy, d, want, ignoreA, ignoreB);
-                if (soon < target) target = Mathf.Max(soon, Mathf.Min(target, 0.9f));
-            }
+            // (Coming in early for a wall the horse is about to pass was tried in CI run 51631271729: in curving
+            // cave passages and along the barn it pulled the camera in to 1-2 m again and again for nothing.)
             if (dist < 0f) { dist = target; distVel = 0f; }
             else dist = Mathf.SmoothDamp(dist, target, ref distVel, target < dist ? 0.12f : 0.7f, 12f, dt);
             if (dist > clearNow) { dist = clearNow; distVel = Mathf.Min(distVel, 0f); }   // never through a wall
@@ -165,8 +159,9 @@ namespace CameraView
             {
                 Vector3 to = Quaternion.Euler(Mathf.Clamp(pitch + targetPitch, lowestPitch, highestPitch), yaw + targetYaw, 0f) * Vector3.back;
                 float c = Clear(focus, to, want, ignoreA, ignoreB);
-                // Cut only for a small turn; a big one is the fast swing above.
-                if (c > shortest + 0.5f && Mathf.Abs(targetYaw - yawOff) < 40f && Mathf.Abs(targetPitch - pitchOff) < 25f)
+                // Cut only for a small turn; a big one is the fast swing above, unless the camera is almost
+                // in the rider (a fast swing then passed through the rider, cave 2 in run 51631271729).
+                if (c > shortest + 0.5f && (clearNow < 0.4f || (Mathf.Abs(targetYaw - yawOff) < 40f && Mathf.Abs(targetPitch - pitchOff) < 25f)))
                 {
                     yawOff = targetYaw; pitchOff = targetPitch; yawVel = pitchVel = 0f;
                     d = to; clearNow = c;
