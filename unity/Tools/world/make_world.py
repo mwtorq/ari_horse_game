@@ -2732,7 +2732,7 @@ put("House5", *_wh, r=wf_, col=1, y=wry_)
 dx_, dz_ = local(_wh, wf_, 0, 8)
 inns.append({"name": "West Range Ranch", "x": round(dx_, 2), "z": round(dz_, 2), "y": round(wry_, 2), "face": round(wf_, 1), "price": 12})
 put("ranch:Barn", *local(Wr, wf_, 22, -6), r=wf_ - 90, col=2)
-put("Windmill", *local(Wr, wf_, 46, 22), r=wf_ + 25, col=1)
+put("WindPump", *local(Wr, wf_, 46, 22), r=wf_ + 25, col=1)   # an American steel windpump
 put("WaterTrough", *local(Wr, wf_, 43, 16), r=wf_ + 90, col=1)
 for k_, (lx_, lz_) in enumerate(((8, -30), (11, -32.5), (9.5, -35), (5, -33))):
     put("HayStack", *local(Wr, wf_, lx_, lz_), r=wf_ + 35 * k_, col=1)
@@ -2833,7 +2833,7 @@ WEST_PLACES.append(("Line Camp", Lc[0], Lc[1], 0))
 # Cottonwood Spring (B1017): big old shade trees round the pond (with the other trees), a trough and a windmill
 # pump where the cattle trail passes.
 Cw = P["cottonwood"]
-put("Windmill", *local(Cw, 0, 40, -42), r=210, s=0.75, col=1)
+put("WindPump", *local(Cw, 0, 40, -42), r=210, col=1)
 put("WaterTrough", *local(Cw, 0, 34, -46), r=30, col=1)
 board("Cottonwood Spring", _lt[2][0] + 6, _lt[2][1] - 6, Cw)
 WEST_PLACES.append(("Cottonwood Spring", Cw[0], Cw[1], 0))
