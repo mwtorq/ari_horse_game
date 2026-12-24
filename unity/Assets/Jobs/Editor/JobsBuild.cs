@@ -9,7 +9,8 @@ namespace Jobs.EditorTools
     /// <summary>
     /// The city job places in the generated scene (backlog B748; called by RanchSceneBuilder.Build after the
     /// training places, by reflection): at each workplace of Jobs.CityJobs a coworker by the door and the kit of
-    /// the job, made from models the world already builds (hitch rails, water troughs, hay, barrels, benches, a fair
+    /// the job, made from models the world and the ranch already build (hitch rails, water troughs, hay, barrels, benches,
+    /// practice jumps, street lamps, planters, crates, baskets, wheelbarrows, a wash rack, a fair
     /// tent for the stadium fan stall). Vera's Vet Clinic and Ida's Horse Feed keep their own shopkeepers. At the shop
     /// rows the sidewalk is about 3 m deep, so their kit stays within it (the hitch rail at the curb).
     /// Everything stands on the ground as it is. Also writes CI stills (Shots): jobs-PLACE-before/after.png.
