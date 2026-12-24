@@ -99,6 +99,47 @@ namespace Ranch
             return s;
         }
 
+        // How many meshes, materials, textures, render targets, sound clips and objects are in memory, and how many
+        // more than once play had settled (B809). Something made during play and never let go shows as a count that
+        // keeps climbing; refreshed at most every 5 s, since the count walks every object.
+        static readonly string[] kindNames = { "meshes", "materials", "textures", "render targets", "sounds", "objects" };
+        static int[] firstKinds;
+        static string kindsText = "";
+        static float kindsAt = -10f;
+
+        static int[] CountKinds()
+        {
+            try
+            {
+                return new[]
+                {
+                    Resources.FindObjectsOfTypeAll<Mesh>().Length, Resources.FindObjectsOfTypeAll<Material>().Length,
+                    Resources.FindObjectsOfTypeAll<Texture2D>().Length, Resources.FindObjectsOfTypeAll<RenderTexture>().Length,
+                    Resources.FindObjectsOfTypeAll<AudioClip>().Length, Resources.FindObjectsOfTypeAll<GameObject>().Length,
+                };
+            }
+            catch (Exception) { return null; }
+        }
+
+        /// <summary>For the Memory page: counts in memory now, with the change since play settled.</summary>
+        public static string Kinds()
+        {
+            if (Time.unscaledTime - kindsAt < 5f) return kindsText;
+            kindsAt = Time.unscaledTime;
+            var now = CountKinds();
+            if (now == null) return kindsText = "";
+            // Where the footprint can't be read (so the settle point below is never noted), the first look is the base.
+            if (firstKinds == null && firstFoot < 0 && Time.realtimeSinceStartup > 20f) firstKinds = now;
+            var sb = new System.Text.StringBuilder();
+            for (int i = 0; i < now.Length; i++)
+            {
+                if (i > 0) sb.Append(", ");
+                sb.Append(kindNames[i]).Append(' ').Append(now[i]);
+                if (firstKinds != null) { int d = now[i] - firstKinds[i]; if (d != 0) sb.Append(d > 0 ? " (+" : " (").Append(d).Append(')'); }
+            }
+            return kindsText = sb.ToString();
+        }
+
         // Unity's own counters for graphics memory and the script heap; both work in release builds.
         static ProfilerRecorder gfxUsed, gcReserved;
         static int firstFoot = -1, cleanups;
@@ -512,6 +553,7 @@ namespace Ranch
                 if (Time.realtimeSinceStartup < 20f) return;
                 firstFoot = foot;
                 firstAt = Time.realtimeSinceStartup;
+                firstKinds = CountKinds();
                 tidyFoot = foot;
             }
             if (!Tiny && Shed < 1) return;
