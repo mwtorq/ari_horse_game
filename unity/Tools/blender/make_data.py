@@ -207,6 +207,11 @@ def heights(res):
     h[:, k0:k1 + 1] = h[:, k0:k1 + 1] * (1 - keep[:, k0:k1 + 1]) + across * keep[:, k0:k1 + 1]
     down = h[[k0], :] * (1 - t[:, None]) + h[[k1], :] * t[:, None]
     h[k0:k1 + 1, :] = h[k0:k1 + 1, :] * (1 - keep[k0:k1 + 1, :]) + down * keep[k0:k1 + 1, :]
+    # The world's tiles around the ranch have half as many samples along the shared edge (every second one of
+    # these). Put each in-between sample of the four border rows on the straight line between its neighbors, so
+    # the two grounds meet without a line of hairline gaps (seen from the air as white specks).
+    for edge in (h[0], h[-1], h[:, 0], h[:, -1]):
+        edge[1:-1:2] = 0.5 * (edge[0:-2:2] + edge[2::2])
     return np.clip(h, 0, TERRAIN_HEIGHT - 1)
 
 
