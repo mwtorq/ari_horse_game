@@ -196,6 +196,32 @@ def stage_house():
     m.box("th_gold", (0, 0.92, 10.3), (22.2, 0.25, 0.6))
     m.box("th_gold", (0, 0.95, 11.0), (22.6, 0.2, 0.2))
     m.cyl("th_gold", (0, 0.9, 10.6), 1.4, 0.3, sides=20, rot=Matrix.Translation((0, 0.9, 11.4)) @ Matrix.Rotation(math.radians(90), 4, 'X'))
+    # Second pass: fluted pilasters with capitals and bases, a gilt arch over the opening, rosettes,
+    # and red velvet panels in gilt frames on the proscenium wall either side.
+    for sx in (-1, 1):
+        for k in range(5):
+            m.box("th_gold", (sx * (10.45 + k * 0.3), 0.8, 5.0), (0.12, 0.1, 9.0))
+        m.box("th_gold", (sx * 11.05, 0.78, 9.75), (1.9, 0.3, 0.35))          # capital
+        m.box("th_gold", (sx * 11.05, 0.78, 9.45), (1.6, 0.25, 0.12))
+        m.box("th_gold", (sx * 11.05, 0.78, 0.45), (1.9, 0.3, 0.5))           # base
+        m.box("th_seat", (sx * 14.2, 0.98, 5.4), (3.2, 0.04, 6.4))           # velvet panel
+        for dz in (2.15, 8.65):
+            m.box("th_gold", (sx * 14.2, 0.95, dz), (3.4, 0.08, 0.14))
+        for dx in (-1.65, 1.65):
+            m.box("th_gold", (sx * 14.2 + dx, 0.95, 5.4), (0.14, 0.08, 6.64))
+        m.cyl("th_gold", (sx * 14.2, 0.9, 10.2), 0.55, 0.12, sides=16,
+              rot=Matrix.Rotation(math.radians(90), 4, 'X'))
+    SEG = 14
+    for i in range(SEG):
+        t0, t1 = i / SEG, (i + 1) / SEG
+        x0, x1 = -10.6 + 21.2 * t0, -10.6 + 21.2 * t1
+        z0 = 11.3 + 1.1 * math.sin(math.pi * t0)
+        z1 = 11.3 + 1.1 * math.sin(math.pi * t1)
+        m.beam("th_gold", (x0, 0.86, z0), (x1, 0.86, z1), 0.16)
+        if i % 2 == 0 and 0 < i < SEG - 1:
+            xc, zc = (x0 + x1) / 2, (z0 + z1) / 2 + 0.5
+            m.cyl("th_gold", (xc, 0.9, zc), 0.22, 0.1, sides=12,
+                  rot=Matrix.Rotation(math.radians(90), 4, 'X'))
     # Stage house walls, back wall with its gap to the backstage stable, and the fly tower roof.
     m.box("th_board", (-16.2, 9.8, 8.5), (0.4, 16.0, 17.0))
     m.box("th_board", (16.2, 9.8, 8.5), (0.4, 16.0, 17.0))
