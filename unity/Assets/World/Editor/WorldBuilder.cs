@@ -776,7 +776,7 @@ namespace World.EditorTools
                     ("world-ridge-winery-inside", new Vector2(3418.0f, 330.6f), new Vector2(3432.0f, 330.0f), 1.8f),
                     ("world-ridge-vineyard", new Vector2(3462.5f, 236.0f), new Vector2(3466.0f, 330.0f), 1.8f),
                     ("world-ridge-vineyard-over", new Vector2(3424.0f, 210.0f), new Vector2(3480.0f, 310.0f), 14.0f),
-                    ("world-ridge-stones", new Vector2(3160.0f, 284.0f), new Vector2(3185.0f, 300.0f), 2.0f),
+                    ("world-ridge-stones", new Vector2(3166.0f, 290.0f), new Vector2(3187.0f, 301.0f), 1.9f),
                     ("world-ridge-lane", new Vector2(3380.0f, 80.0f), new Vector2(3370.0f, 200.0f), 2.0f),
                     ("world-new-canyon", new Vector2(250.0f, -2900.0f), new Vector2(650.0f, -3500.0f), 45.0f),
                     ("world-new-logcamp", new Vector2(3170.0f, 1480.0f), new Vector2(3250.0f, 1420.0f), 2.0f),
