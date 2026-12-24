@@ -657,7 +657,7 @@ namespace Jobs
             // The list, a page at a time.
             float top = info.yMax + pad, bottom = p.yMax - u * 1.5f;
             float rowH = Mathf.Max(u * 1.75f, Mathf.Min(u * 2.6f, (bottom - top) / 4f));      // four to a page where they fit
-            int per = Mathf.Max(1, Mathf.FloorToInt((bottom - top) / rowH));
+            int per = Mathf.Max(1, Mathf.FloorToInt((bottom - top) / rowH + 0.01f));      // + 0.01: rowH is often exactly a quarter
             int pages = Mathf.Max(1, (list.Count + per - 1) / per);
             page = Mathf.Clamp(page, 0, pages - 1);
             Vector3 me = player != null ? player.transform.position : transform.position;
