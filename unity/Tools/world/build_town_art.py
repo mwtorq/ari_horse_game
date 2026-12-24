@@ -3224,7 +3224,7 @@ def c_missionfacade():
 def c_bluffledge():
     """A piece of the Red Bluffs' face (B1016): one solid of red sandstone, 26 m long and up to 10 m high, so neighbors overlap into unbroken bands, in
     flat-bedded layers about 1.6 m thick, each set back a little from the one below with a shadowed bedding line
-    under it, split by a few vertical joints, its ends and top weathered round. Set into the escarpment's slope
+    under it, split by a few vertical joints, its ends and top weathered round. No loose blocks: on the steep bank they would float. Set into the escarpment's slope
     along its line; both long faces are worked, so it reads the same from either side."""
     import random as _r
     from mathutils import noise
@@ -3270,10 +3270,60 @@ def c_bluffledge():
             fs.append(bm.faces.new((a_[i], a_[(i + 1) % n], b_[(i + 1) % n], b_[i])))
     fs.append(bm.faces.new(list(reversed(rings[-1]))))
     m._tag(fs, "t_redrock")
-    for k in range(14):                                                           # fallen blocks at the foot
-        sx = rng.choice((-1, 1))
-        e = rng.uniform(0.4, 1.1)
-        _blob(m, "t_redrock", (rng.uniform(-12.0, 12.0), sx * rng.uniform(3.9, 5.6), e * 0.35), (e * rng.uniform(1.0, 1.5), e, e * 0.6), 90 + k, sub=2, rough=0.3, freq=1.9)
+    return m.finish()
+
+
+def c_windpump():
+    """An American farm windpump for the western range: a four-legged galvanized steel lattice tower 10 m high with
+    cross braces and a ladder, a small platform, an 18-blade steel wheel 3 m across facing -y, a tail vane behind,
+    and the pump rod down to a pipe and spout at the foot (a trough is placed beside it). Thin parts are flat
+    strips, so it stays light for the phone."""
+    m = Mesh("WindPump")
+    H, b0, b1 = 10.0, 1.6, 0.35                                                   # tower height, half-base, half-top
+    def leg(sx, sy, z):
+        k = z / H
+        return (sx * (b0 + (b1 - b0) * k), sy * (b0 + (b1 - b0) * k), z)
+    corners = ((-1, -1), (1, -1), (1, 1), (-1, 1))
+    for sx, sy in corners:
+        m.beam("t_iron", leg(sx, sy, 0.0), leg(sx, sy, H), 0.09)
+        m.box("t_stone", (sx * b0, sy * b0, -0.1), (0.45, 0.45, 0.4))            # concrete footings
+    lv = [0.0, 2.6, 4.9, 6.9, 8.6, H]
+    for i, z in enumerate(lv[1:], 1):                                             # girts and X braces on each face
+        for j in range(4):
+            (ax, ay), (bx, by) = corners[j], corners[(j + 1) % 4]
+            m.beam("t_iron", leg(ax, ay, z), leg(bx, by, z), 0.05)
+            z0 = lv[i - 1]
+            m.beam("t_iron", leg(ax, ay, z0), leg(bx, by, z), 0.03)
+            m.beam("t_iron", leg(bx, by, z0), leg(ax, ay, z), 0.03)
+    for z in [0.5 + 0.4 * i for i in range(24)]:                                  # a ladder up one leg face
+        if z > H - 0.2:
+            break
+        k = z / H
+        y_ = -(b0 + (b1 - b0) * k) - 0.06
+        m.beam("t_iron", (-0.22, y_, z), (0.22, y_, z), 0.025)
+    m.box("t_wood_old", (0, 0, H + 0.05), (1.5, 1.5, 0.08))                        # the platform
+    m.cyl("t_iron", (0, 0, H + 0.1), 0.12, 0.9, sides=8)                          # the turntable post
+    hz = H + 1.2                                                                  # the wheel, facing -y
+    rx = Matrix.Rotation(math.radians(90), 4, 'X')
+    m.cyl("t_iron", (0, -0.25, hz), 0.22, 0.9, sides=10, rot=rx)                 # hub and gearbox
+    m.box("t_iron", (0, 0.35, hz - 0.1), (0.4, 0.8, 0.5))
+    for r_ in (0.55, 1.5):                                                        # two rims
+        n_ = 28
+        for k in range(n_):
+            a0, a1 = 2 * math.pi * k / n_, 2 * math.pi * (k + 1) / n_
+            m.beam("t_iron", (r_ * math.cos(a0), -0.62, hz + r_ * math.sin(a0)), (r_ * math.cos(a1), -0.62, hz + r_ * math.sin(a1)), 0.035)
+    for k in range(18):                                                           # the curved steel blades
+        a = 2 * math.pi * k / 18
+        c = Vector((1.02 * math.cos(a), -0.62, hz + 1.02 * math.sin(a)))
+        m.box("t_corr", tuple(c), (1.0, 0.02, 0.34), rot=(math.radians(25), -a, 0))
+    for k in range(6):
+        a = 2 * math.pi * k / 6
+        m.beam("t_iron", (0, -0.62, hz), (1.5 * math.cos(a), -0.62, hz + 1.5 * math.sin(a)), 0.03)
+    m.beam("t_iron", (0, 0.4, hz), (0, 2.7, hz + 0.1), 0.06)                      # the tail boom and vane
+    m.box("t_corr", (0, 3.0, hz + 0.15), (0.02, 1.3, 0.75))
+    m.beam("t_iron", (0, 0, hz - 0.3), (0, 0, 0.6), 0.03)                         # pump rod to the pump at the foot
+    m.cyl("t_iron", (0, 0, 0.0), 0.1, 0.9, sides=8)
+    m.beam("t_iron", (0, 0, 0.75), (0, -1.1, 0.75), 0.07)                          # spout toward the trough
     return m.finish()
 
 
@@ -3314,7 +3364,7 @@ def c_adobewall():
 
 
 COUNTRY_MODELS += [("NetShed", c_netshed), ("FishRack", c_fishrack), ("LobsterPots", c_lobsterpots), ("Boardwalk", c_boardwalk),
-                   ("BirdBlind", c_birdblind), ("MissionFacade", c_missionfacade), ("AdobeWall", c_adobewall), ("BluffLedge", c_bluffledge)]   # the west (B1010-B1019)
+                   ("BirdBlind", c_birdblind), ("MissionFacade", c_missionfacade), ("AdobeWall", c_adobewall), ("BluffLedge", c_bluffledge), ("WindPump", c_windpump)]   # the west (B1010-B1019)
 
 
 
