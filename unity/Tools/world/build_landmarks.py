@@ -2680,6 +2680,32 @@ def lm_police_in(m):
     m.box("t_wood", (x1 - 0.5, 10.5, 0.45), (0.5, 3.0, 0.08))
     for x in (0, -10, 11):
         pendant(m, x, -2.0 if x == 0 else 8.0, 4.2, drop=0.5, shade="t_iron")
+    # realism pass: the mounted unit's tack corner, lockers, a water cooler and coffee, flags, lost-horse posters
+    for k in range(3):                                            # saddle racks for the mounted patrol
+        sx_ = -16.5 + k * 1.3
+        m.box("t_wood", (sx_, y1 - 0.4, 1.0), (0.1, 0.6, 0.1))
+        m.box("g_leather", (sx_, y1 - 0.55, 1.12), (0.45, 0.55, 0.22))
+        m.box("t_blue", (sx_, y1 - 0.55, 0.95), (0.55, 0.6, 0.06))
+        m.cyl("g_black", (sx_, y1 - 0.1, 1.8), 0.15, 0.18, sides=10, r1=0.13)
+    m.box("t_wood", (-14.0, y1 - 0.3, 2.6), (2.0, 0.04, 0.3))
+    text(m, "MOUNTED UNIT", -14.0, y1 - 0.33, 2.6, 0.1, "g_gold", depth=0.005)
+    for k in range(6):                                            # lockers
+        m.box("t_iron", (-8.0 + k * 0.55, y1 - 0.3, 1.0), (0.5, 0.45, 2.0))
+        m.box("g_black", (-8.0 + k * 0.55 + 0.15, y1 - 0.54, 1.1), (0.04, 0.02, 0.15))
+    m.box("t_white", (x1 - 0.4, -6.0, 0.55), (0.4, 0.4, 1.1))                # water cooler
+    m.cyl("t_blue", (x1 - 0.4, -6.0, 1.1), 0.16, 0.45, sides=10)
+    m.box("t_wood", (x1 - 0.4, -4.5, 0.5), (0.6, 1.2, 1.0))                   # coffee counter
+    m.box("g_black", (x1 - 0.4, -4.8, 1.2), (0.35, 0.3, 0.4))
+    for k in range(3):
+        m.cyl("t_white", (x1 - 0.4, -4.2 + k * 0.15, 1.0), 0.04, 0.1, sides=8)
+    for s, mt in ((-1, "t_blue"), (1, "t_red")):                             # flags beside the front desk
+        m.cyl("g_gold", (s * 5.0, -2.5, 0.0), 0.03, 2.6, sides=6)
+        m.box(mt, (s * 5.0 + 0.45, -2.5, 2.2), (0.85, 0.02, 0.55))
+    for k in range(3):
+        m.box("t_white", (x0 + 0.11, -1.0 + k * 0.7, 1.7), (0.01, 0.5, 0.65))
+        m.box(("g_leather", "t_wood", "g_black")[k], (x0 + 0.12, -1.0 + k * 0.7, 1.78), (0.01, 0.34, 0.26))
+    m.box("t_blue", (0, -1.97, 2.55), (0.6, 0.05, 0.6))                        # badge over the desk
+    m.cyl("g_gold", (0, -2.0, 2.55), 0.25, 0.03, sides=6, rot=RXq(90))
     return 36, 26, 12.4
 
 
@@ -2732,6 +2758,28 @@ def lm_fire_in(m):
     m.box("t_white", (x1 - 0.4, 4.5, 0.45), (0.6, 3.0, 0.9))               # kitchen counter
     for x in (-6, 6):
         pendant(m, x, 1.0, 9.5, drop=1.4, shade="t_iron")
+    # realism pass: engine numbers, hoses and ladders on the walls, extinguishers, a bell, a duty board, a dog bed
+    for x, word in ((-9.0, "ENGINE 1"), (0.0, "LADDER 2"), (9.0, "ENGINE 3")):
+        m.box("t_red", (x, y1 - 0.06, 6.0), (2.6, 0.05, 0.55))
+        text(m, word, x, y1 - 0.1, 6.0, 0.28, "t_white", depth=0.01)
+    for sx in (-1, 1):
+        for k in range(3):                                        # rolled hoses
+            m.cyl("t_red", (sx * (x1 - 0.2), -3.0 + k * 1.2, 1.6), 0.45, 0.25, sides=14, rot=RY(90))
+            m.cyl("g_black", (sx * (x1 - 0.2), -3.0 + k * 1.2, 1.6), 0.12, 0.27, sides=8, rot=RY(90))
+        for z in (3.0, 3.6):                                      # ladders hung on the walls
+            m.box("g_gold", (sx * (x1 - 0.15), 2.5, z), (0.06, 6.0, 0.07))
+        for q in range(12):
+            m.box("g_gold", (sx * (x1 - 0.15), -0.25 + q * 0.5, 3.3), (0.04, 0.04, 0.6))
+        m.cyl("t_red", (sx * (x1 - 0.25), -5.5, 0.9), 0.1, 0.5, sides=10)  # extinguishers
+        m.cyl("g_black", (sx * (x1 - 0.25), -5.5, 1.4), 0.03, 0.12, sides=6)
+    m.cyl("g_gold", (-12.0, 8.0, 2.5), 0.35, 0.5, sides=14, r1=0.18)        # brass bell
+    m.box("t_wood", (-12.0, 8.0, 3.05), (0.6, 0.1, 0.1))
+    m.box("g_black", (2.0, y1 - 0.06, 1.7), (1.8, 0.04, 1.1))               # duty board
+    for q in range(4):
+        m.box("t_white", (2.0, y1 - 0.09, 2.0 - q * 0.22), (1.4, 0.01, 0.05))
+    m.box("t_wood", (8.5, 9.0, 0.08), (1.1, 0.8, 0.16))                      # station dog's bed
+    m.box("t_red", (8.5, 9.0, 0.17), (0.9, 0.6, 0.05))
+    sofa(m, 2.0, 11.5, 0.0, rot=0.0, w=2.0, mat="t_blue")
     return 30, 36, 18.5
 
 
