@@ -5628,7 +5628,7 @@ def lm_conservatory_in(m):
             fronds(m, bx, 4.4, 4.0, 2.2, tiers=((8, 105, 0.9), (8, 78, 1.0), (6, 48, 0.9)), turn=k * 31.0)
         if sx < 0:
             m.cyl("t_stone", (x, -2.5, 0.8), 2.4, 0.5, sides=20)
-            m.cyl("t_water", (x, -2.5, 1.25), 2.2, 0.05, sides=20)
+            m.cyl("t_water", (x, -2.5, 1.27), 2.2, 0.045, sides=20)   # top 1.315, above the rim top (was coplanar: z-fight)
             for q in range(5):
                 m.cyl("g_leaf", (x - 1.2 + q * 0.6, -2.5 + (q % 2) * 0.6, 1.31), 0.3, 0.02, sides=10)
         else:
