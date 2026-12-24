@@ -1359,6 +1359,11 @@ for tx_, tz_, pk_, ts_ in ((P["chapel"][0] - 6, P["chapel"][1] + 34, "TreeA", 1.
                            (P["winery"][0] - 14, P["winery"][1] + 18, "TreeB", 1.2), (P["winery"][0] - 12, P["winery"][1] - 16, "TreeA", 1.05),
                            (P["vineyard"][0] - 30, P["vineyard"][1] + 58, "TreeC", 1.0), (P["vineyard"][0] + 30, P["vineyard"][1] - 60, "TreeB", 0.95)):
     trees.append((tx_, tz_, PI[pk_], ts_, yt.uniform(0, 360)))
+# Cottonwood Spring and the Red Bluffs stand in open range (B1017, B1016): clear the forest round the spring
+# (its own cottonwoods are added just below) and off the bluffs and their foot, so both read from the trail.
+trees = [t_ for t_ in trees if math.hypot(t_[0] - P["cottonwood"][0], t_[1] - P["cottonwood"][1]) > 80
+         and math.hypot(t_[0] - P["bluffs"][0], t_[1] - P["bluffs"][1]) > 150
+         and bluff[int((t_[1] + HALF) / D), int((t_[0] + HALF) / D)] < 0.05]
 _rcw = np.random.default_rng(1017)                    # Cottonwood Spring (B1017): big shade trees round the pond
 for k_ in range(7):
     th_ = 2 * math.pi * k_ / 7 + float(_rcw.uniform(-0.3, 0.3))

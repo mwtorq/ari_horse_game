@@ -1,0 +1,3 @@
+## backlog: Open
+| B1016 | Red Bluffs: a red sandstone escarpment between the western grassland and the desert | built (second pass, thread "Fill the western land by the sea"): a broken line of bluffs about 25 m high with fallen spires at the foot and the forest cleared off it (follow-up PR), a trail end with a cairn, bench and hitch rail | West thread, filling the empty land north of the desert | 2026-12-24 | Still world-west-bluffs | B1010 |
+| B1017 | Cottonwood Spring on the cattle trail | built (second pass): a spring pond horses drink from, ringed with big shade trees in open range (forest cleared back 80 m, follow-up PR), a windmill pump and trough | West thread | 2026-12-24 | Still world-west-spring | B1010 |
