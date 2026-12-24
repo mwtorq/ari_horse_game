@@ -91,6 +91,8 @@ namespace Ranch.EditorTools
                 catch (Exception e) { Debug.LogWarning("[Economy] shots failed: " + e); }
                 try { Training.EditorTools.TrainingBuild.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B501, B502
                 catch (Exception e) { Debug.LogWarning("[Training] shots failed: " + e); }
+                try { Jobs.EditorTools.JobsBuild.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B748
+                catch (Exception e) { Debug.LogWarning("[Jobs] shots failed: " + e); }
                 try { Rider.EditorTools.RiderShots.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B78
                 catch (Exception e) { Debug.LogWarning("[Rider] season shots failed: " + e); }
                 try { CameraView.EditorTools.ViewShots.Shots(scene, Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B560-B562
