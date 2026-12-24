@@ -80,6 +80,8 @@ namespace Travelers
             // Hoof beats on the road, from the sound system's own hoof player (it reads Gait, Speed and model).
             if (GetComponent<GameSound.HoofSounds>() == null)
                 gameObject.AddComponent<GameSound.HoofSounds>().Init(new GameSound.HorseLink(this));
+            // Road dust at each hoof beat, tack creak in step, and a snort or blow when it stops or grazes.
+            if (GetComponent<TravelerHoofFx>() == null) gameObject.AddComponent<TravelerHoofFx>();
         }
 
         /// <summary>Puts the horse at the start of a path (flat points), facing along it, with this coat and tack.
