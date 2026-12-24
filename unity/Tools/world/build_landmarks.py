@@ -2444,6 +2444,29 @@ def cinema(m):
     m.box("t_glass", (2.9, cy - 0.36, 1.05), (0.7, 0.02, 1.5))
     for x in (-3.2, 3.2):
         m.cyl("g_black", (x, ly1 - 0.6, 0.0), 0.22, 0.8, sides=10)
+    # a picture palace, not a pink box: film posters in the lit cases, a wood dado and gilt rail on the back wall,
+    # fluted deco pilasters, a gilt cornice and a stepped ceiling with rings of bulbs
+    for sx in (-1, 1):
+        for k in range(3):
+            painting(m, sx * (iw / 2 - 0.15), ly0 + 2.0 + k * 3.2, 2.0, 1.1, 1.7, axis='y', sgn=-sx, seed=710 + k * 2 + (sx > 0))
+        m.box("g_gold", (sx * (iw / 2 - 0.09), lc, 1.02), (0.05, LD - T, 0.05))
+        m.box("g_gold", (sx * (iw / 2 - 0.1), lc, LH - 0.2), (0.14, LD - T, 0.2))
+    for xa, xb in ((-iw / 2 + 0.1, -7.5), (-4.5, -2.6), (2.6, 4.5), (7.5, iw / 2 - 0.1)):
+        m.box("t_wood_old", ((xa + xb) / 2, ly1 - 0.07, 0.5), (xb - xa, 0.06, 1.0))
+        m.box("g_gold", ((xa + xb) / 2, ly1 - 0.11, 1.02), (xb - xa, 0.05, 0.05))
+    m.box("g_gold", (0, ly1 - 0.1, LH - 0.2), (iw - 0.2, 0.14, 0.2))
+    m.box("g_gold", (0, ly0 + 0.1, LH - 0.2), (iw - 0.2, 0.14, 0.2))
+    for px in (-9.6, -3.5, 3.5, 9.6):                                     # fluted pilasters between the doors
+        m.box("t_plaster", (px, ly1 - 0.1, LH / 2 - 0.1), (0.5, 0.14, LH - 0.2))
+        for q in (-0.14, 0.0, 0.14):
+            m.box("g_gold", (px + q, ly1 - 0.18, LH / 2), (0.03, 0.02, LH - 1.4))
+        m.box("g_gold", (px, ly1 - 0.12, LH - 0.5), (0.7, 0.2, 0.2))
+    for r_, zz in ((4.2, LH - 0.06), (3.0, LH - 0.14)):                   # the stepped ceiling
+        m.cyl("t_plaster", (0, lc - 1.0, zz - 0.08), r_, 0.08, sides=36)
+        m.cyl("g_gold", (0, lc - 1.0, zz - 0.1), r_ + 0.06, 0.03, sides=36)
+    for k in range(20):
+        a_ = 2 * math.pi * k / 20
+        m.box("lamp_bulb", (math.cos(a_) * 3.6, lc - 1.0 + math.sin(a_) * 3.6, LH - 0.16), (0.1, 0.1, 0.06))
     LAMPS["LM_Cinema"] = [(0.0, lc - 1.0, LH - 0.8), (0.0, cy - 0.6, LH - 0.6)]
     LAMPS["LM_Cinema:floor"] = 0.0
     for x in (-11, -8.5, 8.5, 11):                                         # poster frames outside
