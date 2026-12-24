@@ -313,8 +313,8 @@ def stable_barn(m, cx, y0, y1, name_x, title, horses):
             m.box("t_white", (px, yy + sg * 0.27, 1.7), (3.0, 0.05, 0.12))
         m.box("t_iron", (cx, yy + sg * 0.3, 3.55), (aisle + 6.6, 0.08, 0.1))  # door track
         m.box("t_white", (cx, yy + sg * 0.08, 3.5), (aisle + 0.2, 0.1, 0.14))
-        m.box("t_wood_old", (cx, yy + sg * 0.1, E + 1.6), (5.6, 0.08, 0.9))
-        L["text_yaw"](m, title, cx, yy + sg * 0.14, E + 1.6, 0.48, "t_white", yaw=0.0 if sg < 0 else math.pi, depth=0.03)
+        m.box("t_wood_old", (cx, yy + sg * 0.1, E + 0.3), (5.6, 0.08, 0.9))
+        L["text_yaw"](m, title, cx, yy + sg * 0.14, E + 0.3, 0.48, "t_white", yaw=0.0 if sg < 0 else math.pi, depth=0.03)
     gable_roof(m, cx, (y0 + y1) / 2, W + 0.05, y1 - y0 + 0.05, E, 3.0, "t_roof_green", "t_siding_red", over=0.5, along="y")
     for k in range(3):
         vy = y0 + (k + 1) * (y1 - y0) / 4
@@ -570,6 +570,55 @@ def farrier_shed(m, cx=-6.0, cy=26.0):
     text(m, "FARRIER AND VET", cx, cy - D / 2 - 0.16, E - 0.3, 0.32, "t_white", depth=0.02)
 
 
+def details(m):
+    """Second pass (B1080): the small things a working market has, so the grounds don't read as clean boxes."""
+    # gutters and downspouts on the sale hall and the barns
+    for x0, x1, y0, y1, e in ((-56.0, -20.0, -36.0, 12.0, 7.5), (7.7, 20.3, -36.0, 12.0, 3.8), (28.7, 41.3, -36.0, 12.0, 3.8)):
+        for xx, sg in ((x0, -1), (x1, 1)):
+            m.box("t_iron", (xx + sg * 0.55, (y0 + y1) / 2, e - 0.05), (0.16, y1 - y0 + 1.0, 0.14))
+            for yy in (y0 + 0.4, y1 - 0.4):
+                m.box("t_iron", (xx + sg * 0.12, yy, e / 2), (0.1, 0.1, e))
+        for yy, sg in ((y0, -1), (y1, 1)):                          # a gooseneck lamp over each end door
+            cx = (x0 + x1) / 2
+            m.beam("g_black", (cx, yy + sg * 0.05, e - 0.2 if e < 5 else 4.9), (cx, yy + sg * 0.6, e + 0.1 if e < 5 else 5.2), 0.05)
+            m.cyl("g_black", (cx, yy + sg * 0.65, (e if e < 5 else 5.1) - 0.15), 0.25, 0.18, sides=10, r1=0.05)
+            m.box("lamp_bulb", (cx, yy + sg * 0.65, (e if e < 5 else 5.1) - 0.17), (0.18, 0.18, 0.03))
+    for cx in (14.0, 35.0):                                          # hay loft doors in the barn gables
+        for yy, sg in ((-36.0, -1), (12.0, 1)):
+            m.box("t_white", (cx, yy + sg * 0.12, 5.55), (1.5, 0.06, 1.3))
+            m.box("t_siding_red", (cx, yy + sg * 0.15, 5.55), (1.3, 0.05, 1.1))
+            m.beam("t_white", (cx - 0.6, yy + sg * 0.18, 5.05), (cx + 0.6, yy + sg * 0.18, 6.05), 0.06)
+            m.box("t_iron", (cx, yy + sg * 0.7, 6.55), (0.08, 1.2, 0.08))   # hay hook beam
+    # a flag pole and a chalk "sale today" board at the gate, a mounting block, wheelbarrows, saddles on rails
+    m.cyl("t_white", (9.5, -60.0, 0.0), 0.07, 9.0, sides=8, r1=0.04)
+    m.box("t_red", (9.5, -59.1, 8.2), (0.02, 1.7, 1.0))
+    m.box("t_white", (9.5, -59.1, 8.2), (0.025, 1.6, 0.2))
+    m.box("t_wood_old", (-8.0, -58.5, 0.9), (0.08, 1.4, 1.8))
+    m.box("g_black", (-8.06, -58.5, 1.1), (0.04, 1.2, 0.9))
+    for k in range(4):
+        m.box("t_white", (-8.09, -58.5, 1.4 - k * 0.2), (0.01, 0.9 - 0.1 * k, 0.05))
+    L["text_yaw"](m, "SALE TODAY", -8.1, -58.5, 1.68, 0.14, "t_white", yaw=math.pi / 2, depth=0.01)
+    for k in range(3):                                                # mounting block steps by the arena gate
+        m.box("t_wood_old", (7.0, 26.0 + k * 0.0, 0.2 + 0.2 * k), (0.9, 0.9 - 0.3 * k, 0.4 + 0.0))
+    for (wx, wy, wr) in ((24.0, -37.5, 0.4), (-22.0, 14.5, -0.8), (45.0, 13.0, 1.9)):
+        c, sn = math.cos(wr), math.sin(wr)
+        m.box("t_green", (wx, wy, 0.45), (1.1, 0.7, 0.35), rot=(0, 0, wr))
+        m.cyl("g_black", (wx + c * 0.65, wy + sn * 0.65, 0.2), 0.2, 0.08, sides=10,
+              rot=Matrix.Rotation(wr, 4, 'Z') @ RXq(90) @ Matrix.Translation((0, 0, -0.04)))
+        m.box("t_hay", (wx, wy, 0.66), (0.8, 0.5, 0.12), rot=(0, 0, wr))
+    for k, (sx, sy) in enumerate(((-41.0, 22.0), (-41.0, 30.0), (-41.0, 50.0), (-21.0, 25.0), (-21.0, 55.0))):
+        m.box(("t_red", "t_blue", "t_green", "g_leather", "t_blue")[k], (sx, sy, 1.05), (0.12, 1.4, 0.75))   # blankets over the rails
+    for k, (sx, sy) in enumerate(((10.0, 36.0), (10.0, 40.0), (10.0, 52.0))):
+        m.box("g_leather", (sx, sy, 1.42), (0.55, 0.5, 0.22))               # saddles on the arena rail
+        m.box("g_leather", (sx + 0.0, sy, 1.2), (0.62, 0.06, 0.4))
+    # manure heap with a fork in it, behind the hay barn, and a feed bin row by the barns
+    m.cyl("g_soil", (58.0, -38.5, 0.0), 2.2, 1.1, sides=12, r1=0.5)
+    m.beam("t_wood", (57.5, -38.0, 0.9), (57.0, -37.3, 2.2), 0.04)
+    for k in range(4):
+        m.box("t_iron", (24.6, -30.0 + k * 1.0, 0.45), (0.7, 0.85, 0.9))
+        m.box("t_trim", (24.6, -30.0 + k * 1.0, 0.92), (0.75, 0.9, 0.05))
+
+
 def gate(m):
     y = -FENCE
     for sx in (-1, 1):
@@ -621,6 +670,7 @@ def horse_market(m):
     bunkhouse(m)
     round_pen(m)
     farrier_shed(m)
+    details(m)
     for (tx, ty, yaw, paint) in ((-52.0, -56.0, 0.0, "t_white"), (-52.0, -48.0, 0.0, "t_siding_gray"),
                                  (-40.0, -58.0, 0.0, "t_white"), (44.0, -58.0, math.pi, "t_siding_cream"),
                                  (44.0, -50.0, math.pi, "t_white"), (52.0, 18.0, math.pi / 2, "t_white")):
