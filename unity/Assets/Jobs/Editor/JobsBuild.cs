@@ -100,17 +100,31 @@ namespace Jobs.EditorTools
             return best;
         }
 
-        /// <summary>Ground height: the top of what stands there (sidewalk, plaza, terrain), else the loaded terrain,
-        /// else the world's own height raster (World.EditorTools.WorldBuilder.GroundAt).</summary>
+        /// <summary>Ground height: the loaded terrain, else the world's own height raster
+        /// (World.EditorTools.WorldBuilder.GroundAt); then the top of a sidewalk, plaza or porch floor just above it.
+        /// The ray starts only 3 m up, so awnings, roofs and tree crowns above the spot are never taken for ground.</summary>
         static float Ground(float x, float z)
         {
-            if (Physics.Raycast(new Vector3(x, 600f, z), Vector3.down, out var hit, 900f, ~0, QueryTriggerInteraction.Ignore)
-                && hit.collider.GetComponentInParent<People.PersonInfo>() == null && hit.collider.transform.root.name != RootName
-                && hit.normal.y > 0.6f)
-                return hit.point.y;
+            float g;
             var t = TerrainAt(x, z);
-            if (t != null) return t.SampleHeight(new Vector3(x, 0f, z)) + t.transform.position.y;
-            try { return World.EditorTools.WorldBuilder.GroundAt(x, z); } catch { return 34.85f; }    // the city's street level
+            if (t != null) g = t.SampleHeight(new Vector3(x, 0f, z)) + t.transform.position.y;
+            else
+            {
+                try { g = World.EditorTools.WorldBuilder.GroundAt(x, z); } catch { g = 34.85f; }    // the city's street level
+            }
+            foreach (var hit in Physics.RaycastAll(new Vector3(x, g + 3f, z), Vector3.down, 6f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (hit.normal.y < 0.6f || hit.collider.GetComponentInParent<People.PersonInfo>() != null) continue;
+                if (Ours(hit.collider.transform)) continue;            // our own props and coworkers
+                if (hit.point.y > g) g = hit.point.y;
+            }
+            return g;
+        }
+
+        static bool Ours(Transform t)
+        {
+            for (; t != null; t = t.parent) if (t.name == RootName) return true;
+            return false;
         }
 
         static Vector3 OnGround(Vector3 p) { p.y = Ground(p.x, p.z); return p; }
@@ -175,7 +189,7 @@ namespace Jobs.EditorTools
             var cam = Camera.main;
             var root = GameObject.Find(RootName);
             if (cam == null || root == null) return;
-            if (terrains == null) terrains = UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsSortMode.None);
+            terrains = UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsSortMode.None);       // fresh: the scene was saved and reloaded since AddToScene
             var keepPos = cam.transform.position;
             var keepRot = cam.transform.rotation;
             try
