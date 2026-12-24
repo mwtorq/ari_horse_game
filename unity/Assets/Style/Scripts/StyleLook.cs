@@ -143,7 +143,7 @@ namespace Style
         // leaves; with the style on it becomes an even tone of leaf shade (the leaf shader with _Flat 1; lit by
         // its own facets it showed from below as a hard shape, in the stills of runs 50988710292 to 50998704185).
         static readonly Color KelpColor = new Color(0.46f, 0.42f, 0.15f, 1f);
-        static readonly Color CoralColor = new Color(0.96f, 0.52f, 0.46f, 1f);
+        static readonly Color CoralColor = new Color(1.0f, 0.36f, 0.40f, 1f);   // vivid enough to stay pink under the blue water
         static readonly int SwayId = Shader.PropertyToID("_Sway");
         static readonly Color CoreGain = new Color(7.0f, 7.4f, 6.2f, 1f);
         // The sea: clear turquoise shallows over a brighter blue (World/Water's own colors are darker and grayer).
