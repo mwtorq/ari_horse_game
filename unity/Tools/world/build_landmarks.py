@@ -506,7 +506,33 @@ def rows_of_seats(m, x0, x1, y0, n, z, mat="t_red", step=0.95, rise=0.0, face=-1
             k += 1
 
 
-def tank(m, x, y, z, w=4.0, d=1.2, h=2.4, axis='x', seed=0, water="t_water"):
+def fish(m, x, y, z, s=1.0, mat="m_fish", axis='y', sgn=1):
+    """A fish swimming along an axis: a rounded body that swells and tapers, a forked tail, a back fin and an eye."""
+    rot = (RXq(-90 * sgn) if axis == 'y' else RY(90 * sgn))
+    def at(o, up=0.0):
+        return (x, y + sgn * o * s, z + up * s) if axis == 'y' else (x + sgn * o * s, y, z + up * s)
+    prof = ((-0.3, 0.02, 0.1), (-0.18, 0.1, 0.13), (-0.02, 0.13, 0.1), (0.12, 0.1, 0.035), (0.28, 0.035, 0.02))
+    for (o, r0, r1), nxt in zip(prof, (-0.18, -0.02, 0.12, 0.28, 0.34)):
+        m.cyl(mat, at(o), r0 * s, (nxt - o) * s, sides=8, r1=r1 * s, rot=rot)
+    for up in (0.1, -0.1):                                                # the forked tail
+        m.beam(mat, at(0.32), at(0.47, up), 0.05 * s, 0.012 * s)
+    m.beam(mat, at(-0.1, 0.1), at(0.06, 0.2), 0.04 * s, 0.01 * s)           # back fin
+    m.cyl("g_black", at(-0.24, 0.045), 0.02 * s, 0.01 * s, sides=6)
+
+
+def lizard(m, x, y, z, s=1.0, mat="t_green", axis='y', sgn=1):
+    """A lizard basking: a long body, a head, a tapering tail and four splayed legs."""
+    def at(o, side=0.0, up=0.0):
+        return (x + side * s, y + sgn * o * s, z + up * s) if axis == 'y' else (x + sgn * o * s, y + side * s, z + up * s)
+    m.beam(mat, at(-0.18, 0, 0.05), at(0.14, 0, 0.05), 0.05 * s, 0.045 * s)
+    m.beam(mat, at(-0.3, 0, 0.07), at(-0.18, 0, 0.05), 0.03 * s, 0.045 * s)        # head
+    m.beam(mat, at(0.14, 0, 0.05), at(0.5, 0.05, 0.02), 0.04 * s, 0.008 * s)        # tail
+    for o in (-0.12, 0.1):
+        for sd in (-1, 1):
+            m.beam(mat, at(o, 0, 0.04), at(o - 0.03, sd * 0.11, 0.0), 0.018 * s, 0.012 * s)
+
+
+def tank(m, x, y, z, w=4.0, d=1.2, h=2.4, axis='x', seed=0, water="t_water", creature="fish"):
     """A lit aquarium tank set into a wall: glass front, water, rocks, weed and fish."""
     import random as _r
     rr = _r.Random(seed)
@@ -518,8 +544,8 @@ def tank(m, x, y, z, w=4.0, d=1.2, h=2.4, axis='x', seed=0, water="t_water"):
             m.box("t_beachrock", (x - w / 2 + 0.5 + k, y + rr.uniform(-0.2, 0.3), z + 0.85), (0.6, 0.5, 0.35), rot=(0, 0, rr.uniform(0, 3)))
             m.box("m_kelp", (x - w / 2 + 0.7 + k, y + 0.3, z + 0.7 + h * 0.35), (0.08, 0.08, h * 0.6))
         for k in range(int(w * 2)):
-            m.box(rr.choice(("m_fish", "g_orange", "t_blue", "g_gold")), (x + rr.uniform(-w / 2 + 0.3, w / 2 - 0.3), y - d / 2 - 0.02,
-                  z + 0.9 + rr.uniform(0.2, h - 0.4)), (0.26, 0.04, 0.12))
+            fish(m, x + rr.uniform(-w / 2 + 0.4, w / 2 - 0.4), y - d / 2 - 0.09, z + 0.9 + rr.uniform(0.2, h - 0.4),
+                 rr.uniform(0.5, 0.8), rr.choice(("m_fish", "g_orange", "t_blue", "g_gold")), 'x', rr.choice((-1, 1)))
     else:
         m.box("c_concrete", (x, y, z + 0.35), (d + 0.2, w + 0.4, 0.7))
         m.box(water, (x, y, z + 0.7 + h / 2), (d, w, h))
@@ -529,8 +555,14 @@ def tank(m, x, y, z, w=4.0, d=1.2, h=2.4, axis='x', seed=0, water="t_water"):
             m.box("m_kelp", (x, y - w / 2 + 0.7 + k, z + 0.7 + h * 0.35), (0.08, 0.08, h * 0.6))
         for k in range(int(w * 2)):
             sgn = 1 if x < 0 else -1
-            m.box(rr.choice(("m_fish", "g_orange", "t_blue", "g_gold")), (x + sgn * (d / 2 + 0.02), y + rr.uniform(-w / 2 + 0.3, w / 2 - 0.3),
-                  z + 0.9 + rr.uniform(0.2, h - 0.4)), (0.04, 0.26, 0.12))
+            if creature == "lizard":
+                if k < int(w):                                           # one lizard basking on each rock
+                    m.box("t_beachrock", (x + sgn * (d / 2 + 0.12), y - w / 2 + 0.5 + k, z + 0.78), (0.3, 0.6, 0.16))
+                    lizard(m, x + sgn * (d / 2 + 0.12), y - w / 2 + 0.5 + k, z + 0.86, rr.uniform(0.8, 1.2),
+                           rr.choice(("t_green", "g_leaf", "g_orange", "g_tan")), 'y', rr.choice((-1, 1)))
+                continue
+            fish(m, x + sgn * (d / 2 + 0.09), y + rr.uniform(-w / 2 + 0.4, w / 2 - 0.4), z + 0.9 + rr.uniform(0.2, h - 0.4),
+                 rr.uniform(0.5, 0.8), rr.choice(("m_fish", "g_orange", "t_blue", "g_gold")), 'y', rr.choice((-1, 1)))
 
 
 def rug(m, x, y, z, w, d, mat="t_red", edge="g_gold"):
@@ -1337,12 +1369,11 @@ def aquarium(m):
     rr = _r.Random(5)
     for k in range(26):                                                   # fish, rays and two sharks in the tunnel
         sx = rr.choice((-1, 1))
-        m.box(rr.choice(("m_fish", "g_orange", "t_blue", "g_gold", "t_white")),
-              (sx * rr.uniform(3.9, 4.5), rr.uniform(TY0 + 1.5, TY1 - 1.0), Z + rr.uniform(0.6, 3.2)), (0.04, 0.35, 0.16))
+        fish(m, sx * rr.uniform(3.9, 4.5), rr.uniform(TY0 + 1.5, TY1 - 1.0), Z + rr.uniform(0.6, 3.2), rr.uniform(0.6, 1.0),
+             rr.choice(("m_fish", "g_orange", "t_blue", "g_gold", "t_white")), 'y', rr.choice((-1, 1)))
     for k in range(2):
         y = 4.0 + k * 7.0
-        m.box("g_black", (0, y, Z + 3.85), (0.5, 2.4, 0.3))
-        m.prism("g_black", [(y - 0.3, Z + 3.95), (y + 0.4, Z + 3.95), (y + 0.1, Z + 4.1)], 'x', -0.05, 0.05)
+        fish(m, (-1.2, 1.4)[k], y, Z + 3.85, 4.0, "t_iron", 'y', (1, -1)[k])           # two sharks overhead
     m.box("g_black", (0, 8.0, Z + 3.85), (1.8, 1.2, 0.06))                  # a ray gliding overhead
     for x, y in ((0, -13), (-15, 9), (15, 9)):
         pendant(m, x, y, WH, drop=1.6, shade="t_white")
@@ -1361,8 +1392,7 @@ def aquarium(m):
         fx, fy, fz = sx * rr.uniform(4.0, 5.4), rr.uniform(TY0 + 1.5, TY1 - 1.0), Z + rr.uniform(0.8, 3.0)
         mt = rr.choice(("g_orange", "t_blue", "g_gold", "m_fish", "t_white"))
         s = rr.uniform(0.6, 1.2)
-        m.box(mt, (fx, fy, fz), (0.12 * s, 0.55 * s, 0.25 * s))
-        m.prism(mt, [(fy + 0.27 * s, fz), (fy + 0.5 * s, fz + 0.16 * s), (fy + 0.5 * s, fz - 0.16 * s)], 'x', fx - 0.02, fx + 0.02)
+        fish(m, fx, fy, fz, s * 1.5, mt, 'y', rr.choice((-1, 1)))
     m.cyl("t_glass", (-2.0, -14.0, Z), 0.9, 4.2, sides=16)                   # jellyfish column
     m.cyl("t_blue", (-2.0, -14.0, Z), 1.0, 0.4, sides=16)
     for k in range(6):
@@ -2169,7 +2199,7 @@ def zoo(m):
     for sx in (-1, 1):
         for k in range(3):
             tx = sx * (rx1 - 0.65)
-            tank(m, tx, ry0 + 2.2 + k * 3.6, 0.3, w=3.0, d=1.0, h=1.6, axis='y', seed=60 + k + sx * 7, water="t_dunegrass")
+            tank(m, tx, ry0 + 2.2 + k * 3.6, 0.3, w=3.0, d=1.0, h=1.6, axis='y', seed=60 + k + sx * 7, water="t_dunegrass", creature="lizard")
     m.box("t_glass", (0, 23.5, 1.3), (3.0, 1.4, 2.0))                      # snake tank in the middle
     m.box("g_soil", (0, 23.5, 0.5), (3.0, 1.4, 0.4))
     m.beam("t_wood_old", (-1.2, 23.3, 0.8), (1.0, 23.8, 1.9), 0.12)
