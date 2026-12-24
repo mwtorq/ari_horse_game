@@ -591,6 +591,33 @@ def _city_bakery(g, rows, hw, hd, fl, cols, H, WT, CEIL):
 shop_goods.THEMES["bakery"] = _city_bakery
 
 
+# ------------------------------------------------------------------ the city saddlery (B1098)
+# Owen's kept the town tack layout: every display spot a steel bar of saddle pads. A city saddlery shows saddles:
+# every other spot is a low wood platform with a pair of saddles on stands, the others keep the pad racks; the
+# town walls of saddle racks and bridles stay.
+_town_tack = shop_goods.THEMES["tack"]
+
+
+def _city_tack(g, rows, hw, hd, fl, cols, H, WT, CEIL):
+    m = CUR.get("m")
+    if m is None or CUR.get("theme") != "tack":
+        return _town_tack(g, rows, hw, hd, fl, cols, H, WT, CEIL)
+    S = shop_goods
+    isl = S._islands(hw, fl)
+    pick = lambda i: (i + i // 2) % 2 == 0                               # a checkerboard: the grid lists left, right per spot
+    saddles = [c for i, c in enumerate(isl) if pick(i)]
+    S.LAYOUT["islands"] = [(c.x, c.y) for i, c in enumerate(isl) if not pick(i)]
+    _town_tack(g, rows, hw, hd, fl, cols, H, WT, CEIL)                  # walls, corners, pad racks, counter
+    for c in saddles:
+        m.box("t_wood_old", (c.x, c.y, fl + 0.06), (1.9, 0.9, 0.12))                     # platform
+        for dx in (-0.48, 0.48):
+            g.saddle_stand(c.x + dx, c.y, fl + 0.12, math.pi / 2)
+        cols.append((c.x, c.y, fl + 0.55, 1.9, 0.9, 1.1))
+
+
+shop_goods.THEMES["tack"] = _city_tack
+
+
 def main():
     GOODS_SRC = sys.argv[sys.argv.index("--") + 1:][3]
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -606,6 +633,8 @@ def main():
         lay = {}
         if theme != "hotel":
             lay = {"islands": grid(theme, w, d, theme == "grocery"), "isl_fixed": True}
+            if theme == "tack":                         # B1098: dark plank floor, sage walls, no rug
+                lay.update(floor="t_wood", wall="t_wall_sage", rug=False)
             if theme == "bakery":                       # B1097: a tiled floor, butter walls, no rug
                 lay.update(floor="t_floor_check", wall="t_wall_butter", rug=False)
             if theme == "jewelry":                      # B1096: a pale stone floor, blue walls, a red runner (no plaid rug)
