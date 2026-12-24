@@ -4275,7 +4275,10 @@ def main():
                                                            ("Rhea", "diner", 6.0, "t_siding_yellow", "t_roof_red", "t_red"),
                                                            # Fernhill on the north road (world thread PR 443)
                                                            ("Ada", "bakery", 6.0, "t_siding_gray", "t_roof_brown", "t_white"),
-                                                           ("Wes", "tack", 6.2, "t_brick", "t_roof_slate", "t_green")]):
+                                                           ("Wes", "tack", 6.2, "t_brick", "t_roof_slate", "t_green"),
+                                                           # Sagebrush on the mesa road (world thread)
+                                                           ("Tess", "general", 5.9, "t_plaster_ochre", "t_roof_clay", "t_white"),
+                                                           ("Milo", "cafe", 6.0, "t_plaster_rose", "t_roof_clay", "t_green")]):
         clear()
         ob, cols = house("Shop_" + first, shop_goods.shop_width(32 + k, theme), shop_goods.shop_depth(32 + k, theme, first), e, wall, roof, True, sh, seed=70 + k, theme=theme, layout=32 + k)
         export(shop_parts(ob), "Shop_" + first)

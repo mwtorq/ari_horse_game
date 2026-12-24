@@ -183,7 +183,7 @@ namespace Saves
                 var was = GUI.color;
                 Ranch.RanchHud.Cover();
                 GUI.color = Color.black;
-                GUI.DrawTexture(new Rect(0, 0, UnityEngine.Screen.width, UnityEngine.Screen.height), Texture2D.whiteTexture);
+                GUI.DrawTexture(new Rect(0, 0, GameScreen.width, GameScreen.height), Texture2D.whiteTexture);
                 GUI.color = was;
                 var p = Profiles.Active;
                 Ranch.RanchHud.Label(Center(safe, 0.8f, 0.2f), "Riding out to " + (p != null ? p.farmName : "the ranch") + "…", body);
@@ -201,7 +201,7 @@ namespace Saves
                 return;
             }
 
-            GUI.DrawTexture(new Rect(0, 0, UnityEngine.Screen.width, UnityEngine.Screen.height), shade);
+            GUI.DrawTexture(new Rect(0, 0, GameScreen.width, GameScreen.height), shade);
             Rect panel = Center(safe, Mathf.Min(0.9f, 1.25f * safe.height / Mathf.Max(1f, safe.width)), 0.9f);
             Ranch.RanchHud.Cover();          // the game's own words and buttons stay hidden under this menu
             switch (screen)
@@ -451,8 +451,8 @@ namespace Saves
         /// <summary>The part of the screen clear of the notch and home bar, in GUI coordinates.</summary>
         static Rect SafeRect()
         {
-            Rect s = UnityEngine.Screen.safeArea;
-            return new Rect(s.x, UnityEngine.Screen.height - s.yMax, s.width, s.height);
+            Rect s = GameScreen.safeArea;
+            return new Rect(s.x, GameScreen.height - s.yMax, s.width, s.height);
         }
 
         static Rect Center(Rect area, float wFrac, float hFrac)

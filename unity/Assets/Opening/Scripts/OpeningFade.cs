@@ -20,7 +20,7 @@ namespace Opening
             float a = 1f - Mathf.Clamp01((Time.unscaledTime - t0) / secs);
             if (a <= 0f) { Destroy(gameObject); return; }
             GUI.color = new Color(0f, 0f, 0f, a);
-            GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(0, 0, GameScreen.width, GameScreen.height), Texture2D.whiteTexture);
             GUI.color = Color.white;
         }
     }

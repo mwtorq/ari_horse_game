@@ -68,7 +68,7 @@ namespace Ranch
         static Rect ButtonRect()
         {
             float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
-            return new Rect(h * 0.5f, Screen.height * 0.42f, h * 4.2f, h);
+            return new Rect(h * 0.5f, GameScreen.height * 0.42f, h * 4.2f, h);
         }
 
         /// <summary>True when a touch at this GUI point is on the repair button, so it does not move the player.</summary>
@@ -116,7 +116,7 @@ namespace Ranch
 
             if (Time.time < saidUntil && said != "")
             {
-                var r = new Rect(Screen.width * 0.15f, Screen.height * 0.64f, Screen.width * 0.7f, u * 2.6f);
+                var r = new Rect(GameScreen.width * 0.15f, GameScreen.height * 0.64f, GameScreen.width * 0.7f, u * 2.6f);
                 Shadowed(r, said, label);
             }
         }

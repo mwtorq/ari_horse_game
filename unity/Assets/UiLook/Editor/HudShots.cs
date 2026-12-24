@@ -45,14 +45,21 @@ namespace HorseChapter.UiLook.EditorTools
                 {
                     string path = Path.Combine(dir, $"hud-{d.name}{(talk ? "-talk" : "")}.png");
                     if (!global::Ranch.EditorTools.ShotFilter.Want(path)) continue;
-                    bool sized = ScreenOverride.Begin(d.w, d.h, d.dpi, d.safe);
+                    GameScreen.Simulate(d.w, d.h, d.dpi, d.safe);      // the layout code reads GameScreen (B706)
                     try { One(cam, d.w, d.h, talk, path); }
                     catch (Exception e) { Debug.LogWarning($"[HUD] {path} failed: {e}"); }
-                    finally { if (sized || ScreenOverride.W == d.w) ScreenOverride.End(); }
-                    if (!sized) Debug.LogWarning($"[HUD] {Path.GetFileName(path)}: the editor kept its own screen size, so this still is the 640 x 480 layout stretched");
+                    finally { GameScreen.StopSimulating(); }
                 }
             }
+            if (Overflows.Count > 0)
+            {
+                foreach (var o in Overflows) Debug.LogError("[HUD] button text does not fit: " + o);
+                throw new HudOverflowException(Overflows.Count + " button label(s) wider than their button, first: " + Overflows[0]);
+            }
         }
+
+        /// <summary>Thrown after the stills when a button label does not fit its button; fails the build (B705).</summary>
+        public class HudOverflowException : Exception { public HudOverflowException(string m) : base(m) { } }
 
         static (MethodInfo begin, MethodInfo gui, MethodInfo end, MethodInfo push, MethodInfo pop) frame;
 
@@ -114,9 +121,7 @@ namespace HorseChapter.UiLook.EditorTools
                 frame.gui.Invoke(null, new object[] { 0, owner.GetInstanceID(), 0 });
                 frame.push.Invoke(null, new object[] { Matrix4x4.identity, Matrix4x4.identity, new Rect(0, 0, w, h) });
                 clipped = true;
-                Debug.Log($"[HUD] {Path.GetFileName(path)}: Screen {Screen.width}x{Screen.height}, target {w}x{h}");
-                // Screen.* drives every HUD layout; if the editor reports another size, scale so the HUD fills the still.
-                GUI.matrix = Matrix4x4.Scale(new Vector3(w / (float)Mathf.Max(1, Screen.width), h / (float)Mathf.Max(1, Screen.height), 1f));
+                GUI.matrix = Matrix4x4.identity;       // the HUD lays itself out at the stand-in screen's own size
                 GUI.color = Color.white;
                 GUI.skin.font = HorseChapter.Fonts.GameFont.Regular;
                 GameSkin.Apply();
@@ -132,10 +137,11 @@ namespace HorseChapter.UiLook.EditorTools
                         fails++;
                         if (firstFail.Length == 0) firstFail = mb.GetType().Name + ": " + (e.InnerException ?? e).Message;
                     }
-                    GUI.matrix = Matrix4x4.Scale(new Vector3(w / (float)Mathf.Max(1, Screen.width), h / (float)Mathf.Max(1, Screen.height), 1f));
+                    GUI.matrix = Matrix4x4.identity;
                     GUI.color = Color.white;
                 }
                 Demo(talk, cam);
+                if (!talk) Sweep(Path.GetFileNameWithoutExtension(path));
             }
             finally
             {
@@ -156,6 +162,53 @@ namespace HorseChapter.UiLook.EditorTools
             UnityEngine.Object.DestroyImmediate(rt);
         }
 
+        /// <summary>Button labels that did not fit their button at some device size, "device: label".</summary>
+        public static readonly List<string> Overflows = new List<string>();
+        static List<string> menuLabels, actionLabels, otherLabels;
+
+        // Button labels written in the game's code, drawn at this screen size on the button they belong to (B705:
+        // "make sure text on all buttons fits on those buttons"): labels of three-dot-menu buttons on a menu slot,
+        // labels of riding buttons on an action slot. One that does not fit even at the smallest text size fails the
+        // build. All other labels are tried on a menu slot too, as a note in the log only, since their own buttons
+        // are usually bigger. Labels built at run time (names, prices) are not in the lists. Drawn off-screen.
+        static void Sweep(string device)
+        {
+            if (menuLabels == null)
+            {
+                menuLabels = new List<string>(); actionLabels = new List<string>(); otherLabels = new List<string>();
+                // Each RanchHud.Button(...) call up to its first quoted text.
+                var rx = new System.Text.RegularExpressions.Regex(@"RanchHud\.(?:Repeat)?Button\(([^;""]*)""((?:[^""\\]|\\.)+)""");
+                foreach (var file in Directory.GetFiles(Application.dataPath, "*.cs", SearchOption.AllDirectories))
+                {
+                    if (file.Replace('\\', '/').Contains("/Editor/")) continue;
+                    foreach (System.Text.RegularExpressions.Match m in rx.Matches(File.ReadAllText(file)))
+                    {
+                        string where = m.Groups[1].Value, t = m.Groups[2].Value;
+                        if (t.Contains("{") || t.Contains("\\")) continue;
+                        var list = where.Contains("MenuSlot(") ? menuLabels : where.Contains("ActionSlot(") ? actionLabels : otherLabels;
+                        if (!list.Contains(t)) list.Add(t);
+                    }
+                }
+                Debug.Log($"[HUD] label sweep: {menuLabels.Count} menu, {actionLabels.Count} riding and {otherLabels.Count} other button labels found in the code");
+            }
+            var style = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
+            Rect menu = Ranch.RanchHud.MenuSlot(0), action = Ranch.RanchHud.ActionSlot(0);
+            int before = Ranch.RanchHud.Overflowed.Count;
+            foreach (var t in menuLabels) Ranch.RanchHud.Button(new Rect(-9000f, -9000f, menu.width, menu.height), t, style);
+            foreach (var t in actionLabels) Ranch.RanchHud.Button(new Rect(-9000f, -9000f, action.width, action.height), t, style);
+            int failing = Ranch.RanchHud.Overflowed.Count;
+            for (int i = before; i < failing; i++)
+            {
+                string line = device + ": " + Ranch.RanchHud.Overflowed[i];
+                if (!Overflows.Contains(line)) Overflows.Add(line);
+            }
+            foreach (var t in otherLabels) Ranch.RanchHud.Button(new Rect(-9000f, -9000f, menu.width, menu.height), t, style);
+            var notes = new List<string>();
+            for (int i = failing; i < Ranch.RanchHud.Overflowed.Count; i++) notes.Add(Ranch.RanchHud.Overflowed[i]);
+            Debug.Log($"[HUD] {device}: menu button {menu.width:F0}x{menu.height:F0}, riding button {action.width:F0}x{action.height:F0}, button text size {Ranch.RanchHud.ButtonFont}: {failing - before} menu or riding label(s) do not fit" +
+                      (notes.Count > 0 ? $"; other labels that would not fit a menu button (note only): {string.Join(", ", notes)}" : ""));
+        }
+
         // A sample conversation and a row of buttons with the real drawers, so both show even where the scene's own
         // HUD needs a running game.
         static void Demo(bool talk, Camera cam)
@@ -169,17 +222,17 @@ namespace HorseChapter.UiLook.EditorTools
                 b.Say("Every horse deserves a little something. Give two treats to a horse for me, and come and tell me when you have.", "Reward: 30 coins, 18 XP");
                 Vector3 head = cam.transform.position + cam.transform.forward * 6f + cam.transform.up * 0.4f;
                 b.Draw("Mary, treat shop owner", head, u);
-                Ranch.RanchHud.Button(new Rect(bh * 0.5f, Screen.height * 0.42f + bh * 1.25f, bh * 2.6f, bh), "Close", style);
+                Ranch.RanchHud.Button(new Rect(bh * 0.5f, GameScreen.height * 0.42f + bh * 1.25f, bh * 2.6f, bh), "Close", style);
             }
             else
             {
                 string[] names = { "Ride", "Tasks", "Bag", "Jump" };
-                float x = Screen.width - bh * 0.3f;
+                float x = GameScreen.safeArea.xMax - bh * 0.3f;
                 for (int i = 0; i < names.Length; i++)
                 {
                     float bw = bh * 2.2f;
                     x -= bw + bh * 0.15f;
-                    Ranch.RanchHud.Button(new Rect(x, Screen.height * 0.5f, bw, bh), names[i], style);
+                    Ranch.RanchHud.Button(new Rect(x, GameScreen.height * 0.5f, bw, bh), names[i], style);
                 }
             }
         }

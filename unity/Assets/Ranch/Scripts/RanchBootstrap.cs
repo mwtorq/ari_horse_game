@@ -136,12 +136,12 @@ namespace Ranch
             {
                 var urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
                 if (urp == null) return;
-                float pixels = Mathf.Max(1f, (float)Screen.width * Screen.height);
+                float pixels = Mathf.Max(1f, (float)GameScreen.width * GameScreen.height);
                 float budget = TinyMemory ? TinyPixelBudget : LowMemory ? LowPixelBudget : PixelBudget;
                 float scale = Mathf.Clamp(Mathf.Sqrt(budget / pixels), 0.55f, 1f);
                 urp.renderScale = scale;
                 if (LowMemory || pixels > PixelBudget * 1.2f) urp.msaaSampleCount = 2;
-                Debug.Log($"[Ranch] screen {Screen.width}x{Screen.height}, render scale {scale:0.00}, MSAA {urp.msaaSampleCount}");
+                Debug.Log($"[Ranch] screen {GameScreen.width}x{GameScreen.height}, render scale {scale:0.00}, MSAA {urp.msaaSampleCount}");
             }
             catch (System.Exception e) { Debug.LogWarning("[Ranch] render fit skipped: " + e.Message); }
         }

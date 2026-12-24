@@ -150,7 +150,7 @@ namespace Economy
                 string text = $"{Cap(o.breed)} {o.coatName} {o.kind}".Replace("  ", " ") + $"\n{o.price} coins" + (o.beginner ? " (beginner)" : o.level > 1 ? $" (level {o.level})" : "")
                               + "\n" + HorseDealer.StatsLine(o);
                 float w = u * 15f, hgt = u * 4.2f;
-                var r = new Rect(sp.x - w / 2f, Screen.height - sp.y - hgt, w, hgt);
+                var r = new Rect(sp.x - w / 2f, GameScreen.height - sp.y - hgt, w, hgt);
                 GUI.color = new Color(0f, 0f, 0f, 0.5f);
                 GUI.DrawTexture(r, Texture2D.whiteTexture);
                 GUI.color = Color.white;

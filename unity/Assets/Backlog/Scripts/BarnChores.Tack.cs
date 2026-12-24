@@ -215,8 +215,8 @@ namespace Backlog
 
         static Rect TackPanelRect()
         {
-            float w = Mathf.Min(Ranch.RanchHud.PanelWidth(0.86f), Screen.height * 1.6f), h = Screen.height * 0.74f;
-            return new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f, w, h);
+            float w = Mathf.Min(Ranch.RanchHud.PanelWidth(0.86f), GameScreen.height * 1.6f), h = GameScreen.height * 0.74f;
+            return new Rect((GameScreen.width - w) / 2f, (GameScreen.height - h) / 2f, w, h);
         }
 
         static string Cap(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);

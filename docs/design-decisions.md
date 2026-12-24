@@ -277,6 +277,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23 (B701):** when someone talks to you, their words show in a short speech bubble over their head with their name, at most two lines at a time; tap for more. No walls of text.
 - **Dec 23 (B702):** every button is rounded stitched saddle leather with cream text (user's pick over honey wood and painted sign styles).
 - **Dec 23 (B704):** the rule is all buttons and all text: no button or text may skip the leather style or Signika; a CI check enforces it.
+- **Dec 23 (B705):** the words on a button always fit on it: they wrap and shrink (to half size at most), and a label that still cannot fit gets shorter words ("Pack feed and water" became "Pack supplies"). The build fails when a menu or riding button label does not fit at iPhone, iPad or Android size.
+- **Dec 23 (B706):** layout code reads the screen from `GameScreen`, never from Unity's `Screen`, so the check stills show the HUD at real device sizes.
 
 ## 9. Horse care and needs
 
@@ -330,6 +332,19 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23 (B629):** starting any show takes you to the starting spot.
 - **Dec 23 (B542):** shows keep reasonable hours and can't start if midnight bedtime would interrupt them.
 
+### Grand Theater performances (Dec 23, B730-B739)
+
+- **Dec 23, 7:46 PM (B730):** "Begin to build functionality to have horse performances at Grand Theater in the city." "Player will be a performer with their horse(s) at Grand Theater." The plan below was posted in the thread and the user answered "Good starting approach" (7:51 PM); 7:55 PM: "List all this in the design doc".
+- **Getting in (B731):** the Grand Theater's front door in the city takes you inside, on foot or riding: the backstage stable first (three box stalls, hay, tack trunks, the stage manager's desk and call board), then the stage. The house: a sand-footed stage behind a gilt proscenium with red velvet drapes and a valance, footlights and an orchestra pit, about 700 seats on a raked floor, a balcony, four private boxes, a domed ceiling with a chandelier, and a spotlight from the balcony. The stage door takes you back out to the street.
+- **Show times on the game clock (B732):** a matinee at 2 PM and an evening show at 7:30 PM every game day. Sign up with the stage manager (Marlowe) backstage from an hour before curtain until curtain; the house then fills and the act starts. Each show once a day. Nothing starts that could not end before midnight (the game-wide rule, B542).
+- **Three acts (B733):** dressage to music (ridden: walk, trot, collected canter, passage, piaffe, pirouettes, halt and salute), trick riding (ridden: canter, gallop the circle, jump the flower hoop, rein back, halt on the mark) and a liberty act (on foot, your horses loose and following you between the brass stage marks, then called in to you).
+- **What the player does (B733):** a cue card names each move with a beat bar; you do the move with the normal riding buttons (gait up and down, Dressage moves, Jump) or walk your horses to the lit mark before the bar runs out. Earlier in the window scores more. Thread's reading: the posted plan said "tap each cue on the beat"; doing the move yourself with the riding buttons keeps it real riding, so that is how it is built.
+- **Horses (B734):** the ridden acts use the horse you ride in. The liberty act takes up to three of your horses: the theater's horse van brings the ones you pick into the backstage stalls (20 coins a horse) and takes them home after the show.
+- **Scoring (B735):** cues hit and their timing make 70% of the mark, the horse's training 30% (Obedience and Calm for dressage, Speed, Jumping and Turn for trick riding, Calm and trust for liberty, plus 5% for each extra liberty horse). The mark gives 1 to 5 stars and the applause to match.
+- **Pay and stage fame (B736):** pay is by billing and stars: opening act 60 coins at 5 stars, featured act 90, headliner 130, star of the Grand 180, scaled by stars, plus 25% for the evening show; 4 stars add 1 gem, 5 stars 2 (one more as headliner or star). Good shows add stage fame (stars x 2; a 1-star show takes 2 away); billing moves up at 40, 120 and 300 fame, and the house fills from about a third to full as fame grows. XP with every paid show.
+- **Theater page (B737):** three-dot menu > Theater: today's show times, your billing and fame, your best show, and what each act asks of a horse.
+- **Both platforms (B738):** built once in the Unity project for iPhone, iPad and Android alike; the screens lay out from screen size and safe area.
+
 ## 12. Economy, shops and goods
 
 - **Design point 2:** coins are common, XP harder to get. **Dec 21 (B423):** XP is never money, only progress and levels.
@@ -349,6 +364,12 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 22 (B427, B428):** ribbons and championships in the bag with day and time; XP shown in the bag.
 - **Dec 22 (B511, B601-B603):** every shop's walls and shelves show what it sells, "very descriptive/graphical/realistic"; layouts and building sizes vary, across the new towns too.
 - **Dec 23 (B550):** stores keep reasonable hours by the game clock.
+- **Dec 23 (B740):** you can get a job in the city: many options at different pay, all horse-related. Built as twelve jobs at real city places, on foot or on horseback, pay 30 to 120 coins a shift, each with its own hours and level.
+- **Dec 23 (B741-B743, thread's reading, user may change):** one job at a time, quit any time; one shift a game day; a shift is a set of stops done within its game hours, paid for the stops done; pay rises 5% every 3 shifts, up to 50%; shifts follow the bedtime rule.
+- **Dec 23 (B740, user: "Good starting ideas", "List all this in the design doc"):** the city horse jobs, found under three-dot menu > Jobs:
+  - On foot: **Stable hand**, Equestrian Center, 30 coins + 4 XP, 6 AM to 2 PM, 2 h, level 1 (muck out, water, hay nets, sweep, turn out ponies). **Pony ride leader**, City Zoo, 35 + 4 XP, 10 AM to 5 PM, 2 h, level 1. **Groom**, City Horse Market, 40 + 5 XP, 8 AM to 6 PM, 2 h, level 2. **Vet assistant**, Equestrian Center, 80 + 8 XP, 9 AM to 5 PM, 2 h, level 7.
+  - On horseback: **Feed delivery rider**, Ida's Horse Feed, 45 + 5 XP, 7 AM to 3 PM, 2 h, level 3 (to the Equestrian Center, Horse Market, Zoo and Horse and Rider Plaza). **Mounted courier**, Post Office, 50 + 5 XP, 8 AM to 5 PM, 2 h, level 3 (4 of 8 city stops a day, then back). **Park ranger**, Botanic Garden, 60 + 6 XP, 7 AM to 7 PM, 2 h, level 5. **Riding instructor's assistant**, Equestrian Center, 70 + 7 XP, 9 AM to 6 PM, 2 h, level 6. **City tour guide**, Horse and Rider Plaza, 75 + 6 XP, 10 AM to 10 PM, 3 h, level 4 (Canal Bridge, Lantern Street, Grand Theater, Liberty Monument, City Museum). **Mounted steward**, City Stadium, 85 + 8 XP, 4 to 10 PM, 2 h, level 7. **Exercise rider**, Equestrian Center, 100 + 9 XP, 5 to 11 AM, 2 h, level 8. **Mounted police officer**, Police Station, 120 + 10 XP, 8 AM to 8 PM, 3 h, level 10.
+  - A shift: press Start shift at the workplace in its hours (on your horse for riding jobs, on foot otherwise; the horse must be fed and watered). Stops show one at a time with an on-screen marker, distance (ft/mi) and direction, and an End shift button. Full pay and XP when every stop is done in the shift's game hours; otherwise pay for the stops done. Riding more than about a mile from the workplace ends the shift.
 
 ## 13. Rider, character creator and clothes
 

@@ -50,7 +50,8 @@ namespace HorseChapter.UiLook
             int border = Mathf.RoundToInt(size * 0.375f);
             var cream = new Color32(252, 244, 228, 255);
             b.border = new RectOffset(border, border, border, border);
-            b.padding = new RectOffset(Mathf.RoundToInt(border * 0.55f), Mathf.RoundToInt(border * 0.55f), 4, 4);
+            // Words may run to just inside the stitching (B705): a narrow side margin, a small one above and below.
+            b.padding = new RectOffset(Mathf.RoundToInt(border * 0.42f), Mathf.RoundToInt(border * 0.42f), Mathf.RoundToInt(border * 0.2f), Mathf.RoundToInt(border * 0.2f));
             b.overflow = new RectOffset(0, 0, 0, 0);
             foreach (var st in new[] { b.normal, b.hover, b.focused, b.onNormal, b.onHover, b.onFocused })
             {
@@ -90,7 +91,8 @@ namespace HorseChapter.UiLook
 
         // Unity's own gray, or a leather texture of another size (from before a screen-size change).
         static bool IsBuiltinOrOld(Texture2D bg) =>
-            bg == builtinNormal || bg == builtinHover || bg == builtinActive || bg.name.StartsWith("btn_leather");
+            bg == builtinNormal || bg == builtinHover || bg == builtinActive || bg.name.StartsWith("btn_leather")
+            || bg.name.StartsWith("button");      // Unity's built-in skin names its button textures "button", "button hover"...
 
         static void CopyState(GUIStyleState to, GUIStyleState from)
         {

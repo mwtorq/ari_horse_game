@@ -420,8 +420,8 @@ namespace Backlog
 
         static Rect PanelRect()
         {
-            float w = Mathf.Min(Ranch.RanchHud.PanelWidth(0.8f), Screen.height * 1.45f), h = Screen.height * 0.84f;
-            return new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f, w, h);
+            float w = Mathf.Min(Ranch.RanchHud.PanelWidth(0.8f), GameScreen.height * 1.45f), h = GameScreen.height * 0.84f;
+            return new Rect((GameScreen.width - w) / 2f, (GameScreen.height - h) / 2f, w, h);
         }
 
         static int P(float v) => Mathf.RoundToInt(Mathf.Clamp01(v) * 100f);
@@ -445,7 +445,7 @@ namespace Backlog
                 // A birth or a grown foal is news even when the screen is shut.
                 if (Time.time < saidUntil && said.Length > 0)
                 {
-                    var r = new Rect(Screen.width * 0.2f, Screen.height * 0.16f, Screen.width * 0.6f, u * 2.6f);
+                    var r = new Rect(GameScreen.width * 0.2f, GameScreen.height * 0.16f, GameScreen.width * 0.6f, u * 2.6f);
                     GUI.color = new Color(0f, 0f, 0f, 0.55f);
                     GUI.DrawTexture(r, Texture2D.whiteTexture);
                     GUI.color = Color.white;
