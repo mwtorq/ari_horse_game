@@ -51,7 +51,8 @@ else:
     for _ in range(rng.integers(3, 6)):      # patches down each side
         blobs.append((rng.uniform(0.1, 0.75), rng.uniform(0.4, 0.7), rng.choice([-1, 1]), rng.uniform(0.09, 0.16)))
 leg_white = style != "overo"
-leg_top = rng.uniform(0.26, 0.4) if style == "tobiano" else rng.uniform(0.4, 0.5)
+leg_top = rng.uniform(0.26, 0.4) if style == "tobiano" else rng.uniform(0.48, 0.56) if style == "sabino" else rng.uniform(0.4, 0.5)
+belly = rng.uniform(0.7, 0.76)                # sabino: how high the belly white climbs
 splash = rng.uniform(0.63, 0.69)               # splashed white: the level the white reaches up the body
 
 S = 1024
@@ -73,11 +74,14 @@ for p in me.polygons:
     if style == "overo" and not (0.18 < t < 0.52): w = 0.0          # overo white stays on the barrel
     if style == "sabino":
         # high white legs with a ragged top, and a white belly between the legs
-        w = max(w, np.clip((leg_top + 0.03 * np.sin(t * 40) - h) / 0.05, 0, 1))
-        if 0.22 < t < 0.6: w = max(w, np.clip((0.63 - h) / 0.04, 0, 1))
+        w = max(w, np.clip((leg_top + 0.04 * np.sin(t * 40) - h) / 0.05, 0, 1))
+        # white belly that climbs into the flanks and girth in ragged tongues
+        if 0.15 < t < 0.68:
+            edge = belly + 0.05 * np.sin(t * 31 + seed) + 0.03 * np.sin(t * 73)
+            w = max(w, np.clip((edge - h) / 0.04, 0, 1))
     if style == "splash":
         w = max(w, np.clip((splash + 0.02 * np.sin(t * 25) - h) / 0.03, 0, 1))
-    face = t > 0.9 and abs(sd) < (0.22 if style == "splash" else 0.12)
+    face = t > 0.9 and abs(sd) < (0.22 if style in ("splash", "sabino") else 0.12)
     if style in ("sabino", "splash") and face:
         pts = [(uv[li].uv[0] * S, (1 - uv[li].uv[1]) * S) for li in p.loop_indices]
         dm.polygon(pts, fill=255)
