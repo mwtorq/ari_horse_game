@@ -222,6 +222,10 @@ namespace Ranch
         float safeAt;
         float eatUntil;
         float heading, steer, fallSpeed, lean, pitchTilt, groundedAt;
+        float leanYaw, yawSmooth;
+        bool leanSeen;
+        float surge, surgeSpeed;
+        bool surgeSeen;
         int shownGait = 1;
         float wetUntil, sipAt;
         bool seaDrinking;
@@ -1012,8 +1016,22 @@ namespace Ranch
             {
                 want = -Mathf.Atan2(a.point.y - b.point.y, 1.8f) * Mathf.Rad2Deg;
             }
+            // Sitting back to slow down (B787): a horse pulled up from speed drops its quarters and lifts its forehand, and
+            // one sent on from a halt drops a little in front as it pushes off. Up to 6 degrees up and 2.5 down.
+            float accel = dt > 0f && surgeSeen ? (Speed - surgeSpeed) / dt : 0f;
+            surgeSpeed = Speed; surgeSeen = true;
+            surge = Mathf.Lerp(surge, Mathf.Clamp(accel, -6f, 6f), 1f - Mathf.Exp(-5f * dt));
+            if (!afloat && !Jumping) want += surge < 0f ? Mathf.Max(surge * 1.5f, -6f) : Mathf.Min(surge * 1.2f, 2.5f);
             pitchTilt = Mathf.Lerp(pitchTilt, Mathf.Clamp(want, -24f, 24f), 1f - Mathf.Exp(-6f * dt));
-            float wantLean = -steer * Mathf.InverseLerp(3f, 11f, Speed) * 9f;
+            // Banking (B786): a horse turning at speed leans in, by about what balances the turn (speed times turning
+            // rate against gravity), taken from how fast it is really turning, not from the stick. A gallop round a
+            // tight turn banks up to 20 degrees; a walk stays upright. Before, the most was 9 degrees at a flat gallop.
+            float yawNow = transform.eulerAngles.y;
+            float yawRate = dt > 0f && leanSeen ? Mathf.DeltaAngle(leanYaw, yawNow) / dt : 0f;
+            leanYaw = yawNow; leanSeen = true;
+            yawSmooth = Mathf.Lerp(yawSmooth, Mathf.Clamp(yawRate, -120f, 120f), 1f - Mathf.Exp(-6f * dt));
+            float balance = Mathf.Atan(Speed * yawSmooth * Mathf.Deg2Rad / 9.81f) * Mathf.Rad2Deg;
+            float wantLean = Jumping || afloat ? 0f : -Mathf.Clamp(balance * 0.75f, -20f, 20f) * Mathf.InverseLerp(1.6f, 4f, Speed);
             lean = Mathf.Lerp(lean, wantLean, 1f - Mathf.Exp(-4f * dt));
             model.localRotation = Quaternion.Euler(pitchTilt, 0f, lean);
         }

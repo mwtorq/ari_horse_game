@@ -64,6 +64,7 @@ namespace Breeds.EditorTools
             {
                 var mesh = BreedMesh(smr, rig, tilt);
                 if (mesh == null) continue;
+                mesh = HairStyle(mesh, smr, tilt, b);
                 smr.sharedMesh = mesh;
                 smr.SetBlendShapeWeight(mesh.GetBlendShapeIndex("BreedWide"), W(b.wide));
                 smr.SetBlendShapeWeight(mesh.GetBlendShapeIndex("BreedDeep"), W(b.deep));
@@ -294,6 +295,144 @@ namespace Breeds.EditorTools
             AssetDatabase.CreateAsset(mesh, path);
             Meshes[key] = mesh;
             Debug.Log($"[Breeds] {path}: {n} vertices, blend shapes {string.Join(", ", Shapes)}");
+            return mesh;
+        }
+
+        /// <summary>
+        /// The breed's mane and tail cut (Dec 24), as a copy of the hair mesh with its rest-pose vertices moved; the
+        /// blend shapes and skin weights stay as they are. Same maths as Tools/blender/breed_preview.py hair_style.
+        /// The rest pose grazes, so the mane is measured from its neck bones: the crest is "up" from the bone line.
+        /// Returns the mesh unchanged for any other mesh, or for a breed with no cut.
+        /// </summary>
+        static Mesh HairStyle(Mesh src, SkinnedMeshRenderer smr, Transform tilt, BreedCatalog.Breed b)
+        {
+            string mane = b.mane ?? "", tailCut = b.tail ?? "";
+            bool pulled = mane == "pulled", roached = mane == "roached", banged = tailCut == "banged", thin = tailCut == "thin";
+            if (!(pulled || roached || banged || thin)) return src;
+            if (smr.sharedMaterial == null || !smr.sharedMaterial.name.ToLowerInvariant().Contains("hair")) return src;
+            string key = src.name + "_" + mane + "_" + tailCut;
+            if (Meshes.TryGetValue(key, out var made) && made != null) return made;
+            var bones = smr.bones;
+            var bind = src.bindposes;
+            var verts = src.vertices;
+            var weights = src.boneWeights;
+            int n = verts.Length;
+            if (bones == null || weights.Length != n || bind.Length != bones.Length) return src;
+
+            bool Has(string name, string k) => name.IndexOf(k, System.StringComparison.OrdinalIgnoreCase) >= 0;
+            var cls = new int[n];      // 0 other (the forelock), 1 mane, 2 tail
+            var dom = new int[n];
+            for (int v = 0; v < n; v++)
+            {
+                var w = weights[v];
+                int bi = w.boneIndex0; float bw = w.weight0;
+                if (w.weight1 > bw) { bi = w.boneIndex1; bw = w.weight1; }
+                if (w.weight2 > bw) { bi = w.boneIndex2; bw = w.weight2; }
+                if (w.weight3 > bw) { bi = w.boneIndex3; }
+                dom[v] = bi;
+                string nm = bi >= 0 && bi < bones.Length && bones[bi] != null ? bones[bi].name : "";
+                cls[v] = Has(nm, "Tail") ? 2 : Has(nm, "Neck") || Has(nm, "Hair") || Has(nm, "Spine") ? 1 : 0;
+            }
+            Vector3 up = smr.transform.InverseTransformDirection(tilt.up).normalized;
+            Vector3 side = smr.transform.InverseTransformDirection(tilt.right).normalized;
+
+            if (pulled || roached)
+            {
+                // Bone segments of the bones the mane hangs from (not its own strand bones), in mesh space.
+                var index = new Dictionary<Transform, int>();
+                for (int i = 0; i < bones.Length; i++) if (bones[i] != null && !index.ContainsKey(bones[i])) index[bones[i]] = i;
+                var segH = new List<Vector3>(); var segA = new List<Vector3>(); var segN = new List<Vector3>();
+                var used = new HashSet<int>();
+                for (int v = 0; v < n; v++)
+                    if (cls[v] == 1 && dom[v] >= 0 && dom[v] < bones.Length && bones[dom[v]] != null && !Has(bones[dom[v]].name, "Hair")) used.Add(dom[v]);
+                foreach (int i in used)
+                {
+                    Vector3 h = bind[i].inverse.MultiplyPoint3x4(Vector3.zero), t = h;
+                    var tr = bones[i];
+                    for (int c = 0; c < tr.childCount; c++)
+                        if (index.TryGetValue(tr.GetChild(c), out int ci)) { t = bind[ci].inverse.MultiplyPoint3x4(Vector3.zero); break; }
+                    Vector3 ax = t - h;
+                    if (ax.sqrMagnitude < 1e-10f) continue;
+                    Vector3 nrm = (up - Vector3.Dot(up, ax) / ax.sqrMagnitude * ax).normalized;
+                    segH.Add(h); segA.Add(ax); segN.Add(nrm);
+                }
+                if (segH.Count > 0)
+                {
+                    var hn = new float[n]; var hs = new float[n]; var sg = new int[n]; var bin = new int[n];
+                    var top = new Dictionary<int, Vector2>();
+                    for (int v = 0; v < n; v++)
+                    {
+                        if (cls[v] != 1) continue;
+                        float best = float.MaxValue; int k = 0; float bu = 0f; Vector3 bq = Vector3.zero;
+                        for (int s = 0; s < segH.Count; s++)
+                        {
+                            float L = segA[s].sqrMagnitude;
+                            float u = Mathf.Clamp01(Vector3.Dot(verts[v] - segH[s], segA[s]) / L);
+                            Vector3 q = verts[v] - (segH[s] + segA[s] * u);
+                            if (q.sqrMagnitude < best) { best = q.sqrMagnitude; k = s; bu = u; bq = q; }
+                        }
+                        sg[v] = k; hn[v] = Vector3.Dot(bq, segN[k]); hs[v] = Vector3.Dot(bq, side);
+                        bin[v] = k * 12 + Mathf.Min(11, (int)(bu * 12f));
+                        if (!top.TryGetValue(bin[v], out var tp) || hn[v] > tp.x) top[bin[v]] = new Vector2(hn[v], hs[v]);
+                    }
+                    float keep = pulled ? 0.55f : 0.3f;
+                    for (int v = 0; v < n; v++)
+                    {
+                        if (cls[v] != 1) continue;
+                        var tp = top[bin[v]];
+                        float n2 = tp.x + (hn[v] - tp.x) * keep, s2 = tp.y + (hs[v] - tp.y) * keep;
+                        verts[v] += (n2 - hn[v]) * segN[sg[v]] + (s2 - hs[v]) * side;
+                    }
+                }
+            }
+
+            if (banged || thin)
+            {
+                float h1 = float.MinValue, h0 = float.MaxValue;
+                for (int v = 0; v < n; v++) if (cls[v] == 2) { float h = Vector3.Dot(verts[v], up); h1 = Mathf.Max(h1, h); h0 = Mathf.Min(h0, h); }
+                float span = Mathf.Max(1e-6f, h1 - h0);
+                if (h1 > h0 && banged)
+                {
+                    float cut = h1 - span * 0.5f;
+                    for (int v = 0; v < n; v++)
+                    {
+                        if (cls[v] != 2) continue;
+                        float h = Vector3.Dot(verts[v], up);
+                        if (h < cut) verts[v] += ((cut + (h - cut) * 0.1f) - h) * up;
+                    }
+                }
+                else if (h1 > h0 && thin)
+                {
+                    const int NB = 24;
+                    var sum = new Vector3[NB]; var cnt = new int[NB]; var bi = new int[n];
+                    for (int v = 0; v < n; v++)
+                    {
+                        if (cls[v] != 2) continue;
+                        bi[v] = Mathf.Clamp((int)((h1 - Vector3.Dot(verts[v], up)) / span * NB), 0, NB - 1);
+                        sum[bi[v]] += verts[v]; cnt[bi[v]]++;
+                    }
+                    for (int v = 0; v < n; v++)
+                    {
+                        if (cls[v] != 2) continue;
+                        Vector3 c = sum[bi[v]] / Mathf.Max(1, cnt[bi[v]]);
+                        Vector3 off = verts[v] - c;
+                        Vector3 flat = off - Vector3.Dot(off, up) * up;      // squeeze across the tail, keep the height
+                        float f = 1f - 0.55f * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((h1 - Vector3.Dot(verts[v], up)) / span / 0.3f));
+                        verts[v] -= flat * (1f - f);
+                    }
+                }
+            }
+
+            var mesh = Object.Instantiate(src);
+            mesh.name = src.name + "_" + mane + "_" + tailCut;
+            mesh.vertices = verts;
+            mesh.RecalculateBounds();
+            Directory.CreateDirectory(Path.GetFullPath(Gen));
+            string path = $"{Gen}/{Sanitize(key)}.asset";
+            AssetDatabase.DeleteAsset(path);
+            AssetDatabase.CreateAsset(mesh, path);
+            Meshes[key] = mesh;
+            Debug.Log($"[Breeds] {b.name} hair cut: mane '{mane}', tail '{tailCut}' -> {path}");
             return mesh;
         }
 

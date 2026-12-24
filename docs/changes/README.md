@@ -23,6 +23,8 @@ Sections, each a `##` heading that names the file and the section to fold into, 
 
 - `## backlog: <section>`: table rows for `docs/request-backlog.md`.
   A row whose B-ID is already in the backlog replaces that row where it stands; a new row goes at the top of the table under that section (`Open`, `Awaiting live confirm`, `Standing rules and bans`, and so on).
+  To update a row, keep the opening words of its title (the second cell): a row with a taken ID and a different title counts as two threads using the same ID, and the check fails so you can pick a free one.
+  Take new IDs only from the range the coordinator gave your thread.
 - `## decisions: <section>`: lines for `docs/design-decisions.md`, added at the end of that numbered section.
   Give the section's name without its number (`Builds, CI and repository`).
   To strike an old decision, write the replacing line here and say which one it replaces; the decisions thread strikes the old line.

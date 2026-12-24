@@ -1,2 +1,0 @@
-## backlog: Open
-| B880 | iOS export dies with "The hosted runner lost communication with the server" | built, PR | Coordinator (two runs, Dec 24) | 2026-12-24 | Runs 51508853512 and 51511108799 stalled at the start of BuildPlayer and the runner was lost about 45 min later. Cause: Unity's container may take 95% of the 16 GB runner, and with the swap file from PR 484 it starved the runner agent. Fix: build.yml caps the iOS export container at 13 GB (dockerMemoryLimit), leaving about 3 GB of RAM for the runner. | PR 484 |

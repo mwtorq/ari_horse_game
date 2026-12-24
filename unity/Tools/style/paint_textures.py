@@ -377,6 +377,27 @@ def season_ground(assets, out_dir):
     return made
 
 
+def tundra_snow(out_dir):
+    """The tundra's year-round snow (world_snow_diff): drawn drifts in the same two tones as the winter snow, so
+    the terrain shader knows it as snow (clearly bluer than red) and lights it white instead of sand-colored."""
+    dst = os.path.join(out_dir, "world_snow_diff.png")
+    if not os.path.exists(dst):
+        return []
+    old = Image.open(dst)
+    alpha = old.getchannel("A") if old.mode == "RGBA" else None
+    size = old.size[0]
+    drift = soft_noise(size, 4, 911, 80)
+    fine = soft_noise(size, 18, 912, 16)
+    light, shade = np.array([228, 237, 250], np.float32), np.array([188, 208, 242], np.float32)
+    t = np.clip(drift * 0.8 + fine * 0.2, 0, 1)
+    step = np.clip((t - 0.36) / 0.06, 0, 1)[..., None]           # mostly light, with blue hollows between drifts
+    im = Image.fromarray(np.clip(shade + (light - shade) * step, 0, 255).astype(np.uint8), "RGB")
+    if alpha is not None:
+        im.putalpha(alpha)
+    im.save(dst)
+    return [dst]
+
+
 # City building fronts (wall with windows in one picture): painted like the rest, then lifted to the lighter,
 # friendlier wall colors and clear blue glass of a drawn city. (gain, saturation) per front.
 FACADES = {
@@ -410,3 +431,4 @@ if __name__ == "__main__":
         print("made ->", rich(src, out_dir, r, sharpen, sat, contrast) if os.path.exists(src) else "missing " + src)
     print("made ->", season_ground(assets, out_dir))
     print("made ->", city_facades(assets, out_dir))
+    print("made ->", tundra_snow(out_dir))

@@ -14,7 +14,8 @@ A change file holds sections, each a heading and the lines to fold:
   - **Dec 24, 2026:** ...
 
 - `backlog: <heading>`: table rows for docs/request-backlog.md. A row whose ID ("| B812 |") is already in the file
-  replaces that row where it stands (a status update); a new row goes at the top of the table under <heading>.
+  replaces that row where it stands (a status update), as long as its title still starts the same; a new row goes
+  at the top of the table under <heading>. An ID that another item already uses is a clash (see fold_backlog).
 - `decisions: <heading>`: lines for docs/design-decisions.md, added at the end of the section under <heading>.
 <heading> is matched against the file's headings, ignoring case and any leading "21." number.
 
@@ -76,31 +77,63 @@ def find_section(lines, title):
     return None
 
 
-def fold_backlog(lines, title, rows):
+def row_title(row):
+    """The row's second cell (its title), lower case, letters and digits only."""
+    cells = re.split(r"(?<!\\)\|", row)
+    return re.sub(r"[^a-z0-9]+", " ", cells[2].lower()).strip() if len(cells) > 2 else ""
+
+
+def same_item(a, b):
+    """True when two rows with the same ID are the same backlog item: their titles start alike or one holds the
+    other's opening words. Two threads that took the same new ID have different titles."""
+    a, b = row_title(a), row_title(b)
+    if not a or not b:
+        return True
+    return a[:24] == b[:24] or a[:24] in b or b[:24] in a
+
+
+def fold_backlog(lines, title, rows, check=False):
+    """Fold rows into the table under <title>. Returns a list of problems.
+
+    A row replaces the row with its ID only when that row is the same item (same_item). The row under <title> is
+    looked at first, then the rest of the file, so the "Unity coverage" audit table, which repeats old IDs on
+    purpose, is only changed when a change file names it. An ID that is taken by a different item is a clash:
+    --check fails the PR; the fold itself adds the row as new and warns, so one bad row can't stop the fold.
+    """
     where = find_section(lines, title)
     if where is None:
-        return "no heading '%s' in %s" % (title, TARGETS["backlog"])
+        return ["no heading '%s' in %s" % (title, TARGETS["backlog"])]
     start, end = where
-    new = []
+    new, problems = [], []
     for row in rows:
         m = ROW_ID.match(row)
-        hit = None
+        hit, clash = None, None
         if m:
-            for i, line in enumerate(lines):
-                mm = ROW_ID.match(line)
+            order = list(range(start, end)) + [i for i in range(len(lines)) if not start <= i < end]
+            for i in order:
+                mm = ROW_ID.match(lines[i])
                 if mm and mm.group(1) == m.group(1):
-                    hit = i
-                    break
+                    if same_item(lines[i], row):
+                        hit = i
+                        break
+                    clash = clash if clash is not None else i
         if hit is not None:
             lines[hit] = row
-        else:
-            new.append(row)
+            continue
+        if clash is not None:
+            note = "%s is already used by another row (\"%s\"); give the new row a free ID, or keep the old " \
+                   "row's title to update it" % (m.group(1), re.split(r"(?<!\\)\|", lines[clash])[2].strip()[:60])
+            if check:
+                problems.append(note)
+            else:
+                print("::warning title=Change file::" + note)
+        new.append(row)
     if new:
         sep = next((i for i in range(start, end) if re.match(r"^\|\s*-{2,}", lines[i])), None)
         if sep is None:
-            return "no table under '%s' in %s" % (title, TARGETS["backlog"])
+            return problems + ["no table under '%s' in %s" % (title, TARGETS["backlog"])]
         lines[sep + 1:sep + 1] = new
-    return None
+    return problems
 
 
 def fold_decisions(lines, title, items):
@@ -130,9 +163,12 @@ def main():
         sections, bad = parse(path)
         problems += bad
         for kind, title, body in sections:
-            err = (fold_backlog if kind == "backlog" else fold_decisions)(docs[kind], title, body)
-            if err:
-                problems.append("%s: %s" % (path, err))
+            if kind == "backlog":
+                errs = fold_backlog(docs[kind], title, body, check)
+            else:
+                err = fold_decisions(docs[kind], title, body)
+                errs = [err] if err else []
+            problems += ["%s: %s" % (path, e) for e in errs]
         done.append(path)
     for p in problems:
         print("::error title=Change file::" + p)

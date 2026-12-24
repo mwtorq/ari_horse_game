@@ -146,4 +146,22 @@ a[..., 3] = np.where(gone, 0, a[..., 3])
 solid = a[..., 3] > 0.5
 a[~solid, :3] = brown[solid].mean(0)
 Image.fromarray((a * 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, 'leaf_winter_atlas.png'))
+
+# Spring leaves (B437): the green leaf atlas with blossom, so spring reads from the normal camera. Clusters of small
+# white and pale pink flowers over about a sixth of the leaves, in clumps (some boughs flower, most don't).
+src = Image.open(os.path.join(A, 'Ranch/Art/Textures/foliage_leaf_atlas.png')).convert('RGBA')
+a = np.asarray(src, np.float32) / 255
+n = max(a.shape[:2])
+H, W = a.shape[:2]
+bough = tiling_noise(n, 5, 31)[:H, :W]                          # which boughs flower
+petal = tiling_noise(n, 90, 32)[:H, :W]                         # petal-sized dots
+pink = tiling_noise(n, 20, 33)[:H, :W, None]
+bloom = np.clip((petal - (1.02 - 0.5 * np.clip((bough - 0.45) / 0.2, 0, 1))) / 0.03, 0, 1)[..., None]
+flower = np.array([0.97, 0.95, 0.93]) * (1 - pink) + np.array([0.97, 0.8, 0.86]) * pink
+solid = a[..., 3] > 0.5
+green = a[solid, :3].mean(0)
+a[..., :3] = a[..., :3] * (1 - bloom) + flower * bloom
+a[~solid, :3] = green                                            # clear pixels stay leaf green (far mips)
+Image.fromarray((a * 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, 'leaf_spring_atlas.png'))
+print('bloom share', float(bloom[solid].mean()))
 print('RESULT', len(os.listdir(OUT)))
