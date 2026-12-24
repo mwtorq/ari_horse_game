@@ -168,7 +168,7 @@ Farther out:
   the Public Library (arched windows of daylight round the hall and its name in gold over the clock, reading tables with green lamps, rows of book stacks with subject signs, rolling ladders on the tall wall cases, leather armchairs, a newspaper rack, a children's corner and a globe),
   the Courthouse (a wood-panelled, marble-floored Hall of Justice with a statue of Justice, tall windows and portraits of past judges, a wood-panelled courtroom with tall windows, flags, a clock, the judge's bench and gavel, jury box and gallery, and the clerk's office),
   St. Mary's Cathedral (walk in under the rose window: dressed stone walls with string courses and shafts between stained glass in every window, saints in niches, a stone font, pews down a red aisle under candle chandeliers, the altar up three steps, a pulpit, organ pipes and candles),
-  the Grand Theater (a foyer with a box office, a bar, posters and the doors "to the house"),
+  the Grand Theater (a foyer with a box office, a bar, wood wainscot with a gilt rail, white pilasters, gilt mirrors, wall sconces, velvet ropes, posters and the doors "to the house"),
   the Opera House (a glass foyer under three gilt chandeliers, with a box office, a cloakroom, red sofas, posters, and stone stairs up both sides to a balcony bar),
   the Observation Tower (a round glass ticket hall at its foot, with photos of the view and a roped way to the lift up),
   the City Stadium (walk through the turnstiles and a lit tunnel hung with team banners onto the pitch with its goals, corner flags, team benches and scoreboard, ringed by advertising boards and rows of red and blue seats),

@@ -3950,6 +3950,40 @@ def lm_theater_in(m):
         plant(m, sx * 4.0, y0 + 0.8, 0.0, 1.2)
     for x in (-8, 8):
         pendant(m, x, -9.0, 6.5, drop=1.0, shade="g_gold")
+    # a picture-palace foyer: wood wainscot with a gilt rail, white pilasters, a gilt cornice, ceiling beams,
+    # gilt-framed mirrors and show posters, wall sconces and velvet ropes beside the carpet (never on its center)
+    for sx, xe in ((1, x0), (-1, x1)):
+        m.box("t_wood", (xe + sx * 0.05, -9.0, 0.6), (0.08, y1 - y0 - 0.1, 1.2))
+        m.box("g_gold", (xe + sx * 0.1, -9.0, 1.22), (0.05, y1 - y0 - 0.1, 0.06))
+        m.box("g_gold", (xe + sx * 0.08, -9.0, 6.2), (0.14, y1 - y0 - 0.1, 0.22))
+        for q in (-13.6, -4.6):
+            m.box("t_white", (xe + sx * 0.12, q, 3.25), (0.22, 0.5, 6.5))
+    for xa, xb in ((x0 + 0.1, -14.4), (-10.6, -2.4), (2.4, 9.8), (15.2, x1 - 0.1)):
+        m.box("t_wood", ((xa + xb) / 2, y1 - 0.05, 0.6), (xb - xa, 0.08, 1.2))
+        m.box("g_gold", ((xa + xb) / 2, y1 - 0.1, 1.22), (xb - xa, 0.05, 0.06))
+    m.box("g_gold", (0, y1 - 0.08, 6.2), (x1 - x0 - 0.2, 0.14, 0.22))
+    m.box("g_gold", (0, y0 + 0.08, 6.2), (x1 - x0 - 0.2, 0.14, 0.22))
+    for px in (-9.9, -3.2, 3.2, 9.9):
+        m.box("t_white", (px, y1 - 0.12, 3.05), (0.5, 0.22, 6.1))
+        m.box("g_gold", (px, y1 - 0.14, 5.9), (0.7, 0.28, 0.3))
+    for sx in (-1, 1):
+        painting(m, sx * 6.5, y1, 2.9, 1.5, 2.1, axis='x', sgn=-1, seed=640 + sx)
+        m.box("g_gold", (sx * 6.5, y1 - 0.02, 2.9), (1.8, 0.03, 2.4))
+        for wx in (4.6, 8.4):                                           # sconces either side of the poster
+            m.box("g_gold", (sx * wx, y1 - 0.12, 3.2), (0.08, 0.2, 0.3))
+            m.cyl("lamp_bulb", (sx * wx, y1 - 0.26, 3.3), 0.09, 0.22, sides=10)
+        m.box("g_gold", (sx * (x1 - 0.04), -4.2, 2.6), (0.04, 1.7, 3.0))    # a tall gilt mirror by the stairs
+        m.box("t_pane", (sx * (x1 - 0.07), -4.2, 2.6), (0.03, 1.4, 2.7))
+        for k in range(4):                                              # brass posts and velvet ropes
+            py = -12.6 + k * 2.4
+            m.cyl("g_gold", (sx * 2.5, py, 0.0), 0.05, 0.95, sides=10)
+            m.cyl("g_gold", (sx * 2.5, py, 0.0), 0.16, 0.04, sides=12)
+            m.cyl("g_gold", (sx * 2.5, py, 0.93), 0.08, 0.07, sides=10)
+            if k < 3:
+                m.beam("t_red", (sx * 2.5, py, 0.86), (sx * 2.5, py + 1.2, 0.7), 0.035)
+                m.beam("t_red", (sx * 2.5, py + 1.2, 0.7), (sx * 2.5, py + 2.4, 0.86), 0.035)
+    for bx in (-12.75, -4.25, 4.25, 12.75):                             # plaster beams across the ceiling
+        m.box("t_white", (bx, -9.0, 6.36), (0.5, y1 - y0 - 0.1, 0.26))
     return 34, 46, 20.0
 
 
