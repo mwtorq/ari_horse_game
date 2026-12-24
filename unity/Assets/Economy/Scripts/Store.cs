@@ -160,6 +160,8 @@ namespace Economy
             foreach (var n_ in new[] { "Marge", "Nell", "Clem" }) Lists[n_] = Lists["Greta"];
             Lists["Otis"] = Lists["Ida"];
             Lists["Rhea"] = Lists["Leo"];
+            Lists["Ada"] = Lists["Bea"];       // Fernhill, on the north road
+            Lists["Wes"] = Lists["Gary"];
         }
 
         static string Owner(string shop) { int i = shop.IndexOf('\''); return i > 0 ? shop.Substring(0, i) : shop; }

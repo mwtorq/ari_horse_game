@@ -137,8 +137,11 @@ namespace Ranch.EditorTools
                 if (p.solid && sizes.TryGetValue(p.model, out var s))
                 {
                     var box = holder.gameObject.AddComponent<BoxCollider>();
-                    box.size = new Vector3(s.x, s.z, s.y);
-                    box.center = new Vector3(0f, s.z / 2f, 0f);
+                    // At least 1.1 m tall, so low furniture (an ottoman, a side table) is walked round, never stepped
+                    // up onto, where you could end up stuck or in a doorway's way (B654).
+                    float tall = Mathf.Max(s.z, 1.1f);
+                    box.size = new Vector3(s.x, tall, s.y);
+                    box.center = new Vector3(0f, tall / 2f, 0f);
                 }
                 foreach (var r in inst.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = ShadowCastingMode.On;
                 props++;
