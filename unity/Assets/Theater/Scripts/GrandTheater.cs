@@ -761,7 +761,7 @@ namespace Theater
                 noteLine = "";
                 fanLetter = false;
                 lastLine = (why.Length > 0 ? why + "\n" : "") + $"{hits} of {cues.Length} cues.\n" + Tip();
-                StableActHorses();
+                TakeBows();
                 results = true;
                 return;
             }
@@ -798,12 +798,23 @@ namespace Theater
                 noteLine = noteLine.Length > 0 ? noteLine + "\n" + letter : letter;
             }
             Applause(stars / 5f + 0.2f);
+            TakeBows();                                                     // horse and rider bow as the house applauds
             // The show takes its time on the clock: the act and the bows.
             var clock = RanchClock.Instance;
             if (clock != null && clock.hour < Curtain[show] + ShowHours) clock.hour = Mathf.Min(23.9f, Curtain[show] + ShowHours);
-            StableActHorses();
             results = true;
         }
+
+        // The bow (TheaterBow): every act horse and the rider bow on stage, then the horses go back to the stalls.
+        void TakeBows()
+        {
+            foreach (var h in actHorses) if (h != null) TheaterBow.Bow(h);
+            if (player.riderFigure != null) TheaterBow.Bow(player.riderFigure.gameObject, player.Mount != null);
+            CancelInvoke(nameof(StableAfterBow));
+            Invoke(nameof(StableAfterBow), TheaterBow.Duration);
+        }
+
+        void StableAfterBow() { if (!running) StableActHorses(); }
 
         // The horses go back to the stalls backstage; the van takes its horses home when you leave.
         void StableActHorses()
