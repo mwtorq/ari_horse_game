@@ -2989,6 +2989,27 @@ def lm_library_in(m):
     m.box("t_wood", (-3.0, y1 - 1.2, Z + 0.7), (1.2, 0.4, 1.4))                 # newspaper rack
     for q in range(4):
         m.box("t_white", (-3.0, y1 - 1.42, Z + 0.4 + q * 0.3), (1.0, 0.02, 0.26), rot=(math.radians(-15), 0, 0))
+    # the tall walls over the stacks: arched windows of daylight along the back and both sides, plaster pilasters,
+    # a wood cornice, and "PUBLIC LIBRARY" in gold over the clock
+    for wx in (-15.0, -9.0, 9.0, 15.0):
+        m.box("t_trim", (wx, y1 - 0.04, Z + 6.2), (2.2, 0.04, 3.6))
+        m.box("lamp_glass", (wx, y1 - 0.07, Z + 6.2), (1.9, 0.03, 3.3))
+        m.cyl("t_trim", (wx, y1 - 0.04, Z + 8.0), 1.1, 0.04, sides=16, rot=RXq(90))
+        m.cyl("lamp_glass", (wx, y1 - 0.07, Z + 8.0), 0.95, 0.03, sides=16, rot=RXq(90))
+        m.box("t_trim", (wx, y1 - 0.09, Z + 6.6), (0.06, 0.03, 4.4))
+        m.box("t_trim", (wx, y1 - 0.09, Z + 6.2), (1.9, 0.03, 0.06))
+    for sx in (-1, 1):
+        for wy in (-3.0, 3.0, 9.0):
+            m.box("t_trim", (sx * (x1 - 0.04), wy, Z + 6.6), (0.04, 2.2, 4.4))
+            m.box("lamp_glass", (sx * (x1 - 0.07), wy, Z + 6.6), (0.03, 1.9, 4.1))
+            m.box("t_trim", (sx * (x1 - 0.09), wy, Z + 6.6), (0.03, 0.06, 4.1))
+        for py in (-6.0, 0.0, 6.0, 12.0):
+            m.box("t_plaster", (sx * (x1 - 0.15), py, Z + 6.9), (0.3, 0.6, 7.0))
+        m.box("t_wood", (sx * (x1 - 0.2), (y0 + y1) / 2, Z + 10.1), (0.4, y1 - y0, 0.5))
+    for wy in (y0 + 0.2, y1 - 0.2):
+        m.box("t_wood", (0, wy, Z + 10.1), (x1 - x0, 0.4, 0.5))
+    m.box("t_wood_old", (0, y1 - 0.05, Z + 8.0), (9.0, 0.05, 1.0))
+    text(m, "PUBLIC LIBRARY", 0, y1 - 0.09, Z + 8.0, 0.62, "g_gold", depth=0.02)
     m.cyl("t_white", (0, y1 - 0.06, Z + 6.0), 0.6, 0.04, sides=20, rot=RXq(90))
     m.box("g_black", (0, y1 - 0.09, Z + 6.1), (0.04, 0.02, 0.45))
     m.box("g_black", (0.15, y1 - 0.09, Z + 6.0), (0.32, 0.02, 0.04))
