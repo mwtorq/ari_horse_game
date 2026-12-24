@@ -349,9 +349,20 @@ namespace People.EditorTools
                     var pl = CastPlacer.Place(key);
                     if (!pl.HasValue) continue;
                     PersonWander best = null; float bd = 120f * 120f;
+                    var aim = pl.Value;
+                    if (key == "fairground")   // aim at the grandstand's visitors
+                    {
+                        float gd = 300f * 300f;
+                        foreach (var g in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+                        {
+                            if (!g.name.StartsWith("Grandstand")) continue;
+                            var gp = new Vector2(g.position.x, g.position.z);
+                            if ((gp - pl.Value).sqrMagnitude < gd) { gd = (gp - pl.Value).sqrMagnitude; aim = gp - new Vector2(g.forward.x, g.forward.z) * 3f; }
+                        }
+                    }
                     foreach (var w in walkers)
                     {
-                        var off = new Vector2(w.transform.position.x, w.transform.position.z) - pl.Value;
+                        var off = new Vector2(w.transform.position.x, w.transform.position.z) - aim;
                         if (off.sqrMagnitude < bd) { bd = off.sqrMagnitude; best = w; }
                     }
                     if (best == null) continue;
