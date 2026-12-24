@@ -22,6 +22,16 @@ WANT = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")
 
 RX = lambda deg: Matrix.Rotation(math.radians(deg), 4, 'X')
 RY = lambda deg: Matrix.Rotation(math.radians(deg), 4, 'Y')
+
+
+def rod(m, mat, p0, p1, r0, r1=None, sides=10):
+    """A round tapered rod from p0 to p1 (radius r0 at p0, r1 at p1): for carved and turned shapes."""
+    p0, p1 = Vector(p0), Vector(p1)
+    v = p1 - p0
+    if v.length < 1e-6:
+        return
+    rot = v.normalized().to_track_quat('Z', 'Y').to_matrix().to_4x4()
+    m.cyl(mat, tuple(p0), r0, v.length, sides=sides, r1=r0 if r1 is None else r1, rot=rot)
 RZ = lambda deg: Matrix.Rotation(math.radians(deg), 4, 'Z')
 CLOCKS = []          # (model, centre, normal axis, radius) for the dial UVs
 
@@ -2500,12 +2510,27 @@ def carousel(m):
             col = ("t_white", "g_tan", "t_white", "g_black")[k % 4]
             body = Vector((x, y, z))
             t = Vector((-math.sin(a), math.cos(a), 0))                    # horses face round the ring
-            m.beam(col, body - t * 0.55, body + t * 0.55, 0.42, 0.34)
-            m.beam(col, body + t * 0.45 + Vector((0, 0, 0.1)), body + t * 0.75 + Vector((0, 0, 0.55)), 0.2, 0.18)
-            m.beam(col, body + t * 0.75 + Vector((0, 0, 0.55)), body + t * 1.0 + Vector((0, 0, 0.45)), 0.18, 0.16)
-            for q in (-0.38, 0.38):
-                m.beam(col, body + t * q - Vector((0, 0, 0.1)), body + t * (q * 1.4) - Vector((0, 0, 0.7)), 0.08)
-            m.box("t_red", (x, y, z + 0.2), (0.3, 0.3, 0.06))
+            up = Vector((0, 0, 1))                                        # a carved horse: round body, neck, head
+            side = Vector((math.cos(a), math.sin(a), 0))
+            rod(m, col, body - t * 0.62, body - t * 0.35, 0.12, 0.2)
+            rod(m, col, body - t * 0.35, body + t * 0.35, 0.2, 0.21, sides=12)
+            rod(m, col, body + t * 0.35, body + t * 0.55, 0.21, 0.13)
+            rod(m, col, body + t * 0.45 + up * 0.1, body + t * 0.72 + up * 0.6, 0.12, 0.09)
+            rod(m, col, body + t * 0.7 + up * 0.62, body + t * 1.02 + up * 0.42, 0.09, 0.055)
+            for q, e in ((-0.35, -0.08), (-0.35, 0.08), (0.38, -0.08), (0.38, 0.08)):
+                knee = body + t * (q * 1.25 + (0.12 if q > 0 else -0.1)) - up * 0.45 + side * e
+                rod(m, col, body + t * q - up * 0.1 + side * e, knee, 0.06, 0.045, sides=8)
+                rod(m, col, knee, knee - up * 0.3 + t * (0.15 if q > 0 else -0.05), 0.04, 0.035, sides=8)
+            saddle = ("t_red", "t_blue", "g_gold", "t_green")[k % 4]
+            rod(m, saddle, body - t * 0.2 + up * 0.17, body + t * 0.2 + up * 0.17, 0.12, 0.12, sides=10)
+            rod(m, "g_gold", body - t * 0.22 + up * 0.17, body - t * 0.18 + up * 0.17, 0.13, 0.13, sides=10)
+            rod(m, "g_gold", body + t * 0.18 + up * 0.17, body + t * 0.22 + up * 0.17, 0.13, 0.13, sides=10)
+            mane = "g_black" if col != "g_black" else "t_white"
+            rod(m, mane, body + t * 0.42 + up * 0.25, body + t * 0.68 + up * 0.74, 0.07, 0.05, sides=6)
+            rod(m, mane, body - t * 0.6 + up * 0.05, body - t * 0.85 - up * 0.5, 0.07, 0.03, sides=6)
+            for e in (-0.05, 0.05):
+                rod(m, col, body + t * 0.74 + up * 0.68 + side * e, body + t * 0.72 + up * 0.84 + side * e, 0.03, 0.01, sides=6)
+            rod(m, "g_gold", body + t * 0.66 + up * 0.62, body + t * 0.95 + up * 0.46, 0.1, 0.07, sides=8)
     for k in range(10):                                                   # benches, lamps and planters round the plaza
         a = 2 * math.pi * k / 10
         x, y = math.cos(a) * 15.5, math.sin(a) * 15.5
