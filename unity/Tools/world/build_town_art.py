@@ -34,7 +34,7 @@ TEX = os.path.join(ART, "Textures", "Town")
 os.makedirs(MODELS, exist_ok=True)
 os.makedirs(TEX, exist_ok=True)
 FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Assets", "Fonts", "Resources", "GameFont", "Signika-Bold.ttf")   # the game font, Signika (SIL OFL, B700)
-SIGN_FONT = FONT                   # signs use the game font too (B700)
+SIGN_FONT = FONT                   # road, street and place signs use the game font (B700); shop boards: sign_styles.py (B1190)
 
 # meters per texture repeat for planar UVs
 UVS = {"t_smokepuff": 1.0, "t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
@@ -115,7 +115,18 @@ def sign_atlas(texts):
     atlas = Image.new("RGB", (cw * cols, ch * rows), (60, 45, 32))
     import numpy as np
     rng = np.random.default_rng(11)
+    # B1190: every shop and business board (ShopSign / ShopSignBig in props.json) has its own lettering and paint
+    import sign_styles
+    try:
+        _pp = json.load(open(os.path.join(DATA, "props.json")))
+        shop_names = {texts[q["c"]] for q in _pp["props"] if q["m"] in ("ShopSign", "ShopSignBig") and 0 <= q["c"] < len(texts)}
+    except (OSError, ValueError, KeyError):
+        shop_names = set()
+    looks = sign_styles.assign(shop_names)
     for i, t in enumerate(texts[:cols * rows]):
+        if t in looks:
+            atlas.paste(sign_styles.business_board(t, cw, ch, looks[t]), ((i % cols) * cw, (i // cols) * ch))
+            continue
         x0, y0 = (i % cols) * cw, (i // cols) * ch
         if t.startswith("#"):
             cell = Image.new("RGB", (cw, ch), (236, 236, 230))

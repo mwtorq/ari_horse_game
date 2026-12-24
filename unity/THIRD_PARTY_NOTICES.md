@@ -269,7 +269,7 @@ Models in `Assets/Economy/Art/Models/` are built by `Tools/blender/build_economy
 | rock_09 (model) | field stones to gather (seven pebbles scaled into a small pile, 8.4k triangles) | [polyhaven.com/a/rock_09](https://polyhaven.com/a/rock_09) |
 | flower_gazania (model) | wildflowers to gather (four clumps in a patch, 7.8k triangles) | [polyhaven.com/a/flower_gazania](https://polyhaven.com/a/flower_gazania) |
 
-The mushrooms, crystals and their rock, the stand's posts, boards and corrugated roof are modeled in the script. The FARM STAND header and the chalk writing (`econ_header_diff.jpg`, `econ_chalk_*_diff.jpg`) and the mushroom cap texture are drawn by the script (lettering in Signika Bold, the game font). The stand reuses the ranch's planks and corrugated iron textures, and the crystal rock reuses the town stone texture.
+The mushrooms, crystals and their rock, the stand's posts, boards and corrugated roof are modeled in the script. The FARM STAND header and the chalk writing (`econ_header_diff.jpg`, `econ_chalk_*_diff.jpg`) and the mushroom cap texture are drawn by the script (lettering in Holtwood One SC, Fredericka the Great and Kalam since B1190). The stand reuses the ranch's planks and corrugated iron textures, and the crystal rock reuses the town stone texture.
 
 ## Drawn graphics style ground shader (B449)
 
@@ -285,7 +285,18 @@ The saddles on the racks and stands are cut from the paint horse's Western saddl
 
 | Asset | Used for | Source | License |
 |-------|----------|--------|---------|
-| Signika Regular and Bold (`Assets/Fonts/Resources/GameFont/Signika-*.ttf`) | all HUD text, menus and buttons, the opening phone screen, the notice board, and the lettering painted into the shop and road signs, street name signs, town clock, Rosa's and Juan's barn signs, the FARM STAND board and its chalkboard | [github.com/googlefonts/Signika](https://github.com/googlefonts/Signika), files from Google Fonts | SIL Open Font License 1.1, Copyright 2018 The Signika Project Authors; full text in `Assets/Fonts/OFL-Signika.txt` |
+| Signika Regular and Bold (`Assets/Fonts/Resources/GameFont/Signika-*.ttf`) | all HUD text, menus and buttons, the opening phone screen, the notice board, and the lettering painted into the road, place and street name signs and the town clock (shop and business signs use the fonts under B1190) | [github.com/googlefonts/Signika](https://github.com/googlefonts/Signika), files from Google Fonts | SIL Open Font License 1.1, Copyright 2018 The Signika Project Authors; full text in `Assets/Fonts/OFL-Signika.txt` |
+
+## Shop and business sign fonts (B1190)
+
+Since Dec 24, 2026 every shop and business board, outside and inside, is lettered in its own face (user: "Vary font and design of all shop and business signs", "Outside and inside signs"); menus, buttons and other game text stay in Signika.
+The fonts below are used only by the texture bakers (`Tools/world/sign_styles.py`, `shop_goods.py`, `Tools/blender/build_sale_barns.py`, `build_economy.py`) to paint the sign textures (`town_sign_diff.png`, `goods_atlas_diff.jpg`, `barn_sign_*_diff.jpg`, `econ_header_diff.jpg`, `econ_chalk_*_diff.jpg`); no font file ships in the game.
+All are from Google Fonts ([github.com/google/fonts](https://github.com/google/fonts)); the files and full license texts are in `Tools/world/art/fonts/` (`LICENSES.txt`).
+
+| Font | License |
+|------|---------|
+| Rye, Holtwood One SC, Alfa Slab One, Abril Fatface, Playfair Display SC, Yeseva One, Limelight, Bebas Neue, Righteous, Lobster, Pacifico, Oleo Script, Fredericka the Great, Kalam | SIL Open Font License 1.1 (copyright notices of each project in `LICENSES.txt`) |
+| Ultra | Apache License 2.0 (Copyright 2011 Astigmatic) |
 
 ## City landmark buildings
 

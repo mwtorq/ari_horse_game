@@ -397,7 +397,9 @@ Indoors, up to four lamps light each wall and floor (two on devices with 3 GB of
 Ranch ground on slopes that face away from the sun is lit by the sky, as in life, instead of going near black.
 It must never look blocky, voxel, bubbly or chibi.
 The look is judged against the concept art in [`media/`](media/), above all the "farm fifteen years ago" frame.
-Every model, texture and sound is free (CC0, CC BY or MIT), the Signika font is free under the SIL Open Font License, and all are credited in [`unity/THIRD_PARTY_NOTICES.md`](unity/THIRD_PARTY_NOTICES.md).
+Every shop and business sign has its own lettering and paint that suit the trade, outside and inside: gold leaf on black for the jeweler and the bookshop, western slab letters on weathered boards for the tack and feed stores, scripts on pastel paint for the bakeries and cafés, red-and-white enamel for the diners, clean enamel for the vet and block-shadow slab letters for the general stores, so no two shops in a town look alike.
+The painted trade boards over the shelves, the OPEN, SALE and thank-you cards and the chalkboard menus inside are lettered the same way.
+Every model, texture and sound is free (CC0, CC BY or MIT), the Signika game font and the sign fonts are free under the SIL Open Font License (one, Ultra, under Apache 2.0), and all are credited in [`unity/THIRD_PARTY_NOTICES.md`](unity/THIRD_PARTY_NOTICES.md).
 
 A second, brighter **drawn style** is in every download: a "Style" switch on the three-dot list flips between the current look and one with warmer sun, cool soft shade, deeper greens and sky blues, a blue distance haze and cleaner, richer ground, barn and town textures, softer and fuller tree crowns, and a turquoise sea with surf at the shore.
 Horse and people models stay as they are; they only take the softer light.
@@ -953,7 +955,7 @@ Use those only for testing a branch.
 - A **large world** (about 5.6 miles across, about 31 square miles) around the ranch, laid out from the user's map, built from terrain tiles about 2,000 ft across.
   See [`docs/world-map-guide.md`](docs/world-map-guide.md).
 - An **American country town** close to the ranch, without walls, laid out on streets: Main Street and a cross street run straight on from the four roads and meet at a round cobbled town square with the fountain and a brick clock tower.
-  The shops (storefronts with false fronts, big name boards, striped awnings and goods out front) face Main Street from both sides, with sidewalks and street lamps; homes you can walk into, in eight paint colors, face the cross street and two back lanes.
+  The shops (storefronts with false fronts, big name boards each in its own lettering and paint, striped awnings and goods out front) face Main Street from both sides, with sidewalks and street lamps; homes you can walk into, in eight paint colors, face the cross street and two back lanes.
   Main Street and the cross street are paved, with curbs and concrete sidewalks; the homes have white picket fences round their back yards, vegetable beds and shade trees.
   The sidewalks have hitching rails in front of every shop, water troughs by the horse shops, flower planters, benches, mailboxes, street trees in iron grates and geraniums by every front door; the paving narrows into the dirt roads at the edge of town.
   Pickups and a few cars are parked along the curbs, green street name signs stand at the corners, with fire hydrants, litter bins and a line of wooden utility poles and wires behind the lanes;
@@ -1060,6 +1062,7 @@ Use those only for testing a branch.
 - iPad memory: the 3 GB iPad crash fixes (land, buildings and people streamed by distance) still await a check on the device.
 - Placing the new city buildings that are built but not yet in the world: the new City Hall, the City Arena's stables and café, the Central Park café, the downtown office tower and the Old Town tavern (B760).
 - Realism work on gaits, jumping and horse faces, and more life in the sea city.
+- Real lettering for the city landmarks' signs (the bank, hotels, cinema, library and others still use one blocky letter style) (B1191).
 - Cloud accounts and saves across devices (scaffold in `accounts-api/`, parked).
 
 The full design checklist is [`docs/game-design-42.md`](docs/game-design-42.md), and every request and bug, with its status, is in [`docs/request-backlog.md`](docs/request-backlog.md).
