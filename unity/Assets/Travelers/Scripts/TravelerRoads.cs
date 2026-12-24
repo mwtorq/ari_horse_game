@@ -95,12 +95,14 @@ namespace Travelers
                 float d = Flat(h.transform.position - me).magnitude;
                 bool seen = Seen(cam, h.transform.position, d);
                 bool busy = TravelerTalk.Talking == t || (t.errand != null && t.errand.accepted && !t.errand.done && hour < OutUntil + 0.5f && d < 1500f);
-                if (h.Arrived || NearPlace(h.Heading, 0f))
+                // The end of the road, or the edge of a town or farm: stop a moment, then turn back (once per 25 s,
+                // so a rider just turned at a town's edge does not turn again before clearing it).
+                if (Time.time >= t.turnedAt + 25f && (h.Arrived || NearPlace(h.transform.position, 0f)))
                 {
                     if (!seen && d > 90f) { Leave(i); continue; }
                     if (!t.turning) { t.turning = true; t.turnAt = Time.time + Random.Range(2f, 5f); h.hold = true; }
                 }
-                if (t.turning && Time.time >= t.turnAt) { t.turning = false; h.hold = false; h.TurnBack(); }
+                if (t.turning && Time.time >= t.turnAt) { t.turning = false; t.turnedAt = Time.time; h.hold = false; h.TurnBack(); }
                 if (busy) continue;
                 if (!seen && (d > FarAway || !daytime)) Leave(i);
             }

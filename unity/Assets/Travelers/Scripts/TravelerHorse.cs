@@ -65,6 +65,9 @@ namespace Travelers
         {
             animator = GetComponentInChildren<Animator>();
             if (seatPoint != null && !seatKnown) { seatKnown = true; seatBase = seatPoint.localPosition.y; }
+            // Hoof beats on the road, from the sound system's own hoof player (it reads Gait, Speed and model).
+            if (GetComponent<GameSound.HoofSounds>() == null)
+                gameObject.AddComponent<GameSound.HoofSounds>().Init(new GameSound.HorseLink(this));
         }
 
         /// <summary>Puts the horse at the start of a path (flat points), facing along it, with this coat and tack.

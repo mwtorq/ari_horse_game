@@ -29,7 +29,7 @@ namespace Travelers
         public string greeting, tip;
         // TravelerRoads' state.
         public bool turning;
-        public float turnAt;
+        public float turnAt, turnedAt = -100f;
         public bool talkedOnce;
 
         public string Title => $"{name}, {kind}";
