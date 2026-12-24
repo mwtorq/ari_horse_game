@@ -420,6 +420,7 @@ def grid(theme, w, d, aisles):
 def aisles(m, w, d, BK, cols, theme):
     """Supermarket gondolas: double-sided shelf units running front to back, 1.96 m tall with three boards a side.
     Returns shelf rows for shop_goods.fill_rows, with the facing of each side (GONDOLA_FACE) so goods face the aisle."""
+    CUR["m"] = m                                        # the jeweler's showcases are built on the room mesh (B1096)
     if theme != "grocery":
         return []
     hw, hd = w / 2, d / 2
@@ -484,6 +485,112 @@ def fill_rows(g, rows, picks, hmax_of, skip_mid=True):
 shop_goods.fill_rows = fill_rows
 
 
+# ------------------------------------------------------------------ the city jeweler (B1096)
+# The town's jewelry layout (white utility tables on a barn floor) looked wrong in a city jeweler: Unity stills of
+# run 51639386593 had it the weakest store. Here each display spot is a glass showcase on a dark wood cabinet
+# with a brass rim, trays, watches and necklaces laid on blue velvet inside it; the corner tables become tall
+# glass towers on plinths, with a mirror on a stand beside each.
+_town_jewelry = shop_goods.THEMES["jewelry"]
+
+
+def _showcase(m, x, y, cols, w=1.3, dd=0.62, body="t_wood"):
+    fl = FLOOR
+    m.box(body, (x, y, fl + 0.43), (w, dd, 0.86))                                      # cabinet
+    m.box("t_trim", (x, y, fl + 0.04), (w + 0.04, dd + 0.04, 0.08))                    # kick plinth
+    m.box("g_gold", (x, y, fl + 0.87), (w + 0.02, dd + 0.02, 0.02))                    # brass rim
+    m.box("t_pane", (x, y, fl + 1.18), (w, dd, 0.012))                                 # glass lid
+    for sy in (-1, 1):
+        m.box("t_pane", (x, y + sy * (dd / 2 - 0.006), fl + 1.03), (w, 0.012, 0.3))
+    for sx in (-1, 1):
+        m.box("t_pane", (x + sx * (w / 2 - 0.006), y, fl + 1.03), (0.012, dd, 0.3))
+        for sy in (-1, 1):
+            m.box("g_gold", (x + sx * (w / 2 - 0.01), y + sy * (dd / 2 - 0.01), fl + 1.03), (0.02, 0.02, 0.32))
+    cols.append((x, y, fl + 0.6, w, dd, 1.2))
+    return Vector((x, y, fl + 0.88))
+
+
+def _city_jewelry(g, rows, hw, hd, fl, cols, H, WT, CEIL):
+    m = CUR.get("m")
+    if m is None or CUR.get("theme") != "jewelry":
+        return _town_jewelry(g, rows, hw, hd, fl, cols, H, WT, CEIL)
+    S = shop_goods
+    S.fill_rows(g, rows, [S.ph("brass_a", 2), S.ph("brass_b", 2), S.ph("vase"), S.ph("clock"), S.jewelry_tray(), S.ph("watch", 3),
+                          S.ph("vase_old")], H)
+    for c in S._islands(hw, fl):
+        top = _showcase(m, c.x, c.y, cols)
+        g.box((top.x, top.y, top.z + 0.008), (1.24, 0.56, 0.016), 0.0, "velvet")
+        for k in range(3):
+            S.jewelry_tray()(g, top + Vector((-0.42 + k * 0.42, -0.08, 0.016)), 0.0, Vector((0, -1, 0)), 0.3, Vector((1, 0, 0)))
+        for k in range(3):
+            g.necklace(top.x - 0.42 + k * 0.42, top.y + 0.17, top.z + 0.2, -math.pi / 2, ("gold", "silver")[k % 2], k % 4)
+    y0, y1 = -hd + 0.5, hd - 3.7                                                         # red runner, door to counter
+    m.box("t_red", (0, (y0 + y1) / 2, fl + 0.012), (1.5, y1 - y0, 0.014))
+    m.box("g_gold", (0, (y0 + y1) / 2, fl + 0.011), (1.6, y1 - y0 + 0.1, 0.012))
+    c1, c2 = S._corners(hw, hd, fl)
+    for c in (c1, c2):
+        x, y = c.x, c.y
+        m.box("t_wood", (x, y, fl + 0.5), (0.6, 0.6, 1.0))                                # plinth
+        m.box("g_gold", (x, y, fl + 1.01), (0.62, 0.62, 0.02))
+        for sx in (-1, 1):
+            m.box("t_pane", (x + sx * 0.294, y, fl + 1.4), (0.012, 0.6, 0.76))
+            m.box("t_pane", (x, y + sx * 0.294, fl + 1.4), (0.6, 0.012, 0.76))
+        m.box("t_pane", (x, y, fl + 1.78), (0.6, 0.6, 0.012))
+        m.box("t_wood", (x, y, fl + 1.84), (0.64, 0.64, 0.1))                             # cap
+        cols.append((x, y, fl + 0.95, 0.6, 0.6, 1.9))
+        g.put(("statue", "vase_old")[c is c2], x, y, fl + 1.02, 0.0)
+    S.counter_goods(g, [S.jewelry_tray(), S.ph("watch", 2)])
+
+
+shop_goods.THEMES["jewelry"] = _city_jewelry
+
+
+# ------------------------------------------------------------------ the city bakery (B1097)
+# Bea's had the town layout (plain wood tables of bread, a white rug). A city bakery sells from glass pastry cases:
+# white cases with a brass rim, steel trays of croissants, buns and cakes inside, loaves on the wall racks, flour
+# sacks and a tall cake stand in the corners.
+_town_bakery = shop_goods.THEMES["bakery"]
+
+
+def _city_bakery(g, rows, hw, hd, fl, cols, H, WT, CEIL):
+    m = CUR.get("m")
+    if m is None or CUR.get("theme") != "bakery":
+        return _town_bakery(g, rows, hw, hd, fl, cols, H, WT, CEIL)
+    S = shop_goods
+
+    def tray(key, n=6):
+        def f(top, dx):
+            q = top + Vector((dx, 0, 0))
+            g.box((q.x, q.y, q.z + 0.01), (0.5, 0.42, 0.02), 0.0, "steel")
+            for k in range(n):
+                g.put(key, q.x + (k % 3 - 1) * 0.15, q.y + (k // 3 - 0.5) * 0.16, q.z + 0.02, g.rnd.uniform(-0.3, 0.3))
+        return f
+
+    def loaves(g_, p, rz, n_, hmax, u):
+        for k in range(3):
+            q = p + u * (0.12 + k * 0.2)
+            g_.lump(q, (0.17, 0.28, 0.12), "bread", rz, noise=0.04)
+        return 0.6
+    S.fill_rows(g, rows, [loaves, S.ph("buns"), loaves, S.in_basket("croissant", 5), S.ph("cake"), S.jars("jars_food", 3)], H)
+    picks = [tray("croissant"), tray("buns", 3), tray("croissant", 4)]
+    for i, c in enumerate(S._islands(hw, fl)):
+        top = _showcase(m, c.x, c.y, cols, body="t_white")
+        for k, dx in enumerate((-0.38, 0.38)):
+            if (i + k) % 3 == 2:
+                g.put("cake", top.x + dx, top.y, top.z, 0.0)
+            else:
+                picks[(i + k) % 3](top, dx)
+    c1, c2 = S._corners(hw, hd, fl)
+    g.sack_pile(c1.x, c1.y, c1.z, 0.0, ["sack_flour"], layers=2)
+    top = S.table(g, c2, w=0.8, d=0.6, h=0.8, cell="paint_white")
+    for k, z in enumerate((0.0, 0.32)):                                                  # a two-tier cake stand
+        g.put("cake", top.x, top.y, top.z + z, 0.0)
+    m.box("t_white", (c2.x, c2.y, fl + 0.8 + 0.3), (0.5, 0.5, 0.02))
+    S.counter_goods(g, [S.ph("cake"), loaves])
+
+
+shop_goods.THEMES["bakery"] = _city_bakery
+
+
 def main():
     GOODS_SRC = sys.argv[sys.argv.index("--") + 1:][3]
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -499,6 +606,10 @@ def main():
         lay = {}
         if theme != "hotel":
             lay = {"islands": grid(theme, w, d, theme == "grocery"), "isl_fixed": True}
+            if theme == "bakery":                       # B1097: a tiled floor, butter walls, no rug
+                lay.update(floor="t_floor_check", wall="t_wall_butter", rug=False)
+            if theme == "jewelry":                      # B1096: a pale stone floor, blue walls, a red runner (no plaid rug)
+                lay.update(floor="t_plaster", wall="t_wall_blue", shade="g_gold", rug=False)
         city = {"front": front, "shell": shell, "aisles": aisles, "lay": lay, "lobby": lobby}
         clear()
         ob, cols = house("Shop_" + first, w, d, F0, WORN.get(wall, wall), "c_roof", True, accent, seed=seed, theme=theme, layout=idx, city=city)
