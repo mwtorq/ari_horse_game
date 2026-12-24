@@ -92,6 +92,7 @@ namespace Ranch
             if (gc > 0) s += ", gc " + gc;
             if (foot >= 0 && firstFoot > 0 && Time.realtimeSinceStartup - firstAt > 30f)
                 s += ", grew " + (foot - firstFoot) + " in " + Mathf.RoundToInt((Time.realtimeSinceStartup - firstAt) / 60f) + " min";
+            if (RanchPlaceStream.LoadedCount > 0) s += ", places " + RanchPlaceStream.LoadedCount;
             if (cleanups > 0) s += ", cleaned " + cleanups + "x";
             if (Shed > 0) s += ", shed " + Shed;
             return s;
@@ -265,13 +266,14 @@ namespace Ranch
             bool jumped = player != null && (player.position - lastSpot).sqrMagnitude > 30f * 30f;
             if (Time.unscaledTime < landAt && !jumped) return;
             landAt = Time.unscaledTime + 0.25f;
-            if (jumped) thingsAt = 0f;
+            if (jumped) { thingsAt = 0f; thingsNow = true; }
             if (land == null || land.Length == 0 || land[0] == null)
             {
                 land = FindObjectsByType<Terrain>(FindObjectsInactive.Include, FindObjectsSortMode.None);
                 if (land.Length < 6) { land = null; landAt = Time.unscaledTime + 2f; return; }      // not the world map
                 player = null;
                 things = null;          // a freshly loaded scene: its places, people and horses are found again
+                thingsNow = true;
                 horses = null;
             }
             if (player == null)
@@ -320,12 +322,13 @@ namespace Ranch
         const float ThingSlack = 120f, PersonReach = 260f, PersonSlack = 60f;
         // Buildings stay out to what the camera sees on bigger devices; 650 m on a 3 GB one.
         static float ThingReach => Tiny || Shed >= 2 ? 650f : 1450f;
-        class Thing { public GameObject go; public Vector3 at; }
+        class Thing { public GameObject go; public Vector3 at; public RanchPlaceStream stream; }
         class Body { public Transform root; public Animator[] animators; public SkinnedMeshRenderer[] skins; public bool[] wasOn; public bool far; }
         Thing[] things;
         Body[] bodies;
         float thingsAt;
-        int thingsOff = -1, horseRoster = -1;
+        bool thingsNow = true;          // load near places at once (start of play, after a jump), not in the background
+        int thingsOff = -1, horseRoster = -1, placesLoaded = -1;
         RanchHorse[] horses;
         bool[] farHorse;
 
@@ -337,6 +340,10 @@ namespace Ranch
             if (places != null)
                 foreach (Transform child in places)
                 {
+                    // A place whose meshes the build moved to Resources (B801): its size was noted then, because
+                    // its parts have no mesh to measure until it is loaded.
+                    var ps = child.GetComponent<RanchPlaceStream>();
+                    if (ps != null) { list.Add(new Thing { go = child.gameObject, at = ps.center, stream = ps }); continue; }
                     if (child.GetComponentInChildren<Animator>(true) != null) continue;        // people and animals look after themselves
                     var rs = child.GetComponentsInChildren<Renderer>(true);
                     if (rs.Length == 0) continue;                                             // markers and doors are found by name: they stay
@@ -366,7 +373,10 @@ namespace Ranch
             if (Time.unscaledTime < thingsAt) return;
             thingsAt = Time.unscaledTime + 1f;
             if (things == null) CollectThings();
+            bool now = thingsNow;
+            thingsNow = false;
             int off = 0;
+            bool pending = false;
             foreach (var th in things)
             {
                 if (th.go == null) continue;
@@ -374,7 +384,18 @@ namespace Ranch
                 bool on = th.go.activeSelf ? d < ThingReach + ThingSlack : d < ThingReach;
                 if (th.go.activeSelf != on) th.go.SetActive(on);
                 if (!on) off++;
+                var ps = th.stream;
+                if (ps == null) continue;
+                // Its meshes come in with it and go out with it (B801): a place out of reach holds no mesh memory.
+                if (on && !ps.Loaded)
+                {
+                    if (now || d < 200f) ps.LoadNow();
+                    else { ps.Begin(); if (!ps.Poll()) pending = true; }
+                }
+                else if (!on && (ps.Loaded || ps.Loading)) { ps.Release(); letGo++; }
             }
+            if (pending) thingsAt = Time.unscaledTime + 0.25f;      // look again soon, to put the meshes on as they arrive
+            if (RanchPlaceStream.LoadedCount != placesLoaded) { placesLoaded = RanchPlaceStream.LoadedCount; Debug.Log($"[Ranch] place meshes loaded: {placesLoaded}"); }
             foreach (var body in bodies)
             {
                 if (body.root == null) continue;
