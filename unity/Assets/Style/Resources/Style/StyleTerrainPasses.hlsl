@@ -5,6 +5,7 @@
 #define STYLE_TERRAIN_PASSES_INCLUDED
 
 half _StyleSnow;   // 1 while winter snow is out with the drawn style (set by Style.StyleLook)
+#define STYLE_SOFT_SPLAT_EDGES 1   // drawn style: soft path edges from the control map (StyleSoftSplat)
 
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "StyleUnder.hlsl"
@@ -186,7 +187,7 @@ void SplatmapMix(float4 uvMainAndLM, float4 uvSplat01, float4 uvSplat23, inout h
     defaultSmoothness = half4(diffAlbedo[0].a, diffAlbedo[1].a, diffAlbedo[2].a, diffAlbedo[3].a);
     defaultSmoothness *= half4(_Smoothness0, _Smoothness1, _Smoothness2, _Smoothness3);
 
-#ifndef _TERRAIN_BLEND_HEIGHT // density blending
+#if !defined(_TERRAIN_BLEND_HEIGHT) && !defined(STYLE_SOFT_SPLAT_EDGES) // density blending (off in the drawn style: StyleSoftSplat)
     if(_NumLayersCount <= 4)
     {
         // 20.0 is the number of steps in inputAlphaMask (Density mask. We decided 20 empirically)
@@ -220,6 +221,18 @@ void SplatmapMix(float4 uvMainAndLM, float4 uvSplat01, float4 uvSplat23, inout h
 }
 
 #endif
+
+// Drawn style: clean, soft path edges. The ground layers meet along a smooth line taken from the filtered control
+// map alone, instead of the texture-driven height or density blend that left a ragged, flecked border.
+// Each weight goes through the same symmetric curve (s(w) + s(1 - w) = 1, so a two-layer edge needs no fix-up),
+// then the pass's weights are scaled back to the pass's own raw sum. So the weight SplatmapMix sees, the add-pass
+// clip and the coverage alpha are exactly what they were, and the sum across the base and add passes is unchanged.
+void StyleSoftSplat(inout half4 splatControl, half rawSum)
+{
+    half4 t = saturate(splatControl * 2.0h - 0.5h);           // 0.25..0.75 of a weight becomes the edge band
+    half4 s = t * t * (3.0h - 2.0h * t) + 0.001h * splatControl; // smoothstep; the small term keeps a layer if all are low
+    splatControl = s * (rawSum / max(dot(s, 1.0h), HALF_MIN));
+}
 
 #ifdef _TERRAIN_BLEND_HEIGHT
 void HeightBasedSplatModify(inout half4 splatControl, in half4 masks[4])
@@ -421,11 +434,8 @@ void SplatmapFragment(
     half4 splatControl = SAMPLE_TEXTURE2D(_Control, sampler_Control, splatUV);
 
     half alpha = dot(splatControl, 1.0h);
-#ifdef _TERRAIN_BLEND_HEIGHT
-    // disable Height Based blend when there are more than 4 layers (multi-pass breaks the normalization)
-    if (_NumLayersCount <= 4)
-        HeightBasedSplatModify(splatControl, masks);
-#endif
+    // Drawn style: soft, clean edges from the control map in every pass, in place of the height blend.
+    StyleSoftSplat(splatControl, alpha);
 
     half weight;
     half4 mixedDiffuse;
@@ -521,9 +531,21 @@ void SplatmapFragment(
     half snow = _StyleSnow * smoothstep(0.66h, 0.80h, min(albedo.r, albedo.g)) * step(albedo.r, albedo.b + 0.02h);
     // The tundra's snow is out all year: ground that is pale and clearly bluer than it is red is snow in any season
     // (gray gravel and stone are not bluer than red, so they stay as they are).
-    snow = max(snow, smoothstep(0.42h, 0.56h, min(albedo.r, albedo.g)) * smoothstep(0.035h, 0.07h, albedo.b - albedo.r));
-    half amount = dot(light, half3(0.3h, 0.59h, 0.11h)) * 1.3h;
+    half tundra = smoothstep(0.42h, 0.56h, min(albedo.r, albedo.g)) * smoothstep(0.035h, 0.07h, albedo.b - albedo.r);
+    snow = max(snow, tundra);
+    // On flat open snow in full sun (Winter Village's square) that light passed the tonemap's white, so the
+    // whole square went one flat color with no drifts and no shadows. The snow's light in the open is capped
+    // at about what the open tundra's slopes get (they read near white and keep both), and shade keeps its
+    // share of that, so a shadow always shows. Only the brightest open snow is changed.
+    half3 lum = half3(0.3h, 0.59h, 0.11h);
+    half litOpen = lerp(0.62h, 1.0h, wrap);                         // the same light with no shadow cast on it
+    half3 lightOpen = sun.color * litOpen * 0.92h + inputData.bakedGI * occlusion * lerp(shadeTint, half3(1.0h, 1.0h, 1.0h), litOpen);
+    half open = dot(lightOpen, lum);
+    half amount = min(open * 1.3h, 1.55h) * dot(light, lum) / max(open, 0.001h);
     light = lerp(light, amount * lerp(half3(0.80h, 0.88h, 1.06h), half3(1.03h, 1.03h, 1.04h), smoothstep(0.62h, 0.95h, lit)), snow);
+    // The tundra's snow is brighter than the ranch's and burned out to one flat white in the sun, which hid the
+    // drifts and the shadows of houses and trees: a little less light keeps both.
+    light *= lerp(1.0h, 0.92h, tundra);
     light += sun.color * (StyleCaustic(inputData.positionWS, inputData.normalWS) * cast);
     albedo *= StyleRipple(inputData.positionWS);
     // Canyon walls (B449): steep red rock shows level bands of strata, a light and a dark layer in turn, as drawn
@@ -535,7 +557,7 @@ void SplatmapFragment(
         + inputData.positionWS.x * 0.03;
     half strata = half(sin(dip * 0.31) + 0.7 * sin(dip * 0.83 + 1.9));
     albedo *= 1.0h + redrock * (0.11h * smoothstep(-0.5h, 0.5h, strata) - 0.055h);
-    half4 color = half4(albedo * light, alpha);
+    half4 color = half4(StyleKnee(albedo * light), alpha);
 
     SplatmapFinalColor(color, inputData.fogCoord);
 

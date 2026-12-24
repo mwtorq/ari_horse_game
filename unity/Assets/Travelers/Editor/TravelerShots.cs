@@ -9,7 +9,7 @@ namespace Travelers.EditorTools
     /// <summary>
     /// CI stills for travelers on horseback (B790): two travelers passing on a country road, from the roadside, and a
     /// closer side view of one, posed at a walk with the rider in the saddle. traveler-road.png, traveler-side.png,
-    /// traveler-front.png, and six face close-ups traveler-face-1..6.png. The travelers are put back (switched off) afterwards.
+    /// traveler-front.png, six face close-ups traveler-face-1..6.png, and an evening camp by the road, traveler-camp.png. The travelers are put back (switched off) afterwards.
     /// </summary>
     public static class TravelerShots
     {
@@ -82,6 +82,8 @@ namespace Travelers.EditorTools
                     cam.transform.LookAt(hp);
                     render(cam, Path.Combine(dir, $"traveler-face-{k + 1}.png"));
                 }
+                // The evening camp (TravelerCamp): a traveler off the horse, sitting on the bedroll by the fire.
+                Camp(fh, rng, mid, dir2, cam, dir, render);
                 Debug.Log($"[Travelers] stills on the road from {a} to {b}");
             }
             catch (Exception e) { Debug.LogWarning("[Travelers] stills failed: " + e); }
@@ -90,6 +92,44 @@ namespace Travelers.EditorTools
                 foreach (var h in used) { h.Unseat(); h.transform.localPosition = Vector3.zero; h.gameObject.SetActive(false); }
                 cam.transform.SetPositionAndRotation(keepPos, keepRot);
                 cam.fieldOfView = keepFov;
+            }
+        }
+
+        /// <summary>traveler-camp.png: the camp 11 m off the road, the horse standing by it, seen from beyond the fire.</summary>
+        static void Camp(TravelerHorse fh, System.Random rng, Vector3 mid, Vector3 dir2, Camera cam, string dir, Action<Camera, string> render)
+        {
+            var camp = TravelerCamp.Make();
+            try
+            {
+                Vector3 awayV = new Vector3(dir2.z, 0f, -dir2.x);
+                Vector3 along = new Vector3(-awayV.z, 0f, awayV.x);
+                Vector3 fire = mid + awayV * 11f;
+                fire.y = TravelerHorse.Ground(fire, mid.y);
+                fh.Unseat();
+                var t = Traveler.Make(rng, fh);
+                var rr = fh.Seat(t.girl);
+                t.Dress();
+                Vector3 hp = fire - awayV * 4.5f - along * 1.2f;
+                hp.y = TravelerHorse.Ground(hp, fire.y);
+                fh.transform.SetPositionAndRotation(hp, Quaternion.LookRotation(awayV, Vector3.up));
+                var an = fh.GetComponentInChildren<Animator>();
+                try { if (an != null) { an.Rebind(); an.SetFloat("Speed", 0f); an.SetBool("Graze", true); an.Update(0f); an.Update(1.2f); } }
+                catch (Exception e) { Debug.LogWarning("[Travelers] camp horse pose failed: " + e.Message); }
+                if (rr != null) foreach (var smr in rr.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.forceMatrixRecalculationPerRender = true;
+                if (!camp.PoseForStill(t, fire, awayV)) { Debug.Log("[Travelers] camp still skipped"); return; }
+                cam.fieldOfView = 40f;
+                Vector3 cp = fire + awayV * 5f + along * 0.8f;
+                cp.y = TravelerHorse.Ground(cp, fire.y) + 1.6f;
+                cam.transform.position = cp;
+                cam.transform.LookAt(fire + along * 0.9f + Vector3.up * 0.5f);
+                render(cam, Path.Combine(dir, "traveler-camp.png"));
+            }
+            catch (Exception e) { Debug.LogWarning("[Travelers] camp still failed: " + e); }
+            finally
+            {
+                camp.Strike();
+                fh.Unseat();
+                UnityEngine.Object.DestroyImmediate(camp.gameObject);
             }
         }
 

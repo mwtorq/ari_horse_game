@@ -23,6 +23,9 @@ namespace Theater.EditorTools
             panels.Add(("theater-signup", on => Show(on, 2)));
             panels.Add(("theater-cue", on => Show(on, 3)));
             panels.Add(("theater-results", on => Show(on, 4)));
+            panels.Add(("theater-rehearse", on => Show(on, 5)));
+            panels.Add(("theater-rehearsal-results", on => Show(on, 6)));
+            panels.Add(("theater-keepsake", on => Show(on, 7)));
         }
 
         static void Show(bool on, int mode)

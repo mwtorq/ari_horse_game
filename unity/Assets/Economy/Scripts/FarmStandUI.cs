@@ -8,7 +8,8 @@ namespace Economy
     /// Running the farm stand (backlog B82, design point 31; web version's roadside stand): from level 3 the player
     /// sets out things from the backpack and opens the stand. While it is open (8 AM to 6 PM) passers-by buy one
     /// thing about every 40 seconds, at half again what a shop owner pays, and the coins wait in the till. The
-    /// chalkboard says OPEN or CLOSED; it is closed at night and whenever the player closes it.
+    /// chalkboard says OPEN or CLOSED. It is self-serve, pay as you go, so it keeps no hours (B1072; user, Dec 24, 2026:
+    /// "why does your farmstand have hours if it is just pay as you go?"): open day and night until the player closes it.
     /// Saved per profile: stand_open, stand_till and stand_stock_&lt;id&gt;.
     /// </summary>
     public class FarmStandUI : MonoBehaviour
@@ -38,7 +39,7 @@ namespace Economy
         public static bool Switched => RanchStore.GetInt(OpenKey, 0) == 1;
         static float Hour => RanchClock.Instance != null ? RanchClock.Instance.hour : 12f;
         public static bool InHours => Hour >= OpenHour && Hour < CloseHour;
-        public static bool OpenNow => Switched && InHours && RanchWallet.Level >= Level;
+        public static bool OpenNow => Switched && RanchWallet.Level >= Level;           // no hours: self-serve (B1072)
         public static int Till => RanchStore.GetInt(TillKey, 0);
         public static int Stock(string id) => RanchStore.GetInt(StockKey + id, 0);
 
@@ -142,7 +143,7 @@ namespace Economy
             float pad = u * 0.9f, y = p.y + pad;
             Ranch.RanchHud.Label(new Rect(p.x, y, p.width, u * 1.8f), "Your farm stand", title);
             y += u * 1.9f;
-            string state = OpenNow ? "Open: customers are stopping by." : Switched ? "Closed for the night (open 8 AM to 6 PM)." : "Closed. Set out goods, then open it.";
+            string state = OpenNow ? "Open: customers are stopping by." : "Closed. Set out goods, then open it.";
             title.fontSize = u;
             Ranch.RanchHud.Label(new Rect(p.x, y, p.width, u * 1.4f), state, title);
             title.fontSize = Mathf.RoundToInt(u * 1.25f);
@@ -155,7 +156,6 @@ namespace Economy
                 RanchStore.SetInt(OpenKey, Switched ? 0 : 1);
                 RanchStore.Flush();
                 if (FarmStand.Instance != null) FarmStand.Instance.Show(OpenNow, Stocked());
-                if (Switched && !InHours) Say("The sign stays CLOSED until 8 AM.");
             }
             GUI.enabled = Till > 0;
             if (Ranch.RanchHud.Button(new Rect(p.xMax - pad - bw, y, bw, bh), $"Collect {Till} coins", button))
