@@ -4773,6 +4773,26 @@ def lm_equestrian_in(m):
         m.box("g_leather", (sx0 + 0.15, -40.0 + k * 3.5, 1.6), (0.25, 0.6, 0.5))
         m.box("t_iron", (sx0 + 0.1, -40.0 + k * 3.5, 1.9), (0.2, 0.08, 0.08))
     m.box("g_tan", (18, -24, 0.05), (64, 44, 0.1))                    # outdoor ring footing (fenced in the world)
+    # second pass (the barrel roof read as a dark lid): steel arch ribs every few meters with purlins between, and
+    # a translucent ridge light down the whole length
+    R_ = 16.6
+    for k in range(17):
+        rx = -33.6 + k * 4.2
+        pts = [(30.0 + R_ * math.cos(math.pi * q / 16), 11.0 + R_ * math.sin(math.pi * q / 16)) for q in range(17)]
+        for (ya, za), (yb, zb) in zip(pts, pts[1:]):
+            m.beam("t_iron", (rx, ya, za), (rx, yb, zb), 0.2)
+    for q in (3, 5, 11, 13):
+        a = math.pi * q / 16
+        m.box("t_iron", (0, 30.0 + (R_ - 0.05) * math.cos(a), 11.0 + (R_ - 0.05) * math.sin(a)), (69.8, 0.15, 0.15))
+    for k in range(16):                                                   # a pale board liner inside the roof
+        if k in (7, 8):
+            continue
+        a = math.pi * (k + 0.5) / 16
+        m.box("t_wood_old", (0, 30.0 + 16.7 * math.cos(a), 11.0 + 16.7 * math.sin(a)),
+              (69.6, 2 * 16.7 * math.sin(math.pi / 32) + 0.04, 0.05), rot=(a + math.pi / 2, 0, 0))
+    m.box("lamp_glass", (0, 30.0, 11.0 + 17.2 - 0.2), (69.6, 3.4, 0.06))
+    for sy in (-1, 1):
+        m.box("t_iron", (0, 30.0 + sy * 1.75, 11.0 + 17.2 - 0.25), (69.6, 0.12, 0.12))
     return 134, 134, 28.2
 
 
