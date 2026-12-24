@@ -1188,6 +1188,42 @@ def aquarium(m):
     m.box("g_black", (0, 8.0, Z + 3.85), (1.8, 1.2, 0.06))                  # a ray gliding overhead
     for x, y in ((0, -13), (-15, 9), (15, 9)):
         pendant(m, x, y, WH, drop=1.6, shade="t_white")
+    # realism pass: a sand bed, kelp, rocks and coral behind the tunnel glass, bigger fish with tails, a jellyfish
+    # column in the hall, info panels by the tanks and a whale skeleton hung over the entrance hall
+    for sx in (-1, 1):
+        m.box("t_beachrock", (sx * 6.0, (TY0 + TY1) / 2 + 1.0, Z + 0.05), (2.7, TY1 - TY0 - 2.1, 0.1))
+        for k in range(10):
+            ky = TY0 + 2.0 + k * (TY1 - TY0 - 3.0) / 9
+            kx = sx * rr.uniform(4.8, 7.0)
+            for q in range(3):
+                m.beam("g_leaf", (kx, ky + q * 0.15, Z + 0.1), (kx + rr.uniform(-0.3, 0.3), ky + q * 0.15 + rr.uniform(-0.3, 0.3), Z + rr.uniform(1.8, 3.2)), 0.1, 0.03)
+            m.box(rr.choice(("t_beachrock", "m_coral", "m_shell")), (sx * rr.uniform(4.2, 7.0), ky + 0.6, Z + 0.3), (0.7, 0.6, 0.5), rot=(0, 0, rr.uniform(0, 3)))
+    for k in range(18):
+        sx = rr.choice((-1, 1))
+        fx, fy, fz = sx * rr.uniform(4.2, 6.5), rr.uniform(TY0 + 1.5, TY1 - 1.0), Z + rr.uniform(0.8, 3.0)
+        mt = rr.choice(("g_orange", "t_blue", "g_gold", "m_fish", "t_white"))
+        s = rr.uniform(0.6, 1.2)
+        m.box(mt, (fx, fy, fz), (0.12 * s, 0.55 * s, 0.25 * s))
+        m.prism(mt, [(fy + 0.27 * s, fz), (fy + 0.5 * s, fz + 0.16 * s), (fy + 0.5 * s, fz - 0.16 * s)], 'x', fx - 0.02, fx + 0.02)
+    m.cyl("t_glass", (-2.0, -14.0, Z), 0.9, 4.2, sides=16)                   # jellyfish column
+    m.cyl("t_blue", (-2.0, -14.0, Z), 1.0, 0.4, sides=16)
+    for k in range(6):
+        jz = Z + 1.0 + k * 0.5
+        a_ = k * 1.3
+        m.cyl("t_plaster_rose", (-2.0 + math.cos(a_) * 0.4, -14.0 + math.sin(a_) * 0.4, jz), 0.18, 0.12, sides=10, r1=0.05)
+    for x in (x0 + 0.1, x1 - 0.1):
+        for k in range(3):
+            m.box("t_white", (x, 2.2 + k * 6.5, Z + 2.9), (0.04, 1.0, 0.6))
+            m.box("t_blue", (x + (0.02 if x < 0 else -0.02), 2.2 + k * 6.5, Z + 3.1), (0.02, 0.8, 0.12))
+    for k in range(14):                                                   # whale skeleton over the hall
+        f = k / 13
+        m.cyl("t_white", (-6.0 + 12.0 * f, -12.0, Z + 5.6 + 0.4 * math.sin(math.pi * f)), 0.18 - 0.08 * f, 0.4, sides=8, rot=RY(90))
+        if 2 <= k <= 9:
+            for s in (-1, 1):
+                m.beam("t_white", (-6.0 + 12.0 * f, -12.0, Z + 5.6), (-6.0 + 12.0 * f, -12.0 + s * 0.9, Z + 4.9), 0.05)
+    m.box("t_white", (-6.6, -12.0, Z + 5.5), (1.2, 0.7, 0.5))
+    for x in (-4.0, 4.0):
+        m.beam("t_iron", (x, -12.0, Z + 5.8), (x, -12.0, WH), 0.01)
     return w, d + 14, 16.0
 
 @landmark("LM_TVTower", "TV Tower")
