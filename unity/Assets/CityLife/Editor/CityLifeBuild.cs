@@ -444,6 +444,8 @@ namespace CityLife.EditorTools
             foreach (var c in cl.cars) if (c != null) Keep(c);
             foreach (var w in cl.walkers) if (w != null) Keep(w);
             var keepPos = cam.transform.position; var keepRot = cam.transform.rotation; float keepFov = cam.fieldOfView;
+            var baked = new List<GameObject>();
+            var hidden = new List<SkinnedMeshRenderer>();
             Travelers.TravelerHorse horse = null;
             var roads = UnityEngine.Object.FindFirstObjectByType<Travelers.TravelerRoads>(FindObjectsInactive.Include);
             if (roads != null && roads.pool.Length > 0) { horse = roads.pool[roads.pool.Length - 1]; if (horse != null) Keep(horse); }
@@ -484,6 +486,7 @@ namespace CityLife.EditorTools
                     if (!fwd) { int x = a; a = b; b = x; t = 1f - t; }
                     w.gameObject.SetActive(true);
                     w.Pose(cl, a, b, t);
+                    Bake(w.GetComponent<Animator>(), (float)rnd.NextDouble(), baked, hidden);
                 }
                 // A rider at the curb on the first street, walking toward the crossing.
                 Vector3 riderAt = c0;
@@ -523,10 +526,53 @@ namespace CityLife.EditorTools
             finally
             {
                 if (horse != null) { horse.Unseat(); }
+                foreach (var go in baked) if (go != null) { UnityEngine.Object.DestroyImmediate(go.GetComponent<MeshFilter>().sharedMesh); UnityEngine.Object.DestroyImmediate(go); }
+                foreach (var smr in hidden) if (smr != null) smr.enabled = true;
                 foreach (var k in keep) { k.t.SetPositionAndRotation(k.p, k.r); k.t.gameObject.SetActive(k.on); }
                 cam.transform.SetPositionAndRotation(keepPos, keepRot);
                 cam.fieldOfView = keepFov;
             }
+        }
+
+        /// <summary>Mid-stride for a still: the walk at <paramref name="at"/> of its cycle, then each skinned mesh baked
+        /// into a plain mesh in its place (skinning only runs in the player loop, so a batch-mode editor would draw the
+        /// bind pose), as the jobs thread does for its coworkers.</summary>
+        static void Bake(Animator anim, float at, List<GameObject> baked, List<SkinnedMeshRenderer> hidden)
+        {
+            if (anim == null || anim.runtimeAnimatorController == null) return;
+            try
+            {
+                anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                anim.applyRootMotion = false;
+                anim.Rebind();
+                foreach (var p in anim.parameters)
+                {
+                    if (p.name == "Speed") anim.SetFloat("Speed", 1.15f);
+                    else if (p.name == "WalkVar") anim.SetInteger("WalkVar", 0);
+                    else if (p.name == "Talking") anim.SetBool("Talking", false);
+                }
+                var keep = anim.transform.position; var keepR = anim.transform.rotation;
+                anim.Play("Walk", 0, at);
+                anim.Update(0f);
+                anim.Update(0f);
+                anim.transform.SetPositionAndRotation(keep, keepR);
+                foreach (var smr in anim.GetComponentsInChildren<SkinnedMeshRenderer>())
+                {
+                    if (!smr.enabled || !smr.gameObject.activeInHierarchy || smr.sharedMesh == null) continue;
+                    var mesh = new Mesh();
+                    smr.BakeMesh(mesh, true);
+                    var go = new GameObject("baked " + smr.name);
+                    go.transform.SetPositionAndRotation(smr.transform.position, smr.transform.rotation);
+                    go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                    go.AddComponent<MeshRenderer>().sharedMaterials = smr.sharedMaterials;
+                    smr.enabled = false;
+                    hidden.Add(smr);
+                    baked.Add(go);
+                }
+                anim.applyRootMotion = true;
+                anim.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
+            }
+            catch (Exception e) { Debug.LogWarning("[CityLife] walker pose skipped: " + e.Message); }
         }
 
         static void Render(Action<Camera, string> render, Camera cam, string dir, string name)

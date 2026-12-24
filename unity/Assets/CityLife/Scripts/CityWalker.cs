@@ -125,29 +125,17 @@ namespace CityLife
             transform.SetPositionAndRotation(p, rot);
         }
 
-        /// <summary>For the CI stills: stands the walker on the sidewalk piece c0 to c1 at fraction t, mid-step.</summary>
+        /// <summary>For the CI stills: stands the walker on the sidewalk piece c0 to c1 at fraction t (the editor
+        /// then poses the walk and bakes the skin, since skinning only runs in the player loop).</summary>
         public void Pose(CityLife l, int c0, int c1, float t)
         {
             life = l;
             if (anim == null) Awake();
-            enabled = false;
             inset = Random.Range(-0.35f, 0.55f);
             from = c0; to = c1; cross = false;
             Leg();
             s = len * t;
             Place(true);
-            try
-            {
-                anim.applyRootMotion = false;
-                anim.Rebind();
-                anim.SetFloat(SpeedId, 1.15f);
-                anim.Update(0f);
-                anim.Update(Random.Range(0.3f, 0.9f));
-            }
-            catch (System.Exception e) { Debug.LogWarning("[CityLife] walker pose failed: " + e.Message); }
-            Place(true);
-            anim.applyRootMotion = true;
-            enabled = true;
         }
     }
 }
