@@ -1842,6 +1842,19 @@ def aquarium(m):
         y = 4.0 + k * 7.0
         fish(m, (-1.2, 1.4)[k], y, Z + 3.85, 4.0, "t_iron", 'y', (1, -1)[k])           # two sharks overhead
     m.box("g_black", (0, 8.0, Z + 3.85), (1.8, 1.2, 0.06))                  # a ray gliding overhead
+    # second pass (B760 realism): a dark walkway down the tunnel with blue edge lights, and the acrylic panel joints
+    # as slim frames every 2.4 m, so the tunnel reads as glass panels and not a cobbled street
+    ty_mid, ty_len = (TY0 + TY1) / 2 + 1.0, TY1 - TY0 - 2.0
+    m.box("g_black", (0, ty_mid, Z + 0.034), (6.8, ty_len, 0.012))
+    for sx in (-1, 1):
+        m.box("lamp_glass", (sx * 3.3, ty_mid, Z + 0.042), (0.06, ty_len, 0.01))
+        m.box("t_iron", (sx * 3.55, ty_mid, Z + 0.12), (0.3, ty_len, 0.24))             # the sill the glass stands on
+    nj = int(ty_len / 2.4)
+    for k in range(nj + 1):
+        jy = ty_mid - ty_len / 2 + k * ty_len / nj
+        for sx in (-1, 1):
+            m.box("t_iron", (sx * 3.71, jy, Z + 1.75), (0.08, 0.1, 3.3))
+        m.box("t_iron", (0, jy, Z + 3.6), (7.5, 0.1, 0.08))
     for x, y in ((0, -13), (-15, 9), (15, 9)):
         pendant(m, x, y, WH, drop=1.6, shade="t_white")
     # realism pass: a sand bed, kelp, rocks and coral behind the tunnel glass, bigger fish with tails, a jellyfish
