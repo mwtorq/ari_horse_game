@@ -3,7 +3,7 @@
 Run from unity/ (Blender's bpy module, as build_theater_hall.py):
   python -I Tools/theater/make_crowd_busts.py -- <out_dir>
 For each of the 16 people in PEOPLE it imports Assets/People/Art/Models/<name>.fbx, poses the skeleton sitting
-(thighs forward, shins down, hands in the lap, fingers drawn in), bakes the pose, drops the alpha-cut lashes and decimates it to about TRIS triangles. Writes <out_dir>/crowd_busts.json
+(thighs forward, shins down, hands in the lap, fingers drawn in), bakes the pose, drops the alpha-cut lashes and decimates the head and the body apart (HEAD_TRIS, BODY_TRIS). Writes <out_dir>/crowd_busts.json
 (per person: its atlas cells and its triangles as [is_head, positions relative to the pelvis in meters,
 Blender axes, facing -y, texture UVs of its own head or body map]) and Assets/Theater/Art/Textures/theater_crowd_atlas.jpg: an 8 x 8 grid of 256 px cells, four
 per person (head, then the three body colorways), so one material draws the whole house.
@@ -20,7 +20,7 @@ PEOPLE = ["RB_Business_Female_01", "RB_Business_Female_02", "RB_Business_Male_01
           "RB_Female_Adult_09", "RB_Female_Adult_13", "RB_Male_Adult_03", "RB_Male_Adult_05", "RB_Male_Adult_08",
           "RB_Male_Adult_10", "RB_Male_Adult_13", "RB_Male_Adult_17"]
 SUITS = 5                     # the first five wear dark suits: the orchestra and the private boxes use them
-TRIS = 400
+HEAD_TRIS, BODY_TRIS = 200, 240     # triangles per person: the face is what people look at
 GRID, CELL = 8, 256
 MODELS = os.path.join("Assets", "People", "Art", "Models")
 PTEX = os.path.join("Assets", "People", "Art", "Textures")
@@ -71,22 +71,27 @@ def seated(name):
     me.transform(ob.matrix_world)
     me.transform(Matrix.Translation(-pel))
     mats = [m.name for m in ob.data.materials]
-    bm = bmesh.new()
-    bm.from_mesh(me)
-    kill = [f for f in bm.faces if mats[f.material_index].endswith("opacity") ]
-    bmesh.ops.delete(bm, geom=kill, context='FACES')
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
-    bm.to_mesh(me)
-    bm.free()
-    cut = bpy.data.objects.new(name + "_seated", me)
-    bpy.context.scene.collection.objects.link(cut)
-    dm = cut.modifiers.new("decimate", 'DECIMATE')
-    dm.ratio = min(1.0, TRIS / max(1, sum(len(p.vertices) - 2 for p in me.polygons)))
-    dm.use_collapse_triangulate = True
-    dg = bpy.context.evaluated_depsgraph_get()
-    low = bpy.data.meshes.new_from_object(cut.evaluated_get(dg), depsgraph=dg)
-    low.calc_loop_triangles()
-    return low, mats
+    pieces = []
+    for head in (True, False):                          # the face gets its own, larger share of the triangles
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        kill = [f for f in bm.faces if mats[f.material_index].endswith("opacity")
+                or mats[f.material_index].endswith("head") != head]
+        bmesh.ops.delete(bm, geom=kill, context='FACES')
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+        part = bpy.data.meshes.new(name + ("_head" if head else "_body"))
+        bm.to_mesh(part)
+        bm.free()
+        cut = bpy.data.objects.new(part.name, part)
+        bpy.context.scene.collection.objects.link(cut)
+        dm = cut.modifiers.new("decimate", 'DECIMATE')
+        dm.ratio = min(1.0, (HEAD_TRIS if head else BODY_TRIS) / max(1, sum(len(q.vertices) - 2 for q in part.polygons)))
+        dm.use_collapse_triangulate = True
+        dg = bpy.context.evaluated_depsgraph_get()
+        low = bpy.data.meshes.new_from_object(cut.evaluated_get(dg), depsgraph=dg)
+        low.calc_loop_triangles()
+        pieces.append((low, head))
+    return pieces, mats
 
 
 def main():
@@ -94,7 +99,7 @@ def main():
     atlas = Image.new("RGB", (GRID * CELL, GRID * CELL), (40, 36, 34))
     people = []
     for i, name in enumerate(PEOPLE):
-        low, mats = seated(name)
+        pieces, mats = seated(name)
         rb = mats[0].split("_")[0]                         # the Rocketbox id, e.g. f001
         cells = {"head": 4 * i, "body": [4 * i + 1, 4 * i + 2, 4 * i + 3]}
         files = ["RB_%s_head_col.jpg" % rb, "RB_%s_body_col.jpg" % rb, "RB_%s_body_v1_col.jpg" % rb,
@@ -103,13 +108,13 @@ def main():
             c = 4 * i + k
             im = Image.open(os.path.join(PTEX, f)).convert("RGB").resize((CELL, CELL), Image.LANCZOS)
             atlas.paste(im, ((c % GRID) * CELL, (c // GRID) * CELL))
-        uvl = low.uv_layers.active.data
         tris = []
-        for t in low.loop_triangles:
-            head = mats[low.polygons[t.polygon_index].material_index].endswith("head")
-            pos = [round(c, 4) for v in t.vertices for c in low.vertices[v].co]
-            uv = [round(c, 5) for l in t.loops for c in uvl[l].uv]
-            tris.append([1 if head else 0, pos, uv])
+        for low, head in pieces:
+            uvl = low.uv_layers.active.data
+            for t in low.loop_triangles:
+                pos = [round(c, 4) for v in t.vertices for c in low.vertices[v].co]
+                uv = [round(c, 5) for l in t.loops for c in uvl[l].uv]
+                tris.append([1 if head else 0, pos, uv])
         people.append({"name": name, "cells": cells, "tris": tris})
         print("RESULT bust", name, rb, "tris", len(tris))
     atlas.save(ATLAS, quality=88)
