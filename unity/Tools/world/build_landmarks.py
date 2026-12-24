@@ -3678,7 +3678,8 @@ def lm_museum_in(m):
     m.box("c_roof", (0, 4, 1.8 + 15.9), (41, 25, 0.3))
     _P(m, "t_roof_slate", (0, 6, 1.8 + 16.0), 40, 22, 3.5)
     for k in range(10):
-        m.box("t_stone", (0, -14.2 - 0.45 * k, 1.8 - 0.18 * (k + 1)), (30, 0.9, 0.18))
+        top = 1.8 - 0.18 * (k + 1) + 0.09                                  # solid steps (they floated as slabs)
+        m.box("t_stone", (0, -14.2 - 0.45 * k, top / 2), (30, 0.9, top))
     for x in (-24, 24):
         m.box("t_stone", (x, -17, 1.2), (3, 3, 2.4))
     Z = 1.8
@@ -3848,8 +3849,12 @@ def lm_library_in(m):
         m.box("t_glass", (x, -9.05, 6.5), (1.8, 0.08, 6.0))
     m.box("c_roof", (0, 3, 12.6), (39, 23, 0.4))
     m.cyl("t_roof_green", (0, 3, 12.8), 6.5, 5.0, sides=24, r1=1.0)
+    # the front steps (device report Dec 24: "steps are floating", no way in): solid steps from the ground up, and
+    # a portico landing at floor height between the top step and the doors, where there was a 2 m gap
+    m.box("t_stone", (0, -10.6, 0.6), (22, 2.3, 1.2))
     for k in range(6):
-        m.box("t_stone", (0, -12.2 - 0.45 * k, 1.2 - 0.2 * (k + 1)), (16, 0.9, 0.2))
+        top = 1.2 - 0.2 * (k + 1) + 0.1
+        m.box("t_stone", (0, -12.2 - 0.45 * k, top / 2), (16, 0.9, top))
     Z = 1.2
     desk(m, 0.0, -4.5, Z, w=5.0, d=1.0, h=1.05, mat="t_wood", top="t_wood", screens=2)   # circulation desk
     m.box("g_black", (0.0, -5.02, Z + 0.06), (5.0, 0.04, 0.12))         # its front: a dark kick, raised panels, a rail
@@ -4600,8 +4605,10 @@ def lm_courthouse_in(m):
     _DOME(m, "t_roof_green", (0, 6, 21.4), 7.8, 7.5, segs=24, rings=8)
     m.cyl("t_stone", (0, 6, 28.8), 1.2, 2.5, sides=12)
     m.cyl("t_roof_green", (0, 6, 31.3), 1.4, 2.2, sides=12, r1=0.1)
-    for k in range(8):
-        m.box("t_stone", (0, -13 - 0.45 * k, 2.0 - 0.22 * (k + 1)), (22, 0.9, 0.22))
+    m.box("t_stone", (0, -12.25, 1.0), (22, 0.6, 2.0))                    # close the gap under the top step
+    for k in range(8):                                                     # solid steps (they floated as slabs)
+        top = 2.0 - 0.22 * (k + 1) + 0.11
+        m.box("t_stone", (0, -13 - 0.45 * k, top / 2), (22, 0.9, top))
     Z = 2.0
     for sx in (-1, 1):
         wall_y(m, "t_plaster", sx * 8.0, y0, y1, Z, Z + 13.6, 0.4, [(2.0, 2.4, 3.2), (10.0, 2.4, 3.2)])
@@ -4719,8 +4726,10 @@ def lm_opera_in(m):
     for k, (x, y, r, h) in enumerate(((-14, 4, 11, 20), (2, 6, 12, 24), (17, 8, 9, 16))):
         _DOME(m, "t_white", (x, y, 3.0), r, h, segs=24, rings=8)
         m.box("t_glass", (x, y - r * 0.55, 3 + h * 0.25), (r * 1.2, 0.1, h * 0.5))
-    for k in range(10):
-        m.box("t_stone", (0, -21 - 0.45 * k, 3.0 - 0.3 * (k + 1)), (40, 0.9, 0.3))
+    m.box("t_stone", (0, -20.3, 1.5), (40, 0.6, 3.0))                      # close the gap under the top step
+    for k in range(10):                                                    # solid steps (they floated as slabs)
+        top = 3.0 - 0.3 * (k + 1) + 0.15
+        m.box("t_stone", (0, -21 - 0.45 * k, top / 2), (40, 0.9, top))
     # the glass foyer in front of the shells (B760): box office, a bar, a cloakroom and a grand stair to a balcony
     Z = 3.0
     fd = [(-8.0, 2.4, 3.2), (0.0, 3.0, 3.4), (8.0, 2.4, 3.2)]

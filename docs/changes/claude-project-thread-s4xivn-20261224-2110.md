@@ -1,0 +1,2 @@
+## backlog: Open
+| B1073 | "Can't enter public library - steps are floating?" | built: solid front steps and a portico landing at floor height for the Public Library, and solid steps for the Courthouse (with a landing), City Museum and Opera House; PR into ongoing (thread "Make shop interiors realistic and fix distant monoliths"); awaiting device check | User → coordinator | 2026-12-24 | The steps were thin stone slabs hanging in the air, and the library had a 2 m gap between its top step and the doors | B760 |
