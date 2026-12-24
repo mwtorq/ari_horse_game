@@ -496,8 +496,13 @@ for k, y in enumerate((0.15, 0.85, 1.55)):
     solid.append(copy(drum, (IN_X1 - 0.34, y, LFL), k * 1.3))
 bpy.data.objects.remove(drum, do_unlink=True)
 bin_ = gltf("metal_trash_can", "br_can", 3000, height=0.72)
-for k, x in enumerate((DOORX + 0.95, DOORX + 1.6)):
-    solid.append(copy(bin_, (x, LPY + 0.38, LFL), k * 2.1))
+# The two cans stood just beside the doorway between the rooms, and people walking through ended up on top of one
+# ("climb up on the trashcan in the tack room, which obstructs going through door", user, Dec 24, 2026; B654). They
+# now stand in the far corner by the barn wall, clear of the doorway and of the water tank, and have no mesh collider:
+# the game gives each a tall unseen post at CAN_SPOTS instead (RanchSceneBuilder.BarnGear.cs keeps the same spots).
+CAN_SPOTS = ((IN_X0 + 0.32, LPY + 0.35), (IN_X0 + 0.92, LPY + 0.35))
+for k, (x, y) in enumerate(CAN_SPOTS):
+    detail.append(copy(bin_, (x, y, LFL), k * 2.1))
 bpy.data.objects.remove(bin_, do_unlink=True)
 # grain sacks on a pallet
 px, py = IN_X1 - 0.65, 2.7
