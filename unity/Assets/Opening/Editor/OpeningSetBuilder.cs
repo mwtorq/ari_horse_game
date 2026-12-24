@@ -94,8 +94,8 @@ namespace Opening.EditorTools
                 // The window glass keeps its sky reflection but not hard glints of the room's lamps, which read as
                 // bright dots floating over the city (B1150).
                 if (r.gameObject.name.StartsWith("Glass"))
-                    foreach (var m in r.sharedMaterials)
-                        if (m != null && m.HasProperty("_SpecularHighlights")) { m.SetFloat("_SpecularHighlights", 0f); m.EnableKeyword("_SPECULARHIGHLIGHTS_OFF"); }
+                    foreach (var gm in r.sharedMaterials)
+                        if (gm != null && gm.HasProperty("_SpecularHighlights")) { gm.SetFloat("_SpecularHighlights", 0f); gm.EnableKeyword("_SPECULARHIGHLIGHTS_OFF"); }
                 if (r.gameObject.name.StartsWith("Lamp")) r.shadowCastingMode = ShadowCastingMode.Off;
             }
             // The phone's parts move as one: put the case, screen and lens under one pivot at the case centre.
