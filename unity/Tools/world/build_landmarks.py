@@ -321,8 +321,18 @@ def stair(m, x, y, z0, z1, w=2.0, axis='y', sgn=1, mat="t_wood", rail="t_iron"):
 
 
 def plant(m, x, y, z, s=1.0):
-    m.cyl("g_clay", (x, y, z), 0.35 * s, 0.6 * s, sides=12, r1=0.28 * s)
-    bush(m, x, y, z + 0.9 * s, 0.6 * s)
+    """A potted palm: a clay pot with a rim and soil, and three tiers of long tapering leaves arching outward."""
+    m.cyl("g_clay", (x, y, z), 0.26 * s, 0.55 * s, sides=16, r1=0.34 * s)
+    m.cyl("g_clay", (x, y, z + 0.5 * s), 0.37 * s, 0.07 * s, sides=16)
+    m.cyl("g_soil", (x, y, z + 0.56 * s), 0.31 * s, 0.02 * s, sides=16)
+    m.cyl("t_wood_old", (x, y, z + 0.55 * s), 0.05 * s, 0.5 * s, sides=8, r1=0.035 * s)
+    k = 0
+    for n, tilt, ln, z0 in ((9, 68, 0.85, 0.85), (8, 44, 1.0, 0.95), (6, 20, 1.05, 1.0)):
+        for i in range(n):
+            yaw = 360.0 * i / n + 23.0 * k
+            rot = Matrix.Rotation(math.radians(yaw), 4, 'Z') @ Matrix.Rotation(math.radians(tilt), 4, 'Y')
+            m.cyl(("g_leaf", "t_green")[(i + k) % 2], (x, y, z + z0 * s), 0.075 * s, ln * s, sides=5, r1=0.008 * s, rot=rot)
+        k += 1
 
 
 def sofa(m, x, y, z, rot=0.0, w=2.0, mat="g_leather"):
