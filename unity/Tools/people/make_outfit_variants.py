@@ -6,7 +6,7 @@ colour, and each garment gets a plain, everyday colour from a muted palette (nav
 Denim stays denim with a lighter or darker wash. The shading and pattern of the original are kept.
 Writes RB_<body>_v1_col.jpg / _v2_col.jpg next to the originals and adds them as material variants v1, v2 in
 people_manifest.json and people_unity.json. CastPlacer gives repeated bodies different variants.
-Usage (from unity/): python3 -I Tools/people/make_outfit_variants.py [preview_dir]
+Usage (from unity/): python3 -I Tools/people/make_outfit_variants.py [preview_dir|-] [Body ...]
 """
 import sys, os, json
 import numpy as np
@@ -16,7 +16,9 @@ from scipy import ndimage as nd
 HERE = os.path.dirname(os.path.abspath(__file__))
 PEOPLE = os.path.join(HERE, '..', '..', 'Assets', 'People')
 TEX = os.path.join(PEOPLE, 'Art', 'Textures')
-PREVIEW = sys.argv[1] if len(sys.argv) > 1 else None
+PREVIEW = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] != '-' else None
+# Optional body names after the preview dir ('-' for none): only those get (new) variants; the rest stay as they are.
+ONLY = set(sys.argv[2:])
 
 # Everyday garment colours (hue deg, saturation cap, value scale): plain and muted, nothing loud (B308).
 PALETTE = [(218, 0.42, 0.80), (78, 0.38, 0.85), (352, 0.30, 0.72), (34, 0.38, 1.05), (0, 0.0, 0.70),
@@ -117,6 +119,7 @@ man_p = os.path.join(PEOPLE, 'Data', 'people_manifest.json'); uni_p = os.path.jo
 man = json.load(open(man_p)); uni = json.load(open(uni_p))
 previews = []
 for bi, (name, info) in enumerate(sorted(man['background'].items())):
+    if ONLY and name not in ONLY: continue
     model = info['model']
     specs = man['materials'].get(model, {})
     body = next((k for k in specs if k.endswith('_body')), None); head = next((k for k in specs if k.endswith('_head')), None)

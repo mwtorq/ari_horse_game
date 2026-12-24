@@ -1082,6 +1082,14 @@ def main():
             continue
         clear()
         m = Mesh(name)
+        _box = m.box
+        def box(mat, c, sz, rot=(0, 0, 0), _box=_box):
+            # Unity stills (run 51465766631): big panes of the plain dark t_glass read as flat black slabs, so any
+            # pane over 3 m uses the city's glass facade (sky reflections and mullions) instead
+            if mat == "t_glass" and max(sz) > 3.0:
+                mat = "c_fac_glass"
+            _box(mat, c, sz, rot)
+        m.box = box
         res = f(m)
         w, d, h = res[:3]
         ob = m.finish()

@@ -109,7 +109,7 @@ namespace Rider
             static readonly Dictionary<TerrainLayer, Texture2D> layers = new Dictionary<TerrainLayer, Texture2D>();
             /// <summary>Ground-cover heights as loaded (min and max per prototype), so winter can lower them.</summary>
             static readonly Dictionary<TerrainData, Vector2[]> heights = new Dictionary<TerrainData, Vector2[]>();
-            const float DriftHeight = 0.55f;
+            const float DriftHeight = 0.45f;
             static Texture autumnLeaves;
             /// <summary>The world's own autumn-leaf materials: in winter they take the snow-dusted winter leaves too.</summary>
             static readonly List<Material> autumn = new List<Material>();
@@ -224,7 +224,8 @@ namespace Rider
                     bool turned = (s == Season.Fall || s == Season.Winter) && autumnLeaves != null;
                     bool snowy = winterLeaves != null;
                     if (m.HasProperty(BaseMap)) m.SetTexture(BaseMap, snowy ? winterLeaves : turned ? autumnLeaves : k.map);
-                    Color c = s == Season.Summer ? new Color(0.96f, 0.98f, 0.86f) :
+                    Color c = s == Season.Spring ? new Color(1.03f, 1.09f, 0.88f) :     // fresh lime of new leaves
+                              s == Season.Summer ? new Color(0.94f, 0.96f, 0.82f) :
                               s == Season.Fall ? (turned ? Color.white : new Color(1.15f, 0.82f, 0.45f)) :
                               s == Season.Winter ? (snowy ? Color.white : turned ? new Color(0.62f, 0.5f, 0.42f) : new Color(0.7f, 0.58f, 0.42f)) :
                               Color.white;
@@ -243,9 +244,10 @@ namespace Rider
                 {
                     bool swap = tufts != null && m.name.ToLowerInvariant().Contains("tuft") && m.HasProperty(BaseMap);
                     if (m.name.ToLowerInvariant().Contains("tuft") && m.HasProperty(BaseMap)) m.SetTexture(BaseMap, swap ? tufts : mats[m].map);
-                    Color c = s == Season.Summer ? new Color(1.02f, 0.98f, 0.84f) :
+                    Color c = s == Season.Spring ? new Color(1.0f, 1.07f, 0.9f) :
+                              s == Season.Summer ? new Color(1.05f, 0.99f, 0.78f) :
                               s == Season.Fall ? (swap ? Color.white : new Color(1.08f, 0.9f, 0.66f)) :
-                              s == Season.Winter ? (swap ? new Color(0.96f, 0.94f, 0.9f) : new Color(0.9f, 0.74f, 0.54f)) : Color.white;
+                              s == Season.Winter ? (swap ? new Color(0.92f, 0.93f, 0.96f) : new Color(0.9f, 0.74f, 0.54f)) : Color.white;
                     if (m.HasProperty(BaseColor)) m.SetColor(BaseColor, mats[m].color * c);
                 }
                 foreach (var m in flowers)
@@ -261,7 +263,7 @@ namespace Rider
                 foreach (var l in ground)
                 {
                     Texture2D t = null;
-                    if (s == Season.Fall || s == Season.Winter)
+                    if (s != Season.Spring)              // summer: sun-dried copy; fall: tawny with fallen leaves
                         t = Resources.Load<Texture2D>("Seasons/" + GroundKey(l.name) + "_" + s.ToString().ToLowerInvariant());
                     l.diffuseTexture = t != null ? t : layers[l];
                 }

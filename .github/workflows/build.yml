@@ -56,6 +56,22 @@ env:
   BUILD_NAME: AHorseChapter
 
 jobs:
+  ui-style:
+    # Every button and every bit of text uses the shared look: Signika (GameFont) and leather buttons (GameSkin).
+    # Fails when game code draws a button, a style background or a font around them (B704). Seconds on Linux.
+    name: All buttons and text use the game font and button style
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            unity/Assets
+            unity/Tools
+          sparse-checkout-cone-mode: true
+      - name: Check buttons, styles and fonts
+        run: python3 -I unity/Tools/ci/ui_style_check.py .
+
   readme:
     name: Game changes come with a README change
     if: github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref_name == 'ongoing' || github.ref_name == 'main')) || (github.event_name == 'workflow_dispatch' && inputs.pr != '')

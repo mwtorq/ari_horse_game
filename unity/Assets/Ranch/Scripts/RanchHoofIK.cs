@@ -18,6 +18,10 @@ namespace Ranch
             public Transform upper, mid, hoof;
             public bool front;
             public float delta, lenA, lenB;
+            // Planting (B649): where the hoof came down, how firmly it is held there, the lowest it gets.
+            public Vector3 plantAt, slide, held;
+            public float plantW, floor;
+            public bool planted, seen;
         }
 
         RanchHorse horse;
@@ -95,7 +99,11 @@ namespace Ranch
             // Full at a stand and a walk, less at speed (the hooves are mostly in the air), none in a jump or swimming.
             float want = horse.Jumping || horse.Swimming || horse.UnderSea ? 0f : Mathf.Lerp(1f, 0.45f, Mathf.InverseLerp(2f, 9f, horse.Speed));
             weight = Mathf.MoveTowards(weight, want, dt * 3f);
-            if (weight < 0.01f) return;
+            if (weight < 0.01f)
+            {
+                foreach (var l in legs) { l.planted = false; l.plantW = 0f; }
+                return;
+            }
             Solve(weight, 1f - Mathf.Exp(-12f * dt), false);
         }
 
@@ -111,15 +119,50 @@ namespace Ranch
                 float d = 0f;
                 if (Ground(c, out float g)) d = Mathf.Clamp(g - planeY, -MaxDown, MaxUp);
                 l.delta = still ? d : Mathf.Lerp(l.delta, d, ease);
+                Plant(l, c, c.y - planeY, still);
             }
             foreach (var l in legs)
             {
                 float d = Mathf.Clamp(l.delta, -MaxDown, MaxUp) * w;
-                if (Mathf.Abs(d) < 0.004f) continue;
+                Vector3 slide = l.slide * w;
+                if (Mathf.Abs(d) < 0.004f && slide.sqrMagnitude < 0.004f * 0.004f) continue;
                 Quaternion keep = l.hoof.rotation;
-                Reach(l, l.hoof.position + Vector3.up * d);
+                Reach(l, l.hoof.position + Vector3.up * d + slide);
                 l.hoof.rotation = keep;
             }
+        }
+
+        // A hoof that bears weight stays where it came down. The gait clips are made on a treadmill: over a stance
+        // the hoof drifts up to 8 cm against the ground (the walk's planted hoof moves back at 0.6 to 2.1 m/s while
+        // the clip covers 1.5 m/s), which shows as the feet skating. While a hoof is at the bottom of its swing it
+        // is held where it landed and the leg bends to keep it there; it lets go as the hoof lifts.
+        const float PlantBand = 0.03f, PlantMax = 0.14f;
+
+        void Plant(Leg l, Vector3 c, float height, bool still)
+        {
+            l.slide = Vector3.zero;
+            if (still) return;
+            float dt = Time.deltaTime;
+            // The lowest the hoof gets (the rig's hoof bone sits a little above the sole), eased up slowly so it
+            // follows a change of gait or rig.
+            l.floor = l.seen ? Mathf.Min(l.floor + 0.04f * dt, height) : height;
+            l.seen = true;
+            bool down = height < l.floor + PlantBand && horse.Speed > 0.2f && !horse.Pivoting && !horse.Backing;
+            if (down && !l.planted) { l.planted = true; l.plantAt = c; }
+            else if (!down) l.planted = false;
+            l.plantW = Mathf.MoveTowards(l.plantW, l.planted ? 1f : 0f, dt * (l.planted ? 25f : 12f));
+            if (l.plantW <= 0f) return;
+            if (l.planted)
+            {
+                Vector3 off = l.plantAt - c;
+                off.y = 0f;
+                float m = off.magnitude;
+                if (m > PlantMax * 1.6f) { l.planted = false; l.plantW = 0f; l.held = Vector3.zero; return; }   // a jump, a teleport, a hard slide
+                if (m > PlantMax) off *= PlantMax / m;
+                l.held = off;
+            }
+            // Lifting, the hold eases off from where it last was, so the leg doesn't jerk back as the hoof leaves.
+            l.slide = l.held * l.plantW;
         }
 
         bool Ground(Vector3 at, out float y)
