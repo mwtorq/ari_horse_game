@@ -22,7 +22,7 @@ namespace Jobs
     /// stops done. One shift per game day. Pay rises 5% every 3 shifts worked at that job, up to 50%.
     /// Nothing starts that could not end by closing time and before midnight (RanchClock.OpenFor, B515).
     ///
-    /// Plain IMGUI laid out from Screen.width, Screen.height and Screen.safeArea, the same on iOS and Android.
+    /// Plain IMGUI laid out from GameScreen.width, GameScreen.height and GameScreen.safeArea, the same on iOS and Android.
     /// Adds itself to the player when the ranch scene loads; needs no scene-build step.
     /// </summary>
     public class CityJobs : MonoBehaviour
@@ -346,15 +346,15 @@ namespace Jobs
         {
             // Left edge, below the homestead and horse-market buttons (World.WorldInn, Market.MarketSpots).
             float h = Mathf.Max(44f, RanchHud.ButtonBase * 0.1f);
-            float w = Mathf.Min(h * 5.2f, Screen.width * 0.6f);
-            return new Rect(Screen.safeArea.x + h * 0.4f, Screen.height * 0.44f + h * 2.5f, w, h);
+            float w = Mathf.Min(h * 5.2f, GameScreen.width * 0.6f);
+            return new Rect(GameScreen.safeArea.x + h * 0.4f, GameScreen.height * 0.44f + h * 2.5f, w, h);
         }
 
         static Rect ShiftRect()
         {
             float u = Unit;
-            float w = Mathf.Min(RanchHud.PanelWidth(0.5f), Screen.safeArea.width - 8f);
-            return new Rect((Screen.width - w) / 2f, RanchHud.ClockRect.yMax + u * 0.3f, w, u * 2.2f);
+            float w = Mathf.Min(RanchHud.PanelWidth(0.5f), GameScreen.safeArea.width - 8f);
+            return new Rect((GameScreen.width - w) / 2f, RanchHud.ClockRect.yMax + u * 0.3f, w, u * 2.2f);
         }
 
         static Rect EndRect()
@@ -366,10 +366,10 @@ namespace Jobs
 
         static Rect PageRect()
         {
-            var safe = Screen.safeArea;
+            var safe = GameScreen.safeArea;
             float w = Mathf.Min(RanchHud.PanelWidth(0.8f), safe.width - 8f);
-            float hh = Mathf.Min(Screen.height * 0.86f, safe.height - 8f);
-            return new Rect(safe.x + (safe.width - w) / 2f, (Screen.height - hh) / 2f, w, hh);
+            float hh = Mathf.Min(GameScreen.height * 0.86f, safe.height - 8f);
+            return new Rect(safe.x + (safe.width - w) / 2f, (GameScreen.height - hh) / 2f, w, hh);
         }
 
         void Styles()
@@ -416,7 +416,7 @@ namespace Jobs
             GUI.depth = -40;
             if (Time.time < saidUntil && said.Length > 0 && !pageOpen)
             {
-                var r = new Rect(Screen.width * 0.12f, Screen.height * 0.26f, Screen.width * 0.76f, f * 3.2f);
+                var r = new Rect(GameScreen.width * 0.12f, GameScreen.height * 0.26f, GameScreen.width * 0.76f, f * 3.2f);
                 Box(r, new Color(0f, 0f, 0f, 0.6f));
                 RanchHud.Label(r, said, label);
             }
@@ -477,14 +477,14 @@ namespace Jobs
             Vector3 sp = cam.WorldToScreenPoint(s.pos + Vector3.up * 2.2f);
             float size = Mathf.Max(18f, Unit * 0.55f);
             bool behind = sp.z < 0f;
-            float x = sp.x, y = Screen.height - sp.y;
-            if (behind) { x = Screen.width - x; y = Screen.height - y; }
-            var safe = Screen.safeArea;
+            float x = sp.x, y = GameScreen.height - sp.y;
+            if (behind) { x = GameScreen.width - x; y = GameScreen.height - y; }
+            var safe = GameScreen.safeArea;
             float m = size;
-            bool edge = behind || x < safe.x + m || x > safe.xMax - m || y < m || y > Screen.height - m;
-            if (behind) y = Screen.height - m * 2f;
+            bool edge = behind || x < safe.x + m || x > safe.xMax - m || y < m || y > GameScreen.height - m;
+            if (behind) y = GameScreen.height - m * 2f;
             x = Mathf.Clamp(x, safe.x + m, safe.xMax - m);
-            y = Mathf.Clamp(y, m, Screen.height - m);
+            y = Mathf.Clamp(y, m, GameScreen.height - m);
             var c = edge ? new Color(0.96f, 0.78f, 0.25f, 0.7f) : new Color(0.96f, 0.78f, 0.25f, 0.95f);
             GUI.color = c;
             GUI.DrawTexture(new Rect(x - size / 2f, y - size / 2f, size, size), RanchHud.Coin);

@@ -8,6 +8,7 @@ SpeechBubble). This fails the build when game code goes around them:
   - a style given its own background texture, or an empty new GUIStyle() (copy GUI.skin.button / label, or use
     GUIStyle.none for a picture-only button),
   - a font other than GameFont (LegacyRuntime.ttf, an OS font, a Resources font, a .font = that isn't GameFont),
+  - Screen.width / height / safeArea / dpi read directly (use GameScreen, B706),
   - a texture baker in unity/Tools that letters with a system font instead of the repo's Signika.
 Usage: python3 -I ui_style_check.py <repo root>.  Exit 1 with ::error lines when something breaks the rule.
 """
@@ -25,6 +26,7 @@ RULES = [
     (re.compile(r"\.(normal|hover|active|focused|onNormal|onHover|onActive|onFocused)\.background\s*="), "gives a style its own background; buttons take the leather from GameSkin", ()),
     (re.compile(r"new\s+GUIStyle\s*(\(\s*\)|\{)"), "makes an empty GUIStyle; copy GUI.skin.button or GUI.skin.label (or use GUIStyle.none for a picture button)", ()),
     (re.compile(r"LegacyRuntime\.ttf|CreateDynamicFontFromOSFont|Resources\.Load<Font>|Font\.CreateDynamic"), "loads a font other than the game font; use HorseChapter.Fonts.GameFont.Regular", ()),
+    (re.compile(r"(?<![A-Za-z0-9_.])(UnityEngine\.)?Screen\.(width|height|safeArea|dpi)\b"), "reads Screen directly; use GameScreen.width / height / safeArea / dpi so the CI stills can lay out at device sizes", ("Assets/Device/GameScreen.cs",)),
     (re.compile(r"\.font\s*=\s*(?!\s*(HorseChapter\.Fonts\.)?GameFont\.Regular|\s*font\s*;|\s*null\s*;)"), "sets a font other than GameFont.Regular", ()),
 ]
 

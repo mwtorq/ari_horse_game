@@ -153,7 +153,7 @@ namespace Ranch
             FindNearHorse();
 
             // Look: finger travel in inches, a little faster for quick flicks, lightly smoothed.
-            float dpi = Screen.dpi > 1f ? Screen.dpi : 326f;
+            float dpi = GameScreen.dpi > 1f ? GameScreen.dpi : 326f;
             Vector2 inches = look / dpi;
             float flick = dt > 0f ? inches.magnitude / dt : 0f;            // inches per second
             inches *= Mathf.Lerp(1f, 1.6f, Mathf.InverseLerp(1.5f, 7f, flick));
@@ -163,7 +163,7 @@ namespace Ranch
                 // What is under the finger roughly stays under it, with a boost so a full turn takes two swipes.
                 Camera cam = view != null ? view.GetComponent<Camera>() : null;
                 float fov = cam != null ? cam.fieldOfView : 50f;
-                float perInch = fov / Mathf.Max(1f, Screen.height / dpi) * 2.2f;
+                float perInch = fov / Mathf.Max(1f, GameScreen.height / dpi) * 2.2f;
                 yaw -= lookSmoothed.x * perInch;
                 pitch = Mathf.Clamp(pitch + lookSmoothed.y * perInch * 0.8f, -65f, 70f);
             }
@@ -529,7 +529,7 @@ namespace Ranch
             if (mount.AtEdge && Time.time > noticeUntil) Say("This is the edge of the ranch for now. The wider world is being built.");
 
             // Camera rides behind and above; a drag swings it around the horse and it drifts back when moving.
-            float dpi = Screen.dpi > 1f ? Screen.dpi : 326f;
+            float dpi = GameScreen.dpi > 1f ? GameScreen.dpi : 326f;
             Vector2 inches = look / dpi;
             float sign = dragScene ? -1f : 1f;
             rideYaw += inches.x * 90f * sign;
@@ -777,8 +777,8 @@ namespace Ranch
             const float far = 9f, near = -2.4f;                             // meters from the ideal takeoff shown on the bar
             float off = mount.JumpAheadDistance - mount.JumpDistance;
             if (off > far) return;
-            float w = Screen.width * 0.42f, h = Mathf.Max(14f, Screen.height * 0.028f);
-            var bar = new Rect((Screen.width - w) * 0.5f, Screen.height * 0.16f, w, h);
+            float w = GameScreen.width * 0.42f, h = Mathf.Max(14f, GameScreen.height * 0.028f);
+            var bar = new Rect((GameScreen.width - w) * 0.5f, GameScreen.height * 0.16f, w, h);
             GUI.color = new Color(0f, 0f, 0f, 0.45f);
             GUI.DrawTexture(new Rect(bar.x - 3f, bar.y - 3f, bar.width + 6f, bar.height + 6f), white);
             GUI.color = new Color(1f, 1f, 1f, 0.3f);
@@ -917,7 +917,7 @@ namespace Ranch
             {
                 Touch t = Input.GetTouch(i);
                 bool ended = t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled;
-                if (t.phase == TouchPhase.Began && OverButton(new Vector2(t.position.x, Screen.height - t.position.y)))
+                if (t.phase == TouchPhase.Began && OverButton(new Vector2(t.position.x, GameScreen.height - t.position.y)))
                     buttonFingers.Add(t.fingerId);
                 if (buttonFingers.Contains(t.fingerId))
                 {
@@ -980,13 +980,13 @@ namespace Ranch
             }
         }
 
-        static float StickRadius() => Mathf.Max(40f, (Screen.dpi > 1f ? Screen.dpi : 326f) * 0.42f);
+        static float StickRadius() => Mathf.Max(40f, (GameScreen.dpi > 1f ? GameScreen.dpi : 326f) * 0.42f);
 
         static Rect LookButtonRect()
         {
             float h = Mathf.Max(30f, Ranch.RanchHud.ButtonBase * 0.075f);
             float w = h * 4.6f;
-            return new Rect(Screen.width - w - h * 0.9f, h * 0.5f, w, h);
+            return new Rect(GameScreen.width - w - h * 0.9f, h * 0.5f, w, h);
         }
 
         // "Exit water" (B236): shown while wading or swimming, on foot or riding; puts you on the nearest shore.
@@ -1003,7 +1003,7 @@ namespace Ranch
             Rect look = LookButtonRect();
             float w = look.height * 3.4f;
             // left of the three-dot list, so the two never cover each other
-            return new Rect(Screen.width - w - look.height * 4.5f, look.y + look.height * 1.35f, w, look.height);
+            return new Rect(GameScreen.width - w - look.height * 4.5f, look.y + look.height * 1.35f, w, look.height);
         }
 
         void ExitWater()
@@ -1126,7 +1126,7 @@ namespace Ranch
                 if (Ranch.RanchHud.Button(ActionRect(0), "Get off", buttonStyle)) { DismountHorse(); GUI.color = Color.white; return; }
                 if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
                 hintStyle.fontSize = Mathf.Max(16, Ranch.RanchHud.FontBase / 22);
-                var gr = new Rect(0f, Screen.height * 0.04f, Screen.width, Screen.height * 0.08f);
+                var gr = new Rect(0f, GameScreen.height * 0.04f, GameScreen.width, GameScreen.height * 0.08f);
                 string gait = mount.Backing ? "Back" : mount.Sprinting ? "Sprint" : !string.IsNullOrEmpty(mount.styleName) ? mount.styleName : Breeds.HorseBreed.GaitName(mount, mount.Gait, RanchHorse.GaitNames);   // "Rack" on a Saddlebred
                 GUI.color = new Color(0f, 0f, 0f, 0.55f);
                 Ranch.RanchHud.Label(new Rect(gr.x + 2f, gr.y + 2f, gr.width, gr.height), gait, hintStyle);
@@ -1270,7 +1270,7 @@ namespace Ranch
             {
                 if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
                 hintStyle.fontSize = Mathf.Max(14, Ranch.RanchHud.FontBase / 28);
-                var nr = new Rect(0f, Screen.height * 0.74f, Screen.width, Screen.height * 0.1f);
+                var nr = new Rect(0f, GameScreen.height * 0.74f, GameScreen.width, GameScreen.height * 0.1f);
                 GUI.color = new Color(0f, 0f, 0f, 0.6f);
                 Ranch.RanchHud.Label(new Rect(nr.x + 2f, nr.y + 2f, nr.width, nr.height), notice, hintStyle);
                 GUI.color = Color.white;
@@ -1284,7 +1284,7 @@ namespace Ranch
                     hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
                 }
                 hintStyle.fontSize = Mathf.Max(14, Ranch.RanchHud.FontBase / 26);
-                var rect = new Rect(0f, Screen.height * 0.86f, Screen.width, Screen.height * 0.1f);
+                var rect = new Rect(0f, GameScreen.height * 0.86f, GameScreen.width, GameScreen.height * 0.1f);
                 const string hint = "One finger: move and turn     Two fingers: look around";
                 GUI.color = new Color(0f, 0f, 0f, 0.55f * hintAlpha);
                 Ranch.RanchHud.Label(new Rect(rect.x + 2f, rect.y + 2f, rect.width, rect.height), hint, hintStyle);

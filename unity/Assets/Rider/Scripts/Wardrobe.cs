@@ -246,8 +246,8 @@ namespace Rider
 
         static Rect PanelRect()
         {
-            float w = Mathf.Min(Ranch.RanchHud.PanelWidth(0.78f), Screen.height * 1.4f), h = Screen.height * 0.8f;
-            return new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f, w, h);
+            float w = Mathf.Min(Ranch.RanchHud.PanelWidth(0.78f), GameScreen.height * 1.4f), h = GameScreen.height * 0.8f;
+            return new Rect((GameScreen.width - w) / 2f, (GameScreen.height - h) / 2f, w, h);
         }
 
         void OnGUI()

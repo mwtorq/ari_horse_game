@@ -20,8 +20,8 @@ namespace DeviceFit
             get
             {
                 if (SystemInfo.deviceModel != null && SystemInfo.deviceModel.StartsWith("iPad")) return true;
-                if (Application.platform != RuntimePlatform.Android || Screen.dpi < 50f) return false;
-                float w = Screen.width / Screen.dpi, h = Screen.height / Screen.dpi;
+                if (Application.platform != RuntimePlatform.Android || GameScreen.dpi < 50f) return false;
+                float w = GameScreen.width / GameScreen.dpi, h = GameScreen.height / GameScreen.dpi;
                 return Mathf.Sqrt(w * w + h * h) >= 7f;
             }
         }
@@ -31,14 +31,14 @@ namespace DeviceFit
         {
             var urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
             if (urp == null || Application.isEditor) return;
-            float px = (float)Screen.width * Screen.height;
+            float px = (float)GameScreen.width * GameScreen.height;
             bool ipad = IsTablet;
             bool small = SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize <= 3200;
             if (px > PixelBudget) urp.renderScale = Mathf.Clamp(Mathf.Sqrt(PixelBudget / px), 0.6f, 1f);
             if (small) urp.renderScale = Mathf.Min(urp.renderScale, 0.8f);
             if (small) urp.msaaSampleCount = 1;
             else if (ipad || px > PixelBudget) urp.msaaSampleCount = Mathf.Min(urp.msaaSampleCount, 2);
-            Debug.Log("[Device] " + SystemInfo.deviceModel + " " + Screen.width + "x" + Screen.height + ", " +
+            Debug.Log("[Device] " + SystemInfo.deviceModel + " " + GameScreen.width + "x" + GameScreen.height + ", " +
                       SystemInfo.systemMemorySize + " MB: render scale " + urp.renderScale.ToString("0.00") + ", MSAA " + urp.msaaSampleCount);
         }
     }

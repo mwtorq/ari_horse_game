@@ -63,7 +63,7 @@ namespace Ranch
         static Rect ButtonRect(int row)
         {
             float h = Mathf.Max(44f, RanchHud.ButtonBase * 0.12f);
-            return new Rect(h * 0.5f, Screen.height * 0.42f + row * h * 1.15f, h * 3.6f, h);
+            return new Rect(h * 0.5f, GameScreen.height * 0.42f + row * h * 1.15f, h * 3.6f, h);
         }
 
         bool Over(Vector2 gui) => near && (ButtonRect(0).Contains(gui) || ButtonRect(1).Contains(gui));
@@ -101,7 +101,7 @@ namespace Ranch
             }
             GUI.color = Color.white;
             if (Time.time < noteUntil)
-                RanchHud.Label(new Rect(Screen.width * 0.2f, Screen.height * 0.27f, Screen.width * 0.6f, u * 4f), note, label);
+                RanchHud.Label(new Rect(GameScreen.width * 0.2f, GameScreen.height * 0.27f, GameScreen.width * 0.6f, u * 4f), note, label);
         }
 
         void Say(string text) { note = text; noteUntil = Time.time + 4f; }

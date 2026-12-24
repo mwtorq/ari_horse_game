@@ -131,7 +131,7 @@ namespace Economy
         static float H => Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
 
         // Left column, top slot (the town Shop button's place; there are no shops out where things grow).
-        static Rect ButtonRect() => new Rect(H * 0.5f, Screen.height * 0.42f, H * 3.0f, H);
+        static Rect ButtonRect() => new Rect(H * 0.5f, GameScreen.height * 0.42f, H * 3.0f, H);
 
         bool Over(Vector2 gui) => near != null && ButtonRect().Contains(gui);
 
@@ -174,7 +174,7 @@ namespace Economy
                 float fade = Mathf.Clamp01((GlintRange - dist) / 6f);
                 GUI.color = new Color(1f, 1f, 1f, fade * (0.35f + 0.5f * pulse));
                 float sz = size * (0.85f + 0.15f * pulse);
-                GUI.DrawTexture(new Rect(sp.x - sz / 2f, Screen.height - sp.y - sz / 2f, sz, sz), Glint);
+                GUI.DrawTexture(new Rect(sp.x - sz / 2f, GameScreen.height - sp.y - sz / 2f, sz, sz), Glint);
             }
             GUI.color = Color.white;
         }
@@ -199,7 +199,7 @@ namespace Economy
             }
             if (Time.time < saidUntil)
             {
-                var r = new Rect(0, Screen.height * 0.3f, Screen.width, u * 2f);
+                var r = new Rect(0, GameScreen.height * 0.3f, GameScreen.width, u * 2f);
                 GUI.color = new Color(0f, 0f, 0f, 0.6f);
                 Ranch.RanchHud.Label(new Rect(r.x + 2, r.y + 2, r.width, r.height), said, note);
                 GUI.color = Color.white;
