@@ -1083,23 +1083,23 @@ namespace Ranch
             {
                 // In the barn the Jump button becomes the stall button: the horse walks itself in (B411).
                 var stallHere = mount.Stabling ? null : StallFor(mount, true);
-                if (mount.Stabling) { if (Ranch.RanchHud.Button(ActionRect(3), "Stop", buttonStyle)) mount.CancelStall(); }
+                if (mount.Stabling) { if (Ranch.RanchHud.Button(RanchHud.JumpSlot, "Stop", buttonStyle)) mount.CancelStall(); }
                 else if (mount.InStall)
                 {
                     // In a stall the same button walks the horse out onto the aisle (B454).
-                    if (Ranch.RanchHud.Button(ActionRect(3), "Leave stall", buttonStyle) && mount.LeaveStall())
+                    if (Ranch.RanchHud.Button(RanchHud.JumpSlot, "Leave stall", buttonStyle) && mount.LeaveStall())
                         Say((mount.Needs != null ? mount.Needs.displayName : "The horse") + " walks out of the stall. Steer to take over.");
                 }
                 else if (stallHere != null)
                 {
-                    if (Ranch.RanchHud.Button(ActionRect(3), "Stall " + stallHere.number, buttonStyle) && mount.GoToStall(stallHere))
+                    if (Ranch.RanchHud.Button(RanchHud.JumpSlot, "Stall " + stallHere.number, buttonStyle) && mount.GoToStall(stallHere))
                         Say((mount.Needs != null ? mount.Needs.displayName : "The horse") + " walks into stall " + stallHere.number + ". Steer to take over.");
                 }
                 else
                 {
                     // Jump on the touch itself, not on lifting the finger (a plain button fires on release, which
                     // read as a delay; B621).
-                    bool held = Ranch.RanchHud.RepeatButton(ActionRect(3), "Jump", buttonStyle);
+                    bool held = Ranch.RanchHud.RepeatButton(RanchHud.JumpSlot, "Jump", buttonStyle);
                     if (held && !jumpHeld)
                     {
                         jumpHeld = true;
@@ -1108,10 +1108,10 @@ namespace Ranch
                     else if (!held && Event.current.type == EventType.Repaint) jumpHeld = false;
                 }
                 // Faster and slower. Sprint has no button of its own: it is the step above the gallop (B459).
-                if (Ranch.RanchHud.Button(ActionRect(2), RanchHud.ArrowUp, buttonStyle) || StepKey(1)) GaitStep(1);
-                if (Ranch.RanchHud.Button(ActionRect(1), RanchHud.ArrowDown, buttonStyle) || StepKey(-1)) GaitStep(-1);
+                if (Ranch.RanchHud.Button(RanchHud.GaitArrow(true), RanchHud.ArrowUp, buttonStyle) || StepKey(1)) GaitStep(1);
+                if (Ranch.RanchHud.Button(RanchHud.GaitArrow(false), RanchHud.ArrowDown, buttonStyle) || StepKey(-1)) GaitStep(-1);
                 // The sprint energy shows under the faster arrow while it is being used or is coming back.
-                Rect sr = ActionRect(2);
+                Rect sr = RanchHud.GaitArrow(true);
                 if (white != null && (mount.Sprinting || mount.Stamina < 0.995f))
                 {
                     var eb = new Rect(sr.x, sr.yMax + 1f, sr.width, Mathf.Max(4f, sr.height * 0.08f));

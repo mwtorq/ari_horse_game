@@ -237,11 +237,11 @@ namespace Theater.EditorTools
             var edge = Find(inst.transform, "PT_Edge");
             if (edge != null)
             {
-                var wall = new GameObject("Stage Edge");
-                wall.transform.SetParent(root.transform, false);
-                wall.transform.position = edge.position + Vector3.up * 2f;
-                wall.transform.rotation = Quaternion.LookRotation(toHouse.normalized, Vector3.up);
-                var box = wall.AddComponent<BoxCollider>();
+                var stageEdge = new GameObject("Stage Edge");
+                stageEdge.transform.SetParent(root.transform, false);
+                stageEdge.transform.position = edge.position + Vector3.up * 2f;
+                stageEdge.transform.rotation = Quaternion.LookRotation(toHouse.normalized, Vector3.up);
+                var box = stageEdge.AddComponent<BoxCollider>();
                 box.size = new Vector3(36f, 4f, 0.4f);
             }
 
@@ -308,8 +308,19 @@ namespace Theater.EditorTools
             stage.street = outside;
             stage.streetYaw = 0f;
             float arriveYaw = Quaternion.LookRotation(toHouse.normalized).eulerAngles.y;
-            Portal(root.transform, "Theater Doors", new Vector3(TheaterAt.x, street + 1.5f, doorZ + 0.7f), new Vector3(20f, 3f, 1.4f),
-                stage.arrive.position + Vector3.up * 0.1f, arriveYaw);
+            // With the landmarks thread's walk-in foyer (B760), the way in is its "To the house" doors on the
+            // foyer's back wall; without it, the glass front doors. A ray through the middle front door finds which.
+            Vector3 inAt = new Vector3(TheaterAt.x, street + 1.5f, doorZ + 0.7f);
+            Vector3 inSize = new Vector3(20f, 3f, 1.4f);
+            Physics.SyncTransforms();
+            if (Physics.Raycast(new Vector3(TheaterAt.x, street + 1.5f, doorZ + 3f), Vector3.back, out RaycastHit wall, 25f)
+                && wall.point.z < doorZ - 6f)
+            {
+                inAt = new Vector3(TheaterAt.x, street + 1.5f, wall.point.z + 1f);
+                inSize = new Vector3(4.4f, 3f, 3f);
+                Debug.Log("[Theater] foyer found, house doors at z " + wall.point.z.ToString("0.00"));
+            }
+            Portal(root.transform, "Theater Doors", inAt, inSize, stage.arrive.position + Vector3.up * 0.1f, arriveYaw);
             Portal(root.transform, "Stage Door", stage.exit.position + Vector3.up * 1.5f, new Vector3(3f, 3f, 1.2f), outside, 0f);
 
             // The hall's box, for "inside", and its renderers for switching it off from afar.

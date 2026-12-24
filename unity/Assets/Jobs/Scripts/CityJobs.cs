@@ -20,7 +20,9 @@ namespace Jobs
     /// stop shows on screen with its distance and direction. Finish them before the shift's game hours run out
     /// for full pay; ending early, running out of time or riding away pays for the stops done. One shift per game
     /// day in total, across all your jobs (user: "1 shift total per day"). Pay rises 5% every 3 shifts worked at
-    /// a job, up to 50%. Pony rides pay more when you own a pony, and more again when you bring it.
+    /// a job, up to 50%. Pony rides pay more when you own a pony, and more again when you bring it. Each stop
+    /// says something of its own (a tour fact, Vera's lesson, a customer's thanks). Coworkers and job kit stand at
+    /// the workplaces (Jobs.EditorTools.JobsBuild).
     /// Nothing starts that could not end by closing time and before midnight (RanchClock.OpenFor, B515).
     ///
     /// Plain IMGUI laid out from GameScreen width, height and safe area, the same on iOS and Android.
@@ -153,6 +155,31 @@ namespace Jobs
                     new Step("Patrol past the Courthouse", Courthouse), new Step("Patrol past the Grand Theater", Theater), new Step("Patrol past the City Bank", Bank),
                     new Step("Report back at the station", Police) } },
         };
+
+        // What is said as each stop is done, for jobs whose steps have no line of their own: every job sounds like itself.
+        static readonly Dictionary<string, string[]> DoneLines = new Dictionary<string, string[]>
+        {
+            { "stablehand", new[] { "Hannah: \"Fresh bedding, nice and deep. Good work.\"", "The horses tuck into the hay.", "Hannah: \"Grain's in. Watch the gray, she bolts it.\"",
+                "Every bucket full to the brim.", "The lesson horses shine.", "Hannah: \"He's loose and ready. Thanks!\"" } },
+            { "ponyrides", new[] { "\"Again! Again!\"  +1 ride", "A grandma takes a photo.  +1 ride", "A little boy pats the neck and beams.  +1 ride",
+                "A tip in the bucket.  +1 ride", "\"Best part of my day!\"  +1 ride", "The last rider waves goodbye.  +1 ride" } },
+            { "delivery", new[] { "Signed for. Five stars.", "Order dropped off. \"Just in time!\"", "Lunches packed in the saddlebags.",
+                "\"Still hot! Thank you.\"  Five stars.", "Delivered. A tip for the horse: a carrot.", "Delivered. \"Fastest delivery in the city!\"" } },
+            { "steward", new[] { "Shutters up. Fans are already queuing.", "Sold: home team jersey.", "Shelves full again.",
+                "Sold: a ball signed by the whole team.", "Till balanced to the coin." } },
+            { "ranger", new[] { "All quiet by the pond.", "\"Mommy!\"  Reunited.", "The cyclist slows down and waves.",
+                "Picnickers wave you past. All safe.", "Bridle path clear.", "Dale: \"Quiet day. Just how we like it.\"" } },
+            { "instructor", new[] { "The beginners follow in a neat line.", "\"Oh, I get it now!\"", "A clean halt. The rider grins.",
+                "Over the poles, every one.", "\"Can I try that next week?\"" } },
+            { "police", new[] { "A tourist asks for a photo with your horse.", "Traffic flows again at the bridge.", "Lantern Street is calm.",
+                "A lost wallet handed in.", "All clear by the theater.", "Bank doors checked. All secure.", "Rivera: \"Good patrol, officer.\"" } },
+        };
+
+        static string DoneLine(Job j, int i)
+        {
+            if (j == null || !DoneLines.TryGetValue(j.id, out var lines) || lines.Length == 0) return null;
+            return lines[Mathf.Clamp(i, 0, lines.Length - 1)];
+        }
 
         public static Job Find(string id) { foreach (var j in All) if (j.id == id) return j; return null; }
 
@@ -405,8 +432,9 @@ namespace Jobs
                         else
                         {
                             next++;
-                            if (next >= stops.Count) { EndShift("Shift done, well worked!"); return; }
-                            if (!string.IsNullOrEmpty(s.tip)) Say(s.tip + "\nNext: " + stops[next].what + ".", 6f);
+                            if (next >= stops.Count) { string last = !string.IsNullOrEmpty(s.tip) ? s.tip : DoneLine(shift, next - 1); EndShift((last != null ? last + "\n" : "") + "Shift done, well worked!"); return; }
+                            string line = !string.IsNullOrEmpty(s.tip) ? s.tip : DoneLine(shift, next - 1);
+                            if (!string.IsNullOrEmpty(line)) Say(line + "\nNext: " + stops[next].what + ".", string.IsNullOrEmpty(s.tip) ? 4f : 6f);
                             else Say("Done: " + s.what + ".  Next: " + stops[next].what + ".", 3f);
                         }
                     }
@@ -510,7 +538,8 @@ namespace Jobs
             GUI.depth = -40;
             if (Time.time < saidUntil && said.Length > 0 && !pageOpen)
             {
-                var r = new Rect(GameScreen.width * 0.12f, GameScreen.height * 0.26f, GameScreen.width * 0.76f, f * 3.2f);
+                float sy = shift != null ? EndRect().yMax + Unit * 0.3f : GameScreen.height * 0.26f;      // under the shift box and its End shift button
+                var r = new Rect(GameScreen.width * 0.12f, sy, GameScreen.width * 0.76f, f * 3.2f);
                 Box(r, new Color(0f, 0f, 0f, 0.6f));
                 RanchHud.Label(r, said, label);
             }
