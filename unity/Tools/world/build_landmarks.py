@@ -305,6 +305,9 @@ def wall_y(m, mat, x, ya, yb, z0, z1, t=0.25, gaps=()):
         m.box(mat, (x, (low + yb) / 2, (z0 + z1) / 2), (t, yb - low, z1 - z0))
 
 
+SHADOW_HALLS = {"LM_Bank", "LM_DeptStore", "LmStation", "LmMall", "LM_CityHall"}   # one shadowed lamp each (B1038)
+
+
 def lamp_power(lamps):
     """Intensity and range for a hall's lamps. Unity lights a landmark mesh with only its two strongest lamps, so the
     lamps of a big hall must reach across it: the range grows with the spread and height of the lamps."""
@@ -1316,6 +1319,12 @@ def bank(m):
             for dy in (-1.3, 1.3):
                 m.box("t_trim", (sx * (iw / 2 - 0.05), y + dy, F + 6.75), (0.05, 0.06, 1.56))
     clock(m, "LM_Bank", (0, id_ / 2 - 0.06, F + 6.4), '-y', 0.9)
+    for sx in (-1, 1):                                                    # B1038: glowing brass sconces on the pilasters
+        for y in (-10.0, -5.0, 0.0, 5.0, 10.0):
+            px = sx * (iw / 2 - 0.17)
+            m.box("g_gold", (px, y, F + 3.6), (0.05, 0.2, 0.36))
+            m.beam("g_gold", (px, y, F + 3.55), (px - sx * 0.3, y, F + 3.75), 0.03)
+            m.cyl("lamp_glass", (px - sx * 0.3, y, F + 3.75), 0.13, 0.26, sides=10, r1=0.09)
     m.box("t_wood_old", (0, cy - 0.5, F + 1.3), (2.0, 0.06, 0.24))
     text(m, "TELLERS", 0, cy - 0.54, F + 1.3, 0.16, "g_gold", depth=0.01)
     for sx in (-1, 1):
@@ -3572,6 +3581,12 @@ def lm_station_in(m):
     m.box("t_wood", (19.5, 6.2, 0.55), (2.6, 1.0, 1.1))
     for x in (-11, 0, 11):
         pendant(m, x, 0 if x else -4.0, 11.5, drop=2.6, shade="g_gold")
+    for x in (-16.0, -5.5, 5.5, 16.0):                                    # B1038: big glowing globe lamps over the benches
+        for y in (-4.0, 3.0):
+            m.beam("t_iron", (x, y, 11.3), (x, y, 7.4), 0.03)
+            m.cyl("t_iron", (x, y, 7.25), 0.18, 0.16, sides=10, r1=0.1)
+            m.cyl("lamp_glass", (x, y, 6.55), 0.32, 0.36, sides=14, r1=0.44)
+            m.cyl("lamp_glass", (x, y, 6.91), 0.44, 0.32, sides=14, r1=0.2)
     # warm up the tall plain walls (Unity stills, run 51504107870): a stone dado, pilasters, tall arched windows
     # glowing with daylight high on the side walls, and ceiling beams
     for sx in (-1, 1):
@@ -6450,6 +6465,8 @@ def main():
             out[name].pop("lamps", None)
             power, reach = lamp_power(LAMPS[name])
             out[name]["lampsFlat"] = [v for x, y, z in LAMPS[name] for v in (round(-x, 2), round(fl + z, 2), round(-y, 2), power, reach)]
+            if name in SHADOW_HALLS:                      # B1038: the first lamp casts soft shadows (4 GB+ devices)
+                out[name]["shadowLamp"] = True
         print("LANDMARK", name, title, "footprint", round(w, 1), "x", round(d, 1), "height", round(h, 1))
     json.dump({"note": "City landmarks from Tools/world/build_landmarks.py. Unity local: x, z footprint w x d centred on the"
                        " origin at the paving top; door at +z (front); blocks 4 = a 2 x 2 group (126 m).",
