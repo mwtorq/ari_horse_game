@@ -165,6 +165,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23 (B525):** distances in **miles**, not km.
 - **Dec 23 (B674):** the city is about six times bigger and fills the north-east corner ("city should be 6x bigger than it is, taking up NE corner"). Its landmarks are labeled on the World map page, and in the game they appear only once found.
 - **Dec 23 (B674):** the city needs "substantially more landmarks" ("it is a CITY"): at least 25 distinct landmark buildings, each with its own look. The City Horse Market sits on the city's southwest edge, by the road in.
+- **Dec 24 (B760):** every city landmark can be entered and explored to some extent ("all landmarks in the city can be entered and explored to some extent"): all 54 on the World map page, with working doorways and at least a few rooms or areas each. Open-air landmarks get parts to go into, and the districts (Central Park, Downtown, Old Town) get an enterable building each.
 - **Dec 23 (B685):** the World map page shows the world's size in square miles, in miles only, with no km anywhere.
 - **Dec 23 (B677-B682):** the empty south and east get a river valley, rolling hill country, canyon and mesa land, a pine forest with a logging camp, more homesteads with two small towns, and event grounds (user picked ideas 1, 3, 4, 5, 7 and 8).
 - **Dec 23 (B683, B684):** the north and northwest, away from the city, get a lighthouse headland, a fishing village, castle ruins and a marsh, with the sea a bit smaller; the mountain pass goes near the tundra.
@@ -225,7 +226,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - ~~**Nov 29:** the Sleipner horse.~~ **Dec 18:** "move on from Sleipner" (B123); use free horses that may be in a public repo.
 - **Dec 18, 9:04 PM:** picked the free rigged paint horse ("Horse" by henry_7, CC BY) and, as a second horse, the Akhal-Teke stallion (Animal Animator, CC BY) (B131, B132).
 - **Dec 19, 9:25 AM:** new games start with **one starter horse**, designed in the character creator; the opening calls it Nana's horse.
-- **Nov 11:** the starter breed is a **Morgan**; all colors (tan, black, brown, white, bay and similar) unlocked from the start.
+- ~~**Nov 11:** the starter breed is a **Morgan**; all colors (tan, black, brown, white, bay and similar) unlocked from the start.~~ Colors replaced by the Dec 23 nine-coat line below; the Morgan stays.
 - **Dec 19 (B226):** "Add American Saddlebreds," then "Add varied breeds in fact." The Saddlebred has its rack gait.
 - **Dec 19 (B207):** wild horse colors random but realistic, not all the same as the first two horses.
 - **Dec 19 (B208):** every horse can be named, including the first ones.
@@ -235,6 +236,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23 (B493):** a breed chart from the user as "possible horse breeds" (not to copy exactly, and never committed): 16 more breeds, 33 in all. "The halflinger is too small." Feathering must not "mess up their legs"; stills were "too dark"; the mer-horse must be fixed.
 - **Dec 23 (B627, B473, B625):** heads must never twist or sit crooked, standing, ridden, or in wild herds, near or far; apply to all horses.
 - **Dec 23 (B626):** the rider's feet sit in the stirrups.
+- **Dec 23, 8:26 PM (B770):** coat color ideas from the user (a picture, "do not copy design", never committed): chestnut, bay, gray, black, dun, buckskin, palomino, appaloosa (leopard spots) and pinto. Every coat is a realistic photo texture; each breed offers the ones its real breed comes in, at the sellers too; the starter horse in the creator can be any of the nine (plus dark brown and white).
 - **Design point 8 (B79, B260):** every horse is a mare, stallion or gelding.
 - **Dec 23, 8:26 PM (B770):** horse coats include chestnut, bay, dapple gray, black, dun, buckskin, palomino, appaloosa and pinto (colors only; no copied art).
 
@@ -406,6 +408,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 20 (B300-B304):** feet on the ground, no strange hand motions or bad faces; gestures "completely realistic for how normal people act." **Dec 23 (B307):** tone hand gestures down "a lot."
 - **Dec 23 (B308):** townsfolk faces, hair and outfits plain, "befitting a ranch town... basically unnoticed and not memorable."
 - **Dec 23 (B579):** town streets have people walking on them.
+- **Dec 23, 8:37 PM (B790):** travelers on horseback ride around the countryside in random, limited numbers; you can talk to them, get tasks from them and buy from them.
 
 ## 15. Opening story
 
@@ -419,9 +422,12 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 20 (B333):** the rider's face shows emotion during the call with Mom.
 - **Dec 23 (B582):** opening background sounds normal and simple, fit for New York City.
 - **Dec 23 (B586):** the opening can't be skipped the first time on a device or for the first profile; after that it always can.
-- **Dec 24 (B691):** nothing from the game's own screen shows during the opening (no coin or gem icons, no empty boxes); what people say comes in the speech bubble, two lines at a time.
-- **Dec 24 (B692):** no spooky sound when the mystery of the ranch land is mentioned ("not helpful"). The far-off siren is gone; the scene keeps only its plain, quiet city sounds.
+- **Dec 24 (B691):** nothing from the game's own screen shows during the opening (no coin or gem icons, no empty boxes); what people say comes in the speech bubble (sized to each statement since B694, below), ~~two lines at a time~~.
+- **Dec 24 (B692):** no spooky sound when the mystery of the ranch land is mentioned ("not helpful"). The far-off siren is gone; the scene keeps only its plain, quiet city sounds. The long ringing chime on the drive in is gone too; only a short, soft, bright chime marks "like another world".
 - **Dec 24 (B693):** crying in the opening shows real tears: brows pinched up, lowered lids, trembling mouth, wet eyes and tears down the cheeks; moods blend smoothly, never snap.
+- **Dec 24 (B694):** in the opening, the speech bubble sizes itself to each statement ("It should adjust size based on the statement"; whole statement at once, also when it runs 3 or more lines) and never sits over the phone or other key imagery.
+- **Dec 24 (B695, B697):** the opening always ends by handing over to the game, and has a Skip button on every viewing after the first (see B586).
+- **Dec 24 (B696):** the car rolls smoothly to a stop when it parks; no twitch.
 
 ## 16. Time, seasons, sleep and staying out
 
