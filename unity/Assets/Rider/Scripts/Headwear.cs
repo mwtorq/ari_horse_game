@@ -387,14 +387,7 @@ namespace Rider
                 // it is under the hat (dark shards in the stills): leave it out, as hair pulled back under a hat.
                 // The back, where the ponytail hangs, keeps its hair; the boy's short hair keeps its sideburns.
                 float rimz = shape.hug.RimAt(f.x, f.y);
-                // Only over the forehead (within about 40 degrees of straight ahead): at the temples and over the
-                // ears the hair stays, or the scalp shows bare between the brim and the ear (travelers' stills, B790).
-                float fx = f.x / shape.hug.rx0, fy = (f.y - shape.hug.cy) / shape.hug.ry0;
-                bool forehead = fy < -0.05f && Mathf.Abs(fx) < 0.84f * -fy;
-                drop[i] = tag == "F" && forehead && f.z < rimz && f.z > rimz - 0.045f;
-                // Below the rim at the temples and over the ears the hair stays where it is: pressed in there it sank
-                // under the scalp and left it bare (the brim covers the step at the rim).
-                if (!forehead && f.z < rimz) continue;
+                drop[i] = tag == "F" && f.z < rimz && f.z > rimz - 0.045f && f.y < shape.hug.cy + 0.02f;
                 Vector3 q = shape.hug.Squash(f);
                 if ((q - f).sqrMagnitude < 1e-10f) continue;
                 v[i] = bodyToHair.MultiplyPoint3x4(fit.ToGame(q));
