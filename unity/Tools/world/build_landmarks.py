@@ -2341,6 +2341,32 @@ def lm_station_in(m):
     m.box("t_wood", (19.5, 6.2, 0.55), (2.6, 1.0, 1.1))
     for x in (-11, 0, 11):
         pendant(m, x, 0 if x else -4.0, 11.5, drop=2.6, shade="g_gold")
+    # realism pass: luggage trolleys, a flower stall, an information kiosk, platform signs, plants and posters
+    for k in range(3):
+        tx = -18.0 + k * 1.2
+        m.box("t_iron", (tx, -6.5, 0.25), (0.7, 1.1, 0.04))
+        m.beam("t_iron", (tx, -7.05, 0.25), (tx, -7.15, 1.1), 0.03)
+        for s in (-1, 1):
+            m.cyl("g_black", (tx + s * 0.32, -6.2, 0.1), 0.1, 0.05, sides=8, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+        if k == 1:
+            m.box("g_leather", (tx, -6.5, 0.52), (0.6, 0.8, 0.5))
+            m.box("t_red", (tx, -6.4, 0.95), (0.45, 0.5, 0.36))
+    m.box("t_wood", (-19.0, 2.0, 0.45), (1.6, 2.6, 0.9))                     # flower stall
+    for q in range(10):
+        m.cyl(("t_red", "g_gold", "t_plaster_rose", "t_white", "g_orange")[q % 5], (-19.3 + (q % 2) * 0.6, 1.0 + (q // 2) * 0.5, 0.9), 0.18, 0.35, sides=8, r1=0.22)
+    m.box("t_green", (-19.0, 2.0, 2.4), (2.0, 3.0, 0.1))
+    m.cyl("t_wood", (-4.5, 3.5, 0.0), 0.9, 1.1, sides=12)                     # information kiosk
+    m.cyl("t_stone", (-4.5, 3.5, 1.1), 1.0, 0.06, sides=12)
+    m.cyl("t_iron", (-4.5, 3.5, 1.16), 0.05, 1.4, sides=6)
+    m.box("t_blue", (-4.5, 3.5, 2.75), (1.2, 1.2, 0.5))
+    text(m, "INFO", -4.5, 2.88, 2.75, 0.3, "t_white", depth=0.01)
+    for x, word in ((-10.0, "PLATFORM 1"), (10.0, "PLATFORM 2")):              # signs over the back doors
+        m.box("t_blue", (x, y1 - 0.07, 4.2), (3.0, 0.05, 0.5))
+        text(m, word, x, y1 - 0.11, 4.2, 0.24, "t_white", depth=0.01)
+    for x in (-21.0, 21.0):
+        plant(m, x * 0.97, y1 - 1.0, 0.0, 1.3)
+    for k in range(3):
+        picture(m, x0, -5.0 + k * 3.0, 2.4, 1.2, 1.7, axis='y', mat="t_sign", sgn=1)
     return 44, 34, 21.2
 
 
