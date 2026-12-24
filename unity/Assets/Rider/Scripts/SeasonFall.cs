@@ -8,14 +8,14 @@ namespace Rider
     /// drifting down in fall, and rain showers on some spring days (B439), so the season reads from the normal
     /// camera even where the ground is out of view. Rain uses the snowflake slots, drawn as thin streaks.
     /// One small mesh of camera-facing quads that wraps around the camera (no particle system, no per-flake
-    /// objects): 600 flakes and 60 leaves at most, cheap on the 3 GB iPad. Nothing falls while the camera is under
+    /// objects): 600 flakes, 900 raindrops or 60 leaves at most, cheap on the 3 GB iPad. Nothing falls while the camera is under
     /// a roof or below the sea surface. Drawn with the Style thread's soft-spot shader (Resources/Style/SnowPrint).
     /// Puts itself on the player beside Seasons.
     /// </summary>
     [DefaultExecutionOrder(100)]   // after Seasons has tinted the fog, so a shower can dim it a little
     public class SeasonFall : MonoBehaviour
     {
-        const int Flakes = 600, Leaves = 60, Count = Flakes + Leaves;
+        const int Flakes = 900, SnowFlakes = 600, Leaves = 60, Count = Flakes + Leaves;   // rain uses all 900 slots, snow 600
         static readonly Vector3 Box = new Vector3(16f, 10f, 16f);     // the volume around the camera that things fall in
 
         Mesh mesh;
@@ -132,8 +132,8 @@ namespace Rider
             Vector3 center = eye.position + fwd;
             Vector3 origin = center - Box * 0.5f;
             Vector3 right = eye.right, up = eye.up;
-            int flakesOn = Mathf.RoundToInt(Flakes * Mathf.Max(snow, rain));
             bool wet = rain > snow;   // the flake slots fall as rain streaks
+            int flakesOn = wet ? Mathf.RoundToInt(Flakes * rain) : Mathf.RoundToInt(SnowFlakes * snow);
             int leavesOn = Mathf.RoundToInt(Leaves * leaves);
             for (int i = 0; i < Count; i++)
             {
@@ -155,7 +155,7 @@ namespace Rider
                     // a raindrop falls fast and a little slanted by the wind
                     p += new Vector3(t * 0.9f, -t * (7f + 1.5f * Mathf.Repeat(ph, 1f)), t * 0.3f);
                     half = 0.012f;
-                    c = new Color32(205, 214, 228, 120);
+                    c = new Color32(176, 184, 196, 130);   // mid gray, so a streak shows on bright sky and dark trees alike
                 }
                 else
                 {
@@ -178,7 +178,7 @@ namespace Rider
                     Vector3 fall = new Vector3(0.12f, -1f, 0.04f).normalized;
                     Vector3 side = Vector3.Cross(fall, w - eye.position);
                     r = side.sqrMagnitude > 1e-6f ? side.normalized * half : right * half;
-                    u = fall * (on ? 0.22f + 0.1f * Mathf.Repeat(ph * 3.1f, 1f) : 0f);
+                    u = fall * (on ? 0.15f + 0.08f * Mathf.Repeat(ph * 3.1f, 1f) : 0f);
                 }
                 if (leaf) { float s = Mathf.Sin(t * 2.1f + ph); r *= 0.4f + 0.6f * Mathf.Abs(s); }   // a leaf turns as it falls
                 verts[i * 4] = w - r - u; verts[i * 4 + 1] = w + r - u;
