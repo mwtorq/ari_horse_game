@@ -539,6 +539,16 @@ namespace CityLife.EditorTools
         static Material TownMat(string name, Color? want)
         {
             if (townMats.TryGetValue(name, out var m) && m != null) return m;
+            if (name == "t_glass")
+            {
+                // The bus's own tinted glass: dark and glossy, so the band of windows reads as glass and not pale paint.
+                m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "CityBus_Glass" };
+                m.SetColor("_BaseColor", new Color(0.09f, 0.12f, 0.14f));
+                m.SetFloat("_Smoothness", 0.92f);
+                m.SetFloat("_Metallic", 0.35f);
+                townMats[name] = m;
+                return m;
+            }
             m = AssetDatabase.LoadAssetAtPath<Material>("Assets/World/Generated/Materials/Town_" + name + ".mat");
             if (m == null)
             {
@@ -653,7 +663,7 @@ namespace CityLife.EditorTools
             var cl = UnityEngine.Object.FindFirstObjectByType<CityLife>(FindObjectsInactive.Include);
             var cam = Camera.main;
             if (cl == null || cam == null || cl.nodes.Length == 0) { Debug.Log("[CityLife] stills skipped"); return; }
-            string[] names = { "city-life-street.png", "city-life-crossing.png", "city-life-rider.png" };
+            string[] names = { "city-life-street.png", "city-life-crossing.png", "city-life-rider.png", "city-life-bus.png" };
             if (!names.Any(n => Ranch.EditorTools.ShotFilter.Want(Path.Combine(dir, n)))) return;
             // The crossing nearest the city center with streets on all four sides.
             int node = -1; float best = float.MaxValue;
@@ -715,6 +725,23 @@ namespace CityLife.EditorTools
                     w.Pose(cl, a, b, t);
                     Bake(w.GetComponent<Animator>(), (float)rnd.NextDouble(), baked, hidden);
                 }
+                // Two people stepping up to the front door of the first bus in the still (B1059).
+                CityCar shotBus = cl.cars.Take(ci).FirstOrDefault(c => c != null && c.bus && c.gameObject.activeSelf);
+                if (shotBus != null)
+                {
+                    Vector3 door = shotBus.transform.TransformPoint(new Vector3(shotBus.halfWidth + 0.4f, 0f, 4.9f));
+                    Vector3 side = shotBus.transform.right, fwd = shotBus.transform.forward;
+                    for (int k = 0; k < 2 && wi < cl.walkers.Length; k++)
+                    {
+                        var w = cl.walkers[wi++];
+                        if (w == null) continue;
+                        w.gameObject.SetActive(true);
+                        Vector3 at = door + side * (1.2f + 1.6f * k) - fwd * (0.5f * k);
+                        at.y = k == 0 ? cl.roadY : cl.walkY;
+                        w.transform.SetPositionAndRotation(at, Quaternion.LookRotation(CityLife.Flat(door - at), Vector3.up));
+                        Bake(w.GetComponent<Animator>(), 0.2f + 0.4f * k, baked, hidden);
+                    }
+                }
                 // A rider at the curb on the first street, walking toward the crossing.
                 Vector3 riderAt = c0;
                 if (horse != null && streets.Count > 0)
@@ -747,6 +774,14 @@ namespace CityLife.EditorTools
                     cam.transform.position = riderAt - r * 7.5f - d * 6f + Vector3.up * 2.1f;
                     cam.transform.LookAt(riderAt + Vector3.up * 1.4f + d * 3f);
                     Render(render, cam, dir, names[2]);
+                }
+                if (shotBus != null)
+                {
+                    Vector3 bp = shotBus.transform.position, side = shotBus.transform.right, fwd = shotBus.transform.forward;
+                    cam.fieldOfView = 50f;
+                    cam.transform.position = bp + side * 10f + fwd * 9f + Vector3.up * (cl.walkY - cl.roadY + 1.7f);
+                    cam.transform.LookAt(bp + fwd * 1.5f + Vector3.up * 1.6f);
+                    Render(render, cam, dir, names[3]);
                 }
             }
             catch (Exception e) { Debug.LogWarning("[CityLife] stills failed: " + e); }
