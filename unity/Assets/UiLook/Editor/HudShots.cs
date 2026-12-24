@@ -17,12 +17,13 @@ namespace HorseChapter.UiLook.EditorTools
     /// </summary>
     public static class HudShots
     {
-        static readonly (string name, int w, int h)[] Devices =
+        // Pixel size, dots per inch and the safe area (Unity's bottom-left origin) of each screen.
+        static readonly (string name, int w, int h, float dpi, Rect safe)[] Devices =
         {
-            ("iphone", 2532, 1170),          // iPhone 13/14, landscape
-            ("iphone-portrait", 1170, 2532),
-            ("ipad", 2160, 1620),            // iPad 9th gen, landscape
-            ("android", 2400, 1080),         // a common 20:9 Android phone
+            ("iphone", 2532, 1170, 460f, new Rect(141, 63, 2250, 1107)),          // iPhone 13/14, landscape: notch side and home bar
+            ("iphone-portrait", 1170, 2532, 460f, new Rect(0, 102, 1170, 2289)),  // notch at the top, home bar at the bottom
+            ("ipad", 2160, 1620, 264f, new Rect(0, 0, 2160, 1620)),              // iPad 9th gen, landscape
+            ("android", 2400, 1080, 400f, new Rect(0, 0, 2400, 1080)),           // a common 20:9 Android phone
         };
 
         public static void Shots(string dir)
@@ -44,8 +45,11 @@ namespace HorseChapter.UiLook.EditorTools
                 {
                     string path = Path.Combine(dir, $"hud-{d.name}{(talk ? "-talk" : "")}.png");
                     if (!global::Ranch.EditorTools.ShotFilter.Want(path)) continue;
+                    bool sized = ScreenOverride.Begin(d.w, d.h, d.dpi, d.safe);
                     try { One(cam, d.w, d.h, talk, path); }
                     catch (Exception e) { Debug.LogWarning($"[HUD] {path} failed: {e}"); }
+                    finally { if (sized || ScreenOverride.W == d.w) ScreenOverride.End(); }
+                    if (!sized) Debug.LogWarning($"[HUD] {Path.GetFileName(path)}: the editor kept its own screen size, so this still is the 640 x 480 layout stretched");
                 }
             }
         }
