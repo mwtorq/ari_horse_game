@@ -592,9 +592,9 @@ Use those only for testing a branch.
   Every breed, Nana's starter Morgan included, is reshaped from the same rigged horse with a full mane, each with its own height, build, neck and tail carriage.
   Every breed carries its neck and head higher, like the Saddlebred, with a rounded barrel and chest, and manes and tails are fine strands that hang naturally, so flaxen and light manes keep their color.
   Draft and pony breeds (Clydesdale, Shire, Belgian Draft, Gypsy Vanner, Friesian, Shetland) have feathering: fine strands at the back of the leg that stop above the hoof.
-  The pony breeds have their own stocky build: the Shetland is short-legged, round-bellied and broad, heavier through the barrel than any riding breed, with a short, thick neck, a bigger head and a full mane;
+  The pony breeds have their own stocky build: the Shetland is short-legged, round-bellied and broad, heavier through the barrel than any riding breed, with a short, thick neck, a slightly larger head and a full mane;
   the Icelandic and Fjord are shorter-legged and deeper than the riding horses;
-  the Falabella is a true miniature with a big head on a deep, round little body and short legs;
+  the Falabella is a true miniature with a slightly large head on a deep, round little body and short legs;
   and the Welsh pony is compact and round-barreled on short legs, with a high, arched neck.
   The draft breeds are massive: the Clydesdale, Shire and Percheron are deep and broad with thick necks and heavy legs, and the Belgian Draft and Suffolk Punch are rounder still on shorter legs.
   The Quarter Horse is stocky and muscular with a lower neck.
@@ -643,6 +643,7 @@ Use those only for testing a branch.
 - **Buying horses:** Rosa's Horse Sales in town is a white shed-row sale barn with a green roof; her horses stand in its five stalls and in a show pen behind the shop, each with a card (breed, coat, kind, price), and her shop screen shows a portrait of each one.
   Her stock changes every three game days: a quiet beginner horse for 200 coins, one horse of each common breed and only now and then a rare one, and she shows only the horses your level may buy.
   Horses are affordable: almost every breed costs under 1,000 coins, from about 220 for a Mustang and 400 for a Quarter Horse to about 660 for a Thoroughbred, and only the Hanoverian, Dutch Warmblood and Lipizzaner cost a little more (about 1,000 to 1,150).
+  Horses on show in the sale pens keep their breed's true build, and each horse's picture card frames the whole horse, from a Falabella to a Shire.
   The farther a seller is from town, the more of its horses are rare: the City Horse Market sells sixteen horses at a time, almost all rare breeds, and they stand in its barns' stalls, its paddocks, its sale ring, its arena and its round pen, each with a card (breed, coat, price, stats) when you walk up;
   you buy them at the market office inside the gate.
   Now and then a homestead where you can stay the night has one or two horses for sale.
