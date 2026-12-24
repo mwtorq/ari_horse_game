@@ -84,16 +84,27 @@ namespace Rider
         void LateUpdate()
         {
             if (RanchClock.Instance == null) return;
-            Color tint = FogTint(Now);
-            float day = RanchClock.Instance.Daylight;
+            Sky(Now, RanchClock.Instance.Daylight);
+        }
+
+        /// <summary>Tints this frame's fog and ambient light for the season (after RanchClock has set them).
+        /// In winter the snow throws light back up (B436): brighter sky and ground ambient, so snowfields and
+        /// shaded slopes read white instead of gray. Public for the CI stills.</summary>
+        public static void Sky(Season s, float day)
+        {
+            Color tint = FogTint(s);
             RenderSettings.fogColor = Color.Lerp(RenderSettings.fogColor, RenderSettings.fogColor * tint, day);
             RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, RenderSettings.ambientEquatorColor * Color.Lerp(Color.white, tint, 0.6f), day);
+            if (s != Season.Winter) return;
+            RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, RenderSettings.ambientSkyColor * 1.2f, day);
+            RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, RenderSettings.ambientEquatorColor * 1.15f, day);
+            RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, Color.Lerp(RenderSettings.ambientGroundColor, new Color(0.78f, 0.8f, 0.85f), 0.5f), day);
         }
 
         static Color FogTint(Season s) =>
             s == Season.Summer ? new Color(1.03f, 1.0f, 0.93f) :
             s == Season.Fall ? new Color(1.04f, 0.97f, 0.88f) :
-            s == Season.Winter ? new Color(0.97f, 1.0f, 1.06f) : Color.white;
+            s == Season.Winter ? new Color(1.02f, 1.04f, 1.08f) : Color.white;   // pale, bright winter haze
 
         /// <summary>
         /// The season's tints on the shared tree, grass and ground materials. Runs in the player and, for the
@@ -224,7 +235,7 @@ namespace Rider
                     bool turned = (s == Season.Fall || s == Season.Winter) && autumnLeaves != null;
                     bool snowy = winterLeaves != null;
                     if (m.HasProperty(BaseMap)) m.SetTexture(BaseMap, snowy ? winterLeaves : turned ? autumnLeaves : k.map);
-                    Color c = s == Season.Spring ? new Color(1.03f, 1.09f, 0.88f) :     // fresh lime of new leaves
+                    Color c = s == Season.Spring ? new Color(1.06f, 1.16f, 0.8f) :     // fresh lime of new leaves
                               s == Season.Summer ? new Color(0.94f, 0.96f, 0.82f) :
                               s == Season.Fall ? (turned ? Color.white : new Color(1.15f, 0.82f, 0.45f)) :
                               s == Season.Winter ? (snowy ? Color.white : turned ? new Color(0.62f, 0.5f, 0.42f) : new Color(0.7f, 0.58f, 0.42f)) :
@@ -244,8 +255,8 @@ namespace Rider
                 {
                     bool swap = tufts != null && m.name.ToLowerInvariant().Contains("tuft") && m.HasProperty(BaseMap);
                     if (m.name.ToLowerInvariant().Contains("tuft") && m.HasProperty(BaseMap)) m.SetTexture(BaseMap, swap ? tufts : mats[m].map);
-                    Color c = s == Season.Spring ? new Color(1.0f, 1.07f, 0.9f) :
-                              s == Season.Summer ? new Color(1.05f, 0.99f, 0.78f) :
+                    Color c = s == Season.Spring ? new Color(1.02f, 1.12f, 0.84f) :
+                              s == Season.Summer ? new Color(1.1f, 0.98f, 0.68f) :
                               s == Season.Fall ? (swap ? Color.white : new Color(1.08f, 0.9f, 0.66f)) :
                               s == Season.Winter ? (swap ? new Color(0.92f, 0.93f, 0.96f) : new Color(0.9f, 0.74f, 0.54f)) : Color.white;
                     if (m.HasProperty(BaseColor)) m.SetColor(BaseColor, mats[m].color * c);

@@ -18,7 +18,7 @@ SRC = {'ranch_grass': 'Ranch/Art/Textures/terrain_grass_matte.png', 'ranch_dry':
        'world_grass': 'World/Art/Textures/world_grass_diff.png', 'world_meadow': 'World/Art/Textures/world_meadow_diff.png',
        'world_forest': 'World/Art/Textures/world_forest_diff.png'}
 # (target color the luminance is pushed toward, how far, brightness)
-SEASON = {'summer': (np.array([1.02, 1.0, 0.7]), 0.22, 1.0),     # sun-dried, a touch golden (B270 polish)
+SEASON = {'summer': (np.array([1.06, 1.0, 0.62]), 0.36, 1.0),     # sun-dried, a touch golden (B270 polish)
           'fall': (np.array([1.12, 0.94, 0.55]), 0.55, 0.97), 'winter': (np.array([1.04, 0.9, 0.66]), 0.82, 0.93)}
 SNOW = np.array([233, 238, 245]) / 255           # a little under white: devices without HDR burn white out
 
@@ -42,8 +42,8 @@ for key, rel in SRC.items():
             n = a.shape[0]
             r = np.random.default_rng(sum(map(ord, key)) + 90)
             where = tiling_noise(n, 9, sum(map(ord, key)) + 91)
-            blob = tiling_noise(n, 110, sum(map(ord, key)) + 92)          # leaf-sized soft blobs
-            spots = (blob > 0.74 - 0.12 * where)[..., None]
+            blob = tiling_noise(n, 70, sum(map(ord, key)) + 92)          # leaf-sized soft blobs
+            spots = (blob > 0.68 - 0.14 * where)[..., None]
             hue = (tiling_noise(n, 40, sum(map(ord, key)) + 93) * 2.99).astype(int)
             pal = np.array([[0.78, 0.5, 0.16], [0.62, 0.27, 0.12], [0.45, 0.3, 0.17]])
             leaf = pal[hue] * (0.75 + 0.5 * lum)
