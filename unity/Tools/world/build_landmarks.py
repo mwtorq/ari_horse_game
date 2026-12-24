@@ -2100,6 +2100,31 @@ def arena_inside(m, name, ax, ay, z):
         m.box("t_blue", (ax + math.cos(a) * 29.42, ay + math.sin(a) * 29.42, z + 1.25), (0.05, 5.2, 2.5), rot=(0, 0, a))
         m.box("t_white", (ax + math.cos(a) * 29.41, ay + math.sin(a) * 29.41, z + 2.55), (0.05, 5.2, 0.12), rot=(0, 0, a))
         m.box("lamp_bulb", (ax + math.cos(a) * 29.3, ay + math.sin(a) * 29.3, z + 13.2), (0.1, 4.4, 0.25), rot=(0, 0, a))
+    # a real arena roof: steel trusses radiating to a central ring over the scoreboard, a catwalk, a band of high
+    # windows round the drum and acoustic panels between the trusses (Unity stills: a flat dark lid over bare walls)
+    for k in range(12):
+        a = 2 * math.pi * (k + 0.25) / 12
+        ca, sa = math.cos(a), math.sin(a)
+        p_in = (ax + ca * 3.0, ay + sa * 3.0)
+        p_out = (ax + ca * 29.2, ay + sa * 29.2)
+        m.beam("t_iron", (p_in[0], p_in[1], z + 13.4), (p_out[0], p_out[1], z + 13.4), 0.14)            # top chord
+        m.beam("t_iron", (p_in[0], p_in[1], z + 12.4), (p_out[0], p_out[1], z + 11.6), 0.1)             # bottom chord
+        for q in range(7):                                                                         # web
+            f0, f1 = q / 7, (q + 1) / 7
+            pa = (p_in[0] + (p_out[0] - p_in[0]) * f0, p_in[1] + (p_out[1] - p_in[1]) * f0)
+            pb = (p_in[0] + (p_out[0] - p_in[0]) * f1, p_in[1] + (p_out[1] - p_in[1]) * f1)
+            m.beam("t_iron", (pa[0], pa[1], z + 12.4 - 0.8 * f0), (pb[0], pb[1], z + 13.4), 0.05)
+        ab = 2 * math.pi * (k + 0.75) / 12                                                         # acoustic panels
+        m.box("t_white", (ax + math.cos(ab) * 18.0, ay + math.sin(ab) * 18.0, z + 13.3), (5.5, 2.2, 0.08), rot=(0, 0, ab))
+    m.cyl("t_iron", (ax, ay + 0.0, z + 12.3), 3.2, 1.2, sides=24)                                 # the centre ring
+    for k in range(36):
+        a = 2 * math.pi * k / 36
+        m.box("t_iron", (ax + math.cos(a) * 12.6, ay + math.sin(a) * 12.6, z + 11.1), (0.9, 2.25, 0.08), rot=(0, 0, a))   # catwalk
+        m.box("t_iron", (ax + math.cos(a) * 12.1, ay + math.sin(a) * 12.1, z + 11.55), (0.05, 2.15, 0.05), rot=(0, 0, a))
+        m.box("t_iron", (ax + math.cos(a) * 13.1, ay + math.sin(a) * 13.1, z + 11.55), (0.05, 2.25, 0.05), rot=(0, 0, a))
+        if k != 27:
+            m.box("lamp_glass", (ax + math.cos(a) * 29.4, ay + math.sin(a) * 29.4, z + 9.6), (0.06, 3.6, 1.6), rot=(0, 0, a))
+            m.box("t_white", (ax + math.cos(a) * 29.36, ay + math.sin(a) * 29.36, z + 8.7), (0.12, 5.2, 0.15), rot=(0, 0, a))
     for sd in (-1, 1):
         if sd < 0:
             m.box("t_blue", (ax - 11.83, ay - 23.8, z + 0.6), (0.04, 5.0, 1.2))
@@ -5282,6 +5307,21 @@ def old_town_in(m):
         m.cyl("lamp_bulb", (-5.0 + k * 3.0, -2.6 + (k % 2) * 3.0, F + 0.9), 0.015, 0.03, sides=6)
     painting(m, x1, 2.0, F + 2.1, 1.0, 0.7, axis='y', sgn=-1, seed=741, frame="t_wood")
     rug(m, x0 + 2.4, -1.0, F, 1.6, 2.6, "t_red", "g_gold")
+    # small-paned windows of daylight on the right wall, plates and tankards on the plate rail, horse prints
+    for wy in (y0 + 2.2, y1 - 3.2):
+        m.box("lamp_glass", (x1 - 0.05, wy, F + 2.2), (0.04, 1.2, 1.3))
+        m.box("t_wood_old", (x1 - 0.08, wy, F + 2.2), (0.05, 1.36, 0.06))
+        m.box("t_wood_old", (x1 - 0.08, wy, F + 2.2), (0.05, 0.06, 1.42))
+        for zz in (F + 1.52, F + 2.88):
+            m.box("t_wood_old", (x1 - 0.1, wy, zz), (0.12, 1.5, 0.08))
+    for k in range(14):
+        px = x0 + 0.8 + k * (x1 - x0 - 1.6) / 13
+        if k % 3 == 1:
+            m.cyl("t_iron", (px, y1 - 0.13, F + 1.38), 0.07, 0.16, sides=8)                   # pewter tankard
+        else:
+            m.cyl(("t_white", "t_blue", "g_cream")[k % 3], (px, y1 - 0.1, F + 1.56), 0.15, 0.02, sides=12, rot=RXq(80))
+    for k, py in enumerate((y0 + 4.2, (y0 + y1) / 2 + 1.0)):
+        painting(m, x0 + 0.04, py, F + 2.1, 0.8, 0.6, axis='y', sgn=1, seed=750 + k * 3, frame="t_wood_old")
     return W, D, H + 6.9
 
 
