@@ -1291,9 +1291,9 @@ def bank(m):
     runner(m, 0, -id_ / 2 + 3.8, F, 2.8, 7.0, field="g_leather")         # an oxblood runner from the doors (B1038)
     for x, y in ((-4.0, -4.0), (4.0, -4.0), (-4.0, 2.5), (4.0, 2.5)):
         m.box("g_gold", (x, y, top - 1.2), (0.03, 0.03, 2.4))
-        for k in range(8):                                                # a ring of glass globes
+        for k in range(8):                                                # a ring of glowing globes (lamp_bulb is unlit, so it reads as lit)
             a_ = 2 * math.pi * k / 8
-            m.cyl("lamp_glass", (x + math.cos(a_) * 0.55, y + math.sin(a_) * 0.55, top - 2.55), 0.11, 0.24, sides=8)
+            m.cyl("lamp_bulb", (x + math.cos(a_) * 0.55, y + math.sin(a_) * 0.55, top - 2.55), 0.11, 0.24, sides=8)
         m.cyl("g_gold", (x, y, top - 2.45), 0.62, 0.06, sides=16)
     for a0, a1, n_ in ((-w / 2 + 3, -3, 2), (3, w / 2 - 3, 2)):          # the lower front windows, seen from inside
         for i in range(n_):
@@ -1324,7 +1324,7 @@ def bank(m):
             px = sx * (iw / 2 - 0.17)
             m.box("g_gold", (px, y, F + 3.6), (0.05, 0.2, 0.36))
             m.beam("g_gold", (px, y, F + 3.55), (px - sx * 0.3, y, F + 3.75), 0.03)
-            m.cyl("lamp_glass", (px - sx * 0.3, y, F + 3.75), 0.13, 0.26, sides=10, r1=0.09)
+            m.cyl("lamp_bulb", (px - sx * 0.3, y, F + 3.75), 0.13, 0.26, sides=10, r1=0.09)
     m.box("t_wood_old", (0, cy - 0.5, F + 1.3), (2.0, 0.06, 0.24))
     text(m, "TELLERS", 0, cy - 0.54, F + 1.3, 0.16, "g_gold", depth=0.01)
     for sx in (-1, 1):
@@ -3585,8 +3585,8 @@ def lm_station_in(m):
         for y in (-4.0, 3.0):
             m.beam("t_iron", (x, y, 11.3), (x, y, 7.4), 0.03)
             m.cyl("t_iron", (x, y, 7.25), 0.18, 0.16, sides=10, r1=0.1)
-            m.cyl("lamp_glass", (x, y, 6.55), 0.32, 0.36, sides=14, r1=0.44)
-            m.cyl("lamp_glass", (x, y, 6.91), 0.44, 0.32, sides=14, r1=0.2)
+            m.cyl("lamp_bulb", (x, y, 6.55), 0.32, 0.36, sides=14, r1=0.44)
+            m.cyl("lamp_bulb", (x, y, 6.91), 0.44, 0.32, sides=14, r1=0.2)
     # warm up the tall plain walls (Unity stills, run 51504107870): a stone dado, pilasters, tall arched windows
     # glowing with daylight high on the side walls, and ceiling beams
     for sx in (-1, 1):
@@ -5943,7 +5943,7 @@ def city_hall_in(m):
         benches(m, sx * 4.6 - 1.1, -1.0, F, 1)
         m.cyl("t_iron", (sx * 2.4, y0 + 1.6, F), 0.05, 2.2, sides=6)
         m.box(("t_red", "t_blue")[sx > 0], (sx * 2.4 + 0.4, y0 + 1.6, F + 1.8), (0.8, 0.02, 0.6))
-    runner(m, 0, -8.95, F, 2.6, 5.0)
+    runner(m, 0, -8.95, F, 2.6, 5.0, field="g_leather")                   # oxblood, like the bank
     # B1034: a coffered ceiling over the lobby, panelled dados, pilasters and a crown moulding, and notices
     coffered(m, -RX + 0.15, RX - 0.15, y0, y1, F + HH, 4, 7)
     for sx in (-1, 1):
@@ -5998,7 +5998,12 @@ def city_hall_in(m):
     for sx in (-1, 1):
         chair(m, (RX + x1) / 2 + sx * 0.8, y1 - 4.0, F, mat="g_leather")
     sofa(m, x1 - 1.0, 4.5, F, rot=math.pi / 2)
-    rug(m, (RX + x1) / 2, y1 - 3.4, F, 3.8, 3.4, "t_blue", "g_gold")
+    m.box("t_wood", ((RX + x1) / 2 + 0.04, (1.1 + y1) / 2, F + 0.04), (x1 - RX - 0.17, y1 - 1.14, 0.02))   # B1038 oak boards
+    rug(m, (RX + x1) / 2, y1 - 3.6, F + 0.03, 5.2, 4.2, "t_blue", "g_gold")
+    table(m, x1 - 2.5, 4.5, F + 0.05, w=1.2, d=0.7, h=0.45, top="t_wood", legs="t_wood")   # a sitting corner by the sofa
+    for dy in (-0.9, 0.9):
+        chair(m, x1 - 3.7, 4.5 + dy, F + 0.05, rot=-math.pi / 2, mat="g_leather")
+    rug(m, x1 - 2.4, 4.5, F + 0.03, 3.4, 3.0, "g_leather", "t_wood_old")
     m.cyl("t_iron", (RX + 1.0, y1 - 1.0, F), 0.04, 2.6, sides=6)
     m.box("t_blue", (RX + 1.4, y1 - 1.0, F + 2.2), (0.8, 0.02, 0.5))
     for k in range(4):
@@ -6017,6 +6022,7 @@ def city_hall_in(m):
         for dy in (-1.8, 1.8):
             m.box("t_trim", (-(x1 - 0.06), y + dy, F + 3.3), (0.05, 0.06, 2.66))
     coffered(m, -(x1 - 0.1), -(RX + 0.2), y0 + 0.1, y1 - 0.1, F + HH, 3, 6, rosette=None)   # council ceiling
+    runner(m, cxm, (y0 + 0.6 + y1 - 3.2) / 2, F, 11.0, y1 - 3.2 - y0 - 0.6, field="g_leather", motif=False)   # chamber carpet
     m.box("t_wood_old", (cxm, y1 - 1.6, F + 0.12), (8.0, 3.0, 0.24))            # the dais
     m.box("t_trim", (cxm, y1 - 3.1, F + 0.12), (8.0, 0.06, 0.24))
     for k, mt in enumerate(("t_red", "t_blue")):
@@ -6030,10 +6036,10 @@ def city_hall_in(m):
         d_ = -1 if sx_ > 0 else 1
         m.box("g_gold", (sx_, sy_, F + 2.7), (0.04, 0.16, 0.3))
         m.beam("g_gold", (sx_, sy_, F + 2.7), (sx_ + d_ * 0.25, sy_, F + 2.85), 0.03)
-        m.cyl("lamp_glass", (sx_ + d_ * 0.25, sy_, F + 2.85), 0.09, 0.22, sides=10, r1=0.06)
+        m.cyl("lamp_bulb", (sx_ + d_ * 0.25, sy_, F + 2.85), 0.09, 0.22, sides=10, r1=0.06)
     # mayor's office: a bookcase wall, a lamp on the desk and a portrait
     for k in range(3):
-        shelves(m, x1 - 0.3, y1 - 1.8 - k * 2.6, F, w=2.4, h=2.6, axis='y', seed=480 + k, n=5, plain=True)
+        shelves(m, x1 - 0.3, y1 - 1.8 - k * 2.6, F, w=2.6, h=2.6, axis='y', seed=480 + k, n=5, plain=True)
     bankers_lamp(m, (RX + x1) / 2 - 0.8, y1 - 2.6, F + 0.78)
     painting(m, (RX + x1) / 2, y1 - 0.04, F + 3.0, 1.2, 1.5, axis='x', sgn=-1, seed=2)
     wainscot(m, 'x', y1 - 0.04, RX + 0.125, x1 - 0.04, F, h=1.2, sgn=-1)
