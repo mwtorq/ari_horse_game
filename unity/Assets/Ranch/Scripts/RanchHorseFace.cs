@@ -201,9 +201,9 @@ namespace Ranch
                 float lag = (n - 1 - i) * 0.05f;                         // head (last) leads
                 float u = (since - lag) / ShakeLength;
                 if (u <= 0f || u >= 1f) continue;
-                float swell = Mathf.Sin(Mathf.Min(u * 4f, 1f) * Mathf.PI * 0.5f) * (1f - u) * (1f - u);
+                float swell = Mathf.Sin(Mathf.Min(u * 8f, 1f) * Mathf.PI * 0.5f) * (1f - u) * (1f - u);
                 float share = Mathf.Lerp(0.35f, 1f, n > 1 ? i / (float)(n - 1) : 1f);
-                float twist = Mathf.Sin((since - lag) * ShakeHz * Mathf.PI * 2f) * 26f * swell * share;
+                float twist = Mathf.Sin((since - lag) * ShakeHz * Mathf.PI * 2f) * 48f * swell * share;
                 Vector3 along = b.childCount > 0 ? (b.GetChild(0).position - b.position) : b.up;
                 if (along.sqrMagnitude < 1e-6f) continue;
                 b.Rotate(along.normalized, twist, Space.World);
