@@ -743,7 +743,7 @@ WATER_CHANNELS = [
 ]
 WATER_PONDS = [("Copper Pond", (1993, 545), 55, 38), ("Ranger Pond", (-643, 3279), 30, 22), ("Hollis Pond", (2250, 2186), 34, 24),
                ("Timber Pond", (3279, 1157), 50, 34), ("Eastfield Pond", (3536, -643), 28, 20), ("Tanner Pond", (1093, -1286), 36, 24),
-               ("Whitfield Pond", (-643, -707), 22, 16), ("Juniper Pond", (-514, -2700), 34, 24), ("Mesa Tank", (1157, -2893), 16, 12),
+               ("Whitfield Pond", (-420, -820), 22, 16), ("Juniper Pond", (-514, -2700), 34, 24), ("Mesa Tank", (1157, -2893), 16, 12),
                ("Coyote Spring", (-1479, -2443), 13, 9), ("Castle Pond", (514, 3214), 36, 24), ("Black Pond", (1286, 1479), 40, 28),
                ("Snowmelt Pond", (2571, -3086), 26, 18)]
 _wpad = np.ones((N, N), np.float32)                     # 1 away from every yard, town and the city; 0 on them
@@ -764,7 +764,7 @@ for name_, (px_, pz_), a_, b_ in WATER_PONDS:
             j0_, j1_ = int((cx_ - a_ * 1.6 + HALF) / D), int((cx_ + a_ * 1.6 + HALF) / D)
             if min(i0_, j0_) < 0 or max(i1_, j1_) >= N:
                 continue
-            if road_d[i0_:i1_, j0_:j1_].min() < 8 or _wpad[i0_:i1_, j0_:j1_].min() < 0.97 or h[i0_:i1_, j0_:j1_].min() < 1.0:
+            if road_d[i0_:i1_, j0_:j1_].min() < 8 or _wpad[i0_:i1_, j0_:j1_].min() < 0.97 or h[i0_:i1_, j0_:j1_].min() < 4.0:
                 continue
             spread_ = float(np.ptp(h[i0_:i1_, j0_:j1_]))
             if spread_ < 3.0 + 0.1 * a_:
@@ -1108,7 +1108,7 @@ for name, c, r, fall in pads:
     clear *= smoothstep(r, r + 15, d)
 clear *= smoothstep(45, 95, sd) * (1 - desert) * (fields < 0.05)       # woods stop short of the sand (B342)
 clear *= 1 - beach_zone * (1 - smoothstep(150, 200, sd))
-clear *= (1 - 0.92 * _mw) * smoothstep(4.0, 14.0, _rdist - _w) * (lake_e > 1.2) * (~quarry_cut) * (oasis_e > 1.3) * (falls_e > 1.4) * (ice_e > 1.15) * (1 - 0.8 * badland) * smoothstep(3.0, 10.0, _cdist - _cw) * (_wet_e > 1.3)                    # open marsh; no trees in the river
+clear *= (1 - 0.92 * _mw) * smoothstep(4.0, 14.0, _rdist - _w) * (lake_e > 1.2) * (~quarry_cut) * (oasis_e > 1.3) * (falls_e > 1.4) * (ice_e > 1.15) * (1 - 0.8 * badland) * smoothstep(4.0, 16.0, _cdist - _cw) * smoothstep(1.4, 2.6, _wet_e)                    # open marsh; no trees in the river
 clear *= np.maximum(np.abs(X) > 330, np.abs(Z) > 330)            # the ranch places its own trees
 groves = np.clip((fbm(240, 3, seed=40) + 0.12) * 3.4, 0, 1)         # woods between farms, not wall to wall
 dens_broad = np.clip(forest * 1.0 + groves * 0.55 * (1 - dark), 0, 1) * (1 - tundra * 0.9)
@@ -2026,6 +2026,7 @@ for q_ in props:
                                    ("CityLow1", "LM_OldTownHall", (city_block_xz(*OLD_TOWN)[0] - 15.0, city_block_xz(*OLD_TOWN)[1] - 15.0))):
         if q_["m"] == old_ and abs(q_["x"] - qx_) < 0.5 and abs(q_["z"] - qz_) < 0.5:
             q_["m"] = new_
+            q_["y"] = round(q_["y"] + 0.06, 3)                # its floor sits on the paving top
 # City landmarks (B674): found on the map like every other place (WorldMap shows a place once it has been seen).
 Cp = (P["city"][0] + 3.5 * CITY_CELL, P["city"][1] + 3.5 * CITY_CELL)           # Central Park
 put("Fountain", Cp[0], Cp[1], col=2, y=c_y + 0.05)
@@ -2037,7 +2038,7 @@ for k_ in range(4):
     put("FlowerPot", Cp[0] + 8 * math.cos(math.pi / 2 * k_), Cp[1] + 8 * math.sin(math.pi / 2 * k_), col=1, y=c_y + 0.07)
 Ch = city_block_xz(*CITY_HALL)                                                # City Hall: clock tower on a cobbled plaza
 put("PlazaCobble", Ch[0], Ch[1], col=0, y=c_y + 0.16)
-put("LM_CityHall", Ch[0], Ch[1] + 12, r=180, col=2, y=c_y + 0.2)  # the walk-in City Hall (PR 485) fronts the plaza
+put("LM_CityHall", Ch[0], Ch[1] + 12, r=180, col=2, y=c_y + 0.26)  # the walk-in City Hall (PR 485) fronts the plaza
 put("ClockTower", Ch[0] + 24, Ch[1] - 22, r=180, col=1, y=c_y + 0.16)
 for ox_ in (-14.0, 14.0):
     put("Bench", Ch[0] + ox_, Ch[1] - 20, r=180, col=1, y=c_y + 0.16)
@@ -2051,7 +2052,7 @@ for k_ in range(4):
 put("Grandstand", Ca[0], Ca[1] - 40, r=0, col=2, y=c_y + 0.05)
 put("Grandstand", Ca[0], Ca[1] + 40, r=180, col=2, y=c_y + 0.05)
 put("JudgeBox", Ca[0] + 46, Ca[1], r=-90, col=2, y=c_y + 0.05)
-put("LM_ArenaHall", Ca[0], Ca[1] + 60, r=180, col=2, y=c_y + 0.05)        # the arena's stables and cafe face the ring
+put("LM_ArenaHall", Ca[0], Ca[1] + 60, r=180, col=2, y=c_y + 0.26)        # the arena's stables and cafe face the ring
 put("LM_ParkPavilion", Cp[0], Cp[1] - 48, r=0, col=2, y=c_y + 0.05)       # the park cafe looks up the lawn at the fountain
 LM_DOOR = {r_["m"]: r_["door"][1] for r_ in json.load(open(os.path.join(OUT, "landmarks.json")))["landmarks"] if "door" in r_} \
     if os.path.exists(os.path.join(OUT, "landmarks.json")) else {}
@@ -2059,7 +2060,7 @@ landmark_doors = []                                    # entrances for the peopl
 for model_, name_, (li_, lj_), n_ in LANDMARKS:
     lx_, lz_ = city_block_xz(li_ + (n_ - 1) / 2, lj_ + (n_ - 1) / 2)
     face_ = 180.0 if lj_ > 0 else 0.0                      # fronts look back toward downtown
-    put(model_, lx_, lz_, r=face_, col=2, y=c_y + 0.2)
+    put(model_, lx_, lz_, r=face_, col=2, y=c_y + 0.26)     # on the paving top (CityBlock plate top is c_y + 0.25)
     dx_, dz_ = local((lx_, lz_), face_, 0.0, LM_DOOR.get(model_, 26.0 * n_))
     landmark_doors.append({"name": name_, "model": model_, "x": round(float(lx_), 2), "z": round(float(lz_), 2),
                            "doorX": round(float(dx_), 2), "doorZ": round(float(dz_), 2), "face": face_, "blocks": n_})
