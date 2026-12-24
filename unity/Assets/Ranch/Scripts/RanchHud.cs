@@ -349,11 +349,16 @@ namespace Ranch
                 float pw = Mathf.Min(ph * 3.0f, (GameScreen.safeArea.width - ph * 0.8f - gap) * 0.5f);
                 int c = i % 2, r = i / 2;
                 float right = GameScreen.safeArea.xMax - ph * 0.4f;
-                return new Rect(right - (2 - c) * pw - (1 - c) * gap, TopInset + H * 1.15f + r * (ph + gap), pw, ph);
+                // The grid starts under the coins and the time, which keep their place (B451), so it never hides them.
+                float top = Mathf.Max(TopInset + H * 1.15f, ClockRect.yMax + gap);
+                return new Rect(right - (2 - c) * pw - (1 - c) * gap, top + r * (ph + gap), pw, ph);
             }
             float h = H, w = h * 3.6f;
             // Rows that would run off the bottom of a short screen go on in a second column to the left.
-            int fit = Mathf.Max(1, Mathf.FloorToInt((GameScreen.height - BottomInset - TopInset - h * 0.2f) / (h * 1.15f)) - 1);
+            // The list stops above the riding column (Jump and the gait arrows, bottom right), so an open list
+            // never covers those buttons on a short, sideways screen (B707).
+            float bottom = Mathf.Min(GameScreen.height - BottomInset, ActionSlot(3).y - h * 0.2f);
+            int fit = Mathf.Max(1, Mathf.FloorToInt((bottom - TopInset - h) / (h * 1.15f)));
             int col = i / fit, row = i % fit;
             return new Rect(GameScreen.safeArea.xMax - w - h * 0.5f - col * (w + h * 0.2f), TopInset + h * 1.15f * (row + 1), w, h);
         }
