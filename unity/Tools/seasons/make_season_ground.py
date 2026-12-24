@@ -18,7 +18,8 @@ SRC = {'ranch_grass': 'Ranch/Art/Textures/terrain_grass_matte.png', 'ranch_dry':
        'world_grass': 'World/Art/Textures/world_grass_diff.png', 'world_meadow': 'World/Art/Textures/world_meadow_diff.png',
        'world_forest': 'World/Art/Textures/world_forest_diff.png'}
 # (target color the luminance is pushed toward, how far, brightness)
-SEASON = {'fall': (np.array([1.12, 0.94, 0.55]), 0.55, 0.97), 'winter': (np.array([1.04, 0.9, 0.66]), 0.82, 0.93)}
+SEASON = {'summer': (np.array([1.02, 1.0, 0.7]), 0.22, 1.0),     # sun-dried, a touch golden (B270 polish)
+          'fall': (np.array([1.12, 0.94, 0.55]), 0.55, 0.97), 'winter': (np.array([1.04, 0.9, 0.66]), 0.82, 0.93)}
 SNOW = np.array([233, 238, 245]) / 255           # a little under white: devices without HDR burn white out
 
 
@@ -36,6 +37,17 @@ for key, rel in SRC.items():
     lum = (a * np.array([0.3, 0.59, 0.11])).sum(-1, keepdims=True)
     for s, (tgt, k, b) in SEASON.items():
         out = (a * (1 - k) + lum * tgt * k) * b
+        if s == 'fall':
+            # Fallen leaves (B270 polish): scattered gold, rust and brown leaves lying in the grass.
+            n = a.shape[0]
+            r = np.random.default_rng(sum(map(ord, key)) + 90)
+            where = tiling_noise(n, 9, sum(map(ord, key)) + 91)
+            blob = tiling_noise(n, 110, sum(map(ord, key)) + 92)          # leaf-sized soft blobs
+            spots = (blob > 0.74 - 0.12 * where)[..., None]
+            hue = (tiling_noise(n, 40, sum(map(ord, key)) + 93) * 2.99).astype(int)
+            pal = np.array([[0.78, 0.5, 0.16], [0.62, 0.27, 0.12], [0.45, 0.3, 0.17]])
+            leaf = pal[hue] * (0.75 + 0.5 * lum)
+            out = np.where(spots, out * 0.3 + leaf * 0.7, out)
         if s == 'winter':
             # Snow (B436): drifts over most of the ground, the ground's own relief showing as soft blue-gray
             # hollows, and dry straw breaking through in patches.
@@ -44,7 +56,7 @@ for key, rel in SRC.items():
             fine = tiling_noise(n, 40, sum(map(ord, key)) + 7)
             m = np.clip((big * 0.75 + fine * 0.25 - 0.3) / 0.12, 0, 1)[..., None]
             relief = lum / max(1e-3, float(lum.mean()))
-            snow = SNOW * (0.86 + 0.14 * np.clip(relief, 0, 1.6) / 1.6)
+            snow = SNOW * (0.93 + 0.07 * np.clip(relief, 0, 1.6) / 1.6)   # little relief shading: fields stay bright
             snow = snow * (1 - 0.06 * (1 - m)) - np.array([0.03, 0.015, -0.01]) * (1 - np.clip(relief, 0, 1))
             out = out * (1 - m) + snow * m
         im = Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8))
