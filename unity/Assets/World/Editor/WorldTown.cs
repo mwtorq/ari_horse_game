@@ -196,7 +196,8 @@ namespace World.EditorTools
         // Lamps inside walk-in landmarks (interiors thread): landmarks.json "lampsFlat" = x, y, z, intensity, range per lamp,
         // in the model's Unity local coordinates.
         static readonly Dictionary<string, float[]> ModelLamps = new Dictionary<string, float[]>();
-        [Serializable] class LmSet { public string m; public float[] lampsFlat; }
+        static readonly HashSet<string> ShadowLampModels = new HashSet<string>();    // halls whose first lamp casts shadows (B1038)
+        [Serializable] class LmSet { public string m; public float[] lampsFlat; public bool shadowLamp; }
         [Serializable] class LmFile { public LmSet[] landmarks; }
 
         // Rivers (B677): a ribbon of the sea's own water material laid on the river's surface (x, y, z, half width
@@ -295,10 +296,14 @@ namespace World.EditorTools
                 { ShopDepth[room.m] = room.d; ShopWidth[room.m] = room.w; }
 
             ModelLamps.Clear();
+            ShadowLampModels.Clear();
             string lmJson = Path.GetFullPath(Data + "/landmarks.json");
             if (File.Exists(lmJson))
                 foreach (var lm in JsonUtility.FromJson<LmFile>(File.ReadAllText(lmJson)).landmarks ?? new LmSet[0])
+                {
                     if (lm.lampsFlat != null && lm.lampsFlat.Length >= 5) ModelLamps[lm.m] = lm.lampsFlat;
+                    if (lm.shadowLamp) ShadowLampModels.Add(lm.m);
+                }
 
             var parent = new GameObject("Places").transform;
             parent.SetParent(holder, false);
@@ -903,7 +908,11 @@ namespace World.EditorTools
                     hall.color = new Color(1f, 0.86f, 0.62f);
                     hall.intensity = hallLamps[i + 3];
                     hall.range = hallLamps[i + 4];
-                    hall.shadows = LightShadows.None;
+                    // The first lamp of a city hall casts soft shadows (B1038), so its columns, desks and counters
+                    // ground the room; URP draws them only on 4 GB+ devices and within the shadow distance.
+                    bool shadowed = i == 0 && ShadowLampModels.Contains(model);
+                    hall.shadows = shadowed ? LightShadows.Soft : LightShadows.None;
+                    if (shadowed) { hall.shadowStrength = 0.75f; hall.shadowNearPlane = 0.3f; }
                     hall.renderMode = LightRenderMode.ForcePixel;
                 }
             if (kind <= 0) return;
