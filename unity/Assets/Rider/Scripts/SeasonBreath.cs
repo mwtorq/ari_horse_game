@@ -1,0 +1,190 @@
+using Ranch;
+using UnityEngine;
+
+namespace Rider
+{
+    /// <summary>
+    /// Breath you can see in the winter cold (B439): every few seconds a small soft puff leaves the rider's mouth
+    /// and the noses of the horses near the camera, grows, drifts and fades within about a second and a half.
+    /// One small mesh of camera-facing quads (48 at most, no particle system), drawn with the Style thread's
+    /// soft-spot shader (Resources/Style/SnowPrint), so it costs next to nothing on the 3 GB iPad.
+    /// Puts itself on the player beside Seasons.
+    /// </summary>
+    [DefaultExecutionOrder(110)]   // after the horses and the rider have posed their heads this frame
+    public class SeasonBreath : MonoBehaviour
+    {
+        const int Sources = 8, PerPuff = 3, Puffs = 2, Quads = Sources * Puffs * PerPuff;
+        const float Life = 1.5f, Near = 25f;
+
+        Mesh mesh;
+        GameObject go;
+        readonly Vector3[] verts = new Vector3[Quads * 4];
+        readonly Color32[] cols = new Color32[Quads * 4];
+
+        // One breathing head: where its mouth is, which way the breath goes, and when it last breathed out.
+        struct Head { public Transform bone; public Transform body; public bool horse; public float phase, every; }
+        readonly Head[] heads = new Head[Sources];
+        int headCount;
+        float findAt;
+
+        void Start()
+        {
+            var shader = Resources.Load<Shader>("Style/SnowPrint");
+            if (shader == null) { enabled = false; return; }
+            mesh = new Mesh { name = "Season breath" };
+            mesh.MarkDynamic();
+            var uv = new Vector2[Quads * 4];
+            var tris = new int[Quads * 6];
+            for (int i = 0; i < Quads; i++)
+            {
+                uv[i * 4] = new Vector2(0f, 0f); uv[i * 4 + 1] = new Vector2(1f, 0f);
+                uv[i * 4 + 2] = new Vector2(1f, 1f); uv[i * 4 + 3] = new Vector2(0f, 1f);
+                tris[i * 6] = i * 4; tris[i * 6 + 1] = i * 4 + 1; tris[i * 6 + 2] = i * 4 + 2;
+                tris[i * 6 + 3] = i * 4; tris[i * 6 + 4] = i * 4 + 2; tris[i * 6 + 5] = i * 4 + 3;
+            }
+            mesh.vertices = verts;
+            mesh.uv = uv;
+            mesh.colors32 = cols;
+            mesh.triangles = tris;
+            mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 40000f);
+            go = new GameObject("Season breath") { hideFlags = HideFlags.DontSave };
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mat = new Material(shader) { name = "Season breath" };
+            mat.SetColor("_Color", new Color(1f, 1f, 1f, 1f));
+            mat.SetFloat("_Soft", 1f);
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+            go.SetActive(false);
+        }
+
+        void OnDestroy() { if (go != null) Destroy(go); }
+
+        /// <summary>Cold enough to see breath: all winter, and early mornings late in fall.</summary>
+        public static bool Cold(Seasons.Season s, int day, float hour)
+        {
+            if (s == Seasons.Season.Winter) return true;
+            if (s != Seasons.Season.Fall) return false;
+            int inSeason = (day - 1) % Seasons.DaysPerSeason;
+            return inSeason >= Seasons.DaysPerSeason * 2 / 3 && hour >= 5f && hour < 9f;
+        }
+
+        void LateUpdate()
+        {
+            if (mesh == null) return;
+            var cam = Camera.main;
+            var clock = RanchClock.Instance;
+            if (cam == null || clock == null || !Cold(Seasons.Now, clock.day, clock.hour)) { go.SetActive(false); return; }
+            if (Time.time >= findAt) { findAt = Time.time + 2f; Find(cam.transform.position); }
+            Fill(cam.transform, Time.time);
+            go.SetActive(true);
+        }
+
+        /// <summary>The rider's head and the nearest horses' heads, within 25 m of the camera.</summary>
+        void Find(Vector3 eye)
+        {
+            headCount = 0;
+            var rider = GetComponentInChildren<Animator>();
+            Transform rh = null;
+            if (rider != null && rider.isHuman) rh = rider.GetBoneTransform(HumanBodyBones.Head);
+            if (rh == null) rh = HeadBone(transform, null);
+            if (rh != null && (rh.position - eye).sqrMagnitude < Near * Near) Add(rh, transform, false);
+            var horses = FindObjectsByType<RanchHorse>(FindObjectsSortMode.None);
+            System.Array.Sort(horses, (a, b) => (a.transform.position - eye).sqrMagnitude.CompareTo((b.transform.position - eye).sqrMagnitude));
+            foreach (var h in horses)
+            {
+                if (headCount >= Sources) break;
+                if ((h.transform.position - eye).sqrMagnitude > Near * Near) break;
+                var hb = HeadBone(h.transform, "neck");
+                if (hb != null) Add(hb, h.transform, true);
+            }
+        }
+
+        void Add(Transform bone, Transform body, bool horse)
+        {
+            // each head keeps its own rhythm: a horse breathes every 3-4 s, the rider a little more often
+            float seed = Mathf.Repeat(bone.GetInstanceID() * 0.6180339f, 1f);
+            heads[headCount++] = new Head { bone = bone, body = body, horse = horse, phase = seed * 4f, every = horse ? 3f + seed : 2.6f + seed * 0.8f };
+        }
+
+        /// <summary>A bone named "head" (under a "neck" bone, for the horse rigs).</summary>
+        static Transform HeadBone(Transform root, string parentHas)
+        {
+            foreach (var t in root.GetComponentsInChildren<Transform>())
+            {
+                if (t.name.IndexOf("head", System.StringComparison.OrdinalIgnoreCase) < 0) continue;
+                if (t.name.IndexOf("headwear", System.StringComparison.OrdinalIgnoreCase) >= 0 || t.GetComponent<Renderer>() != null) continue;
+                if (parentHas != null && (t.parent == null || t.parent.name.IndexOf(parentHas, System.StringComparison.OrdinalIgnoreCase) < 0)) continue;
+                return t;
+            }
+            return null;
+        }
+
+        /// <summary>Builds this frame's puffs. Public so the CI stills can show them without play mode.</summary>
+        public void Fill(Transform eye, float t)
+        {
+            Vector3 right = eye.right, up = eye.up;
+            int q = 0;
+            for (int k = 0; k < Sources; k++)
+            {
+                for (int n = 0; n < Puffs; n++)
+                {
+                    bool on = k < headCount && heads[k].bone != null;
+                    Vector3 mouth = Vector3.zero, dir = Vector3.forward;
+                    float age = 99f;
+                    if (on)
+                    {
+                        var h = heads[k];
+                        Vector3 fwd = h.body.forward; fwd.y = 0f; fwd = fwd.sqrMagnitude > 0.01f ? fwd.normalized : Vector3.forward;
+                        // a horse's nose is about half a meter down and forward of the poll; the rider's mouth a hand below the head bone
+                        mouth = h.horse ? h.bone.position + fwd * 0.42f + Vector3.down * 0.38f : h.bone.position + fwd * 0.11f + Vector3.up * 0.02f;
+                        dir = h.horse ? (fwd * 0.8f + Vector3.down * 0.35f).normalized : (fwd + Vector3.down * 0.15f).normalized;
+                        // the latest breath (n = 0) and the one before it (n = 1), so one can still fade while the next starts
+                        float cycle = Mathf.Repeat(t + h.phase, h.every);
+                        age = cycle + n * h.every;
+                    }
+                    for (int j = 0; j < PerPuff; j++, q++)
+                    {
+                        float life = age / Life;
+                        bool show = on && life < 1f;
+                        float half = show ? Mathf.Lerp(0.05f, 0.22f, Mathf.Sqrt(life)) * (1f - 0.15f * j) : 0f;
+                        // out of the nose fast, then slowing and rising as it warms the air around it
+                        float go2 = 0.55f * (1f - Mathf.Exp(-age * 2.2f));
+                        Vector3 w = mouth + dir * (go2 + 0.05f * j) + Vector3.up * (0.08f * age) + right * (0.03f * (j - 1));
+                        byte a = (byte)(show ? 70f * Mathf.Clamp01(life * 6f) * (1f - life) * (1f - life) : 0f);
+                        var c = new Color32(238, 242, 248, a);
+                        Vector3 r = right * half, u = up * half;
+                        verts[q * 4] = w - r - u; verts[q * 4 + 1] = w + r - u;
+                        verts[q * 4 + 2] = w + r + u; verts[q * 4 + 3] = w - r + u;
+                        cols[q * 4] = c; cols[q * 4 + 1] = c; cols[q * 4 + 2] = c; cols[q * 4 + 3] = c;
+                    }
+                }
+            }
+            mesh.vertices = verts;
+            mesh.colors32 = cols;
+        }
+
+        static SeasonBreath preview;
+
+        /// <summary>For the CI stills (edit mode): show winter breath from the horses near this camera, or hide it. Uses its own throwaway object.</summary>
+        public static void Preview(Camera cam, Seasons.Season s)
+        {
+            if (cam == null || s != Seasons.Season.Winter)
+            {
+                if (preview != null) { DestroyImmediate(preview.go); DestroyImmediate(preview.gameObject); preview = null; }
+                return;
+            }
+            if (preview == null)
+            {
+                var holder = new GameObject("Season breath preview") { hideFlags = HideFlags.DontSave };
+                preview = holder.AddComponent<SeasonBreath>();
+                preview.Start();
+                if (preview.mesh == null) return;
+            }
+            preview.Find(cam.transform.position);
+            preview.go.SetActive(true);
+            preview.Fill(cam.transform, 0.6f);
+        }
+    }
+}

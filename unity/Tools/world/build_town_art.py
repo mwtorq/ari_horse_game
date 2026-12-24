@@ -3138,14 +3138,14 @@ def c_missionfacade():
     W, T, H = 11.0, 1.2, 7.0
     dw, dh = 2.4, 3.4                                                             # doorway
     for x0, x1 in ((-W / 2, -dw / 2), (dw / 2, W / 2)):
-        m.box("t_plaster", ((x0 + x1) / 2, 0, H / 2), (x1 - x0, T, H))
-    m.box("t_plaster", (0, 0, (dh + 1.2 + H) / 2), (dw, T, H - dh - 1.2))
+        m.box("t_plaster_ochre", ((x0 + x1) / 2, 0, H / 2), (x1 - x0, T, H))
+    m.box("t_plaster_ochre", (0, 0, (dh + 1.2 + H) / 2), (dw, T, H - dh - 1.2))
     n_ = 16                                                                       # the round arch over the door: wall strips
     for k in range(n_):                                                           # down to a half circle
         x0, x1 = -dw / 2 + dw * k / n_, -dw / 2 + dw * (k + 1) / n_
         xm = (x0 + x1) / 2
         z0 = dh + math.sqrt(max(0.0, (dw / 2) ** 2 - xm * xm)) * 0.95
-        m.box("t_plaster", (xm, 0, (z0 + dh + 1.2) / 2), (x1 - x0, T, dh + 1.2 - z0))
+        m.box("t_plaster_ochre", (xm, 0, (z0 + dh + 1.2) / 2), (x1 - x0, T, dh + 1.2 - z0))
     for k in range(17):                                                           # a worn stone edge round the arch
         a0 = math.pi * k / 17
         m.box("t_stone", ((dw / 2 + 0.12) * math.cos(a0 + math.pi / 34), -T / 2 - 0.04, dh + (dw / 2 + 0.12) * math.sin(a0 + math.pi / 34) * 0.95),
@@ -3156,32 +3156,32 @@ def c_missionfacade():
     for s_ in (-1, 1):
         m.box("t_wood_old", (s_ * 0.6, -0.35, dh / 2), (1.05, 0.1, dh - 0.05), rot=(0, 0, s_ * 0.35))   # doors standing ajar
     for s_ in (-1, 1):                                                            # pilasters and a stepped cornice
-        m.box("t_plaster", (s_ * 2.4, -0.7, 2.8), (0.6, 0.3, 5.6))
-        m.box("t_plaster", (s_ * 2.4, -0.75, 5.75), (0.85, 0.4, 0.3))
+        m.box("t_plaster_ochre", (s_ * 2.4, -0.7, 2.8), (0.6, 0.3, 5.6))
+        m.box("t_plaster_ochre", (s_ * 2.4, -0.75, 5.75), (0.85, 0.4, 0.3))
     m.box("c_dark", (0, -0.62, 5.6), (0.8, 0.06, 1.1))                            # the statue niche
     m.cyl("c_dark", (0, -0.62, 4.75), 0.35, 0.06, sides=14, rot=Matrix.Rotation(math.radians(90), 4, 'X'))   # round window
     pts = [(-W / 2, H), (-W / 2 + 1.2, H + 0.5), (-2.6, H + 1.2), (2.6, H + 1.2), (W / 2 - 1.2, H + 0.5), (W / 2, H)]
     for (xa, za), (xb, zb) in zip(pts, pts[1:]):                                  # the curved parapet
-        m.box("t_plaster", ((xa + xb) / 2, 0, (za + zb) / 2 - 0.35), (abs(xb - xa) + 0.25, T, (za + zb) / 2 - H + 0.7))
+        m.box("t_plaster_ochre", ((xa + xb) / 2, 0, (za + zb) / 2 - 0.35), (abs(xb - xa) + 0.25, T, (za + zb) / 2 - H + 0.7))
     bz = H + 1.2                                                                  # the bell gable
     for x in (-2.3, -0.1, 2.1):
-        m.box("t_plaster", (x + 0.1, 0, bz + 1.1), (0.6, 0.7, 2.2))
-    m.box("t_plaster", (0, 0, bz + 2.45), (5.0, 0.7, 0.5))
-    m.box("t_plaster", (0, 0, bz + 2.95), (2.4, 0.7, 0.5))
-    m.box("t_plaster", (0, 0, bz + 3.55), (0.18, 0.18, 0.7))                      # a plain cross
-    m.box("t_plaster", (0, 0, bz + 3.65), (0.55, 0.18, 0.16))
+        m.box("t_plaster_ochre", (x + 0.1, 0, bz + 1.1), (0.6, 0.7, 2.2))
+    m.box("t_plaster_ochre", (0, 0, bz + 2.45), (5.0, 0.7, 0.5))
+    m.box("t_plaster_ochre", (0, 0, bz + 2.95), (2.4, 0.7, 0.5))
+    m.box("t_plaster_ochre", (0, 0, bz + 3.55), (0.18, 0.18, 0.7))                      # a plain cross
+    m.box("t_plaster_ochre", (0, 0, bz + 3.65), (0.55, 0.18, 0.16))
     m.cyl("t_iron", (1.0, 0, bz + 0.85), 0.35, 0.7, sides=14, r1=0.18)            # the bell, in the right arch
     m.box("t_timber", (1.0, 0, bz + 1.7), (1.6, 0.14, 0.14))
-    for k in range(11):                                                           # bare adobe where the plaster fell:
+    for k in range(11):                                                           # lime wash still left on the adobe:
         x, z = rng.uniform(-W / 2 + 0.8, W / 2 - 0.8), rng.uniform(0.3, H - 0.8)       # ragged patches of small pieces
         if abs(x) < dw / 2 + 0.6 and z < dh + 1.8:
             continue
         for j in range(5):
-            m.box("t_plaster_ochre", (x + rng.uniform(-0.45, 0.45), -T / 2 - 0.006 - 0.004 * j, z + rng.uniform(-0.25, 0.25)),
+            m.box("t_plaster", (x + rng.uniform(-0.45, 0.45), -T / 2 - 0.006 - 0.004 * j, z + rng.uniform(-0.25, 0.25)),
                   (rng.uniform(0.25, 0.7), 0.012, rng.uniform(0.15, 0.4)))
-    m.box("t_plaster_ochre", (0, -T / 2 - 0.006, 0.25), (W - 0.2, 0.012, 0.5))  # the splash line at the foot
+    m.box("t_plaster", (0, -T / 2 - 0.006, 0.25), (W - 0.2, 0.012, 0.5))  # the splash line at the foot
     for k in range(8):                                                            # fallen chunks at its foot
-        m.box("t_plaster_ochre", (rng.uniform(-W / 2, W / 2), rng.uniform(-2.2, -0.9), 0.15),
+        m.box("t_plaster", (rng.uniform(-W / 2, W / 2), rng.uniform(-2.2, -0.9), 0.15),
               (rng.uniform(0.3, 0.7), rng.uniform(0.3, 0.6), rng.uniform(0.2, 0.4)), rot=(0, 0, rng.uniform(0, 3)))
     return m.finish()
 
