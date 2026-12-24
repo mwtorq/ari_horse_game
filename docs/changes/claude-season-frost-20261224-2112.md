@@ -1,3 +1,0 @@
-## backlog: Open
-
-| B437 | Polish the other seasons (coordinator, Dec 23 evening, after winter snow) | in PR: white frost on the grass and ground on most cold mornings late in fall, melting off by mid-morning (frosted copies from make_season_frost.py). PR 764 merged: fireflies on summer evenings (and late spring), blinking low over the grass from sunset to near midnight. PR 602 merged: fall woods mix scarlet, gold and late-green trees, about a third of the trees in full blossom in spring, far trees change with the seasons. Earlier passes merged into ongoing, awaiting your check: falling snow in winter, drifting leaves in fall, blossom on some boughs, fresher lime spring, sun-dried summer, tawny fall with fallen leaves, farm fields follow the seasons |
