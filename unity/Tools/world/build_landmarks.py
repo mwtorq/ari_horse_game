@@ -1597,6 +1597,7 @@ def pews(m, x0, x1, y0, n, z, step=1.1, mat="t_wood_old", trim="t_wood"):
     for r in range(n):
         y = y0 + r * step
         m.box(mat, (cx, y, z + 0.44), (L, 0.44, 0.05))                    # seat
+        shade(m, cx, y, z, L, 0.45, layers=4)                             # B1038: shadow under the pew
         m.box(trim, (cx, y + 0.21, z + 0.42), (L, 0.04, 0.07))            # front lip
         m.box(mat, (cx, y - 0.22, z + 0.72), (L, 0.04, 0.52), rot=(math.radians(-8), 0, 0))   # back
         m.box(trim, (cx, y - 0.26, z + 0.99), (L + 0.04, 0.07, 0.05))     # top rail
@@ -3573,6 +3574,7 @@ def lm_station_in(m):
     # with brass grilles and number plates between oak posts, and a lettered frieze under a cornice
     TY = y1 - 1.0
     m.box("t_wood_old", (-15.0, TY, 0.55), (12.0, 1.4, 1.1))
+    shade(m, -15.0, TY, 0.0, 12.0, 1.4)                                   # B1038: the ticket counter's shadow
     for k in range(8):
         m.box("t_wood", (-20.25 + k * 1.5, TY - 0.71, 0.6), (1.2, 0.03, 0.7))
     m.box("g_gold", (-15.0, TY - 0.71, 0.06), (12.0, 0.03, 0.12))
@@ -6080,6 +6082,8 @@ def city_hall_in(m):
     # the mayor's office (east, back) and the records room (east, front)
     wall_x(m, "t_wall_butter", 1.0, RX, x1, F, F + HH, 0.2, [((RX + x1) / 2 - 2.0, 1.4, 2.6)])
     desk(m, (RX + x1) / 2, y1 - 2.6, F, w=2.6, d=1.0, h=0.78, mat="t_wood", top="g_leather", screens=0)
+    shade(m, (RX + x1) / 2, y1 - 2.6, F, 2.6, 1.0)                        # B1038: shadows under the desk and sofa
+    shade(m, x1 - 1.0, 4.5, F, 0.9, 2.0, layers=4)
     chair(m, (RX + x1) / 2, y1 - 1.6, F, rot=math.pi, mat="g_leather")
     for sx in (-1, 1):
         chair(m, (RX + x1) / 2 + sx * 0.8, y1 - 4.0, F, mat="g_leather")
