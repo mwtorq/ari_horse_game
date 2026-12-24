@@ -281,7 +281,7 @@ namespace Ranch.EditorTools
             Directory.CreateDirectory(Path.GetDirectoryName(full));
             File.WriteAllBytes(full, tex.EncodeToPNG());
             UnityEngine.Object.DestroyImmediate(tex);
-            rt.Release();
+            global::Ranch.EditorTools.ShotMemory.After(rt);
             Debug.Log($"[Ranch] screenshot {width}x{height} -> {full} ({SystemInfo.graphicsDeviceType})");
         }
 

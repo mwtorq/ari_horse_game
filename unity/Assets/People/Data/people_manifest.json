@@ -3623,7 +3623,7 @@
     "smoothness": 0.2
    },
    "M_Abby_Hair": {
-    "base": "Cast_Hair_elvs_reverse_french_braid_bun_col.png",
+    "base": "Cast_Hair_toigo_inverted_bob_col.png",
     "alphaClip": 0.4,
     "doubleSided": true,
     "smoothness": 0.35,
@@ -4083,7 +4083,7 @@
     "smoothness": 0.2
    },
    "M_Addie_Hair": {
-    "base": "Cast_Hair_braid01_col.png",
+    "base": "Cast_Hair_ponytail01_col.png",
     "alphaClip": 0.4,
     "doubleSided": true,
     "smoothness": 0.35,

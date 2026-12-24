@@ -179,7 +179,7 @@ Forests and a darker pine forest lie between them.
 Farther out:
 - a big **city** filling the northeast corner, about 1.3 square miles of blocks with towers downtown and lower streets farther out, small parks and 54 landmarks to find: Central Park with its bandshell (climb onto the stage among the band's chairs, a green room behind the shell) and a park café pavilion (a veranda, a café counter under a menu board with cakes under glass, an ice cream freezer, tables with flowers under green lamps, white wainscot and tall windows onto the park, and a boat and bike hire desk with helmets),
   the City Hall clock tower and City Hall itself (a rotunda lobby with marble slab floors, panelled walls and a coffered ceiling, the city seal inlaid in the floor as a stone compass under a chandelier and four columns, twin marble stairs up to a gallery of past mayors, the clerk's counter, a panelled, carpeted council chamber under a coffered ceiling, with wooden public pews and a dais between flags, the mayor's office with oak floorboards, a bookcase wall, a banker's lamp, a portrait and a sitting corner by the sofa, and a records room of filing cabinets and a map table),
-  Union Station (a concourse of big pale stone tiles between walls of dressed stone blocks, under tall arched windows, big glowing globe lamps and a timber-beamed ceiling, its name in brass over a big clock between potted palms, with an oak ticket office of four numbered brass-grilled windows under a lettered TICKETS frieze, a departures board, a hanging clock, an information kiosk, benches, luggage trolleys, a flower stall, a newsstand and a cafe, with signed doors out to the platforms),
+  Union Station (a concourse of big pale stone tiles between walls of dressed stone blocks, under tall arched windows, big glowing globe lamps and a timber-beamed ceiling, its name in brass over a big clock between potted palms, with an oak ticket office of four numbered brass-grilled windows under a lettered TICKETS frieze, a departures board, a hanging clock, a round oak and brass information booth under a glowing globe, a compass inlaid in the floor, benches, luggage trolleys, a flower stall, a newsstand and a cafe, with signed doors out to the platforms),
   the Bus Terminal (a tiled waiting hall with a wood dado under high windows, a signed ticket counter, benches with luggage, a departures board, a route map, a clock, travel posters, a coffee kiosk and vending machines, beside numbered covered bus bays where city buses wait, each with doors, window pillars, a lit route sign, mirrors and bumpers),
   the City Museum (a dinosaur skeleton with an info stand in a warm, stone-floored great hall under banners and a lit skylight, a big globe, rose-walled galleries of landscapes and portraits with name cards above a wood dado rail, statues, vases, two suits of armor and a gilded sarcophagus, and a gift shop with its name in gold over the door),
   the Public Library (arched windows of daylight round the hall and its name in gold over the clock, reading tables with green lamps, rows of book stacks with subject signs, rolling ladders on the tall wall cases, leather armchairs, a newspaper rack, a children's corner and a globe),
@@ -192,7 +192,7 @@ Farther out:
   the Equestrian Center (ride into the indoor arena with its jumps and flower boxes, white rail, dressage letters, schooling mirrors, pale boarded walls, bands of daylight, flags, sponsor boards, lamps hung from the roof, a viewing stand and a judge's box, and walk down the stable row of ten stalls with tack on the wall),
   the City University (a Great Hall with stone flags, plaster walls over wood panelling, tall arched windows, hammer beams, long tables, portraits of past deans, college banners, candle chandeliers, a crest over the dais and a college library with leather sofas, green lamps and a globe, under the bell tower),
   the Botanic Garden (walk into the two glass greenhouse wings: planting beds of leafy plants under young palms, edged with labeled flowers, trailing hanging baskets, potted ferns along the glass, a lily pond and potting tables),
-  Westgate Mall (ten shops with lit name boards and hanging name boards between plaster pilasters, and ten more glazed upper-level shops behind a glass-railed walkway above them, reached by an escalator at each end of the entrance hall, along a concourse of big pale stone tiles with an inlaid stone compass by the doors, under a long skylight and light strips, with a fountain, palms, kiosk carts and a mall map, dress-form mannequins in the windows, and a food court with menus over the counters),
+  Westgate Mall (ten shops with lit name boards and hanging name boards between plaster pilasters, and ten more glazed upper-level shops behind a glass-railed, stone-tiled walkway with benches and palms above them, reached by an escalator at each end of the entrance hall, along a concourse of big pale stone tiles with an inlaid stone compass by the doors, under a long skylight and light strips, with a tiered stone fountain with a brass spout, palms, kiosk carts and a mall map, dress-form mannequins in the windows, and a food court with menus over the counters),
   the police station (front desk under a badge and flags in a sage-green hall, offices, lockers, a coffee corner, the mounted unit's saddle racks, lost-horse posters, an interview room and a holding cell) and the fire station (three numbered engines in the bay with raked windscreens, roller lockers, ladders, light bars and chrome bumpers, turnout gear, hoses and ladders on the walls, a brass pole and bell, a duty board and a day room with the station dog's bed),
   the City Hospital (pale tiled floors, reception with signs, a waiting room with a TV, magazines, vending machines and wheelchairs, a pharmacy, a ward of curtained beds with drip stands and an exam room),
   the Market Hall (a glass-roofed hall of market stalls: fruit, vegetables, flowers, cheese, bread, fish, honey and more in crates under striped awnings with name boards and scales, and a café at one end),
@@ -233,7 +233,8 @@ Farther out:
   The chairs have turned legs, seat pads and slatted backs, and the tower lobbies have paintings between brass sconces above their panelling.
   City Hall, the Post Office and the Police Station have stone slab floors instead of checkerboards, and the mall has a gold-edged welcome panel at its doors.
   The lamps in the big halls reach across the whole room, so the far ends of the station, cathedral, mall and arenas are lit too.
-  Each landmark is built in floor-plan pieces, so every room is lit by the lamps above it, also on phones and iPads that light each piece with only two lamps.
+  The bank, department store, Union Station, Westgate Mall and City Hall are lit like real rooms: on 4 GB and larger devices their main lamp casts soft shadows, and their floors darken softly toward the walls and corners and under counters, benches and fountains.
+  Each landmark is built in floor-plan pieces, so every room is lit by the lamps above it, also on phones and iPads that light each piece with only three lamps.
   The arena stables have heavy timber posts and ceiling joists, braced stall fronts with kick boards and a ladder up to the hay loft.
   The tower lobbies have a plaster cornice, a dark baseboard and a coffered ceiling of deep beams round the lit panels.
   The Central Park café has beadboard wainscot and park prints on its inner wall, white ceiling beams, potted palms and a menu easel.
@@ -360,6 +361,7 @@ The background townsfolk have calm, relaxed eyes, with the upper lids resting ju
 Nobody's head tips over to one side as they talk.
 Their hands rest in a loose, natural curl at their sides, fingers together and bent gently toward the palm and the thumb alongside.
 Their hair has soft edges instead of hard cut-out strands, and stays full rather than thinning to wisps a few metres away.
+Abby wears a neat shoulder-length bob and Addie a ginger ponytail, so neither has a fringe over one eye and they no longer share the same hairstyle.
 Their everyday clothes are muted too: no neon trim or loud magenta tops, no sunglasses floating off a face, natural skin tones, and darker faces that still show their features in bright sun.
 People look at whoever they are chatting with and now and then glance at someone passing.
 Someone standing alone lets their gaze wander over the street with small, level turns of the head and shifts round a little from time to time instead of holding one pose.
@@ -497,6 +499,7 @@ Use those only for testing a branch.
   The Grand Theater's hall loads the same way, only when you are near it.
   Longer sound effects stay compressed in memory.
   Three-dot list > Memory shows how much memory the game uses now and the highest it has reached in each place, for play tests on the iPad.
+  It also counts the meshes, materials, textures, render targets, sounds and objects in memory, with how many more there are than when play settled, so anything that keeps piling up shows.
   Each building's model is held in memory only once, with no extra copies, which saves about 220 MB.
 - **Memory tiers** for smaller devices: on iPads and phones with 3 to 4 GB of memory the game lowers render scale, texture size, shadows, grass and draw distance so it stays open (sized for a 9th-gen iPad).
   On 3 GB devices only the land within about two thirds of a mile is drawn, and the game reads how much memory iOS still allows it and cuts texture size, shadows and render size in steps before iOS would close it.
@@ -865,7 +868,9 @@ Use those only for testing a branch.
 - **Prizes:** jumping and dressage pay 50 coins + 5 gems for 1st, 30 + 1 gem for 2nd and 10 for 3rd; barrels pay 30 + 1 gem, 20 and 10; racing pays the same coins with no gems.
   Full pay for the first run of a day; best scores and times are kept per profile.
 - **Horse performances at the Grand Theater** in the city: its front doors open on a foyer, and the doors marked "To the house" at the back lead, on foot or riding, into a real theater, with a timber-framed backstage stable (three box stalls, hay, tack trunks, rolled drops stored high on the walls and the stage manager's desk),
-  a sand-footed stage behind a gilt proscenium (fluted pilasters, an arched crown and velvet panels in gilt frames) with red velvet drapes, a painted pasture backcloth, footlights and an orchestra pit, about 700 seats on a raked floor filled with a smoothly shaded audience, a balcony, four private boxes and a domed ceiling with a chandelier.
+  a sand-footed stage behind a gilt proscenium (fluted pilasters, an arched crown and velvet panels in gilt frames) with red velvet drapes, a painted pasture backcloth, footlights and an orchestra pit, about 700 seats on a raked floor filled with an audience of real seated townsfolk (faces, everyday clothes in three colorways each, hands in their laps;
+  the orchestra and the box holders in dark suits),
+  a balcony, four private boxes and a domed ceiling with a chandelier.
   The stage door takes you back out to the street.
   There is a matinee at 2 PM and an evening show at 7:30 PM every game day; Marlowe, the stage manager, signs you up from an hour before curtain.
   Pick an act: **dressage to music** (ridden: walk, trot, passage, collected canter, a canter pirouette, piaffe, trot on, halt and salute),
@@ -900,7 +905,7 @@ Use those only for testing a branch.
   Each has a face of their own: a different nose, jaw, chin, cheeks, mouth, eyelids and brows, a fuller or leaner face, some older and gray, some weathered from the road (33 MakeHuman face shapes, on the travelers only),
   skin tones over a wide range, a resting smile or road-tired brows, and hair from blonde and auburn to black and gray.
   They walk or trot on the right-hand side of the road, stop for you, and turn back at a town's edge.
-  They carry their load behind the saddle: soft leather saddlebags with a flap and buckled straps (dark on red and gold horses, tan on dark ones), a rolled blanket, or both, in different colors, and English saddles sit on pads of different colors.
+  They carry their load behind the saddle: soft, worn leather saddlebags with stitched edges, a flap and buckled straps (dark on red and gold horses, tan on dark ones), a rolled blanket, or both, in different colors, and English saddles sit on pads of different colors.
   Their horses differ a little in size.
   You hear their hoofbeats in step with the walk or trot, fading with distance, and now and then a snort or a blow when a horse stops or grazes, and at a trot their horses kick up the same puffs of dust on dry dirt roads as yours.
   Some of their horses wear soft-edged white markings, a star, a strip or a blaze on the face and white socks or stockings on the legs, and each mane and tail is a shade lighter, darker, redder or grayer than the next within the coat's natural range.
@@ -973,6 +978,7 @@ Use those only for testing a branch.
   Inside, each ground floor is a full shop floor with rows of display tables, more pendant lamps and wider lighting.
   Jade's Jewelers has glass showcases on dark wood cabinets with brass rims, rings, watches and necklaces on blue velvet inside, two glass towers on plinths and a red runner from the door to the counter.
   Bea's Bakery sells from white glass pastry cases holding trays of croissants, buns and cakes, with loaves on the wall racks, a two-tier cake stand and flour sacks, on a black-and-white tiled floor.
+  Owen's Tack is a saddlery, with pairs of saddles on stands on low wood platforms between the racks of saddle pads, on a dark plank floor.
   Their ceilings are flat and plastered with a crown molding, and the supermarket, feed warehouse and vet clinic have rows of glowing ceiling panels.
   The walls show their age, with soot, rain streaks and dirt on the brick, render and concrete, and a dark stone plinth runs along the foot of each storefront.
   Their upper floors have real windows set in brick, render or stone, with frames, sills, lintels and glass that lights up at night, brick string courses, rain downpipes and a few window air conditioners.
@@ -983,7 +989,7 @@ Use those only for testing a branch.
   The Crown Hotel (20 coins) and the City Horse Market's bunkhouse (10 coins) also put you up for the night.
 - **City Horse Market grounds**: four city blocks behind a fence and a timber gate with the market's name, where the country road ends.
   Inside: the market office (where you buy),
-  a brick sale hall lit by hanging lamps and a row of high windows down each side, under a roof with clear panels along the ridge, with a sawdust auction ring, tiered stands split by an aisle from the doors, the auctioneer's box and the sale board, two stable barns with 48 stalls behind hinged doors on posts, four paddocks with hay feeders and troughs, a fenced try-out arena with jumps and a covered viewing stand, a round pen, the farrier and vet shed, an open hay barn stacked with bales, covered wash racks, a bunkhouse with bunk beds where a night costs 10 coins, and parked trucks and horse trailers.
+  a brick sale hall lit by hanging lamps and a row of high windows down each side, under a roof with clear panels along the ridge, with a sawdust auction ring, tiered stands split by an aisle from the doors, the auctioneer's box and the sale board, two stable barns with 48 stalls behind hinged doors on posts, four paddocks of dry, trodden grass with hay feeders and troughs, a fenced try-out arena with jumps and a covered viewing stand, a round pen, the farrier and vet shed, an open hay barn stacked with bales, covered wash racks, a bunkhouse with bunk beds where a night costs 10 coins, and parked trucks and horse trailers.
   Its sixteen horses for sale stand around the grounds, each with a card when you walk up.
   Traveling there from the map brings you to the front gate, facing in.
 - **Far trees** are drawn as tree cards, so no gray slabs stand on the horizon.
@@ -994,7 +1000,7 @@ Use those only for testing a branch.
 - **Hills and caves**: rolling hills across the open country, and each cave mouth sits in a rock face at the front of its own hill that a horse can climb from the sides.
   The tundra's slopes are gentler, and horse and rider keep their feet on the ground going downhill.
 - **Camping**: far from the ranch you can pitch a tent and a campfire wherever you are for 100 coins and sleep there till morning (button from 8 PM, in the action column above the riding buttons, where "Stay the night" also shows at a homestead).
-  Every campfire, yours, a traveler's or one at a camp out in the world, is a ring of rounded fieldstones round charred logs with glowing coals and a few small, soft flames, yellow at the root and orange at the tips, that waver like a real fire, and the fire you pitch throws a warm, flickering light.
+  Every campfire, yours, a traveler's or one at a camp out in the world, is a ring of rounded fieldstones round charred logs with glowing coals and a few small, see-through glowing flames, a yellow core inside each orange tongue, each one stretching and leaning on its own like a real fire, with a faint wisp of smoke rising above, and the fire you pitch throws a warm, flickering light.
   There is no camping in the city: there, the same spot in the column tells you to find a hotel instead.
   At midnight, if you are far from home, the game asks whether to camp or go home to bed for free.
 - **World map screen** (Map button): the land stays fogged until you explore it, but every landmark is marked from the start without a name, so you can see there is something to find.

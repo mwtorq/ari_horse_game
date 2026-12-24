@@ -2897,7 +2897,8 @@ COUNTRY_MODELS = [("Lighthouse", c_lighthouse), ("RuinWall", c_ruinwall), ("Ruin
 def export_country():
     for name, fn in COUNTRY_MODELS:
         clear()
-        export([fn()], name, smooth=name in ("RockArch", "Hoodoo", "Cairn", "Waterfall", "Igloo", "Palm", "BluffLedge"))
+        made = fn()                                                      # one object, or a list (Campfire: logs + flames)
+        export(made if isinstance(made, list) else [made], name, smooth=name in ("RockArch", "Hoodoo", "Cairn", "Waterfall", "Igloo", "Palm", "BluffLedge"))
 
 
 # ------------------------------------------------------------------ the city canal (B1061)
@@ -4657,8 +4658,46 @@ def campfire():
         a = rnd.uniform(0, 2 * math.pi)
         rr = rnd.uniform(0.05, 0.24)
         _fire_stone(m, "g_ember", (math.cos(a) * rr, math.sin(a) * rr, 0.08), (0.04, 0.035, 0.03), rnd)
-    # the flames are soft see-through cards added in Unity (WorldTown.AddFlames), not solid cones
-    return m.finish()
+    # the flames: five small see-through tongues (WorldTown makes g_flame / g_flamecore glowing and see-through),
+    # each its own object with its pivot at its root, so World.CampfireFlames can make each one waver on its own.
+    # A tongue is three teardrop sheets crossed at 60 degrees, faced both ways, with a smooth 16-step outline:
+    # an orange outer tongue round a smaller yellow core.
+    def tongue(fm, mat, h, w, yaw):
+        prof = []
+        for i in range(17):
+            t = i / 16
+            half = w * 0.5 * math.sin(math.pi * min(1.0, 0.18 + t * 0.92)) ** 0.7 * (1 - t) ** 0.45
+            prof.append((max(half, 0.0005), h * t))
+        outline = prof + [(-a_, z) for a_, z in reversed(prof[1:-1])]
+        for k in range(3):
+            ang = yaw + k * math.pi / 3
+            ca, sa = math.cos(ang), math.sin(ang)
+            pts = [(a_ * ca, a_ * sa, z) for a_, z in outline]
+            fm.poly(mat, pts)
+            fm.poly(mat, pts[::-1])
+    flames = []
+    for k in range(5):
+        a = 2 * math.pi * k / 5 + rnd.uniform(-0.3, 0.3)
+        rr = 0.0 if k == 0 else rnd.uniform(0.04, 0.1)
+        h = 0.3 if k == 0 else rnd.uniform(0.17, 0.25)
+        yaw = rnd.uniform(0, math.pi / 3)
+        fm = Mesh("Flame%d" % k)
+        tongue(fm, "g_flame", h, h * 0.46, yaw)
+        tongue(fm, "g_flamecore", h * 0.55, h * 0.3, yaw + 0.5)
+        ob = fm.finish_raw()
+        ob.location = (math.cos(a) * rr, math.sin(a) * rr, 0.08)
+        flames.append(ob)
+    # a wisp of smoke: four soft gray puffs (t_smoke, see-through) that World.CampfireFlames lifts, swells and lets
+    # go in turn, so a thin trail rises from the fire
+    smoke = []
+    for k in range(4):
+        sm = Mesh("Smoke%d" % k)
+        _fire_stone(sm, "t_smoke", (0, 0, 0), (0.06, 0.06, 0.055), rnd)
+        ob = sm.finish()
+        ob.location = (0.02 * k, -0.015 * k, 0.4 + 0.22 * k)                    # a still shows a rising trail
+        ob.scale = (1 + 0.3 * k,) * 3
+        smoke.append(ob)
+    return [m.finish()] + flames + smoke
 
 
 def driftwood():
