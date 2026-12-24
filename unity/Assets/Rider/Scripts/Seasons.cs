@@ -112,7 +112,7 @@ namespace Rider
         static Volume snowVolume;
 
         /// <summary>Winter's brighter exposure (B436): snow under a low winter sun rendered mid-gray (about 150 of 255),
-        /// so a global volume opens the exposure by a third of a stop while snow lies. Priority 1: above the ranch
+        /// so a global volume opens the exposure by 0.4 of a stop while snow lies. Priority 1: above the ranch
         /// grading (0), below the drawn style's own volume (5), which sets its own exposure.</summary>
         static Volume SnowVolume()
         {
@@ -120,7 +120,7 @@ namespace Rider
             var profile = ScriptableObject.CreateInstance<VolumeProfile>();
             profile.hideFlags = HideFlags.DontSave;
             var color = profile.Add<ColorAdjustments>(false);
-            color.postExposure.Override(0.32f);
+            color.postExposure.Override(0.4f);
             var go = new GameObject("Snow Light Volume") { hideFlags = HideFlags.DontSave };
             snowVolume = go.AddComponent<Volume>();
             snowVolume.isGlobal = true;
