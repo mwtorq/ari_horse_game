@@ -3499,6 +3499,34 @@ def lm_busdepot_in(m):
     for k in range(2):
         m.box("t_wood", (x0 + 0.04, 22.0 + k * 1.6, 1.05), (0.06, 1.0, 2.1))
         m.box("t_white", (x0 + 0.08, 22.0 + k * 1.6, 2.3), (0.02, 0.4, 0.3))
+    # realism pass: route signs over the counter and the board, a route map, a clock, luggage, posters, bins,
+    # a coffee kiosk, and bay numbers with route boards out on the platforms
+    m.box("t_blue", (8.0, y1 - 0.08, 2.9), (6.0, 0.06, 0.6))
+    text(m, "TICKETS", 8.0, y1 - 0.12, 2.9, 0.32, "t_white", depth=0.01)
+    m.box("t_blue", (-4.0, y1 - 0.08, 5.3), (8.0, 0.06, 0.5))
+    text(m, "DEPARTURES", -4.0, y1 - 0.12, 5.3, 0.26, "t_white", depth=0.01)
+    m.box("t_white", (0.5, y1 - 0.06, 2.2), (2.4, 0.04, 1.6))                 # route map
+    for q, mt in enumerate(("t_red", "t_blue", "t_green", "g_orange")):
+        m.box(mt, (0.5, y1 - 0.09, 1.7 + q * 0.32), (2.0, 0.01, 0.05), rot=(0, 0.2 * (q - 1.5), 0))
+    m.cyl("t_white", (-12.0, y1 - 0.06, 5.0), 0.5, 0.04, sides=20, rot=RXq(90))
+    m.box("g_black", (-12.0, y1 - 0.09, 5.1), (0.04, 0.02, 0.4))
+    m.box("g_black", (-11.85, y1 - 0.09, 5.0), (0.3, 0.02, 0.04))
+    for k in range(4):                                                    # suitcases by the benches
+        m.box(("g_leather", "t_red", "t_blue", "g_black")[k], (-12.5 + k * 3.7, 17.6, 0.35), (0.45, 0.25, 0.7))
+        m.box("g_black", (-12.5 + k * 3.7, 17.6, 0.78), (0.2, 0.04, 0.12))
+    for k in range(3):
+        painting(m, x0, 17.0 + k * 2.6, 2.6, 1.0, 1.4, axis='y', sgn=1, seed=600 + k * 3, frame="t_iron")
+    for x in (-3.0, 3.0):
+        m.cyl("g_black", (x, y0 + 0.6, 0.0), 0.25, 0.8, sides=10)
+    m.box("t_wood", (x1 - 1.8, 23.5, 0.55), (2.2, 0.8, 1.1))                  # coffee kiosk
+    m.box("g_black", (x1 - 1.4, 23.5, 1.3), (0.4, 0.35, 0.45))
+    m.box("g_orange", (x1 - 1.8, 23.5, 2.6), (2.4, 1.0, 0.1))
+    for k in range(4):
+        y = -18 + 9 * k
+        for i, x in enumerate((-12, 0, 12)):
+            m.cyl("t_iron", (x - 2.0, y + 0.9, 0.24), 0.05, 2.8, sides=6)
+            m.box("t_blue", (x - 2.0, y + 0.88, 2.8), (1.4, 0.06, 0.6))
+            text(m, "BAY " + str(k * 3 + i + 1), x - 2.0, y + 0.84, 2.8, 0.22, "t_white", depth=0.01)
     return 58, 58, 8.5
 
 
