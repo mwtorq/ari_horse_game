@@ -643,16 +643,16 @@
         {
           "name": "Black",
           "source": "horse_coat_black.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_black.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_friesian_black.jpg",
           "tint": [
             1,
             1,
             1
           ],
           "hair": [
-            0.2,
-            0.2,
-            0.2
+            0.12,
+            0.12,
+            0.13
           ]
         }
       ],
@@ -830,7 +830,7 @@
         {
           "name": "Palomino",
           "source": "horse_coat_palomino.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_palomino.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_quarterhorse_palomino.jpg",
           "tint": [
             1,
             1,
@@ -1135,16 +1135,16 @@
         {
           "name": "Black",
           "source": "horse_coat_black.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_black.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_mustang_black.jpg",
           "tint": [
             1,
             1,
             1
           ],
           "hair": [
-            0.22,
-            0.22,
-            0.22
+            0.24,
+            0.2,
+            0.17
           ]
         },
         {
@@ -1547,16 +1547,16 @@
         {
           "name": "Dapple gray",
           "source": "horse_coat_palomino.jpg",
-          "texture": "Breeds/Art/Textures/horse_coat_dapplegray.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_andalusian_dapplegray.jpg",
           "tint": [
             1,
             1,
             1
           ],
           "hair": [
-            0.92,
-            0.92,
-            0.92
+            0.95,
+            0.95,
+            0.95
           ]
         },
         {
@@ -1644,11 +1644,11 @@
         {
           "name": "Golden",
           "source": "horse_coat_palomino.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_palomino.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_haflinger_golden.jpg",
           "tint": [
-            1.0,
-            0.84,
-            0.7
+            1,
+            1,
+            1
           ],
           "hair": [
             0.99,
@@ -1764,16 +1764,16 @@
         {
           "name": "Dapple gray",
           "source": "horse_coat_palomino.jpg",
-          "texture": "Breeds/Art/Textures/horse_coat_dapplegray.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_percheron_dapplegray.jpg",
           "tint": [
-            0.95,
-            0.95,
-            0.97
+            1,
+            1,
+            1
           ],
           "hair": [
-            0.55,
-            0.55,
-            0.58
+            0.4,
+            0.4,
+            0.42
           ]
         },
         {
@@ -2122,11 +2122,11 @@
         {
           "name": "Dun",
           "source": "",
-          "texture": "Breeds/Art/Textures/horse_coat_dun.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_fjord_dun.jpg",
           "tint": [
-            0.96,
-            0.86,
-            0.74
+            1,
+            1,
+            1
           ],
           "hair": [
             0.92,
@@ -3126,7 +3126,7 @@
         {
           "name": "Palomino",
           "source": "horse_coat_palomino.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_palomino.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_welshpony_palomino.jpg",
           "tint": [
             1,
             1,

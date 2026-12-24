@@ -325,6 +325,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24 (B1020):** "Between Timber Pond and Hilltop Lookout needs some landmarks": Hillside Chapel (white country chapel with a churchyard),
   Ridge Vineyard (vine rows on the slope with a winery barn) and the Standing Stones (an old stone ring on the hilltop),
   on a lane from the east road to the logging camp.
+- 2026-12-24: No camping inside the city; riders stay at the Grand Hotel, the Crown Hotel or the City Horse Market's bunk room instead (user: "cannot camp in the city - need to stay at hotels/horse markets/etc.").
+- 2026-12-24: The Canal Bridge stands over a real canal three blocks long, which runs under the cross streets and ends in culverts at both sides (user: "Canal Bridge should go over a canal").
 
 ## 6. Ranch, barn and house
 

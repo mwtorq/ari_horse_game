@@ -343,7 +343,13 @@ jobs:
       # the server" (runs 51508853512 and 51511108799, Dec 24, both at the start of BuildPlayer). Capping the
       # container at 13 GB keeps about 3 GB of RAM for the runner; past the cap the editor uses the swap file.
 
+      - name: Start the memory log
+        run: nohup bash unity/Tools/ci/memlog.sh > "$RUNNER_TEMP/memlog.txt" 2>&1 &
+
+      # Exports take 20-30 min, and up to about 45 with all 440 stills; past 70 the step has hung or is swapping,
+      # so stop it before the 75-minute job limit and print the memory log (B1120).
       - name: Generate scene and export Xcode project
+        timeout-minutes: 70
         uses: game-ci/unity-builder@v5
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -361,6 +367,10 @@ jobs:
           allowDirtyBuild: true
           dockerMemoryLimit: 13312m
           customParameters: -ranchScreenshot /github/workspace/build/screenshots/ranch-editor.png -ranchShots ${{ needs.plan.outputs.shots }}
+
+      - name: Show the memory log
+        if: always()
+        run: tail -n 160 "$RUNNER_TEMP/memlog.txt" || true
 
       - name: Upload ranch screenshot
         if: always()
@@ -719,8 +729,13 @@ jobs:
             unity-library-android-v1-${{ hashFiles('unity/Packages/manifest.json', 'unity/ProjectSettings/ProjectVersion.txt') }}-
             unity-library-android-v1-
 
+      - name: Start the memory log
+        run: nohup bash unity/Tools/ci/memlog.sh > "$RUNNER_TEMP/memlog.txt" 2>&1 &
+
       # No stills here: the iOS export renders them, and the scene is the same one.
+      # Cold APK builds take 37-49 min; past 70 the step has hung or is swapping, so stop it early with the memory log.
       - name: Generate scene and build the APK
+        timeout-minutes: 70
         uses: game-ci/unity-builder@v5
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -746,6 +761,10 @@ jobs:
           androidKeyaliasName: ${{ secrets.ANDROID_KEYALIAS_NAME || steps.key.outputs.alias }}
           androidKeyaliasPass: ${{ secrets.ANDROID_KEYALIAS_PASS || steps.key.outputs.pass }}
           customParameters: -ranchScreenshot /github/workspace/build/screenshots/ranch-editor.png -ranchShots none
+
+      - name: Show the memory log
+        if: always()
+        run: tail -n 160 "$RUNNER_TEMP/memlog.txt" || true
 
       - name: Remove the signing key file
         if: always()

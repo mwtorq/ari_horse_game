@@ -2882,6 +2882,104 @@ def export_country():
         export([fn()], name, smooth=name in ("RockArch", "Hoodoo", "Cairn", "Waterfall", "Igloo", "Palm"))
 
 
+# ------------------------------------------------------------------ the city canal (B1061)
+# User, Dec 24: "Canal Bridge should go over a canal". The Canal Bridge block's canal runs on through the blocks
+# either side, under the two cross streets, and ends in stone culverts that carry it on under the city. The pieces
+# match LmCanal: canal along X, walls at y +-12.6, floor 3.2 m down; the water surface is the world's river ribbon
+# (make_world.py), so these pieces carry no water of their own.
+def _canal_walls(m, x0, x1, steps=False):
+    L, cx = x1 - x0, (x0 + x1) / 2
+    for sy in (-1, 1):
+        m.box("t_stone", (cx, sy * 12.6, -1.6), (L, 1.2, 3.2))                    # walls
+        m.box("t_stone", (cx, sy * 12.4, 0.15), (L, 1.6, 0.3))                    # coping
+        m.box("c_dark", (cx, sy * 11.99, -1.05), (L, 0.02, 0.25))                 # the damp line at the water
+    m.box("t_stone", (cx, 0, -3.2), (L, 24, 0.3))                                 # floor
+
+
+def _canal_rail(m, x0, x1, sy):
+    for x in range(int(math.ceil(x0)), int(x1) + 1, 4):
+        m.cyl("t_iron", (x, sy * 12.0, 0.3), 0.05, 1.0, sides=6)
+    m.box("t_iron", ((x0 + x1) / 2, sy * 12.0, 1.3), (x1 - x0, 0.06, 0.08))
+
+
+def _canal_quay_sides(m, x0, x1, gap=None):
+    L, cx = x1 - x0, (x0 + x1) / 2
+    for sy in (-1, 1):
+        m.box("t_cobble", (cx, sy * 21, -0.1), (L, 18, 0.2))                      # the quays
+        if gap and sy == gap[2]:
+            _canal_rail(m, x0, gap[0], sy)
+            _canal_rail(m, gap[1], x1, sy)
+        else:
+            _canal_rail(m, x0, x1, sy)
+        for x in range(int(x0) + 6, int(x1) - 3, 12):                             # iron mooring rings on the coping
+            m.cyl("t_iron", (x, sy * 12.15, 0.33), 0.12, 0.08, sides=10)
+
+
+def _canal_steps(m, x0, sy):
+    """Stone steps down the wall to the water, along the wall, from x0 toward +x."""
+    for k in range(10):
+        z = -0.25 - 0.3 * k
+        m.box("t_stone", (x0 + 0.5 + 0.55 * k, sy * 11.4, z - 0.15), (0.55, 1.2, 0.3 + 0.3 * k))
+
+
+def c_canalend():
+    """The last block of the canal: its west end (local -x) closes in a wall with an arched stone culvert that takes
+    the water on under the city, behind an iron grille."""
+    m = Mesh("CanalEnd")
+    _canal_walls(m, -29.4, 30)
+    _canal_quay_sides(m, -30, 30, gap=(4.0, 10.0, 1))
+    _canal_steps(m, 4.0, 1)
+    m.box("t_stone", (-29.4, -8.4, -1.5), (1.2, 7.2, 3.6))                        # the end wall either side of the arch
+    m.box("t_stone", (-29.4, 8.4, -1.5), (1.2, 7.2, 3.6))
+    m.box("t_stone", (-29.4, 0, -0.35), (1.2, 9.6, 1.3))                          # above the arch
+    for k in range(10):                                                           # the arch ring, voussoir by voussoir
+        a0, a1 = math.pi * k / 10, math.pi * (k + 1) / 10
+        y0, y1 = -4.8 * math.cos(a0), -4.8 * math.cos(a1)
+        z0, z1 = -2.6 + 1.9 * math.sin(a0), -2.6 + 1.9 * math.sin(a1)
+        m.beam("t_stone", (-28.75, y0, z0), (-28.75, y1, z1), 0.25, 0.7)
+    m.box("c_dark", (-30.6, 0, -1.9), (1.2, 9.6, 2.6))                            # the dark tunnel beyond
+    for y in [-4.2 + 0.6 * k for k in range(15)]:                                 # the grille
+        m.cyl("t_iron", (-29.0, y, -3.05), 0.035, 2.0 + 1.6 * math.sqrt(max(0.0, 1 - (y / 4.8) ** 2)), sides=6)
+    m.box("t_stone", (-29.4, 0, 0.15), (1.6, 26.4, 0.3))                          # coping over the end wall
+    _canal_rail(m, -29.4, -29.4, 1)
+    for k in range(7):                                                            # the railing across the end
+        m.cyl("t_iron", (-29.6, -12.0 + 4.0 * k, 0.3), 0.05, 1.0, sides=6)
+    m.box("t_iron", (-29.6, 0, 1.3), (0.06, 24.0, 0.08))
+    for x in (-18.0, 18.0):
+        for sy in (-1, 1):
+            m.cyl("t_iron", (x, sy * 13.0, 0.0), 0.16, 0.55, sides=10, r1=0.13)
+    return m.finish()
+
+
+def c_canalstreetbridge():
+    """A cross street over the canal: a 14 m wide stone road bridge on a low arch, with parapets; the canal walls and
+    floor run on underneath. The street runs along y."""
+    m = Mesh("CanalStreetBridge")
+    _canal_walls(m, -7, 7)
+    m.box("c_asphalt", (0, 0, -0.15), (11.0, 27.6, 0.3))                          # the roadway, level with the street
+    for sx in (-1, 1):
+        m.box("c_concrete", (sx * 6.25, 0, -0.05), (1.5, 27.6, 0.3))              # sidewalks
+        m.box("t_stone", (sx * 6.85, 0, 0.45), (0.5, 26.0, 0.8))                  # parapets
+        m.box("t_stone", (sx * 6.85, 0, 0.88), (0.65, 26.2, 0.12))
+        for sy in (-1, 1):
+            m.box("t_stone", (sx * 6.85, sy * 13.4, 0.6), (0.8, 0.8, 1.2))        # end piers
+    for k in range(9):                                                            # the arch faces seen from the canal
+        a0, a1 = math.pi * k / 9, math.pi * (k + 1) / 9
+        y0, y1 = -12.0 * math.cos(a0), -12.0 * math.cos(a1)
+        z0, z1 = -2.9 + 2.3 * math.sin(a0), -2.9 + 2.3 * math.sin(a1)
+        for sx in (-1, 1):
+            m.beam("t_stone", (sx * 6.9, y0, z0), (sx * 6.9, y1, z1), 0.3, 0.6)
+    for sx in (-1, 1):                                                            # spandrels between the arch and the deck
+        for k in range(8):
+            y = -10.5 + 3.0 * k
+            zt = -2.9 + 2.3 * math.sqrt(max(0.0, 1 - (y / 12.0) ** 2))
+            m.box("t_stone", (sx * 6.9, y, (zt - 0.3) / 2), (0.3, 3.0, max(0.1, -0.3 - zt)))
+    m.box("t_stone", (0, 0, -0.45), (13.8, 24.0, 0.3))                            # the vault's soffit under the road
+    return m.finish()
+
+
+COUNTRY_MODELS += [("CanalEnd", c_canalend), ("CanalStreetBridge", c_canalstreetbridge)]   # B1061
+
 # ------------------------------------------------------------------ the west between the sea and the desert (B1010-B1019)
 # Westport's harbor, the Heron Marsh boardwalk and the Old Mission ruins. Blender: z up, the front faces -y.
 def c_netshed():
@@ -3026,14 +3124,14 @@ def c_missionfacade():
     W, T, H = 11.0, 1.2, 7.0
     dw, dh = 2.4, 3.4                                                             # doorway
     for x0, x1 in ((-W / 2, -dw / 2), (dw / 2, W / 2)):
-        m.box("t_plaster", ((x0 + x1) / 2, 0, H / 2), (x1 - x0, T, H))
-    m.box("t_plaster", (0, 0, (dh + 1.2 + H) / 2), (dw, T, H - dh - 1.2))
+        m.box("t_plaster_ochre", ((x0 + x1) / 2, 0, H / 2), (x1 - x0, T, H))
+    m.box("t_plaster_ochre", (0, 0, (dh + 1.2 + H) / 2), (dw, T, H - dh - 1.2))
     n_ = 16                                                                       # the round arch over the door: wall strips
     for k in range(n_):                                                           # down to a half circle
         x0, x1 = -dw / 2 + dw * k / n_, -dw / 2 + dw * (k + 1) / n_
         xm = (x0 + x1) / 2
         z0 = dh + math.sqrt(max(0.0, (dw / 2) ** 2 - xm * xm)) * 0.95
-        m.box("t_plaster", (xm, 0, (z0 + dh + 1.2) / 2), (x1 - x0, T, dh + 1.2 - z0))
+        m.box("t_plaster_ochre", (xm, 0, (z0 + dh + 1.2) / 2), (x1 - x0, T, dh + 1.2 - z0))
     for k in range(17):                                                           # a worn stone edge round the arch
         a0 = math.pi * k / 17
         m.box("t_stone", ((dw / 2 + 0.12) * math.cos(a0 + math.pi / 34), -T / 2 - 0.04, dh + (dw / 2 + 0.12) * math.sin(a0 + math.pi / 34) * 0.95),
@@ -3044,32 +3142,32 @@ def c_missionfacade():
     for s_ in (-1, 1):
         m.box("t_wood_old", (s_ * 0.6, -0.35, dh / 2), (1.05, 0.1, dh - 0.05), rot=(0, 0, s_ * 0.35))   # doors standing ajar
     for s_ in (-1, 1):                                                            # pilasters and a stepped cornice
-        m.box("t_plaster", (s_ * 2.4, -0.7, 2.8), (0.6, 0.3, 5.6))
-        m.box("t_plaster", (s_ * 2.4, -0.75, 5.75), (0.85, 0.4, 0.3))
+        m.box("t_plaster_ochre", (s_ * 2.4, -0.7, 2.8), (0.6, 0.3, 5.6))
+        m.box("t_plaster_ochre", (s_ * 2.4, -0.75, 5.75), (0.85, 0.4, 0.3))
     m.box("c_dark", (0, -0.62, 5.6), (0.8, 0.06, 1.1))                            # the statue niche
     m.cyl("c_dark", (0, -0.62, 4.75), 0.35, 0.06, sides=14, rot=Matrix.Rotation(math.radians(90), 4, 'X'))   # round window
     pts = [(-W / 2, H), (-W / 2 + 1.2, H + 0.5), (-2.6, H + 1.2), (2.6, H + 1.2), (W / 2 - 1.2, H + 0.5), (W / 2, H)]
     for (xa, za), (xb, zb) in zip(pts, pts[1:]):                                  # the curved parapet
-        m.box("t_plaster", ((xa + xb) / 2, 0, (za + zb) / 2 - 0.35), (abs(xb - xa) + 0.25, T, (za + zb) / 2 - H + 0.7))
+        m.box("t_plaster_ochre", ((xa + xb) / 2, 0, (za + zb) / 2 - 0.35), (abs(xb - xa) + 0.25, T, (za + zb) / 2 - H + 0.7))
     bz = H + 1.2                                                                  # the bell gable
     for x in (-2.3, -0.1, 2.1):
-        m.box("t_plaster", (x + 0.1, 0, bz + 1.1), (0.6, 0.7, 2.2))
-    m.box("t_plaster", (0, 0, bz + 2.45), (5.0, 0.7, 0.5))
-    m.box("t_plaster", (0, 0, bz + 2.95), (2.4, 0.7, 0.5))
-    m.box("t_plaster", (0, 0, bz + 3.55), (0.18, 0.18, 0.7))                      # a plain cross
-    m.box("t_plaster", (0, 0, bz + 3.65), (0.55, 0.18, 0.16))
+        m.box("t_plaster_ochre", (x + 0.1, 0, bz + 1.1), (0.6, 0.7, 2.2))
+    m.box("t_plaster_ochre", (0, 0, bz + 2.45), (5.0, 0.7, 0.5))
+    m.box("t_plaster_ochre", (0, 0, bz + 2.95), (2.4, 0.7, 0.5))
+    m.box("t_plaster_ochre", (0, 0, bz + 3.55), (0.18, 0.18, 0.7))                      # a plain cross
+    m.box("t_plaster_ochre", (0, 0, bz + 3.65), (0.55, 0.18, 0.16))
     m.cyl("t_iron", (1.0, 0, bz + 0.85), 0.35, 0.7, sides=14, r1=0.18)            # the bell, in the right arch
     m.box("t_timber", (1.0, 0, bz + 1.7), (1.6, 0.14, 0.14))
-    for k in range(11):                                                           # bare adobe where the plaster fell:
+    for k in range(11):                                                           # lime wash still left on the adobe:
         x, z = rng.uniform(-W / 2 + 0.8, W / 2 - 0.8), rng.uniform(0.3, H - 0.8)       # ragged patches of small pieces
         if abs(x) < dw / 2 + 0.6 and z < dh + 1.8:
             continue
         for j in range(5):
-            m.box("t_plaster_ochre", (x + rng.uniform(-0.45, 0.45), -T / 2 - 0.006 - 0.004 * j, z + rng.uniform(-0.25, 0.25)),
+            m.box("t_plaster", (x + rng.uniform(-0.45, 0.45), -T / 2 - 0.006 - 0.004 * j, z + rng.uniform(-0.25, 0.25)),
                   (rng.uniform(0.25, 0.7), 0.012, rng.uniform(0.15, 0.4)))
-    m.box("t_plaster_ochre", (0, -T / 2 - 0.006, 0.25), (W - 0.2, 0.012, 0.5))  # the splash line at the foot
+    m.box("t_plaster", (0, -T / 2 - 0.006, 0.25), (W - 0.2, 0.012, 0.5))  # the splash line at the foot
     for k in range(8):                                                            # fallen chunks at its foot
-        m.box("t_plaster_ochre", (rng.uniform(-W / 2, W / 2), rng.uniform(-2.2, -0.9), 0.15),
+        m.box("t_plaster", (rng.uniform(-W / 2, W / 2), rng.uniform(-2.2, -0.9), 0.15),
               (rng.uniform(0.3, 0.7), rng.uniform(0.3, 0.6), rng.uniform(0.2, 0.4)), rot=(0, 0, rng.uniform(0, 3)))
     return m.finish()
 
