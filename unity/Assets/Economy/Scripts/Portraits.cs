@@ -66,9 +66,9 @@ namespace Economy
         public static void Draw(Rect r, Texture t)
         {
             GUI.color = new Color(1f, 1f, 1f, 0.12f);
-            GUI.DrawTexture(r, Texture2D.whiteTexture);
+            Ranch.RanchHud.Shape(r, Texture2D.whiteTexture);
             GUI.color = Color.white;
-            if (t != null) GUI.DrawTexture(r, t, ScaleMode.ScaleToFit);
+            if (t != null) Ranch.RanchHud.Shape(r, t, ScaleMode.ScaleToFit);
         }
 
         void Update()

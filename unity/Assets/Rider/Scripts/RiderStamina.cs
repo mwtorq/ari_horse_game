@@ -128,11 +128,11 @@ namespace Rider
             label.fontSize = Mathf.Max(12, Ranch.RanchHud.FontBase / 40);
             var bar = new Rect(r.x, r.yMax + 2f, r.width, Mathf.Max(5f, r.height * 0.1f));
             GUI.color = new Color(0f, 0f, 0f, 0.45f * shown);
-            GUI.DrawTexture(new Rect(bar.x - 1f, bar.y - 1f, bar.width + 2f, bar.height + 2f), Texture2D.whiteTexture);
+            Ranch.RanchHud.Shape(new Rect(bar.x - 1f, bar.y - 1f, bar.width + 2f, bar.height + 2f), Texture2D.whiteTexture);
             Color fill = Winded ? new Color(0.86f, 0.33f, 0.24f) : Stamina < 0.25f ? new Color(0.93f, 0.66f, 0.28f) : new Color(0.55f, 0.8f, 0.42f);
             fill.a = 0.95f * shown;
             GUI.color = fill;
-            GUI.DrawTexture(new Rect(bar.x, bar.y, bar.width * Stamina, bar.height), Texture2D.whiteTexture);
+            Ranch.RanchHud.Shape(new Rect(bar.x, bar.y, bar.width * Stamina, bar.height), Texture2D.whiteTexture);
             if (Time.time < noteUntil)
             {
                 const string text = "Out of breath: walk for a bit";

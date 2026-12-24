@@ -262,7 +262,7 @@ namespace Economy
             GUI.depth = -12;
             Rect p = PanelRect();
             GUI.color = new Color(0f, 0f, 0f, 0.84f);
-            GUI.DrawTexture(p, Texture2D.whiteTexture);
+            Ranch.RanchHud.Shape(p, Texture2D.whiteTexture);
             GUI.color = Color.white;
             float pad = u * 0.9f, y = p.y + pad;
             string owner = Owner(shop);
@@ -275,9 +275,9 @@ namespace Economy
                 string coins = RanchWallet.Coins.ToString(), gems = RanchWallet.Gems.ToString();
                 float wc = label.CalcSize(new GUIContent(coins)).x + 4f, wg = label.CalcSize(new GUIContent(gems)).x + 4f;
                 float total = ih * 2f + wc + wg + u * 2.4f, x = p.x + (p.width - total) / 2f;
-                GUI.DrawTexture(new Rect(x, y, ih, ih), RanchHud.Coin); x += ih + u * 0.3f;
+                Ranch.RanchHud.Shape(new Rect(x, y, ih, ih), RanchHud.Coin); x += ih + u * 0.3f;
                 Ranch.RanchHud.Label(new Rect(x, y, wc, ih), coins, label); x += wc + u * 1.5f;
-                GUI.DrawTexture(new Rect(x, y, ih, ih), RanchHud.Gem); x += ih + u * 0.3f;
+                Ranch.RanchHud.Shape(new Rect(x, y, ih, ih), RanchHud.Gem); x += ih + u * 0.3f;
                 Ranch.RanchHud.Label(new Rect(x, y, wg, ih), gems, label);
                 y += ih + u * 0.6f;
             }

@@ -537,6 +537,16 @@ namespace World
 
         void OnGUI()
         {
+            // Open, the map is a full-screen page: the HUD under it draws nothing, not even its icons (B1170).
+            if (!IsOpen) { DrawMap(); return; }
+            Ranch.RanchHud.Cover();
+            Ranch.RanchHud.MenuDraws(true);
+            try { DrawMap(); }
+            finally { Ranch.RanchHud.MenuDraws(false); }
+        }
+
+        void DrawMap()
+        {
             if (!loaded) return;
             GUI.depth = -50;                                      // above the HUD
             if (pixel != null && Time.unscaledTime < fadeUntil)
@@ -551,7 +561,7 @@ namespace World
                 var ts = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true, fontSize = Mathf.RoundToInt(tu * 0.85f) };
                 var tr = new Rect(GameScreen.width * 0.14f, GameScreen.height * 0.2f, GameScreen.width * 0.72f, tu * 2.6f);
                 GUI.color = new Color(0.05f, 0.07f, 0.06f, 0.72f);
-                GUI.DrawTexture(tr, pixel);
+                Ranch.RanchHud.Shape(tr, pixel);
                 GUI.color = Color.white;
                 Ranch.RanchHud.Label(tr, toast, ts);
             }
@@ -581,7 +591,7 @@ namespace World
             button.fontSize = Mathf.RoundToInt(u * 0.8f);
 
             GUI.color = new Color(0.07f, 0.09f, 0.08f, 0.94f);
-            GUI.DrawTexture(new Rect(0, 0, sw, sh), pixel);
+            Ranch.RanchHud.Shape(new Rect(0, 0, sw, sh), pixel);
             GUI.color = Color.white;
 
             float bar = u * 2.6f;
@@ -645,17 +655,17 @@ namespace World
                 if (picked == pi)
                 {
                     GUI.color = Color.white;
-                    GUI.DrawTexture(new Rect(s.x - d - 4f, s.y - d - 4f, 2f * d + 8f, 2f * d + 8f), pixel);
+                    Ranch.RanchHud.Shape(new Rect(s.x - d - 4f, s.y - d - 4f, 2f * d + 8f, 2f * d + 8f), pixel);
                 }
                 GUI.color = new Color(0f, 0f, 0f, 0.85f);
-                GUI.DrawTexture(new Rect(s.x - d - 1f, s.y - d - 1f, 2f * d + 2f, 2f * d + 2f), pixel);
+                Ranch.RanchHud.Shape(new Rect(s.x - d - 1f, s.y - d - 1f, 2f * d + 2f, 2f * d + 2f), pixel);
                 GUI.color = can ? new Color(1f, 0.92f, 0.55f, 1f) : new Color(0.72f, 0.72f, 0.7f, 1f);
-                GUI.DrawTexture(new Rect(s.x - d, s.y - d, 2f * d, 2f * d), pixel);
+                Ranch.RanchHud.Shape(new Rect(s.x - d, s.y - d, 2f * d, 2f * d), pixel);
                 if (p.cave)
                 {
                     // every cave carries the same dark mouth, so none stands out
                     GUI.color = new Color(0.06f, 0.05f, 0.05f, 1f);
-                    GUI.DrawTexture(new Rect(s.x - d * 0.5f, s.y - d * 0.35f, d, d * 1.35f), pixel);
+                    Ranch.RanchHud.Shape(new Rect(s.x - d * 0.5f, s.y - d * 0.35f, d, d * 1.35f), pixel);
                 }
             }
             ExtraMarkers?.Invoke(ToScreen, u);
@@ -689,7 +699,7 @@ namespace World
                 if (clash) continue;                                  // no room on any side: its name is in the list a tap opens
                 labelRects.Add(r);
                 GUI.color = new Color(0f, 0f, 0f, pi == picked ? 0.75f : 0.45f);
-                GUI.DrawTexture(r, pixel);
+                Ranch.RanchHud.Shape(r, pixel);
                 GUI.color = Color.white;
                 Ranch.RanchHud.Label(r, p.Shown, label);
             }
@@ -701,7 +711,7 @@ namespace World
                 var m = GUI.matrix;
                 GUIUtility.RotateAroundPivot(v.eulerAngles.y, s);
                 GUI.color = Color.white;
-                GUI.DrawTexture(new Rect(s.x - d, s.y - d, 2f * d, 2f * d), dot);     // texture's top (v = 1) is the arrow tip
+                Ranch.RanchHud.Shape(new Rect(s.x - d, s.y - d, 2f * d, 2f * d), dot);     // texture's top (v = 1) is the arrow tip
                 GUI.matrix = m;
             }
 
@@ -730,7 +740,7 @@ namespace World
             // travel bar under the map: what to do, or the chosen place and its button
             var hint = new Rect(box.x, box.yMax, box.width, u * 2.4f);
             GUI.color = new Color(0.05f, 0.07f, 0.06f, 0.78f);
-            GUI.DrawTexture(hint, pixel);
+            Ranch.RanchHud.Shape(hint, pixel);
             GUI.color = Color.white;
             if (Found(picked) && picked < places.Length)
             {
@@ -745,7 +755,7 @@ namespace World
             {
                 var cr = ClusterRect(box, u);
                 GUI.color = new Color(0.05f, 0.07f, 0.06f, 0.96f);
-                GUI.DrawTexture(cr, pixel);
+                Ranch.RanchHud.Shape(cr, pixel);
                 GUI.color = Color.white;
                 float row = u * 2.4f;
                 Ranch.RanchHud.Label(new Rect(cr.x + u * 0.6f, cr.y, cr.width - u * 1.2f, row), "Which place?", title);

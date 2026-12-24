@@ -5,8 +5,8 @@ Run from unity/ (Blender's bpy module, as build_theater_hall.py):
 For each of the 16 people in PEOPLE it imports Assets/People/Art/Models/<name>.fbx, poses the skeleton sitting
 (thighs forward, shins down, hands in the lap, fingers drawn in), bakes the pose, drops the alpha-cut lashes and decimates the head and the body apart (HEAD_TRIS, BODY_TRIS). Writes <out_dir>/crowd_busts.json
 (per person: its atlas cells and its triangles as [is_head, positions relative to the pelvis in meters,
-Blender axes, facing -y, texture UVs of its own head or body map]) and Assets/Theater/Art/Textures/theater_crowd_atlas.jpg: an 8 x 8 grid of 256 px cells, four
-per person (head, then the three body colorways), so one material draws the whole house.
+Blender axes, facing -y, texture UVs of its own head or body map]) and Assets/Theater/Art/Textures/theater_crowd_atlas.jpg: 2048 x 2048, a 256 px square
+for each person's head (top two rows) and for each of their three body colorways, so one material draws the whole house.
 The Rocketbox models and textures are MIT licensed (Assets/People/Art/ROCKETBOX_LICENSE.md).
 """
 import json, os, sys
@@ -21,19 +21,17 @@ PEOPLE = ["RB_Business_Female_01", "RB_Business_Female_02", "RB_Business_Male_01
           "RB_Male_Adult_10", "RB_Male_Adult_13", "RB_Male_Adult_17"]
 SUITS = 5                     # the first five wear dark suits: the orchestra and the private boxes use them
 HEAD_TRIS, BODY_TRIS = 200, 240     # triangles per person: the face is what people look at
-GRID, CELL = 8, 256
+CELL = 256                     # an 8 x 8 grid: the 16 heads in the top two rows, then the 48 clothes colorways
+ATLAS_W, ATLAS_H = 2048, 2048
+FACE_GAMMA = 0.8
 MODELS = os.path.join("Assets", "People", "Art", "Models")
 PTEX = os.path.join("Assets", "People", "Art", "Textures")
 ATLAS = os.path.join("Assets", "Theater", "Art", "Textures", "theater_crowd_atlas.jpg")
 
 
-def cell_uv(cell, u, v):
-    """Moves a 0..1 texture coordinate into atlas cell number cell (row-major from the top left), with a small
-    inset so mip levels don't bleed between cells."""
-    cx, cy = cell % GRID, cell // GRID
-    u = min(max(u, 0.0), 1.0) * 0.98 + 0.01
-    v = min(max(v, 0.0), 1.0) * 0.98 + 0.01
-    return (cx + u) / GRID, (GRID - 1 - cy + v) / GRID
+def rect(x, y, size):
+    """The UV rectangle [u0, v0, u1, v1] of the atlas square of size px whose top left pixel is (x, y)."""
+    return [x / ATLAS_W, 1 - (y + size) / ATLAS_H, (x + size) / ATLAS_W, 1 - y / ATLAS_H]
 
 
 def seated(name):
@@ -96,18 +94,23 @@ def seated(name):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    atlas = Image.new("RGB", (GRID * CELL, GRID * CELL), (40, 36, 34))
+    atlas = Image.new("RGB", (ATLAS_W, ATLAS_H), (40, 36, 34))
     people = []
     for i, name in enumerate(PEOPLE):
         pieces, mats = seated(name)
         rb = mats[0].split("_")[0]                         # the Rocketbox id, e.g. f001
-        cells = {"head": 4 * i, "body": [4 * i + 1, 4 * i + 2, 4 * i + 3]}
+        spots = [((i % 8) * CELL, (i // 8) * CELL, CELL)]
+        spots += [(((16 + 3 * i + k) % 8) * CELL, ((16 + 3 * i + k) // 8) * CELL, CELL) for k in range(3)]
+        cells = {"head": rect(*spots[0]), "body": [rect(*sp) for sp in spots[1:]]}
         files = ["RB_%s_head_col.jpg" % rb, "RB_%s_body_col.jpg" % rb, "RB_%s_body_v1_col.jpg" % rb,
                  "RB_%s_body_v2_col.jpg" % rb]
-        for k, f in enumerate(files):
-            c = 4 * i + k
-            im = Image.open(os.path.join(PTEX, f)).convert("RGB").resize((CELL, CELL), Image.LANCZOS)
-            atlas.paste(im, ((c % GRID) * CELL, (c // GRID) * CELL))
+        for (x, y, size), f in zip(spots, files):
+            im = Image.open(os.path.join(PTEX, f)).convert("RGB").resize((size, size), Image.LANCZOS)
+            if f.endswith("_head_col.jpg"):
+                # The house lights come from the stage side and leave faces in hard shade, so the faces are lifted
+                # here (a gentle gamma), which keeps the one plain lit material.
+                im = im.point(lambda c: int(255 * (c / 255.0) ** FACE_GAMMA + 0.5))
+            atlas.paste(im, (x, y))
         tris = []
         for low, head in pieces:
             uvl = low.uv_layers.active.data
@@ -118,7 +121,7 @@ def main():
         people.append({"name": name, "cells": cells, "tris": tris})
         print("RESULT bust", name, rb, "tris", len(tris))
     atlas.save(ATLAS, quality=88)
-    json.dump({"grid": GRID, "suits": SUITS, "people": people}, open(os.path.join(OUT, "crowd_busts.json"), "w"),
+    json.dump({"suits": SUITS, "people": people}, open(os.path.join(OUT, "crowd_busts.json"), "w"),
               separators=(",", ":"))
 
 

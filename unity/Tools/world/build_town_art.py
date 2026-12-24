@@ -37,7 +37,7 @@ FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Ass
 SIGN_FONT = FONT                   # signs use the game font too (B700)
 
 # meters per texture repeat for planar UVs
-UVS = {"t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
+UVS = {"t_smokepuff": 1.0, "t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
        "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_wood_old": 2.0, "t_white": 2.0, "t_snow": 3.0,
        "t_corr": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
        "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
@@ -4709,21 +4709,23 @@ def campfire():
         ob = fm.finish_raw()
         ob.location = (math.cos(a) * rr, math.sin(a) * rr, 0.08)
         flames.append(ob)
-    # a wisp of smoke: four soft gray puffs (t_smoke, see-through) that World.CampfireFlames lifts, swells and lets
-    # go in turn, so a thin trail rises from the fire
+    # a wisp of smoke: six flat 1 m cards with a soft, fuzzy puff texture (t_smokepuff, faded to nothing at the edge)
+    # that World.CampfireFlames turns to face the camera, lifts, swells and lets go in turn, so a soft trail rises.
+    # The puff is painted around the texture's corner: the planar UVs of a card centered on its origin run -0.5..0.5.
     smoke = []
     for k in range(6):
         sm = Mesh("Smoke%d" % k)
-        _fire_stone(sm, "t_smoke", (0, 0, 0), (0.07, 0.07, 0.065), rnd)
-        ob = sm.finish()
-        ob.location = (0.015 * k, -0.012 * k, 0.4 + 0.18 * k)                   # a still shows a rising trail
-        ob.scale = (1 + 0.3 * k,) * 3
+        sm.poly("t_smokepuff", [(-0.5, 0, -0.5), (0.5, 0, -0.5), (0.5, 0, 0.5), (-0.5, 0, 0.5)])   # the card that faces you
+        sm.poly("t_smokepuff", [(0, -0.5, -0.5), (0, 0.5, -0.5), (0, 0.5, 0.5), (0, -0.5, 0.5)])   # a crossed one, so a still
+        ob = sm.finish_raw()
+        ob.location = (0.015 * k, -0.012 * k, 0.45 + 0.17 * k)                  # a still shows a rising trail
+        ob.scale = (0.45 * (1 + 0.3 * k),) * 3
         smoke.append(ob)
     # sparks: tiny glowing specks that CampfireFlames flings up out of the fire and lets fade at the top
     sparks = []
     for k in range(8):
         sp = Mesh("Spark%d" % k)
-        g = bmesh.ops.create_icosphere(sp.bm, subdivisions=1, radius=0.007)
+        g = bmesh.ops.create_icosphere(sp.bm, subdivisions=1, radius=0.016)
         sp._tag({f for v in g["verts"] for f in v.link_faces}, "g_spark")
         ob = sp.finish()
         ob.location = (rnd.uniform(-0.08, 0.08), rnd.uniform(-0.08, 0.08), 0.3 + 0.12 * k)

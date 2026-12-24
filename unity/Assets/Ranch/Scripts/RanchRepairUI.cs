@@ -95,9 +95,9 @@ namespace Ranch
             {
                 float t = Mathf.Clamp01((Time.time - workStart) / working.seconds);
                 GUI.color = new Color(0f, 0f, 0f, 0.55f);
-                GUI.DrawTexture(b, white);
+                Ranch.RanchHud.Shape(b, white);
                 GUI.color = new Color(0.55f, 0.78f, 0.42f, 0.95f);
-                GUI.DrawTexture(new Rect(b.x, b.y, b.width * t, b.height), white);
+                Ranch.RanchHud.Shape(new Rect(b.x, b.y, b.width * t, b.height), white);
                 GUI.color = Color.white;
                 Ranch.RanchHud.Label(b, (working.verb == "Clear" ? "Clearing..." : working.verb == "Paint" ? "Painting..." : "Working..."), label);
             }

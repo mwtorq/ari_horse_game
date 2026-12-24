@@ -270,7 +270,7 @@ namespace Rider
 
             Rect p = PanelRect();
             GUI.color = new Color(0f, 0f, 0f, 0.8f);
-            GUI.DrawTexture(p, Texture2D.whiteTexture);
+            Ranch.RanchHud.Shape(p, Texture2D.whiteTexture);
             GUI.color = Color.white;
             float pad = u * 0.8f, y = p.y + pad;
             Ranch.RanchHud.Label(new Rect(p.x, y, p.width, u * 1.8f), (inCity ? CityShopName : ShopName) + $"   (coins {RanchWallet.Coins})", title);
@@ -341,7 +341,7 @@ namespace Rider
             bool forShows = ShowPick(it.cat) == it.id;
             // A pale card, so dark and light clothes both read on it.
             GUI.color = wearing || forShows ? new Color(0.99f, 0.95f, 0.8f, 0.97f) : new Color(0.93f, 0.92f, 0.89f, 0.95f);
-            GUI.DrawTexture(c, Texture2D.whiteTexture);
+            Ranch.RanchHud.Shape(c, Texture2D.whiteTexture);
             float bh = Mathf.Min(bh0, c.height * 0.22f), nameH = u * 2.3f, m = u * 0.3f;
             bool two = owned && it.show && it.id != "noHat";
             float buttonsH = bh * (two ? 2f : 1f) + m * (two ? 2f : 1f);
@@ -350,7 +350,7 @@ namespace Rider
             if (icon != null && pic.height > 8f)
             {
                 GUI.color = it.id == "noHat" ? new Color(0.45f, 0.45f, 0.45f, 1f) : new Color(it.color.r, it.color.g, it.color.b, 1f);
-                GUI.DrawTexture(pic, icon, ScaleMode.ScaleToFit, true);
+                Ranch.RanchHud.Shape(pic, icon, ScaleMode.ScaleToFit, true);
             }
             GUI.color = new Color(0.12f, 0.11f, 0.1f);
             Ranch.RanchHud.Label(new Rect(c.x + m, pic.yMax, c.width - m * 2f, nameH), it.name, cardName);
@@ -365,7 +365,7 @@ namespace Rider
                 GUI.enabled = true;
                 float cs = bh * 0.62f;
                 float tx = b1.center.x - button.CalcSize(new GUIContent(it.price.ToString())).x * 0.5f - cs - 2f;
-                GUI.DrawTexture(new Rect(tx, b1.center.y - cs * 0.5f, cs, cs), Ranch.RanchHud.Coin);
+                Ranch.RanchHud.Shape(new Rect(tx, b1.center.y - cs * 0.5f, cs, cs), Ranch.RanchHud.Coin);
             }
             else
             {
