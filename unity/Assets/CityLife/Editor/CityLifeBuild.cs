@@ -894,7 +894,8 @@ namespace CityLife.EditorTools
                     cam.transform.LookAt(riderAt + Vector3.up * 1.4f + d * 3f);
                     Render(render, cam, dir, names[2]);
                     // From behind, for the POLICE panel and the saddle cloth.
-                    cam.transform.position = riderAt - d * 7f + r * 2.5f + Vector3.up * 2.4f;
+                    Vector3 hf = horse != null ? CityLife.Flat(horse.transform.forward).normalized : d;
+                    cam.transform.position = riderAt - hf * 7f + new Vector3(hf.z, 0f, -hf.x) * 2.5f + Vector3.up * 2.4f;
                     cam.transform.LookAt(riderAt + Vector3.up * 1.5f);
                     Render(render, cam, dir, "city-life-rider-back.png");
                 }
