@@ -136,6 +136,7 @@ namespace World.EditorTools
             TryShot(() => Overview(shots + "/world-overview-close.png", new Vector3(500f, 2300f, -2000f), new Vector3(500f, 0f, 500f), 52f));
             TryShot(() => GroundShots(shots));
             TryShot(() => ShopInsideShots(shots));
+            TryShot(() => SeamShots(shots));
             _ = scene;
         }
 
@@ -809,6 +810,48 @@ namespace World.EditorTools
         /// <summary>Inside several shops (B511 goods): from just inside the door toward the counter and back shelves.
         /// Placed from the "ShopDoor" markers (6.5 m out from the shop's center along its front), so layout moves
         /// need no camera edits.</summary>
+        /// <summary>
+        /// Diagnostic stills for the gray hill past the ranch's north edge and the black seam there (seasons thread,
+        /// Dec 24): the same two views drawn as the game draws them, then with the far-ground base map pushed out of
+        /// sight, then with the finest land detail, so the stills say which of the two makes the difference.
+        /// </summary>
+        static void SeamShots(string dir)
+        {
+            var cam = ShotCamera(55f, 3500f);
+            var terrains = UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsSortMode.None);
+            var keep = terrains.Select(t => (t.basemapDistance, t.heightmapPixelError)).ToArray();
+            try
+            {
+                var views = new (string name, Vector3 from, Vector3 to)[]
+                {
+                    ("north", new Vector3(0f, 16f, 150f), new Vector3(0f, 0f, 450f)),
+                    ("air", new Vector3(0f, 140f, 120f), new Vector3(0f, 0f, 330f)),
+                };
+                for (int pass = 0; pass < 3; pass++)
+                {
+                    for (int i = 0; i < terrains.Length; i++)
+                    {
+                        terrains[i].basemapDistance = pass == 1 ? 20000f : keep[i].basemapDistance;
+                        terrains[i].heightmapPixelError = pass == 2 ? 1f : keep[i].heightmapPixelError;
+                    }
+                    foreach (var v in views)
+                    {
+                        var p = new Vector3(v.from.x, GroundAt(v.from.x, v.from.z) + v.from.y, v.from.z);
+                        var q = new Vector3(v.to.x, GroundAt(v.to.x, v.to.z), v.to.z);
+                        cam.transform.position = p;
+                        cam.transform.rotation = Quaternion.LookRotation(q - p);
+                        Render(cam, $"{dir}/world-seam-{v.name}-{(pass == 0 ? "game" : pass == 1 ? "nobasemap" : "finest")}.png", 1280, 720);
+                    }
+                }
+            }
+            finally
+            {
+                for (int i = 0; i < terrains.Length; i++)
+                    (terrains[i].basemapDistance, terrains[i].heightmapPixelError) = keep[i];
+                UnityEngine.Object.DestroyImmediate(cam.gameObject);
+            }
+        }
+
         static void ShopInsideShots(string dir)
         {
             var cam = ShotCamera(68f, 200f);
