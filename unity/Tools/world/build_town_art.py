@@ -23,6 +23,7 @@ CAVES_ONLY = "--caves-only" in argv          # only the explorable caves (B524)
 MER_ONLY = "--mer-only" in argv              # only the mer-city models and their room boxes (B528)
 COUNTRY_ONLY = "--country-only" in argv  # only the country models of the bigger world (B688)
 LANDMARKS_ONLY = "--landmarks-only" in argv  # only the city landmarks and the sign sheet (B674)
+RIDGE_ONLY = "--ridge-only" in argv          # only the chapel, winery, vines and stones on the east ridge (ridge_art.py, B1020)
 argv = [a for a in argv if not a.startswith("--")]
 PH, DATA, ART = argv[0], argv[1], argv[2]
 GOODS_SRC = argv[3] if len(argv) > 3 else None
@@ -4375,8 +4376,18 @@ def export_caves():
         export(cave_system(k), "CaveSystem%d" % k, smooth=True)
 
 
+def export_ridge():
+    import ridge_art                             # Hillside Chapel, Ridge Vineyard, Standing Stones (B1020-B1029)
+    ridge_art.export_ridge(globals())
+
+
 def main():
     global GOODS, shop_goods
+    if RIDGE_ONLY:
+        sign_atlas(json.load(open(os.path.join(DATA, "props.json")))["signs"])
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        export_ridge()
+        return
     if CAVES_ONLY:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         export_caves()
@@ -4592,6 +4603,7 @@ def main():
     export_mer()
     export_landmarks()
     export_country()
+    export_ridge()
 
 
 def export_mer():
