@@ -224,6 +224,8 @@ Farther out:
   The cathedral nave has a ribbed stone vault, with diagonal ribs crossing each bay and gilt bosses where they meet.
   The Police Station and the hospital have suspended tile ceilings with lit panels; the police lobby has a wainscot, a clock, a city map and plants, and the hospital has handrails, a green guide line on the floor to the ward and landscape prints.
   The fire station has steel beams and joists over the engines, painted bay lines, trench drains, wheel chocks, a hose drying rack and caged work lamps.
+  The library reading room and the courthouse hall and courtroom have coffered ceilings with gilt bosses.
+  The art gallery has frosted lay-lights in its ceiling, another bench and two more sculptures, and the bus terminal hall has steel ceiling beams with lit strips between them.
   It also has a Main Street of shops, a market square and the Grand Hotel, with the City Horse Market on the southwest edge where the road comes in and a gem mine just outside
 - **desert** dunes and a desert village to the southwest
 - snowy **tundra** and a winter village to the southeast
