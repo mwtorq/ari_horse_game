@@ -4587,7 +4587,8 @@ def arena_hall_in(m):
             m.box("t_wood", (xs + sx * 0.0 - sx * 0.25, y, 1.3), (0.4, 0.12, 0.1))
             m.box("g_leather", (xs - sx * 0.35, y, 1.42), (0.4, 0.55, 0.25))
             m.beam("g_leather", (xs - sx * 0.08, y + 0.35, 1.8), (xs - sx * 0.08, y + 0.35, 1.1), 0.03)
-    m.box("g_black", (-7.0, 0.0, 0.012), (2.6, d - 2.0, 0.02))
+    for my in (-4.5, 4.5):                                               # two rubber mats at the stall ends
+        m.box("g_black", (-7.0, my, 0.03), (2.0, 1.6, 0.02))
     m.box("t_green", (-6.5, y1 - 2.6, 0.45), (0.7, 1.1, 0.35))                # wheelbarrow
     m.cyl("g_black", (-6.5, y1 - 3.25, 0.2), 0.2, 0.08, sides=10, rot=RY(90))
     m.beam("t_wood", (-7.6, y1 - 0.4, 0.0), (-7.7, y1 - 0.35, 1.6), 0.025)       # fork and broom against the wall
