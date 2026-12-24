@@ -114,6 +114,8 @@ namespace Ranch.EditorTools
                 catch (Exception e) { Debug.LogWarning("[People] shots failed: " + e); }
                 try { Travelers.EditorTools.TravelerShots.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B790
                 catch (Exception e) { Debug.LogWarning("[Travelers] shots failed: " + e); }
+                try { CityLife.EditorTools.CityLifeBuild.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B1050-B1053
+                catch (Exception e) { Debug.LogWarning("[CityLife] shots failed: " + e); }
             }
             catch (Exception e)
             {
@@ -135,15 +137,46 @@ namespace Ranch.EditorTools
             catch (Exception e) { Debug.LogWarning("[Style] skipped: " + e); }
 
             MemoryReport();
+            FreeEditorMemory("after the stills");
             // Static batching off and far places' meshes moved to Resources (B800-B802), before the land is streamed,
             // so the check stills of a place stand on its ground.
             try { RanchMemoryBuild.Prepare(scene, Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }
             catch (Exception e) { Debug.LogWarning("[Memory] memory steps skipped: " + e); }
+            FreeEditorMemory("after the memory steps");
             // Far land loads only near the player (B540). Last, after every still.
             try { RanchTileStream.Prepare(scene); }
             catch (Exception e) { Debug.LogWarning("[Ranch] land streaming skipped: " + e); }
 
+            // Let go of everything the scene builders and stills loaded before the player is built (B809: the CI
+            // container peaked at 12.97 of 13 GB in the player build, with about 9.6 GB still held from building
+            // the scene). BuildPlayer opens the saved scene again by itself.
+            FreeEditorMemory("before the player build");
             return scene;
+        }
+
+        /// <summary>Closes the open scene and frees every asset nothing still uses, then logs the editor's memory
+        /// (B809). Statics that scripts hold are kept as roots, so nothing a later step still reads goes away.</summary>
+        internal static void FreeEditorMemory(string when)
+        {
+            try
+            {
+                long before = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576;
+                AssetDatabase.SaveAssets();
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                EditorUtility.UnloadUnusedAssetsImmediate(true);
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                GC.Collect();
+                long after = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576;
+                Debug.Log($"[Memory] editor freed {when}: allocated {before} -> {after} MB, managed heap {UnityEngine.Profiling.Profiler.GetMonoHeapSizeLong() / 1048576} MB, " +
+                          $"system {GetProcessMb()} MB");
+            }
+            catch (Exception e) { Debug.LogWarning("[Memory] editor free skipped: " + e.Message); }
+        }
+
+        static long GetProcessMb()
+        {
+            try { return System.Diagnostics.Process.GetCurrentProcess().WorkingSet64 / 1048576; } catch (Exception) { return -1; }
         }
 
         [MenuItem("Ranch/Save Editor Screenshot")]
@@ -297,7 +330,81 @@ namespace Ranch.EditorTools
                         Render(cam, Path.Combine(dir, $"ranch-head-{file}.png"), 1280, 720);
                         Debug.Log($"[Ranch] face still {file}: posed {posed}");
                     }
+                    // Sweat after a hard gallop (B784), beside the dry coat, from the side.
+                    cam.fieldOfView = 38f;
+                    cam.transform.position = t.position + t.right * 4.6f + Vector3.up * 1.5f + t.forward * 0.4f;
+                    cam.transform.LookAt(t.position + Vector3.up * 1.1f);
+                    foreach (var (file, amount) in new[] { ("coat-dry", 0f), ("coat-sweat", 1f) })
+                    {
+                        calm.SampleAnimation(anim.gameObject, 1.4f);
+                        face.SweatForStill(amount);
+                        Render(cam, Path.Combine(dir, $"ranch-head-{file}.png"), 1280, 720);
+                    }
+                    face.RinseSweat();
+                    // Hoof dust at a gallop on dry ground (B785), puffs from four strikes along the lane behind the hooves.
+                    var dust = UnityEngine.Object.FindFirstObjectByType<Ranch.RanchHoofDust>();
+                    if (dust != null)
+                    {
+                        Vector3 g = t.position;
+                        var strikes = new[] { g + t.forward * 0.9f - t.right * 0.15f, g + t.forward * 0.6f + t.right * 0.15f,
+                                              g - t.forward * 0.6f - t.right * 0.15f, g - t.forward * 0.9f + t.right * 0.15f };
+                        Ranch.RanchHoofDust.PoseForStill(dust, strikes, t.forward, cam);
+                        Render(cam, Path.Combine(dir, "ranch-head-hoof-dust.png"), 1280, 720);
+                        foreach (Transform p in dust.transform) p.gameObject.SetActive(false);
+                    }
+                    // Hoof prints in dry dirt (B1001): a walking line of prints behind the horse, the nearest fresh and the
+                    // farthest older and fading, seen low and close along the lane.
+                    var prints = UnityEngine.Object.FindFirstObjectByType<Ranch.RanchHoofPrints>();
+                    if (prints != null)
+                    {
+                        // The nearest lane to the horse (it stands on grass, where no prints are left).
+                        Vector3 pg = t.position, pf = t.forward;
+                        if (!Ranch.RanchHoofPrints.FindLane(t.position, 25f, out pg, out pf))
+                        { pg = t.position; pf = t.forward; Debug.LogWarning("[Ranch] hoof prints still: no lane near the horse"); }
+                        Vector3 pr = Vector3.Cross(Vector3.up, pf);
+                        var trail = new Vector3[10];
+                        var trailAge = new float[10];
+                        for (int pk = 0; pk < trail.Length; pk++)
+                        {
+                            trail[pk] = pg + pf * (pk * 0.42f) + pr * ((pk % 2 == 0) ? -0.12f : 0.12f);
+                            trailAge[pk] = pk * 7f;
+                        }
+                        cam.fieldOfView = 40f;
+                        cam.transform.position = pg - pf * 1.3f + pr * 0.3f + Vector3.up * 0.8f;
+                        cam.transform.LookAt(pg + pf * 1.4f);
+                        Ranch.RanchHoofPrints.PoseForStill(prints, trail, pf, trailAge, cam);
+                        Debug.Log($"[Ranch] hoof prints still at {pg}, along {pf}");
+                        Render(cam, Path.Combine(dir, "ranch-head-hoof-prints.png"), 1280, 720);
+                        prints.ClearStill();
+                    }
                     if (added) UnityEngine.Object.DestroyImmediate(face);
+                }
+                // Resting a hind leg (B1002): the left hind cocked on its toe and that hip dropped, from the side and
+                // behind on the resting side.
+                if (calm != null)
+                {
+                    var rest = horse.GetComponent<Ranch.RanchHorseRest>();
+                    bool addedRest = rest == null;
+                    if (addedRest) rest = horse.gameObject.AddComponent<Ranch.RanchHorseRest>();
+                    calm.SampleAnimation(anim.gameObject, 1.4f);
+                    bool posed = rest.PoseForStill(0, out Vector3 toe);
+                    float onSide = Vector3.Dot(toe - t.position, t.right) >= 0f ? 1f : -1f;
+                    Vector3 hind = t.position - t.forward * 0.55f;
+                    // From a little above, so the hooves show over the grass; the same view without the rest beside it.
+                    cam.fieldOfView = 34f;
+                    cam.transform.position = hind + t.right * (onSide * 2.7f) - t.forward * 1.9f + Vector3.up * 1.7f;
+                    cam.transform.LookAt(hind + Vector3.up * 0.4f);
+                    Render(cam, Path.Combine(dir, "ranch-head-rest-leg.png"), 1280, 720);
+                    // The grass covers the hooves: once more without it, to check the tipped toe meets the ground.
+                    var lawns = Terrain.activeTerrains;
+                    var drew = new bool[lawns.Length];
+                    for (int i = 0; i < lawns.Length; i++) { drew[i] = lawns[i].drawTreesAndFoliage; lawns[i].drawTreesAndFoliage = false; }
+                    Render(cam, Path.Combine(dir, "ranch-head-rest-leg-nograss.png"), 1280, 720);
+                    for (int i = 0; i < lawns.Length; i++) lawns[i].drawTreesAndFoliage = drew[i];
+                    calm.SampleAnimation(anim.gameObject, 1.4f);
+                    Render(cam, Path.Combine(dir, "ranch-head-rest-leg-off.png"), 1280, 720);
+                    Debug.Log($"[Ranch] rest-leg still: posed {posed}, resting toe {toe - t.position}");
+                    if (addedRest) UnityEngine.Object.DestroyImmediate(rest);
                 }
             }
             catch (Exception e) { Debug.LogWarning("[Ranch] head stills failed: " + e.Message); }
@@ -526,6 +633,19 @@ namespace Ranch.EditorTools
                     cam.transform.position = t.position + t.forward * 4.8f + Vector3.up * 1.8f + t.right * 0.6f;
                     cam.transform.LookAt(t.position + Vector3.up * 1.5f);
                     Render(cam, Path.Combine(dir, $"ranch-rider-{name}-front.png"), 1280, 720);
+                    // The half seat of a flat gallop (B788), from the side.
+                    if (rr != null && !mountShot)
+                    {
+                        try
+                        {
+                            if (ra != null) { ra.Rebind(); ra.SetBool("Riding", true); ra.Update(0f); ra.Update(0.4f); ra.Update(0.4f); }
+                            cam.transform.position = t.position + t.right * 4.6f + Vector3.up * 1.7f + t.forward * 1.2f;
+                            cam.transform.LookAt(t.position + Vector3.up * 1.5f);
+                            rr.PoseHalfSeatForStill();
+                            Render(cam, Path.Combine(dir, "ranch-rider-half-seat.png"), 1280, 720);
+                        }
+                        catch (Exception e) { Debug.LogWarning("[Ranch] half seat still failed: " + e.Message); }
+                    }
                     // Getting on (B783), seen from the left: stepping up into the iron, then swinging over.
                     if (rr != null && !mountShot)
                     {

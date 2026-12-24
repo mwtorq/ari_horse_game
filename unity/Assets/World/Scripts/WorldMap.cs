@@ -25,6 +25,9 @@ namespace World
         public Texture2D map;                      // north up, covers [-half, half] on x and z
         public float half = 3900f;
         public Place[] places = new Place[0];
+        /// <summary>Other features draw their own small badges on the map here, after the place markers: given the
+        /// world-to-screen mapping of the map as drawn and the map's text unit (Jobs.CityJobs marks the workplaces, B748).</summary>
+        public static System.Action<System.Func<float, float, Vector2>, float> ExtraMarkers;
         public float revealRadius = 260f;          // cleared around the player as they travel
         public float startRadius = 430f;           // cleared around the ranch at the start
         public float nearSpan = 2400f;             // width of the zoomed view (m)
@@ -43,6 +46,18 @@ namespace World
         public static void Open() { if (Find() != null) { IsOpen = true; instance.whole = false; } }
         public static void Close() { IsOpen = false; if (instance != null) instance.Save(); }
         public static void Toggle() { if (IsOpen) Close(); else Open(); }
+
+        /// <summary>Editor HUD stills (hud-worldmap-DEVICE.png): the whole world with every place found, so crowded
+        /// names show how they make room for each other. Nothing is saved.</summary>
+        public static bool StillAll { get; private set; }
+        public static void StillShow(bool show)
+        {
+            if (Find() == null) return;
+            StillAll = show;
+            if (show && !instance.loaded) instance.Load();
+            IsOpen = show;
+            instance.whole = show;
+        }
 
         static WorldMap Find()
         {
@@ -170,6 +185,7 @@ namespace World
 
         readonly System.Collections.Generic.List<int> cluster = new System.Collections.Generic.List<int>();     // found places under one tap
         readonly System.Collections.Generic.List<Rect> labelRects = new System.Collections.Generic.List<Rect>();
+        readonly Rect[] labelTry = new Rect[4];         // where a name may go round its marker
 
         Rect ClusterRect(Rect box, float u)
         {
@@ -178,7 +194,7 @@ namespace World
         }
 
         // found places: 30 per saved number (places 30 and up were added with the homesteads, B406)
-        bool Found(int i) => i >= 0 && i < MaxPlaces && ((i < 30 ? found : i < 60 ? found2 : i < 90 ? found3 : i < 120 ? found4 : i < 150 ? found5 : i < 180 ? found6 : found7) & (1 << (i % 30))) != 0;
+        bool Found(int i) => i >= 0 && i < MaxPlaces && (StillAll || ((i < 30 ? found : i < 60 ? found2 : i < 90 ? found3 : i < 120 ? found4 : i < 150 ? found5 : i < 180 ? found6 : found7) & (1 << (i % 30))) != 0);
         void Mark(int i)
         {
             if (i < 0 || i >= MaxPlaces) return;
@@ -242,22 +258,73 @@ namespace World
                 yaw = portal.targetYaw;
                 return true;
             }
+            // a place whose map point is in its middle but whose way in is at the front (user, Dec 24: "teleport to city
+            // horse market should take you to the front of the market"): arrive outside its gate, facing in
+            foreach (var f in Fronts)
+            {
+                if (pl.name != f.name) continue;
+                yaw = f.yaw;
+                return FindArrival(f.x, f.z, out spot);
+            }
+            return FindArrival(pl.x, pl.z, out spot);
+        }
+
+        /// <summary>Arrival spots at the front of places that are walled grounds. The City Horse Market's gate faces west,
+        /// where the country road ends (3043, 2943); its fence runs at x = 3053.</summary>
+        static readonly (string name, float x, float z, float yaw)[] Fronts =
+        {
+            ("City Horse Market", 3047f, 2943f, 90f),
+        };
+
+        /// <summary>Ground you can stand on: the terrain, or a flat paved surface lying on it (the city's block plates,
+        /// streets and plazas, a small town's square), never a roof, a table or a rock. User, Dec 24: "most landmarks in
+        /// the city say this" ("No clear ground to arrive on there"): the city is paved all over, so a terrain-only test
+        /// found nothing there (B1100).</summary>
+        static bool Walkable(RaycastHit h)
+        {
+            if (h.collider is TerrainCollider) return true;
+            if (h.normal.y < 0.97f) return false;
+            float g = TerrainY(h.point.x, h.point.z, out bool found);
+            return found && h.point.y - g > -0.6f && h.point.y - g < 0.7f;
+        }
+
+        static float TerrainY(float x, float z, out bool found)
+        {
+            foreach (var t in Terrain.activeTerrains)
+            {
+                if (t == null || t.terrainData == null) continue;
+                var o = t.GetPosition();
+                var sz = t.terrainData.size;
+                if (x < o.x || z < o.z || x > o.x + sz.x || z > o.z + sz.z) continue;
+                found = true;
+                return o.y + t.SampleHeight(new Vector3(x, 0f, z));
+            }
+            found = false;
+            return 0f;
+        }
+
+        /// <summary>A clear, dry, fairly level spot near (x, z), searched in rings out to 112 m. Public for the editor
+        /// check that tries every place on the map (WorldBuilder.TravelCheck).</summary>
+        public static bool FindArrival(float x, float z, out Vector3 spot)
+        {
             bool any = false;
             float bestScore = float.MaxValue;
             spot = Vector3.zero;
-            for (int ring = 0; ring <= 10; ring++)
+            for (int ring = 0; ring <= 16; ring++)                          // out to 112 m: a river place sits on the water (B1100)
             {
                 int steps = ring == 0 ? 1 : 10;
                 for (int k = 0; k < steps; k++)
                 {
                     float a = (k + ring * 0.37f) / steps * Mathf.PI * 2f, r = ring * 7f;
-                    var from = new Vector3(pl.x + Mathf.Cos(a) * r, 900f, pl.z + Mathf.Sin(a) * r);
+                    var from = new Vector3(x + Mathf.Cos(a) * r, 900f, z + Mathf.Sin(a) * r);
                     if (!Physics.Raycast(from, Vector3.down, out RaycastHit hit, 1400f, ~0, QueryTriggerInteraction.Ignore)) continue;
-                    if (!(hit.collider is TerrainCollider)) continue;            // a roof, a rock, a fence
+                    if (!Walkable(hit)) continue;                                // a roof, a rock, a fence
                     if (hit.normal.y < 0.92f) continue;                          // too steep to stand on
                     if (hit.point.y < WorldSea.SeaLevel + 0.6f) continue;        // in the water
+                    if (WorldSea.DepthAt(hit.point) > 0.05f) continue;              // a creek, a pond, the canal
+                    // nothing in the way from knee height up (the sphere clears the paving it stands on)
                     bool blocked = false;
-                    foreach (var c in Physics.OverlapSphere(hit.point + Vector3.up * 1.2f, 1.3f, ~0, QueryTriggerInteraction.Ignore))
+                    foreach (var c in Physics.OverlapSphere(hit.point + Vector3.up * 1.5f, 1.1f, ~0, QueryTriggerInteraction.Ignore))
                         if (!(c is TerrainCollider)) { blocked = true; break; }
                     if (blocked) continue;
                     if (!OpenAround(hit.point)) continue;                       // inside a fountain basin, a pen, a nook
@@ -272,8 +339,8 @@ namespace World
             return any;
         }
 
-        /// <summary>True when the ground stays open terrain for 3 m all round: eight rays down must all land on the
-        /// terrain within half a meter of the spot's height (user: "teleport to town puts you IN the fountain": the
+        /// <summary>True when the ground stays open for 3 m all round: eight rays down must all land on walkable ground
+        /// within half a meter of the spot's height (user: "teleport to town puts you IN the fountain": the
         /// middle of a basin is open sky over terrain, but its rim is not).</summary>
         static bool OpenAround(Vector3 p)
         {
@@ -282,7 +349,7 @@ namespace World
                 float a = k * Mathf.PI / 4f;
                 var from = new Vector3(p.x + Mathf.Cos(a) * 3f, p.y + 40f, p.z + Mathf.Sin(a) * 3f);
                 if (!Physics.Raycast(from, Vector3.down, out RaycastHit h, 80f, ~0, QueryTriggerInteraction.Ignore)) return false;
-                if (!(h.collider is TerrainCollider) || Mathf.Abs(h.point.y - p.y) > 0.5f) return false;
+                if (!Walkable(h) || Mathf.Abs(h.point.y - p.y) > 0.5f) return false;
             }
             return true;
         }
@@ -556,6 +623,7 @@ namespace World
                     GUI.DrawTexture(new Rect(s.x - d * 0.5f, s.y - d * 0.35f, d, d * 1.35f), pixel);
                 }
             }
+            ExtraMarkers?.Invoke(ToScreen, u);
             for (int k = -1; k < places.Length; k++)
             {
                 int pi = k < 0 ? picked : k;
@@ -566,11 +634,24 @@ namespace World
                 var s = ToScreen(p.x, p.z);
                 float d = u * 0.34f;
                 float lw = label.CalcSize(new GUIContent(p.Shown)).x + u * 0.5f, lh = u * 0.9f;
-                var r = new Rect(Mathf.Clamp(s.x - lw / 2f, box.x, Mathf.Max(box.x, box.xMax - lw)), s.y + d, lw, lh);
-                bool clash = false;
-                if (pi != picked)
-                    for (int q = 0; q < labelRects.Count && !clash; q++) clash = labelRects[q].Overlaps(r);
-                if (clash) continue;                                  // its name is in the list a tap opens
+                // Under the marker first; if a nearer name already sits there, above it, then to its right or left
+                // (Timber Pond lost its name under Logging Camp's, 265 m north: "Timber Pond disappeared on map?").
+                float cxl = Mathf.Clamp(s.x - lw / 2f, box.x, Mathf.Max(box.x, box.xMax - lw));
+                float cyl = Mathf.Clamp(s.y - lh / 2f, box.y, Mathf.Max(box.y, box.yMax - lh));
+                labelTry[0] = new Rect(cxl, s.y + d, lw, lh);
+                labelTry[1] = new Rect(cxl, s.y - d - lh, lw, lh);
+                labelTry[2] = new Rect(Mathf.Min(s.x + d + 2f, Mathf.Max(box.x, box.xMax - lw)), cyl, lw, lh);
+                labelTry[3] = new Rect(Mathf.Max(box.x, s.x - d - 2f - lw), cyl, lw, lh);
+                var r = labelTry[0];
+                bool clash = pi != picked;
+                if (clash)
+                    for (int ti = 0; ti < labelTry.Length && clash; ti++)
+                    {
+                        r = labelTry[ti];
+                        clash = false;
+                        for (int q = 0; q < labelRects.Count && !clash; q++) clash = labelRects[q].Overlaps(r);
+                    }
+                if (clash) continue;                                  // no room on any side: its name is in the list a tap opens
                 labelRects.Add(r);
                 GUI.color = new Color(0f, 0f, 0f, pi == picked ? 0.75f : 0.45f);
                 GUI.DrawTexture(r, pixel);

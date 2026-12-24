@@ -9,7 +9,8 @@ namespace Jobs.EditorTools
     /// <summary>
     /// The city job places in the generated scene (backlog B748; called by RanchSceneBuilder.Build after the
     /// training places, by reflection): at each workplace of Jobs.CityJobs a coworker by the door and the kit of
-    /// the job, made from models the world already builds (hitch rails, water troughs, hay, barrels, benches, a fair
+    /// the job, made from models the world and the ranch already build (hitch rails, water troughs, hay, barrels, benches,
+    /// practice jumps, street lamps, planters, crates, baskets, wheelbarrows, a wash rack, a fair
     /// tent for the stadium fan stall). Vera's Vet Clinic and Ida's Horse Feed keep their own shopkeepers. At the shop
     /// rows the sidewalk is about 3 m deep, so their kit stays within it (the hitch rail at the curb).
     /// Everything stands on the ground as it is. Also writes CI stills (Shots): jobs-PLACE-before/after.png.
@@ -37,12 +38,12 @@ namespace Jobs.EditorTools
                     ("R:Wheelbarrow", 4.2f, -7.6f, 35f), ("R:H_wooden_crate_01", 4.4f, -13.4f, 10f), ("R:H_wooden_crate_01", 5.3f, -13.6f, -15f),
                     ("R:H_wicker_basket_02", 4.1f, -12.3f, 0f), ("R:WashRack", 7.5f, 14.5f, 0f),
                     ("HitchRail", 5f, 2f, 0f), ("HayStack", 8.2f, -12.8f, 25f), ("Barrel", 5.1f, -5.4f, 0f), ("R:H_wooden_broom", 4.3f, -8.8f, 80f),
-                    ("R:JumpStandards", 10f, -3f, 90f), ("R:JumpStandards", 10f, -6.4f, 90f), ("R:H_wooden_crate_01", 8.8f, -10.6f, 40f) },
+                    ("JumpVertical", 11f, 3f, 90f), ("JumpOxer", 12f, -5f, 90f), ("StreetLamp", 3f, 6.5f, 0f), ("StreetLamp", 3f, -6.5f, 0f), ("Bench", 3f, 9f, 180f), ("R:H_wooden_crate_01", 8.8f, -10.6f, 40f) },
                 coworker = ("Hannah", "Background_Female_Adult_09", "barn manager", 3f, -4f) },
             new Site { id = "plaza", name = "Horse and Rider Plaza", x = 3154f, z = 3076f, face = 0f,
                 kit = new[] { ("HitchRail", 6f, -8f, 0f), ("WaterTrough", 6f, -11.5f, 0f), ("Bench", 4f, 8f, 180f),
                     ("HayStack", 7.5f, -14f, 0f), ("Planter", 2.5f, 4f, 0f), ("Planter", 2.5f, -4f, 0f), ("SignBoard", 3.2f, -2.2f, 0f), ("TrashCan", 4f, 10.5f, 0f),
-                    ("HitchRail", 6f, -2f, 0f), ("R:H_wicker_basket_02", 7.4f, -12.2f, 0f), ("FlowerPot", 2.2f, 1.2f, 0f), ("FlowerPot", 2.4f, -2.2f, 0f) },
+                    ("HitchRail", 6f, -2f, 0f), ("R:H_wicker_basket_02", 7.4f, -12.2f, 0f), ("FlowerPot", 2.2f, 1.2f, 0f), ("FlowerPot", 2.2f, -1.2f, 0f), ("RoadSignHorse", 5f, 4.5f, 0f) },
                 coworker = ("Theo", "Background_Male_Adult_11", "tours and pony rides", 3.5f, -5f) },
             new Site { id = "feed", name = "Ida's Horse Feed", x = 3308.5f, z = 3248.5f, face = 180f,
                 kit = new[] { ("HayStack", 1.6f, -4.4f, 0f), ("Barrel", 1.4f, 2.6f, 0f), ("Barrel", 1.6f, 3.4f, 30f), ("HitchRail", 2.9f, 5.5f, 0f),
@@ -52,19 +53,24 @@ namespace Jobs.EditorTools
             new Site { id = "stadium", name = "City Stadium", x = 4079f, z = 3483f, face = 180f,
                 kit = new[] { ("FairTent", 12f, 14f, 0f), ("Bench", 9f, 9f, 90f), ("TrashCan", 9f, 18f, 0f),
                     ("R:H_wooden_crate_01", 12.6f, 15.4f, 0f), ("R:H_wooden_crate_01", 13.2f, 12.8f, 20f), ("Planter", 9f, 6f, 0f), ("Planter", 9f, 21f, 0f),
-                    ("SignBoard", 9.5f, 12f, 90f), ("StreetLamp", 8f, 16f, 0f) },
+                    ("SignBoard", 9.5f, 12f, 90f), ("StreetLamp", 8f, 16f, 0f),
+                    ("FairTent", 12f, 19.5f, 0f), ("Barrel", 10.6f, 16.8f, 0f), ("RoadSignHorse", 8.5f, 10.5f, 0f), ("HitchRail", 8f, 23f, 0f),
+                    ("Bench", 9f, 25.5f, 90f), ("TrashCan", 9f, 23.8f, 0f), ("FlowerPot", 13.8f, 11.6f, 0f), ("FlowerPot", 13.8f, 22f, 0f), ("TreeGrate", 7f, 4f, 0f),
+                    ("Banner0", 8.2f, 7.5f, 0f), ("Banner1", 8.2f, 13f, 0f), ("Banner0", 8.2f, 18.5f, 0f), ("Banner1", 8.2f, 21.5f, 0f), ("Banner0", 8.2f, 27f, 0f) },
                 coworker = ("Marcus", "Background_Male_Adult_14", "fan shop", 12f, 11.5f) },
             new Site { id = "park", name = "Central Park", x = 3709f, z = 3609f, face = 0f,
                 kit = new[] { ("HitchRail", 30f, 5f, 0f), ("WaterTrough", 30f, 8.5f, 0f), ("Bench", 29f, -4f, 180f),
-                    ("TrashCan", 29f, -6.5f, 0f), ("HayStack", 32f, 11.5f, 0f), ("R:H_wooden_crate_01", 31.2f, 1.5f, 0f) },
+                    ("TrashCan", 29f, -6.5f, 0f), ("HayStack", 32f, 11.5f, 0f), ("R:H_wooden_crate_01", 31.2f, 1.5f, 0f),
+                    ("HomesteadShed", 23f, 11f, 0f), ("RoadSignHorse", 29.5f, -2.5f, 0f), ("LogPile", 24f, 18f, 90f), ("XcLog", 34f, -10f, 0f), ("Barrel", 26.5f, 7.2f, 0f) },
                 coworker = ("Dale", "Background_Male_Adult_16", "park ranger", 28f, 2f) },
             new Site { id = "vet", name = "Vera's Vet Clinic", x = 3282.5f, z = 3229.5f, face = 0f,
                 kit = new[] { ("HitchRail", 2.9f, -4.5f, 0f), ("WaterTrough", 2.3f, -7.6f, 0f),
-                    ("Planter", 1.4f, 2.4f, 0f), ("R:H_wooden_crate_01", 1.2f, -2.4f, 0f), ("R:H_wicker_basket_02", 1.3f, -9.4f, 0f) } },
+                    ("Planter", 1.4f, 2.4f, 0f), ("R:H_wooden_crate_01", 1.2f, -2.4f, 0f), ("R:H_wicker_basket_02", 1.3f, -9.4f, 0f),
+                    ("FlowerPot", 1.2f, 3.6f, 0f), ("FlowerPot", 1.2f, -10.4f, 0f), ("R:H_wooden_crate_01", 1.25f, -3.2f, 25f) } },
             new Site { id = "police", name = "Police Station", x = 3228f, z = 3398f, face = 180f,
                 kit = new[] { ("HitchRail", 5f, 8f, 0f), ("WaterTrough", 5f, 11.5f, 0f), ("HayStack", 6f, -9f, 0f),
                     ("R:Wheelbarrow", 4.6f, -6f, 30f), ("Barrel", 4.4f, 14f, 0f), ("SignBoard", 3.4f, -3f, 0f), ("Planter", 2.5f, 3f, 0f),
-                    ("HitchRail", 5f, 2f, 0f), ("Barrel", 4.6f, 14.8f, 20f), ("R:H_wooden_crate_01", 6.4f, -11.2f, 15f) },
+                    ("HitchRail", 5f, 2f, 0f), ("Barrel", 4.6f, 14.8f, 20f), ("Bench", 3f, -6f, 180f), ("StreetLamp", 3f, 7f, 0f), ("R:H_wooden_crate_01", 6.4f, -11.2f, 15f) },
                 coworker = ("Rivera", "Background_Police_Male_01", "mounted police", 3f, 5f) },
         };
 
@@ -96,11 +102,36 @@ namespace Jobs.EditorTools
                             try { JobsBales.Stack(t, At(t, k.o, k.s), site.face + k.turn, seed++, k.model == "HayBig"); props++; }
                             catch (Exception e) { Debug.LogWarning("[Jobs] bales skipped, plain stack instead: " + e.Message); if (Town("HayStack", At(t, k.o, k.s), site.face + k.turn, t) != null) props++; }
                         }
+                        else if (k.model.StartsWith("Banner"))
+                        {
+                            if (JobsBanners.Make(t, At(t, k.o, k.s), site.face + k.turn, k.model == "Banner1" ? 1 : 0) != null) props++;
+                        }
                         else if (k.model.StartsWith("R:"))
                         {
-                            if (Place(RanchPrefabs + k.model.Substring(2) + ".prefab", k.model.Substring(2), At(t, k.o, k.s), site.face + k.turn, t) != null) props++;
+                            string m = k.model.Substring(2);
+                            var go = AssetDatabase.LoadAssetAtPath<GameObject>(RanchPrefabs + m + ".prefab") != null
+                                ? Place(RanchPrefabs + m + ".prefab", m, At(t, k.o, k.s), site.face + k.turn, t)
+                                : CopyOfRanch(m, At(t, k.o, k.s), site.face + k.turn, t);
+                            if (go != null) props++;
                         }
-                        else if (Town(k.model, At(t, k.o, k.s), site.face + k.turn, t) != null) props++;
+                        else
+                        {
+                            var made = Town(k.model, At(t, k.o, k.s), site.face + k.turn, t);
+                            if (made == null) continue;
+                            props++;
+                            // The stadium stall stands in the stadium's shade: a warm lamp under each tent roof.
+                            if (k.model == "FairTent" && site.id == "stadium")
+                            {
+                                var lamp = new GameObject("StallLamp").AddComponent<Light>();
+                                lamp.transform.SetParent(made.transform, false);
+                                lamp.transform.localPosition = new Vector3(0f, 2.2f, 0f);
+                                lamp.type = LightType.Point;
+                                lamp.color = new Color(1f, 0.86f, 0.62f);
+                                lamp.intensity = 2.4f;
+                                lamp.range = 7f;
+                                lamp.shadows = LightShadows.None;
+                            }
+                        }
                     }
                     if (site.coworker != null)
                     {
@@ -192,6 +223,36 @@ namespace Jobs.EditorTools
             return holder.gameObject;
         }
 
+        /// <summary>A ranch model whose prefab the ranch has not made yet when we run (the wheelbarrow comes with the
+        /// barn gear, after us): the model file itself, wearing the ranch's own materials by name.</summary>
+        static GameObject CopyOfRanch(string model, Vector3 at, float yaw, Transform parent)
+        {
+            var src = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Ranch/Art/Models/" + model + ".fbx");
+            if (src == null) { Debug.LogWarning("[Jobs] no ranch model " + model); return null; }
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(src, parent);
+            go.name = model;
+            go.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+            {
+                var shared = r.sharedMaterials;
+                for (int i = 0; i < shared.Length; i++)
+                {
+                    if (shared[i] == null) continue;
+                    var m = AssetDatabase.LoadAssetAtPath<Material>("Assets/Ranch/Generated/Materials/" + shared[i].name + ".mat");
+                    if (m != null) shared[i] = m; else Debug.LogWarning($"[Jobs] no ranch material '{shared[i].name}' for {model}");
+                }
+                r.sharedMaterials = shared;
+            }
+            foreach (var mf in go.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (mf.sharedMesh == null) continue;
+                var box = mf.gameObject.AddComponent<BoxCollider>();
+                box.center = mf.sharedMesh.bounds.center;
+                box.size = mf.sharedMesh.bounds.size;
+            }
+            return go;
+        }
+
         static GameObject Person(Transform parent, string prefabName, string name, string role, Vector3 at, float yaw)
         {
             var prefab = Load(PeoplePrefabs + prefabName + ".prefab");
@@ -215,6 +276,58 @@ namespace Jobs.EditorTools
 
         // ------------------------------------------------------------------ stills
 
+        static readonly List<SkinnedMeshRenderer> hidden = new List<SkinnedMeshRenderer>();
+        static readonly List<MonoBehaviour> paused = new List<MonoBehaviour>();
+
+        /// <summary>Skinning doesn't run in a batch-mode editor, so a person renders in the bind pose (arms out).
+        /// Put each coworker in the idle pose and render baked copies of their meshes, as the people stills do.</summary>
+        static List<GameObject> BakePeople(Transform site)
+        {
+            var list = new List<GameObject>();
+            int n = 0;
+            foreach (var anim in site.GetComponentsInChildren<Animator>())
+            {
+                try
+                {
+                    anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                    foreach (var mb in anim.GetComponentsInChildren<MonoBehaviour>()) if (mb.enabled) { mb.enabled = false; paused.Add(mb); }    // no wander or look-at during the pose
+                    Debug.Log($"[Jobs] pose {anim.name}: controller {(anim.runtimeAnimatorController != null ? anim.runtimeAnimatorController.name : "none")}, Idle state {anim.HasState(0, Animator.StringToHash("Idle"))}, layers {anim.layerCount}");
+                    anim.Rebind();
+                    foreach (var p in anim.parameters) if (p.name == "Speed") anim.SetFloat("Speed", 0f);
+                    anim.applyRootMotion = false;
+                    float t0 = (0.2f + 0.3f * n++) % 1f;
+                    anim.Play("Idle", 0, t0);
+                    if (anim.layerCount > 1) { anim.SetLayerWeight(1, 0f); anim.Play("Idle", 1, t0); }     // as PeopleShots.Pose
+                    anim.Update(0f);
+                    anim.Update(0f);
+                    foreach (var smr in anim.GetComponentsInChildren<SkinnedMeshRenderer>())
+                    {
+                        if (!smr.enabled || !smr.gameObject.activeInHierarchy) continue;
+                        var mesh = new Mesh();
+                        smr.BakeMesh(mesh, true);
+                        var go = new GameObject("baked " + smr.name);
+                        go.transform.SetPositionAndRotation(smr.transform.position, smr.transform.rotation);
+                        go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                        var mr = go.AddComponent<MeshRenderer>();
+                        mr.sharedMaterials = smr.sharedMaterials;
+                        smr.enabled = false; hidden.Add(smr);
+                        list.Add(go);
+                    }
+                }
+                catch (Exception e) { Debug.LogWarning("[Jobs] coworker pose skipped: " + e.Message); }
+            }
+            return list;
+        }
+
+        static void Unbake(List<GameObject> copies)
+        {
+            foreach (var go in copies) { UnityEngine.Object.DestroyImmediate(go.GetComponent<MeshFilter>().sharedMesh); UnityEngine.Object.DestroyImmediate(go); }
+            foreach (var smr in hidden) if (smr != null) smr.enabled = true;
+            foreach (var mb in paused) if (mb != null) mb.enabled = true;
+            paused.Clear();
+            hidden.Clear();
+        }
+
         /// <summary>jobs-SITE-before.png (without the job kit and coworker) and jobs-SITE-after.png.</summary>
         public static void Shots(string dir, Action<Camera, string> render)
         {
@@ -229,8 +342,8 @@ namespace Jobs.EditorTools
                 foreach (Transform t in root.transform)
                 {
                     string id = t.name.Replace("Job_", "");
-                    Vector3 eye = t.TransformPoint(new Vector3(0f, 0f, 22f)), look = t.TransformPoint(new Vector3(0f, 1.2f, 5f));
-                    if (id == "park") { eye = t.TransformPoint(new Vector3(-6f, 0f, 46f)); look = t.TransformPoint(new Vector3(-4f, 1.2f, 30f)); }
+                    Vector3 eye = t.TransformPoint(new Vector3(0f, 0f, 18f)), look = t.TransformPoint(new Vector3(0f, 1.2f, 5f));
+                    if (id == "park") { eye = t.TransformPoint(new Vector3(-6f, 0f, 42f)); look = t.TransformPoint(new Vector3(-4f, 1.2f, 30f)); }
                     if (id == "stadium") { eye = t.TransformPoint(new Vector3(2f, 0f, 30f)); look = t.TransformPoint(new Vector3(13f, 1.5f, 12f)); }
                     // Shop rows face each other across a street: stand on this side of it, not under the far awnings.
                     if (id == "feed" || id == "vet") { eye = t.TransformPoint(new Vector3(-7f, 0f, 11f)); look = t.TransformPoint(new Vector3(1f, 1.2f, 3f)); }
@@ -253,7 +366,16 @@ namespace Jobs.EditorTools
                     t.gameObject.SetActive(false);
                     render(cam, Path.Combine(dir, $"jobs-{id}-before.png"));
                     t.gameObject.SetActive(true);
-                    render(cam, Path.Combine(dir, $"jobs-{id}-after.png"));
+                    // The horses tied at the plaza and the vet are made near the player in the game (Jobs.JobHorses).
+                    GameObject horse = id == "plaza" ? Jobs.JobHorses.Make(0) : id == "vet" ? Jobs.JobHorses.Make(1) : null;
+                    if (horse != null)
+                    {
+                        var hb = horse.GetComponentInChildren<Renderer>() != null ? horse.GetComponentInChildren<Renderer>().bounds : new Bounds(horse.transform.position, Vector3.zero);
+                        Debug.Log($"[Jobs] still {id}: tied horse {horse.name} at {horse.transform.position}, size {hb.size}, in view {cam.WorldToViewportPoint(hb.center)}");
+                    }
+                    var baked = BakePeople(t);                  // coworkers standing at ease, not in the bind pose
+                    try { render(cam, Path.Combine(dir, $"jobs-{id}-after.png")); }
+                    finally { Unbake(baked); if (horse != null) UnityEngine.Object.DestroyImmediate(horse); }
                 }
             }
             finally

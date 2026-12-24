@@ -1,0 +1,205 @@
+using UnityEngine;
+
+namespace World
+{
+    /// <summary>
+    /// Street lamps that light the towns and the city after dark (townsfolk thread's ask, B756). Kept cheap for the
+    /// 3 GB iPad: the lamps are only a list of points; a small pool of shadowless point lights sits on the lamps
+    /// nearest the camera, and a pool of soft glow quads (a halo at each lamp head and a pool of light on the ground)
+    /// covers the lamps farther off. Nothing exists by day, and nothing is lit unless a lamp is within reach.
+    /// </summary>
+    public class WorldLamps : MonoBehaviour
+    {
+        public Vector3[] lamps;             // lamp bases, world space (set by WorldTown from props.json)
+        public Material glow;               // soft warm dot, alpha blended (made by WorldTown)
+        public float headHeight = 3.45f;    // the bulb of StreetLamp.fbx
+        public float lightRange = 24f;
+        public float lightPower = 16f;
+        public float lightReach = 75f;      // real lights only on lamps this near
+        public float glowReach = 320f;      // halos and ground pools out to here
+        public int maxLights = 6;
+        public int maxGlows = 40;
+        public Material[] windows;          // window glass of the houses and shops (B759): lit from inside after dark
+        public float windowGlow = 0.85f;
+
+        static readonly Color Warm = new Color(1f, 0.83f, 0.56f);
+        static readonly Color Lamplight = new Color(1f, 0.70f, 0.40f);   // a room lit by lamps, seen through the glass
+        float windowsAt = -1f;
+
+        Light[] lights;
+        Transform[] halos, pools;
+        MeshRenderer[] haloR, poolR;
+        Material haloMat, poolMat;
+        Mesh quad;
+        int[] order;
+        float[] dist;
+        float nextSort;
+        Transform holder;
+
+        /// <summary>0 by day, 1 once it is dark: the lamps come on through dusk.</summary>
+        public static float NightAmount()
+        {
+            var clock = Ranch.RanchClock.Instance;
+            return clock == null ? 0f : 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.3f, 0.75f, clock.Daylight));
+        }
+
+        void LateUpdate()
+        {
+            var cam = Camera.main;
+            if (cam == null || lamps == null || lamps.Length == 0) return;
+            float night = NightAmount();
+            if (night <= 0.01f)
+            {
+                SetWindows(0f);
+                if (holder != null && holder.gameObject.activeSelf) holder.gameObject.SetActive(false);
+                return;
+            }
+            Show(cam.transform.position, cam.transform.rotation, night, Time.unscaledTime >= nextSort);
+            SetWindows(night);
+            if (Time.unscaledTime >= nextSort) nextSort = Time.unscaledTime + 0.4f;
+        }
+
+        /// <summary>Places the lights and glows for a viewer. Called every frame at night; the editor's night stills
+        /// call it once (then <see cref="Clear"/>).</summary>
+        public void Show(Vector3 eye, Quaternion look, float night, bool resort = true)
+        {
+            if (lamps == null || lamps.Length == 0) return;
+            Build();
+            if (!holder.gameObject.activeSelf) { holder.gameObject.SetActive(true); resort = true; }
+            if (resort) Sort(eye);
+
+            haloMat.SetColor("_BaseColor", new Color(Warm.r, Warm.g, Warm.b, 1f * night));
+            poolMat.SetColor("_BaseColor", new Color(Warm.r, Warm.g, Warm.b, 0.42f * night));
+            for (int k = 0; k < lights.Length; k++)
+            {
+                int i = k < order.Length ? order[k] : -1;
+                bool on = i >= 0 && dist[i] < lightReach;
+                if (lights[k].enabled != on) lights[k].enabled = on;
+                if (!on) continue;
+                lights[k].transform.position = lamps[i] + Vector3.up * (headHeight - 0.25f);
+                // fades in over the last third of the reach, so a light handed to a nearer lamp never pops
+                lights[k].intensity = lightPower * night * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(lightReach * 0.65f, lightReach, dist[i])));
+            }
+            for (int k = 0; k < halos.Length; k++)
+            {
+                int i = k < order.Length ? order[k] : -1;
+                bool on = i >= 0 && dist[i] < glowReach;
+                if (haloR[k].enabled != on) { haloR[k].enabled = on; poolR[k].enabled = on; }
+                if (!on) continue;
+                Vector3 head = lamps[i] + Vector3.up * headHeight;
+                float s = Mathf.Lerp(2.2f, 6f, Mathf.InverseLerp(10f, 250f, dist[i]));   // holds its size on screen a little
+                halos[k].SetPositionAndRotation(head, look);
+                halos[k].localScale = new Vector3(s, s, s);
+                pools[k].position = lamps[i] + Vector3.up * 0.09f;
+            }
+        }
+
+        /// <summary>Removes the pooled lights and glows (the editor's stills leave nothing behind in the scene).</summary>
+        public void Clear()
+        {
+            SetWindows(0f);
+            if (holder != null)
+            {
+                if (Application.isPlaying) Destroy(holder.gameObject); else DestroyImmediate(holder.gameObject);
+            }
+            holder = null;
+            DestroyNow(haloMat); DestroyNow(poolMat); DestroyNow(quad);
+            haloMat = poolMat = null; quad = null; lights = null;
+        }
+
+        /// <summary>Lights the window glass from inside: black by day, warm lamplight once it is dark. Only touches
+        /// the materials when the amount changes, so a still night costs nothing.</summary>
+        public void SetWindows(float night)
+        {
+            if (windows == null || Mathf.Abs(night - windowsAt) < 0.01f) return;
+            windowsAt = night;
+            var c = Lamplight * (windowGlow * night);
+            foreach (var w in windows)
+                if (w != null && w.HasProperty("_EmissionColor")) w.SetColor("_EmissionColor", c);
+        }
+
+        static void DestroyNow(Object o)
+        {
+            if (o == null) return;
+            if (Application.isPlaying) Destroy(o); else DestroyImmediate(o);
+        }
+
+        void OnDestroy() => Clear();
+
+        void Sort(Vector3 eye)
+        {
+            int n = lamps.Length;
+            if (order == null || order.Length != n)
+            {
+                order = new int[n];
+                dist = new float[n];
+                for (int i = 0; i < n; i++) order[i] = i;
+            }
+            for (int i = 0; i < n; i++) dist[i] = Vector3.Distance(eye, lamps[i]);
+            System.Array.Sort(order, (a, b) => dist[a].CompareTo(dist[b]));
+        }
+
+        void Build()
+        {
+            if (holder != null && lights != null) return;
+            var go = new GameObject("Lamp Light") { hideFlags = HideFlags.DontSave };
+            holder = go.transform;
+            holder.SetParent(transform, false);
+
+            // fewer real lights on small-memory devices (the 3 GB iPad)
+            int nl = Mathf.Max(1, SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize < 3600 ? Mathf.Min(maxLights, 4) : maxLights);
+            lights = new Light[nl];
+            for (int k = 0; k < nl; k++)
+            {
+                var lg = new GameObject("Lamp") { hideFlags = HideFlags.DontSave };
+                lg.transform.SetParent(holder, false);
+                var l = lg.AddComponent<Light>();
+                l.type = LightType.Point;
+                l.color = Warm;
+                l.range = lightRange;
+                l.shadows = LightShadows.None;
+                l.enabled = false;
+                lights[k] = l;
+            }
+
+            quad = new Mesh { name = "LampGlow", hideFlags = HideFlags.DontSave };
+            quad.vertices = new[] { new Vector3(-0.5f, -0.5f, 0f), new Vector3(0.5f, -0.5f, 0f), new Vector3(0.5f, 0.5f, 0f), new Vector3(-0.5f, 0.5f, 0f) };
+            quad.uv = new[] { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 1f) };
+            quad.triangles = new[] { 0, 2, 1, 0, 3, 2, 0, 1, 2, 0, 2, 3 };   // both faces
+            quad.RecalculateBounds();
+
+            haloMat = glow != null ? new Material(glow) { hideFlags = HideFlags.DontSave } : null;
+            poolMat = glow != null ? new Material(glow) { hideFlags = HideFlags.DontSave } : null;
+            if (haloMat == null)
+            {
+                // no glow material was baked: lights only
+                haloMat = poolMat = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { hideFlags = HideFlags.DontSave };
+            }
+            int ng = Mathf.Max(1, maxGlows);
+            halos = new Transform[ng]; pools = new Transform[ng];
+            haloR = new MeshRenderer[ng]; poolR = new MeshRenderer[ng];
+            for (int k = 0; k < ng; k++)
+            {
+                halos[k] = Quad("Halo", haloMat, out haloR[k]);
+                pools[k] = Quad("Pool", poolMat, out poolR[k]);
+                pools[k].rotation = Quaternion.Euler(90f, 0f, 0f);
+                pools[k].localScale = new Vector3(19f, 19f, 19f);
+                bool has = glow != null;
+                haloR[k].enabled = false; poolR[k].enabled = false;
+                if (!has) { haloR[k].gameObject.SetActive(false); poolR[k].gameObject.SetActive(false); }
+            }
+        }
+
+        Transform Quad(string name, Material m, out MeshRenderer r)
+        {
+            var g = new GameObject(name) { hideFlags = HideFlags.DontSave };
+            g.transform.SetParent(holder, false);
+            g.AddComponent<MeshFilter>().sharedMesh = quad;
+            r = g.AddComponent<MeshRenderer>();
+            r.sharedMaterial = m;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            return g.transform;
+        }
+    }
+}

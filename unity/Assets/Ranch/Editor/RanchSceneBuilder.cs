@@ -108,6 +108,10 @@ namespace Ranch.EditorTools
             foreach (var prop in layout.props ?? new PropSpec[0]) BuildProp(prop, world);
             try { BuildArena(world); }                                     // practice arena beside the pasture (B486)
             catch (Exception e) { Debug.LogWarning("[Ranch] practice arena skipped: " + e); }
+            try { BuildHoofDust(world); }                                  // dust where hooves land on dry ground (B785)
+            catch (Exception e) { Debug.LogWarning("[Ranch] hoof dust skipped: " + e); }
+            try { BuildHoofPrints(world); }                                // faint prints where hooves plant on dry ground (B1001)
+            catch (Exception e) { Debug.LogWarning("[Ranch] hoof prints skipped: " + e); }
             // The run-down start (B190): broken and worn versions of the house, barn, fences and yard, each a repair spot.
             try { RundownHouse(house, world); RundownBarn(barn, world); RundownYard(world); }
             catch (Exception e) { Debug.LogWarning("[Ranch] rundown skipped: " + e); }
@@ -198,6 +202,14 @@ namespace Ranch.EditorTools
                     theater?.GetMethod("AddToScene", new[] { typeof(Transform) })?.Invoke(null, new object[] { world });
                 }
                 catch (Exception e) { Debug.LogWarning("[Ranch] theater hall skipped: " + e); }
+                // City life (unity/Assets/CityLife): traffic, sidewalk walkers and riders on the city streets (B1050-B1053).
+                try
+                {
+                    var city = AppDomain.CurrentDomain.GetAssemblies()
+                        .Select(asm => asm.GetType("CityLife.EditorTools.CityLifeBuild")).FirstOrDefault(t => t != null);
+                    city?.GetMethod("AddToScene", new[] { typeof(Transform) })?.Invoke(null, new object[] { world });
+                }
+                catch (Exception e) { Debug.LogWarning("[Ranch] city life skipped: " + e); }
                 // Wild herds get the wider land: a short ride out, still well inside the map.
                 foreach (var herd in herds) { herd.minRange = 160f; herd.maxRange = 460f; }
                 RenderSettings.fogStartDistance = 300f;
@@ -255,10 +267,11 @@ namespace Ranch.EditorTools
             var so = new SerializedObject(urp);
             SetBool(so, "m_SoftShadowsSupported", true);
             SetBool(so, "m_UseSRPBatcher", true);
-            // Lamps (the barn's, and any the world adds) are lit per pixel, at most two on one object and
-            // without shadows. They were switched off before, which is why the barn aisle stayed dark.
+            // Lamps (the barn's, and any the world adds) are lit per pixel, without shadows. At most four light one
+            // object (B790): with two, a room built as one piece showed only its two nearest lamps and the rest of it
+            // looked flat. Devices with 3 GB or less keep two (RanchBootstrap).
             SetInt(so, "m_AdditionalLightsRenderingMode", 1);
-            SetInt(so, "m_AdditionalLightsPerObjectLimit", 2);
+            SetInt(so, "m_AdditionalLightsPerObjectLimit", 4);
             SetBool(so, "m_AdditionalLightShadowsSupported", false);
             so.ApplyModifiedPropertiesWithoutUndo();
 
@@ -582,7 +595,12 @@ namespace Ranch.EditorTools
                 if (layers[i].key == "path")
                 {
                     tl[i].diffuseRemapMin = Vector4.zero;
-                    tl[i].diffuseRemapMax = new Vector4(1.3f, 1.3f, 1.34f, 1f);
+                    // The lift to 1.3 made up for the ground getting no sky fill light (B789). With the fill back the
+                    // lane and the arena sand went a pale cream (path about (179,173,129) against (129,113,71) before,
+                    // checks 51548320665 and 51590931957; the seasons thread saw the same in the yard): the blue sky fill
+                    // lifts blue most. Scaled per channel back to the dry tan of before (0.56/0.46/0.36 came out a little
+                    // red and damp-looking in check 51598404627, so blue and green are up a touch).
+                    tl[i].diffuseRemapMax = new Vector4(0.58f, 0.49f, 0.41f, 1f);
                     tl[i].normalScale = 0.7f;
                 }
                 AssetDatabase.CreateAsset(tl[i], $"{Gen}/Layer_{layers[i].key}.terrainlayer");
@@ -628,6 +646,12 @@ namespace Ranch.EditorTools
             go.transform.position = new Vector3(-t.size / 2f, 0f, -t.size / 2f);
             terrain = go.GetComponent<Terrain>();
             var tm = new Material(Shader.Find("Universal Render Pipeline/Terrain/Lit")) { name = "RanchTerrain" };
+            // Sky fill light on the ground (B789). On phones URP works the sky's fill light out per vertex, and the
+            // terrain shader's normal-mapped path passes none on (its "SH" is zero) unless the terrain's per-pixel
+            // normal is on. A material made in code has that switch's value but not its keyword, so the ranch ground
+            // got no fill at all: slopes facing away from the sun went near black in every season.
+            tm.SetFloat("_EnableInstancedPerPixelNormal", 1f);
+            tm.EnableKeyword("_TERRAIN_INSTANCED_PERPIXEL_NORMAL");
             AssetDatabase.CreateAsset(tm, Gen + "/Materials/RanchTerrain.mat");
             terrain.materialTemplate = tm;
             terrain.drawInstanced = true;

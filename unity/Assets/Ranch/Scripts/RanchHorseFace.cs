@@ -37,6 +37,15 @@ namespace Ranch
         Transform belly, noseL, noseR;
         Vector3 bellyScale, noseScaleL, noseScaleR;
         float effort, breath;
+        /// <summary>For the breathing sound (B1003): x is the work (0 rested, 1 blowing hard), y the breath phase in
+        /// radians (belly fullest at π/2, emptiest at 3π/2).</summary>
+        [UnityEngine.Scripting.Preserve] public Vector2 BreathState => new Vector2(effort, breath);
+        // Sweat (B784): the coat darkens and shines after hard work, as a washed horse's does but less.
+        struct Slot { public Renderer r; public int index; public Color color; public float smooth; }
+        readonly System.Collections.Generic.List<Slot> sweatSlots = new System.Collections.Generic.List<Slot>();
+        MaterialPropertyBlock sweatBlock;
+        float sweat, sweatAt;
+        const float SweatDarken = 0.84f, SweatSmooth = 0.5f;
         Part[] tail;            // root to tip
         float swishAt, swishSide = 1f;
         Part[][] mane;          // mane chains and the forelock, each root to tip
@@ -126,6 +135,7 @@ namespace Ranch
             Think(dt);
             LookUp();
             Breathe(dt);
+            Sweat(dt);
             Pose(1f - blink);
             Swish();
             Mane(dt);
@@ -203,6 +213,83 @@ namespace Ranch
             if (horse.Ridden || horse.Speed > 0.05f || horse.Jumping || horse.Backing || horse.Pivoting || horse.Swimming ||
                 horse.Stabling || anim.GetBool("Graze") || anim.IsInTransition(0)) return;
             anim.SetTrigger("Look");
+        }
+
+        /// <summary>Sweat builds after a minute or so of cantering and galloping and dries over about two minutes.
+        /// Skipped while the horse is wet from a wash (HorseWash), which already darkens the coat.</summary>
+        void Sweat(float dt)
+        {
+            float top = horse.gaitSpeeds[horse.gaitSpeeds.Length - 1];
+            float work = Mathf.InverseLerp(horse.gaitSpeeds[2], top, horse.Speed);
+            sweat = Mathf.MoveTowards(sweat, work, dt / (work > sweat ? 70f : 120f));
+            if (Time.time < sweatAt) return;
+            sweatAt = Time.time + 0.25f;
+            var wash = GetComponent<Backlog.HorseWash>();
+            bool washing = wash != null && wash.enabled;
+            float show = washing ? 0f : Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.15f, 1f, sweat));
+            if (show <= 0.001f)
+            {
+                if (sweatSlots.Count > 0)
+                {
+                    // Dry: the coat goes back as it was (unless a wash has taken over, which keeps its own values).
+                    if (!washing) foreach (var sl in sweatSlots) Apply(sl, 1f, sl.smooth);
+                    sweatSlots.Clear();
+                }
+                return;
+            }
+            if (sweatSlots.Count == 0) GatherSweat();
+            foreach (var sl in sweatSlots) Apply(sl, Mathf.Lerp(1f, SweatDarken, show), Mathf.Lerp(sl.smooth, Mathf.Max(sl.smooth, SweatSmooth), show));
+        }
+
+        void Apply(Slot sl, float darken, float smooth)
+        {
+            if (sl.r == null) return;
+            sl.r.GetPropertyBlock(sweatBlock, sl.index);
+            Color c = sl.color * darken;
+            c.a = sl.color.a;
+            sweatBlock.SetColor("_BaseColor", c);
+            sweatBlock.SetFloat("_Smoothness", smooth);
+            sl.r.SetPropertyBlock(sweatBlock, sl.index);
+        }
+
+        void GatherSweat()
+        {
+            if (sweatBlock == null) sweatBlock = new MaterialPropertyBlock();
+            var root = horse.model != null ? horse.model : transform;
+            foreach (var r in root.GetComponentsInChildren<SkinnedMeshRenderer>(false))
+            {
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    var m = mats[i];
+                    if (m == null || !m.name.ToLowerInvariant().Contains("coat")) continue;
+                    r.GetPropertyBlock(sweatBlock, i);
+                    Color c = sweatBlock.isEmpty || !sweatBlock.HasColor("_BaseColor")
+                        ? (m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : Color.white)
+                        : sweatBlock.GetColor("_BaseColor");
+                    float sm = !sweatBlock.isEmpty && sweatBlock.HasFloat("_Smoothness") ? sweatBlock.GetFloat("_Smoothness")
+                             : m.HasProperty("_Smoothness") ? m.GetFloat("_Smoothness") : 0.3f;
+                    sweatSlots.Add(new Slot { r = r, index = i, color = c, smooth = sm });
+                }
+            }
+        }
+
+        /// <summary>Washing (HorseWash): the sweat is rinsed off and the coat put back to its dry, clean values.</summary>
+        public void RinseSweat()
+        {
+            foreach (var sl in sweatSlots) Apply(sl, 1f, sl.smooth);
+            sweatSlots.Clear();
+            sweat = 0f;
+        }
+
+        /// <summary>Editor stills: the coat as it looks after a hard gallop (1) or dry (0).</summary>
+        public void SweatForStill(float amount)
+        {
+            if (horse == null) horse = GetComponent<RanchHorse>();
+            sweatSlots.Clear();
+            sweat = amount;
+            sweatAt = 0f;
+            Sweat(0f);
         }
 
         void Think(float dt)

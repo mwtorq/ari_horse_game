@@ -74,6 +74,10 @@ grain = tiling_noise(n, 160, 403)[..., None]                       # crusty grai
 lum = (a * np.array([0.3, 0.59, 0.11])).sum(-1, keepdims=True)
 dirt = (a * 0.55 + lum * np.array([1.0, 0.92, 0.8]) * 0.45) * 0.86 * (1 - 0.2 * m)   # dull, dry weeds, damp dirt by the snow
 old = SNOW * (0.9 + 0.06 * np.clip(lum / max(1e-3, float(lum.mean())), 0, 1.5) / 1.5 + 0.06 * grain)   # packed old snow, barely grayer than the fields
+# The ranch tints its path layer to a dry tan (diffuseRemapMax in RanchSceneBuilder, B789). That tint would turn
+# the snow patches tan too, so Seasons sets it to white in winter and the tint is baked into the dirt here instead.
+RANCH_PATH_REMAP = np.array([0.56, 0.46, 0.36])
+dirt = dirt * RANCH_PATH_REMAP / 0.86
 im = Image.fromarray((np.clip(dirt * (1 - m) + old * m, 0, 1) * 255).astype(np.uint8))
 im.putalpha(13)
 im.save(os.path.join(OUT, 'ranch_path_winter.png'))
@@ -146,4 +150,22 @@ a[..., 3] = np.where(gone, 0, a[..., 3])
 solid = a[..., 3] > 0.5
 a[~solid, :3] = brown[solid].mean(0)
 Image.fromarray((a * 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, 'leaf_winter_atlas.png'))
+
+# Spring leaves (B437): the green leaf atlas with blossom, so spring reads from the normal camera. Clusters of small
+# white and pale pink flowers over about a sixth of the leaves, in clumps (some boughs flower, most don't).
+src = Image.open(os.path.join(A, 'Ranch/Art/Textures/foliage_leaf_atlas.png')).convert('RGBA')
+a = np.asarray(src, np.float32) / 255
+n = max(a.shape[:2])
+H, W = a.shape[:2]
+bough = tiling_noise(n, 5, 31)[:H, :W]                          # which boughs flower
+petal = tiling_noise(n, 90, 32)[:H, :W]                         # petal-sized dots
+pink = tiling_noise(n, 20, 33)[:H, :W, None]
+bloom = np.clip((petal - (1.02 - 0.5 * np.clip((bough - 0.45) / 0.2, 0, 1))) / 0.03, 0, 1)[..., None]
+flower = np.array([0.97, 0.95, 0.93]) * (1 - pink) + np.array([0.97, 0.8, 0.86]) * pink
+solid = a[..., 3] > 0.5
+green = a[solid, :3].mean(0)
+a[..., :3] = a[..., :3] * (1 - bloom) + flower * bloom
+a[~solid, :3] = green                                            # clear pixels stay leaf green (far mips)
+Image.fromarray((a * 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, 'leaf_spring_atlas.png'))
+print('bloom share', float(bloom[solid].mean()))
 print('RESULT', len(os.listdir(OUT)))
