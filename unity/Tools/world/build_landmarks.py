@@ -385,12 +385,20 @@ def table(m, x, y, z, w=1.2, d=0.8, h=0.75, top="t_wood", legs="t_iron"):
 
 
 def chair(m, x, y, z, rot=0.0, mat="t_wood"):
+    """A dining chair: four legs with a stretcher, a seat with a pad, and a slatted back on two posts."""
     c, s_ = math.cos(rot), math.sin(rot)
-    m.box(mat, (x, y, z + 0.45), (0.45, 0.45, 0.05), rot=(0, 0, rot))
-    m.box(mat, (x - 0.2 * s_, y + 0.2 * c, z + 0.72), (0.45, 0.05, 0.5), rot=(0, 0, rot))
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            m.box("t_iron", (x + sx * 0.19, y + sy * 0.19, z + 0.22), (0.03, 0.03, 0.44))
+    def at(u, v):
+        return (x + u * c - v * s_, y + u * s_ + v * c)
+    leg = "t_wood_old" if mat != "t_wood_old" else "t_wood"
+    m.box(leg, (*at(0, 0), z + 0.43), (0.44, 0.44, 0.04), rot=(0, 0, rot))                 # seat frame
+    m.box(mat, (*at(0, -0.01), z + 0.465), (0.4, 0.4, 0.035), rot=(0, 0, rot))             # seat pad
+    for su in (-1, 1):
+        for sv in (-1, 1):
+            m.cyl(leg, (*at(su * 0.19, sv * 0.19), z), 0.016, 0.42, sides=8, r1=0.022)
+        m.cyl(leg, (*at(su * 0.19, 0.2), z + 0.43), 0.02, 0.5, sides=8, r1=0.016)           # back posts
+        m.box(leg, (*at(su * 0.19, 0), z + 0.16), (0.02, 0.36, 0.02), rot=(0, 0, rot))       # side stretchers
+    for zz, hh in ((0.88, 0.09), (0.72, 0.05), (0.6, 0.05)):                             # back rail and slats
+        m.box(mat if zz > 0.8 else leg, (*at(0, 0.2), z + zz), (0.4, 0.025, hh), rot=(0, 0, rot))
 
 
 def cafe_set(m, x, y, z, mat="t_wood"):
@@ -617,6 +625,14 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
     for sx in (-1, 1):
         m.box("t_wood", (sx * (RX - 0.14), (y0 + y1) / 2, 1.3), (0.04, y1 - y0 - 0.4, 2.6))
         m.box("g_gold", (sx * (RX - 0.17), (y0 + y1) / 2, 2.62), (0.03, y1 - y0 - 0.4, 0.05))
+    if HH > 5.0:                                                          # art and brass sconces above the panelling
+        for sx in (-1, 1):
+            for q, py in enumerate((cy - D * 0.05, cy + D * 0.32)):
+                if y0 + 2.0 < py < y1 - 2.0:
+                    painting(m, sx * (RX - 0.13), py, 4.0, 2.2, 1.4, axis='y', sgn=-sx, seed=seed * 5 + q + (sx > 0) * 2, frame=frame)
+                    for dq in (-1.7, 1.7):
+                        m.box("g_gold", (sx * (RX - 0.18), py + dq, 3.7), (0.1, 0.1, 0.34))
+                        m.cyl("lamp_bulb", (sx * (RX - 0.3), py + dq, 3.82), 0.08, 0.2, sides=10)
     for k in range(int((2 * RX - 1.0) / 3.0)):
         px_ = -RX + 2.0 + k * 3.0
         if all(abs(px_ - x) > dw / 2 + 0.3 for x, dw, dh in doors):
