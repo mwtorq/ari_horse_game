@@ -155,14 +155,16 @@ namespace World.EditorTools
             { "t_gravel", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.74f, 0.72f, 0.68f), 0.04f) },
             { "t_arena", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(1.0f, 0.95f, 0.84f), 0.03f) },
             { "t_sawdust", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.88f, 0.72f, 0.50f), 0.03f) },
-            { "t_turf", new Spec(RanchTex + "terrain_dry_diff.jpg", null, C(0.92f, 0.76f, 0.44f), 0.03f) },
+            { "t_turf", new Spec(Tex + "town_paddock_turf.jpg", null, C(0.96f, 0.93f, 0.88f), 0.03f) },   // trodden paddock: dry grass worn to dirt (Tools/world/paddock_turf.py)
             { "g_leaf", new Spec(null, null, C(0.20f, 0.40f, 0.15f), 0.12f) },
             { "g_ember", new Spec(null, null, C(1.0f, 0.42f, 0.08f), 0.2f, 0f, 2.2f) },
             { "t_canalwater", new Spec(Tex + "canal_water_diff.png", Tex + "canal_water_nor.png", C(0.13f, 0.21f, 0.19f), 0.94f) },   // the city canal: dark, still, rippled (B1061)
             // the campfire's flames (B1101): see-through and glowing, an orange tongue round a yellow core
             { "g_flame", new Spec(null, null, new Color(1.0f, 0.42f, 0.08f, 0.42f), 0.1f, 0f, 2.6f) },
             { "g_flamecore", new Spec(null, null, new Color(1.0f, 0.82f, 0.36f, 0.6f), 0.1f, 0f, 3.2f) },
-            { "t_smoke", new Spec(null, null, new Color(0.6f, 0.6f, 0.6f, 0.11f), 0.0f, 0f, 0f) },        // campfire smoke, faint
+            { "g_flamehot", new Spec(null, null, new Color(1.0f, 0.95f, 0.78f, 0.8f), 0.1f, 0f, 4.0f) },  // white-hot heart
+            { "g_spark", new Spec(null, null, C(1.0f, 0.6f, 0.2f), 0.1f, 0f, 4.0f) },                   // flying sparks
+            { "t_smoke", new Spec(null, null, new Color(0.5f, 0.5f, 0.5f, 0.24f), 0.0f, 0f, 0f) },       // campfire smoke
             { "t_stained", new Spec(Tex + "stained_glass.png", null, C(1f, 0.97f, 0.9f), 0.5f, 0f, 0.55f) },   // Hillside Chapel leaded glass, lit from outside (B1021)
             { "t_vineleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(0.9f, 0.95f, 0.82f), 0.12f) },          // Ridge Vineyard leaf cards (cut out, two-sided)
             { "t_vinecore", new Spec(null, null, C(0.11f, 0.22f, 0.08f), 0.08f) },                  // the dark hedge inside them

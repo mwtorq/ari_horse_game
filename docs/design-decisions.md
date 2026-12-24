@@ -978,6 +978,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24, 2:00 PM CST (B1123):** Thread-branch check builds render only the `world-farm` stills by default, because the full 440 ran out of memory on the bigger world.
   Ask for the full set with `[shots: all]`.
   This replaces the default of all 440 stills on thread branches.
+- **Dec 24, 3:20 PM CST (B1124):** Main saves its own Android Library cache as well as ongoing, so every download keeps its APK without a cold 60-90 minute import (coordinator's pick over skipping the APK on main).
 
 ## 22. Assets, licenses and secrets
 

@@ -53,6 +53,7 @@ namespace Rider
             if (p.GetComponent<RiderStamina>() == null) p.gameObject.AddComponent<RiderStamina>();
             if (p.GetComponent<SeasonFall>() == null) p.gameObject.AddComponent<SeasonFall>();   // falling snow and leaves (B437), spring showers (B439)
             if (p.GetComponent<SeasonBreath>() == null) p.gameObject.AddComponent<SeasonBreath>();   // breath in the cold (B439)
+            if (p.GetComponent<SeasonFireflies>() == null) p.gameObject.AddComponent<SeasonFireflies>();   // fireflies on summer evenings (B437)
             // The classic look has winter snow now (B436): let the Style thread's snow prints run there too. By
             // reflection, so this builds whether or not that code has landed.
             var tracks = System.Type.GetType("Style.SnowTracks");
@@ -94,6 +95,20 @@ namespace Rider
         {
             if (RanchClock.Instance == null) return;
             Sky(Now, RanchClock.Instance.Daylight);
+            Look.Frost(FrostNow(Now, RanchClock.Instance.day, RanchClock.Instance.hour));
+        }
+
+        /// <summary>Morning frost on the grass (B437): on clear cold mornings in the last third of fall (about two in
+        /// three), white at dawn and melted off by about 9:30 AM. Winter has snow instead.</summary>
+        public static float FrostNow(Season s, int day, float hour)
+        {
+            int inSeason = (day - 1) % DaysPerSeason;
+            bool cold = s == Season.Fall && inSeason >= DaysPerSeason * 2 / 3;
+            if (!cold) return 0f;
+            uint h = (uint)(day + 3301) * 2654435761u; h ^= h >> 15;
+            if ((h & 0xff) < 85) return 0f;                              // a cloudy, mild morning: no frost
+            if (hour < 4f || hour >= 9.5f) return 0f;
+            return hour < 7f ? 1f : 1f - (hour - 7f) / 2.5f;             // melts from 7 AM as the sun comes on it
         }
 
         /// <summary>Tints this frame's fog and ambient light for the season (after RanchClock has set them).
@@ -198,6 +213,14 @@ namespace Rider
                 return n == "roof_slate" || n == "roof_metal" || n == "roof_rust" || n == "roof_slate_worn" ? n : null;
             }
             static readonly List<Material> roofs = new List<Material>();
+            // Grass and flower cards with the season's color as Apply left it, for the morning frost.
+            static readonly Dictionary<Material, Color> frostBase = new Dictionary<Material, Color>();
+            static float frostShown;
+            // Fall's ground and tuft textures, with their frosted copies (make_season_frost.py), for a frosty morning.
+            static readonly Dictionary<TerrainLayer, Texture2D> frostGround = new Dictionary<TerrainLayer, Texture2D>();
+            static readonly Dictionary<Material, Texture2D> frostTufts = new Dictionary<Material, Texture2D>();
+            static readonly Dictionary<string, Texture2D> frostTex = new Dictionary<string, Texture2D>();
+            static bool frosted;
             static bool IsAutumnLeaf(string n) => n.StartsWith("leaf_autumn");
             /// <summary>The world's far-tree billboards (one atlas for every kind, Tools/world/build_world_art.py).</summary>
             static bool IsImpostor(string n) => n.StartsWith("impostor");
@@ -437,19 +460,23 @@ namespace Rider
                 {
                     bool swap = tufts != null && m.name.ToLowerInvariant().Contains("tuft") && m.HasProperty(BaseMap);
                     if (m.name.ToLowerInvariant().Contains("tuft") && m.HasProperty(BaseMap)) m.SetTexture(BaseMap, swap ? tufts : mats[m].map);
+                    if (swap && s == Season.Fall) frostTufts[m] = tufts;
                     Color c = s == Season.Spring ? new Color(1.02f, 1.12f, 0.84f) :
                               s == Season.Summer ? new Color(1.1f, 0.98f, 0.68f) :
                               s == Season.Fall ? (swap ? Color.white : new Color(1.08f, 0.9f, 0.66f)) :
                               s == Season.Winter ? (swap ? new Color(0.92f, 0.93f, 0.96f) : new Color(0.9f, 0.74f, 0.54f)) : Color.white;
-                    if (m.HasProperty(BaseColor)) m.SetColor(BaseColor, mats[m].color * c);
+                    if (m.HasProperty(BaseColor)) { m.SetColor(BaseColor, mats[m].color * c); frostBase[m] = mats[m].color * c; }
                 }
                 foreach (var m in flowers)
                 {
                     // Spent flowers: seed heads in fall, dry stalks in winter.
                     Color c = s == Season.Fall ? new Color(0.82f, 0.66f, 0.46f) :
                               s == Season.Winter ? new Color(0.5f, 0.42f, 0.33f) : Color.white;
-                    if (m.HasProperty(BaseColor)) m.SetColor(BaseColor, mats[m].color * c);
+                    if (m.HasProperty(BaseColor)) { m.SetColor(BaseColor, mats[m].color * c); frostBase[m] = mats[m].color * c; }
                 }
+                frostShown = 0f;
+                frosted = false;
+                if (s != Season.Fall) { frostGround.Clear(); frostTufts.Clear(); }
                 // Ground: URP's terrain shader ignores the layer's diffuse remap, so the grass layers take a
                 // seasonal copy of their texture in fall and winter (loaded only then): tawny in fall, snow over
                 // dry straw in winter (B436), with the grass clumps sunk to half height in the drifts.
@@ -459,6 +486,7 @@ namespace Rider
                     if (s != Season.Spring)              // summer: sun-dried copy; fall: tawny with fallen leaves
                         t = Resources.Load<Texture2D>("Seasons/" + GroundKey(l.name) + "_" + s.ToString().ToLowerInvariant());
                     l.diffuseTexture = t != null ? t : layers[l];
+                    if (s == Season.Fall && t != null) frostGround[l] = t;
                     // The ranch tints its path layer tan (B789); the snowy winter copy has that tint baked into its
                     // dirt, so the snow patches on it stay white.
                     if (GroundKey(l.name) == "ranch_path")
@@ -499,6 +527,44 @@ namespace Rider
                 if (changed) td.detailPrototypes = protos;
             }
 
+            /// <summary>White hoarfrost on the grass and flower cards, 0 (none) to 1 (full), over the season's own color.
+            /// Cheap: only touches the materials when the amount moves by a step.</summary>
+            public static void Frost(float k)
+            {
+                k = Mathf.Round(Mathf.Clamp01(k) * 20f) / 20f;
+                if (Mathf.Approximately(k, frostShown)) return;
+                frostShown = k;
+                // The rime itself: the grass and ground take their frosted copies while the frost is thick, and back
+                // as it melts (a multiply alone can't whiten a blade).
+                bool on = k >= 0.35f;
+                if (on != frosted)
+                {
+                    frosted = on;
+                    foreach (var kv in frostTufts)
+                        if (kv.Key != null) kv.Key.SetTexture(BaseMap, on ? FrostCopy("ground_tuft_frost_atlas", kv.Value) : kv.Value);
+                    foreach (var kv in frostGround)
+                        if (kv.Key != null) kv.Key.diffuseTexture = on ? FrostCopy(GroundKey(kv.Key.name) + "_frost", kv.Value) : kv.Value;
+                    if (frostGround.Count > 0)
+                        foreach (var t in Terrain.activeTerrains)
+                            if (t != null && t.terrainData != null) t.terrainData.SetBaseMapDirty();
+                }
+                // and a pale cast over the cards that fades as the sun comes on them
+                var rime = new Color(1.04f, 1.06f, 1.1f, 1f);
+                foreach (var kv in frostBase)
+                {
+                    if (kv.Key == null) continue;
+                    var c = Color.Lerp(kv.Value, kv.Value * rime, k);
+                    c.a = kv.Value.a;
+                    kv.Key.SetColor(BaseColor, c);
+                }
+            }
+
+            static Texture2D FrostCopy(string name, Texture2D fallback)
+            {
+                if (!frostTex.TryGetValue(name, out var t)) frostTex[name] = t = Resources.Load<Texture2D>("Seasons/" + name);
+                return t != null ? t : fallback;
+            }
+
             /// <summary>Puts every material and layer back as it was loaded.</summary>
             public static void Restore()
             {
@@ -525,6 +591,9 @@ namespace Rider
                     if (kv.Key != null) SetDrift(kv.Key, false);
                 heights.Clear();
                 mats.Clear();
+                frostBase.Clear();
+                frostShown = 0f;
+                frostGround.Clear(); frostTufts.Clear(); frosted = false;
                 layers.Clear();
                 autumnLeaves = null;
             }
