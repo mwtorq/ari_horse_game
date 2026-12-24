@@ -165,6 +165,7 @@ namespace World.EditorTools
             { "g_flamehot", new Spec(null, null, new Color(1.0f, 0.95f, 0.78f, 0.8f), 0.1f, 0f, 4.0f) },  // white-hot heart
             { "g_spark", new Spec(null, null, C(1.0f, 0.6f, 0.2f), 0.1f, 0f, 4.0f) },                   // flying sparks
             { "t_smoke", new Spec(null, null, new Color(0.5f, 0.5f, 0.5f, 0.24f), 0.0f, 0f, 0f) },       // campfire smoke
+            { "t_stained", new Spec(Tex + "stained_glass.png", null, C(1f, 0.97f, 0.9f), 0.5f, 0f, 0.55f) },   // Hillside Chapel leaded glass, lit from outside (B1021)
             { "t_vineleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(0.9f, 0.95f, 0.82f), 0.12f) },          // Ridge Vineyard leaf cards (cut out, two-sided)
             { "t_vinecore", new Spec(null, null, C(0.11f, 0.22f, 0.08f), 0.08f) },                  // the dark hedge inside them
             { "t_grape", new Spec(null, null, C(0.15f, 0.06f, 0.17f), 0.45f) },                   // Ridge Vineyard bunches (B1021)
@@ -593,6 +594,7 @@ namespace World.EditorTools
             {
                 m.EnableKeyword("_EMISSION");
                 m.SetColor("_EmissionColor", s.tint * s.emit);
+                if (key == "t_stained" && t != null) m.SetTexture("_EmissionMap", t);   // the glow follows the panes
                 m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             }
             m.enableInstancing = true;
