@@ -308,6 +308,7 @@ and every named person has their own face, hair, build, hat and shirt (Gary, Jua
 and nobody stands or sways in step with the person next to them.
 The background townsfolk have calm, relaxed eyes, with the upper lids resting just over the iris instead of a wide-eyed stare.
 Their hands rest in a loose, natural curl with the thumb alongside, whether they stand, talk or walk, their arms hang close to their sides, and nobody's head tips over to one side as they talk.
+Their everyday clothes are muted too: no neon trim or loud magenta tops, no sunglasses floating off a face, natural skin tones, and darker faces that still show their features in bright sun.
 People look at whoever they are chatting with and now and then glance at someone passing.
 Someone standing alone lets their gaze wander over the street with small, level turns of the head and shifts round a little from time to time instead of holding one pose.
 
