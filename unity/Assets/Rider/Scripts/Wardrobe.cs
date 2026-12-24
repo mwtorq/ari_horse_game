@@ -105,6 +105,8 @@ namespace Rider
         public static string ShowPick(string cat) => RanchStore.GetText(ShowKey + cat, "");
 
         public static Wardrobe Instance { get; private set; }
+        /// <summary>True while the wardrobe page is up (other screens hide their floating buttons then).</summary>
+        public static bool IsOpen => Instance != null && Instance.open;
 
         /// <summary>The hat on the rider now: the show outfit's during a show, otherwise the look's.</summary>
         public static string HatNow()
