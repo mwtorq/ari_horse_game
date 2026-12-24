@@ -474,13 +474,10 @@ namespace CameraView.EditorTools
             ViewSolver.StartTestClock();
             Transform riderT = player != null ? player.transform : null;
             string scene = ScenePrint(path, horse.transform, riderT);
-            // The saddle point moves a few centimeters with whatever pose earlier stills left the horse in, which
-            // was enough to make the same ride score differently from build to build: put the horse in its rest
-            // pose and ride with a fixed saddle point, to the centimeter.
-            var anim = horse.GetComponentInChildren<Animator>();
-            if (anim != null && !UnityEditor.AnimationMode.InAnimationMode()) { anim.Rebind(); anim.Update(0f); }
-            Vector3 seatLocal = horse.transform.InverseTransformPoint(horse.seat.position);
-            seatLocal = new Vector3(Mathf.Round(seatLocal.x * 100f), Mathf.Round(seatLocal.y * 100f), Mathf.Round(seatLocal.z * 100f)) / 100f;
+            // The saddle point moves with whatever pose earlier stills left the horse in (1.43 m on one build,
+            // 1.54 m on the next, runs 51650100474 and 51654292365), which made the same ride score differently:
+            // ride with a fixed saddle point instead.
+            Vector3 seatLocal = new Vector3(0f, 1.5f, -0.05f);
             scene += $", saddle point {seatLocal.x:F2},{seatLocal.y:F2},{seatLocal.z:F2}";
             float dt = 1f / 30f;
             int frames = 0, hidden = 0, leafy = 0, edgy = 0, bodyHidden = 0, jumpy = 0, jolts = 0;
@@ -556,6 +553,8 @@ namespace CameraView.EditorTools
 
         /// <summary>A fingerprint of every collider within 10 m of the path (count, and a hash of their rounded
         /// bounds), so two builds' rides can be told apart when the scene, not the camera, changed.</summary>
+        static readonly System.Collections.Generic.HashSet<Vector3> printed = new System.Collections.Generic.HashSet<Vector3>();
+
         static string ScenePrint(Vector3[] path, Transform horse, Transform rider)
         {
             var b = new Bounds(path[0], Vector3.zero);
@@ -569,9 +568,10 @@ namespace CameraView.EditorTools
                 if (c.transform.IsChildOf(horse) || (rider != null && c.transform.IsChildOf(rider))) continue;   // they ride the path
                 counted++;
                 var cb = c.bounds;
-                keys.Add($"{c.name}|{Mathf.Round(cb.center.x * 10f)}|{Mathf.Round(cb.center.y * 10f)}|{Mathf.Round(cb.center.z * 10f)}|{Mathf.Round(cb.size.magnitude * 10f)}");
+                keys.Add($"{c.name}@{(c.transform.parent != null ? c.transform.parent.name : "-")}|{Mathf.Round(cb.center.x * 10f)}|{Mathf.Round(cb.center.y * 10f)}|{Mathf.Round(cb.center.z * 10f)}|{Mathf.Round(cb.size.magnitude * 10f)}");
             }
             keys.Sort(System.StringComparer.Ordinal);
+            if (!printed.Contains(path[0])) { printed.Add(path[0]); Debug.Log("[View] colliders " + path[0] + ": " + string.Join("; ", keys)); }
             unchecked
             {
                 int h = 17;
