@@ -131,6 +131,7 @@ Shader "Style/Water"
                 {
                     half3 murk = unity_FogColor.rgb;
                     half net = pow(saturate(1.0h - abs(n1.x + n2.y) * 1.2h), 3.0h);
+                    net *= saturate(1.0h - dist / 140.0h);              // far ripples would only flicker
                     half spot = pow(saturate(dot(-V, sun.direction)), 40.0h);
                     col = murk * 1.9h + half3(0.10h, 0.22h, 0.22h) * net + sun.color * spot * 0.6h;
                     alpha = 1.0h;
