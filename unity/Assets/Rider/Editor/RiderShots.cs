@@ -157,6 +157,16 @@ namespace Rider.EditorTools
                         render(cam, Path.Combine(dir, $"season-{v.name}-{s.ToString().ToLowerInvariant()}.png"));
                     }
                     if (s == Seasons.Season.Summer) NightStill(cam, views[0].pos, views[0].look, dir, render);   // fireflies (B437)
+                    if (s == Seasons.Season.Fall)
+                    {
+                        // a frosty late-fall morning (B437)
+                        cam.transform.position = views[0].pos;
+                        cam.transform.LookAt(views[0].look);
+                        SeasonFall.Preview(null, s);
+                        Seasons.Look.Frost(1f);
+                        render(cam, Path.Combine(dir, "season-yard-fall-frost.png"));
+                        Seasons.Look.Frost(0f);
+                    }
                 }
             }
             finally
