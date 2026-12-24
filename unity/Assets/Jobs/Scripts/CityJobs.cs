@@ -487,11 +487,30 @@ namespace Jobs
         {
             Instance = this;
             RanchPlayer.ExtraOver += Over;
+            World.WorldMap.ExtraMarkers += MapBadges;
             // A job taken in the first version (one job, kept as text under job_current) carries over.
             var old = Find(RanchStore.GetText("job_current", ""));
             if (old != null) { Set(old, true); RanchStore.SetText("job_current", ""); }
         }
-        void OnDestroy() { if (Instance == this) Instance = null; RanchPlayer.ExtraOver -= Over; }
+        void OnDestroy() { if (Instance == this) Instance = null; RanchPlayer.ExtraOver -= Over; World.WorldMap.ExtraMarkers -= MapBadges; }
+
+        /// <summary>On the World map, a small gold coin on each workplace, bright for a job you hold (B748).</summary>
+        void MapBadges(Func<float, float, Vector2> toScreen, float u)
+        {
+            if (Instance != this || Event.current.type != EventType.Repaint) return;
+            if (white == null) white = Texture2D.whiteTexture;
+            var done = new HashSet<string>();
+            foreach (var j in All)
+            {
+                if (!done.Add(j.at.name)) continue;
+                bool mine = false;
+                foreach (var k in All) if (k.at.name == j.at.name && Has(k)) mine = true;
+                Vector2 s = toScreen(j.at.x, j.at.z);
+                float d = u * (mine ? 0.42f : 0.32f);
+                Box(new Rect(s.x + u * 0.5f - d - 1f, s.y - u * 0.5f - d - 1f, 2f * d + 2f, 2f * d + 2f), new Color(0f, 0f, 0f, 0.8f));
+                Box(new Rect(s.x + u * 0.5f - d, s.y - u * 0.5f - d, 2f * d, 2f * d), mine ? new Color(1f, 0.78f, 0.2f, 1f) : new Color(0.85f, 0.7f, 0.35f, 0.85f));
+            }
+        }
 
         bool Blocked => RanchMap.IsOpen || World.WorldMap.IsOpen || Backlog.HorseDealer.IsOpen || Economy.Store.IsOpen
             || Economy.Backpack.IsOpen || Training.HorseTraining.IsOpen || Market.HorseList.IsOpen;
@@ -547,6 +566,17 @@ namespace Jobs
 
             if (Time.unscaledTime < scanAt) return;
             scanAt = Time.unscaledTime + 0.5f;
+            // First time in the city: say where the jobs are (B748). Shown once per profile.
+            if (RanchStore.GetInt("job_hint_city", 0) != 1)
+            {
+                float cx = 3450f - p.x, cz = 3350f - p.z;          // the city's middle and its 750 m radius (World map "City")
+                if (cx * cx + cz * cz < 750f * 750f)
+                {
+                    Say("The city has horse jobs: stable hand, pony rides, mounted police and more. Open the three-dot menu and tap Jobs.", 8f);
+                    RanchStore.SetInt("job_hint_city", 1);
+                    RanchStore.Flush();
+                }
+            }
             nearJob = null;
             foreach (var j in All)
             {
