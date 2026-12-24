@@ -310,6 +310,8 @@ Its kelp forests grow olive and golden brown, as real kelp does, and the domes a
 The domes and plinths are built of calm, fitted stone blocks, and the columns are pearly shell.
 Soft shafts of sunlight slant down through the water and drift as you swim.
 Looking up, the sea's surface glows with rippling light and a soft sun spot.
+Kelp sways slowly in the current, and the coral is bright reef pink.
+Red Rock Canyon's ground is drawn in broad terracotta planes.
 Pine trees carry dense, bristly boughs of short needles in deep blue-green.
 In fall and winter the ground is painted in matte golden and straw tones (this fixes ground that turned white on a device in those seasons with the drawn style).
 Work on the drawn style goes on (B449).
