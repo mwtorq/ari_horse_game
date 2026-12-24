@@ -5,7 +5,7 @@ Shader "Style/SeaGlow"
 {
     Properties
     {
-        _Up ("Brighter toward the surface", Range(0, 2)) = 0.75
+        _Up ("Brighter toward the surface", Range(0, 2)) = 1.0
         _Down ("Deeper below", Range(0, 1)) = 0.35
     }
     SubShader
@@ -45,8 +45,8 @@ Shader "Style/SeaGlow"
             {
                 half y = normalize(i.dir).y;
                 half3 murk = unity_FogColor.rgb;
-                half up = smoothstep(0.04h, 0.75h, y);
-                half down = smoothstep(-0.04h, -0.6h, y);
+                half up = smoothstep(0.0h, 0.38h, y);
+                half down = smoothstep(-0.02h, -0.4h, y);
                 half3 surface = murk * (1.0h + _Up) + half3(0.04h, 0.10h, 0.10h) * up;   // a little greener-cyan up high
                 half3 c = lerp(murk, surface, up) * (1.0h - _Down * down);
                 return half4(c, 1.0h);
