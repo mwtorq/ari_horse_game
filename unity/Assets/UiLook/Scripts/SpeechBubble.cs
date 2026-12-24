@@ -20,6 +20,25 @@ namespace HorseChapter.UiLook
         float pagedWidth = -1f;
         public Rect Area { get; private set; }
 
+        /// <summary>Most lines on one page. 0 = no limit: the whole statement shows at once and the bubble grows to
+        /// fit it (user, Dec 24 2026: "It should adjust size based on the statement"). Set before Say.</summary>
+        public int LineLimit = MaxLines;
+        /// <summary>With no head to sit over: true puts the bubble along the top or the bottom edge of the screen,
+        /// whichever covers less of KeepClear (a story scene, where the middle of the picture matters).</summary>
+        public bool DockToEdge;
+        /// <summary>Screen areas (GUI pixels, top-left origin) an edge-docked bubble should stay off.</summary>
+        public readonly List<Rect> KeepClear = new List<Rect>();
+        /// <summary>Extra room to leave at the top and bottom edge when docked (for a button there).</summary>
+        public float TopInset, BottomInset;
+
+        int Limit => LineLimit > 0 ? LineLimit : int.MaxValue;
+
+        static float Overlap(Rect a, Rect b)
+        {
+            float w = Mathf.Min(a.xMax, b.xMax) - Mathf.Max(a.xMin, b.xMin), h = Mathf.Min(a.yMax, b.yMax) - Mathf.Max(a.yMin, b.yMin);
+            return w > 0f && h > 0f ? w * h : 0f;
+        }
+
         /// <summary>True while more pages wait behind the one on show.</summary>
         public bool More => page < pages.Count - 1;
         public bool OnLastPage => !More;
@@ -50,13 +69,21 @@ namespace HorseChapter.UiLook
         {
             Styles(unit);
             float u = unit;
-            float w = Mathf.Min(GameScreen.width * 0.64f, u * 36f);
+            bool docked = DockToEdge && !head.HasValue;
+            float w = docked ? Mathf.Min(GameScreen.safeArea.width * 0.84f, u * 46f) : Mathf.Min(GameScreen.width * 0.64f, u * 36f);
             float pad = u * 1.0f;
             float inner = w - pad * 2f;
             if (!Mathf.Approximately(inner, pagedWidth)) Paginate(inner);
 
             string words = pages.Count > 0 ? pages[Mathf.Clamp(page, 0, pages.Count - 1)] : "";
             float lineH = text.lineHeight > 0 ? text.lineHeight : u * 1.4f;
+            if (docked)
+            {
+                // Sized to the statement: a short one gets a narrow bubble, a long one the full width and more lines.
+                float oneLine = text.CalcSize(new GUIContent(words)).x + 2f;
+                float least = Mathf.Max(u * 9f, string.IsNullOrEmpty(speaker) ? 0f : name.CalcSize(new GUIContent(speaker)).x + u * 3.4f);
+                if (oneLine < inner) { inner = Mathf.Max(oneLine, least); w = inner + pad * 2f; }
+            }
             float textH = Mathf.Max(lineH, text.CalcHeight(new GUIContent(words), inner));
             bool showFoot = OnLastPage && footer.Length > 0;
             float footH = showFoot ? foot.CalcHeight(new GUIContent(footer), inner) + u * 0.3f : 0f;
@@ -81,6 +108,16 @@ namespace HorseChapter.UiLook
                 float y = Mathf.Clamp(tip.y - tailH - h, u * 3f, GameScreen.height * 0.62f - h);
                 r = new Rect(x, y, w, h);
                 tip.y = Mathf.Max(tip.y, r.yMax + u * 0.4f);
+            }
+            else if (docked)
+            {
+                Rect safe = GameScreen.safeArea;                                   // bottom-left origin
+                float x = safe.x + (safe.width - w) * 0.5f;
+                var low = new Rect(x, GameScreen.height - safe.y - BottomInset - u * 0.8f - h, w, h);
+                var high = new Rect(x, GameScreen.height - safe.yMax + TopInset + u * 1.9f, w, h);
+                float lowCost = 0f, highCost = 0f;
+                foreach (var k in KeepClear) { lowCost += Overlap(low, k); highCost += Overlap(high, k); }
+                r = highCost < lowCost ? high : low;
             }
             else r = new Rect((GameScreen.width - w) * 0.5f, GameScreen.height * 0.6f - h, w, h);
             Area = new Rect(r.x, r.y - u * 1.6f, r.width, r.height + u * 1.6f + (onScreen ? tailH : 0f));
@@ -131,12 +168,12 @@ namespace HorseChapter.UiLook
             var units = new List<string>();
             foreach (var s in Sentences(source))
             {
-                if (Lines(s, width) <= MaxLines) { units.Add(s); continue; }
+                if (Lines(s, width) <= Limit) { units.Add(s); continue; }
                 string cur = "";                                // a sentence too long for one page: break at words
                 foreach (var word in s.Split(' '))
                 {
                     string next = cur.Length == 0 ? word : cur + " " + word;
-                    if (cur.Length > 0 && Lines(next, width) > MaxLines) { units.Add(cur); cur = word; }
+                    if (cur.Length > 0 && Lines(next, width) > Limit) { units.Add(cur); cur = word; }
                     else cur = next;
                 }
                 if (cur.Length > 0) units.Add(cur);
@@ -145,7 +182,7 @@ namespace HorseChapter.UiLook
             foreach (var s in units)
             {
                 string next = pageText.Length == 0 ? s : pageText + " " + s;
-                if (pageText.Length > 0 && Lines(next, width) > MaxLines) { pages.Add(pageText); pageText = s; }
+                if (pageText.Length > 0 && Lines(next, width) > Limit) { pages.Add(pageText); pageText = s; }
                 else pageText = next;
             }
             if (pageText.Length > 0 || pages.Count == 0) pages.Add(pageText);
