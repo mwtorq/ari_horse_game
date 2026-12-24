@@ -47,7 +47,21 @@ namespace Ranch
 
         /// <summary>The height that button sizes are worked out from (B418): the screen height, or less when
         /// the screen is narrower than it is tall, so rows of buttons still fit side by side.</summary>
-        public static float ButtonBase => Mathf.Max(240f, Mathf.Min(GameScreen.height, GameScreen.width * 0.9f));
+        public static float ButtonBase
+        {
+            get
+            {
+                float b = Mathf.Max(240f, Mathf.Min(GameScreen.height, GameScreen.width * 0.9f));
+                // A phone held upright (user, Dec 24: the buttons and words were tiny): the width alone made every
+                // button too small to tap or read, so buttons keep a least size in real terms, from the screen's
+                // dots per inch (a HUD button about 0.25 inch tall), as far as the screen's height allows.
+                // Tablets and sideways phones are already above it and do not change.
+                float dpi = GameScreen.dpi;
+                if (dpi > 50f && GameScreen.height > GameScreen.width * 1.2f)
+                    b = Mathf.Max(b, Mathf.Min(dpi * 3.4f, GameScreen.height * 0.6f));
+                return b;
+            }
+        }
 
         /// <summary>How wide a centered panel may be: its usual share of the screen, or nearly all of a narrow one.</summary>
         public static float PanelWidth(float share) => GameScreen.width * (Narrow ? Mathf.Max(share, 0.94f) : share);
@@ -331,7 +345,7 @@ namespace Ranch
             // smaller buttons, two across and read left to right, kept in the top quarter of the screen.
             if (GameScreen.height > GameScreen.width * 1.2f)
             {
-                float ph = Mathf.Max(38f, H * 0.8f), gap = ph * 0.14f;
+                float ph = Mathf.Max(38f, H * 0.9f), gap = ph * 0.14f;
                 float pw = Mathf.Min(ph * 3.0f, (GameScreen.safeArea.width - ph * 0.8f - gap) * 0.5f);
                 int c = i % 2, r = i / 2;
                 float right = GameScreen.safeArea.xMax - ph * 0.4f;
