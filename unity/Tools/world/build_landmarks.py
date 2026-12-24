@@ -4885,8 +4885,9 @@ def lm_gallery_in(m):
                           lamps=[(-8, 0, 6.0), (8, 0, 6.0), (0, 10, 6.0)])
     m.box("t_white", (-4, 0, 11), (28, 20, 6), rot=(0, 0, math.radians(8)))
     m.box("c_fac_glass", (6, 8, 16), (16, 14, 6), rot=(0, 0, math.radians(-6)))
-    wall_x(m, "t_glass", -9.05, -12.0, 12.0, 0.4, 6.0, 0.1, [(0.0, 3.2, 3.2)])
+    wall_x(m, "t_pane", -9.05, -12.0, 12.0, 0.4, 6.0, 0.1, [(0.0, 3.2, 3.2)])
     m.box("t_red", (-14, -9.2, 6.8), (6, 0.2, 1.0))
+    text(m, "ART GALLERY", -14, -9.31, 6.8, 0.5, "t_white", depth=0.01)       # name on the red banner
     # white rooms: free-standing walls hung with paintings, sculptures on plinths, benches and a front desk
     import random as _r
     rr = _r.Random(17)
@@ -4943,6 +4944,17 @@ def lm_gallery_in(m):
             m.beam("t_blue", (px + 0.25, py, 2.2), (px - 0.2, py, 2.6), 0.07)
     m.box("t_iron", (2.5, -7.0, 0.55), (0.05, 0.05, 1.1))
     m.box("t_white", (2.5, -7.05, 1.15), (0.6, 0.03, 0.4), rot=(math.radians(-20), 0, 0))
+    # third pass: a sign over the desk, baseboards on the hanging walls, a dark plinth band, and soft shade
+    # under benches and plinths so they sit on the floor
+    m.box("t_wood", (-12.0, -5.4, 3.1), (2.2, 0.06, 0.4))
+    text(m, "WELCOME", -12.0, -5.44, 3.1, 0.22, "t_white", depth=0.01)
+    for wx, wy in ((-8.0, 2.0), (8.0, 2.0), (-8.0, 10.0), (8.0, 10.0)):
+        m.box("t_trim", (wx, wy, 0.06), (6.04, 0.34, 0.12))
+    for x, y in ((0.0, 2.0), (0.0, 8.0), (-12.0, -4.0), (12.0, -4.0)):
+        m.box("t_trim", (x, y, 0.05), (1.04, 1.04, 0.1))
+        shade(m, x, y, 0.0, 1.0, 1.0, layers=3)
+    for y in (5.0, 12.0):
+        shade(m, 0.0, y, 0.0, 2.2, 0.6, layers=3)
     return 36, 30, 19.0
 
 
