@@ -4885,6 +4885,16 @@ def lm_science_in(m):
             m.box("c_concrete", (px, py, 3.0), (0.5, 3.1, 2.0), rot=(0, 0, a))
             continue
         m.box("c_concrete", (px, py, 2.0), (0.5, 3.1, 4.0), rot=(0, 0, a))
+        # realism pass: a blue dado and lit exhibit posters on the round hall's bare gray panels
+        ix, iy = math.cos(a) * (R - 0.53), cyx + math.sin(a) * (R - 0.53)
+        m.box("t_blue", (ix, iy, 0.55), (0.04, 3.1, 1.1), rot=(0, 0, a))
+        m.box("t_white", (ix - math.cos(a) * 0.01, iy - math.sin(a) * 0.01, 1.12), (0.04, 3.1, 0.06), rot=(0, 0, a))
+        if k % 2 == 0:
+            m.box("g_black", (ix, iy, 2.3), (0.04, 2.0, 1.3), rot=(0, 0, a))
+            m.box(("g_orange", "t_green", "t_red", "g_tan")[(k // 2) % 4], (ix - math.cos(a) * 0.02, iy - math.sin(a) * 0.02, 2.3),
+                  (0.03, 1.8, 1.1), rot=(0, 0, a))
+            m.box("t_white", (ix - math.cos(a) * 0.03, iy - math.sin(a) * 0.03, 2.65), (0.02, 1.4, 0.16), rot=(0, 0, a))
+            m.box("lamp_bulb", (ix - math.cos(a) * 0.2, iy - math.sin(a) * 0.2, 3.1), (0.12, 1.6, 0.06), rot=(0, 0, a))
     ang = math.asin((yj - cyx) / R)
     pts = []
     for q in range(25):                                           # ceiling disc, cut along the wing's front wall
@@ -4906,7 +4916,11 @@ def lm_science_in(m):
     m.cyl("t_wood", (4.0, -13.0, 0.0), 0.5, 0.8, sides=10)
     m.cyl("t_blue", (4.0, -13.0, 0.8), 1.3, 2.4, sides=18, r1=1.3)
     m.cyl("t_green", (4.0, -13.0, 1.6), 1.32, 0.8, sides=18)
-    m.cyl("t_stone", (0.0, -8.5, 0.0), 1.6, 0.4, sides=20)
+    m.cyl("t_plaster", (0.0, -8.5, 0.0), 1.6, 0.45, sides=24)       # the pendulum's pit: a dressed stone rim, a dark
+    m.cyl("t_iron", (0.0, -8.5, 0.45), 1.35, 0.012, sides=24)        # dial with brass hour pins round its edge
+    for q in range(24):
+        a = 2 * math.pi * q / 24
+        m.box("g_gold", (math.cos(a) * 1.22, -8.5 + math.sin(a) * 1.22, 0.5), (0.05, 0.05, 0.08 + 0.06 * (q % 6 == 0)))
     m.beam("t_iron", (0.0, -8.5, 3.85), (0.4, -8.5, 0.9), 0.02)
     m.cyl("g_gold", (0.4, -8.5, 0.6), 0.25, 0.4, sides=12)
     for k in range(5):
