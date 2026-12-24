@@ -337,6 +337,12 @@ namespace Ranch.EditorTools
                     cam.transform.position = hind + t.right * (onSide * 2.7f) - t.forward * 1.9f + Vector3.up * 1.7f;
                     cam.transform.LookAt(hind + Vector3.up * 0.4f);
                     Render(cam, Path.Combine(dir, "ranch-head-rest-leg.png"), 1280, 720);
+                    // The grass covers the hooves: once more without it, to check the tipped toe meets the ground.
+                    var lawns = Terrain.activeTerrains;
+                    var drew = new bool[lawns.Length];
+                    for (int i = 0; i < lawns.Length; i++) { drew[i] = lawns[i].drawTreesAndFoliage; lawns[i].drawTreesAndFoliage = false; }
+                    Render(cam, Path.Combine(dir, "ranch-head-rest-leg-nograss.png"), 1280, 720);
+                    for (int i = 0; i < lawns.Length; i++) lawns[i].drawTreesAndFoliage = drew[i];
                     calm.SampleAnimation(anim.gameObject, 1.4f);
                     Render(cam, Path.Combine(dir, "ranch-head-rest-leg-off.png"), 1280, 720);
                     Debug.Log($"[Ranch] rest-leg still: posed {posed}, resting toe {toe - t.position}");
