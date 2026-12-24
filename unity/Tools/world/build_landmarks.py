@@ -1327,7 +1327,7 @@ def bank(m):
             m.cyl("g_gold", (px_, -7.4, F), 0.03, 0.95, sides=8)
         m.box("g_gold", (sx * 11.8, -7.4, F + 0.95), (4.6, 0.05, 0.05))
         m.box("g_gold", (sx * 11.8, -7.4, F + 0.5), (4.6, 0.03, 0.03))
-    LAMPS["LM_Bank"] = [(-4.0, -3.0, 6.3), (4.0, -3.0, 6.3), (0.0, 4.0, 6.3)]
+    LAMPS["LM_Bank"] = [(-4.0, -3.0, 6.3), (4.0, -3.0, 6.3), (0.0, 4.0, 6.3), (0.0, -9.0, 6.3), (-11.6, -9.6, 4.0), (11.6, -9.6, 4.0)]
     LAMPS["LM_Bank:floor"] = F
     for x in (-w / 2 + 2, w / 2 - 2):                                     # bronze lamp standards
         m.cyl("t_iron", (x, -d / 2 - 5.8, 0), 0.12, 4.0, sides=8)
@@ -1587,7 +1587,7 @@ def dept_store(m):
     bay = (w - 7.2) / 6
     doors = [(0.0, 4.0, 3.4), (-2 * bay, 2.4, 3.0), (2 * bay, 2.4, 3.0)]
     x0, x1, y0, y1 = hall(m, "LM_DeptStore", w, d, 0.0, GH, doors, outer="c_concrete", inner="t_wall_butter",
-                          floor="t_plaster", ceil="t_ceiling", T=0.45, lamps=[(-12, -6, 3.6), (12, -6, 3.6), (0, 6, 3.6)])
+                          floor="t_plaster", ceil="t_ceiling", T=0.45, lamps=[(-12, -6, 3.6), (12, -6, 3.6), (0, 6, 3.6), (0, -14, 3.6), (-19, 2, 3.6), (19, 2, 3.6)])
     tile_floor(m, x0, x1, y0, y1, 0.02, step=1.2)
     m.box("c_fac_tile", (0, 0, GH + 0.5 + (h - GH - 0.5) / 2), (w, d, h - GH - 0.5))
     m.box("c_concrete", (0, 0, GH + 0.35), (w + 0.4, d + 0.4, 0.6))   # string course (bottom above the ceiling)
@@ -3462,7 +3462,7 @@ def lm_station_in(m):
     doors = [(0.0, 3.2, 4.2), (-12.0, 2.4, 3.4), (12.0, 2.4, 3.4)]
     x0, x1, y0, y1 = hall(m, "LmStation", 44, 18, 0.0, 11.5, doors, outer="t_brick", inner="t_plaster_ochre",
                           floor="t_floor_check", ceil="t_ceiling", T=0.5, top=0.5, back=[(-10.0, 3.0, 3.4), (10.0, 3.0, 3.4)],
-                          lamps=[(-11, 0, 8.0), (11, 0, 8.0), (0, 0, 8.0)])
+                          lamps=[(-11, 0, 8.0), (11, 0, 8.0), (0, 0, 8.0), (-15.0, 4.5, 4.0), (15.0, -3.0, 4.0)])
     for k in range(12):                                           # the barrel roof: a half round of slates over the hall
         t = math.pi * (k + 0.5) / 12
         m.box("t_roof_slate", (0, 9.0 * math.cos(t), 12.0 + 9.0 * math.sin(t)), (44.4, 2.42, 0.4), rot=(t + math.pi / 2, 0, 0))
@@ -4350,7 +4350,7 @@ def lm_mall_in(m):
     doors = [(0.0, 4.0, 3.4), (-6.0, 2.4, 3.0), (6.0, 2.4, 3.0)]
     x0, x1, y0, y1 = hall(m, "LmMall", 56, 44, 0.0, 11.5, doors, outer="c_fac_concrete", inner="t_wall_butter",
                           floor="t_plaster", ceil="t_ceiling", T=0.5, cy=4.0, top=0.5,
-                          lamps=[(0, -8.0, 9.0), (0, 8.0, 9.0), (0, 20.0, 7.0)])
+                          lamps=[(0, -8.0, 9.0), (0, 8.0, 9.0), (0, 20.0, 7.0), (-10.5, 4.0, 8.6), (10.5, 4.0, 8.6), (0.0, -15.0, 4.5)])
     # big pale stone tiles with fine grout lines and a darker border, instead of the checkerboard every hall had
     for k in range(1, int((x1 - x0) / 1.6)):
         m.box("t_trim", (x0 + k * 1.6, (y0 + y1) / 2, 0.022), (0.03, y1 - y0, 0.004))
@@ -5771,7 +5771,7 @@ def city_hall_in(m):
     doors = [(-2.0, 2.0, 3.8), (2.0, 2.0, 3.8), (-12.0, 1.8, 3.2), (12.0, 1.8, 3.2)]
     x0, x1, y0, y1 = hall(m, "LM_CityHall", w, d, F, HH, doors, outer="t_plaster", inner="t_wall_butter",
                           floor="t_plaster", ceil="t_ceiling", T=T, base="t_stone", top=0.5, door_frame="t_trim",
-                          lamps=[(0, -4, 4.6), (-12, 2, 4.4), (12, 2, 4.4)])
+                          lamps=[(0, -4, 4.6), (-12, 2, 4.4), (12, 2, 4.4), (0, 6.5, 4.4)])
     tile_floor(m, x0, x1, y0, y1, F + 0.02, step=1.3)                     # marble slabs, not a checkerboard
     zt = F + HH + 0.5
     m.box("t_plaster", (0, 0, zt + 3.2), (w, d, 6.4))                     # the upper floor, solid

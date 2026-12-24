@@ -512,6 +512,8 @@ Use those only for testing a branch.
   Championship Grand Finals still come every three game weeks.
   The grass, wildflowers and broadleaf trees change color (fresh lime-green spring, sun-dried golden-green summer, gold and rust fall with fallen leaves lying in the grass, snow-covered winter: snow on the ground with dry straw showing through, out across the farm fields too, grass clumps sunk low in the drifts, in the same white as the snow around them with only dry tips showing, snow on the roofs, dirt paths with soft-edged patches of old, crusty snow and grass that thins out raggedly toward them, and a few dark brown leaves left on the trees, with only a light dusting of snow, so far trees never look like white blossom),
   and the sky and fog shift with them (in winter the snow brightens the light, so snowfields and shaded slopes read white in low winter sun).
+  Winter's extra light is set for ground that takes the sky's fill light, so snow reads bright white without washing out.
+  The old snow lying in patches on the ranch's dirt paths stays white beside the trodden tan dirt.
   Light snow falls on about two winter days in three, and in fall a few leaves drift down around you.
   About one spring day in three brings rain showers that come and go through the day, with a slightly grayer sky while it rains.
   Nothing falls indoors or under a roof.
@@ -535,8 +537,10 @@ Use those only for testing a branch.
   Standing or walking, they swish their tails at flies.
   After hard work their coats darken and shine with sweat until they dry or are washed.
   At a trot or faster on dry dirt, sand or a path, their hooves kick up little puffs of dust.
+  On the same dry ground, at a walk too, each hoof leaves a faint pressed print turned the way the horse was heading, which fades away over a minute or so (none in snow or water).
   Their manes and forelocks bounce with each step and swing out in turns.
   Standing loose, a horse now and then lifts its head to look at something and paws the ground.
+  A horse left standing for a while rests a hind leg, tipping that hoof onto its toe with the hip dropped, and every half minute or so shifts its weight to rest the other one.
 - **Two barn cats** that get up now and then, walk along the aisle to another spot (moving off and stopping gently, turning on a curve with the head leading), stand and look about, then lower themselves into a sit with the tail curled round, and wash when you are not looking.
   (Checked in stills: "cats are good".)
 
@@ -560,7 +564,7 @@ Use those only for testing a branch.
   The Appaloosa is stocky with a low neck, the Knabstrupper taller with an arched neck, and the Rocky Mountain Horse small and deep with a long flaxen mane.
   Manes and tails differ by breed too: long and full on the Friesian, Gypsy Vanner, Andalusian, Lipizzaner, Icelandic and Haflinger, neat and short on the Thoroughbred, Quarter Horse and warmbloods, thin on the Appaloosa, Knabstrupper and Akhal-Teke, and short tails on the draft breeds.
   Some breeds wear their own cut: the Fjord an upright, close-cropped brush mane, the Thoroughbred, Quarter Horse, Standardbred, Akhal-Teke and warmbloods a pulled, neat mane, the Hanoverian, Dutch Warmblood and Knabstrupper a tail cut square above the hocks, and the Appaloosa and Akhal-Teke a thin, sparse tail.
-  Grays, chestnuts, blacks and palominos differ by breed too: a flea-bitten gray Arabian, an iron-gray Connemara, a dapple-gray Welsh pony, a steel-gray Icelandic, a slate grulla Mustang, a liver chestnut Hanoverian, a dark chestnut Paso Fino, a flaxen chestnut Falabella, a jet black Friesian, a sun-faded black Mustang, a golden Haflinger, a deep gold palomino Quarter Horse beside a pale palomino Welsh pony, and dapple grays from the near-white Andalusian to the dark steel Percheron.
+  Grays, chestnuts, blacks and palominos differ by breed too: a flea-bitten gray Arabian, an iron-gray Connemara, a dapple-gray Welsh pony, a steel-gray Icelandic, a slate grulla Mustang, a liver chestnut Hanoverian, a dark chestnut Paso Fino, a flaxen chestnut Falabella, a jet black Friesian, a sun-faded black Mustang, a golden Haflinger, a golden palomino Quarter Horse beside a pale palomino Welsh pony, and dapple grays from the near-white Andalusian to the dark steel Percheron.
   Blacks run from the blue-black Percheron and raven Arabian to a brown-black Thoroughbred, and the Quarter Horse comes in red dun and the Icelandic in yellow dun.
   Bays and buckskins vary as well: a blood bay Morgan, a light bay Quarter Horse, a dark bay Thoroughbred, a dappled bay Andalusian, a wild bay Mustang, and golden, sooty and pale buckskins.
   The light riding breeds differ in outline too: the Arabian has a small, fine head and carries its tail high, the Akhal-Teke is tall and leggy with a long, upright neck, and the Andalusian and Lipizzaner are compact and deep-bodied on sturdy legs, with thick, crested necks held high and arched at the poll.
@@ -757,7 +761,7 @@ Use those only for testing a branch.
   **riding instructor's assistant** (70),
   **vet assistant** with Vera at the vet clinic, paid per patient healed (80),
   and **mounted police officer** (120, level 10).
-  Each workplace has a coworker by the door (Hannah at the Equestrian Center, Theo at the Horse and Rider Plaza, Dev at Ida's, Marcus at the stadium fan stall, Dale in Central Park, Officer Rivera at the Police Station) and the kit of the job: hitch rails, water troughs, golden straw bales, barrels, wheelbarrows, crates, baskets, planters, signs, practice jumps, a ranger hut in Central Park, a lamp-lit two-tent stall at the stadium and a wash rack at the Equestrian Center.
+  Each workplace has a coworker by the door (Hannah at the Equestrian Center, Theo at the Horse and Rider Plaza, Dev at Ida's, Marcus at the stadium fan stall, Dale in Central Park, Officer Rivera at the Police Station) and the kit of the job: hitch rails, water troughs, golden straw bales, barrels, wheelbarrows, crates, baskets, planters, signs, practice jumps, a ranger hut in Central Park, a lamp-lit two-tent stall at the stadium under navy-and-gold and red-and-white team banners, and a wash rack at the Equestrian Center.
   Talk to a coworker and they introduce themselves and tell you what's next: the pay and how to take their job, the level you need, when shifts start, or that you've worked enough for today.
   Shifts have small moments along the way, different for each job: a mare nickering for breakfast, a child asking the pony's name, a tourist asking the way, and now and then a tip of a few coins (one tip a shift at most).
   Some moments follow the season: breaking the ice on a trough in winter, a new foal in spring, leaves crunching on the park loop in fall.
@@ -888,10 +892,14 @@ Use those only for testing a branch.
   A worn lane runs round the middle with a trodden walk to every front door, shade trees grow between the houses, and each has a lane in from the road and a name board.
   Every shop has its own room and stock, homes have fenced back yards with gardens, and pickups park by the stores.
   Each shows on the map once found.
-- **City Main Street**: all the city stores line one shopping street with sidewalks and lamps, two rows facing each other: tack, feed, farrier, clothing, gifts, jeweler, bookshop and the City Horse Market on one side; vet clinic, grocery, bakery, café and diner on the other.
+- **City Main Street**: all the city stores line one shopping street with sidewalks and lamps, two rows facing each other: tack, feed, farrier, clothing, gifts, jeweler and bookshop on one side; vet clinic, grocery, bakery, café and diner on the other.
+  The city's stores are real city buildings, bigger than the town's and sized to the trade, standing wall to wall with plate-glass storefronts, a sign band and cornice, and two to six floors of offices and flats above.
+  Gus's Grocery is a supermarket with aisles of shelves and a produce row, Ida's Horse Feed is a farm supply warehouse with a loading dock, Vera's Vet Clinic is a two-floor animal hospital and Leo's Diner is a full-size diner.
+  Owen's Tack, Nora's Clothing, Jade's Jewelers, Ben's Books, Gwen's Gifts, Bea's Bakery and Cal's Café are four- to six-storey brick, stone or tile shop buildings, several with iron fire escapes and rooftop water tanks, and Finn's Farrier has a shoeing bay door.
+  Inside, each ground floor is a full shop floor with rows of display tables, more pendant lamps and wider lighting.
   Street trees in grates, flower planters and crosswalks line it.
   Cars and pickups in different colors are parked along both curbs, and its corners have traffic signals, street name signs, hydrants and litter bins; the city buildings have cornices, shop awnings, rooftop air conditioners and iron fire escapes.
-  The Grand Hotel stands by a fountain at its end; a night costs 15 coins.
+  The Grand Hotel stands by a fountain at its end, eight storeys of brick with a marquee over the door and flags over the lobby; a night costs 15 coins.
   The Crown Hotel (20 coins) and the bunk room over the City Horse Market stables (10 coins) also put you up for the night.
 - **Far trees** are drawn as tree cards, so no gray slabs stand on the horizon.
 - **Homesteads to stay the night:** twenty small farms along the far roads, each with the people who live there, a house, a shed and a paddock.
@@ -901,6 +909,7 @@ Use those only for testing a branch.
 - **Hills and caves**: rolling hills across the open country, and each cave mouth sits in a rock face at the front of its own hill that a horse can climb from the sides.
   The tundra's slopes are gentler, and horse and rider keep their feet on the ground going downhill.
 - **Camping**: far from the ranch you can pitch a tent and a campfire wherever you are for 100 coins and sleep there till morning (button from 8 PM, in the action column above the riding buttons, where "Stay the night" also shows at a homestead).
+  Every campfire, yours, a traveler's or one at a camp out in the world, is a ring of rounded fieldstones round charred logs with glowing coals and low flames.
   There is no camping in the city: there, the same spot in the column tells you to find a hotel instead.
   At midnight, if you are far from home, the game asks whether to camp or go home to bed for free.
 - **World map screen** (Map button): the land stays fogged until you explore it, but every landmark is marked from the start without a name, so you can see there is something to find.
@@ -912,6 +921,7 @@ Use those only for testing a branch.
   They show on the map once you have found the sea city.
   Schools of small silvery fish circle over the city.
 - **Fast travel:** tap a gold place on the map and "Travel here"; your horse comes along, and you arrive on open ground, never inside a fountain or pen.
+  In the city you arrive on the paved street or plaza by the place, and every place on the map is tried in each build so none says "No clear ground to arrive on there".
   Getting off your horse anywhere, even in the sea city, leaves you right there.
   **(Checked on device: "fast travel worked".)**
 - World bounds and respawn, so you can't ride off a cliff into nothing.
@@ -920,6 +930,7 @@ Use those only for testing a branch.
 - Hoof beats and footsteps that match the ground, horse breathing (rising with the gait) and voice (whinny, nicker, snort), tack, gate, pump and hay sounds, and background sound per region.
   All CC0.
   **(Checked on device: "sounds is good for now".)**
+- A horse blows hard after work: one breath a stride at a canter or gallop, then hard breaths in time with its belly and nostrils that ease off over about half a minute, and fluttering blows through the nose, heard from the horse you ride and any horse within about 15 m.
   See [`unity/Assets/Sound/README.md`](unity/Assets/Sound/README.md).
 
 ### App
