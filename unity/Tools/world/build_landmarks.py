@@ -1817,7 +1817,14 @@ def tv_tower(m):
             m.box("c_fac_glass", (cx_, cy_, 1.0 + 3.0 + 1.5), (0.3, 2.75, 3.0), rot=(0, 0, a))
             continue
         m.box("c_fac_glass", (cx_, cy_, 1.0 + 3.0), (0.3, 2.75, 6.0), rot=(0, 0, a))
-    m.cyl("t_floor_check", (0, 0, 1.0), 10.2, 0.02, sides=24)
+    m.cyl("t_plaster", (0, 0, 1.0), 10.2, 0.02, sides=24)                 # pale terrazzo with brass rings and rays
+    for r_ in (9.6, 6.6):                                                 # brass rings as short straight strips
+        for k in range(24):
+            a = 2 * math.pi * k / 24
+            m.box("g_gold", (math.cos(a) * r_, math.sin(a) * r_, 1.025), (0.06, 2 * r_ * math.sin(math.pi / 24) + 0.02, 0.006), rot=(0, 0, a))
+    for k in range(24):
+        a = 2 * math.pi * (k + 0.5) / 24
+        m.box("g_gold", (math.cos(a) * 8.1, math.sin(a) * 8.1, 1.027), (3.0, 0.05, 0.006), rot=(0, 0, a))
     m.cyl("t_ceiling", (0, 0, 6.7), 10.4, 0.3, sides=24)
     m.cyl("t_plaster", (0, 0, 1.0), 4.3, 5.8, sides=20)                   # the shaft's base inside the hall
     lifts(m, 0, -4.25, 1.0, n=2, gap=2.4, face=-1, frame="g_gold")
