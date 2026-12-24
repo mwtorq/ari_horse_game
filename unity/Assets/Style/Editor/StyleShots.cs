@@ -50,8 +50,17 @@ namespace Style.EditorTools
                 ("forest", new Vector2(150f, 1150f), new Vector2(-420f, 1450f), 1.7f),
                 ("beach", new Vector2(-494f, -474f), new Vector2(-519f, -392f), 1.8f),
                 ("show", new Vector2(584f, 34f), new Vector2(700f, 37f), 1.9f),
-                ("city", new Vector2(2700f, 2640f), new Vector2(2850f, 2750f), 2.2f),
+                ("city", new Vector2(3300f, 3240f), new Vector2(3450f, 3350f), 2.2f),      // the city moved +600 m (world resize)
                 ("pines", new Vector2(1630f, 1300f), new Vector2(1687.7f, 1346.4f), 1.9f),
+                ("canyon", new Vector2(300f, -3540f), new Vector2(460f, -3600f), 2.0f),     // Red Rock Canyon floor, looking at its walls
+                ("desert", new Vector2(-2750f, -2950f), new Vector2(-3150f, -3250f), 2.2f), // the desert from its village
+                ("tundra", new Vector2(2700f, -2700f), new Vector2(3000f, -3000f), 7f),     // the tundra (SE), above its trees
+                ("lake", new Vector2(35f, 2750f), new Vector2(-150f, 2750f), 1.8f),         // Mirror Lake from its east shore
+                ("beach", new Vector2(-440f, -432f), new Vector2(-560f, -432f), 2.0f),      // the beach, looking out to sea
+                ("mine", new Vector2(2690f, 2600f), new Vector2(2750f, 2650f), 2.0f),       // the Gem Mine
+                ("village", new Vector2(2395f, -2445f), new Vector2(2450f, -2500f), 2.0f),  // Winter Village in the tundra
+                ("town", new Vector2(370f, 30f), new Vector2(440f, 30f), 2.0f),             // the town from its west road
+                ("homestead", new Vector2(15f, 1235f), new Vector2(63.3f, 1275f), 2.0f),    // Miller Homestead
             };
 
             var grower = UnityEngine.Object.FindFirstObjectByType<World.WorldGrass>();

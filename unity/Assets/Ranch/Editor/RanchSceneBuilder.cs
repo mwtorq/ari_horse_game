@@ -108,6 +108,8 @@ namespace Ranch.EditorTools
             foreach (var prop in layout.props ?? new PropSpec[0]) BuildProp(prop, world);
             try { BuildArena(world); }                                     // practice arena beside the pasture (B486)
             catch (Exception e) { Debug.LogWarning("[Ranch] practice arena skipped: " + e); }
+            try { BuildHoofDust(world); }                                  // dust where hooves land on dry ground (B785)
+            catch (Exception e) { Debug.LogWarning("[Ranch] hoof dust skipped: " + e); }
             // The run-down start (B190): broken and worn versions of the house, barn, fences and yard, each a repair spot.
             try { RundownHouse(house, world); RundownBarn(barn, world); RundownYard(world); }
             catch (Exception e) { Debug.LogWarning("[Ranch] rundown skipped: " + e); }
