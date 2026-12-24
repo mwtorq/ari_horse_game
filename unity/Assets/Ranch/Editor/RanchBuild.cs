@@ -266,6 +266,28 @@ namespace Ranch.EditorTools
                     clip.SampleAnimation(anim.gameObject, at);
                     Render(cam, Path.Combine(dir, $"ranch-head-{file}.png"), 1280, 720);
                 }
+                // The face close up (B656): eyes open, a blink, and ears laid back as at a gallop.
+                Transform headBone = null;
+                foreach (var b in horse.GetComponentsInChildren<Transform>(true)) if (b.name.StartsWith("BN_Head_00")) { headBone = b; break; }
+                var calm = Find("_IdleCalm");
+                if (headBone != null && calm != null)
+                {
+                    var face = horse.GetComponent<Ranch.RanchHorseFace>();
+                    bool added = face == null;
+                    if (added) face = horse.gameObject.AddComponent<Ranch.RanchHorseFace>();
+                    foreach (var (file, shut, earsBack, turn) in new[] { ("face-open", 0f, 0f, 0f), ("face-blink", 1f, 0f, 60f), ("face-ears-back", 0f, 1f, 0f) })
+                    {
+                        calm.SampleAnimation(anim.gameObject, 1.4f);
+                        bool posed = face.PoseForStill(shut, earsBack, turn);
+                        Vector3 hp = headBone.position;
+                        cam.fieldOfView = 24f;
+                        cam.transform.position = hp + t.right * 1.25f + t.forward * 0.75f + Vector3.up * 0.15f;
+                        cam.transform.LookAt(hp + t.forward * 0.12f - Vector3.up * 0.08f);
+                        Render(cam, Path.Combine(dir, $"ranch-head-{file}.png"), 1280, 720);
+                        Debug.Log($"[Ranch] face still {file}: posed {posed}");
+                    }
+                    if (added) UnityEngine.Object.DestroyImmediate(face);
+                }
             }
             catch (Exception e) { Debug.LogWarning("[Ranch] head stills failed: " + e.Message); }
         }

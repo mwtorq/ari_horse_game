@@ -1,0 +1,172 @@
+using UnityEngine;
+
+namespace Ranch
+{
+    /// <summary>
+    /// A live face (B656): the horse blinks, and its ears move the way a horse's do. Each ear turns on its own now and
+    /// then (toward a sound, back to the rider, forward again), both prick forward when the player comes near on foot,
+    /// and both lie back at a flat gallop. Nothing here has a clip in the model, so the eyelid and ear bones are
+    /// turned a little after the animation each frame. Works on the Paint body's bones (BN_L_Ear_00, BN_L_UP_Eyelid
+    /// and so on); a rig without them is left alone. Added by RanchHorse.
+    /// </summary>
+    [DefaultExecutionOrder(90)]
+    public class RanchHorseFace : MonoBehaviour
+    {
+        class Part
+        {
+            public Transform t, end;
+            public Quaternion wrote, start;
+            public bool has;
+            /// <summary>The bone as the animation left it this frame. A bone no clip moved still holds last frame's
+            /// turn, so that is taken off first (edits must never stack).</summary>
+            public void Begin()
+            {
+                if (has && t.localRotation == wrote) t.localRotation = start;
+                start = t.localRotation;
+            }
+            public void End() { wrote = t.localRotation; has = true; }
+        }
+
+        RanchHorse horse;
+        Part[] ears;            // left, right (the base bone of each)
+        Part[] upLids, lowLids; // left, right
+        readonly float[] earTurn = new float[2], earWant = new float[2], earUntil = new float[2];
+        float back, prick, blink = 1f, blinkAt, nextLook;
+        bool found;
+
+        void Start()
+        {
+            horse = GetComponent<RanchHorse>();
+            Find();
+            blinkAt = Time.time + Random.Range(1f, 5f);
+        }
+
+        Part Bone(Transform root, string starts)
+        {
+            foreach (var t in root.GetComponentsInChildren<Transform>(true))
+                if (t.name.StartsWith(starts) && t.name.IndexOf("end", System.StringComparison.OrdinalIgnoreCase) < 0)
+                    return new Part { t = t, end = t.childCount > 0 ? t.GetChild(0) : null };
+            return null;
+        }
+
+        void Find()
+        {
+            found = true;
+            var root = horse != null && horse.model != null ? horse.model : transform;
+            var e = new[] { Bone(root, "BN_L_Ear_00"), Bone(root, "BN_R_Ear_00") };
+            if (e[0] != null && e[1] != null && e[0].end != null && e[1].end != null) ears = e;
+            var u = new[] { Bone(root, "BN_L_UP_Eyelid"), Bone(root, "BN_R_UP_Eyelid") };
+            var l = new[] { Bone(root, "BN_L_BT_Eyelid"), Bone(root, "BN_R_BT_Eyelid") };
+            if (u[0] != null && u[1] != null && l[0] != null && l[1] != null && u[0].end != null && u[1].end != null && l[0].end != null && l[1].end != null)
+            { upLids = u; lowLids = l; }
+        }
+
+        void LateUpdate()
+        {
+            if (horse == null || (ears == null && upLids == null)) return;
+            float dt = Time.deltaTime;
+            if (dt <= 0f) return;
+            var cam = Camera.main;
+            if (cam != null && (cam.transform.position - transform.position).sqrMagnitude > 45f * 45f) return;
+            Think(dt);
+            Pose(1f - blink);
+        }
+
+        void Think(float dt)
+        {
+            // Ears back at a flat gallop, a little at a canter.
+            float top = horse.gaitSpeeds[horse.gaitSpeeds.Length - 1];
+            float wantBack = Mathf.InverseLerp(top * 0.55f, top * 0.95f, horse.Speed);
+            back = Mathf.MoveTowards(back, wantBack, dt * 1.5f);
+            // Pricked toward a person walking up (not while ridden: then one ear keeps turning back to the rider).
+            float wantPrick = 0f;
+            var cam = Camera.main;
+            if (!horse.Ridden && cam != null && horse.Speed < 0.5f)
+            {
+                Vector3 to = cam.transform.position - transform.position;
+                to.y = 0f;
+                if (to.sqrMagnitude < 8f * 8f && Vector3.Dot(to.normalized, transform.forward) > 0.2f) wantPrick = 1f;
+            }
+            prick = Mathf.MoveTowards(prick, wantPrick, dt * 2f);
+            // Each ear on its own: a turn out to the side or back, held a moment, then forward again.
+            if (Time.time > nextLook)
+            {
+                int k = Random.value < 0.5f ? 0 : 1;
+                bool both = Random.value < 0.25f;
+                float turn = horse.Ridden && Random.value < 0.6f ? Random.Range(45f, 75f) : Random.Range(-15f, 60f);
+                float hold = Random.Range(0.5f, 2.2f);
+                earWant[k] = turn; earUntil[k] = Time.time + hold;
+                if (both) { earWant[1 - k] = turn * Random.Range(0.5f, 1f); earUntil[1 - k] = Time.time + hold * Random.Range(0.7f, 1.2f); }
+                nextLook = Time.time + Random.Range(1.2f, 5.5f);
+            }
+            for (int k = 0; k < 2; k++)
+            {
+                if (Time.time > earUntil[k]) earWant[k] = 0f;
+                float want = earWant[k] * (1f - prick) * (1f - back * 0.7f);
+                earTurn[k] = Mathf.Lerp(earTurn[k], want, 1f - Mathf.Exp(-9f * dt));    // ears move quickly
+            }
+            // Blinks: shut in about 70 ms, open in about 130 ms, every few seconds; sometimes twice.
+            if (Time.time > blinkAt)
+            {
+                float since = Time.time - blinkAt;
+                blink = since < 0.07f ? 1f - since / 0.07f : Mathf.Clamp01((since - 0.07f) / 0.13f);
+                if (since > 0.2f) { blink = 1f; blinkAt = Time.time + (Random.value < 0.15f ? 0.12f : Random.Range(2.5f, 8f)); }
+            }
+        }
+
+        /// <summary>Turns the bones: shut is 0 (eyes open) to 1 (closed).</summary>
+        void Pose(float shut)
+        {
+            Transform h = transform;
+            if (ears != null)
+                for (int k = 0; k < 2; k++)
+                {
+                    var p = ears[k];
+                    p.Begin();
+                    Vector3 along = p.end.position - p.t.position;
+                    if (along.sqrMagnitude > 1e-8f)
+                    {
+                        // Turning the ear's opening outward and back is a turn about the ear's own length; the two
+                        // ears turn opposite ways.
+                        p.t.Rotate(along.normalized, earTurn[k] * (k == 0 ? -1f : 1f), Space.World);
+                        // Laid back: the tip goes back and down toward the neck.
+                        if (back > 0.01f) p.t.Rotate(h.right, -32f * back, Space.World);
+                    }
+                    p.End();
+                }
+            if (upLids != null)
+                for (int k = 0; k < 2; k++)
+                {
+                    var up = upLids[k]; var low = lowLids[k];
+                    up.Begin(); low.Begin();
+                    if (shut > 0.01f)
+                    {
+                        // The lid's hinge, from the two lid bones (measured on the model in Blender): the upper lid
+                        // comes down to the lower one with a 30 degree turn about it.
+                        Vector3 u = (up.end.position - up.t.position).normalized, b = (low.end.position - low.t.position).normalized;
+                        Vector3 n = Vector3.Cross(u, b);
+                        if (n.sqrMagnitude > 1e-6f)
+                        {
+                            n.Normalize();
+                            Vector3 hinge = (0.5f * u - b + n * (k == 0 ? 1f : -1f)).normalized;
+                            up.t.Rotate(hinge, 30f * shut * (k == 0 ? 1f : -1f), Space.World);
+                        }
+                    }
+                    up.End(); low.End();
+                }
+        }
+
+        /// <summary>For the build's stills: eyes shut (1) or open (0), ears laid back (1) or as the clip has them (0).</summary>
+        public bool PoseForStill(float shut, float earsBack, float turn)
+        {
+            if (horse == null) horse = GetComponent<RanchHorse>();
+            if (!found) Find();
+            if (ears == null && upLids == null) return false;
+            back = earsBack; earTurn[0] = turn; earTurn[1] = turn * 0.4f;
+            foreach (var set in new[] { ears, upLids, lowLids })
+                if (set != null) foreach (var p in set) p.has = false;
+            Pose(shut);
+            return true;
+        }
+    }
+}
