@@ -1094,6 +1094,36 @@ def dept_store(m):
         m.cyl(("g_cream", "t_plaster_rose", "g_tan")[k % 3], (x1 - 0.6, 14.2 + k * 0.4, 1.12), 0.14, 0.12, sides=10)
     for gx, gy in ((-12, -6), (12, -6), (0, 6)):
         pendant(m, gx, gy, GH, drop=0.6, shade="g_gold")
+    # realism pass: hanging department signs, a perfume and jewelry counter by the doors, handbags, a rug and
+    # lit glass cases, a store directory and a brass rail by the tea room
+    for sx_, sy_, word in ((-9.0, -12.0, "WOMEN"), (9.0, -12.0, "MEN"), (-9.0, BY - 1.5, "SHOES"), (9.0, BY - 1.5, "HATS"),
+                           (14.0, 11.5, "TEA ROOM"), (-14.0, 11.5, "FITTING")):
+        m.box("t_wood", (sx_, sy_, GH - 0.9), (2.6, 0.06, 0.5))
+        for e in (-1.1, 1.1):
+            m.beam("g_gold", (sx_ + e, sy_, GH - 0.65), (sx_ + e, sy_, GH), 0.012)
+        text(m, word, sx_, sy_ - 0.04, GH - 0.9, 0.24, "g_gold", depth=0.01)
+    for s in (-1, 1):                                                     # perfume and jewelry counters
+        cx = s * 4.0
+        m.box("t_white", (cx, -15.0, 0.5), (2.6, 0.8, 1.0))
+        m.box("t_glass", (cx, -15.0, 1.2), (2.5, 0.7, 0.4))
+        m.box("lamp_bulb", (cx, -15.0, 1.39), (2.3, 0.5, 0.01))
+        for q in range(8):
+            mt = ("g_gold", "t_plaster_rose", "t_blue", "t_glass")[q % 4] if s < 0 else ("g_gold", "t_white")[q % 2]
+            if s < 0:
+                m.cyl(mt, (cx - 1.0 + q * 0.28, -15.0, 1.02), 0.05, 0.14, sides=8)
+            else:
+                m.cyl(mt, (cx - 1.0 + q * 0.28, -15.0, 1.02), 0.06, 0.03, sides=10)
+    for k in range(6):                                                    # handbags on a stand
+        m.box(("g_leather", "t_red", "g_black")[k % 3], (-2.0 + (k % 3) * 0.55, -9.5 + (k // 3) * 0.6, 1.0), (0.4, 0.15, 0.3))
+    m.box("t_wood", (-1.45, -9.2, 0.42), (1.8, 1.4, 0.84))
+    rug(m, 0.0, -2.0, 0.0, 6.0, 4.0, "t_red", "g_gold")
+    m.box("t_iron", (-3.0, -18.8, 1.0), (1.2, 0.12, 2.0))                    # store directory
+    m.box("t_white", (-3.0, -18.87, 1.2), (1.0, 0.02, 1.4))
+    for q in range(4):
+        text(m, ("WOMEN", "MEN", "SHOES", "TEA")[q], -3.0, -18.89, 1.7 - q * 0.3, 0.1, "g_black", depth=0.005)
+    m.box("g_gold", (11.0, 12.2, 1.0), (8.0, 0.05, 0.05))
+    for q in range(5):
+        m.cyl("g_gold", (7.0 + q * 2.0, 12.2, 0.0), 0.03, 1.0, sides=6)
     return w, d + 4, h + 10
 
 @landmark("LM_Aquarium", "City Aquarium")
