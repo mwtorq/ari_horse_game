@@ -329,10 +329,21 @@ namespace People.EditorTools
                 var shops = CastPlacer.Fronts(false); var inns = CastPlacer.Fronts(true);
                 if (shops.Count > 9) Front("people-sidewalk-smalltown.png", shops[9]);
                 if (inns.Count > 0) Front("people-sidewalk-homestead.png", inns[0]);
-                foreach (var key in new[] { "fairground", "logcamp" })
+                // Aimed at the people themselves: the person nearest the place, seen from 9 m with whoever stands near.
+                foreach (var key in new[] { "fairground", "logcamp", "town_gull", "town_east" })
                 {
                     var pl = CastPlacer.Place(key);
-                    if (pl.HasValue) Shot($"people-sidewalk-{key}.png", pl.Value + new Vector2(-30f, -30f), pl.Value);
+                    if (!pl.HasValue) continue;
+                    PersonWander best = null; float bd = 120f * 120f;
+                    foreach (var w in walkers)
+                    {
+                        var d = new Vector2(w.transform.position.x, w.transform.position.z) - pl.Value;
+                        if (d.sqrMagnitude < bd) { bd = d.sqrMagnitude; best = w; }
+                    }
+                    if (best == null) continue;
+                    var at = new Vector2(best.transform.position.x, best.transform.position.z);
+                    var f = new Vector2(best.transform.forward.x, best.transform.forward.z).normalized;
+                    Shot($"people-sidewalk-{key}.png", at + f * 9f + new Vector2(f.y, -f.x) * 2.5f, at);
                 }
                 int d = 0;
                 foreach (var door in CastPlacer.LandmarkDoors())
