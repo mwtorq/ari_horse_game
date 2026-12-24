@@ -1,0 +1,4 @@
+## backlog: Open
+| B807 | Same ask as B800: sharper textures on the iPad at about the same memory | built, not yet confirmed | User → coordinator | 2026-12-23 | Texture streaming on every device (`MemoryTextureRules` flags every mipmapped texture; `RanchBootstrap.FitTextures` sets the budget: 96 MB on 3 GB devices, 200 MB on 4 GB, 512 MB above). On 3 and 4 GB devices the texture limit drops one step (3 GB: from a quarter to half size), and far textures can go at most one step under it, so nothing is blurrier than before. `RanchMemory` cuts the budget to 64 MB at its first shed step. The Memory page's detail line shows "tex" as in use/wanted MB. | B800 |
+## decisions: Device memory and performance
+- **Dec 24, 6:00 AM (B807):** textures stream within a memory budget per device, instead of being cut to a fixed size: sharper up close on the iPad, never blurrier than before far away.
