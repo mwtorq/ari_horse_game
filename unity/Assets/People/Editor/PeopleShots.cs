@@ -360,6 +360,13 @@ namespace People.EditorTools
                     // Try eight views round the person, starting in front, and keep the first with nothing (a
                     // grandstand, a tent) between the camera and them; the camera stands on open ground too.
                     var from = at + f * 9f + new Vector2(f.y, -f.x) * 2.5f;
+                    var near = new List<Renderer>();
+                    foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+                    {
+                        var b3 = r.bounds;
+                        if (b3.size.x > 60f || b3.size.z > 60f || r is ParticleSystemRenderer) continue;   // ground tiles, sky
+                        if ((new Vector2(b3.center.x, b3.center.z) - at).sqrMagnitude < 20f * 20f) near.Add(r);
+                    }
                     for (int v = 0; v < 8; v++)
                     {
                         var vd = Quaternion.Euler(0f, v * 45f, 0f) * new Vector3(f.x, 0f, f.y);
@@ -370,6 +377,15 @@ namespace People.EditorTools
                         bool clear = true;
                         foreach (var h in Physics.RaycastAll(eye, chest - eye, (chest - eye).magnitude - 0.6f, ~0, QueryTriggerInteraction.Ignore))
                             if (!h.collider.transform.IsChildOf(best.transform)) { clear = false; break; }
+                        // Decor such as the grandstand and fair tents has no collider: test drawn bounds as well.
+                        if (clear)
+                        {
+                            var ray = new Ray(eye, (chest - eye).normalized);
+                            float len = (chest - eye).magnitude - 0.6f;
+                            foreach (var r in near)
+                                if (!r.transform.IsChildOf(best.transform) && r.bounds.IntersectRay(ray, out float hd) && hd < len
+                                    && !r.bounds.Contains(eye)) { clear = false; break; }
+                        }
                         if (clear) { from = cv; break; }
                     }
                     Shot($"people-sidewalk-{key}.png", from, at);
