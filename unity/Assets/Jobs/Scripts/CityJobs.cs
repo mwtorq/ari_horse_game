@@ -20,7 +20,9 @@ namespace Jobs
     /// stop shows on screen with its distance and direction. Finish them before the shift's game hours run out
     /// for full pay; ending early, running out of time or riding away pays for the stops done. One shift per game
     /// day in total, across all your jobs (user: "1 shift total per day"). Pay rises 5% every 3 shifts worked at
-    /// a job, up to 50%. Pony rides pay more when you own a pony, and more again when you bring it.
+    /// a job, up to 50%. Pony rides pay more when you own a pony, and more again when you bring it. Each stop
+    /// says something of its own (a tour fact, Vera's lesson, a customer's thanks). Coworkers and job kit stand at
+    /// the workplaces (Jobs.EditorTools.JobsBuild).
     /// Nothing starts that could not end by closing time and before midnight (RanchClock.OpenFor, B515).
     ///
     /// Plain IMGUI laid out from GameScreen width, height and safe area, the same on iOS and Android.
