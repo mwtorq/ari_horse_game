@@ -337,7 +337,7 @@ namespace Ranch.EditorTools
                             trailAge[pk] = pk * 7f;
                         }
                         cam.fieldOfView = 40f;
-                        cam.transform.position = pg - pf * 1.3f + pr * 0.5f + Vector3.up * 0.8f;
+                        cam.transform.position = pg - pf * 1.3f + pr * 0.3f + Vector3.up * 0.8f;
                         cam.transform.LookAt(pg + pf * 1.4f);
                         Ranch.RanchHoofPrints.PoseForStill(prints, trail, pf, trailAge, cam);
                         Debug.Log($"[Ranch] hoof prints still at {pg}, along {pf}");

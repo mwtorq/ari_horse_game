@@ -15,7 +15,7 @@ namespace Ranch.EditorTools
             var tex = new Texture2D(N, N, TextureFormat.RGBA32, true) { name = "Hoof_Print", wrapMode = TextureWrapMode.Clamp };
             var px = new Color32[N * N];
             // Darker damp-earth tone of a pressed print, multiplied into the ground.
-            var dark = new Color(0.56f, 0.5f, 0.44f, 1f);
+            var dark = new Color(0.5f, 0.44f, 0.38f, 1f);
             float S(float a, float b, float v) { float k = Mathf.Clamp01((v - a) / (b - a)); return k * k * (3f - 2f * k); }
             for (int j = 0; j < N; j++)
                 for (int i = 0; i < N; i++)
@@ -30,9 +30,9 @@ namespace Ranch.EditorTools
                     float rim = Mathf.Exp(-Mathf.Pow((r - 0.82f) / 0.09f, 2f));
                     if (y < -0.45f) rim *= S(0.12f, 0.38f, Mathf.Abs(x));
                     // The sole is pressed less, and the frog leaves a lighter V from the heels toward the middle.
-                    float d = 0.5f + 0.38f * rim;
+                    float d = 0.66f + 0.26f * rim;
                     float frogHalf = Mathf.Lerp(0.34f, 0.02f, Mathf.InverseLerp(-0.95f, 0.15f, y));
-                    if (y > -0.95f && y < 0.15f && Mathf.Abs(x) < frogHalf) d *= 0.6f;
+                    if (y > -0.95f && y < 0.15f && Mathf.Abs(x) < frogHalf) d *= 0.7f;
                     d *= 0.82f + 0.3f * Mathf.PerlinNoise(i * 0.31f + 11f, j * 0.31f + 5f);
                     d = Mathf.Clamp01(d * inside);
                     Color c = Color.Lerp(Color.white, dark, d);

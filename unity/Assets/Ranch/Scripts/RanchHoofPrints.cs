@@ -71,8 +71,8 @@ namespace Ranch
                     Vector3 p = from + new Vector3(x, 0f, z);
                     if (!RanchHoofDust.Dry(p)) continue;
                     // The middle of the lane, not its edge: dry a little to both sides too.
-                    if (!RanchHoofDust.Dry(p + Vector3.right * 0.6f) || !RanchHoofDust.Dry(p - Vector3.right * 0.6f) ||
-                        !RanchHoofDust.Dry(p + Vector3.forward * 0.6f) || !RanchHoofDust.Dry(p - Vector3.forward * 0.6f)) continue;
+                    if (!RanchHoofDust.Dry(p + Vector3.right * 1.1f) || !RanchHoofDust.Dry(p - Vector3.right * 1.1f) ||
+                        !RanchHoofDust.Dry(p + Vector3.forward * 1.1f) || !RanchHoofDust.Dry(p - Vector3.forward * 1.1f)) continue;
                     best = d; at = p; found = true;
                 }
             if (!found) return false;
