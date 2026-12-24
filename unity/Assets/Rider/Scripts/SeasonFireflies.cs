@@ -7,7 +7,7 @@ namespace Rider
     /// Fireflies on summer evenings (B437): from sunset to near midnight, on dry summer days and late in spring, small
     /// yellow-green lights blink low over the grass around you, each on its own slow rhythm, drifting a little.
     /// They hang in a 32 m box, mostly ahead of the camera, that stays put in the world and wraps as you move (so they don't follow you),
-    /// each held 0.3-1.8 m above the ground under it. One small mesh of 70 camera-facing quads drawn with the Style
+    /// each held 0.3-1.8 m above the ground under it. One small mesh of 90 camera-facing quads drawn with the Style
     /// thread's soft-spot shader (Resources/Style/SnowPrint) at a bright color, so they glow at night. None indoors,
     /// under a roof, in the rain or under the sea. Cheap on the 3 GB iPad. Puts itself on the player beside Seasons.
     /// </summary>
@@ -126,7 +126,7 @@ namespace Rider
                 if (still) glow = i % 2 == 0 ? 0.6f + 0.4f * Mathf.Repeat(ph, 1f) : 0f;   // stills: half of them lit
                 float d = (w - e).magnitude;
                 Vector3 lc = w - c0; float edge = BoxSize * 0.5f - Mathf.Max(Mathf.Abs(lc.x), Mathf.Abs(lc.z));
-                glow *= Mathf.Clamp01((d - 1.5f) / 2f) * Mathf.Clamp01(edge / 4f);   // none at the lens; fade at the box's edge
+                glow *= Mathf.Clamp01((d - 3f) / 2f) * Mathf.Clamp01(edge / 4f);   // none within 3 m of the lens (a close one read as a big dim disc); fade at the box edge
                 if (!show) glow = 0f;
                 float half = glow > 0f ? 0.035f + 0.03f * glow : 0f;
                 var c = new Color32(196, 255, 92, (byte)(255f * glow));
