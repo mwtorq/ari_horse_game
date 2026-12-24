@@ -172,6 +172,16 @@ namespace Opening
             }
         }
 
+        /// <summary>For editor stills of the opening's screen: a line in the bubble with the game's own screen
+        /// switched off, as while the story plays (true), or everything put back (false).</summary>
+        public void PoseForStill(bool on, string speakerName = "", string text = "")
+        {
+            Running = on;
+            QuietGameGui(on);
+            if (on) Say(speakerName, text);
+            else { speaker = ""; line = ""; }
+        }
+
         /// <summary>Picks up anything that starts while the opening plays (the ranch's scripts as the drive comes in).</summary>
         void KeepQuiet()
         {

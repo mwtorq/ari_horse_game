@@ -55,6 +55,31 @@ namespace HorseChapter.UiLook.EditorTools
         }
 
         static (MethodInfo begin, MethodInfo gui, MethodInfo end, MethodInfo push, MethodInfo pop) frame;
+        static bool noDemo;
+
+        /// <summary>One still of the scene's own on-screen drawing as it stands, at one device's size, without the
+        /// sample bubble and buttons. For other features' stills (the opening story's screen, B691).</summary>
+        public static bool Still(Camera cam, string path, string device = "iphone")
+        {
+            if (cam == null || !global::Ranch.EditorTools.ShotFilter.Want(path)) return false;
+            if (frame.begin == null)
+            {
+                var clipType = typeof(GUIUtility).Assembly.GetType("UnityEngine.GUIClip");
+                frame = (Find(typeof(GUIUtility), "BeginContainerFromOwner", 1), Find(typeof(GUIUtility), "BeginGUI", 3), Find(typeof(GUIUtility), "EndContainer", 0),
+                         clipType != null ? Find(clipType, "Internal_PushParentClip", 3) : null, clipType != null ? Find(clipType, "Internal_PopParentClip", 0) : null);
+            }
+            if (frame.begin == null || frame.gui == null || frame.end == null || frame.push == null || frame.pop == null) { Debug.Log("[HUD] still skipped: no GUI frame"); return false; }
+            foreach (var d in Devices)
+            {
+                if (d.name != device) continue;
+                bool sized = ScreenOverride.Begin(d.w, d.h, d.dpi, d.safe);
+                noDemo = true;
+                try { One(cam, d.w, d.h, false, path); }
+                finally { noDemo = false; if (sized || ScreenOverride.W == d.w) ScreenOverride.End(); }
+                return true;
+            }
+            return false;
+        }
 
         static MethodInfo Find(Type t, string name, int args)
         {
@@ -135,7 +160,7 @@ namespace HorseChapter.UiLook.EditorTools
                     GUI.matrix = Matrix4x4.Scale(new Vector3(w / (float)Mathf.Max(1, Screen.width), h / (float)Mathf.Max(1, Screen.height), 1f));
                     GUI.color = Color.white;
                 }
-                Demo(talk, cam);
+                if (!noDemo) Demo(talk, cam);
             }
             finally
             {
