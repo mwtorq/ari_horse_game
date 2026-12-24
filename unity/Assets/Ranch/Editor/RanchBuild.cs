@@ -135,6 +135,10 @@ namespace Ranch.EditorTools
             catch (Exception e) { Debug.LogWarning("[Style] skipped: " + e); }
 
             MemoryReport();
+            // Static batching off and far places' meshes moved to Resources (B800-B802), before the land is streamed,
+            // so the check stills of a place stand on its ground.
+            try { RanchMemoryBuild.Prepare(scene, Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }
+            catch (Exception e) { Debug.LogWarning("[Memory] memory steps skipped: " + e); }
             // Far land loads only near the player (B540). Last, after every still.
             try { RanchTileStream.Prepare(scene); }
             catch (Exception e) { Debug.LogWarning("[Ranch] land streaming skipped: " + e); }

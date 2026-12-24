@@ -376,6 +376,11 @@ Use those only for testing a branch.
   On 3 GB devices the game also clears out unused memory whenever its footprint climbs.
   There, land, buildings and people far from you are switched off and come back as you approach.
   On every device, world pieces load as you ride toward them and are let go behind you, so land you cannot see is not kept in memory.
+  Shops, city landmarks, caves and farms work the same way: their models load as you come near and leave memory once you are far away.
+  So do the bodies of people more than about 280 yards away.
+  Longer sound effects stay compressed in memory.
+  Three-dot list > Memory shows how much memory the game uses now and the highest it has reached in each place, for play tests on the iPad.
+  Each building's model is held in memory only once, with no extra copies, which saves about 220 MB.
 - **Memory tiers** for smaller devices: on iPads and phones with 3 to 4 GB of memory the game lowers render scale, texture size, shadows, grass and draw distance so it stays open (sized for a 9th-gen iPad).
   On 3 GB devices only the land within about two thirds of a mile is drawn, and the game reads how much memory iOS still allows it and cuts texture size, shadows and render size in steps before iOS would close it.
   The crash line carries those iOS figures.
