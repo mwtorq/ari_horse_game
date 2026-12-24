@@ -1,0 +1,115 @@
+"""Seated theatergoers for the Grand Theater's audience, made from the game's own Rocketbox townsfolk (B739).
+
+Run from unity/ (Blender's bpy module, as build_theater_hall.py):
+  python -I Tools/theater/make_crowd_busts.py -- <out_dir>
+For each of the 16 people in PEOPLE it imports Assets/People/Art/Models/<name>.fbx, poses the skeleton sitting
+(thighs forward, shins down, hands in the lap), bakes the pose, drops the alpha-cut lashes and decimates it to about TRIS triangles. Writes <out_dir>/crowd_busts.json
+(per person: its atlas cells and its triangles as [is_head, positions relative to the pelvis in meters,
+Blender axes, facing -y, texture UVs of its own head or body map]) and Assets/Theater/Art/Textures/theater_crowd_atlas.jpg: an 8 x 8 grid of 256 px cells, four
+per person (head, then the three body colorways), so one material draws the whole house.
+The Rocketbox models and textures are MIT licensed (Assets/People/Art/ROCKETBOX_LICENSE.md).
+"""
+import json, os, sys
+import bpy, bmesh
+from mathutils import Vector, Matrix
+from PIL import Image
+
+OUT = sys.argv[sys.argv.index("--") + 1]
+PEOPLE = ["RB_Business_Female_01", "RB_Business_Female_02", "RB_Business_Male_01", "RB_Business_Male_02",
+          "RB_Business_Male_03", "RB_Female_Adult_01", "RB_Female_Adult_03", "RB_Female_Adult_05",
+          "RB_Female_Adult_09", "RB_Female_Adult_13", "RB_Male_Adult_03", "RB_Male_Adult_05", "RB_Male_Adult_08",
+          "RB_Male_Adult_10", "RB_Male_Adult_13", "RB_Male_Adult_17"]
+SUITS = 5                     # the first five wear dark suits: the orchestra and the private boxes use them
+TRIS = 400
+GRID, CELL = 8, 256
+MODELS = os.path.join("Assets", "People", "Art", "Models")
+PTEX = os.path.join("Assets", "People", "Art", "Textures")
+ATLAS = os.path.join("Assets", "Theater", "Art", "Textures", "theater_crowd_atlas.jpg")
+
+
+def cell_uv(cell, u, v):
+    """Moves a 0..1 texture coordinate into atlas cell number cell (row-major from the top left), with a small
+    inset so mip levels don't bleed between cells."""
+    cx, cy = cell % GRID, cell // GRID
+    u = min(max(u, 0.0), 1.0) * 0.98 + 0.01
+    v = min(max(v, 0.0), 1.0) * 0.98 + 0.01
+    return (cx + u) / GRID, (GRID - 1 - cy + v) / GRID
+
+
+def seated(name):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.fbx(filepath=os.path.join(MODELS, name + ".fbx"))
+    arm = [o for o in bpy.data.objects if o.type == 'ARMATURE'][0]
+    ob = [o for o in bpy.data.objects if o.type == 'MESH'][0]
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode='POSE')
+    W = arm.matrix_world.to_3x3()
+
+    def aim(bone, child, d):
+        """Turns bone about its head so that it points from its head toward its child's head along world d."""
+        pb, ch = arm.pose.bones[bone], arm.pose.bones[child]
+        q = (W @ (ch.head - pb.head)).normalized().rotation_difference(d.normalized())
+        Mw = arm.matrix_world @ pb.matrix
+        R = Matrix.Translation(Mw.translation) @ q.to_matrix().to_4x4() @ Matrix.Translation(-Mw.translation)
+        pb.matrix = arm.matrix_world.inverted() @ R @ Mw
+        bpy.context.view_layer.update()
+
+    for side, sx in (("L", 1), ("R", -1)):                 # the model faces -y
+        aim("Bip01 %s UpperArm" % side, "Bip01 %s Forearm" % side, Vector((0.1 * sx, -0.25, -1)))
+        aim("Bip01 %s Forearm" % side, "Bip01 %s Hand" % side, Vector((-0.12 * sx, -1, -0.35)))
+        aim("Bip01 %s Thigh" % side, "Bip01 %s Calf" % side, Vector((0.08 * sx, -1, 0.03)))
+        aim("Bip01 %s Calf" % side, "Bip01 %s Foot" % side, Vector((0, -0.1, -1)))
+    bpy.ops.object.mode_set(mode='OBJECT')
+    pel = arm.matrix_world @ arm.data.bones["Bip01 Pelvis"].head_local
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg), depsgraph=dg)
+    me.transform(ob.matrix_world)
+    me.transform(Matrix.Translation(-pel))
+    mats = [m.name for m in ob.data.materials]
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    kill = [f for f in bm.faces if mats[f.material_index].endswith("opacity") ]
+    bmesh.ops.delete(bm, geom=kill, context='FACES')
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+    bm.to_mesh(me)
+    bm.free()
+    cut = bpy.data.objects.new(name + "_seated", me)
+    bpy.context.scene.collection.objects.link(cut)
+    dm = cut.modifiers.new("decimate", 'DECIMATE')
+    dm.ratio = min(1.0, TRIS / max(1, sum(len(p.vertices) - 2 for p in me.polygons)))
+    dm.use_collapse_triangulate = True
+    dg = bpy.context.evaluated_depsgraph_get()
+    low = bpy.data.meshes.new_from_object(cut.evaluated_get(dg), depsgraph=dg)
+    low.calc_loop_triangles()
+    return low, mats
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    atlas = Image.new("RGB", (GRID * CELL, GRID * CELL), (40, 36, 34))
+    people = []
+    for i, name in enumerate(PEOPLE):
+        low, mats = seated(name)
+        rb = mats[0].split("_")[0]                         # the Rocketbox id, e.g. f001
+        cells = {"head": 4 * i, "body": [4 * i + 1, 4 * i + 2, 4 * i + 3]}
+        files = ["RB_%s_head_col.jpg" % rb, "RB_%s_body_col.jpg" % rb, "RB_%s_body_v1_col.jpg" % rb,
+                 "RB_%s_body_v2_col.jpg" % rb]
+        for k, f in enumerate(files):
+            c = 4 * i + k
+            im = Image.open(os.path.join(PTEX, f)).convert("RGB").resize((CELL, CELL), Image.LANCZOS)
+            atlas.paste(im, ((c % GRID) * CELL, (c // GRID) * CELL))
+        uvl = low.uv_layers.active.data
+        tris = []
+        for t in low.loop_triangles:
+            head = mats[low.polygons[t.polygon_index].material_index].endswith("head")
+            pos = [round(c, 4) for v in t.vertices for c in low.vertices[v].co]
+            uv = [round(c, 5) for l in t.loops for c in uvl[l].uv]
+            tris.append([1 if head else 0, pos, uv])
+        people.append({"name": name, "cells": cells, "tris": tris})
+        print("RESULT bust", name, rb, "tris", len(tris))
+    atlas.save(ATLAS, quality=88)
+    json.dump({"grid": GRID, "suits": SUITS, "people": people}, open(os.path.join(OUT, "crowd_busts.json"), "w"),
+              separators=(",", ":"))
+
+
+main()
