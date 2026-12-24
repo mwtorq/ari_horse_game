@@ -60,6 +60,7 @@ namespace Ranch.EditorTools
         {
             if (travelerRoot == null || travelerHorses.Count == 0) return;
             People.EditorTools.PeopleBuilder.EnsureBuilt();
+            Travelers.EditorTools.TravelerFaces.Reset();
             string dir = People.EditorTools.PeopleBuilder.PrefabDir;
             var girl = AssetDatabase.LoadAssetAtPath<GameObject>(dir + "/Rider_F.prefab");
             var boy = AssetDatabase.LoadAssetAtPath<GameObject>(dir + "/Rider_M.prefab");
@@ -138,6 +139,9 @@ namespace Ranch.EditorTools
             if (prefab == null) return null;
             var rider = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
             rider.name = name;
+            // Their own face shapes (copies of the head meshes; the player's rider is not changed).
+            try { Travelers.EditorTools.TravelerFaces.Add(rider, name.EndsWith("_F")); }
+            catch (System.Exception e) { Debug.LogWarning("[Travelers] faces failed: " + e.Message); }
             rider.transform.SetParent(parent, false);
             foreach (var smr in rider.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.updateWhenOffscreen = false;
             rider.SetActive(false);
