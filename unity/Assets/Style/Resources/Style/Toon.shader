@@ -208,7 +208,7 @@ Shader "Style/Toon"
                 half rim = smoothstep(0.58h, 0.86h, 1.0h - ndv) * smoothstep(-0.15h, 0.35h, ndl) * cast;
                 col += lerp(albedo, half3(1.0h, 1.0h, 1.0h), 0.55h) * sun.color * (rim * _Rim);
 
-                col = MixFog(col, i.fogAndVertexLight.x);
+                col = MixFog(StyleKnee(col), i.fogAndVertexLight.x);
                 return half4(col, 1.0h);
             }
             ENDHLSL

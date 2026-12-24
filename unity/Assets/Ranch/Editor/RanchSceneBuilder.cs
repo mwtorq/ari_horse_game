@@ -272,7 +272,11 @@ namespace Ranch.EditorTools
             // looked flat. Devices with 3 GB or less keep two (RanchBootstrap).
             SetInt(so, "m_AdditionalLightsRenderingMode", 1);
             SetInt(so, "m_AdditionalLightsPerObjectLimit", 4);
-            SetBool(so, "m_AdditionalLightShadowsSupported", false);
+            // Lamp shadows only for the one soft-shadow lamp of each city hall (landmarks.json "shadowLamp", B1038), in
+            // a 1024 atlas (about 2 MB, agreed with the memory thread, B809); 3 GB devices switch them off at start
+            // (RanchBootstrap.FitTiny). Every other lamp keeps LightShadows.None.
+            SetBool(so, "m_AdditionalLightShadowsSupported", true);
+            SetInt(so, "m_AdditionalLightsShadowmapResolution", 1024);
             so.ApplyModifiedPropertiesWithoutUndo();
 
             GraphicsSettings.defaultRenderPipeline = urp;

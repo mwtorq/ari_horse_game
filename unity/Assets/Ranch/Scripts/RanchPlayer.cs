@@ -36,6 +36,15 @@ namespace Ranch
         int moveFinger = -1, lookFinger = -1;
         Vector2 stickOrigin, stickNow, lookSmoothed;
         Vector3 velocity;
+        Vector3 floorSpot;
+        bool floorSeen;
+        float perchAt;
+        readonly Collider[] perchNear = new Collider[8];
+        static readonly Vector3[] PerchRing =
+        {
+            new Vector3(1f, 0f, 0f), new Vector3(0.7071f, 0f, 0.7071f), new Vector3(0f, 0f, 1f), new Vector3(-0.7071f, 0f, 0.7071f),
+            new Vector3(-1f, 0f, 0f), new Vector3(-0.7071f, 0f, -0.7071f), new Vector3(0f, 0f, -1f), new Vector3(0.7071f, 0f, -0.7071f),
+        };
         float bobPhase, bobAmount, baseEye = -1f;
         bool hasMoved;
         float hintAlpha = 1f;
@@ -272,6 +281,11 @@ namespace Ranch
             flat.y = 0f;
             float over = flat.magnitude - boundsRadius;
             if (over > 0f) body.Move(-flat.normalized * over);
+            // No standing on small props (user, Dec 24: "I am still able to climb up on the trashcan in the tack room
+            // ... you said you would eliminate the ability to climb on these types of objects"; B654): on top of
+            // anything that is not the ground and falls away more than 0.4 m on every side (a can, drum, stool,
+            // crate, table), you are set back where you last stood on the floor.
+            if (!swim && !underSea) KeepOffPerches();
             // Safety net: falling below the land puts you back on the last good ground.
             if (transform.position.y < safeSpot.y - 40f)
             {
@@ -573,6 +587,51 @@ namespace Ranch
             view.position = viewSolver.Solve(camFocus, mount.transform.eulerAngles.y + rideYaw, ridePitch, dist, mount.transform, transform, dt);
             view.rotation = Quaternion.LookRotation(camFocus - view.position, Vector3.up);
             CameraView.ViewComfort.Apply(viewCam != null ? viewCam : (viewCam = view.GetComponent<Camera>()), viewSolver.FovAdd, dt);
+        }
+
+        // Ten times a second on foot: what is under the feet, and is it a perch? A perch is a surface that is not
+        // terrain with the floor more than 0.4 m lower all round it, 0.65 m out (a 1.3 m footprint or smaller), so
+        // stairs, decks, bridges and bale stacks, which go on in some direction, never count. On one, you are put
+        // back on the last floor you stood on; off one, that floor spot is remembered.
+        // Remembered only where nothing is within 8 cm of the body above the floor, so being set back there never
+        // leaves you pressed against the prop you climbed (which could push you up onto it again).
+        void NoteFloor(Vector3 feet)
+        {
+            Vector3 low = feet + Vector3.up * 0.2f, high = transform.position + body.center + Vector3.up * (body.height * 0.5f - body.radius);
+            int n = Physics.OverlapCapsuleNonAlloc(low, high, body.radius + 0.08f, perchNear, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+                if (!perchNear[i].transform.IsChildOf(transform) && !(perchNear[i] is TerrainCollider)) return;
+            floorSpot = transform.position;
+            floorSeen = true;
+        }
+
+        void KeepOffPerches()
+        {
+            if (Time.time < perchAt || body == null || !body.enabled || !body.isGrounded) return;
+            perchAt = Time.time + 0.1f;
+            Vector3 feet = transform.position + body.center + Vector3.down * (body.height * 0.5f - body.radius);
+            if (!Physics.SphereCast(feet + Vector3.up * 0.05f, body.radius * 0.6f, Vector3.down, out RaycastHit under, body.radius + 0.4f, ~0, QueryTriggerInteraction.Ignore)
+                || under.collider is TerrainCollider || under.collider.transform.IsChildOf(transform))
+            {
+                NoteFloor(feet);
+                return;
+            }
+            float top = under.point.y;
+            bool perch = true;
+            for (int i = 0; i < PerchRing.Length && perch; i++)
+            {
+                Vector3 from = new Vector3(feet.x, top + 0.3f, feet.z) + PerchRing[i] * 0.65f;
+                if (Physics.Raycast(from, Vector3.down, out RaycastHit side, 6f, ~0, QueryTriggerInteraction.Ignore)
+                    && !side.collider.transform.IsChildOf(transform) && side.point.y > top - 0.4f)
+                    perch = false;
+            }
+            if (!perch) { NoteFloor(feet); return; }
+            if (!floorSeen) return;
+            body.enabled = false;
+            transform.position = floorSpot;
+            body.enabled = true;
+            velocity = Vector3.zero;
+            fallSpeed = 0f;
         }
 
         // Keyboard up and down arrows step the gait like the two arrow buttons (B323). Read in OnGUI as key events,
