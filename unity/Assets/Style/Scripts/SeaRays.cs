@@ -100,7 +100,7 @@ namespace Style
             if (on)
             {
                 live.Draw(cam, time);
-                Debug.Log($"[Style] sea rays shown for the stills: {Count}, first at {live.at[0]}, camera at {cam.transform.position}");
+                Debug.Log($"[Style] sea rays shown for the stills: {Count}, first at {live.at[0]}, camera at {cam.transform.position}, far {cam.farClipPlane}, backdrop {(live.glow != null && live.glow.activeSelf)}");
             }
             else { live.holder.SetActive(false); if (live.glow != null) live.glow.SetActive(false); live.shown = false; }
         }
@@ -164,7 +164,7 @@ namespace Style
             {
                 // One quad just inside the far plane that fills the view.
                 var tr = cam.transform;
-                float d = cam.farClipPlane * 0.9f;
+                float d = Mathf.Min(cam.farClipPlane * 0.9f, 240f);              // nearer than any sea-sized shell around the city
                 float hh = d * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * 1.25f, hw = hh * Mathf.Max(cam.aspect, 0.3f);
                 var mid = c + tr.forward * d;
                 glowVerts[0] = mid - tr.right * hw - tr.up * hh; glowVerts[1] = mid + tr.right * hw - tr.up * hh;
