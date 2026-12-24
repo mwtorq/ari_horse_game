@@ -31,14 +31,16 @@ namespace Travelers
                 yaw = 0f; nod = 0f;
             }
             if (head == null) return;
+            // In the saddle the turn is off the horse's line; sitting by a camp fire (TravelerCamp), off the rider's own.
+            Transform basis = fig.IsChildOf(transform) ? transform : fig;
             float want = 0f, wantNod = 0f;
             if (target != null)
             {
                 Vector3 to = target.position + Vector3.up * 1.5f - head.position;
-                Vector3 flat = Vector3.ProjectOnPlane(to, transform.up);
+                Vector3 flat = Vector3.ProjectOnPlane(to, basis.up);
                 if (flat.sqrMagnitude > 0.04f)
                 {
-                    float a = Vector3.SignedAngle(transform.forward, flat, transform.up);
+                    float a = Vector3.SignedAngle(basis.forward, flat, basis.up);
                     // Past the shoulder there is nothing to look at without twisting round: face forward again.
                     if (Mathf.Abs(a) < 115f) want = Mathf.Clamp(a, -70f, 70f);
                     wantNod = Mathf.Clamp(-Mathf.Atan2(to.y, flat.magnitude) * Mathf.Rad2Deg, -12f, 18f);
@@ -49,7 +51,7 @@ namespace Travelers
             yaw = Mathf.Lerp(yaw, want, k);
             nod = Mathf.Lerp(nod, wantNod, k);
             if (Mathf.Abs(yaw) < 0.3f && Mathf.Abs(nod) < 0.3f) return;
-            Vector3 up = transform.up, right = transform.right;
+            Vector3 up = basis.up, right = basis.right;
             if (neck != null) neck.Rotate(up, yaw * 0.4f, Space.World);
             head.Rotate(up, yaw * 0.6f, Space.World);
             head.Rotate(Quaternion.AngleAxis(yaw, up) * right, nod, Space.World);

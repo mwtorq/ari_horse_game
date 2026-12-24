@@ -197,6 +197,8 @@ No attribution is required; recorded here for provenance. Files under `unity/Ass
 | [Footsteps Dirt 01](https://freesound.org/s/264469/) | aglinder | `Foot/Dirt/walk` |
 | [horse's whinny](https://freesound.org/s/347036/) | Kubuzz | `Horse/Voice/whinny` |
 | [Horse Snort.wav](https://freesound.org/s/397236/) | black_trillium | `Horse/Voice/blow` |
+| [Horse Breathing.wav](https://freesound.org/s/275388/) | metaepitome | `Horse/Blowing/breath_01`-`05` (five single hard breaths after work, B1003) |
+| [horse snort breathe eat recording](https://freesound.org/s/531429/) | Garuda1982 | `Horse/Blowing/snort_01`-`02` (two fluttering blows through the nose, from 0:00.2 and 0:28.9, B1003) |
 | [Footsteps - Wood Deck, Sneakers.WAV](https://freesound.org/s/399309/) | PMarcy | `Foot/Wood/walk`, `Hoof/Wood/walk (layer)` |
 | [HORSE BLOWS FARM AMBIANCE.wav](https://freesound.org/s/400702/) | ohmypro | `Horse/Voice/blow` |
 | [Horse running.wav](https://freesound.org/s/463962/) | tedluberg | `Hoof/Grass/gallop` |

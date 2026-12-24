@@ -1237,8 +1237,7 @@ clear *= smoothstep(45, 95, sd) * (1 - desert) * (fields < 0.05)       # woods s
 clear *= 1 - beach_zone * (1 - smoothstep(150, 200, sd))
 clear *= (1 - 0.92 * _mw) * smoothstep(4.0, 14.0, _rdist - _w) * (lake_e > 1.2) * (~quarry_cut) * (oasis_e > 1.3) * (falls_e > 1.4) * (ice_e > 1.15) * (1 - 0.8 * badland) * smoothstep(4.0, 16.0, _cdist - _cw) * smoothstep(1.4, 2.6, _wet_e)                    # open marsh; no trees in the river
 clear *= np.maximum(np.abs(X) > 330, np.abs(Z) > 330)            # the ranch places its own trees
-# Ridge Vineyard (B1021): 14 rows of vines 3 m apart and 100 m long on the east slope; no trees among them, worked
-# soil under the rows.
+# Ridge Vineyard (B1021): 14 rows of vines 3 m apart and 100 m long on the east slope; no trees among them.
 VINE_ROWS, VINE_DX, VINE_SEGS = 14, 3.0, 5
 _vy = P["vineyard"]
 _vin = ((1 - smoothstep(VINE_ROWS * VINE_DX / 2 + 2, VINE_ROWS * VINE_DX / 2 + 8, np.abs(X - _vy[0])))
@@ -1246,8 +1245,11 @@ _vin = ((1 - smoothstep(VINE_ROWS * VINE_DX / 2 + 2, VINE_ROWS * VINE_DX / 2 + 8
 clear *= 1 - _vin
 for name, c, r, fall in RIDGE_PADS:                                                 # no trees in the yards
     clear *= smoothstep(r, r + 15, np.hypot(X - c[0], Z - c[1]))
-W[L["path"]] += _vin * 0.9
-W[L["meadow"]] *= 1 - 0.5 * _vin
+# Bare floors under the chapel and the winery, so no grass grows through them (grass grows only where the ground
+# is green; both buildings face west, yaw -90).
+for c_, hx_, hz_ in ((P["chapel"], 10.5, 5.2), (P["winery"], 9.6, 6.8)):
+    _fl = ((np.abs(X - c_[0]) < hx_) & (np.abs(Z - c_[1]) < hz_)).astype(np.float32)
+    W[L["path"]] += _fl * 8.0
 groves = np.clip((fbm(240, 3, seed=40) + 0.12) * 3.4, 0, 1)         # woods between farms, not wall to wall
 dens_broad = np.clip(forest * 1.0 + groves * 0.55 * (1 - dark), 0, 1) * (1 - tundra * 0.9)
 dens_broad *= 1 - 0.88 * canyon
@@ -2848,17 +2850,17 @@ EAST_PLACES.append(("Ridge Vineyard", _vy[0], _vy[1], 0))
 # Standing Stones (B1022): an old ring of twelve stones on the hilltop, one fallen, a low flat stone in the middle.
 St = P["stones"]
 board("Standing Stones", RIDGE_PATHS[0]["pts"][0][0] - 4, RIDGE_PATHS[0]["pts"][0][1] + 6, St)
-put("AltarStone", St[0], St[1], r=float(rng_e.uniform(0, 360)), col=2)
+put("AltarStone", St[0], St[1], r=float(rng_e.uniform(0, 360)), s=1.2, col=2)
 for k_ in range(12):
     th_ = 2 * math.pi * k_ / 12 + float(rng_e.uniform(-0.05, 0.05))
     rr_ = 10.5 + float(rng_e.uniform(-0.4, 0.4))
     x_, z_ = St[0] + rr_ * math.cos(th_), St[1] + rr_ * math.sin(th_)
     face_ = yaw_to(St[0] - x_, St[1] - z_)
     if k_ == 7:                                                                            # the fallen one, lying outward
-        put("StandingStoneFallen", x_ + 1.2 * math.cos(th_), z_ + 1.2 * math.sin(th_), r=face_ + 180 + float(rng_e.uniform(-15, 15)), col=2)
+        put("StandingStoneFallen", x_ + 1.5 * math.cos(th_), z_ + 1.5 * math.sin(th_), r=face_ + 180 + float(rng_e.uniform(-15, 15)), s=1.3, col=2)
         continue
     put(["StandingStoneA", "StandingStoneB", "StandingStoneC"][k_ % 3], x_, z_, r=face_ + float(rng_e.uniform(-12, 12)),
-        s=float(rng_e.uniform(0.85, 1.15)), col=2)
+        s=float(rng_e.uniform(1.2, 1.5)), col=2)
 EAST_PLACES.append(("Standing Stones", St[0], St[1], 0))
 print("east ridge: graves", _ng, "vine rows", _nv)
 # Canyon and mesa land (B679).
