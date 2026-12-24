@@ -3181,6 +3181,18 @@ def lm_obstower_in(m):
     desk(m, -4.2, -4.0, 1.2, w=1.8, d=0.7, h=1.05, mat="t_red", top="t_white", screens=1)
     m.box("t_wood", (4.6, 1.0, 1.75), (0.6, 3.0, 1.1))
     shelves(m, 6.4, 1.0, 1.2, w=2.6, h=2.0, axis='y', seed=441, n=3)
+    for sx in (-1, 1):                                                    # brass posts and rope lining the way in
+        for k in range(3):
+            m.cyl("g_gold", (sx * 1.4, -7.0 + k * 1.0, 1.2), 0.04, 0.95, sides=6)
+        for k in range(2):
+            m.beam("t_red", (sx * 1.4, -7.0 + k * 1.0, 2.05), (sx * 1.4, -6.0 + k * 1.0, 2.05), 0.03)
+    for k in range(6):                                                    # photos of the view round the shaft
+        a = math.pi * (0.15 + 0.7 * k / 5)
+        m.box("t_sign", (math.cos(a) * 4.25, math.sin(a) * 4.25, 3.0), (1.0, 0.03, 0.7), rot=(0, 0, a + math.pi / 2))
+    m.box("g_black", (0, -4.2, 4.8), (2.6, 0.05, 0.5))
+    text(m, "TO THE TOP", 0, -4.25, 4.8, 0.24, "g_gold", depth=0.02)
+    for x in (-2.6, 2.6):
+        plant(m, x, -6.4, 1.2, 1.1)
     LAMPS["LmObsTower"] = [(0, -5.5, 4.0), (0, 5.5, 4.0)]
     LAMPS["LmObsTower:floor"] = 1.2
     return 18, 22, 140.0
@@ -3423,6 +3435,17 @@ def lm_monument_in(m):
     m.box("t_white", (2.2, y1 - 0.8, 2.15), (0.8, 0.5, 0.04))
     m.cyl("t_wood", (2.2, y1 - 0.8, 1.2), 0.08, 0.9, sides=6)
     rug(m, 0, -0.5, 1.2, 1.4, 5.0, "t_red", "g_gold")
+    text(m, "IN MEMORY", 0, y1 - 0.05, 4.2, 0.32, "g_gold", depth=0.02)
+    for sx in (-1, 1):                                                    # wreaths, flags and stone benches
+        m.cyl("g_leaf", (sx * 1.3, y1 - 0.25, 2.0), 0.4, 0.12, sides=16, rot=RXq(90))
+        m.cyl("t_red", (sx * 1.3, y1 - 0.32, 1.65), 0.08, 0.3, sides=6)
+        m.cyl("t_iron", (sx * (x1 - 0.5), y1 - 0.5, 1.2), 0.03, 2.6, sides=6)
+        m.box(("t_blue", "t_red")[sx > 0], (sx * (x1 - 0.5) - sx * 0.35, y1 - 0.5, 3.4), (0.7, 0.02, 0.5))
+        m.box("t_stone", (sx * (x1 - 0.6), -2.0, 1.45), (0.7, 2.2, 0.5))
+    for k in range(4):                                                    # a coffered, lit ceiling
+        for q in range(4):
+            m.box("t_trim", (-2.4 + k * 1.6, -2.4 + q * 1.6, 1.2 + 4.0 - 0.06), (1.2, 1.2, 0.04))
+    m.cyl("lamp_bulb", (0, 0, 1.2 + 3.9), 0.35, 0.06, sides=16)
     return 44, 44, 44.4
 
 
@@ -3454,6 +3477,15 @@ def lm_watertower_in(m):
     m.box("t_wood", (0, y1 - 0.4, 0.9), (2.4, 0.6, 0.05))
     m.box("t_wood", (0, y1 - 0.4, 0.45), (2.4, 0.5, 0.9))
     picture(m, x0, -0.5, 1.8, 1.2, 0.8, axis='y', mat="t_sign", sgn=1)
+    m.beam("t_iron", (-1.8, 1.4, 3.4), (1.8, 1.4, 3.4), 0.12)            # pipes up into the tank
+    for px in (-1.8, 1.8):
+        m.beam("t_iron", (px, 1.4, 2.4), (px, 1.4, 3.4), 0.12)
+    m.beam("t_iron", (0, 1.4, 3.4), (0, 1.4, 3.95), 0.16)
+    for k in range(4):                                                    # tools on a rack by the door
+        m.box("t_wood", (x1 - 0.1, -1.6 + k * 0.4, 1.4), (0.04, 0.06, 1.0))
+        m.box("t_iron", (x1 - 0.1, -1.6 + k * 0.4, 0.85), (0.05, 0.18, 0.12))
+    m.box("t_wood", (x1 - 0.06, -1.0, 1.95), (0.04, 2.0, 0.1))
+    pendant(m, 0, -0.5, 3.7, drop=0.7, shade="t_green")
     lx, ly = 5.5, -0.0                                                   # the ladder on a leg, a catwalk round the tank
     for s in (-0.25, 0.25):
         m.box("t_iron", (lx, ly + s, 11.0), (0.06, 0.06, 22.0))
