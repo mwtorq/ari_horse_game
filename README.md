@@ -266,7 +266,7 @@ People walk the town and city sidewalks in natural curves with their feet plante
 The named townsfolk have soft brown brows, light lashes and a natural inner lip like your rider, and their hats sit cleanly with no hair poking through, and lighter skin keeps a warm, natural tone in bright sun instead of bleaching to ivory.
 The background townsfolk's hair stays clean in sunlight, and they wear a mix of everyday clothes, so the same outfit doesn't keep turning up;
 the small towns, villages and homesteads have people out front, every shop has its keeper behind the counter (Gull Harbor, Eastfield, Juniper Junction, Fernhill and the city shops too),
-the fairground has visitors and the logging camp has loggers, all standing on open ground rather than on a roof or a woodpile, the big city has workers at every landmark and walkers on its sidewalks, busiest at the rush hours with a few still out late in the evening, nearly fifty different bodies are shared out so copies of one stand far apart and differ in height and hair shade, and every named person has their own face, hair, build and hat, and nobody stands or sways in step with the person next to them.
+the fairground has visitors at its tents and in front of the grandstand, facing the ring, and the logging camp has loggers, all standing on open ground rather than on a roof or a woodpile, the big city has workers at every landmark and walkers on its sidewalks, busiest at the rush hours with a few still out late in the evening, nearly fifty different bodies are shared out so copies of one stand far apart and differ in height and hair shade, and every named person has their own face, hair, build and hat, and nobody stands or sways in step with the person next to them.
 People look at whoever they are chatting with and now and then glance at someone passing.
 Someone standing alone lets their gaze wander over the street with small, level turns of the head and shifts round a little from time to time instead of holding one pose.
 
@@ -722,7 +722,6 @@ Use those only for testing a branch.
   In conversation they take turns talking and listening, with calm, everyday gestures.
   Up close they stop, turn and say hello, and their heads follow you as you pass.
 - Your rider's face has expressions (smile, sadness, surprise, raised brows, tears, closed eyes, open mouth), used in the opening story.
-<<<<<<< HEAD
 - **Travelers on horseback** on the country roads (B790): a few each game day, never more than two near you at once, out between 7 AM and 7:30 PM and never in a town, a farm or on your ranch.
   Each rides a tacked horse of a riding breed (Quarter Horse, Morgan, Mustang, Arabian and others) in a random coat, Western or English, with the rider seated in the saddle, feet in the irons, dressed for the season (tees in summer, sweaters and jackets in winter),
   most English riders in a helmet and many Western riders in a felt hat.
@@ -736,20 +735,6 @@ Use those only for testing a branch.
   Errands show in the Tasks list.
 - **Town crowds follow the clock:** none at night, a few early, the most at lunch and after work, with different people every couple of game hours.
   Children are home by 7 PM, and the stablehands keep working hours.
-=======
-- **Travelers on horseback** on the country roads (B790): a few each game day, never more than two near you at once, out between 7 AM and 7:30 PM and never in a town, a farm or on your ranch.
-  Each rides a tacked horse of a riding breed (Quarter Horse, Morgan, Mustang, Arabian and others) in a random coat, Western or English, with the rider seated in the saddle, feet in the irons, dressed for the season (tees in summer, sweaters and jackets in winter),
-  most English riders in a helmet and many Western riders in a felt hat.
-  They walk or trot on the right-hand side of the road, stop for you, and turn back at a town's edge.
-  Ride or walk up and press **Talk**: **Buy** apples, sugar cubes, spring water, power grain or elixirs from their saddlebags;
-  **Sell** them herbs, mushrooms, flowers, firewood and other finds for more than a shop pays;
-  **News** for a tip about the land;
-  and an **Errand**: carry a letter or parcel to a named person, who pays you when you hand it over (any day),
-  or bring a few gathered things to a traveler, who waits by the road until evening.
-  Errands show in the Tasks list.
-- **Town crowds follow the clock:** none at night, a few early, the most at lunch and after work, with different people every couple of game hours.
-  Children are home by 7 PM, and the stablehands keep working hours.
->>>>>>> 4ef9802a629f8c0f864a3fc1eb3ef5f119a203f5
 
 ### World
 - A **large world** (about 5.6 miles across, about 31 square miles) around the ranch, laid out from the user's map, built from terrain tiles about 2,000 ft across.
