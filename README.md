@@ -889,10 +889,14 @@ Use those only for testing a branch.
   A worn lane runs round the middle with a trodden walk to every front door, shade trees grow between the houses, and each has a lane in from the road and a name board.
   Every shop has its own room and stock, homes have fenced back yards with gardens, and pickups park by the stores.
   Each shows on the map once found.
-- **City Main Street**: all the city stores line one shopping street with sidewalks and lamps, two rows facing each other: tack, feed, farrier, clothing, gifts, jeweler, bookshop and the City Horse Market on one side; vet clinic, grocery, bakery, café and diner on the other.
+- **City Main Street**: all the city stores line one shopping street with sidewalks and lamps, two rows facing each other: tack, feed, farrier, clothing, gifts, jeweler and bookshop on one side; vet clinic, grocery, bakery, café and diner on the other.
+  The city's stores are real city buildings, bigger than the town's and sized to the trade, standing wall to wall with plate-glass storefronts, a sign band and cornice, and two to six floors of offices and flats above.
+  Gus's Grocery is a supermarket with aisles of shelves and a produce row, Ida's Horse Feed is a farm supply warehouse with a loading dock, Vera's Vet Clinic is a two-floor animal hospital and Leo's Diner is a full-size diner.
+  Owen's Tack, Nora's Clothing, Jade's Jewelers, Ben's Books, Gwen's Gifts, Bea's Bakery and Cal's Café are four- to six-storey brick, stone or tile shop buildings, several with iron fire escapes and rooftop water tanks, and Finn's Farrier has a shoeing bay door.
+  Inside, each ground floor is a full shop floor with rows of display tables, more pendant lamps and wider lighting.
   Street trees in grates, flower planters and crosswalks line it.
   Cars and pickups in different colors are parked along both curbs, and its corners have traffic signals, street name signs, hydrants and litter bins; the city buildings have cornices, shop awnings, rooftop air conditioners and iron fire escapes.
-  The Grand Hotel stands by a fountain at its end; a night costs 15 coins.
+  The Grand Hotel stands by a fountain at its end, eight storeys of brick with a marquee over the door and flags over the lobby; a night costs 15 coins.
   The Crown Hotel (20 coins) and the bunk room over the City Horse Market stables (10 coins) also put you up for the night.
 - **Far trees** are drawn as tree cards, so no gray slabs stand on the horizon.
 - **Homesteads to stay the night:** twenty small farms along the far roads, each with the people who live there, a house, a shed and a paddock.

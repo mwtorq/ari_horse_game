@@ -1311,7 +1311,39 @@ TOWN_STREET_TREES = [(sx_ * 4.3, sz_ * zz_) for sx_ in (-1, 1) for sz_ in (-1, 1
 _cc, _cell = P["city"], 74.0
 CITY_ZS = _cc[1] - 1.5 * _cell
 CITY_SLOTS = [_cc[0] + bi_ * _cell + o_ for bi_ in (-2, -1) for o_ in (-19.5, -6.5, 6.5, 19.5)]
-CITY_STREET_TREES = [(x_ + 4.0, CITY_ZS + side_ * 7.9) for x_ in CITY_SLOTS for side_ in (-1, 1)]
+# B1090 (user: "businesses in the city should be more substantial than those in town"): Main Street's stores are
+# city buildings sized to their trade (Tools/world/build_city_shops.py, widths in shop_rooms.json), standing wall to
+# wall along each block's 60 m paving: (side, block, stores west to east). A block with frontage to spare keeps it as
+# a lane at the side-street corner.
+CITY_STORES = [(1, -2, [("Shop_Owen", "Owen's Tack"), ("Shop_Ida", "Ida's Horse Feed"), ("Shop_Finn", "Finn's Farrier")]),
+               (1, -1, [("Shop_Nora", "Nora's Clothing"), ("Shop_Gwen", "Gwen's Gifts"), ("Shop_Jade", "Jade's Jewelers"),
+                        ("Shop_Ben", "Ben's Books")]),
+               (-1, -2, [("Shop_Vera", "Vera's Vet Clinic"), ("Shop_Gus", "Gus's Grocery")]),
+               (-1, -1, [("Shop_Bea", "Bea's Bakery"), ("Shop_Cal", "Cal's Café"), ("Shop_Leo", "Leo's Diner")])]
+try:
+    with open(os.path.join(OUT, "shop_rooms.json")) as f_:
+        _room_w = {r_["m"]: float(r_["w"]) for r_ in json.load(f_).get("shops", [])}
+except (OSError, ValueError, KeyError):
+    _room_w = {}
+CITY_STORE_X = {}                                   # model -> (store center x, side)
+for side_, bi_, row_ in CITY_STORES:
+    ws_ = [_room_w.get(m_, 13.0) for m_, _n in row_]
+    bc_ = _cc[0] + bi_ * _cell
+    x_ = bc_ - 27.2 if bi_ == -2 else bc_ + 27.2 - sum(ws_)      # the spare frontage goes to the side-street corner
+    for (m_, _n), w_ in zip(row_, ws_):
+        CITY_STORE_X[m_] = (x_ + w_ / 2, side_)
+        x_ += w_
+
+
+def clear_of_doors(x, side, gap=1.8):
+    """Slide a Main Street sidewalk or curb piece along the street so it stands clear of every store door."""
+    for m_, (dx_, s_) in CITY_STORE_X.items():
+        if s_ == side and abs(x - dx_) < gap:
+            return dx_ + (gap if x >= dx_ else -gap)
+    return x
+
+
+CITY_STREET_TREES = [(clear_of_doors(x_ + 4.0, side_, 2.2), CITY_ZS + side_ * 7.9) for x_ in CITY_SLOTS for side_ in (-1, 1)]
 for tx_, tz_ in TOWN_STREET_TREES:
     trees.append((P["town"][0] + tx_, P["town"][1] + tz_, PI["TreeB"], 0.62, yt.uniform(0, 360)))
 for tx_, tz_ in CITY_STREET_TREES:
@@ -2255,31 +2287,27 @@ CITY_LANDMARKS += _lm_at[:25] + [("Bandshell", (Cp[0], Cp[1] + 52.0))] + _lm_at[
 # the horse market's yard lies behind its store.
 my_ = c_y + 0.2
 zs_ = Ct[1] - 1.5 * CELL                              # the street's center line
-NORTH = [None, ("Shop_Owen", "Owen's Tack"), ("Shop_Ida", "Ida's Horse Feed"), ("Shop_Finn", "Finn's Farrier"),
-         ("Shop_Nora", "Nora's Clothing"), ("Shop_Gwen", "Gwen's Gifts"), ("Shop_Jade", "Jade's Jewelers"), ("Shop_Ben", "Ben's Books")]
-SOUTH = [("Shop_Vera", "Vera's Vet Clinic"), None, ("Shop_Gus", "Gus's Grocery"), ("Shop_Bea", "Bea's Bakery"),
-         ("Shop_Cal", "Cal's Café"), ("Shop_Leo", "Leo's Diner"), None, None]
-slots_ = [Ct[0] + bi_ * CELL + o_ for bi_ in (-2, -1) for o_ in (-19.5, -6.5, 6.5, 19.5)]
+slots_ = [Ct[0] + bi_ * CELL + o_ for bi_ in (-2, -1) for o_ in (-19.5, -6.5, 6.5, 19.5)]   # street furniture spacing
 street_store_xz = {}
-for side_, row_ in ((1, NORTH), (-1, SOUTH)):
+for side_, _bi, row_ in CITY_STORES:                  # B1090: city buildings wall to wall (CITY_STORE_X)
     face_ = 180.0 if side_ > 0 else 0.0              # storefronts look across the street
-    for x_, pick_ in zip(slots_, row_):
-        z_ = zs_ + side_ * 16.0
-        if pick_ is None:
-            put("CityLow3", x_, z_ + side_ * 4.0, r=face_, col=1, y=my_)      # 13.6 m: the only one that fits a 13 m slot
-            continue
-        store(pick_[0], pick_[1], x_, z_, face_, my_, "city_market")
-        street_store_xz[pick_[1]] = (x_, z_)
+    z_ = zs_ + side_ * 16.0                           # every front on the same building line, 11 m from the center
+    for model_, name_ in row_:
+        x_ = CITY_STORE_X[model_][0]
+        store(model_, name_, x_, z_, face_, my_, "city_market")
+        street_store_xz[name_] = (x_, z_)
+for side_ in (-1, 1):
+    face_ = 180.0 if side_ > 0 else 0.0
     for x_ in slots_[:-1]:
-        lx_ = x_ + 6.5
+        lx_ = clear_of_doors(x_ + 6.5, side_)
         put("StreetLamp", lx_, zs_ + side_ * 9.2, r=face_, col=1, y=my_)
-        if int(lx_) % 2 == 0:
-            put("Barrel", lx_ + 1.8, zs_ + side_ * 9.6, r=face_, col=1, y=my_)
+        if int(x_ + 6.5) % 2 == 0:
+            put("Barrel", clear_of_doors(lx_ + 1.8, side_), zs_ + side_ * 9.6, r=face_, col=1, y=my_)
 for tx_, tz_ in CITY_STREET_TREES:
     put("TreeGrate", tx_, tz_, r=0.0, col=0, y=c_y + 0.26)
 for x_ in slots_:
     for side_ in (-1, 1):
-        put("Planter", x_ - 3.4, zs_ + side_ * 8.6, r=0.0, col=1, y=my_)
+        put("Planter", clear_of_doors(x_ - 3.4, side_), zs_ + side_ * 8.6, r=0.0, col=1, y=my_)
 for cx_ in (Ct[0] - 2.5 * CELL + 8.5, Ct[0] - 1.5 * CELL - 8.5, Ct[0] - 1.5 * CELL + 8.5, Ct[0] - 0.5 * CELL - 8.5):
     put("Crosswalk", cx_, zs_, r=90.0, col=0, y=c_y + 0.11)              # across Main Street at each corner
 # Cars parked along both curbs of Main Street (B521), one per store front with a few gaps, clear of the crosswalks.
@@ -2292,7 +2320,7 @@ for side_ in (-1, 1):
         # between two store doors, not across one (the door probe, run 51338868053), and clear of the crosswalks
         if i_ % 4 == 3 or rng_v.random() < 0.2:
             continue
-        put(CITY_PAINTS[n_cars % len(CITY_PAINTS)], x_ + 6.5 + float(rng_v.uniform(-0.6, 0.6)), zs_ + side_ * 5.9,
+        put(CITY_PAINTS[n_cars % len(CITY_PAINTS)], clear_of_doors(x_ + 6.5 + float(rng_v.uniform(-0.6, 0.6)), side_, 3.2), zs_ + side_ * 5.9,
             r=-90.0 if side_ > 0 else 90.0, col=1, y=c_y + 0.10)
         n_cars += 1
 print("city parked cars", n_cars)
@@ -2306,10 +2334,10 @@ for k_, ix_ in enumerate((Ct[0] - 2.5 * CELL, Ct[0] - 1.5 * CELL, Ct[0] - 0.5 * 
     put("StreetBlade", sx_, sz_, r=90.0, col=0, y=my_, cell=cell(("@2nd Ave", "@3rd Ave", "@4th Ave")[k_]))
 for x_ in slots_[1::2]:
     for side_ in (-1, 1):
-        put("FireHydrant", x_ - 9.0, zs_ + side_ * 7.5, r=0.0, col=1, y=my_)
+        put("FireHydrant", clear_of_doors(x_ - 9.0, side_), zs_ + side_ * 7.5, r=0.0, col=1, y=my_)
 for x_ in slots_[::2]:
     for side_ in (-1, 1):
-        put("TrashCan", x_ + 7.6, zs_ + side_ * 7.8, r=0.0, col=1, y=my_)
+        put("TrashCan", clear_of_doors(x_ + 7.6, side_), zs_ + side_ * 7.8, r=0.0, col=1, y=my_)
 for k_, x_ in enumerate(slots_):
     put("ManholeCover", x_ + 3.0, zs_ + (1.8 if k_ % 2 else -2.2), r=0.0, col=0, y=c_y + 0.105)
     if k_ % 2 == 0:
