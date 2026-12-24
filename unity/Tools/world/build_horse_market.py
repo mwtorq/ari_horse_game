@@ -151,8 +151,20 @@ def sale_hall(m):
     # brick walls with a stone plinth, wide doors at the front (the gate end), the drive side and the back (paddocks)
     wall_x(m, "t_brick", y0 + T / 2, x0, x1, 0.0, E, T, [(cx, 5.0, 4.6), (cx - 11.0, 1.6, 2.6), (cx + 11.0, 1.6, 2.6)])
     wall_x(m, "t_brick", y1 - T / 2, x0, x1, 0.0, E, T, [(cx, 4.0, 4.0)])
-    wall_y(m, "t_brick", x0 + T / 2, y0 + T, y1 - T, 0.0, E, T)
-    wall_y(m, "t_brick", x1 - T / 2, y0 + T, y1 - T, 0.0, E, T, [(y0 + 9.0, 3.4, 3.6), (cy + 10.0, 3.4, 3.6)])
+    # long walls in two bands: the lower one with the side doors, the upper one a row of clerestory windows, open to
+    # the sky as in a real sale barn, so daylight falls across the stands and the ring (URP lights each room piece with
+    # only a few lamps, so lamps alone left the hall dim)
+    WZ, WH = 4.7, 1.7
+    wins = [(y0 + 4.0 + k * (D - 8.0) / 6, 2.6, WH) for k in range(7)]
+    wall_y(m, "t_brick", x0 + T / 2, y0 + T, y1 - T, 0.0, WZ, T)
+    wall_y(m, "t_brick", x1 - T / 2, y0 + T, y1 - T, 0.0, WZ, T, [(y0 + 9.0, 3.4, 3.6), (cy + 10.0, 3.4, 3.6)])
+    for xw in (x0 + T / 2, x1 - T / 2):
+        wall_y(m, "t_brick", xw, y0 + T, y1 - T, WZ, E, T, wins)
+        for wy, ww, _ in wins:
+            m.box("t_stone", (xw, wy, WZ + 0.05), (T + 0.16, ww + 0.2, 0.1))                 # sill
+            m.box("t_wood", (xw, wy, WZ + WH - 0.04), (T + 0.04, ww, 0.08))                # head
+            for k in (-1, 0, 1):                                                           # frame and mullions
+                m.box("t_wood", (xw, wy + k * (ww / 2 - 0.04), WZ + WH / 2), (T + 0.04, 0.08, WH))
     for (ax, ay, sx, sy) in ((cx, y0 - 0.02, W + 0.1, 0.04), (cx, y1 + 0.02, W + 0.1, 0.04)):
         m.box("t_stone", (ax, ay, 0.45), (sx, 0.3, 0.9))                 # plinth
     for xx in (x0 - 0.02, x1 + 0.02):
