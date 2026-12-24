@@ -155,6 +155,7 @@ namespace Rider
                         float go2 = 0.55f * (1f - Mathf.Exp(-age * 2.2f));
                         Vector3 w = mouth + dir * (go2 + 0.05f * j) + Vector3.up * (0.08f * age) + right * (0.03f * (j - 1));
                         byte a = (byte)(show ? 150f * Mathf.Clamp01(life * 6f) * (1f - life) * (1f - life) : 0f);
+                        if (stillAge >= 0f && show) { a = 255; half = 0.3f; }   // TEST: is anything drawn at all
                         var c = new Color32(238, 242, 248, a);
                         Vector3 r = right * half, u = up * half;
                         verts[q * 4] = w - r - u; verts[q * 4 + 1] = w + r - u;
