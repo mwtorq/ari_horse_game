@@ -332,10 +332,13 @@ namespace Ranch.EditorTools
                     bool posed = rest.PoseForStill(0, out Vector3 toe);
                     float onSide = Vector3.Dot(toe - t.position, t.right) >= 0f ? 1f : -1f;
                     Vector3 hind = t.position - t.forward * 0.55f;
-                    cam.fieldOfView = 36f;
-                    cam.transform.position = hind + t.right * (onSide * 3.3f) - t.forward * 2.4f + Vector3.up * 1.05f;
-                    cam.transform.LookAt(hind + Vector3.up * 0.6f);
+                    // From a little above, so the hooves show over the grass; the same view without the rest beside it.
+                    cam.fieldOfView = 34f;
+                    cam.transform.position = hind + t.right * (onSide * 2.7f) - t.forward * 1.9f + Vector3.up * 1.7f;
+                    cam.transform.LookAt(hind + Vector3.up * 0.4f);
                     Render(cam, Path.Combine(dir, "ranch-head-rest-leg.png"), 1280, 720);
+                    calm.SampleAnimation(anim.gameObject, 1.4f);
+                    Render(cam, Path.Combine(dir, "ranch-head-rest-leg-off.png"), 1280, 720);
                     Debug.Log($"[Ranch] rest-leg still: posed {posed}, resting toe {toe - t.position}");
                     if (addedRest) UnityEngine.Object.DestroyImmediate(rest);
                 }
