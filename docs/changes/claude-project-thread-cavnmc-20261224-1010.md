@@ -1,2 +1,0 @@
-## backlog: Open
-| B1130 | Sale horses stand level: no slope tilt or lean copied from the herd horse (Hollis Farm and every seller, sale cards, Rosa's and Juan's barns, city jobs) | built, awaiting your check | User → coordinator | 2026-12-24 | User: "horses for sale at Hollis Farm are standing crooked". Cause: RosaPen.MakeDisplay copied the wild herd horse's model tilt of that moment; the copy now resets it. | B494, B488 |
