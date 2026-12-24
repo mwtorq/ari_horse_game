@@ -48,11 +48,10 @@ namespace HorseChapter.UiLook.EditorTools
                     bool sized = ScreenOverride.Begin(d.w, d.h, d.dpi, d.safe);
                     try { One(cam, d.w, d.h, talk, path); }
                     catch (Exception e) { Debug.LogWarning($"[HUD] {path} failed: {e}"); }
-                    finally { if (sized || ScreenOverride.W == d.w) ScreenOverride.End(); }
+                    finally { if (sized) ScreenOverride.End(); }
                     if (!sized) Debug.LogWarning($"[HUD] {Path.GetFileName(path)}: the editor kept its own screen size, so this still is the 640 x 480 layout stretched");
                 }
             }
-            ScreenOverride.Close();
         }
 
         static (MethodInfo begin, MethodInfo gui, MethodInfo end, MethodInfo push, MethodInfo pop) frame;
