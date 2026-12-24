@@ -3936,6 +3936,44 @@ def lm_theater_in(m):
     return 34, 46, 20.0
 
 
+def city_bus(m, x, y, z, paint, num="12"):
+    """A city bus along x with its nose at -x: a skirted body with a white roof, window pillars, two doors on the
+    kerb side (+y), a raked windscreen, a lit route sign, bumpers, lamps, mirrors and wheels in arches."""
+    L_, W_ = 12.0, 2.5
+    m.box("g_black", (x, y, z + 0.5), (L_ - 0.6, W_ - 0.3, 0.3))             # chassis
+    m.box(paint, (x, y, z + 1.15), (L_, W_, 1.1))                          # lower body
+    m.box("t_white", (x, y, z + 1.72), (L_ + 0.02, W_ + 0.02, 0.08))         # waist stripe
+    m.box("t_glass", (x + 0.2, y, z + 2.3), (L_ - 0.9, W_ - 0.04, 1.05))     # the glazed band
+    m.box(paint, (x + L_ / 2 - 0.25, y, z + 2.3), (0.5, W_, 1.1))            # rear corner
+    m.box("t_white", (x, y, z + 2.98), (L_, W_, 0.32))                     # roof
+    m.box("t_white", (x + 1.0, y, z + 3.22), (4.0, 1.6, 0.18))               # air-con pod
+    for s in (-1, 1):
+        for q in range(8):                                                # window pillars
+            m.box(paint, (x - L_ / 2 + 1.2 + q * 1.4, y + s * (W_ / 2 - 0.01), z + 2.3), (0.12, 0.03, 1.06))
+        for wx in (-3.6, 3.9):
+            m.cyl("g_black", (x + wx, y + s * 1.05, z + 0.52), 0.52, 0.34, sides=18, rot=RXq(90) @ Matrix.Translation((0, 0, -0.17)))
+            m.cyl("t_iron", (x + wx, y + s * 1.24, z + 0.52), 0.28, 0.03, sides=12, rot=RXq(90) @ Matrix.Translation((0, 0, -0.015)))
+            m.box("g_black", (x + wx, y + s * (W_ / 2 + 0.005), z + 1.1), (1.3, 0.02, 0.1))
+        m.box("t_iron", (x - L_ / 2 - 0.12, y + s * 1.4, z + 2.5), (0.05, 0.22, 0.4))      # mirrors
+        m.beam("t_iron", (x - L_ / 2 + 0.1, y + s * 1.25, z + 2.9), (x - L_ / 2 - 0.12, y + s * 1.4, z + 2.7), 0.03)
+        m.box("lamp_bulb", (x - L_ / 2 - 0.02, y + s * 0.85, z + 0.95), (0.04, 0.4, 0.2))  # headlamps
+        m.box("g_orange", (x - L_ / 2 - 0.02, y + s * 1.12, z + 0.95), (0.04, 0.12, 0.2))
+        m.box("t_red", (x + L_ / 2 + 0.02, y + s * 0.95, z + 1.2), (0.04, 0.3, 0.4))       # tail lamps
+    for dx in (-4.9, 0.4):                                               # two doors on the kerb side (+y)
+        m.box("g_black", (x + dx, y + W_ / 2 + 0.015, z + 1.75), (1.3, 0.03, 2.3))
+        for q in (-0.32, 0.32):
+            m.box("t_glass", (x + dx + q, y + W_ / 2 + 0.035, z + 1.9), (0.56, 0.02, 1.7))
+    m.box("t_glass", (x - L_ / 2 - 0.03, y, z + 2.25), (0.05, W_ - 0.3, 1.15), rot=(0, math.radians(6), 0))   # windscreen
+    m.box("g_black", (x - L_ / 2 - 0.02, y, z + 3.0), (0.06, W_ - 0.5, 0.3))                # route sign
+    m.box("g_orange", (x - L_ / 2 - 0.06, y - 0.5, z + 3.0), (0.02, 0.5, 0.2))
+    m.box("lamp_bulb", (x - L_ / 2 - 0.06, y + 0.3, z + 3.0), (0.02, 0.9, 0.12))
+    m.box("t_iron", (x - L_ / 2 - 0.1, y, z + 0.6), (0.2, W_ + 0.04, 0.25))                  # bumpers
+    m.box("t_iron", (x + L_ / 2 + 0.1, y, z + 0.6), (0.2, W_ + 0.04, 0.25))
+    m.box("t_white", (x - L_ / 2 - 0.21, y, z + 0.62), (0.02, 0.6, 0.16))                   # number plate
+    m.box("t_glass", (x + L_ / 2 + 0.02, y, z + 2.35), (0.04, W_ - 0.5, 0.8))               # rear window
+    m.box("g_black", (x + L_ / 2 + 0.02, y, z + 1.35), (0.04, 1.6, 0.6))                    # engine grille
+
+
 @landmark("LmBusDepot", "Bus Terminal")
 def lm_busdepot_in(m):
     m.box("c_asphalt", (0, 0, -0.05), (58, 58, 0.12))
@@ -3967,15 +4005,7 @@ def lm_busdepot_in(m):
         if k != 2:                                                        # a bus waiting at the bay
             bx_ = (-9.0, 6.0, 0.0, 11.0)[k]
             by_ = y - 3.4
-            m.box(("t_blue", "t_red", "t_green", "t_white")[k], (bx_, by_, 1.75), (12.0, 2.5, 2.7))
-            m.box("t_white", (bx_, by_, 3.15), (12.0, 2.5, 0.1))
-            m.box("t_glass", (bx_, by_, 2.15), (11.2, 2.52, 0.9))
-            m.box("t_glass", (bx_ - 6.01, by_, 2.0), (0.04, 2.2, 1.4))
-            m.box("g_black", (bx_ - 6.03, by_, 3.0), (0.04, 1.8, 0.3))
-            for wx in (-4.0, 4.0):
-                for s_ in (-1, 1):
-                    m.cyl("g_black", (bx_ + wx, by_ + s_ * 1.15, 0.5), 0.5, 0.3, sides=12, rot=RXq(90))
-            m.box("t_iron", (bx_, by_, 0.42), (11.6, 2.3, 0.3))
+            city_bus(m, bx_, by_, 0.0, ("t_blue", "t_red", "t_green", "t_white")[k], ("12", "7", "31", "4")[k])
     # the waiting hall: ticket counter, benches, a departures board, vending machines and restroom doors
     m.box("t_wood", (8.0, y1 - 1.0, 0.55), (6.0, 0.8, 1.1))
     for k in range(3):
