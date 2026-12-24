@@ -277,6 +277,37 @@ def winery(G):
             if rng.random() < 0.15:
                 continue
             m.cyl("t_green" if rng.random() < 0.6 else "g_clay", (-2.4 + k * 0.21, y1 - T - 0.35, sz + 0.03), 0.04, 0.3, sides=6)
+    for sx_ in (-1.5, 0.0, 1.5):                                                           # stools at the tasting counter
+        m.cyl("t_wood", (sx_, 5.3, F + 0.68), 0.2, 0.06, sides=12)
+        for a_ in range(3):
+            q_ = math.radians(90 + a_ * 120)
+            m.beam("t_wood_old", (sx_ + 0.2 * math.cos(q_), 5.3 + 0.2 * math.sin(q_), F), (sx_ + 0.1 * math.cos(q_), 5.3 + 0.1 * math.sin(q_), F + 0.68), 0.035)
+    # an old basket press by the door: a slatted oak tub in iron hoops on a stone bed, a screw and a cross bar
+    px_, py_ = -2.7, -4.6
+    solid("t_stone", (px_, py_, F + 0.2), (1.5, 1.5, 0.4))
+    m.cyl("t_wood_old", (px_, py_, F + 0.4), 0.72, 0.04, sides=20)
+    for k in range(16):
+        q_ = 2 * math.pi * k / 16
+        m.box("t_wood", (px_ + 0.55 * math.cos(q_), py_ + 0.55 * math.sin(q_), F + 0.85), (0.12, 0.05, 0.9), rot=(0, 0, q_ + math.pi / 2))
+    for hz in (0.55, 1.15):
+        m.cyl("t_iron", (px_, py_, F + hz), 0.6, 0.06, sides=20, cap=False)
+    m.cyl("t_iron", (px_, py_, F + 0.4), 0.06, 1.9, sides=8)
+    m.box("t_wood", (px_, py_, F + 1.65), (1.5, 0.12, 0.12))
+    m.cyl("t_wood", (px_, py_, F + 1.15), 0.5, 0.08, sides=16)
+    for k in range(9):                                                                    # pressed grapes heaped in it
+        _blob(m, "t_grape", (px_ + rng.uniform(-0.3, 0.3), py_ + rng.uniform(-0.3, 0.3), F + 1.0 + rng.uniform(0, 0.08)), (0.12, 0.12, 0.08), rng, jitter=0.2, subdiv=0)
+    # crates of picked grapes stacked by the door on the other side
+    for k, (cx_, cy_, cz_) in enumerate(((2.6, -5.4, 0), (3.3, -5.4, 0), (2.95, -5.4, 1), (2.6, -4.6, 0))):
+        z_ = F + cz_ * 0.36
+        solid("t_wood_old", (cx_, cy_, z_ + 0.03), (0.62, 0.72, 0.06), col=False)
+        for sx2 in (-1, 1):
+            m.box("t_wood_old", (cx_ + sx2 * 0.29, cy_, z_ + 0.18), (0.04, 0.72, 0.3))
+            m.box("t_wood_old", (cx_, cy_ + sx2 * 0.34, z_ + 0.18), (0.62, 0.04, 0.3))
+        if cz_ == 1 or k == 3:
+            for j in range(4):
+                _blob(m, "t_grape", (cx_ + rng.uniform(-0.18, 0.18), cy_ + rng.uniform(-0.22, 0.22), z_ + 0.3), (0.09, 0.09, 0.07), rng, jitter=0.2, subdiv=0)
+        if cz_ == 0:
+            cols.append((cx_, cy_, z_ + 0.18, 0.62, 0.72, 0.36))
     for ly in (-4.0, 0.0, 4.0):                                                            # lamps
         m.box("t_iron", (0, ly, EH - 0.95), (0.02, 0.02, 1.0))
         m.cyl("t_iron", (0, ly, EH - 1.7), 0.32, 0.26, sides=12, r1=0.1)
