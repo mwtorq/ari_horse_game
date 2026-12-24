@@ -339,6 +339,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   It is a gulf of the open ocean that runs off the map's west edge, not a closed bay ("sea looks more like a lake right now. make it more sea-like but same size"), and the hidden sea city stays deep under it.
 - **Dec 24, 9:17 AM (B1111, B1112):** places tied to the sea move to the new shore (Point Lookout Light, Gull Harbor, Saltmarsh, Driftwood Cove, Westport and its harbor, Heron Marsh), and so does the Beach ("beach is good"), now about 1.4 mi from the ranch by a beach lane.
   The old sea bed becomes land, to hold the twelve approved landmarks ("new landmarks are good").
+- **Dec 24, 11:47 AM (B1082):** "teleport to city horse market should take you to the front of the market": map travel to the City Horse Market lands outside its front gate, facing in.
 
 ## 6. Ranch, barn and house
 
@@ -593,6 +594,10 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: built, awaiting your check)_
 - **Design points 16, 39 (B312, B246):** horse stats and specialties (speed, jumping, turn, obedience, calmness); stablehands Danny, Joe, Addie, Caroline hired at the equipment shop, each with different strengths.
   _(Status: built, awaiting your check)_
+- **Dec 24, 11:46 AM (B1131):** "horses in general need to cost less.
+  Almost all should cost less than 1000 coins.": horse prices are 100 + one fifth of the old breed prices, so almost every breed costs under 1,000 coins (Mustang 220 up to Shire 940) and only the three top warmblood and Lipizzaner breeds cost a little more (up to about 1,140);
+  the beginner horse costs 200 coins.
+  Sale prices follow from these, and the level each breed needs is unchanged.
 
 ## 11. Shows, championships and prizes
 
