@@ -64,6 +64,27 @@ namespace CityLife
         Travelers.TravelerRoads travelers;
         readonly List<RanchHorse> horses = new List<RanchHorse>();
         readonly List<Travelers.TravelerHorse> riders = new List<Travelers.TravelerHorse>();
+        readonly List<Travelers.Traveler> riderPeople = new List<Travelers.Traveler>();
+        static System.Collections.IList visitors;
+        static bool visitorsLooked;
+
+        /// <summary>The travelers' list of riders met off the country roads (TravelerTalk.Visitors): a city rider in it
+        /// gets the Talk button, buying, selling, news and errands like a road traveler (B1058). Found by name, so the
+        /// city still builds while that list is new.</summary>
+        static System.Collections.IList Visitors
+        {
+            get
+            {
+                if (!visitorsLooked)
+                {
+                    visitorsLooked = true;
+                    var f = typeof(Travelers.TravelerTalk).GetField("Visitors", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+                    visitors = f != null ? f.GetValue(null) as System.Collections.IList : null;
+                    if (visitors == null) Debug.Log("[CityLife] no TravelerTalk.Visitors yet: city riders can't be talked to");
+                }
+                return visitors;
+            }
+        }
         readonly System.Random rng = new System.Random();
         float tickAt, horsesAt;
         int carCap, walkerCap;
@@ -75,7 +96,7 @@ namespace CityLife
             Map();
             // Devices with 3 GB or less (the 9th gen iPad) get smaller pools.
             bool low = SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize <= 3200;
-            carCap = Mathf.Min(cars.Length, low ? 10 : 14);
+            carCap = Mathf.Min(cars.Length, low ? 10 : 17);   // 14 cars and 3 buses (2 buses in the first 10)
             walkerCap = Mathf.Min(walkers.Length, low ? 16 : 24);
             foreach (var c in cars) if (c != null) { c.life = this; c.gameObject.SetActive(false); }
             foreach (var w in walkers) if (w != null) { w.life = this; w.gameObject.SetActive(false); }
@@ -361,12 +382,15 @@ namespace CityLife
             for (int i = riders.Count - 1; i >= 0; i--)
             {
                 var h = riders[i];
-                if (h == null || !h.gameObject.activeSelf) { riders.RemoveAt(i); continue; }
+                if (h == null || !h.gameObject.activeSelf) { Release(i); continue; }
+                var who = riderPeople[i];
+                bool talking = who != null && Travelers.TravelerTalk.Talking == who;
                 float d = Flat(h.transform.position - me).magnitude;
                 bool seen = Seen(cam, h.transform.position + Vector3.up, 200f);
-                if (!seen && (d > RideGone || !day || h.Arrived)) { Release(i); continue; }
+                if (!talking && !seen && (d > RideGone || !day || h.Arrived)) { Release(i); continue; }
                 // Holds back for a car stopped across its way, or for the player standing in front of the horse.
-                h.hold = h.Arrived || Blocked(h);
+                h.hold = h.Arrived || talking || Blocked(h);
+                h.easy = d < 20f;
             }
             if (!day || riders.Count >= MaxRiders || travelers == null || segA.Length == 0) return;
             if (rng.Next(100) > 12) return;                                 // now and then, not all at once
@@ -392,6 +416,9 @@ namespace CityLife
                 free.Seat(t.girl);
                 t.Dress();
                 riders.Add(free);
+                riderPeople.Add(t);
+                if (t.horse == null) t.horse = free;
+                Visitors?.Add(t);
                 Debug.Log($"[CityLife] {t.name} rides through the city at {p.x:0},{p.z:0}, {d:0} m away");
                 return;
             }
@@ -444,7 +471,14 @@ namespace CityLife
         void Release(int i)
         {
             var h = riders[i];
+            var who = riderPeople[i];
             riders.RemoveAt(i);
+            riderPeople.RemoveAt(i);
+            if (who != null)
+            {
+                Visitors?.Remove(who);
+                Travelers.TravelerTalk.Left(who);
+            }
             if (h == null) return;
             h.hold = false;
             h.follow = null;

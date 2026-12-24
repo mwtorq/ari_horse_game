@@ -19,6 +19,8 @@ namespace CityLife
         public GameObject lamps;
         [Tooltip("Engine and road sound, heard close by (the drive loop, CC0).")]
         public AudioSource engine;
+        /// <summary>A city bus: slower, and it pulls up mid-block now and then to let riders on and off (B1057).</summary>
+        public bool bus;
         [System.NonSerialized] public CityLife life;
 
         public float Speed { get; private set; }
@@ -35,6 +37,7 @@ namespace CityLife
         float spin, steer, stuck, ignoreCars;
         Vector3 lastFwd;
         float lampsAt;
+        float stopAt = -1f, dwell;
 
         void Awake()
         {
@@ -46,13 +49,14 @@ namespace CityLife
         public void Begin(int a, int b, float along)
         {
             from = a; to = b;
-            cruise = Random.Range(8.5f, 11.5f);
+            cruise = bus ? Random.Range(7f, 8.5f) : Random.Range(8.5f, 11.5f);
             next = life.NextNode(from, to);
             Lane();
             s = Mathf.Clamp(along, 0f, Length - 0.5f);
             Speed = cruise * 0.7f;
             stuck = 0f; ignoreCars = 0f; blockedBy = null; committed = false;
             lampsAt = 0f;
+            stopAt = -1f; dwell = 0f;
             if (engine != null && engine.clip != null) { engine.time = Random.Range(0f, engine.clip.length * 0.9f); engine.Play(); }
             Place(true);
         }
@@ -101,6 +105,8 @@ namespace CityLife
             pts.Add(a + d * CityLife.StopBack + r * CityLife.LaneOff);
             pts.Add(b - d * CityLife.StopBack + r * CityLife.LaneOff);
             SetPts();
+            // A bus stop on about every other block, half way along.
+            stopAt = bus && Length > 30f && Random.value < 0.55f ? Length * Random.Range(0.4f, 0.6f) : -1f;
         }
 
         /// <summary>Through the crossing <c>to</c>, from this street's stop line onto the street toward <c>next</c>.</summary>
@@ -164,6 +170,19 @@ namespace CityLife
                 // Slow ahead of a bend.
                 float bend = Vector3.Dot(Dir(from, to), Dir(to, next));
                 if (bend < 0.5f) want = Mathf.Min(want, Mathf.Sqrt(4.5f * 4.5f + 2f * Brake * Mathf.Max(0f, left)));
+            }
+            // A bus at its stop: draw up, wait about 7 s (less than cars behind wait before they pull round), go on.
+            if (bus && stopAt >= 0f && !turning)
+            {
+                float toStop = stopAt - s;
+                if (toStop <= 0.4f && Speed < 0.3f)
+                {
+                    dwell += dt;
+                    want = 0f;
+                    if (dwell > 7f) { stopAt = -1f; dwell = 0f; }
+                }
+                else if (toStop > -0.5f) want = Mathf.Min(want, Mathf.Sqrt(2f * Brake * Mathf.Max(0f, toStop)));
+                else stopAt = -1f;
             }
             // Anyone in the way.
             float gap = Ahead(out var by);
