@@ -345,13 +345,27 @@ def fronds(m, x, y, z, s=1.0, tiers=((9, 68, 0.85), (8, 44, 1.0), (6, 20, 1.05))
 
 
 def sofa(m, x, y, z, rot=0.0, w=2.0, mat="g_leather"):
+    """A sofa: a plinth on short legs, split seat and back cushions, and rolled arms."""
     c, s_ = math.cos(rot), math.sin(rot)
     def at(u, v):
         return (x + u * c - v * s_, y + u * s_ + v * c)
-    m.box(mat, (*at(0, 0), z + 0.22), (w, 0.85, 0.44), rot=(0, 0, rot))
-    m.box(mat, (*at(0, 0.36), z + 0.6), (w, 0.2, 0.75), rot=(0, 0, rot))
+    RZ_ = Matrix.Rotation(rot, 4, 'Z')
+    n = max(2, int(round((w - 0.4) / 0.75)))
+    cw = (w - 0.44) / n
+    m.box(mat, (*at(0, 0.02), z + 0.2), (w - 0.06, 0.8, 0.2), rot=(0, 0, rot))             # plinth
+    m.box(mat, (*at(0, 0.38), z + 0.52), (w - 0.3, 0.14, 0.62), rot=(0, 0, rot))           # back board
+    for i in range(n):
+        u = -w / 2 + 0.22 + cw * (i + 0.5)
+        m.box(mat, (*at(u, -0.05), z + 0.37), (cw - 0.03, 0.66, 0.14), rot=(0, 0, rot))      # seat cushion
+        m.cyl(mat, (*at(u, -0.38), z + 0.37), 0.07, cw - 0.03, sides=10,
+              rot=RZ_ @ RY(90) @ Matrix.Translation((0, 0, -(cw - 0.03) / 2)))             # its rolled front edge
+        m.box(mat, (*at(u, 0.24), z + 0.66), (cw - 0.04, 0.16, 0.42), rot=(0, 0, rot))       # back cushion
     for su in (-1, 1):
-        m.box(mat, (*at(su * (w / 2 - 0.1), 0), z + 0.4), (0.22, 0.85, 0.36), rot=(0, 0, rot))
+        m.box(mat, (*at(su * (w / 2 - 0.11), 0), z + 0.36), (0.2, 0.84, 0.36), rot=(0, 0, rot))
+        m.cyl(mat, (*at(su * (w / 2 - 0.11), 0), z + 0.54), 0.12, 0.84, sides=12,
+              rot=RZ_ @ RXq(90) @ Matrix.Translation((0, 0, -0.42)))                        # rolled arm
+        for sv in (-1, 1):
+            m.cyl("t_wood_old", (*at(su * (w / 2 - 0.14), sv * 0.32), z), 0.035, 0.1, sides=8)
 
 
 def table(m, x, y, z, w=1.2, d=0.8, h=0.75, top="t_wood", legs="t_iron"):
