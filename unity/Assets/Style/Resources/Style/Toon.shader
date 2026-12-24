@@ -141,6 +141,14 @@ Shader "Style/Toon"
             {
                 UNITY_SETUP_INSTANCE_ID(i);
                 half3 albedo = ToonSample(i.uv).rgb;
+                if (_Sway > 0.0h)
+                {
+                    // Drawn kelp: deep olive at the root, warming to golden at the tips, with soft bands along
+                    // the blade where its fronds overlap.
+                    half h = saturate((i.positionWS.y - UNITY_MATRIX_M._m13) / 10.0);
+                    half bands = 0.92h + 0.08h * sin(i.positionWS.y * 2.4h + i.positionWS.x * 0.7h);
+                    albedo *= lerp(half3(0.62h, 0.66h, 0.62h), half3(1.32h, 1.22h, 0.92h), h) * bands;
+                }
 
                 half side = IS_FRONT_VFACE(facing, 1.0h, -1.0h);
                 half3 meshN = normalize(i.normalWS) * side;
@@ -187,6 +195,8 @@ Shader "Style/Toon"
                 light += sun.color * (StyleCaustic(i.positionWS, N) * cast * 1.3h);
 
                 half3 col = albedo * light;
+                if (_Sway > 0.0h)
+                    col += albedo * sun.color * saturate(dot(V, -sun.direction)) * 0.35h;   // sun shining through the blades
 
                 // One drawn highlight on smooth surfaces (a horse's coat, tack, paint).
                 half3 H = normalize(sun.direction + V);
