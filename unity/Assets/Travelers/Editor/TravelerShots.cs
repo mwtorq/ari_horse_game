@@ -87,7 +87,7 @@ namespace Travelers.EditorTools
                     fh.Unseat();
                     var rr = fh.Seat(true);
                     var app = rr.GetComponent<People.RiderAppearance>();
-                    app.hair = "ponytail"; app.hairColor = "brown"; app.skin = "white"; app.Apply();
+                    app.hair = "bun"; app.hairColor = "brown"; app.skin = "white"; app.Apply();
                     Rider.Headwear.Put(rr.gameObject, "", Color.white, Color.white, 0f);
                     Pose(fh, rr);
                     var an = rr.GetComponent<Animator>();
@@ -103,9 +103,6 @@ namespace Travelers.EditorTools
                     var hat = head.Find("Headwear");
                     if (hat != null) hat.gameObject.SetActive(false);
                     render(cam, Path.Combine(dir, "traveler-hatcheck-3-pressed.png"));
-                    foreach (var smr in rr.GetComponentsInChildren<SkinnedMeshRenderer>(true))
-                        if (smr.name.StartsWith("Hair_") && smr.gameObject.activeInHierarchy)
-                            Debug.Log($"[Travelers] hatcheck hair {smr.name}: mesh {smr.sharedMesh.name}, {smr.sharedMesh.vertexCount} verts, {smr.sharedMesh.triangles.Length / 3} tris, material {smr.sharedMaterial.name}");
                     if (hat != null) hat.gameObject.SetActive(true);
                 }
                 Debug.Log($"[Travelers] stills on the road from {a} to {b}");
