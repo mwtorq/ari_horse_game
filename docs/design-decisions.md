@@ -236,6 +236,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23 (B627, B473, B625):** heads must never twist or sit crooked, standing, ridden, or in wild herds, near or far; apply to all horses.
 - **Dec 23 (B626):** the rider's feet sit in the stirrups.
 - **Design point 8 (B79, B260):** every horse is a mare, stallion or gelding.
+- **Dec 23, 8:26 PM (B770):** horse coats include chestnut, bay, dapple gray, black, dun, buckskin, palomino, appaloosa and pinto (colors only; no copied art).
 
 ## 8. Riding, controls and screen layout
 
