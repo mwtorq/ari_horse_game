@@ -2649,6 +2649,18 @@ def zoo(m):
     for sx in (-1, 1):                                                    # children's steps by the middle tanks
         m.box("t_wood", (sx * (rx1 - 1.5), ry0 + 2.2 + 3.6, 0.42), (0.4, 0.8, 0.24))
     m.box("t_wood", (rx0 + 1.6, 27.0, 0.75), (0.5, 2.4, 0.08))
+    # second pass: a jungle mural band round the upper walls (deep green with leaf shapes and a painted sky line),
+    # a rock-work dado under the tanks and warm heat-lamp glow strips over them
+    for sx in (-1, 1):
+        xw = sx * (rx1 - 0.03)
+        m.box("t_wall_sage", (xw, (ry0 + 29.4) / 2, 0.3 + 3.35), (0.02, 29.4 - ry0 - 0.2, 1.3))
+        m.box("t_wall_blue", (xw - sx * 0.005, (ry0 + 29.4) / 2, 0.3 + 4.05), (0.02, 29.4 - ry0 - 0.2, 0.15))
+        for q in range(int((29.4 - ry0) / 0.9)):
+            ly = ry0 + 0.5 + q * 0.9
+            m.box(("g_leaf", "t_green", "g_leaf")[q % 3], (xw - sx * 0.015, ly, 0.3 + 3.2 + (q * 37 % 5) * 0.1),
+                  (0.01, 0.7, 0.25), rot=(math.radians(25 if q % 2 else -25), 0, 0))
+        m.box("t_beachrock", (xw - sx * 0.02, (ry0 + 29.4) / 2, 0.3 + 0.35), (0.06, 29.4 - ry0 - 0.2, 0.7))
+        m.box("lamp_glass", (sx * (rx1 - 0.35), (ry0 + 29.4) / 2, 0.3 + 2.6), (0.08, 29.4 - ry0 - 1.0, 0.04))
     # aviary: steps up onto its base, a ring path inside
     for k in range(3):
         m.box("c_concrete", (37, -48.9 - 0.35 * (2 - k), 0.3 + 0.1 * (k + 1)), (4.0, 0.35, 0.2 * (k + 1)))
