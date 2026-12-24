@@ -465,6 +465,9 @@ namespace Theater.EditorTools
                 horse = go.GetComponent<Ranch.RanchHorse>();
                 if (horse == null) { Debug.LogWarning("[Theater] costume stills: copy has no RanchHorse"); return; }
                 TheaterCostume.Dress(horse);
+                foreach (var r in horse.GetComponentsInChildren<MeshRenderer>(true))
+                    if (r.name.StartsWith("TheaterCostume_"))
+                        Debug.Log($"[Theater] costume part {r.name} on {r.transform.parent.name} at {r.bounds.center} size {r.bounds.size} (horse at {horse.transform.position})");
                 cam.fieldOfView = 45f;
                 cam.transform.position = mark + house * 3.1f + side * 2.0f + Vector3.up * 1.6f;
                 cam.transform.LookAt(mark + Vector3.up * 1.2f + house * 0.3f);
