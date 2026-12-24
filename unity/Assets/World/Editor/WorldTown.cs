@@ -285,6 +285,19 @@ namespace World.EditorTools
                 placed++;
             }
 
+            // Street lamps light up after dark (B756): only their positions and one glow material go into the scene;
+            // WorldLamps pools a few lights and glow quads on the lamps near the camera.
+            var lampAt = file.props.Where(lp => lp.m == "StreetLamp").Select(lp => new Vector3(lp.x, lp.y, lp.z)).ToArray();
+            if (lampAt.Length > 0)
+            {
+                var lampGo = new GameObject("Street Lamps");
+                lampGo.transform.SetParent(holder, false);   // not under Places: the memory stream switches those off by distance
+                var wl = lampGo.AddComponent<WorldLamps>();
+                wl.lamps = lampAt;
+                wl.glow = LampGlowMaterial();
+                Debug.Log($"[World] street lamps that light at night: {lampAt.Length}");
+            }
+
             // Door markers for the shopkeepers (people thread): empty objects in front of each shop, facing out.
             if (file.shops != null)
             {
@@ -772,6 +785,37 @@ namespace World.EditorTools
                 gems++;
             }
             Debug.Log($"[World] cave {cave.parent.name}: {n} lights, {gems} gem veins" + (spotType == null ? " (no Economy.GatherSpot)" : ""));
+        }
+
+        /// <summary>A soft round dot (white, alpha falling off from the middle) on an unlit see-through material: the
+        /// street lamps' halo and their pool of light on the ground (WorldLamps tints it and sets its strength).</summary>
+        static Material LampGlowMaterial()
+        {
+            const int N = 64;
+            var tex = new Texture2D(N, N, TextureFormat.RGBA32, true) { name = "LampGlow", wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[N * N];
+            for (int y = 0; y < N; y++)
+                for (int x = 0; x < N; x++)
+                {
+                    float d = Mathf.Clamp01(Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(N / 2f, N / 2f)) / (N / 2f));
+                    float a = Mathf.Pow(1f - d, 2.2f);
+                    px[y * N + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
+                }
+            tex.SetPixels32(px); tex.Apply();
+            Directory.CreateDirectory($"{Gen}/Materials");
+            AssetDatabase.CreateAsset(tex, $"{Gen}/Materials/LampGlow.asset");
+            var m = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "LampGlow" };
+            m.SetTexture("_BaseMap", tex);
+            m.SetColor("_BaseColor", Color.white);
+            m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f);
+            m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_ZWrite", 0f);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent + 5;
+            AssetDatabase.CreateAsset(m, $"{Gen}/Materials/LampGlow.mat");
+            return m;
         }
 
         static void AddColliders(GameObject inst, int kind, string model)

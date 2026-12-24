@@ -137,6 +137,7 @@ namespace World.EditorTools
             TryShot(() => GroundShots(shots));
             TryShot(() => ShopInsideShots(shots));
             TryShot(() => SeamShots(shots));
+            TryShot(() => NightShots(shots));
             _ = scene;
         }
 
@@ -849,6 +850,62 @@ namespace World.EditorTools
             {
                 for (int i = 0; i < terrains.Length; i++)
                     (terrains[i].basemapDistance, terrains[i].heightmapPixelError) = keep[i];
+                UnityEngine.Object.DestroyImmediate(cam.gameObject);
+            }
+        }
+
+        /// <summary>Night stills of the town and the city, without and with the street lamps' light (B756):
+        /// world-night-<view>-before/after.png. The day clock is set to 10:30 PM and applied once, as in the game
+        /// (the style thread's evening stills do the same), then everything is put back.</summary>
+        static void NightShots(string dir)
+        {
+            var lamps = UnityEngine.Object.FindFirstObjectByType<WorldLamps>(FindObjectsInactive.Include);
+            var clock = UnityEngine.Object.FindFirstObjectByType<global::Ranch.RanchClock>();
+            if (lamps == null || clock == null) { Debug.LogWarning("[World] night stills: no street lamps or no day clock"); return; }
+            var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+            var start = typeof(global::Ranch.RanchClock).GetMethod("Start", flags);
+            var apply = typeof(global::Ranch.RanchClock).GetMethod("Apply", flags);
+            var sun = clock.GetComponent<Light>();
+            if (start == null || apply == null || sun == null) { Debug.LogWarning("[World] night stills: the day clock has no Start/Apply or no light"); return; }
+            typeof(global::Ranch.RanchClock).GetField("sun", flags)?.SetValue(clock, sun);   // Awake does not run in the editor
+            var keep = (rot: clock.transform.rotation, color: sun.color, power: sun.intensity, shadow: sun.shadowStrength,
+                sky: RenderSettings.skybox, a1: RenderSettings.ambientSkyColor, a2: RenderSettings.ambientEquatorColor,
+                a3: RenderSettings.ambientGroundColor, fog: RenderSettings.fogColor, refl: RenderSettings.reflectionIntensity,
+                hour: clock.hour, day: clock.day);
+            var cam = ShotCamera(60f, 1500f);
+            try
+            {
+                clock.day = 1;
+                start.Invoke(clock, null);
+                clock.hour = 22.5f;
+                apply.Invoke(clock, null);
+                var views = new (string name, Vector3 from, Vector3 to)[]
+                {
+                    ("town", new Vector3(398f, 1.8f, 32.5f), new Vector3(450f, 1.5f, 30f)),
+                    ("town-air", new Vector3(380f, 30f, -30f), new Vector3(450f, 0f, 30f)),
+                    ("city-park", new Vector3(3709f, 1.8f, 3574f), new Vector3(3709f, 1.5f, 3609f)),
+                    ("city-street", new Vector3(3043f, 2.0f, 2990f), new Vector3(3043f, 1.5f, 3060f)),
+                };
+                foreach (var v in views)
+                {
+                    var p = new Vector3(v.from.x, GroundAt(v.from.x, v.from.z) + v.from.y, v.from.z);
+                    var q = new Vector3(v.to.x, GroundAt(v.to.x, v.to.z) + v.to.y, v.to.z);
+                    cam.transform.SetPositionAndRotation(p, Quaternion.LookRotation(q - p));
+                    lamps.Clear();
+                    Render(cam, $"{dir}/world-night-{v.name}-before.png", 1280, 720);
+                    lamps.Show(p, cam.transform.rotation, 1f);
+                    Render(cam, $"{dir}/world-night-{v.name}-after.png", 1280, 720);
+                }
+            }
+            finally
+            {
+                lamps.Clear();
+                clock.hour = keep.hour; clock.day = keep.day;
+                clock.transform.rotation = keep.rot;
+                sun.color = keep.color; sun.intensity = keep.power; sun.shadowStrength = keep.shadow;
+                RenderSettings.skybox = keep.sky;
+                RenderSettings.ambientSkyColor = keep.a1; RenderSettings.ambientEquatorColor = keep.a2; RenderSettings.ambientGroundColor = keep.a3;
+                RenderSettings.fogColor = keep.fog; RenderSettings.reflectionIntensity = keep.refl;
                 UnityEngine.Object.DestroyImmediate(cam.gameObject);
             }
         }
