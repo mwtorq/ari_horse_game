@@ -521,7 +521,7 @@ void SplatmapFragment(
     half snow = _StyleSnow * smoothstep(0.66h, 0.80h, min(albedo.r, albedo.g)) * step(albedo.r, albedo.b + 0.02h);
     // The tundra's snow is out all year: ground that is pale and clearly bluer than it is red is snow in any season
     // (gray gravel and stone are not bluer than red, so they stay as they are).
-    snow = max(snow, smoothstep(0.42h, 0.56h, min(albedo.r, albedo.g)) * smoothstep(0.08h, 0.16h, albedo.b - albedo.r));
+    snow = max(snow, smoothstep(0.42h, 0.56h, min(albedo.r, albedo.g)) * smoothstep(0.035h, 0.07h, albedo.b - albedo.r));
     half amount = dot(light, half3(0.3h, 0.59h, 0.11h)) * 1.3h;
     light = lerp(light, amount * lerp(half3(0.80h, 0.88h, 1.06h), half3(1.03h, 1.03h, 1.04h), smoothstep(0.62h, 0.95h, lit)), snow);
     light += sun.color * (StyleCaustic(inputData.positionWS, inputData.normalWS) * cast);
