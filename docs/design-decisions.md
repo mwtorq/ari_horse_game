@@ -340,6 +340,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24, 9:17 AM (B1111, B1112):** places tied to the sea move to the new shore (Point Lookout Light, Gull Harbor, Saltmarsh, Driftwood Cove, Westport and its harbor, Heron Marsh), and so does the Beach ("beach is good"), now about 1.4 mi from the ranch by a beach lane.
   The old sea bed becomes land, to hold the twelve approved landmarks ("new landmarks are good").
 - **Dec 24, 11:47 AM (B1082):** "teleport to city horse market should take you to the front of the market": map travel to the City Horse Market lands outside its front gate, facing in.
+- 2026-12-24: A hidden unlock opens every place on the world map: tap the map's title row seven times quickly; it also clears the fog, and the sea city stays secret (user: "need a secret code/button sequence/something to unlock all world map landmarks").
 
 ## 6. Ranch, barn and house
 

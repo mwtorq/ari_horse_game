@@ -195,6 +195,32 @@ namespace World
 
         // found places: 30 per saved number (places 30 and up were added with the homesteads, B406)
         bool Found(int i) => i >= 0 && i < MaxPlaces && (StillAll || ((i < 30 ? found : i < 60 ? found2 : i < 90 ? found3 : i < 120 ? found4 : i < 150 ? found5 : i < 180 ? found6 : found7) & (1 << (i % 30))) != 0);
+        int secretTaps;
+        float secretLast;
+
+        /// <summary>Seven quick taps on the map's title row mark every place on the map found and clear the fog, so
+        /// you can travel anywhere (B1102). The hidden sea city stays secret.</summary>
+        void SecretTap()
+        {
+            if (Time.unscaledTime - secretLast > 1.2f) secretTaps = 0;
+            secretLast = Time.unscaledTime;
+            if (++secretTaps < 7) return;
+            secretTaps = 0;
+            int n = 0;
+            for (int i = 0; i < places.Length && i < MaxPlaces; i++)
+            {
+                if (places[i] == null || places[i].hidden || Found(i)) continue;
+                Mark(i);
+                n++;
+            }
+            for (int c = 0; c < seen.Length; c++) seen[c] = true;
+            dirtySave = true;
+            fogDirty = true;
+            Save();
+            toast = n > 0 ? $"Every place on the map is unlocked ({n} new)." : "Every place on the map is already unlocked.";
+            toastUntil = Time.unscaledTime + 5f;
+        }
+
         void Mark(int i)
         {
             if (i < 0 || i >= MaxPlaces) return;
@@ -680,6 +706,11 @@ namespace World
             float titleW = wholeR.x - box.x - u * 0.4f;
             if (titleW >= title.CalcSize(new GUIContent("World Map")).x)
                 Ranch.RanchHud.Label(new Rect(box.x, area.y + u * 0.2f, titleW, bar - u * 0.4f), "World Map", title);
+            // the hidden unlock (B1102, user: "need a secret code ... to unlock all world map landmarks"): tap the
+            // title row, left of the buttons, 7 times quickly
+            var secretR = new Rect(box.x, area.y, Mathf.Max(0f, wholeR.x - box.x - u * 0.4f), bar);
+            // an invisible tap area, not a drawn button
+            if (ev.type == EventType.MouseDown && secretR.Contains(ev.mousePosition)) { SecretTap(); ev.Use(); }
             if (Ranch.RanchHud.Button(closeR, "Close", button)) Close();
             if (Ranch.RanchHud.Button(wholeR, whole ? "Nearby" : "Whole world", button))
             {
@@ -717,6 +748,15 @@ namespace World
                 }
                 if (chosen >= 0) { picked = chosen; cluster.Clear(); }
             }
+
+            // The map covers the whole screen, so a tap the map itself did not take (on the title, the dark edges, a
+            // name) must not reach the HUD under it. It used to: a tap on the title hit the Menu button below, the
+            // menu opened hidden behind the map and covered every button, the map's own too, and the game looked
+            // locked (user, Dec 24).
+            var left = Event.current;
+            if (left.type == EventType.MouseDown || left.type == EventType.MouseUp || left.type == EventType.MouseDrag
+                || left.type == EventType.ScrollWheel)
+                left.Use();
         }
     }
 }
