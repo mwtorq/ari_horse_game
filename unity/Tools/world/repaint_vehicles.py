@@ -16,7 +16,8 @@ OUT = "Assets/World/Art/Textures/Vehicles"
 SRC = {"Car": ("Assets/Opening/Art/Textures/Car_Body_col.png", (136, 160, 144)),
        "Truck": ("Assets/Trailer/Resources/Trailer/Truck_Body_col.png", (158, 53, 46))}
 PAINTS = {"Car": {"silver": (150, 153, 158), "white": (205, 205, 200), "navy": (34, 46, 72), "maroon": (92, 30, 34),
-                  "black": (28, 29, 31), "tan": (150, 132, 104)},
+                  "black": (28, 29, 31), "tan": (150, 132, 104),
+                  "taxi": (214, 168, 34)},   # city cabs (B1055)
           "Truck": {"white": (210, 210, 204), "navy": (36, 50, 78), "forest": (44, 66, 50), "tan": (160, 140, 104),
                     "gray": (96, 99, 102)}}
 

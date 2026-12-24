@@ -22,7 +22,7 @@ namespace CityLife.EditorTools
         const int CarPool = 14, WalkerPool = 24;
         const float Cell = 74f;
         const float SideIn = 29.4f;                 // sidewalk walk line from the block center (paving edge at 30)
-        static readonly string[] CarPaints = { "silver", "navy", "white", "maroon", "black", "sage", "tan" };
+        static readonly string[] CarPaints = { "taxi", "silver", "navy", "taxi", "white", "maroon", "black", "taxi", "sage" };   // three yellow cabs (B1055)
         static readonly string[] TruckPaints = { "white", "forest", "red", "gray", "navy", "tan" };
         // City clothes first: office workers, then everyday city outfits and two children.
         static readonly string[] Bodies = { "Business_Female_01", "Business_Male_01", "Business_Female_02", "Business_Male_02",
