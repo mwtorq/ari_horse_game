@@ -21,6 +21,7 @@ argv = sys.argv[sys.argv.index("--") + 1:]
 SHOPS_ONLY = "--shops-only" in argv
 CAVES_ONLY = "--caves-only" in argv          # only the explorable caves (B524)
 MER_ONLY = "--mer-only" in argv              # only the mer-city models and their room boxes (B528)
+COUNTRY_ONLY = "--country-only" in argv  # only the country models of the bigger world (B688)
 LANDMARKS_ONLY = "--landmarks-only" in argv  # only the city landmarks and the sign sheet (B674)
 argv = [a for a in argv if not a.startswith("--")]
 PH, DATA, ART = argv[0], argv[1], argv[2]
@@ -2528,6 +2529,224 @@ def export_landmarks():
         export([fn()], name)
 
 
+# ------------------------------------------------------------------ country places for the bigger world (B676-B684, B688)
+# Blender: z up, the front faces -y (Unity +Z). Sizes in meters.
+def c_lighthouse():
+    m = Mesh("Lighthouse")
+    m.cyl("t_stone", (0, 0, 0), 4.4, 1.2, sides=24)                               # rock-built footing
+    m.cyl("t_white", (0, 0, 1.2), 3.4, 19.0, sides=24, r1=2.3)                    # the tapering white tower
+    for z0 in (7.0, 14.0):
+        r_ = 3.4 - (3.4 - 2.3) * (z0 - 1.2) / 19.0
+        m.cyl("t_red", (0, 0, z0), r_ + 0.04, 2.2, sides=24, r1=r_ - 0.09)        # red bands
+    m.cyl("t_iron", (0, 0, 20.2), 3.3, 0.35, sides=24)                            # gallery deck
+    for k in range(16):                                                           # gallery railing
+        a = 2 * math.pi * k / 16
+        m.cyl("t_iron", (3.1 * math.cos(a), 3.1 * math.sin(a), 20.55), 0.05, 1.0, sides=6)
+    m.cyl("t_iron", (0, 0, 21.5), 3.15, 0.08, sides=24, cap=False)
+    m.cyl("t_iron", (0, 0, 20.55), 1.95, 0.5, sides=16)
+    m.cyl("t_glass", (0, 0, 21.05), 1.8, 2.5, sides=16)                           # lantern room
+    m.cyl("lamp_bulb", (0, 0, 21.4), 0.55, 1.3, sides=12)
+    m.cyl("t_red", (0, 0, 23.55), 2.05, 1.7, sides=16, r1=0.25)                   # cap
+    m.cyl("t_iron", (0, 0, 25.2), 0.08, 1.2, sides=6)
+    m.box("t_wood", (0, -3.28, 2.4), (1.2, 0.3, 2.3))                             # door, facing the path
+    for z in (6.0, 11.5, 16.5):                                                   # small windows up the tower
+        r_ = 3.4 - (3.4 - 2.3) * (z - 1.2) / 19.0
+        m.box("t_glass", (0, -r_ + 0.02, z), (0.6, 0.12, 0.9))
+    m.box("t_white", (7.5, 1.0, 1.7), (7.0, 5.4, 3.4))                            # keeper's cottage
+    _prism(m, "t_roof_red", (7.5, 1.0, 3.4), 7.6, 6.0, 2.2)
+    m.box("t_wood", (7.5, -1.75, 1.15), (1.0, 0.12, 2.1))
+    for x in (5.6, 9.4):
+        m.box("t_glass", (x, -1.75, 2.0), (1.0, 0.1, 0.9))
+    m.box("t_brick", (9.6, 2.6, 5.2), (0.7, 0.7, 2.2))
+    return m.finish()
+
+
+def c_ruinwall():
+    import random as _r
+    rng = _r.Random(683)
+    m = Mesh("RuinWall")
+    x = -7.0
+    while x < 7.0:                                                                # a broken curtain wall, stone by stone
+        w = rng.uniform(1.1, 2.2)
+        h = rng.uniform(1.2, 6.5) if abs(x) > 1.5 else 0.0
+        if h > 0:
+            m.box("t_stone", (x + w / 2, 0, h / 2), (w, 1.5, h))
+            if rng.random() < 0.5:                                                # a stepped, crumbled top
+                m.box("t_stone", (x + w / 2 + rng.uniform(-0.3, 0.3), rng.uniform(-0.2, 0.2), h + 0.35), (w * 0.55, 1.2, 0.7))
+        x += w
+    m.box("t_stone", (0, 0, 5.6), (3.4, 1.5, 0.8))                                # lintel over the old gateway
+    for k in range(9):                                                            # fallen blocks
+        m.box("t_stone", (rng.uniform(-7, 7), rng.uniform(-3.5, -1.2) * (1 if k % 2 else -1), 0.3),
+              (rng.uniform(0.6, 1.2), rng.uniform(0.5, 0.9), rng.uniform(0.4, 0.7)), rot=(0, 0, rng.uniform(0, 3)))
+    return m.finish()
+
+
+def c_ruintower():
+    m = Mesh("RuinTower")
+    _ring(m, "t_stone", (0, 0, 0), 3.0, 4.2, 0.0, 6.0, gap=(-math.pi / 2, 0.28), segs=28)
+    _ring(m, "t_stone", (0, 0, 0), 3.0, 4.2, 6.0, 10.5, gap=(math.radians(20), 1.3), segs=28)
+    _ring(m, "t_stone", (0, 0, 0), 3.0, 4.2, 10.5, 13.0, gap=(math.radians(60), 2.1), segs=28)
+    m.cyl("t_stone", (0, 0, 0), 4.6, 0.6, sides=28)                               # the plinth
+    return m.finish()
+
+
+def c_coveredbridge():
+    m = Mesh("CoveredBridge")
+    L, W = 26.0, 5.6
+    m.box("t_wood_old", (0, 0, -0.2), (W, L, 0.4))                                # deck, along y (the road)
+    for sy in (-1, 1):
+        m.box("t_stone", (0, sy * (L / 2 - 1.5), -2.6), (W + 1.2, 3.0, 4.8))      # stone abutments in the banks
+    for sx in (-1, 1):                                                            # board-and-batten sides with windows
+        for k in range(6):
+            y0 = -L / 2 + 1.0 + k * (L - 2.0) / 6
+            seg = (L - 2.0) / 6
+            m.box("t_siding_red", (sx * W / 2, y0 + seg / 2, 0.55), (0.18, seg, 1.1))
+            m.box("t_siding_red", (sx * W / 2, y0 + seg / 2, 2.85), (0.18, seg, 1.5))
+            m.box("t_siding_red", (sx * W / 2, y0 + 0.3, 1.7), (0.18, 0.6, 1.2))
+        m.box("t_siding_red", (sx * W / 2, 0, 1.6), (0.18, L, 0.1))
+        m.box("t_trim", (sx * (W / 2 + 0.05), 0, 3.62), (0.2, L, 0.15))
+    for sy in (-1, 1):                                                            # portals: gable ends with the opening
+        m.box("t_siding_red", (0, sy * L / 2, 3.95), (W + 0.2, 0.2, 0.5))
+        m.box("t_trim", (0, sy * (L / 2 + 0.08), 3.6), (3.8, 0.12, 0.22))
+    _prism(m, "t_roof_slate", (0, 0, 3.7), W + 1.4, L + 1.0, 2.1, along="y")
+    return m.finish()
+
+
+def c_logpile():
+    m = Mesh("LogPile")
+    rot = Matrix.Rotation(math.radians(90), 4, 'Y')
+    for row, n in enumerate((5, 4, 3, 2)):
+        for k in range(n):
+            x = (k - (n - 1) / 2) * 0.62
+            m.cyl("t_wood_old", (-3.0, x, 0.3 + row * 0.53), 0.3, 6.0, sides=10, rot=rot)
+    return m.finish()
+
+
+def c_sawmill():
+    m = Mesh("Sawmill")
+    for x in (-7, -2.3, 2.3, 7):                                                  # open timber shed
+        for y in (-4, 4):
+            m.box("t_timber", (x, y, 2.6), (0.35, 0.35, 5.2))
+    m.box("t_timber", (0, -4, 5.1), (14.6, 0.3, 0.4))
+    m.box("t_timber", (0, 4, 5.1), (14.6, 0.3, 0.4))
+    _prism(m, "t_corr", (0, 0, 5.3), 15.4, 9.4, 1.8)
+    m.box("t_wood", (0, 0, 0.1), (14.0, 8.0, 0.2))                                # plank floor
+    m.box("t_iron", (0, 0, 0.75), (12.0, 1.0, 0.3))                               # log carriage rails
+    m.cyl("t_iron", (0, 0.6, 1.0), 0.9, 0.06, sides=24, rot=Matrix.Rotation(math.radians(90), 4, 'X'))   # the saw blade
+    m.box("t_iron", (0, 1.4, 0.9), (1.6, 1.0, 1.5))                               # saw engine
+    m.box("t_wood_old", (-4.5, 0, 1.25), (5.0, 0.7, 0.7))                         # a log on the carriage
+    for x in (3.2, 4.6):                                                          # sawn boards stacked by the saw
+        m.box("t_wood", (x, -2.6, 0.5), (1.2, 3.8, 0.6))
+    m.box("t_corr", (-9.5, 0, 1.6), (4.0, 5.0, 3.2))                              # engine house
+    m.cyl("t_iron", (-10.6, 1.2, 3.2), 0.25, 3.5, sides=8)                        # stack
+    return m.finish()
+
+
+def c_mountainhut():
+    m = Mesh("MountainHut")
+    m.box("t_stone", (0, 0, 0.6), (8.4, 6.4, 1.2))                                # stone footing on the slope
+    m.box("t_timber", (0, 0, 2.6), (8.0, 6.0, 2.8))                               # log walls
+    _prism(m, "t_roof_slate", (0, 0, 4.0), 9.2, 7.4, 3.0)
+    m.box("t_stone", (3.0, 2.0, 5.2), (0.9, 0.9, 3.6))                            # chimney
+    m.box("t_wood", (0, -3.05, 2.1), (1.1, 0.12, 2.0))
+    for x in (-2.4, 2.4):
+        m.box("t_glass", (x, -3.05, 2.8), (1.0, 0.1, 0.8))
+        m.box("t_wood", (x - 0.75, -3.1, 2.8), (0.45, 0.06, 0.9))                 # shutters
+        m.box("t_wood", (x + 0.75, -3.1, 2.8), (0.45, 0.06, 0.9))
+    m.box("t_wood", (0, -4.2, 1.15), (8.0, 2.2, 0.15))                            # porch
+    m.box("t_wood", (-2.6, -4.8, 1.6), (1.8, 0.4, 0.1))                           # bench
+    for x in (-3.8, 3.8):
+        m.box("t_timber", (x, -5.2, 2.6), (0.25, 0.25, 2.9))
+    return m.finish()
+
+
+def c_fairtent():
+    m = Mesh("FairTent")
+    for x in (-3, 3):
+        for y in (-2.5, 2.5):
+            m.cyl("t_iron", (x, y, 0), 0.06, 2.6, sides=6)
+    m.box("t_wood", (0, -2.1, 0.5), (5.6, 0.8, 1.0))                              # the counter
+    m.box("t_canvas", (0, 2.5, 1.3), (6.0, 0.05, 2.6))                            # back wall
+    for k in range(6):                                                            # striped roof
+        _prism(m, "t_red" if k % 2 == 0 else "t_canvas", (-2.5 + k, 0, 2.6), 1.0, 5.6, 1.1)
+    return m.finish()
+
+
+def c_xclog():
+    m = Mesh("XcLog")
+    rot = Matrix.Rotation(math.radians(90), 4, 'Y')
+    m.cyl("t_wood_old", (-2.4, 0, 0.75), 0.42, 4.8, sides=12, rot=rot)
+    for x in (-1.8, 1.8):
+        m.beam("t_wood_old", (x, -0.5, 0), (x, 0.5, 0.55), 0.2)
+        m.beam("t_wood_old", (x, 0.5, 0), (x, -0.5, 0.55), 0.2)
+    return m.finish()
+
+
+def c_xcbrush():
+    m = Mesh("XcBrush")
+    m.box("t_wood_old", (0, 0, 0.25), (4.0, 1.2, 0.5))
+    m.box("g_leaf", (0, 0, 0.8), (3.9, 0.9, 0.7))
+    for x in (-2.0, 2.0):
+        m.box("t_white", (x, 0, 0.9), (0.12, 0.12, 1.8))                          # flags posts (white)
+    return m.finish()
+
+
+def c_lookout():
+    m = Mesh("LookoutTower")
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            m.beam("t_timber", (sx * 2.6, sy * 2.6, 0), (sx * 1.7, sy * 1.7, 12.0), 0.3)
+    for z in (3.0, 6.0, 9.0):
+        k = 2.6 - 0.9 * z / 12
+        for (a, b) in (((-1, -1), (1, -1)), ((1, -1), (1, 1)), ((1, 1), (-1, 1)), ((-1, 1), (-1, -1))):
+            m.beam("t_timber", (a[0] * k, a[1] * k, z), (b[0] * k, b[1] * k, z), 0.18)
+    m.box("t_wood", (0, 0, 12.1), (4.4, 4.4, 0.25))                               # cab floor
+    m.box("t_wood_old", (0, 0, 12.75), (4.0, 4.0, 1.0))                           # cab walls (half height)
+    for (cx, cy) in ((0, -2.0), (0, 2.0), (-2.0, 0), (2.0, 0)):
+        m.box("t_glass", (cx, cy, 13.8), (4.0 if cy else 0.06, 0.06 if cy else 4.0, 1.1))
+    _prism(m, "t_roof_brown", (0, 0, 14.35), 5.0, 5.0, 1.4)
+    for k in range(12):                                                           # stairs winding up one side
+        z = 0.5 + k
+        m.box("t_wood", (2.9, -2.4 + 0.42 * k, z), (1.0, 0.5, 0.12))
+    return m.finish()
+
+
+def c_railstation():
+    m = Mesh("RailStation")
+    m.box("c_concrete", (0, 1.0, 0.45), (22.0, 4.0, 0.9))                         # the platform along the track
+    m.box("t_siding_yellow", (0, 6.0, 2.0), (12.0, 6.0, 4.0))                     # depot
+    _prism(m, "t_roof_brown", (0, 6.0, 4.0), 13.6, 9.6, 2.0)
+    m.box("t_wood", (0, 2.95, 1.45), (1.4, 0.12, 2.1))
+    for x in (-4, -2, 2, 4):
+        m.box("t_glass", (x, 2.95, 2.1), (1.0, 0.1, 1.2))
+    for x in (-5.5, 5.5):                                                         # canopy posts over the platform
+        m.box("t_trim", (x, 1.6, 2.5), (0.2, 0.2, 3.2))
+    m.box("t_sign", (0, 2.9, 3.6), (4.0, 0.08, 0.6))
+    return m.finish()
+
+
+def c_railtrack():
+    m = Mesh("RailTrack")                                                         # 12 m of track along y
+    for k in range(20):
+        m.box("t_wood_old", (0, -6.0 + 0.3 + 0.6 * k, 0.08), (2.5, 0.22, 0.16))
+    for x in (-0.72, 0.72):
+        m.box("t_iron", (x, 0, 0.24), (0.08, 12.0, 0.16))
+    m.box("t_cobble", (0, 0, 0.02), (3.4, 12.0, 0.04))                            # ballast
+    return m.finish()
+
+
+COUNTRY_MODELS = [("Lighthouse", c_lighthouse), ("RuinWall", c_ruinwall), ("RuinTower", c_ruintower),
+                  ("CoveredBridge", c_coveredbridge), ("LogPile", c_logpile), ("Sawmill", c_sawmill),
+                  ("MountainHut", c_mountainhut), ("FairTent", c_fairtent), ("XcLog", c_xclog), ("XcBrush", c_xcbrush),
+                  ("LookoutTower", c_lookout), ("RailStation", c_railstation), ("RailTrack", c_railtrack)]
+
+
+def export_country():
+    for name, fn in COUNTRY_MODELS:
+        clear()
+        export([fn()], name)
+
+
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)
 def _dome(m, mat, c, r, h, segs=32, rings=10, r_in=0.0):
     """Half-ellipsoid shell of quads (outside faces), base radius r, height h, optional open top of radius r_in."""
@@ -3022,31 +3241,82 @@ def mer_wreck():
     return m.finish()
 
 
+def _turned(m, mat, rings, sides=28, flutes=0, depth=0.0):
+    """A turned stone piece through rings [(z, radius)], round like a lathe cut, closed at both ends. With flutes,
+    the shaft carries that many shallow vertical grooves (every other vertex pulled in by depth)."""
+    loops = []
+    for z, r in rings:
+        loop = []
+        for i in range(sides):
+            a = 2 * math.pi * i / sides
+            rr = r * (1 - depth * (i % 2)) if flutes else r
+            loop.append(m.bm.verts.new((rr * math.cos(a), rr * math.sin(a), z)))
+        loops.append(loop)
+    faces = [m.bm.faces.new(loops[0][::-1])]
+    for a_, b_ in zip(loops, loops[1:]):
+        for i in range(sides):
+            k = (i + 1) % sides
+            faces.append(m.bm.faces.new([a_[i], a_[k], b_[k], b_[i]]))
+    faces.append(m.bm.faces.new(loops[-1]))
+    m._tag(faces, mat)
+
+
+def _column(m, h, r=0.5, top=True):
+    """A classical column at the origin (callers move it): a round moulded base, a fluted shaft that narrows a little toward the top
+    with a slight swell (entasis), and a flared capital under a thin square slab. All curves, no blocks."""
+    m.box("m_stone", (0, 0, -0.12), (r * 3.0, r * 3.0, 0.24))                     # plinth, low and thin
+    _turned(m, "m_stone", [(0.0, r * 1.55), (0.10, r * 1.55), (0.16, r * 1.48), (0.24, r * 1.32), (0.30, r * 1.30),
+                           (0.36, r * 1.16), (0.42, r * 1.02)], sides=32)            # base mouldings (torus and scotia)
+    shaft = [(0.40, r)]
+    for k in range(1, 9):
+        t = k / 8
+        swell = 0.03 * math.sin(math.pi * min(1.0, t * 1.3))
+        shaft.append((0.40 + (h - 0.4) * t, r * (1 - 0.14 * t + swell)))
+    _turned(m, "m_shell", shaft, sides=40, flutes=20, depth=0.045)
+    if top:
+        rt = r * 0.86
+        _turned(m, "m_stone", [(h - 0.02, rt), (h + 0.06, rt * 1.08), (h + 0.12, rt * 1.02), (h + 0.30, rt * 1.22),
+                               (h + 0.46, rt * 1.55), (h + 0.52, rt * 1.62)], sides=32)    # necking and flared capital
+        m.box("m_stone", (0, 0, h + 0.60), (rt * 3.5, rt * 3.5, 0.16))                    # abacus
+    else:
+        # a broken top: a rough, slanted stump
+        rt = r * 0.9
+        _turned(m, "m_shell", [(h - 0.05, rt), (h + 0.18, rt * 0.94), (h + 0.30, rt * 0.6), (h + 0.34, rt * 0.2)], sides=18)
+
+
 def mer_column(broken=False):
     m = Mesh("MerColumnBroken" if broken else "MerColumn")
-    m.box("m_stone", (0, 0, -0.1), (1.5, 1.5, 0.6))
-    h = 2.6 if broken else 5.6
-    m.cyl("m_shell", (0, 0, 0.2), 0.52, h, sides=14, r1=0.46 if not broken else 0.5)
+    m.bm.verts.ensure_lookup_table()
+    _column(m, 2.6 if broken else 5.6, top=not broken)
     if broken:
-        m.cyl("m_shell", (1.6, 0.5, 0.25), 0.48, 2.4, sides=14, rot=Matrix.Rotation(math.radians(86), 4, 'Y'))   # fallen drum
-    else:
-        m.cyl("m_shell", (0, 0, 5.8), 0.5, 0.35, sides=14, r1=0.75)
-        m.box("m_stone", (0, 0, 6.3), (1.5, 1.5, 0.3))
+        first = len(m.bm.verts)
+        _turned(m, "m_shell", [(0.0, 0.47), (2.3, 0.44)], sides=40, flutes=20, depth=0.045)   # fallen drum
+        m.bm.verts.ensure_lookup_table()
+        vs = [m.bm.verts[i] for i in range(first, len(m.bm.verts))]
+        bmesh.ops.transform(m.bm, matrix=Matrix.Translation((1.6, 0.5, 0.45)) @ Matrix.Rotation(math.radians(86), 4, 'Y'), verts=vs)
     return m.finish()
 
 
 def mer_arch():
     m = Mesh("MerArch")
     for sx in (-1, 1):
-        m.box("m_stone", (sx * 3.0, 0, -0.1), (1.6, 1.6, 0.6))
-        m.cyl("m_shell", (sx * 3.0, 0, 0.2), 0.6, 4.6, sides=14, r1=0.54)
-    n = 13
-    for k in range(n):                                                               # round arch of wedge-cut stones
-        a0, a1 = math.pi * k / n + 0.012, math.pi * (k + 1) / n - 0.012
-        ring = [(2.5 * math.cos(a0), 4.8 + 2.5 * math.sin(a0)), (3.5 * math.cos(a0), 4.8 + 3.5 * math.sin(a0)),
-                (3.5 * math.cos(a1), 4.8 + 3.5 * math.sin(a1)), (2.5 * math.cos(a1), 4.8 + 2.5 * math.sin(a1))]
-        m.prism("m_stone" if k % 2 else "m_shell", ring, 'y', -0.55, 0.55)
-    m.cyl("m_glow", (0, 0, 7.5), 0.3, 0.45, sides=10, rot=Matrix.Rotation(math.radians(180), 4, 'X'))
+        first = len(m.bm.verts)
+        _column(m, 4.2, r=0.55)
+        m.bm.verts.ensure_lookup_table()
+        vs = [m.bm.verts[i] for i in range(first, len(m.bm.verts))]
+        bmesh.ops.transform(m.bm, matrix=Matrix.Translation((sx * 3.0, 0, 0)), verts=vs)
+    # the arch: one smooth curved band of fitted stones (no gaps), a moulded edge on both faces and a keystone
+    base, n = 4.95, 24
+    for k in range(n):
+        a0, a1 = math.pi * k / n, math.pi * (k + 1) / n
+        ring = [(2.45 * math.cos(a0), base + 2.45 * math.sin(a0)), (3.45 * math.cos(a0), base + 3.45 * math.sin(a0)),
+                (3.45 * math.cos(a1), base + 3.45 * math.sin(a1)), (2.45 * math.cos(a1), base + 2.45 * math.sin(a1))]
+        m.prism("m_shell" if k in (11, 12) else "m_stone", ring, 'y', -0.55, 0.55)
+        edge = [(3.40 * math.cos(a0), base + 3.40 * math.sin(a0)), (3.68 * math.cos(a0), base + 3.68 * math.sin(a0)),
+                (3.68 * math.cos(a1), base + 3.68 * math.sin(a1)), (3.40 * math.cos(a1), base + 3.40 * math.sin(a1))]
+        m.prism("m_stone", edge, 'y', -0.42, 0.42)                                   # outer moulding, set back
+    m.prism("m_shell", [(-0.34, base + 3.3), (0.34, base + 3.3), (0.26, base + 2.35), (-0.26, base + 2.35)], 'y', -0.62, 0.62)   # keystone
+    m.cyl("m_glow", (0, 0, base + 2.05), 0.28, 0.4, sides=16, rot=Matrix.Rotation(math.radians(180), 4, 'X'))
     return m.finish()
 
 
@@ -3745,10 +4015,15 @@ def main():
         bpy.ops.wm.read_factory_settings(use_empty=True)
         export_caves()
         return
+    if COUNTRY_ONLY:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        export_country()
+        return
     if LANDMARKS_ONLY:
         sign_atlas(json.load(open(os.path.join(DATA, "props.json")))["signs"])
         bpy.ops.wm.read_factory_settings(use_empty=True)
         export_landmarks()
+        export_country()
         return
     if MER_ONLY:
         bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -3924,6 +4199,7 @@ def main():
 
     export_mer()
     export_landmarks()
+    export_country()
 
 
 def export_mer():

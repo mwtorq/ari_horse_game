@@ -142,6 +142,7 @@ namespace Style
         // The solid core inside each tree crown is nearly black, which reads as holes of black shade between the
         // leaves; with the style on it becomes an even tone of leaf shade (the leaf shader with _Flat 1; lit by
         // its own facets it showed from below as a hard shape, in the stills of runs 50988710292 to 50998704185).
+        static readonly Color KelpColor = new Color(0.46f, 0.42f, 0.15f, 1f);
         static readonly Color CoreGain = new Color(7.0f, 7.4f, 6.2f, 1f);
         // The sea: clear turquoise shallows over a brighter blue (World/Water's own colors are darker and grayer).
         static readonly Color SeaShallow = new Color(0.26f, 0.80f, 0.90f, 1f), SeaDeep = new Color(0.06f, 0.40f, 0.84f, 1f);
@@ -541,7 +542,15 @@ namespace Style
                         m.SetFloat(Cutoff, keep.cutoff * LeafCutoffGain);
                     }
                 }
-                if (m.name.StartsWith("Town_") && m.HasProperty(BaseColor))
+                if (m.name.StartsWith("Town_m_kelp") && m.HasProperty(BaseColor))
+                {
+                    // Kelp as it grows: olive and golden brown, not grass green, so the sea city's forests read as
+                    // real kelp with the sunlight playing through them.
+                    keep.color = m.GetColor(BaseColor);
+                    keep.tinted = true;
+                    m.SetColor(BaseColor, new Color(KelpColor.r, KelpColor.g, KelpColor.b, keep.color.a));
+                }
+                else if (m.name.StartsWith("Town_") && m.HasProperty(BaseColor))
                 {
                     // Town paint: the colored walls, doors, awnings and trim go a step more cheerful; whites and
                     // grays stay as they are.
