@@ -163,7 +163,7 @@ Close by are a small American country town and four neighbor farms (Heather's, A
 Forests and a darker pine forest lie between them.
 Farther out:
 - a big **city** filling the northeast corner, about 1.3 square miles of blocks with towers downtown and lower streets farther out, small parks and 54 landmarks to find: Central Park with its bandshell (climb onto the stage among the band's chairs, a green room behind the shell) and a park café pavilion (a veranda, a café counter under a menu board with cakes under glass, an ice cream freezer, tables with flowers under green lamps, white wainscot and tall windows onto the park, and a boat and bike hire desk with helmets),
-  the City Hall clock tower and City Hall itself (a rotunda lobby with marble slab floors, panelled walls and a coffered ceiling, the city seal inlaid in the floor as a stone compass under a chandelier and four columns, twin marble stairs up to a gallery of past mayors, the clerk's counter, a council chamber with public seats, the mayor's office and a records room),
+  the City Hall clock tower and City Hall itself (a rotunda lobby with marble slab floors, panelled walls and a coffered ceiling, the city seal inlaid in the floor as a stone compass under a chandelier and four columns, twin marble stairs up to a gallery of past mayors, the clerk's counter, a panelled council chamber with public seats and a dais between flags, the mayor's office with a bookcase wall, a banker's lamp and a portrait, and a records room of filing cabinets and a map table),
   Union Station (a concourse of big pale stone tiles between walls of dressed stone blocks, under tall arched windows and a timber-beamed ceiling, its name in brass over a big clock between potted palms, with an oak ticket office of four numbered brass-grilled windows under a lettered TICKETS frieze, a departures board, a hanging clock, an information kiosk, benches, luggage trolleys, a flower stall, a newsstand and a cafe, with signed doors out to the platforms),
   the Bus Terminal (a tiled waiting hall with a wood dado under high windows, a signed ticket counter, benches with luggage, a departures board, a route map, a clock, travel posters, a coffee kiosk and vending machines, beside numbered covered bus bays where city buses wait, each with doors, window pillars, a lit route sign, mirrors and bumpers),
   the City Museum (a dinosaur skeleton with an info stand in a warm, stone-floored great hall under banners and a lit skylight, a big globe, rose-walled galleries of landscapes and portraits with name cards above a wood dado rail, statues, vases, two suits of armor and a gilded sarcophagus, and a gift shop with its name in gold over the door),
@@ -239,6 +239,9 @@ Farther out:
   The bandshell's band room has a dressing mirror ringed with bulbs, a rail of band jackets, music stands, instrument cases and prints.
   The Convention Center's hall has steel roof trusses on columns, a saw-cut concrete floor, a carpet runner to registration, exit signs and acoustic panels.
   The Majestic Cinema's lobby has a picture-palace carpet with a dark border, a gold pinstripe and small gold and blue lozenges.
+  The aquarium's ocean tunnel has a dark walkway lit along its edges in blue, with the glass set on steel sills and framed in panels.
+  St. Mary's Cathedral has warm sandstone vault ribs and stained glass in small leaded panes.
+  The museum's dinosaur has a shaped skull and stands on a dig bed scattered with fossil pieces, with a bronze name plaque on the plinth.
   The round halls of the TV tower, the observation tower and the science center have pale terrazzo floors with brass rings and rays instead of checkerboards, and the Sports Center foyer has stone slabs.
   It also has a Main Street of shops, a market square and the Grand Hotel, with the City Horse Market on the southwest edge where the road comes in and a gem mine just outside
 - **desert** dunes and a desert village to the southwest
@@ -315,6 +318,7 @@ and every named person has their own face, hair, build, hat and shirt (Gary, Jua
 and nobody stands or sways in step with the person next to them.
 The background townsfolk have calm, relaxed eyes, with the upper lids resting just over the iris instead of a wide-eyed stare.
 Nobody's head tips over to one side as they talk.
+Their hands rest in a loose, natural curl at their sides, fingers bent gently toward the palm and the thumb alongside.
 Their everyday clothes are muted too: no neon trim or loud magenta tops, no sunglasses floating off a face, natural skin tones, and darker faces that still show their features in bright sun.
 People look at whoever they are chatting with and now and then glance at someone passing.
 Someone standing alone lets their gaze wander over the street with small, level turns of the head and shifts round a little from time to time instead of holding one pose.
@@ -513,6 +517,8 @@ Use those only for testing a branch.
   Championship Grand Finals still come every three game weeks.
   The grass, wildflowers and broadleaf trees change color (fresh lime-green spring, sun-dried golden-green summer, gold and rust fall with fallen leaves lying in the grass, snow-covered winter: snow on the ground with dry straw showing through, out across the farm fields too, grass clumps sunk low in the drifts, in the same white as the snow around them with only dry tips showing, snow on the roofs, dirt paths with soft-edged patches of old, crusty snow and grass that thins out raggedly toward them, and a few dark brown leaves left on the trees, with only a light dusting of snow, so far trees never look like white blossom),
   and the sky and fog shift with them (in winter the snow brightens the light, so snowfields and shaded slopes read white in low winter sun).
+  Winter's extra light is set for ground that takes the sky's fill light, so snow reads bright white without washing out.
+  The old snow lying in patches on the ranch's dirt paths stays white beside the trodden tan dirt.
   Light snow falls on about two winter days in three, and in fall a few leaves drift down around you.
   About one spring day in three brings rain showers that come and go through the day, with a slightly grayer sky while it rains.
   Nothing falls indoors or under a roof.
@@ -760,7 +766,7 @@ Use those only for testing a branch.
   **riding instructor's assistant** (70),
   **vet assistant** with Vera at the vet clinic, paid per patient healed (80),
   and **mounted police officer** (120, level 10).
-  Each workplace has a coworker by the door (Hannah at the Equestrian Center, Theo at the Horse and Rider Plaza, Dev at Ida's, Marcus at the stadium fan stall, Dale in Central Park, Officer Rivera at the Police Station) and the kit of the job: hitch rails, water troughs, golden straw bales, barrels, wheelbarrows, crates, baskets, planters, signs, practice jumps, a ranger hut in Central Park, a lamp-lit two-tent stall at the stadium and a wash rack at the Equestrian Center.
+  Each workplace has a coworker by the door (Hannah at the Equestrian Center, Theo at the Horse and Rider Plaza, Dev at Ida's, Marcus at the stadium fan stall, Dale in Central Park, Officer Rivera at the Police Station) and the kit of the job: hitch rails, water troughs, golden straw bales, barrels, wheelbarrows, crates, baskets, planters, signs, practice jumps, a ranger hut in Central Park, a lamp-lit two-tent stall at the stadium under navy-and-gold and red-and-white team banners, and a wash rack at the Equestrian Center.
   Talk to a coworker and they introduce themselves and tell you what's next: the pay and how to take their job, the level you need, when shifts start, or that you've worked enough for today.
   Shifts have small moments along the way, different for each job: a mare nickering for breakfast, a child asking the pony's name, a tourist asking the way, and now and then a tip of a few coins (one tip a shift at most).
   Some moments follow the season: breaking the ice on a trough in winter, a new foal in spring, leaves crunching on the park loop in fall.
@@ -836,7 +842,7 @@ Use those only for testing a branch.
   As you pass they slow to a walk, turn to look at you and say hello.
   Now and then one pulls up to let the horse graze, or takes a stretch at a trot.
   Sometimes two ride together, one a couple of lengths behind and a little to the side, and they stop together when you talk to either one.
-  In the evening (6 PM to 7:30 PM) about one in four travelers still out makes camp by the road instead of riding off: they ride to a flat spot 8 to 15 m off the road, get off, leave the horse standing to graze, lay out the bedroll and sit on it by a small campfire, where you can ride up and talk as usual, and the camp is packed up out of sight once you ride far away, or by 10 PM at the latest.
+  In the evening (6 PM to 7:30 PM) about one in four travelers still out makes camp by the road instead of riding off: they ride to a flat spot 8 to 15 m off the road, get off, leave the horse standing to graze, lay out the bedroll and sit on it by a small campfire with a soft, flickering glow, where you can ride up and talk as usual, and the camp is packed up out of sight once you ride far away, or by 10 PM at the latest.
   Ride or walk up and press **Talk**: **Buy** apples, sugar cubes, spring water, power grain or elixirs from their saddlebags;
   **Sell** them herbs, mushrooms, flowers, firewood and other finds for more than a shop pays;
   **News** for a tip about the land;
@@ -893,10 +899,16 @@ Use those only for testing a branch.
   A worn lane runs round the middle with a trodden walk to every front door, shade trees grow between the houses, and each has a lane in from the road and a name board.
   Every shop has its own room and stock, homes have fenced back yards with gardens, and pickups park by the stores.
   Each shows on the map once found.
-- **City Main Street**: all the city stores line one shopping street with sidewalks and lamps, two rows facing each other: tack, feed, farrier, clothing, gifts, jeweler, bookshop and the City Horse Market on one side; vet clinic, grocery, bakery, café and diner on the other.
+- **City Main Street**: all the city stores line one shopping street with sidewalks and lamps, two rows facing each other: tack, feed, farrier, clothing, gifts, jeweler and bookshop on one side; vet clinic, grocery, bakery, café and diner on the other.
+  The city's stores are real city buildings, bigger than the town's and sized to the trade, standing wall to wall with plate-glass storefronts, a sign band and cornice, and two to six floors of offices and flats above.
+  Gus's Grocery is a supermarket with aisles of shelves and a produce row, Ida's Horse Feed is a farm supply warehouse with a loading dock, Vera's Vet Clinic is a two-floor animal hospital and Leo's Diner is a full-size diner.
+  Owen's Tack, Nora's Clothing, Jade's Jewelers, Ben's Books, Gwen's Gifts, Bea's Bakery and Cal's Café are four- to six-storey brick, stone or tile shop buildings, several with iron fire escapes and rooftop water tanks, and Finn's Farrier has a shoeing bay door.
+  Inside, each ground floor is a full shop floor with rows of display tables, more pendant lamps and wider lighting.
+  Their upper floors have real windows set in brick, render or stone, with frames, sills, lintels and glass that lights up at night, brick string courses, rain downpipes and a few window air conditioners.
   Street trees in grates, flower planters and crosswalks line it.
   Cars and pickups in different colors are parked along both curbs, and its corners have traffic signals, street name signs, hydrants and litter bins; the city buildings have cornices, shop awnings, rooftop air conditioners and iron fire escapes.
-  The Grand Hotel stands by a fountain at its end; a night costs 15 coins.
+  The Grand Hotel stands by a fountain at its end, eight storeys of brick with a marquee over the door and flags over the lobby; a night costs 15 coins.
+  Its lobby has a reception desk with the clerk and a key board behind it, sofas and armchairs on rugs, columns, potted palms, chandeliers and a brass luggage cart.
   The Crown Hotel (20 coins) and the bunk room over the City Horse Market stables (10 coins) also put you up for the night.
 - **Far trees** are drawn as tree cards, so no gray slabs stand on the horizon.
 - **Homesteads to stay the night:** twenty small farms along the far roads, each with the people who live there, a house, a shed and a paddock.

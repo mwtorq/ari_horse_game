@@ -96,6 +96,7 @@ No attribution is required. It is recorded here for provenance.
 | rock_face_01 (model and its textures) | world cave mouth rock | [polyhaven.com/a/rock_face_01](https://polyhaven.com/a/rock_face_01) |
 | rock_07 (model and its textures) | sea city boulders (MerBoulder1) | [polyhaven.com/a/rock_07](https://polyhaven.com/a/rock_07) |
 | rock_09 (model and its textures) | sea city boulders (MerBoulder2) | [polyhaven.com/a/rock_09](https://polyhaven.com/a/rock_09) |
+| rock_boulder_dry (textures) | east ridge Standing Stones, churchyard headstones, altar stone (`t_menhir`) | [polyhaven.com/a/rock_boulder_dry](https://polyhaven.com/a/rock_boulder_dry) |
 | cliff_side (textures) | explorable cave walls (`cave_wall_*`) | [polyhaven.com/a/cliff_side](https://polyhaven.com/a/cliff_side) |
 | rock_ground (textures) | explorable cave floors (`cave_floor_*`) | [polyhaven.com/a/rock_ground](https://polyhaven.com/a/rock_ground) |
 | old_wooden_floor_01 | house floors downstairs (`Assets/Ranch/Art/House/Textures`) | [polyhaven.com/a/old_wooden_floor_01](https://polyhaven.com/a/old_wooden_floor_01) |

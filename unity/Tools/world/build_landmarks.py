@@ -1842,6 +1842,19 @@ def aquarium(m):
         y = 4.0 + k * 7.0
         fish(m, (-1.2, 1.4)[k], y, Z + 3.85, 4.0, "t_iron", 'y', (1, -1)[k])           # two sharks overhead
     m.box("g_black", (0, 8.0, Z + 3.85), (1.8, 1.2, 0.06))                  # a ray gliding overhead
+    # second pass (B760 realism): a dark walkway down the tunnel with blue edge lights, and the acrylic panel joints
+    # as slim frames every 2.4 m, so the tunnel reads as glass panels and not a cobbled street
+    ty_mid, ty_len = (TY0 + TY1) / 2 + 1.0, TY1 - TY0 - 2.0
+    m.box("g_black", (0, ty_mid, Z + 0.034), (6.8, ty_len, 0.012))
+    for sx in (-1, 1):
+        m.box("lamp_glass", (sx * 3.3, ty_mid, Z + 0.042), (0.06, ty_len, 0.01))
+        m.box("t_iron", (sx * 3.55, ty_mid, Z + 0.12), (0.3, ty_len, 0.24))             # the sill the glass stands on
+    nj = int(ty_len / 2.4)
+    for k in range(nj + 1):
+        jy = ty_mid - ty_len / 2 + k * ty_len / nj
+        for sx in (-1, 1):
+            m.box("t_iron", (sx * 3.71, jy, Z + 1.75), (0.08, 0.1, 3.3))
+        m.box("t_iron", (0, jy, Z + 3.6), (7.5, 0.1, 0.08))
     for x, y in ((0, -13), (-15, 9), (15, 9)):
         pendant(m, x, y, WH, drop=1.6, shade="t_white")
     # realism pass: a sand bed, kelp, rocks and coral behind the tunnel glass, bigger fish with tails, a jellyfish
@@ -3648,7 +3661,11 @@ def lm_museum_in(m):
     sp = [(-4.8, 4.0, 2.0), (-3.0, 4.0, 2.9), (-1.0, 4.0, 3.6), (1.0, 4.0, 3.9), (2.6, 4.0, 4.3), (3.6, 4.0, 5.2)]
     for a_, b_ in zip(sp, sp[1:]):
         m.beam(bone, (a_[0], a_[1], Z + a_[2]), (b_[0], b_[1], Z + b_[2]), 0.22)
-    m.box(bone, (4.3, 4.0, Z + 5.4), (1.4, 0.6, 0.7))                     # skull
+    # the skull: a tapering snout and a deep cranium instead of a plain block (B760 realism)
+    m.cyl(bone, (3.6, 4.0, Z + 5.45), 0.4, 1.55, sides=8, r1=0.2, rot=RY(90) @ Matrix.Scale(0.75, 4, Vector((0, 1, 0))))
+    m.box(bone, (3.85, 4.0, Z + 5.62), (0.7, 0.62, 0.62))
+    for s_ in (-1, 1):
+        m.box("g_black", (3.9, 4.0 + s_ * 0.31, Z + 5.38), (0.34, 0.02, 0.22))   # the openings behind the eye
     m.box("g_black", (4.6, 4.0, Z + 5.1), (0.9, 0.5, 0.15))
     for k in range(6):                                            # ribs
         x = -1.6 + k * 0.7
@@ -3675,6 +3692,16 @@ def lm_museum_in(m):
             f = (q + 0.5) / 3
             m.box(bone, (ax_ + (bx_ - ax_) * f, 4.0, Z + az_ + (bz_ - az_) * f + 0.14 - k * 0.02), (0.1, 0.14, 0.22 - k * 0.04))
     m.box("t_plaster", (-6.3, 4.0, Z + 0.3), (2.6, 1.4, 0.6))               # the plinth runs on under the tail
+    # the plinth's top is a dig bed of dusty rock with loose fossil pieces, and a bronze label on its front
+    m.box("t_beachrock", (0, 4.0, Z + 0.62), (9.6, 3.6, 0.04))
+    m.box("t_trim", (0, 4.0 - 2.02, Z + 0.55), (10.0, 0.04, 0.1))
+    import random as _rm
+    rq = _rm.Random(37)
+    for q in range(14):
+        m.box(rq.choice(("g_cream", "t_beachrock", "t_stone")), (rq.uniform(-4.5, 4.5), 4.0 + rq.uniform(-1.6, 1.6), Z + 0.67),
+              (rq.uniform(0.12, 0.35), rq.uniform(0.08, 0.25), rq.uniform(0.05, 0.12)), rot=(0, 0, rq.uniform(0, 3.1)))
+    m.box("g_gold", (0, 4.0 - 2.02, Z + 0.32), (3.2, 0.03, 0.3))
+    text(m, "TYRANNOSAURUS REX", 0, 4.0 - 2.04, Z + 0.32, 0.1, "g_black", depth=0.01)
     m.box("t_wood_old", (-6.3, 4.0, Z + 0.08), (2.7, 1.5, 0.16))
     m.beam("t_iron", (-6.8, 4.0, Z + 0.6), (-6.8, 4.0, Z + 0.95), 0.04)
     m.box(bone, (4.5, 4.0, Z + 4.85), (1.1, 0.45, 0.16), rot=(0, math.radians(-12), 0))     # lower jaw
@@ -3942,9 +3969,11 @@ def lm_cathedral_in(m):
             continue
         y = -6 + 7 * k
         for sx in (-1, 1):
-            for r in range(8):
-                for c in range(2):
-                    m.box(SG[(r * 2 + c + k) % 6], (sx * 9.1, y - 0.5 + c * 1.0, 6.5 + r * 1.0), (0.03, 0.94, 0.94))
+            # small panes in lead cames (B760 realism): a dark backing shows between 0.44 m panes on a 0.5 m pitch
+            m.box("g_black", (sx * 9.13, y, 10.0), (0.02, 2.0, 8.0))
+            for r in range(16):
+                for c in range(4):
+                    m.box(SG[(r * 3 + c * 5 + k + (r // 4) * 2) % 6], (sx * 9.1, y - 0.75 + c * 0.5, 6.25 + r * 0.5), (0.03, 0.44, 0.44))
     for k in range(12):
         a = 2 * math.pi * k / 12
         m.box(SG[k % 6], (math.cos(a) * 1.9, -15.1, 16.0 + math.sin(a) * 1.9), (1.1, 0.03, 1.1), rot=(0, -a, 0))
@@ -3992,7 +4021,7 @@ def lm_cathedral_in(m):
             t = i / n
             pts.append((a_[0] + (b_[0] - a_[0]) * t, a_[1] + (b_[1] - a_[1]) * t, 13.0 + 4.5 * math.sin(t * math.pi / 2)))
         for p_, q_ in zip(pts, pts[1:]):
-            m.beam("t_trim", p_, q_, 0.22)
+            m.beam("t_plaster_ochre", p_, q_, 0.32)                          # warm sandstone ribs against the pale vault
     bays = [-15.0, -9.5, -2.5, 4.5, 10.2]
     for y in bays[1:-1]:
         for sx in (-1, 1):
@@ -4002,7 +4031,7 @@ def lm_cathedral_in(m):
             rib((sx * 9.0, ya, 0), (0, (ya + yb) / 2, 0))
             rib((sx * 9.0, yb, 0), (0, (ya + yb) / 2, 0))
         m.cyl("g_gold", (0, (ya + yb) / 2, 17.3), 0.35, 0.25, sides=10)
-    m.box("t_trim", (0, (bays[0] + bays[-1]) / 2, 17.48), (0.3, bays[-1] - bays[0], 0.2))
+    m.box("t_plaster_ochre", (0, (bays[0] + bays[-1]) / 2, 17.48), (0.4, bays[-1] - bays[0], 0.24))
     for ya, yb in ((22.0, 25.0), (25.0, 27.0)):
         for sx in (-1, 1):
             rib((sx * 9.0, ya, 0), (0, (ya + yb) / 2, 0), n=6)
@@ -5871,6 +5900,43 @@ def city_hall_in(m):
     for k in range(4):
         shelves(m, RX + 1.0 + k * 2.8, y0 + 0.4, F, w=2.6, h=2.6, axis='x', seed=470 + k, n=5)
     table(m, (RX + x1) / 2, -6.0, F, w=3.0, d=1.2)
+    # B1039: the side rooms get the lobby's finish too: panelled walls and a raised dais with flags in the council
+    # chamber, a bookcase wall, banker's lamp and portrait in the mayor's office, steel filing cabinets and a
+    # map table in the records room, and wall sconces throughout
+    cxm = -(x1 + RX) / 2
+    wainscot(m, 'y', -(x1 - 0.04), y0, y1, F, h=1.3, sgn=1)
+    wainscot(m, 'y', -(RX + 0.125), y0, y1, F, h=1.3, sgn=-1, gaps=[(-6.0, 2.6), (6.0, 2.6)])
+    wainscot(m, 'x', y1 - 0.04, -(x1 - 0.04), -(RX + 0.125), F, h=1.3, sgn=-1)
+    m.box("t_wood_old", (cxm, y1 - 1.6, F + 0.12), (8.0, 3.0, 0.24))            # the dais
+    m.box("t_trim", (cxm, y1 - 3.1, F + 0.12), (8.0, 0.06, 0.24))
+    for k, mt in enumerate(("t_red", "t_blue")):
+        fx_ = cxm + (k * 2 - 1) * 3.4
+        m.cyl("g_gold", (fx_, y1 - 0.6, F + 0.24), 0.18, 0.05, sides=10)
+        m.cyl("g_gold", (fx_, y1 - 0.6, F + 0.24), 0.025, 2.6, sides=6)
+        m.cyl("g_gold", (fx_, y1 - 0.6, F + 2.84), 0.06, 0.12, sides=8, r1=0.0)
+        m.box(mt, (fx_ + 0.45, y1 - 0.6, F + 2.2), (0.85, 0.02, 0.6), rot=(0, math.radians(-12), 0))
+    sconces = [(-(x1 - 0.1), y, 'x') for y in (-6.0, 0.0, 6.0)] + [(x1 - 0.1, y, 'x') for y in (-6.0, 6.0)]
+    for sx_, sy_, _ in sconces:
+        d_ = -1 if sx_ > 0 else 1
+        m.box("g_gold", (sx_, sy_, F + 2.7), (0.04, 0.16, 0.3))
+        m.beam("g_gold", (sx_, sy_, F + 2.7), (sx_ + d_ * 0.25, sy_, F + 2.85), 0.03)
+        m.cyl("lamp_glass", (sx_ + d_ * 0.25, sy_, F + 2.85), 0.09, 0.22, sides=10, r1=0.06)
+    # mayor's office: a bookcase wall, a lamp on the desk and a portrait
+    for k in range(3):
+        shelves(m, x1 - 0.3, y1 - 1.8 - k * 2.6, F, w=2.4, h=2.6, axis='y', seed=480 + k, n=5, plain=True)
+    bankers_lamp(m, (RX + x1) / 2 - 0.8, y1 - 2.6, F + 0.78)
+    painting(m, (RX + x1) / 2, y1 - 0.04, F + 3.0, 1.2, 1.5, axis='x', sgn=-1, seed=2)
+    wainscot(m, 'x', y1 - 0.04, RX + 0.125, x1 - 0.04, F, h=1.2, sgn=-1)
+    # records room: filing cabinets along the wall and a map table under a lamp
+    for k in range(6):
+        fx_ = RX + 1.0 + k * 0.75
+        m.box("t_iron", (fx_, -3.0 + 0.0, F + 0.7), (0.7, 0.7, 1.4))
+        for q in range(4):
+            m.box("t_wall_gray", (fx_, -3.0 - 0.36, F + 0.22 + q * 0.33), (0.62, 0.02, 0.28))
+            m.box("g_gold", (fx_, -3.0 - 0.38, F + 0.3 + q * 0.33), (0.14, 0.02, 0.03))
+    m.box("t_canvas", ((RX + x1) / 2, -6.0, F + 0.76), (2.4, 0.9, 0.01))
+    for q in range(3):
+        m.box(("t_blue", "t_green", "g_tan")[q], ((RX + x1) / 2 - 0.7 + q * 0.7, -6.0, F + 0.766), (0.5, 0.5, 0.004))
     return w, d + 6, zt + 15.5
 
 
