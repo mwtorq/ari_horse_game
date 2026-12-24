@@ -363,6 +363,12 @@ namespace Ranch
             }
             float want = horse.Speed > 0.2f || horse.Pivoting ? horse.Steering : 0f;
             lookTurn = Mathf.Lerp(lookTurn, want, 1f - Mathf.Exp(-4f * dt));
+            // Folded forward in the half seat, she still looks ahead, not down at the mane.
+            if (halfSeat > 0.01f)
+            {
+                if (riderNeck != null) riderNeck.Rotate(transform.right, -7f * halfSeat, Space.World);
+                if (riderHead != null) riderHead.Rotate(transform.right, -9f * halfSeat, Space.World);
+            }
             if (Mathf.Abs(lookTurn) < 0.01f) return;
             Vector3 up = horse.transform.up;
             if (riderChest != null && riderChest != spine) riderChest.Rotate(up, lookTurn * 7f, Space.World);
