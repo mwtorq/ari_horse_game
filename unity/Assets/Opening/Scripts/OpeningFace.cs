@@ -65,13 +65,13 @@ namespace Opening
                 case Mood.Nostalgic: want[Smile] = 50f; want[Brows] = 18f; break;
                 case Mood.Curious: want[Brows] = 28f; want[Smile] = 10f; break;
                 case Mood.Worried: want[Brows] = 50f; want[Sad] = 22f; break;
-                case Mood.Shock: want[Surprise] = 58f; want[Brows] = 34f; want[Mouth] = 8f; break;
+                case Mood.Shock: want[Surprise] = 42f; want[Brows] = 40f; break;      // lips only just parted: an open mouth shows the flat inner lip
                 case Mood.Sad: want[Sad] = 60f; want[Brows] = 42f; want[Closed] = 14f; break;
                 // Crying: inner brows up and pinched (Cry + Sad + Brows), lids well down, corners of the mouth down.
-                case Mood.Cry: want[Cry] = 72f; want[Sad] = 34f; want[Brows] = 30f; want[Closed] = 46f; break;
+                case Mood.Cry: want[Cry] = 60f; want[Sad] = 30f; want[Brows] = 34f; want[Closed] = 30f; break;
                 // Moved: still tearful, a small smile coming through.
                 case Mood.Moved: want[Sad] = 24f; want[Cry] = 14f; want[Smile] = 34f; want[Brows] = 34f; want[Closed] = 16f; break;
-                case Mood.Amazed: want[Surprise] = 60f; want[Smile] = 45f; want[Brows] = 30f; want[Mouth] = 12f; break;
+                case Mood.Amazed: want[Surprise] = 44f; want[Smile] = 52f; want[Brows] = 30f; break;
                 case Mood.Smile: want[Smile] = 85f; want[Brows] = 10f; break;
                 case Mood.Resolve: want[Smile] = 55f; want[Brows] = 8f; break;
             }
@@ -249,7 +249,7 @@ namespace Opening
                     float fromTip = tip - d;
                     float bead = Mathf.Exp(-(fromTip * fromTip) / (0.0016f * 0.0016f));           // the drop at the head
                     float atLid = Mathf.Exp(-(d * d) / (0.003f * 0.003f));                        // wet at the lid
-                    float w = 0.00045f + 0.0011f * bead + 0.0006f * atLid;
+                    float w = 0.0006f + 0.0011f * bead + 0.0006f * atLid;
                     if (k == Steps) w *= 0.35f;                                                 // rounded end
                     float lift = 0.00025f + 0.0007f * bead;
                     verts.Add(c + nn * lift - side * w); verts.Add(c + nn * lift + side * w);

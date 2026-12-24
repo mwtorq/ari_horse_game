@@ -45,7 +45,7 @@ namespace Opening.EditorTools
             m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.EnableKeyword("_ALPHAPREMULTIPLY_ON");
             m.SetOverrideTag("RenderType", "Transparent");
             m.renderQueue = 3000;
-            m.SetColor("_BaseColor", new Color(0.42f, 0.27f, 0.22f, 0.30f));
+            m.SetColor("_BaseColor", new Color(0.60f, 0.42f, 0.36f, 0.15f));   // barely darkens the skin: the shine does the work
             m.SetFloat("_Smoothness", 0.96f); m.SetFloat("_Metallic", 0f);
             AssetDatabase.DeleteAsset(path);
             AssetDatabase.CreateAsset(m, path);
@@ -60,7 +60,7 @@ namespace Opening.EditorTools
             Vector3 F = go.transform.forward, U = Vector3.up, R = go.transform.right;
 
             // The crying face, as OpeningFace sets it.
-            var weights = new Dictionary<string, float> { { "Face_Cry", 72f }, { "Face_Sad", 34f }, { "Face_BrowsUp", 30f }, { "Face_EyesClosed", 46f } };
+            var weights = new Dictionary<string, float> { { "Face_Cry", 60f }, { "Face_Sad", 30f }, { "Face_BrowsUp", 34f }, { "Face_EyesClosed", 30f } };
             var verts = new List<Vector3>(); var tris = new List<int>();
             Vector3[] eyeVerts = null;
             foreach (var smr in go.GetComponentsInChildren<SkinnedMeshRenderer>(true))
