@@ -2764,13 +2764,25 @@ RXq = lambda deg: Matrix.Rotation(math.radians(deg), 4, 'X')
 
 
 def benches(m, x, y, z, n, gap=2.6, axis='x', w=2.2):
+    """Slatted benches: four wood slats on cast-iron end frames with feet, arm loops and a stretcher."""
+    def bx_(c, u, v, size_u, size_v, zc, hz, mat):
+        if axis == 'x':
+            m.box(mat, (c[0] + u, c[1] + v, zc), (size_u, size_v, hz))
+        else:
+            m.box(mat, (c[0] + v, c[1] + u, zc), (size_v, size_u, hz))
     for k in range(n):
-        bx, by = (x + k * gap, y) if axis == 'x' else (x, y + k * gap)
-        sz = (w, 0.5, 0.07) if axis == 'x' else (0.5, w, 0.07)
-        m.box("t_wood", (bx, by, z + 0.45), sz)
+        c = (x + k * gap, y) if axis == 'x' else (x, y + k * gap)
+        for q in range(4):
+            bx_(c, 0, -0.195 + q * 0.13, w, 0.105, z + 0.455, 0.045, "t_wood")
+        bx_(c, 0, 0, w - 0.3, 0.04, z + 0.2, 0.04, "t_iron")                    # stretcher
         for s in (-1, 1):
-            off = (s * (w / 2 - 0.15), 0) if axis == 'x' else (0, s * (w / 2 - 0.15))
-            m.box("t_iron", (bx + off[0], by + off[1], z + 0.22), (0.06, 0.45, 0.44) if axis == 'x' else (0.45, 0.06, 0.44))
+            u = s * (w / 2 - 0.15)
+            bx_(c, u, 0, 0.05, 0.5, z + 0.41, 0.045, "t_iron")                    # seat rail
+            bx_(c, u, 0, 0.05, 0.56, z + 0.02, 0.04, "t_iron")                    # foot
+            for sv in (-1, 1):
+                bx_(c, u, sv * 0.2, 0.05, 0.05, z + 0.22, 0.4, "t_iron")          # legs
+                bx_(c, s * (w / 2 - 0.04), sv * 0.2, 0.04, 0.04, z + 0.56, 0.22, "t_iron")   # arm posts
+            bx_(c, s * (w / 2 - 0.04), 0, 0.05, 0.46, z + 0.67, 0.04, "t_iron")   # arm rest
 
 
 @landmark("LmStation", "Union Station")

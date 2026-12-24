@@ -209,6 +209,7 @@ Farther out:
   Front desks, ticket counters and the opera's grand stairs inside these places are smooth marble rather than rough fieldstone.
   The potted plants in the lobbies, halls and foyers are potted palms with long arching leaves in rimmed clay pots.
   The sofas there have split seat and back cushions, rolled arms and short wooden legs.
+  The benches are slatted wood on iron frames with arm rests.
   It also has a Main Street of shops, a market square and the Grand Hotel, with the City Horse Market on the southwest edge where the road comes in and a gem mine just outside
 - **desert** dunes and a desert village to the southwest
 - snowy **tundra** and a winter village to the southeast
