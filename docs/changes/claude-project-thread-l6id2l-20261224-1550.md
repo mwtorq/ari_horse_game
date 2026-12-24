@@ -1,0 +1,2 @@
+## backlog: Open
+| B1037 | See-through glass in the city interiors | built, awaiting your check | Coordinator | 2026-12-24 | The mall's balustrades, escalator sides and upper shopfronts, the department store's counter-case tops and Union Station's ticket windows use the clear glass material (t_pane) instead of the dark window glass, which rendered as black bands and slabs in Unity (run 51612230350). | B1031, B1032, B1033 |
