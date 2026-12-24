@@ -209,7 +209,7 @@ namespace Creator
                 ? new Rect(safe.x, safe.y + safe.height * 0.46f, safe.width, safe.height * 0.54f)
                 : new Rect(safe.x + safe.width * 0.54f, safe.y, safe.width * 0.46f, safe.height);
             DragView(panel);
-            GUI.DrawTexture(panel, panelTex);
+            Ranch.RanchHud.Shape(panel, panelTex);
             Rect r = new Rect(panel.x + panel.width * 0.05f, panel.y + panel.height * 0.03f, panel.width * 0.9f, panel.height * 0.94f);
 
             float row = Mathf.Clamp(r.height / 10.2f, 30f, GameScreen.height * 0.09f);
