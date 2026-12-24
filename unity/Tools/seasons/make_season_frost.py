@@ -50,6 +50,6 @@ for key in ['ranch_grass', 'ranch_dry', 'world_grass', 'world_meadow', 'world_fi
 
 t = np.asarray(Image.open(os.path.join(S, 'ground_tuft_fall_atlas.png')).convert('RGBA'), np.float32) / 255
 solid = (t[..., 3:4] > 0.05)
-t[..., :3] = frost(t[..., :3], solid, 77, 0.7)
+t[..., :3] = frost(t[..., :3], solid, 77, 0.52)   # the cards: a little less than the ground (0.7 read near snow-white)
 Image.fromarray((np.clip(t, 0, 1) * 255).astype(np.uint8), 'RGBA').save(os.path.join(S, 'ground_tuft_frost_atlas.png'))
 print('RESULT frost copies written')
