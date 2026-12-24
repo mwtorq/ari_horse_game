@@ -1,0 +1,2 @@
+## backlog: Open
+| B749 | Coordinator: the hay stacks at the job places looked like flat slabs; give them real bale shape | built: `Jobs/Editor/JobsBales.cs` makes rounded, slightly bulging, lumpy bales with two sunk twine bands in stacks of five or eight; golden straw tint (PR 526) toned a touch less orange, with a faint warm glow so shaded sides stay straw-colored; still `jobs-equestrian-hay`; PR into ongoing | Coordinator | 2026-12-24 | | B748 |
