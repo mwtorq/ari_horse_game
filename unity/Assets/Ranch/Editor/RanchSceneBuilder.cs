@@ -584,9 +584,11 @@ namespace Ranch.EditorTools
                 if (layers[i].key == "path")
                 {
                     tl[i].diffuseRemapMin = Vector4.zero;
-                    // The lift to 1.3 made up for the ground getting no sky fill light (B789); with the fill back,
-                    // 1.3 washed the lane and the arena sand out to near white (check 51548320665).
-                    tl[i].diffuseRemapMax = new Vector4(1f, 1f, 1.02f, 1f);
+                    // The lift to 1.3 made up for the ground getting no sky fill light (B789). With the fill back the
+                    // lane and the arena sand went a pale cream (path about (179,173,129) against (129,113,71) before,
+                    // checks 51548320665 and 51590931957; the seasons thread saw the same in the yard): the blue sky fill
+                    // lifts blue most. Scaled per channel back to the dry tan of before, a little brighter in shade.
+                    tl[i].diffuseRemapMax = new Vector4(0.56f, 0.46f, 0.36f, 1f);
                     tl[i].normalScale = 0.7f;
                 }
                 AssetDatabase.CreateAsset(tl[i], $"{Gen}/Layer_{layers[i].key}.terrainlayer");
