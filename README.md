@@ -485,6 +485,7 @@ Use those only for testing a branch.
   and the Welsh pony is compact and round-barreled on short legs, with a high, arched neck.
   The draft breeds are massive: the Clydesdale, Shire and Percheron are deep and broad with thick necks and heavy legs, and the Belgian Draft and Suffolk Punch are rounder still on shorter legs.
   The Quarter Horse is stocky and muscular with a lower neck.
+  Among the sport and gaited breeds, the Hanoverian is tall and powerful with a long, arched neck, the Dutch Warmblood tall and leggy with an upright neck, the Standardbred plainer, with a level neck and a larger head, the Tennessee Walking Horse tall with a very high head and a lifted tail, and the Missouri Fox Trotter compact and sturdy.
   The light riding breeds differ in outline too: the Arabian has a small, fine head and carries its tail high, the Akhal-Teke is tall and leggy with a long, upright neck, and the Andalusian and Lipizzaner are compact and deep-bodied on sturdy legs, with thick, crested necks held high and arched at the poll.
 - **Coats:** every breed comes in the real colors of its breed among the nine classic coats: chestnut, bay, dapple gray, black, dun, buckskin, palomino, appaloosa (leopard spots) and pinto, all from photo-based textures, 126 coats across the 33 breeds.
   So a Mustang can be grulla, dun, bay, buckskin, chestnut, black, pinto or palomino, a Welsh pony palomino and a Falabella spotted, while the Friesian stays black, the Fjord dun and the Paint pinto, as in real life (B770).
