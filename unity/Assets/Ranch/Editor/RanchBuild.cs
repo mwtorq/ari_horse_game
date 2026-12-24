@@ -108,6 +108,8 @@ namespace Ranch.EditorTools
                     peopleShots?.GetMethod("Shots")?.Invoke(null, new object[] { peopleDir, (Action<Camera, string>)((cam, path) => Render(cam, path, 1280, 720)) });
                 }
                 catch (Exception e) { Debug.LogWarning("[People] shots failed: " + e); }
+                try { Travelers.EditorTools.TravelerShots.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B790
+                catch (Exception e) { Debug.LogWarning("[Travelers] shots failed: " + e); }
             }
             catch (Exception e)
             {

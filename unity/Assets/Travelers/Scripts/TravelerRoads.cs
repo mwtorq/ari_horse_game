@@ -1,0 +1,209 @@
+using System.Collections.Generic;
+using Ranch;
+using UnityEngine;
+
+namespace Travelers
+{
+    /// <summary>
+    /// Travelers on horseback on the country roads (B790; user, Dec 23 2026: "Random quantity and distribution ... Do
+    /// NOT flood the countryside with people on horseback"). Each game day draws how many travelers are on the roads
+    /// that day (3 to 7) and how many may be near you at once (1 or 2). A traveler rides out of sight onto a road
+    /// 150-330 m from you, never in a town, a farm, a venue or your ranch, and walks or trots along it; at the edge of a
+    /// town or the end of the road it turns back. Out from 7 AM; by 7:30 PM they are gone (each leaves once out of
+    /// view). Far from you (450 m) and out of view, a traveler rides on out of the game, which frees its horse and
+    /// rider for the next one, so no more than two horses and riders are ever loaded for this (iPad memory).
+    /// The talking, trading and errands are TravelerTalk.
+    /// </summary>
+    public class TravelerRoads : MonoBehaviour
+    {
+        public TravelerHorse[] pool = new TravelerHorse[0];
+
+        public const int MaxOut = 2;
+        public const float NearMin = 150f, NearMax = 330f, FarAway = 450f;
+        public const float OutFrom = 7f, OutUntil = 19.5f;
+        const float RanchRadius = 320f, PlaceMargin = 35f;
+
+        public static TravelerRoads Instance { get; private set; }
+        public readonly List<Traveler> Out = new List<Traveler>();
+
+        World.WorldZones zones;
+        RanchPlayer player;
+        readonly List<Vector2[]> roads = new List<Vector2[]>();
+        readonly List<float> lengths = new List<float>();
+        float totalLength, nextSpawn, tickAt;
+        int day = -1, leftToday, capToday;
+        System.Random rng;
+
+        void Awake()
+        {
+            Instance = this;
+            rng = new System.Random(System.Environment.TickCount);
+            foreach (var h in pool) if (h != null) h.gameObject.SetActive(false);
+        }
+
+        void OnDestroy() { if (Instance == this) Instance = null; }
+
+        void Start()
+        {
+            zones = FindFirstObjectByType<World.WorldZones>();
+            player = FindFirstObjectByType<RanchPlayer>();
+            if (zones == null) return;
+            for (int k = 0; k < zones.roadStarts.Length; k++)
+            {
+                int a = zones.roadStarts[k], b = k + 1 < zones.roadStarts.Length ? zones.roadStarts[k + 1] : zones.roadPoints.Length;
+                if (b - a < 2) continue;
+                var pts = new Vector2[b - a];
+                float len = 0f;
+                for (int i = a; i < b; i++)
+                {
+                    pts[i - a] = zones.roadPoints[i];
+                    if (i > a) len += Vector2.Distance(zones.roadPoints[i - 1], zones.roadPoints[i]);
+                }
+                if (len < 120f) continue;                 // spurs and lanes in town are not for travelers
+                roads.Add(pts);
+                lengths.Add(len);
+                totalLength += len;
+            }
+            nextSpawn = Time.time + Random.Range(20f, 60f);
+            Debug.Log($"[Travelers] {roads.Count} roads, {totalLength / 1000f:0.0} km, pool {pool.Length}");
+        }
+
+        float Hour => RanchClock.Instance != null ? RanchClock.Instance.hour : 12f;
+        int Day => RanchClock.Instance != null ? RanchClock.Instance.day : 1;
+
+        void Update()
+        {
+            if (Time.time < tickAt) return;
+            tickAt = Time.time + 0.5f;
+            if (player == null || zones == null || pool.Length == 0) return;
+            if (Day != day)
+            {
+                day = Day;
+                leftToday = rng.Next(3, 8);
+                capToday = rng.Next(1, 3);
+            }
+            Vector3 me = player.transform.position;
+            float hour = Hour;
+            bool daytime = hour >= OutFrom && hour < OutUntil;
+            var cam = Camera.main;
+            // Leave: far and out of view, or evening, or the road ran out, always unseen.
+            for (int i = Out.Count - 1; i >= 0; i--)
+            {
+                var t = Out[i];
+                var h = t.horse;
+                if (h == null) { Out.RemoveAt(i); continue; }
+                float d = Flat(h.transform.position - me).magnitude;
+                bool seen = Seen(cam, h.transform.position, d);
+                bool busy = TravelerTalk.Talking == t || (t.errand != null && t.errand.accepted && !t.errand.done && hour < OutUntil + 0.5f && d < 1500f);
+                if (h.Arrived || NearPlace(h.Heading, 0f))
+                {
+                    if (!seen && d > 90f) { Leave(i); continue; }
+                    if (!t.turning) { t.turning = true; t.turnAt = Time.time + Random.Range(2f, 5f); h.hold = true; }
+                }
+                if (t.turning && Time.time >= t.turnAt) { t.turning = false; h.hold = false; h.TurnBack(); }
+                if (busy) continue;
+                if (!seen && (d > FarAway || !daytime)) Leave(i);
+            }
+            if (!daytime || Out.Count >= Mathf.Min(capToday, MaxOut) || leftToday <= 0 || Time.time < nextSpawn) return;
+            if (Spawn(me, cam)) { leftToday--; nextSpawn = Time.time + Random.Range(70f, 200f); }
+            else nextSpawn = Time.time + 6f;
+        }
+
+        void Leave(int i)
+        {
+            var t = Out[i];
+            Out.RemoveAt(i);
+            if (t.horse != null)
+            {
+                t.horse.Unseat();
+                t.horse.gameObject.SetActive(false);
+            }
+            TravelerTalk.Left(t);
+        }
+
+        bool Spawn(Vector3 me, Camera cam)
+        {
+            TravelerHorse free = null;
+            foreach (var h in pool) if (h != null && !h.gameObject.activeSelf) { free = h; break; }
+            if (free == null || roads.Count == 0) return false;
+            for (int tries = 0; tries < 30; tries++)
+            {
+                // A spot on the roads, every metre of road as likely as any other.
+                float pick = (float)rng.NextDouble() * totalLength;
+                int r = 0;
+                while (r < lengths.Count - 1 && pick > lengths[r]) { pick -= lengths[r]; r++; }
+                var pts = roads[r];
+                int seg = 0;
+                float along = pick;
+                while (seg < pts.Length - 2 && along > Vector2.Distance(pts[seg], pts[seg + 1])) { along -= Vector2.Distance(pts[seg], pts[seg + 1]); seg++; }
+                Vector2 a = pts[seg], b = pts[seg + 1];
+                float segLen = Mathf.Max(0.01f, Vector2.Distance(a, b));
+                Vector2 p2 = Vector2.Lerp(a, b, Mathf.Clamp01(along / segLen));
+                var p = new Vector3(p2.x, me.y, p2.y);
+                float d = Flat(p - me).magnitude;
+                if (d < NearMin || d > NearMax) continue;
+                if (NearPlace(p, PlaceMargin) || !TravelerHorse.OnLand(p)) continue;
+                p.y = TravelerHorse.Ground(p, me.y);
+                if (p.y < 0.6f) continue;                                    // not on the beach or in the water
+                if (Seen(cam, p + Vector3.up, d)) continue;
+                bool crowded = false;
+                foreach (var o in Out) if (o.horse != null && Flat(o.horse.transform.position - p).magnitude < 120f) crowded = true;
+                if (crowded) continue;
+                // Which way along the road: a coin toss.
+                bool forward = rng.Next(2) == 0;
+                var path = new List<Vector3>();
+                if (forward) { path.Add(p); for (int i = seg + 1; i < pts.Length; i++) path.Add(new Vector3(pts[i].x, 0f, pts[i].y)); }
+                else { path.Add(p); for (int i = seg; i >= 0; i--) path.Add(new Vector3(pts[i].x, 0f, pts[i].y)); }
+                KeepRight(path);
+                var t = Traveler.Make(rng, free);
+                free.gameObject.SetActive(true);
+                free.Begin(path, rng.Next(64), t.english);
+                free.pace = t.pace;
+                free.Seat(t.girl);
+                t.Dress();
+                Out.Add(t);
+                Debug.Log($"[Travelers] {t.name} ({t.kind}) rides out on road {r} at {p.x:0},{p.z:0}, {d:0} m away; {leftToday - 1} more today");
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>Keeps to the right-hand side of the road, 1.6 m off its middle, so two travelers pass.</summary>
+        static void KeepRight(List<Vector3> path)
+        {
+            if (path.Count < 2) return;
+            var moved = new Vector3[path.Count];
+            for (int i = 0; i < path.Count; i++)
+            {
+                Vector3 dir = i + 1 < path.Count ? path[i + 1] - path[i] : path[i] - path[i - 1];
+                dir.y = 0f;
+                if (dir.sqrMagnitude < 1e-4f) { moved[i] = path[i]; continue; }
+                dir.Normalize();
+                moved[i] = path[i] + new Vector3(dir.z, 0f, -dir.x) * 1.6f;
+            }
+            for (int i = 0; i < path.Count; i++) path[i] = moved[i];
+        }
+
+        /// <summary>True in or near a town, farm, venue or other place, or on your ranch.</summary>
+        bool NearPlace(Vector3 p, float margin)
+        {
+            if (Flat(p).magnitude < RanchRadius + margin) return true;
+            foreach (var z in zones.places)
+            {
+                float dx = p.x - z.x, dz = p.z - z.z, r = z.y + margin + 10f;     // x, z center; y radius
+                if (dx * dx + dz * dz < r * r) return true;
+            }
+            return false;
+        }
+
+        static bool Seen(Camera cam, Vector3 p, float distance)
+        {
+            if (cam == null) return distance < 200f;
+            if (distance > 380f) return false;                      // too small to notice coming or going
+            Vector3 v = cam.WorldToViewportPoint(p + Vector3.up * 1.2f);
+            return v.z > 0f && v.x > -0.15f && v.x < 1.15f && v.y > -0.15f && v.y < 1.15f;
+        }
+
+        static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
+    }
+}
