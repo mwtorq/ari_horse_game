@@ -410,6 +410,7 @@ namespace Ranch
         void Start()
         {
             if (GetComponent<RanchHoofIK>() == null) gameObject.AddComponent<RanchHoofIK>();     // hooves on hills (B518)
+            if (GetComponent<RanchHorseFace>() == null) gameObject.AddComponent<RanchHorseFace>();   // blinks and ears (B656)
             // "Jump is still delayed" (user, Dec 23, 2026; B621): the clips gather for up to 0.58 s before the
             // forelegs leave the ground. Start no more than 0.2 s before takeoff, so the horse is in the air at once.
             // Still "too slow after you hit the button" with 0.2 s (user, Dec 23, build 510): now the clip starts
@@ -485,6 +486,9 @@ namespace Ranch
             if (roamRadius > 0f) homeRadius = roamRadius;
             restUntil = Time.time + Random.Range(6f, 12f);
         }
+
+        /// <summary>The turn being asked for now, -1 (left) to 1 (right).</summary>
+        public float Steering => steer;
 
         /// <summary>Rider input: steer is -1 (left) to 1 (right).</summary>
         public void Steer(float amount)

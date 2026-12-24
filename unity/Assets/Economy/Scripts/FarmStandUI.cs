@@ -86,12 +86,12 @@ namespace Economy
         }
 
         static float H => Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
-        static Rect ButtonRect() => new Rect(H * 0.5f, Screen.height * 0.42f, H * 3.0f, H);
+        static Rect ButtonRect() => new Rect(H * 0.5f, GameScreen.height * 0.42f, H * 3.0f, H);
 
         static Rect PanelRect()
         {
-            float w = Mathf.Min(Ranch.RanchHud.PanelWidth(0.74f), Screen.height * 1.35f), h = Screen.height * 0.82f;
-            return new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f, w, h);
+            float w = Mathf.Min(Ranch.RanchHud.PanelWidth(0.74f), GameScreen.height * 1.35f), h = GameScreen.height * 0.82f;
+            return new Rect((GameScreen.width - w) / 2f, (GameScreen.height - h) / 2f, w, h);
         }
 
         bool Over(Vector2 gui) => open || (near && ButtonRect().Contains(gui));
@@ -115,7 +115,7 @@ namespace Economy
 
             if (Time.time < saidUntil && !open)
             {
-                var r = new Rect(Screen.width * 0.1f, Screen.height * 0.24f, Screen.width * 0.8f, u * 2.4f);
+                var r = new Rect(GameScreen.width * 0.1f, GameScreen.height * 0.24f, GameScreen.width * 0.8f, u * 2.4f);
                 GUI.color = new Color(0f, 0f, 0f, 0.6f);
                 Ranch.RanchHud.Label(new Rect(r.x + 2, r.y + 2, r.width, r.height), said, note);
                 GUI.color = Color.white;

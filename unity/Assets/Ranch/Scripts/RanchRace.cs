@@ -233,13 +233,13 @@ namespace Ranch
         static Rect StartRect()
         {
             float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
-            return new Rect(h * 0.5f, Screen.height * 0.42f, h * 3.4f, h);
+            return new Rect(h * 0.5f, GameScreen.height * 0.42f, h * 3.4f, h);
         }
 
         static Rect TightRect()
         {
             float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
-            return new Rect(h * 0.5f, Screen.height * 0.42f, h * 2.6f, h);
+            return new Rect(h * 0.5f, GameScreen.height * 0.42f, h * 2.6f, h);
         }
 
         /// <summary>True when a touch at this GUI point belongs to the start or tight turn button, so it does not steer the horse.</summary>
@@ -264,7 +264,7 @@ namespace Ranch
                 int n = Mathf.Clamp(Mathf.CeilToInt(countdownEnd - Time.time), 1, 3);
                 int keep = title.fontSize;
                 title.fontSize = Mathf.RoundToInt(u * 4f);
-                Shadowed(new Rect(Screen.width * 0.3f, Screen.height * 0.36f, Screen.width * 0.4f, u * 5f), n.ToString());
+                Shadowed(new Rect(GameScreen.width * 0.3f, GameScreen.height * 0.36f, GameScreen.width * 0.4f, u * 5f), n.ToString());
                 title.fontSize = keep;
             }
             else if (running != Kind.None)
@@ -273,7 +273,7 @@ namespace Ranch
                 {
                     int keep = title.fontSize;
                     title.fontSize = Mathf.RoundToInt(u * 4f);
-                    Shadowed(new Rect(Screen.width * 0.3f, Screen.height * 0.36f, Screen.width * 0.4f, u * 5f), "Go!");
+                    Shadowed(new Rect(GameScreen.width * 0.3f, GameScreen.height * 0.36f, GameScreen.width * 0.4f, u * 5f), "Go!");
                     title.fontSize = keep;
                 }
                 if (running == Kind.Barrels)
@@ -291,7 +291,7 @@ namespace Ranch
                     foreach (bool c in circled) if (c) done++;
                     what = $"Barrel round  {clock:0.0} s     Barrels {done}/3" + (done == 3 ? "     Back to the gate!" : "");
                 }
-                Shadowed(new Rect(Screen.width * 0.2f, Screen.height * 0.2f, Screen.width * 0.6f, u * 2f), what);
+                Shadowed(new Rect(GameScreen.width * 0.2f, GameScreen.height * 0.2f, GameScreen.width * 0.6f, u * 2f), what);
             }
             else if (offer != Kind.None)
             {
@@ -304,7 +304,7 @@ namespace Ranch
                 GUI.color = Color.white;
             }
             if (Time.time < bannerUntil)
-                Shadowed(new Rect(Screen.width * 0.15f, Screen.height * 0.27f, Screen.width * 0.7f, u * 7f), banner);
+                Shadowed(new Rect(GameScreen.width * 0.15f, GameScreen.height * 0.27f, GameScreen.width * 0.7f, u * 7f), banner);
         }
 
         void Shadowed(Rect r, string text)

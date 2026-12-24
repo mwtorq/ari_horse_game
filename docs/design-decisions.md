@@ -274,6 +274,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23 (B701):** when someone talks to you, their words show in a short speech bubble over their head with their name, at most two lines at a time; tap for more. No walls of text.
 - **Dec 23 (B702):** every button is rounded stitched saddle leather with cream text (user's pick over honey wood and painted sign styles).
 - **Dec 23 (B704):** the rule is all buttons and all text: no button or text may skip the leather style or Signika; a CI check enforces it.
+- **Dec 23 (B705):** the words on a button always fit on it: they wrap and shrink (to half size at most), and a label that still cannot fit gets shorter words ("Pack feed and water" became "Pack supplies"). The build fails when a menu or riding button label does not fit at iPhone, iPad or Android size.
+- **Dec 23 (B706):** layout code reads the screen from `GameScreen`, never from Unity's `Screen`, so the check stills show the HUD at real device sizes.
 
 ## 9. Horse care and needs
 
@@ -359,6 +361,12 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 22 (B427, B428):** ribbons and championships in the bag with day and time; XP shown in the bag.
 - **Dec 22 (B511, B601-B603):** every shop's walls and shelves show what it sells, "very descriptive/graphical/realistic"; layouts and building sizes vary, across the new towns too.
 - **Dec 23 (B550):** stores keep reasonable hours by the game clock.
+- **Dec 23 (B740):** you can get a job in the city: many options at different pay, all horse-related. Built as twelve jobs at real city places, on foot or on horseback, pay 30 to 120 coins a shift, each with its own hours and level.
+- **Dec 23 (B741-B743, thread's reading, user may change):** one job at a time, quit any time; one shift a game day; a shift is a set of stops done within its game hours, paid for the stops done; pay rises 5% every 3 shifts, up to 50%; shifts follow the bedtime rule.
+- **Dec 23 (B740, user: "Good starting ideas", "List all this in the design doc"):** the city horse jobs, found under three-dot menu > Jobs:
+  - On foot: **Stable hand**, Equestrian Center, 30 coins + 4 XP, 6 AM to 2 PM, 2 h, level 1 (muck out, water, hay nets, sweep, turn out ponies). **Pony ride leader**, City Zoo, 35 + 4 XP, 10 AM to 5 PM, 2 h, level 1. **Groom**, City Horse Market, 40 + 5 XP, 8 AM to 6 PM, 2 h, level 2. **Vet assistant**, Equestrian Center, 80 + 8 XP, 9 AM to 5 PM, 2 h, level 7.
+  - On horseback: **Feed delivery rider**, Ida's Horse Feed, 45 + 5 XP, 7 AM to 3 PM, 2 h, level 3 (to the Equestrian Center, Horse Market, Zoo and Horse and Rider Plaza). **Mounted courier**, Post Office, 50 + 5 XP, 8 AM to 5 PM, 2 h, level 3 (4 of 8 city stops a day, then back). **Park ranger**, Botanic Garden, 60 + 6 XP, 7 AM to 7 PM, 2 h, level 5. **Riding instructor's assistant**, Equestrian Center, 70 + 7 XP, 9 AM to 6 PM, 2 h, level 6. **City tour guide**, Horse and Rider Plaza, 75 + 6 XP, 10 AM to 10 PM, 3 h, level 4 (Canal Bridge, Lantern Street, Grand Theater, Liberty Monument, City Museum). **Mounted steward**, City Stadium, 85 + 8 XP, 4 to 10 PM, 2 h, level 7. **Exercise rider**, Equestrian Center, 100 + 9 XP, 5 to 11 AM, 2 h, level 8. **Mounted police officer**, Police Station, 120 + 10 XP, 8 AM to 8 PM, 3 h, level 10.
+  - A shift: press Start shift at the workplace in its hours (on your horse for riding jobs, on foot otherwise; the horse must be fed and watered). Stops show one at a time with an on-screen marker, distance (ft/mi) and direction, and an End shift button. Full pay and XP when every stop is done in the shift's game hours; otherwise pay for the stops done. Riding more than about a mile from the workplace ends the shift.
 
 ## 13. Rider, character creator and clothes
 

@@ -213,7 +213,7 @@ namespace Ranch
         static Rect TalkRect()
         {
             float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
-            return new Rect(h * 0.5f, Screen.height * 0.42f + h * 1.25f, h * 2.6f, h);
+            return new Rect(h * 0.5f, GameScreen.height * 0.42f + h * 1.25f, h * 2.6f, h);
         }
 
         /// <summary>Where the Close button of a conversation sits: the Talk button's place.</summary>

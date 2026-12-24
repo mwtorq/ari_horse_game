@@ -70,15 +70,15 @@ namespace Economy
         /// <summary>Top left, right of the menu button (Save.SaveMenu draws that one at the safe-area corner).</summary>
         static Rect ButtonRect()
         {
-            Rect s = Screen.safeArea;
-            float x = s.x + H * 0.5f + H * 2.4f + H * 0.35f, y = Mathf.Max(Screen.height - s.yMax, H * 0.5f);
+            Rect s = GameScreen.safeArea;
+            float x = s.x + H * 0.5f + H * 2.4f + H * 0.35f, y = Mathf.Max(GameScreen.height - s.yMax, H * 0.5f);
             return new Rect(x, y, H * 2.6f, H);
         }
 
         static Rect PanelRect()
         {
-            float w = Mathf.Min(Ranch.RanchHud.PanelWidth(0.74f), Screen.height * 1.35f), h = Screen.height * 0.8f;
-            return new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f, w, h);
+            float w = Mathf.Min(Ranch.RanchHud.PanelWidth(0.74f), GameScreen.height * 1.35f), h = GameScreen.height * 0.8f;
+            return new Rect((GameScreen.width - w) / 2f, (GameScreen.height - h) / 2f, w, h);
         }
 
         bool Over(Vector2 gui) => open || (Visible && ButtonRect().Contains(gui));

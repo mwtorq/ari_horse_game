@@ -91,7 +91,7 @@ namespace Saves
             try { used = Profiler.GetTotalAllocatedMemoryLong() / (1024 * 1024); } catch { }
             if (used > peak) peak = used;
             return SystemInfo.deviceModel + ", " + SystemInfo.systemMemorySize + " MB, " + used + " MB in use (peak "
-                + peak + "), " + Ranch.RanchMemory.Report() + ", " + Screen.width + "x" + Screen.height + ", " + Mathf.RoundToInt(Time.realtimeSinceStartup / 60f) + " min";
+                + peak + "), " + Ranch.RanchMemory.Report() + ", " + GameScreen.width + "x" + GameScreen.height + ", " + Mathf.RoundToInt(Time.realtimeSinceStartup / 60f) + " min";
         }
 
         static void Write(string text)

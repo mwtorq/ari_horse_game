@@ -235,7 +235,7 @@ namespace Backlog
             {
                 if (note == null) note = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
                 note.fontSize = Mathf.Max(16, Ranch.RanchHud.FontBase / 26);
-                var r = new Rect(Screen.width * 0.25f, Screen.height * 0.22f, Screen.width * 0.5f, H * 1.2f);
+                var r = new Rect(GameScreen.width * 0.25f, GameScreen.height * 0.22f, GameScreen.width * 0.5f, H * 1.2f);
                 GUI.color = new Color(0f, 0f, 0f, 0.55f);
                 GUI.DrawTexture(r, Texture2D.whiteTexture);
                 GUI.color = Color.white;
