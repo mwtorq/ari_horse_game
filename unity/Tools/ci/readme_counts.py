@@ -108,7 +108,8 @@ def main():
     for key, patterns in CLAIMS.items():
         seen = 0
         for pat in patterns:
-            for m in re.finditer(pat % NUM, readme, re.IGNORECASE):
+            # Any run of spaces or a line break between words (README.md is one sentence per line, B812).
+            for m in re.finditer((pat % NUM).replace(" ", r"\s+"), readme, re.IGNORECASE):
                 said = number(m.group(1))
                 if said is None:
                     continue

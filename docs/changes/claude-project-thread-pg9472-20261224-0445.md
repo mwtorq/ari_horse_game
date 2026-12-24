@@ -1,5 +1,0 @@
-## backlog: Open
-| B805 | Same ask as B800: sound clips take less memory | built, not yet confirmed | User → coordinator | 2026-12-23 | One-shot sounds of 100 KB or more as wav (bird calls, horns, shimmers; 56 of 162) are ADPCM kept compressed in memory: still instant, about a quarter of the memory (`SoundImportRules`, version 4). Short clicks and steps stay raw PCM. | B800 |
-| B806 | Same ask: a Memory page for play tests | built, not yet confirmed | User → coordinator | 2026-12-23 | Three-dot list > Memory (row 12, `RanchMemoryPanel`): memory in use now and how much more the device allows, the device, where you are, the detail line, and the highest reading in each place of the world, kept until Reset highs. A screenshot of it gives real iPad numbers. | B802 |
-## decisions: Device memory and performance
-- **Dec 24, 4:45 AM (B806):** coordinator ask: the three-dot list gets a Memory page (row 12) that shows memory now and the highest reached in each place, so play tests give real numbers.

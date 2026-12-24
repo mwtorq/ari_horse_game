@@ -75,7 +75,7 @@ jobs:
   readme-counts:
     # The README's counts (breeds, city landmarks, small towns, homesteads, caves, jobs, days per season, the set
     # dressage test) must match the game's data files, so they can't go stale (B811). Seconds on Linux, every run.
-    name: README counts match the game data
+    name: README counts match the game data, and docs merge cleanly
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
@@ -84,9 +84,56 @@ jobs:
           sparse-checkout: |
             unity/Assets
             unity/Tools
+            tools
+            docs
           sparse-checkout-cone-mode: true
       - name: Check README counts
         run: python3 -I unity/Tools/ci/readme_counts.py .
+      # Merge-conflict guards (B812), on PRs and branch pushes; on ongoing the fold job below tidies instead.
+      - name: README and design decisions keep one sentence per line
+        if: github.ref_name != 'ongoing' && github.ref_name != 'main'
+        run: python3 -I tools/docs/one_sentence_per_line.py --check README.md docs/design-decisions.md
+      - name: Change files in docs/changes fold cleanly
+        if: github.ref_name != 'ongoing' && github.ref_name != 'main'
+        run: python3 -I tools/docs/fold_changes.py . --check
+
+  fold-docs:
+    # Feature PRs put new and changed backlog rows and new design decisions in their own file in docs/changes/
+    # instead of editing the shared lines, so their PRs don't conflict (user: "Mitigate that", Dec 24, 2026; B812).
+    # After each merge into ongoing this job moves those lines into docs/request-backlog.md and
+    # docs/design-decisions.md, deletes the change files, keeps README.md and the decisions one sentence per line,
+    # and pushes one [skip ci] commit to ongoing (ongoing's rules block only force-pushes and deletion).
+    name: Fold doc changes into the backlog and decisions
+    if: github.event_name == 'push' && github.ref_name == 'ongoing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: fold-docs
+      cancel-in-progress: false
+    permissions:
+      contents: write   # one commit to ongoing with the folded docs
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ongoing
+          fetch-depth: 1
+      - name: Fold and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for try in 1 2 3; do
+            git fetch -q --depth 1 origin ongoing
+            git reset -q --hard origin/ongoing
+            python3 -I tools/docs/fold_changes.py .
+            python3 -I tools/docs/one_sentence_per_line.py README.md docs/design-decisions.md
+            git add -A docs README.md
+            if git diff --cached --quiet; then echo "Nothing to fold."; exit 0; fi
+            git commit -q -m "Fold doc changes from merged PRs into the backlog and design decisions [skip ci]"
+            if git push -q origin HEAD:ongoing; then echo "Folded and pushed."; exit 0; fi
+            echo "ongoing moved on; trying again."; sleep 10
+          done
+          exit 1
 
   readme:
     name: Game changes come with a README change
