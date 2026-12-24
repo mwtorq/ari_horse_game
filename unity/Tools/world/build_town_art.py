@@ -4131,12 +4131,16 @@ def main():
         export(shop_parts(ob), "Shop_" + first)
         boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
     # The bigger world's towns (world thread B681/B683): Gull Harbor's fish market, Eastfield's general store and feed
-    # store, Juniper Junction's general store and diner, each with a model of its own (not a copy of another town's).
+    # store, Juniper Junction's general store and diner, Fernhill's bakery and tack shop, each with a model of its own
+    # (not a copy of another town's).
     for k, (first, theme, e, wall, roof, sh) in enumerate([("Marge", "fish", 5.9, "t_siding_blue", "t_roof_slate", "t_white"),
                                                            ("Nell", "general", 6.1, "t_siding_cream", "t_roof_green", "t_red"),
                                                            ("Otis", "feed", 6.3, "t_siding_red", "t_roof_brown", "t_white"),
                                                            ("Clem", "general", 6.0, "t_wood_old", "t_roof_clay", "t_green"),
-                                                           ("Rhea", "diner", 6.0, "t_siding_yellow", "t_roof_red", "t_red")]):
+                                                           ("Rhea", "diner", 6.0, "t_siding_yellow", "t_roof_red", "t_red"),
+                                                           # Fernhill on the north road (world thread PR 443)
+                                                           ("Ada", "bakery", 6.0, "t_siding_gray", "t_roof_brown", "t_white"),
+                                                           ("Wes", "tack", 6.2, "t_brick", "t_roof_slate", "t_green")]):
         clear()
         ob, cols = house("Shop_" + first, shop_goods.shop_width(32 + k, theme), shop_goods.shop_depth(32 + k, theme, first), e, wall, roof, True, sh, seed=70 + k, theme=theme, layout=32 + k)
         export(shop_parts(ob), "Shop_" + first)
