@@ -1074,6 +1074,41 @@ def post_office(m):
     for x, y in spots:
         pendant(m, x, y, top, drop=2.4)
     LAMPS["LM_PostOffice"] = [(-6.0, -2.0, 2.6), (6.0, -2.0, 2.6), (0.0, 4.0, 2.4)]
+    # second pass (Unity stills, run 51591688635, showed a flat ceiling over a wide bare floor): plaster beams on the
+    # column lines and across the hall, a frieze band under the ceiling, palms by the doors, a parcel trolley, a
+    # wall map of the postal routes and a hanging "STAMPS  PARCELS" sign over the counter
+    for by in (-4.0, 2.2):
+        m.box("t_trim", (0, by, top - 0.22), (iw - 0.1, 0.4, 0.44))
+    for k in range(9):
+        bx_ = -12.0 + k * 3.0
+        m.box("t_trim", (bx_, 0, top - 0.15), (0.3, id_ - 0.1, 0.3))
+    for sx in (-1, 1):
+        m.box("t_trim", (sx * (iw / 2 - 0.1), 0, top - 0.5), (0.14, id_ - 0.1, 0.5))
+    for sy in (-1, 1):
+        m.box("t_trim", (0, sy * (id_ / 2 - 0.1), top - 0.5), (iw - 0.1, 0.14, 0.5))
+    for x in (-4.6, 4.6):
+        plant(m, x, -id_ / 2 + 1.0, F, 1.3)
+    tx_, ty_ = 9.5, -6.0                                                  # a parcel trolley
+    m.box("t_iron", (tx_, ty_, F + 0.35), (1.2, 0.7, 0.04))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            m.cyl("g_black", (tx_ + sx * 0.5, ty_ + sy * 0.3, F), 0.08, 0.12, sides=8)
+    m.beam("t_iron", (tx_ - 0.6, ty_ - 0.35, F + 0.35), (tx_ - 0.7, ty_ - 0.35, F + 1.1), 0.03)
+    m.beam("t_iron", (tx_ - 0.6, ty_ + 0.35, F + 0.35), (tx_ - 0.7, ty_ + 0.35, F + 1.1), 0.03)
+    m.beam("t_iron", (tx_ - 0.7, ty_ - 0.35, F + 1.1), (tx_ - 0.7, ty_ + 0.35, F + 1.1), 0.03)
+    for q, (sx_, sz_) in enumerate(((0.5, 0.35), (0.4, 0.3), (0.35, 0.25))):
+        m.box("g_tan", (tx_ + 0.1 - q * 0.05, ty_, F + 0.37 + sum(z for _, z in ((0.5, 0.35), (0.4, 0.3), (0.35, 0.25))[:q]) + sz_ / 2),
+              (sx_ * 1.4, sx_, sz_), rot=(0, 0, 0.1 * q))
+    mx_ = iw / 2 - 0.06                                                    # the route map on the right wall
+    m.box("t_wood", (mx_, -6.5, F + 2.4), (0.05, 2.6, 1.7))
+    m.box("t_canvas", (mx_ - 0.035, -6.5, F + 2.4), (0.02, 2.4, 1.5))
+    for q in range(6):
+        m.box(("t_red", "t_blue", "t_green")[q % 3], (mx_ - 0.05, -7.4 + q * 0.35, F + 2.0 + (q * 37 % 9) * 0.1),
+              (0.01, 0.5, 0.04), rot=(0.4 * (q % 2) - 0.2, 0, 0))
+    m.box("g_black", (0, cy - 0.3, F + 3.6), (6.0, 0.06, 0.7))
+    for sx in (-1, 1):
+        m.beam("t_iron", (sx * 2.6, cy - 0.3, F + 3.95), (sx * 2.6, cy - 0.3, top - 0.44), 0.02)
+    text(m, "STAMPS  PARCELS", 0, cy - 0.34, F + 3.6, 0.36, "g_gold", depth=0.02)
     rooftop(m, w, d, h + 0.75, 1)
     forecourt(m, w, -d / 2 - 2.6)
     for k in range(14):                                                   # cornice brackets
