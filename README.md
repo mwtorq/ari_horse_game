@@ -428,6 +428,7 @@ On iPhones and other devices the new style's drawn ground now always draws, wher
 The drawn colors stay a little under pure white, so grass, white walls and pale city fronts keep their detail on phones and tablets that show no bright highlights.
 Pine trees carry dense, bristly boughs of short needles in deep blue-green.
 In fall and winter the ground is painted in matte golden and straw tones (this fixes ground that turned white on a device in those seasons with the drawn style).
+In the new style the fall woods and fields are a warm gold under the trees.
 Work on the drawn style goes on (B449).
 
 ### The full design and how much is built
