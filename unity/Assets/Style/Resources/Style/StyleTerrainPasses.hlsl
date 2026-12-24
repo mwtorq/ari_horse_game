@@ -184,10 +184,12 @@ half3 StyleSideSplat(float3 pos, float2 uv0, half4 splatControl, half3 top)
     float2 duv = abs(ddx(uv0)) + abs(ddy(uv0));
     float2 dxz = abs(dpx.xz) + abs(dpy.xz);
     float2 perM = duv / max(dxz, 1e-5);
-    float tile = max(perM.x, perM.y);
+    // Half the scale from above: at full scale the layer repeats every few meters up a tall wall and its light
+    // patches line up into a grid.
+    float tile = max(perM.x, perM.y) * 0.5;
     half steep = half(smoothstep(0.78, 0.5, n.y));
     float2 uvX = float2(pos.z, pos.y) * tile;          // a bank facing east or west
-    float2 uvZ = float2(pos.x, pos.y) * tile;          // a bank facing north or south
+    float2 uvZ = float2(pos.x + 37.0, pos.y * 0.93 + 11.0) * tile;         // a bank facing north or south
     float2 gxX = ddx(uvX), gyX = ddy(uvX), gxZ = ddx(uvZ), gyZ = ddy(uvZ);
     UNITY_BRANCH
     if (steep < 0.004h) return top;
