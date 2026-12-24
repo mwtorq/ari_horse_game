@@ -4372,7 +4372,12 @@ def lm_hospital_in(m):
         m.box("t_wood", (xx - sx * 0.08, (y0 + 8.4) / 2, 0.9), (0.05, 8.4 - y0 - 0.4, 0.08))
         for yy in (y0 + 0.15, -0.65, 8.35):
             m.box("t_iron", (xx - sx * 0.06, yy, 0.7), (0.04, 0.12, 1.4))
-    m.box("t_green", (19.0, -2.85, 0.024), (0.25, 11.7, 0.006))
+    m.box("t_green", (19.0, -2.85, 0.036), (0.25, 11.7, 0.006))        # above the tile layers (was hidden)
+    m.box("t_blue", (21.0, -6.2, 0.036), (0.25, 5.2, 0.006))             # and a blue line to the pharmacy
+    m.box("t_blue", (21.9, -3.7, 0.036), (2.0, 0.25, 0.006))
+    m.box("t_wood", (18.0, -9.92, 0.92), (4.0, 0.04, 0.3))               # reception front: wood band, sage kick
+    m.box("t_wall_sage", (18.0, -9.92, 0.1), (4.0, 0.04, 0.2))
+    m.box("t_wood", (x1 - 0.6, -3.5, 1.12), (0.9, 4.1, 0.05))            # pharmacy counter top
     m.cyl("t_white", (16.0, -0.72, 3.4), 0.32, 0.04, sides=18, rot=RXq(90))
     m.box("g_black", (16.0, -0.78, 3.48), (0.03, 0.01, 0.2))
     m.box("g_black", (16.08, -0.78, 3.4), (0.16, 0.01, 0.03))
