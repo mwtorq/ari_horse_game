@@ -170,7 +170,7 @@ Once you own a mer-horse, Mary starts selling mer treats.
 ### The world
 The world is a large, continuous mainland about 5.6 miles across (about 31 square miles), laid out from the user's own map, with no labels on the land.
 Your ranch sits near the middle.
-Close by are a small American country town and four neighbor farms (Heather's, Arianna's, Liz's and Willow), with the show grounds (all four venues side by side) and a beach a short ride away.
+Close by are a small American country town and four neighbor farms (Heather's, Arianna's, Liz's and Willow), with the show grounds (all four venues side by side).
 Forests and a darker pine forest lie between them.
 Farther out:
 - a big **city** filling the northeast corner, about 1.3 square miles of blocks with towers downtown and lower streets farther out, small parks and 54 landmarks to find: Central Park with its bandshell (climb onto the stage among the band's chairs, a green room behind the shell) and a park café pavilion (a veranda, a café counter under a menu board with cakes under glass, an ice cream freezer, tables with flowers under green lamps, white wainscot and tall windows onto the park, and a boat and bike hire desk with helmets),
@@ -250,27 +250,38 @@ Farther out:
   The bandshell's band room has a dressing mirror ringed with bulbs, a rail of band jackets, music stands, instrument cases and prints.
   The Convention Center's hall has steel roof trusses on columns, a saw-cut concrete floor, a carpet runner to registration, exit signs and acoustic panels.
   The Majestic Cinema's lobby has a picture-palace carpet with a dark border, a gold pinstripe and small gold and blue lozenges.
-  The aquarium's ocean tunnel has a dark walkway lit along its edges in blue, with the glass set on steel sills and framed in panels.
+  The aquarium's ocean tunnel has a dark steel walkway lit along its edges in blue, with the glass set on steel sills and framed in panels.
   St. Mary's Cathedral has warm sandstone vault ribs and stained glass in small leaded panes.
   The museum's dinosaur has a shaped skull and stands on a dig bed scattered with fossil pieces, with a bronze name plaque on the plinth.
   In the slimmer office towers the lobby's sofas sit beside the entrance runner instead of on it.
   The Old Town Tavern has framed hunting and horse prints along its back wall and a shelf under its horse brasses.
   The Sports Center arena has folding seats with backs on stems in its stands and a colored ribbon board around the drum.
   The Police Station front desk has a panelled wood front on a dark kick base with a brass badge, steel posts in its glass screen and a speaking slot.
+  The police front desk screen, the police entrance glass and the Sports Center trophy case are now clear glass you can see through.
+  The Post Office counter screens, the cinema's snack case and poster frames, the observatory display cases, the bus terminal ticket windows, the stadium box windows and the park café counter case are clear glass too.
+  The Opera House foyer has a coffered ceiling with gilt bosses and a panelled dado along its rose back wall.
   The hospital lobby has green and blue floor lines that lead from reception to the ward and the pharmacy, a wood-banded reception desk and a wood top on the pharmacy counter.
   The round halls of the TV tower, the observation tower and the science center have pale terrazzo floors with brass rings and rays instead of checkerboards, and the Sports Center foyer has stone slabs.
   The City Horse Market is a whole market grounds of four city blocks on the southwest edge, where the road from the country ends at its gate: a brick sale hall with an auction ring and stands, two red stable barns of 24 stalls each, paddocks, a try-out arena, a round pen, a farrier's shed, a hay barn, wash racks, a bunkhouse and parked horse trailers, with its horses for sale standing in the stalls, paddocks and ring.
   It also has a Main Street of shops, a market square and the Grand Hotel, and a gem mine just outside
 - **desert** dunes and a desert village to the southwest
 - snowy **tundra** and a winter village to the southeast
-- the sea, the cave and the hidden underwater city to the northwest, with the Point Lookout lighthouse on a headland, the fishing village of Gull Harbor with its pier and boats, a saltmarsh of reeds and shallow pools
+- the **sea** to the northwest, about 2 square miles: a gulf of the open ocean that runs off the map's west edge, with the hidden underwater city deep below it.
+  Its shores have the Point Lookout lighthouse on a cape, the fishing village of Gull Harbor with its pier and boats, a saltmarsh of reeds and shallow pools, Driftwood Cove, and the Beach, a sand beach with a pier, umbrellas and dunes at the end of the beach lane from the ranch's west gate.
+  Gannet Rock, a small island of bare rock and sea grass, sits in the gulf's mouth.
+  The Mossy Cave is in the hills above the east shore.
+- the **old sea bed**, the wide prairie the smaller sea left between the ranch and the west, crossed by a prairie road from the beach lane to the west coast road, with a lane to Driftwood Cove and a shallow ford over the river (Prairie Ford)
+- **landmarks on the old sea bed**: Wild Horse Flats, an open grass plain with no trees, and the Endurance Trail, a 1.5 mi loop of stone cairns off the west coast road
+- Willowmere, a hamlet on the prairie road with an inn for the night (no shops yet), and Cattle Drive Camp, a drovers' camp off the west coast road where you can also sleep
+- Sunflower Fields west of the ranch, a Picnic Meadow by the beach lane, the Rodeo Grounds (an arena with barrels and a grandstand), and the Hunt Club with a polo field and a course of brush fences and logs
+- the Old Stone Bridge, a ruined arch where the prairie road crosses Pine Brook, and in the north-west, Bison Ranch (no bison yet), Blackberry Homestead (both with a bed for the night) and the Hawk Ridge Overlook tower
 - the **north**: a road from Pine Hollow along the foothills to the city's west side, with the town of Fernhill, Mirror Lake (a shallow lake to wade, with a pier and a rowboat),
   castle ruins on a foothill, farm fields, and under the north rim an old quarry cut into the hillside and a ranger station with a fire lookout
 - **street lamps that light up after dark** in the town, the small towns and the city (two on every city block): each lamp glows and throws a warm pool of light on the street, coming on through dusk
 - **lit windows at night**: after dark the windows of the houses and shops glow warm, as if lamps were on inside, so a town at night is never just black between the street lamps
 - a much bigger, old-growth **Dark Forest** of tall, heavy pines with fallen trunks on its floor and its own sounds: ravens, a woodpecker and creaking trunks by day, an owl at night
-- a **river** running across the south from the east hills to the sea in a valley it has cut, crossed by a red covered bridge on the tundra road and by shallow fords a horse can wade, with a fishing spot (Fisher's Bend: a bench, a campfire and a rowboat) on its bank
-- **creeks, a second river and ponds** everywhere a horse might get thirsty: the Fern River runs from the north rim into Mirror Lake and on out to the sea, four creeks (Calloway Brook, Orchard Brook, Fox Run and Pine Brook) wind through the woods and farmland and cross the roads at shallow fords, and thirteen small ponds sit in every region, from Black Pond in the Dark Forest to Snowmelt Pond at the tundra's edge and a lone spring by Coyote Ranch.
+- a **river** running across the south from the east hills and then north across the old sea bed to the sea, in a valley it has cut, crossed by a red covered bridge on the tundra road and by shallow fords a horse can wade, with a fishing spot (Fisher's Bend: a bench, a campfire and a rowboat) on its bank
+- **creeks, a second river and ponds** everywhere a horse might get thirsty: the Fern River runs from the north rim into Mirror Lake and on out to the sea, four creeks (Calloway Brook, Orchard Brook, Fox Run, and Pine Brook, which runs on across the old sea bed to the sea) wind through the woods and farmland and cross the roads at shallow fords, and thirteen small ponds sit in every region, from Black Pond in the Dark Forest to Snowmelt Pond at the tundra's edge and a lone spring by Coyote Ranch.
   In winter the ponds and Mirror Lake freeze over while the creeks and rivers keep running, and a horse can still drink there (it breaks the ice); the desert oasis and the canyon pools never freeze.
   Your horse wades in and drinks at any of them
 - **hill country** in the east with the Eastfield orchard and a timber lookout tower on the highest hill, the **Red Rock Canyon** of flat-topped red sandstone mesas to the south, the **pine woods** and a logging camp with its sawmill in the east, the **county fairground** with show barns, vendor tents and a cross-country course of logs and brush fences, and a **mountain pass** that climbs in switchbacks from the winter village to a hut on the saddle
@@ -280,10 +291,10 @@ Farther out:
 - the **mesa road** from the desert road through the town of Sagebrush, under a natural **stone arch** and past a field of rock spires into the canyon, with a camp on the canyon floor, a trail up to the **Mesa Overlook**, and the **Hidden Falls** with their pool at the canyon's head
 - in the **tundra**, a trail of cairns from the Winter Village to an igloo camp, the Aurora Lookout, and a **frozen lake** with ice-fishing huts and a trapper's cabin
 - in the **desert** (pushed into the south-west corner, and still the emptiest land), an **oasis** with palms at the end of a track, and an old well with a wagon wreck by the road
-- north-east of the desert, a **coast road** past Windmill Ridge and Seabreeze Farm to Driftwood Cove on the sea's south shore
-- in the **west, between the sea and the desert**, a **west coast road** from Seabreeze Farm to the fishing town of **Westport**, with a long pier, rowboats tied up and drawn up on the shore, net sheds, fish-drying racks and lobster pots, Hal's Fish Market and Opal's General Store
+- north-east of the desert, a **coast road** past Windmill Ridge to Seabreeze Farm
+- in the **west, between the sea and the desert**, a **west coast road** from Seabreeze Farm, then north up the west edge to the fishing town of **Westport** on the sea's south shore, with a long pier, rowboats tied up and drawn up on the shore, net sheds, fish-drying racks and lobster pots, Hal's Fish Market and Opal's General Store
 - **West Range Ranch** down a lane off that road, with a walk-in barn, two corrals, a round pen, a windmill over a stock tank, and a house where you can pay to stay the night
-- **Heron Marsh** on the coast past Westport, with reeds round open pools, a plank boardwalk on posts out over the wet ground and a bird blind at its end
+- **Heron Marsh** where the river meets the sea past Westport, with reeds round open pools, a plank boardwalk on posts out over the wet ground and a bird blind at its end
 - the **Old Mission** ruins at the desert's edge, on a trail north from the Old Well: an adobe church front with its bell gable and bell still standing, and the broken walls of the nave and cloister
 - a **cattle trail** from West Range Ranch past **Cottonwood Spring** (a pond under big shade trees with a windmill pump and trough) to a **Line Camp** cowhands' cabin with a corral, where you can sleep for a few coins, and on to the foot of the **Red Bluffs**, a broken red sandstone escarpment where the grass meets the desert
 
@@ -591,8 +602,8 @@ Use those only for testing a branch.
   Grays, chestnuts, blacks and palominos differ by breed too: a flea-bitten gray Arabian, an iron-gray Connemara, a dapple-gray Welsh pony, a steel-gray Icelandic, a slate grulla Mustang, a liver chestnut Hanoverian, a dark chestnut Paso Fino, a flaxen chestnut Falabella, a jet black Friesian, a smoky black Mustang, a golden Haflinger, a golden palomino Quarter Horse beside a pale palomino Welsh pony, and dapple grays from the near-white Andalusian to the dark steel Percheron.
   Blacks run from the blue-black Percheron and raven Arabian to a brown-black Thoroughbred, and the Quarter Horse comes in red dun and the Icelandic in yellow dun.
   Bays and buckskins vary as well: a blood bay Morgan, a light bay Quarter Horse, a dark bay Thoroughbred, a dappled bay Andalusian, a wild bay Mustang, and golden, sooty and pale buckskins.
-  More breeds wear their own shade: a golden bay and a pale cream buckskin Akhal-Teke with a sheen, a red buckskin Morgan, a dappled buckskin Missouri Fox Trotter, a bay Knabstrupper with white snowflake spots, a dark bay Shetland pony with a mealy muzzle, and a bay dun Connemara.
-  Grays differ too: a Shire with a dark head and legs, a steel-gray Hanoverian and a near-white Akhal-Teke, plus a dusky dun and a sooty palomino Mustang.
+  More breeds wear their own shade: a deep golden bay and a pale cream buckskin Akhal-Teke with a sheen, a red buckskin Morgan, a dappled buckskin Missouri Fox Trotter, a bay Knabstrupper with white snowflake spots, a very dark bay Shetland pony with a mealy muzzle, and a bay dun Connemara.
+  Grays differ too: a Shire with a dark head and legs, a steel-gray Hanoverian and a silver-gray Akhal-Teke, plus a dusky dun and a sooty palomino Mustang.
   The light riding breeds differ in outline too: the Arabian has a small, fine head and carries its tail high, the Akhal-Teke is tall and leggy with a long, upright neck, and the Andalusian and Lipizzaner are compact and deep-bodied on sturdy legs, with thick, crested necks held high and arched at the poll.
 - **Coats:** every breed comes in the real colors of its breed among the nine classic coats: chestnut, bay, dapple gray, black, dun, buckskin, palomino, appaloosa (leopard spots) and pinto, all from photo-based textures, 126 coats across the 33 breeds.
   So a Mustang can be grulla, dun, bay, buckskin, chestnut, black, pinto or palomino, a Welsh pony palomino and a Falabella spotted, while the Friesian stays black, the Fjord dun and the Paint pinto, as in real life (B770).
@@ -859,7 +870,7 @@ Use those only for testing a branch.
   Each has a face of their own: a different nose, jaw, chin, cheeks, mouth, eyelids and brows, a fuller or leaner face, some older and gray, some weathered from the road (33 MakeHuman face shapes, on the travelers only),
   skin tones over a wide range, a resting smile or road-tired brows, and hair from blonde and auburn to black and gray.
   They walk or trot on the right-hand side of the road, stop for you, and turn back at a town's edge.
-  They carry their load behind the saddle: leather saddlebags, a rolled blanket, or both, in different colors, and English saddles sit on pads of different colors.
+  They carry their load behind the saddle: leather saddlebags with buckled straps, a rolled blanket, or both, in different colors, and English saddles sit on pads of different colors.
   Their horses differ a little in size.
   You hear their hoofbeats in step with the walk or trot, fading with distance, and now and then a snort or a blow when a horse stops or grazes, and at a trot their horses kick up the same puffs of dust on dry dirt roads as yours.
   Some of their horses wear soft-edged white markings, a star, a strip or a blaze on the face and white socks or stockings on the legs, and each mane and tail is a shade lighter, darker, redder or grayer than the next within the coat's natural range.
@@ -928,8 +939,8 @@ Use those only for testing a branch.
   Gus's Grocery is a supermarket with aisles of shelves and a produce row, Ida's Horse Feed is a farm supply warehouse with a loading dock, Vera's Vet Clinic is a two-floor animal hospital and Leo's Diner is a full-size diner.
   Owen's Tack, Nora's Clothing, Jade's Jewelers, Ben's Books, Gwen's Gifts, Bea's Bakery and Cal's Café are four- to six-storey brick, stone or tile shop buildings, several with iron fire escapes and rooftop water tanks, and Finn's Farrier has a shoeing bay door.
   Inside, each ground floor is a full shop floor with rows of display tables, more pendant lamps and wider lighting.
-  Their ceilings are flat and plastered with a crown molding, and the supermarket, feed warehouse and vet clinic have rows of lit ceiling panels.
-  The walls show their age, with soot, rain streaks and dirt on the brick, render and concrete.
+  Their ceilings are flat and plastered with a crown molding, and the supermarket, feed warehouse and vet clinic have rows of glowing ceiling panels.
+  The walls show their age, with soot, rain streaks and dirt on the brick, render and concrete, and a dark stone plinth runs along the foot of each storefront.
   Their upper floors have real windows set in brick, render or stone, with frames, sills, lintels and glass that lights up at night, brick string courses, rain downpipes and a few window air conditioners.
   Street trees in grates, flower planters and crosswalks line it.
   Cars and pickups in different colors are parked along both curbs, and its corners have traffic signals, street name signs, hydrants and litter bins; the city buildings have cornices, shop awnings, rooftop air conditioners and iron fire escapes.

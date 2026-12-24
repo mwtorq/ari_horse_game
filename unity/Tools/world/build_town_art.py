@@ -23,7 +23,8 @@ CAVES_ONLY = "--caves-only" in argv          # only the explorable caves (B524)
 MER_ONLY = "--mer-only" in argv              # only the mer-city models and their room boxes (B528)
 COUNTRY_ONLY = "--country-only" in argv  # only the country models of the bigger world (B688)
 LANDMARKS_ONLY = "--landmarks-only" in argv  # only the city landmarks and the sign sheet (B674)
-RIDGE_ONLY = "--ridge-only" in argv          # only the chapel, winery, vines and stones on the east ridge (ridge_art.py, B1020)
+RIDGE_ONLY = "--ridge-only" in argv
+SEABED_ONLY = "--seabed-only" in argv        # only the old sea bed's models (B1113-B1119)          # only the chapel, winery, vines and stones on the east ridge (ridge_art.py, B1020)
 argv = [a for a in argv if not a.startswith("--")]
 PH, DATA, ART = argv[0], argv[1], argv[2]
 GOODS_SRC = argv[3] if len(argv) > 3 else None
@@ -3231,6 +3232,75 @@ COUNTRY_MODELS += [("NetShed", c_netshed), ("FishRack", c_fishrack), ("LobsterPo
                    ("BirdBlind", c_birdblind), ("MissionFacade", c_missionfacade), ("AdobeWall", c_adobewall)]   # the west (B1010-B1019)
 
 
+
+# ------------------------------------------------------------------ the old sea bed (B1113-B1119)
+# User, Dec 24: the sea shrank to about 2 sq mi and its old bed holds new places ("new landmarks are good").
+def c_sunflower():
+    """A clump of four sunflowers, 1.6-2.2 m tall, their heads turned toward -y (place them facing the sun)."""
+    import random
+    rnd = random.Random(1113)
+    m = Mesh("Sunflower")
+    for k in range(4):
+        x0, y0 = rnd.uniform(-0.45, 0.45), rnd.uniform(-0.45, 0.45)
+        hh = rnd.uniform(1.6, 2.2)
+        lean = rnd.uniform(-0.12, 0.12)
+        top = (x0 + lean, y0 - 0.08, hh)
+        m.beam("g_leaf", (x0, y0, 0.0), top, 0.035)                                           # stem
+        for t, side in ((0.4, 1), (0.65, -1)):                                                # leaves, broad and drooping
+            cx, cy, cz = x0 + lean * t, y0 - 0.08 * t, hh * t
+            a = rnd.uniform(0, 6.283)
+            m.box("g_leaf", (cx + 0.16 * side * math.cos(a), cy + 0.16 * side * math.sin(a), cz - 0.04),
+                  (0.30, 0.16, 0.015), rot=(0.35 * side, 0.0, a))
+        hx, hy, hz = top
+        rx = Matrix.Rotation(math.radians(70 + rnd.uniform(-10, 10)), 4, 'X')                 # the head nods toward -y
+        rot = Matrix.Translation((hx, hy, hz)) @ rx
+        r = rnd.uniform(0.13, 0.18)
+        m.cyl("t_seedhead", (0, 0, 0), r, 0.06, sides=10, rot=rot)
+        m.cyl("g_leaf", (0, 0, 0), r * 1.02, 0.03, sides=10, rot=rot @ Matrix.Translation((0, 0, -0.035)))   # green back
+        for q in range(9):                                                                     # petals
+            a = 2 * math.pi * q / 9
+            pr = Matrix.Rotation(a, 4, 'Z')
+            M = rot @ pr @ Matrix.Translation((r + 0.075, 0, 0.03)) @ Matrix.Diagonal((0.17, 0.085, 0.012, 1))
+            res = bmesh.ops.create_cube(m.bm, size=1.0)
+            bmesh.ops.transform(m.bm, matrix=M, verts=res["verts"])
+            m._tag({f for v in res["verts"] for f in v.link_faces}, "t_petal")
+    return m.finish()
+
+
+def c_stonebridgeruin():
+    """The Old Stone Bridge: a fieldstone arch bridge, 16 m long along x, broken out in the middle long ago.
+    Its two halves stand on their abutments either side of the creek; the ford runs beside it."""
+    m = Mesh("StoneBridgeRuin")
+    for sx in (-1, 1):
+        m.box("t_stone", (sx * 6.4, 0, 0.9), (3.2, 3.6, 2.6))                                 # abutment
+        for k in range(5):                                                                     # the arch springs out from it
+            t = k / 5
+            x = sx * (4.8 - 1.0 * k)
+            z = 1.6 + 0.55 * math.sin((1 - t) * 1.2) + 0.35 * t
+            m.box("t_stone", (x, 0, z), (1.05, 3.4, 0.7 - 0.05 * k), rot=(0, sx * (0.32 - 0.06 * k), 0))
+        for sy in (-1, 1):                                                                     # parapets, ragged where they broke
+            for k in range(4):
+                m.box("t_stone", (sx * (7.2 - 1.3 * k), sy * 1.55, 2.55 + 0.12 * k - (0.25 if k == 3 else 0)),
+                      (1.25, 0.42, 0.7 - (0.25 if k == 3 else 0)))
+        _blob(m, "t_stone", (sx * 2.4, 0.9 * sx, -0.1), (0.8, 0.7, 0.45), 40 + sx, sub=3, rough=0.4, freq=1.6)   # fallen blocks
+        _blob(m, "t_stone", (sx * 1.6, -1.2 * sx, -0.15), (0.6, 0.55, 0.35), 42 + sx, sub=3, rough=0.4, freq=1.6)
+    bmesh.ops.rotate(m.bm, verts=list(m.bm.verts), cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(90), 3, 'Z'))   # length along y, as placed
+    return m.finish()
+
+
+def c_pologoal():
+    """A polo goal post: a tall padded post in the club's colors, 3 m; place two, 7.3 m apart."""
+    m = Mesh("PoloGoal")
+    m.cyl("t_white", (0, 0, 0), 0.16, 3.0, sides=12)
+    for k in range(3):
+        m.cyl("t_red", (0, 0, 0.5 + 0.9 * k), 0.17, 0.35, sides=12)
+    m.cyl("t_white", (0, 0, 3.0), 0.2, 0.08, sides=12)
+    return m.finish()
+
+
+SEABED_MODELS = [("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridgeruin), ("PoloGoal", c_pologoal)]
+COUNTRY_MODELS += SEABED_MODELS
+
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)
 def _dome(m, mat, c, r, h, segs=32, rings=10, r_in=0.0):
     """Half-ellipsoid shell of quads (outside faces), base radius r, height h, optional open top of radius r_in."""
@@ -4543,6 +4613,13 @@ def main():
     if CAVES_ONLY:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         export_caves()
+        return
+    if SEABED_ONLY:                         # only the old sea bed's new models (B1113-B1119) and the sign sheet
+        sign_atlas(json.load(open(os.path.join(DATA, "props.json")))["signs"])
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        for name, fn in SEABED_MODELS:
+            clear()
+            export([fn()], name, smooth=False)
         return
     if COUNTRY_ONLY:
         sign_atlas(json.load(open(os.path.join(DATA, "props.json")))["signs"])     # new places bring new name boards
