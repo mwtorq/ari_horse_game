@@ -1,2 +1,0 @@
-## backlog: Open
-| B686 | Sea city columns and arches read blocky (style thread from a user screenshot, Dec 23) | built (world map thread): the columns are round and fluted with capitals and the arches are smooth rings with a keystone (earlier pass); this PR adds the sea floor relief: 129 boulder groups and stones in a broken ring round the plaza and scattered through the city, clear of the way in and the dome doors | User → world thread | 2026-12-23 | Rounder caps and bases, fluted or tapered shafts, smooth arch rings, seafloor relief and rocks round the plaza. | B529 |
