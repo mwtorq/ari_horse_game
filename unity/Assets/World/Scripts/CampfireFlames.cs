@@ -6,7 +6,7 @@ namespace World
     /// Makes a campfire's flames move (B1101): each of the model's flame tongues (objects "Flame0".."Flame4", pivot at
     /// the root) stretches, narrows and leans on its own, quickly and unevenly, like a real fire. WorldTown adds this
     /// to the Campfire prop, so your own camp, the travelers' camps and the fires out in the world all get it.
-    /// It also lets a thin wisp of smoke rise (objects "Smoke0".."Smoke3"). Only transforms change, so it costs next
+    /// It also lets a thin wisp of smoke rise (objects "Smoke0".."Smoke5") and flings up sparks ("Spark0".."Spark7"). Only transforms change, so it costs next
     /// to nothing on phones and tablets.
     /// </summary>
     public class CampfireFlames : MonoBehaviour
@@ -36,6 +36,38 @@ namespace World
             smoke = sl.ToArray();
             smokeScale = new Vector3[smoke.Length];
             for (int i = 0; i < smoke.Length; i++) smokeScale[i] = smoke[i].localScale / (1f + 0.3f * i);
+            var kl = new System.Collections.Generic.List<Transform>();
+            foreach (var t in GetComponentsInChildren<Transform>(true))
+                if (t != transform && t.name.StartsWith("Spark")) kl.Add(t);
+            sparks = kl.ToArray();
+            sparkScale = new Vector3[sparks.Length];
+            sparkFrom = new Vector2[sparks.Length];
+            for (int i = 0; i < sparks.Length; i++) { sparkScale[i] = sparks[i].localScale; NewSpark(i); }
+        }
+
+        Transform[] sparks;
+        Vector3[] sparkScale;
+        Vector2[] sparkFrom;
+
+        void NewSpark(int i) => sparkFrom[i] = Random.insideUnitCircle * 0.1f;
+
+        // sparks: each one shoots up out of the embers, wanders sideways, and shrinks away about a meter up,
+        // then starts over from a new spot; they are staggered so a few are always in the air
+        void Sparks(float t)
+        {
+            if (sparks == null) return;
+            for (int i = 0; i < sparks.Length; i++)
+            {
+                var tr = sparks[i];
+                if (tr == null) continue;
+                float life = 1.1f + 0.35f * (i % 3);
+                float ph = Mathf.Repeat(t / life + i * 0.37f + seed, 1f);
+                if (ph < 0.03f) NewSpark(i);
+                var f = sparkFrom[i];
+                float wob = 0.06f * Mathf.Sin(t * 9f + i * 2.1f) * ph;
+                tr.position = transform.position + new Vector3(f.x + wob, 0.15f + ph * (0.9f + 0.1f * (i % 4)), f.y + wob * 0.6f);
+                tr.localScale = sparkScale[i] * Mathf.Max(0.001f, 1f - ph * ph);
+            }
         }
 
         Transform[] smoke;
@@ -65,6 +97,7 @@ namespace World
             if (tongues == null) return;
             float t = Time.time;
             Smoke(t);
+            Sparks(t);
             for (int i = 0; i < tongues.Length; i++)
             {
                 var tr = tongues[i];

@@ -4684,20 +4684,30 @@ def campfire():
         fm = Mesh("Flame%d" % k)
         tongue(fm, "g_flame", h, h * 0.46, yaw)
         tongue(fm, "g_flamecore", h * 0.55, h * 0.3, yaw + 0.5)
+        tongue(fm, "g_flamehot", h * 0.3, h * 0.2, yaw + 1.0)                   # the white-hot heart at the root
         ob = fm.finish_raw()
         ob.location = (math.cos(a) * rr, math.sin(a) * rr, 0.08)
         flames.append(ob)
     # a wisp of smoke: four soft gray puffs (t_smoke, see-through) that World.CampfireFlames lifts, swells and lets
     # go in turn, so a thin trail rises from the fire
     smoke = []
-    for k in range(4):
+    for k in range(6):
         sm = Mesh("Smoke%d" % k)
-        _fire_stone(sm, "t_smoke", (0, 0, 0), (0.06, 0.06, 0.055), rnd)
+        _fire_stone(sm, "t_smoke", (0, 0, 0), (0.07, 0.07, 0.065), rnd)
         ob = sm.finish()
-        ob.location = (0.02 * k, -0.015 * k, 0.4 + 0.22 * k)                    # a still shows a rising trail
+        ob.location = (0.015 * k, -0.012 * k, 0.4 + 0.18 * k)                   # a still shows a rising trail
         ob.scale = (1 + 0.3 * k,) * 3
         smoke.append(ob)
-    return [m.finish()] + flames + smoke
+    # sparks: tiny glowing specks that CampfireFlames flings up out of the fire and lets fade at the top
+    sparks = []
+    for k in range(8):
+        sp = Mesh("Spark%d" % k)
+        g = bmesh.ops.create_icosphere(sp.bm, subdivisions=1, radius=0.007)
+        sp._tag({f for v in g["verts"] for f in v.link_faces}, "g_spark")
+        ob = sp.finish()
+        ob.location = (rnd.uniform(-0.08, 0.08), rnd.uniform(-0.08, 0.08), 0.3 + 0.12 * k)
+        sparks.append(ob)
+    return [m.finish()] + flames + smoke + sparks
 
 
 def driftwood():
