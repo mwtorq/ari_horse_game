@@ -888,14 +888,14 @@ Use those only for testing a branch.
   Each has a face of their own: a different nose, jaw, chin, cheeks, mouth, eyelids and brows, a fuller or leaner face, some older and gray, some weathered from the road (33 MakeHuman face shapes, on the travelers only),
   skin tones over a wide range, a resting smile or road-tired brows, and hair from blonde and auburn to black and gray.
   They walk or trot on the right-hand side of the road, stop for you, and turn back at a town's edge.
-  They carry their load behind the saddle: leather saddlebags with buckled straps (dark on red and gold horses, tan on dark ones), a rolled blanket, or both, in different colors, and English saddles sit on pads of different colors.
+  They carry their load behind the saddle: soft leather saddlebags with a flap and buckled straps (dark on red and gold horses, tan on dark ones), a rolled blanket, or both, in different colors, and English saddles sit on pads of different colors.
   Their horses differ a little in size.
   You hear their hoofbeats in step with the walk or trot, fading with distance, and now and then a snort or a blow when a horse stops or grazes, and at a trot their horses kick up the same puffs of dust on dry dirt roads as yours.
   Some of their horses wear soft-edged white markings, a star, a strip or a blaze on the face and white socks or stockings on the legs, and each mane and tail is a shade lighter, darker, redder or grayer than the next within the coat's natural range.
   As you pass they slow to a walk, turn to look at you and say hello.
   Now and then one pulls up to let the horse graze, or takes a stretch at a trot.
   Sometimes two ride together, one a couple of lengths behind and a little to the side, and they stop together when you talk to either one.
-  In the evening (6 PM to 7:30 PM) about one in four travelers still out makes camp by the road instead of riding off: they ride to a flat spot 8 to 15 m off the road, get off, leave the horse standing to graze, lay out the bedroll, take off a riding helmet and sit on the bedroll by a small campfire with a soft, flickering glow, where you can ride up and talk as usual, and the camp is packed up out of sight once you ride far away, or by 10 PM at the latest.
+  In the evening (6 PM to 7:30 PM) about one in four travelers still out makes camp by the road instead of riding off: they ride to a flat spot 8 to 15 m off the road, get off, leave the horse standing to graze, lay the bedroll out flat, take off a riding helmet and sit on the bedroll by a small campfire with a soft, flickering glow, where you can ride up and talk as usual, and the camp is packed up out of sight once you ride far away, or by 10 PM at the latest.
   Ride or walk up and press **Talk**: **Buy** apples, sugar cubes, spring water, power grain or elixirs from their saddlebags;
   **Sell** them herbs, mushrooms, flowers, firewood and other finds for more than a shop pays;
   **News** for a tip about the land;
