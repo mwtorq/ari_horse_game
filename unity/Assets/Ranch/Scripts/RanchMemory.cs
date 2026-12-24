@@ -210,12 +210,21 @@ namespace Ranch
             if (td != null) letGo++;
         }
 
+        // After a jump the area left behind is let go at once, not up to 30 s later, and far places of the new area
+        // wait until it is gone, so the two areas are never in memory together (B809: the Memory page showed highs
+        // about 700 MB over steady play in every area).
+        bool freeSoon;
+        AsyncOperation freeing;
+        bool Freeing => freeing != null && !freeing.isDone;
+
         void FreeLetGo()
         {
-            if (letGo < 3 || Time.unscaledTime < freeAt) return;
+            if (letGo == 0) { freeSoon = false; return; }
+            if (!freeSoon && (letGo < 3 || Time.unscaledTime < freeAt)) return;
+            freeSoon = false;
             letGo = 0;
             freeAt = Time.unscaledTime + 30f;
-            try { Resources.UnloadUnusedAssets(); } catch (Exception) { }
+            try { freeing = Resources.UnloadUnusedAssets(); } catch (Exception) { }
         }
 
         bool firstStream = true;
@@ -267,7 +276,7 @@ namespace Ranch
             bool jumped = player != null && (player.position - lastSpot).sqrMagnitude > 30f * 30f;
             if (Time.unscaledTime < landAt && !jumped) return;
             landAt = Time.unscaledTime + 0.25f;
-            if (jumped) { thingsAt = 0f; thingsNow = true; }
+            if (jumped) { thingsAt = 0f; thingsNow = true; freeSoon = true; }
             if (land == null || land.Length == 0 || land[0] == null)
             {
                 land = FindObjectsByType<Terrain>(FindObjectsInactive.Include, FindObjectsSortMode.None);
@@ -290,7 +299,6 @@ namespace Ranch
             float reach = Shed >= 2 ? NearReachShed : NearReach;
             if (!Tiny && Shed < 2) reach = SeeReach;
             StreamTiles(a, b, reach, jumped);
-            FreeLetGo();
             int drawn = 0;
             foreach (var t in land)
             {
@@ -314,6 +322,7 @@ namespace Ranch
                 if (on) drawn++;
             }
             StreamThings(a, b);
+            FreeLetGo();
             if (drawn != landDrawn) { landDrawn = drawn; Debug.Log($"[Ranch] land drawn: {drawn} of {land.Length} pieces"); }
         }
         int landDrawn = -1;
@@ -328,6 +337,7 @@ namespace Ranch
         Thing[] things;
         Body[] bodies;
         float thingsAt;
+        const float NowReach = 400f;    // after a jump, places this near load at once; farther ones follow in the background
         bool thingsNow = true;          // load near places at once (start of play, after a jump), not in the background
         int thingsOff = -1, horseRoster = -1, placesLoaded = -1;
         RanchHorse[] horses;
@@ -395,7 +405,8 @@ namespace Ranch
                 // Its meshes come in with it and go out with it (B801): a place out of reach holds no mesh memory.
                 if (on && !ps.Loaded)
                 {
-                    if (now || d < 200f) ps.LoadNow();
+                    if (d < 200f || (now && d < NowReach)) ps.LoadNow();
+                    else if (Freeing || freeSoon) pending = true;          // the area left behind goes first
                     else { ps.Begin(); if (!ps.Poll()) pending = true; }
                 }
                 else if (!on && (ps.Loaded || ps.Loading)) { ps.Release(); letGo++; }
