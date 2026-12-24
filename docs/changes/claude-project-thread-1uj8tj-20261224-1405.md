@@ -1,4 +1,0 @@
-## backlog: Open
-| B758 | User, Dec 24: "After 8pm the \"camp here\" button is in basically the middle of the screen" | built (world map thread): "Camp here" and "Stay the night" now sit in the right-hand action column just above the riding buttons (World.WorldPanels.EveningButton), as tall as the other buttons and as wide as their words, laid out from the screen size on any phone or tablet either way up; stills hud-evening-* | User → world thread | 2026-12-24 | Assets/World/Scripts/WorldPanels.cs, WorldCamp.cs, WorldInn.cs | B514, B406 |
-## decisions: Riding, controls and screen layout
-- **Dec 24 (B758):** "After 8pm the \"camp here\" button is in basically the middle of the screen": the world's evening buttons ("Stay the night", "Camp here") go in the right-hand action column above the riding buttons, not on the left edge mid-screen.

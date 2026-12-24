@@ -490,6 +490,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   The three-dot list is a compact panel.
   The riding HUD covers at most 8% of the screen (15% with the list open), and the middle of the screen stays clear of buttons, on every phone and tablet either way up.
   _(Status: built, awaiting your check)_
+- **Dec 24 (B758):** "After 8pm the \"camp here\" button is in basically the middle of the screen": the world's evening buttons ("Stay the night", "Camp here") go in the right-hand action column above the riding buttons, not on the left edge mid-screen.
 
 ## 9. Horse care and needs
 
