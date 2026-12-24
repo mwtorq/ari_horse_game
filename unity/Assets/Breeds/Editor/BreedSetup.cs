@@ -15,7 +15,9 @@ namespace Breeds.EditorTools
     {
         const string Gen = "Assets/Breeds/Generated";
         // A blend shape at full weight is this much wider (or thicker); breeds set weights from their factors.
-        const float ShapeStep = 0.25f;
+        // The blend shapes hold half a step of change at full weight, so breeds up to 1.5 (the stocky Shetland, Dec 23)
+        // stay under 100: Unity may clamp weights above 100, which capped every breed at 1.25 before.
+        const float ShapeStep = 0.5f;
         static readonly string[] Shapes = { "BreedWide", "BreedDeep", "BreedNeck", "BreedLegs" };
         static readonly Dictionary<string, Mesh> Meshes = new Dictionary<string, Mesh>();
 
