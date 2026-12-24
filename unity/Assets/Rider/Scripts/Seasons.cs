@@ -51,7 +51,8 @@ namespace Rider
             p.gameObject.AddComponent<Seasons>();
             if (p.GetComponent<MidnightSleep>() == null) p.gameObject.AddComponent<MidnightSleep>();
             if (p.GetComponent<RiderStamina>() == null) p.gameObject.AddComponent<RiderStamina>();
-            if (p.GetComponent<SeasonFall>() == null) p.gameObject.AddComponent<SeasonFall>();   // falling snow and leaves (B437)
+            if (p.GetComponent<SeasonFall>() == null) p.gameObject.AddComponent<SeasonFall>();   // falling snow and leaves (B437), spring showers (B439)
+            if (p.GetComponent<SeasonBreath>() == null) p.gameObject.AddComponent<SeasonBreath>();   // breath in the cold (B439)
             // The classic look has winter snow now (B436): let the Style thread's snow prints run there too. By
             // reflection, so this builds whether or not that code has landed.
             var tracks = System.Type.GetType("Style.SnowTracks");
@@ -178,6 +179,7 @@ namespace Rider
             class MatKeep { public Texture map; public Color color; }
             static readonly Dictionary<Material, MatKeep> mats = new Dictionary<Material, MatKeep>();
             static readonly Dictionary<TerrainLayer, Texture2D> layers = new Dictionary<TerrainLayer, Texture2D>();
+            static readonly Dictionary<TerrainLayer, Vector4> remaps = new Dictionary<TerrainLayer, Vector4>();
             /// <summary>Ground-cover heights as loaded (min and max per prototype), so winter can lower them.</summary>
             static readonly Dictionary<TerrainData, Vector2[]> heights = new Dictionary<TerrainData, Vector2[]>();
             const float DriftHeight = 0.45f;
@@ -457,6 +459,13 @@ namespace Rider
                     if (s != Season.Spring)              // summer: sun-dried copy; fall: tawny with fallen leaves
                         t = Resources.Load<Texture2D>("Seasons/" + GroundKey(l.name) + "_" + s.ToString().ToLowerInvariant());
                     l.diffuseTexture = t != null ? t : layers[l];
+                    // The ranch tints its path layer tan (B789); the snowy winter copy has that tint baked into its
+                    // dirt, so the snow patches on it stay white.
+                    if (GroundKey(l.name) == "ranch_path")
+                    {
+                        if (!remaps.ContainsKey(l)) remaps[l] = l.diffuseRemapMax;
+                        l.diffuseRemapMax = t != null ? Vector4.one : remaps[l];
+                    }
                 }
                 // Far ground is drawn from each tile's base map, which has to be baked again to match.
                 if (ground.Count > 0)
@@ -506,6 +515,9 @@ namespace Rider
                 }
                 foreach (var kv in layers)
                     if (kv.Key != null && kv.Value != null) kv.Key.diffuseTexture = kv.Value;
+                foreach (var kv in remaps)
+                    if (kv.Key != null) kv.Key.diffuseRemapMax = kv.Value;
+                remaps.Clear();
                 if (layers.Count > 0)
                     foreach (var t in Terrain.activeTerrains)
                         if (t != null && t.terrainData != null) t.terrainData.SetBaseMapDirty();
