@@ -2177,26 +2177,26 @@
       "model": "PaintHorse",
       "price": 1200,
       "size": 0.74,
-      "legLength": 0.85,
-      "wide": 1.12,
-      "deep": 1.14,
-      "neck": 1.1,
+      "legLength": 0.8,
+      "wide": 1.18,
+      "deep": 1.24,
+      "neck": 1.16,
       "legs": 1.08,
       "edits": [
         {
           "bone": "neck_base",
-          "pitch": -8,
-          "scale": 1.0
+          "pitch": -12,
+          "scale": 0.94
         },
         {
           "bone": "head",
-          "pitch": 6,
-          "scale": 1.0
+          "pitch": 9,
+          "scale": 1.14
         },
         {
           "bone": "BN_Hair_0",
           "pitch": 0.0,
-          "scale": 1.57
+          "scale": 1.66
         }
       ],
       "coats": [
@@ -2251,31 +2251,26 @@
       "model": "PaintHorse",
       "price": 1600,
       "size": 0.48,
-      "legLength": 0.78,
-      "wide": 1.15,
-      "deep": 1.2,
-      "neck": 1.2,
+      "legLength": 0.7,
+      "wide": 1.26,
+      "deep": 1.36,
+      "neck": 1.24,
       "legs": 1.15,
       "edits": [
         {
           "bone": "neck_base",
           "pitch": -4,
-          "scale": 1.0
+          "scale": 0.94
         },
         {
           "bone": "head",
           "pitch": 4,
-          "scale": 1.0
+          "scale": 1.36
         },
         {
           "bone": "BN_Hair_0",
           "pitch": 0.0,
           "scale": 1.66
-        },
-        {
-          "bone": "head",
-          "pitch": 0.0,
-          "scale": 1.12
         }
       ],
       "coats": [
