@@ -278,16 +278,16 @@
         {
           "name": "Black",
           "source": "horse_coat_black.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_black.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_arabian_black.jpg",
           "tint": [
             1,
             1,
             1
           ],
           "hair": [
-            0.22,
-            0.22,
-            0.22
+            0.1,
+            0.1,
+            0.11
           ]
         }
       ],
@@ -404,31 +404,31 @@
         {
           "name": "Black",
           "source": "horse_coat_black.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_black.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_thoroughbred_black.jpg",
           "tint": [
             1,
             1,
             1
           ],
           "hair": [
-            0.22,
-            0.22,
-            0.22
+            0.17,
+            0.13,
+            0.11
           ]
         },
         {
           "name": "Dapple gray",
           "source": "",
-          "texture": "Breeds/Art/Textures/horse_coat_dapplegray.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_thoroughbred_dapplegray.jpg",
           "tint": [
             1,
             1,
             1
           ],
           "hair": [
-            0.9,
-            0.9,
-            0.88
+            0.72,
+            0.66,
+            0.63
           ]
         }
       ],
@@ -875,16 +875,16 @@
         {
           "name": "Dun",
           "source": "",
-          "texture": "Breeds/Art/Textures/horse_coat_dun.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_quarterhorse_dun.jpg",
           "tint": [
             1,
             1,
             1
           ],
           "hair": [
-            0.2,
-            0.17,
-            0.15
+            0.36,
+            0.19,
+            0.12
           ]
         },
         {
@@ -1298,16 +1298,16 @@
         {
           "name": "Dapple gray",
           "source": "",
-          "texture": "Breeds/Art/Textures/horse_coat_dapplegray.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_shetlandpony_dapplegray.jpg",
           "tint": [
             1,
             1,
             1
           ],
           "hair": [
-            0.9,
-            0.9,
-            0.88
+            0.5,
+            0.5,
+            0.5
           ]
         }
       ],
@@ -1779,16 +1779,16 @@
         {
           "name": "Black",
           "source": "horse_coat_black.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_black.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_percheron_black.jpg",
           "tint": [
             1,
             1,
             1
           ],
           "hair": [
-            0.22,
-            0.22,
-            0.22
+            0.13,
+            0.13,
+            0.15
           ]
         }
       ],
@@ -2255,16 +2255,16 @@
         {
           "name": "Dun",
           "source": "",
-          "texture": "Breeds/Art/Textures/horse_coat_dun.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_icelandic_dun.jpg",
           "tint": [
             1,
             1,
             1
           ],
           "hair": [
-            0.2,
-            0.17,
-            0.15
+            0.12,
+            0.11,
+            0.1
           ]
         },
         {
@@ -2399,16 +2399,16 @@
         {
           "name": "Palomino",
           "source": "horse_coat_palomino.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_palomino.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_tennesseewalkinghorse_palomino.jpg",
           "tint": [
             1,
             1,
             1
           ],
           "hair": [
-            0.99,
-            0.98,
-            0.96
+            1.0,
+            0.97,
+            0.9
           ]
         },
         {
@@ -2845,7 +2845,7 @@
         {
           "name": "Palomino",
           "source": "",
-          "texture": "Ranch/Art/Textures/horse_coat_palomino.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_pasofino_palomino.jpg",
           "tint": [
             1,
             1,
