@@ -41,7 +41,7 @@ namespace Jobs
                 if (d > HideFrom) { if (shown[i] != null) { Destroy(shown[i]); shown[i] = null; } continue; }
                 if (d > ShowFrom || shown[i] != null) continue;
                 var go = Make(i);
-                if (go == null) continue;
+                if (go == null) { checkAt = Time.time + 10f; continue; }    // no herd horse of that kind loaded: look again later
                 shown[i] = go;
             }
         }
