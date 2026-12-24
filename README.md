@@ -545,6 +545,8 @@ Use those only for testing a branch.
   Bedding, water buckets, lamps, hay bales, the hand pump and trough are inside.
 - **Tack room and food room** in the barn's lean-to, with their own outside door: saddle racks, bridles, blankets and a trunk in front; hay stack, grain drums and sacks behind.
   The food room runs to the back of the barn and has a walk-through door onto the end of the aisle.
+  The two trash cans stand in the far corner by the barn wall, clear of the doorway between the rooms.
+- **No climbing onto small props**: step onto a can, drum, stool, crate or table by accident and you are set back on the floor where you stood.
 - **Practice arena:** a fenced ring beside the home pasture where two buttons put jumps and barrels up or away (buy more at Mark's).
   The old fence stands whole and only looks worn until you mend it.
 - **Walk-in ranch house:** a front door that swings open, a kitchen side door toward the barn, hall with stairs, living room with a brick fireplace, farm kitchen, mudroom, and upstairs your bedroom, Nina's old room and a bathroom.
