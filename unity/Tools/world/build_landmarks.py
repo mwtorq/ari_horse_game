@@ -2871,6 +2871,40 @@ def lm_mall_in(m):
         m.box(mt, (-14.0 + k * 14.0, y1 - 0.1, 3.0), (6.0, 0.1, 1.0))
     for y in (-8.0, 8.0):
         pendant(m, 0, y, 11.5, drop=4.0, shade="g_gold")
+    # realism pass: hanging shop name boards, mannequins in the windows, a mall map, carts, bins and food-court menus
+    names = (("BOOTS", "TOYS", "SADDLERY", "BOOKS", "SHOES"), ("JEANS", "GIFTS", "PHONES", "SPORTS", "HATS"))
+    for sx in (-1, 1):
+        for k in range(N):
+            yc = Y0 + (k + 0.5) * step
+            bx = sx * (SX - 1.4)
+            m.box(signs[(k + (sx > 0)) % 5], (bx, yc - 1.0, 3.9), (2.2, 0.08, 0.55))
+            for e in (-0.9, 0.9):
+                m.beam("t_iron", (bx + e, yc - 1.0, 4.17), (bx + e, yc - 1.0, 5.0), 0.015)
+            text(m, names[sx > 0][k], bx, yc - 1.05, 3.9, 0.26, "t_white", depth=0.01)
+            mx = sx * (SX + 0.6)
+            m.cyl("t_stone", (mx, yc - 2.0, 0.0), 0.2, 0.04, sides=10)
+            m.cyl("t_iron", (mx, yc - 2.0, 0.04), 0.02, 0.9, sides=6)
+            m.cyl(signs[(k + 2) % 5], (mx, yc - 2.0, 0.9), 0.16, 0.6, sides=10, r1=0.2)
+            m.cyl(signs[(k + 2) % 5], (mx, yc - 2.0, 0.5), 0.2, 0.4, sides=10, r1=0.16)
+            m.cyl("t_white", (mx, yc - 2.0, 1.62), 0.1, 0.18, sides=10, r1=0.07)
+            for q in range(2):                                    # lit ceiling panels in each shop
+                m.box("lamp_bulb", (sx * (SX + (x1 - SX) * (0.3 + 0.4 * q)), yc, 4.98), (1.2, 0.6, 0.03))
+    m.box("t_iron", (-3.0, -15.0, 1.0), (1.4, 0.15, 2.0))                    # mall map
+    m.box("t_white", (-3.0, -15.08, 1.2), (1.2, 0.02, 1.4))
+    for q in range(6):
+        m.box(signs[q % 5], (-3.4 + (q % 3) * 0.4, -15.1, 0.8 + (q // 3) * 0.6), (0.3, 0.02, 0.4))
+    text(m, "YOU ARE HERE", -3.0, -15.1, 1.75, 0.08, "t_red", depth=0.005)
+    for k, (cy_, mt) in enumerate(((-4.0, "t_blue"), (14.0, "t_red"))):    # kiosk carts in the concourse
+        m.box("t_wood", (3.5, cy_, 0.55), (2.0, 1.0, 1.0))
+        for e in (-0.9, 0.9):
+            m.cyl("t_iron", (3.5 + e, cy_, 1.05), 0.03, 1.2, sides=6)
+        m.box(mt, (3.5, cy_, 2.3), (2.4, 1.4, 0.08))
+        display(m, 3.5, cy_, 0.0, 1.6, 0.8, seed=360 + k)
+    for y in (-10.0, 6.0, 18.0):
+        for sx in (-1, 1):
+            m.cyl("g_black", (sx * 5.8, y, 0.0), 0.25, 0.8, sides=10)
+    for k, word in enumerate(("PIZZA", "TACOS", "NOODLES")):
+        text(m, word, -14.0 + k * 14.0, y1 - 0.16, 3.0, 0.4, "t_white", depth=0.01)
     return 56, 50, 17.0
 
 
