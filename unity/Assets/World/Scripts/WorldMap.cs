@@ -55,8 +55,8 @@ namespace World
         Color32[] fogPixels;
         bool fogDirty, dirtySave, whole, foundSeaCity, loaded;
         float nextScan;
-        int found, found2, found3, found4, found5;         // bit i: places[i] has been reached (30 a block, B674/B688: 150 places)
-        public const int MaxPlaces = 150;
+        int found, found2, found3, found4, found5, found6, found7;   // bit i: places[i] has been reached (30 a block, B674/B688/B750: 210 places)
+        public const int MaxPlaces = 210;
         int picked = -1;                           // place chosen on the map, waiting for "Travel"
         string toast;
         float toastUntil, fadeUntil;
@@ -104,6 +104,8 @@ namespace World
             found3 = getInt(PlacesKey + "_c", 0);
             found4 = getInt(PlacesKey + "_d", 0);
             found5 = getInt(PlacesKey + "_e", 0);
+            found6 = getInt(PlacesKey + "_f", 0);
+            found7 = getInt(PlacesKey + "_g", 0);
             found = getInt(PlacesKey, -1);
             if (found < 0)
             {
@@ -161,6 +163,8 @@ namespace World
             setInt(PlacesKey + "_c", found3);
             setInt(PlacesKey + "_d", found4);
             setInt(PlacesKey + "_e", found5);
+            setInt(PlacesKey + "_f", found6);
+            setInt(PlacesKey + "_g", found7);
             setInt(Key + "half", Mathf.RoundToInt(half));
         }
 
@@ -174,12 +178,12 @@ namespace World
         }
 
         // found places: 30 per saved number (places 30 and up were added with the homesteads, B406)
-        bool Found(int i) => i >= 0 && i < MaxPlaces && ((i < 30 ? found : i < 60 ? found2 : i < 90 ? found3 : i < 120 ? found4 : found5) & (1 << (i % 30))) != 0;
+        bool Found(int i) => i >= 0 && i < MaxPlaces && ((i < 30 ? found : i < 60 ? found2 : i < 90 ? found3 : i < 120 ? found4 : i < 150 ? found5 : i < 180 ? found6 : found7) & (1 << (i % 30))) != 0;
         void Mark(int i)
         {
             if (i < 0 || i >= MaxPlaces) return;
             int bit = 1 << (i % 30);
-            if (i < 30) found |= bit; else if (i < 60) found2 |= bit; else if (i < 90) found3 |= bit; else if (i < 120) found4 |= bit; else found5 |= bit;
+            if (i < 30) found |= bit; else if (i < 60) found2 |= bit; else if (i < 90) found3 |= bit; else if (i < 120) found4 |= bit; else if (i < 150) found5 |= bit; else if (i < 180) found6 |= bit; else found7 |= bit;
         }
 
         // farms, homesteads and villages are big yards: riding past the gate counts (B513)

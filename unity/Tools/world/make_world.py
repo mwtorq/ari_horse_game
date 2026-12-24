@@ -2353,8 +2353,8 @@ _north_late = ([(t_[1], P[t_[0]][0], P[t_[0]][1], 0) for t_ in TOWNS[8:]] + [(na
                + LATE_PLACES)                          # the north (B711), after PR 434's places
 for n_, x_, z_, r_ in COUNTRY_PLACES + _north_late:
     map_places.append({"name": n_, "x": float(x_), "z": float(z_), "hidden": False, **({"r": float(r_)} if r_ else {})})
-if len(map_places) > 150:
-    raise SystemExit("too many map places for WorldMap.MaxPlaces (150): %d" % len(map_places))
+if len(map_places) > 210:
+    raise SystemExit("too many map places for WorldMap.MaxPlaces (210): %d" % len(map_places))
 print("map places", len(map_places))
 for name, model in (("Shell Theater", "MerTheater"), ("Kelp Stables", "MerStable")):
     x, z = MER_SPOTS[name]
