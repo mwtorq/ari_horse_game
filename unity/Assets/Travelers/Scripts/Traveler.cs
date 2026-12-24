@@ -31,6 +31,10 @@ namespace Travelers
         public bool turning;
         public float turnAt, turnedAt = -100f;
         public bool talkedOnce;
+        // On the road: a hello as you pass, a rest now and then, a stretch at a trot.
+        public float hailAgainAt, hailUntil, restAt, restUntil, trotAt, trotUntil;
+        public string hail = "";
+        public bool Resting => UnityEngine.Time.time < restUntil;
 
         public string Title => $"{name}, {kind}";
 
@@ -164,6 +168,17 @@ namespace Travelers
             catch (System.Exception e) { Debug.LogWarning("[Travelers] hat: " + e.Message); }
             try { Rider.TallBoots.Fit(fig.gameObject); }          // tall boots tucked over the breeches, as on your rider
             catch (System.Exception e) { Debug.LogWarning("[Travelers] boots: " + e.Message); }
+            // The load behind the saddle goes with the trade; the horse is a little bigger or smaller.
+            try
+            {
+                Color[] leathers = { new Color(0.46f, 0.3f, 0.17f), new Color(0.36f, 0.23f, 0.13f), new Color(0.55f, 0.38f, 0.22f), new Color(0.3f, 0.2f, 0.13f) };   // saddle browns, lit like the saddle
+                Color[] blankets = { new Color(0.55f, 0.5f, 0.42f), new Color(0.4f, 0.41f, 0.42f), new Color(0.45f, 0.16f, 0.13f), new Color(0.16f, 0.2f, 0.3f), new Color(0.3f, 0.34f, 0.22f), new Color(0.62f, 0.55f, 0.38f) };
+                bool withBags = kind != "trail rider" || r.Next(3) == 0;
+                bool withRoll = kind == "trail rider" || kind == "camp cook" || r.Next(2) == 0;
+                horse.Pack(withBags, withRoll, leathers[r.Next(leathers.Length)], blankets[r.Next(blankets.Length)]);
+                horse.transform.localScale = Vector3.one * (0.95f + (float)r.NextDouble() * 0.09f);
+            }
+            catch (System.Exception e) { Debug.LogWarning("[Travelers] pack: " + e.Message); }
             try { Face(fig.gameObject, app, r); }
             catch (System.Exception e) { Debug.LogWarning("[Travelers] face: " + e.Message); }
         }
@@ -206,10 +221,14 @@ namespace Travelers
             One(0.7f, 90f, "Id_BrowLow", "Id_BrowArch", "Id_BrowDown");
             One(0.3f, 80f, "Id_Dimples");
             if (tired || r.Next(4) == 0) id["Id_EyeBags"] = F(30f, 90f);   // weathered from the road
+            One(0.6f, 100f, "Id_EyesUp", "Id_EyesDown", "Id_EyesHooded", "Id_EyesNarrow");
+            One(0.6f, 100f, "Id_FaceFull", "Id_FaceLean");
+            bool older = r.Next(3) == 0;                                     // one in three is past middle age
+            if (older) { id["Id_Older"] = F(55f, 100f); if (!id.ContainsKey("Id_EyeBags")) id["Id_EyeBags"] = F(30f, 70f); }
             string[] ids = { "Id_NoseWide", "Id_NoseNarrow", "Id_NoseLong", "Id_NoseUp", "Id_NoseHump", "Id_NoseFlat", "Id_JawWide", "Id_JawNarrow",
                              "Id_ChinLong", "Id_ChinOut", "Id_ChinIn", "Id_ChinCleft", "Id_CheekFull", "Id_CheekBones", "Id_CheekLow", "Id_LipsFull",
                              "Id_LipsThin", "Id_MouthWide", "Id_LipBowed", "Id_MouthHigh", "Id_MouthLow", "Id_BrowLow", "Id_BrowArch", "Id_BrowDown",
-                             "Id_Dimples", "Id_EyeBags" };
+                             "Id_Dimples", "Id_EyeBags", "Id_EyesUp", "Id_EyesDown", "Id_EyesHooded", "Id_EyesNarrow", "Id_Older", "Id_FaceFull", "Id_FaceLean" };
             foreach (var smr in fig.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
                 var im = smr.sharedMesh;
@@ -242,13 +261,22 @@ namespace Travelers
             Color[] hair = { new Color(0.24f, 0.15f, 0.09f), new Color(0.15f, 0.09f, 0.055f), new Color(0.36f, 0.17f, 0.08f),
                              new Color(0.42f, 0.29f, 0.17f), new Color(0.035f, 0.03f, 0.028f), new Color(0.78f, 0.62f, 0.38f),
                              new Color(0.56f, 0.42f, 0.25f) };
-            Color hc = !girl && r.Next(5) == 0 ? new Color(0.5f, 0.48f, 0.45f) : hair[r.Next(hair.Length)];
-            if (app.skin == "black" && r.Next(3) > 0) hc = new Color(0.035f, 0.03f, 0.028f);
+            // Older travelers are often gray (men and women); a few younger men too.
+            Color gray = new Color(0.5f, 0.48f, 0.45f), silver = new Color(0.72f, 0.71f, 0.69f);
+            Color hc = older && r.Next(3) > 0 ? (r.Next(2) == 0 ? gray : silver) : !girl && r.Next(8) == 0 ? gray : hair[r.Next(hair.Length)];
+            if (app.skin == "black" && !older && r.Next(3) > 0) hc = new Color(0.035f, 0.03f, 0.028f);
+            // Brows go with the hair: darker under black hair, lighter and warmer or grayer under fair and gray hair.
+            float lum = 0.3f * hc.r + 0.59f * hc.g + 0.11f * hc.b, top = Mathf.Max(hc.r, Mathf.Max(hc.g, hc.b), 0.01f);
+            float bf = Mathf.Clamp(Mathf.Sqrt(lum / 0.17f), 0.45f, 1.9f);
+            Color brow = Color.Lerp(Color.white, new Color(hc.r / top, hc.g / top, hc.b / top), 0.4f) * bf;
+            brow.a = 1f;
             foreach (var smr in fig.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
-                if (!smr.name.StartsWith("Hair_")) continue;
+                bool isBrow = smr.name == "Eyebrows";
+                if (!isBrow && !smr.name.StartsWith("Hair_")) continue;
                 smr.GetPropertyBlock(faceBlock);
-                faceBlock.SetColor(BaseColor, hc);
+                Color bc = smr.sharedMaterial != null && smr.sharedMaterial.HasProperty(BaseColor) ? smr.sharedMaterial.GetColor(BaseColor) : Color.white;
+                faceBlock.SetColor(BaseColor, isBrow ? new Color(bc.r * brow.r, bc.g * brow.g, bc.b * brow.b, bc.a) : hc);
                 smr.SetPropertyBlock(faceBlock);
             }
             Debug.Log($"[Travelers] face {name}: {string.Join(" ", System.Linq.Enumerable.Select(id, kv => kv.Key.Substring(3) + " " + kv.Value.ToString("0")))}; skin {app.skin} tone {tone.r:0.00}/{tone.g:0.00}/{tone.b:0.00}, smile {w[0]:0}, brows {w[1]:0}, tired {w[2]:0}, hair {hc.r:0.00}");

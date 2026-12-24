@@ -649,6 +649,7 @@ Use those only for testing a branch.
   A **Hats** page has riding helmets (with harness) and Western hats: a black helmet and a tan hat at Ray's, and twelve colors at Nora's.
   Hats can be part of your show outfit.
   Hats sit down on the head, with the hair pressed flat under them.
+  The hair at the temples and over the ears stays in place below the brim, and a bun is let down into a ponytail under a hat.
   Western hats are wool felt with a creased cattleman crown and a rolled brim.
   Riding helmets are matte velvet with a button on top and a ribbon bow at the back.
   The cloth shows its folds.
@@ -756,8 +757,13 @@ Use those only for testing a branch.
 - **Travelers on horseback** on the country roads (B790): a few each game day, never more than two near you at once, out between 7 AM and 7:30 PM and never in a town, a farm or on your ranch.
   Each rides a tacked horse of a riding breed (Quarter Horse, Morgan, Mustang, Arabian and others) in a random coat, Western or English, with the rider seated in the saddle, feet in the irons, dressed for the season (tees in summer, sweaters and jackets in winter),
   most English riders in a helmet and many Western riders in a felt hat.
-  Each has a face of their own: a different nose, jaw, chin, cheeks, mouth and brows, some weathered from the road (26 MakeHuman face shapes, on the travelers only), skin tones over a wide range, a resting smile or road-tired brows, and hair from blonde and auburn to black and gray.
+  Each has a face of their own: a different nose, jaw, chin, cheeks, mouth, eyelids and brows, a fuller or leaner face, some older and gray, some weathered from the road (33 MakeHuman face shapes, on the travelers only),
+  skin tones over a wide range, a resting smile or road-tired brows, and hair from blonde and auburn to black and gray.
   They walk or trot on the right-hand side of the road, stop for you, and turn back at a town's edge.
+  They carry their load behind the saddle: leather saddlebags, a rolled blanket, or both, in different colors, and English saddles sit on pads of different colors.
+  Their horses differ a little in size.
+  As you pass they slow to a walk, turn to look at you and say hello.
+  Now and then one pulls up to let the horse graze, or takes a stretch at a trot.
   Ride or walk up and press **Talk**: **Buy** apples, sugar cubes, spring water, power grain or elixirs from their saddlebags;
   **Sell** them herbs, mushrooms, flowers, firewood and other finds for more than a shop pays;
   **News** for a tip about the land;

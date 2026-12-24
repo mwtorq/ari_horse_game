@@ -53,6 +53,14 @@ ID = {
     'Id_MouthLow': {T + 'mouth/mouth-trans-down': 0.6},
     'Id_CheekLow': {T + 'cheek/l-cheek-trans-down': 0.8, T + 'cheek/r-cheek-trans-down': 0.8},
     'Id_LipBowed': {T + 'mouth/mouth-cupidsbow-incr': 0.8},
+    # part 5: eyelid shapes (lids only, the eyeballs stay put) and an older face
+    'Id_EyesUp': {T + 'eyes/l-eye-corner2-up': 0.7, T + 'eyes/r-eye-corner2-up': 0.7},
+    'Id_EyesDown': {T + 'eyes/l-eye-corner2-down': 0.7, T + 'eyes/r-eye-corner2-down': 0.7},
+    'Id_EyesHooded': {T + 'eyes/l-eye-eyefold-down': 0.7, T + 'eyes/r-eye-eyefold-down': 0.7},
+    'Id_EyesNarrow': {T + 'eyes/l-eye-height2-decr': 0.5, T + 'eyes/r-eye-height2-decr': 0.5},
+    'Id_Older': {T + 'head/head-age-incr': 0.6},
+    'Id_FaceFull': {T + 'head/head-fat-incr': 0.45},
+    'Id_FaceLean': {T + 'head/head-fat-decr': 0.5},
 }
 # part 4: every mix at 1.6 times (weights 0-100 in the game reach further from the riders' own face)
 ID = {n: {u: w * 1.6 for u, w in mix.items()} for n, mix in ID.items()}
@@ -76,6 +84,13 @@ basemesh = HumanService.deserialize_from_dict(hi, s)
 pc.bake_shape_keys()
 pc.FACE_SHAPES = ID
 world, shapes = pc.face_unit_deltas(basemesh, os.path.join(MPFB_SRC, 'data', 'targets', 'expression', 'units', 'caucasian'))
+# The whole-head shapes also move the skull, which the hair and hats do not follow: keep them to the face
+# (in front of the ears, below the hairline), fading out toward the back and the top of the head.
+top = float(world[:, 2].max())
+def ramp(v, a, b): return np.clip((v - a) / (b - a), 0.0, 1.0)
+facemask = (1.0 - ramp(world[:, 1], -0.03, 0.02)) * (1.0 - ramp(world[:, 2], top - 0.105, top - 0.07))
+for n in ('Id_Older', 'Id_FaceFull', 'Id_FaceLean'):
+    shapes[n] = shapes[n] * facemask[:, None]
 moving = np.zeros(len(world), bool)
 for d in shapes.values(): moving |= np.abs(d).max(1) > 1e-5
 idx = np.nonzero(moving)[0]
