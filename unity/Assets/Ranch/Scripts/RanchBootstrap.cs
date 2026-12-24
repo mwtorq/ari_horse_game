@@ -99,6 +99,7 @@ namespace Ranch
                 if (urp != null)
                 {
                     urp.supportsHDR = false;
+                    urp.maxAdditionalLightsCount = Mathf.Min(urp.maxAdditionalLightsCount, 2);   // lamps per object (B790)
                     urp.shadowDistance = Mathf.Min(urp.shadowDistance, 45f);
                     urp.shadowCascadeCount = 1;
                     urp.mainLightShadowmapResolution = 1024;
