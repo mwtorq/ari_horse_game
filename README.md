@@ -316,7 +316,7 @@ and every named person has their own face, hair, build, hat and shirt (Gary, Jua
 and nobody stands or sways in step with the person next to them.
 The background townsfolk have calm, relaxed eyes, with the upper lids resting just over the iris instead of a wide-eyed stare.
 Nobody's head tips over to one side as they talk.
-Their hands rest in a loose, natural curl at their sides, fingers bent gently toward the palm and the thumb alongside.
+Their hands rest in a loose, natural curl at their sides, fingers together and bent gently toward the palm and the thumb alongside.
 Their everyday clothes are muted too: no neon trim or loud magenta tops, no sunglasses floating off a face, natural skin tones, and darker faces that still show their features in bright sun.
 People look at whoever they are chatting with and now and then glance at someone passing.
 Someone standing alone lets their gaze wander over the street with small, level turns of the head and shifts round a little from time to time instead of holding one pose.
