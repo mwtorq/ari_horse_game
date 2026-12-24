@@ -206,6 +206,7 @@ Farther out:
   a carousel plaza (step up among round carved horses with manes, tails, ears, bridles and gold-trimmed saddles;
   a ticket booth) and the bronze Horse and Rider Plaza (every one of the 54 places on the World map now has a way in,
   and the new City Hall, arena stables, park café, office tower and tavern stand in their places in the city).
+  Front desks, ticket counters and the opera's grand stairs inside these places are smooth marble rather than rough fieldstone.
   It also has a Main Street of shops, a market square and the Grand Hotel, with the City Horse Market on the southwest edge where the road comes in and a gem mine just outside
 - **desert** dunes and a desert village to the southwest
 - snowy **tundra** and a winter village to the southeast
