@@ -392,6 +392,9 @@ namespace Rider
                 float fx = f.x / shape.hug.rx0, fy = (f.y - shape.hug.cy) / shape.hug.ry0;
                 bool forehead = fy < -0.05f && Mathf.Abs(fx) < 0.84f * -fy;
                 drop[i] = tag == "F" && forehead && f.z < rimz && f.z > rimz - 0.045f;
+                // Below the rim at the temples and over the ears the hair stays where it is: pressed in there it sank
+                // under the scalp and left it bare (the brim covers the step at the rim).
+                if (!forehead && f.z < rimz) continue;
                 Vector3 q = shape.hug.Squash(f);
                 if ((q - f).sqrMagnitude < 1e-10f) continue;
                 v[i] = bodyToHair.MultiplyPoint3x4(fit.ToGame(q));
