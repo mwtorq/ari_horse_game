@@ -4243,6 +4243,27 @@ def lm_gallery_in(m):
     for k in range(5):
         m.cyl("g_black", (-15.0 + k * 7.5, y1 - 0.5, 7.1), 0.09, 0.3, sides=8)
     desk(m, -12.0, -6.0, 0.0, w=2.6, d=0.7, h=1.05, mat="t_white", top="t_wood", screens=1)
+    # second pass: lay-lights in the white ceiling (frosted panels in deep frames), another bench, two more
+    # sculptures on plinths and a gallery guide stand
+    for i in range(3):
+        for j in range(2):
+            lx, ly = -10.0 + i * 10.0, 0.0 + j * 9.0
+            m.box("t_white", (lx, ly, 7.5 - 0.25), (5.2, 4.2, 0.5))
+            m.box("lamp_glass", (lx, ly, 7.5 - 0.52), (4.6, 3.6, 0.03))
+            for q in (-1, 1):
+                m.box("t_trim", (lx + q * 0.77, ly, 7.5 - 0.55), (0.05, 3.6, 0.05))
+                m.box("t_trim", (lx, ly + q * 0.6, 7.5 - 0.55), (4.6, 0.05, 0.05))
+    benches(m, -1.1, 12.0, 0.0, 1, gap=1.0)
+    for k, (px, py) in enumerate(((-4.5, 9.0), (4.5, 9.0))):
+        m.box("t_white", (px, py, 0.5), (0.8, 0.8, 1.0))
+        if k:
+            m.cyl("t_iron", (px, py, 1.0), 0.32, 0.9, sides=12, r1=0.12)
+            m.cyl("g_gold", (px, py, 1.9), 0.18, 0.3, sides=12)
+        else:
+            m.beam("t_blue", (px - 0.3, py, 1.0), (px + 0.25, py, 2.2), 0.08)
+            m.beam("t_blue", (px + 0.25, py, 2.2), (px - 0.2, py, 2.6), 0.07)
+    m.box("t_iron", (2.5, -7.0, 0.55), (0.05, 0.05, 1.1))
+    m.box("t_white", (2.5, -7.05, 1.15), (0.6, 0.03, 0.4), rot=(math.radians(-20), 0, 0))
     return 36, 30, 19.0
 
 
@@ -4581,6 +4602,14 @@ def lm_busdepot_in(m):
             m.cyl("t_iron", (x - 2.0, y + 0.9, 0.24), 0.05, 2.8, sides=6)
             m.box("t_blue", (x - 2.0, y + 0.88, 2.8), (1.4, 0.06, 0.6))
             text(m, "BAY " + str(k * 3 + i + 1), x - 2.0, y + 0.84, 2.8, 0.22, "t_white", depth=0.01)
+    # second pass: the plain ceiling gets steel beams with a lit strip between each pair, and painted ceiling
+    # hangers for the departure signs
+    for k in range(8):
+        bx_ = x0 + 1.5 + k * (x1 - x0 - 3.0) / 7
+        m.box("t_iron", (bx_, (y0 + y1) / 2, 7.6 - 0.22), (0.22, y1 - y0 - 0.1, 0.44))
+        if k < 7:
+            m.box("lamp_bulb", (bx_ + (x1 - x0 - 3.0) / 14, (y0 + y1) / 2, 7.6 - 0.03), (0.3, y1 - y0 - 2.0, 0.03))
+    m.box("t_iron", (0, (y0 + y1) / 2, 7.6 - 0.1), (x1 - x0 - 0.1, 0.18, 0.2))
     return 58, 58, 8.5
 
 
