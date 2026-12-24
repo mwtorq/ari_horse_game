@@ -378,7 +378,8 @@ namespace Rider
             var bodyToHair = hairToBody.inverse;
             var v = source.vertices;
             if (v == null || v.Length == 0) return null;
-            int moved = 0;
+            int moved = 0, dropped = 0, kept = 0;
+            Vector3 lo = Vector3.one * 9f, hi = -Vector3.one * 9f;
             var drop = new bool[v.Length];
             for (int i = 0; i < v.Length; i++)
             {
@@ -387,12 +388,20 @@ namespace Rider
                 // it is under the hat (dark shards in the stills): leave it out, as hair pulled back under a hat.
                 // The back, where the ponytail hangs, keeps its hair; the boy's short hair keeps its sideburns.
                 float rimz = shape.hug.RimAt(f.x, f.y);
-                drop[i] = tag == "F" && f.z < rimz && f.z > rimz - 0.045f && f.y < shape.hug.cy + 0.02f;
+                // Only over the forehead (within about 40 degrees of straight ahead): at the temples and over the
+                // ears the hair stays where it is, or the scalp shows bare between the brim and the ear (B790).
+                float fx = f.x / shape.hug.rx0, fy = (f.y - shape.hug.cy) / shape.hug.ry0;
+                bool forehead = fy < -0.05f && Mathf.Abs(fx) < 0.84f * -fy;
+                drop[i] = tag == "F" && forehead && f.z < rimz && f.z > rimz - 0.045f;
+                if (drop[i]) dropped++;
+                if (!forehead && f.z < rimz) { kept++; continue; }
+                lo = Vector3.Min(lo, f); hi = Vector3.Max(hi, f);
                 Vector3 q = shape.hug.Squash(f);
                 if ((q - f).sqrMagnitude < 1e-10f) continue;
                 v[i] = bodyToHair.MultiplyPoint3x4(fit.ToGame(q));
                 moved++;
             }
+            Debug.Log($"[Headwear] hair {source.name} {tag} {kind}: {v.Length} verts, pressed {moved}, left out {dropped}, kept below the rim {kept}, pressed span {lo:F3}..{hi:F3}, cy {shape.hug.cy:F3}");
             var m = Object.Instantiate(source);
             m.name = HairKey(source.name, tag, kind);
             m.vertices = v;
