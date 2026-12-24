@@ -460,6 +460,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 19:** the user's iPad is a 9th-gen iPad (A13, 3 GB); size memory for it.
 - **Dec 20, 3:40 PM (B328):** "ipad crashes MUST be fixed."
 - **Dec 23 (B540):** draw what is visible, and don't keep what isn't visible in memory, for low-memory devices.
+- **Dec 23, 8:43 PM CST (B800-B803):** "ensure ideal memory management overall but particularly for ipad." Memory now has its own work stream. Phone and tablet builds use no static batching, so each model is held once and nothing is copied. Far places keep their meshes out of memory until you come near. Every build logs its memory numbers.
 
 ## 20. Profiles, saves and accounts
 
