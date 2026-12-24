@@ -36,3 +36,26 @@ def masonry(name, base, seed, rows, wide, mortar):
 
 masonry("mer_stone.png", (150, 138, 116), 11, 12, 150, (96, 90, 78))
 masonry("mer_mosaic.png", (132, 124, 106), 12, 18, 96, (88, 82, 72))
+
+
+def pearl(name, seed):
+    """Shell stone for the sea city's columns and trim: warm cream with soft mother-of-pearl patches (pink, lilac,
+    aqua, gold), calm and low in contrast so it reads as polished shell under the blue water. Tileable."""
+    import numpy as np
+    S = 512
+    r = np.random.default_rng(seed)
+    tints = np.array([(238, 200, 200), (210, 200, 236), (192, 228, 222), (236, 220, 186)], np.float32)
+    fields = []
+    for k in range(4):                                   # one wrapped soft field per tint
+        g = np.tile(r.random((6, 6)).astype(np.float32), (3, 3))
+        big = Image.fromarray((g * 255).astype(np.uint8)).resize((S * 3, S * 3), Image.BICUBIC)
+        fields.append(np.asarray(big, np.float32)[S:2 * S, S:2 * S] / 255.0)
+    w = np.exp(np.stack(fields, -1) * 9.0)
+    w /= w.sum(-1, keepdims=True)
+    a = (w[..., None] * tints).sum(-2)
+    a = np.array((226, 216, 200), np.float32) * 0.35 + a * 0.65 + r.normal(0, 1.5, (S, S, 1)).astype(np.float32)
+    Image.fromarray(np.clip(a, 0, 230).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.0)).save(os.path.join(out, name))
+    print("made ->", os.path.join(out, name))
+
+
+pearl("mer_shell.png", 13)

@@ -762,7 +762,8 @@ namespace Style
         /// paint_mer_stone.py) in place of the busy photo stone it shares with the town.</summary>
         static Texture2D SeaStone(string material)
         {
-            string n = material.StartsWith("Town_m_stone") ? "mer_stone" : material.StartsWith("Town_m_mosaic") ? "mer_mosaic" : null;
+            string n = material.StartsWith("Town_m_stone") ? "mer_stone" : material.StartsWith("Town_m_mosaic") ? "mer_mosaic"
+                : material.StartsWith("Town_m_shell") ? "mer_shell" : null;
             if (n == null) return null;
             if (!painted.TryGetValue(n, out var copy)) { copy = Resources.Load<Texture2D>("Style/Tex/" + n); painted[n] = copy; }
             return copy;
