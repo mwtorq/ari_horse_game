@@ -56,7 +56,8 @@ namespace Jobs.EditorTools
                     ("SignBoard", 9.5f, 12f, 90f), ("StreetLamp", 8f, 16f, 0f),
                     ("FairTent", 12f, 19.5f, 0f), ("Barrel", 10.6f, 16.8f, 0f), ("RoadSignHorse", 8.5f, 10.5f, 0f), ("HitchRail", 8f, 23f, 0f),
                     ("Bench", 9f, 25.5f, 90f), ("TrashCan", 9f, 23.8f, 0f), ("FlowerPot", 13.8f, 11.6f, 0f), ("FlowerPot", 13.8f, 22f, 0f), ("TreeGrate", 7f, 4f, 0f),
-                    ("Banner0", 8.2f, 7.5f, 0f), ("Banner1", 8.2f, 13f, 0f), ("Banner0", 8.2f, 18.5f, 0f), ("Banner1", 8.2f, 21.5f, 0f), ("Banner0", 8.2f, 27f, 0f) },
+                    ("Banner0", 8.2f, 7.5f, 0f), ("Banner1", 8.2f, 13f, 0f), ("Banner0", 8.2f, 18.5f, 0f), ("Banner1", 8.2f, 21.5f, 0f), ("Banner0", 8.2f, 27f, 0f),
+                    ("FanGear", 12.9f, 14f, 0f), ("FanGear", 12.9f, 19.5f, 0f) },
                 coworker = ("Marcus", "Background_Male_Adult_14", "fan shop", 12f, 11.5f) },
             new Site { id = "park", name = "Central Park", x = 3709f, z = 3609f, face = 0f,
                 kit = new[] { ("HitchRail", 30f, 5f, 0f), ("WaterTrough", 30f, 8.5f, 0f), ("Bench", 29f, -4f, 180f),
@@ -101,6 +102,10 @@ namespace Jobs.EditorTools
                         {
                             try { JobsBales.Stack(t, At(t, k.o, k.s), site.face + k.turn, seed++, k.model == "HayBig"); props++; }
                             catch (Exception e) { Debug.LogWarning("[Jobs] bales skipped, plain stack instead: " + e.Message); if (Town("HayStack", At(t, k.o, k.s), site.face + k.turn, t) != null) props++; }
+                        }
+                        else if (k.model == "FanGear")
+                        {
+                            if (JobsBanners.Gear(t, At(t, k.o, k.s), site.face + k.turn) != null) props++;
                         }
                         else if (k.model.StartsWith("Banner"))
                         {
