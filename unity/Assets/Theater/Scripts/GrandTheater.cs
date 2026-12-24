@@ -411,6 +411,7 @@ namespace Theater
             }
             if (stage.hoop != null) stage.hoop.SetActive(a == Act.Trick);
             foreach (var ch in actHorses) TheaterCostume.Dress(ch);     // plume and spangled show blanket for the act
+            if (player.riderFigure != null) TheaterRiderCostume.Dress(player.riderFigure.gameObject);   // red show coat and top hat
             if (!rehearsal) foreach (var l in stage.houseLights) if (l != null) l.intensity *= 0.35f;   // a rehearsal keeps the house lights up
             cues = Routine(a);
             cueScore = new float[cues.Length];
@@ -568,6 +569,7 @@ namespace Theater
         {
             running = false;
             foreach (var ch in actHorses) TheaterCostume.Undress(ch);
+            TheaterRiderCostume.Undress();
             foreach (var g in stage.markGlows) if (g != null) g.SetActive(false);
             if (stage.hoop != null) stage.hoop.SetActive(false);
             if (!rehearsal) foreach (var l in stage.houseLights) if (l != null) l.intensity /= 0.35f;

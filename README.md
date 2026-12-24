@@ -146,6 +146,7 @@ Prizes are coins and gems.
 In the city you can perform with your horses on the stage of the Grand Theater, at a 2 PM matinee and a 7:30 PM evening show every game day.
 Sign up with Marlowe, the stage manager, backstage, then ride a dressage-to-music or trick-riding act, or lead up to three of your horses loose in a liberty act.
 On stage your horses wear a show costume: a white feather plume on the headpiece between the ears and a spangled deep red show blanket with a gilt fringe.
+You perform in costume too: a fitted, spangled deep red show coat with gold braid and gold buttons and a black silk top hat with a red and gold band, put on for the act and taken off after it, so your own clothes and hat come back as they were.
 Good shows build your stage fame, move you from opening act to star of the Grand, and fill the house.
 Any time outside show hours, Marlowe lets you rehearse an act on the empty stage with the house lights up, free and as often as you like, and the results give your stars, the cues you hit and a tip for your weakest cue.
 When the house applauds, the audience claps in its seats, and for a standing ovation the rows rise to their feet one after another.
