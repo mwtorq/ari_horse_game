@@ -2272,6 +2272,7 @@ for q_ in props:
         if q_["m"] == old_ and abs(q_["x"] - qx_) < 0.5 and abs(q_["z"] - qz_) < 0.5:
             q_["m"] = new_
             q_["y"] = round(q_["y"] + 0.06, 3)                # its floor sits on the paving top
+            q_["col"] = 2                                     # its own mesh collider, so the doors are open (the filler's box filled it)
 # City landmarks (B674): found on the map like every other place (WorldMap shows a place once it has been seen).
 Cp = (P["city"][0] + 3.5 * CITY_CELL, P["city"][1] + 3.5 * CITY_CELL)           # Central Park
 put("Fountain", Cp[0], Cp[1], col=2, y=c_y + 0.05)
