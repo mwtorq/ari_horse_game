@@ -825,7 +825,7 @@ Use those only for testing a branch.
 - **Caves in sight of the road:** each of the six side caves stands about 280 ft from a road with a path leading to its mouth, and counts as found only when you reach it.
 - **Hills and caves**: rolling hills across the open country, and each cave mouth sits in a rock face at the front of its own hill that a horse can climb from the sides.
   The tundra's slopes are gentler, and horse and rider keep their feet on the ground going downhill.
-- **Camping**: far from the ranch you can pitch a tent and a campfire wherever you are for 100 coins and sleep there till morning (button from 8 PM).
+- **Camping**: far from the ranch you can pitch a tent and a campfire wherever you are for 100 coins and sleep there till morning (button from 8 PM, in the action column above the riding buttons, where "Stay the night" also shows at a homestead).
   At midnight, if you are far from home, the game asks whether to camp or go home to bed for free.
 - **World map screen** (Map button): the land stays fogged until you explore it, but every landmark is marked from the start without a name, so you can see there is something to find.
   Go there and it gets its name, turns gold and becomes a place you can travel to: every farm, homestead, village and cave, and in the city the market, the horse market and the hotel (every place counts as found within about 165 ft, in view; a region when you ride into it).

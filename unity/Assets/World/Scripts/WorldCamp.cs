@@ -5,7 +5,7 @@ namespace World
 {
     /// <summary>
     /// Camping out in the world (B514): far from the ranch you can pitch a tent where you are and sleep there for
-    /// 100 coins, so a long ride doesn't end with a trip home. From 8 PM a "Camp here" button shows on the left edge;
+    /// 100 coins, so a long ride doesn't end with a trip home. From 8 PM a "Camp here" button shows in the action column, above the riding buttons;
     /// just before midnight the clock holds and asks: camp here, or go home to bed for free (the rider's
     /// MidnightSleep then takes you home as before). The horse you have with you camps too, but it isn't fed:
     /// pack hay and water for it.
@@ -74,7 +74,7 @@ namespace World
         void OnGUI()
         {
             var clock = Ranch.RanchClock.Instance;
-            bool button = away && clock != null && Evening(clock) && !asking && !sleeping && !WorldPanels.AnyOpen;
+            bool button = WorldPanels.StillShow || (away && clock != null && Evening(clock) && !asking && !sleeping && !WorldPanels.AnyOpen);
             if (!button && !asking && fade <= 0.001f && Time.time >= noteUntil) return;
             if (buttonStyle == null)
             {
@@ -87,11 +87,11 @@ namespace World
             float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.1f);
             if (button)
             {
-                // left edge, under where the inn button sits
-                float w = Mathf.Min(h * 5.2f, GameScreen.width * 0.6f);
-                var r = new Rect(GameScreen.safeArea.x + h * 0.4f, GameScreen.height * 0.44f + h * 1.25f, w, h);
+                // in the action column above the riding buttons, a row above "Stay the night" (B758)
+                string label = "Camp here: " + price + " coins";
+                var r = WorldPanels.EveningButton(1, label, buttonStyle);
                 GUI.color = new Color(1f, 1f, 1f, 0.92f);
-                if (Ranch.RanchHud.Button(r, "Camp here: " + price + " coins", buttonStyle)) TryCamp();
+                if (Ranch.RanchHud.Button(r, label, buttonStyle)) TryCamp();
                 GUI.color = Color.white;
             }
             if (asking && !sleeping && !WorldPanels.AnyOpen)
