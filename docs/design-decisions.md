@@ -803,6 +803,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23, 8:37 PM (B790):** travelers on horseback ride around the countryside in random, limited numbers; you can talk to them, get tasks from them and buy from them.
   Built as: 3 to 7 a game day, at most two near you at once, on the country roads from 7 AM to 7:30 PM, never in towns, farms or on the ranch; Buy, Sell, News and Errand (deliveries to a named person, or fetching gathered things).
   _(Status: built, awaiting your check)_
+- **Dec 24 (B1050-B1053):** "city needs activity!
+  Too desolate. cars, people, horses, etc.": the city gets moving traffic on the right with a light cycle at every crossing, sidewalk walkers who go round the blocks and cross at corners, and riders on horseback near the curb, all following the clock (busiest at lunch and after work, a few at night) and only in the blocks around the player.
 
 ## 15. Opening story
 
