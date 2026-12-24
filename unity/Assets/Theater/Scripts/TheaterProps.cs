@@ -130,26 +130,46 @@ namespace Theater
             Part(g.transform, "Board Edge", BoxMesh(new Vector3(0.49f, 0.02f, 0.045f)), white, new Vector3(0f, 0.89f, 0f));
             Part(g.transform, "Post", BoxMesh(new Vector3(0.07f, 0.4f, 0.07f)), white, new Vector3(0f, 0.2f, -0.04f));
             Part(g.transform, "Foot", BoxMesh(new Vector3(0.34f, 0.04f, 0.3f)), white, new Vector3(0f, 0.02f, -0.04f));
-            for (int face = 0; face < 2; face++)                            // painted on both faces, so the house reads it too
+            // The letter is painted on both faces (a TextMesh draws through the board and anything in front of it).
+            for (int face = 0; face < 2; face++)
+                Part(g.transform, "Letter", LetterMesh(ch, face == 0 ? 1f : -1f), Letters(), new Vector3(0f, 0.62f, 0f));
+        }
+
+        const string LetterOrder = "AKEHCMBF";                            // arena_letters.png cells, left to right
+        static Material letterMat;
+        static readonly Dictionary<string, Mesh> letterMeshes = new Dictionary<string, Mesh>();
+
+        static Material Letters()
+        {
+            if (letterMat != null) return letterMat;
+            letterMat = NewMat(null, "Arena letters", Color.white, 0.35f, 0f);
+            var tex = Resources.Load<Texture2D>("Theater/arena_letters");
+            if (tex != null)
             {
-            var t = new GameObject("Letter");
-            t.transform.SetParent(g.transform, false);
-            t.transform.localPosition = new Vector3(0f, 0.62f, face == 0 ? 0.019f : -0.019f);
-            t.transform.localRotation = Quaternion.Euler(0f, face == 0 ? 180f : 0f, 0f);
-            var tm = t.AddComponent<TextMesh>();
-            tm.font = HorseChapter.Fonts.GameFont.Regular;
-            tm.fontSize = 96;
-            tm.characterSize = 0.036f;      // about 0.33 m capitals on the 0.52 m board
-            tm.fontStyle = FontStyle.Bold;
-            tm.anchor = TextAnchor.MiddleCenter;
-            tm.alignment = TextAlignment.Center;
-            tm.color = new Color(0.04f, 0.04f, 0.045f);
-            tm.text = ch;
-            var mr = t.GetComponent<MeshRenderer>();
-            if (tm.font != null) mr.sharedMaterial = tm.font.material;
-            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            mr.receiveShadows = false;
+                if (letterMat.HasProperty("_BaseMap")) letterMat.SetTexture("_BaseMap", tex);
+                if (letterMat.HasProperty("_MainTex")) letterMat.SetTexture("_MainTex", tex);
             }
+            return letterMat;
+        }
+
+        // A quad just off one face of the board (side +1 the front, -1 the back), showing that letter's cell.
+        static Mesh LetterMesh(string ch, float side)
+        {
+            string key = ch + side;
+            if (letterMeshes.TryGetValue(key, out var have) && have != null) return have;
+            int cell = Mathf.Max(0, LetterOrder.IndexOf(ch));
+            float u0 = cell / 8f, u1 = (cell + 1) / 8f, hw = 0.2f, hh = 0.225f, z = 0.021f * side;
+            var m = new Mesh { name = "Arena letter " + key };
+            // The front face looks along +z from the arena's side; mirrored on the back so both read the right way.
+            m.vertices = new[] { new Vector3(-hw, -hh, z), new Vector3(hw, -hh, z), new Vector3(hw, hh, z), new Vector3(-hw, hh, z) };
+            m.uv = side > 0
+                ? new[] { new Vector2(u1, 0f), new Vector2(u0, 0f), new Vector2(u0, 1f), new Vector2(u1, 1f) }
+                : new[] { new Vector2(u0, 0f), new Vector2(u1, 0f), new Vector2(u1, 1f), new Vector2(u0, 1f) };
+            m.triangles = side > 0 ? new[] { 0, 1, 2, 0, 2, 3 } : new[] { 0, 2, 1, 0, 3, 2 };   // clockwise as seen from that face
+            m.RecalculateNormals();
+            m.RecalculateBounds();
+            letterMeshes[key] = m;
+            return m;
         }
 
         // Liberty: three drum pedestals beside the marks (never on them, nor on the lines between them), urns in front.
