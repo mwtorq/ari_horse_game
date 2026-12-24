@@ -121,11 +121,11 @@ namespace Rider.EditorTools
                     RenderSettings.fogColor = fog; RenderSettings.ambientSkyColor = skyA;
                     RenderSettings.ambientEquatorColor = eqA; RenderSettings.ambientGroundColor = gndA;
                     Seasons.Sky(s, 1f);                                  // the season's light, as in the game
-                    SeasonFall.Preview(cam, s);                          // falling snow or leaves
                     foreach (var v in views)
                     {
                         cam.transform.position = v.pos;
                         cam.transform.LookAt(v.look);
+                        SeasonFall.Preview(cam, s);                      // falling snow or leaves around this view
                         render(cam, Path.Combine(dir, $"season-{v.name}-{s.ToString().ToLowerInvariant()}.png"));
                     }
                 }
