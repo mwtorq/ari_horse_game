@@ -9,7 +9,9 @@ namespace Theater
     /// on the stage door side and set back from the desk so it stands out of the lane. Its cream face shows the bill
     /// for the next show: the theater's name, "This afternoon", "Tonight" or "Tomorrow afternoon", the show and its
     /// curtain time, the headline (you, by your billing, once you have played a show; an open stage to sign up for
-    /// with Marlowe before that), when sign-up opens, and your stage fame. The lines are rebuilt at most once a game
+    /// with Marlowe before that), when sign-up opens, and your stage fame. On the last day of a season the evening
+    /// show is the season's gala ("Winter Gala tonight, curtain at 7:30 PM", for featured acts and up), and until
+    /// then the bill adds "Tonight: the Winter Gala". The lines are rebuilt at most once a game
     /// minute, and only while the camera is close enough to read them. Made at runtime by <see cref="GrandTheater"/>
     /// once the hall (<see cref="TheaterStage"/>) is found.
     /// </summary>
@@ -140,7 +142,7 @@ namespace Theater
             int minute = day * 1440 + Mathf.FloorToInt(hour * 60f);
             if (minute == shownMinute) return;
             shownMinute = minute;
-            string text = Compose(hour);
+            string text = Compose(hour);   // the gala lines follow the day, which the minute already holds
             if (lines.text != text) lines.text = text;
         }
 
@@ -155,10 +157,15 @@ namespace Theater
             float curtain = GrandTheater.Curtain[show];
             string when = tomorrow ? "Tomorrow afternoon" : curtain >= 17f ? "Tonight" : "This afternoon";
             string name = curtain >= 17f ? "The evening show" : "The matinee";
-            string headline = GrandTheater.Shows > 0 ? "Featuring you, the " + GrandTheater.BillingName : "Open stage: sign up with Marlowe";
+            bool gala = !tomorrow && GrandTheater.Gala(show);
+            string headline = gala && GrandTheater.Billing < GrandTheater.GalaBilling ? "For featured acts and up"
+                : GrandTheater.Shows > 0 ? "Featuring you, the " + GrandTheater.BillingName : "Open stage: sign up with Marlowe";
             string signUp = !tomorrow && GrandTheater.OpenShow() == show ? "Signing up now"
                 : (tomorrow ? "Sign-up opens tomorrow at " : "Sign-up opens at ") + Clock(curtain - GrandTheater.SignUpLead);
-            return when + "\n" + name + ", curtain at " + Clock(curtain) + "\n" + headline + "\n" + signUp + "\nStage fame " + GrandTheater.Fame;
+            string bill = gala ? GrandTheater.GalaName + " tonight, curtain at " + Clock(curtain) + "\nFull house, double pay"
+                : when + "\n" + name + ", curtain at " + Clock(curtain);
+            string tonight = !tomorrow && !gala && GrandTheater.GalaDay ? "\nTonight: the " + GrandTheater.GalaName : "";
+            return bill + "\n" + headline + "\n" + signUp + "\nStage fame " + GrandTheater.Fame + tonight;
         }
 
         static string Clock(float h)

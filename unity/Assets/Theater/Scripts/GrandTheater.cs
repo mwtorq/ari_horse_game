@@ -32,6 +32,11 @@ namespace Theater
     /// Each new billing earns a keepsake from Marlowe once (featured act a rosette, headliner a framed playbill, star
     /// of the Grand a gilt trophy), kept with the ribbons in the bag (Economy.Ribbons, "theater_keepsake_2" to "_4");
     /// after a 4- or 5-star show a fan letter about your horse comes now and then (3 in 10), with nothing saved.
+    /// On the last day of each season (the 28th day of its game month, Rider.Seasons) the evening show is a gala night,
+    /// "the Winter Gala" and so on: only a featured act or higher may sign up for it, the house is always full, the pay
+    /// is doubled (on top of the evening's +25%) and the fame gained is half again as much, and a 4- or 5-star act
+    /// earns a gala rosette once per gala (Economy.Ribbons, "theater_gala_&lt;year&gt;_&lt;season&gt;"). Rehearsals and the
+    /// matinee stay as on any other day.
     /// The three-dot list has a Theater page (row 10). Needs no scene wiring beyond the hall (TheaterStage): it adds
     /// itself to the player when the ranch scene loads.
     /// </summary>
@@ -92,6 +97,23 @@ namespace Theater
 #else
         static float Hour => RanchClock.Instance != null ? RanchClock.Instance.hour : 12f;
 #endif
+        // ------------------------------------------------------------------ gala night
+
+        public const int GalaBilling = 1;                                   // featured act or higher
+        public const float GalaPay = 2f, GalaFame = 1.5f;
+        /// <summary>True on the last day of a season: tonight's evening show is the season's gala.</summary>
+        public static bool GalaDay => Rider.Seasons.DayOfSeason(Day) == Rider.Seasons.DaysPerSeason;
+        /// <summary>"Winter Gala": the gala of this season.</summary>
+        public static string GalaName => Rider.Seasons.Name(Rider.Seasons.Of(Day)) + " Gala";
+        /// <summary>True when this show (0 matinee, 1 evening) is a gala night today.</summary>
+        public static bool Gala(int show) => show == 1 && GalaDay;
+        static string GalaKey => $"theater_gala_{Rider.Seasons.Year(Day)}_{(int)Rider.Seasons.Of(Day)}";
+        /// <summary>The show's name for lines: "evening show", or "Winter Gala" on gala night.</summary>
+        static string ShowName(int show) => Gala(show) ? GalaName : ShowNames[show];
+        /// <summary>Marlowe's word when the billing is too low for tonight's gala, or null.</summary>
+        static string GalaRefusal(int show) => Gala(show) && Billing < GalaBilling
+            ? $"Marlowe: \"The {GalaName} is for featured acts. Come back next season!\"" : null;
+
         public static bool Done(int show) => RanchStore.GetInt("theater_done_" + show, 0) >= Day;
 
         /// <summary>The show you can sign up for now (0 matinee, 1 evening), or -1.</summary>
@@ -129,7 +151,7 @@ namespace Theater
             float h = Hour;
             for (int i = 0; i < Curtain.Length; i++)
                 if (!Done(i) && h < Curtain[i] - SignUpLead)
-                    return $"The {ShowNames[i]} goes up at {Clock(Curtain[i])}. Sign up from {Clock(Curtain[i] - SignUpLead)}.";
+                    return $"The {ShowName(i)} goes up at {Clock(Curtain[i])}. Sign up from {Clock(Curtain[i] - SignUpLead)}.";
             return "No more shows today. Tomorrow: the matinee at 2 PM and the evening show at 7:30 PM.";
         }
 
@@ -209,7 +231,8 @@ namespace Theater
         void ShowAudience()
         {
             bool house = running || results ? !rehearsal : OpenShow() >= 0;     // a rehearsal plays to empty seats
-            int groups = house ? Mathf.Clamp(Mathf.CeilToInt(Fill * stage.audience.Length), 1, stage.audience.Length) : 0;
+            float fill = (running || results ? gala : Gala(OpenShow())) ? 1f : Fill;   // a gala is always a full house
+            int groups = house ? Mathf.Clamp(Mathf.CeilToInt(fill * stage.audience.Length), 1, stage.audience.Length) : 0;
             for (int i = 0; i < stage.audience.Length; i++)
                 if (stage.audience[i] != null && stage.audience[i].activeSelf != (i < groups)) stage.audience[i].SetActive(i < groups);
             seated = stage.audience.Length > 0 ? groups / (float)stage.audience.Length : 0f;
@@ -275,6 +298,7 @@ namespace Theater
         {
             if (rehearsal) { if (!StageFree()) return "The stage is needed for a show now."; }
             else if (OpenShow() < 0) return Refusal();
+            else if (GalaRefusal(OpenShow()) != null) return GalaRefusal(OpenShow());
             if (a != Act.Liberty)
             {
                 if (player.Mount == null) return "Ride your horse in for a ridden act.";
@@ -373,6 +397,8 @@ namespace Theater
         bool encore, encoreOffer;
         int lastShowCoins;
         string encoreLine = "";
+        bool gala;                                                          // this show is tonight's gala
+        string galaName = "", galaKey = "";
         // Marlowe's keepsakes for each new billing (once each, kept with the ribbons in the bag) and fan letters
         string noteLine = "";
         bool fanLetter;                                                     // the note ends with a fan letter (two rows)
@@ -533,6 +559,9 @@ namespace Theater
             busy = true;
             signUp = false;
             show = rehearsal ? -1 : OpenShow();
+            gala = !rehearsal && Gala(show);
+            galaName = gala ? GalaName : "";
+            galaKey = gala ? GalaKey : "";
             act = a;
             for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / 0.7f) { fade = t; yield return null; }
             fade = 1f;
@@ -591,7 +620,7 @@ namespace Theater
             cueAt = gapUntil;
             StartCue();
             PlayMusic(a);
-            Say(rehearsal ? $"Rehearsal: {ActNames[(int)a]} on the empty stage." : $"Curtain up! {ActNames[(int)a]} at the {ShowNames[show]}.", 3.5f);
+            Say(rehearsal ? $"Rehearsal: {ActNames[(int)a]} on the empty stage." : $"Curtain up! {ActNames[(int)a]} at the {(gala ? galaName : ShowNames[show])}.", 3.5f);
             yield return new WaitForSecondsRealtime(0.5f);
             for (float t = 1f; t > 0f; t -= Time.unscaledDeltaTime / 0.8f) { fade = t; yield return null; }
             fade = 0f;
@@ -766,11 +795,11 @@ namespace Theater
                 return;
             }
             int billing = Billing;
-            float evening = show == 1 ? 1.25f : 1f;
+            float evening = (show == 1 ? 1.25f : 1f) * (gala ? GalaPay : 1f);   // a gala doubles the evening's pay
             int coins = Mathf.Max(5, Mathf.RoundToInt(BillingPay[billing] * stars / 5f * evening / 5f) * 5);
             int gems = stars >= 5 ? 2 : stars == 4 ? 1 : 0;
             if (stars >= 5 && billing >= 2) gems++;
-            int fameChange = stars <= 1 ? -2 : stars * 2;
+            int fameChange = stars <= 1 ? -2 : Mathf.RoundToInt(stars * 2 * (gala ? GalaFame : 1f));
             RanchStore.SetInt("theater_fame", Mathf.Max(0, Fame + fameChange));
             RanchStore.SetInt("theater_shows", Shows + 1);
             if (stars > BestStars) RanchStore.SetInt("theater_best", stars);
@@ -789,6 +818,14 @@ namespace Theater
             lastLine = (why.Length > 0 ? why + "\n" : "") + $"{hits} of {cues.Length} cues.  {pay}"
                 + (newBilling > billing ? $"\nYou're billed as {Billings[newBilling]} from now on!" : "");
             noteLine = newBilling > billing ? GiveKeepsakes(billing, newBilling) : "";
+            if (gala && stars >= 4 && RanchStore.GetInt(galaKey, 0) == 0)  // the gala rosette, once per gala
+            {
+                Economy.Ribbons.Record(galaName + " rosette", 0, $"from Marlowe, for a {stars}-star act at the {galaName}");
+                RanchStore.SetInt(galaKey, 1);
+                RanchStore.Flush();
+                string rosette = $"Marlowe pins a {galaName} rosette on you: it's in your bag.";
+                noteLine = noteLine.Length > 0 ? noteLine + "\n" + rosette : rosette;
+            }
             fanLetter = stars >= 4 && Random.value < 0.3f;
             if (fanLetter)                                                  // now and then a fan writes after a great show
             {
@@ -902,7 +939,7 @@ namespace Theater
             if (clip == null) clip = Resources.Load<AudioClip>("Theater/applause");
             if (clip == null) return;
             var s = Source(ref crowd, false);
-            s.PlayOneShot(clip, Mathf.Clamp(0.35f + 0.5f * strength, 0.2f, 1f) * Mathf.Lerp(0.5f, 1f, Fill));
+            s.PlayOneShot(clip, Mathf.Clamp(0.35f + 0.5f * strength, 0.2f, 1f) * Mathf.Lerp(0.5f, 1f, gala ? 1f : Fill));
         }
 
         // ------------------------------------------------------------------ screen
@@ -987,10 +1024,11 @@ namespace Theater
                     int open = OpenShow();
                     bool free = open < 0 && StageFree();
                     GUI.color = new Color(1f, 1f, 1f, open >= 0 || free ? 0.92f : 0.6f);
-                    string text = open >= 0 ? $"Sign up for the {ShowNames[open]} ({Clock(Curtain[open])})" : free ? "Rehearse an act" : "Shows at 2 PM and 7:30 PM";
+                    string text = open >= 0 ? $"Sign up for the {ShowName(open)} ({Clock(Curtain[open])})" : free ? "Rehearse an act" : "Shows at 2 PM and 7:30 PM";
                     if (RanchHud.Button(OfferRect(), text, button))
                     {
-                        if (open >= 0) OpenSignUp();
+                        if (open >= 0 && GalaRefusal(open) != null) Say(GalaRefusal(open), 5f);
+                        else if (open >= 0) OpenSignUp();
                         else if (free) OpenSignUp(true);
                         else Say("Marlowe: \"" + Refusal() + "\"", 5f);
                     }
@@ -1022,7 +1060,7 @@ namespace Theater
             Box(p, new Color(0.08f, 0.07f, 0.06f, 0.92f));
             int open = OpenShow();
             string head = rehearsal ? "Marlowe, stage manager\nThe stage is free: rehearse any act, as often as you like. No pay, no fame."
-                : open >= 0 ? $"Marlowe, stage manager\nThe {ShowNames[open]}, curtain at {Clock(Curtain[open])}. You're billed as {BillingName}." : Refusal();
+                : open >= 0 ? $"Marlowe, stage manager\nThe {ShowName(open)}, curtain at {Clock(Curtain[open])}. You're billed as {BillingName}." : Refusal();
             RanchHud.Label(new Rect(p.x + pad, p.y + pad, p.width - pad * 2f, u * 2.2f), head, label);
             float y = p.y + pad + u * 2.4f;
             for (int i = 0; i < 3; i++)
@@ -1119,7 +1157,7 @@ namespace Theater
                 if (RanchHud.Button(done, "Done", button)) results = false;
                 return;
             }
-            RanchHud.Label(new Rect(p.x + pad, p.y + pad, p.width - pad * 2f, u * 1.3f), $"{ActNames[(int)act]}: the {ShowNames[show]}", title);
+            RanchHud.Label(new Rect(p.x + pad, p.y + pad, p.width - pad * 2f, u * 1.3f), $"{ActNames[(int)act]}: the {(gala ? galaName : ShowNames[show])}", title);
             RanchHud.Label(new Rect(p.x + pad, p.y + pad + u * 1.3f, p.width - pad * 2f, u * 1.6f),
                 $"{starLine}   {lastStars} star{(lastStars == 1 ? "" : "s")}   {(lastStars >= 5 ? "A standing ovation!" : lastStars >= 4 ? "Loud applause." : lastStars >= 3 ? "Warm applause." : lastStars >= 2 ? "Polite applause." : "A few claps.")}", big);
             RanchHud.Label(new Rect(p.x + pad, p.y + pad + u * 3.0f, p.width - pad * 2f, u * 2.6f), lastLine, label);
@@ -1153,7 +1191,7 @@ namespace Theater
         {
             GUI.depth = -16;
             float u = Unit, pad = u * 0.4f;
-            Rect p = PanelRect(14f);
+            Rect p = PanelRect(15.6f);
             Box(p, new Color(0.08f, 0.07f, 0.06f, 0.93f));
             var closeR = new Rect(p.xMax - u * 3.2f - pad, p.y + pad, u * 3.2f, u);
             if (RanchHud.Button(closeR, "Close", button)) { pageOpen = false; return; }
@@ -1165,7 +1203,7 @@ namespace Theater
                 y += u * rows + u * 0.15f;
             }
             string Status(int i) => Done(i) ? "performed today" : OpenShow() == i ? "signing up now" : Hour > Curtain[i] + 0.25f ? "missed today" : $"sign up from {Clock(Curtain[i] - SignUpLead)}";
-            Line($"Today: matinee {Clock(Curtain[0])} ({Status(0)}), evening show {Clock(Curtain[1])} ({Status(1)}). Sign up with Marlowe backstage: go in by the theater's front doors.", 1.6f);
+            Line($"Today: matinee {Clock(Curtain[0])} ({Status(0)}), {(GalaDay ? "the " + GalaName : "evening show")} {Clock(Curtain[1])} ({Status(1)}). Sign up with Marlowe backstage: go in by the theater's front doors.", 1.6f);
             int b = Billing;
             string nextLine = b + 1 < Billings.Length ? $"; {Billings[b + 1]} at {BillingFame[b + 1]}" : "";
             Line($"Billing: {BillingName}. Stage fame {Fame}{nextLine}. Shows played: {Shows}. Best: {BestStars} star{(BestStars == 1 ? "" : "s")}. The house is about {Mathf.RoundToInt(Fill * 100f)}% full for you.", 1.6f);
@@ -1173,6 +1211,7 @@ namespace Theater
             Line("Dressage to music (ridden): walk, trot, passage, collected canter, pirouette, piaffe, halt and salute. Obedience and Calm help.", 1.4f);
             Line("Trick riding (ridden): canter, gallop, the flower hoop, sprint, halts on the marks, rein back. Speed, Jumping and Turn help.", 1.4f);
             Line("Liberty act (on foot): up to three of your horses follow you from mark to mark. Calm and trust help; each extra horse adds a little.", 1.4f);
+            Line($"Gala night: on the last day of each season the evening show is a gala, for featured acts and up: a full house, double pay, half again the fame, and a rosette for 4 stars or more.{(GalaDay ? $" Tonight: the {GalaName}!" : "")}", 1.6f);
             Line("Do each cue before the beat bar runs out: sooner scores more. Each show once a day.", 1.0f);
             Line($"Outside show hours, Marlowe lets you rehearse any act on the empty stage, free and as often as you like, with no pay or fame (rehearsals: {Rehearsals}).", 1.4f);
         }
