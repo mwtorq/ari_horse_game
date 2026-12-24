@@ -5307,6 +5307,21 @@ def old_town_in(m):
         m.cyl("lamp_bulb", (-5.0 + k * 3.0, -2.6 + (k % 2) * 3.0, F + 0.9), 0.015, 0.03, sides=6)
     painting(m, x1, 2.0, F + 2.1, 1.0, 0.7, axis='y', sgn=-1, seed=741, frame="t_wood")
     rug(m, x0 + 2.4, -1.0, F, 1.6, 2.6, "t_red", "g_gold")
+    # small-paned windows of daylight on the right wall, plates and tankards on the plate rail, horse prints
+    for wy in (y0 + 2.2, y1 - 3.2):
+        m.box("lamp_glass", (x1 - 0.05, wy, F + 2.2), (0.04, 1.2, 1.3))
+        m.box("t_wood_old", (x1 - 0.08, wy, F + 2.2), (0.05, 1.36, 0.06))
+        m.box("t_wood_old", (x1 - 0.08, wy, F + 2.2), (0.05, 0.06, 1.42))
+        for zz in (F + 1.52, F + 2.88):
+            m.box("t_wood_old", (x1 - 0.1, wy, zz), (0.12, 1.5, 0.08))
+    for k in range(14):
+        px = x0 + 0.8 + k * (x1 - x0 - 1.6) / 13
+        if k % 3 == 1:
+            m.cyl("t_iron", (px, y1 - 0.13, F + 1.38), 0.07, 0.16, sides=8)                   # pewter tankard
+        else:
+            m.cyl(("t_white", "t_blue", "g_cream")[k % 3], (px, y1 - 0.1, F + 1.56), 0.15, 0.02, sides=12, rot=RXq(80))
+    for k, py in enumerate((y0 + 4.2, (y0 + y1) / 2 + 1.0)):
+        painting(m, x0 + 0.04, py, F + 2.1, 0.8, 0.6, axis='y', sgn=1, seed=750 + k * 3, frame="t_wood_old")
     return W, D, H + 6.9
 
 
