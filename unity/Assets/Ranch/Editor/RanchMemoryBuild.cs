@@ -490,9 +490,29 @@ namespace Ranch.EditorTools
                 for (int s = 0; s < m.vertexBufferCount; s++) b += (long)m.vertexCount * m.GetVertexBufferStride(s);
                 int idx = m.indexFormat == UnityEngine.Rendering.IndexFormat.UInt32 ? 4 : 2;
                 for (int i = 0; i < m.subMeshCount; i++) b += (long)m.GetIndexCount(i) * idx;
-                b += (long)m.blendShapeCount * m.vertexCount * 36;   // positions, normals, tangents per shape (an upper guess)
+                b += BlendShapeBytes(m);
             }
             catch (Exception) { }
+            return b;
+        }
+
+        /// <summary>Blend shapes keep only the vertices a shape moves (40 bytes each: index, position, normal,
+        /// tangent). Counted exactly when the mesh can be read here, otherwise the old upper guess of every vertex.</summary>
+        static long BlendShapeBytes(Mesh m)
+        {
+            if (m.blendShapeCount == 0) return 0;
+            if (!m.isReadable) return (long)m.blendShapeCount * m.vertexCount * 36;
+            long b = 0;
+            var dv = new Vector3[m.vertexCount];
+            var dn = new Vector3[m.vertexCount];
+            var dt = new Vector3[m.vertexCount];
+            for (int s = 0; s < m.blendShapeCount; s++)
+                for (int f = 0; f < m.GetBlendShapeFrameCount(s); f++)
+                {
+                    m.GetBlendShapeFrameVertices(s, f, dv, dn, dt);
+                    for (int v = 0; v < dv.Length; v++)
+                        if (dv[v].sqrMagnitude > 0f || dn[v].sqrMagnitude > 0f || dt[v].sqrMagnitude > 0f) b += 40;
+                }
             return b;
         }
 
