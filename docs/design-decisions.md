@@ -525,6 +525,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: confirmed by you)_
 - **Dec 23, 9:12 PM (B753):** small to medium water features throughout the landscape (creeks, a river or two, small lakes) where horses can drink.
   _(Status: planned)_
+- **Dec 24 (B753):** water features are a second river (the Fern River, through Mirror Lake to the sea), creeks that cross roads at shallow fords, and small ponds in every region (only one spring near the desert); a horse drinks standing in any of them.
+  Replaces the Dec 23, 9:12 PM (B753) line.
+  _(Status: built, awaiting your check)_
 
 ## 10. Taming, buying, selling, breeding and training
 
