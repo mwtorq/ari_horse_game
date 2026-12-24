@@ -727,6 +727,7 @@ Use those only for testing a branch.
   Some moments follow the season: breaking the ice on a trough in winter, a new foal in spring, leaves crunching on the park loop in fall.
   The more shifts you work at a job, the higher your rank: Trusted after 5 shifts, Senior after 15 and Head after 30 (Head groom, Head vet nurse, Riding instructor, Sergeant and so on), shown on the Jobs page and noticed by your coworkers.
   The first time you reach the city a note points you to the Jobs page, and the World map marks every workplace with a small gold coin, brighter for the jobs you hold.
+  Horses work there too: a Shetland pony waits at the Horse and Rider Plaza's hitch rail for pony rides, and a patient stands tied outside Vera's Vet Clinic.
   Hold up to three jobs and quit any time; you work one shift a day in total.
   Go to the workplace in its hours and press Start shift: a shift is a list of stops, the next one marked on screen with its distance and direction.
   Finish them in the shift's game hours for full pay and XP; ending early pays for the stops done.
