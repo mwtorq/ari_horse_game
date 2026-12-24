@@ -132,13 +132,16 @@ TRADE_SIGNS = {
     "cafe": ("COFFEE  ·  CAKES  ·  LUNCH", (75, 45, 35)), "diner": ("HOT MEALS  ·  OPEN LATE", (140, 30, 30)),
     "grocery": ("GROCERIES  ·  FRESH PRODUCE", (45, 95, 45)), "jewelry": ("FINE JEWELRY  ·  WATCHES", (25, 25, 45)),
     "books": ("BOOKS  ·  MAPS  ·  PAPERS", (60, 35, 70)), "gifts": ("GIFTS & KEEPSAKES", (110, 60, 90)),
+    "fish": ("FRESH FISH  ·  DAILY CATCH", (30, 70, 100)),
 }
+BOARD_ROWS = 7          # painted boards per atlas cell (7 x 146 px); 3 cells hold 21 trades
 SIGN_ORDER = sorted(TRADE_SIGNS)
 
 
 def _trade_boards(names):
-    """Six painted boards stacked in one square image (each 1024 x 170)."""
-    S, H = 1024, 170
+    """BOARD_ROWS painted boards stacked in one square image (each 1024 x 146)."""
+    S = 1024
+    H = S // BOARD_ROWS
     im = Image.new("RGB", (S, S), (60, 45, 30))
     d = ImageDraw.Draw(im)
     for k, nm in enumerate(names):
@@ -146,7 +149,7 @@ def _trade_boards(names):
         y0 = k * H
         d.rectangle([0, y0, S, y0 + H], fill=col)
         d.rectangle([10, y0 + 10, S - 10, y0 + H - 10], outline=(225, 205, 150), width=5)
-        size = 92
+        size = 84
         f = _font(size, serif=True)
         while d.textlength(text, font=f) > S - 80 and size > 40:
             size -= 4
@@ -233,7 +236,8 @@ def _trade_prints():
 
 TRADE_PRINTS = {"tack": (0, 1), "feed": (0, 1), "treats": (0, 1), "sales": (0, 1), "breeding": (0, 1), "vet": (0,),
                 "farrier": (0, 1), "equipment": (0, 1), "bakery": (2,), "cafe": (2, 3), "diner": (2,), "grocery": (2, 3),
-                "garden": (3,), "gifts": (3, 0), "jewelry": (3,), "books": (0, 3), "clothing": (1, 3), "general": (0, 2, 3)}
+                "garden": (3,), "gifts": (3, 0), "jewelry": (3,), "books": (0, 3), "clothing": (1, 3), "general": (0, 2, 3),
+                "fish": (3,)}
 
 
 def _paintings():
@@ -291,7 +295,7 @@ CHALK = [
 ]
 CHALK_OF = {"tack": 0, "feed": 0, "treats": 0, "vet": 0, "farrier": 0, "sales": 0, "breeding": 0,
             "bakery": 1, "cafe": 1, "diner": 1, "grocery": 1, "general": 2, "equipment": 2, "garden": 2,
-            "clothing": 3, "jewelry": 3, "books": 3, "gifts": 3}
+            "clothing": 3, "jewelry": 3, "books": 3, "gifts": 3, "fish": 1}
 
 
 def _chalkboards():
@@ -581,8 +585,8 @@ class Library:
         at.add("chalk", _chalkboards(), smooth=0.1, span=2)
         at.add("signs", _signs(), smooth=0.3, span=2)
         at.add("prints", _trade_prints(), smooth=0.35)
-        for b in range(0, len(SIGN_ORDER), 6):
-            at.add("trade%d" % (b // 6), _trade_boards(SIGN_ORDER[b:b + 6]), smooth=0.35, span=2)
+        for b in range(0, len(SIGN_ORDER), BOARD_ROWS):
+            at.add("trade%d" % (b // BOARD_ROWS), _trade_boards(SIGN_ORDER[b:b + BOARD_ROWS]), smooth=0.35, span=2)
         for key, (pid, tris, metal, smooth) in ASSETS.items():
             self._load(key, pid, tris, metal, smooth)
         self._saddle(os.path.join(ranch_art, "Models", "PaintHorse.fbx"))
@@ -1187,7 +1191,7 @@ class Goods:
         if theme not in TRADE_SIGNS:
             return
         i = SIGN_ORDER.index(theme)
-        cell, k = "trade%d" % (i // 6), i % 6
+        cell, k = "trade%d" % (i // BOARD_ROWS), i % BOARD_ROWS
         d = Vector((math.cos(face), math.sin(face), 0))
         side = Vector((-d.y, d.x, 0))                 # to the reader's right
         up = Vector((0, 0, 1))
@@ -1199,7 +1203,8 @@ class Goods:
             for b in (0, 1):
                 for e in (0, 1):             # e = 1 front
                     V[a, b, e] = self.bm.verts.new(c + side * (a - 0.5) * w + up * (b - 0.5) * h + d * (0.025 + 0.01 * e))
-        v0, v1 = 1.0 - (k + 1) / 6.0 + 0.004, 1.0 - k / 6.0 - 0.004
+        rh = (1024 // BOARD_ROWS) / 1024.0
+        v0, v1 = 1.0 - (k + 1) * rh + 0.004, 1.0 - k * rh - 0.004
         edge = [(0.01, v0), (0.02, v0), (0.02, v0 + 0.002), (0.01, v0 + 0.002)]
         self.sub = None
         self._face([V[0, 0, 1], V[1, 0, 1], V[1, 1, 1], V[0, 1, 1]], cell, [(0, v0), (1, v0), (1, v1), (0, v1)])   # front
@@ -1544,7 +1549,7 @@ WAINSCOTS = ["t_wood", "t_trim", "t_wood_old", None, "t_wood", "t_trim"]      # 
 FLOORS = ["t_wood", "t_wood_old", "t_wood", "t_floor_check", "t_wood_old"]
 SHADES = ["t_green", "t_red", "t_white", "t_iron", "t_blue"]
 COUNTER_FRONTS = ["t_wood_old", "t_trim", "t_wood", "t_wood_old", "t_green", "t_blue"]
-TILE_TRADES = ("diner", "cafe", "bakery", "grocery", "vet")                    # these lean to a tiled floor
+TILE_TRADES = ("diner", "cafe", "bakery", "grocery", "vet", "fish")                    # these lean to a tiled floor
 LAYOUT = {}
 
 
@@ -1617,7 +1622,7 @@ def make_layout(index, name, theme, width=9.0):
             lay["side"] = "long"
     # A cast-iron stove on a bare stretch of side wall, in the trades that would have one.
     lay["stove"] = 0
-    if lay["side"] in ("one", "short") and SIDE_SHELVES.get(theme, True) and theme not in ("grocery", "bakery", "cafe", "diner", "vet"):
+    if lay["side"] in ("one", "short") and SIDE_SHELVES.get(theme, True) and theme not in ("grocery", "bakery", "cafe", "diner", "vet", "fish"):
         lay["stove"] = -lay["one_side"] if lay["side"] == "one" else lay["one_side"]
     return lay
 
@@ -1751,7 +1756,7 @@ PORCH = {   # goods out on the boardwalk in front of the shop, clear of the door
     "sales": (["bale"], ["bucket", "crate"]), "breeding": (["bale"], ["bucket"]), "vet": (["bucket"], ["crate"]),
     "bakery": (["crate"], ["plant"]), "cafe": (["plant"], ["plant"]), "diner": (["crate"], ["plant"]),
     "grocery": (["apples", "crate"], ["apples"]), "jewelry": (["plant"], ["plant"]), "books": (["crate"], ["plant"]),
-    "gifts": (["plant", "crock"], ["basket"]),
+    "gifts": (["plant", "crock"], ["basket"]), "fish": (["crate", "bucket"], ["basket", "crate"]),
 }
 
 
@@ -1765,7 +1770,7 @@ WINDOW = {   # B511: a dressed display behind each front window, so the street c
     "diner": (["plate", "jug"], ["bowl", "cake"]), "grocery": (["bananas", "basket"], ["cans", "cartons"]),
     "jewelry": (["watch", "vase"], ["brass_a", "statue"]), "books": (["binder", "clock"], ["frame", "lamp"]),
     "gifts": (["vase_old", "horse_bust"], ["photo", "crock"]), "sales": (["horse_bust"], ["photo"]),
-    "breeding": (["horse_bust"], ["photo"]),
+    "breeding": (["horse_bust"], ["photo"]), "fish": (["bucket_hat", "basket"], ["lamp", "crock"]),
 }
 
 
@@ -1831,7 +1836,7 @@ def extras(g, theme, hw, hd, fl, WT):
     g.register(cx0 + 0.55, 2.3 + bk(), top)
     g.bell(cx0 + 1.05, 2.15 + bk(), top)
     g.book(cx0 + 1.4, 2.35 + bk(), top, 0.2, g.rnd.randrange(8), 0.035, 0.3, 0.22)
-    if theme in ("feed", "grocery", "general", "bakery", "treats", "garden"):
+    if theme in ("feed", "grocery", "general", "bakery", "treats", "garden", "fish"):
         g.scale(cx1 - 0.4, 2.35 + bk(), top, 0.0)
     # ---- signage and the small things a working shop collects (B511 third pass)
     # OPEN beside the door outside, "Thank You, Come Again" over the door inside
@@ -1841,7 +1846,7 @@ def extras(g, theme, hw, hd, fl, WT):
     isl = [(x, y) for x, y in ((v.x, v.y) for v in _islands(hw, fl)) if y < -1.0]
     if isl:
         ix, iy = isl[0]
-        food = theme in ("bakery", "cafe", "diner", "treats", "grocery")
+        food = theme in ("bakery", "cafe", "diner", "treats", "grocery", "fish")
         key = (("special", "sale") if food else ("sale", "new"))[g.rnd.randrange(2)]
         for face in (-math.pi / 2, math.pi / 2):                               # readable from the door and from the counter
             g.panel("signs", _sign_sub(key), ix, iy - 0.012 * (1 if face < 0 else -1), fl + 2.12, 0.6, 0.4, face,
@@ -2339,6 +2344,152 @@ def _gifts(g, rows, hw, hd, fl, cols, H, WT, CEIL):
 
 
 # ====================================================================== sea city rooms (B511 for the mer city)
+# ------------------------------------------------------------------ fish market (Gull Harbor, B681/B683)
+FISH_KINDS = (("wool_navy", "steel"), ("felt_brown", "knit_cream"), ("paint_red", "paint_red"), ("knit_gray", "steel"),
+              ("wool_navy", "steel"), ("leather", "knit_cream"))        # (back, belly): mackerel, trout, snapper, cod, bass
+
+
+def fish(g, x, y, z, rz, L=0.34, kind=0):
+    """A whole fish lying on its side on the ice: a tapered body with a dark back and a pale belly, an eye and an
+    open tail."""
+    back, belly = FISH_KINDS[kind % len(FISH_KINDS)]
+    R = Matrix.Rotation(rz, 3, 'Z')
+    c = Vector((x, y, z))
+    H, W = L * 0.14, L * 0.055                   # half the body depth (lying flat, so across y) and half its thickness (up)
+    prof = [(0.0, 0.0), (0.04, 0.42), (0.12, 0.74), (0.26, 0.95), (0.42, 1.0), (0.6, 0.85), (0.78, 0.55), (0.9, 0.3), (0.95, 0.22)]
+    sides = 10
+    g.sub = None
+    rings = []
+    for t, r in prof:
+        ring = []
+        for k in range(sides):
+            a = 2 * math.pi * k / sides
+            ring.append(g.bm.verts.new(c + R @ Vector(((0.5 - t) * L, math.cos(a) * H * r, W * (1 + math.sin(a)) * r * 0.9))))
+        rings.append(ring)
+    for i in range(len(prof) - 1):
+        for k in range(sides):
+            k2 = (k + 1) % sides
+            mid = math.cos(2 * math.pi * (k + 0.5) / sides)
+            cell = back if mid > 0.2 else belly              # the +y edge is the fish's back
+            q = [rings[i][k], rings[i][k2], rings[i + 1][k2], rings[i + 1][k]]
+            uv = [(prof[i][0], k / sides), (prof[i][0], (k + 1) / sides), (prof[i + 1][0], (k + 1) / sides), (prof[i + 1][0], k / sides)]
+            if i == 0:
+                q, uv = q[1:], uv[1:]
+            g._face(q, cell, uv, smooth=True)
+    def P(u, v, w):
+        return c + R @ Vector(((0.5 - u) * L, v, w))
+    # the eye on the upturned side, near the head
+    e = P(0.09, H * 0.12, W * 1.62)
+    g.lathe((e.x, e.y, e.z - 0.006), [(0.0, 0.0), (L * 0.024, 0.004), (L * 0.02, 0.008), (0.0, 0.01)], "iron", sides=8)
+    # tail: a forked fan past the narrow end, lying on the ice
+    T = [P(0.94, -H * 0.18, W * 0.45), P(1.14, -H * 1.15, W * 0.4), P(1.07, 0.0, W * 0.45), P(1.14, H * 1.15, W * 0.4), P(0.94, H * 0.18, W * 0.45)]
+    # two faces a few millimeters apart (one each way up), so the fan shows from above whichever way it was wound
+    g._face([g.bm.verts.new(v + Vector((0, 0, 0.002))) for v in T], back, [(0.95, 0.5)] * 5)
+    g._face([g.bm.verts.new(v) for v in T[::-1]], back, [(0.95, 0.5)] * 5)
+
+
+def ice_bed(g, c, w, d, rz=0.0, tilt=0.0):
+    """A steel tray heaped with crushed ice (white lumps), its front edge low so the fish face the shopper."""
+    R = Matrix.Rotation(rz, 3, 'Z')
+    g.box((c.x, c.y, c.z + 0.03), (w, d, 0.06), rz, "steel")
+    g.box((c.x, c.y, c.z + 0.07), (w - 0.04, d - 0.04, 0.02), rz, "ceramic_white")          # packed ice under the heap
+    for k in range(int(w / 0.17) * int(max(1, d / 0.17))):
+        ox, oy = g.rnd.uniform(-w / 2 + 0.08, w / 2 - 0.08), g.rnd.uniform(-d / 2 + 0.06, d / 2 - 0.06)
+        q = c + R @ Vector((ox, oy, 0))
+        g.lump((q.x, q.y, q.z + 0.06), (0.17, 0.15, 0.03 + tilt * 0.25 * (oy + d / 2)), "ceramic_white", rz=g.rnd.uniform(0, 3.1), noise=0.35)
+    return c + Vector((0, 0, 0.085))
+
+
+def fish_on_ice(g, top, w, d, rz=0.0, n=None):
+    """Fish laid in rows across a bed of ice, with lemons and a parsley sprig between them."""
+    R = Matrix.Rotation(rz, 3, 'Z')
+    n = n or max(3, int(w / 0.18))
+    rows = max(1, int(d / 0.42))
+    for r_ in range(rows):
+        for k in range(n):
+            ox = -w / 2 + 0.12 + k * (w - 0.24) / max(1, n - 1)
+            oy = (r_ - (rows - 1) / 2) * 0.4
+            q = top + R @ Vector((ox, oy, 0))
+            kind = (r_ * 2 + (k // 2) + g.rnd.randrange(2)) % len(FISH_KINDS)       # a few of each kind side by side
+            fish(g, q.x, q.y, q.z + 0.01, rz + math.pi / 2 + g.rnd.uniform(-0.2, 0.2), g.rnd.uniform(0.3, 0.44), kind)
+    for k in range(2):
+        q = top + R @ Vector((g.rnd.uniform(-w / 2 + 0.1, w / 2 - 0.1), -d / 2 + 0.06, 0))
+        g.put("lemon", q.x, q.y, q.z + 0.01, g.rnd.uniform(0, 6.28))
+        g.lump((q.x + 0.06, q.y, q.z + 0.01), (0.08, 0.06, 0.03), "leafy", noise=0.3)
+
+
+def buoy(g, x, y, z, col):
+    g.lathe((x, y, z), [(0.0, 0.0), (0.09, 0.04), (0.12, 0.16), (0.09, 0.28), (0.0, 0.32)], col, sides=10)
+    g.box((x, y, z + 0.36), (0.012, 0.012, 0.08), 0.0, "iron")
+
+
+def net_drape(g, x, y0, y1, z0, z1, face):
+    """A fishing net hung on a wall: rope diamonds sagging between two nails, with cork floats along the top rope."""
+    nx = math.cos(face) * 0.03
+    n = 8
+    def at(t, up):            # a point on the net: t along the wall (0..1), up 0 = bottom edge, 1 = top rope
+        sag = 0.18 * math.sin(math.pi * t) * (0.6 + 0.4 * up)
+        return (x + nx, y0 + (y1 - y0) * t, z0 + (z1 - z0) * up - sag)
+    for k in range(n):
+        t0, t1 = k / n, (k + 1) / n
+        g.tube([at(t0, 1), at((t0 + t1) / 2, 0.5), at(t0, 0)], 0.006, "hessian", sides=4)
+        g.tube([at(t1, 1), at((t0 + t1) / 2, 0.5), at(t1, 0)], 0.006, "hessian", sides=4)
+        if k % 2 == 0:
+            p = at(t0, 1)
+            g.lump((p[0] + nx, p[1], p[2] - 0.03), (0.06, 0.05, 0.06), "felt_brown", noise=0.1)
+    g.tube([at(i / n, 1) for i in range(n + 1)], 0.009, "hessian", sides=4)
+
+
+def lobster_pot(g, x, y, z, rz):
+    """A slatted wooden lobster trap on the floor."""
+    R = Matrix.Rotation(rz, 3, 'Z')
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            q = Vector((x, y, z)) + R @ Vector((sx * 0.36, sy * 0.24, 0))
+            g.box((q.x, q.y, q.z + 0.17), (0.04, 0.04, 0.34), rz, "rack_wood")
+    for k in range(6):
+        q = Vector((x, y, z)) + R @ Vector((0, -0.24 + k * 0.096, 0))
+        g.box((q.x, q.y, q.z + 0.34), (0.76, 0.03, 0.02), rz, "rack_wood")
+    g.box((x, y, z + 0.015), (0.76, 0.52, 0.03), rz, "rack_wood")
+    for sy in (-1, 1):
+        q = Vector((x, y, z)) + R @ Vector((0, sy * 0.24, 0))
+        g.box((q.x, q.y, q.z + 0.17), (0.72, 0.01, 0.3), rz, "hessian")
+
+
+@theme("fish")
+def _fish(g, rows, hw, hd, fl, cols, H, WT, CEIL):
+    # the back shelves: tinned and jarred fish, pickles, oil lamps and fishermen's hats
+    fill_rows(g, rows, [ph("cans", 3), jars("jars_food", 4), tins("jars_food", 5), ph("crock"), ph("jug"), ph("lamp"),
+                        in_basket("lemon"), ph("bucket_hat"), ph("gallon", 2)], H)
+    # the display tables are iced fish beds; the corner displays a lobster pot and a crate of the morning's catch
+    for i, c in enumerate(_islands(hw, fl)):
+        top = table(g, c, w=1.2, d=0.7, h=0.72, cell="steel")
+        bed = ice_bed(g, top, 1.12, 0.62, tilt=0.12)
+        fish_on_ice(g, bed, 1.0, 0.56)
+        cols.append((c.x, c.y, fl + 0.4, 1.2, 0.7, 0.8))
+    c1, c2 = _corners(hw, hd, fl)
+    lobster_pot(g, c1.x, c1.y, c1.z, 0.3)
+    g.put("bucket", c1.x + 0.55, c1.y + 0.35, c1.z, 0.0)
+    g.put("crate", c2.x, c2.y, c2.z, 0.2)
+    d = g.dim("crate")
+    bed = ice_bed(g, Vector((c2.x, c2.y, c2.z + d.z - 0.05)), d.x * 0.85, d.y * 0.8)
+    fish_on_ice(g, bed, d.x * 0.75, d.y * 0.7, rz=0.2, n=4)
+    buoy(g, c2.x + 0.55, c2.y + 0.3, c2.z, "paint_red")
+    buoy(g, c2.x + 0.75, c2.y + 0.05, c2.z, "paint_white")
+    # a net with floats and a row of buoys on the side walls, high over the shelves
+    for s in (-1, 1):
+        x = s * (hw - WT - 0.02)
+        net_drape(g, x, -hd + 1.0, -hd + 3.0, fl + 2.15, fl + 2.65, math.pi if s > 0 else 0.0)
+    for k in range(4):
+        buoy(g, -hw + WT + 0.2, 0.3 + k * 0.32 + bk(), fl + 2.72, ("paint_red", "paint_white")[k % 2])
+    # the counter: an iced tray of fish, a stack of wrapping paper and the scale (extras adds the scale)
+    x0, x1 = counter_span()
+    top = Vector((x0 + 2.0, 2.3 + bk(), fl + 1.02))
+    bed = ice_bed(g, top, 0.9, 0.42)
+    fish_on_ice(g, bed, 0.8, 0.36, n=4)
+    g.box((x1 - 0.95, 2.35 + bk(), fl + 1.04), (0.4, 0.3, 0.04), 0.0, "paint_white")
+
+
 def mer_goods(g, kind, F=0.15):
     """Goods for a round sea-city room (world thread's mer_dome; Blender model coordinates, door at -y, floor top F).
     kind: "Pearl" (the Pearl Market), "Tea" (kelp tea house) or "Home". Only undersea things: pearls, rings,
