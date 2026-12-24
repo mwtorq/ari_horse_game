@@ -156,6 +156,7 @@ namespace Rider.EditorTools
                         SeasonBreath.Preview(cam, s);                    // winter breath from the horses in view
                         render(cam, Path.Combine(dir, $"season-{v.name}-{s.ToString().ToLowerInvariant()}.png"));
                     }
+                    if (s == Seasons.Season.Summer) NightStill(cam, views[0].pos, views[0].look, dir, render);   // fireflies (B437)
                     if (s == Seasons.Season.Fall)
                     {
                         // a frosty late-fall morning (B437)
@@ -176,9 +177,47 @@ namespace Rider.EditorTools
                 RenderSettings.ambientMode = ambMode; RenderSettings.ambientProbe = ambProbe;
                 SeasonFall.Preview(null, Seasons.Season.Spring);
                 SeasonBreath.Preview(null, Seasons.Season.Spring);
+                SeasonFireflies.Preview(null, false);
                 Seasons.Look.Restore();
                 cam.transform.SetPositionAndRotation(keepPos, keepRot);
             }
         }
-    }
+    
+        /// <summary>A summer night in the yard with the fireflies out: the sun all but off, a dark night sky and a dim
+        /// blue fill light, all put back afterward.</summary>
+        static void NightStill(Camera cam, Vector3 pos, Vector3 look, string dir, Action<Camera, string> render)
+        {
+            var lights = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None);
+            var keep = new float[lights.Length];
+            var sky = RenderSettings.skybox; var fog = RenderSettings.fogColor; var probe = RenderSettings.ambientProbe;
+            var clear = cam.clearFlags; var back = cam.backgroundColor;
+            try
+            {
+                for (int i = 0; i < lights.Length; i++)
+                {
+                    keep[i] = lights[i].intensity;
+                    if (lights[i].type == LightType.Directional) lights[i].intensity *= 0.04f;
+                }
+                RenderSettings.skybox = null;
+                cam.clearFlags = CameraClearFlags.SolidColor;
+                cam.backgroundColor = new Color(0.035f, 0.05f, 0.1f);
+                RenderSettings.fogColor = new Color(0.04f, 0.055f, 0.1f);
+                var sh = new UnityEngine.Rendering.SphericalHarmonicsL2();
+                sh.AddAmbientLight(new Color(0.06f, 0.08f, 0.14f));
+                RenderSettings.ambientProbe = sh;
+                cam.transform.position = pos;
+                cam.transform.LookAt(look);
+                SeasonFall.Preview(null, Seasons.Season.Summer);
+                SeasonFireflies.Preview(cam, true);
+                render(cam, Path.Combine(dir, "season-yard-summer-night.png"));
+            }
+            finally
+            {
+                SeasonFireflies.Preview(null, false);
+                for (int i = 0; i < lights.Length; i++) if (lights[i] != null) lights[i].intensity = keep[i];
+                RenderSettings.skybox = sky; RenderSettings.fogColor = fog; RenderSettings.ambientProbe = probe;
+                cam.clearFlags = clear; cam.backgroundColor = back;
+            }
+        }
+}
 }

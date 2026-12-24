@@ -66,20 +66,8 @@ namespace Theater.EditorTools
             { "th_canvas", new Spec(null, null, C(0.52f, 0.46f, 0.35f), 0.05f) },
             { "th_paper", new Spec(null, null, C(0.86f, 0.78f, 0.60f), 0.08f) },
             { "th_mirror", new Spec(null, null, C(0.62f, 0.66f, 0.68f), 0.95f, 0.9f) },
-            { "th_skin0", new Spec(null, null, C(0.80f, 0.62f, 0.50f), 0.25f) },
-            { "th_skin1", new Spec(null, null, C(0.58f, 0.40f, 0.29f), 0.25f) },
-            { "th_skin2", new Spec(null, null, C(0.36f, 0.24f, 0.17f), 0.25f) },
-            { "aud_navy", new Spec(null, null, C(0.08f, 0.10f, 0.18f), 0.1f) },
-            { "aud_gray", new Spec(null, null, C(0.26f, 0.26f, 0.27f), 0.1f) },
-            { "aud_wine", new Spec(null, null, C(0.28f, 0.07f, 0.09f), 0.1f) },
-            { "aud_black", new Spec(null, null, C(0.04f, 0.04f, 0.045f), 0.1f) },
-            { "aud_cream", new Spec(null, null, C(0.62f, 0.58f, 0.50f), 0.1f) },
-            { "aud_green", new Spec(null, null, C(0.10f, 0.18f, 0.13f), 0.1f) },
-            { "aud_camel", new Spec(null, null, C(0.45f, 0.33f, 0.20f), 0.1f) },
-            { "aud_hair0", new Spec(null, null, C(0.05f, 0.035f, 0.03f), 0.3f) },
-            { "aud_hair1", new Spec(null, null, C(0.22f, 0.13f, 0.07f), 0.3f) },
-            { "aud_hair2", new Spec(null, null, C(0.55f, 0.42f, 0.24f), 0.3f) },
-            { "aud_hair3", new Spec(null, null, C(0.55f, 0.54f, 0.52f), 0.3f) },
+            // The audience: seated Rocketbox townsfolk sharing one atlas of their head and clothes maps (B739).
+            { "th_crowd", new Spec(Tex + "theater_crowd_atlas.jpg", null, C(1f, 1f, 1f), 0.12f) },
         };
 
         static readonly Dictionary<string, Material> Mats = new Dictionary<string, Material>();
@@ -412,6 +400,9 @@ namespace Theater.EditorTools
                     ("house", center + house * 24f + Vector3.up * 3.5f, center + Vector3.up * 2.5f - house * 2f),
                     ("stage", center - house * 4f + side * 9f + Vector3.up * 1.8f, center + house * 18f + Vector3.up * 3f),
                     ("balcony", center + house * 34f + Vector3.up * 9.5f, center + Vector3.up * 1.5f),
+                    // The audience as the performer sees it from the apron, and the front rows up close (B739).
+                    ("audience", center + house * 10f + side * 3f + Vector3.up * 2.2f, center + house * 22f + Vector3.up * 1.6f),
+                    ("audience-close", center + house * 14.5f + side * 2f + Vector3.up * 0.6f, center + house * 19f - side * 1.5f + Vector3.up * 0.5f),
                     ("backstage", stage.arrive.position + Vector3.up * 1.7f + house * 1f, stage.stalls.Length > 1 && stage.stalls[1] != null ? stage.stalls[1].position + Vector3.up * 1f : stage.arrive.position - house * 4f),
                 };
                 cam.fieldOfView = 60f;

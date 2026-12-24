@@ -60,7 +60,8 @@ Also read [`docs/world-map-guide.md`](docs/world-map-guide.md) (world layout and
   - **Check builds vs download builds** (Dec 23, 2026, B610-B612): a push to a thread branch is a check build (Linux only: compile, export, stills; no IPA, so it does not count against the one-IPA rule).
     Add `[ipa]` to the head commit only when a preview IPA is really needed.
     Builds of `ongoing` always make the IPA and render **no stills** (user choice) unless the commit says `[shots: ...]`.
-  - Ask only for the stills you need: `[shots: breed,people]` in the head commit (file-name prefixes, such as `world-farm` or `clothes-girl`), `[no shots]` for none; the default on thread branches is all 440 (about 10 min).
+  - Ask only for the stills you need: `[shots: breed,people]` in the head commit (file-name prefixes, such as `world-farm` or `clothes-girl`), `[no shots]` for none, `[shots: all]` for all 440 (about 10 min).
+    The default on thread branches is only the `world-farm` stills (B1123, Dec 24, 2026): the full set ran out of memory on the bigger world (exit 137), so ask for it only when you need it.
     Hand-started runs take `ipa` and `shots` inputs.
   - A new push no longer cancels a running build; it waits, and only the newest waiting push builds.
     So push with `[skip ci]` until a change is ready to check.

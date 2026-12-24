@@ -81,6 +81,9 @@ namespace World.EditorTools
             // B511 wear: foot traffic from the door to the counter; the texture's alpha carries the dirt (tint alpha
             // under 0.99 makes the material see-through, like the window glass)
             { "t_floor_wear", new Spec(Tex + "town_floor_wear.png", null, new Color(1f, 1f, 1f, 0.98f), 0.12f) },
+            // B1038 baked-shadow fake for the city halls: plain see-through dark sheets on the floor along walls and
+            // under counters (build_landmarks shade/room_shade). Each sheet darkens about 7%; overlaps stack in soft steps.
+            { "t_shade", new Spec(null, null, new Color(0.03f, 0.025f, 0.02f, 0.07f), 0f) },
             { "t_roof_brown", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.50f, 0.38f, 0.32f), 0.12f) },
             { "t_roof_green", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.34f, 0.44f, 0.38f), 0.12f) },
             { "t_timber", new Spec(Tex + "town_timber_diff.jpg", Tex + "town_timber_nor.jpg", C(0.45f, 0.36f, 0.30f)) },
@@ -152,11 +155,16 @@ namespace World.EditorTools
             { "t_gravel", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.74f, 0.72f, 0.68f), 0.04f) },
             { "t_arena", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(1.0f, 0.95f, 0.84f), 0.03f) },
             { "t_sawdust", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.88f, 0.72f, 0.50f), 0.03f) },
-            { "t_turf", new Spec(RanchTex + "terrain_dry_diff.jpg", null, C(0.92f, 0.76f, 0.44f), 0.03f) },
+            { "t_turf", new Spec(Tex + "town_paddock_turf.jpg", null, C(0.96f, 0.93f, 0.88f), 0.03f) },   // trodden paddock: dry grass worn to dirt (Tools/world/paddock_turf.py)
             { "g_leaf", new Spec(null, null, C(0.20f, 0.40f, 0.15f), 0.12f) },
             { "g_ember", new Spec(null, null, C(1.0f, 0.42f, 0.08f), 0.2f, 0f, 2.2f) },
             { "t_canalwater", new Spec(Tex + "canal_water_diff.png", Tex + "canal_water_nor.png", C(0.13f, 0.21f, 0.19f), 0.94f) },   // the city canal: dark, still, rippled (B1061)
-            { "g_flame", new Spec(null, null, C(1.0f, 0.46f, 0.12f), 0.1f, 0f, 2.4f) },   // the campfire's flames (B1101)
+            // the campfire's flames (B1101): see-through and glowing, an orange tongue round a yellow core
+            { "g_flame", new Spec(null, null, new Color(1.0f, 0.42f, 0.08f, 0.42f), 0.1f, 0f, 2.6f) },
+            { "g_flamecore", new Spec(null, null, new Color(1.0f, 0.82f, 0.36f, 0.6f), 0.1f, 0f, 3.2f) },
+            { "g_flamehot", new Spec(null, null, new Color(1.0f, 0.95f, 0.78f, 0.8f), 0.1f, 0f, 4.0f) },  // white-hot heart
+            { "g_spark", new Spec(null, null, C(1.0f, 0.6f, 0.2f), 0.1f, 0f, 4.0f) },                   // flying sparks
+            { "t_smoke", new Spec(null, null, new Color(0.5f, 0.5f, 0.5f, 0.24f), 0.0f, 0f, 0f) },       // campfire smoke
             { "t_vineleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(0.9f, 0.95f, 0.82f), 0.12f) },          // Ridge Vineyard leaf cards (cut out, two-sided)
             { "t_vinecore", new Spec(null, null, C(0.11f, 0.22f, 0.08f), 0.08f) },                  // the dark hedge inside them
             { "t_grape", new Spec(null, null, C(0.15f, 0.06f, 0.17f), 0.45f) },                   // Ridge Vineyard bunches (B1021)
@@ -326,7 +334,7 @@ namespace World.EditorTools
                 if (p.m == "ranch:Barn") FitFarmBarn(inst.transform);
                 if (p.m.StartsWith("CaveSystem")) LightCave(inst.transform);
                 foreach (var r in inst.GetComponentsInChildren<Renderer>(true))
-                    if (r.GetComponentInParent<WorldSpin>() == null)
+                    if (r.GetComponentInParent<WorldSpin>() == null && r.GetComponentInParent<CampfireFlames>() == null)
                         GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.BatchingStatic);
                 placed++;
             }
@@ -645,7 +653,7 @@ namespace World.EditorTools
                             vlg.SetLODs(new[] { new LOD(0.02f, new Renderer[] { vr }) });
                             vlg.RecalculateBounds();
                         }
-                    if (model == "Campfire") AddFlames(inst);
+                    if (model == "Campfire") inst.AddComponent<CampfireFlames>();       // the flames move (B1101)
                     if (model == "Windmill")
                     {
                         var sails = inst.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Sails");
@@ -868,109 +876,6 @@ namespace World.EditorTools
                 gems++;
             }
             Debug.Log($"[World] cave {cave.parent.name}: {n} lights, {gems} gem veins" + (spotType == null ? " (no Economy.GatherSpot)" : ""));
-        }
-
-        /// <summary>The campfire's flames (B1101 follow-up): five small soft tongues of two crossed see-through cards
-        /// each, yellow-white at the root, orange toward the tip and fading out, 18-30 cm tall, over the ember bed.
-        /// World.CampfireFlames makes them waver at run time.</summary>
-        static void AddFlames(GameObject inst)
-        {
-            var mat = FlameMaterial();
-            var mesh = FlameMesh();
-            // built upright in world space, then parented keeping that pose: the imported model's root can carry the
-            // Blender axis turn and unit scale, which tipped the first cards over into the ground
-            var root = new GameObject("Flames");
-            root.transform.SetPositionAndRotation(inst.transform.position + Vector3.up * 0.08f, Quaternion.identity);
-            root.transform.SetParent(inst.transform, true);
-            Debug.Log($"[World] campfire flames: model root rot {inst.transform.rotation.eulerAngles}, scale {inst.transform.lossyScale}, flames scale {root.transform.lossyScale}");
-            var rnd = new System.Random(1101);
-            for (int k = 0; k < 5; k++)
-            {
-                float a = 2f * Mathf.PI * k / 5f + (float)(rnd.NextDouble() * 0.6 - 0.3);
-                float rr = k == 0 ? 0f : 0.04f + (float)rnd.NextDouble() * 0.06f;
-                float h = k == 0 ? 0.3f : 0.18f + (float)rnd.NextDouble() * 0.08f;
-                float w = h * (0.42f + (float)rnd.NextDouble() * 0.1f);
-                var go = new GameObject("Tongue" + k);
-                go.transform.SetParent(root.transform, false);
-                go.transform.localPosition = new Vector3(Mathf.Cos(a) * rr, 0f, Mathf.Sin(a) * rr);
-                go.transform.localRotation = Quaternion.Euler(0f, (float)rnd.NextDouble() * 90f, 0f);
-                go.transform.localScale = new Vector3(w, h, w);
-                go.AddComponent<MeshFilter>().sharedMesh = mesh;
-                var r = go.AddComponent<MeshRenderer>();
-                r.sharedMaterial = mat;
-                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                r.receiveShadows = false;
-            }
-            root.AddComponent<CampfireFlames>();
-        }
-
-        static Material flameMat;
-        static Mesh flameMesh;
-
-        static Material FlameMaterial()
-        {
-            if (flameMat != null) return flameMat;
-            const int W = 64, H = 128;
-            var tex = new Texture2D(W, H, TextureFormat.RGBA32, true) { name = "CampFlame", wrapMode = TextureWrapMode.Clamp };
-            var px = new Color32[W * H];
-            var root = new Color(1f, 0.93f, 0.62f);
-            var mid = new Color(1f, 0.62f, 0.16f);
-            var tip = new Color(0.93f, 0.32f, 0.06f);
-            for (int y = 0; y < H; y++)
-            {
-                float v = (y + 0.5f) / H;                                       // 0 at the root, 1 at the tip
-                // a teardrop: round at the root, narrowing to a point
-                float half = 0.46f * Mathf.Pow(1f - v, 0.6f) * (0.55f + 0.45f * Mathf.Sin(Mathf.Min(v / 0.3f, 1f) * Mathf.PI * 0.5f));
-                half = Mathf.Max(0.0001f, Mathf.Min(0.48f, half));
-                for (int x = 0; x < W; x++)
-                {
-                    float u = Mathf.Abs((x + 0.5f) / W - 0.5f) / half;              // 0 in the middle, 1 at the edge
-                    float edge = 1f - Mathf.SmoothStep(0.55f, 1f, u);
-                    float a = edge * (1f - Mathf.SmoothStep(0.55f, 1f, v)) * Mathf.SmoothStep(0f, 0.08f, v) * 0.85f;
-                    var c = v < 0.4f ? Color.Lerp(root, mid, v / 0.4f) : Color.Lerp(mid, tip, (v - 0.4f) / 0.6f);
-                    c = Color.Lerp(c, tip, Mathf.Clamp01(u * 0.6f));               // redder at the edges
-                    px[y * W + x] = new Color32((byte)(c.r * 255f), (byte)(c.g * 255f), (byte)(c.b * 255f), (byte)Mathf.RoundToInt(Mathf.Clamp01(a) * 255f));
-                }
-            }
-            tex.SetPixels32(px); tex.Apply();
-            Directory.CreateDirectory($"{Gen}/Materials");
-            AssetDatabase.CreateAsset(tex, $"{Gen}/Materials/CampFlame.asset");
-            var m = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "CampFlame" };
-            m.SetTexture("_BaseMap", tex);
-            m.SetColor("_BaseColor", new Color(1.6f, 1.35f, 1.1f, 1f));          // a little over white, so bloom catches it
-            m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f);
-            m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
-            m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.One);   // adds light, like flame
-            m.SetFloat("_ZWrite", 0f);
-            m.SetFloat("_Cull", 0f);                                             // both faces of each card
-            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            m.SetOverrideTag("RenderType", "Transparent");
-            m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent + 4;
-            AssetDatabase.CreateAsset(m, $"{Gen}/Materials/CampFlame.mat");
-            return flameMat = m;
-        }
-
-        /// <summary>Two crossed upright cards, 1 wide and 1 tall, standing on their bottom edge.</summary>
-        static Mesh FlameMesh()
-        {
-            if (flameMesh != null) return flameMesh;
-            var v = new List<Vector3>();
-            var uv = new List<Vector2>();
-            var tri = new List<int>();
-            for (int c = 0; c < 2; c++)
-            {
-                var side = c == 0 ? new Vector3(0.5f, 0f, 0f) : new Vector3(0f, 0f, 0.5f);
-                int o = v.Count;
-                v.Add(-side); v.Add(side); v.Add(-side + Vector3.up); v.Add(side + Vector3.up);
-                uv.Add(new Vector2(0, 0)); uv.Add(new Vector2(1, 0)); uv.Add(new Vector2(0, 1)); uv.Add(new Vector2(1, 1));
-                tri.AddRange(new[] { o, o + 2, o + 1, o + 1, o + 2, o + 3 });
-            }
-            var m = new Mesh { name = "CampFlameCards" };
-            m.SetVertices(v); m.SetUVs(0, uv); m.SetTriangles(tri, 0);
-            m.RecalculateNormals(); m.RecalculateBounds();
-            Directory.CreateDirectory($"{Gen}/Materials");
-            AssetDatabase.CreateAsset(m, $"{Gen}/Materials/CampFlameCards.asset");
-            return flameMesh = m;
         }
 
         /// <summary>A soft round dot (white, alpha falling off from the middle) on an unlit see-through material: the

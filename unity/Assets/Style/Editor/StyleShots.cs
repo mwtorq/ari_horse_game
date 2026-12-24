@@ -59,6 +59,7 @@ namespace Style.EditorTools
                 ("village", new Vector2(2395f, -2445f), new Vector2(2450f, -2500f), 2.0f),  // Winter Village in the tundra
                 ("town", new Vector2(370f, 30f), new Vector2(440f, 30f), 2.0f),             // the town from its west road
                 ("homestead", new Vector2(15f, 1235f), new Vector2(63.3f, 1275f), 2.0f),    // Miller Homestead
+                ("bluffs", new Vector2(-3690f, -2110f), new Vector2(-3640f, -2262f), 2.2f), // Red Bluffs bank (west), same view as world-west-bluffs
             };
 
             var grower = UnityEngine.Object.FindFirstObjectByType<World.WorldGrass>();

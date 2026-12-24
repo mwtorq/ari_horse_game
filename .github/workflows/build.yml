@@ -9,7 +9,8 @@ name: A Horse Chapter build
 #   - iOS: the Linux job generates the ranch scene, renders the review stills it is asked for and exports the
 #     Xcode project with game-ci; the macOS job archives it unsigned and zips the SideStore IPA (B610-B612).
 #     Builds of ongoing (and main) make the IPA and render no stills unless the commit says [shots: ...];
-#     thread branches are check builds (no IPA unless [ipa], all stills unless [shots: ...] or [no shots]).
+#     thread branches are check builds (no IPA unless [ipa]; a few world-farm stills unless [shots: ...],
+#     [shots: all] or [no shots]).
 #   - Android: the same project as one APK to install by hand, never published to a store (B660). Builds of
 #     ongoing (and main) always make it; thread branches only when the head commit says [apk].
 # The Unity jobs run only on pushes that change unity/** (or this file), as before. Each Unity job keeps its own
@@ -243,7 +244,10 @@ jobs:
           download=no
           if [ "$REF" = "ongoing" ] || [ "$REF" = "main" ]; then download=yes; fi
           ipa="$download"; apk="$download"
-          if [ "$download" = "yes" ]; then shots=none; else shots=all; fi
+          # Thread branches render only the world-farm stills by default (B1123): with the full 440 the editor
+          # ran out of memory on the bigger world (exit 137, swap 13.3 GB: runs 51637869801, 51652677698).
+          # Ask for more with [shots: a,b] or the full set with [shots: all].
+          if [ "$download" = "yes" ]; then shots=none; else shots=world-farm; fi
           # A batch branch for main (ongoing-to-main-<n>) holds commits ongoing already built, and its head is a
           # merge commit with no tags, so all 440 stills would run and the editor ran out of memory (exit 137,
           # runs 51489698959 and 51494513526). It checks that the project compiles and exports, without stills.
@@ -265,7 +269,7 @@ jobs:
             tag="$(printf '%s' "$msg" | grep -oE '\[shots: *[a-z0-9_, -]+\]' | head -1 | sed -E 's/^\[shots: *//; s/\]$//' | tr -d ' ' || true)"
             if [ -n "$tag" ]; then shots="$tag"; fi
           fi
-          [ -n "$shots" ] || shots=all
+          [ -n "$shots" ] || shots=world-farm
           if [ "$unity" = "no" ]; then ipa=no; apk=no; fi
           for k in unity ipa apk; do
             if [ "${!k}" = "yes" ]; then echo "$k=true" >> "$GITHUB_OUTPUT"; else echo "$k=false" >> "$GITHUB_OUTPUT"; fi
@@ -717,9 +721,9 @@ jobs:
             echo "signed=the project's own key (the same in every build)" >> "$GITHUB_OUTPUT"
           fi
 
-      # Android's imported assets differ from iOS's, so this Library has its own cache. Only ongoing saves it
-      # (a branch can read its own caches and main's, never ongoing's; an [apk] build of a thread branch
-      # imports from scratch).
+      # Android's imported assets differ from iOS's, so this Library has its own cache. Ongoing and main each save it (B1124):
+      # a branch can read its own caches and main's, never ongoing's, so without its own save main's APK imported cold (60-90 min).
+      # Thread branches read main's, so an [apk] build there starts from main's Library instead of from scratch.
       - name: Restore Unity Library
         uses: actions/cache/restore@v6
         with:
@@ -773,21 +777,21 @@ jobs:
 
       # On a failed or timed-out build, stop Unity's container first so the Library is not written while it is packed.
       - name: Stop the Unity container
-        if: failure() && github.ref == 'refs/heads/ongoing'
+        if: failure() && (github.ref == 'refs/heads/ongoing' || github.ref == 'refs/heads/main')
         continue-on-error: true
         run: docker ps -q | xargs -r docker kill || true
 
       - name: Check for a Library to save
         id: libcheck
-        if: "!cancelled() && github.ref == 'refs/heads/ongoing'"
+        if: "!cancelled() && (github.ref == 'refs/heads/ongoing' || github.ref == 'refs/heads/main')"
         run: |
           if [ -d unity/Library/Artifacts ]; then echo "has=true" >> "$GITHUB_OUTPUT"; else echo "has=false" >> "$GITHUB_OUTPUT"; fi
 
       # Saved even when the build failed or timed out, but not when the run was cancelled (B1122): the imports done so far are kept, so the next
       # APK build picks up where this one stopped instead of importing everything cold again.
-      - name: Save Unity Library for ongoing
+      - name: Save Unity Library for ongoing and main
         id: libsave
-        if: "!cancelled() && github.ref == 'refs/heads/ongoing' && steps.libcheck.outputs.has == 'true'"
+        if: "!cancelled() && (github.ref == 'refs/heads/ongoing' || github.ref == 'refs/heads/main') && steps.libcheck.outputs.has == 'true'"
         continue-on-error: true
         uses: actions/cache/save@v6
         with:
