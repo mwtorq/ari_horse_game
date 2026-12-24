@@ -21,7 +21,7 @@ namespace Jobs
     /// stop shows on screen with its distance and direction. Finish them before the shift's game hours run out
     /// for full pay; ending early, running out of time or riding away pays for the stops done. One shift per game
     /// day in total, across all your jobs (user: "1 shift total per day"). Pay rises 5% every 3 shifts worked at
-    /// a job, up to 50%. Pony rides pay more when you own a pony, and more again when you bring it. Each stop
+    /// a job, up to 50%. Your rank at a job (New, Trusted, Senior, Head) grows with the shifts worked there. Pony rides pay more when you own a pony, and more again when you bring it. Each stop
     /// says something of its own (a tour fact, Vera's lesson, a customer's thanks). Coworkers and job kit stand at
     /// the workplaces (Jobs.EditorTools.JobsBuild).
     /// Nothing starts that could not end by closing time and before midnight (RanchClock.OpenFor, B515).
@@ -200,6 +200,36 @@ namespace Jobs
         public static float Raise(Job j) => Mathf.Min(0.5f, 0.05f * (Shifts(j) / 3));
         public static int PayNow(Job j) => Mathf.RoundToInt(j.pay * (1f + Raise(j)));
 
+        /// <summary>Your rank at a job, from the shifts worked there (no save key of its own):
+        /// 0 to 4 New, 5 to 14 Trusted, 15 to 29 Senior, 30 and up Head.</summary>
+        public static string Rank(Job j) => RankAt(Shifts(j));
+        static string RankAt(int shifts) => shifts >= 30 ? "Head" : shifts >= 15 ? "Senior" : shifts >= 5 ? "Trusted" : "New";
+
+        /// <summary>The rank as a job title, worded for each job ("Senior park ranger", "Sergeant").</summary>
+        public static string RankTitle(Job j) => RankTitle(j, Rank(j));
+        static string RankTitle(Job j, string rank)
+        {
+            string role = j.id switch
+            {
+                "ponyrides" => "pony ride leader",
+                "instructor" => "instructor's assistant",
+                "police" => "officer",
+                _ => j.title.ToLowerInvariant(),
+            };
+            if (rank == "Head")
+                switch (j.id)
+                {
+                    case "stablehand": return "Head groom";
+                    case "steward": return "Head steward";
+                    case "ranger": return "Head ranger";
+                    case "tour": return "Head guide";
+                    case "instructor": return "Riding instructor";
+                    case "vetassist": return "Head vet nurse";
+                    case "police": return "Sergeant";
+                }
+            return $"{rank} {role}";
+        }
+
         static void Set(Job j, bool has)
         {
             RanchStore.SetInt("job_has_" + j.id, has ? 1 : 0);
@@ -268,6 +298,7 @@ namespace Jobs
         int next;
         float endsAt;           // in game hours from day 0 (day * 24 + hour)
         float bonus;            // the pony bonus, fixed when the shift starts
+        int tips;               // coins tipped on this shift (ShiftMoments, at most one tip a shift), paid unscaled at the end
 
         static float Now => RanchClock.Instance != null ? RanchClock.Instance.day * 24f + RanchClock.Instance.hour : Time.time / 60f;
 
@@ -317,7 +348,10 @@ namespace Jobs
             if (WorkedToday) return $"{c.hello} You've done your shift for today. Rest up, and I'll see you tomorrow.";
             if (!RanchClock.OpenFor(held.open, held.close, held.hours))
                 return $"{c.hello} {held.title} shifts start {RanchClock.HourText(held.open)} to {RanchClock.HourText(held.close - held.hours)}. See you then.";
-            return $"{c.hello} Ready when you are. Press Start shift by the door{(held.riding ? ", and bring your horse" : "")}.";
+            // Old hands get a warmer hello than the introduction (job ranks, from shifts worked).
+            string rank = Rank(held);
+            string greet = rank == "Head" ? "Good to see you, boss." : rank == "Senior" ? "Good to have you on, you know the ropes by now." : c.hello;
+            return $"{greet} Ready when you are. Press Start shift by the door{(held.riding ? ", and bring your horse" : "")}.";
         }
 
         // The delivery round: feed to two barns, then lunch orders from the diner to three customers, new each day.
@@ -342,6 +376,7 @@ namespace Jobs
         {
             stops.Clear();
             next = 0;
+            tips = 0;
             var steps = j.id == "delivery" ? DeliveryRound(Day) : j.steps;
             var ring = j.id == "ranger" ? ParkLoop : Spots;
             int spot = 0;
@@ -371,16 +406,27 @@ namespace Jobs
             int done = next, total = Mathf.Max(1, stops.Count);
             int pay = Mathf.RoundToInt(PayNow(j) * (1f + bonus) * done / (float)total);
             int xp = done == total ? j.xp : Mathf.RoundToInt(j.xp * done / (float)total);
+            int tipped = tips;  // tips are paid on top, not scaled by stops done
+            tips = 0;
             string note = pay > 0 || xp > 0 ? RanchWallet.Earn(pay, xp) : "no pay";
+            if (tipped > 0)
+            {
+                RanchWallet.Earn(tipped, 0);
+                note = (pay > 0 || xp > 0 ? note + ", " : "") + $"plus {tipped} coins in tips";
+            }
+            string promoted = "";
             if (done > 0)
             {
+                string was = Rank(j);
                 RanchStore.SetInt("job_shifts_" + j.id, Shifts(j) + 1);
-                RanchStore.SetInt("job_earned_" + j.id, Earned(j) + pay);
+                string now = Rank(j);
+                if (now != was) { string t = RankTitle(j, now).ToLowerInvariant(); promoted = $"\nYou're now {("aeiou".IndexOf(t[0]) >= 0 ? "an" : "a")} {t}!"; }
+                RanchStore.SetInt("job_earned_" + j.id, Earned(j) + pay + tipped);
                 RanchStore.Flush();
             }
             stops.Clear();
             string unit = j.id == "vetassist" ? "patients healed" : j.id == "ponyrides" ? "rides given" : j.id == "delivery" ? "stops made" : "stops done";
-            Say($"{why} {done} of {total} {unit}.  {note}", 6f);
+            Say($"{why} {done} of {total} {unit}.  {note}{promoted}", promoted.Length > 0 ? 7.5f : 6f);
         }
 
         // ------------------------------------------------------------------ on the player
@@ -482,8 +528,11 @@ namespace Jobs
                             next++;
                             if (next >= stops.Count) { string last = !string.IsNullOrEmpty(s.tip) ? s.tip : DoneLine(shift, next - 1); EndShift((last != null ? last + "\n" : "") + "Shift done, well worked!"); return; }
                             string line = !string.IsNullOrEmpty(s.tip) ? s.tip : DoneLine(shift, next - 1);
-                            if (!string.IsNullOrEmpty(line)) Say(line + "\nNext: " + stops[next].what + ".", string.IsNullOrEmpty(s.tip) ? 4f : 6f);
-                            else Say("Done: " + s.what + ".  Next: " + stops[next].what + ".", 3f);
+                            var moment = ShiftMoments.Pick(shift.id, Day, next - 1, tips == 0);
+                            tips += moment.tip;
+                            string extra = string.IsNullOrEmpty(moment.line) ? "" : "\n" + moment.line;
+                            if (!string.IsNullOrEmpty(line)) Say(line + extra + "\nNext: " + stops[next].what + ".", (string.IsNullOrEmpty(s.tip) ? 4f : 6f) + (extra.Length > 0 ? 2f : 0f));
+                            else Say("Done: " + s.what + "." + (extra.Length > 0 ? extra + "\n" : "  ") + "Next: " + stops[next].what + ".", extra.Length > 0 ? 5f : 3f);
                         }
                     }
                 }
@@ -587,7 +636,10 @@ namespace Jobs
             if (Time.time < saidUntil && said.Length > 0 && !pageOpen)
             {
                 float sy = shift != null ? EndRect().yMax + Unit * 0.3f : GameScreen.height * 0.26f;      // under the shift box and its End shift button
-                var r = new Rect(GameScreen.width * 0.12f, sy, GameScreen.width * 0.76f, f * 3.2f);
+                float w = GameScreen.width * 0.76f;
+                // Tall enough for the stop line, a shift moment and "Next: ...", however they wrap.
+                float h = Mathf.Max(f * 3.2f, label.CalcHeight(new GUIContent(said), w - f) + f * 0.8f);
+                var r = new Rect(GameScreen.width * 0.12f, sy, w, h);
                 Box(r, new Color(0f, 0f, 0f, 0.6f));
                 RanchHud.Label(r, said, label);
             }
@@ -720,7 +772,8 @@ namespace Jobs
                 Vector3 d = new Vector3(j.at.x, 0f, j.at.z) - me; d.y = 0f;
                 string where = $"{j.at.name}, {Distance(d.magnitude)} {Compass(d)}";
                 string pony = j.id == "ponyrides" ? (PonyBonus(j) > 0f ? $" (+{Mathf.RoundToInt(PonyBonus(j) * 100f)}% pony bonus)" : " (more with a pony)") : "";
-                string facts = $"{PayNow(j)} coins{pony} + {j.xp} XP a shift  ·  {Hours(j.hours)}  ·  {RanchClock.HourText(j.open)} to {RanchClock.HourText(j.close)}  ·  {(j.riding ? "On horseback" : "On foot")}  ·  Level {j.level}";
+                string facts = $"{PayNow(j)} coins{pony} + {j.xp} XP a shift  ·  {Hours(j.hours)}  ·  {RanchClock.HourText(j.open)} to {RanchClock.HourText(j.close)}  ·  {(j.riding ? "On horseback" : "On foot")}  ·  "
+                    + (Has(j) ? $"{Rank(j)} · {Shifts(j)} shift{(Shifts(j) == 1 ? "" : "s")}" : $"Level {j.level}");      // a held job shows its rank in place of the level it needed
                 RanchHud.Label(new Rect(r.x + pad * 0.5f, r.y + 2f, r.width - bw - pad * 1.5f, u * 0.9f), $"{j.title}  ·  {where}", left);
                 RanchHud.Label(new Rect(r.x + pad * 0.5f, r.y + u * 0.9f, r.width - bw - pad * 1.5f, r.height - u * 0.9f), facts + "\n" + j.blurb, small);
                 var b = new Rect(r.xMax - bw - pad * 0.3f, r.y + (r.height - u) / 2f, bw, u);
