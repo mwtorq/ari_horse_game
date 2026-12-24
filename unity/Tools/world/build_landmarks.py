@@ -1068,6 +1068,15 @@ def dept_store(m):
     wall_x(m, "t_wall_butter", BY, x0, x1, 0.0, GH, 0.2, [(-18.0, 1.6, 2.4), (-2.0, 2.0, 2.6), (12.0, 2.4, 2.6)])
     wall_y(m, "t_wall_butter", -8.0, BY, y1, 0.0, GH, 0.2, [])
     wall_y(m, "t_wall_butter", 6.0, BY, y1, 0.0, GH, 0.2, [])
+    # a grid of lit ceiling panels over the sales floor and a dark wood skirting with a dado rail round it
+    for i in range(int((x1 - x0 - 2.0) / 4.0)):
+        for j in range(int((BY - y0 - 1.5) / 4.0)):
+            m.box("lamp_bulb", (x0 + 3.0 + i * 4.0, y0 + 2.5 + j * 4.0, GH - 0.02), (1.4, 1.4, 0.02))
+    for sx, xw in ((-1, x0 + 0.03), (1, x1 - 0.03)):
+        m.box("t_wood_old", (xw, (y0 + BY) / 2, 0.15), (0.06, BY - y0, 0.3))
+        m.box("t_wood_old", (xw, (y0 + BY) / 2, 1.0), (0.05, BY - y0, 0.06))
+    for xx, ww in ((x0 + 0.1 + (x1 - x0) / 2 - 0.1, x1 - x0 - 0.2),):
+        m.box("t_wood_old", (0, BY - 0.13, 0.15), (ww, 0.06, 0.3))
     for gx in (-16.5, -5.5, 5.5, 16.5):                                   # square columns on a grid
         for gy in (-10.0, 1.0):
             m.box("t_plaster", (gx, gy, GH / 2), (0.7, 0.7, GH))
