@@ -709,7 +709,8 @@ namespace World
             // the hidden unlock (B1102, user: "need a secret code ... to unlock all world map landmarks"): tap the
             // title row, left of the buttons, 7 times quickly
             var secretR = new Rect(box.x, area.y, Mathf.Max(0f, wholeR.x - box.x - u * 0.4f), bar);
-            if (GUI.Button(secretR, GUIContent.none, GUIStyle.none)) SecretTap();
+            var ev = Event.current;                       // an invisible tap area, not a drawn button
+            if (ev.type == EventType.MouseDown && secretR.Contains(ev.mousePosition)) { SecretTap(); ev.Use(); }
             if (Ranch.RanchHud.Button(closeR, "Close", button)) Close();
             if (Ranch.RanchHud.Button(wholeR, whole ? "Nearby" : "Whole world", button))
             {
