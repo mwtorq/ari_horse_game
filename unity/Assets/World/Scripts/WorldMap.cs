@@ -709,7 +709,7 @@ namespace World
             // the hidden unlock (B1102, user: "need a secret code ... to unlock all world map landmarks"): tap the
             // title row, left of the buttons, 7 times quickly
             var secretR = new Rect(box.x, area.y, Mathf.Max(0f, wholeR.x - box.x - u * 0.4f), bar);
-            var ev = Event.current;                       // an invisible tap area, not a drawn button
+            // an invisible tap area, not a drawn button
             if (ev.type == EventType.MouseDown && secretR.Contains(ev.mousePosition)) { SecretTap(); ev.Use(); }
             if (Ranch.RanchHud.Button(closeR, "Close", button)) Close();
             if (Ranch.RanchHud.Button(wholeR, whole ? "Nearby" : "Whole world", button))
@@ -748,6 +748,15 @@ namespace World
                 }
                 if (chosen >= 0) { picked = chosen; cluster.Clear(); }
             }
+
+            // The map covers the whole screen, so a tap the map itself did not take (on the title, the dark edges, a
+            // name) must not reach the HUD under it. It used to: a tap on the title hit the Menu button below, the
+            // menu opened hidden behind the map and covered every button, the map's own too, and the game looked
+            // locked (user, Dec 24).
+            var left = Event.current;
+            if (left.type == EventType.MouseDown || left.type == EventType.MouseUp || left.type == EventType.MouseDrag
+                || left.type == EventType.ScrollWheel)
+                left.Use();
         }
     }
 }
