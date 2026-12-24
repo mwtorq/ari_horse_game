@@ -13,7 +13,7 @@ namespace HorseChapter.UiLook.EditorTools
     /// Unity, not only in mocks. IMGUI normally draws only inside a running game's OnGUI; here the editor opens a GUI
     /// frame by hand the way Unity's IMGUIContainer does (internal GUIUtility.BeginContainerFromOwner, BeginGUI, GUIClip parent clip, EndContainer, found by reflection) over a RenderTexture, then
     /// calls the OnGUI of every scene component, then a speech bubble and a row of buttons.
-    /// Files: hud-DEVICE.png and hud-DEVICE-talk.png. [shots: hud] asks for them.
+    /// Files: hud-DEVICE.png and hud-DEVICE-talk.png, and hud-PANEL-DEVICE.png for the screens in Panels. [shots: hud] asks for them.
     /// </summary>
     public static class HudShots
     {
@@ -51,12 +51,27 @@ namespace HorseChapter.UiLook.EditorTools
                     finally { GameScreen.StopSimulating(); }
                 }
             }
+            // Panels other screens ask for (Panels.Add), one still per device: hud-NAME-DEVICE.png.
+            foreach (var panel in Panels)
+                foreach (var d in Devices)
+                {
+                    string path = Path.Combine(dir, $"hud-{panel.name}-{d.name}.png");
+                    if (!global::Ranch.EditorTools.ShotFilter.Want(path)) continue;
+                    GameScreen.Simulate(d.w, d.h, d.dpi, d.safe);
+                    try { panel.show(true); One(cam, d.w, d.h, false, path, false); }
+                    catch (Exception e) { Debug.LogWarning($"[HUD] {path} failed: {e}"); }
+                    finally { try { panel.show(false); } catch { } GameScreen.StopSimulating(); }
+                }
             if (Overflows.Count > 0)
             {
                 foreach (var o in Overflows) Debug.LogError("[HUD] button text does not fit: " + o);
                 throw new HudOverflowException(Overflows.Count + " button label(s) wider than their button, first: " + Overflows[0]);
             }
         }
+
+        /// <summary>Open screens to take stills of (another feature's editor code adds itself from an
+        /// [InitializeOnLoadMethod]): show(true) opens the screen, show(false) closes it; the scene's OnGUI draws it.</summary>
+        public static readonly List<(string name, Action<bool> show)> Panels = new List<(string name, Action<bool> show)>();
 
         /// <summary>Thrown after the stills when a button label does not fit its button; fails the build (B705).</summary>
         public class HudOverflowException : Exception { public HudOverflowException(string m) : base(m) { } }
@@ -92,7 +107,7 @@ namespace HorseChapter.UiLook.EditorTools
             return a;
         }
 
-        static void One(Camera cam, int w, int h, bool talk, string path)
+        static void One(Camera cam, int w, int h, bool talk, string path, bool demo = true)
         {
             var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             rt.Create();
@@ -140,8 +155,8 @@ namespace HorseChapter.UiLook.EditorTools
                     GUI.matrix = Matrix4x4.identity;
                     GUI.color = Color.white;
                 }
-                Demo(talk, cam);
-                if (!talk) Sweep(Path.GetFileNameWithoutExtension(path));
+                if (demo) Demo(talk, cam);
+                if (demo && !talk) Sweep(Path.GetFileNameWithoutExtension(path));
             }
             finally
             {

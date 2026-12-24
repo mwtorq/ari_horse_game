@@ -195,6 +195,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23 (B632):** horse and rider must look like they swim in the sea city, on foot and on horseback.
 - **Dec 23 (B528, B529):** "All buildings in sea city should be enterable", and the sea city gets more places to visit. Also Dec 23: "Not all towns should have square/fountain", with "random other features instead" (small towns each have a different middle).
 - **Dec 23 (B573):** merfolk come within talking reach.
+- **Dec 23, 8:17 PM (B760):** every city landmark can be entered and explored to some extent.
+- **Dec 23, 7:54 PM:** the desert moves into the south-west corner, and new places fill the land between it and the mesa.
+- **Dec 23, 4:48 PM:** the City Horse Market sits on the city's south-west edge.
 
 ## 6. Ranch, barn and house
 
@@ -234,6 +237,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23 (B627, B473, B625):** heads must never twist or sit crooked, standing, ridden, or in wild herds, near or far; apply to all horses.
 - **Dec 23 (B626):** the rider's feet sit in the stirrups.
 - **Design point 8 (B79, B260):** every horse is a mare, stallion or gelding.
+- **Dec 23, 8:26 PM (B770):** horse coats include chestnut, bay, dapple gray, black, dun, buckskin, palomino, appaloosa and pinto (colors only; no copied art).
 
 ## 8. Riding, controls and screen layout
 
@@ -342,6 +346,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Pay and stage fame (B736):** pay is by billing and stars: opening act 60 coins at 5 stars, featured act 90, headliner 130, star of the Grand 180, scaled by stars, plus 25% for the evening show; 4 stars add 1 gem, 5 stars 2 (one more as headliner or star). Good shows add stage fame (stars x 2; a 1-star show takes 2 away); billing moves up at 40, 120 and 300 fame, and the house fills from about a third to full as fame grows. XP with every paid show.
 - **Theater page (B737):** three-dot menu > Theater: today's show times, your billing and fame, your best show, and what each act asks of a horse.
 - **Both platforms (B738):** built once in the Unity project for iPhone, iPad and Android alike; the screens lay out from screen size and safe area.
+- **Dec 23, 7:55 PM:** the city's **Grand Theater** lets you perform with your horses: shows at 2 PM and 7:30 PM, sign-up backstage; acts are dressage to music, liberty (up to 3 horses) or trick riding, with cues tapped on the beat for 1 to 5 stars. Pay is about 20 to 90 coins, plus gems at 4 to 5 stars, and stage fame takes you from opening act to headliner.
 
 ## 12. Economy, shops and goods
 
@@ -362,12 +367,23 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 22 (B427, B428):** ribbons and championships in the bag with day and time; XP shown in the bag.
 - **Dec 22 (B511, B601-B603):** every shop's walls and shelves show what it sells, "very descriptive/graphical/realistic"; layouts and building sizes vary, across the new towns too.
 - **Dec 23 (B550):** stores keep reasonable hours by the game clock.
-- **Dec 23 (B740):** you can get a job in the city: many options at different pay, all horse-related. Built as twelve jobs at real city places, on foot or on horseback, pay 30 to 120 coins a shift, each with its own hours and level.
-- **Dec 23 (B741-B743, thread's reading, user may change):** one job at a time, quit any time; one shift a game day; a shift is a set of stops done within its game hours, paid for the stops done; pay rises 5% every 3 shifts, up to 50%; shifts follow the bedtime rule.
-- **Dec 23 (B740, user: "Good starting ideas", "List all this in the design doc"):** the city horse jobs, found under three-dot menu > Jobs:
-  - On foot: **Stable hand**, Equestrian Center, 30 coins + 4 XP, 6 AM to 2 PM, 2 h, level 1 (muck out, water, hay nets, sweep, turn out ponies). **Pony ride leader**, City Zoo, 35 + 4 XP, 10 AM to 5 PM, 2 h, level 1. **Groom**, City Horse Market, 40 + 5 XP, 8 AM to 6 PM, 2 h, level 2. **Vet assistant**, Equestrian Center, 80 + 8 XP, 9 AM to 5 PM, 2 h, level 7.
-  - On horseback: **Feed delivery rider**, Ida's Horse Feed, 45 + 5 XP, 7 AM to 3 PM, 2 h, level 3 (to the Equestrian Center, Horse Market, Zoo and Horse and Rider Plaza). **Mounted courier**, Post Office, 50 + 5 XP, 8 AM to 5 PM, 2 h, level 3 (4 of 8 city stops a day, then back). **Park ranger**, Botanic Garden, 60 + 6 XP, 7 AM to 7 PM, 2 h, level 5. **Riding instructor's assistant**, Equestrian Center, 70 + 7 XP, 9 AM to 6 PM, 2 h, level 6. **City tour guide**, Horse and Rider Plaza, 75 + 6 XP, 10 AM to 10 PM, 3 h, level 4 (Canal Bridge, Lantern Street, Grand Theater, Liberty Monument, City Museum). **Mounted steward**, City Stadium, 85 + 8 XP, 4 to 10 PM, 2 h, level 7. **Exercise rider**, Equestrian Center, 100 + 9 XP, 5 to 11 AM, 2 h, level 8. **Mounted police officer**, Police Station, 120 + 10 XP, 8 AM to 8 PM, 3 h, level 10.
-  - A shift: press Start shift at the workplace in its hours (on your horse for riding jobs, on foot otherwise; the horse must be fed and watered). Stops show one at a time with an on-screen marker, distance (ft/mi) and direction, and an End shift button. Full pay and XP when every stop is done in the shift's game hours; otherwise pay for the stops done. Riding more than about a mile from the workplace ends the shift.
+- ~~**Dec 23 (B740):** you can get a job in the city: many options at different pay, all horse-related. Built as twelve jobs at real city places, on foot or on horseback, pay 30 to 120 coins a shift, each with its own hours and level.~~ (replaced by the Dec 23 job list below, B744-B747)
+- ~~**Dec 23 (B741-B743, thread's reading, user may change):** one job at a time, quit any time; one shift a game day; a shift is a set of stops done within its game hours, paid for the stops done; pay rises 5% every 3 shifts, up to 50%; shifts follow the bedtime rule.~~ (replaced by the Dec 23 job list below, B744-B747)
+- ~~**Dec 23 (B740, user: "Good starting ideas", "List all this in the design doc"):** the city horse jobs, found under three-dot menu > Jobs:~~ (replaced by the Dec 23 job list below, B744-B747)
+  - ~~On foot: **Stable hand**, Equestrian Center, 30 coins + 4 XP, 6 AM to 2 PM, 2 h, level 1 (muck out, water, hay nets, sweep, turn out ponies). **Pony ride leader**, City Zoo, 35 + 4 XP, 10 AM to 5 PM, 2 h, level 1. **Groom**, City Horse Market, 40 + 5 XP, 8 AM to 6 PM, 2 h, level 2. **Vet assistant**, Equestrian Center, 80 + 8 XP, 9 AM to 5 PM, 2 h, level 7.~~ (replaced by the Dec 23 job list below, B744-B747)
+  - ~~On horseback: **Feed delivery rider**, Ida's Horse Feed, 45 + 5 XP, 7 AM to 3 PM, 2 h, level 3 (to the Equestrian Center, Horse Market, Zoo and Horse and Rider Plaza). **Mounted courier**, Post Office, 50 + 5 XP, 8 AM to 5 PM, 2 h, level 3 (4 of 8 city stops a day, then back). **Park ranger**, Botanic Garden, 60 + 6 XP, 7 AM to 7 PM, 2 h, level 5. **Riding instructor's assistant**, Equestrian Center, 70 + 7 XP, 9 AM to 6 PM, 2 h, level 6. **City tour guide**, Horse and Rider Plaza, 75 + 6 XP, 10 AM to 10 PM, 3 h, level 4 (Canal Bridge, Lantern Street, Grand Theater, Liberty Monument, City Museum). **Mounted steward**, City Stadium, 85 + 8 XP, 4 to 10 PM, 2 h, level 7. **Exercise rider**, Equestrian Center, 100 + 9 XP, 5 to 11 AM, 2 h, level 8. **Mounted police officer**, Police Station, 120 + 10 XP, 8 AM to 8 PM, 3 h, level 10.~~ (replaced by the Dec 23 job list below, B744-B747)
+  - ~~A shift: press Start shift at the workplace in its hours (on your horse for riding jobs, on foot otherwise; the horse must be fed and watered). Stops show one at a time with an on-screen marker, distance (ft/mi) and direction, and an End shift button. Full pay and XP when every stop is done in the shift's game hours; otherwise pay for the stops done. Riding more than about a mile from the workplace ends the shift.~~ (replaced by the Dec 23 job list below, B744-B747)
+- **Dec 23 (B744-B747, user's own job list, "1 shift total per day"):** the city horse jobs, under three-dot menu > Jobs. Hold **2 to 3 jobs at a time** (the game allows 3); **one shift per game day in total**, across all your jobs. No groom (same as stable hand) and no exercise rider; courier and feed delivery are one delivery job.
+  - **Stable hand** (on foot), Equestrian Center: help the big barns in the city: muck out stalls, hay, feed, water, brush, warm up horses for rides. 30 coins + 4 XP, 6 AM to 2 PM, 2 h, level 1.
+  - **Pony rides** (your horse), from the Horse and Rider Plaza: people throughout the city ride your horse (Carousel Plaza, Central Park, Public Library, Market Hall, Canal Bridge). 40 coins + 4 XP, 10 AM to 6 PM, 2 h, level 1. Owning a pony pays 25% extra, bringing the pony 50% extra.
+  - **Delivery rider** (horseback), from Ida's Horse Feed: a delivery-app style round; hay and grain to two city barns (Equestrian Center, City Horse Market, City Zoo, police stables), then lunch orders from Leo's Diner to three people (Courthouse, Library, Union Station, Riverside Apartments, Hospital, Bank), new each day. 50 coins + 5 XP, 7 AM to 7 PM, 2 h, level 2.
+  - **Stadium shop steward** (on foot), City Stadium: work the fan shop selling sports gear. 55 coins + 5 XP, 12 to 10 PM, 2 h, level 3.
+  - **Park ranger** (horseback), Central Park: ride the park making sure everyone is safe (a loop of six checks). 60 coins + 6 XP, 7 AM to 7 PM, 2 h, level 4.
+  - **Tour guide** (horseback), from the Horse and Rider Plaza: lead tourists around the city and tell them about its buildings (Canal Bridge, Lantern Street, Grand Theater, St. Mary's Cathedral, Liberty Monument, City Museum); a guide line at each stop. 75 coins + 6 XP, 10 AM to 8 PM, 3 h, level 4.
+  - **Riding instructor's assistant** (horseback), Equestrian Center: help riders train at the city barns. 70 coins + 7 XP, 9 AM to 6 PM, 2 h, level 5.
+  - **Vet assistant** (on foot), Vera's Vet Clinic: the city vet teaches you to care for sick horses and pets, with a lesson line for each case; paid for every patient healed (pay per patient). 80 coins + 8 XP for six patients, 9 AM to 5 PM, 2 h, level 6.
+  - **Mounted police officer** (horseback), Police Station: ride around the city as a police officer (seven patrol points). 120 coins + 10 XP, 8 AM to 8 PM, 3 h, level 10.
+  - Shifts: Start shift at the workplace in its hours (riding jobs on a fed and watered horse). Stops show one at a time with a marker, distance and direction; full pay and XP for all stops in the shift's game hours, otherwise pay for the stops done; pay rises 5% every 3 shifts at a job, up to 50%; nothing runs past closing or midnight (thread's choices, user may change).
 
 ## 13. Rider, character creator and clothes
 
@@ -491,6 +507,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23, 12:57 PM:** a one-click status page of what's in progress, kept current.
 - **Dec 23, 1:50 PM:** this record of every design decision, kept current, as a markdown file and a page.
 - **Dec 23, 2026, 2:05 PM:** The complete backlog also gets its own page ("Complete backlog should also be an artifact link"), and it is kept up to date ("And keep it up to date"): the page is rebuilt from `docs/request-backlog.md` whenever rows change (B651).
+- **Dec 23, 4:27 PM:** "design decisions half hourly"; **Dec 23, 8:21 PM:** "design doc/whats in progress/backlog staying realtime": each new decision goes into this file in a docs PR within minutes, and the Design decisions, backlog and status pages are rebuilt within minutes of any change (B651).
 
 ## 24. Decisions still open
 
