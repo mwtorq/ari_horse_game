@@ -172,6 +172,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23 (B688):** the world grows to about **5.6 miles a side** (about 31 sq mi; first asked as 6 mi and 36 sq mi, then "5.6ish miles each side instead"). The ranch, town and nearby farms stay put; the city, gem mine, desert, tundra and both villages move out with the new corners, and the new land gets the places already chosen (B676-B684).
 - **Dec 23 (B689):** Old Town sits by the City Horse Market, on the side toward the ranch and country towns, and Westgate Mall takes Old Town's old spot in the far northeast ("old town should be closer to the horse market/the ranch towns/country area").
 - **Dec 23 (B676-B684, B688):** the bigger world's new land is filled with the places already picked: lighthouse headland, Gull Harbor fishing village, saltmarsh and castle ruins in the northwest with the sea a bit smaller; a bigger old-growth Dark Forest; a river across the south with a covered bridge and fords; hill country with an orchard and lookout; Red Rock Canyon's mesas; pine woods with a logging camp; Eastfield and Juniper Junction (rail stop); the county fairground with a cross-country course; four more homesteads; and the mountain pass with a hut, next to the tundra.
+- **Dec 23 (B711):** the north and north-center are filled too ("north hasn't been filled out yet?"): a north road from Pine Hollow along the foothills to the city, Fernhill, Mirror Lake, the castle ruins moved onto a foothill there, two homesteads and fields.
 
 ### Map screen and travel
 
@@ -381,6 +382,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 20 (B333):** the rider's face shows emotion during the call with Mom.
 - **Dec 23 (B582):** opening background sounds normal and simple, fit for New York City.
 - **Dec 23 (B586):** the opening can't be skipped the first time on a device or for the first profile; after that it always can.
+- **Dec 24 (B691):** nothing from the game's own screen shows during the opening (no coin or gem icons, no empty boxes); what people say comes in the speech bubble, two lines at a time.
+- **Dec 24 (B692):** no spooky sound when the mystery of the ranch land is mentioned ("not helpful"). The far-off siren is gone; the scene keeps only its plain, quiet city sounds.
+- **Dec 24 (B693):** crying in the opening shows real tears: brows pinched up, lowered lids, trembling mouth, wet eyes and tears down the cheeks; moods blend smoothly, never snap.
 
 ## 16. Time, seasons, sleep and staying out
 

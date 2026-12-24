@@ -856,6 +856,32 @@ namespace Ranch.EditorTools
                     cat.walkerCoat = Tex(n == 0 ? "Textures/cat_walk_gray.jpg" : "Textures/cat_walk_ginger.jpg");
                     cat.walkSpeed = walkSpeed;
                     cat.sitter = inst;
+                    // The walking model's standing pose (its bind pose), which the game stands and sits it from (B655).
+                    var cRestBones = new List<Transform>(); var cRestRot = new List<Quaternion>(); var cRestPos = new List<Vector3>();
+                    foreach (var cSmr in walker.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                    {
+                        if (cSmr.sharedMesh == null) continue;
+                        var cBones = cSmr.bones;
+                        var cBind = cSmr.sharedMesh.bindposes;
+                        if (cBind.Length != cBones.Length) continue;
+                        for (int bi = 0; bi < cBones.Length; bi++)
+                        {
+                            if (cBones[bi] == null || cRestBones.Contains(cBones[bi])) continue;
+                            int bj = System.Array.IndexOf(cBones, cBones[bi].parent);
+                            if (bj < 0) continue;                       // the top bone keeps what the clip gives it
+                            var cRel = cBind[bj] * cBind[bi].inverse;      // the bone in its parent's space at bind
+                            Vector3 cz = cRel.GetColumn(2), cy = cRel.GetColumn(1);
+                            if (cz.sqrMagnitude < 1e-10f || cy.sqrMagnitude < 1e-10f) continue;
+                            cRestBones.Add(cBones[bi]); cRestRot.Add(Quaternion.LookRotation(cz, cy)); cRestPos.Add(cRel.GetColumn(3));
+                        }
+                    }
+                    cat.restBones = cRestBones.ToArray(); cat.restRot = cRestRot.ToArray(); cat.restPos = cRestPos.ToArray();
+                    if (cRestBones.Count > 0)
+                    {
+                        float cOff = 0f;
+                        for (int bi = 0; bi < cRestBones.Count; bi++) cOff = Mathf.Max(cOff, (cRestBones[bi].localPosition - cRestPos[bi]).magnitude);
+                        Debug.Log($"[Ranch] cat standing pose: {cRestBones.Count} bones from the bind pose; farthest from the model's own pose {cOff:0.000} (bone units)");
+                    }
                 }
                 // Other places it sits (B572): by the stall fronts along the aisle and by the back bay, on the floor
                 // (barn frame x, y; floor 0.2), clear of the middle where horses walk. Each cat has its own side.
@@ -1248,6 +1274,9 @@ namespace Ranch.EditorTools
             kids[2].timeScale = Mathf.Clamp(gaits[2] / Mathf.Max(0.1f, cs.Trot), 0.6f, 2.2f);
             kids[3].timeScale = Mathf.Clamp(gaits[3] / Mathf.Max(0.1f, canter != null ? cs.Canter : cs.Gallop), 0.6f, 2.2f);
             kids[4].timeScale = Mathf.Clamp(gaits[4] / Mathf.Max(0.1f, cs.Gallop), 0.6f, 2.2f);
+            // Each gait starts on the feet the one below it stands on, so changes of gait don't scissor the legs (B648).
+            var phase = GaitPhases(h.model, new[] { walk, trot, canter != null ? canter : gallop, gallop });
+            for (int g = 0; g < 4; g++) kids[g + 1].cycleOffset = phase[g];
             tree.children = kids;
             Debug.Log($"[Ranch] {h.model} gait speeds {string.Join(", ", gaits)}; clip pace x{kids[1].timeScale:0.00}, x{kids[2].timeScale:0.00}, x{kids[3].timeScale:0.00}, x{kids[4].timeScale:0.00}");
             sm.defaultState = move;

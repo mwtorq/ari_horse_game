@@ -130,6 +130,8 @@ namespace Opening.EditorTools
             Debug.Log($"[Opening] apartment set built: {file.materials.Length} materials");
             try { BuildCar(); }
             catch (Exception e) { Debug.LogWarning("[Opening] car not built: " + e); }
+            try { OpeningTearBaker.Bake(); }
+            catch (Exception e) { Debug.LogWarning("[Opening] tears not baked: " + e); }
         }
 
         /// <summary>The family car for the drive to the farm (Tools/opening/build_car.py): Resources/OpeningGen/Car.</summary>
@@ -503,7 +505,8 @@ namespace Opening.EditorTools
                 // Her face through the call: crying at the news, smiling at the end (needs the rider's face shapes).
                 if (stage.face != null && stage.face.Has)
                 {
-                    foreach (var (mood, name) in new[] { (OpeningFace.Mood.Cry, "cry"), (OpeningFace.Mood.Amazed, "amazed"), (OpeningFace.Mood.Smile, "smile") })
+                    foreach (var (mood, name) in new[] { (OpeningFace.Mood.Shock, "shock"), (OpeningFace.Mood.Sad, "sad"), (OpeningFace.Mood.Cry, "cry"),
+                                                         (OpeningFace.Mood.Moved, "moved"), (OpeningFace.Mood.Amazed, "amazed"), (OpeningFace.Mood.Smile, "smile") })
                     {
                         stage.face.Set(mood, 0f);
                         stage.Go(OpeningStage.Shot.Face, 0f);

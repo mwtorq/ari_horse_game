@@ -74,6 +74,21 @@ namespace Ranch.EditorTools
                 door.midpoint = hinge.TransformPoint(new Vector3(-L.doorHalf, 0f, 0f));
             }
 
+            // The galvanized cans beside the doorway between the two rooms and the feed drums are low enough to be
+            // walked up onto by accident, and standing on the can by the doorway blocked the way through (user,
+            // Dec 23; B654). Each gets an unseen post as tall as the room, so you walk round it, never onto it.
+            foreach (var (bx, by, r) in new[] { (L.door[0] + 0.95f, L.partition + 0.38f, 0.28f), (L.door[0] + 1.6f, L.partition + 0.38f, 0.28f),
+                                                (x1 - 0.34f, 0.15f, 0.33f), (x1 - 0.34f, 0.85f, 0.33f), (x1 - 0.34f, 1.55f, 0.33f) })
+            {
+                var post = new GameObject("PropBlock");
+                post.transform.SetParent(root, false);
+                post.transform.localPosition = BL(bx, by, L.floor);
+                var cap = post.AddComponent<CapsuleCollider>();
+                cap.radius = r;
+                cap.height = 2.2f;
+                cap.center = new Vector3(0f, 1.1f, 0f);
+            }
+
             // Food room stations: grain from the blue drums, hay from the stacked bales (RanchPlayer handles them).
             Station(root, RanchStation.Kind.Grain, BL(x1 - 0.34f, 0.85f, L.floor), 1.7f);
             Station(root, RanchStation.Kind.Hay, BL(L.x[0] + 2.85f, y1 - 2.35f, L.floor), 2.0f);      // in front of the 32-bale stack (B571)      // the stack stands 0.8 m clear of the door into the barn (B480)
