@@ -22,7 +22,7 @@ namespace Rider
         readonly Color32[] cols = new Color32[Quads * 4];
 
         // One breathing head: where its mouth is, which way the breath goes, and when it last breathed out.
-        struct Head { public Transform bone; public Transform body; public bool horse; public float phase, every; }
+        struct Head { public Transform bone, tip; public Transform body; public bool horse; public float phase, every; }
         readonly Head[] heads = new Head[Sources];
         int headCount;
         float findAt;
@@ -105,7 +105,22 @@ namespace Rider
         {
             // each head keeps its own rhythm: a horse breathes every 3-4 s, the rider a little more often
             float seed = Mathf.Repeat(bone.GetInstanceID() * 0.6180339f, 1f);
-            heads[headCount++] = new Head { bone = bone, body = body, horse = horse, phase = seed * 4f, every = horse ? 3f + seed : 2.6f + seed * 0.8f };
+            heads[headCount++] = new Head { bone = bone, tip = horse ? Tip(bone, body) : null, body = body, horse = horse, phase = seed * 4f, every = horse ? 3f + seed : 2.6f + seed * 0.8f };
+        }
+
+        /// <summary>The bone farthest forward under a horse's head bone (the nose or upper lip on our rigs), or null.
+        /// The fixed offset from the poll put the breath about a meter in front of the nose, out over the snow.</summary>
+        static Transform Tip(Transform head, Transform body)
+        {
+            Vector3 fwd = body.forward;
+            Transform best = null; float far = 0.05f;
+            foreach (var t in head.GetComponentsInChildren<Transform>())
+            {
+                if (t == head || t.GetComponent<Renderer>() != null) continue;
+                float d = Vector3.Dot(t.position - head.position, fwd);
+                if (d > far) { far = d; best = t; }
+            }
+            return best;
         }
 
         /// <summary>A bone named "head" (under a "neck" bone, for the horse rigs).</summary>
@@ -139,7 +154,7 @@ namespace Rider
                         var h = heads[k];
                         Vector3 fwd = h.body.forward; fwd.y = 0f; fwd = fwd.sqrMagnitude > 0.01f ? fwd.normalized : Vector3.forward;
                         // a horse's nose is about half a meter down and forward of the poll; the rider's mouth a hand below the head bone
-                        mouth = h.horse ? h.bone.position + fwd * 0.42f + Vector3.down * 0.38f : h.bone.position + fwd * 0.11f + Vector3.up * 0.02f;
+                        mouth = h.horse ? (h.tip != null ? h.tip.position + fwd * 0.04f : h.bone.position + fwd * 0.2f + Vector3.down * 0.2f) : h.bone.position + fwd * 0.11f + Vector3.up * 0.02f;
                         dir = h.horse ? (fwd * 0.8f + Vector3.down * 0.35f).normalized : (fwd + Vector3.down * 0.15f).normalized;
                         // the latest breath (n = 0) and the one before it (n = 1), so one can still fade while the next starts
                         float cycle = Mathf.Repeat(t + h.phase, h.every);
@@ -155,7 +170,6 @@ namespace Rider
                         float go2 = 0.55f * (1f - Mathf.Exp(-age * 2.2f));
                         Vector3 w = mouth + dir * (go2 + 0.05f * j) + Vector3.up * (0.08f * age) + right * (0.03f * (j - 1));
                         byte a = (byte)(show ? 150f * Mathf.Clamp01(life * 6f) * (1f - life) * (1f - life) : 0f);
-                        if (stillAge >= 0f && show) { a = 255; half = 0.3f; }   // TEST: is anything drawn at all
                         var c = new Color32(238, 242, 248, a);
                         Vector3 r = right * half, u = up * half;
                         verts[q * 4] = w - r - u; verts[q * 4 + 1] = w + r - u;
@@ -188,8 +202,12 @@ namespace Rider
             preview.Find(cam.transform.position);
             preview.go.SetActive(true);
             preview.Fill(cam.transform, 0f, 0.35f);
-            var mr0 = preview.go.GetComponent<MeshRenderer>();
-            Debug.Log($"[Seasons] breath preview: {preview.headCount} heads, quad 0 at {preview.verts[0]}..{preview.verts[2]} alpha {preview.cols[0].a}, bounds {preview.mesh.bounds}, active {preview.go.activeInHierarchy}, renderer {mr0.enabled} {mr0.sharedMaterial.shader.name} layer {preview.go.layer}, camera {cam.transform.position} mask {cam.cullingMask}");
+            if (preview.headCount > 0)
+            {
+                var h0 = preview.heads[0];
+                string tip = h0.tip != null ? h0.tip.name + " at " + h0.tip.position : "none";
+                Debug.Log($"[Seasons] breath preview: {preview.headCount} heads, head {h0.bone.name} at {h0.bone.position}, tip {tip}, puff at {preview.verts[0]}");
+            }
         }
     }
 }
