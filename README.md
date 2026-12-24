@@ -314,6 +314,11 @@ Someone standing alone lets their gaze wander over the street with small, level 
 Travelers on horseback ride the country roads by day, one or two in sight at most: peddlers, trail riders, mail riders and camp cooks, each with a name, a horse of their own and a plain riding outfit.
 Ride or walk up and talk to them to buy road goods, sell what you have gathered, hear news of the land, or take on an errand.
 
+The city's streets are busy.
+Cars and pickups drive on the right from crossing to crossing, wait at the line while their light is red, and stop for you, your horse, riders and anyone crossing.
+City walkers in office and everyday clothes go round the blocks on the sidewalks and cross at the corners once no car is close, and riders on horseback walk the streets beside the curb.
+How much traffic and how many people are out follows the clock, from the lunch and after-work rush to a few cars and walkers late at night.
+
 ### Progression
 - **Coins** are the everyday currency.
   **XP** only counts your progress and raises your level, up to 50; it is never spent, and selling things pays coins only.
@@ -814,6 +819,13 @@ Use those only for testing a branch.
   Their talk varies, so two travelers rarely say the same thing: hellos by time of day, trade and season, a line about where each is headed or what they carry, and news tips that name over 50 places on the map.
 - **Town crowds follow the clock:** none at night, a few early, the most at lunch and after work, with different people every couple of game hours.
   Children are home by 7 PM, and the stablehands keep working hours.
+- **City traffic and crowds** (B1050-B1053): the streets around you fill with up to 14 cars and pickups (the parked-car models in all their paints), up to 24 walkers on the sidewalks and one or two riders on horseback.
+  Cars keep to the right, slow for bends, turn at the crossings (mostly straight on, sometimes right or left), wait at the line on red (each crossing has its own light cycle: east-west, then north-south) and brake for anyone in their lane, and they pass riders slowly.
+  Their wheels turn and the front ones steer.
+  Walkers, mostly in office and smart city clothes and a few children by day, go round the block from corner to corner, cross to the next block at the corners after waiting at the curb for cars to pass, stop for you, and now and then stand a moment at a corner.
+  Riders walk their horses along the streets near the curb and wait for you if you stand in their way.
+  Everything comes and goes out of view, only in the blocks around you, and follows the clock: the most at lunch and after work, fewer early and late, and a few cars and walkers even at night.
+  On 3 GB devices the pools are smaller (10 cars, 16 walkers).
 
 ### World
 - A **large world** (about 5.6 miles across, about 31 square miles) around the ranch, laid out from the user's map, built from terrain tiles about 2,000 ft across.
@@ -912,7 +924,7 @@ The full design checklist is [`docs/game-design-42.md`](docs/game-design-42.md),
 |---|---|
 | [`unity/`](unity/) | **The game.** Unity project; the scene is generated at build time. See [`unity/README.md`](unity/README.md). |
 | `unity/Assets/Ranch/` | Ranch, horses, riding, care, barn, tasks, shows |
-| `unity/Assets/<feature>/` | One folder per feature: `Breeds`, `Market` (buying and selling horses), `Economy` (shops, bag, gathering), `Backlog` (chores, breeding, dressage, stablehands), `Training`, `Jobs`, `Theater`, `Travelers`, `Rider` (clothes, seasons), `Creator`, `CameraView`, `Style`, `UiLook` and `Fonts`, `Device`, `Vehicles`, `Trailer`, `Summon` (calling your horse) |
+| `unity/Assets/<feature>/` | One folder per feature: `Breeds`, `Market` (buying and selling horses), `Economy` (shops, bag, gathering), `Backlog` (chores, breeding, dressage, stablehands), `Training`, `Jobs`, `Theater`, `Travelers`, `CityLife` (city traffic and crowds), `Rider` (clothes, seasons), `Creator`, `CameraView`, `Style`, `UiLook` and `Fonts`, `Device`, `Vehicles`, `Trailer`, `Summon` (calling your horse) |
 | `unity/Assets/World/` | The world map: land, sea, town, farms, city, regions |
 | `unity/Assets/People/` | Rider, townsfolk and merfolk models and behavior |
 | `unity/Assets/Sound/` | Sound system |
