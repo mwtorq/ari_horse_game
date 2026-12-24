@@ -22,6 +22,7 @@ namespace Jobs
             ("ponyrides", "Shetland pony", "Welsh pony", 7.2f, -5f, 90f),     // just inside the plaza hitch rail (6, -8), facing it
             ("vetassist", "Quarter Horse", "Mustang", 2.3f, -4.6f, 90f),     // along the curb by the vet's rail (2.9, -4.5)
             ("police", "Percheron", "Thoroughbred", 4.3f, 1.4f, 90f),        // the mounted police horse at the station's rail (5, 2)
+            ("delivery", "Morgan", "Quarter Horse", 3.6f, 5.5f, 90f),         // the delivery rider's horse at Ida's rail (2.9, 5.5)
         };
 
         readonly GameObject[] shown = new GameObject[Spots.Length];
@@ -47,7 +48,7 @@ namespace Jobs
             }
         }
 
-        /// <summary>Makes the horse of spot i (0 the plaza pony, 1 the vet's patient, 2 the police horse), or null when no herd horse fits.
+        /// <summary>Makes the horse of spot i (0 the plaza pony, 1 the vet's patient, 2 the police horse, 3 the delivery horse at Ida's), or null when no herd horse fits.
         /// Also used by the editor stills (Jobs/Editor/JobsBuild.Shots), which remove it again.</summary>
         public static GameObject Make(int i)
         {
