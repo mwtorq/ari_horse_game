@@ -382,11 +382,15 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 20 (B333):** the rider's face shows emotion during the call with Mom.
 - **Dec 23 (B582):** opening background sounds normal and simple, fit for New York City.
 - **Dec 23 (B586):** the opening can't be skipped the first time on a device or for the first profile; after that it always can.
+- **Dec 24 (B691):** nothing from the game's own screen shows during the opening (no coin or gem icons, no empty boxes); what people say comes in the speech bubble, two lines at a time.
+- **Dec 24 (B692):** no spooky sound when the mystery of the ranch land is mentioned ("not helpful"). The far-off siren is gone; the scene keeps only its plain, quiet city sounds.
+- **Dec 24 (B693):** crying in the opening shows real tears: brows pinched up, lowered lids, trembling mouth, wet eyes and tears down the cheeks; moods blend smoothly, never snap.
 
 ## 16. Time, seasons, sleep and staying out
 
 - **Design point 9:** 24 live minutes = 24 game hours.
 - **Nov 26 (B78, B270):** seasons start in spring; you go to bed at midnight.
+- **Dec 23, 7:16 PM (B438):** "1 month for each season - 4 month year": each season is one game month of 28 game days (four 7-day weeks; the day count was the thread's pick), so a year is 112 game days. Replaces the old 7-day seasons. Grand Finals stay every three game weeks (21 days).
 - **Dec 22 (B474):** darkness follows the season: bright until at least 5 PM, sunset until 9 PM, fully dark at 11 PM.
 - **Dec 23, 1:16 PM (B436):** "Winter snow": winter on the classic look has snow on the ground, grass buried to its tips and snow-dusted brown leaves. Snow stays a little under pure white (about 233, 238, 245).
 - **Dec 23, ~1:30 PM (B449):** "Horse/person noticeably tromp through it": horses and people leave prints in the snow and kick up puffs. "Do not maintain the tracks memory for long for the sake of ipad": prints fade within seconds (9 s) from a small fixed pool (48 prints, 28 puffs), only near the camera.

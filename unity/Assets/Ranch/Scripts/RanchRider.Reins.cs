@@ -207,7 +207,7 @@ namespace Ranch
             // Arc length of a shallow sag s over span d is about d + 8 s^2 / (3 d).
             float slack = Mathf.Max(0f, length - d);
             float sag = Mathf.Min(0.12f, Mathf.Sqrt(3f * d * slack / 8f));
-            float bow = 0.105f * Mathf.Clamp01(d / 1.3f);
+            float bow = 0.125f * Mathf.Clamp(d / 1.3f, 0.3f, 1.4f);      // a bigger horse has a wider neck
             for (int i = 0; i < ReinPts; i++)
             {
                 float t = i / (ReinPts - 1f);
