@@ -20,6 +20,15 @@ namespace Saves
             SpotYaw = "save_spot_yaw", SpotPitch = "save_spot_pitch";
 
         public RanchPlayer Player { get; private set; }
+
+        /// <summary>Editor HUD stills (B1170): stands in as the running game's director, with the scene's player,
+        /// so the menu can be drawn over the HUD; off clears it again. Nothing is loaded or saved.</summary>
+        public void ForStill(bool on, RanchPlayer player)
+        {
+            Instance = on ? this : (Instance == this ? null : Instance);
+            Player = on ? player : null;
+            Loading = false;
+        }
         public bool Loading { get; private set; }
         /// <summary>Show the title screen when the scene comes up (true at launch, false after a switch).</summary>
         bool titleOnLoad = true;

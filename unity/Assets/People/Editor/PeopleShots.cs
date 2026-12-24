@@ -689,6 +689,60 @@ namespace People.EditorTools
             return far;
         }
 
+        /// <summary>
+        /// For any thread's editor stills of a built scene: editor renders never run the Animator or skinning, so the
+        /// townsfolk show their bind pose (arms straight out on the Rocketbox people). This poses every active
+        /// person (PersonWander) in the open scenes in a standing idle, each at its own moment, and renders baked
+        /// copies until disposed, when everything is put back as it was. Usage:
+        ///   using (People.EditorTools.PeopleShots.PoseForStills()) render(cam, path);
+        /// Pose once around several renders of the same scene: it costs a bake per person.
+        /// </summary>
+        public static IDisposable PoseForStills()
+        {
+            var undo = new StillPose();
+            int i = 0;
+            foreach (var w in UnityEngine.Object.FindObjectsByType<PersonWander>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            {
+                var anim = w.GetComponent<Animator>();
+                if (anim == null || !anim.enabled || anim.runtimeAnimatorController == null) continue;
+                undo.anims.Add((anim, anim.applyRootMotion, anim.cullingMode, anim.transform.position, anim.transform.rotation));
+                anim.applyRootMotion = false;
+                anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                Pose(anim, "Idle", (0.13f + 0.37f * i++) % 1f, 0f);
+                undo.copies.AddRange(Bake(anim, 0f));
+                undo.hidden.AddRange(Hidden);
+                Hidden.Clear();
+            }
+            Debug.Log($"[People] posed {i} people for stills");
+            return undo;
+        }
+
+        sealed class StillPose : IDisposable
+        {
+            public readonly List<(Animator anim, bool root, AnimatorCullingMode cull, Vector3 pos, Quaternion rot)> anims =
+                new List<(Animator, bool, AnimatorCullingMode, Vector3, Quaternion)>();
+            public readonly List<GameObject> copies = new List<GameObject>();
+            public readonly List<SkinnedMeshRenderer> hidden = new List<SkinnedMeshRenderer>();
+            bool done;
+
+            public void Dispose()
+            {
+                if (done) return;
+                done = true;
+                foreach (var go in copies)
+                    if (go != null) { UnityEngine.Object.DestroyImmediate(go.GetComponent<MeshFilter>().sharedMesh); UnityEngine.Object.DestroyImmediate(go); }
+                foreach (var smr in hidden) if (smr != null) smr.enabled = true;
+                foreach (var a in anims)
+                {
+                    if (a.anim == null) continue;
+                    a.anim.Rebind();   // back to the bind pose the scene was saved with
+                    a.anim.applyRootMotion = a.root;
+                    a.anim.cullingMode = a.cull;
+                    a.anim.transform.SetPositionAndRotation(a.pos, a.rot);
+                }
+            }
+        }
+
         // Animator.Update in the editor runs the real humanoid retarget and foot IK, the same path as the game.
         static void Pose(Animator anim, string state, float normalized, float calm)
         {

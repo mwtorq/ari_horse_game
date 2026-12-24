@@ -168,7 +168,7 @@ def crowd_data():
 
 class Crowd:
     """One audience group: real seated people (heads with faces, clothes, hands in the lap) in one mesh with one
-    material, th_crowd, the 8 x 8 atlas of their head and clothes maps."""
+    material, th_crowd, the atlas of their head and clothes maps."""
 
     def __init__(self, name):
         self.name, self.bm = name, bmesh.new()
@@ -178,7 +178,6 @@ class Crowd:
         """Seats someone on the seat at (x, y, z) (the floor under it), facing the stage (+y). suit: one of the
         people in dark suits (the orchestra, the private boxes)."""
         data = crowd_data()
-        g = data["grid"]
         p = data["people"][rnd.randrange(data["suits"])] if suit else rnd.choice(data["people"])
         head, body = p["cells"]["head"], rnd.choice(p["cells"]["body"])
         s = rnd.uniform(0.94, 1.04)
@@ -187,11 +186,11 @@ class Crowd:
         for is_head, pos, uv in p["tris"]:
             f = self.bm.faces.new([self.bm.verts.new(M @ Vector(pos[3 * k:3 * k + 3])) for k in range(3)])
             cell = head if is_head else body
-            cx, cy = cell % g, cell // g
+            u0, v0, u1, v1 = cell                        # its square of the atlas, with an inset against mip bleed
             for k, l in enumerate(f.loops):
                 u = min(max(uv[2 * k], 0.0), 1.0) * 0.98 + 0.01
                 v = min(max(uv[2 * k + 1], 0.0), 1.0) * 0.98 + 0.01
-                l[self.uv].uv = ((cx + u) / g, (g - 1 - cy + v) / g)
+                l[self.uv].uv = (u0 + u * (u1 - u0), v0 + v * (v1 - v0))
 
     def finish(self):
         me = bpy.data.meshes.new(self.name)
