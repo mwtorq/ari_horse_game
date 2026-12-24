@@ -143,6 +143,8 @@ namespace Style
         // leaves; with the style on it becomes an even tone of leaf shade (the leaf shader with _Flat 1; lit by
         // its own facets it showed from below as a hard shape, in the stills of runs 50988710292 to 50998704185).
         static readonly Color KelpColor = new Color(0.46f, 0.42f, 0.15f, 1f);
+        static readonly Color CoralColor = new Color(1.0f, 0.36f, 0.40f, 1f);   // vivid enough to stay pink under the blue water
+        static readonly int SwayId = Shader.PropertyToID("_Sway");
         static readonly Color CoreGain = new Color(7.0f, 7.4f, 6.2f, 1f);
         // The sea: clear turquoise shallows over a brighter blue (World/Water's own colors are darker and grayer).
         static readonly Color SeaShallow = new Color(0.26f, 0.80f, 0.90f, 1f), SeaDeep = new Color(0.06f, 0.40f, 0.84f, 1f);
@@ -550,6 +552,13 @@ namespace Style
                     keep.tinted = true;
                     m.SetColor(BaseColor, new Color(KelpColor.r, KelpColor.g, KelpColor.b, keep.color.a));
                 }
+                else if (m.name.StartsWith("Town_m_coral") && m.HasProperty(BaseColor))
+                {
+                    // Coral in soft reef pink and peach rather than brick red.
+                    keep.color = m.GetColor(BaseColor);
+                    keep.tinted = true;
+                    m.SetColor(BaseColor, new Color(CoralColor.r, CoralColor.g, CoralColor.b, keep.color.a));
+                }
                 else if (m.name.StartsWith("Town_") && m.HasProperty(BaseColor))
                 {
                     // Town paint: the colored walls, doors, awnings and trim go a step more cheerful; whites and
@@ -586,6 +595,7 @@ namespace Style
                     m.SetColor(BaseColor, keep.color * (keep.shader != null ? CoreGain : new Color(1.5f, 1.9f, 1.4f, 1f)));
                 }
                 if (keep.shader == null) Toon(m, keep, false);          // everything that did not get the leaf shader
+                if (m.name.StartsWith("Town_m_kelp") && m.HasProperty(SwayId)) m.SetFloat(SwayId, 1f);   // swings in the current
                 mats[m] = keep;
             }
             bool ground = false;

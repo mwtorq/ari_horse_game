@@ -10,13 +10,15 @@ namespace Jobs.EditorTools
     /// The city job places in the generated scene (backlog B748; called by RanchSceneBuilder.Build after the
     /// training places, by reflection): at each workplace of Jobs.CityJobs a coworker by the door and the kit of
     /// the job, made from models the world already builds (hitch rails, water troughs, hay, barrels, benches, a fair
-    /// tent for the stadium fan stall). Vera's Vet Clinic and Ida's Horse Feed keep their own shopkeepers.
+    /// tent for the stadium fan stall). Vera's Vet Clinic and Ida's Horse Feed keep their own shopkeepers. At the shop
+    /// rows the sidewalk is about 3 m deep, so their kit stays within it (the hitch rail at the curb).
     /// Everything stands on the ground as it is. Also writes CI stills (Shots): jobs-PLACE-before/after.png.
     /// </summary>
     public static class JobsBuild
     {
         const string TownPrefabs = "Assets/World/Generated/Prefabs/Town_";
         const string PeoplePrefabs = "Assets/People/Prefabs/";
+        const string RanchPrefabs = "Assets/Ranch/Generated/Prefabs/";   // "R:" in a kit: a ranch model (built before us)
         public const string RootName = "CityJobs";
 
         /// <summary>A workplace door (props.json), as in CityJobs: x, z and the direction out of the door.</summary>
@@ -31,24 +33,38 @@ namespace Jobs.EditorTools
         static readonly Site[] Sites =
         {
             new Site { id = "equestrian", name = "Equestrian Center", x = 2895f, z = 3557f, face = 180f,
-                kit = new[] { ("HitchRail", 5f, 8f, 0f), ("WaterTrough", 5f, 11.5f, 0f), ("HayStack", 6f, -9f, 0f), ("HayStack", 7.6f, -11.2f, 20f), ("Barrel", 4.4f, -6f, 0f) },
+                kit = new[] { ("HitchRail", 5f, 8f, 0f), ("WaterTrough", 5f, 11.5f, 0f), ("HayBig", 6.5f, -10f, 0f), ("Barrel", 4.4f, -6f, 0f),
+                    ("R:Wheelbarrow", 4.2f, -7.6f, 35f), ("R:H_wooden_crate_01", 4.4f, -13.4f, 10f), ("R:H_wooden_crate_01", 5.3f, -13.6f, -15f),
+                    ("R:H_wicker_basket_02", 4.1f, -12.3f, 0f), ("R:WashRack", 7.5f, 14.5f, 0f),
+                    ("HitchRail", 5f, 2f, 0f), ("HayStack", 8.2f, -12.8f, 25f), ("Barrel", 5.1f, -5.4f, 0f), ("R:H_wooden_broom", 4.3f, -8.8f, 80f),
+                    ("R:JumpStandards", 10f, -3f, 90f), ("R:JumpStandards", 10f, -6.4f, 90f), ("R:H_wooden_crate_01", 8.8f, -10.6f, 40f) },
                 coworker = ("Hannah", "Background_Female_Adult_09", "barn manager", 3f, -4f) },
             new Site { id = "plaza", name = "Horse and Rider Plaza", x = 3154f, z = 3076f, face = 0f,
-                kit = new[] { ("HitchRail", 6f, -8f, 0f), ("WaterTrough", 6f, -11.5f, 0f), ("Bench", 4f, 8f, 180f) },
+                kit = new[] { ("HitchRail", 6f, -8f, 0f), ("WaterTrough", 6f, -11.5f, 0f), ("Bench", 4f, 8f, 180f),
+                    ("HayStack", 7.5f, -14f, 0f), ("Planter", 2.5f, 4f, 0f), ("Planter", 2.5f, -4f, 0f), ("SignBoard", 3.2f, -2.2f, 0f), ("TrashCan", 4f, 10.5f, 0f),
+                    ("HitchRail", 6f, -2f, 0f), ("R:H_wicker_basket_02", 7.4f, -12.2f, 0f), ("FlowerPot", 2.2f, 1.2f, 0f), ("FlowerPot", 2.4f, -2.2f, 0f) },
                 coworker = ("Theo", "Background_Male_Adult_11", "tours and pony rides", 3.5f, -5f) },
             new Site { id = "feed", name = "Ida's Horse Feed", x = 3308.5f, z = 3248.5f, face = 180f,
-                kit = new[] { ("HayStack", 4.2f, -3.2f, 0f), ("Barrel", 3.6f, 2.6f, 0f), ("Barrel", 3.9f, 3.4f, 30f), ("HitchRail", 7f, 0f, 0f) },
-                coworker = ("Dev", "Background_Delivery_Male_01", "delivery dispatcher", 3f, 1.6f) },
+                kit = new[] { ("HayStack", 1.6f, -4.4f, 0f), ("Barrel", 1.4f, 2.6f, 0f), ("Barrel", 1.6f, 3.4f, 30f), ("HitchRail", 2.9f, 5.5f, 0f),
+                    ("R:H_wooden_crate_01", 1.2f, -2.2f, 5f), ("R:H_wooden_crate_01", 1.25f, -1.4f, -10f), ("R:H_wicker_basket_02", 1.1f, 4.3f, 0f),
+                    ("R:Wheelbarrow", 1.5f, -6.8f, 80f) },
+                coworker = ("Dev", "Background_Delivery_Male_01", "delivery dispatcher", 1.8f, 1.2f) },
             new Site { id = "stadium", name = "City Stadium", x = 4079f, z = 3483f, face = 180f,
-                kit = new[] { ("FairTent", 12f, 14f, 0f), ("Bench", 9f, 9f, 90f), ("TrashCan", 9f, 18f, 0f) },
+                kit = new[] { ("FairTent", 12f, 14f, 0f), ("Bench", 9f, 9f, 90f), ("TrashCan", 9f, 18f, 0f),
+                    ("R:H_wooden_crate_01", 12.6f, 15.4f, 0f), ("R:H_wooden_crate_01", 13.2f, 12.8f, 20f), ("Planter", 9f, 6f, 0f), ("Planter", 9f, 21f, 0f),
+                    ("SignBoard", 9.5f, 12f, 90f), ("StreetLamp", 8f, 16f, 0f) },
                 coworker = ("Marcus", "Background_Male_Adult_14", "fan shop", 12f, 11.5f) },
             new Site { id = "park", name = "Central Park", x = 3709f, z = 3609f, face = 0f,
-                kit = new[] { ("HitchRail", 30f, 5f, 0f), ("WaterTrough", 30f, 8.5f, 0f), ("Bench", 29f, -4f, 180f) },
+                kit = new[] { ("HitchRail", 30f, 5f, 0f), ("WaterTrough", 30f, 8.5f, 0f), ("Bench", 29f, -4f, 180f),
+                    ("TrashCan", 29f, -6.5f, 0f), ("HayStack", 32f, 11.5f, 0f), ("R:H_wooden_crate_01", 31.2f, 1.5f, 0f) },
                 coworker = ("Dale", "Background_Male_Adult_16", "park ranger", 28f, 2f) },
             new Site { id = "vet", name = "Vera's Vet Clinic", x = 3282.5f, z = 3229.5f, face = 0f,
-                kit = new[] { ("HitchRail", 5f, -5f, 0f), ("WaterTrough", 5f, -8f, 0f) } },
+                kit = new[] { ("HitchRail", 2.9f, -4.5f, 0f), ("WaterTrough", 2.3f, -7.6f, 0f),
+                    ("Planter", 1.4f, 2.4f, 0f), ("R:H_wooden_crate_01", 1.2f, -2.4f, 0f), ("R:H_wicker_basket_02", 1.3f, -9.4f, 0f) } },
             new Site { id = "police", name = "Police Station", x = 3228f, z = 3398f, face = 180f,
-                kit = new[] { ("HitchRail", 5f, 8f, 0f), ("WaterTrough", 5f, 11.5f, 0f), ("HayStack", 6f, -9f, 0f) },
+                kit = new[] { ("HitchRail", 5f, 8f, 0f), ("WaterTrough", 5f, 11.5f, 0f), ("HayStack", 6f, -9f, 0f),
+                    ("R:Wheelbarrow", 4.6f, -6f, 30f), ("Barrel", 4.4f, 14f, 0f), ("SignBoard", 3.4f, -3f, 0f), ("Planter", 2.5f, 3f, 0f),
+                    ("HitchRail", 5f, 2f, 0f), ("Barrel", 4.6f, 14.8f, 20f), ("R:H_wooden_crate_01", 6.4f, -11.2f, 15f) },
                 coworker = ("Rivera", "Background_Police_Male_01", "mounted police", 3f, 5f) },
         };
 
@@ -71,8 +87,21 @@ namespace Jobs.EditorTools
                     var t = new GameObject("Job_" + site.id).transform;
                     t.SetParent(root, false);
                     t.SetPositionAndRotation(OnGround(new Vector3(site.x, 0f, site.z)), Quaternion.Euler(0f, site.face, 0f));
+                    int seed = site.id.GetHashCode();
                     foreach (var k in site.kit)
-                        if (Town(k.model, At(t, k.o, k.s), site.face + k.turn, t) != null) props++;
+                    {
+                        // Hay: shaped bales of our own (JobsBales, B749), not the world's plain box stack.
+                        if (k.model == "HayStack" || k.model == "HayBig")
+                        {
+                            try { JobsBales.Stack(t, At(t, k.o, k.s), site.face + k.turn, seed++, k.model == "HayBig"); props++; }
+                            catch (Exception e) { Debug.LogWarning("[Jobs] bales skipped, plain stack instead: " + e.Message); if (Town("HayStack", At(t, k.o, k.s), site.face + k.turn, t) != null) props++; }
+                        }
+                        else if (k.model.StartsWith("R:"))
+                        {
+                            if (Place(RanchPrefabs + k.model.Substring(2) + ".prefab", k.model.Substring(2), At(t, k.o, k.s), site.face + k.turn, t) != null) props++;
+                        }
+                        else if (Town(k.model, At(t, k.o, k.s), site.face + k.turn, t) != null) props++;
+                    }
                     if (site.coworker != null)
                     {
                         var c = site.coworker.Value;
@@ -100,17 +129,31 @@ namespace Jobs.EditorTools
             return best;
         }
 
-        /// <summary>Ground height: the top of what stands there (sidewalk, plaza, terrain), else the loaded terrain,
-        /// else the world's own height raster (World.EditorTools.WorldBuilder.GroundAt).</summary>
+        /// <summary>Ground height: the loaded terrain, else the world's own height raster
+        /// (World.EditorTools.WorldBuilder.GroundAt); then the top of a sidewalk, plaza or porch floor just above it.
+        /// The ray starts only 3 m up, so awnings, roofs and tree crowns above the spot are never taken for ground.</summary>
         static float Ground(float x, float z)
         {
-            if (Physics.Raycast(new Vector3(x, 600f, z), Vector3.down, out var hit, 900f, ~0, QueryTriggerInteraction.Ignore)
-                && hit.collider.GetComponentInParent<People.PersonInfo>() == null && hit.collider.transform.root.name != RootName
-                && hit.normal.y > 0.6f)
-                return hit.point.y;
+            float g;
             var t = TerrainAt(x, z);
-            if (t != null) return t.SampleHeight(new Vector3(x, 0f, z)) + t.transform.position.y;
-            try { return World.EditorTools.WorldBuilder.GroundAt(x, z); } catch { return 34.85f; }    // the city's street level
+            if (t != null) g = t.SampleHeight(new Vector3(x, 0f, z)) + t.transform.position.y;
+            else
+            {
+                try { g = World.EditorTools.WorldBuilder.GroundAt(x, z); } catch { g = 34.85f; }    // the city's street level
+            }
+            foreach (var hit in Physics.RaycastAll(new Vector3(x, g + 3f, z), Vector3.down, 6f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (hit.normal.y < 0.6f || hit.collider.GetComponentInParent<People.PersonInfo>() != null) continue;
+                if (Ours(hit.collider.transform)) continue;            // our own props and coworkers
+                if (hit.point.y > g) g = hit.point.y;
+            }
+            return g;
+        }
+
+        static bool Ours(Transform t)
+        {
+            for (; t != null; t = t.parent) if (t.name == RootName) return true;
+            return false;
         }
 
         static Vector3 OnGround(Vector3 p) { p.y = Ground(p.x, p.z); return p; }
@@ -125,9 +168,12 @@ namespace Jobs.EditorTools
             return p;
         }
 
-        static GameObject Town(string model, Vector3 at, float yaw, Transform parent)
+        static GameObject Town(string model, Vector3 at, float yaw, Transform parent) =>
+            Place(TownPrefabs + model + ".prefab", model, at, yaw, parent);
+
+        static GameObject Place(string path, string model, Vector3 at, float yaw, Transform parent)
         {
-            var prefab = Load(TownPrefabs + model + ".prefab");
+            var prefab = Load(path);
             if (prefab == null) return null;
             var holder = new GameObject(model).transform;
             holder.SetParent(parent, false);
@@ -175,7 +221,7 @@ namespace Jobs.EditorTools
             var cam = Camera.main;
             var root = GameObject.Find(RootName);
             if (cam == null || root == null) return;
-            if (terrains == null) terrains = UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsSortMode.None);
+            terrains = UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsSortMode.None);       // fresh: the scene was saved and reloaded since AddToScene
             var keepPos = cam.transform.position;
             var keepRot = cam.transform.rotation;
             try
@@ -185,12 +231,25 @@ namespace Jobs.EditorTools
                     string id = t.name.Replace("Job_", "");
                     Vector3 eye = t.TransformPoint(new Vector3(0f, 0f, 22f)), look = t.TransformPoint(new Vector3(0f, 1.2f, 5f));
                     if (id == "park") { eye = t.TransformPoint(new Vector3(-6f, 0f, 46f)); look = t.TransformPoint(new Vector3(-4f, 1.2f, 30f)); }
-                    if (id == "stadium") { eye = t.TransformPoint(new Vector3(-6f, 0f, 30f)); look = t.TransformPoint(new Vector3(-12f, 1.5f, 12f)); }
+                    if (id == "stadium") { eye = t.TransformPoint(new Vector3(2f, 0f, 30f)); look = t.TransformPoint(new Vector3(13f, 1.5f, 12f)); }
+                    // Shop rows face each other across a street: stand on this side of it, not under the far awnings.
+                    if (id == "feed" || id == "vet") { eye = t.TransformPoint(new Vector3(-7f, 0f, 11f)); look = t.TransformPoint(new Vector3(1f, 1.2f, 3f)); }
                     eye.y = Ground(eye.x, eye.z) + 3.2f;
                     look.y = Ground(look.x, look.z) + 1.2f;
                     cam.transform.position = eye;
                     cam.transform.LookAt(look);
                     Debug.Log($"[Jobs] still {id}: eye {eye}, terrains {terrains.Length}");
+                    if (id == "equestrian")
+                    {
+                        // Close on the hay by the barn door (B749).
+                        Vector3 he = t.TransformPoint(new Vector3(-6.5f, 0f, 11.5f)), hl = t.TransformPoint(new Vector3(-10f, 0.5f, 6.5f));
+                        he.y = Ground(he.x, he.z) + 1.7f; hl.y = Ground(hl.x, hl.z) + 0.5f;
+                        cam.transform.position = he;
+                        cam.transform.LookAt(hl);
+                        render(cam, Path.Combine(dir, "jobs-equestrian-hay.png"));
+                        cam.transform.position = eye;
+                        cam.transform.LookAt(look);
+                    }
                     t.gameObject.SetActive(false);
                     render(cam, Path.Combine(dir, $"jobs-{id}-before.png"));
                     t.gameObject.SetActive(true);

@@ -1,0 +1,433 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace Ranch.EditorTools
+{
+    /// <summary>
+    /// Memory steps of the phone and tablet build (B800-B802; user, Dec 23, 2026: "ensure ideal memory management
+    /// overall but particularly for ipad"). Runs after every still, before the land streaming step:
+    /// <list type="bullet">
+    /// <item>B802: writes what the scene's meshes cost, by part of the world, to the build log ("[Memory]" lines).</item>
+    /// <item>B800: turns static batching off. It copied every building, fence and prop into 126 combined meshes
+    /// (222 MB in run 51486785699) that are never freed, whatever is out of sight; without it each model is held once.</item>
+    /// <item>B801: moves the meshes of the far places (shops, landmarks, caves, farms under World/Places) into
+    /// Resources/WorldPlaces, so RanchMemory loads them only near the player (Ranch.RanchPlaceStream).</item>
+    /// </list>
+    /// </summary>
+    public static class RanchMemoryBuild
+    {
+        const string Folder = "Assets/Resources/WorldPlaces";
+
+        public static void Prepare(string scenePath, string shotDir, Action<Camera, string> render)
+        {
+            EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
+            Report("scene as built");
+            int unbatched = StopStaticBatching();
+            Debug.Log($"[Memory] static batching off: {unbatched} objects no longer copied into combined meshes");
+            try { StreamPlaces(shotDir, render); }
+            catch (Exception e) { Debug.LogWarning("[Memory] place streaming skipped: " + e); }
+            try { StreamPeople(); }
+            catch (Exception e) { Debug.LogWarning("[Memory] people streaming skipped: " + e); }
+            var scene = EditorSceneManager.GetActiveScene();
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            Report("scene as shipped");
+        }
+
+        // ------------------------------------------------------------------ B800
+
+        static int StopStaticBatching()
+        {
+            // The player setting too, for both platforms (public in newer editors; looked up so this builds either way).
+            try
+            {
+                var m = typeof(PlayerSettings).GetMethod("SetStaticBatchingForPlatform", BindingFlags.Public | BindingFlags.Static);
+                if (m != null)
+                {
+                    m.Invoke(null, new object[] { BuildTarget.iOS, false });
+                    m.Invoke(null, new object[] { BuildTarget.Android, false });
+                }
+            }
+            catch (Exception e) { Debug.LogWarning("[Memory] static batching setting not changed: " + e.Message); }
+            int n = 0;
+            foreach (var t in AllTransforms())
+            {
+                var flags = GameObjectUtility.GetStaticEditorFlags(t.gameObject);
+                if ((flags & StaticEditorFlags.BatchingStatic) == 0) continue;
+                GameObjectUtility.SetStaticEditorFlags(t.gameObject, flags & ~StaticEditorFlags.BatchingStatic);
+                n++;
+            }
+            return n;
+        }
+
+        // ------------------------------------------------------------------ B801
+
+        static void StreamPlaces(string shotDir, Action<Camera, string> render)
+        {
+            var world = GameObject.Find("World");
+            var places = world != null ? world.transform.Find("Places") : null;
+            if (places == null) { Debug.LogWarning("[Memory] no World/Places: nothing streamed"); return; }
+
+            // Which places can stream: the same ones RanchMemory switches off by distance.
+            var streamable = new HashSet<Transform>();
+            foreach (Transform child in places) if (Streamable(child, out _)) streamable.Add(child);
+            // A collider inside such a place streams with it (a place out of reach is switched off, colliders and
+            // all, B410), when its mesh is readable, so the game can build its collision shape after loading (city
+            // landmarks use their picture mesh for walls, B760). A mesh any other collider uses stays in the scene.
+            var colliderMeshes = new HashSet<Mesh>();
+            foreach (var mc in UnityEngine.Object.FindObjectsByType<MeshCollider>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (mc.sharedMesh == null) continue;
+                bool inPlace = false;
+                for (var p = mc.transform; p != null; p = p.parent) if (streamable.Contains(p)) { inPlace = true; break; }
+                if (!inPlace || !mc.sharedMesh.isReadable) colliderMeshes.Add(mc.sharedMesh);
+            }
+
+            if (AssetDatabase.IsValidFolder(Folder)) AssetDatabase.DeleteAsset(Folder);
+            if (!AssetDatabase.IsValidFolder("Assets/Resources")) AssetDatabase.CreateFolder("Assets", "Resources");
+            AssetDatabase.CreateFolder("Assets/Resources", "WorldPlaces");
+
+            var copies = new Dictionary<Mesh, Mesh>();
+            var counted = new HashSet<Mesh>();
+            long moved = 0;
+            int count = 0, parts = 0, kept = 0, wallCount = 0;
+            // The check place is the one with the most geometry; it is shot as built before anything moves.
+            Transform check = null;
+            Bounds checkBox = default;
+            long checkBytes = 0;
+            foreach (var child in streamable)
+            {
+                Streamable(child, out Bounds box);
+                long g = 0;
+                foreach (var f in child.GetComponentsInChildren<MeshFilter>(true)) g += Geometry(f.sharedMesh);
+                if (g > checkBytes) { checkBytes = g; check = child; checkBox = box; }
+            }
+            if (check != null)
+            {
+                // The check place alone, with every other place hidden, so the three stills compare only it.
+                var hidden = Isolate(places, check);
+                try { Aim(checkBox.center, checkBox.size, shotDir, "memory-place-built.png", render); }
+                finally { foreach (var h in hidden) h.SetActive(true); }
+            }
+            foreach (Transform child in places)
+            {
+                if (child.GetComponent<RanchPlaceStream>() != null || !streamable.Contains(child)) continue;
+                Streamable(child, out Bounds box);
+
+                var filters = new List<MeshFilter>();
+                foreach (var f in child.GetComponentsInChildren<MeshFilter>(true))
+                {
+                    if (f.sharedMesh == null || f.GetComponent<MeshRenderer>() == null) continue;
+                    if (colliderMeshes.Contains(f.sharedMesh)) { kept++; continue; }
+                    filters.Add(f);
+                }
+                var walls = new List<MeshCollider>();
+                foreach (var mc in child.GetComponentsInChildren<MeshCollider>(true))
+                    if (mc.sharedMesh != null && !colliderMeshes.Contains(mc.sharedMesh)) walls.Add(mc);
+                if (filters.Count == 0 && walls.Count == 0) continue;
+
+                string name = "P" + count.ToString("000");
+                var set = ScriptableObject.CreateInstance<RanchPlaceMeshes>();
+                AssetDatabase.CreateAsset(set, Folder + "/" + name + ".asset");
+                var meshes = new List<Mesh>();
+                var index = new Dictionary<Mesh, int>();
+                var slots = new int[filters.Count + walls.Count];
+                long bytes = 0;
+                for (int i = 0; i < slots.Length; i++)
+                {
+                    Mesh m = i < filters.Count ? filters[i].sharedMesh : walls[i - filters.Count].sharedMesh;
+                    if (!index.TryGetValue(m, out int slot))
+                    {
+                        Mesh keep = m;
+                        if (string.IsNullOrEmpty(AssetDatabase.GetAssetPath(m)))
+                        {
+                            // Made by the scene builders and saved inside the scene: a copy goes with the place, and
+                            // without a second, CPU-side copy on the device.
+                            if (!copies.TryGetValue(m, out keep))
+                            {
+                                keep = UnityEngine.Object.Instantiate(m);
+                                keep.name = m.name;
+                                if (i < filters.Count && !UsedByWall(m, walls)) NotReadable(keep);
+                                AssetDatabase.AddObjectToAsset(keep, set);
+                                copies[m] = keep;
+                            }
+                        }
+                        slot = meshes.Count;
+                        meshes.Add(keep);
+                        index[m] = slot;
+                        long g = Geometry(m);
+                        bytes += g;
+                        if (counted.Add(m)) moved += g;
+                    }
+                    slots[i] = slot;
+                }
+                set.meshes = meshes.ToArray();
+                EditorUtility.SetDirty(set);
+
+                var ps = child.gameObject.AddComponent<RanchPlaceStream>();
+                ps.resource = "WorldPlaces/" + name;
+                ps.filters = filters.ToArray();
+                ps.walls = walls.ToArray();
+                ps.slots = slots;
+                ps.center = box.center;
+                ps.size = box.size;
+                foreach (var f in filters) f.sharedMesh = null;
+                foreach (var mc in walls) mc.sharedMesh = null;
+                count++;
+                parts += filters.Count;
+                wallCount += walls.Count;
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[Memory] places streamed: {count} places, {parts} parts and {wallCount} mesh colliders, {counted.Count} meshes, {moved / 1048576f:0.0} MB of geometry " +
+                      $"load only near the player; {kept} parts share a mesh with a collider elsewhere and stay");
+
+            var checkPs = check != null ? check.GetComponent<RanchPlaceStream>() : null;
+            if (checkPs != null) CheckStills(checkPs, shotDir, render);
+        }
+
+        /// <summary>B803: every wandering person's body meshes go to Resources too; RanchMemory loads them within
+        /// 260 m (where it switches their drawing and animation back on) and lets them go beyond. People sharing a
+        /// model share one entry, so a model is freed only once all who wear it are far away.</summary>
+        static void StreamPeople()
+        {
+            string folder = Folder + "/People";
+            if (!AssetDatabase.IsValidFolder(folder)) AssetDatabase.CreateFolder(Folder, "People");
+            var sets = new Dictionary<string, string>();
+            var counted = new HashSet<Mesh>();
+            int people = 0, made = 0;
+            long moved = 0;
+            foreach (var mb in UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (mb == null || mb.GetType().FullName != "People.PersonWander") continue;
+                if (mb.GetComponent<RanchPlaceStream>() != null) continue;
+                var skins = new List<SkinnedMeshRenderer>();
+                foreach (var s in mb.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                    if (s.sharedMesh != null && !string.IsNullOrEmpty(AssetDatabase.GetAssetPath(s.sharedMesh))) skins.Add(s);
+                if (skins.Count == 0) continue;
+                var meshes = new List<Mesh>();
+                var slots = new int[skins.Count];
+                for (int i = 0; i < skins.Count; i++)
+                {
+                    int at = meshes.IndexOf(skins[i].sharedMesh);
+                    if (at < 0) { at = meshes.Count; meshes.Add(skins[i].sharedMesh); }
+                    slots[i] = at;
+                    if (counted.Add(skins[i].sharedMesh)) moved += Geometry(skins[i].sharedMesh);
+                }
+                var key = new System.Text.StringBuilder();
+                foreach (var m in meshes) key.Append(m.GetInstanceID()).Append(',');
+                if (!sets.TryGetValue(key.ToString(), out string res))
+                {
+                    string name = "B" + made.ToString("000");
+                    var set = ScriptableObject.CreateInstance<RanchPlaceMeshes>();
+                    set.meshes = meshes.ToArray();
+                    AssetDatabase.CreateAsset(set, folder + "/" + name + ".asset");
+                    res = "WorldPlaces/People/" + name;
+                    sets[key.ToString()] = res;
+                    made++;
+                }
+                var ps = mb.gameObject.AddComponent<RanchPlaceStream>();
+                ps.resource = res;
+                ps.filters = new MeshFilter[0];
+                ps.walls = new MeshCollider[0];
+                ps.skins = skins.ToArray();
+                ps.slots = slots;
+                ps.center = mb.transform.position;
+                foreach (var s in skins) s.sharedMesh = null;
+                people++;
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[Memory] people streamed: {people} people, {made} body sets, {counted.Count} meshes, {moved / 1048576f:0.0} MB load only within 260 m");
+        }
+
+        /// <summary>memory-place-*.png: the place with the most geometry as built, with its meshes put back from
+        /// Resources (must match), and its meshes let go again before the scene is saved.</summary>
+        static List<GameObject> Isolate(Transform places, Transform keep)
+        {
+            var hidden = new List<GameObject>();
+            foreach (Transform c in places)
+                if (c != keep && c.gameObject.activeSelf) { c.gameObject.SetActive(false); hidden.Add(c.gameObject); }
+            return hidden;
+        }
+
+        static void CheckStills(RanchPlaceStream ps, string shotDir, Action<Camera, string> render)
+        {
+            var hidden = Isolate(ps.transform.parent, ps.transform);
+            try
+            {
+                Aim(ps.center, ps.size, shotDir, "memory-place-away.png", render);
+                ps.LoadNow();
+                Debug.Log($"[Memory] check place {ps.name} ({ps.resource}): loaded {ps.Loaded}");
+                Aim(ps.center, ps.size, shotDir, "memory-place-loaded.png", render);
+                float back = Differ(shotDir, "memory-place-built.png", "memory-place-loaded.png");
+                float gone = Differ(shotDir, "memory-place-built.png", "memory-place-away.png");
+                // Loaded must look as built (a few hundredths of noise from the sky and grass); away must differ.
+                Debug.Log($"[Memory] check stills: loaded vs built differ {back:0.000}, away vs built {gone:0.000} " +
+                          (back >= 0f && back < 0.02f && gone > back ? "(place comes back as built)" : "(CHECK: place may not come back as built)"));
+            }
+            finally
+            {
+                ps.Release();
+                ps.missing = false;
+                foreach (var h in hidden) h.SetActive(true);
+            }
+        }
+
+        /// <summary>Mean difference of two stills, 0 (same) to 1; -1 when one is missing.</summary>
+        static float Differ(string dir, string a, string b)
+        {
+            try
+            {
+                string pa = System.IO.Path.Combine(dir, a), pb = System.IO.Path.Combine(dir, b);
+                if (!System.IO.File.Exists(pa) || !System.IO.File.Exists(pb)) return -1f;
+                var ta = new Texture2D(2, 2);
+                var tb = new Texture2D(2, 2);
+                ta.LoadImage(System.IO.File.ReadAllBytes(pa));
+                tb.LoadImage(System.IO.File.ReadAllBytes(pb));
+                if (ta.width != tb.width || ta.height != tb.height) return 1f;
+                var ca = ta.GetPixels32();
+                var cb = tb.GetPixels32();
+                double sum = 0;
+                for (int i = 0; i < ca.Length; i++)
+                    sum += Mathf.Abs(ca[i].r - cb[i].r) + Mathf.Abs(ca[i].g - cb[i].g) + Mathf.Abs(ca[i].b - cb[i].b);
+                UnityEngine.Object.DestroyImmediate(ta);
+                UnityEngine.Object.DestroyImmediate(tb);
+                return (float)(sum / (ca.Length * 3.0 * 255.0));
+            }
+            catch (Exception) { return -1f; }
+        }
+
+        static void Aim(Vector3 center, Vector3 size, string shotDir, string file, Action<Camera, string> render)
+        {
+            var cam = Camera.main;
+            if (cam == null || render == null || string.IsNullOrEmpty(shotDir)) return;
+            Vector3 keepPos = cam.transform.position;
+            Quaternion keepRot = cam.transform.rotation;
+            float dist = Mathf.Clamp(size.magnitude * 0.9f, 25f, 260f);
+            cam.transform.position = center + new Vector3(0.62f, 0.42f, 0.66f).normalized * dist;
+            cam.transform.LookAt(center);
+            try { render(cam, System.IO.Path.Combine(shotDir, file)); }
+            finally { cam.transform.SetPositionAndRotation(keepPos, keepRot); }
+        }
+
+        /// <summary>The places RanchMemory switches off by distance: no people or animals, not spread out.</summary>
+        static bool Streamable(Transform child, out Bounds box)
+        {
+            box = default;
+            if (child.GetComponentInChildren<Animator>(true) != null) return false;
+            var rs = child.GetComponentsInChildren<Renderer>(true);
+            if (rs.Length == 0) return false;
+            box = rs[0].bounds;
+            for (int i = 1; i < rs.Length; i++) box.Encapsulate(rs[i].bounds);
+            return box.size.x <= 500f && box.size.z <= 500f;
+        }
+
+        static bool UsedByWall(Mesh m, List<MeshCollider> walls)
+        {
+            foreach (var w in walls) if (w.sharedMesh == m) return true;
+            return false;
+        }
+
+        static void NotReadable(Mesh m)
+        {
+            var so = new SerializedObject(m);
+            var p = so.FindProperty("m_IsReadable");
+            if (p == null) return;
+            p.boolValue = false;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // ------------------------------------------------------------------ B802
+
+        /// <summary>One copy of a mesh's vertex and index data, as the graphics chip holds it.</summary>
+        static long Geometry(Mesh m)
+        {
+            if (m == null) return 0;
+            long b = 0;
+            try
+            {
+                for (int s = 0; s < m.vertexBufferCount; s++) b += (long)m.vertexCount * m.GetVertexBufferStride(s);
+                int idx = m.indexFormat == UnityEngine.Rendering.IndexFormat.UInt32 ? 4 : 2;
+                for (int i = 0; i < m.subMeshCount; i++) b += (long)m.GetIndexCount(i) * idx;
+                b += (long)m.blendShapeCount * m.vertexCount * 36;   // positions, normals, tangents per shape (an upper guess)
+            }
+            catch (Exception) { }
+            return b;
+        }
+
+        static IEnumerable<Transform> AllTransforms()
+        {
+            var scene = EditorSceneManager.GetActiveScene();
+            foreach (var root in scene.GetRootGameObjects())
+                foreach (var t in root.GetComponentsInChildren<Transform>(true))
+                    yield return t;
+        }
+
+        static string Part(Transform t)
+        {
+            var chain = new List<Transform>();
+            for (var p = t; p != null; p = p.parent) chain.Add(p);
+            chain.Reverse();
+            string root = chain[0].name;
+            if (chain.Count < 2) return root;
+            if (root == "World" && chain[1].name == "Places" && chain.Count >= 3) return "World/Places/" + chain[2].name;
+            return root + "/" + chain[1].name;
+        }
+
+        /// <summary>Meshes in the scene by part of the world: each mesh counted once, under the first part found
+        /// using it, plus how much of it is readable (a readable mesh keeps a second copy in CPU memory on the device).</summary>
+        static void Report(string label)
+        {
+            try
+            {
+                var seen = new HashSet<Mesh>();
+                var byPart = new Dictionary<string, long>();
+                long total = 0, readable = 0, colliders = 0, skinned = 0;
+                int readableCount = 0;
+                void Add(Mesh m, Transform t, ref long kind)
+                {
+                    if (m == null || !seen.Add(m)) return;
+                    long g = Geometry(m);
+                    total += g;
+                    kind += g;
+                    if (m.isReadable) { readable += g; readableCount++; }
+                    string k = Part(t);
+                    byPart.TryGetValue(k, out long v);
+                    byPart[k] = v + g;
+                }
+                long none = 0;
+                foreach (var t in AllTransforms())
+                {
+                    var f = t.GetComponent<MeshFilter>();
+                    if (f != null) Add(f.sharedMesh, t, ref none);
+                    var s = t.GetComponent<SkinnedMeshRenderer>();
+                    if (s != null) Add(s.sharedMesh, t, ref skinned);
+                    var c = t.GetComponent<MeshCollider>();
+                    if (c != null) Add(c.sharedMesh, t, ref colliders);
+                }
+                // Places add up under "World/Places"; the 15 largest are listed by name.
+                long placesTotal = 0;
+                var places = new List<KeyValuePair<string, long>>();
+                var rows = new List<KeyValuePair<string, long>>();
+                foreach (var kv in byPart)
+                {
+                    if (kv.Key.StartsWith("World/Places/", StringComparison.Ordinal)) { placesTotal += kv.Value; places.Add(kv); }
+                    else rows.Add(kv);
+                }
+                rows.Add(new KeyValuePair<string, long>("World/Places (all " + places.Count + ")", placesTotal));
+                rows.Sort((x, y) => y.Value.CompareTo(x.Value));
+                places.Sort((x, y) => y.Value.CompareTo(x.Value));
+                var sb = new System.Text.StringBuilder();
+                sb.Append($"[Memory] meshes, {label}: {seen.Count} meshes, {total / 1048576f:0} MB of geometry (skinned {skinned / 1048576f:0}, " +
+                          $"collider-only {colliders / 1048576f:0}); readable {readableCount} meshes, {readable / 1048576f:0} MB kept twice on the device");
+                for (int i = 0; i < Mathf.Min(24, rows.Count); i++) sb.Append($"\n[Memory]    {rows[i].Value / 1048576f:0.0} MB  {rows[i].Key}");
+                for (int i = 0; i < Mathf.Min(15, places.Count); i++) sb.Append($"\n[Memory]      place {places[i].Value / 1048576f:0.0} MB  {places[i].Key}");
+                Debug.Log(sb.ToString());
+            }
+            catch (Exception e) { Debug.LogWarning("[Memory] mesh report failed: " + e.Message); }
+        }
+    }
+}

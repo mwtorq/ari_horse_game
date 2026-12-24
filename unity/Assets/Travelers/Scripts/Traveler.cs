@@ -134,7 +134,13 @@ namespace Travelers
             var app = fig != null ? fig.GetComponent<People.RiderAppearance>() : null;
             if (app == null) return;
             var r = new System.Random(name.GetHashCode() ^ System.Environment.TickCount);
-            string[] shirts = { "redPlaid", "bluePlaid", "greenFlannel", "creamSweater", "chambrayShirt", "sageShirt", "oatmealSweater", "denimJacket", "oliveJacket", "charcoalSweater", "blueOxford", "navySweater", "forestSweater", "whiteTee", "navyTee" };
+            // Dressed for the season: tees and light shirts in summer, sweaters and jackets in fall and winter.
+            var season = Rider.Seasons.Now;
+            string[] shirts =
+                season == Rider.Seasons.Season.Summer ? new[] { "redPlaid", "bluePlaid", "chambrayShirt", "sageShirt", "blueOxford", "whiteTee", "navyTee", "forestTee", "skyTee", "blackTee" } :
+                season == Rider.Seasons.Season.Winter ? new[] { "creamSweater", "oatmealSweater", "charcoalSweater", "navySweater", "forestSweater", "burgundySweater", "denimJacket", "oliveJacket", "redJacket" } :
+                season == Rider.Seasons.Season.Fall ? new[] { "greenFlannel", "redPlaid", "oatmealSweater", "denimJacket", "oliveJacket", "charcoalSweater", "mustardSweater", "chambrayShirt" } :
+                new[] { "redPlaid", "bluePlaid", "greenFlannel", "chambrayShirt", "sageShirt", "creamSweater", "denimJacket", "blueOxford", "navySweater" };
             string[] westernPants = { "westernJeans", "indigoJeans", "brownJeans", "grayJeans", "lightJeans" };
             string[] englishPants = { "tanBreeches", "beigeBreeches", "grayBreeches", "navyBreeches", "englishJods" };
             string[] westernBoots = { "longWesternBoots", "brownBoots", "tanBoots" };
@@ -148,6 +154,99 @@ namespace Travelers
             app.hairColor = colors[r.Next(colors.Length)];
             app.skin = r.Next(4) == 0 ? "black" : "white";
             app.Apply();
+            // Headwear (Rider.Headwear): most English riders wear a helmet; many Western riders a felt hat.
+            string hat = english ? (r.Next(100) < 85 ? "helmet" : "") : (r.Next(100) < 55 ? "western" : "");
+            Color[] felts = { new Color(0.36f, 0.25f, 0.16f), new Color(0.62f, 0.5f, 0.34f), new Color(0.12f, 0.11f, 0.1f), new Color(0.78f, 0.72f, 0.6f) };
+            Color[] shells = { new Color(0.08f, 0.08f, 0.09f), new Color(0.09f, 0.12f, 0.22f), new Color(0.3f, 0.22f, 0.15f) };
+            Color shell = hat == "helmet" ? shells[r.Next(shells.Length)] : felts[r.Next(felts.Length)];
+            Color trim = hat == "helmet" ? new Color(0.05f, 0.05f, 0.05f) : shell * 0.6f;
+            try { Rider.Headwear.Put(fig.gameObject, hat, shell, trim, hat == "helmet" ? 0.16f : 0.08f); }
+            catch (System.Exception e) { Debug.LogWarning("[Travelers] hat: " + e.Message); }
+            try { Rider.TallBoots.Fit(fig.gameObject); }          // tall boots tucked over the breeches, as on your rider
+            catch (System.Exception e) { Debug.LogWarning("[Travelers] boots: " + e.Message); }
+            try { Face(fig.gameObject, app, r); }
+            catch (System.Exception e) { Debug.LogWarning("[Travelers] face: " + e.Message); }
+        }
+
+        static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+        static MaterialPropertyBlock faceBlock;
+
+        /// <summary>Gives each traveler a face of their own on the shared rider body: a skin tone from a
+        /// range around the two skin textures, a resting look (a small smile, raised or tired brows) from the
+        /// rider's face shapes, a slightly wider or longer head, and a wider range of hair shades (auburn,
+        /// light brown, dark blonde, some gray). All per renderer (property blocks), so materials stay shared.</summary>
+        void Face(GameObject fig, People.RiderAppearance app, System.Random r)
+        {
+            faceBlock ??= new MaterialPropertyBlock();
+            float F(float a, float b) => a + (float)r.NextDouble() * (b - a);
+            // Skin tone: a multiply over the light or dark skin texture.
+            Color[] light = { new Color(1f, 0.97f, 0.95f), new Color(1f, 0.93f, 0.86f), new Color(0.95f, 0.88f, 0.78f), new Color(0.88f, 0.76f, 0.63f), new Color(0.8f, 0.66f, 0.52f) };
+            Color[] dark = { Color.white, new Color(1.12f, 1.05f, 0.98f), new Color(0.86f, 0.82f, 0.8f), new Color(1.22f, 1.1f, 1f) };
+            var tones = app.skin == "black" ? dark : light;
+            Color tone = tones[r.Next(tones.Length)];
+            var skinMats = new HashSet<Material>();
+            foreach (var s in app.skins) if (s.material != null) skinMats.Add(s.material);
+            var face = new[] { "Face_Smile", "Face_BrowsUp", "Face_Sad" };
+            // Resting look: most are pleasant, a few look tired from the road.
+            float[] w = r.Next(5) == 0 ? new[] { F(0f, 12f), F(22f, 45f), F(15f, 32f) } : new[] { F(22f, 62f), F(0f, 30f), 0f };
+            // Face shape (Id_* shapes, travelers only): one pick from each pair of opposites, so no two look alike.
+            var id = new Dictionary<string, float>();
+            void One(float chance, float max, params string[] names) { if (r.NextDouble() < chance) id[names[r.Next(names.Length)]] = F(max * 0.3f, max); }
+            One(0.8f, 85f, "Id_NoseWide", "Id_NoseNarrow");
+            One(0.5f, 80f, "Id_NoseLong", "Id_NoseUp");
+            One(0.3f, 80f, "Id_NoseHump");
+            One(0.8f, 80f, "Id_JawWide", "Id_JawNarrow");
+            One(0.5f, 60f, "Id_ChinLong");
+            One(0.2f, 70f, "Id_ChinCleft");
+            One(0.7f, 80f, "Id_CheekFull", "Id_CheekBones");
+            One(0.7f, 80f, "Id_LipsFull", "Id_LipsThin");
+            One(0.4f, 70f, "Id_MouthWide");
+            One(0.6f, 80f, "Id_BrowLow", "Id_BrowArch");
+            One(0.3f, 70f, "Id_Dimples");
+            string[] ids = { "Id_NoseWide", "Id_NoseNarrow", "Id_NoseLong", "Id_NoseUp", "Id_NoseHump", "Id_JawWide", "Id_JawNarrow", "Id_ChinLong",
+                             "Id_ChinCleft", "Id_CheekFull", "Id_CheekBones", "Id_LipsFull", "Id_LipsThin", "Id_MouthWide", "Id_BrowLow", "Id_BrowArch", "Id_Dimples" };
+            foreach (var smr in fig.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                var im = smr.sharedMesh;
+                if (im != null && im.blendShapeCount > 0)
+                    foreach (var n in ids)
+                    {
+                        int k = im.GetBlendShapeIndex(n);
+                        if (k >= 0) smr.SetBlendShapeWeight(k, id.TryGetValue(n, out var v) ? v : 0f);
+                    }
+                if (skinMats.Contains(smr.sharedMaterial))
+                {
+                    var c = smr.sharedMaterial.HasProperty(BaseColor) ? smr.sharedMaterial.GetColor(BaseColor) : Color.white;
+                    smr.GetPropertyBlock(faceBlock);
+                    faceBlock.SetColor(BaseColor, new Color(c.r * tone.r, c.g * tone.g, c.b * tone.b, c.a));
+                    smr.SetPropertyBlock(faceBlock);
+                }
+                var m = smr.sharedMesh;
+                if (m == null || m.blendShapeCount == 0) continue;
+                for (int i = 0; i < face.Length; i++)
+                {
+                    int k = m.GetBlendShapeIndex(face[i]);
+                    if (k >= 0) smr.SetBlendShapeWeight(k, w[i]);
+                }
+            }
+            // Head shape: a touch wider, narrower, longer or rounder (hair and hat follow the head bone).
+            var anim = fig.GetComponentInChildren<Animator>();
+            var head = anim != null && anim.isHuman ? anim.GetBoneTransform(HumanBodyBones.Head) : null;
+            if (head != null) head.localScale = new Vector3(F(0.96f, 1.04f), F(0.97f, 1.03f), F(0.97f, 1.03f));
+            // Hair shade: a wider range than the three player colors; some men going gray.
+            Color[] hair = { new Color(0.24f, 0.15f, 0.09f), new Color(0.15f, 0.09f, 0.055f), new Color(0.36f, 0.17f, 0.08f),
+                             new Color(0.42f, 0.29f, 0.17f), new Color(0.035f, 0.03f, 0.028f), new Color(0.78f, 0.62f, 0.38f),
+                             new Color(0.56f, 0.42f, 0.25f) };
+            Color hc = !girl && r.Next(5) == 0 ? new Color(0.5f, 0.48f, 0.45f) : hair[r.Next(hair.Length)];
+            if (app.skin == "black" && r.Next(3) > 0) hc = new Color(0.035f, 0.03f, 0.028f);
+            foreach (var smr in fig.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if (!smr.name.StartsWith("Hair_")) continue;
+                smr.GetPropertyBlock(faceBlock);
+                faceBlock.SetColor(BaseColor, hc);
+                smr.SetPropertyBlock(faceBlock);
+            }
+            Debug.Log($"[Travelers] face {name}: {string.Join(" ", System.Linq.Enumerable.Select(id, kv => kv.Key.Substring(3) + " " + kv.Value.ToString("0")))}; skin {app.skin} tone {tone.r:0.00}/{tone.g:0.00}/{tone.b:0.00}, smile {w[0]:0}, brows {w[1]:0}, tired {w[2]:0}, hair {hc.r:0.00}");
         }
 
         static void Pick(People.RiderAppearance app, string category, string[] wanted, System.Random r)

@@ -75,7 +75,7 @@ jobs:
   readme-counts:
     # The README's counts (breeds, city landmarks, small towns, homesteads, caves, jobs, days per season, the set
     # dressage test) must match the game's data files, so they can't go stale (B811). Seconds on Linux, every run.
-    name: README counts match the game data
+    name: README counts match the game data, and docs merge cleanly
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
@@ -84,9 +84,66 @@ jobs:
           sparse-checkout: |
             unity/Assets
             unity/Tools
+            tools
+            docs
           sparse-checkout-cone-mode: true
       - name: Check README counts
         run: python3 -I unity/Tools/ci/readme_counts.py .
+      # Leftover git conflict markers fail every branch, ongoing and main included (PR 525 put some in the README).
+      # git grep reads the commit itself, so files outside the sparse checkout are covered too; only text file types, so no big assets are fetched.
+      - name: No leftover merge conflict markers
+        run: |
+          if hits="$(git grep -I -nE '^(<<<<<<<|>>>>>>>) ' HEAD -- '*.md' '*.cs' '*.py' '*.sh' '*.yml' '*.yaml' '*.json' '*.txt' '*.shader' '*.hlsl')"; then
+            printf '%s\n' "$hits" | head -20
+            echo "::error::Merge conflict markers left in the files above. Resolve the conflict and remove the <<<<<<< and >>>>>>> lines."
+            exit 1
+          fi
+          echo "no conflict markers"
+      # Merge-conflict guards (B812), on PRs and branch pushes; on ongoing the fold job below tidies instead.
+      - name: README and design decisions keep one sentence per line
+        if: github.ref_name != 'ongoing' && github.ref_name != 'main'
+        run: python3 -I tools/docs/one_sentence_per_line.py --check README.md docs/design-decisions.md
+      - name: Change files in docs/changes fold cleanly
+        if: github.ref_name != 'ongoing' && github.ref_name != 'main'
+        run: python3 -I tools/docs/fold_changes.py . --check
+
+  fold-docs:
+    # Feature PRs put new and changed backlog rows and new design decisions in their own file in docs/changes/
+    # instead of editing the shared lines, so their PRs don't conflict (user: "Mitigate that", Dec 24, 2026; B812).
+    # After each merge into ongoing this job moves those lines into docs/request-backlog.md and
+    # docs/design-decisions.md, deletes the change files, keeps README.md and the decisions one sentence per line,
+    # and pushes one [skip ci] commit to ongoing (ongoing's rules block only force-pushes and deletion).
+    name: Fold doc changes into the backlog and decisions
+    if: github.event_name == 'push' && github.ref_name == 'ongoing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: fold-docs
+      cancel-in-progress: false
+    permissions:
+      contents: write   # one commit to ongoing with the folded docs
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ongoing
+          fetch-depth: 1
+      - name: Fold and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for try in 1 2 3; do
+            git fetch -q --depth 1 origin ongoing
+            git reset -q --hard origin/ongoing
+            python3 -I tools/docs/fold_changes.py .
+            python3 -I tools/docs/one_sentence_per_line.py README.md docs/design-decisions.md
+            git add -A docs README.md
+            if git diff --cached --quiet; then echo "Nothing to fold."; exit 0; fi
+            git commit -q -m "Fold doc changes from merged PRs into the backlog and design decisions [skip ci]"
+            if git push -q origin HEAD:ongoing; then echo "Folded and pushed."; exit 0; fi
+            echo "ongoing moved on; trying again."; sleep 10
+          done
+          exit 1
 
   readme:
     name: Game changes come with a README change
@@ -328,7 +385,17 @@ jobs:
           git add ./*.png README.md
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -q -m "Ranch screenshot from run $GITHUB_RUN_ID [skip ci]"
-          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-screenshots
+          # Two runs can push at the same moment ("cannot lock ref", run 51511141958), so fetch and retry with a
+          # growing wait. If every try fails the step fails with an error, so lost stills show up on the run.
+          url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          for i in 1 2 3 4 5; do
+            git fetch -q "$url" ci-screenshots 2>/dev/null || true
+            if git push -q -f "$url" ci-screenshots; then echo "stills published (try $i)"; exit 0; fi
+            echo "push to ci-screenshots failed (try $i), retrying"
+            sleep $((i * 5 + RANDOM % 5))
+          done
+          echo "::error::Could not publish stills to ci-screenshots after 5 tries"
+          exit 1
 
       # Ongoing's Library: saved in ongoing's own scope (its next build starts warm), and handed to the
       # "Unity cache for thread branches" workflow for main's scope (see "Restore Unity Library" above).
