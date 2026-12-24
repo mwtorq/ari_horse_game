@@ -137,15 +137,46 @@ namespace Ranch.EditorTools
             catch (Exception e) { Debug.LogWarning("[Style] skipped: " + e); }
 
             MemoryReport();
+            FreeEditorMemory("after the stills");
             // Static batching off and far places' meshes moved to Resources (B800-B802), before the land is streamed,
             // so the check stills of a place stand on its ground.
             try { RanchMemoryBuild.Prepare(scene, Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }
             catch (Exception e) { Debug.LogWarning("[Memory] memory steps skipped: " + e); }
+            FreeEditorMemory("after the memory steps");
             // Far land loads only near the player (B540). Last, after every still.
             try { RanchTileStream.Prepare(scene); }
             catch (Exception e) { Debug.LogWarning("[Ranch] land streaming skipped: " + e); }
 
+            // Let go of everything the scene builders and stills loaded before the player is built (B809: the CI
+            // container peaked at 12.97 of 13 GB in the player build, with about 9.6 GB still held from building
+            // the scene). BuildPlayer opens the saved scene again by itself.
+            FreeEditorMemory("before the player build");
             return scene;
+        }
+
+        /// <summary>Closes the open scene and frees every asset nothing still uses, then logs the editor's memory
+        /// (B809). Statics that scripts hold are kept as roots, so nothing a later step still reads goes away.</summary>
+        internal static void FreeEditorMemory(string when)
+        {
+            try
+            {
+                long before = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576;
+                AssetDatabase.SaveAssets();
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                EditorUtility.UnloadUnusedAssetsImmediate(true);
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                GC.Collect();
+                long after = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576;
+                Debug.Log($"[Memory] editor freed {when}: allocated {before} -> {after} MB, managed heap {UnityEngine.Profiling.Profiler.GetMonoHeapSizeLong() / 1048576} MB, " +
+                          $"system {GetProcessMb()} MB");
+            }
+            catch (Exception e) { Debug.LogWarning("[Memory] editor free skipped: " + e.Message); }
+        }
+
+        static long GetProcessMb()
+        {
+            try { return System.Diagnostics.Process.GetCurrentProcess().WorkingSet64 / 1048576; } catch (Exception) { return -1; }
         }
 
         [MenuItem("Ranch/Save Editor Screenshot")]
