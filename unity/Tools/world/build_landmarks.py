@@ -176,6 +176,42 @@ def sign(m, x, y, z, w, h, mat="t_sign"):
     m.box(mat, (x, y - 0.12, z), (w, 0.04, h))
 
 
+# ------------------------------------------------------------------ walk-in interiors
+# Rooms you can walk into (MeshCollider in the world, so an open doorway and a hollow hall are all it takes). Each
+# landmark with a room lists its lamps here; main() writes them into landmarks.json as "lamps" in Unity local
+# coordinates (x, y, z, intensity, range) for the world builder to light the hall.
+LAMPS = {}
+
+
+def hollow(m, w, d, z0, z1, t=0.4, wall="t_plaster", gaps=()):
+    """Four walls of a hall (thickness t) from z0 to z1 on a w x d plan; gaps: (x, width, height) openings in the
+    front wall (at -y), each from the floor up."""
+    for sx in (-1, 1):
+        m.box(wall, (sx * (w / 2 - t / 2), 0, (z0 + z1) / 2), (t, d, z1 - z0))
+    m.box(wall, (0, d / 2 - t / 2, (z0 + z1) / 2), (w - 2 * t, t, z1 - z0))
+    front_band(m, wall, w - 2 * t, -d / 2 + t / 2, z0, z1, t, gaps)
+
+
+def front_band(m, mat, w, y, z0, z1, t, gaps, x0=None):
+    """A slab across the front (centred on x = 0, w wide, t deep at y) with doorway gaps cut out of it."""
+    xs = sorted(gaps)
+    left = -w / 2
+    for gx, gw, gh in xs:
+        if gx - gw / 2 > left:
+            m.box(mat, ((left + gx - gw / 2) / 2, y, (z0 + z1) / 2), (gx - gw / 2 - left, t, z1 - z0))
+        if z0 + gh < z1:
+            m.box(mat, (gx, y, (z0 + gh + z1) / 2), (gw, t, z1 - z0 - gh))
+        left = gx + gw / 2
+    if left < w / 2:
+        m.box(mat, ((left + w / 2) / 2, y, (z0 + z1) / 2), (w / 2 - left, t, z1 - z0))
+
+
+def pendant(m, x, y, z_ceil, drop=2.2, shade="t_iron"):
+    m.box("t_iron", (x, y, z_ceil - drop / 2), (0.03, 0.03, drop))
+    m.cyl(shade, (x, y, z_ceil - drop - 0.25), 0.42, 0.28, sides=14, r1=0.1)
+    m.cyl("lamp_glass", (x, y, z_ceil - drop - 0.33), 0.16, 0.12, sides=10)
+
+
 FONT5 = {  # 5 x 7 sign letters, rows top to bottom
     "A": "01110 10001 10001 11111 10001 10001 10001", "B": "11110 10001 10001 11110 10001 10001 11110",
     "C": "01111 10000 10000 10000 10000 10000 01111", "D": "11110 10001 10001 10001 10001 10001 11110",
@@ -281,8 +317,19 @@ def landmark(name, title):
 @landmark("LM_PostOffice", "Post Office")
 def post_office(m):
     w, d, h = 34.0, 22.0, 13.0
-    shell(m, w, d, h, wall="t_brick")
-    m.box("t_stone", (0, 0, 1.6), (w + 0.1, d + 0.1, 1.4))               # stone ground course
+    F, HALL, T = 0.9, 7.0, 0.4                     # hall floor top, hall height, wall thickness
+    doors = [(-1.4, 2.2, 3.8), (1.4, 2.2, 3.8)]
+    # the building: a stone podium that is also the hall floor, brick walls with the two front doors open, a ceiling
+    # over the hall and the roof above
+    m.box("t_stone", (0, 0, F / 2), (w + 0.6, d + 0.6, F))
+    hollow(m, w, d, F, h, T, wall="t_brick", gaps=doors)
+    m.box("t_trim", (0, 0, h - 0.25), (w + 0.7, d + 0.7, 0.5))
+    m.box("t_brick", (0, 0, h + 0.35), (w + 0.2, d + 0.2, 0.7))          # parapet
+    m.box("c_roof", (0, 0, h + 0.5), (w - 0.6, d - 0.6, 0.5))
+    for sx in (-1, 1):                                                    # stone ground course, outside
+        m.box("t_stone", (sx * (w / 2 + 0.03), 0, 1.6), (0.1, d + 0.1, 1.4))
+    m.box("t_stone", (0, d / 2 + 0.03, 1.6), (w + 0.1, 0.1, 1.4))
+    front_band(m, "t_stone", w + 0.1, -d / 2 - 0.03, F, 2.3, 0.1, [(x, dw + 0.6, 2.0) for x, dw, _ in doors])
     for sgn in (-1, 1):                                                   # stone quoins
         for k in range(8):
             for sy in (-1, 1):
@@ -292,12 +339,22 @@ def post_office(m):
     windows(m, 'x', w / 2, -d / 2 + 2, d / 2 - 2, 2.5, 11.5, 4, 2, 1.8, 3.0)
     windows(m, 'x', -w / 2, -d / 2 + 2, d / 2 - 2, 2.5, 11.5, 4, 2, 1.8, 3.0)
     windows(m, 'y', d / 2, -w / 2 + 2, w / 2 - 2, 2.5, 11.5, 7, 2, 1.8, 3.0)
-    m.box("t_plaster", (0, -d / 2 - 0.3, 6.5), (8.6, 0.8, 13.0))            # central bay with a pediment and a clock
+    # the central bay (plaster, with a pediment and the clock) stands proud of the wall around the doors
+    front_band(m, "t_plaster", 8.6, -d / 2 - 0.3, 0.0, 13.0, 0.8, [(x, dw, dh + F) for x, dw, dh in doors])
     pediment_at(m, 9.2, -d / 2 - 0.75, -d / 2 + 0.3, h + 0.7, ratio=0.22)
     clock(m, "LM_PostOffice", (0, -d / 2 - 0.78, 10.6), '-y', 1.3)
-    door(m, -1.4, -d / 2 - 0.7, 2.2, 3.8)
-    door(m, 1.4, -d / 2 - 0.7, 2.2, 3.8)
-    steps(m, 10.0, -d / 2 - 2.6, 4)
+    for x, dw, dh in doors:                                               # door frames, and the doors standing open inward
+        m.box("t_trim", (x, -d / 2 - 0.72, F + dh + 0.15), (dw + 0.6, 0.2, 0.35))
+        for sx in (-1, 1):
+            m.box("t_trim", (x + sx * (dw / 2 + 0.15), -d / 2 - 0.72, F + dh / 2), (0.3, 0.16, dh))
+            lx, ly = x + sx * (dw / 2 - 0.04), -d / 2 + T + 0.55                 # a leaf: wood below, glass above
+            m.box("t_wood", (lx, ly, F + 0.75), (0.06, 1.05, 1.5))
+            m.box("t_pane", (lx, ly, F + 2.45), (0.03, 0.8, 1.7))
+            for dz in (1.55, dh - 0.05):
+                m.box("t_wood", (lx, ly, F + dz), (0.07, 1.05, 0.12))
+            for dy in (-0.47, 0.47):
+                m.box("t_wood", (lx, ly + dy, F + 2.45), (0.07, 0.12, 1.8))
+    steps(m, 10.0, -d / 2 - 2.6, 5)
     m.box("t_blue", (0, -d / 2 - 0.82, 7.0), (7.6, 0.06, 1.0))           # blue fascia band with the name
     text(m, "POST OFFICE", 0, -d / 2 - 0.85, 7.0, 0.56, "t_white")
     for x in (-8, 8):                                                     # flagpoles and mailboxes out front
@@ -305,6 +362,123 @@ def post_office(m):
         m.box("t_red", (x + 0.12, -d / 2 - 4.5, 9.6), (0.04, 2.2, 1.3))
         m.box("t_blue", (x * 0.55, -d / 2 - 4.2, 0.6), (0.6, 0.55, 1.2))
         m.cyl("t_blue", (x * 0.55, -d / 2 - 4.2, 1.2), 0.3, 0.55, sides=12, rot=RY(90) @ Matrix.Translation((0, 0, -0.275)))
+    # ---- the public hall inside (B674 landmark interiors)
+    iw, id_ = w - 2 * T, d - 2 * T
+    top = F + HALL
+    m.box("t_floor_check", (0, 0, F + 0.01), (iw, id_, 0.02))
+    m.box("t_ceiling", (0, 0, top + 0.1), (iw, id_, 0.2))
+    for sx in (-1, 1):                                                    # plastered hall over a wood wainscot
+        m.box("t_wall_butter", (sx * (iw / 2 - 0.02), 0, F + HALL / 2), (0.03, id_, HALL))
+        m.box("t_wood", (sx * (iw / 2 - 0.05), 0, F + 0.6), (0.06, id_, 1.2))
+        m.box("t_trim", (sx * (iw / 2 - 0.08), 0, F + 1.22), (0.08, id_, 0.08))
+    for sy in (-1, 1):
+        front_band(m, "t_wall_butter", iw, sy * (id_ / 2 - 0.02), F, top, 0.03, [(x, dw, dh) for x, dw, dh in doors] if sy < 0 else [])
+        front_band(m, "t_wood", iw, sy * (id_ / 2 - 0.05), F, F + 1.2, 0.06, [(x, dw, dh) for x, dw, dh in doors] if sy < 0 else [])
+    # window glass seen from inside: the lower row of every window (the upper row is above the hall ceiling)
+    def inner_panes(face, at, a0, a1, na, ww, wh, zc):
+        for i in range(na):
+            a = a0 + (a1 - a0) * (i + 0.5) / na
+            if face == 'y':
+                m.box("t_pane", (a, at, zc), (ww, 0.06, wh))
+                m.box("t_trim", (a, at, zc - wh / 2 - 0.08), (ww + 0.3, 0.24, 0.08))
+                for sx in (-1, 1):
+                    m.box("t_trim", (a + sx * (ww / 2 + 0.06), at, zc), (0.12, 0.1, wh))
+            else:
+                m.box("t_pane", (at, a, zc), (0.06, ww, wh))
+                m.box("t_trim", (at, a, zc - wh / 2 - 0.08), (0.24, ww + 0.3, 0.08))
+                for sx in (-1, 1):
+                    m.box("t_trim", (at, a + sx * (ww / 2 + 0.06), zc), (0.1, 0.12, wh))
+    zc = 2.5 + (11.5 - 2.5) * 0.25
+    inner_panes('y', -id_ / 2 - 0.02, -w / 2 + 2, -4.5, 3, 2.0, 3.0, zc)
+    inner_panes('y', -id_ / 2 - 0.02, 4.5, w / 2 - 2, 3, 2.0, 3.0, zc)
+    inner_panes('y', id_ / 2 - 0.02, -w / 2 + 2, w / 2 - 2, 7, 1.8, 3.0, zc)
+    inner_panes('x', iw / 2 - 0.02, -d / 2 + 2, d / 2 - 2, 4, 1.8, 3.0, zc)
+    # the counter across the back with five clerk windows behind glass and brass grilles
+    cy = id_ / 2 - 4.0
+    m.box("t_wood", (0, cy, F + 0.55), (22.0, 0.8, 1.1))
+    m.box("t_wood_old", (0, cy, F + 1.13), (22.4, 0.95, 0.06))
+    for k in range(6):
+        x = -11.0 + k * 4.4
+        m.box("t_wood", (x, cy, F + 2.0), (0.2, 0.2, 1.8))                    # posts between the windows
+    m.box("t_wood", (0, cy, F + 3.0), (22.4, 0.3, 0.3))
+    for k in range(5):
+        x = -8.8 + k * 4.4
+        m.box("t_glass", (x, cy, F + 2.0), (2.6, 0.03, 1.5))
+        for sx in (-1, 1):
+            m.box("t_wood", (x + sx * 1.6, cy, F + 2.0), (1.0, 0.06, 1.6))       # panelled screen beside each window
+        for j in range(9):                                                 # the brass grille in the middle
+            m.box("g_gold", (x - 0.8 + j * 0.2, cy - 0.04, F + 2.05), (0.02, 0.02, 1.0))
+        m.box("t_white", (x, cy - 0.06, F + 2.75), (1.4, 0.02, 0.3))      # window number card
+        m.box("g_tan", (x + 0.9, cy - 0.15, F + 1.22), (0.35, 0.25, 0.15))   # a parcel waiting on the counter
+    for sx in (-1, 1):                                                    # counter ends back to the walls
+        m.box("t_wood", (sx * 11.6, cy + (id_ / 2 - cy) / 2, F + 0.55), (0.8, id_ / 2 - cy, 1.1))
+    # behind the counter: sorting cubbies on the back wall and parcels stacked on the floor
+    for i in range(14):
+        for j in range(6):
+            m.box("t_wood", (-9.1 + i * 1.4, id_ / 2 - 0.25, F + 1.4 + j * 0.42), (1.36, 0.45, 0.04))
+        m.box("t_wood", (-9.8 + i * 1.4, id_ / 2 - 0.25, F + 2.45), (0.04, 0.45, 2.1))
+    import random as _r
+    rr = _r.Random(7)
+    for k in range(10):
+        x, y = rr.uniform(-10, 10), rr.uniform(cy + 0.9, id_ / 2 - 0.8)
+        sz = (rr.uniform(0.4, 0.8), rr.uniform(0.3, 0.6), rr.uniform(0.25, 0.5))
+        m.box("g_tan", (x, y, F + sz[2] / 2), sz, rot=(0, 0, rr.uniform(-0.3, 0.3)))
+    # the left wall: rows of brass-doored post boxes
+    bx = -iw / 2 + 0.12
+    m.box("t_wood", (bx, -1.0, F + 1.9), (0.24, 9.0, 2.6))
+    for i in range(20):
+        for j in range(7):
+            m.box("g_gold", (bx + 0.13, -5.2 + i * 0.44, F + 0.85 + j * 0.34), (0.02, 0.36, 0.26))
+    # the right wall: a notice board and a bench; in the middle, two writing desks with ink stands
+    nx = iw / 2 - 0.05
+    m.box("t_wood", (nx, -2.0, F + 2.2), (0.06, 3.2, 1.8))
+    m.box("t_canvas", (nx - 0.04, -2.0, F + 2.2), (0.02, 2.9, 1.5))
+    for k in range(9):
+        m.box("t_white", (nx - 0.06, -3.1 + (k % 3) * 1.1 + rr.uniform(-0.15, 0.15), F + 1.7 + (k // 3) * 0.48),
+              (0.01, rr.uniform(0.3, 0.45), rr.uniform(0.3, 0.4)))
+    m.box("t_wood", (iw / 2 - 0.5, 3.0, F + 0.45), (0.5, 3.0, 0.08))
+    for sy in (-1.3, 1.3):
+        m.box("t_wood", (iw / 2 - 0.5, 3.0 + sy, F + 0.22), (0.45, 0.08, 0.44))
+    for x in (-5.0, 5.0):
+        m.box("t_wood", (x, -1.5, F + 1.08), (2.4, 0.9, 0.06))
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                m.box("t_wood", (x + sx * 1.1, -1.5 + sy * 0.38, F + 0.53), (0.08, 0.08, 1.06))
+        m.box("t_wood", (x, -1.5, F + 0.2), (2.2, 0.06, 0.06))
+        for k in (-0.6, 0.6):
+            m.cyl("g_black", (x + k, -1.5, F + 1.11), 0.05, 0.07, sides=8)
+            m.box("t_white", (x + k + 0.25, -1.4, F + 1.115), (0.22, 0.3, 0.01))
+    m.box("t_red", (0, -3.5, F + 0.025), (2.0, 5.0, 0.01))                # runner from the doors
+    # two rows of cast-iron columns hold up the hall ceiling
+    for x in (-8.0, 0.0, 8.0):
+        for y in (-4.0, 2.2):
+            if x == 0.0 and y < 0:
+                continue
+            m.cyl("t_iron", (x, y, F), 0.32, 0.5, sides=12)
+            m.cyl("t_iron", (x, y, F), 0.18, HALL, sides=12)
+            m.cyl("t_iron", (x, y, top - 0.6), 0.18, 0.6, sides=12, r1=0.42)
+    # a queue of brass posts and red rope before the windows, a stamp machine and a scale for parcels
+    for k in range(7):
+        x = -6.0 + k * 2.0
+        m.cyl("g_gold", (x, cy - 1.6, F), 0.16, 0.06, sides=10)
+        m.cyl("g_gold", (x, cy - 1.6, F), 0.035, 0.95, sides=8)
+        if k < 6:
+            m.beam("t_red", (x, cy - 1.6, F + 0.85), (x + 2.0, cy - 1.6, F + 0.85), 0.05, 0.05)
+    m.box("t_red", (-12.5, -6.5, F + 0.8), (0.7, 0.5, 1.6))
+    m.box("t_white", (-12.5, -6.76, F + 1.25), (0.5, 0.02, 0.35))
+    m.box("t_iron", (12.0, cy - 1.0, F + 0.45), (0.7, 0.6, 0.9))
+    m.box("t_iron", (12.0, cy - 1.0, F + 0.93), (0.6, 0.5, 0.05))
+    # the big clock over the counter and framed posters along the side walls
+    m.cyl("t_wood", (0, id_ / 2 - 0.1, F + 4.6), 0.85, 0.12, sides=20, rot=RX(90))
+    m.cyl("t_clock", (0, id_ / 2 - 0.24, F + 4.6), 0.72, 0.02, sides=20, rot=RX(90))
+    for y in (-7.0, 6.5):
+        m.box("t_wood", (iw / 2 - 0.06, y, F + 3.0), (0.05, 1.5, 1.9))
+        m.box("t_sign", (iw / 2 - 0.09, y, F + 3.0), (0.02, 1.3, 1.7))
+    # hanging lamps; their light comes from the world builder (LAMPS -> landmarks.json)
+    spots = [(-8.0, -2.0), (8.0, -2.0), (-8.0, 3.5), (8.0, 3.5), (0.0, 0.5)]
+    for x, y in spots:
+        pendant(m, x, y, top, drop=2.4)
+    LAMPS["LM_PostOffice"] = [(-6.0, -2.0, 2.6), (6.0, -2.0, 2.6), (0.0, 4.0, 2.4)]
     rooftop(m, w, d, h + 0.75, 1)
     forecourt(m, w, -d / 2 - 2.6)
     for k in range(14):                                                   # cornice brackets
@@ -1099,6 +1273,10 @@ def main():
         export([ob] + list(res[3]() if len(res) > 3 else []), name)
         out[name] = {"m": name, "title": title, "w": round(w, 1), "d": round(d, 1), "h": round(h, 1),
                      "door": [0.0, round(d / 2, 1)], "blocks": 4 if w > 60 else 1}
+        if name in LAMPS:
+            # Blender (x, y, z above the hall floor) -> Unity local (-x, floor + z, -y), with intensity and range
+            fl = LAMPS[name + ":floor"] if name + ":floor" in LAMPS else 0.9
+            out[name]["lamps"] = [[round(-x, 2), round(fl + z, 2), round(-y, 2), 2.8, 14.0] for x, y, z in LAMPS[name]]
         print("LANDMARK", name, title, "footprint", round(w, 1), "x", round(d, 1), "height", round(h, 1))
     json.dump({"note": "City landmarks from Tools/world/build_landmarks.py. Unity local: x, z footprint w x d centred on the"
                        " origin at the paving top; door at +z (front); blocks 4 = a 2 x 2 group (126 m).",
