@@ -736,6 +736,9 @@ jobs:
           buildName: ${{ env.BUILD_NAME }}
           versioning: None
           allowDirtyBuild: true
+          # Same cap as the iOS export (PR 540): Unity's container otherwise takes 95% of the
+          # 16 GB runner and can starve the runner agent ("lost communication with the server").
+          dockerMemoryLimit: 13312m
           androidExportType: androidPackage
           androidVersionCode: ${{ github.run_number }}
           androidKeystoreName: ahc-signing.keystore
