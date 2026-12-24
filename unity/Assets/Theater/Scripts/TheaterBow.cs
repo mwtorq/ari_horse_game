@@ -19,7 +19,8 @@ namespace Theater
     {
         /// <summary>The whole bow: down, held, and back up, in seconds.</summary>
         public const float Duration = In + Hold + Out;
-        const float In = 1.0f, Hold = 2.5f, Out = 1.1f, WaitForHalt = 2f;
+        const float In = 1.0f, Hold = 2.5f, Out = 1.1f;
+        public const float WaitForHalt = 2f;
 
         enum Who { Horse, RiderOnFoot, RiderMounted }
 

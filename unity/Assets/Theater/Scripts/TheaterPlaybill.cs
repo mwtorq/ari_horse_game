@@ -87,7 +87,7 @@ namespace Theater
             var b = GameObject.CreatePrimitive(PrimitiveType.Cube);
             b.name = name;
             var col = b.GetComponent<Collider>();
-            if (col != null) Destroy(col);
+            if (col != null) { if (Application.isPlaying) Destroy(col); else DestroyImmediate(col); }   // the editor stills build it too
             b.transform.SetParent(transform, false);
             b.transform.localPosition = at;
             b.transform.localScale = size;

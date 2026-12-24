@@ -242,8 +242,9 @@ namespace Theater
         // The house fills from an hour before curtain, and empties after the show.
         void ShowAudience()
         {
-            bool house = running || results ? !rehearsal : OpenShow() >= 0;     // a rehearsal plays to empty seats
-            float fill = (running || results ? gala : Gala(OpenShow())) ? 1f : Fill;   // a gala is always a full house
+            bool on = running || results || busy;                          // busy: the curtain-raiser runs past the sign-up window
+            bool house = on ? !rehearsal : OpenShow() >= 0;                 // a rehearsal plays to empty seats
+            float fill = (on ? gala : Gala(OpenShow())) ? 1f : Fill;   // a gala is always a full house
             int groups = house ? Mathf.Clamp(Mathf.CeilToInt(fill * stage.audience.Length), 1, stage.audience.Length) : 0;
             for (int i = 0; i < stage.audience.Length; i++)
                 if (stage.audience[i] != null && stage.audience[i].activeSelf != (i < groups)) stage.audience[i].SetActive(i < groups);
@@ -453,6 +454,15 @@ namespace Theater
             return null;
         }
 
+        // Back out of a start that can't go on: fade the screen back in and hand the controls back.
+        IEnumerator Abort(string why)
+        {
+            for (float t = 1f; t > 0f; t -= Time.unscaledDeltaTime / 0.5f) { fade = t; yield return null; }
+            fade = 0f;
+            busy = false;
+            Say(why);
+        }
+
         IEnumerator BeginEncore()
         {
             busy = true;
@@ -462,6 +472,14 @@ namespace Theater
             encoreLine = "";
             for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / 0.5f) { fade = t; yield return null; }
             fade = 1f;
+            CancelInvoke(nameof(StableAfterBow));
+            if (act != Act.Liberty && player.Mount == null)
+            {
+                encore = false;
+                results = true;
+                yield return Abort("The encore is ridden: get back in the saddle first.");
+                yield break;
+            }
             if (act == Act.Liberty)
             {
                 PlacePlayer(stage.start.position, stage.start);
@@ -582,6 +600,14 @@ namespace Theater
             var clock = RanchClock.Instance;
             if (!rehearsal && clock != null && clock.hour < Curtain[show]) clock.hour = Curtain[show];
             if (!rehearsal && Billing >= TheaterTroupe.MinBilling && TheaterTroupe.CanPlay(stage)) yield return CurtainRaiser();   // the Silverline Ponies open the show
+            if (a != Act.Liberty && player.Mount == null)                   // got off while the ponies played
+            {
+                yield return Abort("A ridden act needs you in the saddle: sign up again when you're ready.");
+                yield break;
+            }
+            CancelInvoke(nameof(StableAfterBow));                           // the last act's horses go home first (no costume or "follow me" left on them)
+            UndressAll();
+            StableActHorses();
             actHorses.Clear();
             if (a == Act.Liberty)
             {
@@ -878,7 +904,7 @@ namespace Theater
             foreach (var h in actHorses) if (h != null) TheaterBow.Bow(h);
             if (player.riderFigure != null) TheaterBow.Bow(player.riderFigure.gameObject, player.Mount != null);
             CancelInvoke(nameof(StableAfterBow));
-            Invoke(nameof(StableAfterBow), TheaterBow.Duration);
+            Invoke(nameof(StableAfterBow), TheaterBow.Duration + TheaterBow.WaitForHalt);   // a bow may wait for the horse to halt
         }
 
         // The costumes stay on for the bow and come off with it (the top hat too).
