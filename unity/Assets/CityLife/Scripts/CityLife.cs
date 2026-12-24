@@ -75,7 +75,7 @@ namespace CityLife
             Map();
             // Devices with 3 GB or less (the 9th gen iPad) get smaller pools.
             bool low = SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize <= 3200;
-            carCap = Mathf.Min(cars.Length, low ? 10 : 14);
+            carCap = Mathf.Min(cars.Length, low ? 10 : 17);   // 14 cars and 3 buses (2 buses in the first 10)
             walkerCap = Mathf.Min(walkers.Length, low ? 16 : 24);
             foreach (var c in cars) if (c != null) { c.life = this; c.gameObject.SetActive(false); }
             foreach (var w in walkers) if (w != null) { w.life = this; w.gameObject.SetActive(false); }
