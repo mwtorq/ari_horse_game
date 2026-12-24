@@ -370,7 +370,7 @@ The city's streets are busy.
 Cars and pickups drive on the right from crossing to crossing, wait at the line while their light is red, and stop for you, your horse, riders and anyone crossing.
 City walkers in office and everyday clothes go round the blocks on the sidewalks and cross at the corners once no car is close, and riders on horseback walk the streets beside the curb.
 How much traffic and how many people are out follows the clock, from the lunch and after-work rush to a few cars and walkers late at night.
-City buses in blue, red and green run the same streets and pull up mid-block now and then to let people on and off.
+City buses in blue, red and green run the same streets and pull up at bus shelters along the way to let people on and off.
 You hear the city as you ride in: a steady traffic hum by day, quieter at night, and now and then a horn down the street.
 
 ### Progression
@@ -920,8 +920,9 @@ Use those only for testing a branch.
   Their wheels turn and the front ones steer, you hear their engines as they pass, and from dusk to dawn their headlamps and red tail lamps are lit.
   Walkers, mostly in office and smart city clothes and a few children by day, go round the block from corner to corner, cross to the next block at the corners after waiting at the curb for cars to pass, stop for you, and now and then stand a moment at a corner.
   Riders walk their horses along the streets near the curb and wait for you if you stand in their way, and you can stop one to talk, buy, sell, hear the news or take an errand, as with travelers on the country roads.
+  About one city rider in four is a mounted police officer on patrol, in a navy uniform, black helmet and tall black boots (one at a time, and too busy on duty to stop and chat).
   Everything comes and goes out of view, only in the blocks around you, and follows the clock: the most at lunch and after work, fewer early and late, and a few cars and walkers even at night.
-- **City buses and city sound** (B1056-B1057): up to three city buses (the Bus Terminal's bus, with its doors on the curb side, route sign and turning wheels) drive among the cars, slower, and stop at the curb half way along about every other block for a few seconds.
+- **City buses and city sound** (B1056-B1057): up to three city buses (the Bus Terminal's bus, with its doors on the curb side, route sign and turning wheels) drive among the cars, slower, and stop for a few seconds at the bus shelters (glazed shelters with a bench and a blue stop sign, mid-block on about one street in three).
   At a stop, people waiting nearby walk up to the doors and get on, and now and then one or two step off and walk away along the sidewalk.
   The city has its own sound: a traffic hum (a CC0 street recording) that fades in as you reach the blocks, a softer one at night, and a horn now and then by day.
   On 3 GB devices the pools are smaller (10 cars, 16 walkers).
