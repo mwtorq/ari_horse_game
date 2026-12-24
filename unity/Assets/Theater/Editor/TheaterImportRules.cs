@@ -6,13 +6,17 @@ namespace Theater.EditorTools
     public class TheaterImportRules : AssetPostprocessor
     {
         const string ArtRoot = "Assets/Theater/Art/";
+        // Bump whenever these rules change: CI keeps the Library between builds.
+        public override uint GetVersion() => 1;
 
         void OnPreprocessTexture()
         {
             if (!assetPath.StartsWith(ArtRoot)) return;
             var ti = (TextureImporter)assetImporter;
             ti.mipmapEnabled = true;
-            ti.maxTextureSize = 1024;
+            // The audience atlas (2048: a 256 px square for each face and outfit of 16 people, B739) keeps its full
+            // size; the hall's tiling textures stay at 1024.
+            ti.maxTextureSize = System.IO.Path.GetFileName(assetPath) == "theater_crowd_atlas.jpg" ? 2048 : 1024;
             ti.anisoLevel = 4;
             if (System.IO.Path.GetFileNameWithoutExtension(assetPath).EndsWith("_nor")) ti.textureType = TextureImporterType.NormalMap;
         }

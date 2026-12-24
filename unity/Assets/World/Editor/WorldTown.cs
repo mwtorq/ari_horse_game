@@ -82,8 +82,8 @@ namespace World.EditorTools
             // under 0.99 makes the material see-through, like the window glass)
             { "t_floor_wear", new Spec(Tex + "town_floor_wear.png", null, new Color(1f, 1f, 1f, 0.98f), 0.12f) },
             // B1038 baked-shadow fake for the city halls: plain see-through dark sheets on the floor along walls and
-            // under counters (build_landmarks shade/room_shade). Each sheet darkens about 7%; overlaps stack in soft steps.
-            { "t_shade", new Spec(null, null, new Color(0.03f, 0.025f, 0.02f, 0.07f), 0f) },
+            // under counters (build_landmarks shade/room_shade). Each sheet darkens about 10%; overlaps stack in soft steps.
+            { "t_shade", new Spec(null, null, new Color(0.03f, 0.025f, 0.02f, 0.10f), 0f) },
             { "t_roof_brown", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.50f, 0.38f, 0.32f), 0.12f) },
             { "t_roof_green", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.34f, 0.44f, 0.38f), 0.12f) },
             { "t_timber", new Spec(Tex + "town_timber_diff.jpg", Tex + "town_timber_nor.jpg", C(0.45f, 0.36f, 0.30f)) },
@@ -160,11 +160,13 @@ namespace World.EditorTools
             { "g_ember", new Spec(null, null, C(1.0f, 0.42f, 0.08f), 0.2f, 0f, 2.2f) },
             { "t_canalwater", new Spec(Tex + "canal_water_diff.png", Tex + "canal_water_nor.png", C(0.13f, 0.21f, 0.19f), 0.94f) },   // the city canal: dark, still, rippled (B1061)
             // the campfire's flames (B1101): see-through and glowing, an orange tongue round a yellow core
-            { "g_flame", new Spec(null, null, new Color(1.0f, 0.42f, 0.08f, 0.42f), 0.1f, 0f, 2.6f) },
-            { "g_flamecore", new Spec(null, null, new Color(1.0f, 0.82f, 0.36f, 0.6f), 0.1f, 0f, 3.2f) },
-            { "g_flamehot", new Spec(null, null, new Color(1.0f, 0.95f, 0.78f, 0.8f), 0.1f, 0f, 4.0f) },  // white-hot heart
-            { "g_spark", new Spec(null, null, C(1.0f, 0.6f, 0.2f), 0.1f, 0f, 4.0f) },                   // flying sparks
-            { "t_smoke", new Spec(null, null, new Color(0.5f, 0.5f, 0.5f, 0.24f), 0.0f, 0f, 0f) },       // campfire smoke
+            // campfire flames: soft painted tongues on crossed cards (flame_card_diff.png is both the picture and the glow)
+            { "g_flame", new Spec(Tex + "flame_card_diff.png", null, new Color(1.0f, 0.62f, 0.3f, 0.75f), 0.1f, 0f, 2.4f) },
+            { "g_flamecore", new Spec(Tex + "flame_card_diff.png", null, new Color(1.0f, 0.85f, 0.55f, 0.8f), 0.1f, 0f, 3.0f) },
+            { "g_flamehot", new Spec(Tex + "flame_card_diff.png", null, new Color(1.0f, 0.97f, 0.88f, 0.85f), 0.1f, 0f, 3.6f) },  // white-hot heart
+            { "g_spark", new Spec(null, null, C(1.0f, 0.78f, 0.42f), 0.1f, 0f, 9.0f) },                  // flying sparks, bright
+            { "t_smoke", new Spec(null, null, new Color(0.5f, 0.5f, 0.5f, 0.24f), 0.0f, 0f, 0f) },       // campfire smoke (old lumps)
+            { "t_smokepuff", new Spec(Tex + "smoke_puff_diff.png", null, new Color(0.86f, 0.89f, 0.95f, 0.5f), 0.0f) },   // soft smoke cards, faded edge
             { "t_stained", new Spec(Tex + "stained_glass.png", null, C(1f, 0.97f, 0.9f), 0.5f, 0f, 0.55f) },   // Hillside Chapel leaded glass, lit from outside (B1021)
             { "t_vineleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(0.9f, 0.95f, 0.82f), 0.12f) },          // Ridge Vineyard leaf cards (cut out, two-sided)
             { "t_vinecore", new Spec(null, null, C(0.11f, 0.22f, 0.08f), 0.08f) },                  // the dark hedge inside them
@@ -595,6 +597,7 @@ namespace World.EditorTools
                 m.EnableKeyword("_EMISSION");
                 m.SetColor("_EmissionColor", s.tint * s.emit);
                 if (key == "t_stained" && t != null) m.SetTexture("_EmissionMap", t);   // the glow follows the panes
+                if (key.StartsWith("g_flame") && t != null) m.SetTexture("_EmissionMap", t);   // the glow follows the painted flame
                 m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             }
             m.enableInstancing = true;
@@ -655,7 +658,7 @@ namespace World.EditorTools
                             vlg.SetLODs(new[] { new LOD(0.02f, new Renderer[] { vr }) });
                             vlg.RecalculateBounds();
                         }
-                    if (model == "Campfire") inst.AddComponent<CampfireFlames>();       // the flames move (B1101)
+                    if (model == "Campfire") inst.AddComponent<CampfireFlames>().Bake();       // the flames move (B1101)
                     if (model == "Windmill")
                     {
                         var sails = inst.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Sails");

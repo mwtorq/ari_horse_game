@@ -43,6 +43,9 @@ Also read [`docs/world-map-guide.md`](docs/world-map-guide.md) (world layout and
     Platform-only code (`#if UNITY_IOS`, `#if UNITY_ANDROID`, a file under `Assets/Plugins/iOS` or `Assets/Plugins/Android`, an importer setting for "iPhone") needs its match for the other platform in the same PR, or one line in the PR saying why none is needed.
   - Lay out every screen from `Screen.width`, `Screen.height` and `Screen.safeArea` (see `RanchHud`), never from a device name, so it fits any phone or tablet either way up.
     For "is this a tablet", use `DeviceFit.ScreenBudget.IsTablet`.
+  - Draw every icon, box and bar of a game screen with `Ranch.RanchHud.Shape(...)`, never `GUI.DrawTexture`, and words and buttons with `RanchHud.Label` and `RanchHud.Button` (user, Dec 24, 2026, B1170: "Make sure no such remnants appear anywhere in game").
+    These draw nothing while the menu or the world map covers the screen, so no coin, gem or other leftover shows through.
+    Only the covering screens themselves (the menu, the opening, full-screen fades) draw directly.
   - The Android build is the `apk` job of [`.github/workflows/build.yml`](.github/workflows/build.yml): an APK to install by hand, package name `com.timberwilde.ahorsechapter`, **never published to a store**.
     Builds of `ongoing` always make the APK and put it beside the IPA on `unity-dev-latest` (`AHorseChapter-dev.apk`); on a thread branch add `[apk]` to the head commit only when a preview APK is really needed.
     It runs on Linux beside the iOS build and does not count against the one-IPA rule.

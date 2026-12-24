@@ -237,7 +237,7 @@ namespace Backlog
                 note.fontSize = Mathf.Max(16, Ranch.RanchHud.FontBase / 26);
                 var r = new Rect(GameScreen.width * 0.25f, GameScreen.height * 0.22f, GameScreen.width * 0.5f, H * 1.2f);
                 GUI.color = new Color(0f, 0f, 0f, 0.55f);
-                GUI.DrawTexture(r, Texture2D.whiteTexture);
+                Ranch.RanchHud.Shape(r, Texture2D.whiteTexture);
                 GUI.color = Color.white;
                 Ranch.RanchHud.Label(r, said, note);
             }

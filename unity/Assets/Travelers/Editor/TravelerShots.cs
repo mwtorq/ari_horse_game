@@ -60,6 +60,7 @@ namespace Travelers.EditorTools
                 cam.transform.position = first.position + first.forward * 5.2f + Vector3.up * 1.9f + first.right * 0.8f;
                 cam.transform.LookAt(first.position + Vector3.up * 1.5f);
                 render(cam, Path.Combine(dir, "traveler-front.png"));
+                Blankets(used[0], cam, dir, render);
                 // Faces (part 3): six travelers in turn on the first horse, close on the head.
                 cam.fieldOfView = 24f;
                 var fh = used[0];
@@ -93,6 +94,32 @@ namespace Travelers.EditorTools
                 cam.transform.SetPositionAndRotation(keepPos, keepRot);
                 cam.fieldOfView = keepFov;
             }
+        }
+
+        /// <summary>traveler-blanket-*.png: the roll behind the saddle in forced colors, close from the side, so a color change can be
+        /// judged (old-1/old-2 are the two grays the blankets used to be; 1-4 are barn red, navy, mustard and forest).</summary>
+        static void Blankets(TravelerHorse h, Camera cam, string dir, Action<Camera, string> render)
+        {
+            if (h.bedroll == null) return;
+            var leather = new Color(0.34f, 0.2f, 0.11f);
+            var looks = new (string name, Color c)[]
+            {
+                ("old-1", new Color(0.4f, 0.41f, 0.42f)), ("old-2", new Color(0.55f, 0.5f, 0.42f)),
+                ("1", new Color(0.6f, 0.17f, 0.13f)), ("2", new Color(0.2f, 0.26f, 0.42f)),
+                ("3", new Color(0.74f, 0.56f, 0.2f)), ("4", new Color(0.27f, 0.38f, 0.24f)),
+            };
+            float keepFov = cam.fieldOfView;
+            cam.fieldOfView = 30f;
+            var tr = h.transform;
+            Vector3 roll = h.bedroll.transform.position;
+            cam.transform.position = roll + tr.right * 2.6f + Vector3.up * 0.5f - tr.forward * 0.7f;
+            cam.transform.LookAt(roll - Vector3.up * 0.15f);
+            foreach (var l in looks)
+            {
+                h.Pack(false, true, leather, l.c);
+                render(cam, Path.Combine(dir, $"traveler-blanket-{l.name}.png"));
+            }
+            cam.fieldOfView = keepFov;
         }
 
         /// <summary>traveler-camp.png: the camp 11 m off the road, the horse standing by it, seen from beyond the fire.</summary>
