@@ -3216,6 +3216,27 @@ def c_missionfacade():
             m.box("t_plaster", (x + rng.uniform(-0.45, 0.45), -T / 2 - 0.006 - 0.004 * j, z + rng.uniform(-0.25, 0.25)),
                   (rng.uniform(0.25, 0.7), 0.012, rng.uniform(0.15, 0.4)))
     m.box("t_plaster", (0, -T / 2 - 0.006, 0.25), (W - 0.2, 0.012, 0.5))  # the splash line at the foot
+    bm = m.bm                                                                     # tapered adobe buttresses at
+    for s_ in (-1, 1):                                                            # the front corners, their tops
+        x0 = s_ * (W / 2 - 0.05)                                                  # rounded by the rain
+        x1 = s_ * (W / 2 + 1.0)
+        def bv(x, y, z):
+            return bm.verts.new((x, y, z))
+        ring = []
+        for zz, out_, dep in ((0.0, 1.0, 1.6), (2.5, 0.85, 1.35), (4.6, 0.6, 1.0), (5.6, 0.35, 0.6), (6.0, 0.06, 0.2)):
+            xo = s_ * (W / 2 - 0.05 + out_)
+            ring.append([bv(x0, -T / 2 - dep, zz), bv(xo, -T / 2 - dep, zz), bv(xo, T / 2, zz), bv(x0, T / 2, zz)])
+        fs = []
+        for r0, r1 in zip(ring, ring[1:]):
+            for j in range(4):
+                q = (r0[j], r0[(j + 1) % 4], r1[(j + 1) % 4], r1[j])
+                fs.append(bm.faces.new(q if s_ > 0 else tuple(reversed(q))))
+        fs.append(bm.faces.new(ring[-1] if s_ > 0 else list(reversed(ring[-1]))))
+        fs.append(bm.faces.new(list(reversed(ring[0])) if s_ > 0 else ring[0]))
+        m._tag(fs, "t_plaster_ochre")
+    for x in (-3.6, 3.6):                                                         # wooden rain spouts (canales)
+        m.box("t_timber", (x, -T / 2 - 0.45, H - 0.15), (0.26, 0.9, 0.2), rot=(math.radians(-8), 0, 0))
+    m.box("t_timber", (0, -0.65, 6.2), (1.2, 0.2, 0.16))                          # a lintel over the niche
     for k in range(8):                                                            # fallen chunks at its foot
         m.box("t_plaster", (rng.uniform(-W / 2, W / 2), rng.uniform(-2.2, -0.9), 0.15),
               (rng.uniform(0.3, 0.7), rng.uniform(0.3, 0.6), rng.uniform(0.2, 0.4)), rot=(0, 0, rng.uniform(0, 3)))
