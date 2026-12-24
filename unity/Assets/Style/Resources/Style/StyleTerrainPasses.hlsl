@@ -170,6 +170,42 @@ void NormalMapMix(float4 uvSplat01, float4 uvSplat23, inout half4 splatControl, 
     #endif
 }
 
+// Steep banks (B449): the layers are laid on the land from straight above, so on a steep bank one texel is
+// stretched down the whole slope and the ground reads as smooth vertical streaks. Where the ground is steep the
+// drawn style lays the layers from the side instead (from whichever side the bank faces, blended between the
+// two), at the layer's own scale. Only steep pixels pay for the extra samples.
+half3 StyleSideSplat(float3 pos, float2 uv0, half4 splatControl, half3 top)
+{
+    float3 dpx = ddx(pos), dpy = ddy(pos);
+    float3 n = normalize(cross(dpy, dpx));
+    if (n.y < 0.0) n = -n;
+    // The layer's texels per meter, read from how its coordinates move against the ground's (exact on a terrain,
+    // whose coordinates follow x and z alone).
+    float2 duv = abs(ddx(uv0)) + abs(ddy(uv0));
+    float2 dxz = abs(dpx.xz) + abs(dpy.xz);
+    float2 perM = duv / max(dxz, 1e-5);
+    float tile = max(perM.x, perM.y);
+    half steep = half(smoothstep(0.78, 0.5, n.y));
+    float2 uvX = float2(pos.z, pos.y) * tile;          // a bank facing east or west
+    float2 uvZ = float2(pos.x, pos.y) * tile;          // a bank facing north or south
+    float2 gxX = ddx(uvX), gyX = ddy(uvX), gxZ = ddx(uvZ), gyZ = ddy(uvZ);
+    UNITY_BRANCH
+    if (steep < 0.004h) return top;
+    half fx = half(n.x * n.x / max(n.x * n.x + n.z * n.z, 1e-4));
+    float2 r1 = _Splat1_ST.xy / max(_Splat0_ST.xy, 1e-4), r2 = _Splat2_ST.xy / max(_Splat0_ST.xy, 1e-4), r3 = _Splat3_ST.xy / max(_Splat0_ST.xy, 1e-4);
+    #define STYLE_SIDE(tex, r, uv, gx, gy) SAMPLE_TEXTURE2D_GRAD(tex, sampler_Splat0, (uv) * (r), (gx) * (r), (gy) * (r)).rgb
+    half3 sx = STYLE_SIDE(_Splat0, 1.0, uvX, gxX, gyX) * _DiffuseRemapScale0.rgb * splatControl.r
+             + STYLE_SIDE(_Splat1, r1, uvX, gxX, gyX) * _DiffuseRemapScale1.rgb * splatControl.g
+             + STYLE_SIDE(_Splat2, r2, uvX, gxX, gyX) * _DiffuseRemapScale2.rgb * splatControl.b
+             + STYLE_SIDE(_Splat3, r3, uvX, gxX, gyX) * _DiffuseRemapScale3.rgb * splatControl.a;
+    half3 sz = STYLE_SIDE(_Splat0, 1.0, uvZ, gxZ, gyZ) * _DiffuseRemapScale0.rgb * splatControl.r
+             + STYLE_SIDE(_Splat1, r1, uvZ, gxZ, gyZ) * _DiffuseRemapScale1.rgb * splatControl.g
+             + STYLE_SIDE(_Splat2, r2, uvZ, gxZ, gyZ) * _DiffuseRemapScale2.rgb * splatControl.b
+             + STYLE_SIDE(_Splat3, r3, uvZ, gxZ, gyZ) * _DiffuseRemapScale3.rgb * splatControl.a;
+    #undef STYLE_SIDE
+    return lerp(top, lerp(sz, sx, fx), steep);
+}
+
 void SplatmapMix(float4 uvMainAndLM, float4 uvSplat01, float4 uvSplat23, inout half4 splatControl, out half weight, out half4 mixedDiffuse, out half4 defaultSmoothness, inout half3 mixedNormal)
 {
     half4 diffAlbedo[4];
@@ -441,6 +477,7 @@ void SplatmapFragment(
     half4 mixedDiffuse;
     half4 defaultSmoothness;
     SplatmapMix(IN.uvMainAndLM, IN.uvSplat01, IN.uvSplat23, splatControl, weight, mixedDiffuse, defaultSmoothness, normalTS);
+    mixedDiffuse.rgb = StyleSideSplat(IN.positionWS, IN.uvSplat01.xy, splatControl, mixedDiffuse.rgb);
     half3 albedo = mixedDiffuse.rgb;
 
     half4 defaultMetallic = half4(_Metallic0, _Metallic1, _Metallic2, _Metallic3);
