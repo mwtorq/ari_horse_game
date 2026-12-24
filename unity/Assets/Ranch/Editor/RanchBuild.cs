@@ -492,6 +492,7 @@ namespace Ranch.EditorTools
             var playerRig = UnityEngine.Object.FindFirstObjectByType<Ranch.RanchPlayer>();
             if (playerRig != null && playerRig.riderFigure != null)
             {
+                bool mountShot = false;
                 foreach (var horse in UnityEngine.Object.FindObjectsByType<Ranch.RanchHorse>(FindObjectsSortMode.None))
                 {
                     if (horse.wild) continue;                    // herd horses get one group picture below
@@ -521,6 +522,24 @@ namespace Ranch.EditorTools
                     cam.transform.position = t.position + t.forward * 4.8f + Vector3.up * 1.8f + t.right * 0.6f;
                     cam.transform.LookAt(t.position + Vector3.up * 1.5f);
                     Render(cam, Path.Combine(dir, $"ranch-rider-{name}-front.png"), 1280, 720);
+                    // Getting on (B783), seen from the left: stepping up into the iron, then swinging over.
+                    if (rr != null && !mountShot)
+                    {
+                        mountShot = true;
+                        cam.transform.position = t.position - t.right * 4.4f + Vector3.up * 1.6f + t.forward * 1.0f;
+                        cam.transform.LookAt(t.position + Vector3.up * 1.2f);
+                        foreach (var (at, label) in new[] { (0.3f, "step-up"), (0.7f, "swing-over") })
+                        {
+                            try
+                            {
+                                if (ra != null) { ra.Rebind(); ra.SetBool("Riding", at > 0.46f); ra.Update(0f); ra.Update(0.4f); ra.Update(0.4f); }
+                                rr.PoseClimbForStill(at);
+                                Render(cam, Path.Combine(dir, $"ranch-rider-mount-{label}.png"), 1280, 720);
+                            }
+                            catch (Exception e) { Debug.LogWarning("[Ranch] mount still failed: " + e.Message); }
+                        }
+                        rr.PoseClimbForStill(1f);
+                    }
                 }
                 playerRig.SeatRider(null);
             }

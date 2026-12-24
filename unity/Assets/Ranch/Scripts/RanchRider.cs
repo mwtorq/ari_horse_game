@@ -103,6 +103,71 @@ namespace Ranch
             saddle = null;
             stirAt = 0f;
             if (anim != null) anim.SetBool("Riding", true);
+            climb = 1f;
+            seatedLocal = transform.localPosition;
+        }
+
+        // ------------------------------------------------------------------ getting on
+        // Getting on used to be a jump cut from standing to sitting. Now the rider stands at the horse's left side
+        // facing the saddle, steps up into the iron, then swings over and sits down (B783), in about 1.5 s.
+        float climb = 1f;
+        Vector3 seatedLocal;
+        const float ClimbTime = 1.5f, StepUpPart = 0.38f;
+
+        /// <summary>True while the rider is still getting on.</summary>
+        public bool Climbing => climb < 1f;
+
+        /// <summary>Starts the getting-on movement; call right after Sit. Skipped if the horse is already moving.</summary>
+        public void ClimbOn()
+        {
+            if (horse == null || horse.Speed > 0.5f) return;
+            climb = 0f;
+            if (anim != null) anim.SetBool(RidingId, false);
+            Climb(0f);
+        }
+
+        /// <summary>Editor stills: the rider part way through getting on (0 standing beside the horse, 1 seated).</summary>
+        public void PoseClimbForStill(float at)
+        {
+            if (horse == null || seat == null) return;
+            climb = Mathf.Clamp01(at);
+            Climb(0f);
+            climb = 1f;
+        }
+
+        void Climb(float dt)
+        {
+            // Asked to move off already: the rest of the movement goes quickly.
+            climb = Mathf.Min(1f, climb + dt / ClimbTime * (horse.Speed > 0.6f ? 4f : 1f));
+            Transform h = horse.transform;
+            Vector3 sat = seat.TransformPoint(seatedLocal);
+            Quaternion satRot = seat.rotation;
+            // Standing on the ground at the left, a little behind the saddle, facing it.
+            Vector3 ground = new Vector3(sat.x, h.position.y, sat.z) - h.right * 0.62f - h.forward * 0.1f;
+            Quaternion facing = Quaternion.AngleAxis(80f, h.up) * h.rotation;
+            // Up into the left iron: the body rises about half a meter against the horse's side.
+            Vector3 up = ground + h.up * 0.5f + h.right * 0.14f;
+            Vector3 pos;
+            Quaternion rot;
+            if (climb < StepUpPart)
+            {
+                float u = Mathf.SmoothStep(0f, 1f, climb / StepUpPart);
+                pos = Vector3.Lerp(ground, up, u);
+                rot = facing;
+            }
+            else
+            {
+                // Over and down: the body arcs over the saddle and turns to face ahead as the right leg swings over.
+                float u = Mathf.SmoothStep(0f, 1f, (climb - StepUpPart) / (1f - StepUpPart));
+                pos = Vector3.Lerp(up, sat, u) + h.up * (0.18f * Mathf.Sin(u * Mathf.PI));
+                rot = Quaternion.Slerp(facing, satRot, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(u * 1.3f)));
+            }
+            transform.SetPositionAndRotation(pos, rot);
+            if (climb >= 1f)
+            {
+                transform.localPosition = seatedLocal;
+                transform.localRotation = Quaternion.identity;
+            }
         }
 
         public void Stand()
@@ -126,6 +191,8 @@ namespace Ranch
         void Update()
         {
             if (horse == null || seat == null || anim == null || !anim.isActiveAndEnabled) return;
+            // Getting on, the legs bend into the sitting pose only as the rider swings over.
+            if (Climbing) { anim.SetBool(RidingId, climb > StepUpPart + 0.08f); notSitting = 0f; return; }
             anim.SetBool(RidingId, true);
             if (anim.runtimeAnimatorController == null) return;
             var st = anim.GetCurrentAnimatorStateInfo(0);
@@ -139,6 +206,7 @@ namespace Ranch
         {
             if (horse == null || seat == null) return;
             float dt = Mathf.Max(Time.deltaTime, 0.0001f);
+            if (Climbing) { Climb(Time.deltaTime); return; }
 
             // Seat rides the back: the same rise, fall and surge as the spine under the saddle.
             float backSpeed = 0f;
