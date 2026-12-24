@@ -93,6 +93,18 @@ namespace Theater
             lastStars = 4; lastCoins = 50; lastGems = 1; lastFameChange = 8;
             lastLine = "7 of 9 cues.  +50 coins, +16 XP  +1 gem";
             encore = false; encoreOffer = true; lastShowCoins = 50; encoreLine = "";
+            // 5: rehearsal sign-up (mid-morning, stage free), 6: rehearsal results, 7: results with a keepsake and a fan letter.
+            if (mode >= 5)
+            {
+                stillHour = 10.5f;
+                rehearsal = mode != 7;
+                signUp = mode == 5;
+                nearManager = mode == 5;
+                results = mode >= 6;
+                encoreOffer = false;
+                if (mode == 6) { lastStars = 3; lastCoins = 0; lastGems = 0; lastFameChange = 0; lastLine = "6 of 9 cues.\nTip: Passage: hold it longer on the beat."; }
+                if (mode == 7) { stillHour = 15.5f; lastStars = 5; lastFameChange = 12; noteLine = "Marlowe hands you a Featured act rosette: it's in your bag.\nA letter from June in row F: \"Your horse bowed right to me, I'm sure of it!\""; fanLetter = true; }
+            }
         }
 #else
         static float Hour => RanchClock.Instance != null ? RanchClock.Instance.hour : 12f;
