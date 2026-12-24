@@ -402,7 +402,7 @@ namespace Economy.EditorTools
                 ("mushroom", "GatherMushrooms", -420f, 1450f, 70f, 7, 1, 13, forest, 0f),
                 ("wood", "GatherFirewood", 1750f, 1500f, 70f, 6, 2, 21, forest, 0f),
                 ("mushroom", "GatherMushrooms", 1750f, 1500f, 70f, 7, 1, 22, forest, 0f),
-                ("shell", "GatherShells", -516f, -432f, 170f, 10, 1, 31, sand, 0f),
+                ("shell", "GatherShells", -1669f, 1943f, 170f, 10, 1, 31, sand, 0f),
                 ("crystal", "GatherCrystals", -1055f, 1930f, 26f, 4, 1, 41, any, 0f),
                 ("crystal", "GatherCrystals", 2150f, 2050f, 42f, 7, 1, 42, any, 0f),
                 ("herb", "GatherHerbs", 0f, 0f, 170f, 8, 1, 51, meadow, 70f),   // meadows around the ranch
@@ -418,7 +418,7 @@ namespace Economy.EditorTools
                 ("flower", "GatherFlowers", 150f, 12f, 50f, 4, 1, 71, meadow, 0f),
                 ("stone", "GatherStones", 260f, 20f, 50f, 4, 2, 72, meadow, 0f),
                 ("herb", "GatherHerbs", 350f, 26f, 45f, 3, 1, 73, meadow, 0f),
-                ("shell", "GatherShells", -516f, -432f, 170f, 6, 1, 74, sand, 0f),
+                ("shell", "GatherShells", -1669f, 1943f, 170f, 6, 1, 74, sand, 0f),
             };
             foreach (var a in areas)
             {
