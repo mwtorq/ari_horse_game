@@ -390,6 +390,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 
 - **Design point 9:** 24 live minutes = 24 game hours.
 - **Nov 26 (B78, B270):** seasons start in spring; you go to bed at midnight.
+- **Dec 23, 7:16 PM (B438):** "1 month for each season - 4 month year": each season is one game month of 28 game days (four 7-day weeks; the day count was the thread's pick), so a year is 112 game days. Replaces the old 7-day seasons. Grand Finals stay every three game weeks (21 days).
 - **Dec 22 (B474):** darkness follows the season: bright until at least 5 PM, sunset until 9 PM, fully dark at 11 PM.
 - **Dec 23, 1:16 PM (B436):** "Winter snow": winter on the classic look has snow on the ground, grass buried to its tips and snow-dusted brown leaves. Snow stays a little under pure white (about 233, 238, 245).
 - **Dec 23, ~1:30 PM (B449):** "Horse/person noticeably tromp through it": horses and people leave prints in the snow and kick up puffs. "Do not maintain the tracks memory for long for the sake of ipad": prints fade within seconds (9 s) from a small fixed pool (48 prints, 28 puffs), only near the camera.
