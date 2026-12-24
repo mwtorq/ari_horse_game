@@ -534,6 +534,7 @@ Use those only for testing a branch.
   Standing or walking, they swish their tails at flies.
   After hard work their coats darken and shine with sweat until they dry or are washed.
   At a trot or faster on dry dirt, sand or a path, their hooves kick up little puffs of dust.
+  On the same dry ground, at a walk too, each hoof leaves a faint pressed print turned the way the horse was heading, which fades away over a minute or so (none in snow or water).
   Their manes and forelocks bounce with each step and swing out in turns.
   Standing loose, a horse now and then lifts its head to look at something and paws the ground.
 - **Two barn cats** that get up now and then, walk along the aisle to another spot (moving off and stopping gently, turning on a curve with the head leading), stand and look about, then lower themselves into a sit with the tail curled round, and wash when you are not looking.

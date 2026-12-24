@@ -321,6 +321,31 @@ namespace Ranch.EditorTools
                         Render(cam, Path.Combine(dir, "ranch-head-hoof-dust.png"), 1280, 720);
                         foreach (Transform p in dust.transform) p.gameObject.SetActive(false);
                     }
+                    // Hoof prints in dry dirt (B1001): a walking line of prints behind the horse, the nearest fresh and the
+                    // farthest older and fading, seen low and close along the lane.
+                    var prints = UnityEngine.Object.FindFirstObjectByType<Ranch.RanchHoofPrints>();
+                    if (prints != null)
+                    {
+                        // The nearest lane to the horse (it stands on grass, where no prints are left).
+                        Vector3 pg = t.position, pf = t.forward;
+                        if (!Ranch.RanchHoofPrints.FindLane(t.position, 25f, out pg, out pf))
+                        { pg = t.position; pf = t.forward; Debug.LogWarning("[Ranch] hoof prints still: no lane near the horse"); }
+                        Vector3 pr = Vector3.Cross(Vector3.up, pf);
+                        var trail = new Vector3[10];
+                        var trailAge = new float[10];
+                        for (int pk = 0; pk < trail.Length; pk++)
+                        {
+                            trail[pk] = pg + pf * (pk * 0.42f) + pr * ((pk % 2 == 0) ? -0.12f : 0.12f);
+                            trailAge[pk] = pk * 7f;
+                        }
+                        cam.fieldOfView = 40f;
+                        cam.transform.position = pg - pf * 1.3f + pr * 0.3f + Vector3.up * 0.8f;
+                        cam.transform.LookAt(pg + pf * 1.4f);
+                        Ranch.RanchHoofPrints.PoseForStill(prints, trail, pf, trailAge, cam);
+                        Debug.Log($"[Ranch] hoof prints still at {pg}, along {pf}");
+                        Render(cam, Path.Combine(dir, "ranch-head-hoof-prints.png"), 1280, 720);
+                        prints.ClearStill();
+                    }
                     if (added) UnityEngine.Object.DestroyImmediate(face);
                 }
             }
