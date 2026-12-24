@@ -237,7 +237,8 @@ Farther out:
   The Concert Hall's bar and cloakroom have wood panelling, framed concert posters, brass sconces and a long mirror behind the bar.
   The bandshell's band room has a dressing mirror ringed with bulbs, a rail of band jackets, music stands, instrument cases and prints.
   The round halls of the TV tower, the observation tower and the science center have pale terrazzo floors with brass rings and rays instead of checkerboards, and the Sports Center foyer has stone slabs.
-  It also has a Main Street of shops, a market square and the Grand Hotel, with the City Horse Market on the southwest edge where the road comes in and a gem mine just outside
+  The City Horse Market is a whole market grounds of four city blocks on the southwest edge, where the road from the country ends at its gate: a brick sale hall with an auction ring and stands, two red stable barns of 24 stalls each, paddocks, a try-out arena, a round pen, a farrier's shed, a hay barn, wash racks, a bunkhouse and parked horse trailers, with its horses for sale standing in the stalls, paddocks and ring.
+  It also has a Main Street of shops, a market square and the Grand Hotel, and a gem mine just outside
 - **desert** dunes and a desert village to the southwest
 - snowy **tundra** and a winter village to the southeast
 - the sea, the cave and the hidden underwater city to the northwest, with the Point Lookout lighthouse on a headland, the fishing village of Gull Harbor with its pier and boats, a saltmarsh of reeds and shallow pools
@@ -579,7 +580,9 @@ Use those only for testing a branch.
   Then ride it home and it stays.
 - **Buying horses:** Rosa's Horse Sales in town is a white shed-row sale barn with a green roof; her horses stand in its five stalls and in a show pen behind the shop, each with a card (breed, coat, kind, price), and her shop screen shows a portrait of each one.
   Her stock changes every three game days: a quiet beginner horse for 275 coins, one horse of each common breed and only now and then a rare one, and she shows only the horses your level may buy.
-  The farther a seller is from town, the more of its horses are rare: the City Horse Market sells almost only rare breeds, and now and then a homestead where you can stay the night has one or two horses for sale.
+  The farther a seller is from town, the more of its horses are rare: the City Horse Market sells sixteen horses at a time, almost all rare breeds, and they stand in its barns' stalls, its paddocks, its sale ring, its arena and its round pen, each with a card (breed, coat, price, stats) when you walk up;
+  you buy them at the market office inside the gate.
+  Now and then a homestead where you can stay the night has one or two horses for sale.
   A new horse goes to the lowest free stall.
   Horses for sale stand bare, with no saddle or bridle; each card shows the horse's speed, jump, turn, obedience and calm, and the horse comes with those stats; Rosa's pen and Juan's stud barn show only horses your level allows (B494).
 - **Your horses list:** "Horses" on the three-dot list shows every horse you own with its name, breed, stats, the day it became yours, what you paid and what it could be sold for.
@@ -835,7 +838,7 @@ Use those only for testing a branch.
 - **Signposts** at road forks, and landmarks you can see from a distance.
 - **Winter village and desert village**: a snow-roofed village at the end of the tundra road with Greta's General Store, and a clay-roofed village on the desert sand with Diego's Trading Post.
   Each has homes you can enter, people living there, and is an unnamed map marker until you visit.
-- **City market**: a market square one street southwest of the city center with walk-in stores for clothing (Nora's), horse tack (Owen's), horse feed (Ida's) and a diner (Leo's), and the City Horse Market with its yard next door.
+- **City market**: a market square one street southwest of the city center with walk-in stores for clothing (Nora's), horse tack (Owen's), horse feed (Ida's) and a diner (Leo's).
   You can drive the truck there by road.
 - **Caves to explore**: the six side caves open into caves under their hills, about 285 ft deep, with winding passages wide and high enough to ride through, two or three chambers, rough, fractured rock walls with ledges over uneven gravel floors, iron lanterns hanging along the walls, knobbly stalagmites and stalactites, scree along the foot of the walls, shallow puddles, and clusters of quartz crystals.
   Inside you hear water dripping close by and your steps echo off the stone, while the world outside goes quiet.
@@ -857,6 +860,10 @@ Use those only for testing a branch.
   Street trees in grates, flower planters and crosswalks line it.
   Cars and pickups in different colors are parked along both curbs, and its corners have traffic signals, street name signs, hydrants and litter bins; the city buildings have cornices, shop awnings, rooftop air conditioners and iron fire escapes.
   The Grand Hotel stands by a fountain at its end; a night costs 15 coins.
+- **City Horse Market grounds**: four city blocks behind a fence and a timber gate with the market's name, where the country road ends.
+  Inside: the market office (where you buy),
+  a brick sale hall with a sawdust auction ring, tiered stands, the auctioneer's box and the sale board, two stable barns with 48 stalls behind hinged doors on posts, four paddocks with hay feeders and troughs, a fenced try-out arena with jumps and a covered viewing stand, a round pen, the farrier and vet shed, an open hay barn stacked with bales, covered wash racks, a bunkhouse with bunk beds and parked trucks and horse trailers.
+  Its sixteen horses for sale stand around the grounds, each with a card when you walk up.
 - **Far trees** are drawn as tree cards, so no gray slabs stand on the horizon.
 - **Homesteads to stay the night:** twenty small farms along the far roads, each with the people who live there, a house, a shed and a paddock.
   From 5 PM you can pay 5 to 15 coins at the door to stay the night instead of riding home; you wake there in the morning and your horse has been fed and watered.

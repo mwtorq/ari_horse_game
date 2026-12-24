@@ -623,6 +623,7 @@ namespace World.EditorTools
         static void GroundShots(string dir)
         {
             var cam = ShotCamera(55f, 3500f);
+            var forSale = CityMarket.CityMarketPens.StillShow();   // the City Horse Market's horses on show (B1080)
             try
             {
                 var views = new (string name, Vector2 from, Vector2 to, float eye)[]
@@ -685,6 +686,10 @@ namespace World.EditorTools
                     ("world-city-horse-market-air", new Vector2(2985.0f, 2835.0f), new Vector2(3117.0f, 2943.0f), 75.0f),
                     ("world-city-horse-market-gate", new Vector2(3012.0f, 2938.0f), new Vector2(3117.0f, 2943.0f), 1.8f),
                     ("world-city-horse-market-yard", new Vector2(3160.0f, 2890.0f), new Vector2(3090.0f, 2975.0f), 6.0f),
+                    ("world-city-horse-market-hall", new Vector2(3084.0f, 2981.0f), new Vector2(3117.0f, 2981.0f), 1.8f),
+                    ("world-city-horse-market-barn", new Vector2(3083.5f, 2929.0f), new Vector2(3117.0f, 2929.0f), 1.7f),
+                    ("world-city-horse-market-paddocks", new Vector2(3133.0f, 2982.0f), new Vector2(3177.0f, 2975.0f), 2.0f),
+                    ("world-city-horse-market-arena", new Vector2(3131.0f, 2938.0f), new Vector2(3157.0f, 2913.0f), 2.2f),
                     ("world-city-skyline", new Vector2(2750.0f, 2650.0f), new Vector2(3450.0f, 3350.0f), 25.0f),
                     ("world-city-theater", new Vector2(3590.0f, 3338.0f), new Vector2(3598.0f, 3276.0f), 2.0f),
                     ("world-city-equestrian", new Vector2(2985.0f, 3519.0f), new Vector2(2895.0f, 3609.0f), 12.0f),
@@ -828,6 +833,7 @@ namespace World.EditorTools
             finally
             {
                 UnityEngine.Object.DestroyImmediate(cam.gameObject);
+                foreach (var h in forSale) if (h != null) UnityEngine.Object.DestroyImmediate(h);
             }
         }
 

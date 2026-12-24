@@ -305,6 +305,7 @@ CITY_MARKET_BLOCKS = ((-1, -1), (-2, -1), (-1, -2), (-2, -2), (0, -2))
 CENTRAL_PARK = ((3, 3), (3, 4), (4, 3), (4, 4))
 CITY_HALL = (0, 2)
 CITY_HORSE_BLOCK = (-5, -5)                           # the horse market by the road in (B674)
+CITY_HORSE_BLOCKS = ((-5, -6), (-4, -6), (-5, -5), (-4, -5))   # its grounds, a 2 x 2 group (B1080; south-west block first)
 CITY_ARENA = ((-5, 5), (-5, 6), (-4, 5), (-4, 6))
 OLD_TOWN = (-4, -3)                                    # low, older streets by the horse market and the road in from the country (user Dec 23: "old town should be closer to the horse market/the ranch towns/country area")
 def city_block_xz(ci_, cj_):
@@ -348,7 +349,7 @@ for ci_ in range(-14, 15):
     for cj_ in range(-14, 15):
         bx_, bz_ = city_block_xz(ci_, cj_)
         if (rng_pk.random() < 0.1 and math.hypot(bx_ - P["city"][0], bz_ - P["city"][1]) > 420 and float(city_sd_at(bx_, bz_)) < -45
-                and (ci_, cj_) not in CITY_MARKET_BLOCKS + CENTRAL_PARK + CITY_ARENA + (CITY_HALL, CITY_HORSE_BLOCK)
+                and (ci_, cj_) not in CITY_MARKET_BLOCKS + CENTRAL_PARK + CITY_ARENA + (CITY_HALL, CITY_HORSE_BLOCK) + CITY_HORSE_BLOCKS
                 and (ci_, cj_) not in LANDMARK_BLOCKS):
             CITY_PARKS.add((ci_, cj_))
 CITY_LAWNS = sorted(CITY_PARKS) + list(CENTRAL_PARK) + [l_[2] for l_ in LANDMARKS if l_[0] == "LmConservatory"]
@@ -2088,7 +2089,10 @@ for ci_ in range(-14, 15):
         else:
             picks = [(sx * 15.0, sz * 15.0, LOW) for sx in (-1, 1) for sz in (-1, 1) if rng_c.random() < 0.6]
         for ox, oz, kind in picks:
-            put(kind[int(rng_c.integers(0, 3))], bx_ + ox, bz_ + oz, r=90.0 * int(rng_c.integers(0, 4)), col=1, y=c_y + 0.2)
+            k_m_, k_r_ = int(rng_c.integers(0, 3)), int(rng_c.integers(0, 4))
+            if (ci_, cj_) in CITY_HORSE_BLOCKS:          # the horse market grounds (B1080): drawn, not built, so the rest of the city keeps its picks
+                continue
+            put(kind[k_m_], bx_ + ox, bz_ + oz, r=90.0 * k_r_, col=1, y=c_y + 0.2)
             n_city += 1
 print("city blocks", n_blocks, "parks", n_parks, "buildings", n_city)
 # Two of the shop thread's walk-in buildings stand in for a filler building (PR 485): the downtown office tower and
@@ -2233,14 +2237,37 @@ for bi_, bj_ in ((-2, -1), (-1, -1), (-2, -2), (-1, -2)):
         put(MID[int(rng_c.integers(0, 3))], bx_ + ox_, bz_ + back_ * 16.0, r=180.0 if back_ < 0 else 0.0, col=1, y=c_y + 0.2)
 Mk = (Ct[0] - 1.5 * CELL, zs_)
 # The City Horse Market stands on the city's south-west edge, on the corner where the road from the country comes in
-# (user, Dec 23: "city horse market should be more on the sw edge of the city than it is now"), its yard behind it.
-Hb = city_block_xz(*CITY_HORSE_BLOCK)
-Hx_, Hz_ = Hb[0] - 12.0, Hb[1] - 16.0
-store("Shop_Horse", "City Horse Market", Hx_, Hz_, 180.0, my_, "city_market")
+# (user, Dec 23: "city horse market should be more on the sw edge of the city than it is now"). Since B1080 (user,
+# Dec 24: "city horse market needs to be MUCH bigger and more substantial") it is market grounds on a 2 x 2 group of
+# blocks: one model, LM_HorseMarket (Tools/world/build_horse_market.py), holds the gate where the road ends, the sale
+# hall with its auction ring, two stable barns, four paddocks, a try-out arena, a round pen, the farrier's shed, the hay
+# barn, wash racks, the bunkhouse and parked trailers; the dealer's store stands just inside the gate as the market
+# office (its ShopDoor opens the horse list). hm(bx, by) turns the model's own Blender x, y into world x, z.
+HMc = city_block_xz(CITY_HORSE_BLOCKS[0][0] + 0.5, CITY_HORSE_BLOCKS[0][1] + 0.5)
+HM_YAW = -90.0                                           # the model's front (its gate) faces west, toward the road
+hm_y = c_y + 0.26                                        # on the paving top, like the landmarks
+def hm(bx, by):
+    return local(HMc, HM_YAW, -bx, -by)
+put("LM_HorseMarket", HMc[0], HMc[1], r=HM_YAW, col=2, y=hm_y)
+Hx_, Hz_ = hm(-14.0, -50.0)
+store("Shop_Horse", "City Horse Market", Hx_, Hz_, 180.0, hm_y, "city_market")
 Hm = (Hx_, Hz_)
-yc_ = [(Hx_ - 11, Hz_ + 7), (Hx_ + 11, Hz_ + 7), (Hx_ + 11, Hz_ + 29), (Hx_ - 11, Hz_ + 29)]
-for i in range(4):
-    fence_line(yc_[i], yc_[(i + 1) % 4], gap=(9, 13) if i == 0 else None)
+for k_, by_ in enumerate((-58.0, -44.0, -30.0, -16.0, -2.0, 12.0)):     # lamps along the drive, lit after dark
+    bx_ = 5.6 if k_ % 2 else -5.6
+    put("StreetLamp", *hm(bx_, by_), r=0.0 if bx_ > 0 else 180.0, col=1, y=hm_y)
+for bx_, by_ in ((-6.5, -30.0), (-6.5, -2.0), (6.2, -40.0), (6.2, -12.0), (-6.5, 18.0)):   # hitching rails by the drive
+    put("HitchRail", *hm(bx_, by_), r=0.0, col=1, y=hm_y)
+for bx_, by_ in ((-6.8, -22.0), (6.4, -26.0), (6.4, 4.0), (24.5, 15.0), (-14.0, 20.0)):   # water troughs
+    put("WaterTrough", *hm(bx_, by_), r=0.0, col=1, y=hm_y)
+for bx_, by_, tr_ in ((-45.2, -56.0, 180.0), (-45.2, -48.0, 180.0), (-33.2, -58.0, 180.0), (37.2, -58.0, 0.0),
+                      (37.2, -50.0, 0.0), (58.0, 22.2, 90.0)):    # pickups hitched to the trailers in the model
+    put(("VehTruck_white", "VehTruck_red", "VehTruck_gray")[int(bx_ * 7 + by_) % 3], *hm(bx_, by_), r=tr_, col=1, y=hm_y)
+for by_ in (34.0, 50.0):                                                # two jumps in the try-out arena
+    put("JumpVertical", *hm(32.0, by_), r=90.0, col=3, y=hm_y)
+for bx_, by_ in ((-9.0, -61.5), (9.0, -61.5), (-24.0, -34.5), (-24.0, -40.0)):  # flower barrels at the gate and the hall
+    put("Barrel", *hm(bx_, by_), col=1, y=hm_y)
+for bx_, by_ in ((-10.0, -33.0), (10.0, -32.0)):
+    put("Bench", *hm(bx_, by_), r=90.0 if bx_ < 0 else -90.0, col=1, y=hm_y)
 P["city_market"] = [float(Mk[0]), float(Mk[1])]
 # The Grand Hotel at the east end of the street, on its own block, with a fountain in front.
 Ho = (Ct[0], zs_ - 22.0)
@@ -2256,8 +2283,8 @@ for k_ in range(6):
 for ox_ in (-15.0, 15.0):
     put(MID[int(rng_c.integers(0, 3))], Ct[0] + ox_, Ct[1] - 2 * CELL - 16.0, r=180.0, col=1, y=c_y + 0.2)
 P["city_hotel"] = [float(Ho[0]), float(Ho[1])]
-signpost(3052.0, 2930.0, [("City Market", Mk, (3191.0, 2943.0)), ("Gem Mine", P["mine"], (3043, 2750))])
-P["city_horse_yard"] = [float(Hm[0]), float(Hm[1] + 18)]
+signpost(3038.0, 2926.0, [("City Market", Mk, (3043.0, 3017.0)), ("Gem Mine", P["mine"], (3043, 2750))])   # outside the market gate
+P["city_horse_yard"] = [round(v_, 2) for v_ in hm(-39.0, 40.0)]   # the paddock alley
 # City places on the map once found, so they can be traveled to (B513); appended so earlier found-bits keep their index
 map_places += [{"name": "City Market", "x": P["city_market"][0], "z": P["city_market"][1], "hidden": False},
                {"name": "City Horse Market", "x": float(Hm[0]), "z": float(Hm[1]), "hidden": False},
