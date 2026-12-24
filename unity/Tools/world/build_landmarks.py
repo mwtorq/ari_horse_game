@@ -332,6 +332,21 @@ def coffers(m, x0, x1, y0, y1, z, step=3.0, depth=0.45, mat="t_trim", boss=None)
                 m.cyl(boss, (x0 + i * (x1 - x0) / nx, y0 + j * (y1 - y0) / ny, z - depth - 0.08), 0.22, 0.1, sides=10)
 
 
+def round_terrazzo(m, cx, cy, z, R, sides=24):
+    """A round hall's floor (B760 realism): a pale terrazzo disc with two brass rings of short strips and brass rays,
+    in place of a checkerboard. Rings are strips, not discs, so no big n-gon caps overlap."""
+    m.cyl("t_plaster", (cx, cy, z), R, 0.02, sides=sides)
+    for r_ in (R * 0.94, R * 0.65):
+        for k in range(sides):
+            a = 2 * math.pi * k / sides
+            m.box("g_gold", (cx + math.cos(a) * r_, cy + math.sin(a) * r_, z + 0.025),
+                  (0.06, 2 * r_ * math.sin(math.pi / sides) + 0.02, 0.006), rot=(0, 0, a))
+    for k in range(sides):
+        a = 2 * math.pi * (k + 0.5) / sides
+        rm = R * 0.795
+        m.box("g_gold", (cx + math.cos(a) * rm, cy + math.sin(a) * rm, z + 0.027), (R * 0.29, 0.05, 0.006), rot=(0, 0, a))
+
+
 def ceiling_grid(m, x0, x1, y0, y1, z, step=1.2, lights=3, mat="t_trim"):
     """A suspended office ceiling (B760 realism): thin T-bar grid lines just under the ceiling at z, with a lit
     panel in every lights-th tile, so low halls don't read as a flat lid."""
@@ -2356,7 +2371,8 @@ def arena_inside(m, name, ax, ay, z):
     wall_x(m, "t_wall_butter", FY, ax - 12.0, ax + 12.0, z, z + 4.5, 0.3, [(ax - 6.0, 3.0, 3.2), (ax + 6.0, 3.0, 3.2)])
     for sd in (-1, 1):                                                    # foyer side walls, inside the drum
         wall_y(m, "t_wall_butter", ax + sd * 12.0, ay - 26.5, FY, z, z + 4.5, 0.3)
-    m.box("t_floor_check", (ax, (FY + ay - 27.0) / 2, z + 0.01), (22.0, FY - ay + 27.0, 0.02))
+    m.box("t_plaster", (ax, (FY + ay - 27.0) / 2, z + 0.01), (22.0, FY - ay + 27.0, 0.02))
+    tile_floor(m, ax - 11.0, ax + 11.0, ay - 27.0, FY, z + 0.02, step=1.2)              # stone slabs, not a checkerboard
     m.box("t_wood", (ax + 11.4, ay - 23.8, z + 0.55), (0.8, 4.0, 1.1))      # snack bar on the right wall
     m.box("t_red", (ax + 11.82, ay - 23.8, z + 2.6), (0.06, 4.0, 1.0))
     m.box("t_iron", (ax + 11.6, ay - 22.6, z + 1.4), (0.5, 0.8, 0.6))
@@ -4722,7 +4738,7 @@ def lm_science_in(m):
         t = (math.pi - ang) + (math.pi + 2 * ang) * q / 24
         pts.append((math.cos(t) * (R - 0.5), cyx + math.sin(t) * (R - 0.5), 3.9))
     m.cyl("t_ceiling", (0, cyx, 3.8), R - 0.5, 0.1, sides=32)       # the round hall's ceiling (a lip of it shows in the wing)
-    m.cyl("t_floor_check", (0, cyx, 0.0), R - 0.5, 0.02, sides=32)
+    round_terrazzo(m, 0, cyx, 0.0, R - 0.5, sides=32)
     _DOME(m, "t_white", (0, cyx, 4), R, 9, segs=32, rings=10)
     m.cyl("c_concrete", (0, cyx, 3.9), R, 0.2, sides=32)
     m.box("t_glass", (0, -2.1, 6.6), (9, 0.1, 4.0))
@@ -5034,7 +5050,7 @@ def lm_obstower_in(m):
             continue
         m.box("c_fac_glass", (math.cos(a) * 7.6, math.sin(a) * 7.6, 1.2 + 2.4), (0.2, 2.45, 4.8), rot=(0, 0, a))
     m.cyl("t_ceiling", (0, 0, 6.0), 7.75, 0.3, sides=20)
-    m.cyl("t_floor_check", (0, 0, 1.2), 7.4, 0.02, sides=20)
+    round_terrazzo(m, 0, 0, 1.2, 7.4, sides=20)
     lobby_steps(m, 0, -9.0, 3.0, 1.2)
     lifts(m, 0, -4.15, 1.2, n=1, face=-1, frame="g_gold")
     desk(m, -4.2, -4.0, 1.2, w=1.8, d=0.7, h=1.05, mat="t_red", top="t_white", screens=1)
