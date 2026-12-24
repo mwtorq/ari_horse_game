@@ -10,7 +10,7 @@ namespace People.EditorTools
         const string ArtRoot = "Assets/People/Art/";
 
         // Bump when these rules change so a cached Library reimports the people art.
-        public override uint GetVersion() => 7;
+        public override uint GetVersion() => 8;
 
         void OnPreprocessTexture()
         {
@@ -35,14 +35,17 @@ namespace People.EditorTools
                 ti.alphaIsTransparency = true;
                 // Brows and lashes are alpha-cut hair strokes: keep their coverage in the smaller mips, or at a few
                 // metres only the densest strokes pass the cut and the brows read as thin drawn lines (B642).
-                if (file.Contains("Eyebrow") || file.Contains("Eyelash"))
+                // Rocketbox hair cards (RB_*_opacity) too: without it the hair thins to loose wisps a few metres away.
+                if (file.Contains("Eyebrow") || file.Contains("Eyelash") || IsRbHair(file))
                 {
                     ti.mipMapsPreserveCoverage = true;
-                    ti.alphaTestReferenceValue = 0.3f;
+                    ti.alphaTestReferenceValue = IsRbHair(file) ? 0.4f : 0.3f;   // the cutoff each material uses
                 }
             }
             if (file.StartsWith("Print_")) ti.wrapMode = TextureWrapMode.Clamp;
         }
+
+        static bool IsRbHair(string file) => file.StartsWith("RB_") && file.EndsWith("_opacity_col") && !file.Contains("glasses");
 
         static bool SmallPart(string file) =>
             file.Contains("Eyebrow") || file.Contains("Eyelash") || file.Contains("_Eyes") || file.Contains("Teeth") || file.Contains("Tongue");
