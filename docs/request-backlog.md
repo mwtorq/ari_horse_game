@@ -60,6 +60,7 @@ Appearance/storyboard catalog: `internal/character-appearance-spec-3d.md`, `pref
 
 | ID | Title | Status | Source | Date | Detail | Related |
 |----|-------|--------|--------|------|--------|---------|
+| B439 | Season weather details (coordinator, Dec 24: keep going on seasons toward 100%): spring rain showers and visible breath in the cold | built in PR: rain on about one spring day in three, coming and going through the day, with a slightly grayer sky; white breath puffs from the rider and nearby horses in winter and on late-fall mornings (SeasonFall, SeasonBreath) |
 | B1016 | Red Bluffs: a red sandstone escarpment between the western grassland and the desert | built (second pass, thread "Fill the western land by the sea"): a broken line of bluffs about 25 m high with fallen spires at the foot, a trail end with a cairn, bench and hitch rail | West thread, filling the empty land north of the desert | 2026-12-24 | Still world-west-bluffs | B1010 |
 | B1017 | Cottonwood Spring on the cattle trail | built (second pass): a spring pond horses drink from, ringed with big shade trees, a windmill pump and trough | West thread | 2026-12-24 | Still world-west-spring | B1010 |
 | B1018 | Line Camp: a cowhands' cabin out on the range | built (second pass): log cabin, small corral, trough, hay, woodpile, fire ring; stay the night for 4 coins | West thread | 2026-12-24 | Still world-west-line-camp | B1010 |
