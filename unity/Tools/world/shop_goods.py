@@ -1646,6 +1646,10 @@ def _corners(hw, hd, fl):
 
 def _islands(hw, fl):
     isl = list(LAYOUT.get("islands", ISLANDS[0]))
+    if LAYOUT.get("isl_fixed"):
+        # B1090: a big city store lays out its own display grid (build_city_shops.py), already clear of the counter
+        v = [Vector((x, y, fl)) for x, y in isl]
+        return v[::-1] if LAYOUT.get("swap") else v
     if LAYOUT.get("w", 9.0) >= 9.5:
         # a wide shop (B603) has floor to spare: a third display table where the layout leaves room
         for cx, cy in ((-2.1, -2.0), (2.1, -2.0), (-2.1, 0.3), (2.1, 0.3)):
@@ -2280,7 +2284,7 @@ def _grocery(g, rows, hw, hd, fl, cols, H, WT, CEIL):
             in_crate_tilted(fr, 12)(g, top + Vector((-0.5 + k * 0.5, 0, 0)), 0.0, Vector((0, -1, 0)), 0.4, Vector((1, 0, 0)))
     for i, c in enumerate(_islands(hw, fl)):
         top = table(g, c)
-        for k, fr in enumerate((["apple", "pear"], ["lime", "yam"])[i]):
+        for k, fr in enumerate((["apple", "pear"], ["lime", "yam"])[i % 2]):
             in_crate_tilted(fr, 12)(g, top + Vector((-0.5 + k * 0.5, -0.0, 0)), 0.0, Vector((0, -1, 0)), 0.4, Vector((1, 0, 0)))
         g.put("bananas", top.x, top.y + 0.2, top.z + 0.1, 0.0)
         cols.append((c.x, c.y, fl + 0.4, 1.1, 0.65, 0.8))

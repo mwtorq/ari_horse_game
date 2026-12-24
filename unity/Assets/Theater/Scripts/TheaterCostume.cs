@@ -21,7 +21,7 @@ namespace Theater
         const string Prefix = "TheaterCostume_";
         // The blanket's cross-section, for a horse of standard size (k = 1): half the barrel's width at the back,
         // how far round the curve it goes, and how far the sides then hang straight down.
-        const float BarrelR = 0.31f, ArcDeg = 78f, Hang = 0.17f, Band = 0.035f;
+        const float BarrelR = 0.36f, ArcDeg = 78f, Hang = 0.17f, Band = 0.035f;
         const float FringeLen = 0.075f, FringeW = 0.005f, FringeStep = 0.011f;
 
         static readonly Dictionary<RanchHorse, List<GameObject>> worn = new Dictionary<RanchHorse, List<GameObject>>();
@@ -81,11 +81,11 @@ namespace Theater
                 {
                     // Midway between the ears' roots, a little up onto the poll where the headpiece crosses it.
                     Vector3 l = BindWorld(earL, coat, bones, binds).GetColumn(3), r = BindWorld(earR, coat, bones, binds).GetColumn(3);
-                    at = (l + r) * 0.5f + up * (0.025f * k) - fwd * (0.01f * k);
+                    at = (l + r) * 0.5f + up * (0.06f * k) - fwd * (0.01f * k);   // up off the poll: at 0.025 the cup sat in the forelock
                 }
                 else at = headP + up * (0.07f * k) + fwd * (0.02f * k);
                 var plume = Part(h, "Plume", PlumeMesh(), feather, gold);
-                Fix(plume.transform, head, headW, Matrix4x4.TRS(at, Quaternion.LookRotation(fwd, up), Vector3.one * k));
+                Fix(plume.transform, head, headW, Matrix4x4.TRS(at, Quaternion.LookRotation(fwd, up), Vector3.one * (1.35f * k)));
                 parts.Add(plume);
             }
 
@@ -100,12 +100,12 @@ namespace Theater
                     if (t.name.StartsWith("DEF-tail_06") || (t.name.StartsWith("BN_Tail_00") && !t.name.Contains("end")))
                     { dockP = BindWorld(t, coat, bones, binds).GetColumn(3); break; }
                 // From just behind the withers to just short of the tail root, measured along the horse.
-                float front = 0.28f * k, rear = Mathf.Clamp(Vector3.Dot(backP - dockP, fwd) - 0.06f * k, 0.45f * k, 1.2f * k);
+                float front = 0.55f * k, rear = Mathf.Clamp(Vector3.Dot(backP - dockP, fwd) - 0.06f * k, 0.45f * k, 1.2f * k);
                 float length = front + rear;
                 Vector3 mid = backP + fwd * ((front - rear) * 0.5f);
                 // The top of the back: the seat less the saddle's height (as bareback riding does), at the blanket's middle.
                 float topY = h.seat != null ? Vector3.Dot(h.seat.position - h.transform.position, up) - 0.07f * k : 1.45f * k;
-                Vector3 center = h.transform.position + up * topY + Vector3.ProjectOnPlane(mid - h.transform.position, up) + up * 0.012f * k;
+                Vector3 center = h.transform.position + up * topY + Vector3.ProjectOnPlane(mid - h.transform.position, up) + up * 0.075f * k;      // first still (run 51604103319): the coat showed through on the croup
                 var blanket = Part(h, "Blanket", BlanketMesh(), cloth, gold);
                 Fix(blanket.transform, back, backW, Matrix4x4.TRS(center, Quaternion.LookRotation(fwd, up), new Vector3(k, k, length)));
                 parts.Add(blanket);
@@ -125,6 +125,10 @@ namespace Theater
             }
             worn.Remove(h);
         }
+
+        /// <summary>Drops the record of a horse's costume and leaves the pieces on it (for a copy whose RanchHorse
+        /// is taken off once dressed, as TheaterTroupe does: the pieces go with the copy).</summary>
+        public static void Forget(RanchHorse h) { if (!ReferenceEquals(h, null)) worn.Remove(h); }
 
         // ------------------------------------------------------------------ fitting
 
@@ -340,10 +344,10 @@ namespace Theater
         static Vector3 Sheet(float s, float z, float lift, out Vector3 n)
         {
             float rearness = Mathf.Clamp01((-z - 0.1f) / 0.4f), frontness = Mathf.Clamp01((z - 0.2f) / 0.3f);
-            float widen = 1f + 0.07f * rearness - 0.08f * frontness;
+            float widen = 1f + 0.12f * rearness - 0.08f * frontness;
             var p = Section(s, out var n2);
             n = new Vector3(n2.x, n2.y, 0f);
-            float y = p.y - 0.11f * rearness * rearness + 0.035f * frontness * frontness;
+            float y = p.y - 0.03f * rearness * rearness + 0.035f * frontness * frontness;
             return new Vector3(p.x * widen, y, z) + n * lift;
         }
 

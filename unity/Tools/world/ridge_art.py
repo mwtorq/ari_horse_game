@@ -311,35 +311,64 @@ def vine_row(G, name, seed):
         y += 1.25
         k += 1
     y = -Lh + 0.25
-    while y < Lh - 0.2:                                                                    # the leaf hedge: many small lumps
-        for zc, sx_ in ((1.18, 0.28), (1.6, 0.3)):
-            _blob(m, "g_leaf", (rng.uniform(-0.09, 0.09), y + rng.uniform(-0.1, 0.1), zc + rng.uniform(-0.06, 0.06)),
-                  (sx_ * rng.uniform(0.8, 1.2), rng.uniform(0.34, 0.46), rng.uniform(0.25, 0.32)), rng, jitter=0.3, subdiv=0)
+    while y < Lh - 0.2:                                                                    # dark inner hedge, so the row never looks hollow
+        for zc, sx_ in ((1.2, 0.14), (1.52, 0.15)):
+            _blob(m, "t_vinecore", (rng.uniform(-0.06, 0.06), y + rng.uniform(-0.1, 0.1), zc + rng.uniform(-0.06, 0.06)),
+                  (sx_ * rng.uniform(0.8, 1.2), rng.uniform(0.28, 0.36), rng.uniform(0.16, 0.2)), rng, jitter=0.3, subdiv=0)
         y += 0.5
+    cards = []                                                                             # leaf sprays on cut-out cards over the hedge
+    li = m.slot("t_vineleaf")
+    y = -Lh + 0.15
+    while y < Lh - 0.1:
+        for zc in (1.0, 1.3, 1.6, 1.85):
+            for side in (-1, 1):
+                if zc > 1.8 and rng.random() < 0.5:
+                    continue
+                c = Vector((side * rng.uniform(0.1, 0.27), y + rng.uniform(-0.12, 0.12), zc + rng.uniform(-0.08, 0.08)))
+                sz = rng.uniform(0.42, 0.62)
+                R = Matrix.Rotation(rng.uniform(-0.7, 0.7), 3, 'Z') @ Matrix.Rotation(side * rng.uniform(-0.2, 0.6), 3, 'Y')
+                u, v = R @ Vector((0, sz / 2, 0)), R @ Vector((0, 0, sz / 2))
+                f = m.bm.faces.new([m.bm.verts.new(c + a * u + b * v) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+                f.material_index = li
+                cards.append((rng.randrange(4), rng.random() < 0.5))
+        y += 0.3
     for _ in range(14):                                                                    # grape bunches under the leaves
         gy = rng.uniform(-Lh + 0.5, Lh - 0.5)
         gx = rng.choice((-1, 1)) * rng.uniform(0.2, 0.3)
         for k, (dz, r) in enumerate(((0.0, 0.07), (-0.1, 0.045))):
             _blob(m, "t_grape", (gx + rng.uniform(-0.01, 0.01), gy, 0.95 + dz), (r, r, r * 1.1), rng, jitter=0.15, subdiv=0)
-    return m.finish()
+    ob = m.finish()
+    me = ob.data                                                                           # each card shows one spray of the 2 x 2 atlas
+    leaf = [i for i, mm in enumerate(me.materials) if mm.name == "t_vineleaf"][0]
+    uvl = me.uv_layers[0].data
+    k = 0
+    for p in me.polygons:
+        if p.material_index != leaf:
+            continue
+        cell, flip = cards[k]
+        k += 1
+        cu, cv = (cell % 2) * 0.5, (cell // 2) * 0.5
+        for j, (a, b) in zip(p.loop_indices, ((0, 0), (1, 0), (1, 1), (0, 1))):
+            uvl[j].uv = (cu + (1 - a if flip else a) * 0.5, cv + b * 0.5)
+    return ob
 
 
 def grave(G, kind):
     Mesh = G["Mesh"]
     m = Mesh("Grave" + kind)
     if kind == "Round":                                                                     # rounded-top headstone
-        m.box("rock_face", (0, 0, 0.42), (0.62, 0.12, 0.84))
-        m.cyl("rock_face", (0, 0, 0.84), 0.31, 0.12, sides=16, rot=Matrix.Translation((0, 0.06, 0)) @ Matrix.Rotation(math.radians(90), 4, 'X') @ Matrix.Translation((0, 0, -0.06)))
-        m.box("rock_face", (0, 0, 0.04), (0.78, 0.26, 0.1))
+        m.box("t_menhir", (0, 0, 0.42), (0.62, 0.12, 0.84))
+        m.cyl("t_menhir", (0, 0, 0.84), 0.31, 0.12, sides=16, rot=Matrix.Translation((0, 0.06, 0)) @ Matrix.Rotation(math.radians(90), 4, 'X') @ Matrix.Translation((0, 0, -0.06)))
+        m.box("t_menhir", (0, 0, 0.04), (0.78, 0.26, 0.1))
     elif kind == "Cross":
-        m.box("rock_face", (0, 0, 0.12), (0.5, 0.36, 0.24))
-        m.box("rock_face", (0, 0, 0.75), (0.13, 0.12, 1.1))
-        m.box("rock_face", (0, 0, 1.0), (0.56, 0.12, 0.13))
+        m.box("t_menhir", (0, 0, 0.12), (0.5, 0.36, 0.24))
+        m.box("t_menhir", (0, 0, 0.75), (0.13, 0.12, 1.1))
+        m.box("t_menhir", (0, 0, 1.0), (0.56, 0.12, 0.13))
     else:                                                                                    # a slab with a low curb
-        m.box("rock_face", (0, 0, 0.5), (0.55, 0.1, 1.0))
+        m.box("t_menhir", (0, 0, 0.5), (0.55, 0.1, 1.0))
         _prism = G["_prism"]
-        _prism(m, "rock_face", (0, 0, 1.0), 0.55, 0.1, 0.16)
-        m.box("rock_face", (0, 0.95, 0.06), (0.7, 1.9, 0.12))
+        _prism(m, "t_menhir", (0, 0, 1.0), 0.55, 0.1, 0.16)
+        m.box("t_menhir", (0, 0.95, 0.06), (0.7, 1.9, 0.12))
     return m.finish()
 
 
@@ -362,7 +391,7 @@ def standing_stone(G, name, h, w, d, seed, lean=0.04, fallen=False):
     if fallen:                                                                              # tipped over long ago, half sunk
         for v in m.bm.verts:
             v.co = Vector((v.co.x, v.co.z - h / 2, -v.co.y * 0.9 + d * 0.25))
-    m._tag(list(m.bm.faces), "rock_face")
+    m._tag(list(m.bm.faces), "t_menhir")
     return m.finish()
 
 
@@ -370,9 +399,9 @@ def altar_stone(G):
     Mesh = G["Mesh"]
     rng = random.Random(1025)
     m = Mesh("AltarStone")
-    _blob(m, "rock_face", (0, 0, 0.25), (1.6, 0.9, 0.42), rng, jitter=0.08, subdiv=2)
+    _blob(m, "t_menhir", (0, 0, 0.25), (1.6, 0.9, 0.42), rng, jitter=0.08, subdiv=2)
     for k in range(5):
-        _blob(m, "rock_face", (rng.uniform(-2.5, 2.5), rng.uniform(-2.2, 2.2), 0.05), (rng.uniform(0.2, 0.4), rng.uniform(0.2, 0.35), 0.15), rng)
+        _blob(m, "t_menhir", (rng.uniform(-2.5, 2.5), rng.uniform(-2.2, 2.2), 0.05), (rng.uniform(0.2, 0.4), rng.uniform(0.2, 0.35), 0.15), rng)
     return m.finish()
 
 

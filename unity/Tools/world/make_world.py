@@ -109,24 +109,36 @@ P = {
 }
 
 # Ocean on the west and north-west (the render's bay), mainland everywhere else (drive from NYC).
-# B683/B688: with the bigger world the sea is a bit smaller: the south-west shore runs farther north-west (more land
-# between the sea and the desert, where the river comes out) and the north coast bends west round a lighthouse
-# headland, leaving room for the fishing village, the marsh and the castle ruins.
-OCEAN = [(-HALF - 50, -450), (-3200, -620), (-2500, -900), (-1750, -1030), (-1200, -820), (-640, -640), (-500, -400), (-640, -120), (-800, 300),
-         (-1160, 820), (-1310, 1260), (-1230, 1680), (-1060, 1950), (-1240, 2260), (-1520, 2520), (-1650, 2900),
-         (-1900, 3250), (-2150, 3500), (-2700, 3560), (-2900, 3700), (-2750, 3860), (-2250, 3900), (-2350, 4150),
-         (-2650, HALF + 50), (-HALF - 50, HALF + 50)]
-HEADLAND = (-2600.0, 3720.0)
+# B1110 (user, Dec 24: "the sea only 2 sq mi instead of current 6.2 sq mi", then "more sea-like but same size"):
+# a gulf of the open ocean, about 2 sq mi, over the hidden sea city. The whole west edge between its two shores is
+# open water, the shores run in from the edge past a lighthouse cape (north) and a driftwood cove (south), and its
+# east end rounds the sea city at about 880 m, so the city floor stays 33-36 m down (B151: nothing shows from above).
+# Gannet Rock, a small island, sits in the mouth. The old sea's land is filled by later blocks (B1111-B1119).
+SEA_C, SEA_R, SEA_MW = (-2300.0, 2500.0), 880.0, 970.0      # the round east end's center and radius; the mouth's half width
+_sx, _sz = SEA_C
+_sea_e = -HALF - 60
+_ra = lambda a_: SEA_R - 50 * max(0.0, math.sin(math.radians(2 * a_))) if a_ > 0 else SEA_R   # pulled in a little north-east (Gull Harbor)
+OCEAN = ([(_sea_e, _sz + SEA_MW), (-4150, _sz + SEA_MW - 30), (-3750, _sz + SEA_MW - 60), (-3450, _sz + SEA_MW - 100),
+          (-3330, _sz + SEA_MW - 250), (-3200, _sz + SEA_MW - 230), (-3080, _sz + SEA_MW - 80), (-2800, _sz + SEA_MW - 30),
+          (-2550, _sz + SEA_R + 10)] +
+         [(_sx + _ra(a_) * math.cos(math.radians(a_)), _sz + _ra(a_) * math.sin(math.radians(a_))) for a_ in range(90, -91, -15)] +
+         [(-2600, _sz - SEA_R - 40), (-2900, _sz - SEA_MW - 60), (-3150, _sz - SEA_MW + 40), (-3500, _sz - SEA_MW - 20),
+          (-3800, _sz - SEA_MW + 40), (-4150, _sz - SEA_MW + 10), (_sea_e, _sz - SEA_MW)])
+GANNET = [(-4250, 2470), (-4130, 2600), (-3960, 2590), (-3880, 2480), (-3940, 2370), (-4120, 2350)]   # Gannet Rock
+HEADLAND = (-3320.0, 3300.0)                                 # the lighthouse cape
 
 # ------------------------------------------------------------------ masks
-ocean = polygon_mask(OCEAN)
+ocean = polygon_mask(OCEAN) & ~polygon_mask(GANNET)
 sd = ndimage.distance_transform_edt(~ocean).astype(np.float32) * D - ndimage.distance_transform_edt(ocean).astype(np.float32) * D
 _hl = np.exp(-(((X - HEADLAND[0]) / 450) ** 2 + ((Z - HEADLAND[1]) / 300) ** 2)).astype(np.float32)
 sd += (fbm(700, 3, seed=1) * 150 + fbm(160, 2, seed=2) * 30) * (1 - 0.85 * _hl)   # ragged, natural shoreline (calmer on the headland)
+_gn = polygon_mask(GANNET)                                   # the island keeps its shape through the noise
+sd = np.where(_gn, np.maximum(sd, np.minimum(ndimage.distance_transform_edt(_gn).astype(np.float32) * D, 60.0)), sd)
+print("sea %.2f km2 (%.2f sq mi)" % (float((sd < 0).sum()) * D * D / 1e6, float((sd < 0).sum()) * D * D / 2589988.0))
 land = sd > 0
 SD = sd                            # kept under a second name: a later loop reuses "sd" for shop doors
 
-# The beach the coast lane runs to: the nearest shore west-south-west of the barrel pen.
+# The Beach (B1112): where the beach lane from the ranch's west gate meets the sea's south-east shore.
 def _shore(x, z, dx, dz):
     n_ = math.hypot(dx, dz)
     for t_ in range(0, 1500, 4):
@@ -134,12 +146,12 @@ def _shore(x, z, dx, dz):
         if SD[int((pz_ + HALF) / D), int((px_ + HALF) / D)] < 14:
             return [round(px_, 1), round(pz_, 1)]
     raise SystemExit("no shore found")
-P["beach"] = _shore(-300.0, -432.0, -1.0, 0.0)
+P["beach"] = _shore(-1450.0, 1750.0, -850.0, 750.0)
 BEACH = P["beach"]
 # The Beach place (B342): within about 300 m of the lane's end the shore is a wide, flat sand beach with low dunes.
 beach_zone = 1 - smoothstep(190, 320, np.hypot(X - BEACH[0], Z - BEACH[1]))
 print("shore margin (m)", {k_: int(sd[int((P[k_][1] + HALF) / D), int((P[k_][0] + HALF) / D)]) for k_ in ("racetrack", "barrel", "farm_liz", "town")})
-print("beach", BEACH, "from the south gate %.0f m" % math.hypot(BEACH[0] + 150, BEACH[1] + 300))
+print("beach", BEACH, "from the west gate %.0f m" % math.hypot(BEACH[0] + 300, BEACH[1] - 196))
 
 # Dirt roads: town hub to every spoke, plus the long rides out to the far regions.
 T = P["town"]
@@ -156,16 +168,16 @@ ROADS = [
     {"pts": [[722, 36], [722, 47]], "w": 3.0},                                                       # barrel pen gate
     {"pts": [[735, 36], [735, -6]], "w": 3.0},                                                       # track gate (north side)
     {"pts": [[-300, 196], [-360, 120], [-420, -60], [-440, -250], [-408, -445]], "w": 2.6},          # ranch west -> the beach lane
-    {"pts": [[-150, -300], [-170, -360], [-185, -431], [-235, -425]], "w": 2.6},                     # ranch south -> the coast lane
+    {"pts": [[-150, -300], [-170, -360], [-185, -431], [-235, -425], [-300, -432], [-408, -445]], "w": 2.6},   # ranch south -> the west lane
     {"pts": [P["farm_heather"], [330, 850], [200, 1150], [-150, 1350], [-600, 1650], [-900, 1850], [P["cave"][0] + 40, P["cave"][1]]], "w": 2.4},
     {"pts": [P["farm_arianna"], [1250, 800], [1650, 1100], [1950, 1700], [2400, 2250], P["mine"], [3043, 2750], [3043, 2943]], "w": 3.0},   # ends at a street corner on the city's south-west edge (B674)
     {"pts": [P["farm_willow"], [1300, -850], [1700, -1300], [2150, -1900], [2600, -2350], [P["tundra"][0] - 500, P["tundra"][1] + 450]], "w": 2.6},
     {"pts": [P["farm_liz"], [150, -900], [-300, -1250], [-1100, -1600], [-1550, -2000], [P["desert"][0] + 700, P["desert"][1] + 550], P["village_desert"]], "w": 2.6},
-    {"pts": [BEACH, [(BEACH[0] - 300) / 2, -445], [-300, -432], [-235, -425]], "w": 2.4},             # coast lane
+    {"pts": [BEACH, [-1450, 1750], [-1250, 1350], [-1050, 900], [-750, 500], [-360, 120]], "w": 2.4},   # beach lane (B1112)
 ]
 # The bigger world's new land (B676-B684, B688). Roads 17-24 (appended, so the older indices above stay).
 P.update({
-    "lighthouse": [-2640.0, 3720.0], "ruins": [705.0, 3390.0], "marsh": [-1560.0, 2700.0], "lake": [-150.0, 2750.0], "quarry": [1700.0, 3690.0], "ranger": [-240.0, 3610.0],
+    "lighthouse": [-3320.0, 3300.0], "ruins": [705.0, 3390.0], "marsh": [-1530.0, 2880.0], "lake": [-150.0, 2750.0], "quarry": [1700.0, 3690.0], "ranger": [-240.0, 3610.0],
     # more for the mesa, tundra and desert, and the land the desert left (B750-B752)
     "arch": [-140.0, -2892.0], "hoodoos": [-520.0, -3120.0], "overlook": [890.0, -3390.0], "canyoncamp": [505.0, -3545.0],
     "falls": [1130.0, -3965.0], "oasis": [-3350.0, -3450.0], "well": [-2262.0, -2572.0], "igloos": [3000.0, -2672.0],
@@ -175,12 +187,12 @@ P.update({
     "pass": [4050.0, -1720.0], "hut": [4130.0, -1650.0],
 })
 ROADS += [
-    {"pts": [[-900, 1850], [-850, 2250], [-1100, 2650], [-1400, 2950], [-1650, 3200], [-1800, 3480], [-1950, 3700]], "w": 2.4},   # 17 north coast road
+    {"pts": [[-900, 1850], [-850, 2250], [-1100, 2650], [-1400, 2950], [-1560, 3270], [-1800, 3480], [-1950, 3700]], "w": 2.4},   # 17 north coast road
     {"pts": [[800, 36], [1050, -60], [1350, -250], [1800, -360], [2250, -330], [2700, -250], [3100, -170], [3420, -230]], "w": 2.8},  # 18 east road
     {"pts": [[150, -900], [250, -1400], [380, -1900], [450, -2350], [560, -2800], [650, -3150]], "w": 2.6},    # 19 south road
     {"pts": [[1950, 1700], [2400, 1600], [2850, 1530], [3250, 1450]], "w": 2.6},                        # 20 logging road
     {"pts": [[2600, -2350], [3000, -2160], [3400, -2010], [3700, -1930], [3950, -1820], [3760, -1760], [3980, -1680], [4130, -1660]], "w": 2.4},  # 21 the pass: switchbacks to the hut
-    {"pts": [[-1950, 3700], [-2250, 3760], [-2620, 3725]], "w": 2.2},                                     # 22 lighthouse lane
+    {"pts": [[-1950, 3700], [-2500, 3760], [-3000, 3650], [-3260, 3480], [-3315, 3335]], "w": 2.2},       # 22 lighthouse lane, round the north shore to the cape (B1111)
     {"pts": [[900, 3050], [790, 3230], [712, 3372]], "w": 2.2},                                           # 23 ruins lane (off the north road)
     {"pts": [[1350, -250], [1270, -360]], "w": 2.4},                                                      # 24 fairground gate
     {"pts": [[3100, -170], [3300, -330], [3405, -400]], "w": 2.2},                                         # 25 lookout lane
@@ -207,23 +219,33 @@ RIDGE_PATHS = [{"pts": [[3376, 300], [3300, 302], [3205, 300]], "w": 1.6},      
                {"pts": [[3297, 742], [3336, 742]], "w": 1.6},                                    # to the chapel door
                {"pts": [[3374, 330], [3413, 330]], "w": 1.8}]                                    # to the winery door
 ROADS += [RIDGE_LANE] + RIDGE_PATHS
+# --- the old sea bed (B1112): with the sea down to about 2 sq mi, a prairie road runs west from the beach lane across
+# the new land to the west coast road, with a lane north to Driftwood Cove on the sea's south shore.
+SR0 = len(ROADS)                       # ROADS[SR0:SR0 + 2], wherever other blocks put theirs
+ROADS += [
+    {"pts": [[-750, 500], [-1100, 560], [-1600, 640], [-2000, 660], [-2500, 700], [-3000, 720], [-3500, 760], [-3950, 800]], "w": 2.6},   # SR0 prairie road
+    {"pts": [[-3000, 720], [-2950, 1000], [-2900, 1200]], "w": 2.2},                                    # SR0 + 1 Driftwood Cove lane
+]
+SEA_PLACES = []                        # map places of the old sea bed (B1110-B1119), appended after every older place
 ICE_R = 100.0                                         # the frozen lake's radius
 LAKE_A, LAKE_B = 170.0, 110.0                         # Mirror Lake: half length (east-west) and half width
 # The river (B677): from the east hills across the south to the sea, through a valley it has cut. Roads cross it at
 # a covered bridge (the tundra road) and at two fords (the south road and the desert road).
 RIVER = [(4480, -1450), (3900, -1560), (3300, -1650), (2700, -1700), (2100, -1640), (1500, -1880), (900, -2040),
-         (380, -2130), (-200, -2050), (-800, -1860), (-1300, -1720), (-1900, -1380), (-2500, -1050), (-2900, -800)]
+         (380, -2130), (-200, -2050), (-800, -1860), (-1300, -1720), (-1900, -1380), (-2500, -1050), (-2900, -800),
+         (-3150, -250), (-3300, 350), (-3350, 900), (-3400, 1560)]   # B1112: on north across the old sea bed to the sea
 # West between the sea and the desert (B1010-B1019; user Dec 24: "Western map, south of sea, needs to be filled
 # out", "North of desert"): a coast road on west from Seabreeze Farm to the fishing town of Westport and on to the
 # Heron Marsh boardwalk, West Range Ranch down a lane south of it, and the Old Mission ruins on a trail north of
 # the Old Well. Three roads, before the town lanes (nothing looks those up by index).
-P.update({"westrange": [-3420.0, -1430.0], "heron": [-4330.0, -760.0], "mission": [-2400.0, -2160.0],
+P.update({"westrange": [-3420.0, -1430.0], "heron": [-3350.0, 1500.0], "mission": [-2400.0, -2160.0],
           "linecamp": [-4000.0, -1880.0], "bluffs": [-3660.0, -2195.0], "cottonwood": [-3780.0, -1640.0]})
 # Red Bluffs (B1016): a broken sandstone escarpment where the grass meets the desert, west of the mission.
 BLUFF_LINE = [(-4350, -2300), (-3950, -2262), (-3650, -2252), (-3350, -2290), (-3050, -2350)]
 WR0 = len(ROADS)                       # the west's roads are ROADS[WR0:WR0 + 3], wherever other blocks put theirs
 ROADS += [
-    {"pts": [[-2450, -1250], [-2950, -1185], [-3400, -1065], [-3800, -955], [-4060, -960]], "w": 2.4},       # WR0 west coast road
+    {"pts": [[-2450, -1250], [-2950, -1185], [-3400, -1065], [-3800, -955], [-4060, -960], [-4020, -300], [-3990, 300], [-3950, 800],
+             [-3950, 1200], [-3800, 1300], [-3600, 1330]], "w": 2.4},       # WR0 west coast road, on north to the sea (B1111)
     {"pts": [[-3400, -1065], [-3415, -1250], [-3420, -1362]], "w": 2.2},                                  # WR0 + 1 West Range Ranch lane
     {"pts": [[-2240, -2537], [-2290, -2420], [-2370, -2290], [-2395, -2196]], "w": 2.0},                  # WR0 + 2 mission trail
     {"pts": [[-3420, -1505], [-3600, -1640], [-3740, -1700], [-3965, -1850]], "w": 2.0},                  # WR0 + 3 cattle trail to the line camp
@@ -261,7 +283,7 @@ for key_, name_, ri_, pi_, side_, shops_ in TOWNS:
     print("small town", name_, P[key_])
 # West between the sea and the desert (B1010-B1019): Westport, a fishing town off the west coast road on the sea
 # side, with a fish market and a general store; its harbor is built with the other places further down.
-TOWNS += [("town_westport", "Westport", WR0, 3, -1, [("Shop_Hal", "Hal's Fish Market"), ("Shop_Opal", "Opal's General Store")])]
+TOWNS += [("town_westport", "Westport", WR0, 9, 1, [("Shop_Hal", "Hal's Fish Market"), ("Shop_Opal", "Opal's General Store")])]
 TOWN_CENTRE["town_westport"] = "square"
 for key_, name_, ri_, pi_, side_, shops_ in TOWNS[10:11]:
     pts_ = ROADS[ri_]["pts"]
@@ -322,6 +344,7 @@ CITY_MARKET_BLOCKS = ((-1, -1), (-2, -1), (-1, -2), (-2, -2), (0, -2))
 CENTRAL_PARK = ((3, 3), (3, 4), (4, 3), (4, 4))
 CITY_HALL = (0, 2)
 CITY_HORSE_BLOCK = (-5, -5)                           # the horse market by the road in (B674)
+CITY_HORSE_BLOCKS = ((-5, -6), (-4, -6), (-5, -5), (-4, -5))   # its grounds, a 2 x 2 group (B1080; south-west block first)
 CITY_ARENA = ((-5, 5), (-5, 6), (-4, 5), (-4, 6))
 OLD_TOWN = (-4, -3)                                    # low, older streets by the horse market and the road in from the country (user Dec 23: "old town should be closer to the horse market/the ranch towns/country area")
 def city_block_xz(ci_, cj_):
@@ -365,7 +388,7 @@ for ci_ in range(-14, 15):
     for cj_ in range(-14, 15):
         bx_, bz_ = city_block_xz(ci_, cj_)
         if (rng_pk.random() < 0.1 and math.hypot(bx_ - P["city"][0], bz_ - P["city"][1]) > 420 and float(city_sd_at(bx_, bz_)) < -45
-                and (ci_, cj_) not in CITY_MARKET_BLOCKS + CENTRAL_PARK + CITY_ARENA + (CITY_HALL, CITY_HORSE_BLOCK)
+                and (ci_, cj_) not in CITY_MARKET_BLOCKS + CENTRAL_PARK + CITY_ARENA + (CITY_HALL, CITY_HORSE_BLOCK) + CITY_HORSE_BLOCKS
                 and (ci_, cj_) not in LANDMARK_BLOCKS):
             CITY_PARKS.add((ci_, cj_))
 # The city canal (user, Dec 24: "Canal Bridge should go over a canal", B1061): the Canal Bridge block's canal runs on
@@ -767,7 +790,7 @@ RSURF = np.minimum.accumulate(_g) - 1.2
 RSURF = np.minimum(RSURF, np.maximum(-0.3, (len(RSURF) - 1 - np.arange(len(RSURF))) * 0.012 - 0.3))   # reach the sea level at the mouth
 RIVW = 6.5 + 4.5 * _rss / _rss[-1]                                               # half width, wider downstream
 FORDS = []
-for ri_ in (19, 15):                                                          # the south road and the desert road
+for ri_ in (19, 15, SR0):                                                     # the south road, the desert road, the prairie road
     c_, _dir = _crossing(ROADS[ri_]["pts"], [[x_, z_] for x_, z_ in zip(RX, RZ)])
     if c_ is not None:
         FORDS.append((float(c_[0]), float(c_[1])))
@@ -828,11 +851,12 @@ def _pond_ribbon(c_, a_, b_, y_):
 # Channels: (name, control points from source to mouth, half width at source and mouth, depth, kind)
 WATER_CHANNELS = [
     ("Fern River", [(300, 4180), (180, 3800), (60, 3450), (-40, 3080), (-10, 2780)], 3.0, 4.5, 0.75, "in"),      # the north rim into Mirror Lake
-    ("Fern River", [(-305, 2752), (-620, 2830), (-950, 2930), (-1250, 3000), (-1500, 3030)], 4.5, 6.5, 0.8, "out"),  # out of the lake to the sea
+    ("Fern River", [(-305, 2752), (-620, 2830), (-950, 2930), (-1250, 3000), (-1500, 3030), (-1760, 2960)], 4.5, 6.5, 0.8, "out"),  # out of the lake to the sea
     ("Calloway Brook", [(2600, 2000), (2380, 1650), (2160, 1250), (2050, 900), (1993, 590)], 1.6, 2.4, 0.5, ""),   # through the Dark Forest's east edge to Copper Pond
     ("Orchard Brook", [(3350, -430), (3080, -800), (2800, -1150), (2520, -1450), (2380, -1640)], 1.6, 2.6, 0.5, ""),  # the east hills to the river
     ("Fox Run", [(600, -1100), (580, -1350), (550, -1650), (520, -1990)], 1.5, 2.3, 0.5, ""),                      # past Fox Hollow to the river
-    ("Pine Brook", [(-150, 1000), (-260, 800), (-380, 590), (-480, 400), (-600, 260), (-680, 190)], 1.5, 2.4, 0.5, "sea"),     # the west woods to the sea
+    ("Pine Brook", [(-150, 1000), (-260, 800), (-380, 590), (-480, 400), (-600, 260), (-680, 190), (-950, 350), (-1250, 700),
+                    (-1500, 1150), (-1750, 1500), (-2020, 1720)], 1.5, 2.6, 0.5, "sea"),     # the west woods, then on across the old sea bed to the sea (B1112)
 ]
 WATER_PONDS = [("Copper Pond", (1993, 545), 55, 38), ("Ranger Pond", (-643, 3279), 30, 22), ("Hollis Pond", (2250, 2186), 34, 24),
                ("Timber Pond", (3279, 1157), 50, 34), ("Eastfield Pond", (3536, -643), 28, 20), ("Tanner Pond", (1093, -1286), 36, 24),
@@ -1311,7 +1335,39 @@ TOWN_STREET_TREES = [(sx_ * 4.3, sz_ * zz_) for sx_ in (-1, 1) for sz_ in (-1, 1
 _cc, _cell = P["city"], 74.0
 CITY_ZS = _cc[1] - 1.5 * _cell
 CITY_SLOTS = [_cc[0] + bi_ * _cell + o_ for bi_ in (-2, -1) for o_ in (-19.5, -6.5, 6.5, 19.5)]
-CITY_STREET_TREES = [(x_ + 4.0, CITY_ZS + side_ * 7.9) for x_ in CITY_SLOTS for side_ in (-1, 1)]
+# B1090 (user: "businesses in the city should be more substantial than those in town"): Main Street's stores are
+# city buildings sized to their trade (Tools/world/build_city_shops.py, widths in shop_rooms.json), standing wall to
+# wall along each block's 60 m paving: (side, block, stores west to east). A block with frontage to spare keeps it as
+# a lane at the side-street corner.
+CITY_STORES = [(1, -2, [("Shop_Owen", "Owen's Tack"), ("Shop_Ida", "Ida's Horse Feed"), ("Shop_Finn", "Finn's Farrier")]),
+               (1, -1, [("Shop_Nora", "Nora's Clothing"), ("Shop_Gwen", "Gwen's Gifts"), ("Shop_Jade", "Jade's Jewelers"),
+                        ("Shop_Ben", "Ben's Books")]),
+               (-1, -2, [("Shop_Vera", "Vera's Vet Clinic"), ("Shop_Gus", "Gus's Grocery")]),
+               (-1, -1, [("Shop_Bea", "Bea's Bakery"), ("Shop_Cal", "Cal's Café"), ("Shop_Leo", "Leo's Diner")])]
+try:
+    with open(os.path.join(OUT, "shop_rooms.json")) as f_:
+        _room_w = {r_["m"]: float(r_["w"]) for r_ in json.load(f_).get("shops", [])}
+except (OSError, ValueError, KeyError):
+    _room_w = {}
+CITY_STORE_X = {}                                   # model -> (store center x, side)
+for side_, bi_, row_ in CITY_STORES:
+    ws_ = [_room_w.get(m_, 13.0) for m_, _n in row_]
+    bc_ = _cc[0] + bi_ * _cell
+    x_ = bc_ - 27.2 if bi_ == -2 else bc_ + 27.2 - sum(ws_)      # the spare frontage goes to the side-street corner
+    for (m_, _n), w_ in zip(row_, ws_):
+        CITY_STORE_X[m_] = (x_ + w_ / 2, side_)
+        x_ += w_
+
+
+def clear_of_doors(x, side, gap=1.8):
+    """Slide a Main Street sidewalk or curb piece along the street so it stands clear of every store door."""
+    for m_, (dx_, s_) in CITY_STORE_X.items():
+        if s_ == side and abs(x - dx_) < gap:
+            return dx_ + (gap if x >= dx_ else -gap)
+    return x
+
+
+CITY_STREET_TREES = [(clear_of_doors(x_ + 4.0, side_, 2.2), CITY_ZS + side_ * 7.9) for x_ in CITY_SLOTS for side_ in (-1, 1)]
 for tx_, tz_ in TOWN_STREET_TREES:
     trees.append((P["town"][0] + tx_, P["town"][1] + tz_, PI["TreeB"], 0.62, yt.uniform(0, 360)))
 for tx_, tz_ in CITY_STREET_TREES:
@@ -2176,6 +2232,8 @@ for ci_ in range(-14, 15):
             m_, r_ = kind[int(rng_c.integers(0, 3))], 90.0 * int(rng_c.integers(0, 4))
             if (ci_, cj_) in CANAL_BLOCKS:                # the canal runs through here (the draws stay, so the rest of the city keeps its buildings)
                 continue
+            if (ci_, cj_) in CITY_HORSE_BLOCKS:          # the horse market grounds (B1080): drawn, not built, likewise
+                continue
             put(m_, bx_ + ox, bz_ + oz, r=r_, col=1, y=c_y + 0.2)
             n_city += 1
 print("city blocks", n_blocks, "parks", n_parks, "buildings", n_city)
@@ -2187,7 +2245,7 @@ for ci_, model_, yaw_ in ((-6, "CanalEnd", 0.0), (-4, "CanalEnd", 180.0)):
 for sx_ in (city_block_xz(-6, 0)[0] + 37.0, city_block_xz(-5, 0)[0] + 37.0):
     put("CanalStreetBridge", sx_, CANAL_Z, col=2, y=c_y + 0.02)
 for bx_, dz_, yaw_ in ((city_block_xz(-6, 0)[0] + 14.0, -9.6, 84.0), (city_block_xz(-4, 0)[0] - 11.0, 9.4, 265.0), (city_block_xz(-4, 0)[0] + 2.0, 9.6, 272.0)):
-    put("Rowboat", bx_, CANAL_Z + dz_, r=yaw_, col=1, y=c_y - 1.0)
+    put("Rowboat", bx_, CANAL_Z + dz_, r=yaw_, col=1, y=c_y - 0.86)
 CANAL_RIBBON = {"flat": [float(round(v_, 2)) for x_ in np.linspace(CANAL_X[0] + 0.6, CANAL_X[1] - 0.6, 12) for v_ in (x_, c_y - 0.98, CANAL_Z, 11.4)]}
 # Two of the shop thread's walk-in buildings stand in for a filler building (PR 485): the downtown office tower and
 # the Old Town tavern take the place of the tower and the low house the city grid puts on those lots.
@@ -2260,31 +2318,27 @@ CITY_LANDMARKS += _lm_at[:25] + [("Bandshell", (Cp[0], Cp[1] + 52.0))] + _lm_at[
 # the horse market's yard lies behind its store.
 my_ = c_y + 0.2
 zs_ = Ct[1] - 1.5 * CELL                              # the street's center line
-NORTH = [None, ("Shop_Owen", "Owen's Tack"), ("Shop_Ida", "Ida's Horse Feed"), ("Shop_Finn", "Finn's Farrier"),
-         ("Shop_Nora", "Nora's Clothing"), ("Shop_Gwen", "Gwen's Gifts"), ("Shop_Jade", "Jade's Jewelers"), ("Shop_Ben", "Ben's Books")]
-SOUTH = [("Shop_Vera", "Vera's Vet Clinic"), None, ("Shop_Gus", "Gus's Grocery"), ("Shop_Bea", "Bea's Bakery"),
-         ("Shop_Cal", "Cal's Café"), ("Shop_Leo", "Leo's Diner"), None, None]
-slots_ = [Ct[0] + bi_ * CELL + o_ for bi_ in (-2, -1) for o_ in (-19.5, -6.5, 6.5, 19.5)]
+slots_ = [Ct[0] + bi_ * CELL + o_ for bi_ in (-2, -1) for o_ in (-19.5, -6.5, 6.5, 19.5)]   # street furniture spacing
 street_store_xz = {}
-for side_, row_ in ((1, NORTH), (-1, SOUTH)):
+for side_, _bi, row_ in CITY_STORES:                  # B1090: city buildings wall to wall (CITY_STORE_X)
     face_ = 180.0 if side_ > 0 else 0.0              # storefronts look across the street
-    for x_, pick_ in zip(slots_, row_):
-        z_ = zs_ + side_ * 16.0
-        if pick_ is None:
-            put("CityLow3", x_, z_ + side_ * 4.0, r=face_, col=1, y=my_)      # 13.6 m: the only one that fits a 13 m slot
-            continue
-        store(pick_[0], pick_[1], x_, z_, face_, my_, "city_market")
-        street_store_xz[pick_[1]] = (x_, z_)
+    z_ = zs_ + side_ * 16.0                           # every front on the same building line, 11 m from the center
+    for model_, name_ in row_:
+        x_ = CITY_STORE_X[model_][0]
+        store(model_, name_, x_, z_, face_, my_, "city_market")
+        street_store_xz[name_] = (x_, z_)
+for side_ in (-1, 1):
+    face_ = 180.0 if side_ > 0 else 0.0
     for x_ in slots_[:-1]:
-        lx_ = x_ + 6.5
+        lx_ = clear_of_doors(x_ + 6.5, side_)
         put("StreetLamp", lx_, zs_ + side_ * 9.2, r=face_, col=1, y=my_)
-        if int(lx_) % 2 == 0:
-            put("Barrel", lx_ + 1.8, zs_ + side_ * 9.6, r=face_, col=1, y=my_)
+        if int(x_ + 6.5) % 2 == 0:
+            put("Barrel", clear_of_doors(lx_ + 1.8, side_), zs_ + side_ * 9.6, r=face_, col=1, y=my_)
 for tx_, tz_ in CITY_STREET_TREES:
     put("TreeGrate", tx_, tz_, r=0.0, col=0, y=c_y + 0.26)
 for x_ in slots_:
     for side_ in (-1, 1):
-        put("Planter", x_ - 3.4, zs_ + side_ * 8.6, r=0.0, col=1, y=my_)
+        put("Planter", clear_of_doors(x_ - 3.4, side_), zs_ + side_ * 8.6, r=0.0, col=1, y=my_)
 for cx_ in (Ct[0] - 2.5 * CELL + 8.5, Ct[0] - 1.5 * CELL - 8.5, Ct[0] - 1.5 * CELL + 8.5, Ct[0] - 0.5 * CELL - 8.5):
     put("Crosswalk", cx_, zs_, r=90.0, col=0, y=c_y + 0.11)              # across Main Street at each corner
 # Cars parked along both curbs of Main Street (B521), one per store front with a few gaps, clear of the crosswalks.
@@ -2297,7 +2351,7 @@ for side_ in (-1, 1):
         # between two store doors, not across one (the door probe, run 51338868053), and clear of the crosswalks
         if i_ % 4 == 3 or rng_v.random() < 0.2:
             continue
-        put(CITY_PAINTS[n_cars % len(CITY_PAINTS)], x_ + 6.5 + float(rng_v.uniform(-0.6, 0.6)), zs_ + side_ * 5.9,
+        put(CITY_PAINTS[n_cars % len(CITY_PAINTS)], clear_of_doors(x_ + 6.5 + float(rng_v.uniform(-0.6, 0.6)), side_, 3.2), zs_ + side_ * 5.9,
             r=-90.0 if side_ > 0 else 90.0, col=1, y=c_y + 0.10)
         n_cars += 1
 print("city parked cars", n_cars)
@@ -2311,10 +2365,10 @@ for k_, ix_ in enumerate((Ct[0] - 2.5 * CELL, Ct[0] - 1.5 * CELL, Ct[0] - 0.5 * 
     put("StreetBlade", sx_, sz_, r=90.0, col=0, y=my_, cell=cell(("@2nd Ave", "@3rd Ave", "@4th Ave")[k_]))
 for x_ in slots_[1::2]:
     for side_ in (-1, 1):
-        put("FireHydrant", x_ - 9.0, zs_ + side_ * 7.5, r=0.0, col=1, y=my_)
+        put("FireHydrant", clear_of_doors(x_ - 9.0, side_), zs_ + side_ * 7.5, r=0.0, col=1, y=my_)
 for x_ in slots_[::2]:
     for side_ in (-1, 1):
-        put("TrashCan", x_ + 7.6, zs_ + side_ * 7.8, r=0.0, col=1, y=my_)
+        put("TrashCan", clear_of_doors(x_ + 7.6, side_), zs_ + side_ * 7.8, r=0.0, col=1, y=my_)
 for k_, x_ in enumerate(slots_):
     put("ManholeCover", x_ + 3.0, zs_ + (1.8 if k_ % 2 else -2.2), r=0.0, col=0, y=c_y + 0.105)
     if k_ % 2 == 0:
@@ -2331,14 +2385,37 @@ for bi_, bj_ in ((-2, -1), (-1, -1), (-2, -2), (-1, -2)):
         put(MID[int(rng_c.integers(0, 3))], bx_ + ox_, bz_ + back_ * 16.0, r=180.0 if back_ < 0 else 0.0, col=1, y=c_y + 0.2)
 Mk = (Ct[0] - 1.5 * CELL, zs_)
 # The City Horse Market stands on the city's south-west edge, on the corner where the road from the country comes in
-# (user, Dec 23: "city horse market should be more on the sw edge of the city than it is now"), its yard behind it.
-Hb = city_block_xz(*CITY_HORSE_BLOCK)
-Hx_, Hz_ = Hb[0] - 12.0, Hb[1] - 16.0
-store("Shop_Horse", "City Horse Market", Hx_, Hz_, 180.0, my_, "city_market")
+# (user, Dec 23: "city horse market should be more on the sw edge of the city than it is now"). Since B1080 (user,
+# Dec 24: "city horse market needs to be MUCH bigger and more substantial") it is market grounds on a 2 x 2 group of
+# blocks: one model, LM_HorseMarket (Tools/world/build_horse_market.py), holds the gate where the road ends, the sale
+# hall with its auction ring, two stable barns, four paddocks, a try-out arena, a round pen, the farrier's shed, the hay
+# barn, wash racks, the bunkhouse and parked trailers; the dealer's store stands just inside the gate as the market
+# office (its ShopDoor opens the horse list). hm(bx, by) turns the model's own Blender x, y into world x, z.
+HMc = city_block_xz(CITY_HORSE_BLOCKS[0][0] + 0.5, CITY_HORSE_BLOCKS[0][1] + 0.5)
+HM_YAW = -90.0                                           # the model's front (its gate) faces west, toward the road
+hm_y = c_y + 0.26                                        # on the paving top, like the landmarks
+def hm(bx, by):
+    return local(HMc, HM_YAW, -bx, -by)
+put("LM_HorseMarket", HMc[0], HMc[1], r=HM_YAW, col=2, y=hm_y)
+Hx_, Hz_ = hm(-14.0, -50.0)
+store("Shop_Horse", "City Horse Market", Hx_, Hz_, 180.0, hm_y, "city_market")
 Hm = (Hx_, Hz_)
-yc_ = [(Hx_ - 11, Hz_ + 7), (Hx_ + 11, Hz_ + 7), (Hx_ + 11, Hz_ + 29), (Hx_ - 11, Hz_ + 29)]
-for i in range(4):
-    fence_line(yc_[i], yc_[(i + 1) % 4], gap=(9, 13) if i == 0 else None)
+for k_, by_ in enumerate((-58.0, -44.0, -30.0, -16.0, -2.0, 12.0)):     # lamps along the drive, lit after dark
+    bx_ = 5.6 if k_ % 2 else -5.6
+    put("StreetLamp", *hm(bx_, by_), r=0.0 if bx_ > 0 else 180.0, col=1, y=hm_y)
+for bx_, by_ in ((-6.5, -30.0), (-6.5, -2.0), (6.2, -40.0), (6.2, -12.0), (-6.5, 18.0)):   # hitching rails by the drive
+    put("HitchRail", *hm(bx_, by_), r=0.0, col=1, y=hm_y)
+for bx_, by_ in ((-6.8, -22.0), (6.4, -26.0), (6.4, 4.0), (24.5, 15.0), (-14.0, 20.0)):   # water troughs
+    put("WaterTrough", *hm(bx_, by_), r=0.0, col=1, y=hm_y)
+for bx_, by_, tr_ in ((-45.2, -56.0, 180.0), (-45.2, -48.0, 180.0), (-33.2, -58.0, 180.0), (37.2, -58.0, 0.0),
+                      (37.2, -50.0, 0.0), (58.0, 22.2, 90.0)):    # pickups hitched to the trailers in the model
+    put(("VehTruck_white", "VehTruck_red", "VehTruck_gray")[int(bx_ * 7 + by_) % 3], *hm(bx_, by_), r=tr_, col=1, y=hm_y)
+for by_ in (34.0, 50.0):                                                # two jumps in the try-out arena
+    put("JumpVertical", *hm(32.0, by_), r=90.0, col=3, y=hm_y)
+for bx_, by_ in ((-9.0, -61.5), (9.0, -61.5), (-24.0, -34.5), (-24.0, -40.0)):  # flower barrels at the gate and the hall
+    put("Barrel", *hm(bx_, by_), col=1, y=hm_y)
+for bx_, by_ in ((-10.0, -33.0), (10.0, -32.0)):
+    put("Bench", *hm(bx_, by_), r=90.0 if bx_ < 0 else -90.0, col=1, y=hm_y)
 P["city_market"] = [float(Mk[0]), float(Mk[1])]
 # The Grand Hotel at the east end of the street, on its own block, with a fountain in front.
 Ho = (Ct[0], zs_ - 22.0)
@@ -2348,11 +2425,14 @@ put("ShopSignBig", hx_, hz_, r=0, col=0, y=my_ + 4.78, cell=cell("Grand Hotel"))
 hdx_, hdz_ = local((Ho[0], Ho[1]), 0, 0.0, 6.5)
 inns.append({"name": "Grand Hotel", "x": round(hdx_, 2), "z": round(hdz_, 2), "y": round(my_, 2), "face": 0.0, "price": 15})
 # No camping in the city (user, Dec 24: "cannot camp in the city - need to stay at hotels/horse markets/etc.",
-# B1060): the Crown Hotel and the City Horse Market's bunk room over the stables take guests too.
-for n_, price_ in (("Crown Hotel", 20), ("City Horse Market", 10)):
+# B1060): the Crown Hotel and the City Horse Market's bunkhouse take guests too.
+for n_, price_ in (("Crown Hotel", 20),):
     _d = next((d_ for d_ in landmark_doors if d_["name"] == n_), None) or next(d_ for d_ in shop_doors if d_["name"] == n_)
     inns.append({"name": n_, "x": round(float(_d.get("doorX", _d["x"])), 2), "z": round(float(_d.get("doorZ", _d["z"])), 2),
                  "y": round(my_, 2), "face": round(float(_d["face"]), 1), "price": price_})
+# The City Horse Market's guests sleep in its bunkhouse (B1080): the spot is on its porch, by the door onto the drive.
+_bk = hm(15.6, -51.0)
+inns.append({"name": "City Horse Market", "x": round(_bk[0], 2), "z": round(_bk[1], 2), "y": round(hm_y, 2), "face": 0.0, "price": 10})
 put("Fountain", Ho[0], zs_ + 16.0, col=2, y=my_)
 for k_ in range(6):
     th_ = 2 * math.pi * (k_ + 0.5) / 6
@@ -2360,8 +2440,8 @@ for k_ in range(6):
 for ox_ in (-15.0, 15.0):
     put(MID[int(rng_c.integers(0, 3))], Ct[0] + ox_, Ct[1] - 2 * CELL - 16.0, r=180.0, col=1, y=c_y + 0.2)
 P["city_hotel"] = [float(Ho[0]), float(Ho[1])]
-signpost(3052.0, 2930.0, [("City Market", Mk, (3191.0, 2943.0)), ("Gem Mine", P["mine"], (3043, 2750))])
-P["city_horse_yard"] = [float(Hm[0]), float(Hm[1] + 18)]
+signpost(3038.0, 2926.0, [("City Market", Mk, (3043.0, 3017.0)), ("Gem Mine", P["mine"], (3043, 2750))])   # outside the market gate
+P["city_horse_yard"] = [round(v_, 2) for v_ in hm(-39.0, 40.0)]   # the paddock alley
 # City places on the map once found, so they can be traveled to (B513); appended so earlier found-bits keep their index
 map_places += [{"name": "City Market", "x": P["city_market"][0], "z": P["city_market"][1], "hidden": False},
                {"name": "City Horse Market", "x": float(Hm[0]), "z": float(Hm[1]), "hidden": False},
@@ -2377,7 +2457,7 @@ def board(name, x, z, toward):
 # Lighthouse on the headland (B683 pick 1), its door toward the lane, rocks below it.
 Lh = P["lighthouse"]
 lane_ = ROADS[22]["pts"]
-put("Lighthouse", Lh[0], Lh[1], r=yaw_to(lane_[1][0] - Lh[0], lane_[1][1] - Lh[1]), col=2)
+put("Lighthouse", Lh[0], Lh[1], r=yaw_to(lane_[-2][0] - Lh[0], lane_[-2][1] - Lh[1]), col=2)   # door toward the lane's last bend (B1111)
 board("Point Lookout Light", lane_[0][0] + 8, lane_[0][1] - 6, lane_[0])
 for k_ in range(14):
     th_ = rng_cp.uniform(0, 2 * math.pi)
@@ -2531,9 +2611,9 @@ for k_ in range(3):
     put("Windmill", Wm[0] - 16 + 16 * k_, Wm[1] + 6 * (k_ % 2), r=200.0 + 15 * k_, col=1)
 board("Windmill Ridge", Wm[0] + 30, Wm[1] - 70, Wm)
 LATE_PLACES.append(("Windmill Ridge", Wm[0], Wm[1], 0))
-_cv = ROADS[34]["pts"][-1]
+_cv = [-2900.0, 1200.0]                 # B1111: the cove moved to the sea's south shore with the sea
 _cz_ = float(_cv[1])
-while _cz_ < -300 and SD[int((_cz_ + HALF) / D), int((_cv[0] + HALF) / D)] > 12:
+while _cz_ < 2400 and SD[int((_cz_ + HALF) / D), int((_cv[0] + HALF) / D)] > 12:
     _cz_ += 4.0
 for k_ in range(14):
     put("Driftwood", _cv[0] + float(rng_cp.uniform(-45, 45)), _cz_ + float(rng_cp.uniform(-6, 10)), r=float(rng_cp.uniform(0, 360)),
@@ -2562,7 +2642,7 @@ if BRIDGE is not None:
     put("CoveredBridge", float(BRIDGE[0]), float(BRIDGE[1]), r=yaw_to(float(BRIDGE_DIR[0]), float(BRIDGE_DIR[1])), col=2,
         y=float(RSURF[int(np.argmin(np.hypot(RX - BRIDGE[0], RZ - BRIDGE[1])))]) + 1.15)   # deck level with the banks at its ends
     COUNTRY_PLACES.append(("Covered Bridge", float(BRIDGE[0]), float(BRIDGE[1]), 0))
-for k_, (fx_, fz_) in enumerate(FORDS):
+for k_, (fx_, fz_) in enumerate(FORDS[:2]):
     COUNTRY_PLACES.append((["Juniper Ford", "Dry Creek Ford"][k_], fx_, fz_, 0))
 COUNTRY_PLACES.append(("River Valley", float(RX[len(RX) // 2]), float(RZ[len(RZ) // 2]), 0))
 rivers = [{"flat": [float(round(v_, 2)) for k_ in range(0, len(RX), 3) for v_ in (RX[k_], RSURF[k_], RZ[k_],
@@ -2645,7 +2725,10 @@ WEST_PLACES.append(("West Range Ranch", Wr[0], Wr[1], 0))
 # end out over the wet ground, and a bird blind at its far end looking across the water.
 Hm = P["heron"]
 _he = _wr[-1]
-_bw = [(_he[0] - 40, _he[1] + 30), (_he[0] - 95, _he[1] + 62), (_he[0] - 140, _he[1] + 118), (_he[0] - 200, _he[1] + 150), (Hm[0] + 28, Hm[1] - 22)]
+_hv = (Hm[0] - _he[0], Hm[1] - _he[1])                   # B1111: the marsh moved to the river mouth by the new sea
+_hn = math.hypot(*_hv)
+_bw = [(_he[0] + _hv[0] * f_ - _hv[1] / _hn * 22 * math.sin(f_ * 2 * math.pi), _he[1] + _hv[1] * f_ + _hv[0] / _hn * 22 * math.sin(f_ * 2 * math.pi))
+       for f_ in (0.12, 0.35, 0.6, 0.85)] + [(Hm[0] - _hv[0] / _hn * 36, Hm[1] - _hv[1] / _hn * 36)]
 _bwn = 0
 for a_, b_ in zip(_bw[:-1], _bw[1:]):
     sl_ = math.hypot(b_[0] - a_[0], b_[1] - a_[1])
@@ -2944,6 +3027,23 @@ for n_, x_, z_, r_ in WEST_PLACES:                      # the west (B1010-B1019)
 if len(map_places) > 210:
     raise SystemExit("too many map places for WorldMap.MaxPlaces (210): %d" % len(map_places))
 print("map places with the west", len(map_places))
+rng_sea = np.random.default_rng(1110)                 # Gannet Rock (B1110): bare rock and sea grass, a seabird island
+for k_ in range(60):
+    x_, z_ = -4065.0 + float(rng_sea.uniform(-170, 170)), 2480.0 + float(rng_sea.uniform(-120, 120))
+    sd_ = SD[int((z_ + HALF) / D), int((x_ + HALF) / D)]
+    if sd_ > 2:
+        if k_ % 3:
+            put("BeachRock", x_, z_, r=float(rng_sea.uniform(0, 360)), s=float(rng_sea.uniform(1.4, 3.6)), col=1, dy=-0.25)
+        else:
+            put("DuneGrass", x_, z_, r=float(rng_sea.uniform(0, 360)), s=float(rng_sea.uniform(1.0, 1.6)), col=0, dy=-0.05)
+if len(FORDS) > 2:
+    SEA_PLACES.insert(0, ("Prairie Ford", FORDS[2][0], FORDS[2][1], 0))
+SEA_PLACES.insert(0, ("Gannet Rock", -4065.0, 2480.0, 0))
+for n_, x_, z_, r_ in SEA_PLACES:                       # the old sea bed (B1110-B1119), after every older place
+    map_places.append({"name": n_, "x": float(x_), "z": float(z_), "hidden": False, **({"r": float(r_)} if r_ else {})})
+if len(map_places) > 210:
+    raise SystemExit("too many map places for WorldMap.MaxPlaces (210): %d" % len(map_places))
+print("map places with the old sea bed", len(map_places))
 for name, model in (("Shell Theater", "MerTheater"), ("Kelp Stables", "MerStable")):
     x, z = MER_SPOTS[name]
     put(model, x, z, r=yaw_to(Mc[0] - x, Mc[1] - z), col=2, y=mc_y)          # open side toward the city

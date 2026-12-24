@@ -1,0 +1,521 @@
+"""City stores as city buildings (B1090; user, Dec 24 2026: "businesses in the city should be more substantial than
+those in town. It is the city, after all. Should be appropriate to the business.").
+
+Run from unity/ (Blender's bpy module, Python 3.11):
+  python -I Tools/world/build_city_shops.py -- /tmp/none Assets/World/Data Assets/World/Art <goods_dl_dir> [names...]
+<goods_dl_dir> is the Poly Haven shop goods folder (fetch_goods.py), as for build_town_art.py --shops-only.
+
+Rebuilds the twelve Main Street stores and the Grand Hotel (Shop_<name>.fbx) as flat-roofed brick, stone or tile
+buildings of two to eight storeys, sized to the trade: a supermarket, a feed and farm supply warehouse, an animal
+hospital, a full diner, and three-to-six storey shop buildings with offices and flats upstairs. The walk-in ground
+floor is the shop room of build_town_art.house() (same counter, shelves, goods, keeper and layouts), widened and
+deepened, behind a plate-glass storefront, with a display grid (and supermarket aisles) for the bigger floor.
+Writes their colliders.json and shop_rooms.json entries, keeping every other model's.
+
+Blender front = -y (the door), Unity +Z. Widths and depths are whole window bays (BAY 3.4 m), so the city facade
+textures' windows meet the corners whole, as on the city's other buildings; the upper storeys start at 2 bays.
+"""
+import json, math, os, sys
+import bpy  # noqa: F401
+from mathutils import Vector, Matrix
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+_src = open(os.path.join(HERE, "build_town_art.py")).read()
+_src = _src[:_src.rindex("\nmain()")]
+_ns = {"__file__": os.path.join(HERE, "build_town_art.py"), "__name__": "build_town_art"}
+exec(compile(_src, "build_town_art.py", "exec"), _ns)
+house, export, clear, shop_parts = _ns["house"], _ns["export"], _ns["clear"], _ns["shop_parts"]
+DATA, TEX = _ns["DATA"], _ns["TEX"]
+FLOOR, CEIL, WT, DOOR_W, DOOR_H, BAY = (_ns[k] for k in ("FLOOR", "CEIL", "WT", "DOOR_W", "DOOR_H", "BAY"))
+import shop_goods  # noqa: E402  (next to this script; build_town_art put its folder on sys.path)
+_ns["shop_goods"] = shop_goods
+WANT = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")][4:]
+
+F0 = 2 * BAY          # the ground storey with its sign band; the upper storeys start here
+
+# name: (layout index and seed as in build_town_art, theme, width, depth, upper storeys, ground wall, upper facade,
+#        accent, extra). Main Street's blocks are 60 m of paving: each side of a block holds 54.4 m (16 bays) of stores.
+CITY = {
+    # north side, west block: 4 + 6 + 6 bays
+    "Owen": (10, 33, "tack", 20.4, 13.6, 3, "t_brick", "c_fac_brick", "t_green", "escape"),
+    "Ida": (11, 34, "feed", 20.4, 20.4, 1, "t_brick", "c_fac_concrete", "t_red", "dock"),
+    "Finn": (18, 44, "farrier", 13.6, 13.6, 2, "t_brick", "c_fac_brick", "t_iron", "bay"),
+    # north side, east block: four 4-bay shop buildings
+    "Nora": (9, 32, "clothing", 13.6, 20.4, 4, "t_plaster", "c_fac_tile", "t_blue", "escape"),
+    "Gwen": (21, 47, "gifts", 13.6, 13.6, 3, "t_brick", "c_fac_brick", "t_red", "escape"),
+    "Jade": (19, 45, "jewelry", 13.6, 13.6, 5, "t_plaster", "c_fac_concrete", "t_blue", None),
+    "Ben": (20, 46, "books", 13.6, 13.6, 3, "t_brick", "c_fac_tile", "t_green", "escape"),
+    # south side, west block: the animal hospital and the supermarket (6 + 8 bays; a 2-bay lane at the corner)
+    "Vera": (17, 43, "vet", 20.4, 20.4, 2, "t_plaster", "c_fac_concrete", "t_green", None),
+    "Gus": (16, 42, "grocery", 27.2, 20.4, 1, "t_brick", "c_fac_brick", "t_green", "market"),
+    # south side, east block: bakery, café and the diner (4 + 4 + 6 bays)
+    "Bea": (14, 40, "bakery", 13.6, 13.6, 3, "t_brick", "c_fac_brick", "t_red", "escape"),
+    "Cal": (15, 41, "cafe", 13.6, 13.6, 3, "t_plaster", "c_fac_tile", "t_green", None),
+    "Leo": (12, 35, "diner", 20.4, 13.6, 1, "t_brick", "c_fac_brick", "t_red", "diner"),
+    # the Grand Hotel at the street's east end: a 6-bay lobby in a 10-bay, 6-bay deep block of eight storeys
+    "Hotel": (22, 48, "hotel", 20.4, 10.0, 6, "t_plaster", "c_fac_brick", "t_green", "hotel"),
+}
+HOTEL_SHELL = (34.0, 20.4)
+STRIPED = {"bakery", "cafe", "diner", "gifts"}
+CUR = {}
+GONDOLA_FACE = {}
+
+
+# ------------------------------------------------------------------ the storefront (house() front wall, B1090)
+def front(m, w, d, wall, cols, lay):
+    """Plate glass between slim piers on every bay line, a low bulkhead under it, a header over it, the door in the
+    middle. One collider each side of the door, as for the town shops."""
+    hw, hd = w / 2, d / 2
+    yf = -hd + WT / 2
+    hgt = CEIL - FLOOR
+    for sx in (-1, 1):
+        seg = hw - DOOR_W / 2
+        cols.append((sx * (DOOR_W / 2 + seg / 2), yf, FLOOR + hgt / 2, seg, WT, hgt))
+    PW = 0.45
+    nb = int(round(w / BAY))
+    lines = [-hw + PW / 2] + [-hw + k * BAY for k in range(1, nb)] + [hw - PW / 2]
+    lines = [x for x in lines if abs(x) > DOOR_W / 2 + PW] + [-(DOOR_W / 2 + PW / 2), DOOR_W / 2 + PW / 2]
+    lines.sort()
+    for x in lines:
+        m.box(wall, (x, yf, CEIL / 2), (PW, WT, CEIL))
+    for a, b in zip(lines[:-1], lines[1:]):
+        if a < 0 < b:                                   # the doorway
+            continue
+        x0, x1 = a + PW / 2, b - PW / 2
+        gw, cx = x1 - x0, (x0 + x1) / 2
+        m.box(wall, (cx, yf, (FLOOR + 0.62) / 2), (gw, WT, 0.62 - FLOOR))                 # bulkhead
+        m.box("c_concrete", (cx, -hd - 0.04, 0.64), (gw + 0.06, 0.14, 0.05))              # stone sill
+        m.box("t_pane", (cx, yf, 1.72), (gw, 0.04, 2.2))                                  # plate glass
+        m.box(wall, (cx, yf, (2.82 + CEIL) / 2), (gw, WT, CEIL - 2.82))                   # header
+        for z in (0.64, 2.82):                                                            # bronze frame
+            m.box("t_iron", (cx, -hd - 0.01, z), (gw, 0.06, 0.06))
+        for x in (x0 + 0.03, x1 - 0.03) + ((cx,) if gw > 2.6 else ()):
+            m.box("t_iron", (x, -hd - 0.01, 1.73), (0.06, 0.06, 2.18))
+    m.box(wall, (0, yf, (FLOOR + DOOR_H + CEIL) / 2), (DOOR_W, WT, CEIL - FLOOR - DOOR_H))     # over the door
+    m.box("t_pane", (0, -hd - 0.01, FLOOR + DOOR_H + 0.2), (DOOR_W, 0.03, 0.3))               # transom light
+
+
+# ------------------------------------------------------------------ storeys, sign band, roof (house() roof, B1090)
+def pendant(m, x, y, shade):
+    m.box("t_iron", (x, y, (CEIL + 2.42) / 2), (0.015, 0.015, CEIL - 2.42))
+    m.cyl(shade, (x, y, 2.27), 0.26, 0.16, sides=24, r1=0.06)
+    m.cyl("t_white", (x, y, 2.262), 0.27, 0.012, sides=24)
+    m.cyl("lamp_bulb", (x, y, 2.255), 0.235, 0.008, sides=24)
+    m.cyl("t_iron", (x, y, 2.42), 0.04, 0.04, sides=8)
+    m.cyl("lamp_bulb", (x, y, 2.2), 0.055, 0.09, sides=10, r1=0.04)
+
+
+# B1092: city walls are weathered (soot, rain streaks, dirt) with the copies of make_worn_tex.py
+WORN = {"t_brick": "t_brick_worn", "t_plaster": "t_plaster_worn", "c_concrete": "c_concrete_worn"}
+_ns["UVS"].update({"t_brick_worn": _ns["UVS"]["t_brick"], "t_plaster_worn": _ns["UVS"]["t_plaster"],
+                   "c_concrete_worn": _ns["UVS"]["c_concrete"]})
+SKIN = {"c_fac_brick": "t_brick_worn", "c_fac_tile": "t_plaster_worn", "c_fac_concrete": "c_concrete_worn"}
+
+
+def window(m, a, b, z, face, lit_frame, ac=False):
+    """One double-hung window in a wall face. face: (normal x, normal y); (a, b) is the point on the wall face."""
+    nx, ny = face
+    along = (abs(ny), abs(nx))                 # the wall's run direction
+    def at(u, out):                            # u along the wall, out from it
+        return (a + along[0] * u + nx * out, b + along[1] * u + ny * out)
+    def sz(u, out, h):
+        return (along[0] * u + abs(nx) * out, along[1] * u + abs(ny) * out, h)
+    GW, GH = 1.22, 1.72
+    m.box("t_glass", (*at(0, 0.045), z), sz(GW, 0.03, GH))
+    for du in (-GW / 2 - 0.05, GW / 2 + 0.05):
+        m.box(lit_frame, (*at(du, 0.1), z), sz(0.1, 0.16, GH + 0.2))
+    m.box(lit_frame, (*at(0, 0.1), z + GH / 2 + 0.05), sz(GW + 0.2, 0.16, 0.1))
+    m.box(lit_frame, (*at(0, 0.07), z + 0.08), sz(GW, 0.08, 0.06))                # meeting rail of the sashes
+    m.box("c_concrete", (*at(0, 0.12), z - GH / 2 - 0.07), sz(GW + 0.36, 0.22, 0.09))   # sill
+    m.box("c_concrete", (*at(0, 0.08), z + GH / 2 + 0.2), sz(GW + 0.4, 0.14, 0.2))      # lintel
+    if ac:                                                                         # a window air conditioner
+        m.box("t_iron", (*at(0.25, 0.28), z - GH / 2 + 0.24), sz(0.62, 0.5, 0.38))
+        m.box("t_white", (*at(0.25, 0.54), z - GH / 2 + 0.24), sz(0.56, 0.02, 0.3))
+
+
+def upper_walls(m, W, D, y0, n, skin, seed, extra):
+    import random
+    r = random.Random(seed * 7 + 3)
+    frame = "t_trim" if skin != "t_brick" else ("t_trim", "t_green", "g_black")[seed % 3]
+    zc0 = F0 + BAY / 2 + 0.15
+    hx, ym = W / 2, y0 + D / 2
+    # front, then the two sides (the back keeps the city facade); each a thin wall over the facade box
+    m.box(skin, (0, y0 - 0.02, F0 + n * BAY / 2), (W, 0.04, n * BAY))
+    for sx in (-1, 1):
+        m.box(skin, (sx * (hx + 0.02), ym, F0 + n * BAY / 2), (0.04, D, n * BAY))
+    for f in range(n):
+        z = zc0 + f * BAY
+        for k in range(int(round(W / BAY))):
+            window(m, -hx + (k + 0.5) * BAY, y0 - 0.04, z, (0, -1), frame, ac=(r.random() < 0.12 and extra != "hotel"))
+        for sx in (-1, 1):
+            for k in range(int(round(D / BAY))):
+                window(m, sx * (hx + 0.04), y0 + (k + 0.5) * BAY, z, (sx, 0), frame)
+        if f > 0 and skin == "t_brick":                                           # a brick string course per floor
+            m.box("c_concrete", (0, y0 - 0.07, F0 + f * BAY), (W, 0.06, 0.1))
+    # rain downpipes at the front corners, from the parapet to the sidewalk, and flashing on the parapet
+    top = F0 + n * BAY
+    for sx in (-1, 1):
+        m.cyl("t_iron", (sx * (hx - 0.12), y0 - 0.16, 0.05), 0.055, top - 0.1, sides=8)
+        m.box("t_iron", (sx * (hx - 0.12), y0 - 0.16, top - 0.15), (0.2, 0.2, 0.22))
+    m.box("t_iron", (0, y0 - 0.15, top + 0.31), (W + 0.32, 0.06, 0.04))
+
+
+def lobby(m, w, d, solid, cols):
+    """B1091: the Grand Hotel's lobby instead of the inn room: a reception desk with the keeper behind it (Blender
+    y 3.45), a key board, two pairs of sofas round low tables on a big rug, armchairs, columns, potted palms, a
+    luggage cart and brass lamps."""
+    hw, hd = w / 2, d / 2
+    FL = FLOOR
+    # reception desk across the back, the clerk's spot behind it
+    solid("t_wood_old", (0, 2.55, FL + 0.55), (4.2, 0.7, 1.1))
+    m.box("t_plaster", (0, 2.55, FL + 1.13), (4.4, 0.85, 0.06))
+    m.box("g_gold", (0, 2.18, FL + 0.2), (4.2, 0.02, 0.06))
+    m.cyl("g_gold", (1.6, 2.55, FL + 1.16), 0.06, 0.05, sides=10)                  # desk bell
+    m.box("t_white", (-1.2, 2.5, FL + 1.17), (0.4, 0.3, 0.02))                     # the register
+    m.box("t_wood", (0, hd - WT - 0.04, FL + 1.7), (2.4, 0.06, 1.2))               # key board
+    for i in range(12):
+        m.box("g_gold", (-1.0 + (i % 6) * 0.4, hd - WT - 0.09, FL + 1.45 + (i // 6) * 0.45), (0.05, 0.03, 0.12))
+    # seating: two groups either side of the walk to the desk
+    for sx in (-1, 1):
+        cx = sx * (hw * 0.55)
+        m.box("t_red", (cx, -1.0, FL + 0.012), (4.2, 3.4, 0.02))                   # rug
+        solid("t_wood_old", (cx, -1.0, FL + 0.22), (1.1, 0.6, 0.44))               # low table
+        m.cyl("g_cream", (cx, -1.0, FL + 0.44), 0.1, 0.22, sides=10, r1=0.07)      # vase
+        for sy in (-1, 1):                                                         # sofas facing each other
+            y = -1.0 + sy * 1.15
+            solid("t_green", (cx, y, FL + 0.22), (2.0, 0.8, 0.44))
+            m.box("t_green", (cx, y + sy * 0.32, FL + 0.6), (2.0, 0.16, 0.5))
+            for ex in (-1, 1):
+                m.box("t_green", (cx + ex * 0.95, y, FL + 0.52), (0.14, 0.8, 0.22))
+        for k in (-1, 1):                                                          # an armchair at each end
+            ax = cx + sx * 1.9
+            solid("t_green", (ax, -1.0 + k * 0.6, FL + 0.22), (0.8, 0.8, 0.44))
+            m.box("t_green", (ax + sx * 0.33, -1.0 + k * 0.6, FL + 0.62), (0.14, 0.8, 0.55))
+    # columns and palms
+    for sx in (-1, 1):
+        for y in (-2.4, 1.6):
+            solid("t_plaster", (sx * 2.6, y, FL + (CEIL - FL) / 2), (0.45, 0.45, CEIL - FL))
+            m.box("c_concrete", (sx * 2.6, y, CEIL - 0.12), (0.62, 0.62, 0.2))
+            m.box("c_concrete", (sx * 2.6, y, FL + 0.08), (0.6, 0.6, 0.16))
+        for y in (-hd + 1.0, hd - 1.1):
+            px = sx * (hw - 0.9)
+            m.cyl("g_clay", (px, y, FL), 0.3, 0.55, sides=12, r1=0.38)
+            m.cyl("t_wood_old", (px, y, FL + 0.55), 0.05, 1.1, sides=6)
+            for j in range(6):
+                a = j * math.pi / 3
+                m.box("t_green", (px + 0.4 * math.cos(a), y + 0.4 * math.sin(a), FL + 1.62), (0.9, 0.22, 0.03),
+                      rot=(0.35 * math.sin(a), -0.35 * math.cos(a), a))
+    # a brass luggage cart by the desk, floor lamps
+    lx = -2.7
+    m.box("g_gold", (lx, 2.0, FL + 0.15), (0.9, 0.55, 0.04))
+    for ex in (-1, 1):
+        m.box("g_gold", (lx + ex * 0.42, 2.0, FL + 0.95), (0.04, 0.04, 1.6))
+    m.box("g_gold", (lx, 2.0, FL + 1.75), (0.9, 0.04, 0.04))
+    m.box("t_red", (lx - 0.15, 2.0, FL + 0.4), (0.45, 0.3, 0.45))
+    m.box("t_blue", (lx + 0.2, 2.0, FL + 0.32), (0.35, 0.28, 0.3))
+    for sx in (-1, 1):
+        x = sx * (hw - 1.0)
+        m.cyl("g_gold", (x, 0.6, FL), 0.16, 0.03, sides=10)
+        m.cyl("g_gold", (x, 0.6, FL), 0.02, 1.5, sides=6)
+        m.cyl("g_cream", (x, 0.6, FL + 1.5), 0.2, 0.28, sides=12, r1=0.14)
+    for x in (-4.4, 0.0, 4.4):                                                     # chandeliers
+        for y in (-2.2, 1.0):
+            m.box("g_gold", (x, y, (CEIL + 2.6) / 2), (0.02, 0.02, CEIL - 2.6))
+            m.cyl("g_gold", (x, y, 2.55), 0.3, 0.05, sides=16)
+            for j in range(6):
+                a = j * math.pi / 3
+                m.cyl("lamp_bulb", (x + 0.27 * math.cos(a), y + 0.27 * math.sin(a), 2.6), 0.04, 0.1, sides=8)
+
+
+def awning(m, cx, yF, width, col, striped):
+    ns = max(3, 2 * int(width / 1.1) + 1) if striped else 1
+    sw = width / ns
+    for k in range(ns):
+        x = cx - width / 2 + (k + 0.5) * sw
+        c = col if (k % 2 == 0 or not striped) else "t_canvas"
+        m.box(c, (x, yF - 0.72, 2.98), (sw, 1.45, 0.05), rot=(math.radians(16), 0, 0))
+        m.box(c, (x, yF - 1.42, 2.66), (sw, 0.03, 0.26))
+    m.box("t_iron", (cx, yF - 0.06, 3.18), (width, 0.08, 0.08))
+
+
+def shell(m, w, d, wall, accent, solid, lay):
+    S = CUR
+    theme, n, facade, extra = S["theme"], S["floors"], S["facade"], S["extra"]
+    W, D = S["W"], S["D"]
+    y0 = -d / 2
+    y1 = y0 + D
+    ym = (y0 + y1) / 2
+    top = F0 + n * BAY
+    # the ground storey beyond the walk-in room (the hotel's wings and back): solid, with dark shopfront glass
+    if W > w + 0.01:
+        ww = (W - w) / 2
+        for sx in (-1, 1):
+            solid(wall, (sx * (w / 2 + ww / 2), ym, F0 / 2), (ww, D, F0))
+            for k in range(int(round(ww / BAY))):
+                gx = sx * (w / 2 + (k + 0.5) * BAY)
+                m.box("t_glass", (gx, y0 - 0.03, 1.75), (BAY - 0.7, 0.05, 2.3))
+                m.box("t_iron", (gx, y0 - 0.06, 1.75), (0.06, 0.05, 2.3))
+                m.box("c_concrete", (gx, y0 - 0.06, 0.55), (BAY - 0.6, 0.1, 0.08))
+                m.box("lamp_bulb", (sx * (w / 2 + k * BAY + 0.2), y0 - 0.12, 2.6), (0.12, 0.12, 0.3))   # wall lantern
+    if D > d + 0.01:
+        solid(wall, (0, (y0 + d + y1) / 2, F0 / 2), (w, D - d, F0))
+    # sign band over the storefront: a stone string course, a dark transom strip, a panel for the name board
+    # (ShopSignBig, 6.4 x 1.6 at 4.78, placed by make_world.py), a cornice where the upper storeys begin
+    m.box("c_concrete", (0, y0 - 0.1, 3.1), (W + 0.1, 0.24, 0.2))
+    nb = int(round(W / BAY))
+    for k in range(nb):
+        bx = -W / 2 + (k + 0.5) * BAY
+        m.box("t_glass", (bx, y0 - 0.03, 3.62), (BAY - 0.55, 0.04, 0.5))
+        m.box("t_iron", (bx, y0 - 0.05, 3.62), (BAY - 0.5, 0.03, 0.04))
+    m.box(accent, (0, y0 - 0.04, 4.78), (min(W - 1.4, 7.4), 0.06, 1.95))
+    m.box("c_concrete", (0, y0 - 0.06, 5.84), (min(W - 1.2, 7.6), 0.12, 0.1))
+    for sx in (-1, 1):
+        m.box(wall, (sx * (W / 2 - 0.3), y0 - 0.1, F0 / 2), (0.6, 0.2, F0))                    # end pilasters
+        m.box("c_concrete", (sx * (W / 2 - 0.3), y0 - 0.14, F0 - 0.62), (0.76, 0.28, 0.24))     # their capitals
+    for x in [-W / 2 + k * BAY for k in range(1, nb)]:                                          # pilasters up the band
+        if abs(x) > min(W - 1.4, 7.4) / 2 + 0.3:
+            m.box(wall, (x, y0 - 0.06, (3.2 + F0 - 0.5) / 2), (0.45, 0.12, F0 - 0.5 - 3.2))
+    m.box("c_concrete", (0, y0 - 0.18, F0 - 0.2), (W + 0.3, 0.36, 0.26))                       # cornice
+    m.box("c_concrete", (0, y0 - 0.1, F0 - 0.4), (W + 0.12, 0.2, 0.12))
+    # the upper storeys: the city facade on the back, and on the street front and both sides a wall of brick, render
+    # or stone with real windows (B1091: the painted facade windows looked flat up close)
+    m.box(facade, (0, ym, F0 + n * BAY / 2), (W, D, n * BAY))
+    upper_walls(m, W, D, y0, n, SKIN[facade], S["seed"], extra)
+    m.box("c_concrete", (0, ym, F0 + 0.06), (W + 0.18, D + 0.18, 0.12))
+    m.box("c_concrete", (0, ym, top - 0.25), (W + 0.5, D + 0.5, 0.22))
+    m.box("c_roof", (0, ym, top + 0.05), (W + 0.3, D + 0.3, 0.5))
+    m.box("c_roof", (0, ym, top + 0.2), (W - 1.2, D - 1.2, 0.5))
+    m.box("t_corr", (W * 0.2, ym + D * 0.15, top + 1.3), (min(4.0, W * 0.3), min(3.0, D * 0.3), 2.2))     # plant room
+    for k in range(3 if W >= 20 else 2):
+        ax, ay = -W * 0.3 + k * 2.4, ym - D * 0.25
+        m.box("t_iron", (ax, ay, top + 0.85), (1.6, 1.1, 0.9))
+        m.cyl("g_black", (ax, ay, top + 1.3), 0.42, 0.04, sides=12)
+    if facade == "c_fac_brick" and n >= 3:                                                         # a wooden water tank
+        tx, ty = -W * 0.22, ym + D * 0.2
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                m.beam("t_iron", (tx + sx * 1.1, ty + sy * 1.1, top + 0.4), (tx + sx * 1.1, ty + sy * 1.1, top + 3.0), 0.14)
+        m.cyl("t_wood_old", (tx, ty, top + 3.0), 1.7, 2.8, sides=14)
+        m.cyl("t_roof_slate", (tx, ty, top + 5.8), 1.85, 1.1, sides=14, r1=0.05)
+    # awnings over the glass bays (not the door's), striped for the food and gift trades
+    lines = [-w / 2] + [-w / 2 + k * BAY for k in range(1, int(round(w / BAY)))] + [w / 2]
+    for a, b in zip(lines[:-1], lines[1:]):
+        if a < 0 < b or (a == 0 or b == 0) and extra == "hotel":
+            continue
+        if abs((a + b) / 2) < DOOR_W / 2 + 0.6:
+            continue
+        awning(m, (a + b) / 2 - (0.4 if b == 0 else -0.4 if a == 0 else 0), y0, (b - a) - (1.2 if 0 in (a, b) else 0.4), accent, theme in STRIPED)
+    if extra == "escape":
+        # an iron fire escape down the front, a landing at each upper storey, stairs between them
+        fx = -W / 2 + 1.5 * BAY
+        for f in range(n):
+            zf = F0 + f * BAY - 0.08
+            m.box("t_iron", (fx, y0 - 0.65, zf), (BAY * 1.6, 1.2, 0.06))
+            m.box("t_iron", (fx, y0 - 1.24, zf + 0.9), (BAY * 1.6, 0.04, 0.04))
+            for j in range(-4, 5):
+                m.box("t_iron", (fx + j * BAY * 0.2, y0 - 1.24, zf + 0.45), (0.03, 0.03, 0.9))
+            for sx in (-1, 1):
+                m.box("t_iron", (fx + sx * BAY * 0.8, y0 - 0.65, zf + 0.45), (0.03, 1.2, 0.03))
+            if f < n - 1:
+                m.beam("t_iron", (fx - BAY * 0.55, y0 - 0.75, zf), (fx + BAY * 0.55, y0 - 0.75, zf + BAY), 0.07)
+        m.beam("t_iron", (fx + BAY * 0.5, y0 - 0.95, F0 - 0.1), (fx + BAY * 0.5, y0 - 0.95, F0 - 2.4), 0.05)   # drop ladder
+        m.beam("t_iron", (fx + BAY * 0.7, y0 - 0.95, F0 - 0.1), (fx + BAY * 0.7, y0 - 0.95, F0 - 2.4), 0.05)
+    elif extra == "dock":
+        # a feed warehouse: a raised loading dock with a roll-up door at the west end of the front, feed on pallets
+        dx = -w / 2 + BAY * 0.5 + 0.3
+        m.box("t_corr", (dx, y0 - 0.04, 1.65), (2.6, 0.05, 2.6))
+        solid("c_concrete", (dx, y0 - 0.75, 0.55), (3.2, 1.5, 1.1))
+        m.box("t_iron", (dx, y0 - 1.5, 0.95), (3.2, 0.1, 0.2))
+        for k in range(2):
+            m.box("t_wood_old", (dx - 0.8 + k * 1.6, y0 - 0.8, 1.16), (1.1, 1.0, 0.12))
+            for j in range(2):
+                m.box("g_tan", (dx - 0.8 + k * 1.6, y0 - 0.8, 1.35 + j * 0.24), (0.95, 0.6, 0.22))
+    elif extra == "bay":
+        # the farrier's: a wide shoeing bay door (closed) at the east end, an iron bracket lamp over it
+        bx = w / 2 - BAY * 0.5 - 0.2
+        m.box("t_wood_old", (bx, y0 - 0.03, 1.45), (2.6, 0.06, 2.6))
+        for j in range(5):
+            m.box("t_wood", (bx - 1.04 + j * 0.52, y0 - 0.07, 1.45), (0.06, 0.03, 2.6))
+        m.beam("t_iron", (bx - 0.6, y0 - 0.08, 1.45), (bx + 0.6, y0 - 0.08, 2.4), 0.04)
+    elif extra == "market":
+        # the supermarket: carts by the door and a deep canopy over the door bay
+        for k in range(4):
+            cx = -DOOR_W / 2 - 1.1 - k * 0.34
+            m.box("t_iron", (cx, y0 - 0.45, 0.62), (0.08, 0.8, 0.5))
+        m.box(accent, (0, y0 - 1.0, 3.0), (BAY * 1.6, 2.0, 0.12))
+        for sx in (-1, 1):
+            solid("t_iron", (sx * BAY * 0.7, y0 - 1.9, 1.5), (0.1, 0.1, 3.0))
+    elif extra == "diner":
+        m.box("t_iron", (0, y0 - 0.5, 3.0), (BAY * 1.2, 1.0, 0.1))                                  # door canopy
+    elif extra == "hotel":
+        # a marquee over the hotel door on brass posts, a red carpet, potted trees, flags over the cornice
+        m.box("t_green", (0, y0 - 1.6, 3.0), (4.2, 3.2, 0.24))
+        m.box("t_trim", (0, y0 - 1.6, 3.14), (4.3, 3.3, 0.06))
+        for sx in (-1, 1):
+            solid("g_gold", (sx * 1.9, y0 - 3.05, 1.5), (0.1, 0.1, 3.0))
+            m.cyl("g_clay", (sx * 2.8, y0 - 0.5, 0.0), 0.32, 0.6, sides=12, r1=0.4)
+            m.cyl("t_green", (sx * 2.8, y0 - 0.5, 0.6), 0.45, 1.3, sides=10, r1=0.15)
+        m.box("t_red", (0, y0 - 1.6, 0.012), (1.6, 3.2, 0.02))
+        for k in (-2, -1, 1, 2):
+            px = k * BAY
+            m.beam("t_iron", (px, y0 - 0.1, F0 + 0.5), (px, y0 - 1.6, F0 + 1.7), 0.035)
+            m.box(("t_red", "t_white", "t_blue", "t_green")[k % 4], (px, y0 - 1.0, F0 + 0.8), (0.03, 0.9, 0.6), rot=(math.radians(-38), 0, 0))
+    # more pendant lamps in a big shop room (the two of house() hang at Blender x = +-2.2, y = 0.2)
+    if theme != "hotel":
+        bk = d / 2 - 5.0
+        shade = lay.get("shade", "t_green")
+        xs = [x for k in range(1, 6) for x in (-2.2 - 4.4 * k, 2.2 + 4.4 * k) if abs(x) < w / 2 - 1.4]
+        ys = [0.2] + [y for y in (0.2 - 4.4, 0.2 - 8.8, 0.2 + 4.4) if -d / 2 + 2.0 < y < d / 2 - 3.6]
+        for x in [-2.2, 2.2] + xs:
+            for y in ys:
+                if abs(x) == 2.2 and y == 0.2:
+                    continue
+                pendant(m, x, y, shade)
+    # B1092: a flat plaster ceiling (no barn beams in a city store), a crown molding round it and, in the big
+    # working stores, rows of lit ceiling panels between the pendants
+    iw, idp = w - 2 * WT, d - 2 * WT
+    for sy in (-1, 1):
+        m.box("t_trim", (0, sy * (idp / 2 - 0.05), CEIL - 0.07), (iw, 0.1, 0.12))
+    for sx in (-1, 1):
+        m.box("t_trim", (sx * (iw / 2 - 0.05), 0, CEIL - 0.07), (0.1, idp, 0.12))
+    if theme in ("grocery", "feed", "vet"):
+        for k in range(-3, 4):
+            x = k * 4.4
+            if abs(x) > iw / 2 - 1.2:
+                continue
+            for y in [0.2 + 2.2 * j for j in range(-4, 2)]:
+                if not -idp / 2 + 1.0 < y < idp / 2 - 1.0:
+                    continue
+                m.box("t_white", (x, y, CEIL - 0.02), (0.72, 1.32, 0.03))                          # panel frame
+                m.box("lamp_bulb", (x, y, CEIL - 0.037), (0.6, 1.2, 0.01))                          # lit diffuser
+
+
+# ------------------------------------------------------------------ the floor of a big shop
+def grid(theme, w, d, aisles):
+    """Display table spots (Blender x, y, room centred) on the floor between the window displays and the counter,
+    clear of the walk from the door to the counter. A supermarket keeps only a produce row by the windows."""
+    hw, hd = w / 2, d / 2
+    cy = hd - 2.7                                       # the counter (house(): 2.3 + BK)
+    px, py = (2.9, 2.6) if theme in ("cafe", "diner") else (2.6, 2.3)
+    if aisles:
+        return [(-4.6, -hd + 3.2), (4.6, -hd + 3.2)]
+    out = []
+    y = -hd + 2.7
+    while y < cy - 1.9:
+        x = 2.3
+        while x < hw - 1.5:
+            for sx in (-1, 1):
+                out.append((sx * x, y))
+            x += px
+        y += py
+    if abs(w - 13.6) < 0.1 and abs(d - 13.6) < 0.1:      # a 4-bay shop: not too crowded
+        out = out[::1]
+    return out[:22]
+
+
+def aisles(m, w, d, BK, cols, theme):
+    """Supermarket gondolas: double-sided shelf units running front to back, 1.96 m tall with three boards a side.
+    Returns shelf rows for shop_goods.fill_rows, with the facing of each side (GONDOLA_FACE) so goods face the aisle."""
+    if theme != "grocery":
+        return []
+    hw, hd = w / 2, d / 2
+    ya, yb = -hd + 4.6, hd - 4.4
+    L = yb - ya
+    rows = []
+    for x in (-8.6, -4.3, 4.3, 8.6):
+        if abs(x) > hw - 2.0:
+            continue
+        cols.append((x, (ya + yb) / 2, FLOOR + 0.98, 1.0, L, 1.96))
+        m.box("t_white", (x, (ya + yb) / 2, FLOOR + 0.06), (1.0, L, 0.12))                     # kick plinth
+        m.box("t_white", (x, (ya + yb) / 2, FLOOR + 1.03), (0.08, L, 1.9))                      # spine
+        for yy in (ya, yb):
+            m.box("t_white", (x, yy, FLOOR + 0.98), (1.0, 0.05, 1.96))                          # end panels
+        m.box("t_red" if x < 0 else "t_green", (x, ya - 0.04, FLOOR + 2.2), (0.9, 0.03, 0.35))   # aisle signs
+        m.box("t_white", (x, (ya + yb) / 2, FLOOR + 1.95), (1.0, L, 0.04))                      # top cap
+        for z in (0.35, 0.95, 1.5):                     # the wall shelves' board heights, so goods get their headroom
+            m.box("t_white", (x, (ya + yb) / 2, FLOOR + z), (1.0, L, 0.03))
+            if z < 0.5:
+                # the bottom board holds cases of stock: plain cartons in the mesh, not goods
+                for sx in (-1, 1):
+                    t = ya + 0.3
+                    k = 0
+                    while t < yb - 0.4:
+                        m.box(("g_tan", "t_white", "t_red", "g_cream")[(k + int(x)) % 4], (x + sx * 0.27, t + 0.2, FLOOR + z + 0.16), (0.4, 0.38, 0.3))
+                        t += 0.46
+                        k += 1
+                continue
+            for sx in (-1, 1):
+                a = Vector((x + sx * 0.28, ya + 0.05, 0))
+                u = Vector((0, 1, 0))
+                GONDOLA_FACE[(round(a.x, 3), round(a.y, 3))] = Vector((sx, 0, 0))
+                rows.append((a, u, L - 0.1, FLOOR + z + 0.02))
+    return rows
+
+
+_row_face = shop_goods.row_face
+
+
+def row_face(a, u, L):
+    n = GONDOLA_FACE.get((round(a.x, 3), round(a.y, 3)))
+    if n is None:
+        return _row_face(a, u, L)
+    return math.atan2(n.x, -n.y), n
+
+
+shop_goods.row_face = row_face
+_fill_rows = shop_goods.fill_rows
+
+
+def fill_rows(g, rows, picks, hmax_of, skip_mid=True):
+    """Supermarket gondolas get packaged goods only (fruit stays on the produce tables), which keeps the triangles down."""
+    gond = [r for r in rows if (round(r[0].x, 3), round(r[0].y, 3)) in GONDOLA_FACE]
+    rest = [r for r in rows if (round(r[0].x, 3), round(r[0].y, 3)) not in GONDOLA_FACE]
+    _fill_rows(g, rest, picks, hmax_of, skip_mid)
+    if gond:
+        S = shop_goods
+        _fill_rows(g, gond, [S.ph("cans", 3), S.ph("cartons"), S.grocery_boxes(), S.grocery_boxes(5), S.ph("gallon", 2),
+                             S.jars("jars_food", 4), S.ph("cans", 2)], hmax_of, skip_mid)
+
+
+shop_goods.fill_rows = fill_rows
+
+
+def main():
+    GOODS_SRC = sys.argv[sys.argv.index("--") + 1:][3]
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    _ns["GOODS"] = shop_goods.Library(GOODS_SRC, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(_ns["ART"]))), "Ranch", "Art"), TEX)
+    _ns["SHOP_ROOMS"].clear()
+    boxes = []
+    for first, (idx, seed, theme, w, d, n, wall, facade, accent, extra) in CITY.items():
+        if WANT and first not in WANT:
+            continue
+        W, D = HOTEL_SHELL if first == "Hotel" else (w, d)
+        CUR.clear()
+        CUR.update(theme=theme, floors=n, facade=facade, extra=extra, W=W, D=D, seed=seed)
+        lay = {}
+        if theme != "hotel":
+            lay = {"islands": grid(theme, w, d, theme == "grocery"), "isl_fixed": True}
+        city = {"front": front, "shell": shell, "aisles": aisles, "lay": lay, "lobby": lobby}
+        clear()
+        ob, cols = house("Shop_" + first, w, d, F0, WORN.get(wall, wall), "c_roof", True, accent, seed=seed, theme=theme, layout=idx, city=city)
+        export(shop_parts(ob), "Shop_" + first)
+        boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
+        print("CITY SHOP", first, theme, w, "x", d, "storeys", n + 1, "shell", W, "x", D)
+    cpath = os.path.join(DATA, "colliders.json")
+    built = {e["m"] for e in boxes}
+    old = json.load(open(cpath)).get("models", []) if os.path.exists(cpath) else []
+    keep = [e for e in old if e["m"] not in built]
+    json.dump({"models": keep + boxes}, open(cpath, "w"))
+    rpath = os.path.join(DATA, "shop_rooms.json")
+    rooms = {e["m"]: e for e in _ns["SHOP_ROOMS"]}
+    old = json.load(open(rpath)).get("shops", []) if os.path.exists(rpath) else []
+    seen = set()
+    out = []
+    for e in old:                                       # keep the file's order; replace the rebuilt ones in place
+        out.append(rooms.get(e["m"], e))
+        seen.add(e["m"])
+    out += [e for k, e in rooms.items() if k not in seen]
+    json.dump({"shops": out}, open(rpath, "w"), indent=0)
+
+
+main()

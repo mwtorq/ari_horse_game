@@ -137,15 +137,46 @@ namespace Ranch.EditorTools
             catch (Exception e) { Debug.LogWarning("[Style] skipped: " + e); }
 
             MemoryReport();
+            FreeEditorMemory("after the stills");
             // Static batching off and far places' meshes moved to Resources (B800-B802), before the land is streamed,
             // so the check stills of a place stand on its ground.
             try { RanchMemoryBuild.Prepare(scene, Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }
             catch (Exception e) { Debug.LogWarning("[Memory] memory steps skipped: " + e); }
+            FreeEditorMemory("after the memory steps");
             // Far land loads only near the player (B540). Last, after every still.
             try { RanchTileStream.Prepare(scene); }
             catch (Exception e) { Debug.LogWarning("[Ranch] land streaming skipped: " + e); }
 
+            // Let go of everything the scene builders and stills loaded before the player is built (B809: the CI
+            // container peaked at 12.97 of 13 GB in the player build, with about 9.6 GB still held from building
+            // the scene). BuildPlayer opens the saved scene again by itself.
+            FreeEditorMemory("before the player build");
             return scene;
+        }
+
+        /// <summary>Closes the open scene and frees every asset nothing still uses, then logs the editor's memory
+        /// (B809). Statics that scripts hold are kept as roots, so nothing a later step still reads goes away.</summary>
+        internal static void FreeEditorMemory(string when)
+        {
+            try
+            {
+                long before = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576;
+                AssetDatabase.SaveAssets();
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                EditorUtility.UnloadUnusedAssetsImmediate(true);
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                GC.Collect();
+                long after = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576;
+                Debug.Log($"[Memory] editor freed {when}: allocated {before} -> {after} MB, managed heap {UnityEngine.Profiling.Profiler.GetMonoHeapSizeLong() / 1048576} MB, " +
+                          $"system {GetProcessMb()} MB");
+            }
+            catch (Exception e) { Debug.LogWarning("[Memory] editor free skipped: " + e.Message); }
+        }
+
+        static long GetProcessMb()
+        {
+            try { return System.Diagnostics.Process.GetCurrentProcess().WorkingSet64 / 1048576; } catch (Exception) { return -1; }
         }
 
         [MenuItem("Ranch/Save Editor Screenshot")]
@@ -347,6 +378,33 @@ namespace Ranch.EditorTools
                         prints.ClearStill();
                     }
                     if (added) UnityEngine.Object.DestroyImmediate(face);
+                }
+                // Resting a hind leg (B1002): the left hind cocked on its toe and that hip dropped, from the side and
+                // behind on the resting side.
+                if (calm != null)
+                {
+                    var rest = horse.GetComponent<Ranch.RanchHorseRest>();
+                    bool addedRest = rest == null;
+                    if (addedRest) rest = horse.gameObject.AddComponent<Ranch.RanchHorseRest>();
+                    calm.SampleAnimation(anim.gameObject, 1.4f);
+                    bool posed = rest.PoseForStill(0, out Vector3 toe);
+                    float onSide = Vector3.Dot(toe - t.position, t.right) >= 0f ? 1f : -1f;
+                    Vector3 hind = t.position - t.forward * 0.55f;
+                    // From a little above, so the hooves show over the grass; the same view without the rest beside it.
+                    cam.fieldOfView = 34f;
+                    cam.transform.position = hind + t.right * (onSide * 2.7f) - t.forward * 1.9f + Vector3.up * 1.7f;
+                    cam.transform.LookAt(hind + Vector3.up * 0.4f);
+                    Render(cam, Path.Combine(dir, "ranch-head-rest-leg.png"), 1280, 720);
+                    // The grass covers the hooves: once more without it, to check the tipped toe meets the ground.
+                    var lawns = Terrain.activeTerrains;
+                    var drew = new bool[lawns.Length];
+                    for (int i = 0; i < lawns.Length; i++) { drew[i] = lawns[i].drawTreesAndFoliage; lawns[i].drawTreesAndFoliage = false; }
+                    Render(cam, Path.Combine(dir, "ranch-head-rest-leg-nograss.png"), 1280, 720);
+                    for (int i = 0; i < lawns.Length; i++) lawns[i].drawTreesAndFoliage = drew[i];
+                    calm.SampleAnimation(anim.gameObject, 1.4f);
+                    Render(cam, Path.Combine(dir, "ranch-head-rest-leg-off.png"), 1280, 720);
+                    Debug.Log($"[Ranch] rest-leg still: posed {posed}, resting toe {toe - t.position}");
+                    if (addedRest) UnityEngine.Object.DestroyImmediate(rest);
                 }
             }
             catch (Exception e) { Debug.LogWarning("[Ranch] head stills failed: " + e.Message); }
