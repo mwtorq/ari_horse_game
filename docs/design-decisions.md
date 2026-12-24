@@ -382,9 +382,12 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 20 (B333):** the rider's face shows emotion during the call with Mom.
 - **Dec 23 (B582):** opening background sounds normal and simple, fit for New York City.
 - **Dec 23 (B586):** the opening can't be skipped the first time on a device or for the first profile; after that it always can.
-- **Dec 24 (B691):** nothing from the game's own screen shows during the opening (no coin or gem icons, no empty boxes); what people say comes in the speech bubble, two lines at a time.
+- **Dec 24 (B691):** nothing from the game's own screen shows during the opening (no coin or gem icons, no empty boxes); what people say comes in the speech bubble (sized to each statement since B694, below), ~~two lines at a time~~.
 - **Dec 24 (B692):** no spooky sound when the mystery of the ranch land is mentioned ("not helpful"). The far-off siren is gone; the scene keeps only its plain, quiet city sounds. The long ringing chime on the drive in is gone too; only a short, soft, bright chime marks "like another world".
 - **Dec 24 (B693):** crying in the opening shows real tears: brows pinched up, lowered lids, trembling mouth, wet eyes and tears down the cheeks; moods blend smoothly, never snap.
+- **Dec 24 (B694):** in the opening, the speech bubble sizes itself to each statement ("It should adjust size based on the statement"; whole statement at once, also when it runs 3 or more lines) and never sits over the phone or other key imagery.
+- **Dec 24 (B695, B697):** the opening always ends by handing over to the game, and has a Skip button on every viewing after the first (see B586).
+- **Dec 24 (B696):** the car rolls smoothly to a stop when it parks; no twitch.
 
 ## 16. Time, seasons, sleep and staying out
 

@@ -527,7 +527,7 @@ namespace Opening.EditorTools
                     var story = storyGo.AddComponent<OpeningStory>();
                     try
                     {
-                        story.PoseForStill(true, "Mom", "The old folks there still say the land keeps its secrets, and only tells them to people it trusts.");
+                        story.PoseForStill(true, "Mom", "She swore it was like stepping into another world. Strange lights some nights. Horses that seem to understand every word.", stage, cam);
                         foreach (var device in new[] { "iphone", "ipad" })
                             HorseChapter.UiLook.EditorTools.HudShots.Still(cam, Path.Combine(dir, "opening-hud-" + device + ".png"), device);
                     }

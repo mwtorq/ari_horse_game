@@ -131,7 +131,15 @@ namespace Opening
             lp.cutoffFrequency = 1600f;
         }
 
-        void Start() { Running = true; MuteWorld(true); QuietGameGui(true); StartCoroutine(Run()); }
+        void Start()
+        {
+            // Skippable from the second time the opening starts on this device, even if the first never reached
+            // its end (B586; user, Dec 24 2026: "There is no skip button on subsequent viewings").
+            seenBefore = PlayerPrefs.GetInt(SeenKey, 0) == 1;
+            PlayerPrefs.SetInt(SeenKey, 1);
+            PlayerPrefs.Save();
+            Running = true; MuteWorld(true); QuietGameGui(true); StartCoroutine(Run());
+        }
 
         // ------------------------------------------------------------------ the game's own on-screen things
 
@@ -174,8 +182,9 @@ namespace Opening
 
         /// <summary>For editor stills of the opening's screen: a line in the bubble with the game's own screen
         /// switched off, as while the story plays (true), or everything put back (false).</summary>
-        public void PoseForStill(bool on, string speakerName = "", string text = "")
+        public void PoseForStill(bool on, string speakerName = "", string text = "", OpeningStage onStage = null, Camera view = null)
         {
+            stage = onStage; camera3d = view; headBone = null;
             Running = on;
             QuietGameGui(on);
             if (on) Say(speakerName, text);
@@ -183,8 +192,12 @@ namespace Opening
         }
 
         /// <summary>Picks up anything that starts while the opening plays (the ranch's scripts as the drive comes in).</summary>
+        float endingAt = -1f;
+
         void KeepQuiet()
         {
+            // Whatever happens in the last move, the story hands over to the game (it must never hang).
+            if (endingAt >= 0f && Time.unscaledTime - endingAt > 6f) { endingAt = -1f; Debug.LogWarning("[Opening] the ending overran; handing over to the game"); StopAllCoroutines(); OpeningFade.FromBlack(0.6f); if (camera3d != null && camSaved) camera3d.fieldOfView = camFov; End(); return; }
             if (Running && Time.unscaledTime - quietAt > 1f) { quietAt = Time.unscaledTime; QuietGameGui(true); }
         }
 
@@ -546,7 +559,8 @@ namespace Opening
         /// new device, the first profile) the opening can't be skipped; afterwards it always can (user rule,
         /// Dec 23, 2026, B586). A second profile on the device can always skip.</summary>
         const string SeenKey = "opening_played_on_device";
-        static bool CanSkip => PlayerPrefs.GetInt(SeenKey, 0) == 1 || (Profiles.All != null && Profiles.All.Count > 1);
+        static bool seenBefore;
+        static bool CanSkip => seenBefore || (Profiles.All != null && Profiles.All.Count > 1);
 
         void End()
         {
@@ -735,7 +749,7 @@ namespace Opening
         }
 
         // What is said shows in the game's speech bubble: two lines at a time, a tap (or time) for the next (B691).
-        readonly HorseChapter.UiLook.SpeechBubble bubble = new HorseChapter.UiLook.SpeechBubble();
+        readonly HorseChapter.UiLook.SpeechBubble bubble = new HorseChapter.UiLook.SpeechBubble { LineLimit = 0 };
 
         void Say(string speakerName, string text)
         {
@@ -751,7 +765,7 @@ namespace Opening
             if (skip) yield break;
             Say(speakerName, text);
             yield return null;                          // one frame drawn, so the bubble has split its pages
-            float per = secs * 0.55f + 0.9f;            // reading time for each two-line page
+            float per = secs + 0.6f;                    // the whole statement shows at once: its full reading time
             float until = Time.unscaledTime + per + text.Length * 0.012f;
             while (!skip)
             {
@@ -880,7 +894,7 @@ namespace Opening
             float soundAt = driveAt + Mathf.Max(0f, D - ArriveStop);
             bool soundOn = false, chimed = false, yard = false, doorShut = false;
             float t0 = Time.unscaledTime, stoppedAt = -1f;
-            float carV = 0f;                                               // the car's speed last frame, for its lean
+            float carV = 0f, carAcc = 0f;                                  // the car's speed last frame and eased acceleration, for its lean
             Vector3 yardPos = OpeningDrive.YardCamera();
             flying = true;
             StartCoroutine(Fade(0f, 1.8f));
@@ -891,7 +905,12 @@ namespace Opening
                 {
                     float ds = Mathf.Min(L - s, OpeningDrive.Speed(s) * dt);
                     s += ds;
-                    OpeningDrive.Pose(s, car, out carPos, out carRot, out steer);
+                    OpeningDrive.Pose(s, car, out carPos, out var poseRot, out steer);
+                    // Parking: the wheels straighten and the body settles smoothly over the last metres, with no
+                    // twitch from the ground under each wheel or the end of the path (user, Dec 24 2026).
+                    float leftM = L - s;
+                    steer *= Mathf.Clamp01(leftM / 4f);
+                    carRot = leftM < 12f ? Quaternion.Slerp(carRot, poseRot, 1f - Mathf.Exp(-dt * Mathf.Lerp(2f, 12f, leftM / 12f))) : poseRot;
                     car.transform.SetPositionAndRotation(carPos, carRot);
                     car.Roll(ds, steer);
                     if (s >= L - 0.001f && stoppedAt < 0f) stoppedAt = t;
@@ -899,7 +918,9 @@ namespace Opening
                 {
                     // Lean on the springs: dip under braking, roll in the bend, rock to rest after the stop.
                     float v = t >= driveAt && s < L && dt > 1e-4f ? OpeningDrive.Speed(s) : 0f;
-                    float acc = dt > 1e-4f ? Mathf.Clamp((v - carV) / dt, -6f, 6f) : 0f;
+                    float accNow = dt > 1e-4f ? Mathf.Clamp((v - carV) / dt, -3f, 3f) : 0f;
+                    carAcc = Mathf.Lerp(carAcc, accNow, 1f - Mathf.Exp(-dt * 6f));        // eased, so the stop is a soft settle, not a kick
+                    float acc = carAcc;
                     float lat = v * v * (steer / 1.6f) * Mathf.Deg2Rad / 2.5f;   // steer is 1.6 x the heading change over 2.5 m
                     car.Lean(acc, lat, dt);
                     carV = v;
@@ -958,6 +979,7 @@ namespace Opening
             card = "";
             Say(null, null);
             flying = true;
+            endingAt = Time.unscaledTime;
             // You step out: the view comes down from the yard to your own eyes by the driver's door, with no fade
             // (B589). Skipped, or with no player to stand there, it fades as before.
             bool stepped = !skip && stoppedAt >= 0f && StepOut(car);
@@ -1007,7 +1029,7 @@ namespace Opening
             {
                 float u = Mathf.SmoothStep(0f, 1f, t / secs);
                 // Keep the car in view while coming down over it, then turn to where you will look.
-                Vector3 pos = Bezier(new[] { a, mid, b }, u);
+                Vector3 pos = (1f - u) * (1f - u) * a + 2f * (1f - u) * u * mid + u * u * b;    // (Bezier() wants four points; three threw and froze the ending)
                 Vector3 toCar = carAt - pos;
                 Quaternion onCar = toCar.sqrMagnitude > 1f ? Quaternion.LookRotation(toCar) : rb;
                 Quaternion look = Quaternion.Slerp(Quaternion.Slerp(ra, onCar, Mathf.Clamp01(u * 2.5f)), rb, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.45f, 1f, u)));
@@ -1111,6 +1133,25 @@ namespace Opening
             finally { StoryDraws(false); }
         }
 
+        Transform headBone;
+
+        /// <summary>Where her head is on screen (GUI pixels), or nothing when it is out of view.</summary>
+        Rect FaceRect()
+        {
+            if (stage == null || stage.rider == null || camera3d == null || fullPhoto != null) return Rect.zero;
+            if (headBone == null)
+            {
+                var an = stage.rider.GetComponentInChildren<Animator>();
+                headBone = an != null && an.isHuman ? an.GetBoneTransform(HumanBodyBones.Head) : null;
+                if (headBone == null) return Rect.zero;
+            }
+            Vector3 c = headBone.position + Vector3.up * 0.08f;
+            Vector3 sp = camera3d.WorldToScreenPoint(c);
+            if (sp.z < 0.1f) return Rect.zero;
+            float r = Mathf.Abs(camera3d.WorldToScreenPoint(c + camera3d.transform.up * 0.17f).y - sp.y);
+            return new Rect(sp.x - r, Screen.height - sp.y - r, r * 2f, r * 2f);
+        }
+
         void DrawGUI()
         {
             Styles();
@@ -1149,7 +1190,15 @@ namespace Opening
 
             if (line.Length > 0 && fullPhoto == null)
             {
+                // The whole statement in one bubble sized to it, along the top or bottom edge, whichever keeps
+                // off the phone and her face (user, Dec 24 2026).
                 int u = Mathf.Max(13, Ranch.RanchHud.FontBase / 30);
+                bubble.DockToEdge = true;
+                bubble.TopInset = !flying && CanSkip ? Mathf.Max(30f, H * 0.07f) * 1.5f : 0f;      // under the Skip button
+                bubble.KeepClear.Clear();
+                if (phoneRect.width > 4f) bubble.KeepClear.Add(phoneRect);
+                Rect face = FaceRect();
+                if (face.width > 4f) bubble.KeepClear.Add(face);
                 if (bubble.Draw(speaker, null, u)) tapped = true;
             }
 
