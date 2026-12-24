@@ -1,0 +1,2 @@
+## backlog: Open
+| B1059 | Bus passengers: people get on and off city buses at their stops; darker tinted bus glass; bus shelters with a bench and stop sign where the buses stop | built, awaiting your check | Coordinator (follow-up to the user's "city needs activity!") | 2026-12-24 | CityLife.BusStopped boarding/alighting; CityLifeBuild.BusStops: shelters on ~1 street in 3 where the sidewalk is clear, buses stop only there (CityLife.busStops); stills city-life-bus, city-life-shelter | B1057 |

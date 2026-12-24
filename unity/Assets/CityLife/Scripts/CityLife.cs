@@ -32,6 +32,8 @@ namespace CityLife
         public int[] segA = new int[0], segB = new int[0];
         [Tooltip("Sidewalk corner points (world x, z) and the way into their block (unit x, z).")]
         public Vector2[] corners = new Vector2[0], cornerIn = new Vector2[0];
+        /// <summary>Bus stops (B1059): where each shelter meets the curb, and the way buses at it face.</summary>
+        public Vector2[] busStops = new Vector2[0], busStopDir = new Vector2[0];
         [Tooltip("Sidewalk pieces between corners: along a block side, or across a street.")]
         public int[] walkA = new int[0], walkB = new int[0];
         public bool[] walkCross = new bool[0];
@@ -210,6 +212,22 @@ namespace CityLife
         }
 
         public static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
+
+        /// <summary>How far along a lane (from <paramref name="start"/>, heading <paramref name="dir"/>) a bus should
+        /// stop for a shelter beside it, or -1 for none on this street.</summary>
+        public float BusStopAlong(Vector3 start, Vector3 dir, float len)
+        {
+            for (int i = 0; i < busStops.Length; i++)
+            {
+                if (Vector2.Dot(busStopDir[i], new Vector2(dir.x, dir.z)) < 0.9f) continue;
+                Vector3 v = new Vector3(busStops[i].x - start.x, 0f, busStops[i].y - start.z);
+                float along = Vector3.Dot(v, dir);
+                float side = Vector3.Dot(v, new Vector3(dir.z, 0f, -dir.x));
+                if (along < 8f || along > len - 2f || side < 2f || side > 9f) continue;
+                return along - 3f;                                          // the doors either side of the shelter
+            }
+            return -1f;
+        }
 
         public static bool Seen(Camera cam, Vector3 p, float far = 160f)
         {

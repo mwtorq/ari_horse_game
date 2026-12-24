@@ -105,8 +105,8 @@ namespace CityLife
             pts.Add(a + d * CityLife.StopBack + r * CityLife.LaneOff);
             pts.Add(b - d * CityLife.StopBack + r * CityLife.LaneOff);
             SetPts();
-            // A bus stop on about every other block, half way along.
-            stopAt = bus && Length > 30f && Random.value < 0.55f ? Length * Random.Range(0.4f, 0.6f) : -1f;
+            // At the bus shelters along the street (B1059).
+            stopAt = bus ? life.BusStopAlong(pts[0], d, Length) : -1f;
         }
 
         /// <summary>Through the crossing <c>to</c>, from this street's stop line onto the street toward <c>next</c>.</summary>

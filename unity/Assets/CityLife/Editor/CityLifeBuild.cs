@@ -184,6 +184,9 @@ namespace CityLife.EditorTools
             cl.walkB = walks.Select(w => cmap[w.b]).ToArray();
             cl.walkCross = walks.Select(w => w.cross).ToArray();
 
+            // ---------------------------------------------------------------- bus stops
+            int shelters = BusStops(cl, life.transform);
+
             // ---------------------------------------------------------------- pools
             // Buses go in among the cars (at 3rd, 8th and 13th), since the game uses the pool from the front: two of
             // them on 3 GB devices, which take the first 10.
@@ -195,7 +198,7 @@ namespace CityLife.EditorTools
             cl.walkers = BuildWalkers(life.transform);
             Debug.Log($"[CityLife] street map: {blocks.Count} blocks, {cl.nodes.Length} crossings, {cl.segA.Length} streets ({blockedStreets} streets blocked by buildings or joined blocks), " +
                       $"{cl.corners.Length} sidewalk corners, {walks.Count(w => !w.cross)} sidewalk sides, {walks.Count(w => w.cross)} street crossings; " +
-                      $"{cl.cars.Length} cars and buses, {cl.walkers.Length} walkers, {zones} city sound zones; road y {roadY:0.00}, sidewalk y {walkY:0.00}");
+                      $"{cl.cars.Length} cars and buses, {cl.walkers.Length} walkers, {zones} city sound zones, {shelters} bus shelters; road y {roadY:0.00}, sidewalk y {walkY:0.00}");
         }
 
         static Vector2Int Grid(Vector2 c, float x, float z) => new Vector2Int(Mathf.RoundToInt((x - c.x) / Cell), Mathf.RoundToInt((z - c.y) / Cell));
@@ -539,6 +542,15 @@ namespace CityLife.EditorTools
         static Material TownMat(string name, Color? want)
         {
             if (townMats.TryGetValue(name, out var m) && m != null) return m;
+            if (name == "sh_glass")
+            {
+                // The shelters' panels: pale frosted glass.
+                m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "BusShelter_Glass" };
+                m.SetColor("_BaseColor", new Color(0.55f, 0.63f, 0.67f));
+                m.SetFloat("_Smoothness", 0.5f);
+                townMats[name] = m;
+                return m;
+            }
             if (name == "t_glass")
             {
                 // The bus's own tinted glass: dark and glossy, so the band of windows reads as glass and not pale paint.
@@ -565,6 +577,66 @@ namespace CityLife.EditorTools
             }
             townMats[name] = m;
             return m;
+        }
+
+        // ------------------------------------------------------------------ bus shelters (B1059)
+
+        /// <summary>Bus shelters on about one street in three, mid-block on the right-hand sidewalk for one way of
+        /// travel: a glazed back and sides, a roof, a bench and a blue stop sign by the curb. One shared mesh; each
+        /// one only where the sidewalk is clear and leaves the walkers' line (29.4 m from the block's center) open.</summary>
+        static int BusStops(CityLife cl, Transform root)
+        {
+            var holder = new GameObject("Bus shelters").transform;
+            holder.SetParent(root, false);
+            holder.position = Vector3.zero;
+            var model = ShelterModel(holder);
+            model.SetActive(false);
+            var rnd = new System.Random(1059);
+            var stops = new List<Vector2>(); var dirs = new List<Vector2>();
+            for (int s = 0; s < cl.segA.Length; s++)
+            {
+                if (rnd.Next(3) != 0) continue;
+                bool fwd = rnd.Next(2) == 0;
+                Vector3 pa = cl.NodePos(fwd ? cl.segA[s] : cl.segB[s]), pb = cl.NodePos(fwd ? cl.segB[s] : cl.segA[s]);
+                Vector3 d = CityLife.Flat(pb - pa).normalized, r = new Vector3(d.z, 0f, -d.x);
+                Vector3 c = Vector3.Lerp(pa, pb, 0.5f) + d * (float)(rnd.NextDouble() * 10.0 - 5.0) + r * 9.6f;
+                c.y = cl.walkY;
+                var rot = Quaternion.LookRotation(-r, Vector3.up);          // open side toward the street
+                if (!Clear(c + Vector3.up * 1.4f, new Vector3(2.6f, 1.2f, 1.0f), rot)) continue;
+                var go = UnityEngine.Object.Instantiate(model, holder);
+                go.name = "BusShelter_" + stops.Count;
+                go.transform.SetPositionAndRotation(c, rot);
+                go.SetActive(true);
+                Vector3 curb = c - r * 2.4f;
+                stops.Add(new Vector2(curb.x, curb.z));
+                dirs.Add(new Vector2(d.x, d.z));
+            }
+            cl.busStops = stops.ToArray();
+            cl.busStopDir = dirs.ToArray();
+            return stops.Count;
+        }
+
+        static GameObject ShelterModel(Transform parent)
+        {
+            var b = new Boxes();
+            // +z faces the street; x along it.
+            foreach (float x in new[] { -1.95f, 1.95f })
+                foreach (float z in new[] { -0.7f, 0.65f })
+                    b.Add("t_iron", new Vector3(x, 1.2f, z), new Vector3(0.08f, 2.4f, 0.08f));
+            b.Add("t_iron", new Vector3(0f, 2.47f, -0.02f), new Vector3(4.3f, 0.1f, 1.75f));          // roof
+            b.Add("t_white", new Vector3(0f, 2.4f, 0.8f), new Vector3(4.3f, 0.18f, 0.06f));           // fascia
+            b.Add("sh_glass", new Vector3(0f, 1.3f, -0.72f), new Vector3(3.84f, 1.9f, 0.03f));        // back
+            foreach (float x in new[] { -1.97f, 1.97f })
+                b.Add("sh_glass", new Vector3(x, 1.3f, -0.1f), new Vector3(0.03f, 1.9f, 1.1f));       // sides
+            b.Add("t_iron", new Vector3(0f, 0.46f, -0.45f), new Vector3(2.6f, 0.06f, 0.42f));         // bench
+            foreach (float x in new[] { -1.1f, 1.1f })
+                b.Add("t_iron", new Vector3(x, 0.22f, -0.45f), new Vector3(0.06f, 0.44f, 0.36f));
+            // Stop sign by the curb, off the shelter's downstream end.
+            b.Add("t_iron", new Vector3(2.5f, 1.45f, 1.0f), new Vector3(0.07f, 2.9f, 0.07f));
+            b.Add("t_blue", new Vector3(2.5f, 2.55f, 1.0f), new Vector3(0.04f, 0.55f, 0.45f));
+            b.Add("t_white", new Vector3(2.5f, 2.62f, 1.0f), new Vector3(0.05f, 0.12f, 0.34f));
+            b.Add("t_white", new Vector3(2.5f, 2.42f, 1.0f), new Vector3(0.05f, 0.06f, 0.24f));
+            return b.Build("BusShelter", parent, "t_blue", new Color(0.12f, 0.28f, 0.62f));
         }
 
         // ------------------------------------------------------------------ city sound (B1056)
@@ -665,7 +737,7 @@ namespace CityLife.EditorTools
             var cl = UnityEngine.Object.FindFirstObjectByType<CityLife>(FindObjectsInactive.Include);
             var cam = Camera.main;
             if (cl == null || cam == null || cl.nodes.Length == 0) { Debug.Log("[CityLife] stills skipped"); return; }
-            string[] names = { "city-life-street.png", "city-life-crossing.png", "city-life-rider.png", "city-life-bus.png" };
+            string[] names = { "city-life-street.png", "city-life-crossing.png", "city-life-rider.png", "city-life-bus.png", "city-life-shelter.png" };
             if (!names.Any(n => Ranch.EditorTools.ShotFilter.Want(Path.Combine(dir, n)))) return;
             // The crossing nearest the city center with streets on all four sides.
             int node = -1; float best = float.MaxValue;
@@ -784,6 +856,23 @@ namespace CityLife.EditorTools
                     cam.transform.position = bp + side * 10f + fwd * 9f + Vector3.up * (cl.walkY - cl.roadY + 1.7f);
                     cam.transform.LookAt(bp + fwd * 1.5f + Vector3.up * 1.6f);
                     Render(render, cam, dir, names[3]);
+                }
+                // The bus shelter nearest the crossing, with the bus drawn up beside it.
+                if (shotBus != null && cl.busStops.Length > 0)
+                {
+                    int bi = 0; float bd = float.MaxValue;
+                    for (int i = 0; i < cl.busStops.Length; i++)
+                    {
+                        float dd = (cl.busStops[i] - new Vector2(c0.x, c0.z)).sqrMagnitude;
+                        if (dd < bd) { bd = dd; bi = i; }
+                    }
+                    Vector3 d = new Vector3(cl.busStopDir[bi].x, 0f, cl.busStopDir[bi].y), r = new Vector3(d.z, 0f, -d.x);
+                    Vector3 curb = new Vector3(cl.busStops[bi].x, cl.roadY, cl.busStops[bi].y);
+                    shotBus.transform.SetPositionAndRotation(curb - r * 4.8f - d * 3f, Quaternion.LookRotation(d, Vector3.up));
+                    cam.fieldOfView = 50f;
+                    cam.transform.position = curb + r * 2.4f + d * 14f + r * 0.3f + Vector3.up * (cl.walkY - cl.roadY + 1.7f);
+                    cam.transform.LookAt(curb + r * 1.5f - d * 2f + Vector3.up * 1.3f);
+                    Render(render, cam, dir, names[4]);
                 }
             }
             catch (Exception e) { Debug.LogWarning("[CityLife] stills failed: " + e); }
