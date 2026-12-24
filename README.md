@@ -221,6 +221,9 @@ Farther out:
   The Central Park café has beadboard wainscot and park prints on its inner wall, white ceiling beams, potted palms and a menu easel.
   The Post Office hall has plaster beams across its ceiling, a hanging "STAMPS PARCELS" sign over the counter, a parcel trolley, palms by the doors and a map of the postal routes.
   The museum's dinosaur has a spine of vertebrae, a long tail, a jaw with teeth and clawed toes, behind a brass rail, with fossil panels and a timeline on the hall walls.
+  The cathedral nave has a ribbed stone vault, with diagonal ribs crossing each bay and gilt bosses where they meet.
+  The Police Station and the hospital have suspended tile ceilings with lit panels; the police lobby has a wainscot, a clock, a city map and plants, and the hospital has handrails, a green guide line on the floor to the ward and landscape prints.
+  The fire station has steel beams and joists over the engines, painted bay lines, trench drains, wheel chocks, a hose drying rack and caged work lamps.
   It also has a Main Street of shops, a market square and the Grand Hotel, with the City Horse Market on the southwest edge where the road comes in and a gem mine just outside
 - **desert** dunes and a desert village to the southwest
 - snowy **tundra** and a winter village to the southeast
