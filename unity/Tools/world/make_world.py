@@ -1429,7 +1429,7 @@ for a_ in range(-7, 8):
 print("orchard trees", _on)
 # Shade trees on the east ridge (B1020): an old oak by the churchyard gate, two at the winery, a few along the vines.
 for tx_, tz_, pk_, ts_ in ((P["chapel"][0] - 6, P["chapel"][1] + 34, "TreeA", 1.45), (P["chapel"][0] + 24, P["chapel"][1] + 30, "TreeC", 1.1),
-                           (P["winery"][0] - 14, P["winery"][1] + 18, "TreeB", 1.2), (P["winery"][0] - 12, P["winery"][1] - 16, "TreeA", 1.05),
+                           (P["winery"][0] - 14, P["winery"][1] + 18, "TreeB", 1.2), (P["winery"][0] - 6, P["winery"][1] - 28, "TreeA", 1.05),
                            (P["vineyard"][0] - 30, P["vineyard"][1] + 58, "TreeC", 1.0), (P["vineyard"][0] + 30, P["vineyard"][1] - 60, "TreeB", 0.95)):
     trees.append((tx_, tz_, PI[pk_], ts_, yt.uniform(0, 360)))
 # Cottonwood Spring and the Red Bluffs stand in open range (B1017, B1016): clear the forest round the spring
@@ -2861,8 +2861,11 @@ for x_ in np.arange(BLUFF_LINE[0][0] + 20, BLUFF_LINE[-1][0] - 20, 17.0):
         for d_, s_ in ((22.5, 1.25), (17.0, 1.0)):
             sc_, dd_ = s_ * float(rng_w.uniform(0.85, 1.15)), d_ + float(rng_w.uniform(-1.5, 1.5))
             bx_ = xx_ + float(rng_w.uniform(-3, 3))                               # its foot sits on the lower side
-            put("BluffLedge", bx_, zl_ + sd_ * dd_, r=-yaw_ + float(rng_w.uniform(-8, 8)), s=sc_, col=2,
-                y=ground(bx_, zl_ + sd_ * (dd_ + 3.4 * sc_)) - 0.6)
+            y_ = ground(bx_, zl_ + sd_ * (dd_ + 3.4 * sc_)) - 0.6
+            sy_ = min(0.8 * sc_, (ground(bx_, zl_) - 2.5 - y_) / 9.0)             # its top stays under the crest,
+            if sy_ < 0.3:                                                         # so it reads as a band of rock
+                continue                                                          # in the bank, not stacked on top
+            put("BluffLedge", bx_, zl_ + sd_ * dd_, r=-yaw_ + float(rng_w.uniform(-8, 8)), s=[sc_, sy_, sc_], col=2, y=y_)
             _bln += 1
 print("bluff ledges", _bln)
 _bt = ROADS[WR0 + 4]["pts"][-1]
