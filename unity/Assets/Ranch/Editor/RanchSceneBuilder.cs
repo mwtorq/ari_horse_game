@@ -1192,6 +1192,11 @@ namespace Ranch.EditorTools
 
         /// <summary>Three wild herds of five to seven. They are built parked out on the land; RanchHerd moves
         /// each one to a random open spot when the game starts.</summary>
+        // Wild Horse Flats (world data places list): middle and size of the open ground, and its herd.
+        static readonly Vector3 FlatsCenter = new Vector3(-3000f, 0f, 420f);
+        const float FlatsRadius = 380f;
+        const int FlatsHerdSize = 8;
+
         static RanchHerd[] BuildHerds(Layout layout, Transform parent)
         {
             var specs = (layout.horses ?? new HorseSpec[0])
@@ -1207,17 +1212,24 @@ namespace Ranch.EditorTools
             string[] kinds = { "mare", "mare", "mare", "colt", "filly", "mare", "stallion" };
             Vector3 center = B2U(2f, 10f, 0f);
             var used = new HashSet<string>();
-            for (int k = 0; k < sizes.Length; k++)
+            // With the world present, one more herd lives out on Wild Horse Flats, the open grass on the old sea
+            // bed about 3 km west of the ranch (map place at Unity x -3000, z 420, radius 380 m; sea thread, Dec 24).
+            bool flats = AppDomain.CurrentDomain.GetAssemblies().Any(asm => asm.GetType("World.EditorTools.WorldBuilder") != null);
+            int herdCount = sizes.Length + (flats ? 1 : 0);
+            for (int k = 0; k < herdCount; k++)
             {
-                var go = new GameObject("Herd" + (k + 1));
+                bool onFlats = k == sizes.Length;
+                var go = new GameObject(onFlats ? "HerdWildHorseFlats" : "Herd" + (k + 1));
                 go.transform.SetParent(root, false);
                 // Herds 4 and 5 sit between the first three, a little farther out.
                 float ang = (k < 3 ? 40f + 120f * k : 100f + 120f * (k - 3)) * Mathf.Deg2Rad, hr = k < 3 ? 150f : 200f;
                 float bx = 2f + Mathf.Sin(ang) * hr, by = 10f + Mathf.Cos(ang) * hr;
+                if (onFlats) { bx = -FlatsCenter.x; by = -FlatsCenter.z; }          // B2U(x, y) = (-x, z, -y)
                 go.transform.position = B2U(bx, by, 0f);
                 var herd = go.AddComponent<RanchHerd>();
                 var members = new List<RanchHorse>();
-                for (int i = 0; i < sizes[k]; i++)
+                int count = onFlats ? FlatsHerdSize : sizes[k];
+                for (int i = 0; i < count; i++)
                 {
                     // Mostly the lighter model; one of the other in each herd.
                     var src = i == 2 && specs.Length > 1 ? light[light.Length - 1] : light[0];
@@ -1239,7 +1251,7 @@ namespace Ranch.EditorTools
                         pos = new[] { bx + Mathf.Sin(a) * r, by + Mathf.Cos(a) * r }, rot = rng.Next(360),
                     };
                     var horse = BuildHorse(spec, root);
-                    horse.gameObject.name = $"Wild{k + 1}_{i + 1}";
+                    horse.gameObject.name = onFlats ? $"WildFlats_{i + 1}" : $"Wild{k + 1}_{i + 1}";
                     horse.wild = true;
                     horse.coatTint = coat.tint;
                     horse.coatTextures = coats.Select(c => Tex(c.tex)).ToArray();
@@ -1259,6 +1271,12 @@ namespace Ranch.EditorTools
                     members.Add(horse);
                 }
                 herd.members = members.ToArray();
+                if (onFlats)
+                {
+                    // It roams the whole of the Flats and is put down only once its land has streamed in (RanchHerd).
+                    herd.roamCenter = FlatsCenter;
+                    herd.roamRadius = FlatsRadius;
+                }
                 herd.ranchCenter = center;
                 herd.minRange = 110f;
                 herd.maxRange = 215f;
