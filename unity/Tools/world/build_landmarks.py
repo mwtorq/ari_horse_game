@@ -2280,6 +2280,24 @@ def cinema(m):
     for k in range(12):
         a_ = 2 * math.pi * k / 12
         m.box("lamp_bulb", (math.cos(a_) * 1.05, lc - 1.0 + math.sin(a_) * 1.05, LH - 0.58), (0.1, 0.1, 0.1))
+    # realism pass: popcorn tubs and cups on the counter, a "NOW SHOWING" board, a horse film standee, a drinks
+    # fridge and a waste bin by the screen doors
+    for k in range(4):
+        m.cyl(("t_red", "t_white")[k % 2], (0.6 + k * 0.4, cy - 0.15, 1.32), 0.1, 0.25, sides=10, r1=0.13)
+        m.cyl("g_gold", (0.6 + k * 0.4, cy - 0.15, 1.57), 0.11, 0.06, sides=10)
+    m.box("g_black", (0, ly1 - 0.06, LH - 1.2 if LH > 5 else 3.0), (4.0, 0.04, 0.5))
+    text(m, "NOW SHOWING", 0, ly1 - 0.09, LH - 1.2 if LH > 5 else 3.0, 0.26, "g_gold", depth=0.01)
+    sx_, sy_ = -(iw / 2 - 2.2), ly0 + 3.6                                  # a cardboard standee of a film horse
+    m.box("t_white", (sx_, sy_, 0.05), (1.0, 0.4, 0.1))
+    m.box("g_leather", (sx_, sy_, 1.2), (1.4, 0.03, 0.7))
+    m.box("g_leather", (sx_ + 0.6, sy_, 1.65), (0.35, 0.03, 0.6), rot=(0, math.radians(-30), 0))
+    for e in (-0.5, -0.25, 0.3, 0.55):
+        m.box("g_leather", (sx_ + e, sy_, 0.55), (0.1, 0.03, 0.75))
+    m.box("t_red", (sx_, sy_ - 0.02, 0.15), (1.2, 0.02, 0.2))
+    m.box("t_white", (2.9, cy, 0.95), (0.8, 0.7, 1.9))                      # drinks fridge
+    m.box("t_glass", (2.9, cy - 0.36, 1.05), (0.7, 0.02, 1.5))
+    for x in (-3.2, 3.2):
+        m.cyl("g_black", (x, ly1 - 0.6, 0.0), 0.22, 0.8, sides=10)
     LAMPS["LM_Cinema"] = [(0.0, lc - 1.0, LH - 0.8), (0.0, cy - 0.6, LH - 0.6)]
     LAMPS["LM_Cinema:floor"] = 0.0
     for x in (-11, -8.5, 8.5, 11):                                         # poster frames outside
