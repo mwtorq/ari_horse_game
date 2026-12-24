@@ -1153,10 +1153,10 @@ def post_office(m):
     for q in range(6):
         m.box(("t_red", "t_blue", "t_green")[q % 3], (mx_ - 0.05, -7.4 + q * 0.35, F + 2.0 + (q * 37 % 9) * 0.1),
               (0.01, 0.5, 0.04), rot=(0.4 * (q % 2) - 0.2, 0, 0))
-    m.box("g_black", (0, cy - 0.3, F + 3.6), (6.0, 0.06, 0.7))
+    m.box("g_black", (0, cy - 0.3, F + 2.85), (6.0, 0.06, 0.6))             # hung low enough to leave the clock clear
     for sx in (-1, 1):
-        m.beam("t_iron", (sx * 2.6, cy - 0.3, F + 3.95), (sx * 2.6, cy - 0.3, top - 0.44), 0.02)
-    text(m, "STAMPS  PARCELS", 0, cy - 0.34, F + 3.6, 0.36, "g_gold", depth=0.02)
+        m.beam("t_iron", (sx * 2.6, cy - 0.3, F + 3.15), (sx * 2.6, cy - 0.3, top - 0.44), 0.02)
+    text(m, "STAMPS  PARCELS", 0, cy - 0.34, F + 2.85, 0.32, "g_gold", depth=0.02)
     rooftop(m, w, d, h + 0.75, 1)
     forecourt(m, w, -d / 2 - 2.6)
     for k in range(14):                                                   # cornice brackets
@@ -5992,12 +5992,13 @@ def park_pavilion_in(m):
         m.box("t_white", (bx, (y0 + y1) / 2, F_ + HH - 0.15), (0.2, y1 - y0 - 0.1, 0.3))
     plant(m, x1 - 0.8, y0 + 0.8, F_, 1.2)
     plant(m, -3.3, y1 - 0.8, F_, 1.0)
-    m.beam("t_wood", (-2.6, -4.6, F_), (-2.6, -4.3, F_ + 1.6), 0.03)
-    m.beam("t_wood", (-2.3, -4.6, F_), (-2.6, -4.3, F_ + 1.6), 0.03)
-    m.beam("t_wood", (-2.9, -4.6, F_), (-2.6, -4.3, F_ + 1.6), 0.03)
-    m.box("g_black", (-2.6, -4.5, F_ + 1.15), (0.7, 0.04, 0.85), rot=(math.radians(-10), 0, 0))
+    ey_ = y1 - 2.4                                                         # the easel stands by the back corner, clear of the doorway view
+    m.beam("t_wood", (-2.6, ey_ - 0.1, F_), (-2.6, ey_ + 0.2, F_ + 1.6), 0.03)
+    m.beam("t_wood", (-2.3, ey_ - 0.1, F_), (-2.6, ey_ + 0.2, F_ + 1.6), 0.03)
+    m.beam("t_wood", (-2.9, ey_ - 0.1, F_), (-2.6, ey_ + 0.2, F_ + 1.6), 0.03)
+    m.box("g_black", (-2.6, ey_, F_ + 1.15), (0.7, 0.04, 0.85), rot=(math.radians(-10), 0, 0))
     for q in range(4):
-        m.box("t_white", (-2.6, -4.53, F_ + 1.35 - q * 0.16), (0.5, 0.01, 0.04), rot=(math.radians(-10), 0, 0))
+        m.box("t_white", (-2.6, ey_ - 0.03, F_ + 1.35 - q * 0.16), (0.5, 0.01, 0.04), rot=(math.radians(-10), 0, 0))
     return w + 6.0, d + 9.6, 0.6 + HH + 2.9
 
 
