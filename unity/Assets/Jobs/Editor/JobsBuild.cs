@@ -10,7 +10,8 @@ namespace Jobs.EditorTools
     /// The city job places in the generated scene (backlog B748; called by RanchSceneBuilder.Build after the
     /// training places, by reflection): at each workplace of Jobs.CityJobs a coworker by the door and the kit of
     /// the job, made from models the world already builds (hitch rails, water troughs, hay, barrels, benches, a fair
-    /// tent for the stadium fan stall). Vera's Vet Clinic and Ida's Horse Feed keep their own shopkeepers.
+    /// tent for the stadium fan stall). Vera's Vet Clinic and Ida's Horse Feed keep their own shopkeepers. At the shop
+    /// rows the sidewalk is about 3 m deep, so their kit stays within it (the hitch rail at the curb).
     /// Everything stands on the ground as it is. Also writes CI stills (Shots): jobs-PLACE-before/after.png.
     /// </summary>
     public static class JobsBuild
@@ -31,14 +32,14 @@ namespace Jobs.EditorTools
         static readonly Site[] Sites =
         {
             new Site { id = "equestrian", name = "Equestrian Center", x = 2895f, z = 3557f, face = 180f,
-                kit = new[] { ("HitchRail", 5f, 8f, 0f), ("WaterTrough", 5f, 11.5f, 0f), ("HayStack", 6f, -9f, 0f), ("HayStack", 7.6f, -11.2f, 20f), ("Barrel", 4.4f, -6f, 0f) },
+                kit = new[] { ("HitchRail", 5f, 8f, 0f), ("WaterTrough", 5f, 11.5f, 0f), ("HayBig", 6.5f, -10f, 0f), ("Barrel", 4.4f, -6f, 0f) },
                 coworker = ("Hannah", "Background_Female_Adult_09", "barn manager", 3f, -4f) },
             new Site { id = "plaza", name = "Horse and Rider Plaza", x = 3154f, z = 3076f, face = 0f,
                 kit = new[] { ("HitchRail", 6f, -8f, 0f), ("WaterTrough", 6f, -11.5f, 0f), ("Bench", 4f, 8f, 180f) },
                 coworker = ("Theo", "Background_Male_Adult_11", "tours and pony rides", 3.5f, -5f) },
             new Site { id = "feed", name = "Ida's Horse Feed", x = 3308.5f, z = 3248.5f, face = 180f,
-                kit = new[] { ("HayStack", 4.2f, -3.2f, 0f), ("Barrel", 3.6f, 2.6f, 0f), ("Barrel", 3.9f, 3.4f, 30f), ("HitchRail", 7f, 0f, 0f) },
-                coworker = ("Dev", "Background_Delivery_Male_01", "delivery dispatcher", 3f, 1.6f) },
+                kit = new[] { ("HayStack", 1.6f, -4.4f, 0f), ("Barrel", 1.4f, 2.6f, 0f), ("Barrel", 1.6f, 3.4f, 30f), ("HitchRail", 2.9f, 5.5f, 0f) },
+                coworker = ("Dev", "Background_Delivery_Male_01", "delivery dispatcher", 1.8f, 1.2f) },
             new Site { id = "stadium", name = "City Stadium", x = 4079f, z = 3483f, face = 180f,
                 kit = new[] { ("FairTent", 12f, 14f, 0f), ("Bench", 9f, 9f, 90f), ("TrashCan", 9f, 18f, 0f) },
                 coworker = ("Marcus", "Background_Male_Adult_14", "fan shop", 12f, 11.5f) },
@@ -46,7 +47,7 @@ namespace Jobs.EditorTools
                 kit = new[] { ("HitchRail", 30f, 5f, 0f), ("WaterTrough", 30f, 8.5f, 0f), ("Bench", 29f, -4f, 180f) },
                 coworker = ("Dale", "Background_Male_Adult_16", "park ranger", 28f, 2f) },
             new Site { id = "vet", name = "Vera's Vet Clinic", x = 3282.5f, z = 3229.5f, face = 0f,
-                kit = new[] { ("HitchRail", 5f, -5f, 0f), ("WaterTrough", 5f, -8f, 0f) } },
+                kit = new[] { ("HitchRail", 2.9f, -4.5f, 0f), ("WaterTrough", 2.3f, -7.6f, 0f) } },
             new Site { id = "police", name = "Police Station", x = 3228f, z = 3398f, face = 180f,
                 kit = new[] { ("HitchRail", 5f, 8f, 0f), ("WaterTrough", 5f, 11.5f, 0f), ("HayStack", 6f, -9f, 0f) },
                 coworker = ("Rivera", "Background_Police_Male_01", "mounted police", 3f, 5f) },
@@ -71,8 +72,17 @@ namespace Jobs.EditorTools
                     var t = new GameObject("Job_" + site.id).transform;
                     t.SetParent(root, false);
                     t.SetPositionAndRotation(OnGround(new Vector3(site.x, 0f, site.z)), Quaternion.Euler(0f, site.face, 0f));
+                    int seed = site.id.GetHashCode();
                     foreach (var k in site.kit)
-                        if (Town(k.model, At(t, k.o, k.s), site.face + k.turn, t) != null) props++;
+                    {
+                        // Hay: shaped bales of our own (JobsBales, B749), not the world's plain box stack.
+                        if (k.model == "HayStack" || k.model == "HayBig")
+                        {
+                            try { JobsBales.Stack(t, At(t, k.o, k.s), site.face + k.turn, seed++, k.model == "HayBig"); props++; }
+                            catch (Exception e) { Debug.LogWarning("[Jobs] bales skipped, plain stack instead: " + e.Message); if (Town("HayStack", At(t, k.o, k.s), site.face + k.turn, t) != null) props++; }
+                        }
+                        else if (Town(k.model, At(t, k.o, k.s), site.face + k.turn, t) != null) props++;
+                    }
                     if (site.coworker != null)
                     {
                         var c = site.coworker.Value;
@@ -207,6 +217,17 @@ namespace Jobs.EditorTools
                     cam.transform.position = eye;
                     cam.transform.LookAt(look);
                     Debug.Log($"[Jobs] still {id}: eye {eye}, terrains {terrains.Length}");
+                    if (id == "equestrian")
+                    {
+                        // Close on the hay by the barn door (B749).
+                        Vector3 he = t.TransformPoint(new Vector3(-6.5f, 0f, 11.5f)), hl = t.TransformPoint(new Vector3(-10f, 0.5f, 6.5f));
+                        he.y = Ground(he.x, he.z) + 1.7f; hl.y = Ground(hl.x, hl.z) + 0.5f;
+                        cam.transform.position = he;
+                        cam.transform.LookAt(hl);
+                        render(cam, Path.Combine(dir, "jobs-equestrian-hay.png"));
+                        cam.transform.position = eye;
+                        cam.transform.LookAt(look);
+                    }
                     t.gameObject.SetActive(false);
                     render(cam, Path.Combine(dir, $"jobs-{id}-before.png"));
                     t.gameObject.SetActive(true);
