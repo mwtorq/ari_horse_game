@@ -33,8 +33,14 @@ namespace Jobs.EditorTools
             var hay = new Material(lit) { name = "JobsHay" };
             var tex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Ranch/Art/Textures/hay_diff.jpg");
             if (tex != null) hay.SetTexture("_BaseMap", tex); else Debug.LogWarning("[Jobs] hay texture missing");
-            hay.SetColor("_BaseColor", new Color(0.93f, 0.88f, 0.74f));        // a touch paler and drier than fresh hay
-            hay.SetFloat("_Smoothness", 0.06f);
+            // Golden straw, not olive: the texture is a green-gold hay, so warm it (red up, blue down), and lift the
+            // shaded sides a little with a faint warm glow of the same texture so a bale in shadow still reads as straw.
+            hay.SetColor("_BaseColor", new Color(1.06f, 0.94f, 0.64f));
+            hay.SetFloat("_Smoothness", 0.04f);
+            if (tex != null) hay.SetTexture("_EmissionMap", tex);
+            hay.SetColor("_EmissionColor", new Color(0.13f, 0.095f, 0.035f));
+            hay.EnableKeyword("_EMISSION");
+            hay.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             hay.SetFloat("_Metallic", 0f);
             var twine = new Material(lit) { name = "JobsTwine" };
             twine.SetColor("_BaseColor", new Color(0.55f, 0.42f, 0.25f));       // sisal twine
