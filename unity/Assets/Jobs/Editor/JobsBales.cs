@@ -167,6 +167,24 @@ namespace Jobs.EditorTools
                 box.size = new Vector3(L, H, W);
                 GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
             }
+            // Loose flakes on the ground around a stack that is in use: the same bale, squashed flat, all straw (no
+            // twine), lying at odd angles. No colliders, so a horse or the player walks through them as through straw.
+            var flakeMats = new[] { mats[0], mats[0] };
+            int flakes = big ? 7 : 4;
+            for (int i = 0; i < flakes; i++)
+            {
+                var go = new GameObject("HayFlake" + i);
+                go.transform.SetParent(root, false);
+                float side = rnd.NextDouble() < 0.6 ? -0.75f - (float)rnd.NextDouble() * 0.9f : 1.05f + (float)rnd.NextDouble() * 0.6f;
+                go.transform.localPosition = new Vector3(J(big ? 1.6f : 1.1f) + 0.2f, 0.005f, side);
+                go.transform.localRotation = Quaternion.Euler(J(3f), (float)rnd.NextDouble() * 360f, J(3f));
+                go.transform.localScale = new Vector3(0.35f + (float)rnd.NextDouble() * 0.3f, 0.12f + (float)rnd.NextDouble() * 0.1f, 0.8f + J(0.15f));
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterials = flakeMats;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
+            }
             return root.gameObject;
         }
     }

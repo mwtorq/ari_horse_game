@@ -13,6 +13,8 @@ namespace World.EditorTools
         static void Register()
         {
             HorseChapter.UiLook.EditorTools.HudShots.Panels.Add(("evening", show => World.WorldPanels.StillShow = show));
+            // the whole world map with every place found: names step aside for each other instead of vanishing
+            HorseChapter.UiLook.EditorTools.HudShots.Panels.Add(("worldmap", show => World.WorldMap.StillShow(show)));
         }
     }
 }

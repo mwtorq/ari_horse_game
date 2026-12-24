@@ -52,6 +52,10 @@ namespace Travelers
         [System.NonSerialized] public int pace = 1;
         /// <summary>Kept to a walk while true (passing close by you).</summary>
         [System.NonSerialized] public bool easy;
+        /// <summary>Riding with a companion (TravelerRoads pairs): the horse it keeps behind, or null to ride its own path.</summary>
+        [System.NonSerialized] public TravelerHorse follow;
+        /// <summary>How far behind the companion (m), and how far to its side (m, + right, - left).</summary>
+        [System.NonSerialized] public float followBack = 4f, followSide = -1f;
         /// <summary>The rider's look toward you (added in Awake).</summary>
         public TravelerLook Look { get; private set; }
 
@@ -96,6 +100,7 @@ namespace Travelers
             hold = false;
             graze = false;
             easy = false;
+            follow = null;
             if (Look != null) Look.target = null;
             pitch = roll = 0f;
             Coat(coat);
@@ -130,7 +135,27 @@ namespace Travelers
             while (next < path.Count && Flat(path[next] - pos).magnitude < 4f) next++;
             float want = 0f;
             float wantSteer = 0f;
-            if (next < path.Count && !hold)
+            if (follow != null && !follow.gameObject.activeInHierarchy) follow = null;
+            if (follow != null && !hold)
+            {
+                // Riding with a companion: keep a spot a few metres behind and a little to the side, at its pace.
+                Vector3 lf = Flat(follow.transform.forward);
+                if (lf.sqrMagnitude < 1e-4f) lf = Vector3.forward;
+                lf.Normalize();
+                Vector3 side = new Vector3(lf.z, 0f, -lf.x);
+                Vector3 spot = follow.transform.position - lf * followBack + side * followSide;
+                Vector3 to = Flat(spot - pos);
+                float ahead = Vector3.Dot(to, lf);
+                Vector3 aim = Flat(spot + lf * 3f - pos);
+                float wantYaw = Mathf.Atan2(aim.x, aim.z) * Mathf.Rad2Deg;
+                float off = Mathf.DeltaAngle(heading, wantYaw);
+                wantSteer = Mathf.Clamp(off / 35f, -1f, 1f);
+                float top = gaits[Mathf.Min(2, gaits.Length - 1)] * 1.15f;
+                want = Mathf.Clamp(follow.Speed + Mathf.Clamp(ahead * 0.6f, -1.5f, 1.5f), 0f, top);
+                if (Mathf.Abs(off) > 50f) want = Mathf.Min(want, gaits[1] * 0.7f);
+                Gait = want < 0.05f ? 0 : want > gaits[1] * 1.25f ? 2 : 1;
+            }
+            else if (follow == null && next < path.Count && !hold)
             {
                 Vector3 to = Flat(path[next] - pos);
                 float wantYaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;

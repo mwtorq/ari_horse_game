@@ -25,6 +25,9 @@ namespace World
         public Texture2D map;                      // north up, covers [-half, half] on x and z
         public float half = 3900f;
         public Place[] places = new Place[0];
+        /// <summary>Other features draw their own small badges on the map here, after the place markers: given the
+        /// world-to-screen mapping of the map as drawn and the map's text unit (Jobs.CityJobs marks the workplaces, B748).</summary>
+        public static System.Action<System.Func<float, float, Vector2>, float> ExtraMarkers;
         public float revealRadius = 260f;          // cleared around the player as they travel
         public float startRadius = 430f;           // cleared around the ranch at the start
         public float nearSpan = 2400f;             // width of the zoomed view (m)
@@ -43,6 +46,18 @@ namespace World
         public static void Open() { if (Find() != null) { IsOpen = true; instance.whole = false; } }
         public static void Close() { IsOpen = false; if (instance != null) instance.Save(); }
         public static void Toggle() { if (IsOpen) Close(); else Open(); }
+
+        /// <summary>Editor HUD stills (hud-worldmap-DEVICE.png): the whole world with every place found, so crowded
+        /// names show how they make room for each other. Nothing is saved.</summary>
+        public static bool StillAll { get; private set; }
+        public static void StillShow(bool show)
+        {
+            if (Find() == null) return;
+            StillAll = show;
+            if (show && !instance.loaded) instance.Load();
+            IsOpen = show;
+            instance.whole = show;
+        }
 
         static WorldMap Find()
         {
@@ -170,6 +185,7 @@ namespace World
 
         readonly System.Collections.Generic.List<int> cluster = new System.Collections.Generic.List<int>();     // found places under one tap
         readonly System.Collections.Generic.List<Rect> labelRects = new System.Collections.Generic.List<Rect>();
+        readonly Rect[] labelTry = new Rect[4];         // where a name may go round its marker
 
         Rect ClusterRect(Rect box, float u)
         {
@@ -178,7 +194,7 @@ namespace World
         }
 
         // found places: 30 per saved number (places 30 and up were added with the homesteads, B406)
-        bool Found(int i) => i >= 0 && i < MaxPlaces && ((i < 30 ? found : i < 60 ? found2 : i < 90 ? found3 : i < 120 ? found4 : i < 150 ? found5 : i < 180 ? found6 : found7) & (1 << (i % 30))) != 0;
+        bool Found(int i) => i >= 0 && i < MaxPlaces && (StillAll || ((i < 30 ? found : i < 60 ? found2 : i < 90 ? found3 : i < 120 ? found4 : i < 150 ? found5 : i < 180 ? found6 : found7) & (1 << (i % 30))) != 0);
         void Mark(int i)
         {
             if (i < 0 || i >= MaxPlaces) return;
@@ -556,6 +572,7 @@ namespace World
                     GUI.DrawTexture(new Rect(s.x - d * 0.5f, s.y - d * 0.35f, d, d * 1.35f), pixel);
                 }
             }
+            ExtraMarkers?.Invoke(ToScreen, u);
             for (int k = -1; k < places.Length; k++)
             {
                 int pi = k < 0 ? picked : k;
@@ -566,11 +583,24 @@ namespace World
                 var s = ToScreen(p.x, p.z);
                 float d = u * 0.34f;
                 float lw = label.CalcSize(new GUIContent(p.Shown)).x + u * 0.5f, lh = u * 0.9f;
-                var r = new Rect(Mathf.Clamp(s.x - lw / 2f, box.x, Mathf.Max(box.x, box.xMax - lw)), s.y + d, lw, lh);
-                bool clash = false;
-                if (pi != picked)
-                    for (int q = 0; q < labelRects.Count && !clash; q++) clash = labelRects[q].Overlaps(r);
-                if (clash) continue;                                  // its name is in the list a tap opens
+                // Under the marker first; if a nearer name already sits there, above it, then to its right or left
+                // (Timber Pond lost its name under Logging Camp's, 265 m north: "Timber Pond disappeared on map?").
+                float cxl = Mathf.Clamp(s.x - lw / 2f, box.x, Mathf.Max(box.x, box.xMax - lw));
+                float cyl = Mathf.Clamp(s.y - lh / 2f, box.y, Mathf.Max(box.y, box.yMax - lh));
+                labelTry[0] = new Rect(cxl, s.y + d, lw, lh);
+                labelTry[1] = new Rect(cxl, s.y - d - lh, lw, lh);
+                labelTry[2] = new Rect(Mathf.Min(s.x + d + 2f, Mathf.Max(box.x, box.xMax - lw)), cyl, lw, lh);
+                labelTry[3] = new Rect(Mathf.Max(box.x, s.x - d - 2f - lw), cyl, lw, lh);
+                var r = labelTry[0];
+                bool clash = pi != picked;
+                if (clash)
+                    for (int ti = 0; ti < labelTry.Length && clash; ti++)
+                    {
+                        r = labelTry[ti];
+                        clash = false;
+                        for (int q = 0; q < labelRects.Count && !clash; q++) clash = labelRects[q].Overlaps(r);
+                    }
+                if (clash) continue;                                  // no room on any side: its name is in the list a tap opens
                 labelRects.Add(r);
                 GUI.color = new Color(0f, 0f, 0f, pi == picked ? 0.75f : 0.45f);
                 GUI.DrawTexture(r, pixel);
