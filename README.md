@@ -558,6 +558,7 @@ Use those only for testing a branch.
   Its hooves stay on the ground over crests and down tundra slopes, and each leg bends so its hoof stands on the ground under it, across a slope as well as up and down one.
 - **Getting on and off**: the rider stands at the horse's left side with a hand on its neck and one on the saddle, puts her left foot in the iron, stands up in it and swings over into the saddle, instead of appearing in it.
   Getting off, she swings down the same way.
+- **Half seat at the gallop**: at a flat gallop and over a jump the rider rises just clear of the saddle and folds forward from the hips, weight in the stirrups; at a canter she sits.
 - **Feet in the stirrups, hands on the reins and a straight head**: the stirrup irons hang at the rider's reach on both saddles and her feet rest in them on every breed, her hands hold the reins just above the withers, thumbs on top and fingers closed, with elbows bent at her sides (the reins run from the bit along the neck into her fists and loop over the withers, slack at a halt and in light contact at speed, and her hands follow the nod of the horse's head;
   she turns her head and shoulders to look into each turn),
   and the horse carries its head straight (at a halt it stands quietly, head ahead, instead of swinging it far round to each side) at every gait, turning it only a little into turns.

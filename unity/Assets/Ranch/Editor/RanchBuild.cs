@@ -526,6 +526,19 @@ namespace Ranch.EditorTools
                     cam.transform.position = t.position + t.forward * 4.8f + Vector3.up * 1.8f + t.right * 0.6f;
                     cam.transform.LookAt(t.position + Vector3.up * 1.5f);
                     Render(cam, Path.Combine(dir, $"ranch-rider-{name}-front.png"), 1280, 720);
+                    // The half seat of a flat gallop (B788), from the side.
+                    if (rr != null && !mountShot)
+                    {
+                        try
+                        {
+                            if (ra != null) { ra.Rebind(); ra.SetBool("Riding", true); ra.Update(0f); ra.Update(0.4f); ra.Update(0.4f); }
+                            cam.transform.position = t.position + t.right * 4.6f + Vector3.up * 1.7f + t.forward * 1.2f;
+                            cam.transform.LookAt(t.position + Vector3.up * 1.5f);
+                            rr.PoseHalfSeatForStill();
+                            Render(cam, Path.Combine(dir, "ranch-rider-half-seat.png"), 1280, 720);
+                        }
+                        catch (Exception e) { Debug.LogWarning("[Ranch] half seat still failed: " + e.Message); }
+                    }
                     // Getting on (B783), seen from the left: stepping up into the iron, then swinging over.
                     if (rr != null && !mountShot)
                     {
