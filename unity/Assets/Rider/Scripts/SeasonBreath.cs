@@ -167,7 +167,7 @@ namespace Rider
                         bool show = on && life < 1f;
                         float half = show ? Mathf.Lerp(0.05f, 0.22f, Mathf.Sqrt(life)) * (1f - 0.15f * j) : 0f;
                         // out of the nose fast, then slowing and rising as it warms the air around it
-                        float go2 = 0.55f * (1f - Mathf.Exp(-age * 2.2f));
+                        float go2 = 0.32f * (1f - Mathf.Exp(-age * 2.2f));   // a plume hangs about a hand's breadth to a foot from the nose
                         Vector3 w = mouth + dir * (go2 + 0.05f * j) + Vector3.up * (0.08f * age) + right * (0.03f * (j - 1));
                         byte a = (byte)(show ? 150f * Mathf.Clamp01(life * 6f) * (1f - life) * (1f - life) : 0f);
                         var c = new Color32(238, 242, 248, a);
@@ -201,13 +201,7 @@ namespace Rider
             }
             preview.Find(cam.transform.position);
             preview.go.SetActive(true);
-            preview.Fill(cam.transform, 0f, 0.35f);
-            if (preview.headCount > 0)
-            {
-                var h0 = preview.heads[0];
-                string tip = h0.tip != null ? h0.tip.name + " at " + h0.tip.position : "none";
-                Debug.Log($"[Seasons] breath preview: {preview.headCount} heads, head {h0.bone.name} at {h0.bone.position}, tip {tip}, puff at {preview.verts[0]}");
-            }
+            preview.Fill(cam.transform, 0f, 0.25f);
         }
     }
 }

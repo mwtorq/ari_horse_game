@@ -1,0 +1,3 @@
+## backlog: Open
+
+| B439 | Season weather details (coordinator, Dec 24: keep going on seasons toward 100%): spring rain showers and visible breath in the cold | PR 621 merged: rain on about one spring day in three, coming and going through the day, with a slightly grayer sky; white breath puffs from the rider and nearby horses in winter and on late-fall mornings (SeasonFall, SeasonBreath); next PR: the breath now starts at the horse's nose bone and hangs close to the nose (it was drawn about a meter out, over the snow, where it could not be seen) at about twice the opacity; awaiting device check |
