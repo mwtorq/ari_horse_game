@@ -1684,6 +1684,32 @@ def arena_inside(m, name, ax, ay, z):
         for k in range(10):
             m.box(("t_blue", "t_red")[sd > 0], (ax + sd * (2.0 + k * 1.0), ay + 26.6, z + 1.0), (0.9, 0.5, 2.0))
         m.box("t_wood", (ax + sd * 7.0, LY + 2.6, z + 0.45), (8.0, 0.4, 0.06))
+    # realism pass: score digits, banners of past wins, rows of high lights, team benches, ball racks, a trophy
+    # case in the lobby and the team's horse-head logo in the centre circle
+    text(m, "HOME 42", ax, ay + 1.0 - 2.03, z + 10.75, 0.32, "g_orange", depth=0.01)
+    text(m, "GUEST 38", ax, ay + 1.0 - 2.03, z + 10.25, 0.32, "g_orange", depth=0.01)
+    for k in range(6):
+        bx = ax - 12.5 + k * 5.0
+        m.box(("t_blue", "t_red", "g_gold")[k % 3], (bx, ay + 1.0 + 16.5, z + 8.5), (1.6, 0.04, 2.6))
+        m.box("t_white", (bx, ay + 1.0 + 16.47, z + 8.9), (1.0, 0.02, 0.5))
+        m.beam("t_iron", (bx - 0.8, ay + 17.5, z + 9.8), (bx + 0.8, ay + 17.5, z + 9.8), 0.03)
+    for r in range(3):
+        for c in range(5):
+            m.box("lamp_bulb", (ax - 12.0 + c * 6.0, ay + 1.0 - 6.0 + r * 6.0, z + 12.9), (1.4, 0.5, 0.05))
+    for sd in (-1, 1):
+        m.box("t_blue" if sd < 0 else "t_red", (ax + sd * 5.0, ay + 1.0 - 8.6, z + 0.45), (5.0, 0.45, 0.08))
+        for q in range(5):
+            m.cyl("t_white", (ax + sd * 5.0 - 2.0 + q, ay + 1.0 - 8.4, z + 0.5), 0.05, 0.22, sides=8)
+        m.box("t_iron", (ax + sd * 9.5, ay + 1.0 - 8.8, z + 0.5), (1.2, 0.5, 1.0))
+        for q in range(4):
+            m.cyl("g_orange", (ax + sd * 9.5 - 0.42 + q * 0.28, ay + 1.0 - 8.8, z + 1.14), 0.12, 0.24, sides=10, r1=0.12)
+    m.box("t_wood", (ax - 4.0, ay - 26.4, z + 0.45), (3.0, 0.6, 0.9))         # trophy case
+    m.box("t_glass", (ax - 4.0, ay - 26.4, z + 1.55), (3.0, 0.6, 1.3))
+    for q in range(5):
+        m.cyl("g_gold", (ax - 5.2 + q * 0.6, ay - 26.4, z + 0.9), 0.12, 0.35 + 0.1 * (q % 2), sides=10, r1=0.06)
+        m.cyl("g_gold", (ax - 5.2 + q * 0.6, ay - 26.4, z + 1.25 + 0.1 * (q % 2)), 0.15, 0.12, sides=10, r1=0.18)
+    m.cyl("t_blue", (ax, ay + 1.0, z + 0.063), 1.2, 0.006, sides=20)
+    m.box("g_gold", (ax, ay + 1.0, z + 0.07), (0.5, 1.3, 0.004), rot=(0, 0, 0.4))
     LAMPS.setdefault(name, []).extend([(ax - 8, ay + 1, 10.0), (ax + 8, ay + 1, 10.0), (ax, ay - 25.0, 3.6)])
     LAMPS[name + ":floor"] = z
 
