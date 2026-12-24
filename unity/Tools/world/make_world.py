@@ -324,6 +324,13 @@ for ci_ in range(-14, 15):
                 and (ci_, cj_) not in CITY_MARKET_BLOCKS + CENTRAL_PARK + CITY_ARENA + (CITY_HALL, CITY_HORSE_BLOCK)
                 and (ci_, cj_) not in LANDMARK_BLOCKS):
             CITY_PARKS.add((ci_, cj_))
+# The city canal (user, Dec 24: "Canal Bridge should go over a canal", B1061): the Canal Bridge block's canal runs on
+# through the blocks either side and under the two cross streets, and ends at each side in a stone culvert that
+# takes it on under the city. Canal along x, 24 m between its walls, water 1 m below the paving.
+CANAL_ROW = -1
+CANAL_BLOCKS = ((-6, CANAL_ROW), (-5, CANAL_ROW), (-4, CANAL_ROW))
+CANAL_Z = city_block_xz(0, CANAL_ROW)[1]
+CANAL_X = (city_block_xz(-6, 0)[0] - 29.4, city_block_xz(-4, 0)[0] + 29.4)
 CITY_LAWNS = sorted(CITY_PARKS) + list(CENTRAL_PARK) + [l_[2] for l_ in LANDMARKS if l_[0] == "LmConservatory"]
 cliffs = np.exp(-(((X - P["cave"][0]) / 520) ** 2 + ((Z - P["cave"][1]) / 700) ** 2)).astype(np.float32)
 north = smoothstep(HALF - 900, HALF - 100, Z) * smoothstep(-1400, -900, X)
@@ -1258,6 +1265,13 @@ for k_ in range(len(LAYERS)):
     W[k_] *= 1 - 0.97 * _bsm
 W[L["path"]] += _bsm * 3.0
 
+# The canal's bed (B1061): the ground under it drops below the canal floor so the walls, the water and the floor of
+# the canal pieces show; the walls hide the step.
+_cxz = (int((P["city"][1] + HALF) / D), int((P["city"][0] + HALF) / D))
+_canal_m = (np.abs(Z - CANAL_Z) < 12.3) & (X > CANAL_X[0] + 0.6) & (X < CANAL_X[1] - 0.6)
+h[_canal_m] = float(h[_cxz]) - 3.45
+print("canal bed samples", int(_canal_m.sum()))
+
 # ------------------------------------------------------------------ write
 def deflate(path, arr):
     raw = np.ascontiguousarray(arr).tobytes()
@@ -2018,10 +2032,14 @@ for ci_ in range(-14, 15):
             continue
         if (ci_, cj_) in CITY_PARKS:                  # a small park now and then, away from downtown
             for ox_ in (-12.0, 12.0):
+                if (ci_, cj_) in CANAL_BLOCKS:            # by the canal: on the quay, looking at the water (B1061)
+                    put("Bench", bx_ + ox_, bz_ + 15.0, r=180.0, col=1, y=c_y + 0.2)
+                    continue
                 put("Bench", bx_ + ox_, bz_, r=90.0 if ox_ < 0 else -90.0, col=1, y=c_y + 0.2)
             n_parks += 1
             continue
-        put("CityBlock", bx_, bz_, col=1, y=c_y + 0.05)
+        if (ci_, cj_) not in CANAL_BLOCKS:            # the canal blocks have their own quays (B1061)
+            put("CityBlock", bx_, bz_, col=1, y=c_y + 0.05)
         # Street lamps on two opposite corners of every paved block (B756): along each street that is a lamp about
         # every 37 m, on alternating sides. They light up after dark (World.WorldLamps).
         for sg_ in (-1.0, 1.0):
@@ -2038,9 +2056,22 @@ for ci_ in range(-14, 15):
         else:
             picks = [(sx * 15.0, sz * 15.0, LOW) for sx in (-1, 1) for sz in (-1, 1) if rng_c.random() < 0.6]
         for ox, oz, kind in picks:
-            put(kind[int(rng_c.integers(0, 3))], bx_ + ox, bz_ + oz, r=90.0 * int(rng_c.integers(0, 4)), col=1, y=c_y + 0.2)
+            m_, r_ = kind[int(rng_c.integers(0, 3))], 90.0 * int(rng_c.integers(0, 4))
+            if (ci_, cj_) in CANAL_BLOCKS:                # the canal runs through here (the draws stay, so the rest of the city keeps its buildings)
+                continue
+            put(m_, bx_ + ox, bz_ + oz, r=r_, col=1, y=c_y + 0.2)
             n_city += 1
 print("city blocks", n_blocks, "parks", n_parks, "buildings", n_city)
+# The canal pieces (B1061): a quay block each side of the Canal Bridge, ending in culverts, and the two cross streets
+# on stone road bridges. Rowboats tied up at the quays; the water is a ribbon like the rivers (horses drink there).
+for ci_, model_, yaw_ in ((-6, "CanalEnd", 0.0), (-4, "CanalEnd", 180.0)):
+    bx_, _bz = city_block_xz(ci_, CANAL_ROW)
+    put(model_, bx_, CANAL_Z, r=yaw_, col=2, y=c_y + 0.26)
+for sx_ in (city_block_xz(-6, 0)[0] + 37.0, city_block_xz(-5, 0)[0] + 37.0):
+    put("CanalStreetBridge", sx_, CANAL_Z, col=2, y=c_y + 0.02)
+for bx_, dz_, yaw_ in ((city_block_xz(-6, 0)[0] + 14.0, -9.6, 84.0), (city_block_xz(-4, 0)[0] - 11.0, 9.4, 265.0), (city_block_xz(-4, 0)[0] + 2.0, 9.6, 272.0)):
+    put("Rowboat", bx_, CANAL_Z + dz_, r=yaw_, col=1, y=c_y - 1.0)
+CANAL_RIBBON = {"flat": [float(round(v_, 2)) for x_ in np.linspace(CANAL_X[0] + 0.6, CANAL_X[1] - 0.6, 12) for v_ in (x_, c_y - 0.98, CANAL_Z, 11.4)]}
 # Two of the shop thread's walk-in buildings stand in for a filler building (PR 485): the downtown office tower and
 # the Old Town tavern take the place of the tower and the low house the city grid puts on those lots.
 for q_ in props:
@@ -2199,6 +2230,12 @@ hx_, hz_ = local((Ho[0], Ho[1]), 0, 0.0, 5.24)
 put("ShopSignBig", hx_, hz_, r=0, col=0, y=my_ + 4.78, cell=cell("Grand Hotel"))
 hdx_, hdz_ = local((Ho[0], Ho[1]), 0, 0.0, 6.5)
 inns.append({"name": "Grand Hotel", "x": round(hdx_, 2), "z": round(hdz_, 2), "y": round(my_, 2), "face": 0.0, "price": 15})
+# No camping in the city (user, Dec 24: "cannot camp in the city - need to stay at hotels/horse markets/etc.",
+# B1060): the Crown Hotel and the City Horse Market's bunk room over the stables take guests too.
+for n_, price_ in (("Crown Hotel", 20), ("City Horse Market", 10)):
+    _d = next((d_ for d_ in landmark_doors if d_["name"] == n_), None) or next(d_ for d_ in shop_doors if d_["name"] == n_)
+    inns.append({"name": n_, "x": round(float(_d.get("doorX", _d["x"])), 2), "z": round(float(_d.get("doorZ", _d["z"])), 2),
+                 "y": round(my_, 2), "face": round(float(_d["face"]), 1), "price": price_})
 put("Fountain", Ho[0], zs_ + 16.0, col=2, y=my_)
 for k_ in range(6):
     th_ = 2 * math.pi * (k_ + 0.5) / 6
@@ -2416,6 +2453,7 @@ rivers = [{"flat": [float(round(v_, 2)) for k_ in range(0, len(RX), 3) for v_ in
 rivers.append(_lake_river)
 rivers += _pond_rivers
 rivers += channel_ribbons + pond_ribbons              # creeks, the Fern River and the ponds (B753)
+rivers.append(CANAL_RIBBON)                           # the city canal (B1061)
 # The county fairground and the cross-country course (B682): show barns, vendor tents, a grandstand on a ring,
 # and a loop of logs and brush fences across the meadow beyond it.
 Fg = P["fairground"]
