@@ -131,6 +131,7 @@ Every horse has its own name, breed, coat, sex and talents.
 There are 33 breeds, from a tiny Falabella to a Shire, six of them common and the other 27 rare, in nine classic coat colors, and they include the American Saddlebred with its rack gait.
 Sixteen more rare breeds are on the way, for 33 in all (*in progress*, PR 327).
 Wild herds roam the open land a short ride from the ranch.
+A sixth herd of eight roams Wild Horse Flats on the old sea bed, about 2 miles west, moving on to new grass every few minutes.
 Win a wild horse's trust by stroking it (treats and hay speed it up), and ride it home to keep it.
 Rosa's Horse Sales in town has new horses every few days.
 Your horses wait in their own stalls, and you can whistle for one from anywhere in the world.
@@ -177,7 +178,7 @@ Close by are a small American country town and four neighbor farms (Heather's, A
 Forests and a darker pine forest lie between them.
 Farther out:
 - a big **city** filling the northeast corner, about 1.3 square miles of blocks with towers downtown and lower streets farther out, small parks and 54 landmarks to find: Central Park with its bandshell (climb onto the stage among the band's chairs, a green room behind the shell) and a park café pavilion (a veranda, a café counter under a menu board with cakes under glass, an ice cream freezer, tables with flowers under green lamps, white wainscot and tall windows onto the park, and a boat and bike hire desk with helmets),
-  the City Hall clock tower and City Hall itself (a rotunda lobby with marble slab floors, panelled walls and a coffered ceiling, the city seal inlaid in the floor as a stone compass under a chandelier and four columns, twin marble stairs up to a gallery of past mayors, the clerk's counter, a panelled council chamber under a coffered ceiling, with wooden public pews and a dais between flags, the mayor's office with a bookcase wall, a banker's lamp and a portrait, and a records room of filing cabinets and a map table),
+  the City Hall clock tower and City Hall itself (a rotunda lobby with marble slab floors, panelled walls and a coffered ceiling, the city seal inlaid in the floor as a stone compass under a chandelier and four columns, twin marble stairs up to a gallery of past mayors, the clerk's counter, a panelled, carpeted council chamber under a coffered ceiling, with wooden public pews and a dais between flags, the mayor's office with oak floorboards, a bookcase wall, a banker's lamp, a portrait and a sitting corner by the sofa, and a records room of filing cabinets and a map table),
   Union Station (a concourse of big pale stone tiles between walls of dressed stone blocks, under tall arched windows, big glowing globe lamps and a timber-beamed ceiling, its name in brass over a big clock between potted palms, with an oak ticket office of four numbered brass-grilled windows under a lettered TICKETS frieze, a departures board, a hanging clock, an information kiosk, benches, luggage trolleys, a flower stall, a newsstand and a cafe, with signed doors out to the platforms),
   the Bus Terminal (a tiled waiting hall with a wood dado under high windows, a signed ticket counter, benches with luggage, a departures board, a route map, a clock, travel posters, a coffee kiosk and vending machines, beside numbered covered bus bays where city buses wait, each with doors, window pillars, a lit route sign, mirrors and bumpers),
   the City Museum (a dinosaur skeleton with an info stand in a warm, stone-floored great hall under banners and a lit skylight, a big globe, rose-walled galleries of landscapes and portraits with name cards above a wood dado rail, statues, vases, two suits of armor and a gilded sarcophagus, and a gift shop with its name in gold over the door),
@@ -270,6 +271,7 @@ Farther out:
   The University's Great Hall has benches on legs, a red runner down each long table, candles in the candlesticks and plates laid at every place.
   The Botanic Garden's lily pond shows clean water instead of black shards where the water met its stone rim.
   The aquarium's outdoor seal pool and the zoo's penguin pool and plaza fountain show their water, which sat at or below their rims.
+  The City Stadium's players' tunnel has a blue and a red team dado with a white line, steel handrails on brackets and cable trays under its roof.
   The hospital lobby has green and blue floor lines that lead from reception to the ward and the pharmacy, a wood-banded reception desk and a wood top on the pharmacy counter.
   The round halls of the TV tower, the observation tower and the science center have pale terrazzo floors with brass rings and rays instead of checkerboards, and the Sports Center foyer has stone slabs.
   The City Horse Market is a whole market grounds of four city blocks on the southwest edge, where the road from the country ends at its gate: a brick sale hall with an auction ring and stands, two red stable barns of 24 stalls each, paddocks, a try-out arena, a round pen, a farrier's shed, a hay barn, wash racks, a bunkhouse and parked horse trailers, with its horses for sale standing in the stalls, paddocks and ring.
@@ -369,7 +371,7 @@ The city's streets are busy.
 Cars and pickups drive on the right from crossing to crossing, wait at the line while their light is red, and stop for you, your horse, riders and anyone crossing.
 City walkers in office and everyday clothes go round the blocks on the sidewalks and cross at the corners once no car is close, and riders on horseback walk the streets beside the curb.
 How much traffic and how many people are out follows the clock, from the lunch and after-work rush to a few cars and walkers late at night.
-City buses in blue, red and green run the same streets and pull up mid-block now and then to let people on and off.
+City buses in blue, red and green run the same streets and pull up at bus shelters along the way to let people on and off.
 You hear the city as you ride in: a steady traffic hum by day, quieter at night, and now and then a horn down the street.
 
 ### Progression
@@ -490,6 +492,7 @@ Use those only for testing a branch.
   There, land, buildings and people far from you are switched off and come back as you approach.
   On every device, world pieces load as you ride toward them and are let go behind you, so land you cannot see is not kept in memory.
   Shops, city landmarks, caves and farms work the same way: their models load as you come near and leave memory once you are far away.
+  After fast travel or a call to the barn, the area you left is cleared first and the far parts of the new one load after it, so the two areas are never held at once.
   So do the bodies of people more than about 280 yards away.
   The Grand Theater's hall loads the same way, only when you are near it.
   Longer sound effects stay compressed in memory.
@@ -572,7 +575,8 @@ Use those only for testing a branch.
   Light snow falls on about two winter days in three, and in fall a few leaves drift down around you.
   About one spring day in three brings rain showers that come and go through the day, with a slightly grayer sky while it rains.
   Nothing falls indoors or under a roof.
-  In winter, and on early mornings late in fall, your breath and the breath of the horses near you puffs out white in the cold air.
+  In winter, and on early mornings late in fall, your breath and the breath of the horses near you puffs out in soft white clouds you can see against the snow.
+  A horse at a canter or gallop blows a cloud with every stride, bigger when it works hard, streaming back past its head, and it keeps breathing fast for a while after you pull up.
   In spring some boughs of the broadleaf trees carry white and pale pink blossom, and about a third of the trees are in full blossom.
   In fall the woods are a mix of scarlet, gold and still-green trees rather than one color.
   Far trees on the horizon change with the seasons too.
@@ -605,7 +609,7 @@ Use those only for testing a branch.
   Six are common: Akhal-Teke, Arabian, Thoroughbred, Quarter Horse, Morgan and Paint.
   Twenty-seven are rare: American Saddlebred (with the rack in place of the trot),
   Friesian, Clydesdale, Appaloosa, Mustang, Shetland pony, Andalusian, Haflinger, Gypsy Vanner, Percheron, Knabstrupper, Shire, Belgian Draft, Suffolk Punch, Fjord, Icelandic, Tennessee Walking Horse, Missouri Fox Trotter, Hanoverian, Dutch Warmblood, Lipizzaner, Paso Fino, Connemara, Welsh pony, Falabella, Rocky Mountain Horse and Standardbred.
-  They live in five wild herds as well as at the sellers.
+  They live in the wild herds as well as at the sellers.
   Every breed, Nana's starter Morgan included, is reshaped from the same rigged horse with a full mane, each with its own height, build, neck and tail carriage.
   Every breed carries its neck and head higher, like the Saddlebred, with a rounded barrel and chest, and manes and tails are fine strands that hang naturally, so flaxen and light manes keep their color.
   Draft and pony breeds (Clydesdale, Shire, Belgian Draft, Gypsy Vanner, Friesian, Shetland) have feathering: fine strands at the back of the leg that stop above the hoof.
@@ -654,7 +658,8 @@ Use those only for testing a branch.
 - **Breeding and foals** at Juan's Breeding Barn (level 2 and up): pick one of your mares by her portrait, then breed her to one of **Juan's studs** (they stand in his barn's stalls) or to **your own stallions**.
   The foal is born after 4 game days with newborn proportions (long legs, big head) that fade as it grows over 6 days.
   It can be ridden from 4 days old, and its talents mix its parents'.
-- **Wild herds** of 5 to 7 horses roam open ground a short ride from the ranch, kept together by a lead mare (never in town or near buildings).
+- **Wild herds** of 5 to 10 horses roam open ground a short ride from the ranch, kept together by a lead mare (never in town or near buildings).
+  A herd of eight lives out on Wild Horse Flats and drifts across it; it is put down only once its land has loaded, so it costs no memory while you are far away.
   Stroke one about ten times and it trusts you; a treat or hay gets you there sooner.
   Then ride it home and it stays.
 - **Buying horses:** Rosa's Horse Sales in town is a white shed-row sale barn with a green roof; her horses stand in its five stalls and in a show pen behind the shop, each with a card (breed, coat, kind, price), and her shop screen shows a portrait of each one.
@@ -710,6 +715,7 @@ Use those only for testing a branch.
 - **Getting on and off**: the rider stands at the horse's left side with a hand on its neck and one on the saddle, puts her left foot in the iron, stands up in it and swings over into the saddle, instead of appearing in it.
   Getting off, she swings down the same way.
 - **Half seat at the gallop**: at a flat gallop and over a jump the rider rises just clear of the saddle and folds forward from the hips, weight in the stirrups; at a canter she sits.
+- **Canter seat**: at a canter the rider sits deep in the saddle and her hips swing with the horse's rocking back, the pelvis rolling about 6 degrees forward and back in each stride while her shoulders stay quiet and upright.
 - **Hard halt**: pulled up to a halt from a canter or gallop, the horse sits down on its hocks with its hind legs planted under it and stops in about a second, then steps up square; the rider sits deep with her shoulders back.
 - **Feet in the stirrups, hands on the reins and a straight head**: the stirrup irons hang at the rider's reach on both saddles and her feet rest in them on every breed, her hands hold the reins just above the withers, thumbs on top and fingers closed, with elbows bent at her sides (the reins run from the bit along the neck into her fists and loop over the withers, slack at a halt and in light contact at speed, and her hands follow the nod of the horse's head;
   she turns her head and shoulders to look into each turn),
@@ -894,14 +900,14 @@ Use those only for testing a branch.
   Each has a face of their own: a different nose, jaw, chin, cheeks, mouth, eyelids and brows, a fuller or leaner face, some older and gray, some weathered from the road (33 MakeHuman face shapes, on the travelers only),
   skin tones over a wide range, a resting smile or road-tired brows, and hair from blonde and auburn to black and gray.
   They walk or trot on the right-hand side of the road, stop for you, and turn back at a town's edge.
-  They carry their load behind the saddle: leather saddlebags with buckled straps (dark on red and gold horses, tan on dark ones), a rolled blanket, or both, in different colors, and English saddles sit on pads of different colors.
+  They carry their load behind the saddle: soft leather saddlebags with a flap and buckled straps (dark on red and gold horses, tan on dark ones), a rolled blanket, or both, in different colors, and English saddles sit on pads of different colors.
   Their horses differ a little in size.
   You hear their hoofbeats in step with the walk or trot, fading with distance, and now and then a snort or a blow when a horse stops or grazes, and at a trot their horses kick up the same puffs of dust on dry dirt roads as yours.
   Some of their horses wear soft-edged white markings, a star, a strip or a blaze on the face and white socks or stockings on the legs, and each mane and tail is a shade lighter, darker, redder or grayer than the next within the coat's natural range.
   As you pass they slow to a walk, turn to look at you and say hello.
   Now and then one pulls up to let the horse graze, or takes a stretch at a trot.
   Sometimes two ride together, one a couple of lengths behind and a little to the side, and they stop together when you talk to either one.
-  In the evening (6 PM to 7:30 PM) about one in four travelers still out makes camp by the road instead of riding off: they ride to a flat spot 8 to 15 m off the road, get off, leave the horse standing to graze, lay out the bedroll, take off a riding helmet and sit on the bedroll by a small campfire with a soft, flickering glow, where you can ride up and talk as usual, and the camp is packed up out of sight once you ride far away, or by 10 PM at the latest.
+  In the evening (6 PM to 7:30 PM) about one in four travelers still out makes camp by the road instead of riding off: they ride to a flat spot 8 to 15 m off the road, get off, leave the horse standing to graze, lay the bedroll out flat, take off a riding helmet and sit on the bedroll by a small campfire with a soft, flickering glow, where you can ride up and talk as usual, and the camp is packed up out of sight once you ride far away, or by 10 PM at the latest.
   Ride or walk up and press **Talk**: **Buy** apples, sugar cubes, spring water, power grain or elixirs from their saddlebags;
   **Sell** them herbs, mushrooms, flowers, firewood and other finds for more than a shop pays;
   **News** for a tip about the land;
@@ -917,8 +923,9 @@ Use those only for testing a branch.
   Their wheels turn and the front ones steer, you hear their engines as they pass, and from dusk to dawn their headlamps and red tail lamps are lit.
   Walkers, mostly in office and smart city clothes and a few children by day, go round the block from corner to corner, cross to the next block at the corners after waiting at the curb for cars to pass, stop for you, and now and then stand a moment at a corner.
   Riders walk their horses along the streets near the curb and wait for you if you stand in their way, and you can stop one to talk, buy, sell, hear the news or take an errand, as with travelers on the country roads.
+  About one city rider in four is a mounted police officer on patrol, in a navy uniform, black helmet and tall black boots (one at a time, and too busy on duty to stop and chat).
   Everything comes and goes out of view, only in the blocks around you, and follows the clock: the most at lunch and after work, fewer early and late, and a few cars and walkers even at night.
-- **City buses and city sound** (B1056-B1057): up to three city buses (the Bus Terminal's bus, with its doors on the curb side, route sign and turning wheels) drive among the cars, slower, and stop at the curb half way along about every other block for a few seconds.
+- **City buses and city sound** (B1056-B1057): up to three city buses (the Bus Terminal's bus, with its doors on the curb side, route sign and turning wheels) drive among the cars, slower, and stop for a few seconds at the bus shelters (glazed shelters with a bench and a blue stop sign, mid-block on about one street in three).
   At a stop, people waiting nearby walk up to the doors and get on, and now and then one or two step off and walk away along the sidewalk.
   The city has its own sound: a traffic hum (a CC0 street recording) that fades in as you reach the blocks, a softer one at night, and a horn now and then by day.
   On 3 GB devices the pools are smaller (10 cars, 16 walkers).
@@ -965,6 +972,7 @@ Use those only for testing a branch.
   Owen's Tack, Nora's Clothing, Jade's Jewelers, Ben's Books, Gwen's Gifts, Bea's Bakery and Cal's Café are four- to six-storey brick, stone or tile shop buildings, several with iron fire escapes and rooftop water tanks, and Finn's Farrier has a shoeing bay door.
   Inside, each ground floor is a full shop floor with rows of display tables, more pendant lamps and wider lighting.
   Jade's Jewelers has glass showcases on dark wood cabinets with brass rims, rings, watches and necklaces on blue velvet inside, two glass towers on plinths and a red runner from the door to the counter.
+  Bea's Bakery sells from white glass pastry cases holding trays of croissants, buns and cakes, with loaves on the wall racks, a two-tier cake stand and flour sacks, on a black-and-white tiled floor.
   Their ceilings are flat and plastered with a crown molding, and the supermarket, feed warehouse and vet clinic have rows of glowing ceiling panels.
   The walls show their age, with soot, rain streaks and dirt on the brick, render and concrete, and a dark stone plinth runs along the foot of each storefront.
   Their upper floors have real windows set in brick, render or stone, with frames, sills, lintels and glass that lights up at night, brick string courses, rain downpipes and a few window air conditioners.
@@ -975,7 +983,7 @@ Use those only for testing a branch.
   The Crown Hotel (20 coins) and the City Horse Market's bunkhouse (10 coins) also put you up for the night.
 - **City Horse Market grounds**: four city blocks behind a fence and a timber gate with the market's name, where the country road ends.
   Inside: the market office (where you buy),
-  a brick sale hall lit by hanging lamps and a row of high windows down each side, with a sawdust auction ring, tiered stands split by an aisle from the doors, the auctioneer's box and the sale board, two stable barns with 48 stalls behind hinged doors on posts, four paddocks with hay feeders and troughs, a fenced try-out arena with jumps and a covered viewing stand, a round pen, the farrier and vet shed, an open hay barn stacked with bales, covered wash racks, a bunkhouse with bunk beds where a night costs 10 coins, and parked trucks and horse trailers.
+  a brick sale hall lit by hanging lamps and a row of high windows down each side, under a roof with clear panels along the ridge, with a sawdust auction ring, tiered stands split by an aisle from the doors, the auctioneer's box and the sale board, two stable barns with 48 stalls behind hinged doors on posts, four paddocks with hay feeders and troughs, a fenced try-out arena with jumps and a covered viewing stand, a round pen, the farrier and vet shed, an open hay barn stacked with bales, covered wash racks, a bunkhouse with bunk beds where a night costs 10 coins, and parked trucks and horse trailers.
   Its sixteen horses for sale stand around the grounds, each with a card when you walk up.
   Traveling there from the map brings you to the front gate, facing in.
 - **Far trees** are drawn as tree cards, so no gray slabs stand on the horizon.

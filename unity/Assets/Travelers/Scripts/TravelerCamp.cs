@@ -211,6 +211,7 @@ namespace Travelers
             glow.shadows = LightShadows.None;
             // The bedroll laid out: a flat rounded pad and a rolled end, in the traveler's blanket color.
             pad = Part(PrimitiveType.Capsule, "Bedroll");
+            SoftShapes.Soften(pad, 0.22f);          // a blanket laid flat with soft, rounded edges, not a cushion
             pillow = Part(PrimitiveType.Capsule, "Bedroll_Roll");
         }
 
@@ -245,7 +246,7 @@ namespace Travelers
             groundY = bed.y;
             Quaternion lie = Quaternion.LookRotation(away, Vector3.up) * Quaternion.Euler(90f, 0f, 0f);   // capsule's length along `away`
             pad.transform.SetPositionAndRotation(bed + Vector3.up * 0.022f, lie);
-            pad.transform.localScale = new Vector3(0.7f, 0.95f, 0.045f);
+            pad.transform.localScale = new Vector3(0.72f, 0.95f, 0.035f);
             pillow.transform.SetPositionAndRotation(bed + away * 0.82f + Vector3.up * 0.08f, Quaternion.LookRotation(away, Vector3.up) * Quaternion.Euler(0f, 0f, 90f));
             pillow.transform.localScale = new Vector3(0.17f, 0.34f, 0.17f);
             // In the blanket's own material and color, from the roll behind the saddle; that roll is unpacked.

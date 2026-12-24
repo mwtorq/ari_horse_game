@@ -3222,7 +3222,7 @@ def c_missionfacade():
 
 
 def c_bluffledge():
-    """A piece of the Red Bluffs' face (B1016): one solid of red sandstone, 14 m long and up to 10 m high, in
+    """A piece of the Red Bluffs' face (B1016): one solid of red sandstone, 26 m long and up to 10 m high, so neighbors overlap into unbroken bands, in
     flat-bedded layers about 1.6 m thick, each set back a little from the one below with a shadowed bedding line
     under it, split by a few vertical joints, its ends and top weathered round. Set into the escarpment's slope
     along its line; both long faces are worked, so it reads the same from either side."""
@@ -3230,8 +3230,8 @@ def c_bluffledge():
     from mathutils import noise
     rng = _r.Random(1016)
     m = Mesh("BluffLedge")
-    L, nx, nz, LAY = 7.0, 57, 44, 1.6
-    joints = [rng.uniform(-6.0, 6.0) for _ in range(5)]
+    L, nx, nz, LAY = 13.0, 97, 44, 1.6
+    joints = [rng.uniform(-12.0, 12.0) for _ in range(9)]
     def ztop(x):
         return 9.0 + 0.9 * noise.noise(Vector((x * 0.21, 3.1, 0.7))) - 1.2 * (x / L) ** 2
     bed = [0.0]                                                                   # uneven layer tops
@@ -3270,10 +3270,10 @@ def c_bluffledge():
             fs.append(bm.faces.new((a_[i], a_[(i + 1) % n], b_[(i + 1) % n], b_[i])))
     fs.append(bm.faces.new(list(reversed(rings[-1]))))
     m._tag(fs, "t_redrock")
-    for k in range(9):                                                            # fallen blocks at the foot
+    for k in range(14):                                                           # fallen blocks at the foot
         sx = rng.choice((-1, 1))
         e = rng.uniform(0.4, 1.1)
-        _blob(m, "t_redrock", (rng.uniform(-6.0, 6.0), sx * rng.uniform(3.9, 5.6), e * 0.35), (e * rng.uniform(1.0, 1.5), e, e * 0.6), 90 + k, sub=2, rough=0.3, freq=1.9)
+        _blob(m, "t_redrock", (rng.uniform(-12.0, 12.0), sx * rng.uniform(3.9, 5.6), e * 0.35), (e * rng.uniform(1.0, 1.5), e, e * 0.6), 90 + k, sub=2, rough=0.3, freq=1.9)
     return m.finish()
 
 
