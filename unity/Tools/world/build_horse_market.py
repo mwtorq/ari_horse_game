@@ -187,6 +187,19 @@ def sale_hall(m):
             m.box("t_wood", (xw, wy, WZ + WH - 0.04), (T + 0.04, ww, 0.08))                # head
             for k in (-1, 0, 1):                                                           # frame and mullions
                 m.box("t_wood", (xw, wy + k * (ww / 2 - 0.04), WZ + WH / 2), (T + 0.04, 0.08, WH))
+    # inside, the brick is limewashed and the roof is lined with whitewashed boards, as in old sale barns: pale
+    # surfaces carry the lamplight into the far corners, which no number of URP lamps reached (3 GB iPads light a
+    # room piece with only two)
+    L_, LT = T / 2 + 0.012, 0.02
+    wall_x(m, "t_plaster_worn", y0 + T + 0.012, x0 + T, x1 - T, 0.0, E, LT, [(cx, 5.0, 4.6), (cx - 11.0, 1.6, 2.6), (cx + 11.0, 1.6, 2.6)])
+    wall_x(m, "t_plaster_worn", y1 - T - 0.012, x0 + T, x1 - T, 0.0, E, LT, [(cx, 4.0, 4.0)])
+    wall_y(m, "t_plaster_worn", x0 + T + 0.012, y0 + T, y1 - T, 0.0, WZ, LT)
+    wall_y(m, "t_plaster_worn", x1 - T - 0.012, y0 + T, y1 - T, 0.0, WZ, LT, [(y0 + 9.0, 3.4, 3.6), (cy + 10.0, 3.4, 3.6)])
+    for xw in (x0 + T + 0.012, x1 - T - 0.012):
+        wall_y(m, "t_plaster_worn", xw, y0 + T, y1 - T, WZ, E, LT, wins)
+    ang_ = math.atan2(6.0, W / 2)
+    for s_ in (-1, 1):                                                   # boarded roof lining under the slates
+        m.box("t_plaster", (cx + s_ * W / 4, cy, E + 3.0 - 0.16), (math.hypot(W / 2, 6.0) - 0.3, D - 2 * T, 0.03), rot=(0, s_ * ang_, 0))
     for (ax, ay, sx, sy) in ((cx, y0 - 0.02, W + 0.1, 0.04), (cx, y1 + 0.02, W + 0.1, 0.04)):
         m.box("t_stone", (ax, ay, 0.45), (sx, 0.3, 0.9))                 # plinth
     for xx in (x0 - 0.02, x1 + 0.02):
@@ -225,8 +238,8 @@ def sale_hall(m):
         m.beam("t_iron", (cx + sx * 3.8, y0 - 0.1, 4.5), (cx + sx * 3.8, y0 - 3.0, 4.75), 0.06)
         m.box("t_iron", (cx + sx * 3.4, y0 - 0.2, 3.9), (0.25, 0.25, 0.45))
         m.box("lamp_glass", (cx + sx * 3.4, y0 - 0.2, 3.9), (0.18, 0.3, 0.3))
-    # --- inside: concrete floor, open trusses, the ring, the stands, the auctioneer's box, the sale office
-    m.box("c_concrete", (cx, cy, 0.01), (W - 2 * T, D - 2 * T, 0.02))
+    # --- inside: packed earth floor, open trusses, the ring, the stands, the auctioneer's box, the sale office
+    m.box("t_yard", (cx, cy, 0.01), (W - 2 * T, D - 2 * T, 0.02))             # packed earth, pale and matte
     for k in range(9):                                                 # king-post trusses
         ty = y0 + 1.5 + k * (D - 3.0) / 8
         m.box("t_wood", (cx, ty, E - 0.2), (W - 2 * T, 0.25, 0.32))
