@@ -12,6 +12,9 @@ namespace Travelers
     /// town or the end of the road it turns back. Out from 7 AM; by 7:30 PM they are gone (each leaves once out of
     /// view). Far from you (450 m) and out of view, a traveler rides on out of the game, which frees its horse and
     /// rider for the next one, so no more than two horses and riders are ever loaded for this (iPad memory).
+    /// Now and then (about one ride-out in five, when no one else is out and two may be near you) two travelers ride
+    /// together: the second a few lengths behind and a little to the side, at the first one's pace; they rest, wait
+    /// and leave together, and talking to either stops both. A pair uses both places near you and two of the horses.
     /// The talking, trading and errands are TravelerTalk.
     /// </summary>
     public class TravelerRoads : MonoBehaviour
@@ -22,9 +25,35 @@ namespace Travelers
         public const float NearMin = 150f, NearMax = 330f, FarAway = 450f;
         public const float OutFrom = 7f, OutUntil = 19.5f;
         const float RanchRadius = 320f, PlaceMargin = 35f;
+        /// <summary>Chance (percent) that a ride-out with room for two is a pair.</summary>
+        public const int PairChance = 20;
 
         public static TravelerRoads Instance { get; private set; }
         public readonly List<Traveler> Out = new List<Traveler>();
+        // Pairs riding together: follower to leader, and leader to follower.
+        readonly Dictionary<Traveler, Traveler> leaderOf = new Dictionary<Traveler, Traveler>();
+        readonly Dictionary<Traveler, Traveler> followerOf = new Dictionary<Traveler, Traveler>();
+
+        /// <summary>The traveler this one rides behind, or null.</summary>
+        public Traveler LeaderOf(Traveler t) => t != null && leaderOf.TryGetValue(t, out var l) ? l : null;
+        /// <summary>The traveler riding behind this one, or null.</summary>
+        public Traveler FollowerOf(Traveler t) => t != null && followerOf.TryGetValue(t, out var f) ? f : null;
+        /// <summary>The other one of a pair, or null for a traveler riding alone.</summary>
+        public Traveler PartnerOf(Traveler t) => LeaderOf(t) ?? FollowerOf(t);
+
+        void Unpair(Traveler t)
+        {
+            if (t == null) return;
+            var other = PartnerOf(t);
+            leaderOf.Remove(t);
+            followerOf.Remove(t);
+            if (other != null) { leaderOf.Remove(other); followerOf.Remove(other); }
+            foreach (var x in new[] { t, other })
+                if (x != null && x.horse != null) x.horse.follow = null;
+        }
+
+        /// <summary>True when a partner is still out with a horse of its own.</summary>
+        bool Present(Traveler t) => t != null && t.horse != null && t.horse.gameObject.activeInHierarchy && Out.Contains(t);
 
         World.WorldZones zones;
         RanchPlayer player;
@@ -89,12 +118,29 @@ namespace Travelers
             // Leave: far and out of view, or evening, or the road ran out, always unseen.
             for (int i = Out.Count - 1; i >= 0; i--)
             {
+                if (i >= Out.Count) continue;                       // a pair left together
                 var t = Out[i];
                 var h = t.horse;
-                if (h == null) { Out.RemoveAt(i); continue; }
+                if (h == null) { Unpair(t); Out.RemoveAt(i); continue; }
+                // Riding behind a companion: the leader decides when to rest, turn and leave.
+                var lead = LeaderOf(t);
+                if (lead != null)
+                {
+                    if (Present(lead)) continue;
+                    Unpair(t);                                      // the leader is gone: ride on alone
+                }
+                var mate = FollowerOf(t);
+                if (mate != null && !Present(mate)) { Unpair(t); mate = null; }
                 float d = Flat(h.transform.position - me).magnitude;
                 bool seen = Seen(cam, h.transform.position, d);
-                bool busy = TravelerTalk.Talking == t || (t.errand != null && t.errand.accepted && !t.errand.done && hour < OutUntil + 0.5f && d < 1500f);
+                bool busy = Busy(t, hour, d);
+                if (mate != null)
+                {
+                    float md = Flat(mate.horse.transform.position - me).magnitude;
+                    seen = seen || Seen(cam, mate.horse.transform.position, md);
+                    busy = busy || Busy(mate, hour, md);
+                    d = Mathf.Min(d, md);
+                }
                 // The end of the road, or the edge of a town or farm: stop a moment, then turn back (once per 25 s,
                 // so a rider just turned at a town's edge does not turn again before clearing it).
                 if (Time.time >= t.turnedAt + 25f && (h.Arrived || NearPlace(h.transform.position, 0f)))
@@ -102,10 +148,15 @@ namespace Travelers
                     if (!seen && d > 90f) { Leave(i); continue; }
                     if (!t.turning) { t.turning = true; t.turnAt = Time.time + Random.Range(2f, 5f); h.hold = true; }
                 }
-                if (t.turning && Time.time >= t.turnAt) { t.turning = false; t.turnedAt = Time.time; h.hold = false; h.TurnBack(); }
+                if (t.turning && Time.time >= t.turnAt)
+                {
+                    t.turning = false; t.turnedAt = Time.time; h.hold = false; h.TurnBack();
+                    // The companion turns with them and keeps to the middle side of the road on the way back.
+                    if (mate != null) { mate.horse.TurnBack(); mate.horse.followSide = -mate.horse.followSide; }
+                }
                 // Life on the road: now and then a traveler pulls up and lets the horse graze for a while, and one
                 // who rides at a walk takes a stretch at a trot (the mail rider trots all the way).
-                if (!t.turning && TravelerTalk.Talking != t)
+                if (!t.turning && TravelerTalk.Talking != t && (mate == null || TravelerTalk.Talking != mate))
                 {
                     float now = Time.time;
                     if (t.restAt <= 0f) { t.restAt = now + Random.Range(90f, 240f); t.trotAt = now + Random.Range(40f, 150f); }
@@ -129,12 +180,25 @@ namespace Travelers
             else nextSpawn = Time.time + 6f;
         }
 
+        bool Busy(Traveler t, float hour, float d) =>
+            TravelerTalk.Talking == t || (t.errand != null && t.errand.accepted && !t.errand.done && hour < OutUntil + 0.5f && d < 1500f);
+
         void Leave(int i)
         {
             var t = Out[i];
+            var mate = FollowerOf(t);
+            Unpair(t);
             Out.RemoveAt(i);
+            Gone(t);
+            // A pair leaves together.
+            if (mate != null) { int j = Out.IndexOf(mate); if (j >= 0) Out.RemoveAt(j); Gone(mate); }
+        }
+
+        static void Gone(Traveler t)
+        {
             if (t.horse != null)
             {
+                t.horse.follow = null;
                 t.horse.Unseat();
                 t.horse.gameObject.SetActive(false);
             }
@@ -183,9 +247,52 @@ namespace Travelers
                 t.Dress();
                 Out.Add(t);
                 Debug.Log($"[Travelers] {t.name} ({t.kind}) rides out on road {r} at {p.x:0},{p.z:0}, {d:0} m away; {leftToday - 1} more today");
+                // Now and then a companion rides along, when no one else is out and two may be near you.
+                if (Out.Count == 1 && Mathf.Min(capToday, MaxOut) >= 2 && leftToday >= 2 && rng.Next(100) < PairChance)
+                    Companion(t, path, cam, me);
                 return true;
             }
             return false;
+        }
+
+        /// <summary>A second traveler on the same road, the same way, 3-5 m behind the first and 0.8-1.2 m toward the
+        /// middle of the road (so both stay on it), matching the first one's pace.</summary>
+        void Companion(Traveler lead, List<Vector3> path, Camera cam, Vector3 me)
+        {
+            if (path.Count < 2 || lead.horse == null) return;
+            TravelerHorse free = null;
+            foreach (var h in pool) if (h != null && h != lead.horse && !h.gameObject.activeSelf) { free = h; break; }
+            if (free == null) return;
+            Vector3 dir = path[1] - path[0];
+            dir.y = 0f;
+            if (dir.sqrMagnitude < 1e-4f) return;
+            dir.Normalize();
+            Vector3 right = new Vector3(dir.z, 0f, -dir.x);
+            float back = 3f + (float)rng.NextDouble() * 2f;
+            float side = -(0.8f + (float)rng.NextDouble() * 0.4f);              // the leader keeps right; this one rides nearer the middle
+            Vector3 at = path[0] - dir * back + right * side;
+            if (!TravelerHorse.OnLand(at)) return;
+            at.y = TravelerHorse.Ground(at, path[0].y);
+            float d = Flat(at - me).magnitude;
+            if (at.y < 0.6f || Seen(cam, at + Vector3.up, d)) return;
+            var start = new List<Vector3>(path);
+            start[0] = at;
+            var t = Traveler.Make(rng, free);
+            for (int k = 0; k < 4 && t.name == lead.name; k++) t = Traveler.Make(rng, free);
+            t.pace = lead.pace;
+            free.gameObject.SetActive(true);
+            free.Begin(start, rng.Next(64), t.english);
+            free.pace = t.pace;
+            free.Seat(t.girl);
+            t.Dress();
+            free.followBack = back;
+            free.followSide = side;
+            free.follow = lead.horse;
+            Out.Add(t);
+            leaderOf[t] = lead;
+            followerOf[lead] = t;
+            leftToday--;
+            Debug.Log($"[Travelers] {t.name} ({t.kind}) rides along with {lead.name}, {back:0.0} m behind, {-side:0.0} m to the side");
         }
 
         /// <summary>Keeps to the right-hand side of the road, 1.6 m off its middle, so two travelers pass.</summary>

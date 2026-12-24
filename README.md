@@ -793,6 +793,7 @@ Use those only for testing a branch.
   Their horses differ a little in size.
   As you pass they slow to a walk, turn to look at you and say hello.
   Now and then one pulls up to let the horse graze, or takes a stretch at a trot.
+  Sometimes two ride together, one a couple of lengths behind and a little to the side, and they stop together when you talk to either one.
   Ride or walk up and press **Talk**: **Buy** apples, sugar cubes, spring water, power grain or elixirs from their saddlebags;
   **Sell** them herbs, mushrooms, flowers, firewood and other finds for more than a shop pays;
   **News** for a tip about the land;

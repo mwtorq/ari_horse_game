@@ -204,10 +204,19 @@ namespace Travelers
                     Vector3 gap = Flat(me - h.transform.position);
                     bool blocked = gap.magnitude < 5.5f && Vector3.Dot(gap.normalized, h.transform.forward) > 0.4f;
                     var e = t.errand;
-                    bool waiting = e != null && !e.deliver && e.accepted && !e.done && hour < e.until;
+                    bool waiting = Waits(t, hour);
                     if (e != null && !e.deliver && e.accepted && !e.done && hour >= e.until) { e.accepted = false; e.done = true; }
-                    h.hold = t.turning || Talking == t || blocked || waiting || t.Resting;
-                    h.graze = (waiting || t.Resting) && Talking != t && !blocked;
+                    // Two riding together stop together: for a talk with either, an errand either waits on, and
+                    // whatever stops the one in front (its rests and turns are the pair's).
+                    var lead = roads.LeaderOf(t);
+                    var mate = roads.PartnerOf(t);
+                    bool mateTalk = mate != null && Talking == mate;
+                    bool mateWait = mate != null && Waits(mate, hour);
+                    var pace = lead ?? t;
+                    bool resting = pace.Resting;
+                    bool leadHeld = lead != null && lead.horse != null && lead.horse.hold;
+                    h.hold = pace.turning || Talking == t || mateTalk || blocked || waiting || mateWait || resting || leadHeld;
+                    h.graze = (waiting || mateWait || resting) && Talking != t && !blocked;
                     // Passing you: down to a walk, a look your way, and a hello the first time (then not for a while).
                     float dist = gap.magnitude;
                     h.easy = dist < 20f;
@@ -251,6 +260,13 @@ namespace Travelers
         }
 
         static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
+
+        /// <summary>True while a traveler waits by the road for things you said you would bring.</summary>
+        static bool Waits(Traveler t, float hour)
+        {
+            var e = t.errand;
+            return e != null && !e.deliver && e.accepted && !e.done && hour < e.until;
+        }
 
         void Open(Traveler t)
         {
