@@ -560,7 +560,13 @@ namespace Opening
         /// Dec 23, 2026, B586). A second profile on the device can always skip.</summary>
         const string SeenKey = "opening_played_on_device";
         static bool seenBefore;
-        static bool CanSkip => seenBefore || (Profiles.All != null && Profiles.All.Count > 1);
+        static bool CanSkip => seenBefore || ManyProfiles();
+
+        static bool ManyProfiles()
+        {
+            try { return Profiles.All != null && Profiles.All.Count > 1; }
+            catch (System.Exception) { return false; }     // no profile store yet (editor stills)
+        }
 
         void End()
         {
