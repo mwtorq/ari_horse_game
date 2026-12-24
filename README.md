@@ -63,6 +63,7 @@ One evening at dusk, sitting on the couch with the city humming outside, your ph
 It's Mom.
 Great-Grandma Nina has passed away, and she left you her farm in the country, a few hours' drive from the city.
 Mom sends photos: the farm as it was fifteen years ago, when you rode an old lesson horse there at age five, and the farm as it is now, worn and overgrown.
+Both photos are taken of your ranch's real barn and house from the front of the yard.
 Nina's horse is still there, waiting for you.
 Mom also passes on something Nina used to say: the town out there was like stepping into another world.
 There were strange lights some nights, horses that seemed to understand every word, and land that kept its secrets.
@@ -476,6 +477,8 @@ Use those only for testing a branch.
   with painted sash windows, weathered and rain-streaked walls that darken toward the street, chimneys, penthouses and wooden water towers on their roofs, and beyond them a skyline of setback towers, a needle-topped tower and glass towers under a pink dusk sky, with lights coming on in the windows.
   Your own rider sits on the couch holding a pink phone.
 - A phone call from Mom about Great-Grandma Nina's farm, with messages and **then-and-now photos** of the farm, rendered live from the actual ranch (repaired, then rundown).
+- You can watch the story again from the menu at any time; when it ends you are back where you were (same place and time of day).
+  Only a new game ends at the ranch.
 - A hint that the town is "like another world" (strange lights, horses that seem to understand you), without giving away the hidden sea city.
   No eerie sound goes with it: the one cue is a short, soft, bright chime on the drive in.
 - The phone's pages (a video of you riding at age five, the ringing call, Mom's messages and photos) are shown on the 3D phone's glass, and you tap them there.
