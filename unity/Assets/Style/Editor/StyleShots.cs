@@ -52,7 +52,7 @@ namespace Style.EditorTools
                 ("show", new Vector2(584f, 34f), new Vector2(700f, 37f), 1.9f),
                 ("city", new Vector2(3300f, 3240f), new Vector2(3450f, 3350f), 2.2f),      // the city moved +600 m (world resize)
                 ("pines", new Vector2(1630f, 1300f), new Vector2(1687.7f, 1346.4f), 1.9f),
-                ("canyon", new Vector2(505f, -3545f), new Vector2(650f, -3500f), 2.4f),     // Red Rock Canyon from its camp
+                ("canyon", new Vector2(505f, -3545f), new Vector2(650f, -3500f), 16f),      // Red Rock Canyon from above its camp
                 ("desert", new Vector2(-2750f, -2950f), new Vector2(-3150f, -3250f), 2.2f), // the desert from its village
             };
 
