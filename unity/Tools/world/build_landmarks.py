@@ -3772,6 +3772,30 @@ def lm_fire_in(m):
     m.box("t_wood", (8.5, 9.0, 0.08), (1.1, 0.8, 0.16))                      # station dog's bed
     m.box("t_red", (8.5, 9.0, 0.17), (0.9, 0.6, 0.05))
     sofa(m, 2.0, 11.5, 0.0, rot=0.0, w=2.0, mat="t_blue")
+    # second pass: steel beams across the apparatus floor with joists between, painted bay lines and a trench drain
+    # down each bay, wheel chocks, a hose drying rack on the back wall and caged work lamps on the side walls
+    for k in range(5):
+        by = y0 + 1.0 + k * (y1 - y0 - 2.0) / 4
+        m.box("t_iron", (0, by, 9.5 - 0.25), (x1 - x0 - 0.1, 0.25, 0.5))
+        m.box("t_iron", (0, by, 9.5 - 0.47), (x1 - x0 - 0.1, 0.45, 0.05))
+    for k in range(13):
+        m.box("t_iron", (x0 + 1.0 + k * (x1 - x0 - 2.0) / 12, (y0 + y1) / 2, 9.5 - 0.08), (0.12, y1 - y0 - 0.2, 0.14))
+    for x, _, _ in bays:
+        for sx in (-1, 1):
+            m.box("g_gold", (x + sx * 2.1, -1.5, 0.012), (0.14, 11.0, 0.006))
+        m.box("g_black", (x, -1.5, 0.012), (0.3, 8.0, 0.006))
+        for q in range(16):
+            m.box("t_iron", (x, -5.4 + q * 0.5, 0.017), (0.28, 0.04, 0.005))
+        for sx in (-1, 1):
+            m.box("g_gold", (x + sx * 1.0, 3.6, 0.1), (0.25, 0.35, 0.2), rot=(math.radians(20), 0, 0))
+    for k in range(6):                                                    # hose drying rack
+        m.beam("t_iron", (-13.5 + k * 0.5, y1 - 0.25, 4.5), (-13.5 + k * 0.5, y1 - 0.25, 8.5), 0.03)
+        m.box("t_red", (-13.5 + k * 0.5, y1 - 0.32, 6.2), (0.12, 0.04, 3.4))
+    m.box("t_iron", (-12.25, y1 - 0.25, 8.5), (3.0, 0.1, 0.1))
+    for sx in (-1, 1):
+        for wy in (-4.0, 1.0, 6.0):
+            m.box("t_iron", (sx * (x1 - 0.12), wy, 6.4), (0.15, 0.25, 0.25))
+            m.cyl("lamp_bulb", (sx * (x1 - 0.35), wy, 6.25), 0.12, 0.25, sides=10)
     return 30, 36, 18.5
 
 
