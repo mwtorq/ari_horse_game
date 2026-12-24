@@ -33,6 +33,9 @@ def recolor(path, base, stripe, strength):
     pad = np.pad(soft, k + 2)
     closed = ndimage.binary_erosion(ndimage.binary_dilation(pad, iterations=k), iterations=k - 2)[k + 2:-k - 2, k + 2:-k - 2]
     cloth = closed | soft
+    # The dark stripe at a cloth edge (collar, cuffs, seams) sits just outside the closed shape: take dark pixels
+    # within a few texels too, or the collar keeps black teeth.
+    cloth |= ndimage.binary_dilation(cloth, iterations=max(3, im.shape[0] // 200)) & (lum < 0.22)
     # Fold shading: the original's brightness within each stripe kind, smoothed, around 1.
     shade = ndimage.gaussian_filter(np.where(pink, lum / max(lum[pink].mean(), 1e-3), 1.0), 2.0)
     shade = np.clip(0.75 + 0.25 * shade, 0.7, 1.15)

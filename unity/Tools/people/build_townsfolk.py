@@ -69,7 +69,7 @@ CAST = {
                    clothes=[('female_elegantsuit01:top', [0.93, 0.93, 0.92]), ('toigo_wool_pants', None, 'RiderF_Pants_Jods_col.jpg'),
                             ('culturalibre_heroine_boots_1', [0.05, 0.045, 0.04])]),
     'Olivia': dict(role='barrel racing host', place='barrel', sex='f', age=0.48, weight=0.44, muscle=0.55, height=0.57,
-                   race=(0.35, 0.65, 0), skin='onlytheghosts_young_eurasian_female', hair=('braid01', [0.55, 0.38, 0.2]),   # one braid: the loose strands of culturalibre_hair_01 poked through the hat brim
+                   race=(0.35, 0.65, 0), skin='onlytheghosts_young_eurasian_female', hair=('ponytail01', [0.55, 0.38, 0.2]),   # a ponytail (braid01's fringe hung over one eye): the loose strands of culturalibre_hair_01 poked through the hat brim
                    shared=True, clothes=[('female_elegantsuit01:top', None, 'RiderF_Shirt_RedPlaid_col.jpg'),
                                          ('female_casualsuit01:bottom', None, 'RiderF_Pants_Jeans_col.jpg'),
                                          ('toigo_ankle_boots_female', [0.4, 0.25, 0.14]), ('fedora_cocked', [0.6, 0.5, 0.35])]),
