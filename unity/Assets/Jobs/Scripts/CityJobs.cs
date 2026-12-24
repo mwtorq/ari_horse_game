@@ -481,6 +481,7 @@ namespace Jobs
             var p = FindFirstObjectByType<RanchPlayer>();
             if (p == null || p.GetComponent<CityJobs>() != null) return;
             p.gameObject.AddComponent<CityJobs>().player = p;
+            p.gameObject.AddComponent<JobHorses>();     // the pony at the plaza and the patient at the vet (B748)
         }
 
         void Awake()
