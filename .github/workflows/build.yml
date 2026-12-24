@@ -72,6 +72,22 @@ jobs:
       - name: Check buttons, styles and fonts
         run: python3 -I unity/Tools/ci/ui_style_check.py .
 
+  readme-counts:
+    # The README's counts (breeds, city landmarks, small towns, homesteads, caves, jobs, days per season, the set
+    # dressage test) must match the game's data files, so they can't go stale (B811). Seconds on Linux, every run.
+    name: README counts match the game data
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            unity/Assets
+            unity/Tools
+          sparse-checkout-cone-mode: true
+      - name: Check README counts
+        run: python3 -I unity/Tools/ci/readme_counts.py .
+
   readme:
     name: Game changes come with a README change
     if: github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref_name == 'ongoing' || github.ref_name == 'main')) || (github.event_name == 'workflow_dispatch' && inputs.pr != '')
