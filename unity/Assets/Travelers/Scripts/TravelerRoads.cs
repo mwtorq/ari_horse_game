@@ -239,14 +239,15 @@ namespace Travelers
                 if (forward) { path.Add(p); for (int i = seg + 1; i < pts.Length; i++) path.Add(new Vector3(pts[i].x, 0f, pts[i].y)); }
                 else { path.Add(p); for (int i = seg; i >= 0; i--) path.Add(new Vector3(pts[i].x, 0f, pts[i].y)); }
                 KeepRight(path);
-                var t = Traveler.Make(rng, free);
+                // Now and then someone you met on an earlier day rides this way again (TravelerMemory).
+                var t = Traveler.Make(rng, free, TravelerMemory.PickReturning(rng, Day, OutNames()));
                 free.gameObject.SetActive(true);
-                free.Begin(path, rng.Next(64), t.english);
+                free.Begin(path, t.coat, t.english);
                 free.pace = t.pace;
                 free.Seat(t.girl);
                 t.Dress();
                 Out.Add(t);
-                Debug.Log($"[Travelers] {t.name} ({t.kind}) rides out on road {r} at {p.x:0},{p.z:0}, {d:0} m away; {leftToday - 1} more today");
+                Debug.Log($"[Travelers] {t.name} ({t.kind}{(t.returning ? ", met " + t.known.met + "x before" : "")}) rides out on road {r} at {p.x:0},{p.z:0}, {d:0} m away; {leftToday - 1} more today");
                 // Now and then a companion rides along, when no one else is out and two may be near you.
                 if (Out.Count == 1 && Mathf.Min(capToday, MaxOut) >= 2 && leftToday >= 2 && rng.Next(100) < PairChance)
                     Companion(t, path, cam, me);
@@ -277,11 +278,11 @@ namespace Travelers
             if (at.y < 0.6f || Seen(cam, at + Vector3.up, d)) return;
             var start = new List<Vector3>(path);
             start[0] = at;
-            var t = Traveler.Make(rng, free);
+            var t = Traveler.Make(rng, free, TravelerMemory.PickReturning(rng, Day, OutNames()));
             for (int k = 0; k < 4 && t.name == lead.name; k++) t = Traveler.Make(rng, free);
             t.pace = lead.pace;
             free.gameObject.SetActive(true);
-            free.Begin(start, rng.Next(64), t.english);
+            free.Begin(start, t.coat, t.english);
             free.pace = t.pace;
             free.Seat(t.girl);
             t.Dress();
@@ -293,6 +294,14 @@ namespace Travelers
             followerOf[lead] = t;
             leftToday--;
             Debug.Log($"[Travelers] {t.name} ({t.kind}) rides along with {lead.name}, {back:0.0} m behind, {-side:0.0} m to the side");
+        }
+
+        /// <summary>The names of the travelers out now (one who is out does not come back as a second rider).</summary>
+        List<string> OutNames()
+        {
+            var names = new List<string>();
+            foreach (var o in Out) if (o != null && !string.IsNullOrEmpty(o.name)) names.Add(o.name);
+            return names;
         }
 
         /// <summary>Keeps to the right-hand side of the road, 1.6 m off its middle, so two travelers pass.</summary>

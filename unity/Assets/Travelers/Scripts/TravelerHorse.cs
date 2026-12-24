@@ -261,11 +261,12 @@ namespace Travelers
         {
             CoatName = "";
             if (coatNames == null || coatNames.Length == 0) return;
+            int pick = index;
             index = ((index % coatNames.Length) + coatNames.Length) % coatNames.Length;
             CoatName = coatNames[index];
             Texture2D tex = coatTextures != null && index < coatTextures.Length ? coatTextures[index] : null;
             Color tint = coatTints != null && index < coatTints.Length ? coatTints[index] : Color.white;
-            Color hair = hairTints != null && index < hairTints.Length ? hairTints[index] : Color.white;
+            Color hair = HairShade(hairTints != null && index < hairTints.Length ? hairTints[index] : Color.white, pick);
             var block = new MaterialPropertyBlock();
             foreach (var r in GetComponentsInChildren<Renderer>(true))
             {
@@ -284,6 +285,39 @@ namespace Travelers
                     r.SetPropertyBlock(block, i);
                 }
             }
+        }
+
+        /// <summary>Mane and tail a little different on each traveler's horse, inside the coat's own range: a shade
+        /// lighter or darker, and a touch redder or grayer (never toward blue or green). The same pick gives the same shade.</summary>
+        static Color HairShade(Color hair, int pick)
+        {
+            uint h = unchecked((uint)pick * 2654435761u + 40503u);
+            h ^= h >> 15;
+            h = unchecked(h * 2246822519u);
+            h ^= h >> 13;
+            float u1 = (h & 255u) / 255f, u2 = ((h >> 8) & 255u) / 255f, u3 = ((h >> 16) & 255u) / 255f;
+            float light = Mathf.Lerp(0.86f, 1.12f, u1);
+            Color c = hair * light;
+            if (u2 < 0.5f)
+            {
+                // redder: more red, less blue, as a sun-bleached or chestnut-tinged mane
+                float warm = (0.5f - u2) * 0.14f;
+                c.r *= 1f + warm;
+                c.g *= 1f + warm * 0.3f;
+                c.b *= 1f - warm;
+            }
+            else
+            {
+                // grayer: toward its own lightness, as a few pale or gray hairs through it
+                float lum = c.r * 0.3f + c.g * 0.59f + c.b * 0.11f;
+                c = Color.Lerp(c, new Color(lum, lum, lum), (u2 - 0.5f) * 0.4f);
+            }
+            if (u3 > 0.85f) c *= 0.92f;          // now and then a darker mane than its coat would suggest
+            c.r = Mathf.Clamp01(c.r);
+            c.g = Mathf.Clamp01(c.g);
+            c.b = Mathf.Clamp01(c.b);
+            c.a = hair.a;
+            return c;
         }
 
         bool OnRider(Transform t) => (riderGirl != null && t.IsChildOf(riderGirl)) || (riderBoy != null && t.IsChildOf(riderBoy));

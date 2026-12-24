@@ -53,7 +53,25 @@ namespace Travelers
                 case global::Rider.Seasons.Season.Fall: pick.AddRange(new[] { "Pretty leaves this time of year.", "Crisp day for a ride." }); break;
                 case global::Rider.Seasons.Season.Winter: pick.AddRange(new[] { "Cold one! Stay warm.", "Brr! Keep your horse moving." }); break;
             }
+            // Someone you met on an earlier day knows you.
+            if (t.returning)
+            {
+                string f = TravelerMemory.Friend();
+                pick.Clear();
+                pick.AddRange(new[] { $"Hello again, {f}!", $"Well, if it isn't {f}!", "Good to see you again!", $"There's a face I know. Hello, {f}!", "Fancy meeting you here again!" });
+            }
             return Traveler.Fresh(pick.ToArray(), recentHails, 5, n => Random.Range(0, n));
+        }
+
+        /// <summary>What a traveler you met on an earlier day says when you talk to them first today: they know
+        /// you, and remember an errand you did for them.</summary>
+        static string MetBefore(Traveler t)
+        {
+            string f = TravelerMemory.Friend();
+            string[] hello = { $"Good to see you again, {f}!", $"Well, hello again, {f}! It's {t.name}, remember?", $"{Cap(f)}! I hoped our trails would cross again.", $"Hello again, {f}. {t.name} the {t.kind}, back on the road." };
+            string line = hello[Random.Range(0, hello.Length)];
+            if (t.known != null && t.known.ErrandDone) line += " I haven't forgotten the help you gave me.";
+            return $"{line} {t.about}".TrimEnd();
         }
         static readonly List<string> recentHails = new List<string>();
 
@@ -272,7 +290,19 @@ namespace Travelers
         {
             Talking = t;
             panel = Panel.Main;
-            string intro = t.talkedOnce ? Again(t) : $"{t.greeting} I'm {t.name}, a {t.kind}. {t.about}".TrimEnd();
+            string intro = t.talkedOnce ? Again(t) : t.returning ? MetBefore(t) : $"{t.greeting} I'm {t.name}, a {t.kind}. {t.about}".TrimEnd();
+            if (!t.talkedOnce)
+            {
+                // Remember this meeting (TravelerMemory); from the third one on, a friend's price: 10% off.
+                int today = RanchClock.Instance != null ? RanchClock.Instance.day : 1;
+                try { TravelerMemory.Met(t, today); }
+                catch (System.Exception ex) { Debug.LogWarning("[Travelers] memory: " + ex.Message); }
+                if (t.known != null && t.known.met >= TravelerMemory.FriendAfter && !t.friendPrice)
+                {
+                    t.friendPrice = true;
+                    foreach (var o in t.stock) o.price = Mathf.Max(1, Mathf.RoundToInt(o.price * 0.9f));
+                }
+            }
             t.talkedOnce = true;
             var e = t.errand;
             if (e != null && !e.deliver && e.accepted && !e.done) intro = $"Any luck with the {Economy.Goods.Name(Economy.Goods.Get(e.item), e.need)}?";
@@ -371,7 +401,13 @@ namespace Travelers
             switch (panel)
             {
                 case Panel.Main:
-                    if (t.stock.Count > 0 && Press(Slot(row++), "Buy")) { panel = Panel.Buy; bubble.Say("Here's what I carry. Take your pick."); }
+                    if (t.stock.Count > 0 && Press(Slot(row++), "Buy"))
+                    {
+                        panel = Panel.Buy;
+                        // A friend's price, said once each meeting.
+                        if (t.friendPrice && !t.toldFriendPrice) { t.toldFriendPrice = true; bubble.Say("For an old friend, everything's ten percent off. Take your pick."); }
+                        else bubble.Say("Here's what I carry. Take your pick.");
+                    }
                     if (t.wants.Count > 0 && Press(Slot(row++), "Sell")) { panel = Panel.Sell; bubble.Say(SellIntro(t)); }
                     if (t.errand != null && !t.errand.done && (t.errand.deliver ? !t.errand.accepted : true) && Press(Slot(row++), ErrandLabel(t))) { panel = Panel.Errand; bubble.Say(ErrandAsk(t), ErrandReward(t)); }
                     if (Press(Slot(row++), "News")) bubble.Say(t.tip);
@@ -503,6 +539,7 @@ namespace Travelers
             if (RanchWallet.Count(e.item) < e.need) return;
             RanchWallet.Add(e.item, -e.need);
             e.done = true;
+            TravelerMemory.ErrandDone(t);
             string got = RanchWallet.Earn(e.coins, e.xp);
             bubble.Say("Just what I needed. Thank you kindly! Here's your pay.", got);
             panel = Panel.Main;
@@ -529,6 +566,7 @@ namespace Travelers
         void HandOver(Delivery d)
         {
             Carry(null);
+            TravelerMemory.ErrandDone(d.from);
             string got = RanchWallet.Earn(d.coins, d.xp);
             thanksAt = recipient;
             thanksUntil = Time.time + 4.5f;
