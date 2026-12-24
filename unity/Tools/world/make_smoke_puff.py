@@ -25,6 +25,6 @@ def blob(scale):
 
 n = 0.6 * blob(18) + 0.4 * blob(40)
 a = np.clip(np.clip(1 - d, 0, 1) ** 1.6 * (0.75 + 0.25 * np.tanh(n)) * 1.15, 0, 1)
-g = np.clip(200 + 18 * n, 0, 255)
-img = np.dstack([g, g, g * 0.98, a * 255]).astype(np.uint8)
+g = np.clip(228 + 14 * n, 0, 255)                     # light blue-gray: thin wood smoke against the sky
+img = np.dstack([g * 0.95, g * 0.97, g, a * 255]).astype(np.uint8)
 Image.fromarray(img, "RGBA").save("Assets/World/Art/Textures/Town/smoke_puff_diff.png")
