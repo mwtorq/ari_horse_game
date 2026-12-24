@@ -1413,7 +1413,11 @@ def observatory_rooms(m, x0, x1, y0, y1, z, h):
     for k, (r, mt) in enumerate(((0.9, "t_stone"), (1.4, "t_plaster_ochre"), (1.9, "t_blue"), (2.5, "t_red"), (3.2, "g_tan"))):
         a = k * 1.3
         m.beam("g_gold", (0, 1.0, z + 2.5), (math.cos(a) * r, 1.0 + math.sin(a) * r, z + 2.5), 0.03)
-        m.cyl(mt, (math.cos(a) * r, 1.0 + math.sin(a) * r, z + 2.35), 0.1 + 0.04 * k, 0.25 + 0.06 * k, sides=10)
+        R = 0.12 + 0.05 * k                                               # planets as rounded balls
+        bx_, by_, zc = math.cos(a) * r, 1.0 + math.sin(a) * r, z + 2.35 + R
+        for z_, r0, r1, hh in ((zc - R, 0.02, 0.7 * R, 0.3 * R), (zc - 0.7 * R, 0.7 * R, R, 0.7 * R),
+                               (zc, R, 0.7 * R, 0.7 * R), (zc + 0.7 * R, 0.7 * R, 0.02, 0.3 * R)):
+            m.cyl(mt, (bx_, by_, z_), r0, hh, sides=12, r1=r1)
     for x in (-3.5, 3.5):                                                 # glass display cases of meteorites
         m.box("t_wood", (x, -4.0, z + 0.45), (1.6, 0.8, 0.9))
         m.box("t_glass", (x, -4.0, z + 1.15), (1.5, 0.7, 0.5))
@@ -1444,9 +1448,31 @@ def observatory_rooms(m, x0, x1, y0, y1, z, h):
     m.cyl("t_wood", (x1 - 1.5, y0 + 3.0, z), 0.25, 0.9, sides=8)
     m.cyl("t_blue", (x1 - 1.5, y0 + 3.0, z + 1.2), 0.32, 0.6, sides=14, r1=0.32)
     for k in range(3):
-        picture(m, x1, y0 + 6.5 + k * 3.0, z + 2.6, 2.2, 1.5, axis='y', mat="t_canvas", sgn=-1)
+        picture(m, x1, y0 + 6.5 + k * 3.0, z + 2.6, 2.2, 1.5, axis='y', mat="g_black", sgn=-1)   # star charts
+        for q in range(14):
+            m.box("g_gold", (x1 - 0.07, y0 + 6.5 + k * 3.0 + rr.uniform(-0.95, 0.95), z + 2.6 + rr.uniform(-0.6, 0.6)), (0.005, 0.05, 0.05))
     for x in (0.0, -9.5, 9.5):
         pendant(m, x, -3.5 if x == 0 else 3.0, h, drop=2.0, shade="g_gold")
+    # realism pass: stars on the hall's charts, a hanging solar system mobile, a moon globe, a planetarium screen
+    # glow, a timeline band, and a reading of the night sky at the desk
+    for k in range(3):
+        for q in range(12):
+            m.box("lamp_bulb", (-3.0 + k * 3.0 + rr.uniform(-0.9, 0.9), y1 - 0.07, z + 3.0 + rr.uniform(-0.6, 0.6)), (0.04, 0.005, 0.04))
+    for z_, r0, r1, hh in ((h - 1.4, 0.02, 0.35, 0.15), (h - 1.25, 0.35, 0.5, 0.2), (h - 1.05, 0.5, 0.35, 0.2), (h - 0.85, 0.35, 0.02, 0.15)):
+        m.cyl("g_gold", (0, 1.0, z_), r0, hh, sides=16, r1=r1)                 # the sun of the mobile
+    for k, (r, mt) in enumerate(((1.6, "t_plaster"), (2.4, "g_orange"), (3.2, "t_blue"), (4.0, "t_red"), (5.0, "g_gold"))):
+        a = k * 1.3
+        px, py = math.cos(a) * r, 1.0 + math.sin(a) * r
+        m.beam("t_iron", (px, py, h), (px, py, h - 1.0), 0.008)
+        R = 0.12 + 0.05 * k
+        zc = h - 1.0 - R
+        for z_, r0, r1, hh in ((zc - R, 0.02, 0.7 * R, 0.3 * R), (zc - 0.7 * R, 0.7 * R, R, 0.7 * R),
+                               (zc, R, 0.7 * R, 0.7 * R), (zc + 0.7 * R, 0.7 * R, 0.02, 0.3 * R)):
+            m.cyl(mt, (px, py, z_), r0, hh, sides=12, r1=r1)
+    m.cyl("t_wood", (-6.5, -6.0, z), 0.3, 0.9, sides=8)                       # the moon globe
+    m.cyl("t_plaster", (-6.5, -6.0, z + 1.2), 0.42, 0.75, sides=14, r1=0.42)
+    m.box("t_blue", (0, y1 - 0.08, z + 4.3), (8.0, 0.04, 0.5))
+    text(m, "THE NIGHT SKY", 0, y1 - 0.11, z + 4.3, 0.24, "t_white", depth=0.01)
 
 
 @landmark("LM_Observatory", "Observatory")
