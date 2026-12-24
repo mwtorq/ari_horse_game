@@ -22,6 +22,10 @@ namespace Theater
     /// training 30%; the mark gives 1 to 5 stars. Pay is by billing (opening act, featured act, headliner, star of
     /// the Grand), stars and the show (evening +25%), with gems for 4 and 5 stars; good shows add stage fame, which
     /// moves your billing up and fills the house. Each show once a day; nothing starts that cannot end before midnight.
+    /// Outside the sign-up hours and show times, while the stage is free, Marlowe lets you rehearse any act on the
+    /// empty stage: house lights up, empty seats, quiet practice music, no applause, no pay or fame, as often as you
+    /// like; the results give the stars, the cues hit and a tip for the weakest cue. A rehearsal writes none of the
+    /// show's saves (only the count "theater_rehearsals").
     /// The three-dot list has a Theater page (row 10). Needs no scene wiring beyond the hall (TheaterStage): it adds
     /// itself to the player when the ranch scene loads.
     /// </summary>
@@ -42,6 +46,7 @@ namespace Theater
         public static int Fame => RanchStore.GetInt("theater_fame", 0);
         public static int Shows => RanchStore.GetInt("theater_shows", 0);
         public static int BestStars => RanchStore.GetInt("theater_best", 0);
+        public static int Rehearsals => RanchStore.GetInt("theater_rehearsals", 0);
         public static int Billing { get { int f = Fame, b = 0; for (int i = 0; i < BillingFame.Length; i++) if (f >= BillingFame[i]) b = i; return b; } }
         public static string BillingName => Billings[Billing];
         /// <summary>Share of the seats taken: about a third for a newcomer, full for the star of the Grand.</summary>
@@ -63,6 +68,7 @@ namespace Theater
             running = mode == 3;
             results = mode == 4;
             nearManager = mode == 2;
+            rehearsal = false;
             busy = false; fade = 0f; said = ""; saidUntil = 0f;
             picks.Clear();
             chosen = Act.Liberty;
@@ -91,6 +97,16 @@ namespace Theater
                 if (h >= Curtain[i] - SignUpLead && h <= Curtain[i] + 0.25f && Curtain[i] + ShowHours <= 23.99f) return i;
             }
             return -1;
+        }
+
+        /// <summary>True outside every show's sign-up hour and show time (a show already performed today leaves
+        /// the stage free): Marlowe then lets you rehearse.</summary>
+        public static bool StageFree()
+        {
+            float h = Hour;
+            for (int i = 0; i < Curtain.Length; i++)
+                if (!Done(i) && h >= Curtain[i] - SignUpLead && h < Curtain[i] + ShowHours) return false;
+            return true;
         }
 
         static string Clock(float h)
@@ -182,7 +198,7 @@ namespace Theater
         // The house fills from an hour before curtain, and empties after the show.
         void ShowAudience()
         {
-            bool house = running || results || OpenShow() >= 0;
+            bool house = running || results ? !rehearsal : OpenShow() >= 0;     // a rehearsal plays to empty seats
             int groups = house ? Mathf.Clamp(Mathf.CeilToInt(Fill * stage.audience.Length), 1, stage.audience.Length) : 0;
             for (int i = 0; i < stage.audience.Length; i++)
                 if (stage.audience[i] != null && stage.audience[i].activeSelf != (i < groups)) stage.audience[i].SetActive(i < groups);
@@ -201,7 +217,7 @@ namespace Theater
 
         // ------------------------------------------------------------------ sign-up
 
-        bool signUp, pageOpen, results, busy;
+        bool signUp, pageOpen, results, busy, rehearsal;
         Act chosen;
         readonly List<RanchHorse> picks = new List<RanchHorse>();
         readonly List<RanchHorse> mine = new List<RanchHorse>();
@@ -227,9 +243,10 @@ namespace Theater
             return null;
         }
 
-        void OpenSignUp()
+        void OpenSignUp(bool rehearse = false)
         {
             signUp = true;
+            rehearsal = rehearse;
             RanchHud.MenuOpen = false;
             chosen = player.Mount != null ? Act.Dressage : Act.Liberty;
             picks.Clear();
@@ -243,7 +260,8 @@ namespace Theater
         /// <summary>Why this act cannot go on now, or null.</summary>
         string ActRefusal(Act a)
         {
-            if (OpenShow() < 0) return Refusal();
+            if (rehearsal) { if (!StageFree()) return "The stage is needed for a show now."; }
+            else if (OpenShow() < 0) return Refusal();
             if (a != Act.Liberty)
             {
                 if (player.Mount == null) return "Ride your horse in for a ridden act.";
@@ -253,7 +271,7 @@ namespace Theater
             if (picks.Count == 0) return "Pick at least one horse for the liberty act.";
             foreach (var h in picks) if (h.Needs != null && !h.Needs.Fit) return HorseName(h) + " needs feed and water before a show.";
             int van = VanCount();
-            if (van > 0 && RanchWallet.Coins < van * (int)VanCost) return $"The horse van costs {van * (int)VanCost} coins. You have {RanchWallet.Coins}.";
+            if (!rehearsal && van > 0 && RanchWallet.Coins < van * (int)VanCost) return $"The horse van costs {van * (int)VanCost} coins. You have {RanchWallet.Coins}.";
             return null;
         }
 
@@ -325,6 +343,7 @@ namespace Theater
         int cue;
         float cueAt, gapUntil, offStageFor, score, holdFor;
         int hits, jumpsAt;
+        float[] cueScore;                                                   // each cue's points (0 when missed), for the rehearsal tip
         bool pirouetteDone;
         string cueNote = "";
         float cueNoteUntil;
@@ -347,20 +366,20 @@ namespace Theater
         {
             busy = true;
             signUp = false;
-            show = OpenShow();
+            show = rehearsal ? -1 : OpenShow();
             act = a;
             for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / 0.7f) { fade = t; yield return null; }
             fade = 1f;
 
             // The house fills and the curtain goes up.
             var clock = RanchClock.Instance;
-            if (clock != null && clock.hour < Curtain[show]) clock.hour = Curtain[show];
+            if (!rehearsal && clock != null && clock.hour < Curtain[show]) clock.hour = Curtain[show];
             actHorses.Clear();
             if (a == Act.Liberty)
             {
                 if (player.Mount != null) player.GetOff();
                 int van = VanCount();
-                if (van > 0) RanchWallet.Spend(van * (int)VanCost);
+                if (van > 0 && !rehearsal) RanchWallet.Spend(van * (int)VanCost);     // the van is free for a rehearsal
                 PlacePlayer(stage.start.position, stage.start);
                 int k = 0;
                 foreach (var h in picks)
@@ -392,8 +411,9 @@ namespace Theater
             }
             if (stage.hoop != null) stage.hoop.SetActive(a == Act.Trick);
             foreach (var ch in actHorses) TheaterCostume.Dress(ch);     // plume and spangled show blanket for the act
-            foreach (var l in stage.houseLights) if (l != null) l.intensity *= 0.35f;
+            if (!rehearsal) foreach (var l in stage.houseLights) if (l != null) l.intensity *= 0.35f;   // a rehearsal keeps the house lights up
             cues = Routine(a);
+            cueScore = new float[cues.Length];
             cue = 0;
             hits = 0;
             score = 0f;
@@ -403,7 +423,7 @@ namespace Theater
             cueAt = gapUntil;
             StartCue();
             PlayMusic(a);
-            Say($"Curtain up! {ActNames[(int)a]} at the {ShowNames[show]}.", 3.5f);
+            Say(rehearsal ? $"Rehearsal: {ActNames[(int)a]} on the empty stage." : $"Curtain up! {ActNames[(int)a]} at the {ShowNames[show]}.", 3.5f);
             yield return new WaitForSecondsRealtime(0.5f);
             for (float t = 1f; t > 0f; t -= Time.unscaledDeltaTime / 0.8f) { fade = t; yield return null; }
             fade = 0f;
@@ -493,14 +513,16 @@ namespace Theater
                 float pts = 1f - 0.5f * Mathf.Clamp01(t / c.window);
                 score += pts;
                 hits++;
-                Applause(pts * 0.9f);                                    // mid-act cheers never reach a standing ovation (that is for the bows)
-                cueNote = pts > 0.8f ? "Bravo!" : pts > 0.6f ? "Lovely!" : "Well done.";
+                cueScore[cue] = pts;
+                if (!rehearsal) Applause(pts * 0.9f);                    // mid-act cheers never reach a standing ovation (that is for the bows)
+                cueNote = rehearsal ? (pts > 0.8f ? "Spot on!" : pts > 0.6f ? "Good." : "Got it, a bit late.")
+                    : pts > 0.8f ? "Bravo!" : pts > 0.6f ? "Lovely!" : "Well done.";
                 cueNoteUntil = Time.time + 1.6f;
                 Next();
             }
             else if (t > c.window)
             {
-                cueNote = "The house waits... on to the next.";
+                cueNote = rehearsal ? "Missed: on to the next." : "The house waits... on to the next.";
                 cueNoteUntil = Time.time + 1.8f;
                 Next();
             }
@@ -548,12 +570,26 @@ namespace Theater
             foreach (var ch in actHorses) TheaterCostume.Undress(ch);
             foreach (var g in stage.markGlows) if (g != null) g.SetActive(false);
             if (stage.hoop != null) stage.hoop.SetActive(false);
-            foreach (var l in stage.houseLights) if (l != null) l.intensity /= 0.35f;
+            if (!rehearsal) foreach (var l in stage.houseLights) if (l != null) l.intensity /= 0.35f;
             StopMusic();
             float cuePart = cues.Length > 0 ? score / cues.Length : 0f;
             if (why.Length > 0) cuePart *= 0.5f;                            // an act left half way earns half
             float mark = Mathf.Clamp01(0.7f * cuePart + 0.3f * HorsePart());
             int stars = Mathf.Clamp(Mathf.CeilToInt(mark * 5f - 0.001f), 1, 5);
+            if (rehearsal)
+            {
+                // No pay, no fame, no clock time and none of the show's saves: only the count of rehearsals.
+                RanchStore.SetInt("theater_rehearsals", Rehearsals + 1);
+                RanchStore.Flush();
+                lastStars = stars;
+                lastCoins = 0;
+                lastGems = 0;
+                lastFameChange = 0;
+                lastLine = (why.Length > 0 ? why + "\n" : "") + $"{hits} of {cues.Length} cues.\n" + Tip();
+                StableActHorses();
+                results = true;
+                return;
+            }
             int billing = Billing;
             float evening = show == 1 ? 1.25f : 1f;
             int coins = Mathf.Max(5, Mathf.RoundToInt(BillingPay[billing] * stars / 5f * evening / 5f) * 5);
@@ -578,7 +614,13 @@ namespace Theater
             // The show takes its time on the clock: the act and the bows.
             var clock = RanchClock.Instance;
             if (clock != null && clock.hour < Curtain[show] + ShowHours) clock.hour = Mathf.Min(23.9f, Curtain[show] + ShowHours);
-            // The horses go back to the stalls backstage; the van takes its horses home when you leave.
+            StableActHorses();
+            results = true;
+        }
+
+        // The horses go back to the stalls backstage; the van takes its horses home when you leave.
+        void StableActHorses()
+        {
             int k = 0;
             foreach (var h in actHorses)
             {
@@ -593,7 +635,34 @@ namespace Theater
                     k++;
                 }
             }
-            results = true;
+        }
+
+        /// <summary>The rehearsal's tip: the weakest cue reached (a missed one first, else the slowest) and how to do
+        /// it better.</summary>
+        string Tip()
+        {
+            if (cues == null || cues.Length == 0 || cueScore == null) return "";
+            int last = Mathf.Min(cue, cues.Length - 1), worst = 0;
+            for (int i = 1; i <= last; i++) if (cueScore[i] < cueScore[worst]) worst = i;
+            if (cueScore[worst] > 0.8f) return "Every cue on the beat: ready for the show!";
+            var c = cues[worst];
+            switch (c.kind)
+            {
+                case Kind.Gait: return $"Tip: {c.text}: change gait as soon as the card shows.";
+                case Kind.Passage: return "Tip: Passage: hold it longer on the beat.";
+                case Kind.Piaffe: return "Tip: Piaffe: hold it longer on the beat.";
+                case Kind.CollectedCanter: return "Tip: Collected canter: collect first, then gait up.";
+                case Kind.PirouetteL:
+                case Kind.PirouetteR: return "Tip: Pirouette: be at the canter before you ask.";
+                case Kind.TrotOn: return "Tip: Trot on: Collected off, and no move.";
+                case Kind.HaltMark: return "Tip: Halt: slow early and stop right on the glow.";
+                case Kind.Jump: return "Tip: Hoop: ride straight at it for a clean jump.";
+                case Kind.Sprint: return "Tip: Sprint: be at the gallop first.";
+                case Kind.ReinBack: return "Tip: Rein back: halt first, then gait down.";
+                case Kind.CanterToMark: return "Tip: Canter to the mark: keep the canter all the way.";
+                case Kind.LeadToMark: return "Tip: Marks: walk straight there and let them catch up.";
+                default: return "Tip: Center mark: stop and stand still a moment longer.";
+            }
         }
 
         void SendVanHome()
@@ -633,7 +702,7 @@ namespace Theater
             if (clip == null) return;
             var s = Source(ref music, true);
             s.clip = clip;
-            s.volume = 0.55f;
+            s.volume = rehearsal ? 0.18f : 0.55f;                         // a rehearsal plays it quietly, for practice
             s.Play();
         }
 
@@ -729,11 +798,13 @@ namespace Theater
                 if (nearManager && !signUp && !pageOpen && !busy)
                 {
                     int open = OpenShow();
-                    GUI.color = new Color(1f, 1f, 1f, open >= 0 ? 0.92f : 0.6f);
-                    string text = open >= 0 ? $"Sign up for the {ShowNames[open]} ({Clock(Curtain[open])})" : "Shows at 2 PM and 7:30 PM";
+                    bool free = open < 0 && StageFree();
+                    GUI.color = new Color(1f, 1f, 1f, open >= 0 || free ? 0.92f : 0.6f);
+                    string text = open >= 0 ? $"Sign up for the {ShowNames[open]} ({Clock(Curtain[open])})" : free ? "Rehearse an act" : "Shows at 2 PM and 7:30 PM";
                     if (RanchHud.Button(OfferRect(), text, button))
                     {
                         if (open >= 0) OpenSignUp();
+                        else if (free) OpenSignUp(true);
                         else Say("Marlowe: \"" + Refusal() + "\"", 5f);
                     }
                     GUI.color = Color.white;
@@ -763,7 +834,8 @@ namespace Theater
             Rect p = PanelRect(3.2f + 3 * 1.75f + (list != null ? 1.1f + horseRows * 1.2f : 0f) + 3.2f);
             Box(p, new Color(0.08f, 0.07f, 0.06f, 0.92f));
             int open = OpenShow();
-            string head = open >= 0 ? $"Marlowe, stage manager\nThe {ShowNames[open]}, curtain at {Clock(Curtain[open])}. You're billed as {BillingName}." : Refusal();
+            string head = rehearsal ? "Marlowe, stage manager\nThe stage is free: rehearse any act, as often as you like. No pay, no fame."
+                : open >= 0 ? $"Marlowe, stage manager\nThe {ShowNames[open]}, curtain at {Clock(Curtain[open])}. You're billed as {BillingName}." : Refusal();
             RanchHud.Label(new Rect(p.x + pad, p.y + pad, p.width - pad * 2f, u * 2.2f), head, label);
             float y = p.y + pad + u * 2.4f;
             for (int i = 0; i < 3; i++)
@@ -778,7 +850,8 @@ namespace Theater
             }
             if (list != null)
             {
-                RanchHud.Label(new Rect(p.x + pad, y, p.width - pad * 2f, u), "Horses (up to 3; the van brings any not here, 20 coins each):", small);
+                RanchHud.Label(new Rect(p.x + pad, y, p.width - pad * 2f, u), rehearsal ? "Horses (up to 3; the van brings any not here, free for a rehearsal):"
+                    : "Horses (up to 3; the van brings any not here, 20 coins each):", small);
                 y += u * 1.1f;
                 for (int i = 0; i < horseRows; i++)
                 {
@@ -801,10 +874,10 @@ namespace Theater
             var go = new Rect(p.x + pad, p.yMax - u * 1.5f - pad, bw, u * 1.3f);
             var close = new Rect(go.xMax + pad, go.y, bw, go.height);
             if (no != null) RanchHud.Label(new Rect(p.x + pad, go.y - u * 1.3f, p.width - pad * 2f, u * 1.2f), no, small);
-            else if (chosen == Act.Liberty && VanCount() > 0)
+            else if (chosen == Act.Liberty && VanCount() > 0 && !rehearsal)
                 RanchHud.Label(new Rect(p.x + pad, go.y - u * 1.3f, p.width - pad * 2f, u * 1.2f), $"Horse van: {VanCount() * (int)VanCost} coins.", small);
             GUI.color = new Color(1f, 1f, 1f, no == null ? 1f : 0.5f);
-            if (RanchHud.Button(go, "Perform", button))
+            if (RanchHud.Button(go, rehearsal ? "Rehearse" : "Perform", button))
             {
                 if (no != null) Say(no, 4f);
                 else StartCoroutine(Begin(chosen));
@@ -821,7 +894,7 @@ namespace Theater
             Box(r, new Color(0.06f, 0.05f, 0.05f, 0.72f));
             if (Time.time < gapUntil || cues == null || cue >= cues.Length)
             {
-                string between = cue == 0 && Time.time < gapUntil ? (gapUntil - Time.time > 3f ? "Curtain up!" : Mathf.CeilToInt(gapUntil - Time.time).ToString())
+                string between = cue == 0 && Time.time < gapUntil ? (gapUntil - Time.time > 3f ? (rehearsal ? "From the top!" : "Curtain up!") : Mathf.CeilToInt(gapUntil - Time.time).ToString())
                     : Time.time < cueNoteUntil ? cueNote : "";
                 RanchHud.Label(new Rect(r.x, r.y, r.width, r.height * 0.7f), between, big);
             }
@@ -844,8 +917,20 @@ namespace Theater
             float u = Unit, pad = u * 0.4f;
             Rect p = PanelRect(9.2f);
             Box(p, new Color(0.08f, 0.07f, 0.06f, 0.93f));
-            RanchHud.Label(new Rect(p.x + pad, p.y + pad, p.width - pad * 2f, u * 1.3f), $"{ActNames[(int)act]}: the {ShowNames[show]}", title);
             string starLine = new string('*', lastStars) + new string('-', 5 - lastStars);
+            if (rehearsal)
+            {
+                RanchHud.Label(new Rect(p.x + pad, p.y + pad, p.width - pad * 2f, u * 1.3f), $"{ActNames[(int)act]}: rehearsal", title);
+                RanchHud.Label(new Rect(p.x + pad, p.y + pad + u * 1.3f, p.width - pad * 2f, u * 1.6f),
+                    $"{starLine}   {lastStars} star{(lastStars == 1 ? "" : "s")}   {(lastStars >= 4 ? "Show-ready." : lastStars >= 3 ? "Getting there." : "Keep practicing.")}", big);
+                RanchHud.Label(new Rect(p.x + pad, p.y + pad + u * 3.0f, p.width - pad * 2f, u * 2.6f), lastLine, label);
+                RanchHud.Label(new Rect(p.x + pad, p.y + pad + u * 5.6f, p.width - pad * 2f, u * 1.2f),
+                    $"Rehearsals: {Rehearsals}   ·   no pay or fame", label);
+                var done = new Rect(p.x + p.width * 0.3f, p.yMax - u * 1.5f, p.width * 0.4f, u * 1.2f);
+                if (RanchHud.Button(done, "Done", button)) results = false;
+                return;
+            }
+            RanchHud.Label(new Rect(p.x + pad, p.y + pad, p.width - pad * 2f, u * 1.3f), $"{ActNames[(int)act]}: the {ShowNames[show]}", title);
             RanchHud.Label(new Rect(p.x + pad, p.y + pad + u * 1.3f, p.width - pad * 2f, u * 1.6f),
                 $"{starLine}   {lastStars} star{(lastStars == 1 ? "" : "s")}   {(lastStars >= 5 ? "A standing ovation!" : lastStars >= 4 ? "Loud applause." : lastStars >= 3 ? "Warm applause." : lastStars >= 2 ? "Polite applause." : "A few claps.")}", big);
             RanchHud.Label(new Rect(p.x + pad, p.y + pad + u * 3.0f, p.width - pad * 2f, u * 2.6f), lastLine, label);
@@ -859,7 +944,7 @@ namespace Theater
         {
             GUI.depth = -16;
             float u = Unit, pad = u * 0.4f;
-            Rect p = PanelRect(12.5f);
+            Rect p = PanelRect(14f);
             Box(p, new Color(0.08f, 0.07f, 0.06f, 0.93f));
             var closeR = new Rect(p.xMax - u * 3.2f - pad, p.y + pad, u * 3.2f, u);
             if (RanchHud.Button(closeR, "Close", button)) { pageOpen = false; return; }
@@ -880,6 +965,7 @@ namespace Theater
             Line("Trick riding (ridden): canter, gallop, the flower hoop, sprint, halts on the marks, rein back. Speed, Jumping and Turn help.", 1.4f);
             Line("Liberty act (on foot): up to three of your horses follow you from mark to mark. Calm and trust help; each extra horse adds a little.", 1.4f);
             Line("Do each cue before the beat bar runs out: sooner scores more. Each show once a day.", 1.0f);
+            Line($"Outside show hours, Marlowe lets you rehearse any act on the empty stage, free and as often as you like, with no pay or fame (rehearsals: {Rehearsals}).", 1.4f);
         }
     }
 }
