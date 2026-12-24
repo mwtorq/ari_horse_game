@@ -327,6 +327,19 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23 (B629):** starting any show takes you to the starting spot.
 - **Dec 23 (B542):** shows keep reasonable hours and can't start if midnight bedtime would interrupt them.
 
+### Grand Theater performances (Dec 23, B730-B739)
+
+- **Dec 23, 7:46 PM (B730):** "Begin to build functionality to have horse performances at Grand Theater in the city." "Player will be a performer with their horse(s) at Grand Theater." The plan below was posted in the thread and the user answered "Good starting approach" (7:51 PM); 7:55 PM: "List all this in the design doc".
+- **Getting in (B731):** the Grand Theater's front door in the city takes you inside, on foot or riding: the backstage stable first (three box stalls, hay, tack trunks, the stage manager's desk and call board), then the stage. The house: a sand-footed stage behind a gilt proscenium with red velvet drapes and a valance, footlights and an orchestra pit, about 700 seats on a raked floor, a balcony, four private boxes, a domed ceiling with a chandelier, and a spotlight from the balcony. The stage door takes you back out to the street.
+- **Show times on the game clock (B732):** a matinee at 2 PM and an evening show at 7:30 PM every game day. Sign up with the stage manager (Marlowe) backstage from an hour before curtain until curtain; the house then fills and the act starts. Each show once a day. Nothing starts that could not end before midnight (the game-wide rule, B542).
+- **Three acts (B733):** dressage to music (ridden: walk, trot, collected canter, passage, piaffe, pirouettes, halt and salute), trick riding (ridden: canter, gallop the circle, jump the flower hoop, rein back, halt on the mark) and a liberty act (on foot, your horses loose and following you between the brass stage marks, then called in to you).
+- **What the player does (B733):** a cue card names each move with a beat bar; you do the move with the normal riding buttons (gait up and down, Dressage moves, Jump) or walk your horses to the lit mark before the bar runs out. Earlier in the window scores more. Thread's reading: the posted plan said "tap each cue on the beat"; doing the move yourself with the riding buttons keeps it real riding, so that is how it is built.
+- **Horses (B734):** the ridden acts use the horse you ride in. The liberty act takes up to three of your horses: the theater's horse van brings the ones you pick into the backstage stalls (20 coins a horse) and takes them home after the show.
+- **Scoring (B735):** cues hit and their timing make 70% of the mark, the horse's training 30% (Obedience and Calm for dressage, Speed, Jumping and Turn for trick riding, Calm and trust for liberty, plus 5% for each extra liberty horse). The mark gives 1 to 5 stars and the applause to match.
+- **Pay and stage fame (B736):** pay is by billing and stars: opening act 60 coins at 5 stars, featured act 90, headliner 130, star of the Grand 180, scaled by stars, plus 25% for the evening show; 4 stars add 1 gem, 5 stars 2 (one more as headliner or star). Good shows add stage fame (stars x 2; a 1-star show takes 2 away); billing moves up at 40, 120 and 300 fame, and the house fills from about a third to full as fame grows. XP with every paid show.
+- **Theater page (B737):** three-dot menu > Theater: today's show times, your billing and fame, your best show, and what each act asks of a horse.
+- **Both platforms (B738):** built once in the Unity project for iPhone, iPad and Android alike; the screens lay out from screen size and safe area.
+
 ## 12. Economy, shops and goods
 
 - **Design point 2:** coins are common, XP harder to get. **Dec 21 (B423):** XP is never money, only progress and levels.
