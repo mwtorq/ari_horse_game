@@ -253,8 +253,7 @@ namespace Ranch.EditorTools
         static void Render(Camera cam, string outPath, int width, int height)
         {
             if (!global::Ranch.EditorTools.ShotFilter.Want(outPath)) return;   // only the stills this build asks for (B610)
-            var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
-            rt.Create();
+            var rt = global::Ranch.EditorTools.ShotMemory.Target(width, height);
             for (int pass = 0; pass < 2; pass++)
             {
                 var request = new RenderPipeline.StandardRequest { destination = rt };
@@ -272,7 +271,7 @@ namespace Ranch.EditorTools
 
             var prev = RenderTexture.active;
             RenderTexture.active = rt;
-            var tex = new Texture2D(width, height, TextureFormat.RGB24, false);
+            var tex = global::Ranch.EditorTools.ShotMemory.Readback(width, height);
             tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
             tex.Apply();
             RenderTexture.active = prev;
@@ -280,7 +279,6 @@ namespace Ranch.EditorTools
             string full = Path.GetFullPath(outPath);
             Directory.CreateDirectory(Path.GetDirectoryName(full));
             File.WriteAllBytes(full, tex.EncodeToPNG());
-            UnityEngine.Object.DestroyImmediate(tex);
             global::Ranch.EditorTools.ShotMemory.After(rt, full);
             Debug.Log($"[Ranch] screenshot {width}x{height} -> {full} ({SystemInfo.graphicsDeviceType})");
         }
