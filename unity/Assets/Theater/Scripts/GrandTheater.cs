@@ -162,6 +162,7 @@ namespace Theater
         {
             if (player == null) player = GetComponent<RanchPlayer>();
             if (Time.unscaledTime > findAt) { findAt = Time.unscaledTime + 4f; if (stage == null) stage = FindFirstObjectByType<TheaterStage>(); }
+            if (stage != null) TheaterPlaybill.Ensure(stage);   // the playbill beside Marlowe, once per hall
             if (stage == null || player == null) return;
             Vector3 p = Body;
             if (Time.unscaledTime >= scanAt)
