@@ -125,6 +125,16 @@ namespace Travelers
             next = Mathf.Min(best + 1, path.Count - 1);
         }
 
+        /// <summary>Leaves the road for one spot (a camp, TravelerCamp): rides there and stops (Arrived).</summary>
+        public void RideTo(Vector3 to)
+        {
+            path.Clear();
+            path.Add(new Vector3(to.x, 0f, to.z));
+            next = 0;
+            follow = null;
+            hold = false;
+        }
+
         /// <summary>The next point it will ride to, or its own spot.</summary>
         public Vector3 Heading => next < path.Count ? path[next] : transform.position;
 
