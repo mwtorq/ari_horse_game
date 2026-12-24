@@ -131,6 +131,7 @@ Every horse has its own name, breed, coat, sex and talents.
 There are 33 breeds, from a tiny Falabella to a Shire, six of them common and the other 27 rare, in nine classic coat colors, and they include the American Saddlebred with its rack gait.
 Sixteen more rare breeds are on the way, for 33 in all (*in progress*, PR 327).
 Wild herds roam the open land a short ride from the ranch.
+A sixth herd of eight roams Wild Horse Flats on the old sea bed, about 2 miles west, moving on to new grass every few minutes.
 Win a wild horse's trust by stroking it (treats and hay speed it up), and ride it home to keep it.
 Rosa's Horse Sales in town has new horses every few days.
 Your horses wait in their own stalls, and you can whistle for one from anywhere in the world.
@@ -603,7 +604,7 @@ Use those only for testing a branch.
   Six are common: Akhal-Teke, Arabian, Thoroughbred, Quarter Horse, Morgan and Paint.
   Twenty-seven are rare: American Saddlebred (with the rack in place of the trot),
   Friesian, Clydesdale, Appaloosa, Mustang, Shetland pony, Andalusian, Haflinger, Gypsy Vanner, Percheron, Knabstrupper, Shire, Belgian Draft, Suffolk Punch, Fjord, Icelandic, Tennessee Walking Horse, Missouri Fox Trotter, Hanoverian, Dutch Warmblood, Lipizzaner, Paso Fino, Connemara, Welsh pony, Falabella, Rocky Mountain Horse and Standardbred.
-  They live in five wild herds as well as at the sellers.
+  They live in the wild herds as well as at the sellers.
   Every breed, Nana's starter Morgan included, is reshaped from the same rigged horse with a full mane, each with its own height, build, neck and tail carriage.
   Every breed carries its neck and head higher, like the Saddlebred, with a rounded barrel and chest, and manes and tails are fine strands that hang naturally, so flaxen and light manes keep their color.
   Draft and pony breeds (Clydesdale, Shire, Belgian Draft, Gypsy Vanner, Friesian, Shetland) have feathering: fine strands at the back of the leg that stop above the hoof.
@@ -652,7 +653,8 @@ Use those only for testing a branch.
 - **Breeding and foals** at Juan's Breeding Barn (level 2 and up): pick one of your mares by her portrait, then breed her to one of **Juan's studs** (they stand in his barn's stalls) or to **your own stallions**.
   The foal is born after 4 game days with newborn proportions (long legs, big head) that fade as it grows over 6 days.
   It can be ridden from 4 days old, and its talents mix its parents'.
-- **Wild herds** of 5 to 7 horses roam open ground a short ride from the ranch, kept together by a lead mare (never in town or near buildings).
+- **Wild herds** of 5 to 10 horses roam open ground a short ride from the ranch, kept together by a lead mare (never in town or near buildings).
+  A herd of eight lives out on Wild Horse Flats and drifts across it; it is put down only once its land has loaded, so it costs no memory while you are far away.
   Stroke one about ten times and it trusts you; a treat or hay gets you there sooner.
   Then ride it home and it stays.
 - **Buying horses:** Rosa's Horse Sales in town is a white shed-row sale barn with a green roof; her horses stand in its five stalls and in a show pen behind the shop, each with a card (breed, coat, kind, price), and her shop screen shows a portrait of each one.

@@ -22,6 +22,10 @@ namespace Ranch
         [Tooltip("Where a horse that was tamed and brought home in an earlier game stands.")]
         public Vector3 adoptSpot;
 
+        [Tooltip("A herd with its own range (Wild Horse Flats): it roams this circle instead of the land round the ranch.")]
+        public Vector3 roamCenter;
+        public float roamRadius;
+
         /// <summary>Other code (the world map) can veto a spot: return false for town, roads, venues, water.</summary>
         public static Func<Vector3, bool> SpotAllowed;
 
@@ -35,6 +39,12 @@ namespace Ranch
         Vector3 watcherWas;
         float alarmUntil, lodAt;
         bool near = true, shown = true;
+        // A far herd waits, parked and switched off, until the land under its range has streamed in (RanchMemory
+        // keeps far land out of memory, so there is no ground to stand on before then).
+        bool placed = true, parked;
+        float placeAt, moveOnAt;
+        bool Roams => roamRadius > 0f;
+        readonly List<RanchHorse> waiting = new List<RanchHorse>();
 
         void Awake()
         {
@@ -47,7 +57,8 @@ namespace Ranch
                 slots[i] = new Vector3(Mathf.Sin(ang) * r, 0f, Mathf.Cos(ang) * r);
             }
             lodAt = Time.time + 1f;
-            ground = FindGround();
+            if (Roams) placed = false;
+            else ground = FindGround();
             int home = 0;
             for (int i = 0; i < members.Length; i++)
             {
@@ -67,8 +78,44 @@ namespace Ranch
                     Put(h, spot, yaw);
                     continue;
                 }
-                Put(h, ground + (i == 0 ? Vector3.zero : slots[i]), UnityEngine.Random.Range(0f, 360f));
+                if (placed) Put(h, ground + (i == 0 ? Vector3.zero : slots[i]), UnityEngine.Random.Range(0f, 360f));
+                else waiting.Add(h);
             }
+        }
+
+        /// <summary>Puts a far herd down once its range is in reach and its land is loaded. Returns true when placed.</summary>
+        bool PlaceWhenLandIsIn(Vector3 viewer)
+        {
+            if (Time.time < placeAt) return false;
+            placeAt = Time.time + 1f;
+            Vector3 flat = viewer - roamCenter;
+            flat.y = 0f;
+            if (flat.magnitude > roamRadius + 750f) return false;
+            if (!Physics.Raycast(new Vector3(roamCenter.x, 2000f, roamCenter.z), Vector3.down, out RaycastHit hit, 4000f, ~0, QueryTriggerInteraction.Ignore) ||
+                !Land(hit.collider)) return false;
+            ground = FindGround();
+            foreach (var h in waiting)
+            {
+                if (h == null || h.Ridden) continue;
+                int i = Array.IndexOf(members, h);
+                Put(h, ground + (i <= 0 ? Vector3.zero : slots[i]), UnityEngine.Random.Range(0f, 360f));
+                if (h.herd != this) h.SetDetail(true, true);                 // tamed, no longer kept by the herd's detail
+            }
+            waiting.Clear();
+            placed = true;
+            moveOnAt = Time.time + UnityEngine.Random.Range(90f, 180f);
+            lodAt = 0f;
+            return true;
+        }
+
+        /// <summary>A roaming herd's ground, kept inside its range.</summary>
+        Vector3 InRange(Vector3 p)
+        {
+            if (!Roams) return p;
+            Vector3 d = p - roamCenter;
+            d.y = 0f;
+            float keep = Mathf.Max(roamRadius - 30f, 10f);
+            return d.magnitude <= keep ? p : new Vector3(roamCenter.x, p.y, roamCenter.z) + d.normalized * keep;
         }
 
         void OnDestroy() { taken.Clear(); }
@@ -96,8 +143,10 @@ namespace Ranch
                 for (int tries = 0; tries < 160; tries++)
                 {
                     float ang = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
-                    float r = UnityEngine.Random.Range(minRange, maxRange);
-                    Vector3 p = ranchCenter + new Vector3(Mathf.Sin(ang) * r, 0f, Mathf.Cos(ang) * r);
+                    // Each herd looks on its own ground: a roaming herd anywhere in its range, the others a short
+                    // ride from the ranch.
+                    float r = Roams ? roamRadius * Mathf.Sqrt(UnityEngine.Random.value) * 0.85f : UnityEngine.Random.Range(minRange, maxRange);
+                    Vector3 p = (Roams ? roamCenter : ranchCenter) + new Vector3(Mathf.Sin(ang) * r, 0f, Mathf.Cos(ang) * r);
                     Vector3 fromEdge = p - edgeCenter;
                     fromEdge.y = 0f;
                     if (fromEdge.magnitude > edge - 25f) continue;
@@ -109,6 +158,8 @@ namespace Ranch
                     return p;
                 }
             }
+            if (Roams && Physics.Raycast(new Vector3(roamCenter.x, 2000f, roamCenter.z), Vector3.down, out RaycastHit mid, 4000f, ~0, QueryTriggerInteraction.Ignore))
+                return mid.point;                                                 // the middle of its range will do
             Debug.LogWarning("[Ranch] herd " + name + " found no open ground; staying where it was built");
             return transform.position;
         }
@@ -171,6 +222,13 @@ namespace Ranch
 
         void Update()
         {
+            if (!placed && !parked)
+            {
+                // First frame, after every horse has started: switch the waiting ones off so they don't fall.
+                parked = true;
+                near = shown = false;
+                foreach (var h in waiting) if (h != null) h.SetDetail(false, false);
+            }
             var lead = Lead();
             if (lead == null) return;
             if (watcher == null)
@@ -183,6 +241,7 @@ namespace Ranch
             Vector3 w = watcher.position;
             float pace = (w - watcherWas).magnitude / dt;
             watcherWas = w;
+            if (!placed && !PlaceWhenLandIsIn(w)) return;
 
             // Far herds stand still and, farther yet, are not drawn: sixteen-odd horses cost too much otherwise.
             if (Time.time > lodAt)
@@ -198,6 +257,18 @@ namespace Ranch
                 }
             }
             if (!near) return;
+
+            // A roaming herd moves on across its range every few minutes, the lead mare walking it to new grass.
+            if (Roams && Time.time > moveOnAt && Time.time > alarmUntil)
+            {
+                moveOnAt = Time.time + UnityEngine.Random.Range(120f, 240f);
+                for (int tries = 0; tries < 12; tries++)
+                {
+                    float ang = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
+                    Vector3 p = InRange(ground + new Vector3(Mathf.Sin(ang), 0f, Mathf.Cos(ang)) * UnityEngine.Random.Range(60f, 140f));
+                    if (Open(ref p, clearRadius * 0.35f)) { ground = p; break; }
+                }
+            }
 
             // The lead mare keeps to the herd's ground; everyone else keeps a place near her.
             lead.home = ground;
@@ -227,7 +298,7 @@ namespace Ranch
                     Vector3 away = (lead.transform.position - w);
                     away.y = 0f;
                     away = away.sqrMagnitude > 0.01f ? away.normalized : Vector3.forward;
-                    ground = lead.transform.position + away * 55f;
+                    ground = InRange(lead.transform.position + away * 55f);
                     foreach (var m in members) if (m != null && m.herd == this && !m.Ridden) m.Startle(ground + (m == lead ? Vector3.zero : slots[Array.IndexOf(members, m)]));
                     alarmUntil = Time.time + 9f;
                     break;
