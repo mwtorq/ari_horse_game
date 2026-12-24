@@ -36,8 +36,16 @@ namespace Creator
         public static readonly string[] Skins = { "white", "black" };
         public static readonly string[] HairColors = { "brown", "black", "blonde" };
 
-        /// <summary>The starter Morgan's colors, in the user's words (Nov 10): tan, black, brown, white, bay, "etc.".</summary>
-        public static readonly string[] Coats = { "bay", "tan", "black", "brown", "chestnut", "white" };
+        /// <summary>The starter Morgan's colors: the nine the user listed on Dec 23, 2026 (B770), then dark brown and
+        /// white from the first list (Nov 10). An old save's "tan" reads as palomino (see Coat()).</summary>
+        public static readonly string[] Coats = { "chestnut", "bay", "gray", "black", "dun", "buckskin", "palomino", "appaloosa", "pinto", "brown", "white" };
+
+        /// <summary>The picked coat id, with the retired "tan" read as "palomino".</summary>
+        public static string Coat()
+        {
+            string c = Get("coat", "bay");
+            return c == "tan" ? "palomino" : c;
+        }
         public static readonly string[] HorseSexes = { "mare", "gelding", "stallion" };
         public static readonly string[] TackStyles = { "western", "english" };
         public static readonly string[] TackColors = { "brown", "black" };
@@ -52,7 +60,8 @@ namespace Creator
             { "long", "Long" }, { "shortBob", "Short bob" }, { "wavyLong", "Wavy long" }, { "wavyBob", "Wavy bob" },
             { "braid", "Braid" }, { "pigtails", "Pigtails" }, { "ponytail", "Ponytail" }, { "bun", "Bun" },
             { "prettyShort", "Short" }, { "shortPonytail", "Short ponytail" },
-            { "bay", "Bay" }, { "tan", "Tan" }, { "chestnut", "Chestnut" },
+            { "bay", "Bay" }, { "tan", "Palomino" }, { "chestnut", "Chestnut" }, { "gray", "Dapple gray" }, { "dun", "Dun" },
+            { "buckskin", "Buckskin" }, { "palomino", "Palomino" }, { "appaloosa", "Appaloosa" }, { "pinto", "Pinto" },
             { "mare", "Mare" }, { "gelding", "Gelding" }, { "stallion", "Stallion" },
             { "western", "Western" }, { "english", "English" },
         };

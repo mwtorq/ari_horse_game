@@ -222,7 +222,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - ~~**Nov 29:** the Sleipner horse.~~ **Dec 18:** "move on from Sleipner" (B123); use free horses that may be in a public repo.
 - **Dec 18, 9:04 PM:** picked the free rigged paint horse ("Horse" by henry_7, CC BY) and, as a second horse, the Akhal-Teke stallion (Animal Animator, CC BY) (B131, B132).
 - **Dec 19, 9:25 AM:** new games start with **one starter horse**, designed in the character creator; the opening calls it Nana's horse.
-- **Nov 11:** the starter breed is a **Morgan**; all colors (tan, black, brown, white, bay and similar) unlocked from the start.
+- ~~**Nov 11:** the starter breed is a **Morgan**; all colors (tan, black, brown, white, bay and similar) unlocked from the start.~~ Colors replaced by the Dec 23 nine-coat line below; the Morgan stays.
 - **Dec 19 (B226):** "Add American Saddlebreds," then "Add varied breeds in fact." The Saddlebred has its rack gait.
 - **Dec 19 (B207):** wild horse colors random but realistic, not all the same as the first two horses.
 - **Dec 19 (B208):** every horse can be named, including the first ones.
@@ -232,6 +232,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23 (B493):** a breed chart from the user as "possible horse breeds" (not to copy exactly, and never committed): 16 more breeds, 33 in all. "The halflinger is too small." Feathering must not "mess up their legs"; stills were "too dark"; the mer-horse must be fixed.
 - **Dec 23 (B627, B473, B625):** heads must never twist or sit crooked, standing, ridden, or in wild herds, near or far; apply to all horses.
 - **Dec 23 (B626):** the rider's feet sit in the stirrups.
+- **Dec 23, 8:26 PM (B770):** coat color ideas from the user (a picture, "do not copy design", never committed): chestnut, bay, gray, black, dun, buckskin, palomino, appaloosa (leopard spots) and pinto. Every coat is a realistic photo texture; each breed offers the ones its real breed comes in, at the sellers too; the starter horse in the creator can be any of the nine (plus dark brown and white).
 - **Design point 8 (B79, B260):** every horse is a mare, stallion or gelding.
 
 ## 8. Riding, controls and screen layout
