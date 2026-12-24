@@ -112,19 +112,33 @@ namespace Rider.EditorTools
             var skyA = RenderSettings.ambientSkyColor;
             var eqA = RenderSettings.ambientEquatorColor;
             var gndA = RenderSettings.ambientGroundColor;
+            var ambMode = RenderSettings.ambientMode;
+            var ambProbe = RenderSettings.ambientProbe;
             try
             {
                 foreach (Seasons.Season s in Enum.GetValues(typeof(Seasons.Season)))
                 {
                     Seasons.Look.Restore();
-                    if (s != Seasons.Season.Spring) Seasons.Look.Apply(s);
+                    Seasons.Look.Apply(s);                               // spring too: it has its own tints and blossom
                     RenderSettings.fogColor = fog; RenderSettings.ambientSkyColor = skyA;
                     RenderSettings.ambientEquatorColor = eqA; RenderSettings.ambientGroundColor = gndA;
                     Seasons.Sky(s, 1f);                                  // the season's light, as in the game
+                    // Edit mode does not rebuild the ambient light from the three colors by itself (the game does, every
+                    // frame), so the stills showed every season under the scene's saved fill light. Hand the renderer
+                    // a close match of the three-color light directly. (DynamicGI.UpdateEnvironment stalls a batch
+                    // build.) The terrain itself takes no fill light in these stills in any season (B754).
+                    var sh = new UnityEngine.Rendering.SphericalHarmonicsL2();
+                    sh.AddAmbientLight(RenderSettings.ambientEquatorColor);
+                    sh.AddDirectionalLight(Vector3.up, RenderSettings.ambientSkyColor - RenderSettings.ambientEquatorColor, 0.5f);
+                    sh.AddDirectionalLight(Vector3.down, RenderSettings.ambientGroundColor - RenderSettings.ambientEquatorColor, 0.5f);
+                    RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Custom;
+                    RenderSettings.ambientProbe = sh;
                     foreach (var v in views)
                     {
                         cam.transform.position = v.pos;
                         cam.transform.LookAt(v.look);
+                        SeasonFall.Preview(cam, s);                      // falling snow, leaves or rain around this view
+                        SeasonBreath.Preview(cam, s);                    // winter breath from the horses in view
                         render(cam, Path.Combine(dir, $"season-{v.name}-{s.ToString().ToLowerInvariant()}.png"));
                     }
                 }
@@ -134,6 +148,9 @@ namespace Rider.EditorTools
                 RenderSettings.fogColor = fog; RenderSettings.ambientSkyColor = skyA;
                 RenderSettings.ambientEquatorColor = eqA; RenderSettings.ambientGroundColor = gndA;
                 Seasons.Sky(Seasons.Season.Spring, 0f);                  // snow exposure off again
+                RenderSettings.ambientMode = ambMode; RenderSettings.ambientProbe = ambProbe;
+                SeasonFall.Preview(null, Seasons.Season.Spring);
+                SeasonBreath.Preview(null, Seasons.Season.Spring);
                 Seasons.Look.Restore();
                 cam.transform.SetPositionAndRotation(keepPos, keepRot);
             }

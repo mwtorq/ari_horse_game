@@ -6,7 +6,7 @@ Every asset here is free and may be published in this public repository. The bar
 
 `Assets/Ranch/Art/Models/PaintHorse.fbx`, `Assets/Ranch/Art/Textures/horse_*.jpg` and the app icon `Assets/Ranch/Icon/app_icon.png` (a render of the model) are based on "Horse" (https://sketchfab.com/3d-models/horse-a6f860e43e364619bccb174a1ac7d0c9) by henrysteve973 (https://sketchfab.com/henrysteve973), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
 
-Changes made: scaled to life size, textures resized, a subset of the animation clips kept and renamed, and a Trot clip derived from the walk by `Tools/blender/build_horse.py`. The breed coats in `Assets/Breeds/Art/Textures/horse_coat_*.jpg` and the mer-horse skin `Assets/Backlog/Resources/Backlog/mer_skin.jpg` are recolored from these textures (`Tools/blender/coat_recolor.py`, `Tools/blender/dun_marks.py`, `Tools/blender/mer_skin.py`), and are under the same license. The original download is not committed.
+Changes made: scaled to life size, textures resized, a subset of the animation clips kept and renamed, and a Trot clip derived from the walk by `Tools/blender/build_horse.py`. The breed coats in `Assets/Breeds/Art/Textures/horse_coat_*.jpg` and the mer-horse skin `Assets/Backlog/Resources/Backlog/mer_skin.jpg` are recolored from these textures (`Tools/blender/coat_recolor.py`, `Tools/blender/dun_marks.py`, `Tools/blender/pinto_marks.py`, `Tools/blender/breed_dapple.py`, `Tools/blender/mer_skin.py`, plus fine flecks and ticking drawn by script on the gray coats, Dec 24), and are under the same license. The original download is not committed.
 
 ## Opening car — CC BY 4.0 (credit required)
 
@@ -94,6 +94,8 @@ No attribution is required. It is recorded here for provenance.
 | rectangular_facade_tiles | world city facades | [polyhaven.com/a/rectangular_facade_tiles](https://polyhaven.com/a/rectangular_facade_tiles) |
 | concrete_pavement | world city pavement | [polyhaven.com/a/concrete_pavement](https://polyhaven.com/a/concrete_pavement) |
 | rock_face_01 (model and its textures) | world cave mouth rock | [polyhaven.com/a/rock_face_01](https://polyhaven.com/a/rock_face_01) |
+| rock_07 (model and its textures) | sea city boulders (MerBoulder1) | [polyhaven.com/a/rock_07](https://polyhaven.com/a/rock_07) |
+| rock_09 (model and its textures) | sea city boulders (MerBoulder2) | [polyhaven.com/a/rock_09](https://polyhaven.com/a/rock_09) |
 | cliff_side (textures) | explorable cave walls (`cave_wall_*`) | [polyhaven.com/a/cliff_side](https://polyhaven.com/a/cliff_side) |
 | rock_ground (textures) | explorable cave floors (`cave_floor_*`) | [polyhaven.com/a/rock_ground](https://polyhaven.com/a/rock_ground) |
 | old_wooden_floor_01 | house floors downstairs (`Assets/Ranch/Art/House/Textures`) | [polyhaven.com/a/old_wooden_floor_01](https://polyhaven.com/a/old_wooden_floor_01) |
@@ -195,6 +197,8 @@ No attribution is required; recorded here for provenance. Files under `unity/Ass
 | [Footsteps Dirt 01](https://freesound.org/s/264469/) | aglinder | `Foot/Dirt/walk` |
 | [horse's whinny](https://freesound.org/s/347036/) | Kubuzz | `Horse/Voice/whinny` |
 | [Horse Snort.wav](https://freesound.org/s/397236/) | black_trillium | `Horse/Voice/blow` |
+| [Horse Breathing.wav](https://freesound.org/s/275388/) | metaepitome | `Horse/Blowing/breath_01`-`05` (five single hard breaths after work, B1003) |
+| [horse snort breathe eat recording](https://freesound.org/s/531429/) | Garuda1982 | `Horse/Blowing/snort_01`-`02` (two fluttering blows through the nose, from 0:00.2 and 0:28.9, B1003) |
 | [Footsteps - Wood Deck, Sneakers.WAV](https://freesound.org/s/399309/) | PMarcy | `Foot/Wood/walk`, `Hoof/Wood/walk (layer)` |
 | [HORSE BLOWS FARM AMBIANCE.wav](https://freesound.org/s/400702/) | ohmypro | `Horse/Voice/blow` |
 | [Horse running.wav](https://freesound.org/s/463962/) | tedluberg | `Hoof/Grass/gallop` |

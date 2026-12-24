@@ -12,7 +12,7 @@ namespace Ranch
         [Tooltip("Share of the back's movement the seat follows.")]
         public float follow = 0.9f;
 
-        RanchHorse horse;
+        IRiderMount horse;      // a RanchHorse, or a traveler's horse on the road (B790)
         Transform seat, back, thighL, thighR, calfL, calfR, footL, footR, spine, pelvis;
         Transform armL, armR, foreL, foreR, handL, handR, middleL, middleR, thumbL, thumbR;
         Transform[][] fingersL, fingersR;      // index, middle, ring, little: proximal, middle, tip
@@ -81,7 +81,7 @@ namespace Ranch
             return null;
         }
 
-        public void Sit(RanchHorse h)
+        public void Sit(IRiderMount h)
         {
             FindBones();
             horse = h;
@@ -99,15 +99,142 @@ namespace Ranch
                 lastBackY = backRest.y;
             }
             lean = 0f;
+            halfSeat = 0f;
             bounce = 0f;
             saddle = null;
             stirAt = 0f;
             if (anim != null) anim.SetBool("Riding", true);
+            climb = 1f;
+            seatedLocal = transform.localPosition;
+        }
+
+        // ------------------------------------------------------------------ getting on and off
+        // Getting on used to be a jump cut from standing to sitting. Now the rider stands at the horse's left side
+        // facing the saddle, left hand on the neck and right hand on the saddle, puts her left foot in the iron,
+        // stands up in it, then swings over and sits down (B783), in about 1.6 s. Getting off is the same played
+        // backward: she stands in the left iron, swings her right leg over and steps down.
+        float climb = 1f;
+        bool climbOff;
+        Vector3 seatedLocal;
+        const float ClimbTime = 1.6f, OffTime = 1.3f, FootPart = 0.16f, StepUpPart = 0.42f;
+
+        /// <summary>True while the rider is getting on or off (getting off stays true until she is stood down).</summary>
+        public bool Climbing => climb < 1f || climbOff;
+
+        /// <summary>Getting off has played to the end: the player now steps down (RanchPlayer).</summary>
+        public bool OffDone => climbOff && climb >= 1f;
+
+        /// <summary>Starts the getting-on movement; call right after Sit. Skipped if the horse is already moving.</summary>
+        public void ClimbOn()
+        {
+            if (horse == null || horse.Speed > 0.5f) return;
+            climbOff = false;
+            climb = 0f;
+            if (!hasStir) { try { FindStirrups(); } catch (System.Exception) { hasStir = false; } }
+            if (anim != null) anim.SetBool(RidingId, false);
+            Climb(0f);
+        }
+
+        /// <summary>Starts getting off; true if it plays (the caller then gets off once Climbing is false).</summary>
+        public bool ClimbOff()
+        {
+            if (horse == null || seat == null || horse.Speed > 0.5f || climb < 1f || climbOff) return false;
+            climbOff = true;
+            climb = 0f;
+            return true;
+        }
+
+        /// <summary>Editor stills: the rider part way through getting on (0 standing beside the horse, 1 seated).</summary>
+        public void PoseClimbForStill(float at)
+        {
+            if (horse == null || seat == null) return;
+            if (!hasStir) { try { FindStirrups(); } catch (System.Exception) { hasStir = false; } }
+            climbOff = false;
+            climb = Mathf.Clamp01(at);
+            Climb(0f);
+            climb = 1f;
+        }
+
+        /// <summary>How far on she is: 0 on the ground, 1 seated (getting off runs it backward).</summary>
+        float OnAmount => climbOff ? 1f - climb : climb;
+
+        void Climb(float dt)
+        {
+            // Asked to move off already while getting on: the rest goes quickly.
+            float time = climbOff ? OffTime : ClimbTime;
+            climb = Mathf.Min(1f, climb + dt / time * (!climbOff && horse.Speed > 0.6f ? 4f : 1f));
+            float p = OnAmount;
+            Transform h = horse.transform;
+            Vector3 sat = seat.TransformPoint(seatedLocal);
+            Quaternion satRot = seat.rotation;
+            // Standing on the ground at the left, a little behind the saddle, facing it.
+            Vector3 ground = new Vector3(sat.x, h.position.y, sat.z) - h.right * 0.62f - h.forward * 0.1f;
+            Quaternion facing = Quaternion.AngleAxis(80f, h.up) * h.rotation;
+            // The left iron, where her foot goes; without a saddle (bareback), about where an iron would hang.
+            Vector3 iron = hasStir && stirSpace != null ? stirSpace.TransformPoint(stirL) + h.up * 0.075f - h.forward * 0.06f - h.right * 0.04f
+                                                        : sat - h.up * 0.55f - h.right * 0.3f;
+            // Standing in the iron: her body rises until the left foot bears her weight on it.
+            float rise = Mathf.Clamp(iron.y - ground.y - 0.04f, 0.3f, 0.8f);
+            Vector3 up = ground + h.up * rise + h.right * 0.16f;
+            Vector3 pos;
+            Quaternion rot;
+            float footW, handW;
+            if (p < FootPart)
+            {
+                // Foot up into the iron, the body still on the ground.
+                pos = ground;
+                rot = facing;
+                footW = Mathf.SmoothStep(0f, 1f, p / FootPart);
+                handW = footW;
+            }
+            else if (p < StepUpPart)
+            {
+                float u = Mathf.SmoothStep(0f, 1f, (p - FootPart) / (StepUpPart - FootPart));
+                pos = Vector3.Lerp(ground, up, u);
+                rot = Quaternion.Slerp(facing, Quaternion.AngleAxis(55f, h.up) * h.rotation, u);
+                footW = 1f;
+                handW = 1f;
+            }
+            else
+            {
+                // Over and down: she turns to face ahead early, so her legs are astride by the time she is over the
+                // saddle, the left foot still in the iron.
+                float u = Mathf.SmoothStep(0f, 1f, (p - StepUpPart) / (1f - StepUpPart));
+                pos = Vector3.Lerp(up, sat, u) + h.up * (0.08f * Mathf.Sin(u * Mathf.PI));
+                rot = Quaternion.Slerp(Quaternion.AngleAxis(55f, h.up) * h.rotation, satRot, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(u * 2.2f)));
+                footW = 1f - Mathf.SmoothStep(0.7f, 1f, u);       // seated, the stirrup pass takes over
+                handW = 1f - Mathf.SmoothStep(0.2f, 0.8f, u);
+            }
+            transform.SetPositionAndRotation(pos, rot);
+            if (climb >= 1f && !climbOff)
+            {
+                transform.localPosition = seatedLocal;
+                transform.localRotation = Quaternion.identity;
+                ShowReins(true);
+                return;
+            }
+            ShowReins(false);
+            // Left foot in the iron, the knee bending forward toward the horse.
+            if (footW > 0.01f && footL != null && thighL != null && calfL != null)
+            {
+                Vector3 t = Vector3.Lerp(footL.position, iron, footW);
+                Place(thighL, calfL, footL, t, transform.forward, false);
+            }
+            // Left hand on the neck in front of the saddle, right hand on the saddle.
+            if (handW > 0.01f && handL != null && handR != null)
+            {
+                Vector3 neck = sat + h.up * 0.62f + h.forward * 0.42f - h.right * 0.12f;
+                Vector3 pommel = sat + h.up * 0.72f + h.forward * 0.08f - h.right * 0.06f;
+                Reach(armL, foreL, handL, Vector3.Lerp(handL.position, neck, handW), -h.right);
+                Reach(armR, foreR, handR, Vector3.Lerp(handR.position, pommel, handW), h.right);
+            }
         }
 
         public void Stand()
         {
             if (seat != null) seat.localPosition = seatRest;
+            climb = 1f;
+            climbOff = false;
             horse = null;
             seat = null;
             transform.SetParent(null, true);
@@ -116,7 +243,7 @@ namespace Ranch
 
         static readonly int RidingId = Animator.StringToHash("Riding");
         static readonly int RideSitId = Animator.StringToHash("RideSit");
-        float notSitting;
+        float notSitting, halfSeat;
 
         // Keeps the sitting pose on. An Animator forgets its parameters whenever its object is switched off and
         // on again (outfit, hat or look changes, memory saving), and the rider then stood in the stirrups with
@@ -126,6 +253,8 @@ namespace Ranch
         void Update()
         {
             if (horse == null || seat == null || anim == null || !anim.isActiveAndEnabled) return;
+            // Getting on, the legs bend into the sitting pose only as the rider swings over.
+            if (Climbing) { anim.SetBool(RidingId, OnAmount > StepUpPart); notSitting = 0f; return; }
             anim.SetBool(RidingId, true);
             if (anim.runtimeAnimatorController == null) return;
             var st = anim.GetCurrentAnimatorStateInfo(0);
@@ -139,6 +268,7 @@ namespace Ranch
         {
             if (horse == null || seat == null) return;
             float dt = Mathf.Max(Time.deltaTime, 0.0001f);
+            if (Climbing) { Climb(Time.deltaTime); return; }
 
             // Seat rides the back: the same rise, fall and surge as the spine under the saddle.
             float backSpeed = 0f;
@@ -160,7 +290,7 @@ namespace Ranch
 
             // Posting trot: the rider rises out of the saddle on every other beat of the trot and sits on the
             // one between, with the legs opening at hip and knee so the feet stay where they were.
-            bool trotting = horse.Gait == 2 && !Breeds.HorseBreed.Racks(horse) && !horse.Jumping && Mathf.Abs(horse.Speed - horse.gaitSpeeds[2]) < horse.gaitSpeeds[2] * 0.35f;
+            bool trotting = horse.Gait == 2 && !Breeds.HorseBreed.Racks(horse as Component) && !horse.Jumping && Mathf.Abs(horse.Speed - horse.gaitSpeeds[2]) < horse.gaitSpeeds[2] * 0.35f;
             if (back == null || seat.parent == null) seat.localPosition = seatRest;
             if (lastBackSpeed < 0f && backSpeed >= 0f && Time.time - beatAt > 0.2f)
             {
@@ -180,6 +310,20 @@ namespace Ranch
                 Extend(thighR, calfR, 15f * up);
             }
 
+            // Half seat (B788): at a gallop and over a jump a rider gets up off the horse's back, seat just clear of the
+            // saddle, weight in the stirrups, body folded forward from the hips. Before, she sat upright in the
+            // saddle at a flat gallop. At a canter she still sits.
+            float top = horse.gaitSpeeds[horse.gaitSpeeds.Length - 1];
+            float canterSpeed = horse.gaitSpeeds.Length > 3 ? horse.gaitSpeeds[3] : top * 0.6f;
+            float wantHalf = horse.Jumping ? 1f : Mathf.InverseLerp(Mathf.Lerp(canterSpeed, top, 0.35f), top * 0.92f, horse.Speed);
+            halfSeat = Mathf.Lerp(halfSeat, wantHalf, 1f - Mathf.Exp(-3.5f * dt));
+            if (halfSeat > 0.01f && up < 0.5f)
+            {
+                seat.localPosition += Vector3.up * (0.065f * halfSeat);
+                Extend(thighL, calfL, 11f * halfSeat);
+                Extend(thighR, calfR, 11f * halfSeat);
+            }
+
             // Legs wrap the barrel.
             Spread(thighL, calfL);
             Spread(thighR, calfR);
@@ -188,7 +332,7 @@ namespace Ranch
 
             // Upper body: forward with pace, back when slowing, and a little give against the back's motion.
             float pace = Mathf.InverseLerp(0f, horse.gaitSpeeds[horse.gaitSpeeds.Length - 1], horse.Speed);
-            float wantLean = Mathf.Lerp(0f, 13f, pace) + (horse.Airborne ? 9f : 0f) + 7f * up;
+            float wantLean = Mathf.Lerp(0f, 13f, pace) + (horse.Airborne ? 9f : 0f) + 7f * up + 12f * halfSeat;
             lean = Mathf.Lerp(lean, wantLean, 1f - Mathf.Exp(-5f * dt));
             // A posting rider takes the trot in the legs, so the upper body stays quieter than when sitting.
             float give = trotting ? 3.5f : 9f;
@@ -219,6 +363,12 @@ namespace Ranch
             }
             float want = horse.Speed > 0.2f || horse.Pivoting ? horse.Steering : 0f;
             lookTurn = Mathf.Lerp(lookTurn, want, 1f - Mathf.Exp(-4f * dt));
+            // Folded forward in the half seat, she still looks ahead, not down at the mane.
+            if (halfSeat > 0.01f)
+            {
+                if (riderNeck != null) riderNeck.Rotate(transform.right, -7f * halfSeat, Space.World);
+                if (riderHead != null) riderHead.Rotate(transform.right, -9f * halfSeat, Space.World);
+            }
             if (Mathf.Abs(lookTurn) < 0.01f) return;
             Vector3 up = horse.transform.up;
             if (riderChest != null && riderChest != spine) riderChest.Rotate(up, lookTurn * 7f, Space.World);
@@ -461,6 +611,23 @@ namespace Ranch
         }
 
         /// <summary>For the build's stills, where LateUpdate does not run: feet into the irons once.</summary>
+        /// <summary>Editor stills: the half seat of a flat gallop (call on a freshly posed, seated rider).</summary>
+        public void PoseHalfSeatForStill()
+        {
+            if (horse == null || seat == null) return;
+            FindBones();
+            if (!hasStir) FindStirrups();
+            seat.localPosition += Vector3.up * 0.065f;
+            Extend(thighL, calfL, 11f);
+            Extend(thighR, calfR, 11f);
+            Spread(thighL, calfL);
+            Spread(thighR, calfR);
+            Stirrups();
+            if (spine != null) spine.rotation = Quaternion.AngleAxis(25f, transform.right) * spine.rotation;
+            Hands();
+            seat.localPosition -= Vector3.up * 0.065f;
+        }
+
         public bool PoseStirrupsNow()
         {
             if (horse == null) return false;
@@ -499,17 +666,19 @@ namespace Ranch
             Place(thighR, calfR, footR, stirSpace.TransformPoint(stirR) + lift + h.right * 0.04f);
         }
 
-        void Place(Transform upper, Transform mid, Transform end, Vector3 t)
+        void Place(Transform upper, Transform mid, Transform end, Vector3 t) => Place(upper, mid, end, t, horse.transform.forward, true);
+
+        void Place(Transform upper, Transform mid, Transform end, Vector3 t, Vector3 kneeAhead, bool guard)
         {
             if (upper == null || mid == null || end == null) return;
             // A tread found far from the foot is a wrong find (an odd saddle mesh): leave that leg as posed.
-            if ((end.position - t).sqrMagnitude > 0.5f * 0.5f) { Debug.Log($"[Ranch] stirrup too far for {end.name}: {(end.position - t).magnitude:0.00} m"); return; }
+            if (guard && (end.position - t).sqrMagnitude > 0.5f * 0.5f) { Debug.Log($"[Ranch] stirrup too far for {end.name}: {(end.position - t).magnitude:0.00} m"); return; }
             Quaternion keepFoot = end.rotation;
             Vector3 a = upper.position, b = mid.position, c = end.position;
             float lab = (b - a).magnitude, lcb = (c - b).magnitude;
             // Out of reach (irons hung for a longer leg): a leg locked straight looks worse than one bent as posed.
             // A few centimeters short is taken up by the leg reaching down straight (heel down) to the iron.
-            if ((t - a).magnitude > lab + lcb + 0.05f) return;
+            if (guard && (t - a).magnitude > lab + lcb + 0.05f) return;
             float lat = Mathf.Clamp((t - a).magnitude, 0.05f, lab + lcb - 0.002f);
             Vector3 ca = (c - a).normalized, ba = (b - a).normalized, ab = (a - b).normalized, cb = (c - b).normalized, ta = (t - a).normalized;
             float ac_ab_0 = Mathf.Acos(Mathf.Clamp(Vector3.Dot(ca, ba), -1f, 1f));
@@ -518,7 +687,7 @@ namespace Ranch
             float ac_ab_1 = Mathf.Acos(Mathf.Clamp((lcb * lcb - lab * lab - lat * lat) / (-2f * lab * lat), -1f, 1f));
             float ba_bc_1 = Mathf.Acos(Mathf.Clamp((lat * lat - lab * lab - lcb * lcb) / (-2f * lab * lcb), -1f, 1f));
             Vector3 axis0 = Vector3.Cross(c - a, b - a);
-            if (axis0.sqrMagnitude < 1e-6f) axis0 = Vector3.Cross(c - a, horse.transform.forward);   // knee bends forward
+            if (axis0.sqrMagnitude < 1e-6f) axis0 = Vector3.Cross(c - a, kneeAhead);   // knee bends forward
             axis0.Normalize();
             Vector3 axis1 = Vector3.Cross(c - a, t - a);
             Quaternion r0 = Quaternion.AngleAxis((ac_ab_1 - ac_ab_0) * Mathf.Rad2Deg, axis0);

@@ -162,6 +162,10 @@ namespace Economy
             Lists["Rhea"] = Lists["Leo"];
             Lists["Ada"] = Lists["Bea"];       // Fernhill, on the north road
             Lists["Wes"] = Lists["Gary"];
+            Lists["Tess"] = Lists["Greta"];    // Sagebrush, on the mesa road
+            Lists["Milo"] = Lists["Cal"];
+            Lists["Hal"] = Lists["Greta"];     // Westport, on the west coast road (B1011)
+            Lists["Opal"] = Lists["Greta"];
         }
 
         static string Owner(string shop) { int i = shop.IndexOf('\''); return i > 0 ? shop.Substring(0, i) : shop; }

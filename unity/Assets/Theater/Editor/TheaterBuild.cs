@@ -44,6 +44,7 @@ namespace Theater.EditorTools
             { "th_seat", new Spec(Tex + "theater_velvet_diff.jpg", Tex + "theater_velvet_nor.jpg", C(0.55f, 0.15f, 0.14f), 0.15f) },
             { "th_velvet_dark", new Spec(Tex + "theater_velvet_diff.jpg", Tex + "theater_velvet_nor.jpg", C(0.07f, 0.06f, 0.07f), 0.1f) },
             { "th_drop", new Spec(Tex + "theater_velvet_diff.jpg", Tex + "theater_velvet_nor.jpg", C(0.10f, 0.16f, 0.36f), 0.1f) },
+            { "th_backdrop", new Spec(Tex + "theater_backdrop_diff.jpg", null, C(1f, 1f, 1f), 0.05f) },
             { "th_wood", new Spec(Tex + "theater_planks_diff.jpg", Tex + "theater_planks_nor.jpg", C(0.95f, 0.9f, 0.85f), 0.25f) },
             { "th_board", new Spec(Tex + "theater_planks_diff.jpg", Tex + "theater_planks_nor.jpg", C(0.55f, 0.48f, 0.42f), 0.12f) },
             { "th_sand", new Spec(Tex + "theater_sand_diff.jpg", Tex + "theater_sand_nor.jpg", C(0.92f, 0.86f, 0.78f), 0.04f) },
@@ -51,7 +52,7 @@ namespace Theater.EditorTools
             { "th_wall", new Spec(TownTex + "town_plaster_diff.jpg", TownTex + "town_plaster_nor.jpg", C(0.92f, 0.84f, 0.70f), 0.1f) },
             { "th_wall_low", new Spec(TownTex + "town_plaster_diff.jpg", TownTex + "town_plaster_nor.jpg", C(0.42f, 0.11f, 0.12f), 0.2f) },
             { "th_ceiling", new Spec(TownTex + "town_plaster_diff.jpg", TownTex + "town_plaster_nor.jpg", C(0.95f, 0.90f, 0.80f), 0.08f) },
-            { "th_gold", new Spec(null, null, C(0.78f, 0.58f, 0.24f), 0.62f, 0.9f) },
+            { "th_gold", new Spec(null, null, C(0.86f, 0.65f, 0.30f), 0.5f, 0.35f) },
             { "th_iron", new Spec(null, null, C(0.07f, 0.07f, 0.08f), 0.45f, 0.6f) },
             { "th_black", new Spec(null, null, C(0.01f, 0.01f, 0.012f), 0.05f) },
             { "th_red", new Spec(null, null, C(0.45f, 0.09f, 0.07f), 0.35f) },
@@ -237,11 +238,11 @@ namespace Theater.EditorTools
             var edge = Find(inst.transform, "PT_Edge");
             if (edge != null)
             {
-                var wall = new GameObject("Stage Edge");
-                wall.transform.SetParent(root.transform, false);
-                wall.transform.position = edge.position + Vector3.up * 2f;
-                wall.transform.rotation = Quaternion.LookRotation(toHouse.normalized, Vector3.up);
-                var box = wall.AddComponent<BoxCollider>();
+                var stageEdge = new GameObject("Stage Edge");
+                stageEdge.transform.SetParent(root.transform, false);
+                stageEdge.transform.position = edge.position + Vector3.up * 2f;
+                stageEdge.transform.rotation = Quaternion.LookRotation(toHouse.normalized, Vector3.up);
+                var box = stageEdge.AddComponent<BoxCollider>();
                 box.size = new Vector3(36f, 4f, 0.4f);
             }
 
@@ -283,20 +284,23 @@ namespace Theater.EditorTools
             }
             var spotAt = Find(inst.transform, "PT_Spot");
             stage.spot = Add("Follow Spot", LightType.Spot, spotAt != null ? spotAt.position : stage.marks[0].position + toHouse.normalized * 33f + Vector3.up * 8f,
-                70f, 30f, new Color(1f, 0.95f, 0.86f), 18f);
+                70f, 420f, new Color(1f, 0.95f, 0.86f), 18f);
             stage.spot.transform.LookAt(stage.marks[0].position + Vector3.up * 1.2f);
             stage.stageLights = new[]
             {
-                Add("Stage Wash L", LightType.Point, stage.marks[3].position + Vector3.up * 7f, 18f, 3.6f, new Color(1f, 0.84f, 0.66f)),
-                Add("Stage Wash R", LightType.Point, stage.marks[4].position + Vector3.up * 7f, 18f, 3.6f, new Color(1f, 0.84f, 0.66f)),
+                // The project draws only two extra lights on any one object (m_AdditionalLightsPerObjectLimit), and
+                // each part of the hall is one object: so one strong wash over the stage and one front-of-house
+                // light on the curtain and proscenium, not many small ones.
+                Add("Stage Wash", LightType.Point, stage.marks[0].position - toHouse.normalized * 2f + Vector3.up * 7f, 28f, 120f, new Color(1f, 0.86f, 0.70f)),
+                Add("Front Of House", LightType.Point, stage.marks[0].position + toHouse.normalized * 12.5f + Vector3.up * 9.5f, 34f, 160f, new Color(1f, 0.88f, 0.74f)),
             };
             var chand = Find(inst.transform, "PT_Chandelier");
             stage.houseLights = new[]
             {
-                Add("Chandelier", LightType.Point, chand != null ? chand.position : stage.marks[0].position + toHouse.normalized * 21f + Vector3.up * 12f, 32f, 2.6f, new Color(1f, 0.82f, 0.6f)),
+                Add("Chandelier", LightType.Point, chand != null ? chand.position : stage.marks[0].position + toHouse.normalized * 21f + Vector3.up * 12f, 40f, 70f, new Color(1f, 0.82f, 0.6f)),
             };
-            Add("Stable Lamp", LightType.Point, stage.arrive.position + Vector3.up * 5f, 16f, 3.2f, new Color(1f, 0.86f, 0.68f));
-            Add("Stable Lamp 2", LightType.Point, stage.arrive.position + Vector3.up * 5f + toHouse.normalized * 8f, 14f, 2.6f, new Color(1f, 0.86f, 0.68f));
+            Add("Stable Lamp", LightType.Point, stage.arrive.position + Vector3.up * 5f, 22f, 60f, new Color(1f, 0.86f, 0.68f));
+            Add("Stable Lamp 2", LightType.Point, stage.arrive.position + Vector3.up * 5f + toHouse.normalized * 8f, 20f, 45f, new Color(1f, 0.86f, 0.68f));
             stage.lights = lights.ToArray();
 
             // The stage manager behind the desk.
@@ -308,8 +312,19 @@ namespace Theater.EditorTools
             stage.street = outside;
             stage.streetYaw = 0f;
             float arriveYaw = Quaternion.LookRotation(toHouse.normalized).eulerAngles.y;
-            Portal(root.transform, "Theater Doors", new Vector3(TheaterAt.x, street + 1.5f, doorZ + 0.7f), new Vector3(20f, 3f, 1.4f),
-                stage.arrive.position + Vector3.up * 0.1f, arriveYaw);
+            // With the landmarks thread's walk-in foyer (B760), the way in is its "To the house" doors on the
+            // foyer's back wall; without it, the glass front doors. A ray through the middle front door finds which.
+            Vector3 inAt = new Vector3(TheaterAt.x, street + 1.5f, doorZ + 0.7f);
+            Vector3 inSize = new Vector3(20f, 3f, 1.4f);
+            Physics.SyncTransforms();
+            if (Physics.Raycast(new Vector3(TheaterAt.x, street + 1.5f, doorZ + 3f), Vector3.back, out RaycastHit wall, 25f)
+                && wall.point.z < doorZ - 6f)
+            {
+                inAt = new Vector3(TheaterAt.x, street + 1.5f, wall.point.z + 1f);
+                inSize = new Vector3(4.4f, 3f, 3f);
+                Debug.Log("[Theater] foyer found, house doors at z " + wall.point.z.ToString("0.00"));
+            }
+            Portal(root.transform, "Theater Doors", inAt, inSize, stage.arrive.position + Vector3.up * 0.1f, arriveYaw);
             Portal(root.transform, "Stage Door", stage.exit.position + Vector3.up * 1.5f, new Vector3(3f, 3f, 1.2f), outside, 0f);
 
             // The hall's box, for "inside", and its renderers for switching it off from afar.
@@ -370,19 +385,20 @@ namespace Theater.EditorTools
             var keepPos = cam.transform.position;
             var keepRot = cam.transform.rotation;
             var keepFov = cam.fieldOfView;
-            // As in the game (GrandTheater.LateUpdate): under the street the sky's light and the sun are turned down.
+            // As in the game (GrandTheater.LateUpdate): under the street, the hall's own soft fill instead of the sky, and no sun.
             Color sky = RenderSettings.ambientSkyColor, eq = RenderSettings.ambientEquatorColor, gr = RenderSettings.ambientGroundColor;
             float refl = RenderSettings.reflectionIntensity;
             var sun = RenderSettings.sun;
             float sunWas = sun != null ? sun.intensity : 0f;
             try
             {
-                RenderSettings.ambientSkyColor = sky * 0.3f;
-                RenderSettings.ambientEquatorColor = eq * 0.3f;
-                RenderSettings.ambientGroundColor = gr * 0.3f;
-                RenderSettings.reflectionIntensity = refl * 0.3f;
+                TheaterStage.LightInside();
                 if (sun != null) sun.intensity = 0f;
                 foreach (var a in stage.audience) if (a != null) a.SetActive(true);
+                var pit = stage.marks[0].position + (stage.marks[0].position - stage.start.position).normalized * 13f + Vector3.down * 1.2f;
+                foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+                    if (r.enabled && !r.transform.IsChildOf(root.transform) && r.bounds.Contains(pit))
+                        Debug.Log("[Theater] drawn in the pit: " + r.name + " (" + r.GetType().Name + ")");
                 Vector3 center = stage.marks[0].position, start = stage.start.position;
                 Vector3 house = (center - start); house.y = 0f; house.Normalize();
                 Vector3 side = Vector3.Cross(Vector3.up, house);
@@ -408,10 +424,7 @@ namespace Theater.EditorTools
                 cam.transform.position = stage.street + Vector3.up * 2f + Vector3.forward * 12f;
                 cam.transform.LookAt(stage.street + Vector3.up * 3f - Vector3.forward * 6f);
                 render(cam, Path.Combine(dir, "theater-doors.png"));
-                RenderSettings.ambientSkyColor = sky * 0.3f;
-                RenderSettings.ambientEquatorColor = eq * 0.3f;
-                RenderSettings.ambientGroundColor = gr * 0.3f;
-                RenderSettings.reflectionIntensity = refl * 0.3f;
+                TheaterStage.LightInside();
                 if (sun != null) sun.intensity = 0f;
                 if (stage.hoop != null)
                 {
@@ -421,6 +434,7 @@ namespace Theater.EditorTools
                     render(cam, Path.Combine(dir, "theater-hoop.png"));
                     stage.hoop.SetActive(false);
                 }
+                Costumed(cam, center, house, side, dir, render);
             }
             finally
             {
@@ -431,6 +445,40 @@ namespace Theater.EditorTools
                 if (sun != null) sun.intensity = sunWas;
                 cam.transform.SetPositionAndRotation(keepPos, keepRot);
                 cam.fieldOfView = keepFov;
+            }
+        }
+
+        // A real game horse (a copy of a dealer's template, made the way FoalShots makes its mare) on the first mark,
+        // facing the house, in the show costume: theater-costume.png is a close three-quarter front view from the
+        // house side at eye height, theater-costume-top.png looks down from above and behind at the blanket.
+        static void Costumed(Camera cam, Vector3 mark, Vector3 house, Vector3 side, string dir, Action<Camera, string> render)
+        {
+            var src = Backlog.HorseDealer.Template("Quarter Horse") ?? Backlog.HorseDealer.Template("Morgan");
+            if (src == null) { Debug.Log("[Theater] costume stills skipped: no horse template"); return; }
+            GameObject go = null;
+            Ranch.RanchHorse horse = null;
+            float fov = cam.fieldOfView;
+            try
+            {
+                go = Backlog.EditorTools.FoalShots.Copy(src, mark, Quaternion.LookRotation(house, Vector3.up), 1f);
+                go.name = "TheaterCostumeShotHorse";
+                horse = go.GetComponent<Ranch.RanchHorse>();
+                if (horse == null) { Debug.LogWarning("[Theater] costume stills: copy has no RanchHorse"); return; }
+                TheaterCostume.Dress(horse);
+                cam.fieldOfView = 45f;
+                cam.transform.position = mark + house * 3.1f + side * 2.0f + Vector3.up * 1.6f;
+                cam.transform.LookAt(mark + Vector3.up * 1.2f + house * 0.3f);
+                render(cam, Path.Combine(dir, "theater-costume.png"));
+                cam.transform.position = mark - house * 2.6f + side * 1.1f + Vector3.up * 3.6f;
+                cam.transform.LookAt(mark + Vector3.up * 1.3f - house * 0.2f);
+                render(cam, Path.Combine(dir, "theater-costume-top.png"));
+            }
+            catch (Exception e) { Debug.LogWarning("[Theater] costume stills failed: " + e); }
+            finally
+            {
+                if (horse != null) TheaterCostume.Undress(horse);
+                if (go != null) UnityEngine.Object.DestroyImmediate(go);
+                cam.fieldOfView = fov;
             }
         }
     }

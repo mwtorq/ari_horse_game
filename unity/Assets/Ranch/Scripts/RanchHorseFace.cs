@@ -37,8 +37,25 @@ namespace Ranch
         Transform belly, noseL, noseR;
         Vector3 bellyScale, noseScaleL, noseScaleR;
         float effort, breath;
+        /// <summary>For the breathing sound (B1003): x is the work (0 rested, 1 blowing hard), y the breath phase in
+        /// radians (belly fullest at π/2, emptiest at 3π/2).</summary>
+        [UnityEngine.Scripting.Preserve] public Vector2 BreathState => new Vector2(effort, breath);
+        // Sweat (B784): the coat darkens and shines after hard work, as a washed horse's does but less.
+        struct Slot { public Renderer r; public int index; public Color color; public float smooth; }
+        readonly System.Collections.Generic.List<Slot> sweatSlots = new System.Collections.Generic.List<Slot>();
+        MaterialPropertyBlock sweatBlock;
+        float sweat, sweatAt;
+        const float SweatDarken = 0.84f, SweatSmooth = 0.5f;
         Part[] tail;            // root to tip
         float swishAt, swishSide = 1f;
+        Part[][] mane;          // mane chains and the forelock, each root to tip
+        Transform maneRoot;
+        Vector3 maneLast, maneVel;
+        float maneBob, maneBobV, maneSway, maneSwayV, lastYaw;
+        bool maneSeen;
+        Animator anim;
+        bool canLook;
+        float lookAt;
         bool found;
 
         void Start()
@@ -47,6 +64,10 @@ namespace Ranch
             Find();
             blinkAt = Time.time + Random.Range(1f, 5f);
             swishAt = Time.time + Random.Range(2f, 9f);
+            lookAt = Time.time + Random.Range(15f, 50f);
+            anim = horse != null && horse.model != null ? horse.model.GetComponent<Animator>() : GetComponentInChildren<Animator>();
+            if (anim != null && anim.runtimeAnimatorController != null)
+                foreach (var p in anim.parameters) if (p.name == "Look" && p.type == AnimatorControllerParameterType.Trigger) canLook = true;
         }
 
         Part Bone(Transform root, string starts)
@@ -73,6 +94,15 @@ namespace Ranch
             var tb = new Part[5];
             for (int i = 0; i < 5; i++) tb[i] = Bone(root, "BN_Tail_0" + i);
             if (System.Array.TrueForAll(tb, b => b != null)) tail = tb;
+            var chains = new[] { new[] { "BN_Hair_00", "BN_Hair_01", "BN_Hair_02" }, new[] { "BN_Hair_03", "BN_Hair_04", "BN_Hair_05" },
+                                 new[] { "BN_Hair_06", "BN_Hair_07" }, new[] { "BN_Hair_09", "BN_Hair_10" } };
+            var m = new System.Collections.Generic.List<Part[]>();
+            foreach (var c in chains)
+            {
+                var ps = System.Array.ConvertAll(c, n => Bone(root, n));
+                if (System.Array.TrueForAll(ps, b => b != null)) m.Add(ps);
+            }
+            if (m.Count > 0) { mane = m.ToArray(); maneRoot = mane[0][0].t.parent; }
             if (nl != null && nr != null) { noseL = nl.t; noseR = nr.t; noseScaleL = noseL.localScale; noseScaleR = noseR.localScale; }
         }
 
@@ -97,15 +127,18 @@ namespace Ranch
 
         void LateUpdate()
         {
-            if (horse == null || (ears == null && upLids == null && belly == null && tail == null)) return;
+            if (horse == null || (ears == null && upLids == null && belly == null && tail == null && mane == null)) return;
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
             var cam = Camera.main;
             if (cam != null && (cam.transform.position - transform.position).sqrMagnitude > 45f * 45f) return;
             Think(dt);
+            LookUp();
             Breathe(dt);
+            Sweat(dt);
             Pose(1f - blink);
             Swish();
+            Mane(dt);
         }
 
         /// <summary>A standing or walking horse swishes its tail at flies every few seconds (B780):
@@ -134,6 +167,129 @@ namespace Ranch
                 }
             }
             foreach (var b in tail) b.End();
+        }
+
+        /// <summary>The mane and forelock bounce with each step and swing out in a turn (B781). The clips move the mane
+        /// at the canter and gallop but leave it almost still at the walk and trot, where a real mane flops with every
+        /// beat. A spring driven by the neck's up-and-down jolts and by the horse's turning does that, lightly where
+        /// the clip already moves it.</summary>
+        void Mane(float dt)
+        {
+            if (mane == null || maneRoot == null) return;
+            foreach (var c in mane) foreach (var b in c) b.Begin();
+            Vector3 at = maneRoot.position;
+            float yaw = transform.eulerAngles.y;
+            if (!maneSeen || dt > 0.1f) { maneLast = at; maneVel = Vector3.zero; lastYaw = yaw; maneSeen = true; }
+            Vector3 vel = (at - maneLast) / dt;
+            float jolt = Mathf.Clamp((vel.y - maneVel.y) / dt, -60f, 60f);     // up-and-down acceleration, m/s²
+            float yawRate = Mathf.DeltaAngle(lastYaw, yaw) / dt;                // degrees a second
+            maneLast = at; maneVel = vel; lastYaw = yaw;
+            // Springs: about 3 bounces a second, settling over a few of them.
+            const float K = 360f, D = 9f;
+            maneBobV += (-K * maneBob - D * maneBobV - jolt) * dt;
+            maneBob += maneBobV * dt;
+            maneSwayV += (-K * 0.6f * maneSway - D * maneSwayV - yawRate * 0.6f) * dt;
+            maneSway += maneSwayV * dt;
+            maneBob = Mathf.Clamp(maneBob, -0.25f, 0.25f);
+            maneSway = Mathf.Clamp(maneSway, -0.25f, 0.25f);
+            float top = horse.gaitSpeeds[horse.gaitSpeeds.Length - 1];
+            float own = 1f - 0.65f * Mathf.InverseLerp(horse.gaitSpeeds[2] * 0.9f, top * 0.6f, horse.Speed);   // the clip's own swing at speed
+            Vector3 right = transform.right, up = transform.up;
+            foreach (var c in mane)
+                for (int i = 0; i < c.Length; i++)
+                {
+                    float w = own * (0.6f + 0.5f * i);
+                    c[i].t.Rotate(right, Mathf.Clamp(maneBob * 90f * w, -14f, 14f), Space.World);
+                    c[i].t.Rotate(up, Mathf.Clamp(maneSway * 60f * w, -12f, 12f), Space.World);
+                }
+            foreach (var c in mane) foreach (var b in c) b.End();
+        }
+
+        /// <summary>Every half minute to a minute or so, a horse standing loose looks up and paws (B782).</summary>
+        void LookUp()
+        {
+            if (!canLook || Time.time < lookAt) return;
+            lookAt = Time.time + Random.Range(30f, 80f);
+            if (horse.Ridden || horse.Speed > 0.05f || horse.Jumping || horse.Backing || horse.Pivoting || horse.Swimming ||
+                horse.Stabling || anim.GetBool("Graze") || anim.IsInTransition(0)) return;
+            anim.SetTrigger("Look");
+        }
+
+        /// <summary>Sweat builds after a minute or so of cantering and galloping and dries over about two minutes.
+        /// Skipped while the horse is wet from a wash (HorseWash), which already darkens the coat.</summary>
+        void Sweat(float dt)
+        {
+            float top = horse.gaitSpeeds[horse.gaitSpeeds.Length - 1];
+            float work = Mathf.InverseLerp(horse.gaitSpeeds[2], top, horse.Speed);
+            sweat = Mathf.MoveTowards(sweat, work, dt / (work > sweat ? 70f : 120f));
+            if (Time.time < sweatAt) return;
+            sweatAt = Time.time + 0.25f;
+            var wash = GetComponent<Backlog.HorseWash>();
+            bool washing = wash != null && wash.enabled;
+            float show = washing ? 0f : Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.15f, 1f, sweat));
+            if (show <= 0.001f)
+            {
+                if (sweatSlots.Count > 0)
+                {
+                    // Dry: the coat goes back as it was (unless a wash has taken over, which keeps its own values).
+                    if (!washing) foreach (var sl in sweatSlots) Apply(sl, 1f, sl.smooth);
+                    sweatSlots.Clear();
+                }
+                return;
+            }
+            if (sweatSlots.Count == 0) GatherSweat();
+            foreach (var sl in sweatSlots) Apply(sl, Mathf.Lerp(1f, SweatDarken, show), Mathf.Lerp(sl.smooth, Mathf.Max(sl.smooth, SweatSmooth), show));
+        }
+
+        void Apply(Slot sl, float darken, float smooth)
+        {
+            if (sl.r == null) return;
+            sl.r.GetPropertyBlock(sweatBlock, sl.index);
+            Color c = sl.color * darken;
+            c.a = sl.color.a;
+            sweatBlock.SetColor("_BaseColor", c);
+            sweatBlock.SetFloat("_Smoothness", smooth);
+            sl.r.SetPropertyBlock(sweatBlock, sl.index);
+        }
+
+        void GatherSweat()
+        {
+            if (sweatBlock == null) sweatBlock = new MaterialPropertyBlock();
+            var root = horse.model != null ? horse.model : transform;
+            foreach (var r in root.GetComponentsInChildren<SkinnedMeshRenderer>(false))
+            {
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    var m = mats[i];
+                    if (m == null || !m.name.ToLowerInvariant().Contains("coat")) continue;
+                    r.GetPropertyBlock(sweatBlock, i);
+                    Color c = sweatBlock.isEmpty || !sweatBlock.HasColor("_BaseColor")
+                        ? (m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : Color.white)
+                        : sweatBlock.GetColor("_BaseColor");
+                    float sm = !sweatBlock.isEmpty && sweatBlock.HasFloat("_Smoothness") ? sweatBlock.GetFloat("_Smoothness")
+                             : m.HasProperty("_Smoothness") ? m.GetFloat("_Smoothness") : 0.3f;
+                    sweatSlots.Add(new Slot { r = r, index = i, color = c, smooth = sm });
+                }
+            }
+        }
+
+        /// <summary>Washing (HorseWash): the sweat is rinsed off and the coat put back to its dry, clean values.</summary>
+        public void RinseSweat()
+        {
+            foreach (var sl in sweatSlots) Apply(sl, 1f, sl.smooth);
+            sweatSlots.Clear();
+            sweat = 0f;
+        }
+
+        /// <summary>Editor stills: the coat as it looks after a hard gallop (1) or dry (0).</summary>
+        public void SweatForStill(float amount)
+        {
+            if (horse == null) horse = GetComponent<RanchHorse>();
+            sweatSlots.Clear();
+            sweat = amount;
+            sweatAt = 0f;
+            Sweat(0f);
         }
 
         void Think(float dt)

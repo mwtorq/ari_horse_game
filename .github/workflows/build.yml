@@ -72,6 +72,79 @@ jobs:
       - name: Check buttons, styles and fonts
         run: python3 -I unity/Tools/ci/ui_style_check.py .
 
+  readme-counts:
+    # The README's counts (breeds, city landmarks, small towns, homesteads, caves, jobs, days per season, the set
+    # dressage test) must match the game's data files, so they can't go stale (B811). Seconds on Linux, every run.
+    name: README counts match the game data, and docs merge cleanly
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            unity/Assets
+            unity/Tools
+            tools
+            docs
+          sparse-checkout-cone-mode: true
+      - name: Check README counts
+        run: python3 -I unity/Tools/ci/readme_counts.py .
+      # Leftover git conflict markers fail every branch, ongoing and main included (PR 525 put some in the README).
+      # git grep reads the commit itself, so files outside the sparse checkout are covered too; only text file types, so no big assets are fetched.
+      - name: No leftover merge conflict markers
+        run: |
+          if hits="$(git grep -I -nE '^(<<<<<<<|>>>>>>>) ' HEAD -- '*.md' '*.cs' '*.py' '*.sh' '*.yml' '*.yaml' '*.json' '*.txt' '*.shader' '*.hlsl')"; then
+            printf '%s\n' "$hits" | head -20
+            echo "::error::Merge conflict markers left in the files above. Resolve the conflict and remove the <<<<<<< and >>>>>>> lines."
+            exit 1
+          fi
+          echo "no conflict markers"
+      # Merge-conflict guards (B812), on PRs and branch pushes; on ongoing the fold job below tidies instead.
+      - name: README and design decisions keep one sentence per line
+        if: github.ref_name != 'ongoing' && github.ref_name != 'main'
+        run: python3 -I tools/docs/one_sentence_per_line.py --check README.md docs/design-decisions.md
+      - name: Change files in docs/changes fold cleanly
+        if: github.ref_name != 'ongoing' && github.ref_name != 'main'
+        run: python3 -I tools/docs/fold_changes.py . --check
+
+  fold-docs:
+    # Feature PRs put new and changed backlog rows and new design decisions in their own file in docs/changes/
+    # instead of editing the shared lines, so their PRs don't conflict (user: "Mitigate that", Dec 24, 2026; B812).
+    # After each merge into ongoing this job moves those lines into docs/request-backlog.md and
+    # docs/design-decisions.md, deletes the change files, keeps README.md and the decisions one sentence per line,
+    # and pushes one [skip ci] commit to ongoing (ongoing's rules block only force-pushes and deletion).
+    name: Fold doc changes into the backlog and decisions
+    if: github.event_name == 'push' && github.ref_name == 'ongoing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: fold-docs
+      cancel-in-progress: false
+    permissions:
+      contents: write   # one commit to ongoing with the folded docs
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ongoing
+          fetch-depth: 1
+      - name: Fold and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for try in 1 2 3; do
+            git fetch -q --depth 1 origin ongoing
+            git reset -q --hard origin/ongoing
+            python3 -I tools/docs/fold_changes.py .
+            python3 -I tools/docs/one_sentence_per_line.py README.md docs/design-decisions.md
+            git add -A docs README.md
+            if git diff --cached --quiet; then echo "Nothing to fold."; exit 0; fi
+            git commit -q -m "Fold doc changes from merged PRs into the backlog and design decisions [skip ci]"
+            if git push -q origin HEAD:ongoing; then echo "Folded and pushed."; exit 0; fi
+            echo "ongoing moved on; trying again."; sleep 10
+          done
+          exit 1
+
   readme:
     name: Game changes come with a README change
     if: github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref_name == 'ongoing' || github.ref_name == 'main')) || (github.event_name == 'workflow_dispatch' && inputs.pr != '')
@@ -171,6 +244,10 @@ jobs:
           if [ "$REF" = "ongoing" ] || [ "$REF" = "main" ]; then download=yes; fi
           ipa="$download"; apk="$download"
           if [ "$download" = "yes" ]; then shots=none; else shots=all; fi
+          # A batch branch for main (ongoing-to-main-<n>) holds commits ongoing already built, and its head is a
+          # merge commit with no tags, so all 440 stills would run and the editor ran out of memory (exit 137,
+          # runs 51489698959 and 51494513526). It checks that the project compiles and exports, without stills.
+          case "$REF" in ongoing-to-main-*) shots=none ;; esac
           if [ "$EVENT" = "workflow_dispatch" ]; then
             case "$IN_IPA" in yes|no) ipa="$IN_IPA" ;; esac
             case "$IN_APK" in yes|no) apk="$IN_APK" ;; esac
@@ -249,7 +326,30 @@ jobs:
             unity-library-ios-${{ hashFiles('unity/Packages/manifest.json', 'unity/ProjectSettings/ProjectVersion.txt') }}-
             unity-library-ios-v2-
 
+      # The editor holds every still it renders; a full set of 440 plus the HUD checks at eight device sizes
+      # passed the runner's 16 GB and the kernel killed Unity (exit 137). A bigger swap file lets it finish.
+      - name: Add swap space for the Unity editor
+        run: |
+          sudo swapoff -a || true
+          sudo rm -f /mnt/swapfile
+          sudo fallocate -l 16G /mnt/swapfile
+          sudo chmod 600 /mnt/swapfile
+          sudo mkswap /mnt/swapfile >/dev/null
+          sudo swapon /mnt/swapfile
+          free -h
+
+      # Unity's container defaults to 95% of the runner's 16 GB, and with swap on it could take nearly all of the
+      # RAM, so the runner's own agent was starved and the job died as "The hosted runner lost communication with
+      # the server" (runs 51508853512 and 51511108799, Dec 24, both at the start of BuildPlayer). Capping the
+      # container at 13 GB keeps about 3 GB of RAM for the runner; past the cap the editor uses the swap file.
+
+      - name: Start the memory log
+        run: nohup bash unity/Tools/ci/memlog.sh > "$RUNNER_TEMP/memlog.txt" 2>&1 &
+
+      # Exports take 20-30 min, and up to about 45 with all 440 stills; past 70 the step has hung or is swapping,
+      # so stop it before the 75-minute job limit and print the memory log (B1120).
       - name: Generate scene and export Xcode project
+        timeout-minutes: 70
         uses: game-ci/unity-builder@v5
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -265,7 +365,12 @@ jobs:
           buildName: ${{ env.BUILD_NAME }}
           versioning: None
           allowDirtyBuild: true
+          dockerMemoryLimit: 13312m
           customParameters: -ranchScreenshot /github/workspace/build/screenshots/ranch-editor.png -ranchShots ${{ needs.plan.outputs.shots }}
+
+      - name: Show the memory log
+        if: always()
+        run: tail -n 160 "$RUNNER_TEMP/memlog.txt" || true
 
       - name: Upload ranch screenshot
         if: always()
@@ -296,7 +401,17 @@ jobs:
           git add ./*.png README.md
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -q -m "Ranch screenshot from run $GITHUB_RUN_ID [skip ci]"
-          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-screenshots
+          # Two runs can push at the same moment ("cannot lock ref", run 51511141958), so fetch and retry with a
+          # growing wait. If every try fails the step fails with an error, so lost stills show up on the run.
+          url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          for i in 1 2 3 4 5; do
+            git fetch -q "$url" ci-screenshots 2>/dev/null || true
+            if git push -q -f "$url" ci-screenshots; then echo "stills published (try $i)"; exit 0; fi
+            echo "push to ci-screenshots failed (try $i), retrying"
+            sleep $((i * 5 + RANDOM % 5))
+          done
+          echo "::error::Could not publish stills to ci-screenshots after 5 tries"
+          exit 1
 
       # Ongoing's Library: saved in ongoing's own scope (its next build starts warm), and handed to the
       # "Unity cache for thread branches" workflow for main's scope (see "Restore Unity Library" above).
@@ -614,8 +729,13 @@ jobs:
             unity-library-android-v1-${{ hashFiles('unity/Packages/manifest.json', 'unity/ProjectSettings/ProjectVersion.txt') }}-
             unity-library-android-v1-
 
+      - name: Start the memory log
+        run: nohup bash unity/Tools/ci/memlog.sh > "$RUNNER_TEMP/memlog.txt" 2>&1 &
+
       # No stills here: the iOS export renders them, and the scene is the same one.
+      # Cold APK builds take 37-49 min; past 70 the step has hung or is swapping, so stop it early with the memory log.
       - name: Generate scene and build the APK
+        timeout-minutes: 70
         uses: game-ci/unity-builder@v5
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -631,6 +751,9 @@ jobs:
           buildName: ${{ env.BUILD_NAME }}
           versioning: None
           allowDirtyBuild: true
+          # Same cap as the iOS export (PR 540): Unity's container otherwise takes 95% of the
+          # 16 GB runner and can starve the runner agent ("lost communication with the server").
+          dockerMemoryLimit: 13312m
           androidExportType: androidPackage
           androidVersionCode: ${{ github.run_number }}
           androidKeystoreName: ahc-signing.keystore
@@ -638,6 +761,10 @@ jobs:
           androidKeyaliasName: ${{ secrets.ANDROID_KEYALIAS_NAME || steps.key.outputs.alias }}
           androidKeyaliasPass: ${{ secrets.ANDROID_KEYALIAS_PASS || steps.key.outputs.pass }}
           customParameters: -ranchScreenshot /github/workspace/build/screenshots/ranch-editor.png -ranchShots none
+
+      - name: Show the memory log
+        if: always()
+        run: tail -n 160 "$RUNNER_TEMP/memlog.txt" || true
 
       - name: Remove the signing key file
         if: always()

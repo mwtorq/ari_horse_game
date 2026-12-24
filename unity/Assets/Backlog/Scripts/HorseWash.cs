@@ -44,6 +44,9 @@ namespace Backlog
 
         void Gather()
         {
+            // A wash rinses off sweat (B784) first, so the dry coat it goes back to is the clean one.
+            var face = GetComponent<Ranch.RanchHorseFace>();
+            if (face != null) face.RinseSweat();
             block = new MaterialPropertyBlock();
             foreach (var r in GetComponentsInChildren<Renderer>(true))
             {

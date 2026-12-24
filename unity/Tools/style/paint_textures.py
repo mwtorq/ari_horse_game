@@ -52,6 +52,7 @@ JOBS = [
     ("World/Art/Textures/world_sand_diff.png", 1, 120, 1.18, 1.10),
     ("World/Art/Textures/world_beach_diff.png", 1, 120, 1.18, 1.10),
     ("World/Art/Textures/world_rock_diff.png", 1, 130, 1.10, 1.10),
+    ("World/Art/Textures/world_redrock_diff.png", 1, 130, 1.05, 1.10),   # Red Rock Canyon (world thread, Dec 23)
     ("Ranch/Art/Textures/barn_planks_diff.jpg", 1, 140, 1.25, 1.12),
     ("Ranch/Art/Textures/paint_white_diff.jpg", 1, 130, 1.0, 1.10),
     ("Ranch/Art/Textures/planks_white_diff.jpg", 1, 130, 1.05, 1.10),
@@ -237,6 +238,8 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
         lo, hi = np.percentile(v, 4), np.percentile(v, 96)
         v = np.clip((v - lo) / (hi - lo + 1e-4), 0, 0.999)
         tones = np.array([(132, 112, 118), (160, 138, 142), (186, 166, 164), (206, 190, 184)], np.float32)
+        if "redrock" in name:                                      # Red Rock Canyon keeps its warm terracotta
+            tones = np.array([(146, 68, 46), (176, 90, 60), (202, 118, 80), (222, 148, 106)], np.float32)
         flat = tones[(v * 4).astype(int)]
         smooth = tones[0] + (tones[3] - tones[0]) * v[..., None]
         w = flat * 0.7 + smooth * 0.3
@@ -248,7 +251,7 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
     a = mean_before + (a - mean_before) * contrast
     a = saturate(a, sat)
     grass = any(k in name for k in ("terrain_grass", "terrain_dry", "world_grass", "world_meadow"))
-    tone = ROCK_TONE if "_rock" in name else GRASS_TONE if grass else PATH_TONE if "_path" in name else SAND_TONE if ("sand" in name or "beach" in name) else (1, 1, 1)
+    tone = (1.04, 0.98, 0.94) if "redrock" in name else ROCK_TONE if "_rock" in name else GRASS_TONE if grass else PATH_TONE if "_path" in name else SAND_TONE if ("sand" in name or "beach" in name) else (1, 1, 1)
     target = np.clip(mean_before * np.array(tone, np.float32), 0, 1)
     if "bark" in name:
         target = np.array([100, 76, 56], np.float32) / 255.0      # trunks a warm mid brown, not gray-olive
@@ -260,7 +263,9 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
         target = np.array([138, 50, 42], np.float32) / 255.0      # a clean, bright barn red, as the drawn games paint barns
     if "cobble" in name:
         target = target * 0.88                                     # the square's cobbles a little less glaring
-    if "rock" in name:
+    if "redrock" in name:
+        target = np.array([178, 96, 66], np.float32) / 255.0      # warm terracotta canyon rock
+    elif "rock" in name:
         target = np.array([168, 148, 150], np.float32) / 255.0    # soft pink-beige stone
     return finish(a, target, alpha, os.path.join(out_dir, name))
 
@@ -372,6 +377,27 @@ def season_ground(assets, out_dir):
     return made
 
 
+def tundra_snow(out_dir):
+    """The tundra's year-round snow (world_snow_diff): drawn drifts in the same two tones as the winter snow, so
+    the terrain shader knows it as snow (clearly bluer than red) and lights it white instead of sand-colored."""
+    dst = os.path.join(out_dir, "world_snow_diff.png")
+    if not os.path.exists(dst):
+        return []
+    old = Image.open(dst)
+    alpha = old.getchannel("A") if old.mode == "RGBA" else None
+    size = old.size[0]
+    drift = soft_noise(size, 4, 911, 80)
+    fine = soft_noise(size, 18, 912, 16)
+    light, shade = np.array([228, 237, 250], np.float32), np.array([188, 208, 242], np.float32)
+    t = np.clip(drift * 0.8 + fine * 0.2, 0, 1)
+    step = np.clip((t - 0.36) / 0.06, 0, 1)[..., None]           # mostly light, with blue hollows between drifts
+    im = Image.fromarray(np.clip(shade + (light - shade) * step, 0, 255).astype(np.uint8), "RGB")
+    if alpha is not None:
+        im.putalpha(alpha)
+    im.save(dst)
+    return [dst]
+
+
 # City building fronts (wall with windows in one picture): painted like the rest, then lifted to the lighter,
 # friendlier wall colors and clear blue glass of a drawn city. (gain, saturation) per front.
 FACADES = {
@@ -405,3 +431,4 @@ if __name__ == "__main__":
         print("made ->", rich(src, out_dir, r, sharpen, sat, contrast) if os.path.exists(src) else "missing " + src)
     print("made ->", season_ground(assets, out_dir))
     print("made ->", city_facades(assets, out_dir))
+    print("made ->", tundra_snow(out_dir))

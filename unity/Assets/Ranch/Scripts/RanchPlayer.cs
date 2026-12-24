@@ -149,6 +149,13 @@ namespace Ranch
             if (RanchMap.IsOpen) { move = Vector2.zero; look = Vector2.zero; }
 
             float dt = Time.deltaTime;
+            if (mount != null && steppingDown != null)
+            {
+                // Swinging down: the horse stands while she gets off.
+                mount.Steer(0f);
+                if (steppingDown.OffDone || !steppingDown.Climbing) DismountHorse();
+                return;
+            }
             if (mount != null) { UpdateRiding(move, look, dt); return; }
             FindNearHorse();
 
@@ -327,6 +334,7 @@ namespace Ranch
         {
             if (leading != null) { if (leading != h) leading.Lead(null); leading = null; }
             if (lastMount != null && lastMount != h) lastMount.StayWith(null);
+            steppingDown = null;
             mount = h;
             lastMount = h;
             sipsSeen = -1;
@@ -340,6 +348,8 @@ namespace Ranch
             camFocusFresh = true;
             if (view != null) view.SetParent(null, true);
             SeatRider(h);
+            var climber = riderFigure != null ? riderFigure.GetComponent<RanchRider>() : null;
+            if (climber != null) climber.ClimbOn();    // steps up and swings over (B783)
         }
 
         /// <summary>Puts the rider figure on a horse's seat (its seat anchor on the seat point), or hides it.</summary>
@@ -457,8 +467,21 @@ namespace Ranch
             if (!SettleInStall(h)) Say((h.Needs != null ? h.Needs.displayName : "The horse") + " is turned out here.");
         }
 
+        // Getting off with the button plays the rider's swing down first (B783), seen from the riding view; then the
+        // view goes to the ground as before. Other callers (GetOff) still get off at once.
+        RanchRider steppingDown;
+
+        void StepDown()
+        {
+            if (steppingDown != null) return;
+            var rider = riderFigure != null ? riderFigure.GetComponent<RanchRider>() : null;
+            if (rider != null && rider.ClimbOff()) steppingDown = rider;
+            else DismountHorse();
+        }
+
         void DismountHorse()
         {
+            steppingDown = null;
             RanchHorse h = mount;
             mount = null;
             h.Dismount();
@@ -1083,23 +1106,23 @@ namespace Ranch
             {
                 // In the barn the Jump button becomes the stall button: the horse walks itself in (B411).
                 var stallHere = mount.Stabling ? null : StallFor(mount, true);
-                if (mount.Stabling) { if (Ranch.RanchHud.Button(ActionRect(3), "Stop", buttonStyle)) mount.CancelStall(); }
+                if (mount.Stabling) { if (Ranch.RanchHud.Button(RanchHud.JumpSlot, "Stop", buttonStyle)) mount.CancelStall(); }
                 else if (mount.InStall)
                 {
                     // In a stall the same button walks the horse out onto the aisle (B454).
-                    if (Ranch.RanchHud.Button(ActionRect(3), "Leave stall", buttonStyle) && mount.LeaveStall())
+                    if (Ranch.RanchHud.Button(RanchHud.JumpSlot, "Leave stall", buttonStyle) && mount.LeaveStall())
                         Say((mount.Needs != null ? mount.Needs.displayName : "The horse") + " walks out of the stall. Steer to take over.");
                 }
                 else if (stallHere != null)
                 {
-                    if (Ranch.RanchHud.Button(ActionRect(3), "Stall " + stallHere.number, buttonStyle) && mount.GoToStall(stallHere))
+                    if (Ranch.RanchHud.Button(RanchHud.JumpSlot, "Stall " + stallHere.number, buttonStyle) && mount.GoToStall(stallHere))
                         Say((mount.Needs != null ? mount.Needs.displayName : "The horse") + " walks into stall " + stallHere.number + ". Steer to take over.");
                 }
                 else
                 {
                     // Jump on the touch itself, not on lifting the finger (a plain button fires on release, which
                     // read as a delay; B621).
-                    bool held = Ranch.RanchHud.RepeatButton(ActionRect(3), "Jump", buttonStyle);
+                    bool held = Ranch.RanchHud.RepeatButton(RanchHud.JumpSlot, "Jump", buttonStyle);
                     if (held && !jumpHeld)
                     {
                         jumpHeld = true;
@@ -1108,10 +1131,10 @@ namespace Ranch
                     else if (!held && Event.current.type == EventType.Repaint) jumpHeld = false;
                 }
                 // Faster and slower. Sprint has no button of its own: it is the step above the gallop (B459).
-                if (Ranch.RanchHud.Button(ActionRect(2), RanchHud.ArrowUp, buttonStyle) || StepKey(1)) GaitStep(1);
-                if (Ranch.RanchHud.Button(ActionRect(1), RanchHud.ArrowDown, buttonStyle) || StepKey(-1)) GaitStep(-1);
+                if (Ranch.RanchHud.Button(RanchHud.GaitArrow(true), RanchHud.ArrowUp, buttonStyle) || StepKey(1)) GaitStep(1);
+                if (Ranch.RanchHud.Button(RanchHud.GaitArrow(false), RanchHud.ArrowDown, buttonStyle) || StepKey(-1)) GaitStep(-1);
                 // The sprint energy shows under the faster arrow while it is being used or is coming back.
-                Rect sr = ActionRect(2);
+                Rect sr = RanchHud.GaitArrow(true);
                 if (white != null && (mount.Sprinting || mount.Stamina < 0.995f))
                 {
                     var eb = new Rect(sr.x, sr.yMax + 1f, sr.width, Mathf.Max(4f, sr.height * 0.08f));
@@ -1123,7 +1146,7 @@ namespace Ranch
                     GUI.color = new Color(1f, 1f, 1f, 0.9f);
                 }
                 DrawJumpTiming();
-                if (Ranch.RanchHud.Button(ActionRect(0), "Get off", buttonStyle)) { DismountHorse(); GUI.color = Color.white; return; }
+                if (Ranch.RanchHud.Button(ActionRect(0), "Get off", buttonStyle)) { StepDown(); GUI.color = Color.white; return; }
                 if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
                 hintStyle.fontSize = Mathf.Max(16, Ranch.RanchHud.FontBase / 22);
                 var gr = new Rect(0f, GameScreen.height * 0.04f, GameScreen.width, GameScreen.height * 0.08f);

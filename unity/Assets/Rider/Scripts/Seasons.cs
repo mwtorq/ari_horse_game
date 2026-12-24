@@ -51,6 +51,8 @@ namespace Rider
             p.gameObject.AddComponent<Seasons>();
             if (p.GetComponent<MidnightSleep>() == null) p.gameObject.AddComponent<MidnightSleep>();
             if (p.GetComponent<RiderStamina>() == null) p.gameObject.AddComponent<RiderStamina>();
+            if (p.GetComponent<SeasonFall>() == null) p.gameObject.AddComponent<SeasonFall>();   // falling snow and leaves (B437), spring showers (B439)
+            if (p.GetComponent<SeasonBreath>() == null) p.gameObject.AddComponent<SeasonBreath>();   // breath in the cold (B439)
             // The classic look has winter snow now (B436): let the Style thread's snow prints run there too. By
             // reflection, so this builds whether or not that code has landed.
             var tracks = System.Type.GetType("Style.SnowTracks");
@@ -96,7 +98,7 @@ namespace Rider
 
         /// <summary>Tints this frame's fog and ambient light for the season (after RanchClock has set them).
         /// In winter the snow throws light back up (B436): brighter sky and ground ambient, so snowfields and
-        /// shaded slopes read white instead of gray. Public for the CI stills.</summary>
+        /// shaded slopes read white instead of gray (slopes facing away from the sun got about half the light). Public for the CI stills.</summary>
         public static void Sky(Season s, float day)
         {
             Color tint = FogTint(s);
@@ -104,9 +106,9 @@ namespace Rider
             RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, RenderSettings.ambientEquatorColor * Color.Lerp(Color.white, tint, 0.6f), day);
             SnowVolume().weight = s == Season.Winter ? day : 0f;
             if (s != Season.Winter) return;
-            RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, RenderSettings.ambientSkyColor * 1.3f, day);
-            RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, RenderSettings.ambientEquatorColor * 1.22f, day);
-            RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, Color.Lerp(RenderSettings.ambientGroundColor, new Color(0.78f, 0.8f, 0.85f), 0.5f), day);
+            RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, RenderSettings.ambientSkyColor * 1.55f, day);
+            RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, RenderSettings.ambientEquatorColor * 1.35f, day);
+            RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, Color.Lerp(RenderSettings.ambientGroundColor, new Color(0.82f, 0.84f, 0.9f), 0.7f), day);
         }
 
         static Volume snowVolume;
@@ -166,6 +168,109 @@ namespace Rider
             }
             static readonly List<Material> roofs = new List<Material>();
             static bool IsAutumnLeaf(string n) => n.StartsWith("leaf_autumn");
+            /// <summary>The world's far-tree billboards (one atlas for every kind, Tools/world/build_world_art.py).</summary>
+            static bool IsImpostor(string n) => n.StartsWith("impostor");
+            static readonly List<Material> impostors = new List<Material>();
+
+            // Tree by tree (B437): one shared leaf material made every broadleaf tree the same color, so a fall
+            // wood read as one gold wall and spring blossom as faint specks. In fall a share of the trees take
+            // scarlet or late-green leaves, and in spring some trees are in full blossom: ranch trees by a hash of
+            // where they stand, world trees by kind (a terrain draws every tree of a kind from one prefab).
+            enum Variant { None, Red, Late, Blossom }
+            /// <summary>Renderers given a variant, with the materials they had (put back by Restore).</summary>
+            static readonly Dictionary<Renderer, Material[]> swapped = new Dictionary<Renderer, Material[]>();
+            static readonly Dictionary<(Material, Variant), Material> variantMats = new Dictionary<(Material, Variant), Material>();
+            static int variantSeason = -1;
+
+            static Variant ForTree(Season s, Vector3 p)
+            {
+                uint h = (uint)Mathf.FloorToInt(p.x * 0.37f) * 73856093u ^ (uint)Mathf.FloorToInt(p.z * 0.37f) * 19349663u;
+                h ^= h >> 13; h *= 0x5bd1e995u; h ^= h >> 15;
+                float u = (h % 1000u) / 1000f;
+                if (s == Season.Fall) return u < 0.34f ? Variant.Red : u < 0.58f ? Variant.Late : Variant.None;
+                if (s == Season.Spring) return u < 0.38f ? Variant.Blossom : Variant.None;
+                return Variant.None;
+            }
+
+            /// <summary>World tree kinds (build_world_art.KINDS), matched to the far-tree atlas copies of
+            /// make_season_trees.py: TreeA and TreeFarA turn scarlet, TreeC late green, the rest gold; TreeB and
+            /// TreeFarB blossom in spring.</summary>
+            static Variant ForKind(Season s, string kind)
+            {
+                if (s == Season.Fall) return kind == "TreeA" || kind == "TreeFarA" ? Variant.Red : kind == "TreeC" ? Variant.Late : Variant.None;
+                if (s == Season.Spring) return kind == "TreeB" || kind == "TreeFarB" ? Variant.Blossom : Variant.None;
+                return Variant.None;
+            }
+
+            static Material VariantOf(Material leaf, Variant v)
+            {
+                if (!variantMats.TryGetValue((leaf, v), out var m) || m == null)
+                {
+                    m = new Material(leaf) { name = "leafvar_" + v + "_" + leaf.name, hideFlags = HideFlags.DontSave };
+                    variantMats[(leaf, v)] = m;
+                }
+                else m.CopyPropertiesFromMaterial(leaf);
+                var tex = Resources.Load<Texture2D>(v == Variant.Red ? "Seasons/leaf_fall_red_atlas" : v == Variant.Late ? "Seasons/leaf_fall_late_atlas" : "Seasons/leaf_blossom_atlas");
+                if (tex != null && m.HasProperty(BaseMap)) m.SetTexture(BaseMap, tex);
+                if (m.HasProperty(BaseColor) && mats.TryGetValue(leaf, out var k))
+                    m.SetColor(BaseColor, k.color * (v == Variant.Blossom ? new Color(1.02f, 1.06f, 0.94f) : Color.white));
+                return m;
+            }
+
+            /// <summary>Gives one renderer's leaf slots the variant, keeping what it had.</summary>
+            static bool Swap(Renderer r, Variant v)
+            {
+                if (r == null || v == Variant.None) return false;
+                var shared = r.sharedMaterials;
+                bool any = false;
+                for (int i = 0; i < shared.Length; i++)
+                {
+                    var m = shared[i];
+                    if (m == null || !IsLeaf(m.name) || !mats.ContainsKey(m)) continue;
+                    if (!any && !swapped.ContainsKey(r)) swapped[r] = (Material[])shared.Clone();
+                    shared[i] = VariantOf(m, v);
+                    any = true;
+                }
+                if (any) r.sharedMaterials = shared;
+                return any;
+            }
+
+            /// <summary>Puts every swapped renderer back on its own materials.</summary>
+            static void Unswap()
+            {
+                foreach (var kv in swapped)
+                    if (kv.Key != null) kv.Key.sharedMaterials = kv.Value;
+                bool prefabs = swapped.Count > 0;
+                swapped.Clear();
+                if (prefabs)
+                    foreach (var t in Terrain.activeTerrains)
+                        if (t != null && t.terrainData != null) t.terrainData.RefreshPrototypes();
+            }
+
+            static void ApplyVariants(Season s)
+            {
+                if (s != Season.Fall && s != Season.Spring) return;
+                bool kinds = false;
+                foreach (var t in Terrain.activeTerrains)
+                {
+                    var td = t != null ? t.terrainData : null;
+                    if (td == null) continue;
+                    foreach (var tp in td.treePrototypes)
+                    {
+                        if (tp.prefab == null) continue;
+                        var v = ForKind(s, tp.prefab.name);
+                        if (v == Variant.None) continue;
+                        foreach (var r in tp.prefab.GetComponentsInChildren<Renderer>(true))
+                            if (!swapped.ContainsKey(r)) kinds |= Swap(r, v);
+                    }
+                }
+                if (kinds)
+                    foreach (var t in Terrain.activeTerrains)
+                        if (t != null && t.terrainData != null) t.terrainData.RefreshPrototypes();
+                // The ranch's own trees are scene objects: each by where it stands.
+                foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+                    if (!swapped.ContainsKey(r)) Swap(r, ForTree(s, r.transform.position));
+            }
             /// <summary>The seasonal copy of a grass layer's ground texture (Tools/seasons/make_season_ground.py), by
             /// layer name: the ranch's "Layer_grass", "Layer_dry" and "Layer_path" (winter only), the world's "grass", "meadow" and "forest".
             /// Paths, fields, sand, rock and snow keep theirs. Null for other layers.</summary>
@@ -175,7 +280,7 @@ namespace Rider
                 if (n == "layer_grass") return "ranch_grass";
                 if (n == "layer_dry") return "ranch_dry";
                 if (n == "layer_path") return "ranch_path";           // winter only: patchy old snow (B436)
-                if (n == "grass" || n == "meadow" || n == "forest") return "world_" + n;
+                if (n == "grass" || n == "meadow" || n == "forest" || n == "field") return "world_" + n;   // field: B436
                 return null;
             }
 
@@ -195,6 +300,7 @@ namespace Rider
                 leaves = lv; grass = gr; flowers = fl; ground = new List<TerrainLayer>();
                 roofs.Clear();
                 autumn.Clear();
+                impostors.Clear();
                 var seen = new HashSet<Material>();
                 void FromObject(GameObject go, bool detail, string protoName)
                 {
@@ -207,6 +313,7 @@ namespace Rider
                             if (IsAutumnLeaf(n) && autumnLeaves == null && m.HasProperty(BaseMap))
                                 autumnLeaves = mats.TryGetValue(m, out var k) ? k.map : m.GetTexture(BaseMap);
                             if (IsAutumnLeaf(n)) { Keep(m); autumn.Add(m); }
+                            if (IsImpostor(n)) { Keep(m); impostors.Add(m); }
                             if (IsLeaf(n)) { Keep(m); lv.Add(m); }
                             else if (detail)
                             {
@@ -245,7 +352,13 @@ namespace Rider
 
             public static void Apply(Season s)
             {
+                // Last season's tree-by-tree leaves come off first. Same season (a land tile streamed in): they
+                // stay, so the terrains don't rebuild their trees on every tile.
+                if (variantSeason != (int)s) { Unswap(); variantSeason = (int)s; }
                 Gather(out var leaves, out var grass, out var flowers, out var ground);
+                foreach (var kept in swapped.Values)                     // leaf materials now only on swapped renderers
+                    foreach (var m in kept)
+                        if (m != null && IsLeaf(m.name) && mats.ContainsKey(m) && !leaves.Contains(m)) leaves.Add(m);
                 // Roofs: snow lies on them in winter (B436).
                 foreach (var m in roofs)
                 {
@@ -258,13 +371,15 @@ namespace Rider
                 // fall; in winter a thinned copy of it, dead brown and dusted with snow (B436), as oaks hold their
                 // dry leaves. The world's own autumn trees take the winter leaves too.
                 Texture winterLeaves = s == Season.Winter ? Resources.Load<Texture2D>("Seasons/leaf_winter_atlas") : null;
+                // Spring (B437): the green leaves with clusters of white and pale pink blossom on some boughs.
+                Texture springLeaves = s == Season.Spring ? Resources.Load<Texture2D>("Seasons/leaf_spring_atlas") : null;
                 foreach (var m in leaves)
                 {
                     var k = mats[m];
                     bool turned = (s == Season.Fall || s == Season.Winter) && autumnLeaves != null;
                     bool snowy = winterLeaves != null;
-                    if (m.HasProperty(BaseMap)) m.SetTexture(BaseMap, snowy ? winterLeaves : turned ? autumnLeaves : k.map);
-                    Color c = s == Season.Spring ? new Color(1.06f, 1.16f, 0.8f) :     // fresh lime of new leaves
+                    if (m.HasProperty(BaseMap)) m.SetTexture(BaseMap, snowy ? winterLeaves : turned ? autumnLeaves : springLeaves != null ? springLeaves : k.map);
+                    Color c = s == Season.Spring ? (springLeaves != null ? new Color(1.04f, 1.1f, 0.9f) : new Color(1.06f, 1.16f, 0.8f)) :     // fresh lime of new leaves (milder under blossom, to keep it white)
                               s == Season.Summer ? new Color(0.94f, 0.96f, 0.82f) :
                               s == Season.Fall ? (turned ? Color.white : new Color(1.15f, 0.82f, 0.45f)) :
                               s == Season.Winter ? (snowy ? Color.white : turned ? new Color(0.62f, 0.5f, 0.42f) : new Color(0.7f, 0.58f, 0.42f)) :
@@ -274,6 +389,13 @@ namespace Rider
                 foreach (var m in autumn)
                     if (m != null && m.HasProperty(BaseMap) && mats.TryGetValue(m, out var ak))
                         m.SetTexture(BaseMap, winterLeaves != null ? winterLeaves : ak.map);
+                ApplyVariants(s);
+                // Far trees (B437): the billboards take a copy of their atlas recolored kind by kind to match the
+                // near trees (make_season_trees.py); summer keeps the original.
+                Texture farTrees = s != Season.Summer ? Resources.Load<Texture2D>("Seasons/world_impostor_" + s.ToString().ToLowerInvariant() + "_atlas") : null;
+                foreach (var m in impostors)
+                    if (m != null && m.HasProperty(BaseMap) && mats.TryGetValue(m, out var ik))
+                        m.SetTexture(BaseMap, farTrees != null ? farTrees : ik.map);
                 // Ground cover: the lawn, tall grass and wildflower tufts share one card atlas. In fall and winter it
                 // takes a seasonal copy (tawny grass and faded flowers; then dormant tan grass with no flowers at
                 // all), so the tint below only trims it. A multiply alone can't turn green blades tan.
@@ -342,6 +464,11 @@ namespace Rider
             /// <summary>Puts every material and layer back as it was loaded.</summary>
             public static void Restore()
             {
+                Unswap();
+                variantSeason = -1;
+                foreach (var kv in variantMats)
+                    if (kv.Value != null) Object.DestroyImmediate(kv.Value);
+                variantMats.Clear();
                 foreach (var kv in mats)
                 {
                     if (kv.Key == null) continue;

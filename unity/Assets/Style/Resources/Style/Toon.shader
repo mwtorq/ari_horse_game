@@ -22,6 +22,7 @@ Shader "Style/Toon"
         _ShadeTint ("Shade tint", Color) = (0.93, 0.97, 1.08, 1)
         _Rim ("Rim light", Range(0, 2)) = 0.15
         _Sheen ("Drawn highlight", Range(0, 2)) = 0.5
+        _Sway ("Sway in the current", Range(0, 2)) = 0
     }
     SubShader
     {
@@ -48,7 +49,21 @@ Shader "Style/Toon"
             half _Form;
             half _Rim;
             half _Sheen;
+            half _Sway;
         CBUFFER_END
+
+        // Kelp and other sea plants (B449): swing slowly in the current, more toward their tips. Height is taken
+        // above the object's own origin, so a merged mesh (origin far below) does not move at all.
+        float3 Sway(float3 positionOS)
+        {
+            if (_Sway <= 0.0h) return positionOS;
+            float3 ws = TransformObjectToWorld(positionOS);
+            float h = max(ws.y - UNITY_MATRIX_M._m13, 0.0);
+            float t = _Time.y;
+            float bend = h * h * 0.012 * _Sway;
+            float3 off = float3(sin(t * 0.7 + ws.x * 0.21 + ws.z * 0.13), 0.0, cos(t * 0.55 + ws.z * 0.19 - ws.x * 0.07) * 0.7) * bend;
+            return TransformWorldToObject(ws + off);
+        }
 
         half4 ToonSample(float2 uv)
         {
@@ -104,7 +119,7 @@ Shader "Style/Toon"
                 Varyings o = (Varyings)0;
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_TRANSFER_INSTANCE_ID(input, o);
-                VertexPositionInputs p = GetVertexPositionInputs(input.positionOS.xyz);
+                VertexPositionInputs p = GetVertexPositionInputs(Sway(input.positionOS.xyz));
                 VertexNormalInputs n = GetVertexNormalInputs(input.normalOS, input.tangentOS);
                 o.positionCS = p.positionCS;
                 o.positionWS = p.positionWS;
@@ -126,6 +141,14 @@ Shader "Style/Toon"
             {
                 UNITY_SETUP_INSTANCE_ID(i);
                 half3 albedo = ToonSample(i.uv).rgb;
+                if (_Sway > 0.0h)
+                {
+                    // Drawn kelp: deep olive at the root, warming to golden at the tips, with soft bands along
+                    // the blade where its fronds overlap.
+                    half h = saturate((i.positionWS.y - UNITY_MATRIX_M._m13) / 10.0);
+                    half bands = 0.92h + 0.08h * sin(i.positionWS.y * 2.4h + i.positionWS.x * 0.7h);
+                    albedo *= lerp(half3(0.62h, 0.66h, 0.62h), half3(1.32h, 1.22h, 0.92h), h) * bands;
+                }
 
                 half side = IS_FRONT_VFACE(facing, 1.0h, -1.0h);
                 half3 meshN = normalize(i.normalWS) * side;
@@ -172,6 +195,8 @@ Shader "Style/Toon"
                 light += sun.color * (StyleCaustic(i.positionWS, N) * cast * 1.3h);
 
                 half3 col = albedo * light;
+                if (_Sway > 0.0h)
+                    col += albedo * sun.color * saturate(dot(V, -sun.direction)) * 0.35h;   // sun shining through the blades
 
                 // One drawn highlight on smooth surfaces (a horse's coat, tack, paint).
                 half3 H = normalize(sun.direction + V);
@@ -227,7 +252,7 @@ Shader "Style/Toon"
                 Varyings o = (Varyings)0;
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_TRANSFER_INSTANCE_ID(input, o);
-                float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                float3 positionWS = TransformObjectToWorld(Sway(input.positionOS.xyz));
                 float3 normalWS = TransformObjectToWorldNormal(input.normalOS);
             #if defined(_CASTING_PUNCTUAL_LIGHT_SHADOW)
                 float3 lightDirectionWS = normalize(_LightPosition - positionWS);
@@ -286,7 +311,7 @@ Shader "Style/Toon"
                 Varyings o = (Varyings)0;
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_TRANSFER_INSTANCE_ID(input, o);
-                o.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                o.positionCS = TransformObjectToHClip(Sway(input.positionOS.xyz));
                 o.uv = TRANSFORM_TEX(input.uv, _BaseMap);
                 return o;
             }

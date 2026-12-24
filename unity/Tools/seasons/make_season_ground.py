@@ -16,7 +16,8 @@ A = sys.argv[1]
 OUT = os.path.join(A, 'Rider', 'Resources', 'Seasons'); os.makedirs(OUT, exist_ok=True)
 SRC = {'ranch_grass': 'Ranch/Art/Textures/terrain_grass_matte.png', 'ranch_dry': 'Ranch/Art/Textures/terrain_dry_matte.png',
        'world_grass': 'World/Art/Textures/world_grass_diff.png', 'world_meadow': 'World/Art/Textures/world_meadow_diff.png',
-       'world_forest': 'World/Art/Textures/world_forest_diff.png'}
+       'world_forest': 'World/Art/Textures/world_forest_diff.png',
+       'world_field': 'World/Art/Textures/world_field_diff.png'}       # the world's farm fields (B436: they stayed bare in winter)
 # (target color the luminance is pushed toward, how far, brightness)
 SEASON = {'summer': (np.array([1.06, 1.0, 0.62]), 0.36, 1.0),     # sun-dried, a touch golden (B270 polish)
           'fall': (np.array([1.16, 0.92, 0.5]), 0.68, 0.97), 'winter': (np.array([1.04, 0.9, 0.66]), 0.82, 0.93)}
@@ -37,7 +38,7 @@ for key, rel in SRC.items():
     lum = (a * np.array([0.3, 0.59, 0.11])).sum(-1, keepdims=True)
     for s, (tgt, k, b) in SEASON.items():
         out = (a * (1 - k) + lum * tgt * k) * b
-        if s == 'fall':
+        if s == 'fall' and key != 'world_field':       # no fallen leaves out in the open crop fields
             # Fallen leaves (B270 polish): scattered gold, rust and brown leaves lying in the grass.
             n = a.shape[0]
             r = np.random.default_rng(sum(map(ord, key)) + 90)
@@ -145,4 +146,22 @@ a[..., 3] = np.where(gone, 0, a[..., 3])
 solid = a[..., 3] > 0.5
 a[~solid, :3] = brown[solid].mean(0)
 Image.fromarray((a * 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, 'leaf_winter_atlas.png'))
+
+# Spring leaves (B437): the green leaf atlas with blossom, so spring reads from the normal camera. Clusters of small
+# white and pale pink flowers over about a sixth of the leaves, in clumps (some boughs flower, most don't).
+src = Image.open(os.path.join(A, 'Ranch/Art/Textures/foliage_leaf_atlas.png')).convert('RGBA')
+a = np.asarray(src, np.float32) / 255
+n = max(a.shape[:2])
+H, W = a.shape[:2]
+bough = tiling_noise(n, 5, 31)[:H, :W]                          # which boughs flower
+petal = tiling_noise(n, 90, 32)[:H, :W]                         # petal-sized dots
+pink = tiling_noise(n, 20, 33)[:H, :W, None]
+bloom = np.clip((petal - (1.02 - 0.5 * np.clip((bough - 0.45) / 0.2, 0, 1))) / 0.03, 0, 1)[..., None]
+flower = np.array([0.97, 0.95, 0.93]) * (1 - pink) + np.array([0.97, 0.8, 0.86]) * pink
+solid = a[..., 3] > 0.5
+green = a[solid, :3].mean(0)
+a[..., :3] = a[..., :3] * (1 - bloom) + flower * bloom
+a[~solid, :3] = green                                            # clear pixels stay leaf green (far mips)
+Image.fromarray((a * 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, 'leaf_spring_atlas.png'))
+print('bloom share', float(bloom[solid].mean()))
 print('RESULT', len(os.listdir(OUT)))

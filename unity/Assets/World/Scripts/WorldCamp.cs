@@ -5,10 +5,13 @@ namespace World
 {
     /// <summary>
     /// Camping out in the world (B514): far from the ranch you can pitch a tent where you are and sleep there for
-    /// 100 coins, so a long ride doesn't end with a trip home. From 8 PM a "Camp here" button shows on the left edge;
+    /// 100 coins, so a long ride doesn't end with a trip home. From 8 PM a "Camp here" button shows in the action column, above the riding buttons;
     /// just before midnight the clock holds and asks: camp here, or go home to bed for free (the rider's
     /// MidnightSleep then takes you home as before). The horse you have with you camps too, but it isn't fed:
     /// pack hay and water for it.
+    /// There is no camping in the city (user, Dec 24: "cannot camp in the city - need to stay at hotels/horse
+    /// markets/etc.", B1060): there the evening button's place shows where to stay instead, and the lodgings
+    /// (the Grand Hotel, the Crown Hotel and the City Horse Market's bunk room) put you up through WorldInn.
     /// </summary>
     public class WorldCamp : MonoBehaviour
     {
@@ -20,7 +23,7 @@ namespace World
 
         Ranch.RanchPlayer player;
         WorldInn innList;
-        bool away, asking, sleeping;
+        bool away, asking, sleeping, inCityHint;
         int askedDay = -1;
         float nextScan, fade, noteUntil;
         string note = "";
@@ -38,6 +41,7 @@ namespace World
                 if (player == null) player = FindFirstObjectByType<Ranch.RanchPlayer>();
                 if (innList == null) innList = GetComponent<WorldInn>();
                 away = player != null && Away(Here());
+                inCityHint = player != null && InCity(Here()) && !NearInn(Here());
                 // the tent comes down once you ride on
                 if (camp != null && player != null && (Here() - campAt).sqrMagnitude > 150f * 150f) { Destroy(camp); camp = null; }
             }
@@ -60,22 +64,36 @@ namespace World
         {
             if (new Vector2(p.x, p.z).magnitude < awayFromRanch) return false;
             if (WorldSea.InMerCity(p) || WorldSea.DepthAt(p) > 0.5f) return false;
+            if (InCity(p) || NearInn(p)) return false;
+            return true;
+        }
+
+        bool NearInn(Vector3 p)
+        {
             if (innList != null)
                 foreach (var inn in innList.inns)
                 {
                     float dx = inn.x - p.x, dz = inn.z - p.z;
-                    if (dx * dx + dz * dz < innReach * innReach) return false;
+                    if (dx * dx + dz * dz < innReach * innReach) return true;
                 }
-            return true;
+            return false;
         }
+
+        /// <summary>Inside the city's streets (make_world.py's CITY_BOX and CITY_CUT, with a 50 m margin round its edge
+        /// so a tent never goes up on the city's doorstep).</summary>
+        public static bool InCity(Vector3 p) => p.x > 2450f && p.z > 2400f && p.x + p.z > 5850f;
+
+        /// <summary>For the HUD stills: show the city's "find a hotel" line in place of the camp button.</summary>
+        public static bool StillCityHint;
 
         bool Evening(Ranch.RanchClock c) => c.hour >= 20f || c.hour < 5f;
 
         void OnGUI()
         {
             var clock = Ranch.RanchClock.Instance;
-            bool button = away && clock != null && Evening(clock) && !asking && !sleeping && !WorldPanels.AnyOpen;
-            if (!button && !asking && fade <= 0.001f && Time.time >= noteUntil) return;
+            bool button = !StillCityHint && (WorldPanels.StillShow || (away && clock != null && Evening(clock) && !asking && !sleeping && !WorldPanels.AnyOpen));
+            bool hint = StillCityHint || (!button && inCityHint && clock != null && Evening(clock) && !sleeping && !WorldPanels.AnyOpen);
+            if (!button && !hint && !asking && fade <= 0.001f && Time.time >= noteUntil) return;
             if (buttonStyle == null)
             {
                 buttonStyle = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
@@ -87,12 +105,22 @@ namespace World
             float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.1f);
             if (button)
             {
-                // left edge, under where the inn button sits
-                float w = Mathf.Min(h * 5.2f, GameScreen.width * 0.6f);
-                var r = new Rect(GameScreen.safeArea.x + h * 0.4f, GameScreen.height * 0.44f + h * 1.25f, w, h);
+                // in the action column above the riding buttons, a row above "Stay the night" (B758)
+                string label = "Camp here: " + price + " coins";
+                var r = WorldPanels.EveningButton(1, label, buttonStyle);
                 GUI.color = new Color(1f, 1f, 1f, 0.92f);
-                if (Ranch.RanchHud.Button(r, "Camp here: " + price + " coins", buttonStyle)) TryCamp();
+                if (Ranch.RanchHud.Button(r, label, buttonStyle)) TryCamp();
                 GUI.color = Color.white;
+            }
+            if (hint)
+            {
+                // no tents in the city: the same place in the column says where a bed is instead (B1060)
+                const string where = "No camping in the city: find a hotel";
+                var r = WorldPanels.EveningButton(1, where, textStyle);
+                GUI.color = new Color(0f, 0f, 0f, 0.6f);
+                GUI.DrawTexture(r, Texture2D.whiteTexture);
+                GUI.color = Color.white;
+                Ranch.RanchHud.Label(r, where, textStyle);
             }
             if (asking && !sleeping && !WorldPanels.AnyOpen)
             {

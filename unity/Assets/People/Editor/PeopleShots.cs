@@ -263,6 +263,9 @@ namespace People.EditorTools
                         if (anim == null) continue;
                         anim.applyRootMotion = false; anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                         Pose(anim, "Idle", 0.25f, 0f);
+                        // The resting upper lids of the background people (LateUpdate in play; no player loop here).
+                        var lids = go.GetComponent<RestingEyelids>();
+                        if (lids != null) lids.ApplyNow();
                         Face(cam, anim);
                         Shoot(anim, cam, render, Path.Combine(dir, $"people-{stem.ToLowerInvariant()}-sunlit.png"), true);
                     }
@@ -298,6 +301,34 @@ namespace People.EditorTools
                 i++;
             }
             Debug.Log($"[People] sidewalk walkers: {walkers.Length}, posed {i}");
+            // Hours of everyone placed (listed and generated crowd), as PersonWander picks them at start.
+            {
+                float[] at = { 6f, 8f, 12f, 17f, 19f, 20f, 21f, 22f, 23f };
+                var counts = new int[at.Length];
+                foreach (var w in walkers)
+                {
+                    var pi = w.GetComponent<PersonInfo>();
+                    var hv = w.hours.x >= 0f && w.hours.y >= 0f ? w.hours
+                        : PersonWander.HoursFor(pi != null ? pi.role : "", w.name.Contains("Child"),
+                            (w.name + Mathf.RoundToInt(w.transform.position.x) + "," + Mathf.RoundToInt(w.transform.position.z)).GetHashCode());
+                    for (int t = 0; t < at.Length; t++) if (at[t] >= hv.x && at[t] < hv.y) counts[t]++;
+                }
+                // Look-alikes: copies of one body (same prefab, outfit aside) standing within 60 m of each other.
+                {
+                    int twins = 0; float nearest = float.MaxValue;
+                    for (int x = 0; x < walkers.Length; x++)
+                        for (int y = x + 1; y < walkers.Length; y++)
+                        {
+                            string bx = walkers[x].name.Replace("(Clone)", "").Split(' ')[0], by = walkers[y].name.Replace("(Clone)", "").Split(' ')[0];
+                            if (!bx.StartsWith("Background_") || bx.Replace("_v1", "").Replace("_v2", "") != by.Replace("_v1", "").Replace("_v2", "")) continue;
+                            float dd = Vector3.Distance(walkers[x].transform.position, walkers[y].transform.position);
+                            nearest = Mathf.Min(nearest, dd);
+                            if (dd < 60f) { twins++; if (twins <= 5) Debug.Log($"[People] look-alike pair: {bx} {dd:0} m apart at {walkers[x].transform.position}"); }
+                        }
+                    Debug.Log($"[People] look-alike probe: {twins} pairs of one body within 60 m, nearest pair {nearest:0} m");
+                }
+                Debug.Log($"[People] hours (all {walkers.Length} placed): " + string.Join(", ", at.Select((t, k) => $"{t:0}h {counts[k]}")));
+            }
             Physics.SyncTransforms();
             var cam = new GameObject("Sidewalk cam").AddComponent<Camera>();
             cam.fieldOfView = 50f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 1500f;
@@ -335,17 +366,95 @@ namespace People.EditorTools
                     var pl = CastPlacer.Place(key);
                     if (!pl.HasValue) continue;
                     PersonWander best = null; float bd = 120f * 120f;
+                    var aim = pl.Value;
+                    if (key == "fairground")   // aim at the grandstand's visitors
+                    {
+                        foreach (var g in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+                        {
+                            if (!g.name.StartsWith("Grandstand")) continue;
+                            var rs = g.GetComponentsInChildren<Renderer>();
+                            var bb = rs.Length > 0 ? rs[0].bounds : new Bounds(g.position, Vector3.zero);
+                            foreach (var r in rs) bb.Encapsulate(r.bounds);
+                            var local = new List<string>();
+                            foreach (var w in walkers)
+                            {
+                                var lp = g.InverseTransformPoint(w.transform.position);
+                                if (Mathf.Abs(lp.x) < 12f && Mathf.Abs(lp.z) < 12f) local.Add($"({lp.x:0.0},{lp.z:0.0})");
+                            }
+                            Debug.Log($"[People] grandstand probe {g.name} at {g.position} yaw {g.eulerAngles.y:0} bounds {bb}; people local {string.Join(" ", local)}");
+                        }
+                        float gd = 300f * 300f;
+                        foreach (var g in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+                        {
+                            if (!g.name.StartsWith("Grandstand")) continue;
+                            var gp = new Vector2(g.position.x, g.position.z);
+                            if ((gp - pl.Value).sqrMagnitude < gd) { gd = (gp - pl.Value).sqrMagnitude; aim = gp + new Vector2(g.forward.x, g.forward.z) * 3f; }
+                        }
+                    }
                     foreach (var w in walkers)
                     {
-                        var off = new Vector2(w.transform.position.x, w.transform.position.z) - pl.Value;
+                        var off = new Vector2(w.transform.position.x, w.transform.position.z) - aim;
                         if (off.sqrMagnitude < bd) { bd = off.sqrMagnitude; best = w; }
                     }
                     if (best == null) continue;
                     var at = new Vector2(best.transform.position.x, best.transform.position.z);
                     var f = new Vector2(best.transform.forward.x, best.transform.forward.z).normalized;
+                    // Try eight views round the person, starting in front, and keep the first with nothing (a
+                    // grandstand, a tent) between the camera and them; the camera stands on open ground too.
                     var from = at + f * 9f + new Vector2(f.y, -f.x) * 2.5f;
-                    CastPlacer.ClearSpot(ref from.x, ref from.y);   // the camera on open ground too, not on a roof
+                    var near = new List<Renderer>();
+                    foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+                    {
+                        var b3 = r.bounds;
+                        if (b3.size.x > 60f || b3.size.z > 60f || r is ParticleSystemRenderer) continue;   // ground tiles, sky
+                        if ((new Vector2(b3.center.x, b3.center.z) - at).sqrMagnitude < 20f * 20f) near.Add(r);
+                    }
+                    for (int v = 0; v < 8; v++)
+                    {
+                        var vd = Quaternion.Euler(0f, v * 45f, 0f) * new Vector3(f.x, 0f, f.y);
+                        var cv = at + new Vector2(vd.x, vd.z) * 9f + new Vector2(vd.z, -vd.x) * 2.5f;
+                        if (!CastPlacer.ClearSpot(ref cv.x, ref cv.y)) continue;
+                        var eye = new Vector3(cv.x, best.transform.position.y + 1.6f, cv.y);
+                        var chest = best.transform.position + Vector3.up * 1.2f;
+                        bool clear = true;
+                        foreach (var h in Physics.RaycastAll(eye, chest - eye, (chest - eye).magnitude - 0.6f, ~0, QueryTriggerInteraction.Ignore))
+                            if (!h.collider.transform.IsChildOf(best.transform)) { clear = false; break; }
+                        // Decor such as the grandstand and fair tents has no collider: test drawn bounds as well.
+                        if (clear)
+                        {
+                            var ray = new Ray(eye, (chest - eye).normalized);
+                            float len = (chest - eye).magnitude - 0.6f;
+                            foreach (var r in near)
+                                if (!r.transform.IsChildOf(best.transform) && r.bounds.IntersectRay(ray, out float hd) && hd < len
+                                    && !r.bounds.Contains(eye)) { clear = false; break; }
+                        }
+                        if (clear) { from = cv; break; }
+                    }
                     Shot($"people-sidewalk-{key}.png", from, at);
+                }
+                // A shopkeeper added for a new town's shop (Marge at Gull Harbor), seen from just inside the door.
+                foreach (var w in walkers)
+                {
+                    var pi = w.GetComponent<PersonInfo>();
+                    if (pi == null || pi.displayName != "Marge") continue;
+                    var kt = w.transform;
+                    {
+                        Renderer near = null; float nd = 400f;
+                        foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+                        {
+                            if (!r.name.StartsWith("Shop_")) continue;
+                            float dd = (r.bounds.center - kt.position).sqrMagnitude;
+                            if (dd < nd) { nd = dd; near = r; }
+                        }
+                        Debug.Log($"[People] keeper probe Marge at {kt.position} facing {kt.eulerAngles.y:0}; nearest shop {(near ? near.name + " bounds " + near.bounds : "none")}");
+                    }
+                    cam.transform.position = kt.position + kt.forward * 9.5f + Vector3.up * 1.6f;   // out front, through the door
+                    cam.transform.LookAt(kt.position + Vector3.up * 1.45f);
+                    render(cam, Path.Combine(dir, "people-sidewalk-keeper-marge-door.png"));
+                    cam.transform.position = kt.position + kt.forward * 3.2f + kt.right * 0.6f + Vector3.up * 1.6f;
+                    cam.transform.LookAt(kt.position + Vector3.up * 1.45f);
+                    render(cam, Path.Combine(dir, "people-sidewalk-keeper-marge.png"));
+                    break;
                 }
                 int d = 0;
                 foreach (var door in CastPlacer.LandmarkDoors())
@@ -588,6 +697,9 @@ namespace People.EditorTools
             if (anim.layerCount > 1) { anim.SetLayerWeight(1, calm); anim.Play("Idle", 1, normalized); }
             anim.Update(0f);
             anim.Update(0f);   // the first update after Rebind only enters the state
+            // The background people's relaxed hands, arms and head (LateUpdate in play; no player loop here).
+            var relax = anim.GetComponent<RelaxedPose>();
+            if (relax != null) relax.ApplyNow();
         }
 
         // Skinning only runs in the player loop, so a posed person renders in the bind pose in a batch-mode editor.
