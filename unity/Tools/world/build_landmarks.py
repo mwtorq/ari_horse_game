@@ -3480,7 +3480,29 @@ def lm_courthouse_in(m):
     for sx in (-1, 1):
         wall_y(m, "t_plaster", sx * 8.0, y0, y1, Z, Z + 13.6, 0.4, [(2.0, 2.4, 3.2), (10.0, 2.4, 3.2)])
     # the hall: a statue of Justice on a plinth, benches
-    m.box("t_stone", (0, 6.0, Z + 0.6), (1.6, 1.6, 1.2))
+    m.box("t_plaster", (0, 6.0, Z + 0.6), (1.6, 1.6, 1.2))
+    m.box("t_trim", (0, 6.0, Z + 1.22), (1.8, 1.8, 0.08))
+    # the great hall dressed (Blender check: tall bare walls): wood panelling to 3 m with a rail, plaster pilasters,
+    # a cornice, "HALL OF JUSTICE" in gold on the back wall, two tall windows of daylight and marble slab floors
+    tile_floor(m, -7.8, 7.8, y0, y1, Z + 0.02, step=1.6)
+    for sx in (-1, 1):
+        xi = sx * 7.78
+        segs_ = [(y0, 0.8), (3.2, 8.8), (11.2, y1)]
+        for ya, yb in segs_:
+            m.box("t_wood", (xi, (ya + yb) / 2, Z + 1.5), (0.04, yb - ya, 3.0))
+            m.box("t_trim", (xi - sx * 0.03, (ya + yb) / 2, Z + 3.02), (0.06, yb - ya, 0.1))
+        for py in (-4.5, 6.0, 14.0):
+            if y0 < py < y1:
+                m.box("t_plaster", (sx * 7.6, py, Z + 6.8), (0.35, 0.7, 13.6))
+        m.box("t_trim", (sx * 7.7, (y0 + y1) / 2, Z + 13.3), (0.3, y1 - y0, 0.4))
+    m.box("t_wood", (0, y1 - 0.03, Z + 1.5), (15.6, 0.04, 3.0))
+    m.box("t_trim", (0, y1 - 0.06, Z + 3.02), (15.6, 0.06, 0.1))
+    m.box("g_black", (0, y1 - 0.05, Z + 9.6), (9.0, 0.04, 1.0))
+    text(m, "HALL OF JUSTICE", 0, y1 - 0.08, Z + 9.6, 0.62, "g_gold", depth=0.02)
+    for wx in (-4.5, 4.5):
+        m.box("t_trim", (wx, y1 - 0.05, Z + 6.2), (2.0, 0.04, 4.8))
+        m.box("lamp_glass", (wx, y1 - 0.08, Z + 6.2), (1.7, 0.03, 4.5))
+        m.box("t_trim", (wx, y1 - 0.1, Z + 6.2), (0.06, 0.03, 4.5))
     m.cyl("t_white", (0, 6.0, Z + 1.2), 0.35, 1.6, sides=12, r1=0.25)
     m.cyl("t_white", (0, 6.0, Z + 2.8), 0.2, 0.35, sides=10)
     m.box("g_gold", (0, 6.0, Z + 3.3), (1.4, 0.05, 0.05))
