@@ -1131,7 +1131,14 @@ def hotel_tower(m):
 @landmark("LM_Cinema", "Majestic Cinema")
 def cinema(m):
     w, d, h = 26.0, 40.0, 14.0
-    m.box("t_brick", (0, 0, h / 2), (w, d, h))
+    LD, LH, T = 12.0, 4.6, 0.4                         # the lobby: depth behind the front, height, wall thickness
+    y0 = -d / 2                                        # the front wall line
+    doors = [(-4.5 + k * 3, 2.2, 2.9) for k in range(4)]
+    m.box("t_brick", (0, (y0 + LD + d / 2) / 2, h / 2), (w, d - LD, h))     # the auditorium block
+    for sx in (-1, 1):                                                    # lobby side walls
+        m.box("t_brick", (sx * (w / 2 - T / 2), y0 + LD / 2, h / 2), (T, LD, h))
+    front_band(m, "t_brick", w - 2 * T, y0 + T / 2, 0.0, h, T, doors)
+    m.box("t_brick", (0, y0 + LD / 2, (LH + h) / 2 + 0.2), (w - 2 * T, LD - T, h - LH - 0.4))   # above the lobby
     m.box("c_concrete", (0, 0, h + 0.3), (w + 0.6, d + 0.6, 0.6))
     m.box("t_plaster", (0, -d / 2 - 0.4, 9.0), (w + 0.4, 0.8, 10.0))       # art deco front
     for k in range(5):
@@ -1147,9 +1154,72 @@ def cinema(m):
         m.box("lamp_bulb", (-9.8 + k * 0.5, -d / 2 - 6.03, 4.4), (0.14, 0.05, 0.14))
     m.box("g_black", (0, -d / 2 - 6.05, 5.0), (18.0, 0.04, 0.9))            # letter board
     text(m, "NOW SHOWING", 0, -d / 2 - 6.07, 5.0, 0.56, "t_white", depth=0.04)
-    for k in range(4):                                                    # glass doors and poster frames
-        door(m, -4.5 + k * 3, -d / 2 - 0.8, 2.2, 2.8, mat="t_glass", frame="g_gold")
-    for x in (-11, -8.5, 8.5, 11):
+    for x, dw, dh in doors:                                               # gold door frames, glass transoms over them
+        m.box("g_gold", (x, y0 - 0.06, dh + 0.1), (dw + 0.3, 0.16, 0.2))
+        for sx in (-1, 1):
+            m.box("g_gold", (x + sx * (dw / 2 + 0.08), y0 - 0.06, dh / 2), (0.16, 0.14, dh))
+        m.box("t_glass", (x, y0 - 0.02, dh + 0.55), (dw, 0.05, 0.7))
+        for sx in (-1, 1):                                                 # glass leaves standing open inward
+            lx = x + sx * (dw / 2 - 0.03)
+            m.box("t_glass", (lx, y0 + T + 0.55, dh / 2), (0.04, 1.0, dh - 0.1))
+            m.box("g_gold", (lx, y0 + T + 0.55, 0.06), (0.06, 1.05, 0.12))
+            m.box("g_gold", (lx, y0 + T + 0.55, dh - 0.06), (0.06, 1.05, 0.12))
+            m.box("g_gold", (lx, y0 + T + 1.02, dh / 2), (0.06, 0.08, dh))
+    # ---- the lobby inside (B674 landmark interiors): red carpet, a candy counter, posters, the doors to the screen
+    iw = w - 2 * T
+    ly0, ly1 = y0 + T, y0 + LD
+    lc = (ly0 + ly1) / 2
+    m.box("t_red", (0, lc, 0.03), (iw, LD - T, 0.04))
+    for k in range(5):                                                    # a border pattern in the carpet
+        m.box("g_orange", (0, ly0 + 1.0 + k * (LD - T - 2.0) / 4, 0.052), (iw - 2.0, 0.12, 0.005))
+    m.box("t_plaster_rose", (0, lc, LH + 0.05), (iw, LD - T, 0.1))       # ceiling
+    for sx in (-1, 1):
+        m.box("t_plaster_rose", (sx * (iw / 2 - 0.02), lc, LH / 2), (0.03, LD - T, LH))
+        m.box("t_wood_old", (sx * (iw / 2 - 0.05), lc, 0.5), (0.06, LD - T, 1.0))
+        for k in range(3):                                                # lit poster cases on the side walls
+            y = ly0 + 2.0 + k * 3.2
+            m.box("g_gold", (sx * (iw / 2 - 0.08), y, 2.0), (0.08, 1.4, 2.0))
+            m.box(("t_blue", "t_green", "g_orange", "t_red")[(k + (sx > 0)) % 4], (sx * (iw / 2 - 0.13), y, 2.0), (0.02, 1.15, 1.75))
+            m.box("lamp_bulb", (sx * (iw / 2 - 0.15), y, 3.12), (0.06, 0.8, 0.06))
+    front_band(m, "t_plaster_rose", iw, ly1 - 0.02, 0.0, LH, 0.03, [])
+    for x in (-6.0, 6.0):                                                 # padded doors to the auditorium
+        m.box("g_gold", (x, ly1 - 0.06, 1.35), (2.7, 0.08, 2.7))
+        for sx in (-1, 1):
+            m.box("t_red", (x + sx * 0.62, ly1 - 0.1, 1.3), (1.18, 0.06, 2.5))
+            m.cyl("g_gold", (x + sx * 0.12, ly1 - 0.14, 1.2), 0.04, 0.5, sides=6)
+        m.box("t_white", (x, ly1 - 0.08, 2.95), (1.4, 0.03, 0.3))
+        text(m, "SCREEN " + ("A" if x < 0 else "B"), x, ly1 - 0.12, 2.95, 0.18, "g_black", depth=0.02)
+    # the candy counter between the screen doors: a glass case of sweets and the popcorn machine
+    cy = ly1 - 2.2
+    m.box("t_red", (0, cy, 0.5), (5.0, 0.8, 1.0))
+    m.box("g_gold", (0, cy - 0.41, 0.5), (5.0, 0.02, 0.06))
+    m.box("t_glass", (0, cy, 1.25), (4.8, 0.7, 0.5))
+    for k in range(12):
+        m.box(("t_red", "g_orange", "t_blue", "t_green", "t_white")[k % 5], (-2.1 + k * 0.38, cy, 1.07), (0.26, 0.4, 0.12))
+    m.box("t_red", (-1.9, cy, 1.85), (0.7, 0.55, 0.15))
+    m.box("t_glass", (-1.9, cy, 2.25), (0.66, 0.52, 0.7))
+    m.lathe("t_white", [(Vector((-1.9, cy, 1.95)), 0.24), (Vector((-1.9, cy, 2.15)), 0.26), (Vector((-1.9, cy, 2.25)), 0.12)], sides=9, jitter=0.15)
+    m.box("t_red", (-1.9, cy, 2.65), (0.72, 0.58, 0.1))
+    m.box("t_white", (0, ly1 - 0.08, 3.7), (5.4, 0.04, 0.8))             # the price board over the counter
+    text(m, "CANDY  POPCORN", 0, ly1 - 0.12, 3.7, 0.34, "t_red", depth=0.02)
+    # velvet ropes, benches, and a chandelier of bulbs in the middle
+    for k in range(5):
+        x = -4.0 + k * 2.0
+        m.cyl("g_gold", (x, cy - 2.4, 0), 0.15, 0.05, sides=10)
+        m.cyl("g_gold", (x, cy - 2.4, 0), 0.035, 0.95, sides=8)
+        if k < 4:
+            m.beam("t_red", (x, cy - 2.4, 0.85), (x + 2.0, cy - 2.4, 0.85), 0.05, 0.05)
+    for sx in (-1, 1):
+        m.box("t_red", (sx * (iw / 2 - 0.6), ly0 + 1.8, 0.42), (0.6, 2.4, 0.18))
+        m.box("t_wood_old", (sx * (iw / 2 - 0.6), ly0 + 1.8, 0.17), (0.5, 2.3, 0.34))
+    m.cyl("g_gold", (0, lc - 1.0, LH - 0.5), 1.1, 0.12, sides=16)
+    m.box("g_gold", (0, lc - 1.0, LH - 0.2), (0.04, 0.04, 0.6))
+    for k in range(12):
+        a_ = 2 * math.pi * k / 12
+        m.box("lamp_bulb", (math.cos(a_) * 1.05, lc - 1.0 + math.sin(a_) * 1.05, LH - 0.58), (0.1, 0.1, 0.1))
+    LAMPS["LM_Cinema"] = [(0.0, lc - 1.0, LH - 0.8), (0.0, cy - 0.6, LH - 0.6)]
+    LAMPS["LM_Cinema:floor"] = 0.0
+    for x in (-11, -8.5, 8.5, 11):                                         # poster frames outside
         m.box("g_gold", (x, -d / 2 - 0.85, 2.4), (1.6, 0.1, 2.4))
         m.box(("t_blue", "t_red", "t_green", "g_orange")[int(x) % 4], (x, -d / 2 - 0.92, 2.4), (1.3, 0.05, 2.0))
     m.box("c_fac_glass", (-10, -d / 2 - 3.0, 1.4), (2.2, 2.2, 2.8))         # ticket kiosk
