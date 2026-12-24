@@ -5,6 +5,7 @@
 #define STYLE_TERRAIN_PASSES_INCLUDED
 
 half _StyleSnow;   // 1 while winter snow is out with the drawn style (set by Style.StyleLook)
+#define STYLE_SOFT_SPLAT_EDGES 1   // drawn style: soft path edges from the control map (StyleSoftSplat)
 
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "StyleUnder.hlsl"
@@ -186,7 +187,7 @@ void SplatmapMix(float4 uvMainAndLM, float4 uvSplat01, float4 uvSplat23, inout h
     defaultSmoothness = half4(diffAlbedo[0].a, diffAlbedo[1].a, diffAlbedo[2].a, diffAlbedo[3].a);
     defaultSmoothness *= half4(_Smoothness0, _Smoothness1, _Smoothness2, _Smoothness3);
 
-#ifndef _TERRAIN_BLEND_HEIGHT // density blending
+#if !defined(_TERRAIN_BLEND_HEIGHT) && !defined(STYLE_SOFT_SPLAT_EDGES) // density blending (off in the drawn style: StyleSoftSplat)
     if(_NumLayersCount <= 4)
     {
         // 20.0 is the number of steps in inputAlphaMask (Density mask. We decided 20 empirically)
@@ -220,6 +221,18 @@ void SplatmapMix(float4 uvMainAndLM, float4 uvSplat01, float4 uvSplat23, inout h
 }
 
 #endif
+
+// Drawn style: clean, soft path edges. The ground layers meet along a smooth line taken from the filtered control
+// map alone, instead of the texture-driven height or density blend that left a ragged, flecked border.
+// Each weight goes through the same symmetric curve (s(w) + s(1 - w) = 1, so a two-layer edge needs no fix-up),
+// then the pass's weights are scaled back to the pass's own raw sum. So the weight SplatmapMix sees, the add-pass
+// clip and the coverage alpha are exactly what they were, and the sum across the base and add passes is unchanged.
+void StyleSoftSplat(inout half4 splatControl, half rawSum)
+{
+    half4 t = saturate(splatControl * 2.0h - 0.5h);           // 0.25..0.75 of a weight becomes the edge band
+    half4 s = t * t * (3.0h - 2.0h * t) + 0.001h * splatControl; // smoothstep; the small term keeps a layer if all are low
+    splatControl = s * (rawSum / max(dot(s, 1.0h), HALF_MIN));
+}
 
 #ifdef _TERRAIN_BLEND_HEIGHT
 void HeightBasedSplatModify(inout half4 splatControl, in half4 masks[4])
@@ -421,11 +434,8 @@ void SplatmapFragment(
     half4 splatControl = SAMPLE_TEXTURE2D(_Control, sampler_Control, splatUV);
 
     half alpha = dot(splatControl, 1.0h);
-#ifdef _TERRAIN_BLEND_HEIGHT
-    // disable Height Based blend when there are more than 4 layers (multi-pass breaks the normalization)
-    if (_NumLayersCount <= 4)
-        HeightBasedSplatModify(splatControl, masks);
-#endif
+    // Drawn style: soft, clean edges from the control map in every pass, in place of the height blend.
+    StyleSoftSplat(splatControl, alpha);
 
     half weight;
     half4 mixedDiffuse;
