@@ -1,0 +1,2 @@
+## backlog: Open
+| B1038 | More hall lights in the bank, department store, station, mall and City Hall | built, awaiting your check | Coordinator | 2026-12-24 | Extra lamps where the halls were dimmest: the bank's door end and loan officers' corners, the store's entrance and side aisles, the station's ticket office and cafe, the mall's entrance hall and upper walkways, City Hall's clerk's counter. Each room's lamps also get the longer range and brighter setting that lamp_power gives a wider spread. | B1030-B1034 |

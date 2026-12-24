@@ -116,6 +116,13 @@ namespace People
             if (info != null && !string.IsNullOrEmpty(info.displayName)) byName[info.displayName] = this;
             seed = (name + Mathf.RoundToInt(home.x) + "," + Mathf.RoundToInt(home.z)).GetHashCode();
             PickHours(info != null ? info.role : "", name.Contains("Child"));
+            // Shopkeepers keep their shop's hours (B1070): in a quarter hour before the door opens, out a quarter hour
+            // after it shuts, so a closed door (Economy.ClosedDoors) never has its keeper inside, and the other way round.
+            if (info != null && Economy.ShopHours.IsShopOwner(info.displayName) && hours.x < 0f)
+            {
+                Economy.ShopHours.For(info.displayName, out float open, out float close);
+                baseFrom = open - 0.25f; baseTo = close + 0.25f;
+            }
             // Different people should not all start walking on the same frame.
             wait = Random.Range(0.5f, idleSeconds.y);
         }

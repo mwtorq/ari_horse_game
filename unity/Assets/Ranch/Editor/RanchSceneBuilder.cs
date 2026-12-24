@@ -200,6 +200,14 @@ namespace Ranch.EditorTools
                     theater?.GetMethod("AddToScene", new[] { typeof(Transform) })?.Invoke(null, new object[] { world });
                 }
                 catch (Exception e) { Debug.LogWarning("[Ranch] theater hall skipped: " + e); }
+                // City life (unity/Assets/CityLife): traffic, sidewalk walkers and riders on the city streets (B1050-B1053).
+                try
+                {
+                    var city = AppDomain.CurrentDomain.GetAssemblies()
+                        .Select(asm => asm.GetType("CityLife.EditorTools.CityLifeBuild")).FirstOrDefault(t => t != null);
+                    city?.GetMethod("AddToScene", new[] { typeof(Transform) })?.Invoke(null, new object[] { world });
+                }
+                catch (Exception e) { Debug.LogWarning("[Ranch] city life skipped: " + e); }
                 // Wild herds get the wider land: a short ride out, still well inside the map.
                 foreach (var herd in herds) { herd.minRange = 160f; herd.maxRange = 460f; }
                 RenderSettings.fogStartDistance = 300f;
