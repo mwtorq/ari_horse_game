@@ -304,6 +304,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Nov 26 (B53, B261):** muck stalls with the wheelbarrow. **(B48, B262):** a hose to the trough and buckets. _(Status: built, awaiting your check)_
 - **Nov 26 (B89):** a wash rack ("bathe" button later cancelled by the user); built behind the barn (B244). _(Status: built, awaiting your check)_
 - **Nov 26 (B64, D1):** a mower that costs 10 coins, and grass that grows back. _(Status: confirmed by you)_
+- **Dec 23, 9:12 PM (B753):** small to medium water features throughout the landscape (creeks, a river or two, small lakes) where horses can drink. _(Status: planned)_
 
 ## 10. Taming, buying, selling, breeding and training
 
