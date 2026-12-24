@@ -802,7 +802,7 @@ for ci_, (name_, pts_, w0_, w1_, dep_, kind_) in enumerate(WATER_CHANNELS):
     if kind_ == "out":
         sf_ = np.minimum(sf_, LAKE_Y - 0.05)
     if kind_ in ("out", "sea"):
-        sf_ = np.minimum(sf_, np.maximum(-0.3, (len(sf_) - 1 - np.arange(len(sf_))) * 0.012 - 0.3))   # meets the sea
+        sf_ = np.minimum(sf_, np.maximum(-0.3, (len(sf_) - 1 - np.arange(len(sf_))) * 0.08 - 0.3))    # meets the sea
     w_ = w0_ + (w1_ - w0_) * ss_ / ss_[-1]
     d_ = np.full(len(ss_), dep_)
     nf_ = 0
