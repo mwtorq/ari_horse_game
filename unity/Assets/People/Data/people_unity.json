@@ -8509,6 +8509,24 @@
   },
   {
    "model": "RB_Business_Female_02",
+   "name": "f015_glasses",
+   "baseMap": "RB_f015_glasses_opacity_col.png",
+   "normalMap": "",
+   "color": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.3,
+   "alphaClip": 0.4,
+   "doubleSided": false,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "RB_Business_Female_02",
    "name": "f015_glasses_opacity",
    "baseMap": "RB_f015_glasses_opacity_col.png",
    "normalMap": "",
