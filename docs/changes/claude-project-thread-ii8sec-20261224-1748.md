@@ -1,0 +1,2 @@
+## backlog: Open
+| B1150 | Opening apartment lighting: the wide shot read as one lamp pool in a dark room | built, in a PR into ongoing (opening thread) | Opening thread (raising the opening toward 100%) | 2026-12-24 | OpeningStage adds a warm lamp uplight (0.45, 4.2 m) above the shade and a soft room bounce light (0.22, 7.5 m) between the lamp and the window; no shadows, so mobile cost stays small. The window glass drops its specular glints of the room lights (they read as bright dots over the city). | B205 |
