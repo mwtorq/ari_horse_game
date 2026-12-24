@@ -3332,8 +3332,14 @@ def lm_hospital_in(m):
 def lm_mall_in(m):
     doors = [(0.0, 4.0, 3.4), (-6.0, 2.4, 3.0), (6.0, 2.4, 3.0)]
     x0, x1, y0, y1 = hall(m, "LmMall", 56, 44, 0.0, 11.5, doors, outer="c_fac_concrete", inner="t_wall_butter",
-                          floor="t_floor_check", ceil="t_ceiling", T=0.5, cy=4.0, top=0.5,
+                          floor="t_plaster", ceil="t_ceiling", T=0.5, cy=4.0, top=0.5,
                           lamps=[(0, -8.0, 9.0), (0, 8.0, 9.0), (0, 20.0, 7.0)])
+    # big pale stone tiles with fine grout lines and a darker border, instead of the checkerboard every hall had
+    for k in range(1, int((x1 - x0) / 1.6)):
+        m.box("t_trim", (x0 + k * 1.6, (y0 + y1) / 2, 0.022), (0.03, y1 - y0, 0.004))
+    for k in range(1, int((y1 - y0) / 1.6)):
+        m.box("t_trim", (0, y0 + k * 1.6, 0.022), (x1 - x0, 0.03, 0.004))
+    m.box("t_floor_check", (0, -14.5, 0.023), (6.0, 6.0, 0.004))
     m.box("c_concrete", (0, 4, 12.25), (56.6, 44.6, 0.5))
     wall_x(m, "t_glass", -18.3, -9.0, 9.0, 0.0, 14.0, 0.6, [(x, dw + 0.2, dh + 0.2) for x, dw, dh in doors])
     for sx in (-1, 1):                                            # the glass lantern over the atrium
