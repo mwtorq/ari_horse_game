@@ -56,6 +56,38 @@ namespace Ranch
             prints.Refresh(cam);
         }
 
+        /// <summary>Editor stills: the nearest dry ground (a lane or path) within this radius, and the way it runs
+        /// there (the heading with the most dry ground two meters either side).</summary>
+        public static bool FindLane(Vector3 from, float radius, out Vector3 at, out Vector3 along)
+        {
+            at = from; along = Vector3.forward;
+            float best = float.MaxValue;
+            bool found = false;
+            for (float x = -radius; x <= radius; x += 0.5f)
+                for (float z = -radius; z <= radius; z += 0.5f)
+                {
+                    float d = x * x + z * z;
+                    if (d >= best || d > radius * radius) continue;
+                    Vector3 p = from + new Vector3(x, 0f, z);
+                    if (!RanchHoofDust.Dry(p)) continue;
+                    // The middle of the lane, not its edge: dry a little to both sides too.
+                    if (!RanchHoofDust.Dry(p + Vector3.right * 0.6f) || !RanchHoofDust.Dry(p - Vector3.right * 0.6f) ||
+                        !RanchHoofDust.Dry(p + Vector3.forward * 0.6f) || !RanchHoofDust.Dry(p - Vector3.forward * 0.6f)) continue;
+                    best = d; at = p; found = true;
+                }
+            if (!found) return false;
+            int most = -1;
+            for (int a = 0; a < 12; a++)
+            {
+                Vector3 dir = Quaternion.Euler(0f, a * 15f, 0f) * Vector3.forward;
+                int n = 0;
+                for (int s = -4; s <= 4; s++) if (RanchHoofDust.Dry(at + dir * (s * 0.5f))) n++;
+                if (n > most) { most = n; along = dir; }
+            }
+            if (Ground(at, out float y, out _)) at.y = y;
+            return true;
+        }
+
         /// <summary>Editor stills: removes the pool made for a still, so the saved scene holds none.</summary>
         public void ClearStill()
         {

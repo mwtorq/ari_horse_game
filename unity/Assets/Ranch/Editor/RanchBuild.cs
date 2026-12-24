@@ -324,18 +324,23 @@ namespace Ranch.EditorTools
                     var prints = UnityEngine.Object.FindFirstObjectByType<Ranch.RanchHoofPrints>();
                     if (prints != null)
                     {
-                        Vector3 pg = t.position;
+                        // The nearest lane to the horse (it stands on grass, where no prints are left).
+                        Vector3 pg = t.position, pf = t.forward;
+                        if (!Ranch.RanchHoofPrints.FindLane(t.position, 25f, out pg, out pf))
+                        { pg = t.position; pf = t.forward; Debug.LogWarning("[Ranch] hoof prints still: no lane near the horse"); }
+                        Vector3 pr = Vector3.Cross(Vector3.up, pf);
                         var trail = new Vector3[10];
                         var trailAge = new float[10];
                         for (int pk = 0; pk < trail.Length; pk++)
                         {
-                            trail[pk] = pg - t.forward * (1.5f + pk * 0.42f) + t.right * ((pk % 2 == 0) ? -0.12f : 0.12f);
+                            trail[pk] = pg + pf * (pk * 0.42f) + pr * ((pk % 2 == 0) ? -0.12f : 0.12f);
                             trailAge[pk] = pk * 7f;
                         }
-                        Ranch.RanchHoofPrints.PoseForStill(prints, trail, t.forward, trailAge, cam);
                         cam.fieldOfView = 40f;
-                        cam.transform.position = pg - t.forward * 0.9f + t.right * 0.9f + Vector3.up * 0.75f;
-                        cam.transform.LookAt(pg - t.forward * 2.6f);
+                        cam.transform.position = pg - pf * 1.3f + pr * 0.5f + Vector3.up * 0.8f;
+                        cam.transform.LookAt(pg + pf * 1.4f);
+                        Ranch.RanchHoofPrints.PoseForStill(prints, trail, pf, trailAge, cam);
+                        Debug.Log($"[Ranch] hoof prints still at {pg}, along {pf}");
                         Render(cam, Path.Combine(dir, "ranch-head-hoof-prints.png"), 1280, 720);
                         prints.ClearStill();
                     }
