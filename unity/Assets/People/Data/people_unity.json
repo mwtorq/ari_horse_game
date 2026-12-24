@@ -2480,7 +2480,7 @@
   {
    "model": "Townsfolk_Abby",
    "name": "M_Abby_Hair",
-   "baseMap": "Cast_Hair_elvs_reverse_french_braid_bun_col.png",
+   "baseMap": "Cast_Hair_toigo_inverted_bob_col.png",
    "normalMap": "",
    "color": [
     0.16,
@@ -3794,7 +3794,7 @@
   {
    "model": "Townsfolk_Addie",
    "name": "M_Addie_Hair",
-   "baseMap": "Cast_Hair_braid01_col.png",
+   "baseMap": "Cast_Hair_ponytail01_col.png",
    "normalMap": "",
    "color": [
     0.45,

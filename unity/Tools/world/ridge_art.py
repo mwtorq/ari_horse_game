@@ -79,6 +79,13 @@ def chapel(G):
         solid("t_siding", (sx * (W / 2 - T / 2), 0, zw), (T, L, EH - F))
         for wy in (-4.4, -1.5, 1.5, 4.4):
             _window(m, sx * (W / 2 - T / 2), wy, 1.7, 1.0, 2.5, "y", T)
+            xi = sx * (W / 2 - T - 0.03)                                               # leaded glass, seen from inside
+            m.box("t_stained", (xi, wy, 1.7 + 1.25), (0.01, 1.0, 2.5))
+            m.box("t_stained", (xi, wy, 1.7 + 2.5), (0.01, 1.0 / math.sqrt(2), 1.0 / math.sqrt(2)), rot=(math.radians(45), 0, 0))
+        xw = sx * (W / 2 - T - 0.015)                                                 # wood wainscot round the nave
+        m.box("t_wood", (xw, 0, F + 0.55), (0.03, L - 2 * T - 0.02, 1.1))
+        m.box("t_wood_old", (sx * (W / 2 - T - 0.035), 0, F + 1.12), (0.07, L - 2 * T - 0.02, 0.06))
+        m.box("t_wood_old", (sx * (W / 2 - T - 0.03), 0, F + 0.06), (0.06, L - 2 * T - 0.02, 0.12))
         m.box("t_trim", (sx * (W / 2 + 0.02), 0, EH - 0.12), (0.08, L + 0.1, 0.24))         # eave board
         for cy in (y0, y1):
             m.box("t_trim", (sx * (W / 2 + 0.02), cy, zw), (0.12, 0.16, EH - F))             # corner boards
@@ -410,15 +417,22 @@ def standing_stone(G, name, h, w, d, seed, lean=0.04, fallen=False):
     rng = random.Random(seed)
     m = Mesh(name)
     r = bmesh.ops.create_cube(m.bm, size=1.0)
-    bmesh.ops.subdivide_edges(m.bm, edges=list({e for v in r["verts"] for e in v.link_edges}), cuts=2, use_grid_fill=True)
+    bmesh.ops.subdivide_edges(m.bm, edges=list({e for v in r["verts"] for e in v.link_edges}), cuts=5, use_grid_fill=True)
     zs = h + 0.4
+    slant = rng.uniform(0.04, 0.14) * rng.choice((-1, 1))                                  # one broken, sloping top
     for v in m.bm.verts:
         u = v.co.z + 0.5                                                                    # 0 at the foot, 1 at the top
         taper = 1.0 - 0.3 * u ** 1.4
-        top = -rng.uniform(0.0, 0.18) * zs if u > 0.99 else 0.0
+        top = -(slant * (v.co.x + 0.5) + 0.04 * (v.co.y + 0.5) + rng.uniform(0.0, 0.015)) * zs if u > 0.99 else 0.0
         v.co = Vector((v.co.x * w * taper * rng.uniform(0.86, 1.1) + lean * u * zs,
                        v.co.y * d * taper * rng.uniform(0.8, 1.15),
                        -0.4 + u * zs + top + rng.uniform(-0.05, 0.05) * (0 < u < 1)))
+    from mathutils import noise                                                             # weathering: worn hollows and bulges
+    m.bm.normal_update()
+    off = Vector((seed * 7.1, seed * 3.3, seed * 5.7))
+    for v in m.bm.verts:
+        if v.co.z > -0.3:
+            v.co = v.co + v.normal * 0.1 * noise.fractal(v.co * 1.6 + off, 0.8, 2.0, 4)
     if fallen:                                                                              # tipped over long ago, half sunk
         for v in m.bm.verts:
             v.co = Vector((v.co.x, v.co.z - h / 2, -v.co.y * 0.9 + d * 0.25))
