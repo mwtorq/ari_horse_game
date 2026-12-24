@@ -383,6 +383,7 @@ Use those only for testing a branch.
   On every device, world pieces load as you ride toward them and are let go behind you, so land you cannot see is not kept in memory.
   Shops, city landmarks, caves and farms work the same way: their models load as you come near and leave memory once you are far away.
   So do the bodies of people more than about 280 yards away.
+  The Grand Theater's hall loads the same way, only when you are near it.
   Longer sound effects stay compressed in memory.
   Three-dot list > Memory shows how much memory the game uses now and the highest it has reached in each place, for play tests on the iPad.
   Each building's model is held in memory only once, with no extra copies, which saves about 220 MB.

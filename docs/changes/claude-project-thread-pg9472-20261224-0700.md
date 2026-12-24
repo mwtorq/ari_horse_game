@@ -1,0 +1,2 @@
+## backlog: Open
+| B808 | Same ask as B800: far buildings outside World/Places hold no mesh memory | built, not yet confirmed | User → coordinator | 2026-12-23 | The build log of run 51522666421 showed the Grand Theater hall (30 MB of geometry) under the Ranch root, so it was always in memory. Any building over 900 m from the home ranch that sits outside World/Places now streams its meshes like a place (`RanchMemoryBuild.StreamFar`, `RanchPlaceStream.keepActive`); the object stays switched on, so game code still finds it. | B801 |
