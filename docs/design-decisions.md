@@ -414,7 +414,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 20 (B300-B304):** feet on the ground, no strange hand motions or bad faces; gestures "completely realistic for how normal people act." **Dec 23 (B307):** tone hand gestures down "a lot." _(Status: built, awaiting your check)_
 - **Dec 23 (B308):** townsfolk faces, hair and outfits plain, "befitting a ranch town... basically unnoticed and not memorable." _(Status: built, awaiting your check)_
 - **Dec 23 (B579):** town streets have people walking on them. _(Status: built, awaiting your check)_
-- **Dec 23, 8:37 PM (B790):** travelers on horseback ride around the countryside in random, limited numbers; you can talk to them, get tasks from them and buy from them. _(Status: planned)_
+- **Dec 23, 8:37 PM (B790):** travelers on horseback ride around the countryside in random, limited numbers; you can talk to them, get tasks from them and buy from them. Built as: 3 to 7 a game day, at most two near you at once, on the country roads from 7 AM to 7:30 PM, never in towns, farms or on the ranch; Buy, Sell, News and Errand (deliveries to a named person, or fetching gathered things). _(Status: built, awaiting your check)_
 
 ## 15. Opening story
 

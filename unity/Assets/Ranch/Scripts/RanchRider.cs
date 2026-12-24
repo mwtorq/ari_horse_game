@@ -12,7 +12,7 @@ namespace Ranch
         [Tooltip("Share of the back's movement the seat follows.")]
         public float follow = 0.9f;
 
-        RanchHorse horse;
+        IRiderMount horse;      // a RanchHorse, or a traveler's horse on the road (B790)
         Transform seat, back, thighL, thighR, calfL, calfR, footL, footR, spine, pelvis;
         Transform armL, armR, foreL, foreR, handL, handR, middleL, middleR, thumbL, thumbR;
         Transform[][] fingersL, fingersR;      // index, middle, ring, little: proximal, middle, tip
@@ -81,7 +81,7 @@ namespace Ranch
             return null;
         }
 
-        public void Sit(RanchHorse h)
+        public void Sit(IRiderMount h)
         {
             FindBones();
             horse = h;
@@ -160,7 +160,7 @@ namespace Ranch
 
             // Posting trot: the rider rises out of the saddle on every other beat of the trot and sits on the
             // one between, with the legs opening at hip and knee so the feet stay where they were.
-            bool trotting = horse.Gait == 2 && !Breeds.HorseBreed.Racks(horse) && !horse.Jumping && Mathf.Abs(horse.Speed - horse.gaitSpeeds[2]) < horse.gaitSpeeds[2] * 0.35f;
+            bool trotting = horse.Gait == 2 && !Breeds.HorseBreed.Racks(horse as Component) && !horse.Jumping && Mathf.Abs(horse.Speed - horse.gaitSpeeds[2]) < horse.gaitSpeeds[2] * 0.35f;
             if (back == null || seat.parent == null) seat.localPosition = seatRest;
             if (lastBackSpeed < 0f && backSpeed >= 0f && Time.time - beatAt > 0.2f)
             {
