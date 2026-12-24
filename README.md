@@ -235,7 +235,7 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - **Push reel mower** (10 coins at Mark's): mow tall grass and wildflowers to lawn for a little XP and bundles of cut grass. Mowed ground grows back after three game days.
 - **Wash rack** behind the barn for washing a horse.
 - **Farm stand** by the ranch gate (from level 3): put things from your bag on it and open it. Between 8 AM and 6 PM customers buy at 1.5 times the shop price and the coins wait in the till. An OPEN / CLOSED chalkboard shows its state.
-- **Horses with live faces:** they blink, turn an ear back to the rider or out to a sound, prick both ears when you walk up, and lay them back at a flat gallop. They breathe, quietly at rest and hard with wide nostrils after a gallop. Standing or walking, they swish their tails at flies.
+- **Horses with live faces:** they blink, turn an ear back to the rider or out to a sound, prick both ears when you walk up, and lay them back at a flat gallop. They breathe, quietly at rest and hard with wide nostrils after a gallop. Standing or walking, they swish their tails at flies. Their manes and forelocks bounce with each step and swing out in turns.
 - **Two barn cats** that get up now and then, walk along the aisle to another spot (moving off and stopping gently, turning on a curve with the head leading), stand and look about, then lower themselves into a sit with the tail curled round, and wash when you are not looking. (Checked in stills: "cats are good".)
 
 ### Horses
