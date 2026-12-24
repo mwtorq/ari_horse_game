@@ -595,7 +595,7 @@ Use those only for testing a branch.
   Each gait rolls into the next on the feet the horse is already standing on, and a hoof that bears weight stays where it landed instead of skating.
   Turned at a halt, the horse steps round instead of sliding, and its head looks into each turn.
   Slower from a halt makes the horse rein back as a real horse does: slow, short steps backward in diagonal pairs, a little over half a meter a second.
-- **Camera that never looks through things:** the riding camera rises over fences, swings round building corners, drops below tree branches and comes in close in the barn, so walls, buildings, hills and leaves never block your view of the rider.
+- **Camera that never looks through things:** the riding camera rises over fences, swings round building corners, drops below tree branches and comes in close in the barn, so walls, buildings, hills and leaves never block your view of the rider. When something comes between, the camera eases round it smoothly instead of jumping, and it holds its view rather than flicking back and forth past thin branches.
   It also keeps the whole horse in view past porch beams and rails.
   Out in the open it stays out from under roofs and never slips through an open shop door.
   If a wall corner cuts in suddenly, it cuts to a clear spot instead of pressing into the rider.
