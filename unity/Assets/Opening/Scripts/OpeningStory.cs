@@ -1130,15 +1130,27 @@ namespace Opening
         {
             StoryDraws(true);
             try { DrawGUI(); }
+            catch (System.Exception e) when (!(e is ExitGUIException))
+            {
+                if (!guiFailed) { guiFailed = true; Debug.LogError("[Opening] screen drawing failed: " + e); }
+                throw;
+            }
             finally { StoryDraws(false); }
         }
 
         Transform headBone;
+        bool guiFailed, faceFailed;
 
         /// <summary>Where her head is on screen (GUI pixels), or nothing when it is out of view.</summary>
         Rect FaceRect()
         {
-            if (stage == null || stage.rider == null || camera3d == null || fullPhoto != null) return Rect.zero;
+            if (faceFailed || stage == null || stage.rider == null || camera3d == null || fullPhoto != null) return Rect.zero;
+            try { return FaceRectNow(); }
+            catch (System.Exception e) { faceFailed = true; Debug.LogWarning("[Opening] face area: " + e); return Rect.zero; }
+        }
+
+        Rect FaceRectNow()
+        {
             if (headBone == null)
             {
                 var an = stage.rider.GetComponentInChildren<Animator>();
