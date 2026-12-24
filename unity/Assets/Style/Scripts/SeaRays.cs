@@ -78,11 +78,7 @@ namespace Style
         {
             if (live == null && on) new GameObject("SeaRays (stills)").AddComponent<SeaRays>().Init();
             if (live == null || live.mesh == null) return;
-            if (on)
-            {
-                live.Draw(cam, time);
-                Debug.Log($"[Style] sea rays shown for the stills: {Count}, first at {live.at[0]}, camera at {cam.transform.position}");
-            }
+            if (on) live.Draw(cam, time);
             else { live.holder.SetActive(false); live.shown = false; }
         }
 

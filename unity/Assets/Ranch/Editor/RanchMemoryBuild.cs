@@ -30,6 +30,8 @@ namespace Ranch.EditorTools
             Debug.Log($"[Memory] static batching off: {unbatched} objects no longer copied into combined meshes");
             try { StreamPlaces(shotDir, render); }
             catch (Exception e) { Debug.LogWarning("[Memory] place streaming skipped: " + e); }
+            try { StreamFar(); }
+            catch (Exception e) { Debug.LogWarning("[Memory] far building streaming skipped: " + e); }
             try { StreamPeople(); }
             catch (Exception e) { Debug.LogWarning("[Memory] people streaming skipped: " + e); }
             var scene = EditorSceneManager.GetActiveScene();
@@ -187,6 +189,113 @@ namespace Ranch.EditorTools
 
             var checkPs = check != null ? check.GetComponent<RanchPlaceStream>() : null;
             if (checkPs != null) CheckStills(checkPs, shotDir, render);
+        }
+
+        /// <summary>B808: buildings that other builders put outside World/Places but far from the home ranch (the Grand
+        /// Theater hall, 30 MB, sat under the Ranch root and so was always in memory). Any child of a scene root other
+        /// than World whose middle is over 900 m from where the player starts gets its meshes, and readable collider
+        /// meshes, streamed like a place. The object stays switched on (keepActive): game code may look for it.</summary>
+        static void StreamFar()
+        {
+            var start = UnityEngine.Object.FindFirstObjectByType<RanchPlayer>(FindObjectsInactive.Include);
+            Vector3 home = Vector3.zero;
+            bool found = start != null;
+            if (found) home = start.transform.position;
+            else
+                foreach (var t in UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                    if (!t.name.StartsWith("World Tile") && t.terrainData != null) { home = t.transform.position + t.terrainData.size * 0.5f; found = true; break; }
+            if (!found) { Debug.LogWarning("[Memory] no player or home land: far buildings not streamed"); return; }
+            string folder = Folder + "/Far";
+            if (!AssetDatabase.IsValidFolder(folder)) AssetDatabase.CreateFolder(Folder, "Far");
+            var used = new Dictionary<Mesh, int>();       // how many colliders use each mesh, scene-wide
+            foreach (var mc in UnityEngine.Object.FindObjectsByType<MeshCollider>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (mc.sharedMesh != null) { used.TryGetValue(mc.sharedMesh, out int k); used[mc.sharedMesh] = k + 1; }
+            var copies = new Dictionary<Mesh, Mesh>();
+            int count = 0;
+            long moved = 0;
+            var names = new System.Text.StringBuilder();
+            foreach (var root in EditorSceneManager.GetActiveScene().GetRootGameObjects())
+            {
+                if (root.name == "World") continue;
+                foreach (Transform child in root.transform)
+                {
+                    if (child.GetComponentInChildren<RanchPlaceStream>(true) != null) continue;
+                    if (child.GetComponentInChildren<Terrain>(true) != null) continue;
+                    var rs = child.GetComponentsInChildren<MeshRenderer>(true);
+                    if (rs.Length == 0) continue;
+                    Bounds box = rs[0].bounds;
+                    for (int i = 1; i < rs.Length; i++) box.Encapsulate(rs[i].bounds);
+                    if (box.size.x > 500f || box.size.z > 500f) continue;
+                    float dx = box.center.x - home.x, dz = box.center.z - home.z;
+                    if (dx * dx + dz * dz < 900f * 900f) continue;
+
+                    var walls = new List<MeshCollider>();
+                    var wallMeshes = new Dictionary<Mesh, int>();
+                    foreach (var mc in child.GetComponentsInChildren<MeshCollider>(true))
+                    {
+                        if (mc.sharedMesh == null || !mc.sharedMesh.isReadable) continue;
+                        walls.Add(mc);
+                        wallMeshes.TryGetValue(mc.sharedMesh, out int k); wallMeshes[mc.sharedMesh] = k + 1;
+                    }
+                    // A collider mesh streams only when every collider using it is inside this building.
+                    walls.RemoveAll(mc => used[mc.sharedMesh] != wallMeshes[mc.sharedMesh]);
+                    var filters = new List<MeshFilter>();
+                    foreach (var f in child.GetComponentsInChildren<MeshFilter>(true))
+                    {
+                        if (f.sharedMesh == null || f.GetComponent<MeshRenderer>() == null) continue;
+                        if (used.ContainsKey(f.sharedMesh) && !walls.Exists(w => w.sharedMesh == f.sharedMesh)) continue;
+                        filters.Add(f);
+                    }
+                    long bytes = 0;
+                    var seen = new HashSet<Mesh>();
+                    foreach (var f in filters) if (seen.Add(f.sharedMesh)) bytes += Geometry(f.sharedMesh);
+                    if (bytes < 256 * 1024) continue;        // not worth a load
+
+                    string name = "F" + count.ToString("000");
+                    var set = ScriptableObject.CreateInstance<RanchPlaceMeshes>();
+                    AssetDatabase.CreateAsset(set, folder + "/" + name + ".asset");
+                    var meshes = new List<Mesh>();
+                    var index = new Dictionary<Mesh, int>();
+                    var slots = new int[filters.Count + walls.Count];
+                    for (int i = 0; i < slots.Length; i++)
+                    {
+                        Mesh m = i < filters.Count ? filters[i].sharedMesh : walls[i - filters.Count].sharedMesh;
+                        if (!index.TryGetValue(m, out int slot))
+                        {
+                            Mesh keep = m;
+                            if (string.IsNullOrEmpty(AssetDatabase.GetAssetPath(m)) && !copies.TryGetValue(m, out keep))
+                            {
+                                keep = UnityEngine.Object.Instantiate(m);
+                                keep.name = m.name;
+                                if (!UsedByWall(m, walls)) NotReadable(keep);
+                                AssetDatabase.AddObjectToAsset(keep, set);
+                                copies[m] = keep;
+                            }
+                            slot = meshes.Count;
+                            meshes.Add(keep);
+                            index[m] = slot;
+                        }
+                        slots[i] = slot;
+                    }
+                    set.meshes = meshes.ToArray();
+                    EditorUtility.SetDirty(set);
+                    var ps = child.gameObject.AddComponent<RanchPlaceStream>();
+                    ps.resource = "WorldPlaces/Far/" + name;
+                    ps.filters = filters.ToArray();
+                    ps.walls = walls.ToArray();
+                    ps.slots = slots;
+                    ps.center = box.center;
+                    ps.size = box.size;
+                    ps.keepActive = true;
+                    foreach (var f in filters) f.sharedMesh = null;
+                    foreach (var mc in walls) mc.sharedMesh = null;
+                    count++;
+                    moved += bytes;
+                    names.Append($" {root.name}/{child.name} ({bytes / 1048576f:0.0} MB)");
+                }
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[Memory] far buildings streamed: {count}, {moved / 1048576f:0.0} MB of geometry load only near the player:{names}");
         }
 
         /// <summary>B803: every wandering person's body meshes go to Resources too; RanchMemory loads them within

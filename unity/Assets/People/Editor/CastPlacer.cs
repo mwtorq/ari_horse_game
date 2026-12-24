@@ -450,15 +450,19 @@ namespace People.EditorTools
             int changed = 0;
             foreach (var s in spots)
             {
-                var k = s.place == "ranch" || s.prefab == null || !s.prefab.StartsWith("Background_") ? null : Kind(s.prefab);
+                bool logger = s.kind == "logger";
+                var k = logger ? "man" : s.place == "ranch" || s.prefab == null || !s.prefab.StartsWith("Background_") ? null : Kind(s.prefab);
                 if (k == null) continue;
                 var here = new Vector2(s.x, s.z);
                 string best = s.prefab; float bestD = -1f; int bestUses = int.MaxValue;
                 if (!bodies.ContainsKey(k)) continue;
                 bool inCity = s.place != null && s.place.StartsWith("city");
-                foreach (var b in bodies[k])
+                // Loggers are men in work clothes: the woodsman and the construction worker join the everyday men.
+                var pool = logger ? new List<string>(bodies[k]) { "Background_Wood_Male_01", "Background_Construction_Male_02" } : bodies[k];
+                foreach (var b in pool)
                 {
-                    if (CityOnly(b) && !inCity) continue;   // office clothes, uniforms: city streets only
+                    if (logger && b.Contains("Construction")) { }   // work clothes belong at the camp too
+                    else if (CityOnly(b) && !inCity) continue;   // office clothes, uniforms: city streets only
                     at.TryGetValue(b, out var l);
                     float d = float.MaxValue;
                     if (l != null) foreach (var q in l) d = Mathf.Min(d, (q - here).magnitude);
