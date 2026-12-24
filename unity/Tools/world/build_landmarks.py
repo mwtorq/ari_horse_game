@@ -2865,7 +2865,9 @@ def lm_museum_in(m):
     m.cyl("t_blue", (-5.0, 9.0, Z + 1.6), 0.7, 1.4, sides=16, r1=0.7)
     m.cyl("t_green", (-5.0, 9.0, Z + 2.1), 0.72, 0.5, sides=16)
     m.box("g_gold", (-5.0, 9.0, Z + 2.3), (0.04, 1.6, 0.04), rot=(math.radians(23), 0, 0))
-    # gift shop
+    # gift shop, with its name over the door
+    m.box("t_wood_old", (0, 12.33, Z + 3.75), (3.6, 0.06, 0.7))
+    text(m, "GIFT SHOP", 0, 12.29, Z + 3.75, 0.42, "g_gold", depth=0.02)
     shelves(m, -4.0, y1 - 0.3, Z, w=4.0, h=2.2, axis='x', seed=211)
     shelves(m, 4.0, y1 - 0.3, Z, w=4.0, h=2.2, axis='x', seed=212)
     desk(m, 5.0, 14.0, Z, w=2.4, d=0.7, h=1.0, mat="t_wood", top="t_wood")
