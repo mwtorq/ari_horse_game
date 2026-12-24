@@ -475,6 +475,7 @@ namespace Theater.EditorTools
                 cam.transform.position = mark - house * 2.6f + side * 1.1f + Vector3.up * 3.6f;
                 cam.transform.LookAt(mark + Vector3.up * 1.3f - house * 0.2f);
                 render(cam, Path.Combine(dir, "theater-costume-top.png"));
+                RiderCostumed(cam, horse, mark, house, side, dir, render);
             }
             catch (Exception e) { Debug.LogWarning("[Theater] costume stills failed: " + e); }
             finally
@@ -482,6 +483,94 @@ namespace Theater.EditorTools
                 if (horse != null) TheaterCostume.Undress(horse);
                 if (go != null) UnityEngine.Object.DestroyImmediate(go);
                 cam.fieldOfView = fov;
+            }
+        }
+            // The player's rider figure (a copy of the girl's prefab, made the way RiderShots makes its clothes stills) in
+        // the theater show coat and top hat (TheaterRiderCostume, as at the start of an act): theater-rider.png has her
+        // standing on the stage beside the costumed horse, theater-rider-mounted.png has her in the saddle. Both are
+        // close three-quarter front views at eye height with the coat and hat filling about half the frame.
+        static void RiderCostumed(Camera cam, Ranch.RanchHorse horse, Vector3 mark, Vector3 house, Vector3 side, string dir, Action<Camera, string> render)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/People/Prefabs/Rider_F.prefab");
+            if (prefab == null) { Debug.LogWarning("[Theater] rider stills skipped: no Rider_F prefab"); return; }
+            GameObject go = null;
+            float fov = cam.fieldOfView;
+            try
+            {
+                go = UnityEngine.Object.Instantiate(prefab);
+                go.name = "TheaterCostumeShotRider";
+                Vector3 spot = mark + side * 1.3f + house * 0.7f;
+                go.transform.SetPositionAndRotation(spot, Quaternion.LookRotation(house, Vector3.up));
+                var app = go.GetComponent<People.RiderAppearance>();
+                if (app == null) { Debug.LogWarning("[Theater] rider stills: the figure has no RiderAppearance"); return; }
+                app.Set("hair", "bun");
+                app.Set("pants", "whiteBreeches");
+                app.Set("shoes", "blackTallBoots");
+                Rider.TallBoots.Fit(go);
+                foreach (var smr in go.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.forceMatrixRecalculationPerRender = true;
+                var animator = go.GetComponent<Animator>();
+                if (animator != null) { animator.Rebind(); animator.Update(0f); }
+                TheaterRiderCostume.Dress(go);
+                LogRiderParts(go);
+                cam.fieldOfView = 40f;
+                Vector3 view = (house * 0.82f + side * 0.57f).normalized;
+                Vector3 aim = RiderAim(go, spot + Vector3.up * 1.45f);
+                cam.transform.position = new Vector3(aim.x, spot.y + 1.6f, aim.z) + view * 2.8f;
+                cam.transform.LookAt(aim);
+                render(cam, Path.Combine(dir, "theater-rider.png"));
+
+                // In the saddle, as in the act.
+                if (horse == null || horse.seat == null) { Debug.Log("[Theater] mounted rider still skipped: the horse has no seat"); return; }
+                var rr = go.GetComponent<Ranch.RanchRider>();
+                if (rr == null) rr = go.AddComponent<Ranch.RanchRider>();
+                rr.Sit(horse);
+                try
+                {
+                    if (animator != null) { animator.Rebind(); animator.SetBool("Riding", true); animator.Update(0f); animator.Update(0.4f); animator.Update(0.4f); }
+                    if (!rr.PoseStirrupsNow()) Debug.Log("[Theater] mounted rider still: no stirrups on the costumed horse");
+                }
+                catch (Exception e) { Debug.LogWarning("[Theater] mounted rider pose failed: " + e.Message); }
+                LogRiderParts(go);
+                aim = RiderAim(go, horse.seat.position + Vector3.up * 0.6f);
+                cam.transform.position = aim + view * 2.9f - Vector3.up * 0.1f;
+                cam.transform.LookAt(aim);
+                render(cam, Path.Combine(dir, "theater-rider-mounted.png"));
+            }
+            catch (Exception e) { Debug.LogWarning("[Theater] rider stills failed: " + e); }
+            finally
+            {
+                try { TheaterRiderCostume.Undress(); }
+                catch (Exception e) { Debug.LogWarning("[Theater] rider undress failed: " + e.Message); }
+                if (go != null) UnityEngine.Object.DestroyImmediate(go);
+                cam.fieldOfView = fov;
+            }
+        }
+
+        /// <summary>Halfway between the coat's middle and the top hat's crown, or the fallback if either is missing.</summary>
+        static Vector3 RiderAim(GameObject rider, Vector3 fallback)
+        {
+            Bounds? coat = null, hat = null;
+            foreach (var r in rider.GetComponentsInChildren<Renderer>(false))
+            {
+                if (r.name == "TheaterTopHat") hat = r.bounds;
+                else if (r.sharedMaterial != null && r.sharedMaterial.name == "Theater show coat")
+                { var b = coat ?? r.bounds; b.Encapsulate(r.bounds); coat = b; }
+            }
+            if (coat == null || hat == null) return fallback;
+            Vector3 c = coat.Value.center;
+            return new Vector3(c.x, (coat.Value.min.y + hat.Value.max.y) * 0.5f, c.z);
+        }
+
+        static void LogRiderParts(GameObject rider)
+        {
+            foreach (var r in rider.GetComponentsInChildren<Renderer>(true))
+            {
+                bool hat = r.name == "TheaterTopHat";
+                bool coat = r.sharedMaterial != null && r.sharedMaterial.name == "Theater show coat";
+                if (!hat && !coat) continue;
+                var smr = r as SkinnedMeshRenderer;
+                string bone = smr != null && smr.rootBone != null ? smr.rootBone.name : (r.transform.parent != null ? r.transform.parent.name : "-");
+                Debug.Log($"[Theater] rider costume part {r.name} on {bone} at {r.bounds.center} size {r.bounds.size} active {r.gameObject.activeInHierarchy} (rider at {rider.transform.position})");
             }
         }
     }
