@@ -890,6 +890,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   Far places keep their meshes out of memory until you come near.
   Every build logs its memory numbers.
 - **Dec 24, 4:45 AM (B806):** coordinator ask: the three-dot list gets a Memory page (row 12) that shows memory now and the highest reached in each place, so play tests give real numbers.
+- **Dec 24, 6:00 AM (B807):** textures stream within a memory budget per device, instead of being cut to a fixed size: sharper up close on the iPad, never blurrier than before far away.
 
 ## 20. Profiles, saves and accounts
 
