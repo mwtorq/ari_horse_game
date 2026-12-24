@@ -21,7 +21,7 @@ namespace Jobs
         {
             ("ponyrides", "Shetland pony", "Welsh pony", 7.2f, -5f, 90f),     // just inside the plaza hitch rail (6, -8), facing it
             ("vetassist", "Quarter Horse", "Mustang", 2.3f, -4.6f, 90f),     // along the curb by the vet's rail (2.9, -4.5)
-            ("police", "Percheron", "Thoroughbred", 4.3f, 8f, 90f),          // the mounted police horse at the station's rail (5, 8)
+            ("police", "Percheron", "Thoroughbred", 4.3f, 1.4f, 90f),        // the mounted police horse at the station's rail (5, 2)
         };
 
         readonly GameObject[] shown = new GameObject[Spots.Length];
