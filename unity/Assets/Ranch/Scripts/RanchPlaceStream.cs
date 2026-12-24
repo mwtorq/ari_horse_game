@@ -22,6 +22,9 @@ namespace Ranch
         public int[] slots;
         /// <summary>The place's middle and size, so its distance is known while nothing is loaded.</summary>
         public Vector3 center, size;
+        /// <summary>A far building outside World/Places (the Grand Theater hall, B808): only its meshes come and go;
+        /// the object itself stays switched on, because game code looks for it from anywhere.</summary>
+        public bool keepActive;
 
         [System.NonSerialized] RanchPlaceMeshes held;
         [System.NonSerialized] ResourceRequest request;
