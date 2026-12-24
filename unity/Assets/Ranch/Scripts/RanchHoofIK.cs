@@ -148,7 +148,7 @@ namespace Ranch
             l.floor = l.seen ? Mathf.Min(l.floor + 0.04f * dt, height) : height;
             l.seen = true;
             bool down = height < l.floor + PlantBand && horse.Speed > 0.2f && !horse.Pivoting && !horse.Backing;
-            if (down && !l.planted) { l.planted = true; l.plantAt = c; }
+            if (down && !l.planted) { l.planted = true; l.plantAt = c; RanchHoofDust.Strike(c, horse.transform.forward, horse.Speed); }
             else if (!down) l.planted = false;
             l.plantW = Mathf.MoveTowards(l.plantW, l.planted ? 1f : 0f, dt * (l.planted ? 25f : 12f));
             if (l.plantW <= 0f) return;
