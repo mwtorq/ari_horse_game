@@ -53,7 +53,9 @@ namespace GameSound
                     var link = new HorseLink(mb);
                     var hooves = mb.gameObject.AddComponent<HoofSounds>();
                     hooves.Init(link);
-                    mb.gameObject.AddComponent<HorseVoice>().Init(link, hooves);
+                    var voice = mb.gameObject.AddComponent<HorseVoice>();
+                    voice.Init(link, hooves);
+                    mb.gameObject.AddComponent<HorseBlowing>().Init(link, hooves, voice);
                 }
                 else if (type == PlayerType)
                 {

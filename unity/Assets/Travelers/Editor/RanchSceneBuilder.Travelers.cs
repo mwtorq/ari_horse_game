@@ -49,10 +49,53 @@ namespace Ranch.EditorTools
                 horse.coatIndex = rng.Next(coats.Length);
                 horse.SetTack(true);
                 Breeds.EditorTools.BreedSetup.Apply(horse, breed);
+                TravelerMarks(horse);
                 horse.transform.localPosition = new Vector3(i * 6f, 0f, 0f);
                 travelerHorses.Add(horse);
             }
             Debug.Log($"[Travelers] {travelerHorses.Count} traveler horses built: {string.Join(", ", travelerHorses.Select(h => h.GetComponent<Breeds.HorseBreed>()?.breed ?? "plain"))}");
+        }
+
+        /// <summary>Plain coats that travelers' horses may also wear with white on the face and legs, painted by
+        /// Tools/blender/traveler_marks.py: the plain coat's file, the marked copy (in Breeds/Art/Textures) and how it reads.
+        /// Your own horses and the breed shop keep breeds.json's coats; these are added to the traveler's choice only.</summary>
+        static readonly (string plain, string marked, string named)[] TravelerMarkedCoats =
+        {
+            ("horse_coat_bay_points.jpg", "horse_coat_traveler_bay_star.jpg", "with a star and strip"),
+            ("horse_coat_palomino.jpg", "horse_coat_traveler_palomino_blaze.jpg", "with a blaze"),
+            ("horse_coat_black.jpg", "horse_coat_traveler_black_star.jpg", "with a star"),
+            ("horse_coat_haflinger_chestnut.jpg", "horse_coat_traveler_haflinger_blaze.jpg", "with a blaze"),
+        };
+
+        /// <summary>For each of the breed's coats that has a marked copy, a second choice of that coat with its white
+        /// face and leg markings (same tint and mane), so some travelers' horses wear a star, strip, blaze or socks.</summary>
+        static void TravelerMarks(RanchHorse horse)
+        {
+            if (horse.coatTextures == null || horse.coatNames == null) return;
+            int n = Mathf.Min(horse.coatTextures.Length, horse.coatNames.Length);
+            var tex = horse.coatTextures.Take(n).ToList();
+            var tints = Enumerable.Range(0, n).Select(i => horse.coatTints != null && i < horse.coatTints.Length ? horse.coatTints[i] : Color.white).ToList();
+            var hair = Enumerable.Range(0, n).Select(i => horse.hairTints != null && i < horse.hairTints.Length ? horse.hairTints[i] : Color.white).ToList();
+            var names = horse.coatNames.Take(n).ToList();
+            for (int i = 0; i < n; i++)
+            {
+                if (tex[i] == null) continue;
+                string file = Path.GetFileName(AssetDatabase.GetAssetPath(tex[i]));
+                foreach (var m in TravelerMarkedCoats)
+                {
+                    if (m.plain != file) continue;
+                    var t = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Breeds/Art/Textures/" + m.marked);
+                    if (t == null) { Debug.LogWarning("[Travelers] missing marked coat " + m.marked); continue; }
+                    tex.Add(t);
+                    tints.Add(tints[i]);
+                    hair.Add(hair[i]);
+                    names.Add(names[i] + " " + m.named);
+                }
+            }
+            horse.coatTextures = tex.ToArray();
+            horse.coatTints = tints.ToArray();
+            horse.hairTints = hair.ToArray();
+            horse.coatNames = names.ToArray();
         }
 
         /// <summary>Step 2, after the tack and stirrups: each horse becomes a TravelerHorse with two rider figures.</summary>
@@ -106,6 +149,8 @@ namespace Ranch.EditorTools
                 th.westernSaddle = best != null ? best.gameObject : null;
                 th.westernBridle = second != null ? second.gameObject : null;
                 th.pads = pads.ToArray();
+                try { BuildPack(th, go.transform); }
+                catch (System.Exception e) { Debug.LogWarning("[Travelers] pack failed: " + e.Message); }
                 // Nothing of the player's horse is left: no needs, no controller, no RanchHorse.
                 foreach (var mb in go.GetComponents<MonoBehaviour>())
                     if (!(mb is Travelers.TravelerHorse) && !(mb is Breeds.HorseBreed)) UnityEngine.Object.DestroyImmediate(mb);
@@ -132,6 +177,74 @@ namespace Ranch.EditorTools
             roads.pool = slots.ToArray();
             travelerRoot.gameObject.AddComponent<Travelers.TravelerTalk>();
             Debug.Log($"[Travelers] pool ready: {slots.Count} horses, riders {(girl != null ? "F" : "-")}{(boy != null ? "M" : "-")}");
+        }
+
+        static Material packCloth, packLeather;
+
+        /// <summary>A bedroll tied behind the saddle and a pair of leather saddlebags (B790): simple shapes from
+        /// Unity's own primitives on the horse's back, switched on and colored for each traveler (TravelerHorse.Pack).</summary>
+        static void BuildPack(Travelers.TravelerHorse th, Transform horse)
+        {
+            if (th.seatPoint == null) return;
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            if (lit == null) return;
+            if (packCloth == null)
+            {
+                packCloth = new Material(lit) { name = "Traveler_PackCloth" };
+                packCloth.SetFloat("_Smoothness", 0.05f);
+                packLeather = new Material(lit) { name = "Traveler_PackLeather" };
+                packLeather.SetFloat("_Smoothness", 0.28f);
+            }
+            Transform parent = th.back != null ? th.back : (th.model != null ? th.model : horse);
+            Vector3 seat = th.seatPoint.position, f = horse.forward, up = horse.up, right = horse.right;
+            GameObject Part(PrimitiveType type, string name, Transform under, Vector3 at, Quaternion rot, Vector3 size, Material m)
+            {
+                var g = GameObject.CreatePrimitive(type);
+                g.name = name;
+                var col = g.GetComponent<Collider>();
+                if (col != null) UnityEngine.Object.DestroyImmediate(col);
+                g.transform.SetParent(under, true);
+                g.transform.SetPositionAndRotation(at, rot);
+                SetWorldScale(g.transform, size);
+                g.GetComponent<Renderer>().sharedMaterial = m;
+                g.layer = 2;
+                return g;
+            }
+            // Bedroll: a rolled blanket across the horse behind the cantle, with two straps.
+            var roll = new GameObject("Traveler_Bedroll");
+            roll.transform.SetParent(parent, true);
+            Vector3 rollAt = seat - f * 0.34f - up * 0.085f;       // resting on the back, against the cantle
+            roll.transform.SetPositionAndRotation(rollAt, horse.rotation);
+            Quaternion across = horse.rotation * Quaternion.Euler(0f, 0f, 90f);
+            Part(PrimitiveType.Capsule, "Roll", roll.transform, rollAt, across, new Vector3(0.17f, 0.31f, 0.17f), packCloth);
+            foreach (float side in new[] { -0.16f, 0.16f })
+                Part(PrimitiveType.Cylinder, "Strap", roll.transform, rollAt + right * side, across, new Vector3(0.178f, 0.012f, 0.178f), packLeather);
+            th.bedroll = roll;
+            // Saddlebags: a pouch each side behind the rider's leg, flap over the top, joined over the back.
+            var bags = new GameObject("Traveler_Saddlebags");
+            bags.transform.SetParent(parent, true);
+            bags.transform.SetPositionAndRotation(seat, horse.rotation);
+            foreach (float side in new[] { -1f, 1f })
+            {
+                // Rounded leather pouches hanging down the flank behind the rider's leg, with a rounded flap over the top.
+                Quaternion lean = horse.rotation * Quaternion.Euler(-4f, 0f, -9f * side);
+                Vector3 at = seat - f * 0.42f + right * (0.285f * side) - up * 0.37f;
+                Part(PrimitiveType.Capsule, "Pouch", bags.transform, at, lean, new Vector3(0.1f, 0.14f, 0.25f), packLeather);
+                Part(PrimitiveType.Capsule, "Flap", bags.transform, at + up * 0.06f + right * (0.01f * side), lean, new Vector3(0.106f, 0.085f, 0.262f), packLeather);
+                // Two dark buckle straps down the face of the flap, so the pouch reads as a bag, not a patch on the coat.
+                foreach (float along in new[] { -0.075f, 0.075f })
+                    Part(PrimitiveType.Cube, "Strap", bags.transform, at + up * 0.02f + right * (0.054f * side) + f * along, lean, new Vector3(0.008f, 0.15f, 0.022f), packLeather);
+            }
+            th.bags = bags;
+            roll.SetActive(false);
+            bags.SetActive(false);
+        }
+
+        static void SetWorldScale(Transform t, Vector3 size)
+        {
+            t.localScale = Vector3.one;
+            Vector3 l = t.lossyScale;
+            t.localScale = new Vector3(size.x / Mathf.Max(1e-6f, l.x), size.y / Mathf.Max(1e-6f, l.y), size.z / Mathf.Max(1e-6f, l.z));
         }
 
         static Transform Figure(GameObject prefab, Transform parent, string name)

@@ -887,5 +887,47 @@
   "file": "Ambient/Forest/coyote_night_01.wav",
   "source": "376832",
   "note": "v6 time of day: single call coy_03, spectral-gated, band-limited, 10 ms in / 60 ms out fades"
+ },
+ {
+  "file": "Horse/Blowing/breath_01.wav",
+  "source": "275388",
+  "start": 0.18,
+  "length": 0.81
+ },
+ {
+  "file": "Horse/Blowing/breath_02.wav",
+  "source": "275388",
+  "start": 1.0,
+  "length": 0.61
+ },
+ {
+  "file": "Horse/Blowing/breath_03.wav",
+  "source": "275388",
+  "start": 1.62,
+  "length": 0.68
+ },
+ {
+  "file": "Horse/Blowing/breath_04.wav",
+  "source": "275388",
+  "start": 2.31,
+  "length": 0.66
+ },
+ {
+  "file": "Horse/Blowing/breath_05.wav",
+  "source": "275388",
+  "start": 2.98,
+  "length": 0.89
+ },
+ {
+  "file": "Horse/Blowing/snort_01.wav",
+  "source": "531429",
+  "start": 0.17,
+  "length": 0.65
+ },
+ {
+  "file": "Horse/Blowing/snort_02.wav",
+  "source": "531429",
+  "start": 28.97,
+  "length": 0.65
  }
 ]

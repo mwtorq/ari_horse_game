@@ -173,7 +173,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: built, awaiting your check)_
 - **Dec 22:** in the new style, horse and people models, textures and colors stay unchanged; only their light is softened (B445).
   _(Status: built, awaiting your check)_
-- **Dec 23 (B642, B575):** rider faces and hands must look natural: no red strip behind parted lips, soft brown brows, slim real fingers ("Typical AI that can't get fingers right").
+- **Dec 23 (B990, B575):** rider faces and hands must look natural: no red strip behind parted lips, soft brown brows, slim real fingers ("Typical AI that can't get fingers right").
   _(Status: built, awaiting your check)_
 
 ### Review rules for art
@@ -319,6 +319,26 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: in progress)_
 - **Dec 23, 7:54 PM:** the desert moves into the south-west corner, and new places fill the land between it and the mesa.
 - **Dec 23, 4:48 PM:** the City Horse Market sits on the city's south-west edge.
+- **Dec 24, 7:55 AM (B1010):** "Western map, south of sea, needs to be filled out", "North of desert": the west between the sea and the desert gets Westport (a fishing town with a pier and fish market),
+  West Range Ranch (stay the night),
+  Heron Marsh with a boardwalk, the Old Mission ruins at the desert's edge and two homesteads, on a new west coast road from Seabreeze Farm.
+- **Dec 24 (B1020):** "Between Timber Pond and Hilltop Lookout needs some landmarks": Hillside Chapel (white country chapel with a churchyard),
+  Ridge Vineyard (vine rows on the slope with a winery barn) and the Standing Stones (an old stone ring on the hilltop),
+  on a lane from the east road to the logging camp.
+- 2026-12-24: No camping inside the city; riders stay at the Grand Hotel, the Crown Hotel or the City Horse Market's bunk room instead (user: "cannot camp in the city - need to stay at hotels/horse markets/etc.").
+- 2026-12-24: The Canal Bridge stands over a real canal three blocks long, which runs under the cross streets and ends in culverts at both sides (user: "Canal Bridge should go over a canal").
+- **Dec 24 (B1090):** "In general, businesses in the city should be more substantial than those in town.
+  It is the city, after all.
+  Should be appropriate to the business.": city stores are city buildings sized to their trade (a supermarket, a feed warehouse, an animal hospital, a full diner, four- to six-storey shop buildings and an eight-storey hotel),
+  wall to wall along Main Street, each with a full walk-in shop floor;
+  town shops keep their country-town look.
+  _(Status: built, awaiting your check)_
+- **Dec 24, 8:52 AM (B1080):** "city horse market needs to be MUCH bigger and more substantial": the City Horse Market is market grounds on four city blocks at the southwest corner where the country road comes in, with a gate, sale hall and auction ring, two stable barns, paddocks, a try-out arena, round pen, farrier shed, hay barn, wash racks, bunkhouse and trailers;
+  the dealer's store stays inside the gate as the market office, and its 16 horses for sale stand around the grounds.
+- **Dec 24, 9:17 AM (B1110):** the sea shrinks from about 6.3 to about 2 sq mi ("the sea doesn't really do anything (the sea city is under it), it shouldn't take up so much map space").
+  It is a gulf of the open ocean that runs off the map's west edge, not a closed bay ("sea looks more like a lake right now. make it more sea-like but same size"), and the hidden sea city stays deep under it.
+- **Dec 24, 9:17 AM (B1111, B1112):** places tied to the sea move to the new shore (Point Lookout Light, Gull Harbor, Saltmarsh, Driftwood Cove, Westport and its harbor, Heron Marsh), and so does the Beach ("beach is good"), now about 1.4 mi from the ranch by a beach lane.
+  The old sea bed becomes land, to hold the twelve approved landmarks ("new landmarks are good").
 
 ## 6. Ranch, barn and house
 
@@ -401,8 +421,6 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: planned)_
 - **Design point 8 (B79, B260):** every horse is a mare, stallion or gelding.
   _(Status: built, awaiting your check)_
-- **Dec 23, 8:26 PM (B770):** horse coats include chestnut, bay, dapple gray, black, dun, buckskin, palomino, appaloosa and pinto (colors only; no copied art).
-  _(Status: planned)_
 
 ## 8. Riding, controls and screen layout
 
@@ -492,6 +510,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   The three-dot list is a compact panel.
   The riding HUD covers at most 8% of the screen (15% with the list open), and the middle of the screen stays clear of buttons, on every phone and tablet either way up.
   _(Status: built, awaiting your check)_
+- **Dec 24 (B758):** "After 8pm the \"camp here\" button is in basically the middle of the screen": the world's evening buttons ("Stay the night", "Camp here") go in the right-hand action column above the riding buttons, not on the left edge mid-screen.
 
 ## 9. Horse care and needs
 
@@ -740,6 +759,13 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
     120 coins + 10 XP, 8 AM to 8 PM, 3 h, level 10.
   - Shifts: Start shift at the workplace in its hours (riding jobs on a fed and watered horse).
     Stops show one at a time with a marker, distance and direction; full pay and XP for all stops in the shift's game hours, otherwise pay for the stops done; pay rises 5% every 3 shifts at a job, up to 50%; nothing runs past closing or midnight (thread's choices, user may change).
+- **Dec 24, 8:50 AM (B1070):** "shops that are closed cannot be entered.
+  When approaching door, says it is closed and says hours", "that is in TOWN and CITY": a closed shop or city landmark can't be entered and its door shows its hours;
+  city landmarks keep hours (museum 9 AM to 5 PM, bank 9 to 5, theater, opera, concert hall and cinema 10 AM to 11:30 PM, Equestrian Center 6 AM to 9 PM, and so on, in `ShopHours.cs`;
+  thread's choice of hours, user may change),
+  while the station, bus terminal, hospital, police, fire, hotel, apartments, parking garage, open plazas and the horse barns never close;
+  shopkeepers keep their shop's hours.
+- **Dec 24, 10:57 AM (B1072):** "why does your farmstand have hours if it is just pay as you go?": the self-serve farm stand keeps no hours; customers stop by day and night while it is open.
 
 ## 13. Rider, character creator and clothes
 
@@ -790,6 +816,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23, 8:37 PM (B790):** travelers on horseback ride around the countryside in random, limited numbers; you can talk to them, get tasks from them and buy from them.
   Built as: 3 to 7 a game day, at most two near you at once, on the country roads from 7 AM to 7:30 PM, never in towns, farms or on the ranch; Buy, Sell, News and Errand (deliveries to a named person, or fetching gathered things).
   _(Status: built, awaiting your check)_
+- **Dec 24 (B1050-B1053):** "city needs activity!
+  Too desolate. cars, people, horses, etc.": the city gets moving traffic on the right with a light cycle at every crossing, sidewalk walkers who go round the blocks and cross at corners, and riders on horseback near the curb, all following the clock (busiest at lunch and after work, a few at night) and only in the blocks around the player.
 
 ## 15. Opening story
 
@@ -826,6 +854,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: built, awaiting your check)_
 - **Dec 24 (B696):** the car rolls smoothly to a stop when it parks; no twitch.
   _(Status: built, awaiting your check)_
+- **Dec 24 (B699):** watching the opening again later in a game never moves you: when it ends (or is skipped) you are back where you were, at the same time of day, and the family car stays where you left it; only a new game ends at the ranch.
+- **Dec 24 (B698):** Mom's two farm photos always show the ranch's barn and house from the front of the yard, never trees.
 
 ## 16. Time, seasons, sleep and staying out
 
@@ -874,6 +904,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: built, awaiting your check)_
 - **Dec 22 (B562, B563):** in barns, stalls, the ranch house and every tight space the camera keeps enough distance to move around easily.
   _(Status: built, awaiting your check)_
+- **Dec 24 (B564):** "camera angles changing due to obstructions too jumpy": the camera eases (damped) round obstructions, holds its view with hysteresis instead of flickering past thin branches, and cuts only when a wall is at the rider's head.
 
 ## 19. Device memory and performance
 

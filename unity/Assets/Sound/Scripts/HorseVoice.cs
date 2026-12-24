@@ -22,7 +22,6 @@ namespace GameSound
         LoopVoice breathCalm, breathHard, chew, drink;
         float nextSnort, nextWhinny, nickerReadyAt, lastHunger = -1f, lastThirst = -1f, lastCoat = -1f;
         float chewUntil, drinkUntil, brushStrokes, nextStroke, nextNeedsSample;
-        int lastGait;
         bool wasRidden, wasGrazing;
         Transform listener;
 
@@ -72,9 +71,7 @@ namespace GameSound
             breathCalm.Tick(dt, 1f);
             breathHard.Tick(dt, Mathf.Lerp(0.95f, 1.08f, Exertion));
 
-            // Slowing to a halt after hard work: a long blow out through the nose.
-            if (gait == 0 && lastGait >= 2 && Exertion > 0.35f) Say("Horse/Voice/blow", 0.9f);
-            lastGait = gait;
+            // The blow on pulling up and the hard breaths after work are HorseBlowing's (B1003).
 
             // Mounting and dismounting.
             if (ridden != wasRidden)
@@ -165,9 +162,6 @@ namespace GameSound
         void OnFootfall(int hoof, Surface s, int gait)
         {
             bool ridden = link.Ridden.Bool();
-            // At a canter or gallop, one breath per stride, on the leading foreleg.
-            if (gait >= 3 && hoof == HoofSounds.RightFore)
-                SoundOut.Play(SoundBank.PickFirst("Horse/Breath/stride"), Head, Bus.Horse, volume * (0.5f + 0.5f * Exertion), 0.05f, 0.1f, 1.5f, 35f);
             if (!ridden) return;
             // Bit and buckles jingle on the diagonal beats; the saddle creaks once a stride.
             if (gait >= 2 && (hoof == HoofSounds.LeftFore || hoof == HoofSounds.RightFore) && Random.value < 0.55f)

@@ -41,7 +41,7 @@ namespace Market
         public const string CityShop = "Horse Market";
 
         public static readonly Seller Rosa = new Seller();
-        public static readonly Seller City = new Seller { id = "city", title = "City Horse Market", who = "The dealer", town = false, size = 6, rare = 0.9f };
+        public static readonly Seller City = new Seller { id = "city", title = "City Horse Market", who = "The dealer", town = false, size = 16, rare = 0.9f };   // 16 since the market grounds (B1080)
 
         public static bool IsCommon(string breed) => System.Array.IndexOf(Common, breed) >= 0;
 

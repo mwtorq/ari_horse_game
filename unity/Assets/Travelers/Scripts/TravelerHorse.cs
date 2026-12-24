@@ -22,6 +22,8 @@ namespace Travelers
         public string[] coatNames;
         public GameObject westernSaddle, westernBridle, englishSaddle, englishBridle, englishBands, halter, martingale;
         public GameObject[] pads = new GameObject[0];
+        /// <summary>What a traveler carries behind the saddle (built with the scene): a bedroll and a pair of saddlebags.</summary>
+        public GameObject bedroll, bags;
         public Transform riderGirl, riderBoy;
 
         // ---------------------------------------------------------------- IRiderMount
@@ -48,6 +50,14 @@ namespace Travelers
         [System.NonSerialized] public bool graze;
         /// <summary>The pace asked for: 1 walk, 2 trot.</summary>
         [System.NonSerialized] public int pace = 1;
+        /// <summary>Kept to a walk while true (passing close by you).</summary>
+        [System.NonSerialized] public bool easy;
+        /// <summary>Riding with a companion (TravelerRoads pairs): the horse it keeps behind, or null to ride its own path.</summary>
+        [System.NonSerialized] public TravelerHorse follow;
+        /// <summary>How far behind the companion (m), and how far to its side (m, + right, - left).</summary>
+        [System.NonSerialized] public float followBack = 4f, followSide = -1f;
+        /// <summary>The rider's look toward you (added in Awake).</summary>
+        public TravelerLook Look { get; private set; }
 
         readonly List<Vector3> path = new List<Vector3>();
         int next;
@@ -64,10 +74,14 @@ namespace Travelers
         void Awake()
         {
             animator = GetComponentInChildren<Animator>();
+            Look = GetComponent<TravelerLook>();
+            if (Look == null) Look = gameObject.AddComponent<TravelerLook>();
             if (seatPoint != null && !seatKnown) { seatKnown = true; seatBase = seatPoint.localPosition.y; }
             // Hoof beats on the road, from the sound system's own hoof player (it reads Gait, Speed and model).
             if (GetComponent<GameSound.HoofSounds>() == null)
                 gameObject.AddComponent<GameSound.HoofSounds>().Init(new GameSound.HorseLink(this));
+            // Road dust at each hoof beat, tack creak in step, and a snort or blow when it stops or grazes.
+            if (GetComponent<TravelerHoofFx>() == null) gameObject.AddComponent<TravelerHoofFx>();
         }
 
         /// <summary>Puts the horse at the start of a path (flat points), facing along it, with this coat and tack.
@@ -87,6 +101,9 @@ namespace Travelers
             Gait = 0;
             hold = false;
             graze = false;
+            easy = false;
+            follow = null;
+            if (Look != null) Look.target = null;
             pitch = roll = 0f;
             Coat(coat);
             Tack(english);
@@ -108,6 +125,16 @@ namespace Travelers
             next = Mathf.Min(best + 1, path.Count - 1);
         }
 
+        /// <summary>Leaves the road for one spot (a camp, TravelerCamp): rides there and stops (Arrived).</summary>
+        public void RideTo(Vector3 to)
+        {
+            path.Clear();
+            path.Add(new Vector3(to.x, 0f, to.z));
+            next = 0;
+            follow = null;
+            hold = false;
+        }
+
         /// <summary>The next point it will ride to, or its own spot.</summary>
         public Vector3 Heading => next < path.Count ? path[next] : transform.position;
 
@@ -120,13 +147,33 @@ namespace Travelers
             while (next < path.Count && Flat(path[next] - pos).magnitude < 4f) next++;
             float want = 0f;
             float wantSteer = 0f;
-            if (next < path.Count && !hold)
+            if (follow != null && !follow.gameObject.activeInHierarchy) follow = null;
+            if (follow != null && !hold)
+            {
+                // Riding with a companion: keep a spot a few metres behind and a little to the side, at its pace.
+                Vector3 lf = Flat(follow.transform.forward);
+                if (lf.sqrMagnitude < 1e-4f) lf = Vector3.forward;
+                lf.Normalize();
+                Vector3 side = new Vector3(lf.z, 0f, -lf.x);
+                Vector3 spot = follow.transform.position - lf * followBack + side * followSide;
+                Vector3 to = Flat(spot - pos);
+                float ahead = Vector3.Dot(to, lf);
+                Vector3 aim = Flat(spot + lf * 3f - pos);
+                float wantYaw = Mathf.Atan2(aim.x, aim.z) * Mathf.Rad2Deg;
+                float off = Mathf.DeltaAngle(heading, wantYaw);
+                wantSteer = Mathf.Clamp(off / 35f, -1f, 1f);
+                float top = gaits[Mathf.Min(2, gaits.Length - 1)] * 1.15f;
+                want = Mathf.Clamp(follow.Speed + Mathf.Clamp(ahead * 0.6f, -1.5f, 1.5f), 0f, top);
+                if (Mathf.Abs(off) > 50f) want = Mathf.Min(want, gaits[1] * 0.7f);
+                Gait = want < 0.05f ? 0 : want > gaits[1] * 1.25f ? 2 : 1;
+            }
+            else if (follow == null && next < path.Count && !hold)
             {
                 Vector3 to = Flat(path[next] - pos);
                 float wantYaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
                 float off = Mathf.DeltaAngle(heading, wantYaw);
                 wantSteer = Mathf.Clamp(off / 35f, -1f, 1f);
-                int g = Mathf.Clamp(pace, 1, Mathf.Min(2, gaits.Length - 1));
+                int g = Mathf.Clamp(easy ? 1 : pace, 1, Mathf.Min(2, gaits.Length - 1));
                 want = gaits[g];
                 // A sharp bend is taken at a walk.
                 if (Mathf.Abs(off) > 50f) { want = Mathf.Min(want, gaits[1] * 0.7f); g = 1; }
@@ -226,11 +273,12 @@ namespace Travelers
         {
             CoatName = "";
             if (coatNames == null || coatNames.Length == 0) return;
+            int pick = index;
             index = ((index % coatNames.Length) + coatNames.Length) % coatNames.Length;
             CoatName = coatNames[index];
             Texture2D tex = coatTextures != null && index < coatTextures.Length ? coatTextures[index] : null;
             Color tint = coatTints != null && index < coatTints.Length ? coatTints[index] : Color.white;
-            Color hair = hairTints != null && index < hairTints.Length ? hairTints[index] : Color.white;
+            Color hair = HairShade(hairTints != null && index < hairTints.Length ? hairTints[index] : Color.white, pick);
             var block = new MaterialPropertyBlock();
             foreach (var r in GetComponentsInChildren<Renderer>(true))
             {
@@ -249,6 +297,39 @@ namespace Travelers
                     r.SetPropertyBlock(block, i);
                 }
             }
+        }
+
+        /// <summary>Mane and tail a little different on each traveler's horse, inside the coat's own range: a shade
+        /// lighter or darker, and a touch redder or grayer (never toward blue or green). The same pick gives the same shade.</summary>
+        static Color HairShade(Color hair, int pick)
+        {
+            uint h = unchecked((uint)pick * 2654435761u + 40503u);
+            h ^= h >> 15;
+            h = unchecked(h * 2246822519u);
+            h ^= h >> 13;
+            float u1 = (h & 255u) / 255f, u2 = ((h >> 8) & 255u) / 255f, u3 = ((h >> 16) & 255u) / 255f;
+            float light = Mathf.Lerp(0.86f, 1.12f, u1);
+            Color c = hair * light;
+            if (u2 < 0.5f)
+            {
+                // redder: more red, less blue, as a sun-bleached or chestnut-tinged mane
+                float warm = (0.5f - u2) * 0.14f;
+                c.r *= 1f + warm;
+                c.g *= 1f + warm * 0.3f;
+                c.b *= 1f - warm;
+            }
+            else
+            {
+                // grayer: toward its own lightness, as a few pale or gray hairs through it
+                float lum = c.r * 0.3f + c.g * 0.59f + c.b * 0.11f;
+                c = Color.Lerp(c, new Color(lum, lum, lum), (u2 - 0.5f) * 0.4f);
+            }
+            if (u3 > 0.85f) c *= 0.92f;          // now and then a darker mane than its coat would suggest
+            c.r = Mathf.Clamp01(c.r);
+            c.g = Mathf.Clamp01(c.g);
+            c.b = Mathf.Clamp01(c.b);
+            c.a = hair.a;
+            return c;
         }
 
         bool OnRider(Transform t) => (riderGirl != null && t.IsChildOf(riderGirl)) || (riderBoy != null && t.IsChildOf(riderBoy));
@@ -272,7 +353,15 @@ namespace Travelers
             English = english && englishSaddle != null;
             Show(westernSaddle, !English);
             Show(englishSaddle, English);
-            for (int i = 0; i < pads.Length; i++) Show(pads[i], English && pads[i] != null && pads[i].name.ToLowerInvariant().Contains("white"));
+            // English saddles sit on a pad: any of the colors, white the most often.
+            int pad = -1;
+            if (English && pads.Length > 0)
+            {
+                pad = Random.Range(0, pads.Length);
+                if (Random.value < 0.4f)
+                    for (int i = 0; i < pads.Length; i++) if (pads[i] != null && pads[i].name.ToLowerInvariant().Contains("white")) pad = i;
+            }
+            for (int i = 0; i < pads.Length; i++) Show(pads[i], i == pad);
             bool engBridle = English && englishBridle != null;
             Show(westernBridle, !engBridle);
             Show(englishBridle, engBridle);
@@ -285,6 +374,24 @@ namespace Travelers
                 p.y = seatBase - (English ? EnglishDrop : 0f);
                 seatPoint.localPosition = p;
             }
+        }
+
+        static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+
+        /// <summary>The traveler's load: saddlebags and a bedroll behind the saddle, each in its own color.</summary>
+        public void Pack(bool withBags, bool withRoll, Color bagColor, Color rollColor)
+        {
+            Show(bags, withBags);
+            Show(bedroll, withRoll);
+            var block = new MaterialPropertyBlock();
+            if (bags != null) foreach (var r in bags.GetComponentsInChildren<Renderer>(true)) { r.GetPropertyBlock(block); block.SetColor(BaseColorId, bagColor); r.SetPropertyBlock(block); }
+            if (bedroll != null)
+                foreach (var r in bedroll.GetComponentsInChildren<Renderer>(true))
+                {
+                    r.GetPropertyBlock(block);
+                    block.SetColor(BaseColorId, r.name == "Strap" ? new Color(0.2f, 0.13f, 0.08f) : rollColor);
+                    r.SetPropertyBlock(block);
+                }
         }
 
         static void Show(GameObject go, bool on) { if (go != null && go.activeSelf != on) go.SetActive(on); }

@@ -1,0 +1,454 @@
+"""The ridge between Timber Pond and Hilltop Lookout (B1020-B1029): Hillside Chapel, Ridge Vineyard, Standing Stones.
+
+Called from build_town_art.py (export_ridge(globals()) after the country models, and on its own with --ridge-only),
+so it shares that script's Mesh helpers, materials and export. All of it is original procedural work.
+Models face -Y (Blender front), which lands on Unity +Z. RidgeChapel and RidgeWinery are walk-in rooms: their wall,
+floor and furniture boxes go into colliders.json (any model with boxes there is enterable, kind 5).
+"""
+import json, math, os, random
+
+import bmesh
+from mathutils import Matrix, Vector
+
+RIDGE_MODELS = ["RidgeChapel", "RidgeWinery", "VineRowA", "VineRowB", "GraveRound", "GraveCross", "GraveSlab",
+                "StandingStoneA", "StandingStoneB", "StandingStoneC", "StandingStoneFallen", "AltarStone", "GrapeCart"]
+
+
+def _blob(m, mat, c, s, rng, jitter=0.18, subdiv=1):
+    """A lumpy ellipsoid (leaf masses, stones): an icosphere scaled to s, every vertex pushed in or out a little."""
+    r = bmesh.ops.create_icosphere(m.bm, subdivisions=subdiv, radius=1.0)
+    for v in r["verts"]:
+        k = 1 + rng.uniform(-jitter, jitter)
+        v.co = Vector((c[0] + v.co.x * s[0] * k, c[1] + v.co.y * s[1] * k, c[2] + v.co.z * s[2] * k))
+    m._tag({f for v in r["verts"] for f in v.link_faces}, mat)
+
+
+def _window(m, x, y, z0, w, h, along, t):
+    """A tall country-chapel window with a pointed top, in a wall at x (along='y') or y (along='x'), seen from
+    both sides: dark glass a hair thicker than the wall, white frame and muntins on the outside."""
+    ox = 1 if along == "y" else 0
+    gx, gy = (t + 0.04, w) if along == "y" else (w, t + 0.04)
+    m.box("t_glass", (x, y, z0 + h / 2), (gx, gy, h))
+    d = w / math.sqrt(2)
+    m.box("t_glass", (x, y, z0 + h), (gx, d, d) if along == "y" else (d, gy, d),
+          rot=(math.radians(45), 0, 0) if along == "y" else (0, math.radians(45), 0))
+    sgn = 1 if (x if along == "y" else y) > 0 else -1
+    off = (t / 2 + 0.03) * sgn
+    for dz in (0.0, h / 2, h):                                                    # sill, transom bar, head
+        c = (x + off, y, z0 + dz) if along == "y" else (x, y + off, z0 + dz)
+        m.box("t_trim", c, (0.06, w + 0.2, 0.08) if along == "y" else (w + 0.2, 0.06, 0.08))
+    for k in (-1, 0, 1):                                                          # jambs and the mullion
+        dw = k * (w / 2 + 0.04) if k else 0.0
+        c = (x + off, y + dw, z0 + h / 2) if along == "y" else (x + dw, y + off, z0 + h / 2)
+        m.box("t_trim", c, (0.06, 0.07 if k else 0.04, h) if along == "y" else (0.07 if k else 0.04, 0.06, h))
+
+
+def _roof(m, mat, cx, cy, w, l, z_eave, rise, over=0.5, t=0.16):
+    """Two pitched roof slabs, ridge along y, eaves over the walls by `over`."""
+    a = math.atan2(rise, w / 2)
+    run = w / 2 + over
+    for s in (-1, 1):
+        ex, ez = cx + s * run, z_eave - over * math.tan(a)
+        rx, rz = cx, z_eave + rise
+        L = math.hypot(ex - rx, ez - rz)
+        m.box(mat, ((ex + rx) / 2, cy, (ez + rz) / 2 + t / 2), (L + 0.12, l + 2 * over, t), rot=(0, s * a, 0))
+
+
+def chapel(G):
+    """Hillside Chapel: a white clapboard country chapel on a fieldstone footing, a square bell tower over the
+    entrance with an open belfry and a slate spire, pointed windows, and inside two banks of pews, a raised chancel,
+    an altar, a pulpit and hanging lamps."""
+    Mesh, _prism = G["Mesh"], G["_prism"]
+    m = Mesh("RidgeChapel")
+    W, L, T, F, EH, RISE = 8.0, 14.0, 0.25, 0.30, 5.6, 4.0      # width, length, wall, floor top, eave height, roof rise
+    cols = []
+
+    def solid(mat, c, s, col=True, rot=(0, 0, 0)):
+        m.box(mat, c, s, rot=rot)
+        if col:
+            cols.append((c[0], c[1], c[2], s[0], s[1], s[2]))
+
+    y0, y1 = -L / 2, L / 2
+    # footing and floor
+    m.box("t_stone", (0, 0, F / 2 - 0.05), (W + 0.3, L + 0.3, F + 0.1))
+    solid("t_wood", (0, 0, F - 0.03), (W - 2 * T, L - 2 * T, 0.06))
+    cols.append((0, 0, F / 2, W, L, F))
+    # side walls (white lap siding) with four pointed windows each
+    zw = (F + EH) / 2
+    for sx in (-1, 1):
+        solid("t_siding", (sx * (W / 2 - T / 2), 0, zw), (T, L, EH - F))
+        for wy in (-4.4, -1.5, 1.5, 4.4):
+            _window(m, sx * (W / 2 - T / 2), wy, 1.7, 1.0, 2.5, "y", T)
+        m.box("t_trim", (sx * (W / 2 + 0.02), 0, EH - 0.12), (0.08, L + 0.1, 0.24))         # eave board
+        for cy in (y0, y1):
+            m.box("t_trim", (sx * (W / 2 + 0.02), cy, zw), (0.12, 0.16, EH - F))             # corner boards
+    # back wall (the chancel end) with a round window high in the gable
+    solid("t_siding", (0, y1 - T / 2, zw), (W - 2 * T, T, EH - F))
+    # gable ends: siding prisms under the roof slabs
+    for cy in (y0 + T / 2, y1 - T / 2):
+        _prism(m, "t_siding", (0, cy, EH), W - 0.02, T, RISE * 0.98, along="y")
+    m.cyl("t_glass", (0, y1 - T / 2 - 0.02, EH + 1.3), 0.6, T + 0.04, sides=20, rot=Matrix.Rotation(math.radians(90), 4, 'X'))
+    m.cyl("t_trim", (0, y1 + 0.03, EH + 1.3), 0.72, 0.04, sides=20, rot=Matrix.Rotation(math.radians(-90), 4, 'X'))
+    # front wall with the doorway into the tower porch
+    DW, DH = 1.7, 2.9
+    for sx in (-1, 1):
+        a, b = DW / 2, W / 2 - T
+        solid("t_siding", (sx * (a + b) / 2, y0 + T / 2, zw), (b - a, T, EH - F))
+    solid("t_siding", (0, y0 + T / 2, (F + DH + EH) / 2), (DW, T, EH - F - DH))
+    _roof(m, "t_roof_slate", 0, 0, W, L, EH, RISE)
+    m.box("t_ceiling", (0, 0, EH + 0.05), (W - 2 * T, L - 2 * T, 0.1))                    # flat ceiling inside
+    for ty in (-3.5, 0.0, 3.5):                                                           # tie beams under it
+        m.box("t_wood_old", (0, ty, EH - 0.12), (W - 2 * T, 0.22, 0.22))
+    # the bell tower over the entrance, a porch at its foot
+    TW, TD, TH = 3.4, 3.0, 9.8
+    ty0 = y0 - TD                                                                         # tower front face
+    tcy = y0 - TD / 2
+    m.box("t_stone", (0, tcy, F / 2 - 0.05), (TW + 0.3, TD + 0.3, F + 0.1))
+    solid("t_wood", (0, tcy, F - 0.03), (TW - 2 * T, TD, 0.06), col=False)
+    cols.append((0, tcy, F / 2, TW, TD, F))
+    for sx in (-1, 1):
+        solid("t_siding", (sx * (TW / 2 - T / 2), tcy, (F + TH) / 2), (T, TD, TH - F))
+        a, b = DW / 2, TW / 2 - T
+        solid("t_siding", (sx * (a + b) / 2, ty0 + T / 2, (F + TH) / 2), (b - a, T, TH - F))
+        _window(m, sx * (TW / 2 - T / 2), tcy, 4.6, 0.6, 1.4, "y", T)
+    solid("t_siding", (0, ty0 + T / 2, (F + DH + TH) / 2), (DW, T, TH - F - DH))
+    m.box("t_ceiling", (0, tcy, 3.6), (TW - 2 * T, TD - 0.05, 0.1))                       # porch ceiling
+    _window(m, 0, ty0 + T / 2, 5.4, 0.7, 1.5, "x", T)
+    for sx in (-1, 1):                                                                    # door frame and open doors
+        m.box("t_trim", (sx * (DW / 2 + 0.06), ty0 - 0.03, F + DH / 2), (0.12, 0.1, DH))
+        m.box("t_red", (sx * (DW / 2 + 0.05), ty0 - 0.45, F + DH / 2 - 0.05), (0.06, 0.85, DH - 0.1))
+        m.box("t_trim", (sx * (DW / 2 + 0.06), y0 - 0.03, F + DH / 2), (0.12, 0.1, DH))
+    m.box("t_trim", (0, ty0 - 0.05, F + DH + 0.12), (DW + 0.4, 0.14, 0.24))
+    _prism(m, "t_trim", (0, ty0 - 0.08, F + DH + 0.24), DW + 0.6, 0.1, 0.45, along="y")                  # a little pediment
+    m.box("t_trim", (0, y0 - 0.03, F + DH + 0.08), (DW + 0.24, 0.1, 0.16))
+    for k, (dy, dz) in enumerate(((-0.75, 0.10), (-0.38, 0.2))):                          # front steps
+        solid("t_stone", (0, ty0 + dy * (2 - k) - 0.0, dz / 2), (DW + 1.2, 0.4 + 0.38 * (1 - k), dz))
+    for cy in (ty0, y0):
+        for sx in (-1, 1):
+            m.box("t_trim", (sx * (TW / 2 + 0.02), cy + (0.0 if cy == y0 else 0.02), (F + TH) / 2), (0.14, 0.14, TH - F))
+    m.box("t_trim", (0, tcy, TH - 0.1), (TW + 0.25, TD + 0.25, 0.25))                     # cornice
+    # open belfry: corner posts, a rail, louvered half walls, the bell
+    BZ = TH + 0.15
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            m.box("t_trim", (sx * (TW / 2 - 0.2), tcy + sy * (TD / 2 - 0.2), BZ + 1.3), (0.32, 0.32, 2.6))
+    for (cx, cy, sx_, sy_) in ((0, ty0 + 0.2, TW - 0.4, 0.1), (0, y0 - 0.2, TW - 0.4, 0.1),
+                               (-(TW / 2 - 0.2), tcy, 0.1, TD - 0.4), (TW / 2 - 0.2, tcy, 0.1, TD - 0.4)):
+        m.box("t_trim", (cx, cy, BZ + 0.55), (sx_, sy_, 1.1))
+        for k in range(4):                                                                # louver slats above the rail
+            m.box("t_trim", (cx, cy, BZ + 1.35 + 0.28 * k), (sx_ * 0.98 if sx_ > 1 else 0.06, sy_ * 0.98 if sy_ > 1 else 0.06, 0.05),
+                  rot=((math.radians(30), 0, 0) if sx_ > 1 else (0, math.radians(30), 0)))
+    m.box("t_trim", (0, tcy, BZ + 2.7), (TW + 0.1, TD + 0.1, 0.22))
+    m.box("t_wood_old", (0, tcy, BZ + 0.02), (TW - 0.5, TD - 0.5, 0.05))                  # belfry floor
+    bell = [((0, tcy, BZ + 2.1), 0.12), ((0, tcy, BZ + 2.0), 0.36), ((0, tcy, BZ + 1.6), 0.42), ((0, tcy, BZ + 1.25), 0.6),
+            ((0, tcy, BZ + 1.15), 0.66)]
+    m.lathe("g_gold", bell[::-1], sides=16, tip=False)
+    m.box("t_wood_old", (0, tcy, BZ + 2.25), (TW - 0.6, 0.2, 0.2))                        # headstock
+    # spire: an eight-sided slate cone on a short octagonal drum, a cross on top
+    SZ = BZ + 2.8
+    m.cyl("t_trim", (0, tcy, SZ), 1.55, 0.6, sides=8)
+    m.cyl("t_roof_slate", (0, tcy, SZ + 0.6), 1.6, 6.6, sides=8, r1=0.05)
+    CZ = SZ + 7.1
+    m.box("g_gold", (0, tcy, CZ + 0.5), (0.09, 0.09, 1.1))
+    m.box("g_gold", (0, tcy, CZ + 0.7), (0.6, 0.09, 0.09))
+    # inside: pews, aisle runner, chancel, altar, pulpit, lamps
+    for row in range(7):
+        py = -4.8 + row * 1.15
+        for sx in (-1, 1):
+            px = sx * 2.0
+            solid("t_wood", (px, py, F + 0.23), (2.5, 0.42, 0.04), col=False)            # seat
+            solid("t_wood", (px, py + 0.24, F + 0.52), (2.5, 0.06, 0.55), col=False)    # back
+            for ex in (-1.22, 1.22):
+                m.box("t_wood", (px + ex, py + 0.05, F + 0.42), (0.06, 0.55, 0.84))     # pew ends
+            cols.append((px, py + 0.05, F + 0.42, 2.56, 0.56, 0.84))
+    m.box("t_red", (0, -0.6, F + 0.005), (1.1, 10.4, 0.012))                              # aisle runner
+    CH = 0.36
+    solid("t_wood", (0, 5.45, F + CH / 2), (W - 2 * T, 2.6, CH))                           # chancel step
+    m.box("t_trim", (0, 4.15, F + CH / 2), (W - 2 * T, 0.04, CH))
+    solid("t_wood_old", (0, 5.95, F + CH + 0.48), (2.0, 0.8, 0.96))                        # altar
+    m.box("t_white", (0, 5.95, F + CH + 0.97), (2.15, 0.9, 0.03))
+    m.box("t_white", (0, 5.53, F + CH + 0.72), (1.4, 0.02, 0.5))                           # altar cloth front
+    for ax in (-0.6, 0.6):
+        m.cyl("g_gold", (ax, 5.95, F + CH + 0.98), 0.04, 0.32, sides=8)                    # candlesticks
+        m.cyl("t_white", (ax, 5.95, F + CH + 1.3), 0.022, 0.16, sides=6)
+    m.box("t_wood_old", (0, y1 - T - 0.04, 3.6), (0.12, 0.05, 1.6))                        # the cross on the back wall
+    m.box("t_wood_old", (0, y1 - T - 0.04, 3.95), (0.8, 0.05, 0.12))
+    solid("t_wood_old", (-2.6, 4.7, F + CH + 0.55), (0.9, 0.7, 1.1))                       # pulpit
+    m.box("t_wood", (-2.6, 4.55, F + CH + 1.15), (1.0, 0.6, 0.06), rot=(math.radians(-14), 0, 0))
+    for ly in (-3.0, 1.8):                                                                 # hanging lamps
+        m.box("t_iron", (0, ly, EH - 0.75), (0.02, 0.02, 1.5))
+        m.cyl("t_iron", (0, ly, EH - 1.75), 0.3, 0.26, sides=12, r1=0.12)
+        m.cyl("lamp_bulb", (0, ly, EH - 1.78), 0.26, 0.03, sides=12)
+    m.box("t_wood_old", (0, -6.2, F + 0.45), (1.0, 0.35, 0.9))                             # a hymn-book table by the door
+    cols.append((0, -6.2, F + 0.45, 1.0, 0.35, 0.9))
+    # a lamp over the door outside
+    m.cyl("t_iron", (0, ty0 - 0.25, F + DH + 0.75), 0.12, 0.3, sides=8, r1=0.08)
+    m.cyl("lamp_bulb", (0, ty0 - 0.25, F + DH + 0.72), 0.08, 0.04, sides=8)
+    return m.finish(), cols
+
+
+def winery(G):
+    """Ridge Vineyard's winery: a fieldstone barn with a board-and-batten upper story under a steep roof, its big
+    door slid open; inside, oak barrels on racks along both walls, a tasting counter with bottles at the back."""
+    Mesh, _prism = G["Mesh"], G["_prism"]
+    m = Mesh("RidgeWinery")
+    W, L, T, F, SH, EH, RISE = 11.0, 17.0, 0.45, 0.12, 3.2, 6.0, 4.6
+    cols = []
+
+    def solid(mat, c, s, col=True, rot=(0, 0, 0)):
+        m.box(mat, c, s, rot=rot)
+        if col:
+            cols.append((c[0], c[1], c[2], s[0], s[1], s[2]))
+
+    y0, y1 = -L / 2, L / 2
+    m.box("t_cobble", (0, 0, F / 2 - 0.02), (W - 0.1, L - 0.1, F + 0.04))
+    cols.append((0, 0, F / 2, W, L, F))
+    DW, DH = 3.4, 3.1
+    # stone lower story, timber upper story (inset a little), front and back gables in boards
+    for sx in (-1, 1):
+        solid("t_stone", (sx * (W / 2 - T / 2), 0, SH / 2), (T, L, SH))
+        m.box("t_wood_old", (sx * (W / 2 - 0.18), 0, (SH + EH) / 2), (0.16, L - 0.1, EH - SH))
+        cols.append((sx * (W / 2 - 0.18), 0, (SH + EH) / 2, 0.16, L, EH - SH))
+        for k in range(18):                                                               # battens
+            m.box("t_wood_old", (sx * (W / 2 - 0.08), y0 + 0.5 + k * (L - 1.0) / 17, (SH + EH) / 2), (0.05, 0.08, EH - SH))
+        for wy in (-5.0, 0.0, 5.0):                                                       # small deep windows
+            m.box("t_glass", (sx * (W / 2 - T / 2), wy, 1.9), (T + 0.04, 0.9, 1.0))
+            m.box("t_timber", (sx * (W / 2 + 0.01), wy, 2.45), (0.06, 1.2, 0.12))         # lintel
+            m.box("t_timber", (sx * (W / 2 + 0.01), wy, 1.36), (0.08, 1.1, 0.08))         # sill
+    solid("t_stone", (0, y1 - T / 2, SH / 2), (W - 2 * T, T, SH))
+    m.box("t_wood_old", (0, y1 - 0.18, (SH + EH) / 2), (W - 0.6, 0.16, EH - SH))
+    for sx in (-1, 1):
+        a, b = DW / 2, W / 2 - T
+        solid("t_stone", (sx * (a + b) / 2, y0 + T / 2, SH / 2), (b - a, T, SH))
+    m.box("t_timber", (0, y0 + T / 2, DH + 0.12), (DW + 0.6, T + 0.06, 0.24))               # door header beam
+    m.box("t_wood_old", (0, y0 + 0.18, (SH + EH) / 2 + 0.05), (W - 0.6, 0.16, EH - SH - 0.1))
+    for cy in (y0 + 0.18, y1 - 0.18):
+        _prism(m, "t_wood_old", (0, cy, EH), W - 0.4, 0.16, RISE * 0.97, along="y")
+    for k in range(-5, 6):                                                                # battens on the front
+        m.box("t_wood_old", (k * 1.0, y0 + 0.08, (SH + EH) / 2), (0.08, 0.05, EH - SH))
+    m.box("t_glass", (0, y0 + 0.08, EH + 1.4), (1.1, 0.1, 1.1))                             # hay-loft window
+    m.box("t_timber", (0, y0 + 0.05, EH + 1.4), (1.3, 0.06, 1.3))
+    _roof(m, "t_roof_brown", 0, 0, W, L, EH, RISE, over=0.6)
+    m.box("t_ceiling", (0, 0, EH + 0.04), (W - 0.5, L - 0.5, 0.08))
+    for ty in (-5.6, -2.8, 0.0, 2.8, 5.6):                                                # exposed beams
+        m.box("t_timber", (0, ty, EH - 0.16), (W - 0.5, 0.26, 0.3))
+    m.box("t_timber", (0, 0, EH - 0.45), (0.3, L - 0.5, 0.3))
+    for py in (-2.8, 2.8):                                                                # two posts down the middle
+        solid("t_timber", (0, py, EH / 2), (0.3, 0.3, EH))
+    # the barn door, slid open along its rail to the right
+    m.box("t_iron", (DW * 0.55, y0 - 0.12, DH + 0.35), (DW * 2.3, 0.06, 0.08))
+    solid("t_wood_old", (DW * 0.98, y0 - 0.16, DH / 2 + 0.05), (DW + 0.1, 0.1, DH), col=False)
+    for zz in (0.4, DH / 2, DH - 0.3):
+        m.box("t_timber", (DW * 0.98, y0 - 0.22, zz + 0.05), (DW + 0.1, 0.05, 0.16))
+    m.beam("t_timber", (DW * 0.98 - DW / 2, y0 - 0.22, 0.45), (DW * 0.98 + DW / 2, y0 - 0.22, DH - 0.25), 0.14, 0.05)
+    # barrels on racks along both walls, two high, heads toward the aisle
+    rx = Matrix.Rotation(math.radians(90), 4, 'Y')
+    for sx in (-1, 1):
+        x_in = sx * (W / 2 - T - 0.62)
+        solid("t_timber", (x_in, 0.4, 0.18), (1.1, 12.2, 0.12), col=False)
+        cols.append((x_in, 0.4, 1.0, 1.3, 12.4, 2.0))
+        for k in range(10):
+            by = -5.4 + k * 1.2
+            for tier, bz in enumerate((0.72, 1.74)):
+                if tier == 1 and k in (3, 8):
+                    continue
+                L_ = 1.0
+                m.cyl("t_wood_old", (x_in - sx * L_ / 2, by + 0.4, bz), 0.42, L_, sides=14, rot=Matrix.Rotation(math.radians(90 * sx), 4, 'Y'))
+                for hk in (0.12, 0.88):
+                    m.cyl("t_iron", (x_in - sx * L_ / 2 + sx * hk * L_ - sx * 0.03, by + 0.4, bz), 0.432, 0.06,
+                          sides=14, rot=Matrix.Rotation(math.radians(90 * sx), 4, 'Y'))
+                m.cyl("t_wood", (x_in - sx * L_ / 2 - sx * 0.005, by + 0.4, bz), 0.37, 0.01, sides=14,
+                      rot=Matrix.Rotation(math.radians(-90 * sx), 4, 'Y'))               # the head facing the aisle
+            m.box("t_timber", (x_in, by + 0.4, 1.2), (1.1, 0.12, 0.1))
+    # the tasting counter at the back, shelves of bottles behind it
+    solid("t_wood", (0, 6.0, 0.55), (4.6, 0.7, 1.1))
+    m.box("t_wood_old", (0, 6.0, 1.12), (4.8, 0.85, 0.06))
+    rng = random.Random(1022)
+    for k in range(7):
+        bx = -1.8 + k * 0.6
+        m.cyl("t_green", (bx, 5.95, 1.15), 0.04, 0.24, sides=8)
+        m.cyl("t_green", (bx, 5.95, 1.39), 0.015, 0.1, sides=6)
+    for gx in (-1.2, -0.3, 0.9):                                                          # glasses
+        m.cyl("t_pane", (gx, 5.75, 1.15), 0.03, 0.14, sides=8, r1=0.04)
+    solid("t_wood_old", (0, y1 - T - 0.25, 1.4), (5.2, 0.45, 2.8))
+    for sz in (0.5, 1.1, 1.7, 2.3):
+        m.box("t_wood", (0, y1 - T - 0.48, sz), (5.2, 0.05, 0.04))
+        for k in range(24):
+            if rng.random() < 0.15:
+                continue
+            m.cyl("t_green" if rng.random() < 0.6 else "g_clay", (-2.4 + k * 0.21, y1 - T - 0.35, sz + 0.03), 0.04, 0.3, sides=6)
+    for ly in (-4.0, 0.0, 4.0):                                                            # lamps
+        m.box("t_iron", (0, ly, EH - 0.95), (0.02, 0.02, 1.0))
+        m.cyl("t_iron", (0, ly, EH - 1.7), 0.32, 0.26, sides=12, r1=0.1)
+        m.cyl("lamp_bulb", (0, ly, EH - 1.73), 0.28, 0.03, sides=12)
+    m.cyl("t_iron", (0, y0 - 0.3, DH + 0.7), 0.12, 0.3, sides=8, r1=0.08)
+    m.cyl("lamp_bulb", (0, y0 - 0.3, DH + 0.67), 0.08, 0.04, sides=8)
+    return m.finish(), cols
+
+
+def vine_row(G, name, seed):
+    """20 m of trellised grapevine: posts every 5 m (sunk half a meter so slopes don't show daylight under them),
+    three wires, a gnarled trunk every 1.25 m with its arms along the low wire, a leafy hedge over the wires and
+    bunches of dark grapes under the leaves. Runs along y."""
+    Mesh = G["Mesh"]
+    rng = random.Random(seed)
+    m = Mesh(name)
+    Lh = 10.0
+    for k in range(-2, 2):
+        py = k * 5.0 + 2.5
+        m.box("t_timber", (rng.uniform(-0.03, 0.03), py, 0.72), (0.1, 0.1, 2.45), rot=(rng.uniform(-0.04, 0.04), rng.uniform(-0.04, 0.04), 0))
+    for zw in (0.8, 1.25, 1.65):
+        m.box("t_iron", (0, 0, zw), (0.012, 2 * Lh, 0.012))
+    k = 0
+    y = -Lh + 0.6
+    while y < Lh:
+        top = Vector((rng.uniform(-0.04, 0.04), y, 0.78))
+        mid = Vector((rng.uniform(-0.07, 0.07), y + rng.uniform(-0.08, 0.08), 0.4))
+        m.beam("t_timber", (top.x * 0.3, y, -0.6), mid, 0.075)
+        m.beam("t_timber", mid, top, 0.06)
+        for s in (-1, 1):                                                                  # cordon arms
+            m.beam("t_timber", top, (top.x + rng.uniform(-0.03, 0.03), y + s * 0.6, 0.8), 0.04)
+        y += 1.25
+        k += 1
+    y = -Lh + 0.25
+    while y < Lh - 0.2:                                                                    # dark inner hedge, so the row never looks hollow
+        for zc, sx_ in ((1.2, 0.14), (1.52, 0.15)):
+            _blob(m, "t_vinecore", (rng.uniform(-0.06, 0.06), y + rng.uniform(-0.1, 0.1), zc + rng.uniform(-0.06, 0.06)),
+                  (sx_ * rng.uniform(0.8, 1.2), rng.uniform(0.28, 0.36), rng.uniform(0.16, 0.2)), rng, jitter=0.3, subdiv=0)
+        y += 0.5
+    cards = []                                                                             # leaf sprays on cut-out cards over the hedge
+    li = m.slot("t_vineleaf")
+    y = -Lh + 0.15
+    while y < Lh - 0.1:
+        for zc in (1.0, 1.3, 1.6, 1.85):
+            for side in (-1, 1):
+                if zc > 1.8 and rng.random() < 0.5:
+                    continue
+                c = Vector((side * rng.uniform(0.1, 0.27), y + rng.uniform(-0.12, 0.12), zc + rng.uniform(-0.08, 0.08)))
+                sz = rng.uniform(0.42, 0.62)
+                R = Matrix.Rotation(rng.uniform(-0.7, 0.7), 3, 'Z') @ Matrix.Rotation(side * rng.uniform(-0.2, 0.6), 3, 'Y')
+                u, v = R @ Vector((0, sz / 2, 0)), R @ Vector((0, 0, sz / 2))
+                f = m.bm.faces.new([m.bm.verts.new(c + a * u + b * v) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+                f.material_index = li
+                cards.append((rng.randrange(4), rng.random() < 0.5))
+        y += 0.3
+    for _ in range(14):                                                                    # grape bunches under the leaves
+        gy = rng.uniform(-Lh + 0.5, Lh - 0.5)
+        gx = rng.choice((-1, 1)) * rng.uniform(0.2, 0.3)
+        for k, (dz, r) in enumerate(((0.0, 0.07), (-0.1, 0.045))):
+            _blob(m, "t_grape", (gx + rng.uniform(-0.01, 0.01), gy, 0.95 + dz), (r, r, r * 1.1), rng, jitter=0.15, subdiv=0)
+    ob = m.finish()
+    me = ob.data                                                                           # each card shows one spray of the 2 x 2 atlas
+    leaf = [i for i, mm in enumerate(me.materials) if mm.name == "t_vineleaf"][0]
+    uvl = me.uv_layers[0].data
+    k = 0
+    for p in me.polygons:
+        if p.material_index != leaf:
+            continue
+        cell, flip = cards[k]
+        k += 1
+        cu, cv = (cell % 2) * 0.5, (cell // 2) * 0.5
+        for j, (a, b) in zip(p.loop_indices, ((0, 0), (1, 0), (1, 1), (0, 1))):
+            uvl[j].uv = (cu + (1 - a if flip else a) * 0.5, cv + b * 0.5)
+    return ob
+
+
+def grave(G, kind):
+    Mesh = G["Mesh"]
+    m = Mesh("Grave" + kind)
+    if kind == "Round":                                                                     # rounded-top headstone
+        m.box("t_menhir", (0, 0, 0.42), (0.62, 0.12, 0.84))
+        m.cyl("t_menhir", (0, 0, 0.84), 0.31, 0.12, sides=16, rot=Matrix.Translation((0, 0.06, 0)) @ Matrix.Rotation(math.radians(90), 4, 'X') @ Matrix.Translation((0, 0, -0.06)))
+        m.box("t_menhir", (0, 0, 0.04), (0.78, 0.26, 0.1))
+    elif kind == "Cross":
+        m.box("t_menhir", (0, 0, 0.12), (0.5, 0.36, 0.24))
+        m.box("t_menhir", (0, 0, 0.75), (0.13, 0.12, 1.1))
+        m.box("t_menhir", (0, 0, 1.0), (0.56, 0.12, 0.13))
+    else:                                                                                    # a slab with a low curb
+        m.box("t_menhir", (0, 0, 0.5), (0.55, 0.1, 1.0))
+        _prism = G["_prism"]
+        _prism(m, "t_menhir", (0, 0, 1.0), 0.55, 0.1, 0.16)
+        m.box("t_menhir", (0, 0.95, 0.06), (0.7, 1.9, 0.12))
+    return m.finish()
+
+
+def standing_stone(G, name, h, w, d, seed, lean=0.04, fallen=False):
+    """A rough weathered monolith: a slab, cut twice each way and every corner knocked about, narrowing a little
+    toward a broken, uneven top. Sunk 0.4 m so a slope never shows its foot."""
+    Mesh = G["Mesh"]
+    rng = random.Random(seed)
+    m = Mesh(name)
+    r = bmesh.ops.create_cube(m.bm, size=1.0)
+    bmesh.ops.subdivide_edges(m.bm, edges=list({e for v in r["verts"] for e in v.link_edges}), cuts=2, use_grid_fill=True)
+    zs = h + 0.4
+    for v in m.bm.verts:
+        u = v.co.z + 0.5                                                                    # 0 at the foot, 1 at the top
+        taper = 1.0 - 0.3 * u ** 1.4
+        top = -rng.uniform(0.0, 0.18) * zs if u > 0.99 else 0.0
+        v.co = Vector((v.co.x * w * taper * rng.uniform(0.86, 1.1) + lean * u * zs,
+                       v.co.y * d * taper * rng.uniform(0.8, 1.15),
+                       -0.4 + u * zs + top + rng.uniform(-0.05, 0.05) * (0 < u < 1)))
+    if fallen:                                                                              # tipped over long ago, half sunk
+        for v in m.bm.verts:
+            v.co = Vector((v.co.x, v.co.z - h / 2, -v.co.y * 0.9 + d * 0.25))
+    m._tag(list(m.bm.faces), "t_menhir")
+    return m.finish()
+
+
+def altar_stone(G):
+    Mesh = G["Mesh"]
+    rng = random.Random(1025)
+    m = Mesh("AltarStone")
+    _blob(m, "t_menhir", (0, 0, 0.25), (1.6, 0.9, 0.42), rng, jitter=0.08, subdiv=2)
+    for k in range(5):
+        _blob(m, "t_menhir", (rng.uniform(-2.5, 2.5), rng.uniform(-2.2, 2.2), 0.05), (rng.uniform(0.2, 0.4), rng.uniform(0.2, 0.35), 0.15), rng)
+    return m.finish()
+
+
+def grape_cart(G):
+    """An old two-wheeled wooden cart with a load of picked grapes in crates, parked by the winery."""
+    Mesh = G["Mesh"]
+    m = Mesh("GrapeCart")
+    m.box("t_wood_old", (0, 0, 0.75), (1.5, 2.4, 0.08))
+    for sx in (-1, 1):
+        m.box("t_wood_old", (sx * 0.73, 0, 0.98), (0.05, 2.4, 0.4))
+        m.cyl("t_wood_old", (sx * 0.86, 0.1, 0.55), 0.55, 0.08, sides=16, rot=Matrix.Rotation(math.radians(90), 4, 'Y') @ Matrix.Translation((0, 0, -0.04)))
+        m.cyl("t_iron", (sx * 0.86, 0.1, 0.55), 0.57, 0.06, sides=16, rot=Matrix.Rotation(math.radians(90), 4, 'Y') @ Matrix.Translation((0, 0, -0.03)))
+    m.box("t_wood_old", (0, 0.1, 0.5), (1.8, 0.1, 0.1))
+    for sx in (-0.4, 0.4):
+        m.beam("t_wood_old", (sx, -1.2, 0.75), (sx * 0.6, -2.4, 0.15), 0.08)
+    rng = random.Random(1026)
+    for cx, cy in ((-0.35, -0.6), (0.35, -0.6), (-0.35, 0.3), (0.35, 0.3), (0, 0.95)):
+        m.box("t_wood", (cx, cy, 0.97), (0.6, 0.45, 0.36))
+        for _ in range(4):
+            _blob(m, "t_grape", (cx + rng.uniform(-0.18, 0.18), cy + rng.uniform(-0.12, 0.12), 1.16), (0.13, 0.11, 0.08), rng)
+    return m.finish()
+
+
+def export_ridge(G):
+    clear, export, soften, DATA = G["clear"], G["export"], G["soften"], G["DATA"]
+    boxes = []
+    builders = [("RidgeChapel", lambda: chapel(G)), ("RidgeWinery", lambda: winery(G)),
+                ("VineRowA", lambda: vine_row(G, "VineRowA", 1021)), ("VineRowB", lambda: vine_row(G, "VineRowB", 1027)),
+                ("GraveRound", lambda: grave(G, "Round")), ("GraveCross", lambda: grave(G, "Cross")), ("GraveSlab", lambda: grave(G, "Slab")),
+                ("StandingStoneA", lambda: standing_stone(G, "StandingStoneA", 3.4, 1.3, 0.6, 1)),
+                ("StandingStoneB", lambda: standing_stone(G, "StandingStoneB", 2.4, 1.1, 0.7, 2, lean=-0.03)),
+                ("StandingStoneC", lambda: standing_stone(G, "StandingStoneC", 4.4, 1.5, 0.8, 3, lean=0.02)),
+                ("StandingStoneFallen", lambda: standing_stone(G, "StandingStoneFallen", 3.6, 1.3, 0.7, 4, lean=0.0, fallen=True)),
+                ("AltarStone", lambda: altar_stone(G)), ("GrapeCart", lambda: grape_cart(G))]
+    for name, fn in builders:
+        clear()
+        ob = fn()
+        if isinstance(ob, tuple):
+            ob, cols = ob
+            boxes.append({"m": name, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
+        rough = name.startswith(("StandingStone", "AltarStone"))
+        if rough:
+            soften(ob, angle=55.0)
+        elif name.startswith("VineRow"):
+            soften(ob, angle=70.0)
+        export([ob], name, smooth=rough or name.startswith("VineRow"))
+    path = os.path.join(DATA, "colliders.json")
+    old = json.load(open(path))["models"] if os.path.exists(path) else []
+    keep = [e for e in old if e["m"] not in ("RidgeChapel", "RidgeWinery")]
+    json.dump({"models": keep + boxes}, open(path, "w"))

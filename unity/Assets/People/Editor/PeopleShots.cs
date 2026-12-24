@@ -114,6 +114,17 @@ namespace People.EditorTools
                         Pose(anim, "Idle", 0.25f, 0f);
                         Face(cam, anim);
                         Shoot(anim, cam, render, Path.Combine(dir, $"people-{tag}-face.png"), true);
+                        // Both hands up close, from the front and a little outside (relaxed hands check, Dec 24).
+                        foreach (var (hb, mb, side) in new[] { (HumanBodyBones.LeftHand, HumanBodyBones.LeftMiddleProximal, -1f), (HumanBodyBones.RightHand, HumanBodyBones.RightMiddleProximal, 1f) })
+                        {
+                            var hand = anim.GetBoneTransform(hb);
+                            var mid = anim.GetBoneTransform(mb);
+                            if (hand == null || mid == null) continue;
+                            var c = (hand.position + mid.position) * 0.5f;
+                            cam.transform.position = c + anim.transform.forward * 0.34f + anim.transform.right * (0.16f * side) + Vector3.up * 0.04f;
+                            cam.transform.LookAt(c + Vector3.down * 0.02f);
+                            Shoot(anim, cam, render, Path.Combine(dir, $"people-{tag}-hand-{(side < 0f ? "left" : "right")}.png"), true);
+                        }
                     }
                 }
                 finally { UnityEngine.Object.DestroyImmediate(go); }
@@ -263,6 +274,9 @@ namespace People.EditorTools
                         if (anim == null) continue;
                         anim.applyRootMotion = false; anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                         Pose(anim, "Idle", 0.25f, 0f);
+                        // The resting upper lids of the background people (LateUpdate in play; no player loop here).
+                        var lids = go.GetComponent<RestingEyelids>();
+                        if (lids != null) lids.ApplyNow();
                         Face(cam, anim);
                         Shoot(anim, cam, render, Path.Combine(dir, $"people-{stem.ToLowerInvariant()}-sunlit.png"), true);
                     }
@@ -309,6 +323,20 @@ namespace People.EditorTools
                         : PersonWander.HoursFor(pi != null ? pi.role : "", w.name.Contains("Child"),
                             (w.name + Mathf.RoundToInt(w.transform.position.x) + "," + Mathf.RoundToInt(w.transform.position.z)).GetHashCode());
                     for (int t = 0; t < at.Length; t++) if (at[t] >= hv.x && at[t] < hv.y) counts[t]++;
+                }
+                // Look-alikes: copies of one body (same prefab, outfit aside) standing within 60 m of each other.
+                {
+                    int twins = 0; float nearest = float.MaxValue;
+                    for (int x = 0; x < walkers.Length; x++)
+                        for (int y = x + 1; y < walkers.Length; y++)
+                        {
+                            string bx = walkers[x].name.Replace("(Clone)", "").Split(' ')[0], by = walkers[y].name.Replace("(Clone)", "").Split(' ')[0];
+                            if (!bx.StartsWith("Background_") || bx.Replace("_v1", "").Replace("_v2", "") != by.Replace("_v1", "").Replace("_v2", "")) continue;
+                            float dd = Vector3.Distance(walkers[x].transform.position, walkers[y].transform.position);
+                            nearest = Mathf.Min(nearest, dd);
+                            if (dd < 60f) { twins++; if (twins <= 5) Debug.Log($"[People] look-alike pair: {bx} {dd:0} m apart at {walkers[x].transform.position}"); }
+                        }
+                    Debug.Log($"[People] look-alike probe: {twins} pairs of one body within 60 m, nearest pair {nearest:0} m");
                 }
                 Debug.Log($"[People] hours (all {walkers.Length} placed): " + string.Join(", ", at.Select((t, k) => $"{t:0}h {counts[k]}")));
             }
@@ -680,6 +708,9 @@ namespace People.EditorTools
             if (anim.layerCount > 1) { anim.SetLayerWeight(1, calm); anim.Play("Idle", 1, normalized); }
             anim.Update(0f);
             anim.Update(0f);   // the first update after Rebind only enters the state
+            // The background people's relaxed hands, arms and head (LateUpdate in play; no player loop here).
+            var relax = anim.GetComponent<RelaxedPose>();
+            if (relax != null) { RelaxedPose.logHands = true; relax.ApplyNow(); }
         }
 
         // Skinning only runs in the player loop, so a posed person renders in the bind pose in a batch-mode editor.
