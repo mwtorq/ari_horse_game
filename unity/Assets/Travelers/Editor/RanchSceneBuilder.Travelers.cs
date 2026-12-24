@@ -192,6 +192,9 @@ namespace Ranch.EditorTools
             {
                 packCloth = new Material(lit) { name = "Traveler_PackCloth" };
                 packCloth.SetFloat("_Smoothness", 0.05f);
+                // Wool with stripe bands near the ends (Tools/travelers/pack_blanket.py), tinted per traveler.
+                var wool = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Travelers/Art/pack_blanket.png");
+                if (wool != null) packCloth.SetTexture("_BaseMap", wool);
                 packLeather = new Material(lit) { name = "Traveler_PackLeather" };
                 packLeather.SetFloat("_Smoothness", 0.28f);
                 // Worn grain, scuffs and stitching along the bag's edges (Tools/travelers/pack_leather.py), tinted per traveler.

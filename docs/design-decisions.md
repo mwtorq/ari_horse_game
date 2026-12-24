@@ -343,6 +343,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - 2026-12-24: A hidden unlock opens every place on the world map: tap the map's title row seven times quickly; it also clears the fog, and the sea city stays secret (user: "need a secret code/button sequence/something to unlock all world map landmarks").
 - 2026-12-24: The secret world map unlock is a toggle: seven quick taps on the title show every place, seven more show only the places really found, and real finds are kept the whole time (user: "still keep track of discovered landmarks. if you click 7 times again, revert to only discovered landmarks"),
   and it replaces the 2026-12-24 line "A hidden unlock opens every place on the world map".
+- **Dec 24, 3:05 PM (B1073):** "Make sure all city building steps work", "Adjacent pillars too": every city building's steps and pillars must stand on the ground and lead to its door;
+  `unity/Tools/world/check_floating.py` checks the landmark and shop models (floating stone pieces, and an on-foot walk map from the street with the player's 0.35 m step) before their FBX change.
 
 ## 6. Ranch, barn and house
 
