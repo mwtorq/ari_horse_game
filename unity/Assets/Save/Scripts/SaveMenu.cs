@@ -225,9 +225,13 @@ namespace Saves
             float y = r.y + r.height * 0.06f;
             Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row * 1.6f), "A Horse Chapter", title);
             y += row * 1.7f;
-            Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row), p.playerName + "  ·  " + p.farmName, body);
-            y += row * 0.9f;
-            Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row * 0.8f), "Played " + PlayTime(p.playSeconds) + Wallet(p), body);
+            if (p != null)              // none only in the editor's stills
+            {
+                Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row), p.playerName + "  ·  " + p.farmName, body);
+                y += row * 0.9f;
+                Ranch.RanchHud.Label(new Rect(r.x, y, r.width, row * 0.8f), "Played " + PlayTime(p.playSeconds) + Wallet(p), body);
+            }
+            else y += row * 0.9f;
             y += row * 1.3f;
             Rect b = new Rect(r.x + r.width * 0.2f, y, r.width * 0.6f, row);
             if (Ranch.RanchHud.Button(b, "Continue", button)) Hide();
