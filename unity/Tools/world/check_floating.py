@@ -5,7 +5,14 @@ the model's ground: if nothing is under it for more than 6 cm, the piece floats 
 floating", "Make sure all city building steps work", "Adjacent pillars too").
 
 Run from unity/:  /tmp/bpyenv/bin/python -I Tools/world/check_floating.py -- Assets/World/Art/Models/Town/Lm*.fbx
-Prints one line per floating piece (model, material, center, size, gap) and exits 1 if any were found.
+Prints one line per floating piece (model, material, center, size, gap) and exits 1 if any were found, and for each
+model how much of its roofed floor the player reaches on foot from the street ("--maps=<dir>" saves a top-down map:
+green reached, red roofed but out of reach, purple open but out of reach, dark walls).
+
+Known, accepted results (Dec 24): pieces carried sideways rather than from below are listed but fine (parking
+garage decks on columns, the canal bridge arch, door heads in the apartment towers and science center, the
+station's window sills, mannequin parts, the mall fountain tiers, the Grand Hotel's sills). The Concert Hall's
+closed shells and the Sports Center's seating are out of reach by design; every other model should reach 85% or more.
 """
 import sys
 
