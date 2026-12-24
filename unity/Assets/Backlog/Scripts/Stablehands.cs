@@ -279,7 +279,7 @@ namespace Backlog
         void ShowTraits(Hand h, int u)
         {
             var b = ButtonRect();
-            var r = new Rect(b.xMax + u * 0.6f, b.y + b.height * 0.1f, Mathf.Min(Screen.width * 0.4f, u * 22f), b.height * 0.8f);
+            var r = new Rect(b.xMax + u * 0.6f, b.y + b.height * 0.1f, Mathf.Min(GameScreen.width * 0.4f, u * 22f), b.height * 0.8f);
             GUI.color = new Color(0f, 0f, 0f, 0.5f);
             GUI.DrawTexture(r, Texture2D.whiteTexture);
             GUI.color = Color.white;
@@ -291,7 +291,7 @@ namespace Backlog
         static Rect ButtonRect()
         {
             float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
-            return new Rect(h * 0.5f, Screen.height * 0.42f + h * 2.5f, h * 3.6f, h);
+            return new Rect(h * 0.5f, GameScreen.height * 0.42f + h * 2.5f, h * 3.6f, h);
         }
 
         bool Over(Vector2 gui) => near != null && ButtonRect().Contains(gui);
@@ -319,7 +319,7 @@ namespace Backlog
             }
             if (Time.time < saidUntil && said.Length > 0)
             {
-                var r = new Rect(Screen.width * 0.2f, Screen.height * 0.14f, Screen.width * 0.6f, u * 2.8f);
+                var r = new Rect(GameScreen.width * 0.2f, GameScreen.height * 0.14f, GameScreen.width * 0.6f, u * 2.8f);
                 GUI.color = new Color(0f, 0f, 0f, 0.55f);
                 GUI.DrawTexture(r, Texture2D.whiteTexture);
                 GUI.color = Color.white;

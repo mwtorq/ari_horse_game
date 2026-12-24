@@ -236,7 +236,7 @@ namespace Backlog
         static Rect StartRect()
         {
             float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
-            return new Rect(h * 0.5f, Screen.height * 0.42f, h * 3.4f, h);
+            return new Rect(h * 0.5f, GameScreen.height * 0.42f, h * 3.4f, h);
         }
 
         bool Over(Vector2 gui) => picking || (nearA && (StartRect().Contains(gui) || FreeRect().Contains(gui)));
@@ -262,7 +262,7 @@ namespace Backlog
                 // Three, two, one.
                 int keep = title.fontSize;
                 title.fontSize = Mathf.RoundToInt(u * 4f);
-                Shadowed(new Rect(Screen.width * 0.3f, Screen.height * 0.36f, Screen.width * 0.4f, u * 5f), Mathf.Clamp(Mathf.CeilToInt(goAt - Time.time), 1, 3).ToString());
+                Shadowed(new Rect(GameScreen.width * 0.3f, GameScreen.height * 0.36f, GameScreen.width * 0.4f, u * 5f), Mathf.Clamp(Mathf.CeilToInt(goAt - Time.time), 1, 3).ToString());
                 title.fontSize = keep;
             }
             else if (running)
@@ -270,7 +270,7 @@ namespace Backlog
                 var s = Test[step];
                 int left = Mathf.Max(0, Mathf.CeilToInt(s.time - (Time.time - stepAt)));
                 string extra = s.kind == Kind.Hold ? $"   {Mathf.Min(held, s.need):0}/{s.need:0} s" : "";
-                Shadowed(new Rect(Screen.width * 0.15f, Screen.height * 0.18f, Screen.width * 0.7f, u * 2f),
+                Shadowed(new Rect(GameScreen.width * 0.15f, GameScreen.height * 0.18f, GameScreen.width * 0.7f, u * 2f),
                     $"Movement {step + 1}/{Test.Length}: {s.ask}{extra}   ({left} s)     Marks {total:0.#}");
             }
             else if (nearA)
@@ -286,7 +286,7 @@ namespace Backlog
                 GUI.color = Color.white;
             }
             if (Time.time < bannerUntil)
-                Shadowed(new Rect(Screen.width * 0.15f, Screen.height * 0.26f, Screen.width * 0.7f, u * 6f), banner);
+                Shadowed(new Rect(GameScreen.width * 0.15f, GameScreen.height * 0.26f, GameScreen.width * 0.7f, u * 6f), banner);
         }
 
         // The arena letters, large and plain (B464): a white board with a black letter stands over each marker
@@ -308,7 +308,7 @@ namespace Backlog
                 if (sp.z < 1.5f) continue;
                 bool target = running && Time.time >= goAt && Test[step].kind == Kind.Reach && (Test[step].to - LetterSpots[i]).sqrMagnitude < 1f;
                 float size = Mathf.Clamp(u * 45f / sp.z, u * 1.7f, u * 4.2f) * (target ? 1.35f + 0.1f * Mathf.Sin(Time.time * 5f) : 1f);
-                var r = new Rect(sp.x - size * 0.5f, Screen.height - sp.y - size * 0.5f, size, size);
+                var r = new Rect(sp.x - size * 0.5f, GameScreen.height - sp.y - size * 0.5f, size, size);
                 GUI.color = new Color(0f, 0f, 0f, 0.7f);
                 GUI.DrawTexture(new Rect(r.x - 3f, r.y - 3f, r.width + 6f, r.height + 6f), Texture2D.whiteTexture);
                 GUI.color = target ? new Color(1f, 0.85f, 0.2f) : new Color(1f, 1f, 1f, 0.95f);
@@ -324,7 +324,7 @@ namespace Backlog
         void DrawPicker(int u)
         {
             float w = Ranch.RanchHud.PanelWidth(0.5f), row = Mathf.Max(40f, u * 2.4f), h = row * (Moves.Length + 3.2f);
-            var p = new Rect((Screen.width - w) * 0.5f, Mathf.Max(Ranch.RanchHud.TopInset, (Screen.height - h) * 0.5f), w, h);
+            var p = new Rect((GameScreen.width - w) * 0.5f, Mathf.Max(Ranch.RanchHud.TopInset, (GameScreen.height - h) * 0.5f), w, h);
             GUI.color = new Color(0f, 0f, 0f, 0.78f);
             GUI.DrawTexture(p, Texture2D.whiteTexture);
             GUI.color = Color.white;

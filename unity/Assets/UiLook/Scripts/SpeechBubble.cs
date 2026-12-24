@@ -50,7 +50,7 @@ namespace HorseChapter.UiLook
         {
             Styles(unit);
             float u = unit;
-            float w = Mathf.Min(Screen.width * 0.64f, u * 36f);
+            float w = Mathf.Min(GameScreen.width * 0.64f, u * 36f);
             float pad = u * 1.0f;
             float inner = w - pad * 2f;
             if (!Mathf.Approximately(inner, pagedWidth)) Paginate(inner);
@@ -72,17 +72,17 @@ namespace HorseChapter.UiLook
             if (head.HasValue && cam != null)
             {
                 sp = cam.WorldToScreenPoint(head.Value);
-                onScreen = sp.z > 0.2f && sp.x > 0 && sp.x < Screen.width && sp.y > 0 && sp.y < Screen.height;
+                onScreen = sp.z > 0.2f && sp.x > 0 && sp.x < GameScreen.width && sp.y > 0 && sp.y < GameScreen.height;
             }
             if (onScreen)
             {
-                tip = new Vector2(sp.x, Screen.height - sp.y);
-                float x = Mathf.Clamp(tip.x - w * 0.5f, u, Screen.width - w - u);
-                float y = Mathf.Clamp(tip.y - tailH - h, u * 3f, Screen.height * 0.62f - h);
+                tip = new Vector2(sp.x, GameScreen.height - sp.y);
+                float x = Mathf.Clamp(tip.x - w * 0.5f, u, GameScreen.width - w - u);
+                float y = Mathf.Clamp(tip.y - tailH - h, u * 3f, GameScreen.height * 0.62f - h);
                 r = new Rect(x, y, w, h);
                 tip.y = Mathf.Max(tip.y, r.yMax + u * 0.4f);
             }
-            else r = new Rect((Screen.width - w) * 0.5f, Screen.height * 0.6f - h, w, h);
+            else r = new Rect((GameScreen.width - w) * 0.5f, GameScreen.height * 0.6f - h, w, h);
             Area = new Rect(r.x, r.y - u * 1.6f, r.width, r.height + u * 1.6f + (onScreen ? tailH : 0f));
 
             if (Event.current.type == EventType.Repaint)

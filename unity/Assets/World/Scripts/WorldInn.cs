@@ -42,8 +42,8 @@ namespace World
         {
             // left edge, mid height: clear of the action buttons (bottom right) and the top rows
             float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.1f);
-            float w = Mathf.Min(h * 5.2f, Screen.width * 0.6f);
-            return new Rect(Screen.safeArea.x + h * 0.4f, Screen.height * 0.44f, w, h);
+            float w = Mathf.Min(h * 5.2f, GameScreen.width * 0.6f);
+            return new Rect(GameScreen.safeArea.x + h * 0.4f, GameScreen.height * 0.44f, w, h);
         }
 
         void OnGUI()
@@ -66,11 +66,11 @@ namespace World
             if (fade > 0.001f)
             {
                 GUI.color = new Color(0f, 0f, 0f, fade);
-                GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
+                GUI.DrawTexture(new Rect(0f, 0f, GameScreen.width, GameScreen.height), Texture2D.whiteTexture);
             }
             if (Time.time < noteUntil && note.Length > 0)
             {
-                var r = new Rect(Screen.width * 0.15f, Screen.height * 0.3f, Screen.width * 0.7f, Screen.height * 0.16f);
+                var r = new Rect(GameScreen.width * 0.15f, GameScreen.height * 0.3f, GameScreen.width * 0.7f, GameScreen.height * 0.16f);
                 GUI.color = new Color(0f, 0f, 0f, 0.6f);
                 Ranch.RanchHud.Label(new Rect(r.x + 2f, r.y + 2f, r.width, r.height), note, textStyle);
                 GUI.color = Color.white;

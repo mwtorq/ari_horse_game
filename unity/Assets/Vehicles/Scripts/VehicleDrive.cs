@@ -448,7 +448,7 @@ namespace Vehicles
             {
                 var t = Input.GetTouch(i);
                 bool ended = t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled;
-                if (t.phase == TouchPhase.Began && OverButton(new Vector2(t.position.x, Screen.height - t.position.y))) buttonFingers.Add(t.fingerId);
+                if (t.phase == TouchPhase.Began && OverButton(new Vector2(t.position.x, GameScreen.height - t.position.y))) buttonFingers.Add(t.fingerId);
                 if (buttonFingers.Contains(t.fingerId)) { if (ended) buttonFingers.Remove(t.fingerId); continue; }
                 if (ended) continue;
                 active++; only = t.fingerId; onlyPos = t.position; delta += t.deltaPosition;
@@ -459,7 +459,7 @@ namespace Vehicles
             {
                 if (stickFinger != only) { stickFinger = only; stickOrigin = stickNow = onlyPos; }
                 stickNow = onlyPos;
-                float r = Mathf.Max(40f, (Screen.dpi > 1f ? Screen.dpi : 326f) * 0.42f);
+                float r = Mathf.Max(40f, (GameScreen.dpi > 1f ? GameScreen.dpi : 326f) * 0.42f);
                 Vector2 off = stickNow - stickOrigin;
                 if (off.magnitude > r) stickOrigin = stickNow - off.normalized * r;
                 stick += Vector2.ClampMagnitude((stickNow - stickOrigin) / r, 1f);
@@ -479,8 +479,8 @@ namespace Vehicles
         static Rect ButtonRect()
         {
             float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.075f), w = h * 3.2f;
-            Rect safe = Screen.safeArea;
-            return new Rect(safe.xMax - w - h * 0.4f, Screen.height - safe.y - h * 2.6f, w, h);
+            Rect safe = GameScreen.safeArea;
+            return new Rect(safe.xMax - w - h * 0.4f, GameScreen.height - safe.y - h * 2.6f, w, h);
         }
 
         static bool OverButton(Vector2 gui)
