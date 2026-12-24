@@ -4127,6 +4127,37 @@ def lm_equestrian_in(m):
         pendant(m, x, 30.0, 11.0, drop=1.6, shade="t_iron")
     for k in range(6):                                                  # sponsor boards on the kickboard
         m.box(("t_blue", "t_red", "t_green")[k % 3], (-25.0 + k * 10.0, 43.0 + 0.08, 0.8), (4.0, 0.04, 0.8))
+    # a working indoor school: a pale kickboard, daylight bands, dressage letters, wall mirrors, flags
+    for yw, s in ((y0, 1), (y1, -1)):
+        m.box("t_plaster", (0, yw + s * 0.06, 5.2), (x1 - x0 - 0.2, 0.06, 5.2))           # pale boarding above
+        m.box("t_wood", (0, yw + s * 0.1, 2.62), (x1 - x0 - 0.2, 0.14, 0.12))
+        for k in range(8):
+            bx = -35.0 + k * 10.0
+            m.box("t_wood_old", (bx, yw + s * 0.14, 5.5), (0.3, 0.22, 11.0))            # posts under the trusses
+    for wx in range(-30, 31, 10):
+        m.box("lamp_glass", (wx, y1 - 0.11, 8.5), (5.0, 0.06, 1.2))
+        m.box("lamp_glass", (wx, y0 + 0.11, 8.5), (5.0, 0.06, 1.2))
+    for sx, xe in ((1, x0), (-1, x1)):
+        m.box("t_plaster", (xe + sx * 0.06, 30, 5.2), (0.06, y1 - y0 - 0.2, 5.2))
+        m.box("t_wood", (xe + sx * 0.1, 30, 2.62), (0.14, y1 - y0 - 0.2, 0.12))
+    for q in range(3):                                                    # schooling mirrors on the west end
+        m.box("t_wood", (x0 + 0.14, 24.0 + q * 6.0, 2.6), (0.06, 5.0, 2.8))
+        m.box("t_pane", (x0 + 0.18, 24.0 + q * 6.0, 2.6), (0.03, 4.7, 2.5))
+    for lt, lx, ly in (("A", -30.6, 30.0), ("C", 30.6, 30.0), ("E", 0.0, 43.6), ("B", 0.0, 16.4),
+                       ("K", -20.0, 43.6), ("H", 20.0, 43.6), ("F", -20.0, 16.4), ("M", 20.0, 16.4)):
+        if lt == "B":
+            lx = 6.0
+        m.box("t_white", (lx, ly, 0.5), (0.6, 0.6, 1.0))
+        if ly > 40:
+            text(m, lt, lx, ly - 0.31, 0.6, 0.5, "g_black", depth=0.01)
+        else:
+            m.box("g_black", (lx, ly, 1.02), (0.3, 0.3, 0.02))
+    for k, mt in enumerate(("t_red", "t_white", "t_blue", "t_green", "g_gold", "t_red", "t_white", "t_blue")):
+        m.box(mt, (-31.5 + k * 9.0, y1 - 0.2, 9.9), (1.4, 0.03, 0.9))            # flags along the back wall
+    for jx, jy in ((-15, 30), (0, 24), (15, 34)):                         # flower boxes at the jump wings
+        for s in (-1, 1):
+            m.box("t_white", (jx + s * 2.3, jy, 0.2), (0.6, 0.4, 0.4))
+            bush(m, jx + s * 2.3, jy, 0.5, 0.3, ("t_red", "g_leaf")[(jx + s) % 2 == 0])
     RX0, RX1, RY0, RY1 = -30.0, 30.0, 17.0, 43.0                         # the white rail round the ring
     for y in (RY0, RY1):
         for z in (0.7, 1.3):
