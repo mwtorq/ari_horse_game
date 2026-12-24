@@ -6,7 +6,7 @@ Every asset here is free and may be published in this public repository. The bar
 
 `Assets/Ranch/Art/Models/PaintHorse.fbx`, `Assets/Ranch/Art/Textures/horse_*.jpg` and the app icon `Assets/Ranch/Icon/app_icon.png` (a render of the model) are based on "Horse" (https://sketchfab.com/3d-models/horse-a6f860e43e364619bccb174a1ac7d0c9) by henrysteve973 (https://sketchfab.com/henrysteve973), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
 
-Changes made: scaled to life size, textures resized, a subset of the animation clips kept and renamed, and a Trot clip derived from the walk by `Tools/blender/build_horse.py`. The breed coats in `Assets/Breeds/Art/Textures/horse_coat_*.jpg` and the mer-horse skin `Assets/Backlog/Resources/Backlog/mer_skin.jpg` are recolored from these textures (`Tools/blender/coat_recolor.py`, `Tools/blender/mer_skin.py`), and are under the same license. The original download is not committed.
+Changes made: scaled to life size, textures resized, a subset of the animation clips kept and renamed, and a Trot clip derived from the walk by `Tools/blender/build_horse.py`. The breed coats in `Assets/Breeds/Art/Textures/horse_coat_*.jpg` and the mer-horse skin `Assets/Backlog/Resources/Backlog/mer_skin.jpg` are recolored from these textures (`Tools/blender/coat_recolor.py`, `Tools/blender/dun_marks.py`, `Tools/blender/mer_skin.py`), and are under the same license. The original download is not committed.
 
 ## Opening car — CC BY 4.0 (credit required)
 

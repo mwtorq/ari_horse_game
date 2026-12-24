@@ -171,6 +171,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23 (B676):** the Dark Forest is more substantial and clearly different from the normal forest.
 - **Dec 23 (B688):** the world grows to about **5.6 miles a side** (about 31 sq mi; first asked as 6 mi and 36 sq mi, then "5.6ish miles each side instead"). The ranch, town and nearby farms stay put; the city, gem mine, desert, tundra and both villages move out with the new corners, and the new land gets the places already chosen (B676-B684).
 - **Dec 23 (B689):** Old Town sits by the City Horse Market, on the side toward the ranch and country towns, and Westgate Mall takes Old Town's old spot in the far northeast ("old town should be closer to the horse market/the ranch towns/country area").
+- **Dec 23 (B676-B684, B688):** the bigger world's new land is filled with the places already picked: lighthouse headland, Gull Harbor fishing village, saltmarsh and castle ruins in the northwest with the sea a bit smaller; a bigger old-growth Dark Forest; a river across the south with a covered bridge and fords; hill country with an orchard and lookout; Red Rock Canyon's mesas; pine woods with a logging camp; Eastfield and Juniper Junction (rail stop); the county fairground with a cross-country course; four more homesteads; and the mountain pass with a hut, next to the tundra.
 
 ### Map screen and travel
 
@@ -271,6 +272,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23 (B700):** all game text uses one font, Signika (free, SIL Open Font License), picked by the user for being very readable but still distinctive; the same font on iPhone, iPad and Android. User, same day: "use this font for all text in the game", including lettering painted on signs and notices.
 - **Dec 23 (B701):** when someone talks to you, their words show in a short speech bubble over their head with their name, at most two lines at a time; tap for more. No walls of text.
 - **Dec 23 (B702):** every button is rounded stitched saddle leather with cream text (user's pick over honey wood and painted sign styles).
+- **Dec 23 (B704):** the rule is all buttons and all text: no button or text may skip the leather style or Signika; a CI check enforces it.
 
 ## 9. Horse care and needs
 

@@ -82,6 +82,8 @@ namespace Ranch.EditorTools
                 RanchSceneBuilder.RundownShots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720));
                 try { RanchSceneBuilder.NoticeBoardShots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B235
                 catch (Exception e) { Debug.LogWarning("[Ranch] notice board shots failed: " + e); }
+                try { HorseChapter.UiLook.EditorTools.HudShots.Shots(Path.GetDirectoryName(Path.GetFullPath(shot))); }   // on-screen HUD at device sizes (B703)
+                catch (Exception e) { Debug.LogWarning("[HUD] shots failed: " + e); }
                 try { Backlog.EditorTools.BacklogShots.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B244
                 catch (Exception e) { Debug.LogWarning("[Backlog] shots failed: " + e); }
                 try { Economy.EditorTools.EconomyBuild.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B80, B82, B46
@@ -553,6 +555,10 @@ namespace Ranch.EditorTools
                     cam.transform.position = ct.position + ct.right * 1.3f + ct.forward * 0.4f + Vector3.up * 0.45f;
                     cam.transform.LookAt(ct.position + Vector3.up * 0.16f);
                     Render(cam, Path.Combine(dir, $"ranch-cat-walk-{ci + 1}.png"), 1280, 720);
+                    // Standing square, halfway down and sat (B655): the same model lowers itself into its sit.
+                    foreach (var (catSit, catTag) in new[] { (0f, "stand"), (0.5f, "sitting-down"), (1f, "sat") })
+                        if (catShots[ci].PoseForStill(catSit))
+                            Render(cam, Path.Combine(dir, $"ranch-cat-{catTag}-{ci + 1}.png"), 1280, 720);
                     catShots[ci].ShowWalking(false);
                 }
                 ct.localPosition = catPos;
