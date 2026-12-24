@@ -82,6 +82,8 @@ namespace Ranch.EditorTools
                 RanchSceneBuilder.RundownShots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720));
                 try { RanchSceneBuilder.NoticeBoardShots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B235
                 catch (Exception e) { Debug.LogWarning("[Ranch] notice board shots failed: " + e); }
+                try { HorseChapter.UiLook.EditorTools.HudShots.Shots(Path.GetDirectoryName(Path.GetFullPath(shot))); }   // on-screen HUD at device sizes (B703)
+                catch (Exception e) { Debug.LogWarning("[HUD] shots failed: " + e); }
                 try { Backlog.EditorTools.BacklogShots.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B244
                 catch (Exception e) { Debug.LogWarning("[Backlog] shots failed: " + e); }
                 try { Economy.EditorTools.EconomyBuild.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B80, B82, B46

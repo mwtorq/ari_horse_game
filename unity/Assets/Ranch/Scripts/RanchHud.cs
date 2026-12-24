@@ -215,6 +215,7 @@ namespace Ranch
             style.fontSize = ButtonFont;
             style.wordWrap = true;
             // A button's words keep off its rounded edge.
+            HorseChapter.UiLook.GameSkin.Dress(style);         // every button in leather and Signika (B702)
             Shrink(new Rect(r.x, r.y, r.width - 8f, r.height), text, style);
             bool hit = GUI.Button(r, text, style);
             style.fontSize = was;
@@ -228,6 +229,7 @@ namespace Ranch
             if (Covered) return false;
             int was = style.fontSize;
             style.fontSize = ButtonFont;
+            HorseChapter.UiLook.GameSkin.Dress(style);
             bool hit = GUI.RepeatButton(r, text, style);
             style.fontSize = was;
             return hit;
@@ -235,11 +237,17 @@ namespace Ranch
 
         public static bool Button(Rect r, string text) => Button(r, text, GUI.skin.button);
         public static bool Button(Rect r, Texture image) => !Covered && GUI.Button(r, image);
-        public static bool Button(Rect r, Texture image, GUIStyle style) => !Covered && GUI.Button(r, image, style);
+        public static bool Button(Rect r, Texture image, GUIStyle style)
+        {
+            if (Covered) return false;
+            HorseChapter.UiLook.GameSkin.Dress(style);
+            return GUI.Button(r, image, style);
+        }
         public static bool Button(Rect r, GUIContent content) => Button(r, content, GUI.skin.button);
         public static bool Button(Rect r, GUIContent content, GUIStyle style)
         {
             if (Covered) return false;
+            HorseChapter.UiLook.GameSkin.Dress(style);
             if (content == null || string.IsNullOrEmpty(content.text)) return GUI.Button(r, content, style);
             int was = style.fontSize;
             style.fontSize = ButtonFont;
