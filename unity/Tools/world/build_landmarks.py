@@ -4712,6 +4712,28 @@ def lm_convention_in(m):
     for k in range(3):
         cafe_set(m, x1 - 3.0, -12.0 + k * 3.0, 0.0)
     m.box("t_wood", (x1 - 0.6, -9.0, 0.55), (0.8, 6.0, 1.1))
+    # second pass (B760 realism): an exhibition hall's bones, not a plain box: a polished concrete floor with saw-cut
+    # joints, steel trusses on columns along the walls, a carpet runner from the doors to registration, exit signs
+    tile_floor(m, x0, x1, y0, y1, 0.02, step=3.0)
+    m.box("t_red", (0.0, (y0 + (-16.6)) / 2, 0.034), (3.0, -16.6 - y0 - 0.2, 0.01))
+    for k in range(7):
+        ty = y0 + 3.3 + k * (y1 - y0 - 6.6) / 6
+        m.box("t_iron", (0, ty, 11.2), (x1 - x0 - 0.4, 0.25, 0.25))             # top chord
+        m.box("t_iron", (0, ty, 10.2), (x1 - x0 - 0.4, 0.2, 0.2))               # bottom chord
+        for q in range(14):
+            xa = x0 + 0.4 + q * (x1 - x0 - 0.8) / 14
+            xb = xa + (x1 - x0 - 0.8) / 14
+            m.beam("t_iron", (xa, ty, 10.25), (xb, ty, 11.15), 0.06)              # web diagonals
+        for xe in (x0 + 0.35, x1 - 0.35):
+            m.box("t_iron", (xe, ty, 5.6), (0.4, 0.4, 11.2))                    # a column at each end
+            m.box("t_plaster", (xe, ty, 0.5), (0.7, 0.7, 1.0))                  # its concrete plinth
+    for (ex, ey) in ((-10.0, y0 + 0.25), (10.0, y0 + 0.25), (x0 + 0.25, 8.0), (x1 - 0.25, 8.0)):
+        along_x = abs(ey - y0) < 1.0
+        m.box("t_green", (ex, ey, 3.4), (1.0, 0.06, 0.32) if along_x else (0.06, 1.0, 0.32))
+    for k in range(6):                                                             # acoustic panels high on the side walls
+        py = y0 + 6.0 + k * 6.6
+        for xe, sx in ((x0, 1), (x1, -1)):
+            m.box("t_wall_gray", (xe + sx * 0.08, py, 7.0), (0.1, 4.0, 2.4))
     return 56, 56, 14.2
 
 
