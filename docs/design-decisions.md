@@ -288,6 +288,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23 (B705):** the words on a button always fit on it: they wrap and shrink (to half size at most), and a label that still cannot fit gets shorter words ("Pack feed and water" became "Pack supplies"). The build fails when a menu or riding button label does not fit at iPhone, iPad or Android size. _(Status: built, awaiting your check)_
 - **Dec 23 (B706):** layout code reads the screen from `GameScreen`, never from Unity's `Screen`, so the check stills show the HUD at real device sizes. _(Status: built, awaiting your check)_
 - **Dec 24 (B708):** on a phone held upright, HUD buttons keep a least real size (about a quarter inch tall, from the screen's dots per inch) so they can be tapped and read; tablets and sideways phones keep their sizes. _(Status: built, awaiting your check)_
+- **Dec 24 (B709):** buttons never take up the screen. Riding buttons are a short cluster in the lower right: Get off, then the slower and faster arrows as two small square buttons side by side, then Jump. The three-dot list is a compact panel. The riding HUD covers at most 8% of the screen (15% with the list open), and the middle of the screen stays clear of buttons, on every phone and tablet either way up. _(Status: built, awaiting your check)_
 
 ## 9. Horse care and needs
 
@@ -304,6 +305,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Nov 26 (B53, B261):** muck stalls with the wheelbarrow. **(B48, B262):** a hose to the trough and buckets. _(Status: built, awaiting your check)_
 - **Nov 26 (B89):** a wash rack ("bathe" button later cancelled by the user); built behind the barn (B244). _(Status: built, awaiting your check)_
 - **Nov 26 (B64, D1):** a mower that costs 10 coins, and grass that grows back. _(Status: confirmed by you)_
+- **Dec 23, 9:12 PM (B753):** small to medium water features throughout the landscape (creeks, a river or two, small lakes) where horses can drink. _(Status: planned)_
 
 ## 10. Taming, buying, selling, breeding and training
 
