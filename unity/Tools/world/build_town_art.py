@@ -746,7 +746,9 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
         m.box("t_trim", (0, -hd - 1.45, 2.80), (pw + 0.2, 0.1, 0.18))                                   # fascia
         for x in (-pw / 2 + 0.1, -1.7, 1.7, pw / 2 - 0.1):
             solid("t_trim", (x, -hd - 1.45, 0.09 + 1.31), (0.14, 0.14, 2.62))
-    if room:
+    if room and city and city.get("lobby"):
+        city["lobby"](m, w, d, solid, cols)       # B1091: the city hotel's lobby (build_city_shops.py)
+    elif room:
         # a lived-in room instead of a shop floor (B212): table and chairs, bed, wardrobe, brick hearth, rug, shelf
         quilt = ("t_blue", "t_red", "t_green", "g_clay")[seed % 4]
         m.box(("g_clay", "t_green", "t_blue", "t_red")[seed % 4], (0.2, -1.6, FLOOR + 0.012), (2.6, 1.7, 0.02))      # rug

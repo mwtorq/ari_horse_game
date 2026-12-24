@@ -52,8 +52,8 @@ CITY = {
     "Bea": (14, 40, "bakery", 13.6, 13.6, 3, "t_brick", "c_fac_brick", "t_red", "escape"),
     "Cal": (15, 41, "cafe", 13.6, 13.6, 3, "t_plaster", "c_fac_tile", "t_green", None),
     "Leo": (12, 35, "diner", 20.4, 13.6, 1, "t_brick", "c_fac_brick", "t_red", "diner"),
-    # the Grand Hotel at the street's east end: a 4-bay lobby in a 10-bay, 6-bay deep block of eight storeys
-    "Hotel": (22, 48, "hotel", 13.6, 10.0, 6, "t_plaster", "c_fac_brick", "t_green", "hotel"),
+    # the Grand Hotel at the street's east end: a 6-bay lobby in a 10-bay, 6-bay deep block of eight storeys
+    "Hotel": (22, 48, "hotel", 20.4, 10.0, 6, "t_plaster", "c_fac_brick", "t_green", "hotel"),
 }
 HOTEL_SHELL = (34.0, 20.4)
 STRIPED = {"bakery", "cafe", "diner", "gifts"}
@@ -103,6 +103,124 @@ def pendant(m, x, y, shade):
     m.cyl("lamp_bulb", (x, y, 2.255), 0.235, 0.008, sides=24)
     m.cyl("t_iron", (x, y, 2.42), 0.04, 0.04, sides=8)
     m.cyl("lamp_bulb", (x, y, 2.2), 0.055, 0.09, sides=10, r1=0.04)
+
+
+SKIN = {"c_fac_brick": "t_brick", "c_fac_tile": "t_plaster", "c_fac_concrete": "c_concrete"}
+
+
+def window(m, a, b, z, face, lit_frame, ac=False):
+    """One double-hung window in a wall face. face: (normal x, normal y); (a, b) is the point on the wall face."""
+    nx, ny = face
+    along = (abs(ny), abs(nx))                 # the wall's run direction
+    def at(u, out):                            # u along the wall, out from it
+        return (a + along[0] * u + nx * out, b + along[1] * u + ny * out)
+    def sz(u, out, h):
+        return (along[0] * u + abs(nx) * out, along[1] * u + abs(ny) * out, h)
+    GW, GH = 1.22, 1.72
+    m.box("t_glass", (*at(0, 0.045), z), sz(GW, 0.03, GH))
+    for du in (-GW / 2 - 0.05, GW / 2 + 0.05):
+        m.box(lit_frame, (*at(du, 0.1), z), sz(0.1, 0.16, GH + 0.2))
+    m.box(lit_frame, (*at(0, 0.1), z + GH / 2 + 0.05), sz(GW + 0.2, 0.16, 0.1))
+    m.box(lit_frame, (*at(0, 0.07), z + 0.08), sz(GW, 0.08, 0.06))                # meeting rail of the sashes
+    m.box("c_concrete", (*at(0, 0.12), z - GH / 2 - 0.07), sz(GW + 0.36, 0.22, 0.09))   # sill
+    m.box("c_concrete", (*at(0, 0.08), z + GH / 2 + 0.2), sz(GW + 0.4, 0.14, 0.2))      # lintel
+    if ac:                                                                         # a window air conditioner
+        m.box("t_iron", (*at(0.25, 0.28), z - GH / 2 + 0.24), sz(0.62, 0.5, 0.38))
+        m.box("t_white", (*at(0.25, 0.54), z - GH / 2 + 0.24), sz(0.56, 0.02, 0.3))
+
+
+def upper_walls(m, W, D, y0, n, skin, seed, extra):
+    import random
+    r = random.Random(seed * 7 + 3)
+    frame = "t_trim" if skin != "t_brick" else ("t_trim", "t_green", "g_black")[seed % 3]
+    zc0 = F0 + BAY / 2 + 0.15
+    hx, ym = W / 2, y0 + D / 2
+    # front, then the two sides (the back keeps the city facade); each a thin wall over the facade box
+    m.box(skin, (0, y0 - 0.02, F0 + n * BAY / 2), (W, 0.04, n * BAY))
+    for sx in (-1, 1):
+        m.box(skin, (sx * (hx + 0.02), ym, F0 + n * BAY / 2), (0.04, D, n * BAY))
+    for f in range(n):
+        z = zc0 + f * BAY
+        for k in range(int(round(W / BAY))):
+            window(m, -hx + (k + 0.5) * BAY, y0 - 0.04, z, (0, -1), frame, ac=(r.random() < 0.12 and extra != "hotel"))
+        for sx in (-1, 1):
+            for k in range(int(round(D / BAY))):
+                window(m, sx * (hx + 0.04), y0 + (k + 0.5) * BAY, z, (sx, 0), frame)
+        if f > 0 and skin == "t_brick":                                           # a brick string course per floor
+            m.box("c_concrete", (0, y0 - 0.07, F0 + f * BAY), (W, 0.06, 0.1))
+    # rain downpipes at the front corners, from the parapet to the sidewalk, and flashing on the parapet
+    top = F0 + n * BAY
+    for sx in (-1, 1):
+        m.cyl("t_iron", (sx * (hx - 0.12), y0 - 0.16, 0.05), 0.055, top - 0.1, sides=8)
+        m.box("t_iron", (sx * (hx - 0.12), y0 - 0.16, top - 0.15), (0.2, 0.2, 0.22))
+    m.box("t_iron", (0, y0 - 0.15, top + 0.31), (W + 0.32, 0.06, 0.04))
+
+
+def lobby(m, w, d, solid, cols):
+    """B1091: the Grand Hotel's lobby instead of the inn room: a reception desk with the keeper behind it (Blender
+    y 3.45), a key board, two pairs of sofas round low tables on a big rug, armchairs, columns, potted palms, a
+    luggage cart and brass lamps."""
+    hw, hd = w / 2, d / 2
+    FL = FLOOR
+    # reception desk across the back, the clerk's spot behind it
+    solid("t_wood_old", (0, 2.55, FL + 0.55), (4.2, 0.7, 1.1))
+    m.box("t_plaster", (0, 2.55, FL + 1.13), (4.4, 0.85, 0.06))
+    m.box("g_gold", (0, 2.18, FL + 0.2), (4.2, 0.02, 0.06))
+    m.cyl("g_gold", (1.6, 2.55, FL + 1.16), 0.06, 0.05, sides=10)                  # desk bell
+    m.box("t_white", (-1.2, 2.5, FL + 1.17), (0.4, 0.3, 0.02))                     # the register
+    m.box("t_wood", (0, hd - WT - 0.04, FL + 1.7), (2.4, 0.06, 1.2))               # key board
+    for i in range(12):
+        m.box("g_gold", (-1.0 + (i % 6) * 0.4, hd - WT - 0.09, FL + 1.45 + (i // 6) * 0.45), (0.05, 0.03, 0.12))
+    # seating: two groups either side of the walk to the desk
+    for sx in (-1, 1):
+        cx = sx * (hw * 0.55)
+        m.box("t_red", (cx, -1.0, FL + 0.012), (4.2, 3.4, 0.02))                   # rug
+        solid("t_wood_old", (cx, -1.0, FL + 0.22), (1.1, 0.6, 0.44))               # low table
+        m.cyl("g_cream", (cx, -1.0, FL + 0.44), 0.1, 0.22, sides=10, r1=0.07)      # vase
+        for sy in (-1, 1):                                                         # sofas facing each other
+            y = -1.0 + sy * 1.15
+            solid("t_green", (cx, y, FL + 0.22), (2.0, 0.8, 0.44))
+            m.box("t_green", (cx, y + sy * 0.32, FL + 0.6), (2.0, 0.16, 0.5))
+            for ex in (-1, 1):
+                m.box("t_green", (cx + ex * 0.95, y, FL + 0.52), (0.14, 0.8, 0.22))
+        for k in (-1, 1):                                                          # an armchair at each end
+            ax = cx + sx * 1.9
+            solid("t_green", (ax, -1.0 + k * 0.6, FL + 0.22), (0.8, 0.8, 0.44))
+            m.box("t_green", (ax + sx * 0.33, -1.0 + k * 0.6, FL + 0.62), (0.14, 0.8, 0.55))
+    # columns and palms
+    for sx in (-1, 1):
+        for y in (-2.4, 1.6):
+            solid("t_plaster", (sx * 2.6, y, FL + (CEIL - FL) / 2), (0.45, 0.45, CEIL - FL))
+            m.box("c_concrete", (sx * 2.6, y, CEIL - 0.12), (0.62, 0.62, 0.2))
+            m.box("c_concrete", (sx * 2.6, y, FL + 0.08), (0.6, 0.6, 0.16))
+        for y in (-hd + 1.0, hd - 1.1):
+            px = sx * (hw - 0.9)
+            m.cyl("g_clay", (px, y, FL), 0.3, 0.55, sides=12, r1=0.38)
+            m.cyl("t_wood_old", (px, y, FL + 0.55), 0.05, 1.1, sides=6)
+            for j in range(6):
+                a = j * math.pi / 3
+                m.box("t_green", (px + 0.4 * math.cos(a), y + 0.4 * math.sin(a), FL + 1.62), (0.9, 0.22, 0.03),
+                      rot=(0.35 * math.sin(a), -0.35 * math.cos(a), a))
+    # a brass luggage cart by the desk, floor lamps
+    lx = -2.7
+    m.box("g_gold", (lx, 2.0, FL + 0.15), (0.9, 0.55, 0.04))
+    for ex in (-1, 1):
+        m.box("g_gold", (lx + ex * 0.42, 2.0, FL + 0.95), (0.04, 0.04, 1.6))
+    m.box("g_gold", (lx, 2.0, FL + 1.75), (0.9, 0.04, 0.04))
+    m.box("t_red", (lx - 0.15, 2.0, FL + 0.4), (0.45, 0.3, 0.45))
+    m.box("t_blue", (lx + 0.2, 2.0, FL + 0.32), (0.35, 0.28, 0.3))
+    for sx in (-1, 1):
+        x = sx * (hw - 1.0)
+        m.cyl("g_gold", (x, 0.6, FL), 0.16, 0.03, sides=10)
+        m.cyl("g_gold", (x, 0.6, FL), 0.02, 1.5, sides=6)
+        m.cyl("g_cream", (x, 0.6, FL + 1.5), 0.2, 0.28, sides=12, r1=0.14)
+    for x in (-4.4, 0.0, 4.4):                                                     # chandeliers
+        for y in (-2.2, 1.0):
+            m.box("g_gold", (x, y, (CEIL + 2.6) / 2), (0.02, 0.02, CEIL - 2.6))
+            m.cyl("g_gold", (x, y, 2.55), 0.3, 0.05, sides=16)
+            for j in range(6):
+                a = j * math.pi / 3
+                m.cyl("lamp_bulb", (x + 0.27 * math.cos(a), y + 0.27 * math.sin(a), 2.6), 0.04, 0.1, sides=8)
 
 
 def awning(m, cx, yF, width, col, striped):
@@ -155,8 +273,10 @@ def shell(m, w, d, wall, accent, solid, lay):
             m.box(wall, (x, y0 - 0.06, (3.2 + F0 - 0.5) / 2), (0.45, 0.12, F0 - 0.5 - 3.2))
     m.box("c_concrete", (0, y0 - 0.18, F0 - 0.2), (W + 0.3, 0.36, 0.26))                       # cornice
     m.box("c_concrete", (0, y0 - 0.1, F0 - 0.4), (W + 0.12, 0.2, 0.12))
-    # the upper storeys: the city facade (its windows are in the texture), a cornice and a parapet
+    # the upper storeys: the city facade on the back, and on the street front and both sides a wall of brick, render
+    # or stone with real windows (B1091: the painted facade windows looked flat up close)
     m.box(facade, (0, ym, F0 + n * BAY / 2), (W, D, n * BAY))
+    upper_walls(m, W, D, y0, n, SKIN[facade], S["seed"], extra)
     m.box("c_concrete", (0, ym, F0 + 0.06), (W + 0.18, D + 0.18, 0.12))
     m.box("c_concrete", (0, ym, top - 0.25), (W + 0.5, D + 0.5, 0.22))
     m.box("c_roof", (0, ym, top + 0.05), (W + 0.3, D + 0.3, 0.5))
@@ -350,11 +470,11 @@ def main():
             continue
         W, D = HOTEL_SHELL if first == "Hotel" else (w, d)
         CUR.clear()
-        CUR.update(theme=theme, floors=n, facade=facade, extra=extra, W=W, D=D)
+        CUR.update(theme=theme, floors=n, facade=facade, extra=extra, W=W, D=D, seed=seed)
         lay = {}
         if theme != "hotel":
             lay = {"islands": grid(theme, w, d, theme == "grocery"), "isl_fixed": True}
-        city = {"front": front, "shell": shell, "aisles": aisles, "lay": lay}
+        city = {"front": front, "shell": shell, "aisles": aisles, "lay": lay, "lobby": lobby}
         clear()
         ob, cols = house("Shop_" + first, w, d, F0, wall, "c_roof", True, accent, seed=seed, theme=theme, layout=idx, city=city)
         export(shop_parts(ob), "Shop_" + first)
