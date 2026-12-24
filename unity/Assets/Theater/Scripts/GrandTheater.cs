@@ -639,6 +639,7 @@ namespace Theater
 
         void Applause(float strength)
         {
+            TheaterCrowd.Cheer(stage, strength);
             var clip = Resources.Load<AudioClip>(strength > 0.85f ? "Theater/applause_big" : "Theater/applause");
             if (clip == null) clip = Resources.Load<AudioClip>("Theater/applause");
             if (clip == null) return;
