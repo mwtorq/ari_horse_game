@@ -2916,6 +2916,27 @@ def lm_convention_in(m):
             m.box("t_white", (bx, by + 1.58, 2.6), (3.0, 0.02, 0.5))
             table(m, bx, by - 0.4, 0.0, w=2.0, d=0.8, top="t_white", legs="t_iron")
             display(m, bx + 1.6, by + 0.8, 0.0, 1.0, 0.6, seed=410 + i * 3 + j)
+            m.box(("t_blue", "t_red", "t_wall_gray", "t_green")[(i + 2 * j) % 4], (bx, by + 0.0, 0.015), (5.0, 3.2, 0.01))   # stand carpet
+            m.box("g_black", (bx - 1.0, by + 1.52, 1.7), (1.4, 0.05, 0.85))          # a screen on the back panel
+            m.box("t_sign", (bx - 1.0, by + 1.49, 1.7), (1.25, 0.01, 0.72))
+            m.box("g_black", (bx, by + 1.6, 3.05), (5.0, 0.14, 0.5))               # the name fascia
+            text(m, ("NORTH FARM", "SADDLE CO", "HAYWORKS", "TACK & CO", "EQUINE VET", "OAT MILL", "STABLE TECH",
+                     "HOOF CARE", "RIDE WEAR", "FEED LAB", "BARN BUILD", "GROOM PRO")[i * 3 + j], bx, by + 1.52, 3.05, 0.26, "t_white", depth=0.02)
+            m.cyl("t_iron", (bx + 2.2, by - 1.2, 0.0), 0.03, 1.6, sides=6)          # a roll-up banner
+            m.box(panel[(i + j + 4) % 6], (bx + 2.2, by - 1.17, 1.15), (0.8, 0.02, 1.9))
+    for y in (-8.0, 2.0, 12.0):                                    # lighting trusses with spot lamps
+        m.box("t_iron", (0, y, 9.6), (44.0, 0.4, 0.4))
+        for x in range(-20, 21, 5):
+            m.cyl("g_black", (x, y, 9.0), 0.18, 0.5, sides=8)
+            m.cyl("lamp_bulb", (x, y, 8.98), 0.14, 0.03, sides=8)
+        for x in (-20, 20):
+            m.beam("t_iron", (x, y, 9.8), (x, y, 11.6), 0.04)
+    for k in range(5):                                             # hanging banners over the aisles
+        m.box(panel[k], (-20.0 + k * 10.0, -0.5, 7.4), (2.0, 0.04, 3.0))
+        m.beam("t_iron", (-20.0 + k * 10.0, -0.5, 8.9), (-20.0 + k * 10.0, -0.5, 11.6), 0.02)
+    m.box("t_wood", (-4.5, y1 - 4.5, 1.6), (0.7, 0.5, 1.2))                   # a lectern on the stage
+    m.box("t_blue", (2.0, y1 - 0.26, 5.0), (10.0, 0.02, 5.0))               # the slide on the screen
+    text(m, "HORSE EXPO", 2.0, y1 - 0.3, 6.0, 0.9, "t_white", depth=0.02)
     m.box("g_black", (0.0, y1 - 3.0, 0.5), (14.0, 6.0, 1.0))                # stage with a screen
     m.box("t_white", (0.0, y1 - 0.2, 5.0), (12.0, 0.1, 6.0))
     for r in range(4):
@@ -3124,6 +3145,11 @@ def lm_equestrian_in(m):
     half_barrel(m, "t_roof_green", 70.4, 17.2, 11.0, cy=30.0, n=16, end="t_siding_red")
     for x in range(-30, 31, 10):
         m.box("t_glass", (x, 12.95, 8.5), (5, 0.08, 1.2))
+    for x in (-24, -12, 0, 12, 24):                                     # lamps hung from the roof trusses
+        m.beam("t_iron", (x, 13.2, 11.0 + 0.0), (x, 46.8, 11.0), 0.12)
+        pendant(m, x, 30.0, 11.0, drop=1.6, shade="t_iron")
+    for k in range(6):                                                  # sponsor boards on the kickboard
+        m.box(("t_blue", "t_red", "t_green")[k % 3], (-25.0 + k * 10.0, 43.0 + 0.08, 0.8), (4.0, 0.04, 0.8))
     RX0, RX1, RY0, RY1 = -30.0, 30.0, 17.0, 43.0                         # the white rail round the ring
     for y in (RY0, RY1):
         for z in (0.7, 1.3):
