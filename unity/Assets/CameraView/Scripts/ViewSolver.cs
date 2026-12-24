@@ -33,7 +33,7 @@ namespace CameraView
         public float FovAdd => fovAdd;
 
         /// <summary>Forget the last pose (after a jump cut, mounting, a map trip).</summary>
-        public void Reset() { yawOff = pitchOff = targetYaw = targetPitch = 0f; dist = -1f; yawVel = pitchVel = distVel = waitBetter = 0f; }
+        public void Reset() { yawOff = pitchOff = targetYaw = targetPitch = 0f; dist = -1f; yawVel = pitchVel = distVel = waitBetter = 0f; hasLastFocus = false; }
 
         static readonly RaycastHit[] hits = new RaycastHit[24];
         // Swings to either side and steps up or down from the wanted spot. Rising costs least, swinging more.
@@ -92,6 +92,16 @@ namespace CameraView
             // Leave a view as soon as it starts closing in (not once it is already pressed to the rider, which
             // the first try waited for: CI run 51606711577 had the camera at 1.4-1.7 m and then cutting).
             bool heldBad = heldScore == float.MaxValue || heldClear < want * 0.85f || heldLeaves > 0.3f;
+            // Look a third of a second ahead along the rider's path: a wall corner the horse is about to pass
+            // would block the held view next, so start swinging now, smoothly, instead of cutting when it does.
+            Vector3 ahead = focus;
+            if (hasLastFocus && dt > 0f) ahead += Vector3.ClampMagnitude((focus - lastFocus) / dt, 20f) * 0.35f;
+            lastFocus = focus; hasLastFocus = true;
+            if (!heldBad && (ahead - focus).sqrMagnitude > 0.04f)
+            {
+                Vector3 heldDir = Quaternion.Euler(Mathf.Clamp(pitch + targetPitch, lowestPitch, highestPitch), yaw + targetYaw, 0f) * Vector3.back;
+                if (Clear(ahead, heldDir, want, ignoreA, ignoreB) < want * 0.7f) heldBad = true;
+            }
             if (changed && (heldBad || best < heldScore - 0.6f))
             {
                 if (heldBad || (Mathf.Abs(bestYaw - pendingYaw) < 0.5f && Mathf.Abs(bestPitch - pendingPitch) < 0.5f && (waitBetter += dt) >= 0.2f))
@@ -108,6 +118,7 @@ namespace CameraView
         }
 
         float heldScore = float.MaxValue, heldClear, heldLeaves;
+        Vector3 lastFocus; bool hasLastFocus;
 
         /// <summary>Damped moves: swings away from a blocked view take about a third of a second, coming back
         /// behind the rider about a second; the distance eases in and out, and starts in early, before the
@@ -134,8 +145,9 @@ namespace CameraView
             if (dist < 0f) { dist = target; distVel = 0f; }
             else dist = Mathf.SmoothDamp(dist, target, ref distVel, target < dist ? 0.12f : 0.7f, 12f, dt);
             if (dist > clearNow) { dist = clearNow; distVel = Mathf.Min(distVel, 0f); }   // never through a wall
-            // Only when something is right at the rider is there a cut: the camera would otherwise sit in the rider's head.
-            if (clearNow < 1.2f)
+            // Only when something is right at the rider's head is there a cut (above that it comes in close for a
+            // moment and swings out quickly, which reads as one smooth move instead of a jump).
+            if (clearNow < 0.7f)
             {
                 Vector3 to = Quaternion.Euler(Mathf.Clamp(pitch + targetPitch, lowestPitch, highestPitch), yaw + targetYaw, 0f) * Vector3.back;
                 float c = Clear(focus, to, want, ignoreA, ignoreB);
