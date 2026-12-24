@@ -328,7 +328,9 @@ namespace World.EditorTools
                     position = new Vector3((treeData[k] - x0) / meta.tile, 0f, (treeData[k + 1] - z0) / meta.tile),
                     prototypeIndex = kinds.IndexOf((int)treeData[k + 2]),
                     widthScale = s,
-                    heightScale = s * UnityEngine.Random.Range(0.92f, 1.08f),
+                    // a little height variety, the same on every build (from the tree's position, not an unseeded random),
+                    // so stills and camera test rides repeat
+                    heightScale = s * (0.92f + 0.16f * Mathf.Repeat(Mathf.Sin(treeData[k] * 12.9898f + treeData[k + 1] * 78.233f) * 43758.55f, 1f)),
                     rotation = treeData[k + 4] * Mathf.Deg2Rad,
                     color = Color.white,
                     lightmapColor = Color.white,
@@ -1046,7 +1048,8 @@ namespace World.EditorTools
             try
             {
                 foreach (var who in new[] { "Gary", "Mary", "Frank", "Ray", "Mark", "Gus", "Bea", "Jade", "Ida", "Greta", "Diego", "Leo", "Owen", "Nora",
-                                           "Hank", "Hazel", "Dot", "Amos", "Pearl" })
+                                           "Hank", "Hazel", "Dot", "Amos", "Pearl",
+                                           "Ben", "Gwen", "Cal", "Finn", "Vera" })   // B1099: the other city stores
                 {
                     var door = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
                         .FirstOrDefault(t => t.name.StartsWith("ShopDoor " + who));
@@ -1125,7 +1128,7 @@ namespace World.EditorTools
             Directory.CreateDirectory(Path.GetDirectoryName(outPath));
             File.WriteAllBytes(outPath, tex.EncodeToPNG());
             UnityEngine.Object.DestroyImmediate(tex);
-            rt.Release();
+            global::Ranch.EditorTools.ShotMemory.After(rt);
             Debug.Log("[World] screenshot -> " + outPath);
         }
     }
