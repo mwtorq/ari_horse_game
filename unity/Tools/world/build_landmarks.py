@@ -5232,6 +5232,25 @@ def park_pavilion_in(m):
             m.box("t_trim", (xw - sx * 0.07, wy, F_ + 2.2), (0.03, 1.6, 0.06))
     m.box("t_white", (0, y1 - 0.03, F_ + 0.55), (x1 - x0, 0.05, 1.1))
     m.box("t_trim", (0, y1 - 0.07, F_ + 1.12), (x1 - x0, 0.1, 0.06))
+    # second pass (Unity stills, run 51591688635, showed a bare sage wall): the same wainscot on both faces of the
+    # rental room wall, park prints on it, white ceiling beams, potted palms in the corners and a menu easel
+    for ya, yb in ((y0, -2.7), (-1.3, y1)):
+        for sx in (-1, 1):
+            m.box("t_white", (-4.0 + sx * 0.1, (ya + yb) / 2, F_ + 0.55), (0.04, yb - ya, 1.1))
+            m.box("t_trim", (-4.0 + sx * 0.13, (ya + yb) / 2, F_ + 1.12), (0.08, yb - ya, 0.06))
+    for k, py in enumerate((-4.4, 1.0, 3.6)):
+        painting(m, -3.92, py, F_ + 2.2, 1.2, 0.85, axis='y', sgn=1, seed=760 + k, frame="t_wood")
+    for k in range(6):
+        bx = x0 + 0.4 + k * (x1 - x0 - 0.8) / 5
+        m.box("t_white", (bx, (y0 + y1) / 2, F_ + HH - 0.15), (0.2, y1 - y0 - 0.1, 0.3))
+    plant(m, x1 - 0.8, y0 + 0.8, F_, 1.2)
+    plant(m, -3.3, y1 - 0.8, F_, 1.0)
+    m.beam("t_wood", (-2.6, -4.6, F_), (-2.6, -4.3, F_ + 1.6), 0.03)
+    m.beam("t_wood", (-2.3, -4.6, F_), (-2.6, -4.3, F_ + 1.6), 0.03)
+    m.beam("t_wood", (-2.9, -4.6, F_), (-2.6, -4.3, F_ + 1.6), 0.03)
+    m.box("g_black", (-2.6, -4.5, F_ + 1.15), (0.7, 0.04, 0.85), rot=(math.radians(-10), 0, 0))
+    for q in range(4):
+        m.box("t_white", (-2.6, -4.53, F_ + 1.35 - q * 0.16), (0.5, 0.01, 0.04), rot=(math.radians(-10), 0, 0))
     return w + 6.0, d + 9.6, 0.6 + HH + 2.9
 
 
