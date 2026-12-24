@@ -13,8 +13,10 @@ namespace Ranch
     {
         /// <summary>Resources path of its RanchPlaceMeshes, such as "WorldPlaces/P012".</summary>
         public string resource;
-        /// <summary>The parts that get a mesh back, and which entry of the mesh list each one takes.</summary>
+        /// <summary>The parts that get a mesh back, then the mesh colliders (walls and floors of city landmarks, B760),
+        /// and which entry of the mesh list each one takes: slots holds the filters' entries, then the colliders'.</summary>
         public MeshFilter[] filters;
+        public MeshCollider[] walls;
         public int[] slots;
         /// <summary>The place's middle and size, so its distance is known while nothing is loaded.</summary>
         public Vector3 center, size;
@@ -60,12 +62,14 @@ namespace Ranch
         {
             if (set == null || set.meshes == null) { missing = true; Debug.LogWarning("[Ranch] place meshes missing: " + resource); return; }
             held = set;
-            int n = Mathf.Min(filters != null ? filters.Length : 0, slots != null ? slots.Length : 0);
-            for (int i = 0; i < n; i++)
+            int nf = filters != null ? filters.Length : 0, nw = walls != null ? walls.Length : 0;
+            int n = slots != null ? slots.Length : 0;
+            for (int i = 0; i < n && i < nf + nw; i++)
             {
-                var f = filters[i];
                 int s = slots[i];
-                if (f != null && s >= 0 && s < set.meshes.Length) f.sharedMesh = set.meshes[s];
+                if (s < 0 || s >= set.meshes.Length) continue;
+                if (i < nf) { if (filters[i] != null) filters[i].sharedMesh = set.meshes[s]; }
+                else if (walls[i - nf] != null) walls[i - nf].sharedMesh = set.meshes[s];     // its collision shape is built now
             }
             LoadedCount++;
         }
@@ -76,6 +80,7 @@ namespace Ranch
             request = null;            // a load still running finishes with nothing holding it, and is freed with the rest
             if (held == null) return;
             if (filters != null) foreach (var f in filters) if (f != null) f.sharedMesh = null;
+            if (walls != null) foreach (var w in walls) if (w != null) w.sharedMesh = null;
             held = null;
             LoadedCount--;
         }

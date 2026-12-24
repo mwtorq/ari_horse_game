@@ -70,10 +70,20 @@ namespace Ranch.EditorTools
             var places = world != null ? world.transform.Find("Places") : null;
             if (places == null) { Debug.LogWarning("[Memory] no World/Places: nothing streamed"); return; }
 
-            // A mesh a collider uses stays in the scene anyway (walls and floors must stay solid), so it is left on.
+            // Which places can stream: the same ones RanchMemory switches off by distance.
+            var streamable = new HashSet<Transform>();
+            foreach (Transform child in places) if (Streamable(child, out _)) streamable.Add(child);
+            // A collider inside such a place streams with it (a place out of reach is switched off, colliders and
+            // all, B410), when its mesh is readable, so the game can build its collision shape after loading (city
+            // landmarks use their picture mesh for walls, B760). A mesh any other collider uses stays in the scene.
             var colliderMeshes = new HashSet<Mesh>();
             foreach (var mc in UnityEngine.Object.FindObjectsByType<MeshCollider>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                if (mc.sharedMesh != null) colliderMeshes.Add(mc.sharedMesh);
+            {
+                if (mc.sharedMesh == null) continue;
+                bool inPlace = false;
+                for (var p = mc.transform; p != null; p = p.parent) if (streamable.Contains(p)) { inPlace = true; break; }
+                if (!inPlace || !mc.sharedMesh.isReadable) colliderMeshes.Add(mc.sharedMesh);
+            }
 
             if (AssetDatabase.IsValidFolder(Folder)) AssetDatabase.DeleteAsset(Folder);
             if (!AssetDatabase.IsValidFolder("Assets/Resources")) AssetDatabase.CreateFolder("Assets", "Resources");
@@ -82,19 +92,14 @@ namespace Ranch.EditorTools
             var copies = new Dictionary<Mesh, Mesh>();
             var counted = new HashSet<Mesh>();
             long moved = 0;
-            int count = 0, parts = 0, kept = 0;
+            int count = 0, parts = 0, kept = 0, wallCount = 0;
             // The check place is the one with the most geometry; it is shot as built before anything moves.
             Transform check = null;
             Bounds checkBox = default;
             long checkBytes = 0;
-            foreach (Transform child in places)
+            foreach (var child in streamable)
             {
-                if (child.GetComponentInChildren<Animator>(true) != null) continue;
-                var rs = child.GetComponentsInChildren<Renderer>(true);
-                if (rs.Length == 0) continue;
-                Bounds box = rs[0].bounds;
-                for (int i = 1; i < rs.Length; i++) box.Encapsulate(rs[i].bounds);
-                if (box.size.x > 500f || box.size.z > 500f) continue;
+                Streamable(child, out Bounds box);
                 long g = 0;
                 foreach (var f in child.GetComponentsInChildren<MeshFilter>(true)) g += Geometry(f.sharedMesh);
                 if (g > checkBytes) { checkBytes = g; check = child; checkBox = box; }
@@ -102,14 +107,8 @@ namespace Ranch.EditorTools
             if (check != null) Aim(checkBox.center, checkBox.size, shotDir, "memory-place-built.png", render);
             foreach (Transform child in places)
             {
-                if (child.GetComponent<RanchPlaceStream>() != null) continue;
-                // The same places RanchMemory switches off by distance: no people or animals, not spread out.
-                if (child.GetComponentInChildren<Animator>(true) != null) continue;
-                var rs = child.GetComponentsInChildren<Renderer>(true);
-                if (rs.Length == 0) continue;
-                Bounds box = rs[0].bounds;
-                for (int i = 1; i < rs.Length; i++) box.Encapsulate(rs[i].bounds);
-                if (box.size.x > 500f || box.size.z > 500f) continue;
+                if (child.GetComponent<RanchPlaceStream>() != null || !streamable.Contains(child)) continue;
+                Streamable(child, out Bounds box);
 
                 var filters = new List<MeshFilter>();
                 foreach (var f in child.GetComponentsInChildren<MeshFilter>(true))
@@ -118,18 +117,21 @@ namespace Ranch.EditorTools
                     if (colliderMeshes.Contains(f.sharedMesh)) { kept++; continue; }
                     filters.Add(f);
                 }
-                if (filters.Count == 0) continue;
+                var walls = new List<MeshCollider>();
+                foreach (var mc in child.GetComponentsInChildren<MeshCollider>(true))
+                    if (mc.sharedMesh != null && !colliderMeshes.Contains(mc.sharedMesh)) walls.Add(mc);
+                if (filters.Count == 0 && walls.Count == 0) continue;
 
                 string name = "P" + count.ToString("000");
                 var set = ScriptableObject.CreateInstance<RanchPlaceMeshes>();
                 AssetDatabase.CreateAsset(set, Folder + "/" + name + ".asset");
                 var meshes = new List<Mesh>();
                 var index = new Dictionary<Mesh, int>();
-                var slots = new int[filters.Count];
+                var slots = new int[filters.Count + walls.Count];
                 long bytes = 0;
-                for (int i = 0; i < filters.Count; i++)
+                for (int i = 0; i < slots.Length; i++)
                 {
-                    Mesh m = filters[i].sharedMesh;
+                    Mesh m = i < filters.Count ? filters[i].sharedMesh : walls[i - filters.Count].sharedMesh;
                     if (!index.TryGetValue(m, out int slot))
                     {
                         Mesh keep = m;
@@ -141,7 +143,7 @@ namespace Ranch.EditorTools
                             {
                                 keep = UnityEngine.Object.Instantiate(m);
                                 keep.name = m.name;
-                                NotReadable(keep);
+                                if (i < filters.Count && !UsedByWall(m, walls)) NotReadable(keep);
                                 AssetDatabase.AddObjectToAsset(keep, set);
                                 copies[m] = keep;
                             }
@@ -161,16 +163,19 @@ namespace Ranch.EditorTools
                 var ps = child.gameObject.AddComponent<RanchPlaceStream>();
                 ps.resource = "WorldPlaces/" + name;
                 ps.filters = filters.ToArray();
+                ps.walls = walls.ToArray();
                 ps.slots = slots;
                 ps.center = box.center;
                 ps.size = box.size;
                 foreach (var f in filters) f.sharedMesh = null;
+                foreach (var mc in walls) mc.sharedMesh = null;
                 count++;
                 parts += filters.Count;
+                wallCount += walls.Count;
             }
             AssetDatabase.SaveAssets();
-            Debug.Log($"[Memory] places streamed: {count} places, {parts} parts, {counted.Count} meshes, {moved / 1048576f:0.0} MB of geometry " +
-                      $"load only near the player; {kept} parts share a collider's mesh and stay");
+            Debug.Log($"[Memory] places streamed: {count} places, {parts} parts and {wallCount} mesh colliders, {counted.Count} meshes, {moved / 1048576f:0.0} MB of geometry " +
+                      $"load only near the player; {kept} parts share a mesh with a collider elsewhere and stay");
 
             var checkPs = check != null ? check.GetComponent<RanchPlaceStream>() : null;
             if (checkPs != null) CheckStills(checkPs, shotDir, render);
@@ -205,6 +210,24 @@ namespace Ranch.EditorTools
             cam.transform.LookAt(center);
             try { render(cam, System.IO.Path.Combine(shotDir, file)); }
             finally { cam.transform.SetPositionAndRotation(keepPos, keepRot); }
+        }
+
+        /// <summary>The places RanchMemory switches off by distance: no people or animals, not spread out.</summary>
+        static bool Streamable(Transform child, out Bounds box)
+        {
+            box = default;
+            if (child.GetComponentInChildren<Animator>(true) != null) return false;
+            var rs = child.GetComponentsInChildren<Renderer>(true);
+            if (rs.Length == 0) return false;
+            box = rs[0].bounds;
+            for (int i = 1; i < rs.Length; i++) box.Encapsulate(rs[i].bounds);
+            return box.size.x <= 500f && box.size.z <= 500f;
+        }
+
+        static bool UsedByWall(Mesh m, List<MeshCollider> walls)
+        {
+            foreach (var w in walls) if (w.sharedMesh == m) return true;
+            return false;
         }
 
         static void NotReadable(Mesh m)
