@@ -7,7 +7,7 @@ name: Unity cache for thread branches
 # No Unity and no license: download, unpack, save. It runs only once this file is on main.
 on:
   workflow_run:
-    workflows: ["Unity iOS (SideStore IPA)"]
+    workflows: ["A Horse Chapter build"]
     types: [completed]
     branches: [ongoing]
 

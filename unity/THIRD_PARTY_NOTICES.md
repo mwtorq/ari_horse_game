@@ -73,7 +73,8 @@ No attribution is required. It is recorded here for provenance.
 | red_brick_03 | opening apartment brick wall | [polyhaven.com/a/red_brick_03](https://polyhaven.com/a/red_brick_03) |
 | beige_wall_001 | opening apartment walls and ceiling | [polyhaven.com/a/beige_wall_001](https://polyhaven.com/a/beige_wall_001) |
 | rough_linen | opening couch, pillows, curtains and rug (weave only, recolored) | [polyhaven.com/a/rough_linen](https://polyhaven.com/a/rough_linen) |
-| sunset_jhbcentral (tonemapped HDRI) | the city outside the opening apartment window (perspective crop, `Tools/opening/make_backplate.py`) | [polyhaven.com/a/sunset_jhbcentral](https://polyhaven.com/a/sunset_jhbcentral) |
+| sunset_jhbcentral (tonemapped HDRI) | the opening apartment's old city view (replaced Dec 23, 2026 by the rendered New York view below; `Tools/opening/make_backplate.py` kept) | [polyhaven.com/a/sunset_jhbcentral](https://polyhaven.com/a/sunset_jhbcentral) |
+| belfast_sunset_puresky (2k HDRI), red_brick_03, brick_wall_10, concrete_wall_006, beige_wall_001 (1k diffuse) | sky and building walls of the New York city view outside the opening apartment window, rendered by `Tools/opening/build_nyc_view.py` (the buildings themselves are our own simple models) | [polyhaven.com/a/belfast_sunset_puresky](https://polyhaven.com/a/belfast_sunset_puresky), [polyhaven.com/textures](https://polyhaven.com/textures) |
 | sand_01 | world terrain (desert) | [polyhaven.com/a/sand_01](https://polyhaven.com/a/sand_01) |
 | coast_sand_01 | world terrain (coast) | [polyhaven.com/a/coast_sand_01](https://polyhaven.com/a/coast_sand_01) |
 | aerial_rocks_02 | world terrain (rock) | [polyhaven.com/a/aerial_rocks_02](https://polyhaven.com/a/aerial_rocks_02) |
