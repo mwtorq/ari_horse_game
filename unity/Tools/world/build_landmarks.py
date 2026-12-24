@@ -3125,6 +3125,18 @@ def lm_busdepot_in(m):
         for x in (-12, 0, 12):
             m.box("t_white", (x, y - 4.4, 0.02), (0.15, 6, 0.01))
         benches(m, -14.0, y, 0.24, 3, gap=14.0)
+        if k != 2:                                                        # a bus waiting at the bay
+            bx_ = (-9.0, 6.0, 0.0, 11.0)[k]
+            by_ = y - 3.4
+            m.box(("t_blue", "t_red", "t_green", "t_white")[k], (bx_, by_, 1.75), (12.0, 2.5, 2.7))
+            m.box("t_white", (bx_, by_, 3.15), (12.0, 2.5, 0.1))
+            m.box("t_glass", (bx_, by_, 2.15), (11.2, 2.52, 0.9))
+            m.box("t_glass", (bx_ - 6.01, by_, 2.0), (0.04, 2.2, 1.4))
+            m.box("g_black", (bx_ - 6.03, by_, 3.0), (0.04, 1.8, 0.3))
+            for wx in (-4.0, 4.0):
+                for s_ in (-1, 1):
+                    m.cyl("g_black", (bx_ + wx, by_ + s_ * 1.15, 0.5), 0.5, 0.3, sides=12, rot=RXq(90))
+            m.box("t_iron", (bx_, by_, 0.42), (11.6, 2.3, 0.3))
     # the waiting hall: ticket counter, benches, a departures board, vending machines and restroom doors
     m.box("t_wood", (8.0, y1 - 1.0, 0.55), (6.0, 0.8, 1.1))
     for k in range(3):
