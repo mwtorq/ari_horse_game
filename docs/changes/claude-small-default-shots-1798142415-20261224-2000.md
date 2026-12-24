@@ -1,0 +1,4 @@
+## backlog: Open
+| B1123 | Thread-branch check builds render only the world-farm stills unless asked | built, PR | Coordinator (after thread check builds with all 440 stills ran out of memory, runs 51637869801 and 51652677698) | 2026-12-24 | build.yml plan job: the thread-branch default for stills is now `world-farm` instead of all 440. `[shots: all]` asks for the full set, and `[shots: a,b]` and `[no shots]` work as before. CLAUDE.md says so. The memory thread is freeing memory between still batches so the full set works again. | B610, B1121 |
+## decisions: Builds, CI and repository
+- **Dec 24, 2:00 PM CST (B1123):** Thread-branch check builds render only the `world-farm` stills by default, because the full 440 ran out of memory on the bigger world. Ask for the full set with `[shots: all]`. This replaces the default of all 440 stills on thread branches.
