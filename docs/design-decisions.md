@@ -886,6 +886,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   Phone and tablet builds use no static batching, so each model is held once and nothing is copied.
   Far places keep their meshes out of memory until you come near.
   Every build logs its memory numbers.
+- **Dec 24, 4:45 AM (B806):** coordinator ask: the three-dot list gets a Memory page (row 12) that shows memory now and the highest reached in each place, so play tests give real numbers.
 
 ## 20. Profiles, saves and accounts
 
@@ -929,6 +930,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23, 5:17 PM (B670):** "can we make readme check/IPA/APK one action with 3 steps?" / "parallel steps?": one workflow, `.github/workflows/build.yml`, with the README check, iOS and Android as parallel jobs, each its own check.
   Tags, caches and download pages unchanged.
   _(Status: built, awaiting your check)_
+- **Dec 23, 9:29 PM (B812):** "Mitigate that" (about PRs that conflict on the same README and docs lines): README.md and the design decisions record are kept one sentence per line, and new or changed backlog rows and new decisions go in a per-PR change file in `docs/changes/`, which the build folds into the shared files after each merge into `ongoing`.
 
 ## 22. Assets, licenses and secrets
 
