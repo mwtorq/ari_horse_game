@@ -103,17 +103,46 @@ namespace Rider
             Color tint = FogTint(s);
             RenderSettings.fogColor = Color.Lerp(RenderSettings.fogColor, RenderSettings.fogColor * tint, day);
             RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, RenderSettings.ambientEquatorColor * Color.Lerp(Color.white, tint, 0.6f), day);
+            // Once every terrain takes the fill light (B789) the old boost blew the snow out (about 228 of 255 on
+            // the far hill), so it steps down: 0.2 of a stop and a smaller bounce. Until then the old values stay.
+            bool lit = GroundTakesFill();
             SnowVolume().weight = s == Season.Winter ? day : 0f;
+            snowExposure.postExposure.Override(lit ? 0.2f : 0.4f);
             if (s != Season.Winter) return;
-            RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, RenderSettings.ambientSkyColor * 1.55f, day);
-            RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, RenderSettings.ambientEquatorColor * 1.35f, day);
-            RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, Color.Lerp(RenderSettings.ambientGroundColor, new Color(0.82f, 0.84f, 0.9f), 0.7f), day);
+            RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, RenderSettings.ambientSkyColor * (lit ? 1.3f : 1.55f), day);
+            RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, RenderSettings.ambientEquatorColor * (lit ? 1.15f : 1.35f), day);
+            RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, Color.Lerp(RenderSettings.ambientGroundColor, new Color(0.82f, 0.84f, 0.9f), lit ? 0.5f : 0.7f), day);
+        }
+
+        const string FillKeyword = "_TERRAIN_INSTANCED_PERPIXEL_NORMAL";
+        static float fillCheckAt = -1f;
+        static bool fillLit;
+
+        /// <summary>True when every active terrain's material has the per-pixel normal keyword, without which URP
+        /// terrain takes no ambient light (B754, B789). Checked every few seconds; terrains without a material
+        /// template don't count.</summary>
+        static bool GroundTakesFill()
+        {
+            float now = Application.isPlaying ? Time.unscaledTime : fillCheckAt + 10f;
+            if (now < fillCheckAt) return fillLit;
+            fillCheckAt = now + 3f;
+            bool any = false, all = true;
+            foreach (var t in Terrain.activeTerrains)
+            {
+                var m = t != null ? t.materialTemplate : null;
+                if (m == null) continue;
+                any = true;
+                if (!m.IsKeywordEnabled(FillKeyword)) { all = false; break; }
+            }
+            fillLit = any && all;
+            return fillLit;
         }
 
         static Volume snowVolume;
+        static ColorAdjustments snowExposure;
 
         /// <summary>Winter's brighter exposure (B436): snow under a low winter sun rendered mid-gray (about 150 of 255),
-        /// so a global volume opens the exposure by 0.4 of a stop while snow lies. Priority 1: above the ranch
+        /// so a global volume opens the exposure by 0.4 of a stop while snow lies (0.2 once the terrain takes the fill light, B789). Priority 1: above the ranch
         /// grading (0), below the drawn style's own volume (5), which sets its own exposure.</summary>
         static Volume SnowVolume()
         {
@@ -122,6 +151,7 @@ namespace Rider
             profile.hideFlags = HideFlags.DontSave;
             var color = profile.Add<ColorAdjustments>(false);
             color.postExposure.Override(0.4f);
+            snowExposure = color;
             var go = new GameObject("Snow Light Volume") { hideFlags = HideFlags.DontSave };
             snowVolume = go.AddComponent<Volume>();
             snowVolume.isGlobal = true;
