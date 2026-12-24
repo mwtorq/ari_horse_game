@@ -2,6 +2,18 @@
  "note": "City landmarks from Tools/world/build_landmarks.py. Unity local: x, z footprint w x d centred on the origin at the paving top; door at +z (front); blocks 4 = a 2 x 2 group (126 m).",
  "landmarks": [
   {
+   "m": "LM_ApartmentTowers",
+   "title": "Riverside Apartments",
+   "w": 46.0,
+   "d": 34.0,
+   "h": 84.0,
+   "door": [
+    0.0,
+    17.0
+   ],
+   "blocks": 1
+  },
+  {
    "m": "LM_Aquarium",
    "title": "City Aquarium",
    "w": 52.0,
@@ -22,6 +34,42 @@
    "door": [
     0.0,
     16.0
+   ],
+   "blocks": 1
+  },
+  {
+   "m": "LM_Carousel",
+   "title": "Carousel Plaza",
+   "w": 40.0,
+   "d": 40.0,
+   "h": 10.0,
+   "door": [
+    0.0,
+    20.0
+   ],
+   "blocks": 1
+  },
+  {
+   "m": "LM_Cinema",
+   "title": "Majestic Cinema",
+   "w": 26.0,
+   "d": 54.0,
+   "h": 21.0,
+   "door": [
+    0.0,
+    27.0
+   ],
+   "blocks": 1
+  },
+  {
+   "m": "LM_CityPool",
+   "title": "City Pool",
+   "w": 56.0,
+   "d": 50.0,
+   "h": 6.0,
+   "door": [
+    0.0,
+    25.0
    ],
    "blocks": 1
   },
@@ -62,11 +110,47 @@
    "blocks": 1
   },
   {
+   "m": "LM_GlassTower",
+   "title": "Harbor Point Tower",
+   "w": 32.0,
+   "d": 32.0,
+   "h": 138.0,
+   "door": [
+    0.0,
+    16.0
+   ],
+   "blocks": 1
+  },
+  {
    "m": "LM_HorsePlaza",
    "title": "Horse and Rider Plaza",
    "w": 44.0,
    "d": 44.0,
    "h": 11.2,
+   "door": [
+    0.0,
+    22.0
+   ],
+   "blocks": 1
+  },
+  {
+   "m": "LM_HotelTower",
+   "title": "Crown Hotel",
+   "w": 44.0,
+   "d": 42.0,
+   "h": 86.0,
+   "door": [
+    0.0,
+    21.0
+   ],
+   "blocks": 1
+  },
+  {
+   "m": "LM_IceRink",
+   "title": "City Ice Rink",
+   "w": 56.0,
+   "d": 44.0,
+   "h": 13.0,
    "door": [
     0.0,
     22.0

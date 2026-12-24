@@ -176,6 +176,58 @@ def sign(m, x, y, z, w, h, mat="t_sign"):
     m.box(mat, (x, y - 0.12, z), (w, 0.04, h))
 
 
+FONT5 = {  # 5 x 7 sign letters, rows top to bottom
+    "A": "01110 10001 10001 11111 10001 10001 10001", "B": "11110 10001 10001 11110 10001 10001 11110",
+    "C": "01111 10000 10000 10000 10000 10000 01111", "D": "11110 10001 10001 10001 10001 10001 11110",
+    "E": "11111 10000 10000 11110 10000 10000 11111", "F": "11111 10000 10000 11110 10000 10000 10000",
+    "G": "01111 10000 10000 10011 10001 10001 01111", "H": "10001 10001 10001 11111 10001 10001 10001",
+    "I": "11111 00100 00100 00100 00100 00100 11111", "J": "00111 00001 00001 00001 00001 10001 01110",
+    "K": "10001 10010 10100 11000 10100 10010 10001", "L": "10000 10000 10000 10000 10000 10000 11111",
+    "M": "10001 11011 10101 10101 10001 10001 10001", "N": "10001 11001 10101 10101 10011 10001 10001",
+    "O": "01110 10001 10001 10001 10001 10001 01110", "P": "11110 10001 10001 11110 10000 10000 10000",
+    "Q": "01110 10001 10001 10001 10101 10010 01101", "R": "11110 10001 10001 11110 10100 10010 10001",
+    "S": "01111 10000 10000 01110 00001 00001 11110", "T": "11111 00100 00100 00100 00100 00100 00100",
+    "U": "10001 10001 10001 10001 10001 10001 01110", "V": "10001 10001 10001 10001 10001 01010 00100",
+    "W": "10001 10001 10001 10101 10101 11011 10001", "X": "10001 10001 01010 00100 01010 10001 10001",
+    "Y": "10001 10001 01010 00100 00100 00100 00100", "Z": "11111 00001 00010 00100 01000 10000 11111",
+}
+
+
+def text(m, string, x, y, z, hgt, mat="t_white", vertical=False, depth=0.08):
+    """Raised block lettering on a wall facing -y, centred at (x, z): each letter is built from bars (runs of a
+    5 x 7 grid), like cut-out sign letters. vertical=True stacks the letters downward (a blade sign)."""
+    cell = hgt / 7.0
+    lw = cell * 5
+    gap = cell * 1.4
+    n = len(string)
+    tot = n * lw + (n - 1) * gap if not vertical else n * hgt + (n - 1) * gap
+    for i, ch in enumerate(string.upper()):
+        rows = FONT5.get(ch)
+        if not rows:
+            continue
+        if vertical:
+            ox, oz = x - lw / 2, z + tot / 2 - i * (hgt + gap)
+        else:
+            ox, oz = x - tot / 2 + i * (lw + gap), z + hgt / 2
+        for r, row in enumerate(rows.split()):
+            c = 0
+            while c < 5:
+                if row[c] == "1":
+                    c1 = c
+                    while c1 < 5 and row[c1] == "1":
+                        c1 += 1
+                    m.box(mat, (ox + (c + c1) / 2 * cell, y - depth / 2, oz - (r + 0.5) * cell), ((c1 - c) * cell, depth, cell * 1.02))
+                    c = c1
+                else:
+                    c += 1
+
+
+def bush(m, x, y, z, r, mat="g_leaf"):
+    rings = [(Vector((x, y, z + r * 1.3 * math.sin(t))), r * (0.55 + 0.45 * math.cos(t)) * (1.0 if t < 1.5 else 0.2))
+             for t in [math.pi / 2 * k / 4 for k in range(5)]]
+    m.lathe(mat, rings, sides=9, jitter=0.08, tip=False)
+
+
 def rooftop(m, w, d, z, seed=0):
     """Plant on a flat roof: a stair house, air handlers with fan grilles, vent stacks and a low railing."""
     import random
@@ -200,7 +252,7 @@ def forecourt(m, w, y, lamps=True, benches=2, planters=4, mat="c_pave"):
         if abs(x) < 4.0:
             continue
         m.box("t_stone", (x, y - 6.5, 0.4), (1.6, 1.6, 0.8))
-        m.cyl("g_leaf", (x, y - 6.5, 0.8), 0.8, 1.0, sides=10, r1=0.4)
+        bush(m, x, y - 6.5, 0.75, 0.85)
     if lamps:
         for x in (-w / 2 + 1.0, w / 2 - 1.0):
             m.cyl("t_iron", (x, y - 7.6, 0), 0.1, 4.2, sides=8)
@@ -246,7 +298,8 @@ def post_office(m):
     door(m, -1.4, -d / 2 - 0.7, 2.2, 3.8)
     door(m, 1.4, -d / 2 - 0.7, 2.2, 3.8)
     steps(m, 10.0, -d / 2 - 2.6, 4)
-    m.box("t_blue", (0, -d / 2 - 0.82, 7.0), (6.5, 0.06, 0.9))           # blue fascia band
+    m.box("t_blue", (0, -d / 2 - 0.82, 7.0), (7.6, 0.06, 1.0))           # blue fascia band with the name
+    text(m, "POST OFFICE", 0, -d / 2 - 0.85, 7.0, 0.56, "t_white")
     for x in (-8, 8):                                                     # flagpoles and mailboxes out front
         m.cyl("t_iron", (x, -d / 2 - 4.5, 0), 0.08, 11.0, sides=8)
         m.box("t_red", (x + 0.12, -d / 2 - 4.5, 9.6), (0.04, 2.2, 1.3))
@@ -279,7 +332,7 @@ def bank(m):
         windows(m, 'x', s * w / 2, -d / 2 + 3, d / 2 - 3, 3, 13, 4, 2, 1.8, 3.4, frame="t_iron")
     m.box("t_roof_green", (0, 2, h + 1.8), (w * 0.55, d * 0.5, 3.0))       # attic storey with a copper roof
     m.box("t_trim", (0, 2, h + 0.4), (w * 0.6, d * 0.55, 0.3))
-    m.box("g_gold", (0, -d / 2 - 3.9, zt - 0.5), (8.0, 0.08, 0.6))         # gilded name band
+    text(m, "CITY BANK", 0, -d / 2 - 4.18, zt - 0.45, 0.62, "g_gold")       # gilded letters on the frieze
     forecourt(m, w, -d / 2 - 5.2, lamps=False, benches=2, planters=4)
     for k in range(16):                                                   # dentils under the cornice
         m.box("t_trim", (-w / 2 + 1 + k * (w - 2) / 15, -d / 2 - 0.1, h - 0.65), (0.3, 0.3, 0.3))
@@ -316,6 +369,7 @@ def dept_store(m):
     for x in (-4.5, 4.5):
         m.cyl("t_iron", (x, -d / 2 - 3.9, 0), 0.12, 5.1, sides=8)
     m.box("t_red", (0, -d / 2 - 1.05, h - 1.5), (9.0, 0.1, 2.0))          # red name panel high on the tower
+    text(m, "HARTWELL", 0, -d / 2 - 1.1, h - 1.5, 1.1, "t_white")
     clock(m, "LM_DeptStore", (0, -d / 2 - 1.05, h - 5.0), '-y', 1.4)
     rooftop(m, w, d, h + 1.3, 3)
     forecourt(m, w, -d / 2 - 2.2, benches=2, planters=6)
@@ -352,9 +406,8 @@ def aquarium(m):
     m.box("t_white", (0, -d / 2 - 2.5, 5.0), (16.0, 6.0, 0.35))           # entrance canopy
     for x in (-7, 7):
         m.cyl("t_white", (x, -d / 2 - 5.0, 0.8), 0.18, 4.2, sides=10)
-    m.box("t_blue", (0, -d / 2 + 0.8, 8.4), (14.0, 0.12, 1.6))            # blue name band with a wave stripe
-    for k in range(10):
-        m.box("t_white", (-6.3 + k * 1.4, -d / 2 + 0.72, 8.4 + 0.3 * math.sin(k)), (0.9, 0.05, 0.25))
+    m.box("t_blue", (0, -d / 2 + 0.55, 8.4), (16.0, 0.3, 1.8))            # blue name band
+    text(m, "AQUARIUM", 0, -d / 2 + 0.4, 8.4, 1.1, "t_white")
     # outdoor seal pool and a whale tail sculpture by the door
     m.cyl("c_concrete", (-15, -d / 2 - 8, 0), 6.0, 1.0, sides=28)
     m.cyl("t_water", (-15, -d / 2 - 8, 0.85), 5.6, 0.1, sides=28)
@@ -499,11 +552,10 @@ def parking_garage(m):
     for k in range(lv):                                                   # the ramp
         z = k * 3.2
         m.box("c_patch", (-w / 2 + 6, 0, z + 1.75), (8.0, 20.0, 0.3), rot=(math.radians(9), 0, 0))
-    m.box("t_blue", (0, -d / 2 - 0.3, 2.4), (6.0, 0.2, 1.6))              # big blue P sign at the entrance
-    m.box("t_white", (-0.5, -d / 2 - 0.42, 2.4), (0.35, 0.04, 1.2))
-    m.box("t_white", (0.1, -d / 2 - 0.42, 2.75), (0.9, 0.04, 0.35))
-    m.box("t_white", (0.45, -d / 2 - 0.42, 2.45), (0.2, 0.04, 0.6))
-    m.box("t_white", (0.1, -d / 2 - 0.42, 2.12), (0.9, 0.04, 0.22))
+    m.box("t_blue", (0, -d / 2 - 0.3, 2.3), (10.0, 0.2, 1.7))             # blue sign over the entrance
+    text(m, "PARKING", 0, -d / 2 - 0.44, 2.3, 1.0, "t_white")
+    m.box("t_blue", (w / 2 - 5, -d / 2 - 0.2, 19.0), (5.0, 0.2, 6.0))       # tall P panel on the corner
+    text(m, "P", w / 2 - 5, -d / 2 - 0.34, 19.0, 4.2, "t_white")
     m.box("t_red", (-10, -d / 2 - 2, 1.0), (4.0, 0.12, 0.12))              # barrier arm and booth
     m.box("c_fac_glass", (-14, -d / 2 - 2, 1.3), (2.0, 2.0, 2.6))
     for k in range(7):                                                    # parked cars on the top deck, as low boxes
@@ -560,6 +612,10 @@ def sports_center(m):
         m.box("t_glass", (ax + math.cos(a) * 30.05, ay + math.sin(a) * 30.05, 3.0), (0.1, 6.0, 4.0), rot=(0, 0, a))
     dome(m, (ax, ay, 14.3), 30.0, h=7.0, mat="t_white", sides=36, lantern=False)
     m.box("t_white", (ax, ay - 32.0, 5.0), (16.0, 6.0, 0.4))              # entrance canopy
+    m.box("t_blue", (ax, ay - 35.05, 6.2), (16.0, 0.12, 1.8))
+    text(m, "SPORTS CENTER", ax, ay - 35.12, 6.2, 0.9, "t_white")
+    for x in (-7.5, 7.5):
+        m.cyl("t_white", (ax + x, ay - 34.6, 0.3), 0.2, 4.7, sides=10)
     # outdoor track and pitch on the south-east
     tx, ty = 22.0, -26.0
     def oval(mat, a, b, z, th):
@@ -616,9 +672,20 @@ def zoo(m):
     pts = [Vector((math.cos(math.pi * k / 16) * 6.0, -62.0, 8.0 + math.sin(math.pi * k / 16) * 3.5)) for k in range(17)]
     for p, q in zip(pts, pts[1:]):
         m.beam("t_iron", p, q, 0.3)
-    m.box("t_green", (0, -62.3, 10.2), (7.0, 0.12, 1.4))
-    for k in range(5):                                                     # leaping animals cut from iron on the arch
-        m.box("g_gold", (-2.8 + k * 1.4, -62.42, 10.2), (0.8, 0.04, 0.5 + 0.2 * (k % 2)))
+    m.box("t_green", (0, -62.3, 10.2), (8.4, 0.12, 2.0))
+    text(m, "CITY ZOO", 0, -62.38, 10.2, 1.2, "g_gold")
+    for k in range(15):                                                   # wall piers with stone caps and posters
+        for sgn in (-1, 1):
+            x = sgn * (10.5 + k * 3.6)
+            if abs(x) > 61:
+                continue
+            m.box("t_brick", (x, -62.25, 2.2), (0.7, 0.5, 4.4))
+            m.box("t_trim", (x, -62.25, 4.5), (0.9, 0.7, 0.2))
+        if k % 3 == 1:
+            for sgn in (-1, 1):
+                m.box(("g_orange", "t_blue", "t_green")[k % 3], (sgn * (12.3 + k * 3.6), -62.56, 2.2), (2.0, 0.05, 2.6))
+                m.box("t_trim", (sgn * (12.3 + k * 3.6), -62.54, 2.2), (2.2, 0.04, 2.8))
+    m.box("t_trim", (0, -62.0, 4.1), (126.0, 1.2, 0.2))
     for s in (-1, 1):                                                      # side walls of the zoo
         m.box("t_brick", (s * 62.0, 0, 1.5), (1.0, 126.0, 3.0))
     m.box("t_brick", (0, 62.0, 1.5), (126.0, 1.0, 3.0))
@@ -761,14 +828,22 @@ def hotel_tower(m):
     m.box("t_plaster", (0, 0, H + 2.0), (w + 1, d + 1, 4.0))               # crown storey
     for k in range(9):
         m.box("t_glass", (-w / 2 + 2 + k * (w - 4) / 8, -d / 2 - 0.52, H + 2.0), (2.2, 0.06, 2.6))
-    m.box("t_red", (0, -d / 2 - 0.6, H - 1.5), (14.0, 0.15, 2.4))           # red name panel
+    text(m, "CROWN HOTEL", 0, -d / 2 - 0.3, H + 5.3, 2.2, "t_red", depth=0.3)     # roof-edge letters on a frame
+    m.box("t_iron", (0, -d / 2 - 0.1, H + 4.15), (24.0, 0.15, 0.15))
+    for k in range(9):
+        m.beam("t_iron", (-11.5 + k * 2.9, -d / 2 - 0.1, H + 4.0), (-11.5 + k * 2.9, -d / 2 + 1.6, H + 6.2), 0.08)
+    for k in range(11):                                                   # podium pilasters and a revolving door
+        m.box("t_plaster", (-(w + 6) / 2 + k * (w + 6) / 10, -(d + 8) / 2 - 0.2, 4.0), (0.8, 0.4, 8.0))
+    m.box("t_plaster", (0, 0, 7.7), (w + 10.6, d + 8.6, 0.6))
+    m.cyl("t_glass", (0, -(d + 8) / 2 - 0.3, 0), 1.6, 3.0, sides=14)
+    m.cyl("g_gold", (0, -(d + 8) / 2 - 0.3, 3.0), 1.75, 0.3, sides=14)
     m.box("g_gold", (0, -(d + 8) / 2 - 5.0, 6.2), (16.0, 10.0, 0.5))       # gilded porte-cochere canopy
     for x in (-7.5, 7.5):
         for y in (-(d + 8) / 2 - 1.0, -(d + 8) / 2 - 9.0):
             m.cyl("g_gold", (x, y, 0), 0.25, 6.0, sides=10)
     for x in (-3, 3):                                                     # doorman's red carpet and planters
         m.box("t_stone", (x * 3.6, -(d + 8) / 2 - 10.5, 0.45), (1.2, 1.2, 0.9))
-        m.cyl("g_leaf", (x * 3.6, -(d + 8) / 2 - 10.5, 0.9), 0.6, 1.4, sides=10, r1=0.15)
+        bush(m, x * 3.6, -(d + 8) / 2 - 10.5, 0.85, 0.7)
     m.box("t_red", (0, -(d + 8) / 2 - 5.0, 0.05), (2.4, 10.0, 0.04))
     rooftop(m, w, d, H + 4.0, 9)
     m.cyl("t_iron", (0, 0, H + 4.0), 0.12, 10.0, sides=6)
@@ -786,15 +861,15 @@ def cinema(m):
         m.box("t_trim", (-8 + k * 4, -d / 2 - 0.85, 10.5), (0.6, 0.3, 7.0))
     # the vertical blade sign and the marquee
     m.box("t_red", (0, -d / 2 - 2.0, 15.0), (1.0, 3.0, 12.0))
-    for k in range(8):
-        m.box("lamp_bulb", (0, -d / 2 - 3.55, 10.0 + k * 1.4), (0.5, 0.05, 0.9))
+    m.box("t_red", (0, -d / 2 - 3.52, 15.0), (2.2, 0.1, 12.0))             # blade sign face with the name down it
+    text(m, "MAJESTIC", 0, -d / 2 - 3.57, 15.0, 1.05, "lamp_bulb", vertical=True)
+    m.cyl("g_gold", (0, -d / 2 - 2.0, 21.0), 1.0, 1.6, sides=10, r1=0.1)
     m.box("t_white", (0, -d / 2 - 3.0, 5.0), (20.0, 6.0, 1.6))
     for k in range(40):                                                   # bulb rows along the marquee
         m.box("lamp_bulb", (-9.8 + k * 0.5, -d / 2 - 6.03, 5.6), (0.14, 0.05, 0.14))
         m.box("lamp_bulb", (-9.8 + k * 0.5, -d / 2 - 6.03, 4.4), (0.14, 0.05, 0.14))
     m.box("g_black", (0, -d / 2 - 6.05, 5.0), (18.0, 0.04, 0.9))            # letter board
-    for k in range(14):
-        m.box("t_white", (-7.8 + k * 1.2, -d / 2 - 6.08, 5.0), (0.7, 0.03, 0.55))
+    text(m, "NOW SHOWING", 0, -d / 2 - 6.07, 5.0, 0.56, "t_white", depth=0.04)
     for k in range(4):                                                    # glass doors and poster frames
         door(m, -4.5 + k * 3, -d / 2 - 0.8, 2.2, 2.8, mat="t_glass", frame="g_gold")
     for x in (-11, -8.5, 8.5, 11):
@@ -836,6 +911,10 @@ def ice_rink(m):
         y1, z1 = 2.0 + 14.0 * math.cos(t1), 9.2 + 3.0 * math.sin(t1)
         m.poly("t_corr", [(-25, y0, z0 + 0.2), (25, y0, z0 + 0.2), (25, y1, z1 + 0.2), (-25, y1, z1 + 0.2)])
         m.poly("t_corr", [(-25, y1, z1 + 0.19), (25, y1, z1 + 0.19), (25, y0, z0 + 0.19), (-25, y0, z0 + 0.19)])
+    m.box("t_blue", (0, -22.0, 7.4), (18.0, 0.15, 1.8))                    # name board hung from the roof edge
+    text(m, "ICE RINK", 0, -22.1, 7.4, 1.1, "t_white")
+    for x in (-8.5, 8.5):
+        m.cyl("t_iron", (x, -22.0, 0.2), 0.12, 8.2, sides=8)
     m.box("t_wood", (0, -16.5, 2.0), (16.0, 6.0, 4.0))                     # skate hire hut
     m.prism("t_roof_red", [(-8.5, 4.0), (8.5, 4.0), (0, 6.0)], 'y', -19.8, -13.2)
     for k in range(4):
@@ -872,7 +951,10 @@ def city_pool(m):
     for s in (-1, 1):                                                     # chain-link fence round the lot
         m.box("t_iron", (0, s * (d / 2 - 0.2), 1.0), (w, 0.04, 2.0))
         m.box("t_iron", (s * (w / 2 - 0.2), 0, 1.0), (0.04, d, 2.0))
-    m.box("t_green", (0, -d / 2 - 0.3, 3.2), (6.0, 0.12, 1.2))              # gate sign
+    m.box("t_blue", (0, -d / 2 - 0.3, 3.2), (9.0, 0.12, 1.4))               # gate sign
+    text(m, "CITY POOL", 0, -d / 2 - 0.38, 3.2, 0.76, "t_white")
+    for x in (-4.6, 4.6):
+        m.cyl("t_iron", (x, -d / 2 - 0.3, 0.2), 0.1, 3.0, sides=8)
     return w, d, 6.0
 
 
@@ -920,7 +1002,8 @@ def carousel(m):
     for k in range(6):
         a = 2 * math.pi * (k + 0.25) / 6
         m.cyl("t_stone", (math.cos(a) * 12.0, math.sin(a) * 12.0, 0.2), 1.4, 0.7, sides=14)
-        m.cyl("g_leaf", (math.cos(a) * 12.0, math.sin(a) * 12.0, 0.9), 1.2, 0.8, sides=12, r1=0.6)
+        bush(m, math.cos(a) * 12.0, math.sin(a) * 12.0, 0.85, 1.2)
+    text(m, "CAROUSEL", 0, -8.72, 5.5, 0.5, "g_gold", depth=0.1)
     m.box("t_red", (12.0, -14.0, 1.4), (2.6, 2.0, 2.8))                    # ticket booth
     m.prism("t_white", [(10.5, 2.8), (13.5, 2.8), (12.0, 3.8)], 'y', -15.2, -12.8)
     return w, w, 10.0
@@ -938,6 +1021,8 @@ def horse_plaza(m):
     m.box("t_trim", (0, 0, 5.85), (5.6, 7.6, 0.3))
     m.box("t_trim", (0, 0, 1.9), (5.6, 7.6, 0.3))
     m.box("g_gold", (0, -3.53, 3.6), (3.4, 0.05, 1.0))                     # bronze plaque
+    text(m, "FOR EVERY HORSE", 0, -3.57, 3.75, 0.2, "g_black", depth=0.03)
+    text(m, "AND RIDER", 0, -3.57, 3.4, 0.2, "g_black", depth=0.03)
     for sx in (-1, 1):                                                    # four lamp standards and benches
         for sy in (-1, 1):
             m.cyl("t_iron", (sx * 9.0, sy * 9.0, 0.24), 0.12, 4.6, sides=8)
