@@ -37,7 +37,7 @@ namespace Jobs.EditorTools
                     ("R:Wheelbarrow", 4.2f, -7.6f, 35f), ("R:H_wooden_crate_01", 4.4f, -13.4f, 10f), ("R:H_wooden_crate_01", 5.3f, -13.6f, -15f),
                     ("R:H_wicker_basket_02", 4.1f, -12.3f, 0f), ("R:WashRack", 7.5f, 14.5f, 0f),
                     ("HitchRail", 5f, 2f, 0f), ("HayStack", 8.2f, -12.8f, 25f), ("Barrel", 5.1f, -5.4f, 0f), ("R:H_wooden_broom", 4.3f, -8.8f, 80f),
-                    ("R:JumpStandards", 10f, -3f, 90f), ("R:JumpStandards", 10f, -6.4f, 90f), ("R:H_wooden_crate_01", 8.8f, -10.6f, 40f) },
+                    ("JumpVertical", 11f, 3f, 90f), ("JumpOxer", 12f, -5f, 90f), ("StreetLamp", 3f, 6.5f, 0f), ("StreetLamp", 3f, -6.5f, 0f), ("Bench", 3f, 9f, 180f), ("R:H_wooden_crate_01", 8.8f, -10.6f, 40f) },
                 coworker = ("Hannah", "Background_Female_Adult_09", "barn manager", 3f, -4f) },
             new Site { id = "plaza", name = "Horse and Rider Plaza", x = 3154f, z = 3076f, face = 0f,
                 kit = new[] { ("HitchRail", 6f, -8f, 0f), ("WaterTrough", 6f, -11.5f, 0f), ("Bench", 4f, 8f, 180f),
@@ -64,7 +64,7 @@ namespace Jobs.EditorTools
             new Site { id = "police", name = "Police Station", x = 3228f, z = 3398f, face = 180f,
                 kit = new[] { ("HitchRail", 5f, 8f, 0f), ("WaterTrough", 5f, 11.5f, 0f), ("HayStack", 6f, -9f, 0f),
                     ("R:Wheelbarrow", 4.6f, -6f, 30f), ("Barrel", 4.4f, 14f, 0f), ("SignBoard", 3.4f, -3f, 0f), ("Planter", 2.5f, 3f, 0f),
-                    ("HitchRail", 5f, 2f, 0f), ("Barrel", 4.6f, 14.8f, 20f), ("R:H_wooden_crate_01", 6.4f, -11.2f, 15f) },
+                    ("HitchRail", 5f, 2f, 0f), ("Barrel", 4.6f, 14.8f, 20f), ("Bench", 3f, -6f, 180f), ("StreetLamp", 3f, 7f, 0f), ("R:H_wooden_crate_01", 6.4f, -11.2f, 15f) },
                 coworker = ("Rivera", "Background_Police_Male_01", "mounted police", 3f, 5f) },
         };
 
@@ -249,6 +249,50 @@ namespace Jobs.EditorTools
 
         // ------------------------------------------------------------------ stills
 
+        static readonly List<SkinnedMeshRenderer> hidden = new List<SkinnedMeshRenderer>();
+
+        /// <summary>Skinning doesn't run in a batch-mode editor, so a person renders in the bind pose (arms out).
+        /// Put each coworker in the idle pose and render baked copies of their meshes, as the people stills do.</summary>
+        static List<GameObject> BakePeople(Transform site)
+        {
+            var list = new List<GameObject>();
+            int n = 0;
+            foreach (var anim in site.GetComponentsInChildren<Animator>())
+            {
+                try
+                {
+                    anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                    anim.Rebind();
+                    foreach (var p in anim.parameters) if (p.name == "Speed") anim.SetFloat("Speed", 0f);
+                    anim.Play("Idle", 0, 0.2f + 0.3f * n++);
+                    anim.Update(0f);
+                    anim.Update(0f);
+                    foreach (var smr in anim.GetComponentsInChildren<SkinnedMeshRenderer>())
+                    {
+                        if (!smr.enabled || !smr.gameObject.activeInHierarchy) continue;
+                        var mesh = new Mesh();
+                        smr.BakeMesh(mesh, true);
+                        var go = new GameObject("baked " + smr.name);
+                        go.transform.SetPositionAndRotation(smr.transform.position, smr.transform.rotation);
+                        go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                        var mr = go.AddComponent<MeshRenderer>();
+                        mr.sharedMaterials = smr.sharedMaterials;
+                        smr.enabled = false; hidden.Add(smr);
+                        list.Add(go);
+                    }
+                }
+                catch (Exception e) { Debug.LogWarning("[Jobs] coworker pose skipped: " + e.Message); }
+            }
+            return list;
+        }
+
+        static void Unbake(List<GameObject> copies)
+        {
+            foreach (var go in copies) { UnityEngine.Object.DestroyImmediate(go.GetComponent<MeshFilter>().sharedMesh); UnityEngine.Object.DestroyImmediate(go); }
+            foreach (var smr in hidden) if (smr != null) smr.enabled = true;
+            hidden.Clear();
+        }
+
         /// <summary>jobs-SITE-before.png (without the job kit and coworker) and jobs-SITE-after.png.</summary>
         public static void Shots(string dir, Action<Camera, string> render)
         {
@@ -263,7 +307,7 @@ namespace Jobs.EditorTools
                 foreach (Transform t in root.transform)
                 {
                     string id = t.name.Replace("Job_", "");
-                    Vector3 eye = t.TransformPoint(new Vector3(0f, 0f, 22f)), look = t.TransformPoint(new Vector3(0f, 1.2f, 5f));
+                    Vector3 eye = t.TransformPoint(new Vector3(0f, 0f, 18f)), look = t.TransformPoint(new Vector3(0f, 1.2f, 5f));
                     if (id == "park") { eye = t.TransformPoint(new Vector3(-6f, 0f, 46f)); look = t.TransformPoint(new Vector3(-4f, 1.2f, 30f)); }
                     if (id == "stadium") { eye = t.TransformPoint(new Vector3(2f, 0f, 30f)); look = t.TransformPoint(new Vector3(13f, 1.5f, 12f)); }
                     // Shop rows face each other across a street: stand on this side of it, not under the far awnings.
@@ -287,7 +331,9 @@ namespace Jobs.EditorTools
                     t.gameObject.SetActive(false);
                     render(cam, Path.Combine(dir, $"jobs-{id}-before.png"));
                     t.gameObject.SetActive(true);
-                    render(cam, Path.Combine(dir, $"jobs-{id}-after.png"));
+                    var baked = BakePeople(t);                  // coworkers standing at ease, not in the bind pose
+                    try { render(cam, Path.Combine(dir, $"jobs-{id}-after.png")); }
+                    finally { Unbake(baked); }
                 }
             }
             finally
