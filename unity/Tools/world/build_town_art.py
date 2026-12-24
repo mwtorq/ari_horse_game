@@ -4607,7 +4607,28 @@ def campfire():
         a = rnd.uniform(0, 2 * math.pi)
         rr = rnd.uniform(0.05, 0.24)
         _fire_stone(m, "g_ember", (math.cos(a) * rr, math.sin(a) * rr, 0.08), (0.04, 0.035, 0.03), rnd)
-    # the flames are soft see-through cards added in Unity (WorldTown.AddFlames), not solid cones
+    # the flames: small see-through tongues (WorldTown makes g_flame / g_flamecore glowing and see-through), each
+    # two crossed teardrop sheets, faced both ways: an orange outer tongue with a smaller yellow core inside it
+    def tongue(mat, cx, cy, z0, h, w, yaw):
+        prof = []
+        for t in [i / 9 for i in range(10)]:                                     # up the right side, root to tip
+            half = w * 0.5 * (1 - t) ** 0.6 * (0.55 + 0.45 * math.sin(min(t / 0.3, 1) * math.pi / 2))
+            prof.append((half, z0 + h * t))
+        outline = prof + [(-a_, z) for a_, z in reversed(prof[:-1])]
+        for k in range(2):
+            ang = yaw + k * math.pi / 2
+            ca, sa = math.cos(ang), math.sin(ang)
+            pts = [(cx + a_ * ca, cy + a_ * sa, z) for a_, z in outline]
+            m.poly(mat, pts)
+            m.poly(mat, pts[::-1])
+    for k in range(5):
+        a = 2 * math.pi * k / 5 + rnd.uniform(-0.3, 0.3)
+        rr = 0.0 if k == 0 else rnd.uniform(0.04, 0.1)
+        h = 0.3 if k == 0 else rnd.uniform(0.17, 0.25)
+        x, y = math.cos(a) * rr, math.sin(a) * rr
+        yaw = rnd.uniform(0, math.pi / 2)
+        tongue("g_flame", x, y, 0.08, h, h * 0.46, yaw)
+        tongue("g_flamecore", x, y, 0.08, h * 0.55, h * 0.3, yaw + 0.3)
     return m.finish()
 
 
