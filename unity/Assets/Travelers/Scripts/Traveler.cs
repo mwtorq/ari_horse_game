@@ -141,14 +141,23 @@ namespace Travelers
             // Dressed for the season: tees and light shirts in summer, sweaters and jackets in fall and winter.
             var season = Rider.Seasons.Now;
             string[] shirts =
-                season == Rider.Seasons.Season.Summer ? new[] { "redPlaid", "bluePlaid", "chambrayShirt", "sageShirt", "blueOxford", "whiteTee", "navyTee", "forestTee", "skyTee", "blackTee" } :
-                season == Rider.Seasons.Season.Winter ? new[] { "creamSweater", "oatmealSweater", "charcoalSweater", "navySweater", "forestSweater", "burgundySweater", "denimJacket", "oliveJacket", "redJacket" } :
-                season == Rider.Seasons.Season.Fall ? new[] { "greenFlannel", "redPlaid", "oatmealSweater", "denimJacket", "oliveJacket", "charcoalSweater", "mustardSweater", "chambrayShirt" } :
-                new[] { "redPlaid", "bluePlaid", "greenFlannel", "chambrayShirt", "sageShirt", "creamSweater", "denimJacket", "blueOxford", "navySweater" };
-            string[] westernPants = { "westernJeans", "indigoJeans", "brownJeans", "grayJeans", "lightJeans" };
-            string[] englishPants = { "tanBreeches", "beigeBreeches", "grayBreeches", "navyBreeches", "englishJods" };
-            string[] westernBoots = { "longWesternBoots", "brownBoots", "tanBoots" };
-            string[] englishBoots = { "blackTallBoots", "shortEnglishBoots", "brownBoots" };
+                season == Rider.Seasons.Season.Summer ? new[] { "redPlaid", "bluePlaid", "chambrayShirt", "sageShirt", "blueOxford", "pinkOxford", "whiteTee", "navyTee", "forestTee", "skyTee", "blackTee", "roseTee", "sunflowerTee", "coralTee", "tealTee", "lavenderTee", "blackShirt" } :
+                season == Rider.Seasons.Season.Winter ? new[] { "creamSweater", "oatmealSweater", "charcoalSweater", "navySweater", "forestSweater", "burgundySweater", "roseSweater", "mustardSweater", "denimJacket", "oliveJacket", "redJacket" } :
+                season == Rider.Seasons.Season.Fall ? new[] { "greenFlannel", "redPlaid", "bluePlaid", "oatmealSweater", "denimJacket", "oliveJacket", "charcoalSweater", "mustardSweater", "burgundySweater", "chambrayShirt", "blackShirt" } :
+                new[] { "redPlaid", "bluePlaid", "greenFlannel", "chambrayShirt", "sageShirt", "creamSweater", "roseSweater", "denimJacket", "blueOxford", "pinkOxford", "navySweater", "tealTee", "skyTee" };
+            // Each trade leans to its own look: the mail rider in a plain blue or navy, the camp cook in plaid
+            // and flannel, and on a cool day an English trail rider may wear a tweedy blazer.
+            bool warm = season == Rider.Seasons.Season.Summer;
+            if (kind == "mail rider" && r.Next(3) < 2)
+                shirts = warm ? new[] { "blueOxford", "chambrayShirt", "navyTee", "skyTee" } : new[] { "navySweater", "denimJacket", "blueOxford", "chambrayShirt" };
+            else if (kind == "camp cook" && r.Next(2) == 0)
+                shirts = warm ? new[] { "redPlaid", "bluePlaid", "whiteTee", "greenFlannel" } : new[] { "redPlaid", "greenFlannel", "bluePlaid", "oatmealSweater" };
+            else if (english && !warm && r.Next(4) == 0)
+                shirts = new[] { "camelBlazer", "charcoalBlazer" };
+            string[] westernPants = { "westernJeans", "indigoJeans", "brownJeans", "grayJeans", "lightJeans", "blackJeans", "westernJeans" };
+            string[] englishPants = { "tanBreeches", "beigeBreeches", "grayBreeches", "navyBreeches", "englishJods", "blackBreeches", "chocolateBreeches", "oliveBreeches" };
+            string[] westernBoots = { "longWesternBoots", "brownBoots", "tanBoots", "longWesternBoots" };
+            string[] englishBoots = { "blackTallBoots", "shortEnglishBoots", "brownBoots", "blackTallBoots" };
             Pick(app, "shirt", shirts, r);
             Pick(app, "pants", english ? englishPants : westernPants, r);
             Pick(app, "shoes", english ? englishBoots : westernBoots, r);
@@ -158,6 +167,9 @@ namespace Travelers
             app.hairColor = colors[r.Next(colors.Length)];
             app.skin = r.Next(4) == 0 ? "black" : "white";
             app.Apply();
+            // Worn in: the same shirt or jeans a shade lighter, darker, warmer or more faded than the next rider's.
+            try { Wear(app, "shirt", app.shirt, r, 0.8f, 1.06f); Wear(app, "pants", app.pants, r, 0.76f, 1.1f); }
+            catch (System.Exception e) { Debug.LogWarning("[Travelers] wear: " + e.Message); }
             // Headwear (Rider.Headwear): most English riders wear a helmet; many Western riders a felt hat.
             string hat = english ? (r.Next(100) < 85 ? "helmet" : "") : (r.Next(100) < 55 ? "western" : "");
             Color[] felts = { new Color(0.36f, 0.25f, 0.16f), new Color(0.62f, 0.5f, 0.34f), new Color(0.12f, 0.11f, 0.1f), new Color(0.78f, 0.72f, 0.6f) };
@@ -280,6 +292,33 @@ namespace Travelers
                 smr.SetPropertyBlock(faceBlock);
             }
             Debug.Log($"[Travelers] face {name}: {string.Join(" ", System.Linq.Enumerable.Select(id, kv => kv.Key.Substring(3) + " " + kv.Value.ToString("0")))}; skin {app.skin} tone {tone.r:0.00}/{tone.g:0.00}/{tone.b:0.00}, smile {w[0]:0}, brows {w[1]:0}, tired {w[2]:0}, hair {hc.r:0.00}");
+        }
+
+        static MaterialPropertyBlock wearBlock;
+
+        /// <summary>Tints the worn meshes of one clothing pick by a small random shade (lighter or darker,
+        /// a little warmer or cooler, a little faded toward gray), per renderer, so the shared materials stay
+        /// as they are for the player and every other rider.</summary>
+        static void Wear(People.RiderAppearance app, string category, string id, System.Random r, float lo, float hi)
+        {
+            wearBlock ??= new MaterialPropertyBlock();
+            float v = lo + (float)r.NextDouble() * (hi - lo);
+            float warm = ((float)r.NextDouble() - 0.5f) * 0.08f;
+            float fade = (float)r.NextDouble() * 0.18f;
+            var names = new HashSet<string>();
+            foreach (var o in app.options) if (o.category == category && o.id == id) foreach (var m in o.meshes) names.Add(m);
+            foreach (var rend in app.GetComponentsInChildren<Renderer>(true))
+            {
+                if (!names.Contains(rend.gameObject.name) || rend.sharedMaterial == null) continue;
+                var mat = rend.sharedMaterial;
+                Color c = mat.HasProperty(BaseColor) ? mat.GetColor(BaseColor) : Color.white;
+                float g = c.grayscale;
+                Color t = Color.Lerp(c, new Color(g, g, g, c.a), fade) * v;
+                t.r *= 1f + warm; t.b *= 1f - warm; t.a = c.a;
+                rend.GetPropertyBlock(wearBlock);
+                wearBlock.SetColor(BaseColor, t);
+                rend.SetPropertyBlock(wearBlock);
+            }
         }
 
         static void Pick(People.RiderAppearance app, string category, string[] wanted, System.Random r)
