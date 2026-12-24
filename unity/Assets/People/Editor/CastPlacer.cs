@@ -127,19 +127,25 @@ namespace People.EditorTools
         /// front (shells are 9 x 10 m, so the front is ~5 m out; they stand 7 to 9 m out, to one side of the door), and
         /// one or two at each homestead (props.json "inns"), 8 to 11 m in front of the house. The main town and the
         /// city have their own cast. Background bodies, re-handed by Spread; fixed seed.</summary>
-        /// <summary>True when (x, z) is open ground: the highest thing a ray down meets is the terrain or something flat
-        /// (a plaza, a sidewalk, a road pad, under 0.6 m tall). Otherwise tries 8 points 2.5 m around, then 5 m around,
+        /// <summary>True when (x, z) is open ground: the highest thing a ray down meets is level and within 0.6 m of the
+        /// terrain (a plaza, a sidewalk, a road pad). Otherwise tries 8 points 2.5 m around, then 5 m around,
         /// and moves (x, z) to the first clear one.</summary>
         internal static bool ClearSpot(ref float x, ref float z)
         {
             bool Clear(float px, float pz)
             {
                 var hits = Physics.RaycastAll(new Vector3(px, 2000f, pz), Vector3.down, 4000f, ~0, QueryTriggerInteraction.Ignore);
-                RaycastHit top = default; bool any = false;
-                foreach (var h in hits) if (!any || h.point.y > top.point.y) { top = h; any = true; }
+                RaycastHit top = default; bool any = false; float ground = float.NegativeInfinity;
+                foreach (var h in hits)
+                {
+                    if (!any || h.point.y > top.point.y) { top = h; any = true; }
+                    if (h.collider is TerrainCollider) ground = Mathf.Max(ground, h.point.y);
+                }
                 if (!any) return false;
-                if (top.collider is TerrainCollider) return true;
-                return top.collider.bounds.size.y < 0.6f;
+                // Open ground = the top surface is level and within 0.6 m of the land (a road, a plaza, a porch step),
+                // not a roof, a shed or a log pile standing over it.
+                if (top.normal.y < 0.8f) return false;
+                return float.IsNegativeInfinity(ground) || top.point.y - ground < 0.6f;
             }
             if (Clear(x, z)) return true;
             foreach (float r in new[] { 2.5f, 5f })
