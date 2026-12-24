@@ -343,7 +343,9 @@ namespace People.EditorTools
                     if (best == null) continue;
                     var at = new Vector2(best.transform.position.x, best.transform.position.z);
                     var f = new Vector2(best.transform.forward.x, best.transform.forward.z).normalized;
-                    Shot($"people-sidewalk-{key}.png", at + f * 9f + new Vector2(f.y, -f.x) * 2.5f, at);
+                    var from = at + f * 9f + new Vector2(f.y, -f.x) * 2.5f;
+                    CastPlacer.ClearSpot(ref from.x, ref from.y);   // the camera on open ground too, not on a roof
+                    Shot($"people-sidewalk-{key}.png", from, at);
                 }
                 int d = 0;
                 foreach (var door in CastPlacer.LandmarkDoors())
