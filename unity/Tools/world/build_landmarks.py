@@ -314,6 +314,24 @@ def lamp_power(lamps):
     return round(min(4.6, 2.8 * (reach / 14.0) ** 0.6), 2), reach
 
 
+def coffers(m, x0, x1, y0, y1, z, step=3.0, depth=0.45, mat="t_trim", boss=None):
+    """A coffered ceiling (B760 realism): deep beams both ways under a ceiling at z, a thin molding inside each
+    coffer, and an optional gilt boss at each crossing, for tall halls whose ceilings were flat."""
+    nx, ny = max(1, round((x1 - x0) / step)), max(1, round((y1 - y0) / step))
+    for i in range(nx + 1):
+        m.box(mat, (x0 + i * (x1 - x0) / nx, (y0 + y1) / 2, z - depth / 2), (0.3, y1 - y0, depth))
+    for j in range(ny + 1):
+        m.box(mat, ((x0 + x1) / 2, y0 + j * (y1 - y0) / ny, z - depth / 2), (x1 - x0, 0.3, depth))
+    for i in range(nx):
+        for j in range(ny):
+            cx_, cy_ = x0 + (i + 0.5) * (x1 - x0) / nx, y0 + (j + 0.5) * (y1 - y0) / ny
+            m.box(mat, (cx_, cy_, z - 0.06), ((x1 - x0) / nx - 0.7, (y1 - y0) / ny - 0.7, 0.08))
+    if boss:
+        for i in range(1, nx):
+            for j in range(1, ny):
+                m.cyl(boss, (x0 + i * (x1 - x0) / nx, y0 + j * (y1 - y0) / ny, z - depth - 0.08), 0.22, 0.1, sides=10)
+
+
 def ceiling_grid(m, x0, x1, y0, y1, z, step=1.2, lights=3, mat="t_trim"):
     """A suspended office ceiling (B760 realism): thin T-bar grid lines just under the ceiling at z, with a lit
     panel in every lights-th tile, so low halls don't read as a flat lid."""
@@ -3412,6 +3430,8 @@ def lm_library_in(m):
     m.box("t_blue", (0, -4.0, Z + 3.6), (3.0, 0.05, 0.5))
     text(m, "QUIET PLEASE", 0, -4.04, Z + 3.6, 0.2, "t_white", depth=0.01)
     m.beam("t_iron", (0, -4.0, Z + 3.85), (0, -4.0, Z + 10.4), 0.02)
+    # second pass: a coffered ceiling with gilt bosses over the reading room (the Unity ceiling was flat)
+    coffers(m, x0 + 0.5, x1 - 0.5, y0 + 0.5, y1 - 0.5, Z + 10.4, step=3.8, depth=0.5, boss="g_gold")
     return 41, 32, 17.8
 
 
@@ -4103,6 +4123,9 @@ def lm_courthouse_in(m):
         desk(m, -16.0 + k * 3.5, 6.0, Z, w=2.0, d=0.9, h=0.75, mat="t_wood", top="t_wood", screens=1)
     for x in (0, -13, 13):
         pendant(m, x, 4.0, Z + 13.6, drop=4.0, shade="g_gold")
+    # second pass: coffered ceilings with gilt bosses over the great hall and the courtroom
+    coffers(m, -7.7, 7.7, y0 + 0.5, y1 - 0.5, Z + 13.6, step=3.8, depth=0.55, boss="g_gold")
+    coffers(m, 8.3, x1 - 0.5, y0 + 0.5, y1 - 0.5, Z + 13.6, step=3.8, depth=0.5)
     return 46, 36, 33.5
 
 
