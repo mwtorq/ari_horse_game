@@ -2386,7 +2386,8 @@ def lm_museum_in(m):
     # left gallery: paintings in gold frames, rope posts
     for k in range(4):
         for sx, wx in ((1, x0), (-1, -8.2)):
-            picture(m, wx, -6.0 + k * 5.0, Z + 2.6, 2.4, 1.7, axis='y', mat=("t_blue", "t_green", "g_orange", "t_red")[(k + sx) % 4], sgn=sx)
+            painting(m, wx, -6.0 + k * 5.0, Z + 2.6, 2.4, 1.7, axis='y', sgn=sx, seed=60 + k * 2 + (sx > 0))
+            m.box("t_white", (wx + sx * 0.06, -6.0 + k * 5.0 + 1.6, Z + 1.6), (0.01, 0.25, 0.18))
     for k in range(5):
         m.cyl("g_gold", (x0 + 1.4, -8.0 + k * 4.5, Z), 0.05, 0.9, sides=6)
     m.box("t_red", (x0 + 1.4, 1.0, Z + 0.8), (0.04, 18.0, 0.05))
@@ -2405,6 +2406,26 @@ def lm_museum_in(m):
             m.cyl("g_clay", (x1 - 1.0, y - 0.7 + q * 0.7, Z + 0.9), 0.16, 0.5, sides=10, r1=0.1)
     m.box("g_gold", (11.0, 11.0, Z + 0.5), (1.0, 2.4, 1.0))
     m.box("t_blue", (11.0, 10.0, Z + 1.03), (0.8, 0.6, 0.06))
+    for k, y in enumerate((-7.5, 9.5)):                           # two suits of armor on plinths
+        ax = 10.0
+        m.box("t_stone", (ax, y, Z + 0.2), (0.9, 0.9, 0.4))
+        for s in (-1, 1):
+            m.cyl("t_iron", (ax + s * 0.13, y, Z + 0.4), 0.08, 0.85, sides=8)
+            m.cyl("t_iron", (ax + s * 0.32, y, Z + 1.3), 0.06, 0.6, sides=8)
+        m.cyl("t_iron", (ax, y, Z + 1.25), 0.24, 0.65, sides=10, r1=0.2)
+        m.cyl("t_iron", (ax, y, Z + 1.9), 0.13, 0.3, sides=10, r1=0.11)
+        m.cyl("t_iron", (ax, y, Z + 2.2), 0.11, 0.08, sides=10, r1=0.02)
+        m.beam("t_iron", (ax + 0.45, y, Z + 0.4), (ax + 0.45, y, Z + 2.4), 0.03)
+    # the great hall: an info stand by the dinosaur, banners, and a big globe
+    m.box("g_black", (-3.5, -3.0, Z + 0.6), (1.4, 0.1, 1.2), rot=(math.radians(-20), 0, 0))
+    m.box("t_sign", (-3.5, -3.06, Z + 0.6), (1.2, 0.02, 0.9), rot=(math.radians(-20), 0, 0))
+    for s, mt in ((-1, "t_red"), (1, "t_blue")):
+        m.box(mt, (s * 5.0, y1 - 0.08, Z + 8.0), (2.0, 0.04, 5.0))
+        m.box("g_gold", (s * 5.0, y1 - 0.1, Z + 10.6), (2.2, 0.05, 0.12))
+    m.cyl("t_wood", (-5.0, 9.0, Z), 0.4, 0.9, sides=10)
+    m.cyl("t_blue", (-5.0, 9.0, Z + 1.6), 0.7, 1.4, sides=16, r1=0.7)
+    m.cyl("t_green", (-5.0, 9.0, Z + 2.1), 0.72, 0.5, sides=16)
+    m.box("g_gold", (-5.0, 9.0, Z + 2.3), (0.04, 1.6, 0.04), rot=(math.radians(23), 0, 0))
     # gift shop
     shelves(m, -4.0, y1 - 0.3, Z, w=4.0, h=2.2, axis='x', seed=211)
     shelves(m, 4.0, y1 - 0.3, Z, w=4.0, h=2.2, axis='x', seed=212)
