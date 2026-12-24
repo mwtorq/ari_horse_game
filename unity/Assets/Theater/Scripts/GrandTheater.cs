@@ -29,6 +29,9 @@ namespace Theater
     /// After a show (not a rehearsal) played to the end with 4 or 5 stars, the results offer one encore: three of the
     /// act's flashiest cues on the same stage, to the same house. Two of the three earn a bonus of a quarter of the
     /// show's pay and +3 stage fame, through the same saves as the show; fewer earn nothing extra.
+    /// Each new billing earns a keepsake from Marlowe once (featured act a rosette, headliner a framed playbill, star
+    /// of the Grand a gilt trophy), kept with the ribbons in the bag (Economy.Ribbons, "theater_keepsake_2" to "_4");
+    /// after a 4- or 5-star show a fan letter about your horse comes now and then (3 in 10), with nothing saved.
     /// The three-dot list has a Theater page (row 10). Needs no scene wiring beyond the hall (TheaterStage): it adds
     /// itself to the player when the ranch scene loads.
     /// </summary>
@@ -370,6 +373,25 @@ namespace Theater
         bool encore, encoreOffer;
         int lastShowCoins;
         string encoreLine = "";
+        // Marlowe's keepsakes for each new billing (once each, kept with the ribbons in the bag) and fan letters
+        string noteLine = "";
+        bool fanLetter;                                                     // the note ends with a fan letter (two rows)
+        static readonly string[] Keepsakes = { "", "Featured act rosette", "framed Headliner playbill", "gilt Star of the Grand Theater trophy" };
+        static readonly string[] FanLetters =
+        {
+            "{0}: \"I cried at the halt and salute. {1} looked right at me!\" Ada, row F",
+            "{0}: \"My little girl now wants to ride just like you and {1}.\" Mrs. Pell",
+            "{0}: \"Forty years of theater and I have never seen a horse like {1}.\" Walt, the usher",
+            "{0}: \"We drove two hours to see {1}. Worth every mile.\" The Okafor family",
+            "{0}: \"I drew {1} on my program. Please say hi to {1} for me!\" Theo, age 7",
+            "{0}: \"You and {1} made my grandmother's birthday.\" June",
+            "{0}: \"I hum the music all the way home. Give {1} an apple from me.\" Rosa",
+            "{0}: \"{1} bowed and the whole balcony stood up.\" Mr. Lindqvist",
+            "{0}: \"I'm learning to ride because of {1}.\" Priya",
+            "{0}: \"Best seat in the house was wherever {1} was.\" Hal and Dottie",
+            "{0}: \"My dad never claps. He clapped for {1}!\" Sam",
+            "{0}: \"Thank you and {1} for a night we won't forget.\" The Moreno twins"
+        };
 
         /// <summary>The encore's three cues: the act's hardest and flashiest, taken from its routine.</summary>
         static Cue[] EncoreRoutine(Act a)
@@ -450,6 +472,23 @@ namespace Theater
             busy = false;
         }
 
+        /// <summary>Marlowe's keepsake for each billing reached from <paramref name="from"/> up to <paramref name="to"/>,
+        /// each given once (theater_keepsake_2 to _4), put in the bag with the ribbons; the note for the results, or "".</summary>
+        static string GiveKeepsakes(int from, int to)
+        {
+            string note = "";
+            for (int b = from + 1; b <= to && b < Keepsakes.Length; b++)
+            {
+                string key = "theater_keepsake_" + (b + 1);
+                if (b < 1 || RanchStore.GetInt(key, 0) != 0) continue;
+                Economy.Ribbons.Record(Keepsakes[b], 0, $"from Marlowe, for your billing as {Billings[b]}", b == 3 ? 2 : b == 2 ? 1 : 0);
+                RanchStore.SetInt(key, 1);
+                note += (note.Length > 0 ? "\n" : "") + $"Marlowe hands you a {Keepsakes[b]}: it's in your bag.";
+            }
+            if (note.Length > 0) RanchStore.Flush();
+            return note;
+        }
+
         // The encore's end: the bonus (through the show's own pay and fame saves) or a kind word, then the bows.
         void EndEncore(string why)
         {
@@ -466,6 +505,11 @@ namespace Theater
                 int newBilling = Billing;
                 encoreLine = $"Encore: {hits} of {cues.Length} cues!  {pay}  +{EncoreFame} stage fame"
                     + (newBilling > billing ? $"\nYou're billed as {Billings[newBilling]} from now on!" : "");
+                if (newBilling > billing)
+                {
+                    string gift = GiveKeepsakes(billing, newBilling);
+                    if (gift.Length > 0) noteLine = noteLine.Length > 0 ? noteLine + "\n" + gift : gift;
+                }
                 Applause(1f);
             }
             else
@@ -714,6 +758,8 @@ namespace Theater
                 lastFameChange = 0;
                 encoreOffer = false;
                 encoreLine = "";
+                noteLine = "";
+                fanLetter = false;
                 lastLine = (why.Length > 0 ? why + "\n" : "") + $"{hits} of {cues.Length} cues.\n" + Tip();
                 StableActHorses();
                 results = true;
@@ -742,6 +788,15 @@ namespace Theater
             encoreLine = "";
             lastLine = (why.Length > 0 ? why + "\n" : "") + $"{hits} of {cues.Length} cues.  {pay}"
                 + (newBilling > billing ? $"\nYou're billed as {Billings[newBilling]} from now on!" : "");
+            noteLine = newBilling > billing ? GiveKeepsakes(billing, newBilling) : "";
+            fanLetter = stars >= 4 && Random.value < 0.3f;
+            if (fanLetter)                                                  // now and then a fan writes after a great show
+            {
+                RanchHorse star = player.Mount;
+                if (act == Act.Liberty || star == null) foreach (var h in actHorses) if (h != null) { star = h; break; }
+                string letter = string.Format(FanLetters[Random.Range(0, FanLetters.Length)], "A fan letter", HorseName(star));
+                noteLine = noteLine.Length > 0 ? noteLine + "\n" + letter : letter;
+            }
             Applause(stars / 5f + 0.2f);
             // The show takes its time on the clock: the act and the bows.
             var clock = RanchClock.Instance;
@@ -1047,7 +1102,9 @@ namespace Theater
         {
             GUI.depth = -16;
             float u = Unit, pad = u * 0.4f;
-            Rect p = PanelRect(!rehearsal && encoreLine.Length > 0 ? 11f : 9.2f);
+            int notes = rehearsal || noteLine.Length == 0 ? 0 : noteLine.Split('\n').Length;
+            float noteRows = notes * 1.3f + (notes > 0 ? (fanLetter ? 0.9f : 0f) + 0.2f : 0f);
+            Rect p = PanelRect((!rehearsal && encoreLine.Length > 0 ? 11f : 9.2f) + noteRows);
             Box(p, new Color(0.08f, 0.07f, 0.06f, 0.93f));
             string starLine = new string('*', lastStars) + new string('-', 5 - lastStars);
             if (rehearsal)
@@ -1070,6 +1127,8 @@ namespace Theater
                 $"Stage fame {Fame} ({(lastFameChange >= 0 ? "+" : "")}{lastFameChange})   ·   {BillingName}", label);
             if (encoreLine.Length > 0)
                 RanchHud.Label(new Rect(p.x + pad, p.y + pad + u * 6.9f, p.width - pad * 2f, u * 2.2f), encoreLine, label);
+            if (notes > 0)
+                RanchHud.Label(new Rect(p.x + pad, p.y + pad + u * (encoreLine.Length > 0 ? 9.1f : 6.9f), p.width - pad * 2f, u * noteRows), noteLine, small);
             if (encoreOffer)
             {
                 float bw = Mathf.Min(p.width * 0.4f, (p.width - pad * 3f) / 2f);
