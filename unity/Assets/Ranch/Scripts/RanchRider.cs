@@ -298,7 +298,9 @@ namespace Ranch
 
             // Posting trot: the rider rises out of the saddle on every other beat of the trot and sits on the
             // one between, with the legs opening at hip and knee so the feet stay where they were.
-            bool trotting = horse.Gait == 2 && !Breeds.HorseBreed.Racks(horse as Component) && !horse.Jumping && Mathf.Abs(horse.Speed - horse.gaitSpeeds[2]) < horse.gaitSpeeds[2] * 0.35f;
+            // Only an English saddle is posted: a Western rider sits the slow jog (travelers thread, Dec 24), and
+            // bareback there is nothing to rise from.
+            bool trotting = PostsTheTrot && horse.Gait == 2 && !Breeds.HorseBreed.Racks(horse as Component) && !horse.Jumping && Mathf.Abs(horse.Speed - horse.gaitSpeeds[2]) < horse.gaitSpeeds[2] * 0.35f;
             if (back == null || seat.parent == null) seat.localPosition = seatRest;
             if (lastBackSpeed < 0f && backSpeed >= 0f && Time.time - beatAt > 0.2f)
             {
@@ -381,6 +383,7 @@ namespace Ranch
         // A rider looks where she is going (B659): into a turn the head turns first and furthest, the shoulders a
         // little after it. Before, she stared straight between the horse's ears through every turn.
         Transform riderHead, riderNeck, riderChest;
+        const float ChinDown = 6f;
         float lookTurn;
         bool lookFound;
 
@@ -395,6 +398,9 @@ namespace Ranch
             }
             float want = horse.Speed > 0.2f || horse.Pivoting ? horse.Steering : 0f;
             lookTurn = Mathf.Lerp(lookTurn, want, 1f - Mathf.Exp(-4f * dt));
+            // Chin level: the rig's head sits tipped a little up, so it is brought down to look ahead between the
+            // ears (travelers thread, Dec 24: "the chin tilts slightly up").
+            if (riderHead != null) riderHead.Rotate(transform.right, ChinDown, Space.World);
             // Folded forward in the half seat, she still looks ahead, not down at the mane.
             if (halfSeat > 0.01f)
             {
@@ -509,6 +515,8 @@ namespace Ranch
         // tread, below the flap or fender) is kept in the horse's back-bone space. Each frame each leg then reaches,
         // hip to knee to ankle, so the ball of the foot sits on the tread. Bareback: the legs hang as before.
         Renderer saddle;
+        /// <summary>True with an English saddle on: the only tack a rider rises to the trot in.</summary>
+        bool PostsTheTrot => saddle != null && saddle.enabled && saddle.gameObject.activeInHierarchy && saddle.gameObject.name == "Tack_SaddleEnglish";
         Transform stirSpace;
         Vector3 stirL, stirR;
         bool hasStir;
@@ -733,8 +741,19 @@ namespace Ranch
             // The ankle sits above and a little behind the ball of the foot, which rests on the tread.
             Vector3 lift = h.up * 0.075f - h.forward * 0.06f;
             // A little outside the tread's middle, so the leg comes down outside the fender or flap.
-            Place(thighL, calfL, footL, stirSpace.TransformPoint(stirL) + lift - h.right * 0.04f);
-            Place(thighR, calfR, footR, stirSpace.TransformPoint(stirR) + lift + h.right * 0.04f);
+            // A little more bend in the knee (travelers thread, Dec 24: the leg hung almost straight): the foot is
+            // taken up a few centimeters and drawn back toward the line under the hip, so the heel stays below it.
+            Place(thighL, calfL, footL, UnderHip(thighL, stirSpace.TransformPoint(stirL) + lift - h.right * 0.04f));
+            Place(thighR, calfR, footR, UnderHip(thighR, stirSpace.TransformPoint(stirR) + lift + h.right * 0.04f));
+        }
+
+        const float KneeTakeUp = 0.045f, HeelToHip = 0.35f;
+
+        Vector3 UnderHip(Transform hip, Vector3 t)
+        {
+            Transform h = horse.transform;
+            float ahead = Vector3.Dot(t - hip.position, h.forward);
+            return t + h.up * KneeTakeUp - h.forward * (ahead * HeelToHip);
         }
 
         void Place(Transform upper, Transform mid, Transform end, Vector3 t) => Place(upper, mid, end, t, horse.transform.forward, true);

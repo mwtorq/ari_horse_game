@@ -37,7 +37,7 @@ FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Ass
 SIGN_FONT = FONT                   # signs use the game font too (B700)
 
 # meters per texture repeat for planar UVs
-UVS = {"t_menhir": 2.2, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
+UVS = {"t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
        "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_wood_old": 2.0, "t_white": 2.0, "t_snow": 3.0,
        "t_corr": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
        "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
@@ -2897,7 +2897,8 @@ COUNTRY_MODELS = [("Lighthouse", c_lighthouse), ("RuinWall", c_ruinwall), ("Ruin
 def export_country():
     for name, fn in COUNTRY_MODELS:
         clear()
-        export([fn()], name, smooth=name in ("RockArch", "Hoodoo", "Cairn", "Waterfall", "Igloo", "Palm", "BluffLedge"))
+        made = fn()                                                      # one object, or a list (Campfire: logs + flames)
+        export(made if isinstance(made, list) else [made], name, smooth=name in ("RockArch", "Hoodoo", "Cairn", "Waterfall", "Igloo", "Palm", "BluffLedge"))
 
 
 # ------------------------------------------------------------------ the city canal (B1061)
@@ -3215,6 +3216,27 @@ def c_missionfacade():
             m.box("t_plaster", (x + rng.uniform(-0.45, 0.45), -T / 2 - 0.006 - 0.004 * j, z + rng.uniform(-0.25, 0.25)),
                   (rng.uniform(0.25, 0.7), 0.012, rng.uniform(0.15, 0.4)))
     m.box("t_plaster", (0, -T / 2 - 0.006, 0.25), (W - 0.2, 0.012, 0.5))  # the splash line at the foot
+    bm = m.bm                                                                     # tapered adobe buttresses at
+    for s_ in (-1, 1):                                                            # the front corners, their tops
+        x0 = s_ * (W / 2 - 0.05)                                                  # rounded by the rain
+        x1 = s_ * (W / 2 + 1.0)
+        def bv(x, y, z):
+            return bm.verts.new((x, y, z))
+        ring = []
+        for zz, out_, dep in ((0.0, 1.0, 1.6), (2.5, 0.85, 1.35), (4.6, 0.6, 1.0), (5.6, 0.35, 0.6), (6.0, 0.06, 0.2)):
+            xo = s_ * (W / 2 - 0.05 + out_)
+            ring.append([bv(x0, -T / 2 - dep, zz), bv(xo, -T / 2 - dep, zz), bv(xo, T / 2, zz), bv(x0, T / 2, zz)])
+        fs = []
+        for r0, r1 in zip(ring, ring[1:]):
+            for j in range(4):
+                q = (r0[j], r0[(j + 1) % 4], r1[(j + 1) % 4], r1[j])
+                fs.append(bm.faces.new(q if s_ > 0 else tuple(reversed(q))))
+        fs.append(bm.faces.new(ring[-1] if s_ > 0 else list(reversed(ring[-1]))))
+        fs.append(bm.faces.new(list(reversed(ring[0])) if s_ > 0 else ring[0]))
+        m._tag(fs, "t_plaster_ochre")
+    for x in (-3.6, 3.6):                                                         # wooden rain spouts (canales)
+        m.box("t_timber", (x, -T / 2 - 0.45, H - 0.15), (0.26, 0.9, 0.2), rot=(math.radians(-8), 0, 0))
+    m.box("t_timber", (0, -0.65, 6.2), (1.2, 0.2, 0.16))                          # a lintel over the niche
     for k in range(8):                                                            # fallen chunks at its foot
         m.box("t_plaster", (rng.uniform(-W / 2, W / 2), rng.uniform(-2.2, -0.9), 0.15),
               (rng.uniform(0.3, 0.7), rng.uniform(0.3, 0.6), rng.uniform(0.2, 0.4)), rot=(0, 0, rng.uniform(0, 3)))
@@ -4657,8 +4679,56 @@ def campfire():
         a = rnd.uniform(0, 2 * math.pi)
         rr = rnd.uniform(0.05, 0.24)
         _fire_stone(m, "g_ember", (math.cos(a) * rr, math.sin(a) * rr, 0.08), (0.04, 0.035, 0.03), rnd)
-    # the flames are soft see-through cards added in Unity (WorldTown.AddFlames), not solid cones
-    return m.finish()
+    # the flames: five small see-through tongues (WorldTown makes g_flame / g_flamecore glowing and see-through),
+    # each its own object with its pivot at its root, so World.CampfireFlames can make each one waver on its own.
+    # A tongue is three teardrop sheets crossed at 60 degrees, faced both ways, with a smooth 16-step outline:
+    # an orange outer tongue round a smaller yellow core.
+    def tongue(fm, mat, h, w, yaw):
+        prof = []
+        for i in range(17):
+            t = i / 16
+            half = w * 0.5 * math.sin(math.pi * min(1.0, 0.18 + t * 0.92)) ** 0.7 * (1 - t) ** 0.45
+            prof.append((max(half, 0.0005), h * t))
+        outline = prof + [(-a_, z) for a_, z in reversed(prof[1:-1])]
+        for k in range(3):
+            ang = yaw + k * math.pi / 3
+            ca, sa = math.cos(ang), math.sin(ang)
+            pts = [(a_ * ca, a_ * sa, z) for a_, z in outline]
+            fm.poly(mat, pts)
+            fm.poly(mat, pts[::-1])
+    flames = []
+    for k in range(5):
+        a = 2 * math.pi * k / 5 + rnd.uniform(-0.3, 0.3)
+        rr = 0.0 if k == 0 else rnd.uniform(0.04, 0.1)
+        h = 0.3 if k == 0 else rnd.uniform(0.17, 0.25)
+        yaw = rnd.uniform(0, math.pi / 3)
+        fm = Mesh("Flame%d" % k)
+        tongue(fm, "g_flame", h, h * 0.46, yaw)
+        tongue(fm, "g_flamecore", h * 0.55, h * 0.3, yaw + 0.5)
+        tongue(fm, "g_flamehot", h * 0.3, h * 0.2, yaw + 1.0)                   # the white-hot heart at the root
+        ob = fm.finish_raw()
+        ob.location = (math.cos(a) * rr, math.sin(a) * rr, 0.08)
+        flames.append(ob)
+    # a wisp of smoke: four soft gray puffs (t_smoke, see-through) that World.CampfireFlames lifts, swells and lets
+    # go in turn, so a thin trail rises from the fire
+    smoke = []
+    for k in range(6):
+        sm = Mesh("Smoke%d" % k)
+        _fire_stone(sm, "t_smoke", (0, 0, 0), (0.07, 0.07, 0.065), rnd)
+        ob = sm.finish()
+        ob.location = (0.015 * k, -0.012 * k, 0.4 + 0.18 * k)                   # a still shows a rising trail
+        ob.scale = (1 + 0.3 * k,) * 3
+        smoke.append(ob)
+    # sparks: tiny glowing specks that CampfireFlames flings up out of the fire and lets fade at the top
+    sparks = []
+    for k in range(8):
+        sp = Mesh("Spark%d" % k)
+        g = bmesh.ops.create_icosphere(sp.bm, subdivisions=1, radius=0.007)
+        sp._tag({f for v in g["verts"] for f in v.link_faces}, "g_spark")
+        ob = sp.finish()
+        ob.location = (rnd.uniform(-0.08, 0.08), rnd.uniform(-0.08, 0.08), 0.3 + 0.12 * k)
+        sparks.append(ob)
+    return [m.finish()] + flames + smoke + sparks
 
 
 def driftwood():

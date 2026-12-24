@@ -721,9 +721,9 @@ jobs:
             echo "signed=the project's own key (the same in every build)" >> "$GITHUB_OUTPUT"
           fi
 
-      # Android's imported assets differ from iOS's, so this Library has its own cache. Only ongoing saves it
-      # (a branch can read its own caches and main's, never ongoing's; an [apk] build of a thread branch
-      # imports from scratch).
+      # Android's imported assets differ from iOS's, so this Library has its own cache. Ongoing and main each save it (B1124):
+      # a branch can read its own caches and main's, never ongoing's, so without its own save main's APK imported cold (60-90 min).
+      # Thread branches read main's, so an [apk] build there starts from main's Library instead of from scratch.
       - name: Restore Unity Library
         uses: actions/cache/restore@v6
         with:
@@ -777,21 +777,21 @@ jobs:
 
       # On a failed or timed-out build, stop Unity's container first so the Library is not written while it is packed.
       - name: Stop the Unity container
-        if: failure() && github.ref == 'refs/heads/ongoing'
+        if: failure() && (github.ref == 'refs/heads/ongoing' || github.ref == 'refs/heads/main')
         continue-on-error: true
         run: docker ps -q | xargs -r docker kill || true
 
       - name: Check for a Library to save
         id: libcheck
-        if: "!cancelled() && github.ref == 'refs/heads/ongoing'"
+        if: "!cancelled() && (github.ref == 'refs/heads/ongoing' || github.ref == 'refs/heads/main')"
         run: |
           if [ -d unity/Library/Artifacts ]; then echo "has=true" >> "$GITHUB_OUTPUT"; else echo "has=false" >> "$GITHUB_OUTPUT"; fi
 
       # Saved even when the build failed or timed out, but not when the run was cancelled (B1122): the imports done so far are kept, so the next
       # APK build picks up where this one stopped instead of importing everything cold again.
-      - name: Save Unity Library for ongoing
+      - name: Save Unity Library for ongoing and main
         id: libsave
-        if: "!cancelled() && github.ref == 'refs/heads/ongoing' && steps.libcheck.outputs.has == 'true'"
+        if: "!cancelled() && (github.ref == 'refs/heads/ongoing' || github.ref == 'refs/heads/main') && steps.libcheck.outputs.has == 'true'"
         continue-on-error: true
         uses: actions/cache/save@v6
         with:
