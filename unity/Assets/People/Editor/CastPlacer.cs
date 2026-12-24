@@ -20,7 +20,7 @@ namespace People.EditorTools
 
         const string WorldFile = "Assets/World/Data/world.json";
 
-        [Serializable] public class Spot { public string prefab, place; public float dx, dz, yaw, wander, dy, lane; public string name, role; [NonSerialized] public float x, z; [NonSerialized] public string kind; }
+        [Serializable] public class Spot { public string prefab, place; public float dx, dz, yaw, wander, dy, lane; public string name, role; [NonSerialized] public float x, z; [NonSerialized] public string kind; [NonSerialized] public float floorY; [NonSerialized] public bool hasFloor; }
         [Serializable] class SpotFile { public Spot[] spots; }
 
         /// <summary>All spots, including the ranch ones (x/z unused for those), for callers that place people themselves.</summary>
@@ -76,7 +76,7 @@ namespace People.EditorTools
                 if (prefab == null) { Debug.LogWarning("[People] cast prefab missing: " + s.prefab); continue; }
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, group);
                 var pos = new Vector3(s.x, 0f, s.z);
-                pos.y = s.dy > 0f ? SeaFloorY(pos) + s.dy : GroundY(pos, s.role == "shopkeeper");
+                pos.y = s.hasFloor ? s.floorY : s.dy > 0f ? SeaFloorY(pos) + s.dy : GroundY(pos, s.role == "shopkeeper");
                 go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, s.yaw, 0f));
                 var cap = go.AddComponent<CapsuleCollider>();
                 cap.center = new Vector3(0f, 0.88f, 0f);
@@ -121,7 +121,7 @@ namespace People.EditorTools
 
         [Serializable] class Landmark { public string name, model; public float x, z, doorX, doorZ, face; }
         [Serializable] class LandmarkFile { public Landmark[] landmarks; }
-        [Serializable] class Front { public string name; public float x, z, face; }
+        [Serializable] class Front { public string name; public float x, y, z, face; }
         [Serializable] class FrontFile { public Front[] shops, inns; }
 
         /// <summary>Small towns, villages and homesteads (B652): one or two people outside each small-town shop's
@@ -238,7 +238,8 @@ namespace People.EditorTools
                 var at = new Vector3(shop.x, 0f, shop.z) + Quaternion.Euler(0f, shop.r, 0f) * new Vector3(k[0], 0f, k[1]);
                 bool woman = Women.Contains(owner);
                 list.Add(new Spot { prefab = woman ? "Background_Female_Adult_01" : "Background_Male_Adult_02", place = "shop",
-                    x = at.x, z = at.z, yaw = shop.r, wander = 0f, name = owner, role = "shopkeeper" });
+                    x = at.x, z = at.z, yaw = shop.r, wander = 0f, name = owner, role = "shopkeeper",
+                    floorY = f.y, hasFloor = true });   // the shop's floor: Gull Harbor's stand on posts over the pier, a ray down finds the pier
                 names.Add(owner);
             }
             Debug.Log($"[People] shopkeepers added for shops without one: {list.Count} ({string.Join(", ", list.ConvertAll(x => x.name))})");
