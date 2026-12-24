@@ -25,7 +25,7 @@ _src = _src[:_src.rindex("\nmain()")]
 L = {"__file__": os.path.join(HERE, "build_landmarks.py"), "__name__": "build_landmarks"}
 exec(compile(_src, "build_landmarks.py", "exec"), L)
 L["LANDMARKS"].clear()                                  # build only the market
-L["_ns"]["UVS"].update({"t_yard": 3.5, "t_gravel": 3.0, "t_arena": 3.0, "t_turf": 4.0, "t_sawdust": 2.0,
+L["_ns"]["UVS"].update({"t_yard": 3.5, "t_gravel": 3.0, "t_arena": 3.0, "t_turf": 4.0, "t_sawdust": 2.0, "t_skylight": 1.0,
                         "t_barn_red": 2.4, "t_planks_w": 2.4})
 landmark, wall_x, wall_y, pendant, text, LAMPS = L["landmark"], L["wall_x"], L["wall_y"], L["pendant"], L["text"], L["LAMPS"]
 _P, RXq, RY = L["_P"], L["RXq"], L["RY"]
@@ -78,11 +78,33 @@ def tube_gate(m, hinge, yaw, w=3.6, open_deg=0.0):
         m.box("g_black", (hx + ux * 0.1, hy + uy * 0.1, z), (0.22, 0.08, 0.06), rot=(0, 0, a))
 
 
-def gable_roof(m, cx, cy, w, d, eave, rise, roof, gable, over=0.6, along="y"):
-    """Walls' gable ends filled in `gable`, two roof slabs in `roof` with an overhang, ridge cap on top."""
+def gable_roof(m, cx, cy, w, d, eave, rise, roof, gable, over=0.6, along="y", sky=None):
+    """Walls' gable ends filled in `gable`, two roof slabs in `roof` with an overhang, ridge cap on top. sky=(band, n)
+    (along "y" only): a band `band` m wide down from the ridge on each slope is clear roof panels in `n` bays, with
+    roofing strips and iron glazing bars between them."""
     _P(m, gable, (cx, cy, eave), w, d, rise, along=along)
     ang = math.atan2(rise, w / 2)
     sl = math.hypot(w / 2, rise) + over
+    if sky and along == "y":
+        band, n = sky
+        for s in (-1, 1):
+            lo = sl - band                                                 # solid roofing from the overhang edge up
+            def at(u):                                                     # point u m up the slope from the eave edge
+                return (cx + s * (w / 2 + over * math.cos(ang) - u * math.cos(ang)),
+                        eave - over * math.sin(ang) + u * math.sin(ang) + 0.09)
+            px, pz = at(lo / 2)
+            m.box(roof, (px, cy, pz), (lo, d + 2 * over, 0.14), rot=(0, s * ang, 0))
+            px, pz = at(lo + band / 2)
+            bay = (d + 2 * over) / n
+            for k in range(n):
+                yk = cy - (d + 2 * over) / 2 + (k + 0.5) * bay
+                m.box("t_skylight", (px, yk, pz), (band, bay * 0.7, 0.04), rot=(0, s * ang, 0))
+                for e in (-1, 1):                                          # roofing strips between the panels
+                    m.box(roof, (px, yk + e * bay * 0.425, pz), (band, bay * 0.15, 0.14), rot=(0, s * ang, 0))
+                for g in (-1, 0, 1):                                       # glazing bars down the panel
+                    m.box("t_iron", (px, yk + g * bay * 0.33, pz + 0.04), (band, 0.06, 0.06), rot=(0, s * ang, 0))
+        m.box("t_iron", (cx, cy, eave + rise + 0.12), (0.3, d + 2 * over, 0.12))
+        return
     for s in (-1, 1):
         off = (sl / 2 - over) * math.cos(ang)
         zc = eave + (sl / 2 - over) * math.sin(ang) + 0.09
@@ -186,7 +208,7 @@ def sale_hall(m):
             m.box("t_glass", (xx + sg * 0.02, py, 5.4), (0.06, 1.6, 2.4))
             m.box("t_trim", (xx + sg * 0.1, py, 6.7), (0.14, 1.9, 0.2))
             m.box("t_trim", (xx + sg * 0.12, py, 4.15), (0.2, 1.9, 0.12))
-    gable_roof(m, cx, cy, W + 0.1, D + 0.1, E, 6.0, "t_roof_slate", "t_brick", over=0.8, along="y")
+    gable_roof(m, cx, cy, W + 0.1, D + 0.1, E, 6.0, "t_roof_slate", "t_brick", over=0.8, along="y", sky=(4.0, 8))
     for k in range(3):                                                 # vent cupolas on the ridge
         vy = cy - 14.0 + k * 14.0
         m.box("t_white", (cx, vy, E + 6.6), (1.8, 1.8, 1.4))
