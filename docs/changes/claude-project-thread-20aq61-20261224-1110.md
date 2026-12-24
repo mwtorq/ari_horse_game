@@ -1,4 +1,0 @@
-## backlog: Open
-| B564 | "camera angles changing due to obstructions too jumpy" | built, PR 666 into ongoing; not yet confirmed | User (device) → coordinator | 2026-12-24 | The riding and truck camera holds its chosen view until another is clearly better for a fifth of a second (no flicker on thin branches), swings and pulls in with damped easing, looks a third of a second ahead along the horse's path to start swinging before a corner, and cuts only when a wall is at the rider's head. CI rides log sudden speed changes, view changes and the sharpest turn for the old and new camera. | B560-B563 |
-## decisions: Camera
-- **Dec 24 (B564):** "camera angles changing due to obstructions too jumpy": the camera eases (damped) round obstructions, holds its view with hysteresis instead of flickering past thin branches, and cuts only when a wall is at the rider's head.
