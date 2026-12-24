@@ -2977,7 +2977,8 @@ def lm_museum_in(m):
     for k in range(1, 4):
         m.box("t_trim", (-4.0 + k * 2.0, 4.0, Z + 14.25), (0.08, 6.0, 0.08))
     # the great hall: a dinosaur skeleton on a plinth
-    m.box("t_stone", (0, 4.0, Z + 0.3), (10.0, 4.0, 0.6))
+    m.box("t_plaster", (0, 4.0, Z + 0.3), (10.0, 4.0, 0.6))
+    m.box("t_wood_old", (0, 4.0, Z + 0.08), (10.2, 4.2, 0.16))
     bone = "g_cream"
     sp = [(-4.8, 4.0, 2.0), (-3.0, 4.0, 2.9), (-1.0, 4.0, 3.6), (1.0, 4.0, 3.9), (2.6, 4.0, 4.3), (3.6, 4.0, 5.2)]
     for a_, b_ in zip(sp, sp[1:]):
@@ -4910,7 +4911,12 @@ def arena_hall_in(m):
         for k in range(4):
             y = y0 + 1.9 + k * 3.7
             m.box("t_hay", ((xs + xe) / 2, y, 0.035), (abs(xe - xs) - 0.15, 3.55, 0.05))
-    m.box("t_iron", (-7.0, 0.0, 0.025), (0.25, d - 2 * T - 0.4, 0.02))
+    for gy in (-4.5, 0.0, 4.5):                                          # three small drain grates, not a long strip
+        m.box("g_black", (-7.0, gy, 0.022), (0.5, 0.5, 0.012))
+        for q in range(5):
+            m.box("t_iron", (-7.2 + q * 0.1, gy, 0.03), (0.04, 0.5, 0.012))
+        m.box("t_iron", (-7.0, gy - 0.26, 0.03), (0.56, 0.04, 0.012))
+        m.box("t_iron", (-7.0, gy + 0.26, 0.03), (0.56, 0.04, 0.012))
     m.box("t_wood", ((2.35 + x1) / 2, 0.0, 0.03), (x1 - 2.35, y1 - y0, 0.04))
     # the cafe: a counter with a coffee machine and cakes, tables by a window onto the arena
     m.box("t_wood", (8.5, y1 - 1.0, 0.55), (6.0, 0.8, 1.1))
