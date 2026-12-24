@@ -51,7 +51,8 @@ namespace Rider
             p.gameObject.AddComponent<Seasons>();
             if (p.GetComponent<MidnightSleep>() == null) p.gameObject.AddComponent<MidnightSleep>();
             if (p.GetComponent<RiderStamina>() == null) p.gameObject.AddComponent<RiderStamina>();
-            if (p.GetComponent<SeasonFall>() == null) p.gameObject.AddComponent<SeasonFall>();   // falling snow and leaves (B437)
+            if (p.GetComponent<SeasonFall>() == null) p.gameObject.AddComponent<SeasonFall>();   // falling snow and leaves (B437), spring showers (B439)
+            if (p.GetComponent<SeasonBreath>() == null) p.gameObject.AddComponent<SeasonBreath>();   // breath in the cold (B439)
             // The classic look has winter snow now (B436): let the Style thread's snow prints run there too. By
             // reflection, so this builds whether or not that code has landed.
             var tracks = System.Type.GetType("Style.SnowTracks");
