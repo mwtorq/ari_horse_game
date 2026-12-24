@@ -1,0 +1,2 @@
+## backlog: Open
+| B772 | Coats of the same color looked alike across breeds, and some breed-own coats came out too orange or too brown in the game (found in the B770 stills, Dec 24) | built (breeds thread), awaiting your check: about 55 coats have breed-own textures; after the Unity stills of run 51628940124, the Akhal-Teke gray and Morgan buckskin were fixed (PR 677), and the Shetland pony's dark bay (barely different from the shared bay) and the Akhal-Teke bay (too light) are now darker; blacks kept on the shared texture, which already reads truly black |
