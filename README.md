@@ -821,7 +821,7 @@ Use those only for testing a branch.
   Children are home by 7 PM, and the stablehands keep working hours.
 - **City traffic and crowds** (B1050-B1053): the streets around you fill with up to 14 cars and pickups (the parked-car models in all their paints), up to 24 walkers on the sidewalks and one or two riders on horseback.
   Cars keep to the right, slow for bends, turn at the crossings (mostly straight on, sometimes right or left), wait at the line on red (each crossing has its own light cycle: east-west, then north-south) and brake for anyone in their lane, and they pass riders slowly.
-  Their wheels turn and the front ones steer.
+  Their wheels turn and the front ones steer, you hear their engines as they pass, and from dusk to dawn their headlamps and red tail lamps are lit.
   Walkers, mostly in office and smart city clothes and a few children by day, go round the block from corner to corner, cross to the next block at the corners after waiting at the curb for cars to pass, stop for you, and now and then stand a moment at a corner.
   Riders walk their horses along the streets near the curb and wait for you if you stand in their way.
   Everything comes and goes out of view, only in the blocks around you, and follows the clock: the most at lunch and after work, fewer early and late, and a few cars and walkers even at night.

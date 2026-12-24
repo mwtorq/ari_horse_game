@@ -15,6 +15,10 @@ namespace CityLife
         public bool[] front = new bool[0];
         public float wheelRadius = 0.37f, wheelbase = 2.7f;
         public float halfWidth = 0.95f, halfLength = 2.3f;
+        [Tooltip("Head and tail lamps, on from dusk to dawn (B1054).")]
+        public GameObject lamps;
+        [Tooltip("Engine and road sound, heard close by (the drive loop, CC0).")]
+        public AudioSource engine;
         [System.NonSerialized] public CityLife life;
 
         public float Speed { get; private set; }
@@ -30,6 +34,7 @@ namespace CityLife
         Quaternion[] rest;
         float spin, steer, stuck, ignoreCars;
         Vector3 lastFwd;
+        float lampsAt;
 
         void Awake()
         {
@@ -47,7 +52,27 @@ namespace CityLife
             s = Mathf.Clamp(along, 0f, Length - 0.5f);
             Speed = cruise * 0.7f;
             stuck = 0f; ignoreCars = 0f; blockedBy = null; committed = false;
+            lampsAt = 0f;
+            if (engine != null && engine.clip != null) { engine.time = Random.Range(0f, engine.clip.length * 0.9f); engine.Play(); }
             Place(true);
+        }
+
+        /// <summary>Lamps on from 6:30 PM to 6:30 AM; the engine louder and higher as the car speeds up.</summary>
+        void LampsAndSound()
+        {
+            if (lamps != null && Time.time >= lampsAt)
+            {
+                lampsAt = Time.time + 1f;
+                float h = Ranch.RanchClock.Instance != null ? Ranch.RanchClock.Instance.hour : 12f;
+                bool on = h >= 18.5f || h < 6.5f;
+                if (lamps.activeSelf != on) lamps.SetActive(on);
+            }
+            if (engine != null)
+            {
+                float t = Mathf.Clamp01(Speed / 12f);
+                engine.volume = Mathf.Lerp(0.22f, 0.55f, t) * GameSound.SoundOut.BusVolume(GameSound.Bus.Actions);
+                engine.pitch = Mathf.Lerp(0.7f, 1.15f, t);
+            }
         }
 
         float Length => cum.Count > 0 ? cum[cum.Count - 1] : 0f;
@@ -164,6 +189,7 @@ namespace CityLife
                 else Turn();
             }
             Place(false);
+            LampsAndSound();
         }
 
         /// <summary>Distance to the nearest thing ahead in this car's lane (float.MaxValue for none).</summary>

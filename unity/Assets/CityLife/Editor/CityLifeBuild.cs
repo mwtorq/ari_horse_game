@@ -271,6 +271,13 @@ namespace CityLife.EditorTools
                     float zr = wheels.Where(w => !w.name.StartsWith("Wheel_F")).Select(w => w.localPosition.z).DefaultIfEmpty(-1.3f).Average();
                     car.wheelbase = Mathf.Clamp(Mathf.Abs(zf - zr), 2f, 4f);
                 }
+                if (rs.Length > 0)
+                {
+                    var box = rs[0].bounds;
+                    foreach (var r in rs) box.Encapsulate(r.bounds);
+                    car.lamps = Lamps(go.transform, box.center - go.transform.position, box.extents, truck);
+                }
+                car.engine = Engine(go);
                 var rb = go.AddComponent<Rigidbody>();
                 rb.isKinematic = true;
                 rb.useGravity = false;
@@ -280,6 +287,67 @@ namespace CityLife.EditorTools
             }
             Debug.Log($"[CityLife] {list.Count} cars built");
             return list.ToArray();
+        }
+
+        static Material headMat, tailMat;
+
+        /// <summary>Head and tail lamps (B1054): small glowing patches at the corners of the nose and the tail,
+        /// switched on after dark by CityCar. Unity's own quad, an unlit warm white or red.</summary>
+        static GameObject Lamps(Transform car, Vector3 c, Vector3 e, bool truck)
+        {
+            var unlit = Shader.Find("Universal Render Pipeline/Unlit");
+            if (unlit == null) return null;
+            if (headMat == null)
+            {
+                headMat = new Material(unlit) { name = "CityCar_HeadLamp" };
+                headMat.SetColor("_BaseColor", new Color(1f, 0.95f, 0.82f));
+                tailMat = new Material(unlit) { name = "CityCar_TailLamp" };
+                tailMat.SetColor("_BaseColor", new Color(0.85f, 0.05f, 0.04f));
+            }
+            var root = new GameObject("Lamps").transform;
+            root.SetParent(car, false);
+            float hy = truck ? 0.95f : 0.8f, ty = truck ? 1.0f : 0.95f;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Quad(root, headMat, new Vector3(c.x + side * (e.x - 0.3f), hy, c.z + e.z + 0.03f), 180f, new Vector2(0.24f, 0.12f));
+                Quad(root, tailMat, new Vector3(c.x + side * (e.x - 0.22f), ty, c.z - e.z - 0.03f), 0f, new Vector2(0.18f, 0.1f));
+            }
+            root.gameObject.SetActive(false);
+            return root.gameObject;
+        }
+
+        static void Quad(Transform parent, Material mat, Vector3 at, float yaw, Vector2 size)
+        {
+            var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            UnityEngine.Object.DestroyImmediate(q.GetComponent<Collider>());
+            q.name = mat.name;
+            q.transform.SetParent(parent, false);
+            q.transform.localPosition = at;
+            q.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+            q.transform.localScale = new Vector3(size.x, size.y, 1f);
+            var r = q.GetComponent<MeshRenderer>();
+            r.sharedMaterial = mat;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+        }
+
+        /// <summary>The engine heard from the street: the drive loop (CC0, Sound/Vehicle), 3D, fading out by 40 m.</summary>
+        static AudioSource Engine(GameObject car)
+        {
+            var clip = Resources.Load<AudioClip>("Sound/Vehicle/drive_loop");
+            if (clip == null) return null;
+            var src = car.AddComponent<AudioSource>();
+            src.clip = clip;
+            src.loop = true;
+            src.playOnAwake = false;
+            src.spatialBlend = 1f;
+            src.rolloffMode = AudioRolloffMode.Linear;
+            src.minDistance = 4f;
+            src.maxDistance = 40f;
+            src.dopplerLevel = 0.3f;
+            src.volume = 0.3f;
+            src.priority = 200;
+            return src;
         }
 
         static GameObject VehicleModel(string model)
