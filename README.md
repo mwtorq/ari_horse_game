@@ -258,6 +258,7 @@ Farther out:
   The Sports Center arena has folding seats with backs on stems in its stands and a colored ribbon board around the drum.
   The Police Station front desk has a panelled wood front on a dark kick base with a brass badge, steel posts in its glass screen and a speaking slot.
   The police front desk screen, the police entrance glass and the Sports Center trophy case are now clear glass you can see through.
+  The Post Office counter screens, the cinema's snack case and poster frames, the observatory display cases, the bus terminal ticket windows, the stadium box windows and the park café counter case are clear glass too.
   The hospital lobby has green and blue floor lines that lead from reception to the ward and the pharmacy, a wood-banded reception desk and a wood top on the pharmacy counter.
   The round halls of the TV tower, the observation tower and the science center have pale terrazzo floors with brass rings and rays instead of checkerboards, and the Sports Center foyer has stone slabs.
   The City Horse Market is a whole market grounds of four city blocks on the southwest edge, where the road from the country ends at its gate: a brick sale hall with an auction ring and stands, two red stable barns of 24 stalls each, paddocks, a try-out arena, a round pen, a farrier's shed, a hay barn, wash racks, a bunkhouse and parked horse trailers, with its horses for sale standing in the stalls, paddocks and ring.

@@ -1050,7 +1050,7 @@ def post_office(m):
     m.box("t_wood", (0, cy, F + 3.0), (22.4, 0.3, 0.3))
     for k in range(5):
         x = -8.8 + k * 4.4
-        m.box("t_glass", (x, cy, F + 2.0), (2.6, 0.03, 1.5))
+        m.box("t_pane", (x, cy, F + 2.0), (2.6, 0.03, 1.5))
         for sx in (-1, 1):
             m.box("t_wood", (x + sx * 1.6, cy, F + 2.0), (1.0, 0.06, 1.6))       # panelled screen beside each window
         for j in range(9):                                                 # the brass grille in the middle
@@ -2167,7 +2167,7 @@ def observatory_rooms(m, x0, x1, y0, y1, z, h):
             m.cyl(mt, (bx_, by_, z_), r0, hh, sides=12, r1=r1)
     for x in (-3.5, 3.5):                                                 # glass display cases of meteorites
         m.box("t_wood", (x, -4.0, z + 0.45), (1.6, 0.8, 0.9))
-        m.box("t_glass", (x, -4.0, z + 1.15), (1.5, 0.7, 0.5))
+        m.box("t_pane", (x, -4.0, z + 1.15), (1.5, 0.7, 0.5))
         for q in range(3):
             m.box("t_beachrock", (x - 0.5 + q * 0.5, -4.0, z + 1.0), (0.25, 0.2, 0.18), rot=(0, 0, q))
     for k in range(3):
@@ -3037,11 +3037,11 @@ def cinema(m):
     cy = ly1 - 2.2
     m.box("t_red", (0, cy, 0.5), (5.0, 0.8, 1.0))
     m.box("g_gold", (0, cy - 0.41, 0.5), (5.0, 0.02, 0.06))
-    m.box("t_glass", (0, cy, 1.25), (4.8, 0.7, 0.5))
+    m.box("t_pane", (0, cy, 1.25), (4.8, 0.7, 0.5))
     for k in range(12):
         m.box(("t_red", "g_orange", "t_blue", "t_green", "t_white")[k % 5], (-2.1 + k * 0.38, cy, 1.07), (0.26, 0.4, 0.12))
     m.box("t_red", (-1.9, cy, 1.85), (0.7, 0.55, 0.15))
-    m.box("t_glass", (-1.9, cy, 2.25), (0.66, 0.52, 0.7))
+    m.box("t_pane", (-1.9, cy, 2.25), (0.66, 0.52, 0.7))
     m.lathe("t_white", [(Vector((-1.9, cy, 1.95)), 0.24), (Vector((-1.9, cy, 2.15)), 0.26), (Vector((-1.9, cy, 2.25)), 0.12)], sides=9, jitter=0.15)
     m.box("t_red", (-1.9, cy, 2.65), (0.72, 0.58, 0.1))
     m.box("t_white", (0, ly1 - 0.08, 3.7), (5.4, 0.04, 0.8))             # the price board over the counter
@@ -3076,7 +3076,7 @@ def cinema(m):
         m.box("g_leather", (sx_ + e, sy_, 0.55), (0.1, 0.03, 0.75))
     m.box("t_red", (sx_, sy_ - 0.02, 0.15), (1.2, 0.02, 0.2))
     m.box("t_white", (2.9, cy, 0.95), (0.8, 0.7, 1.9))                      # drinks fridge
-    m.box("t_glass", (2.9, cy - 0.36, 1.05), (0.7, 0.02, 1.5))
+    m.box("t_pane", (2.9, cy - 0.36, 1.05), (0.7, 0.02, 1.5))
     for x in (-3.2, 3.2):
         m.cyl("g_black", (x, ly1 - 0.6, 0.0), 0.22, 0.8, sides=10)
     # a picture palace, not a pink box: film posters in the lit cases, a wood dado and gilt rail on the back wall,
@@ -5129,7 +5129,7 @@ def lm_busdepot_in(m):
     # the waiting hall: ticket counter, benches, a departures board, vending machines and restroom doors
     m.box("t_wood", (8.0, y1 - 1.0, 0.55), (6.0, 0.8, 1.1))
     for k in range(3):
-        m.box("t_glass", (6.0 + k * 2.0, y1 - 1.0, 1.6), (1.4, 0.04, 1.0))
+        m.box("t_pane", (6.0 + k * 2.0, y1 - 1.0, 1.6), (1.4, 0.04, 1.0))
     m.box("g_black", (-4.0, y1 - 0.08, 4.0), (8.0, 0.1, 1.8))
     for r in range(4):
         for c in range(9):
@@ -5382,7 +5382,7 @@ def lm_stadium_in(m):
         m.box("t_white", (0, y + sy * 1.0, 1.2), (7.4, 0.02, 2.4))
     for sx in (-1, 1):
         m.box("t_blue" if sx < 0 else "t_red", (sx * 6.0, 33.0, 0.5), (6.0, 0.6, 1.0))
-        m.box("t_glass", (sx * 6.0, 33.4, 1.6), (6.0, 0.05, 1.2))
+        m.box("t_pane", (sx * 6.0, 33.4, 1.6), (6.0, 0.05, 1.2))
     m.box("g_black", (0, 40.0, 12.0), (14.0, 0.5, 6.0))
     for r in range(3):
         m.box("lamp_bulb", (0, 39.7, 10.4 + r * 1.6), (12.0, 0.02, 0.6))
@@ -6101,7 +6101,7 @@ def park_pavilion_in(m):
     m.box("t_plaster", (2.0, y1 - 1.05, 0.6 + 1.13), (6.1, 0.95, 0.06))
     shelves(m, 2.0, y1 - 0.25, 0.6 + 1.3, w=5.0, h=1.4, axis='x', seed=491, n=3)
     m.box("t_white", (6.0, y1 - 1.0, 0.6 + 0.45), (1.6, 0.8, 0.9))
-    m.box("t_glass", (6.0, y1 - 1.0, 0.6 + 0.92), (1.5, 0.7, 0.04))
+    m.box("t_pane", (6.0, y1 - 1.0, 0.6 + 0.92), (1.5, 0.7, 0.04))
     for k in range(3):
         cafe_set(m, 0.0 + k * 3.2, 0.0, 0.6)
     wall_y(m, "t_wall_sage", -4.0, y0, y1, 0.6, 0.6 + HH, 0.15, [(-2.0, 1.4, 2.4)])
