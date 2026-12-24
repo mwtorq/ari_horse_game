@@ -284,7 +284,10 @@ def sale_hall(m):
         m.box("t_wood", (cx + sx * 2.4, y1 - 2.2, 0.75), (0.1, 3.6, 1.5))
     for k in range(6):
         pendant(m, cx + (-6.0 if k % 2 else 6.0), y0 + 8.0 + (k // 2) * 12.0, E, drop=1.8, shade="t_iron")
-    LAMPS["LM_HorseMarket"] = [(cx, rcy, 6.2), (cx, y0 + 5.0, 4.5)]
+    # every pendant is a lamp, so each piece of the hall (the model is cut into rooms for URP's per-object light limit)
+    # has its own lights over the stands and the ring
+    LAMPS["LM_HorseMarket"] = [(cx, rcy, 6.2), (cx, y0 + 5.0, 4.5)] + [
+        (cx + (-6.0 if k % 2 else 6.0), y0 + 8.0 + (k // 2) * 12.0, E - 2.0) for k in range(6)]
 
 
 # ------------------------------------------------------------------ the stable barns
