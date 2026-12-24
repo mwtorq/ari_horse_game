@@ -4614,6 +4614,18 @@ def park_pavilion_in(m):
     m.box("t_wood", (-5.2, y1 - 0.3, 0.6 + 1.5), (1.4, 0.3, 0.05))
     for q in range(3):
         m.cyl(("t_red", "t_blue", "g_gold")[q], (-5.6 + q * 0.4, y1 - 0.3, 0.6 + 1.53), 0.16, 0.16, sides=10, r1=0.08)
+    # white beadboard wainscot with a rail, and tall windows of daylight on both side walls looking onto the park
+    F_ = 0.6
+    for sx, xw in ((-1, x0 + 0.03), (1, x1 - 0.03)):
+        m.box("t_white", (xw, (y0 + y1) / 2, F_ + 0.55), (0.05, y1 - y0, 1.1))
+        m.box("t_trim", (xw - sx * 0.04, (y0 + y1) / 2, F_ + 1.12), (0.1, y1 - y0, 0.06))
+        for wy in (-2.6, 2.6):
+            m.box("t_trim", (xw - sx * 0.02, wy, F_ + 2.2), (0.06, 1.8, 1.9))
+            m.box("lamp_glass", (xw - sx * 0.05, wy, F_ + 2.2), (0.03, 1.6, 1.7))
+            m.box("t_trim", (xw - sx * 0.07, wy, F_ + 2.2), (0.03, 0.06, 1.7))
+            m.box("t_trim", (xw - sx * 0.07, wy, F_ + 2.2), (0.03, 1.6, 0.06))
+    m.box("t_white", (0, y1 - 0.03, F_ + 0.55), (x1 - x0, 0.05, 1.1))
+    m.box("t_trim", (0, y1 - 0.07, F_ + 1.12), (x1 - x0, 0.1, 0.06))
     return w + 6.0, d + 9.6, 0.6 + HH + 2.9
 
 
