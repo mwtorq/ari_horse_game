@@ -393,9 +393,13 @@ namespace Theater.EditorTools
                 if (sun != null) sun.intensity = 0f;
                 foreach (var a in stage.audience) if (a != null) a.SetActive(true);
                 var pit = stage.marks[0].position + (stage.marks[0].position - stage.start.position).normalized * 13f + Vector3.down * 1.2f;
+                var pitBox = new Bounds(pit + Vector3.down * 1f, new Vector3(30f, 6f, 8f));
                 foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
-                    if (r.enabled && !r.transform.IsChildOf(root.transform) && r.bounds.Contains(pit))
-                        Debug.Log("[Theater] drawn in the pit: " + r.name + " (" + r.GetType().Name + ")");
+                    if (r.enabled && r.gameObject.activeInHierarchy && r.bounds.Intersects(pitBox))
+                        Debug.Log("[Theater] drawn at the pit: " + r.name + " (" + r.GetType().Name + ", " + (r.sharedMaterial != null ? r.sharedMaterial.name + " / " + r.sharedMaterial.shader.name + " q" + r.sharedMaterial.renderQueue : "-") + ", bounds " + r.bounds.min.ToString("0.0") + " to " + r.bounds.max.ToString("0.0") + ")");
+                foreach (var t in UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsSortMode.None))
+                    if (new Rect(t.GetPosition().x, t.GetPosition().z, t.terrainData.size.x, t.terrainData.size.z).Contains(new Vector2(pit.x, pit.z)))
+                        Debug.Log("[Theater] terrain " + t.name + " at the pit: height " + (t.SampleHeight(pit) + t.GetPosition().y).ToString("0.00") + ", pit y " + pit.y.ToString("0.00") + ", camera far " + cam.farClipPlane + ", near " + cam.nearClipPlane);
                 Vector3 center = stage.marks[0].position, start = stage.start.position;
                 Vector3 house = (center - start); house.y = 0f; house.Normalize();
                 Vector3 side = Vector3.Cross(Vector3.up, house);
@@ -404,6 +408,7 @@ namespace Theater.EditorTools
                     ("house", center + house * 24f + Vector3.up * 3.5f, center + Vector3.up * 2.5f - house * 2f),
                     ("stage", center - house * 4f + side * 9f + Vector3.up * 1.8f, center + house * 18f + Vector3.up * 3f),
                     ("balcony", center + house * 34f + Vector3.up * 9.5f, center + Vector3.up * 1.5f),
+                    ("pit", center + house * 9.5f + Vector3.up * 2.2f, center + house * 13f + Vector3.down * 2.4f),
                     ("backstage", stage.arrive.position + Vector3.up * 1.7f + house * 1f, stage.stalls.Length > 1 && stage.stalls[1] != null ? stage.stalls[1].position + Vector3.up * 1f : stage.arrive.position - house * 4f),
                 };
                 cam.fieldOfView = 60f;
