@@ -12,8 +12,9 @@ namespace Style
         const float Near = 9f, Far = 38f, Height = 34f;
 
         static SeaRays live;
-        Mesh mesh;
-        GameObject holder;
+        Mesh mesh, glowMesh;
+        GameObject holder, glow;
+        readonly Vector3[] glowVerts = new Vector3[4];
         readonly Vector3[] verts = new Vector3[Count * 4];
         readonly Color32[] cols = new Color32[Count * 4];
         readonly Vector3[] at = new Vector3[Count];
@@ -60,6 +61,24 @@ namespace Style
             r.receiveShadows = false;
             holder.SetActive(false);
             for (int i = 0; i < Count; i++) born[i] = -100f;
+
+            // The open water behind everything: brighter toward the surface, deeper below (Style/SeaGlow).
+            var glowShader = Resources.Load<Shader>("Style/SeaGlow");
+            if (glowShader != null && glowShader.isSupported)
+            {
+                glowMesh = new Mesh { name = "Sea glow" };
+                glowMesh.MarkDynamic();
+                glowMesh.vertices = glowVerts;
+                glowMesh.triangles = new[] { 0, 2, 1, 0, 3, 2 };
+                glow = new GameObject("Sea glow mesh");
+                glow.transform.SetParent(transform, false);
+                glow.AddComponent<MeshFilter>().sharedMesh = glowMesh;
+                var g = glow.AddComponent<MeshRenderer>();
+                g.sharedMaterial = new Material(glowShader) { name = "Style sea glow" };
+                g.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                g.receiveShadows = false;
+                glow.SetActive(false);
+            }
         }
 
         /// <summary>True while the camera is in the sea's murk (the sea sets exponential fog; the open air uses linear).</summary>
@@ -70,7 +89,7 @@ namespace Style
             var cam = Camera.main;
             bool on = StyleLook.On && cam != null && Under;
             if (on) Draw(cam, Time.time);
-            else if (shown) { holder.SetActive(false); shown = false; }
+            else if (shown) { holder.SetActive(false); if (glow != null) glow.SetActive(false); shown = false; }
         }
 
         /// <summary>Places and draws the shafts for a camera at a given time (StyleShots calls this for its stills).</summary>
@@ -83,7 +102,7 @@ namespace Style
                 live.Draw(cam, time);
                 Debug.Log($"[Style] sea rays shown for the stills: {Count}, first at {live.at[0]}, camera at {cam.transform.position}");
             }
-            else { live.holder.SetActive(false); live.shown = false; }
+            else { live.holder.SetActive(false); if (live.glow != null) live.glow.SetActive(false); live.shown = false; }
         }
 
         /// <summary>Removes the stills' copy so it is never saved into the scene.</summary>
@@ -91,6 +110,9 @@ namespace Style
         {
             if (live == null || Application.isPlaying) return;
             Object.DestroyImmediate(live.mesh);
+            if (live.glowMesh != null) Object.DestroyImmediate(live.glowMesh);
+            var gr = live.glow != null ? live.glow.GetComponent<MeshRenderer>() : null;
+            if (gr != null) Object.DestroyImmediate(gr.sharedMaterial);
             var r = live.holder != null ? live.holder.GetComponent<MeshRenderer>() : null;
             if (r != null) Object.DestroyImmediate(r.sharedMaterial);
             Object.DestroyImmediate(live.gameObject);
@@ -138,6 +160,19 @@ namespace Style
             mesh.vertices = verts;
             mesh.colors32 = cols;
             mesh.RecalculateBounds();
+            if (glowMesh != null)
+            {
+                // One quad just inside the far plane that fills the view.
+                var tr = cam.transform;
+                float d = cam.farClipPlane * 0.9f;
+                float hh = d * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * 1.25f, hw = hh * Mathf.Max(cam.aspect, 0.3f);
+                var mid = c + tr.forward * d;
+                glowVerts[0] = mid - tr.right * hw - tr.up * hh; glowVerts[1] = mid + tr.right * hw - tr.up * hh;
+                glowVerts[2] = mid + tr.right * hw + tr.up * hh; glowVerts[3] = mid - tr.right * hw + tr.up * hh;
+                glowMesh.vertices = glowVerts;
+                glowMesh.RecalculateBounds();
+                if (!glow.activeSelf) glow.SetActive(true);
+            }
             if (!shown) { holder.SetActive(true); shown = true; }
         }
     }
