@@ -185,7 +185,7 @@ Farther out:
   the Old Water Tower (a brick pump house at its feet with pumps, pipes and a tool rack and a ladder up to the catwalk round the tank),
   Lantern Street, a downtown office tower (a lobby with its name in brass over the lifts, paintings, a café and a mail room),
   the Canal Bridge (steps down to a towpath under the arch, with a narrow boat moored),
-  the City Arena (with a stable block of eight straw-bedded stalls with hay nets and tack trunks along an aisle with a drain, saddles and bridles in the aisle, a wheelbarrow and lamps, and the wood-floored Arena Café beside it with rosettes over the counter and a chalk menu),
+  the City Arena (with a stable block of eight straw-bedded stalls with hay nets and tack trunks along a cobbled aisle with a drain, saddles and bridles in the aisle, a wheelbarrow and lamps, and the wood-floored Arena Café beside it with rosettes over the counter and a chalk menu),
   Old Town (low old streets by the horse market, on the country side, with The Old Horseshoe tavern: a long bar under its sign with mugs and barrels, ceiling beams and lanterns, dark wood wainscot with a plate rail, a fireplace with a horseshoe and logs, candlelit tables and stairs up),
   the Liberty Tower skyscraper, the Harbor Point glass tower and the Crown Hotel (each with a lobby you walk into: wood panelling, lit ceiling panels, the tower's name in brass over lifts with brass doors, security gates, paintings, a reception desk, sofas, and a café, mail room, restaurant or bar down the sides),
   the Riverside apartment towers (lobbies with brass mail boxes and parcels, a notice board, lifts, bikes by the stair door, a rug and bench under a pendant lamp, and a laundry room),

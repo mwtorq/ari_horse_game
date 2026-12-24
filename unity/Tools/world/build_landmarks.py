@@ -4478,7 +4478,7 @@ def arena_hall_in(m):
     w, d, HH, T = 30.0, 16.0, 4.6, 0.35
     doors = [(-7.0, 3.2, 3.6), (8.5, 2.0, 2.8)]
     x0, x1, y0, y1 = hall(m, "LM_ArenaHall", w, d, 0.0, HH, doors, outer="t_siding_red", inner="t_wood_old",
-                          floor="c_concrete", ceil="t_ceiling", T=T, top=0.3, door_frame="t_white",
+                          floor="t_stone", ceil="t_ceiling", T=T, top=0.3, door_frame="t_white",
                           back=[(-7.0, 3.2, 3.6)], lamps=[(-7, 0, 3.8), (8.5, 0, 3.6)])
     _P(m, "t_roof_green", (0, 0, HH + 0.3), w + 0.8, d + 0.8, 3.2, along="x")
     m.box("t_white", (0, -d / 2 - 0.05, HH - 0.4), (w + 0.1, 0.1, 0.3))
