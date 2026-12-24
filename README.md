@@ -597,7 +597,7 @@ Use those only for testing a branch.
   Blacks run from the blue-black Percheron and raven Arabian to a brown-black Thoroughbred, and the Quarter Horse comes in red dun and the Icelandic in yellow dun.
   Bays and buckskins vary as well: a blood bay Morgan, a light bay Quarter Horse, a dark bay Thoroughbred, a dappled bay Andalusian, a wild bay Mustang, and golden, sooty and pale buckskins.
   More breeds wear their own shade: a golden bay and a pale cream buckskin Akhal-Teke with a sheen, a red buckskin Morgan, a dappled buckskin Missouri Fox Trotter, a bay Knabstrupper with white snowflake spots, a dark bay Shetland pony with a mealy muzzle, and a bay dun Connemara.
-  Grays differ too: a Shire with a dark head and legs, a steel-gray Hanoverian and a near-white Akhal-Teke, plus a dusky dun and a sooty palomino Mustang.
+  Grays differ too: a Shire with a dark head and legs, a steel-gray Hanoverian and a silver-gray Akhal-Teke, plus a dusky dun and a sooty palomino Mustang.
   The light riding breeds differ in outline too: the Arabian has a small, fine head and carries its tail high, the Akhal-Teke is tall and leggy with a long, upright neck, and the Andalusian and Lipizzaner are compact and deep-bodied on sturdy legs, with thick, crested necks held high and arched at the poll.
 - **Coats:** every breed comes in the real colors of its breed among the nine classic coats: chestnut, bay, dapple gray, black, dun, buckskin, palomino, appaloosa (leopard spots) and pinto, all from photo-based textures, 126 coats across the 33 breeds.
   So a Mustang can be grulla, dun, bay, buckskin, chestnut, black, pinto or palomino, a Welsh pony palomino and a Falabella spotted, while the Friesian stays black, the Fjord dun and the Paint pinto, as in real life (B770).
