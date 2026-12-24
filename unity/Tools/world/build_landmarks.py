@@ -1897,6 +1897,27 @@ def zoo(m):
     wall_x(m, "t_wall_sage", 29.5, rx0, rx1, 0.3, 4.5, 0.2, [(0.0, 1.8, 2.4)])   # the dark nocturnal room
     m.box("g_black", (0, 31.9, 4.2), (rx1 - rx0, 4.6, 0.1))
     tank(m, 0, ry1 - 0.6, 0.3, w=6.0, d=1.0, h=1.8, axis='x', seed=77, water="g_black")
+    # realism pass: lizards on branches and heat lamps in the terrariums, name cards under each, vines from the
+    # beams, a rock wall round the turtle pool, a step stool for children and a bench
+    import random as _r
+    rz = _r.Random(81)
+    for sx in (-1, 1):
+        for k in range(3):
+            tx, ty = sx * (rx1 - 0.65), ry0 + 2.2 + k * 3.6
+            m.beam("t_wood_old", (tx, ty - 1.2, 0.9), (tx, ty + 1.0, 1.6), 0.06)
+            lz = 0.95 + 0.6 * rz.random()
+            m.box(rz.choice(("t_green", "g_orange", "g_leaf", "g_tan")), (tx - sx * 0.05, ty + rz.uniform(-0.6, 0.6), lz), (0.1, 0.4, 0.08))
+            m.box("lamp_bulb", (tx, ty + 1.0, 2.0), (0.2, 0.2, 0.05))
+            m.box("t_white", (sx * (rx1 - 1.2), ty, 0.85), (0.02, 0.6, 0.3), rot=(0, sx * math.radians(25), 0))
+    for k in range(8):
+        vx = rx0 + 1.0 + k * 1.4
+        m.beam("g_leaf", (vx, 21.0 + (k % 3), 4.4), (vx + 0.2, 21.0 + (k % 3), 3.0 + 0.3 * (k % 2)), 0.06, 0.02)
+    for k in range(10):
+        a_ = k * 0.63
+        m.box("t_beachrock", (math.cos(a_) * 1.7, 19.5 + math.sin(a_) * 1.7, 0.55), (0.45, 0.4, 0.5), rot=(0, 0, a_))
+    for sx in (-1, 1):                                                    # children's steps by the middle tanks
+        m.box("t_wood", (sx * (rx1 - 1.5), ry0 + 2.2 + 3.6, 0.42), (0.4, 0.8, 0.24))
+    m.box("t_wood", (rx0 + 1.6, 27.0, 0.75), (0.5, 2.4, 0.08))
     # aviary: steps up onto its base, a ring path inside
     for k in range(3):
         m.box("c_concrete", (37, -48.9 - 0.35 * (2 - k), 0.3 + 0.1 * (k + 1)), (4.0, 0.35, 0.2 * (k + 1)))
