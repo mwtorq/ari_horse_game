@@ -1353,8 +1353,25 @@ namespace Ranch.EditorTools
             if (runStop != null)
             {
                 ctrl.AddParameter("Halting", AnimatorControllerParameterType.Bool);
+                // The clip alone is a reining slide: the forehand comes up about 25 degrees, which reads as a rear
+                // under a rider whose seat keeps level (check 51599855930). Blended 55% with the calm stand, the hind
+                // legs still come under and the front lifts, as in a hard stop on an ordinary saddle horse. The stand
+                // is time-scaled to the clip's length so the blend keeps the clip's own two seconds.
+                ctrl.AddParameter(new AnimatorControllerParameter { name = "HaltDepth", type = AnimatorControllerParameterType.Float, defaultFloat = 0.55f });
                 var halt = sm.AddState("RunStop");
-                halt.motion = runStop;
+                var stand = kids[0].motion as AnimationClip;
+                if (stand != null)
+                {
+                    var softened = new BlendTree { name = "HardHalt", blendType = BlendTreeType.Simple1D, blendParameter = "HaltDepth", useAutomaticThresholds = false };
+                    AssetDatabase.AddObjectToAsset(softened, ctrl);
+                    softened.AddChild(stand, 0f);
+                    softened.AddChild(runStop, 1f);
+                    var both = softened.children;
+                    both[0].timeScale = Mathf.Max(0.1f, stand.length / Mathf.Max(0.1f, runStop.length));
+                    softened.children = both;
+                    halt.motion = softened;
+                }
+                else halt.motion = runStop;
                 var into = move.AddTransition(halt);
                 into.hasExitTime = false;
                 into.duration = 0.2f;
