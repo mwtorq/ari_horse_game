@@ -1074,7 +1074,8 @@ def dept_store(m):
     bay = (w - 7.2) / 6
     doors = [(0.0, 4.0, 3.4), (-2 * bay, 2.4, 3.0), (2 * bay, 2.4, 3.0)]
     x0, x1, y0, y1 = hall(m, "LM_DeptStore", w, d, 0.0, GH, doors, outer="c_concrete", inner="t_wall_butter",
-                          floor="t_floor_check", ceil="t_ceiling", T=0.45, lamps=[(-12, -6, 3.6), (12, -6, 3.6), (0, 6, 3.6)])
+                          floor="t_plaster", ceil="t_ceiling", T=0.45, lamps=[(-12, -6, 3.6), (12, -6, 3.6), (0, 6, 3.6)])
+    tile_floor(m, x0, x1, y0, y1, 0.02, step=1.2)
     m.box("c_fac_tile", (0, 0, GH + 0.5 + (h - GH - 0.5) / 2), (w, d, h - GH - 0.5))
     m.box("c_concrete", (0, 0, GH + 0.35), (w + 0.4, d + 0.4, 0.6))   # string course (bottom above the ceiling)
     for s in (-1, 1):                                                     # big display windows on the two streets
@@ -3125,8 +3126,11 @@ def lm_cathedral_in(m):
     S, T = "t_stone", 0.8
     # nave (x -10..10, y -16..28, 18 high) crossed by the transept (x -20..20, y 10..22, 16 high); walls only, so you
     # walk in through the west door under the rose window
-    m.box("t_floor_check", (0, 6, 0.01), (18.4, 42.4, 0.02))
-    m.box("t_floor_check", (0, 16, 0.012), (38.4, 10.4, 0.02))
+    m.box("t_plaster", (0, 6, 0.005), (18.4, 42.4, 0.01))               # worn stone flags, not a checkerboard
+    m.box("t_plaster", (0, 16, 0.005), (38.4, 10.4, 0.01))
+    tile_floor(m, -9.2, 9.2, -15.2, 27.2, 0.02, step=1.4)
+    for sx in (-1, 1):
+        tile_floor(m, min(sx * 9.2, sx * 19.2), max(sx * 9.2, sx * 19.2), 10.8, 21.2, 0.02, step=1.4)
     wall_x(m, S, -16 + T / 2, -10, 10, 0.0, 18.0, T, [(0.0, 3.2, 6.0)])
     wall_x(m, S, 28 - T / 2, -10, 10, 0.0, 18.0, T)
     for sx in (-1, 1):
