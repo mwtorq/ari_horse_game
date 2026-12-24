@@ -188,7 +188,7 @@ namespace Travelers
             foreach (var s in app.skins) if (s.material != null) skinMats.Add(s.material);
             var face = new[] { "Face_Smile", "Face_BrowsUp", "Face_Sad" };
             // Resting look: most are pleasant, a few look tired from the road.
-            float[] w = r.Next(5) == 0 ? new[] { F(0f, 10f), F(10f, 28f), F(8f, 18f) } : new[] { F(10f, 42f), F(0f, 22f), 0f };
+            float[] w = r.Next(5) == 0 ? new[] { F(0f, 12f), F(22f, 45f), F(15f, 32f) } : new[] { F(22f, 62f), F(0f, 30f), 0f };
             foreach (var smr in fig.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
                 if (skinMats.Contains(smr.sharedMaterial))

@@ -67,6 +67,7 @@ namespace Travelers.EditorTools
                 {
                     fh.Unseat();
                     var t = Traveler.Make(rng, fh);
+                    for (int tries = 0; tries < 20 && t.girl != (k % 2 == 0); tries++) t = Traveler.Make(rng, fh);   // name to match
                     t.girl = k % 2 == 0;
                     t.english = k % 3 == 1;
                     var rr = fh.Seat(t.girl);
