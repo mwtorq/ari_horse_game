@@ -4646,10 +4646,16 @@ def lm_courthouse_in(m):
         for q in (-0.6, 0.6):
             chair(m, 14.0 + s * 3.0 + q, 5.2, Z, rot=0.0, mat="g_leather")
         pendant(m, 14.0 + s * 3.0, 4.0, Z + 13.6, drop=6.0, shade="g_gold")
-    for k in range(3):                                            # portraits of past judges in the hall
-        picture(m, -8.0 + 0.24, -3.0 + k * 5.0, Z + 3.2, 1.0, 1.4, axis='y', mat="t_canvas", sgn=1)
+    for k in range(3):                       # portraits of past judges in the hall (were blank canvases in Unity)
+        painting(m, -8.0 + 0.24, -3.0 + k * 5.0, Z + 4.2, 1.0, 1.4, axis='y', sgn=1, seed=2 + 3 * k, frame="g_gold")
         if k:
-            picture(m, 8.0 - 0.24, -3.0 + k * 5.0, Z + 3.2, 1.0, 1.4, axis='y', mat="t_canvas", sgn=-1)
+            painting(m, 8.0 - 0.24, -3.0 + k * 5.0, Z + 4.2, 1.0, 1.4, axis='y', sgn=-1, seed=11 + 3 * k, frame="g_gold")
+    for sx in (-1, 1):                       # a moulded band halfway up the tall plaster walls, and two flags
+        m.box("t_trim", (sx * 7.74, (y0 + y1) / 2, Z + 7.4), (0.12, y1 - y0, 0.22))
+        m.box("t_trim", (sx * 7.72, (y0 + y1) / 2, Z + 7.15), (0.08, y1 - y0, 0.08))
+        m.cyl("g_gold", (sx * 3.2, y1 - 0.6, Z), 0.03, 3.0, sides=6)
+        m.cyl("g_gold", (sx * 3.2, y1 - 0.6, Z + 3.0), 0.07, 0.12, sides=8)
+        m.box(("t_blue", "t_red")[sx > 0], (sx * 3.2 + 0.48, y1 - 0.6, Z + 2.55), (0.9, 0.02, 0.6))
     # clerk's office (left): counter, file cabinets, desks
     m.box("t_wood", (-14.0, -1.0, Z + 0.55), (10.0, 0.8, 1.1))
     for k in range(8):
