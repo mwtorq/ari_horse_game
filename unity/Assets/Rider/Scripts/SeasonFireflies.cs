@@ -6,7 +6,7 @@ namespace Rider
     /// <summary>
     /// Fireflies on summer evenings (B437): from sunset to near midnight, on dry summer days and late in spring, small
     /// yellow-green lights blink low over the grass around you, each on its own slow rhythm, drifting a little.
-    /// They hang in a 32 m box that stays put in the world and wraps around the camera (so they don't follow you),
+    /// They hang in a 32 m box, mostly ahead of the camera, that stays put in the world and wraps as you move (so they don't follow you),
     /// each held 0.3-1.8 m above the ground under it. One small mesh of 70 camera-facing quads drawn with the Style
     /// thread's soft-spot shader (Resources/Style/SnowPrint) at a bright color, so they glow at night. None indoors,
     /// under a roof, in the rain or under the sea. Cheap on the 3 GB iPad. Puts itself on the player beside Seasons.
@@ -14,7 +14,7 @@ namespace Rider
     [DefaultExecutionOrder(105)]
     public class SeasonFireflies : MonoBehaviour
     {
-        const int Count = 70;
+        const int Count = 90;
         const float BoxSize = 32f;
 
         Mesh mesh;
@@ -104,6 +104,9 @@ namespace Rider
         public void Fill(Transform eye, float t, float on)
         {
             Vector3 e = eye.position;
+            // the box sits mostly in front of the eye, where they can be seen
+            Vector3 ahead = eye.forward; ahead.y = 0f;
+            Vector3 c0 = e + (ahead.sqrMagnitude > 0.01f ? ahead.normalized * (BoxSize * 0.3f) : Vector3.zero);
             Vector3 right = eye.right, up = eye.up;
             var terrain = Terrain.activeTerrain;
             int shown = Mathf.RoundToInt(Count * on);
@@ -112,8 +115,8 @@ namespace Rider
                 float ph = seedPhase[i];
                 // a slow wander about its spot
                 float x = seedXZ[i].x + Mathf.Sin(t * 0.21f + ph) * 1.4f, z = seedXZ[i].y + Mathf.Cos(t * 0.17f + ph * 1.3f) * 1.4f;
-                Vector3 w = new Vector3(e.x - BoxSize * 0.5f + Wrap(x - (e.x - BoxSize * 0.5f), BoxSize), 0f,
-                                        e.z - BoxSize * 0.5f + Wrap(z - (e.z - BoxSize * 0.5f), BoxSize));
+                Vector3 w = new Vector3(c0.x - BoxSize * 0.5f + Wrap(x - (c0.x - BoxSize * 0.5f), BoxSize), 0f,
+                                        c0.z - BoxSize * 0.5f + Wrap(z - (c0.z - BoxSize * 0.5f), BoxSize));
                 Terrain under = TerrainAt(w, terrain);
                 bool show = i < shown && under != null;
                 if (show) w.y = under.SampleHeight(w) + under.transform.position.y + seedHigh[i] + Mathf.Sin(t * 0.6f + ph) * 0.15f;
@@ -122,9 +125,10 @@ namespace Rider
                 float glow = cyc < 0.55f ? Mathf.Sin(cyc / 0.55f * Mathf.PI) : 0f;
                 if (still) glow = i % 2 == 0 ? 0.6f + 0.4f * Mathf.Repeat(ph, 1f) : 0f;   // stills: half of them lit
                 float d = (w - e).magnitude;
-                glow *= Mathf.Clamp01((d - 1.5f) / 2f) * Mathf.Clamp01((BoxSize * 0.5f - d) / 4f);   // none at the lens; fade at the box's edge
+                Vector3 lc = w - c0; float edge = BoxSize * 0.5f - Mathf.Max(Mathf.Abs(lc.x), Mathf.Abs(lc.z));
+                glow *= Mathf.Clamp01((d - 1.5f) / 2f) * Mathf.Clamp01(edge / 4f);   // none at the lens; fade at the box's edge
                 if (!show) glow = 0f;
-                float half = glow > 0f ? 0.03f + 0.02f * glow : 0f;
+                float half = glow > 0f ? 0.035f + 0.03f * glow : 0f;
                 var c = new Color32(196, 255, 92, (byte)(255f * glow));
                 Vector3 r = right * half, u = up * half;
                 verts[i * 4] = w - r - u; verts[i * 4 + 1] = w + r - u;
