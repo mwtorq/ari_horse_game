@@ -434,6 +434,7 @@ namespace Theater.EditorTools
                     render(cam, Path.Combine(dir, "theater-hoop.png"));
                     stage.hoop.SetActive(false);
                 }
+                Costumed(cam, center, house, side, dir, render);
             }
             finally
             {
@@ -444,6 +445,40 @@ namespace Theater.EditorTools
                 if (sun != null) sun.intensity = sunWas;
                 cam.transform.SetPositionAndRotation(keepPos, keepRot);
                 cam.fieldOfView = keepFov;
+            }
+        }
+
+        // A real game horse (a copy of a dealer's template, made the way FoalShots makes its mare) on the first mark,
+        // facing the house, in the show costume: theater-costume.png is a close three-quarter front view from the
+        // house side at eye height, theater-costume-top.png looks down from above and behind at the blanket.
+        static void Costumed(Camera cam, Vector3 mark, Vector3 house, Vector3 side, string dir, Action<Camera, string> render)
+        {
+            var src = Backlog.HorseDealer.Template("Quarter Horse") ?? Backlog.HorseDealer.Template("Morgan");
+            if (src == null) { Debug.Log("[Theater] costume stills skipped: no horse template"); return; }
+            GameObject go = null;
+            Ranch.RanchHorse horse = null;
+            float fov = cam.fieldOfView;
+            try
+            {
+                go = Backlog.EditorTools.FoalShots.Copy(src, mark, Quaternion.LookRotation(house, Vector3.up), 1f);
+                go.name = "TheaterCostumeShotHorse";
+                horse = go.GetComponent<Ranch.RanchHorse>();
+                if (horse == null) { Debug.LogWarning("[Theater] costume stills: copy has no RanchHorse"); return; }
+                TheaterCostume.Dress(horse);
+                cam.fieldOfView = 45f;
+                cam.transform.position = mark + house * 3.1f + side * 2.0f + Vector3.up * 1.6f;
+                cam.transform.LookAt(mark + Vector3.up * 1.2f + house * 0.3f);
+                render(cam, Path.Combine(dir, "theater-costume.png"));
+                cam.transform.position = mark - house * 2.6f + side * 1.1f + Vector3.up * 3.6f;
+                cam.transform.LookAt(mark + Vector3.up * 1.3f - house * 0.2f);
+                render(cam, Path.Combine(dir, "theater-costume-top.png"));
+            }
+            catch (Exception e) { Debug.LogWarning("[Theater] costume stills failed: " + e); }
+            finally
+            {
+                if (horse != null) TheaterCostume.Undress(horse);
+                if (go != null) UnityEngine.Object.DestroyImmediate(go);
+                cam.fieldOfView = fov;
             }
         }
     }
