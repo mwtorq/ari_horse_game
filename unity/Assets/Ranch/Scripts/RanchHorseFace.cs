@@ -37,6 +37,8 @@ namespace Ranch
         Transform belly, noseL, noseR;
         Vector3 bellyScale, noseScaleL, noseScaleR;
         float effort, breath;
+        Part[] tail;            // root to tip
+        float swishAt, swishSide = 1f;
         bool found;
 
         void Start()
@@ -44,6 +46,7 @@ namespace Ranch
             horse = GetComponent<RanchHorse>();
             Find();
             blinkAt = Time.time + Random.Range(1f, 5f);
+            swishAt = Time.time + Random.Range(2f, 9f);
         }
 
         Part Bone(Transform root, string starts)
@@ -67,6 +70,9 @@ namespace Ranch
             var bp = Bone(root, "BN_Stomach");
             if (bp != null) { belly = bp.t; bellyScale = belly.localScale; }
             var nl = Bone(root, "BN_L_Nose"); var nr = Bone(root, "BN_R_Nose");
+            var tb = new Part[5];
+            for (int i = 0; i < 5; i++) tb[i] = Bone(root, "BN_Tail_0" + i);
+            if (System.Array.TrueForAll(tb, b => b != null)) tail = tb;
             if (nl != null && nr != null) { noseL = nl.t; noseR = nr.t; noseScaleL = noseL.localScale; noseScaleR = noseR.localScale; }
         }
 
@@ -91,7 +97,7 @@ namespace Ranch
 
         void LateUpdate()
         {
-            if (horse == null || (ears == null && upLids == null && belly == null)) return;
+            if (horse == null || (ears == null && upLids == null && belly == null && tail == null)) return;
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
             var cam = Camera.main;
@@ -99,6 +105,35 @@ namespace Ranch
             Think(dt);
             Breathe(dt);
             Pose(1f - blink);
+            Swish();
+        }
+
+        /// <summary>A standing or walking horse swishes its tail at flies every few seconds (B780):
+        /// one side and back in about a second, sometimes twice, the swing travelling down the tail.</summary>
+        void Swish()
+        {
+            if (tail == null) return;
+            foreach (var b in tail) b.Begin();
+            float since = Time.time - swishAt;
+            const float Length = 1.1f;
+            if (since > Length)
+            {
+                bool again = Random.value < 0.3f;
+                swishAt = Time.time + (again ? 0.15f : Random.Range(3f, 11f));
+                swishSide = again ? -swishSide : (Random.value < 0.5f ? -1f : 1f);
+            }
+            else if (since > 0f && horse.Speed < 1.8f && !horse.Swimming)
+            {
+                Vector3 up = transform.up;
+                for (int i = 0; i < tail.Length; i++)
+                {
+                    float u = (since - i * 0.06f) / Length;         // the tip follows the root a moment later
+                    if (u <= 0f || u >= 1f) continue;
+                    float swing = Mathf.Sin(u * Mathf.PI * 2f) * Mathf.Sin(u * Mathf.PI);
+                    tail[i].t.Rotate(up, swishSide * swing * (6f + 5f * i), Space.World);
+                }
+            }
+            foreach (var b in tail) b.End();
         }
 
         void Think(float dt)
