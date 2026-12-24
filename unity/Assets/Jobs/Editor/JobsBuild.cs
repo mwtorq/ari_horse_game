@@ -43,7 +43,7 @@ namespace Jobs.EditorTools
             new Site { id = "plaza", name = "Horse and Rider Plaza", x = 3154f, z = 3076f, face = 0f,
                 kit = new[] { ("HitchRail", 6f, -8f, 0f), ("WaterTrough", 6f, -11.5f, 0f), ("Bench", 4f, 8f, 180f),
                     ("HayStack", 7.5f, -14f, 0f), ("Planter", 2.5f, 4f, 0f), ("Planter", 2.5f, -4f, 0f), ("SignBoard", 3.2f, -2.2f, 0f), ("TrashCan", 4f, 10.5f, 0f),
-                    ("HitchRail", 6f, -2f, 0f), ("R:H_wicker_basket_02", 7.4f, -12.2f, 0f), ("FlowerPot", 2.2f, 1.2f, 0f), ("FlowerPot", 2.4f, -2.2f, 0f) },
+                    ("HitchRail", 6f, -2f, 0f), ("R:H_wicker_basket_02", 7.4f, -12.2f, 0f), ("FlowerPot", 2.2f, 1.2f, 0f), ("FlowerPot", 2.2f, -1.2f, 0f), ("RoadSignHorse", 5f, 4.5f, 0f) },
                 coworker = ("Theo", "Background_Male_Adult_11", "tours and pony rides", 3.5f, -5f) },
             new Site { id = "feed", name = "Ida's Horse Feed", x = 3308.5f, z = 3248.5f, face = 180f,
                 kit = new[] { ("HayStack", 1.6f, -4.4f, 0f), ("Barrel", 1.4f, 2.6f, 0f), ("Barrel", 1.6f, 3.4f, 30f), ("HitchRail", 2.9f, 5.5f, 0f),
@@ -53,11 +53,13 @@ namespace Jobs.EditorTools
             new Site { id = "stadium", name = "City Stadium", x = 4079f, z = 3483f, face = 180f,
                 kit = new[] { ("FairTent", 12f, 14f, 0f), ("Bench", 9f, 9f, 90f), ("TrashCan", 9f, 18f, 0f),
                     ("R:H_wooden_crate_01", 12.6f, 15.4f, 0f), ("R:H_wooden_crate_01", 13.2f, 12.8f, 20f), ("Planter", 9f, 6f, 0f), ("Planter", 9f, 21f, 0f),
-                    ("SignBoard", 9.5f, 12f, 90f), ("StreetLamp", 8f, 16f, 0f) },
+                    ("SignBoard", 9.5f, 12f, 90f), ("StreetLamp", 8f, 16f, 0f),
+                    ("FairTent", 12f, 19.5f, 0f), ("Barrel", 10.6f, 16.8f, 0f), ("RoadSignHorse", 8.5f, 10.5f, 0f), ("HitchRail", 8f, 23f, 0f) },
                 coworker = ("Marcus", "Background_Male_Adult_14", "fan shop", 12f, 11.5f) },
             new Site { id = "park", name = "Central Park", x = 3709f, z = 3609f, face = 0f,
                 kit = new[] { ("HitchRail", 30f, 5f, 0f), ("WaterTrough", 30f, 8.5f, 0f), ("Bench", 29f, -4f, 180f),
-                    ("TrashCan", 29f, -6.5f, 0f), ("HayStack", 32f, 11.5f, 0f), ("R:H_wooden_crate_01", 31.2f, 1.5f, 0f) },
+                    ("TrashCan", 29f, -6.5f, 0f), ("HayStack", 32f, 11.5f, 0f), ("R:H_wooden_crate_01", 31.2f, 1.5f, 0f),
+                    ("HomesteadShed", 23f, 11f, 0f), ("RoadSignHorse", 31f, -1.5f, 0f), ("LogPile", 24f, 18f, 90f), ("XcLog", 34f, -10f, 0f), ("Barrel", 26.5f, 7.2f, 0f) },
                 coworker = ("Dale", "Background_Male_Adult_16", "park ranger", 28f, 2f) },
             new Site { id = "vet", name = "Vera's Vet Clinic", x = 3282.5f, z = 3229.5f, face = 0f,
                 kit = new[] { ("HitchRail", 2.9f, -4.5f, 0f), ("WaterTrough", 2.3f, -7.6f, 0f),
@@ -309,7 +311,7 @@ namespace Jobs.EditorTools
                 {
                     string id = t.name.Replace("Job_", "");
                     Vector3 eye = t.TransformPoint(new Vector3(0f, 0f, 18f)), look = t.TransformPoint(new Vector3(0f, 1.2f, 5f));
-                    if (id == "park") { eye = t.TransformPoint(new Vector3(-6f, 0f, 46f)); look = t.TransformPoint(new Vector3(-4f, 1.2f, 30f)); }
+                    if (id == "park") { eye = t.TransformPoint(new Vector3(-6f, 0f, 42f)); look = t.TransformPoint(new Vector3(-4f, 1.2f, 30f)); }
                     if (id == "stadium") { eye = t.TransformPoint(new Vector3(2f, 0f, 30f)); look = t.TransformPoint(new Vector3(13f, 1.5f, 12f)); }
                     // Shop rows face each other across a street: stand on this side of it, not under the far awnings.
                     if (id == "feed" || id == "vet") { eye = t.TransformPoint(new Vector3(-7f, 0f, 11f)); look = t.TransformPoint(new Vector3(1f, 1.2f, 3f)); }
