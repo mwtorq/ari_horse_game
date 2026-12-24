@@ -337,8 +337,8 @@ namespace People.EditorTools
                     PersonWander best = null; float bd = 120f * 120f;
                     foreach (var w in walkers)
                     {
-                        var d = new Vector2(w.transform.position.x, w.transform.position.z) - pl.Value;
-                        if (d.sqrMagnitude < bd) { bd = d.sqrMagnitude; best = w; }
+                        var off = new Vector2(w.transform.position.x, w.transform.position.z) - pl.Value;
+                        if (off.sqrMagnitude < bd) { bd = off.sqrMagnitude; best = w; }
                     }
                     if (best == null) continue;
                     var at = new Vector2(best.transform.position.x, best.transform.position.z);
