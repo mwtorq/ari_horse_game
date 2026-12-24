@@ -52,9 +52,19 @@ def reshape(v):
     t = np.clip(((v - HEAD0) @ seg) / (seg @ seg), 0, 1)
     dh = np.linalg.norm(v - (HEAD0 + t[:, None] * seg), axis=1)
     hw = 1 - smooth(0.22, 0.42, dh)
-    for k, s in ((0, 1.45), (1, 1.3), (2, 1.3)):
+    # A bison's face: a short muzzle, a broad flat forehead with the eyes far out on the sides.
+    tm = 0.45
+    pull = np.clip((t - tm) / (1 - tm), 0, 1) * hw                     # how far toward the muzzle end
+    anchor = HEAD0 + tm * seg
+    for k in range(3):
         c = (x, y, z)[k]
-        c += (c - hc[k]) * (s - 1) * hw
+        along = ((v - anchor) @ seg) / np.linalg.norm(seg)
+        c -= pull * 0.42 * along * seg[k] / np.linalg.norm(seg)
+    wide = hw * (1.0 + 0.62 * (1 - 0.6 * np.clip(t, 0, 1)))           # widest at the forehead
+    x += (x - hc[0]) * (wide - hw)
+    for k, s_ in ((1, 1.25), (2, 1.25)):
+        c = (x, y, z)[k]
+        c += (c - hc[k]) * (s_ - 1) * hw
     f = -y
     # A short neck: everything ahead of the shoulders slides back toward them.
     ahead = np.clip(f - 0.55, 0, None)
@@ -75,6 +85,19 @@ def reshape(v):
     headw = np.maximum(hw, smooth(0.75, 0.95, f))
     zl = np.where(z < L, z * k, z - L * (1 - k))
     z = headw * np.maximum(z - L * (1 - k), 0.05) + (1 - headw) * zl
+    # Thick lower legs: each leg's shank swells out about its own middle.
+    lw = smooth(0.5, 0.12, z) * (1 - headw)
+    cx0, fmid = np.median(x), np.median(f)
+    for qx in (-1, 1):
+        for qf in (-1, 1):
+            q = (np.sign(x - cx0) == qx) & (np.sign(f - fmid) == qf) & (headw < 0.05)
+            foot = q & (z < 0.3)
+            if foot.sum() < 10:
+                continue
+            mx, mf = np.median(x[foot]), np.median(f[foot])
+            near = q & (np.hypot(x - mx, f - mf) < 0.22)
+            x = np.where(near, x + (x - mx) * 0.4 * lw, x)
+            f = np.where(near, f + (f - mf) * 0.3 * lw, f)
     reshape.head = hw > 0.6
     return np.stack([x, -f, z], 1)
 
@@ -90,8 +113,15 @@ for me in (coat, eye):
         vv.co = p
     me.update()
 
+_t = bpy.data.objects.new("CoatTmp", coat)                    # thin the horse's skin first (the hair cards stay whole)
+bpy.context.scene.collection.objects.link(_t)
+bpy.context.view_layer.objects.active = _t
+_d = _t.modifiers.new("d", "DECIMATE"); _d.ratio = 0.55
+bpy.ops.object.modifier_apply(modifier="d")
+coat = _t.data
 bm = bmesh.new()
 bm.from_mesh(coat)
+bpy.data.objects.remove(_t)
 bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.002)
 bm.normal_update()
 # The shaggy cape: the front half's skin is pushed out into a thick coat of long fur (neck, hump, shoulders, upper
@@ -118,13 +148,50 @@ for vv in bm.verts:
     moves.append(off)
 for vv, off in zip(bm.verts, moves):
     vv.co = vv.co + off
-mats = ["b_bison", "b_bisonshag", "b_horn"]
+mats = ["b_bison", "b_bisonshag", "b_horn", "b_bisonhair"]
 for fc in bm.faces:
     c = fc.calc_center_median()
     hem = 0.5 + 0.18 * math.sin(c.z * 11.0 + c.x * 7.0)
     fc.material_index = 1 if cape_w(c) > hem else 0
 
 
+
+
+# Hooves dark like the horns (split by a dark line down the front into two toes).
+for fc in bm.faces:
+    if fc.calc_center_median().z < 0.075:
+        fc.material_index = 2
+# Hair cards: tufts of long hair (the horse's mane hair cards, cut out on their alpha) hang from the cape,
+# longest at the beard, the forearms and along the hump.
+uvls = list(bm.loops.layers.uv.values())
+cards = []
+for fc in list(bm.faces):
+    if fc.material_index != 1 or fc.calc_area() < 1e-5:
+        continue
+    c = fc.calc_center_median()
+    w = cape_w(c)
+    if rng.random() > 0.5 * w or -c.y > 0.95 or fc.normal.z > 0.45:   # hanging hair: none bristling off the hump
+        continue
+    n = fc.normal.copy()
+    beard = -c.y > 0.75 and c.z < 0.55
+    chaps = c.z < 0.85 and -0.1 < -c.y < 0.7
+    ln = (0.26 if beard else 0.2 if chaps else 0.14) * (0.8 + 0.4 * float(rng.random()))
+    d = (n * 0.35 + Vector((0, 0, -1.0))).normalized()
+    side = d.cross(n)
+    if side.length < 1e-3:
+        side = Vector((1, 0, 0))
+    side = side.normalized() * (0.035 * (0.8 + 0.5 * float(rng.random())))
+    root = c - n * 0.01
+    tip = root + d * ln
+    vs = [bm.verts.new(p) for p in (root - side, root + side, tip + side, tip - side)]
+    cf_ = bm.faces.new(vs)
+    cf_.material_index = 3
+    u0, u1, v0, v1 = 0.0, 0.62, 0.45, 0.58                      # the long wispy strip, roots at u = 0
+    for lp, uv in zip(cf_.loops, ((u0, v0), (u0, v1), (u1, v1), (u1, v0))):
+        for uvl in uvls:
+            lp[uvl].uv = uv
+    cards.append(cf_)
+print("hair cards", len(cards))
 
 
 def cone(base, tip, r0, seg=8, bend=None, steps=5):
@@ -184,8 +251,6 @@ bpy.context.scene.collection.objects.link(oe)
 bpy.ops.object.select_all(action="DESELECT")
 oe.select_set(True); ob.select_set(True); bpy.context.view_layer.objects.active = ob
 bpy.ops.object.join()
-d = ob.modifiers.new("d", "DECIMATE"); d.ratio = 0.55
-bpy.ops.object.modifier_apply(modifier="d")
 # Feet on the ground at z = 0, centered on its body.
 co = np.array([vv.co[:] for vv in ob.data.vertices])
 off = Vector((-(co[:, 0].min() + co[:, 0].max()) / 2, -(co[:, 1].min() + co[:, 1].max()) / 2, -co[:, 2].min()))
@@ -209,6 +274,10 @@ if "--preview" in sys.argv:
     img("b_bison", "Assets/Ranch/Art/Textures/horse_coat_bay.jpg", (0.33, 0.26, 0.21))
     img("b_bisonshag", "Assets/Ranch/Art/Textures/horse_coat_bay.jpg", (0.2, 0.13, 0.09))
     img("b_horn", None, (0.03, 0.025, 0.02))
+    hm = bpy.data.materials["b_bisonhair"]; hm.use_nodes = True; hb = hm.node_tree.nodes["Principled BSDF"]
+    ht = hm.node_tree.nodes.new("ShaderNodeTexImage"); ht.image = bpy.data.images.load(os.path.abspath("Assets/Ranch/Art/Textures/horse_hair_cut.png"))
+    hx = hm.node_tree.nodes.new("ShaderNodeMix"); hx.data_type = "RGBA"; hx.blend_type = "MULTIPLY"; hx.inputs["Factor"].default_value = 1; hx.inputs[7].default_value = (0.13, 0.085, 0.06, 1)
+    hm.node_tree.links.new(ht.outputs[0], hx.inputs[6]); hm.node_tree.links.new(hx.outputs[2], hb.inputs["Base Color"]); hm.node_tree.links.new(ht.outputs[1], hb.inputs["Alpha"])
     s = bpy.context.scene
     for yaw, nm in ((80, "side"), (35, "front")):
         cam = bpy.data.objects.get("cam") or bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))

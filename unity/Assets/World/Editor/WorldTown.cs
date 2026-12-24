@@ -174,6 +174,7 @@ namespace World.EditorTools
             { "b_bison", new Spec(RanchTex + "horse_coat_bay.jpg", RanchTex + "horse_coat_nor.jpg", C(0.33f, 0.26f, 0.21f), 0.04f) },   // the Bison Ranch herd (B1117)
             { "b_bisonshag", new Spec(RanchTex + "horse_coat_bay.jpg", RanchTex + "horse_coat_nor.jpg", C(0.2f, 0.13f, 0.09f), 0.02f) },  // its shaggy front fur
             { "b_horn", new Spec(null, null, C(0.04f, 0.035f, 0.03f), 0.35f) },
+            { "b_bisonhair", new Spec(RanchTex + "horse_hair_cut.png", null, C(0.26f, 0.17f, 0.12f), 0.05f) },   // hair cards hanging off its front
             { "c_dark", new Spec(null, null, C(0.012f, 0.012f, 0.014f), 0f) },
             { "m_gem", new Spec(null, null, C(0.86f, 0.16f, 0.5f), 0.85f, 0f, 1.4f) },
             { "cave_floor", new Spec(Tex + "cave_floor_diff.jpg", Tex + "cave_floor_nor.jpg", C(0.8f, 0.76f, 0.7f), 0.05f) },
@@ -555,7 +556,7 @@ namespace World.EditorTools
                 }
                 else Debug.LogWarning("[World] goods mask missing: " + Tex + "goods_atlas_mask.png");
             }
-            if (key == "t_vineleaf")
+            if (key == "t_vineleaf" || key == "b_bisonhair")
             {
                 m.SetFloat("_Cull", 0f);                     // leaf cards seen from both sides, cut out on the atlas alpha
                 m.doubleSidedGI = true;

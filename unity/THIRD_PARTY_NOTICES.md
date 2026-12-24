@@ -8,7 +8,7 @@ Every asset here is free and may be published in this public repository. The bar
 
 Changes made: scaled to life size, textures resized, a subset of the animation clips kept and renamed, and a Trot clip derived from the walk by `Tools/blender/build_horse.py`. The breed coats in `Assets/Breeds/Art/Textures/horse_coat_*.jpg` and the mer-horse skin `Assets/Backlog/Resources/Backlog/mer_skin.jpg` are recolored from these textures (`Tools/blender/coat_recolor.py`, `Tools/blender/dun_marks.py`, `Tools/blender/pinto_marks.py`, `Tools/blender/breed_dapple.py`, `Tools/blender/mer_skin.py`, plus fine flecks and ticking drawn by script on the gray coats, Dec 24), and are under the same license. The original download is not committed.
 
-The grazing bison of Bison Ranch (`Assets/World/Art/Models/Town/Bison.fbx`, built by `Tools/world/build_bison.py`) is this paint horse too, posed from its Eat clip and reshaped into a bison (hump, deep chest, short legs, big bearded head, shaggy front fur, added horns and tail), and wears the bay coat texture darkened. It is under the same license.
+The grazing bison of Bison Ranch (`Assets/World/Art/Models/Town/Bison.fbx`, built by `Tools/world/build_bison.py`) is this paint horse too, posed from its Eat clip and reshaped into a bison (hump, deep chest, short thick legs, a broad short-muzzled bearded head, shaggy front fur, added horns and tail), wears the bay coat texture darkened, and has hair cards cut from the horse's mane hair texture (`horse_hair_cut.png`). It is under the same license.
 
 ## Opening car — CC BY 4.0 (credit required)
 
