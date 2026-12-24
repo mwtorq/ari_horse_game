@@ -27,7 +27,7 @@ namespace Creator.EditorTools
             (MorganTex + "horse_coat_dapplegray.jpg", Color.white, new Color(0.9f, 0.9f, 0.88f)),
             (MorganTex + "horse_coat_morgan_paint_black.jpg", Color.white, new Color(0.22f, 0.22f, 0.22f)),
             (MorganTex + "horse_coat_dun.jpg", Color.white, new Color(0.2f, 0.17f, 0.15f)),                  // dorsal stripe, dark legs
-            (Tex + "horse_coat_buckskin.jpg", Color.white, new Color(0.3f, 0.28f, 0.27f)),
+            (MorganTex + "horse_coat_buckskin_points.jpg", Color.white, new Color(0.16f, 0.14f, 0.13f)), // black mane, tail and legs
             (Tex + "horse_coat_palomino.jpg", Color.white, new Color(0.99f, 0.97f, 0.92f)),
             (MorganTex + "horse_coat_knabstrupper_leopard.jpg", Color.white, new Color(0.85f, 0.83f, 0.8f)), // leopard spots
             (Tex + "horse_coat_diff.jpg", Color.white, new Color(0.99f, 0.98f, 0.96f)),                      // the Paint's own pinto

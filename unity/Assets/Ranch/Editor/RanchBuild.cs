@@ -91,6 +91,10 @@ namespace Ranch.EditorTools
                 catch (Exception e) { Debug.LogWarning("[Economy] shots failed: " + e); }
                 try { Training.EditorTools.TrainingBuild.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B501, B502
                 catch (Exception e) { Debug.LogWarning("[Training] shots failed: " + e); }
+                try { Jobs.EditorTools.JobsBuild.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B748
+                catch (Exception e) { Debug.LogWarning("[Jobs] shots failed: " + e); }
+                try { Theater.EditorTools.TheaterBuild.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B731
+                catch (Exception e) { Debug.LogWarning("[Theater] shots failed: " + e); }
                 try { Rider.EditorTools.RiderShots.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B78
                 catch (Exception e) { Debug.LogWarning("[Rider] season shots failed: " + e); }
                 try { CameraView.EditorTools.ViewShots.Shots(scene, Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B560-B562
@@ -108,6 +112,8 @@ namespace Ranch.EditorTools
                     peopleShots?.GetMethod("Shots")?.Invoke(null, new object[] { peopleDir, (Action<Camera, string>)((cam, path) => Render(cam, path, 1280, 720)) });
                 }
                 catch (Exception e) { Debug.LogWarning("[People] shots failed: " + e); }
+                try { Travelers.EditorTools.TravelerShots.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B790
+                catch (Exception e) { Debug.LogWarning("[Travelers] shots failed: " + e); }
             }
             catch (Exception e)
             {

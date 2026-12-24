@@ -1,0 +1,147 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+
+namespace Ranch.EditorTools
+{
+    /// <summary>
+    /// Travelers on horseback (B790): a small pool of tacked horses, each with a girl and a boy rider figure, parked
+    /// out of sight and switched off. Travelers.TravelerRoads brings one or two of them out onto the country roads
+    /// at a time. The horses are built like every other horse (BuildHorse, breeds, English tack, short stirrups) and
+    /// then turned into Travelers.TravelerHorse, so no system that lists your horses ever finds them.
+    /// </summary>
+    public static partial class RanchSceneBuilder
+    {
+        /// <summary>How many traveler horses are built. At most TravelerRoads.MaxOut are out at once.</summary>
+        const int TravelerPool = 3;
+        static readonly string[] TravelerBreeds = { "Quarter Horse", "Morgan", "Mustang", "Arabian", "Paint", "Tennessee Walking Horse", "Haflinger", "Thoroughbred", "Appaloosa", "Fjord" };
+        static readonly List<RanchHorse> travelerHorses = new List<RanchHorse>();
+        static Transform travelerRoot;
+
+        /// <summary>Step 1, beside the wild herds: the horses, still RanchHorses so the tack and stirrup steps fit them.</summary>
+        static void BuildTravelers(Layout layout)
+        {
+            travelerHorses.Clear();
+            var specs = (layout.horses ?? new HorseSpec[0])
+                .Where(h => h.pos != null && File.Exists(Path.GetFullPath($"{Art}/Models/{h.model}.fbx"))).ToArray();
+            if (specs.Length == 0) { Debug.LogWarning("[Travelers] no horse models"); return; }
+            travelerRoot = new GameObject("Travelers").transform;
+            travelerRoot.position = new Vector3(0f, -60f, 0f);          // parked below the ranch, switched off
+            var rng = new System.Random(7901);
+            var breeds = TravelerBreeds.Where(b => Breeds.EditorTools.BreedSetup.ModelFor(b) != null).OrderBy(_ => rng.Next()).ToList();
+            for (int i = 0; i < TravelerPool; i++)
+            {
+                string breed = breeds.Count > 0 ? breeds[i % breeds.Count] : "";
+                var src = specs.FirstOrDefault(s => s.model == Breeds.EditorTools.BreedSetup.ModelFor(breed)) ?? specs[0];
+                bool akhal = src.model.Contains("Akhal");
+                var coats = akhal ? AkhalCoats : PaintCoats;
+                var spec = new HorseSpec { model = src.model, data = src.data, seatY = src.seatY, legSpread = src.legSpread, name = "Traveler's horse", pos = new[] { 0f, 0f }, rot = 0f };
+                var horse = BuildHorse(spec, travelerRoot);
+                horse.gameObject.name = $"Traveler{i + 1}";
+                horse.wild = false;
+                horse.coatTextures = coats.Select(c => Tex(c.tex)).ToArray();
+                horse.coatTints = coats.Select(c => c.tint).ToArray();
+                horse.hairTints = coats.Select(c => c.hair).ToArray();
+                horse.coatNames = coats.Select(c => c.name).ToArray();
+                horse.coatIndex = rng.Next(coats.Length);
+                horse.SetTack(true);
+                Breeds.EditorTools.BreedSetup.Apply(horse, breed);
+                horse.transform.localPosition = new Vector3(i * 6f, 0f, 0f);
+                travelerHorses.Add(horse);
+            }
+            Debug.Log($"[Travelers] {travelerHorses.Count} traveler horses built: {string.Join(", ", travelerHorses.Select(h => h.GetComponent<Breeds.HorseBreed>()?.breed ?? "plain"))}");
+        }
+
+        /// <summary>Step 2, after the tack and stirrups: each horse becomes a TravelerHorse with two rider figures.</summary>
+        static void FinishTravelers()
+        {
+            if (travelerRoot == null || travelerHorses.Count == 0) return;
+            People.EditorTools.PeopleBuilder.EnsureBuilt();
+            string dir = People.EditorTools.PeopleBuilder.PrefabDir;
+            var girl = AssetDatabase.LoadAssetAtPath<GameObject>(dir + "/Rider_F.prefab");
+            var boy = AssetDatabase.LoadAssetAtPath<GameObject>(dir + "/Rider_M.prefab");
+            var slots = new List<Travelers.TravelerHorse>();
+            foreach (var h in travelerHorses)
+            {
+                if (h == null) continue;
+                var go = h.gameObject;
+                var th = go.AddComponent<Travelers.TravelerHorse>();
+                th.model = h.model;
+                th.seatPoint = h.seat;
+                th.back = h.backBone;
+                th.legSpread = h.riderLegSpread;
+                th.gaits = h.gaitSpeeds;
+                th.coatTextures = h.coatTextures;
+                th.coatTints = h.coatTints;
+                th.hairTints = h.hairTints;
+                th.coatNames = h.coatNames;
+                th.breed = go.GetComponent<Breeds.HorseBreed>()?.breed ?? "";
+                // Saddles and bridles as the tack room finds them (Backlog.BarnChores.Tack).
+                Renderer best = null, second = null;
+                int bestVerts = 0, secondVerts = 0;
+                var pads = new List<GameObject>();
+                foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+                {
+                    string n = r.gameObject.name;
+                    if (n == "Martingale") { th.martingale = r.gameObject; continue; }
+                    if (n == "Tack_SaddleEnglish") { th.englishSaddle = r.gameObject; continue; }
+                    if (n == "Tack_BridleEnglish") { th.englishBridle = r.gameObject; continue; }
+                    if (n == "Tack_BridleEnglishBands") { th.englishBands = r.gameObject; continue; }
+                    if (n == "Tack_Halter") { th.halter = r.gameObject; continue; }
+                    if (n.StartsWith("Tack_Pad_")) { pads.Add(r.gameObject); continue; }
+                    if (n.StartsWith("Tack_")) continue;
+                    var mats = r.sharedMaterials;
+                    if (mats.Length == 0 || mats.Any(m => m == null || !m.name.ToLowerInvariant().Contains("tack") || m.name.ToLowerInvariant().Contains("shoe") || m.name.ToLowerInvariant().Contains("martingale"))) continue;
+                    var smr = r as SkinnedMeshRenderer;
+                    var mf = r.GetComponent<MeshFilter>();
+                    var mesh = smr != null ? smr.sharedMesh : mf != null ? mf.sharedMesh : null;
+                    int v = mesh != null ? mesh.vertexCount : 0;
+                    if (v > bestVerts) { second = best; secondVerts = bestVerts; best = r; bestVerts = v; }
+                    else if (v > secondVerts) { second = r; secondVerts = v; }
+                }
+                th.westernSaddle = best != null ? best.gameObject : null;
+                th.westernBridle = second != null ? second.gameObject : null;
+                th.pads = pads.ToArray();
+                // Nothing of the player's horse is left: no needs, no controller, no RanchHorse.
+                foreach (var mb in go.GetComponents<MonoBehaviour>())
+                    if (!(mb is Travelers.TravelerHorse) && !(mb is Breeds.HorseBreed)) UnityEngine.Object.DestroyImmediate(mb);
+                var cc = go.GetComponent<CharacterController>();
+                if (cc != null) UnityEngine.Object.DestroyImmediate(cc);
+                // A solid body so you cannot walk or ride through the traveler; on Ignore Raycast so its own ground
+                // probe does not land on it.
+                var box = go.AddComponent<BoxCollider>();
+                box.center = new Vector3(0f, 1.15f, 0.1f);
+                box.size = new Vector3(0.75f, 1.6f, 2.3f);
+                var rb = go.AddComponent<Rigidbody>();
+                rb.isKinematic = true;
+                rb.useGravity = false;
+                go.layer = 2;
+                foreach (var an in go.GetComponentsInChildren<Animator>(true)) an.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
+                foreach (var smr in go.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.updateWhenOffscreen = false;
+                // The two rider figures; TravelerRoads seats one of them and dresses it for each traveler.
+                th.riderGirl = Figure(girl, go.transform, "TravelerRider_F");
+                th.riderBoy = Figure(boy, go.transform, "TravelerRider_M");
+                slots.Add(th);
+                go.SetActive(false);
+            }
+            var roads = travelerRoot.gameObject.AddComponent<Travelers.TravelerRoads>();
+            roads.pool = slots.ToArray();
+            travelerRoot.gameObject.AddComponent<Travelers.TravelerTalk>();
+            Debug.Log($"[Travelers] pool ready: {slots.Count} horses, riders {(girl != null ? "F" : "-")}{(boy != null ? "M" : "-")}");
+        }
+
+        static Transform Figure(GameObject prefab, Transform parent, string name)
+        {
+            if (prefab == null) return null;
+            var rider = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            rider.name = name;
+            rider.transform.SetParent(parent, false);
+            foreach (var smr in rider.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.updateWhenOffscreen = false;
+            rider.SetActive(false);
+            return rider.transform;
+        }
+    }
+}

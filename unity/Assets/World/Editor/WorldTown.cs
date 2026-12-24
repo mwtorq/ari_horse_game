@@ -144,6 +144,8 @@ namespace World.EditorTools
             { "cave_wall", new Spec(Tex + "cave_wall_diff.jpg", Tex + "cave_wall_nor.jpg", C(0.72f, 0.66f, 0.6f), 0.08f) },
             { "cave_water", new Spec(null, null, C(0.05f, 0.065f, 0.07f), 0.96f) },              // shallow puddles in the caves (B672)
             { "rock_face", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", Color.white, 0.05f) },
+            { "t_redrock", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(0.92f, 0.50f, 0.34f), 0.05f) },   // red sandstone (B679)
+            { "t_ice", new Spec(null, null, C(0.80f, 0.90f, 0.96f), 0.88f) },                                                  // the frozen lake (B750)
             { "c_fac_brick", new Spec(Tex + "city_facade_brick.jpg", null, Color.white, 0.18f) },
             { "c_fac_concrete", new Spec(Tex + "city_facade_concrete.jpg", null, Color.white, 0.2f) },
             { "c_fac_tile", new Spec(Tex + "city_facade_tile.jpg", null, Color.white, 0.2f) },
@@ -166,6 +168,11 @@ namespace World.EditorTools
         [Serializable] class RoomSet { public string m; public float w; public float d; public float[] keeper; }
         [Serializable] class RoomFile { public RoomSet[] shops; }
         static readonly Dictionary<string, float> ShopDepth = new Dictionary<string, float>();
+        // Lamps inside walk-in landmarks (interiors thread): landmarks.json "lampsFlat" = x, y, z, intensity, range per lamp,
+        // in the model's Unity local coordinates.
+        static readonly Dictionary<string, float[]> ModelLamps = new Dictionary<string, float[]>();
+        [Serializable] class LmSet { public string m; public float[] lampsFlat; }
+        [Serializable] class LmFile { public LmSet[] landmarks; }
 
         // Rivers (B677): a ribbon of the sea's own water material laid on the river's surface (x, y, z, half width
         // every few meters from make_world.py), and the same points handed to WorldSea for wading.
@@ -247,6 +254,12 @@ namespace World.EditorTools
             if (File.Exists(roomJson))
                 foreach (var room in JsonUtility.FromJson<RoomFile>(File.ReadAllText(roomJson)).shops ?? new RoomSet[0])
                     ShopDepth[room.m] = room.d;
+
+            ModelLamps.Clear();
+            string lmJson = Path.GetFullPath(Data + "/landmarks.json");
+            if (File.Exists(lmJson))
+                foreach (var lm in JsonUtility.FromJson<LmFile>(File.ReadAllText(lmJson)).landmarks ?? new LmSet[0])
+                    if (lm.lampsFlat != null && lm.lampsFlat.Length >= 5) ModelLamps[lm.m] = lm.lampsFlat;
 
             var parent = new GameObject("Places").transform;
             parent.SetParent(holder, false);
@@ -763,6 +776,20 @@ namespace World.EditorTools
 
         static void AddColliders(GameObject inst, int kind, string model)
         {
+            if (ModelLamps.TryGetValue(model, out var hallLamps))
+                for (int i = 0; i + 4 < hallLamps.Length; i += 5)
+                {
+                    var hallGo = new GameObject("HallLamp");
+                    hallGo.transform.SetParent(inst.transform, false);
+                    hallGo.transform.localPosition = new Vector3(hallLamps[i], hallLamps[i + 1], hallLamps[i + 2]);
+                    var hall = hallGo.AddComponent<Light>();
+                    hall.type = LightType.Point;
+                    hall.color = new Color(1f, 0.86f, 0.62f);
+                    hall.intensity = hallLamps[i + 3];
+                    hall.range = hallLamps[i + 4];
+                    hall.shadows = LightShadows.None;
+                    hall.renderMode = LightRenderMode.ForcePixel;
+                }
             if (kind <= 0) return;
             if (ModelBoxes.ContainsKey(model)) kind = 5;      // every model with its own collider boxes is enterable (homes, B212)
             if (kind == 5)
