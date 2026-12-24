@@ -980,7 +980,7 @@ namespace World.EditorTools
                 var views = new (string name, Vector3 from, Vector3 to)[]
                 {
                     ("town", new Vector3(398f, 1.8f, 32.5f), new Vector3(450f, 1.5f, 30f)),
-                    ("canal", new Vector3(2984f, 2.2f, 3289f), new Vector3(3060f, 3.0f, 3276f)),     // the canal quays (B1061)
+                    ("canal", new Vector3(2995f, 1.8f, 3261.5f), new Vector3(3060f, 2.6f, 3276f)),     // the canal quays (B1061)
                     ("town-air", new Vector3(380f, 30f, -30f), new Vector3(450f, 0f, 30f)),
                     ("city-park", new Vector3(3709f, 1.8f, 3574f), new Vector3(3709f, 1.5f, 3609f)),
                     ("city-street", new Vector3(3043f, 2.0f, 2990f), new Vector3(3043f, 1.5f, 3060f)),

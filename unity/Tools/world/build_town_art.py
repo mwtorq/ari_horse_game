@@ -4432,12 +4432,12 @@ def campfire():
         a = rnd.uniform(0, 2 * math.pi)
         rr = rnd.uniform(0.05, 0.24)
         _fire_stone(m, "g_ember", (math.cos(a) * rr, math.sin(a) * rr, 0.08), (0.04, 0.035, 0.03), rnd)
-    for k in range(6):                                                            # low flames: slim tapering tongues
-        a = 2 * math.pi * k / 6 + rnd.uniform(-0.3, 0.3)
-        rr = rnd.uniform(0.0, 0.1)
-        h = rnd.uniform(0.32, 0.55)
+    for k in range(5):                                                            # low flames: small, slim tongues
+        a = 2 * math.pi * k / 5 + rnd.uniform(-0.3, 0.3)
+        rr = rnd.uniform(0.0, 0.08)
+        h = rnd.uniform(0.16, 0.3)
         x, y = math.cos(a) * rr, math.sin(a) * rr
-        m.cyl("g_flame", (x, y, 0.08), rnd.uniform(0.05, 0.08), h, sides=7, r1=0.004)
+        m.cyl("g_flame", (x, y, 0.09), rnd.uniform(0.03, 0.045), h, sides=6, r1=0.003)
     return m.finish()
 
 
