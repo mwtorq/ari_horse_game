@@ -171,6 +171,10 @@ jobs:
           if [ "$REF" = "ongoing" ] || [ "$REF" = "main" ]; then download=yes; fi
           ipa="$download"; apk="$download"
           if [ "$download" = "yes" ]; then shots=none; else shots=all; fi
+          # A batch branch for main (ongoing-to-main-<n>) holds commits ongoing already built, and its head is a
+          # merge commit with no tags, so all 440 stills would run and the editor ran out of memory (exit 137,
+          # runs 51489698959 and 51494513526). It checks that the project compiles and exports, without stills.
+          case "$REF" in ongoing-to-main-*) shots=none ;; esac
           if [ "$EVENT" = "workflow_dispatch" ]; then
             case "$IN_IPA" in yes|no) ipa="$IN_IPA" ;; esac
             case "$IN_APK" in yes|no) apk="$IN_APK" ;; esac
@@ -248,6 +252,18 @@ jobs:
             unity-library-ios-v2-${{ hashFiles('unity/Packages/manifest.json', 'unity/ProjectSettings/ProjectVersion.txt') }}-
             unity-library-ios-${{ hashFiles('unity/Packages/manifest.json', 'unity/ProjectSettings/ProjectVersion.txt') }}-
             unity-library-ios-v2-
+
+      # The editor holds every still it renders; a full set of 440 plus the HUD checks at eight device sizes
+      # passed the runner's 16 GB and the kernel killed Unity (exit 137). A bigger swap file lets it finish.
+      - name: Add swap space for the Unity editor
+        run: |
+          sudo swapoff -a || true
+          sudo rm -f /mnt/swapfile
+          sudo fallocate -l 16G /mnt/swapfile
+          sudo chmod 600 /mnt/swapfile
+          sudo mkswap /mnt/swapfile >/dev/null
+          sudo swapon /mnt/swapfile
+          free -h
 
       - name: Generate scene and export Xcode project
         uses: game-ci/unity-builder@v5

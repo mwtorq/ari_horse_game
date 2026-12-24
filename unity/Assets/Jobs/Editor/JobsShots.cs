@@ -32,7 +32,7 @@ namespace Jobs.EditorTools
                 holder = null;
                 return;
             }
-            if (holder == null) holder = new GameObject("JobsStill") { hideFlags = HideFlags.DontSave };
+            if (holder == null) holder = new GameObject("JobsStill");       // no DontSave flag: FindObjectsByType skips such objects, and the stills find OnGUI that way
             holder.transform.position = new Vector3(2895f, 0f, 3540f);     // by the Equestrian Center, for the distances shown
             var jobs = holder.GetComponent<CityJobs>();
             if (jobs == null) jobs = holder.AddComponent<CityJobs>();

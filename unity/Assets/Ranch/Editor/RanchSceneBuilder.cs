@@ -127,6 +127,8 @@ namespace Ranch.EditorTools
             RanchHerd[] herds = new RanchHerd[0];
             try { herds = BuildHerds(layout, world); }
             catch (Exception e) { Debug.LogWarning("[Ranch] wild herds skipped: " + e); }
+            try { BuildTravelers(layout); }                                // travelers on horseback (Travelers/Editor, B790)
+            catch (Exception e) { Debug.LogWarning("[Ranch] travelers skipped: " + e); }
 
             // People are a separate stream (unity/Assets/People); a fault there must not stop the ranch build.
             try { BuildPeople(world); }
@@ -180,6 +182,14 @@ namespace Ranch.EditorTools
                     training?.GetMethod("AddToScene", new[] { typeof(Transform) })?.Invoke(null, new object[] { world });
                 }
                 catch (Exception e) { Debug.LogWarning("[Ranch] training places skipped: " + e); }
+                // City jobs thread (unity/Assets/Jobs): coworkers and kit at the city job places (B748).
+                try
+                {
+                    var jobs = AppDomain.CurrentDomain.GetAssemblies()
+                        .Select(asm => asm.GetType("Jobs.EditorTools.JobsBuild")).FirstOrDefault(t => t != null);
+                    jobs?.GetMethod("AddToScene", new[] { typeof(Transform) })?.Invoke(null, new object[] { world });
+                }
+                catch (Exception e) { Debug.LogWarning("[Ranch] city job places skipped: " + e); }
                 // Theater thread (unity/Assets/Theater): the Grand Theater's hall under the theater in the city (B731).
                 try
                 {
@@ -199,6 +209,8 @@ namespace Ranch.EditorTools
             catch (Exception e) { Debug.LogWarning("[Ranch] barn gear skipped: " + e); }
             try { ShortenStirrups(); }                               // irons at the rider's reach (B626)
             catch (Exception e) { Debug.LogWarning("[Ranch] stirrups skipped: " + e); }
+            try { FinishTravelers(); }                                     // after tack and stirrups (B790)
+            catch (Exception e) { Debug.LogWarning("[Ranch] travelers skipped: " + e); }
 
             try { RundownFinish(); }
             catch (Exception e) { Debug.LogWarning("[Ranch] rundown finish skipped: " + e); }
