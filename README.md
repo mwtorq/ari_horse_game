@@ -146,9 +146,19 @@ Prizes are coins and gems.
 **Performing at the Grand Theater**
 In the city you can perform with your horses on the stage of the Grand Theater, at a 2 PM matinee and a 7:30 PM evening show every game day.
 Sign up with Marlowe, the stage manager, backstage, then ride a dressage-to-music or trick-riding act, or lead up to three of your horses loose in a liberty act.
+Beside Marlowe's desk a gilt-framed playbill shows the bill for the next show as the clock runs: this afternoon or tonight, the curtain time, the headline (you, by your billing, once you have played a show), when sign-up opens and your stage fame.
 On stage your horses wear a show costume: a white feather plume on the headpiece between the ears and a spangled deep red show blanket with a gilt fringe.
+You perform in costume too: a fitted, spangled deep red show coat with gold braid and gold buttons and a black silk top hat with a red and gold band, put on for the act and taken off after it, so your own clothes and hat come back as they were.
+When the act ends and the applause starts, every horse in it takes a bow where it stands, head and neck lowered and one foreleg stretched out in front, and in the saddle you bow forward over its neck before both come back up.
 Good shows build your stage fame, move you from opening act to star of the Grand, and fill the house.
+Once you are billed as a featured act or higher, each show opens with a short curtain-raiser: while you wait in the wings, the Silverline Ponies, a liberty troupe of three costumed ponies with no handler, trot in and circle the stage round the marks to light applause for about 25 seconds, then trot off backstage and your act begins (rehearsals and encores skip it).
+Each new billing earns a keepsake from Marlowe that is kept with your ribbons in the bag (a Featured act rosette, a framed Headliner playbill, then a gilt Star of the Grand Theater trophy), and after a four- or five-star show a fan sometimes sends a warm letter about your horse.
+Any time outside show hours, Marlowe lets you rehearse an act on the empty stage with the house lights up, free and as often as you like, and the results give your stars, the cues you hit and a tip for your weakest cue.
+After a four- or five-star show the results offer one encore of three of the act's flashiest cues to the same house, and hitting two of them pays a bonus of a quarter of the show's pay and +3 stage fame.
+On the last day of each season the evening show is a gala night (the Winter Gala and so on, shown on the playbill and the Theater page): only a featured act or higher can sign up, the house is always full, the pay is doubled, the fame gained is half again as much, and a four- or five-star act earns a gala rosette for the bag once per gala.
 When the house applauds, the audience claps in its seats, and for a standing ovation the rows rise to their feet one after another.
+Before curtain and between acts the seated house murmurs in the hall, louder the fuller it is and silent at a rehearsal, about a game minute before curtain the orchestra tunes up (the oboe's A, then the strings), and the murmur hushes as the act begins.
+Each act dresses the stage for itself, in rehearsals and encores too: dressage gets the arena letters A K E H C M B F on white boards and low white arena boards along both sides, liberty gets three red and gold show pedestals beside the marks and two urns of clipped greenery at the front, and trick riding gets two flag poles flying red and gold pennants at the back.
 
 **The secret**
 Somewhere in the northwest a cave runs from the forest toward the sea.
@@ -244,6 +254,10 @@ Farther out:
   St. Mary's Cathedral has warm sandstone vault ribs and stained glass in small leaded panes.
   The museum's dinosaur has a shaped skull and stands on a dig bed scattered with fossil pieces, with a bronze name plaque on the plinth.
   In the slimmer office towers the lobby's sofas sit beside the entrance runner instead of on it.
+  The Old Town Tavern has framed hunting and horse prints along its back wall and a shelf under its horse brasses.
+  The Sports Center arena has folding seats with backs on stems in its stands and a colored ribbon board around the drum.
+  The Police Station front desk has a panelled wood front on a dark kick base with a brass badge, steel posts in its glass screen and a speaking slot.
+  The hospital lobby has green and blue floor lines that lead from reception to the ward and the pharmacy, a wood-banded reception desk and a wood top on the pharmacy counter.
   The round halls of the TV tower, the observation tower and the science center have pale terrazzo floors with brass rings and rays instead of checkerboards, and the Sports Center foyer has stone slabs.
   The City Horse Market is a whole market grounds of four city blocks on the southwest edge, where the road from the country ends at its gate: a brick sale hall with an auction ring and stands, two red stable barns of 24 stalls each, paddocks, a try-out arena, a round pen, a farrier's shed, a hay barn, wash racks, a bunkhouse and parked horse trailers, with its horses for sale standing in the stalls, paddocks and ring.
   It also has a Main Street of shops, a market square and the Grand Hotel, and a gem mine just outside
@@ -321,7 +335,7 @@ and every named person has their own face, hair, build, hat and shirt (Gary, Jua
 and nobody stands or sways in step with the person next to them.
 The background townsfolk have calm, relaxed eyes, with the upper lids resting just over the iris instead of a wide-eyed stare.
 Nobody's head tips over to one side as they talk.
-Their hands rest in a loose, natural curl at their sides, fingers bent gently toward the palm and the thumb alongside.
+Their hands rest in a loose, natural curl at their sides, fingers together and bent gently toward the palm and the thumb alongside.
 Their everyday clothes are muted too: no neon trim or loud magenta tops, no sunglasses floating off a face, natural skin tones, and darker faces that still show their features in bright sun.
 People look at whoever they are chatting with and now and then glance at someone passing.
 Someone standing alone lets their gaze wander over the street with small, level turns of the head and shifts round a little from time to time instead of holding one pose.
@@ -646,9 +660,10 @@ Use those only for testing a branch.
   Turned at a halt, the horse steps round instead of sliding, and its head looks into each turn.
   Slower from a halt makes the horse rein back as a real horse does: slow, short steps backward in diagonal pairs, a little over half a meter a second.
 - **Camera that never looks through things:** the riding camera rises over fences, swings round building corners, drops below tree branches and comes in close in the barn, so walls, buildings, hills and leaves never block your view of the rider.
+  When something comes between, the camera eases round it smoothly instead of jumping, and it holds its view rather than flicking back and forth past thin branches.
   It also keeps the whole horse in view past porch beams and rails.
   Out in the open it stays out from under roofs and never slips through an open shop door.
-  If a wall corner cuts in suddenly, it cuts to a clear spot instead of pressing into the rider.
+  Only when a wall comes right up against the rider does it move to a clear spot at once.
   The truck camera does the same.
   In stalls, aisles, shops and small rooms the view widens a little so it is easy to see where to go, and on an iPad the view is never narrower than 62 degrees across.
   In the ranch house you turn more gently, walk a little slower and fit through every doorway, including the mudroom's.
@@ -913,6 +928,8 @@ Use those only for testing a branch.
   Gus's Grocery is a supermarket with aisles of shelves and a produce row, Ida's Horse Feed is a farm supply warehouse with a loading dock, Vera's Vet Clinic is a two-floor animal hospital and Leo's Diner is a full-size diner.
   Owen's Tack, Nora's Clothing, Jade's Jewelers, Ben's Books, Gwen's Gifts, Bea's Bakery and Cal's Café are four- to six-storey brick, stone or tile shop buildings, several with iron fire escapes and rooftop water tanks, and Finn's Farrier has a shoeing bay door.
   Inside, each ground floor is a full shop floor with rows of display tables, more pendant lamps and wider lighting.
+  Their ceilings are flat and plastered with a crown molding, and the supermarket, feed warehouse and vet clinic have rows of lit ceiling panels.
+  The walls show their age, with soot, rain streaks and dirt on the brick, render and concrete.
   Their upper floors have real windows set in brick, render or stone, with frames, sills, lintels and glass that lights up at night, brick string courses, rain downpipes and a few window air conditioners.
   Street trees in grates, flower planters and crosswalks line it.
   Cars and pickups in different colors are parked along both curbs, and its corners have traffic signals, street name signs, hydrants and litter bins; the city buildings have cornices, shop awnings, rooftop air conditioners and iron fire escapes.
@@ -921,7 +938,7 @@ Use those only for testing a branch.
   The Crown Hotel (20 coins) and the City Horse Market's bunkhouse (10 coins) also put you up for the night.
 - **City Horse Market grounds**: four city blocks behind a fence and a timber gate with the market's name, where the country road ends.
   Inside: the market office (where you buy),
-  a brick sale hall with a sawdust auction ring, tiered stands, the auctioneer's box and the sale board, two stable barns with 48 stalls behind hinged doors on posts, four paddocks with hay feeders and troughs, a fenced try-out arena with jumps and a covered viewing stand, a round pen, the farrier and vet shed, an open hay barn stacked with bales, covered wash racks, a bunkhouse with bunk beds where a night costs 10 coins, and parked trucks and horse trailers.
+  a brick sale hall lit by rows of hanging lamps, with a sawdust auction ring, tiered stands split by an aisle from the doors, the auctioneer's box and the sale board, two stable barns with 48 stalls behind hinged doors on posts, four paddocks with hay feeders and troughs, a fenced try-out arena with jumps and a covered viewing stand, a round pen, the farrier and vet shed, an open hay barn stacked with bales, covered wash racks, a bunkhouse with bunk beds where a night costs 10 coins, and parked trucks and horse trailers.
   Its sixteen horses for sale stand around the grounds, each with a card when you walk up.
 - **Far trees** are drawn as tree cards, so no gray slabs stand on the horizon.
 - **Homesteads to stay the night:** twenty small farms along the far roads, each with the people who live there, a house, a shed and a paddock.

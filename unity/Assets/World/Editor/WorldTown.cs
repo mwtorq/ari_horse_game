@@ -64,6 +64,9 @@ namespace World.EditorTools
             { "t_roof_red", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.46f, 0.22f, 0.18f), 0.12f) },
             { "t_siding_red", new Spec(Tex + "town_siding_diff.jpg", Tex + "town_siding_nor.jpg", C(0.46f, 0.12f, 0.10f), 0.1f) },
             { "t_brick", new Spec(Tex + "town_brick_diff.jpg", Tex + "town_brick_nor.jpg", Color.white, 0.08f) },
+            // B1092: weathered copies for the city stores (Tools/world/make_worn_tex.py), same normal maps
+            { "t_brick_worn", new Spec(Tex + "town_brick_worn_diff.jpg", Tex + "town_brick_nor.jpg", Color.white, 0.06f) },
+            { "t_plaster_worn", new Spec(Tex + "town_plaster_worn_diff.jpg", Tex + "town_plaster_nor.jpg", C(1f, 0.98f, 0.94f)) },
             { "t_trim", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.92f, 0.91f, 0.87f), 0.15f) },   // painted wood, not flat gray
             // Shop room finishes (B602): tinted plaster for the walls above the wainscot, and a checker tile floor.
             { "t_wall_sage", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.74f, 0.82f, 0.70f)) },
@@ -151,6 +154,8 @@ namespace World.EditorTools
             { "g_leaf", new Spec(null, null, C(0.20f, 0.40f, 0.15f), 0.12f) },
             { "g_ember", new Spec(null, null, C(1.0f, 0.42f, 0.08f), 0.2f, 0f, 2.2f) },
             { "g_flame", new Spec(null, null, C(1.0f, 0.62f, 0.18f), 0.1f, 0f, 3.2f) },   // the campfire's flames (B1101)
+            { "t_vineleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(0.9f, 0.95f, 0.82f), 0.12f) },          // Ridge Vineyard leaf cards (cut out, two-sided)
+            { "t_vinecore", new Spec(null, null, C(0.11f, 0.22f, 0.08f), 0.08f) },                  // the dark hedge inside them
             { "t_grape", new Spec(null, null, C(0.15f, 0.06f, 0.17f), 0.45f) },                   // Ridge Vineyard bunches (B1021)
             { "c_dark", new Spec(null, null, C(0.012f, 0.012f, 0.014f), 0f) },
             { "m_gem", new Spec(null, null, C(0.86f, 0.16f, 0.5f), 0.85f, 0f, 1.4f) },
@@ -168,6 +173,7 @@ namespace World.EditorTools
             { "c_patch", new Spec(Tex + "city_asphalt_diff.jpg", Tex + "city_asphalt_nor.jpg", C(0.52f, 0.52f, 0.55f), 0.16f) },   // patched asphalt (B521)
             { "c_pave", new Spec(Tex + "city_pave_diff.jpg", Tex + "city_pave_nor.jpg", Color.white, 0.1f) },
             { "c_concrete", new Spec(Tex + "city_concrete_diff.jpg", Tex + "city_concrete_nor.jpg", C(0.8f, 0.8f, 0.8f), 0.1f) },
+            { "c_concrete_worn", new Spec(Tex + "city_concrete_worn_diff.jpg", Tex + "city_concrete_nor.jpg", C(0.8f, 0.8f, 0.8f), 0.08f) },
             { "c_roof", new Spec(Tex + "city_concrete_diff.jpg", Tex + "city_concrete_nor.jpg", C(0.5f, 0.5f, 0.52f), 0.08f) },
         };
 
@@ -521,6 +527,16 @@ namespace World.EditorTools
                     m.EnableKeyword("_METALLICSPECGLOSSMAP");
                 }
                 else Debug.LogWarning("[World] goods mask missing: " + Tex + "goods_atlas_mask.png");
+            }
+            if (key == "t_vineleaf")
+            {
+                m.SetFloat("_Cull", 0f);                     // leaf cards seen from both sides, cut out on the atlas alpha
+                m.doubleSidedGI = true;
+                m.SetFloat("_AlphaClip", 1f);
+                m.SetFloat("_Cutoff", 0.45f);
+                m.EnableKeyword("_ALPHATEST_ON");
+                m.SetOverrideTag("RenderType", "TransparentCutout");
+                m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
             }
             if (key == "m_kelp" || key == "t_dunegrass")
             {

@@ -53,7 +53,7 @@ namespace People
         // added a fixed curl to the bind pose, whose little finger is already bent 28 degrees: the fingers fanned
         // into a claw (CI run 51615186782 logged the bends).
         static readonly Vector3[] Bends = { new Vector3(18f, 24f, 8f), new Vector3(23f, 27f, 9f), new Vector3(28f, 30f, 10f), new Vector3(34f, 32f, 11f) };
-        const float Unspread = 0.5f;            // share of each finger's spread from the middle finger taken out
+        const float Unspread = 0.8f;            // share of each finger's spread from the middle finger taken out
         const float ThumbIn = 0.7f;             // share of the thumb's angle to the curled index fingertip taken out
         static readonly Vector2 ThumbFlex = new Vector2(8f, 12f);   // thumb middle and end joint
 

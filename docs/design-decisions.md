@@ -333,6 +333,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   wall to wall along Main Street, each with a full walk-in shop floor;
   town shops keep their country-town look.
   _(Status: built, awaiting your check)_
+- **Dec 24, 8:52 AM (B1080):** "city horse market needs to be MUCH bigger and more substantial": the City Horse Market is market grounds on four city blocks at the southwest corner where the country road comes in, with a gate, sale hall and auction ring, two stable barns, paddocks, a try-out arena, round pen, farrier shed, hay barn, wash racks, bunkhouse and trailers;
+  the dealer's store stays inside the gate as the market office, and its 16 horses for sale stand around the grounds.
 
 ## 6. Ranch, barn and house
 
@@ -759,6 +761,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   thread's choice of hours, user may change),
   while the station, bus terminal, hospital, police, fire, hotel, apartments, parking garage, open plazas and the horse barns never close;
   shopkeepers keep their shop's hours.
+- **Dec 24, 10:57 AM (B1072):** "why does your farmstand have hours if it is just pay as you go?": the self-serve farm stand keeps no hours; customers stop by day and night while it is open.
 
 ## 13. Rider, character creator and clothes
 
@@ -847,6 +850,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: built, awaiting your check)_
 - **Dec 24 (B696):** the car rolls smoothly to a stop when it parks; no twitch.
   _(Status: built, awaiting your check)_
+- **Dec 24 (B699):** watching the opening again later in a game never moves you: when it ends (or is skipped) you are back where you were, at the same time of day, and the family car stays where you left it; only a new game ends at the ranch.
+- **Dec 24 (B698):** Mom's two farm photos always show the ranch's barn and house from the front of the yard, never trees.
 
 ## 16. Time, seasons, sleep and staying out
 
@@ -895,6 +900,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: built, awaiting your check)_
 - **Dec 22 (B562, B563):** in barns, stalls, the ranch house and every tight space the camera keeps enough distance to move around easily.
   _(Status: built, awaiting your check)_
+- **Dec 24 (B564):** "camera angles changing due to obstructions too jumpy": the camera eases (damped) round obstructions, holds its view with hysteresis instead of flickering past thin branches, and cuts only when a wall is at the rider's head.
 
 ## 19. Device memory and performance
 
