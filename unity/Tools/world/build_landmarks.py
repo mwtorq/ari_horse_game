@@ -2089,7 +2089,7 @@ def zoo(m):
 def glass_tower(m):
     w, H = 28.0, 118.0
     dr = [(0.0, 2.6, 3.2), (-9.3, 2.0, 3.0), (9.3, 2.0, 3.0)]
-    tower_lobby(m, "LM_GlassTower", w + 4, w + 4, 7.0, dr, outer="c_concrete", inner="t_wall_sage", floor="c_pave",
+    tower_lobby(m, "LM_GlassTower", w + 4, w + 4, 7.0, dr, outer="c_concrete", inner="t_wall_sage", floor="t_floor_check",
                 seed=2, left="cafe", right="mail", lift_n=3, frame="t_iron")
     wall_x(m, "t_glass", -(w + 4) / 2 - 0.05, -w / 2, w / 2, 0.5, 6.1, 0.1, [(x, dw + 0.3, dh + 0.2) for x, dw, dh in dr])
     for k in range(10):
@@ -2388,7 +2388,7 @@ def ice_rink(m):
     # skate hire hut you walk through (B760): street door in front, rink door at the back; skate counter, shoe
     # cubbies, benches to lace up, a cocoa stand and lockers
     hx0, hx1, hy0, hy1 = hall(m, "LM_IceRink", 16.0, 6.6, 0.2, 3.8, [(0.0, 1.8, 2.5)], outer="t_wood", inner="t_wood_old",
-                              floor="c_pave", ceil="t_ceiling", T=0.25, cy=-16.5, top=0.3,
+                              floor="t_wood", ceil="t_ceiling", T=0.25, cy=-16.5, top=0.3,
                               base="c_pave", back=[(4.0, 2.0, 2.5)], lamps=[(-4.0, -16.5, 3.0), (4.0, -16.5, 3.0)])
     m.prism("t_roof_red", [(-8.5, 4.3), (8.5, 4.3), (0, 6.3)], 'y', -19.8, -13.2)
     for k in range(4):
