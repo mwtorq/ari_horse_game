@@ -272,6 +272,7 @@ namespace Jobs.EditorTools
         // ------------------------------------------------------------------ stills
 
         static readonly List<SkinnedMeshRenderer> hidden = new List<SkinnedMeshRenderer>();
+        static readonly List<MonoBehaviour> paused = new List<MonoBehaviour>();
 
         /// <summary>Skinning doesn't run in a batch-mode editor, so a person renders in the bind pose (arms out).
         /// Put each coworker in the idle pose and render baked copies of their meshes, as the people stills do.</summary>
@@ -284,9 +285,14 @@ namespace Jobs.EditorTools
                 try
                 {
                     anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                    foreach (var mb in anim.GetComponentsInChildren<MonoBehaviour>()) if (mb.enabled) { mb.enabled = false; paused.Add(mb); }    // no wander or look-at during the pose
+                    Debug.Log($"[Jobs] pose {anim.name}: controller {(anim.runtimeAnimatorController != null ? anim.runtimeAnimatorController.name : "none")}, Idle state {anim.HasState(0, Animator.StringToHash("Idle"))}, layers {anim.layerCount}");
                     anim.Rebind();
                     foreach (var p in anim.parameters) if (p.name == "Speed") anim.SetFloat("Speed", 0f);
-                    anim.Play("Idle", 0, 0.2f + 0.3f * n++);
+                    anim.applyRootMotion = false;
+                    float t0 = (0.2f + 0.3f * n++) % 1f;
+                    anim.Play("Idle", 0, t0);
+                    if (anim.layerCount > 1) { anim.SetLayerWeight(1, 0f); anim.Play("Idle", 1, t0); }     // as PeopleShots.Pose
                     anim.Update(0f);
                     anim.Update(0f);
                     foreach (var smr in anim.GetComponentsInChildren<SkinnedMeshRenderer>())
@@ -312,6 +318,8 @@ namespace Jobs.EditorTools
         {
             foreach (var go in copies) { UnityEngine.Object.DestroyImmediate(go.GetComponent<MeshFilter>().sharedMesh); UnityEngine.Object.DestroyImmediate(go); }
             foreach (var smr in hidden) if (smr != null) smr.enabled = true;
+            foreach (var mb in paused) if (mb != null) mb.enabled = true;
+            paused.Clear();
             hidden.Clear();
         }
 
@@ -353,9 +361,11 @@ namespace Jobs.EditorTools
                     t.gameObject.SetActive(false);
                     render(cam, Path.Combine(dir, $"jobs-{id}-before.png"));
                     t.gameObject.SetActive(true);
+                    // The horses tied at the plaza and the vet are made near the player in the game (Jobs.JobHorses).
+                    GameObject horse = id == "plaza" ? Jobs.JobHorses.Make(0) : id == "vet" ? Jobs.JobHorses.Make(1) : null;
                     var baked = BakePeople(t);                  // coworkers standing at ease, not in the bind pose
                     try { render(cam, Path.Combine(dir, $"jobs-{id}-after.png")); }
-                    finally { Unbake(baked); }
+                    finally { Unbake(baked); if (horse != null) UnityEngine.Object.DestroyImmediate(horse); }
                 }
             }
             finally
