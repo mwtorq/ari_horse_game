@@ -102,13 +102,22 @@ namespace CameraView.EditorTools
 
                     // 3. In the aisle between the stalls, view swung toward a stall.
                     var stalls = UnityEngine.Object.FindObjectsByType<RanchStall>(FindObjectsSortMode.None);
+                    // In a fixed order: unsorted, the first stall changed from build to build, and with it the aisle
+                    // ride's direction (straight down the aisle on one build, corner to corner on the next).
+                    System.Array.Sort(stalls, (stA, stB) => string.CompareOrdinal(stA.name, stB.name) != 0 ? string.CompareOrdinal(stA.name, stB.name)
+                        : stA.transform.position.x != stB.transform.position.x ? stA.transform.position.x.CompareTo(stB.transform.position.x)
+                        : stA.transform.position.z.CompareTo(stB.transform.position.z));
                     if (stalls.Length >= 2)
                     {
                         Vector3 mid = Vector3.zero;
                         foreach (var s in stalls) mid += s.transform.position;
                         mid /= stalls.Length;
-                        Vector3 across = stalls[0].transform.position - mid; across.y = 0f;
-                        Vector3 along = Vector3.Cross(Vector3.up, across.normalized);
+                        // The aisle runs along the stalls' long spread (their main axis), not toward any one stall.
+                        float sxx = 0f, szz = 0f, sxz = 0f;
+                        foreach (var st in stalls) { Vector3 off = st.transform.position - mid; sxx += off.x * off.x; szz += off.z * off.z; sxz += off.x * off.z; }
+                        float axis = 0.5f * Mathf.Atan2(2f * sxz, sxx - szz);
+                        Vector3 along = new Vector3(Mathf.Cos(axis), 0f, Mathf.Sin(axis));
+                        if (along.x + along.z < 0f) along = -along;
                         float yaw = Mathf.Atan2(along.x, along.z) * Mathf.Rad2Deg;
                         Riding(cam, horse, player, mid, yaw, 70f, 14f, Path.Combine(dir, "view-barn-aisle"), render);
 
