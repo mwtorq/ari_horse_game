@@ -22,6 +22,8 @@ namespace Travelers
         public string[] coatNames;
         public GameObject westernSaddle, westernBridle, englishSaddle, englishBridle, englishBands, halter, martingale;
         public GameObject[] pads = new GameObject[0];
+        /// <summary>What a traveler carries behind the saddle (built with the scene): a bedroll and a pair of saddlebags.</summary>
+        public GameObject bedroll, bags;
         public Transform riderGirl, riderBoy;
 
         // ---------------------------------------------------------------- IRiderMount
@@ -280,7 +282,15 @@ namespace Travelers
             English = english && englishSaddle != null;
             Show(westernSaddle, !English);
             Show(englishSaddle, English);
-            for (int i = 0; i < pads.Length; i++) Show(pads[i], English && pads[i] != null && pads[i].name.ToLowerInvariant().Contains("white"));
+            // English saddles sit on a pad: any of the colors, white the most often.
+            int pad = -1;
+            if (English && pads.Length > 0)
+            {
+                pad = Random.Range(0, pads.Length);
+                if (Random.value < 0.4f)
+                    for (int i = 0; i < pads.Length; i++) if (pads[i] != null && pads[i].name.ToLowerInvariant().Contains("white")) pad = i;
+            }
+            for (int i = 0; i < pads.Length; i++) Show(pads[i], i == pad);
             bool engBridle = English && englishBridle != null;
             Show(westernBridle, !engBridle);
             Show(englishBridle, engBridle);
@@ -293,6 +303,24 @@ namespace Travelers
                 p.y = seatBase - (English ? EnglishDrop : 0f);
                 seatPoint.localPosition = p;
             }
+        }
+
+        static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+
+        /// <summary>The traveler's load: saddlebags and a bedroll behind the saddle, each in its own color.</summary>
+        public void Pack(bool withBags, bool withRoll, Color bagColor, Color rollColor)
+        {
+            Show(bags, withBags);
+            Show(bedroll, withRoll);
+            var block = new MaterialPropertyBlock();
+            if (bags != null) foreach (var r in bags.GetComponentsInChildren<Renderer>(true)) { r.GetPropertyBlock(block); block.SetColor(BaseColorId, bagColor); r.SetPropertyBlock(block); }
+            if (bedroll != null)
+                foreach (var r in bedroll.GetComponentsInChildren<Renderer>(true))
+                {
+                    r.GetPropertyBlock(block);
+                    block.SetColor(BaseColorId, r.name == "Strap" ? new Color(0.2f, 0.13f, 0.08f) : rollColor);
+                    r.SetPropertyBlock(block);
+                }
         }
 
         static void Show(GameObject go, bool on) { if (go != null && go.activeSelf != on) go.SetActive(on); }

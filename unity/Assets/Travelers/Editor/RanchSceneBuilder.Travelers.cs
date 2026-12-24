@@ -106,6 +106,8 @@ namespace Ranch.EditorTools
                 th.westernSaddle = best != null ? best.gameObject : null;
                 th.westernBridle = second != null ? second.gameObject : null;
                 th.pads = pads.ToArray();
+                try { BuildPack(th, go.transform); }
+                catch (System.Exception e) { Debug.LogWarning("[Travelers] pack failed: " + e.Message); }
                 // Nothing of the player's horse is left: no needs, no controller, no RanchHorse.
                 foreach (var mb in go.GetComponents<MonoBehaviour>())
                     if (!(mb is Travelers.TravelerHorse) && !(mb is Breeds.HorseBreed)) UnityEngine.Object.DestroyImmediate(mb);
@@ -132,6 +134,71 @@ namespace Ranch.EditorTools
             roads.pool = slots.ToArray();
             travelerRoot.gameObject.AddComponent<Travelers.TravelerTalk>();
             Debug.Log($"[Travelers] pool ready: {slots.Count} horses, riders {(girl != null ? "F" : "-")}{(boy != null ? "M" : "-")}");
+        }
+
+        static Material packCloth, packLeather;
+
+        /// <summary>A bedroll tied behind the saddle and a pair of leather saddlebags (B790): simple shapes from
+        /// Unity's own primitives on the horse's back, switched on and colored for each traveler (TravelerHorse.Pack).</summary>
+        static void BuildPack(Travelers.TravelerHorse th, Transform horse)
+        {
+            if (th.seatPoint == null) return;
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            if (lit == null) return;
+            if (packCloth == null)
+            {
+                packCloth = new Material(lit) { name = "Traveler_PackCloth" };
+                packCloth.SetFloat("_Smoothness", 0.05f);
+                packLeather = new Material(lit) { name = "Traveler_PackLeather" };
+                packLeather.SetFloat("_Smoothness", 0.28f);
+            }
+            Transform parent = th.back != null ? th.back : (th.model != null ? th.model : horse);
+            Vector3 seat = th.seatPoint.position, f = horse.forward, up = horse.up, right = horse.right;
+            GameObject Part(PrimitiveType type, string name, Transform under, Vector3 at, Quaternion rot, Vector3 size, Material m)
+            {
+                var g = GameObject.CreatePrimitive(type);
+                g.name = name;
+                var col = g.GetComponent<Collider>();
+                if (col != null) UnityEngine.Object.DestroyImmediate(col);
+                g.transform.SetParent(under, true);
+                g.transform.SetPositionAndRotation(at, rot);
+                SetWorldScale(g.transform, size);
+                g.GetComponent<Renderer>().sharedMaterial = m;
+                g.layer = 2;
+                return g;
+            }
+            // Bedroll: a rolled blanket across the horse behind the cantle, with two straps.
+            var roll = new GameObject("Traveler_Bedroll");
+            roll.transform.SetParent(parent, true);
+            Vector3 rollAt = seat - f * 0.36f + up * 0.03f;
+            roll.transform.SetPositionAndRotation(rollAt, horse.rotation);
+            Quaternion across = horse.rotation * Quaternion.Euler(0f, 0f, 90f);
+            Part(PrimitiveType.Capsule, "Roll", roll.transform, rollAt, across, new Vector3(0.17f, 0.31f, 0.17f), packCloth);
+            foreach (float side in new[] { -0.16f, 0.16f })
+                Part(PrimitiveType.Cylinder, "Strap", roll.transform, rollAt + right * side, across, new Vector3(0.178f, 0.012f, 0.178f), packLeather);
+            th.bedroll = roll;
+            // Saddlebags: a pouch each side behind the rider's leg, flap over the top, joined over the back.
+            var bags = new GameObject("Traveler_Saddlebags");
+            bags.transform.SetParent(parent, true);
+            bags.transform.SetPositionAndRotation(seat, horse.rotation);
+            foreach (float side in new[] { -1f, 1f })
+            {
+                Quaternion lean = horse.rotation * Quaternion.Euler(-6f, 0f, -12f * side);
+                Vector3 at = seat - f * 0.47f + right * (0.25f * side) - up * 0.2f;
+                Part(PrimitiveType.Capsule, "Pouch", bags.transform, at, lean, new Vector3(0.11f, 0.15f, 0.27f), packLeather);
+                Part(PrimitiveType.Cube, "Flap", bags.transform, at + up * 0.085f + right * (0.012f * side), lean, new Vector3(0.118f, 0.1f, 0.25f), packLeather);
+            }
+            Part(PrimitiveType.Cube, "Yoke", bags.transform, seat - f * 0.47f - up * 0.035f, horse.rotation, new Vector3(0.5f, 0.02f, 0.2f), packLeather);
+            th.bags = bags;
+            roll.SetActive(false);
+            bags.SetActive(false);
+        }
+
+        static void SetWorldScale(Transform t, Vector3 size)
+        {
+            t.localScale = Vector3.one;
+            Vector3 l = t.lossyScale;
+            t.localScale = new Vector3(size.x / Mathf.Max(1e-6f, l.x), size.y / Mathf.Max(1e-6f, l.y), size.z / Mathf.Max(1e-6f, l.z));
         }
 
         static Transform Figure(GameObject prefab, Transform parent, string name)
