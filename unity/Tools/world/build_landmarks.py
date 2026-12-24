@@ -2197,6 +2197,30 @@ def ice_rink(m):
         m.box("t_blue", (3.0 + k * 0.55, hy0 + 0.3, 1.0), (0.5, 0.5, 1.6))
     for k in range(6):                                                    # string lights across the front
         m.box("lamp_bulb", (-25 + k * 10, -12.0, 6.0), (0.25, 0.25, 0.25))
+    # realism pass: a "SKATE HIRE" board, skates hung in pairs, rubber mats, a wood stove, a cocoa menu, mittens
+    # on a line, pendant lamps and photos of past winter fairs
+    m.box("t_blue", (-4.5, hy1 - 0.06, 3.0), (3.6, 0.05, 0.5))
+    text(m, "SKATE HIRE", -4.5, hy1 - 0.1, 3.0, 0.26, "t_white", depth=0.01)
+    for i in range(7):
+        sx_ = -6.2 + i * 0.55
+        m.beam("t_iron", (sx_, -15.3, 2.6), (sx_, -15.3, 2.3), 0.01)
+        for e in (-0.08, 0.08):
+            m.box(("t_white", "g_black")[i % 2], (sx_ + e, -15.3, 2.15), (0.1, 0.3, 0.2))
+            m.box("t_iron", (sx_ + e, -15.3, 2.02), (0.02, 0.32, 0.04))
+    m.box("g_black", (0, -16.5, 0.215), (14.0, 1.2, 0.02))
+    m.cyl("g_black", (hx0 + 0.8, -15.0, 0.2), 0.35, 0.9, sides=10)              # wood stove
+    m.cyl("g_black", (hx0 + 0.8, -15.0, 1.1), 0.08, 2.7, sides=8)
+    m.box("g_orange", (hx0 + 0.8, -15.36, 0.6), (0.3, 0.02, 0.25))
+    m.box("g_black", (hx1 - 0.08, -16.5, 2.4), (0.04, 1.6, 0.9))               # cocoa menu
+    for q in range(3):
+        m.box("t_white", (hx1 - 0.11, -16.5, 2.65 - q * 0.22), (0.01, 1.2, 0.05))
+    m.beam("t_iron", (-7.6, hy0 + 0.6, 2.9), (-1.0, hy0 + 0.6, 2.9), 0.008)
+    for q in range(8):
+        m.box(("t_red", "t_blue", "g_gold", "t_green")[q % 4], (-7.2 + q * 0.8, hy0 + 0.6, 2.78), (0.14, 0.03, 0.2))
+    for k in range(3):
+        painting(m, hx0 + 0.13, -17.6 + k * 1.2, 2.2, 0.8, 0.6, axis='y', sgn=1, seed=630 + k * 3, frame="t_wood")
+    for x in (-4.0, 4.0):
+        pendant(m, x, -16.5, 0.2 + 3.8, drop=0.6, shade="t_red")
     return w, d, 13.0
 
 
@@ -2251,6 +2275,32 @@ def city_pool(m):
     text(m, "CITY POOL", 0, -d / 2 - 0.38, 3.2, 0.76, "t_white")
     for x in (-4.6, 4.6):
         m.cyl("t_iron", (x, -d / 2 - 0.3, 0.2), 0.1, 3.0, sides=8)
+    # realism pass: a lifeguard chair, life rings, a pool rules board, kickboards and towels, a menu over the
+    # snack bar, a bench of folded towels in each changing room
+    m.box("t_white", (-12.0, -4.0, 1.2), (1.0, 0.8, 0.08))
+    for s in (-1, 1):
+        for e in (-1, 1):
+            m.beam("t_white", (-12.0 + s * 0.6, -4.0 + e * 0.5, 0.2), (-12.0 + s * 0.45, -4.0 + e * 0.35, 2.4), 0.05)
+    m.box("t_red", (-12.0, -4.0, 2.45), (0.9, 0.7, 0.1))
+    m.box("t_red", (-12.0, -4.0, 3.6), (1.4, 1.4, 0.05))
+    m.cyl("t_white", (-12.0, -4.0, 2.4), 0.03, 1.2, sides=6)
+    for x in (-6.0, 6.0, 16.0):
+        m.cyl("t_white", (x, -3.0, 0.3), 0.06, 1.8, sides=6)
+        m.cyl("t_red", (x, -3.08, 1.6), 0.35, 0.1, sides=14, rot=RXq(90))
+        m.cyl("t_white", (x, -3.12, 1.6), 0.2, 0.12, sides=14, rot=RXq(90))
+    m.box("t_white", (20.0, -3.0, 1.6), (1.6, 0.08, 1.2))                       # pool rules
+    m.box("t_blue", (20.0, -3.05, 2.05), (1.5, 0.02, 0.25))
+    text(m, "NO RUNNING", 20.0, -3.06, 2.05, 0.12, "t_white", depth=0.005)
+    for q in range(4):
+        m.box("t_blue", (20.0, -3.05, 1.75 - q * 0.17), (1.2, 0.01, 0.05))
+    for q in range(6):
+        m.box(("t_blue", "g_gold", "t_red")[q % 3], (-21.0, -1.5, 0.3 + q * 0.06), (0.6, 0.4, 0.05))
+    m.box("g_black", (0.0, py1 - 0.06, 3.2), (4.0, 0.04, 0.9))
+    for q in range(3):
+        m.box("t_white", (0.0, py1 - 0.09, 3.45 - q * 0.22), (3.0, 0.01, 0.06))
+    for sx in (-1, 1):
+        for q in range(4):
+            m.box(("t_white", "t_blue", "g_gold", "t_red")[q], (sx * (11.0 + q * 0.9), py1 - 2.3, 0.52), (0.6, 0.35, 0.08))
     return w, d, 6.0
 
 
