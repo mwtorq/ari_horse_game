@@ -35,7 +35,7 @@ namespace Jobs.EditorTools
             if (tex != null) hay.SetTexture("_BaseMap", tex); else Debug.LogWarning("[Jobs] hay texture missing");
             // Golden straw, not olive: the texture is a green-gold hay, so warm it (red up, blue down), and lift the
             // shaded sides a little with a faint warm glow of the same texture so a bale in shadow still reads as straw.
-            hay.SetColor("_BaseColor", new Color(1.12f, 0.96f, 0.6f));
+            hay.SetColor("_BaseColor", new Color(1.06f, 0.94f, 0.64f));
             hay.SetFloat("_Smoothness", 0.04f);
             if (tex != null) hay.SetTexture("_EmissionMap", tex);
             hay.SetColor("_EmissionColor", new Color(0.13f, 0.095f, 0.035f));
