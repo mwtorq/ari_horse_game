@@ -335,6 +335,15 @@ def plant(m, x, y, z, s=1.0):
         k += 1
 
 
+def fronds(m, x, y, z, s=1.0, tiers=((9, 68, 0.85), (8, 44, 1.0), (6, 20, 1.05)), mats=("g_leaf", "t_green"), turn=0.0):
+    """A tuft of long tapering leaves arching out from one point: tiers of (count, tilt from upright, length)."""
+    for k, (n, tilt, ln) in enumerate(tiers):
+        for i in range(n):
+            yaw = 360.0 * i / n + 23.0 * k + turn
+            rot = Matrix.Rotation(math.radians(yaw), 4, 'Z') @ Matrix.Rotation(math.radians(tilt), 4, 'Y')
+            m.cyl(mats[(i + k) % len(mats)], (x, y, z), 0.075 * s, ln * s, sides=5, r1=0.008 * s, rot=rot)
+
+
 def sofa(m, x, y, z, rot=0.0, w=2.0, mat="g_leather"):
     c, s_ = math.cos(rot), math.sin(rot)
     def at(u, v):
@@ -4487,7 +4496,10 @@ def lm_conservatory_in(m):
             m.box("t_wood_old", (bx, 3.6, 1.1), (4.0, 3.0, 0.6))
             m.box("g_soil", (bx, 3.6, 1.42), (3.8, 2.8, 0.04))
             for q in range(6):
-                bush(m, bx - 1.5 + q * 0.6, 3.6 + (q % 2) * 0.8 - 0.4, 1.7, 0.45, ("g_leaf", "t_green")[q % 2])
+                fronds(m, bx - 1.5 + q * 0.6, 3.6 + (q % 2) * 0.8 - 0.4, 1.44, 0.7 + 0.25 * ((q + k) % 3),
+                       mats=(("g_leaf", "t_green"), ("t_green", "g_leaf"), ("g_leaf",))[(q + k) % 3], turn=q * 17.0)
+            m.cyl("t_wood_old", (bx, 4.4, 1.42), 0.14, 2.6, sides=10, r1=0.1)            # a palm over each bed
+            fronds(m, bx, 4.4, 4.0, 2.2, tiers=((8, 105, 0.9), (8, 78, 1.0), (6, 48, 0.9)), turn=k * 31.0)
         if sx < 0:
             m.cyl("t_stone", (x, -2.5, 0.8), 2.4, 0.5, sides=20)
             m.cyl("t_water", (x, -2.5, 1.25), 2.2, 0.05, sides=20)
@@ -4510,7 +4522,7 @@ def lm_conservatory_in(m):
             hx = x - 6.0 + q * 4.0
             m.beam("t_iron", (hx, 0, 6.8), (hx, 0, 5.4), 0.015)
             m.cyl("t_wood_old", (hx, 0, 5.0), 0.35, 0.35, sides=10, r1=0.25)
-            bush(m, hx, 0, 5.3, 0.4, "g_leaf")
+            fronds(m, hx, 0, 5.3, 0.6, tiers=((9, 115, 0.9), (8, 80, 0.8), (5, 35, 0.7)), turn=q * 20.0)
             for r in range(4):
                 a_ = r * 1.57
                 m.beam("g_leaf", (hx, 0, 5.2), (hx + math.cos(a_) * 0.5, math.sin(a_) * 0.5, 4.5), 0.06, 0.02)
