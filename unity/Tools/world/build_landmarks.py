@@ -819,7 +819,11 @@ def post_office(m):
     # ---- the public hall inside (B674 landmark interiors)
     iw, id_ = w - 2 * T, d - 2 * T
     top = F + HALL
-    m.box("t_floor_check", (0, 0, F + 0.01), (iw, id_, 0.02))
+    m.box("t_plaster", (0, 0, F + 0.01), (iw, id_, 0.02))                 # pale stone slabs in a dark wood border
+    tile_floor(m, -iw / 2 + 0.6, iw / 2 - 0.6, -id_ / 2 + 0.6, id_ / 2 - 0.6, F + 0.02, step=1.0)
+    for sx in (-1, 1):
+        m.box("t_wood_old", (sx * (iw / 2 - 0.3), 0, F + 0.024), (0.6, id_, 0.008))
+        m.box("t_wood_old", (0, sx * (id_ / 2 - 0.3), F + 0.024), (iw, 0.6, 0.008))
     m.box("t_ceiling", (0, 0, top + 0.1), (iw, id_, 0.2))
     for sx in (-1, 1):                                                    # plastered hall over a wood wainscot
         m.box("t_wall_butter", (sx * (iw / 2 - 0.02), 0, F + HALL / 2), (0.03, id_, HALL))
@@ -3287,8 +3291,9 @@ def lm_cathedral_in(m):
 @landmark("LmPolice", "Police Station")
 def lm_police_in(m):
     x0, x1, y0, y1 = hall(m, "LmPolice", 36, 22, 0.0, 4.2, [(0.0, 2.2, 3.0), (-11.0, 1.8, 2.6)], outer="c_fac_concrete",
-                          inner="t_wall_sage", floor="t_floor_check", ceil="t_ceiling", T=0.4, cy=3.0, top=0.4,
+                          inner="t_wall_sage", floor="t_plaster", ceil="t_ceiling", T=0.4, cy=3.0, top=0.4,
                           lamps=[(0, -2.0, 3.4), (-10, 8.0, 3.2), (11, 8.0, 3.2)])
+    tile_floor(m, x0, x1, y0, y1, 0.02, step=0.9, grout="t_iron")
     m.box("c_fac_concrete", (0, 3, 4.6 + 7.4 / 2), (36, 22, 7.4))
     m.box("t_blue", (0, -8.1, 9.2), (36.2, 0.3, 1.2))
     m.box("c_concrete", (0, 3, 12.2), (36.5, 22.5, 0.5))
@@ -3558,7 +3563,10 @@ def lm_mall_in(m):
         m.box("t_trim", (x0 + k * 1.6, (y0 + y1) / 2, 0.022), (0.03, y1 - y0, 0.004))
     for k in range(1, int((y1 - y0) / 1.6)):
         m.box("t_trim", (0, y0 + k * 1.6, 0.022), (x1 - x0, 0.03, 0.004))
-    m.box("t_floor_check", (0, -14.5, 0.023), (6.0, 6.0, 0.004))
+    m.box("t_wall_butter", (0, -14.5, 0.023), (6.0, 6.0, 0.004))             # a warm stone welcome panel with a gold edge
+    for s in (-1, 1):
+        m.box("g_gold", (s * 3.0, -14.5, 0.024), (0.08, 6.0, 0.004))
+        m.box("g_gold", (0, -14.5 + s * 3.0, 0.024), (6.0, 0.08, 0.004))
     m.box("c_concrete", (0, 4, 12.25), (56.6, 44.6, 0.5))
     wall_x(m, "t_glass", -18.3, -9.0, 9.0, 0.0, 14.0, 0.6, [(x, dw + 0.2, dh + 0.2) for x, dw, dh in doors])
     for sx in (-1, 1):                                            # the glass lantern over the atrium
@@ -4785,8 +4793,9 @@ def city_hall_in(m):
     w, d, F, HH, T = 38.0, 24.0, 1.1, 6.0, 0.5
     doors = [(-2.0, 2.0, 3.8), (2.0, 2.0, 3.8), (-12.0, 1.8, 3.2), (12.0, 1.8, 3.2)]
     x0, x1, y0, y1 = hall(m, "LM_CityHall", w, d, F, HH, doors, outer="t_plaster", inner="t_wall_butter",
-                          floor="t_floor_check", ceil="t_ceiling", T=T, base="t_stone", top=0.5, door_frame="t_trim",
+                          floor="t_plaster", ceil="t_ceiling", T=T, base="t_stone", top=0.5, door_frame="t_trim",
                           lamps=[(0, -4, 4.6), (-12, 2, 4.4), (12, 2, 4.4)])
+    tile_floor(m, x0, x1, y0, y1, F + 0.02, step=1.3)                     # marble slabs, not a checkerboard
     zt = F + HH + 0.5
     m.box("t_plaster", (0, 0, zt + 3.2), (w, d, 6.4))                     # the upper floor, solid
     m.box("t_trim", (0, 0, zt + 6.6), (w + 0.6, d + 0.6, 0.4))
