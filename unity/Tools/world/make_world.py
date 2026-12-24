@@ -1068,7 +1068,7 @@ for c in [P["farm_heather"], P["farm_arianna"], P["farm_liz"], P["farm_willow"],
         if np.hypot(fx - P["showgrounds"][0], fz - P["showgrounds"][1]) < 260:
             continue
         field_centers.append((fx, fz, fr.uniform(40, 95), fr.uniform(30, 70), fr.uniform(0, 3.14), fr.integers(0, 2)))
-field_centers.append((P["sunflowers"][0], P["sunflowers"][1], 155.0, 85.0, 0.0, 1))   # Sunflower Fields (B1116)
+field_centers.append((P["sunflowers"][0], P["sunflowers"][1], 62.0, 40.0, 0.0, 1))   # Sunflower Fields (B1116)
 for fx, fz, a_, b_, ang, kind in field_centers:
     ca, sa = math.cos(ang), math.sin(ang)
     lx = (X - fx) * ca + (Z - fz) * sa
@@ -1448,7 +1448,8 @@ for u_, v_, ts_ in ((-14, 14, 1.4), (12, 16, 1.25), (4, -22, 1.3)):           # 
     trees.append((P["picnic"][0] + u_, P["picnic"][1] + v_, PI["TreeA"], ts_, yt.uniform(0, 360)))
 trees = [t_ for t_ in trees if math.hypot(t_[0] - P["wildflats"][0], t_[1] - P["wildflats"][1]) > 400          # open range (B1113)
          and not (abs(t_[0] - P["sunflowers"][0]) < 170 and abs(t_[1] - P["sunflowers"][1]) < 100)        # the field (B1116)
-         and math.hypot(t_[0] - P["huntclub"][0], t_[1] - P["huntclub"][1]) > 150]                        # the polo field (B1118)
+         and math.hypot(t_[0] - P["huntclub"][0], t_[1] - P["huntclub"][1]) > 150                         # the polo field (B1118)
+         and math.hypot(t_[0] - P["hawkridge"][0], t_[1] - P["hawkridge"][1]) > 45]                       # a clearing round the tower (B1119)
 trees = np.array(trees, np.float32)
 print("trees", len(trees), {p: int((trees[:, 2] == i).sum()) for i, p in enumerate(PROTOS)})
 
@@ -3086,9 +3087,9 @@ SEA_PLACES.append(("Willowmere", Wm_[0], Wm_[1] + 26, 0))
 # Sunflower Fields (B1116): rows of tall sunflowers in a golden field at the end of a lane off the ranch's west lane.
 Sf = P["sunflowers"]
 _n_sf = 0
-for a_ in np.arange(-150.0, 151.0, 9.0):              # rows, with gaps: about 230 clumps (iPad triangle budget)
-    for b_ in np.arange(-80.0, 81.0, 6.0):
-        if rng_sb.random() < 0.25:
+for a_ in np.arange(-50.0, 51.0, 5.0):               # close rows, a full stand: about 240 clumps (iPad triangle budget)
+    for b_ in np.arange(-30.0, 31.0, 4.0):
+        if rng_sb.random() < 0.72:
             x_, z_ = Sf[0] + a_ + float(rng_sb.uniform(-1, 1)), Sf[1] + b_ + float(rng_sb.uniform(-0.8, 0.8))
             if road_d[int((z_ + HALF) / D), int((x_ + HALF) / D)] > 6:
                 put("Sunflower", x_, z_, r=180 + float(rng_sb.uniform(-25, 25)), s=float(rng_sb.uniform(0.85, 1.15)), col=0)
@@ -3126,7 +3127,8 @@ put("WaterTrough", Hc_[0] - 52, Hc_[1] + 136, r=0, col=1)
 for sz_ in (-1, 1):
     for sx_ in (-3.65, 3.65):
         put("PoloGoal", Hc_[0] + sx_, Hc_[1] + sz_ * 120, col=1, y=hcy_)
-fence_line((Hc_[0] - 50, Hc_[1] - 125), (Hc_[0] - 50, Hc_[1] + 125), model="FenceRail")
+for sx_ in (-50, 50):                                   # rails down both sidelines mark out the field
+    fence_line((Hc_[0] + sx_, Hc_[1] - 125), (Hc_[0] + sx_, Hc_[1] + 125), model="FenceRail")
 for k_ in range(10):
     th_ = 2 * math.pi * k_ / 10 + 0.2
     x_, z_ = Hc_[0] + 260 * math.cos(th_), Hc_[1] + 210 * math.sin(th_)
