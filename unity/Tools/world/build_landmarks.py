@@ -493,13 +493,27 @@ def post_office(m):
 @landmark("LM_Bank", "City Bank")
 def bank(m):
     w, d, h = 30.0, 26.0, 16.0
-    shell(m, w, d, h, wall="t_plaster")
+    F, HALL, T = 1.8, 9.0, 0.5                     # banking hall floor (level with the podium), its height, walls
+    DW, DH = 3.2, 5.2
+    m.box("t_stone", (0, 0, F / 2), (w + 0.6, d + 0.6, F))
+    hollow(m, w, d, F, h, T, wall="t_plaster", gaps=[(0.0, DW, DH)])
+    m.box("t_trim", (0, 0, h - 0.25), (w + 0.7, d + 0.7, 0.5))
+    m.box("t_plaster", (0, 0, h + 0.35), (w + 0.2, d + 0.2, 0.7))
+    m.box("c_roof", (0, 0, h + 0.5), (w - 0.6, d - 0.6, 0.5))
     for k in range(int(h / 0.9)):                                         # rusticated stone courses
-        m.box("t_trim", (0, 0, 1.2 + k * 0.9), (w + 0.06, d + 0.06, 0.06))
+        z = 1.2 + k * 0.9
+        for sx in (-1, 1):
+            m.box("t_trim", (sx * (w / 2 + 0.03), 0, z), (0.06, d + 0.06, 0.06))
+        m.box("t_trim", (0, d / 2 + 0.03, z), (w + 0.06, 0.06, 0.06))
+        front_band(m, "t_trim", w + 0.06, -d / 2 - 0.03, z - 0.03, z + 0.03, 0.06, [(0.0, DW + 0.8, 9.0)] if F < z < F + DH + 0.3 else [])
     zt = portico(m, w - 4, -d / 2 - 3.2, 1.8, h - 3.0, 6, r=0.65, depth=3.6)
     m.box("t_plaster", (0, -d / 2 - 1.4, 0.9), (w - 2, 4.2, 1.8))           # podium
     steps(m, w - 6, -d / 2 - 5.2, 6, rise=0.3, run=0.45)
-    door(m, 0, -d / 2, 3.2, 6.0, mat="t_iron")
+    # the bronze door frame, with the doors folded back against the reveal
+    m.box("t_iron", (0, -d / 2 - 0.1, F + DH + 0.25), (DW + 0.7, 0.24, 0.5))
+    for sx in (-1, 1):
+        m.box("t_iron", (sx * (DW / 2 + 0.18), -d / 2 - 0.08, F + DH / 2), (0.36, 0.2, DH))
+        m.box("t_iron", (sx * (DW / 2 - 0.05), -d / 2 + T + 0.8, F + DH / 2 - 0.1), (0.08, 1.6, DH - 0.3))
     windows(m, 'y', -d / 2, -w / 2 + 3, -3, 3, 13, 2, 2, 1.8, 3.4, frame="t_iron")
     windows(m, 'y', -d / 2, 3, w / 2 - 3, 3, 13, 2, 2, 1.8, 3.4, frame="t_iron")
     for s in (-1, 1):
@@ -512,6 +526,93 @@ def bank(m):
     forecourt(m, w, -d / 2 - 5.2, lamps=False, benches=2, planters=4)
     for k in range(16):                                                   # dentils under the cornice
         m.box("t_trim", (-w / 2 + 1 + k * (w - 2) / 15, -d / 2 - 0.1, h - 0.65), (0.3, 0.3, 0.3))
+    # ---- the banking hall inside (B674 landmark interiors)
+    iw, id_ = w - 2 * T, d - 2 * T
+    top = F + HALL
+    m.box("t_floor_check", (0, 0, F + 0.01), (iw, id_, 0.02))
+    m.box("t_ceiling", (0, 0, top + 0.1), (iw, id_, 0.2))
+    for sx in (-1, 1):
+        m.box("t_wall_sage", (sx * (iw / 2 - 0.02), 0, F + HALL / 2), (0.03, id_, HALL))
+        m.box("t_wood_old", (sx * (iw / 2 - 0.05), 0, F + 0.7), (0.06, id_, 1.4))
+    for sy in (-1, 1):
+        g_ = [(0.0, DW, DH)] if sy < 0 else []
+        front_band(m, "t_wall_sage", iw, sy * (id_ / 2 - 0.02), F, top, 0.03, g_)
+        front_band(m, "t_wood_old", iw, sy * (id_ / 2 - 0.05), F, F + 1.4, 0.06, g_)
+    for sx in (-1, 1):                                                    # a coffered cornice round the ceiling
+        m.box("t_trim", (sx * (iw / 2 - 0.25), 0, top - 0.25), (0.5, id_, 0.5))
+    for sy in (-1, 1):
+        m.box("t_trim", (0, sy * (id_ / 2 - 0.25), top - 0.25), (iw, 0.5, 0.5))
+    for k in range(1, 4):
+        m.box("t_trim", (-iw / 2 + k * iw / 4, 0, top - 0.15), (0.35, id_, 0.3))
+    # two rows of fluted stone columns along the hall
+    for x in (-8.5, 8.5):
+        for y in (-6.0, -1.0, 4.0):
+            column(m, x, y, F, HALL - 0.6, 0.5, "t_plaster")
+    # the tellers' counter across the back: marble top, six windows with bronze grilles, a gate at one end
+    cy = id_ / 2 - 5.0
+    m.box("t_wood_old", (0, cy, F + 0.58), (19.0, 0.9, 1.15))
+    m.box("t_plaster", (0, cy, F + 1.18), (19.4, 1.05, 0.07))
+    for k in range(7):
+        m.box("t_iron", (-9.0 + k * 3.0, cy, F + 2.25), (0.14, 0.14, 2.1))
+    m.box("t_iron", (0, cy, F + 3.35), (19.2, 0.2, 0.16))
+    for k in range(6):
+        x = -7.5 + k * 3.0
+        m.box("t_glass", (x, cy, F + 2.2), (1.6, 0.03, 1.4))
+        for j in range(7):
+            m.box("t_iron", (x - 0.6 + j * 0.2, cy - 0.04, F + 2.1), (0.02, 0.02, 0.8))
+        for sx in (-1, 1):
+            m.box("t_wood_old", (x + sx * 1.15, cy, F + 2.2), (0.6, 0.06, 1.9))
+        m.box("g_gold", (x, cy - 0.06, F + 3.1), (0.9, 0.02, 0.22))
+        m.box("t_white", (x + 0.5, cy - 0.3, F + 1.22), (0.3, 0.22, 0.01))       # a deposit slip
+    m.box("t_wood_old", (-10.5, cy, F + 0.58), (2.0, 0.9, 1.15))
+    m.box("t_wood_old", (10.6, cy + 2.5, F + 0.58), (0.9, 4.1, 1.15))
+    # the vault door in the back wall: a round steel door with its bars, hinges and wheel, standing ajar
+    vy = id_ / 2 - 0.08
+    m.cyl("t_iron", (0, vy, F + 2.6), 2.1, 0.12, sides=28, rot=RX(90))
+    m.cyl("g_gold", (0, vy - 0.12, F + 2.6), 1.7, 0.22, sides=28, rot=RX(90))
+    m.cyl("t_iron", (0, vy - 0.34, F + 2.6), 1.55, 0.05, sides=28, rot=RX(90))
+    for k in range(6):
+        a_ = math.pi * k / 3
+        m.beam("g_gold", (0, vy - 0.42, F + 2.6), (math.cos(a_) * 0.6, vy - 0.42, F + 2.6 + math.sin(a_) * 0.6), 0.06, 0.06)
+    m.cyl("g_gold", (0, vy - 0.42, F + 2.6), 0.16, 0.1, sides=12, rot=RX(90))
+    # standing desks for writing out slips, benches, potted palms, a rope line and chandeliers
+    for x in (-4.0, 4.0):
+        m.box("t_plaster", (x, -2.0, F + 1.1), (2.6, 1.0, 0.08))
+        m.box("t_wood_old", (x, -2.0, F + 0.55), (2.2, 0.6, 1.05))
+        m.cyl("g_black", (x - 0.6, -2.0, F + 1.14), 0.05, 0.07, sides=8)
+        m.box("t_white", (x + 0.3, -1.9, F + 1.145), (0.22, 0.3, 0.01))
+    for sx in (-1, 1):
+        m.box("t_wood_old", (sx * (iw / 2 - 0.6), -5.0, F + 0.45), (0.5, 3.4, 0.08))
+        for dy in (-1.5, 1.5):
+            m.box("t_wood_old", (sx * (iw / 2 - 0.6), -5.0 + dy, F + 0.22), (0.45, 0.08, 0.44))
+        for y in (-8.5, 7.5):
+            m.cyl("c_concrete", (sx * (iw / 2 - 1.0), y, F), 0.35, 0.6, sides=12, r1=0.42)
+            bush(m, sx * (iw / 2 - 1.0), y, F + 0.6, 0.6)
+    for k in range(6):
+        x = -5.0 + k * 2.0
+        m.cyl("g_gold", (x, cy - 1.8, F), 0.16, 0.06, sides=10)
+        m.cyl("g_gold", (x, cy - 1.8, F), 0.035, 0.95, sides=8)
+        if k < 5:
+            m.beam("t_red", (x, cy - 1.8, F + 0.85), (x + 2.0, cy - 1.8, F + 0.85), 0.05, 0.05)
+    m.box("t_red", (0, -id_ / 2 + 3.5, F + 0.025), (2.6, 6.5, 0.01))
+    for x, y in ((-4.0, -4.0), (4.0, -4.0), (-4.0, 2.5), (4.0, 2.5)):
+        m.box("g_gold", (x, y, top - 1.2), (0.03, 0.03, 2.4))
+        for k in range(8):                                                # a ring of glass globes
+            a_ = 2 * math.pi * k / 8
+            m.cyl("lamp_glass", (x + math.cos(a_) * 0.55, y + math.sin(a_) * 0.55, top - 2.55), 0.11, 0.24, sides=8)
+        m.cyl("g_gold", (x, y, top - 2.45), 0.62, 0.06, sides=16)
+    for a0, a1, n_ in ((-w / 2 + 3, -3, 2), (3, w / 2 - 3, 2)):          # the lower front windows, seen from inside
+        for i in range(n_):
+            x = a0 + (a1 - a0) * (i + 0.5) / n_
+            m.box("t_pane", (x, -id_ / 2 + 0.02, 5.5), (1.8, 0.06, 3.4))
+            m.box("t_trim", (x, -id_ / 2 + 0.1, 5.5 - 1.78), (2.1, 0.24, 0.1))
+    for sx in (-1, 1):
+        for i in range(4):
+            y = -d / 2 + 3 + (d - 6) * (i + 0.5) / 4
+            m.box("t_pane", (sx * (iw / 2 - 0.02), y, 5.5), (0.06, 1.8, 3.4))
+            m.box("t_trim", (sx * (iw / 2 - 0.1), y, 5.5 - 1.78), (0.24, 2.1, 0.1))
+    LAMPS["LM_Bank"] = [(-4.0, -3.0, 6.3), (4.0, -3.0, 6.3), (0.0, 4.0, 6.3)]
+    LAMPS["LM_Bank:floor"] = F
     for x in (-w / 2 + 2, w / 2 - 2):                                     # bronze lamp standards
         m.cyl("t_iron", (x, -d / 2 - 5.8, 0), 0.12, 4.0, sides=8)
         m.cyl("lamp_glass", (x, -d / 2 - 5.8, 4.0), 0.3, 0.7, sides=8)
