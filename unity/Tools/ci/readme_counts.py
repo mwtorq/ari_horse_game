@@ -64,9 +64,10 @@ def counts(root):
     city_extra = re.findall(r'\("([^"]+)",', block(world, "\nCITY_LANDMARKS = ["))
     late = re.search(r"\nCITY_LANDMARKS \+= .*", world).group(0)
     city_extra += re.findall(r'\[\("([^"]+)",', late)
-    c["city landmarks"] = len(landmarks) + len(city_extra)
+    # The 54 city landmarks on the World map (B760): the landmark models, Central Park, City Hall, City Arena,
+    # Downtown, Old Town and the Bandshell, plus the City Market, City Horse Market and Grand Hotel.
     city_stores = [n for n in ("City Market", "City Horse Market", "Grand Hotel") if '"name": "%s"' % n in world]
-    c["city map places"] = c["city landmarks"] + len(city_stores)
+    c["city landmarks"] = len(landmarks) + len(city_extra) + len(city_stores)
 
     places = [p["name"] for p in json.loads(read(root, "unity/Assets/World/Data/world.json"))["placeList"]]
     c["small towns"] = sum(1 for p in places if p.startswith("town_"))
@@ -89,7 +90,6 @@ def counts(root):
 CLAIMS = {
     "breeds": [r"There are %s breeds", r"\*\*%s breeds\*\*", r"%s breeds, all rideable"],
     "city landmarks": [r"%s landmarks to find"],
-    "city map places": [r"%s city places"],
     "small towns": [r"%s small towns"],
     "homesteads": [r"%s homesteads", r"%s small farms along the far roads"],
     "side caves": [r"%s caves under the hills", r"the %s side caves"],
