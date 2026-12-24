@@ -178,6 +178,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23 (B750):** "Add more to desert, mesa, and tundra. Least added to desert due to its nature": the mesa gets the most (stone arch, rock spires, canyon camp, overlook, hidden falls, the town of Sagebrush), the tundra a trail with an igloo camp, a lookout, a frozen lake and a trapper's cabin, the desert only an oasis and an old well. _(Status: built, awaiting your check)_
 - **Dec 23 (B751):** "Move desert more to the southwest corner so more landmarks/etc can be added to the east of it, towards the mesa": the desert, its village and the Canyon Cave move about 0.5 mi south-west; the land between is dry scrub with the mesa road. _(Status: built, awaiting your check)_
 - **Dec 23 (B752):** "And more things to the NE of the new desert location, towards the southern part of the sea": a coast road with Windmill Ridge, Seabreeze Farm and Driftwood Cove. _(Status: built, awaiting your check)_
+- **Dec 24 (B753):** "Need small to medium water features throughout the landscape - small creeks, a river or two, small lakes. Particularly to allow your horse to drink": a second river (Fern River, through Mirror Lake to the sea), creeks crossing roads at shallow fords, and small ponds in every region (only one spring in the desert); a horse drinks standing in any of them. _(Status: in progress)_
 
 ### Map screen and travel
 

@@ -667,7 +667,7 @@ namespace World.EditorTools
                     ("world-city", new Vector2(3020.0f, 2930.0f), new Vector2(3450.0f, 3350.0f), 30f),
                     ("world-city-street", new Vector2(3413.0f, 3160.0f), new Vector2(3413.0f, 3350.0f), 2f),
                     ("world-city-station", new Vector2(3894.0f, 3198.0f), new Vector2(3894.0f, 3128.0f), 3.0f),
-                    ("world-city-cathedral", new Vector2(3302.0f, 3497.0f), new Vector2(3302.0f, 3572.0f), 2.0f),
+                    ("world-city-cathedral", new Vector2(3291.0f, 3536.0f), new Vector2(3302.0f, 3572.0f), 1.7f),
                     ("world-city-stadium", new Vector2(3959.0f, 3415.0f), new Vector2(4079.0f, 3535.0f), 40.0f),
                     ("world-city-museum", new Vector2(3820.0f, 3510.0f), new Vector2(3820.0f, 3572.0f), 2.0f),
                     ("world-city-horse-market", new Vector2(3052.0f, 2918.0f), new Vector2(3068.0f, 2964.0f), 2.2f),
