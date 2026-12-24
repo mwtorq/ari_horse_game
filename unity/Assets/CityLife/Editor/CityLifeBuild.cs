@@ -824,10 +824,13 @@ namespace CityLife.EditorTools
                     Vector3 d = CityLife.Flat(cl.NodePos(node) - cl.NodePos(other)).normalized, r = new Vector3(d.z, 0f, -d.x);
                     Vector3 start = cl.NodePos(node) - d * 24f + r * CityLife.RideOff;
                     var t = Travelers.Traveler.Make(new System.Random(1052), horse);
+                    t.english = true;
                     horse.gameObject.SetActive(true);
                     horse.Begin(new List<Vector3> { start, start + d * 30f }, 7, t.english);
                     var rr = horse.Seat(t.girl);
                     t.Dress();
+                    CityLife.Police(horse);                                     // the still shows the mounted police
+
                     PoseHorse(horse, rr);
                     riderAt = horse.transform.position;
                 }

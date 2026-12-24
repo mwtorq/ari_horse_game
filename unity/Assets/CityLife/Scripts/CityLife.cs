@@ -67,6 +67,8 @@ namespace CityLife
         readonly List<RanchHorse> horses = new List<RanchHorse>();
         readonly List<Travelers.TravelerHorse> riders = new List<Travelers.TravelerHorse>();
         readonly List<Travelers.Traveler> riderPeople = new List<Travelers.Traveler>();
+        /// <summary>The city's mounted police officer, when one is out (one at a time, about one city rider in four).</summary>
+        Travelers.TravelerHorse officer;
         static System.Collections.IList visitors;
         static bool visitorsLooked;
 
@@ -476,18 +478,47 @@ namespace CityLife
                 var path = RidePath(a, b, 10 + rng.Next(8));
                 path[0] = p;
                 var t = Travelers.Traveler.Make(rng, free);
+                bool police = officer == null && rng.Next(4) == 0;
+                if (police) t.english = true;                               // a police saddle and bridle
                 free.gameObject.SetActive(true);
                 free.Begin(path, rng.Next(64), t.english);
                 free.pace = 1;
                 free.Seat(t.girl);
                 t.Dress();
                 riders.Add(free);
-                riderPeople.Add(t);
+                riderPeople.Add(police ? null : t);                         // officers are on duty: no chat or trade
                 if (t.horse == null) t.horse = free;
-                Visitors?.Add(t);
+                if (police) { officer = free; Police(free); }
+                else Visitors?.Add(t);
                 Debug.Log($"[CityLife] {t.name} rides through the city at {p.x:0},{p.z:0}, {d:0} m away");
                 return;
             }
+        }
+
+        /// <summary>Mounted police (B1059): a navy uniform, black helmet and tall black boots, in place of the
+        /// traveler's own clothes.</summary>
+        public static void Police(Travelers.TravelerHorse h)
+        {
+            var fig = h != null ? h.Rider : null;
+            var app = fig != null ? fig.GetComponent<People.RiderAppearance>() : null;
+            if (app == null) return;
+            bool warm = Rider.Seasons.Now == Rider.Seasons.Season.Summer;
+            string Have(string cat, params string[] want)
+            {
+                var c = app.Choices(cat);
+                foreach (var w in want) if (c.Contains(w)) return w;
+                return null;
+            }
+            app.shirt = Have("shirt", warm ? "navyTee" : "navySweater", "navySweater", "navyTee", "blueOxford") ?? app.shirt;
+            app.pants = Have("pants", "navyBreeches", "blackBreeches") ?? app.pants;
+            app.shoes = Have("shoes", "blackTallBoots") ?? app.shoes;
+            app.Apply();
+            var black = new Color(0.05f, 0.05f, 0.06f);
+            try { Rider.Headwear.Put(fig.gameObject, "helmet", black, black, 0.16f); }
+            catch (System.Exception e) { Debug.LogWarning("[CityLife] police helmet: " + e.Message); }
+            try { Rider.TallBoots.Fit(fig.gameObject); }
+            catch (System.Exception e) { Debug.LogWarning("[CityLife] police boots: " + e.Message); }
+            Debug.Log("[CityLife] a mounted police officer rides the city streets");
         }
 
         bool Blocked(Travelers.TravelerHorse h)
@@ -545,6 +576,7 @@ namespace CityLife
                 Visitors?.Remove(who);
                 Travelers.TravelerTalk.Left(who);
             }
+            if (h == officer) officer = null;
             if (h == null) return;
             h.hold = false;
             h.follow = null;
