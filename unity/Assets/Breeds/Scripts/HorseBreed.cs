@@ -37,17 +37,24 @@ namespace Breeds
             return gait == 2 && Racks(horse) ? "Rack" : names[gait];
         }
 
-        Vector3[] restScale;
+        // Kept serialized so that a copy made with Instantiate while the game runs (the horses on show in the sale
+        // pens, Economy.RosaPen.MakeDisplay) takes the original's rest scales. Read fresh from the copy's bones,
+        // which already carry the breed's scale, the edit was applied twice: a Falabella for sale at the City Horse
+        // Market had a head 1.44 x 1.44 its size (user, Dec 24: "falabella stallion body is small, head is gigantic").
+        [SerializeField, HideInInspector] Vector3[] restScale;
         Quaternion[] written;
         bool[] inherits;
 
         void Awake()
         {
-            restScale = new Vector3[bones.Length];
             written = new Quaternion[bones.Length];
             inherits = new bool[bones.Length];
-            for (int i = 0; i < bones.Length; i++)
-                if (bones[i] != null) restScale[i] = bones[i].localScale;
+            if (restScale == null || restScale.Length != bones.Length)
+            {
+                restScale = new Vector3[bones.Length];
+                for (int i = 0; i < bones.Length; i++)
+                    if (bones[i] != null) restScale[i] = bones[i].localScale;
+            }
             // One edit can match a whole chain (BN_Hair_0 matches BN_Hair_00, 01 and 02, each the next one's
             // parent). Scale only the top of each chain: the bones below already grow with it. Scaling each one
             // stacked the scale three times down a mane strand and threw the mane out sideways (user, Dec 23).
@@ -75,7 +82,7 @@ namespace Breeds
         /// mer-horse still, Dec 23).</summary>
         public void PoseNow()
         {
-            if (restScale == null || restScale.Length != bones.Length) Awake();
+            if (written == null || written.Length != bones.Length || restScale == null || restScale.Length != bones.Length) Awake();
             LateUpdate();
         }
 

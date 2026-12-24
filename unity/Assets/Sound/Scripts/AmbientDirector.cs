@@ -210,6 +210,11 @@ namespace GameSound
                 gap = Random.Range(1.5f, 5f) / Mathf.Max(0.3f, layer.weight);
                 gain = 1f; near = 2.5f; far = 12f;
             }
+            if (layer.biome == "City")                       // a car horn down the street now and then, by day (B1056)
+            {
+                gap = Random.Range(25f, 70f) / Mathf.Max(0.3f, layer.weight);
+                gain = 0.8f; near = 35f; far = 110f;
+            }
             layer.nextSpot = Time.time + gap;
             if (clip == null) return;
             Vector2 r = Random.insideUnitCircle.normalized * Random.Range(near, far);

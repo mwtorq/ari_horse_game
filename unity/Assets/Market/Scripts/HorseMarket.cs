@@ -41,7 +41,7 @@ namespace Market
         public const string CityShop = "Horse Market";
 
         public static readonly Seller Rosa = new Seller();
-        public static readonly Seller City = new Seller { id = "city", title = "City Horse Market", who = "The dealer", town = false, size = 6, rare = 0.9f };
+        public static readonly Seller City = new Seller { id = "city", title = "City Horse Market", who = "The dealer", town = false, size = 16, rare = 0.9f };   // 16 since the market grounds (B1080)
 
         public static bool IsCommon(string breed) => System.Array.IndexOf(Common, breed) >= 0;
 
@@ -194,7 +194,10 @@ namespace Market
             if (h == null) return 0;
             int paid = HorseLedger.Paid(h);
             var cat = BreedCatalog.Find(BreedName(h));
-            float basis = paid > 0 ? paid : (cat != null ? cat.price : 1000) * 0.5f;
+            float list = cat != null ? cat.price : 300;
+            // Capped at the dearest the breed now sells for, so a horse bought before the Dec 24 price cut (B1131)
+            // doesn't sell for more than a new one costs.
+            float basis = paid > 0 ? Mathf.Min(paid, list * 1.1f) : list * 0.5f;
             var st = Stats(h);
             float avg = 0f;
             foreach (float v in st) avg += v;

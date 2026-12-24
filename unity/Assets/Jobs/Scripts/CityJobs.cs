@@ -51,7 +51,7 @@ namespace Jobs
 
         // Doors from World/Data/props.json (world PR 427 positions, Dec 23, 2026). Keep in step if the city moves.
         static readonly Place Equestrian = new Place("Equestrian Center", 2895f, 3557f, 180f);
-        static readonly Place HorseMarket = new Place("City Horse Market", 3068f, 2957.5f, 180f);
+        static readonly Place HorseMarket = new Place("City Horse Market", 3067f, 2950.5f, 180f);   // the market office door inside the grounds' gate (B1080)
         static readonly Place Zoo = new Place("City Zoo", 2673f, 3842f, 180f);
         static readonly Place FeedStore = new Place("Ida's Horse Feed", 3308.5f, 3248.5f, 180f);
         static readonly Place VetClinic = new Place("Vera's Vet Clinic", 3282.5f, 3229.5f, 0f);

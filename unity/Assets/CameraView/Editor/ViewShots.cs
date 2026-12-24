@@ -462,13 +462,22 @@ namespace CameraView.EditorTools
         /// turns smoothly toward each next point, as a rider steering round a bend would.</summary>
         static void RideTest(string name, RanchHorse horse, RanchPlayer player, Vector3[] path, float rideYaw, float speed)
         {
-            var solver = new ViewSolver();
+            // The same ride with the earlier camera and with the smoothed one (B564), side by side in the log.
+            foreach (bool smooth in new[] { false, true })
+                RideOnce(name, horse, player, path, rideYaw, speed, smooth);
+        }
+
+        static void RideOnce(string name, RanchHorse horse, RanchPlayer player, Vector3[] path, float rideYaw, float speed, bool smooth)
+        {
+            var solver = new ViewSolver { smooth = smooth };
             float dt = 1f / 30f;
-            int frames = 0, hidden = 0, leafy = 0, edgy = 0, bodyHidden = 0;
-            float worst = 0f, nearestCam = float.MaxValue;
+            int frames = 0, hidden = 0, leafy = 0, edgy = 0, bodyHidden = 0, jumpy = 0, jolts = 0;
+            float worst = 0f, nearestCam = float.MaxValue, turnMax = 0f, worstJolt = 0f;
+            Vector3 lastStep = Vector3.zero;
             string pressedBy = "-", jumpAt = "-", bodyBy = "-", leafAt = "-";
-            Vector3 last = Vector3.zero, focusSmooth = Vector3.zero, vel = Vector3.zero;
+            Vector3 last = Vector3.zero, focusSmooth = Vector3.zero, vel = Vector3.zero, lastLook = Vector3.forward;
             Transform rider = player != null ? player.transform : null;
+            var series = new System.Text.StringBuilder();
             float yaw = float.NaN;
             for (int seg = 0; seg + 1 < path.Length; seg++)
             {
@@ -489,6 +498,7 @@ namespace CameraView.EditorTools
                     focusSmooth = frames == 0 ? focus : Vector3.SmoothDamp(focusSmooth, focus, ref vel, 0.08f, Mathf.Infinity, dt);
                     Vector3 cam = solver.Solve(focusSmooth, yaw + rideYaw, 14f, 5.2f + speed * 0.12f, horse.transform, rider, dt);
                     Vector3 d = cam - focusSmooth;
+                    Vector3 look = (focusSmooth - cam).normalized;
                     if (solver.Clear(focusSmooth, d.normalized, d.magnitude, horse.transform, rider) < d.magnitude - 0.1f) hidden++;
                     if (ViewSolver.BodyHidden(cam, focusSmooth, horse.transform, rider) > 0f)
                     {
@@ -499,17 +509,34 @@ namespace CameraView.EditorTools
                     }
                     if (Canopy.Depth(cam) > 0f) { leafy++; if (leafAt == "-") leafAt = $"frame {frames}, {Canopy.Depth(cam):F2} m deep, {d.magnitude:F1} m out"; }
                     if (ViewSolver.NearSolid(cam, -d.normalized, horse.transform, rider) > 0f) edgy++;
-                    if (frames > 0) worst = Mathf.Max(worst, Vector3.Distance(cam, last) - speed * dt);
+                    if (frames > 0)
+                    {
+                        float extra = Vector3.Distance(cam, last) - speed * dt;
+                        worst = Mathf.Max(worst, extra);
+                        if (extra > 0.2f) jumpy++;                          // faster than 6 m/s beyond the horse's own move
+                        // A jolt (B564): the camera's speed changes by more than 7.5 m/s from one frame to the next (less is the horse's step over bumps). A
+                        // smooth swing can be fast, but it speeds up and slows down gradually.
+                        Vector3 step = cam - last;
+                        float jolt = (step - lastStep).magnitude;
+                        if (frames > 1 && jolt > 0.25f) jolts++;
+                        if (frames > 1) worstJolt = Mathf.Max(worstJolt, jolt);
+                        lastStep = step;
+                        turnMax = Mathf.Max(turnMax, Vector3.Angle(look, lastLook));
+                    }
                     if (d.magnitude < nearestCam && Physics.SphereCast(focusSmooth, 0.3f, d.normalized, out RaycastHit what, 5.4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
                         pressedBy = what.collider.name + " at frame " + frames;
                     if (d.magnitude < nearestCam && frames > 0 && Vector3.Distance(cam, last) - speed * dt > 1f) jumpAt = "frame " + frames;
                     nearestCam = Mathf.Min(nearestCam, d.magnitude);
-                    last = cam;
+                    if (frames % 2 == 0) series.Append(d.magnitude.ToString("F1")).Append(',').Append(Mathf.Repeat(Mathf.Atan2(-d.x, -d.z) * Mathf.Rad2Deg - yaw + 180f, 360f).ToString("F0")).Append(';');
+                    last = cam; lastLook = look;
                     frames++;
                 }
             }
-            Debug.Log($"[View] ride {name}: {frames} frames, rider hidden {hidden}, horse partly hidden {bodyHidden} (first by {bodyBy}), camera in leaves {leafy} (first {leafAt}), solid edge by the lens {edgy}, " +
+            string mode = smooth ? "new" : "old";
+            Debug.Log($"[View] ride {name} ({mode} camera): {frames} frames, jolts {jolts} (worst {worstJolt:F2} m), fast frames {jumpy}, view changes {solver.Switches}, sharpest turn {turnMax:F1} deg in a frame, " +
+                      $"rider hidden {hidden}, horse partly hidden {bodyHidden} (first by {bodyBy}), camera in leaves {leafy} (first {leafAt}), solid edge by the lens {edgy}, " +
                       $"biggest jump beyond the horse's own move {worst:F2} m, nearest {nearestCam:F2} m (near {pressedBy}; jump at {jumpAt})");
+            Debug.Log($"[View] series {name} ({mode}): {series}");
         }
 
         /// <summary>Explorable caves (world thread, B524): ride in from the mouth past the lanterns (CaveLight
