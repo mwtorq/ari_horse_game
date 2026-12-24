@@ -514,7 +514,7 @@ namespace CameraView.EditorTools
                         float extra = Vector3.Distance(cam, last) - speed * dt;
                         worst = Mathf.Max(worst, extra);
                         if (extra > 0.2f) jumpy++;                          // faster than 6 m/s beyond the horse's own move
-                        // A jolt: the camera's speed changes by more than 4.5 m/s from one frame to the next. A
+                        // A jolt (B564): the camera's speed changes by more than 4.5 m/s from one frame to the next. A
                         // smooth swing can be fast, but it speeds up and slows down gradually.
                         Vector3 step = cam - last;
                         float jolt = (step - lastStep).magnitude;
