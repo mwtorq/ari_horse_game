@@ -2295,9 +2295,10 @@ def ferris_wheel(m):
         m.cyl("t_glass", (x, 0, z - 3.1), 1.18, 1.0, sides=10)
         m.cyl(col, (x, 0, z - 1.4), 1.25, 0.5, sides=10, r1=0.3)
     # ticket hall you walk into (B760), with a door out to the boarding deck under the wheel
-    hall(m, "LM_FerrisWheel", 10.0, 4.0, 0.4, 3.0, [(0.0, 1.8, 2.4)], outer="c_fac_glass", inner="c_fac_glass",
+    fx0, fx1, fy0, fy1 = hall(m, "LM_FerrisWheel", 10.0, 4.0, 0.4, 3.0, [(0.0, 1.8, 2.4)], outer="c_fac_glass", inner="c_fac_glass",
          floor="t_floor_check", ceil="t_ceiling", T=0.15, cy=-10.0, top=0.2, base="c_pave", back=[(2.5, 1.6, 2.4)],
          lamps=[(0, -10, 2.6), (0, -3, 3.0)])
+    tile_floor(m, fx0, fx1, fy0, fy1, 0.42, step=0.8, mat="t_plaster", grout="t_iron")   # terrazzo, not a checkerboard
     m.box("t_red", (0, -10, 3.8), (10.6, 4.6, 0.4))
     desk(m, -3.0, -9.2, 0.4, w=2.6, d=0.6, h=1.0, mat="t_red", top="t_white", screens=1)
     for k in range(3):
@@ -2726,7 +2727,7 @@ def apartment_towers(m):
         m.box("t_plaster", (x - 2.0, 4.6, 2.2), (5.0, 3.2, 4.4))            # lift shaft
         m.box("t_iron", (ax1 - 0.03, -2.0, 1.1), (0.04, 1.0, 2.2))           # the stair door
         m.box("t_green", (ax1 - 0.06, -2.0, 2.5), (0.02, 0.6, 0.2))
-        m.box("t_wood", (x - 2.0, -6.5, 0.45), (2.0, 0.5, 0.06))
+        benches(m, x - 2.0, -6.5, 0.0, 1, w=2.0)                          # a slatted bench (was a floating board)
         plant(m, ax0 + 0.8, ay0 + 0.9, 0.0, 1.1)
         plant(m, x + 3.0, ay0 + 0.9, 0.0, 1.0)
         wall_x(m, ("t_wall_butter", "t_wall_blue")[k], 6.5, x + 2.0, ax1, 0.0, 4.4, 0.2, [(x + 5.0, 1.4, 2.4)])
@@ -2770,6 +2771,15 @@ def apartment_towers(m):
             for sy in (-1, 1):
                 m.beam("t_iron", (x - 4 + sx * 1.2, 5 + sy * 1.2, H + 0.8), (x - 4 + sx * 1.2, 5 + sy * 1.2, H + 4.0), 0.14)
         m.box("t_green", (x, -d / 2 - 2.0, 3.6), (5.0, 4.0, 0.12))         # entrance canopy
+        # second pass: stone slabs over the checkerboard, a wood wainscot and rail on the side walls, a plaster
+        # cornice and a sofa by the window
+        tile_floor(m, ax0, ax1, ay0, ay1, 0.02, step=(1.0, 1.3)[k], mat=("t_plaster", "t_white")[k])
+        for sx_, xw in ((1, ax0 + 0.03), (-1, ax1 - 0.03)):
+            m.box("t_wood", (xw, (ay0 + ay1) / 2, 0.55), (0.04, ay1 - ay0 - 0.2, 1.1))
+            m.box("t_trim", (xw + sx_ * 0.03, (ay0 + ay1) / 2, 1.12), (0.05, ay1 - ay0 - 0.2, 0.05))
+            m.box("t_trim", (xw + sx_ * 0.08, (ay0 + ay1) / 2, 4.4 - 0.12), (0.14, ay1 - ay0 - 0.1, 0.24))
+        m.box("t_trim", (x, ay0 + 0.1, 4.4 - 0.12), (ax1 - ax0 - 0.1, 0.14, 0.24))
+        sofa(m, ax0 + 0.9, -1.5, 0.0, rot=-math.pi / 2, w=2.0, mat=("g_leather", "t_blue")[k])
     forecourt(m, 46.0, -12.0, benches=2, planters=6)
     return 46.0, 34.0, 84.0
 
@@ -3000,7 +3010,13 @@ def ice_rink(m):
     for i in range(8):
         for j in range(4):
             m.box("t_wood", (-7.0 + i * 0.62, hy1 - 0.22, 0.6 + j * 0.5), (0.6, 0.4, 0.03))
-            m.box(("t_white", "g_black", "t_blue")[(i + j) % 3], (-7.0 + i * 0.62, hy1 - 0.25, 0.75 + j * 0.5), (0.22, 0.3, 0.22))
+            mt_ = ("t_white", "g_black", "t_blue")[(i + j) % 3]              # a pair of skates: boot, cuff, blade
+            for e in (-0.07, 0.07):
+                bx_, by_, bz_ = -7.0 + i * 0.62 + e, hy1 - 0.25, 0.6 + j * 0.5 + 0.015
+                m.box("t_iron", (bx_, by_, bz_ + 0.03), (0.015, 0.3, 0.05))
+                m.box(mt_, (bx_, by_ + 0.02, bz_ + 0.1), (0.1, 0.26, 0.1))
+                m.box(mt_, (bx_, by_ + 0.09, bz_ + 0.22), (0.095, 0.12, 0.16))
+                m.box("t_white", (bx_, by_ + 0.03, bz_ + 0.16), (0.08, 0.1, 0.01))
     for x, y in ((6.5, -15.0), (1.8, -17.6)):
         m.box("t_wood", (x, y, 0.65), (2.2, 0.45, 0.06))
     m.box("t_red", (hx1 - 0.5, -16.5, 0.75), (0.6, 2.4, 1.1))              # cocoa stand
@@ -3017,8 +3033,10 @@ def ice_rink(m):
         sx_ = -6.2 + i * 0.55
         m.beam("t_iron", (sx_, -15.3, 2.6), (sx_, -15.3, 2.3), 0.01)
         for e in (-0.08, 0.08):
-            m.box(("t_white", "g_black")[i % 2], (sx_ + e, -15.3, 2.15), (0.1, 0.3, 0.2))
-            m.box("t_iron", (sx_ + e, -15.3, 2.02), (0.02, 0.32, 0.04))
+            mt_ = ("t_white", "g_black")[i % 2]                               # hung by the laces: cuff up, blade down
+            m.box(mt_, (sx_ + e, -15.32, 2.1), (0.09, 0.24, 0.09))
+            m.box(mt_, (sx_ + e, -15.4, 2.2), (0.085, 0.11, 0.15))
+            m.box("t_iron", (sx_ + e, -15.3, 2.03), (0.014, 0.29, 0.045))
     m.box("g_black", (0, -16.5, 0.215), (14.0, 1.2, 0.02))
     m.cyl("g_black", (hx0 + 0.8, -15.0, 0.2), 0.35, 0.9, sides=10)              # wood stove
     m.cyl("g_black", (hx0 + 0.8, -15.0, 1.1), 0.08, 2.7, sides=8)
@@ -3114,6 +3132,21 @@ def city_pool(m):
     for sx in (-1, 1):
         for q in range(4):
             m.box(("t_white", "t_blue", "g_gold", "t_red")[q], (sx * (11.0 + q * 0.9), py1 - 2.3, 0.52), (0.6, 0.35, 0.08))
+    # second pass (the changing rooms were bare white boxes): blue wall tiles to shoulder height on the end and
+    # middle walls, mirrors over a shelf, towels on hooks, a suspended tile ceiling and a drain in each room
+    for sx in (-1, 1):
+        xa, xb = sx * 6.1, sx * (px1 - 0.02)
+        for xw, sg in ((xa, sx), (xb, -sx)):
+            m.box("t_blue", (xw + sg * 0.02, (py0 + py1) / 2, 0.2 + 0.75), (0.02, py1 - py0 - 0.1, 1.5))
+            m.box("t_white", (xw + sg * 0.035, (py0 + py1) / 2, 0.2 + 1.52), (0.03, py1 - py0 - 0.1, 0.06))
+        m.box("t_glass", (xa + sx * 0.05, py0 + 2.2, 0.2 + 1.9), (0.02, 2.4, 0.9))
+        m.box("t_white", (xa + sx * 0.12, py0 + 2.2, 0.2 + 1.35), (0.2, 2.4, 0.04))
+        for k in range(5):
+            hy = py0 + 1.0 + k * 1.1
+            m.box("t_iron", (xb - sx * 0.06, hy, 0.2 + 1.8), (0.08, 0.04, 0.04))
+            m.box(("t_white", "t_red", "t_blue", "g_gold", "t_green")[k], (xb - sx * 0.1, hy, 0.2 + 1.45), (0.05, 0.4, 0.7))
+        ceiling_grid(m, min(xa, xb), max(xa, xb), py0, py1, 0.2 + 4.6, step=1.15, lights=4)
+        m.box("t_iron", (sx * 12.5, (py0 + py1) / 2 + 0.3, 0.235), (0.35, 0.35, 0.01))
     return w, d, 6.0
 
 

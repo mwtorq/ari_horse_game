@@ -145,7 +145,9 @@ Prizes are coins and gems.
 **Performing at the Grand Theater**
 In the city you can perform with your horses on the stage of the Grand Theater, at a 2 PM matinee and a 7:30 PM evening show every game day.
 Sign up with Marlowe, the stage manager, backstage, then ride a dressage-to-music or trick-riding act, or lead up to three of your horses loose in a liberty act.
+On stage your horses wear a show costume: a white feather plume on the headpiece between the ears and a spangled deep red show blanket with a gilt fringe.
 Good shows build your stage fame, move you from opening act to star of the Grand, and fill the house.
+When the house applauds, the audience claps in its seats, and for a standing ovation the rows rise to their feet one after another.
 
 **The secret**
 Somewhere in the northwest a cave runs from the forest toward the sea.
@@ -228,6 +230,8 @@ Farther out:
   The art gallery has frosted lay-lights in its ceiling, another bench and two more sculptures, and the bus terminal hall has steel ceiling beams with lit strips between them.
   The science center's west wing has touch-screen kiosks, a ball-and-stick molecule, a magnet table, hanging sound baffles and a bench.
   The equestrian center's barrel roof has steel arch ribs over a pale board liner, with a ridge light down its whole length.
+  The city pool's changing rooms have blue wall tiles, mirrors over a shelf, towels on hooks and tile ceilings, and the ice rink's hire hut has real skates with boots, cuffs and blades on its shelves.
+  The Riverside apartment lobbies have stone slab floors, a wood wainscot, a plaster cornice, a sofa and a slatted bench, and the Ferris wheel ticket hut has a terrazzo floor.
   It also has a Main Street of shops, a market square and the Grand Hotel, with the City Horse Market on the southwest edge where the road comes in and a gem mine just outside
 - **desert** dunes and a desert village to the southwest
 - snowy **tundra** and a winter village to the southeast
@@ -235,9 +239,11 @@ Farther out:
 - the **north**: a road from Pine Hollow along the foothills to the city's west side, with the town of Fernhill, Mirror Lake (a shallow lake to wade, with a pier and a rowboat),
   castle ruins on a foothill, farm fields, and under the north rim an old quarry cut into the hillside and a ranger station with a fire lookout
 - **street lamps that light up after dark** in the town, the small towns and the city (two on every city block): each lamp glows and throws a warm pool of light on the street, coming on through dusk
+- **lit windows at night**: after dark the windows of the houses and shops glow warm, as if lamps were on inside, so a town at night is never just black between the street lamps
 - a much bigger, old-growth **Dark Forest** of tall, heavy pines with fallen trunks on its floor and its own sounds: ravens, a woodpecker and creaking trunks by day, an owl at night
 - a **river** running across the south from the east hills to the sea in a valley it has cut, crossed by a red covered bridge on the tundra road and by shallow fords a horse can wade, with a fishing spot (Fisher's Bend: a bench, a campfire and a rowboat) on its bank
 - **creeks, a second river and ponds** everywhere a horse might get thirsty: the Fern River runs from the north rim into Mirror Lake and on out to the sea, four creeks (Calloway Brook, Orchard Brook, Fox Run and Pine Brook) wind through the woods and farmland and cross the roads at shallow fords, and thirteen small ponds sit in every region, from Black Pond in the Dark Forest to Snowmelt Pond at the tundra's edge and a lone spring by Coyote Ranch.
+  In winter the ponds and Mirror Lake freeze over while the creeks and rivers keep running, and a horse can still drink there (it breaks the ice); the desert oasis and the canyon pools never freeze.
   Your horse wades in and drinks at any of them
 - **hill country** in the east with the Eastfield orchard and a timber lookout tower on the highest hill, the **Red Rock Canyon** of flat-topped red sandstone mesas to the south, the **pine woods** and a logging camp with its sawmill in the east, the **county fairground** with show barns, vendor tents and a cross-country course of logs and brush fences, and a **mountain pass** that climbs in switchbacks from the winter village to a hut on the saddle
 - the **mesa road** from the desert road through the town of Sagebrush, under a natural **stone arch** and past a field of rock spires into the canyon, with a camp on the canyon floor, a trail up to the **Mesa Overlook**, and the **Hidden Falls** with their pool at the canyon's head
@@ -332,7 +338,7 @@ In winter the trees keep dry brown leaves with snow lying on top.
 Under the sea, the sea city fades into blue-green murk with depth on phones and iPads too, in both looks.
 With the drawn style, sunlight through the waves draws a moving net of bright lines across the sea floor and the tops of the ruins.
 The sea city's columns are carved like real stone: a moulded round base, a fluted shaft that narrows toward the top, and a flared capital.
-Boulders and smaller stones lie in a broken ring round its plaza and out across the sea floor, clear of the way in from the cave and the paths to the dome doors.
+Boulders and smaller stones, from real scanned rocks, lie in a broken ring round its plaza and out across the sea floor, clear of the way in from the cave and the paths to the dome doors.
 Its arches are smooth curved bands with a keystone.
 The sea floor shows soft sand ripples.
 Its kelp forests grow olive and golden brown, as real kelp does, and the domes and columns keep a sunlit side under the water.
@@ -526,7 +532,8 @@ Use those only for testing a branch.
   The Friesian carries a thick, high-arched neck, the Morgan is compact with a crested neck, the Thoroughbred is lean and long-legged with a long, level neck, the Gypsy Vanner is a broad, short-legged cob, the Haflinger and Connemara are sturdy and deep, the Paso Fino is small and proud, and the Mustang is tough and plain-headed with a level neck.
   The Appaloosa is stocky with a low neck, the Knabstrupper taller with an arched neck, and the Rocky Mountain Horse small and deep with a long flaxen mane.
   Manes and tails differ by breed too: long and full on the Friesian, Gypsy Vanner, Andalusian, Lipizzaner, Icelandic and Haflinger, neat and short on the Thoroughbred, Quarter Horse and warmbloods, thin on the Appaloosa, Knabstrupper and Akhal-Teke, and short tails on the draft breeds.
-  Some breeds wear their own cut: the Fjord a close-cropped mane, the Thoroughbred, Quarter Horse, Standardbred, Akhal-Teke and warmbloods a pulled, neat mane, the Hanoverian, Dutch Warmblood and Knabstrupper a tail cut square above the hocks, and the Appaloosa and Akhal-Teke a thin, sparse tail.
+  Some breeds wear their own cut: the Fjord an upright, close-cropped brush mane, the Thoroughbred, Quarter Horse, Standardbred, Akhal-Teke and warmbloods a pulled, neat mane, the Hanoverian, Dutch Warmblood and Knabstrupper a tail cut square above the hocks, and the Appaloosa and Akhal-Teke a thin, sparse tail.
+  Grays and chestnuts differ by breed too: a flea-bitten gray Arabian, an iron-gray Connemara, a dapple-gray Welsh pony, a steel-gray Icelandic, a slate grulla Mustang, a liver chestnut Hanoverian, a dark chestnut Paso Fino and a flaxen chestnut Falabella, among others.
   The light riding breeds differ in outline too: the Arabian has a small, fine head and carries its tail high, the Akhal-Teke is tall and leggy with a long, upright neck, and the Andalusian and Lipizzaner are compact and deep-bodied on sturdy legs, with thick, crested necks held high and arched at the poll.
 - **Coats:** every breed comes in the real colors of its breed among the nine classic coats: chestnut, bay, dapple gray, black, dun, buckskin, palomino, appaloosa (leopard spots) and pinto, all from photo-based textures, 126 coats across the 33 breeds.
   So a Mustang can be grulla, dun, bay, buckskin, chestnut, black, pinto or palomino, a Welsh pony palomino and a Falabella spotted, while the Friesian stays black, the Fjord dun and the Paint pinto, as in real life (B770).
@@ -719,8 +726,10 @@ Use those only for testing a branch.
   Each workplace has a coworker by the door (Hannah at the Equestrian Center, Theo at the Horse and Rider Plaza, Dev at Ida's, Marcus at the stadium fan stall, Dale in Central Park, Officer Rivera at the Police Station) and the kit of the job: hitch rails, water troughs, golden straw bales, barrels, wheelbarrows, crates, baskets, planters, signs, practice jumps, a ranger hut in Central Park, a lamp-lit two-tent stall at the stadium and a wash rack at the Equestrian Center.
   Talk to a coworker and they introduce themselves and tell you what's next: the pay and how to take their job, the level you need, when shifts start, or that you've worked enough for today.
   Shifts have small moments along the way, different for each job: a mare nickering for breakfast, a child asking the pony's name, a tourist asking the way, and now and then a tip of a few coins (one tip a shift at most).
+  Some moments follow the season: breaking the ice on a trough in winter, a new foal in spring, leaves crunching on the park loop in fall.
   The more shifts you work at a job, the higher your rank: Trusted after 5 shifts, Senior after 15 and Head after 30 (Head groom, Head vet nurse, Riding instructor, Sergeant and so on), shown on the Jobs page and noticed by your coworkers.
   The first time you reach the city a note points you to the Jobs page, and the World map marks every workplace with a small gold coin, brighter for the jobs you hold.
+  Horses work there too: a Shetland pony waits at the Horse and Rider Plaza's hitch rail for pony rides, and a patient stands tied outside Vera's Vet Clinic.
   Hold up to three jobs and quit any time; you work one shift a day in total.
   Go to the workplace in its hours and press Start shift: a shift is a list of stops, the next one marked on screen with its distance and direction.
   Finish them in the shift's game hours for full pay and XP; ending early pays for the stops done.
@@ -786,12 +795,14 @@ Use those only for testing a branch.
   Their horses differ a little in size.
   As you pass they slow to a walk, turn to look at you and say hello.
   Now and then one pulls up to let the horse graze, or takes a stretch at a trot.
+  Sometimes two ride together, one a couple of lengths behind and a little to the side, and they stop together when you talk to either one.
   Ride or walk up and press **Talk**: **Buy** apples, sugar cubes, spring water, power grain or elixirs from their saddlebags;
   **Sell** them herbs, mushrooms, flowers, firewood and other finds for more than a shop pays;
   **News** for a tip about the land;
   and an **Errand**: carry a letter or parcel to a named person, who pays you when you hand it over (any day),
   or bring a few gathered things to a traveler, who waits by the road until evening.
   Errands show in the Tasks list.
+  Their talk varies, so two travelers rarely say the same thing: hellos by time of day, trade and season, a line about where each is headed or what they carry, and news tips that name over 50 places on the map.
 - **Town crowds follow the clock:** none at night, a few early, the most at lunch and after work, with different people every couple of game hours.
   Children are home by 7 PM, and the stablehands keep working hours.
 
@@ -847,7 +858,7 @@ Use those only for testing a branch.
 - **World map screen** (Map button): the land stays fogged until you explore it, but every landmark is marked from the start without a name, so you can see there is something to find.
   Go there and it gets its name, turns gold and becomes a place you can travel to: every farm, homestead, village and cave, and in the city the market, the horse market and the hotel (every place counts as found within about 165 ft, in view; a region when you ride into it).
   The seven caves have their own marker, all alike.
-  Names of places that sit close together no longer stack: tap a crowded spot and a short list lets you pick the place.
+  Names of places that sit close together no longer stack: a name that has no room under its marker moves above it or to one side, and only when every side is taken does it wait in the short list a tap on the crowded spot opens.
 - **The sea city you can walk into:** every dome and tower of the hidden sea city has a real doorway, tall and wide enough to ride through, and a plastered room inside lit by glowing pearls and a pearl chandelier, with real tables, stools and shelves of jars or scrolls: a mer home with a shell bed, the Pearl Market with rings, necklaces and bowls of pearls on its counter and shelves, a library of scrolls, a kelp tea house, a pearl shrine and a weaver's loom, and towers whose shell stairs you can climb on foot to a small lookout room above.
   Out on the sea floor are four more places to find: the Shell Theater with its tiered seats and stage, the Kelp Stables, the Coral Garden and a Sunken Ship to climb through.
   They show on the map once you have found the sea city.

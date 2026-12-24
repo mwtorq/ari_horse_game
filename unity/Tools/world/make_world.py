@@ -2579,6 +2579,9 @@ for _ in range(60):
 # the plaza's lamps, clear of the processional way and of the six paths to the dome doors, then boulders and
 # smaller stones scattered out through the city. Their own random stream, so nothing placed above moves.
 rng_mr = np.random.default_rng(686)
+def _mer_rock():
+    """The scanned sea-floor boulders (build_sea_rocks.py), taken in turn; no draw from rng_mr, so the layout stays put."""
+    return "MerBoulder%d" % (1 + len(props) % 2)
 _mer_keep = ([(Mc[0] + 30 * math.cos(math.radians(60 * k_ + 30)), Mc[1] + 30 * math.sin(math.radians(60 * k_ + 30)), 12.0) for k_ in range(6)]
              + [(Mc[0] + r_ * math.cos(math.radians(d_)), Mc[1] + r_ * math.sin(math.radians(d_)), 11.0) for d_, r_ in ((90, 52), (270, 52), (180, 58))]
              + [(sea_x_, Mc[1], 14.0) for sea_x_ in (Mc[0] + 92.0,)])
@@ -2593,10 +2596,10 @@ for k_ in range(18):
         continue                                              # the way in from the cave and the paths to the domes stay open
     rad_ = float(rng_mr.uniform(18.6, 21.5))
     x, z = Mc[0] + rad_ * math.cos(math.radians(deg_)), Mc[1] + rad_ * math.sin(math.radians(deg_))
-    put("BeachRock", x, z, r=float(rng_mr.uniform(0, 360)), s=float(rng_mr.uniform(1.3, 2.4)), col=1, y=mc_y - 0.18)
+    put(_mer_rock(), x, z, r=float(rng_mr.uniform(0, 360)), s=float(rng_mr.uniform(1.3, 2.4)), col=1, y=mc_y - 0.18)
     for _j in range(int(rng_mr.integers(1, 4))):              # a few small stones beside each group
         a_, d_ = float(rng_mr.uniform(0, 2 * math.pi)), float(rng_mr.uniform(1.6, 3.2))
-        put("BeachRock", x + d_ * math.cos(a_), z + d_ * math.sin(a_), r=float(rng_mr.uniform(0, 360)), s=float(rng_mr.uniform(0.35, 0.7)), col=0, y=mc_y - 0.06)
+        put(_mer_rock(), x + d_ * math.cos(a_), z + d_ * math.sin(a_), r=float(rng_mr.uniform(0, 360)), s=float(rng_mr.uniform(0.35, 0.7)), col=0, y=mc_y - 0.06)
     _n_mr += 1
 for _ in range(150):
     th, rad = float(rng_mr.uniform(0, 2 * math.pi)), float(rng_mr.uniform(24, 116))
@@ -2604,7 +2607,7 @@ for _ in range(150):
     if not mer_rock_ok(x, z):
         continue
     big_ = rng_mr.random() < 0.35
-    put("BeachRock", x, z, r=float(rng_mr.uniform(0, 360)), s=float(rng_mr.uniform(1.6, 3.4) if big_ else rng_mr.uniform(0.4, 1.1)),
+    put(_mer_rock(), x, z, r=float(rng_mr.uniform(0, 360)), s=float(rng_mr.uniform(1.6, 3.4) if big_ else rng_mr.uniform(0.4, 1.1)),
         col=1 if big_ else 0, y=mc_y - (0.25 if big_ else 0.08))
     _n_mr += 1
 print("sea city rocks", _n_mr)
