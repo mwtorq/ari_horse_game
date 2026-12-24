@@ -240,7 +240,11 @@ def sale_hall(m):
                 m.box("t_wood", ((xa + xb) / 2, yy + (run * 0.3 if face == "+y" else -run * 0.3), h + 0.03), (xb - xa, run * 0.4, 0.06))
     stand(x0 + T + 0.2, x0 + T + 0.2 + 6 * 0.85, rcy - 8.0, rcy + 7.0, "+x")
     stand(x1 - T - 0.2 - 6 * 0.85, x1 - T - 0.2, rcy - 8.0, rcy + 7.0, "-x")
-    stand(rcx - 6.5, rcx + 6.5, rcy - 13.0, rcy - 13.0 + 6 * 0.85, "+y")
+    # the front stand is in two halves with an aisle between them, so the way in from the doors looks onto the ring
+    stand(rcx - 6.5, rcx - 1.5, rcy - 13.0, rcy - 13.0 + 6 * 0.85, "+y")
+    stand(rcx + 1.5, rcx + 6.5, rcy - 13.0, rcy - 13.0 + 6 * 0.85, "+y")
+    for sx in (-1, 1):
+        m.box("t_iron", (rcx + sx * 1.45, rcy - 13.0 + 3 * 0.85, 1.0 + 1.35), (0.05, 6 * 0.85, 0.05))   # aisle hand rails
     for sx in (-1, 1):                                                 # hand rails at the stand ends
         for yy in (rcy - 8.0, rcy + 7.0):
             m.box("t_iron", (cx + sx * 15.0, yy, 1.9), (5.0, 0.05, 0.05))

@@ -145,7 +145,7 @@ namespace World.EditorTools
             { "t_gravel", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.74f, 0.72f, 0.68f), 0.04f) },
             { "t_arena", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(1.0f, 0.95f, 0.84f), 0.03f) },
             { "t_sawdust", new Spec(RanchTex + "terrain_path_diff.jpg", RanchTex + "terrain_path_nor.jpg", C(0.88f, 0.72f, 0.50f), 0.03f) },
-            { "t_turf", new Spec(RanchTex + "terrain_dry_diff.jpg", null, C(0.80f, 0.76f, 0.52f), 0.03f) },
+            { "t_turf", new Spec(RanchTex + "terrain_dry_diff.jpg", null, C(0.92f, 0.76f, 0.44f), 0.03f) },
             { "g_leaf", new Spec(null, null, C(0.20f, 0.40f, 0.15f), 0.12f) },
             { "g_ember", new Spec(null, null, C(1.0f, 0.42f, 0.08f), 0.2f, 0f, 2.2f) },
             { "t_grape", new Spec(null, null, C(0.15f, 0.06f, 0.17f), 0.45f) },                   // Ridge Vineyard bunches (B1021)
