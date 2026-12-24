@@ -2008,7 +2008,7 @@ def tv_tower(m):
     m.box("t_red", (0, -4.45, 5.0), (3.6, 0.1, 0.6))
     text(m, "TO THE TOP", 0, -4.52, 5.0, 0.3, "t_white", depth=0.01)
     m.box("t_wood", (-6.5, 3.5, 1.45), (1.0, 1.0, 0.9))
-    m.box("t_glass", (-6.5, 3.5, 2.55), (0.9, 0.9, 1.3))
+    m.box("t_pane", (-6.5, 3.5, 2.55), (0.9, 0.9, 1.3))      # clear case (t_glass reads black)
     m.cyl("t_white", (-6.5, 3.5, 1.9), 0.12, 0.8, sides=8, r1=0.06)
     m.cyl("t_white", (-6.5, 3.5, 2.7), 0.25, 0.15, sides=12)
     m.cyl("t_red", (-6.5, 3.5, 2.85), 0.03, 0.3, sides=6)
@@ -2029,6 +2029,20 @@ def tv_tower(m):
     for k in range(1, 6):
         a_ = math.radians(15 + k * 30)
         plant(m, math.cos(a_) * 9.4, math.sin(a_) * 9.4, 1.0, 1.0)
+    # third pass: hanging boards over the ticket desk and the souvenir shop, a brass rail round the model case,
+    # and soft floor shade under the counters
+    for x, y, word in ((-6.0, -3.6, "TICKETS"), (7.2, -1.8, "SOUVENIRS")):
+        for q in (-1, 1):
+            m.cyl("t_iron", (x + q * 1.0, y, 5.0), 0.015, 1.7, sides=6)
+        m.box("t_red", (x, y, 4.75), (2.4, 0.06, 0.5))
+        text(m, word, x, y - 0.04, 4.75, 0.24, "t_white", depth=0.01)
+    for q in range(4):
+        a_ = q * math.pi / 2 + math.pi / 4
+        m.cyl("g_gold", (-6.5 + math.cos(a_) * 0.85, 3.5 + math.sin(a_) * 0.85, 1.0), 0.03, 0.9, sides=6)
+    for x0_, y0_, x1_, y1_ in ((-7.1, 2.9, -5.9, 2.9), (-7.1, 4.1, -5.9, 4.1), (-7.1, 2.9, -7.1, 4.1), (-5.9, 2.9, -5.9, 4.1)):
+        m.beam("g_gold", (x0_, y0_, 1.9), (x1_, y1_, 1.9), 0.03)
+    shade(m, -6.0, -3.0, 1.0, 3.0, 0.8, layers=3)
+    shade(m, 6.2, 1.0, 1.0, 0.6, 5.0, layers=3)
     LAMPS["LM_TVTower"] = [(0, -6.5, 4.8), (0, 6.5, 4.8), (-6.5, 0, 4.8)]
     LAMPS["LM_TVTower:floor"] = 1.0
     m.cyl("c_concrete", (0, 0, 7.0), 11.0, 0.6, sides=24)
