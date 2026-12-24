@@ -38,17 +38,11 @@ namespace World
             }
         }
 
-        static Rect ButtonRect()
-        {
-            // left edge, mid height: clear of the action buttons (bottom right) and the top rows
-            float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.1f);
-            float w = Mathf.Min(h * 5.2f, GameScreen.width * 0.6f);
-            return new Rect(GameScreen.safeArea.x + h * 0.4f, GameScreen.height * 0.44f, w, h);
-        }
 
         void OnGUI()
         {
-            if (near < 0 && fade <= 0.001f && Time.time >= noteUntil) return;
+            bool still = WorldPanels.StillShow && inns != null && inns.Length > 0;
+            if (near < 0 && !still && fade <= 0.001f && Time.time >= noteUntil) return;
             if (buttonStyle == null)
             {
                 buttonStyle = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
@@ -56,11 +50,13 @@ namespace World
             }
             buttonStyle.fontSize = Mathf.Max(14, Ranch.RanchHud.FontBase / 28);
             textStyle.fontSize = Mathf.Max(15, Ranch.RanchHud.FontBase / 28);
-            if (near >= 0 && !sleeping && !WorldPanels.AnyOpen)
+            if (still || (near >= 0 && !sleeping && !WorldPanels.AnyOpen))
             {
-                var inn = inns[near];
+                var inn = inns[still && near < 0 ? 0 : near];
+                // in the action column above the riding buttons (B758)
+                string label = "Stay the night: " + inn.price + " coins";
                 GUI.color = new Color(1f, 1f, 1f, 0.92f);
-                if (Ranch.RanchHud.Button(ButtonRect(), "Stay the night: " + inn.price + " coins", buttonStyle)) TryStay(inn);
+                if (Ranch.RanchHud.Button(WorldPanels.EveningButton(0, label, buttonStyle), label, buttonStyle) && !still) TryStay(inn);
             }
             GUI.depth = -40;
             if (fade > 0.001f)

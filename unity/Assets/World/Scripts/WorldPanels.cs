@@ -12,5 +12,25 @@ namespace World
             Creator.CharacterCreator.IsOpen || Rider.Wardrobe.IsOpen || WorldMap.IsOpen || Ranch.RanchMap.IsOpen ||
             Economy.Store.IsOpen || Economy.Backpack.IsOpen || Backlog.HorseDealer.IsOpen || Backlog.Breeding.IsOpen ||
             Market.HorseList.IsOpen || Training.HorseTraining.IsOpen || Jobs.CityJobs.IsOpen || Theater.GrandTheater.IsOpen || Ranch.RanchHud.MenuOpen;
+
+        /// <summary>Where the world's evening buttons go (B758; user, Dec 24: after 8 PM the "Camp here" button sat in
+        /// the middle of the screen): in the right-hand action column, just above the riding cluster (action slots 0-2,
+        /// Get off, the gait arrows and Jump), so on foot or riding it sits where the other buttons are. Row 0 is
+        /// "Stay the night", row 1 "Camp here". The button is the column's height and as wide as its words need,
+        /// growing to the left from the column's right edge, so it fits any phone or tablet either way up.</summary>
+        public static UnityEngine.Rect EveningButton(int row, string text, UnityEngine.GUIStyle style)
+        {
+            var slot = Ranch.RanchHud.ActionSlot(3 + row);
+            int was = style.fontSize;
+            style.fontSize = Ranch.RanchHud.ButtonFont;
+            float need = style.CalcSize(new UnityEngine.GUIContent(text)).x + slot.height * 0.8f;
+            style.fontSize = was;
+            float most = GameScreen.safeArea.width * 0.6f;
+            float w = UnityEngine.Mathf.Clamp(need, slot.width, most);
+            return new UnityEngine.Rect(slot.xMax - w, slot.y, w, slot.height);
+        }
+
+        /// <summary>The editor's HUD stills set this to draw both evening buttons without a running game (B758).</summary>
+        public static bool StillShow;
     }
 }
