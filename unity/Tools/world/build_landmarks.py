@@ -3973,6 +3973,30 @@ def lm_stadium_in(m):
     m.box("g_black", (0, 40.0, 12.0), (14.0, 0.5, 6.0))
     for r in range(3):
         m.box("lamp_bulb", (0, 39.7, 10.4 + r * 1.6), (12.0, 0.02, 0.6))
+    # realism pass: rows of seats up the stands in club colors, advertising boards round the pitch, corner flags,
+    # a center circle and a players' tunnel sign
+    for i in range(13):
+        r = 39.0 + i * 1.4
+        z = 3.0 + (r - 38.0) * 15.0 / 18.0
+        seg = 2 * math.pi * r / 48 - 0.25
+        for k in range(48):
+            a_ = 2 * math.pi * (k + 0.5) / 48
+            col = "t_white" if (k % 8 in (3, 4) and 4 <= i <= 8) else ("t_blue" if (k // 12) % 2 else "t_red")
+            m.box(col, (r * math.cos(a_), r * math.sin(a_), z + 0.2), (seg, 0.5, 0.4), rot=(0, 0, a_ + math.pi / 2))
+    for k in range(48):
+        a_ = 2 * math.pi * (k + 0.5) / 48
+        if abs(math.atan2(math.sin(a_ + math.pi / 2), math.cos(a_ + math.pi / 2))) < 0.12:
+            continue
+        m.box(("g_orange", "t_white", "t_blue", "t_green")[k % 4], (36.85 * math.cos(a_), 36.85 * math.sin(a_), 0.6),
+              (2 * math.pi * 36.85 / 48 - 0.3, 0.12, 0.9), rot=(0, 0, a_ + math.pi / 2))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            m.cyl("t_white", (sx * 20.0, sy * 26.0, 0.12), 0.03, 1.5, sides=6)
+            m.box("g_orange", (sx * 20.0 + 0.2, sy * 26.0, 1.45), (0.4, 0.01, 0.28))
+    m.cyl("t_white", (0, 0, 0.125), 4.6, 0.01, sides=32)
+    m.cyl("t_green", (0, 0, 0.13), 4.4, 0.012, sides=32)
+    m.box("t_blue", (0, -37.2, 2.45), (5.4, 0.12, 0.8))
+    text(m, "TO THE PITCH", 0, -37.28, 2.45, 0.42, "t_white", depth=0.02)
     LAMPS["LmStadium"] = [(0, -55.0, 2.4)]
     LAMPS["LmStadium:floor"] = 0.0
     return 134, 134, 36.0
