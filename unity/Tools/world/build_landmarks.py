@@ -1285,7 +1285,7 @@ def bank(m):
         m.cyl("g_gold", (x, cy - 1.8, F), 0.035, 0.95, sides=8)
         if k < 5:
             m.beam("t_red", (x, cy - 1.8, F + 0.85), (x + 2.0, cy - 1.8, F + 0.85), 0.05, 0.05)
-    runner(m, 0, -id_ / 2 + 3.8, F, 2.8, 7.0)                             # a patterned runner from the doors
+    runner(m, 0, -id_ / 2 + 3.8, F, 2.8, 7.0, field="g_leather")         # an oxblood runner from the doors (B1038)
     for x, y in ((-4.0, -4.0), (4.0, -4.0), (-4.0, 2.5), (4.0, 2.5)):
         m.box("g_gold", (x, y, top - 1.2), (0.03, 0.03, 2.4))
         for k in range(8):                                                # a ring of glass globes
@@ -2478,8 +2478,12 @@ def arena_inside(m, name, ax, ay, z):
         for r in range(8):
             yy = ay + 1.0 + sd * (10.0 + r * 0.85)
             m.box("c_concrete", (ax, yy, z + (r + 1) * 0.22), (30.0, 0.85, (r + 1) * 0.44))
-            for q in range(25):
-                m.box(("t_blue", "t_white")[(r + q) % 7 == 0], (ax - 14.4 + q * 1.2, yy, z + (r + 1) * 0.44 + 0.2), (0.5, 0.45, 0.4))
+            for q in range(25):          # folding seats: a pan on a stem with a back (Unity stills: solid blocks)
+                sm = ("t_blue", "t_white")[(r + q) % 7 == 0]
+                sx_, top = ax - 14.4 + q * 1.2, z + (r + 1) * 0.44
+                m.box("t_iron", (sx_, yy + sd * 0.05, top + 0.2), (0.06, 0.06, 0.4))
+                m.box(sm, (sx_, yy - sd * 0.02, top + 0.42), (0.5, 0.42, 0.07))
+                m.box(sm, (sx_, yy + sd * 0.22, top + 0.68), (0.5, 0.06, 0.5))
     for r in range(6):
         xx = ax + 17.5 + r * 0.85
         m.box("c_concrete", (xx, ay + 1.0, z + (r + 1) * 0.22), (0.85, 16.0, (r + 1) * 0.44))
@@ -2531,6 +2535,8 @@ def arena_inside(m, name, ax, ay, z):
         m.box("t_blue", (ax + math.cos(a) * 29.42, ay + math.sin(a) * 29.42, z + 1.25), (0.05, 5.2, 2.5), rot=(0, 0, a))
         m.box("t_white", (ax + math.cos(a) * 29.41, ay + math.sin(a) * 29.41, z + 2.55), (0.05, 5.2, 0.12), rot=(0, 0, a))
         m.box("lamp_bulb", (ax + math.cos(a) * 29.3, ay + math.sin(a) * 29.3, z + 13.2), (0.1, 4.4, 0.25), rot=(0, 0, a))
+        m.box("g_black", (ax + math.cos(a) * 29.36, ay + math.sin(a) * 29.36, z + 4.6), (0.08, 5.2, 0.9), rot=(0, 0, a))     # ribbon board
+        m.box(("t_blue", "t_red", "g_orange")[k % 3], (ax + math.cos(a) * 29.31, ay + math.sin(a) * 29.31, z + 4.6), (0.02, 3.6, 0.5), rot=(0, 0, a))
     # a real arena roof: steel trusses radiating to a central ring over the scoreboard, a catwalk, a band of high
     # windows round the drum and acoustic panels between the trusses (Unity stills: a flat dark lid over bare walls)
     for k in range(12):
@@ -6248,6 +6254,9 @@ def old_town_in(m):
         m.cyl("t_white", (-5.0 + k * 3.0, -2.6 + (k % 2) * 3.0, F + 0.76), 0.03, 0.12, sides=6)
         m.cyl("lamp_bulb", (-5.0 + k * 3.0, -2.6 + (k % 2) * 3.0, F + 0.9), 0.015, 0.03, sides=6)
     painting(m, x1, 2.0, F + 2.1, 1.0, 0.7, axis='y', sgn=-1, seed=741, frame="t_wood")
+    for k, px in enumerate((-7.2, -4.6, -2.0)):                          # hunting and horse prints on the back wall
+        painting(m, px, y1, F + 2.15, 1.0, 0.75, axis='x', sgn=-1, seed=752 + k * 2, frame="t_wood")
+    m.box("t_wood_old", (x0 + 0.05, 2.5, F + 2.75), (0.08, 3.2, 0.06))            # a shelf of horse brasses over the fire side
     rug(m, x0 + 2.4, -1.0, F, 1.6, 2.6, "t_red", "g_gold")
     # small-paned windows of daylight on the right wall, plates and tankards on the plate rail, horse prints
     for wy in (y0 + 2.2, y1 - 3.2):

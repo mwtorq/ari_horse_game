@@ -105,7 +105,11 @@ def pendant(m, x, y, shade):
     m.cyl("lamp_bulb", (x, y, 2.2), 0.055, 0.09, sides=10, r1=0.04)
 
 
-SKIN = {"c_fac_brick": "t_brick", "c_fac_tile": "t_plaster", "c_fac_concrete": "c_concrete"}
+# B1092: city walls are weathered (soot, rain streaks, dirt) with the copies of make_worn_tex.py
+WORN = {"t_brick": "t_brick_worn", "t_plaster": "t_plaster_worn", "c_concrete": "c_concrete_worn"}
+_ns["UVS"].update({"t_brick_worn": _ns["UVS"]["t_brick"], "t_plaster_worn": _ns["UVS"]["t_plaster"],
+                   "c_concrete_worn": _ns["UVS"]["c_concrete"]})
+SKIN = {"c_fac_brick": "t_brick_worn", "c_fac_tile": "t_plaster_worn", "c_fac_concrete": "c_concrete_worn"}
 
 
 def window(m, a, b, z, face, lit_frame, ac=False):
@@ -367,6 +371,23 @@ def shell(m, w, d, wall, accent, solid, lay):
                 if abs(x) == 2.2 and y == 0.2:
                     continue
                 pendant(m, x, y, shade)
+    # B1092: a flat plaster ceiling (no barn beams in a city store), a crown molding round it and, in the big
+    # working stores, rows of lit ceiling panels between the pendants
+    iw, idp = w - 2 * WT, d - 2 * WT
+    for sy in (-1, 1):
+        m.box("t_trim", (0, sy * (idp / 2 - 0.05), CEIL - 0.07), (iw, 0.1, 0.12))
+    for sx in (-1, 1):
+        m.box("t_trim", (sx * (iw / 2 - 0.05), 0, CEIL - 0.07), (0.1, idp, 0.12))
+    if theme in ("grocery", "feed", "vet"):
+        for k in range(-3, 4):
+            x = k * 4.4
+            if abs(x) > iw / 2 - 1.2:
+                continue
+            for y in [0.2 + 2.2 * j for j in range(-4, 2)]:
+                if not -idp / 2 + 1.0 < y < idp / 2 - 1.0:
+                    continue
+                m.box("t_white", (x, y, CEIL - 0.02), (0.72, 1.32, 0.03))                          # panel frame
+                m.box("lamp_bulb", (x, y, CEIL - 0.037), (0.6, 1.2, 0.01))                          # lit diffuser
 
 
 # ------------------------------------------------------------------ the floor of a big shop
@@ -476,7 +497,7 @@ def main():
             lay = {"islands": grid(theme, w, d, theme == "grocery"), "isl_fixed": True}
         city = {"front": front, "shell": shell, "aisles": aisles, "lay": lay, "lobby": lobby}
         clear()
-        ob, cols = house("Shop_" + first, w, d, F0, wall, "c_roof", True, accent, seed=seed, theme=theme, layout=idx, city=city)
+        ob, cols = house("Shop_" + first, w, d, F0, WORN.get(wall, wall), "c_roof", True, accent, seed=seed, theme=theme, layout=idx, city=city)
         export(shop_parts(ob), "Shop_" + first)
         boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
         print("CITY SHOP", first, theme, w, "x", d, "storeys", n + 1, "shell", W, "x", D)
