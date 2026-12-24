@@ -216,6 +216,19 @@ def auditorium():
         for y in range(-4, int(yb), -5):
             m.box("th_gold", (sx * 16.95, y, 9.0), (0.12, 0.5, 14.0))
             m.box("th_bulb", (sx * 16.9, y + 1.0, 4.6), (0.08, 0.22, 0.32))   # wall sconces
+            m.box("th_gold", (sx * 16.92, y + 1.0, 4.35), (0.14, 0.4, 0.12))
+        # Red silk panels in gilt frames between the pilasters, a gilt chair rail and wainscot panels below.
+        for y in range(-4, int(yb) + 5, -5):
+            yc = y - 2.5
+            m.box("th_seat", (sx * 16.98, yc, 9.6), (0.06, 3.6, 7.6))
+            for dz in (5.75, 13.45):
+                m.box("th_gold", (sx * 16.94, yc, dz), (0.1, 3.8, 0.14))
+            for dy in (-1.85, 1.85):
+                m.box("th_gold", (sx * 16.94, yc + dy, 9.6), (0.1, 0.14, 7.8))
+            for k in (-1, 1):
+                m.box("th_wall_low", (sx * 16.97, yc + k * 1.1, 1.0), (0.08, 1.8, 1.4))
+                m.box("th_gold", (sx * 16.95, yc + k * 1.1, 1.0), (0.06, 1.9, 1.5))
+        m.box("th_gold", (sx * 16.96, (yb + 1.0) / 2, 2.05), (0.12, 1.0 - yb, 0.1))
     m.box("th_wall_low", (0, yb, 2.5), (34.8, 0.4, 9.0))
     m.box("th_wall", (0, yb, 11.5), (34.8, 0.4, 9.0))
     for x in (-8, 8):

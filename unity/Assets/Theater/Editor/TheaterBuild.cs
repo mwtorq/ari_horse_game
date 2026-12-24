@@ -100,6 +100,10 @@ namespace Theater.EditorTools
                 m.SetColor("_EmissionColor", s.tint * s.emit);
                 m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             }
+            // Under the street there is no sky to reflect: without this, grazing floors and the gilt mirror the
+            // outdoor sky probe and turn blue.
+            m.SetFloat("_EnvironmentReflections", 0f);
+            m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
             m.enableInstancing = true;
             AssetDatabase.CreateAsset(m, path);
             Mats[key] = m;
@@ -146,7 +150,7 @@ namespace Theater.EditorTools
             if (src == null) { Debug.LogWarning("[Theater] hall model missing: " + Model); return; }
             Physics.SyncTransforms();
             float doorZ = TheaterAt.y + DoorAhead;
-            float street = StreetY(TheaterAt.x, doorZ + 3f);
+            float street = StreetY(TheaterAt.x, TheaterAt.y + 30f);      // out in the street, clear of the marquee
             if (street < 5f) street = 34.85f;                                       // paving top when this was written
 
             var root = new GameObject(RootName);
@@ -279,19 +283,20 @@ namespace Theater.EditorTools
             }
             var spotAt = Find(inst.transform, "PT_Spot");
             stage.spot = Add("Follow Spot", LightType.Spot, spotAt != null ? spotAt.position : stage.marks[0].position + toHouse.normalized * 33f + Vector3.up * 8f,
-                70f, 14f, new Color(1f, 0.95f, 0.86f), 16f);
+                70f, 30f, new Color(1f, 0.95f, 0.86f), 18f);
             stage.spot.transform.LookAt(stage.marks[0].position + Vector3.up * 1.2f);
             stage.stageLights = new[]
             {
-                Add("Stage Wash L", LightType.Point, stage.marks[3].position + Vector3.up * 7f, 16f, 2.2f, new Color(1f, 0.84f, 0.66f)),
-                Add("Stage Wash R", LightType.Point, stage.marks[4].position + Vector3.up * 7f, 16f, 2.2f, new Color(1f, 0.84f, 0.66f)),
+                Add("Stage Wash L", LightType.Point, stage.marks[3].position + Vector3.up * 7f, 18f, 3.6f, new Color(1f, 0.84f, 0.66f)),
+                Add("Stage Wash R", LightType.Point, stage.marks[4].position + Vector3.up * 7f, 18f, 3.6f, new Color(1f, 0.84f, 0.66f)),
             };
             var chand = Find(inst.transform, "PT_Chandelier");
             stage.houseLights = new[]
             {
-                Add("Chandelier", LightType.Point, chand != null ? chand.position : stage.marks[0].position + toHouse.normalized * 21f + Vector3.up * 12f, 30f, 1.6f, new Color(1f, 0.82f, 0.6f)),
+                Add("Chandelier", LightType.Point, chand != null ? chand.position : stage.marks[0].position + toHouse.normalized * 21f + Vector3.up * 12f, 32f, 2.6f, new Color(1f, 0.82f, 0.6f)),
             };
-            Add("Stable Lamp", LightType.Point, stage.arrive.position + Vector3.up * 5f - toHouse.normalized * 0f, 18f, 2.0f, new Color(1f, 0.86f, 0.68f));
+            Add("Stable Lamp", LightType.Point, stage.arrive.position + Vector3.up * 5f, 16f, 3.2f, new Color(1f, 0.86f, 0.68f));
+            Add("Stable Lamp 2", LightType.Point, stage.arrive.position + Vector3.up * 5f + toHouse.normalized * 8f, 14f, 2.6f, new Color(1f, 0.86f, 0.68f));
             stage.lights = lights.ToArray();
 
             // The stage manager behind the desk.
@@ -365,8 +370,18 @@ namespace Theater.EditorTools
             var keepPos = cam.transform.position;
             var keepRot = cam.transform.rotation;
             var keepFov = cam.fieldOfView;
+            // As in the game (GrandTheater.LateUpdate): under the street the sky's light and the sun are turned down.
+            Color sky = RenderSettings.ambientSkyColor, eq = RenderSettings.ambientEquatorColor, gr = RenderSettings.ambientGroundColor;
+            float refl = RenderSettings.reflectionIntensity;
+            var sun = RenderSettings.sun;
+            float sunWas = sun != null ? sun.intensity : 0f;
             try
             {
+                RenderSettings.ambientSkyColor = sky * 0.3f;
+                RenderSettings.ambientEquatorColor = eq * 0.3f;
+                RenderSettings.ambientGroundColor = gr * 0.3f;
+                RenderSettings.reflectionIntensity = refl * 0.3f;
+                if (sun != null) sun.intensity = 0f;
                 foreach (var a in stage.audience) if (a != null) a.SetActive(true);
                 Vector3 center = stage.marks[0].position, start = stage.start.position;
                 Vector3 house = (center - start); house.y = 0f; house.Normalize();
@@ -377,7 +392,6 @@ namespace Theater.EditorTools
                     ("stage", center - house * 4f + side * 9f + Vector3.up * 1.8f, center + house * 18f + Vector3.up * 3f),
                     ("balcony", center + house * 34f + Vector3.up * 9.5f, center + Vector3.up * 1.5f),
                     ("backstage", stage.arrive.position + Vector3.up * 1.7f + house * 1f, stage.stalls.Length > 1 && stage.stalls[1] != null ? stage.stalls[1].position + Vector3.up * 1f : stage.arrive.position - house * 4f),
-                    ("doors", stage.street + Vector3.up * 2f + Vector3.forward * 12f, stage.street + Vector3.up * 3f - Vector3.forward * 6f),
                 };
                 cam.fieldOfView = 60f;
                 foreach (var v in views)
@@ -386,6 +400,19 @@ namespace Theater.EditorTools
                     cam.transform.LookAt(v.Item3);
                     render(cam, Path.Combine(dir, $"theater-{v.Item1}.png"));
                 }
+                RenderSettings.ambientSkyColor = sky;
+                RenderSettings.ambientEquatorColor = eq;
+                RenderSettings.ambientGroundColor = gr;
+                RenderSettings.reflectionIntensity = refl;
+                if (sun != null) sun.intensity = sunWas;
+                cam.transform.position = stage.street + Vector3.up * 2f + Vector3.forward * 12f;
+                cam.transform.LookAt(stage.street + Vector3.up * 3f - Vector3.forward * 6f);
+                render(cam, Path.Combine(dir, "theater-doors.png"));
+                RenderSettings.ambientSkyColor = sky * 0.3f;
+                RenderSettings.ambientEquatorColor = eq * 0.3f;
+                RenderSettings.ambientGroundColor = gr * 0.3f;
+                RenderSettings.reflectionIntensity = refl * 0.3f;
+                if (sun != null) sun.intensity = 0f;
                 if (stage.hoop != null)
                 {
                     stage.hoop.SetActive(true);
@@ -397,6 +424,11 @@ namespace Theater.EditorTools
             }
             finally
             {
+                RenderSettings.ambientSkyColor = sky;
+                RenderSettings.ambientEquatorColor = eq;
+                RenderSettings.ambientGroundColor = gr;
+                RenderSettings.reflectionIntensity = refl;
+                if (sun != null) sun.intensity = sunWas;
                 cam.transform.SetPositionAndRotation(keepPos, keepRot);
                 cam.fieldOfView = keepFov;
             }
