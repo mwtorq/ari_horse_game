@@ -153,16 +153,16 @@
         {
           "name": "Pinto",
           "source": "",
-          "texture": "Ranch/Art/Textures/horse_coat_diff.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_pinto_saddlebred.jpg",
           "tint": [
             1,
             1,
             1
           ],
           "hair": [
-            0.99,
-            0.98,
-            0.96
+            0.85,
+            0.6,
+            0.45
           ]
         }
       ],
@@ -1097,16 +1097,16 @@
         {
           "name": "Pinto",
           "source": "",
-          "texture": "Ranch/Art/Textures/horse_coat_diff.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_pinto_mustang.jpg",
           "tint": [
             1,
             1,
             1
           ],
           "hair": [
-            0.99,
-            0.98,
-            0.96
+            0.85,
+            0.6,
+            0.45
           ]
         },
         {
@@ -1195,16 +1195,16 @@
         {
           "name": "Pinto",
           "source": "",
-          "texture": "Ranch/Art/Textures/horse_coat_diff.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_pinto_shetlandpony.jpg",
           "tint": [
             1,
             1,
             1
           ],
           "hair": [
-            0.99,
-            0.98,
-            0.96
+            0.92,
+            0.88,
+            0.82
           ]
         },
         {
@@ -1410,16 +1410,16 @@
         {
           "name": "Dark pinto",
           "source": "",
-          "texture": "Ranch/Art/Textures/horse_coat_diff.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_pinto_paint.jpg",
           "tint": [
-            0.6,
-            0.5,
-            0.44
+            1,
+            1,
+            1
           ],
           "hair": [
-            0.7,
-            0.65,
-            0.6
+            0.3,
+            0.28,
+            0.27
           ]
         },
         {
@@ -2163,16 +2163,16 @@
         {
           "name": "Pinto",
           "source": "",
-          "texture": "Ranch/Art/Textures/horse_coat_diff.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_pinto_icelandic.jpg",
           "tint": [
             1,
             1,
             1
           ],
           "hair": [
-            0.99,
-            0.98,
-            0.96
+            0.25,
+            0.25,
+            0.25
           ]
         }
       ],
@@ -2282,16 +2282,16 @@
         {
           "name": "Pinto",
           "source": "",
-          "texture": "Ranch/Art/Textures/horse_coat_diff.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_pinto_tennesseewalkinghorse.jpg",
           "tint": [
             1,
             1,
             1
           ],
           "hair": [
-            0.99,
-            0.98,
-            0.96
+            0.3,
+            0.28,
+            0.27
           ]
         }
       ],
@@ -3012,16 +3012,16 @@
         {
           "name": "Pinto",
           "source": "",
-          "texture": "Ranch/Art/Textures/horse_coat_diff.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_pinto_falabella.jpg",
           "tint": [
             1,
             1,
             1
           ],
           "hair": [
-            0.99,
-            0.98,
-            0.96
+            0.3,
+            0.28,
+            0.27
           ]
         },
         {
