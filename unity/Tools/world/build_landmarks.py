@@ -5461,6 +5461,27 @@ def lm_watertower_in(m):
         m.box("t_iron", (x1 - 0.1, -1.6 + k * 0.4, 0.85), (0.05, 0.18, 0.12))
     m.box("t_wood", (x1 - 0.06, -1.0, 1.95), (0.04, 2.0, 0.1))
     pendant(m, 0, -0.5, 3.7, drop=0.7, shade="t_green")
+    # second pass: pressure gauges and red valve wheels on the pump pipes, a wall control panel with dials and a
+    # log book on the bench, a fire bucket and a caged lamp over the door
+    for px in (-1.8, 1.8):
+        m.cyl("t_white", (px, 1.4 - 0.13, 2.7), 0.1, 0.03, sides=12, rot=RXq(90))
+        m.cyl("g_gold", (px, 1.4 - 0.12, 2.7), 0.115, 0.01, sides=12, rot=RXq(90))
+        m.box("g_black", (px + 0.02, 1.4 - 0.165, 2.72), (0.06, 0.005, 0.01))
+        for q in range(10):                                               # a valve wheel: a rim of short spokes
+            a0, a1 = 2 * math.pi * q / 10, 2 * math.pi * (q + 1) / 10
+            m.beam("t_red", (px + 0.17 * math.cos(a0), 1.4 - 0.26, 2.0 + 0.17 * math.sin(a0)),
+                   (px + 0.17 * math.cos(a1), 1.4 - 0.26, 2.0 + 0.17 * math.sin(a1)), 0.025)
+        m.box("t_red", (px, 1.4 - 0.26, 2.0), (0.34, 0.02, 0.03))
+        m.box("t_red", (px, 1.4 - 0.26, 2.0), (0.03, 0.02, 0.34))
+    m.box("t_iron", (x0 + 0.06, 1.4, 1.6), (0.08, 1.2, 0.9))
+    for q in range(3):
+        m.cyl("t_white", (x0 + 0.11, 1.0 + q * 0.4, 1.75), 0.1, 0.01, sides=12, rot=RY(90))
+        m.cyl(("t_green", "t_red", "g_gold")[q], (x0 + 0.11, 1.0 + q * 0.4, 1.35), 0.04, 0.02, sides=8, rot=RY(90))
+    m.box("t_green", (0.4, y1 - 0.45, 0.94), (0.4, 0.3, 0.04))
+    m.box("t_white", (0.4, y1 - 0.45, 0.965), (0.36, 0.27, 0.01))
+    m.cyl("t_red", (x1 - 0.4, 1.8, 0.1), 0.15, 0.3, sides=10, r1=0.18)
+    m.box("t_iron", (0, y0 + 0.12, 2.9), (0.2, 0.15, 0.15))
+    m.cyl("lamp_bulb", (0, y0 + 0.25, 2.78), 0.08, 0.16, sides=8)
     lx, ly = 5.5, -0.0                                                   # the ladder on a leg, a catwalk round the tank
     for s in (-0.25, 0.25):
         m.box("t_iron", (lx, ly + s, 11.0), (0.06, 0.06, 22.0))
