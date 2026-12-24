@@ -36,6 +36,9 @@ namespace Backlog
 
         void Soak()
         {
+            // The horse's face now keeps the wet coat (B1004): darker, glossier, mane and tail too, drying over minutes.
+            var face = GetComponent<RanchHorseFace>();
+            if (face != null) { face.Soak(); enabled = false; return; }
             if (slots.Count == 0) Gather();
             wetUntil = Time.time + DrySeconds;
             nextAt = 0f;

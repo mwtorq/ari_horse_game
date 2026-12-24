@@ -41,11 +41,19 @@ namespace Ranch
         /// radians (belly fullest at π/2, emptiest at 3π/2).</summary>
         [UnityEngine.Scripting.Preserve] public Vector2 BreathState => new Vector2(effort, breath);
         // Sweat (B784): the coat darkens and shines after hard work, as a washed horse's does but less.
-        struct Slot { public Renderer r; public int index; public Color color; public float smooth; }
+        struct Slot { public Renderer r; public int index; public Color color; public float smooth; public bool hair; }
         readonly System.Collections.Generic.List<Slot> sweatSlots = new System.Collections.Generic.List<Slot>();
         MaterialPropertyBlock sweatBlock;
         float sweat, sweatAt;
         const float SweatDarken = 0.84f, SweatSmooth = 0.5f;
+        // A wet coat (B1004): after a swim, belly-deep wading or a wash the coat, mane and tail go darker and glossier
+        // than sweat does, and dry over three to five minutes. Sweat and wet never stack: the darker of the two shows.
+        float wet, waterAt;
+        const float WetDarken = 0.72f, WetSmooth = 0.55f, BellyDeep = 0.85f;
+        static readonly int BaseColorId = Shader.PropertyToID("_BaseColor"), SmoothnessId = Shader.PropertyToID("_Smoothness");
+        /// <summary>How wet the coat is: 1 just out of the water, 0 dry.</summary>
+        public float Wetness => wet;
+        float WetLook => Mathf.SmoothStep(0f, 1f, wet);
         Part[] tail;            // root to tip
         float swishAt, swishSide = 1f;
         Part[][] mane;          // mane chains and the forelock, each root to tip
@@ -130,6 +138,7 @@ namespace Ranch
             if (horse == null || (ears == null && upLids == null && belly == null && tail == null && mane == null)) return;
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
+            Dry(dt);                                                      // a far horse still dries
             var cam = Camera.main;
             if (cam != null && (cam.transform.position - transform.position).sqrMagnitude > 45f * 45f) return;
             Think(dt);
@@ -158,12 +167,13 @@ namespace Ranch
             else if (since > 0f && horse.Speed < 1.8f && !horse.Swimming)
             {
                 Vector3 up = transform.up;
+                float heavy = 1f - 0.35f * WetLook;                      // a wet tail swings less far
                 for (int i = 0; i < tail.Length; i++)
                 {
                     float u = (since - i * 0.06f) / Length;         // the tip follows the root a moment later
                     if (u <= 0f || u >= 1f) continue;
                     float swing = Mathf.Sin(u * Mathf.PI * 2f) * Mathf.Sin(u * Mathf.PI);
-                    tail[i].t.Rotate(up, swishSide * swing * (6f + 5f * i), Space.World);
+                    tail[i].t.Rotate(up, swishSide * swing * (6f + 5f * i) * heavy, Space.World);
                 }
             }
             foreach (var b in tail) b.End();
@@ -184,8 +194,10 @@ namespace Ranch
             float jolt = Mathf.Clamp((vel.y - maneVel.y) / dt, -60f, 60f);     // up-and-down acceleration, m/s²
             float yawRate = Mathf.DeltaAngle(lastYaw, yaw) / dt;                // degrees a second
             maneLast = at; maneVel = vel; lastYaw = yaw;
-            // Springs: about 3 bounces a second, settling over a few of them.
-            const float K = 360f, D = 9f;
+            // Springs: about 3 bounces a second, settling over a few of them. A wet mane is heavier: it swings
+            // slower and less far (B1004).
+            float soak = WetLook;
+            float K = 360f * (1f - 0.35f * soak), D = 9f;
             maneBobV += (-K * maneBob - D * maneBobV - jolt) * dt;
             maneBob += maneBobV * dt;
             maneSwayV += (-K * 0.6f * maneSway - D * maneSwayV - yawRate * 0.6f) * dt;
@@ -198,7 +210,7 @@ namespace Ranch
             foreach (var c in mane)
                 for (int i = 0; i < c.Length; i++)
                 {
-                    float w = own * (0.6f + 0.5f * i);
+                    float w = own * (0.6f + 0.5f * i) * (1f - 0.4f * soak);
                     c[i].t.Rotate(right, Mathf.Clamp(maneBob * 90f * w, -14f, 14f), Space.World);
                     c[i].t.Rotate(up, Mathf.Clamp(maneSway * 60f * w, -12f, 12f), Space.World);
                 }
@@ -227,7 +239,8 @@ namespace Ranch
             var wash = GetComponent<Backlog.HorseWash>();
             bool washing = wash != null && wash.enabled;
             float show = washing ? 0f : Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.15f, 1f, sweat));
-            if (show <= 0.001f)
+            float soaked = washing ? 0f : WetLook;
+            if (show <= 0.001f && soaked <= 0.001f)
             {
                 if (sweatSlots.Count > 0)
                 {
@@ -238,7 +251,39 @@ namespace Ranch
                 return;
             }
             if (sweatSlots.Count == 0) GatherSweat();
-            foreach (var sl in sweatSlots) Apply(sl, Mathf.Lerp(1f, SweatDarken, show), Mathf.Lerp(sl.smooth, Mathf.Max(sl.smooth, SweatSmooth), show));
+            float wetDark = Mathf.Lerp(1f, WetDarken, soaked);
+            foreach (var sl in sweatSlots)
+            {
+                // Sweat shows on the coat only; water on the mane and tail too. The darker and shinier of the two wins.
+                float wetSmooth = Mathf.Lerp(sl.smooth, Mathf.Max(sl.smooth, WetSmooth), soaked);
+                if (sl.hair) { Apply(sl, wetDark, wetSmooth); continue; }
+                Apply(sl, Mathf.Min(Mathf.Lerp(1f, SweatDarken, show), wetDark),
+                      Mathf.Max(Mathf.Lerp(sl.smooth, Mathf.Max(sl.smooth, SweatSmooth), show), wetSmooth));
+            }
+        }
+
+        /// <summary>Soaks the coat in the sea (swimming or wading belly-deep; legs-deep wets it a little) and dries it
+        /// over about four minutes: three in the summer sun, five in winter. One value for the whole horse.</summary>
+        void Dry(float dt)
+        {
+            if (Time.time >= waterAt)
+            {
+                waterAt = Time.time + 0.25f;
+                float soak = 0f;
+                if (horse.Swimming) soak = 1f;
+                else if (horse.AtWater)
+                {
+                    float depth = RanchWater.SurfaceDepth(transform.position);
+                    if (depth >= BellyDeep) soak = 1f;
+                    else if (depth > RanchWater.WadeDepth) soak = 0.45f * Mathf.InverseLerp(RanchWater.WadeDepth, BellyDeep, depth);
+                }
+                if (soak > wet) { wet = soak; sweat = 0f; }               // the water rinses the sweat off too
+                if (soak > 0f) return;
+            }
+            var season = global::Rider.Seasons.Now;
+            float seconds = season == global::Rider.Seasons.Season.Summer ? 180f
+                          : season == global::Rider.Seasons.Season.Winter ? 300f : 240f;
+            if (wet > 0f) wet = Mathf.Max(0f, wet - dt / seconds);
         }
 
         void Apply(Slot sl, float darken, float smooth)
@@ -247,8 +292,8 @@ namespace Ranch
             sl.r.GetPropertyBlock(sweatBlock, sl.index);
             Color c = sl.color * darken;
             c.a = sl.color.a;
-            sweatBlock.SetColor("_BaseColor", c);
-            sweatBlock.SetFloat("_Smoothness", smooth);
+            sweatBlock.SetColor(BaseColorId, c);
+            sweatBlock.SetFloat(SmoothnessId, smooth);
             sl.r.SetPropertyBlock(sweatBlock, sl.index);
         }
 
@@ -256,30 +301,55 @@ namespace Ranch
         {
             if (sweatBlock == null) sweatBlock = new MaterialPropertyBlock();
             var root = horse.model != null ? horse.model : transform;
-            foreach (var r in root.GetComponentsInChildren<SkinnedMeshRenderer>(false))
+            foreach (var r in root.GetComponentsInChildren<Renderer>(false))
             {
+                if (!(r is SkinnedMeshRenderer) && !(r is MeshRenderer)) continue;
+                if (horse.seat != null && r.transform.IsChildOf(horse.seat)) continue;     // not a rider's hair
                 var mats = r.sharedMaterials;
                 for (int i = 0; i < mats.Length; i++)
                 {
                     var m = mats[i];
-                    if (m == null || !m.name.ToLowerInvariant().Contains("coat")) continue;
+                    if (m == null) continue;
+                    string n = m.name.ToLowerInvariant();
+                    bool coat = n.Contains("coat"), hair = !coat && n.Contains("hair");     // the mane and tail
+                    if (!coat && !hair) continue;
                     r.GetPropertyBlock(sweatBlock, i);
                     Color c = sweatBlock.isEmpty || !sweatBlock.HasColor("_BaseColor")
                         ? (m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : Color.white)
                         : sweatBlock.GetColor("_BaseColor");
                     float sm = !sweatBlock.isEmpty && sweatBlock.HasFloat("_Smoothness") ? sweatBlock.GetFloat("_Smoothness")
                              : m.HasProperty("_Smoothness") ? m.GetFloat("_Smoothness") : 0.3f;
-                    sweatSlots.Add(new Slot { r = r, index = i, color = c, smooth = sm });
+                    sweatSlots.Add(new Slot { r = r, index = i, color = c, smooth = sm, hair = hair });
                 }
             }
         }
 
-        /// <summary>Washing (HorseWash): the sweat is rinsed off and the coat put back to its dry, clean values.</summary>
+        /// <summary>The coat put back to its dry, clean values at once: no sweat and no water.</summary>
         public void RinseSweat()
         {
             foreach (var sl in sweatSlots) Apply(sl, 1f, sl.smooth);
             sweatSlots.Clear();
             sweat = 0f;
+            wet = 0f;
+        }
+
+        /// <summary>A wash at the wash rack (HorseWash, B1004): the sweat is rinsed off and the coat, mane and tail are
+        /// left soaking wet, to dry over the next few minutes.</summary>
+        public void Soak()
+        {
+            sweat = 0f;
+            wet = 1f;
+            sweatAt = 0f;
+        }
+
+        /// <summary>Editor stills: the coat just out of the water (1) or dry (0).</summary>
+        public void WetForStill(float amount)
+        {
+            if (horse == null) horse = GetComponent<RanchHorse>();
+            RinseSweat();
+            wet = amount;
+            sweatAt = 0f;
+            Sweat(0f);
         }
 
         /// <summary>Editor stills: the coat as it looks after a hard gallop (1) or dry (0).</summary>

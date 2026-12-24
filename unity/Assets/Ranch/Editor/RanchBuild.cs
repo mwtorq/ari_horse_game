@@ -349,6 +349,10 @@ namespace Ranch.EditorTools
                         face.SweatForStill(amount);
                         Render(cam, Path.Combine(dir, $"ranch-head-{file}.png"), 1280, 720);
                     }
+                    // Wet after a swim or a wash (B1004): darker and glossier than sweat, mane and tail too.
+                    calm.SampleAnimation(anim.gameObject, 1.4f);
+                    face.WetForStill(1f);
+                    Render(cam, Path.Combine(dir, "ranch-head-coat-wet.png"), 1280, 720);
                     face.RinseSweat();
                     // Hoof dust at a gallop on dry ground (B785), puffs from four strikes along the lane behind the hooves.
                     var dust = UnityEngine.Object.FindFirstObjectByType<Ranch.RanchHoofDust>();
