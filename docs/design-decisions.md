@@ -327,6 +327,12 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   on a lane from the east road to the logging camp.
 - 2026-12-24: No camping inside the city; riders stay at the Grand Hotel, the Crown Hotel or the City Horse Market's bunk room instead (user: "cannot camp in the city - need to stay at hotels/horse markets/etc.").
 - 2026-12-24: The Canal Bridge stands over a real canal three blocks long, which runs under the cross streets and ends in culverts at both sides (user: "Canal Bridge should go over a canal").
+- **Dec 24 (B1090):** "In general, businesses in the city should be more substantial than those in town.
+  It is the city, after all.
+  Should be appropriate to the business.": city stores are city buildings sized to their trade (a supermarket, a feed warehouse, an animal hospital, a full diner, four- to six-storey shop buildings and an eight-storey hotel),
+  wall to wall along Main Street, each with a full walk-in shop floor;
+  town shops keep their country-town look.
+  _(Status: built, awaiting your check)_
 
 ## 6. Ranch, barn and house
 
