@@ -256,7 +256,7 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
     if "bark" in name:
         target = np.array([100, 76, 56], np.float32) / 255.0      # trunks a warm mid brown, not gray-olive
     if "asphalt" in name:
-        target = np.array([112, 116, 126], np.float32) / 255.0    # a lighter blue-gray street, as drawn games paint roads
+        target = np.array([86, 87, 92], np.float32) / 255.0       # a mid gray street (112,116,126 rendered pale lilac in the town)
     if "slate_worn" in name:
         target = np.array([132, 124, 118], np.float32) / 255.0    # a lighter warm gray roof
     if "barn_red" in name:
