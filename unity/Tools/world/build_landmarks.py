@@ -1447,7 +1447,9 @@ def main():
         if name in LAMPS:
             # Blender (x, y, z above the hall floor) -> Unity local (-x, floor + z, -y), with intensity and range
             fl = LAMPS[name + ":floor"] if name + ":floor" in LAMPS else 0.9
-            out[name]["lamps"] = [[round(-x, 2), round(fl + z, 2), round(-y, 2), 2.8, 14.0] for x, y, z in LAMPS[name]]
+            # flat (x, y, z, intensity, range, x, y, z, ...): Unity's JsonUtility cannot read nested arrays
+            out[name].pop("lamps", None)
+            out[name]["lampsFlat"] = [v for x, y, z in LAMPS[name] for v in (round(-x, 2), round(fl + z, 2), round(-y, 2), 2.8, 14.0)]
         print("LANDMARK", name, title, "footprint", round(w, 1), "x", round(d, 1), "height", round(h, 1))
     json.dump({"note": "City landmarks from Tools/world/build_landmarks.py. Unity local: x, z footprint w x d centred on the"
                        " origin at the paving top; door at +z (front); blocks 4 = a 2 x 2 group (126 m).",
