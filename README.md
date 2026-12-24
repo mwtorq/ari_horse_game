@@ -312,7 +312,7 @@ The domes and plinths are built of calm, fitted stone blocks, and the columns ar
 Soft shafts of sunlight slant down through the water and drift as you swim.
 Looking up, the sea's surface glows with rippling light and a soft sun spot.
 Kelp sways slowly in the current, deep olive at the root and golden at the tips, with the sun shining through its blades, and the coral is bright reef pink.
-Red Rock Canyon's ground is drawn in broad terracotta planes.
+Red Rock Canyon's ground is drawn in broad terracotta planes, and its steep walls show level bands of strata.
 Pine trees carry dense, bristly boughs of short needles in deep blue-green.
 In fall and winter the ground is painted in matte golden and straw tones (this fixes ground that turned white on a device in those seasons with the drawn style).
 Work on the drawn style goes on (B449).

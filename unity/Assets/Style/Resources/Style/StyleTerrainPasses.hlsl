@@ -523,6 +523,11 @@ void SplatmapFragment(
     light = lerp(light, amount * lerp(half3(0.80h, 0.88h, 1.06h), half3(1.03h, 1.03h, 1.04h), smoothstep(0.62h, 0.95h, lit)), snow);
     light += sun.color * (StyleCaustic(inputData.positionWS, inputData.normalWS) * cast);
     albedo *= StyleRipple(inputData.positionWS);
+    // Canyon walls (B449): steep red rock shows level bands of strata, a light and a dark layer in turn, as drawn
+    // canyons are painted. Only on red ground (red well over green) and only where the slope is steep.
+    half redrock = smoothstep(1.45h, 1.75h, albedo.r / max(albedo.g, 0.02h)) * smoothstep(0.82h, 0.55h, inputData.normalWS.y);
+    half strata = sin(inputData.positionWS.y * 0.9 + sin(inputData.positionWS.x * 0.013 + inputData.positionWS.z * 0.011) * 2.0);
+    albedo *= 1.0h + redrock * (0.16h * smoothstep(-0.3h, 0.3h, strata) - 0.08h);
     half4 color = half4(albedo * light, alpha);
 
     SplatmapFinalColor(color, inputData.fogCoord);
