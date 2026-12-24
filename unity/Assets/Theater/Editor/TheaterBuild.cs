@@ -52,7 +52,7 @@ namespace Theater.EditorTools
             { "th_wall", new Spec(TownTex + "town_plaster_diff.jpg", TownTex + "town_plaster_nor.jpg", C(0.92f, 0.84f, 0.70f), 0.1f) },
             { "th_wall_low", new Spec(TownTex + "town_plaster_diff.jpg", TownTex + "town_plaster_nor.jpg", C(0.42f, 0.11f, 0.12f), 0.2f) },
             { "th_ceiling", new Spec(TownTex + "town_plaster_diff.jpg", TownTex + "town_plaster_nor.jpg", C(0.95f, 0.90f, 0.80f), 0.08f) },
-            { "th_gold", new Spec(null, null, C(0.78f, 0.58f, 0.24f), 0.62f, 0.9f) },
+            { "th_gold", new Spec(null, null, C(0.86f, 0.65f, 0.30f), 0.5f, 0.35f) },
             { "th_iron", new Spec(null, null, C(0.07f, 0.07f, 0.08f), 0.45f, 0.6f) },
             { "th_black", new Spec(null, null, C(0.01f, 0.01f, 0.012f), 0.05f) },
             { "th_red", new Spec(null, null, C(0.45f, 0.09f, 0.07f), 0.35f) },
@@ -296,8 +296,8 @@ namespace Theater.EditorTools
             {
                 Add("Chandelier", LightType.Point, chand != null ? chand.position : stage.marks[0].position + toHouse.normalized * 21f + Vector3.up * 12f, 32f, 2.6f, new Color(1f, 0.82f, 0.6f)),
             };
-            Add("Stable Lamp", LightType.Point, stage.arrive.position + Vector3.up * 5f, 16f, 3.2f, new Color(1f, 0.86f, 0.68f));
-            Add("Stable Lamp 2", LightType.Point, stage.arrive.position + Vector3.up * 5f + toHouse.normalized * 8f, 14f, 2.6f, new Color(1f, 0.86f, 0.68f));
+            Add("Stable Lamp", LightType.Point, stage.arrive.position + Vector3.up * 5f, 20f, 4.6f, new Color(1f, 0.86f, 0.68f));
+            Add("Stable Lamp 2", LightType.Point, stage.arrive.position + Vector3.up * 5f + toHouse.normalized * 8f, 18f, 3.8f, new Color(1f, 0.86f, 0.68f));
             stage.lights = lights.ToArray();
 
             // The stage manager behind the desk.
@@ -382,17 +382,14 @@ namespace Theater.EditorTools
             var keepPos = cam.transform.position;
             var keepRot = cam.transform.rotation;
             var keepFov = cam.fieldOfView;
-            // As in the game (GrandTheater.LateUpdate): under the street the sky's light and the sun are turned down.
+            // As in the game (GrandTheater.LateUpdate): under the street, the hall's own soft fill instead of the sky, and no sun.
             Color sky = RenderSettings.ambientSkyColor, eq = RenderSettings.ambientEquatorColor, gr = RenderSettings.ambientGroundColor;
             float refl = RenderSettings.reflectionIntensity;
             var sun = RenderSettings.sun;
             float sunWas = sun != null ? sun.intensity : 0f;
             try
             {
-                RenderSettings.ambientSkyColor = sky * 0.3f;
-                RenderSettings.ambientEquatorColor = eq * 0.3f;
-                RenderSettings.ambientGroundColor = gr * 0.3f;
-                RenderSettings.reflectionIntensity = refl * 0.3f;
+                TheaterStage.LightInside();
                 if (sun != null) sun.intensity = 0f;
                 foreach (var a in stage.audience) if (a != null) a.SetActive(true);
                 Vector3 center = stage.marks[0].position, start = stage.start.position;
@@ -420,10 +417,7 @@ namespace Theater.EditorTools
                 cam.transform.position = stage.street + Vector3.up * 2f + Vector3.forward * 12f;
                 cam.transform.LookAt(stage.street + Vector3.up * 3f - Vector3.forward * 6f);
                 render(cam, Path.Combine(dir, "theater-doors.png"));
-                RenderSettings.ambientSkyColor = sky * 0.3f;
-                RenderSettings.ambientEquatorColor = eq * 0.3f;
-                RenderSettings.ambientGroundColor = gr * 0.3f;
-                RenderSettings.reflectionIntensity = refl * 0.3f;
+                TheaterStage.LightInside();
                 if (sun != null) sun.intensity = 0f;
                 if (stage.hoop != null)
                 {

@@ -171,6 +171,7 @@ def stage():
         m.cyl("th_gold", (x, y, 0.035), 0.35, 0.012, sides=16)
     # Orchestra pit in front, with a rail on the audience side.
     m.box("th_wall_low", (0, -6.0, -2.6), (26, 4.0, 0.2))
+    m.box("th_black", (0, -6.0, -3.3), (27.0, 4.8, 1.2))                   # solid under the pit floor
     m.box("th_wall_low", (0, -8.0, -1.6), (26, 0.2, 2.0))
     m.box("th_gold", (0, -8.0, -0.55), (26, 0.1, 0.1))
     for x in range(-12, 13, 3):
