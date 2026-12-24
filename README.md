@@ -149,6 +149,7 @@ On stage your horses wear a show costume: a white feather plume on the headpiece
 You perform in costume too: a fitted, spangled deep red show coat with gold braid and gold buttons and a black silk top hat with a red and gold band, put on for the act and taken off after it, so your own clothes and hat come back as they were.
 Good shows build your stage fame, move you from opening act to star of the Grand, and fill the house.
 Any time outside show hours, Marlowe lets you rehearse an act on the empty stage with the house lights up, free and as often as you like, and the results give your stars, the cues you hit and a tip for your weakest cue.
+After a four- or five-star show the results offer one encore of three of the act's flashiest cues to the same house, and hitting two of them pays a bonus of a quarter of the show's pay and +3 stage fame.
 When the house applauds, the audience claps in its seats, and for a standing ovation the rows rise to their feet one after another.
 
 **The secret**
