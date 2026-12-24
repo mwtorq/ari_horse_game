@@ -285,7 +285,7 @@ namespace People.EditorTools
         static void Sidewalks(string dir, Action<Camera, string> render)
         {
             var walkers = UnityEngine.Object.FindObjectsByType<PersonWander>(FindObjectsInactive.Include, FindObjectsSortMode.None)
-                .Where(w => w.lane > 0.05f || w.transform.position.x > 2000f || w.radius >= 3f).ToArray();   // and everyone in the city and out in the country (B652)
+                .ToArray();   // everyone, so the city, country and camp stills show nobody in the bind pose (B652)
             int i = 0;
             foreach (var w in walkers)
             {
@@ -329,6 +329,11 @@ namespace People.EditorTools
                 var shops = CastPlacer.Fronts(false); var inns = CastPlacer.Fronts(true);
                 if (shops.Count > 9) Front("people-sidewalk-smalltown.png", shops[9]);
                 if (inns.Count > 0) Front("people-sidewalk-homestead.png", inns[0]);
+                foreach (var key in new[] { "fairground", "logcamp" })
+                {
+                    var pl = CastPlacer.Place(key);
+                    if (pl.HasValue) Shot($"people-sidewalk-{key}.png", pl.Value + new Vector2(-30f, -30f), pl.Value);
+                }
                 int d = 0;
                 foreach (var door in CastPlacer.LandmarkDoors())
                 {

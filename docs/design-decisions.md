@@ -172,6 +172,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23 (B688):** the world grows to about **5.6 miles a side** (about 31 sq mi; first asked as 6 mi and 36 sq mi, then "5.6ish miles each side instead"). The ranch, town and nearby farms stay put; the city, gem mine, desert, tundra and both villages move out with the new corners, and the new land gets the places already chosen (B676-B684).
 - **Dec 23 (B689):** Old Town sits by the City Horse Market, on the side toward the ranch and country towns, and Westgate Mall takes Old Town's old spot in the far northeast ("old town should be closer to the horse market/the ranch towns/country area").
 - **Dec 23 (B676-B684, B688):** the bigger world's new land is filled with the places already picked: lighthouse headland, Gull Harbor fishing village, saltmarsh and castle ruins in the northwest with the sea a bit smaller; a bigger old-growth Dark Forest; a river across the south with a covered bridge and fords; hill country with an orchard and lookout; Red Rock Canyon's mesas; pine woods with a logging camp; Eastfield and Juniper Junction (rail stop); the county fairground with a cross-country course; four more homesteads; and the mountain pass with a hut, next to the tundra.
+- **Dec 23 (B711):** the north and north-center are filled too ("north hasn't been filled out yet?"): a north road from Pine Hollow along the foothills to the city, Fernhill, Mirror Lake, the castle ruins moved onto a foothill there, two homesteads and fields; under the north rim an old quarry and a ranger station (thread's picks, offered to the user).
 
 ### Map screen and travel
 
@@ -345,6 +346,12 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 22 (B427, B428):** ribbons and championships in the bag with day and time; XP shown in the bag.
 - **Dec 22 (B511, B601-B603):** every shop's walls and shelves show what it sells, "very descriptive/graphical/realistic"; layouts and building sizes vary, across the new towns too.
 - **Dec 23 (B550):** stores keep reasonable hours by the game clock.
+- **Dec 23 (B740):** you can get a job in the city: many options at different pay, all horse-related. Built as twelve jobs at real city places, on foot or on horseback, pay 30 to 120 coins a shift, each with its own hours and level.
+- **Dec 23 (B741-B743, thread's reading, user may change):** one job at a time, quit any time; one shift a game day; a shift is a set of stops done within its game hours, paid for the stops done; pay rises 5% every 3 shifts, up to 50%; shifts follow the bedtime rule.
+- **Dec 23 (B740, user: "Good starting ideas", "List all this in the design doc"):** the city horse jobs, found under three-dot menu > Jobs:
+  - On foot: **Stable hand**, Equestrian Center, 30 coins + 4 XP, 6 AM to 2 PM, 2 h, level 1 (muck out, water, hay nets, sweep, turn out ponies). **Pony ride leader**, City Zoo, 35 + 4 XP, 10 AM to 5 PM, 2 h, level 1. **Groom**, City Horse Market, 40 + 5 XP, 8 AM to 6 PM, 2 h, level 2. **Vet assistant**, Equestrian Center, 80 + 8 XP, 9 AM to 5 PM, 2 h, level 7.
+  - On horseback: **Feed delivery rider**, Ida's Horse Feed, 45 + 5 XP, 7 AM to 3 PM, 2 h, level 3 (to the Equestrian Center, Horse Market, Zoo and Horse and Rider Plaza). **Mounted courier**, Post Office, 50 + 5 XP, 8 AM to 5 PM, 2 h, level 3 (4 of 8 city stops a day, then back). **Park ranger**, Botanic Garden, 60 + 6 XP, 7 AM to 7 PM, 2 h, level 5. **Riding instructor's assistant**, Equestrian Center, 70 + 7 XP, 9 AM to 6 PM, 2 h, level 6. **City tour guide**, Horse and Rider Plaza, 75 + 6 XP, 10 AM to 10 PM, 3 h, level 4 (Canal Bridge, Lantern Street, Grand Theater, Liberty Monument, City Museum). **Mounted steward**, City Stadium, 85 + 8 XP, 4 to 10 PM, 2 h, level 7. **Exercise rider**, Equestrian Center, 100 + 9 XP, 5 to 11 AM, 2 h, level 8. **Mounted police officer**, Police Station, 120 + 10 XP, 8 AM to 8 PM, 3 h, level 10.
+  - A shift: press Start shift at the workplace in its hours (on your horse for riding jobs, on foot otherwise; the horse must be fed and watered). Stops show one at a time with an on-screen marker, distance (ft/mi) and direction, and an End shift button. Full pay and XP when every stop is done in the shift's game hours; otherwise pay for the stops done. Riding more than about a mile from the workplace ends the shift.
 
 ## 13. Rider, character creator and clothes
 
@@ -381,11 +388,15 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 20 (B333):** the rider's face shows emotion during the call with Mom.
 - **Dec 23 (B582):** opening background sounds normal and simple, fit for New York City.
 - **Dec 23 (B586):** the opening can't be skipped the first time on a device or for the first profile; after that it always can.
+- **Dec 24 (B691):** nothing from the game's own screen shows during the opening (no coin or gem icons, no empty boxes); what people say comes in the speech bubble, two lines at a time.
+- **Dec 24 (B692):** no spooky sound when the mystery of the ranch land is mentioned ("not helpful"). The far-off siren is gone; the scene keeps only its plain, quiet city sounds.
+- **Dec 24 (B693):** crying in the opening shows real tears: brows pinched up, lowered lids, trembling mouth, wet eyes and tears down the cheeks; moods blend smoothly, never snap.
 
 ## 16. Time, seasons, sleep and staying out
 
 - **Design point 9:** 24 live minutes = 24 game hours.
 - **Nov 26 (B78, B270):** seasons start in spring; you go to bed at midnight.
+- **Dec 23, 7:16 PM (B438):** "1 month for each season - 4 month year": each season is one game month of 28 game days (four 7-day weeks; the day count was the thread's pick), so a year is 112 game days. Replaces the old 7-day seasons. Grand Finals stay every three game weeks (21 days).
 - **Dec 22 (B474):** darkness follows the season: bright until at least 5 PM, sunset until 9 PM, fully dark at 11 PM.
 - **Dec 23, 1:16 PM (B436):** "Winter snow": winter on the classic look has snow on the ground, grass buried to its tips and snow-dusted brown leaves. Snow stays a little under pure white (about 233, 238, 245).
 - **Dec 23, ~1:30 PM (B449):** "Horse/person noticeably tromp through it": horses and people leave prints in the snow and kick up puffs. "Do not maintain the tracks memory for long for the sake of ipad": prints fade within seconds (9 s) from a small fixed pool (48 prints, 28 puffs), only near the camera.

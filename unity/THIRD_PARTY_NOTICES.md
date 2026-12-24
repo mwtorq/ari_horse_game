@@ -174,12 +174,16 @@ No attribution is required; recorded here for provenance. Files under `unity/Ass
 | [Phone Vibrating](https://freesound.org/s/730939/) | SoundBiterSFX | `Opening/Phone/vibrate` |
 | [Message Received Chime](https://freesound.org/s/879791/) | Qvantor | `Opening/Phone/message` |
 | [Message Receive](https://freesound.org/s/760369/) | Froey_ | `Opening/Phone/tap` |
-| [AmbientSiren](https://freesound.org/s/796199/) | Colin.LeBlanc.Sound | `Opening/City/siren` (two cuts) |
 | [Car Horn Honk 01 - Single, Distant](https://freesound.org/s/553150/) | Brett+Butter | `Opening/City/horn` |
 | [CarArriveAndStop.wav](https://freesound.org/s/136536/) | jmdh | `Opening/Car/arrive` |
 | [car door close.wav](https://freesound.org/s/173009/) | ninebilly | `Opening/Car/door` |
 | [Car Driving Interior](https://freesound.org/s/237374/) | squareal | `Vehicle/drive_loop` (12 s from 0:58, looped) |
 | [drops in a cave.mp3](https://freesound.org/s/663021/) | METKIR | `Ambient/Cave/spot_day_01`-`10` (five 2.2 s drips from 0:00, 0:03.4, 0:06.9, 0:10.3, 0:13.7, each also pitched 0.9x or 1.12x) |
+| [Raven, Crow, Ravens, Cry, Scream, Rabe, Kolkrabe, Kraehe](https://freesound.org/s/651186/) | Borgory | `Ambient/DarkForest/spot_day_01`-`03` (three 3 s raven calls) |
+| [Common Raven - Yellowstone National Park](https://freesound.org/s/519591/) | Nivatius | `Ambient/DarkForest/spot_day_04`-`05` (two 3 s raven calls) |
+| [Great Spotted Woodpecker](https://freesound.org/s/428146/) | naturenotesuk | `Ambient/DarkForest/spot_day_06`-`07` (two 2.5 s drumming bursts) |
+| [Owl Hoot](https://freesound.org/s/465697/) | Breviceps | `Ambient/DarkForest/spot_night_01` |
+| [young trees creaking in the wind](https://freesound.org/s/624737/) | Garuda1982 | `Ambient/DarkForest/spot_night_02`-`03`, `spot_day_08` (two 4 s creaks) |
 | [Shine Chime](https://freesound.org/s/879797/) | Qvantor | `Opening/Magic/shimmer` |
 | [MAGShim_Sparkling Twinkle Bleep 1](https://freesound.org/s/825544/) | newlocknew | `Opening/Magic/shimmer` |
 | [Horse_Whinny.wav](https://freesound.org/s/149024/) | foxen10 | `Horse/Voice/whinny` |

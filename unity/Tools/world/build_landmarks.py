@@ -332,7 +332,9 @@ def bank(m):
         windows(m, 'x', s * w / 2, -d / 2 + 3, d / 2 - 3, 3, 13, 4, 2, 1.8, 3.4, frame="t_iron")
     m.box("t_roof_green", (0, 2, h + 1.8), (w * 0.55, d * 0.5, 3.0))       # attic storey with a copper roof
     m.box("t_trim", (0, 2, h + 0.4), (w * 0.6, d * 0.55, 0.3))
-    text(m, "CITY BANK", 0, -d / 2 - 4.18, zt - 0.45, 0.62, "g_gold")       # gilded letters on the frieze
+    # gilded letters on a dark bronze panel in the frieze (gold on plain stone read as nothing from the street)
+    m.box("t_iron", (0, -d / 2 - 4.14, zt - 0.45), (9.6, 0.06, 1.25))
+    text(m, "CITY BANK", 0, -d / 2 - 4.2, zt - 0.45, 0.85, "g_gold")
     forecourt(m, w, -d / 2 - 5.2, lamps=False, benches=2, planters=4)
     for k in range(16):                                                   # dentils under the cornice
         m.box("t_trim", (-w / 2 + 1 + k * (w - 2) / 15, -d / 2 - 0.1, h - 0.65), (0.3, 0.3, 0.3))
