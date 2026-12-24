@@ -130,7 +130,7 @@ namespace Ranch
                         // ears turn opposite ways.
                         p.t.Rotate(along.normalized, earTurn[k] * (k == 0 ? -1f : 1f), Space.World);
                         // Laid back: the tip goes back and down toward the neck.
-                        if (back > 0.01f) p.t.Rotate(h.right, -32f * back, Space.World);
+                        if (back > 0.01f) p.t.Rotate(h.right, -45f * back, Space.World);
                     }
                     p.End();
                 }
@@ -149,7 +149,7 @@ namespace Ranch
                         {
                             n.Normalize();
                             Vector3 hinge = (0.5f * u - b + n * (k == 0 ? 1f : -1f)).normalized;
-                            up.t.Rotate(hinge, 30f * shut * (k == 0 ? 1f : -1f), Space.World);
+                            up.t.Rotate(hinge, -30f * shut * (k == 0 ? 1f : -1f), Space.World);
                         }
                     }
                     up.End(); low.End();
