@@ -81,8 +81,13 @@ def tube_gate(m, hinge, yaw, w=3.6, open_deg=0.0):
 def gable_roof(m, cx, cy, w, d, eave, rise, roof, gable, over=0.6, along="y", sky=None):
     """Walls' gable ends filled in `gable`, two roof slabs in `roof` with an overhang, ridge cap on top. sky=(band, n)
     (along "y" only): a band `band` m wide down from the ridge on each slope is clear roof panels in `n` bays, with
-    roofing strips and iron glazing bars between them."""
-    _P(m, gable, (cx, cy, eave), w, d, rise, along=along)
+    roofing strips and iron glazing bars between them. With sky, only the two end gables are filled (a walk-in hall
+    open to its roof); without it, the whole roof space is one solid prism with a flat ceiling at the eaves."""
+    if sky and along == "y":
+        for e in (-1, 1):
+            _P(m, gable, (cx, cy + e * (d / 2 - 0.2), eave), w, 0.4, rise, along=along)
+    else:
+        _P(m, gable, (cx, cy, eave), w, d, rise, along=along)
     ang = math.atan2(rise, w / 2)
     sl = math.hypot(w / 2, rise) + over
     if sky and along == "y":
@@ -199,7 +204,11 @@ def sale_hall(m):
         wall_y(m, "t_plaster_worn", xw, y0 + T, y1 - T, WZ, E, LT, wins)
     ang_ = math.atan2(6.0, W / 2)
     for s_ in (-1, 1):                                                   # boarded roof lining just under the slates (their underside is ~0.24 m below the slope line), crossed by the rafters
-        m.box("t_plaster", (cx + s_ * W / 4, cy, E + 3.0 - 0.30), (math.hypot(W / 2, 6.0) - 0.3, D - 2 * T, 0.03), rot=(0, s_ * ang_, 0))
+        # from the eaves up to the clear ridge panels (4 m below the ridge, as the roof's sky band), which stay open
+        u0, u1 = 4.2, math.hypot(W / 2, 6.0) - 0.1                       # distances down the slope from the ridge
+        um = (u0 + u1) / 2
+        m.box("t_plaster", (cx + s_ * um * math.cos(ang_), cy, E + 6.0 - um * math.sin(ang_) - 0.30),
+              (u1 - u0, D - 2 * T, 0.03), rot=(0, s_ * ang_, 0))
     for (ax, ay, sx, sy) in ((cx, y0 - 0.02, W + 0.1, 0.04), (cx, y1 + 0.02, W + 0.1, 0.04)):
         m.box("t_stone", (ax, ay, 0.45), (sx, 0.3, 0.9))                 # plinth
     for xx in (x0 - 0.02, x1 + 0.02):
