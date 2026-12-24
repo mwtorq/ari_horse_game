@@ -258,8 +258,23 @@ namespace World
                 yaw = portal.targetYaw;
                 return true;
             }
+            // a place whose map point is in its middle but whose way in is at the front (user, Dec 24: "teleport to city
+            // horse market should take you to the front of the market"): arrive outside its gate, facing in
+            foreach (var f in Fronts)
+            {
+                if (pl.name != f.name) continue;
+                yaw = f.yaw;
+                return FindArrival(f.x, f.z, out spot);
+            }
             return FindArrival(pl.x, pl.z, out spot);
         }
+
+        /// <summary>Arrival spots at the front of places that are walled grounds. The City Horse Market's gate faces west,
+        /// where the country road ends (3043, 2943); its fence runs at x = 3053.</summary>
+        static readonly (string name, float x, float z, float yaw)[] Fronts =
+        {
+            ("City Horse Market", 3047f, 2943f, 90f),
+        };
 
         /// <summary>Ground you can stand on: the terrain, or a flat paved surface lying on it (the city's block plates,
         /// streets and plazas, a small town's square), never a roof, a table or a rock. User, Dec 24: "most landmarks in
