@@ -250,7 +250,7 @@ Farther out:
   The bandshell's band room has a dressing mirror ringed with bulbs, a rail of band jackets, music stands, instrument cases and prints.
   The Convention Center's hall has steel roof trusses on columns, a saw-cut concrete floor, a carpet runner to registration, exit signs and acoustic panels.
   The Majestic Cinema's lobby has a picture-palace carpet with a dark border, a gold pinstripe and small gold and blue lozenges.
-  The aquarium's ocean tunnel has a dark walkway lit along its edges in blue, with the glass set on steel sills and framed in panels.
+  The aquarium's ocean tunnel has a dark steel walkway lit along its edges in blue, with the glass set on steel sills and framed in panels.
   St. Mary's Cathedral has warm sandstone vault ribs and stained glass in small leaded panes.
   The museum's dinosaur has a shaped skull and stands on a dig bed scattered with fossil pieces, with a bronze name plaque on the plinth.
   In the slimmer office towers the lobby's sofas sit beside the entrance runner instead of on it.

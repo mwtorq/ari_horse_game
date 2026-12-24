@@ -1846,10 +1846,10 @@ def aquarium(m):
         y = 4.0 + k * 7.0
         fish(m, (-1.2, 1.4)[k], y, Z + 3.85, 4.0, "t_iron", 'y', (1, -1)[k])           # two sharks overhead
     m.box("g_black", (0, 8.0, Z + 3.85), (1.8, 1.2, 0.06))                  # a ray gliding overhead
-    # second pass (B760 realism): a dark walkway down the tunnel with blue edge lights, and the acrylic panel joints
+    # second pass (B760 realism): a dark steel walkway (g_black read as a void in Unity run 51630398014) down the tunnel with blue edge lights, and the acrylic panel joints
     # as slim frames every 2.4 m, so the tunnel reads as glass panels and not a cobbled street
     ty_mid, ty_len = (TY0 + TY1) / 2 + 1.0, TY1 - TY0 - 2.0
-    m.box("g_black", (0, ty_mid, Z + 0.034), (6.8, ty_len, 0.012))
+    m.box("t_iron", (0, ty_mid, Z + 0.034), (6.8, ty_len, 0.012))
     for sx in (-1, 1):
         m.box("lamp_glass", (sx * 3.3, ty_mid, Z + 0.042), (0.06, ty_len, 0.01))
         m.box("t_iron", (sx * 3.55, ty_mid, Z + 0.12), (0.3, ty_len, 0.24))             # the sill the glass stands on
