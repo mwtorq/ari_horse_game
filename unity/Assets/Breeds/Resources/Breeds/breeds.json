@@ -347,7 +347,7 @@
         {
           "name": "Dark bay",
           "source": "horse_coat_bay.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_bay_points.jpg",
           "tint": [
             0.66,
             0.6,
@@ -456,7 +456,7 @@
         {
           "name": "Bay",
           "source": "horse_coat_bay.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_bay_points.jpg",
           "tint": [
             1,
             1,
@@ -774,7 +774,7 @@
         {
           "name": "Bay",
           "source": "horse_coat_bay.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_bay_points.jpg",
           "tint": [
             1,
             1,
@@ -1037,7 +1037,7 @@
         {
           "name": "Bay",
           "source": "horse_coat_bay.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_bay_points.jpg",
           "tint": [
             1,
             1,
@@ -1210,7 +1210,7 @@
         {
           "name": "Bay",
           "source": "horse_coat_bay.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_bay_points.jpg",
           "tint": [
             1,
             1,
@@ -1333,7 +1333,7 @@
         {
           "name": "Bay",
           "source": "horse_coat_bay.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_bay_points.jpg",
           "tint": [
             1,
             1,
@@ -1487,7 +1487,7 @@
         {
           "name": "Bay",
           "source": "horse_coat_bay.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_bay_points.jpg",
           "tint": [
             1,
             1,
@@ -1751,7 +1751,7 @@
         {
           "name": "Bay",
           "source": "horse_coat_bay.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_bay_points.jpg",
           "tint": [
             1,
             1,
@@ -2118,7 +2118,7 @@
         {
           "name": "Bay",
           "source": "horse_coat_bay.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_bay_points.jpg",
           "tint": [
             1,
             1,
@@ -2252,7 +2252,7 @@
         {
           "name": "Bay",
           "source": "horse_coat_bay.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_bay_points.jpg",
           "tint": [
             1,
             1,
@@ -2359,7 +2359,7 @@
         {
           "name": "Bay",
           "source": "horse_coat_bay.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_bay_points.jpg",
           "tint": [
             1,
             1,
@@ -2694,7 +2694,7 @@
         {
           "name": "Bay",
           "source": "",
-          "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_bay_points.jpg",
           "tint": [
             1,
             1,
@@ -2816,7 +2816,7 @@
         {
           "name": "Bay",
           "source": "horse_coat_bay.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_bay_points.jpg",
           "tint": [
             1,
             1,
@@ -2935,7 +2935,7 @@
         {
           "name": "Bay",
           "source": "horse_coat_bay.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_bay_points.jpg",
           "tint": [
             1,
             1,
@@ -3027,7 +3027,7 @@
         {
           "name": "Bay",
           "source": "",
-          "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_bay_points.jpg",
           "tint": [
             1,
             1,
@@ -3181,7 +3181,7 @@
         {
           "name": "Bay",
           "source": "",
-          "texture": "Ranch/Art/Textures/horse_coat_bay.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_bay_points.jpg",
           "tint": [
             1,
             1,
