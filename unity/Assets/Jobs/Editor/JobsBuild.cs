@@ -82,6 +82,7 @@ namespace Jobs.EditorTools
                 catch (Exception e) { Debug.LogWarning($"[Jobs] {site.name} skipped: {e}"); }
             }
             Debug.Log($"[Jobs] job places: {Sites.Length} sites, {props} props, {people} coworkers");
+            foreach (Transform t in root) Debug.Log($"[Jobs] {t.name} ground {t.position.y:F2} m");
         }
 
         // ------------------------------------------------------------------ ground and models
@@ -99,10 +100,17 @@ namespace Jobs.EditorTools
             return best;
         }
 
+        /// <summary>Ground height: the top of what stands there (sidewalk, plaza, terrain), else the loaded terrain,
+        /// else the world's own height raster (World.EditorTools.WorldBuilder.GroundAt).</summary>
         static float Ground(float x, float z)
         {
+            if (Physics.Raycast(new Vector3(x, 600f, z), Vector3.down, out var hit, 900f, ~0, QueryTriggerInteraction.Ignore)
+                && hit.collider.GetComponentInParent<People.PersonInfo>() == null && hit.collider.transform.root.name != RootName
+                && hit.normal.y > 0.6f)
+                return hit.point.y;
             var t = TerrainAt(x, z);
-            return t != null ? t.SampleHeight(new Vector3(x, 0f, z)) + t.transform.position.y : 0f;
+            if (t != null) return t.SampleHeight(new Vector3(x, 0f, z)) + t.transform.position.y;
+            try { return World.EditorTools.WorldBuilder.GroundAt(x, z); } catch { return 34.85f; }    // the city's street level
         }
 
         static Vector3 OnGround(Vector3 p) { p.y = Ground(p.x, p.z); return p; }
@@ -182,6 +190,7 @@ namespace Jobs.EditorTools
                     look.y = Ground(look.x, look.z) + 1.2f;
                     cam.transform.position = eye;
                     cam.transform.LookAt(look);
+                    Debug.Log($"[Jobs] still {id}: eye {eye}, terrains {terrains.Length}");
                     t.gameObject.SetActive(false);
                     render(cam, Path.Combine(dir, $"jobs-{id}-before.png"));
                     t.gameObject.SetActive(true);

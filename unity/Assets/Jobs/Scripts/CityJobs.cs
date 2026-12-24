@@ -538,7 +538,8 @@ namespace Jobs
             GUI.depth = -40;
             if (Time.time < saidUntil && said.Length > 0 && !pageOpen)
             {
-                var r = new Rect(GameScreen.width * 0.12f, GameScreen.height * 0.26f, GameScreen.width * 0.76f, f * 3.2f);
+                float sy = shift != null ? EndRect().yMax + Unit * 0.3f : GameScreen.height * 0.26f;      // under the shift box and its End shift button
+                var r = new Rect(GameScreen.width * 0.12f, sy, GameScreen.width * 0.76f, f * 3.2f);
                 Box(r, new Color(0f, 0f, 0f, 0.6f));
                 RanchHud.Label(r, said, label);
             }
