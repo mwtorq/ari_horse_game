@@ -191,7 +191,7 @@ Farther out:
   the Riverside apartment towers (lobbies with brass mail boxes and parcels, a notice board, lifts, bikes by the stair door, a rug and bench under a pendant lamp, and a laundry room),
   the City Bank and the Post Office (both with halls you can walk into: the bank's marble banking hall has fluted columns, six tellers' windows, chandeliers and a round vault door, and the post office has clerk windows behind brass grilles, a wall of post boxes and writing desks, both lit by hanging lamps),
   a department store you walk into (hanging department signs under a grid of lit ceiling panels, perfume and jewelry counters by the door, a store directory, clothing rails, handbags, tables and mannequins, fitting rooms, a stockroom and a tea room at the back),
-  the Concert Hall (a glass foyer with a box office, glass chandeliers, a grand piano, an easel with the programme, a bar, a cloakroom and a balcony up a staircase),
+  the Concert Hall (a glass foyer with a polished stone floor and a box office, glass chandeliers, a grand piano, an easel with the programme, a bar, a cloakroom and a balcony up a staircase),
   the City Aquarium (a ticket hall under a whale skeleton with a jellyfish column, two galleries of tanks with info panels, a touch pool and a glass ocean tunnel through kelp, rocks and coral with fish, a ray and sharks overhead),
   the City Wheel (a glass ticket hall with a ticket board, a height chart for children, a queue line and a photo counter, and a boarding deck under the wheel),
   the Observatory (a hall with a brass orrery and a solar system mobile, star charts, a moon globe, a planetarium under a starry ceiling and a gallery of old telescopes),
@@ -202,7 +202,7 @@ Farther out:
   the City Zoo (with a Reptile House of terrariums with lizards on branches under heat lamps and name cards, vines from the beams, a rock-ringed turtle pool and a dark night room, and steps into the aviary),
   the Majestic Cinema (walk into its lobby: red carpet, a candy counter with a popcorn machine, popcorn tubs and a drinks fridge under a "NOW SHOWING" board, a horse film standee, lit posters and the doors to two screens),
   an ice rink (walk through the wood-floored skate hire hut, with skates hung in pairs, a wood stove, a cocoa stand and photos of past winter fairs, to the ice),
-  the City Pool (a lifeguard chair, life rings, a pool rules board, changing rooms with lockers, towels and showers, and a snack bar with its menu),
+  the City Pool (small white tiles with blue grout, a lifeguard chair, life rings, a pool rules board, changing rooms with lockers, towels and showers, and a snack bar with its menu),
   a carousel plaza (step up among round carved horses with manes, tails, ears, bridles and gold-trimmed saddles;
   a ticket booth) and the bronze Horse and Rider Plaza (every one of the 54 places on the World map now has a way in,
   and the new City Hall, arena stables, park café, office tower and tavern stand in their places in the city).

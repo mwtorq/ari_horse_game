@@ -569,7 +569,7 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
         tx = -1.8 + k * 1.2
         m.box("t_iron", (tx, ccy - cd / 2 - 2.0, 0.5), (0.2, 1.0, 1.0))
     for x, dw, dh in doors:
-        m.box("g_black", (x, y0 + 0.9, 0.012), (dw + 0.4, 1.4, 0.02))
+        m.box("g_black", (x, y0 + 0.9, 0.02), (dw + 0.4, 1.4, 0.02))
     # warm the gray lobbies (Unity stills, run 51504107870): wood panelling to door height round the main hall,
     # a brass rail on it, and a grid of lit ceiling panels
     for sx in (-1, 1):
@@ -1525,6 +1525,7 @@ def concert_hall(m):
     x0, x1, y0, y1 = hall(m, "LM_ConcertHall", 40.0, 9.0, 0.6, 8.6, fd, outer="c_fac_glass", inner="c_fac_glass",
                           floor="t_floor_check", ceil="t_ceiling", T=0.3, cy=-d / 2 + 7.5, base="c_pave", top=0.25,
                           door_frame="t_iron", lamps=[(-4, -15.5, 6.0), (4, -15.5, 6.0), (-16, -15.5, 3.2)])
+    tile_floor(m, x0, x1, y0, y1, 0.62, step=1.4)                         # polished stone under the rugs
     concert_foyer(m, x0, x1, y0, y1, 0.6)
     m.box("t_white", (0, -d / 2 + 8, 9.7), (42.0, 11.0, 0.5))
     m.box("t_white", (0, -d / 2 + 1.5, 5.6), (30.0, 3.0, 0.3))            # entrance canopy
@@ -2471,6 +2472,7 @@ def city_pool(m):
                               floor="t_floor_check", ceil="t_ceiling", T=0.3, cy=d / 2 - 4.0, top=0.3, base="c_pave",
                               lamps=[(-12.5, d / 2 - 4.0, 3.6), (0.0, d / 2 - 4.0, 3.6), (12.5, d / 2 - 4.0, 3.6)])
     m.box("c_roof", (0, d / 2 - 4.0, 5.3), (41.0, 8.0, 0.4))
+    tile_floor(m, px0, px1, py0, py1, 0.22, step=0.5, mat="t_white", grout="t_blue")   # small white pool tiles
     for k in range(8):
         dx = -17.5 + k * 5
         if min(abs(dx - x) for x, _, _ in pd) < 2.2:
