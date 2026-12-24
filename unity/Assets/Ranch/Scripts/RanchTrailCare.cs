@@ -10,7 +10,7 @@ namespace Ranch
     ///   past a patch of wildflowers (the sparkling gather spots, item "flower") shows "Let horse graze"; the
     ///   horse eats a little and the patch is gone until it grows back, as when you pick it.
     /// - "Need to be able to carry hay or other food items in your bag ... Also need to be able to carry water"
-    ///   (B538): at home by the barn, "Pack feed and water" on the three-dot list puts hay flakes and water jugs in
+    ///   (B538): at home by the barn, "Pack supplies" on the three-dot list puts hay flakes and water jugs in
     ///   the bag (free, up to 8 flakes and 6 jugs, B570; the flakes come out of the barn's hay, B571).
     /// - "Button on ellipses to be able to feed/water your horse while riding" (B539): "Feed and water" on the
     ///   three-dot list, while riding, gives the horse water and food from the bag: water jugs or spring water,
@@ -133,12 +133,12 @@ namespace Ranch
                 {
                     if (RanchHud.Button(RanchHud.MenuSlot(MenuRow), "Feed and water", button)) { RanchHud.MenuOpen = false; FeedFromBag(); }
                 }
-                else if (AtHome && RanchHud.Button(RanchHud.MenuSlot(MenuRow), "Pack feed and water", button)) { RanchHud.MenuOpen = false; Pack(); }
+                else if (AtHome && RanchHud.Button(RanchHud.MenuSlot(MenuRow), "Pack supplies", button)) { RanchHud.MenuOpen = false; Pack(); }
             }
 
             if (Time.time < saidUntil && !string.IsNullOrEmpty(said))
             {
-                var r = new Rect(Screen.width * 0.15f, Screen.height * 0.62f, Screen.width * 0.7f, Screen.height * 0.1f);
+                var r = new Rect(GameScreen.width * 0.15f, GameScreen.height * 0.62f, GameScreen.width * 0.7f, GameScreen.height * 0.1f);
                 GUI.color = new Color(0f, 0f, 0f, 0.6f);
                 RanchHud.Label(new Rect(r.x + 2f, r.y + 2f, r.width, r.height), said, text);
                 GUI.color = Color.white;
@@ -198,7 +198,7 @@ namespace Ranch
             if (parts.Count == 0)
             {
                 bool needs = h.Needs.thirst < 0.95f || h.Needs.hunger < 0.95f;
-                Say(needs ? "Nothing in your bag for " + HorseName(h) + ". Pack feed and water at the barn (three-dot list)."
+                Say(needs ? "Nothing in your bag for " + HorseName(h) + ". Pack supplies at the barn (three-dot list)."
                           : HorseName(h) + " is not hungry or thirsty.");
                 return;
             }

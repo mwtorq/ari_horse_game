@@ -106,7 +106,7 @@ namespace Ranch
         static Rect ShopButtonRect()
         {
             float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
-            return new Rect(h * 0.5f, Screen.height * 0.42f, h * 2.3f, h);
+            return new Rect(h * 0.5f, GameScreen.height * 0.42f, h * 2.3f, h);
         }
 
         GUIStyle topStyle, listStyle;
@@ -118,8 +118,8 @@ namespace Ranch
 
         static Rect PanelRect()
         {
-            float w = Mathf.Min(Ranch.RanchHud.PanelWidth(0.7f), Screen.height * 1.25f), h = Screen.height * 0.66f;
-            return new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f, w, h);
+            float w = Mathf.Min(Ranch.RanchHud.PanelWidth(0.7f), GameScreen.height * 1.25f), h = GameScreen.height * 0.66f;
+            return new Rect((GameScreen.width - w) / 2f, (GameScreen.height - h) / 2f, w, h);
         }
 
         /// <summary>True when a touch at this GUI point belongs to the shop screens, so it does not move the player.</summary>
@@ -159,7 +159,7 @@ namespace Ranch
                 for (int pass = 0; pass < 2; pass++)
                 {
                     float off = pass == 0 ? 2f : 0f;
-                    float hx = (Screen.width - total) / 2f + off, hy = hy0 + off;
+                    float hx = (GameScreen.width - total) / 2f + off, hy = hy0 + off;
                     GUI.color = pass == 0 ? new Color(0f, 0f, 0f, 0.6f) : Color.white;
                     GUI.DrawTexture(new Rect(hx, hy, ih, ih), RanchHud.Coin); hx += ih + gap * 0.5f;
                     Ranch.RanchHud.Label(new Rect(hx, hy, wc, ih), coinText, leftStyle); hx += wc + gap * 2f;
@@ -193,8 +193,8 @@ namespace Ranch
                     var favors = RanchQuests.Active();
                     int lines = today.Length + (main.Length > 0 ? 1 : 0) + Mathf.Max(1, favors.Count);
                     Rect q = PanelRect();
-                    q.height = Mathf.Min(Screen.height * 0.9f, u * (11.5f + 2.3f * lines));
-                    q.y = Mathf.Max(RanchHud.TopInset, (Screen.height - q.height) * 0.5f);
+                    q.height = Mathf.Min(GameScreen.height * 0.9f, u * (11.5f + 2.3f * lines));
+                    q.y = Mathf.Max(RanchHud.TopInset, (GameScreen.height - q.height) * 0.5f);
                     GUI.color = new Color(0f, 0f, 0f, 0.78f);
                     GUI.DrawTexture(q, Texture2D.whiteTexture);
                     GUI.color = Color.white;

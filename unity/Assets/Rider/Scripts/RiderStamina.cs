@@ -102,7 +102,7 @@ namespace Rider
         {
             float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
             float w = h * 1.9f;
-            return new Rect(Screen.width - h * 2.8f - h * 0.3f - w, Screen.height - h * 1.25f - h * 0.3f, w, h);
+            return new Rect(GameScreen.width - h * 2.8f - h * 0.3f - w, GameScreen.height - h * 1.25f - h * 0.3f, w, h);
         }
 
         void OnGUI()
