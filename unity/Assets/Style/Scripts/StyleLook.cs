@@ -340,6 +340,9 @@ namespace Style
             // Under the sea the water sets its own light and murk; leave those alone.
             bool openAir = !RenderSettings.fog || RenderSettings.fogMode == FogMode.Linear;
             Shader.SetGlobalFloat(StyleUnder, openAir ? 0f : 1f);           // sunlight nets on the sea floor
+            // Devices that draw without HDR (3 GB tier) cut colors off at white: the style shaders roll the top off.
+            var pipe = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+            Shader.SetGlobalFloat(StyleLDR, pipe != null && !pipe.supportsHDR ? 1f : 0f);
 
             // The sky material (the day clock's own copy while playing): a little deeper and bluer. A different
             // material in its place starts fresh.
@@ -708,6 +711,7 @@ namespace Style
 
         static readonly int StyleUnder = Shader.PropertyToID("_StyleUnder");
         static readonly int StyleSnow = Shader.PropertyToID("_StyleSnow");
+        static readonly int StyleLDR = Shader.PropertyToID("_StyleLDR");
 
         /// <summary>In fall and winter the seasons give broadleaf crowns their gold and rust leaves, but the crown's
         /// inner core stayed summer green and showed through as green patches. While the leaves are turned, the

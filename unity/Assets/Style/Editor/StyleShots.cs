@@ -110,6 +110,8 @@ namespace Style.EditorTools
             {
                 StyleLook.Restore();
             }
+            try { Ldr(cam, main, dir, render); }
+            catch (Exception e) { Debug.LogWarning("[Style] no-HDR shots failed: " + e); }
             try { Evening(cam, main, dir, render, views, grower); }
             catch (Exception e) { Debug.LogWarning("[Style] evening shots failed: " + e); }
             try { SeaShots(cam, dir, render); }
@@ -122,6 +124,38 @@ namespace Style.EditorTools
                 UnityEngine.Object.DestroyImmediate(go);
             }
             Debug.Log("[Style] before and after stills -> " + dir);
+        }
+
+        /// <summary>The ranch yard drawn the way 3 GB devices draw it, without HDR (style-ldr-yard-before/after.png),
+        /// since editor stills otherwise use HDR and never show colors cut off at white.</summary>
+        static void Ldr(Camera cam, Camera main, string dir, Action<Camera, string> render)
+        {
+            if (!global::Ranch.EditorTools.ShotFilter.Want("style-ldr-yard-after.png")) return;
+            var urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+            if (urp == null) return;
+            bool hdr = urp.supportsHDR, camHdr = cam.allowHDR;
+            try
+            {
+                urp.supportsHDR = false;
+                cam.allowHDR = false;
+                for (int pass = 0; pass < 2; pass++)
+                {
+                    string tag = pass == 0 ? "before" : "after";
+                    if (pass == 1) StyleLook.Apply();
+                    cam.transform.SetPositionAndRotation(main.transform.position, main.transform.rotation);
+                    render(cam, Path.Combine(dir, $"style-ldr-yard-{tag}.png"));
+                    var p = new Vector3(6f, GroundAt(6f, 17f) + 1.9f, 17f);
+                    var q = new Vector3(120f, GroundAt(120f, 22f) + 1.2f, 22f);
+                    cam.transform.SetPositionAndRotation(p, Quaternion.LookRotation(q - p));
+                    render(cam, Path.Combine(dir, $"style-ldr-lane-{tag}.png"));
+                    StyleLook.Restore();
+                }
+            }
+            finally
+            {
+                urp.supportsHDR = hdr;
+                cam.allowHDR = camHdr;
+            }
         }
 
         /// <summary>Sunset and night stills of the yard and the lane (style-<view>-sunset/night-before/after.png): the

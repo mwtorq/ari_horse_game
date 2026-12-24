@@ -557,7 +557,7 @@ void SplatmapFragment(
         + inputData.positionWS.x * 0.03;
     half strata = half(sin(dip * 0.31) + 0.7 * sin(dip * 0.83 + 1.9));
     albedo *= 1.0h + redrock * (0.11h * smoothstep(-0.5h, 0.5h, strata) - 0.055h);
-    half4 color = half4(albedo * light, alpha);
+    half4 color = half4(StyleKnee(albedo * light), alpha);
 
     SplatmapFinalColor(color, inputData.fogCoord);
 
