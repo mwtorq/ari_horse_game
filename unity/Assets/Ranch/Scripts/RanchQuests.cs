@@ -245,6 +245,9 @@ namespace Ranch
         {
             open = p;
             rewardLine = "";
+            // Coworkers at the city job places talk about their job instead of asking a favor (B748).
+            string said = Jobs.CityJobs.CoworkerLine(p.name);
+            if (said != null) { speech = said; return; }
             var f = FavorFor(p.name);
             int s = RanchStore.GetInt(Key(p.name), 0);
             if (s >= Paid) { speech = "Thanks again for today. Come and see me tomorrow."; return; }
