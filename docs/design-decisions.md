@@ -981,6 +981,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   Ask for the full set with `[shots: all]`.
   This replaces the default of all 440 stills on thread branches.
 - **Dec 24, 3:20 PM CST (B1124):** Main saves its own Android Library cache as well as ongoing, so every download keeps its APK without a cold 60-90 minute import (coordinator's pick over skipping the APK on main).
+- Dec 24, 5:15 PM CST (B1125): The Android Library cache leaves out Library/Bee and Library/Il2cppBuildCache, and main saves its own only when it has none; if eviction goes on, main's Android save is dropped (coordinator's pick).
 
 ## 22. Assets, licenses and secrets
 
