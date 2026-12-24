@@ -30,6 +30,10 @@ namespace Breeds
             public float size = 1f, legLength = 1f, wide = 1f, deep = 1f, neck = 1f, legs = 1f;
             /// <summary>Feathering, the long hair on the lower legs of heavy breeds: 0 none, 1 a Clydesdale's.</summary>
             public float feather;
+            /// <summary>Mane cut: "" as grown, "pulled" (shortened and neat), "roached" (cropped close, the Fjord).</summary>
+            public string mane;
+            /// <summary>Tail cut: "" as grown, "banged" (cut square above the hocks), "thin" (sparse and narrow).</summary>
+            public string tail;
             public Edit[] edits;
             public Coat[] coats;
         }
