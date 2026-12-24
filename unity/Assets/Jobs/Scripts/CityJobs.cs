@@ -645,7 +645,7 @@ namespace Jobs
             if (filter != null && RanchHud.Button(new Rect(p.x + pad, p.y + pad, u * 3.2f, u), "All jobs", button)) { filter = null; page = 0; }
 
             // Your jobs.
-            var info = new Rect(p.x + pad, p.y + pad + u * 1.15f, p.width - pad * 2f, u * 1.6f);
+            var info = new Rect(p.x + pad, p.y + pad + u * 1.15f, p.width - pad * 2f, u * 1.3f);
             Box(info, new Color(1f, 1f, 1f, 0.07f));
             int held = HeldCount;
             string names = "";
@@ -656,8 +656,8 @@ namespace Jobs
 
             // The list, a page at a time.
             float top = info.yMax + pad, bottom = p.yMax - u * 1.5f;
-            float rowH = Mathf.Max(u * 2.1f, Mathf.Min(u * 2.6f, (bottom - top) / 4f));
-            int per = Mathf.Max(1, Mathf.FloorToInt((bottom - top) / rowH));
+            float rowH = Mathf.Max(u * 1.75f, Mathf.Min(u * 2.6f, (bottom - top) / 4f));      // four to a page where they fit
+            int per = Mathf.Max(1, Mathf.FloorToInt((bottom - top) / rowH + 0.01f));      // + 0.01: rowH is often exactly a quarter
             int pages = Mathf.Max(1, (list.Count + per - 1) / per);
             page = Mathf.Clamp(page, 0, pages - 1);
             Vector3 me = player != null ? player.transform.position : transform.position;

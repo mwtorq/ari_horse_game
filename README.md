@@ -1,19 +1,30 @@
 # A Horse Chapter
 
-**A Horse Chapter** is a realistic 3D horse ranch game for **iPhone and iPad, and for Android phones and tablets**. You leave a New York apartment to take over your great-grandmother Nina's rundown ranch. You repair it, care for and ride your horses, tame wild ones, buy and breed more, compete in shows and championships, earn coins in town, and explore a large world with a country town, neighbor farms, a city, a desert, a tundra and a hidden city under the sea.
+**A Horse Chapter** is a realistic 3D horse ranch game for **iPhone and iPad, and for Android phones and tablets**.
+You leave a New York apartment to take over your great-grandmother Nina's rundown ranch.
+You repair it, care for and ride your horses, tame wild ones, buy and breed more, compete in shows and championships, earn coins in town, and explore a large world with a country town, neighbor farms, a city, a desert, a tundra and a hidden city under the sea.
 
-A Horse Chapter is being built in **Unity 6.3 LTS with URP**, in the [`unity/`](unity/) folder. Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
+A Horse Chapter is being built in **Unity 6.3 LTS with URP**, in the [`unity/`](unity/) folder.
+Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
 
 - **Bundle ID:** `com.timberwilde.ahorsechapter`
 - **Engine:** Unity `6000.3.29f1`, Universal Render Pipeline (fallback: Godot 4)
-- **Distribution:** unsigned IPA for SideStore, built on GitHub-hosted macOS runners (there is no Mac in the loop), and an APK for Android to install by hand, built on Linux runners. Neither is published to a store.
+- **Distribution:** unsigned IPA for SideStore, built on GitHub-hosted macOS runners (there is no Mac in the loop), and an APK for Android to install by hand, built on Linux runners.
+  Neither is published to a store.
 - **One game on both:** the iOS and Android builds come from the same Unity project and the same generated scene, and every feature ships on both (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 24, 2026 (through PR 494): in active development. Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*. Each merge reaches the dev download with the next `ongoing` build. Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check. The live status of each item, by backlog ID, is in [`docs/request-backlog.md`](docs/request-backlog.md).
+Status as of December 24, 2026 (through PR 494): in active development.
+Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
+Each merge reaches the dev download with the next `ongoing` build.
+Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
+The live status of each item, by backlog ID, is in [`docs/request-backlog.md`](docs/request-backlog.md).
 
 ## Screenshots
 
-These are stills rendered by the Unity build itself on CI, not captures from a phone, in the default (realistic) style. The first six rows are from run [51388819481](https://github.com/mwtorq/ari_horse_game/actions/runs/51388819481) (December 23, 2026); the ranch, house, opening and older town rows below them are from run [50634115913](https://github.com/mwtorq/ari_horse_game/actions/runs/50634115913) (December 20, 2026). Work is still in progress.
+These are stills rendered by the Unity build itself on CI, not captures from a phone, in the default (realistic) style.
+The first six rows are from run [51388819481](https://github.com/mwtorq/ari_horse_game/actions/runs/51388819481) (December 23, 2026);
+the ranch, house, opening and older town rows below them are from run [50634115913](https://github.com/mwtorq/ari_horse_game/actions/runs/50634115913) (December 20, 2026).
+Work is still in progress.
 
 | | |
 |---|---|
@@ -47,24 +58,49 @@ These are stills rendered by the Unity build itself on CI, not captures from a p
 ## The game
 
 ### The story
-You are a young rider living in a small New York City apartment. One evening at dusk, sitting on the couch with the city humming outside, your phone rings. It's Mom. Great-Grandma Nina has passed away, and she left you her farm in the country, a few hours' drive from the city. Mom sends photos: the farm as it was fifteen years ago, when you rode an old lesson horse there at age five, and the farm as it is now, worn and overgrown. Nina's horse is still there, waiting for you. Mom also passes on something Nina used to say: the town out there was like stepping into another world. There were strange lights some nights, horses that seemed to understand every word, and land that kept its secrets.
+You are a young rider living in a small New York City apartment.
+One evening at dusk, sitting on the couch with the city humming outside, your phone rings.
+It's Mom.
+Great-Grandma Nina has passed away, and she left you her farm in the country, a few hours' drive from the city.
+Mom sends photos: the farm as it was fifteen years ago, when you rode an old lesson horse there at age five, and the farm as it is now, worn and overgrown.
+Nina's horse is still there, waiting for you.
+Mom also passes on something Nina used to say: the town out there was like stepping into another world.
+There were strange lights some nights, horses that seemed to understand every word, and land that kept its secrets.
 
-You pack up and drive out. The car comes up the country lane, you step out into the yard, and the game is yours from there.
+You pack up and drive out.
+The car comes up the country lane, you step out into the yard, and the game is yours from there.
 
 ### Who you play
-Before the story starts you design your rider in the character creator: a girl or a boy, with your choice of skin tone, hair style and color, and a riding outfit. You also design your one starter horse, "Nana's horse," a Morgan. You pick its color from all nine classic coats (chestnut, bay, dapple gray, black, dun, buckskin, palomino, appaloosa and pinto) or dark brown and white, whether it is a mare, gelding or stallion, and Western or English tack. Then you name yourself, the horse and the farm (Emerald Pasture by default). Every option is unlocked from the start. The game plays in first person on foot, and the camera pulls back to show you in the saddle when you ride.
+Before the story starts you design your rider in the character creator: a girl or a boy, with your choice of skin tone, hair style and color, and a riding outfit.
+You also design your one starter horse, "Nana's horse," a Morgan.
+You pick its color from all nine classic coats (chestnut, bay, dapple gray, black, dun, buckskin, palomino, appaloosa and pinto) or dark brown and white, whether it is a mare, gelding or stallion, and Western or English tack.
+Then you name yourself, the horse and the farm (Emerald Pasture by default).
+Every option is unlocked from the start.
+The game plays in first person on foot, and the camera pulls back to show you in the saddle when you ride.
 
 ### What you do
-A Horse Chapter is about **caring for horses, riding them, competing with them and building up the ranch**, all in one large world that you are free to roam. There is no single path. On any day you choose what to do.
+A Horse Chapter is about **caring for horses, riding them, competing with them and building up the ranch**, all in one large world that you are free to roam.
+There is no single path.
+On any day you choose what to do.
 
 **The core loop**
-1. **Care:** feed, water, brush, wash and muck out after your horses. A well-kept horse is happy and performs. A hungry or thirsty horse won't sprint.
-2. **Ride and train:** take your horses out across the land. Galloping builds a horse's speed, and clean jumps build its jumping. Practice dressage moves anywhere, then ride a marked dressage test. Pay a trainer for lessons, or hire farmhands who train as part of their wage.
+1. **Care:** feed, water, brush, wash and muck out after your horses.
+   A well-kept horse is happy and performs.
+   A hungry or thirsty horse won't sprint.
+2. **Ride and train:** take your horses out across the land.
+   Galloping builds a horse's speed, and clean jumps build its jumping.
+   Practice dressage moves anywhere, then ride a marked dressage test.
+   Pay a trainer for lessons, or hire farmhands who train as part of their wage.
 3. **Earn:** win shows and championships, work shifts at a horse job in the city, do daily tasks and favors for the townsfolk, gather things in the wild, grow crops and sell at shops or your own farm stand.
-4. **Grow:** spend your coins on repairs, gear, clothes, upgrades, stablehands and more horses. Fill the barn by taming wild horses, buying from Rosa or breeding foals at Juan's. Level up toward level 50.
+4. **Grow:** spend your coins on repairs, gear, clothes, upgrades, stablehands and more horses.
+   Fill the barn by taming wild horses, buying from Rosa or breeding foals at Juan's.
+   Level up toward level 50.
 
 **A day on the ranch**
-A game day lasts 24 real minutes, from sunrise to midnight. You wake up in the ranch house. You feed and water the horses, perhaps turning one out to graze, and then the day is free. You might:
+A game day lasts 24 real minutes, from sunrise to midnight.
+You wake up in the ranch house.
+You feed and water the horses, perhaps turning one out to graze, and then the day is free.
+You might:
 - enter a show
 - ride to town to shop and talk to people
 - gather firewood, herbs, shells or crystals
@@ -73,13 +109,27 @@ A game day lasts 24 real minutes, from sunrise to midnight. You wake up in the r
 - do the day's tasks and favors
 - fuss over a horse with a wash, a brush and new tack
 
-You can sleep from 6 PM on. If you are still up at midnight, the day ends and you wake at home. The calendar runs through spring, summer, fall and winter, one game month (28 game days) each, and the land changes color with them.
+You can sleep from 6 PM on.
+If you are still up at midnight, the day ends and you wake at home.
+The calendar runs through spring, summer, fall and winter, one game month (28 game days) each, and the land changes color with them.
 
 **The ranch, from rundown to restored**
-The farm starts in the state of the "now" photo. Fence runs and the gate are broken, the barn roof has holes and stall gates hang off, the pump is seized and the trough leaks, and there are weeds and junk piles in the yard. The house was lived in until recently, so it is worn but not wrecked. You buy boards, nails and paint and fix the ranch spot by spot, until it looks like the photo from fifteen years ago. Along the way the ranch grows with you. You get a walk-in barn with six stalls, then a tack room, a food room, a wash rack, a kitchen garden and a farm stand. Later you can add an auto-care machine and hire stablehands.
+The farm starts in the state of the "now" photo.
+Fence runs and the gate are broken, the barn roof has holes and stall gates hang off, the pump is seized and the trough leaks, and there are weeds and junk piles in the yard.
+The house was lived in until recently, so it is worn but not wrecked.
+You buy boards, nails and paint and fix the ranch spot by spot, until it looks like the photo from fifteen years ago.
+Along the way the ranch grows with you.
+You get a walk-in barn with six stalls, then a tack room, a food room, a wash rack, a kitchen garden and a farm stand.
+Later you can add an auto-care machine and hire stablehands.
 
 **Horses**
-Every horse has its own name, breed, coat, sex and talents. There are 33 breeds, from a tiny Falabella to a Shire, six of them common and the other 27 rare, in nine classic coat colors, and they include the American Saddlebred with its rack gait. Sixteen more rare breeds are on the way, for 33 in all (*in progress*, PR 327). Wild herds roam the open land a short ride from the ranch. Win a wild horse's trust by stroking it (treats and hay speed it up), and ride it home to keep it. Rosa's Horse Sales in town has new horses every few days. Your horses wait in their own stalls, and you can whistle for one from anywhere in the world.
+Every horse has its own name, breed, coat, sex and talents.
+There are 33 breeds, from a tiny Falabella to a Shire, six of them common and the other 27 rare, in nine classic coat colors, and they include the American Saddlebred with its rack gait.
+Sixteen more rare breeds are on the way, for 33 in all (*in progress*, PR 327).
+Wild herds roam the open land a short ride from the ranch.
+Win a wild horse's trust by stroking it (treats and hay speed it up), and ride it home to keep it.
+Rosa's Horse Sales in town has new horses every few days.
+Your horses wait in their own stalls, and you can whistle for one from anywhere in the world.
 
 **Shows and championships**
 Each sport has a venue out in the countryside, with a host:
@@ -88,34 +138,104 @@ Each sport has a venue out in the countryside, with a host:
 - Olivia runs the barrel pen.
 - Abby runs the dressage arena.
 
-Rounds pay ribbons, coins and XP. Every two to five game days, the notice board in town announces a championship at one of the venues, where you ride against three rival riders from the neighbor farms. Prizes are coins and gems.
+Rounds pay ribbons, coins and XP.
+Every two to five game days, the notice board in town announces a championship at one of the venues, where you ride against three rival riders from the neighbor farms.
+Prizes are coins and gems.
 
 **Performing at the Grand Theater**
-In the city you can perform with your horses on the stage of the Grand Theater, at a 2 PM matinee and a 7:30 PM evening show every game day. Sign up with Marlowe, the stage manager, backstage, then ride a dressage-to-music or trick-riding act, or lead up to three of your horses loose in a liberty act. Good shows build your stage fame, move you from opening act to star of the Grand, and fill the house.
+In the city you can perform with your horses on the stage of the Grand Theater, at a 2 PM matinee and a 7:30 PM evening show every game day.
+Sign up with Marlowe, the stage manager, backstage, then ride a dressage-to-music or trick-riding act, or lead up to three of your horses loose in a liberty act.
+Good shows build your stage fame, move you from opening act to star of the Grand, and fill the house.
 
 **The secret**
-Somewhere in the northwest a cave runs from the forest toward the sea. At the back of it lies a hidden city on the sea floor that no map or overview gives away. Merfolk live there, along with mer-horses: part horse, part unicorn, part mermaid. They can only be won over with kelp. Once you own a mer-horse, Mary starts selling mer treats.
+Somewhere in the northwest a cave runs from the forest toward the sea.
+At the back of it lies a hidden city on the sea floor that no map or overview gives away.
+Merfolk live there, along with mer-horses: part horse, part unicorn, part mermaid.
+They can only be won over with kelp.
+Once you own a mer-horse, Mary starts selling mer treats.
 
 ### The world
-The world is a large, continuous mainland about 5.6 miles across (about 31 square miles), laid out from the user's own map, with no labels on the land. Your ranch sits near the middle. Close by are a small American country town and four neighbor farms (Heather's, Arianna's, Liz's and Willow), with the show grounds (all four venues side by side) and a beach a short ride away. Forests and a darker pine forest lie between them. Farther out:
-- a big **city** filling the northeast corner, about 1.3 square miles of blocks with towers downtown and lower streets farther out, small parks and 54 landmarks to find: Central Park with its bandshell (climb onto the stage among the band's chairs, a green room behind the shell) and a park café pavilion (a veranda, a café counter, an ice cream freezer and a boat hire desk), the City Hall clock tower and City Hall itself (a rotunda lobby with the city seal under a chandelier and four columns, twin stairs up to a gallery of past mayors, the clerk's counter, a council chamber with public seats, the mayor's office and a records room), Union Station (a concourse with ticket windows, a departures board, a hanging clock, benches, a newsstand and a cafe, with doors out to the platforms), the Bus Terminal (a waiting hall with a ticket counter, benches, a departures board and vending machines, beside covered bus bays where city buses wait), the City Museum (a dinosaur skeleton in the great hall, a painting gallery, statues, vases and a gilded sarcophagus, and a gift shop), the Public Library (reading tables with green lamps, rows of book stacks, a children's corner and a globe), the Courthouse (a hall with a statue of Justice, a courtroom with the judge's bench, jury box and gallery, and the clerk's office), St. Mary's Cathedral (walk in under the rose window: pews down a red aisle, the altar up three steps, a pulpit, organ pipes and candles), the Grand Theater (a foyer with a box office, a bar, posters and the doors "to the house"), the Opera House (a glass foyer under three gilt chandeliers, with a box office, a cloakroom, red sofas, posters, and stone stairs up both sides to a balcony bar), the Observation Tower (a round glass ticket hall at its foot with a lift up), the City Stadium (walk through the turnstiles and a lit tunnel hung with team banners onto the pitch with its goals, team benches and scoreboard), the Equestrian Center (ride into the indoor arena with its jumps, white rail, sponsor boards, lamps hung from the roof, a viewing stand and a judge's box, and walk down the stable row of ten stalls with tack on the wall), the City University (a Great Hall with long tables, portraits, a lectern and a college library, under the bell tower), the Botanic Garden (walk into the two glass greenhouse wings: planting beds, a lily pond and potting tables), Westgate Mall (ten shops with lit name boards along a concourse with a fountain, palms and a food court), the police station (front desk, offices, an interview room and a holding cell) and the fire station (three engines in the bay, turnout gear, a brass pole and a day room), the City Hospital (reception, waiting room, pharmacy, a ward of curtained beds and an exam room), the Market Hall, the Liberty Monument (a memorial room inside its base with bronze plaques, an eternal flame and a book of names), the Art Gallery (white rooms of landscapes, portraits and abstracts with name cards under track lights, sculptures on plinths and a roped-off back wall), the Convention Center (a horse expo hall: twelve exhibitors' stands with name boards, screens and banners under lighting trusses, a stage with a lectern and a coffee bar) and the Science Center (a round hall under the planetarium dome with a rocket, a globe and a pendulum, and a "How Things Work" wing with a DNA helix, hanging planets and push-button experiments), the Old Water Tower (a brick pump house at its feet and a ladder up to the catwalk round the tank), Lantern Street, a downtown office tower (a lobby with lifts, a café and a mail room), the Canal Bridge (steps down to a towpath under the arch, with a narrow boat moored), the City Arena (with a stable block of eight stalls and the Arena Café beside it), Old Town (low old streets by the horse market, on the country side, with The Old Horseshoe tavern: a long bar, a fireplace, tables and stairs up), the Liberty Tower skyscraper, the Harbor Point glass tower and the Crown Hotel (each with a lobby you walk into: lifts with brass doors, a reception desk, sofas, and a café, mail room, restaurant or bar down the sides), the Riverside apartment towers (lobbies with brass mail boxes, lifts and a laundry room), the City Bank and the Post Office (both with halls you can walk into: the bank's marble banking hall has fluted columns, six tellers' windows, chandeliers and a round vault door, and the post office has clerk windows behind brass grilles, a wall of post boxes and writing desks, both lit by hanging lamps), a department store you walk into (perfume and jewelry counters by the door, clothing rails, tables and mannequins, fitting rooms, a stockroom and a tea room at the back), the Concert Hall (a glass foyer with a box office, a bar, a cloakroom and a balcony up a staircase), the City Aquarium (a ticket hall, two galleries of tanks, a touch pool and a glass ocean tunnel with sharks overhead), the City Wheel (a glass ticket hall and a boarding deck under the wheel), the Observatory (a hall with a brass orrery, a planetarium under a starry ceiling and a gallery of old telescopes), a parking garage (walk up its ramps deck by deck to the roof; a lift lobby with a pay machine), the TV Tower (a round glass ticket hall with lifts, a souvenir shop and the tower's story on the walls), the Sports Center (walk into its arena: a foyer with tickets and snacks, a basketball court ringed by stands under a hanging scoreboard, and locker rooms), the City Zoo (with a Reptile House of terrariums, a turtle pool and a dark night room, and steps into the aviary), the Majestic Cinema (walk into its lobby: red carpet, a candy counter with a popcorn machine, lit posters and the doors to two screens), an ice rink (walk through the skate hire hut to the ice), the City Pool (changing rooms with lockers and showers, and a snack bar), a carousel plaza (step up among the horses; a ticket booth) and the bronze Horse and Rider Plaza (every one of the 54 places on the World map now has a way in; *in progress:* placing the new City Hall, arena stables, park café, office tower and tavern). It also has a Main Street of shops, a market square and the Grand Hotel, with the City Horse Market on the southwest edge where the road comes in and a gem mine just outside
+The world is a large, continuous mainland about 5.6 miles across (about 31 square miles), laid out from the user's own map, with no labels on the land.
+Your ranch sits near the middle.
+Close by are a small American country town and four neighbor farms (Heather's, Arianna's, Liz's and Willow), with the show grounds (all four venues side by side) and a beach a short ride away.
+Forests and a darker pine forest lie between them.
+Farther out:
+- a big **city** filling the northeast corner, about 1.3 square miles of blocks with towers downtown and lower streets farther out, small parks and 54 landmarks to find: Central Park with its bandshell (climb onto the stage among the band's chairs, a green room behind the shell) and a park café pavilion (a veranda, a café counter under a menu board with cakes under glass, an ice cream freezer, tables with flowers under green lamps, and a boat and bike hire desk with helmets),
+  the City Hall clock tower and City Hall itself (a rotunda lobby with the city seal under a chandelier and four columns, twin stairs up to a gallery of past mayors, the clerk's counter, a council chamber with public seats, the mayor's office and a records room),
+  Union Station (a concourse with ticket windows, a departures board, a hanging clock, an information kiosk, benches, luggage trolleys, a flower stall, a newsstand and a cafe, with signed doors out to the platforms),
+  the Bus Terminal (a waiting hall with a signed ticket counter, benches with luggage, a departures board, a route map, a clock, travel posters, a coffee kiosk and vending machines, beside numbered covered bus bays where city buses wait),
+  the City Museum (a dinosaur skeleton with an info stand in the great hall under banners, a big globe, a gallery of landscapes and portraits with name cards, statues, vases, two suits of armor and a gilded sarcophagus, and a gift shop),
+  the Public Library (reading tables with green lamps, rows of book stacks with subject signs, rolling ladders on the tall wall cases, leather armchairs, a newspaper rack, a children's corner and a globe),
+  the Courthouse (a hall with a statue of Justice and portraits of past judges, a wood-panelled courtroom with tall windows, flags, a clock, the judge's bench and gavel, jury box and gallery, and the clerk's office),
+  St. Mary's Cathedral (walk in under the rose window: stained glass in every window, saints in niches, a stone font, pews down a red aisle under candle chandeliers, the altar up three steps, a pulpit, organ pipes and candles),
+  the Grand Theater (a foyer with a box office, a bar, posters and the doors "to the house"),
+  the Opera House (a glass foyer under three gilt chandeliers, with a box office, a cloakroom, red sofas, posters, and stone stairs up both sides to a balcony bar),
+  the Observation Tower (a round glass ticket hall at its foot, with photos of the view and a roped way to the lift up),
+  the City Stadium (walk through the turnstiles and a lit tunnel hung with team banners onto the pitch with its goals, team benches and scoreboard),
+  the Equestrian Center (ride into the indoor arena with its jumps, white rail, sponsor boards, lamps hung from the roof, a viewing stand and a judge's box, and walk down the stable row of ten stalls with tack on the wall),
+  the City University (a Great Hall with long tables, portraits of past deans, college banners, candle chandeliers, a crest over the dais and a college library with leather sofas, green lamps and a globe, under the bell tower),
+  the Botanic Garden (walk into the two glass greenhouse wings: planting beds edged with labeled flowers, hanging baskets, potted ferns along the glass, a lily pond and potting tables),
+  Westgate Mall (ten shops with lit name boards and hanging name boards along a concourse with a fountain, palms, kiosk carts and a mall map, mannequins in the windows, and a food court with menus over the counters),
+  the police station (front desk under a badge and flags, offices, lockers, a coffee corner, the mounted unit's saddle racks, lost-horse posters, an interview room and a holding cell) and the fire station (three numbered engines in the bay, turnout gear, hoses and ladders on the walls, a brass pole and bell, a duty board and a day room with the station dog's bed),
+  the City Hospital (reception with signs, a waiting room with a TV, magazines, vending machines and wheelchairs, a pharmacy, a ward of curtained beds with drip stands and an exam room),
+  the Market Hall (a glass-roofed hall of market stalls: fruit, vegetables, flowers, cheese, bread, fish, honey and more in crates under striped awnings with name boards and scales, and a café at one end),
+  the Liberty Monument (a memorial room inside its base with bronze plaques, an eternal flame, wreaths, flags and a book of names under a coffered ceiling),
+  the Art Gallery (white rooms of landscapes, portraits and abstracts with name cards under track lights, sculptures on plinths and a roped-off back wall),
+  the Convention Center (a horse expo hall: twelve exhibitors' stands with name boards, screens and banners under lighting trusses, a stage with a lectern and a coffee bar) and the Science Center (a round hall under the planetarium dome with a rocket, a globe and a pendulum, and a "How Things Work" wing with a DNA helix, hanging planets and push-button experiments),
+  the Old Water Tower (a brick pump house at its feet with pumps, pipes and a tool rack and a ladder up to the catwalk round the tank),
+  Lantern Street, a downtown office tower (a lobby with its name in brass over the lifts, paintings, a café and a mail room),
+  the Canal Bridge (steps down to a towpath under the arch, with a narrow boat moored),
+  the City Arena (with a stable block of eight stalls with hay nets and tack trunks, saddles and bridles in the aisle, a wheelbarrow and lamps, and the Arena Café beside it with rosettes over the counter and a chalk menu),
+  Old Town (low old streets by the horse market, on the country side, with The Old Horseshoe tavern: a long bar under its sign with mugs and barrels, ceiling beams and lanterns, a fireplace with a horseshoe and logs, candlelit tables and stairs up),
+  the Liberty Tower skyscraper, the Harbor Point glass tower and the Crown Hotel (each with a lobby you walk into: the tower's name in brass over lifts with brass doors, security gates, paintings, a reception desk, sofas, and a café, mail room, restaurant or bar down the sides),
+  the Riverside apartment towers (lobbies with brass mail boxes and parcels, a notice board, lifts, bikes by the stair door, a rug and bench under a pendant lamp, and a laundry room),
+  the City Bank and the Post Office (both with halls you can walk into: the bank's marble banking hall has fluted columns, six tellers' windows, chandeliers and a round vault door, and the post office has clerk windows behind brass grilles, a wall of post boxes and writing desks, both lit by hanging lamps),
+  a department store you walk into (hanging department signs, perfume and jewelry counters by the door, a store directory, clothing rails, handbags, tables and mannequins, fitting rooms, a stockroom and a tea room at the back),
+  the Concert Hall (a glass foyer with a box office, glass chandeliers, a grand piano, an easel with the programme, a bar, a cloakroom and a balcony up a staircase),
+  the City Aquarium (a ticket hall under a whale skeleton with a jellyfish column, two galleries of tanks with info panels, a touch pool and a glass ocean tunnel through kelp, rocks and coral with fish, a ray and sharks overhead),
+  the City Wheel (a glass ticket hall with a ticket board, a height chart for children, a queue line and a photo counter, and a boarding deck under the wheel),
+  the Observatory (a hall with a brass orrery and a solar system mobile, star charts, a moon globe, a planetarium under a starry ceiling and a gallery of old telescopes),
+  a parking garage (walk up its ramps deck by deck to the roof, past painted bays with parked cars, numbered levels and strip lights;
+  a lift lobby with a pay machine),
+  the TV Tower (a round glass ticket hall with lifts under a "TO THE TOP" sign, a souvenir shop with a postcard spinner, a model of the tower in a glass case, a ring of ceiling lights and the tower's story on the walls),
+  the Sports Center (walk into its arena: a foyer with tickets, snacks and a trophy case, a basketball court with team benches and ball racks ringed by stands under a lit scoreboard, banners of past wins and rows of high lights, and locker rooms),
+  the City Zoo (with a Reptile House of terrariums with lizards on branches under heat lamps and name cards, vines from the beams, a rock-ringed turtle pool and a dark night room, and steps into the aviary),
+  the Majestic Cinema (walk into its lobby: red carpet, a candy counter with a popcorn machine, popcorn tubs and a drinks fridge under a "NOW SHOWING" board, a horse film standee, lit posters and the doors to two screens),
+  an ice rink (walk through the skate hire hut, with skates hung in pairs, a wood stove, a cocoa stand and photos of past winter fairs, to the ice),
+  the City Pool (a lifeguard chair, life rings, a pool rules board, changing rooms with lockers, towels and showers, and a snack bar with its menu),
+  a carousel plaza (step up among round carved horses with manes, tails, ears, bridles and gold-trimmed saddles;
+  a ticket booth) and the bronze Horse and Rider Plaza (every one of the 54 places on the World map now has a way in,
+  and the new City Hall, arena stables, park café, office tower and tavern stand in their places in the city).
+  It also has a Main Street of shops, a market square and the Grand Hotel, with the City Horse Market on the southwest edge where the road comes in and a gem mine just outside
 - **desert** dunes and a desert village to the southwest
 - snowy **tundra** and a winter village to the southeast
 - the sea, the cave and the hidden underwater city to the northwest, with the Point Lookout lighthouse on a headland, the fishing village of Gull Harbor with its pier and boats, a saltmarsh of reeds and shallow pools
-- the **north**: a road from Pine Hollow along the foothills to the city's west side, with the town of Fernhill, Mirror Lake (a shallow lake to wade, with a pier and a rowboat), castle ruins on a foothill, farm fields, and under the north rim an old quarry cut into the hillside and a ranger station with a fire lookout
+- the **north**: a road from Pine Hollow along the foothills to the city's west side, with the town of Fernhill, Mirror Lake (a shallow lake to wade, with a pier and a rowboat),
+  castle ruins on a foothill, farm fields, and under the north rim an old quarry cut into the hillside and a ranger station with a fire lookout
 - a much bigger, old-growth **Dark Forest** of tall, heavy pines with fallen trunks on its floor and its own sounds: ravens, a woodpecker and creaking trunks by day, an owl at night
 - a **river** running across the south from the east hills to the sea in a valley it has cut, crossed by a red covered bridge on the tundra road and by shallow fords a horse can wade, with a fishing spot (Fisher's Bend: a bench, a campfire and a rowboat) on its bank
+- **creeks, a second river and ponds** everywhere a horse might get thirsty: the Fern River runs from the north rim into Mirror Lake and on out to the sea, four creeks (Calloway Brook, Orchard Brook, Fox Run and Pine Brook) wind through the woods and farmland and cross the roads at shallow fords, and thirteen small ponds sit in every region, from Black Pond in the Dark Forest to Snowmelt Pond at the tundra's edge and a lone spring by Coyote Ranch.
+  Your horse wades in and drinks at any of them
 - **hill country** in the east with the Eastfield orchard and a timber lookout tower on the highest hill, the **Red Rock Canyon** of flat-topped red sandstone mesas to the south, the **pine woods** and a logging camp with its sawmill in the east, the **county fairground** with show barns, vendor tents and a cross-country course of logs and brush fences, and a **mountain pass** that climbs in switchbacks from the winter village to a hut on the saddle
 - the **mesa road** from the desert road through the town of Sagebrush, under a natural **stone arch** and past a field of rock spires into the canyon, with a camp on the canyon floor, a trail up to the **Mesa Overlook**, and the **Hidden Falls** with their pool at the canyon's head
 - in the **tundra**, a trail of cairns from the Winter Village to an igloo camp, the Aurora Lookout, and a **frozen lake** with ice-fishing huts and a trapper's cabin
 - in the **desert** (pushed into the south-west corner, and still the emptiest land), an **oasis** with palms at the end of a track, and an old well with a wagon wreck by the road
 - north-east of the desert, a **coast road** past Windmill Ridge and Seabreeze Farm to Driftwood Cove on the sea's south shore
 
-Along the long roads lie ten small towns (Pine Hollow, Copper Creek, Maple Ridge, Dry Wells, Bluebell, Gull Harbor, Eastfield, Fernhill, Sagebrush and Juniper Junction, a rail stop with its depot) and eighteen homesteads where you can pay to stay the night, or you can camp anywhere far from home. Six caves under the hills can be explored on horseback, with chambers, side branches, lanterns and gem veins. Signposts mark the road forks and road signs line the town streets. The map screen starts fogged and fills in as you explore. A place counts as found when you come within 165 ft of it and can see it, and a region (forest, desert, tundra, city, beach) when you ride into it. Once you have found a place you can fast-travel there with your horse.
+Along the long roads lie ten small towns (Pine Hollow, Copper Creek, Maple Ridge, Dry Wells, Bluebell, Gull Harbor, Eastfield, Fernhill, Sagebrush and Juniper Junction, a rail stop with its depot) and eighteen homesteads where you can pay to stay the night, or you can camp anywhere far from home.
+Six caves under the hills can be explored on horseback, with chambers, side branches, lanterns and gem veins.
+Signposts mark the road forks and road signs line the town streets.
+The map screen starts fogged and fills in as you explore.
+A place counts as found when you come within 165 ft of it and can see it, and a region (forest, desert, tundra, city, beach) when you ride into it.
+Once you have found a place you can fast-travel there with your horse.
 
 <p align="center"><img src="docs/screenshots/world-map.jpg" alt="The in-game world map" width="640"></p>
 
-*The in-game world map (the image the Map button shows, before the fog of discovery is drawn over it). North is up. The ranch and town are in the middle, with roads to the farms and venues around them. The sea and the coast are to the northwest, the gem mine (the round clearing) and the city to the northeast, desert to the southwest, tundra to the southeast, and the dark forest to the northeast of town. Like the game, the map does not show the hidden city under the sea.*
+*The in-game world map (the image the Map button shows, before the fog of discovery is drawn over it).
+North is up.
+The ranch and town are in the middle, with roads to the farms and venues around them.
+The sea and the coast are to the northwest, the gem mine (the round clearing) and the city to the northeast, desert to the southwest, tundra to the southeast, and the dark forest to the northeast of town.
+Like the game, the map does not show the hidden city under the sea.*
 
 ![A bird's-eye view of the world in Unity](docs/screenshots/world-overview.jpg)
 
@@ -139,22 +259,64 @@ Along the long roads lie ten small towns (Pine Hollow, Copper Creek, Maple Ridge
 | Walt, Nell | Training tracks, east of the ranch | Track hands: paid speed sessions |
 | Marina, Nereus, Coralyn | Underwater city | Merfolk: they swim over and hover face to face in front of you when you come near, each in their own place, arms relaxed at their sides |
 
-Each named person has a favor for you every day. Townsfolk, children and city crowds come and go with the time of day. People walk the town and city sidewalks in natural curves with their feet planted, and neighbours stop to chat. The named townsfolk have soft brown brows, light lashes and a natural inner lip like your rider, and their hats sit cleanly with no hair poking through, and lighter skin keeps a warm, natural tone in bright sun instead of bleaching to ivory. The background townsfolk's hair stays clean in sunlight, and they wear a mix of everyday clothes, so the same outfit doesn't keep turning up; the small towns, villages and homesteads have people out front, every shop has its keeper behind the counter (Gull Harbor, Eastfield, Juniper Junction, Fernhill and the city shops too), the fairground has visitors and the logging camp has loggers, all standing on open ground rather than on a roof or a woodpile, the big city has workers at every landmark and walkers on its sidewalks, busiest at the rush hours with a few still out late in the evening, nearly fifty different bodies are shared out so copies of one stand far apart and differ in height and hair shade, and every named person has their own face, hair, build and hat, and nobody stands or sways in step with the person next to them. People look at whoever they are chatting with and now and then glance at someone passing. Someone standing alone lets their gaze wander over the street with small, level turns of the head and shifts round a little from time to time instead of holding one pose.
+Each named person has a favor for you every day.
+Townsfolk, children and city crowds come and go with the time of day.
+People walk the town and city sidewalks in natural curves with their feet planted, and neighbours stop to chat.
+The named townsfolk have soft brown brows, light lashes and a natural inner lip like your rider, and their hats sit cleanly with no hair poking through, and lighter skin keeps a warm, natural tone in bright sun instead of bleaching to ivory.
+The background townsfolk's hair stays clean in sunlight, and they wear a mix of everyday clothes, so the same outfit doesn't keep turning up;
+the small towns, villages and homesteads have people out front, every shop has its keeper behind the counter (Gull Harbor, Eastfield, Juniper Junction, Fernhill and the city shops too),
+the fairground has visitors and the logging camp has loggers, all standing on open ground rather than on a roof or a woodpile, the big city has workers at every landmark and walkers on its sidewalks, busiest at the rush hours with a few still out late in the evening, nearly fifty different bodies are shared out so copies of one stand far apart and differ in height and hair shade, and every named person has their own face, hair, build and hat, and nobody stands or sways in step with the person next to them.
+People look at whoever they are chatting with and now and then glance at someone passing.
+Someone standing alone lets their gaze wander over the street with small, level turns of the head and shifts round a little from time to time instead of holding one pose.
 
-Travelers on horseback ride the country roads by day, one or two in sight at most: peddlers, trail riders, mail riders and camp cooks, each with a name, a horse of their own and a plain riding outfit. Ride or walk up and talk to them to buy road goods, sell what you have gathered, hear news of the land, or take on an errand.
+Travelers on horseback ride the country roads by day, one or two in sight at most: peddlers, trail riders, mail riders and camp cooks, each with a name, a horse of their own and a plain riding outfit.
+Ride or walk up and talk to them to buy road goods, sell what you have gathered, hear news of the land, or take on an errand.
 
 ### Progression
-- **Coins** are the everyday currency. **XP** only counts your progress and raises your level, up to 50; it is never spent, and selling things pays coins only. **Gems** are rare: won at championships, mined in the gem mine, found now and then in caves and shells, and one a day for finishing every task. They buy the better items in each shop.
+- **Coins** are the everyday currency.
+  **XP** only counts your progress and raises your level, up to 50; it is never spent, and selling things pays coins only.
+  **Gems** are rare: won at championships, mined in the gem mine, found now and then in caves and shells, and one a day for finishing every task.
+  They buy the better items in each shop.
 - Some things open with level: the farm stand and the auto-care machine at level 3, and dearer horse breeds at levels 3, 6 and 10.
 - Long-term goals: restore the whole ranch, fill the barn with trained horses of every breed, win championships in every sport, discover every place on the map, and find the city under the sea.
 
 ### The look
-Realism is the hard bar. The goal is a believable American countryside with real-proportioned horses and people, matte dry turf, hinged stall gates on posts and a rider who sits astride. It must never look blocky, voxel, bubbly or chibi. The look is judged against the concept art in [`media/`](media/), above all the "farm fifteen years ago" frame. Every model, texture and sound is free (CC0, CC BY or MIT), the Signika font is free under the SIL Open Font License, and all are credited in [`unity/THIRD_PARTY_NOTICES.md`](unity/THIRD_PARTY_NOTICES.md).
+Realism is the hard bar.
+The goal is a believable American countryside with real-proportioned horses and people, matte dry turf, hinged stall gates on posts and a rider who sits astride.
+It must never look blocky, voxel, bubbly or chibi.
+The look is judged against the concept art in [`media/`](media/), above all the "farm fifteen years ago" frame.
+Every model, texture and sound is free (CC0, CC BY or MIT), the Signika font is free under the SIL Open Font License, and all are credited in [`unity/THIRD_PARTY_NOTICES.md`](unity/THIRD_PARTY_NOTICES.md).
 
-A second, brighter **drawn style** is in every download: a "Style" switch on the three-dot list flips between the current look and one with warmer sun, cool soft shade, deeper greens and sky blues, a blue distance haze and cleaner, richer ground, barn and town textures, softer and fuller tree crowns, and a turquoise sea with surf at the shore. Horse and people models stay as they are; they only take the softer light. The drawn style adds drawn shading with a rim light on scenery, horses and people, drawn leaf clumps, grass and flowers, a drawn sky with cloud banks, banded sea color, and surfaces repainted as flat, crisp dabs of color. Tree crowns are painted leaf clumps, clouds have soft gray undersides, the grass is taller and denser with daisies, and rocks are painted in soft pink-beige planes. The sky has puffy flat-bottomed clouds, turns peach and pink at sunset, and nights are a readable moonlit blue under a starry deep blue sky. Tree trunks have drawn bark, and the ranch house walls and roof are cleaner painted surfaces. Far tree lines and pine trees are painted to match the trees up close. City streets and pavements are evenly painted in a lighter blue-gray. City building fronts are painted in lighter cream and sand tones, and glass towers in clear blue glass. Paths are a clear sand color that no longer washes out to white in full sun on a device, and in fall and winter the inside of tree crowns turns golden brown with the leaves. Fall leaves are painted in rust, orange and gold, and fallen leaves lie on the fall ground. In winter the ground is under snow, with soft drifts, blue shade and dry grass showing through. Horses and people tromp through the snow: each step leaves a print that fades after a few seconds and kicks up a puff of snow. In winter the trees keep dry brown leaves with snow lying on top. Under the sea, the sea city fades into blue-green murk with depth on phones and iPads too, in both looks. With the drawn style, sunlight through the waves draws a moving net of bright lines across the sea floor and the tops of the ruins. The sea city's columns are carved like real stone: a moulded round base, a fluted shaft that narrows toward the top, and a flared capital. Its arches are smooth curved bands with a keystone. The sea floor shows soft sand ripples. Its kelp forests grow olive and golden brown, as real kelp does, and the domes and columns keep a sunlit side under the water. The domes and plinths are built of calm, fitted stone blocks, and the columns are pearly shell. Soft shafts of sunlight slant down through the water and drift as you swim. Pine trees carry dense, bristly boughs of short needles in deep blue-green. In fall and winter the ground is painted in matte golden and straw tones (this fixes ground that turned white on a device in those seasons with the drawn style). Work on the drawn style goes on (B449).
+A second, brighter **drawn style** is in every download: a "Style" switch on the three-dot list flips between the current look and one with warmer sun, cool soft shade, deeper greens and sky blues, a blue distance haze and cleaner, richer ground, barn and town textures, softer and fuller tree crowns, and a turquoise sea with surf at the shore.
+Horse and people models stay as they are; they only take the softer light.
+The drawn style adds drawn shading with a rim light on scenery, horses and people, drawn leaf clumps, grass and flowers, a drawn sky with cloud banks, banded sea color, and surfaces repainted as flat, crisp dabs of color.
+Tree crowns are painted leaf clumps, clouds have soft gray undersides, the grass is taller and denser with daisies, and rocks are painted in soft pink-beige planes.
+The sky has puffy flat-bottomed clouds, turns peach and pink at sunset, and nights are a readable moonlit blue under a starry deep blue sky.
+Tree trunks have drawn bark, and the ranch house walls and roof are cleaner painted surfaces.
+Far tree lines and pine trees are painted to match the trees up close.
+City streets and pavements are evenly painted in a lighter blue-gray.
+City building fronts are painted in lighter cream and sand tones, and glass towers in clear blue glass.
+Paths are a clear sand color that no longer washes out to white in full sun on a device, and in fall and winter the inside of tree crowns turns golden brown with the leaves.
+Fall leaves are painted in rust, orange and gold, and fallen leaves lie on the fall ground.
+In winter the ground is under snow, with soft drifts, blue shade and dry grass showing through.
+Horses and people tromp through the snow: each step leaves a print that fades after a few seconds and kicks up a puff of snow.
+In winter the trees keep dry brown leaves with snow lying on top.
+Under the sea, the sea city fades into blue-green murk with depth on phones and iPads too, in both looks.
+With the drawn style, sunlight through the waves draws a moving net of bright lines across the sea floor and the tops of the ruins.
+The sea city's columns are carved like real stone: a moulded round base, a fluted shaft that narrows toward the top, and a flared capital.
+Its arches are smooth curved bands with a keystone.
+The sea floor shows soft sand ripples.
+Its kelp forests grow olive and golden brown, as real kelp does, and the domes and columns keep a sunlit side under the water.
+The domes and plinths are built of calm, fitted stone blocks, and the columns are pearly shell.
+Soft shafts of sunlight slant down through the water and drift as you swim.
+Looking up, the sea's surface glows with rippling light and a soft sun spot.
+Pine trees carry dense, bristly boughs of short needles in deep blue-green.
+In fall and winter the ground is painted in matte golden and straw tones (this fixes ground that turned white on a device in those seasons with the drawn style).
+Work on the drawn style goes on (B449).
 
 ### The full design and how much is built
-The game's scope is the 42-point design in [`docs/game-design-42.md`](docs/game-design-42.md) plus the request backlog. This is where each point stands:
+The game's scope is the 42-point design in [`docs/game-design-42.md`](docs/game-design-42.md) plus the request backlog.
+This is where each point stands:
 
 | # | Design point | Status |
 |---|---|---|
@@ -193,20 +355,44 @@ Still wanted beyond the 42 points: cloud accounts and saves across devices (scaf
 
 ## Download the dev build
 
-The latest build of the `ongoing` branch is published to the prerelease **[`unity-dev-latest`](https://github.com/mwtorq/ari_horse_game/releases/tag/unity-dev-latest)** as `AHorseChapter-dev-unsigned.ipa`. Install it with SideStore. The release notes name the GitHub Actions run that built it and list the pull requests and commits it added.
+The latest build of the `ongoing` branch is published to the prerelease **[`unity-dev-latest`](https://github.com/mwtorq/ari_horse_game/releases/tag/unity-dev-latest)** as `AHorseChapter-dev-unsigned.ipa`.
+Install it with SideStore.
+The release notes name the GitHub Actions run that built it and list the pull requests and commits it added.
 
-The **Android** build of the same commit is on the same page as `AHorseChapter-dev.apk`. Download it on the phone or tablet, open it and allow the install ("install unknown apps" for the browser or files app). It needs a 64-bit ARM device. A new APK installs over the old one and keeps its saves; the notes' "Android APK" line names the run that built it.
+The **Android** build of the same commit is on the same page as `AHorseChapter-dev.apk`.
+Download it on the phone or tablet, open it and allow the install ("install unknown apps" for the browser or files app).
+It needs a 64-bit ARM device.
+A new APK installs over the old one and keeps its saves; the notes' "Android APK" line names the run that built it.
 
-Feature-branch builds go to `unity-dev-preview`, and the world map branch goes to `unity-dev-world`. Use those only for testing a branch.
+Feature-branch builds go to `unity-dev-preview`, and the world map branch goes to `unity-dev-world`.
+Use those only for testing a branch.
 
 ## What's in the game (feature by feature)
 
 ### Start, profiles and saves
-- **Title screen** with Continue, New game and Profiles. Several profiles per device, each with its own rider name and farm name (default Emerald Pasture). New game asks to confirm; profiles can be deleted.
+- **Title screen** with Continue, New game and Profiles.
+  Several profiles per device, each with its own rider name and farm name (default Emerald Pasture).
+  New game asks to confirm; profiles can be deleted.
 - **Autosave** every 10 seconds and when the app is paused: your spot in the world, coins, XP, gems, items, horses and their needs, stalls, troughs, repairs, crops, clothes and map progress, all per profile.
-- **Crash marker:** if the app closed unexpectedly, the next launch shows the last step it reached, with memory figures, to help find iPad crashes. On 3 GB devices the game also clears out unused memory whenever its footprint climbs. There, land, buildings and people far from you are switched off and come back as you approach. On every device, world pieces load as you ride toward them and are let go behind you, so land you cannot see is not kept in memory.
-- **Memory tiers** for smaller devices: on iPads and phones with 3 to 4 GB of memory the game lowers render scale, texture size, shadows, grass and draw distance so it stays open (sized for a 9th-gen iPad). On 3 GB devices only the land within about two thirds of a mile is drawn, and the game reads how much memory iOS still allows it and cuts texture size, shadows and render size in steps before iOS would close it. The crash line carries those iOS figures.
-- **Fewer words on screen:** a three-dot button (top right) holds Map, Tasks, Call horse and the look setting (on an upright phone the list opens as a compact grid of two columns at the top, so it covers little of the view); coins and gems are icons with numbers. The words size and place themselves from the screen's size, shape and safe area: on a narrow screen (an iPad window, split view or portrait) text shrinks, and the status lines (ranch repairs, an open championship, the clock, coins) stack one under another instead of sharing a row, so nothing overlaps or is cut off. Every note and button measures its own words: text too long for its place is drawn smaller, and a note that still does not fit gets a taller box (the repair note sits fully above its button). Buttons and panels also size themselves from the screen's shape, so they fit side by side in a narrow window. The iPhone now turns between portrait and landscape with the phone, as the iPad does. The coins and the time of day keep one fixed place at the top center on every device, either way up. On a phone held upright the words keep a readable size, the title menu hides the game's own words under it, and buttons keep clear of the notch and the home bar.
+- **Crash marker:** if the app closed unexpectedly, the next launch shows the last step it reached, with memory figures, to help find iPad crashes.
+  On 3 GB devices the game also clears out unused memory whenever its footprint climbs.
+  There, land, buildings and people far from you are switched off and come back as you approach.
+  On every device, world pieces load as you ride toward them and are let go behind you, so land you cannot see is not kept in memory.
+  Shops, city landmarks, caves and farms work the same way: their models load as you come near and leave memory once you are far away.
+  So do the bodies of people more than about 280 yards away.
+  Longer sound effects stay compressed in memory.
+  Three-dot list > Memory shows how much memory the game uses now and the highest it has reached in each place, for play tests on the iPad.
+  Each building's model is held in memory only once, with no extra copies, which saves about 220 MB.
+- **Memory tiers** for smaller devices: on iPads and phones with 3 to 4 GB of memory the game lowers render scale, texture size, shadows, grass and draw distance so it stays open (sized for a 9th-gen iPad).
+  On 3 GB devices only the land within about two thirds of a mile is drawn, and the game reads how much memory iOS still allows it and cuts texture size, shadows and render size in steps before iOS would close it.
+  The crash line carries those iOS figures.
+- **Fewer words on screen:** a three-dot button (top right) holds Map, Tasks, Call horse and the look setting (on an upright phone the list opens as a compact grid of two columns at the top, so it covers little of the view); coins and gems are icons with numbers.
+  The words size and place themselves from the screen's size, shape and safe area: on a narrow screen (an iPad window, split view or portrait) text shrinks, and the status lines (ranch repairs, an open championship, the clock, coins) stack one under another instead of sharing a row, so nothing overlaps or is cut off.
+  Every note and button measures its own words: text too long for its place is drawn smaller, and a note that still does not fit gets a taller box (the repair note sits fully above its button).
+  Buttons and panels also size themselves from the screen's shape, so they fit side by side in a narrow window.
+  The iPhone now turns between portrait and landscape with the phone, as the iPad does.
+  The coins and the time of day keep one fixed place at the top center on every device, either way up.
+  On a phone held upright the words keep a readable size, the title menu hides the game's own words under it, and buttons keep clear of the notch and the home bar.
 
 ### Character creator
 - Runs at the start of every new game and new profile, and later from **Menu > Change look**.
@@ -216,146 +402,417 @@ Feature-branch builds go to `unity-dev-preview`, and the world map branch goes t
 - A live 3D view of the real rider and horse that you can drag to turn while you design.
 
 ### Opening story
-- A **3D New York apartment at dusk**: brick walls, radiator, moving boxes, a New York city view out the window: brick walk-ups of different heights and shapes (stepped, set back, L-shaped), with painted sash windows, weathered and rain-streaked walls that darken toward the street, chimneys, penthouses and wooden water towers on their roofs, and beyond them a skyline of setback towers, a needle-topped tower and glass towers under a pink dusk sky, with lights coming on in the windows. Your own rider sits on the couch holding a pink phone.
+- A **3D New York apartment at dusk**: brick walls, radiator, moving boxes, a New York city view out the window: brick walk-ups of different heights and shapes (stepped, set back, L-shaped),
+  with painted sash windows, weathered and rain-streaked walls that darken toward the street, chimneys, penthouses and wooden water towers on their roofs, and beyond them a skyline of setback towers, a needle-topped tower and glass towers under a pink dusk sky, with lights coming on in the windows.
+  Your own rider sits on the couch holding a pink phone.
 - A phone call from Mom about Great-Grandma Nina's farm, with messages and **then-and-now photos** of the farm, rendered live from the actual ranch (repaired, then rundown).
-- A hint that the town is "like another world" (strange lights, horses that seem to understand you), without giving away the hidden sea city. No eerie sound goes with it: the one cue is a short, soft, bright chime on the drive in.
-- The phone's pages (a video of you riding at age five, the ringing call, Mom's messages and photos) are shown on the 3D phone's glass, and you tap them there. Your rider holds the phone in one hand, the phone resting on her palm with each finger bent round its far edge and the thumb along the near edge, the other hand on her lap, with framed prints of the farm on the wall behind her. The apartment is furnished like a home: display shelves with a horse figure, a photo, a plant and an unpacked box, and a reading chair by the window, each standing in its own soft shade on the floor.
-- Your rider's **face reacts** through the call: shock, then sadness at the news; she cries (brows pinched up, lowered lids, a trembling mouth, wet eyes, and a tear from each eye that wells and runs down the cheek, wide enough to see from the normal camera); then a tearful smile at the horse, and resolve. Each expression glides into the next, with blinks and a softly moving mouth as she talks. The camera moves around your rider's head, never through it.
-- A **car ride** up the country lane to the ranch, kicking up a thin trail of dust; the car leans into the bend, dips its nose as it brakes and rocks to rest by the yard, the door shuts, and the view comes down from the yard to your own eyes beside the driver's door, with no fade to black. Quiet New York sounds through the window (a distant horn now and then), phone and car sounds; the world's own background stays silent until you reach the ranch. Mom's and the story's words come in the game's speech bubble, which sizes itself to each statement (small for a short line, taller for a long one) and sits along the top or bottom edge, off the phone and your rider's face. Only the Skip button shows during the opening (no coins, gems or other notes), and it appears from the second time the opening plays on a device (the first play on a new device can't be skipped).
-- The **family car stays parked** in the drive after the opening, and you can drive it ("Drive the car" / "Get out"). Where you leave it is saved.
+- A hint that the town is "like another world" (strange lights, horses that seem to understand you), without giving away the hidden sea city.
+  No eerie sound goes with it: the one cue is a short, soft, bright chime on the drive in.
+- The phone's pages (a video of you riding at age five, the ringing call, Mom's messages and photos) are shown on the 3D phone's glass, and you tap them there.
+  Your rider holds the phone in one hand, the phone resting on her palm with each finger bent round its far edge and the thumb along the near edge, the other hand on her lap, with framed prints of the farm on the wall behind her.
+  The apartment is furnished like a home: display shelves with a horse figure, a photo, a plant and an unpacked box, and a reading chair by the window, each standing in its own soft shade on the floor.
+- Your rider's **face reacts** through the call: shock, then sadness at the news;
+  she cries (brows pinched up, lowered lids, a trembling mouth, wet eyes, and a tear from each eye that wells and runs down the cheek, wide enough to see from the normal camera);
+  then a tearful smile at the horse, and resolve.
+  Each expression glides into the next, with blinks and a softly moving mouth as she talks.
+  The camera moves around your rider's head, never through it.
+- A **car ride** up the country lane to the ranch, kicking up a thin trail of dust; the car leans into the bend, dips its nose as it brakes and rocks to rest by the yard, the door shuts, and the view comes down from the yard to your own eyes beside the driver's door, with no fade to black.
+  Quiet New York sounds through the window (a distant horn now and then), phone and car sounds; the world's own background stays silent until you reach the ranch.
+  Mom's and the story's words come in the game's speech bubble, which sizes itself to each statement (small for a short line, taller for a long one) and sits along the top or bottom edge, off the phone and your rider's face.
+  Only the Skip button shows during the opening (no coins, gems or other notes), and it appears from the second time the opening plays on a device (the first play on a new device can't be skipped).
+- The **family car stays parked** in the drive after the opening, and you can drive it ("Drive the car" / "Get out").
+  Where you leave it is saved.
 
 ### The ranch
 - Walk the ranch in first person: farmhouse, gambrel barn, board fences, gates that swing open, a home pasture, trees and wildflower meadows on matte, dry turf.
-- **Rundown at the start, repaired by you:** broken fence runs and gate, broken stall gates and roof holes in the barn, a seized pump and leaky trough, tired paint, a sagging gutter, loose porch boards, weeds and junk piles. Each spot is fixed with boards, nails and paint (bought at Mark's Equipment) and a short hold-to-fix action. Finishing all of them pays a bonus, and the ranch then matches the "farm fifteen years ago" photo.
-- **Walk-in barn** with a center aisle and six stalls with plank partitions and hinged gates on posts. Ride a horse into a free stall and get off to make it that horse's stall; it starts there in later games. Bedding, water buckets, lamps, hay bales, the hand pump and trough are inside.
-- **Tack room and food room** in the barn's lean-to, with their own outside door: saddle racks, bridles, blankets and a trunk in front; hay stack, grain drums and sacks behind. The food room runs to the back of the barn and has a walk-through door onto the end of the aisle.
-- **Practice arena:** a fenced ring beside the home pasture where two buttons put jumps and barrels up or away (buy more at Mark's). The old fence stands whole and only looks worn until you mend it.
-- **Walk-in ranch house:** a front door that swings open, a kitchen side door toward the barn, hall with stairs, living room with a brick fireplace, farm kitchen, mudroom, and upstairs your bedroom, Nina's old room and a bathroom. Furnished and lived in, with room to move easily through its doors and halls.
-- **Day clock:** a game day lasts 24 real minutes, with the sun moving across the sky. From 6 PM on, sleep in your bed to skip to morning. At midnight, if you are still up, the screen fades and you wake beside your bed at 6:30 AM (a horse you were riding goes home). After waking, "Out to porch" takes you straight to the front porch. Daylight follows the season: summer stays bright through the afternoon, with sunset until 9 PM and full dark at 11 PM, and winter days are shorter. Morning birds, a dawn rooster, and owls and crickets at night follow the clock.
-- **Seasons:** four seasons of one game month (28 game days, four weeks) each, so a game year is four months, starting on spring, day 1. The clock shows the season and its day, and the year from the second year on. Championship Grand Finals still come every three game weeks. The grass, wildflowers and broadleaf trees change color (fresh lime-green spring, sun-dried golden-green summer, gold and rust fall with fallen leaves lying in the grass, snow-covered winter: snow on the ground with dry straw showing through, out across the farm fields too, grass clumps sunk low in the drifts, in the same white as the snow around them with only dry tips showing, snow on the roofs, dirt paths with soft-edged patches of old, crusty snow and grass that thins out raggedly toward them, and a few dark brown leaves left on the trees, with only a light dusting of snow, so far trees never look like white blossom), and the sky and fog shift with them (in winter the snow brightens the light, so snowfields read white in low winter sun). In winter, footprints and hoof prints show in the snow, in both looks. The tundra keeps its snow all year.
-- **Kitchen garden:** six raised beds in the picket-fenced yard. Buy carrot or lettuce seeds and a watering can at the garden center, plant, water once a day from the pump, and harvest carrots (horse treats) or lettuce to sell. Extras: a rake, nutrients, and fast-grow and big-grow elixirs for faster or bigger crops.
-- **Push reel mower** (10 coins at Mark's): mow tall grass and wildflowers to lawn for a little XP and bundles of cut grass. Mowed ground grows back after three game days.
+- **Rundown at the start, repaired by you:** broken fence runs and gate, broken stall gates and roof holes in the barn, a seized pump and leaky trough, tired paint, a sagging gutter, loose porch boards, weeds and junk piles.
+  Each spot is fixed with boards, nails and paint (bought at Mark's Equipment) and a short hold-to-fix action.
+  Finishing all of them pays a bonus, and the ranch then matches the "farm fifteen years ago" photo.
+- **Walk-in barn** with a center aisle and six stalls with plank partitions and hinged gates on posts.
+  Ride a horse into a free stall and get off to make it that horse's stall; it starts there in later games.
+  Bedding, water buckets, lamps, hay bales, the hand pump and trough are inside.
+- **Tack room and food room** in the barn's lean-to, with their own outside door: saddle racks, bridles, blankets and a trunk in front; hay stack, grain drums and sacks behind.
+  The food room runs to the back of the barn and has a walk-through door onto the end of the aisle.
+- **Practice arena:** a fenced ring beside the home pasture where two buttons put jumps and barrels up or away (buy more at Mark's).
+  The old fence stands whole and only looks worn until you mend it.
+- **Walk-in ranch house:** a front door that swings open, a kitchen side door toward the barn, hall with stairs, living room with a brick fireplace, farm kitchen, mudroom, and upstairs your bedroom, Nina's old room and a bathroom.
+  Furnished and lived in, with room to move easily through its doors and halls.
+- **Day clock:** a game day lasts 24 real minutes, with the sun moving across the sky.
+  From 6 PM on, sleep in your bed to skip to morning.
+  At midnight, if you are still up, the screen fades and you wake beside your bed at 6:30 AM (a horse you were riding goes home).
+  After waking, "Out to porch" takes you straight to the front porch.
+  Daylight follows the season: summer stays bright through the afternoon, with sunset until 9 PM and full dark at 11 PM, and winter days are shorter.
+  Morning birds, a dawn rooster, and owls and crickets at night follow the clock.
+- **Seasons:** four seasons of one game month (28 game days, four weeks) each, so a game year is four months, starting on spring, day 1.
+  The clock shows the season and its day, and the year from the second year on.
+  Championship Grand Finals still come every three game weeks.
+  The grass, wildflowers and broadleaf trees change color (fresh lime-green spring, sun-dried golden-green summer, gold and rust fall with fallen leaves lying in the grass, snow-covered winter: snow on the ground with dry straw showing through, out across the farm fields too, grass clumps sunk low in the drifts, in the same white as the snow around them with only dry tips showing, snow on the roofs, dirt paths with soft-edged patches of old, crusty snow and grass that thins out raggedly toward them, and a few dark brown leaves left on the trees, with only a light dusting of snow, so far trees never look like white blossom),
+  and the sky and fog shift with them (in winter the snow brightens the light, so snowfields and shaded slopes read white in low winter sun).
+  In winter, footprints and hoof prints show in the snow, in both looks.
+  The tundra keeps its snow all year.
+- **Kitchen garden:** six raised beds in the picket-fenced yard.
+  Buy carrot or lettuce seeds and a watering can at the garden center, plant, water once a day from the pump, and harvest carrots (horse treats) or lettuce to sell.
+  Extras: a rake, nutrients, and fast-grow and big-grow elixirs for faster or bigger crops.
+- **Push reel mower** (10 coins at Mark's): mow tall grass and wildflowers to lawn for a little XP and bundles of cut grass.
+  Mowed ground grows back after three game days.
 - **Wash rack** behind the barn for washing a horse.
-- **Farm stand** by the ranch gate (from level 3): put things from your bag on it and open it. Between 8 AM and 6 PM customers buy at 1.5 times the shop price and the coins wait in the till. An OPEN / CLOSED chalkboard shows its state.
-- **Horses with live faces:** they blink, turn an ear back to the rider or out to a sound, prick both ears when you walk up, and lay them back at a flat gallop. They breathe, quietly at rest and hard with wide nostrils after a gallop. Standing or walking, they swish their tails at flies. Their manes and forelocks bounce with each step and swing out in turns. Standing loose, a horse now and then lifts its head to look at something and paws the ground.
-- **Two barn cats** that get up now and then, walk along the aisle to another spot (moving off and stopping gently, turning on a curve with the head leading), stand and look about, then lower themselves into a sit with the tail curled round, and wash when you are not looking. (Checked in stills: "cats are good".)
+- **Farm stand** by the ranch gate (from level 3): put things from your bag on it and open it.
+  Between 8 AM and 6 PM customers buy at 1.5 times the shop price and the coins wait in the till.
+  An OPEN / CLOSED chalkboard shows its state.
+- **Horses with live faces:** they blink, turn an ear back to the rider or out to a sound, prick both ears when you walk up, and lay them back at a flat gallop.
+  They breathe, quietly at rest and hard with wide nostrils after a gallop.
+  Standing or walking, they swish their tails at flies.
+  Their manes and forelocks bounce with each step and swing out in turns.
+  Standing loose, a horse now and then lifts its head to look at something and paws the ground.
+- **Two barn cats** that get up now and then, walk along the aisle to another spot (moving off and stopping gently, turning on a curve with the head leading), stand and look about, then lower themselves into a sit with the tail curled round, and wash when you are not looking.
+  (Checked in stills: "cats are good".)
 
 ### Horses
-- **33 breeds**, all rideable with their own gaits and tack. Six are common: Akhal-Teke, Arabian, Thoroughbred, Quarter Horse, Morgan and Paint. Twenty-seven are rare: American Saddlebred (with the rack in place of the trot), Friesian, Clydesdale, Appaloosa, Mustang, Shetland pony, Andalusian, Haflinger, Gypsy Vanner, Percheron, Knabstrupper, Shire, Belgian Draft, Suffolk Punch, Fjord, Icelandic, Tennessee Walking Horse, Missouri Fox Trotter, Hanoverian, Dutch Warmblood, Lipizzaner, Paso Fino, Connemara, Welsh pony, Falabella, Rocky Mountain Horse and Standardbred. They live in five wild herds as well as at the sellers. Every breed, Nana's starter Morgan included, is reshaped from the same rigged horse with a full mane, each with its own height, build, neck and tail carriage. Every breed carries its neck and head higher, like the Saddlebred, with a rounded barrel and chest, and manes and tails are fine strands that hang naturally, so flaxen and light manes keep their color. Draft and pony breeds (Clydesdale, Shire, Belgian Draft, Gypsy Vanner, Friesian, Shetland) have feathering: fine strands at the back of the leg that stop above the hoof. The pony breeds have their own stocky build: the Shetland is short-legged, round-bellied and broad, heavier through the barrel than any riding breed, with a short, thick neck, a bigger head and a full mane; the Icelandic and Fjord are shorter-legged and deeper than the riding horses; the Falabella is a true miniature with a big head on a deep, round little body and short legs; and the Welsh pony is compact and round-barreled on short legs, with a high, arched neck.
-- **Coats:** every breed comes in the real colors of its breed among the nine classic coats: chestnut, bay, dapple gray, black, dun, buckskin, palomino, appaloosa (leopard spots) and pinto, all from photo-based textures, 126 coats across the 33 breeds. So a Mustang can be grulla, dun, bay, buckskin, chestnut, black, pinto or palomino, a Welsh pony palomino and a Falabella spotted, while the Friesian stays black, the Fjord dun and the Paint pinto, as in real life (B770). Buckskins have a deeper tan body with black mane, tail and lower legs, palominos a gold body with a white mane, and duns and grullas a muted body with a dark stripe down the back and darker legs, so they never look alike. Breeds that share a color still differ: a light sorrel Belgian Draft, a golden Haflinger, a deep chestnut Suffolk Punch, a chocolate Rocky Mountain Horse, a dark bay Dutch Warmblood, a brown Standardbred, a burnished gold Akhal-Teke, a silver dapple Icelandic and a white Lipizzaner. The sellers offer every coat a breed has.
-- **Mer-horse looks:** mer-horses have a glossy blue-green sea skin, darker along the back and pale underneath, with fine scales, a long, flowing sea-green or blue mane, and a flat, whale-style fluke that spreads wide to either side, grows from a thick, fish-scaled tail stalk and trails out behind them; it beats slowly up and down while they stand and faster as they walk or swim. Their manes drift and ripple in the sea current. The horn and fins glow softly in the dark water, and at a fast pace, or off the sea floor, a mer-horse tucks its forelegs and trails its hind legs to glide.
+- **33 breeds**, all rideable with their own gaits and tack.
+  Six are common: Akhal-Teke, Arabian, Thoroughbred, Quarter Horse, Morgan and Paint.
+  Twenty-seven are rare: American Saddlebred (with the rack in place of the trot),
+  Friesian, Clydesdale, Appaloosa, Mustang, Shetland pony, Andalusian, Haflinger, Gypsy Vanner, Percheron, Knabstrupper, Shire, Belgian Draft, Suffolk Punch, Fjord, Icelandic, Tennessee Walking Horse, Missouri Fox Trotter, Hanoverian, Dutch Warmblood, Lipizzaner, Paso Fino, Connemara, Welsh pony, Falabella, Rocky Mountain Horse and Standardbred.
+  They live in five wild herds as well as at the sellers.
+  Every breed, Nana's starter Morgan included, is reshaped from the same rigged horse with a full mane, each with its own height, build, neck and tail carriage.
+  Every breed carries its neck and head higher, like the Saddlebred, with a rounded barrel and chest, and manes and tails are fine strands that hang naturally, so flaxen and light manes keep their color.
+  Draft and pony breeds (Clydesdale, Shire, Belgian Draft, Gypsy Vanner, Friesian, Shetland) have feathering: fine strands at the back of the leg that stop above the hoof.
+  The pony breeds have their own stocky build: the Shetland is short-legged, round-bellied and broad, heavier through the barrel than any riding breed, with a short, thick neck, a bigger head and a full mane;
+  the Icelandic and Fjord are shorter-legged and deeper than the riding horses;
+  the Falabella is a true miniature with a big head on a deep, round little body and short legs;
+  and the Welsh pony is compact and round-barreled on short legs, with a high, arched neck.
+- **Coats:** every breed comes in the real colors of its breed among the nine classic coats: chestnut, bay, dapple gray, black, dun, buckskin, palomino, appaloosa (leopard spots) and pinto, all from photo-based textures, 126 coats across the 33 breeds.
+  So a Mustang can be grulla, dun, bay, buckskin, chestnut, black, pinto or palomino, a Welsh pony palomino and a Falabella spotted, while the Friesian stays black, the Fjord dun and the Paint pinto, as in real life (B770).
+  Pintos each have their own pattern, in four real kinds: tobiano (white crossing the back, white legs: Mustang, Shetland, Falabella),
+  overo (white along the lower sides that never crosses the back: the Paint's dark pinto),
+  sabino (high white legs with ragged edges and a star or blaze: Saddlebred, Tennessee Walker) and splashed white (as if dipped in white from below, with a wide blaze: Icelandic).
+  No pinto wears the same patches as the Paint anymore (B771).
+  Bays are a warm brown with black mane, tail and lower legs, as real bays have, buckskins a deeper tan body with black points, palominos a gold body with a white mane, and duns and grullas a muted body with a dark stripe down the back and darker legs, so they never look alike.
+  Breeds that share a color still differ: a light sorrel Belgian Draft, a golden Haflinger, a deep chestnut Suffolk Punch, a chocolate Rocky Mountain Horse, a dark bay Dutch Warmblood, a brown Standardbred, a burnished gold Akhal-Teke, a silver dapple Icelandic and a white Lipizzaner.
+  The sellers offer every coat a breed has.
+- **Mer-horse looks:** mer-horses have a glossy blue-green sea skin, darker along the back and pale underneath, with fine scales, a long, flowing sea-green or blue mane, and a flat, whale-style fluke that spreads wide to either side, grows from a thick, fish-scaled tail stalk and trails out behind them;
+  it beats slowly up and down while they stand and faster as they walk or swim.
+  Their manes drift and ripple in the sea current.
+  The horn and fins glow softly in the dark water, and at a fast pace, or off the sea floor, a mer-horse tucks its forelegs and trails its hind legs to glide.
 - **Realistic coats** for each breed, and random but realistic coats on wild horses.
 - **Name** any horse, including your starting ones.
 - Every horse is a **mare, stallion or gelding**, shown beside its name.
-- **Horse talents and stats:** each horse has speed, jumping, turning, obedience and calmness, shown as bars. Galloping builds speed and clean jumps build jumping; training raises the rest, which change how sharply a horse turns and how long it lasts.
-- **Paid training:** ride a horse to a trainer and buy a lesson, once a day per horse for each kind. June at the training farm north-east of town teaches jumping and dressage (obedience, with a little calmness); Walt and Nell at the two small training tracks east of the ranch run speed sessions. Trainers work from 7 AM to 7 PM, a lesson takes one game hour, and none starts too late to finish before midnight. A lesson costs 60 coins x rarity x (1.5 - the stat), so common horses and weak stats cost more (about 95 coins for a common horse at 30) and rare horses and strong stats cost less (about 40 for a rare horse at 60). Each lesson adds a little less than the one before, up to 100. The three-dot menu has a Training page with every horse's five bars, who trains each, today's price and its training level (Green, Started, Schooled, Finished, Champion). Trained horses sell for more.
-- **Breeding and foals** at Juan's Breeding Barn (level 2 and up): pick one of your mares by her portrait, then breed her to one of **Juan's studs** (they stand in his barn's stalls) or to **your own stallions**. The foal is born after 4 game days with newborn proportions (long legs, big head) that fade as it grows over 6 days. It can be ridden from 4 days old, and its talents mix its parents'.
-- **Wild herds** of 5 to 7 horses roam open ground a short ride from the ranch, kept together by a lead mare (never in town or near buildings). Stroke one about ten times and it trusts you; a treat or hay gets you there sooner. Then ride it home and it stays.
-- **Buying horses:** Rosa's Horse Sales in town is a white shed-row sale barn with a green roof; her horses stand in its five stalls and in a show pen behind the shop, each with a card (breed, coat, kind, price), and her shop screen shows a portrait of each one. Her stock changes every three game days: a quiet beginner horse for 275 coins, one horse of each common breed and only now and then a rare one, and she shows only the horses your level may buy. The farther a seller is from town, the more of its horses are rare: the City Horse Market sells almost only rare breeds, and now and then a homestead where you can stay the night has one or two horses for sale. A new horse goes to the lowest free stall. Horses for sale stand bare, with no saddle or bridle; each card shows the horse's speed, jump, turn, obedience and calm, and the horse comes with those stats; Rosa's pen and Juan's stud barn show only horses your level allows (B494).
-- **Your horses list:** "Horses" on the three-dot list shows every horse you own with its name, breed, stats, the day it became yours, what you paid and what it could be sold for. Each horse has a Sell button; better stats and more training mean a better price. Your first horse can be sold too, but you always keep at least one horse (B494).
-- **Call your horse** from anywhere with a whistle (a "Which horse?" list opens when you own more than one). It comes at the pace the distance needs and stands beside you ready to ride; a horse far away, in a stall or blocked comes round out of sight behind you first. The horse you last rode comes with you when you travel by the map.
-- **Your horse stays with you:** get off and it stands close and walks after you. Standing horses carry their heads straight. **Stable all** on the three-dot list sends every horse you own to its stall, and in the evening, horses loose near the barn take themselves in.
-- **Truck and two-horse trailer** (Mark's, 950 coins, level 4): load two horses at the ramp and drive the rig yourself, or use "Drive to..." as a shortcut to any place you have found. Left away from the ranch overnight, the truck and trailer (and the family car) are back at the ranch in the morning. Driving plays an engine and road sound that rises with speed, and the truck stops at trees instead of driving through them.
-- **Mer-horses:** three mer-horses (sea-green, silver-blue and pearl, with a pearly spiral horn, a mermaid fluke for a tail and four horse legs) live only in the hidden sea city. They refuse hay and land treats; win them over with kelp from the city's kelp beds or mer treats.
+- **Horse talents and stats:** each horse has speed, jumping, turning, obedience and calmness, shown as bars.
+  Galloping builds speed and clean jumps build jumping; training raises the rest, which change how sharply a horse turns and how long it lasts.
+- **Paid training:** ride a horse to a trainer and buy a lesson, once a day per horse for each kind.
+  June at the training farm north-east of town teaches jumping and dressage (obedience, with a little calmness); Walt and Nell at the two small training tracks east of the ranch run speed sessions.
+  Trainers work from 7 AM to 7 PM, a lesson takes one game hour, and none starts too late to finish before midnight.
+  A lesson costs 60 coins x rarity x (1.5 - the stat), so common horses and weak stats cost more (about 95 coins for a common horse at 30) and rare horses and strong stats cost less (about 40 for a rare horse at 60).
+  Each lesson adds a little less than the one before, up to 100.
+  The three-dot menu has a Training page with every horse's five bars, who trains each, today's price and its training level (Green, Started, Schooled, Finished, Champion).
+  Trained horses sell for more.
+- **Breeding and foals** at Juan's Breeding Barn (level 2 and up): pick one of your mares by her portrait, then breed her to one of **Juan's studs** (they stand in his barn's stalls) or to **your own stallions**.
+  The foal is born after 4 game days with newborn proportions (long legs, big head) that fade as it grows over 6 days.
+  It can be ridden from 4 days old, and its talents mix its parents'.
+- **Wild herds** of 5 to 7 horses roam open ground a short ride from the ranch, kept together by a lead mare (never in town or near buildings).
+  Stroke one about ten times and it trusts you; a treat or hay gets you there sooner.
+  Then ride it home and it stays.
+- **Buying horses:** Rosa's Horse Sales in town is a white shed-row sale barn with a green roof; her horses stand in its five stalls and in a show pen behind the shop, each with a card (breed, coat, kind, price), and her shop screen shows a portrait of each one.
+  Her stock changes every three game days: a quiet beginner horse for 275 coins, one horse of each common breed and only now and then a rare one, and she shows only the horses your level may buy.
+  The farther a seller is from town, the more of its horses are rare: the City Horse Market sells almost only rare breeds, and now and then a homestead where you can stay the night has one or two horses for sale.
+  A new horse goes to the lowest free stall.
+  Horses for sale stand bare, with no saddle or bridle; each card shows the horse's speed, jump, turn, obedience and calm, and the horse comes with those stats; Rosa's pen and Juan's stud barn show only horses your level allows (B494).
+- **Your horses list:** "Horses" on the three-dot list shows every horse you own with its name, breed, stats, the day it became yours, what you paid and what it could be sold for.
+  Each horse has a Sell button; better stats and more training mean a better price.
+  Your first horse can be sold too, but you always keep at least one horse (B494).
+- **Call your horse** from anywhere with a whistle (a "Which horse?" list opens when you own more than one).
+  It comes at the pace the distance needs and stands beside you ready to ride; a horse far away, in a stall or blocked comes round out of sight behind you first.
+  The horse you last rode comes with you when you travel by the map.
+- **Your horse stays with you:** get off and it stands close and walks after you.
+  Standing horses carry their heads straight.
+  **Stable all** on the three-dot list sends every horse you own to its stall, and in the evening, horses loose near the barn take themselves in.
+- **Truck and two-horse trailer** (Mark's, 950 coins, level 4): load two horses at the ramp and drive the rig yourself, or use "Drive to..." as a shortcut to any place you have found.
+  Left away from the ranch overnight, the truck and trailer (and the family car) are back at the ranch in the morning.
+  Driving plays an engine and road sound that rises with speed, and the truck stops at trees instead of driving through them.
+- **Mer-horses:** three mer-horses (sea-green, silver-blue and pearl, with a pearly spiral horn, a mermaid fluke for a tail and four horse legs) live only in the hidden sea city.
+  They refuse hay and land treats; win them over with kelp from the city's kelp beds or mer treats.
 
 ### Riding
-- **Controls:** one finger moves you (and steers while riding); two fingers move the camera. No on-screen stick. Riding shows only faster, slower, jump, get off and dressage (with its moves beside them), plus Menu, Bag and the three dots; every button uses one text size.
-- **Gaits** with planted hooves: walk, trot, posting trot (the rider rises on every other beat), canter and gallop, built for each horse, and **sprint** as the step above the gallop. Sprint drains an energy bar that refills when you ease off; a hungry or thirsty horse can walk, trot, canter and gallop but can't sprint until it is fed and watered. **(Riding checked on device: "riding works"; rider fit: "legs and rider are better now".)**
-- **Speed arrows:** an up arrow and a down arrow step the horse up or down a gait; the keyboard arrow keys do the same. Each gait rolls into the next on the feet the horse is already standing on, and a hoof that bears weight stays where it landed instead of skating. Turned at a halt, the horse steps round instead of sliding, and its head looks into each turn. Slower from a halt makes the horse rein back as a real horse does: slow, short steps backward in diagonal pairs, a little over half a meter a second.
-- **Camera that never looks through things:** the riding camera rises over fences, swings round building corners, drops below tree branches and comes in close in the barn, so walls, buildings, hills and leaves never block your view of the rider. It also keeps the whole horse in view past porch beams and rails. Out in the open it stays out from under roofs and never slips through an open shop door. If a wall corner cuts in suddenly, it cuts to a clear spot instead of pressing into the rider. The truck camera does the same. In stalls, aisles, shops and small rooms the view widens a little so it is easy to see where to go, and on an iPad the view is never narrower than 62 degrees across. In the ranch house you turn more gently, walk a little slower and fit through every doorway, including the mudroom's. It follows you through the explorable caves too.
+- **Controls:** one finger moves you (and steers while riding); two fingers move the camera.
+  No on-screen stick.
+  Riding shows only faster, slower, jump, get off and dressage (with its moves beside them), plus Menu, Bag and the three dots; every button uses one text size.
+- **Gaits** with planted hooves: walk, trot, posting trot (the rider rises on every other beat), canter and gallop, built for each horse, and **sprint** as the step above the gallop.
+  Sprint drains an energy bar that refills when you ease off; a hungry or thirsty horse can walk, trot, canter and gallop but can't sprint until it is fed and watered.
+  **(Riding checked on device: "riding works"; rider fit: "legs and rider are better now".)**
+- **Speed arrows:** an up arrow and a down arrow step the horse up or down a gait; the keyboard arrow keys do the same.
+  Each gait rolls into the next on the feet the horse is already standing on, and a hoof that bears weight stays where it landed instead of skating.
+  Turned at a halt, the horse steps round instead of sliding, and its head looks into each turn.
+  Slower from a halt makes the horse rein back as a real horse does: slow, short steps backward in diagonal pairs, a little over half a meter a second.
+- **Camera that never looks through things:** the riding camera rises over fences, swings round building corners, drops below tree branches and comes in close in the barn, so walls, buildings, hills and leaves never block your view of the rider.
+  It also keeps the whole horse in view past porch beams and rails.
+  Out in the open it stays out from under roofs and never slips through an open shop door.
+  If a wall corner cuts in suddenly, it cuts to a clear spot instead of pressing into the rider.
+  The truck camera does the same.
+  In stalls, aisles, shops and small rooms the view widens a little so it is easy to see where to go, and on an iPad the view is never narrower than 62 degrees across.
+  In the ranch house you turn more gently, walk a little slower and fit through every doorway, including the mudroom's.
+  It follows you through the explorable caves too.
 - **Natural strides:** long, ground-covering walk and trot strides, one gait shown at a time so the hooves keep pace with the ground through gait changes, and a slight look into a real turn.
-- **Horses on hills:** on a steep grade a horse slows down, uphill and down, and never goes faster than a canter downhill. Its hooves stay on the ground over crests and down tundra slopes, and each leg bends so its hoof stands on the ground under it, across a slope as well as up and down one.
-- **Feet in the stirrups, hands on the reins and a straight head**: the stirrup irons hang at the rider's reach on both saddles and her feet rest in them on every breed, her hands hold the reins just above the withers, thumbs on top and fingers closed, with elbows bent at her sides (the reins run from the bit along the neck into her fists and loop over the withers, slack at a halt and in light contact at speed, and her hands follow the nod of the horse's head; she turns her head and shoulders to look into each turn), and the horse carries its head straight (at a halt it stands quietly, head ahead, instead of swinging it far round to each side) at every gait, turning it only a little into turns. Land you ride back to keeps its ground textures (no white ground).
-- **Clearer jumping:** the Jump button takes off almost at once; a clean jump clearly carries the horse over the top rail, and a knocked rail is thrown off and falls. Starting any show puts you on its start spot.
+- **Horses on hills:** on a steep grade a horse slows down, uphill and down, and never goes faster than a canter downhill.
+  Its hooves stay on the ground over crests and down tundra slopes, and each leg bends so its hoof stands on the ground under it, across a slope as well as up and down one.
+- **Getting on and off**: the rider stands at the horse's left side with a hand on its neck and one on the saddle, puts her left foot in the iron, stands up in it and swings over into the saddle, instead of appearing in it.
+  Getting off, she swings down the same way.
+- **Feet in the stirrups, hands on the reins and a straight head**: the stirrup irons hang at the rider's reach on both saddles and her feet rest in them on every breed, her hands hold the reins just above the withers, thumbs on top and fingers closed, with elbows bent at her sides (the reins run from the bit along the neck into her fists and loop over the withers, slack at a halt and in light contact at speed, and her hands follow the nod of the horse's head;
+  she turns her head and shoulders to look into each turn),
+  and the horse carries its head straight (at a halt it stands quietly, head ahead, instead of swinging it far round to each side) at every gait, turning it only a little into turns.
+  Land you ride back to keeps its ground textures (no white ground).
+- **Clearer jumping:** the Jump button takes off almost at once; a clean jump clearly carries the horse over the top rail, and a knocked rail is thrown off and falls.
+  Starting any show puts you on its start spot.
 - **Stall gates:** every stall gate in the old barn hangs and swings; the worn ones only look old until you mend and paint them.
 - **Send a wild horse home:** once a wild horse trusts you fully, "Send to stall" puts it in a free stall in your barn without riding it home.
 - **Calmer wild herds:** wild horses amble slowly, each at its own pace, and let you walk up on foot; only a horse ridden at speed sends them off.
 - **Swimming in the sea city:** ridden under the sea, your horse swims off the sea bed in slow paddling strokes instead of walking; on foot you swim too, and Dive and Up take you lower or higher.
-- **Jumping** from a trot or faster: the Jump button acts on the touch and the horse leaves the ground within a fifth of a second. A **timing bar** shows the takeoff window: press Jump in the green for a clean jump and its bonus; outside it, the top rail falls. If you don't press, the horse squares itself to the fence and takes it by itself, without the bonus. Asked from a walk, it picks up a canter first.
-- **Dressage in free play:** pressing Dressage while riding starts a passage, a slow, springy trot with each leg lifted high. It also gives piaffe (the same lifted trot in place), canter pirouettes left and right, and collected walk, trot and canter.
-- **Into the stall:** inside the barn the Jump button becomes a stall button, and the horse walks itself in on a wide curve across the aisle, its forehand swinging round its hindquarters and its head leading the turn, and turns round inside to face the aisle. "Leave stall" (riding) or "Bring out" (on foot) walks it back out. On foot near the barn, "To stall" sends a horse of yours in.
-- **Trail care:** ride past wildflowers and "Let horse graze" lets your horse eat them. At home, "Pack feed and water" on the three-dot list fills your bag with up to 4 scoops of grain, 8 hay flakes and 6 water jugs (twice what it takes to fill a horse from empty), and "Feed and water" feeds and waters your horse from the bag in the middle of a long ride.
+- **Jumping** from a trot or faster: the Jump button acts on the touch and the horse leaves the ground within a fifth of a second.
+  A **timing bar** shows the takeoff window: press Jump in the green for a clean jump and its bonus; outside it, the top rail falls.
+  If you don't press, the horse squares itself to the fence and takes it by itself, without the bonus.
+  Asked from a walk, it picks up a canter first.
+- **Dressage in free play:** pressing Dressage while riding starts a passage, a slow, springy trot with each leg lifted high.
+  It also gives piaffe (the same lifted trot in place), canter pirouettes left and right, and collected walk, trot and canter.
+- **Into the stall:** inside the barn the Jump button becomes a stall button, and the horse walks itself in on a wide curve across the aisle, its forehand swinging round its hindquarters and its head leading the turn, and turns round inside to face the aisle.
+  "Leave stall" (riding) or "Bring out" (on foot) walks it back out.
+  On foot near the barn, "To stall" sends a horse of yours in.
+- **Trail care:** ride past wildflowers and "Let horse graze" lets your horse eat them.
+  At home, "Pack feed and water" on the three-dot list fills your bag with up to 4 scoops of grain, 8 hay flakes and 6 water jugs (twice what it takes to fill a horse from empty), and "Feed and water" feeds and waters your horse from the bag in the middle of a long ride.
 - **Tack per horse,** set in the tack room: saddle or bareback, and a running martingale that comes free with every saddle (on or off).
-- **Wading and swimming** in the sea, slower in deep water, with water steps and splashes. You walk or ride straight out over the sand; a bank that holds you sets you on top of it. A thirsty horse standing in shallow water lowers its head and drinks.
+- **Wading and swimming** in the sea, slower in deep water, with water steps and splashes.
+  You walk or ride straight out over the sand; a bank that holds you sets you on top of it.
+  A thirsty horse standing in shallow water lowers its head and drinks.
 - **Scuba set** (sold at Mark's Equipment): Dive and Up buttons take a swimmer down to the sea bed.
 - The rider sits down in the saddle, astride, and follows the horse's back, leaning with the pace.
 
 ### Care and chores
 - **Fed, Water and Coat** levels for each horse that run down over time (hunger empties in about 36 real minutes at rest, thirst in 60, coat in 96) and faster with work.
-- **Hay and grain:** take hay from the bales or grain from the feed barrels (carry up to five in all), then Feed hay or Feed grain. Grain fills more. The food room holds 32 weathered bales in sun-faded tan straw shades, and the stack shrinks bale by bale as you take hay or pack flakes for the trail. Buy a bale at Mary's or Frank's (10 coins) and it is delivered straight to the stack.
+- **Hay and grain:** take hay from the bales or grain from the feed barrels (carry up to five in all), then Feed hay or Feed grain.
+  Grain fills more.
+  The food room holds 32 weathered bales in sun-faded tan straw shades, and the stack shrinks bale by bale as you take hay or pack flakes for the trail.
+  Buy a bale at Mary's or Frank's (10 coins) and it is delivered straight to the stack.
 - **Feed boosts** from Mary's Treats: sweet feed and electrolytes for a horse that works hard.
-- **Water:** the hand pump fills the trough, and horses drink by themselves. The pump button stays up when a horse is standing next to you. A full horse's water lasts about two and a half game days at rest. A **hose** on a reel at the barn's back wall reaches the trough and the stall buckets.
+- **Water:** the hand pump fills the trough, and horses drink by themselves.
+  The pump button stays up when a horse is standing next to you.
+  A full horse's water lasts about two and a half game days at rest.
+  A **hose** on a reel at the barn's back wall reaches the trough and the stall buckets.
 - **Brushing** to clean a coat.
-- **Mucking out:** stalls get dirtier each day (droppings and a wet patch show, and a filthy stall dulls the coat). Push the wheelbarrow, muck out up to three stalls, then empty it on the manure heap.
-- **Lead a horse on foot:** it walks behind you and trots to keep up. Let go in a stall to stall it, or turn it out to graze.
+- **Mucking out:** stalls get dirtier each day (droppings and a wet patch show, and a filthy stall dulls the coat).
+  Push the wheelbarrow, muck out up to three stalls, then empty it on the manure heap.
+- **Lead a horse on foot:** it walks behind you and trots to keep up.
+  Let go in a stall to stall it, or turn it out to graze.
 - **Stall auto-care machine** (Mark's, level 3, 225 coins): a hopper and water tank in the food room, with a feeder and drinker in each stall, keep stalled horses fed and watered.
-- **Hire stablehands** in town: Danny feeds and waters (20 coins a day), Joe grooms (15), Addie trains racing speed (30) and Caroline trains barrel turning and obedience (30). A hired hand moves to the ranch, tends your horses through the day and is paid each morning. Each hand's work ethic and calmness show beside Hire. Farmhand training is slow and stops at 75; paid trainers go on to 100.
+- **Hire stablehands** in town: Danny feeds and waters (20 coins a day), Joe grooms (15), Addie trains racing speed (30) and Caroline trains barrel turning and obedience (30).
+  A hired hand moves to the ranch, tends your horses through the day and is paid each morning.
+  Each hand's work ethic and calmness show beside Hire.
+  Farmhand training is slow and stops at 75; paid trainers go on to 100.
 
 ### Rider
-- **On foot:** one finger moves you, always at a full run, and people on foot never tire. The only fixed buttons on foot are Menu, the three dots and Bag.
-- **Clothes at Ray's Clothing:** everyday clothes (flannel shirt, tees, cable sweater, jeans) and show clothes (show coats, dressage coat, show shirts, breeches, paddock boots). Wear a piece at once, or mark show pieces "For shows" to change into your show outfit when a round starts. Both stores show their clothes as picture cards, each piece drawn in its own color. **Nora's Clothing** in the city market sells Ray's range plus about 50 city-only pieces: tees, cable sweaters, oxford and chambray shirts, blazers and jackets, show coats, Western show shirts, breeches, jeans and boots in many colors. A **Hats** page has riding helmets (with harness) and Western hats: a black helmet and a tan hat at Ray's, and twelve colors at Nora's. Hats can be part of your show outfit. Hats sit down on the head, with the hair pressed flat under them. Western hats are wool felt with a creased cattleman crown and a rolled brim. Riding helmets are matte velvet with a button on top and a ribbon bow at the back. The cloth shows its folds. Hat bands and helmet straps have silver buckles. Breeches have suede knee patches, and riding boots have dark soles and a seam up the back. Show coats and blazers have lapels, a front closure and buttons, with the show shirt showing in the V. Breeches tuck into tall boots, city show coats show the white show shirt too, and no stray hair shows at the temples under a hat. Show tall boots are plain English boots that hug the calf up to just under the knee (B434).
+- **On foot:** one finger moves you, always at a full run, and people on foot never tire.
+  The only fixed buttons on foot are Menu, the three dots and Bag.
+- **Clothes at Ray's Clothing:** everyday clothes (flannel shirt, tees, cable sweater, jeans) and show clothes (show coats, dressage coat, show shirts, breeches, paddock boots).
+  Wear a piece at once, or mark show pieces "For shows" to change into your show outfit when a round starts.
+  Both stores show their clothes as picture cards, each piece drawn in its own color.
+  **Nora's Clothing** in the city market sells Ray's range plus about 50 city-only pieces: tees, cable sweaters, oxford and chambray shirts, blazers and jackets, show coats, Western show shirts, breeches, jeans and boots in many colors.
+  A **Hats** page has riding helmets (with harness) and Western hats: a black helmet and a tan hat at Ray's, and twelve colors at Nora's.
+  Hats can be part of your show outfit.
+  Hats sit down on the head, with the hair pressed flat under them.
+  Western hats are wool felt with a creased cattleman crown and a rolled brim.
+  Riding helmets are matte velvet with a button on top and a ribbon bow at the back.
+  The cloth shows its folds.
+  Hat bands and helmet straps have silver buckles.
+  Breeches have suede knee patches, and riding boots have dark soles and a seam up the back.
+  Show coats and blazers have lapels, a front closure and buttons, with the show shirt showing in the V. Breeches tuck into tall boots, city show coats show the white show shirt too, and no stray hair shows at the temples under a hat.
+  Show tall boots are plain English boots that hug the calf up to just under the knee (B434).
 
 ### Coins, levels and the town economy
-- **Coins and XP,** with levels up to 50, shown at the top of the screen. XP counts progress only. **Gems** are the rare currency for better items (see Progression).
+- **Coins and XP,** with levels up to 50, shown at the top of the screen.
+  XP counts progress only.
+  **Gems** are the rare currency for better items (see Progression).
 - **Daily tasks:** three a day, with coin and XP rewards, under three-dot menu > Tasks, with the main task and today's favors.
-- **Daily favors:** every named townsperson (shopkeepers, farm owners, show hosts, stablehands, merfolk) has one request a day, such as brushing, feeding, jumping, watering, bringing treats or swimming, for a reward. What people say shows as a short speech bubble over their head, with their name on a tag and at most two lines at a time; tap the bubble for the rest (B701).
-- **Ribbons and XP in the bag:** the bag shows your level, your XP toward the next level and a progress bar. Its Ribbons page keeps every ribbon and championship cup you win, with the game day and time, the event, your place, the horse and the score or time.
-- **Shops you can walk into,** in buildings of different widths (about 8 to 10 m; the wide ones carry a third display table) and depths (9 to 12 m), each laid out differently (counter, tables, shelves, wall colors, floors, some with corner stockrooms or stoves; all four walls finished inside, two hanging enamel lamps with a rolled rim and a lit inside over the display tables, and printed signs: OPEN by the door, a sale or new-arrivals board hung over a table, a wall calendar; floors show a worn trail of foot traffic from the door to the counter, counters are scuffed at the foot and carry a brass cash register, shelf edges carry little price tags, a wall clock hangs behind the counter and every other shop has a ceiling fan, a cork notice board with pinned notices hangs by the door, and every other wall picture is a print of the shop's own trade (hung big at eye height where a wall is open, larger above the goods where shelves fill it: a horse's head or a show rosette in horse shops, bread and wheat in food shops, a bouquet in flower and gift shops), and the lamps of the deeper shops reach all the way to the back shelves, and each shop has its own small clutter such as a broom, a plant, boots, crates of stock), with its own goods on the shelves, walls, tables, counter, porch and in the front windows. Every shop screen shows **picture cards**: a picture of each thing with its name and price (tap it to read what it does), with Buy, Gems and Sell tabs. Shops keep hours by the game clock, most from 8 AM to 8 PM (the diner and café 7 AM to 10 PM, the bakery 6 AM to 6 PM), and a closed shop tells you when it opens. In town:
-  - **Mary's Treats:** horse treats, carrots and sugar cubes (wild horses warm to them), sweet feed, electrolytes, power grain, energy mash, spring water, calm tea, gallop and spring-step elixirs, a trail snack, apples and pink lemonade for you, hay bales delivered to your barn, mer treats once you own a mer-horse; for gems, golden oats and champion's tonic.
+- **Daily favors:** every named townsperson (shopkeepers, farm owners, show hosts, stablehands, merfolk) has one request a day, such as brushing, feeding, jumping, watering, bringing treats or swimming, for a reward.
+  What people say shows as a short speech bubble over their head, with their name on a tag and at most two lines at a time; tap the bubble for the rest (B701).
+- **Ribbons and XP in the bag:** the bag shows your level, your XP toward the next level and a progress bar.
+  Its Ribbons page keeps every ribbon and championship cup you win, with the game day and time, the event, your place, the horse and the score or time.
+- **Shops you can walk into,** in buildings of different widths (about 8 to 10 m;
+  the wide ones carry a third display table) and depths (9 to 12 m),
+  each laid out differently (counter, tables, shelves, wall colors, floors, some with corner stockrooms or stoves;
+  all four walls finished inside, two hanging enamel lamps with a rolled rim and a lit inside over the display tables, and printed signs: OPEN by the door, a sale or new-arrivals board hung over a table, a wall calendar;
+  floors show a worn trail of foot traffic from the door to the counter, counters are scuffed at the foot and carry a brass cash register, shelf edges carry little price tags, a wall clock hangs behind the counter and every other shop has a ceiling fan, a cork notice board with pinned notices hangs by the door, and every other wall picture is a print of the shop's own trade (hung big at eye height where a wall is open, larger above the goods where shelves fill it: a horse's head or a show rosette in horse shops, bread and wheat in food shops, a bouquet in flower and gift shops),
+  and the lamps of the deeper shops reach all the way to the back shelves, and each shop has its own small clutter such as a broom, a plant, boots, crates of stock),
+  with its own goods on the shelves, walls, tables, counter, porch and in the front windows.
+  Every shop screen shows **picture cards**: a picture of each thing with its name and price (tap it to read what it does), with Buy, Gems and Sell tabs.
+  Shops keep hours by the game clock, most from 8 AM to 8 PM (the diner and café 7 AM to 10 PM, the bakery 6 AM to 6 PM), and a closed shop tells you when it opens.
+  In town:
+  - **Mary's Treats:** horse treats, carrots and sugar cubes (wild horses warm to them),
+    sweet feed, electrolytes, power grain, energy mash, spring water, calm tea, gallop and spring-step elixirs, a trail snack, apples and pink lemonade for you, hay bales delivered to your barn, mer treats once you own a mer-horse;
+    for gems, golden oats and champion's tonic.
   - **Gary's Tack Shop:** saddles, bridles, pads, halter, a soft brush, and four show sets you ride in from the bag (jumping: wider clean-jump window; barrel: quicker turns; dressage: +3 test points; racing: 5% faster gallop); for gems, the champion show set with all four.
   - **Mark's Equipment:** repair supplies, mower, pickaxe, hatchet, scuba set, practice jumps and practice barrels for the practice arena, barn yard lights, comfort stall mats, automatic waterers, auto-care machine, truck and trailer; for gems, a diamond pickaxe.
   - **Frank's Garden Center:** carrots, seeds, watering can, rake, growing aids and hay bales; for gems, an everbloom pack.
   - **Ray's Clothing**, **Rosa's Horse Sales** and **Juan's Breeding Barn** (see Rider and Horses).
-  - In the city and the villages: Nora's Clothing, Owen's Tack, Ida's Horse Feed, Leo's Diner, Bea's Bakery, Cal's Café, Gus's Grocery, Vera's Vet Clinic, Finn's Farrier, Jade's Jewelers, Gwen's Gifts, the City Horse Market, Greta's General Store and Diego's Trading Post; the ten small towns have their own stores (among them Ada's Bakery and Wes's Tack in Fernhill, Marge's Fish Market in Gull Harbor, Nell's General Store and Otis's Feed and Seed in Eastfield, and Clem's General Store and Rhea's Diner in Juniper Junction, and Tess's General Store and Milo's Cafe in Sagebrush). Each of those nine has a building and layout of its own; the fish market sells whole fish (mackerel, trout, snapper, cod and more, each with fins and a forked tail) laid out on beds of ice, with nets and buoys on the walls and a lobster pot by the door.
-- **Horse jobs in the city:** three-dot menu > Jobs lists nine jobs, each at a real place in the city, with its pay, hours, shift length, level and how far away it is. **Stable hand** at the Equestrian Center (muck out, hay, feed, water, brush, warm up horses; 30 coins a shift), **pony rides** for people around the city on your horse (40, more if you own a pony and more again if you bring it), **delivery rider** from Ida's Horse Feed (hay and grain to the city's barns, then lunch from Leo's Diner to people; 50), **stadium shop steward** selling sports gear (55), **park ranger** riding Central Park (60), **tour guide** on horseback with a guide line about each building (75), **riding instructor's assistant** (70), **vet assistant** with Vera at the vet clinic, paid per patient healed (80), and **mounted police officer** (120, level 10). Each workplace has a coworker by the door (Hannah at the Equestrian Center, Theo at the Horse and Rider Plaza, Dev at Ida's, Marcus at the stadium fan stall, Dale in Central Park, Officer Rivera at the Police Station) and the kit of the job: hitch rails, water troughs, hay and barrels. Hold up to three jobs and quit any time; you work one shift a day in total. Go to the workplace in its hours and press Start shift: a shift is a list of stops, the next one marked on screen with its distance and direction. Finish them in the shift's game hours for full pay and XP; ending early pays for the stops done. Pay rises 5% every 3 shifts at the same job, up to 50%. Same on iPhone, iPad and Android.
-- **Backpack:** a Bag button lists everything you carry by section. At a shop door whose owner buys something you carry, sell one or all of it. Beside a horse or riding, give it food or an elixir from the bag; eat or drink your own snacks; pick the show set to ride in.
-- **Gathering:** spots all around the world, each with a soft sparkle when you are near: firewood, wild herbs and mushrooms in the forests, wildflowers and field stones in the meadows around the ranch, around town and along the road between them, seashells on the beach, crystals at the caves and the gem mine (with a pickaxe, sometimes a gem), and gem veins in the explorable caves. A hatchet doubles the firewood. Spots grow back after two game days.
+  - In the city and the villages: Nora's Clothing, Owen's Tack, Ida's Horse Feed, Leo's Diner, Bea's Bakery, Cal's Café, Gus's Grocery, Vera's Vet Clinic, Finn's Farrier, Jade's Jewelers, Gwen's Gifts, the City Horse Market, Greta's General Store and Diego's Trading Post;
+    the ten small towns have their own stores (among them Ada's Bakery and Wes's Tack in Fernhill, Marge's Fish Market in Gull Harbor, Nell's General Store and Otis's Feed and Seed in Eastfield, and Clem's General Store and Rhea's Diner in Juniper Junction, and Tess's General Store and Milo's Cafe in Sagebrush).
+    Each of those nine has a building and layout of its own; the fish market sells whole fish (mackerel, trout, snapper, cod and more, each with fins and a forked tail) laid out on beds of ice, with nets and buoys on the walls and a lobster pot by the door.
+- **Horse jobs in the city:** three-dot menu > Jobs lists nine jobs, each at a real place in the city, with its pay, hours, shift length, level and how far away it is.
+  **Stable hand** at the Equestrian Center (muck out, hay, feed, water, brush, warm up horses;
+  30 coins a shift),
+  **pony rides** for people around the city on your horse (40, more if you own a pony and more again if you bring it),
+  **delivery rider** from Ida's Horse Feed (hay and grain to the city's barns, then lunch from Leo's Diner to people;
+  50),
+  **stadium shop steward** selling sports gear (55),
+  **park ranger** riding Central Park (60),
+  **tour guide** on horseback with a guide line about each building (75),
+  **riding instructor's assistant** (70),
+  **vet assistant** with Vera at the vet clinic, paid per patient healed (80),
+  and **mounted police officer** (120, level 10).
+  Each workplace has a coworker by the door (Hannah at the Equestrian Center, Theo at the Horse and Rider Plaza, Dev at Ida's, Marcus at the stadium fan stall, Dale in Central Park, Officer Rivera at the Police Station) and the kit of the job: hitch rails, water troughs, hay and barrels.
+  Hold up to three jobs and quit any time; you work one shift a day in total.
+  Go to the workplace in its hours and press Start shift: a shift is a list of stops, the next one marked on screen with its distance and direction.
+  Finish them in the shift's game hours for full pay and XP; ending early pays for the stops done.
+  Pay rises 5% every 3 shifts at the same job, up to 50%.
+  Same on iPhone, iPad and Android.
+- **Backpack:** a Bag button lists everything you carry by section.
+  At a shop door whose owner buys something you carry, sell one or all of it.
+  Beside a horse or riding, give it food or an elixir from the bag; eat or drink your own snacks; pick the show set to ride in.
+- **Gathering:** spots all around the world, each with a soft sparkle when you are near: firewood, wild herbs and mushrooms in the forests, wildflowers and field stones in the meadows around the ranch, around town and along the road between them, seashells on the beach, crystals at the caves and the gem mine (with a pickaxe, sometimes a gem),
+  and gem veins in the explorable caves.
+  A hatchet doubles the firewood.
+  Spots grow back after two game days.
 
 ### Shows and championships
-- **Shows start with their host:** talk to the person who runs the show and press Start; the round begins after a 3, 2, 1 count with your horse set on the line. The show grounds run rounds from 8 AM and close by 8 PM, a show waits while its host has gone home, and nothing starts that cannot finish before midnight.
+- **Shows start with their host:** talk to the person who runs the show and press Start; the round begins after a 3, 2, 1 count with your horse set on the line.
+  The show grounds run rounds from 8 AM and close by 8 PM, a show waits while its host has gone home, and nothing starts that cannot finish before midnight.
 - **Jumping round** at the jump ring with Hilary: 90 seconds, 10 points for a clean jump and 2 for a rail down, ribbons at 30, 60 and 90 points.
-- **Race lap** at the racetrack with Bob and **barrel round** at the barrel pen with Olivia, timed. Sprint lasts a third longer during a race lap or barrel round. In the barrel round a held **Tight turn** button swings the horse round the barrel faster.
-- **Dressage test** at the dressage arena with Abby: start near the letter A and ride 5 movements (trot to X, halt and salute, piaffe, collected canter, collected walk to C), one prompt at a time, each marked out of 10, with ribbons at 70, 62 and 55 percent. The arena letters are large boards, and the one to ride to is lit. On championship days a **freestyle** class lets you pick three or more movements yourself, marked for accuracy.
-- **Prizes:** jumping and dressage pay 50 coins + 5 gems for 1st, 30 + 1 gem for 2nd and 10 for 3rd; barrels pay 30 + 1 gem, 20 and 10; racing pays the same coins with no gems. Full pay for the first run of a day; best scores and times are kept per profile.
-- **Horse performances at the Grand Theater** in the city: its front doors open on a foyer, and the doors marked "To the house" at the back lead, on foot or riding, into a real theater, with a backstage stable (three box stalls, hay, tack trunks and the stage manager's desk), a sand-footed stage behind a gilt proscenium with red velvet drapes, footlights and an orchestra pit, about 700 seats on a raked floor, a balcony, four private boxes and a domed ceiling with a chandelier. The stage door takes you back out to the street. There is a matinee at 2 PM and an evening show at 7:30 PM every game day; Marlowe, the stage manager, signs you up from an hour before curtain. Pick an act: **dressage to music** (ridden: walk, trot, passage, collected canter, a canter pirouette, piaffe, trot on, halt and salute), **trick riding** (ridden: canter, gallop, through the flower hoop twice, sprint, halts on the stage marks, rein back) or a **liberty act** (on foot, up to three of your horses loose and following you from mark to mark; the theater's horse van brings any that are not there for 20 coins each and takes them home after the show). A cue card names each move with a beat bar: do it with the normal riding buttons, or walk your horses to the glowing brass mark, before the bar runs out, and the sooner the better. A follow spot tracks you, music plays, and the house applauds each cue you hit. Cues and timing make 70% of the mark and the horse's training 30% (obedience and calm for dressage; speed, jumping and turning for trick riding; calm and trust for liberty, plus a little for each extra horse), for 1 to 5 stars. Pay rises with your billing (opening act 60 coins at 5 stars, featured act 90, headliner 130, star of the Grand 180, less for fewer stars, 25% more in the evening), with a gem for 4 stars and two for 5. Good shows add stage fame, which moves your billing up and fills more of the house. Each show once a day. The three-dot list has a **Theater** page with today's show times, your billing, fame and best show.
-- **Town notice board:** every 2 to 5 game days a championship opens at one of the four shows for six game hours. A normal round there is your entry against three rival riders from the neighbor farms. Championships pay double. Every three game weeks an advertised **Grand Final**, rotating through the four shows, pays triple; its dressage freestyle class pays 150 coins + 8 gems, 110 + 5 and 75 + 2, and its set test 120 + 5, 90 + 3 and 30 + 1.
+- **Race lap** at the racetrack with Bob and **barrel round** at the barrel pen with Olivia, timed.
+  Sprint lasts a third longer during a race lap or barrel round.
+  In the barrel round a held **Tight turn** button swings the horse round the barrel faster.
+- **Dressage test** at the dressage arena with Abby: start near the letter A and ride 5 movements (trot to X, halt and salute, piaffe, collected canter, collected walk to C), one prompt at a time, each marked out of 10, with ribbons at 70, 62 and 55 percent.
+  The arena letters are large boards, and the one to ride to is lit.
+  On championship days a **freestyle** class lets you pick three or more movements yourself, marked for accuracy.
+- **Prizes:** jumping and dressage pay 50 coins + 5 gems for 1st, 30 + 1 gem for 2nd and 10 for 3rd; barrels pay 30 + 1 gem, 20 and 10; racing pays the same coins with no gems.
+  Full pay for the first run of a day; best scores and times are kept per profile.
+- **Horse performances at the Grand Theater** in the city: its front doors open on a foyer, and the doors marked "To the house" at the back lead, on foot or riding, into a real theater, with a backstage stable (three box stalls, hay, tack trunks and the stage manager's desk),
+  a sand-footed stage behind a gilt proscenium with red velvet drapes, footlights and an orchestra pit, about 700 seats on a raked floor, a balcony, four private boxes and a domed ceiling with a chandelier.
+  The stage door takes you back out to the street.
+  There is a matinee at 2 PM and an evening show at 7:30 PM every game day; Marlowe, the stage manager, signs you up from an hour before curtain.
+  Pick an act: **dressage to music** (ridden: walk, trot, passage, collected canter, a canter pirouette, piaffe, trot on, halt and salute),
+  **trick riding** (ridden: canter, gallop, through the flower hoop twice, sprint, halts on the stage marks, rein back) or a **liberty act** (on foot, up to three of your horses loose and following you from mark to mark;
+  the theater's horse van brings any that are not there for 20 coins each and takes them home after the show).
+  A cue card names each move with a beat bar: do it with the normal riding buttons, or walk your horses to the glowing brass mark, before the bar runs out, and the sooner the better.
+  A follow spot tracks you, music plays, and the house applauds each cue you hit.
+  Cues and timing make 70% of the mark and the horse's training 30% (obedience and calm for dressage; speed, jumping and turning for trick riding; calm and trust for liberty, plus a little for each extra horse), for 1 to 5 stars.
+  Pay rises with your billing (opening act 60 coins at 5 stars, featured act 90, headliner 130, star of the Grand 180, less for fewer stars, 25% more in the evening), with a gem for 4 stars and two for 5.
+  Good shows add stage fame, which moves your billing up and fills more of the house.
+  Each show once a day.
+  The three-dot list has a **Theater** page with today's show times, your billing, fame and best show.
+- **Town notice board:** every 2 to 5 game days a championship opens at one of the four shows for six game hours.
+  A normal round there is your entry against three rival riders from the neighbor farms.
+  Championships pay double.
+  Every three game weeks an advertised **Grand Final**, rotating through the four shows, pays triple; its dressage freestyle class pays 150 coins + 8 gems, 110 + 5 and 75 + 2, and its set test 120 + 5, 90 + 3 and 30 + 1.
 
 ### People
-- Realistic people built from MakeHuman (CC0) and Microsoft Rocketbox (MIT) models: your rider (slim, tapered fingers with knuckles and nails; soft brown brows, light lashes and a natural inner lip when she smiles or speaks), seven town shopkeepers, the city's shopkeepers, the eighteen in the small towns (Hank, Hazel, Walt, Dot, Ruth, Amos, Earl, Lou, Pearl, Marge, Nell, Otis, Clem, Rhea, Ada, Wes, Tess and Milo) and Greta and Diego in the villages, all behind their counters during shop hours, neighbor-farm owners Heather, Arianna and Liz, show hosts (Bob, Abby, Hilary, Olivia), four stablehands, townsfolk, children, city pedestrians and three merfolk (Marina, Nereus and Coralyn) in the sea city.
-- People walk, idle and talk with natural hands and feet on the ground. Each person has a walk of their own (usual, stroll or brisk) and several standing idles, including looking around. In conversation they take turns talking and listening, with calm, everyday gestures. Up close they stop, turn and say hello, and their heads follow you as you pass.
+- Realistic people built from MakeHuman (CC0) and Microsoft Rocketbox (MIT) models: your rider (slim, tapered fingers with knuckles and nails;
+  soft brown brows, light lashes and a natural inner lip when she smiles or speaks),
+  seven town shopkeepers, the city's shopkeepers, the eighteen in the small towns (Hank, Hazel, Walt, Dot, Ruth, Amos, Earl, Lou, Pearl, Marge, Nell, Otis, Clem, Rhea, Ada, Wes, Tess and Milo) and Greta and Diego in the villages, all behind their counters during shop hours, neighbor-farm owners Heather, Arianna and Liz, show hosts (Bob, Abby, Hilary, Olivia),
+  four stablehands, townsfolk, children, city pedestrians and three merfolk (Marina, Nereus and Coralyn) in the sea city.
+- People walk, idle and talk with natural hands and feet on the ground.
+  Each person has a walk of their own (usual, stroll or brisk) and several standing idles, including looking around.
+  In conversation they take turns talking and listening, with calm, everyday gestures.
+  Up close they stop, turn and say hello, and their heads follow you as you pass.
 - Your rider's face has expressions (smile, sadness, surprise, raised brows, tears, closed eyes, open mouth), used in the opening story.
+<<<<<<< HEAD
 - **Travelers on horseback** on the country roads (B790): a few each game day, never more than two near you at once, out between 7 AM and 7:30 PM and never in a town, a farm or on your ranch. Each rides a tacked horse of a riding breed (Quarter Horse, Morgan, Mustang, Arabian and others) in a random coat, Western or English, with the rider seated in the saddle, feet in the irons, dressed for the season (tees in summer, sweaters and jackets in winter), most English riders in a helmet and many Western riders in a felt hat. Each has a face of their own: a different nose, jaw, chin, cheeks, lips and brows (MakeHuman face shapes, on the travelers only), skin tones over a wide range, a resting smile or road-tired brows, and hair from blonde and auburn to black and gray. They walk or trot on the right-hand side of the road, stop for you, and turn back at a town's edge. Ride or walk up and press **Talk**: **Buy** apples, sugar cubes, spring water, power grain or elixirs from their saddlebags; **Sell** them herbs, mushrooms, flowers, firewood and other finds for more than a shop pays; **News** for a tip about the land; and an **Errand**: carry a letter or parcel to a named person, who pays you when you hand it over (any day), or bring a few gathered things to a traveler, who waits by the road until evening. Errands show in the Tasks list.
 - **Town crowds follow the clock:** none at night, a few early, the most at lunch and after work, with different people every couple of game hours. Children are home by 7 PM, and the stablehands keep working hours.
+=======
+- **Travelers on horseback** on the country roads (B790): a few each game day, never more than two near you at once, out between 7 AM and 7:30 PM and never in a town, a farm or on your ranch.
+  Each rides a tacked horse of a riding breed (Quarter Horse, Morgan, Mustang, Arabian and others) in a random coat, Western or English, with the rider seated in the saddle, feet in the irons, dressed for the season (tees in summer, sweaters and jackets in winter),
+  most English riders in a helmet and many Western riders in a felt hat.
+  They walk or trot on the right-hand side of the road, stop for you, and turn back at a town's edge.
+  Ride or walk up and press **Talk**: **Buy** apples, sugar cubes, spring water, power grain or elixirs from their saddlebags;
+  **Sell** them herbs, mushrooms, flowers, firewood and other finds for more than a shop pays;
+  **News** for a tip about the land;
+  and an **Errand**: carry a letter or parcel to a named person, who pays you when you hand it over (any day),
+  or bring a few gathered things to a traveler, who waits by the road until evening.
+  Errands show in the Tasks list.
+- **Town crowds follow the clock:** none at night, a few early, the most at lunch and after work, with different people every couple of game hours.
+  Children are home by 7 PM, and the stablehands keep working hours.
+>>>>>>> 4ef9802a629f8c0f864a3fc1eb3ef5f119a203f5
 
 ### World
-- A **large world** (about 5.6 miles across, about 31 square miles) around the ranch, laid out from the user's map, built from terrain tiles about 2,000 ft across. See [`docs/world-map-guide.md`](docs/world-map-guide.md).
-- An **American country town** close to the ranch, without walls, laid out on streets: Main Street and a cross street run straight on from the four roads and meet at a round cobbled town square with the fountain and a brick clock tower. The shops (storefronts with false fronts, big name boards, striped awnings and goods out front) face Main Street from both sides, with sidewalks and street lamps; homes you can walk into, in eight paint colors, face the cross street and two back lanes. Main Street and the cross street are paved, with curbs and concrete sidewalks; the homes have white picket fences round their back yards, vegetable beds and shade trees. The sidewalks have hitching rails in front of every shop, water troughs by the horse shops, flower planters, benches, mailboxes, street trees in iron grates and geraniums by every front door; the paving narrows into the dirt roads at the edge of town. Pickups and a few cars are parked along the curbs, green street name signs stand at the corners, with fire hydrants, litter bins and a line of wooden utility poles and wires behind the lanes; the streets have manhole covers, storm drains and patched asphalt; road signs show Horse Crossing and Speed Limit 15 on the roads in, Yield at the square, Stop at the lanes and Horse Parking by the hitching rails.
+- A **large world** (about 5.6 miles across, about 31 square miles) around the ranch, laid out from the user's map, built from terrain tiles about 2,000 ft across.
+  See [`docs/world-map-guide.md`](docs/world-map-guide.md).
+- An **American country town** close to the ranch, without walls, laid out on streets: Main Street and a cross street run straight on from the four roads and meet at a round cobbled town square with the fountain and a brick clock tower.
+  The shops (storefronts with false fronts, big name boards, striped awnings and goods out front) face Main Street from both sides, with sidewalks and street lamps; homes you can walk into, in eight paint colors, face the cross street and two back lanes.
+  Main Street and the cross street are paved, with curbs and concrete sidewalks; the homes have white picket fences round their back yards, vegetable beds and shade trees.
+  The sidewalks have hitching rails in front of every shop, water troughs by the horse shops, flower planters, benches, mailboxes, street trees in iron grates and geraniums by every front door; the paving narrows into the dirt roads at the edge of town.
+  Pickups and a few cars are parked along the curbs, green street name signs stand at the corners, with fire hydrants, litter bins and a line of wooden utility poles and wires behind the lanes;
+  the streets have manhole covers, storm drains and patched asphalt;
+  road signs show Horse Crossing and Speed Limit 15 on the roads in, Yield at the square, Stop at the lanes and Horse Parking by the hitching rails.
 - **Four neighbor farms** with their owners, one **show grounds** east of town with the **dressage arena**, **jump ring**, **racetrack** and **barrel pen** side by side on an avenue, a **beach**, a **gem mine**, forests and a dark forest.
 - A **city** in the northeast, a **desert** in the southwest and a **tundra** in the southeast.
-- A **hidden underwater city** in the northwest, about 115 ft down. Nothing shows from the surface; you find it only by exploring the caves: there are seven around the world, and just one of them goes through. Its own cave leads back.
+- A **hidden underwater city** in the northwest, about 115 ft down.
+  Nothing shows from the surface; you find it only by exploring the caves: there are seven around the world, and just one of them goes through.
+  Its own cave leads back.
 - **Signposts** at road forks, and landmarks you can see from a distance.
-- **Winter village and desert village**: a snow-roofed village at the end of the tundra road with Greta's General Store, and a clay-roofed village on the desert sand with Diego's Trading Post. Each has homes you can enter, people living there, and is an unnamed map marker until you visit.
-- **City market**: a market square one street southwest of the city center with walk-in stores for clothing (Nora's), horse tack (Owen's), horse feed (Ida's) and a diner (Leo's), and the City Horse Market with its yard next door. You can drive the truck there by road.
-- **Caves to explore**: the six side caves open into caves under their hills, about 285 ft deep, with winding passages wide and high enough to ride through, two or three chambers, rough, fractured rock walls with ledges over uneven gravel floors, iron lanterns hanging along the walls, knobbly stalagmites and stalactites, scree along the foot of the walls, shallow puddles, and clusters of quartz crystals. Inside you hear water dripping close by and your steps echo off the stone, while the world outside goes quiet. Some have side branches that end in small grottos, and some have gem veins to chip with a pickaxe (a good chance of a gem; they grow back). Mossy Cave keeps its passage to the sea city.
-- **Small towns** along the long roads: Pine Hollow, Copper Creek, Maple Ridge, Dry Wells, Bluebell, Gull Harbor (a fishing village with a harbor), Eastfield (a market town on the east road), Fernhill (on the north road), Juniper Junction (a rail stop with a depot on the south road) and Sagebrush (on the mesa road), each a ring of homes and one or two shops (a general store, and a bakery, diner, tack shop or café) round a middle of its own: a cobbled square with a fountain and a paved street in (Pine Hollow), a village green under a big old shade tree (Copper Creek), a windmill watering stop with troughs and hitch rails (Maple Ridge), a dirt crossroads with hay, barrels, a signpost and lamps (Dry Wells) or a flower garden (Bluebell). Flower pots, planters, a hay corral and parked pickups fill out the middles. A worn lane runs round the middle with a trodden walk to every front door, shade trees grow between the houses, and each has a lane in from the road and a name board. Every shop has its own room and stock, homes have fenced back yards with gardens, and pickups park by the stores. Each shows on the map once found.
-- **City Main Street**: all the city stores line one shopping street with sidewalks and lamps, two rows facing each other: tack, feed, farrier, clothing, gifts, jeweler, bookshop and the City Horse Market on one side; vet clinic, grocery, bakery, café and diner on the other. Street trees in grates, flower planters and crosswalks line it. Cars and pickups in different colors are parked along both curbs, and its corners have traffic signals, street name signs, hydrants and litter bins; the city buildings have cornices, shop awnings, rooftop air conditioners and iron fire escapes. The Grand Hotel stands by a fountain at its end; a night costs 15 coins.
+- **Winter village and desert village**: a snow-roofed village at the end of the tundra road with Greta's General Store, and a clay-roofed village on the desert sand with Diego's Trading Post.
+  Each has homes you can enter, people living there, and is an unnamed map marker until you visit.
+- **City market**: a market square one street southwest of the city center with walk-in stores for clothing (Nora's), horse tack (Owen's), horse feed (Ida's) and a diner (Leo's), and the City Horse Market with its yard next door.
+  You can drive the truck there by road.
+- **Caves to explore**: the six side caves open into caves under their hills, about 285 ft deep, with winding passages wide and high enough to ride through, two or three chambers, rough, fractured rock walls with ledges over uneven gravel floors, iron lanterns hanging along the walls, knobbly stalagmites and stalactites, scree along the foot of the walls, shallow puddles, and clusters of quartz crystals.
+  Inside you hear water dripping close by and your steps echo off the stone, while the world outside goes quiet.
+  Some have side branches that end in small grottos, and some have gem veins to chip with a pickaxe (a good chance of a gem; they grow back).
+  Mossy Cave keeps its passage to the sea city.
+- **Small towns** along the long roads: Pine Hollow, Copper Creek, Maple Ridge, Dry Wells, Bluebell, Gull Harbor (a fishing village with a harbor),
+  Eastfield (a market town on the east road),
+  Fernhill (on the north road),
+  Juniper Junction (a rail stop with a depot on the south road) and Sagebrush (on the mesa road),
+  each a ring of homes and one or two shops (a general store, and a bakery, diner, tack shop or café) round a middle of its own: a cobbled square with a fountain and a paved street in (Pine Hollow),
+  a village green under a big old shade tree (Copper Creek),
+  a windmill watering stop with troughs and hitch rails (Maple Ridge),
+  a dirt crossroads with hay, barrels, a signpost and lamps (Dry Wells) or a flower garden (Bluebell).
+  Flower pots, planters, a hay corral and parked pickups fill out the middles.
+  A worn lane runs round the middle with a trodden walk to every front door, shade trees grow between the houses, and each has a lane in from the road and a name board.
+  Every shop has its own room and stock, homes have fenced back yards with gardens, and pickups park by the stores.
+  Each shows on the map once found.
+- **City Main Street**: all the city stores line one shopping street with sidewalks and lamps, two rows facing each other: tack, feed, farrier, clothing, gifts, jeweler, bookshop and the City Horse Market on one side; vet clinic, grocery, bakery, café and diner on the other.
+  Street trees in grates, flower planters and crosswalks line it.
+  Cars and pickups in different colors are parked along both curbs, and its corners have traffic signals, street name signs, hydrants and litter bins; the city buildings have cornices, shop awnings, rooftop air conditioners and iron fire escapes.
+  The Grand Hotel stands by a fountain at its end; a night costs 15 coins.
 - **Far trees** are drawn as tree cards, so no gray slabs stand on the horizon.
-- **Homesteads to stay the night:** eighteen small farms along the far roads, each with the people who live there, a house, a shed and a paddock. From 5 PM you can pay 5 to 15 coins at the door to stay the night instead of riding home; you wake there in the morning and your horse has been fed and watered. On the map each is an unnamed marker until you visit it.
+- **Homesteads to stay the night:** eighteen small farms along the far roads, each with the people who live there, a house, a shed and a paddock.
+  From 5 PM you can pay 5 to 15 coins at the door to stay the night instead of riding home; you wake there in the morning and your horse has been fed and watered.
+  On the map each is an unnamed marker until you visit it.
 - **Caves in sight of the road:** each of the six side caves stands about 280 ft from a road with a path leading to its mouth, and counts as found only when you reach it.
-- **Hills and caves**: rolling hills across the open country, and each cave mouth sits in a rock face at the front of its own hill that a horse can climb from the sides. The tundra's slopes are gentler, and horse and rider keep their feet on the ground going downhill.
-- **Camping**: far from the ranch you can pitch a tent and a campfire wherever you are for 100 coins and sleep there till morning (button from 8 PM). At midnight, if you are far from home, the game asks whether to camp or go home to bed for free.
-- **World map screen** (Map button): the land stays fogged until you explore it, but every landmark is marked from the start without a name, so you can see there is something to find. Go there and it gets its name, turns gold and becomes a place you can travel to: every farm, homestead, village and cave, and in the city the market, the horse market and the hotel (every place counts as found within about 165 ft, in view; a region when you ride into it). The seven caves have their own marker, all alike. Names of places that sit close together no longer stack: tap a crowded spot and a short list lets you pick the place.
-- **The sea city you can walk into:** every dome and tower of the hidden sea city has a real doorway, tall and wide enough to ride through, and a plastered room inside lit by glowing pearls and a pearl chandelier, with real tables, stools and shelves of jars or scrolls: a mer home with a shell bed, the Pearl Market with rings, necklaces and bowls of pearls on its counter and shelves, a library of scrolls, a kelp tea house, a pearl shrine and a weaver's loom, and towers whose shell stairs you can climb on foot to a small lookout room above. Out on the sea floor are four more places to find: the Shell Theater with its tiered seats and stage, the Kelp Stables, the Coral Garden and a Sunken Ship to climb through. They show on the map once you have found the sea city. Schools of small silvery fish circle over the city.
-- **Fast travel:** tap a gold place on the map and "Travel here"; your horse comes along, and you arrive on open ground, never inside a fountain or pen. Getting off your horse anywhere, even in the sea city, leaves you right there. **(Checked on device: "fast travel worked".)**
+- **Hills and caves**: rolling hills across the open country, and each cave mouth sits in a rock face at the front of its own hill that a horse can climb from the sides.
+  The tundra's slopes are gentler, and horse and rider keep their feet on the ground going downhill.
+- **Camping**: far from the ranch you can pitch a tent and a campfire wherever you are for 100 coins and sleep there till morning (button from 8 PM).
+  At midnight, if you are far from home, the game asks whether to camp or go home to bed for free.
+- **World map screen** (Map button): the land stays fogged until you explore it, but every landmark is marked from the start without a name, so you can see there is something to find.
+  Go there and it gets its name, turns gold and becomes a place you can travel to: every farm, homestead, village and cave, and in the city the market, the horse market and the hotel (every place counts as found within about 165 ft, in view; a region when you ride into it).
+  The seven caves have their own marker, all alike.
+  Names of places that sit close together no longer stack: tap a crowded spot and a short list lets you pick the place.
+- **The sea city you can walk into:** every dome and tower of the hidden sea city has a real doorway, tall and wide enough to ride through, and a plastered room inside lit by glowing pearls and a pearl chandelier, with real tables, stools and shelves of jars or scrolls: a mer home with a shell bed, the Pearl Market with rings, necklaces and bowls of pearls on its counter and shelves, a library of scrolls, a kelp tea house, a pearl shrine and a weaver's loom, and towers whose shell stairs you can climb on foot to a small lookout room above.
+  Out on the sea floor are four more places to find: the Shell Theater with its tiered seats and stage, the Kelp Stables, the Coral Garden and a Sunken Ship to climb through.
+  They show on the map once you have found the sea city.
+  Schools of small silvery fish circle over the city.
+- **Fast travel:** tap a gold place on the map and "Travel here"; your horse comes along, and you arrive on open ground, never inside a fountain or pen.
+  Getting off your horse anywhere, even in the sea city, leaves you right there.
+  **(Checked on device: "fast travel worked".)**
 - World bounds and respawn, so you can't ride off a cliff into nothing.
 
 ### Sound
-- Hoof beats and footsteps that match the ground, horse breathing (rising with the gait) and voice (whinny, nicker, snort), tack, gate, pump and hay sounds, and background sound per region. All CC0. **(Checked on device: "sounds is good for now".)** See [`unity/Assets/Sound/README.md`](unity/Assets/Sound/README.md).
+- Hoof beats and footsteps that match the ground, horse breathing (rising with the gait) and voice (whinny, nicker, snort), tack, gate, pump and hay sounds, and background sound per region.
+  All CC0.
+  **(Checked on device: "sounds is good for now".)**
+  See [`unity/Assets/Sound/README.md`](unity/Assets/Sound/README.md).
 
 ### App
-- **iPhone, iPad and Android (B660):** the same game on all three, from one Unity project: the same world, features, look, controls and save format. On Android the picture fills the whole screen, under a camera cut-out too, and the buttons and text keep clear of it, as they do around an iPhone's notch. *(The Android build is new and still awaits its first check on a device.)*
-- **Game font (B700):** every label, menu, button and phone screen, and the lettering on shop, road and street signs, barn signs, the farm stand, notice posters and the town clock, uses Signika, a free font made for road signs: clear at small phone sizes, with friendly rounded letters. It ships inside the app, so iPhone, iPad and Android show the same letters.
-- **Buttons (B702, B704):** every button, in the HUD, the three-dot menu, the bag, shops and every panel, is rounded, stitched saddle leather with cream Signika lettering, and turns darker while you press it. CI stills (`hud-*`) show the on-screen HUD at iPhone, iPad and Android sizes (B703).
+- **iPhone, iPad and Android (B660):** the same game on all three, from one Unity project: the same world, features, look, controls and save format.
+  On Android the picture fills the whole screen, under a camera cut-out too, and the buttons and text keep clear of it, as they do around an iPhone's notch.
+  *(The Android build is new and still awaits its first check on a device.)*
+- **Game font (B700):** every label, menu, button and phone screen, and the lettering on shop, road and street signs, barn signs, the farm stand, notice posters and the town clock, uses Signika, a free font made for road signs: clear at small phone sizes, with friendly rounded letters.
+  It ships inside the app, so iPhone, iPad and Android show the same letters.
+- **Buttons (B702, B704):** every button, in the HUD, the three-dot menu, the bag, shops and every panel, is rounded, stitched saddle leather with cream Signika lettering, and turns darker while you press it.
+  CI stills (`hud-*`) show the on-screen HUD at iPhone, iPad and Android sizes (B703).
 - **Button text always fits (B705):** the words on a button wrap and shrink until they sit inside its stitched edge, on any phone or tablet either way up, and long labels were shortened ("Pack supplies").
 - **Upright phones (B708):** held upright, a phone's buttons and their words keep a size you can tap and read, about a quarter inch tall.
 - **Buttons stay out of the way (B709):** while riding, the buttons are a short cluster in the lower right (Get off, the slower and faster arrows side by side, Jump), the three-dot list is a compact panel, and the middle of the screen is always clear.
@@ -385,6 +842,8 @@ The full design checklist is [`docs/game-design-42.md`](docs/game-design-42.md),
 | `unity/Tools/` | Blender and Python scripts that build the art and data |
 | [`unity/THIRD_PARTY_NOTICES.md`](unity/THIRD_PARTY_NOTICES.md) | License of every asset in the game |
 | [`docs/`](docs/) | Build handoff, request backlog, 42-point design, preferences, world map guide |
+| [`docs/changes/`](docs/changes/README.md) | Per-PR change files with backlog rows and design decisions, folded in after each merge |
+| `tools/docs/` | Scripts that keep the shared docs merge-friendly: one sentence per line, folding change files |
 | `concept-art-gallery/`, `media/` | Concept art the game is judged against |
 | `.github/workflows/` | One build workflow (`build.yml`) with the README check, the UI style check, the README counts check, the iOS build and the Android build as parallel jobs; `unity-cache-promote.yml` shares the `ongoing` build cache with thread branches; `build-ios-ipa.yml` builds the legacy app |
 | `HorseGame/` | **Legacy** Swift/SceneKit app (old bundle ID `com.timberwilde.horse_game`). Kept for reference. |
@@ -393,30 +852,49 @@ The full design checklist is [`docs/game-design-42.md`](docs/game-design-42.md),
 
 ## How builds work
 
-One workflow, [`.github/workflows/build.yml`](.github/workflows/build.yml) ("A Horse Chapter build"), runs on every push and every PR into `ongoing` or `main`. Its jobs run side by side, and each shows as its own check:
+One workflow, [`.github/workflows/build.yml`](.github/workflows/build.yml) ("A Horse Chapter build"), runs on every push and every PR into `ongoing` or `main`.
+Its jobs run side by side, and each shows as its own check:
 
-1. **README check** (seconds, Linux): fails a PR into `ongoing` or `main` that changes the game (`unity/Assets/**`) without changing `README.md`, unless the PR description says `[no readme]` (for changes a player can't see, such as build hooks or test stills). It runs on each PR, again on the merge into `ongoing` or `main` (which also catches PRs whose last commit said `[skip ci]`), and by hand for one PR number.
-2. **UI style check** (seconds, Linux, every run, B704): fails when game code draws a button, gives a style its own background, or uses a font around the shared look (Signika from `Assets/Fonts`, leather buttons from `Assets/UiLook`), or when a texture baker letters with a system font. Script: `unity/Tools/ci/ui_style_check.py`. It also fails code that reads Unity's `Screen` size directly instead of `GameScreen` (B706), which is what lets the HUD stills (`hud-iphone`, `hud-ipad`, `hud-android`) lay out at real device sizes; those stills fail the build when a menu or riding button label does not fit its button (B705).
-3. **README counts check** (seconds, Linux, every run, B811): fails when a number in the README (breeds, city landmarks, small towns, homesteads, caves, city jobs, days per season, movements in the set dressage test) disagrees with the game's data files. Script: `unity/Tools/ci/readme_counts.py`; if a README sentence is reworded, update its pattern there.
+1. **README check** (seconds, Linux): fails a PR into `ongoing` or `main` that changes the game (`unity/Assets/**`) without changing `README.md`, unless the PR description says `[no readme]` (for changes a player can't see, such as build hooks or test stills).
+   It runs on each PR, again on the merge into `ongoing` or `main` (which also catches PRs whose last commit said `[skip ci]`), and by hand for one PR number.
+2. **UI style check** (seconds, Linux, every run, B704): fails when game code draws a button, gives a style its own background, or uses a font around the shared look (Signika from `Assets/Fonts`, leather buttons from `Assets/UiLook`), or when a texture baker letters with a system font.
+   Script: `unity/Tools/ci/ui_style_check.py`.
+   It also fails code that reads Unity's `Screen` size directly instead of `GameScreen` (B706), which is what lets the HUD stills (`hud-iphone`, `hud-ipad`, `hud-android`) lay out at real device sizes; those stills fail the build when a menu or riding button label does not fit its button (B705).
+3. **README counts check** (seconds, Linux, every run, B811): fails when a number in the README (breeds, city landmarks, small towns, homesteads, caves, city jobs, days per season, movements in the set dressage test) disagrees with the game's data files.
+   Script: `unity/Tools/ci/readme_counts.py`; if a README sentence is reworded, update its pattern there.
+   The same job checks that README.md and the design decisions keep one sentence per line, and that each PR's change files in `docs/changes/` fold cleanly (B812).
 4. **iOS:** the Linux export generates the scene, renders CI stills (pushed to the `ci-screenshots` branch, which keeps only the latest run's) and exports the Xcode project; then the macOS job archives it unsigned and packages the SideStore IPA.
 5. **Android** (Linux only): generates the same scene and packs an APK (package `com.timberwilde.ahorsechapter`), signed with one key that CI derives from the Unity license secret, so it is the same in every build and is stored nowhere.
+6. **Fold doc changes** (seconds, Linux, after each merge into `ongoing`, B812): moves the backlog rows and design decisions from the merged PRs' change files in [`docs/changes/`](docs/changes/README.md) into `docs/request-backlog.md` and `docs/design-decisions.md`, deletes the change files and pushes one `[skip ci]` commit, so feature PRs never edit the same lines of those files.
 
-The iOS and Android jobs run only when a push changes `unity/**` (or the workflow itself). Builds of `ongoing` put the IPA (`AHorseChapter-dev-unsigned.ipa`) and the APK (`AHorseChapter-dev.apk`) on `unity-dev-latest`; the release title lists the PRs in the build.
+The iOS and Android jobs run only when a push changes `unity/**` (or the workflow itself).
+Builds of `ongoing` put the IPA (`AHorseChapter-dev-unsigned.ipa`) and the APK (`AHorseChapter-dev.apk`) on `unity-dev-latest`; the release title lists the PRs in the build.
 
 There are two kinds of run:
-- **Check builds** (pushes to feature branches): Linux only, to compile, export and render stills; no IPA and no APK. About 20 minutes with all stills. Add `[ipa]` or `[apk]` to the head commit only when a preview IPA or APK (`unity-dev-preview`) is really needed.
-- **Download builds** (`ongoing`): always make the IPA and the APK and render no stills. About 24 to 31 minutes for the IPA (for example run [51378984628](https://github.com/mwtorq/ari_horse_game/actions/runs/51378984628), 24 minutes) and about 35 minutes for the APK.
+- **Check builds** (pushes to feature branches): Linux only, to compile, export and render stills; no IPA and no APK.
+  About 20 minutes with all stills.
+  Add `[ipa]` or `[apk]` to the head commit only when a preview IPA or APK (`unity-dev-preview`) is really needed.
+- **Download builds** (`ongoing`): always make the IPA and the APK and render no stills.
+  About 24 to 31 minutes for the IPA (for example run [51378984628](https://github.com/mwtorq/ari_horse_game/actions/runs/51378984628), 24 minutes) and about 35 minutes for the APK.
 
-Commit tags pick the stills: `[shots: breed,people]` renders only stills whose file names start with those prefixes, and `[no shots]` renders none. Hand-started runs take `unity`, `ipa`, `apk`, `shots` and `pr` inputs. A new push does not cancel a running build; each Unity job waits, and only the newest waiting push builds. The runs need the repository secrets `UNITY_LICENSE`, `UNITY_EMAIL` and `UNITY_PASSWORD`.
+Commit tags pick the stills: `[shots: breed,people]` renders only stills whose file names start with those prefixes, and `[no shots]` renders none.
+Hand-started runs take `unity`, `ipa`, `apk`, `shots` and `pr` inputs.
+A new push does not cancel a running build; each Unity job waits, and only the newest waiting push builds.
+The runs need the repository secrets `UNITY_LICENSE`, `UNITY_EMAIL` and `UNITY_PASSWORD`.
 
-Rules for CI (from [`CLAUDE.md`](CLAUDE.md)): one IPA run at a time, put `[skip ci]` on work-in-progress and docs-only commits, and build only the SideStore IPA unless asked otherwise. The older [`build-ios-ipa.yml`](.github/workflows/build-ios-ipa.yml) builds the legacy SceneKit app.
+Rules for CI (from [`CLAUDE.md`](CLAUDE.md)): one IPA run at a time, put `[skip ci]` on work-in-progress and docs-only commits, and build only the SideStore IPA unless asked otherwise.
+The older [`build-ios-ipa.yml`](.github/workflows/build-ios-ipa.yml) builds the legacy SceneKit app.
 
 ## Branches and pull requests
 
-- `main`: default branch. Every change needs a PR.
-- `ongoing`: working branch. Feature branches open PRs into `ongoing`; then `ongoing` is merged into `main`.
-- The user merges into `main`. No force-pushes to either branch.
+- `main`: default branch.
+  Every change needs a PR.
+- `ongoing`: working branch.
+  Feature branches open PRs into `ongoing`; then `ongoing` is merged into `main`.
+- The user merges into `main`.
+  No force-pushes to either branch.
 
 ## Working on this repo
 
-Read [`CLAUDE.md`](CLAUDE.md) first. It holds the standing rules (realism bar, free assets only, no copyrighted reference art or private horse files in the repo, secrets by name only) and points to the full history in [`docs/build-handoff.md`](docs/build-handoff.md).
+Read [`CLAUDE.md`](CLAUDE.md) first.
+It holds the standing rules (realism bar, free assets only, no copyrighted reference art or private horse files in the repo, secrets by name only) and points to the full history in [`docs/build-handoff.md`](docs/build-handoff.md).

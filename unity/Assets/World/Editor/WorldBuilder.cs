@@ -136,6 +136,7 @@ namespace World.EditorTools
             TryShot(() => Overview(shots + "/world-overview-close.png", new Vector3(500f, 2300f, -2000f), new Vector3(500f, 0f, 500f), 52f));
             TryShot(() => GroundShots(shots));
             TryShot(() => ShopInsideShots(shots));
+            TryShot(() => SeamShots(shots));
             _ = scene;
         }
 
@@ -667,7 +668,7 @@ namespace World.EditorTools
                     ("world-city", new Vector2(3020.0f, 2930.0f), new Vector2(3450.0f, 3350.0f), 30f),
                     ("world-city-street", new Vector2(3413.0f, 3160.0f), new Vector2(3413.0f, 3350.0f), 2f),
                     ("world-city-station", new Vector2(3894.0f, 3198.0f), new Vector2(3894.0f, 3128.0f), 3.0f),
-                    ("world-city-cathedral", new Vector2(3302.0f, 3497.0f), new Vector2(3302.0f, 3572.0f), 2.0f),
+                    ("world-city-cathedral", new Vector2(3291.0f, 3536.0f), new Vector2(3302.0f, 3572.0f), 1.7f),
                     ("world-city-stadium", new Vector2(3959.0f, 3415.0f), new Vector2(4079.0f, 3535.0f), 40.0f),
                     ("world-city-museum", new Vector2(3820.0f, 3510.0f), new Vector2(3820.0f, 3572.0f), 2.0f),
                     ("world-city-horse-market", new Vector2(3052.0f, 2918.0f), new Vector2(3068.0f, 2964.0f), 2.2f),
@@ -679,9 +680,40 @@ namespace World.EditorTools
                     ("world-city-horse-plaza", new Vector2(3154.0f, 3105.0f), new Vector2(3154.0f, 3054.0f), 2.0f),
                     ("world-city-old-town", new Vector2(3117.0f, 3017.0f), new Vector2(3117.0f, 3200.0f), 2.0f),
                     ("world-city-wheel", new Vector2(3820.0f, 3725.0f), new Vector2(3820.0f, 3794.0f), 2.0f),
-                    ("world-city-post-office-inside", new Vector2(3302.0f, 3063.0f), new Vector2(3302.0f, 3040.0f), 2.6f),
-                    ("world-city-bank-inside", new Vector2(3524.0f, 3287.5f), new Vector2(3524.0f, 3260.0f), 3.5f),
-                    ("world-city-cinema-lobby", new Vector2(3521.0f, 2999.0f), new Vector2(3521.0f, 2970.0f), 1.7f),
+                    ("world-lm-inside-post-office", new Vector2(3302.0f, 3063.0f), new Vector2(3302.0f, 3040.0f), 2.6f),
+                    ("world-lm-inside-bank", new Vector2(3524.0f, 3287.5f), new Vector2(3524.0f, 3260.0f), 3.5f),
+                    ("world-lm-inside-cinema", new Vector2(3521.0f, 2999.0f), new Vector2(3521.0f, 2970.0f), 1.7f),
+                    ("world-lm-inside-station", new Vector2(3896.0f, 3135.5f), new Vector2(3896.0f, 3125.5f), 1.9f),
+                    ("world-lm-inside-cathedral", new Vector2(3302.0f, 3560.0f), new Vector2(3302.0f, 3570.0f), 1.9f),
+                    ("world-lm-inside-mall", new Vector2(4042.0f, 3926.0f), new Vector2(4042.0f, 3936.0f), 1.9f),
+                    ("world-lm-inside-museum", new Vector2(3820.0f, 3565.5f), new Vector2(3820.0f, 3575.5f), 3.7f),
+                    ("world-lm-inside-department-store", new Vector2(3598.0f, 3146.5f), new Vector2(3598.0f, 3136.5f), 1.9f),
+                    ("world-lm-inside-aquarium", new Vector2(3968.0f, 3716.5f), new Vector2(3968.0f, 3726.5f), 3.5f),
+                    ("world-lm-inside-liberty-lobby", new Vector2(3374.0f, 3366.5f), new Vector2(3374.0f, 3356.5f), 1.9f),
+                    ("world-lm-inside-sports-center", new Vector2(4244.0f, 3061.0f), new Vector2(4262.0f, 3061.0f), 6.2f),
+                    ("world-lm-inside-city-hall", new Vector2(3450.0f, 3499.5f), new Vector2(3450.0f, 3509.5f), 3.0f),
+                    ("world-lm-inside-arena-stables", new Vector2(3110.0f, 3809.8f), new Vector2(3110.0f, 3819.8f), 1.9f),
+                    ("world-lm-inside-park-cafe", new Vector2(3711.5f, 3566.3f), new Vector2(3711.5f, 3556.3f), 2.5f),
+                    ("world-lm-inside-tavern", new Vector2(3133.2f, 3116.0f), new Vector2(3143.2f, 3116.0f), 2.1f),
+                    ("world-lm-inside-office-tower", new Vector2(3465.0f, 3374.5f), new Vector2(3465.0f, 3364.5f), 1.9f),
+                    ("world-water-copper-pond", new Vector2(1946.8f, 323.4f), new Vector2(1993.0f, 385.0f), 2.2f),
+                    ("world-water-ranger-pond", new Vector2(-535.6f, 3317.4f), new Vector2(-504.4f, 3359.0f), 2.2f),
+                    ("world-water-hollis-pond", new Vector2(2316.4f, 1968.0f), new Vector2(2350.0f, 2012.8f), 2.2f),
+                    ("world-water-timber-pond", new Vector2(3235.8f, 1099.4f), new Vector2(3279.0f, 1157.0f), 2.2f),
+                    ("world-water-eastfield-pond", new Vector2(3506.0f, -483.0f), new Vector2(3536.0f, -443.0f), 2.2f),
+                    ("world-water-tanner-pond", new Vector2(1088.2f, -1332.4f), new Vector2(1123.0f, -1286.0f), 2.2f),
+                    ("world-water-whitfield-pond", new Vector2(-624.4f, -664.3f), new Vector2(-598.0f, -629.1f), 2.2f),
+                    ("world-water-juniper-pond", new Vector2(-517.6f, -2692.8f), new Vector2(-484.0f, -2648.0f), 2.2f),
+                    ("world-water-mesa-tank", new Vector2(1108.2f, -2908.4f), new Vector2(1131.0f, -2878.0f), 2.2f),
+                    ("world-water-coyote-spring", new Vector2(-1500.0f, -2471.0f), new Vector2(-1479.0f, -2443.0f), 2.2f),
+                    ("world-water-castle-pond", new Vector2(494.2f, 3141.6f), new Vector2(529.0f, 3188.0f), 2.2f),
+                    ("world-water-black-pond", new Vector2(1278.8f, 1429.4f), new Vector2(1316.0f, 1479.0f), 2.2f),
+                    ("world-water-snowmelt-pond", new Vector2(2542.2f, -3424.4f), new Vector2(2571.0f, -3386.0f), 2.2f),
+                    ("world-water-fern-river", new Vector2(-897.7f, 2892.3f), new Vector2(-944.0f, 2903.0f), 2.0f),
+                    ("world-water-calloway-brook", new Vector2(2216.8f, 1369.8f), new Vector2(2203.0f, 1324.3f), 2.0f),
+                    ("world-water-orchard-brook", new Vector2(2895.8f, -1024.7f), new Vector2(2870.0f, -1064.6f), 2.0f),
+                    ("world-water-fox-run", new Vector2(551.8f, -1523.2f), new Vector2(551.8f, -1570.8f), 2.0f),
+                    ("world-water-pine-brook", new Vector2(-363.9f, 636.2f), new Vector2(-384.1f, 593.2f), 2.0f),
                     ("world-new-lighthouse", new Vector2(-2470.0f, 3745.0f), new Vector2(-2640.0f, 3720.0f), 3.0f),
                     ("world-new-gull-harbor", new Vector2(-1662.0f, 3188.0f), new Vector2(-1760.0f, 3120.0f), 6.0f),
                     ("world-new-marsh", new Vector2(-1420.0f, 2820.0f), new Vector2(-1560.0f, 2700.0f), 2.5f),
@@ -724,7 +756,7 @@ namespace World.EditorTools
                     ("world-farm-fields", new Vector2(330f, 330f), new Vector2(400f, 520f), 2.5f),
                     ("world-normal-forest", new Vector2(150f, 1150f), new Vector2(-420f, 1450f), 1.7f),
                     ("world-coast", new Vector2(-1000f, 350f), new Vector2(-1500f, 900f), 6f),
-                    ("world-desert", new Vector2(-3500.0f, -3600.0f), new Vector2(-3050.0f, -3150.0f), 3.0f),
+                    ("world-desert", new Vector2(-2930.0f, -3140.0f), new Vector2(-2750.0f, -2950.0f), 2.5f),
                     ("world-tundra", new Vector2(2400.0f, -2400.0f), new Vector2(3200.0f, -3200.0f), 1.7f),
                     ("world-beach", new Vector2(-440f, -436f), new Vector2(-560f, -432f), 1.9f),
                     ("world-beach-pier", new Vector2(-494f, -474f), new Vector2(-519f, -392f), 1.8f),
@@ -778,6 +810,48 @@ namespace World.EditorTools
         /// <summary>Inside several shops (B511 goods): from just inside the door toward the counter and back shelves.
         /// Placed from the "ShopDoor" markers (6.5 m out from the shop's center along its front), so layout moves
         /// need no camera edits.</summary>
+        /// <summary>
+        /// Diagnostic stills for the gray hill past the ranch's north edge and the black seam there (seasons thread,
+        /// Dec 24): the same two views drawn as the game draws them, then with the far-ground base map pushed out of
+        /// sight, then with the finest land detail, so the stills say which of the two makes the difference.
+        /// </summary>
+        static void SeamShots(string dir)
+        {
+            var cam = ShotCamera(55f, 3500f);
+            var terrains = UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsSortMode.None);
+            var keep = terrains.Select(t => (t.basemapDistance, t.heightmapPixelError)).ToArray();
+            try
+            {
+                var views = new (string name, Vector3 from, Vector3 to)[]
+                {
+                    ("north", new Vector3(0f, 16f, 150f), new Vector3(0f, 0f, 450f)),
+                    ("air", new Vector3(0f, 140f, 120f), new Vector3(0f, 0f, 330f)),
+                };
+                for (int pass = 0; pass < 3; pass++)
+                {
+                    for (int i = 0; i < terrains.Length; i++)
+                    {
+                        terrains[i].basemapDistance = pass == 1 ? 20000f : keep[i].basemapDistance;
+                        terrains[i].heightmapPixelError = pass == 2 ? 1f : keep[i].heightmapPixelError;
+                    }
+                    foreach (var v in views)
+                    {
+                        var p = new Vector3(v.from.x, GroundAt(v.from.x, v.from.z) + v.from.y, v.from.z);
+                        var q = new Vector3(v.to.x, GroundAt(v.to.x, v.to.z), v.to.z);
+                        cam.transform.position = p;
+                        cam.transform.rotation = Quaternion.LookRotation(q - p);
+                        Render(cam, $"{dir}/world-seam-{v.name}-{(pass == 0 ? "game" : pass == 1 ? "nobasemap" : "finest")}.png", 1280, 720);
+                    }
+                }
+            }
+            finally
+            {
+                for (int i = 0; i < terrains.Length; i++)
+                    (terrains[i].basemapDistance, terrains[i].heightmapPixelError) = keep[i];
+                UnityEngine.Object.DestroyImmediate(cam.gameObject);
+            }
+        }
+
         static void ShopInsideShots(string dir)
         {
             var cam = ShotCamera(68f, 200f);

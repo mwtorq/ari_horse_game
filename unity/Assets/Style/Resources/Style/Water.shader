@@ -125,6 +125,17 @@ Shader "Style/Water"
                 half alpha = saturate(0.45h + depth / 3.0h);
                 alpha = max(alpha, max(fres, foam));
                 alpha *= saturate(depth * 9.0);
+                // From below (swimming, diving, the sea city): the surface overhead glows bright with a moving net of
+                // light and a soft sun spot, instead of a dark lid (B449).
+                if (toCam.y < 0.0)
+                {
+                    half3 murk = unity_FogColor.rgb;
+                    half net = pow(saturate(1.0h - abs(n1.x + n2.y) * 1.2h), 3.0h);
+                    net *= saturate(1.0h - dist / 140.0h);              // far ripples would only flicker
+                    half spot = pow(saturate(dot(-V, sun.direction)), 40.0h);
+                    col = murk * 1.9h + half3(0.10h, 0.22h, 0.22h) * net + sun.color * spot * 0.6h;
+                    alpha = 1.0h;
+                }
                 col = MixFog(col, i.fogFactor);
                 return half4(col, alpha);
             }
