@@ -346,7 +346,7 @@ jobs:
       - name: Start the memory log
         run: nohup bash unity/Tools/ci/memlog.sh > "$RUNNER_TEMP/memlog.txt" 2>&1 &
 
-      # Good exports take 20-30 min; a step that runs past 50 has hung or is swapping, so stop it early with the memory log.
+      # Good exports take 20-30 min; a step that runs past 50 has hung or is swapping, so stop it early with the memory log (B1120).
       - name: Generate scene and export Xcode project
         timeout-minutes: 50
         uses: game-ci/unity-builder@v5
@@ -732,7 +732,7 @@ jobs:
         run: nohup bash unity/Tools/ci/memlog.sh > "$RUNNER_TEMP/memlog.txt" 2>&1 &
 
       # No stills here: the iOS export renders them, and the scene is the same one.
-      # Cold APK builds take 37-49 min; past 70 the step has hung or is swapping, so stop it early with the memory log.
+      # Cold APK builds take 37-49 min; past 70 the step has hung or is swapping, so stop it early with the memory log (B1120).
       - name: Generate scene and build the APK
         timeout-minutes: 70
         uses: game-ci/unity-builder@v5
