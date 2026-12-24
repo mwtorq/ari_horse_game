@@ -52,27 +52,57 @@ namespace HorseChapter.UiLook.EditorTools
                 active = System.Runtime.Serialization.FormatterServices.GetUninitializedObject(shimType);
                 use.Invoke(null, new[] { active });
                 if (Screen.width == w && Screen.height == h) return true;
-                // Screen.width and height come straight from the editor's screen manager, not the shim: ask the
-                // play mode view for this size too (UnityEditor.PlayModeWindow, by name so a missing API can't
-                // break the build).
-                try
-                {
-                    var pmw = Type.GetType("UnityEditor.PlayModeWindow, UnityEditor.CoreModule") ?? Type.GetType("UnityEditor.PlayModeWindow, UnityEditor");
-                    var set = pmw?.GetMethod("SetCustomRenderingResolution", BindingFlags.Static | BindingFlags.Public);
-                    set?.Invoke(null, new object[] { (uint)w, (uint)h, "HUD still" });
-                    Debug.Log($"[HUD] play mode view asked for {w}x{h} ({(set != null ? "ok" : "no API")}): Screen {Screen.width}x{Screen.height}");
-                }
-                catch (Exception e) { Debug.Log("[HUD] play mode view size: " + (e.InnerException ?? e).Message); }
-                if (Screen.width == w && Screen.height == h) return true;
-                Screen.SetResolution(w, h, FullScreenMode.Windowed);
-                Debug.Log($"[HUD] SetResolution {w}x{h}: Screen {Screen.width}x{Screen.height}, dpi {Screen.dpi}, safe {Screen.safeArea}");
-                return Screen.width == w && Screen.height == h;
+                // Screen.width and height come straight from the editor's screen manager, which follows the main
+                // play mode (Game) view. Open a Game view and give it this size, as the editor itself does.
+                return GameViewSize(w, h);
             }
             catch (Exception e)
             {
                 Debug.LogWarning("[HUD] screen override failed: " + (e.InnerException ?? e).Message);
                 return false;
             }
+        }
+
+        static UnityEditor.EditorWindow gameView;
+
+        static bool GameViewSize(int w, int h)
+        {
+            const BindingFlags any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            try
+            {
+                var gvType = typeof(UnityEditor.Editor).Assembly.GetType("UnityEditor.GameView");
+                if (gameView == null)
+                {
+                    gameView = UnityEditor.EditorWindow.GetWindow(gvType, false, "HUD still", false);
+                    Debug.Log($"[HUD] game view {(gameView != null ? "opened" : "missing")}: Screen {Screen.width}x{Screen.height}");
+                }
+                if (gameView == null) return false;
+                var size = new Vector2(w, h);
+                var target = gvType.GetProperty("targetSize", any) ?? gvType.BaseType.GetProperty("targetSize", any);
+                target?.SetValue(gameView, size);
+                Debug.Log($"[HUD] game view targetSize {(target != null ? "set" : "no property")}: Screen {Screen.width}x{Screen.height}");
+                if (Screen.width == w && Screen.height == h) return true;
+                var main = typeof(UnityEditor.EditorWindow).GetMethod("SetMainPlayModeViewSize", any);
+                main?.Invoke(gameView, new object[] { size });
+                Debug.Log($"[HUD] SetMainPlayModeViewSize {(main != null ? "called" : "missing")}: Screen {Screen.width}x{Screen.height}");
+                if (Screen.width == w && Screen.height == h) return true;
+                var view = typeof(UnityEditor.EditorWindow).GetMethod("SetPlayModeViewSize", any);
+                view?.Invoke(gameView, new object[] { size });
+                Debug.Log($"[HUD] SetPlayModeViewSize {(view != null ? "called" : "missing")}: Screen {Screen.width}x{Screen.height}");
+                return Screen.width == w && Screen.height == h;
+            }
+            catch (Exception e)
+            {
+                Debug.Log("[HUD] game view size: " + (e.InnerException ?? e).Message);
+                return false;
+            }
+        }
+
+        /// <summary>Closes the Game view opened for the stills (call once, after the last still).</summary>
+        public static void Close()
+        {
+            try { if (gameView != null) gameView.Close(); } catch (Exception e) { Debug.Log("[HUD] game view close: " + e.Message); }
+            gameView = null;
         }
 
         public static void End()

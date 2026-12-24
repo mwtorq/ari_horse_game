@@ -90,7 +90,8 @@ namespace HorseChapter.UiLook
 
         // Unity's own gray, or a leather texture of another size (from before a screen-size change).
         static bool IsBuiltinOrOld(Texture2D bg) =>
-            bg == builtinNormal || bg == builtinHover || bg == builtinActive || bg.name.StartsWith("btn_leather");
+            bg == builtinNormal || bg == builtinHover || bg == builtinActive || bg.name.StartsWith("btn_leather")
+            || bg.name.StartsWith("button");      // Unity's built-in skin names its button textures "button", "button hover"...
 
         static void CopyState(GUIStyleState to, GUIStyleState from)
         {

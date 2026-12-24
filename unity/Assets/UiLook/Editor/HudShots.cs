@@ -52,6 +52,7 @@ namespace HorseChapter.UiLook.EditorTools
                     if (!sized) Debug.LogWarning($"[HUD] {Path.GetFileName(path)}: the editor kept its own screen size, so this still is the 640 x 480 layout stretched");
                 }
             }
+            ScreenOverride.Close();
         }
 
         static (MethodInfo begin, MethodInfo gui, MethodInfo end, MethodInfo push, MethodInfo pop) frame;
