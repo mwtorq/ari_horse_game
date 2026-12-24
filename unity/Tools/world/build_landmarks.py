@@ -1597,10 +1597,41 @@ def parking_garage(m):
     text(m, "P", w / 2 - 5, -d / 2 - 0.34, 19.0, 4.2, "t_white")
     m.box("t_red", (-10, -d / 2 - 2, 1.0), (4.0, 0.12, 0.12))              # barrier arm and booth
     m.box("c_fac_glass", (-14, -d / 2 - 2, 1.3), (2.0, 2.0, 2.6))
-    for k in range(7):                                                    # parked cars on the top deck, as low boxes
+    def car(x, y, z, mt, face=1):                                         # a parked car: body, cabin, wheels
+        m.box(mt, (x, y, z + 0.6), (1.8, 4.2, 0.7))
+        m.box(mt, (x, y - face * 0.2, z + 1.2), (1.6, 2.2, 0.55))
+        m.box("t_glass", (x, y - face * 0.2, z + 1.22), (1.62, 2.0, 0.42))
+        m.box("lamp_bulb", (x, y + face * 2.11, z + 0.75), (1.4, 0.02, 0.12))
+        for sx in (-1, 1):
+            for sy in (-1.3, 1.3):
+                m.cyl("g_black", (x + sx * 0.82, y + sy, z + 0.33), 0.33, 0.24, sides=12, rot=RY(90))
+    CM = ("t_red", "t_blue", "t_white", "t_green", "t_iron", "g_black", "g_gold")
+    import random as _r
+    rp = _r.Random(44)
+    for k in range(lv + 1):                                               # bays, arrows, lights and level numbers
+        z = k * 3.2 + 0.3
+        for row, yb, face in ((0, -d / 2 + 3.0, -1), (1, d / 2 - 3.0, 1)):
+            for i in range(17):
+                x = -w / 2 + 2.5 + i * 2.7
+                if row == 1 and x > w / 2 - 9.5:
+                    continue
+                m.box("t_white", (x - 1.35, yb, z + 0.005), (0.1, 5.0, 0.01))
+                m.box("c_concrete", (x, yb + face * 2.1, z + 0.08), (1.6, 0.2, 0.15))
+                if k < lv and rp.random() < 0.45:
+                    car(x, yb, z, rp.choice(CM), face)
+        for hx in LANES:
+            m.box("t_white", (hx, -14.0, z + 0.005), (0.3, 2.0, 0.01))
+        if k:
+            for i in range(5):
+                for j in (-12.0, 14.0):
+                    m.box("lamp_bulb", (-w / 2 + 5 + i * 10.0, j, z - 0.32), (1.2, 0.15, 0.04))
+        if k < lv:
+            m.box("g_gold", (-4.8, -0.38, z + 1.6), (0.7, 0.02, 0.5))
+            text(m, str(k + 1), -4.8, -0.4, z + 1.6, 0.35, "g_black", depth=0.01)
+    for k in range(7):                                                    # parked cars on the top deck
         x = -w / 2 + 6 + k * 6
-        m.box(("t_red", "t_blue", "t_white", "t_green", "t_iron")[k % 5], (x, -8, lv * 3.2 + 0.95), (2.0, 4.4, 1.0))
-        m.box("t_glass", (x, -8.3, lv * 3.2 + 1.7), (1.8, 2.2, 0.6))
+        car(x, -8, lv * 3.2 + 0.3, ("t_red", "t_blue", "t_white", "t_green", "t_iron")[k % 5])
+    m.box("t_red", (w / 2 - 8.6, d / 2 - 7.0, 1.4), (0.3, 0.6, 0.8))             # hose cabinet by the lobby
     return w, d + 4, lv * 3.2 + 4
 
 
