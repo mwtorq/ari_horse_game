@@ -51,7 +51,7 @@ namespace Rider
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var mat = new Material(shader) { name = "Season breath" };
             mat.SetColor("_Color", new Color(1f, 1f, 1f, 1f));
-            mat.SetFloat("_Soft", 1f);
+            mat.SetFloat("_Soft", 0.7f);   // a fuller core: at 1 the soft edge took most of each puff
             var mr = go.AddComponent<MeshRenderer>();
             mr.sharedMaterial = mat;
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -137,7 +137,7 @@ namespace Rider
         }
 
         /// <summary>Builds this frame's puffs. Public so the CI stills can show them without play mode (stillAge puts every
-        /// head at that point of a breath). Peak opacity about 40%: at the old 19% the puffs vanished against snow and sky.</summary>
+        /// head at that point of a breath). Peak opacity about 80% at the core: fainter puffs vanished against snow and sky.</summary>
         public void Fill(Transform eye, float t, float stillAge = -1f)
         {
             Vector3 right = eye.right, up = eye.up;
@@ -169,7 +169,7 @@ namespace Rider
                         // out of the nose fast, then slowing and rising as it warms the air around it
                         float go2 = 0.32f * (1f - Mathf.Exp(-age * 2.2f));   // a plume hangs about a hand's breadth to a foot from the nose
                         Vector3 w = mouth + dir * (go2 + 0.05f * j) + Vector3.up * (0.08f * age) + right * (0.03f * (j - 1));
-                        byte a = (byte)(show ? 150f * Mathf.Clamp01(life * 6f) * (1f - life) * (1f - life) : 0f);
+                        byte a = (byte)(show ? 235f * Mathf.Clamp01(life * 6f) * Mathf.Pow(1f - life, 1.5f) : 0f);
                         var c = new Color32(206, 214, 228, a);   // a cool, slightly gray vapor: pure white vanished against the snow
                         Vector3 r = right * half, u = up * half;
                         verts[q * 4] = w - r - u; verts[q * 4 + 1] = w + r - u;
