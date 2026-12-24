@@ -1045,7 +1045,8 @@ namespace World.EditorTools
             try
             {
                 foreach (var who in new[] { "Gary", "Mary", "Frank", "Ray", "Mark", "Gus", "Bea", "Jade", "Ida", "Greta", "Diego", "Leo", "Owen", "Nora",
-                                           "Hank", "Hazel", "Dot", "Amos", "Pearl" })
+                                           "Hank", "Hazel", "Dot", "Amos", "Pearl",
+                                           "Ben", "Gwen", "Cal", "Finn", "Vera" })   // B1099: the other city stores
                 {
                     var door = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
                         .FirstOrDefault(t => t.name.StartsWith("ShopDoor " + who));
