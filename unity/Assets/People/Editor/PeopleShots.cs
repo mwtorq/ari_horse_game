@@ -349,9 +349,34 @@ namespace People.EditorTools
                     var pl = CastPlacer.Place(key);
                     if (!pl.HasValue) continue;
                     PersonWander best = null; float bd = 120f * 120f;
+                    var aim = pl.Value;
+                    if (key == "fairground")   // aim at the grandstand's visitors
+                    {
+                        foreach (var g in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+                        {
+                            if (!g.name.StartsWith("Grandstand")) continue;
+                            var rs = g.GetComponentsInChildren<Renderer>();
+                            var bb = rs.Length > 0 ? rs[0].bounds : new Bounds(g.position, Vector3.zero);
+                            foreach (var r in rs) bb.Encapsulate(r.bounds);
+                            var local = new List<string>();
+                            foreach (var w in walkers)
+                            {
+                                var lp = g.InverseTransformPoint(w.transform.position);
+                                if (Mathf.Abs(lp.x) < 12f && Mathf.Abs(lp.z) < 12f) local.Add($"({lp.x:0.0},{lp.z:0.0})");
+                            }
+                            Debug.Log($"[People] grandstand probe {g.name} at {g.position} yaw {g.eulerAngles.y:0} bounds {bb}; people local {string.Join(" ", local)}");
+                        }
+                        float gd = 300f * 300f;
+                        foreach (var g in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+                        {
+                            if (!g.name.StartsWith("Grandstand")) continue;
+                            var gp = new Vector2(g.position.x, g.position.z);
+                            if ((gp - pl.Value).sqrMagnitude < gd) { gd = (gp - pl.Value).sqrMagnitude; aim = gp + new Vector2(g.forward.x, g.forward.z) * 3f; }
+                        }
+                    }
                     foreach (var w in walkers)
                     {
-                        var off = new Vector2(w.transform.position.x, w.transform.position.z) - pl.Value;
+                        var off = new Vector2(w.transform.position.x, w.transform.position.z) - aim;
                         if (off.sqrMagnitude < bd) { bd = off.sqrMagnitude; best = w; }
                     }
                     if (best == null) continue;
@@ -360,6 +385,13 @@ namespace People.EditorTools
                     // Try eight views round the person, starting in front, and keep the first with nothing (a
                     // grandstand, a tent) between the camera and them; the camera stands on open ground too.
                     var from = at + f * 9f + new Vector2(f.y, -f.x) * 2.5f;
+                    var near = new List<Renderer>();
+                    foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+                    {
+                        var b3 = r.bounds;
+                        if (b3.size.x > 60f || b3.size.z > 60f || r is ParticleSystemRenderer) continue;   // ground tiles, sky
+                        if ((new Vector2(b3.center.x, b3.center.z) - at).sqrMagnitude < 20f * 20f) near.Add(r);
+                    }
                     for (int v = 0; v < 8; v++)
                     {
                         var vd = Quaternion.Euler(0f, v * 45f, 0f) * new Vector3(f.x, 0f, f.y);
@@ -370,6 +402,15 @@ namespace People.EditorTools
                         bool clear = true;
                         foreach (var h in Physics.RaycastAll(eye, chest - eye, (chest - eye).magnitude - 0.6f, ~0, QueryTriggerInteraction.Ignore))
                             if (!h.collider.transform.IsChildOf(best.transform)) { clear = false; break; }
+                        // Decor such as the grandstand and fair tents has no collider: test drawn bounds as well.
+                        if (clear)
+                        {
+                            var ray = new Ray(eye, (chest - eye).normalized);
+                            float len = (chest - eye).magnitude - 0.6f;
+                            foreach (var r in near)
+                                if (!r.transform.IsChildOf(best.transform) && r.bounds.IntersectRay(ray, out float hd) && hd < len
+                                    && !r.bounds.Contains(eye)) { clear = false; break; }
+                        }
                         if (clear) { from = cv; break; }
                     }
                     Shot($"people-sidewalk-{key}.png", from, at);
