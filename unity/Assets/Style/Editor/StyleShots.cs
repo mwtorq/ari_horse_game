@@ -56,6 +56,11 @@ namespace Style.EditorTools
                 ("desert", new Vector2(-2750f, -2950f), new Vector2(-3150f, -3250f), 2.2f), // the desert from its village
                 ("tundra", new Vector2(2700f, -2700f), new Vector2(3000f, -3000f), 7f),     // the tundra (SE), above its trees
                 ("lake", new Vector2(35f, 2750f), new Vector2(-150f, 2750f), 1.8f),         // Mirror Lake from its east shore
+                ("beach", new Vector2(-440f, -432f), new Vector2(-560f, -432f), 2.0f),      // the beach, looking out to sea
+                ("mine", new Vector2(2690f, 2600f), new Vector2(2750f, 2650f), 2.0f),       // the Gem Mine
+                ("village", new Vector2(2395f, -2445f), new Vector2(2450f, -2500f), 2.0f),  // Winter Village in the tundra
+                ("town", new Vector2(370f, 30f), new Vector2(440f, 30f), 2.0f),             // the town from its west road
+                ("homestead", new Vector2(15f, 1235f), new Vector2(63.3f, 1275f), 2.0f),    // Miller Homestead
             };
 
             var grower = UnityEngine.Object.FindFirstObjectByType<World.WorldGrass>();
