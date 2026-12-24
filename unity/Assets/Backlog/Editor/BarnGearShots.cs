@@ -17,6 +17,43 @@ namespace Backlog.EditorTools
     {
         static Vector3 BL(float x, float y, float z) => new Vector3(-x, z, -y);
 
+        /// <summary>
+        /// B654 check, written to the build log: a body the size of the player walks from the doorway between the
+        /// rooms straight at each can for two seconds, and the log says how high it got. Over 0.3 m means it climbed.
+        /// </summary>
+        static void CanWalkTest(Transform barn)
+        {
+            var probe = new GameObject("CanWalkProbe");
+            try
+            {
+                var body = probe.AddComponent<CharacterController>();
+                body.height = 1.7f; body.radius = 0.3f; body.center = new Vector3(0f, 0.85f, 0f);
+                body.stepOffset = 0.35f; body.slopeLimit = 50f; body.skinWidth = 0.04f; body.minMoveDistance = 0f;
+                int k = 0;
+                foreach (Transform t in barn.GetComponentsInChildren<Transform>(true))
+                {
+                    if (t.name != "PropBlock" || k >= 2) continue;
+                    k++;
+                    Vector3 start = barn.TransformPoint(BL(7.8f, 0.4f, 0.2f));
+                    body.enabled = false; probe.transform.position = start; body.enabled = true;
+                    Physics.SyncTransforms();
+                    float floorY = start.y, highest = -9f, fall = 0f;
+                    for (int i = 0; i < 60; i++)
+                    {
+                        Vector3 to = t.position - probe.transform.position; to.y = 0f;
+                        fall = body.isGrounded ? -2f : fall - 18f / 30f;
+                        body.Move((to.normalized * 3.5f + Vector3.up * fall) / 30f);
+                        if (i == 10) floorY = probe.transform.position.y;
+                        if (i > 10) highest = Mathf.Max(highest, probe.transform.position.y - floorY);
+                    }
+                    Vector3 gap = t.position - probe.transform.position; gap.y = 0f;
+                    Debug.Log($"[Backlog] can walk test {k}: highest {highest:0.00} m above the floor, stopped {gap.magnitude:0.00} m from the can" + (highest > 0.3f ? " -- CLIMBED" : " (stayed on the floor)"));
+                }
+            }
+            catch (Exception e) { Debug.LogWarning("[Backlog] can walk test failed: " + e.Message); }
+            finally { UnityEngine.Object.DestroyImmediate(probe); }
+        }
+
         public static void Shots(string dir, Action<Camera, string> render)
         {
             var cam = Camera.main;
@@ -46,7 +83,10 @@ namespace Backlog.EditorTools
                 Shot("ranch-food-room-before", BL(8.9f, -0.3f, 1.7f), BL(6.0f, 3.6f, 1.0f));
                 if (gear.machine != null) gear.machine.SetActive(true);
                 Shot("ranch-food-room-after", BL(8.9f, -0.3f, 1.7f), BL(6.0f, 3.6f, 1.0f));
+                // The cans in the corner by the barn wall, clear of the doorway between the rooms (B654, Dec 24).
+                Shot("ranch-food-room-cans", BL(8.9f, 3.0f, 1.7f), BL(6.6f, -0.5f, 0.5f));
                 if (gear.machine != null) gear.machine.SetActive(false);
+                CanWalkTest(barn);
                 if (gear.stalls != null && gear.stalls.Length > 0 && gear.stalls[0] != null)
                 {
                     var st = gear.stalls[0].transform;

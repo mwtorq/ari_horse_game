@@ -1196,7 +1196,7 @@
         {
           "bone": "head",
           "pitch": 0.0,
-          "scale": 1.12
+          "scale": 1.04
         },
         {
           "bone": "BN_Hair_0",
@@ -3040,7 +3040,7 @@
         {
           "bone": "head",
           "pitch": 9,
-          "scale": 1.04
+          "scale": 1.0
         },
         {
           "bone": "BN_Hair_0",
@@ -3164,7 +3164,7 @@
         {
           "bone": "head",
           "pitch": 4,
-          "scale": 1.16
+          "scale": 1.06
         },
         {
           "bone": "BN_Hair_0",

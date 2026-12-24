@@ -154,7 +154,8 @@ namespace World.EditorTools
             { "t_turf", new Spec(RanchTex + "terrain_dry_diff.jpg", null, C(0.92f, 0.76f, 0.44f), 0.03f) },
             { "g_leaf", new Spec(null, null, C(0.20f, 0.40f, 0.15f), 0.12f) },
             { "g_ember", new Spec(null, null, C(1.0f, 0.42f, 0.08f), 0.2f, 0f, 2.2f) },
-            { "g_flame", new Spec(null, null, C(1.0f, 0.62f, 0.18f), 0.1f, 0f, 3.2f) },   // the campfire's flames (B1101)
+            { "t_canalwater", new Spec(Tex + "canal_water_diff.png", Tex + "canal_water_nor.png", C(0.13f, 0.21f, 0.19f), 0.94f) },   // the city canal: dark, still, rippled (B1061)
+            { "g_flame", new Spec(null, null, C(1.0f, 0.46f, 0.12f), 0.1f, 0f, 2.4f) },   // the campfire's flames (B1101)
             { "t_vineleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(0.9f, 0.95f, 0.82f), 0.12f) },          // Ridge Vineyard leaf cards (cut out, two-sided)
             { "t_vinecore", new Spec(null, null, C(0.11f, 0.22f, 0.08f), 0.08f) },                  // the dark hedge inside them
             { "t_grape", new Spec(null, null, C(0.15f, 0.06f, 0.17f), 0.45f) },                   // Ridge Vineyard bunches (B1021)
@@ -196,7 +197,8 @@ namespace World.EditorTools
         // Lamps inside walk-in landmarks (interiors thread): landmarks.json "lampsFlat" = x, y, z, intensity, range per lamp,
         // in the model's Unity local coordinates.
         static readonly Dictionary<string, float[]> ModelLamps = new Dictionary<string, float[]>();
-        [Serializable] class LmSet { public string m; public float[] lampsFlat; }
+        static readonly HashSet<string> ShadowLampModels = new HashSet<string>();    // halls whose first lamp casts shadows (B1038)
+        [Serializable] class LmSet { public string m; public float[] lampsFlat; public bool shadowLamp; }
         [Serializable] class LmFile { public LmSet[] landmarks; }
 
         // Rivers (B677): a ribbon of the sea's own water material laid on the river's surface (x, y, z, half width
@@ -295,10 +297,14 @@ namespace World.EditorTools
                 { ShopDepth[room.m] = room.d; ShopWidth[room.m] = room.w; }
 
             ModelLamps.Clear();
+            ShadowLampModels.Clear();
             string lmJson = Path.GetFullPath(Data + "/landmarks.json");
             if (File.Exists(lmJson))
                 foreach (var lm in JsonUtility.FromJson<LmFile>(File.ReadAllText(lmJson)).landmarks ?? new LmSet[0])
+                {
                     if (lm.lampsFlat != null && lm.lampsFlat.Length >= 5) ModelLamps[lm.m] = lm.lampsFlat;
+                    if (lm.shadowLamp) ShadowLampModels.Add(lm.m);
+                }
 
             var parent = new GameObject("Places").transform;
             parent.SetParent(holder, false);
@@ -507,7 +513,11 @@ namespace World.EditorTools
                 Mats[key] = null;
                 return null;
             }
-            var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Town_" + key };
+            // B1095: lamp bulbs and ceiling panels draw unlit at their own color. Their URP Lit emission never showed
+            // in any Unity still (shop and landmark threads, Dec 23-24): the bulbs read as pale paint. Unlit is lit-looking
+            // at any light level; the _EMISSION keyword stays on so the style switch leaves them on this shader.
+            bool glow = key == "lamp_bulb" || key == "lamp_panel";
+            var m = new Material(Shader.Find(glow ? "Universal Render Pipeline/Unlit" : "Universal Render Pipeline/Lit")) { name = "Town_" + key };
             m.SetColor("_BaseColor", s.tint);
             var t = string.IsNullOrEmpty(s.tex) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(s.tex);
             if (t != null) m.SetTexture("_BaseMap", t);
@@ -606,6 +616,7 @@ namespace World.EditorTools
                         for (int i = 0; i < shared.Length; i++)
                         {
                             string key = shared[i] ? shared[i].name.Split(' ')[0] : "";
+                            if (key == "t_water" && (model == "LmCanal" || model.StartsWith("Canal"))) key = "t_canalwater";   // canal water, not fountain water
                             shared[i] = Mat(key) ?? shared[i];
                         }
                         r.sharedMaterials = shared;
@@ -899,7 +910,11 @@ namespace World.EditorTools
                     hall.color = new Color(1f, 0.86f, 0.62f);
                     hall.intensity = hallLamps[i + 3];
                     hall.range = hallLamps[i + 4];
-                    hall.shadows = LightShadows.None;
+                    // The first lamp of a city hall casts soft shadows (B1038), so its columns, desks and counters
+                    // ground the room; URP draws them only on 4 GB+ devices and within the shadow distance.
+                    bool shadowed = i == 0 && ShadowLampModels.Contains(model);
+                    hall.shadows = shadowed ? LightShadows.Soft : LightShadows.None;
+                    if (shadowed) { hall.shadowStrength = 0.75f; hall.shadowNearPlane = 0.3f; }
                     hall.renderMode = LightRenderMode.ForcePixel;
                 }
             if (kind <= 0) return;
