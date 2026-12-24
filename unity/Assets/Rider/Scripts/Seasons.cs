@@ -51,6 +51,7 @@ namespace Rider
             p.gameObject.AddComponent<Seasons>();
             if (p.GetComponent<MidnightSleep>() == null) p.gameObject.AddComponent<MidnightSleep>();
             if (p.GetComponent<RiderStamina>() == null) p.gameObject.AddComponent<RiderStamina>();
+            if (p.GetComponent<SeasonFall>() == null) p.gameObject.AddComponent<SeasonFall>();   // falling snow and leaves (B437)
             // The classic look has winter snow now (B436): let the Style thread's snow prints run there too. By
             // reflection, so this builds whether or not that code has landed.
             var tracks = System.Type.GetType("Style.SnowTracks");
@@ -258,13 +259,15 @@ namespace Rider
                 // fall; in winter a thinned copy of it, dead brown and dusted with snow (B436), as oaks hold their
                 // dry leaves. The world's own autumn trees take the winter leaves too.
                 Texture winterLeaves = s == Season.Winter ? Resources.Load<Texture2D>("Seasons/leaf_winter_atlas") : null;
+                // Spring (B437): the green leaves with clusters of white and pale pink blossom on some boughs.
+                Texture springLeaves = s == Season.Spring ? Resources.Load<Texture2D>("Seasons/leaf_spring_atlas") : null;
                 foreach (var m in leaves)
                 {
                     var k = mats[m];
                     bool turned = (s == Season.Fall || s == Season.Winter) && autumnLeaves != null;
                     bool snowy = winterLeaves != null;
-                    if (m.HasProperty(BaseMap)) m.SetTexture(BaseMap, snowy ? winterLeaves : turned ? autumnLeaves : k.map);
-                    Color c = s == Season.Spring ? new Color(1.06f, 1.16f, 0.8f) :     // fresh lime of new leaves
+                    if (m.HasProperty(BaseMap)) m.SetTexture(BaseMap, snowy ? winterLeaves : turned ? autumnLeaves : springLeaves != null ? springLeaves : k.map);
+                    Color c = s == Season.Spring ? (springLeaves != null ? new Color(1.04f, 1.1f, 0.9f) : new Color(1.06f, 1.16f, 0.8f)) :     // fresh lime of new leaves (milder under blossom, to keep it white)
                               s == Season.Summer ? new Color(0.94f, 0.96f, 0.82f) :
                               s == Season.Fall ? (turned ? Color.white : new Color(1.15f, 0.82f, 0.45f)) :
                               s == Season.Winter ? (snowy ? Color.white : turned ? new Color(0.62f, 0.5f, 0.42f) : new Color(0.7f, 0.58f, 0.42f)) :
