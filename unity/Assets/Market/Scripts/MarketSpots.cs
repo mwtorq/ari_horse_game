@@ -75,6 +75,8 @@ namespace Market
             foreach (var inn in inns.inns)
             {
                 if (inn == null) continue;
+                // the city's beds (hotels, the horse market's bunkhouse, B1060/B1080) are not farms with a horse or two to sell
+                if (inn.name == HorseMarket.City.title || (inn.name != null && inn.name.Contains("Hotel"))) continue;
                 float dx = inn.x - p.x, dz = inn.z - p.z;
                 if (dx * dx + dz * dz > inns.reach * inns.reach || Mathf.Abs(inn.y - p.y) > 6f) continue;
                 var s = HorseMarket.Homestead(inn.name, new Vector3(inn.x, inn.y, inn.z), HorseDealer.StockSeed, HorseDealer.Period);

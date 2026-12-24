@@ -16,7 +16,7 @@ namespace People.EditorTools
     ///   Prefabs/Rider.prefab (female default), Rider_F.prefab, Rider_M.prefab
     ///   Prefabs/Townsfolk_&lt;Name&gt;.prefab (shopkeepers Frank, Rosa, Juan, Mary, Gary, Ray, Mark; farm owners Heather,
     ///   Arianna, Liz; show hosts Bob, Abby, Hilary, Olivia; stablehands Danny, Joe, Addie, Caroline)
-    ///   Prefabs/Background_&lt;Name&gt;.prefab (Rocketbox)
+    ///   Prefabs/Background_&lt;Name&gt;.prefab (Rocketbox, with RestingEyelids for a calm resting look)
     ///   Prefabs/Mer_&lt;Name&gt;.prefab (Marina, Nereus, Coralyn: Generic rig, states Idle and Swim, float Speed, MerWander)
     /// Riders face +Z, 1 unit = 1 m, root at the feet. Child "SeatAnchor" is the seat contact point in the
     /// RideSit pose. Animator states Idle, Walk, RideSit; parameters Speed (float) and Riding (bool).
@@ -145,6 +145,16 @@ namespace People.EditorTools
                 wander.strollSpeed = fem ? 0.769f : 0.673f;
                 wander.briskSpeed = fem ? 1.066f : 1.337f;
                 SetAnimator(go, NpcController(p.sex == "female" ? "F" : "M", p.model, !bg));
+                // Rocketbox upper lids rest wide open (a startled stare in daylight): lowered 8 degrees after animation.
+                if (bg && p.model.StartsWith("RB_")) go.AddComponent<RestingEyelids>();
+                // Relaxed hands (loose curl, thumb alongside), arms hanging close, no side-tipped head: after
+                // animation, from a finger pose built here on the bind pose. Women's arms hang closer (Blender: 4 vs 8 degrees).
+                if (bg && p.model.StartsWith("RB_"))
+                {
+                    var relax = go.AddComponent<RelaxedPose>();
+                    relax.maxArmSplay = fem ? 6f : 9f;
+                    relax.Capture();
+                }
                 CullWhenSmall(go);
                 PrefabUtility.SaveAsPrefabAsset(go, $"{PrefabDir}/{(bg ? "Background_" : "Townsfolk_")}{p.name}.prefab");
                 UnityEngine.Object.DestroyImmediate(go);
@@ -207,8 +217,10 @@ namespace People.EditorTools
                 m.SetFloat("_Cutoff", s.alphaClip);
                 m.EnableKeyword("_ALPHATEST_ON");
                 m.renderQueue = (int)RenderQueue.AlphaTest;
-                // Soft stroke edges with MSAA (alpha to coverage) on brows and lashes, instead of hard cut lines (B642).
-                if (baseMap != null && (baseMap.Contains("Eyebrow") || baseMap.Contains("Eyelash")) && m.HasProperty("_AlphaToMask"))
+                // Soft stroke edges with MSAA (alpha to coverage) on brows, lashes (B642) and Rocketbox hair cards, instead of hard cut lines.
+                if (baseMap != null && (baseMap.Contains("Eyebrow") || baseMap.Contains("Eyelash")
+                        || (baseMap.StartsWith("RB_") && baseMap.Contains("_opacity_col") && !baseMap.Contains("glasses")))
+                    && m.HasProperty("_AlphaToMask"))
                     m.SetFloat("_AlphaToMask", 1f);
             }
             if (s.transparent)

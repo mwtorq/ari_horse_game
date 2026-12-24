@@ -30,14 +30,37 @@ namespace Ranch.EditorTools
             Debug.Log($"[Memory] static batching off: {unbatched} objects no longer copied into combined meshes");
             try { StreamPlaces(shotDir, render); }
             catch (Exception e) { Debug.LogWarning("[Memory] place streaming skipped: " + e); }
+            finally { EndBatch(); }
             try { StreamFar(); }
             catch (Exception e) { Debug.LogWarning("[Memory] far building streaming skipped: " + e); }
+            finally { EndBatch(); }
             try { StreamPeople(); }
             catch (Exception e) { Debug.LogWarning("[Memory] people streaming skipped: " + e); }
+            finally { EndBatch(); }
             var scene = EditorSceneManager.GetActiveScene();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             Report("scene as shipped");
+        }
+
+        // B1121: without batching, every CreateAsset and AddObjectToAsset below re-imported the whole place asset
+        // (9,967 asset refreshes, about 17 minutes of a CI export). Between BeginBatch and EndBatch the asset
+        // database holds the imports and runs them once. EndBatch also runs from Prepare's finally, so an
+        // exception can't leave the database held.
+        static bool batching;
+
+        static void BeginBatch()
+        {
+            if (batching) return;
+            AssetDatabase.StartAssetEditing();
+            batching = true;
+        }
+
+        static void EndBatch()
+        {
+            if (!batching) return;
+            batching = false;
+            AssetDatabase.StopAssetEditing();
         }
 
         // ------------------------------------------------------------------ B800
@@ -115,6 +138,7 @@ namespace Ranch.EditorTools
                 try { Aim(checkBox.center, checkBox.size, shotDir, "memory-place-built.png", render); }
                 finally { foreach (var h in hidden) h.SetActive(true); }
             }
+            BeginBatch();
             foreach (Transform child in places)
             {
                 if (child.GetComponent<RanchPlaceStream>() != null || !streamable.Contains(child)) continue;
@@ -183,6 +207,7 @@ namespace Ranch.EditorTools
                 parts += filters.Count;
                 wallCount += walls.Count;
             }
+            EndBatch();
             AssetDatabase.SaveAssets();
             Debug.Log($"[Memory] places streamed: {count} places, {parts} parts and {wallCount} mesh colliders, {counted.Count} meshes, {moved / 1048576f:0.0} MB of geometry " +
                       $"load only near the player; {kept} parts share a mesh with a collider elsewhere and stay");
@@ -213,6 +238,7 @@ namespace Ranch.EditorTools
             var copies = new Dictionary<Mesh, Mesh>();
             int count = 0;
             long moved = 0;
+            BeginBatch();
             var names = new System.Text.StringBuilder();
             foreach (var root in EditorSceneManager.GetActiveScene().GetRootGameObjects())
             {
@@ -294,6 +320,7 @@ namespace Ranch.EditorTools
                     names.Append($" {root.name}/{child.name} ({bytes / 1048576f:0.0} MB)");
                 }
             }
+            EndBatch();
             AssetDatabase.SaveAssets();
             Debug.Log($"[Memory] far buildings streamed: {count}, {moved / 1048576f:0.0} MB of geometry load only near the player:{names}");
         }
@@ -309,6 +336,7 @@ namespace Ranch.EditorTools
             var counted = new HashSet<Mesh>();
             int people = 0, made = 0;
             long moved = 0;
+            BeginBatch();
             foreach (var mb in UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 if (mb == null || mb.GetType().FullName != "People.PersonWander") continue;
@@ -348,6 +376,7 @@ namespace Ranch.EditorTools
                 foreach (var s in skins) s.sharedMesh = null;
                 people++;
             }
+            EndBatch();
             AssetDatabase.SaveAssets();
             Debug.Log($"[Memory] people streamed: {people} people, {made} body sets, {counted.Count} meshes, {moved / 1048576f:0.0} MB load only within 260 m");
         }
@@ -461,9 +490,29 @@ namespace Ranch.EditorTools
                 for (int s = 0; s < m.vertexBufferCount; s++) b += (long)m.vertexCount * m.GetVertexBufferStride(s);
                 int idx = m.indexFormat == UnityEngine.Rendering.IndexFormat.UInt32 ? 4 : 2;
                 for (int i = 0; i < m.subMeshCount; i++) b += (long)m.GetIndexCount(i) * idx;
-                b += (long)m.blendShapeCount * m.vertexCount * 36;   // positions, normals, tangents per shape (an upper guess)
+                b += BlendShapeBytes(m);
             }
             catch (Exception) { }
+            return b;
+        }
+
+        /// <summary>Blend shapes keep only the vertices a shape moves (40 bytes each: index, position, normal,
+        /// tangent). Counted exactly; the editor can read any mesh.</summary>
+        static long BlendShapeBytes(Mesh m)
+        {
+            if (m.blendShapeCount == 0) return 0;
+            // The editor can read every mesh, readable or not; only the player can't.
+            long b = 0;
+            var dv = new Vector3[m.vertexCount];
+            var dn = new Vector3[m.vertexCount];
+            var dt = new Vector3[m.vertexCount];
+            for (int s = 0; s < m.blendShapeCount; s++)
+                for (int f = 0; f < m.GetBlendShapeFrameCount(s); f++)
+                {
+                    m.GetBlendShapeFrameVertices(s, f, dv, dn, dt);
+                    for (int v = 0; v < dv.Length; v++)
+                        if (dv[v].sqrMagnitude > 0f || dn[v].sqrMagnitude > 0f || dt[v].sqrMagnitude > 0f) b += 40;
+                }
             return b;
         }
 
@@ -496,6 +545,7 @@ namespace Ranch.EditorTools
                 var byPart = new Dictionary<string, long>();
                 long total = 0, readable = 0, colliders = 0, skinned = 0;
                 int readableCount = 0;
+                var biggest = new List<KeyValuePair<string, long>>();
                 void Add(Mesh m, Transform t, ref long kind)
                 {
                     if (m == null || !seen.Add(m)) return;
@@ -503,6 +553,7 @@ namespace Ranch.EditorTools
                     total += g;
                     kind += g;
                     if (m.isReadable) { readable += g; readableCount++; }
+                    biggest.Add(new KeyValuePair<string, long>($"{m.name} ({m.vertexCount} vertices, {m.blendShapeCount} shapes)", g));
                     string k = Part(t);
                     byPart.TryGetValue(k, out long v);
                     byPart[k] = v + g;
@@ -534,6 +585,8 @@ namespace Ranch.EditorTools
                           $"collider-only {colliders / 1048576f:0}); readable {readableCount} meshes, {readable / 1048576f:0} MB kept twice on the device");
                 for (int i = 0; i < Mathf.Min(24, rows.Count); i++) sb.Append($"\n[Memory]    {rows[i].Value / 1048576f:0.0} MB  {rows[i].Key}");
                 for (int i = 0; i < Mathf.Min(15, places.Count); i++) sb.Append($"\n[Memory]      place {places[i].Value / 1048576f:0.0} MB  {places[i].Key}");
+                biggest.Sort((x, y) => y.Value.CompareTo(x.Value));
+                for (int i = 0; i < Mathf.Min(10, biggest.Count); i++) sb.Append($"\n[Memory]      mesh {biggest[i].Value / 1048576f:0.0} MB  {biggest[i].Key}");
                 Debug.Log(sb.ToString());
             }
             catch (Exception e) { Debug.LogWarning("[Memory] mesh report failed: " + e.Message); }
