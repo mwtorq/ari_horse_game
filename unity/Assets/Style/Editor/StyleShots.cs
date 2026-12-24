@@ -54,7 +54,7 @@ namespace Style.EditorTools
                 ("pines", new Vector2(1630f, 1300f), new Vector2(1687.7f, 1346.4f), 1.9f),
                 ("canyon", new Vector2(300f, -3540f), new Vector2(460f, -3600f), 2.0f),     // Red Rock Canyon floor, looking at its walls
                 ("desert", new Vector2(-2750f, -2950f), new Vector2(-3150f, -3250f), 2.2f), // the desert from its village
-                ("tundra", new Vector2(2800f, -2800f), new Vector2(3000f, -3000f), 2.2f),   // the tundra (SE)
+                ("tundra", new Vector2(2700f, -2700f), new Vector2(3000f, -3000f), 7f),     // the tundra (SE), above its trees
                 ("lake", new Vector2(35f, 2750f), new Vector2(-150f, 2750f), 1.8f),         // Mirror Lake from its east shore
             };
 
