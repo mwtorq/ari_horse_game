@@ -308,7 +308,7 @@ Farther out:
 - in the **west, between the sea and the desert**, a **west coast road** from Seabreeze Farm, then north up the west edge to the fishing town of **Westport** on the sea's south shore, with a long pier, rowboats tied up and drawn up on the shore, net sheds, fish-drying racks and lobster pots, Hal's Fish Market and Opal's General Store
 - **West Range Ranch** down a lane off that road, with a walk-in barn, two corrals, a round pen, a steel farm windpump over a stock tank, and a house where you can pay to stay the night
 - **Heron Marsh** where the river meets the sea past Westport, with reeds round open pools, a plank boardwalk on posts out over the wet ground and a bird blind at its end
-- the **Old Mission** ruins at the desert's edge, on a trail north from the Old Well: an adobe church front with a curved parapet and its arched bell gable and two bells still standing, and the broken walls of the nave and cloister
+- the **Old Mission** ruins at the desert's edge, on a trail north from the Old Well: an adobe church front with corner buttresses, rain spouts, a curved parapet and its arched bell gable and two bells still standing, and the broken walls of the nave and cloister
 - a **cattle trail** from West Range Ranch past **Cottonwood Spring** (a pond under big shade trees in open range, with a steel windpump and trough) to a **Line Camp** cowhands' cabin with a corral, where you can sleep for a few coins, and on to the foot of the **Red Bluffs**, a broken escarpment of layered red sandstone ledges where the grass meets the desert
 
 Along the long roads lie eleven small towns (Pine Hollow, Copper Creek, Maple Ridge, Dry Wells, Bluebell, Gull Harbor, Eastfield, Fernhill, Sagebrush, Westport and Juniper Junction, a rail stop with its depot) and twenty homesteads, a ranch and a line camp where you can pay to stay the night, or you can camp anywhere far from home.
@@ -419,6 +419,7 @@ Soft shafts of sunlight slant down through the water and drift as you swim.
 Looking up, the sea's surface glows with rippling light and a soft sun spot.
 Kelp sways slowly in the current, deep olive at the root and golden at the tips, with the sun shining through its blades, and the coral is bright reef pink.
 Red Rock Canyon's ground is drawn in broad terracotta planes, and its steep walls show layers of strata.
+In the new style, steep banks such as the Red Bluffs show their rock and sand at its true size instead of stretched into smooth streaks down the slope.
 The tundra's snow is drawn in white drifts with blue hollows all year.
 Streets in town and the city are a drawn mid gray.
 After dark, windows and lamps glow a warm yellow in the new style.
@@ -576,6 +577,7 @@ Use those only for testing a branch.
   Winter's extra light is set for ground that takes the sky's fill light, so snow reads bright white without washing out.
   The old snow lying in patches on the ranch's dirt paths stays white beside the trodden tan dirt.
   Light snow falls on about two winter days in three, and in fall a few leaves drift down around you.
+  On summer evenings, and late in spring, fireflies blink low over the grass from sunset to near midnight, on dry nights and never indoors.
   About one spring day in three brings rain showers that come and go through the day, with a slightly grayer sky while it rains.
   Nothing falls indoors or under a roof.
   In winter, and on early mornings late in fall, your breath and the breath of the horses near you puffs out in soft white clouds you can see against the snow.
@@ -599,6 +601,7 @@ Use those only for testing a branch.
   Standing or walking, they swish their tails at flies.
   After hard work their coats darken and shine with sweat until they dry or are washed.
   After a swim, belly-deep wading or a wash their coats, manes and tails go darker and glossier still, the mane and tail swing heavier, and they dry over three to five minutes (quicker in summer, slower in winter).
+  Once out of the water and standing, a soaked horse shakes itself off once, the twist starting at the head and running down the neck, ears back and mane flying.
   At a trot or faster on dry dirt, sand or a path, their hooves kick up little puffs of dust.
   On the same dry ground, at a walk too, each hoof leaves a faint pressed print turned the way the horse was heading, which fades away over a minute or so (none in snow or water).
   Their manes and forelocks bounce with each step and swing out in turns.
@@ -694,9 +697,10 @@ Use those only for testing a branch.
 - **Controls:** one finger moves you (and steers while riding); two fingers move the camera.
   No on-screen stick.
   Riding shows only faster, slower, jump, get off and dressage (with its moves beside them), plus Menu, Bag and the three dots; every button uses one text size.
-- **Gaits** with planted hooves: walk, trot, posting trot (the rider rises on every other beat), canter and gallop, built for each horse, and **sprint** as the step above the gallop.
+- **Gaits** with planted hooves: walk, trot, posting trot in an English saddle (the rider rises on every other beat; in a Western saddle or bareback she sits the jog), canter and gallop, built for each horse, and **sprint** as the step above the gallop.
   Sprint drains an energy bar that refills when you ease off; a hungry or thirsty horse can walk, trot, canter and gallop but can't sprint until it is fed and watered.
   **(Riding checked on device: "riding works"; rider fit: "legs and rider are better now".)**
+  The rider rides with a little bend in the knee, the heel under the hip, and looks level between the ears.
 - **Speed arrows:** an up arrow and a down arrow step the horse up or down a gait; the keyboard arrow keys do the same.
   Each gait rolls into the next on the feet the horse is already standing on, and a hoof that bears weight stays where it landed instead of skating.
   Turned at a halt, the horse steps round instead of sliding, and its head looks into each turn.
@@ -928,7 +932,7 @@ Use those only for testing a branch.
   Their wheels turn and the front ones steer, you hear their engines as they pass, and from dusk to dawn their headlamps and red tail lamps are lit.
   Walkers, mostly in office and smart city clothes and a few children by day, go round the block from corner to corner, cross to the next block at the corners after waiting at the curb for cars to pass, stop for you, and now and then stand a moment at a corner.
   Riders walk their horses along the streets near the curb and wait for you if you stand in their way, and you can stop one to talk, buy, sell, hear the news or take an errand, as with travelers on the country roads.
-  About one city rider in four is a mounted police officer on patrol, in a navy uniform, black helmet and tall black boots (one at a time, and too busy on duty to stop and chat).
+  About one city rider in four is a mounted police officer on patrol, in a fluorescent yellow jacket, navy breeches, black helmet and tall black boots, on a horse with a matching yellow saddle cloth (one at a time, and too busy on duty to stop and chat).
   Everything comes and goes out of view, only in the blocks around you, and follows the clock: the most at lunch and after work, fewer early and late, and a few cars and walkers even at night.
 - **City buses and city sound** (B1056-B1057): up to three city buses (the Bus Terminal's bus, with its doors on the curb side, route sign and turning wheels) drive among the cars, slower, and stop for a few seconds at the bus shelters (glazed shelters with a bench and a blue stop sign, mid-block on about one street in three).
   At a stop, people waiting nearby walk up to the doors and get on, and now and then one or two step off and walk away along the sidewalk.
@@ -1000,7 +1004,7 @@ Use those only for testing a branch.
 - **Hills and caves**: rolling hills across the open country, and each cave mouth sits in a rock face at the front of its own hill that a horse can climb from the sides.
   The tundra's slopes are gentler, and horse and rider keep their feet on the ground going downhill.
 - **Camping**: far from the ranch you can pitch a tent and a campfire wherever you are for 100 coins and sleep there till morning (button from 8 PM, in the action column above the riding buttons, where "Stay the night" also shows at a homestead).
-  Every campfire, yours, a traveler's or one at a camp out in the world, is a ring of rounded fieldstones round charred logs with glowing coals and a few small, see-through glowing flames, a yellow core inside each orange tongue, each one stretching and leaning on its own like a real fire, with a faint wisp of smoke rising above, and the fire you pitch throws a warm, flickering light.
+  Every campfire, yours, a traveler's or one at a camp out in the world, is a ring of rounded fieldstones round charred logs with glowing coals and a few small, see-through glowing flames, each orange tongue round a yellow core and a white-hot heart, each one stretching and leaning on its own like a real fire, with sparks flying up and a thin trail of gray smoke rising above, and the fire you pitch throws a warm, flickering light.
   There is no camping in the city: there, the same spot in the column tells you to find a hotel instead.
   At midnight, if you are far from home, the game asks whether to camp or go home to bed for free.
 - **World map screen** (Map button): the land stays fogged until you explore it, but every landmark is marked from the start without a name, so you can see there is something to find.
