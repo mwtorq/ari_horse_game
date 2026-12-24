@@ -248,6 +248,16 @@ namespace Ranch
         static readonly int BackRateId = Animator.StringToHash("BackRate");
 
         static readonly int JumpRateId = Animator.StringToHash("JumpRate");
+        static readonly int HaltingId = Animator.StringToHash("Halting");
+
+        // Hard halt (B1000): pulled up to a halt from a canter or faster, the horse plays the model's own RunStop clip,
+        // hind legs planted under it and the front end coming up, and stops within about half the clip instead of
+        // rolling down through trot and walk. haltClip is the clip's length in seconds (0 when the model has none).
+        float haltClip, haltClock, haltRate;
+        RuntimeAnimatorController haltCtrl;
+        bool halting;
+        /// <summary>True while the horse is in a hard halt (the rider sits deep and braces).</summary>
+        public bool HardHalting => halting;
 
         // The jump is a clip that carries its own rise, tuck and landing (times in seconds at the clip's own
         // pace, set by the scene builder from the horse's data file). The body stays on the ground track and
@@ -430,6 +440,7 @@ namespace Ranch
             body = GetComponent<CharacterController>();
             body.minMoveDistance = 0f;   // the default drops moves under a millimeter, which is every first step
             animator = GetComponentInChildren<Animator>();
+            FindHaltClip();
             Needs = GetComponent<HorseNeeds>();
             FindNeck();
             foreach (var st in FindObjectsByType<RanchStation>(FindObjectsSortMode.None))
@@ -668,6 +679,23 @@ namespace Ranch
             float rate = want > Speed ? 2.6f : 4.2f;
             if (!Ridden && Time.time >= fleeUntil) rate = want > Speed ? 1.1f : 1.6f;          // a loose horse eases off and on
             if (route != null) rate = want > Speed ? 1.6f : 2.2f;
+            // Hard halt (B1000): asked to halt while still above a trot, the horse sits down on its hocks and stops
+            // in about a second (half the RunStop clip), then steps up square for the rest of the clip.
+            if (animator != null && animator.runtimeAnimatorController != haltCtrl) FindHaltClip();   // a breed swapped the model
+            bool canHalt = haltClip > 0f && Ridden && Gait == 0 && want < 0.05f && !Jumping && !Swimming && !UnderSea && !Backing
+                && route == null && paceOverride < 0f && animPace < 0f && gaitSpeeds.Length > 3;
+            if (!halting && canHalt && Speed > gaitSpeeds[2] * 1.15f)
+            {
+                halting = true;
+                haltClock = 0f;
+                haltRate = Speed / (haltClip * 0.5f);
+            }
+            if (halting)
+            {
+                haltClock += dt;
+                if (!canHalt || haltClock >= haltClip * 0.92f) halting = false;
+                else rate = haltRate;
+            }
             Speed = Mathf.MoveTowards(Speed, want, rate * dt);
 
             // Tight at a walk, wide at a gallop. A halted horse can still pivot slowly.
@@ -763,6 +791,11 @@ namespace Ranch
                     animator.speed = Jumping ? 1f : strideTempo;
                     // Backing plays the rein-back clip (diagonal pairs stepping back) at the pace the body moves.
                     animator.SetBool(BackingId, Backing);
+                    if (haltClip > 0f)
+                    {
+                        animator.SetBool(HaltingId, halting);
+                        if (halting) animator.speed = 1f;          // the clip carries its own timing
+                    }
                     if (Backing)
                     {
                         animator.SetFloat(BackRateId, Mathf.Clamp(ReinBackPace / Mathf.Max(0.2f, reinBackClipSpeed), 0.15f, 1f));
@@ -778,6 +811,19 @@ namespace Ranch
                 animator.SetFloat(TurnId, Mathf.Abs(spin) > 1f && Ridden ? Mathf.Sign(spin) * 0.7f : Speed > 0.3f ? steer : 0f, 0.2f, dt);
                 animator.SetBool(GrazeId, (grazing || seaDrinking) && Speed < 0.05f);
             }
+        }
+
+        // The RunStop clip's length, when the model has one and its controller has the Halting state (B1000).
+        void FindHaltClip()
+        {
+            haltClip = 0f;
+            haltCtrl = animator != null ? animator.runtimeAnimatorController : null;
+            if (animator == null || animator.runtimeAnimatorController == null) return;
+            bool param = false;
+            foreach (var p in animator.parameters) if (p.nameHash == HaltingId) param = true;
+            if (!param) return;
+            foreach (var c in animator.runtimeAnimatorController.animationClips)
+                if (c != null && (c.name == "RunStop" || c.name.EndsWith("|RunStop"))) { haltClip = c.length; break; }
         }
 
         /// <summary>Puts the horse on a spot at a halt, facing that way (used by the horse call, Summon/HorseCall).</summary>
