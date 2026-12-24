@@ -1,0 +1,236 @@
+"""Builds Assets/World/Art/Models/Town/Bison.fbx, the grazing bison of Bison Ranch (B1117).
+
+There is no free bison we can ship with a clean licence, so the bison is the game's own paint horse
+("Horse" by henrysteve973, CC BY 4.0, credited in THIRD_PARTY_NOTICES.md) posed mid-graze from its Eat clip and
+reshaped: a high hump over the shoulders, a deep wide chest, slim hindquarters, a short neck and a big low head,
+a shaggy cape of long fur over the front half with a beard under the chin, short curved horns and a short tufted tail.
+
+Run from unity/:  python3 -I Tools/world/build_bison.py
+Materials (WorldTown specs): b_bison (body, the bay coat texture darkened), b_bisonshag (the cape), b_horn (horns and eyes).
+"""
+import bpy, bmesh, math, os, sys
+import numpy as np
+from mathutils import Vector, Matrix
+
+SRC = "Assets/Ranch/Art/Models/PaintHorse.fbx"
+OUT = "Assets/World/Art/Models/Town/Bison.fbx"
+FRAME = 80                                                   # head down, mid-graze
+
+for o in list(bpy.data.objects):
+    bpy.data.objects.remove(o)
+bpy.ops.import_scene.fbx(filepath=SRC)
+arm = bpy.data.objects["PaintHorse"]
+arm.animation_data.action = bpy.data.actions["PaintHorse|PaintHorse|Eat"]
+bpy.context.scene.frame_set(FRAME)
+dg = bpy.context.evaluated_depsgraph_get()
+
+
+def baked(name):
+    o = bpy.data.objects[name].evaluated_get(dg)
+    me = bpy.data.meshes.new_from_object(o)
+    me.transform(o.matrix_world)
+    return me
+
+
+def smooth(a, b, x):
+    t = np.clip((x - a) / (b - a), 0.0, 1.0)
+    return t * t * (3 - 2 * t)
+
+
+HEAD0 = np.array((arm.matrix_world @ arm.pose.bones["BN_Head_00_016_015"].head)[:])
+HEAD1 = np.array((arm.matrix_world @ arm.pose.bones["BN_Head_01_029_028"].head)[:])
+
+
+def reshape(v):
+    """v: (n, 3) posed horse points, x across, -y forward, z up. Returns the bison's points."""
+    x, y, z = v[:, 0].copy(), v[:, 1].copy(), v[:, 2].copy()
+    f = -y                                                   # forward
+    body = smooth(0.55, 0.8, z)                              # above the legs
+    # Head: grow it by a third about its middle, before the neck moves it.
+    hc = (HEAD0 + HEAD1) / 2
+    seg = HEAD1 - HEAD0
+    t = np.clip(((v - HEAD0) @ seg) / (seg @ seg), 0, 1)
+    dh = np.linalg.norm(v - (HEAD0 + t[:, None] * seg), axis=1)
+    hw = 1 - smooth(0.22, 0.42, dh)
+    for k, s in ((0, 1.45), (1, 1.3), (2, 1.3)):
+        c = (x, y, z)[k]
+        c += (c - hc[k]) * (s - 1) * hw
+    f = -y
+    # A short neck: everything ahead of the shoulders slides back toward them.
+    ahead = np.clip(f - 0.55, 0, None)
+    f = np.where(f > 0.55, 0.55 + ahead * 0.62, f)
+    # Hump: high over the shoulders, tapering back along the spine and forward over the neck.
+    hump = 0.27 * np.exp(-((f - 0.36) / 0.42) ** 2) * smooth(0.8, 1.15, z)
+    z = z + hump
+    # Deep, wide front: chest and shoulders broaden and drop a little; the belly hangs lower at the front.
+    front = smooth(-0.25, 0.35, f) * body
+    x = x * (1 + 0.3 * front)
+    z = z - 0.06 * front * (1 - smooth(0.8, 1.0, z))
+    # Slim hindquarters, a lower rump.
+    rear = smooth(-0.1, -0.6, f) * body
+    x = x * (1 - 0.16 * rear)
+    z = z - 0.07 * rear * smooth(0.9, 1.2, z)
+    # Shorter, stockier legs: squeeze everything below the belly line, and lower the body and head to match.
+    L, k = 0.8, 0.72
+    headw = np.maximum(hw, smooth(0.75, 0.95, f))
+    zl = np.where(z < L, z * k, z - L * (1 - k))
+    z = headw * np.maximum(z - L * (1 - k), 0.05) + (1 - headw) * zl
+    reshape.head = hw > 0.6
+    return np.stack([x, -f, z], 1)
+
+
+coat = baked("Object_121")
+eye = baked("Object_117")
+for me in (coat, eye):
+    co = np.array([vv.co[:] for vv in me.vertices])
+    new = reshape(co)
+    if me is coat:
+        HEADPTS = new[reshape.head]
+    for vv, p in zip(me.vertices, new):
+        vv.co = p
+    me.update()
+
+bm = bmesh.new()
+bm.from_mesh(coat)
+bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.002)
+bm.normal_update()
+# The shaggy cape: the front half's skin is pushed out into a thick coat of long fur (neck, hump, shoulders, upper
+# front legs, head), with a beard hanging under the chin. Its faces take the darker shag material, the hem ragged.
+rng = np.random.default_rng(1117)
+chin = Vector(((HEAD0 + HEAD1) / 2).tolist())
+
+
+def cape_w(p):
+    fwd = -p.y
+    return float(smooth(-0.1, 0.25, fwd) * smooth(0.3, 0.55, p.z))
+
+
+moves = []
+for vv in bm.verts:
+    p, n = vv.co, vv.normal
+    w = cape_w(p)
+    d = 0.085 * w * (0.8 + 0.4 * float(rng.random()))
+    if p.z < 0.85 and -p.y < 0.7 and -p.y > -0.1:            # long hair at the forearms ("chaps")
+        d += 0.035 * float(smooth(0.35, 0.6, p.z))
+    off = n * d
+    if -p.y > 0.75 and p.z < 0.55 and n.z < 0.3:              # the beard under the jaw
+        off += Vector((0, 0, -0.1 * float(smooth(0.55, 0.25, p.z)) - 0.03 * float(rng.random())))
+    moves.append(off)
+for vv, off in zip(bm.verts, moves):
+    vv.co = vv.co + off
+mats = ["b_bison", "b_bisonshag", "b_horn"]
+for fc in bm.faces:
+    c = fc.calc_center_median()
+    hem = 0.5 + 0.18 * math.sin(c.z * 11.0 + c.x * 7.0)
+    fc.material_index = 1 if cape_w(c) > hem else 0
+
+
+
+
+def cone(base, tip, r0, seg=8, bend=None, steps=5):
+    """A tapering horn from base to tip, bent toward `bend`."""
+    base, tip = Vector(base), Vector(tip)
+    rings = []
+    for s in range(steps + 1):
+        t = s / steps
+        c = base.lerp(tip, t)
+        if bend is not None:
+            c = c + Vector(bend) * math.sin(t * math.pi) * 0.5
+        rings.append((c, r0 * (1 - t) + 0.004))
+    vs = []
+    for k, (c, r) in enumerate(rings):
+        d = (rings[min(k + 1, steps)][0] - rings[max(k - 1, 0)][0]).normalized()
+        a = d.orthogonal().normalized()
+        b = d.cross(a)
+        vs.append([bm.verts.new(c + (a * math.cos(2 * math.pi * q / seg) + b * math.sin(2 * math.pi * q / seg)) * r) for q in range(seg)])
+    for k in range(steps):
+        for q in range(seg):
+            f = bm.faces.new((vs[k][q], vs[k][(q + 1) % seg], vs[k + 1][(q + 1) % seg], vs[k + 1][q]))
+            f.material_index = 2
+
+
+# Horns: short, out sideways from the top of the head, then curving up and in.
+hz = HEADPTS[:, 2].max()
+crown = HEADPTS[HEADPTS[:, 2] > hz - 0.1]
+cx, ty, tz = float(crown[:, 0].mean()), float(crown[:, 1].mean()), float(hz)
+half = float(np.abs(HEADPTS[:, 0] - cx).max()) * 0.8
+for sx in (-1, 1):
+    b0 = (cx + sx * (half - 0.03), ty, tz - 0.06)
+    cone(b0, (b0[0] + sx * 0.2, ty + 0.02, tz + 0.13), 0.055, bend=(sx * 0.05, 0, -0.06))
+# A short tail with a tuft.
+rump = max((vv.co for vv in bm.verts if -vv.co.y < -0.55 and vv.co.z > 0.9), key=lambda p: p.y)
+cone((HEAD0[0], rump.y - 0.03, rump.z - 0.04), (HEAD0[0], rump.y + 0.04, rump.z - 0.42), 0.03)
+for f in bm.faces[-8 * 5:]:
+    f.material_index = 1
+
+me = bpy.data.meshes.new("Bison")
+bm.to_mesh(me)
+bm.free()
+eb = bmesh.new(); eb.from_mesh(eye)
+for fc in eb.faces:
+    fc.material_index = 2                                     # eyes: dark and glossy like the horns
+em = bpy.data.meshes.new("BisonEye"); eb.to_mesh(em); eb.free()
+for m in mats:
+    mt = bpy.data.materials.get(m) or bpy.data.materials.new(m)
+    me.materials.append(mt); em.materials.append(mt)
+# keep the coat's UVs (the bay coat texture lays out the same way)
+ob = bpy.data.objects.new("Bison", me)
+oe = bpy.data.objects.new("BisonEye", em)
+for o in list(bpy.data.objects):
+    if o not in (ob, oe):
+        bpy.data.objects.remove(o)
+bpy.context.scene.collection.objects.link(ob)
+bpy.context.scene.collection.objects.link(oe)
+bpy.ops.object.select_all(action="DESELECT")
+oe.select_set(True); ob.select_set(True); bpy.context.view_layer.objects.active = ob
+bpy.ops.object.join()
+d = ob.modifiers.new("d", "DECIMATE"); d.ratio = 0.55
+bpy.ops.object.modifier_apply(modifier="d")
+# Feet on the ground at z = 0, centered on its body.
+co = np.array([vv.co[:] for vv in ob.data.vertices])
+off = Vector((-(co[:, 0].min() + co[:, 0].max()) / 2, -(co[:, 1].min() + co[:, 1].max()) / 2, -co[:, 2].min()))
+ob.data.transform(Matrix.Translation(off))
+bpy.ops.object.shade_smooth()
+print("RESULT model Bison tris", sum(len(p.vertices) - 2 for p in ob.data.polygons),
+      "size", [round(float(a), 2) for a in (co.max(0) - co.min(0))])
+if "--preview" in sys.argv:
+    PREV = sys.argv[sys.argv.index("--preview") + 1]
+    from PIL import Image
+    def img(m, path, tint):
+        mt = bpy.data.materials[m]; mt.use_nodes = True
+        bs = mt.node_tree.nodes["Principled BSDF"]; bs.inputs["Roughness"].default_value = 0.95
+        if path:
+            tx = mt.node_tree.nodes.new("ShaderNodeTexImage"); tx.image = bpy.data.images.load(os.path.abspath(path))
+            mx = mt.node_tree.nodes.new("ShaderNodeMixRGB"); mx.blend_type = "MULTIPLY"; mx.inputs[0].default_value = 1
+            mx.inputs[2].default_value = tint + (1,)
+            mt.node_tree.links.new(tx.outputs[0], mx.inputs[1]); mt.node_tree.links.new(mx.outputs[0], bs.inputs["Base Color"])
+        else:
+            bs.inputs["Base Color"].default_value = tint + (1,)
+    img("b_bison", "Assets/Ranch/Art/Textures/horse_coat_bay.jpg", (0.33, 0.26, 0.21))
+    img("b_bisonshag", "Assets/Ranch/Art/Textures/horse_coat_bay.jpg", (0.2, 0.13, 0.09))
+    img("b_horn", None, (0.03, 0.025, 0.02))
+    s = bpy.context.scene
+    for yaw, nm in ((80, "side"), (35, "front")):
+        cam = bpy.data.objects.get("cam") or bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
+        if cam.name not in s.collection.objects: s.collection.objects.link(cam)
+        r = 6.0; a = math.radians(yaw)
+        cam.location = (r * math.sin(a), -r * math.cos(a), 1.3)
+        dvec = Vector((0, 0, 0.9)) - cam.location
+        cam.rotation_euler = dvec.to_track_quat("-Z", "Y").to_euler()
+        s.camera = cam
+        if "sun" not in bpy.data.objects:
+            l = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN")); l.data.energy = 4; l.rotation_euler = (0.8, 0.2, 0.9); s.collection.objects.link(l)
+            w = bpy.data.worlds.new("w"); s.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (0.55, 0.65, 0.8, 1)
+            bpy.ops.mesh.primitive_plane_add(size=40); g = bpy.context.object; gm = bpy.data.materials.new("g"); gm.use_nodes = True
+            gm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.25, 0.33, 0.12, 1); g.data.materials.append(gm)
+        s.render.engine = "CYCLES"; s.cycles.samples = 24; s.cycles.device = "CPU"
+        s.render.resolution_x, s.render.resolution_y = 800, 500
+        s.render.filepath = PREV.replace(".png", "-" + nm + ".png")
+        bpy.ops.render.render(write_still=True)
+    bpy.data.objects.remove(bpy.data.objects["Plane"]) if "Plane" in bpy.data.objects else None
+bpy.ops.object.select_all(action="DESELECT")
+ob.select_set(True)
+bpy.ops.export_scene.fbx(filepath=OUT, use_selection=True, apply_scale_options="FBX_SCALE_ALL", bake_space_transform=True,
+                         object_types={"MESH"}, mesh_smooth_type="EDGE", path_mode="STRIP", embed_textures=False,
+                         add_leaf_bones=False, bake_anim=False)
+print("RESULT wrote", OUT)
