@@ -44,7 +44,7 @@ for key, rel in SRC.items():
             fine = tiling_noise(n, 40, sum(map(ord, key)) + 7)
             m = np.clip((big * 0.75 + fine * 0.25 - 0.3) / 0.12, 0, 1)[..., None]
             relief = lum / max(1e-3, float(lum.mean()))
-            snow = SNOW * (0.86 + 0.14 * np.clip(relief, 0, 1.6) / 1.6)
+            snow = SNOW * (0.93 + 0.07 * np.clip(relief, 0, 1.6) / 1.6)   # little relief shading: fields stay bright
             snow = snow * (1 - 0.06 * (1 - m)) - np.array([0.03, 0.015, -0.01]) * (1 - np.clip(relief, 0, 1))
             out = out * (1 - m) + snow * m
         im = Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8))
