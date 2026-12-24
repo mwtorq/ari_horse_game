@@ -4667,6 +4667,14 @@ def old_town_in(m):
     m.box("t_wood", (-0.6, -D / 2 - 0.9, 2.6), (0.05, 0.7, 0.5))
     # the tavern: a long bar with taps and stools, a fireplace, tables, a dart board, horse brasses, stairs up
     F = 0.3
+    # dark wood wainscot to 1.3 m with a plate rail round the room, so the walls read as an old pub's
+    for sx, xw in ((-1, x0 + 0.03), (1, x1 - 0.03)):
+        m.box("t_wood_old", (xw, (y0 + y1) / 2, F + 0.65), (0.06, y1 - y0, 1.3))
+        m.box("t_wood", (xw - sx * 0.06, (y0 + y1) / 2, F + 1.34), (0.14, y1 - y0, 0.06))
+    m.box("t_wood_old", (0, y1 - 0.03, F + 0.65), (x1 - x0, 0.06, 1.3))
+    m.box("t_wood", (0, y1 - 0.09, F + 1.34), (x1 - x0, 0.14, 0.06))
+    front_band(m, "t_wood_old", x1 - x0, y0 + 0.03, F, F + 1.3, 0.06, [(dx, dw, dh) for dx, dw, dh in doors])
+    front_band(m, "t_wood", x1 - x0, y0 + 0.09, F + 1.31, F + 1.37, 0.14, [(dx, dw, dh) for dx, dw, dh in doors])
     m.box("t_wood", (3.0, y1 - 1.2, F + 0.55), (7.0, 0.7, 1.1))
     m.box("t_wood_old", (3.0, y1 - 1.25, F + 1.13), (7.2, 0.9, 0.06))
     for k in range(5):
