@@ -434,6 +434,34 @@ namespace Theater.EditorTools
                     render(cam, Path.Combine(dir, "theater-hoop.png"));
                     stage.hoop.SetActive(false);
                 }
+                // The act props (dressage letters and boards, liberty pedestals, trick pennants), one still each.
+                foreach (var act in new[] { GrandTheater.Act.Dressage, GrandTheater.Act.Liberty, GrandTheater.Act.Trick })
+                {
+                    try
+                    {
+                        TheaterProps.Show(stage, act);
+                        cam.transform.position = center + house * 13f + side * 4f + Vector3.up * 5f;
+                        cam.transform.LookAt(center - house * 2f + Vector3.up * 0.5f);
+                        render(cam, Path.Combine(dir, "theater-props-" + act.ToString().ToLowerInvariant() + ".png"));
+                    }
+                    catch (Exception e) { Debug.LogWarning("[Theater] props still: " + e.Message); }
+                    finally { TheaterProps.Hide(); }
+                }
+                // The playbill beside Marlowe.
+                try
+                {
+                    TheaterPlaybill.Ensure(stage);
+                    var bill = stage.GetComponentInChildren<TheaterPlaybill>(true);
+                    if (bill != null)
+                    {
+                        var t = bill.transform;
+                        cam.transform.position = t.position + t.forward * 2.4f + t.right * 0.6f + Vector3.up * 1.6f;
+                        cam.transform.LookAt(t.position + Vector3.up * 1.5f);
+                        render(cam, Path.Combine(dir, "theater-playbill.png"));
+                        Debug.Log($"[Theater] playbill at {t.position} facing {t.forward}");
+                    }
+                }
+                catch (Exception e) { Debug.LogWarning("[Theater] playbill still: " + e.Message); }
                 Costumed(cam, center, house, side, dir, render);
             }
             finally
