@@ -79,6 +79,13 @@ def chapel(G):
         solid("t_siding", (sx * (W / 2 - T / 2), 0, zw), (T, L, EH - F))
         for wy in (-4.4, -1.5, 1.5, 4.4):
             _window(m, sx * (W / 2 - T / 2), wy, 1.7, 1.0, 2.5, "y", T)
+            xi = sx * (W / 2 - T - 0.03)                                               # leaded glass, seen from inside
+            m.box("t_stained", (xi, wy, 1.7 + 1.25), (0.01, 1.0, 2.5))
+            m.box("t_stained", (xi, wy, 1.7 + 2.5), (0.01, 1.0 / math.sqrt(2), 1.0 / math.sqrt(2)), rot=(math.radians(45), 0, 0))
+        xw = sx * (W / 2 - T - 0.015)                                                 # wood wainscot round the nave
+        m.box("t_wood", (xw, 0, F + 0.55), (0.03, L - 2 * T - 0.02, 1.1))
+        m.box("t_wood_old", (sx * (W / 2 - T - 0.035), 0, F + 1.12), (0.07, L - 2 * T - 0.02, 0.06))
+        m.box("t_wood_old", (sx * (W / 2 - T - 0.03), 0, F + 0.06), (0.06, L - 2 * T - 0.02, 0.12))
         m.box("t_trim", (sx * (W / 2 + 0.02), 0, EH - 0.12), (0.08, L + 0.1, 0.24))         # eave board
         for cy in (y0, y1):
             m.box("t_trim", (sx * (W / 2 + 0.02), cy, zw), (0.12, 0.16, EH - F))             # corner boards
