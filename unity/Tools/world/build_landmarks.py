@@ -1000,7 +1000,7 @@ def post_office(m):
                 m.box("t_wood", (lx, ly, F + dz), (0.07, 1.05, 0.12))
             for dy in (-0.47, 0.47):
                 m.box("t_wood", (lx, ly + dy, F + 2.45), (0.07, 0.12, 1.8))
-    steps(m, 10.0, -d / 2 - 2.6, 5)
+    steps(m, 10.0, -d / 2 - 1.25, 5)                                      # up to the plinth's edge (was a 1.4 m gap)
     m.box("t_blue", (0, -d / 2 - 0.82, 7.0), (7.6, 0.06, 1.0))           # blue fascia band with the name
     text(m, "POST OFFICE", 0, -d / 2 - 0.85, 7.0, 0.56, "t_white")
     for x in (-8, 8):                                                     # flagpoles and mailboxes out front
@@ -1193,7 +1193,7 @@ def bank(m):
         front_band(m, "t_trim", w + 0.06, -d / 2 - 0.03, z - 0.03, z + 0.03, 0.06, [(0.0, DW + 0.8, 9.0)] if F < z < F + DH + 0.3 else [])
     zt = portico(m, w - 4, -d / 2 - 3.2, 1.8, h - 3.0, 6, r=0.65, depth=3.6)
     m.box("t_plaster", (0, -d / 2 - 1.4, 0.9), (w - 2, 4.2, 1.8))           # podium
-    steps(m, w - 6, -d / 2 - 5.2, 6, rise=0.3, run=0.45)
+    steps(m, w - 6, -d / 2 - 4.9, 6, rise=0.3, run=0.45)                  # meets the porch (was a 0.3 m slot, B1073)
     # the bronze door frame, with the doors folded back against the reveal
     m.box("t_iron", (0, -d / 2 - 0.1, F + DH + 0.25), (DW + 0.7, 0.24, 0.5))
     for sx in (-1, 1):
@@ -1818,6 +1818,7 @@ def aquarium(m):
     w, d = 52.0, 42.0
     WH = 7.5                                                              # the walk-in halls' ceiling (B760)
     m.box("c_concrete", (0, 0, 0.4), (w, d, 0.8))
+    lobby_steps(m, 0, -d / 2, 14.0, 0.8)                                  # up the 0.8 m plinth to the doors (B1073)
     doors = [(-4.0, 2.6, 3.2), (0.0, 2.6, 3.2), (4.0, 2.6, 3.2)]
     x0, x1, y0, y1 = hall(m, "LM_Aquarium", w - 6, d - 4, 0.8, WH - 0.8, doors, outer="c_fac_glass", inner="t_wall_blue",
                           floor="m_mosaic", ceil="g_black", T=0.4, top=0.3, door_frame="t_white",
@@ -2056,7 +2057,7 @@ def skyscraper(m):
         mx = -w / 2 + 1 + k * (w - 2) / 8
         if min(abs(mx - x) for x, _, _ in dr) < 2.2:
             continue
-        m.box("c_concrete", (mx, -(w + 6) / 2 - 0.12, 3.6), (0.5, 0.25, 6.2))
+        m.box("c_concrete", (mx, -(w + 6) / 2 - 0.12, 3.35), (0.5, 0.25, 6.7))   # pilasters stand on the ground
     tiers = [(w, 70.0), (w - 6, 40.0), (w - 12, 25.0), (w - 18, 15.0)]   # stepped-back art deco tiers
     z = 8.0
     for k, (tw, th) in enumerate(tiers):
@@ -2204,7 +2205,7 @@ def concert_hall(m):
     concert_foyer(m, x0, x1, y0, y1, 0.6)
     m.box("t_white", (0, -d / 2 + 8, 9.7), (42.0, 11.0, 0.5))
     m.box("t_white", (0, -d / 2 + 1.5, 5.6), (30.0, 3.0, 0.3))            # entrance canopy
-    steps(m, 28.0, -d / 2 + 0.2, 3, rise=0.2, run=0.5)
+    steps(m, 28.0, -d / 2 - 1.75, 3, rise=0.2, run=0.5)                   # in front of the forecourt (were under it)
     for k in range(6):                                                    # banner poles with long banners
         x = -20 + k * 8
         m.cyl("t_iron", (x, -d / 2 - 2.0, 0.6), 0.1, 9.0, sides=8)
@@ -2334,6 +2335,7 @@ def observatory(m):
     windows(m, 'y', -d / 2, 2.5, w / 2 - 2, 1.8, 8.0, 3, 1, 1.6, 2.8, arch=True)
     for s in (-1, 1):
         windows(m, 'x', s * w / 2, -d / 2 + 2, d / 2 - 2, 1.8, 8.0, 4, 1, 1.6, 2.8, arch=True)
+    m.box("t_stone", (0, -d / 2 - 1.9, 0.45), (10.6, 3.8, 0.9))            # the porch floor under the columns (B1073)
     portico(m, 10.0, -d / 2 - 3.0, 0.9, 6.0, 4, r=0.4, depth=3.0)
     steps(m, 9.0, -d / 2 - 4.4, 4)
     # the main telescope dome on a drum, with its shutter slit open
@@ -2455,6 +2457,7 @@ def parking_garage(m):
 def ferris_wheel(m):
     R, hub = 22.0, 25.0
     m.box("c_pave", (0, 0, 0.2), (40.0, 30.0, 0.4))
+    lobby_steps(m, 0, -15.0, 4.0, 0.4)                                    # up onto the platform (B1073)
     for s in (-1, 1):                                                     # A-frame legs
         for t in (-1, 1):
             m.beam("t_white", (t * 11, s * 4.0, 0.4), (0, s * 1.6, hub), 0.9)
@@ -2685,7 +2688,8 @@ def sports_center(m):
             m.box("t_white", (tx + s * 28, ty + q * 3.5, 0.9), (0.12, 0.12, 2.4))
     for s in (-1, 1):                                                     # stands along both sides
         for k in range(8):
-            m.box("c_concrete", (tx, ty + s * (32.5 + k * 0.8), 0.6 + k * 0.45), (56.0, 0.8, 0.45))
+            top = 0.825 + k * 0.45                                        # solid rows down to the ground
+            m.box("c_concrete", (tx, ty + s * (32.5 + k * 0.8), top / 2), (56.0, 0.8, top))
         m.box("t_white", (tx, ty + s * 36.5, 6.0), (56.0, 3.0, 0.3), rot=(s * math.radians(-8), 0, 0))
     for (x, y) in ((tx - 40, ty - 32), (tx + 40, ty - 32), (tx - 40, ty + 32), (tx + 40, ty + 32)):
         m.cyl("t_iron", (x, y, 0.3), 0.4, 26.0, sides=8, r1=0.25)         # floodlight masts
@@ -3566,6 +3570,14 @@ def lm_station_in(m):
             m.box("t_iron", (0, ry, 0.08), (58, 0.12, 0.16))
         for x in range(-28, 29, 2):
             m.box("t_wood_old", (x, y + 4.75, 0.03), (0.3, 2.6, 0.08))
+    # a barrow crossing at the west end (B1073): steps down off platform one, timber boards over its rails,
+    # and steps up onto platform two, which had no way onto it
+    for k in range(4):
+        top = 0.25 * (k + 1)
+        m.box("c_concrete", (-24.0, 17.5 + 0.36 * (4 - k) - 0.18, top / 2), (3.0, 0.36, top))
+    for q in range(8):
+        m.box("t_wood_old", (-24.0, 19.1 + q * 0.34, 0.1), (3.0, 0.3, 0.06))
+    lobby_steps(m, -24.0, 24.5, 3.0, 1.0)
     for x in (-10.0, 10.0):                                       # steps from the back doors up to the platform
         _STEPS(m, "c_concrete", x, 10.6, 3.0, 5, rise=0.2, run=0.38)
         benches(m, x - 6.0, 15.0, 1.0, 2, gap=4.0)
@@ -3737,7 +3749,8 @@ def lm_museum_in(m):
     m.box("c_roof", (0, 4, 1.8 + 15.9), (41, 25, 0.3))
     _P(m, "t_roof_slate", (0, 6, 1.8 + 16.0), 40, 22, 3.5)
     for k in range(10):
-        m.box("t_stone", (0, -14.2 - 0.45 * k, 1.8 - 0.18 * (k + 1)), (30, 0.9, 0.18))
+        top = 1.8 - 0.18 * k                                               # solid steps (they floated as slabs), from
+        m.box("t_stone", (0, -15.45 - 0.45 * k, top / 2), (30, 0.9, top))  # the plinth's front edge (y -15) down
     for x in (-24, 24):
         m.box("t_stone", (x, -17, 1.2), (3, 3, 2.4))
     Z = 1.8
@@ -3748,8 +3761,14 @@ def lm_museum_in(m):
     # warm the halls (Unity stills showed bare gray): dark wood skirting and a dado rail round the galleries, a
     # cornice under the ceiling and a lit lay-light over the dinosaur
     for wx in (x0 + 0.03, x1 - 0.03, -8.23, -7.77, 7.77, 8.23):
-        m.box("t_wood_old", (wx, (y0 + y1) / 2, Z + 0.15), (0.06, y1 - y0 - 0.1, 0.3))
-        m.box("t_wood_old", (wx, (y0 + y1) / 2, Z + 1.0), (0.05, y1 - y0 - 0.1, 0.06))
+        # broken at the gallery doorways (B1073: the rail ran across them and walled the side galleries off)
+        cuts = [] if abs(wx) > 9 else [(-2.0, 3.0), (10.0, 3.0)]
+        a = y0 + 0.05
+        for b, c in sorted([(cy - cw / 2, cy + cw / 2) for cy, cw in cuts]) + [(y1 - 0.05, None)]:
+            if b - a > 0.05:
+                m.box("t_wood_old", (wx, (a + b) / 2, Z + 0.15), (0.06, b - a, 0.3))
+                m.box("t_wood_old", (wx, (a + b) / 2, Z + 1.0), (0.05, b - a, 0.06))
+            a = c if c is not None else b
     for wx in (x0 + 0.15, x1 - 0.15):
         m.box("t_trim", (wx, (y0 + y1) / 2, Z + 14.2), (0.3, y1 - y0, 0.4))
     for wy in (y0 + 0.15, y1 - 0.15):
@@ -3907,8 +3926,12 @@ def lm_library_in(m):
         m.box("t_glass", (x, -9.05, 6.5), (1.8, 0.08, 6.0))
     m.box("c_roof", (0, 3, 12.6), (39, 23, 0.4))
     m.cyl("t_roof_green", (0, 3, 12.8), 6.5, 5.0, sides=24, r1=1.0)
+    # the front steps (device report Dec 24: "steps are floating", no way in): solid steps from the ground up, and
+    # a portico landing at floor height between the top step and the doors, where there was a 2 m gap
+    m.box("t_stone", (0, -10.6, 0.6), (22, 2.3, 1.2))
     for k in range(6):
-        m.box("t_stone", (0, -12.2 - 0.45 * k, 1.2 - 0.2 * (k + 1)), (16, 0.9, 0.2))
+        top = 1.2 - 0.2 * (k + 1) + 0.1
+        m.box("t_stone", (0, -12.2 - 0.45 * k, top / 2), (16, 0.9, top))
     Z = 1.2
     desk(m, 0.0, -4.5, Z, w=5.0, d=1.0, h=1.05, mat="t_wood", top="t_wood", screens=2)   # circulation desk
     m.box("g_black", (0.0, -5.02, Z + 0.06), (5.0, 0.04, 0.12))         # its front: a dark kick, raised panels, a rail
@@ -4676,8 +4699,10 @@ def lm_courthouse_in(m):
     _DOME(m, "t_roof_green", (0, 6, 21.4), 7.8, 7.5, segs=24, rings=8)
     m.cyl("t_stone", (0, 6, 28.8), 1.2, 2.5, sides=12)
     m.cyl("t_roof_green", (0, 6, 31.3), 1.4, 2.2, sides=12, r1=0.1)
-    for k in range(8):
-        m.box("t_stone", (0, -13 - 0.45 * k, 2.0 - 0.22 * (k + 1)), (22, 0.9, 0.22))
+    m.box("t_stone", (0, -12.25, 1.0), (22, 0.6, 2.0))                    # close the gap under the top step
+    for k in range(9):                                                     # solid steps (they floated as slabs),
+        top = 2.0 - 0.2 * (k + 1)                                          # nine even rises of 0.2 m
+        m.box("t_stone", (0, -13 - 0.45 * k, top / 2), (22, 0.9, top))
     Z = 2.0
     for sx in (-1, 1):
         wall_y(m, "t_plaster", sx * 8.0, y0, y1, Z, Z + 13.6, 0.4, [(2.0, 2.4, 3.2), (10.0, 2.4, 3.2)])
@@ -4795,8 +4820,10 @@ def lm_opera_in(m):
     for k, (x, y, r, h) in enumerate(((-14, 4, 11, 20), (2, 6, 12, 24), (17, 8, 9, 16))):
         _DOME(m, "t_white", (x, y, 3.0), r, h, segs=24, rings=8)
         m.box("t_glass", (x, y - r * 0.55, 3 + h * 0.25), (r * 1.2, 0.1, h * 0.5))
-    for k in range(10):
-        m.box("t_stone", (0, -21 - 0.45 * k, 3.0 - 0.3 * (k + 1)), (40, 0.9, 0.3))
+    m.box("t_stone", (0, -20.3, 1.5), (40, 0.6, 3.0))                      # close the gap under the top step
+    for k in range(10):                                                    # solid steps (they floated as slabs)
+        top = 3.0 - 0.3 * (k + 1) + 0.15
+        m.box("t_stone", (0, -21 - 0.45 * k, top / 2), (40, 0.9, top))
     # the glass foyer in front of the shells (B760): box office, a bar, a cloakroom and a grand stair to a balcony
     Z = 3.0
     fd = [(-8.0, 2.4, 3.2), (0.0, 3.0, 3.4), (8.0, 2.4, 3.2)]
@@ -5695,6 +5722,7 @@ def lm_conservatory_in(m):
     for sx in (-1, 1):
         x = sx * 21
         m.box("t_stone", (x, 0, 0.4), (18, 12, 0.8))
+        lobby_steps(m, x, -6.0, 3.2, 0.8, mat="t_stone")                   # up to each wing's door (B1073)
         hall(m, "LmConservatory", 18, 12, 0.8, 6.0, [(0.0, 2.4, 3.0)], outer="t_pane", inner="t_pane", floor="c_pave",
              ceil=None, T=0.08, cx=x, door_frame="t_iron", base="t_stone", lamps=[(x, 0, 4.5)])
         _P(m, "t_pane", (x, 0, 6.8), 18, 12, 3.5)
@@ -5759,6 +5787,7 @@ def lm_monument_in(m):
     m.box("t_cobble", (0, 0, 0.05), (44, 44, 0.1))
     for k in range(3):
         m.box("t_stone", (0, 0, 0.4 * k + 0.2), (16 - 3 * k, 16 - 3 * k, 0.4))
+    lobby_steps(m, 0, -5.0, 3.0, 1.2, mat="t_stone")                      # the tiers are 0.4 m: steps up to the door
     # a memorial room inside the base (B760): walk in through the bronze-framed door, plaques, a flame, a book
     x0, x1, y0, y1 = hall(m, "LmMonument", 8.0, 8.0, 1.2, 4.0, [(0.0, 1.8, 2.6)], outer="t_plaster", inner="t_plaster",
                           floor="t_stone", ceil="t_ceiling", T=0.5, top=0.6, door_frame="g_gold",
@@ -6269,7 +6298,7 @@ def park_pavilion_in(m):
         m.cyl("t_white", (x, -d / 2 - 4.2, 0.6), 0.14, HH + 0.1, sides=8)
         if k < 6 and k != 3:
             m.box("t_white", (x + (w + 5.0) / 12, -d / 2 - 4.2, 1.5), ((w + 5.0) / 6, 0.08, 0.08))
-    lobby_steps(m, 0, -d / 2 - 4.6, 3.0, 0.6, mat="t_wood")
+    lobby_steps(m, 0, -d / 2 - 6.0, 3.0, 0.6, mat="t_wood")               # at the deck's front edge (were under it)
     for k in range(4):
         cafe_set(m, -7.5 + k * 5.0, -d / 2 - 2.0, 0.6)
     windows(m, 'y', -d / 2, 2.5, w / 2 - 1.5, 1.6, 3.8, 3, 1, 1.4, 1.8)
