@@ -314,6 +314,21 @@ def lamp_power(lamps):
     return round(min(4.6, 2.8 * (reach / 14.0) ** 0.6), 2), reach
 
 
+def ceiling_grid(m, x0, x1, y0, y1, z, step=1.2, lights=3, mat="t_trim"):
+    """A suspended office ceiling (B760 realism): thin T-bar grid lines just under the ceiling at z, with a lit
+    panel in every lights-th tile, so low halls don't read as a flat lid."""
+    nx, ny = int((x1 - x0) / step), int((y1 - y0) / step)
+    for i in range(1, nx):
+        m.box(mat, (x0 + i * (x1 - x0) / nx, (y0 + y1) / 2, z - 0.015), (0.04, y1 - y0, 0.03))
+    for j in range(1, ny):
+        m.box(mat, ((x0 + x1) / 2, y0 + j * (y1 - y0) / ny, z - 0.015), (x1 - x0, 0.04, 0.03))
+    for i in range(nx):
+        for j in range(ny):
+            if (i + 2 * j) % lights == 1:
+                m.box("lamp_bulb", (x0 + (i + 0.5) * (x1 - x0) / nx, y0 + (j + 0.5) * (y1 - y0) / ny, z - 0.02),
+                      ((x1 - x0) / nx - 0.12, (y1 - y0) / ny - 0.12, 0.02))
+
+
 def tile_floor(m, x0, x1, y0, y1, z, step=1.6, mat="t_plaster", grout="t_trim"):
     """Big polished stone tiles over a floor: a thin slab with fine grout lines (so every hall isn't a checkerboard)."""
     m.box(mat, ((x0 + x1) / 2, (y0 + y1) / 2, z + 0.003), (x1 - x0, y1 - y0, 0.006))
@@ -3598,6 +3613,25 @@ def lm_police_in(m):
     m.box("t_wood", (x1 - 0.5, 10.5, 0.45), (0.5, 3.0, 0.08))
     for x in (0, -10, 11):
         pendant(m, x, -2.0 if x == 0 else 8.0, 4.2, drop=0.5, shade="t_iron")
+    # second pass: a suspended tile ceiling with lit panels, a dark wainscot and baseboard in the lobby, a wall
+    # clock over the desk, a framed city map, a plant by the doors and a "MOUNTED PATROL" plaque
+    ceiling_grid(m, x0, x1, y0, 2.9, 4.2, step=1.2, lights=4)
+    ceiling_grid(m, x0, x1, 3.1, y1, 4.2, step=1.2, lights=5)
+    for sx, xx in ((-1, x0), (1, x1)):
+        m.box("t_wood", (xx - sx * 0.04, (y0 + 2.9) / 2, 0.5), (0.04, 2.9 - y0 - 0.2, 1.0))
+        m.box("t_trim", (xx - sx * 0.07, (y0 + 2.9) / 2, 1.02), (0.06, 2.9 - y0 - 0.2, 0.05))
+    front_band(m, "t_wood", x1 - x0 - 0.2, 2.88, 0.0, 1.0, 0.04, [(-10.0, 1.8, 2.4), (0.0, 2.0, 2.4), (11.0, 1.8, 2.4)])
+    m.cyl("t_white", (-6.0, 2.85, 3.1), 0.35, 0.04, sides=18, rot=RXq(90))
+    m.box("g_black", (-6.0, 2.80, 3.2), (0.03, 0.01, 0.25))
+    m.box("g_black", (-5.92, 2.80, 3.1), (0.18, 0.01, 0.03))
+    m.box("t_wood", (8.5, 2.86, 2.0), (3.0, 0.05, 1.8))
+    m.box("t_canvas", (8.5, 2.83, 2.0), (2.8, 0.02, 1.6))
+    for q in range(5):
+        m.box(("t_green", "t_blue", "t_red")[q % 3], (7.5 + q * 0.5, 2.81, 1.7 + (q % 2) * 0.5), (0.4, 0.01, 0.04))
+    plant(m, 3.0, y0 + 0.8, 0.0, 1.1)
+    plant(m, -3.0, y0 + 0.8, 0.0, 1.1)
+    m.box("g_gold", (-13.0, 2.86, 2.4), (2.0, 0.04, 0.5))
+    text(m, "MOUNTED PATROL", -13.0, 2.83, 2.4, 0.16, "g_black", depth=0.01)
     # realism pass: the mounted unit's tack corner, lockers, a water cooler and coffee, flags, lost-horse posters
     for k in range(3):                                            # saddle racks for the mounted patrol
         sx_ = -16.5 + k * 1.3
@@ -3813,6 +3847,20 @@ def lm_hospital_in(m):
     for k in range(4):
         m.cyl("t_iron", (x0 + 0.5 + (k % 2) * (x1 - x0 - 1.0), 2.3 + (k // 2) * 3.6, 0.0), 0.02, 1.9, sides=6)
         m.box("t_glass", (x0 + 0.5 + (k % 2) * (x1 - x0 - 1.0), 2.3 + (k // 2) * 3.6, 1.75), (0.12, 0.05, 0.2))
+    # second pass: suspended tile ceilings with lit panels in every room, wall handrails and corner guards, a
+    # colored floor line from reception to the ward, a wall clock and two calm landscape prints in the waiting room
+    for ya, yb in ((y0, -0.6), (-0.4, 8.4), (8.6, y1)):
+        ceiling_grid(m, x0, x1, ya, yb, 4.6, step=1.2, lights=3)
+    for sx, xx in ((-1, x0), (1, x1)):
+        m.box("t_wood", (xx - sx * 0.08, (y0 + 8.4) / 2, 0.9), (0.05, 8.4 - y0 - 0.4, 0.08))
+        for yy in (y0 + 0.15, -0.65, 8.35):
+            m.box("t_iron", (xx - sx * 0.06, yy, 0.7), (0.04, 0.12, 1.4))
+    m.box("t_green", (19.0, -2.85, 0.024), (0.25, 11.7, 0.006))
+    m.cyl("t_white", (16.0, -0.72, 3.4), 0.32, 0.04, sides=18, rot=RXq(90))
+    m.box("g_black", (16.0, -0.78, 3.48), (0.03, 0.01, 0.2))
+    m.box("g_black", (16.08, -0.78, 3.4), (0.16, 0.01, 0.03))
+    for k, px in enumerate((7.4, 14.0)):
+        painting(m, px, -0.62, 2.1, 1.4, 0.9, axis='x', sgn=-1, seed=3 + k * 3, frame="t_wood")
     return 46, 40, 31.0
 
 
