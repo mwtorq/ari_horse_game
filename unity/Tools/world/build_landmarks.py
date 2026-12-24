@@ -1238,7 +1238,7 @@ def bank(m):
     m.box("t_iron", (0, cy, F + 3.35), (19.2, 0.2, 0.16))
     for k in range(6):
         x = -7.5 + k * 3.0
-        m.box("t_glass", (x, cy, F + 2.2), (1.6, 0.03, 1.4))
+        m.box("t_pane", (x, cy, F + 2.2), (1.6, 0.03, 1.4))
         for j in range(7):
             m.box("t_iron", (x - 0.6 + j * 0.2, cy - 0.04, F + 2.1), (0.02, 0.02, 0.8))
         for sx in (-1, 1):
