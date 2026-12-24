@@ -100,6 +100,7 @@ namespace Ranch
             }
             lean = 0f;
             halfSeat = 0f;
+            brace = 0f;
             bounce = 0f;
             saddle = null;
             stirAt = 0f;
@@ -243,7 +244,7 @@ namespace Ranch
 
         static readonly int RidingId = Animator.StringToHash("Riding");
         static readonly int RideSitId = Animator.StringToHash("RideSit");
-        float notSitting, halfSeat;
+        float notSitting, halfSeat, brace;
 
         // Keeps the sitting pose on. An Animator forgets its parameters whenever its object is switched off and
         // on again (outfit, hat or look changes, memory saving), and the rider then stood in the stirrups with
@@ -278,11 +279,16 @@ namespace Ranch
                 // The back's resting place is read again at every halt. It used to be read once, on getting on:
                 // from a horse with its head down or mid-stride, the rider then sat above the saddle for the whole
                 // ride ("not sitting on the saddle - hovering above", user, Dec 22, 2026; B472).
-                if (horse.Speed < 0.05f && !horse.Jumping) backRest = Vector3.Lerp(backRest, now, 1f - Mathf.Exp(-dt / 0.5f));
+                if (horse.Speed < 0.05f && !horse.Jumping && !(horse is RanchHorse stopping && stopping.HardHalting)) backRest = Vector3.Lerp(backRest, now, 1f - Mathf.Exp(-dt / 0.5f));
                 Vector3 delta = now - backRest;
                 delta.x = 0f;
                 delta.y = Mathf.Clamp(delta.y, -0.4f, 2.5f);     // a jump lifts the back well over a meter
                 delta.z = Mathf.Clamp(delta.z, -0.5f, 0.5f);
+                // In the hard halt (B1000) the bone she follows, near the withers, swings forward and up as the horse
+                // sits down behind; the saddle's seat does not, and following it slid her up onto the pommel
+                // (check 51622190444). Braced, she keeps her place in the saddle.
+                delta.z *= 1f - brace;
+                delta.y *= 1f - 0.6f * brace;
                 seat.localPosition = seatRest + delta * follow;
                 backSpeed = (now.y - lastBackY) / dt;
                 lastBackY = now.y;
@@ -316,6 +322,11 @@ namespace Ranch
             float top = horse.gaitSpeeds[horse.gaitSpeeds.Length - 1];
             float canterSpeed = horse.gaitSpeeds.Length > 3 ? horse.gaitSpeeds[3] : top * 0.6f;
             float wantHalf = horse.Jumping ? 1f : Mathf.InverseLerp(Mathf.Lerp(canterSpeed, top, 0.35f), top * 0.92f, horse.Speed);
+            // Hard halt (B1000): she sits down deep, shoulders back behind the hips, heels down, instead of staying up
+            // in the half seat while the horse plants its hind legs.
+            bool halting = horse is RanchHorse ridden && ridden.HardHalting;
+            brace = Mathf.Lerp(brace, halting ? 1f : 0f, 1f - Mathf.Exp(-(halting ? 7f : 2.5f) * dt));
+            wantHalf *= 1f - brace;
             halfSeat = Mathf.Lerp(halfSeat, wantHalf, 1f - Mathf.Exp(-3.5f * dt));
             if (halfSeat > 0.01f && up < 0.5f)
             {
@@ -333,6 +344,7 @@ namespace Ranch
             // Upper body: forward with pace, back when slowing, and a little give against the back's motion.
             float pace = Mathf.InverseLerp(0f, horse.gaitSpeeds[horse.gaitSpeeds.Length - 1], horse.Speed);
             float wantLean = Mathf.Lerp(0f, 13f, pace) + (horse.Airborne ? 9f : 0f) + 7f * up + 12f * halfSeat;
+            wantLean = Mathf.Lerp(wantLean, -12f, brace);
             lean = Mathf.Lerp(lean, wantLean, 1f - Mathf.Exp(-5f * dt));
             // A posting rider takes the trot in the legs, so the upper body stays quieter than when sitting.
             float give = trotting ? 3.5f : 9f;
@@ -626,6 +638,29 @@ namespace Ranch
             if (spine != null) spine.rotation = Quaternion.AngleAxis(25f, transform.right) * spine.rotation;
             Hands();
             seat.localPosition -= Vector3.up * 0.065f;
+        }
+
+        /// <summary>Still of the hard halt (B1000): the seat on the horse's posed back, sat deep, shoulders back. Moves the
+        /// horse's seat; the caller puts it back.</summary>
+        public void PoseHardHaltForStill()
+        {
+            if (horse == null || seat == null) return;
+            FindBones();
+            if (!hasStir) FindStirrups();
+            if (back != null && seat.parent != null)
+            {
+                Vector3 delta = seat.parent.InverseTransformPoint(back.position) - backRest;
+                delta.x = 0f;
+                delta.y = Mathf.Clamp(delta.y, -0.4f, 2.5f);
+                delta.z = 0f;                                  // braced: she keeps her place in the saddle
+                delta.y *= 0.4f;
+                seat.localPosition = seatRest + delta * follow;
+            }
+            Spread(thighL, calfL);
+            Spread(thighR, calfR);
+            Stirrups();
+            if (spine != null) spine.rotation = Quaternion.AngleAxis(-12f, transform.right) * spine.rotation;
+            Hands();
         }
 
         public bool PoseStirrupsNow()
