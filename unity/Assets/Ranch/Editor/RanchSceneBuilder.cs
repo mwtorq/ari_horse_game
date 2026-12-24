@@ -582,7 +582,9 @@ namespace Ranch.EditorTools
                 if (layers[i].key == "path")
                 {
                     tl[i].diffuseRemapMin = Vector4.zero;
-                    tl[i].diffuseRemapMax = new Vector4(1.3f, 1.3f, 1.34f, 1f);
+                    // The lift to 1.3 made up for the ground getting no sky fill light (B789); with the fill back,
+                    // 1.3 washed the lane and the arena sand out to near white (check 51548320665).
+                    tl[i].diffuseRemapMax = new Vector4(1f, 1f, 1.02f, 1f);
                     tl[i].normalScale = 0.7f;
                 }
                 AssetDatabase.CreateAsset(tl[i], $"{Gen}/Layer_{layers[i].key}.terrainlayer");
