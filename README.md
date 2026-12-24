@@ -322,6 +322,7 @@ Kelp sways slowly in the current, deep olive at the root and golden at the tips,
 Red Rock Canyon's ground is drawn in broad terracotta planes, and its steep walls show layers of strata.
 The tundra's snow is drawn in white drifts with blue hollows all year.
 Streets in town and the city are a drawn mid gray.
+The drawn colors stay a little under pure white, so grass, white walls and pale city fronts keep their detail on phones and tablets that show no bright highlights.
 Pine trees carry dense, bristly boughs of short needles in deep blue-green.
 In fall and winter the ground is painted in matte golden and straw tones (this fixes ground that turned white on a device in those seasons with the drawn style).
 Work on the drawn style goes on (B449).

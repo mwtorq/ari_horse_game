@@ -116,10 +116,35 @@ def saturate(a, gain):
     return g[..., None] + (a - g[..., None]) * gain
 
 
+def keep_off_white(a):
+    """Keeps a bright copy clear of white (a, 0..255 floats, RGB): phones with HDR off (3 GB tier) clip anything
+    near white, which turned white walls into flat white and the grass ground into flat lime. First the whole
+    picture is scaled down, hue and contrast kept, until no channel's average is over OFF_WHITE_MEAN; then
+    highlights above OFF_WHITE_KNEE roll off smoothly toward OFF_WHITE_TOP (scaled on the brightest channel, so
+    the hue of a highlight stays)."""
+    a = np.asarray(a, np.float32)
+    top = a.reshape(-1, 3).mean(0).max()
+    if top > OFF_WHITE_MEAN:
+        a = a * (OFF_WHITE_MEAN / top)
+    m = np.maximum(a.max(axis=-1, keepdims=True), 1e-3)
+    k, span = OFF_WHITE_KNEE, OFF_WHITE_TOP - OFF_WHITE_KNEE
+    rolled = np.where(m > k, k + span * (1 - np.exp(-(m - k) / span)), m)
+    return np.clip(a * (rolled / m), 0, 255)
+
+
+# Copies that came out near white (measured Dec 24, 2026) and go through keep_off_white() where they are written.
+OFF_WHITE = {"town_siding_diff.jpg", "paint_white_diff.jpg", "city_facade_tile.jpg", "city_facade_concrete.jpg",
+             "world_grass_diff.png", "terrain_grass_matte.png", "world_meadow_diff.png", "terrain_dry_matte.png"}
+OFF_WHITE_MEAN, OFF_WHITE_KNEE, OFF_WHITE_TOP = 208.0, 200.0, 236.0
+
+
 def finish(a, mean_before, alpha, dst):
     """Puts the average color back where the source had it (seasons and far-ground colors are tuned to it)."""
     a = np.clip(a, 0, 1)
     a = np.clip(a * (mean_before / np.maximum(a.reshape(-1, 3).mean(0), 1e-4)), 0, 1)
+    name = os.path.basename(dst)
+    if name in OFF_WHITE and name not in FACADES:          # city fronts are lifted after this; see city_facades()
+        a = keep_off_white(a * 255) / 255
     res = Image.fromarray((a * 255 + 0.5).astype(np.uint8), "RGB")
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     if alpha is not None:
@@ -419,6 +444,8 @@ def city_facades(assets, out_dir):
         a = np.asarray(Image.open(dst).convert("RGB"), np.float32) * np.array(gain, np.float32)
         gray = a.mean(axis=2, keepdims=True)
         a = gray + (a - gray) * sat
+        if name in OFF_WHITE:
+            a = keep_off_white(np.clip(a, 0, 255))
         Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGB").save(dst, quality=92)
         made.append(dst)
     return made
