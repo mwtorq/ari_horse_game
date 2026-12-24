@@ -373,6 +373,7 @@ You hear the city as you ride in: a steady traffic hum by day, quieter at night,
 Realism is the hard bar.
 The goal is a believable American countryside with real-proportioned horses and people, matte dry turf, hinged stall gates on posts and a rider who sits astride.
 Indoors, up to four lamps light each wall and floor (two on devices with 3 GB of memory or less), so rooms with several lamps no longer look flat.
+Ranch ground on slopes that face away from the sun is lit by the sky, as in life, instead of going near black.
 It must never look blocky, voxel, bubbly or chibi.
 The look is judged against the concept art in [`media/`](media/), above all the "farm fifteen years ago" frame.
 Every model, texture and sound is free (CC0, CC BY or MIT), the Signika font is free under the SIL Open Font License, and all are credited in [`unity/THIRD_PARTY_NOTICES.md`](unity/THIRD_PARTY_NOTICES.md).
