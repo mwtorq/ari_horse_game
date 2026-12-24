@@ -32,15 +32,54 @@ namespace Travelers
         readonly HorseChapter.UiLook.SpeechBubble hailBubble = new HorseChapter.UiLook.SpeechBubble();
         Traveler hailing;
 
-        /// <summary>A short hello in passing, by the time of day.</summary>
+        /// <summary>A short hello in passing, by the time of day, the traveler's trade and the season; never the
+        /// same as the last few hellos you heard.</summary>
         static string Hail(Traveler t, float hour)
         {
-            string[] any = { "Howdy.", "Nice day for a ride.", "Fine horse you have there.", "Hello there.", "Safe travels." };
-            string[] early = { "Morning!", "Good morning.", "Early start, same as me." };
-            string[] late = { "Evening.", "Good evening.", "Getting on toward dark." };
-            var pick = hour < 10.5f ? early : hour >= 17f ? late : any;
-            if (Random.value < 0.4f) pick = any;
-            return pick[Random.Range(0, pick.Length)];
+            var pick = new List<string> { "Howdy.", "Nice day for a ride.", "Fine horse you have there.", "Hello there.", "Safe travels.", "Afternoon, neighbor.", "Hi! Lovely road, this one." };
+            if (hour < 10.5f) { pick.Clear(); pick.AddRange(new[] { "Morning!", "Good morning.", "Early start, same as me.", "Morning! Sun's barely up.", "Up with the roosters, are you?", "Good morning to you and your horse." }); }
+            else if (hour >= 17f) { pick.Clear(); pick.AddRange(new[] { "Evening.", "Good evening.", "Getting on toward dark.", "Evening! Heading home?", "Nearly suppertime.", "Evening, friend. Ride safe in the dusk." }); }
+            switch (t.kind)
+            {
+                case "peddler": pick.AddRange(new[] { "Wares for sale! Stop me anytime.", "Hello! Got a little of everything back here.", "Need anything? Just ask." }); break;
+                case "trail rider": pick.AddRange(new[] { "Happy trails!", "Hello! Grand country for riding.", "Lovely day on the trail." }); break;
+                case "mail rider": pick.AddRange(new[] { "Mail coming through!", "Hello! Can't stop, letters to deliver.", "The post is on its way!" }); break;
+                case "camp cook": pick.AddRange(new[] { "Howdy! Supper's on later.", "Hello! Hungry crews ahead.", "Smell that coffee? That's me." }); break;
+            }
+            switch (global::Rider.Seasons.Now)
+            {
+                case global::Rider.Seasons.Season.Spring: pick.AddRange(new[] { "Smell the blossoms?", "Spring's here at last!" }); break;
+                case global::Rider.Seasons.Season.Summer: pick.AddRange(new[] { "Warm one today!", "Mind the heat, now." }); break;
+                case global::Rider.Seasons.Season.Fall: pick.AddRange(new[] { "Pretty leaves this time of year.", "Crisp day for a ride." }); break;
+                case global::Rider.Seasons.Season.Winter: pick.AddRange(new[] { "Cold one! Stay warm.", "Brr! Keep your horse moving." }); break;
+            }
+            // Someone you met on an earlier day knows you.
+            if (t.returning)
+            {
+                string f = TravelerMemory.Friend();
+                pick.Clear();
+                pick.AddRange(new[] { $"Hello again, {f}!", $"Well, if it isn't {f}!", "Good to see you again!", $"There's a face I know. Hello, {f}!", "Fancy meeting you here again!" });
+            }
+            return Traveler.Fresh(pick.ToArray(), recentHails, 5, n => Random.Range(0, n));
+        }
+
+        /// <summary>What a traveler you met on an earlier day says when you talk to them first today: they know
+        /// you, and remember an errand you did for them.</summary>
+        static string MetBefore(Traveler t)
+        {
+            string f = TravelerMemory.Friend();
+            string[] hello = { $"Good to see you again, {f}!", $"Well, hello again, {f}! It's {t.name}, remember?", $"{Cap(f)}! I hoped our trails would cross again.", $"Hello again, {f}. {t.name} the {t.kind}, back on the road." };
+            string line = hello[Random.Range(0, hello.Length)];
+            if (t.known != null && t.known.ErrandDone) line += " I haven't forgotten the help you gave me.";
+            return $"{line} {t.about}".TrimEnd();
+        }
+        static readonly List<string> recentHails = new List<string>();
+
+        /// <summary>What a traveler says when you talk to them again.</summary>
+        static string Again(Traveler t)
+        {
+            string[] lines = { "Back again? What can I do for you?", "Hello again! Need something?", "Oh, it's you again. Good to see you.", "Still here? What can I do for you?", "Couldn't keep away, eh? What'll it be?" };
+            return lines[Random.Range(0, lines.Length)];
         }
         readonly List<Rect> drawn = new List<Rect>(), last = new List<Rect>();
         GUIStyle button;
@@ -183,10 +222,19 @@ namespace Travelers
                     Vector3 gap = Flat(me - h.transform.position);
                     bool blocked = gap.magnitude < 5.5f && Vector3.Dot(gap.normalized, h.transform.forward) > 0.4f;
                     var e = t.errand;
-                    bool waiting = e != null && !e.deliver && e.accepted && !e.done && hour < e.until;
+                    bool waiting = Waits(t, hour);
                     if (e != null && !e.deliver && e.accepted && !e.done && hour >= e.until) { e.accepted = false; e.done = true; }
-                    h.hold = t.turning || Talking == t || blocked || waiting || t.Resting;
-                    h.graze = (waiting || t.Resting) && Talking != t && !blocked;
+                    // Two riding together stop together: for a talk with either, an errand either waits on, and
+                    // whatever stops the one in front (its rests and turns are the pair's).
+                    var lead = roads.LeaderOf(t);
+                    var mate = roads.PartnerOf(t);
+                    bool mateTalk = mate != null && Talking == mate;
+                    bool mateWait = mate != null && Waits(mate, hour);
+                    var pace = lead ?? t;
+                    bool resting = pace.Resting;
+                    bool leadHeld = lead != null && lead.horse != null && lead.horse.hold;
+                    h.hold = pace.turning || Talking == t || mateTalk || blocked || waiting || mateWait || resting || leadHeld;
+                    h.graze = (waiting || mateWait || resting) && Talking != t && !blocked;
                     // Passing you: down to a walk, a look your way, and a hello the first time (then not for a while).
                     float dist = gap.magnitude;
                     h.easy = dist < 20f;
@@ -231,11 +279,30 @@ namespace Travelers
 
         static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
 
+        /// <summary>True while a traveler waits by the road for things you said you would bring.</summary>
+        static bool Waits(Traveler t, float hour)
+        {
+            var e = t.errand;
+            return e != null && !e.deliver && e.accepted && !e.done && hour < e.until;
+        }
+
         void Open(Traveler t)
         {
             Talking = t;
             panel = Panel.Main;
-            string intro = t.talkedOnce ? "Back again? What can I do for you?" : $"{t.greeting} I'm {t.name}, a {t.kind}.";
+            string intro = t.talkedOnce ? Again(t) : t.returning ? MetBefore(t) : $"{t.greeting} I'm {t.name}, a {t.kind}. {t.about}".TrimEnd();
+            if (!t.talkedOnce)
+            {
+                // Remember this meeting (TravelerMemory); from the third one on, a friend's price: 10% off.
+                int today = RanchClock.Instance != null ? RanchClock.Instance.day : 1;
+                try { TravelerMemory.Met(t, today); }
+                catch (System.Exception ex) { Debug.LogWarning("[Travelers] memory: " + ex.Message); }
+                if (t.known != null && t.known.met >= TravelerMemory.FriendAfter && !t.friendPrice)
+                {
+                    t.friendPrice = true;
+                    foreach (var o in t.stock) o.price = Mathf.Max(1, Mathf.RoundToInt(o.price * 0.9f));
+                }
+            }
             t.talkedOnce = true;
             var e = t.errand;
             if (e != null && !e.deliver && e.accepted && !e.done) intro = $"Any luck with the {Economy.Goods.Name(Economy.Goods.Get(e.item), e.need)}?";
@@ -334,7 +401,13 @@ namespace Travelers
             switch (panel)
             {
                 case Panel.Main:
-                    if (t.stock.Count > 0 && Press(Slot(row++), "Buy")) { panel = Panel.Buy; bubble.Say("Here's what I carry. Take your pick."); }
+                    if (t.stock.Count > 0 && Press(Slot(row++), "Buy"))
+                    {
+                        panel = Panel.Buy;
+                        // A friend's price, said once each meeting.
+                        if (t.friendPrice && !t.toldFriendPrice) { t.toldFriendPrice = true; bubble.Say("For an old friend, everything's ten percent off. Take your pick."); }
+                        else bubble.Say("Here's what I carry. Take your pick.");
+                    }
                     if (t.wants.Count > 0 && Press(Slot(row++), "Sell")) { panel = Panel.Sell; bubble.Say(SellIntro(t)); }
                     if (t.errand != null && !t.errand.done && (t.errand.deliver ? !t.errand.accepted : true) && Press(Slot(row++), ErrandLabel(t))) { panel = Panel.Errand; bubble.Say(ErrandAsk(t), ErrandReward(t)); }
                     if (Press(Slot(row++), "News")) bubble.Say(t.tip);
@@ -466,6 +539,7 @@ namespace Travelers
             if (RanchWallet.Count(e.item) < e.need) return;
             RanchWallet.Add(e.item, -e.need);
             e.done = true;
+            TravelerMemory.ErrandDone(t);
             string got = RanchWallet.Earn(e.coins, e.xp);
             bubble.Say("Just what I needed. Thank you kindly! Here's your pay.", got);
             panel = Panel.Main;
@@ -492,6 +566,7 @@ namespace Travelers
         void HandOver(Delivery d)
         {
             Carry(null);
+            TravelerMemory.ErrandDone(d.from);
             string got = RanchWallet.Earn(d.coins, d.xp);
             thanksAt = recipient;
             thanksUntil = Time.time + 4.5f;

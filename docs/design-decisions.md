@@ -319,6 +319,14 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: in progress)_
 - **Dec 23, 7:54 PM:** the desert moves into the south-west corner, and new places fill the land between it and the mesa.
 - **Dec 23, 4:48 PM:** the City Horse Market sits on the city's south-west edge.
+- **Dec 24, 7:55 AM (B1010):** "Western map, south of sea, needs to be filled out", "North of desert": the west between the sea and the desert gets Westport (a fishing town with a pier and fish market),
+  West Range Ranch (stay the night),
+  Heron Marsh with a boardwalk, the Old Mission ruins at the desert's edge and two homesteads, on a new west coast road from Seabreeze Farm.
+- **Dec 24 (B1020):** "Between Timber Pond and Hilltop Lookout needs some landmarks": Hillside Chapel (white country chapel with a churchyard),
+  Ridge Vineyard (vine rows on the slope with a winery barn) and the Standing Stones (an old stone ring on the hilltop),
+  on a lane from the east road to the logging camp.
+- 2026-12-24: No camping inside the city; riders stay at the Grand Hotel, the Crown Hotel or the City Horse Market's bunk room instead (user: "cannot camp in the city - need to stay at hotels/horse markets/etc.").
+- 2026-12-24: The Canal Bridge stands over a real canal three blocks long, which runs under the cross streets and ends in culverts at both sides (user: "Canal Bridge should go over a canal").
 
 ## 6. Ranch, barn and house
 
@@ -739,6 +747,12 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
     120 coins + 10 XP, 8 AM to 8 PM, 3 h, level 10.
   - Shifts: Start shift at the workplace in its hours (riding jobs on a fed and watered horse).
     Stops show one at a time with a marker, distance and direction; full pay and XP for all stops in the shift's game hours, otherwise pay for the stops done; pay rises 5% every 3 shifts at a job, up to 50%; nothing runs past closing or midnight (thread's choices, user may change).
+- **Dec 24, 8:50 AM (B1070):** "shops that are closed cannot be entered.
+  When approaching door, says it is closed and says hours", "that is in TOWN and CITY": a closed shop or city landmark can't be entered and its door shows its hours;
+  city landmarks keep hours (museum 9 AM to 5 PM, bank 9 to 5, theater, opera, concert hall and cinema 10 AM to 11:30 PM, Equestrian Center 6 AM to 9 PM, and so on, in `ShopHours.cs`;
+  thread's choice of hours, user may change),
+  while the station, bus terminal, hospital, police, fire, hotel, apartments, parking garage, open plazas and the horse barns never close;
+  shopkeepers keep their shop's hours.
 
 ## 13. Rider, character creator and clothes
 
