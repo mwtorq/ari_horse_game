@@ -114,6 +114,8 @@ namespace Ranch.EditorTools
                 catch (Exception e) { Debug.LogWarning("[People] shots failed: " + e); }
                 try { Travelers.EditorTools.TravelerShots.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B790
                 catch (Exception e) { Debug.LogWarning("[Travelers] shots failed: " + e); }
+                try { CityLife.EditorTools.CityLifeBuild.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B1050-B1053
+                catch (Exception e) { Debug.LogWarning("[CityLife] shots failed: " + e); }
             }
             catch (Exception e)
             {

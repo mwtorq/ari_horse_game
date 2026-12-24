@@ -110,6 +110,10 @@ namespace Economy
                 if (h.coatNames != null && h.coatNames.Length > 0) h.coatIndex = Mathf.Clamp(coat, 0, h.coatNames.Length - 1);
                 h.ApplyCoat();
                 h.SetTack(false);          // horses for sale stand bare: the herd horse copied may be one you tamed (user, Dec 23)
+                // Stand level and straight (B1130, user Dec 24: "horses for sale at Hollis Farm are standing crooked"):
+                // the copy takes the herd horse's slope tilt and turning lean of that moment (RanchHorse tilts its model
+                // node to the ground under it), and with RanchHorse removed below, nothing would ever level it again.
+                if (h.model != null && h.model != go.transform) h.model.localRotation = Quaternion.identity;
             }
             if (src.kind == "colt" || src.kind == "filly") go.transform.localScale = src.transform.localScale * (1f / 0.9f);
             // Scripts first (they require the controller and colliders), then the physics and sound parts.

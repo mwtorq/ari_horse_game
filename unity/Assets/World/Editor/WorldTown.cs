@@ -123,6 +123,9 @@ namespace World.EditorTools
             { "t_rope", new Spec(null, null, C(0.62f, 0.54f, 0.40f), 0.05f) },
             { "t_canvas", new Spec(null, null, C(0.90f, 0.88f, 0.80f), 0.05f) },
             { "t_beachrock", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(0.80f, 0.78f, 0.74f), 0.08f) },
+            // Sea city boulders (B686): scanned rocks from Poly Haven (rock_07, rock_09, CC0), built by build_sea_rocks.py
+            { "r_rock07", new Spec(Tex + "rock_07_diff.jpg", Tex + "rock_07_nor.jpg", C(0.86f, 0.86f, 0.84f), 0.08f) },
+            { "r_rock09", new Spec(Tex + "rock_09_diff.jpg", Tex + "rock_09_nor.jpg", C(0.86f, 0.86f, 0.84f), 0.08f) },
             { "t_driftwood", new Spec(Tex + "town_timber_diff.jpg", Tex + "town_timber_nor.jpg", C(0.86f, 0.83f, 0.78f), 0.04f) },
             { "t_dunegrass", new Spec(null, null, C(0.56f, 0.58f, 0.34f), 0.05f) },
             // shop interiors (B172)
@@ -138,6 +141,7 @@ namespace World.EditorTools
             { "g_soil", new Spec(null, null, C(0.16f, 0.11f, 0.07f), 0.04f) },
             { "g_leaf", new Spec(null, null, C(0.20f, 0.40f, 0.15f), 0.12f) },
             { "g_ember", new Spec(null, null, C(1.0f, 0.42f, 0.08f), 0.2f, 0f, 2.2f) },
+            { "t_grape", new Spec(null, null, C(0.15f, 0.06f, 0.17f), 0.45f) },                   // Ridge Vineyard bunches (B1021)
             { "c_dark", new Spec(null, null, C(0.012f, 0.012f, 0.014f), 0f) },
             { "m_gem", new Spec(null, null, C(0.86f, 0.16f, 0.5f), 0.85f, 0f, 1.4f) },
             { "cave_floor", new Spec(Tex + "cave_floor_diff.jpg", Tex + "cave_floor_nor.jpg", C(0.8f, 0.76f, 0.7f), 0.05f) },
@@ -186,7 +190,7 @@ namespace World.EditorTools
             }
             if (water == null) Debug.LogWarning("[World] river: WorldWater material missing");
             var pts = new List<Vector4>();
-            int n = 0;
+            int n = 0, ponds = 0;
             foreach (var rv in rivers)
             {
                 var f = rv.flat;
@@ -228,9 +232,22 @@ namespace World.EditorTools
                 mr.sharedMaterial = water;
                 mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 mr.receiveShadows = false;
+                // Ponds and lakes freeze in winter (B759); brooks and rivers keep running. A pond's ribbon is short and
+                // wide; the oasis and the canyon pools in the warm south-west and south stay open.
+                float maxW = 0f;
+                for (int i = 0; i < count; i++) maxW = Mathf.Max(maxW, f[i * 4 + 3]);
+                bool warm = (f[0] < -2200f && f[2] < -2200f) || f[2] < -3300f;
+                if (count < 60 && maxW >= 9f && !warm)
+                {
+                    var wi = go.AddComponent<WorldIce>();
+                    wi.water = water;
+                    wi.ice = Mat("t_ice");
+                    ponds++;
+                }
                 n++;
             }
             sea.river = pts.ToArray();
+            Debug.Log($"[World] ponds that freeze in winter: {ponds}");
             Debug.Log($"[World] rivers: {n}, {pts.Count} points");
         }
 
@@ -295,6 +312,7 @@ namespace World.EditorTools
                 var wl = lampGo.AddComponent<WorldLamps>();
                 wl.lamps = lampAt;
                 wl.glow = LampGlowMaterial();
+                wl.windows = new[] { Mat("t_glass") };        // house and shop windows glow warm at night (B759)
                 Debug.Log($"[World] street lamps that light at night: {lampAt.Length}");
             }
 
@@ -510,6 +528,14 @@ namespace World.EditorTools
                 m.DisableKeyword("_ALPHATEST_ON");
                 m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
             }
+            if (key == "t_glass")
+            {
+                // Windows light up after dark (B759): WorldLamps raises this from black at dusk. The keyword is on
+                // from the start, so the lit shader variant is in every build.
+                m.EnableKeyword("_EMISSION");
+                m.SetColor("_EmissionColor", Color.black);
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            }
             if (s.emit > 0f)
             {
                 m.EnableKeyword("_EMISSION");
@@ -563,6 +589,16 @@ namespace World.EditorTools
                         lg.SetLODs(new[] { new LOD(0.04f, new Renderer[] { gr }) });
                         lg.RecalculateBounds();
                     }
+                    // East ridge (B1021): vine rows and headstones are small and many; draw them only while they are
+                    // more than 2% of the screen high.
+                    if (model.StartsWith("VineRow") || model.StartsWith("Grave"))
+                        foreach (var vr in inst.GetComponentsInChildren<MeshRenderer>(true))
+                        {
+                            var vlg = vr.gameObject.AddComponent<LODGroup>();
+                            vlg.fadeMode = LODFadeMode.None;
+                            vlg.SetLODs(new[] { new LOD(0.02f, new Renderer[] { vr }) });
+                            vlg.RecalculateBounds();
+                        }
                     if (model == "Windmill")
                     {
                         var sails = inst.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Sails");

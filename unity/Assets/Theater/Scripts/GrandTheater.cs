@@ -391,6 +391,7 @@ namespace Theater
                 actHorses.Add(m);
             }
             if (stage.hoop != null) stage.hoop.SetActive(a == Act.Trick);
+            foreach (var ch in actHorses) TheaterCostume.Dress(ch);     // plume and spangled show blanket for the act
             foreach (var l in stage.houseLights) if (l != null) l.intensity *= 0.35f;
             cues = Routine(a);
             cue = 0;
@@ -492,7 +493,7 @@ namespace Theater
                 float pts = 1f - 0.5f * Mathf.Clamp01(t / c.window);
                 score += pts;
                 hits++;
-                Applause(pts);
+                Applause(pts * 0.9f);                                    // mid-act cheers never reach a standing ovation (that is for the bows)
                 cueNote = pts > 0.8f ? "Bravo!" : pts > 0.6f ? "Lovely!" : "Well done.";
                 cueNoteUntil = Time.time + 1.6f;
                 Next();
@@ -544,6 +545,7 @@ namespace Theater
         void Finish(string why)
         {
             running = false;
+            foreach (var ch in actHorses) TheaterCostume.Undress(ch);
             foreach (var g in stage.markGlows) if (g != null) g.SetActive(false);
             if (stage.hoop != null) stage.hoop.SetActive(false);
             foreach (var l in stage.houseLights) if (l != null) l.intensity /= 0.35f;
@@ -639,6 +641,7 @@ namespace Theater
 
         void Applause(float strength)
         {
+            TheaterCrowd.Cheer(stage, strength);
             var clip = Resources.Load<AudioClip>(strength > 0.85f ? "Theater/applause_big" : "Theater/applause");
             if (clip == null) clip = Resources.Load<AudioClip>("Theater/applause");
             if (clip == null) return;

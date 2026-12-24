@@ -49,10 +49,53 @@ namespace Ranch.EditorTools
                 horse.coatIndex = rng.Next(coats.Length);
                 horse.SetTack(true);
                 Breeds.EditorTools.BreedSetup.Apply(horse, breed);
+                TravelerMarks(horse);
                 horse.transform.localPosition = new Vector3(i * 6f, 0f, 0f);
                 travelerHorses.Add(horse);
             }
             Debug.Log($"[Travelers] {travelerHorses.Count} traveler horses built: {string.Join(", ", travelerHorses.Select(h => h.GetComponent<Breeds.HorseBreed>()?.breed ?? "plain"))}");
+        }
+
+        /// <summary>Plain coats that travelers' horses may also wear with white on the face and legs, painted by
+        /// Tools/blender/traveler_marks.py: the plain coat's file, the marked copy (in Breeds/Art/Textures) and how it reads.
+        /// Your own horses and the breed shop keep breeds.json's coats; these are added to the traveler's choice only.</summary>
+        static readonly (string plain, string marked, string named)[] TravelerMarkedCoats =
+        {
+            ("horse_coat_bay_points.jpg", "horse_coat_traveler_bay_star.jpg", "with a star and strip"),
+            ("horse_coat_palomino.jpg", "horse_coat_traveler_palomino_blaze.jpg", "with a blaze"),
+            ("horse_coat_black.jpg", "horse_coat_traveler_black_star.jpg", "with a star"),
+            ("horse_coat_haflinger_chestnut.jpg", "horse_coat_traveler_haflinger_blaze.jpg", "with a blaze"),
+        };
+
+        /// <summary>For each of the breed's coats that has a marked copy, a second choice of that coat with its white
+        /// face and leg markings (same tint and mane), so some travelers' horses wear a star, strip, blaze or socks.</summary>
+        static void TravelerMarks(RanchHorse horse)
+        {
+            if (horse.coatTextures == null || horse.coatNames == null) return;
+            int n = Mathf.Min(horse.coatTextures.Length, horse.coatNames.Length);
+            var tex = horse.coatTextures.Take(n).ToList();
+            var tints = Enumerable.Range(0, n).Select(i => horse.coatTints != null && i < horse.coatTints.Length ? horse.coatTints[i] : Color.white).ToList();
+            var hair = Enumerable.Range(0, n).Select(i => horse.hairTints != null && i < horse.hairTints.Length ? horse.hairTints[i] : Color.white).ToList();
+            var names = horse.coatNames.Take(n).ToList();
+            for (int i = 0; i < n; i++)
+            {
+                if (tex[i] == null) continue;
+                string file = Path.GetFileName(AssetDatabase.GetAssetPath(tex[i]));
+                foreach (var m in TravelerMarkedCoats)
+                {
+                    if (m.plain != file) continue;
+                    var t = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Breeds/Art/Textures/" + m.marked);
+                    if (t == null) { Debug.LogWarning("[Travelers] missing marked coat " + m.marked); continue; }
+                    tex.Add(t);
+                    tints.Add(tints[i]);
+                    hair.Add(hair[i]);
+                    names.Add(names[i] + " " + m.named);
+                }
+            }
+            horse.coatTextures = tex.ToArray();
+            horse.coatTints = tints.ToArray();
+            horse.hairTints = hair.ToArray();
+            horse.coatNames = names.ToArray();
         }
 
         /// <summary>Step 2, after the tack and stirrups: each horse becomes a TravelerHorse with two rider figures.</summary>

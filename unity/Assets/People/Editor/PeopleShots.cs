@@ -263,6 +263,9 @@ namespace People.EditorTools
                         if (anim == null) continue;
                         anim.applyRootMotion = false; anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                         Pose(anim, "Idle", 0.25f, 0f);
+                        // The resting upper lids of the background people (LateUpdate in play; no player loop here).
+                        var lids = go.GetComponent<RestingEyelids>();
+                        if (lids != null) lids.ApplyNow();
                         Face(cam, anim);
                         Shoot(anim, cam, render, Path.Combine(dir, $"people-{stem.ToLowerInvariant()}-sunlit.png"), true);
                     }
@@ -694,6 +697,9 @@ namespace People.EditorTools
             if (anim.layerCount > 1) { anim.SetLayerWeight(1, calm); anim.Play("Idle", 1, normalized); }
             anim.Update(0f);
             anim.Update(0f);   // the first update after Rebind only enters the state
+            // The background people's relaxed hands, arms and head (LateUpdate in play; no player loop here).
+            var relax = anim.GetComponent<RelaxedPose>();
+            if (relax != null) relax.ApplyNow();
         }
 
         // Skinning only runs in the player loop, so a posed person renders in the bind pose in a batch-mode editor.

@@ -307,8 +307,8 @@ namespace Breeds.EditorTools
         static Mesh HairStyle(Mesh src, SkinnedMeshRenderer smr, Transform tilt, BreedCatalog.Breed b)
         {
             string mane = b.mane ?? "", tailCut = b.tail ?? "";
-            bool pulled = mane == "pulled", roached = mane == "roached", banged = tailCut == "banged", thin = tailCut == "thin";
-            if (!(pulled || roached || banged || thin)) return src;
+            bool pulled = mane == "pulled", roached = mane == "roached", brush = mane == "brush", banged = tailCut == "banged", thin = tailCut == "thin";
+            if (!(pulled || roached || brush || banged || thin)) return src;
             if (smr.sharedMaterial == null || !smr.sharedMaterial.name.ToLowerInvariant().Contains("hair")) return src;
             string key = src.name + "_" + mane + "_" + tailCut;
             if (Meshes.TryGetValue(key, out var made) && made != null) return made;
@@ -336,7 +336,8 @@ namespace Breeds.EditorTools
             Vector3 up = smr.transform.InverseTransformDirection(tilt.up).normalized;
             Vector3 side = smr.transform.InverseTransformDirection(tilt.right).normalized;
 
-            if (pulled || roached)
+            var crest = new List<int>(); var crestN = new List<Vector3>(); var orig = (Vector3[])verts.Clone();
+            if (pulled || roached || brush)
             {
                 // Bone segments of the bones the mane hangs from (not its own strand bones), in mesh space.
                 var index = new Dictionary<Transform, int>();
@@ -359,7 +360,7 @@ namespace Breeds.EditorTools
                 if (segH.Count > 0)
                 {
                     var hn = new float[n]; var hs = new float[n]; var sg = new int[n]; var bin = new int[n];
-                    var top = new Dictionary<int, Vector2>();
+                    var top = new Dictionary<int, Vector2>(); var topAt = new Dictionary<int, int>();
                     for (int v = 0; v < n; v++)
                     {
                         if (cls[v] != 1) continue;
@@ -373,9 +374,10 @@ namespace Breeds.EditorTools
                         }
                         sg[v] = k; hn[v] = Vector3.Dot(bq, segN[k]); hs[v] = Vector3.Dot(bq, side);
                         bin[v] = k * 12 + Mathf.Min(11, (int)(bu * 12f));
-                        if (!top.TryGetValue(bin[v], out var tp) || hn[v] > tp.x) top[bin[v]] = new Vector2(hn[v], hs[v]);
+                        if (!top.TryGetValue(bin[v], out var tp) || hn[v] > tp.x) { top[bin[v]] = new Vector2(hn[v], hs[v]); topAt[bin[v]] = v; }
                     }
-                    float keep = pulled ? 0.55f : 0.3f;
+                    foreach (var kv in topAt) { crest.Add(kv.Value); crestN.Add(segN[sg[kv.Value]]); }
+                    float keep = pulled ? 0.55f : roached ? 0.3f : 0.15f;   // under a brush, the old mane is cropped right down
                     for (int v = 0; v < n; v++)
                     {
                         if (cls[v] != 1) continue;
@@ -423,9 +425,9 @@ namespace Breeds.EditorTools
                 }
             }
 
-            var mesh = Object.Instantiate(src);
+            var mesh = brush && crest.Count > 2 ? Brush(src, verts, orig, crest, crestN, side) : Object.Instantiate(src);
             mesh.name = src.name + "_" + mane + "_" + tailCut;
-            mesh.vertices = verts;
+            if (!(brush && crest.Count > 2)) mesh.vertices = verts;
             mesh.RecalculateBounds();
             Directory.CreateDirectory(Path.GetFullPath(Gen));
             string path = $"{Gen}/{Sanitize(key)}.asset";
@@ -433,6 +435,96 @@ namespace Breeds.EditorTools
             AssetDatabase.CreateAsset(mesh, path);
             Meshes[key] = mesh;
             Debug.Log($"[Breeds] {b.name} hair cut: mane '{mane}', tail '{tailCut}' -> {path}");
+            return mesh;
+        }
+
+        /// <summary>
+        /// An upright, close-cropped mane (the Fjord's, Dec 24): rows of short hair cards standing up from the crest,
+        /// three sheets side by side, each card skinned and shaped (blend shapes) like the crest point under it.
+        /// Cards use the root end of the hair texture's second strip (u 0 to 0.4, v 0.68 to 0.83; roots at u 0).
+        /// Same maths as Tools/blender/breed_preview.py brush(). Returns a new mesh: the hair mesh plus the cards.
+        /// </summary>
+        static Mesh Brush(Mesh src, Vector3[] verts, Vector3[] orig, List<int> crest, List<Vector3> crestN, Vector3 side)
+        {
+            int n = verts.Length;
+            // Order the crest points along their main direction (poll to withers).
+            Vector3 mean = Vector3.zero;
+            foreach (int i in crest) mean += orig[i];
+            mean /= crest.Count;
+            Vector3 dir = Vector3.one.normalized;
+            for (int it = 0; it < 30; it++)
+            {
+                Vector3 nd = Vector3.zero;
+                foreach (int i in crest) { Vector3 d = orig[i] - mean; nd += d * Vector3.Dot(d, dir); }
+                if (nd.sqrMagnitude < 1e-12f) break;
+                dir = nd.normalized;
+            }
+            var order = Enumerable.Range(0, crest.Count).OrderBy(k => Vector3.Dot(orig[crest[k]] - mean, dir)).ToArray();
+            var pts = order.Select(k => orig[crest[k]]).ToArray();
+            var ids = order.Select(k => crest[k]).ToArray();
+            var nrms = order.Select(k => crestN[k]).ToArray();
+            int m = pts.Length;
+            var sm = (Vector3[])pts.Clone();
+            for (int i = 1; i < m - 1; i++) sm[i] = (pts[i - 1] + pts[i] + pts[i + 1]) / 3f;
+            var cum = new float[m];
+            for (int i = 1; i < m; i++) cum[i] = cum[i - 1] + (sm[i] - sm[i - 1]).magnitude;
+            float L = Mathf.Max(1e-5f, cum[m - 1]);
+            const int N = 18;
+            float H = 0.10f * L;
+            var baseP = new Vector3[N + 1]; var srcI = new int[N + 1]; var srcN = new Vector3[N + 1]; var at = new float[N + 1];
+            for (int j = 0; j <= N; j++)
+            {
+                float t = L * j / N; at[j] = t;
+                int k = 0;
+                while (k < m - 2 && cum[k + 1] < t) k++;
+                float f = Mathf.Clamp01((t - cum[k]) / Mathf.Max(1e-6f, cum[k + 1] - cum[k]));
+                baseP[j] = Vector3.Lerp(sm[k], sm[k + 1], f);
+                int best = 0; float bd = float.MaxValue;
+                for (int q = 0; q < m; q++) { float d = Mathf.Abs(cum[q] - t); if (d < bd) { bd = d; best = q; } }
+                srcI[j] = ids[best]; srcN[j] = nrms[best];
+            }
+            var nv = new List<Vector3>(verts); var src4 = new List<int>(); var uvs = new List<Vector2>(); var tri = new List<int>();
+            for (int j = 0; j < N; j++)
+                for (int sheet = -1; sheet <= 1; sheet++)
+                {
+                    int i0 = nv.Count;
+                    for (int e = 0; e < 2; e++)
+                    {
+                        int q = j + e;
+                        float h = H * (0.7f + 0.3f * Mathf.Sin(Mathf.PI * at[q] / L));
+                        Vector3 root = baseP[q] - srcN[q] * 0.15f * h + side * sheet * 0.012f * L;
+                        Vector3 tip = baseP[q] + srcN[q] * h + side * sheet * 0.35f * h;
+                        nv.Add(root); nv.Add(tip); src4.Add(srcI[q]); src4.Add(srcI[q]);
+                        uvs.Add(new Vector2(0f, e == 0 ? 0.68f : 0.83f)); uvs.Add(new Vector2(0.40f, e == 0 ? 0.68f : 0.83f));
+                    }
+                    // i0 root a, i0+1 tip a, i0+2 root b, i0+3 tip b; both windings, so the cards show from either side
+                    tri.AddRange(new[] { i0, i0 + 2, i0 + 3, i0, i0 + 3, i0 + 1, i0, i0 + 3, i0 + 2, i0, i0 + 1, i0 + 3 });
+                }
+            int total = nv.Count, extra = total - n;
+            T[] Grow<T>(T[] a) { if (a == null || a.Length != n) return null; var r = new T[total]; a.CopyTo(r, 0); for (int i = 0; i < extra; i++) r[n + i] = a[src4[i]]; return r; }
+            var mesh = new Mesh { indexFormat = total > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
+            mesh.vertices = nv.ToArray();
+            var normals = Grow(src.normals); if (normals != null) mesh.normals = normals;
+            var tangents = Grow(src.tangents); if (tangents != null) mesh.tangents = tangents;
+            var uv = src.uv;
+            if (uv != null && uv.Length == n) { var u2 = new Vector2[total]; uv.CopyTo(u2, 0); for (int i = 0; i < extra; i++) u2[n + i] = uvs[i]; mesh.uv = u2; }
+            var colors = Grow(src.colors); if (colors != null) mesh.colors = colors;
+            mesh.boneWeights = Grow(src.boneWeights);
+            mesh.bindposes = src.bindposes;
+            mesh.subMeshCount = Mathf.Max(1, src.subMeshCount);
+            for (int sm2 = 0; sm2 < src.subMeshCount; sm2++)
+            {
+                var t = new List<int>(src.GetTriangles(sm2));
+                if (sm2 == 0) t.AddRange(tri);
+                mesh.SetTriangles(t, sm2);
+            }
+            var dv = new Vector3[n]; var dn = new Vector3[n]; var dt = new Vector3[n];
+            for (int b = 0; b < src.blendShapeCount; b++)
+                for (int f = 0; f < src.GetBlendShapeFrameCount(b); f++)
+                {
+                    src.GetBlendShapeFrameVertices(b, f, dv, dn, dt);
+                    mesh.AddBlendShapeFrame(src.GetBlendShapeName(b), src.GetBlendShapeFrameWeight(b, f), Grow(dv), Grow(dn), Grow(dt));
+                }
             return mesh;
         }
 
