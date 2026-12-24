@@ -593,15 +593,29 @@ namespace CityLife.EditorTools
 
         static int ClearRails(Transform world)
         {
+            // Measured to the car's center: a car is about 4.6 m long, so 4 m of clear curb past its end is 6.5 m.
             var gone = new List<GameObject>();
-            foreach (var t in world.GetComponentsInChildren<Transform>(true))
+            var nearest = new float[Rails.Length];
+            for (int k = 0; k < nearest.Length; k++) nearest[k] = float.MaxValue;
+            int seen = 0;
+            foreach (var t in world.root.GetComponentsInChildren<Transform>(true))
             {
-                if (!IsParked(t)) continue;
+                if (!IsParked(t) || t.GetComponentInParent<CityLife>() != null) continue;
                 if (t.parent != null && IsParked(t.parent)) continue;
+                seen++;
                 var p = new Vector2(t.position.x, t.position.z);
-                foreach (var r in Rails) if ((p - r).magnitude < 4.5f) { gone.Add(t.gameObject); break; }
+                bool hit = false;
+                for (int k = 0; k < Rails.Length; k++)
+                {
+                    float d = (p - Rails[k]).magnitude;
+                    nearest[k] = Mathf.Min(nearest[k], d);
+                    if (d < 6.5f) hit = true;
+                }
+                if (hit) gone.Add(t.gameObject);
             }
             foreach (var g in gone) UnityEngine.Object.DestroyImmediate(g);
+            Debug.Log($"[CityLife] hitch rails: {seen} parked cars in the scene, nearest to each rail " +
+                      string.Join(", ", nearest.Select(n => n < 1e6f ? n.ToString("0.0") + " m" : "none")) + $"; {gone.Count} moved");
             return gone.Count;
         }
 
