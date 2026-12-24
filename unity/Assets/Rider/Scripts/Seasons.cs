@@ -105,15 +105,15 @@ namespace Rider
             RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, RenderSettings.ambientEquatorColor * Color.Lerp(Color.white, tint, 0.6f), day);
             SnowVolume().weight = s == Season.Winter ? day : 0f;
             if (s != Season.Winter) return;
-            RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, RenderSettings.ambientSkyColor * 1.55f, day);
-            RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, RenderSettings.ambientEquatorColor * 1.35f, day);
-            RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, Color.Lerp(RenderSettings.ambientGroundColor, new Color(0.82f, 0.84f, 0.9f), 0.7f), day);
+            RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, RenderSettings.ambientSkyColor * 1.3f, day);
+            RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientEquatorColor, RenderSettings.ambientEquatorColor * 1.15f, day);
+            RenderSettings.ambientGroundColor = Color.Lerp(RenderSettings.ambientGroundColor, Color.Lerp(RenderSettings.ambientGroundColor, new Color(0.82f, 0.84f, 0.9f), 0.5f), day);
         }
 
         static Volume snowVolume;
 
         /// <summary>Winter's brighter exposure (B436): snow under a low winter sun rendered mid-gray (about 150 of 255),
-        /// so a global volume opens the exposure by 0.4 of a stop while snow lies. Priority 1: above the ranch
+        /// so a global volume opens the exposure by 0.2 of a stop (0.4 before the terrain took ambient light, B789) while snow lies. Priority 1: above the ranch
         /// grading (0), below the drawn style's own volume (5), which sets its own exposure.</summary>
         static Volume SnowVolume()
         {
@@ -121,7 +121,7 @@ namespace Rider
             var profile = ScriptableObject.CreateInstance<VolumeProfile>();
             profile.hideFlags = HideFlags.DontSave;
             var color = profile.Add<ColorAdjustments>(false);
-            color.postExposure.Override(0.4f);
+            color.postExposure.Override(0.2f);
             var go = new GameObject("Snow Light Volume") { hideFlags = HideFlags.DontSave };
             snowVolume = go.AddComponent<Volume>();
             snowVolume.isGlobal = true;
