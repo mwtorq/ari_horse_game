@@ -483,7 +483,7 @@ Use those only for testing a branch.
   the Icelandic and Fjord are shorter-legged and deeper than the riding horses;
   the Falabella is a true miniature with a big head on a deep, round little body and short legs;
   and the Welsh pony is compact and round-barreled on short legs, with a high, arched neck.
-  The light riding breeds differ in outline too: the Arabian has a small, fine head and carries its tail high, the Akhal-Teke is tall and leggy with a long, upright neck, and the Andalusian and Lipizzaner have thick, arched necks held high.
+  The light riding breeds differ in outline too: the Arabian has a small, fine head and carries its tail high, the Akhal-Teke is tall and leggy with a long, upright neck, and the Andalusian and Lipizzaner are compact and deep-bodied on sturdy legs, with thick, crested necks held high and arched at the poll.
 - **Coats:** every breed comes in the real colors of its breed among the nine classic coats: chestnut, bay, dapple gray, black, dun, buckskin, palomino, appaloosa (leopard spots) and pinto, all from photo-based textures, 126 coats across the 33 breeds.
   So a Mustang can be grulla, dun, bay, buckskin, chestnut, black, pinto or palomino, a Welsh pony palomino and a Falabella spotted, while the Friesian stays black, the Fjord dun and the Paint pinto, as in real life (B770).
   Pintos each have their own pattern, in four real kinds: tobiano (white crossing the back, white legs: Mustang, Shetland, Falabella),
