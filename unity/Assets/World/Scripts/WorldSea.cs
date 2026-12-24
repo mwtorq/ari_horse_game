@@ -22,6 +22,8 @@ namespace World
         [Tooltip("Center (x, z) and radius of the mer-city, where the sea floor is walkable")]
         public Vector3 cityCenter;
         public float cityRadius = 0f;
+        [Tooltip("River points (x, surface y, z, half width) every few meters, from make_world.py (B677)")]
+        public Vector4[] river;
         public Color hazeShallow = new Color(0.10f, 0.42f, 0.48f);
         public Color hazeDeep = new Color(0.05f, 0.30f, 0.40f);
 
@@ -30,7 +32,7 @@ namespace World
         // Hooves and feet in the sea splash (B515): the sea has no collider for the sound probe to hit.
         void Awake()
         {
-            GameSound.SurfaceProbe.InWater = p => p.y < SeaLevel + 0.05f && DepthAt(p) > 0.06f;
+            GameSound.SurfaceProbe.InWater = p => p.y < SurfaceAt(p) + 0.05f && DepthAt(p) > 0.06f;
         }
         static WorldSea Instance
         {
@@ -63,11 +65,36 @@ namespace World
             return -40f;
         }
 
-        /// <summary>Depth of sea water over the ground at a point, in meters; 0 on land and inside the mer-city.</summary>
+        /// <summary>Depth of water (sea or river) over the ground at a point, in meters; 0 on land and inside the mer-city.</summary>
         public static float DepthAt(Vector3 worldPos)
         {
             if (InMerCity(worldPos)) return 0f;
-            return Mathf.Max(0f, SeaLevel - GroundAt(worldPos));
+            float g = GroundAt(worldPos);
+            return Mathf.Max(0f, Mathf.Max(SeaLevel, RiverSurface(worldPos, g)) - g);
+        }
+
+        /// <summary>Height of the water surface at a point: the river's where it runs, the sea level elsewhere.</summary>
+        public static float SurfaceAt(Vector3 worldPos)
+        {
+            return Mathf.Max(SeaLevel, RiverSurface(worldPos, float.MaxValue));
+        }
+
+        // Surface of the river within its banks at a point, or -infinity. The points are a few meters apart, so the
+        // nearest one gives the surface and the width there.
+        static float RiverSurface(Vector3 p, float ground)
+        {
+            var s = Instance;
+            if (s == null || s.river == null) return float.NegativeInfinity;
+            float best = float.MaxValue, y = float.NegativeInfinity;
+            var r = s.river;
+            for (int i = 0; i < r.Length; i++)
+            {
+                float dx = p.x - r[i].x, dz = p.z - r[i].z;
+                if (dx > 40f || dx < -40f || dz > 40f || dz < -40f) continue;
+                float d2 = dx * dx + dz * dz;
+                if (d2 < best) { best = d2; y = d2 < r[i].w * r[i].w ? r[i].y : float.NegativeInfinity; }
+            }
+            return y;
         }
 
         // ------------------------------------------------------------------ underwater look
