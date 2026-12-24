@@ -5,8 +5,8 @@ Run from unity/ (Blender's bpy module, as build_theater_hall.py):
 For each of the 16 people in PEOPLE it imports Assets/People/Art/Models/<name>.fbx, poses the skeleton sitting
 (thighs forward, shins down, hands in the lap, fingers drawn in), bakes the pose, drops the alpha-cut lashes and decimates the head and the body apart (HEAD_TRIS, BODY_TRIS). Writes <out_dir>/crowd_busts.json
 (per person: its atlas cells and its triangles as [is_head, positions relative to the pelvis in meters,
-Blender axes, facing -y, texture UVs of its own head or body map]) and Assets/Theater/Art/Textures/theater_crowd_atlas.jpg: 2048 x 4096, each person's head
-in a 512 px square (top half) and their three body colorways in 256 px squares (bottom half), so one material draws the whole house.
+Blender axes, facing -y, texture UVs of its own head or body map]) and Assets/Theater/Art/Textures/theater_crowd_atlas.jpg: 2048 x 2048, a 256 px square
+for each person's head (top two rows) and for each of their three body colorways, so one material draws the whole house.
 The Rocketbox models and textures are MIT licensed (Assets/People/Art/ROCKETBOX_LICENSE.md).
 """
 import json, os, sys
@@ -21,8 +21,8 @@ PEOPLE = ["RB_Business_Female_01", "RB_Business_Female_02", "RB_Business_Male_01
           "RB_Male_Adult_10", "RB_Male_Adult_13", "RB_Male_Adult_17"]
 SUITS = 5                     # the first five wear dark suits: the orchestra and the private boxes use them
 HEAD_TRIS, BODY_TRIS = 200, 240     # triangles per person: the face is what people look at
-HEAD, CELL = 512, 256          # head cells (4 x 4, top half), clothes cells (8 x 8, bottom half)
-ATLAS_W, ATLAS_H = 2048, 4096
+CELL = 256                     # an 8 x 8 grid: the 16 heads in the top two rows, then the 48 clothes colorways
+ATLAS_W, ATLAS_H = 2048, 2048
 MODELS = os.path.join("Assets", "People", "Art", "Models")
 PTEX = os.path.join("Assets", "People", "Art", "Textures")
 ATLAS = os.path.join("Assets", "Theater", "Art", "Textures", "theater_crowd_atlas.jpg")
@@ -98,8 +98,8 @@ def main():
     for i, name in enumerate(PEOPLE):
         pieces, mats = seated(name)
         rb = mats[0].split("_")[0]                         # the Rocketbox id, e.g. f001
-        spots = [((i % 4) * HEAD, (i // 4) * HEAD, HEAD)]
-        spots += [(((3 * i + k) % 8) * CELL, 2048 + ((3 * i + k) // 8) * CELL, CELL) for k in range(3)]
+        spots = [((i % 8) * CELL, (i // 8) * CELL, CELL)]
+        spots += [(((16 + 3 * i + k) % 8) * CELL, ((16 + 3 * i + k) // 8) * CELL, CELL) for k in range(3)]
         cells = {"head": rect(*spots[0]), "body": [rect(*sp) for sp in spots[1:]]}
         files = ["RB_%s_head_col.jpg" % rb, "RB_%s_body_col.jpg" % rb, "RB_%s_body_v1_col.jpg" % rb,
                  "RB_%s_body_v2_col.jpg" % rb]

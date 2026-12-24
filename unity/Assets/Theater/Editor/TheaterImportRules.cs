@@ -14,9 +14,9 @@ namespace Theater.EditorTools
             if (!assetPath.StartsWith(ArtRoot)) return;
             var ti = (TextureImporter)assetImporter;
             ti.mipmapEnabled = true;
-            // The audience atlas (2048 x 4096: a 512 px face for each of 16 people, B739) keeps its full size on every
-            // platform; the hall's tiling textures stay at 1024.
-            ti.maxTextureSize = System.IO.Path.GetFileName(assetPath) == "theater_crowd_atlas.jpg" ? 4096 : 1024;
+            // The audience atlas (2048: a 256 px square for each face and outfit of 16 people, B739) keeps its full
+            // size; the hall's tiling textures stay at 1024.
+            ti.maxTextureSize = System.IO.Path.GetFileName(assetPath) == "theater_crowd_atlas.jpg" ? 2048 : 1024;
             ti.anisoLevel = 4;
             if (System.IO.Path.GetFileNameWithoutExtension(assetPath).EndsWith("_nor")) ti.textureType = TextureImporterType.NormalMap;
         }
