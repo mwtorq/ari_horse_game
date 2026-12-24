@@ -774,7 +774,7 @@ namespace World.EditorTools
                     ("world-seabed-flats", new Vector2(-2955.0f, 505.0f), new Vector2(-2980.0f, 460.0f), 2.2f),
                     ("world-seabed-endurance", new Vector2(-3603.0f, 626.0f), new Vector2(-3587.0f, 645.0f), 1.8f),
                     ("world-seabed-willowmere", new Vector2(-2000.0f, 700.0f), new Vector2(-2000.0f, 800.0f), 2.5f),
-                    ("world-seabed-sunflowers", new Vector2(-912.0f, -226.0f), new Vector2(-990.0f, -205.0f), 2.4f),
+                    ("world-seabed-sunflowers", new Vector2(-942.0f, -222.0f), new Vector2(-1000.0f, -205.0f), 2.4f),
                     ("world-seabed-rodeo", new Vector2(-930.0f, 270.0f), new Vector2(-1000.0f, 225.0f), 3.0f),
                     ("world-seabed-polo", new Vector2(-2515.0f, -55.0f), new Vector2(-2500.0f, -200.0f), 3.5f),
                     ("world-seabed-bridge", new Vector2(-1137.0f, 564.0f), new Vector2(-1149.0f, 578.0f), 2.0f),
