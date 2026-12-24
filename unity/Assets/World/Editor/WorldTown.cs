@@ -328,7 +328,7 @@ namespace World.EditorTools
                 if (p.m == "ranch:Barn") FitFarmBarn(inst.transform);
                 if (p.m.StartsWith("CaveSystem")) LightCave(inst.transform);
                 foreach (var r in inst.GetComponentsInChildren<Renderer>(true))
-                    if (r.GetComponentInParent<WorldSpin>() == null)
+                    if (r.GetComponentInParent<WorldSpin>() == null && r.GetComponentInParent<CampfireFlames>() == null)
                         GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.BatchingStatic);
                 placed++;
             }
@@ -647,6 +647,7 @@ namespace World.EditorTools
                             vlg.SetLODs(new[] { new LOD(0.02f, new Renderer[] { vr }) });
                             vlg.RecalculateBounds();
                         }
+                    if (model == "Campfire") inst.AddComponent<CampfireFlames>();       // the flames move (B1101)
                     if (model == "Windmill")
                     {
                         var sails = inst.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Sails");

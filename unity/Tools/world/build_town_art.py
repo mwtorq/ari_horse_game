@@ -2897,7 +2897,8 @@ COUNTRY_MODELS = [("Lighthouse", c_lighthouse), ("RuinWall", c_ruinwall), ("Ruin
 def export_country():
     for name, fn in COUNTRY_MODELS:
         clear()
-        export([fn()], name, smooth=name in ("RockArch", "Hoodoo", "Cairn", "Waterfall", "Igloo", "Palm", "BluffLedge"))
+        made = fn()                                                      # one object, or a list (Campfire: logs + flames)
+        export(made if isinstance(made, list) else [made], name, smooth=name in ("RockArch", "Hoodoo", "Cairn", "Waterfall", "Igloo", "Palm", "BluffLedge"))
 
 
 # ------------------------------------------------------------------ the city canal (B1061)
@@ -4607,29 +4608,36 @@ def campfire():
         a = rnd.uniform(0, 2 * math.pi)
         rr = rnd.uniform(0.05, 0.24)
         _fire_stone(m, "g_ember", (math.cos(a) * rr, math.sin(a) * rr, 0.08), (0.04, 0.035, 0.03), rnd)
-    # the flames: small see-through tongues (WorldTown makes g_flame / g_flamecore glowing and see-through), each
-    # two crossed teardrop sheets, faced both ways: an orange outer tongue with a smaller yellow core inside it
-    def tongue(mat, cx, cy, z0, h, w, yaw):
+    # the flames: five small see-through tongues (WorldTown makes g_flame / g_flamecore glowing and see-through),
+    # each its own object with its pivot at its root, so World.CampfireFlames can make each one waver on its own.
+    # A tongue is three teardrop sheets crossed at 60 degrees, faced both ways, with a smooth 16-step outline:
+    # an orange outer tongue round a smaller yellow core.
+    def tongue(fm, mat, h, w, yaw):
         prof = []
-        for t in [i / 9 for i in range(10)]:                                     # up the right side, root to tip
-            half = w * 0.5 * (1 - t) ** 0.6 * (0.55 + 0.45 * math.sin(min(t / 0.3, 1) * math.pi / 2))
-            prof.append((half, z0 + h * t))
-        outline = prof + [(-a_, z) for a_, z in reversed(prof[:-1])]
-        for k in range(2):
-            ang = yaw + k * math.pi / 2
+        for i in range(17):
+            t = i / 16
+            half = w * 0.5 * math.sin(math.pi * min(1.0, 0.18 + t * 0.92)) ** 0.7 * (1 - t) ** 0.45
+            prof.append((max(half, 0.0005), h * t))
+        outline = prof + [(-a_, z) for a_, z in reversed(prof[1:-1])]
+        for k in range(3):
+            ang = yaw + k * math.pi / 3
             ca, sa = math.cos(ang), math.sin(ang)
-            pts = [(cx + a_ * ca, cy + a_ * sa, z) for a_, z in outline]
-            m.poly(mat, pts)
-            m.poly(mat, pts[::-1])
+            pts = [(a_ * ca, a_ * sa, z) for a_, z in outline]
+            fm.poly(mat, pts)
+            fm.poly(mat, pts[::-1])
+    flames = []
     for k in range(5):
         a = 2 * math.pi * k / 5 + rnd.uniform(-0.3, 0.3)
         rr = 0.0 if k == 0 else rnd.uniform(0.04, 0.1)
         h = 0.3 if k == 0 else rnd.uniform(0.17, 0.25)
-        x, y = math.cos(a) * rr, math.sin(a) * rr
-        yaw = rnd.uniform(0, math.pi / 2)
-        tongue("g_flame", x, y, 0.08, h, h * 0.46, yaw)
-        tongue("g_flamecore", x, y, 0.08, h * 0.55, h * 0.3, yaw + 0.3)
-    return m.finish()
+        yaw = rnd.uniform(0, math.pi / 3)
+        fm = Mesh("Flame%d" % k)
+        tongue(fm, "g_flame", h, h * 0.46, yaw)
+        tongue(fm, "g_flamecore", h * 0.55, h * 0.3, yaw + 0.5)
+        ob = fm.finish_raw()
+        ob.location = (math.cos(a) * rr, math.sin(a) * rr, 0.08)
+        flames.append(ob)
+    return [m.finish()] + flames
 
 
 def driftwood():
