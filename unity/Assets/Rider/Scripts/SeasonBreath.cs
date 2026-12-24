@@ -121,8 +121,9 @@ namespace Rider
             return null;
         }
 
-        /// <summary>Builds this frame's puffs. Public so the CI stills can show them without play mode.</summary>
-        public void Fill(Transform eye, float t)
+        /// <summary>Builds this frame's puffs. Public so the CI stills can show them without play mode (stillAge puts every
+        /// head at that point of a breath). Peak opacity about 40%: at the old 19% the puffs vanished against snow and sky.</summary>
+        public void Fill(Transform eye, float t, float stillAge = -1f)
         {
             Vector3 right = eye.right, up = eye.up;
             int q = 0;
@@ -143,6 +144,7 @@ namespace Rider
                         // the latest breath (n = 0) and the one before it (n = 1), so one can still fade while the next starts
                         float cycle = Mathf.Repeat(t + h.phase, h.every);
                         age = cycle + n * h.every;
+                        if (stillAge >= 0f) age = stillAge + n * h.every;   // CI stills: every head mid-breath
                     }
                     for (int j = 0; j < PerPuff; j++, q++)
                     {
@@ -152,7 +154,7 @@ namespace Rider
                         // out of the nose fast, then slowing and rising as it warms the air around it
                         float go2 = 0.55f * (1f - Mathf.Exp(-age * 2.2f));
                         Vector3 w = mouth + dir * (go2 + 0.05f * j) + Vector3.up * (0.08f * age) + right * (0.03f * (j - 1));
-                        byte a = (byte)(show ? 70f * Mathf.Clamp01(life * 6f) * (1f - life) * (1f - life) : 0f);
+                        byte a = (byte)(show ? 150f * Mathf.Clamp01(life * 6f) * (1f - life) * (1f - life) : 0f);
                         var c = new Color32(238, 242, 248, a);
                         Vector3 r = right * half, u = up * half;
                         verts[q * 4] = w - r - u; verts[q * 4 + 1] = w + r - u;
@@ -184,7 +186,7 @@ namespace Rider
             }
             preview.Find(cam.transform.position);
             preview.go.SetActive(true);
-            preview.Fill(cam.transform, 0.6f);
+            preview.Fill(cam.transform, 0f, 0.35f);
         }
     }
 }

@@ -516,7 +516,7 @@ Use those only for testing a branch.
   Light snow falls on about two winter days in three, and in fall a few leaves drift down around you.
   About one spring day in three brings rain showers that come and go through the day, with a slightly grayer sky while it rains.
   Nothing falls indoors or under a roof.
-  In winter, and on early mornings late in fall, your breath and the breath of the horses near you puffs out white in the cold air.
+  In winter, and on early mornings late in fall, your breath and the breath of the horses near you puffs out in soft white clouds you can see against the snow.
   In spring some boughs of the broadleaf trees carry white and pale pink blossom, and about a third of the trees are in full blossom.
   In fall the woods are a mix of scarlet, gold and still-green trees rather than one color.
   Far trees on the horizon change with the seasons too.
