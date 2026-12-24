@@ -118,7 +118,7 @@ namespace Travelers
             "Dry Wells is a dusty stop south of here. Water your horse before.",
             "The City Horse Market has horses from all over. Bring plenty of coins.",
             "The Equestrian Center in the city puts on grand shows.",
-            "The Beach is just southwest of here. Shells wash up after a storm.",
+            "The Beach is up northwest of your ranch, on the sea. Shells wash up after a storm.",
             "Heather's Farm is north of town, and Liz's Farm south of it.",
             "The Dressage Arena and the Jump Ring are just east of town.",
             "The Racetrack is past the Jump Ring. Fast horses race there.",
@@ -355,7 +355,13 @@ namespace Travelers
                 Color[] blankets = { new Color(0.55f, 0.5f, 0.42f), new Color(0.4f, 0.41f, 0.42f), new Color(0.45f, 0.16f, 0.13f), new Color(0.16f, 0.2f, 0.3f), new Color(0.3f, 0.34f, 0.22f), new Color(0.62f, 0.55f, 0.38f) };
                 bool withBags = kind != "trail rider" || body.Next(3) == 0;
                 bool withRoll = kind == "trail rider" || kind == "camp cook" || body.Next(2) == 0;
-                horse.Pack(withBags, withRoll, leathers[body.Next(leathers.Length)], blankets[body.Next(blankets.Length)]);
+                // Leather that stands out from the coat: dark bags on red, gold and light horses, tan on dark ones.
+                string cn = (horse.CoatName ?? "").ToLowerInvariant();
+                bool darkCoat = cn.Contains("black") || cn.Contains("bay") || cn.Contains("brown") || cn.Contains("liver") || cn.Contains("seal");
+                Color[] darkLeathers = { new Color(0.2f, 0.12f, 0.07f), new Color(0.15f, 0.1f, 0.07f), new Color(0.24f, 0.15f, 0.09f) };
+                Color[] tanLeathers = { new Color(0.62f, 0.45f, 0.28f), new Color(0.55f, 0.38f, 0.22f), new Color(0.68f, 0.52f, 0.34f) };
+                var pickFrom = body.Next(4) == 0 ? leathers : darkCoat ? tanLeathers : darkLeathers;
+                horse.Pack(withBags, withRoll, pickFrom[body.Next(pickFrom.Length)], blankets[body.Next(blankets.Length)]);
                 horse.transform.localScale = Vector3.one * (0.95f + (float)body.NextDouble() * 0.09f);
             }
             catch (System.Exception e) { Debug.LogWarning("[Travelers] pack: " + e.Message); }

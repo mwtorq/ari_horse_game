@@ -335,6 +335,12 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: built, awaiting your check)_
 - **Dec 24, 8:52 AM (B1080):** "city horse market needs to be MUCH bigger and more substantial": the City Horse Market is market grounds on four city blocks at the southwest corner where the country road comes in, with a gate, sale hall and auction ring, two stable barns, paddocks, a try-out arena, round pen, farrier shed, hay barn, wash racks, bunkhouse and trailers;
   the dealer's store stays inside the gate as the market office, and its 16 horses for sale stand around the grounds.
+- **Dec 24, 9:17 AM (B1110):** the sea shrinks from about 6.3 to about 2 sq mi ("the sea doesn't really do anything (the sea city is under it), it shouldn't take up so much map space").
+  It is a gulf of the open ocean that runs off the map's west edge, not a closed bay ("sea looks more like a lake right now. make it more sea-like but same size"), and the hidden sea city stays deep under it.
+- **Dec 24, 9:17 AM (B1111, B1112):** places tied to the sea move to the new shore (Point Lookout Light, Gull Harbor, Saltmarsh, Driftwood Cove, Westport and its harbor, Heron Marsh), and so does the Beach ("beach is good"), now about 1.4 mi from the ranch by a beach lane.
+  The old sea bed becomes land, to hold the twelve approved landmarks ("new landmarks are good").
+- **Dec 24, 11:47 AM (B1082):** "teleport to city horse market should take you to the front of the market": map travel to the City Horse Market lands outside its front gate, facing in.
+- 2026-12-24: A hidden unlock opens every place on the world map: tap the map's title row seven times quickly; it also clears the fog, and the sea city stays secret (user: "need a secret code/button sequence/something to unlock all world map landmarks").
 
 ## 6. Ranch, barn and house
 
@@ -589,6 +595,10 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: built, awaiting your check)_
 - **Design points 16, 39 (B312, B246):** horse stats and specialties (speed, jumping, turn, obedience, calmness); stablehands Danny, Joe, Addie, Caroline hired at the equipment shop, each with different strengths.
   _(Status: built, awaiting your check)_
+- **Dec 24, 11:46 AM (B1131):** "horses in general need to cost less.
+  Almost all should cost less than 1000 coins.": horse prices are 100 + one fifth of the old breed prices, so almost every breed costs under 1,000 coins (Mustang 220 up to Shire 940) and only the three top warmblood and Lipizzaner breeds cost a little more (up to about 1,140);
+  the beginner horse costs 200 coins.
+  Sale prices follow from these, and the level each breed needs is unchanged.
 
 ## 11. Shows, championships and prizes
 

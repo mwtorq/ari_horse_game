@@ -4,6 +4,18 @@
 #define STYLE_UNDER_INCLUDED
 
 half _StyleUnder;
+half _StyleLDR;     // 1 on devices that draw without HDR (3 GB tier): set by Style.StyleLook
+
+// Without HDR a color past 1 is cut off, so the drawn style's bright ground, sand and white walls burned out to
+// flat white on those devices (the editor stills have HDR and a tonemap, so they never showed it). There the
+// brightest part of the range is rolled off softly instead, keeping each color's hue.
+half3 StyleKnee(half3 c)
+{
+    if (_StyleLDR < 0.5h) return c;
+    half m = max(max(c.r, c.g), max(c.b, 0.0001h));
+    half k = m < 0.62h ? m : 0.62h + 0.36h * (1.0h - exp(-(m - 0.62h) / 0.36h));
+    return c * (k / m);
+}
 
 half StyleCaustic(float3 positionWS, half3 normalWS)
 {

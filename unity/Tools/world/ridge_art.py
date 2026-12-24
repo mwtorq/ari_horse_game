@@ -277,6 +277,37 @@ def winery(G):
             if rng.random() < 0.15:
                 continue
             m.cyl("t_green" if rng.random() < 0.6 else "g_clay", (-2.4 + k * 0.21, y1 - T - 0.35, sz + 0.03), 0.04, 0.3, sides=6)
+    for sx_ in (-1.5, 0.0, 1.5):                                                           # stools at the tasting counter
+        m.cyl("t_wood", (sx_, 5.3, F + 0.68), 0.2, 0.06, sides=12)
+        for a_ in range(3):
+            q_ = math.radians(90 + a_ * 120)
+            m.beam("t_wood_old", (sx_ + 0.2 * math.cos(q_), 5.3 + 0.2 * math.sin(q_), F), (sx_ + 0.1 * math.cos(q_), 5.3 + 0.1 * math.sin(q_), F + 0.68), 0.035)
+    # an old basket press by the door: a slatted oak tub in iron hoops on a stone bed, a screw and a cross bar
+    px_, py_ = -2.7, -4.6
+    solid("t_stone", (px_, py_, F + 0.2), (1.5, 1.5, 0.4))
+    m.cyl("t_wood_old", (px_, py_, F + 0.4), 0.72, 0.04, sides=20)
+    for k in range(16):
+        q_ = 2 * math.pi * k / 16
+        m.box("t_wood", (px_ + 0.55 * math.cos(q_), py_ + 0.55 * math.sin(q_), F + 0.85), (0.12, 0.05, 0.9), rot=(0, 0, q_ + math.pi / 2))
+    for hz in (0.55, 1.15):
+        m.cyl("t_iron", (px_, py_, F + hz), 0.6, 0.06, sides=20, cap=False)
+    m.cyl("t_iron", (px_, py_, F + 0.4), 0.06, 1.9, sides=8)
+    m.box("t_wood", (px_, py_, F + 1.65), (1.5, 0.12, 0.12))
+    m.cyl("t_wood", (px_, py_, F + 1.15), 0.5, 0.08, sides=16)
+    for k in range(9):                                                                    # pressed grapes heaped in it
+        _blob(m, "t_grape", (px_ + rng.uniform(-0.3, 0.3), py_ + rng.uniform(-0.3, 0.3), F + 1.0 + rng.uniform(0, 0.08)), (0.12, 0.12, 0.08), rng, jitter=0.2, subdiv=0)
+    # crates of picked grapes stacked by the door on the other side
+    for k, (cx_, cy_, cz_) in enumerate(((2.6, -5.4, 0), (3.3, -5.4, 0), (2.95, -5.4, 1), (2.6, -4.6, 0))):
+        z_ = F + cz_ * 0.36
+        solid("t_wood_old", (cx_, cy_, z_ + 0.03), (0.62, 0.72, 0.06), col=False)
+        for sx2 in (-1, 1):
+            m.box("t_wood_old", (cx_ + sx2 * 0.29, cy_, z_ + 0.18), (0.04, 0.72, 0.3))
+            m.box("t_wood_old", (cx_, cy_ + sx2 * 0.34, z_ + 0.18), (0.62, 0.04, 0.3))
+        if cz_ == 1 or k == 3:
+            for j in range(4):
+                _blob(m, "t_grape", (cx_ + rng.uniform(-0.18, 0.18), cy_ + rng.uniform(-0.22, 0.22), z_ + 0.3), (0.09, 0.09, 0.07), rng, jitter=0.2, subdiv=0)
+        if cz_ == 0:
+            cols.append((cx_, cy_, z_ + 0.18, 0.62, 0.72, 0.36))
     for ly in (-4.0, 0.0, 4.0):                                                            # lamps
         m.box("t_iron", (0, ly, EH - 0.95), (0.02, 0.02, 1.0))
         m.cyl("t_iron", (0, ly, EH - 1.7), 0.32, 0.26, sides=12, r1=0.1)
@@ -311,17 +342,46 @@ def vine_row(G, name, seed):
         y += 1.25
         k += 1
     y = -Lh + 0.25
-    while y < Lh - 0.2:                                                                    # the leaf hedge: many small lumps
-        for zc, sx_ in ((1.18, 0.28), (1.6, 0.3)):
-            _blob(m, "g_leaf", (rng.uniform(-0.09, 0.09), y + rng.uniform(-0.1, 0.1), zc + rng.uniform(-0.06, 0.06)),
-                  (sx_ * rng.uniform(0.8, 1.2), rng.uniform(0.34, 0.46), rng.uniform(0.25, 0.32)), rng, jitter=0.3, subdiv=0)
+    while y < Lh - 0.2:                                                                    # dark inner hedge, so the row never looks hollow
+        for zc, sx_ in ((1.2, 0.14), (1.52, 0.15)):
+            _blob(m, "t_vinecore", (rng.uniform(-0.06, 0.06), y + rng.uniform(-0.1, 0.1), zc + rng.uniform(-0.06, 0.06)),
+                  (sx_ * rng.uniform(0.8, 1.2), rng.uniform(0.28, 0.36), rng.uniform(0.16, 0.2)), rng, jitter=0.3, subdiv=0)
         y += 0.5
+    cards = []                                                                             # leaf sprays on cut-out cards over the hedge
+    li = m.slot("t_vineleaf")
+    y = -Lh + 0.15
+    while y < Lh - 0.1:
+        for zc in (1.0, 1.3, 1.6, 1.85):
+            for side in (-1, 1):
+                if zc > 1.8 and rng.random() < 0.5:
+                    continue
+                c = Vector((side * rng.uniform(0.1, 0.27), y + rng.uniform(-0.12, 0.12), zc + rng.uniform(-0.08, 0.08)))
+                sz = rng.uniform(0.42, 0.62)
+                R = Matrix.Rotation(rng.uniform(-0.7, 0.7), 3, 'Z') @ Matrix.Rotation(side * rng.uniform(-0.2, 0.6), 3, 'Y')
+                u, v = R @ Vector((0, sz / 2, 0)), R @ Vector((0, 0, sz / 2))
+                f = m.bm.faces.new([m.bm.verts.new(c + a * u + b * v) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+                f.material_index = li
+                cards.append((rng.randrange(4), rng.random() < 0.5))
+        y += 0.3
     for _ in range(14):                                                                    # grape bunches under the leaves
         gy = rng.uniform(-Lh + 0.5, Lh - 0.5)
         gx = rng.choice((-1, 1)) * rng.uniform(0.2, 0.3)
         for k, (dz, r) in enumerate(((0.0, 0.07), (-0.1, 0.045))):
             _blob(m, "t_grape", (gx + rng.uniform(-0.01, 0.01), gy, 0.95 + dz), (r, r, r * 1.1), rng, jitter=0.15, subdiv=0)
-    return m.finish()
+    ob = m.finish()
+    me = ob.data                                                                           # each card shows one spray of the 2 x 2 atlas
+    leaf = [i for i, mm in enumerate(me.materials) if mm.name == "t_vineleaf"][0]
+    uvl = me.uv_layers[0].data
+    k = 0
+    for p in me.polygons:
+        if p.material_index != leaf:
+            continue
+        cell, flip = cards[k]
+        k += 1
+        cu, cv = (cell % 2) * 0.5, (cell // 2) * 0.5
+        for j, (a, b) in zip(p.loop_indices, ((0, 0), (1, 0), (1, 1), (0, 1))):
+            uvl[j].uv = (cu + (1 - a if flip else a) * 0.5, cv + b * 0.5)
+    return ob
 
 
 def grave(G, kind):
