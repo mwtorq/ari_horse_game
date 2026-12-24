@@ -1,0 +1,207 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+
+namespace Jobs.EditorTools
+{
+    /// <summary>
+    /// The city job places in the generated scene (backlog B748; called by RanchSceneBuilder.Build after the
+    /// training places, by reflection): at each workplace of Jobs.CityJobs a coworker by the door and the kit of
+    /// the job, made from models the world already builds (hitch rails, water troughs, hay, barrels, benches, a fair
+    /// tent for the stadium fan stall). Vera's Vet Clinic and Ida's Horse Feed keep their own shopkeepers.
+    /// Everything stands on the ground as it is. Also writes CI stills (Shots): jobs-PLACE-before/after.png.
+    /// </summary>
+    public static class JobsBuild
+    {
+        const string TownPrefabs = "Assets/World/Generated/Prefabs/Town_";
+        const string PeoplePrefabs = "Assets/People/Prefabs/";
+        public const string RootName = "CityJobs";
+
+        /// <summary>A workplace door (props.json), as in CityJobs: x, z and the direction out of the door.</summary>
+        struct Site
+        {
+            public string id, name;
+            public float x, z, face;
+            public (string model, float o, float s, float turn)[] kit;
+            public (string name, string prefab, string role, float o, float s)? coworker;
+        }
+
+        static readonly Site[] Sites =
+        {
+            new Site { id = "equestrian", name = "Equestrian Center", x = 2895f, z = 3557f, face = 180f,
+                kit = new[] { ("HitchRail", 5f, 8f, 0f), ("WaterTrough", 5f, 11.5f, 0f), ("HayStack", 6f, -9f, 0f), ("HayStack", 7.6f, -11.2f, 20f), ("Barrel", 4.4f, -6f, 0f) },
+                coworker = ("Hannah", "Background_Female_Adult_09", "barn manager", 3f, -4f) },
+            new Site { id = "plaza", name = "Horse and Rider Plaza", x = 3154f, z = 3076f, face = 0f,
+                kit = new[] { ("HitchRail", 6f, -8f, 0f), ("WaterTrough", 6f, -11.5f, 0f), ("Bench", 4f, 8f, 180f) },
+                coworker = ("Theo", "Background_Male_Adult_11", "tours and pony rides", 3.5f, -5f) },
+            new Site { id = "feed", name = "Ida's Horse Feed", x = 3308.5f, z = 3248.5f, face = 180f,
+                kit = new[] { ("HayStack", 4.2f, -3.2f, 0f), ("Barrel", 3.6f, 2.6f, 0f), ("Barrel", 3.9f, 3.4f, 30f), ("HitchRail", 7f, 0f, 0f) },
+                coworker = ("Dev", "Background_Delivery_Male_01", "delivery dispatcher", 3f, 1.6f) },
+            new Site { id = "stadium", name = "City Stadium", x = 4079f, z = 3483f, face = 180f,
+                kit = new[] { ("FairTent", 12f, 14f, 0f), ("Bench", 9f, 9f, 90f), ("TrashCan", 9f, 18f, 0f) },
+                coworker = ("Marcus", "Background_Male_Adult_14", "fan shop", 12f, 11.5f) },
+            new Site { id = "park", name = "Central Park", x = 3709f, z = 3609f, face = 0f,
+                kit = new[] { ("HitchRail", 30f, 5f, 0f), ("WaterTrough", 30f, 8.5f, 0f), ("Bench", 29f, -4f, 180f) },
+                coworker = ("Dale", "Background_Male_Adult_16", "park ranger", 28f, 2f) },
+            new Site { id = "vet", name = "Vera's Vet Clinic", x = 3282.5f, z = 3229.5f, face = 0f,
+                kit = new[] { ("HitchRail", 5f, -5f, 0f), ("WaterTrough", 5f, -8f, 0f) } },
+            new Site { id = "police", name = "Police Station", x = 3228f, z = 3398f, face = 180f,
+                kit = new[] { ("HitchRail", 5f, 8f, 0f), ("WaterTrough", 5f, 11.5f, 0f), ("HayStack", 6f, -9f, 0f) },
+                coworker = ("Rivera", "Background_Police_Male_01", "mounted police", 3f, 5f) },
+        };
+
+        static Terrain[] terrains;
+
+        public static void AddToScene(Transform world)
+        {
+            terrains = UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsSortMode.None);
+            Physics.SyncTransforms();
+            var old = GameObject.Find(RootName);
+            if (old != null) UnityEngine.Object.DestroyImmediate(old);
+            var root = new GameObject(RootName).transform;
+            root.SetParent(world, true);
+            try { People.EditorTools.PeopleBuilder.EnsureBuilt(); } catch (Exception e) { Debug.LogWarning("[Jobs] people not built: " + e.Message); }
+            int props = 0, people = 0;
+            foreach (var site in Sites)
+            {
+                try
+                {
+                    var t = new GameObject("Job_" + site.id).transform;
+                    t.SetParent(root, false);
+                    t.SetPositionAndRotation(OnGround(new Vector3(site.x, 0f, site.z)), Quaternion.Euler(0f, site.face, 0f));
+                    foreach (var k in site.kit)
+                        if (Town(k.model, At(t, k.o, k.s), site.face + k.turn, t) != null) props++;
+                    if (site.coworker != null)
+                    {
+                        var c = site.coworker.Value;
+                        if (Person(t, c.prefab, c.name, c.role, At(t, c.o, c.s), site.face) != null) people++;
+                    }
+                }
+                catch (Exception e) { Debug.LogWarning($"[Jobs] {site.name} skipped: {e}"); }
+            }
+            Debug.Log($"[Jobs] job places: {Sites.Length} sites, {props} props, {people} coworkers");
+            foreach (Transform t in root) Debug.Log($"[Jobs] {t.name} ground {t.position.y:F2} m");
+        }
+
+        // ------------------------------------------------------------------ ground and models
+
+        static Terrain TerrainAt(float x, float z)
+        {
+            Terrain best = null;
+            foreach (var t in terrains)
+            {
+                if (t == null || t.terrainData == null) continue;
+                Vector3 p = t.transform.position, s = t.terrainData.size;
+                if (x >= p.x && x <= p.x + s.x && z >= p.z && z <= p.z + s.z)
+                    if (best == null || t.terrainData.heightmapScale.x < best.terrainData.heightmapScale.x) best = t;
+            }
+            return best;
+        }
+
+        /// <summary>Ground height: the top of what stands there (sidewalk, plaza, terrain), else the loaded terrain,
+        /// else the world's own height raster (World.EditorTools.WorldBuilder.GroundAt).</summary>
+        static float Ground(float x, float z)
+        {
+            if (Physics.Raycast(new Vector3(x, 600f, z), Vector3.down, out var hit, 900f, ~0, QueryTriggerInteraction.Ignore)
+                && hit.collider.GetComponentInParent<People.PersonInfo>() == null && hit.collider.transform.root.name != RootName
+                && hit.normal.y > 0.6f)
+                return hit.point.y;
+            var t = TerrainAt(x, z);
+            if (t != null) return t.SampleHeight(new Vector3(x, 0f, z)) + t.transform.position.y;
+            try { return World.EditorTools.WorldBuilder.GroundAt(x, z); } catch { return 34.85f; }    // the city's street level
+        }
+
+        static Vector3 OnGround(Vector3 p) { p.y = Ground(p.x, p.z); return p; }
+
+        /// <summary>A point out meters from the door and side meters to its right, on the ground.</summary>
+        static Vector3 At(Transform t, float o, float s) => OnGround(t.TransformPoint(new Vector3(s, 0f, o)));
+
+        static GameObject Load(string path)
+        {
+            var p = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (p == null) Debug.LogWarning("[Jobs] prefab missing: " + path);
+            return p;
+        }
+
+        static GameObject Town(string model, Vector3 at, float yaw, Transform parent)
+        {
+            var prefab = Load(TownPrefabs + model + ".prefab");
+            if (prefab == null) return null;
+            var holder = new GameObject(model).transform;
+            holder.SetParent(parent, false);
+            holder.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab, holder);
+            inst.transform.localPosition = Vector3.zero;
+            inst.transform.localRotation = Quaternion.identity;
+            foreach (var mf in inst.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (mf.sharedMesh == null) continue;
+                GameObjectUtility.SetStaticEditorFlags(mf.gameObject, StaticEditorFlags.BatchingStatic);
+                var box = mf.gameObject.AddComponent<BoxCollider>();
+                box.center = mf.sharedMesh.bounds.center;
+                box.size = mf.sharedMesh.bounds.size;
+            }
+            return holder.gameObject;
+        }
+
+        static GameObject Person(Transform parent, string prefabName, string name, string role, Vector3 at, float yaw)
+        {
+            var prefab = Load(PeoplePrefabs + prefabName + ".prefab");
+            if (prefab == null) return null;
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
+            go.name = "Coworker_" + name;
+            go.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
+            var cap = go.AddComponent<CapsuleCollider>();
+            cap.center = new Vector3(0f, 0.88f, 0f);
+            cap.height = 1.76f;
+            cap.radius = 0.26f;
+            var info = go.GetComponent<People.PersonInfo>();
+            if (info == null) info = go.AddComponent<People.PersonInfo>();
+            info.displayName = name;
+            info.role = role;
+            info.place = "city";
+            var w = go.GetComponent<People.PersonWander>();
+            if (w != null) w.radius = 2f;
+            return go;
+        }
+
+        // ------------------------------------------------------------------ stills
+
+        /// <summary>jobs-SITE-before.png (without the job kit and coworker) and jobs-SITE-after.png.</summary>
+        public static void Shots(string dir, Action<Camera, string> render)
+        {
+            var cam = Camera.main;
+            var root = GameObject.Find(RootName);
+            if (cam == null || root == null) return;
+            if (terrains == null) terrains = UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsSortMode.None);
+            var keepPos = cam.transform.position;
+            var keepRot = cam.transform.rotation;
+            try
+            {
+                foreach (Transform t in root.transform)
+                {
+                    string id = t.name.Replace("Job_", "");
+                    Vector3 eye = t.TransformPoint(new Vector3(0f, 0f, 22f)), look = t.TransformPoint(new Vector3(0f, 1.2f, 5f));
+                    if (id == "park") { eye = t.TransformPoint(new Vector3(-6f, 0f, 46f)); look = t.TransformPoint(new Vector3(-4f, 1.2f, 30f)); }
+                    if (id == "stadium") { eye = t.TransformPoint(new Vector3(-6f, 0f, 30f)); look = t.TransformPoint(new Vector3(-12f, 1.5f, 12f)); }
+                    eye.y = Ground(eye.x, eye.z) + 3.2f;
+                    look.y = Ground(look.x, look.z) + 1.2f;
+                    cam.transform.position = eye;
+                    cam.transform.LookAt(look);
+                    Debug.Log($"[Jobs] still {id}: eye {eye}, terrains {terrains.Length}");
+                    t.gameObject.SetActive(false);
+                    render(cam, Path.Combine(dir, $"jobs-{id}-before.png"));
+                    t.gameObject.SetActive(true);
+                    render(cam, Path.Combine(dir, $"jobs-{id}-after.png"));
+                }
+            }
+            finally
+            {
+                foreach (Transform t in root.transform) t.gameObject.SetActive(true);
+                cam.transform.SetPositionAndRotation(keepPos, keepRot);
+            }
+        }
+    }
+}

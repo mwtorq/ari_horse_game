@@ -127,6 +127,8 @@ namespace Ranch.EditorTools
             RanchHerd[] herds = new RanchHerd[0];
             try { herds = BuildHerds(layout, world); }
             catch (Exception e) { Debug.LogWarning("[Ranch] wild herds skipped: " + e); }
+            try { BuildTravelers(layout); }                                // travelers on horseback (Travelers/Editor, B790)
+            catch (Exception e) { Debug.LogWarning("[Ranch] travelers skipped: " + e); }
 
             // People are a separate stream (unity/Assets/People); a fault there must not stop the ranch build.
             try { BuildPeople(world); }
@@ -180,6 +182,14 @@ namespace Ranch.EditorTools
                     training?.GetMethod("AddToScene", new[] { typeof(Transform) })?.Invoke(null, new object[] { world });
                 }
                 catch (Exception e) { Debug.LogWarning("[Ranch] training places skipped: " + e); }
+                // City jobs thread (unity/Assets/Jobs): coworkers and kit at the city job places (B748).
+                try
+                {
+                    var jobs = AppDomain.CurrentDomain.GetAssemblies()
+                        .Select(asm => asm.GetType("Jobs.EditorTools.JobsBuild")).FirstOrDefault(t => t != null);
+                    jobs?.GetMethod("AddToScene", new[] { typeof(Transform) })?.Invoke(null, new object[] { world });
+                }
+                catch (Exception e) { Debug.LogWarning("[Ranch] city job places skipped: " + e); }
                 // Theater thread (unity/Assets/Theater): the Grand Theater's hall under the theater in the city (B731).
                 try
                 {
@@ -199,6 +209,8 @@ namespace Ranch.EditorTools
             catch (Exception e) { Debug.LogWarning("[Ranch] barn gear skipped: " + e); }
             try { ShortenStirrups(); }                               // irons at the rider's reach (B626)
             catch (Exception e) { Debug.LogWarning("[Ranch] stirrups skipped: " + e); }
+            try { FinishTravelers(); }                                     // after tack and stirrups (B790)
+            catch (Exception e) { Debug.LogWarning("[Ranch] travelers skipped: " + e); }
 
             try { RundownFinish(); }
             catch (Exception e) { Debug.LogWarning("[Ranch] rundown finish skipped: " + e); }
@@ -1267,6 +1279,7 @@ namespace Ranch.EditorTools
             ctrl.AddParameter(new AnimatorControllerParameter { name = "JumpRate", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
             ctrl.AddParameter("Backing", AnimatorControllerParameterType.Bool);
             ctrl.AddParameter(new AnimatorControllerParameter { name = "BackRate", type = AnimatorControllerParameterType.Float, defaultFloat = 0.4f });
+            ctrl.AddParameter("Look", AnimatorControllerParameterType.Trigger);
             var sm = ctrl.layers[0].stateMachine;
             var move = ctrl.CreateBlendTreeInController("Move", out BlendTree tree, 0);
             tree.blendType = BlendTreeType.Simple1D;
@@ -1300,6 +1313,35 @@ namespace Ranch.EditorTools
                 back.hasExitTime = false;
                 back.duration = 0.5f;
                 back.AddCondition(AnimatorConditionMode.IfNot, 0f, "Graze");
+            }
+
+            // Now and then a standing horse throws its head up to look at something and paws the ground with a
+            // forefoot (B782): the model's own IdleLook clip, played once. RanchHorseFace starts it, never under a rider.
+            var lookClip = HorseClip(h.model, "IdleLook");
+            if (lookClip != null)
+            {
+                var look = sm.AddState("Look");
+                look.motion = lookClip;
+                var into = move.AddTransition(look);
+                into.hasExitTime = false;
+                into.duration = 0.45f;
+                into.AddCondition(AnimatorConditionMode.If, 0f, "Look");
+                var outof = look.AddTransition(move);
+                outof.hasExitTime = true;
+                outof.exitTime = 0.9f;
+                outof.duration = 0.45f;
+                // Asked to move off (or to graze, rein back or jump), it stops looking at once.
+                var go = look.AddTransition(move);
+                go.hasExitTime = false;
+                go.duration = 0.3f;
+                go.AddCondition(AnimatorConditionMode.Greater, 0.3f, "Speed");
+                foreach (var flag in new[] { "Graze", "Backing" })
+                {
+                    var stop = look.AddTransition(move);
+                    stop.hasExitTime = false;
+                    stop.duration = 0.3f;
+                    stop.AddCondition(AnimatorConditionMode.If, 0f, flag);
+                }
             }
 
             // Rein back: diagonal pairs stepping backward, slow and short (RanchSceneBuilder.ReinBack.cs).
