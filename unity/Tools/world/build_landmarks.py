@@ -2715,6 +2715,21 @@ def lm_station_in(m):
     m.box("t_wood", (19.5, 6.2, 0.55), (2.6, 1.0, 1.1))
     for x in (-11, 0, 11):
         pendant(m, x, 0 if x else -4.0, 11.5, drop=2.6, shade="g_gold")
+    # warm up the tall plain walls (Unity stills, run 51504107870): a stone dado, pilasters, tall arched windows
+    # glowing with daylight high on the side walls, and ceiling beams
+    for sx in (-1, 1):
+        m.box("t_plaster", (sx * (x1 - 0.06), 0, 0.7), (0.08, y1 - y0 - 0.2, 1.4))
+        for k in range(4):
+            wy = -6.0 + k * 4.0
+            m.box("lamp_glass", (sx * (x1 - 0.05), wy, 7.2), (0.04, 2.2, 3.6))
+            m.cyl("lamp_glass", (sx * (x1 - 0.05), wy, 9.0), 1.1, 0.04, sides=16, rot=RY(90))
+            for q in range(3):
+                m.box("t_iron", (sx * (x1 - 0.08), wy - 0.75 + q * 0.75, 7.6), (0.03, 0.05, 4.4))
+            m.box("t_iron", (sx * (x1 - 0.08), wy, 7.2), (0.03, 2.2, 0.05))
+        for k in range(5):
+            m.box("t_plaster", (sx * (x1 - 0.2), -8.0 + k * 4.0, 5.75), (0.35, 0.6, 11.5))
+    for k in range(9):
+        m.box("t_wood", (-20.0 + k * 5.0, 0, 11.3), (0.35, y1 - y0 - 0.2, 0.4))
     # realism pass: luggage trolleys, a flower stall, an information kiosk, platform signs, plants and posters
     for k in range(3):
         tx = -18.0 + k * 1.2
