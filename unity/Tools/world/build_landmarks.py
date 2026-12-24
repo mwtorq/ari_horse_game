@@ -3661,7 +3661,11 @@ def lm_museum_in(m):
     sp = [(-4.8, 4.0, 2.0), (-3.0, 4.0, 2.9), (-1.0, 4.0, 3.6), (1.0, 4.0, 3.9), (2.6, 4.0, 4.3), (3.6, 4.0, 5.2)]
     for a_, b_ in zip(sp, sp[1:]):
         m.beam(bone, (a_[0], a_[1], Z + a_[2]), (b_[0], b_[1], Z + b_[2]), 0.22)
-    m.box(bone, (4.3, 4.0, Z + 5.4), (1.4, 0.6, 0.7))                     # skull
+    # the skull: a tapering snout and a deep cranium instead of a plain block (B760 realism)
+    m.cyl(bone, (3.6, 4.0, Z + 5.45), 0.4, 1.55, sides=8, r1=0.2, rot=RY(90) @ Matrix.Scale(0.75, 4, Vector((0, 1, 0))))
+    m.box(bone, (3.85, 4.0, Z + 5.62), (0.7, 0.62, 0.62))
+    for s_ in (-1, 1):
+        m.box("g_black", (3.9, 4.0 + s_ * 0.31, Z + 5.38), (0.34, 0.02, 0.22))   # the openings behind the eye
     m.box("g_black", (4.6, 4.0, Z + 5.1), (0.9, 0.5, 0.15))
     for k in range(6):                                            # ribs
         x = -1.6 + k * 0.7
@@ -3688,6 +3692,16 @@ def lm_museum_in(m):
             f = (q + 0.5) / 3
             m.box(bone, (ax_ + (bx_ - ax_) * f, 4.0, Z + az_ + (bz_ - az_) * f + 0.14 - k * 0.02), (0.1, 0.14, 0.22 - k * 0.04))
     m.box("t_plaster", (-6.3, 4.0, Z + 0.3), (2.6, 1.4, 0.6))               # the plinth runs on under the tail
+    # the plinth's top is a dig bed of dusty rock with loose fossil pieces, and a bronze label on its front
+    m.box("t_beachrock", (0, 4.0, Z + 0.62), (9.6, 3.6, 0.04))
+    m.box("t_trim", (0, 4.0 - 2.02, Z + 0.55), (10.0, 0.04, 0.1))
+    import random as _rm
+    rq = _rm.Random(37)
+    for q in range(14):
+        m.box(rq.choice(("g_cream", "t_beachrock", "t_stone")), (rq.uniform(-4.5, 4.5), 4.0 + rq.uniform(-1.6, 1.6), Z + 0.67),
+              (rq.uniform(0.12, 0.35), rq.uniform(0.08, 0.25), rq.uniform(0.05, 0.12)), rot=(0, 0, rq.uniform(0, 3.1)))
+    m.box("g_gold", (0, 4.0 - 2.02, Z + 0.32), (3.2, 0.03, 0.3))
+    text(m, "TYRANNOSAURUS REX", 0, 4.0 - 2.04, Z + 0.32, 0.1, "g_black", depth=0.01)
     m.box("t_wood_old", (-6.3, 4.0, Z + 0.08), (2.7, 1.5, 0.16))
     m.beam("t_iron", (-6.8, 4.0, Z + 0.6), (-6.8, 4.0, Z + 0.95), 0.04)
     m.box(bone, (4.5, 4.0, Z + 4.85), (1.1, 0.45, 0.16), rot=(0, math.radians(-12), 0))     # lower jaw
