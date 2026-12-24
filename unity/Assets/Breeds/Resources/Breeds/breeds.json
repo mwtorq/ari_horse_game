@@ -910,31 +910,31 @@
       "model": "PaintHorse",
       "price": 1600,
       "size": 0.98,
-      "legLength": 0.97,
-      "wide": 1.14,
-      "deep": 1.1,
-      "neck": 1.08,
-      "legs": 1.06,
+      "legLength": 0.95,
+      "wide": 1.2,
+      "deep": 1.14,
+      "neck": 1.1,
+      "legs": 1.08,
       "edits": [
         {
           "bone": "neck_base",
-          "pitch": -2,
+          "pitch": 2,
           "scale": 1.0
         },
         {
           "bone": "head",
-          "pitch": 4,
-          "scale": 1.0
+          "pitch": 0,
+          "scale": 1.04
         },
         {
           "bone": "BN_Hair_0",
           "pitch": 0.0,
-          "scale": 1.0
+          "scale": 0.8
         },
         {
           "bone": "tail_hair",
           "pitch": 0.0,
-          "scale": 0.75
+          "scale": 0.65
         }
       ],
       "coats": [
@@ -1025,27 +1025,27 @@
       "about": "Mustang: a free-roaming horse of the American West; sure-footed and tough.",
       "model": "PaintHorse",
       "price": 600,
-      "size": 0.94,
-      "legLength": 0.95,
-      "wide": 1.1,
-      "deep": 1.1,
-      "neck": 1.08,
-      "legs": 1.08,
+      "size": 0.9,
+      "legLength": 0.92,
+      "wide": 1.14,
+      "deep": 1.14,
+      "neck": 1.1,
+      "legs": 1.1,
       "edits": [
         {
           "bone": "neck_base",
-          "pitch": 0,
-          "scale": 0.96
+          "pitch": 3,
+          "scale": 0.94
         },
         {
           "bone": "head",
-          "pitch": 2,
-          "scale": 1.08
+          "pitch": 0,
+          "scale": 1.12
         },
         {
           "bone": "BN_Hair_0",
           "pitch": 0.0,
-          "scale": 1.66
+          "scale": 1.75
         },
         {
           "bone": "tail_hair",
@@ -1794,21 +1794,21 @@
       "about": "Knabstrupper: rare Danish horse, white with dark leopard spots; clever, athletic and eye-catching.",
       "model": "PaintHorse",
       "price": 3600,
-      "size": 1.04,
-      "legLength": 1.04,
+      "size": 1.06,
+      "legLength": 1.06,
       "wide": 1.08,
       "deep": 1.1,
-      "neck": 1.16,
+      "neck": 1.22,
       "legs": 1.0,
       "edits": [
         {
           "bone": "neck_base",
-          "pitch": -14,
-          "scale": 1.0
+          "pitch": -18,
+          "scale": 1.04
         },
         {
           "bone": "head",
-          "pitch": 12,
+          "pitch": 16,
           "scale": 1.0
         },
         {
@@ -3257,32 +3257,32 @@
       "about": "Rocky Mountain Horse: gaited trail horse, chocolate brown with a flaxen mane.",
       "model": "PaintHorse",
       "price": 2400,
-      "size": 0.98,
-      "legLength": 0.96,
-      "wide": 1.12,
-      "deep": 1.12,
-      "neck": 1.12,
+      "size": 0.95,
+      "legLength": 0.92,
+      "wide": 1.16,
+      "deep": 1.16,
+      "neck": 1.14,
       "legs": 1.06,
       "edits": [
         {
           "bone": "neck_base",
-          "pitch": -12,
+          "pitch": -14,
           "scale": 1.0
         },
         {
           "bone": "head",
-          "pitch": 10,
+          "pitch": 12,
           "scale": 1.0
         },
         {
           "bone": "BN_Hair_0",
           "pitch": 0.0,
-          "scale": 1.75
+          "scale": 1.9
         },
         {
           "bone": "tail_hair",
           "pitch": 0.0,
-          "scale": 1.2
+          "scale": 1.22
         }
       ],
       "coats": [
