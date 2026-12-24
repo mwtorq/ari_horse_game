@@ -175,7 +175,7 @@ namespace Rider
                 if (n == "layer_grass") return "ranch_grass";
                 if (n == "layer_dry") return "ranch_dry";
                 if (n == "layer_path") return "ranch_path";           // winter only: patchy old snow (B436)
-                if (n == "grass" || n == "meadow" || n == "forest") return "world_" + n;
+                if (n == "grass" || n == "meadow" || n == "forest" || n == "field") return "world_" + n;   // field: B436
                 return null;
             }
 

@@ -163,7 +163,7 @@ Farther out:
 - a big **city** filling the northeast corner, about 1.3 square miles of blocks with towers downtown and lower streets farther out, small parks and 54 landmarks to find: Central Park with its bandshell (climb onto the stage among the band's chairs, a green room behind the shell) and a park café pavilion (a veranda, a café counter, an ice cream freezer and a boat hire desk),
   the City Hall clock tower and City Hall itself (a rotunda lobby with the city seal under a chandelier and four columns, twin stairs up to a gallery of past mayors, the clerk's counter, a council chamber with public seats, the mayor's office and a records room),
   Union Station (a concourse with ticket windows, a departures board, a hanging clock, benches, a newsstand and a cafe, with doors out to the platforms),
-  the Bus Terminal (a waiting hall with a ticket counter, benches, a departures board and vending machines, beside covered bus bays),
+  the Bus Terminal (a waiting hall with a ticket counter, benches, a departures board and vending machines, beside covered bus bays where city buses wait),
   the City Museum (a dinosaur skeleton in the great hall, a painting gallery, statues, vases and a gilded sarcophagus, and a gift shop),
   the Public Library (reading tables with green lamps, rows of book stacks, a children's corner and a globe),
   the Courthouse (a hall with a statue of Justice, a courtroom with the judge's bench, jury box and gallery, and the clerk's office),
@@ -179,7 +179,8 @@ Farther out:
   the police station (front desk, offices, an interview room and a holding cell) and the fire station (three engines in the bay, turnout gear, a brass pole and a day room),
   the City Hospital (reception, waiting room, pharmacy, a ward of curtained beds and an exam room),
   the Market Hall, the Liberty Monument (a memorial room inside its base with bronze plaques, an eternal flame and a book of names),
-  the Art Gallery, the Convention Center (a horse expo hall: twelve exhibitors' stands with name boards, screens and banners under lighting trusses, a stage with a lectern and a coffee bar) and the Science Center (a round hall under the planetarium dome with a rocket, a globe and a pendulum, and a "How Things Work" wing with a DNA helix, hanging planets and push-button experiments),
+  the Art Gallery (white rooms of landscapes, portraits and abstracts with name cards under track lights, sculptures on plinths and a roped-off back wall),
+  the Convention Center (a horse expo hall: twelve exhibitors' stands with name boards, screens and banners under lighting trusses, a stage with a lectern and a coffee bar) and the Science Center (a round hall under the planetarium dome with a rocket, a globe and a pendulum, and a "How Things Work" wing with a DNA helix, hanging planets and push-button experiments),
   the Old Water Tower (a brick pump house at its feet and a ladder up to the catwalk round the tank),
   Lantern Street, a downtown office tower (a lobby with lifts, a café and a mail room),
   the Canal Bridge (steps down to a towpath under the arch, with a narrow boat moored),
@@ -436,7 +437,7 @@ Use those only for testing a branch.
 - **Seasons:** four seasons of one game month (28 game days, four weeks) each, so a game year is four months, starting on spring, day 1.
   The clock shows the season and its day, and the year from the second year on.
   Championship Grand Finals still come every three game weeks.
-  The grass, wildflowers and broadleaf trees change color (fresh lime-green spring, sun-dried golden-green summer, gold and rust fall with fallen leaves lying in the grass, snow-covered winter: snow on the ground with dry straw showing through, grass clumps sunk low in the drifts, in the same white as the snow around them with only dry tips showing, snow on the roofs, dirt paths with soft-edged patches of old, crusty snow and grass that thins out raggedly toward them, and a few dark brown leaves left on the trees, with only a light dusting of snow, so far trees never look like white blossom),
+  The grass, wildflowers and broadleaf trees change color (fresh lime-green spring, sun-dried golden-green summer, gold and rust fall with fallen leaves lying in the grass, snow-covered winter: snow on the ground with dry straw showing through, out across the farm fields too, grass clumps sunk low in the drifts, in the same white as the snow around them with only dry tips showing, snow on the roofs, dirt paths with soft-edged patches of old, crusty snow and grass that thins out raggedly toward them, and a few dark brown leaves left on the trees, with only a light dusting of snow, so far trees never look like white blossom),
   and the sky and fog shift with them (in winter the snow brightens the light, so snowfields read white in low winter sun).
   In winter, footprints and hoof prints show in the snow, in both looks.
   The tundra keeps its snow all year.
