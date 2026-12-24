@@ -90,6 +90,7 @@ namespace Ranch
             long gfx = Read(gfxUsed), gc = Read(gcReserved);
             if (gfx > 0) s += ", gfx " + gfx;
             if (gc > 0) s += ", gc " + gc;
+            try { if (QualitySettings.streamingMipmapsActive) s += ", tex " + (Texture.currentTextureMemory / (1024 * 1024)) + "/" + (Texture.desiredTextureMemory / (1024 * 1024)); } catch (Exception) { }
             if (foot >= 0 && firstFoot > 0 && Time.realtimeSinceStartup - firstAt > 30f)
                 s += ", grew " + (foot - firstFoot) + " in " + Mathf.RoundToInt((Time.realtimeSinceStartup - firstAt) / 60f) + " min";
             if (RanchPlaceStream.LoadedCount > 0) s += ", places " + RanchPlaceStream.LoadedCount;
@@ -322,7 +323,7 @@ namespace Ranch
         const float ThingSlack = 120f, PersonReach = 260f, PersonSlack = 60f;
         // Buildings stay out to what the camera sees on bigger devices; 650 m on a 3 GB one.
         static float ThingReach => Tiny || Shed >= 2 ? 650f : 1450f;
-        class Thing { public GameObject go; public Vector3 at; public RanchPlaceStream stream; }
+        class Thing { public GameObject go; public Vector3 at; public RanchPlaceStream stream; public bool keep; }
         class Body { public Transform root; public Animator[] animators; public SkinnedMeshRenderer[] skins; public bool[] wasOn; public bool far; public RanchPlaceStream stream; }
         Thing[] things;
         Body[] bodies;
@@ -352,6 +353,9 @@ namespace Ranch
                     if (box.size.x > 500f || box.size.z > 500f) continue;                     // spread-out groups stay whole
                     list.Add(new Thing { go = child.gameObject, at = box.center });
                 }
+            // Far buildings elsewhere in the scene whose meshes stream but which stay switched on (B808).
+            foreach (var ps in FindObjectsByType<RanchPlaceStream>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (ps.keepActive) list.Add(new Thing { go = ps.gameObject, at = ps.center, stream = ps, keep = true });
             things = list.ToArray();
             var folk = new System.Collections.Generic.List<Body>();
             foreach (var mb in FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
@@ -382,8 +386,9 @@ namespace Ranch
             {
                 if (th.go == null) continue;
                 float d = Mathf.Min(Flat(a, th.at), Flat(b, th.at));
-                bool on = th.go.activeSelf ? d < ThingReach + ThingSlack : d < ThingReach;
-                if (th.go.activeSelf != on) th.go.SetActive(on);
+                bool was = th.keep ? th.stream.Loaded || th.stream.Loading : th.go.activeSelf;
+                bool on = was ? d < ThingReach + ThingSlack : d < ThingReach;
+                if (!th.keep && th.go.activeSelf != on) th.go.SetActive(on);
                 if (!on) off++;
                 var ps = th.stream;
                 if (ps == null) continue;
@@ -515,6 +520,7 @@ namespace Ranch
             {
                 if (level >= 1 && Shed < 1)
                 {
+                    QualitySettings.streamingMipmapsMemoryBudget = Mathf.Min(QualitySettings.streamingMipmapsMemoryBudget, 64f);   // B807
                     QualitySettings.globalTextureMipmapLimit = Mathf.Max(QualitySettings.globalTextureMipmapLimit, 3);
                     QualitySettings.antiAliasing = 0;
                 }
