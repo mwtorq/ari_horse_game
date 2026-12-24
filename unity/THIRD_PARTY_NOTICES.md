@@ -96,6 +96,7 @@ No attribution is required. It is recorded here for provenance.
 | rock_face_01 (model and its textures) | world cave mouth rock | [polyhaven.com/a/rock_face_01](https://polyhaven.com/a/rock_face_01) |
 | rock_07 (model and its textures) | sea city boulders (MerBoulder1) | [polyhaven.com/a/rock_07](https://polyhaven.com/a/rock_07) |
 | rock_09 (model and its textures) | sea city boulders (MerBoulder2) | [polyhaven.com/a/rock_09](https://polyhaven.com/a/rock_09) |
+| rock_boulder_dry (textures) | east ridge Standing Stones, churchyard headstones, altar stone (`t_menhir`) | [polyhaven.com/a/rock_boulder_dry](https://polyhaven.com/a/rock_boulder_dry) |
 | cliff_side (textures) | explorable cave walls (`cave_wall_*`) | [polyhaven.com/a/cliff_side](https://polyhaven.com/a/cliff_side) |
 | rock_ground (textures) | explorable cave floors (`cave_floor_*`) | [polyhaven.com/a/rock_ground](https://polyhaven.com/a/rock_ground) |
 | old_wooden_floor_01 | house floors downstairs (`Assets/Ranch/Art/House/Textures`) | [polyhaven.com/a/old_wooden_floor_01](https://polyhaven.com/a/old_wooden_floor_01) |
@@ -197,6 +198,8 @@ No attribution is required; recorded here for provenance. Files under `unity/Ass
 | [Footsteps Dirt 01](https://freesound.org/s/264469/) | aglinder | `Foot/Dirt/walk` |
 | [horse's whinny](https://freesound.org/s/347036/) | Kubuzz | `Horse/Voice/whinny` |
 | [Horse Snort.wav](https://freesound.org/s/397236/) | black_trillium | `Horse/Voice/blow` |
+| [Horse Breathing.wav](https://freesound.org/s/275388/) | metaepitome | `Horse/Blowing/breath_01`-`05` (five single hard breaths after work, B1003) |
+| [horse snort breathe eat recording](https://freesound.org/s/531429/) | Garuda1982 | `Horse/Blowing/snort_01`-`02` (two fluttering blows through the nose, from 0:00.2 and 0:28.9, B1003) |
 | [Footsteps - Wood Deck, Sneakers.WAV](https://freesound.org/s/399309/) | PMarcy | `Foot/Wood/walk`, `Hoof/Wood/walk (layer)` |
 | [HORSE BLOWS FARM AMBIANCE.wav](https://freesound.org/s/400702/) | ohmypro | `Horse/Voice/blow` |
 | [Horse running.wav](https://freesound.org/s/463962/) | tedluberg | `Hoof/Grass/gallop` |

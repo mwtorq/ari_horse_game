@@ -23,6 +23,10 @@ namespace Travelers
         enum Panel { Main, Buy, Sell, Errand }
 
         public static Traveler Talking { get; private set; }
+        /// <summary>Riders other systems put out (the city's riders): talkable like the travelers on the roads
+        /// (Talk, Buy, Sell, News, Errand), but moved, held and released by their owner. Add on ride-out, remove and
+        /// call Left(t) on release; hold the horse while Talking == t.</summary>
+        public static readonly List<Traveler> Visitors = new List<Traveler>();
         static TravelerTalk instance;
 
         RanchPlayer player;
@@ -216,8 +220,9 @@ namespace Travelers
             var d = Carried();
             if (d != null) lines.Add($"Take {d.from}'s {d.what} to {d.to}{(string.IsNullOrEmpty(d.role) ? "" : ", " + d.role)}   {d.coins} coins, {d.xp} XP");
             var roads = TravelerRoads.Instance;
-            if (roads != null)
-                foreach (var t in roads.Out)
+            var all = new List<Traveler>(Visitors);
+            if (roads != null) all.AddRange(roads.Out);
+            foreach (var t in all)
                 {
                     var e = t.errand;
                     if (e == null || e.deliver || !e.accepted || e.done) continue;
@@ -291,10 +296,12 @@ namespace Travelers
             if (Time.time < nearAt) return;
             nearAt = Time.time + 0.2f;
             near = null;
-            if (roads != null && Talking == null)
+            if (Talking == null)
             {
                 float best = Reach;
-                foreach (var t in roads.Out)
+                var all = new List<Traveler>(Visitors);
+                if (roads != null) all.AddRange(roads.Out);
+                foreach (var t in all)
                 {
                     if (t.horse == null) continue;
                     float d = Mathf.Min(Flat(t.horse.transform.position - me).magnitude, Flat(TravelerCamp.Where(t) - me).magnitude);
