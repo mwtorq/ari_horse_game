@@ -902,6 +902,7 @@ namespace World.EditorTools
                     lamps.Clear();
                     Render(cam, $"{dir}/world-night-{v.name}-before.png", 1280, 720);
                     lamps.Show(p, cam.transform.rotation, 1f);
+                    lamps.SetWindows(1f);                         // and the windows lit from inside (B759)
                     Render(cam, $"{dir}/world-night-{v.name}-after.png", 1280, 720);
                 }
             }

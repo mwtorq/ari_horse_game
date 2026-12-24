@@ -298,6 +298,7 @@ namespace World.EditorTools
                 var wl = lampGo.AddComponent<WorldLamps>();
                 wl.lamps = lampAt;
                 wl.glow = LampGlowMaterial();
+                wl.windows = new[] { Mat("t_glass") };        // house and shop windows glow warm at night (B759)
                 Debug.Log($"[World] street lamps that light at night: {lampAt.Length}");
             }
 
@@ -512,6 +513,14 @@ namespace World.EditorTools
                 m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
                 m.DisableKeyword("_ALPHATEST_ON");
                 m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            }
+            if (key == "t_glass")
+            {
+                // Windows light up after dark (B759): WorldLamps raises this from black at dusk. The keyword is on
+                // from the start, so the lit shader variant is in every build.
+                m.EnableKeyword("_EMISSION");
+                m.SetColor("_EmissionColor", Color.black);
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             }
             if (s.emit > 0f)
             {
