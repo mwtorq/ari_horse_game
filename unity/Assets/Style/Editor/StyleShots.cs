@@ -108,6 +108,8 @@ namespace Style.EditorTools
             {
                 StyleLook.Restore();
             }
+            try { DeviceGround(cam, main, dir, render); }
+            catch (Exception e) { Debug.LogWarning("[Style] device ground shots failed: " + e); }
             try { Ldr(cam, main, dir, render); }
             catch (Exception e) { Debug.LogWarning("[Style] no-HDR shots failed: " + e); }
             try { Evening(cam, main, dir, render, views, grower); }
@@ -122,6 +124,36 @@ namespace Style.EditorTools
                 UnityEngine.Object.DestroyImmediate(go);
             }
             Debug.Log("[Style] before and after stills -> " + dir);
+        }
+
+        /// <summary>The ground as phones draw it: RanchBootstrap.FitTerrain caps every terrain's base map distance at
+        /// 60 m on devices, so past 60 m the ground is drawn from the base map instead of the layers. Editor stills
+        /// otherwise use 220-250 m and hide what the base map looks like (style-device-yard/lane-before/after.png).</summary>
+        static void DeviceGround(Camera cam, Camera main, string dir, Action<Camera, string> render)
+        {
+            if (!global::Ranch.EditorTools.ShotFilter.Want("style-device-lane-after.png")) return;
+            var terrains = Terrain.activeTerrains;
+            var keep = new float[terrains.Length];
+            for (int i = 0; i < terrains.Length; i++) { keep[i] = terrains[i].basemapDistance; terrains[i].basemapDistance = Mathf.Min(keep[i], 60f); }
+            try
+            {
+                for (int pass = 0; pass < 2; pass++)
+                {
+                    string tag = pass == 0 ? "before" : "after";
+                    if (pass == 1) StyleLook.Apply();
+                    cam.transform.SetPositionAndRotation(main.transform.position, main.transform.rotation);
+                    render(cam, Path.Combine(dir, $"style-device-yard-{tag}.png"));
+                    var p = new Vector3(6f, GroundAt(6f, 17f) + 1.9f, 17f);
+                    var q = new Vector3(120f, GroundAt(120f, 22f) + 1.2f, 22f);
+                    cam.transform.SetPositionAndRotation(p, Quaternion.LookRotation(q - p));
+                    render(cam, Path.Combine(dir, $"style-device-lane-{tag}.png"));
+                    StyleLook.Restore();
+                }
+            }
+            finally
+            {
+                for (int i = 0; i < terrains.Length; i++) if (terrains[i] != null) terrains[i].basemapDistance = keep[i];
+            }
         }
 
         /// <summary>The ranch yard drawn the way 3 GB devices draw it, without HDR (style-ldr-yard-before/after.png),
