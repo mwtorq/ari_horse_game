@@ -2927,6 +2927,7 @@ def c_canalend():
     the water on under the city, behind an iron grille."""
     m = Mesh("CanalEnd")
     _canal_walls(m, -29.4, 30)
+    m.box("t_water", (0.3, 0, -1.0), (59.4, 24, 0.05))                            # the water, level with the Canal Bridge's
     _canal_quay_sides(m, -30, 30, gap=(4.0, 10.0, 1))
     _canal_steps(m, 4.0, 1)
     m.box("t_stone", (-29.4, -8.4, -1.5), (1.2, 7.2, 3.6))                        # the end wall either side of the arch
@@ -2956,6 +2957,7 @@ def c_canalstreetbridge():
     floor run on underneath. The street runs along y."""
     m = Mesh("CanalStreetBridge")
     _canal_walls(m, -7, 7)
+    m.box("t_water", (0, 0, -0.76), (14, 24, 0.05))                              # the water under the arch (this piece sits 0.24 m lower)
     m.box("c_asphalt", (0, 0, -0.15), (11.0, 27.6, 0.3))                          # the roadway, level with the street
     for sx in (-1, 1):
         m.box("c_concrete", (sx * 6.25, 0, -0.05), (1.5, 27.6, 0.3))              # sidewalks
