@@ -4506,10 +4506,17 @@ def lm_mall_in(m):
                 display(m, cx - 2.0, yc, 0.0, 1.6, 1.0, seed=340 + k)
                 display(m, cx + 2.0, yc, 0.0, 1.6, 1.0, seed=350 + k)
             m.box("t_wood", (sx * (x1 - 2.0), yc + step / 2 - 0.8, 0.5), (1.6, 0.6, 1.0))   # till counter
-    m.cyl("t_stone", (0, 2.0, 0.0), 3.0, 0.6, sides=24)                    # fountain
-    m.cyl("t_water", (0, 2.0, 0.55), 2.75, 0.06, sides=24)
-    m.cyl("t_stone", (0, 2.0, 0.6), 0.4, 1.6, sides=12)
-    m.cyl("t_stone", (0, 2.0, 2.2), 1.0, 0.25, sides=16, r1=0.6)
+    # B1033: a tiered fountain in dressed stone with a moulded rim and a brass spout, instead of rough cobbles
+    m.cyl("t_plaster", (0, 2.0, 0.0), 3.0, 0.5, sides=32)                  # basin wall
+    m.cyl("t_trim", (0, 2.0, 0.5), 3.12, 0.1, sides=32)                    # moulded rim
+    m.cyl("t_water", (0, 2.0, 0.62), 2.8, 0.04, sides=32)                  # water above the rim's inner edge
+    m.cyl("t_plaster", (0, 2.0, 0.6), 0.45, 1.3, sides=16, r1=0.3)         # tapering column
+    m.cyl("t_trim", (0, 2.0, 1.9), 0.3, 0.1, sides=16, r1=1.1)             # upper bowl
+    m.cyl("t_plaster", (0, 2.0, 2.0), 1.1, 0.12, sides=24)
+    m.cyl("t_water", (0, 2.0, 2.1), 1.0, 0.04, sides=24)
+    m.cyl("t_plaster", (0, 2.0, 2.1), 0.16, 0.5, sides=12, r1=0.1)
+    m.cyl("g_gold", (0, 2.0, 2.6), 0.1, 0.18, sides=10, r1=0.03)           # brass spout
+    m.cyl("t_water", (0, 2.0, 2.78), 0.04, 0.35, sides=8, r1=0.12)         # the jet
     for y in (-8.0, 12.0):
         benches(m, -3.5, y, 0.0, 2, gap=7.0)
     for y in (-14.0, -4.0, 8.0, 16.0):
@@ -4596,6 +4603,13 @@ def lm_mall_in(m):
             m.box("lamp_bulb", (sx * (SX + UX + UD / 2), yc, UZ + 3.19), (1.0, 2.4, 0.02))
             shelves(m, bx_ - sx * 0.3, yc, UZ, w=step - 1.2, h=2.2, axis='y', seed=380 + k + 5 * (sx > 0), n=3, plain=True)
             display(m, sx * (SX + UX + 0.9), yc + 1.0, UZ, 1.0, 0.7, seed=390 + k)
+    for sx in (-1, 1):                                                    # the walkway: stone tiles, benches and palms
+        xa, xb = sorted((sx * (SX + 0.05), sx * (SX + UX - 0.02)))
+        tile_floor(m, xa, xb, Y0 + 3.0, Y1, UZ + 0.005, step=1.5)
+        for yy in (-5.0, 9.0):
+            benches(m, sx * (SX + 1.0), yy, UZ, 1, axis='y')
+        for yy in (-8.0, 2.0, 15.0):
+            plant(m, sx * (SX + 0.9), yy, UZ, 1.1)
     m.box("lamp_glass", (0, (Y0 + Y1) / 2, 11.47), (5.0, Y1 - Y0, 0.02))     # the skylight down the concourse
     for q in range(int((Y1 - Y0) / 1.6) + 1):
         m.box("t_iron", (0, Y0 + q * 1.6, 11.44), (5.2, 0.08, 0.08))
