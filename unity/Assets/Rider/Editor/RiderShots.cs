@@ -126,6 +126,15 @@ namespace Rider.EditorTools
                         cam.transform.position = v.pos;
                         cam.transform.LookAt(v.look);
                         render(cam, Path.Combine(dir, $"season-{v.name}-{s.ToString().ToLowerInvariant()}.png"));
+                        if (v.name == "overlook" && s == Seasons.Season.Winter)
+                        {
+                            // B789 check: the same view with every sun switched off. The ground should keep its fill light.
+                            var lights = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None);
+                            var was = new float[lights.Length];
+                            for (int k = 0; k < lights.Length; k++) { was[k] = lights[k].intensity; if (lights[k].type == LightType.Directional) lights[k].intensity = 0f; }
+                            render(cam, Path.Combine(dir, "season-overlook-winter-nosun.png"));
+                            for (int k = 0; k < lights.Length; k++) lights[k].intensity = was[k];
+                        }
                     }
                 }
             }
