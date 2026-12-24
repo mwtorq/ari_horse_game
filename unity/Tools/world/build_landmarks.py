@@ -3873,6 +3873,17 @@ def lm_busdepot_in(m):
     x0, x1, y0, y1 = hall(m, "LmBusDepot", 30, 12, 0.0, 7.6, [(0.0, 2.4, 3.0), (-8.0, 2.0, 2.8)], outer="t_brick",
                           inner="t_wall_butter", floor="t_floor_check", ceil="t_ceiling", T=0.4, cy=20.0, top=0.4,
                           lamps=[(-6, 20, 5.8), (6, 20, 5.8)])
+    # warm the tall plain hall: big pale tiles, a wood dado with a rail, and a band of high windows of daylight
+    tile_floor(m, x0, x1, y0, y1, 0.02, step=1.5)
+    for sx in (-1, 1):
+        m.box("t_wood", (sx * (x1 - 0.03), (y0 + y1) / 2, 0.6), (0.04, y1 - y0, 1.2))
+        m.box("t_trim", (sx * (x1 - 0.06), (y0 + y1) / 2, 1.22), (0.06, y1 - y0, 0.06))
+    m.box("t_wood", (0, y1 - 0.03, 0.6), (x1 - x0, 0.04, 1.2))
+    m.box("t_trim", (0, y1 - 0.06, 1.22), (x1 - x0, 0.06, 0.06))
+    for k in range(7):
+        wx = -12.0 + k * 4.0
+        m.box("t_trim", (wx, y1 - 0.04, 6.2), (3.0, 0.04, 1.5))
+        m.box("lamp_glass", (wx, y1 - 0.07, 6.2), (2.7, 0.03, 1.2))
     m.box("c_concrete", (0, 20, 8.2), (30.5, 12.5, 0.5))
     wall_x(m, "t_glass", 13.95, -10.0, 10.0, 0.6, 4.2, 0.1, [(0.0, 2.6, 2.6), (-8.0, 2.2, 2.4)])
     for k in range(4):
