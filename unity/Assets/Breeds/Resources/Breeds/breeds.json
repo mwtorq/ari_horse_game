@@ -530,16 +530,16 @@
         {
           "name": "Buckskin",
           "source": "horse_coat_buckskin.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_buckskin.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_buckskin_points.jpg",
           "tint": [
             1,
             1,
             1
           ],
           "hair": [
-            0.3,
-            0.28,
-            0.27
+            0.16,
+            0.14,
+            0.13
           ]
         },
         {
@@ -804,16 +804,16 @@
         {
           "name": "Buckskin",
           "source": "horse_coat_buckskin.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_buckskin.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_buckskin_points.jpg",
           "tint": [
             1,
             1,
             1
           ],
           "hair": [
-            0.3,
-            0.28,
-            0.27
+            0.16,
+            0.14,
+            0.13
           ]
         },
         {
@@ -1052,16 +1052,16 @@
         {
           "name": "Buckskin",
           "source": "horse_coat_buckskin.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_buckskin.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_buckskin_points.jpg",
           "tint": [
             1,
             1,
             1
           ],
           "hair": [
-            0.3,
-            0.28,
-            0.27
+            0.16,
+            0.14,
+            0.13
           ]
         },
         {
@@ -1303,16 +1303,16 @@
         {
           "name": "Buckskin",
           "source": "horse_coat_buckskin.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_buckskin.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_buckskin_points.jpg",
           "tint": [
             1,
             1,
             1
           ],
           "hair": [
-            0.3,
-            0.28,
-            0.27
+            0.16,
+            0.14,
+            0.13
           ]
         },
         {
@@ -2148,16 +2148,16 @@
         {
           "name": "Buckskin",
           "source": "horse_coat_buckskin.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_buckskin.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_buckskin_points.jpg",
           "tint": [
             1,
             1,
             1
           ],
           "hair": [
-            0.3,
-            0.28,
-            0.27
+            0.16,
+            0.14,
+            0.13
           ]
         },
         {
@@ -2389,16 +2389,16 @@
         {
           "name": "Buckskin",
           "source": "horse_coat_buckskin.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_buckskin.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_buckskin_points.jpg",
           "tint": [
             1,
             1,
             1
           ],
           "hair": [
-            0.3,
-            0.28,
-            0.27
+            0.16,
+            0.14,
+            0.13
           ]
         }
       ],
@@ -2739,16 +2739,16 @@
         {
           "name": "Buckskin",
           "source": "horse_coat_buckskin.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_buckskin.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_buckskin_points.jpg",
           "tint": [
             1,
             1,
             1
           ],
           "hair": [
-            0.3,
-            0.28,
-            0.27
+            0.16,
+            0.14,
+            0.13
           ]
         }
       ],
@@ -2846,16 +2846,16 @@
         {
           "name": "Buckskin",
           "source": "horse_coat_buckskin.jpg",
-          "texture": "Ranch/Art/Textures/horse_coat_buckskin.jpg",
+          "texture": "Breeds/Art/Textures/horse_coat_buckskin_points.jpg",
           "tint": [
             1,
             1,
             1
           ],
           "hair": [
-            0.3,
-            0.28,
-            0.27
+            0.16,
+            0.14,
+            0.13
           ]
         }
       ],
