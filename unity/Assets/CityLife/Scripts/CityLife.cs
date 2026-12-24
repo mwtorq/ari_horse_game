@@ -521,6 +521,10 @@ namespace CityLife
             foreach (var p in h.pads) if (p != null && (cloth == null || p.name.ToLowerInvariant().Contains("white"))) cloth = p;
             foreach (var p in h.pads) if (p != null) p.SetActive(p == cloth);
             if (cloth != null) foreach (var r in cloth.GetComponentsInChildren<Renderer>(true)) SetColor(r, HiVis);
+            // Yellow bands on the bridle: the English bridle's browband and noseband colors (B1162).
+            if (h.englishBands != null) foreach (var r in h.englishBands.GetComponentsInChildren<Renderer>(true)) SetColor(r, HiVis);
+            // A navy POLICE panel across the back of the jacket (B1162), on the chest bone so it moves with the rider.
+            try { Panel(h, fig); } catch (System.Exception e) { Debug.LogWarning("[CityLife] police panel: " + e.Message); }
             var black = new Color(0.05f, 0.05f, 0.06f);
             try { Rider.Headwear.Put(fig.gameObject, "helmet", black, black, 0.16f); }
             catch (System.Exception e) { Debug.LogWarning("[CityLife] police helmet: " + e.Message); }
@@ -530,6 +534,44 @@ namespace CityLife
         }
 
         static readonly Color HiVis = new Color(0.86f, 0.95f, 0.12f);
+        static Material panelMat;
+        static GameObject panel;
+
+        static void Kill(Object o)
+        {
+            if (o == null) return;
+            if (Application.isPlaying) Object.Destroy(o); else Object.DestroyImmediate(o);
+        }
+
+        /// <summary>For the editor stills: takes the POLICE panel off again.</summary>
+        public static void ClearPolice() { Kill(panel); panel = null; }
+
+        static void Panel(Travelers.TravelerHorse h, Transform fig)
+        {
+            Kill(panel);
+            var an = fig.GetComponentInChildren<Animator>();
+            Transform chest = an != null && an.isHuman ? an.GetBoneTransform(HumanBodyBones.Chest) : null;
+            if (chest == null) return;
+            if (panelMat == null)
+            {
+                var tex = Resources.Load<Texture2D>("CityLife/police_panel");
+                var sh = Shader.Find("Universal Render Pipeline/Lit");
+                if (tex == null || sh == null) return;
+                panelMat = new Material(sh) { name = "PolicePanel" };
+                panelMat.SetTexture("_BaseMap", tex);
+                panelMat.SetColor("_BaseColor", Color.white);
+                panelMat.SetFloat("_Smoothness", 0.25f);
+            }
+            panel = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            panel.name = "PolicePanel";
+            Kill(panel.GetComponent<Collider>());
+            panel.GetComponent<MeshRenderer>().sharedMaterial = panelMat;
+            Vector3 f = Flat(h.transform.forward).normalized;
+            panel.transform.SetPositionAndRotation(chest.position - f * 0.16f + Vector3.up * 0.03f, Quaternion.LookRotation(f, Vector3.up));
+            panel.transform.localScale = new Vector3(0.3f, 0.094f, 1f);
+            panel.transform.SetParent(chest, true);
+        }
+
         static MaterialPropertyBlock tintBlock;
         static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
@@ -605,7 +647,12 @@ namespace CityLife
                 Travelers.TravelerTalk.Left(who);
             }
             if (h != null && h == officer)
+            {
                 foreach (var p in h.pads) if (p != null) foreach (var r in p.GetComponentsInChildren<Renderer>(true)) r.SetPropertyBlock(null);
+                if (h.englishBands != null) foreach (var r in h.englishBands.GetComponentsInChildren<Renderer>(true)) r.SetPropertyBlock(null);
+                Kill(panel);
+                panel = null;
+            }
             if (h == officer) officer = null;
             if (h == null) return;
             h.hold = false;

@@ -184,6 +184,10 @@ namespace CityLife.EditorTools
             cl.walkB = walks.Select(w => cmap[w.b]).ToArray();
             cl.walkCross = walks.Select(w => w.cross).ToArray();
 
+            // ---------------------------------------------------------------- the curb at the job hitch rails
+            int cleared = ClearRails(world);
+            if (cleared > 0) Debug.Log($"[CityLife] {cleared} parked cars moved off the curb at the job hitch rails");
+
             // ---------------------------------------------------------------- bus stops
             int shelters = BusStops(cl, life.transform);
 
@@ -579,6 +583,28 @@ namespace CityLife.EditorTools
             return m;
         }
 
+        // ------------------------------------------------------------------ hitch rails (B1163)
+
+        /// <summary>The city jobs' hitch rails (Ida's Horse Feed, Vera's Vet Clinic, the Police Station), asked for by
+        /// the jobs thread: no parked car within 4.5 m, so a tied horse is never hidden behind one.</summary>
+        static readonly Vector2[] Rails = { new Vector2(3303.0f, 3245.6f), new Vector2(3278.0f, 3232.4f), new Vector2(3226.0f, 3393.0f), new Vector2(3220.0f, 3393.0f) };
+
+        static bool IsParked(Transform t) => t.name.Contains("VehCar") || t.name.Contains("VehTruck");
+
+        static int ClearRails(Transform world)
+        {
+            var gone = new List<GameObject>();
+            foreach (var t in world.GetComponentsInChildren<Transform>(true))
+            {
+                if (!IsParked(t)) continue;
+                if (t.parent != null && IsParked(t.parent)) continue;
+                var p = new Vector2(t.position.x, t.position.z);
+                foreach (var r in Rails) if ((p - r).magnitude < 4.5f) { gone.Add(t.gameObject); break; }
+            }
+            foreach (var g in gone) UnityEngine.Object.DestroyImmediate(g);
+            return gone.Count;
+        }
+
         // ------------------------------------------------------------------ bus shelters (B1059)
 
         /// <summary>Bus shelters on about one street in three, mid-block on the right-hand sidewalk for one way of
@@ -881,6 +907,7 @@ namespace CityLife.EditorTools
             catch (Exception e) { Debug.LogWarning("[CityLife] stills failed: " + e); }
             finally
             {
+                CityLife.ClearPolice();
                 if (horse != null) { horse.Unseat(); }
                 foreach (var go in baked) if (go != null) { UnityEngine.Object.DestroyImmediate(go.GetComponent<MeshFilter>().sharedMesh); UnityEngine.Object.DestroyImmediate(go); }
                 foreach (var smr in hidden) if (smr != null) smr.enabled = true;
