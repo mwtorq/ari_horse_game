@@ -151,27 +151,30 @@ namespace Rider.EditorTools
                                 if (t.terrainData != null) foreach (var l in t.terrainData.terrainLayers) names.Append(l != null ? l.name + "(" + (l.diffuseTexture != null ? l.diffuseTexture.name : "-") + ") " : "- ");
                                 Debug.Log($"[Seasons] terrain {t.name} at {t.transform.position} size {(t.terrainData != null ? t.terrainData.size : Vector3.zero)} basemap {t.basemapDistance}: {names}");
                             }
-                            // The hill's pixels did not change with the fill light at all. Three tries to find why:
-                            // the sun switched off (what fill light does the ground get?), terrain drawn without
-                            // instancing, and terrain no longer marked static.
+                            // With the sun off the terrain drew black while trees and grass kept their fill light, so the
+                            // ground shader's ambient occlusion is the suspect: a layer made in script may carry a mask
+                            // remap of 0..0, which the shader reads as "fully occluded". Log it, set it to 0..1, draw again.
+                            var seenL = new HashSet<TerrainLayer>();
+                            var keepL = new List<(TerrainLayer l, Vector4 min, Vector4 max)>();
+                            foreach (var t in ts)
+                            {
+                                if (t.terrainData == null) continue;
+                                foreach (var l in t.terrainData.terrainLayers)
+                                {
+                                    if (l == null || !seenL.Add(l)) continue;
+                                    Debug.Log($"[Seasons] layer {l.name}: mask remap {l.maskMapRemapMin} .. {l.maskMapRemapMax}, metallic {l.metallic}, smoothness {l.smoothness}, mask {(l.maskMapTexture != null ? l.maskMapTexture.name : "-")}");
+                                    keepL.Add((l, l.maskMapRemapMin, l.maskMapRemapMax));
+                                    l.maskMapRemapMin = Vector4.zero;
+                                    l.maskMapRemapMax = Vector4.one;
+                                }
+                            }
+                            render(cam, Path.Combine(dir, "season-overlook-winter-maskfix.png"));
                             var suns = new List<(Light l, float i)>();
                             foreach (var l in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
                                 if (l.type == LightType.Directional && l.enabled) { suns.Add((l, l.intensity)); l.intensity = 0f; }
-                            render(cam, Path.Combine(dir, "season-overlook-winter-nosun.png"));
+                            render(cam, Path.Combine(dir, "season-overlook-winter-maskfix-nosun.png"));
                             foreach (var (l, i) in suns) l.intensity = i;
-                            var inst = new bool[ts.Length];
-                            for (int k = 0; k < ts.Length; k++) { inst[k] = ts[k].drawInstanced; ts[k].drawInstanced = false; }
-                            render(cam, Path.Combine(dir, "season-overlook-winter-noinstancing.png"));
-                            for (int k = 0; k < ts.Length; k++) ts[k].drawInstanced = inst[k];
-                            var flags = new StaticEditorFlags[ts.Length];
-                            for (int k = 0; k < ts.Length; k++)
-                            {
-                                flags[k] = GameObjectUtility.GetStaticEditorFlags(ts[k].gameObject);
-                                GameObjectUtility.SetStaticEditorFlags(ts[k].gameObject, 0);
-                            }
-                            Debug.Log($"[Seasons] ranch terrain static flags {(ts.Length > 0 ? flags[0].ToString() : "-")}, lightmapIndex {(ts.Length > 0 ? ts[0].lightmapIndex : 0)}");
-                            render(cam, Path.Combine(dir, "season-overlook-winter-notstatic.png"));
-                            for (int k = 0; k < ts.Length; k++) GameObjectUtility.SetStaticEditorFlags(ts[k].gameObject, flags[k]);
+                            foreach (var (l, min, max) in keepL) { l.maskMapRemapMin = min; l.maskMapRemapMax = max; }
                         }
                     }
                 }
