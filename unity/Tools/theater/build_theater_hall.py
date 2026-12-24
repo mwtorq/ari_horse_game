@@ -194,6 +194,11 @@ def stage():
     for x in range(-12, 13, 3):
         m.box("th_gold", (x, -8.0, -0.6), (0.06, 0.06, 0.1))
         m.box("th_iron", (x, -6.6, -2.25), (0.5, 0.5, 0.5))                # music stands
+    # The orchestra's chairs behind the stands, and the conductor's stand at the rail.
+    for x in range(-12, 13, 3):
+        for dx in (-0.7, 0.7):
+            m.box("th_iron", (x + dx, -7.2, -2.27), (0.42, 0.42, 0.46))    # chairs; the players come with the audience
+    m.box("th_wood", (0, -4.6, -1.9), (0.9, 0.5, 1.2))
     return m.finish()
 
 
@@ -375,6 +380,11 @@ def seats_and_people():
                 seat(seats, x, y, z)
                 k = rnd.randrange(4)
                 bust(crowd[k], x, y - 0.05, z, rnd.choice(coats), rnd.choice(hairs), rnd)
+    # The orchestra in the pit, in black: there whenever the house is open (the first audience group).
+    prnd = random.Random(733)
+    for x in range(-12, 13, 3):
+        for dx in (-0.7, 0.7):
+            bust(crowd[0], x + dx, -7.2, -2.55, "aud_black", "aud_hair" + str(prnd.randint(0, 3)), prnd)
     # Balcony seats (four rows on the balcony tiers).
     for j in range(4):
         y = BAL_Y0 - j * 1.0
