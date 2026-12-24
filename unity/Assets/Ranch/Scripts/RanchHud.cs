@@ -368,14 +368,14 @@ namespace Ranch
                 return new Rect(right - (2 - c) * pw - (1 - c) * gap, top + r * (ph + gap), pw, ph);
             }
             // A compact list (B709): rows a little shorter and narrower than the top-row buttons.
-            float h = H * 0.82f, w = H * 2.7f, top = TopInset + H * 1.12f, step = h * 1.12f;
+            float h = H * 0.82f, w = H * 2.7f, first = TopInset + H * 1.12f, step = h * 1.12f;
             // Rows that would run off the bottom of a short screen go on in a second column to the left.
             // The list stops above the riding buttons (bottom right), so an open list never covers them on a
             // short, sideways screen (B707).
             float bottom = Mathf.Min(GameScreen.height - BottomInset, ActionSlot(3).y - h * 0.2f);
-            int fit = Mathf.Max(1, Mathf.FloorToInt((bottom - top - h) / step) + 1);
+            int fit = Mathf.Max(1, Mathf.FloorToInt((bottom - first - h) / step) + 1);
             int col = i / fit, row = i % fit;
-            return new Rect(GameScreen.safeArea.xMax - w - H * 0.5f - col * (w + h * 0.2f), top + step * row, w, h);
+            return new Rect(GameScreen.safeArea.xMax - w - H * 0.5f - col * (w + h * 0.2f), first + step * row, w, h);
         }
 
         /// <summary>True when the point is on the open list (any row), so a touch there does not move the player.</summary>
