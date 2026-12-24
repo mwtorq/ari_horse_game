@@ -39,7 +39,7 @@ GRASS_TONE = (1.04, 1.29, 1.20)
 # (about 226,206,160 rendered), from the texture-to-render ratio.
 PATH_TONE = (0.96, 0.825, 0.86)     # texture mean about (212,160,128)
 SAND_TONE = (0.96, 0.86, 0.72)      # desert sand, texture mean about (213,164,96)
-BEACH_TONE = (0.99, 0.85, 0.70)     # beach, texture mean about (214,170,112)
+BEACH_TONE = (0.90, 0.74, 0.62)     # beach, texture mean about (195,148,99): brighter clipped to pale lemon
 # Rock leans a warm lilac, like the painted cliffs of the reference games, instead of gray-olive.
 ROCK_TONE = (1.10, 0.98, 1.10)
 
