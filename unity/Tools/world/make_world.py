@@ -2834,6 +2834,9 @@ put("LogPile", *local(Lc, lf_, -15, -2), r=lf_ + 80, col=2)
 put("Campfire", *local(Lc, lf_, -2, 13), col=1)
 put("Bench", *local(Lc, lf_, -5, 15), r=lf_ + 180, col=1)
 put("HitchRail", *local(Lc, lf_, 4, 8), r=lf_ + 90, col=1)
+put("ChuckWagon", *local(Lc, lf_, 6, 14), r=lf_ + 70, col=2)                # the cook's wagon by the fire
+put("SaddleShed", *local(Lc, lf_, -17, -10), r=lf_ + 90, col=2)              # tack lean-to by the woodpile
+put("Barrels", *local(Lc, lf_, 1, 2), r=lf_ + 15, col=1)                     # water barrels by the door
 board("Line Camp", _lt[-2][0] + 6, _lt[-2][1] + 6, Lc)
 WEST_PLACES.append(("Line Camp", Lc[0], Lc[1], 0))
 # Cottonwood Spring (B1017): big old shade trees round the pond (with the other trees), a trough and a windmill
