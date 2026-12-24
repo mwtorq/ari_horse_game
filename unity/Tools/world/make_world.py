@@ -703,7 +703,7 @@ _mh = np.where(fbm(110, 2, seed=64) < -0.12, -0.35 + 0.1 * fbm(30, 1, seed=65), 
 _mw = smoothstep(0.15, 0.6, marsh)
 h = h * (1 - _mw) + _mh * _mw
 for ri_, lab_ in ((WR0, "west coast road"), (WR0 + 1, "West Range lane"), (WR0 + 2, "mission trail")):   # the west (B1010-B1019)
-    h = grade_road(h, ROADS[ri_]["pts"], lab_, keep=10)
+    h = grade_road(h, ROADS[ri_]["pts"], lab_, keep=10 if ri_ == WR0 else 2)
 # The river (B677). Its surface follows the ground down from the east hills to the sea, never rising; the bed is
 # 0.9 m below it (a horse wades across), and the valley sides rise from the banks at about 9 degrees.
 def _crossing(a_pts, b_pts):

@@ -2904,7 +2904,7 @@ def c_netshed():
             m.box("t_wood_old", (xx, y + w / 2, 0.27 + H / 2), (0.07, w - 0.012, H))
         y += w
     for xx in (-W / 2, W / 2):                                                    # gable ends
-        _prism(m, "t_wood_old", (xx, 0, 0.27 + H), 0.07, Dp, 1.2, along="y")
+        _prism(m, "t_wood_old", (xx, 0, 0.27 + H), 0.07, Dp, 1.2)
     for xx in (-W / 2, W / 2):
         for yy in (-Dp / 2, Dp / 2):
             m.box("t_timber", (xx, yy, 0.27 + H / 2), (0.16, 0.16, H))           # corner posts
@@ -3027,12 +3027,18 @@ def c_missionfacade():
     for x0, x1 in ((-W / 2, -dw / 2), (dw / 2, W / 2)):
         m.box("t_plaster", ((x0 + x1) / 2, 0, H / 2), (x1 - x0, T, H))
     m.box("t_plaster", (0, 0, (dh + 1.2 + H) / 2), (dw, T, H - dh - 1.2))
-    for k in range(9):                                                            # the round arch over the door
-        a0, a1 = math.pi * k / 9, math.pi * (k + 1) / 9
-        r_ = dw / 2
-        xa, za = r_ * math.cos(a0), dh + r_ * math.sin(a0) * 0.95
-        xb, zb = r_ * math.cos(a1), dh + r_ * math.sin(a1) * 0.95
-        m.beam("t_plaster", (xa, 0, za), (xb, 0, zb), T * 0.99, 0.5)
+    n_ = 16                                                                       # the round arch over the door: wall strips
+    for k in range(n_):                                                           # down to a half circle
+        x0, x1 = -dw / 2 + dw * k / n_, -dw / 2 + dw * (k + 1) / n_
+        xm = (x0 + x1) / 2
+        z0 = dh + math.sqrt(max(0.0, (dw / 2) ** 2 - xm * xm)) * 0.95
+        m.box("t_plaster", (xm, 0, (z0 + dh + 1.2) / 2), (x1 - x0, T, dh + 1.2 - z0))
+    for k in range(17):                                                           # a worn stone edge round the arch
+        a0 = math.pi * k / 17
+        m.box("t_stone", ((dw / 2 + 0.12) * math.cos(a0 + math.pi / 34), -T / 2 - 0.04, dh + (dw / 2 + 0.12) * math.sin(a0 + math.pi / 34) * 0.95),
+              (0.3, 0.1, 0.24), rot=(0, -(a0 + math.pi / 34) + math.pi / 2, 0))
+    for s_ in (-1, 1):
+        m.box("t_stone", (s_ * (dw / 2 + 0.12), -T / 2 - 0.04, dh / 2), (0.24, 0.1, dh))
     m.box("c_dark", (0, 0.3, dh / 2 + 0.3), (dw - 0.04, 0.1, dh + 0.6))           # dark nave behind
     for s_ in (-1, 1):
         m.box("t_wood_old", (s_ * 0.6, -0.35, dh / 2), (1.05, 0.1, dh - 0.05), rot=(0, 0, s_ * 0.35))   # doors standing ajar
@@ -3053,11 +3059,14 @@ def c_missionfacade():
     m.box("t_plaster", (0, 0, bz + 3.65), (0.55, 0.18, 0.16))
     m.cyl("t_iron", (1.0, 0, bz + 0.85), 0.35, 0.7, sides=14, r1=0.18)            # the bell, in the right arch
     m.box("t_timber", (1.0, 0, bz + 1.7), (1.6, 0.14, 0.14))
-    for k in range(16):                                                           # bare adobe where the plaster fell
-        x, z = rng.uniform(-W / 2 + 0.6, W / 2 - 0.6), rng.uniform(0.4, H - 0.6)
-        if abs(x) < dw / 2 + 0.4 and z < dh + 1.6:
+    for k in range(11):                                                           # bare adobe where the plaster fell:
+        x, z = rng.uniform(-W / 2 + 0.8, W / 2 - 0.8), rng.uniform(0.3, H - 0.8)       # ragged patches of small pieces
+        if abs(x) < dw / 2 + 0.6 and z < dh + 1.8:
             continue
-        m.box("t_plaster_ochre", (x, -T / 2 - 0.01, z), (rng.uniform(0.5, 1.6), 0.04, rng.uniform(0.3, 0.9)))
+        for j in range(5):
+            m.box("t_plaster_ochre", (x + rng.uniform(-0.45, 0.45), -T / 2 - 0.006 - 0.004 * j, z + rng.uniform(-0.25, 0.25)),
+                  (rng.uniform(0.25, 0.7), 0.012, rng.uniform(0.15, 0.4)))
+    m.box("t_plaster_ochre", (0, -T / 2 - 0.006, 0.25), (W - 0.2, 0.012, 0.5))  # the splash line at the foot
     for k in range(8):                                                            # fallen chunks at its foot
         m.box("t_plaster_ochre", (rng.uniform(-W / 2, W / 2), rng.uniform(-2.2, -0.9), 0.15),
               (rng.uniform(0.3, 0.7), rng.uniform(0.3, 0.6), rng.uniform(0.2, 0.4)), rot=(0, 0, rng.uniform(0, 3)))
@@ -3065,23 +3074,38 @@ def c_missionfacade():
 
 
 def c_adobewall():
-    """8 m of a ruined adobe wall along x: thick, its top worn into rounded steps, plaster on the lower part only,
-    a fallen heap at its foot."""
+    """8 m of a ruined adobe wall along x: thick, its top melted by the rain into a smooth, uneven line, plaster
+    left on the lower part in places, and the washed-down mud in a low mound along its foot."""
     import random as _r
     rng = _r.Random(1015)
     m = Mesh("AdobeWall")
-    x = -4.0
-    while x < 4.0 - 0.01:
-        w = min(rng.uniform(0.7, 1.6), 4.0 - x)
-        h = max(0.5, 3.2 + 1.6 * math.sin(x * 0.7 + 1.0) + rng.uniform(-0.7, 0.5))
-        m.box("t_plaster_ochre", (x + w / 2, 0, h / 2), (w + 0.02, 1.0, h))
-        m.box("t_plaster_ochre", (x + w / 2 + rng.uniform(-0.1, 0.1), 0, h + 0.12), (w * 0.7, 0.8, 0.28))   # worn top
-        if rng.random() < 0.7:
-            m.box("t_plaster", (x + w / 2, rng.choice((-0.51, 0.51)), min(h, 1.6) / 2), (w * rng.uniform(0.6, 1.0), 0.03, min(h, 1.6) * rng.uniform(0.6, 0.95)))
-        x += w
-    for k in range(10):
-        m.box("t_plaster_ochre", (rng.uniform(-4, 4), rng.choice((-1, 1)) * rng.uniform(0.7, 1.6), 0.12),
-              (rng.uniform(0.25, 0.6), rng.uniform(0.25, 0.5), rng.uniform(0.15, 0.35)), rot=(0, 0, rng.uniform(0, 3)))
+    n_, L = 40, 8.0
+    ph = [rng.uniform(0, 6.3) for _ in range(3)]
+    def top(x):
+        return 2.6 + 1.3 * math.sin(x * 0.55 + ph[0]) + 0.45 * math.sin(x * 1.7 + ph[1]) + 0.15 * math.sin(x * 4.3 + ph[2])
+    bm = m.bm                                                                     # one solid: a smooth worn top line
+    xs = [-L / 2 + L * k / n_ for k in range(n_ + 1)]
+    ring = []
+    for x in xs:
+        h = max(0.4, top(x))
+        th = 0.95 - 0.12 * min(1.0, h / 4.0)                                      # thinner toward the worn top
+        ring.append([bm.verts.new(v) for v in ((x, -th / 2, 0), (x, -th / 2, h - 0.12), (x, -th * 0.31, h),
+                                                (x, th * 0.31, h), (x, th / 2, h - 0.12), (x, th / 2, 0))])
+    fs = []
+    for a_, b_ in zip(ring, ring[1:]):
+        for j in range(5):
+            fs.append(bm.faces.new((a_[j], b_[j], b_[j + 1], a_[j + 1])))
+        fs.append(bm.faces.new((a_[5], b_[5], b_[0], a_[0])))
+    fs.append(bm.faces.new(list(reversed(ring[0]))))
+    fs.append(bm.faces.new(ring[-1]))
+    m._tag(fs, "t_plaster_ochre")
+    for x0, x1 in ((-3.6, -1.2), (0.6, 2.4)):                                    # plaster still on the lower wall
+        for s_ in (-1, 1):
+            m.box("t_plaster", ((x0 + x1) / 2, s_ * 0.48, 0.75), (x1 - x0, 0.03, rng.uniform(0.9, 1.4)))
+    _prism(m, "t_plaster_ochre", (0, 0, 0), L + 0.6, 2.2, 0.55)                  # washed-down mud along the foot
+    for k in range(8):
+        m.box("t_plaster_ochre", (rng.uniform(-4, 4), rng.choice((-1, 1)) * rng.uniform(1.0, 1.8), 0.1),
+              (rng.uniform(0.25, 0.55), rng.uniform(0.2, 0.4), rng.uniform(0.15, 0.3)), rot=(0, 0, rng.uniform(0, 3)))
     return m.finish()
 
 
