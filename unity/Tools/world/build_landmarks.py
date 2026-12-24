@@ -5900,6 +5900,43 @@ def city_hall_in(m):
     for k in range(4):
         shelves(m, RX + 1.0 + k * 2.8, y0 + 0.4, F, w=2.6, h=2.6, axis='x', seed=470 + k, n=5)
     table(m, (RX + x1) / 2, -6.0, F, w=3.0, d=1.2)
+    # B1039: the side rooms get the lobby's finish too: panelled walls and a raised dais with flags in the council
+    # chamber, a bookcase wall, banker's lamp and portrait in the mayor's office, steel filing cabinets and a
+    # map table in the records room, and wall sconces throughout
+    cxm = -(x1 + RX) / 2
+    wainscot(m, 'y', -(x1 - 0.04), y0, y1, F, h=1.3, sgn=1)
+    wainscot(m, 'y', -(RX + 0.125), y0, y1, F, h=1.3, sgn=-1, gaps=[(-6.0, 2.6), (6.0, 2.6)])
+    wainscot(m, 'x', y1 - 0.04, -(x1 - 0.04), -(RX + 0.125), F, h=1.3, sgn=-1)
+    m.box("t_wood_old", (cxm, y1 - 1.6, F + 0.12), (8.0, 3.0, 0.24))            # the dais
+    m.box("t_trim", (cxm, y1 - 3.1, F + 0.12), (8.0, 0.06, 0.24))
+    for k, mt in enumerate(("t_red", "t_blue")):
+        fx_ = cxm + (k * 2 - 1) * 3.4
+        m.cyl("g_gold", (fx_, y1 - 0.6, F + 0.24), 0.18, 0.05, sides=10)
+        m.cyl("g_gold", (fx_, y1 - 0.6, F + 0.24), 0.025, 2.6, sides=6)
+        m.cyl("g_gold", (fx_, y1 - 0.6, F + 2.84), 0.06, 0.12, sides=8, r1=0.0)
+        m.box(mt, (fx_ + 0.45, y1 - 0.6, F + 2.2), (0.85, 0.02, 0.6), rot=(0, math.radians(-12), 0))
+    sconces = [(-(x1 - 0.1), y, 'x') for y in (-6.0, 0.0, 6.0)] + [(x1 - 0.1, y, 'x') for y in (-6.0, 6.0)]
+    for sx_, sy_, _ in sconces:
+        d_ = -1 if sx_ > 0 else 1
+        m.box("g_gold", (sx_, sy_, F + 2.7), (0.04, 0.16, 0.3))
+        m.beam("g_gold", (sx_, sy_, F + 2.7), (sx_ + d_ * 0.25, sy_, F + 2.85), 0.03)
+        m.cyl("lamp_glass", (sx_ + d_ * 0.25, sy_, F + 2.85), 0.09, 0.22, sides=10, r1=0.06)
+    # mayor's office: a bookcase wall, a lamp on the desk and a portrait
+    for k in range(3):
+        shelves(m, x1 - 0.3, y1 - 1.8 - k * 2.6, F, w=2.4, h=2.6, axis='y', seed=480 + k, n=5, plain=True)
+    bankers_lamp(m, (RX + x1) / 2 - 0.8, y1 - 2.6, F + 0.78)
+    painting(m, (RX + x1) / 2, y1 - 0.04, F + 3.0, 1.2, 1.5, axis='x', sgn=-1, seed=2)
+    wainscot(m, 'x', y1 - 0.04, RX + 0.125, x1 - 0.04, F, h=1.2, sgn=-1)
+    # records room: filing cabinets along the wall and a map table under a lamp
+    for k in range(6):
+        fx_ = RX + 1.0 + k * 0.75
+        m.box("t_iron", (fx_, -3.0 + 0.0, F + 0.7), (0.7, 0.7, 1.4))
+        for q in range(4):
+            m.box("t_wall_gray", (fx_, -3.0 - 0.36, F + 0.22 + q * 0.33), (0.62, 0.02, 0.28))
+            m.box("g_gold", (fx_, -3.0 - 0.38, F + 0.3 + q * 0.33), (0.14, 0.02, 0.03))
+    m.box("t_canvas", ((RX + x1) / 2, -6.0, F + 0.76), (2.4, 0.9, 0.01))
+    for q in range(3):
+        m.box(("t_blue", "t_green", "g_tan")[q], ((RX + x1) / 2 - 0.7 + q * 0.7, -6.0, F + 0.766), (0.5, 0.5, 0.004))
     return w, d + 6, zt + 15.5
 
 
