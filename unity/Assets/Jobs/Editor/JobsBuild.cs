@@ -31,7 +31,7 @@ namespace Jobs.EditorTools
         static readonly Site[] Sites =
         {
             new Site { id = "equestrian", name = "Equestrian Center", x = 2895f, z = 3557f, face = 180f,
-                kit = new[] { ("HitchRail", 5f, 8f, 0f), ("WaterTrough", 5f, 11.5f, 0f), ("HayStack", 6f, -9f, 0f), ("HayStack", 7.6f, -11.2f, 20f), ("Barrel", 4.4f, -6f, 0f) },
+                kit = new[] { ("HitchRail", 5f, 8f, 0f), ("WaterTrough", 5f, 11.5f, 0f), ("HayBig", 6.5f, -10f, 0f), ("Barrel", 4.4f, -6f, 0f) },
                 coworker = ("Hannah", "Background_Female_Adult_09", "barn manager", 3f, -4f) },
             new Site { id = "plaza", name = "Horse and Rider Plaza", x = 3154f, z = 3076f, face = 0f,
                 kit = new[] { ("HitchRail", 6f, -8f, 0f), ("WaterTrough", 6f, -11.5f, 0f), ("Bench", 4f, 8f, 180f) },
@@ -71,8 +71,17 @@ namespace Jobs.EditorTools
                     var t = new GameObject("Job_" + site.id).transform;
                     t.SetParent(root, false);
                     t.SetPositionAndRotation(OnGround(new Vector3(site.x, 0f, site.z)), Quaternion.Euler(0f, site.face, 0f));
+                    int seed = site.id.GetHashCode();
                     foreach (var k in site.kit)
-                        if (Town(k.model, At(t, k.o, k.s), site.face + k.turn, t) != null) props++;
+                    {
+                        // Hay: shaped bales of our own (JobsBales, B749), not the world's plain box stack.
+                        if (k.model == "HayStack" || k.model == "HayBig")
+                        {
+                            try { JobsBales.Stack(t, At(t, k.o, k.s), site.face + k.turn, seed++, k.model == "HayBig"); props++; }
+                            catch (Exception e) { Debug.LogWarning("[Jobs] bales skipped, plain stack instead: " + e.Message); if (Town("HayStack", At(t, k.o, k.s), site.face + k.turn, t) != null) props++; }
+                        }
+                        else if (Town(k.model, At(t, k.o, k.s), site.face + k.turn, t) != null) props++;
+                    }
                     if (site.coworker != null)
                     {
                         var c = site.coworker.Value;
@@ -207,6 +216,17 @@ namespace Jobs.EditorTools
                     cam.transform.position = eye;
                     cam.transform.LookAt(look);
                     Debug.Log($"[Jobs] still {id}: eye {eye}, terrains {terrains.Length}");
+                    if (id == "equestrian")
+                    {
+                        // Close on the hay by the barn door (B749).
+                        Vector3 he = t.TransformPoint(new Vector3(-6.5f, 0f, 11.5f)), hl = t.TransformPoint(new Vector3(-10f, 0.5f, 6.5f));
+                        he.y = Ground(he.x, he.z) + 1.7f; hl.y = Ground(hl.x, hl.z) + 0.5f;
+                        cam.transform.position = he;
+                        cam.transform.LookAt(hl);
+                        render(cam, Path.Combine(dir, "jobs-equestrian-hay.png"));
+                        cam.transform.position = eye;
+                        cam.transform.LookAt(look);
+                    }
                     t.gameObject.SetActive(false);
                     render(cam, Path.Combine(dir, $"jobs-{id}-before.png"));
                     t.gameObject.SetActive(true);
