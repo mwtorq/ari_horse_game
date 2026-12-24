@@ -81,11 +81,11 @@ namespace Theater
                 {
                     // Midway between the ears' roots, a little up onto the poll where the headpiece crosses it.
                     Vector3 l = BindWorld(earL, coat, bones, binds).GetColumn(3), r = BindWorld(earR, coat, bones, binds).GetColumn(3);
-                    at = (l + r) * 0.5f + up * (0.025f * k) - fwd * (0.01f * k);
+                    at = (l + r) * 0.5f + up * (0.06f * k) - fwd * (0.01f * k);   // up off the poll: at 0.025 the cup sat in the forelock
                 }
                 else at = headP + up * (0.07f * k) + fwd * (0.02f * k);
                 var plume = Part(h, "Plume", PlumeMesh(), feather, gold);
-                Fix(plume.transform, head, headW, Matrix4x4.TRS(at, Quaternion.LookRotation(fwd, up), Vector3.one * k));
+                Fix(plume.transform, head, headW, Matrix4x4.TRS(at, Quaternion.LookRotation(fwd, up), Vector3.one * (1.35f * k)));
                 parts.Add(plume);
             }
 
