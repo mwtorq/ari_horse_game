@@ -471,8 +471,9 @@ namespace CameraView.EditorTools
         {
             var solver = new ViewSolver { smooth = smooth };
             float dt = 1f / 30f;
-            int frames = 0, hidden = 0, leafy = 0, edgy = 0, bodyHidden = 0, jumpy = 0;
-            float worst = 0f, nearestCam = float.MaxValue, turnMax = 0f;
+            int frames = 0, hidden = 0, leafy = 0, edgy = 0, bodyHidden = 0, jumpy = 0, jolts = 0;
+            float worst = 0f, nearestCam = float.MaxValue, turnMax = 0f, worstJolt = 0f;
+            Vector3 lastStep = Vector3.zero;
             string pressedBy = "-", jumpAt = "-", bodyBy = "-", leafAt = "-";
             Vector3 last = Vector3.zero, focusSmooth = Vector3.zero, vel = Vector3.zero, lastLook = Vector3.forward;
             Transform rider = player != null ? player.transform : null;
@@ -513,6 +514,13 @@ namespace CameraView.EditorTools
                         float extra = Vector3.Distance(cam, last) - speed * dt;
                         worst = Mathf.Max(worst, extra);
                         if (extra > 0.2f) jumpy++;                          // faster than 6 m/s beyond the horse's own move
+                        // A jolt: the camera's speed changes by more than 4.5 m/s from one frame to the next. A
+                        // smooth swing can be fast, but it speeds up and slows down gradually.
+                        Vector3 step = cam - last;
+                        float jolt = (step - lastStep).magnitude;
+                        if (frames > 1 && jolt > 0.15f) jolts++;
+                        if (frames > 1) worstJolt = Mathf.Max(worstJolt, jolt);
+                        lastStep = step;
                         turnMax = Mathf.Max(turnMax, Vector3.Angle(look, lastLook));
                     }
                     if (d.magnitude < nearestCam && Physics.SphereCast(focusSmooth, 0.3f, d.normalized, out RaycastHit what, 5.4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
@@ -525,7 +533,7 @@ namespace CameraView.EditorTools
                 }
             }
             string mode = smooth ? "new" : "old";
-            Debug.Log($"[View] ride {name} ({mode} camera): {frames} frames, jumpy frames {jumpy}, view changes {solver.Switches}, sharpest turn {turnMax:F1} deg in a frame, " +
+            Debug.Log($"[View] ride {name} ({mode} camera): {frames} frames, jolts {jolts} (worst {worstJolt:F2} m), fast frames {jumpy}, view changes {solver.Switches}, sharpest turn {turnMax:F1} deg in a frame, " +
                       $"rider hidden {hidden}, horse partly hidden {bodyHidden} (first by {bodyBy}), camera in leaves {leafy} (first {leafAt}), solid edge by the lens {edgy}, " +
                       $"biggest jump beyond the horse's own move {worst:F2} m, nearest {nearestCam:F2} m (near {pressedBy}; jump at {jumpAt})");
             Debug.Log($"[View] series {name} ({mode}): {series}");

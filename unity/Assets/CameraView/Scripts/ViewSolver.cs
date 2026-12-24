@@ -75,7 +75,7 @@ namespace CameraView
                                   + Mathf.Abs(p - pitch) / 40f * 0.7f
                                   + (Mathf.Abs(dy - targetYaw) + Mathf.Abs(p - pitch - targetPitch)) / 120f * 0.5f; // stay put
                     if (score < best) { best = score; bestYaw = dy; bestPitch = p - pitch; }
-                    if (Mathf.Abs(dy - targetYaw) < 0.5f && Mathf.Abs(p - pitch - targetPitch) < 0.5f) { heldScore = score; heldClear = clear; }
+                    if (Mathf.Abs(dy - targetYaw) < 0.5f && Mathf.Abs(p - pitch - targetPitch) < 0.5f) { heldScore = score; heldClear = clear; heldLeaves = leaves; }
                 }
             }
             if (!smooth)
@@ -89,7 +89,9 @@ namespace CameraView
             // once when the held one is pressed against something (a thin branch flicking in and out of a
             // sight line no longer swings the camera back and forth).
             bool changed = Mathf.Abs(bestYaw - targetYaw) > 0.5f || Mathf.Abs(bestPitch - targetPitch) > 0.5f;
-            bool heldBad = heldScore == float.MaxValue || heldClear < shortest;
+            // Leave a view as soon as it starts closing in (not once it is already pressed to the rider, which
+            // the first try waited for: CI run 51606711577 had the camera at 1.4-1.7 m and then cutting).
+            bool heldBad = heldScore == float.MaxValue || heldClear < want * 0.85f || heldLeaves > 0.3f;
             if (changed && (heldBad || best < heldScore - 0.6f))
             {
                 if (heldBad || (Mathf.Abs(bestYaw - pendingYaw) < 0.5f && Mathf.Abs(bestPitch - pendingPitch) < 0.5f && (waitBetter += dt) >= 0.2f))
@@ -105,7 +107,7 @@ namespace CameraView
             return SolveSmooth(focus, yaw, pitch, want, ignoreA, ignoreB, dt);
         }
 
-        float heldScore = float.MaxValue, heldClear;
+        float heldScore = float.MaxValue, heldClear, heldLeaves;
 
         /// <summary>Damped moves: swings away from a blocked view take about a third of a second, coming back
         /// behind the rider about a second; the distance eases in and out, and starts in early, before the
@@ -117,7 +119,7 @@ namespace CameraView
             float clearHere = Clear(focus, Quaternion.Euler(pitchNow0, yaw + yawOff, 0f) * Vector3.back, want, ignoreA, ignoreB);
             // Swing faster when pressed against something or sitting in leaves; otherwise unhurried.
             bool pressed = clearHere < shortest || (dist > 0f && Canopy.Depth(focus + Quaternion.Euler(pitchNow0, yaw + yawOff, 0f) * Vector3.back * dist) > 0f);
-            float outTime = pressed ? 0.15f : 0.35f, backTime = 0.9f;
+            float outTime = pressed ? 0.12f : 0.25f, backTime = 0.9f;
             float yTime = Mathf.Abs(targetYaw) > Mathf.Abs(yawOff) ? outTime : backTime;
             float pTime = Mathf.Abs(targetPitch) > Mathf.Abs(pitchOff) ? outTime : backTime;
             yawOff = Mathf.SmoothDamp(yawOff, targetYaw, ref yawVel, yTime, 240f, dt);
