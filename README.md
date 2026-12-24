@@ -160,37 +160,37 @@ Your ranch sits near the middle.
 Close by are a small American country town and four neighbor farms (Heather's, Arianna's, Liz's and Willow), with the show grounds (all four venues side by side) and a beach a short ride away.
 Forests and a darker pine forest lie between them.
 Farther out:
-- a big **city** filling the northeast corner, about 1.3 square miles of blocks with towers downtown and lower streets farther out, small parks and 54 landmarks to find: Central Park with its bandshell (climb onto the stage among the band's chairs, a green room behind the shell) and a park café pavilion (a veranda, a café counter under a menu board with cakes under glass, an ice cream freezer, tables with flowers under green lamps, and a boat and bike hire desk with helmets),
-  the City Hall clock tower and City Hall itself (a rotunda lobby with the city seal under a chandelier and four columns, twin stairs up to a gallery of past mayors, the clerk's counter, a council chamber with public seats, the mayor's office and a records room),
-  Union Station (a concourse with ticket windows, a departures board, a hanging clock, an information kiosk, benches, luggage trolleys, a flower stall, a newsstand and a cafe, with signed doors out to the platforms),
+- a big **city** filling the northeast corner, about 1.3 square miles of blocks with towers downtown and lower streets farther out, small parks and 54 landmarks to find: Central Park with its bandshell (climb onto the stage among the band's chairs, a green room behind the shell) and a park café pavilion (a veranda, a café counter under a menu board with cakes under glass, an ice cream freezer, tables with flowers under green lamps, white wainscot and tall windows onto the park, and a boat and bike hire desk with helmets),
+  the City Hall clock tower and City Hall itself (a rotunda lobby with the city seal under a chandelier and four columns, twin marble stairs up to a gallery of past mayors, the clerk's counter, a council chamber with public seats, the mayor's office and a records room),
+  Union Station (a concourse under tall arched windows and ceiling beams with ticket windows, a departures board, a hanging clock, an information kiosk, benches, luggage trolleys, a flower stall, a newsstand and a cafe, with signed doors out to the platforms),
   the Bus Terminal (a waiting hall with a signed ticket counter, benches with luggage, a departures board, a route map, a clock, travel posters, a coffee kiosk and vending machines, beside numbered covered bus bays where city buses wait),
-  the City Museum (a dinosaur skeleton with an info stand in the great hall under banners, a big globe, a gallery of landscapes and portraits with name cards, statues, vases, two suits of armor and a gilded sarcophagus, and a gift shop),
+  the City Museum (a dinosaur skeleton with an info stand in a warm great hall under banners and a lit skylight, a big globe, rose-walled galleries of landscapes and portraits with name cards above a wood dado rail, statues, vases, two suits of armor and a gilded sarcophagus, and a gift shop with its name in gold over the door),
   the Public Library (reading tables with green lamps, rows of book stacks with subject signs, rolling ladders on the tall wall cases, leather armchairs, a newspaper rack, a children's corner and a globe),
   the Courthouse (a hall with a statue of Justice and portraits of past judges, a wood-panelled courtroom with tall windows, flags, a clock, the judge's bench and gavel, jury box and gallery, and the clerk's office),
-  St. Mary's Cathedral (walk in under the rose window: stained glass in every window, saints in niches, a stone font, pews down a red aisle under candle chandeliers, the altar up three steps, a pulpit, organ pipes and candles),
+  St. Mary's Cathedral (walk in under the rose window: dressed stone walls with string courses and shafts between stained glass in every window, saints in niches, a stone font, pews down a red aisle under candle chandeliers, the altar up three steps, a pulpit, organ pipes and candles),
   the Grand Theater (a foyer with a box office, a bar, posters and the doors "to the house"),
   the Opera House (a glass foyer under three gilt chandeliers, with a box office, a cloakroom, red sofas, posters, and stone stairs up both sides to a balcony bar),
   the Observation Tower (a round glass ticket hall at its foot, with photos of the view and a roped way to the lift up),
-  the City Stadium (walk through the turnstiles and a lit tunnel hung with team banners onto the pitch with its goals, team benches and scoreboard),
+  the City Stadium (walk through the turnstiles and a lit tunnel hung with team banners onto the pitch with its goals, corner flags, team benches and scoreboard, ringed by advertising boards and rows of red and blue seats),
   the Equestrian Center (ride into the indoor arena with its jumps, white rail, sponsor boards, lamps hung from the roof, a viewing stand and a judge's box, and walk down the stable row of ten stalls with tack on the wall),
   the City University (a Great Hall with long tables, portraits of past deans, college banners, candle chandeliers, a crest over the dais and a college library with leather sofas, green lamps and a globe, under the bell tower),
   the Botanic Garden (walk into the two glass greenhouse wings: planting beds edged with labeled flowers, hanging baskets, potted ferns along the glass, a lily pond and potting tables),
-  Westgate Mall (ten shops with lit name boards and hanging name boards along a concourse with a fountain, palms, kiosk carts and a mall map, mannequins in the windows, and a food court with menus over the counters),
-  the police station (front desk under a badge and flags, offices, lockers, a coffee corner, the mounted unit's saddle racks, lost-horse posters, an interview room and a holding cell) and the fire station (three numbered engines in the bay, turnout gear, hoses and ladders on the walls, a brass pole and bell, a duty board and a day room with the station dog's bed),
+  Westgate Mall (ten shops with lit name boards and hanging name boards between plaster pilasters along a concourse under light strips with a fountain, palms, kiosk carts and a mall map, mannequins in the windows, and a food court with menus over the counters),
+  the police station (front desk under a badge and flags in a sage-green hall, offices, lockers, a coffee corner, the mounted unit's saddle racks, lost-horse posters, an interview room and a holding cell) and the fire station (three numbered engines in the bay, turnout gear, hoses and ladders on the walls, a brass pole and bell, a duty board and a day room with the station dog's bed),
   the City Hospital (reception with signs, a waiting room with a TV, magazines, vending machines and wheelchairs, a pharmacy, a ward of curtained beds with drip stands and an exam room),
   the Market Hall (a glass-roofed hall of market stalls: fruit, vegetables, flowers, cheese, bread, fish, honey and more in crates under striped awnings with name boards and scales, and a café at one end),
   the Liberty Monument (a memorial room inside its base with bronze plaques, an eternal flame, wreaths, flags and a book of names under a coffered ceiling),
   the Art Gallery (white rooms of landscapes, portraits and abstracts with name cards under track lights, sculptures on plinths and a roped-off back wall),
-  the Convention Center (a horse expo hall: twelve exhibitors' stands with name boards, screens and banners under lighting trusses, a stage with a lectern and a coffee bar) and the Science Center (a round hall under the planetarium dome with a rocket, a globe and a pendulum, and a "How Things Work" wing with a DNA helix, hanging planets and push-button experiments),
+  the Convention Center (a warm, pale-floored horse expo hall: twelve exhibitors' stands with name boards, screens and banners under lighting trusses, a stage with a lectern and a coffee bar) and the Science Center (a round hall under the planetarium dome with a rocket, a globe and a pendulum, and a "How Things Work" wing with a DNA helix, hanging planets and push-button experiments),
   the Old Water Tower (a brick pump house at its feet with pumps, pipes and a tool rack and a ladder up to the catwalk round the tank),
   Lantern Street, a downtown office tower (a lobby with its name in brass over the lifts, paintings, a café and a mail room),
   the Canal Bridge (steps down to a towpath under the arch, with a narrow boat moored),
-  the City Arena (with a stable block of eight stalls with hay nets and tack trunks, saddles and bridles in the aisle, a wheelbarrow and lamps, and the Arena Café beside it with rosettes over the counter and a chalk menu),
-  Old Town (low old streets by the horse market, on the country side, with The Old Horseshoe tavern: a long bar under its sign with mugs and barrels, ceiling beams and lanterns, a fireplace with a horseshoe and logs, candlelit tables and stairs up),
-  the Liberty Tower skyscraper, the Harbor Point glass tower and the Crown Hotel (each with a lobby you walk into: the tower's name in brass over lifts with brass doors, security gates, paintings, a reception desk, sofas, and a café, mail room, restaurant or bar down the sides),
+  the City Arena (with a stable block of eight straw-bedded stalls with hay nets and tack trunks along a cobbled aisle with a drain, saddles and bridles in the aisle, a wheelbarrow and lamps, and the wood-floored Arena Café beside it with rosettes over the counter and a chalk menu),
+  Old Town (low old streets by the horse market, on the country side, with The Old Horseshoe tavern: a long bar under its sign with mugs and barrels, ceiling beams and lanterns, dark wood wainscot with a plate rail, a fireplace with a horseshoe and logs, candlelit tables and stairs up),
+  the Liberty Tower skyscraper, the Harbor Point glass tower and the Crown Hotel (each with a lobby you walk into: wood panelling, lit ceiling panels, the tower's name in brass over lifts with brass doors, security gates, paintings, a reception desk, sofas, and a café, mail room, restaurant or bar down the sides),
   the Riverside apartment towers (lobbies with brass mail boxes and parcels, a notice board, lifts, bikes by the stair door, a rug and bench under a pendant lamp, and a laundry room),
   the City Bank and the Post Office (both with halls you can walk into: the bank's marble banking hall has fluted columns, six tellers' windows, chandeliers and a round vault door, and the post office has clerk windows behind brass grilles, a wall of post boxes and writing desks, both lit by hanging lamps),
-  a department store you walk into (hanging department signs, perfume and jewelry counters by the door, a store directory, clothing rails, handbags, tables and mannequins, fitting rooms, a stockroom and a tea room at the back),
+  a department store you walk into (hanging department signs under a grid of lit ceiling panels, perfume and jewelry counters by the door, a store directory, clothing rails, handbags, tables and mannequins, fitting rooms, a stockroom and a tea room at the back),
   the Concert Hall (a glass foyer with a box office, glass chandeliers, a grand piano, an easel with the programme, a bar, a cloakroom and a balcony up a staircase),
   the City Aquarium (a ticket hall under a whale skeleton with a jellyfish column, two galleries of tanks with info panels, a touch pool and a glass ocean tunnel through kelp, rocks and coral with fish, a ray and sharks overhead),
   the City Wheel (a glass ticket hall with a ticket board, a height chart for children, a queue line and a photo counter, and a boarding deck under the wheel),
@@ -198,10 +198,10 @@ Farther out:
   a parking garage (walk up its ramps deck by deck to the roof, past painted bays with parked cars, numbered levels and strip lights;
   a lift lobby with a pay machine),
   the TV Tower (a round glass ticket hall with lifts under a "TO THE TOP" sign, a souvenir shop with a postcard spinner, a model of the tower in a glass case, a ring of ceiling lights and the tower's story on the walls),
-  the Sports Center (walk into its arena: a foyer with tickets, snacks and a trophy case, a basketball court with team benches and ball racks ringed by stands under a lit scoreboard, banners of past wins and rows of high lights, and locker rooms),
+  the Sports Center (walk into its arena: a foyer with tickets, snacks and a trophy case, a basketball court with team benches and ball racks ringed by stands and a team-blue wall under a lit scoreboard, banners of past wins and rows of high lights, and locker rooms),
   the City Zoo (with a Reptile House of terrariums with lizards on branches under heat lamps and name cards, vines from the beams, a rock-ringed turtle pool and a dark night room, and steps into the aviary),
   the Majestic Cinema (walk into its lobby: red carpet, a candy counter with a popcorn machine, popcorn tubs and a drinks fridge under a "NOW SHOWING" board, a horse film standee, lit posters and the doors to two screens),
-  an ice rink (walk through the skate hire hut, with skates hung in pairs, a wood stove, a cocoa stand and photos of past winter fairs, to the ice),
+  an ice rink (walk through the wood-floored skate hire hut, with skates hung in pairs, a wood stove, a cocoa stand and photos of past winter fairs, to the ice),
   the City Pool (a lifeguard chair, life rings, a pool rules board, changing rooms with lockers, towels and showers, and a snack bar with its menu),
   a carousel plaza (step up among round carved horses with manes, tails, ears, bridles and gold-trimmed saddles;
   a ticket booth) and the bronze Horse and Rider Plaza (every one of the 54 places on the World map now has a way in,
@@ -310,6 +310,8 @@ Its kelp forests grow olive and golden brown, as real kelp does, and the domes a
 The domes and plinths are built of calm, fitted stone blocks, and the columns are pearly shell.
 Soft shafts of sunlight slant down through the water and drift as you swim.
 Looking up, the sea's surface glows with rippling light and a soft sun spot.
+Kelp sways slowly in the current, and the coral is bright reef pink.
+Red Rock Canyon's ground is drawn in broad terracotta planes.
 Pine trees carry dense, bristly boughs of short needles in deep blue-green.
 In fall and winter the ground is painted in matte golden and straw tones (this fixes ground that turned white on a device in those seasons with the drawn style).
 Work on the drawn style goes on (B449).
@@ -484,7 +486,7 @@ Use those only for testing a branch.
   So a Mustang can be grulla, dun, bay, buckskin, chestnut, black, pinto or palomino, a Welsh pony palomino and a Falabella spotted, while the Friesian stays black, the Fjord dun and the Paint pinto, as in real life (B770).
   Pintos each have their own pattern, in four real kinds: tobiano (white crossing the back, white legs: Mustang, Shetland, Falabella),
   overo (white along the lower sides that never crosses the back: the Paint's dark pinto),
-  sabino (high white legs with ragged edges and a star or blaze: Saddlebred, Tennessee Walker) and splashed white (as if dipped in white from below, with a wide blaze: Icelandic).
+  sabino (high white legs, a white belly that climbs into the flanks with ragged, speckled edges, and a wide blaze: Saddlebred, Tennessee Walker) and splashed white (as if dipped in white from below, with a wide blaze: Icelandic).
   No pinto wears the same patches as the Paint anymore (B771).
   Bays are a warm brown with black mane, tail and lower legs, as real bays have, buckskins a deeper tan body with black points, palominos a gold body with a white mane, and duns and grullas a muted body with a dark stripe down the back and darker legs, so they never look alike.
   Breeds that share a color still differ: a light sorrel Belgian Draft, a golden Haflinger, a deep chestnut Suffolk Punch, a chocolate Rocky Mountain Horse, a dark bay Dutch Warmblood, a brown Standardbred, a burnished gold Akhal-Teke, a silver dapple Icelandic and a white Lipizzaner.
@@ -664,7 +666,7 @@ Use those only for testing a branch.
   **riding instructor's assistant** (70),
   **vet assistant** with Vera at the vet clinic, paid per patient healed (80),
   and **mounted police officer** (120, level 10).
-  Each workplace has a coworker by the door (Hannah at the Equestrian Center, Theo at the Horse and Rider Plaza, Dev at Ida's, Marcus at the stadium fan stall, Dale in Central Park, Officer Rivera at the Police Station) and the kit of the job: hitch rails, water troughs, hay and barrels.
+  Each workplace has a coworker by the door (Hannah at the Equestrian Center, Theo at the Horse and Rider Plaza, Dev at Ida's, Marcus at the stadium fan stall, Dale in Central Park, Officer Rivera at the Police Station) and the kit of the job: hitch rails, water troughs, golden straw bales, barrels, wheelbarrows, crates, baskets, planters, signs and a wash rack at the Equestrian Center.
   Hold up to three jobs and quit any time; you work one shift a day in total.
   Go to the workplace in its hours and press Start shift: a shift is a list of stops, the next one marked on screen with its distance and direction.
   Finish them in the shift's game hours for full pay and XP; ending early pays for the stops done.
@@ -719,6 +721,21 @@ Use those only for testing a branch.
   In conversation they take turns talking and listening, with calm, everyday gestures.
   Up close they stop, turn and say hello, and their heads follow you as you pass.
 - Your rider's face has expressions (smile, sadness, surprise, raised brows, tears, closed eyes, open mouth), used in the opening story.
+<<<<<<< HEAD
+- **Travelers on horseback** on the country roads (B790): a few each game day, never more than two near you at once, out between 7 AM and 7:30 PM and never in a town, a farm or on your ranch.
+  Each rides a tacked horse of a riding breed (Quarter Horse, Morgan, Mustang, Arabian and others) in a random coat, Western or English, with the rider seated in the saddle, feet in the irons, dressed for the season (tees in summer, sweaters and jackets in winter),
+  most English riders in a helmet and many Western riders in a felt hat.
+  Each has a face of their own: a different nose, jaw, chin, cheeks, lips and brows (MakeHuman face shapes, on the travelers only), skin tones over a wide range, a resting smile or road-tired brows, and hair from blonde and auburn to black and gray.
+  They walk or trot on the right-hand side of the road, stop for you, and turn back at a town's edge.
+  Ride or walk up and press **Talk**: **Buy** apples, sugar cubes, spring water, power grain or elixirs from their saddlebags;
+  **Sell** them herbs, mushrooms, flowers, firewood and other finds for more than a shop pays;
+  **News** for a tip about the land;
+  and an **Errand**: carry a letter or parcel to a named person, who pays you when you hand it over (any day),
+  or bring a few gathered things to a traveler, who waits by the road until evening.
+  Errands show in the Tasks list.
+- **Town crowds follow the clock:** none at night, a few early, the most at lunch and after work, with different people every couple of game hours.
+  Children are home by 7 PM, and the stablehands keep working hours.
+=======
 - **Travelers on horseback** on the country roads (B790): a few each game day, never more than two near you at once, out between 7 AM and 7:30 PM and never in a town, a farm or on your ranch.
   Each rides a tacked horse of a riding breed (Quarter Horse, Morgan, Mustang, Arabian and others) in a random coat, Western or English, with the rider seated in the saddle, feet in the irons, dressed for the season (tees in summer, sweaters and jackets in winter),
   most English riders in a helmet and many Western riders in a felt hat.
@@ -731,6 +748,7 @@ Use those only for testing a branch.
   Errands show in the Tasks list.
 - **Town crowds follow the clock:** none at night, a few early, the most at lunch and after work, with different people every couple of game hours.
   Children are home by 7 PM, and the stablehands keep working hours.
+>>>>>>> 4ef9802a629f8c0f864a3fc1eb3ef5f119a203f5
 
 ### World
 - A **large world** (about 5.6 miles across, about 31 square miles) around the ranch, laid out from the user's map, built from terrain tiles about 2,000 ft across.
