@@ -203,11 +203,11 @@ def sale_hall(m):
     for xw in (x0 + T + 0.012, x1 - T - 0.012):
         wall_y(m, "t_plaster_worn", xw, y0 + T, y1 - T, WZ, E, LT, wins)
     ang_ = math.atan2(6.0, W / 2)
-    for s_ in (-1, 1):                                                   # boarded roof lining just under the slates (their underside is ~0.24 m below the slope line), crossed by the rafters
+    for s_ in (-1, 1):                                                   # boarded roof lining (t_ceiling: interiors' warm ceiling white with a soft glow standing in for bounce light) just under the slates (their underside is ~0.24 m below the slope line), crossed by the rafters
         # from the eaves up to the clear ridge panels (4 m below the ridge, as the roof's sky band), which stay open
         u0, u1 = 4.2, math.hypot(W / 2, 6.0) - 0.1                       # distances down the slope from the ridge
         um = (u0 + u1) / 2
-        m.box("t_plaster", (cx + s_ * um * math.cos(ang_), cy, E + 6.0 - um * math.sin(ang_) - 0.30),
+        m.box("t_ceiling", (cx + s_ * um * math.cos(ang_), cy, E + 6.0 - um * math.sin(ang_) - 0.30),
               (u1 - u0, D - 2 * T, 0.03), rot=(0, s_ * ang_, 0))
     for (ax, ay, sx, sy) in ((cx, y0 - 0.02, W + 0.1, 0.04), (cx, y1 + 0.02, W + 0.1, 0.04)):
         m.box("t_stone", (ax, ay, 0.45), (sx, 0.3, 0.9))                 # plinth
@@ -377,6 +377,8 @@ def stable_barn(m, cx, y0, y1, name_x, title, horses):
         m.box("t_white", (cx, yy + sg * 0.08, 3.5), (aisle + 0.2, 0.1, 0.14))
         m.box("t_wood_old", (cx, yy + sg * 0.1, E + 0.3), (5.6, 0.08, 0.9))
         L["text_yaw"](m, title, cx, yy + sg * 0.14, E + 0.3, 0.48, "t_white", yaw=0.0 if sg < 0 else math.pi, depth=0.03)
+    # the hayloft floor overhead: plain boards over the joists, so the aisle doesn't look up at red siding
+    m.box("t_wood_old", (cx, (y0 + y1) / 2, E - 0.03), (W - 2 * T, y1 - y0 - 2 * T, 0.04))
     gable_roof(m, cx, (y0 + y1) / 2, W + 0.05, y1 - y0 + 0.05, E, 3.0, "t_roof_green", "t_siding_red", over=0.5, along="y")
     for k in range(3):
         vy = y0 + (k + 1) * (y1 - y0) / 4
