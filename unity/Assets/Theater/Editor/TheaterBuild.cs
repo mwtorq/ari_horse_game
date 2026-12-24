@@ -288,16 +288,19 @@ namespace Theater.EditorTools
             stage.spot.transform.LookAt(stage.marks[0].position + Vector3.up * 1.2f);
             stage.stageLights = new[]
             {
-                Add("Stage Wash L", LightType.Point, stage.marks[3].position + Vector3.up * 7f, 22f, 45f, new Color(1f, 0.84f, 0.66f)),
-                Add("Stage Wash R", LightType.Point, stage.marks[4].position + Vector3.up * 7f, 22f, 45f, new Color(1f, 0.84f, 0.66f)),
+                // The project draws only two extra lights on any one object (m_AdditionalLightsPerObjectLimit), and
+                // each part of the hall is one object: so one strong wash over the stage and one front-of-house
+                // light on the curtain and proscenium, not many small ones.
+                Add("Stage Wash", LightType.Point, stage.marks[0].position - toHouse.normalized * 2f + Vector3.up * 9f, 28f, 170f, new Color(1f, 0.86f, 0.70f)),
+                Add("Front Of House", LightType.Point, stage.marks[0].position + toHouse.normalized * 12.5f + Vector3.up * 9.5f, 34f, 160f, new Color(1f, 0.88f, 0.74f)),
             };
             var chand = Find(inst.transform, "PT_Chandelier");
             stage.houseLights = new[]
             {
                 Add("Chandelier", LightType.Point, chand != null ? chand.position : stage.marks[0].position + toHouse.normalized * 21f + Vector3.up * 12f, 40f, 70f, new Color(1f, 0.82f, 0.6f)),
             };
-            Add("Stable Lamp", LightType.Point, stage.arrive.position + Vector3.up * 5f, 20f, 28f, new Color(1f, 0.86f, 0.68f));
-            Add("Stable Lamp 2", LightType.Point, stage.arrive.position + Vector3.up * 5f + toHouse.normalized * 8f, 18f, 22f, new Color(1f, 0.86f, 0.68f));
+            Add("Stable Lamp", LightType.Point, stage.arrive.position + Vector3.up * 5f, 22f, 60f, new Color(1f, 0.86f, 0.68f));
+            Add("Stable Lamp 2", LightType.Point, stage.arrive.position + Vector3.up * 5f + toHouse.normalized * 8f, 20f, 45f, new Color(1f, 0.86f, 0.68f));
             stage.lights = lights.ToArray();
 
             // The stage manager behind the desk.
