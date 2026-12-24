@@ -297,6 +297,17 @@ namespace Ranch.EditorTools
                         Render(cam, Path.Combine(dir, $"ranch-head-{file}.png"), 1280, 720);
                         Debug.Log($"[Ranch] face still {file}: posed {posed}");
                     }
+                    // Sweat after a hard gallop (B784), beside the dry coat, from the side.
+                    cam.fieldOfView = 38f;
+                    cam.transform.position = t.position + t.right * 4.6f + Vector3.up * 1.5f + t.forward * 0.4f;
+                    cam.transform.LookAt(t.position + Vector3.up * 1.1f);
+                    foreach (var (file, amount) in new[] { ("coat-dry", 0f), ("coat-sweat", 1f) })
+                    {
+                        calm.SampleAnimation(anim.gameObject, 1.4f);
+                        face.SweatForStill(amount);
+                        Render(cam, Path.Combine(dir, $"ranch-head-{file}.png"), 1280, 720);
+                    }
+                    face.RinseSweat();
                     if (added) UnityEngine.Object.DestroyImmediate(face);
                 }
             }

@@ -460,6 +460,7 @@ Use those only for testing a branch.
 - **Horses with live faces:** they blink, turn an ear back to the rider or out to a sound, prick both ears when you walk up, and lay them back at a flat gallop.
   They breathe, quietly at rest and hard with wide nostrils after a gallop.
   Standing or walking, they swish their tails at flies.
+  After hard work their coats darken and shine with sweat until they dry or are washed.
   Their manes and forelocks bounce with each step and swing out in turns.
   Standing loose, a horse now and then lifts its head to look at something and paws the ground.
 - **Two barn cats** that get up now and then, walk along the aisle to another spot (moving off and stopping gently, turning on a curve with the head leading), stand and look about, then lower themselves into a sit with the tail curled round, and wash when you are not looking.
