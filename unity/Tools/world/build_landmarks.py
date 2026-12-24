@@ -2049,6 +2049,26 @@ def apartment_towers(m):
             m.box("t_white", (ax1 - 0.4, 7.4 + q * 0.8, 0.45), (0.7, 0.7, 0.9))
             m.cyl("g_black", (ax1 - 0.76, 7.4 + q * 0.8, 0.5), 0.22, 0.02, sides=12, rot=RY(-90))
         m.box("t_wood", (x - 2.0, ay1 - 0.5, 0.9), (3.0, 0.7, 0.06))
+        # realism pass: a notice board, a rug and doormat, parcels by the mail boxes, a laundry basket and folding
+        # table, a bike rack, a painting and a pendant over the bench
+        m.box("t_wood", (ax0 + 0.05, 2.0, 1.6), (0.06, 1.6, 1.0))
+        m.box("t_canvas", (ax0 + 0.09, 2.0, 1.6), (0.02, 1.45, 0.85))
+        for q in range(5):
+            m.box(("t_white", "g_gold", "t_plaster_rose", "t_blue", "t_white")[q], (ax0 + 0.11, 1.5 + (q % 3) * 0.45, 1.4 + (q // 3) * 0.35), (0.01, 0.3, 0.25))
+        rug(m, x - 1.0, -4.5, 0.0, 2.0, 4.0, ("t_red", "t_green")[k], "g_gold")
+        m.box("g_black", (x, ay0 + 0.9, 0.012), (2.6, 1.2, 0.02))
+        for q in range(3):
+            m.box("g_tan", (ax0 + 0.5, -8.6 + q * 0.6, 0.2 + 0.1 * (q % 2)), (0.5, 0.45, 0.4 + 0.2 * (q % 2)))
+        m.cyl("t_white", (ax1 - 1.6, 9.0, 0.0), 0.3, 0.5, sides=10, r1=0.35)
+        m.box("t_white", (ax1 - 1.8, 10.8, 0.9), (0.6, 1.2, 0.05))
+        for q in range(3):                                                # bikes against the stair wall
+            by_ = -5.6 + q * 0.7
+            for wx in (ax1 - 0.45, ax1 - 1.45):
+                m.cyl("g_black", (wx, by_ - 0.02, 0.35), 0.33, 0.04, sides=14, rot=RXq(90))
+            m.beam(("t_red", "t_blue", "t_green")[q], (ax1 - 0.45, by_, 0.35), (ax1 - 1.0, by_, 0.8), 0.03)
+            m.beam(("t_red", "t_blue", "t_green")[q], (ax1 - 1.45, by_, 0.35), (ax1 - 1.0, by_, 0.8), 0.03)
+        painting(m, ax1, 1.0, 2.4, 1.2, 0.8, axis='y', sgn=-1, seed=700 + k * 3)
+        pendant(m, x - 2.0, -6.5, 4.4, drop=0.8, shade="g_gold")
         for f in range(2, int(H / 3.4)):                                  # balconies on the front, every floor
             z = f * 3.4 - 0.1
             for b in (-1, 1):
