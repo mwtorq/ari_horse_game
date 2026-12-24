@@ -739,7 +739,7 @@ WATER_CHANNELS = [
     ("Calloway Brook", [(2600, 2000), (2380, 1650), (2160, 1250), (2050, 900), (1993, 590)], 1.6, 2.4, 0.5, ""),   # through the Dark Forest's east edge to Copper Pond
     ("Orchard Brook", [(3350, -430), (3080, -800), (2800, -1150), (2520, -1450), (2380, -1640)], 1.6, 2.6, 0.5, ""),  # the east hills to the river
     ("Fox Run", [(600, -1100), (580, -1350), (550, -1650), (520, -1990)], 1.5, 2.3, 0.5, ""),                      # past Fox Hollow to the river
-    ("Pine Brook", [(-150, 1000), (-260, 800), (-380, 590), (-480, 400), (-600, 260)], 1.5, 2.4, 0.5, "sea"),     # the west woods to the sea
+    ("Pine Brook", [(-150, 1000), (-260, 800), (-380, 590), (-480, 400), (-600, 260), (-680, 190)], 1.5, 2.4, 0.5, "sea"),     # the west woods to the sea
 ]
 WATER_PONDS = [("Copper Pond", (1993, 545), 55, 38), ("Ranger Pond", (-643, 3279), 30, 22), ("Hollis Pond", (2250, 2186), 34, 24),
                ("Timber Pond", (3279, 1157), 50, 34), ("Eastfield Pond", (3536, -643), 28, 20), ("Tanner Pond", (1093, -1286), 36, 24),
@@ -2646,7 +2646,7 @@ col = np.array([[0.36, 0.52, 0.20], [0.50, 0.58, 0.26], [0.55, 0.45, 0.32], [0.8
 rgb = np.tensordot(np.moveaxis(W, 0, -1), col, axes=1)
 ls = np.clip(0.75 + (-gx * 0.6 + gy * 0.6) * 1.2, 0.35, 1.3)[..., None]
 rgb = rgb * ls
-water = ((h < 0) | (RIVER_SURF > h))[..., None]             # the river shows on the map too
+water = ((h < 0) | (RIVER_SURF > h) | ((_cdist < 4.5) & (_cwt > 0.9)))[..., None]   # the rivers and creeks show on the map too
 deep = np.clip(-h / 30, 0, 1)[..., None]
 rgb = np.where(water, (1 - deep) * np.array([0.25, 0.70, 0.75]) + deep * np.array([0.05, 0.30, 0.55]), rgb)
 img = np.clip(rgb[::-1] * 255, 0, 255).astype(np.uint8)    # north up
