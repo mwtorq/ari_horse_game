@@ -2684,6 +2684,30 @@ def lm_hospital_in(m):
     m.box("t_iron", (x0 + 0.35, 12.0, 0.9), (0.5, 0.8, 0.1))
     for x, y in ((14, -9.0), (15, 2.0), (15, 10.0)):
         pendant(m, x, y, 4.6, drop=0.4, shade="t_white")
+    # lobby detail (realism pass): a sage wainscot, signs, a TV and magazines, vending, wheelchairs, IV stands
+    for sx, xx in ((-1, x0), (1, x1)):
+        m.box("t_wall_sage", (xx - sx * 0.04, -8.0, 0.6), (0.03, 13.0, 1.2))
+    m.box("t_wall_sage", (15.0, y0 + 0.04, 0.6), (17.0, 0.03, 1.2))
+    for (x, y, s, word) in ((18.0, y0 + 0.06, 1, "RECEPTION"), (x1 - 0.06, -3.5, 0, "PHARMACY"), (10.0, -0.62, 0, "WARD")):
+        if s:
+            m.box("t_blue", (x, y, 3.4), (3.0, 0.04, 0.5)); text(m, word, x, y + 0.03, 3.4, 0.26, "t_white", depth=0.01)
+        elif word == "WARD":
+            m.box("t_blue", (x, y, 3.3), (2.2, 0.04, 0.45)); text(m, word, x, y - 0.03, 3.3, 0.24, "t_white", depth=0.01)
+    m.box("g_black", (x0 + 0.08, -12.0, 2.4), (0.06, 1.4, 0.8))
+    table(m, 11.0, -11.7, 0.0, w=0.8, d=0.5, h=0.45, top="t_wood")
+    for k in range(3):
+        m.box(("t_red", "t_blue", "t_white")[k], (10.8 + k * 0.2, -11.7, 0.47), (0.3, 0.22, 0.02))
+    for k, mt in enumerate(("t_red", "t_blue")):
+        m.box(mt, (x0 + 0.5, -6.0 + k * 1.0, 0.95), (0.8, 0.9, 1.9))
+        m.box("t_glass", (x0 + 0.92, -6.0 + k * 1.0, 1.2), (0.04, 0.6, 0.9))
+    for k in range(2):                                            # wheelchairs by the door
+        wx = 9.0 + k * 0.8
+        m.box("t_blue", (wx, -14.3, 0.5), (0.5, 0.5, 0.06)); m.box("t_blue", (wx, -14.05, 0.8), (0.5, 0.05, 0.5))
+        for s in (-1, 1):
+            m.cyl("g_black", (wx + s * 0.28, -14.3, 0.32), 0.3, 0.03, sides=12, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+    for k in range(4):
+        m.cyl("t_iron", (x0 + 0.5 + (k % 2) * (x1 - x0 - 1.0), 2.3 + (k // 2) * 3.6, 0.0), 0.02, 1.9, sides=6)
+        m.box("t_glass", (x0 + 0.5 + (k % 2) * (x1 - x0 - 1.0), 2.3 + (k // 2) * 3.6, 1.75), (0.12, 0.05, 0.2))
     return 46, 40, 31.0
 
 
@@ -2798,6 +2822,30 @@ def lm_courthouse_in(m):
         m.box("t_wood", (14.0, -1.75 + r * 1.3, Z + 0.8), (9.0, 0.06, 0.7))
     m.box("t_blue", (14.0, y1 - 0.06, Z + 5.0), (2.0, 0.04, 1.2))
     m.cyl("g_gold", (14.0, y1 - 0.08, Z + 5.0), 0.4, 0.03, sides=16, rot=RXq(90))
+    # courtroom detail (realism pass): wood panelling, tall windows, flags, a clock, the gavel, chandeliers
+    m.box("t_wood", (x1 - 0.03, 4.0, Z + 1.3), (0.04, y1 - y0, 2.6))
+    m.box("t_wood", (14.0, y1 - 0.03, Z + 1.3), (11.0, 0.04, 2.6))
+    m.box("t_trim", (x1 - 0.05, 4.0, Z + 2.65), (0.06, y1 - y0, 0.12))
+    for k in range(4):
+        y = -4.0 + k * 5.0
+        m.box("t_trim", (x1 - 0.04, y, Z + 6.0), (0.06, 1.8, 5.4))
+        m.box("c_fac_glass", (x1 - 0.07, y, Z + 6.0), (0.02, 1.5, 5.0))
+    for s, mt in ((-1, "t_blue"), (1, "t_red")):
+        m.cyl("g_gold", (14.0 + s * 3.4, y1 - 0.6, Z + 0.5), 0.03, 2.8, sides=6)
+        m.box(mt, (14.0 + s * 3.4 + 0.45, y1 - 0.6, Z + 2.8), (0.9, 0.02, 0.6))
+    m.cyl("t_white", (14.0, y1 - 0.08, Z + 7.6), 0.5, 0.04, sides=20, rot=RXq(90))
+    m.box("g_black", (14.0, y1 - 0.11, Z + 7.65), (0.04, 0.02, 0.35))
+    m.box("t_wood", (14.6, y1 - 1.9, Z + 1.8), (0.3, 0.08, 0.08))
+    m.box("g_black", (14.0, y1 - 2.27, Z + 1.4), (1.6, 0.03, 0.25))
+    text(m, "JUDGE", 14.0, y1 - 2.3, Z + 1.4, 0.16, "g_gold", depth=0.01)
+    for s in (-1, 1):
+        for q in (-0.6, 0.6):
+            chair(m, 14.0 + s * 3.0 + q, 5.2, Z, rot=0.0, mat="g_leather")
+        pendant(m, 14.0 + s * 3.0, 4.0, Z + 13.6, drop=6.0, shade="g_gold")
+    for k in range(3):                                            # portraits of past judges in the hall
+        picture(m, -8.0 + 0.24, -3.0 + k * 5.0, Z + 3.2, 1.0, 1.4, axis='y', mat="t_canvas", sgn=1)
+        if k:
+            picture(m, 8.0 - 0.24, -3.0 + k * 5.0, Z + 3.2, 1.0, 1.4, axis='y', mat="t_canvas", sgn=-1)
     # clerk's office (left): counter, file cabinets, desks
     m.box("t_wood", (-14.0, -1.0, Z + 0.55), (10.0, 0.8, 1.1))
     for k in range(8):
