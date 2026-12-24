@@ -31,7 +31,7 @@ namespace Travelers
         Stage stage;
         float stageAt;
         Vector3 fireAt, away, along, seatAt, faceDir;
-        float groundY, lightBase = 2.2f;
+        float groundY, lightBase = 1.1f;   // a soft glow: brighter washed the grass yellow in daylight
         GameObject root, fire, pad, pillow;
         Light glow;
         bool rollWasOn, sitting;
@@ -205,7 +205,7 @@ namespace Travelers
             glow = lg.AddComponent<Light>();
             glow.type = LightType.Point;
             glow.color = new Color(1f, 0.58f, 0.28f);
-            glow.range = 7f;
+            glow.range = 4.5f;
             glow.intensity = lightBase;
             glow.shadows = LightShadows.None;
             // The bedroll laid out: a flat rounded pad and a rolled end, in the traveler's blanket color.
@@ -243,8 +243,8 @@ namespace Travelers
             bed.y = TravelerHorse.Ground(bed, fireAt.y);
             groundY = bed.y;
             Quaternion lie = Quaternion.LookRotation(away, Vector3.up) * Quaternion.Euler(90f, 0f, 0f);   // capsule's length along `away`
-            pad.transform.SetPositionAndRotation(bed + Vector3.up * 0.04f, lie);
-            pad.transform.localScale = new Vector3(0.72f, 0.95f, 0.08f);
+            pad.transform.SetPositionAndRotation(bed + Vector3.up * 0.022f, lie);
+            pad.transform.localScale = new Vector3(0.7f, 0.95f, 0.045f);
             pillow.transform.SetPositionAndRotation(bed + away * 0.82f + Vector3.up * 0.08f, Quaternion.LookRotation(away, Vector3.up) * Quaternion.Euler(0f, 0f, 90f));
             pillow.transform.localScale = new Vector3(0.17f, 0.34f, 0.17f);
             // In the blanket's own material and color, from the roll behind the saddle; that roll is unpacked.
