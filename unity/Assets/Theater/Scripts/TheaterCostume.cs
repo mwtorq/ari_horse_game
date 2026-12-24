@@ -21,7 +21,7 @@ namespace Theater
         const string Prefix = "TheaterCostume_";
         // The blanket's cross-section, for a horse of standard size (k = 1): half the barrel's width at the back,
         // how far round the curve it goes, and how far the sides then hang straight down.
-        const float BarrelR = 0.34f, ArcDeg = 78f, Hang = 0.17f, Band = 0.035f;
+        const float BarrelR = 0.36f, ArcDeg = 78f, Hang = 0.17f, Band = 0.035f;
         const float FringeLen = 0.075f, FringeW = 0.005f, FringeStep = 0.011f;
 
         static readonly Dictionary<RanchHorse, List<GameObject>> worn = new Dictionary<RanchHorse, List<GameObject>>();
@@ -105,7 +105,7 @@ namespace Theater
                 Vector3 mid = backP + fwd * ((front - rear) * 0.5f);
                 // The top of the back: the seat less the saddle's height (as bareback riding does), at the blanket's middle.
                 float topY = h.seat != null ? Vector3.Dot(h.seat.position - h.transform.position, up) - 0.07f * k : 1.45f * k;
-                Vector3 center = h.transform.position + up * topY + Vector3.ProjectOnPlane(mid - h.transform.position, up) + up * 0.04f * k;      // first still (run 51604103319): the coat showed through on the croup
+                Vector3 center = h.transform.position + up * topY + Vector3.ProjectOnPlane(mid - h.transform.position, up) + up * 0.075f * k;      // first still (run 51604103319): the coat showed through on the croup
                 var blanket = Part(h, "Blanket", BlanketMesh(), cloth, gold);
                 Fix(blanket.transform, back, backW, Matrix4x4.TRS(center, Quaternion.LookRotation(fwd, up), new Vector3(k, k, length)));
                 parts.Add(blanket);

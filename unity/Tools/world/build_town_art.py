@@ -23,6 +23,7 @@ CAVES_ONLY = "--caves-only" in argv          # only the explorable caves (B524)
 MER_ONLY = "--mer-only" in argv              # only the mer-city models and their room boxes (B528)
 COUNTRY_ONLY = "--country-only" in argv  # only the country models of the bigger world (B688)
 LANDMARKS_ONLY = "--landmarks-only" in argv  # only the city landmarks and the sign sheet (B674)
+RIDGE_ONLY = "--ridge-only" in argv          # only the chapel, winery, vines and stones on the east ridge (ridge_art.py, B1020)
 argv = [a for a in argv if not a.startswith("--")]
 PH, DATA, ART = argv[0], argv[1], argv[2]
 GOODS_SRC = argv[3] if len(argv) > 3 else None
@@ -35,7 +36,7 @@ FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Ass
 SIGN_FONT = FONT                   # signs use the game font too (B700)
 
 # meters per texture repeat for planar UVs
-UVS = {"cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
+UVS = {"t_menhir": 2.2, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
        "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_wood_old": 2.0, "t_white": 2.0, "t_snow": 3.0,
        "t_corr": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
        "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
@@ -498,7 +499,7 @@ PENDANTS = ((-2.2, 0.2), (2.2, 0.2))       # shop pendant lamps over the display
 DOOR_W, DOOR_H = 1.5, 2.45
 
 
-def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme=None, layout=None):
+def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme=None, layout=None, city=None):
     """A country-town house: painted lap siding, white trim, brick footing and chimney (B198). With shop=True the ground floor is a hollow room with an open doorway, see-through
     shop windows, a counter, shelves and goods (theme); returns (object, collider boxes) instead of the object."""
     m = Mesh(name)
@@ -512,6 +513,8 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
     BK = (hd - 5.0) if (store and theme not in ("hotel", "sales", "breeding")) else 0.0     # B603: depth beyond 10 m
     if lay:
         lay["bk"] = BK
+    if city and lay:
+        lay.update(city.get("lay", {}))      # B1090: a city store's own floor plan (display grid, see build_city_shops.py)
     shop_goods.set_layout(lay)
     if shop and theme != "home":
         # For the world layout (make_world.py): each shop's size and where its keeper stands, in Unity local x, z
@@ -535,18 +538,21 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
         solid(wall, (0, hd - WT / 2, zc), (w, WT, hgt))                                             # back wall
         for sx in (-1, 1):
             solid(wall, (sx * (hw - WT / 2), 0, zc), (WT, d - 2 * WT, hgt))                         # side walls
-        # front wall around the doorway and the two shop windows (openings 2.0 x 1.6 at x = -+w/3, z 1.15..2.75;
-        # B603: shops come in different widths, and the windows sit a third of the width out, as window() puts them)
-        yf = -hd + WT / 2
-        WX0, WX1 = w / 3 - 1.0, w / 3 + 1.0
-        for sx in (-1, 1):
-            seg = hw - DOOR_W / 2
-            cols.append((sx * (DOOR_W / 2 + seg / 2), yf, zc, seg, WT, hgt))                        # one collider per side
-            m.box(wall, (sx * (DOOR_W / 2 + seg / 2), yf, FLOOR + (1.15 - FLOOR) / 2), (seg, WT, 1.15 - FLOOR))
-            m.box(wall, (sx * (DOOR_W / 2 + seg / 2), yf, 2.75 + (CEIL - 2.75) / 2), (seg, WT, CEIL - 2.75))
-            m.box(wall, (sx * (hw + WX1) / 2, yf, 1.95), (hw - WX1, WT, 1.6))
-            m.box(wall, (sx * (DOOR_W / 2 + (WX0 - DOOR_W / 2) / 2), yf, 1.95), (WX0 - DOOR_W / 2, WT, 1.6))
-        solid(wall, (0, yf, DOOR_H + FLOOR + (CEIL - DOOR_H - FLOOR) / 2), (DOOR_W, WT, CEIL - DOOR_H - FLOOR))
+        if city:
+            city["front"](m, w, d, wall, cols, lay)    # B1090: a plate-glass city storefront
+        else:
+            # front wall around the doorway and the two shop windows (openings 2.0 x 1.6 at x = -+w/3, z 1.15..2.75;
+            # B603: shops come in different widths, and the windows sit a third of the width out, as window() puts them)
+            yf = -hd + WT / 2
+            WX0, WX1 = w / 3 - 1.0, w / 3 + 1.0
+            for sx in (-1, 1):
+                seg = hw - DOOR_W / 2
+                cols.append((sx * (DOOR_W / 2 + seg / 2), yf, zc, seg, WT, hgt))                        # one collider per side
+                m.box(wall, (sx * (DOOR_W / 2 + seg / 2), yf, FLOOR + (1.15 - FLOOR) / 2), (seg, WT, 1.15 - FLOOR))
+                m.box(wall, (sx * (DOOR_W / 2 + seg / 2), yf, 2.75 + (CEIL - 2.75) / 2), (seg, WT, CEIL - 2.75))
+                m.box(wall, (sx * (hw + WX1) / 2, yf, 1.95), (hw - WX1, WT, 1.6))
+                m.box(wall, (sx * (DOOR_W / 2 + (WX0 - DOOR_W / 2) / 2), yf, 1.95), (WX0 - DOOR_W / 2, WT, 1.6))
+            solid(wall, (0, yf, DOOR_H + FLOOR + (CEIL - DOOR_H - FLOOR) / 2), (DOOR_W, WT, CEIL - DOOR_H - FLOOR))
         for x in (-hw * 0.62, 0, hw * 0.62):                                                        # ceiling beams
             m.box("t_timber", (x, 0, CEIL - 0.09), (0.2, d - 2 * WT, 0.18))
         if store and not room:
@@ -571,171 +577,178 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
                 m.box("t_trim", (0, hd - WT - 0.02, FLOOR + WN), (iw, 0.04, 0.05))
             m.box(wallm, (0, y, FLOOR + WN + ph / 2), (iw, T, ph))
             m.box("t_trim", (0, hd - WT - 0.015, FLOOR + 0.07), (iw, 0.03, 0.14))
-            yf = -hd + WT + T / 2                                                                   # front wall, beside the windows
-            for sx in (-1, 1):
-                seg = hw - WT - DOOR_W / 2
-                m.box(wains or wallm, (sx * (DOOR_W / 2 + seg / 2), yf, FLOOR + (1.15 - FLOOR) / 2), (seg, T, 1.15 - FLOOR))
-                m.box("t_trim", (sx * (DOOR_W / 2 + seg / 2), -hd + WT + 0.02, 1.15), (seg, 0.04, 0.05))
-                # the room side of the front wall around the window and over it, in the wall color (it showed the
-                # outside siding or brick)
-                m.box(wallm, (sx * (DOOR_W / 2 + seg / 2), yf, 2.75 + (CEIL - 2.75) / 2), (seg, T, CEIL - 2.75))
-                m.box(wallm, (sx * (hw - WT + WX1) / 2, yf, 1.95), (hw - WT - WX1, T, 1.6))
-                m.box(wallm, (sx * (DOOR_W / 2 + (WX0 - DOOR_W / 2) / 2), yf, 1.95), (WX0 - DOOR_W / 2, T, 1.6))
-            m.box(wallm, (0, yf, DOOR_H + FLOOR + (CEIL - DOOR_H - FLOOR) / 2), (DOOR_W, T, CEIL - DOOR_H - FLOOR))
-            m.box("t_ceiling", (0, 0, CEIL - 0.006), (iw, idp, T))                                   # plastered ceiling (a board one made the whole room brown)
-    pitch = math.radians(33)
-    rise = hd * math.tan(pitch)
-    gable = [(-hd, eave), (hd, eave), (0, eave + rise)]
-    m.prism(wall, [(a, z) for a, z in gable], 'x', -hw, hw)                    # gable ends (plaster)
-    # roof slabs with overhang
-    ov, slope_len = 0.55, (hd + 0.55) / math.cos(pitch)
-    for sgn in (-1, 1):
-        cy = sgn * (hd + ov) / 2
-        cz = eave + rise / 2 - ov * math.tan(pitch) / 2 + 0.1
-        m.box(roof, (0, cy, cz), (w + 0.9, slope_len, 0.16), rot=(-sgn * pitch, 0, 0))
-    m.box(roof, (0, 0, eave + rise + 0.13), (w + 0.95, 0.3, 0.12))            # ridge cap
-    # chimney (homes only)
-    cx = hw * 0.55 * (1 if seed % 2 else -1)
-    if not store:
-        m.box("t_brick", (cx, hd * 0.3, eave + rise * 0.6 + 0.8), (0.75, 0.75, rise * 1.2 + 1.2))
-        m.box("t_brick", (cx, hd * 0.3, eave + rise * 1.2 + 1.45), (0.9, 0.9, 0.14))
-    if store:
-        # False front (B400): a tall flat facade above the awning that hides the house roof from the street and
-        # carries the big name board (ShopSignBig, placed by make_world.py), with a cornice and a stepped top.
-        fy, ft = -hd - 0.1, 0.16
-        top = eave + 1.75
-        m.box(wall, (0, fy, 3.3 + (top - 3.3) / 2), (w + 0.36, ft, top - 3.3))
-        m.box(wall, (0, fy, top + 0.35), (w * 0.52, ft, 0.7))
-        for wz, ww_, hh_, dp in ((top, w + 0.6, 0.2, 0.34), (top + 0.7, w * 0.52 + 0.3, 0.18, 0.32), (3.42, w + 0.44, 0.14, 0.24)):
-            m.box("t_trim", (0, fy - 0.02, wz), (ww_, dp, hh_))
-        m.box(accent, (0, fy - 0.03, top - 0.22), (w + 0.4, 0.2, 0.2))                 # painted band under the cornice
-        for sx in (-1, 1):
-            m.box("t_trim", (sx * (hw + 0.12), fy - 0.02, 3.3 + (top - 3.3) / 2), (0.22, 0.22, top - 3.3))
-            for bx_ in (hw - 0.5, hw * 0.3):
-                m.box("t_trim", (sx * bx_, fy - 0.14, top - 0.2), (0.14, 0.22, 0.36))       # cornice brackets
-            m.beam("t_timber", (sx * hw * 0.7, fy + 0.1, top - 0.6), (sx * hw * 0.7, fy + 2.3, eave + 0.9), 0.1)   # back stays
-    # white trim: water table, frieze under the eaves, corner boards (no exposed timber frame)
-    out = 0.03
-    lowz = 0.28 if shop else 0.82
-    for y in (-hd - out, hd + out):
-        for z, t in ((lowz, 0.16), (eave - 0.12, 0.24)):
-            if shop and z == lowz and y < 0:                                       # leave the doorway clear
+            if not city:
+                yf = -hd + WT + T / 2                                                                   # front wall, beside the windows
                 for sx in (-1, 1):
-                    seg = hw - DOOR_W / 2 - 0.1
-                    m.box("t_trim", (sx * (DOOR_W / 2 + 0.1 + seg / 2), y, z), (seg, 0.08, t))
-                continue
-            m.box("t_trim", (0, y, z), (w + 0.1, 0.08, t))
-    for x in (-hw - out, hw + out):
-        m.box("t_trim", (x, 0, lowz), (0.08, d + 0.1, 0.16))
-        m.box("t_trim", (x, 0, eave - 0.12), (0.08, d + 0.1, 0.24))
-    for x in (-hw, hw):
-        for y in (-hd, hd):
-            m.box("t_trim", (x, y, lowz + (eave - lowz) / 2), (0.2, 0.2, eave - lowz))
-
-    def window(x, y, z, ww, wh, facing, shut=True, pane="t_glass"):
-        """facing: -1 front (-Y), +1 back (+Y), 'x-' or 'x+' gable ends."""
-        if facing in (-1, 1):
-            yy = y + facing * 0.05
-            m.box(pane, (x, yy, z), (ww, 0.04, wh))
-            for dz in (-wh / 2, wh / 2):
-                m.box("t_trim", (x, yy + facing * 0.03, z + dz), (ww + 0.2, 0.1, 0.12))
-            for dx in (-ww / 2, ww / 2):
-                m.box("t_trim", (x + dx, yy + facing * 0.03, z), (0.1, 0.1, wh + 0.2))
-            m.box("t_trim", (x, yy + facing * 0.04, z), (0.05, 0.05, wh))
-            m.box("t_trim", (x, yy + facing * 0.04, z + wh * 0.1), (ww, 0.05, 0.05))
-            m.box("t_trim", (x, yy + facing * 0.1, z - wh / 2 - 0.08), (ww + 0.3, 0.18, 0.08))     # sill
-            if shut and shutters:
-                for dx in (-1, 1):
-                    m.box(shutters, (x + dx * (ww / 2 + 0.28), yy + facing * 0.04, z), (0.48, 0.05, wh + 0.05))
-        else:
-            sx = 1 if facing == 'x+' else -1
-            xx = x + sx * 0.05
-            m.box("t_glass", (xx, y, z), (0.04, ww, wh))
-            for dz in (-wh / 2, wh / 2):
-                m.box("t_trim", (xx + sx * 0.03, y, z + dz), (0.1, ww + 0.2, 0.12))
-            for dy in (-ww / 2, ww / 2):
-                m.box("t_trim", (xx + sx * 0.03, y + dy, z), (0.1, 0.1, wh + 0.2))
-
-    nwin = max(2, int(w / 2.6))
-    xs = [-hw + (i + 0.5) * w / nwin for i in range(nwin)]
-    door_i = nwin // 2
-    for i, x in enumerate(xs):
+                    seg = hw - WT - DOOR_W / 2
+                    m.box(wains or wallm, (sx * (DOOR_W / 2 + seg / 2), yf, FLOOR + (1.15 - FLOOR) / 2), (seg, T, 1.15 - FLOOR))
+                    m.box("t_trim", (sx * (DOOR_W / 2 + seg / 2), -hd + WT + 0.02, 1.15), (seg, 0.04, 0.05))
+                    # the room side of the front wall around the window and over it, in the wall color (it showed the
+                    # outside siding or brick)
+                    m.box(wallm, (sx * (DOOR_W / 2 + seg / 2), yf, 2.75 + (CEIL - 2.75) / 2), (seg, T, CEIL - 2.75))
+                    m.box(wallm, (sx * (hw - WT + WX1) / 2, yf, 1.95), (hw - WT - WX1, T, 1.6))
+                    m.box(wallm, (sx * (DOOR_W / 2 + (WX0 - DOOR_W / 2) / 2), yf, 1.95), (WX0 - DOOR_W / 2, T, 1.6))
+                m.box(wallm, (0, yf, DOOR_H + FLOOR + (CEIL - DOOR_H - FLOOR) / 2), (DOOR_W, T, CEIL - DOOR_H - FLOOR))
+            m.box("t_ceiling", (0, 0, CEIL - 0.006), (iw, idp, T))                                   # plastered ceiling (a board one made the whole room brown)
+    if city:
+        city["shell"](m, w, d, wall, accent, solid, lay)   # B1090: storeys, sign band, cornice and roof of a city building
+    else:
+        pitch = math.radians(33)
+        rise = hd * math.tan(pitch)
+        gable = [(-hd, eave), (hd, eave), (0, eave + rise)]
+        m.prism(wall, [(a, z) for a, z in gable], 'x', -hw, hw)                    # gable ends (plaster)
+        # roof slabs with overhang
+        ov, slope_len = 0.55, (hd + 0.55) / math.cos(pitch)
+        for sgn in (-1, 1):
+            cy = sgn * (hd + ov) / 2
+            cz = eave + rise / 2 - ov * math.tan(pitch) / 2 + 0.1
+            m.box(roof, (0, cy, cz), (w + 0.9, slope_len, 0.16), rot=(-sgn * pitch, 0, 0))
+        m.box(roof, (0, 0, eave + rise + 0.13), (w + 0.95, 0.3, 0.12))            # ridge cap
+        # chimney (homes only)
+        cx = hw * 0.55 * (1 if seed % 2 else -1)
         if not store:
-            window(x, -hd, 4.35, 0.9, 1.25, -1)                                   # upper floor front
-        window(x, hd, 4.35, 0.9, 1.25, 1)
-        if i == door_i:
-            continue
-        if shop:
-            window(x, -hd, 1.95, 2.0, 1.6, -1, shut=False, pane="t_pane")
-        else:
-            window(x, -hd, 2.0, 0.9, 1.2, -1)
+            m.box("t_brick", (cx, hd * 0.3, eave + rise * 0.6 + 0.8), (0.75, 0.75, rise * 1.2 + 1.2))
+            m.box("t_brick", (cx, hd * 0.3, eave + rise * 1.2 + 1.45), (0.9, 0.9, 0.14))
+        if store:
+            # False front (B400): a tall flat facade above the awning that hides the house roof from the street and
+            # carries the big name board (ShopSignBig, placed by make_world.py), with a cornice and a stepped top.
+            fy, ft = -hd - 0.1, 0.16
+            top = eave + 1.75
+            m.box(wall, (0, fy, 3.3 + (top - 3.3) / 2), (w + 0.36, ft, top - 3.3))
+            m.box(wall, (0, fy, top + 0.35), (w * 0.52, ft, 0.7))
+            for wz, ww_, hh_, dp in ((top, w + 0.6, 0.2, 0.34), (top + 0.7, w * 0.52 + 0.3, 0.18, 0.32), (3.42, w + 0.44, 0.14, 0.24)):
+                m.box("t_trim", (0, fy - 0.02, wz), (ww_, dp, hh_))
+            m.box(accent, (0, fy - 0.03, top - 0.22), (w + 0.4, 0.2, 0.2))                 # painted band under the cornice
+            for sx in (-1, 1):
+                m.box("t_trim", (sx * (hw + 0.12), fy - 0.02, 3.3 + (top - 3.3) / 2), (0.22, 0.22, top - 3.3))
+                for bx_ in (hw - 0.5, hw * 0.3):
+                    m.box("t_trim", (sx * bx_, fy - 0.14, top - 0.2), (0.14, 0.22, 0.36))       # cornice brackets
+                m.beam("t_timber", (sx * hw * 0.7, fy + 0.1, top - 0.6), (sx * hw * 0.7, fy + 2.3, eave + 0.9), 0.1)   # back stays
+        # white trim: water table, frieze under the eaves, corner boards (no exposed timber frame)
+        out = 0.03
+        lowz = 0.28 if shop else 0.82
+        for y in (-hd - out, hd + out):
+            for z, t in ((lowz, 0.16), (eave - 0.12, 0.24)):
+                if shop and z == lowz and y < 0:                                       # leave the doorway clear
+                    for sx in (-1, 1):
+                        seg = hw - DOOR_W / 2 - 0.1
+                        m.box("t_trim", (sx * (DOOR_W / 2 + 0.1 + seg / 2), y, z), (seg, 0.08, t))
+                    continue
+                m.box("t_trim", (0, y, z), (w + 0.1, 0.08, t))
+        for x in (-hw - out, hw + out):
+            m.box("t_trim", (x, 0, lowz), (0.08, d + 0.1, 0.16))
+            m.box("t_trim", (x, 0, eave - 0.12), (0.08, d + 0.1, 0.24))
+        for x in (-hw, hw):
+            for y in (-hd, hd):
+                m.box("t_trim", (x, y, lowz + (eave - lowz) / 2), (0.2, 0.2, eave - lowz))
+
+        def window(x, y, z, ww, wh, facing, shut=True, pane="t_glass"):
+            """facing: -1 front (-Y), +1 back (+Y), 'x-' or 'x+' gable ends."""
+            if facing in (-1, 1):
+                yy = y + facing * 0.05
+                m.box(pane, (x, yy, z), (ww, 0.04, wh))
+                for dz in (-wh / 2, wh / 2):
+                    m.box("t_trim", (x, yy + facing * 0.03, z + dz), (ww + 0.2, 0.1, 0.12))
+                for dx in (-ww / 2, ww / 2):
+                    m.box("t_trim", (x + dx, yy + facing * 0.03, z), (0.1, 0.1, wh + 0.2))
+                m.box("t_trim", (x, yy + facing * 0.04, z), (0.05, 0.05, wh))
+                m.box("t_trim", (x, yy + facing * 0.04, z + wh * 0.1), (ww, 0.05, 0.05))
+                m.box("t_trim", (x, yy + facing * 0.1, z - wh / 2 - 0.08), (ww + 0.3, 0.18, 0.08))     # sill
+                if shut and shutters:
+                    for dx in (-1, 1):
+                        m.box(shutters, (x + dx * (ww / 2 + 0.28), yy + facing * 0.04, z), (0.48, 0.05, wh + 0.05))
+            else:
+                sx = 1 if facing == 'x+' else -1
+                xx = x + sx * 0.05
+                m.box("t_glass", (xx, y, z), (0.04, ww, wh))
+                for dz in (-wh / 2, wh / 2):
+                    m.box("t_trim", (xx + sx * 0.03, y, z + dz), (0.1, ww + 0.2, 0.12))
+                for dy in (-ww / 2, ww / 2):
+                    m.box("t_trim", (xx + sx * 0.03, y + dy, z), (0.1, 0.1, wh + 0.2))
+
+        nwin = max(2, int(w / 2.6))
+        xs = [-hw + (i + 0.5) * w / nwin for i in range(nwin)]
+        door_i = nwin // 2
+        for i, x in enumerate(xs):
+            if not store:
+                window(x, -hd, 4.35, 0.9, 1.25, -1)                                   # upper floor front
+            window(x, hd, 4.35, 0.9, 1.25, 1)
+            if i == door_i:
+                continue
+            if shop:
+                window(x, -hd, 1.95, 2.0, 1.6, -1, shut=False, pane="t_pane")
+            else:
+                window(x, -hd, 2.0, 0.9, 1.2, -1)
+            if not shop:
+                window(x, hd, 2.0, 0.9, 1.2, 1)
+        for x, f in ((-hw, 'x-'), (hw, 'x+')):
+            if not shop:
+                window(x, 0, 2.0, 0.8, 1.1, f)
+            window(x, 0, eave + 0.8, 0.7, 0.9, f)
+        dx = xs[door_i]
         if not shop:
-            window(x, hd, 2.0, 0.9, 1.2, 1)
-    for x, f in ((-hw, 'x-'), (hw, 'x+')):
-        if not shop:
-            window(x, 0, 2.0, 0.8, 1.1, f)
-        window(x, 0, eave + 0.8, 0.7, 0.9, f)
-    dx = xs[door_i]
-    if not shop:
-        # door with a stone step and a small canopy
-        m.box("t_wood", (dx, -hd - 0.05, 0.75 + 1.15), (1.2, 0.08, 2.3))
-        m.box("t_trim", (dx, -hd - 0.08, 0.75 + 2.35), (1.5, 0.14, 0.16))
-        for s_ in (-1, 1):
-            m.box("t_trim", (dx + s_ * 0.68, -hd - 0.08, 0.75 + 1.15), (0.14, 0.14, 2.4))
-        m.box("c_concrete", (dx, -hd - 0.45, 0.62), (1.7, 0.8, 0.22))
-        m.box("t_iron", (dx + 0.4, -hd - 0.1, 1.85), (0.05, 0.06, 0.05))
-        return m.finish()
+            # door with a stone step and a small canopy
+            m.box("t_wood", (dx, -hd - 0.05, 0.75 + 1.15), (1.2, 0.08, 2.3))
+            m.box("t_trim", (dx, -hd - 0.08, 0.75 + 2.35), (1.5, 0.14, 0.16))
+            for s_ in (-1, 1):
+                m.box("t_trim", (dx + s_ * 0.68, -hd - 0.08, 0.75 + 1.15), (0.14, 0.14, 2.4))
+            m.box("c_concrete", (dx, -hd - 0.45, 0.62), (1.7, 0.8, 0.22))
+            m.box("t_iron", (dx + 0.4, -hd - 0.1, 1.85), (0.05, 0.06, 0.05))
+            return m.finish()
     # open doorway: frame, the door leaf swung in against the wall, a low stone step
     m.box("t_trim", (0, -hd - 0.08, FLOOR + DOOR_H + 0.08), (DOOR_W + 0.3, 0.14, 0.16))
     for s_ in (-1, 1):
         m.box("t_trim", (s_ * (DOOR_W / 2 + 0.07), -hd - 0.08, FLOOR + DOOR_H / 2), (0.14, 0.14, DOOR_H))
     m.box("t_wood", (-DOOR_W / 2 - 0.02, -hd + WT + 0.66, FLOOR + 1.15), (0.07, 1.3, 2.3))
-    # boardwalk porch: plank deck (top at 0.09), four white posts and a shed roof under the sign
-    pw, pd = w * 0.94, 1.6
-    solid("t_wood", (0, -hd - pd / 2, -0.06), (pw, pd, 0.3))
-    if not store:
-        m.box(roof, (0, -hd - 0.75, 3.02), (pw + 0.3, 1.6, 0.08), rot=(math.radians(-13), 0, 0))
-    else:
-        # striped canvas awning with a hanging valance, in the shop's own color
-        ns = 2 * int((pw + 0.3) / 1.1) + 1
-        sw = (pw + 0.3) / ns
-        for k in range(ns):
-            x = -(pw + 0.3) / 2 + (k + 0.5) * sw
-            col_ = accent if k % 2 == 0 else "t_canvas"
-            m.box(col_, (x, -hd - 0.75, 3.02), (sw, 1.6, 0.06), rot=(math.radians(-13), 0, 0))
-            m.box(col_, (x, -hd - 1.54, 2.72), (sw, 0.03, 0.26))
-        # goods out on the boardwalk, clear of the doorway (dressed shops get real ones from shop_goods.extras)
-        gz = 0.09
-        def crate(x, y, sz_=0.5, z=gz):
-            m.box("t_wood_old", (x, y, z + sz_ / 2), (sz_ * 1.2, sz_, sz_))
-            for dz_ in (0.08, sz_ - 0.08):
-                m.box("t_wood", (x, y - sz_ / 2 - 0.01, z + dz_), (sz_ * 1.2 + 0.02, 0.02, 0.07))
-        def keg(x, y):
-            m.cyl("t_wood", (x, y, gz), 0.27, 0.78, sides=12, r1=0.25)
-            for z_ in (0.14, 0.62):
-                m.cyl("t_iron", (x, y, gz + z_), 0.285, 0.04, sides=12)
-        def pot(x, y, r_=0.2):
-            m.cyl("g_clay", (x, y, gz), r_ * 0.75, r_ * 1.5, sides=10, r1=r_)
-            _blob(m, "t_green", (x, y, gz + r_ * 1.5 + r_ * 0.9), (r_ * 1.3, r_ * 1.3, r_ * 1.1), seed + x, sub=2, rough=0.35)
-        xl, xr, yg = -pw / 2 + 0.75, pw / 2 - 0.75, -hd - 0.55
-        if GOODS is not None and theme in shop_goods.THEMES:
-            pass
-        elif theme == "garden":
-            for k, (x, y) in enumerate(((xl, yg), (xl + 0.55, yg - 0.35), (xr, yg), (xr - 0.55, yg - 0.3), (xl + 1.0, yg + 0.1))):
-                pot(x, y, 0.2 + 0.04 * (k % 2))
-        elif theme in ("treats", "clothing"):
-            crate(xl, yg); crate(xl, yg, 0.4, gz + 0.5); keg(xr, yg)
-            m.box("t_wood", (xr - 1.1, yg + 0.1, gz + 0.45), (1.2, 0.4, 0.06))                  # bench
-            for bx_ in (-0.5, 0.5):
-                m.box("t_wood_old", (xr - 1.1 + bx_, yg + 0.1, gz + 0.21), (0.07, 0.36, 0.42))
+    if not city:
+        # boardwalk porch: plank deck (top at 0.09), four white posts and a shed roof under the sign
+        pw, pd = w * 0.94, 1.6
+        solid("t_wood", (0, -hd - pd / 2, -0.06), (pw, pd, 0.3))
+        if not store:
+            m.box(roof, (0, -hd - 0.75, 3.02), (pw + 0.3, 1.6, 0.08), rot=(math.radians(-13), 0, 0))
         else:
-            keg(xl, yg); keg(xl + 0.62, yg - 0.2); crate(xr, yg, 0.55)
-            m.box("g_tan", (xr - 0.75, yg, gz + 0.16), (0.7, 0.42, 0.32))                       # feed sacks
-            m.box("g_tan", (xr - 0.7, yg, gz + 0.44), (0.66, 0.4, 0.24))
-    m.box("t_trim", (0, -hd - 1.45, 2.80), (pw + 0.2, 0.1, 0.18))                                   # fascia
-    for x in (-pw / 2 + 0.1, -1.7, 1.7, pw / 2 - 0.1):
-        solid("t_trim", (x, -hd - 1.45, 0.09 + 1.31), (0.14, 0.14, 2.62))
-    if room:
+            # striped canvas awning with a hanging valance, in the shop's own color
+            ns = 2 * int((pw + 0.3) / 1.1) + 1
+            sw = (pw + 0.3) / ns
+            for k in range(ns):
+                x = -(pw + 0.3) / 2 + (k + 0.5) * sw
+                col_ = accent if k % 2 == 0 else "t_canvas"
+                m.box(col_, (x, -hd - 0.75, 3.02), (sw, 1.6, 0.06), rot=(math.radians(-13), 0, 0))
+                m.box(col_, (x, -hd - 1.54, 2.72), (sw, 0.03, 0.26))
+            # goods out on the boardwalk, clear of the doorway (dressed shops get real ones from shop_goods.extras)
+            gz = 0.09
+            def crate(x, y, sz_=0.5, z=gz):
+                m.box("t_wood_old", (x, y, z + sz_ / 2), (sz_ * 1.2, sz_, sz_))
+                for dz_ in (0.08, sz_ - 0.08):
+                    m.box("t_wood", (x, y - sz_ / 2 - 0.01, z + dz_), (sz_ * 1.2 + 0.02, 0.02, 0.07))
+            def keg(x, y):
+                m.cyl("t_wood", (x, y, gz), 0.27, 0.78, sides=12, r1=0.25)
+                for z_ in (0.14, 0.62):
+                    m.cyl("t_iron", (x, y, gz + z_), 0.285, 0.04, sides=12)
+            def pot(x, y, r_=0.2):
+                m.cyl("g_clay", (x, y, gz), r_ * 0.75, r_ * 1.5, sides=10, r1=r_)
+                _blob(m, "t_green", (x, y, gz + r_ * 1.5 + r_ * 0.9), (r_ * 1.3, r_ * 1.3, r_ * 1.1), seed + x, sub=2, rough=0.35)
+            xl, xr, yg = -pw / 2 + 0.75, pw / 2 - 0.75, -hd - 0.55
+            if GOODS is not None and theme in shop_goods.THEMES:
+                pass
+            elif theme == "garden":
+                for k, (x, y) in enumerate(((xl, yg), (xl + 0.55, yg - 0.35), (xr, yg), (xr - 0.55, yg - 0.3), (xl + 1.0, yg + 0.1))):
+                    pot(x, y, 0.2 + 0.04 * (k % 2))
+            elif theme in ("treats", "clothing"):
+                crate(xl, yg); crate(xl, yg, 0.4, gz + 0.5); keg(xr, yg)
+                m.box("t_wood", (xr - 1.1, yg + 0.1, gz + 0.45), (1.2, 0.4, 0.06))                  # bench
+                for bx_ in (-0.5, 0.5):
+                    m.box("t_wood_old", (xr - 1.1 + bx_, yg + 0.1, gz + 0.21), (0.07, 0.36, 0.42))
+            else:
+                keg(xl, yg); keg(xl + 0.62, yg - 0.2); crate(xr, yg, 0.55)
+                m.box("g_tan", (xr - 0.75, yg, gz + 0.16), (0.7, 0.42, 0.32))                       # feed sacks
+                m.box("g_tan", (xr - 0.7, yg, gz + 0.44), (0.66, 0.4, 0.24))
+        m.box("t_trim", (0, -hd - 1.45, 2.80), (pw + 0.2, 0.1, 0.18))                                   # fascia
+        for x in (-pw / 2 + 0.1, -1.7, 1.7, pw / 2 - 0.1):
+            solid("t_trim", (x, -hd - 1.45, 0.09 + 1.31), (0.14, 0.14, 2.62))
+    if room and city and city.get("lobby"):
+        city["lobby"](m, w, d, solid, cols)       # B1091: the city hotel's lobby (build_city_shops.py)
+    elif room:
         # a lived-in room instead of a shop floor (B212): table and chairs, bed, wardrobe, brick hearth, rug, shelf
         quilt = ("t_blue", "t_red", "t_green", "g_clay")[seed % 4]
         m.box(("g_clay", "t_green", "t_blue", "t_red")[seed % 4], (0.2, -1.6, FLOOR + 0.012), (2.6, 1.7, 0.02))      # rug
@@ -883,6 +896,8 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
                 for lx_ in (-0.17, 0.17):
                     for ly_ in (-0.17, 0.17):
                         m.box("t_iron", (px + lx_, py + ly_, FLOOR + 0.12), (0.04, 0.04, 0.14))
+        if city and city.get("aisles"):
+            rows += city["aisles"](m, w, d, BK, cols, theme)    # B1090: shelf aisles in a city supermarket
         if dressed:
             # B511: what the shop really sells, from the shared goods library (one material, one atlas)
             LAST_GOODS = shop_goods.dress(GOODS, theme, rows, hw, hd, seed, cols, FLOOR, WT, CEIL).finish(name + "_Goods")
@@ -945,6 +960,8 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
 
 
 SHOP_ROOMS = []       # per shop model: width, depth and keeper spot, written to Data/shop_rooms.json
+# B1090: the city's Main Street stores and the Grand Hotel are city buildings, built by build_city_shops.py
+CITY_SHOPS = {"Nora", "Owen", "Ida", "Leo", "Bea", "Cal", "Gus", "Vera", "Finn", "Jade", "Ben", "Gwen", "Hotel"}
 GOODS = None          # shop_goods.Library, built once in main() when the goods downloads are given
 LAST_GOODS = None     # the goods object of the last shop house() built
 
@@ -2881,6 +2898,338 @@ def export_country():
         export([fn()], name, smooth=name in ("RockArch", "Hoodoo", "Cairn", "Waterfall", "Igloo", "Palm"))
 
 
+# ------------------------------------------------------------------ the city canal (B1061)
+# User, Dec 24: "Canal Bridge should go over a canal". The Canal Bridge block's canal runs on through the blocks
+# either side, under the two cross streets, and ends in stone culverts that carry it on under the city. The pieces
+# match LmCanal: canal along X, walls at y +-12.6, floor 3.2 m down; the water surface is the world's river ribbon
+# (make_world.py), so these pieces carry no water of their own.
+def _canal_walls(m, x0, x1, steps=False):
+    L, cx = x1 - x0, (x0 + x1) / 2
+    for sy in (-1, 1):
+        m.box("t_stone", (cx, sy * 12.6, -1.6), (L, 1.2, 3.2))                    # walls
+        m.box("t_stone", (cx, sy * 12.4, 0.15), (L, 1.6, 0.3))                    # coping
+        m.box("c_dark", (cx, sy * 11.99, -1.05), (L, 0.02, 0.25))                 # the damp line at the water
+    m.box("t_stone", (cx, 0, -3.2), (L, 24, 0.3))                                 # floor
+
+
+def _canal_rail(m, x0, x1, sy):
+    for x in range(int(math.ceil(x0)), int(x1) + 1, 4):
+        m.cyl("t_iron", (x, sy * 12.0, 0.3), 0.05, 1.0, sides=6)
+    m.box("t_iron", ((x0 + x1) / 2, sy * 12.0, 1.3), (x1 - x0, 0.06, 0.08))
+
+
+def _canal_quay_sides(m, x0, x1, gap=None):
+    L, cx = x1 - x0, (x0 + x1) / 2
+    for sy in (-1, 1):
+        m.box("t_cobble", (cx, sy * 21, -0.1), (L, 18, 0.2))                      # the quays
+        if gap and sy == gap[2]:
+            _canal_rail(m, x0, gap[0], sy)
+            _canal_rail(m, gap[1], x1, sy)
+        else:
+            _canal_rail(m, x0, x1, sy)
+        for x in range(int(x0) + 6, int(x1) - 3, 12):                             # iron mooring rings on the coping
+            m.cyl("t_iron", (x, sy * 12.15, 0.33), 0.12, 0.08, sides=10)
+
+
+def _canal_steps(m, x0, sy):
+    """Stone steps down the wall to the water, along the wall, from x0 toward +x."""
+    for k in range(10):
+        z = -0.25 - 0.3 * k
+        m.box("t_stone", (x0 + 0.5 + 0.55 * k, sy * 11.4, z - 0.15), (0.55, 1.2, 0.3 + 0.3 * k))
+
+
+def c_canalend():
+    """The last block of the canal: its west end (local -x) closes in a wall with an arched stone culvert that takes
+    the water on under the city, behind an iron grille."""
+    m = Mesh("CanalEnd")
+    _canal_walls(m, -29.4, 30)
+    m.box("t_water", (0.3, 0, -1.0), (59.4, 24, 0.05))                            # the water, level with the Canal Bridge's
+    _canal_quay_sides(m, -30, 30, gap=(4.0, 10.0, 1))
+    _canal_steps(m, 4.0, 1)
+    m.box("t_stone", (-29.4, -8.4, -1.5), (1.2, 7.2, 3.6))                        # the end wall either side of the arch
+    m.box("t_stone", (-29.4, 8.4, -1.5), (1.2, 7.2, 3.6))
+    m.box("t_stone", (-29.4, 0, -0.35), (1.2, 9.6, 1.3))                          # above the arch
+    for k in range(10):                                                           # the arch ring, voussoir by voussoir
+        a0, a1 = math.pi * k / 10, math.pi * (k + 1) / 10
+        y0, y1 = -4.8 * math.cos(a0), -4.8 * math.cos(a1)
+        z0, z1 = -2.6 + 1.9 * math.sin(a0), -2.6 + 1.9 * math.sin(a1)
+        m.beam("t_stone", (-28.75, y0, z0), (-28.75, y1, z1), 0.25, 0.7)
+    m.box("c_dark", (-30.6, 0, -1.9), (1.2, 9.6, 2.6))                            # the dark tunnel beyond
+    for y in [-4.2 + 0.6 * k for k in range(15)]:                                 # the grille
+        m.cyl("t_iron", (-29.0, y, -3.05), 0.035, 2.0 + 1.6 * math.sqrt(max(0.0, 1 - (y / 4.8) ** 2)), sides=6)
+    m.box("t_stone", (-29.4, 0, 0.15), (1.6, 26.4, 0.3))                          # coping over the end wall
+    _canal_rail(m, -29.4, -29.4, 1)
+    for k in range(7):                                                            # the railing across the end
+        m.cyl("t_iron", (-29.6, -12.0 + 4.0 * k, 0.3), 0.05, 1.0, sides=6)
+    m.box("t_iron", (-29.6, 0, 1.3), (0.06, 24.0, 0.08))
+    for x in (-18.0, 18.0):
+        for sy in (-1, 1):
+            m.cyl("t_iron", (x, sy * 13.0, 0.0), 0.16, 0.55, sides=10, r1=0.13)
+    return m.finish()
+
+
+def c_canalstreetbridge():
+    """A cross street over the canal: a 14 m wide stone road bridge on a low arch, with parapets; the canal walls and
+    floor run on underneath. The street runs along y."""
+    m = Mesh("CanalStreetBridge")
+    _canal_walls(m, -7, 7)
+    m.box("t_water", (0, 0, -0.76), (14, 24, 0.05))                              # the water under the arch (this piece sits 0.24 m lower)
+    m.box("c_asphalt", (0, 0, -0.15), (11.0, 27.6, 0.3))                          # the roadway, level with the street
+    for sx in (-1, 1):
+        m.box("c_concrete", (sx * 6.25, 0, -0.05), (1.5, 27.6, 0.3))              # sidewalks
+        m.box("t_stone", (sx * 6.85, 0, 0.45), (0.5, 26.0, 0.8))                  # parapets
+        m.box("t_stone", (sx * 6.85, 0, 0.88), (0.65, 26.2, 0.12))
+        for sy in (-1, 1):
+            m.box("t_stone", (sx * 6.85, sy * 13.4, 0.6), (0.8, 0.8, 1.2))        # end piers
+    for k in range(9):                                                            # the arch faces seen from the canal
+        a0, a1 = math.pi * k / 9, math.pi * (k + 1) / 9
+        y0, y1 = -12.0 * math.cos(a0), -12.0 * math.cos(a1)
+        z0, z1 = -2.9 + 2.3 * math.sin(a0), -2.9 + 2.3 * math.sin(a1)
+        for sx in (-1, 1):
+            m.beam("t_stone", (sx * 6.9, y0, z0), (sx * 6.9, y1, z1), 0.3, 0.6)
+    for sx in (-1, 1):                                                            # spandrels between the arch and the deck
+        for k in range(8):
+            y = -10.5 + 3.0 * k
+            zt = -2.9 + 2.3 * math.sqrt(max(0.0, 1 - (y / 12.0) ** 2))
+            m.box("t_stone", (sx * 6.9, y, (zt - 0.3) / 2), (0.3, 3.0, max(0.1, -0.3 - zt)))
+    m.box("t_stone", (0, 0, -0.45), (13.8, 24.0, 0.3))                            # the vault's soffit under the road
+    return m.finish()
+
+
+COUNTRY_MODELS += [("CanalEnd", c_canalend), ("CanalStreetBridge", c_canalstreetbridge)]   # B1061
+
+# ------------------------------------------------------------------ the west between the sea and the desert (B1010-B1019)
+# Westport's harbor, the Heron Marsh boardwalk and the Old Mission ruins. Blender: z up, the front faces -y.
+def c_netshed():
+    """A fisherman's net shed: weathered boards on a stone sill, a slate roof, a plank door, nets and floats hung
+    on the side, oars and a crate by the wall."""
+    import random as _r
+    rng = _r.Random(1011)
+    m = Mesh("NetShed")
+    W, Dp, H = 4.6, 3.6, 2.5
+    m.box("t_stone", (0, 0, 0.12), (W + 0.3, Dp + 0.3, 0.3))
+    x = -W / 2
+    while x < W / 2 - 0.01:                                                       # vertical boards, uneven widths
+        w = min(rng.uniform(0.18, 0.3), W / 2 - x)
+        for y, wall in ((-Dp / 2, 0), (Dp / 2, 1)):
+            m.box("t_wood_old", (x + w / 2, y, 0.27 + H / 2), (w - 0.012, 0.07, H + rng.uniform(-0.03, 0.03)))
+        x += w
+    y = -Dp / 2
+    while y < Dp / 2 - 0.01:
+        w = min(rng.uniform(0.18, 0.3), Dp / 2 - y)
+        for xx in (-W / 2, W / 2):
+            m.box("t_wood_old", (xx, y + w / 2, 0.27 + H / 2), (0.07, w - 0.012, H))
+        y += w
+    for xx in (-W / 2, W / 2):                                                    # gable ends
+        _prism(m, "t_wood_old", (xx, 0, 0.27 + H), 0.07, Dp, 1.2)
+    for xx in (-W / 2, W / 2):
+        for yy in (-Dp / 2, Dp / 2):
+            m.box("t_timber", (xx, yy, 0.27 + H / 2), (0.16, 0.16, H))           # corner posts
+    _prism(m, "t_roof_slate", (0, 0, 0.27 + H - 0.02), W + 0.7, Dp + 0.8, 1.25)
+    m.box("t_wood", (0.6, -Dp / 2 - 0.05, 1.3), (1.1, 0.08, 2.0))                 # door
+    for z in (0.7, 1.3, 1.9):
+        m.box("t_timber", (0.6, -Dp / 2 - 0.1, z), (1.1, 0.05, 0.1))              # its ledges
+    m.box("t_iron", (1.02, -Dp / 2 - 0.12, 1.3), (0.05, 0.05, 0.18))
+    m.box("t_glass", (-1.3, -Dp / 2 - 0.04, 1.75), (0.7, 0.05, 0.55))             # a small window
+    m.box("t_timber", (-1.3, -Dp / 2 - 0.07, 1.45), (0.85, 0.08, 0.07))
+    for k in range(9):                                                            # a net hung on the side wall
+        yy = -1.4 + k * 0.32
+        m.beam("t_rope", (-W / 2 - 0.08, yy, 2.45), (-W / 2 - 0.1 - 0.06 * (k % 2), yy + 0.1, 0.6), 0.02)
+    for k in range(7):
+        zz = 0.7 + k * 0.28
+        m.beam("t_rope", (-W / 2 - 0.1, -1.45, zz), (-W / 2 - 0.1, 1.2, zz - 0.06 * math.sin(k)), 0.02)
+    for k in range(5):                                                            # cork and painted floats
+        m.cyl("t_red" if k % 2 else "t_white", (-W / 2 - 0.16, -1.2 + 0.55 * k, 2.25), 0.09, 0.14, sides=8,
+              rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+    for k, xx in enumerate((W / 2 + 0.12, W / 2 + 0.2)):                          # oars leaning on the wall
+        m.beam("t_wood", (xx, -0.4 + 0.5 * k, 0.05), (xx - 0.05, -0.2 + 0.5 * k, 2.3), 0.06)
+        m.box("t_wood", (xx, -0.4 + 0.5 * k, 0.4), (0.03, 0.16, 0.5))
+    m.box("t_wood_old", (-1.6, -Dp / 2 - 0.55, 0.3), (0.7, 0.5, 0.45), rot=(0, 0, 0.2))   # a fish crate
+    return m.finish()
+
+
+def c_fishrack():
+    """A drying rack on the shore: two A-frames carrying poles with a net and split fish hung to dry."""
+    m = Mesh("FishRack")
+    L = 4.0
+    for x in (-L / 2, L / 2):
+        for s_ in (-1, 1):
+            m.beam("t_timber", (x, s_ * 0.55, 0.0), (x, 0.0, 2.0), 0.1)
+    m.beam("t_timber", (-L / 2 - 0.2, 0, 1.95), (L / 2 + 0.2, 0, 1.95), 0.09)
+    for s_ in (-1, 1):
+        m.beam("t_timber", (-L / 2, s_ * 0.3, 1.2), (L / 2, s_ * 0.3, 1.2), 0.06)
+    for k in range(10):                                                           # split fish, pairs over the pole
+        x = -L / 2 + 0.3 + k * (L - 0.6) / 9
+        for s_ in (-1, 1):
+            m.box("t_driftwood", (x, s_ * 0.33, 0.95), (0.13, 0.03, 0.5), rot=(s_ * 0.12, 0, 0))
+    for k in range(13):                                                           # a net over the top pole
+        x = -L / 2 + 0.1 + k * (L - 0.2) / 12
+        m.beam("t_rope", (x, -0.04, 1.95), (x + 0.05, -0.5, 0.5), 0.018)
+        m.beam("t_rope", (x, 0.04, 1.95), (x - 0.05, 0.5, 0.6), 0.018)
+    return m.finish()
+
+
+def c_lobsterpots():
+    """A stack of slatted wooden lobster pots with a coil of rope and a buoy."""
+    m = Mesh("LobsterPots")
+    for k, (x, y, z) in enumerate(((-0.45, 0, 0), (0.45, 0.05, 0), (0.0, 0.02, 0.5))):
+        m.box("t_wood_old", (x, y, z + 0.03), (0.8, 0.55, 0.05))
+        for j in range(5):                                                        # slats over three hoops
+            a = math.pi * j / 4
+            m.box("t_wood_old", (x, y + 0.25 * math.cos(a), z + 0.05 + 0.38 * math.sin(a)), (0.82, 0.05, 0.04),
+                  rot=(a, 0, 0))
+        for xx in (-0.37, 0.0, 0.37):
+            m.cyl("t_wood_old", (x + xx, y, z + 0.05), 0.27, 0.03, sides=10, cap=False,
+                  rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+    m.cyl("t_rope", (0.95, -0.2, 0), 0.26, 0.12, sides=12, r1=0.24)
+    m.cyl("t_red", (-0.95, 0.15, 0.0), 0.13, 0.32, sides=10, r1=0.09)
+    return m.finish()
+
+
+def c_boardwalk():
+    """6 m of plank boardwalk on posts (deck top at the origin, the walk runs along y), with a low rail each side."""
+    import random as _r
+    rng = _r.Random(1013)
+    m = Mesh("Boardwalk")
+    L, half = 6.0, 1.0
+    n = int(L / 0.2)
+    for i in range(n):
+        y = -L / 2 + (i + 0.5) * L / n
+        m.box("t_wood_old", (rng.uniform(-0.02, 0.02), y, -0.03), (2 * half + rng.uniform(-0.04, 0.04), L / n - 0.015, 0.05))
+    for x in (-half + 0.1, half - 0.1):
+        m.box("t_timber", (x, 0, -0.14), (0.12, L, 0.16))                         # stringers
+    for y in (-L / 2 + 0.2, L / 2 - 0.2):
+        for x in (-half + 0.08, half - 0.08):
+            m.cyl("t_timber", (x, y, -2.0), 0.08, 2.0 + 0.95, sides=7)            # posts, down into the mud, up as rail posts
+        m.box("t_timber", (0, y, -0.28), (2 * half + 0.1, 0.12, 0.14))
+    for x in (-half + 0.08, half - 0.08):
+        m.box("t_wood", (x, 0, 0.9), (0.08, L, 0.1))                              # rails
+        m.box("t_wood", (x, 0, 0.45), (0.05, L, 0.08))
+    return m.finish()
+
+
+def c_birdblind():
+    """A bird blind on stilts at the end of the boardwalk: a plank hut with a long viewing slot facing the pools
+    (-y), the door at the back (+y), a bench inside, a shingle roof."""
+    m = Mesh("BirdBlind")
+    W, Dp, H = 4.4, 3.0, 2.3
+    m.box("t_wood_old", (0, 0, -0.04), (W + 0.4, Dp + 0.4, 0.08))                 # floor, level with the walk
+    for x in (-W / 2, W / 2):
+        for y in (-Dp / 2, Dp / 2):
+            m.cyl("t_timber", (x, y, -2.0), 0.1, 2.0 + H, sides=7)
+    m.box("t_wood_old", (0, -Dp / 2, 0.5), (W, 0.07, 1.0))                        # front, below the slot
+    m.box("t_wood_old", (0, -Dp / 2, H - 0.45), (W, 0.07, 0.9))                   # and above it
+    m.box("t_timber", (0, -Dp / 2 - 0.08, 1.02), (W, 0.25, 0.05))                 # the sill
+    for x in (-W / 2, W / 2):
+        m.box("t_wood_old", (x, 0, H / 2), (0.07, Dp, H))
+    for x0, x1 in ((-W / 2, -0.55), (0.55, W / 2)):                               # the back, round the doorway
+        m.box("t_wood_old", ((x0 + x1) / 2, Dp / 2, H / 2), (x1 - x0, 0.07, H))
+    m.box("t_wood_old", (0, Dp / 2, H - 0.2), (1.1, 0.07, 0.4))
+    m.box("t_wood_old", (0, -0.6, 0.45), (W - 0.4, 0.4, 0.06))                    # bench
+    for x in (-1.6, 0, 1.6):
+        m.box("t_timber", (x, -0.6, 0.22), (0.08, 0.3, 0.44))
+    m.box("t_roof_slate", (0, 0.1, H + 0.12), (W + 0.6, Dp + 0.9, 0.12), rot=(-0.12, 0, 0))   # lean-to roof
+    return m.finish()
+
+
+def c_missionfacade():
+    """The front of an old adobe mission church: a thick lime-washed wall with a curved top, an arched doorway with
+    old plank doors, a niche and a round window above, and a bell gable on top with two arches and one bell.
+    Weathered: plaster fallen off in patches, showing the brown adobe."""
+    import random as _r
+    rng = _r.Random(1014)
+    m = Mesh("MissionFacade")
+    W, T, H = 11.0, 1.2, 7.0
+    dw, dh = 2.4, 3.4                                                             # doorway
+    for x0, x1 in ((-W / 2, -dw / 2), (dw / 2, W / 2)):
+        m.box("t_plaster_ochre", ((x0 + x1) / 2, 0, H / 2), (x1 - x0, T, H))
+    m.box("t_plaster_ochre", (0, 0, (dh + 1.2 + H) / 2), (dw, T, H - dh - 1.2))
+    n_ = 16                                                                       # the round arch over the door: wall strips
+    for k in range(n_):                                                           # down to a half circle
+        x0, x1 = -dw / 2 + dw * k / n_, -dw / 2 + dw * (k + 1) / n_
+        xm = (x0 + x1) / 2
+        z0 = dh + math.sqrt(max(0.0, (dw / 2) ** 2 - xm * xm)) * 0.95
+        m.box("t_plaster_ochre", (xm, 0, (z0 + dh + 1.2) / 2), (x1 - x0, T, dh + 1.2 - z0))
+    for k in range(17):                                                           # a worn stone edge round the arch
+        a0 = math.pi * k / 17
+        m.box("t_stone", ((dw / 2 + 0.12) * math.cos(a0 + math.pi / 34), -T / 2 - 0.04, dh + (dw / 2 + 0.12) * math.sin(a0 + math.pi / 34) * 0.95),
+              (0.3, 0.1, 0.24), rot=(0, -(a0 + math.pi / 34) + math.pi / 2, 0))
+    for s_ in (-1, 1):
+        m.box("t_stone", (s_ * (dw / 2 + 0.12), -T / 2 - 0.04, dh / 2), (0.24, 0.1, dh))
+    m.box("c_dark", (0, 0.3, dh / 2 + 0.3), (dw - 0.04, 0.1, dh + 0.6))           # dark nave behind
+    for s_ in (-1, 1):
+        m.box("t_wood_old", (s_ * 0.6, -0.35, dh / 2), (1.05, 0.1, dh - 0.05), rot=(0, 0, s_ * 0.35))   # doors standing ajar
+    for s_ in (-1, 1):                                                            # pilasters and a stepped cornice
+        m.box("t_plaster_ochre", (s_ * 2.4, -0.7, 2.8), (0.6, 0.3, 5.6))
+        m.box("t_plaster_ochre", (s_ * 2.4, -0.75, 5.75), (0.85, 0.4, 0.3))
+    m.box("c_dark", (0, -0.62, 5.6), (0.8, 0.06, 1.1))                            # the statue niche
+    m.cyl("c_dark", (0, -0.62, 4.75), 0.35, 0.06, sides=14, rot=Matrix.Rotation(math.radians(90), 4, 'X'))   # round window
+    pts = [(-W / 2, H), (-W / 2 + 1.2, H + 0.5), (-2.6, H + 1.2), (2.6, H + 1.2), (W / 2 - 1.2, H + 0.5), (W / 2, H)]
+    for (xa, za), (xb, zb) in zip(pts, pts[1:]):                                  # the curved parapet
+        m.box("t_plaster_ochre", ((xa + xb) / 2, 0, (za + zb) / 2 - 0.35), (abs(xb - xa) + 0.25, T, (za + zb) / 2 - H + 0.7))
+    bz = H + 1.2                                                                  # the bell gable
+    for x in (-2.3, -0.1, 2.1):
+        m.box("t_plaster_ochre", (x + 0.1, 0, bz + 1.1), (0.6, 0.7, 2.2))
+    m.box("t_plaster_ochre", (0, 0, bz + 2.45), (5.0, 0.7, 0.5))
+    m.box("t_plaster_ochre", (0, 0, bz + 2.95), (2.4, 0.7, 0.5))
+    m.box("t_plaster_ochre", (0, 0, bz + 3.55), (0.18, 0.18, 0.7))                      # a plain cross
+    m.box("t_plaster_ochre", (0, 0, bz + 3.65), (0.55, 0.18, 0.16))
+    m.cyl("t_iron", (1.0, 0, bz + 0.85), 0.35, 0.7, sides=14, r1=0.18)            # the bell, in the right arch
+    m.box("t_timber", (1.0, 0, bz + 1.7), (1.6, 0.14, 0.14))
+    for k in range(11):                                                           # lime wash still left on the adobe:
+        x, z = rng.uniform(-W / 2 + 0.8, W / 2 - 0.8), rng.uniform(0.3, H - 0.8)       # ragged patches of small pieces
+        if abs(x) < dw / 2 + 0.6 and z < dh + 1.8:
+            continue
+        for j in range(5):
+            m.box("t_plaster", (x + rng.uniform(-0.45, 0.45), -T / 2 - 0.006 - 0.004 * j, z + rng.uniform(-0.25, 0.25)),
+                  (rng.uniform(0.25, 0.7), 0.012, rng.uniform(0.15, 0.4)))
+    m.box("t_plaster", (0, -T / 2 - 0.006, 0.25), (W - 0.2, 0.012, 0.5))  # the splash line at the foot
+    for k in range(8):                                                            # fallen chunks at its foot
+        m.box("t_plaster", (rng.uniform(-W / 2, W / 2), rng.uniform(-2.2, -0.9), 0.15),
+              (rng.uniform(0.3, 0.7), rng.uniform(0.3, 0.6), rng.uniform(0.2, 0.4)), rot=(0, 0, rng.uniform(0, 3)))
+    return m.finish()
+
+
+def c_adobewall():
+    """8 m of a ruined adobe wall along x: thick, its top melted by the rain into a smooth, uneven line, plaster
+    left on the lower part in places, and the washed-down mud in a low mound along its foot."""
+    import random as _r
+    rng = _r.Random(1015)
+    m = Mesh("AdobeWall")
+    n_, L = 40, 8.0
+    ph = [rng.uniform(0, 6.3) for _ in range(3)]
+    def top(x):
+        return 2.6 + 1.3 * math.sin(x * 0.55 + ph[0]) + 0.45 * math.sin(x * 1.7 + ph[1]) + 0.15 * math.sin(x * 4.3 + ph[2])
+    bm = m.bm                                                                     # one solid: a smooth worn top line
+    xs = [-L / 2 + L * k / n_ for k in range(n_ + 1)]
+    ring = []
+    for x in xs:
+        h = max(0.4, top(x))
+        th = 0.95 - 0.12 * min(1.0, h / 4.0)                                      # thinner toward the worn top
+        ring.append([bm.verts.new(v) for v in ((x, -th / 2, 0), (x, -th / 2, h - 0.12), (x, -th * 0.31, h),
+                                                (x, th * 0.31, h), (x, th / 2, h - 0.12), (x, th / 2, 0))])
+    fs = []
+    for a_, b_ in zip(ring, ring[1:]):
+        for j in range(5):
+            fs.append(bm.faces.new((a_[j], b_[j], b_[j + 1], a_[j + 1])))
+        fs.append(bm.faces.new((a_[5], b_[5], b_[0], a_[0])))
+    fs.append(bm.faces.new(list(reversed(ring[0]))))
+    fs.append(bm.faces.new(ring[-1]))
+    m._tag(fs, "t_plaster_ochre")
+    for x0, x1 in ((-3.6, -1.2), (0.6, 2.4)):                                    # plaster still on the lower wall
+        for s_ in (-1, 1):
+            m.box("t_plaster", ((x0 + x1) / 2, s_ * 0.48, 0.75), (x1 - x0, 0.03, rng.uniform(0.9, 1.4)))
+    _prism(m, "t_plaster_ochre", (0, 0, 0), L + 0.6, 2.2, 0.55)                  # washed-down mud along the foot
+    for k in range(8):
+        m.box("t_plaster_ochre", (rng.uniform(-4, 4), rng.choice((-1, 1)) * rng.uniform(1.0, 1.8), 0.1),
+              (rng.uniform(0.25, 0.55), rng.uniform(0.2, 0.4), rng.uniform(0.15, 0.3)), rot=(0, 0, rng.uniform(0, 3)))
+    return m.finish()
+
+
+COUNTRY_MODELS += [("NetShed", c_netshed), ("FishRack", c_fishrack), ("LobsterPots", c_lobsterpots), ("Boardwalk", c_boardwalk),
+                   ("BirdBlind", c_birdblind), ("MissionFacade", c_missionfacade), ("AdobeWall", c_adobewall)]   # the west (B1010-B1019)
+
+
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)
 def _dome(m, mat, c, r, h, segs=32, rings=10, r_in=0.0):
     """Half-ellipsoid shell of quads (outside faces), base radius r, height h, optional open top of radius r_in."""
@@ -4058,18 +4407,53 @@ def camp_tent():
     return soften(m.finish(), angle=30.0, recalc=True)
 
 
+def _fire_stone(m, mat, c, s, rnd):
+    """One fieldstone of a fire ring: a squashed, lumpy round rock, flatter on the bottom, never a cube."""
+    from mathutils import noise
+    r = bmesh.ops.create_icosphere(m.bm, subdivisions=2, radius=1.0)
+    vs = r["verts"]
+    off = Vector((rnd.uniform(0, 50), rnd.uniform(0, 50), rnd.uniform(0, 50)))
+    for v in vs:
+        d = v.co.normalized()
+        k = 1.0 + 0.22 * noise.noise(d * 1.6 + off) + 0.08 * noise.noise(d * 4.0 + off)
+        z = d.z * s[2] * k
+        if z < 0:
+            z *= 0.35                                                             # sits on the ground
+        v.co = Vector((c[0] + d.x * s[0] * k, c[1] + d.y * s[1] * k, c[2] + z))
+    m._tag({f for v in vs for f in v.link_faces}, mat)
+
+
 def campfire():
-    """A ring of stones round crossed logs and glowing embers (B514)."""
+    """A ring of rounded fieldstones round crossed, charred logs, a bed of glowing embers and low flames (B514;
+    travelers thread, Dec 24: the stones read as cubes and there was no flame)."""
     import random as _r
     rnd = _r.Random(5)
     m = Mesh("Campfire")
-    for k in range(9):
-        a = 2 * math.pi * k / 9
-        m.box("t_beachrock", (math.cos(a) * 0.55, math.sin(a) * 0.55, 0.08), (0.24, 0.18, 0.17), rot=(rnd.uniform(-0.2, 0.2), 0, a + rnd.uniform(-0.3, 0.3)))
+    n = 11
+    for k in range(n):
+        a = 2 * math.pi * k / n + rnd.uniform(-0.1, 0.1)
+        rr = 0.56 + rnd.uniform(-0.04, 0.05)
+        sz = rnd.uniform(0.85, 1.2)
+        _fire_stone(m, "t_beachrock", (math.cos(a) * rr, math.sin(a) * rr, 0.03),
+                    (0.13 * sz, 0.10 * sz, 0.09 * sz), rnd)
     for k in range(4):
-        a = math.pi * k / 4
-        m.cyl("t_driftwood", (0, 0, 0.1), 0.05, 0.75, sides=7, rot=Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.radians(80), 4, 'Y') @ Matrix.Translation((0, 0, -0.37)))
-    m.cyl("g_ember", (0, 0, 0.02), 0.28, 0.06, sides=10, r1=0.2)
+        a = math.pi * k / 4 + rnd.uniform(-0.15, 0.15)
+        m.cyl("t_driftwood", (0, 0, 0.1), 0.05, 0.75, sides=8, rot=Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.radians(80), 4, 'Y') @ Matrix.Translation((0, 0, -0.37)))
+        for sx in (-1, 1):                                                         # the burnt ends in the middle
+            m.cyl("c_dark", (sx * 0.12 * math.cos(a), sx * 0.12 * math.sin(a), 0.13), 0.053, 0.14, sides=8,
+                  rot=Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.radians(80), 4, 'Y') @ Matrix.Translation((0, 0, -0.07)))
+    m.cyl("c_dark", (0, 0, 0.005), 0.36, 0.03, sides=12, r1=0.32)                  # ash under the fire
+    m.cyl("g_ember", (0, 0, 0.02), 0.28, 0.07, sides=12, r1=0.2)                   # the ember bed
+    for k in range(7):                                                            # glowing coals
+        a = rnd.uniform(0, 2 * math.pi)
+        rr = rnd.uniform(0.05, 0.24)
+        _fire_stone(m, "g_ember", (math.cos(a) * rr, math.sin(a) * rr, 0.08), (0.04, 0.035, 0.03), rnd)
+    for k in range(6):                                                            # low flames: slim tapering tongues
+        a = 2 * math.pi * k / 6 + rnd.uniform(-0.3, 0.3)
+        rr = rnd.uniform(0.0, 0.1)
+        h = rnd.uniform(0.32, 0.55)
+        x, y = math.cos(a) * rr, math.sin(a) * rr
+        m.cyl("g_flame", (x, y, 0.08), rnd.uniform(0.05, 0.08), h, sides=7, r1=0.004)
     return m.finish()
 
 
@@ -4143,8 +4527,18 @@ def export_caves():
         export(cave_system(k), "CaveSystem%d" % k, smooth=True)
 
 
+def export_ridge():
+    import ridge_art                             # Hillside Chapel, Ridge Vineyard, Standing Stones (B1020-B1029)
+    ridge_art.export_ridge(globals())
+
+
 def main():
     global GOODS, shop_goods
+    if RIDGE_ONLY:
+        sign_atlas(json.load(open(os.path.join(DATA, "props.json")))["signs"])
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        export_ridge()
+        return
     if CAVES_ONLY:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         export_caves()
@@ -4233,6 +4627,8 @@ def main():
                                                            ("Ida", "feed", 6.2, "t_brick", "t_roof_brown", None),
                                                            ("Leo", "diner", 6.2, "t_brick", "t_roof_slate", "t_red"),
                                                            ("Horse", "sales", 6.4, "t_brick", "t_roof_brown", "t_green")]):
+        if first in CITY_SHOPS:
+            continue          # B1090: built as a city building by build_city_shops.py
         clear()
         ob, cols = house("Shop_" + first, shop_goods.shop_width(7 + k, theme), shop_goods.shop_depth(7 + k, theme, first), e, wall, roof, True, sh, seed=30 + k, theme=theme, layout=7 + k)
         export(shop_parts(ob), "Shop_" + first)
@@ -4247,6 +4643,8 @@ def main():
                                                            ("Ben", "books", 6.2, "t_siding_sage", "t_roof_brown", "t_red"),
                                                            ("Gwen", "gifts", 6.1, "t_siding_red", "t_roof_slate", "t_white"),
                                                            ("Hotel", "hotel", 6.6, "t_brick", "t_roof_slate", "t_green")]):
+        if first in CITY_SHOPS:
+            continue          # B1090: built as a city building by build_city_shops.py
         clear()
         ob, cols = house("Shop_" + first, shop_goods.shop_width(14 + k, theme), shop_goods.shop_depth(14 + k, theme, first), e, wall, roof, True, sh, seed=40 + k, theme=theme, layout=14 + k)
         export(shop_parts(ob), "Shop_" + first)
@@ -4283,6 +4681,13 @@ def main():
         ob, cols = house("Shop_" + first, shop_goods.shop_width(32 + k, theme), shop_goods.shop_depth(32 + k, theme, first), e, wall, roof, True, sh, seed=70 + k, theme=theme, layout=32 + k)
         export(shop_parts(ob), "Shop_" + first)
         boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
+    # Westport on the west coast road (B1011): Hal's fish market and Opal's general store.
+    for k, (first, theme, e, wall, roof, sh) in enumerate([("Hal", "fish", 6.0, "t_siding_gray", "t_roof_slate", "t_blue"),
+                                                           ("Opal", "general", 6.1, "t_siding_sage", "t_roof_red", "t_white")]):
+        clear()
+        ob, cols = house("Shop_" + first, shop_goods.shop_width(41 + k, theme), shop_goods.shop_depth(41 + k, theme, first), e, wall, roof, True, sh, seed=80 + k, theme=theme, layout=41 + k)
+        export(shop_parts(ob), "Shop_" + first)
+        boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
     # keep the entries of models this run did not build (the sea city's, from --mer-only), so a shop rebuild never
     # drops them
     cpath = os.path.join(DATA, "colliders.json")
@@ -4290,7 +4695,11 @@ def main():
     if os.path.exists(cpath):
         boxes += [e for e in json.load(open(cpath)).get("models", []) if e["m"] not in built]
     json.dump({"models": boxes}, open(cpath, "w"))
-    json.dump({"shops": SHOP_ROOMS}, open(os.path.join(DATA, "shop_rooms.json"), "w"), indent=0)
+    rpath = os.path.join(DATA, "shop_rooms.json")
+    built = {e["m"] for e in SHOP_ROOMS}
+    if os.path.exists(rpath):     # keep the rooms of shops built elsewhere (the city's, build_city_shops.py)
+        SHOP_ROOMS.extend(e for e in json.load(open(rpath)).get("shops", []) if e["m"] not in built)
+    json.dump({"shops": SHOP_ROOMS}, open(rpath, "w"), indent=0)
     if SHOPS_ONLY:
         return
     for old in ("Shop1", "Shop2", "Shop3"):
@@ -4353,6 +4762,7 @@ def main():
     export_mer()
     export_landmarks()
     export_country()
+    export_ridge()
 
 
 def export_mer():

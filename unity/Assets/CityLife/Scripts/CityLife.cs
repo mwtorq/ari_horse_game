@@ -1,0 +1,489 @@
+using System.Collections.Generic;
+using Ranch;
+using UnityEngine;
+
+namespace CityLife
+{
+    /// <summary>
+    /// Life on the city streets (B1050-B1053, user Dec 24 2026: "city needs activity! Too desolate. cars, people,
+    /// horses, etc."). One manager for the whole city grid: cars drive the streets on the right, take turns at every
+    /// crossing (each crossing has its own light cycle) and stop for anyone in their way; walkers go round the blocks
+    /// on the sidewalks and cross at the corners when no car is close; and riders on horseback walk the streets near
+    /// the curb, using the travelers' horses that are not out on the country roads.
+    ///
+    /// Everything comes from small pools built with the scene (CityLifeBuild): only the blocks around the player are
+    /// filled, people and cars come and go out of view, and how many are out follows the clock (busiest at lunch and
+    /// after work, a few at night). Phones and tablets with little memory get smaller pools. The street map (crossings,
+    /// drivable streets, sidewalk corners) is measured in the editor and stored here.
+    /// </summary>
+    public class CityLife : MonoBehaviour
+    {
+        // ------------------------------------------------------------------ street map (CityLifeBuild)
+        public Vector2 center;
+        public float cell = 74f;
+        [Tooltip("Asphalt top and sidewalk (paving) top, world y.")]
+        public float roadY, walkY;
+        [Tooltip("City area: x >= min.x, z >= min.y and x + z >= diagonal.")]
+        public Vector2 min = new Vector2(2480f, 2430f);
+        public float diagonal = 5850f;
+        [Tooltip("Crossings, grid steps from the city center: world = center + (i + 0.5, j + 0.5) * cell.")]
+        public Vector2Int[] nodes = new Vector2Int[0];
+        [Tooltip("Drivable street pieces between neighbouring crossings (indices into nodes).")]
+        public int[] segA = new int[0], segB = new int[0];
+        [Tooltip("Sidewalk corner points (world x, z) and the way into their block (unit x, z).")]
+        public Vector2[] corners = new Vector2[0], cornerIn = new Vector2[0];
+        [Tooltip("Sidewalk pieces between corners: along a block side, or across a street.")]
+        public int[] walkA = new int[0], walkB = new int[0];
+        public bool[] walkCross = new bool[0];
+
+        public CityCar[] cars = new CityCar[0];
+        public CityWalker[] walkers = new CityWalker[0];
+
+        // ------------------------------------------------------------------ rules
+        /// <summary>Cars keep this far right of the street's center line; riders a little nearer the curb.</summary>
+        public const float LaneOff = 2.4f, RideOff = 4.5f;
+        /// <summary>Cars stop this far back from a crossing's center (behind the walkers' crossing).</summary>
+        public const float StopBack = 11f;
+        /// <summary>Light cycle at every crossing (s): east-west green, all red, north-south green, all red.</summary>
+        public const float Cycle = 30f, GreenTime = 12f, RedTime = 3f;
+        public const float CarNear = 70f, CarFar = 240f, CarGone = 275f;
+        public const float WalkNear = 30f, WalkFar = 110f, WalkGone = 125f;
+        public const float RideNear = 80f, RideFar = 200f, RideGone = 270f;
+        public const int MaxRiders = 2;
+        public const float RideFrom = 7f, RideUntil = 19.5f;
+
+        public static CityLife Instance { get; private set; }
+
+        /// <summary>Something cars must not drive into: a person, a horse, a car or the player.</summary>
+        public struct Obstacle { public Vector3 pos; public float r; public Object who; }
+        public readonly List<Obstacle> Obstacles = new List<Obstacle>();
+
+        List<int>[] carAdj, walkAdj;
+        float[] nodeOffset;
+        RanchPlayer player;
+        Travelers.TravelerRoads travelers;
+        readonly List<RanchHorse> horses = new List<RanchHorse>();
+        readonly List<Travelers.TravelerHorse> riders = new List<Travelers.TravelerHorse>();
+        readonly List<Travelers.Traveler> riderPeople = new List<Travelers.Traveler>();
+        static System.Collections.IList visitors;
+        static bool visitorsLooked;
+
+        /// <summary>The travelers' list of riders met off the country roads (TravelerTalk.Visitors): a city rider in it
+        /// gets the Talk button, buying, selling, news and errands like a road traveler (B1058). Found by name, so the
+        /// city still builds while that list is new.</summary>
+        static System.Collections.IList Visitors
+        {
+            get
+            {
+                if (!visitorsLooked)
+                {
+                    visitorsLooked = true;
+                    var f = typeof(Travelers.TravelerTalk).GetField("Visitors", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+                    visitors = f != null ? f.GetValue(null) as System.Collections.IList : null;
+                    if (visitors == null) Debug.Log("[CityLife] no TravelerTalk.Visitors yet: city riders can't be talked to");
+                }
+                return visitors;
+            }
+        }
+        readonly System.Random rng = new System.Random();
+        float tickAt, horsesAt;
+        int carCap, walkerCap;
+        bool inCity;
+
+        void Awake()
+        {
+            Instance = this;
+            Map();
+            // Devices with 3 GB or less (the 9th gen iPad) get smaller pools.
+            bool low = SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize <= 3200;
+            carCap = Mathf.Min(cars.Length, low ? 10 : 17);   // 14 cars and 3 buses (2 buses in the first 10)
+            walkerCap = Mathf.Min(walkers.Length, low ? 16 : 24);
+            foreach (var c in cars) if (c != null) { c.life = this; c.gameObject.SetActive(false); }
+            foreach (var w in walkers) if (w != null) { w.life = this; w.gameObject.SetActive(false); }
+        }
+
+        /// <summary>Which streets and sidewalks meet where (built once; also in the editor for the stills).</summary>
+        void Map()
+        {
+            if (carAdj != null) return;
+            int n = nodes.Length;
+            carAdj = new List<int>[n];
+            for (int i = 0; i < n; i++) carAdj[i] = new List<int>();
+            for (int s = 0; s < segA.Length; s++) { carAdj[segA[s]].Add(s); carAdj[segB[s]].Add(s); }
+            walkAdj = new List<int>[corners.Length];
+            for (int i = 0; i < corners.Length; i++) walkAdj[i] = new List<int>();
+            for (int e = 0; e < walkA.Length; e++) { walkAdj[walkA[e]].Add(e); walkAdj[walkB[e]].Add(e); }
+            nodeOffset = new float[n];
+            for (int i = 0; i < n; i++) nodeOffset[i] = Mathf.Repeat(nodes[i].x * 7.3f + nodes[i].y * 11.9f, Cycle);
+        }
+
+        void OnDestroy() { if (Instance == this) Instance = null; }
+
+        void Start()
+        {
+            player = FindFirstObjectByType<RanchPlayer>();
+            travelers = FindFirstObjectByType<Travelers.TravelerRoads>(FindObjectsInactive.Include);
+            Debug.Log($"[CityLife] {nodes.Length} crossings, {segA.Length} streets, {corners.Length} sidewalk corners, {walkA.Length} sidewalk pieces; pools: {cars.Length} cars, {walkers.Length} walkers");
+        }
+
+        // ------------------------------------------------------------------ map helpers
+
+        public Vector3 NodePos(int n) => new Vector3(center.x + (nodes[n].x + 0.5f) * cell, roadY, center.y + (nodes[n].y + 0.5f) * cell);
+        public Vector3 CornerPos(int c) => new Vector3(corners[c].x, walkY, corners[c].y);
+        public int Other(int seg, int node) => segA[seg] == node ? segB[seg] : segA[seg];
+        public int OtherCorner(int e, int c) => walkA[e] == c ? walkB[e] : walkA[e];
+        public List<int> Streets(int node) => carAdj[node];
+        public List<int> Walks(int corner) => walkAdj[corner];
+
+        public bool InCity(Vector3 p) => p.x >= min.x && p.z >= min.y && p.x + p.z >= diagonal;
+
+        /// <summary>True while traffic going along <paramref name="dir"/> may enter this crossing.</summary>
+        public bool Green(int node, Vector3 dir)
+        {
+            Map();
+            float t = Mathf.Repeat(Time.time + nodeOffset[node], Cycle);
+            bool alongX = Mathf.Abs(dir.x) > Mathf.Abs(dir.z);
+            float half = Cycle * 0.5f;
+            if (!alongX) t -= half;
+            return t >= 0f && t < GreenTime;
+        }
+
+        /// <summary>The crossing a car turns into next, coming from <paramref name="from"/>: mostly straight on,
+        /// sometimes right or left, back only at a dead end.</summary>
+        public int NextNode(int from, int at)
+        {
+            Map();
+            var list = carAdj[at];
+            if (list.Count == 0) return from;
+            Vector3 inDir = (NodePos(at) - NodePos(from)).normalized;
+            int best = -1; float bestScore = -1f;
+            foreach (int s in list)
+            {
+                int o = Other(s, at);
+                if (o == from && list.Count > 1) continue;
+                Vector3 d = (NodePos(o) - NodePos(at)).normalized;
+                float dot = Vector3.Dot(inDir, d);
+                float weight = dot > 0.5f ? 0.6f : dot < -0.5f ? 0.02f : 0.22f;
+                float score = weight * (float)rng.NextDouble() + weight * 0.25f;
+                if (score > bestScore) { bestScore = score; best = o; }
+            }
+            return best < 0 ? from : best;
+        }
+
+        public int NextCorner(int from, int at, out bool cross)
+        {
+            Map();
+            cross = false;
+            var list = walkAdj[at];
+            if (list.Count == 0) return from;
+            int pick = -1; float bestScore = -1f;
+            foreach (int e in list)
+            {
+                int o = OtherCorner(e, at);
+                if (o == from && list.Count > 1) continue;
+                float score = (float)rng.NextDouble() * (walkCross[e] ? 0.55f : 1f);
+                if (score > bestScore) { bestScore = score; pick = e; }
+            }
+            if (pick < 0) return from;
+            cross = walkCross[pick];
+            return OtherCorner(pick, at);
+        }
+
+        /// <summary>A moving car within <paramref name="reach"/> of the line a to b.</summary>
+        public bool CarClose(Vector3 a, Vector3 b, float reach)
+        {
+            foreach (var c in cars)
+            {
+                if (c == null || !c.gameObject.activeSelf) continue;
+                Vector3 p = c.transform.position;
+                // A car standing at its red light is no danger: walkers cross in front of it.
+                if (Flat(Closest(a, b, p) - p).magnitude < reach && c.Speed > 0.5f) return true;
+            }
+            return false;
+        }
+
+        public static Vector3 Closest(Vector3 a, Vector3 b, Vector3 p)
+        {
+            Vector3 ab = b - a;
+            float t = Mathf.Clamp01(Vector3.Dot(p - a, ab) / Mathf.Max(1e-4f, ab.sqrMagnitude));
+            return a + ab * t;
+        }
+
+        public static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
+
+        public static bool Seen(Camera cam, Vector3 p, float far = 160f)
+        {
+            if (cam == null) return false;
+            Vector3 v = cam.WorldToViewportPoint(p);
+            return v.z > 0f && v.z < far && v.x > -0.1f && v.x < 1.1f && v.y > -0.1f && v.y < 1.1f;
+        }
+
+        public Vector3 PlayerPos
+        {
+            get
+            {
+                if (player == null) return Camera.main != null ? Camera.main.transform.position : Vector3.zero;
+                return player.Riding && player.Mount != null ? player.Mount.transform.position : player.transform.position;
+            }
+        }
+
+        // ------------------------------------------------------------------ how busy
+
+        float Hour => RanchClock.Instance != null ? RanchClock.Instance.hour : 12f;
+
+        /// <summary>Share of the pool out on the streets at an hour: a city is never quite empty.</summary>
+        public static float Busy(float h, bool cars)
+        {
+            var s = World.WorldCrowd.Share(Mathf.Repeat(h, 24f));
+            float day = Mathf.Lerp(s.x, s.y, 0.6f);
+            float night = cars ? 0.18f : 0.08f;
+            return Mathf.Clamp01(Mathf.Max(night, cars ? 0.35f + day * 0.65f : 0.2f + day * 0.8f));
+        }
+
+        // ------------------------------------------------------------------ the loop
+
+        void Update()
+        {
+            // Who cars must not drive into, every frame (a few dozen at most).
+            Obstacles.Clear();
+            if (!inCity && Time.time < tickAt) return;
+            Vector3 me = PlayerPos;
+            if (player != null) Obstacles.Add(new Obstacle { pos = me, r = player.Riding ? 0.6f : 0.4f, who = player });
+            foreach (var v in Vehicles.VehicleDrive.All)
+                if (v != null && v.isActiveAndEnabled && Flat(v.transform.position - me).sqrMagnitude < 90000f)
+                    Obstacles.Add(new Obstacle { pos = v.transform.position, r = 1.2f, who = v });
+            foreach (var h in horses)
+                if (h != null && h.isActiveAndEnabled && (player == null || h != player.Mount))
+                    Obstacles.Add(new Obstacle { pos = h.transform.position, r = 0.6f, who = h });
+            if (travelers != null)
+                foreach (var th in travelers.pool)
+                    if (th != null && th.gameObject.activeInHierarchy)
+                        Obstacles.Add(new Obstacle { pos = th.transform.position + th.transform.forward * 0.4f, r = 0.65f, who = th });
+            foreach (var w in walkers)
+                if (w != null && w.gameObject.activeSelf) Obstacles.Add(new Obstacle { pos = w.transform.position, r = 0.4f, who = w });
+            foreach (var c in cars)
+                if (c != null && c.gameObject.activeSelf) Obstacles.Add(new Obstacle { pos = c.transform.position, r = c.halfWidth, who = c });
+
+            if (Time.time < tickAt) return;
+            tickAt = Time.time + 0.5f;
+            bool was = inCity;
+            inCity = InCity(me) || NearCity(me, 150f);
+            if (!inCity)
+            {
+                if (was) ClearAll();
+                return;
+            }
+            if (Time.time >= horsesAt)
+            {
+                horsesAt = Time.time + 6f;
+                horses.Clear();
+                foreach (var h in FindObjectsByType<RanchHorse>(FindObjectsSortMode.None))
+                    if (Flat(h.transform.position - me).sqrMagnitude < 250f * 250f) horses.Add(h);
+            }
+            var cam = Camera.main;
+            float hour = Hour;
+            Tend<CityCar>(cars, carCap, Busy(hour, true), CarGone, cam, me, SpawnCar);
+            Tend<CityWalker>(walkers, walkerCap, Busy(hour, false), WalkGone, cam, me, SpawnWalker);
+            TendRiders(cam, me, hour);
+        }
+
+        bool NearCity(Vector3 p, float m) => p.x >= min.x - m && p.z >= min.y - m && p.x + p.z >= diagonal - m;
+
+        void ClearAll()
+        {
+            foreach (var c in cars) if (c != null) c.gameObject.SetActive(false);
+            foreach (var w in walkers) if (w != null) w.gameObject.SetActive(false);
+            for (int i = riders.Count - 1; i >= 0; i--) Release(i);
+        }
+
+        void Tend<T>(T[] pool, int cap, float share, float gone, Camera cam, Vector3 me, System.Func<T, Vector3, Camera, bool> spawn) where T : Component
+        {
+            int want = Mathf.RoundToInt(cap * share), out_ = 0;
+            for (int i = 0; i < pool.Length; i++)
+            {
+                var c = pool[i];
+                if (c == null || !c.gameObject.activeSelf) continue;
+                float d = Flat(c.transform.position - me).magnitude;
+                bool seen = Seen(cam, c.transform.position + Vector3.up, 200f);
+                bool over = out_ >= want || (c is CityWalker cw && cw.child && (Hour < 8f || Hour >= 19f));   // children are home by 7 PM
+                if ((!seen && (d > gone || over)) || d > gone * 1.5f || i >= cap) { c.gameObject.SetActive(false); continue; }
+                out_++;
+            }
+            // Bring out at most two a tick, so a street fills over a few seconds rather than all at once.
+            for (int k = 0, tries = 0; out_ < want && k < 2 && tries < 4; tries++)
+            {
+                T free = null;
+                for (int i = 0; i < cap && i < pool.Length; i++) if (pool[i] != null && !pool[i].gameObject.activeSelf) { free = pool[i]; break; }
+                if (free == null) break;
+                if (spawn(free, me, cam)) { out_++; k++; }
+            }
+        }
+
+        bool SpawnCar(CityCar car, Vector3 me, Camera cam)
+        {
+            if (segA.Length == 0) return false;
+            for (int tries = 0; tries < 12; tries++)
+            {
+                int s = rng.Next(segA.Length);
+                bool fwd = rng.Next(2) == 0;
+                int a = fwd ? segA[s] : segB[s], b = fwd ? segB[s] : segA[s];
+                Vector3 pa = NodePos(a), pb = NodePos(b);
+                Vector3 dir = (pb - pa).normalized, right = new Vector3(dir.z, 0f, -dir.x);
+                float len = Vector3.Distance(pa, pb) - 2f * StopBack;
+                float along = (float)rng.NextDouble() * len;
+                Vector3 p = pa + dir * (StopBack + along) + right * LaneOff;
+                float d = Flat(p - me).magnitude;
+                if (d < CarNear || d > CarFar) continue;
+                if (Seen(cam, p + Vector3.up, 150f)) continue;
+                if (Crowded(p, 14f)) continue;
+                car.gameObject.SetActive(true);
+                car.Begin(a, b, along);
+                return true;
+            }
+            return false;
+        }
+
+        bool SpawnWalker(CityWalker w, Vector3 me, Camera cam)
+        {
+            if (walkA.Length == 0) return false;
+            for (int tries = 0; tries < 12; tries++)
+            {
+                int e = rng.Next(walkA.Length);
+                if (walkCross[e]) continue;
+                bool fwd = rng.Next(2) == 0;
+                int a = fwd ? walkA[e] : walkB[e], b = fwd ? walkB[e] : walkA[e];
+                float t = (float)rng.NextDouble();
+                Vector3 p = Vector3.Lerp(CornerPos(a), CornerPos(b), t);
+                float d = Flat(p - me).magnitude;
+                if (d < WalkNear || d > WalkFar) continue;
+                if (d < 70f && Seen(cam, p + Vector3.up, 200f)) continue;
+                bool crowded = false;
+                foreach (var o in walkers) if (o != null && o.gameObject.activeSelf && Flat(o.transform.position - p).sqrMagnitude < 9f) crowded = true;
+                if (crowded) continue;
+                if (w.child && (Hour < 8f || Hour >= 19f)) return false;
+                w.gameObject.SetActive(true);
+                w.Begin(a, b, t);
+                return true;
+            }
+            return false;
+        }
+
+        bool Crowded(Vector3 p, float r)
+        {
+            foreach (var c in cars) if (c != null && c.gameObject.activeSelf && Flat(c.transform.position - p).sqrMagnitude < r * r) return true;
+            return false;
+        }
+
+        // ------------------------------------------------------------------ riders (B1052)
+
+        void TendRiders(Camera cam, Vector3 me, float hour)
+        {
+            bool day = hour >= RideFrom && hour < RideUntil;
+            for (int i = riders.Count - 1; i >= 0; i--)
+            {
+                var h = riders[i];
+                if (h == null || !h.gameObject.activeSelf) { Release(i); continue; }
+                var who = riderPeople[i];
+                bool talking = who != null && Travelers.TravelerTalk.Talking == who;
+                float d = Flat(h.transform.position - me).magnitude;
+                bool seen = Seen(cam, h.transform.position + Vector3.up, 200f);
+                if (!talking && !seen && (d > RideGone || !day || h.Arrived)) { Release(i); continue; }
+                // Holds back for a car stopped across its way, or for the player standing in front of the horse.
+                h.hold = h.Arrived || talking || Blocked(h);
+                h.easy = d < 20f;
+            }
+            if (!day || riders.Count >= MaxRiders || travelers == null || segA.Length == 0) return;
+            if (rng.Next(100) > 12) return;                                 // now and then, not all at once
+            Travelers.TravelerHorse free = null;
+            foreach (var th in travelers.pool) if (th != null && !th.gameObject.activeSelf) { free = th; break; }
+            if (free == null) return;
+            for (int tries = 0; tries < 10; tries++)
+            {
+                int s = rng.Next(segA.Length);
+                bool fwd = rng.Next(2) == 0;
+                int a = fwd ? segA[s] : segB[s], b = fwd ? segB[s] : segA[s];
+                Vector3 pa = NodePos(a), pb = NodePos(b);
+                Vector3 dir = (pb - pa).normalized, right = new Vector3(dir.z, 0f, -dir.x);
+                Vector3 p = (pa + pb) * 0.5f + right * RideOff;
+                float d = Flat(p - me).magnitude;
+                if (d < RideNear || d > RideFar || Seen(cam, p + Vector3.up, 200f) || Crowded(p, 12f)) continue;
+                var path = RidePath(a, b, 10 + rng.Next(8));
+                path[0] = p;
+                var t = Travelers.Traveler.Make(rng, free);
+                free.gameObject.SetActive(true);
+                free.Begin(path, rng.Next(64), t.english);
+                free.pace = 1;
+                free.Seat(t.girl);
+                t.Dress();
+                riders.Add(free);
+                riderPeople.Add(t);
+                if (t.horse == null) t.horse = free;
+                Visitors?.Add(t);
+                Debug.Log($"[CityLife] {t.name} rides through the city at {p.x:0},{p.z:0}, {d:0} m away");
+                return;
+            }
+        }
+
+        bool Blocked(Travelers.TravelerHorse h)
+        {
+            Vector3 f = Flat(h.transform.forward).normalized, at = h.transform.position;
+            foreach (var o in Obstacles)
+            {
+                if (o.who == h) continue;
+                if (o.who is CityWalker) continue;                           // people step aside for a horse
+                Vector3 v = Flat(o.pos - at);
+                float ahead = Vector3.Dot(v, f);
+                if (ahead < 0.5f || ahead > 4.5f) continue;
+                if (Mathf.Abs(Vector3.Dot(v, new Vector3(f.z, 0f, -f.x))) > o.r + 0.6f) continue;
+                if (o.who is CityCar c && c.Speed > 0.5f) continue;          // a moving car is about to pass
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>A walk through the streets near the curb: from a to b, then on from crossing to crossing.</summary>
+        List<Vector3> RidePath(int a, int b, int legs)
+        {
+            var pts = new List<Vector3>();
+            int from = a, at = b;
+            Vector3 d1 = (NodePos(b) - NodePos(a)).normalized;
+            for (int k = 0; k < legs; k++)
+            {
+                int next = NextNode(from, at);
+                Vector3 c = NodePos(at);
+                Vector3 d2 = (NodePos(next) - c).normalized;
+                Vector3 r1 = new Vector3(d1.z, 0f, -d1.x), r2 = new Vector3(d2.z, 0f, -d2.x);
+                if (Vector3.Dot(d1, d2) > 0.5f) { pts.Add(c - d1 * 9f + r1 * RideOff); pts.Add(c + d2 * 9f + r2 * RideOff); }
+                else if (Vector3.Dot(d1, d2) < -0.5f) { pts.Add(c + r1 * RideOff); pts.Add(c + r2 * RideOff); }
+                else
+                {
+                    pts.Add(c - d1 * 9f + r1 * RideOff);
+                    pts.Add(c + r1 * RideOff + r2 * RideOff);
+                    pts.Add(c + d2 * 9f + r2 * RideOff);
+                }
+                from = at; at = next; d1 = d2;
+            }
+            pts.Insert(0, Vector3.zero);
+            for (int i = 0; i < pts.Count; i++) pts[i] = new Vector3(pts[i].x, 0f, pts[i].z);
+            return pts;
+        }
+
+        void Release(int i)
+        {
+            var h = riders[i];
+            var who = riderPeople[i];
+            riders.RemoveAt(i);
+            riderPeople.RemoveAt(i);
+            if (who != null)
+            {
+                Visitors?.Remove(who);
+                Travelers.TravelerTalk.Left(who);
+            }
+            if (h == null) return;
+            h.hold = false;
+            h.follow = null;
+            h.Unseat();
+            h.gameObject.SetActive(false);
+        }
+    }
+}

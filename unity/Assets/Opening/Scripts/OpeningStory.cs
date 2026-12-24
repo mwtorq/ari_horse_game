@@ -136,6 +136,7 @@ namespace Opening
             // Skippable from the second time the opening starts on this device, even if the first never reached
             // its end (B586; user, Dec 24 2026: "There is no skip button on subsequent viewings").
             seenBefore = PlayerPrefs.GetInt(SeenKey, 0) == 1;
+            RememberPlace();
             PlayerPrefs.SetInt(SeenKey, 1);
             PlayerPrefs.Save();
             Running = true; MuteWorld(true); QuietGameGui(true); StartCoroutine(Run());
@@ -507,6 +508,14 @@ namespace Opening
             EndStage();
             panel = null;
             card = "";
+            // Watched again and skipped: straight back to where you were, no drive to the ranch.
+            if (rewatch)
+            {
+                if (camera3d != null) camera3d.fieldOfView = camFov;
+                End();
+                OpeningFade.FromBlack(0.8f);
+                yield break;
+            }
             // The car ride in, when the car was built; otherwise the flight down to the player's eyes.
             var car = SpawnCar();
             if (car != null)
@@ -559,6 +568,51 @@ namespace Opening
         /// new device, the first profile) the opening can't be skipped; afterwards it always can (user rule,
         /// Dec 23, 2026, B586). A second profile on the device can always skip.</summary>
         const string SeenKey = "opening_played_on_device";
+        const string DoneKey = "opening_done";      // per profile: this game has had its opening
+
+        // Watching the story again later in a game (from the menu, at any time and place) must not move you to the
+        // ranch (user, Dec 24 2026: "watching opening scene should not automatically teleport you to the ranch ...
+        // when watched at a random time in the game from a random place"). Only a new game ends there.
+        bool rewatch;
+        Vector3 backPos; Quaternion backRot;
+        float backHour = -1f; int backDay;
+        bool carWasSet; Vector3 carPos0; Quaternion carRot0; bool carActive0;
+
+        static bool GameHadOpening()
+        {
+            if (RanchStore.GetInt(DoneKey, 0) == 1) return true;
+            // Saves from before this key: the opening parks the family car and saves that spot.
+            var d = FamilyCar.Drive;
+            return d != null && !string.IsNullOrEmpty(d.saveKey) && RanchStore.GetInt(d.saveKey + "_set", 0) == 1;
+        }
+
+        void RememberPlace()
+        {
+            rewatch = GameHadOpening();
+            if (!rewatch) return;
+            var player = FindFirstObjectByType<RanchPlayer>();
+            if (player != null) { backPos = player.transform.position; backRot = player.transform.rotation; }
+            var clock = RanchClock.Instance;
+            if (clock != null) { backHour = clock.hour; backDay = clock.day; }
+            var car = FamilyCar.Drive;
+            if (car != null) { carWasSet = true; carPos0 = car.transform.position; carRot0 = car.transform.rotation; carActive0 = car.gameObject.activeSelf; }
+            Debug.Log($"[Opening] watched again: back to {backPos} at {backHour:0.0} h when it ends");
+        }
+
+        void ReturnToPlace()
+        {
+            var player = FindFirstObjectByType<RanchPlayer>();
+            if (player != null && backPos != Vector3.zero) player.transform.SetPositionAndRotation(backPos, backRot);
+            var clock = RanchClock.Instance;
+            if (clock != null && backHour >= 0f) { clock.hour = backHour; clock.day = backDay; }
+            var car = FamilyCar.Drive;
+            if (car != null && carWasSet)
+            {
+                car.transform.SetPositionAndRotation(carPos0, carRot0);
+                car.gameObject.SetActive(carActive0);
+                FamilyCar.Borrow(false);
+            }
+        }
         static bool seenBefore;
         static bool CanSkip => seenBefore || ManyProfiles();
 
@@ -576,8 +630,9 @@ namespace Opening
             PlayerPrefs.Save();
             MuteWorld(false);
             EndStage();
-            // Give the family car back: parked by the house (where the drive ends) and drivable.
-            if (FamilyCar.Drive != null)
+            if (rewatch) ReturnToPlace();
+            // A new game: the family car stays parked by the house (where the drive ends) and drivable.
+            else if (FamilyCar.Drive != null)
             {
                 FamilyCar.Show(true);
                 if (!carParked) FamilyCar.ParkAtHouse();
@@ -590,6 +645,7 @@ namespace Opening
                 cam.localPosition = camLocalPos;
                 cam.localRotation = camLocalRot;
             }
+            RanchStore.SetInt(DoneKey, 1);
             var cb = done;
             done = null;
             Destroy(gameObject);
@@ -631,6 +687,7 @@ namespace Opening
             var sun = RenderSettings.sun;
             Color sunColor = sun != null ? sun.color : Color.white;
             float sunInt = sun != null ? sun.intensity : 1f;
+            Debug.Log($"[Opening] farm photos from {pos} looking {rot * Vector3.forward}");
             for (int i = 0; i < 2; i++)
             {
                 bool repaired = i == 0;
@@ -666,32 +723,44 @@ namespace Opening
             Vector3 mid = (bb.center + hb.center) * 0.5f;
             Vector3 span = hb.center - bb.center; span.y = 0f;
             Vector3 side = Vector3.Cross(Vector3.up, span.normalized);
-            // Stand on the side the player starts on (the front of the yard).
-            var player = FindFirstObjectByType<RanchPlayer>();
-            if (player != null)
-            {
-                Vector3 toPlayer = player.transform.position - mid; toPlayer.y = 0f;
-                if (Vector3.Dot(side, toPlayer) < 0f) side = -side;
-            }
+            // Stand at the front of the yard, on the side the drive comes in. (It used the player's side, which
+            // is any side at all when the story is watched again from somewhere else in the world.)
+            OpeningDrive.Pose(OpeningDrive.Length, null, out var driveEnd, out _, out _);
+            Vector3 toFront = driveEnd - mid; toFront.y = 0f;
+            if (toFront.sqrMagnitude > 1f && Vector3.Dot(side, toFront) < 0f) side = -side;
             float width = span.magnitude + Mathf.Max(bb.extents.x, bb.extents.z) + Mathf.Max(hb.extents.x, hb.extents.z);
             float dist = Mathf.Clamp(width * 0.5f / Mathf.Tan(29f * Mathf.Deg2Rad) + 4f, 18f, 70f);
             pos = mid + side * dist;
-            float ground = mid.y - Mathf.Min(bb.extents.y, hb.extents.y);
-            var terrain = Terrain.activeTerrain;
-            if (terrain != null) ground = terrain.SampleHeight(pos) + terrain.transform.position.y;
-            else if (Physics.Raycast(pos + Vector3.up * 200f, Vector3.down, out var hit, 400f)) ground = hit.point.y;
+            // The ground under the ranch itself (Terrain.activeTerrain is whichever world tile loaded last, which
+            // put the camera under a hill or among the trees: the "pictures of trees", Dec 24 2026).
+            float ground = OpeningDrive.Ground(pos);
             pos.y = ground + 1.65f;
-            Vector3 look = mid; look.y = ground + Mathf.Min(bb.size.y, hb.size.y) * 0.45f;
+            Vector3 look = mid; look.y = OpeningDrive.Ground(mid) + Mathf.Min(bb.size.y, hb.size.y) * 0.45f;
+            // Nothing between the camera and the buildings: step in toward them past any tree or fence in the way.
+            for (int k = 0; k < 8; k++)
+            {
+                Vector3 to = look - pos;
+                if (!Physics.Raycast(pos, to.normalized, out var block, to.magnitude, ~0, QueryTriggerInteraction.Ignore)) break;
+                if (block.transform.IsChildOf(barn.transform) || block.transform.IsChildOf(house.transform)) break;
+                if (block.collider is TerrainCollider) { pos.y += 1.5f; continue; }
+                if (Vector3.Distance(pos, mid) < 14f) break;
+                pos = Vector3.MoveTowards(pos, new Vector3(mid.x, pos.y, mid.z), Mathf.Max(2f, Vector3.Distance(pos, block.point) + 1.5f));
+                pos.y = OpeningDrive.Ground(pos) + 1.65f;
+            }
             rot = Quaternion.LookRotation(look - pos, Vector3.up);
             return true;
         }
 
         static Bounds Footprint(Transform t)
         {
-            var rs = t.GetComponentsInChildren<Renderer>();
-            if (rs.Length == 0) return new Bounds(t.position, Vector3.one * 8f);
-            Bounds b = rs[0].bounds;
-            foreach (var r in rs) if (r.enabled && r.gameObject.activeInHierarchy) b.Encapsulate(r.bounds);
+            bool any = false;
+            Bounds b = new Bounds(t.position, Vector3.one * 8f);
+            foreach (var r in t.GetComponentsInChildren<Renderer>())
+            {
+                if (!r.enabled || !r.gameObject.activeInHierarchy) continue;
+                if (r.bounds.size.magnitude > 120f) continue;            // a far-off piece (pasture, lane) would widen the view to the woods
+                if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds);
+            }
             return b;
         }
 
@@ -727,6 +796,7 @@ namespace Opening
                 int pw = low ? 640 : 1024, ph = low ? 480 : 768;
                 var rt = new RenderTexture(pw, ph, 16, RenderTextureFormat.ARGB32) { name = "Farm photo" };
                 rt.Create();
+                c.farClipPlane = Mathf.Max(c.farClipPlane, 600f);
                 var request = new RenderPipeline.StandardRequest { destination = rt };
                 if (RenderPipeline.SupportsRenderRequest(c, request)) RenderPipeline.SubmitRenderRequest(c, request);
                 else { c.targetTexture = rt; c.Render(); c.targetTexture = null; }
@@ -988,12 +1058,12 @@ namespace Opening
             endingAt = Time.unscaledTime;
             // You step out: the view comes down from the yard to your own eyes by the driver's door, with no fade
             // (B589). Skipped, or with no player to stand there, it fades as before.
-            bool stepped = !skip && stoppedAt >= 0f && StepOut(car);
+            bool stepped = !skip && !rewatch && stoppedAt >= 0f && StepOut(car);
             if (stepped) yield return GlideToEyes(2.4f, car.transform.position + Vector3.up * 0.9f);
             else yield return Fade(1f, 0.8f);
             if (carSrc != null) { carSrc.Stop(); Destroy(carSrc); }
             if (car != FamilyCar.Car) Destroy(car.gameObject);
-            else carParked = true;      // it stays where it stopped, by the house
+            else carParked = !rewatch;  // a new game: it stays where it stopped, by the house
             if (camera3d != null) camera3d.fieldOfView = camFov;
             if (!stepped) OpeningFade.FromBlack(1.2f);
             End();

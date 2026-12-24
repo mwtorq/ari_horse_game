@@ -130,10 +130,12 @@ namespace Theater
             Part(g.transform, "Board Edge", BoxMesh(new Vector3(0.49f, 0.02f, 0.045f)), white, new Vector3(0f, 0.89f, 0f));
             Part(g.transform, "Post", BoxMesh(new Vector3(0.07f, 0.4f, 0.07f)), white, new Vector3(0f, 0.2f, -0.04f));
             Part(g.transform, "Foot", BoxMesh(new Vector3(0.34f, 0.04f, 0.3f)), white, new Vector3(0f, 0.02f, -0.04f));
+            for (int face = 0; face < 2; face++)                            // painted on both faces, so the house reads it too
+            {
             var t = new GameObject("Letter");
             t.transform.SetParent(g.transform, false);
-            t.transform.localPosition = new Vector3(0f, 0.62f, 0.019f);
-            t.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            t.transform.localPosition = new Vector3(0f, 0.62f, face == 0 ? 0.019f : -0.019f);
+            t.transform.localRotation = Quaternion.Euler(0f, face == 0 ? 180f : 0f, 0f);
             var tm = t.AddComponent<TextMesh>();
             tm.font = HorseChapter.Fonts.GameFont.Regular;
             tm.fontSize = 96;
@@ -147,6 +149,7 @@ namespace Theater
             if (tm.font != null) mr.sharedMaterial = tm.font.material;
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             mr.receiveShadows = false;
+            }
         }
 
         // Liberty: three drum pedestals beside the marks (never on them, nor on the lines between them), urns in front.

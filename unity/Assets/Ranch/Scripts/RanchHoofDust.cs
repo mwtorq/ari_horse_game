@@ -37,7 +37,7 @@ namespace Ranch
 
         /// <summary>True on bare ground that throws dust: a terrain layer of dirt, sand, gravel or a path under the
         /// hoof, outside winter (snow).</summary>
-        static bool Dry(Vector3 at)
+        internal static bool Dry(Vector3 at)
         {
             if (global::Rider.Seasons.Now == global::Rider.Seasons.Season.Winter) return false;
             foreach (var t in Terrain.activeTerrains)
