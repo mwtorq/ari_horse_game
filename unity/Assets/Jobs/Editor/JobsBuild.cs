@@ -55,7 +55,8 @@ namespace Jobs.EditorTools
                     ("R:H_wooden_crate_01", 12.6f, 15.4f, 0f), ("R:H_wooden_crate_01", 13.2f, 12.8f, 20f), ("Planter", 9f, 6f, 0f), ("Planter", 9f, 21f, 0f),
                     ("SignBoard", 9.5f, 12f, 90f), ("StreetLamp", 8f, 16f, 0f),
                     ("FairTent", 12f, 19.5f, 0f), ("Barrel", 10.6f, 16.8f, 0f), ("RoadSignHorse", 8.5f, 10.5f, 0f), ("HitchRail", 8f, 23f, 0f),
-                    ("Bench", 9f, 25.5f, 90f), ("TrashCan", 9f, 23.8f, 0f), ("FlowerPot", 13.8f, 11.6f, 0f), ("FlowerPot", 13.8f, 22f, 0f), ("TreeGrate", 7f, 4f, 0f) },
+                    ("Bench", 9f, 25.5f, 90f), ("TrashCan", 9f, 23.8f, 0f), ("FlowerPot", 13.8f, 11.6f, 0f), ("FlowerPot", 13.8f, 22f, 0f), ("TreeGrate", 7f, 4f, 0f),
+                    ("Banner0", 8.2f, 7.5f, 0f), ("Banner1", 8.2f, 13f, 0f), ("Banner0", 8.2f, 18.5f, 0f), ("Banner1", 8.2f, 21.5f, 0f), ("Banner0", 8.2f, 27f, 0f) },
                 coworker = ("Marcus", "Background_Male_Adult_14", "fan shop", 12f, 11.5f) },
             new Site { id = "park", name = "Central Park", x = 3709f, z = 3609f, face = 0f,
                 kit = new[] { ("HitchRail", 30f, 5f, 0f), ("WaterTrough", 30f, 8.5f, 0f), ("Bench", 29f, -4f, 180f),
@@ -100,6 +101,10 @@ namespace Jobs.EditorTools
                         {
                             try { JobsBales.Stack(t, At(t, k.o, k.s), site.face + k.turn, seed++, k.model == "HayBig"); props++; }
                             catch (Exception e) { Debug.LogWarning("[Jobs] bales skipped, plain stack instead: " + e.Message); if (Town("HayStack", At(t, k.o, k.s), site.face + k.turn, t) != null) props++; }
+                        }
+                        else if (k.model.StartsWith("Banner"))
+                        {
+                            if (JobsBanners.Make(t, At(t, k.o, k.s), site.face + k.turn, k.model == "Banner1" ? 1 : 0) != null) props++;
                         }
                         else if (k.model.StartsWith("R:"))
                         {
@@ -272,6 +277,7 @@ namespace Jobs.EditorTools
         // ------------------------------------------------------------------ stills
 
         static readonly List<SkinnedMeshRenderer> hidden = new List<SkinnedMeshRenderer>();
+        static readonly List<MonoBehaviour> paused = new List<MonoBehaviour>();
 
         /// <summary>Skinning doesn't run in a batch-mode editor, so a person renders in the bind pose (arms out).
         /// Put each coworker in the idle pose and render baked copies of their meshes, as the people stills do.</summary>
@@ -284,9 +290,14 @@ namespace Jobs.EditorTools
                 try
                 {
                     anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                    foreach (var mb in anim.GetComponentsInChildren<MonoBehaviour>()) if (mb.enabled) { mb.enabled = false; paused.Add(mb); }    // no wander or look-at during the pose
+                    Debug.Log($"[Jobs] pose {anim.name}: controller {(anim.runtimeAnimatorController != null ? anim.runtimeAnimatorController.name : "none")}, Idle state {anim.HasState(0, Animator.StringToHash("Idle"))}, layers {anim.layerCount}");
                     anim.Rebind();
                     foreach (var p in anim.parameters) if (p.name == "Speed") anim.SetFloat("Speed", 0f);
-                    anim.Play("Idle", 0, 0.2f + 0.3f * n++);
+                    anim.applyRootMotion = false;
+                    float t0 = (0.2f + 0.3f * n++) % 1f;
+                    anim.Play("Idle", 0, t0);
+                    if (anim.layerCount > 1) { anim.SetLayerWeight(1, 0f); anim.Play("Idle", 1, t0); }     // as PeopleShots.Pose
                     anim.Update(0f);
                     anim.Update(0f);
                     foreach (var smr in anim.GetComponentsInChildren<SkinnedMeshRenderer>())
@@ -312,6 +323,8 @@ namespace Jobs.EditorTools
         {
             foreach (var go in copies) { UnityEngine.Object.DestroyImmediate(go.GetComponent<MeshFilter>().sharedMesh); UnityEngine.Object.DestroyImmediate(go); }
             foreach (var smr in hidden) if (smr != null) smr.enabled = true;
+            foreach (var mb in paused) if (mb != null) mb.enabled = true;
+            paused.Clear();
             hidden.Clear();
         }
 
@@ -353,9 +366,16 @@ namespace Jobs.EditorTools
                     t.gameObject.SetActive(false);
                     render(cam, Path.Combine(dir, $"jobs-{id}-before.png"));
                     t.gameObject.SetActive(true);
+                    // The horses tied at the plaza and the vet are made near the player in the game (Jobs.JobHorses).
+                    GameObject horse = id == "plaza" ? Jobs.JobHorses.Make(0) : id == "vet" ? Jobs.JobHorses.Make(1) : null;
+                    if (horse != null)
+                    {
+                        var hb = horse.GetComponentInChildren<Renderer>() != null ? horse.GetComponentInChildren<Renderer>().bounds : new Bounds(horse.transform.position, Vector3.zero);
+                        Debug.Log($"[Jobs] still {id}: tied horse {horse.name} at {horse.transform.position}, size {hb.size}, in view {cam.WorldToViewportPoint(hb.center)}");
+                    }
                     var baked = BakePeople(t);                  // coworkers standing at ease, not in the bind pose
                     try { render(cam, Path.Combine(dir, $"jobs-{id}-after.png")); }
-                    finally { Unbake(baked); }
+                    finally { Unbake(baked); if (horse != null) UnityEngine.Object.DestroyImmediate(horse); }
                 }
             }
             finally

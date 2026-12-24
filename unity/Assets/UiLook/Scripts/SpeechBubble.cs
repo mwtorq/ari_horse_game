@@ -33,6 +33,13 @@ namespace HorseChapter.UiLook
 
         int Limit => LineLimit > 0 ? LineLimit : int.MaxValue;
 
+        // The safe area, or the whole screen where none is reported (an empty rect in some editor runs).
+        static Rect Safe()
+        {
+            Rect s = GameScreen.safeArea;
+            return s.width >= 1f && s.height >= 1f ? s : new Rect(0f, 0f, GameScreen.width, GameScreen.height);
+        }
+
         static float Overlap(Rect a, Rect b)
         {
             float w = Mathf.Min(a.xMax, b.xMax) - Mathf.Max(a.xMin, b.xMin), h = Mathf.Min(a.yMax, b.yMax) - Mathf.Max(a.yMin, b.yMin);
@@ -70,7 +77,7 @@ namespace HorseChapter.UiLook
             Styles(unit);
             float u = unit;
             bool docked = DockToEdge && !head.HasValue;
-            float w = docked ? Mathf.Min(GameScreen.safeArea.width * 0.84f, u * 46f) : Mathf.Min(GameScreen.width * 0.64f, u * 36f);
+            float w = docked ? Mathf.Min(Safe().width * 0.84f, u * 46f) : Mathf.Min(GameScreen.width * 0.64f, u * 36f);
             float pad = u * 1.0f;
             float inner = w - pad * 2f;
             if (!Mathf.Approximately(inner, pagedWidth)) Paginate(inner);
@@ -111,7 +118,7 @@ namespace HorseChapter.UiLook
             }
             else if (docked)
             {
-                Rect safe = GameScreen.safeArea;                                   // bottom-left origin
+                Rect safe = Safe();                                                 // bottom-left origin
                 float x = safe.x + (safe.width - w) * 0.5f;
                 var low = new Rect(x, GameScreen.height - safe.y - BottomInset - u * 0.8f - h, w, h);
                 var high = new Rect(x, GameScreen.height - safe.yMax + TopInset + u * 1.9f, w, h);

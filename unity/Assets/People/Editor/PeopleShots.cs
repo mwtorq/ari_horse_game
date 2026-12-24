@@ -114,6 +114,17 @@ namespace People.EditorTools
                         Pose(anim, "Idle", 0.25f, 0f);
                         Face(cam, anim);
                         Shoot(anim, cam, render, Path.Combine(dir, $"people-{tag}-face.png"), true);
+                        // Both hands up close, from the front and a little outside (relaxed hands check, Dec 24).
+                        foreach (var (hb, mb, side) in new[] { (HumanBodyBones.LeftHand, HumanBodyBones.LeftMiddleProximal, -1f), (HumanBodyBones.RightHand, HumanBodyBones.RightMiddleProximal, 1f) })
+                        {
+                            var hand = anim.GetBoneTransform(hb);
+                            var mid = anim.GetBoneTransform(mb);
+                            if (hand == null || mid == null) continue;
+                            var c = (hand.position + mid.position) * 0.5f;
+                            cam.transform.position = c + anim.transform.forward * 0.34f + anim.transform.right * (0.16f * side) + Vector3.up * 0.04f;
+                            cam.transform.LookAt(c + Vector3.down * 0.02f);
+                            Shoot(anim, cam, render, Path.Combine(dir, $"people-{tag}-hand-{(side < 0f ? "left" : "right")}.png"), true);
+                        }
                     }
                 }
                 finally { UnityEngine.Object.DestroyImmediate(go); }
@@ -697,6 +708,9 @@ namespace People.EditorTools
             if (anim.layerCount > 1) { anim.SetLayerWeight(1, calm); anim.Play("Idle", 1, normalized); }
             anim.Update(0f);
             anim.Update(0f);   // the first update after Rebind only enters the state
+            // The background people's relaxed hands, arms and head (LateUpdate in play; no player loop here).
+            var relax = anim.GetComponent<RelaxedPose>();
+            if (relax != null) { RelaxedPose.logHands = true; relax.ApplyNow(); }
         }
 
         // Skinning only runs in the player loop, so a posed person renders in the bind pose in a batch-mode editor.

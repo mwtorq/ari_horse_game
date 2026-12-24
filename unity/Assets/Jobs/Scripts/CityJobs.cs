@@ -51,7 +51,7 @@ namespace Jobs
 
         // Doors from World/Data/props.json (world PR 427 positions, Dec 23, 2026). Keep in step if the city moves.
         static readonly Place Equestrian = new Place("Equestrian Center", 2895f, 3557f, 180f);
-        static readonly Place HorseMarket = new Place("City Horse Market", 3068f, 2957.5f, 180f);
+        static readonly Place HorseMarket = new Place("City Horse Market", 3067f, 2950.5f, 180f);   // the market office door inside the grounds' gate (B1080)
         static readonly Place Zoo = new Place("City Zoo", 2673f, 3842f, 180f);
         static readonly Place FeedStore = new Place("Ida's Horse Feed", 3308.5f, 3248.5f, 180f);
         static readonly Place VetClinic = new Place("Vera's Vet Clinic", 3282.5f, 3229.5f, 0f);
@@ -271,6 +271,7 @@ namespace Jobs
         {
             if (RanchWallet.Level < j.level) return $"{j.title} needs level {j.level}. You are level {RanchWallet.Level}.";
             if (WorkedToday) return "You've worked your shift for today. Come back tomorrow.";
+            if (RanchClock.Instance == null) return "Shifts follow the city clock, which isn't running here.";
             if (!RanchClock.OpenFor(j.open, j.close, j.hours))
             {
                 var c = RanchClock.Instance;
@@ -287,7 +288,7 @@ namespace Jobs
             return null;
         }
 
-        static string Hours(float h) => Mathf.Approximately(h, 1f) ? "1-hour" : $"{h:0}-hour";
+        static string Hours(float h) => Mathf.Approximately(h, 1f) ? "1-hour" : $"{h:0.#}-hour";
 
         // ------------------------------------------------------------------ a shift
 
@@ -329,7 +330,7 @@ namespace Jobs
                 var j = Find(id);
                 if (j == null) continue;
                 if (first == null) first = j;
-                if (held == null && Has(j)) held = j;
+                if (Has(j) && (held == null || (!RanchClock.OpenFor(held.open, held.close, held.hours) && RanchClock.OpenFor(j.open, j.close, j.hours)))) held = j;
             }
             if (first == null) return c.hello;
             if (Instance != null && Instance.shift != null)
@@ -389,13 +390,22 @@ namespace Jobs
             }
             shift = j;
             bonus = PonyBonus(j);
-            endsAt = Now + j.hours;
+            // Time for the round: the job's hours, or more when its stops are far apart. A game hour is one real minute,
+            // so a 2 km pony-ride loop can't be ridden in two (B748 review): allow the route at an easy canter
+            // (8 m/s riding, 3.2 m/s on foot) plus 15 s a stop, with a third to spare, and never past 11:45 PM.
+            float route = 0f;
+            Vector3 from = j.at.At(0f, 0f);
+            foreach (var st in stops) { route += Vector2.Distance(new Vector2(from.x, from.z), new Vector2(st.pos.x, st.pos.z)); from = st.pos; }
+            float needH = (route / (j.riding ? 8f : 3.2f) + 15f * stops.Count) * 1.3f / 60f;
+            float hours = Mathf.Max(j.hours, needH);
+            if (RanchClock.Instance != null) hours = Mathf.Min(hours, Mathf.Max(j.hours, 23.75f - RanchClock.Instance.hour));
+            endsAt = Now + hours;
             RanchStore.SetInt("job_shift_day", Day);
             RanchStore.Flush();
             RanchHud.MenuOpen = false;
             pageOpen = false;
             string extra = bonus >= 0.5f ? "  Pony bonus: +50%." : bonus > 0f ? "  Pony owner bonus: +25%." : "";
-            Say($"Shift started: {j.title}. {stops.Count} stops, {Hours(j.hours)} shift.{extra}", 4f);
+            Say($"Shift started: {j.title}. {stops.Count} stops, {Hours(Mathf.Round(hours * 2f) / 2f)} shift.{extra}", 4f);
         }
 
         void EndShift(string why)
@@ -417,10 +427,14 @@ namespace Jobs
             string promoted = "";
             if (done > 0)
             {
-                string was = Rank(j);
-                RanchStore.SetInt("job_shifts_" + j.id, Shifts(j) + 1);
-                string now = Rank(j);
-                if (now != was) { string t = RankTitle(j, now).ToLowerInvariant(); promoted = $"\nYou're now {("aeiou".IndexOf(t[0]) >= 0 ? "an" : "a")} {t}!"; }
+                // A shift counts toward rank and raises only when at least half its stops were done.
+                if (done * 2 >= total)
+                {
+                    string was = Rank(j);
+                    RanchStore.SetInt("job_shifts_" + j.id, Shifts(j) + 1);
+                    string now = Rank(j);
+                    if (now != was) { string t = RankTitle(j, now).ToLowerInvariant(); promoted = $"\nYou're now {("aeiou".IndexOf(t[0]) >= 0 ? "an" : "a")} {t}!"; }
+                }
                 RanchStore.SetInt("job_earned_" + j.id, Earned(j) + pay + tipped);
                 RanchStore.Flush();
             }
@@ -493,7 +507,11 @@ namespace Jobs
             var old = Find(RanchStore.GetText("job_current", ""));
             if (old != null) { Set(old, true); RanchStore.SetText("job_current", ""); }
         }
-        void OnDestroy() { if (Instance == this) Instance = null; RanchPlayer.ExtraOver -= Over; World.WorldMap.ExtraMarkers -= MapBadges; }
+        // A shift in progress is paid for the stops done when the app goes to the background (iOS and Android may
+        // close it there) or the scene reloads (a save loaded), instead of being lost with the day's one shift.
+        void OnApplicationPause(bool paused) { if (paused && shift != null) EndShift("The shift ended when the game was put away."); }
+
+        void OnDestroy() { if (shift != null && Application.isPlaying) EndShift("The shift ended."); if (Instance == this) Instance = null; RanchPlayer.ExtraOver -= Over; World.WorldMap.ExtraMarkers -= MapBadges; }
 
         /// <summary>On the World map, a small gold coin on each workplace, bright for a job you hold (B748).</summary>
         void MapBadges(Func<float, float, Vector2> toScreen, float u)

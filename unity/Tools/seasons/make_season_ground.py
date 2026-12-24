@@ -74,6 +74,10 @@ grain = tiling_noise(n, 160, 403)[..., None]                       # crusty grai
 lum = (a * np.array([0.3, 0.59, 0.11])).sum(-1, keepdims=True)
 dirt = (a * 0.55 + lum * np.array([1.0, 0.92, 0.8]) * 0.45) * 0.86 * (1 - 0.2 * m)   # dull, dry weeds, damp dirt by the snow
 old = SNOW * (0.9 + 0.06 * np.clip(lum / max(1e-3, float(lum.mean())), 0, 1.5) / 1.5 + 0.06 * grain)   # packed old snow, barely grayer than the fields
+# The ranch tints its path layer to a dry tan (diffuseRemapMax in RanchSceneBuilder, B789). That tint would turn
+# the snow patches tan too, so Seasons sets it to white in winter and the tint is baked into the dirt here instead.
+RANCH_PATH_REMAP = np.array([0.56, 0.46, 0.36])
+dirt = dirt * RANCH_PATH_REMAP / 0.86
 im = Image.fromarray((np.clip(dirt * (1 - m) + old * m, 0, 1) * 255).astype(np.uint8))
 im.putalpha(13)
 im.save(os.path.join(OUT, 'ranch_path_winter.png'))
