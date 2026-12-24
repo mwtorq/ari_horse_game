@@ -598,7 +598,9 @@ namespace CityLife.EditorTools
             var nearest = new float[Rails.Length];
             for (int k = 0; k < nearest.Length; k++) nearest[k] = float.MaxValue;
             int seen = 0;
-            foreach (var t in world.root.GetComponentsInChildren<Transform>(true))
+            var all = new List<Transform>();
+            foreach (var rootGo in world.gameObject.scene.GetRootGameObjects()) all.AddRange(rootGo.GetComponentsInChildren<Transform>(true));
+            foreach (var t in all)
             {
                 if (!IsParked(t) || t.GetComponentInParent<CityLife>() != null) continue;
                 if (t.parent != null && IsParked(t.parent)) continue;
