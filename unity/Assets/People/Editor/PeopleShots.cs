@@ -298,6 +298,20 @@ namespace People.EditorTools
                 i++;
             }
             Debug.Log($"[People] sidewalk walkers: {walkers.Length}, posed {i}");
+            // Hours of everyone placed (listed and generated crowd), as PersonWander picks them at start.
+            {
+                float[] at = { 6f, 8f, 12f, 17f, 19f, 20f, 21f, 22f, 23f };
+                var counts = new int[at.Length];
+                foreach (var w in walkers)
+                {
+                    var pi = w.GetComponent<PersonInfo>();
+                    var hv = w.hours.x >= 0f && w.hours.y >= 0f ? w.hours
+                        : PersonWander.HoursFor(pi != null ? pi.role : "", w.name.Contains("Child"),
+                            (w.name + Mathf.RoundToInt(w.transform.position.x) + "," + Mathf.RoundToInt(w.transform.position.z)).GetHashCode());
+                    for (int t = 0; t < at.Length; t++) if (at[t] >= hv.x && at[t] < hv.y) counts[t]++;
+                }
+                Debug.Log($"[People] hours (all {walkers.Length} placed): " + string.Join(", ", at.Select((t, k) => $"{t:0}h {counts[k]}")));
+            }
             Physics.SyncTransforms();
             var cam = new GameObject("Sidewalk cam").AddComponent<Camera>();
             cam.fieldOfView = 50f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 1500f;
@@ -343,9 +357,33 @@ namespace People.EditorTools
                     if (best == null) continue;
                     var at = new Vector2(best.transform.position.x, best.transform.position.z);
                     var f = new Vector2(best.transform.forward.x, best.transform.forward.z).normalized;
+                    // Try eight views round the person, starting in front, and keep the first with nothing (a
+                    // grandstand, a tent) between the camera and them; the camera stands on open ground too.
                     var from = at + f * 9f + new Vector2(f.y, -f.x) * 2.5f;
-                    CastPlacer.ClearSpot(ref from.x, ref from.y);   // the camera on open ground too, not on a roof
+                    for (int v = 0; v < 8; v++)
+                    {
+                        var vd = Quaternion.Euler(0f, v * 45f, 0f) * new Vector3(f.x, 0f, f.y);
+                        var cv = at + new Vector2(vd.x, vd.z) * 9f + new Vector2(vd.z, -vd.x) * 2.5f;
+                        if (!CastPlacer.ClearSpot(ref cv.x, ref cv.y)) continue;
+                        var eye = new Vector3(cv.x, best.transform.position.y + 1.6f, cv.y);
+                        var chest = best.transform.position + Vector3.up * 1.2f;
+                        bool clear = true;
+                        foreach (var h in Physics.RaycastAll(eye, chest - eye, (chest - eye).magnitude - 0.6f, ~0, QueryTriggerInteraction.Ignore))
+                            if (!h.collider.transform.IsChildOf(best.transform)) { clear = false; break; }
+                        if (clear) { from = cv; break; }
+                    }
                     Shot($"people-sidewalk-{key}.png", from, at);
+                }
+                // A shopkeeper added for a new town's shop (Marge at Gull Harbor), seen from just inside the door.
+                foreach (var w in walkers)
+                {
+                    var pi = w.GetComponent<PersonInfo>();
+                    if (pi == null || pi.displayName != "Marge") continue;
+                    var kt = w.transform;
+                    cam.transform.position = kt.position + kt.forward * 3.2f + kt.right * 0.6f + Vector3.up * 1.6f;
+                    cam.transform.LookAt(kt.position + Vector3.up * 1.45f);
+                    render(cam, Path.Combine(dir, "people-sidewalk-keeper-marge.png"));
+                    break;
                 }
                 int d = 0;
                 foreach (var door in CastPlacer.LandmarkDoors())
