@@ -1,0 +1,29 @@
+"""Paints the travelers' wool blanket (Assets/Travelers/Art/pack_blanket.png): woolly weave noise and two
+classic stripe bands near each end, light gray so each traveler's blanket color tints it. On the rolled
+blanket (a capsule) and the laid-out bedroll (Travelers/Scripts/SoftShapes.cs) v runs along the length.
+Run from unity/: python3 -I Tools/travelers/pack_blanket.py Assets/Travelers/Art/pack_blanket.png"""
+import sys
+import numpy as np
+from PIL import Image
+
+N = 256
+rng = np.random.default_rng(791)
+
+def noise(scale):
+    s = max(2, int(N / scale))
+    small = rng.random((s, s)).astype(np.float32)
+    return np.asarray(Image.fromarray((small * 255).astype(np.uint8)).resize((N, N), Image.BICUBIC), np.float32) / 255
+
+wool = 0.6 * noise(2) + 0.4 * noise(8)
+y = np.arange(N)[:, None] / N
+x = np.arange(N)[None, :] / N
+weave = 0.04 * np.sin(x * N * np.pi * 0.9) * np.sin(y * N * np.pi * 0.9)
+v = 0.84 + 0.12 * (wool - 0.5) + weave
+def band(c, w, k):
+    m = np.clip(1 - np.abs(y - c) / w, 0, 1) ** 0.25
+    return 1 + (k - 1) * m
+for c in (0.18, 0.82):
+    v = v * band(c - 0.025, 0.012, 0.5) * band(c + 0.025, 0.012, 0.5) * band(c, 0.008, 1.18)
+img = np.repeat(np.clip(v * 255, 0, 255).astype(np.uint8)[:, :, None], 3, axis=2)
+Image.fromarray(img).save(sys.argv[1])
+print("wrote", sys.argv[1])

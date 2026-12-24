@@ -47,7 +47,7 @@ namespace Economy
         {
             Styles(u);
             GUI.color = new Color(1f, 1f, 1f, 0.08f);
-            GUI.DrawTexture(r, Texture2D.whiteTexture);
+            Ranch.RanchHud.Shape(r, Texture2D.whiteTexture);
             GUI.color = Color.white;
             float pad = Mathf.Max(3f, u * 0.25f);
             float bh = string.IsNullOrEmpty(btn) ? 0f : Mathf.Min(u * 2.1f, r.height * 0.2f);
@@ -56,8 +56,8 @@ namespace Economy
             float ph = r.height - bh - th - lh - pad * 4f;
             float side = Mathf.Min(ph, r.width - pad * 2f);
             var pr = new Rect(r.x + (r.width - side) / 2f, r.y + pad + (ph - side) / 2f, side, side);
-            if (pic != null) GUI.DrawTexture(pr, pic, ScaleMode.ScaleToFit);
-            else { GUI.color = new Color(1f, 1f, 1f, 0.08f); GUI.DrawTexture(pr, Texture2D.whiteTexture); GUI.color = Color.white; }
+            if (pic != null) Ranch.RanchHud.Shape(pr, pic, ScaleMode.ScaleToFit);
+            else { GUI.color = new Color(1f, 1f, 1f, 0.08f); Ranch.RanchHud.Shape(pr, Texture2D.whiteTexture); GUI.color = Color.white; }
             float y = r.y + pad * 2f + ph;
             RanchHud.Label(new Rect(r.x + pad, y, r.width - pad * 2f, th), title, head);
             y += th;

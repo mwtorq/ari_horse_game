@@ -242,7 +242,7 @@ namespace Backlog
         {
             Rect p = TackPanelRect();
             GUI.color = new Color(0f, 0f, 0f, 0.8f);
-            GUI.DrawTexture(p, Texture2D.whiteTexture);
+            Ranch.RanchHud.Shape(p, Texture2D.whiteTexture);
             GUI.color = Color.white;
             float pad = u * 0.9f, row = u * 2.7f;
             Ranch.RanchHud.Label(new Rect(p.x, p.y + pad * 0.5f, p.width, u * 2f), "Tack room", title);

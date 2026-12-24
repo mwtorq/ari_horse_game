@@ -862,15 +862,15 @@ namespace Ranch
             float w = GameScreen.width * 0.42f, h = Mathf.Max(14f, GameScreen.height * 0.028f);
             var bar = new Rect((GameScreen.width - w) * 0.5f, GameScreen.height * 0.16f, w, h);
             GUI.color = new Color(0f, 0f, 0f, 0.45f);
-            GUI.DrawTexture(new Rect(bar.x - 3f, bar.y - 3f, bar.width + 6f, bar.height + 6f), white);
+            Ranch.RanchHud.Shape(new Rect(bar.x - 3f, bar.y - 3f, bar.width + 6f, bar.height + 6f), white);
             GUI.color = new Color(1f, 1f, 1f, 0.3f);
-            GUI.DrawTexture(bar, white);
+            Ranch.RanchHud.Shape(bar, white);
             // The bar reads left to right as far to near; the green zone is the clean takeoff window.
             float X(float meters) => bar.x + bar.width * Mathf.InverseLerp(far, near, meters);
             GUI.color = new Color(0.45f, 0.8f, 0.4f, 0.95f);
-            GUI.DrawTexture(new Rect(X(mount.JumpWindow), bar.y, X(-mount.JumpWindow) - X(mount.JumpWindow), bar.height), white);
+            Ranch.RanchHud.Shape(new Rect(X(mount.JumpWindow), bar.y, X(-mount.JumpWindow) - X(mount.JumpWindow), bar.height), white);
             GUI.color = Color.white;
-            GUI.DrawTexture(new Rect(X(Mathf.Clamp(off, near, far)) - h * 0.14f, bar.y - h * 0.3f, h * 0.28f, bar.height + h * 0.6f), white);
+            Ranch.RanchHud.Shape(new Rect(X(Mathf.Clamp(off, near, far)) - h * 0.14f, bar.y - h * 0.3f, h * 0.28f, bar.height + h * 0.6f), white);
             if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
             hintStyle.fontSize = Mathf.Max(13, Ranch.RanchHud.FontBase / 34);
             Ranch.RanchHud.Label(new Rect(bar.x, bar.yMax + 2f, bar.width, h * 1.6f), "Press Jump in the green", hintStyle);
@@ -916,7 +916,7 @@ namespace Ranch
             GUI.color = new Color(0f, 0f, 0f, 0.38f);
             float panelHeight = u * (brief ? 5.4f : h.Tamed ? 2.05f + 1.25f * rowsShown : 5.6f);
             RanchHud.HorsePanelBottom = y - u * 0.4f + panelHeight;
-            GUI.DrawTexture(new Rect(x - u * 0.5f, y - u * 0.4f, w + u, panelHeight), white);
+            Ranch.RanchHud.Shape(new Rect(x - u * 0.5f, y - u * 0.4f, w + u, panelHeight), white);
             if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
             // Styles are made once and kept: a new one every draw call piled up native memory (B233).
             if (needsLabel == null) needsLabel = new GUIStyle(hintStyle) { alignment = TextAnchor.MiddleLeft };
@@ -975,10 +975,10 @@ namespace Ranch
                 Ranch.RanchHud.Label(new Rect(cx, ry, u * 3.2f, u), names[i], label);
                 var bar = new Rect(cx + u * 3.4f, ry + u * 0.25f, colW - u * 3.4f, u * 0.5f);
                 GUI.color = new Color(1f, 1f, 1f, 0.25f);
-                GUI.DrawTexture(bar, white);
+                Ranch.RanchHud.Shape(bar, white);
                 float v = Mathf.Clamp01(values[i]);
                 GUI.color = i >= 3 ? new Color(0.45f, 0.66f, 0.92f) : v < 0.25f ? new Color(0.86f, 0.33f, 0.24f) : v < 0.5f ? new Color(0.93f, 0.74f, 0.3f) : new Color(0.55f, 0.8f, 0.42f);
-                GUI.DrawTexture(new Rect(bar.x, bar.y, bar.width * v, bar.height), white);
+                Ranch.RanchHud.Shape(new Rect(bar.x, bar.y, bar.width * v, bar.height), white);
             }
             GUI.color = Color.white;
         }
@@ -1198,10 +1198,10 @@ namespace Ranch
                 {
                     var eb = new Rect(sr.x, sr.yMax + 1f, sr.width, Mathf.Max(4f, sr.height * 0.08f));
                     GUI.color = new Color(0f, 0f, 0f, 0.45f);
-                    GUI.DrawTexture(eb, white);
+                    Ranch.RanchHud.Shape(eb, white);
                     float e = mount.Stamina;
                     GUI.color = e < 0.2f ? new Color(0.86f, 0.33f, 0.24f) : mount.Sprinting ? new Color(0.93f, 0.74f, 0.3f) : new Color(0.55f, 0.8f, 0.42f);
-                    GUI.DrawTexture(new Rect(eb.x, eb.y, eb.width * e, eb.height), white);
+                    Ranch.RanchHud.Shape(new Rect(eb.x, eb.y, eb.width * e, eb.height), white);
                     GUI.color = new Color(1f, 1f, 1f, 0.9f);
                 }
                 DrawJumpTiming();
