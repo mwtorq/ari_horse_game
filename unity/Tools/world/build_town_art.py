@@ -3146,18 +3146,47 @@ def c_missionfacade():
         m.box("t_plaster_ochre", (s_ * 2.4, -0.75, 5.75), (0.85, 0.4, 0.3))
     m.box("c_dark", (0, -0.62, 5.6), (0.8, 0.06, 1.1))                            # the statue niche
     m.cyl("c_dark", (0, -0.62, 4.75), 0.35, 0.06, sides=14, rot=Matrix.Rotation(math.radians(90), 4, 'X'))   # round window
-    pts = [(-W / 2, H), (-W / 2 + 1.2, H + 0.5), (-2.6, H + 1.2), (2.6, H + 1.2), (W / 2 - 1.2, H + 0.5), (W / 2, H)]
-    for (xa, za), (xb, zb) in zip(pts, pts[1:]):                                  # the curved parapet
-        m.box("t_plaster_ochre", ((xa + xb) / 2, 0, (za + zb) / 2 - 0.35), (abs(xb - xa) + 0.25, T, (za + zb) / 2 - H + 0.7))
-    bz = H + 1.2                                                                  # the bell gable
-    for x in (-2.3, -0.1, 2.1):
-        m.box("t_plaster_ochre", (x + 0.1, 0, bz + 1.1), (0.6, 0.7, 2.2))
-    m.box("t_plaster_ochre", (0, 0, bz + 2.45), (5.0, 0.7, 0.5))
-    m.box("t_plaster_ochre", (0, 0, bz + 2.95), (2.4, 0.7, 0.5))
-    m.box("t_plaster_ochre", (0, 0, bz + 3.55), (0.18, 0.18, 0.7))                      # a plain cross
-    m.box("t_plaster_ochre", (0, 0, bz + 3.65), (0.55, 0.18, 0.16))
-    m.cyl("t_iron", (1.0, 0, bz + 0.85), 0.35, 0.7, sides=14, r1=0.18)            # the bell, in the right arch
-    m.box("t_timber", (1.0, 0, bz + 1.7), (1.6, 0.14, 0.14))
+    def slab(mat, x0, x1, zb, zt, th, n):                                         # one smooth solid along x between
+        bm = m.bm                                                                 # a bottom and a top line
+        ring = []
+        for k in range(n + 1):
+            x = x0 + (x1 - x0) * k / n
+            ring.append([bm.verts.new(v) for v in ((x, -th / 2, zb(x)), (x, -th / 2, zt(x)), (x, th / 2, zt(x)), (x, th / 2, zb(x)))])
+        fs = []
+        for a_, b_ in zip(ring, ring[1:]):
+            for j in range(4):
+                fs.append(bm.faces.new((a_[j], b_[j], b_[(j + 1) % 4], a_[(j + 1) % 4])))
+        fs.append(bm.faces.new(list(reversed(ring[0]))))
+        fs.append(bm.faces.new(ring[-1]))
+        m._tag(fs, mat)
+    def crest(x):                                                                 # the curved parapet: a rising swell
+        u = min(1.0, abs(x) / (W / 2))                                            # with a scroll at each shoulder
+        return H + 1.25 * (1 - u * u) ** 0.65 + 0.28 * math.exp(-((abs(x) - 3.7) / 0.45) ** 2)
+    slab("t_plaster_ochre", -W / 2, W / 2, lambda x: H, crest, T, 56)
+    slab("t_plaster_ochre", -W / 2 - 0.05, W / 2 + 0.05, lambda x: crest(x) - 0.02, lambda x: crest(x) + 0.12, T + 0.14, 56)   # coping
+    bz = H + 1.15                                                                 # the bell gable: two round-arched
+    gw, oc, ow = 2.5, 1.15, 0.6                                                   # openings, a curved top and a cross
+    gtop = lambda x: bz + 2.75 + 0.45 * (1 - (x / gw) ** 2)
+    nst = 40
+    for k in range(nst):
+        x0, x1 = -gw + 2 * gw * k / nst, -gw + 2 * gw * (k + 1) / nst
+        xm = (x0 + x1) / 2
+        c_ = oc if xm > 0 else -oc
+        if abs(xm - c_) < ow:
+            slab("t_plaster_ochre", x0, x1, lambda x: bz - 0.2, lambda x: bz + 0.35, 0.7, 1)
+            ar = lambda x, c_=c_: bz + 1.6 + math.sqrt(max(0.0, ow * ow - (x - c_) ** 2))
+            slab("t_plaster_ochre", x0, x1, ar, gtop, 0.7, 2)
+        else:
+            slab("t_plaster_ochre", x0, x1, lambda x: bz - 0.2, gtop, 0.7, 1)
+    slab("t_plaster", -gw - 0.05, gw + 0.05, lambda x: gtop(x) - 0.02, lambda x: gtop(x) + 0.1, 0.84, 30)   # its coping
+    m.box("t_stone", (0, 0, bz + 0.38), (2 * gw + 0.2, 0.84, 0.08))               # the sill under the bells
+    m.box("t_iron", (0, 0, bz + 3.55), (0.12, 0.12, 0.9))                         # a wrought-iron cross
+    m.box("t_iron", (0, 0, bz + 3.75), (0.5, 0.12, 0.1))
+    for c_ in (-oc, oc):                                                          # a bronze bell in each arch,
+        m.cyl("t_iron", (c_, 0, bz + 1.05), 0.34, 0.62, sides=18, r1=0.2)          # hung from a timber beam
+        m.cyl("t_iron", (c_, 0, bz + 1.0), 0.38, 0.06, sides=18)                  # with a lip at its mouth
+        m.cyl("t_iron", (c_, 0, bz + 1.67), 0.2, 0.08, sides=14)
+        m.box("t_timber", (c_, 0, bz + 1.85), (1.3, 0.16, 0.16))
     for k in range(11):                                                           # lime wash still left on the adobe:
         x, z = rng.uniform(-W / 2 + 0.8, W / 2 - 0.8), rng.uniform(0.3, H - 0.8)       # ragged patches of small pieces
         if abs(x) < dw / 2 + 0.6 and z < dh + 1.8:
