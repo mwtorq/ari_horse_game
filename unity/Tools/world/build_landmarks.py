@@ -3578,8 +3578,35 @@ def lm_university_in(m):
             m.cyl("g_gold", (-19.0 + q * 3.1, y, 0.75), 0.05, 0.3, sides=6)
     m.box("t_wood", (14.0, y1 - 1.6, 0.25), (8.0, 2.4, 0.5))               # the dais with a lectern
     m.box("t_wood", (14.0, y1 - 1.8, 1.1), (0.8, 0.6, 1.2))
-    for k in range(6):
-        picture(m, -26.0 + k * 8.0, y1, 4.5, 1.6, 2.2, axis='x', mat="t_canvas" if k % 2 else "t_plaster_ochre", sgn=-1)
+    for k in range(6):                                              # portraits of past deans
+        painting(m, -26.0 + k * 8.0, y1, 4.5, 1.6, 2.2, axis='x', sgn=-1, seed=500 + k * 3)
+        m.box("g_gold", (-26.0 + k * 8.0, y1 - 0.06, 3.15), (0.5, 0.02, 0.12))
+    # realism pass: wood panelling, banners of the colleges, candle chandeliers, a crest, a globe, arm chairs
+    m.box("t_wood", (0, y1 - 0.06, 1.3), (x1 - x0 - 0.2, 0.08, 2.6))
+    m.box("t_wood", (0, y0 + 0.06, 1.3), (x1 - x0 - 0.2, 0.08, 2.6))
+    m.box("g_gold", (0, y1 - 0.11, 2.62), (x1 - x0 - 0.2, 0.04, 0.06))
+    for k, mt in enumerate(("t_red", "t_blue", "t_green", "g_orange", "t_red", "t_blue", "t_green", "g_orange")):
+        bx = -30.0 + k * 8.6
+        m.beam("t_iron", (bx - 0.6, y0 + 0.3, 11.5), (bx + 0.6, y0 + 0.3, 11.5), 0.03)
+        m.box(mt, (bx, y0 + 0.3, 10.0), (1.1, 0.03, 3.0))
+        m.box("g_gold", (bx, y0 + 0.33, 10.3), (0.4, 0.02, 0.5))
+    for x in (-20, 0, 20):
+        m.cyl("g_gold", (x, 44, 9.55), 1.5, 0.08, sides=24)
+        for k in range(10):
+            a = 2 * math.pi * k / 10
+            m.cyl("lamp_bulb", (x + math.cos(a) * 1.45, 44 + math.sin(a) * 1.45, 9.63), 0.06, 0.2, sides=6)
+    m.box("t_red", (14.0, y1 - 0.08, 7.5), (2.4, 0.05, 3.0))                  # the crest over the dais
+    m.cyl("g_gold", (14.0, y1 - 0.12, 7.6), 0.8, 0.04, sides=6, rot=RXq(90))
+    text(m, "SCIENTIA", 14.0, y1 - 0.13, 6.3, 0.22, "g_gold", depth=0.01)
+    for s in (-1, 1):
+        chair(m, 14.0 + s * 2.5, y1 - 1.4, 0.5, rot=math.pi, mat="t_red")
+    m.cyl("t_wood", (34.5, 46.0, 0.0), 0.3, 0.9, sides=8)                     # globe in the library
+    m.cyl("t_blue", (34.5, 46.0, 1.2), 0.42, 0.75, sides=14, r1=0.42)
+    for k in range(2):
+        sofa(m, 26.0, 39.5 + k * 9.0, 0.0, rot=0.0 if k == 0 else math.pi, w=1.2, mat="g_leather")
+        for q in range(2):
+            m.cyl("g_gold", (33.0 + (q - 0.5) * 0.8, 40.0 + k * 4.0, 0.75), 0.04, 0.35, sides=6)
+            m.box("t_green", (33.0 + (q - 0.5) * 0.8, 40.0 + k * 4.0, 1.12), (0.4, 0.18, 0.1))
     for k in range(5):                                              # the college library at the east end
         shelves(m, x1 - 0.3, y0 + 1.5 + k * 3.0, 0.0, w=2.8, h=3.0, axis='y', seed=450 + k, n=6)
         shelves(m, 30.0, y0 + 1.5 + k * 3.0, 0.0, w=2.8, h=2.2, axis='y', seed=460 + k, n=4)
@@ -3635,6 +3662,31 @@ def lm_conservatory_in(m):
                 for r in range(5):
                     m.cyl("g_clay", (x - 3.9 + q * 6.0 + r * 0.45, -3.0, 1.55), 0.12, 0.18, sides=8, r1=0.09)
         benches(m, x - 1.1, -4.6, 0.8, 1)
+        # realism pass: flowers in the beds, hanging baskets, ferns in pots along the glass, labels, a watering can
+        FL = ("t_red", "g_gold", "t_plaster_rose", "t_white", "g_orange", "t_blue")
+        for k in range(3):
+            bx = x - 6.0 + k * 6.0
+            for q in range(10):
+                m.cyl(FL[(q + k) % 6], (bx - 1.8 + q * 0.4, 2.45 + (q % 2) * 0.15, 1.45), 0.13, 0.3, sides=8, r1=0.18)
+            m.box("t_white", (bx, 2.05, 1.5), (0.4, 0.02, 0.18), rot=(math.radians(-30), 0, 0))
+        for q in range(4):
+            hx = x - 6.0 + q * 4.0
+            m.beam("t_iron", (hx, 0, 6.8), (hx, 0, 5.4), 0.015)
+            m.cyl("t_wood_old", (hx, 0, 5.0), 0.35, 0.35, sides=10, r1=0.25)
+            bush(m, hx, 0, 5.3, 0.4, "g_leaf")
+            for r in range(4):
+                a_ = r * 1.57
+                m.beam("g_leaf", (hx, 0, 5.2), (hx + math.cos(a_) * 0.5, math.sin(a_) * 0.5, 4.5), 0.06, 0.02)
+        for q in range(5):
+            fx = x - 8.0 + q * 4.0
+            if abs(fx - x) < 1.6:
+                continue
+            m.cyl("g_clay", (fx, -5.5, 0.8), 0.35, 0.5, sides=10, r1=0.42)
+            for r in range(6):
+                a_ = r * 1.05
+                m.beam("t_green", (fx, -5.5, 1.3), (fx + math.cos(a_) * 0.7, -5.5 + math.sin(a_) * 0.4, 2.0), 0.08, 0.02)
+        m.cyl("t_green", (x + 7.5, -1.0, 0.8), 0.18, 0.3, sides=10)
+        m.beam("t_green", (x + 7.5, -1.0, 1.0), (x + 7.9, -1.0, 1.15), 0.03)
     m.cyl("t_iron", (0, 0, 14.0), 0.5, 2.0, sides=8, r1=0.1)
     return 60, 24, 16.0
 
