@@ -1428,6 +1428,31 @@ def concert_foyer(m, x0, x1, y0, y1, z):
     m.box("t_wood", (x1 - 3.0, (y0 + y1) / 2, z + 0.55), (0.7, y1 - y0 - 2.0, 1.1))
     for k in range(3):
         rack(m, x1 - 1.2 + 0.0 * k, y0 + 1.6 + k * 2.4, z, 2.0, seed=130 + k, axis='y')
+    # realism pass: the hall's name over the doors, three glass pendant chandeliers, a grand piano by the glass, an
+    # easel with tonight's programme and a ticket queue line
+    m.box("g_gold", (0, y1 - 0.08, z + 6.6), (9.0, 0.04, 0.5))
+    text(m, "CONCERT HALL", 0, y1 - 0.11, z + 6.6, 0.3, "t_red", depth=0.01)
+    for x in (-6.0, 0.0, 6.0):
+        m.beam("t_iron", (x, (y0 + y1) / 2 - 0.5, z + H), (x, (y0 + y1) / 2 - 0.5, z + H - 2.0), 0.015)
+        for r in range(3):
+            m.cyl("t_glass", (x, (y0 + y1) / 2 - 0.5, z + H - 2.0 - r * 0.35), 0.9 - r * 0.25, 0.3, sides=16, r1=0.7 - r * 0.25)
+        m.cyl("lamp_bulb", (x, (y0 + y1) / 2 - 0.5, z + H - 2.9), 0.2, 0.2, sides=10)
+    px, py = -6.0, y0 + 3.4                                               # the grand piano
+    m.box("g_black", (px, py, z + 0.85), (1.5, 2.0, 0.3))
+    m.prism("g_black", [(py - 1.0, z + 1.0), (py + 0.4, z + 1.0), (py - 1.0, z + 1.9)], 'x', px - 0.74, px + 0.74)
+    m.box("t_white", (px, py - 1.08, z + 0.95), (1.4, 0.2, 0.04))
+    for e in ((-0.6, -0.8), (0.6, -0.8), (0.0, 0.85)):
+        m.cyl("g_black", (px + e[0], py + e[1], z), 0.06, 0.7, sides=8)
+    m.box("g_black", (px, py - 1.6, z + 0.25), (0.8, 0.35, 0.5))
+    for s in (-1, 1):                                                     # the easel
+        m.beam("t_wood", (2.0 + s * 0.35, y0 + 3.0, z), (2.0, y0 + 3.0, z + 1.9), 0.03)
+    m.box("t_white", (2.0, y0 + 2.95, z + 1.3), (0.7, 0.03, 0.95))
+    m.box("t_red", (2.0, y0 + 2.93, z + 1.65), (0.6, 0.01, 0.12))
+    for q in range(4):
+        m.box("g_black", (2.0, y0 + 2.93, z + 1.45 - q * 0.15), (0.5, 0.01, 0.03))
+    for k in range(4):
+        m.cyl("g_gold", (-10.5 + k * 1.0, y1 - 3.2, z), 0.03, 0.95, sides=6)
+    m.beam("t_red", (-10.5, y1 - 3.2, z + 0.85), (-7.5, y1 - 3.2, z + 0.85), 0.04)
 
 
 @landmark("LM_ConcertHall", "Concert Hall")
