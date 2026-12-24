@@ -269,6 +269,19 @@ namespace People.EditorTools
                     case "Campfire": n = 2; ring = 2.2f; kind = "logger"; break;
                     default: continue;
                 }
+                if (p.m == "Grandstand")
+                {
+                    // The stand is 16 m wide with its seats rising toward local +z and the back wall at z 4.7: visitors
+                    // stand along the front rail (local z -1.5 to -4), looking out at the ring, not against the back.
+                    for (int k = 0; k < n; k++)
+                    {
+                        var loc = new Vector3((float)(rnd.NextDouble() * 13 - 6.5), 0f, -1.5f - (float)rnd.NextDouble() * 2.5f);
+                        var q = new Vector3(p.x, 0f, p.z) + Quaternion.Euler(0f, p.r, 0f) * loc;
+                        list.Add(new Spot { prefab = list.Count % 2 == 0 ? "Background_Female_Adult_07" : "Background_Male_Adult_08", place = kind,
+                            x = q.x, z = q.z, yaw = p.r + 180f + (float)(rnd.NextDouble() * 50 - 25), wander = 2f, role = "background", kind = kind });
+                    }
+                    continue;
+                }
                 for (int k = 0; k < n; k++)
                 {
                     float ang = (float)(rnd.NextDouble() * 360.0);
