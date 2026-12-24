@@ -232,6 +232,9 @@ Farther out:
   The equestrian center's barrel roof has steel arch ribs over a pale board liner, with a ridge light down its whole length.
   The city pool's changing rooms have blue wall tiles, mirrors over a shelf, towels on hooks and tile ceilings, and the ice rink's hire hut has real skates with boots, cuffs and blades on its shelves.
   The Riverside apartment lobbies have stone slab floors, a wood wainscot, a plaster cornice, a sofa and a slatted bench, and the Ferris wheel ticket hut has a terrazzo floor.
+  The water tower's pump room has pressure gauges, red valve wheels, a control panel with dials, a log book and a caged lamp over the door.
+  The zoo's reptile house has a jungle leaf band round its upper walls, a rock-work dado and warm heat-lamp strips over the tanks.
+  The Concert Hall's bar and cloakroom have wood panelling, framed concert posters, brass sconces and a long mirror behind the bar.
   It also has a Main Street of shops, a market square and the Grand Hotel, with the City Horse Market on the southwest edge where the road comes in and a gem mine just outside
 - **desert** dunes and a desert village to the southwest
 - snowy **tundra** and a winter village to the southeast
