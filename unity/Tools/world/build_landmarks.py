@@ -1190,7 +1190,7 @@ def aquarium(m):
     m.box("c_concrete", (0, 0, 0.4), (w, d, 0.8))
     doors = [(-4.0, 2.6, 3.2), (0.0, 2.6, 3.2), (4.0, 2.6, 3.2)]
     x0, x1, y0, y1 = hall(m, "LM_Aquarium", w - 6, d - 4, 0.8, WH - 0.8, doors, outer="c_fac_glass", inner="t_wall_blue",
-                          floor="c_pave", ceil="g_black", T=0.4, top=0.3, door_frame="t_white",
+                          floor="m_mosaic", ceil="g_black", T=0.4, top=0.3, door_frame="t_white",
                           lamps=[(0, -13, 4.5), (-15, 9, 3.6), (15, 9, 3.6), (0, 12, 3.0)])
     for k in range(13):                                                   # a long curved shell roof like a wave
         y0_, y1_ = -d / 2 + 2 + (d - 4) * k / 13, -d / 2 + 2 + (d - 4) * (k + 1) / 13
@@ -1238,6 +1238,14 @@ def aquarium(m):
     m.box("t_blue", (-10.0, -4.2, Z + 3.0), (5.0, 0.06, 0.9))
     text(m, "TICKETS", -10.0, -4.24, Z + 3.0, 0.45, "t_white", depth=0.03)
     tank(m, x0 + 0.7, -12.0, Z, w=9.0, d=1.2, h=3.2, axis='y', seed=3)      # a big tank on the hall's left wall
+    # the hall's back wall: a lit name band over each doorway and a wave mural above them
+    for sx_, word in ((-14.0, "REEF GALLERY"), (0.0, "OCEAN TUNNEL"), (14.0, "TOUCH POOL")):
+        m.box("lamp_glass", (sx_, -4.19, Z + 4.2), (5.2, 0.05, 0.8))
+        text(m, word, sx_, -4.24, Z + 4.2, 0.4, "t_blue", depth=0.02)
+    for q in range(22):
+        wx = x0 + 1.5 + q * (x1 - x0 - 3.0) / 21
+        hgt = 0.7 + 0.5 * math.sin(q * 0.9)
+        m.box(("t_blue", "m_mosaic")[q % 2], (wx, -4.18, Z + 5.3 + hgt / 2), ((x1 - x0 - 3.0) / 21 + 0.02, 0.04, hgt))
     for x in (6.0, 10.0, 14.0):                                           # shop shelf and benches in the hall
         m.box("t_wood", (x, -15.5, Z + 0.45), (2.4, 0.5, 0.08))
     shelves(m, x1 - 0.3, -12.0, Z, w=6.0, h=2.2, axis='y', seed=141)
@@ -4592,7 +4600,7 @@ def arena_hall_in(m):
     w, d, HH, T = 30.0, 16.0, 4.6, 0.35
     doors = [(-7.0, 3.2, 3.6), (8.5, 2.0, 2.8)]
     x0, x1, y0, y1 = hall(m, "LM_ArenaHall", w, d, 0.0, HH, doors, outer="t_siding_red", inner="t_wood_old",
-                          floor="t_stone", ceil="t_ceiling", T=T, top=0.3, door_frame="t_white",
+                          floor="t_cobble", ceil="t_ceiling", T=T, top=0.3, door_frame="t_white",
                           back=[(-7.0, 3.2, 3.6)], lamps=[(-7, 0, 3.8), (8.5, 0, 3.6)])
     _P(m, "t_roof_green", (0, 0, HH + 0.3), w + 0.8, d + 0.8, 3.2, along="x")
     m.box("t_white", (0, -d / 2 - 0.05, HH - 0.4), (w + 0.1, 0.1, 0.3))
