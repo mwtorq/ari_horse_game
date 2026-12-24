@@ -3290,7 +3290,7 @@
   {
    "model": "Townsfolk_Olivia",
    "name": "M_Olivia_Hair",
-   "baseMap": "Cast_Hair_culturalibre_hair_01_col.png",
+   "baseMap": "Cast_Hair_ponytail01_col.png",
    "normalMap": "",
    "color": [
     0.55,
@@ -3470,7 +3470,7 @@
   {
    "model": "Townsfolk_Danny",
    "name": "M_Danny_Hair",
-   "baseMap": "Cast_Hair_short02_col.png",
+   "baseMap": "Cast_Hair_short04_col.png",
    "normalMap": "",
    "color": [
     0.4,
