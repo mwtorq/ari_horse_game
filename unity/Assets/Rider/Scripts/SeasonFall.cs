@@ -7,13 +7,13 @@ namespace Rider
     /// Things falling through the air for the season (B437): light snow on most winter days, and a few leaves
     /// drifting down in fall, so the season reads from the normal camera even where the ground is out of view.
     /// One small mesh of camera-facing quads that wraps around the camera (no particle system, no per-flake
-    /// objects): 420 flakes and 60 leaves at most, cheap on the 3 GB iPad. Nothing falls while the camera is under
+    /// objects): 600 flakes and 60 leaves at most, cheap on the 3 GB iPad. Nothing falls while the camera is under
     /// a roof or below the sea surface. Drawn with the Style thread's soft-spot shader (Resources/Style/SnowPrint).
     /// Puts itself on the player beside Seasons.
     /// </summary>
     public class SeasonFall : MonoBehaviour
     {
-        const int Flakes = 420, Leaves = 60, Count = Flakes + Leaves;
+        const int Flakes = 600, Leaves = 60, Count = Flakes + Leaves;
         static readonly Vector3 Box = new Vector3(16f, 10f, 16f);     // the volume around the camera that things fall in
 
         Mesh mesh;
@@ -101,7 +101,10 @@ namespace Rider
         /// <summary>Builds this frame's quads around the eye. Public so the CI stills can show it without play mode.</summary>
         public void Fill(Transform eye, float t, float snow, float leaves)
         {
-            Vector3 origin = eye.position - Box * 0.5f;
+            // The box sits mostly in front of the eye, where it can be seen, rather than centered on it.
+            Vector3 fwd = eye.forward; fwd.y = 0f; fwd = fwd.sqrMagnitude > 0.01f ? fwd.normalized * (Box.z * 0.35f) : Vector3.zero;
+            Vector3 center = eye.position + fwd;
+            Vector3 origin = center - Box * 0.5f;
             Vector3 right = eye.right, up = eye.up;
             int flakesOn = Mathf.RoundToInt(Flakes * snow);
             int leavesOn = Mathf.RoundToInt(Leaves * leaves);
@@ -130,8 +133,9 @@ namespace Rider
                 Vector3 w = origin + new Vector3(Wrap(p.x - origin.x, Box.x), Wrap(p.y - origin.y, Box.y), Wrap(p.z - origin.z, Box.z));
                 if (!on) half = 0f;
                 // fade out near the box's edges, so the wrap-around never pops
-                Vector3 local = w - eye.position;
+                Vector3 local = w - center;
                 float edge = Mathf.Clamp01(Mathf.Min(Box.x * 0.5f - Mathf.Abs(local.x), Box.z * 0.5f - Mathf.Abs(local.z), Box.y * 0.5f - Mathf.Abs(local.y)) / 2f);
+                edge *= Mathf.Clamp01(((w - eye.position).magnitude - 1.2f) / 1.5f);   // none right at the lens, where one flake would fill the screen
                 c.a = (byte)(c.a * edge);
                 Vector3 r = right * half, u = up * (leaf ? half * 0.7f : half);
                 if (leaf) { float s = Mathf.Sin(t * 2.1f + ph); r *= 0.4f + 0.6f * Mathf.Abs(s); }   // a leaf turns as it falls
