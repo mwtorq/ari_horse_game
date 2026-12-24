@@ -1,6 +1,8 @@
 using System;
 using System.IO;
+using System.Collections.Generic;
 using Ranch;
+using UnityEditor;
 using UnityEngine;
 
 namespace Rider.EditorTools
@@ -149,11 +151,27 @@ namespace Rider.EditorTools
                                 if (t.terrainData != null) foreach (var l in t.terrainData.terrainLayers) names.Append(l != null ? l.name + "(" + (l.diffuseTexture != null ? l.diffuseTexture.name : "-") + ") " : "- ");
                                 Debug.Log($"[Seasons] terrain {t.name} at {t.transform.position} size {(t.terrainData != null ? t.terrainData.size : Vector3.zero)} basemap {t.basemapDistance}: {names}");
                             }
-                            foreach (var t in ts) t.drawHeightmap = false;
-                            render(cam, Path.Combine(dir, "season-overlook-winter-noterrain.png"));
-                            foreach (var t in ts) t.drawHeightmap = !t.name.Contains("World Tile");
-                            render(cam, Path.Combine(dir, "season-overlook-winter-ranchonly.png"));
-                            foreach (var t in ts) t.drawHeightmap = true;
+                            // The hill's pixels did not change with the fill light at all. Three tries to find why:
+                            // the sun switched off (what fill light does the ground get?), terrain drawn without
+                            // instancing, and terrain no longer marked static.
+                            var suns = new List<(Light l, float i)>();
+                            foreach (var l in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+                                if (l.type == LightType.Directional && l.enabled) { suns.Add((l, l.intensity)); l.intensity = 0f; }
+                            render(cam, Path.Combine(dir, "season-overlook-winter-nosun.png"));
+                            foreach (var (l, i) in suns) l.intensity = i;
+                            var inst = new bool[ts.Length];
+                            for (int k = 0; k < ts.Length; k++) { inst[k] = ts[k].drawInstanced; ts[k].drawInstanced = false; }
+                            render(cam, Path.Combine(dir, "season-overlook-winter-noinstancing.png"));
+                            for (int k = 0; k < ts.Length; k++) ts[k].drawInstanced = inst[k];
+                            var flags = new StaticEditorFlags[ts.Length];
+                            for (int k = 0; k < ts.Length; k++)
+                            {
+                                flags[k] = GameObjectUtility.GetStaticEditorFlags(ts[k].gameObject);
+                                GameObjectUtility.SetStaticEditorFlags(ts[k].gameObject, 0);
+                            }
+                            Debug.Log($"[Seasons] ranch terrain static flags {(ts.Length > 0 ? flags[0].ToString() : "-")}, lightmapIndex {(ts.Length > 0 ? ts[0].lightmapIndex : 0)}");
+                            render(cam, Path.Combine(dir, "season-overlook-winter-notstatic.png"));
+                            for (int k = 0; k < ts.Length; k++) GameObjectUtility.SetStaticEditorFlags(ts[k].gameObject, flags[k]);
                         }
                     }
                 }
