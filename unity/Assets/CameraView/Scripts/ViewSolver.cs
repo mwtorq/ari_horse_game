@@ -35,7 +35,20 @@ namespace CameraView
         /// <summary>Forget the last pose (after a jump cut, mounting, a map trip).</summary>
         public void Reset() { yawOff = pitchOff = targetYaw = targetPitch = 0f; dist = -1f; yawVel = pitchVel = distVel = waitBetter = 0f; hasLastFocus = false; }
 
-        static readonly RaycastHit[] hits = new RaycastHit[24];
+        // Room for every hit: when a cast hits more than the buffer holds, the physics engine keeps an arbitrary
+        // subset, so the nearest wall could be dropped and the same ride came out differently from build to build.
+        static readonly RaycastHit[] hits = new RaycastHit[128];
+        /// <summary>Casts that filled a hit buffer (the result may then miss something); CI rides log it.</summary>
+        public static int Overflows;
+
+        /// <summary>The clock the camera's once-every-so-often checks use. Normally real time; CI test rides set
+        /// TestClock and step it by their fixed frame time, so a ride no longer depends on how fast the build
+        /// machine is (the same ride scored differently from one build to the next).</summary>
+        public static float TestClock = -1f;
+        public static float Now => TestClock >= 0f ? TestClock : Time.realtimeSinceStartup;
+
+        /// <summary>Starts the test clock at zero and makes the timed checks due at once.</summary>
+        public static void StartTestClock() { TestClock = 0f; Canopy.LookNow(); ViewComfort.MeasureNow(); }
         // Swings to either side and steps up or down from the wanted spot. Rising costs least, swinging more.
         static readonly float[] Yaws = { 0f, -25f, 25f, -50f, 50f, -80f, 80f };
         static readonly float[] Pitches = { 0f, 15f, 30f, -12f, -24f };   // -24: down under the branches (they start about 1.6 m up)
@@ -73,7 +86,10 @@ namespace CameraView
                                   + roofed * 3.5f                     // inside a building while the rider is outside
                                   + Mathf.Abs(dy) / 90f * 1.3f        // keep behind the rider where possible
                                   + Mathf.Abs(p - pitch) / 40f * 0.7f
-                                  + (Mathf.Abs(dy - targetYaw) + Mathf.Abs(p - pitch - targetPitch)) / 120f * 0.5f; // stay put
+                                  + (Mathf.Abs(dy - targetYaw) + Mathf.Abs(p - pitch - targetPitch)) / 120f * 0.5f // stay put
+                                  // and, smoothed, prefer a spot near where the camera is now: a swing right across
+                                  // the rider's back read as a jump (barn aisle, CI run 51625813967: 156 deg).
+                                  + (smooth ? (Mathf.Abs(dy - yawOff) + Mathf.Abs(p - pitch - pitchOff)) / 120f * 0.9f : 0f);
                     if (score < best) { best = score; bestYaw = dy; bestPitch = p - pitch; }
                     if (Mathf.Abs(dy - targetYaw) < 0.5f && Mathf.Abs(p - pitch - targetPitch) < 0.5f) { heldScore = score; heldClear = clear; heldLeaves = leaves; }
                 }
@@ -122,7 +138,7 @@ namespace CameraView
 
         /// <summary>Damped moves: swings away from a blocked view take about a third of a second, coming back
         /// behind the rider about a second; the distance eases in and out, and starts in early, before the
-        /// wall itself (a fatter test ball), so only a wall right on top of the camera is a hard stop.</summary>
+        /// a swing across the rider's back is fast rather than a cut.</summary>
         Vector3 SolveSmooth(Vector3 focus, float yaw, float pitch, float want, Transform ignoreA, Transform ignoreB, float dt)
         {
             heldScore = float.MaxValue;
@@ -130,11 +146,14 @@ namespace CameraView
             float clearHere = Clear(focus, Quaternion.Euler(pitchNow0, yaw + yawOff, 0f) * Vector3.back, want, ignoreA, ignoreB);
             // Swing faster when pressed against something or sitting in leaves; otherwise unhurried.
             bool pressed = clearHere < shortest || (dist > 0f && Canopy.Depth(focus + Quaternion.Euler(pitchNow0, yaw + yawOff, 0f) * Vector3.back * dist) > 0f);
-            float outTime = pressed ? 0.12f : 0.25f, backTime = 0.9f;
+            // Right at the rider's head: swing out fast (a fast swing, never a cut across the rider's back).
+            bool rush = clearHere < 0.9f;
+            float outTime = rush ? 0.05f : pressed ? 0.12f : 0.25f, backTime = 0.9f;
             float yTime = Mathf.Abs(targetYaw) > Mathf.Abs(yawOff) ? outTime : backTime;
             float pTime = Mathf.Abs(targetPitch) > Mathf.Abs(pitchOff) ? outTime : backTime;
-            yawOff = Mathf.SmoothDamp(yawOff, targetYaw, ref yawVel, yTime, 240f, dt);
-            pitchOff = Mathf.SmoothDamp(pitchOff, targetPitch, ref pitchVel, pTime, 160f, dt);
+            if (rush) yTime = pTime = outTime;
+            yawOff = Mathf.SmoothDamp(yawOff, targetYaw, ref yawVel, yTime, rush ? 720f : 240f, dt);
+            pitchOff = Mathf.SmoothDamp(pitchOff, targetPitch, ref pitchVel, pTime, rush ? 480f : 160f, dt);
 
             float pitchNow = Mathf.Clamp(pitch + pitchOff, lowestPitch, highestPitch);
             Vector3 d = Quaternion.Euler(pitchNow, yaw + yawOff, 0f) * Vector3.back;
@@ -142,6 +161,8 @@ namespace CameraView
             // (A fatter look-ahead ball was tried first: riding along a wall it grazed the wall all the way and
             // pulled the camera in to 1.7 m for nothing, CI run 51606711577.)
             float target = Canopy.FreeDistance(focus, d, clearNow, Mathf.Min(shortest, clearNow));
+            // (Coming in early for a wall the horse is about to pass was tried in CI run 51631271729: in curving
+            // cave passages and along the barn it pulled the camera in to 1-2 m again and again for nothing.)
             if (dist < 0f) { dist = target; distVel = 0f; }
             else dist = Mathf.SmoothDamp(dist, target, ref distVel, target < dist ? 0.12f : 0.7f, 12f, dt);
             if (dist > clearNow) { dist = clearNow; distVel = Mathf.Min(distVel, 0f); }   // never through a wall
@@ -151,7 +172,9 @@ namespace CameraView
             {
                 Vector3 to = Quaternion.Euler(Mathf.Clamp(pitch + targetPitch, lowestPitch, highestPitch), yaw + targetYaw, 0f) * Vector3.back;
                 float c = Clear(focus, to, want, ignoreA, ignoreB);
-                if (c > shortest + 0.5f)
+                // Cut only for a small turn; a big one is the fast swing above, unless the camera is almost
+                // in the rider (a fast swing then passed through the rider, cave 2 in run 51631271729).
+                if (c > shortest + 0.5f && (clearNow < 0.4f || (Mathf.Abs(targetYaw - yawOff) < 40f && Mathf.Abs(targetPitch - pitchOff) < 25f)))
                 {
                     yawOff = targetYaw; pitchOff = targetPitch; yawVel = pitchVel = 0f;
                     d = to; clearNow = c;
@@ -213,7 +236,7 @@ namespace CameraView
             return focus + d * dist;
         }
 
-        static readonly RaycastHit[] edgeHits = new RaycastHit[12];
+        static readonly RaycastHit[] edgeHits = new RaycastHit[64];
 
         /// <summary>How much of five short rays from the camera into its view (two each side, one up, about
         /// 2 m) hit something solid: a post or a wall corner there fills a side of the
@@ -256,6 +279,7 @@ namespace CameraView
         static bool RayHits(Vector3 from, Vector3 dir, float reach, Transform ignoreA, Transform ignoreB)
         {
             int n = Physics.RaycastNonAlloc(from, dir, edgeHits, reach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            if (n == edgeHits.Length) Overflows++;
             for (int i = 0; i < n; i++)
             {
                 var h = edgeHits[i];
@@ -276,6 +300,7 @@ namespace CameraView
         float ClearWith(Vector3 focus, Vector3 dir, float length, float ball, Transform ignoreA, Transform ignoreB)
         {
             int n = Physics.SphereCastNonAlloc(focus, ball, dir, hits, length, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            if (n == hits.Length) Overflows++;
             float nearest = length;
             for (int i = 0; i < n; i++)
             {
@@ -328,8 +353,8 @@ namespace CameraView
         {
             // Measured again at once after a jump (a teleport, the next CI still): CI stills taken within a quarter
             // second of each other all read the first spot's value.
-            if (Time.realtimeSinceStartup < nextRoom && (eye - roomAt).sqrMagnitude < 0.25f) return room;
-            nextRoom = Time.realtimeSinceStartup + 0.25f;
+            if (ViewSolver.Now < nextRoom && (eye - roomAt).sqrMagnitude < 0.25f) return room;
+            nextRoom = ViewSolver.Now + 0.25f;
             roomAt = eye;
             const float reach = 7f;
             float sum = 0f;
@@ -352,13 +377,15 @@ namespace CameraView
         }
 
         static Vector3 roomAt = new Vector3(1e6f, 0f, 0f);
+        internal static void MeasureNow() { nextRoom = -1f; roomAt = new Vector3(1e6f, 0f, 0f); }
         static readonly float[] free = new float[8];
 
-        static readonly RaycastHit[] rayHits = new RaycastHit[12];
+        static readonly RaycastHit[] rayHits = new RaycastHit[64];
 
         static float RayFree(Vector3 from, Vector3 dir, float reach, Transform ignore)
         {
             int n = Physics.RaycastNonAlloc(from, dir, rayHits, reach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            if (n == rayHits.Length) ViewSolver.Overflows++;
             float nearest = reach;
             for (int i = 0; i < n; i++)
             {

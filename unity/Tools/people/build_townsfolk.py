@@ -61,7 +61,7 @@ CAST = {
                 race=(0, 0, 1), skin='middleage_african_male', hair=('short04', [0.2, 0.19, 0.18]), shared=True,   # short03 swept out over the hat and one eye (B644)
                 clothes=[('male_elegantsuit01', None), ('shoes01', None), ('fedora01', [0.42, 0.4, 0.37])]),
     'Abby': dict(role='dressage host', place='dressage', sex='f', age=0.66, weight=0.45, muscle=0.5, height=0.56,
-                 race=(1, 0, 0), skin='middleage_asian_female', hair=('elvs_reverse_french_braid_bun', DARK), boots='over', shared=True,
+                 race=(1, 0, 0), skin='middleage_asian_female', hair=('toigo_inverted_bob', DARK), boots='over', shared=True,
                  clothes=[('female_elegantsuit01:top', [0.13, 0.16, 0.26]), ('toigo_wool_pants', [0.9, 0.89, 0.85]),
                           ('culturalibre_heroine_boots_1', [0.05, 0.045, 0.04])]),
     'Hilary': dict(role='jumping host', place='jump', sex='f', age=0.55, weight=0.42, muscle=0.55, height=0.6,
@@ -84,7 +84,7 @@ CAST = {
                 clothes=[('toigo_basic_tucked_t-shirt', [0.55, 0.3, 0.2]), ('cortu_cargo_pants', [0.3, 0.3, 0.24]),
                          ('toigo_ankle_boots_male', [0.24, 0.15, 0.09])]),
     'Addie': dict(role='stablehand', place='ranch', sex='f', age=0.38, weight=0.42, muscle=0.5, height=0.55,
-                  race=(0, 1, 0), skin='toigo_light_skin_female_ginger', hair=('braid01', [0.45, 0.2, 0.1]), shared=True,
+                  race=(0, 1, 0), skin='toigo_light_skin_female_ginger', hair=('ponytail01', [0.45, 0.2, 0.1]), shared=True,
                   clothes=[('joepal_crude_t-shirt_female', [0.45, 0.16, 0.18]), ('female_casualsuit01:bottom', None, 'RiderF_Pants_Jeans_col.jpg'),
                            ('toigo_ankle_boots_female', [0.3, 0.19, 0.11])]),
     'Caroline': dict(role='stablehand', place='ranch', sex='f', age=0.44, weight=0.44, muscle=0.5, height=0.54,

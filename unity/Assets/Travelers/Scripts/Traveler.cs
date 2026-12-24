@@ -362,8 +362,8 @@ namespace Travelers
                 // Leather that stands out from the coat: dark bags on red, gold and light horses, tan on dark ones.
                 string cn = (horse.CoatName ?? "").ToLowerInvariant();
                 bool darkCoat = cn.Contains("black") || cn.Contains("bay") || cn.Contains("brown") || cn.Contains("liver") || cn.Contains("seal");
-                Color[] darkLeathers = { new Color(0.2f, 0.12f, 0.07f), new Color(0.15f, 0.1f, 0.07f), new Color(0.24f, 0.15f, 0.09f) };
-                Color[] tanLeathers = { new Color(0.62f, 0.45f, 0.28f), new Color(0.55f, 0.38f, 0.22f), new Color(0.68f, 0.52f, 0.34f) };
+                Color[] darkLeathers = { new Color(0.34f, 0.2f, 0.11f), new Color(0.28f, 0.17f, 0.1f), new Color(0.38f, 0.23f, 0.13f) };   // dark brown, light enough to show grain and stitching
+                Color[] tanLeathers = { new Color(0.78f, 0.57f, 0.36f), new Color(0.7f, 0.49f, 0.29f), new Color(0.84f, 0.65f, 0.43f) };
                 var pickFrom = body.Next(4) == 0 ? leathers : darkCoat ? tanLeathers : darkLeathers;
                 horse.Pack(withBags, withRoll, pickFrom[body.Next(pickFrom.Length)], blankets[body.Next(blankets.Length)]);
                 horse.transform.localScale = Vector3.one * (0.95f + (float)body.NextDouble() * 0.09f);
