@@ -89,6 +89,16 @@ jobs:
           sparse-checkout-cone-mode: true
       - name: Check README counts
         run: python3 -I unity/Tools/ci/readme_counts.py .
+      # Leftover git conflict markers fail every branch, ongoing and main included (PR 525 put some in the README).
+      # git grep reads the commit itself, so files outside the sparse checkout are covered too; only text file types, so no big assets are fetched.
+      - name: No leftover merge conflict markers
+        run: |
+          if hits="$(git grep -I -nE '^(<<<<<<<|>>>>>>>) ' HEAD -- '*.md' '*.cs' '*.py' '*.sh' '*.yml' '*.yaml' '*.json' '*.txt' '*.shader' '*.hlsl')"; then
+            printf '%s\n' "$hits" | head -20
+            echo "::error::Merge conflict markers left in the files above. Resolve the conflict and remove the <<<<<<< and >>>>>>> lines."
+            exit 1
+          fi
+          echo "no conflict markers"
       # Merge-conflict guards (B812), on PRs and branch pushes; on ongoing the fold job below tidies instead.
       - name: README and design decisions keep one sentence per line
         if: github.ref_name != 'ongoing' && github.ref_name != 'main'
@@ -375,7 +385,17 @@ jobs:
           git add ./*.png README.md
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -q -m "Ranch screenshot from run $GITHUB_RUN_ID [skip ci]"
-          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-screenshots
+          # Two runs can push at the same moment ("cannot lock ref", run 51511141958), so fetch and retry with a
+          # growing wait. If every try fails the step fails with an error, so lost stills show up on the run.
+          url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          for i in 1 2 3 4 5; do
+            git fetch -q "$url" ci-screenshots 2>/dev/null || true
+            if git push -q -f "$url" ci-screenshots; then echo "stills published (try $i)"; exit 0; fi
+            echo "push to ci-screenshots failed (try $i), retrying"
+            sleep $((i * 5 + RANDOM % 5))
+          done
+          echo "::error::Could not publish stills to ci-screenshots after 5 tries"
+          exit 1
 
       # Ongoing's Library: saved in ongoing's own scope (its next build starts warm), and handed to the
       # "Unity cache for thread branches" workflow for main's scope (see "Restore Unity Library" above).

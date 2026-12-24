@@ -157,9 +157,14 @@ def seg_dist(X, Y, pts):
     return d
 
 
-def value_noise(X, Y, scale, seed):
+def value_noise(X, Y, scale, seed, seamless=False):
     r = np.random.default_rng(seed)
     g = r.random((64, 64))
+    if seamless:
+        # The lattice wraps at 63 (the % below), so its last row and column must equal its first; otherwise the
+        # land breaks into a cliff where x or y crosses 0 (an 11 m step north of the ranch, seasons thread, Dec 24).
+        g[:, 63] = g[:, 0]
+        g[63, :] = g[0, :]
     u, v = (X / scale) % 63, (Y / scale) % 63
     i, j = u.astype(int), v.astype(int)
     fu, fv = u - i, v - j
@@ -184,10 +189,24 @@ def heights(res):
     X, Y = grid(res)
     r = np.hypot(X - 5, Y - 25)
     # level yard, then long low swells and wooded ridges like the fields behind the farm in the concept
-    swell = smoothstep(55, 150, r) * (3.0 + 5.0 * value_noise(X, Y, 70, 1))
-    ridge = smoothstep(120, 280, r) * (4 + 15 * value_noise(X, Y, 95, 8) + 5 * value_noise(X, Y, 31, 2))
-    roll = 0.45 * (value_noise(X, Y, 20, 3) - 0.5) * smoothstep(14, 45, r)
-    h = 1.0 + swell + ridge + roll
+    def land(seamless):
+        swell = smoothstep(55, 150, r) * (3.0 + 5.0 * value_noise(X, Y, 70, 1, seamless))
+        ridge = smoothstep(120, 280, r) * (4 + 15 * value_noise(X, Y, 95, 8, seamless) + 5 * value_noise(X, Y, 31, 2, seamless))
+        roll = 0.45 * (value_noise(X, Y, 20, 3, seamless) - 0.5) * smoothstep(14, 45, r)
+        return 1.0 + swell + ridge + roll
+    # The yard and everything built round it keep the land they were placed on; past about 120 m the seamless
+    # lattice takes over, which removes the cliffs out on the hills.
+    w = smoothstep(105.0, 150.0, r)
+    h = land(False) * (1 - w) + land(True) * w
+    # Nearer in, the old lattice's seams on x = 0 and y = 0 still step by up to a meter or two: ramp across them.
+    s = X[0]
+    k0, k1 = int(np.argmin(np.abs(s + 10))), int(np.argmin(np.abs(s - 10)))
+    t = smoothstep(0.0, 1.0, (s[k0:k1 + 1] - s[k0]) / (s[k1] - s[k0]))
+    keep = smoothstep(55.0, 75.0, r)                       # the yard and the near paddocks stay as built
+    across = h[:, [k0]] * (1 - t) + h[:, [k1]] * t
+    h[:, k0:k1 + 1] = h[:, k0:k1 + 1] * (1 - keep[:, k0:k1 + 1]) + across * keep[:, k0:k1 + 1]
+    down = h[[k0], :] * (1 - t[:, None]) + h[[k1], :] * t[:, None]
+    h[k0:k1 + 1, :] = h[k0:k1 + 1, :] * (1 - keep[k0:k1 + 1, :]) + down * keep[k0:k1 + 1, :]
     return np.clip(h, 0, TERRAIN_HEIGHT - 1)
 
 

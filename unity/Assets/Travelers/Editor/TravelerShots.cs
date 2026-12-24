@@ -9,7 +9,7 @@ namespace Travelers.EditorTools
     /// <summary>
     /// CI stills for travelers on horseback (B790): two travelers passing on a country road, from the roadside, and a
     /// closer side view of one, posed at a walk with the rider in the saddle. traveler-road.png, traveler-side.png,
-    /// traveler-front.png. The travelers are put back (switched off) afterwards.
+    /// traveler-front.png, and six face close-ups traveler-face-1..6.png. The travelers are put back (switched off) afterwards.
     /// </summary>
     public static class TravelerShots
     {
@@ -60,6 +60,28 @@ namespace Travelers.EditorTools
                 cam.transform.position = first.position + first.forward * 5.2f + Vector3.up * 1.9f + first.right * 0.8f;
                 cam.transform.LookAt(first.position + Vector3.up * 1.5f);
                 render(cam, Path.Combine(dir, "traveler-front.png"));
+                // Faces (part 3): six travelers in turn on the first horse, close on the head.
+                cam.fieldOfView = 24f;
+                var fh = used[0];
+                for (int k = 0; k < 6; k++)
+                {
+                    fh.Unseat();
+                    var t = Traveler.Make(rng, fh);
+                    for (int tries = 0; tries < 20 && t.girl != (k % 2 == 0); tries++) t = Traveler.Make(rng, fh);   // name to match
+                    t.girl = k % 2 == 0;
+                    t.english = k % 3 == 1;
+                    var rr = fh.Seat(t.girl);
+                    t.Dress();
+                    Pose(fh, rr);
+                    var an = rr != null ? rr.GetComponent<Animator>() : null;
+                    var head = an != null && an.isHuman ? an.GetBoneTransform(HumanBodyBones.Head) : null;
+                    if (head == null) break;
+                    Vector3 hp = head.position + Vector3.up * 0.06f;
+                    Vector3 fwd = Vector3.ProjectOnPlane(fh.transform.forward, Vector3.up).normalized;
+                    cam.transform.position = hp + fwd * 1.5f + fh.transform.right * 0.45f + Vector3.up * 0.05f;
+                    cam.transform.LookAt(hp);
+                    render(cam, Path.Combine(dir, $"traveler-face-{k + 1}.png"));
+                }
                 Debug.Log($"[Travelers] stills on the road from {a} to {b}");
             }
             catch (Exception e) { Debug.LogWarning("[Travelers] stills failed: " + e); }
