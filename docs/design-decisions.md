@@ -169,6 +169,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23 (B677-B682):** the empty south and east get a river valley, rolling hill country, canyon and mesa land, a pine forest with a logging camp, more homesteads with two small towns, and event grounds (user picked ideas 1, 3, 4, 5, 7 and 8).
 - **Dec 23 (B683, B684):** the north and northwest, away from the city, get a lighthouse headland, a fishing village, castle ruins and a marsh, with the sea a bit smaller; the mountain pass goes near the tundra.
 - **Dec 23 (B676):** the Dark Forest is more substantial and clearly different from the normal forest.
+- **Dec 23 (B688):** the world grows to about **5.6 miles a side** (about 31 sq mi; first asked as 6 mi and 36 sq mi, then "5.6ish miles each side instead"). The ranch, town and nearby farms stay put; the city, gem mine, desert, tundra and both villages move out with the new corners, and the new land gets the places already chosen (B676-B684).
+- **Dec 23 (B689):** Old Town sits by the City Horse Market, on the side toward the ranch and country towns, and Westgate Mall takes Old Town's old spot in the far northeast ("old town should be closer to the horse market/the ranch towns/country area").
 
 ### Map screen and travel
 

@@ -3022,31 +3022,82 @@ def mer_wreck():
     return m.finish()
 
 
+def _turned(m, mat, rings, sides=28, flutes=0, depth=0.0):
+    """A turned stone piece through rings [(z, radius)], round like a lathe cut, closed at both ends. With flutes,
+    the shaft carries that many shallow vertical grooves (every other vertex pulled in by depth)."""
+    loops = []
+    for z, r in rings:
+        loop = []
+        for i in range(sides):
+            a = 2 * math.pi * i / sides
+            rr = r * (1 - depth * (i % 2)) if flutes else r
+            loop.append(m.bm.verts.new((rr * math.cos(a), rr * math.sin(a), z)))
+        loops.append(loop)
+    faces = [m.bm.faces.new(loops[0][::-1])]
+    for a_, b_ in zip(loops, loops[1:]):
+        for i in range(sides):
+            k = (i + 1) % sides
+            faces.append(m.bm.faces.new([a_[i], a_[k], b_[k], b_[i]]))
+    faces.append(m.bm.faces.new(loops[-1]))
+    m._tag(faces, mat)
+
+
+def _column(m, h, r=0.5, top=True):
+    """A classical column at the origin (callers move it): a round moulded base, a fluted shaft that narrows a little toward the top
+    with a slight swell (entasis), and a flared capital under a thin square slab. All curves, no blocks."""
+    m.box("m_stone", (0, 0, -0.12), (r * 3.0, r * 3.0, 0.24))                     # plinth, low and thin
+    _turned(m, "m_stone", [(0.0, r * 1.55), (0.10, r * 1.55), (0.16, r * 1.48), (0.24, r * 1.32), (0.30, r * 1.30),
+                           (0.36, r * 1.16), (0.42, r * 1.02)], sides=32)            # base mouldings (torus and scotia)
+    shaft = [(0.40, r)]
+    for k in range(1, 9):
+        t = k / 8
+        swell = 0.03 * math.sin(math.pi * min(1.0, t * 1.3))
+        shaft.append((0.40 + (h - 0.4) * t, r * (1 - 0.14 * t + swell)))
+    _turned(m, "m_shell", shaft, sides=40, flutes=20, depth=0.045)
+    if top:
+        rt = r * 0.86
+        _turned(m, "m_stone", [(h - 0.02, rt), (h + 0.06, rt * 1.08), (h + 0.12, rt * 1.02), (h + 0.30, rt * 1.22),
+                               (h + 0.46, rt * 1.55), (h + 0.52, rt * 1.62)], sides=32)    # necking and flared capital
+        m.box("m_stone", (0, 0, h + 0.60), (rt * 3.5, rt * 3.5, 0.16))                    # abacus
+    else:
+        # a broken top: a rough, slanted stump
+        rt = r * 0.9
+        _turned(m, "m_shell", [(h - 0.05, rt), (h + 0.18, rt * 0.94), (h + 0.30, rt * 0.6), (h + 0.34, rt * 0.2)], sides=18)
+
+
 def mer_column(broken=False):
     m = Mesh("MerColumnBroken" if broken else "MerColumn")
-    m.box("m_stone", (0, 0, -0.1), (1.5, 1.5, 0.6))
-    h = 2.6 if broken else 5.6
-    m.cyl("m_shell", (0, 0, 0.2), 0.52, h, sides=14, r1=0.46 if not broken else 0.5)
+    m.bm.verts.ensure_lookup_table()
+    _column(m, 2.6 if broken else 5.6, top=not broken)
     if broken:
-        m.cyl("m_shell", (1.6, 0.5, 0.25), 0.48, 2.4, sides=14, rot=Matrix.Rotation(math.radians(86), 4, 'Y'))   # fallen drum
-    else:
-        m.cyl("m_shell", (0, 0, 5.8), 0.5, 0.35, sides=14, r1=0.75)
-        m.box("m_stone", (0, 0, 6.3), (1.5, 1.5, 0.3))
+        first = len(m.bm.verts)
+        _turned(m, "m_shell", [(0.0, 0.47), (2.3, 0.44)], sides=40, flutes=20, depth=0.045)   # fallen drum
+        m.bm.verts.ensure_lookup_table()
+        vs = [m.bm.verts[i] for i in range(first, len(m.bm.verts))]
+        bmesh.ops.transform(m.bm, matrix=Matrix.Translation((1.6, 0.5, 0.45)) @ Matrix.Rotation(math.radians(86), 4, 'Y'), verts=vs)
     return m.finish()
 
 
 def mer_arch():
     m = Mesh("MerArch")
     for sx in (-1, 1):
-        m.box("m_stone", (sx * 3.0, 0, -0.1), (1.6, 1.6, 0.6))
-        m.cyl("m_shell", (sx * 3.0, 0, 0.2), 0.6, 4.6, sides=14, r1=0.54)
-    n = 13
-    for k in range(n):                                                               # round arch of wedge-cut stones
-        a0, a1 = math.pi * k / n + 0.012, math.pi * (k + 1) / n - 0.012
-        ring = [(2.5 * math.cos(a0), 4.8 + 2.5 * math.sin(a0)), (3.5 * math.cos(a0), 4.8 + 3.5 * math.sin(a0)),
-                (3.5 * math.cos(a1), 4.8 + 3.5 * math.sin(a1)), (2.5 * math.cos(a1), 4.8 + 2.5 * math.sin(a1))]
-        m.prism("m_stone" if k % 2 else "m_shell", ring, 'y', -0.55, 0.55)
-    m.cyl("m_glow", (0, 0, 7.5), 0.3, 0.45, sides=10, rot=Matrix.Rotation(math.radians(180), 4, 'X'))
+        first = len(m.bm.verts)
+        _column(m, 4.2, r=0.55)
+        m.bm.verts.ensure_lookup_table()
+        vs = [m.bm.verts[i] for i in range(first, len(m.bm.verts))]
+        bmesh.ops.transform(m.bm, matrix=Matrix.Translation((sx * 3.0, 0, 0)), verts=vs)
+    # the arch: one smooth curved band of fitted stones (no gaps), a moulded edge on both faces and a keystone
+    base, n = 4.95, 24
+    for k in range(n):
+        a0, a1 = math.pi * k / n, math.pi * (k + 1) / n
+        ring = [(2.45 * math.cos(a0), base + 2.45 * math.sin(a0)), (3.45 * math.cos(a0), base + 3.45 * math.sin(a0)),
+                (3.45 * math.cos(a1), base + 3.45 * math.sin(a1)), (2.45 * math.cos(a1), base + 2.45 * math.sin(a1))]
+        m.prism("m_shell" if k in (11, 12) else "m_stone", ring, 'y', -0.55, 0.55)
+        edge = [(3.40 * math.cos(a0), base + 3.40 * math.sin(a0)), (3.68 * math.cos(a0), base + 3.68 * math.sin(a0)),
+                (3.68 * math.cos(a1), base + 3.68 * math.sin(a1)), (3.40 * math.cos(a1), base + 3.40 * math.sin(a1))]
+        m.prism("m_stone", edge, 'y', -0.42, 0.42)                                   # outer moulding, set back
+    m.prism("m_shell", [(-0.34, base + 3.3), (0.34, base + 3.3), (0.26, base + 2.35), (-0.26, base + 2.35)], 'y', -0.62, 0.62)   # keystone
+    m.cyl("m_glow", (0, 0, base + 2.05), 0.28, 0.4, sides=16, rot=Matrix.Rotation(math.radians(180), 4, 'X'))
     return m.finish()
 
 
