@@ -56,6 +56,7 @@ No attribution is required. It is recorded here for provenance.
 | stony_dirt_path | foundations | [polyhaven.com/a/stony_dirt_path](https://polyhaven.com/a/stony_dirt_path) |
 | leafy_grass | terrain lawn layers (recolored; untouched copies kept as `terrain_*_src.jpg`) | [polyhaven.com/a/leafy_grass](https://polyhaven.com/a/leafy_grass) |
 | grass_path_2 | terrain dirt lane (recolored; untouched copy kept as `terrain_path_src.jpg`) | [polyhaven.com/a/grass_path_2](https://polyhaven.com/a/grass_path_2) |
+| leafy_grass + grass_path_2 | City Horse Market paddock ground `World/Art/Textures/Town/town_paddock_turf.jpg` (mixed and recolored by `Tools/world/paddock_turf.py`) | [polyhaven.com/a/leafy_grass](https://polyhaven.com/a/leafy_grass), [polyhaven.com/a/grass_path_2](https://polyhaven.com/a/grass_path_2) |
 | sparse_grass | world terrain (plains) | [polyhaven.com/a/sparse_grass](https://polyhaven.com/a/sparse_grass) |
 | withered_grass | world terrain (dry grass) | [polyhaven.com/a/withered_grass](https://polyhaven.com/a/withered_grass) |
 | forest_leaves_04 | world terrain (forest floor) | [polyhaven.com/a/forest_leaves_04](https://polyhaven.com/a/forest_leaves_04) |
