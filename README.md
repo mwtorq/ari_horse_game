@@ -162,7 +162,7 @@ Forests and a darker pine forest lie between them.
 Farther out:
 - a big **city** filling the northeast corner, about 1.3 square miles of blocks with towers downtown and lower streets farther out, small parks and 54 landmarks to find: Central Park with its bandshell (climb onto the stage among the band's chairs, a green room behind the shell) and a park café pavilion (a veranda, a café counter under a menu board with cakes under glass, an ice cream freezer, tables with flowers under green lamps, and a boat and bike hire desk with helmets),
   the City Hall clock tower and City Hall itself (a rotunda lobby with the city seal under a chandelier and four columns, twin stairs up to a gallery of past mayors, the clerk's counter, a council chamber with public seats, the mayor's office and a records room),
-  Union Station (a concourse with ticket windows, a departures board, a hanging clock, an information kiosk, benches, luggage trolleys, a flower stall, a newsstand and a cafe, with signed doors out to the platforms),
+  Union Station (a concourse under tall arched windows and ceiling beams with ticket windows, a departures board, a hanging clock, an information kiosk, benches, luggage trolleys, a flower stall, a newsstand and a cafe, with signed doors out to the platforms),
   the Bus Terminal (a waiting hall with a signed ticket counter, benches with luggage, a departures board, a route map, a clock, travel posters, a coffee kiosk and vending machines, beside numbered covered bus bays where city buses wait),
   the City Museum (a dinosaur skeleton with an info stand in the great hall under banners, a big globe, a gallery of landscapes and portraits with name cards, statues, vases, two suits of armor and a gilded sarcophagus, and a gift shop),
   the Public Library (reading tables with green lamps, rows of book stacks with subject signs, rolling ladders on the tall wall cases, leather armchairs, a newspaper rack, a children's corner and a globe),
@@ -171,11 +171,11 @@ Farther out:
   the Grand Theater (a foyer with a box office, a bar, posters and the doors "to the house"),
   the Opera House (a glass foyer under three gilt chandeliers, with a box office, a cloakroom, red sofas, posters, and stone stairs up both sides to a balcony bar),
   the Observation Tower (a round glass ticket hall at its foot, with photos of the view and a roped way to the lift up),
-  the City Stadium (walk through the turnstiles and a lit tunnel hung with team banners onto the pitch with its goals, team benches and scoreboard),
+  the City Stadium (walk through the turnstiles and a lit tunnel hung with team banners onto the pitch with its goals, corner flags, team benches and scoreboard, ringed by advertising boards and rows of red and blue seats),
   the Equestrian Center (ride into the indoor arena with its jumps, white rail, sponsor boards, lamps hung from the roof, a viewing stand and a judge's box, and walk down the stable row of ten stalls with tack on the wall),
   the City University (a Great Hall with long tables, portraits of past deans, college banners, candle chandeliers, a crest over the dais and a college library with leather sofas, green lamps and a globe, under the bell tower),
   the Botanic Garden (walk into the two glass greenhouse wings: planting beds edged with labeled flowers, hanging baskets, potted ferns along the glass, a lily pond and potting tables),
-  Westgate Mall (ten shops with lit name boards and hanging name boards along a concourse with a fountain, palms, kiosk carts and a mall map, mannequins in the windows, and a food court with menus over the counters),
+  Westgate Mall (ten shops with lit name boards and hanging name boards between plaster pilasters along a concourse under light strips with a fountain, palms, kiosk carts and a mall map, mannequins in the windows, and a food court with menus over the counters),
   the police station (front desk under a badge and flags, offices, lockers, a coffee corner, the mounted unit's saddle racks, lost-horse posters, an interview room and a holding cell) and the fire station (three numbered engines in the bay, turnout gear, hoses and ladders on the walls, a brass pole and bell, a duty board and a day room with the station dog's bed),
   the City Hospital (reception with signs, a waiting room with a TV, magazines, vending machines and wheelchairs, a pharmacy, a ward of curtained beds with drip stands and an exam room),
   the Market Hall (a glass-roofed hall of market stalls: fruit, vegetables, flowers, cheese, bread, fish, honey and more in crates under striped awnings with name boards and scales, and a café at one end),
@@ -187,7 +187,7 @@ Farther out:
   the Canal Bridge (steps down to a towpath under the arch, with a narrow boat moored),
   the City Arena (with a stable block of eight stalls with hay nets and tack trunks, saddles and bridles in the aisle, a wheelbarrow and lamps, and the Arena Café beside it with rosettes over the counter and a chalk menu),
   Old Town (low old streets by the horse market, on the country side, with The Old Horseshoe tavern: a long bar under its sign with mugs and barrels, ceiling beams and lanterns, a fireplace with a horseshoe and logs, candlelit tables and stairs up),
-  the Liberty Tower skyscraper, the Harbor Point glass tower and the Crown Hotel (each with a lobby you walk into: the tower's name in brass over lifts with brass doors, security gates, paintings, a reception desk, sofas, and a café, mail room, restaurant or bar down the sides),
+  the Liberty Tower skyscraper, the Harbor Point glass tower and the Crown Hotel (each with a lobby you walk into: wood panelling, lit ceiling panels, the tower's name in brass over lifts with brass doors, security gates, paintings, a reception desk, sofas, and a café, mail room, restaurant or bar down the sides),
   the Riverside apartment towers (lobbies with brass mail boxes and parcels, a notice board, lifts, bikes by the stair door, a rug and bench under a pendant lamp, and a laundry room),
   the City Bank and the Post Office (both with halls you can walk into: the bank's marble banking hall has fluted columns, six tellers' windows, chandeliers and a round vault door, and the post office has clerk windows behind brass grilles, a wall of post boxes and writing desks, both lit by hanging lamps),
   a department store you walk into (hanging department signs, perfume and jewelry counters by the door, a store directory, clothing rails, handbags, tables and mannequins, fitting rooms, a stockroom and a tea room at the back),
@@ -198,7 +198,7 @@ Farther out:
   a parking garage (walk up its ramps deck by deck to the roof, past painted bays with parked cars, numbered levels and strip lights;
   a lift lobby with a pay machine),
   the TV Tower (a round glass ticket hall with lifts under a "TO THE TOP" sign, a souvenir shop with a postcard spinner, a model of the tower in a glass case, a ring of ceiling lights and the tower's story on the walls),
-  the Sports Center (walk into its arena: a foyer with tickets, snacks and a trophy case, a basketball court with team benches and ball racks ringed by stands under a lit scoreboard, banners of past wins and rows of high lights, and locker rooms),
+  the Sports Center (walk into its arena: a foyer with tickets, snacks and a trophy case, a basketball court with team benches and ball racks ringed by stands and a team-blue wall under a lit scoreboard, banners of past wins and rows of high lights, and locker rooms),
   the City Zoo (with a Reptile House of terrariums with lizards on branches under heat lamps and name cards, vines from the beams, a rock-ringed turtle pool and a dark night room, and steps into the aviary),
   the Majestic Cinema (walk into its lobby: red carpet, a candy counter with a popcorn machine, popcorn tubs and a drinks fridge under a "NOW SHOWING" board, a horse film standee, lit posters and the doors to two screens),
   an ice rink (walk through the skate hire hut, with skates hung in pairs, a wood stove, a cocoa stand and photos of past winter fairs, to the ice),
@@ -310,6 +310,8 @@ Its kelp forests grow olive and golden brown, as real kelp does, and the domes a
 The domes and plinths are built of calm, fitted stone blocks, and the columns are pearly shell.
 Soft shafts of sunlight slant down through the water and drift as you swim.
 Looking up, the sea's surface glows with rippling light and a soft sun spot.
+Kelp sways slowly in the current, and the coral is bright reef pink.
+Red Rock Canyon's ground is drawn in broad terracotta planes.
 Pine trees carry dense, bristly boughs of short needles in deep blue-green.
 In fall and winter the ground is painted in matte golden and straw tones (this fixes ground that turned white on a device in those seasons with the drawn style).
 Work on the drawn style goes on (B449).
