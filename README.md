@@ -267,6 +267,9 @@ Farther out:
   The Courthouse's great hall has framed portraits of past judges where blank canvases hung, a moulded band halfway up its tall walls and two flags by the back wall.
   The Public Library's circulation desk has raised wood panels on a dark kick, a top rail and a brass LOANS plate.
   The Fire Station's engines carry their names, ENGINE ONE, ENGINE TWO and LADDER ONE, across their cab fronts, with round chrome headlamps and black corner trims.
+  The University's Great Hall has benches on legs, a red runner down each long table, candles in the candlesticks and plates laid at every place.
+  The Botanic Garden's lily pond shows clean water instead of black shards where the water met its stone rim.
+  The aquarium's outdoor seal pool and the zoo's penguin pool and plaza fountain show their water, which sat at or below their rims.
   The hospital lobby has green and blue floor lines that lead from reception to the ward and the pharmacy, a wood-banded reception desk and a wood top on the pharmacy counter.
   The round halls of the TV tower, the observation tower and the science center have pale terrazzo floors with brass rings and rays instead of checkerboards, and the Sports Center foyer has stone slabs.
   The City Horse Market is a whole market grounds of four city blocks on the southwest edge, where the road from the country ends at its gate: a brick sale hall with an auction ring and stands, two red stable barns of 24 stalls each, paddocks, a try-out arena, a round pen, a farrier's shed, a hay barn, wash racks, a bunkhouse and parked horse trailers, with its horses for sale standing in the stalls, paddocks and ring.
@@ -705,6 +708,7 @@ Use those only for testing a branch.
 - **Getting on and off**: the rider stands at the horse's left side with a hand on its neck and one on the saddle, puts her left foot in the iron, stands up in it and swings over into the saddle, instead of appearing in it.
   Getting off, she swings down the same way.
 - **Half seat at the gallop**: at a flat gallop and over a jump the rider rises just clear of the saddle and folds forward from the hips, weight in the stirrups; at a canter she sits.
+- **Hard halt**: pulled up to a halt from a canter or gallop, the horse sits down on its hocks with its hind legs planted under it and stops in about a second, then steps up square; the rider sits deep with her shoulders back.
 - **Feet in the stirrups, hands on the reins and a straight head**: the stirrup irons hang at the rider's reach on both saddles and her feet rest in them on every breed, her hands hold the reins just above the withers, thumbs on top and fingers closed, with elbows bent at her sides (the reins run from the bit along the neck into her fists and loop over the withers, slack at a halt and in light contact at speed, and her hands follow the nod of the horse's head;
   she turns her head and shoulders to look into each turn),
   and the horse carries its head straight (at a halt it stands quietly, head ahead, instead of swinging it far round to each side) at every gait, turning it only a little into turns.
@@ -852,8 +856,8 @@ Use those only for testing a branch.
   On championship days a **freestyle** class lets you pick three or more movements yourself, marked for accuracy.
 - **Prizes:** jumping and dressage pay 50 coins + 5 gems for 1st, 30 + 1 gem for 2nd and 10 for 3rd; barrels pay 30 + 1 gem, 20 and 10; racing pays the same coins with no gems.
   Full pay for the first run of a day; best scores and times are kept per profile.
-- **Horse performances at the Grand Theater** in the city: its front doors open on a foyer, and the doors marked "To the house" at the back lead, on foot or riding, into a real theater, with a backstage stable (three box stalls, hay, tack trunks and the stage manager's desk),
-  a sand-footed stage behind a gilt proscenium (fluted pilasters, an arched crown and velvet panels in gilt frames) with red velvet drapes, a painted pasture backcloth, footlights and an orchestra pit, about 700 seats on a raked floor, a balcony, four private boxes and a domed ceiling with a chandelier.
+- **Horse performances at the Grand Theater** in the city: its front doors open on a foyer, and the doors marked "To the house" at the back lead, on foot or riding, into a real theater, with a timber-framed backstage stable (three box stalls, hay, tack trunks, rolled drops stored high on the walls and the stage manager's desk),
+  a sand-footed stage behind a gilt proscenium (fluted pilasters, an arched crown and velvet panels in gilt frames) with red velvet drapes, a painted pasture backcloth, footlights and an orchestra pit, about 700 seats on a raked floor filled with a smoothly shaded audience, a balcony, four private boxes and a domed ceiling with a chandelier.
   The stage door takes you back out to the street.
   There is a matinee at 2 PM and an evening show at 7:30 PM every game day; Marlowe, the stage manager, signs you up from an hour before curtain.
   Pick an act: **dressage to music** (ridden: walk, trot, passage, collected canter, a canter pirouette, piaffe, trot on, halt and salute),
@@ -913,6 +917,7 @@ Use those only for testing a branch.
   Riders walk their horses along the streets near the curb and wait for you if you stand in their way, and you can stop one to talk, buy, sell, hear the news or take an errand, as with travelers on the country roads.
   Everything comes and goes out of view, only in the blocks around you, and follows the clock: the most at lunch and after work, fewer early and late, and a few cars and walkers even at night.
 - **City buses and city sound** (B1056-B1057): up to three city buses (the Bus Terminal's bus, with its doors on the curb side, route sign and turning wheels) drive among the cars, slower, and stop at the curb half way along about every other block for a few seconds.
+  At a stop, people waiting nearby walk up to the doors and get on, and now and then one or two step off and walk away along the sidewalk.
   The city has its own sound: a traffic hum (a CC0 street recording) that fades in as you reach the blocks, a softer one at night, and a horn now and then by day.
   On 3 GB devices the pools are smaller (10 cars, 16 walkers).
 
@@ -957,6 +962,7 @@ Use those only for testing a branch.
   Gus's Grocery is a supermarket with aisles of shelves and a produce row, Ida's Horse Feed is a farm supply warehouse with a loading dock, Vera's Vet Clinic is a two-floor animal hospital and Leo's Diner is a full-size diner.
   Owen's Tack, Nora's Clothing, Jade's Jewelers, Ben's Books, Gwen's Gifts, Bea's Bakery and Cal's Café are four- to six-storey brick, stone or tile shop buildings, several with iron fire escapes and rooftop water tanks, and Finn's Farrier has a shoeing bay door.
   Inside, each ground floor is a full shop floor with rows of display tables, more pendant lamps and wider lighting.
+  Jade's Jewelers has glass showcases on dark wood cabinets with brass rims, rings, watches and necklaces on blue velvet inside, two glass towers on plinths and a red runner from the door to the counter.
   Their ceilings are flat and plastered with a crown molding, and the supermarket, feed warehouse and vet clinic have rows of glowing ceiling panels.
   The walls show their age, with soot, rain streaks and dirt on the brick, render and concrete, and a dark stone plinth runs along the foot of each storefront.
   Their upper floors have real windows set in brick, render or stone, with frames, sills, lintels and glass that lights up at night, brick string courses, rain downpipes and a few window air conditioners.
@@ -967,7 +973,7 @@ Use those only for testing a branch.
   The Crown Hotel (20 coins) and the City Horse Market's bunkhouse (10 coins) also put you up for the night.
 - **City Horse Market grounds**: four city blocks behind a fence and a timber gate with the market's name, where the country road ends.
   Inside: the market office (where you buy),
-  a brick sale hall lit by hanging lamps, with a sawdust auction ring, tiered stands split by an aisle from the doors, the auctioneer's box and the sale board, two stable barns with 48 stalls behind hinged doors on posts, four paddocks with hay feeders and troughs, a fenced try-out arena with jumps and a covered viewing stand, a round pen, the farrier and vet shed, an open hay barn stacked with bales, covered wash racks, a bunkhouse with bunk beds where a night costs 10 coins, and parked trucks and horse trailers.
+  a brick sale hall lit by hanging lamps and a row of high windows down each side, with a sawdust auction ring, tiered stands split by an aisle from the doors, the auctioneer's box and the sale board, two stable barns with 48 stalls behind hinged doors on posts, four paddocks with hay feeders and troughs, a fenced try-out arena with jumps and a covered viewing stand, a round pen, the farrier and vet shed, an open hay barn stacked with bales, covered wash racks, a bunkhouse with bunk beds where a night costs 10 coins, and parked trucks and horse trailers.
   Its sixteen horses for sale stand around the grounds, each with a card when you walk up.
   Traveling there from the map brings you to the front gate, facing in.
 - **Far trees** are drawn as tree cards, so no gray slabs stand on the horizon.
@@ -978,7 +984,7 @@ Use those only for testing a branch.
 - **Hills and caves**: rolling hills across the open country, and each cave mouth sits in a rock face at the front of its own hill that a horse can climb from the sides.
   The tundra's slopes are gentler, and horse and rider keep their feet on the ground going downhill.
 - **Camping**: far from the ranch you can pitch a tent and a campfire wherever you are for 100 coins and sleep there till morning (button from 8 PM, in the action column above the riding buttons, where "Stay the night" also shows at a homestead).
-  Every campfire, yours, a traveler's or one at a camp out in the world, is a ring of rounded fieldstones round charred logs with glowing coals and low flames, and the fire you pitch throws a warm, flickering light.
+  Every campfire, yours, a traveler's or one at a camp out in the world, is a ring of rounded fieldstones round charred logs with glowing coals and a few small, soft flames, yellow at the root and orange at the tips, that waver like a real fire, and the fire you pitch throws a warm, flickering light.
   There is no camping in the city: there, the same spot in the column tells you to find a hotel instead.
   At midnight, if you are far from home, the game asks whether to camp or go home to bed for free.
 - **World map screen** (Map button): the land stays fogged until you explore it, but every landmark is marked from the start without a name, so you can see there is something to find.

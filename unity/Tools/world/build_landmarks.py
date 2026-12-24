@@ -1816,7 +1816,7 @@ def aquarium(m):
     text(m, "AQUARIUM", 0, -d / 2 + 0.4, 8.4, 1.1, "t_white")
     # outdoor seal pool and a whale tail sculpture by the door
     m.cyl("c_concrete", (-15, -d / 2 - 8, 0), 6.0, 1.0, sides=28)
-    m.cyl("t_water", (-15, -d / 2 - 8, 0.85), 5.6, 0.1, sides=28)
+    m.cyl("t_water", (-15, -d / 2 - 8, 0.98), 5.6, 0.04, sides=28)
     for k in range(6):
         a = k * 1.05
         m.box("t_beachrock", (-15 + math.cos(a) * 3.2, -d / 2 - 8 + math.sin(a) * 2.5, 1.0), (1.4, 1.0, 0.9), rot=(0, 0, a))
@@ -2676,7 +2676,7 @@ def zoo(m):
     m.box("c_pave", (0, -10.0, 0.32), (110.0, 8.0, 0.06))                 # cross walk
     m.cyl("c_pave", (0, -10.0, 0.3), 10.0, 0.1, sides=24)                 # plaza with a fountain
     m.cyl("t_stone", (0, -10.0, 0.4), 4.0, 0.8, sides=20)
-    m.cyl("t_water", (0, -10.0, 1.1), 3.6, 0.1, sides=20)
+    m.cyl("t_water", (0, -10.0, 1.14), 3.6, 0.08, sides=20)
     # the gate: two stone piers, an iron arch with a sign board, ticket booths
     for s in (-1, 1):
         m.box("t_stone", (s * 6.0, -62.0, 4.0), (2.6, 2.6, 8.0))
@@ -2754,7 +2754,7 @@ def zoo(m):
         m.cyl("g_leaf", (34 + math.cos(k * 1.3) * 6, -36 + math.sin(k * 1.3) * 6, 0.9), 2.0, 5.0, sides=10, r1=0.6)
     # penguin pool by the plaza
     m.cyl("t_white", (16, -24, 0.3), 6.5, 1.2, sides=24)
-    m.cyl("t_water", (16, -24, 1.35), 6.0, 0.08, sides=24)
+    m.cyl("t_water", (16, -24, 1.46), 6.0, 0.06, sides=24)
     m.cyl("t_snow", (19, -26, 1.4), 2.0, 1.2, sides=10, r1=0.8)
     # the Reptile House between the savanna and the elephants (B760): terrariums down both walls, a turtle pool, a
     # big snake tank in the middle, and the nocturnal room at the back
@@ -5517,8 +5517,16 @@ def lm_university_in(m):
         table(m, -8.0, y, 0.0, w=24.0, d=1.0, top="t_wood", legs="t_wood")
         for s in (-1, 1):
             m.box("t_wood", (-8.0, y + s * 0.8, 0.45), (24.0, 0.4, 0.08))
+            for q in range(9):                                      # the benches stand on legs (they floated)
+                m.box("t_wood", (-19.6 + q * 2.9, y + s * 0.8, 0.205), (0.08, 0.32, 0.41))
+            m.box("t_wood", (-8.0, y + s * 0.8, 0.12), (23.4, 0.05, 0.05))
+        m.box("t_red", (-8.0, y, 0.757), (23.0, 0.32, 0.012))              # a college-red runner down each table
         for q in range(8):
             m.cyl("g_gold", (-19.0 + q * 3.1, y, 0.75), 0.05, 0.3, sides=6)
+            m.cyl("t_white", (-19.0 + q * 3.1, y, 1.05), 0.025, 0.14, sides=6)      # the candle
+            for s in (-1, 1):                                       # places laid: a plate each side
+                if q < 7:
+                    m.cyl("t_white", (-17.45 + q * 3.1, y + s * 0.3, 0.75), 0.13, 0.015, sides=14)
     m.box("t_wood", (14.0, y1 - 1.6, 0.25), (8.0, 2.4, 0.5))               # the dais with a lectern
     m.box("t_wood", (14.0, y1 - 1.8, 1.1), (0.8, 0.6, 1.2))
     for k in range(6):                                              # portraits of past deans
@@ -5620,7 +5628,7 @@ def lm_conservatory_in(m):
             fronds(m, bx, 4.4, 4.0, 2.2, tiers=((8, 105, 0.9), (8, 78, 1.0), (6, 48, 0.9)), turn=k * 31.0)
         if sx < 0:
             m.cyl("t_stone", (x, -2.5, 0.8), 2.4, 0.5, sides=20)
-            m.cyl("t_water", (x, -2.5, 1.25), 2.2, 0.05, sides=20)
+            m.cyl("t_water", (x, -2.5, 1.27), 2.2, 0.045, sides=20)   # top 1.315, above the rim top (was coplanar: z-fight)
             for q in range(5):
                 m.cyl("g_leaf", (x - 1.2 + q * 0.6, -2.5 + (q % 2) * 0.6, 1.31), 0.3, 0.02, sides=10)
         else:

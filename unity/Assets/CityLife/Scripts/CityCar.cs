@@ -177,6 +177,7 @@ namespace CityLife
                 float toStop = stopAt - s;
                 if (toStop <= 0.4f && Speed < 0.3f)
                 {
+                    if (dwell == 0f) life.BusStopped(this);       // people get on and off (B1059)
                     dwell += dt;
                     want = 0f;
                     if (dwell > 7f) { stopAt = -1f; dwell = 0f; }

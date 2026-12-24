@@ -374,6 +374,54 @@ namespace CityLife
             return false;
         }
 
+        // ------------------------------------------------------------------ bus stops (B1059)
+
+        /// <summary>A bus has pulled up at the curb: one or two people near its doors get on, and now and then one or
+        /// two step off and walk away along the sidewalk.</summary>
+        public void BusStopped(CityCar bus)
+        {
+            Vector3 front = bus.transform.TransformPoint(new Vector3(bus.halfWidth + 0.3f, 0f, 4.9f));
+            Vector3 rear = bus.transform.TransformPoint(new Vector3(bus.halfWidth + 0.3f, 0f, -0.4f));
+            Vector3 mid = Vector3.Lerp(front, rear, 0.5f);
+            int on = 0, wantOn = rng.Next(3);
+            foreach (var w in walkers)
+            {
+                if (on >= wantOn) break;
+                if (w == null || !w.gameObject.activeSelf || w.OnBusTrip) continue;
+                if (Flat(w.transform.position - mid).magnitude > 8f) continue;
+                w.Board(on % 2 == 0 ? front : rear);
+                on++;
+            }
+            // Off the bus: onto the nearest stretch of sidewalk beside it.
+            int off = rng.Next(100) < 60 ? 1 + rng.Next(2) : 0;
+            if (off == 0) return;
+            int best = -1; float bestD = 14f, bestT = 0.5f;
+            for (int e = 0; e < walkA.Length; e++)
+            {
+                if (walkCross[e]) continue;
+                Vector3 p0 = CornerPos(walkA[e]), p1 = CornerPos(walkB[e]);
+                Vector3 seg = Flat(p1 - p0);
+                float l2 = seg.sqrMagnitude;
+                if (l2 < 1f) continue;
+                float t = Mathf.Clamp01(Vector3.Dot(Flat(rear - p0), seg) / l2);
+                float d = Flat(p0 + seg * t - rear).magnitude;
+                if (d < bestD) { bestD = d; best = e; bestT = t; }
+            }
+            if (best < 0) return;
+            float pieceLen = Flat(CornerPos(walkB[best]) - CornerPos(walkA[best])).magnitude;
+            for (int k = 0, n = 0; k < walkers.Length && n < off && k < walkerCap; k++)
+            {
+                var w = walkers[k];
+                if (w == null || w.gameObject.activeSelf) continue;
+                w.gameObject.SetActive(true);
+                bool ahead = rng.Next(2) == 0;
+                float t = Mathf.Clamp01(bestT + (ahead ? 1f : -1f) * (1.5f + n) / Mathf.Max(1f, pieceLen));
+                if (ahead) w.Alight(n % 2 == 0 ? rear : front, walkA[best], walkB[best], t);
+                else w.Alight(n % 2 == 0 ? rear : front, walkB[best], walkA[best], 1f - t);
+                n++;
+            }
+        }
+
         // ------------------------------------------------------------------ riders (B1052)
 
         void TendRiders(Camera cam, Vector3 me, float hour)
