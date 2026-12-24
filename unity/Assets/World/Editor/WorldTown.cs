@@ -874,9 +874,12 @@ namespace World.EditorTools
         {
             var mat = FlameMaterial();
             var mesh = FlameMesh();
+            // built upright in world space, then parented keeping that pose: the imported model's root can carry the
+            // Blender axis turn and unit scale, which tipped the first cards over into the ground
             var root = new GameObject("Flames");
-            root.transform.SetParent(inst.transform, false);
-            root.transform.localPosition = new Vector3(0f, 0.08f, 0f);
+            root.transform.SetPositionAndRotation(inst.transform.position + Vector3.up * 0.08f, Quaternion.identity);
+            root.transform.SetParent(inst.transform, true);
+            Debug.Log($"[World] campfire flames: model root rot {inst.transform.rotation.eulerAngles}, scale {inst.transform.lossyScale}, flames scale {root.transform.lossyScale}");
             var rnd = new System.Random(1101);
             for (int k = 0; k < 5; k++)
             {
