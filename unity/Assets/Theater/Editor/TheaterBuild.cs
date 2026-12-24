@@ -296,8 +296,8 @@ namespace Theater.EditorTools
             {
                 Add("Chandelier", LightType.Point, chand != null ? chand.position : stage.marks[0].position + toHouse.normalized * 21f + Vector3.up * 12f, 40f, 70f, new Color(1f, 0.82f, 0.6f)),
             };
-            Add("Stable Lamp", LightType.Point, stage.arrive.position + Vector3.up * 5f, 20f, 28f, new Color(1f, 0.86f, 0.68f));
-            Add("Stable Lamp 2", LightType.Point, stage.arrive.position + Vector3.up * 5f + toHouse.normalized * 8f, 18f, 22f, new Color(1f, 0.86f, 0.68f));
+            Add("Stable Lamp", LightType.Point, stage.arrive.position + Vector3.up * 5f, 22f, 60f, new Color(1f, 0.86f, 0.68f));
+            Add("Stable Lamp 2", LightType.Point, stage.arrive.position + Vector3.up * 5f + toHouse.normalized * 8f, 20f, 45f, new Color(1f, 0.86f, 0.68f));
             stage.lights = lights.ToArray();
 
             // The stage manager behind the desk.

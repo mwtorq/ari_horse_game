@@ -162,6 +162,7 @@ def stage():
     m.box("th_sand", (0, 7.2, 0.01), (21.6, 18.4, 0.05))                   # footing, y -2 .. 16.4
     m.box("th_gold", (0, -4.0, -0.05), (23.2, 0.12, 0.12))                # brass nosing on the apron edge
     m.box("th_wall_low", (0, -4.02, -0.75), (23.0, 0.06, 1.3))            # the apron's face down to the pit
+    m.box("th_wall_low", (0, -4.08, -1.8), (34.4, 0.1, 3.6))             # closes the space under the stage from the house
     # Footlights in a brass trough along the edge.
     m.box("th_iron", (0, -3.7, 0.06), (20.5, 0.28, 0.12))
     for k in range(29):
