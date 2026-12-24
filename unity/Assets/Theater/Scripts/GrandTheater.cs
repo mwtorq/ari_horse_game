@@ -421,6 +421,7 @@ namespace Theater
                 while (m.Gait > 0) m.StepGait(-1);
             }
             if (stage.hoop != null) stage.hoop.SetActive(act == Act.Trick);
+            TheaterProps.Show(stage, act);                                  // the act's stage dressing again for the encore
             foreach (var ch in actHorses) TheaterCostume.Dress(ch);         // the act's costume again for the encore
             if (player.riderFigure != null) TheaterRiderCostume.Dress(player.riderFigure.gameObject);
             foreach (var l in stage.houseLights) if (l != null) l.intensity *= 0.35f;
@@ -525,6 +526,7 @@ namespace Theater
                 actHorses.Add(m);
             }
             if (stage.hoop != null) stage.hoop.SetActive(a == Act.Trick);
+            TheaterProps.Show(stage, a);                                // arena letters, pedestals or pennants for the act
             foreach (var ch in actHorses) TheaterCostume.Dress(ch);     // plume and spangled show blanket for the act
             if (player.riderFigure != null) TheaterRiderCostume.Dress(player.riderFigure.gameObject);   // red show coat and top hat
             if (!rehearsal) foreach (var l in stage.houseLights) if (l != null) l.intensity *= 0.35f;   // a rehearsal keeps the house lights up
@@ -687,6 +689,7 @@ namespace Theater
             TheaterRiderCostume.Undress();
             foreach (var g in stage.markGlows) if (g != null) g.SetActive(false);
             if (stage.hoop != null) stage.hoop.SetActive(false);
+            TheaterProps.Hide();
             if (!rehearsal) foreach (var l in stage.houseLights) if (l != null) l.intensity /= 0.35f;
             StopMusic();
             if (encore) { EndEncore(why); return; }

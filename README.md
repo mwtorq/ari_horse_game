@@ -151,6 +151,7 @@ Good shows build your stage fame, move you from opening act to star of the Grand
 Any time outside show hours, Marlowe lets you rehearse an act on the empty stage with the house lights up, free and as often as you like, and the results give your stars, the cues you hit and a tip for your weakest cue.
 After a four- or five-star show the results offer one encore of three of the act's flashiest cues to the same house, and hitting two of them pays a bonus of a quarter of the show's pay and +3 stage fame.
 When the house applauds, the audience claps in its seats, and for a standing ovation the rows rise to their feet one after another.
+Each act dresses the stage for itself, in rehearsals and encores too: dressage gets the arena letters A K E H C M B F on white boards and low white arena boards along both sides, liberty gets three red and gold show pedestals beside the marks and two urns of clipped greenery at the front, and trick riding gets two flag poles flying red and gold pennants at the back.
 
 **The secret**
 Somewhere in the northwest a cave runs from the forest toward the sea.
