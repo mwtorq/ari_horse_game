@@ -4417,6 +4417,25 @@ def park_pavilion_in(m):
     for k in range(3):                                                   # oars and life rings on the wall
         m.box("t_wood", (-4.15, -4.0 + k * 0.5, 0.6 + 1.6), (0.05, 0.1, 2.2))
     m.cyl("t_red", (-4.12, 0.5, 0.6 + 2.2), 0.4, 0.1, sides=14, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
+    # realism pass: a menu board and ice cream tubs, cakes under glass, a "BOATS & BIKES" sign, a map of the park,
+    # pendant lamps over the tables, flowers on them and a bike helmet shelf
+    m.box("g_black", (2.0, y1 - 0.06, 0.6 + 3.0), (3.0, 0.04, 0.8))
+    text(m, "PARK CAFE", 2.0, y1 - 0.09, 0.6 + 3.25, 0.18, "t_white", depth=0.005)
+    for q in range(3):
+        m.box("t_white", (2.0, y1 - 0.09, 0.6 + 2.95 - q * 0.18), (2.4, 0.01, 0.05))
+    for q in range(5):
+        m.box(("t_white", "t_plaster_rose", "g_tan", "g_leather", "t_green")[q], (5.4 + q * 0.3, y1 - 1.0, 0.6 + 0.86), (0.25, 0.4, 0.06))
+    for q in range(3):
+        m.cyl(("g_cream", "t_plaster_rose", "g_tan")[q], (0.0 + q * 0.8, y1 - 1.1, 0.6 + 1.16), 0.15, 0.12, sides=10)
+        m.cyl("t_glass", (0.0 + q * 0.8, y1 - 1.1, 0.6 + 1.16), 0.18, 0.3, sides=10, r1=0.05)
+    m.box("t_blue", (-7.0, -2.88, 0.6 + 0.8), (2.2, 0.02, 0.3))
+    for k in range(3):
+        pendant(m, 0.0 + k * 3.2, 0.0, 0.6 + HH, drop=0.9, shade="t_green")
+        m.cyl("t_glass", (0.0 + k * 3.2, 0.0, 0.6 + 0.76), 0.05, 0.2, sides=8)
+        m.cyl(("t_red", "g_gold", "t_plaster_rose")[k], (0.0 + k * 3.2, 0.0, 0.6 + 0.98), 0.08, 0.08, sides=8)
+    m.box("t_wood", (-5.2, y1 - 0.3, 0.6 + 1.5), (1.4, 0.3, 0.05))
+    for q in range(3):
+        m.cyl(("t_red", "t_blue", "g_gold")[q], (-5.6 + q * 0.4, y1 - 0.3, 0.6 + 1.53), 0.16, 0.16, sides=10, r1=0.08)
     return w + 6.0, d + 9.6, 0.6 + HH + 2.9
 
 
