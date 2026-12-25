@@ -259,13 +259,29 @@ namespace HorseChapter.UiLook
             if (share >= 0.15f && share < 0.985f && !panelsBuilding.Contains(r)) { panelsBuilding.Add(r); depthsBuilding.Add(Depth); }
         }
 
+        // A box that every button it touches lies wholly inside, with room to spare, is a small panel (the
+        // Memory page on a phone, the map's place chooser) and stays put: moving it left its own words and
+        // buttons on the bare game view (B1448).
+        static bool HoldsButtons(Rect r)
+        {
+            bool any = false;
+            foreach (var b in buttons)
+            {
+                if (!b.Overlaps(r)) continue;
+                if (!(r.Contains(b.min) && r.Contains(b.max))) return false;
+                if (r.width * r.height < b.width * b.height * 3f) return false;
+                any = true;
+            }
+            return any;
+        }
+
         /// <summary>The place for a box behind words (RanchHud.Shape with a plain backdrop).</summary>
         public static Rect Box(Rect r)
         {
             Roll();
             Panel(r);
             foreach (var m in moved) if (m.from == r) return m.to;
-            if (!Movable(r) || !OnButton(r, out _)) return r;
+            if (!Movable(r) || !OnButton(r, out _) || HoldsButtons(r)) return r;
             var to = Free(r, r, null, null);
             if (to != r) moved.Add(new Placed { from = r, to = to });
             return to;

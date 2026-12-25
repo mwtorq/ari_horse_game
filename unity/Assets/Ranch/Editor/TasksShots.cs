@@ -17,6 +17,21 @@ namespace Ranch.EditorTools
             var panels = HorseChapter.UiLook.EditorTools.HudShots.Panels;
             panels.RemoveAll(p => p.name == "tasks");
             panels.Add(("tasks", on => Show(on)));
+            // and the Memory page (B1448: on an Android phone it had no backdrop and clipped buttons)
+            panels.RemoveAll(p => p.name == "memory");
+            panels.Add(("memory", on => Open<RanchMemoryPanel>(on, ref memory)));
+        }
+
+        static RanchMemoryPanel memory;
+
+        static void Open<T>(bool on, ref T added) where T : MonoBehaviour
+        {
+            if (!on) { if (added != null) Object.DestroyImmediate(added.gameObject); added = null; }
+            var c = Object.FindFirstObjectByType<T>();
+            if (c == null && on) { c = new GameObject("PanelStill").AddComponent<T>(); added = c; }
+            if (c == null) return;
+            var f = typeof(T).GetField("open", BindingFlags.Instance | BindingFlags.NonPublic);
+            if (f != null) f.SetValue(c, on);
         }
 
         static void Show(bool on)
