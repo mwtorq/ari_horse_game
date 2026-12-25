@@ -790,6 +790,58 @@ def _city_gifts(g, rows, hw, hd, fl, cols, H, WT, CEIL):
 shop_goods.THEMES["gifts"] = _city_gifts
 
 
+# ------------------------------------------------------------------ the city café (B1187)
+# Cal's had the town layout: square white tables with box chairs and a rug. A city café has round bistro tables on
+# iron pedestals with bentwood chairs, and glass pastry cases of cakes and croissants in the front row, on a tiled
+# floor.
+_town_cafe = shop_goods.THEMES["cafe"]
+
+
+def bistro_chair(m, x, y, fl, yaw):
+    """A bentwood café chair facing yaw (toward the table): a round seat on four legs and a hooped back."""
+    c, s_ = math.cos(yaw), math.sin(yaw)
+    for a in (0.785, 2.356, 3.927, 5.498):
+        m.cyl("t_wood_old", (x + math.cos(a) * 0.14, y + math.sin(a) * 0.14, fl), 0.015, 0.45, sides=6)
+    m.cyl("t_wood_old", (x, y, fl + 0.45), 0.2, 0.04, sides=16)
+    bx, by = x - c * 0.18, y - s_ * 0.18
+    for e in (-1, 1):                                                    # the back posts
+        m.cyl("t_wood_old", (bx - s_ * e * 0.14, by + c * e * 0.14, fl + 0.49), 0.014, 0.42, sides=6)
+    m.box("t_wood_old", (bx, by, fl + 0.88), (0.06, 0.32, 0.06), rot=(0, 0, yaw))      # the top rail
+    m.box("t_wood_old", (bx, by, fl + 0.7), (0.025, 0.28, 0.025), rot=(0, 0, yaw))
+
+
+def _city_cafe(g, rows, hw, hd, fl, cols, H, WT, CEIL):
+    m = CUR.get("m")
+    if m is None or CUR.get("theme") != "cafe":
+        return _town_cafe(g, rows, hw, hd, fl, cols, H, WT, CEIL)
+    S = shop_goods
+    isl = S._islands(hw, fl)
+    S.LAYOUT["islands"] = []                                             # the town tables go; walls, corners, counter stay
+    _town_cafe(g, rows, hw, hd, fl, cols, H, WT, CEIL)
+    y0 = min(c.y for c in isl)
+    xin = min(abs(c.x) for c in isl)
+    food = ("croissant", "cake", "croissant", "buns")
+    for i, c in enumerate(isl):
+        if abs(c.y - y0) < 0.3 and abs(abs(c.x) - xin) < 0.3:            # pastry cases by the windows
+            _showcase(m, c.x, c.y, cols, w=1.5, dd=0.66, body="t_white")
+            for k in range(3):
+                g.put(food[(i + k) % 4], c.x - 0.45 + k * 0.45, c.y, fl + 0.88, k)
+            continue
+        m.cyl("t_iron", (c.x, c.y, fl), 0.26, 0.03, sides=14)            # a bistro table
+        m.cyl("t_iron", (c.x, c.y, fl), 0.035, 0.72, sides=8)
+        m.cyl("t_white", (c.x, c.y, fl + 0.72), 0.38, 0.03, sides=24)
+        m.cyl("g_gold", (c.x, c.y, fl + 0.715), 0.385, 0.012, sides=24)
+        for k in range(3):
+            a = k * 2 * math.pi / 3 + i * 0.5
+            bistro_chair(m, c.x + math.cos(a) * 0.62, c.y + math.sin(a) * 0.62, fl, a + math.pi)
+            g.put("plate", c.x + math.cos(a) * 0.2, c.y + math.sin(a) * 0.2, fl + 0.75, 0.0)
+        g.put(food[i % 4], c.x + 0.05, c.y - 0.05, fl + 0.77, i)
+        cols.append((c.x, c.y, fl + 0.45, 1.5, 1.5, 0.9))
+
+
+shop_goods.THEMES["cafe"] = _city_cafe
+
+
 # ------------------------------------------------------------------ the city diner (B1186)
 # Leo's had the town café tables and chairs with a rug down the middle. A city diner has red leather booths: a
 # table with a chrome edge between two high-backed benches at every spot, and chrome stools along the counter.
@@ -975,6 +1027,10 @@ def main():
                 lay.update(rug=False)
             if theme == "vet":                          # B1185: pale floor, sage walls, no rug
                 lay.update(floor="t_plaster", wall="t_wall_sage", rug=False)
+            if theme == "cafe":                         # B1187: a tiled floor, no rug
+                lay.update(floor="t_floor_check", rug=False)
+            if theme == "grocery":                      # B1187: no rug down the supermarket aisle
+                lay.update(rug=False)
             if theme == "gifts":                        # B1183: oak plank floor, rose walls, no rug
                 lay.update(floor="t_wood", wall="t_wall_rose", rug=False)
             if theme == "books":                        # B1182: oak plank floor, gray walls, no rug
