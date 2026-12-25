@@ -1265,6 +1265,7 @@ namespace Ranch
         /// door, and stand there (B454). Ridden or loose. False when it is not in a stall.</summary>
         public bool LeaveStall()
         {
+            turnOutAfter = false;
             var barn = RanchBarn.Home;
             if (barn == null || body == null || Jumping || Swimming || !InStall) return false;
             if (Leader != null) Lead(null);
@@ -1313,6 +1314,41 @@ namespace Ranch
             return true;
         }
 
+        bool turnOutAfter;
+
+        /// <summary>Turn the horse out in the home pasture (user, Dec 25, 2026, B1218: "need to be able to let horses out
+        /// from stalls to pasture"): from a stall it walks out onto the aisle, then out of the barn door to the pasture,
+        /// where it grazes and stays out (B1211) until bedtime (B1217). False when it can't go now.</summary>
+        public bool TurnOut()
+        {
+            if (RanchPasture.Home == null || Ridden || Jumping || Swimming || body == null) return false;
+            if (Leader != null) Lead(null);
+            staying = null;
+            called = false;
+            if (InStall)
+            {
+                if (!LeaveStall()) return false;
+                turnOutAfter = true;
+                return true;
+            }
+            CancelStall();
+            GoOutToPasture();
+            return true;
+        }
+
+        void GoOutToPasture()
+        {
+            turnOutAfter = false;
+            var p = RanchPasture.Home;
+            if (p == null) return;
+            Vector2 r = Random.insideUnitCircle * 6f;
+            home = p.transform.position + new Vector3(r.x, 0f, r.y);
+            homeRadius = 12f;
+            restUntil = 0f;
+            wandering = false;
+            grazing = false;
+        }
+
         // The walk to the stall (B450, redone as B453). The path is a row of close points along a wide curve;
         // the horse walks at the point a stride ahead of it, so its line is always a curve, never a corner.
         // It turns the way a horse does: the forehand swings round the hindquarters (the turn is taken about a
@@ -1328,7 +1364,7 @@ namespace Ranch
             if (routeStuck > 7f)
             {
                 if (Ridden) { CancelStall(); return; }
-                if (routeOut) { Vector3 aisle = route[route.Length - 1]; CancelStall(); PlaceAt(aisle + Vector3.up * 0.1f); Gait = 0; return; }
+                if (routeOut) { Vector3 aisle = route[route.Length - 1]; CancelStall(); PlaceAt(aisle + Vector3.up * 0.1f); Gait = 0; if (turnOutAfter) GoOutToPasture(); return; }
                 var stall = routeStall;
                 PlaceAt(stall.transform.position + Vector3.up * 0.1f, stall.transform.eulerAngles.y);
                 routeStall = stall;
@@ -1359,6 +1395,7 @@ namespace Ranch
                     Gait = 0;
                     wandering = false;
                     restUntil = Time.time + Random.Range(20f, 30f);
+                    if (turnOutAfter) GoOutToPasture();          // or walk on out to the pasture (B1218)
                     return;
                 }
                 float off = Mathf.DeltaAngle(heading, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg);
@@ -1500,6 +1537,9 @@ namespace Ranch
         public void StayWith(Transform who) { staying = who; if (who != null) { wandering = false; grazing = false; } }
         public bool Staying => staying != null;
 
+        /// <summary>Until this time your horses that stay close keep 8-10 m back (set by RanchPlayer near an untamed wild horse).</summary>
+        public static float StandOffUntil;
+
         void StayClose()
         {
             Vector3 to = staying.position - transform.position;
@@ -1508,7 +1548,17 @@ namespace Ranch
             float gap = to.magnitude;
             home = transform.position;
             // Indoors (the house, a shop) it waits outside; so it does across a drop or a climb.
-            if (gap < (Gait > 0 ? 3f : 6f) || RanchClock.Indoor > 0.5f || climb > 6f) { Gait = 0; steer = 0f; return; }
+            // Near an untamed wild horse it hangs back, so it isn't in the way when you stroke or get on that one (B1219).
+            float stop = Time.time < StandOffUntil ? (Gait > 0 ? 8f : 10f) : (Gait > 0 ? 3f : 6f);
+            if (Time.time < StandOffUntil && gap < 4.5f && climb < 2f && RanchClock.Indoor < 0.5f)
+            {
+                // Right at your side: it steps away a few strides first.
+                float away = Mathf.Atan2(-to.x, -to.z) * Mathf.Rad2Deg;
+                steer = Mathf.MoveTowards(steer, Mathf.Clamp(Mathf.DeltaAngle(heading, away) / 35f, -1f, 1f), 4f * Time.deltaTime);
+                Gait = 1;
+                return;
+            }
+            if (gap < stop || RanchClock.Indoor > 0.5f || climb > 6f) { Gait = 0; steer = 0f; return; }
             float want = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
             float off = Mathf.DeltaAngle(heading, want);
             steer = Mathf.MoveTowards(steer, Mathf.Clamp(off / 35f, -1f, 1f), 4f * Time.deltaTime);
@@ -1544,7 +1594,7 @@ namespace Ranch
                 if (Time.time < restUntil) return;
                 // Turned out in the home pasture, it stays out: no walking into the barn on its own (B1211).
                 var barnNow = RanchBarn.Home;
-                bool outInPasture = homeRadius > 1f && RanchPasture.TurnedOut(home) && (barnNow == null || !barnNow.Contains(transform.position));
+                bool outInPasture = homeRadius > 1f && RanchPasture.TurnedOut(home);
                 // Evening: a horse with a stall, loose near the barn, takes itself in for the night (B411).
                 if (!outInPasture && Tamed && AtRanch && herd == null && StallNumber > 0 && homeRadius > 1f && RanchBarn.Home != null)
                 {
