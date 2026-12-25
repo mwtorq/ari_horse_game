@@ -1,2 +1,0 @@
-## backlog: Open
-| B1466 | St. Mary's Cathedral walls inside read as flat gray plaster in Unity stills (run 51834498567): the nave, transept and chancel liners are now dressed sandstone ashlar (a new t_ashlar texture from Tools/world/make_ashlar.py, four 0.6 m courses a 2.4 m tile) | built, awaiting your check | Interiors realism pass | 2026-12-25 | build_landmarks.py LmCathedral, Textures/Town/town_ashlar_diff.png | B1267, B1463 |
