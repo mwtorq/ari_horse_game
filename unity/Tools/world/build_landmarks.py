@@ -6802,6 +6802,17 @@ def city_hall_in(m):
     bankers_lamp(m, (RX + x1) / 2 - 0.8, y1 - 2.6, F + 0.78)
     painting(m, (RX + x1) / 2, y1 - 0.04, F + 3.0, 1.2, 1.5, axis='x', sgn=-1, seed=2)
     wainscot(m, 'x', y1 - 0.04, RX + 0.125, x1 - 0.04, F, h=1.2, sgn=-1)
+    # B1038: the mayor's office finished like the chamber (Unity stills: bare upper walls, a dark flat ceiling): a
+    # coffered ceiling, moulded panels either side of the portrait, and two landscapes on the wall by the door
+    coffered(m, RX + 0.2, x1 - 0.1, 1.2, y1 - 0.1, F + HH, 3, 3, rosette=None)
+    cxo = (RX + x1) / 2
+    for e in (-1, 1):
+        for dz in (0.0, 2.6):
+            m.box("t_trim", (cxo + e * 3.0, y1 - 0.06, F + 2.0 + dz), (2.4, 0.05, 0.06))
+        for dx in (-1.2, 1.2):
+            m.box("t_trim", (cxo + e * 3.0 + dx, y1 - 0.06, F + 3.3), (0.06, 0.05, 2.66))
+    for k, py in enumerate((3.0, 9.4)):
+        painting(m, RX + 0.1, py, F + 2.7, 1.5, 1.0, axis='y', sgn=1, seed=3 + 3 * k)
     # records room: filing cabinets along the wall and a map table under a lamp
     for k in range(6):
         fx_ = RX + 1.0 + k * 0.75
