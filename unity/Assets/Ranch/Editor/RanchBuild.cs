@@ -156,6 +156,11 @@ namespace Ranch.EditorTools
             // container peaked at 12.97 of 13 GB in the player build, with about 9.6 GB still held from building
             // the scene). BuildPlayer opens the saved scene again by itself.
             FreeEditorMemory("before the player build");
+            // Every landmark on the map can be entered (B1438): a building the world's enter check found no way into
+            // fails the build, after every still is made so the run still shows them.
+            var shut = World.EditorTools.WorldBuilder.EnterFailures;
+            if (shut.Count > 0)
+                throw new Exception($"[World] {shut.Count} landmark(s) can't be entered: " + string.Join("; ", shut));
             return scene;
         }
 

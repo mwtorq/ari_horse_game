@@ -1073,6 +1073,25 @@ namespace World.EditorTools
                     if (shadowed) { hall.shadowStrength = 0.75f; hall.shadowNearPlane = 0.3f; }
                     hall.renderMode = LightRenderMode.ForcePixel;
                 }
+            if (model == "MountainHut")
+            {
+                // The walk-in log cabin (B1437): a warm room light under the ceiling and a low orange one at the
+                // fireplace, so the room is not a dark hole (Blender (x, y, z) is Unity (-x, z, -y) in the model).
+                foreach (var (at, col, power, reach) in new[] {
+                    (new Vector3(0.4f, 3.3f, 0.2f), new Color(1f, 0.82f, 0.58f), 1.6f, 7.5f),
+                    (new Vector3(-3.0f, 1.7f, -1.4f), new Color(1f, 0.55f, 0.25f), 1.4f, 4.5f) })
+                {
+                    var lampGo = new GameObject("CabinLamp");
+                    lampGo.transform.SetParent(inst.transform, false);
+                    lampGo.transform.localPosition = at;
+                    var lamp = lampGo.AddComponent<Light>();
+                    lamp.type = LightType.Point;
+                    lamp.color = col;
+                    lamp.intensity = power;
+                    lamp.range = reach;
+                    lamp.shadows = LightShadows.None;
+                }
+            }
             if (kind <= 0) return;
             if (ModelBoxes.ContainsKey(model)) kind = 5;      // every model with its own collider boxes is enterable (homes, B212)
             if (kind == 5)

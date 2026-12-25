@@ -139,6 +139,7 @@ namespace World.EditorTools
 
             TryShot(() => TravelCheck());
             TryShot(() => CaveWalkCheck());
+            TryShot(() => EnterCheck());
             if (DeferShots) queuedShots = shots;       // the build runs them once the whole scene is saved (B809)
             else RunShots(shots);
             _ = scene;
@@ -954,6 +955,10 @@ namespace World.EditorTools
                     ("world-cave-inside-hill-branch", new Vector2(215.3f, 1609.5f), new Vector2(228.6f, 1633.0f), 1039.52f),
                     ("world-cave-inside-canyon", new Vector2(-2892.9f, -2938.7f), new Vector2(-2905.2f, -2930.3f), 1023.12f),
                     ("world-cave-inside-canyon-branch", new Vector2(-2909.2f, -2940.1f), new Vector2(-2910.0f, -2959.5f), 1021.30f),
+                    // Trapper's Cabin, walk-in now (B1437): from the trail, and inside at standing eye height (floor 1.26 m up)
+                    ("world-trapper-cabin", new Vector2(3887.4f, -2599.1f), new Vector2(3878.6f, -2590.8f), 2.0f),
+                    ("world-trapper-cabin-inside", new Vector2(3879.9f, -2591.3f), new Vector2(3875.1f, -2590.3f), 1050.70f),
+                    ("world-trapper-cabin-fire", new Vector2(3877.6f, -2592.4f), new Vector2(3879.0f, -2586.5f), 1050.60f),
                 }.Concat(WorldTown.LodgingViews()).ToArray();
                 int done = 0;
                 foreach (var v in views)
@@ -1110,6 +1115,127 @@ namespace World.EditorTools
                 else Debug.LogWarning($"[World] cave walk: {t.name} at ({mouth.x:F0}, {mouth.z:F0}): {trouble}");
             }
             Debug.Log($"[World] cave walk: {caves} cave mouths checked");
+        }
+
+        /// <summary>Names of the landmarks <see cref="EnterCheck"/> found no way into, for the build to fail on (B1438).</summary>
+        public static readonly List<string> EnterFailures = new List<string>();
+
+        // The buildings a map place can stand for: city landmarks, shops, homes, cabins, the sea city's rooms, chapels.
+        static readonly System.Text.RegularExpressions.Regex BuildingName = new System.Text.RegularExpressions.Regex(
+            "^(Lm|LM_|Shop_|House\\d|DesertHouse|WinterHouse|RidgeChapel|RidgeWinery|MerDome|MerSpire|MerTheater|MerStable|MountainHut|RailStation|Lighthouse)");
+        // Landmarks that are open structures, not rooms: you walk on, round or under them, so there is nothing to enter.
+        static readonly HashSet<string> OpenLandmarks = new HashSet<string> { "LM_FerrisWheel", "LM_Carousel", "LM_HorsePlaza", "LmMonument", "LmCanal", "LmLanternGate", "LmBandshell", "LM_TVTower" };
+
+        /// <summary>Every landmark on the map can be entered (user, Dec 25: "Trappers Cabin can't be entered - all landmarks
+        /// should be enterable"; B1437, B1438). For each place's building, a person-sized body (radius 0.3 m, 1.7 m tall,
+        /// steps of 0.35 m like the CharacterController) walks a 0.4 m grid from all round the outside; the building counts
+        /// as entered once the body stands somewhere roofed with walls on three of its four sides. A building it can't
+        /// reach the inside of goes into <see cref="EnterFailures"/>, and the build fails on it.</summary>
+        static void EnterCheck()
+        {
+            EnterFailures.Clear();
+            Physics.SyncTransforms();
+            var map = UnityEngine.Object.FindFirstObjectByType<WorldMap>(FindObjectsInactive.Include);
+            var places = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .FirstOrDefault(t => t.name == "Places" && t.parent != null && t.parent.name == "World");
+            if (map == null || map.places == null || places == null) { Debug.LogWarning("[World] enter check: no world map or places"); return; }
+            var buildings = new List<Transform>();
+            foreach (Transform t in places) if (BuildingName.IsMatch(t.name) && !OpenLandmarks.Contains(t.name)) buildings.Add(t);
+            int ok = 0;
+            var seen = new HashSet<Transform>();
+            var started = DateTime.Now;
+            foreach (var pl in map.places)
+            {
+                if (pl == null) continue;
+                Transform best = null;
+                float bestD = 40f * 40f;
+                foreach (var b in buildings)
+                {
+                    float dx = b.position.x - pl.x, dz = b.position.z - pl.z, d = dx * dx + dz * dz;
+                    if (d < bestD) { bestD = d; best = b; }
+                }
+                if (best == null || !seen.Add(best)) continue;
+                string why = CanEnter(best);
+                if (why == null) ok++;
+                else
+                {
+                    EnterFailures.Add($"{pl.name} ({best.name} at {best.position.x:F0}, {best.position.z:F0}): {why}");
+                    Debug.LogWarning($"[World] enter check: {pl.name} can't be entered ({best.name}): {why}");
+                }
+            }
+            Debug.Log($"[World] enter check: {ok} of {ok + EnterFailures.Count} landmark buildings can be entered ({(DateTime.Now - started).TotalSeconds:F0} s)");
+        }
+
+        /// <summary>Null when a person can walk from outside <paramref name="b"/> to a roofed spot inside it, otherwise why not.</summary>
+        static string CanEnter(Transform b)
+        {
+            const float radius = 0.3f, tall = 1.7f, climb = 0.35f, cell = 0.4f;
+            var own = new HashSet<Collider>(b.GetComponentsInChildren<Collider>(true));
+            if (own.Count == 0) return "no colliders";
+            Bounds box = default;
+            bool any = false;
+            foreach (var r in b.GetComponentsInChildren<Renderer>(true))
+            {
+                if (!any) { box = r.bounds; any = true; } else box.Encapsulate(r.bounds);
+            }
+            if (!any) return "nothing drawn";
+            Vector3 fwd = b.forward, side = b.right;
+            float x0 = box.min.x - 3f, z0 = box.min.z - 3f;
+            int nx = Mathf.CeilToInt((box.size.x + 6f) / cell), nz = Mathf.CeilToInt((box.size.z + 6f) / cell);
+            if ((long)nx * nz > 400000) return "too big to check";
+            var floorY = new float[nx, nz];
+            var state = new byte[nx, nz];                    // 0 unknown, 1 reached, 2 blocked
+            var queue = new Queue<Vector2Int>();
+            bool roofedAnywhere = false;
+
+            bool Stand(int si, int sk, float fromY, bool start, out float sy)
+            {
+                sy = 0f;
+                float x = x0 + (si + 0.5f) * cell, z = z0 + (sk + 0.5f) * cell;
+                float top = start ? box.max.y + 2f : fromY + 1.2f;
+                float reach = start ? box.size.y + 40f : 1.2f + 1.5f;
+                if (!Physics.Raycast(new Vector3(x, top, z), Vector3.down, out RaycastHit hit, reach, ~0, QueryTriggerInteraction.Ignore)) return false;
+                if (!start && hit.point.y - fromY > climb) return false;
+                var low = hit.point + Vector3.up * (radius + climb + 0.05f);
+                var high = hit.point + Vector3.up * (tall - radius + 0.1f);
+                foreach (var oc in Physics.OverlapCapsule(low, high, radius, ~0, QueryTriggerInteraction.Ignore))
+                    if (!(oc is TerrainCollider)) return false;
+                sy = hit.point.y;
+                return true;
+            }
+
+            bool Inside(int ii, int ik, float iy)
+            {
+                var p = new Vector3(x0 + (ii + 0.5f) * cell, iy + 1.2f, z0 + (ik + 0.5f) * cell);
+                if (!Physics.Raycast(p, Vector3.up, out RaycastHit roof, 30f, ~0, QueryTriggerInteraction.Ignore) || !own.Contains(roof.collider)) return false;
+                roofedAnywhere = true;
+                int walls = 0;
+                foreach (var dir in new[] { fwd, -fwd, side, -side })
+                    if (Physics.Raycast(p, dir, out RaycastHit w, 25f, ~0, QueryTriggerInteraction.Ignore) && own.Contains(w.collider)) walls++;
+                return walls >= 3;
+            }
+
+            for (int i = 0; i < nx; i++)
+                for (int k = 0; k < nz; k++)
+                {
+                    if (i != 0 && k != 0 && i != nx - 1 && k != nz - 1) continue;
+                    if (Stand(i, k, 0f, true, out float y)) { state[i, k] = 1; floorY[i, k] = y; queue.Enqueue(new Vector2Int(i, k)); }
+                }
+            if (queue.Count == 0) return "no open ground round it";
+            var steps = new[] { new Vector2Int(1, 0), new Vector2Int(-1, 0), new Vector2Int(0, 1), new Vector2Int(0, -1) };
+            while (queue.Count > 0)
+            {
+                var c = queue.Dequeue();
+                float y = floorY[c.x, c.y];
+                if (Inside(c.x, c.y, y)) return null;
+                foreach (var s in steps)
+                {
+                    int i = c.x + s.x, k = c.y + s.y;
+                    if (i < 0 || k < 0 || i >= nx || k >= nz || state[i, k] == 1) continue;
+                    if (Stand(i, k, y, false, out float ny)) { state[i, k] = 1; floorY[i, k] = ny; queue.Enqueue(new Vector2Int(i, k)); }
+                }
+            }
+            return roofedAnywhere ? "no way in to a room" : "no way in (solid, or only an open porch)";
         }
 
         static void WinterPondShots(string dir)

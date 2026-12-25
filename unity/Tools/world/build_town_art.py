@@ -2677,36 +2677,125 @@ def c_sawmill():
 
 def c_mountainhut():
     """A log cabin for the hills and the range: round logs notched at the corners with their ends showing, on a stone
-    footing, a slate roof, a stone chimney, a plank door and shuttered windows, and a porch under its own shed roof."""
+    footing, a slate roof, a stone chimney, shuttered windows, and a porch under its own shed roof up three steps.
+    You can walk in (user, Dec 25: "Trappers Cabin can't be entered - all landmarks should be enterable"; B1437): the
+    plank door stands open against the wall, and inside are a plank floor and ceiling, a stone fireplace with embers
+    under the chimney, a bunk with a wool blanket and a fur, a table and stools, a shelf of tins and jars, pelts and
+    traps on the wall and a lantern. The cabin keeps its mesh collider, so the walls, door gap and steps are what you
+    walk on and bump into."""
     m = Mesh("MountainHut")
+    F = 1.26                                                                      # the floor's top
     m.box("t_stone", (0, 0, 0.6), (8.4, 6.4, 1.2))                                # stone footing on the slope
-    m.box("t_timber", (0, 0, 2.6), (7.7, 5.7, 2.8))                               # the chinked wall behind the logs
+    m.box("t_wood", (0, 0, F - 0.03), (7.5, 5.5, 0.06))                           # plank floor
+    for k in range(9):                                                            # its board joints
+        m.box("c_dark", (-3.3 + k * 0.82, 0, F + 0.001), (0.02, 5.5, 0.004))
+    DX, DT = 0.7, 3.45                                                            # door half width and its top
+    # the chinked walls behind the logs, 0.2 m thick, with the door gap in the front one
+    for sy in (-1, 1):
+        if sy < 0:
+            for sx in (-1, 1):
+                m.box("t_timber", (sx * (DX + 3.75) / 2, sy * 2.75, (F + 4.0) / 2), (3.75 - DX, 0.2, 4.0 - F))
+            m.box("t_timber", (0, -2.75, (DT + 4.0) / 2), (2 * DX, 0.2, 4.0 - DT))
+        else:
+            m.box("t_timber", (0, 2.75, (F + 4.0) / 2), (7.7, 0.2, 4.0 - F))
+    for sx in (-1, 1):
+        m.box("t_timber", (sx * 3.75, 0, (F + 4.0) / 2), (0.2, 5.7, 4.0 - F))
     rx_, ry_ = Matrix.Rotation(math.radians(90), 4, 'Y'), Matrix.Rotation(math.radians(-90), 4, 'X')
     for k in range(10):                                                           # round logs, crossing at the corners
         z_ = 1.35 + 0.28 * k
         for sy in (-1, 1):
-            m.cyl("t_wood_old", (-4.3, sy * 2.85, z_ + (0.14 if k % 2 else 0)), 0.15, 8.6, sides=8, rot=rx_)
+            zz = z_ + (0.14 if k % 2 else 0)
+            if sy < 0 and zz - 0.15 < DT:                                         # logs below the lintel stop at the door
+                m.cyl("t_wood_old", (-4.3, -2.85, zz), 0.15, 4.3 - DX, sides=8, rot=rx_)
+                m.cyl("t_wood_old", (DX, -2.85, zz), 0.15, 4.3 - DX, sides=8, rot=rx_)
+            else:
+                m.cyl("t_wood_old", (-4.3, sy * 2.85, zz), 0.15, 8.6, sides=8, rot=rx_)
         for sx in (-1, 1):
             m.cyl("t_wood_old", (sx * 3.85, -3.3, z_ + (0 if k % 2 else 0.14)), 0.15, 6.6, sides=8, rot=ry_)
     _prism(m, "t_roof_slate", (0, 0, 4.0), 9.2, 7.4, 3.0)
+    m.box("t_wood", (0, 0, 3.97), (7.3, 5.3, 0.05))                               # plank ceiling
+    for x in (-2.4, 0, 2.4):                                                      # and the beams under it
+        m.box("t_timber", (x, 0, 3.84), (0.22, 5.3, 0.22))
     m.box("t_stone", (3.0, 2.0, 5.2), (0.9, 0.9, 3.6))                            # chimney
     m.box("t_stone", (3.0, 2.0, 7.05), (1.05, 1.05, 0.15))                        # its cap
-    m.box("t_wood", (0, -3.08, 2.1), (1.1, 0.12, 2.0))                            # the plank door
-    m.box("t_timber", (0, -3.1, 3.15), (1.4, 0.16, 0.14))                         # its lintel
+    # door frame: posts, lintel, and the plank door standing open inward against the wall
+    for sx in (-1, 1):
+        m.box("t_timber", (sx * (DX + 0.06), -2.9, (F + DT) / 2), (0.12, 0.3, DT - F))
+    m.box("t_timber", (0, -2.9, DT + 0.07), (2 * DX + 0.3, 0.3, 0.14))
+    m.box("t_wood", (DX + 0.1, -2.1, F + 1.0), (0.07, 1.25, 1.98))
+    m.box("t_iron", (DX + 0.15, -1.6, F + 1.0), (0.03, 0.08, 0.08))               # latch
     for x in (-2.4, 2.4):
         m.box("t_glass", (x, -3.06, 2.8), (1.0, 0.1, 0.8))
         m.box("t_timber", (x, -3.1, 2.35), (1.2, 0.16, 0.1))                      # sill
         m.box("t_wood", (x - 0.75, -3.14, 2.8), (0.45, 0.06, 0.9))                # shutters
         m.box("t_wood", (x + 0.75, -3.14, 2.8), (0.45, 0.06, 0.9))
-    m.box("t_wood", (0, -4.2, 1.15), (8.0, 2.2, 0.15))                            # porch
-    m.box("t_wood", (-2.6, -4.6, 1.6), (1.8, 0.4, 0.1))                           # bench
+        m.box("t_glass", (x, -2.62, 2.8), (1.0, 0.04, 0.8))                       # the same panes from inside
+        m.box("t_timber", (x, -2.58, 2.35), (1.2, 0.12, 0.06))
+    # porch, level with the floor, and three steps down from it (rises of 0.32 m, under the 0.35 m a body climbs)
+    m.box("t_wood", (0, -4.2, F - 0.075), (8.0, 2.2, 0.15))
+    for k, top in enumerate((F - 0.32, F - 0.64, F - 0.96)):
+        m.box("t_wood_old", (0, -5.45 - 0.34 * k, (top - 0.6) / 2), (2.0, 0.34, top + 0.6))
+    m.box("t_wood", (-2.6, -4.6, F + 0.38), (1.8, 0.4, 0.1))                      # bench
     for x in (-3.4, -1.8):
-        m.box("t_wood", (x, -4.6, 1.4), (0.08, 0.35, 0.4))
+        m.box("t_wood", (x, -4.6, F + 0.18), (0.08, 0.35, 0.36))
     for x in (-3.8, 3.8):
         m.box("t_timber", (x, -5.2, 2.4), (0.25, 0.25, 2.4))                      # porch posts
     m.box("t_timber", (0, -5.2, 3.65), (8.2, 0.22, 0.2))                          # the beam they carry
     m.box("t_roof_slate", (0, -4.25, 3.95), (8.6, 2.6, 0.1), rot=(math.radians(-12), 0, 0))   # the porch's shed roof
-    m.box("t_wood_old", (4.4, -4.0, 1.6), (0.5, 0.5, 0.9))                        # a chopping block and split wood
+    m.box("t_wood_old", (3.0, -4.0, F + 0.45), (0.5, 0.5, 0.9))                   # a chopping block and split wood
+    for y, z in ((-3.6, 0.08), (-3.76, 0.08), (-3.92, 0.08), (-3.68, 0.22), (-3.84, 0.22)):
+        m.cyl("t_wood_old", (1.7, y, F + z), 0.08, 0.9, sides=6, rot=rx_)
+    # --- inside
+    # fireplace under the chimney, in the back right corner: a stone breast with a dark firebox, logs and embers
+    m.box("t_stone", (3.0, 2.25, (F + 3.84) / 2), (1.5, 0.8, 3.84 - F))
+    m.box("c_dark", (3.0, 1.84, F + 0.45), (0.8, 0.04, 0.7))
+    m.box("t_stone", (3.0, 1.5, F + 0.06), (1.7, 0.7, 0.12))                      # hearth stone
+    m.box("t_timber", (3.0, 1.8, F + 1.05), (1.7, 0.22, 0.1))                     # mantel
+    for k, x in enumerate((-0.2, 0.15)):
+        m.cyl("t_wood_old", (3.0 + x - 0.25, 1.74, F + 0.2 + 0.1 * k), 0.07, 0.5, sides=6, rot=rx_)
+    m.box("g_embers", (3.0, 1.74, F + 0.14), (0.6, 0.18, 0.04))
+    m.cyl("t_iron", (2.55, 1.6, F + 0.12), 0.16, 0.18, sides=10)                  # a kettle on the hearth
+    m.cyl("t_iron", (3.6, 1.8, F + 1.15), 0.05, 0.12, sides=8)                    # tins on the mantel
+    m.cyl("t_rust", (3.35, 1.8, F + 1.15), 0.05, 0.14, sides=8)
+    # bunk along the back wall, left: frame, straw tick, wool blanket, a fur at its foot
+    m.box("t_wood", (-2.4, 2.1, F + 0.25), (2.1, 1.0, 0.5))
+    m.box("t_hay", (-2.4, 2.1, F + 0.55), (2.0, 0.92, 0.12))
+    m.box("t_red", (-2.15, 2.08, F + 0.63), (1.5, 0.96, 0.05))
+    m.box("t_white", (-3.15, 2.1, F + 0.67), (0.4, 0.7, 0.1))                     # pillow
+    m.box("g_leather", (-1.75, 1.95, F + 0.67), (0.8, 1.1, 0.03), rot=(0, 0, math.radians(8)))   # a pelt thrown over it
+    # table and two stools, left of the door
+    m.box("t_wood", (-2.3, -0.9, F + 0.74), (1.3, 0.8, 0.06))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            m.box("t_wood_old", (-2.3 + sx * 0.55, -0.9 + sy * 0.32, F + 0.36), (0.07, 0.07, 0.72))
+    for x, y in ((-2.3, -0.2), (-1.4, -1.0)):
+        m.cyl("t_wood", (x, y, F + 0.42), 0.18, 0.05, sides=10)
+        for a in (0, 2.1, 4.2):
+            m.cyl("t_wood_old", (x + 0.11 * math.cos(a), y + 0.11 * math.sin(a), F), 0.025, 0.42, sides=5)
+    m.cyl("t_iron", (-2.0, -0.8, F + 0.77), 0.06, 0.1, sides=8)                   # a tin cup
+    m.cyl("lamp_bulb", (-2.6, -1.0, F + 0.9), 0.07, 0.16, sides=8)                # the lantern, lit
+    m.cyl("t_iron", (-2.6, -1.0, F + 0.77), 0.09, 0.03, sides=8)
+    m.cyl("t_iron", (-2.6, -1.0, F + 1.06), 0.06, 0.05, sides=8, r1=0.02)
+    # shelf on the left wall with tins and jars, pegs with a coat and snowshoes
+    m.box("t_wood", (-3.5, 0.6, F + 1.5), (0.3, 1.6, 0.04))
+    for k in range(5):
+        m.cyl(("t_rust", "t_glass", "t_iron", "t_pane", "t_rust")[k], (-3.5, 0.0 + 0.3 * k, F + 1.52), 0.06, 0.16 + 0.03 * (k % 2), sides=8)
+    m.box("t_wood", (-3.5, 0.6, F + 1.05), (0.3, 1.6, 0.04))
+    m.box("g_cream", (-3.5, 0.3, F + 1.17), (0.22, 0.5, 0.2))                     # a sack of flour
+    m.box("t_canvas", (-3.6, -1.9, F + 1.2), (0.08, 0.55, 1.0))                   # a coat on a peg
+    m.box("t_timber", (-3.62, -1.9, F + 1.75), (0.08, 0.08, 0.08))
+    # the trapper's wall, right side: stretched pelts on hoops, and steel traps on nails
+    for k, (y, h) in enumerate(((-1.6, 1.9), (-0.7, 2.0), (0.2, 1.85))):
+        m.cyl("t_wood_old", (3.62, y, F + h - 0.45), 0.36, 0.03, sides=12, rot=ry_ @ Matrix.Rotation(math.radians(90), 4, 'Y'))
+        m.box("g_leather" if k != 1 else "g_tan", (3.6, y, F + h - 0.45), (0.03, 0.5, 0.62))
+    for y in (-1.15, -0.25):
+        m.cyl("t_iron", (3.63, y, F + 0.95), 0.12, 0.02, sides=10, rot=ry_ @ Matrix.Rotation(math.radians(90), 4, 'Y'))
+        m.box("t_iron", (3.63, y, F + 1.15), (0.02, 0.02, 0.3))                   # its chain
+    # a chest under the trapper's wall and a rag rug in the middle
+    m.box("t_wood_old", (3.25, 0.55, F + 0.25), (0.6, 0.7, 0.5))
+    m.box("t_iron", (3.25, 0.55, F + 0.51), (0.62, 0.06, 0.02))
+    m.box("t_red", (0.4, 0.3, F + 0.008), (1.6, 1.1, 0.012))
+    m.box("g_tan", (0.4, 0.3, F + 0.016), (1.3, 0.8, 0.012))
     return m.finish()
 
 
