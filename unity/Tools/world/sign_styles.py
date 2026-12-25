@@ -21,7 +21,7 @@ FONT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "art", "font
 FONTS = {         # display faces only (user, Dec 24: "should not be things like Courier, should be more unique fonts only")
     # western and horse trades
     "rye": "Rye-Regular.ttf", "sancreek": "Sancreek-Regular.ttf",
-    "ewert": "Ewert-Regular.ttf", "ranchers": "Ranchers-Regular.ttf", "peralta": "Peralta-Regular.ttf",
+    "ranchers": "Ranchers-Regular.ttf", "peralta": "Peralta-Regular.ttf",
     # old storefront and general store faces
     "berkshire": "BerkshireSwash-Regular.ttf",
     "fontdiner": "FontdinerSwanky-Regular.ttf", "emblema": "EmblemaOne-Regular.ttf", "chango": "Chango-Regular.ttf",
@@ -37,7 +37,7 @@ FONTS = {         # display faces only (user, Dec 24: "should not be things like
     # chalk
     "fredericka": "FrederickatheGreat-Regular.ttf", "kalam": "Kalam-Bold.ttf",
 }
-UPPER = {"rye", "sancreek", "ewert", "limelight", "monoton", "bungeeshade", "bungeeinline", "cinzel", "marcellus"}   # set in capitals
+UPPER = {"rye", "sancreek", "limelight", "monoton", "bungeeshade", "bungeeinline", "cinzel", "marcellus"}   # set in capitals
 
 
 def font_path(key):
@@ -364,7 +364,7 @@ def _looks(trade):
                 L.append(dict(style=style, font=f, paint=p, ink=ink, **kw))
     if trade == "horse":
         add("western", ["rye", "sancreek", "ranchers"], [(150, 112, 76), (190, 160, 120), (172, 140, 104)], "brown")
-        add("western", ["ewert", "sancreek", "peralta"], [(96, 70, 50)], "cream", outline="black")
+        add("western", ["sancreek", "peralta"], [(96, 70, 50)], "cream", shadow="black")
         add("slab", ["peralta", "ranchers", "rye", "germania"], ["barn", "saddle", "oxblood", "hunter"], "cream", shadow="black", flank="star")
     elif trade in ("bakery", "cafe", "treats"):
         add("script", ["pacifico", "lobster", "oleo", "shrikhand", "yellowtail", "kaushan", "playball", "berkshire"],
@@ -389,11 +389,11 @@ def _looks(trade):
         add("enamel", ["bungeeshade", "chango"], ["enamel", "cream"], "navy", flank="diamond")
         add("slab", ["ranchers", "chango"], ["sky", "navy", "teal"], "white", shadow="black")
     else:                                 # general stores, groceries, garden centers
-        paints = ["forest", "barn", "navy", "mustard", "saddle", "brick", "slate", "teal", "sage"]
+        paints = ["forest", "barn", "navy", "mustard", "saddle", "brick", "slate", "teal"]   # no sage: cream letters on sage paint read faint in the street
         add("slab", ["berkshire", "fontdiner", "emblema", "chango", "germania", "peralta"], paints,
             "cream", shadow="black", flank="star" if trade == "general" else "diamond")
         add("western", ["sancreek"], [(158, 124, 90)], "black")
-        add("western", ["rye", "ewert"], [(90, 66, 46)], "white", outline="black")
+        add("western", ["rye"], [(90, 66, 46)], "white", shadow="black")
         add("gilt", ["cinzel", "abril"], ["forest", "black", "oxblood"], "gold", flank="diamond")
         add("plain", ["fascinate", "bungeeinline"], ["cream", "enamel"], "green" if trade != "general" else "red")
         for lk in L:

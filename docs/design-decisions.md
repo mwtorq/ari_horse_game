@@ -536,6 +536,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25 (B1222):** "walking on water should not be allowed": every lake, river, creek and pond is water you wade or swim in, never a floor to walk across; frozen ponds in winter are ice you can walk on.
 - **Dec 24, 7:34 PM (B1402):** "random text blurbs should never overlay buttons, and vice versa, no matter device or orientation": notices find free room so text and buttons never overlap on any phone or tablet either way up, but only in sensible places ("we don't necessarily want text blurbs right in the middle of the game/player space"): banner areas near the edges, shrinking or stacking there, never mid-screen.
 - **Dec 24, 7:28 PM (B1401):** a setting that takes a few seconds (the Style button) shows at once that it is changing and ignores extra taps until it is done.
+- **Dec 24, 8:58 PM (B1424):** "when things like the Memory box are selected to pop up, other buttons/boxes should hide until Memory is closed - should NEVER HAVE OVERLAYS": while any panel is open, every other HUD button and box is hidden until it closes.
+- **Dec 24, 9:03 PM (B1425):** "make sure all fonts/signs are actually legible with their colors/font": every sign's display font and colors must read clearly; a distinctive look never comes at the cost of legibility (Union Station first).
 
 ## 9. Horse care and needs
 
@@ -630,6 +632,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24, 7:49 PM (B1219):** while taming, Pet and Get on always go to the wild horse you are taming, never to one of your own horses that followed you.
 - **Dec 24, 7:53 PM (B1330):** a newly tamed wild horse can be sent straight to a stall from wherever you are, with no ride home.
 - **Dec 25 (B1330):** "you shouldn't have to ride home to put a newly-acquired wild horse in a stable - you could be very far away": a tamed wild horse can be sent home to a free stall from anywhere, also while riding it.
+- **Dec 24, 8:05 PM (B1410):** you can feed hay, treats or grain from your bag to a wild horse, and each feed helps tame it (treats most).
+- **Dec 25 (B1410):** "you need to be able to give hay/treats/grain to wild horses to tame them": a wild horse can be fed hay, grain or treats from your arms or bag, and each one raises its trust more than a stroke, a treat most.
 
 ## 11. Shows, championships and prizes
 
@@ -807,6 +811,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   while the station, bus terminal, hospital, police, fire, hotel, apartments, parking garage, open plazas and the horse barns never close;
   shopkeepers keep their shop's hours.
 - **Dec 24, 10:57 AM (B1072):** "why does your farmstand have hours if it is just pay as you go?": the self-serve farm stand keeps no hours; customers stop by day and night while it is open.
+- **Dec 24, 8:20 PM (B1415):** "you should be able to do as many job shifts in a day as you can fit in": the one-shift-a-day limit is gone; shifts fit within each job's hours.
+- **Dec 24, 8:12 PM (B1413):** "--but there was no one to tell these things": every job stop that names a person, animal or thing shows it at the stop, with the marker on it and a button to do the task there; stops that are just places (patrols, tour stops) still finish on arrival.
+- **Dec 24, 8:24 PM (B1422):** "add city job as a farrier": a tenth city job, Farrier at Finn's Farrier, on foot, shoeing a tied horse step by step.
 
 ## 13. Rider, character creator and clothes
 
@@ -859,6 +866,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: built, awaiting your check)_
 - **Dec 24 (B1050-B1053):** "city needs activity!
   Too desolate. cars, people, horses, etc.": the city gets moving traffic on the right with a light cycle at every crossing, sidewalk walkers who go round the blocks and cross at corners, and riders on horseback near the curb, all following the clock (busiest at lunch and after work, a few at night) and only in the blocks around the player.
+- **Dec 25 (B1417):** a traveler in the city said "the city is a long ride to the northeast": travelers' news never names the place you are in, and directions are worked out from where you stand (just / a short ride / a good ride / a long ride, and one of eight compass directions).
 
 ## 15. Opening story
 
@@ -924,6 +932,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: built, awaiting your check)_
 - **Dec 23, 4:11 PM (B646):** "No, I want it returned to the ranch": a car or truck left away from the ranch overnight is back at the ranch the next morning (the family car on the drive, the truck and trailer in the yard; not while a horse is in the trailer).
   _(Status: built, awaiting your check)_
+- **Dec 24, 8:08 PM (B1412):** every place you can stay the night, in the city or anywhere in the world, has a visible spot for your horse: tying it out is free, and a stall costs 10-20 coins and includes feed, water and brushing.
+- **Dec 24, 8:08 PM (B1412):** a lodging's horse that is tied out at the rail is not fed or watered overnight (it was before, at every inn); only the stall feeds, waters and brushes it.
+  The stall costs 8 + 0.6 × the bed price, kept within 10-20 coins (10 at a camp or a cheap homestead, 17 at the Grand Hotel, 20 at the Crown Hotel).
 
 ## 17. Sound
 
@@ -938,6 +949,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: built, awaiting your check)_
 - **Dec 23 (B623):** driving sounds like a vehicle, not hooves.
   _(Status: built, awaiting your check)_
+- **Dec 24, 9:03 PM (B1405):** The game goes quiet when the iPhone or iPad is set to silent, like other games (thread's pick after the iPad turned out to be muted; user: "good choice on sound").
 
 ## 18. Camera
 

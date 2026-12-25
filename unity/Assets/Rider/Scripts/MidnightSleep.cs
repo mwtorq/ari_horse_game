@@ -44,6 +44,19 @@ namespace Rider
             if (player == null) player = GetComponent<RanchPlayer>();
             var horse = player != null ? player.Mount : null;
             if (player != null && player.Riding) player.GetOff();
+            // Driving at midnight: out of the car or truck first, and it goes home with you (user, Dec 25: "is car set
+            // to go back to ranch at midnight?"; B1224). Parked ones are sent home by VehicleDrive itself, but not while
+            // being driven, and the driver was taken to bed still sitting in the seat.
+            var car = Vehicles.VehicleDrive.Current;
+            if (car != null)
+            {
+                car.Exit();
+                if (car.GoHome != null)
+                {
+                    try { car.GoHome(); car.SaveParked(); }
+                    catch (System.Exception e) { Debug.LogWarning("[Rider] vehicle home at midnight failed: " + e.Message); }
+                }
+            }
             if (horse != null)
             {
                 // Home to its own paddock: a ranch horse to its home spot, a tamed one to the ranch.

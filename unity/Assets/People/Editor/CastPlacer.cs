@@ -20,7 +20,7 @@ namespace People.EditorTools
 
         const string WorldFile = "Assets/World/Data/world.json";
 
-        [Serializable] public class Spot { public string prefab, place; public float dx, dz, yaw, wander, dy, lane; public string name, role; [NonSerialized] public float x, z; [NonSerialized] public string kind; [NonSerialized] public float floorY; [NonSerialized] public bool hasFloor; }
+        [Serializable] public class Spot { public string prefab, place; public float dx, dz, yaw, wander, dy, lane; public string name, role; [NonSerialized] public float x, z; [NonSerialized] public string kind; [NonSerialized] public float floorY; [NonSerialized] public bool hasFloor; [NonSerialized] public Vector2 hours; [NonSerialized] public string model; }
         [Serializable] class SpotFile { public Spot[] spots; }
 
         /// <summary>All spots, including the ranch ones (x/z unused for those), for callers that place people themselves.</summary>
@@ -62,6 +62,7 @@ namespace People.EditorTools
             extra.AddRange(CountrySpots(listed));
             extra.AddRange(PropSpots());
             extra.AddRange(KeeperSpots(listed));
+            extra.AddRange(ClerkSpots());
             var all = new Spot[listed.Length + extra.Count];
             listed.CopyTo(all, 0); extra.CopyTo(all, listed.Length);
             int spread = Spread(all);
@@ -71,10 +72,14 @@ namespace People.EditorTools
                 total++;
                 // Made-up spots (city, country, fair, camp) must stand on open ground, not on a roof, a shed or a log
                 // pile: try the spot, then up to 8 nearby ones, and leave the person out if none is clear.
-                if (s.kind != null && !ClearSpot(ref s.x, ref s.z)) { blocked++; continue; }
+                if (s.kind != null && s.kind != "clerk" && !ClearSpot(ref s.x, ref s.z)) { blocked++; continue; }
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PeopleBuilder.PrefabDir}/{s.prefab}.prefab");
                 if (prefab == null) { Debug.LogWarning("[People] cast prefab missing: " + s.prefab); continue; }
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, group);
+                // People at work behind a counter must stay at it through its hours: World.WorldCrowd thins out
+                // "Background_" people at random, so a clerk or a stand-in shopkeeper takes another name (B1418).
+                if ((s.kind == "clerk" || s.role == "shopkeeper") && go.name.StartsWith("Background_"))
+                    go.name = "Staff_" + go.name.Substring("Background_".Length);
                 var pos = new Vector3(s.x, 0f, s.z);
                 pos.y = s.hasFloor ? s.floorY : s.dy > 0f ? SeaFloorY(pos) + s.dy : GroundY(pos, s.role == "shopkeeper");
                 go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, s.yaw, 0f));
@@ -83,7 +88,7 @@ namespace People.EditorTools
                 cap.height = 1.76f;
                 cap.radius = 0.26f;
                 var w = go.GetComponent<PersonWander>();
-                if (w != null) { w.radius = s.wander; w.lane = s.lane; if (s.kind != null) w.hours = HoursFor(s.kind, pos); }
+                if (w != null) { w.radius = s.wander; w.lane = s.lane; if (s.kind != null) w.hours = s.kind == "clerk" ? s.hours : HoursFor(s.kind, pos); }
                 // Clothing variety (B643): the same background body turns up 4 to 10 times, so every second and third
                 // copy wears one of its other outfit colourings (Tools/people/make_outfit_variants.py).
                 if (s.prefab.StartsWith("Background_"))
@@ -180,7 +185,49 @@ namespace People.EditorTools
             return new Vector2(-1f, -1f);
         }
 
-        [Serializable] class Prop { public string m; public float x, z, r; }
+        [Serializable] class Prop { public string m; public float x, y, z, r; }
+        [Serializable] class Clerk { public string m; public float x, y, z, yaw; }
+        [Serializable] class ClerkFile { public Clerk[] staff; }
+        const string ClerksFile = PeopleBuilder.Root + "/Data/landmark_staff.json";
+
+        /// <summary>A clerk behind every counter of the city landmarks (B1418, user: "no one at ticket place for ferris
+        /// wheel"): ticket desks and booths, box offices, tellers, cafe and snack bars, market stalls, kiosks.
+        /// Points come from Data/landmark_staff.json (Tools/people/landmark_staff.py, in each model's Unity local
+        /// coordinates) and stand on the hall floor of every placed copy of that model in props.json. They keep the
+        /// landmark's opening hours (Economy.ShopHours.PlaceHours), in a quarter hour before it opens and out a
+        /// quarter hour after it shuts; places that never close keep someone at the counter all day and night.</summary>
+        internal static List<Spot> ClerkSpots()
+        {
+            var list = new List<Spot>();
+            if (!File.Exists(ClerksFile) || !File.Exists(PropsFile)) return list;
+            var staff = JsonUtility.FromJson<ClerkFile>(File.ReadAllText(ClerksFile)).staff;
+            var props = JsonUtility.FromJson<PropList>(File.ReadAllText(PropsFile)).props;
+            if (staff == null || props == null) return list;
+            var byModel = new Dictionary<string, List<Clerk>>();
+            foreach (var c in staff)
+            {
+                if (!byModel.TryGetValue(c.m, out var l)) byModel[c.m] = l = new List<Clerk>();
+                l.Add(c);
+            }
+            int places = 0;
+            foreach (var p in props)
+            {
+                if (p.m == null || !byModel.TryGetValue(p.m, out var clerks)) continue;
+                places++;
+                var rot = Quaternion.Euler(0f, p.r, 0f);
+                var hours = Economy.ShopHours.PlaceHours(p.m, out _, out float open, out float close)
+                    ? new Vector2(open - 0.25f, close + 0.25f) : new Vector2(0f, 24.5f);
+                foreach (var c in clerks)
+                {
+                    var at = new Vector3(p.x, p.y, p.z) + rot * new Vector3(c.x, c.y, c.z);
+                    list.Add(new Spot { prefab = list.Count % 2 == 0 ? "Background_Female_Adult_01" : "Background_Male_Adult_02",
+                        place = "city", x = at.x, z = at.z, yaw = p.r + c.yaw, wander = 0f, role = "clerk", kind = "clerk",
+                        hasFloor = true, floorY = at.y, hours = hours, model = p.m });
+                }
+            }
+            Debug.Log($"[People] landmark clerks: {list.Count} at the counters of {places} landmarks");
+            return list;
+        }
         [Serializable] class Room { public string m; public float[] keeper; }
         [Serializable] class RoomFile { public Room[] shops; }
 

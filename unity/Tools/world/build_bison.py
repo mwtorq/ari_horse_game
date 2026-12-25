@@ -201,6 +201,35 @@ for fc in bm.faces:
 for fc in bm.faces:
     if fc.calc_center_median().z < 0.075:
         fc.material_index = 2
+# Cloven hooves: each hoof a little broader, its two toes splayed at the bottom with a cleft pressed in down the
+# front and between them, so it reads as two toes and not a horse's single round hoof.
+from mathutils.kdtree import KDTree
+_kd = KDTree(len(HEADPTS))
+for _i, _p in enumerate(HEADPTS):
+    _kd.insert(Vector(_p.tolist()), _i)
+_kd.balance()
+_hv = [vv for vv in bm.verts if vv.co.z < 0.1 and _kd.find(vv.co)[2] > 0.08]   # the four feet, not the grazing muzzle
+HOOVES = []
+_bx = float(np.mean([vv.co.x for vv in bm.verts])); _by = float(np.mean([vv.co.y for vv in bm.verts]))
+for _sx in (-1, 1):
+    for _sy in (-1, 1):
+        g = [vv for vv in _hv if (vv.co.x - _bx) * _sx > 0 and (vv.co.y - _by) * _sy > 0]
+        if len(g) < 6:
+            continue
+        _lo = sorted(g, key=lambda vv: vv.co.z)[:15]                  # the hoof is what stands on the ground
+        _fx = float(np.mean([vv.co.x for vv in _lo])); _fy = float(np.mean([vv.co.y for vv in _lo]))
+        g = [vv for vv in g if math.hypot(vv.co.x - _fx, vv.co.y - _fy) < 0.11]
+        cx = float(np.mean([vv.co.x for vv in g])); cy = float(np.mean([vv.co.y for vv in g]))
+        hw = max(abs(vv.co.x - cx) for vv in g) + 1e-4
+        ymin = min(vv.co.y for vv in g); yd = max(cy - ymin, 1e-4)
+        HOOVES.append((cx, cy, hw, len(g)))
+        for vv in g:
+            low = 1.0 - vv.co.z / 0.1                                 # 1 at the ground, 0 at the hoof's top
+            dx = vv.co.x - cx
+            vv.co.x = cx + dx * (1.12 + 0.12 * low)                    # broader, toes splayed toward the ground
+            near = max(0.0, 1.0 - abs(dx) / (0.3 * hw))                # the middle line of the hoof
+            front = max(0.0, (cy - vv.co.y) / yd)                     # 1 at the toe tip, 0 mid-hoof and behind
+            vv.co.y += 0.03 * near * (0.35 + front) * (0.4 + 0.6 * low)   # the cleft, deepest at the toe and the ground
 # Hair cards: tufts of long hair (the horse's mane hair cards, cut out on their alpha) hang from the cape,
 # longest at the beard, the forearms and along the hump.
 uvls = list(bm.loops.layers.uv.values())
@@ -312,6 +341,7 @@ ob.matrix_parent_inverse = Matrix.Identity(4)
 bpy.context.view_layer.update()
 ob.modifiers.new("rig", "ARMATURE").object = rig
 bpy.ops.object.shade_smooth()
+print("HOOVES", [tuple(round(float(q), 3) for q in h) for h in HOOVES])
 print("RESULT model Bison tris", sum(len(p.vertices) - 2 for p in ob.data.polygons),
       "size", [round(float(a), 2) for a in (co.max(0) - co.min(0))])
 if "--preview" in sys.argv:
@@ -335,12 +365,16 @@ if "--preview" in sys.argv:
     hx = hm.node_tree.nodes.new("ShaderNodeMix"); hx.data_type = "RGBA"; hx.blend_type = "MULTIPLY"; hx.inputs["Factor"].default_value = 1; hx.inputs[7].default_value = (0.13, 0.085, 0.06, 1)
     hm.node_tree.links.new(ht.outputs[0], hx.inputs[6]); hm.node_tree.links.new(hx.outputs[2], hb.inputs["Base Color"]); hm.node_tree.links.new(ht.outputs[1], hb.inputs["Alpha"])
     s = bpy.context.scene
-    for yaw, nm in ((80, "side"), (35, "front")):
+    for yaw, nm in ((80, "side"), (35, "front"), (10, "hoof")):
         cam = bpy.data.objects.get("cam") or bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
         if cam.name not in s.collection.objects: s.collection.objects.link(cam)
         r = 6.0; a = math.radians(yaw)
         cam.location = (r * math.sin(a), -r * math.cos(a), 1.3)
         dvec = Vector((0, 0, 0.9)) - cam.location
+        if nm == "hoof":                                      # close on the front hoof that is farther out
+            hx, hy = min(((h[0] + off.x, h[1] + off.y) for h in HOOVES), key=lambda q: q[1] - abs(q[0]))
+            cam.location = (hx + 0.55, hy - 0.75, 0.22)
+            dvec = Vector((hx, hy, 0.05)) - cam.location
         cam.rotation_euler = dvec.to_track_quat("-Z", "Y").to_euler()
         s.camera = cam
         if "sun" not in bpy.data.objects:

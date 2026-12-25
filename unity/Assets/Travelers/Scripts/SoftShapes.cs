@@ -53,6 +53,69 @@ namespace Travelers
             return m;
         }
 
+        static Mesh roll;
+
+        /// <summary>
+        /// A rolled blanket: round across, with flat ends and a soft rounded rim, the size of Unity's capsule (1 x 2 x 1).
+        /// u goes around. v runs from the middle of one end (0) out across the flat end (to 0.2), round the rim (0.25),
+        /// along the side (to 0.75) and back in over the other end (1), so on the ends v is in step with the distance
+        /// from the middle: a spiral painted there (Tools/travelers/pack_blanket.py --roll) lies flat like a real coil.
+        /// </summary>
+        public static Mesh Roll()
+        {
+            if (roll != null) return roll;
+            const int segs = 28;
+            const float rimR = 0.11f, rimY = 0.12f;     // rim rounding, across and along (local units)
+            var prof = new List<Vector3>();              // x = radius, y = height, z = v
+            void Add(float r, float y, float v) => prof.Add(new Vector3(r, y, v));
+            for (int k = 0; k <= 5; k++) Add((0.5f - rimR) * k / 5f, -1f, 0.2f * k / 5f);
+            for (int k = 1; k <= 6; k++)
+            {
+                float a = Mathf.PI / 2f * k / 6f;
+                Add(0.5f - rimR + rimR * Mathf.Sin(a), -1f + rimY - rimY * Mathf.Cos(a), 0.2f + 0.05f * k / 6f);
+            }
+            for (int k = 1; k <= 6; k++) Add(0.5f, Mathf.Lerp(-1f + rimY, 1f - rimY, k / 6f), Mathf.Lerp(0.25f, 0.75f, k / 6f));
+            for (int k = 1; k <= 6; k++)
+            {
+                float a = Mathf.PI / 2f * k / 6f;
+                Add(0.5f - rimR + rimR * Mathf.Cos(a), 1f - rimY + rimY * Mathf.Sin(a), 0.75f + 0.05f * k / 6f);
+            }
+            for (int k = 4; k >= 0; k--) Add((0.5f - rimR) * k / 5f, 1f, 1f - 0.2f * k / 5f);
+            var verts = new List<Vector3>();
+            var uvs = new List<Vector2>();
+            foreach (var q in prof)
+                for (int j = 0; j <= segs; j++)
+                {
+                    float u = 2f * Mathf.PI * j / segs;
+                    verts.Add(new Vector3(q.x * Mathf.Cos(u), q.y, q.x * Mathf.Sin(u)));
+                    uvs.Add(new Vector2((float)j / segs, q.z));
+                }
+            var tris = new List<int>();
+            for (int i = 0; i < prof.Count - 1; i++)
+                for (int j = 0; j < segs; j++)
+                {
+                    int a = i * (segs + 1) + j, b = a + segs + 1;
+                    tris.Add(a); tris.Add(b); tris.Add(a + 1);
+                    tris.Add(a + 1); tris.Add(b); tris.Add(b + 1);
+                }
+            roll = new Mesh { name = "SoftRoll" };
+            roll.SetVertices(verts);
+            roll.SetUVs(0, uvs);
+            roll.SetTriangles(tris, 0);
+            roll.RecalculateNormals();
+            roll.RecalculateBounds();
+            roll.RecalculateTangents();
+            return roll;
+        }
+
+        /// <summary>Puts the rolled-blanket mesh on a capsule-sized object (its scale stays as it is).</summary>
+        public static void Rolled(GameObject g)
+        {
+            if (g == null) return;
+            var mf = g.GetComponent<MeshFilter>();
+            if (mf != null) mf.sharedMesh = Roll();
+        }
+
         /// <summary>Puts the soft box mesh on a capsule-sized object (its scale stays as it is).</summary>
         public static void Soften(GameObject g, float roundness)
         {
