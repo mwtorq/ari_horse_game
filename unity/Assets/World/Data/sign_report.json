@@ -78,7 +78,7 @@
    "text": "TELLERS",
    "ink": "g_gold",
    "back": "t_wood_old",
-   "hgt": 0.16,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 4.93
   },
@@ -132,7 +132,7 @@
    "text": "SCREEN A",
    "ink": "g_black",
    "back": "t_white",
-   "hgt": 0.18,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 15.46
   },
@@ -141,7 +141,7 @@
    "text": "SCREEN B",
    "ink": "g_black",
    "back": "t_white",
-   "hgt": 0.18,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 15.46
   },
@@ -168,7 +168,7 @@
    "text": "NO RUNNING",
    "ink": "t_white",
    "back": "t_blue",
-   "hgt": 0.12,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 7.63
   },
@@ -240,7 +240,7 @@
    "text": "MEN",
    "ink": "g_black",
    "back": "t_white",
-   "hgt": 0.1,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 15.46
   },
@@ -258,7 +258,7 @@
    "text": "SHOES",
    "ink": "g_black",
    "back": "t_white",
-   "hgt": 0.1,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 15.46
   },
@@ -267,7 +267,7 @@
    "text": "TEA",
    "ink": "g_black",
    "back": "t_white",
-   "hgt": 0.1,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 15.46
   },
@@ -294,7 +294,7 @@
    "text": "WOMEN",
    "ink": "g_black",
    "back": "t_white",
-   "hgt": 0.1,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 15.46
   },
@@ -420,7 +420,7 @@
    "text": "BOATS  BIKES",
    "ink": "t_white",
    "back": "t_blue",
-   "hgt": 0.16,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 7.63
   },
@@ -429,7 +429,7 @@
    "text": "CAKE",
    "ink": "t_white",
    "back": "g_black",
-   "hgt": 0.14,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 15.46
   },
@@ -438,7 +438,7 @@
    "text": "COFFEE",
    "ink": "t_white",
    "back": "g_black",
-   "hgt": 0.14,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 15.46
   },
@@ -465,7 +465,7 @@
    "text": "TEA  COCOA",
    "ink": "t_white",
    "back": "g_black",
-   "hgt": 0.14,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 15.46
   },
@@ -546,7 +546,7 @@
    "text": "INQUIRIES",
    "ink": "g_black",
    "back": "t_white",
-   "hgt": 0.14,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 15.46
   },
@@ -555,7 +555,7 @@
    "text": "LETTERS",
    "ink": "g_black",
    "back": "t_white",
-   "hgt": 0.14,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 15.46
   },
@@ -564,7 +564,7 @@
    "text": "MONEY",
    "ink": "g_black",
    "back": "t_white",
-   "hgt": 0.14,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 15.46
   },
@@ -573,7 +573,7 @@
    "text": "PARCELS",
    "ink": "g_black",
    "back": "t_white",
-   "hgt": 0.14,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 15.46
   },
@@ -591,7 +591,7 @@
    "text": "STAMPS",
    "ink": "g_black",
    "back": "t_white",
-   "hgt": 0.14,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 15.46
   },
@@ -951,7 +951,7 @@
    "text": "JUDGE",
    "ink": "g_gold",
    "back": "g_black",
-   "hgt": 0.16,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 10.58
   },
@@ -1005,7 +1005,7 @@
    "text": "ENGINE ONE",
    "ink": "t_white",
    "back": "t_red",
-   "hgt": 0.17,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 6.39
   },
@@ -1014,7 +1014,7 @@
    "text": "ENGINE TWO",
    "ink": "t_white",
    "back": "t_red",
-   "hgt": 0.17,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 6.39
   },
@@ -1032,7 +1032,7 @@
    "text": "LADDER ONE",
    "ink": "t_white",
    "back": "t_red",
-   "hgt": 0.17,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 6.39
   },
@@ -1077,7 +1077,7 @@
    "text": "ART",
    "ink": "g_gold",
    "back": "t_wood",
-   "hgt": 0.14,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 3.49
   },
@@ -1086,7 +1086,7 @@
    "text": "FICTION",
    "ink": "g_gold",
    "back": "t_wood",
-   "hgt": 0.14,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 3.49
   },
@@ -1095,7 +1095,7 @@
    "text": "HISTORY",
    "ink": "g_gold",
    "back": "t_wood",
-   "hgt": 0.14,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 3.49
   },
@@ -1104,7 +1104,7 @@
    "text": "HORSES",
    "ink": "g_gold",
    "back": "t_wood",
-   "hgt": 0.14,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 3.49
   },
@@ -1113,7 +1113,7 @@
    "text": "LOANS",
    "ink": "g_black",
    "back": "g_gold",
-   "hgt": 0.14,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 7.88
   },
@@ -1122,7 +1122,7 @@
    "text": "NATURE",
    "ink": "g_gold",
    "back": "t_wood",
-   "hgt": 0.14,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 3.49
   },
@@ -1131,7 +1131,7 @@
    "text": "POETRY",
    "ink": "g_gold",
    "back": "t_wood",
-   "hgt": 0.14,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 3.49
   },
@@ -1158,7 +1158,7 @@
    "text": "SCIENCE",
    "ink": "g_gold",
    "back": "t_wood",
-   "hgt": 0.14,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 3.49
   },
@@ -1167,7 +1167,7 @@
    "text": "TRAVEL",
    "ink": "g_gold",
    "back": "t_wood",
-   "hgt": 0.14,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 3.49
   },
@@ -1257,7 +1257,7 @@
    "text": "MALL MAP",
    "ink": "t_red",
    "back": "t_white",
-   "hgt": 0.12,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 6.39
   },
@@ -1266,7 +1266,7 @@
    "text": "MALL MAP",
    "ink": "t_red",
    "back": "t_white",
-   "hgt": 0.12,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 6.39
   },
@@ -1401,7 +1401,7 @@
    "text": "YOU ARE HERE",
    "ink": "t_red",
    "back": "t_white",
-   "hgt": 0.08,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 6.39
   },
@@ -1518,7 +1518,7 @@
    "text": "TYRANNOSAURUS REX",
    "ink": "g_black",
    "back": "g_gold",
-   "hgt": 0.1,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 7.88
   },
@@ -1545,7 +1545,7 @@
    "text": "STALLS",
    "ink": "g_gold",
    "back": "g_black",
-   "hgt": 0.16,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 10.58
   },
@@ -1554,7 +1554,7 @@
    "text": "STALLS",
    "ink": "g_gold",
    "back": "g_black",
-   "hgt": 0.16,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 10.58
   },
@@ -1563,7 +1563,7 @@
    "text": "MOUNTED PATROL",
    "ink": "g_black",
    "back": "g_gold",
-   "hgt": 0.16,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 7.88
   },
@@ -1572,7 +1572,7 @@
    "text": "MOUNTED UNIT",
    "ink": "g_gold",
    "back": "t_wood",
-   "hgt": 0.1,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 3.49
   },
@@ -1617,7 +1617,7 @@
    "text": "FOUR",
    "ink": "g_black",
    "back": "g_gold",
-   "hgt": 0.12,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 7.88
   },
@@ -1626,7 +1626,7 @@
    "text": "INFORMATION",
    "ink": "t_white",
    "back": "t_blue",
-   "hgt": 0.18,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 7.63
   },
@@ -1635,7 +1635,7 @@
    "text": "ONE",
    "ink": "g_black",
    "back": "g_gold",
-   "hgt": 0.12,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 7.88
   },
@@ -1662,7 +1662,7 @@
    "text": "THREE",
    "ink": "g_black",
    "back": "g_gold",
-   "hgt": 0.12,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 7.88
   },
@@ -1680,7 +1680,7 @@
    "text": "TWO",
    "ink": "g_black",
    "back": "g_gold",
-   "hgt": 0.12,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 7.88
   },
