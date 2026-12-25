@@ -1604,9 +1604,11 @@ def cave_mouth(path, open_back=False):
     # Tunnel: an open-fronted dark box set into the mound (walls, roof, back), wider than it looks from outside.
     t = Mesh("CaveTunnel")
     W, Hh, D = 4.4, 4.6, 9.0
-    t.box("c_dark", (-W / 2 - 0.3, D / 2 - 1.2, Hh / 2), (0.6, D, Hh + 0.6))
-    t.box("c_dark", (W / 2 + 0.3, D / 2 - 1.2, Hh / 2), (0.6, D, Hh + 0.6))
-    t.box("c_dark", (0, D / 2 - 1.2, Hh + 0.3), (W + 1.2, D, 0.6))
+    # its walls and roof are the same rough cave rock as the cave beyond, so the sides of the mouth read as rock in
+    # the daylight instead of flat black slabs (B1423 stills); the dark comes from the depth
+    t.box("cave_wall", (-W / 2 - 0.3, D / 2 - 1.2, Hh / 2), (0.6, D, Hh + 0.6))
+    t.box("cave_wall", (W / 2 + 0.3, D / 2 - 1.2, Hh / 2), (0.6, D, Hh + 0.6))
+    t.box("cave_wall", (0, D / 2 - 1.2, Hh + 0.3), (W + 1.2, D, 0.6))
     if not open_back:
         t.box("c_dark", (0, D - 1.2 + 0.3, Hh / 2), (W + 1.2, 0.6, Hh + 0.6))
     tun = t.finish()
