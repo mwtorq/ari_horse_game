@@ -44,7 +44,7 @@ UVS = {"t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.2, "t_stained": 1.0, 
        "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
        "t_siding_red": 1.2, "t_siding_yellow": 1.2, "t_siding_gray": 1.2, "t_roof_red": 2.2, "t_brick": 2.4, "t_roof_brown": 2.2, "t_roof_green": 2.2, "t_trim": 2.0, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
        "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_asphalt": 6.0, "c_patch": 6.0, "c_pave": 4.0, "c_concrete": 4.0, "c_roof": 4.0,
-       "t_beachrock": 1.6, "t_hay": 0.9, "t_driftwood": 1.4, "t_rope": 1.0,
+       "t_beachrock": 1.6, "t_stallboard": 1.0, "t_roof_rust": 2.0, "t_hay": 0.9, "t_driftwood": 1.4, "t_rope": 1.0,
        "m_stone": 3.0, "m_shell": 2.5, "m_mosaic": 3.0, "m_kelp": 1.0, "m_coral": 1.0}
 
 
@@ -1604,9 +1604,11 @@ def cave_mouth(path, open_back=False):
     # Tunnel: an open-fronted dark box set into the mound (walls, roof, back), wider than it looks from outside.
     t = Mesh("CaveTunnel")
     W, Hh, D = 4.4, 4.6, 9.0
-    t.box("c_dark", (-W / 2 - 0.3, D / 2 - 1.2, Hh / 2), (0.6, D, Hh + 0.6))
-    t.box("c_dark", (W / 2 + 0.3, D / 2 - 1.2, Hh / 2), (0.6, D, Hh + 0.6))
-    t.box("c_dark", (0, D / 2 - 1.2, Hh + 0.3), (W + 1.2, D, 0.6))
+    # its walls and roof are the same rough cave rock as the cave beyond, so the sides of the mouth read as rock in
+    # the daylight instead of flat black slabs (B1423 stills); the dark comes from the depth
+    t.box("cave_wall", (-W / 2 - 0.3, D / 2 - 1.2, Hh / 2), (0.6, D, Hh + 0.6))
+    t.box("cave_wall", (W / 2 + 0.3, D / 2 - 1.2, Hh / 2), (0.6, D, Hh + 0.6))
+    t.box("cave_wall", (0, D / 2 - 1.2, Hh + 0.3), (W + 1.2, D, 0.6))
     if not open_back:
         t.box("c_dark", (0, D - 1.2 + 0.3, Hh / 2), (W + 1.2, 0.6, Hh + 0.6))
     tun = t.finish()
@@ -3319,66 +3321,66 @@ def c_windpump():
         return (sx * (b0 + (b1 - b0) * k), sy * (b0 + (b1 - b0) * k), z)
     corners = ((-1, -1), (1, -1), (1, 1), (-1, 1))
     for sx, sy in corners:
-        m.beam("t_iron", leg(sx, sy, 0.0), leg(sx, sy, H), 0.09)
+        m.beam("t_galv", leg(sx, sy, 0.0), leg(sx, sy, H), 0.09)
         m.box("t_stone", (sx * b0, sy * b0, -0.1), (0.45, 0.45, 0.4))            # concrete footings
         m.beam("t_rust", leg(sx, sy, 0.0), leg(sx, sy, 0.45), 0.1)                # rusted leg feet
     lv = [0.0, 2.6, 4.9, 6.9, 8.6, H]
     for i, z in enumerate(lv[1:], 1):                                             # girts and X braces on each face
         for j in range(4):
             (ax, ay), (bx, by) = corners[j], corners[(j + 1) % 4]
-            m.beam("t_iron", leg(ax, ay, z), leg(bx, by, z), 0.05)
+            m.beam("t_galv", leg(ax, ay, z), leg(bx, by, z), 0.05)
             z0 = lv[i - 1]
-            m.beam("t_iron", leg(ax, ay, z0), leg(bx, by, z), 0.03)
-            m.beam("t_iron", leg(bx, by, z0), leg(ax, ay, z), 0.03)
+            m.beam("t_galv", leg(ax, ay, z0), leg(bx, by, z), 0.03)
+            m.beam("t_galv", leg(bx, by, z0), leg(ax, ay, z), 0.03)
     for z in [0.5 + 0.4 * i for i in range(24)]:                                  # a ladder up one leg face
         if z > H - 0.2:
             break
         k = z / H
         y_ = -(b0 + (b1 - b0) * k) - 0.06
-        m.beam("t_iron", (-0.22, y_, z), (0.22, y_, z), 0.025)
+        m.beam("t_galv", (-0.22, y_, z), (0.22, y_, z), 0.025)
     m.box("t_wood_old", (0, 0, H + 0.05), (1.5, 1.5, 0.08))                        # the platform
-    m.cyl("t_iron", (0, 0, H + 0.1), 0.12, 0.9, sides=8)                          # the turntable post
+    m.cyl("t_galv", (0, 0, H + 0.1), 0.12, 0.9, sides=8)                          # the turntable post
     hz = H + 1.2                                                                  # the wheel, facing -y
     rx = Matrix.Rotation(math.radians(90), 4, 'X')
-    m.cyl("t_iron", (0, -0.25, hz), 0.22, 0.9, sides=10, rot=rx)                 # hub and gearbox
-    m.box("t_iron", (0, 0.35, hz - 0.1), (0.4, 0.8, 0.5))
+    m.cyl("t_galv", (0, -0.25, hz), 0.22, 0.9, sides=10, rot=rx)                 # hub and gearbox
+    m.box("t_galv", (0, 0.35, hz - 0.1), (0.4, 0.8, 0.5))
     for r_ in (0.55, 1.5):                                                        # two rims
         n_ = 28
         for k in range(n_):
             a0, a1 = 2 * math.pi * k / n_, 2 * math.pi * (k + 1) / n_
-            m.beam("t_iron", (r_ * math.cos(a0), -0.62, hz + r_ * math.sin(a0)), (r_ * math.cos(a1), -0.62, hz + r_ * math.sin(a1)), 0.035)
+            m.beam("t_galv", (r_ * math.cos(a0), -0.62, hz + r_ * math.sin(a0)), (r_ * math.cos(a1), -0.62, hz + r_ * math.sin(a1)), 0.035)
     for k in range(18):                                                           # the curved steel blades
         a = 2 * math.pi * k / 18
         c = Vector((1.02 * math.cos(a), -0.62, hz + 1.02 * math.sin(a)))
         m.box("t_corr", tuple(c), (1.0, 0.02, 0.34), rot=(math.radians(25), -a, 0))
     for k in range(6):
         a = 2 * math.pi * k / 6
-        m.beam("t_iron", (0, -0.62, hz), (1.5 * math.cos(a), -0.62, hz + 1.5 * math.sin(a)), 0.03)
-    m.beam("t_iron", (0, 0.4, hz), (0, 2.7, hz + 0.1), 0.06)                      # the tail boom and vane
+        m.beam("t_galv", (0, -0.62, hz), (1.5 * math.cos(a), -0.62, hz + 1.5 * math.sin(a)), 0.03)
+    m.beam("t_galv", (0, 0.4, hz), (0, 2.7, hz + 0.1), 0.06)                      # the tail boom and vane
     m.box("t_corr", (0, 3.0, hz + 0.15), (0.02, 1.3, 0.75))
-    m.beam("t_iron", (0, 0, hz - 0.3), (0, 0, 0.6), 0.03)                         # pump rod to the pump at the foot
+    m.beam("t_galv", (0, 0, hz - 0.3), (0, 0, 0.6), 0.03)                         # pump rod to the pump at the foot
     m.cyl("t_rust", (0, 0, 0.0), 0.1, 0.9, sides=8)                               # the pump body, rusted by years of spray
     m.beam("t_rust", (0, 0, 0.75), (0, -1.3, 0.75), 0.07)                          # spout over the stock tank
     m.cyl("t_corr", (0, -2.3, 0.0), 1.25, 0.7, sides=24, cap=False)              # a round galvanized stock tank,
-    m.cyl("t_iron", (0, -2.3, 0.66), 1.27, 0.06, sides=24, cap=False)            # its rolled rim
-    m.cyl("t_water", (0, -2.3, 0.52), 1.22, 0.02, sides=24)                       # and the water in it
-    m.cyl("t_iron", (0, -2.3, 0.0), 1.24, 0.04, sides=24)                         # its floor
+    m.cyl("t_galv", (0, -2.3, 0.66), 1.27, 0.06, sides=24, cap=False)            # its rolled rim
+    m.cyl("t_stockwater", (0, -2.3, 0.52), 1.22, 0.02, sides=24)                       # and the water in it
+    m.cyl("t_galv", (0, -2.3, 0.0), 1.24, 0.04, sides=24)                         # its floor
     m.cyl("t_rust", (0, -2.3, 0.0), 1.262, 0.12, sides=24, cap=False)             # a rust line where it sits wet
     m.cyl("t_rust", (0, -2.3, 0.5), 1.262, 0.04, sides=24, cap=False)             # and a water-line stain
     m.cyl("t_stone", (0, -2.3, -0.12), 1.55, 0.14, sides=24)                      # a worn concrete apron under the tank
-    m.beam("t_iron", (0.9, -3.15, 0.55), (1.25, -3.6, 0.55), 0.05)               # an overflow pipe out of the far side
-    m.beam("t_iron", (1.25, -3.6, 0.55), (1.3, -3.65, 0.1), 0.05)
-    m.cyl("t_iron", (0.55, -1.7, 0.48), 0.11, 0.06, sides=10)                     # the float valve in the water
-    m.beam("t_iron", (0.55, -1.7, 0.5), (0.95, -1.35, 0.68), 0.02)
-    m.cyl("t_iron", (0, 0, -0.1), 0.16, 0.35, sides=10)                           # the well casing
-    m.beam("t_iron", (0, 0.05, 0.85), (0.15, 0.95, 1.05), 0.035)                  # a pump handle for windless days
+    m.beam("t_galv", (0.9, -3.15, 0.55), (1.25, -3.6, 0.55), 0.05)               # an overflow pipe out of the far side
+    m.beam("t_galv", (1.25, -3.6, 0.55), (1.3, -3.65, 0.1), 0.05)
+    m.cyl("t_galv", (0.55, -1.7, 0.48), 0.11, 0.06, sides=10)                     # the float valve in the water
+    m.beam("t_galv", (0.55, -1.7, 0.5), (0.95, -1.35, 0.68), 0.02)
+    m.cyl("t_galv", (0, 0, -0.1), 0.16, 0.35, sides=10)                           # the well casing
+    m.beam("t_galv", (0, 0.05, 0.85), (0.15, 0.95, 1.05), 0.035)                  # a pump handle for windless days
     for sx, sy in corners:                                                        # a rail round the platform
-        m.beam("t_iron", (sx * 0.72, sy * 0.72, H + 0.1), (sx * 0.72, sy * 0.72, H + 0.85), 0.03)
+        m.beam("t_galv", (sx * 0.72, sy * 0.72, H + 0.1), (sx * 0.72, sy * 0.72, H + 0.85), 0.03)
     for j in range(4):
         (ax, ay), (bx, by) = corners[j], corners[(j + 1) % 4]
-        m.beam("t_iron", (ax * 0.72, ay * 0.72, H + 0.85), (bx * 0.72, by * 0.72, H + 0.85), 0.03)
-    m.beam("t_iron", (0.3, 0.6, hz - 0.2), (0.3, 0.4, 0.9), 0.012)               # the furl wire down to the brake lever
-    m.beam("t_iron", (0.3, 0.4, 0.9), (0.5, 0.25, 1.1), 0.03)
+        m.beam("t_galv", (ax * 0.72, ay * 0.72, H + 0.85), (bx * 0.72, by * 0.72, H + 0.85), 0.03)
+    m.beam("t_galv", (0.3, 0.6, hz - 0.2), (0.3, 0.4, 0.9), 0.012)               # the furl wire down to the brake lever
+    m.beam("t_galv", (0.3, 0.4, 0.9), (0.5, 0.25, 1.1), 0.03)
     return m.finish()
 
 
@@ -3415,14 +3417,22 @@ def c_chuckwagon():
         y, z = 0.72 * math.cos(t), 1.55 + 0.95 * math.sin(t)
         rows.append((y, z))
     xs = [-1.75 + L_ * k / 8 for k in range(9)]
-    fs = []
-    for sh in (0.0, -0.015):                                                      # outside, and a skin inside
+    fs, sk = [], []
+    for sh in (0.0, -0.03):                                                       # outside, and a skin inside
         vs = [[bm.verts.new((x + 0.02 * math.sin(i * 1.7 + x), y * (1 + sh), 1.55 + (z - 1.55) * (1 + sh))) for (y, z) in rows]
               for i, x in enumerate(xs)]                                          # (it's open at the ends)
+        sk.append(vs)
         for a_, b_ in zip(vs, vs[1:]):
             for j in range(n_):
                 q = (a_[j], b_[j], b_[j + 1], a_[j + 1])
                 fs.append(bm.faces.new(q if sh == 0.0 else tuple(reversed(q))))
+    o_, i_ = sk                                                                   # close the cloth into one thin solid,
+    for a_ in range(len(xs) - 1):                                                 # so its faces all turn outward
+        for j in (0, n_):
+            fs.append(bm.faces.new((o_[a_][j], i_[a_][j], i_[a_ + 1][j], o_[a_ + 1][j])))
+    for a_ in (0, len(xs) - 1):
+        for j in range(n_):
+            fs.append(bm.faces.new((o_[a_][j], o_[a_][j + 1], i_[a_][j + 1], i_[a_][j])))
     m._tag(fs, "t_canvas")
     for x in (-1.75, -0.3, 1.15):
         hoop = [((x, 0.74 * math.cos(math.pi * k / 8), 1.55 + 0.97 * math.sin(math.pi * k / 8)), 0.03) for k in range(9)]
@@ -4478,37 +4488,48 @@ def hitch_rail():
 
 def lodging_stall():
     """A single box stall beside a place you can stay the night (B1412): for 10-20 coins your horse sleeps in it,
-    fed, watered and brushed. Timber frame on posts, vertical board walls on three sides with a kick board, a tin
-    roof falling to the back, a front of boards with iron bars above, and an opening for the hinged gate
-    (LodgingStallGate, hung on the post at Blender x = +0.62). Inside: straw bedding, a corner hay rack and a water
-    bucket. 3.8 m wide, 3.8 m deep; the front faces -y (Unity +z). WorldLodging gives it its colliders."""
+    fed, watered and brushed. Timber posts with knee braces under the plates, walls of weathered gray boards
+    (t_stallboard, the boards in its texture) with battens and a kick board, rafter tails under a rusty tin roof
+    that falls to the back, a front of boards with iron bars above and boards over the gate, and an opening for the
+    hinged gate (LodgingStallGate, hung on the post at Blender x = +0.62). Inside: straw bedding, a corner hay rack
+    and a water bucket. 3.8 m wide, 3.8 m deep; the front faces -y (Unity +z). WorldLodging gives it its colliders."""
     import random as _r
     rnd = _r.Random(1412)
     m = Mesh("LodgingStall")
     W, D, HF, HB = 3.8, 3.8, 2.95, 2.55
     hw, hd = W / 2, D / 2
+    def h_at(y):                                                                              # roof plate height along y
+        return HF - (HF - HB) * (y + hd) / D
     for x, y, h in ((-hw, -hd, HF), (hw, -hd, HF), (-hw, hd, HB), (hw, hd, HB), (-0.68, -hd, HF), (0.68, -hd, HF)):
-        m.box("t_timber", (x, y, h / 2), (0.16, 0.16, h))                                   # posts
+        m.box("t_timber", (x, y, h / 2 - 0.05), (0.16, 0.16, h + 0.1))                      # posts, set a little in the ground
     m.box("t_timber", (0, -hd, HF - 0.12), (W + 0.16, 0.18, 0.2))                           # front plate
     m.box("t_timber", (0, hd, HB - 0.12), (W + 0.16, 0.18, 0.2))                            # back plate
     for sx in (-1, 1):
         m.box("t_timber", (sx * hw, 0, (HF + HB) / 2 - 0.12), (0.18, D, 0.18), rot=(math.atan2(HF - HB, D), 0, 0))
-    # vertical boards, a hand's gap apart, each a little different in height and set: back wall and both sides
-    def boards(x0, x1, y, along_x, top0, top1):
-        n_ = max(2, int(abs(x1 - x0) / 0.205))
-        for k in range(n_):
-            t = (k + 0.5) / n_
-            a = x0 + (x1 - x0) * t
-            top = top0 + (top1 - top0) * t - 0.2 - rnd.uniform(0.0, 0.04)
-            mat = "t_wood_old" if rnd.random() < 0.7 else "t_timber"
-            w = abs(x1 - x0) / n_ - 0.012
-            if along_x:
-                m.box(mat, (a, y + rnd.uniform(-0.006, 0.006), 0.04 + top / 2), (w, 0.035, top))
-            else:
-                m.box(mat, (y + rnd.uniform(-0.006, 0.006), a, 0.04 + top / 2), (0.035, w, top))
-    boards(-hw + 0.08, hw - 0.08, hd - 0.06, True, HB, HB)
+    # knee braces from the corner posts to the front plate
+    for x0, sgn in ((-hw, 1), (hw, -1)):
+        m.beam("t_timber", (x0 + sgn * 0.06, -hd - 0.02, HF - 0.75), (x0 + sgn * 0.62, -hd - 0.02, HF - 0.2), 0.09)
+    # walls: gray boards in one skin, battens over some joints, rails behind, a darker kick board at the foot
+    m.box("t_stallboard", (0, hd - 0.05, (HB - 0.22) / 2 + 0.02), (W - 0.16, 0.04, HB - 0.22))
     for sx in (-1, 1):
-        boards(-hd + 0.08, hd - 0.08, sx * (hw - 0.06), False, HF, HB)
+        x = sx * (hw - 0.05)
+        m.prism("t_stallboard", [(-hd + 0.08, 0.02), (hd - 0.08, 0.02), (hd - 0.08, HB - 0.2), (-hd + 0.08, h_at(-hd + 0.08) - 0.2)], 'x', x - 0.02, x + 0.02)
+        for k in range(1, 9):
+            y = -hd + k * D / 9
+            m.box("t_timber", (sx * (hw - 0.02), y, (h_at(y) - 0.2) / 2 + 0.02), (0.025, 0.05, h_at(y) - 0.24))
+        m.box("t_timber", (sx * (hw - 0.03), 0, 0.15), (0.035, D - 0.2, 0.26))
+    for k in range(1, 9):
+        m.box("t_timber", (-hw + k * W / 9, hd - 0.02, HB / 2 - 0.08), (0.05, 0.025, HB - 0.24))
+    # a few boards replaced over the years: darker, a little proud, some shorter, so the skin is not one even gray
+    for k in range(7):
+        sx = rnd.choice((-1, 1))
+        y = rnd.uniform(-hd + 0.3, hd - 0.3)
+        top = h_at(y) - 0.22 - rnd.uniform(0.0, 0.5)
+        m.box("t_timber" if k % 3 == 0 else "t_stallboard", (sx * (hw - 0.01), y, 0.04 + top / 2), (0.02, 0.19, top))
+    for k in range(4):
+        x = rnd.uniform(-hw + 0.3, hw - 0.3)
+        m.box("t_timber" if k % 2 == 0 else "t_stallboard", (x, hd + 0.005, 0.04 + (HB - 0.3) / 2), (0.19, 0.02, HB - 0.3 - rnd.uniform(0, 0.3)))
+    m.box("t_timber", (0, hd - 0.03, 0.15), (W - 0.2, 0.035, 0.26))
     for sx in (-1, 1):                                                                        # rails the boards are nailed to
         for z in (0.45, 1.6):
             m.box("t_timber", (sx * (hw - 0.12), 0, z), (0.07, D - 0.2, 0.12))
@@ -4517,22 +4538,27 @@ def lodging_stall():
     # front panels either side of the gate: boards to 1.3 m, a rail, iron bars to 2.2 m, a top rail
     for x0, x1 in ((-hw + 0.08, -0.76), (0.76, hw - 0.08)):
         cx, w = (x0 + x1) / 2, x1 - x0
-        n_ = max(2, int(w / 0.19))
-        for k in range(n_):
-            a = x0 + w * (k + 0.5) / n_
-            m.box("t_wood_old" if rnd.random() < 0.7 else "t_timber", (a, -hd + 0.02, 0.69), (w / n_ - 0.01, 0.04, 1.3))
+        m.box("t_stallboard", (cx, -hd + 0.02, 0.69), (w, 0.04, 1.3))
+        m.box("t_timber", (cx, -hd - 0.01, 0.15), (w, 0.035, 0.26))
+        for k in range(2):                                                                     # two odd boards in each front panel
+            bx = x0 + w * (0.2 + 0.55 * k) + rnd.uniform(-0.05, 0.05)
+            m.box("t_timber" if (k + int(cx > 0)) % 2 == 0 else "t_stallboard", (bx, -hd - 0.005, 0.7), (0.18, 0.02, 1.22 - rnd.uniform(0, 0.15)))
         m.box("t_timber", (cx, -hd + 0.02, 1.36), (w, 0.1, 0.1))
         m.box("t_timber", (cx, -hd + 0.02, 2.22), (w, 0.1, 0.1))
         bars = int(w / 0.11)
         for k in range(bars):
             m.cyl("t_iron", (x0 + w * (k + 0.5) / bars, -hd + 0.02, 1.41), 0.014, 0.76, sides=6)
     m.box("t_timber", (0, -hd, 2.3), (1.36, 0.14, 0.14))                                    # header over the gate
-    # tin roof, falling to the back, with an overhang, on two purlins
+    m.box("t_stallboard", (0, -hd + 0.03, (2.37 + HF - 0.22) / 2), (W - 0.16, 0.04, HF - 0.22 - 2.37))   # boards over the front
+    # rafters with their tails out under the eaves, and the rusty tin on top
     pitch = math.atan2(HF - HB, D)
+    for k in range(6):
+        x = -hw + 0.1 + k * (W - 0.2) / 5
+        m.beam("t_timber", (x, -hd - 0.38, h_at(-hd - 0.38) + 0.02), (x, hd + 0.3, h_at(hd + 0.3) + 0.02), 0.07, 0.12)
     for y in (-0.9, 0.9):
-        m.box("t_timber", (0, y, HF - (HF - HB) * (y + hd) / D + 0.02), (W + 0.4, 0.1, 0.12))
-    m.box("t_corr", (0, 0, (HF + HB) / 2 + 0.1), (W + 0.7, D / math.cos(pitch) + 0.6, 0.05), rot=(-pitch, 0, 0))
-    m.box("t_trim", (0, -hd - 0.33, HF + 0.08), (W + 0.7, 0.04, 0.14))                       # fascia board
+        m.box("t_timber", (0, y, h_at(y) + 0.1), (W + 0.4, 0.1, 0.07))
+    m.box("t_roof_rust", (0, -0.04, (HF + HB) / 2 + 0.15), (W + 0.7, D / math.cos(pitch) + 0.8, 0.03), rot=(-pitch, 0, 0))
+    m.box("t_timber", (0, -hd - 0.43, h_at(-hd - 0.43) + 0.05), (W + 0.7, 0.04, 0.16))       # fascia board
     # straw bedding: a low, uneven layer, a little thicker by the walls
     m.box("t_hay", (0, 0, 0.03), (W - 0.2, D - 0.2, 0.06))
     for k in range(10):
@@ -4571,8 +4597,7 @@ def lodging_stall_gate():
     m.box("t_timber", (-L / 2, 0, 2.15), (L, 0.07, 0.08))
     for x in (-0.04, -L + 0.04):
         m.box("t_timber", (x, 0, 1.14), (0.08, 0.07, 2.08))
-    for k in range(6):
-        m.box("t_wood_old", (-0.1 - k * 0.2, 0.0, 0.72), (0.19, 0.04, 1.12))
+    m.box("t_stallboard", (-L / 2, 0.0, 0.72), (L - 0.12, 0.04, 1.12))                      # gray boards
     m.beam("t_timber", (-0.08, -0.04, 0.2), (-L + 0.08, -0.04, 1.26), 0.07, 0.03)               # the Z brace
     for k in range(10):
         m.cyl("t_iron", (-0.1 - k * (L - 0.2) / 9, 0, 1.38), 0.013, 0.74, sides=6)

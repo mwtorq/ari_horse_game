@@ -1055,11 +1055,12 @@ for k_, (key_, label_, mouth_, yaw_) in enumerate(CAVES):
     print("cave system", key_, "floor %.1f m, hill raised up to %.1f m over it" % (fl_, raised_))
     # The hill over the passage also rose over the mouth's own tunnel, leaving a ledge 5-8 m in that a horse can't
     # step up (user, Dec 25: "Canyon Cave - there is some obstruction making it hard to enter"; B1423): cut the
-    # tunnel floor level again, as before the hill went up.
+    # tunnel floor level again, as before the hill went up. Level both ways: a dip just short of the cave's own
+    # floor is a ledge too (the build's walk-in check found 0.4-0.6 m steps up at Canyon and Sea Cliff Cave).
     into_ = -((X - mouth_[0]) * fx_ + (Z - mouth_[1]) * fz_)
     side_ = -(X - mouth_[0]) * fz_ + (Z - mouth_[1]) * fx_
     w_ = (1 - smoothstep(3.2, 6.0, np.abs(side_))) * (1 - smoothstep(11.0, 15.0, into_)) * smoothstep(-12.0, -8.0, into_)
-    h = np.where(w_ > 0, h * (1 - w_) + np.minimum(h, fl_) * w_, h)
+    h = np.where(w_ > 0, h * (1 - w_) + fl_ * w_, h)
 h[i0:i0 + n_r, i0:i0 + n_r] = rsub
 
 # ------------------------------------------------------------------ splat weights
@@ -1137,6 +1138,10 @@ W[L["redrock"]] += badland * (0.25 + 0.6 * smoothstep(4, 14, slope))
 _bz = smoothstep(0.1, 0.5, bluff)                                                # Red Bluffs (B1016): red sandstone
 W[L["redrock"]] += _bz * (0.6 + 3.0 * smoothstep(8, 24, slope)) + W[L["rock"]] * _bz
 W[L["rock"]] *= 1 - _bz
+_bk = _bz * smoothstep(3, 12, slope)                                              # the bluff banks are bare red rock,
+for k_ in ("grass", "meadow", "sand", "field", "forest"):                         # not pale sand or turf
+    W[L[k_]] *= 1 - 0.9 * _bk
+W[L["redrock"]] += _bk * 2.0
 W[L["meadow"]] += ((oasis_e > 1.0) & (oasis_e < 5.0)) * 4.0
 W[L["snow"]] += (ice_e < 1.5) * 5.0
 W[L["meadow"]] += _mw * 3.0
@@ -2865,7 +2870,7 @@ WEST_PLACES.append(("Line Camp", Lc[0], Lc[1], 0))
 # pump where the cattle trail passes.
 Cw = P["cottonwood"]
 put("WindPump", *local(Cw, 0, 40, -42), r=210, col=1)
-put("WaterTrough", *local(Cw, 0, 34, -46), r=30, col=1)
+# (the windpump's round stock tank waters the herds here; the old wooden trough is gone)
 _rcs = np.random.default_rng(1117)                                            # reeds and sedge round the
 for k_ in range(26):                                                          # spring's quiet north and west
     th_ = float(_rcs.uniform(0.35, 1.9)) * math.pi                            # sides, stones at the water's edge
