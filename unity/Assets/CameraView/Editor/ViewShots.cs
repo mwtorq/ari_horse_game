@@ -146,6 +146,11 @@ namespace CameraView.EditorTools
                         Vector3 a0 = mid + along * (lo - 1.5f), a1 = mid + along * (hi + 1.5f);
                         RideTest("barn aisle", horse, player, new[] { a0, a1 }, 0f, 1.6f);
                         RideTest("barn aisle back", horse, player, new[] { a1, a0 }, 0f, 1.6f);
+                        // In at the door from the yard and out at the other end (B1507), with the view behind and
+                        // turned to one side, and stills on the way in.
+                        Vector3 b0 = mid + along * (lo - 14f), b1 = mid + along * (hi + 12f);
+                        RideTest("barn door", horse, player, new[] { b0, b1 }, 0f, 1.6f, cam, render, Path.Combine(dir, "view-barn-door"), 120, 180, 240, 300, 360);
+                        RideTest("barn door set 35", horse, player, new[] { b0, b1 }, 35f, 1.6f);
                     }
                 }
             }
@@ -480,16 +485,18 @@ namespace CameraView.EditorTools
                              Camera shotCam, Action<Camera, string> render, string stem, params int[] shotFrames)
         {
             path = Unjam(name, path, horse.transform, player != null ? player.transform : null);
-            // The same ride with the earlier camera and with the smoothed one (B564), side by side in the log.
-            foreach (bool smooth in new[] { false, true })
-                RideOnce(name, horse, player, path, rideYaw, speed, smooth, shotCam, render, stem, shotFrames);
+            // The same ride with the camera before B1507 and with the one that holds the player's angle, side by side.
+            foreach (bool hold in new[] { false, true })
+                RideOnce(name, horse, player, path, rideYaw, speed, hold, shotCam, render, stem, shotFrames);
         }
 
-        static void RideOnce(string name, RanchHorse horse, RanchPlayer player, Vector3[] path, float rideYaw, float speed, bool smooth,
-                             Camera shotCam = null, Action<Camera, string> render = null, string stem = null, int[] shotFrames = null, bool woods = true)
+        static void RideOnce(string name, RanchHorse horse, RanchPlayer player, Vector3[] path, float rideYaw, float speed, bool hold,
+                             Camera shotCam = null, Action<Camera, string> render = null, string stem = null, int[] shotFrames = null)
         {
-            var solver = new ViewSolver { smooth = smooth, woodsView = woods && smooth };
-            string mode = !smooth ? "old" : woods ? "new" : "before";
+            var solver = new ViewSolver { hold = hold };
+            string mode = hold ? "new" : "old";
+            int offAngle = 0;                      // frames the camera is more than 3 degrees off the player's angle
+            float swung = 0f, lastOff = 0f;        // and how far it turned by itself, all told
             int inWoods = 0;
             ViewSolver.Overflows = 0;
             ViewSolver.StartTestClock();
@@ -529,7 +536,11 @@ namespace CameraView.EditorTools
                     Vector3 cam = solver.Solve(focusSmooth, yaw + rideYaw, 14f, 5.2f + speed * 0.12f, horse.transform, rider, dt);
                     Vector3 d = cam - focusSmooth;
                     Vector3 look = (focusSmooth - cam).normalized;
-                    if (solver.Clear(focusSmooth, d.normalized, d.magnitude, horse.transform, rider) < d.magnitude - 0.1f) hidden++;
+                    if (solver.WallFree(focusSmooth, d.normalized, d.magnitude, horse.transform, rider, out _) < d.magnitude - 0.35f) hidden++;
+                    float off = Vector3.Angle(d, Quaternion.Euler(14f, yaw + rideYaw, 0f) * Vector3.back);
+                    if (off > 3f) offAngle++;
+                    if (frames > 0) swung += Mathf.Abs(off - lastOff);
+                    lastOff = off;
                     if (Physics.CheckSphere(focusSmooth, 0.3f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && !FocusFree(focusSmooth, horse.transform, rider)) jammed++;
                     if (ViewSolver.BodyHidden(cam, focusSmooth, horse.transform, rider) > 0f)
                     {
@@ -565,7 +576,7 @@ namespace CameraView.EditorTools
                         shotCam.transform.SetPositionAndRotation(cam, Quaternion.LookRotation(solver.LookPoint(focusSmooth, cam) - cam, Vector3.up));
                         shotCam.nearClipPlane = Mathf.Max(0.1f, solver.NearClip);
                         for (int k = 0; k < 60; k++) ViewComfort.Apply(shotCam, solver.FovAdd, dt);
-                        if (smooth && woods) ViewCut.Set(cam, focusSmooth + Vector3.down * 0.4f, 1.25f);   // as RanchPlayer does
+                        ViewCut.Set(cam, focusSmooth + Vector3.down * 0.4f, hold ? 2.4f : 1.25f);   // as RanchPlayer does
                         render(shotCam, $"{stem}-{mode}-{frames}.png");
                         ViewCut.Off();
                         shotCam.nearClipPlane = 0.1f;
@@ -581,7 +592,7 @@ namespace CameraView.EditorTools
                     ViewSolver.TestClock += dt;
                 }
             }
-            Debug.Log($"[View] ride {name} ({mode} camera): {frames} frames, under trees {inWoods}, jolts {jolts} (worst {worstJolt:F2} m), fast frames {jumpy}, view changes {solver.Switches}, sharpest turn {turnMax:F1} deg in a frame, " +
+            Debug.Log($"[View] ride {name} ({mode} camera): {frames} frames, off your angle {offAngle}, turned by itself {swung:F0} deg, under trees {inWoods}, jolts {jolts} (worst {worstJolt:F2} m), fast frames {jumpy}, view changes {solver.Switches}, sharpest turn {turnMax:F1} deg in a frame, " +
                       $"rider hidden {hidden}, horse partly hidden {bodyHidden} (first by {bodyBy}), camera in leaves {leafy} (first {leafAt}), solid edge by the lens {edgy}, " +
                       $"biggest jump beyond the horse's own move {worst:F2} m, nearest {nearestCam:F2} m (near {pressedBy}; jump at {jumpAt}), rider's head in a wall {jammed} frames (the path, not the camera)");
             ViewSolver.TestClock = -1f;
@@ -951,8 +962,8 @@ namespace CameraView.EditorTools
                         }
                     }
                 Debug.Log($"[View] forest leaves on the game's leaf shader: {swapped.Count} materials");
-                RideOnce("forest trot", horse, player, trot, 0f, 4f, true, cam, render, Path.Combine(dir, "view-forest-ride"), frames, woods: false);
-                RideOnce("forest trot", horse, player, trot, 0f, 4f, true, cam, render, Path.Combine(dir, "view-forest-ride"), frames, woods: true);
+                RideOnce("forest trot", horse, player, trot, 0f, 4f, false, cam, render, Path.Combine(dir, "view-forest-ride"), frames);
+                RideOnce("forest trot", horse, player, trot, 0f, 4f, true, cam, render, Path.Combine(dir, "view-forest-ride"), frames);
             }
             finally
             {
@@ -1062,7 +1073,7 @@ namespace CameraView.EditorTools
                         float oy = Mathf.Atan2(-od.x, -od.z) * Mathf.Rad2Deg, op = Mathf.Asin(od.y) * Mathf.Rad2Deg;
                         Vector3 c = solver.Solve(roof, oy, op, far, truck, trailer, dt);
                         Vector3 d = c - roof;
-                        if (solver.Clear(roof, d.normalized, d.magnitude, truck, trailer) < d.magnitude - 0.1f) hidden++;
+                        if (solver.WallFree(roof, d.normalized, d.magnitude, truck, trailer, out _) < d.magnitude - 0.35f) hidden++;
                         if (ViewSolver.NearSolid(c, -d.normalized, truck, trailer) > 0f) edgy++;
                         if (frames > 0) worst = Mathf.Max(worst, Vector3.Distance(c, last) - speed * dt);
                         nearest = Mathf.Min(nearest, d.magnitude);

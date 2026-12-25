@@ -21,10 +21,11 @@ namespace CameraView
         public float lowestPitch = -14f, highestPitch = 72f;
 
         float yawOff, pitchOff, targetYaw, targetPitch, dist = -1f, fovAdd;
-        /// <summary>Smooth moves (user, Dec 24: "camera angles changing due to obstructions too jumpy"): hold the
-        /// chosen view unless another is clearly better for a moment, damp every swing and pull-in, and keep
-        /// hard cuts for the rare case of a wall right at the rider. false = the earlier behaviour (CI compares).</summary>
-        public bool smooth = true;
+        /// <summary>Hold the player's angle (B1507; user, Dec 25: "camera still moving where I don't want it to move",
+        /// "while entering a building", "needs to adjust perspective when something is in the way"): only something
+        /// that really hides the rider moves the camera. false = the camera before that, which also dodged posts,
+        /// rails, roofs and leaves (kept so the CI rides can compare).</summary>
+        public bool hold = true;
         float yawVel, pitchVel, distVel, waitBetter, pendingYaw, pendingPitch;
         /// <summary>How many times the chosen view changed (for the CI ride logs).</summary>
         public int Switches { get; private set; }
@@ -57,7 +58,7 @@ namespace CameraView
         bool woods;
 
         /// <summary>Forget the last pose (after a jump cut, mounting, a map trip).</summary>
-        public void Reset() { yawOff = pitchOff = targetYaw = targetPitch = 0f; dist = -1f; yawVel = pitchVel = distVel = waitBetter = 0f; hasLastFocus = false; plainFor = 0f; nearClip = 0.1f; lookLift = lookAhead = outOfWoods = 0f; woods = false; }
+        public void Reset() { yawOff = pitchOff = targetYaw = targetPitch = 0f; dist = -1f; yawVel = pitchVel = distVel = waitBetter = 0f; hasLastFocus = false; plainFor = 0f; nearClip = 0.1f; lookLift = lookAhead = outOfWoods = 0f; woods = false; blockedFor = freeFor = narrowFor = nextPick = 0f; }
 
         // Room for every hit: when a cast hits more than the buffer holds, the physics engine keeps an arbitrary
         // subset, so the nearest wall could be dropped and the same ride came out differently from build to build.
@@ -85,6 +86,7 @@ namespace CameraView
         public Vector3 Solve(Vector3 focus, float yaw, float pitch, float want, Transform ignoreA, Transform ignoreB, float dt)
         {
             want = Mathf.Max(want, shortest + 0.1f);
+            if (hold) return SolveHold(focus, yaw, pitch, want, ignoreA, ignoreB, dt);
             float best = float.MaxValue, bestYaw = 0f, bestPitch = 0f;
             // Out in the open, the camera must not slip in under a roof (through a shop's open door, under an
             // awning): the town still had it inside a shop looking out (run 51364621409).
@@ -128,18 +130,11 @@ namespace CameraView
                                   + (Mathf.Abs(dy - targetYaw) + Mathf.Abs(p - pitch - targetPitch)) / 120f * 0.5f // stay put
                                   // and, smoothed, prefer a spot near where the camera is now: a swing right across
                                   // the rider's back read as a jump (barn aisle, CI run 51625813967: 156 deg).
-                                  + (smooth ? (Mathf.Abs(dy - yawOff) + Mathf.Abs(p - pitch - pitchOff)) / 120f * 0.9f : 0f);
+                                  + (Mathf.Abs(dy - yawOff) + Mathf.Abs(p - pitch - pitchOff)) / 120f * 0.9f;
                     if (score < best) { best = score; bestYaw = dy; bestPitch = p - pitch; }
                     if (Mathf.Abs(dy - targetYaw) < 0.5f && Mathf.Abs(p - pitch - targetPitch) < 0.5f) { heldScore = score; heldClear = clear; heldLeaves = leaves; }
                     if (i == 0 && j == 0) plainFree = clear >= want * 0.95f && leaves < 0.05f && edges <= 0f && body <= 0f && roofed <= 0f;
                 }
-            }
-            if (!smooth)
-            {
-                if (Mathf.Abs(bestYaw - targetYaw) > 0.5f || Mathf.Abs(bestPitch - targetPitch) > 0.5f) Switches++;
-                targetYaw = bestYaw;
-                targetPitch = bestPitch;
-                return SolveOld(focus, yaw, pitch, want, ignoreA, ignoreB, dt);
             }
             // Hold the view: change only when another is better by a clear margin for a fifth of a second, or at
             // once when the held one is pressed against something (a thin branch flicking in and out of a
@@ -181,6 +176,151 @@ namespace CameraView
             return SolveSmooth(focus, yaw, pitch, want, ignoreA, ignoreB, dt);
         }
 
+        // ------------------------------------------------------------------ holding the player's angle (B1507)
+        const float SwingAt = 2.0f;       // nearer than this to the rider, coming straight in no longer helps: go round
+        float blockedFor, freeFor, narrowFor, nextPick;
+        // Smallest moves first: a little lower (under a door's lintel) or higher, then round to the side.
+        static readonly float[] HoldYaws = { 0f, -20f, 20f, -40f, 40f, -65f, 65f, -95f, 95f };
+        static readonly float[] HoldPitches = { 0f, -12f, 12f, -22f, 24f };
+
+        /// <summary>The player's own angle, always, unless a wall hides the rider. Then, in this order: come in
+        /// along the same line; and only when that would put the camera on the rider's back, the smallest turn that
+        /// shows the rider, eased, and back again once their own angle is free. Leaves, posts, rails, awnings and
+        /// anything passing by never move it (leaves in the way are not drawn, see ViewCut).</summary>
+        Vector3 SolveHold(Vector3 focus, float yaw, float pitch, float want, Transform ignoreA, Transform ignoreB, float dt)
+        {
+            Vector3 Dir(float dy, float dp) => Quaternion.Euler(Mathf.Clamp(pitch + dp, lowestPitch, highestPitch), yaw + dy, 0f) * Vector3.back;
+
+            // Where the rider will be in 0.6 s, so a doorway is met with one slow move begun before it.
+            Vector3 ahead = focus;
+            if (hasLastFocus && dt > 0f)
+            {
+                Vector3 step = Vector3.ClampMagnitude((focus - lastFocus) / dt * 0.6f, 5f);
+                float len = step.magnitude;
+                if (len > 0.3f && !RayHits(focus, step / len, len + 0.3f, ignoreA, ignoreB)) ahead = focus + step;
+            }
+            lastFocus = focus; hasLastFocus = true;
+            float Free(Vector3 dir)
+            {
+                float c = WallFree(focus, dir, want, ignoreA, ignoreB, out _);
+                return ahead == focus ? c : Mathf.Min(c, WallFree(ahead, dir, want, ignoreA, ignoreB, out _));
+            }
+
+            bool moved = Mathf.Abs(targetYaw) > 0.5f || Mathf.Abs(targetPitch) > 0.5f;
+            float plain = Free(Dir(0f, 0f));
+            if (moved && plain > SwingAt + 0.5f)
+            {
+                if ((freeFor += dt) >= 0.4f) { targetYaw = targetPitch = 0f; blockedFor = freeFor = 0f; Switches++; }
+            }
+            else
+            {
+                freeFor = 0f;
+                float held = moved ? Free(Dir(targetYaw, targetPitch)) : plain;
+                blockedFor = held < SwingAt ? blockedFor + dt : 0f;
+                nextPick -= dt;
+                if (blockedFor > 0.1f && nextPick <= 0f)
+                {
+                    nextPick = 0.25f;
+                    float best = float.MaxValue, by = targetYaw, bp = targetPitch;
+                    foreach (float dy in HoldYaws)
+                        foreach (float dp in HoldPitches)
+                        {
+                            float real = Mathf.Clamp(pitch + dp, lowestPitch, highestPitch) - pitch;
+                            if (dp != 0f && Mathf.Abs(real) < 4f) continue;
+                            float c = Free(Dir(dy, real));
+                            float cost = Mathf.Abs(dy) + Mathf.Abs(real) * 0.8f                       // the smallest turn
+                                         + (Mathf.Abs(dy - yawOff) + Mathf.Abs(real - pitchOff)) * 0.3f  // from where it is
+                                         + Mathf.Max(0f, SwingAt + 0.4f - c) * 120f                   // that shows the rider
+                                         - Mathf.Min(c, want) * 2f;
+                            if (cost < best) { best = cost; by = dy; bp = real; }
+                        }
+                    if (Mathf.Abs(by - targetYaw) > 0.5f || Mathf.Abs(bp - targetPitch) > 0.5f)
+                    {
+                        // Only for a view that is really better; in a tight box it stays put, close in.
+                        if (Free(Dir(by, bp)) > held + 0.5f) { targetYaw = by; targetPitch = bp; blockedFor = 0f; Switches++; }
+                    }
+                }
+            }
+
+            yawOff = Mathf.SmoothDamp(yawOff, targetYaw, ref yawVel, Mathf.Abs(targetYaw) > Mathf.Abs(yawOff) ? 0.22f : 0.5f, 240f, dt);
+            pitchOff = Mathf.SmoothDamp(pitchOff, targetPitch, ref pitchVel, Mathf.Abs(targetPitch) > Mathf.Abs(pitchOff) ? 0.22f : 0.5f, 120f, dt);
+
+            Vector3 d = Dir(yawOff, pitchOff);
+            float wall = WallFree(focus, d, want, ignoreA, ignoreB, out float any);
+            // A trunk, post or sign between is let go by; only one that stays there brings the camera in.
+            narrowFor = any < wall - 0.05f ? narrowFor + dt : Mathf.Max(0f, narrowFor - dt * 2f);
+            narrowFor = Mathf.Min(narrowFor, 1.2f);
+            float target = narrowFor > 0.8f ? any : wall;
+            // The lens itself must not sit inside anything (or cut a wall open).
+            bool big = false;
+            for (int i = 0; i < 12 && target > 0.5f && LensInside(focus + d * target, ignoreA, ignoreB, out bool b); i++) { big |= b; target -= 0.2f; }
+            if (big) wall = Mathf.Min(wall, target);
+            if (dist < 0f) { dist = target; distVel = 0f; }
+            else dist = Mathf.SmoothDamp(dist, target, ref distVel, target < dist ? 0.12f : 0.6f, 14f, dt);
+            if (dist > wall) { dist = wall; distVel = Mathf.Min(distVel, 0f); }        // never through a wall
+            dist = Mathf.Max(dist, 0.3f);
+            fovAdd = Mathf.Lerp(fovAdd, Mathf.InverseLerp(shortest, 1.2f, dist) * 8f, 1f - Mathf.Exp(-3f * dt));
+            nearClip = 0.1f; lookLift = lookAhead = 0f;
+            return focus + d * dist;
+        }
+
+        static readonly Vector2[] Sight = { Vector2.zero, new Vector2(0.3f, 0.3f), new Vector2(-0.3f, 0.3f), new Vector2(0.3f, -0.3f), new Vector2(-0.3f, -0.3f) };
+        static readonly float[] sightWall = new float[5], sightAny = new float[5];
+        static readonly Collider[] lens = new Collider[32];
+
+        /// <summary>How far back along dir the rider can still be seen from: five sight lines round the rider, and
+        /// it counts as blocked only where most of them are, so a rail, a rope or a post never does. `any` also
+        /// counts trunks, posts and other things less than 1.6 m wide.</summary>
+        public float WallFree(Vector3 focus, Vector3 dir, float length, Transform ignoreA, Transform ignoreB, out float any)
+        {
+            Vector3 side = Vector3.Cross(Vector3.up, dir).normalized, up = Vector3.Cross(dir, side);
+            for (int k = 0; k < Sight.Length; k++)
+            {
+                float w = length, a = length;
+                int n = Physics.RaycastNonAlloc(focus + side * Sight[k].x + up * Sight[k].y, dir, hits, length, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                if (n == hits.Length) Overflows++;
+                for (int i = 0; i < n; i++)
+                {
+                    var c = hits[i].collider;
+                    if (c == null || hits[i].distance >= a && hits[i].distance >= w || Mine(c, ignoreA, ignoreB)) continue;
+                    a = Mathf.Min(a, hits[i].distance);
+                    if (!Narrow(c)) w = Mathf.Min(w, hits[i].distance);
+                }
+                sightWall[k] = w; sightAny[k] = a;
+            }
+            System.Array.Sort(sightWall); System.Array.Sort(sightAny);
+            any = Back(Mathf.Min(sightAny[2], Canopy.TrunkFree(focus, dir, length, 0f)), length);
+            return Back(sightWall[2], length);
+        }
+
+        static float Back(float hit, float length) => hit >= length ? length : Mathf.Max(0.3f, hit - 0.25f);
+
+        static bool Mine(Collider c, Transform ignoreA, Transform ignoreB)
+        {
+            Transform t = c.transform;
+            return (ignoreA != null && t.IsChildOf(ignoreA)) || (ignoreB != null && t.IsChildOf(ignoreB)) || Passing(c);
+        }
+
+        static bool Narrow(Collider c)
+        {
+            Vector3 e = c.bounds.size;
+            return e.x < 1.6f && e.z < 1.6f;
+        }
+
+        static bool LensInside(Vector3 at, Transform ignoreA, Transform ignoreB, out bool big)
+        {
+            big = false;
+            bool inside = false;
+            int n = Physics.OverlapSphereNonAlloc(at, 0.18f, lens, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                if (Mine(lens[i], ignoreA, ignoreB)) continue;
+                inside = true;
+                if (!Narrow(lens[i])) big = true;
+            }
+            return inside;
+        }
+
         // In a wood the camera goes low, under the leaves (about 1.2 m up), a little to one side of the horse so
         // the way ahead shows past its shoulder (CI run 51706203274: at head height, 2.1 m up, the whole screen
         // was leaves; down low but swung out to the side, as before, you saw the horse side-on).
@@ -195,7 +335,7 @@ namespace CameraView
         {
             yawBy = yawOff; pitchBy = pitchOff;
             yawOff = pitchOff = targetYaw = targetPitch = 0f;
-            yawVel = pitchVel = waitBetter = plainFor = 0f;
+            yawVel = pitchVel = waitBetter = plainFor = blockedFor = freeFor = 0f;
         }
         Vector3 lastFocus; bool hasLastFocus;
 
@@ -263,56 +403,6 @@ namespace CameraView
             }
             lookLift = Mathf.Lerp(lookLift, woods ? -0.35f : 0f, ease);
             lookAhead = Mathf.Lerp(lookAhead, woods ? 6f : 0f, ease);
-            return focus + d * dist;
-        }
-
-        Vector3 SolveOld(Vector3 focus, float yaw, float pitch, float want, Transform ignoreA, Transform ignoreB, float dt)
-        {
-            heldScore = float.MaxValue;
-            // Move off quickly when the view is blocked, settle back slowly once it is clear.
-            float yawRate = Mathf.Abs(targetYaw) > Mathf.Abs(yawOff) ? 4f : 1.6f;
-            float pitchRate = Mathf.Abs(targetPitch) > Mathf.Abs(pitchOff) ? 5f : 1.8f;
-            yawOff = Mathf.Lerp(yawOff, targetYaw, 1f - Mathf.Exp(-yawRate * dt));
-            pitchOff = Mathf.Lerp(pitchOff, targetPitch, 1f - Mathf.Exp(-pitchRate * dt));
-
-            float pitchNow = Mathf.Clamp(pitch + pitchOff, lowestPitch, highestPitch);
-            Vector3 d = Quaternion.Euler(pitchNow, yaw + yawOff, 0f) * Vector3.back;
-            float clearNow = Clear(focus, d, want, ignoreA, ignoreB);
-            // Something came between all at once (a wall corner while the camera was still easing round): rather
-            // than end up in the rider's face, cut straight to the best clear spot (the barn-side ride in CI had the
-            // camera pressed to 0.2 m).
-            if (clearNow < shortest)
-            {
-                Vector3 bestDir = Quaternion.Euler(Mathf.Clamp(pitch + targetPitch, lowestPitch, highestPitch), yaw + targetYaw, 0f) * Vector3.back;
-                if (Clear(focus, bestDir, want, ignoreA, ignoreB) > shortest + 0.5f)
-                {
-                    yawOff = targetYaw;
-                    pitchOff = targetPitch;
-                    d = bestDir;
-                    clearNow = Clear(focus, d, want, ignoreA, ignoreB);
-                    dist = -1f;
-                }
-            }
-            float target = Canopy.FreeDistance(focus, d, clearNow, Mathf.Min(shortest, clearNow));
-            if (dist < 0f || target < dist) dist = target;                    // in at once: never through a wall
-            else dist = Mathf.MoveTowards(dist, target, 2.5f * dt);           // out gently
-            dist = Mathf.Min(dist, clearNow);
-            // Still easing round toward a clear spot, the camera can pass through a crown on the way (barn-side
-            // ride, run 51401835088: 7 frames in leaves). If the spot it is heading for is out of the leaves, go there now.
-            if (Canopy.Depth(focus + d * dist) > 0f && (Mathf.Abs(yawOff - targetYaw) > 1f || Mathf.Abs(pitchOff - targetPitch) > 1f))
-            {
-                Vector3 to = Quaternion.Euler(Mathf.Clamp(pitch + targetPitch, lowestPitch, highestPitch), yaw + targetYaw, 0f) * Vector3.back;
-                float c = Clear(focus, to, want, ignoreA, ignoreB);
-                float t = Canopy.FreeDistance(focus, to, c, Mathf.Min(shortest, c));
-                if (Canopy.Depth(focus + to * t) <= 0f)
-                {
-                    yawOff = targetYaw; pitchOff = targetPitch;
-                    d = to; dist = t;
-                }
-            }
-
-            float tight = Mathf.InverseLerp(want * 0.75f, shortest, dist);
-            fovAdd = Mathf.Lerp(fovAdd, tight * 12f, 1f - Mathf.Exp(-3f * dt));
             return focus + d * dist;
         }
 
@@ -475,6 +565,19 @@ namespace CameraView
             float roof = RayFree(eye, Vector3.up, 12f, ignore) < 12f ? 1f : 0f;     // a barn's roof is 8-10 m up
             room = Mathf.Clamp01(Mathf.InverseLerp(6.5f, 2.5f, d) * (0.6f + 0.4f * roof));   // was 5.5 to 1.8: a stall read only 0.2
             return room;
+        }
+
+        static float zoomHeld, zoom;
+
+        /// <summary>How much to widen the view on foot, 0 to 1: as Closeness, but steady (B1507). It only changes
+        /// when you have really gone into or out of a tight place, and then slowly, so the view no longer zooms in
+        /// and out while you walk through a door or along a wall.</summary>
+        public static float SteadyRoom(Vector3 eye, Transform ignore, bool indoors, float dt)
+        {
+            float now = indoors ? 1f : Closeness(eye, ignore);
+            if (Mathf.Abs(now - zoomHeld) > 0.35f || now <= 0f || now >= 1f) zoomHeld = now;
+            zoom = Mathf.MoveTowards(zoom, zoomHeld, 0.5f * dt);
+            return zoom;
         }
 
         static Vector3 roomAt = new Vector3(1e6f, 0f, 0f);

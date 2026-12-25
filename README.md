@@ -841,18 +841,14 @@ Use those only for testing a branch.
   - Each gait rolls into the next on the feet the horse is already standing on, and a hoof that bears weight stays where it landed instead of skating.
   - Turned at a halt, the horse steps round instead of sliding, and its head looks into each turn.
   - Slower from a halt makes the horse rein back as a real horse does: slow, short steps backward in diagonal pairs, a little over half a meter a second.
-- **Camera that never looks through things:** the riding camera rises over fences, swings round building corners, drops below tree branches and comes in close in the barn, so walls, buildings, hills and leaves never block your view of the rider.
-  - When something comes between, the camera eases round it smoothly instead of jumping, and it holds its view rather than flicking back and forth past thin branches.
-  - Riding through woods, where leaves are all round, it drops low under the branches just off behind you, steers clear of trunks, and aims along the way you are going, so you can see ahead.
-  - While you ride, leaves between the camera and you are not drawn, so a low branch never hides you.
-  - The angle you set with two fingers stays where you put it while you ride.
-  - The camera leaves it only to get round something in the way, and comes back to it once the way is clear.
-  - It also keeps the whole horse in view past porch beams and rails.
+- **Camera that stays where you put it:** the angle you set with two fingers holds while you ride and drive.
+  - It moves by itself only when a wall, a building or a hill really hides you, never for a post, a rail, an awning or leaves.
+  - Then it first comes in closer along the same line, and only right up against a wall does it make the smallest turn that shows you again, slowly, and comes back once the way is clear.
+  - Riding in at a door, it dips under the lintel a moment before you get there instead of swinging round.
+  - While your fingers are on the camera, or the horse stands and shifts about, the view doesn't turn with the horse.
+  - While you ride, leaves between the camera and you, and just past you, are not drawn, so you can see ahead in the woods.
   - Other horses and people walking past don't make it jump in onto your back.
-  - Out in the open it stays out from under roofs and never slips through an open shop door.
-  - Only when a wall comes right up against the rider does it move to a clear spot at once.
-  - The truck camera does the same, and it too stays at the angle you set with two fingers.
-  - In stalls, aisles, shops and small rooms the view widens a little so it is easy to see where to go, and on an iPad the view is never narrower than 62 degrees across.
+  - In stalls, aisles, shops and small rooms the view widens a little so it is easy to see where to go, slowly and without zooming in and out at the door, and on an iPad the view is never narrower than 62 degrees across.
   - In the ranch house you turn more gently, walk a little slower and fit through every doorway, including the mudroom's.
   - It follows you through the explorable caves too.
 - **Natural strides:** long, ground-covering walk and trot strides, one gait shown at a time so the hooves keep pace with the ground through gait changes, and a slight look into a real turn.
