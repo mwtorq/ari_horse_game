@@ -88,7 +88,7 @@ namespace World.EditorTools
             { "t_shade", new Spec(null, null, new Color(0.03f, 0.025f, 0.02f, 0.10f), 0f) },
             // B1038 lamp-light fake: warm see-through unlit sheets on walls, floors and ceilings next to the city halls'
             // lamps (build_landmarks glow()), so the light near a lamp shows whatever URP's per-object light limit.
-            { "t_glowwash", new Spec(null, null, new Color(1f, 0.88f, 0.66f, 0.045f), 0f) },
+            { "t_glowwash", new Spec(null, null, new Color(1f, 0.88f, 0.66f, 0.03f), 0f) },
             { "t_roof_brown", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.50f, 0.38f, 0.32f), 0.12f) },
             { "t_roof_green", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.34f, 0.44f, 0.38f), 0.12f) },
             { "t_timber", new Spec(Tex + "town_timber_diff.jpg", Tex + "town_timber_nor.jpg", C(0.45f, 0.36f, 0.30f)) },
@@ -107,7 +107,10 @@ namespace World.EditorTools
             { "t_sign", new Spec(Tex + "town_sign_diff.png", null, Color.white, 0.08f) },
             // landmark letters that light up at night (B1420): the same paint as t_white, g_gold, t_red and g_orange
             { "sl_white", new Spec(null, null, C(0.90f, 0.90f, 0.88f), 0.12f) },
-            { "sl_gold", new Spec(null, null, C(0.80f, 0.62f, 0.18f), 0.6f, 0.8f) },
+            // B1425: letters in gold are matte gold leaf, not metal: metal gold reflects the dark of a hall and reads
+            // black, leaving only the letters' lit edges (the user's Union Station photo)
+            { "sl_gold", new Spec(null, null, C(0.92f, 0.72f, 0.26f), 0.3f) },
+            { "t_goldleaf", new Spec(null, null, C(0.92f, 0.72f, 0.26f), 0.3f) },
             { "sl_red", new Spec(null, null, C(0.62f, 0.10f, 0.09f), 0.2f) },
             { "sl_orange", new Spec(null, null, C(0.85f, 0.45f, 0.10f), 0.3f) },
             { "t_roadsign", new Spec(Tex + "town_roadsign_diff.png", null, Color.white, 0.25f) },   // town road signs (B522)
@@ -139,6 +142,7 @@ namespace World.EditorTools
             // the beach (B342)
             { "t_rope", new Spec(null, null, C(0.62f, 0.54f, 0.40f), 0.05f) },
             { "t_leather", new Spec(null, null, C(0.40f, 0.23f, 0.12f), 0.3f) },          // saddles at the Line Camp (B1018)
+            { "t_rust", new Spec(null, null, C(0.40f, 0.22f, 0.12f), 0.25f) },
             { "t_canvas", new Spec(null, null, C(0.90f, 0.88f, 0.80f), 0.05f) },
             { "t_beachrock", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(0.80f, 0.78f, 0.74f), 0.08f) },
             // Sea city boulders (B686): scanned rocks from Poly Haven (rock_07, rock_09, CC0), built by build_sea_rocks.py

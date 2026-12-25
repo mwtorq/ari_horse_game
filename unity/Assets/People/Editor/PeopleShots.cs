@@ -491,7 +491,7 @@ namespace People.EditorTools
             cam.fieldOfView = 55f; cam.nearClipPlane = 0.05f; cam.farClipPlane = 400f;
             try
             {
-                foreach (var model in new[] { "LM_FerrisWheel", "LM_PostOffice", "LmStation", "LM_Cinema", "LmMarketHall", "LM_Bank", "LM_Aquarium", "LmMall" })
+                foreach (var model in new[] { "LM_FerrisWheel", "LM_OldTownHall", "LM_HorseMarket", "LM_HotelTower", "LM_Skyscraper", "LM_Zoo", "LmStation", "LM_Cinema" })
                 {
                     var s = spots.Find(x => x.model == model);
                     if (s == null) { Debug.Log("[People] clerk shot: no clerk at " + model); continue; }
@@ -507,14 +507,6 @@ namespace People.EditorTools
                     Debug.Log($"[People] clerk at {model}: {at} facing {s.yaw:0}, person there: {(who != null ? who.name : "none")}");
                     cam.transform.position = at + fwd * 3.4f + Vector3.up * 1.6f;
                     cam.transform.LookAt(at + Vector3.up * 1.3f);
-                    if (who != null && best < 0.3f)
-                    {
-                        // the counter as it was before (nobody at it), for the before/after board
-                        var rs = who.GetComponentsInChildren<Renderer>();
-                        foreach (var r in rs) r.enabled = false;
-                        render(cam, Path.Combine(dir, $"people-clerk-{model.ToLowerInvariant()}-before.png"));
-                        foreach (var r in rs) r.enabled = true;
-                    }
                     render(cam, Path.Combine(dir, $"people-clerk-{model.ToLowerInvariant()}.png"));
                     cam.transform.position = at + fwd * 7f + Quaternion.Euler(0f, s.yaw, 0f) * Vector3.right * 1.5f + Vector3.up * 1.7f;
                     cam.transform.LookAt(at + Vector3.up * 1.2f);

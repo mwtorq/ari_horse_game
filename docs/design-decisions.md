@@ -537,6 +537,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24, 7:34 PM (B1402):** "random text blurbs should never overlay buttons, and vice versa, no matter device or orientation": notices find free room so text and buttons never overlap on any phone or tablet either way up, but only in sensible places ("we don't necessarily want text blurbs right in the middle of the game/player space"): banner areas near the edges, shrinking or stacking there, never mid-screen.
 - **Dec 24, 7:28 PM (B1401):** a setting that takes a few seconds (the Style button) shows at once that it is changing and ignores extra taps until it is done.
 - **Dec 24, 8:58 PM (B1424):** "when things like the Memory box are selected to pop up, other buttons/boxes should hide until Memory is closed - should NEVER HAVE OVERLAYS": while any panel is open, every other HUD button and box is hidden until it closes.
+- **Dec 24, 9:03 PM (B1425):** "make sure all fonts/signs are actually legible with their colors/font": every sign's display font and colors must read clearly; a distinctive look never comes at the cost of legibility (Union Station first).
 
 ## 9. Horse care and needs
 
@@ -948,6 +949,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: built, awaiting your check)_
 - **Dec 23 (B623):** driving sounds like a vehicle, not hooves.
   _(Status: built, awaiting your check)_
+- **Dec 24, 9:03 PM (B1405):** The game goes quiet when the iPhone or iPad is set to silent, like other games (thread's pick after the iPad turned out to be muted; user: "good choice on sound").
 
 ## 18. Camera
 
@@ -1059,6 +1061,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24, 7:57 PM (B1409):** "backlog/design doc/whats in progress MUST be kept up to date", "as things are handed off to threads": each ask goes on the In progress page when it is handed to a thread, and into the backlog and design decisions within minutes, not only when its PR merges.
 - **Dec 24, 7:58 PM (B1409):** the "What's in progress" page is called "In progress".
 - **Dec 24, 7:58 PM (B1409):** the "Complete backlog" page is called "Backlog".
+- **Dec 24, 9:09 PM (B1426):** "in between": work stays at full pace until the 1:40 AM CST reset, then about three threads keep going on the top items (sign legibility, panel overlays, camera) and the rest pause, so the weekly limit lasts until Dec 31.
 
 ## 24. Decisions still open
 

@@ -376,9 +376,9 @@ namespace Jobs.EditorTools
             food.Make("JobsPicnicFood", h.transform);
             // A mother and her son beside it (the actor faces you only as a whole, so they face the blanket).
             var mum = Person("Female_Adult_12");
-            if (mum != null) { mum.transform.SetParent(h.transform, false); mum.transform.localPosition = new Vector3(-1.35f, 0f, 0.2f); mum.transform.localRotation = Quaternion.Euler(0f, 100f, 0f); }
+            if (mum != null) { mum.transform.SetParent(h.transform, false); mum.transform.localPosition = new Vector3(-1.7f, 0f, 0.25f); mum.transform.localRotation = Quaternion.Euler(0f, 100f, 0f); }
             var son = Person("Male_Child_02");
-            if (son != null) { son.transform.SetParent(h.transform, false); son.transform.localPosition = new Vector3(1.3f, 0f, -0.5f); son.transform.localRotation = Quaternion.Euler(0f, -110f, 0f); }
+            if (son != null) { son.transform.SetParent(h.transform, false); son.transform.localPosition = new Vector3(1.5f, 0f, -0.55f); son.transform.localRotation = Quaternion.Euler(0f, -110f, 0f); }
             return h;
         }
 
@@ -400,12 +400,13 @@ namespace Jobs.EditorTools
                 int k = Mathf.Min(pts.Length - 2, Mathf.FloorToInt(u * (pts.Length - 1)));
                 var at = Vector3.Lerp(pts[0], pts[pts.Length - 1], u);
                 float side = i % 2 == 0 ? 1f : -1f;
-                var dir = new Vector3(0.45f + (float)rnd.NextDouble() * 0.3f, 0.12f + (float)rnd.NextDouble() * 0.35f, side * (0.55f + (float)rnd.NextDouble() * 0.4f)).normalized;
+                // Twigs spread out sideways along the ground, rising only a little (a limb lying flat, not standing posts).
+                var dir = new Vector3(0.55f + (float)rnd.NextDouble() * 0.35f, 0.03f + (float)rnd.NextDouble() * 0.1f, side * (0.5f + (float)rnd.NextDouble() * 0.5f)).normalized;
                 float len = 0.35f + (float)rnd.NextDouble() * 0.55f;
                 var end = at + dir * len;
                 end.y = Mathf.Max(0.02f, end.y);
                 p.Tube(at, end, Mathf.Max(0.008f, rad[k] * 0.3f), bark);
-                var tw = end + new Vector3(0.18f, 0.04f, -side * 0.12f);
+                var tw = end + new Vector3(0.2f, 0.01f, side * 0.1f);
                 p.Tube(end, tw, 0.006f, bark);
             }
             p.Make("JobsBranch", h.transform);
@@ -499,7 +500,7 @@ namespace Jobs.EditorTools
                 ("park-picnic", "ranger", new[] { 4 }, 6f, 3f, 2.4f),
                 ("park-branch", "ranger", new[] { 5 }, 4.5f, 2.5f, 2f),
                 ("stadium-fans", "steward", new[] { 1, 3 }, 9f, -2f, 2.2f),
-                ("vet-kitten", "vetassist", new[] { 2 }, 3.5f, 1.5f, 1.4f),
+                ("vet-kitten", "vetassist", new[] { 2 }, 2.4f, -1f, 1.1f),
                 ("pony-child", "ponyrides", new[] { 0 }, 5f, 2f, 1.9f),
             };
             foreach (var sh in shots)
@@ -542,7 +543,13 @@ namespace Jobs.EditorTools
                     cam.transform.position = eye;
                     cam.transform.LookAt(mid + Vector3.up * 0.8f);
                     Debug.Log($"[Jobs] actor still {sh.name}: eye {eye}, at {mid}");
-                    render(cam, Path.Combine(dir, $"jobs-actors-{sh.name}.png"));
+                    // The coworkers and townsfolk near the stop at ease too, not in the bind pose.
+                    var jobsRoot = GameObject.Find(JobsBuild.RootName);
+                    if (jobsRoot != null)
+                        foreach (Transform site in jobsRoot.transform)
+                            if ((site.position - mid).sqrMagnitude < 40f * 40f) baked.AddRange(JobsBuild.BakePeople(site));
+                    try { using (global::People.EditorTools.PeopleShots.PoseForStills()) render(cam, Path.Combine(dir, $"jobs-actors-{sh.name}.png")); }
+                    finally { JobsBuild.Unbake(new List<GameObject>()); }
                 }
                 catch (Exception e) { Debug.LogWarning($"[Jobs] actor still {sh.name}: {e.Message}"); }
                 finally

@@ -484,6 +484,10 @@ def aisles(m, w, d, BK, cols, theme):
         for yy in (ya, yb):
             m.box("t_white", (x, yy, FLOOR + 0.98), (1.0, 0.05, 1.96))                          # end panels
         m.box("t_red" if x < 0 else "t_green", (x, ya - 0.04, FLOOR + 2.2), (0.9, 0.03, 0.35))   # aisle signs
+        for yy in (ya + L * 0.33, ya + L * 0.67):                                                   # B1360: hanging aisle boards
+            m.box("t_iron", (x, yy, (CEIL + 2.55) / 2), (0.02, 0.02, CEIL - 2.55))
+            m.box("t_green" if x < 0 else "t_red", (x, yy, 2.4), (1.1, 0.04, 0.3))
+            m.box("t_white", (x, yy, 2.4), (0.9, 0.05, 0.14))
         m.box("t_white", (x, (ya + yb) / 2, FLOOR + 1.95), (1.0, L, 0.04))                      # top cap
         for z in (0.35, 0.95, 1.5):                     # the wall shelves' board heights, so goods get their headroom
             m.box("t_white", (x, (ya + yb) / 2, FLOOR + z), (1.0, L, 0.03))
@@ -502,6 +506,26 @@ def aisles(m, w, d, BK, cols, theme):
                 u = Vector((0, 1, 0))
                 GONDOLA_FACE[(round(a.x, 3), round(a.y, 3))] = Vector((sx, 0, 0))
                 rows.append((a, u, L - 0.1, FLOOR + z + 0.02))
+    # B1360: two checkout lanes inside the doors, either side of the walk to the counter
+    for sx in (-1, 1):
+        cx, cy = sx * 2.1, -hd + 2.9
+        cols.append((cx, cy, FLOOR + 0.45, 0.7, 2.2, 0.9))
+        m.box("t_white", (cx, cy, FLOOR + 0.45), (0.7, 2.2, 0.9))                                # the stand
+        m.box("g_black", (cx, cy - 0.2, FLOOR + 0.91), (0.5, 1.6, 0.03))                         # the belt
+        m.box("t_iron", (cx, cy, FLOOR + 0.06), (0.74, 2.24, 0.12))                              # kick plate
+        m.box("t_white", (cx + sx * 0.2, cy + 0.85, FLOOR + 1.08), (0.32, 0.3, 0.22))             # the register
+        m.box("g_black", (cx + sx * 0.2, cy + 0.78, FLOOR + 1.12), (0.28, 0.02, 0.12))           # its screen
+        m.box("t_iron", (cx, cy + 1.1, FLOOR + 1.4), (0.03, 0.03, 1.0))                          # lane light pole
+        m.box("t_red" if sx < 0 else "t_green", (cx, cy + 1.1, FLOOR + 1.95), (0.3, 0.06, 0.2))
+        rx = cx - sx * 0.55                                                                      # a candy rack at the lane
+        for ey in (-0.75, 0.5):
+            m.box("t_iron", (rx, cy + ey, FLOOR + 0.6), (0.3, 0.03, 1.2))
+        for z in (0.35, 0.7, 1.05):
+            m.box("t_iron", (rx, cy - 0.12, FLOOR + z), (0.3, 1.25, 0.02))
+            for k in range(14):
+                m.box(("t_red", "g_gold", "t_blue", "t_green", "t_white")[(k + int(z * 10)) % 5],
+                      (rx, cy - 0.68 + k * 0.08, FLOOR + z + 0.07), (0.16, 0.06, 0.12))
+        cols.append((rx, cy - 0.12, FLOOR + 0.6, 0.32, 1.3, 1.2))
     return rows
 
 
@@ -1117,8 +1141,8 @@ def main():
                 lay.update(floor="t_plaster", wall="t_wall_sage", rug=False)
             if theme == "cafe":                         # B1187: a tiled floor, no rug
                 lay.update(floor="t_floor_check", rug=False)
-            if theme == "grocery":                      # B1187: no rug down the supermarket aisle
-                lay.update(rug=False)
+            if theme == "grocery":                      # B1187: no rug down the supermarket aisle; B1360: pale vinyl floor
+                lay.update(rug=False, floor="t_plaster")
             if theme == "feed":                         # B1188: sealed concrete floor, no rug
                 lay.update(floor="c_concrete", rug=False)
             if theme == "gifts":                        # B1183: oak plank floor, rose walls, no rug

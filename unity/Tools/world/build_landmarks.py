@@ -9,6 +9,7 @@ Blender front = -y (the main door), which is Unity +Z, as for the shops.
 """
 import json, math, os, sys
 import bpy  # noqa: F401  (provides mathutils)
+import bmesh
 from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -790,7 +791,7 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
     # security gate posts and a mat at each door
     title = LANDMARKS.get(name, (name, None))[0].upper()
     m.box("t_plaster", (0, ccy - cd / 2 - 0.05, HH - 0.9), (cw, 0.1, 1.0))
-    text(m, title[:16], 0, ccy - cd / 2 - 0.11, HH - 0.9, 0.38 if HH > 6 else 0.3, "g_gold", depth=0.02)
+    text(m, title[:20], 0, ccy - cd / 2 - 0.11, HH - 0.9, 0.38 if HH > 6 else 0.3, "g_gold", depth=0.02)
     for sx in (-1, 1):
         m.box("t_plaster", (sx * (cw / 2 - 0.3), ccy - cd / 2 - 0.05, HH / 2), (0.6, 0.1, HH))
     for k in range(4):                                                    # security gate posts in front of the lifts
@@ -919,8 +920,17 @@ def _glyphs(string, key, solid):
     bpy.context.scene.collection.objects.link(ob)
     dg = bpy.context.evaluated_depsgraph_get()
     me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
-    verts = [tuple(v.co) for v in me.vertices]
-    faces = [tuple(p.vertices) for p in me.polygons]
+    # B1425: Blender's text mesh leaves the caps and the sides as separate pieces, so the letters were not closed and
+    # the later normal recalculation turned many front faces inward (letters read as thin outlines, as the user saw at
+    # Union Station). Welding makes every letter a closed solid with its faces turned outward.
+    gb = bmesh.new()
+    gb.from_mesh(me)
+    bmesh.ops.remove_doubles(gb, verts=gb.verts, dist=1e-5)
+    bmesh.ops.recalc_face_normals(gb, faces=gb.faces)
+    gb.verts.index_update()
+    verts = [tuple(v.co) for v in gb.verts]
+    faces = [tuple(v.index for v in f.verts) for f in gb.faces]
+    gb.free()
     bpy.data.objects.remove(ob)
     bpy.data.curves.remove(cu)
     bpy.data.meshes.remove(me)
@@ -937,6 +947,68 @@ def _cap(key):
     return _CAP[key]
 
 
+# B1425 (user, Dec 24: "make sure all fonts/signs are actually legible with their colors/font"): each line of letters
+# finds the board it is mounted on, faces away from it (letters that faced into their board were seen from behind,
+# mirrored, as the hospital's RECEPTION was) and sits just in front of it; the board's material goes into
+# Data/sign_report.json, which Tools/world/sign_check.py checks for contrast in CI.
+SIGN_REPORT = []
+
+
+def _ray(tree, o, dirv, reach):
+    hit = tree.ray_cast(o, dirv, reach)
+    return (None, None, None) if hit[0] is None else (hit[3], hit[1], hit[2])   # distance, normal, face index
+
+
+def _face_board(m, x, y, z, yaw, hgt, string):
+    from mathutils.bvhtree import BVHTree
+    m.bm.faces.ensure_lookup_table()
+    tree = BVHTree.FromBMesh(m.bm)
+    f = Vector((math.sin(yaw), -math.cos(yaw), 0.0))          # the way the letters face
+    o = Vector((x, y, z))
+    reach = max(0.12, hgt * 0.5)
+    db, nb, ib = _ray(tree, o, -f, reach)                      # board behind, where it should be
+    df, nf, i_f = _ray(tree, o, f, reach)                      # board in front: the letters were built backwards
+    behind_ok = db is not None and nb.dot(f) > 0.0             # hit a face turned toward the letters
+    front_ok = df is not None and nf.dot(-f) > 0.0
+    flipped = False
+    if not behind_ok and front_ok:
+        yaw += math.pi
+        flipped = True
+        f, db, ib = -f, df, i_f
+        behind_ok = True
+    elif not behind_ok and df is not None and nf.dot(f) > 0.0:
+        o = o + f * df                                         # the line started inside its board: step out of it
+        db, ib, behind_ok = 0.0, i_f, True
+    back = None
+    if behind_ok:
+        o = o - f * (db - 0.003)                               # 3 mm proud of the board
+        back = m.mats[m.bm.faces[ib].material_index]
+    return yaw, o.y, o.x, (back, flipped)
+
+
+_INK_COLS = {}
+INKS = ("t_white", "g_black", "g_gold", "t_red", "t_blue")
+
+
+def _legible_ink(mat, back):
+    """The letters' paint, or, when it would barely show on its board (contrast under 3, as gold on cream plaster
+    does), the paint of INKS that stands out most."""
+    import sign_check
+    if not _INK_COLS:
+        _INK_COLS.update(sign_check.material_colors(os.path.normpath(os.path.join(DATA, "..", "..", ".."))))
+    bc = _INK_COLS.get(back) if back else sign_check.SKY
+    ic = _INK_COLS.get("sl_gold" if mat == "g_gold" else mat)
+    if bc is None or ic is None or sign_check.contrast(ic, bc) >= sign_check.MIN_LANDMARK:
+        return mat
+    return max(INKS, key=lambda k: sign_check.contrast(_INK_COLS.get("sl_gold" if k == "g_gold" else k, (0.5, 0.5, 0.5)), bc))
+
+
+def _report(m, string, ink, back, hgt):
+    back, flipped = back
+    SIGN_REPORT.append({"model": m.name, "text": string.strip(), "ink": ink, "back": back, "hgt": round(hgt, 2),
+                        "turned": flipped})
+
+
 def text(m, string, x, y, z, hgt, mat="t_white", vertical=False, depth=0.08, font=None, yaw=0.0):
     """Sign lettering on a wall facing -y, capitals hgt tall, centred at (x, z) (B1191: real type, see TEXT_FONT).
     The line is never wider than the old block letters were (wide faces are narrowed to fit), so every sign still
@@ -949,10 +1021,16 @@ def text(m, string, x, y, z, hgt, mat="t_white", vertical=False, depth=0.08, fon
     old_w = n * hgt / 7.0 * 5 + (n - 1) * gap           # width of the old 5 x 7 block line
     solid = True
     sc = hgt / _cap(key)
+    yaw, y, x, back = _face_board(m, x, y, z, yaw, hgt, string)
+    mat = _legible_ink(mat, back[0])
+    ink = mat
     if hgt >= GLOW_HGT and mat in GLOW_MAT:           # name signs light up at night (B1420): same paint, own material
         mat = GLOW_MAT[mat]
+    elif mat == "g_gold":
+        mat = "t_goldleaf"                         # B1425: matte gold leaf (metal gold reads black indoors)
     slot = m.slot(mat)
     c_, s_ = math.cos(yaw), math.sin(yaw)
+    _report(m, string, ink, back, hgt)
     lines = [(ch, i) for i, ch in enumerate(string) if not ch.isspace()] if vertical else [(string, 0)]
     for part, i in lines:
         verts, faces, x0, x1 = _glyphs(part, key, solid)
@@ -1537,26 +1615,28 @@ def medallion(m, x, y, z, r, rings=("t_wood_old", "t_trim", "g_gold", "t_plaster
 
 
 def glow(m, x, y, z, r, axis='z', sgn=1, layers=8):
-    """B1038 lamp-light fake: stacked see-through warm sheets (t_glowwash, unlit, about 4.5% each), largest first, so
+    """B1038 lamp-light fake: stacked see-through warm sheets (t_glowwash, unlit, about 3% each), largest first, so
     a wall, floor or ceiling brightens softly toward the spot nearest a lamp, whatever URP's per-object light limit.
     axis is the surface's normal ('x', 'y' or 'z'); sgn is the side the sheets stand out to."""
-    for k in range(layers):
-        rr = r * (1.0 - 0.78 * k / layers)                                # evenly shrinking rings, 8 by default
-        o = sgn * (0.012 + 0.003 * k)
+    n = int(round(layers * 1.5))                                         # B1038: half again as many, fainter
+    for k in range(n):                                                    # sheets (3% each), so no rings show
+        rr = r * (1.0 - 0.8 * k / n)                                      # evenly shrinking discs
+        o = sgn * (0.012 + 0.002 * k)
         if axis == 'z':
-            m.cyl("t_glowwash", (x, y, z + o), rr, 0.001, sides=16)
+            m.cyl("t_glowwash", (x, y, z + o), rr, 0.001, sides=20)
         elif axis == 'x':
-            m.cyl("t_glowwash", (x + o, y, z), rr, 0.001, sides=16, rot=RY(90))
+            m.cyl("t_glowwash", (x + o, y, z), rr, 0.001, sides=20, rot=RY(90))
         else:
-            m.cyl("t_glowwash", (x, y + o, z), rr, 0.001, sides=16, rot=RXq(90))
+            m.cyl("t_glowwash", (x, y + o, z), rr, 0.001, sides=20, rot=RXq(90))
 
 
 def glow_rect(m, x, y, z, w, d, layers=6):
     """glow() for a long light (a strip or a row of panels): stacked warm see-through rectangles on the floor,
     each sheet smaller on every side by the same step."""
-    for k in range(layers):
-        g = 0.8 * min(w, d) * k / layers
-        m.box("t_glowwash", (x, y, z + 0.012 + 0.003 * k), (w - g, d - g, 0.001))
+    n = int(round(layers * 1.5))
+    for k in range(n):
+        g = 0.8 * min(w, d) * k / n
+        m.box("t_glowwash", (x, y, z + 0.012 + 0.002 * k), (w - g, d - g, 0.001))
 
 
 def shade(m, x, y, z, w, d, layers=6, grow=0.12):
@@ -2842,6 +2922,40 @@ def sports_center(m):
     return 126.0, 126.0, 21.5
 
 
+def zoo_booth(m, bx, by, F=0.35):
+    """B1276 (townsfolk thread: the booths were solid boxes): a hollow 3.4 x 3 m timber ticket booth on the paving
+    (floor F), a ticket window with a counter and a glass screen toward the street (-y), a door at the back into the
+    zoo, a stool and a till inside. The clerk stands at (bx, by - 0.6), facing -y."""
+    T, W, D, H = 0.12, 3.4, 3.0, 3.0
+    y0, y1 = by - D / 2, by + D / 2
+    m.box("t_wood", (bx, by, F + 0.02), (W, D, 0.04))                       # floorboards
+    for e in (-1, 1):
+        m.box("t_wood", (bx + e * (W / 2 - T / 2), by, F + H / 2), (T, D, H))          # side walls
+    # front wall with the window (x -0.8..0.8, z 1.1..2.25 above the floor)
+    m.box("t_wood", (bx, y0 + T / 2, F + 0.55), (W, T, 1.1))
+    m.box("t_wood", (bx, y0 + T / 2, F + 2.25 + (H - 2.25) / 2), (W, T, H - 2.25))
+    for e in (-1, 1):
+        m.box("t_wood", (bx + e * (0.8 + (W / 2 - 0.8) / 2), y0 + T / 2, F + 1.675), (W / 2 - 0.8, T, 1.15))
+    m.box("t_trim", (bx, y0 - 0.12, F + 1.1), (1.9, 0.36, 0.05))            # counter shelf outside
+    m.box("t_trim", (bx, y0 + 0.3, F + 1.05), (1.9, 0.5, 0.05))             # counter inside
+    m.box("t_pane", (bx, y0 + T / 2, F + 1.85), (1.6, 0.02, 0.8))           # glass screen over the slot
+    for e in (-1, 1):
+        m.box("t_trim", (bx + e * 0.82, y0 - 0.01, F + 1.68), (0.06, 0.06, 1.2))
+    m.box("t_trim", (bx, y0 - 0.01, F + 2.28), (1.7, 0.06, 0.06))
+    m.box("t_green", (bx, y0 - 0.03, F + 2.65), (2.2, 0.04, 0.42))
+    text(m, "TICKETS", bx, y0 - 0.06, F + 2.65, 0.24, "g_gold", depth=0.01)
+    # back wall with a door (x +0.6..+1.5, 2.1 high) into the zoo
+    m.box("t_wood", (bx - 0.55, y1 - T / 2, F + H / 2), (W - 1.1 - 0.0, T, H))
+    m.box("t_wood", (bx + 1.05, y1 - T / 2, F + 2.1 + (H - 2.1) / 2), (0.9, T, H - 2.1))
+    m.box("t_wood", (bx + 1.6, y1 - T / 2, F + H / 2), (0.2, T, H))
+    m.box("t_wood", (bx, by, F + H + 0.04), (W, D, 0.08))                   # ceiling
+    m.box("t_roof_green", (bx, by, F + H + 0.3), (4.0, 3.6, 0.45))
+    m.cyl("t_wood", (bx - 0.3, y0 + 0.75, F), 0.2, 0.7, sides=10)           # a stool
+    m.box("g_black", (bx + 0.45, y0 + 0.35, F + 1.15), (0.35, 0.3, 0.15))   # the till
+    m.box("t_white", (bx - 0.5, y0 + 0.35, F + 1.09), (0.3, 0.2, 0.03))     # a roll of tickets
+    m.box("lamp_bulb", (bx, by, F + H - 0.03), (0.4, 0.4, 0.03))
+
+
 @landmark("LM_Zoo", "City Zoo")
 def zoo(m):
     """2 x 2 blocks: an arched gate, paths and five enclosures (savanna, elephants, a big-cat moat, a bird house, a
@@ -2856,10 +2970,9 @@ def zoo(m):
     for s in (-1, 1):
         m.box("t_stone", (s * 6.0, -62.0, 4.0), (2.6, 2.6, 8.0))
         m.cyl("t_stone", (s * 6.0, -62.0, 8.0), 1.6, 1.0, sides=12, r1=0.3)
-        m.box("t_brick", (s * 16.0, -62.0, 2.0), (12.0, 2.0, 4.0))     # perimeter wall
+        m.box("t_brick", (s * 17.35, -62.0, 2.0), (9.3, 2.0, 4.0))     # perimeter wall (stops at the booth, B1276)
         m.box("t_brick", (s * 42.0, -62.0, 2.0), (36.0, 1.0, 4.0))
-        m.box("t_wood", (s * 11.0, -61.0, 1.8), (3.4, 3.0, 3.0))           # ticket booths
-        m.box("t_roof_green", (s * 11.0, -61.0, 3.6), (4.0, 3.6, 0.5))
+        zoo_booth(m, s * 11.0, -61.0)                                   # B1276: hollow ticket booths a clerk stands in
     pts = [Vector((math.cos(math.pi * k / 16) * 6.0, -62.0, 8.0 + math.sin(math.pi * k / 16) * 3.5)) for k in range(17)]
     for p, q in zip(pts, pts[1:]):
         m.beam("t_iron", p, q, 0.3)
@@ -2868,7 +2981,7 @@ def zoo(m):
     for k in range(15):                                                   # wall piers with stone caps and posters
         for sgn in (-1, 1):
             x = sgn * (10.5 + k * 3.6)
-            if abs(x) > 61:
+            if abs(x) > 61 or k == 0:                                  # k 0 stood inside the ticket booth (B1276)
                 continue
             m.box("t_brick", (x, -62.25, 2.2), (0.7, 0.5, 4.4))
             m.box("t_trim", (x, -62.25, 4.5), (0.9, 0.7, 0.2))
@@ -3311,8 +3424,31 @@ def cinema(m):
     for e in (-0.5, -0.25, 0.3, 0.55):
         m.box("g_leather", (sx_ + e, sy_, 0.55), (0.1, 0.03, 0.75))
     m.box("t_red", (sx_, sy_ - 0.02, 0.15), (1.2, 0.02, 0.2))
-    m.box("t_white", (2.9, cy, 0.95), (0.8, 0.7, 1.9))                      # drinks fridge
-    m.box("t_pane", (2.9, cy - 0.36, 1.05), (0.7, 0.02, 1.5))
+    # drinks fridge (B1276: was a plain white box): a red cabinet with a lit header, steel shelves of bottles and
+    # cans behind a glass door in a steel frame
+    FX, FY = 2.9, cy
+    m.box("t_red", (FX, FY + 0.33, 0.95), (0.8, 0.04, 1.9))                      # back
+    for e in (-1, 1):
+        m.box("t_red", (FX + e * 0.38, FY, 0.95), (0.04, 0.7, 1.9))               # sides
+    m.box("t_red", (FX, FY, 0.06), (0.8, 0.7, 0.12))
+    m.box("t_red", (FX, FY, 1.84), (0.8, 0.7, 0.12))
+    m.box("lamp_panel", (FX, FY - 0.351, 1.78), (0.66, 0.01, 0.1))                # the lit header strip
+    m.box("g_black", (FX, FY + 0.3, 0.95), (0.7, 0.01, 1.6))
+    for j in range(4):
+        zz = 0.2 + j * 0.4
+        m.box("t_steel", (FX, FY, zz), (0.72, 0.62, 0.02))
+        for q in range(6):
+            mt = ("t_red", "t_green", "g_orange", "t_blue", "t_pane", "g_tan")[(q + j) % 6]
+            if j % 2:
+                m.cyl(mt, (FX - 0.28 + q * 0.11, FY - 0.15, zz + 0.01), 0.033, 0.12, sides=8)      # cans
+            else:
+                m.cyl(mt, (FX - 0.28 + q * 0.11, FY - 0.15, zz + 0.01), 0.03, 0.22, sides=6)       # bottles
+                m.cyl(mt, (FX - 0.28 + q * 0.11, FY - 0.15, zz + 0.23), 0.012, 0.07, sides=6)
+    m.box("t_pane", (FX, FY - 0.36, 0.95), (0.72, 0.02, 1.6))
+    for e in (-1, 1):
+        m.box("t_steel", (FX + e * 0.36, FY - 0.37, 0.95), (0.05, 0.03, 1.66))
+        m.box("t_steel", (FX, FY - 0.37, 0.95 + e * 0.81), (0.72, 0.03, 0.05))
+    m.box("t_steel", (FX + 0.3, FY - 0.4, 1.0), (0.03, 0.03, 0.5))                # handle
     for x in (-3.2, 3.2):
         m.cyl("g_black", (x, ly1 - 0.6, 0.0), 0.22, 0.8, sides=10)
     # a picture palace, not a pink box: film posters in the lit cases, a wood dado and gilt rail on the back wall,
@@ -7080,6 +7216,25 @@ def lm_markethall_in(m):
 
 
 
+def write_sign_report():
+    """Data/sign_report.json (B1425): every line of landmark lettering with its ink, its board and their contrast."""
+    sys.path.insert(0, HERE)
+    import sign_check
+    cols = sign_check.material_colors(os.path.normpath(os.path.join(DATA, "..", "..", "..")))
+    path = os.path.join(DATA, "sign_report.json")
+    old = json.load(open(path)).get("signs", []) if os.path.exists(path) else []
+    built = {e["model"] for e in SIGN_REPORT}
+    rows = [e for e in old if e["model"] not in built]
+    for e in SIGN_REPORT:
+        ink = cols.get("sl_gold" if e["ink"] == "g_gold" else e["ink"])
+        back = cols.get(e["back"]) if e["back"] else sign_check.SKY        # free-standing letters: against the sky
+        e = dict(e, contrast=round(sign_check.contrast(ink, back), 2) if ink and back else 0.0)
+        rows.append(e)
+    rows.sort(key=lambda e: (e["model"], e["text"]))
+    json.dump({"note": "Landmark lettering and the board behind it (Tools/world/build_landmarks.py, B1425); checked by"
+                       " Tools/world/sign_check.py.", "signs": rows}, open(path, "w"), indent=1)
+
+
 def main():
     out = {}
     path = os.path.join(DATA, "landmarks.json")
@@ -7119,6 +7274,7 @@ def main():
             if name in SHADOW_HALLS:                      # B1038: the first lamp casts soft shadows (4 GB+ devices)
                 out[name]["shadowLamp"] = True
         print("LANDMARK", name, title, "footprint", round(w, 1), "x", round(d, 1), "height", round(h, 1))
+    write_sign_report()
     json.dump({"note": "City landmarks from Tools/world/build_landmarks.py. Unity local: x, z footprint w x d centred on the"
                        " origin at the paving top; door at +z (front); blocks 4 = a 2 x 2 group (126 m).",
                "landmarks": sorted(out.values(), key=lambda e: e["m"])}, open(path, "w"), indent=1)
