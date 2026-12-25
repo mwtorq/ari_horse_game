@@ -57,9 +57,10 @@ namespace World.EditorTools
                     footprint[p.m] = fr;
                 }
                 if (fr.width <= 0f) continue;
+                float pad = fr.width * fr.height > 40f ? 1.2f : 0.3f;   // stand back from buildings (B1412)
                 float sx = p.s != null && p.s.Length == 3 ? p.s[0] : 1f, sz = p.s != null && p.s.Length == 3 ? p.s[2] : 1f;
                 var local = new Vector2(fr.center.x * sx, fr.center.y * sz);
-                solids.Add(new Box2 { c = new Vector2(p.x, p.z) + Turn(local, p.r), h = new Vector2(fr.width * sx / 2f + 0.3f, fr.height * sz / 2f + 0.3f), yaw = p.r });
+                solids.Add(new Box2 { c = new Vector2(p.x, p.z) + Turn(local, p.r), h = new Vector2(fr.width * sx / 2f + pad, fr.height * sz / 2f + pad), yaw = p.r });
             }
             var roads = new List<Vector2[]>();
             foreach (var rd in file.roads ?? new Lane[0])
