@@ -33,7 +33,7 @@ namespace CameraView
         public float FovAdd => fovAdd;
 
         /// <summary>Forget the last pose (after a jump cut, mounting, a map trip).</summary>
-        public void Reset() { yawOff = pitchOff = targetYaw = targetPitch = 0f; dist = -1f; yawVel = pitchVel = distVel = waitBetter = 0f; hasLastFocus = false; }
+        public void Reset() { yawOff = pitchOff = targetYaw = targetPitch = 0f; dist = -1f; yawVel = pitchVel = distVel = waitBetter = 0f; hasLastFocus = false; plainFor = 0f; }
 
         // Room for every hit: when a cast hits more than the buffer holds, the physics engine keeps an arbitrary
         // subset, so the nearest wall could be dropped and the same ride came out differently from build to build.
@@ -92,6 +92,7 @@ namespace CameraView
                                   + (smooth ? (Mathf.Abs(dy - yawOff) + Mathf.Abs(p - pitch - pitchOff)) / 120f * 0.9f : 0f);
                     if (score < best) { best = score; bestYaw = dy; bestPitch = p - pitch; }
                     if (Mathf.Abs(dy - targetYaw) < 0.5f && Mathf.Abs(p - pitch - targetPitch) < 0.5f) { heldScore = score; heldClear = clear; heldLeaves = leaves; }
+                    if (i == 0 && j == 0) plainFree = clear >= want * 0.95f && leaves < 0.05f && edges <= 0f && body <= 0f && roofed <= 0f;
                 }
             }
             if (!smooth)
@@ -130,10 +131,29 @@ namespace CameraView
                 }
             }
             else waitBetter = 0f;
+            // Back to the player's own angle (B1320): once the view they chose is free again for half a second,
+            // return to it, rather than staying wherever the last obstacle pushed the camera (which read as the
+            // camera drifting off the angle they set, even out in the open).
+            if ((Mathf.Abs(targetYaw) > 0.5f || Mathf.Abs(targetPitch) > 0.5f) && plainFree)
+            {
+                if ((plainFor += dt) >= 0.5f) { targetYaw = 0f; targetPitch = 0f; plainFor = 0f; waitBetter = 0f; Switches++; }
+            }
+            else plainFor = 0f;
             return SolveSmooth(focus, yaw, pitch, want, ignoreA, ignoreB, dt);
         }
 
-        float heldScore = float.MaxValue, heldClear, heldLeaves;
+        float heldScore = float.MaxValue, heldClear, heldLeaves, plainFor;
+        bool plainFree;
+
+        /// <summary>The player is turning the camera by hand (B1320): hands over the offset the camera has moved
+        /// itself, so the caller can add it to the player's own angle and the view doesn't jump, and from then on
+        /// the camera keeps exactly the angle the player picks (until something blocks it).</summary>
+        public void TakeOffsets(out float yawBy, out float pitchBy)
+        {
+            yawBy = yawOff; pitchBy = pitchOff;
+            yawOff = pitchOff = targetYaw = targetPitch = 0f;
+            yawVel = pitchVel = waitBetter = plainFor = 0f;
+        }
         Vector3 lastFocus; bool hasLastFocus;
 
         /// <summary>Damped moves: swings away from a blocked view take about a third of a second, coming back

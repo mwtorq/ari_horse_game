@@ -738,6 +738,8 @@ Use those only for testing a branch.
   Slower from a halt makes the horse rein back as a real horse does: slow, short steps backward in diagonal pairs, a little over half a meter a second.
 - **Camera that never looks through things:** the riding camera rises over fences, swings round building corners, drops below tree branches and comes in close in the barn, so walls, buildings, hills and leaves never block your view of the rider.
   When something comes between, the camera eases round it smoothly instead of jumping, and it holds its view rather than flicking back and forth past thin branches.
+  The angle you set with two fingers stays where you put it while you ride.
+  The camera leaves it only to get round something in the way, and comes back to it once the way is clear.
   It also keeps the whole horse in view past porch beams and rails.
   Out in the open it stays out from under roofs and never slips through an open shop door.
   Only when a wall comes right up against the rider does it move to a clear spot at once.

@@ -470,13 +470,20 @@ namespace CameraView.EditorTools
         /// <summary>Rides the horse along path at a trot, frame by frame, and logs how the camera copes. The heading
         /// turns smoothly toward each next point, as a rider steering round a bend would.</summary>
         static void RideTest(string name, RanchHorse horse, RanchPlayer player, Vector3[] path, float rideYaw, float speed)
+            => RideTest(name, horse, player, path, rideYaw, speed, null, null, null);
+
+        /// <summary>As above, and with cam and render given, a still at every frame in shotFrames, for each camera
+        /// (stem-old-N.png, stem-new-N.png): what the rider sees partway through the ride.</summary>
+        static void RideTest(string name, RanchHorse horse, RanchPlayer player, Vector3[] path, float rideYaw, float speed,
+                             Camera shotCam, Action<Camera, string> render, string stem, params int[] shotFrames)
         {
             // The same ride with the earlier camera and with the smoothed one (B564), side by side in the log.
             foreach (bool smooth in new[] { false, true })
-                RideOnce(name, horse, player, path, rideYaw, speed, smooth);
+                RideOnce(name, horse, player, path, rideYaw, speed, smooth, shotCam, render, stem, shotFrames);
         }
 
-        static void RideOnce(string name, RanchHorse horse, RanchPlayer player, Vector3[] path, float rideYaw, float speed, bool smooth)
+        static void RideOnce(string name, RanchHorse horse, RanchPlayer player, Vector3[] path, float rideYaw, float speed, bool smooth,
+                             Camera shotCam = null, Action<Camera, string> render = null, string stem = null, int[] shotFrames = null)
         {
             var solver = new ViewSolver { smooth = smooth };
             ViewSolver.Overflows = 0;
@@ -546,6 +553,19 @@ namespace CameraView.EditorTools
                     if (d.magnitude < nearestCam && frames > 0 && Vector3.Distance(cam, last) - speed * dt > 1f) jumpAt = "frame " + frames;
                     nearestCam = Mathf.Min(nearestCam, d.magnitude);
                     if (frames % 2 == 0) series.Append(d.magnitude.ToString("F1")).Append(',').Append(Mathf.Repeat(Mathf.Atan2(-d.x, -d.z) * Mathf.Rad2Deg - yaw + 180f, 360f).ToString("F0")).Append(';');
+                    if (shotCam != null && render != null && shotFrames != null && System.Array.IndexOf(shotFrames, frames) >= 0)
+                    {
+                        float fov0 = shotCam.fieldOfView;
+                        shotCam.transform.SetPositionAndRotation(cam, Quaternion.LookRotation(focusSmooth - cam, Vector3.up));
+                        shotCam.nearClipPlane = 0.1f;
+                        for (int k = 0; k < 60; k++) ViewComfort.Apply(shotCam, solver.FovAdd, dt);
+                        render(shotCam, $"{stem}-{(smooth ? "new" : "old")}-{frames}.png");
+                        Debug.Log($"[View] {Path.GetFileName(stem)} frame {frames} ({(smooth ? "new" : "old")}): camera {d.magnitude:F1} m out, {cam.y - Mathf.Min(p.y, cam.y):F1} m above the horse's feet, " +
+                                  $"angle {Mathf.Repeat(Mathf.Atan2(-d.x, -d.z) * Mathf.Rad2Deg - yaw + 180f, 360f) - 180f:F0} deg round, pitch {Mathf.Asin(Mathf.Clamp(d.normalized.y, -1f, 1f)) * Mathf.Rad2Deg:F0} deg, " +
+                                  $"leaves at the camera {Canopy.Depth(cam):F2} m deep, leafy view {Canopy.Blocked(focusSmooth, d.normalized, d.magnitude):F2}");
+                        ViewComfort.Apply(shotCam, 0f, 10f);
+                        shotCam.fieldOfView = fov0;
+                    }
                     last = cam; lastLook = look;
                     frames++;
                     ViewSolver.TestClock += dt;
@@ -643,7 +663,19 @@ namespace CameraView.EditorTools
         static void Ground(ref Vector3 p, float above)
         {
             if (Physics.Raycast(p + Vector3.up * 1.0f, Vector3.down, out RaycastHit hit, 40f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-                p.y = hit.point.y + above;
+            { p.y = hit.point.y + above; return; }
+            // Below the ground (a spot given at sea level on a hill): the terrain's own height. The forest gallop
+            // ran at height 0 under the hills because of this, so it never met a single crown.
+            foreach (var t in Terrain.activeTerrains)
+            {
+                if (t == null || t.terrainData == null) continue;
+                Vector3 o = t.GetPosition(), size = t.terrainData.size;
+                if (p.x < o.x || p.z < o.z || p.x > o.x + size.x || p.z > o.z + size.z) continue;
+                p.y = o.y + t.SampleHeight(p) + above;
+                if (Physics.Raycast(p + Vector3.up * 1.0f, Vector3.down, out hit, 4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                    p.y = hit.point.y + above;
+                return;
+            }
         }
 
         static void HideHorse(RanchHorse horse, bool hide)
@@ -793,6 +825,15 @@ namespace CameraView.EditorTools
             finally { cam.aspect = 16f / 9f; }
         }
 
+        static int CrownsNear(Vector3 at, float r)
+        {
+            int n = 0;
+            for (float x = -r; x <= r; x += 2f)
+                for (float z = -r; z <= r; z += 2f)
+                    if (Canopy.Depth(at + new Vector3(x, 4f, z)) > 0f) n++;
+            return n;
+        }
+
         /// <summary>A gallop (12 m/s) through the densest stand of trees on the world's terrain tiles.</summary>
         static void ForestGallop(Camera cam, RanchHorse horse, RanchPlayer player, string dir, Action<Camera, string> render)
         {
@@ -817,7 +858,11 @@ namespace CameraView.EditorTools
             Ground(ref mid, 0f);
             Debug.Log($"[View] densest trees: {best.Value} in a {cell:F0} m square at {mid}");
             Vector3 a = mid + Vector3.left * 60f, b = mid + Vector3.right * 60f;
+            Ground(ref a, 0f); Ground(ref b, 0f);
+            Debug.Log($"[View] forest ground: {a.y:F1} m, {mid.y:F1} m, {b.y:F1} m; crowns within 30 m of the middle: {CrownsNear(mid, 30f)}");
             RideTest("forest gallop", horse, player, new[] { a, mid, b }, 0f, 12f);
+            // At a trot as well, with stills along the way: what you see riding through the trees.
+            RideTest("forest trot", horse, player, new[] { a, mid, b }, 0f, 4f, cam, render, Path.Combine(dir, "view-forest-ride"), 150, 300, 450, 600, 750);
             Riding(cam, horse, player, mid, 90f, 0f, 14f, Path.Combine(dir, "view-forest"), render);
         }
 
