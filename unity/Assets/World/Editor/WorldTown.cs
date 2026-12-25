@@ -13,7 +13,7 @@ namespace World.EditorTools
     /// Assets/World/Data/props.json (Tools/world/make_world.py); models from Assets/World/Art/Models/Town
     /// (Tools/world/build_town_art.py). Also paints dirt lanes across the ranch tile to the three world road heads.
     /// </summary>
-    public static class WorldTown
+    public static partial class WorldTown
     {
         const string Root = "Assets/World";
         const string Gen = Root + "/Generated";
@@ -368,6 +368,10 @@ namespace World.EditorTools
                         GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.BatchingStatic);
                 placed++;
             }
+
+            // A hitching rail and a stall for your horse at every place you can stay the night (B1412, WorldTown.Lodging.cs).
+            try { PlaceLodgings(parent, file); }
+            catch (Exception e) { Debug.LogWarning("[World] lodging rails and stalls failed: " + e); }
 
             // Street lamps light up after dark (B756): only their positions and one glow material go into the scene;
             // WorldLamps pools a few lights and glow quads on the lamps near the camera.

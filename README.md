@@ -138,6 +138,9 @@ Rosa's Horse Sales in town has new horses every few days.
 Your horses wait in their own stalls, and you can whistle for one from anywhere in the world.
 A horse you turn out in the home pasture stays out there: it never walks into the barn on its own, and when it gets thirsty it waits by the pasture gate for you to bring it in.
 When you go to bed, at home, at an inn or in camp, every horse of yours is put in its stall for the night, pasture horses too; away from home, the horse you have with you stays by you.
+Every place you can stay the night, from the homesteads and camps to the city hotels, has a hitching rail and a timber box stall by its door.
+When you take a bed with your horse along, you choose: tie it out at the rail for free, or pay 10 to 20 coins more for the stall, where it is fed, watered and brushed overnight.
+In the morning it is still there, tied at the rail or looking out over the stall's hinged gate, which swings open when you lead it out.
 
 **Shows and championships**
 Each sport has a venue out in the countryside, with a host:

@@ -694,6 +694,7 @@ namespace World.EditorTools
         {
             var cam = ShotCamera(55f, 3500f);
             var forSale = CityMarket.CityMarketPens.StillShow();   // the City Horse Market's horses on show (B1080)
+            forSale.AddRange(WorldTown.LodgingStillShow());        // horses tied out and stalled at the lodgings (B1412)
             try
             {
                 var views = new (string name, Vector2 from, Vector2 to, float eye)[]
@@ -939,7 +940,7 @@ namespace World.EditorTools
                     ("world-cave-inside-hill-branch", new Vector2(97.2f, 1349.8f), new Vector2(106.5f, 1343.0f), 1033.14f),
                     ("world-cave-inside-canyon", new Vector2(-2191.7f, -2321.9f), new Vector2(-2201.5f, -2312.8f), 1020.4f),
                     ("world-cave-inside-canyon-branch", new Vector2(-2209.8f, -2309.9f), new Vector2(-2211.0f, -2321.4f), 1018.36f),
-                };
+                }.Concat(WorldTown.LodgingViews()).ToArray();
                 int done = 0;
                 foreach (var v in views)
                 {
@@ -951,8 +952,10 @@ namespace World.EditorTools
                         Reopen();
                         cam = ShotCamera(55f, 3500f);
                         forSale = CityMarket.CityMarketPens.StillShow();
+                        forSale.AddRange(WorldTown.LodgingStillShow());
                     }
                     done++;
+                    if (v.name.StartsWith("world-lodging")) WorldTown.LodgingShowFor(v.name);   // B1412 before/after
                     bool under = v.eye >= 1000f;                 // a cave under the hill: a fixed height, not above the ground
                     var p = new Vector3(v.from.x, under ? v.eye - 1000f : GroundAt(v.from.x, v.from.y) + v.eye, v.from.y);
                     var q = new Vector3(v.to.x, under ? v.eye - 1000.3f : GroundAt(v.to.x, v.to.y) + Mathf.Min(v.eye * 0.6f, 3f), v.to.y);
