@@ -272,6 +272,7 @@ Farther out:
   Its stained glass glows as if lit from outside: each lancet has a deep blue field in a ruby and gold border, three round medallions of haloed saints and a pointed head.
   The rose window sits whole below the vault, a wheel of twelve ruby and blue petals in sandstone tracery, and the two tower piers inside the west door and the transept wall ends at the crossing are plastered, with a stone plinth on the piers.
   The museum's dinosaur has a shaped skull and stands on a dig bed scattered with fossil pieces, with a bronze name plaque on the plinth.
+  Its fossil slabs hold fish in relief with a curved spine, ribs, skull and tail over bronze FOSSILS plates, its banners have gilt borders, ammonite emblems and gold fringes, and its globe is round, with land masses and a brass meridian on a three-legged oak stand.
   Its bones are round and tapered, with knobbed hip, knee and ankle joints, disc vertebrae with tall spines, curved ribs round a deep chest and a tail that thins to a point.
   In the slimmer office towers the lobby's sofas sit beside the entrance runner instead of on it.
   The tower lobbies', Concert Hall's and Grand Theater's foyer runners are patterned, with a dark border, a gilt line and lozenges, instead of a flat red or blue sheet, and the cathedral's aisle runner has a dark border and a gilt line.

@@ -4523,9 +4523,23 @@ def lm_museum_in(m):
         for k, py in enumerate((-4.0, 4.0)):
             m.box("t_wood_old", (wx, py, Z + 4.5), (0.06, 3.0, 4.2))
             m.box("t_stone", (wx - sx * 0.04, py, Z + 4.5), (0.03, 2.7, 3.9))
-            for q in range(5):                                              # a fossil fish in relief
-                m.box("g_cream", (wx - sx * 0.07, py - 0.8 + q * 0.4, Z + 4.5 + 0.25 * math.sin(q)), (0.03, 0.3, 0.5 - abs(q - 2) * 0.12))
-            m.box("t_white", (wx - sx * 0.05, py, Z + 2.1), (0.02, 1.6, 0.3))
+            # B1392: a fossil fish in relief: a curved spine, ribs, a skull and a fanned tail (it was five cream
+            # blocks), and a bronze FOSSILS plate under it instead of a blank white one
+            fx = wx - sx * 0.065
+            for q in range(14):
+                u = -1.0 + q * 0.15
+                fz = Z + 4.5 + 0.18 * math.sin(u * 1.6)
+                m.box("g_cream", (fx, py + u, fz), (0.025, 0.16, 0.05), rot=(0.25 * math.cos(u * 1.6), 0, 0))
+                if 1 < q < 12:
+                    rl = 0.55 * (1 - abs(q - 6) / 7.0)
+                    for e in (-1, 1):
+                        m.box("g_cream", (fx, py + u - 0.05, fz + e * rl / 2), (0.02, 0.025, rl), rot=(e * 0.35, 0, 0))
+            m.box("g_cream", (fx, py + 1.2, Z + 4.5 + 0.12), (0.03, 0.42, 0.34), rot=(0.2, 0, 0))   # skull
+            m.box("t_stone", (fx - sx * 0.01, py + 1.3, Z + 4.55), (0.02, 0.07, 0.07))          # eye socket
+            for e in (-1, 1):                                                                   # tail fan
+                m.box("g_cream", (fx, py - 1.25, Z + 4.5 + e * 0.18), (0.022, 0.4, 0.06), rot=(e * 0.6, 0, 0))
+            m.box("g_gold", (wx - sx * 0.05, py, Z + 2.1), (0.02, 1.6, 0.3))
+            text_yaw(m, "FOSSILS", wx - sx * 0.07, py, Z + 2.1, 0.2, "g_black", yaw=math.radians(-90 * sx), depth=0.01)
         m.box("g_black", (wx, 0.0, Z + 8.5), (0.05, 7.0, 0.9))              # timeline board
         for q in range(7):
             m.box(("t_red", "g_orange", "g_gold", "t_green", "t_blue", "t_white", "t_red")[q], (wx - sx * 0.04, -3.0 + q * 1.0, Z + 8.5), (0.02, 0.9, 0.12))
@@ -4569,10 +4583,39 @@ def lm_museum_in(m):
     for s, mt in ((-1, "t_red"), (1, "t_blue")):
         m.box(mt, (s * 5.0, y1 - 0.08, Z + 8.0), (2.0, 0.04, 5.0))
         m.box("g_gold", (s * 5.0, y1 - 0.1, Z + 10.6), (2.2, 0.05, 0.12))
-    m.cyl("t_wood", (-5.0, 9.0, Z), 0.4, 0.9, sides=10)
-    m.cyl("t_blue", (-5.0, 9.0, Z + 1.6), 0.7, 1.4, sides=16, r1=0.7)
-    m.cyl("t_green", (-5.0, 9.0, Z + 2.1), 0.72, 0.5, sides=16)
-    m.box("g_gold", (-5.0, 9.0, Z + 2.3), (0.04, 1.6, 0.04), rot=(math.radians(23), 0, 0))
+        # B1392: a gilt border, a cream ammonite emblem and a gold fringe on each banner (they were plain sheets)
+        for e in (-1, 1):
+            m.box("g_gold", (s * 5.0 + e * 0.88, y1 - 0.105, Z + 8.0), (0.06, 0.01, 4.7))
+        m.box("g_gold", (s * 5.0, y1 - 0.105, Z + 5.75), (1.82, 0.01, 0.06))
+        for q in range(9):
+            r_ = 0.62 * (0.82 ** q)
+            a_ = q * 0.75
+            m.cyl("g_cream" if q % 2 == 0 else mt, (s * 5.0 + 0.12 * math.cos(a_) * (1 - 0.82 ** q),
+                  y1 - 0.11 - 0.003 * q, Z + 8.6 + 0.12 * math.sin(a_) * (1 - 0.82 ** q)), r_, 0.004, sides=24, rot=RXq(90))
+        for q in range(14):
+            m.box("g_gold", (s * 5.0 - 0.91 + q * 0.14, y1 - 0.1, Z + 5.38), (0.04, 0.02, 0.28))
+    # B1392: the globe is round (stacked rings) with land masses, a brass meridian and a three-legged oak stand
+    GX, GY, GZ, GR = -5.0, 9.0, Z + 1.75, 0.7
+    for q in range(10):
+        a0, a1 = -math.pi / 2 + math.pi * q / 10, -math.pi / 2 + math.pi * (q + 1) / 10
+        m.cyl("t_blue", (GX, GY, GZ + GR * math.sin(a0)), GR * math.cos(a0) + 0.01, GR * (math.sin(a1) - math.sin(a0)),
+              sides=24, r1=GR * math.cos(a1) + 0.01)
+    import random as _rg
+    rg = _rg.Random(1392)
+    for q in range(16):
+        lat, lon = rg.uniform(-1.0, 1.1), rg.uniform(0, 2 * math.pi)
+        px_, py_, pz_ = GX + GR * math.cos(lat) * math.cos(lon), GY + GR * math.cos(lat) * math.sin(lon), GZ + GR * math.sin(lat)
+        m.box("t_green", (px_, py_, pz_), (0.2 + rg.uniform(0, 0.15), 0.025, 0.14 + rg.uniform(0, 0.1)),
+              rot=(rg.uniform(-0.3, 0.3), lat * 0.0, lon + math.pi / 2))
+    for q in range(24):                                                         # brass meridian ring
+        a_ = 2 * math.pi * q / 24
+        m.box("g_gold", (GX, GY + (GR + 0.06) * math.cos(a_), GZ + (GR + 0.06) * math.sin(a_)), (0.03, 0.2, 0.03),
+              rot=(a_ + math.pi / 2, 0, 0))
+    m.cyl("g_gold", (GX, GY, GZ - GR - 0.15), 0.05, 0.12, sides=10)
+    m.cyl("t_wood", (GX, GY, Z + 0.6), 0.12, 0.35, sides=10)
+    for q in range(3):
+        a_ = 2 * math.pi * q / 3
+        m.beam("t_wood", (GX, GY, Z + 0.62), (GX + 0.5 * math.cos(a_), GY + 0.5 * math.sin(a_), Z), 0.06)
     # gift shop, with its name over the door
     m.box("t_wood_old", (0, 12.33, Z + 3.75), (3.6, 0.06, 0.7))
     text(m, "GIFT SHOP", 0, 12.29, Z + 3.75, 0.42, "g_gold", depth=0.02)

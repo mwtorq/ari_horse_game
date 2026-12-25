@@ -1551,6 +1551,42 @@
   },
   {
    "model": "LmMuseum",
+   "text": "FOSSILS",
+   "ink": "g_black",
+   "back": "g_gold",
+   "hgt": 0.2,
+   "turned": false,
+   "contrast": 7.88
+  },
+  {
+   "model": "LmMuseum",
+   "text": "FOSSILS",
+   "ink": "g_black",
+   "back": "g_gold",
+   "hgt": 0.2,
+   "turned": false,
+   "contrast": 7.88
+  },
+  {
+   "model": "LmMuseum",
+   "text": "FOSSILS",
+   "ink": "g_black",
+   "back": "g_gold",
+   "hgt": 0.2,
+   "turned": false,
+   "contrast": 7.88
+  },
+  {
+   "model": "LmMuseum",
+   "text": "FOSSILS",
+   "ink": "g_black",
+   "back": "g_gold",
+   "hgt": 0.2,
+   "turned": false,
+   "contrast": 7.88
+  },
+  {
+   "model": "LmMuseum",
    "text": "GIFT SHOP",
    "ink": "g_gold",
    "back": "t_wood_old",
