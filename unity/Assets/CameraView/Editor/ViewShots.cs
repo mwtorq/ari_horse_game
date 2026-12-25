@@ -225,6 +225,7 @@ namespace CameraView.EditorTools
             TruckTrailerTown(cam, doors, dir, render);
             ForestGallop(cam, horse, player, dir, render);
             CityStreet(cam, horse, player, dir, render);
+            TheaterRide(cam, horse, player, dir, render);
             IpadShots(cam, horse, player, dir, fov0, render);
             // The truck is made at run time (HorseRig from Resources/Trailer/Truck): stand a copy of the model in town.
             var truckModel = Resources.Load<GameObject>("Trailer/Truck");
@@ -499,7 +500,7 @@ namespace CameraView.EditorTools
             Vector3 seatLocal = new Vector3(0f, 1.5f, -0.05f);
             scene += $", saddle point {seatLocal.x:F2},{seatLocal.y:F2},{seatLocal.z:F2}";
             float dt = 1f / 30f;
-            int frames = 0, hidden = 0, leafy = 0, edgy = 0, bodyHidden = 0, jumpy = 0, jolts = 0;
+            int frames = 0, hidden = 0, leafy = 0, edgy = 0, bodyHidden = 0, jumpy = 0, jolts = 0, jammed = 0;
             float worst = 0f, nearestCam = float.MaxValue, turnMax = 0f, worstJolt = 0f;
             Vector3 lastStep = Vector3.zero;
             string pressedBy = "-", jumpAt = "-", bodyBy = "-", leafAt = "-";
@@ -528,6 +529,7 @@ namespace CameraView.EditorTools
                     Vector3 d = cam - focusSmooth;
                     Vector3 look = (focusSmooth - cam).normalized;
                     if (solver.Clear(focusSmooth, d.normalized, d.magnitude, horse.transform, rider) < d.magnitude - 0.1f) hidden++;
+                    if (Physics.CheckSphere(focusSmooth, 0.3f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && !FocusFree(focusSmooth, horse.transform, rider)) jammed++;
                     if (ViewSolver.BodyHidden(cam, focusSmooth, horse.transform, rider) > 0f)
                     {
                         bodyHidden++;
@@ -580,10 +582,25 @@ namespace CameraView.EditorTools
             }
             Debug.Log($"[View] ride {name} ({mode} camera): {frames} frames, under trees {inWoods}, jolts {jolts} (worst {worstJolt:F2} m), fast frames {jumpy}, view changes {solver.Switches}, sharpest turn {turnMax:F1} deg in a frame, " +
                       $"rider hidden {hidden}, horse partly hidden {bodyHidden} (first by {bodyBy}), camera in leaves {leafy} (first {leafAt}), solid edge by the lens {edgy}, " +
-                      $"biggest jump beyond the horse's own move {worst:F2} m, nearest {nearestCam:F2} m (near {pressedBy}; jump at {jumpAt})");
+                      $"biggest jump beyond the horse's own move {worst:F2} m, nearest {nearestCam:F2} m (near {pressedBy}; jump at {jumpAt}), rider's head in a wall {jammed} frames (the path, not the camera)");
             ViewSolver.TestClock = -1f;
             Debug.Log($"[View] series {name} ({mode}): {series}");
             Debug.Log($"[View] scene {name} ({mode}): {scene}, crowns {Canopy.Count}, full hit buffers {ViewSolver.Overflows}");
+        }
+
+        static readonly Collider[] focusHits = new Collider[16];
+
+        /// <summary>True when nothing but the horse, the rider and people walking past is within 0.3 m of the point.</summary>
+        static bool FocusFree(Vector3 p, Transform horse, Transform rider)
+        {
+            int n = Physics.OverlapSphereNonAlloc(p, 0.3f, focusHits, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                var t = focusHits[i].transform;
+                if (t.IsChildOf(horse) || (rider != null && t.IsChildOf(rider)) || focusHits[i] is CharacterController) continue;
+                return false;
+            }
+            return true;
         }
 
         /// <summary>A fingerprint of every collider within 10 m of the path (count, and a hash of their rounded
@@ -907,6 +924,22 @@ namespace CameraView.EditorTools
                 ViewCut.Off();
             }
             Riding(cam, horse, player, mid, 90f, 0f, 14f, Path.Combine(dir, "view-forest"), render);
+        }
+
+        /// <summary>A performance ride on the Grand Theater's stage: from the start spot round the five brass marks
+        /// and back, at a trot, with stills, the way a player rides a show there (the stage sits inside the hall,
+        /// with the stage walls, the wings and the house close by).</summary>
+        static void TheaterRide(Camera cam, RanchHorse horse, RanchPlayer player, string dir, Action<Camera, string> render)
+        {
+            var stage = UnityEngine.Object.FindFirstObjectByType<global::Theater.TheaterStage>();
+            if (stage == null || stage.start == null || stage.marks == null || stage.marks.Length == 0) { Debug.Log("[View] no theater stage for the stage ride"); return; }
+            var path = new System.Collections.Generic.List<Vector3> { stage.start.position };
+            foreach (int i in new[] { 0, 1, 3, 4, 2, 0 })
+                if (i < stage.marks.Length && stage.marks[i] != null) path.Add(stage.marks[i].position);
+            path.Add(stage.start.position);
+            for (int i = 0; i < path.Count; i++) { var q = path[i]; Ground(ref q, 0f); path[i] = q; }
+            Debug.Log($"[View] theater stage ride: {path.Count} points from {path[0]}, stage box {stage.boxSize}");
+            RideTest("theater stage", horse, player, path.ToArray(), 0f, 3f, cam, render, Path.Combine(dir, "view-theater"), 60, 240, 420);
         }
 
         /// <summary>A ride down a city street between tall buildings, the rider's lane 4.5 m right of the street's
