@@ -3405,7 +3405,7 @@ def c_wagonwreck():
     return m.finish()
 
 
-COUNTRY_MODELS = [("Lighthouse", c_lighthouse), ("RuinWall", c_ruinwall), ("RuinTower", c_ruintower),
+COUNTRY_MODELS = [("DesertStreet", lambda: desert_street("DesertStreet")), ("DesertStreetX", lambda: desert_street("DesertStreetX", False)), ("Lighthouse", c_lighthouse), ("RuinWall", c_ruinwall), ("RuinTower", c_ruintower),
                   ("CoveredBridge", c_coveredbridge), ("LogPile", c_logpile), ("Sawmill", c_sawmill),
                   ("MountainHut", c_mountainhut), ("FairTent", c_fairtent), ("XcLog", c_xclog), ("XcBrush", c_xcbrush),
                   ("LookoutTower", c_lookout), ("RailStation", c_railstation), ("RailTrack", c_railtrack),
@@ -5640,6 +5640,30 @@ def campfire():
             co = base.data.vertices[base.data.loops[li].vertex_index].co
             uvl[li].uv = ((co.x + 0.6 * co.z) / 0.45, (co.y - 0.6 * co.z) / 0.45)
     return [base] + flames + smoke + sparks
+
+
+def desert_street(name, edged=True):
+    """A 10 m piece of the desert village's packed earth street (B1479): 7.2 m of earth darker than the sand, two
+    wheel ruts, and a broken row of edging stones each side (left off on the crossing piece). Runs along x; the top
+    is 3 cm above the origin, laid on the flat village ground."""
+    import random as _r
+    rng = _r.Random(1479 + (0 if edged else 7))
+    m = Mesh(name)
+    L, half = 10.0, 3.6
+    m.box("t_street_dirt", (0, 0, -0.07), (L, 2 * half, 0.2))
+    for y in (-0.85, 0.85):                                            # wheel ruts, a little apart from the middle
+        m.box("t_street_rut", (0, y + rng.uniform(-0.03, 0.03), 0.033), (L, 0.36, 0.01))
+    m.box("t_street_rut", (0, 0, 0.032), (L, 0.5, 0.008))              # hoof-worn middle
+    if edged:
+        for sgn in (-1, 1):
+            x = -L / 2 + 0.2
+            while x < L / 2 - 0.2:
+                w = rng.uniform(0.3, 0.55)
+                if rng.random() > 0.12:                                 # a gap here and there
+                    m.box("t_stone", (x + w / 2, sgn * (half - 0.1) + rng.uniform(-0.05, 0.05), 0.03 + 0.05),
+                          (w - 0.04, rng.uniform(0.22, 0.3), rng.uniform(0.09, 0.14)), rot=(0, 0, rng.uniform(-0.12, 0.12)))
+                x += w + rng.uniform(0.02, 0.12)
+    return m.finish()
 
 
 def driftwood():
