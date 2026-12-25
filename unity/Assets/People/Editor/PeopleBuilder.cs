@@ -254,7 +254,7 @@ namespace People.EditorTools
         public static readonly Dictionary<Material, float> WasSmoothness = new Dictionary<Material, float>();
 
         /// <summary>
-        /// Townsfolk and cityfolk read wet and plastic in daylight on a phone (user photo, Dec 25, 2026, B1169): the sky
+        /// Townsfolk and cityfolk read wet and plastic in daylight on a phone (user photo, Dec 25, 2026, B1450): the sky
         /// shone off skin, hair cards and shirts. Matte skin, hair and cloth; eyes and corneas (0.8 and up) keep their shine.
         /// The player's rider and the merfolk keep their own values.
         /// </summary>

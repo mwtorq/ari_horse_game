@@ -212,11 +212,11 @@ namespace CityLife.EditorTools
         const float RoadHalf = 7f;
 
         /// <summary>People who would still stand on a street's asphalt after <see cref="OffTheStreets"/>: the build
-        /// fails on any (RanchBuild, after the stills; B1169).</summary>
+        /// fails on any (RanchBuild, after the stills; B1451).</summary>
         public static readonly List<string> StreetStanders = new List<string>();
 
         /// <summary>
-        /// Nobody stands about on the asphalt (user, Dec 25, 2026, B1169: "3 people standing in the street?"): every
+        /// Nobody stands about on the asphalt (user, Dec 25, 2026, B1451: "3 people standing in the street?"): every
         /// person who stays round a spot (PersonWander: the cast, the city's standing groups, the children and their
         /// parents) whose spot is on a street steps back onto the paving beside it, 1.2 m in from the curb. The city's
         /// walkers only step into a street at a crossing. Returns how many moved; any still on a street go in

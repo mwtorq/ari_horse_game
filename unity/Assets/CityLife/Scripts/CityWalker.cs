@@ -219,7 +219,7 @@ namespace CityLife
         float camWait;
 
         /// <summary>
-        /// Nobody walks into the player's camera (user photo, Dec 25, 2026, B1169: a walker's face filled the screen).
+        /// Nobody walks into the player's camera (user photo, Dec 25, 2026, B1450: a walker's face filled the screen).
         /// A walker the camera is right inside is not drawn until it is clear again.
         /// </summary>
         void NearCamera()

@@ -287,7 +287,7 @@ namespace People.EditorTools
                         if (lids != null) lids.ApplyNow();
                         Face(cam, anim);
                         Shoot(anim, cam, render, Path.Combine(dir, $"people-{stem.ToLowerInvariant()}-sunlit.png"), true);
-                        // Before the matte pass (B1169), for a few of them: the old smoothness put back for one still.
+                        // Before the matte pass (B1450), for a few of them: the old smoothness put back for one still.
                         if ((stem.StartsWith("Townsfolk_") ? beforeTown : beforeShots) < 3 && PeopleBuilder.WasSmoothness.Count > 0)
                         {
                             var back = new List<(Material m, float v)>();
