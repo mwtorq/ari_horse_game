@@ -573,6 +573,7 @@ Use those only for testing a branch.
   Its sound line shows where sound goes, the device volume and how many sounds are playing.
   The Memory page also keeps the last crash line with its date, so it can still be read after the title screen's one-time notice is gone.
   Three-dot list > Memory shows how much memory the game uses now and the highest it has reached in each place, for play tests on the iPad.
+  Its details line splits the footprint into what Unity tracks, sound, and memory outside Unity (graphics driver, shaders and code), to show where a device's memory goes.
   It also counts the meshes, materials, textures, render targets, sounds and objects in memory, with how many more there are than when play settled, so anything that keeps piling up shows.
   Each building's model is held in memory only once, with no extra copies, which saves about 220 MB.
 - **Memory tiers** for smaller devices: on iPads and phones with 3 to 4 GB of memory the game lowers render scale, texture size, shadows, grass and draw distance so it stays open (sized for a 9th-gen iPad).
