@@ -558,7 +558,7 @@ namespace CameraView.EditorTools
                     if (shotCam != null && render != null && shotFrames != null && System.Array.IndexOf(shotFrames, frames) >= 0)
                     {
                         float fov0 = shotCam.fieldOfView;
-                        shotCam.transform.SetPositionAndRotation(cam, Quaternion.LookRotation(focusSmooth + Vector3.up * solver.LookLift - cam, Vector3.up));
+                        shotCam.transform.SetPositionAndRotation(cam, Quaternion.LookRotation(solver.LookPoint(focusSmooth, cam) - cam, Vector3.up));
                         shotCam.nearClipPlane = Mathf.Max(0.1f, solver.NearClip);
                         for (int k = 0; k < 60; k++) ViewComfort.Apply(shotCam, solver.FovAdd, dt);
                         render(shotCam, $"{stem}-{mode}-{frames}.png");

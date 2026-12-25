@@ -717,7 +717,7 @@ namespace Ranch
             // Walls, buildings, hills and tree crowns never come between the camera and the rider (B560-B562).
             view.position = viewSolver.Solve(camFocus, mount.transform.eulerAngles.y + rideYaw, ridePitch, dist, mount.transform, transform, dt);
             // Under trees it aims a little higher and cuts away the leaves right at the lens (B1407).
-            view.rotation = Quaternion.LookRotation(camFocus + Vector3.up * viewSolver.LookLift - view.position, Vector3.up);
+            view.rotation = Quaternion.LookRotation(viewSolver.LookPoint(camFocus, view.position) - view.position, Vector3.up);
             CameraView.ViewComfort.Apply(viewCam != null ? viewCam : (viewCam = view.GetComponent<Camera>()), viewSolver.FovAdd, dt);
             CameraView.ViewComfort.NearWanted = viewSolver.NearClip;
             if (viewCam != null && !RanchHouse.CameraInside) viewCam.nearClipPlane = Mathf.Max(0.1f, viewSolver.NearClip);

@@ -42,13 +42,22 @@ namespace CameraView
         /// <summary>How far above the rider the camera aims: under trees a little higher, so more of the way
         /// ahead is on screen.</summary>
         public float LookLift => lookLift;
+        /// <summary>How far past the rider the camera aims, along the way it looks (under trees, so the path ahead
+        /// is in the middle of the screen rather than the canopy above the rider).</summary>
+        public float LookAhead => lookAhead;
+        /// <summary>The point the camera should look at, for a camera at cam following focus.</summary>
+        public Vector3 LookPoint(Vector3 focus, Vector3 cam)
+        {
+            Vector3 flat = focus - cam; flat.y = 0f;
+            return focus + Vector3.up * lookLift + (flat.sqrMagnitude > 0.01f ? flat.normalized * lookAhead : Vector3.zero);
+        }
         /// <summary>True while the rider is under trees (for the CI log).</summary>
         public bool InWoods => woods;
-        float nearClip = 0.1f, lookLift;
+        float nearClip = 0.1f, lookLift, lookAhead;
         bool woods;
 
         /// <summary>Forget the last pose (after a jump cut, mounting, a map trip).</summary>
-        public void Reset() { yawOff = pitchOff = targetYaw = targetPitch = 0f; dist = -1f; yawVel = pitchVel = distVel = waitBetter = 0f; hasLastFocus = false; plainFor = 0f; nearClip = 0.1f; lookLift = 0f; woods = false; }
+        public void Reset() { yawOff = pitchOff = targetYaw = targetPitch = 0f; dist = -1f; yawVel = pitchVel = distVel = waitBetter = 0f; hasLastFocus = false; plainFor = 0f; nearClip = 0.1f; lookLift = lookAhead = 0f; woods = false; }
 
         // Room for every hit: when a cast hits more than the buffer holds, the physics engine keeps an arbitrary
         // subset, so the nearest wall could be dropped and the same ride came out differently from build to build.
@@ -101,8 +110,8 @@ namespace CameraView
                     float score = (1f - clear / want) * 4f        // a short view: the camera would be pushed in
                                   + (clear < shortest ? 3f : 0f)      // so close the rider would fill the screen
                                   + leaves * (woods ? 0.7f : 2.6f)    // branches in the way (all round, in a wood)
-                                  + (woods ? Mathf.Abs(p - WoodsPitch) / 15f * 1.2f    // in a wood: level, at the rider's head height
-                                             + Mathf.Abs(dy) / 90f * 1.3f : 0f)        // and behind, looking the way they go
+                                  + (woods ? Mathf.Abs(p - WoodsPitch) / 15f * 1.2f    // in a wood: low, under the leaves
+                                             + Mathf.Abs(Mathf.Abs(dy) - WoodsYaw) / 90f * 1.6f : 0f)   // and just off behind, looking past the horse
                                   + edges * 1.6f                      // a post or wall edge right by the lens
                                   + body * 2.5f                       // a rail or beam across the horse below the sight line
                                   + roofed * 3.5f                     // inside a building while the rider is outside
@@ -164,7 +173,10 @@ namespace CameraView
             return SolveSmooth(focus, yaw, pitch, want, ignoreA, ignoreB, dt);
         }
 
-        const float WoodsPitch = 4f, WoodsDistance = 4.2f;
+        // In a wood the camera goes low, under the leaves (about 1.2 m up), a little to one side of the horse so
+        // the way ahead shows past its shoulder (CI run 51706203274: at head height, 2.1 m up, the whole screen
+        // was leaves; down low but swung out to the side, as before, you saw the horse side-on).
+        const float WoodsPitch = -10f, WoodsYaw = 22f, WoodsDistance = 4.4f;
         float heldScore = float.MaxValue, heldClear, heldLeaves, plainFor;
         bool plainFree;
 
@@ -229,9 +241,10 @@ namespace CameraView
             float tight = Mathf.InverseLerp(want * 0.75f, shortest, dist);
             float ease = 1f - Mathf.Exp(-3f * dt);
             fovAdd = Mathf.Lerp(fovAdd, Mathf.Max(tight * 12f, woods ? 8f : 0f), ease);
-            nearClip = Mathf.Lerp(nearClip, woods ? Mathf.Clamp(dist - 2.4f, 0.1f, 1.6f) : 0.1f, 1f - Mathf.Exp(-6f * dt));
+            nearClip = Mathf.Lerp(nearClip, woods ? Mathf.Clamp(dist - 3.2f, 0.1f, 0.9f) : 0.1f, 1f - Mathf.Exp(-6f * dt));
             if (nearClip > dist - 2.2f) nearClip = Mathf.Max(0.1f, dist - 2.2f);       // never clip the rider
-            lookLift = Mathf.Lerp(lookLift, woods ? 0.6f : 0f, ease);
+            lookLift = Mathf.Lerp(lookLift, woods ? -0.35f : 0f, ease);
+            lookAhead = Mathf.Lerp(lookAhead, woods ? 6f : 0f, ease);
             return focus + d * dist;
         }
 
@@ -344,7 +357,7 @@ namespace CameraView
         /// <summary>How far the camera ball can travel from focus along dir (up to length) before it touches
         /// something solid that is not the rider, the horse or the vehicle.</summary>
         public float Clear(Vector3 focus, Vector3 dir, float length, Transform ignoreA, Transform ignoreB)
-            => ClearWith(focus, dir, length, radius, ignoreA, ignoreB);
+            => Mathf.Min(ClearWith(focus, dir, length, radius, ignoreA, ignoreB), Mathf.Max(0.2f, Canopy.TrunkFree(focus, dir, length, radius) - 0.05f));
 
         float ClearWith(Vector3 focus, Vector3 dir, float length, float ball, Transform ignoreA, Transform ignoreB)
         {
