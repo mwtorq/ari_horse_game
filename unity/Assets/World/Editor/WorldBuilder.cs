@@ -762,6 +762,7 @@ namespace World.EditorTools
                     ("world-city-horse-market-yard", new Vector2(3160.0f, 2890.0f), new Vector2(3090.0f, 2975.0f), 6.0f),
                     ("world-city-horse-market-hall", new Vector2(3084.0f, 2981.0f), new Vector2(3117.0f, 2981.0f), 1.8f),
                     ("world-city-horse-market-ring", new Vector2(3109.0f, 2995.5f), new Vector2(3109.0f, 2981.0f), 4.2f),   // from the top of the side stand, down onto the sale ring
+                    ("world-city-horse-market-drive", new Vector2(3073.0f, 2942.5f), new Vector2(3117.0f, 2949.0f), 1.8f),   // down the drive between the hall and the barns: traders' canopies, hitching rails
                     ("world-city-horse-market-barn", new Vector2(3083.5f, 2929.0f), new Vector2(3117.0f, 2929.0f), 1.7f),
                     ("world-city-horse-market-paddocks", new Vector2(3133.0f, 2982.0f), new Vector2(3177.0f, 2975.0f), 2.0f),
                     ("world-city-horse-market-arena", new Vector2(3131.0f, 2938.0f), new Vector2(3157.0f, 2913.0f), 2.2f),
@@ -848,6 +849,8 @@ namespace World.EditorTools
                     ("world-west-boardwalk", new Vector2(-3560.0f, 1357.0f), new Vector2(-3505.0f, 1395.0f), 2.1f),
                     ("world-west-mission", new Vector2(-2396.3f, -2198.2f), new Vector2(-2397.3f, -2171.7f), 1.8f),
                     ("world-west-line-camp", new Vector2(-3950.0f, -1845.0f), new Vector2(-4003.0f, -1882.0f), 2.2f),
+                    ("world-west-line-camp-yard", new Vector2(-3972.0f, -1858.0f), new Vector2(-4004.0f, -1876.0f), 1.8f),
+                    ("world-west-spring-pond", new Vector2(-3751.0f, -1646.0f), new Vector2(-3800.0f, -1638.0f), 1.7f),
                     ("world-west-spring", new Vector2(-3735.0f, -1702.0f), new Vector2(-3780.0f, -1640.0f), 2.0f),
                     ("world-west-bluffs", new Vector2(-3690.0f, -2110.0f), new Vector2(-3640.0f, -2262.0f), 2.2f),
                     ("world-west-air", new Vector2(-2900.0f, -1900.0f), new Vector2(-3700.0f, -1000.0f), 260.0f),
