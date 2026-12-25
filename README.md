@@ -245,6 +245,7 @@ Each sport has a venue out in the countryside, with a host:
   - The chairs have turned legs, seat pads and slatted backs, and the tower lobbies have paintings between brass sconces above their panelling.
   - The paintings in the museum, galleries, lobbies and halls are oil paintings: landscapes with clouds, hills, rivers and trees, seascapes with sailing ships, portraits in the old-master style and still lifes, with brush texture and an aged varnish, instead of flat color blocks.
   - No painting, rail, case or plant stands in a landmark doorway: the build checks every doorway and fails if anything blocks one.
+  - The check covers the whole height of each opening, so a slab or frame hanging into the top of an arch fails it too, and the museum's fossil slab now hangs clear of its gallery arch.
   - Every upper-level shop of Westgate Mall has its own door beside a glazed window, and the palms, shelves, window bases and windows that stood in mall, City Hall and department store doorways have moved aside.
   - City Hall, the Post Office and the Police Station have stone slab floors instead of checkerboards, and the mall has a gold-edged welcome panel at its doors.
   - The lamps in the big halls reach across the whole room, so the far ends of the station, cathedral, mall and arenas are lit too.
