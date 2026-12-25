@@ -428,8 +428,10 @@ Looking up, the sea's surface glows with rippling light and a soft sun spot.
 Kelp sways slowly in the current, deep olive at the root and golden at the tips, with the sun shining through its blades, and the coral is bright reef pink.
 Red Rock Canyon's ground is drawn in broad terracotta planes, and its steep walls show layers of strata.
 In the new style, steep banks such as the Red Bluffs show their rock and sand at its true size instead of stretched into smooth streaks down the slope.
+The Red Bluffs' steep sandstone is a deep terracotta, so the ledges set into it look like part of the same rock.
 The tundra's snow is drawn in white drifts with blue hollows all year.
 Streets in town and the city are a drawn mid gray.
+Painted house walls are one even color, even the deep red ones.
 After dark, windows and lamps glow a warm yellow in the new style.
 On devices that draw without HDR, such as 3 GB iPads, the new style rolls its brightest colors off softly instead of cutting them to white.
 On iPhones and other devices the new style's drawn ground now always draws, where before it could vanish and leave a flat pale blue under everything.
