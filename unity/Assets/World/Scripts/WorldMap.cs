@@ -59,6 +59,9 @@ namespace World
             if (show && !instance.loaded) instance.Load();
             IsOpen = show;
             instance.whole = show;
+            // The HUD under the map stays covered for the whole still, not just a quarter second after the map last
+            // drew: a slow still let the clock draw under the map's names in its second pass (B1443).
+            Ranch.RanchHud.CoverForStill(show);
         }
 
         static WorldMap Find()
@@ -188,6 +191,7 @@ namespace World
 
         readonly System.Collections.Generic.List<int> cluster = new System.Collections.Generic.List<int>();     // found places under one tap
         readonly System.Collections.Generic.List<Rect> labelRects = new System.Collections.Generic.List<Rect>();
+        readonly System.Collections.Generic.List<Rect> markerRects = new System.Collections.Generic.List<Rect>();
         readonly Rect[] labelTry = new Rect[4];         // where a name may go round its marker
 
         Rect ClusterRect(Rect box, float u)
@@ -605,8 +609,11 @@ namespace World
             if (!IsOpen) { DrawMap(); return; }
             Ranch.RanchHud.Cover();
             Ranch.RanchHud.MenuDraws(true);
+            // The map lays out its own names round their squares; nothing on it is moved by the HUD's free-space
+            // search (that put the title and names on top of places, B1443), and a clash still fails the HUD stills.
+            HorseChapter.UiLook.HudSpace.Hold = true;
             try { DrawMap(); }
-            finally { Ranch.RanchHud.MenuDraws(false); }
+            finally { Ranch.RanchHud.MenuDraws(false); HorseChapter.UiLook.HudSpace.Hold = false; }
         }
 
         void DrawMap()
@@ -646,6 +653,10 @@ namespace World
                 button = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
             }
             float sw = GameScreen.width, sh = GameScreen.height;
+            // A solid page under the whole map screen: no game view above or below the map (B1446).
+            GUI.color = new Color(0.09f, 0.11f, 0.10f, 1f);
+            GUI.DrawTexture(new Rect(0f, 0f, sw, sh), pixel);
+            GUI.color = Color.white;
             var safe = GameScreen.safeArea;
             var area = new Rect(safe.x, sh - safe.yMax, safe.width, safe.height);      // GUI space has y down
             // sized from the shorter side, so an upright phone gets the same small header as a sideways one (B512)
@@ -705,6 +716,7 @@ namespace World
             }
 
             labelRects.Clear();
+            markerRects.Clear();
             // two passes: every marker first, then the names on top (the chosen place first, so it always gets its name)
             for (int pi = 0; pi < places.Length; pi++)
             {
@@ -721,6 +733,7 @@ namespace World
                     GUI.color = Color.white;
                     Ranch.RanchHud.Shape(new Rect(s.x - d - 4f, s.y - d - 4f, 2f * d + 8f, 2f * d + 8f), pixel);
                 }
+                markerRects.Add(new Rect(s.x - d - 1f, s.y - d - 1f, 2f * d + 2f, 2f * d + 2f));
                 GUI.color = new Color(0f, 0f, 0f, 0.85f);
                 Ranch.RanchHud.Shape(new Rect(s.x - d - 1f, s.y - d - 1f, 2f * d + 2f, 2f * d + 2f), pixel);
                 GUI.color = can ? new Color(1f, 0.92f, 0.55f, 1f) : new Color(0.72f, 0.72f, 0.7f, 1f);
@@ -733,6 +746,12 @@ namespace World
                 }
             }
             ExtraMarkers?.Invoke(ToScreen, u);
+            // the red arrow that marks you is drawn over the names, so no name goes under it (B1443: it hid Central Park)
+            if (v != null && vp.x >= x0 && vp.x <= x0 + span && vp.z >= z0 && vp.z <= z0 + span)
+            {
+                var me = ToScreen(vp.x, vp.z);
+                markerRects.Add(new Rect(me.x - u * 0.8f, me.y - u * 0.8f, u * 1.6f, u * 1.6f));
+            }
             for (int k = -1; k < places.Length; k++)
             {
                 int pi = k < 0 ? picked : k;
@@ -751,6 +770,9 @@ namespace World
                 labelTry[1] = new Rect(cxl, s.y - d - lh, lw, lh);
                 labelTry[2] = new Rect(Mathf.Min(s.x + d + 2f, Mathf.Max(box.x, box.xMax - lw)), cyl, lw, lh);
                 labelTry[3] = new Rect(Mathf.Max(box.x, s.x - d - 2f - lw), cyl, lw, lh);
+                // every name stays inside the map, never up in the title row with its buttons (B1443)
+                for (int ti = 0; ti < labelTry.Length; ti++)
+                    labelTry[ti].y = Mathf.Clamp(labelTry[ti].y, box.y, Mathf.Max(box.y, box.yMax - lh));
                 var r = labelTry[0];
                 bool clash = pi != picked;
                 if (clash)
@@ -759,6 +781,9 @@ namespace World
                         r = labelTry[ti];
                         clash = false;
                         for (int q = 0; q < labelRects.Count && !clash; q++) clash = labelRects[q].Overlaps(r);
+                        // nor on another place's square (B1443: names sat on the City and Racetrack squares)
+                        for (int q = 0; q < markerRects.Count && !clash; q++)
+                            clash = markerRects[q].Overlaps(r) && !markerRects[q].Contains(s);
                     }
                 if (clash) continue;                                  // no room on any side: its name is in the list a tap opens
                 labelRects.Add(r);
@@ -784,11 +809,13 @@ namespace World
             // room (it used to be drawn under the buttons on an upright phone, B512)
             float bh = Mathf.Min(bar - u * 0.6f, u * 1.9f);
             float bw = Mathf.Min(u * 5.2f, (box.width - u * 0.4f) * 0.3f);
-            var closeR = new Rect(box.xMax - bw, area.y + (bar - bh) / 2f, bw, bh);
+            // a small margin from the screen's edge, so Close is never cut off (B1443)
+            var closeR = new Rect(Mathf.Min(box.xMax, area.xMax - u * 0.3f) - bw, area.y + (bar - bh) / 2f, bw, bh);
             var wholeR = new Rect(closeR.x - bw - u * 0.4f, closeR.y, bw, bh);
-            float titleW = wholeR.x - box.x - u * 0.4f;
+            float titleX = Mathf.Max(box.x, area.x + u * 0.3f);       // in from the screen's edge (B1443)
+            float titleW = wholeR.x - titleX - u * 0.4f;
             if (titleW >= title.CalcSize(new GUIContent("World Map")).x)
-                Ranch.RanchHud.Label(new Rect(box.x, area.y + u * 0.2f, titleW, bar - u * 0.4f), "World Map", title);
+                Ranch.RanchHud.Label(new Rect(titleX, area.y + u * 0.2f, titleW, bar - u * 0.4f), "World Map", title);
             // the hidden unlock (B1102, user: "need a secret code ... to unlock all world map landmarks"): tap the
             // title row, left of the buttons, 7 times quickly
             var secretR = new Rect(box.x, area.y, Mathf.Max(0f, wholeR.x - box.x - u * 0.4f), bar);
