@@ -595,7 +595,30 @@ def hay_barn(m):
     m.box("t_corr", ((xa + xb) / 2, (ya + yb) / 2, 4.3), (16.4, yb - ya + 1.2, 0.1), rot=(0, math.radians(3.0), 0))
     m.box("t_wood", ((xa + xb) / 2, (ya + yb) / 2, 4.05), (15.6, 0.25, 0.3))
     m.box("c_concrete", ((xa + xb) / 2, (ya + yb) / 2, 0.02), (xb - xa, yb - ya, 0.04))
-    bales(m, xa + 2.0, ya + 1.5, 9, 12, 6, z0=0.04)
+    # B1088: the stack steps down toward the open front, as one is used from the front, with a few loose bales
+    # on the steps; the roof gets purlins, a fascia and knee braces on the posts, so the barn is no longer a slab on sticks
+    for i, nz in enumerate((2, 3, 4, 5, 6, 6, 6, 6, 6)):
+        bales(m, xa + 2.0 + i * 1.1, ya + 1.5, 1, 12, nz, z0=0.04)
+    for (lx, ly, lz, lr) in ((xa + 2.1, ya + 3.0, 0.88 + 0.04, 0.4), (xa + 3.3, ya + 6.4, 1.30 + 0.04, -0.3),
+                             (xa + 0.6, ya + 4.2, 0.25, 1.2), (xa + 4.4, ya + 2.2, 1.72 + 0.04, 0.15)):
+        m.box("t_hay", (lx, ly, lz), (1.05, 0.52, 0.42), rot=(0, 0, lr))
+    m.box("t_hay", (xa + 1.0, ya + 5.5, 0.045), (3.0, 4.0, 0.01))        # loose hay on the floor
+    ang_ = math.radians(3.0)
+    zr = lambda xx: 4.3 - (xx - (xa + xb) / 2) * math.tan(ang_) - 0.12
+    for k in range(6):                                                  # purlins under the sheets
+        xx = xa - 0.2 + k * (xb - xa + 0.4) / 5
+        m.box("t_wood", (xx, (ya + yb) / 2, zr(xx)), (0.12, yb - ya + 0.6, 0.18))
+    for xx in (xa, xb):
+        hz = 4.6 if xx == xa else 3.8
+        for k in range(5):
+            yy = ya + k * (yb - ya) / 4
+            for e in (-1, 1):                                           # knee braces from the posts to the beam
+                if (k == 0 and e < 0) or (k == 4 and e > 0):
+                    continue
+                m.beam("t_wood_old", (xx, yy, hz - 1.0), (xx, yy + e * 1.0, hz - 0.1), 0.12)
+        m.box("t_wood", (xx, (ya + yb) / 2, hz - 0.08), (0.25, yb - ya + 0.3, 0.25))   # eave beam on the posts
+    m.box("t_white", (xa - 0.62, (ya + yb) / 2, zr(xa - 0.62) + 0.12), (0.05, yb - ya + 1.2, 0.24))   # fascia
+    m.box("t_white", (xb + 0.62, (ya + yb) / 2, zr(xb + 0.62) + 0.12), (0.05, yb - ya + 1.2, 0.24))
     bales(m, xa + 2.0, ya + 10.0, 6, 14, 4, z0=0.04, turn=True)
     for k in range(4):
         m.box("t_hay", (xa + 3.0 + k * 1.15, yb - 2.0, 0.25), (1.05, 0.52, 0.42), rot=(0, 0, 0.2 * k))
