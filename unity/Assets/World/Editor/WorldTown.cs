@@ -265,6 +265,23 @@ namespace World.EditorTools
                 if (water != null) break;
             }
             if (water == null) Debug.LogWarning("[World] river: WorldWater material missing");
+            // B1202: ponds, lakes and rivers get their own copy of the water, which takes its depth from the ribbon
+            // (0 at the banks, deepest in the middle) instead of the sea's 9 m-a-texel depth map, and has finer,
+            // calmer ripples than the open sea.
+            if (water != null)
+            {
+                var fresh = new Material(water) { name = "WorldFreshWater" };
+                fresh.SetFloat("_Fresh", 1f);
+                fresh.SetFloat("_Tiling", 0.09f);
+                fresh.SetFloat("_Speed", 0.01f);
+                fresh.SetFloat("_Glint", 0.9f);
+                // A pond over a muddy, weedy bed reads darker and greener than sea shallows over sand.
+                fresh.SetColor("_Shallow", new Color(0.18f, 0.31f, 0.27f));
+                fresh.SetColor("_Deep", new Color(0.03f, 0.09f, 0.08f));
+                Directory.CreateDirectory(Gen + "/Materials");
+                AssetDatabase.CreateAsset(fresh, Gen + "/Materials/WorldFreshWater.mat");
+                water = fresh;
+            }
             var pts = new List<Vector4>();
             int n = 0, ponds = 0;
             foreach (var rv in rivers)
@@ -273,6 +290,7 @@ namespace World.EditorTools
                 int count = f.Length / 4;
                 if (count < 2) continue;
                 var v = new List<Vector3>();
+                var uv = new List<Vector2>();
                 var tri = new List<int>();
                 for (int i = 0; i < count; i++)
                 {
@@ -282,17 +300,21 @@ namespace World.EditorTools
                     int a = Mathf.Max(0, i - 1), b = Mathf.Min(count - 1, i + 1);
                     var d = new Vector3(f[b * 4] - f[a * 4], 0f, f[b * 4 + 2] - f[a * 4 + 2]).normalized;
                     var side = new Vector3(-d.z, 0f, d.x);
-                    v.Add(c - side * w);
-                    v.Add(c + side * w);
+                    // three across: bank, middle, bank; the middle carries the depth (B1202), the banks none
+                    float mid = Mathf.Clamp(0.35f + 0.08f * f[i * 4 + 3], 0.6f, 1.6f);
+                    v.Add(c - side * w); uv.Add(new Vector2(0f, 0f));
+                    v.Add(c); uv.Add(new Vector2(mid, 0f));
+                    v.Add(c + side * w); uv.Add(new Vector2(0f, 0f));
                     if (i > 0)
                     {
-                        int k = 2 * i;
-                        tri.AddRange(new[] { k - 2, k - 1, k, k, k - 1, k + 1 });
+                        int k = 3 * i, p = k - 3;
+                        tri.AddRange(new[] { p, p + 1, k, k, p + 1, k + 1, p + 1, p + 2, k + 1, k + 1, p + 2, k + 2 });
                     }
                 }
                 var mesh = new Mesh { name = "River" + n };
                 if (v.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
                 mesh.SetVertices(v);
+                mesh.SetUVs(0, uv);
                 mesh.SetTriangles(tri, 0);
                 mesh.RecalculateNormals();
                 var nrm = new Vector3[v.Count];

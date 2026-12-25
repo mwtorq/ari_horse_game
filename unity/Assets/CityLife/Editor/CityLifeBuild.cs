@@ -967,6 +967,7 @@ namespace CityLife.EditorTools
                 foreach (var smr in go.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.updateWhenOffscreen = false;
                 var w = go.AddComponent<CityWalker>();
                 w.child = child;
+                CityCarryBuild.Give(go, prefab.name, child, rnd);   // a bag, briefcase or coffee (B1168)
                 go.SetActive(false);
                 list.Add(w);
             }
@@ -1192,6 +1193,8 @@ namespace CityLife.EditorTools
                         Bake(w.GetComponent<Animator>(), 0.2f + 0.4f * k, baked, hidden);
                     }
                 }
+                // Bags, cases and cups follow the posed hands (B1168).
+                foreach (var cw in cl.walkers) if (cw != null && cw.gameObject.activeSelf) { var cc = cw.GetComponent<CityCarry>(); if (cc != null) cc.Place(); }
                 // A rider at the curb on the first street, walking toward the crossing.
                 Vector3 riderAt = c0;
                 if (horse != null && streets.Count > 0)

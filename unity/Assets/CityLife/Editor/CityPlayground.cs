@@ -21,7 +21,7 @@ namespace CityLife.EditorTools
         const float Top = 2.4f, Deck = 1.5f, SeatY = 0.5f;
         const string GenDir = "Assets/CityLife/Generated";
 
-        class Kit
+        internal class Kit
         {
             public readonly List<Vector3> v = new List<Vector3>();
             public readonly List<Vector3> n = new List<Vector3>();
