@@ -773,6 +773,7 @@ Use those only for testing a branch.
   At home, "Pack feed and water" on the three-dot list fills your bag with up to 4 scoops of grain, 8 hay flakes and 6 water jugs (twice what it takes to fill a horse from empty), and "Feed and water" feeds and waters your horse from the bag in the middle of a long ride.
 - **Tack per horse,** set in the tack room: saddle or bareback, and a running martingale that comes free with every saddle (on or off).
 - **Wading and swimming** in the sea, slower in deep water, with water steps and splashes.
+  Lakes, rivers, creeks and ponds are water too: you and your horse wade into them, slow down, and swim at the surface where they are deep, instead of walking across the top.
   You walk or ride straight out over the sand; a bank that holds you sets you on top of it.
   A thirsty horse standing in shallow water lowers its head and drinks.
 - **Scuba set** (sold at Mark's Equipment): Dive and Up buttons take a swimmer down to the sea bed.
@@ -803,6 +804,10 @@ Use those only for testing a branch.
 ### Rider
 - **On foot:** one finger moves you, always at a full run, and people on foot never tire.
   The only fixed buttons on foot are Menu, the three dots and Bag.
+- **Jumping on foot:** facing a low fence, a log, a rock or a bale with room to land past it, a Jump button shows and carries you over in one arc, a quick hop for something low and a slower vault over a fence rail up to about 4 feet.
+  Walls, horses, people and anything taller stay in the way.
+- **Ice is slippery:** on the frozen lake and on the ponds frozen in winter, you and your horse are slow to get going, slow to stop and slide on when you turn.
+  Frozen ponds bear your weight, so you walk out on the ice instead of wading.
 - **Clothes at Ray's Clothing:** everyday clothes (flannel shirt, tees, cable sweater, jeans) and show clothes (show coats, dressage coat, show shirts, breeches, paddock boots).
   Wear a piece at once, or mark show pieces "For shows" to change into your show outfit when a round starts.
   Both stores show their clothes as picture cards, each piece drawn in its own color.
