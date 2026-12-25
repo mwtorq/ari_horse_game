@@ -300,10 +300,10 @@
   },
   {
    "model": "LM_DowntownTower",
-   "text": "DOWNTOWN OFFICE TOWE",
+   "text": "DOWNTOWN OFFICE TOWER",
    "ink": "g_black",
    "back": "t_plaster",
-   "hgt": 0.38,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 8.88
   },

@@ -278,6 +278,7 @@ Farther out:
   The aquarium's tanks and ocean tunnel have rounded rocks and branching coral instead of cubes, its two sharks have smooth bodies with tall back fins and tails, a ray has a whip tail, and the tunnel ends at a window into the deep tank instead of a bare wall.
   The Post Office queue lane has a bordered red runner between brass posts with a sagging velvet rope.
   The tower lobbies' seating groups sit on a bordered rug round an oak coffee table with a glass top, books and a brass bowl, with lit lamps on side tables.
+  Their lifts have brushed steel doors, their security gates are steel posts with card readers and glass flaps, their runners have walnut borders and gilt-outlined lozenges, and each tower's full name fits the band over the lifts.
   The Old Town Tavern has framed hunting and horse prints along its back wall and a shelf under its horse brasses.
   Its fireplace is coursed stone round a sooty firebox on a raised hearth, with logs burning on an iron grate, firelight on the floor, a chimney breast to the ceiling and an oak mantel with candlesticks and a clock.
   Its back bar holds rows of green, amber, clear and ruby bottles under a green OLD HORSESHOE board with gilt letters, and the bar stools stand on three legs with brass foot rings beside a brass foot rail.

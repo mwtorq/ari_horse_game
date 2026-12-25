@@ -818,14 +818,15 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
     cw, cd = min(11.0, 2 * RX - 6.0), min(7.0, D * 0.25)                 # the lift core near the back
     ccy = y1 - cd / 2 - 3.0
     m.box("t_plaster", (0, ccy, HH / 2), (cw, cd, HH))
-    lifts(m, 0, ccy - cd / 2, 0.0, n=lift_n, gap=cw / lift_n, face=-1, frame=frame)
+    lifts(m, 0, ccy - cd / 2, 0.0, n=lift_n, gap=cw / lift_n, face=-1, frame=frame, door="t_steel")   # B1297: steel, not black
     m.box("g_black", (0, ccy - cd / 2 - 0.04, 3.4), (2.6, 0.04, 0.5))         # floor directory
     for q in range(5):
         m.box("t_white", (0, ccy - cd / 2 - 0.07, 3.25 + q * 0.07), (2.2, 0.01, 0.025))
     narrow = RX < 9.8                                                     # a slim tower: the lounge goes beside a narrower runner
     # B1274 (Unity stills: a flat red or blue sheet): a patterned runner with a dark border, a gilt line and lozenges
     runner(m, 0, (y0 + ccy - cd / 2) / 2, 0.0, 2.4 if narrow else 4.0, (ccy - cd / 2 - y0) - 3.0,
-           field="t_red" if seed % 2 else "t_blue", border="g_black", line=frame, axis='y')
+           field="t_red" if seed % 2 else "t_blue", border="t_wood_old", line=frame, axis='y', motif_mat="t_wood_old",
+           inner_line=True)                                     # B1297: black lozenges read as holes in Unity
     desk(m, -RX + 3.2, ccy - cd / 2 - 3.0, 0.0, w=3.8, d=0.9, h=1.1, mat="t_wood", top="t_plaster", screens=2)
     chair(m, -RX + 3.2, ccy - cd / 2 - 2.2, 0.0, rot=math.pi, mat="g_leather")
     lx = RX - 2.0 if narrow else RX - 5.2
@@ -858,12 +859,19 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
     # security gate posts and a mat at each door
     title = LANDMARKS.get(name, (name, None))[0].upper()
     m.box("t_plaster", (0, ccy - cd / 2 - 0.05, HH - 0.9), (cw, 0.1, 1.0))
-    text(m, title[:20], 0, ccy - cd / 2 - 0.11, HH - 0.9, 0.38 if HH > 6 else 0.3, "g_gold", depth=0.02)
+    th = 0.38 if HH > 6 else 0.3                                  # B1297: the whole name, sized to fit the band
+    th = max(0.2, min(th, 0.9 * (cw - 1.3) / (0.914 * len(title) - 0.2)))   # clear of the core pilasters
+    text(m, title, 0, ccy - cd / 2 - 0.11, HH - 0.9, th, "g_gold", depth=0.02)
     for sx in (-1, 1):
         m.box("t_plaster", (sx * (cw / 2 - 0.3), ccy - cd / 2 - 0.05, HH / 2), (0.6, 0.1, HH))
     for k in range(4):                                                    # security gate posts in front of the lifts
         tx = -1.8 + k * 1.2
-        m.box("t_iron", (tx, ccy - cd / 2 - 2.0, 0.5), (0.2, 1.0, 1.0))
+        m.box("t_steel", (tx, ccy - cd / 2 - 2.0, 0.5), (0.2, 1.0, 1.0))   # B1297: brushed steel gate posts
+        m.box("g_black", (tx, ccy - cd / 2 - 2.45, 1.0), (0.16, 0.1, 0.02))  # the card reader on top
+        m.box("lamp_bulb", (tx, ccy - cd / 2 - 2.45, 1.012), (0.06, 0.04, 0.005))
+        if k < 3:
+            for e in (-1, 1):                                      # glass flaps across each lane
+                m.box("t_pane", (tx + 0.6 + e * 0.28, ccy - cd / 2 - 2.0, 0.75), (0.36, 0.02, 0.5))
     for x, dw, dh in doors:
         m.box("g_black", (x, y0 + 0.9, 0.02), (dw + 0.4, 1.4, 0.02))
     # warm the gray lobbies (Unity stills, run 51504107870): wood panelling to door height round the main hall,
