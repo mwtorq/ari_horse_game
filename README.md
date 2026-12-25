@@ -686,7 +686,6 @@ Use those only for testing a branch.
   - After waking, "Out to porch" takes you straight to the front porch.
   - Daylight follows the season: summer stays bright through the afternoon, with sunset until 9 PM and full dark at 11 PM, and winter days are shorter.
   - Morning birds, a dawn rooster, and owls and crickets at night follow the clock.
-  - Nights at the ranch are quiet: single owl hoots and crickets, with no far-off yips or calls that could pass for people talking.
 - **Seasons:** four seasons of one game month (28 game days, four weeks) each, so a game year is four months, starting on spring, day 1.
   - The clock shows the season and its day, and the year from the second year on.
   - Championship Grand Finals still come every three game weeks.
