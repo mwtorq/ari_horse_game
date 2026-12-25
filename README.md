@@ -337,6 +337,7 @@ Each sport has a venue out in the countryside, with a host:
   - Its statue of Justice is a robed marble figure, blindfolded in gold, holding up brass scales and a sword point down, on a plinth with a JUSTICE plate.
   - The Public Library's tall front windows are clear glass, and a green runner leads from the doors to the loans desk.
   - The Opera House foyer has a marble floor with slate diamonds instead of a checkerboard, and a patterned red runner instead of a flat red sheet.
+  - The runner stops short of the slate diamonds, so none of them shows as a dark half-diamond along its edge.
   - Its marble has pale joints, and the runner has a walnut border, a second gilt line and walnut lozenges outlined in gilt.
   - The Grand Theater's front is a real theater facade: a rusticated stone ground storey with carved door surrounds and lit poster cases, tall arched windows with keystones and little balconies behind a colonnade with bases and capitals, a dentil cornice, a balustraded parapet and a pediment with a gilt roundel.
   - Its doors to the stalls are pairs of padded red leather leaves in oak frames, studded in brass, with round windows, push plates and moulded architraves under gilt STALLS signs.
