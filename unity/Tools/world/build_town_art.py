@@ -3321,6 +3321,7 @@ def c_windpump():
     for sx, sy in corners:
         m.beam("t_iron", leg(sx, sy, 0.0), leg(sx, sy, H), 0.09)
         m.box("t_stone", (sx * b0, sy * b0, -0.1), (0.45, 0.45, 0.4))            # concrete footings
+        m.beam("t_rust", leg(sx, sy, 0.0), leg(sx, sy, 0.45), 0.1)                # rusted leg feet
     lv = [0.0, 2.6, 4.9, 6.9, 8.6, H]
     for i, z in enumerate(lv[1:], 1):                                             # girts and X braces on each face
         for j in range(4):
@@ -3356,12 +3357,14 @@ def c_windpump():
     m.beam("t_iron", (0, 0.4, hz), (0, 2.7, hz + 0.1), 0.06)                      # the tail boom and vane
     m.box("t_corr", (0, 3.0, hz + 0.15), (0.02, 1.3, 0.75))
     m.beam("t_iron", (0, 0, hz - 0.3), (0, 0, 0.6), 0.03)                         # pump rod to the pump at the foot
-    m.cyl("t_iron", (0, 0, 0.0), 0.1, 0.9, sides=8)
-    m.beam("t_iron", (0, 0, 0.75), (0, -1.3, 0.75), 0.07)                          # spout over the stock tank
+    m.cyl("t_rust", (0, 0, 0.0), 0.1, 0.9, sides=8)                               # the pump body, rusted by years of spray
+    m.beam("t_rust", (0, 0, 0.75), (0, -1.3, 0.75), 0.07)                          # spout over the stock tank
     m.cyl("t_corr", (0, -2.3, 0.0), 1.25, 0.7, sides=24, cap=False)              # a round galvanized stock tank,
     m.cyl("t_iron", (0, -2.3, 0.66), 1.27, 0.06, sides=24, cap=False)            # its rolled rim
     m.cyl("t_water", (0, -2.3, 0.52), 1.22, 0.02, sides=24)                       # and the water in it
     m.cyl("t_iron", (0, -2.3, 0.0), 1.24, 0.04, sides=24)                         # its floor
+    m.cyl("t_rust", (0, -2.3, 0.0), 1.262, 0.12, sides=24, cap=False)             # a rust line where it sits wet
+    m.cyl("t_rust", (0, -2.3, 0.5), 1.262, 0.04, sides=24, cap=False)             # and a water-line stain
     m.cyl("t_stone", (0, -2.3, -0.12), 1.55, 0.14, sides=24)                      # a worn concrete apron under the tank
     m.beam("t_iron", (0.9, -3.15, 0.55), (1.25, -3.6, 0.55), 0.05)               # an overflow pipe out of the far side
     m.beam("t_iron", (1.25, -3.6, 0.55), (1.3, -3.65, 0.1), 0.05)

@@ -860,6 +860,7 @@ namespace World.EditorTools
                     ("world-west-line-camp-yard", new Vector2(-3972.0f, -1858.0f), new Vector2(-4004.0f, -1876.0f), 1.8f),
                     ("world-west-spring-pond", new Vector2(-3751.0f, -1646.0f), new Vector2(-3800.0f, -1638.0f), 1.7f),
                     ("world-west-spring", new Vector2(-3735.0f, -1702.0f), new Vector2(-3780.0f, -1640.0f), 2.0f),
+                    ("world-west-windpump-base", new Vector2(-3750.0f, -1691.0f), new Vector2(-3740.0f, -1683.0f), 1.8f),
                     ("world-west-bluffs", new Vector2(-3690.0f, -2110.0f), new Vector2(-3640.0f, -2262.0f), 2.2f),
                     ("world-west-air", new Vector2(-2900.0f, -1900.0f), new Vector2(-3700.0f, -1000.0f), 260.0f),
                     // the old sea bed's landmarks (B1113-B1119)
@@ -869,6 +870,7 @@ namespace World.EditorTools
                     ("world-seabed-willowmere", new Vector2(-2000.0f, 700.0f), new Vector2(-2000.0f, 800.0f), 2.5f),
                     ("world-seabed-willowmere-faye", new Vector2(-2010.0f, 792.0f), new Vector2(-2036.0f, 797.0f), 1.7f),
                     ("world-seabed-willowmere-lottie", new Vector2(-1990.0f, 793.0f), new Vector2(-1964.0f, 798.0f), 1.7f),
+                    ("world-seabed-willowmere-mere", new Vector2(-2006.0f, 824.0f), new Vector2(-2000.0f, 856.0f), 1.8f),
                     ("world-seabed-sunflowers", new Vector2(-942.0f, -222.0f), new Vector2(-1000.0f, -205.0f), 2.4f),
                     ("world-seabed-rodeo", new Vector2(-930.0f, 270.0f), new Vector2(-1000.0f, 225.0f), 3.0f),
                     ("world-seabed-polo", new Vector2(-2515.0f, -55.0f), new Vector2(-2500.0f, -200.0f), 3.5f),
