@@ -115,6 +115,7 @@ namespace HorseChapter.UiLook.EditorTools
             if (!HudSpace.Labeled.TryGetValue(tapNow.button, out Rect r)) { TapFails.Add($"{tapWhere}: no \"{tapNow.button}\" button drawn"); return; }
             Vector2 at = r.center;
             Ranch.RanchHud.ForgetPress();
+            Ranch.RanchHud.WatchLabel = tapNow.button; Ranch.RanchHud.WatchLog.Clear();
             // as a phone sends a tap: layout before each event, a press, a finger wobble of a pixel or two, a release
             run(EventType.Layout, at, Vector2.zero); run(EventType.MouseDown, at, Vector2.zero);
             run(EventType.Layout, at, Vector2.zero); run(EventType.MouseDrag, at + new Vector2(1f, 2f), new Vector2(1f, 2f));
@@ -123,7 +124,8 @@ namespace HorseChapter.UiLook.EditorTools
             run(EventType.Layout, at, Vector2.zero); run(EventType.Repaint, at, Vector2.zero);
             bool open = false;
             try { open = tapNow.stillOpen(); } catch (Exception e) { TapFails.Add($"{tapWhere}: {e.Message}"); return; }
-            if (open) TapFails.Add($"{tapWhere}: a tap on \"{tapNow.button}\" at {at} left it open");
+            Ranch.RanchHud.WatchLabel = null;
+            if (open) { TapFails.Add($"{tapWhere}: a tap on \"{tapNow.button}\" at {at} left it open"); foreach (var l in Ranch.RanchHud.WatchLog) Debug.Log($"[HUD] tap trace {tapWhere}: {l}"); }
             else { TapsPassed++; Debug.Log($"[HUD] tap test: {tapWhere}: \"{tapNow.button}\" closed it"); }
         }
 
@@ -252,12 +254,15 @@ namespace HorseChapter.UiLook.EditorTools
                 TapTest((type, at, delta) =>
                 {
                     Event.current = new Event { type = type, mousePosition = at, delta = delta, button = 0, clickCount = 1 };
+                    var sent = Event.current;
                     foreach (var mb in UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
                     {
                         if (mb == null || !mb.isActiveAndEnabled) continue;
                         var m = mb.GetType().GetMethod("OnGUI", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
                         if (m == null || m.GetParameters().Length != 0) continue;
-                        try { m.Invoke(mb, null); } catch (Exception) { }
+                        var before = sent.type;
+                        try { m.Invoke(mb, null); } catch (Exception e) { Debug.Log($"[HUD] tap trace: {mb.GetType().Name} threw {(e.InnerException ?? e).Message}"); }
+                        if (before != EventType.Used && sent.type == EventType.Used && type != EventType.Layout) Debug.Log($"[HUD] tap trace {tapWhere}: {type} used by {mb.GetType().Name}");
                         GUI.matrix = Matrix4x4.identity;
                         GUI.color = Color.white;
                     }

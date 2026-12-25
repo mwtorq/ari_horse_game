@@ -338,8 +338,17 @@ namespace Ranch
         /// <summary>For the CI tap test: forget a press.</summary>
         public static void ForgetPress() { pressedAt = default; pressedTime = -10f; }
 
+        /// <summary>CI tap test: the label to report on, and what happened to it in each pass.</summary>
+        public static string WatchLabel;
+        public static readonly List<string> WatchLog = new List<string>();
+
         public static bool Button(Rect r, string text, GUIStyle style)
         {
+            if (WatchLabel != null && text == WatchLabel)
+            {
+                var we = Event.current;
+                WatchLog.Add($"{(we != null ? we.type.ToString() : "none")} at {(we != null ? we.mousePosition.ToString() : "")} rect {r} covered {Covered} hidden {HorseChapter.UiLook.HudSpace.Hidden(r)} hot {GUIUtility.hotControl}");
+            }
             if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
             int was = style.fontSize;
             bool wrap = style.wordWrap;
