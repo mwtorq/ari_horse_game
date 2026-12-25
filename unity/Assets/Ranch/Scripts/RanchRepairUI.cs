@@ -105,7 +105,7 @@ namespace Ranch
             {
                 string missing = near.Missing();
                 // The note takes the height its words need and sits just above the button (B417).
-                string costText = missing == "" ? "Uses " + near.Cost() : "Needs " + near.Cost() + ". Mark's Equipment in town sells supplies.";
+                string costText = missing == "" ? "Uses " + near.Cost() : "Needs " + near.Cost() + ". Mark's Equipment in Wild Oaks sells supplies.";
                 Shadowed(RanchHud.Above(b, costText, label, u * 0.3f), costText, label);
                 if (Ranch.RanchHud.Button(b, near.title, button))
                 {

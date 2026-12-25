@@ -5,7 +5,8 @@ so in the game the hair read as a smooth brown hood. This pass works on the text
 
 - Finds the way the strands run at every texel (structure tensor of the existing streaks).
 - Draws fine strand noise along that way (line integral convolution of white noise).
-- Deepens the streaks in the color with it, so single strands read.
+- Deepens the streaks in the color with it, so single strands read, and writes a matching normal map
+  (<name>_nor.png, 512) so each strand catches the light.
 - Cuts the ends of the hair into strand tips: in a band before the edge where the strands run out (down the map),
   the alpha keeps only the strands long enough to reach it, so the cutout (alpha clip 0.4 in PeopleBuilder) shows
   strand-cut ends instead of a smooth line. The sides and roots of each piece (its seams on the head) stay whole.
@@ -112,6 +113,15 @@ def process(src, dst, seed):
     alpha2 = np.where(band > 0.02, np.minimum(alpha, alpha * (0.35 + 0.65 * cut) + 0.0), alpha)
     out = np.dstack([rgb2, alpha2])
     Image.fromarray((out * 255.0 + 0.5).astype(np.uint8), "RGBA").save(dst)
+    # Strand relief (second pass): a normal map from the same strands, so each one catches the light on its own.
+    hgt = blur(n, 1)
+    gy_i, gx_i = np.gradient(hgt)
+    k = 0.9
+    nx, ny, nz = -gx_i * k, gy_i * k, np.ones_like(hgt)       # image rows run down the map, v runs up
+    ln = np.sqrt(nx * nx + ny * ny + nz * nz)
+    nrm = np.dstack([nx / ln, ny / ln, nz / ln]) * 0.5 + 0.5
+    nor = Image.fromarray((nrm * 255.0 + 0.5).astype(np.uint8), "RGB").resize((512, 512), Image.LANCZOS)
+    nor.save(dst.replace("_col.png", "_nor.png"))
     kept = float((alpha2 > 0.4).mean()) / max(1e-6, float((alpha > 0.4).mean()))
     print(f"{os.path.basename(dst)}: {im.size[0]}px, opaque kept {kept:.2f}")
 

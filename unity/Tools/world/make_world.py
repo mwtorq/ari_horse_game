@@ -425,6 +425,21 @@ road_shoulder = 1.0 - smoothstep(4.0, 16.0, road_d)
 DRIVE = [ROADS[0], ROADS[5], ROADS[2], next(r for r in ROADS if r["pts"][0] is P["farm_arianna"] and r["w"] == 3.0)]
 drive_d = raster_lines(DRIVE)
 
+# The desert village is laid out like a small town (user, Dec 25, 2026, B1479: "Desert village is a circle? Make
+# organized like a small town like the main town"): a main street on from the road, a cross street half way, and
+# lots facing the streets. u runs along the main street away from where the road comes in, v across it.
+DESERT_IN = (-2450, -2650)                      # where the road comes from
+DV_MAIN, DV_CROSS = (-52.0, 40.0), 32.0         # main street from u -52 to 40, cross street out to |v| 32
+DV_LOTS = [(-25.0, 1), (-12.0, 1), (12.0, 1), (25.0, 1), (-25.0, -1), (-12.0, -1), (12.0, -1), (25.0, -1)]
+DV_SET = 12.0                                   # house centers 12 m off the main street's center line
+def desert_axes():
+    V_ = P["village_desert"]
+    a_ = math.atan2(V_[1] - DESERT_IN[1], V_[0] - DESERT_IN[0])
+    return (math.cos(a_), math.sin(a_)), (-math.sin(a_), math.cos(a_))
+def desert_xz(u, v):
+    V_ = P["village_desert"]
+    au_, av_ = desert_axes()
+    return V_[0] + u * au_[0] + v * av_[0], V_[1] + u * au_[1] + v * av_[1]
 pads = [("town", P["town"], 100, 60), ("city", P["city"], P["cityR"] + 30, 80),
         ("village_winter", P["village_winter"], 62, 55), ("village_desert", P["village_desert"], 62, 55)]
 pads += [(t_[0], P[t_[0]], 62, 55) for t_ in TOWNS]
@@ -1180,6 +1195,14 @@ for name, c, r, fall in pads:
         W[L["sand"]] += yard_ * 6.0
         for k_ in ("grass", "meadow", "field", "forest"):
             W[L[k_]] *= 1 - yard_
+        # its streets (B1479): packed dirt along the main street and the cross street
+        _au, _av = desert_axes()
+        _u = (X - c[0]) * _au[0] + (Z - c[1]) * _au[1]
+        _v = (X - c[0]) * _av[0] + (Z - c[1]) * _av[1]
+        _st = np.maximum((1 - smoothstep(3.2, 5.0, np.abs(_v))) * (1 - smoothstep(DV_MAIN[1], DV_MAIN[1] + 4, _u)) * (1 - smoothstep(-DV_MAIN[0], -DV_MAIN[0] + 4, -_u)),
+                         (1 - smoothstep(2.4, 4.0, np.abs(_u))) * (1 - smoothstep(DV_CROSS, DV_CROSS + 4, np.abs(_v))))
+        W[L["path"]] += _st * 9.0
+        W[L["sand"]] *= 1 - _st * 0.85
         continue
     W[L["meadow"]] += (1 - smoothstep(r * 0.6, r, d)) * 1.2           # mown yards
 # Town street grid (B520), used by the ground paint here and the buildings further down.
@@ -1842,26 +1865,26 @@ signpost(C[0] + 9.5, C[1] - 9.5, [("Your Ranch", P["ranch"], (C[0] - 80, C[1])),
                                     ("Arianna's Farm", P["farm_arianna"], (C[0] + 80, C[1]))])
 
 # --- signposts at forks and exits
-signpost(318, 28, [("Town", C, (C[0] - 66, C[1])), ("Your Ranch", P["ranch"], (270, 14))])
+signpost(318, 28, [("Wild Oaks", C, (C[0] - 66, C[1])), ("Your Ranch", P["ranch"], (270, 14))])
 signpost(-318, 207, [("Beach", P["beach"], (-360, 120)), ("Your Ranch", P["ranch"], (-276, 184))])
 signpost(-140, -318, [("Beach", P["beach"], (-170, -360)), ("Your Ranch", P["ranch"], (-118, -264))])
 signpost(576, 45, [("Arianna's Farm", P["farm_arianna"], (585, 200)), ("Show Grounds", P["showgrounds"], (600, 36)),
-                   ("Willow's Farm", P["farm_willow"], (585, -190)), ("Town", C, (C[0] + 66, C[1]))])
+                   ("Willow's Farm", P["farm_willow"], (585, -190)), ("Wild Oaks", C, (C[0] + 66, C[1]))])
 signpost(-247, -437, [("Beach", P["beach"], (-300, -432)), ("Your Ranch", P["ranch"], (-185, -431))])
 signpost(608, 44, [("Dressage Arena", P["dressage"], (640, 47)), ("Jump Ring", P["jump"], (603, -20)),
-                   ("Barrel Pen", P["barrel"], (722, 47)), ("Racetrack", P["racetrack"], (735, -6)), ("Town", C, (570, 35))])
+                   ("Barrel Pen", P["barrel"], (722, 47)), ("Racetrack", P["racetrack"], (735, -6)), ("Wild Oaks", C, (570, 35))])
 signpost(680, 43, [("Barrel Pen", P["barrel"], (722, 47)), ("Racetrack", P["racetrack"], (735, -6)),
                    ("Dressage Arena", P["dressage"], (640, 47)), ("Jump Ring", P["jump"], (603, -20))])
 put("FarmSign", 590, 28.5, r=270, col=1, cell=cell("Show Grounds"))            # at the entrance, facing riders from town
 # The trail to the caves of the north-west is signed all the way (B402: "Where is cave to underwater city?").
 signpost(P["farm_heather"][0] + 12, P["farm_heather"][1] - 30, [("Forest Trail", P["forest"], (330, 850)), ("Mossy Cave", P["cave"], (330, 850)),
-                                                                ("Town", C, (410, 400))])
+                                                                ("Wild Oaks", C, (410, 400))])
 signpost(208, 1158, [("Mossy Cave", P["cave"], (-150, 1350)), ("Heather's Farm", P["farm_heather"], (330, 850))])
 signpost(-592, 1658, [("Mossy Cave", P["cave"], (-900, 1850)), ("Heather's Farm", P["farm_heather"], (-150, 1350))])
 signpost(P["farm_arianna"][0] - 20, P["farm_arianna"][1] - 26, [("Gem Mine", P["mine"], (1250, 800)), ("City", P["city"], (1250, 800)),
-                                                                ("Town", C, (780, 420))])
-signpost(P["farm_willow"][0] - 20, P["farm_willow"][1] + 26, [("Tundra", P["tundra"], (1300, -850)), ("Town", C, (780, -410))])
-signpost(P["farm_liz"][0] + 16, P["farm_liz"][1] + 28, [("Desert", P["desert"], (150, -900)), ("Town", C, (410, -400))])
+                                                                ("Wild Oaks", C, (780, 420))])
+signpost(P["farm_willow"][0] - 20, P["farm_willow"][1] + 26, [("Tundra", P["tundra"], (1300, -850)), ("Wild Oaks", C, (780, -410))])
+signpost(P["farm_liz"][0] + 16, P["farm_liz"][1] + 28, [("Desert", P["desert"], (150, -900)), ("Wild Oaks", C, (410, -400))])
 
 # --- the Beach place (B342): a pier with a rowboat, umbrellas and loungers, driftwood, rocks and dune grass
 def sd_at(x, z):
@@ -1978,8 +2001,7 @@ def store(model, name, x, z, face, y, key):
     kx_, kz_ = local((x, z), face, *keeper_spot(model))
     keepers.append((key, kx_, kz_, face))
 for key_, vname_, came_, homes_, shop_, sname_ in [
-        ("village_winter", "Winter Village", (2600, -2350), ["WinterHouse1", "WinterHouse2"], "Shop_Greta", "Greta's General Store"),
-        ("village_desert", "Desert Village", (-2450, -2650), ["DesertHouse1", "DesertHouse2"], "Shop_Diego", "Diego's Trading Post")]:
+        ("village_winter", "Winter Village", (2600, -2350), ["WinterHouse1", "WinterHouse2"], "Shop_Greta", "Greta's General Store")]:
     V = P[key_]
     vy_ = ground(*V)
     in_ = math.atan2(came_[1] - V[1], came_[0] - V[0])          # direction the road comes from
@@ -1998,6 +2020,33 @@ for key_, vname_, came_, homes_, shop_, sname_ in [
         put("Barrel", V[0] + lx_, V[1] + lz_, col=1, y=vy_)
     ex_, ez_ = V[0] + 44 * math.cos(in_ + 0.16), V[1] + 44 * math.sin(in_ + 0.16)
     put("FarmSign", ex_, ez_, r=yaw_to(math.cos(in_), math.sin(in_)), col=1, cell=cell(vname_))
+# The desert village (B1479): the same six homes and Diego's Trading Post, now on lots along a main street and a
+# cross street, each facing its street, with lamps at the crossroads and the village's name board at the way in.
+V = P["village_desert"]
+vy_ = ground(*V)
+_au, _av = desert_axes()
+_homes = ["DesertHouse1", "DesertHouse2"]
+_hk = 0
+for k_, (u_, side_) in enumerate(DV_LOTS):
+    x_, z_ = desert_xz(u_, side_ * DV_SET)
+    face_ = yaw_to(-side_ * _av[0], -side_ * _av[1])                 # front door to the street
+    if (u_, side_) == (-12.0, 1):
+        store("Shop_Diego", "Diego's Trading Post", x_, z_, face_, vy_, "village_desert")
+        hx_, hz_ = desert_xz(u_ - 4.6, side_ * 3.4)
+        put("HitchRail", hx_, hz_, r=face_, col=1, y=vy_)
+    elif (u_, side_) == (25.0, -1):                                  # the open lot: barrels by the street
+        for lu_, lv_ in ((-1.2, 0.6), (0.2, -0.8), (1.1, 0.7)):
+            bx_, bz_ = desert_xz(u_ + lu_, side_ * (DV_SET - 3.0) + lv_)
+            put("Barrel", bx_, bz_, col=1, y=vy_)
+    else:
+        put(_homes[_hk % 2], x_, z_, r=face_ + (_hk * 37 % 5 - 2), col=1, y=vy_)
+        _hk += 1
+for su_ in (-1, 1):                                                  # lamps at the four corners of the crossroads
+    for sv_ in (-1, 1):
+        lx_, lz_ = desert_xz(su_ * 5.2, sv_ * 5.6)
+        put("StreetLamp", lx_, lz_, r=yaw_to(-sv_ * _av[0], -sv_ * _av[1]), col=1, y=vy_ + 0.02)
+ex_, ez_ = desert_xz(DV_MAIN[0] + 6.0, 6.5)
+put("FarmSign", ex_, ez_, r=yaw_to(-_au[0], -_au[1]), col=1, cell=cell("Desert Village"))
 # Small towns (B523): the same ring round a little square, homes in all eight colors, one or two shops opposite
 # the way in, lamps, a bench, a hitching rail and a trough, and the town's name board at the lane.
 rng_st = np.random.default_rng(523)
@@ -2118,7 +2167,7 @@ for key_, vname_, _ri, _pi, _sd, shops_ in TOWNS:
             put("Barrel", *at_(6.3 + 0.7 * k_, math.pi / 2 + 0.45 + 0.08 * k_), col=1, y=vy_)
         put(trucks_[int(rng_st.integers(6))], *at_(12.5, 1.9), r=math.degrees(-(in_ + 1.9)) + 90, col=1, y=vy_ + 0.05)
     elif centre_ == "crossroads":
-        signpost(*at_(1.2, 0.8), [("Town", P["town"], None)])
+        signpost(*at_(1.2, 0.8), [("Wild Oaks", P["town"], None)])
         for th_ in (0.9, -2.3):
             put("StreetLamp", *at_(9.5, th_), r=math.degrees(-(in_ + th_)) + 90, col=1, y=vy_ + 0.02)
         put("Bench", *at_(9.0, 1.6), r=math.degrees(-(in_ + 1.6)) - 90, col=1, y=vy_)
@@ -2194,6 +2243,8 @@ for mp_ in map_places:
 for mp_ in map_places:
     if mp_["name"] == "Cave":
         mp_["cave"], mp_["label"] = True, "Mossy Cave"
+    if mp_["name"] == "Town":                 # user, Dec 25, 2026 (B1478): "Main town should be called Wild Oaks now";
+        mp_["label"] = "Wild Oaks"            # the data name stays "Town", which other code looks up
 # Appended after the sea city so the saved "found places" bits keep their meaning (WorldMap stores them by index).
 map_places += [{"name": label_, "x": float(mouth_[0]), "z": float(mouth_[1]), "hidden": False, "cave": True} for _k, label_, mouth_, _y in CAVES if _k != "cave_gem"]
 map_places += [{"name": name_, "x": float(c_[0]), "z": float(c_[1]), "hidden": False} for _k, name_, c_, _y, _p in HOMES[:10]]
@@ -2649,7 +2700,7 @@ for k_ in range(34):
     th_, f_ = rng_cp.uniform(0, 2 * math.pi), rng_cp.uniform(1.08, 1.9)
     put("DuneGrass", Oa[0] + math.cos(th_) * 26 * f_, Oa[1] + math.sin(th_) * 18 * f_, r=float(rng_cp.uniform(0, 360)),
         s=float(rng_cp.uniform(0.9, 1.6)), col=0)
-board("Oasis", ROADS[33]["pts"][0][0] - 10, ROADS[33]["pts"][0][1] - 10, Oa)
+board("Oasis", *desert_xz(DV_MAIN[1] + 4.0, 5.5), Oa)          # at the far end of the desert village's main street, where the track goes on (B1479)
 LATE_PLACES.append(("Oasis", Oa[0], Oa[1], 0))
 Wl = P["well"]
 put("StoneWell", Wl[0], Wl[1], r=30, col=2)
