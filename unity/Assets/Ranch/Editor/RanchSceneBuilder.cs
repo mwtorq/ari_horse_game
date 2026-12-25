@@ -1400,7 +1400,7 @@ namespace Ranch.EditorTools
             {
                 ctrl.AddParameter("Buck", AnimatorControllerParameterType.Trigger);
                 var buck = sm.AddState("Buck");
-                buck.motion = buckClip;
+                buck.motion = MakeBigBuck(h.model, buckClip) ?? buckClip;
                 var into = move.AddTransition(buck);
                 into.hasExitTime = false;
                 into.duration = 0.25f;

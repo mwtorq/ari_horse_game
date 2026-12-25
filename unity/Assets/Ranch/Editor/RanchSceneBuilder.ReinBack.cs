@@ -54,6 +54,26 @@ namespace Ranch.EditorTools
             return Derive(idle, model + "_IdleCalm", false, p => NeckOrHead(p) ? 0.06f : Keep(p) || LegBelow(p) ? 1f : 0.12f, 1f);
         }
 
+        /// <summary>Buck (B1332 second pass): the model's own Buck clip kicks out behind only a little (stills of check
+        /// 51729927705). A horse let out kicks both hind legs well out and up, with the croup thrown up. The bigger buck
+        /// takes each hind-leg bone's swing out from its average 1.8 times as far, and the pelvis and back 1.5 times; the
+        /// forelegs, neck, head, tail and mane keep the clip's own motion.</summary>
+        public const float BuckHindGain = 1.8f, BuckCroupGain = 1.5f;
+
+        static AnimationClip MakeBigBuck(string model, AnimationClip buck)
+        {
+            float Gain(string p)
+            {
+                int k = p.LastIndexOf('/');
+                string n = k >= 0 ? p.Substring(k + 1) : p;
+                if (n.Contains("Thing") || n.Contains("Calf") || n.Contains("HorseLink") || n.Contains("Foot") || n.Contains("Toe_2") ||
+                    n.Contains("thigh") || n.Contains("shin") || n.Contains("femur") || n.Contains("hind")) return BuckHindGain;
+                if (n.Contains("Pelvis") || n.Contains("Spine_00") || n.Contains("Spine_01") || n.Contains("pelvis")) return BuckCroupGain;
+                return 1f;
+            }
+            return Derive(buck, model + "_BuckBig", false, Gain, 1f);
+        }
+
         /// <summary>A copy of a clip with each bone's turning drawn in toward its average by gainOf(path) (1 keeps it),
         /// positions by posGain, played backward when reverse.</summary>
         static AnimationClip Derive(AnimationClip trot, string clipName, bool reverse, System.Func<string, float> gainOf, float posGain)

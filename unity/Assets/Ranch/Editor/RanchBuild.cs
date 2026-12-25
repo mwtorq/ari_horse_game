@@ -323,7 +323,8 @@ namespace Ranch.EditorTools
                     Render(cam, Path.Combine(dir, $"ranch-head-{file}.png"), 1280, 720);
                 }
                 // Turned out (B1332): the Buck clip from the side, through the kick.
-                var buckClip = Find("|Buck");
+                var buckClip = Find("_BuckBig") ?? Find("|Buck");
+                var buckOld = Ranch.EditorTools.RanchSceneBuilder.HorseClip("PaintHorse", "Buck");
                 if (buckClip != null)
                 {
                     cam.transform.position = t.position + t.right * 7.5f + Vector3.up * 1.6f;
@@ -332,6 +333,9 @@ namespace Ranch.EditorTools
                     {
                         buckClip.SampleAnimation(anim.gameObject, buckClip.length * f);
                         Render(cam, Path.Combine(dir, $"ranch-head-buck-{file}.png"), 1280, 720);
+                        if (buckOld == null || buckOld == buckClip) continue;
+                        buckOld.SampleAnimation(anim.gameObject, buckOld.length * f);
+                        Render(cam, Path.Combine(dir, $"ranch-head-buck-old-{file}.png"), 1280, 720);
                     }
                     cam.transform.position = t.position + t.forward * 5.2f + Vector3.up * 1.7f + t.right * 1.2f;
                     cam.transform.LookAt(t.position + t.forward * 1.0f + Vector3.up * 1.4f);
