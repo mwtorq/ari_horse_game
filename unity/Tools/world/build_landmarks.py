@@ -7742,6 +7742,8 @@ def old_town_in(m):
     x0, x1, y0, y1 = hall(m, "LM_OldTownHall", W, D, 0.3, BAYm + 0.6, doors, outer="t_brick", inner="t_plaster_ochre",
                           floor="t_wood_old", ceil="t_wood", T=0.4, base="t_stone", top=0.3, door_frame="t_wood",
                           lamps=[(-3, 0, 3.0), (4, 1, 3.0)])
+    for dx, dw, _ in doors:                       # two 0.15 m steps up to each door: the 0.3 m sill alone was more than
+        lobby_steps(m, dx, -D / 2, dw + 0.4, 0.3, mat="t_stone")   # a player's body steps up (B1438, enter check)
     z = 0.3 + BAYm + 0.6 + 0.3
     m.box("c_fac_brick", (0, 0, z + (H - z) / 2), (W, D, H - z))
     m.box("t_stone", (0, 0, z + 0.08), (W + 0.2, D + 0.2, 0.16))
