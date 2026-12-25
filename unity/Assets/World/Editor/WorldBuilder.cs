@@ -1205,6 +1205,20 @@ namespace World.EditorTools
             }
         }
 
+        /// <summary>B1374: the people inside a shop still stood in their bind pose (arms out) because nothing plays
+        /// their Animator in an editor still; put every humanoid within <paramref name="r"/> m into the standing idle
+        /// first, as they look in the game.</summary>
+        static void PoseIdle(Vector3 at, float r)
+        {
+            foreach (var an in UnityEngine.Object.FindObjectsByType<Animator>(FindObjectsSortMode.None))
+            {
+                if (an == null || !an.isHuman || an.runtimeAnimatorController == null) continue;
+                if ((an.transform.position - at).sqrMagnitude > r * r) continue;
+                try { an.Rebind(); an.Play("Idle", 0, 0.2f); an.Update(0f); an.Update(0f); }
+                catch (System.Exception e) { Debug.LogWarning("[World] idle pose for " + an.name + ": " + e.Message); }
+            }
+        }
+
         static void ShopInsideShots(string dir)
         {
             var cam = ShotCamera(68f, 200f);
@@ -1223,6 +1237,7 @@ namespace World.EditorTools
                     var q = center - fwd * 4.6f + Vector3.up * (0.18f + 1.1f);
                     cam.transform.position = p;
                     cam.transform.rotation = Quaternion.LookRotation(q - p);
+                    PoseIdle(center, 16f);
                     Render(cam, Path.Combine(dir, "world-shop-inside-" + who.ToLowerInvariant() + ".png"), 1600, 900);
                     {
                         // B1192: close on the painted trade board over the back shelves, so its lettering can be judged
@@ -1281,6 +1296,7 @@ namespace World.EditorTools
                         var qh = hotel.position - hf * 2.6f + Vector3.up * (0.18f + 1.0f);
                         cam.transform.position = ph;
                         cam.transform.rotation = Quaternion.LookRotation(qh - ph);
+                        PoseIdle(hotel.position, 16f);
                         Render(cam, Path.Combine(dir, "world-shop-inside-hotel.png"), 1600, 900);
                     }
                 }
