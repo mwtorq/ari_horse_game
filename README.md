@@ -279,6 +279,7 @@ Farther out:
   The aquarium's tanks and ocean tunnel have rounded rocks and branching coral instead of cubes, its two sharks have smooth bodies with tall back fins and tails, a ray has a whip tail, and the tunnel ends at a window into the deep tank instead of a bare wall.
   The tunnel's kelp sways in gentle S-curves with leaf blades instead of standing as straight sticks.
   The Post Office queue lane has a bordered red runner between brass posts with a sagging velvet rope.
+  Its cast-iron columns are painted cream with moulded bases, flutes, gilt bands and capitals, its runner has a walnut border with gilt-outlined lozenges, and its windows have glazing bars.
   The tower lobbies' seating groups sit on a bordered rug round an oak coffee table with a glass top, books and a brass bowl, with lit lamps on side tables.
   Their lifts have brushed steel doors, their security gates are steel posts with card readers and glass flaps, their runners have walnut borders and gilt-outlined lozenges, and each tower's full name fits the band over the lifts.
   Their lobby rugs have a walnut inner line, corner lozenges and a colored medallion, and the sofas have contrasting cushions.

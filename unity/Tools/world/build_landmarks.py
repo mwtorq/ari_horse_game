@@ -1346,6 +1346,9 @@ def post_office(m):
             a = a0 + (a1 - a0) * (i + 0.5) / na
             if face == 'y':
                 m.box("t_pane", (a, at, zc), (ww, 0.06, wh))
+                for q in (-1, 1):                                                  # B1393: glazing bars
+                    m.box("t_trim", (a, at - math.copysign(0.04, at), zc + q * wh / 6), (ww, 0.03, 0.05))
+                m.box("t_trim", (a, at - math.copysign(0.04, at), zc), (0.05, 0.03, wh))
                 m.box("t_trim", (a, at, zc - wh / 2 - 0.08), (ww + 0.3, 0.24, 0.08))
                 for sx in (-1, 1):
                     m.box("t_trim", (a + sx * (ww / 2 + 0.06), at, zc), (0.12, 0.1, wh))
@@ -1415,15 +1418,25 @@ def post_office(m):
         for k in (-0.6, 0.6):
             m.cyl("g_black", (x + k, -1.5, F + 1.11), 0.05, 0.07, sides=8)
             m.box("t_white", (x + k + 0.25, -1.4, F + 1.115), (0.22, 0.3, 0.01))
-    runner(m, 0, -3.5, F, 2.0, 5.0, field="t_red", border="g_black")    # B1277: a bordered runner from the doors
+    runner(m, 0, -3.5, F, 2.0, 5.0, field="t_red", border="t_wood_old", motif_mat="t_wood_old",
+           inner_line=True)                                     # B1277/B1393: walnut, not black (read as holes)
     # two rows of cast-iron columns hold up the hall ceiling
     for x in (-8.0, 0.0, 8.0):
         for y in (-4.0, 2.2):
             if x == 0.0 and y < 0:
                 continue
-            m.cyl("t_iron", (x, y, F), 0.32, 0.5, sides=12)
-            m.cyl("t_iron", (x, y, F), 0.18, HALL, sides=12)
-            m.cyl("t_iron", (x, y, top - 0.6), 0.18, 0.6, sides=12, r1=0.42)
+            # B1393: cream-painted cast iron with a moulded base, gilt bands, flutes and a capital (black in Unity)
+            m.cyl("t_trim", (x, y, F), 0.34, 0.25, sides=16, r1=0.3)
+            m.cyl("t_trim", (x, y, F + 0.25), 0.26, 0.3, sides=16, r1=0.2)
+            m.cyl("g_gold", (x, y, F + 0.55), 0.21, 0.05, sides=16)
+            m.cyl("t_trim", (x, y, F), 0.18, HALL, sides=16)
+            for q in range(8):
+                a_ = 2 * math.pi * q / 8
+                m.box("t_white", (x + 0.18 * math.cos(a_), y + 0.18 * math.sin(a_), F + 0.6 + (HALL - 1.3) / 2),
+                      (0.03, 0.03, HALL - 1.3), rot=(0, 0, a_))
+            m.cyl("g_gold", (x, y, top - 0.72), 0.21, 0.05, sides=16)
+            m.cyl("t_trim", (x, y, top - 0.6), 0.18, 0.5, sides=16, r1=0.42)
+            m.box("t_trim", (x, y, top - 0.08), (0.9, 0.9, 0.12))
     # a queue of brass posts and red rope before the windows, a stamp machine and a scale for parcels
     for k in range(7):
         x = -6.0 + k * 2.0
