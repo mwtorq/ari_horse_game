@@ -71,9 +71,17 @@ namespace Ranch.EditorTools
                     {
                         foreach (var smr in UnityEngine.Object.FindObjectsByType<SkinnedMeshRenderer>(FindObjectsSortMode.None))
                             if (smr.gameObject.layer == 31) smr.forceMatrixRecalculationPerRender = true;
-                        cam.Render();
-                        done[key] = cam.targetTexture;
+                        // URP in the editor draws a camera through a render request (as HudShots does), not cam.Render().
+                        var rt = cam.targetTexture;
                         cam.targetTexture = null;
+                        if (!rt.IsCreated()) rt.Create();
+                        for (int pass = 0; pass < 2; pass++)
+                        {
+                            var request = new UnityEngine.Rendering.RenderPipeline.StandardRequest { destination = rt };
+                            if (UnityEngine.Rendering.RenderPipeline.SupportsRenderRequest(cam, request)) UnityEngine.Rendering.RenderPipeline.SubmitRenderRequest(cam, request);
+                            else { cam.targetTexture = rt; cam.Render(); cam.targetTexture = null; }
+                        }
+                        done[key] = rt;
                         ok = true;
                     }
                 }
