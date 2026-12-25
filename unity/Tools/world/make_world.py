@@ -2914,6 +2914,26 @@ for x_ in np.arange(BLUFF_LINE[0][0] + 20, BLUFF_LINE[-1][0] - 20, 17.0):
                 continue                                                          # in the bank, not stacked on top
             put("BluffLedge", bx_, zl_ + sd_ * dd_, r=-yaw_ + float(rng_w.uniform(-8, 8)), s=[sc_, sy_, sc_], col=2, y=y_)
             _bln += 1
+_rbl = np.random.default_rng(1016)                                                # lower down the long slope: a third,
+for x_ in np.arange(BLUFF_LINE[0][0] + 28, BLUFF_LINE[-1][0] - 28, 23.0):        # broken row of ledges and fallen
+    for sd_ in (1, -1):                                                           # boulders, so the bank isn't one smear
+        xx_ = float(x_ + _rbl.uniform(-7, 7))
+        zl_ = float(np.interp(xx_, _bxs, _bzs))
+        yaw_ = math.degrees(math.atan2(np.interp(xx_ + 5, _bxs, _bzs) - np.interp(xx_ - 5, _bxs, _bzs), 10.0))
+        dd_, sc_ = 29.0 + float(_rbl.uniform(-2, 2)), 1.1 * float(_rbl.uniform(0.8, 1.1))
+        zz_ = zl_ + sd_ * dd_
+        if bluff[int((zz_ + HALF) / D), int((xx_ + HALF) / D)] < 0.35:
+            continue
+        y_ = ground(xx_, zz_ + sd_ * 3.4 * sc_) - 0.6
+        sy_ = min(0.7 * sc_, (ground(xx_, zl_ + sd_ * 17.0) - 2.0 - y_) / 9.0)
+        if sy_ >= 0.3 and _rbl.uniform() < 0.7:
+            put("BluffLedge", xx_, zz_, r=-yaw_ + float(_rbl.uniform(-10, 10)), s=[sc_, sy_, sc_], col=2, y=y_)
+            _bln += 1
+        for k_ in range(int(_rbl.integers(1, 4))):                                # boulders fallen to the foot
+            rx_, rz_ = xx_ + float(_rbl.uniform(-9, 9)), zl_ + sd_ * float(_rbl.uniform(34, 44))
+            if bluff[int((rz_ + HALF) / D), int((rx_ + HALF) / D)] < 0.1:
+                continue
+            put("BeachRock", rx_, rz_, r=float(_rbl.uniform(0, 360)), s=float(_rbl.uniform(0.9, 1.8)), col=2, dy=-0.3)
 print("bluff ledges", _bln)
 _bt = ROADS[WR0 + 4]["pts"][-1]
 put("Cairn", _bt[0] - 6, _bt[1] - 6, s=1.3, col=1)

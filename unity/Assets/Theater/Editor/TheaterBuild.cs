@@ -296,7 +296,9 @@ namespace Theater.EditorTools
             {
                 Add("Chandelier", LightType.Point, chand != null ? chand.position : stage.marks[0].position + toHouse.normalized * 21f + Vector3.up * 12f, 40f, 70f, new Color(1f, 0.82f, 0.6f)),
             };
-            Add("Stable Lamp", LightType.Point, stage.arrive.position + Vector3.up * 5f, 22f, 60f, new Color(1f, 0.86f, 0.68f));
+            // Hung over the middle of the stable, not 3 m from the back wall by the stage door: there it burned the
+            // wall and its show bills to white, seen from the stage through the barn door in the backcloth.
+            Add("Stable Lamp", LightType.Point, stage.arrive.position + toHouse.normalized * 3.5f + Vector3.up * 5.5f, 22f, 50f, new Color(1f, 0.86f, 0.68f));
             Add("Stable Lamp 2", LightType.Point, stage.arrive.position + Vector3.up * 5f + toHouse.normalized * 8f, 20f, 45f, new Color(1f, 0.86f, 0.68f));
             stage.lights = lights.ToArray();
 

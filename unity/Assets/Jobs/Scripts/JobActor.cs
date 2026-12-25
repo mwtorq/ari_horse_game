@@ -13,6 +13,9 @@ namespace Jobs
         public bool riding;
         public Transform[] wheels = new Transform[0];
         public float wheelRadius = 0.34f;
+        [Tooltip("The cyclist's crank (turns with the wheels), its pedals and the handlebar grips, in the bike's own space.")]
+        public Transform crank, bike;
+        public Vector3 pedalL, pedalR, gripL, gripR;
         [Tooltip("Walk clip ground speed at Animator speed 1, m/s.")]
         public float stride = 1.15f;
 
@@ -99,7 +102,11 @@ namespace Jobs
                 if (!riding) an.speed = v > 0.2f ? Mathf.Clamp(v / stride, 0.7f, 2.3f) : 1f;
             }
             if (wheels.Length > 0 && v > 0f)
+            {
                 foreach (var w in wheels) if (w != null) w.Rotate(Vector3.right, v * Time.deltaTime / wheelRadius * Mathf.Rad2Deg, Space.Self);
+                // The cranks turn at about a third of the wheels' rate (the gearing), so his legs pedal at his speed.
+                if (crank != null) crank.Rotate(Vector3.right, 0.4f * v * Time.deltaTime / wheelRadius * Mathf.Rad2Deg, Space.Self);
+            }
         }
 
         void Step(Vector3 dest, float v, float turnRate)
@@ -164,6 +171,27 @@ namespace Jobs
                     Step(dest, speed, Mathf.Max(40f, speed * 22f));
                     break;
                 }
+            }
+        }
+
+        void LateUpdate() { if (riding) ApplyPose(); }
+
+        /// <summary>The cyclist's feet on the pedals and hands on the grips, over the riders' seated pose (two-bone IK
+        /// on the Humanoid bones, as CityLife.CityPlay seats the playground's children). Also used by the editor stills.</summary>
+        public void ApplyPose()
+        {
+            if (crank == null || bike == null) return;
+            if (anims.Length == 0) Grab();
+            foreach (var an in anims)
+            {
+                if (an == null || !an.isHuman) continue;
+                var fwd = bike.forward; var up = bike.up;
+                Vector3 pl = crank.TransformPoint(pedalL) + up * 0.08f, pr = crank.TransformPoint(pedalR) + up * 0.08f;
+                CityLife.CityPlay.IK(an.GetBoneTransform(HumanBodyBones.LeftUpperLeg), an.GetBoneTransform(HumanBodyBones.LeftLowerLeg), an.GetBoneTransform(HumanBodyBones.LeftFoot), pl, fwd);
+                CityLife.CityPlay.IK(an.GetBoneTransform(HumanBodyBones.RightUpperLeg), an.GetBoneTransform(HumanBodyBones.RightLowerLeg), an.GetBoneTransform(HumanBodyBones.RightFoot), pr, fwd);
+                Vector3 elbow = -fwd * 0.6f - up * 0.4f;
+                CityLife.CityPlay.IK(an.GetBoneTransform(HumanBodyBones.LeftUpperArm), an.GetBoneTransform(HumanBodyBones.LeftLowerArm), an.GetBoneTransform(HumanBodyBones.LeftHand), bike.TransformPoint(gripL), elbow - bike.right * 0.3f);
+                CityLife.CityPlay.IK(an.GetBoneTransform(HumanBodyBones.RightUpperArm), an.GetBoneTransform(HumanBodyBones.RightLowerArm), an.GetBoneTransform(HumanBodyBones.RightHand), bike.TransformPoint(gripR), elbow + bike.right * 0.3f);
             }
         }
 

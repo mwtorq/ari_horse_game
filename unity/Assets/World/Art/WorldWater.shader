@@ -13,6 +13,7 @@ Shader "World/Water"
         _Tiling ("Ripple tiling (1/m)", Float) = 0.03
         _Speed ("Ripple speed", Float) = 0.015
         _Glint ("Sun glint", Float) = 2.5
+        _Fresh ("Fresh water: depth from the mesh (uv0.x, m)", Float) = 0
     }
     SubShader
     {
@@ -44,14 +45,16 @@ Shader "World/Water"
                 float _Tiling;
                 float _Speed;
                 float _Glint;
+                float _Fresh;
             CBUFFER_END
 
-            struct Attributes { float4 positionOS : POSITION; };
+            struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; };
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;
                 half fogFactor : TEXCOORD1;
+                float freshDepth : TEXCOORD2;
             };
 
             Varyings vert(Attributes input)
@@ -61,6 +64,7 @@ Shader "World/Water"
                 o.positionCS = p.positionCS;
                 o.positionWS = p.positionWS;
                 o.fogFactor = ComputeFogFactor(p.positionCS.z);
+                o.freshDepth = input.uv.x;
                 return o;
             }
 
@@ -75,6 +79,9 @@ Shader "World/Water"
                 float2 uvw = (i.positionWS.xz - _WorldRect.xy) / _WorldRect.z;
                 float inside = step(0.0, uvw.x) * step(uvw.x, 1.0) * step(0.0, uvw.y) * step(uvw.y, 1.0);
                 float depth = lerp(40.0, SAMPLE_TEXTURE2D(_DepthTex, sampler_DepthTex, saturate(uvw)).r * 40.0, inside);
+                // Ponds, lakes and rivers (B1202) carry their own depth on the mesh, smooth from bank to middle; the
+                // world's sea-depth map is 9 m a texel, too coarse for them, and left them blotchy.
+                depth = lerp(depth, i.freshDepth, step(0.5, _Fresh));
 
                 float t = _Time.y * _Speed;
                 float2 xz = i.positionWS.xz * _Tiling;
@@ -87,15 +94,25 @@ Shader "World/Water"
                 float3 V = toCam / max(dist, 1e-3);
                 // Far ripples average out; flatten them so the horizon does not shimmer.
                 half flat = saturate(dist / 2500.0);
-                float3 N = normalize(lerp(float3(nt.x, nt.z, nt.y), float3(0, 1, 0), flat * 0.8));
+                // Ponds and rivers are sheltered: keep their ripples soft, and softer
+                // still with distance, so the surface reads calm instead of busy.
+                half calm = step(0.5, _Fresh) * (0.6h + 0.3h * saturate(dist / 150.0));
+                float3 N = normalize(lerp(float3(nt.x, nt.z, nt.y), float3(0, 1, 0), max(flat * 0.8, calm)));
 
                 Light sun = GetMainLight();
                 half ndv = saturate(dot(N, V));
                 half fres = 0.03h + 0.97h * pow(1.0h - ndv, 5.0h);
-                half3 refl = GlossyEnvironmentReflection(reflect(-V, N), 0.08h, 1.0h);
+                float3 R = reflect(-V, N);
+                half3 refl = GlossyEnvironmentReflection(R, 0.08h, 1.0h);
                 half3 ambient = SampleSH(float3(0, 1, 0));
                 half3 lightIn = ambient + sun.color * saturate(sun.direction.y) * 0.6h;
-                half3 body = lerp(_Shallow.rgb, _Deep.rgb, saturate(depth / 16.0)) * lightIn;
+                half fresh = step(0.5, _Fresh);
+                // A pond is only a meter or two deep, so it reaches its deep color much sooner than the sea.
+                half3 body = lerp(_Shallow.rgb, _Deep.rgb, saturate(depth / lerp(16.0, 2.0, fresh))) * lightIn;
+                // Ponds and rivers lie in land: a low reflected ray meets the banks, grass and trees rather than
+                // the sky, so it mirrors a dark green band instead of a pale sky.
+                half bank = fresh * saturate(1.0h - R.y * 8.0h);
+                refl = lerp(refl, half3(0.09h, 0.14h, 0.07h) * lightIn, bank * 0.55h);
                 half3 H = normalize(sun.direction + V);
                 half3 glint = sun.color * pow(saturate(dot(N, H)), 350.0h) * _Glint;
 

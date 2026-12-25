@@ -186,6 +186,17 @@ def sofa(m, x, y, z, rot=0.0, w=2.0, mat="t_green"):
               rot=RZ_ @ Matrix.Rotation(math.pi / 2, 4, 'X') @ Matrix.Translation((0, 0, -0.42)))
         for sv in (-1, 1):
             m.cyl("t_wood_old", (*at(su * (w / 2 - 0.14), sv * 0.32), z), 0.035, 0.1, sides=8)
+    if mat == "g_leather":                                               # B1372: brass nailheads along the arm fronts and buttons on the back
+        for su in (-1, 1):
+            for k in range(7):
+                m.cyl("g_gold", (*at(su * (w / 2 - 0.11), -0.425), z + 0.24 + k * 0.05), 0.008, 0.01, sides=6,
+                      rot=RZ_ @ Matrix.Rotation(math.pi / 2, 4, 'X'))
+        for i in range(n):
+            u0 = -w / 2 + 0.22 + cw * i
+            for r in range(2):
+                for q in range(2):
+                    m.cyl("g_black", (*at(u0 + cw * (0.3 + 0.4 * q), 0.155), z + 0.6 + r * 0.16), 0.012, 0.012, sides=6,
+                          rot=RZ_ @ Matrix.Rotation(math.pi / 2, 4, 'X'))
 
 
 def lobby(m, w, d, solid, cols):
@@ -236,11 +247,11 @@ def lobby(m, w, d, solid, cols):
                 m.box("t_wood_old", (cx + ex * 0.48, -1.0 + ey * 0.24, FL + 0.2), (0.05, 0.05, 0.38))
         m.cyl("g_cream", (cx, -1.0, FL + 0.42), 0.1, 0.22, sides=12, r1=0.07)      # vase
         for sy in (-1, 1):                                                         # sofas facing each other
-            sofa(m, cx, -1.0 + sy * 1.15, FL, 0.0 if sy > 0 else math.pi, 2.0, "t_green")
+            sofa(m, cx, -1.0 + sy * 1.15, FL, 0.0 if sy > 0 else math.pi, 2.0, "g_leather")    # B1372: leather Chesterfields
             cols.append((cx, -1.0 + sy * 1.15, FL + 0.4, 2.0, 0.85, 0.8))
         for k in (-1, 1):                                                          # an armchair at each end
             ax = cx + sx * 1.9
-            sofa(m, ax, -1.0 + k * 0.6, FL, sx * math.pi / 2, 0.85, "t_green")
+            sofa(m, ax, -1.0 + k * 0.6, FL, sx * math.pi / 2, 0.85, "g_leather")
             cols.append((ax, -1.0 + k * 0.6, FL + 0.4, 0.85, 0.85, 0.8))
     # columns and palms
     for sx in (-1, 1):
@@ -1197,11 +1208,27 @@ _town_clothing = shop_goods.THEMES["clothing"]
 FABRICS = ["plaid_red", "plaid_blue", "plaid_green", "denim", "knit_cream", "canvas_tan", "knit_gray"]
 
 
-def dress_form(m, x, y, z, dress, yaw=0.0, skirt=True):
+def dress_form(m, x, y, z, dress, yaw=0.0, skirt=True, g=None, cloth=None):
     """A shop dress form: a round base and stand, hips, a nipped waist, chest and shoulders in the clothes' color,
-    a neck and an egg head (as B1036's mannequin in build_landmarks.py, without arms)."""
-    m.cyl("t_iron", (x, y, z), 0.2, 0.03, sides=12)
-    m.cyl("g_gold", (x, y, z + 0.03), 0.018, 0.75, sides=6)
+    a neck and an egg head (as B1036's mannequin in build_landmarks.py, without arms).
+    B1371: with the goods mesh g and a fabric cell, the body is one smooth-shaded turned profile in that fabric."""
+    m.cyl("t_iron", (x, y, z), 0.2, 0.03, sides=24)
+    m.cyl("g_gold", (x, y, z + 0.03), 0.018, 0.75 if skirt else 0.1, sides=8)
+    if g is not None and cloth is not None:
+        if skirt:
+            prof = [(0.0, 0.4), (0.31, 0.41), (0.3, 0.46), (0.27, 0.62), (0.22, 0.8), (0.17, 0.96), (0.15, 1.04),
+                    (0.14, 1.1), (0.16, 1.2), (0.185, 1.3), (0.19, 1.38), (0.17, 1.45), (0.1, 1.49), (0.05, 1.5)]
+            g.lathe((x, y, z), prof, cloth, sides=64)
+        else:
+            for e in (-0.09, 0.09):
+                g.lathe((x + math.cos(yaw) * e, y + math.sin(yaw) * e, z + 0.08),
+                        [(0.0, 0.0), (0.075, 0.0), (0.08, 0.5), (0.095, 0.95), (0.0, 0.97)], cloth, sides=32)
+            prof = [(0.0, 1.0), (0.17, 1.0), (0.15, 1.06), (0.14, 1.1), (0.16, 1.2), (0.185, 1.3), (0.19, 1.38),
+                    (0.17, 1.45), (0.1, 1.49), (0.05, 1.5)]
+            g.lathe((x, y, z), prof, cloth, sides=64)
+        g.lathe((x, y, z + 1.5), [(0.045, 0.0), (0.045, 0.1), (0.06, 0.1), (0.085, 0.15), (0.09, 0.21), (0.075, 0.27),
+                                  (0.04, 0.31), (0.0, 0.32)], "ceramic_white", sides=40)
+        return
     if skirt:
         # B1366: a flared skirt in four bands, round enough not to look cut from facets
         for z0, h, r0, r1 in ((0.42, 0.08, 0.31, 0.3), (0.5, 0.18, 0.3, 0.26), (0.68, 0.18, 0.26, 0.21), (0.86, 0.14, 0.21, 0.17)):
@@ -1236,7 +1263,8 @@ def _city_clothing(g, rows, hw, hd, fl, cols, H, WT, CEIL):
         m.cyl("t_wood_old", (c.x, c.y, fl), 0.62, 0.14, sides=24)
         m.cyl("g_gold", (c.x, c.y, fl + 0.14), 0.625, 0.01, sides=24)
         for k, dx in enumerate((-0.27, 0.27)):
-            dress_form(m, c.x + dx, c.y, fl + 0.15, dresses[(i + k) % 4], skirt=(i + k) % 2 == 0)
+            dress_form(m, c.x + dx, c.y, fl + 0.15, dresses[(i + k) % 4], skirt=(i + k) % 2 == 0,
+                       g=g, cloth=("wool_red", "wool_navy", "plaid_green", "leather")[(i + k) % 4])
         cols.append((c.x, c.y, fl + 0.9, 1.24, 1.24, 1.8))
     for i, c in enumerate(racks):                                        # double chrome rails
         for k, dy in enumerate((-0.22, 0.22)):
