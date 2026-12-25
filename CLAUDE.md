@@ -42,6 +42,7 @@ Also read [`docs/world-map-guide.md`](docs/world-map-guide.md) (world layout and
   - Never add a feature to one platform only, and never keep a second copy of the game code.
     Platform-only code (`#if UNITY_IOS`, `#if UNITY_ANDROID`, a file under `Assets/Plugins/iOS` or `Assets/Plugins/Android`, an importer setting for "iPhone") needs its match for the other platform in the same PR, or one line in the PR saying why none is needed.
   - Lay out every screen from `Screen.width`, `Screen.height` and `Screen.safeArea` (see `RanchHud`), never from a device name, so it fits any phone or tablet either way up.
+  - **Words never cover buttons, and buttons never cover words** (user rule, Dec 25, 2026, B1230): draw every button through `RanchHud.Button` and every label and its backdrop through `RanchHud.Label` / `RanchHud.Shape`, so `HudSpace` can keep words off buttons. Moved words stay in edge or banner zones, never the middle of the screen (B1231). The HUD check stills fail the build on any overlap (B1232).
     For "is this a tablet", use `DeviceFit.ScreenBudget.IsTablet`.
   - Draw every icon, box and bar of a game screen with `Ranch.RanchHud.Shape(...)`, never `GUI.DrawTexture`, and words and buttons with `RanchHud.Label` and `RanchHud.Button` (user, Dec 24, 2026, B1170: "Make sure no such remnants appear anywhere in game").
     These draw nothing while the menu or the world map covers the screen, so no coin, gem or other leftover shows through.

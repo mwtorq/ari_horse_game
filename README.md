@@ -1076,6 +1076,7 @@ Use those only for testing a branch.
 - **Button text always fits (B705):** the words on a button wrap and shrink until they sit inside its stitched edge, on any phone or tablet either way up, and long labels were shortened ("Pack supplies").
 - **Upright phones (B708):** held upright, a phone's buttons and their words keep a size you can tap and read, about a quarter inch tall.
 - **Buttons stay out of the way (B709):** while riding, the buttons are a short cluster in the lower right (Get off, the slower and faster arrows side by side, Jump), the three-dot list is a compact panel, and the middle of the screen is always clear.
+- **Words never cover buttons (B1230):** a notice or message that would sit on a button moves to free space near its own edge of the screen (never the middle, where you and your horse are), or narrows and wraps beside the button, on every phone and tablet either way up. The build fails if any words still sit on a button.
 - App icon: the paint horse on a blue background.
 - The app is named A Horse Chapter under the icon and on the title screen.
 

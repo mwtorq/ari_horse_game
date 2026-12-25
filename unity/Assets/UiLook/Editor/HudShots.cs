@@ -66,6 +66,12 @@ namespace HorseChapter.UiLook.EditorTools
                     catch (Exception e) { Debug.LogWarning($"[HUD] {path} failed: {e}"); }
                     finally { try { panel.show(false); } catch { } GameScreen.StopSimulating(); }
                 }
+            Debug.Log($"[HUD] words moved off buttons: {HudSpace.Moves}; words still on a button: {HudSpace.Overlaps.Count}");
+            if (HudSpace.Overlaps.Count > 0)
+            {
+                foreach (var o in HudSpace.Overlaps) Debug.LogError("[HUD] words sit on a button: " + o);
+                throw new HudOverflowException(HudSpace.Overlaps.Count + " text(s) sit on a button, first: " + HudSpace.Overlaps[0]);
+            }
             if (TooMuch.Count > 0)
             {
                 foreach (var o in TooMuch) Debug.LogError("[HUD] buttons take up too much of the screen: " + o);
@@ -174,23 +180,33 @@ namespace HorseChapter.UiLook.EditorTools
                 GUI.color = Color.white;
                 GUI.skin.font = HorseChapter.Fonts.GameFont.Regular;
                 GameSkin.Apply();
-                foreach (var mb in UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
+                // Two passes, as the game's own frames run (B1232): a layout pass where every button says where it
+                // is, then the drawn pass, where words keep off those buttons (HudSpace).
+                HudSpace.BeginStill();
+                for (int p = 0; p < 2; p++)
                 {
-                    if (mb == null || !mb.isActiveAndEnabled) continue;
-                    var m = mb.GetType().GetMethod("OnGUI", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-                    if (m == null || m.GetParameters().Length != 0) continue;
-                    calls++;
-                    try { m.Invoke(mb, null); }
-                    catch (Exception e)
+                    layoutPass = p == 0;
+                    Event.current = new Event { type = layoutPass ? EventType.Layout : EventType.Repaint, mousePosition = new Vector2(-100, -100) };
+                    if (!layoutPass) { HudSpace.NextPass(); calls = 0; fails = 0; firstFail = ""; }
+                    foreach (var mb in UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
                     {
-                        fails++;
-                        if (firstFail.Length == 0) firstFail = mb.GetType().Name + ": " + (e.InnerException ?? e).Message;
+                        if (mb == null || !mb.isActiveAndEnabled) continue;
+                        var m = mb.GetType().GetMethod("OnGUI", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                        if (m == null || m.GetParameters().Length != 0) continue;
+                        calls++;
+                        try { m.Invoke(mb, null); }
+                        catch (Exception e)
+                        {
+                            fails++;
+                            if (firstFail.Length == 0) firstFail = mb.GetType().Name + ": " + (e.InnerException ?? e).Message;
+                        }
+                        GUI.matrix = Matrix4x4.identity;
+                        GUI.color = Color.white;
                     }
-                    GUI.matrix = Matrix4x4.identity;
-                    GUI.color = Color.white;
+                    capDevice = Path.GetFileNameWithoutExtension(path);
+                    if (demo && !noDemo) Demo(talk, cam);
                 }
-                capDevice = Path.GetFileNameWithoutExtension(path);
-                if (demo && !noDemo) Demo(talk, cam);
+                layoutPass = false;
                 if (demo && !noDemo && !talk) Sweep(Path.GetFileNameWithoutExtension(path));
             }
             finally
@@ -289,7 +305,18 @@ namespace HorseChapter.UiLook.EditorTools
                 Ranch.RanchHud.Button(Put(TopLeft(0)), "Menu", style);
                 Ranch.RanchHud.Button(Put(TopLeft(1)), "Bag", style);
                 Put(Ranch.RanchHud.MenuRect());
+                Ranch.RanchHud.Button(Put(Ranch.RanchHud.ActionSlot(4)), "Dressage", style);
                 Cap(drawn, "riding HUD", 0.08f);
+                // A notice in the same place as a button (B1230: the city's "No camping" note sat on Dressage):
+                // drawn as WorldCamp draws it, so the still shows it moved off the button.
+                var textStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = true };
+                textStyle.fontSize = Ranch.RanchHud.ButtonFont;
+                const string where = "No camping in the city: find a hotel";
+                var nr = World.WorldPanels.EveningButton(1, where, textStyle);
+                GUI.color = new Color(0f, 0f, 0f, 0.6f);
+                Ranch.RanchHud.Shape(nr, Texture2D.whiteTexture);
+                GUI.color = Color.white;
+                Ranch.RanchHud.Label(nr, where, textStyle);
                 var list = new[] { (0, "Map"), (2, "Call horse"), (3, "Look: turn"), (4, "Style: new"), (5, "Horse"), (6, "Stable all") };
                 foreach (var (slot, name) in list) Ranch.RanchHud.Button(Put(Ranch.RanchHud.MenuSlot(slot)), name, style);
                 Cap(drawn, "riding HUD with the three-dot list open", 0.15f);
@@ -303,8 +330,11 @@ namespace HorseChapter.UiLook.EditorTools
         // Buttons must not take up the screen (user, Dec 24: "Buttons should NOT take up the whole screen", B709):
         // the HUD's buttons together cover at most a small share of the screen, and the middle of the screen
         // (the center 30% each way, where the horse and the way ahead are) is always clear of them.
+        static bool layoutPass;
+
         static void Cap(List<Rect> rects, string what, float most)
         {
+            if (layoutPass) return;
             float w = GameScreen.width, h = GameScreen.height, area = 0f;
             var middle = new Rect(w * 0.35f, h * 0.35f, w * 0.3f, h * 0.3f);
             bool inMiddle = false;

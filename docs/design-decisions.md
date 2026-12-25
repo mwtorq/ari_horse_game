@@ -523,6 +523,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24 (B758):** "After 8pm the \"camp here\" button is in basically the middle of the screen": the world's evening buttons ("Stay the night", "Camp here") go in the right-hand action column above the riding buttons, not on the left edge mid-screen.
 - **Dec 24, 5:24 PM (B1190):** shop and business signs, inside and outside, use varied free fonts and designs, so each place has its own look; this replaces the B700 rule for signs only, and all game and menu text (UI) stays Signika.
 - **Dec 24 (B1170):** every HUD icon, box and bar is drawn through RanchHud.Shape, which draws nothing while a full-screen page (menu, map) covers the HUD, so no money or gem shapes show through.
+- **Dec 25 (B1230, B1231):** words never cover buttons and buttons never cover words, on any device either way up ("random text blurbs should never overlay buttons, and vice versa, no matter device or orientation"). Every button registers its place each frame; a notice or blurb on a button moves to the nearest free place in its own edge or banner zone, or narrows and wraps beside the button. Notices never move into the middle of the screen, where the player and the horse are ("we don't necessarily want text blurbs right in the middle of the game/player space"). _(Status: built, awaiting your check)_
+- **Dec 25 (B1232):** the HUD check stills fail the build when any words still sit on a button, at iPhone, iPad and Android sizes held either way. _(Status: built, awaiting your check)_
 
 ## 9. Horse care and needs
 
