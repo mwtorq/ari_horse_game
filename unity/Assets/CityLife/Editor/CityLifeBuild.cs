@@ -678,7 +678,43 @@ namespace CityLife.EditorTools
             b.Add("t_blue", new Vector3(2.5f, 2.55f, 1.0f), new Vector3(0.04f, 0.55f, 0.45f));
             b.Add("t_white", new Vector3(2.5f, 2.62f, 1.0f), new Vector3(0.05f, 0.12f, 0.34f));
             b.Add("t_white", new Vector3(2.5f, 2.42f, 1.0f), new Vector3(0.05f, 0.06f, 0.24f));
-            return b.Build("BusShelter", parent, "t_blue", new Color(0.12f, 0.28f, 0.62f));
+            var shelter = b.Build("BusShelter", parent, "t_blue", new Color(0.12f, 0.28f, 0.62f));
+            AddPosters(shelter.transform);
+            return shelter;
+        }
+
+        /// <summary>A poster for the City Horse Market on both ends of the shelter, and the city bus route map
+        /// inside on the back wall (B1164): one atlas (CityLife/shelter_ads.png, original art lettered in Signika).</summary>
+        static void AddPosters(Transform shelter)
+        {
+            var tex = Resources.Load<Texture2D>("CityLife/shelter_ads");
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            if (tex == null || lit == null) { Debug.LogWarning("[CityLife] no shelter poster texture"); return; }
+            var mat = new Material(lit) { name = "BusShelter_Posters" };
+            mat.SetTexture("_BaseMap", tex);
+            mat.SetColor("_BaseColor", Color.white);
+            mat.SetFloat("_Smoothness", 0.35f);
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
+            void Q(Vector3 c, Vector3 facing, float w, float h, Rect r)
+            {
+                Vector3 right = Vector3.Cross(Vector3.up, -facing).normalized * (w * 0.5f), up = Vector3.up * (h * 0.5f);
+                int i = v.Count;
+                v.Add(c - right - up); v.Add(c + right - up); v.Add(c + right + up); v.Add(c - right + up);
+                for (int k = 0; k < 4; k++) n.Add(facing);
+                uv.Add(new Vector2(r.xMin, r.yMin)); uv.Add(new Vector2(r.xMax, r.yMin)); uv.Add(new Vector2(r.xMax, r.yMax)); uv.Add(new Vector2(r.xMin, r.yMax));
+                t.AddRange(new[] { i, i + 2, i + 1, i, i + 3, i + 2 });
+            }
+            var ad = new Rect(0f, 0f, 0.5f, 1f); var map = new Rect(0.5f, 0f, 0.5f, 1f);
+            Q(new Vector3(1.995f, 1.3f, -0.1f), Vector3.right, 0.8f, 1.6f, ad);        // the ends of the shelter
+            Q(new Vector3(-1.995f, 1.3f, -0.1f), Vector3.left, 0.8f, 1.6f, ad);
+            Q(new Vector3(1.3f, 1.35f, -0.695f), Vector3.forward, 0.6f, 1.2f, map);   // inside, on the back wall
+            var mesh = new Mesh { name = "BusShelter_Posters" };
+            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, uv); mesh.SetTriangles(t, 0);
+            mesh.RecalculateBounds();
+            var go = new GameObject("Posters");
+            go.transform.SetParent(shelter, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = mat;
         }
 
         // ------------------------------------------------------------------ city sound (B1056)
