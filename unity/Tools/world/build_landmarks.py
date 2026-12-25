@@ -5840,7 +5840,7 @@ def lm_mall_in(m):
 def lm_courthouse_in(m):
     m.box("t_stone", (0, 3, 1.0), (46, 30, 2.0))
     x0, x1, y0, y1 = hall(m, "LmCourthouse", 40, 24, 2.0, 13.6, [(0.0, 3.0, 5.0), (-7.0, 2.0, 3.6), (7.0, 2.0, 3.6)],
-                          outer="t_stone", inner="t_plaster", floor="t_floor_check", ceil="t_ceiling", T=0.6, cy=4.0,
+                          outer="t_stone", inner="t_ashlar", floor="t_floor_check", ceil="t_ceiling", T=0.6, cy=4.0,
                           top=0.4, base="t_stone", lamps=[(0, 4, 9.0), (-13, 4, 6.0), (13, 4, 6.0)])
     _COLS(m, "t_stone", -12, 12, -10.5, 2, 12, 6, 0.6)
     m.box("t_stone", (0, -10.5, 14.4), (28, 3.2, 0.8))
@@ -5856,7 +5856,7 @@ def lm_courthouse_in(m):
         m.box("t_stone", (0, -13 - 0.45 * k, top / 2), (22, 0.9, top))
     Z = 2.0
     for sx in (-1, 1):
-        wall_y(m, "t_plaster", sx * 8.0, y0, y1, Z, Z + 13.6, 0.4, [(2.0, 2.4, 3.2), (10.0, 2.4, 3.2)])
+        wall_y(m, "t_ashlar", sx * 8.0, y0, y1, Z, Z + 13.6, 0.4, [(2.0, 2.4, 3.2), (10.0, 2.4, 3.2)])   # B1467: cut stone halls
     # the hall: a statue of Justice on a plinth, benches
     m.box("t_plaster", (0, 6.0, Z + 0.6), (1.6, 1.6, 1.2))
     m.box("t_trim", (0, 6.0, Z + 1.22), (1.8, 1.8, 0.08))
