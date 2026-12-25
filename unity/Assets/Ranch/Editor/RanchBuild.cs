@@ -90,20 +90,28 @@ namespace Ranch.EditorTools
                 try { HorseChapter.UiLook.EditorTools.HudShots.Shots(Path.GetDirectoryName(Path.GetFullPath(shot))); }   // on-screen HUD at device sizes (B703)
                 catch (HorseChapter.UiLook.EditorTools.HudShots.HudOverflowException) { throw; }     // a label wider than its button fails the build (B705)
                 catch (Exception e) { Debug.LogWarning("[HUD] shots failed: " + e); }
+                Fresh(scene);
                 try { Backlog.EditorTools.BacklogShots.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B244
                 catch (Exception e) { Debug.LogWarning("[Backlog] shots failed: " + e); }
+                Fresh(scene);
                 try { Economy.EditorTools.EconomyBuild.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B80, B82, B46
                 catch (Exception e) { Debug.LogWarning("[Economy] shots failed: " + e); }
+                Fresh(scene);
                 try { Training.EditorTools.TrainingBuild.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B501, B502
                 catch (Exception e) { Debug.LogWarning("[Training] shots failed: " + e); }
+                Fresh(scene);
                 try { Jobs.EditorTools.JobsBuild.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B748
                 catch (Exception e) { Debug.LogWarning("[Jobs] shots failed: " + e); }
+                Fresh(scene);
                 try { Theater.EditorTools.TheaterBuild.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B731
                 catch (Exception e) { Debug.LogWarning("[Theater] shots failed: " + e); }
+                Fresh(scene);
                 try { Rider.EditorTools.RiderShots.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B78
                 catch (Exception e) { Debug.LogWarning("[Rider] season shots failed: " + e); }
+                Fresh(scene);
                 try { CameraView.EditorTools.ViewShots.Shots(scene, Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B560-B562
                 catch (Exception e) { Debug.LogWarning("[View] camera shots failed: " + e); }
+                Fresh(scene);
                 // People thread's posed stills (walk, talk, idle), by reflection so this builds before their class lands.
                 try
                 {
@@ -117,8 +125,10 @@ namespace Ranch.EditorTools
                     peopleShots?.GetMethod("Shots")?.Invoke(null, new object[] { peopleDir, (Action<Camera, string>)((cam, path) => Render(cam, path, 1280, 720)) });
                 }
                 catch (Exception e) { Debug.LogWarning("[People] shots failed: " + e); }
+                Fresh(scene);
                 try { Travelers.EditorTools.TravelerShots.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B790
                 catch (Exception e) { Debug.LogWarning("[Travelers] shots failed: " + e); }
+                Fresh(scene);
                 try { CityLife.EditorTools.CityLifeBuild.Shots(Path.GetDirectoryName(Path.GetFullPath(shot)), (cam, path) => Render(cam, path, 1280, 720)); }   // B1050-B1053
                 catch (Exception e) { Debug.LogWarning("[CityLife] shots failed: " + e); }
             }
@@ -127,6 +137,7 @@ namespace Ranch.EditorTools
                 Debug.LogWarning("[Ranch] screenshot failed: " + e);
             }
 
+            Fresh(scene);
             // Bright style prototype (B440, unity/Assets/Style): its sky material and before/after stills, by
             // reflection so the build works without that folder. It leaves the scene and materials as they were.
             try
@@ -157,6 +168,28 @@ namespace Ranch.EditorTools
             // the scene). BuildPlayer opens the saved scene again by itself.
             FreeEditorMemory("before the player build");
             return scene;
+        }
+
+        /// <summary>
+        /// Opens the saved scene again between groups of stills, once a still was drawn since the last open (B809).
+        /// What a group's cameras drew (terrain caches, grown grass, characters posed for it) stays in graphics memory
+        /// until the scene closes: the full set climbed to 23 GB with swap after the world stills in run 51690764899.
+        /// Each group starts from the scene as saved, as the first ones already did.
+        /// </summary>
+        static int freshAt = -1;
+
+        static void Fresh(string scene)
+        {
+            if (ShotMemory.Rendered == freshAt) return;
+            freshAt = ShotMemory.Rendered;
+            try
+            {
+                EditorSceneManager.OpenScene(scene, OpenSceneMode.Single);
+                EditorUtility.UnloadUnusedAssetsImmediate(true);
+                GC.Collect();
+                Debug.Log($"[Memory] scene opened again after {freshAt} stills");
+            }
+            catch (Exception e) { Debug.LogWarning("[Memory] scene reopen skipped: " + e.Message); }
         }
 
         /// <summary>Closes the open scene and frees every asset nothing still uses, then logs the editor's memory
