@@ -965,6 +965,15 @@
    "contrast": 10.58
   },
   {
+   "model": "LmCourthouse",
+   "text": "JUSTICE",
+   "ink": "g_black",
+   "back": "g_gold",
+   "hgt": 0.2,
+   "turned": false,
+   "contrast": 7.88
+  },
+  {
    "model": "LmEquestrian",
    "text": "E",
    "ink": "g_black",
