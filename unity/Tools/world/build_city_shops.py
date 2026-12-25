@@ -745,6 +745,51 @@ def _city_books(g, rows, hw, hd, fl, cols, H, WT, CEIL):
 shop_goods.THEMES["books"] = _city_books
 
 
+# ------------------------------------------------------------------ the city gift shop (B1183)
+# Gwen's had the town layout: plain tables with a few gifts and a plaid rug on a barn floor. A city gift shop shows
+# its stock on round white tiered stands, three tiers each, set out across a warm plank floor with rose walls.
+_town_gifts = shop_goods.THEMES["gifts"]
+TIERS = ((0.42, 0.62), (0.78, 0.44), (1.12, 0.26))                       # (top height, radius) of each tier
+
+
+def tier_stand(m, x, y, fl):
+    """A round white display stand: a foot, a column and three tiers with a gold edge."""
+    m.cyl("t_trim", (x, y, fl), 0.32, 0.04, sides=24)
+    m.cyl("t_trim", (x, y, fl), 0.05, TIERS[-1][0], sides=12)
+    for z, r in TIERS:
+        m.cyl("t_trim", (x, y, fl + z - 0.035), r, 0.035, sides=28)
+        m.cyl("g_gold", (x, y, fl + z - 0.04), r + 0.008, 0.012, sides=28)
+
+
+def _city_gifts(g, rows, hw, hd, fl, cols, H, WT, CEIL):
+    m = CUR.get("m")
+    if m is None or CUR.get("theme") != "gifts":
+        return _town_gifts(g, rows, hw, hd, fl, cols, H, WT, CEIL)
+    S = shop_goods
+    isl = S._islands(hw, fl)
+    S.LAYOUT["islands"] = []                                             # the town tables go; walls, corners, counter stay
+    _town_gifts(g, rows, hw, hd, fl, cols, H, WT, CEIL)
+    low = ("vase", "photo", "brass_a", "bowl", "brass_b", "photo")
+    for i, c in enumerate(isl):
+        tier_stand(m, c.x, c.y, fl)
+        (z0, r0), (z1, r1), (z2, r2) = TIERS
+        for k in range(7):                                               # bottom tier: a ring of gifts
+            a = k * 2 * math.pi / 7 + i
+            g.put(low[(i + k) % len(low)], c.x + math.cos(a) * (r0 - 0.16), c.y + math.sin(a) * (r0 - 0.16), fl + z0, a + math.pi / 2)
+        for k in range(5):                                               # middle tier: candles and bowls
+            a = k * 2 * math.pi / 5 + i * 0.7
+            x, y = c.x + math.cos(a) * (r1 - 0.13), c.y + math.sin(a) * (r1 - 0.13)
+            if (i + k) % 2:
+                g.candle(x, y, fl + z1, 0.12 + 0.03 * (k % 3))
+            else:
+                g.put(("bowl", "photo", "brass_a")[k % 3], x, y, fl + z1, a + math.pi / 2)
+        g.put(("vase", "statue", "horse_bust")[i % 3], c.x, c.y, fl + z2, 0.0)   # the top: one piece
+        cols.append((c.x, c.y, fl + 0.6, 1.24, 1.24, 1.2))
+
+
+shop_goods.THEMES["gifts"] = _city_gifts
+
+
 def main():
     GOODS_SRC = sys.argv[sys.argv.index("--") + 1:][3]
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -760,6 +805,8 @@ def main():
         lay = {}
         if theme != "hotel":
             lay = {"islands": grid(theme, w, d, theme == "grocery"), "isl_fixed": True}
+            if theme == "gifts":                        # B1183: oak plank floor, rose walls, no rug
+                lay.update(floor="t_wood", wall="t_wall_rose", rug=False)
             if theme == "books":                        # B1182: oak plank floor, gray walls, no rug
                 lay.update(floor="t_wood", wall="t_wall_gray", rug=False)
             if theme == "farrier":                      # B1100: sealed concrete floor, gray walls, no rug
