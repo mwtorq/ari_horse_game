@@ -2032,7 +2032,7 @@ for k_, (u_, side_) in enumerate(DV_LOTS):
     face_ = yaw_to(-side_ * _av[0], -side_ * _av[1])                 # front door to the street
     if (u_, side_) == (-12.0, 1):
         store("Shop_Diego", "Diego's Trading Post", x_, z_, face_, vy_, "village_desert")
-        hx_, hz_ = desert_xz(u_ - 4.6, side_ * 3.4)
+        hx_, hz_ = desert_xz(u_ - 4.6, side_ * 4.6)            # on the store side of the street's edging stones
         put("HitchRail", hx_, hz_, r=face_, col=1, y=vy_)
     elif (u_, side_) == (25.0, -1):                                  # the open lot: barrels by the street
         for lu_, lv_ in ((-1.2, 0.6), (0.2, -0.8), (1.1, 0.7)):
@@ -2041,6 +2041,16 @@ for k_, (u_, side_) in enumerate(DV_LOTS):
     else:
         put(_homes[_hk % 2], x_, z_, r=face_ + (_hk * 37 % 5 - 2), col=1, y=vy_)
         _hk += 1
+# the streets themselves (pass 2): packed earth pieces darker than the sand, with wheel ruts and edging stones,
+# 10 m each; the crossing piece has no edging, and the cross street starts at the main street's edge
+_street_yaw = yaw_to(_au[0], _au[1]) - 90.0                          # the model runs along its local x
+for k_ in range(-5, 5):
+    sx_, sz_ = desert_xz(k_ * 10.0, 0.0)
+    put("DesertStreetX" if k_ == 0 else "DesertStreet", sx_, sz_, r=_street_yaw, col=0, y=vy_)
+for sv_ in (-1, 1):
+    for k_ in range(3):
+        sx_, sz_ = desert_xz(0.0, sv_ * (3.6 + 5.0 + 10.0 * k_))
+        put("DesertStreet", sx_, sz_, r=_street_yaw + 90.0, col=0, y=vy_)
 for su_ in (-1, 1):                                                  # lamps at the four corners of the crossroads
     for sv_ in (-1, 1):
         lx_, lz_ = desert_xz(su_ * 5.2, sv_ * 5.6)

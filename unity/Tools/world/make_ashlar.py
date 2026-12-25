@@ -45,7 +45,7 @@ def main():
         jx[sel] = np.minimum(fu[sel], 1 - fu[sel]) / n           # distance to a vertical joint, in tile units
     jy = np.minimum(fy, 1 - fy) / courses
     joint = np.minimum(jx, jy)
-    base = np.array((0.80, 0.74, 0.63), np.float32)
+    base = np.array((0.85, 0.75, 0.59), np.float32)            # B1469: warmer, it read gray in Unity
     grain = tile_noise(3, 32, 3)
     mott = tile_noise(9, 4, 4)
     v = 1.0 + tone + 0.10 * (grain - 0.5) + 0.12 * (mott - 0.5)

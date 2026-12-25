@@ -97,6 +97,8 @@ namespace Ranch.EditorTools
         /// <summary>How far the neck turns down at the kick (degrees): a bucking horse drops its head low as the croup
         /// goes up; the model's clip held the head high at the top of the kick.</summary>
         public const float KickNeck = 34f;
+        /// <summary>The head goes down before the kick and comes up after it, so its bump is wider than the legs'.</summary>
+        public const float NeckAt = 0.5f, NeckWidth = 0.32f;
 
         static void AddHindKick(string model, AnimationClip clip)
         {
@@ -162,7 +164,9 @@ namespace Ranch.EditorTools
                     clip.SampleAnimation(inst, time);
                     float u = (f / (float)frames - KickAt) / KickWidth;
                     float w = Mathf.Abs(u) >= 1f ? 0f : 0.5f + 0.5f * Mathf.Cos(u * Mathf.PI);
-                    if (w > 0f)
+                    float un = (f / (float)frames - NeckAt) / NeckWidth;
+                    float wn = Mathf.Abs(un) >= 1f ? 0f : 0.5f + 0.5f * Mathf.Cos(un * Mathf.PI);
+                    if (w > 0f || wn > 0f)
                     {
                         Vector3 fwd = head.position - pelvis.position;
                         fwd.y = 0f;
@@ -179,7 +183,7 @@ namespace Ranch.EditorTools
                         if (neck != null)
                         {
                             float hy = head.position.y;
-                            Turn(neck, side, KickNeck * w, head, Vector3.down);            // the head goes down
+                            Turn(neck, side, KickNeck * wn, head, Vector3.down);            // the head goes down
                             headDrop = Mathf.Max(headDrop, hy - head.position.y);
                         }
                         if (lift)
