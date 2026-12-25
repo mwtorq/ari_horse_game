@@ -69,7 +69,12 @@ namespace Ranch.EditorTools
         {
             string shot = Arg("-ranchScreenshot") ?? "../build/screenshots/ranch-editor.png";
 
-            string scene = RanchSceneBuilder.Build();
+            World.EditorTools.WorldBuilder.DeferShots = true;     // world stills after the scene is saved (B809)
+            string scene;
+            try { scene = RanchSceneBuilder.Build(); }
+            finally { World.EditorTools.WorldBuilder.DeferShots = false; }
+            try { World.EditorTools.WorldBuilder.RunQueuedShots(scene); }
+            catch (Exception e) { Debug.LogWarning("[World] stills failed: " + e); }
             try
             {
                 Screenshot(scene, shot, 1920, 1080);
