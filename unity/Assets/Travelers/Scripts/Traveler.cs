@@ -257,7 +257,7 @@ namespace Travelers
         };
         static readonly string[] Destinations =
         {
-            "Town", "Pine Hollow", "Copper Creek", "Maple Ridge", "Dry Wells", "Bluebell", "Eastfield", "Juniper Junction",
+            "Wild Oaks", "Pine Hollow", "Copper Creek", "Maple Ridge", "Dry Wells", "Bluebell", "Eastfield", "Juniper Junction",
             "Fernhill", "Sagebrush", "Gull Harbor", "Winter Village", "Desert Village", "the city", "the County Fairground",
             "Canyon Camp", "the Logging Camp", "Coyote Ranch", "Seabreeze Farm", "Lakeside Homestead", "Fisher's Bend",
             "Mirror Lake", "the Ranger Station", "the Mountain Hut", "Snowline Farm", "Hollis Farm", "Dawson Homestead",
@@ -267,7 +267,7 @@ namespace Travelers
         static string PlaceName(string said)
         {
             string n = said.StartsWith("the ") ? said.Substring(4) : said;
-            return n == "city" ? "City" : n;
+            return n == "city" ? "City" : n == "Wild Oaks" ? "Town" : n;      // the main town keeps the data name "Town" (B1478)
         }
 
         // The same line twice in a row on the roads is dull: each pick skips the last few that were said.
