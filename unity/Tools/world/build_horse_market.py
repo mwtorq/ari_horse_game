@@ -835,6 +835,37 @@ def round_pen(m, cx=-5.0, cy=46.0, r=8.5):
         yaw = math.atan2(p1[1] - p0[1], p1[0] - p0[0])
         for z in (0.3, 0.65, 1.0, 1.35, 1.65):
             m.box("t_iron", (mx, my, z), (Lk, 0.05, 0.05), rot=(0, 0, yaw))
+    # B1356: a worn track of darker sand round the inside of the rail, panel feet and pins at each post, a raised
+    # viewing stand with a bench and rail outside, a mounting block and a lunge whip by the gate
+    m.cyl("t_sawdust", (cx, cy, 0.036), r - 0.3, 0.004, sides=28)
+    m.cyl("t_arena", (cx, cy, 0.04), r - 2.1, 0.004, sides=28)
+    for k in range(N):
+        a0 = 2 * math.pi * k / N
+        px, py = cx + r * math.cos(a0), cy + r * math.sin(a0)
+        m.box("t_iron", (px, py, 0.03), (0.5, 0.12, 0.06), rot=(0, 0, a0))
+        m.box("t_iron", (px, py, 1.82), (0.11, 0.11, 0.06))
+    sa = math.radians(60.0)                                                # the viewing stand, away from the gate
+    vx, vy = cx + (r + 2.2) * math.cos(sa), cy + (r + 2.2) * math.sin(sa)
+    m.box("t_wood_old", (vx, vy, 0.6), (3.6, 2.4, 0.1), rot=(0, 0, sa + math.pi / 2))
+    for e in (-1, 1):
+        for f in (-1, 1):
+            ox = vx + e * 1.6 * math.cos(sa + math.pi / 2) + f * 1.0 * math.cos(sa)
+            oy = vy + e * 1.6 * math.sin(sa + math.pi / 2) + f * 1.0 * math.sin(sa)
+            m.box("t_wood", (ox, oy, 0.55), (0.12, 0.12, 1.1 if f < 0 else 2.0))
+    ox, oy = vx + 1.0 * math.cos(sa), vy + 1.0 * math.sin(sa)
+    m.box("t_wood", (ox, oy, 1.65), (0.1, 3.4, 0.1), rot=(0, 0, sa))
+    m.box("t_wood", (ox, oy, 1.1), (0.08, 3.4, 0.08), rot=(0, 0, sa))
+    m.box("t_wood", (vx + 0.3 * math.cos(sa), vy + 0.3 * math.sin(sa), 1.05), (0.4, 3.0, 0.07), rot=(0, 0, sa))
+    m.box("t_wood", (vx + 0.48 * math.cos(sa), vy + 0.48 * math.sin(sa), 1.3), (0.05, 3.0, 0.4), rot=(0, 0, sa))
+    for i in range(3):                                                    # steps up from the ground
+        sx = vx - (1.4 + 0.3 * i) * math.cos(sa)
+        sy = vy - (1.4 + 0.3 * i) * math.sin(sa)
+        m.box("t_wood_old", (sx, sy, 0.45 - 0.15 * i), (0.3, 1.0, 0.06), rot=(0, 0, sa))
+    m.box("t_stone", (cx - 7.4, cy + 2.6, 0.2), (0.9, 0.7, 0.4))           # mounting block, two steps
+    m.box("t_stone", (cx - 7.65, cy + 2.6, 0.5), (0.4, 0.7, 0.2))
+    ga = 2 * math.pi * 12.5 / N                                           # a lunge whip leaning by the gate
+    gx, gy = cx + (r - 0.08) * math.cos(ga), cy + (r - 0.08) * math.sin(ga)
+    m.beam("g_black", (gx, gy, 0.1), (gx, gy, 1.75), 0.015)
     slot(cx + 1.5, cy - 2.0, -0.8, 0.6)
 
 
