@@ -621,8 +621,8 @@ namespace World.EditorTools
                 if (key.StartsWith("g_flame") && t != null) m.SetTexture("_EmissionMap", t);   // the glow follows the painted flame
                 if (key == "g_embers")
                 {
-                    var glow = AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "embers_glow.png");      // only the cracks glow
-                    if (glow != null) m.SetTexture("_EmissionMap", glow);
+                    var emberGlow = AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "embers_glow.png");      // only the cracks glow
+                    if (emberGlow != null) m.SetTexture("_EmissionMap", emberGlow);
                     else Debug.LogWarning("[World] embers glow missing: " + Tex + "embers_glow.png");
                 }
                 m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
