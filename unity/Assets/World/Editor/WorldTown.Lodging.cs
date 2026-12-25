@@ -152,12 +152,18 @@ namespace World.EditorTools
             yaw = inn.face;
             Vector2 door = new Vector2(inn.x, inn.z);
             Vector2 f = Turn(Vector2.up, yaw), r = Turn(Vector2.right, yaw);
-            var near = solids.Where(b => (b.c - door).sqrMagnitude < 90f * 90f).ToList();
+            var near = solids.Where(b => (b.c - door).sqrMagnitude < 130f * 130f).ToList();
             var tries = new List<(float score, Vector2 p, float side)>();
             for (float along = 7f; along <= 34f; along += 1.5f)
                 for (float outw = -6f; outw <= 14f; outw += 2f)
                     foreach (float side in new[] { 1f, -1f })
                         tries.Add((along + Mathf.Abs(outw - 1f) * 0.6f, door + r * side * along + f * outw, side));
+            // a built-up corner (the city's hotels and the horse market): look further, across the frontage and back
+            for (float along = 0f; along <= 60f; along += 2f)
+                for (float outw = -30f; outw <= 34f; outw += 2f)
+                    foreach (float side in new[] { 1f, -1f })
+                        if (along > 34f || outw < -6f || outw > 14f)
+                            tries.Add((1000f + along + Mathf.Abs(outw - 1f) * 0.8f, door + r * side * along + f * outw, side));
             foreach (var t in tries.OrderBy(q => q.score))
             {
                 // the stall's hay bale sits on its -x side; the rail goes on the side toward the door
