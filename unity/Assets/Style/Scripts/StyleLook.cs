@@ -163,6 +163,10 @@ namespace Style
         static Light sun;
         static GameObject volumeGo;
         static VolumeProfile profile;
+        static Bloom bloom;
+        // Under the sea the city's lamps glow with a soft halo, as glowing things do in the reference games: a higher
+        // threshold so only the lamps (emission over 1) bloom, and a stronger glow. In open air the light glow stays.
+        const float AirBloom = 0.16f, AirThreshold = 0.92f, SeaBloom = 0.7f, SeaThreshold = 1.15f;
         static TextureCurve hueCurve, satCurve;
         static Material sky;
         static Shader skyShader, skyWas;
@@ -359,6 +363,7 @@ namespace Style
             satCurve?.Release();
             volumeGo = null;
             profile = null;
+            bloom = null;
             hueCurve = null;
             satCurve = null;
         }
@@ -374,6 +379,11 @@ namespace Style
             // Under the sea the water sets its own light and murk; leave those alone.
             bool openAir = !RenderSettings.fog || RenderSettings.fogMode == FogMode.Linear;
             Shader.SetGlobalFloat(StyleUnder, openAir ? 0f : 1f);           // sunlight nets on the sea floor
+            if (bloom != null)
+            {
+                bloom.intensity.value = openAir ? AirBloom : SeaBloom;
+                bloom.threshold.value = openAir ? AirThreshold : SeaThreshold;
+            }
             // Devices that draw without HDR (3 GB tier) cut colors off at white: the style shaders roll the top off.
             var pipe = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
             Shader.SetGlobalFloat(StyleLDR, pipe != null && !pipe.supportsHDR ? 1f : 0f);
@@ -506,9 +516,9 @@ namespace Style
             curves.hueVsHue.Override(hueCurve);
             curves.hueVsSat.Override(satCurve);
 
-            var bloom = profile.Add<Bloom>(false);
-            bloom.threshold.Override(0.92f);
-            bloom.intensity.Override(0.16f);         // a light glow only: more reads as soft focus
+            bloom = profile.Add<Bloom>(false);
+            bloom.threshold.Override(AirThreshold);
+            bloom.intensity.Override(AirBloom);      // a light glow only: more reads as soft focus
             bloom.scatter.Override(0.7f);
 
             var vig = profile.Add<Vignette>(false);

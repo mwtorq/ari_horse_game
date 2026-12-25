@@ -494,6 +494,7 @@ In fall and winter the ground is painted in matte golden and straw tones (this f
 In the new style the fall woods and fields are a warm gold under the trees.
 In the new style tree trunks are drawn with fine, soft-edged strokes, so they look painted even up close.
 In the new style the sea city's domes show clean drawn blocks with no photo grit.
+Under the sea the city's lamps glow with a soft halo in the new style.
 Work on the drawn style goes on (B449).
 
 ### The full design and how much is built
