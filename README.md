@@ -788,6 +788,7 @@ Use those only for testing a branch.
   The angle you set with two fingers stays where you put it while you ride.
   The camera leaves it only to get round something in the way, and comes back to it once the way is clear.
   It also keeps the whole horse in view past porch beams and rails.
+  Other horses and people walking past don't make it jump in onto your back.
   Out in the open it stays out from under roofs and never slips through an open shop door.
   Only when a wall comes right up against the rider does it move to a clear spot at once.
   The truck camera does the same, and it too stays at the angle you set with two fingers.

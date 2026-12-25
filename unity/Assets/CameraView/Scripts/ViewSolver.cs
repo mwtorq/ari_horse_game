@@ -363,7 +363,7 @@ namespace CameraView
             for (int i = 0; i < n; i++)
             {
                 var h = edgeHits[i];
-                if (h.collider == null || h.collider is CharacterController) continue;
+                if (h.collider == null || Passing(h.collider)) continue;
                 Transform t = h.collider.transform;
                 if (ignoreA != null && t.IsChildOf(ignoreA)) continue;
                 if (ignoreB != null && t.IsChildOf(ignoreB)) continue;
@@ -374,6 +374,24 @@ namespace CameraView
 
         /// <summary>How far the camera ball can travel from focus along dir (up to length) before it touches
         /// something solid that is not the rider, the horse or the vehicle.</summary>
+        static readonly System.Collections.Generic.Dictionary<int, bool> passing = new System.Collections.Generic.Dictionary<int, bool>();
+
+        /// <summary>People and other horses walking past: the camera does not dodge them. A wild horse grazing by
+        /// the cave mouth pulled the camera in to 3 cm from the rider (CI run 51742749344); a moment where one
+        /// walks between is better than the view jumping onto the rider's back.</summary>
+        static bool Passing(Collider c)
+        {
+            if (c is CharacterController) return true;
+            int id = c.GetInstanceID();
+            if (!passing.TryGetValue(id, out bool p))
+            {
+                p = c.GetComponentInParent<Ranch.RanchHorse>() != null;
+                if (passing.Count > 4096) passing.Clear();
+                passing[id] = p;
+            }
+            return p;
+        }
+
         public float Clear(Vector3 focus, Vector3 dir, float length, Transform ignoreA, Transform ignoreB)
             => Mathf.Min(ClearWith(focus, dir, length, radius, ignoreA, ignoreB), Mathf.Max(0.2f, Canopy.TrunkFree(focus, dir, length, radius) - 0.05f));
 
@@ -389,7 +407,7 @@ namespace CameraView
                 Transform t = h.collider.transform;
                 if (ignoreA != null && t.IsChildOf(ignoreA)) continue;
                 if (ignoreB != null && t.IsChildOf(ignoreB)) continue;
-                if (h.collider is CharacterController) continue;              // people and horses walking past
+                if (Passing(h.collider)) continue;                            // people and horses walking past
                 if (h.distance < nearest) nearest = h.distance;
             }
             return Mathf.Max(0.2f, nearest - 0.05f);
@@ -473,7 +491,7 @@ namespace CameraView
             for (int i = 0; i < n; i++)
             {
                 var h = rayHits[i];
-                if (h.collider == null || h.collider is CharacterController) continue;
+                if (h.collider == null || Passing(h.collider)) continue;
                 if (ignore != null && h.collider.transform.IsChildOf(ignore)) continue;
                 if (h.distance < nearest) nearest = h.distance;
             }
