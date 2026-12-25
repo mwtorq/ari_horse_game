@@ -1,2 +1,0 @@
-## backlog: Open
-| B1083 | The City Horse Market's drive between the sale hall and the barns is no longer a bare strip (part of B1080) | built, awaiting your check | Thread "Make the City Horse Market much bigger" | 2026-12-25 | Five traders' canopies (tack, feed, blankets, boots, ropes) with striped roofs, tables of goods and a saddle rack, barrels, benches by the hall, hitching rails with tie rings and water troughs by the barns; new still world-city-horse-market-drive | B1080 |
