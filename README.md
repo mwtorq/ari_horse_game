@@ -1120,6 +1120,9 @@ Use those only for testing a branch.
 - **Signposts** at road forks, and landmarks you can see from a distance.
 - **Winter village and desert village**: a snow-roofed village at the end of the tundra road with Greta's General Store, and a clay-roofed village on the desert sand with Diego's Trading Post.
   - Each has homes you can enter, people living there, and is an unnamed map marker until you visit.
+  - The desert village is laid out like a small town: a packed dirt main street runs on from the road, with a cross street halfway and lamps at the crossroads.
+    - Its six homes and Diego's Trading Post stand on lots along the main street, each facing it, with a hitching rail at the store and barrels on the open lot.
+    - The Oasis track goes on from the far end of the main street.
 - **City market**: a market square one street southwest of the city center with walk-in stores for clothing (Nora's), horse tack (Owen's), horse feed (Ida's) and a diner (Leo's).
   - You can drive the truck there by road.
 - **Caves to explore**: the six side caves open into caves under their hills, about 285 ft deep, with winding passages wide and high enough to ride through, two or three chambers, rough, fractured rock walls with ledges over uneven gravel floors, iron lanterns hanging along the walls, knobbly stalagmites and stalactites, scree along the foot of the walls, shallow puddles, and clusters of quartz crystals.
