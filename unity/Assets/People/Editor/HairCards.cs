@@ -121,6 +121,9 @@ namespace People.EditorTools
                 }
             var open = new List<(int a, int b, int c)>();
             foreach (var x in edges.Values) if (x.count == 1) open.Add((x.a, x.b, x.third));
+            Vector3 mean = Vector3.zero;
+            foreach (var p0 in v) mean += p0;
+            mean /= v.Length;
             int tips = 0;
             float step = 0.016f * unit;
             foreach (var (a, b, c) in open)
@@ -132,6 +135,7 @@ namespace People.EditorTools
                 Vector3 mid = (ea + eb) * 0.5f, inward = v[c] - mid;
                 Vector3 outward = -(inward - dir * Vector3.Dot(inward, dir)).normalized;
                 if (Vector3.Dot(outward, down) < 0.7f) continue;             // only edges where the hair ends, hanging down
+                if (Vector3.Dot(mid - mean, down) < 0f) continue;            // and below the middle of the hair: no tufts on the crown
                 Vector3 nn = ((n[a] + n[b]) * 0.5f).normalized;
                 if (Vector3.Dot(nn, front) > 0.25f) continue;                 // no fringe over the eyes
                 int count = Mathf.Max(1, Mathf.RoundToInt(elen / step));
