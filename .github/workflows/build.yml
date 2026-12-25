@@ -79,6 +79,10 @@ jobs:
           python3 -m pip install --quiet --user --break-system-packages pillow
           # -P, not -I: -I also skips the user site-packages where pip --user just put pillow (B1129).
           python3 -P unity/Tools/world/sign_check.py unity
+      - name: Check no landmark doorway is blocked (B1452)
+        # paintings, rails or props standing in a doorway, from the report build_landmarks.py writes
+        # (Assets/World/Data/doorway_report.json)
+        run: python3 -I unity/Tools/world/doorway_check.py unity
 
   readme-counts:
     # The README's counts (breeds, city landmarks, small towns, homesteads, caves, jobs, days per season, the set

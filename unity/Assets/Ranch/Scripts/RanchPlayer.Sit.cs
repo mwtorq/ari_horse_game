@@ -7,7 +7,9 @@ namespace Ranch
     /// in front of you, anywhere in the game: the ranch house and porch, the town, the city and its interiors, parks,
     /// the theater and the lodgings. You turn and sit down on it, facing out from it, and the view drops to seated eye
     /// height; you can still look around. Stand up, or push to walk, and you get up where you sat down from.
-    /// Seats are found by name, so any new chair or bench that is named as one works without more code.</summary>
+    /// Seats are found by name, so any new chair or bench that is named as one works without more code.
+    /// Seats built into bigger models (a Grand Hotel sofa, a City Horse Market bench, a theater row; B1444) are found
+    /// by the sit points the builders leave on them (World.SeatSpot); a theater seat with someone in it is taken.</summary>
     public partial class RanchPlayer
     {
         static readonly string[] SeatWords = { "chair", "bench", "stool", "sofa", "couch", "settee", "pew", "seat", "loveseat", "ottoman" };
@@ -100,6 +102,43 @@ namespace Ranch
                 if (facing < 0.2f) continue;                                          // it must be in front of you
                 float score = d + (1f - facing) * 0.8f;
                 if (score < bestScore) { bestScore = score; best = seat; bestSpot = spot; bestB = b; }
+            }
+            // Seats built into bigger models (B1444): the sit points the builders left on sofas, chairs, benches,
+            // pews, stools, stands and theater rows (global::World.SeatSpot, from World/Data/seats.json).
+            global::World.SeatSpot bestSpotSeat = null;
+            var places = global::World.SeatSpot.All;
+            for (int i = 0; i < places.Count; i++)
+            {
+                var place = places[i];
+                if (place == null || !place.Free) continue;
+                Vector3 p = place.transform.position;
+                float dx = p.x - feet.x, dz = p.z - feet.z;
+                if (dx * dx + dz * dz > SeatReach * SeatReach) continue;
+                float scale = place.transform.lossyScale.y;
+                float floor = p.y - place.height * scale;
+                if (Mathf.Abs(floor - feet.y) > 0.45f) continue;                     // not up a tier or down a step
+                Vector3 to = new Vector3(dx, 0f, dz);
+                float d = to.magnitude;
+                float facing = d > 0.05f ? Vector3.Dot(to / d, fwd) : 1f;
+                if (facing < 0.2f) continue;
+                float score = d + (1f - facing) * 0.8f;
+                if (score < bestScore) { bestScore = score; bestSpotSeat = place; }
+            }
+            if (bestSpotSeat != null)
+            {
+                Vector3 p = bestSpotSeat.transform.position;
+                seatFound = bestSpotSeat.transform;
+                seatTop = bestSpotSeat.height * bestSpotSeat.transform.lossyScale.y;
+                seatFloor = p.y - seatTop;
+                Vector3 front = bestSpotSeat.transform.forward;
+                front.y = 0f;
+                front = front.sqrMagnitude > 1e-4f ? front.normalized : -fwd;
+                // A stool or a bench with no back: sit facing whichever way you came up to it.
+                Vector3 toward = new Vector3(feet.x - p.x, 0f, feet.z - p.z);
+                if (!bestSpotSeat.back && Vector3.Dot(front, toward) < 0f) front = -front;
+                seatFace = front;
+                seatSpot = new Vector3(p.x, seatFloor, p.z) - front * 0.03f;
+                return true;
             }
             seatFound = best;
             if (best == null) return false;

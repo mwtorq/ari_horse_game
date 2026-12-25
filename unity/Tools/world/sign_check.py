@@ -114,6 +114,8 @@ def landmark_failures(unity_root):
         where = f"{e['model']} \"{e['text']}\""
         if e.get("hgt", 1.0) < MIN_HGT:
             bad.append(f"{where}: letters {e['hgt']} m tall, under {MIN_HGT} m (too small to read across a hall)")
+        if e.get("blocked"):
+            bad.append(f"{where}: a roof, beam or post cuts through the letters (B1425)")
         if e.get("contrast", 0) < MIN_LANDMARK:
             bad.append(f"{where}: {e['ink']} on {e.get('back') or 'the sky'} contrast {e['contrast']:.1f}")
     return bad
