@@ -188,7 +188,7 @@ Farther out:
   the Grand Theater (a foyer with a box office, a bar, wood wainscot with a gilt rail, white pilasters, gilt mirrors, wall sconces, velvet ropes, posters and the doors "to the house"),
   the Opera House (a glass foyer under three gilt chandeliers, with a box office, a cloakroom, red sofas, posters, and stone stairs up both sides to a balcony bar),
   the Observation Tower (a round glass ticket hall at its foot, with photos of the view and a roped way to the lift up),
-  the City Stadium (walk through the turnstiles and a lit tunnel hung with team banners onto the pitch with its goals, corner flags, team benches and scoreboard, ringed by advertising boards and rows of red and blue seats),
+  the City Stadium (walk or ride past the turnstiles through a lit tunnel hung with team banners onto the pitch with its goals, corner flags, team benches and scoreboard, ringed by advertising boards and rows of red and blue seats),
   the Equestrian Center (ride into the indoor arena with its jumps and flower boxes, white rail, dressage letters, schooling mirrors, pale boarded walls, bands of daylight, flags, sponsor boards, lamps hung from the roof, a viewing stand and a judge's box, and walk down the stable row of ten stalls with tack on the wall),
   the City University (a Great Hall with stone flags, plaster walls over wood panelling, tall arched windows, hammer beams, long tables, portraits of past deans, college banners, candle chandeliers, a crest over the dais and a college library with leather sofas, green lamps and a globe, under the bell tower),
   the Botanic Garden (walk into the two glass greenhouse wings: planting beds of leafy plants under young palms, edged with labeled flowers, trailing hanging baskets, potted ferns along the glass, a lily pond and potting tables),
@@ -1053,7 +1053,7 @@ Use those only for testing a branch.
   They show on the map once you have found the sea city.
   Schools of small silvery fish circle over the city.
 - **Fast travel:** tap a gold place on the map and "Travel here"; your horse comes along, and you arrive on open ground, never inside a fountain or pen.
-  A city landmark such as Westgate Mall is reached outside its front door, facing it.
+  A city landmark such as Westgate Mall or the City Stadium is reached on the street outside its front door, facing it, never on the field or floor inside.
   The buildings, fountains and pens at the far place are loaded before the arrival spot is picked, so even the first trip to a place never lands you in a fountain or a wall.
   You can walk and ride all the way to the far corners of the world, including the north-east end of the city, without being set back.
 - **Unlock every place:** tap the World Map's title row (left of the "Whole world" button) seven times quickly, and every place on the map shows as found and can be traveled to, with the fog cleared; the hidden sea city stays secret.

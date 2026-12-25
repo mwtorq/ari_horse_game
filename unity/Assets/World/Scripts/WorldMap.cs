@@ -310,7 +310,16 @@ namespace World
                 if (outward.sqrMagnitude < 0.01f) outward = Vector2.down;
                 outward.Normalize();
                 yaw = Mathf.Atan2(-outward.x, -outward.y) * Mathf.Rad2Deg;
-                if (FindArrival(pl.doorX + outward.x * 5f, pl.doorZ + outward.y * 5f, out spot)) return true;
+                // walk out from the door to the first open ground: a big hall's door can sit deep inside its tunnel or
+                // porch (user, Dec 25: "when you go to the stadium, it takes you on the field - and you can't get
+                // out"; B1252), and a search around a point there could end on the pitch inside
+                for (float d = 3f; d <= 45f; d += 2f)
+                    if (OpenSpot(pl.doorX + outward.x * d, pl.doorZ + outward.y * d, out RaycastHit doorHit))
+                    {
+                        spot = doorHit.point + Vector3.up * 0.3f;
+                        return true;
+                    }
+                if (FindArrival(pl.doorX + outward.x * 12f, pl.doorZ + outward.y * 12f, out spot)) return true;
             }
             return FindArrival(pl.x, pl.z, out spot);
         }
@@ -362,18 +371,7 @@ namespace World
                 for (int k = 0; k < steps; k++)
                 {
                     float a = (k + ring * 0.37f) / steps * Mathf.PI * 2f, r = ring * 7f;
-                    var from = new Vector3(x + Mathf.Cos(a) * r, 900f, z + Mathf.Sin(a) * r);
-                    if (!Physics.Raycast(from, Vector3.down, out RaycastHit hit, 1400f, ~0, QueryTriggerInteraction.Ignore)) continue;
-                    if (!Walkable(hit)) continue;                                // a roof, a rock, a fence
-                    if (hit.normal.y < 0.92f) continue;                          // too steep to stand on
-                    if (hit.point.y < WorldSea.SeaLevel + 0.6f) continue;        // in the water
-                    if (WorldSea.DepthAt(hit.point) > 0.05f) continue;              // a creek, a pond, the canal
-                    // nothing in the way from knee height up (the sphere clears the paving it stands on)
-                    bool blocked = false;
-                    foreach (var c in Physics.OverlapSphere(hit.point + Vector3.up * 1.5f, 1.1f, ~0, QueryTriggerInteraction.Ignore))
-                        if (!(c is TerrainCollider)) { blocked = true; break; }
-                    if (blocked) continue;
-                    if (!OpenAround(hit.point)) continue;                       // inside a fountain basin, a pen, a nook
+                    if (!OpenSpot(x + Mathf.Cos(a) * r, z + Mathf.Sin(a) * r, out RaycastHit hit)) continue;
                     float score = hit.point.y + r * 0.08f;                      // low ground near the middle
                     if (score >= bestScore) continue;
                     bestScore = score;
@@ -383,6 +381,22 @@ namespace World
                 if (any && ring >= 3) break;
             }
             return any;
+        }
+
+        /// <summary>True when the ground seen from the sky at x, z is a spot to stand on: walkable, flat enough, dry,
+        /// nothing in the way and open all round.</summary>
+        static bool OpenSpot(float x, float z, out RaycastHit hit)
+        {
+            var from = new Vector3(x, 900f, z);
+            if (!Physics.Raycast(from, Vector3.down, out hit, 1400f, ~0, QueryTriggerInteraction.Ignore)) return false;
+            if (!Walkable(hit)) return false;                                  // a roof, a rock, a fence
+            if (hit.normal.y < 0.92f) return false;                            // too steep to stand on
+            if (hit.point.y < WorldSea.SeaLevel + 0.6f) return false;          // in the water
+            if (WorldSea.DepthAt(hit.point) > 0.05f) return false;             // a creek, a pond, the canal
+            // nothing in the way from knee height up (the sphere clears the paving it stands on)
+            foreach (var c in Physics.OverlapSphere(hit.point + Vector3.up * 1.5f, 1.1f, ~0, QueryTriggerInteraction.Ignore))
+                if (!(c is TerrainCollider)) return false;
+            return OpenAround(hit.point);                                      // inside a fountain basin, a pen, a nook
         }
 
         /// <summary>True when the ground stays open for 3 m all round: eight rays down must all land on walkable ground
