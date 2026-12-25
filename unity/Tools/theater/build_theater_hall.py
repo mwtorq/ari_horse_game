@@ -246,9 +246,12 @@ def stage():
     m.box("th_iron", (0, -3.7, 0.06), (20.5, 0.28, 0.12))
     for k in range(29):
         m.box("th_bulb", (-10 + k * (20 / 28), -3.72, 0.14), (0.16, 0.08, 0.06))
-    # Five brass stage marks the acts are cued on (centre, and four round it).
+    # Five stage marks the acts are cued on (centre, and four round it): crosses of white spike tape laid on the
+    # sand round a small worn brass stud, as a real stage marks its spots (big brass discs read as paper plates).
     for x, y in ((0, 7), (-6, 4), (6, 4), (-6, 11), (6, 11)):
-        m.cyl("th_gold", (x, y, 0.035), 0.35, 0.012, sides=16)
+        m.box("th_white", (x, y, 0.034), (0.62, 0.055, 0.008))
+        m.box("th_white", (x, y, 0.035), (0.055, 0.62, 0.008))
+        m.cyl("th_gold", (x, y, 0.036), 0.05, 0.01, sides=12)
     # Orchestra pit in front, with a rail on the audience side.
     m.box("th_wall_low", (0, -6.0, -2.6), (26, 4.0, 0.2))
     m.box("th_black", (0, -6.0, -3.3), (27.0, 4.8, 1.2))                   # solid under the pit floor
