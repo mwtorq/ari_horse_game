@@ -52,7 +52,7 @@ namespace World.EditorTools
             }
             if (IsSignText(file))
             {
-                // B1450 (user, Android photo: road signpost words a blur even up close): the low-memory steps raise
+                // B1453 (user, Android photo: road signpost words a blur even up close): the low-memory steps raise
                 // the global texture limit to 3 or 4 (an eighth or a sixteenth of the size) and streaming may keep
                 // only small copies loaded, which wiped out the letters. Baked sign lettering keeps its full size on
                 // every device, iOS and Android alike; MemoryTextureRules leaves these out of streaming.
@@ -73,7 +73,7 @@ namespace World.EditorTools
             }
         }
 
-        /// <summary>Textures that carry baked sign lettering (B1450): shop and landmark name boards, road signs.</summary>
+        /// <summary>Textures that carry baked sign lettering (B1453): shop and landmark name boards, road signs.</summary>
         public static readonly string[] SignTextures =
         {
             ArtRoot + "Textures/Town/town_sign_diff.png",
@@ -82,7 +82,7 @@ namespace World.EditorTools
 
         public static bool IsSignText(string file) => file == "town_sign_diff" || file == "town_roadsign_diff";
 
-        /// <summary>Build check (B1450): every sign texture is imported at full size on every device (no global
+        /// <summary>Build check (B1453): every sign texture is imported at full size on every device (no global
         /// texture limit, no streaming), so its words stay crisp. Returns what is wrong, or an empty list.</summary>
         public static System.Collections.Generic.List<string> SignTextureFailures()
         {

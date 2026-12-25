@@ -19,7 +19,7 @@ namespace Ranch.EditorTools
             var ti = (TextureImporter)assetImporter;
             bool kind = ti.textureType == TextureImporterType.Default || ti.textureType == TextureImporterType.NormalMap;
             bool sign = World.EditorTools.WorldImportRules.IsSignText(System.IO.Path.GetFileNameWithoutExtension(assetPath));
-            bool want = kind && ti.mipmapEnabled && !assetPath.Contains("/Fonts/") && !sign;   // B1450: sign words stay full size
+            bool want = kind && ti.mipmapEnabled && !assetPath.Contains("/Fonts/") && !sign;   // B1453: sign words stay full size
             if (ti.streamingMipmaps != want) ti.streamingMipmaps = want;
         }
     }
