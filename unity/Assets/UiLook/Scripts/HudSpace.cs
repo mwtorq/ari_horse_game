@@ -101,7 +101,7 @@ namespace HorseChapter.UiLook
                 // Words written on a button (a price, a count) belong to it.
                 if (b.Contains(new Vector2(box.xMin + 1f, box.yMin + 1f)) && b.Contains(new Vector2(box.xMax - 1f, box.yMax - 1f))) continue;
                 // A panel holding its own buttons is not a blurb.
-                if (box.Contains(b.min) && box.Contains(b.max)) continue;
+                if (!Movable(box) && box.Contains(b.min) && box.Contains(b.max)) continue;
                 Rect o = Rect.MinMaxRect(Mathf.Max(b.xMin, box.xMin), Mathf.Max(b.yMin, box.yMin), Mathf.Min(b.xMax, box.xMax), Mathf.Min(b.yMax, box.yMax));
                 if (o.width < 2f || o.height < 2f) continue;
                 hit = b;
@@ -151,13 +151,13 @@ namespace HorseChapter.UiLook
 
         /// <summary>Hidden this frame because a panel is open and this lies outside it (B1424: "when things like
         /// the Memory box are selected to pop up, other buttons/boxes should hide until Memory is closed - should
-        /// NEVER HAVE OVERLAYS"). What belongs to the panel (inside it, or within a button's height of its edge,
+        /// NEVER HAVE OVERLAYS"). What belongs to the panel (inside it, or within half a button's height of its edge,
         /// such as its Close) stays.</summary>
         public static bool Hidden(Rect r)
         {
             Roll();
             if (panels.Count == 0 || !Plain) return false;
-            float m = Mathf.Max(30f, Ranch.RanchHud.ButtonBase * 0.075f) * 1.3f;
+            float m = Mathf.Max(30f, Ranch.RanchHud.ButtonBase * 0.075f) * 0.5f;
             foreach (var p in panels)
             {
                 var near = new Rect(p.x - m, p.y - m, p.width + m * 2f, p.height + m * 2f);
@@ -253,7 +253,15 @@ namespace HorseChapter.UiLook
         // right, in steps of a quarter of the box's height, never off the safe area and never into the middle.
         static Rect Free(Rect r, Rect words, string text, GUIStyle style)
         {
-            bool wasMiddle = words.Overlaps(Middle);
+            // Out of the middle if at all possible, even for words that started there; only if nothing else is
+            // free may they stay in the middle.
+            var strict = Search(r, words, text, style, false);
+            if (strict != r || !words.Overlaps(Middle)) return strict;
+            return Search(r, words, text, style, true);
+        }
+
+        static Rect Search(Rect r, Rect words, string text, GUIStyle style, bool wasMiddle)
+        {
             Rect Test(Rect c) => text == null ? c : Words(c, text, style);
             // The words, not the rect they sit in, must stay on the safe area and out of the middle.
             bool Clear(Rect c) { var t = Test(c); return Allowed(t, wasMiddle) && !OnButton(t, out _) && !OnWords(t, text); }

@@ -187,6 +187,7 @@ namespace HorseChapter.UiLook.EditorTools
                 // Two passes, as the game's own frames run (B1232): a layout pass where every button says where it
                 // is, then the drawn pass, where words keep off those buttons (HudSpace).
                 HudSpace.BeginStill();
+                Ranch.RanchHud.Uncover();
                 for (int p = 0; p < 2; p++)
                 {
                     layoutPass = p == 0;

@@ -169,6 +169,9 @@ namespace Ranch
         public static void MenuDraws(bool on) { menuDrawing = on; }
         /// <summary>Called each time a full-screen menu is drawn over the game.</summary>
         public static void Cover() { coveredUntil = Time.unscaledTime + 0.25f; }
+        /// <summary>Editor HUD stills: a menu drawn in one still no longer covers the next (time stands still
+        /// between stills, so the quarter second never ran out and later stills came out blank).</summary>
+        public static void Uncover() { coveredUntil = 0f; }
         /// <summary>True for the game's screens while a full-screen menu covers them, and while the opening story
         /// runs (Opening.OpeningStory.Running): then only the story's own words and its Skip button show ("apart
         /// from skip, probably no buttons needed during opening scene", user, Dec 22, 2026; B541).</summary>
