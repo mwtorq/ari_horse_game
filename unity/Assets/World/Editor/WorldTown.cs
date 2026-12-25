@@ -105,6 +105,11 @@ namespace World.EditorTools
             { "t_iron", new Spec(null, null, C(0.10f, 0.10f, 0.11f), 0.4f, 0.7f) },
             { "t_water", new Spec(null, null, C(0.16f, 0.36f, 0.42f), 0.92f) },
             { "t_sign", new Spec(Tex + "town_sign_diff.png", null, Color.white, 0.08f) },
+            // landmark letters that light up at night (B1420): the same paint as t_white, g_gold, t_red and g_orange
+            { "sl_white", new Spec(null, null, C(0.90f, 0.90f, 0.88f), 0.12f) },
+            { "sl_gold", new Spec(null, null, C(0.80f, 0.62f, 0.18f), 0.6f, 0.8f) },
+            { "sl_red", new Spec(null, null, C(0.62f, 0.10f, 0.09f), 0.2f) },
+            { "sl_orange", new Spec(null, null, C(0.85f, 0.45f, 0.10f), 0.3f) },
             { "t_roadsign", new Spec(Tex + "town_roadsign_diff.png", null, Color.white, 0.25f) },   // town road signs (B522)
             { "t_clock", new Spec(Tex + "town_clock_diff.png", null, Color.white, 0.2f) },
             { "t_red", new Spec(null, null, C(0.62f, 0.10f, 0.09f), 0.2f) },
@@ -373,6 +378,7 @@ namespace World.EditorTools
                 wl.lamps = lampAt;
                 wl.glow = LampGlowMaterial();
                 wl.windows = new[] { Mat("t_glass") };        // house and shop windows glow warm at night (B759)
+                wl.signs = new[] { Mat("t_sign"), Mat("sl_white"), Mat("sl_gold"), Mat("sl_red"), Mat("sl_orange") };   // B1420
                 Debug.Log($"[World] street lamps that light at night: {lampAt.Length}");
             }
 
@@ -615,6 +621,16 @@ namespace World.EditorTools
             }
             if (key == "t_skylight")
                 m.SetShaderPassEnabled("ShadowCaster", false);   // the sun comes through clear roof panels
+            if (key == "t_sign" || key.StartsWith("sl_"))
+            {
+                // Signs light up after dark (B1420): WorldLamps raises the glow from black at dusk. The board's own
+                // picture is the emission map, so each sign glows in its paint colors; the keyword is on from the start
+                // so the lit variant is in every build.
+                m.EnableKeyword("_EMISSION");
+                if (t != null) m.SetTexture("_EmissionMap", t);
+                m.SetColor("_EmissionColor", Color.black);
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            }
             if (key == "t_glass")
             {
                 // Windows light up after dark (B759): WorldLamps raises this from black at dusk. The keyword is on
