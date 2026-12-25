@@ -274,7 +274,7 @@ Each sport has a venue out in the countryside, with a host:
   - The Concert Hall's bar and cloakroom have wood panelling, framed concert posters, brass sconces and a long mirror behind the bar.
   - The bandshell's band room has a dressing mirror ringed with bulbs, a rail of band jackets, music stands, instrument cases and prints.
   - The Convention Center's hall has steel roof trusses on columns, a saw-cut concrete floor, a carpet runner to registration, exit signs and acoustic panels.
-  - The Majestic Cinema's lobby has a picture-palace carpet with a dark border and a gold pinstripe round a woven art-deco field of gold lattice, navy-and-gold fan shells and navy dots, with a wool pile.
+  - The Majestic Cinema's lobby has a picture-palace carpet with a dark border and a gold pinstripe round a woven art-deco field of gold lattice, navy-and-gold fan shells and navy dots, with a wool pile, repeating about every meter.
   - Its doors to the screens are buttoned red leather with a brass stud border and a round porthole in each leaf.
   - The queue for the screens runs between brass posts on a sagging red velvet rope.
   - Its drinks fridge is a red cabinet with a lit header and steel shelves of bottles and cans behind a glass door.
