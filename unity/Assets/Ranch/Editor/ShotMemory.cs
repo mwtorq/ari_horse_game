@@ -19,6 +19,9 @@ namespace Ranch.EditorTools
         static readonly Dictionary<long, RenderTexture> targets = new Dictionary<long, RenderTexture>();
         static readonly Dictionary<long, Texture2D> readbacks = new Dictionary<long, Texture2D>();
         static int shots;
+
+        /// <summary>How many stills have been written so far in this build.</summary>
+        public static int Rendered => shots;
         static long last = -1;
 
         static long Key(int w, int h) => ((long)w << 32) | (uint)h;

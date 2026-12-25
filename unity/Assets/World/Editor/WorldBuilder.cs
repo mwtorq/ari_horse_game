@@ -154,6 +154,7 @@ namespace World.EditorTools
         public static bool DeferShots;
         static string queuedShots;
         static string reopenScene;
+        static int renderedAtOpen;
         const int ViewsPerOpen = 40;
 
         static void RunShots(string shots)
@@ -181,7 +182,9 @@ namespace World.EditorTools
             if (queuedShots == null) return;
             string shots = queuedShots;
             queuedShots = null;
+            if (global::Ranch.EditorTools.ShotFilter.None) return;     // download builds: no stills, no reopening
             reopenScene = scenePath;
+            renderedAtOpen = global::Ranch.EditorTools.ShotMemory.Rendered;
             try
             {
                 Reopen();
@@ -199,6 +202,10 @@ namespace World.EditorTools
         static void Reopen()
         {
             if (reopenScene == null) return;
+            // Only when a still was drawn since the last open: stills this build skips leave nothing to let go, and
+            // opening the whole world costs time.
+            if (global::Ranch.EditorTools.ShotMemory.Rendered == renderedAtOpen) return;
+            renderedAtOpen = global::Ranch.EditorTools.ShotMemory.Rendered;
             UnityEditor.SceneManagement.EditorSceneManager.OpenScene(reopenScene, UnityEditor.SceneManagement.OpenSceneMode.Single);
             EditorUtility.UnloadUnusedAssetsImmediate(true);
             GC.Collect();
