@@ -1123,7 +1123,7 @@ namespace World.EditorTools
                     ("city-street", new Vector3(3043f, 2.0f, 2990f), new Vector3(3043f, 1.5f, 3060f)),
                     // the lit shop boards and landmark letters (B1420)
                     ("town-signs", new Vector3(422f, 1.8f, 27f), new Vector3(410f, 4.5f, 37f)),
-                    ("city-signs", new Vector3(3335f, 2.0f, 3226f), new Vector3(3330f, 5.0f, 3250f)),
+                    ("city-signs", new Vector3(3296f, 2.0f, 3230f), new Vector3(3305f, 4.8f, 3250f)),
                     ("city-bank", new Vector3(3524f, 3.0f, 3340f), new Vector3(3524f, 12f, 3292f)),
                     ("city-cinema", new Vector3(3530f, 2.0f, 3050f), new Vector3(3524f, 9f, 3007f)),
                 };
