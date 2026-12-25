@@ -2842,6 +2842,40 @@ def sports_center(m):
     return 126.0, 126.0, 21.5
 
 
+def zoo_booth(m, bx, by, F=0.35):
+    """B1276 (townsfolk thread: the booths were solid boxes): a hollow 3.4 x 3 m timber ticket booth on the paving
+    (floor F), a ticket window with a counter and a glass screen toward the street (-y), a door at the back into the
+    zoo, a stool and a till inside. The clerk stands at (bx, by - 0.6), facing -y."""
+    T, W, D, H = 0.12, 3.4, 3.0, 3.0
+    y0, y1 = by - D / 2, by + D / 2
+    m.box("t_wood", (bx, by, F + 0.02), (W, D, 0.04))                       # floorboards
+    for e in (-1, 1):
+        m.box("t_wood", (bx + e * (W / 2 - T / 2), by, F + H / 2), (T, D, H))          # side walls
+    # front wall with the window (x -0.8..0.8, z 1.1..2.25 above the floor)
+    m.box("t_wood", (bx, y0 + T / 2, F + 0.55), (W, T, 1.1))
+    m.box("t_wood", (bx, y0 + T / 2, F + 2.25 + (H - 2.25) / 2), (W, T, H - 2.25))
+    for e in (-1, 1):
+        m.box("t_wood", (bx + e * (0.8 + (W / 2 - 0.8) / 2), y0 + T / 2, F + 1.675), (W / 2 - 0.8, T, 1.15))
+    m.box("t_trim", (bx, y0 - 0.12, F + 1.1), (1.9, 0.36, 0.05))            # counter shelf outside
+    m.box("t_trim", (bx, y0 + 0.3, F + 1.05), (1.9, 0.5, 0.05))             # counter inside
+    m.box("t_pane", (bx, y0 + T / 2, F + 1.85), (1.6, 0.02, 0.8))           # glass screen over the slot
+    for e in (-1, 1):
+        m.box("t_trim", (bx + e * 0.82, y0 - 0.01, F + 1.68), (0.06, 0.06, 1.2))
+    m.box("t_trim", (bx, y0 - 0.01, F + 2.28), (1.7, 0.06, 0.06))
+    m.box("t_green", (bx, y0 - 0.03, F + 2.65), (2.2, 0.04, 0.42))
+    text(m, "TICKETS", bx, y0 - 0.06, F + 2.65, 0.24, "g_gold", depth=0.01)
+    # back wall with a door (x +0.6..+1.5, 2.1 high) into the zoo
+    m.box("t_wood", (bx - 0.55, y1 - T / 2, F + H / 2), (W - 1.1 - 0.0, T, H))
+    m.box("t_wood", (bx + 1.05, y1 - T / 2, F + 2.1 + (H - 2.1) / 2), (0.9, T, H - 2.1))
+    m.box("t_wood", (bx + 1.6, y1 - T / 2, F + H / 2), (0.2, T, H))
+    m.box("t_wood", (bx, by, F + H + 0.04), (W, D, 0.08))                   # ceiling
+    m.box("t_roof_green", (bx, by, F + H + 0.3), (4.0, 3.6, 0.45))
+    m.cyl("t_wood", (bx - 0.3, y0 + 0.75, F), 0.2, 0.7, sides=10)           # a stool
+    m.box("g_black", (bx + 0.45, y0 + 0.35, F + 1.15), (0.35, 0.3, 0.15))   # the till
+    m.box("t_white", (bx - 0.5, y0 + 0.35, F + 1.09), (0.3, 0.2, 0.03))     # a roll of tickets
+    m.box("lamp_bulb", (bx, by, F + H - 0.03), (0.4, 0.4, 0.03))
+
+
 @landmark("LM_Zoo", "City Zoo")
 def zoo(m):
     """2 x 2 blocks: an arched gate, paths and five enclosures (savanna, elephants, a big-cat moat, a bird house, a
@@ -2856,10 +2890,9 @@ def zoo(m):
     for s in (-1, 1):
         m.box("t_stone", (s * 6.0, -62.0, 4.0), (2.6, 2.6, 8.0))
         m.cyl("t_stone", (s * 6.0, -62.0, 8.0), 1.6, 1.0, sides=12, r1=0.3)
-        m.box("t_brick", (s * 16.0, -62.0, 2.0), (12.0, 2.0, 4.0))     # perimeter wall
+        m.box("t_brick", (s * 17.35, -62.0, 2.0), (9.3, 2.0, 4.0))     # perimeter wall (stops at the booth, B1276)
         m.box("t_brick", (s * 42.0, -62.0, 2.0), (36.0, 1.0, 4.0))
-        m.box("t_wood", (s * 11.0, -61.0, 1.8), (3.4, 3.0, 3.0))           # ticket booths
-        m.box("t_roof_green", (s * 11.0, -61.0, 3.6), (4.0, 3.6, 0.5))
+        zoo_booth(m, s * 11.0, -61.0)                                   # B1276: hollow ticket booths a clerk stands in
     pts = [Vector((math.cos(math.pi * k / 16) * 6.0, -62.0, 8.0 + math.sin(math.pi * k / 16) * 3.5)) for k in range(17)]
     for p, q in zip(pts, pts[1:]):
         m.beam("t_iron", p, q, 0.3)
@@ -2868,7 +2901,7 @@ def zoo(m):
     for k in range(15):                                                   # wall piers with stone caps and posters
         for sgn in (-1, 1):
             x = sgn * (10.5 + k * 3.6)
-            if abs(x) > 61:
+            if abs(x) > 61 or k == 0:                                  # k 0 stood inside the ticket booth (B1276)
                 continue
             m.box("t_brick", (x, -62.25, 2.2), (0.7, 0.5, 4.4))
             m.box("t_trim", (x, -62.25, 4.5), (0.9, 0.7, 0.2))
@@ -3311,8 +3344,31 @@ def cinema(m):
     for e in (-0.5, -0.25, 0.3, 0.55):
         m.box("g_leather", (sx_ + e, sy_, 0.55), (0.1, 0.03, 0.75))
     m.box("t_red", (sx_, sy_ - 0.02, 0.15), (1.2, 0.02, 0.2))
-    m.box("t_white", (2.9, cy, 0.95), (0.8, 0.7, 1.9))                      # drinks fridge
-    m.box("t_pane", (2.9, cy - 0.36, 1.05), (0.7, 0.02, 1.5))
+    # drinks fridge (B1276: was a plain white box): a red cabinet with a lit header, steel shelves of bottles and
+    # cans behind a glass door in a steel frame
+    FX, FY = 2.9, cy
+    m.box("t_red", (FX, FY + 0.33, 0.95), (0.8, 0.04, 1.9))                      # back
+    for e in (-1, 1):
+        m.box("t_red", (FX + e * 0.38, FY, 0.95), (0.04, 0.7, 1.9))               # sides
+    m.box("t_red", (FX, FY, 0.06), (0.8, 0.7, 0.12))
+    m.box("t_red", (FX, FY, 1.84), (0.8, 0.7, 0.12))
+    m.box("lamp_panel", (FX, FY - 0.351, 1.78), (0.66, 0.01, 0.1))                # the lit header strip
+    m.box("g_black", (FX, FY + 0.3, 0.95), (0.7, 0.01, 1.6))
+    for j in range(4):
+        zz = 0.2 + j * 0.4
+        m.box("t_steel", (FX, FY, zz), (0.72, 0.62, 0.02))
+        for q in range(6):
+            mt = ("t_red", "t_green", "g_orange", "t_blue", "t_pane", "g_tan")[(q + j) % 6]
+            if j % 2:
+                m.cyl(mt, (FX - 0.28 + q * 0.11, FY - 0.15, zz + 0.01), 0.033, 0.12, sides=8)      # cans
+            else:
+                m.cyl(mt, (FX - 0.28 + q * 0.11, FY - 0.15, zz + 0.01), 0.03, 0.22, sides=6)       # bottles
+                m.cyl(mt, (FX - 0.28 + q * 0.11, FY - 0.15, zz + 0.23), 0.012, 0.07, sides=6)
+    m.box("t_pane", (FX, FY - 0.36, 0.95), (0.72, 0.02, 1.6))
+    for e in (-1, 1):
+        m.box("t_steel", (FX + e * 0.36, FY - 0.37, 0.95), (0.05, 0.03, 1.66))
+        m.box("t_steel", (FX, FY - 0.37, 0.95 + e * 0.81), (0.72, 0.03, 0.05))
+    m.box("t_steel", (FX + 0.3, FY - 0.4, 1.0), (0.03, 0.03, 0.5))                # handle
     for x in (-3.2, 3.2):
         m.cyl("g_black", (x, ly1 - 0.6, 0.0), 0.22, 0.8, sides=10)
     # a picture palace, not a pink box: film posters in the lit cases, a wood dado and gilt rail on the back wall,
