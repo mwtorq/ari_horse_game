@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - Neither is published to a store.
 - **One game on both:** the iOS and Android builds come from the same Unity project and the same generated scene, and every feature ships on both (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 25, 2026 (through PR 1093): in active development.
+Status as of December 25, 2026 (through PR 1106): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -40,7 +40,7 @@ Work is still in progress.
 | ![Pine Hollow, a small town on the long road](docs/screenshots/small-town-pine-hollow.jpg) | ![Inside a cave under a hill](docs/screenshots/cave-inside.jpg) |
 | Pine Hollow, one of eleven small towns | A cave passage you can ride through |
 | ![The winter village](docs/screenshots/village-winter.jpg) | ![The desert village](docs/screenshots/village-desert.jpg) |
-| The winter village at the end of the tundra road | The desert village |
+| The winter village at the end of the tundra road | The desert village's main street |
 | ![A dapple gray Andalusian and a black Friesian](docs/screenshots/breeds-andalusian-friesian.jpg) | ![A chestnut American Saddlebred](docs/screenshots/breed-saddlebred.jpg) |
 | A dapple gray Andalusian and a black Friesian | A chestnut American Saddlebred |
 | ![Riding the paint horse at the ranch](docs/screenshots/rider-paint-horse.jpg) | ![The opening: a call from Mom in the New York apartment](docs/screenshots/opening-phone.jpg) |
@@ -264,6 +264,8 @@ Each sport has a venue out in the countryside, with a host:
   - The Police Station and the hospital have suspended tile ceilings with lit panels; the police lobby has a wainscot, a clock, a city map and plants, and the hospital has handrails, a green guide line on the floor to the ward and landscape prints.
   - The fire station has steel beams and joists over the engines, painted bay lines, trench drains, wheel chocks, a hose drying rack and caged work lamps.
   - The library reading room and the courthouse hall and courtroom have coffered ceilings with gilt bosses.
+  - The library's loans desk stands on a dark oak kick board.
+  - Book stacks and side shelves in the library, hospital, university, mall, department store, City Hall, aquarium, towers and tower lobbies end in slim end boards, so you can see down every aisle where wide plank walls once ran across the rooms.
   - The art gallery has frosted lay-lights in its ceiling, another bench and two more sculptures, and the bus terminal hall has steel ceiling beams with lit strips between them.
   - The science center's west wing has touch-screen kiosks, a ball-and-stick molecule, a magnet table, hanging sound baffles and a bench.
   - The equestrian center's barrel roof has steel arch ribs over a pale board liner, with a ridge light down its whole length.
@@ -283,7 +285,7 @@ Each sport has a venue out in the countryside, with a host:
   - The aquarium's ocean tunnel has a blue mosaic walkway lit along its edges in blue, with the glass set on steel sills and framed in panels.
   - St. Mary's Cathedral has warm sandstone vault ribs and stained glass in small leaded panes.
   - Its pews face the altar, with panelled backs, top rails, shaped ends and a front lip, and you can sit in every one of them.
-  - Its walls inside are cut sandstone in courses with thin mortar joints, instead of flat plaster.
+  - Its walls inside are cut sandstone in courses with thin mortar joints, in a warm honey tone, instead of flat plaster.
   - Its stained glass glows as if lit from outside: each lancet has a deep blue field in a ruby and gold border, three round medallions of haloed saints and a pointed head.
   - The rose window sits whole below the vault, a wheel of twelve ruby and blue petals in sandstone tracery, and the two tower piers inside the west door and the transept wall ends at the crossing are plastered, with a stone plinth on the piers.
   - The museum's dinosaur has a shaped skull and stands on a dig bed scattered with fossil pieces, with a bronze name plaque on the plinth.
@@ -453,7 +455,7 @@ Each sport has a venue out in the countryside, with a host:
 - and nobody stands or sways in step with the person next to them.
 - The background townsfolk have calm, relaxed eyes, with the upper lids resting just over the iris instead of a wide-eyed stare.
 - Townsfolk and city people have matte skin, hair and clothes in daylight, with no wet or plastic sheen.
-  - The townsfolk's hair shows single strands, and its ends are cut into strand tips instead of a smooth edge.
+  - The townsfolk's hair shows single strands that catch the light, and its ends are cut into strand tips instead of a smooth edge.
 - Nobody's head tips over to one side as they talk.
 - Their hands rest in a loose, natural curl at their sides, fingers together and bent gently toward the palm and the thumb alongside.
 - Their hair has soft edges instead of hard cut-out strands, and stays full rather than thinning to wisps a few metres away.
@@ -1122,6 +1124,10 @@ Use those only for testing a branch.
 - **Signposts** at road forks, and landmarks you can see from a distance.
 - **Winter village and desert village**: a snow-roofed village at the end of the tundra road with Greta's General Store, and a clay-roofed village on the desert sand with Diego's Trading Post.
   - Each has homes you can enter, people living there, and is an unnamed map marker until you visit.
+  - The desert village is laid out like a small town: a packed dirt main street runs on from the road, with a cross street halfway and lamps at the crossroads.
+    - The streets are packed earth darker than the sand, with two wheel ruts, a hoof-worn middle and broken rows of edging stones.
+    - Its six homes and Diego's Trading Post stand on lots along the main street, each facing it, with a hitching rail at the store and barrels on the open lot.
+    - The Oasis track goes on from the far end of the main street.
 - **City market**: a market square one street southwest of the city center with walk-in stores for clothing (Nora's), horse tack (Owen's), horse feed (Ida's) and a diner (Leo's).
   - You can drive the truck there by road.
 - **Caves to explore**: the six side caves open into caves under their hills, about 285 ft deep, with winding passages wide and high enough to ride through, two or three chambers, rough, fractured rock walls with ledges over uneven gravel floors, iron lanterns hanging along the walls, knobbly stalagmites and stalactites, scree along the foot of the walls, shallow puddles, and clusters of quartz crystals.

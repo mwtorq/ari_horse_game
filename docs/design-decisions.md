@@ -361,6 +361,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   on foot and riding, with the camera behind;
   a standing rule in CLAUDE.md.
 - **Dec 25, 1:42 PM (B1478):** "Main town should be called Wild Oaks now" / "Labels on maps signs etc.": the main town is **Wild Oaks** on the map, the road signs and in all game text; its data name stays "Town".
+- **Dec 25, 1:41 PM (B1479):** "Desert village is a circle?
+  Make organized like a small town like the main town": the desert village is a main street with a cross street and lots facing the streets, like Wild Oaks, not a ring round a square.
 
 ## 6. Ranch, barn and house
 
@@ -1106,6 +1108,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 10:21 AM (B1458):** all six running threads keep going at full pace even if the weekly limit runs out before the Dec 31 11 AM reset (chosen over pausing the gem mine and strand hair).
 - **Dec 25, 12:12 PM (B1474):** the In progress page keeps the same look as the Design decisions page (green header band, cream background, Libre Franklin), and is refreshed with every update.
 - **Dec 25, 1:38 PM (B1480):** an ongoing → main PR is opened the moment the 10th PR since the last batch merges into ongoing; batches must never fall behind again.
+- **Dec 25, 2:14 PM:** A Builds page lists every recent IPA and APK, newest first, with download and run links and a plain line for each feature or fix it covers, and it is kept up to date as builds are monitored (B1481, B1482).
+- **Dec 25, 2:39 PM:** The Builds page lists only builds that make an IPA or APK you can install, and its top shows the latest IPA and the latest APK, each with its download link and the time it was generated (B1481).
 
 ## 24. Decisions still open
 

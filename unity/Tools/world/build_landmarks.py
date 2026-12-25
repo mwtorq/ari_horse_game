@@ -682,7 +682,7 @@ def shelves(m, x, y, z, w=2.4, h=2.2, axis='x', seed=0, goods=True, mat="t_wood"
         if axis == 'x':
             m.box(mat, (x + sx * w / 2, y, z + h / 2), (0.04, dd, h))
         else:
-            m.box(mat, (x, y + sx * w / 2, z + h / 2), (dd, 0.04, h))
+            m.box(mat, (x, y + sx * w / 2, z + h / 2), (dw, 0.04, h))   # B1468: end panels 0.45 deep, not w wide
     if goods:
         for j in range(n):
             zz = z + 0.12 + j * (h - 0.1) / n
@@ -4922,7 +4922,7 @@ def lm_library_in(m):
         m.box("t_stone", (0, -12.2 - 0.45 * k, top / 2), (16, 0.9, top))
     Z = 1.2
     desk(m, 0.0, -4.5, Z, w=5.0, d=1.0, h=1.05, mat="t_wood", top="t_wood", screens=2)   # circulation desk
-    m.box("g_black", (0.0, -5.02, Z + 0.06), (5.0, 0.04, 0.12))         # its front: a dark kick, raised panels, a rail
+    m.box("t_wood_old", (0.0, -5.02, Z + 0.06), (5.0, 0.04, 0.12))      # its front: a dark kick (B1469: g_black read as a gap), raised panels, a rail
     for q in range(4):
         px = -1.875 + q * 1.25
         m.box("t_wood", (px, -5.03, Z + 0.58), (1.0, 0.06, 0.72))

@@ -425,6 +425,21 @@ road_shoulder = 1.0 - smoothstep(4.0, 16.0, road_d)
 DRIVE = [ROADS[0], ROADS[5], ROADS[2], next(r for r in ROADS if r["pts"][0] is P["farm_arianna"] and r["w"] == 3.0)]
 drive_d = raster_lines(DRIVE)
 
+# The desert village is laid out like a small town (user, Dec 25, 2026, B1479: "Desert village is a circle? Make
+# organized like a small town like the main town"): a main street on from the road, a cross street half way, and
+# lots facing the streets. u runs along the main street away from where the road comes in, v across it.
+DESERT_IN = (-2450, -2650)                      # where the road comes from
+DV_MAIN, DV_CROSS = (-52.0, 40.0), 32.0         # main street from u -52 to 40, cross street out to |v| 32
+DV_LOTS = [(-25.0, 1), (-12.0, 1), (12.0, 1), (25.0, 1), (-25.0, -1), (-12.0, -1), (12.0, -1), (25.0, -1)]
+DV_SET = 12.0                                   # house centers 12 m off the main street's center line
+def desert_axes():
+    V_ = P["village_desert"]
+    a_ = math.atan2(V_[1] - DESERT_IN[1], V_[0] - DESERT_IN[0])
+    return (math.cos(a_), math.sin(a_)), (-math.sin(a_), math.cos(a_))
+def desert_xz(u, v):
+    V_ = P["village_desert"]
+    au_, av_ = desert_axes()
+    return V_[0] + u * au_[0] + v * av_[0], V_[1] + u * au_[1] + v * av_[1]
 pads = [("town", P["town"], 100, 60), ("city", P["city"], P["cityR"] + 30, 80),
         ("village_winter", P["village_winter"], 62, 55), ("village_desert", P["village_desert"], 62, 55)]
 pads += [(t_[0], P[t_[0]], 62, 55) for t_ in TOWNS]
@@ -1180,6 +1195,14 @@ for name, c, r, fall in pads:
         W[L["sand"]] += yard_ * 6.0
         for k_ in ("grass", "meadow", "field", "forest"):
             W[L[k_]] *= 1 - yard_
+        # its streets (B1479): packed dirt along the main street and the cross street
+        _au, _av = desert_axes()
+        _u = (X - c[0]) * _au[0] + (Z - c[1]) * _au[1]
+        _v = (X - c[0]) * _av[0] + (Z - c[1]) * _av[1]
+        _st = np.maximum((1 - smoothstep(3.2, 5.0, np.abs(_v))) * (1 - smoothstep(DV_MAIN[1], DV_MAIN[1] + 4, _u)) * (1 - smoothstep(-DV_MAIN[0], -DV_MAIN[0] + 4, -_u)),
+                         (1 - smoothstep(2.4, 4.0, np.abs(_u))) * (1 - smoothstep(DV_CROSS, DV_CROSS + 4, np.abs(_v))))
+        W[L["path"]] += _st * 9.0
+        W[L["sand"]] *= 1 - _st * 0.85
         continue
     W[L["meadow"]] += (1 - smoothstep(r * 0.6, r, d)) * 1.2           # mown yards
 # Town street grid (B520), used by the ground paint here and the buildings further down.
@@ -1978,8 +2001,7 @@ def store(model, name, x, z, face, y, key):
     kx_, kz_ = local((x, z), face, *keeper_spot(model))
     keepers.append((key, kx_, kz_, face))
 for key_, vname_, came_, homes_, shop_, sname_ in [
-        ("village_winter", "Winter Village", (2600, -2350), ["WinterHouse1", "WinterHouse2"], "Shop_Greta", "Greta's General Store"),
-        ("village_desert", "Desert Village", (-2450, -2650), ["DesertHouse1", "DesertHouse2"], "Shop_Diego", "Diego's Trading Post")]:
+        ("village_winter", "Winter Village", (2600, -2350), ["WinterHouse1", "WinterHouse2"], "Shop_Greta", "Greta's General Store")]:
     V = P[key_]
     vy_ = ground(*V)
     in_ = math.atan2(came_[1] - V[1], came_[0] - V[0])          # direction the road comes from
@@ -1998,6 +2020,43 @@ for key_, vname_, came_, homes_, shop_, sname_ in [
         put("Barrel", V[0] + lx_, V[1] + lz_, col=1, y=vy_)
     ex_, ez_ = V[0] + 44 * math.cos(in_ + 0.16), V[1] + 44 * math.sin(in_ + 0.16)
     put("FarmSign", ex_, ez_, r=yaw_to(math.cos(in_), math.sin(in_)), col=1, cell=cell(vname_))
+# The desert village (B1479): the same six homes and Diego's Trading Post, now on lots along a main street and a
+# cross street, each facing its street, with lamps at the crossroads and the village's name board at the way in.
+V = P["village_desert"]
+vy_ = ground(*V)
+_au, _av = desert_axes()
+_homes = ["DesertHouse1", "DesertHouse2"]
+_hk = 0
+for k_, (u_, side_) in enumerate(DV_LOTS):
+    x_, z_ = desert_xz(u_, side_ * DV_SET)
+    face_ = yaw_to(-side_ * _av[0], -side_ * _av[1])                 # front door to the street
+    if (u_, side_) == (-12.0, 1):
+        store("Shop_Diego", "Diego's Trading Post", x_, z_, face_, vy_, "village_desert")
+        hx_, hz_ = desert_xz(u_ - 4.6, side_ * 4.6)            # on the store side of the street's edging stones
+        put("HitchRail", hx_, hz_, r=face_, col=1, y=vy_)
+    elif (u_, side_) == (25.0, -1):                                  # the open lot: barrels by the street
+        for lu_, lv_ in ((-1.2, 0.6), (0.2, -0.8), (1.1, 0.7)):
+            bx_, bz_ = desert_xz(u_ + lu_, side_ * (DV_SET - 3.0) + lv_)
+            put("Barrel", bx_, bz_, col=1, y=vy_)
+    else:
+        put(_homes[_hk % 2], x_, z_, r=face_ + (_hk * 37 % 5 - 2), col=1, y=vy_)
+        _hk += 1
+# the streets themselves (pass 2): packed earth pieces darker than the sand, with wheel ruts and edging stones,
+# 10 m each; the crossing piece has no edging, and the cross street starts at the main street's edge
+_street_yaw = yaw_to(_au[0], _au[1]) - 90.0                          # the model runs along its local x
+for k_ in range(-5, 5):
+    sx_, sz_ = desert_xz(k_ * 10.0, 0.0)
+    put("DesertStreetX" if k_ == 0 else "DesertStreet", sx_, sz_, r=_street_yaw, col=0, y=vy_)
+for sv_ in (-1, 1):
+    for k_ in range(3):
+        sx_, sz_ = desert_xz(0.0, sv_ * (3.6 + 5.0 + 10.0 * k_))
+        put("DesertStreet", sx_, sz_, r=_street_yaw + 90.0, col=0, y=vy_)
+for su_ in (-1, 1):                                                  # lamps at the four corners of the crossroads
+    for sv_ in (-1, 1):
+        lx_, lz_ = desert_xz(su_ * 5.2, sv_ * 5.6)
+        put("StreetLamp", lx_, lz_, r=yaw_to(-sv_ * _av[0], -sv_ * _av[1]), col=1, y=vy_ + 0.02)
+ex_, ez_ = desert_xz(DV_MAIN[0] + 6.0, 6.5)
+put("FarmSign", ex_, ez_, r=yaw_to(-_au[0], -_au[1]), col=1, cell=cell("Desert Village"))
 # Small towns (B523): the same ring round a little square, homes in all eight colors, one or two shops opposite
 # the way in, lamps, a bench, a hitching rail and a trough, and the town's name board at the lane.
 rng_st = np.random.default_rng(523)
@@ -2651,7 +2710,7 @@ for k_ in range(34):
     th_, f_ = rng_cp.uniform(0, 2 * math.pi), rng_cp.uniform(1.08, 1.9)
     put("DuneGrass", Oa[0] + math.cos(th_) * 26 * f_, Oa[1] + math.sin(th_) * 18 * f_, r=float(rng_cp.uniform(0, 360)),
         s=float(rng_cp.uniform(0.9, 1.6)), col=0)
-board("Oasis", ROADS[33]["pts"][0][0] - 10, ROADS[33]["pts"][0][1] - 10, Oa)
+board("Oasis", *desert_xz(DV_MAIN[1] + 4.0, 5.5), Oa)          # at the far end of the desert village's main street, where the track goes on (B1479)
 LATE_PLACES.append(("Oasis", Oa[0], Oa[1], 0))
 Wl = P["well"]
 put("StoneWell", Wl[0], Wl[1], r=30, col=2)
