@@ -224,6 +224,7 @@ namespace CameraView.EditorTools
             Caves(cam, horse, player, dir, fov0, render);
             TruckTrailerTown(cam, doors, dir, render);
             ForestGallop(cam, horse, player, dir, render);
+            CityStreet(cam, horse, player, dir, render);
             IpadShots(cam, horse, player, dir, fov0, render);
             // The truck is made at run time (HorseRig from Resources/Trailer/Truck): stand a copy of the model in town.
             var truckModel = Resources.Load<GameObject>("Trailer/Truck");
@@ -906,6 +907,36 @@ namespace CameraView.EditorTools
                 ViewCut.Off();
             }
             Riding(cam, horse, player, mid, 90f, 0f, 14f, Path.Combine(dir, "view-forest"), render);
+        }
+
+        /// <summary>A ride down a city street between tall buildings, the rider's lane 4.5 m right of the street's
+        /// middle (CityLife), twice: with the camera straight behind and with the angle set 70 degrees round, the
+        /// way a player turns it to look at the shop fronts (B1408: it must hold that angle beside the walls).</summary>
+        static void CityStreet(Camera cam, RanchHorse horse, RanchPlayer player, string dir, Action<Camera, string> render)
+        {
+            Vector2 centre = new Vector2(3450f, 3350f);
+            const float cell = 74f, half = 74f;
+            Vector3[] best = null; int bestNear = -1;
+            for (int axis = 0; axis < 2; axis++)
+                for (int k = -3; k <= 2; k++)
+                {
+                    float line = (axis == 0 ? centre.x : centre.y) + 37f + k * cell + 4.5f;
+                    float c = axis == 0 ? centre.y : centre.x;
+                    Vector3 a = axis == 0 ? new Vector3(line, 0f, c - half) : new Vector3(c - half, 0f, line);
+                    Vector3 b = axis == 0 ? new Vector3(line, 0f, c + half) : new Vector3(c + half, 0f, line);
+                    Ground(ref a, 0f); Ground(ref b, 0f);
+                    Vector3 up = Vector3.up * 1.5f;
+                    if (Physics.SphereCast(a + up, 1.0f, (b - a).normalized, out _, (b - a).magnitude, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) continue;
+                    int near = 0;
+                    for (int i = 0; i <= 12; i++)
+                        near += Physics.OverlapSphere(Vector3.Lerp(a, b, i / 12f) + Vector3.up * 4f, 14f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore).Length;
+                    if (near > bestNear) { bestNear = near; best = new[] { a, b }; }
+                }
+            if (best == null) { Debug.Log("[View] no clear city street for the street ride"); return; }
+            Debug.Log($"[View] city street ride from {best[0]} to {best[1]}, {bestNear} solid things near the way");
+            var frames = new[] { 150, 450, 900 };
+            RideTest("city street", horse, player, best, 0f, 4f, cam, render, Path.Combine(dir, "view-city-street"), frames);
+            RideTest("city street set 70", horse, player, best, 70f, 4f, cam, render, Path.Combine(dir, "view-city-street70"), frames);
         }
 
         /// <summary>The truck with the horse trailer driven along the town's shop fronts, the chase camera worked
