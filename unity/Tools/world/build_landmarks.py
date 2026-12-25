@@ -1588,6 +1588,7 @@ def bankers_lamp(m, x, y, z, rot=0.0):
     m.box("t_green", (x, y, z + 0.36), (0.36, 0.13, 0.07), rot=(0, 0, rot))
     m.box("lamp_bulb", (x, y, z + 0.322), (0.3, 0.09, 0.01), rot=(0, 0, rot))
     m.beam("g_gold", (x - c * 0.16, y - s_ * 0.16, z + 0.41), (x + c * 0.16, y + s_ * 0.16, z + 0.41), 0.012)
+    glow_rect(m, x, y, z - 0.008, 0.9, 0.6, layers=4)                     # B1038: its light on the desk top
 
 
 def coursing(m, axis, at, a0, a1, z0, z1, sgn=1, step=0.62, mat="t_trim", joint=True, run=1.8):
@@ -6547,6 +6548,15 @@ def city_hall_in(m):
             m.box("t_wall_gray", (fx_, -3.0 - 0.36, F + 0.22 + q * 0.33), (0.62, 0.02, 0.28))
             m.box("g_gold", (fx_, -3.0 - 0.38, F + 0.3 + q * 0.33), (0.14, 0.02, 0.03))
     m.box("t_canvas", ((RX + x1) / 2, -6.0, F + 0.76), (2.4, 0.9, 0.01))
+    pendant(m, (RX + x1) / 2, -6.0, F + HH, drop=3.4, shade="t_green")    # B1038: a green lamp over the map table
+    m.cyl("lamp_bulb", ((RX + x1) / 2, -6.0, F + HH - 3.62), 0.3, 0.02, sides=14)
+    glow_rect(m, (RX + x1) / 2, -6.0, F + 0.762, 2.4, 0.9, layers=4)
+    glow(m, (RX + x1) / 2, -6.0, F + 0.08, 2.2, layers=6)
+    fx_, fy_ = x1 - 1.0, 6.3                                              # a standard lamp at the end of the sofa
+    m.cyl("g_gold", (fx_, fy_, F), 0.16, 0.04, sides=12)
+    m.cyl("g_gold", (fx_, fy_, F + 0.04), 0.015, 1.45, sides=6)
+    m.cyl("lamp_bulb", (fx_, fy_, F + 1.45), 0.26, 0.32, sides=14, r1=0.16)
+    glow(m, fx_, fy_, F + 0.08, 1.6, layers=6)
     for q in range(3):
         m.box(("t_blue", "t_green", "g_tan")[q], ((RX + x1) / 2 - 0.7 + q * 0.7, -6.0, F + 0.766), (0.5, 0.5, 0.004))
     return w, d + 6, zt + 15.5
