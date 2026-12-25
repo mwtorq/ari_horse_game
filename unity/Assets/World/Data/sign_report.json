@@ -1432,6 +1432,16 @@
   },
   {
    "model": "LmHospital",
+   "text": "NURSES",
+   "ink": "g_black",
+   "back": "t_wall_sage",
+   "hgt": 0.24,
+   "turned": false,
+   "blocked": false,
+   "contrast": 5.92
+  },
+  {
+   "model": "LmHospital",
    "text": "RECEPTION",
    "ink": "t_white",
    "back": "t_blue",

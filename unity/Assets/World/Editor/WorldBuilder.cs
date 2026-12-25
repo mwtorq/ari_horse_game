@@ -801,6 +801,7 @@ namespace World.EditorTools
                     ("world-lm-inside-cinema", new Vector2(3521.0f, 2999.0f), new Vector2(3521.0f, 2970.0f), 1.7f),
                     ("world-lm-inside-station", new Vector2(3896.0f, 3135.5f), new Vector2(3896.0f, 3125.5f), 1.9f),
                     ("world-lm-inside-hospital-reception", new Vector2(3728.0f, 2986.0f), new Vector2(3728.0f, 2995.0f), 2.2f),   // B1425: the sign read mirrored
+                    ("world-lm-inside-hospital-ward", new Vector2(3727.0f, 2979.4f), new Vector2(3738.0f, 2975.2f), 1.9f),   // B1487
                     ("world-lm-inside-cathedral", new Vector2(3302.0f, 3560.0f), new Vector2(3302.0f, 3570.0f), 1.9f),
                     ("world-lm-inside-mall", new Vector2(4042.0f, 3926.0f), new Vector2(4042.0f, 3936.0f), 1.9f),
                     ("world-lm-inside-museum", new Vector2(3820.0f, 3565.5f), new Vector2(3820.0f, 3575.5f), 3.7f),
