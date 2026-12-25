@@ -1425,6 +1425,15 @@
   },
   {
    "model": "LmMall",
+   "text": "WESTGATE MALL",
+   "ink": "g_gold",
+   "back": "g_black",
+   "hgt": 0.7,
+   "turned": false,
+   "contrast": 10.58
+  },
+  {
+   "model": "LmMall",
    "text": "YOU ARE HERE",
    "ink": "t_red",
    "back": "t_white",
