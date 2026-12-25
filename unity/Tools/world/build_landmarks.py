@@ -3276,8 +3276,11 @@ def cinema(m):
         x = -4.0 + k * 2.0
         m.cyl("g_gold", (x, cy - 2.4, 0), 0.15, 0.05, sides=10)
         m.cyl("g_gold", (x, cy - 2.4, 0), 0.035, 0.95, sides=8)
-        if k < 4:
-            m.beam("t_red", (x, cy - 2.4, 0.85), (x + 2.0, cy - 2.4, 0.85), 0.05, 0.05)
+        m.cyl("g_gold", (x, cy - 2.4, 0.95), 0.06, 0.08, sides=10, r1=0.03)
+        if k < 4:                                                  # B1273: the rope sags between the posts
+            pts = [(x + 2.0 * t / 8, cy - 2.4, 0.88 - 0.2 * math.sin(math.pi * t / 8)) for t in range(9)]
+            for a_, b_ in zip(pts, pts[1:]):
+                rod(m, "t_red", a_, b_, 0.03, sides=8)
     for sx in (-1, 1):
         m.box("t_red", (sx * (iw / 2 - 0.6), ly0 + 1.8, 0.42), (0.6, 2.4, 0.18))
         m.box("t_wood_old", (sx * (iw / 2 - 0.6), ly0 + 1.8, 0.17), (0.5, 2.3, 0.34))
