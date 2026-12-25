@@ -476,7 +476,7 @@ This is where each point stands:
 | 13 | Free water, hay and grain; horses must eat and drink | Built |
 | 14 | Pasture turnout | Built |
 | 15 | Trailer to far shows | Built (truck and two-horse trailer from Mark's) |
-| 16 | Horse stats: speed, jumping, turn, obedience, calmness | Built |
+| 16 | Horse stats: speed, jumping, turn, obedience, calmness, dressage | Built |
 | 17 | Regular rotating shows | Built (championships every 2 to 5 game days, a Grand Final every 3 game weeks) |
 | 18 | Shows townspeople ask you to do | Partly (favors include jumping) |
 | 19 | Shows at places on the map | Built |
@@ -679,7 +679,8 @@ Use those only for testing a branch.
 - **Realistic coats** for each breed, and random but realistic coats on wild horses.
 - **Name** any horse, including your starting ones.
 - Every horse is a **mare, stallion or gelding**, shown beside its name.
-- **Horse talents and stats:** each horse has speed, jumping, turning, obedience and calmness, shown as bars.
+- **Horse talents and stats:** each horse has speed, jumping, turning, obedience, calmness and dressage, shown as bars.
+  Dressage counts in the dressage test beside obedience and grows with dressage work; every Saddlebred starts well ahead in it.
   Galloping builds speed and clean jumps build jumping; training raises the rest, which change how sharply a horse turns and how long it lasts.
 - **Paid training:** ride a horse to a trainer and buy a lesson, once a day per horse for each kind.
   June at the training farm north-east of town teaches jumping and dressage (obedience, with a little calmness); Walt and Nell at the two small training tracks east of the ranch run speed sessions.
@@ -704,9 +705,10 @@ Use those only for testing a branch.
   Now and then a homestead where you can stay the night has one or two horses for sale.
   Horses for sale always stand level and square, wherever the horse they were copied from happened to be grazing.
   A new horse goes to the lowest free stall.
-  Horses for sale stand bare, with no saddle or bridle; each card shows the horse's speed, jump, turn, obedience and calm, and the horse comes with those stats; Rosa's pen and Juan's stud barn show only horses your level allows (B494).
+  Horses for sale stand bare, with no saddle or bridle; each card shows the horse's speed, jump, turn, obedience, calm and dressage, and the horse comes with those stats; Rosa's pen and Juan's stud barn show only horses your level allows (B494).
 - **Your horses list:** "Horses" on the three-dot list shows every horse you own with its name, breed, stats, the day it became yours, what you paid and what it could be sold for.
   Each horse has a Sell button; better stats and more training mean a better price.
+  A horse you tamed from the wild sells for more when it is of a rare breed: a rare wild horse always fetches more than a common one.
   Your first horse can be sold too, but you always keep at least one horse (B494).
 - **Call your horse** from anywhere with a whistle (a "Which horse?" list opens when you own more than one).
   It comes at the pace the distance needs and stands beside you ready to ride; a horse far away, in a stall or blocked comes round out of sight behind you first.

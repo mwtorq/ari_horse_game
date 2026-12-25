@@ -426,8 +426,9 @@ namespace Backlog
         }
 
         static int P(float v) => Mathf.RoundToInt(Mathf.Clamp01(v) * 100f);
-        public static string Bars(float sp, float jp, float tu, float ob, float ca) => $"speed {P(sp)}, jump {P(jp)}, turn {P(tu)}, obey {P(ob)}, calm {P(ca)}";
-        static string Bars(RanchHorse h) => Bars(h.Needs.speed, h.Needs.jumping, HorseStats.Turn(h), HorseStats.Obedience(h), HorseStats.Calm(h));
+        public static string Bars(float sp, float jp, float tu, float ob, float ca, float dr = -1f) =>
+            $"speed {P(sp)}, jump {P(jp)}, turn {P(tu)}, obey {P(ob)}, calm {P(ca)}" + (dr >= 0f ? $", dressage {P(dr)}" : "");
+        static string Bars(RanchHorse h) => Bars(h.Needs.speed, h.Needs.jumping, HorseStats.Turn(h), HorseStats.Obedience(h), HorseStats.Calm(h), HorseStats.DressageSkill(h));
 
         void OnGUI()
         {
