@@ -1,0 +1,2 @@
+## backlog: Open
+| B1413 | Job tasks name people who aren't there (park ranger: lost child, cyclist) | in progress (city jobs thread) | User → coordinator | 2026-12-24 | "\"help a lost child find their mom\" \"tell a cyclist to slow down\" --but there was no one to tell these things / this is as park ranger in the city": each task places the people it names (the child, the mom, the cyclist) in the park with a marker showing where to go; every other job is checked for the same gap | B740, B744 |
