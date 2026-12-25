@@ -19,6 +19,10 @@ Also read [`docs/world-map-guide.md`](docs/world-map-guide.md) (world layout and
 - **Look:** REALISTIC is a hard ship gate.
   Judge against the realistic concept art (Unity Milestone 1 target: the "farm fifteen years ago" storyboard frame).
   Never blocky, voxel, Minecraft-like, bubbly or chibi; matte dry turf, not wet or pond-green ground; hinged stall gates on posts; rider sits astride.
+- **Nothing floats, sinks or clips** (user rule, Dec 25, 2026, B1434: "make a rule for this", after clerks stood inside Union Station's stone counter, B1433).
+  Every person, horse, animal and object stands on a floor or the ground, and nothing is inside a solid: no wall, counter, shelf, prop or another body.
+  Place people and animals on open floor beside or behind what they use, never in its footprint.
+  The build checks it: `unity/Assets/People/Editor/PlacementCheck.cs` tests every placed person and horse when the scene is saved (feet within 8 cm of the floor under them, body touching no collider) and fails the check build on any failure; read its `[People] placement FAIL` lines.
 - **World:** vast, made of interlocked pieces if needed.
   Compass: desert SW, tundra SE, city NE, underwater city NW.
   Keep every element of the user's map (see `docs/world-map-guide.md`).
