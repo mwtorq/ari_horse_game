@@ -4265,6 +4265,8 @@ def cathedral_glass(m):
     for sx in (-1, 1):                                             # the nave walls' cut ends at the crossing, plastered
         for yy in (9.98, 10.02, 21.98, 22.02):
             m.box("t_plaster", (sx * 9.6, yy, 8.0), (0.84, 0.04, 16.0))
+        for yc in (10.4, 21.6):                                    # the transept walls' ends facing the nave (raw stone in
+            m.box("t_plaster", (sx * 9.98, yc, 8.0), (0.04, 0.84, 16.0))   # Unity run 51704672532)
 
 
 @landmark("LmCathedral", "St. Mary's Cathedral")
