@@ -303,8 +303,8 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
 # as RGBA with a low alpha. The terrain shader reads a ground texture's alpha as shine, and a JPG has none of its
 # own, which on a device left the fall and winter ground mirroring the sky to white.
 SEASON_GROUND = {
-    "ranch_grass_fall": (186, 176, 96), "ranch_dry_fall": (190, 176, 100), "world_grass_fall": (190, 180, 96),
-    "world_meadow_fall": (184, 178, 98), "world_forest_fall": (104, 84, 50),
+    "ranch_grass_fall": (186, 176, 96), "ranch_dry_fall": (190, 176, 100), "world_grass_fall": (170, 130, 58),
+    "world_meadow_fall": (166, 128, 60),   # world ground is lit brighter than the ranch: (190,180,96) drew pale lemon "world_forest_fall": (104, 84, 50),
     "ranch_grass_winter": (188, 170, 116), "ranch_dry_winter": (190, 170, 118), "world_grass_winter": (192, 174, 120),
     "world_meadow_winter": (186, 170, 116), "world_forest_winter": (98, 82, 58),
 }

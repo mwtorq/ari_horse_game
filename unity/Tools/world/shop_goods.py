@@ -138,25 +138,49 @@ BOARD_ROWS = 7          # painted boards per atlas cell (7 x 146 px); 3 cells ho
 SIGN_ORDER = sorted(TRADE_SIGNS)
 
 
+# B1190 (user: "Vary font and design of all shop and business signs", inside too): each trade's board has its own
+# lettering and paint (Tools/world/sign_styles.py), in the spirit of the shop's name board outside.
+TRADE_LOOKS = {
+    "garden": ("slab", "alfa"), "feed": ("western", "holtwood"), "treats": ("script", "lobster"), "tack": ("western", "rye"),
+    "clothing": ("gilt", "abril"), "equipment": ("slab", "ultra"), "farrier": ("western", "ultra"), "general": ("slab", "holtwood"),
+    "sales": ("gilt", "playfair"), "breeding": ("gilt", "yeseva"), "vet": ("enamel", "bebas"), "bakery": ("script", "pacifico"),
+    "cafe": ("script", "oleo"), "diner": ("enamel", "righteous"), "grocery": ("plain", "bebas"), "jewelry": ("gilt", "playfair"),
+    "books": ("gilt", "yeseva"), "gifts": ("script", "lobster"), "fish": ("enamel", "righteous"),
+}
+
+
+def _trade_look(nm):
+    style, fk = TRADE_LOOKS.get(nm, ("slab", "alfa"))
+    col = TRADE_SIGNS[nm][1]
+    look = dict(style=style, font=fk, paint="cream", ink="cream", shadow="black", wear=0.6, scale=1.25)
+    if style == "western":
+        look.update(paint=(150, 112, 76), ink="brown")
+    elif style == "gilt":
+        look.update(ink="gold")
+    elif style == "script":
+        look.update(ink=col, outline="white", paint={"treats": "blush", "bakery": "butter", "cafe": "robin", "gifts": "mint"}[nm])
+    elif style in ("enamel", "plain"):
+        look.update(paint="enamel", ink=col)
+    import sign_styles
+    if style not in ("western", "script", "enamel", "plain"):    # paint the board in the trade's own color
+        sign_styles.PAINT.setdefault("trade_" + nm, col)
+        look["paint"] = "trade_" + nm
+    return look
+
+
 def _trade_boards(names):
     """BOARD_ROWS painted boards stacked in one square image (each 1024 x 146)."""
+    import sign_styles
     S = 1024
     H = S // BOARD_ROWS
     im = Image.new("RGB", (S, S), (60, 45, 30))
-    d = ImageDraw.Draw(im)
     for k, nm in enumerate(names):
         text, col = TRADE_SIGNS[nm]
-        y0 = k * H
-        d.rectangle([0, y0, S, y0 + H], fill=col)
-        d.rectangle([10, y0 + 10, S - 10, y0 + H - 10], outline=(225, 205, 150), width=5)
-        size = 84
-        f = _font(size, serif=True)
-        while d.textlength(text, font=f) > S - 80 and size > 40:
-            size -= 4
-            f = _font(size, serif=True)
-        tw = d.textlength(text, font=f)
-        d.text(((S - tw) / 2, y0 + (H - size) / 2 - 8), text, font=f, fill=(240, 228, 195))
-    return im.filter(ImageFilter.GaussianBlur(0.5))
+        look = _trade_look(nm)
+        if look["style"] == "script":          # scripts are lettered in upper and lower case, never all capitals
+            text = " ".join(w if w in ("&", "·") else w.capitalize() for w in text.split(" "))
+        im.paste(sign_styles.draw(text, look, S, H, seed="inside"), (0, k * H))
+    return im
 
 
 def _trade_prints():
@@ -309,11 +333,12 @@ def _chalkboards():
             r = random.Random(k * 100 + j)
             x, y = x0 + r.randint(30, h - 60), y0 + r.randint(30, h - 40)
             d.line([(x, y), (x + r.randint(20, 60), y + r.randint(-4, 4))], fill=(58, 64, 60), width=r.randint(3, 8))
-        f = _font(64, serif=True)
+        import sign_styles
+        f = sign_styles.font("fredericka", 64)                     # chalk-drawn capitals (B1190)
         tw = d.textlength(title, font=f)
         d.text((x0 + (h - tw) / 2, y0 + 50), title, font=f, fill=(235, 235, 225))
         d.line([(x0 + 80, y0 + 130), (x0 + h - 80, y0 + 130)], fill=(220, 220, 210), width=4)
-        f2 = _font(38)
+        f2 = sign_styles.font("kalam", 40)                          # chalk handwriting (B1190)
         for i, ln in enumerate(lines):
             d.text((x0 + 60, y0 + 165 + i * 72), ln, font=f2, fill=(230, 230, 220) if i % 2 == 0 else (240, 225, 160))
     return im.filter(ImageFilter.GaussianBlur(0.7))
@@ -327,32 +352,33 @@ def _signs():
     W, H = 512, 341
     im = Image.new("RGB", (1024, 1024), (236, 230, 214))
     d = ImageDraw.Draw(im)
+    import sign_styles
     def center(k, text, y, size, fill, serif=False):
         x0, y0 = (k % 2) * W, (k // 2) * H
-        f = _font(size, serif)
+        f = sign_styles.font(serif, size) if isinstance(serif, str) else _font(size, serif)   # B1190: each card its own face
         d.text((x0 + (W - d.textlength(text, font=f)) / 2, y0 + y), text, font=f, fill=fill)
     def field(k, fill, edge):
         x0, y0 = (k % 2) * W, (k // 2) * H
         d.rectangle([x0, y0, x0 + W - 1, y0 + H - 1], fill=fill)
         d.rectangle([x0 + 16, y0 + 16, x0 + W - 17, y0 + H - 17], outline=edge, width=7)
     field(0, (176, 34, 30), (245, 240, 228))
-    center(0, "OPEN", 78, 170, (248, 244, 232))
+    center(0, "OPEN", 70, 190, (248, 244, 232), "bebas")
     field(1, (236, 228, 204), (36, 84, 52))
-    center(1, "Thank You", 52, 96, (36, 84, 52), True)
-    center(1, "Come Again", 182, 84, (36, 84, 52), True)
+    center(1, "Thank You", 40, 104, (36, 84, 52), "lobster")
+    center(1, "Come Again", 180, 80, (36, 84, 52), "lobster")
     field(2, (244, 204, 60), (170, 30, 26))
-    center(2, "SALE", 74, 180, (170, 30, 26))
+    center(2, "SALE", 80, 140, (170, 30, 26), "ultra")
     field(3, (242, 240, 232), (36, 70, 130))
-    center(3, "NEW", 40, 128, (36, 70, 130))
-    center(3, "ARRIVALS", 190, 88, (36, 70, 130))
+    center(3, "NEW", 34, 128, (36, 70, 130), "righteous")
+    center(3, "ARRIVALS", 186, 84, (36, 70, 130), "righteous")
     field(4, (34, 72, 50), (232, 222, 190))
-    center(4, "TODAY'S", 52, 92, (232, 222, 190), True)
-    center(4, "SPECIAL", 176, 100, (244, 204, 60), True)
+    center(4, "Today's", 30, 96, (232, 222, 190), "pacifico")
+    center(4, "SPECIAL", 180, 100, (244, 204, 60), "alfa")
     # an advertising calendar: a red band and a month of days
     x0, y0 = W, 2 * H
     d.rectangle([x0, y0, x0 + W - 1, y0 + H - 1], fill=(246, 243, 234))
     d.rectangle([x0, y0, x0 + W - 1, y0 + 78], fill=(160, 36, 32))
-    center(5, "FEED & SUPPLY CO.", 16, 44, (246, 243, 234), True)
+    center(5, "FEED & SUPPLY CO.", 14, 46, (246, 243, 234), "playfair")
     f = _font(30)
     for n in range(30):
         cx, cy = x0 + 40 + (n % 7) * 64, y0 + 96 + (n // 7) * 47
