@@ -22,7 +22,8 @@ namespace World
         public Material[] windows;          // window glass of the houses and shops (B759): lit from inside after dark
         public float windowGlow = 0.85f;
         public Material[] signs;            // shop name boards and landmark letters (B1420): lamp-lit after dark
-        public float signGlow = 0.55f;
+        public float signGlow = 0.8f;
+        Shader[] signLit; Color[] signTint; Shader unlit;
 
         static readonly Color Warm = new Color(1f, 0.83f, 0.56f);
         static readonly Color Lamplight = new Color(1f, 0.70f, 0.40f);   // a room lit by lamps, seen through the glass
@@ -123,16 +124,29 @@ namespace World
         }
 
         /// <summary>Lights the shop name boards and the landmarks' letters after dark (B1420), as if a lamp shines on
-        /// each board: the glow takes the paint's own colors (the board's picture is its emission map; a letter glows in
-        /// its own color), and it rises with the windows from dusk, so by day the signs look as they always did.</summary>
+        /// each board. URP Lit emission doesn't show in the Unity stills (B1095, and the night windows read faint), so after
+        /// dusk each sign material switches to URP Unlit at its own paint (the board's picture, a letter's color) at a
+        /// lamp-lit brightness, and back to Lit by day, so by day the signs look as they always did.</summary>
         public void SetSigns(float night)
         {
             if (signs == null) return;
-            foreach (var m in signs)
+            if (signLit == null)
             {
-                if (m == null || !m.HasProperty("_EmissionColor")) continue;
-                var tint = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : Color.white;
-                m.SetColor("_EmissionColor", tint * SignLight * (signGlow * night));
+                signLit = new Shader[signs.Length]; signTint = new Color[signs.Length];
+                for (int i = 0; i < signs.Length; i++)
+                    if (signs[i] != null) { signLit[i] = signs[i].shader; signTint[i] = signs[i].GetColor("_BaseColor"); }
+                unlit = Shader.Find("Universal Render Pipeline/Unlit");
+            }
+            bool on = night > 0.05f && unlit != null;
+            for (int i = 0; i < signs.Length; i++)
+            {
+                var m = signs[i];
+                if (m == null || signLit[i] == null) continue;
+                var sh = on ? unlit : signLit[i];
+                if (m.shader != sh) m.shader = sh;
+                var c = on ? signTint[i] * SignLight * Mathf.Lerp(0.3f, signGlow, night) : signTint[i];
+                c.a = signTint[i].a;
+                m.SetColor("_BaseColor", c);
             }
         }
 
