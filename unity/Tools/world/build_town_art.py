@@ -3474,7 +3474,12 @@ def c_saddleshed():
     for x in (-1.95, 1.95):
         m.box("t_timber", (x, -1.2, 1.25), (0.16, 0.16, 2.5))
         m.box("t_timber", (x, 1.2, 1.0), (0.16, 0.16, 2.0))
-    m.box("t_wood_old", (0, 0, 2.3), (4.5, 3.0, 0.07), rot=(math.atan2(0.55, 2.4), 0, 0))   # roof, low at the back
+    m.box("t_corr", (0, 0, 2.33), (4.6, 3.1, 0.05), rot=(-math.atan2(0.55, 2.4), 0, 0))       # a rusty tin roof, low at the back
+    for y_ in (-0.7, 0.5):                                                        # purlins under it
+        m.box("t_timber", (0, y_, 2.3 - 0.23 * y_ - 0.09), (4.2, 0.1, 0.1))
+    for sx in (-1, 1):                                                            # half side walls of boards
+        for k in range(5):
+            m.box("t_wood_old", (sx * 1.99, 1.0 - k * 0.42, 0.7), (0.04, 0.4, 1.4))
     for k in range(9):                                                            # board back wall
         m.box("t_wood_old", (-1.85 + k * 0.46, 1.25, 0.95), (0.44, 0.04, 1.9))
     m.box("t_timber", (0, -1.2, 2.45), (4.1, 0.16, 0.18))                         # front beam
@@ -3489,7 +3494,17 @@ def c_saddleshed():
         for sy in (-1, 1):
             m.box("t_leather", (x, 0.4 + sy * 0.34, 0.92), (0.4, 0.05, 0.6), rot=(sy * 0.12, 0, 0))   # fenders
             m.box("t_wood_old", (x, 0.4 + sy * 0.36, 0.56), (0.2, 0.08, 0.1))     # stirrups
-    m.box("t_red", (0.0, 0.4, 1.1), (0.45, 0.62, 0.03), rot=(0, 0, 0))            # a saddle blanket over the pole
+    m.box("t_red", (0.0, 0.4, 1.12), (0.45, 0.2, 0.03))                           # a saddle blanket over the pole,
+    for sy in (-1, 1):                                                            # hanging down both sides
+        m.box("t_red", (0.0, 0.4 + sy * 0.12, 0.85), (0.45, 0.03, 0.55), rot=(sy * 0.15, 0, 0))
+    for x in (-1.2, -0.4, 0.4, 1.2):                                              # pegs on the back wall, with bridles
+        m.box("t_timber", (x, 1.15, 1.6), (0.05, 0.16, 0.05))
+        if x != 0.4:
+            m.box("t_leather", (x, 1.09, 1.3), (0.04, 0.02, 0.6))
+            m.box("t_leather", (x, 1.09, 1.0), (0.18, 0.02, 0.04))
+            m.box("t_iron", (x, 1.08, 0.98), (0.1, 0.03, 0.03))                   # the bit
+    for k in range(3):                                                            # a stack of saddle pads
+        m.box("t_canvas" if k % 2 else "t_red", (-1.4, 0.8, 0.06 + 0.07 * k), (0.6, 0.5, 0.06), rot=(0, 0, 0.08 * k))
     m.cyl("t_rope", (1.55, 0.55, 1.15), 0.2, 0.05, sides=12, rot=Matrix.Rotation(math.radians(90), 4, 'X'))   # a coiled rope
     m.cyl("t_iron", (-1.4, -0.3, 0.0), 0.16, 0.3, sides=10, r1=0.18)              # a bucket
     return m.finish()
@@ -3524,6 +3539,15 @@ def c_adobewall():
     for x0, x1 in ((-3.6, -1.2), (0.6, 2.4)):                                    # plaster still on the lower wall
         for s_ in (-1, 1):
             m.box("t_plaster", ((x0 + x1) / 2, s_ * 0.48, 0.75), (x1 - x0, 0.03, rng.uniform(0.9, 1.4)))
+    for xc_, zc_, s_ in ((-2.2, 1.8, -1), (1.6, 1.5, 1), (3.0, 1.2, -1)):         # bare adobe bricks where the plaster fell
+        for r_ in range(4):
+            for c_ in range(4 - abs(r_ - 1)):
+                bx_ = xc_ + (c_ - 1.5 + 0.5 * (r_ % 2)) * 0.42
+                bz_ = zc_ + r_ * 0.2
+                if bz_ > top(bx_) - 0.35:
+                    continue
+                th_ = 0.95 - 0.12 * min(1.0, max(0.4, top(bx_)) / 4.0)
+                m.box("t_adobe", (bx_, s_ * (th_ / 2 + 0.005), bz_), (0.38, 0.03, 0.16))
     _prism(m, "t_plaster_ochre", (0, 0, 0), L + 0.6, 2.2, 0.55)                  # washed-down mud along the foot
     for k in range(8):
         m.box("t_plaster_ochre", (rng.uniform(-4, 4), rng.choice((-1, 1)) * rng.uniform(1.0, 1.8), 0.1),
