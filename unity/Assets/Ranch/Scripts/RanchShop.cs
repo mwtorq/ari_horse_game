@@ -133,7 +133,7 @@ namespace Ranch
 
         void OnGUI()
         {
-            GUI.depth = tasksOpen ? -12 : 0;                  // the Tasks list is in front of the HUD (B1235)
+            GUI.depth = tasksOpen ? -12 : 0;                  // the Tasks list is in front of the HUD (B1442)
             if (RanchMap.IsOpen) return;
             if (label == null)
             {
@@ -203,7 +203,7 @@ namespace Ranch
                     Ranch.RanchHud.Label(new Rect(q.x, q.y + u * 0.4f, q.width, u * 2f), "Tasks", title);
                     Ranch.RanchHud.Label(new Rect(q.x, q.y + u * 2.3f, q.width, u * 1.6f), xpLine, title);
                     float ty = q.y + u * 4.4f;
-                    // The lines scroll with a finger above Close, so Close never covers the last ones (B1235).
+                    // The lines scroll with a finger above Close, so Close never covers the last ones (B1442).
                     float listH = u * ((main.Length > 0 ? 4.5f : 0f) + 1.9f + today.Length * 2.3f + 0.3f + 1.9f + Mathf.Max(1, favors.Count) * 2.3f);
                     var view = new Rect(q.x + u, ty, q.width - u * 2f, Mathf.Max(u * 2.3f, q.yMax - u * 2.9f - ty));
                     tasksScroll = Ranch.RanchHud.BeginScroll(view, tasksScroll, new Rect(0f, 0f, view.width, listH));

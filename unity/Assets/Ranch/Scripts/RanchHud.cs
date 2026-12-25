@@ -182,7 +182,7 @@ namespace Ranch
         public static void CoverForStill(bool on) { stillCovered = on; }
 
         /// <summary>A full-screen page (the world map) covers the game now, whoever is asking. The save menu's own
-        /// Menu button checks it, since that menu's words always draw (B1235: Menu showed behind the world map).</summary>
+        /// Menu button checks it, since that menu's words always draw (B1441: Menu showed behind the world map).</summary>
         public static bool PageCovers => stillCovered || Time.unscaledTime < coveredUntil;
 
         static bool storyDrawing;

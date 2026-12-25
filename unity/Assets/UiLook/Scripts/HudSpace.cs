@@ -50,7 +50,7 @@ namespace HorseChapter.UiLook
             {
                 // Each pass (layout, a tap, drawing) learns afresh which panels it has drawn so far: in the game the
                 // drawing pass paints the screens behind a panel before it, so whatever the layout pass found must
-                // not make those count as the panel's own (B1235: buttons showed behind Horses and Training).
+                // not make those count as the panel's own (B1441: buttons showed behind Horses and Training).
                 // A drawing pass that drew no panel means the panel closed.
                 if (panelsBuilding.Count > 0 || lastType == EventType.Repaint) { panels.Clear(); panels.AddRange(panelsBuilding); }
                 panelsBuilding.Clear(); depthsBuilding.Clear();
@@ -203,7 +203,7 @@ namespace HorseChapter.UiLook
         public static bool Hidden(Rect r)
         {
             Roll();
-            if (panels.Count == 0 || !Plain) return false;
+            if (Hold || panels.Count == 0 || !Plain) return false;
             float m = Mathf.Max(30f, Ranch.RanchHud.ButtonBase * 0.075f) * 0.5f;
             // Drawn after an open panel's backdrop and inside it (or by its edge, as its Close): the panel's own.
             // Anything else, outside it or drawn before it (the screen underneath: the clock showed through the
@@ -236,9 +236,9 @@ namespace HorseChapter.UiLook
 
         static void Panel(Rect r)
         {
-            if (!Plain) return;
+            if (Hold || !Plain) return;                // the world map is a whole page that hides the HUD itself
             float share = r.width * r.height / Mathf.Max(1f, GameScreen.width * GameScreen.height);
-            // Up to nearly the whole screen (the Horses list fills most of an upright phone, B1235); a box over all
+            // Up to nearly the whole screen (the Horses list fills most of an upright phone, B1441); a box over all
             // of it is a fade, not a panel.
             if (share >= 0.15f && share < 0.985f && !panelsBuilding.Contains(r)) { panelsBuilding.Add(r); depthsBuilding.Add(Depth); }
         }

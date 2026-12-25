@@ -6,7 +6,7 @@ namespace Ranch.EditorTools
 {
     /// <summary>
     /// CI stills of the Tasks list (three-dot list, Tasks) through the HUD stills: hud-tasks-DEVICE.png. The HUD check
-    /// fails the build when its Close covers a line (B1235; user, Dec 25 2026: "Tasks dialog - Close button overlays
+    /// fails the build when its Close covers a line (B1442; user, Dec 25 2026: "Tasks dialog - Close button overlays
     /// bottom text"). [shots: hud-tasks] asks for them.
     /// </summary>
     static class TasksShots

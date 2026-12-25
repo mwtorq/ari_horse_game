@@ -607,7 +607,7 @@ namespace World
             Ranch.RanchHud.Cover();
             Ranch.RanchHud.MenuDraws(true);
             // The map lays out its own names round their squares; nothing on it is moved by the HUD's free-space
-            // search (that put the title and names on top of places, B1235), and a clash still fails the HUD stills.
+            // search (that put the title and names on top of places, B1443), and a clash still fails the HUD stills.
             HorseChapter.UiLook.HudSpace.Hold = true;
             try { DrawMap(); }
             finally { Ranch.RanchHud.MenuDraws(false); HorseChapter.UiLook.HudSpace.Hold = false; }
@@ -650,6 +650,10 @@ namespace World
                 button = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
             }
             float sw = GameScreen.width, sh = GameScreen.height;
+            // A solid page under the whole map screen: no game view above or below the map (B1443).
+            GUI.color = new Color(0.09f, 0.11f, 0.10f, 1f);
+            GUI.DrawTexture(new Rect(0f, 0f, sw, sh), pixel);
+            GUI.color = Color.white;
             var safe = GameScreen.safeArea;
             var area = new Rect(safe.x, sh - safe.yMax, safe.width, safe.height);      // GUI space has y down
             // sized from the shorter side, so an upright phone gets the same small header as a sideways one (B512)
@@ -765,7 +769,7 @@ namespace World
                         r = labelTry[ti];
                         clash = false;
                         for (int q = 0; q < labelRects.Count && !clash; q++) clash = labelRects[q].Overlaps(r);
-                        // nor on another place's square (B1235: names sat on the City and Racetrack squares)
+                        // nor on another place's square (B1443: names sat on the City and Racetrack squares)
                         for (int q = 0; q < markerRects.Count && !clash; q++)
                             clash = markerRects[q].Overlaps(r) && !markerRects[q].Contains(s);
                     }
