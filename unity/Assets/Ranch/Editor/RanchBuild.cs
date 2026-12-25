@@ -883,6 +883,26 @@ namespace Ranch.EditorTools
             catch (Exception e) { Debug.LogWarning("[Ranch] app icon not set: " + e.Message); }
         }
 
+        /// <summary>
+        /// Shader memory (B1142): Unity keeps every shader chunk it has unpacked for the whole session (16 MB chunks,
+        /// no limit, by default). Smaller chunks, at most 4 unpacked per shader, keep only the variants in use: the
+        /// terrain and post shaders carry 450 to 720 variants each. Player-wide, so iPhone, iPad and Android alike.
+        /// By reflection so a renamed setting logs instead of breaking the build.
+        /// </summary>
+        static void LimitShaderChunks()
+        {
+            try
+            {
+                var t = typeof(PlayerSettings);
+                var size = t.GetMethod("SetDefaultShaderChunkSizeInMB", new[] { typeof(int) });
+                var count = t.GetMethod("SetDefaultShaderChunkCount", new[] { typeof(int) });
+                size?.Invoke(null, new object[] { 4 });
+                count?.Invoke(null, new object[] { 4 });
+                Debug.Log($"[Memory] shader chunks: 4 MB, at most 4 unpacked per shader (size setting {(size != null ? "set" : "missing")}, count setting {(count != null ? "set" : "missing")})");
+            }
+            catch (Exception e) { Debug.LogWarning("[Memory] shader chunk limit skipped: " + e.Message); }
+        }
+
         static void ConfigurePlayer()
         {
             var ios = NamedBuildTarget.iOS;
@@ -892,6 +912,7 @@ namespace Ranch.EditorTools
             PlayerSettings.bundleVersion = "0.1.0";
             PlayerSettings.iOS.buildNumber = Environment.GetEnvironmentVariable("GITHUB_RUN_NUMBER") ?? "1";
             PlayerSettings.colorSpace = ColorSpace.Linear;
+            LimitShaderChunks();
             PlayerSettings.SetScriptingBackend(ios, ScriptingImplementation.IL2CPP);
             PlayerSettings.SetManagedStrippingLevel(ios, ManagedStrippingLevel.Low);
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.iOS, false);
