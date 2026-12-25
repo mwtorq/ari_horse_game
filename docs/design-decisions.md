@@ -1068,6 +1068,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 3:51 AM (B1440):** "Use subbullets to describe things in readme instead of large walls of text" and "Do not cut content": README features are short bullets, each further sentence a sub-bullet, with nothing dropped.
 - **Dec 25, 4:20 PM:** every `ongoing` → `main` PR title starts with `MAIN: ` ("rule: all main pr titles should be prefixed with "MAIN: "").
 - **Dec 25, 4:17 PM:** whenever a run is mentioned, its build number is given with it ("rule: when you mention a run, also mention the build number").
+- **Dec 25, 4:24 PM (B1494):** the game shows its build number ("Build N", the CI build number) on the title screen and the Memory page, on both platforms ("build in app?").
 
 ## 22. Assets, licenses and secrets
 
