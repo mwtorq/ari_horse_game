@@ -546,7 +546,7 @@ Use those only for testing a branch.
   Several profiles per device, each with its own rider name and farm name (default Emerald Pasture).
   New game asks to confirm; profiles can be deleted.
 - **Autosave** every 10 seconds and when the app is paused: your spot in the world, coins, XP, gems, items, horses and their needs, stalls, troughs, repairs, crops, clothes and map progress, all per profile.
-- **Sound plays on silent:** on iPhone and iPad the game's sound plays even when the device is set to silent, mixed with any music already playing.
+- **Silent mode:** on iPhone and iPad the game goes quiet when the device is set to silent, like other games.
 - **Loading screen at launch:** the game opens on a small loading screen and loads the ranch and world behind it, so a first launch after an install no longer runs into iOS's start-up time limit on a 3 GB iPad.
 - **Crash marker:** if the app closed unexpectedly, the next launch shows the last step it reached, with memory figures, to help find iPad crashes.
   On 3 GB devices the game also clears out unused memory whenever its footprint climbs.
@@ -774,6 +774,10 @@ Use those only for testing a branch.
   Slower from a halt makes the horse rein back as a real horse does: slow, short steps backward in diagonal pairs, a little over half a meter a second.
 - **Camera that never looks through things:** the riding camera rises over fences, swings round building corners, drops below tree branches and comes in close in the barn, so walls, buildings, hills and leaves never block your view of the rider.
   When something comes between, the camera eases round it smoothly instead of jumping, and it holds its view rather than flicking back and forth past thin branches.
+  Riding through woods, where leaves are all round, it drops low under the branches just off behind you, steers clear of trunks, and aims along the way you are going, so you can see ahead.
+  While you ride, leaves between the camera and you are not drawn, so a low branch never hides you.
+  The angle you set with two fingers stays where you put it while you ride.
+  The camera leaves it only to get round something in the way, and comes back to it once the way is clear.
   It also keeps the whole horse in view past porch beams and rails.
   Out in the open it stays out from under roofs and never slips through an open shop door.
   Only when a wall comes right up against the rider does it move to a clear spot at once.
@@ -957,7 +961,7 @@ Use those only for testing a branch.
   On championship days a **freestyle** class lets you pick three or more movements yourself, marked for accuracy.
 - **Prizes:** jumping and dressage pay 50 coins + 5 gems for 1st, 30 + 1 gem for 2nd and 10 for 3rd; barrels pay 30 + 1 gem, 20 and 10; racing pays the same coins with no gems.
   Full pay for the first run of a day; best scores and times are kept per profile.
-- **Horse performances at the Grand Theater** in the city: its front doors open on a foyer, and the doors marked "To the house" at the back lead, on foot or riding, into a real theater, with a timber-framed backstage stable (three box stalls, hay, tack trunks, rolled drops stored high on the walls and the stage manager's desk),
+- **Horse performances at the Grand Theater** in the city: its front doors open on a foyer, and the doors marked "To the house" at the back lead, on foot or riding, into a real theater, with a timber-framed backstage stable (three box stalls bedded deep in straw banked up the walls, each with a barred gate swung open on its post, hay, tack trunks, rolled drops stored high on the walls and the stage manager's desk),
   a stage footed in matte, hoof-worn sand with its five spots marked by crosses of white spike tape, behind a gilt proscenium lit by a front-of-house spot that keeps the plaster above it from glaring (fluted pilasters, an arched crown and velvet panels in gilt frames) with red velvet drapes, a backcloth of open pasture under a soft gray sky with a weathered red barn whose open door leads to the stable, footlights and an orchestra pit, about 700 seats on a raked floor filled with an audience of real seated townsfolk (faces lifted out of the stage-side shade, everyday clothes in three colorways each, hands in their laps;
   the orchestra and the box holders in dark suits),
   a balcony, four private boxes and a domed ceiling with a chandelier.

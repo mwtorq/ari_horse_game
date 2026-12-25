@@ -16,7 +16,7 @@ namespace CameraView
     {
         struct Crown
         {
-            public float x, z, low, high, r;
+            public float x, z, low, high, r, ground, trunk;
             public bool cone;
         }
 
@@ -64,6 +64,8 @@ namespace CameraView
                 low = ground + low * height,
                 high = ground + high * height,
                 r = Mathf.Min(8f, r * width),
+                ground = ground,
+                trunk = Mathf.Clamp(0.32f * width, 0.2f, 0.7f),     // the trunk's radius near the ground
                 cone = cone,
             };
             long k = Key(Mathf.FloorToInt(x / Cell), Mathf.FloorToInt(z / Cell));
@@ -155,6 +157,43 @@ namespace CameraView
                     }
                 }
             return deepest;
+        }
+
+        /// <summary>The distance out along dir (up to length) at which a ball of radius ball would touch a tree
+        /// trunk (B1407). Terrain trees have no colliders, so the camera went straight into trunks in a wood.</summary>
+        public static float TrunkFree(Vector3 focus, Vector3 dir, float length, float ball)
+        {
+            Prepare(focus);
+            if (cells.Count == 0) return length;
+            Vector3 end = focus + dir * length;
+            int x0 = Mathf.FloorToInt((Mathf.Min(focus.x, end.x) - 1f) / Cell), x1 = Mathf.FloorToInt((Mathf.Max(focus.x, end.x) + 1f) / Cell);
+            int z0 = Mathf.FloorToInt((Mathf.Min(focus.z, end.z) - 1f) / Cell), z1 = Mathf.FloorToInt((Mathf.Max(focus.z, end.z) + 1f) / Cell);
+            float best = length;
+            Vector2 o = new Vector2(focus.x, focus.z), v = new Vector2(dir.x, dir.z);
+            float vv = v.sqrMagnitude;
+            if (vv < 1e-6f) return length;
+            for (int cx = x0; cx <= x1; cx++)
+                for (int cz = z0; cz <= z1; cz++)
+                {
+                    if (!cells.TryGetValue(Key(cx, cz), out var list)) continue;
+                    for (int n = 0; n < list.Count; n++)
+                    {
+                        Crown c = list[n];
+                        float rr = c.trunk + ball;
+                        // Ray against the trunk's circle on the ground plane: |o + v t - centre| = rr.
+                        Vector2 w = o - new Vector2(c.x, c.z);
+                        float b = Vector2.Dot(w, v), cc = w.sqrMagnitude - rr * rr;
+                        float disc = b * b - vv * cc;
+                        if (disc < 0f) continue;
+                        float t = (-b - Mathf.Sqrt(disc)) / vv;
+                        if (t < 0f) { if (cc < 0f) continue; else continue; }     // behind, or the rider is at the trunk already
+                        if (t >= best) continue;
+                        float y = focus.y + dir.y * t;
+                        if (y < c.ground - 0.5f || y > c.low + 1.5f) continue;   // above the trunk, inside the crown
+                        best = t;
+                    }
+                }
+            return best;
         }
 
         /// <summary>How much of the sight line from focus out along dir (length metres) runs through leaves,
