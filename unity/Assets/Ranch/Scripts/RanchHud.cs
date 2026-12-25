@@ -383,11 +383,13 @@ namespace Ranch
             pos.y = Mathf.Clamp(pos.y, 0f, most);
             // Rows get the list's whole width (B1430); a narrower list is counted and fails the HUD stills.
             if (content.width < view.width - 1f) HorseChapter.UiLook.HudSpace.Problem("list rows narrower than their list", view);
-            return GUI.BeginScrollView(view, pos, content, false, false, GUIStyle.none, GUIStyle.none);
+            var at = GUI.BeginScrollView(view, pos, content, false, false, GUIStyle.none, GUIStyle.none);
+            HorseChapter.UiLook.HudSpace.ListBegin();
+            return at;
         }
 
         /// <summary>Ends a list begun with BeginScroll.</summary>
-        public static void EndScroll() { GUI.EndScrollView(); }
+        public static void EndScroll() { HorseChapter.UiLook.HudSpace.ListEnd(); GUI.EndScrollView(); }
 
         /// <summary>The next free status row of a given height, across the screen.</summary>
         public static Rect Row(float height)

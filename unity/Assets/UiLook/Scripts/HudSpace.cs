@@ -52,15 +52,34 @@ namespace HorseChapter.UiLook
         }
 
         /// <summary>Editor HUD stills: forget everything and start a frame drawn by hand.</summary>
-        public static void BeginStill() { panels.Clear(); panelsBuilding.Clear(); buttons.Clear(); building.Clear(); moved.Clear(); written.Clear(); shifted.Clear(); frame = Time.frameCount; }
+        public static void BeginStill() { InList = 0; panels.Clear(); panelsBuilding.Clear(); buttons.Clear(); building.Clear(); moved.Clear(); written.Clear(); shifted.Clear(); frame = Time.frameCount; }
 
         /// <summary>Editor HUD stills: the buttons found by the first pass count for the second.</summary>
         public static void NextPass() { panels.Clear(); panels.AddRange(panelsBuilding); panelsBuilding.Clear(); buttons.Clear(); buttons.AddRange(building); building.Clear(); moved.Clear(); written.Clear(); shifted.Clear(); }
+
+        /// <summary>Lists open now (RanchHud.BeginScroll / EndScroll). Their rows are drawn in the list's own
+        /// coordinates, so they are neither moved nor hidden by screen place (the theater horse list drew empty).</summary>
+        static int InList, listFrame = -1;
+        static EventType listType;
+
+        /// <summary>A scrolling list begins (RanchHud.BeginScroll). A count left over from a frame that stopped
+        /// half way (an exception in a list) is dropped.</summary>
+        public static void ListBegin()
+        {
+            var type = Event.current != null ? Event.current.type : EventType.Repaint;
+            if (listFrame != Time.frameCount || listType != type) InList = 0;
+            listFrame = Time.frameCount; listType = type;
+            InList++;
+        }
+
+        /// <summary>A scrolling list ends (RanchHud.EndScroll).</summary>
+        public static void ListEnd() { InList = Mathf.Max(0, InList - 1); }
 
         static bool Plain
         {
             get
             {
+                if (InList > 0 && listFrame == Time.frameCount) return false;        // rows of a scrolling list use the list's own coordinates
                 try { return GUI.matrix.isIdentity && GUIUtility.GUIToScreenPoint(Vector2.zero).sqrMagnitude < 0.01f; }
                 catch (System.Exception) { return true; }        // outside a GUI frame (the stills' self-test)
             }
