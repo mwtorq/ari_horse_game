@@ -1,2 +1,0 @@
-## backlog: Open
-| B1487 | City Hospital ward was a bare white room with slab beds on dark blocks and curtain rails hanging on nothing: real ward beds (hospital_bed()), headwall panels, cabinets, pleated curtains on ceiling-hung tracks, drip stands, visitor chairs with sit points, a nurses' station, a sage dado and a fitted exam room; new still world-lm-inside-hospital-ward | built, awaiting your check | Interiors realism pass | 2026-12-25 | build_landmarks.py LmHospital, WorldBuilder.cs | B1434, B1444 |
