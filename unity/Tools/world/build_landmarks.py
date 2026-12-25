@@ -6930,6 +6930,19 @@ def city_hall_in(m):
             m.box("t_trim", (cxo + e * 3.0 + dx, y1 - 0.06, F + 3.3), (0.06, 0.05, 2.66))
     for k, py in enumerate((3.0, 9.4)):
         painting(m, RX + 0.1, py, F + 2.7, 1.5, 1.0, axis='y', sgn=1, seed=3 + 3 * k)
+    # B1038: a tall window of daylight in each back-wall panel, with a brass rod and heavy drapes either side and a
+    # stone sill, so the office's upper walls aren't bare (Unity still of run 51718264064)
+    for e in (-1, 1):
+        wx = cxo + e * 3.0
+        m.box("t_trim", (wx, y1 - 0.07, F + 3.3), (1.5, 0.06, 2.3))           # the frame
+        m.box("lamp_glass", (wx, y1 - 0.1, F + 3.3), (1.3, 0.02, 2.1))        # daylight through the glass
+        m.box("t_trim", (wx, y1 - 0.11, F + 3.3), (0.05, 0.02, 2.1))          # glazing bars
+        m.box("t_trim", (wx, y1 - 0.11, F + 3.6), (1.3, 0.02, 0.05))
+        m.box("t_plaster", (wx, y1 - 0.15, F + 2.17), (1.7, 0.2, 0.06))        # the sill
+        m.cyl("g_gold", (wx - 1.15, y1 - 0.22, F + 4.62), 0.02, 2.3, sides=6, rot=RY(90))   # curtain rod
+        for d_ in (-1, 1):
+            m.box("t_red", (wx + d_ * 0.95, y1 - 0.24, F + 3.3), (0.36, 0.08, 2.6))         # drapes
+        glow(m, wx, y1 - 0.06, F + 3.3, 1.6, axis='y', sgn=-1, layers=6)       # the window's light on the wall
     # records room: filing cabinets along the wall and a map table under a lamp
     for k in range(6):
         fx_ = RX + 1.0 + k * 0.75
