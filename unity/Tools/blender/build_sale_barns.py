@@ -404,9 +404,9 @@ def juan_extras(W, D, yf, yb, ridge_y, ridge_z, roof_z):
 
 rt, tt = "Ranch/Art/Textures/", "World/Art/Textures/Town/"
 sign_png(os.path.join(TEX, "barn_sign_rosa_diff.jpg"), "Rosa's Horse Sales", "HORSES BOUGHT & SOLD",
-         dict(style="slab", font="alfa", paint="cream", ink="green", shadow=(16, 40, 26), edge="green", flank="star", wear=0.7))
+         dict(style="slab", font="peralta", paint="cream", ink="green", shadow=(16, 40, 26), edge="green", flank="star", wear=0.7))
 sign_png(os.path.join(TEX, "barn_sign_juan_diff.jpg"), "Juan's Breeding Barn", "STALLIONS AT STUD",
-         dict(style="gilt", font="playfair", paint="oxblood", ink="gold", flank="diamond"))
+         dict(style="gilt", font="cinzel", paint="oxblood", ink="gold", flank="diamond"))
 spec("barn_white", rt + "planks_white_diff.jpg", rt + "planks_white_nor.jpg", (0.95, 0.94, 0.9), 0.08)
 spec("barn_trim", rt + "paint_white_diff.jpg", "", (0.93, 0.92, 0.88), 0.12)
 spec("barn_roof_green", rt + "corrugated_iron_diff.jpg", rt + "corrugated_iron_nor.jpg", (0.36, 0.52, 0.42), 0.28, 0.35, cull="off")

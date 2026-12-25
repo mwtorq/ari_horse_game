@@ -19,6 +19,8 @@ namespace World
             public bool cave;        // caves are marked on the map from the start, all alike (B345)
             public string label;     // name shown to the player when it differs from the data name
             public float r;          // regions (forest, desert, city ...): found on stepping inside this radius (B675)
+            public bool door;        // a city landmark: arrive outside its door (B1250)
+            public float doorX, doorZ;
             public string Shown => string.IsNullOrEmpty(label) ? name : label;
         }
 
@@ -301,6 +303,24 @@ namespace World
                 yaw = f.yaw;
                 return FindArrival(f.x, f.z, out spot);
             }
+            // a city landmark: arrive a few steps out from its door, facing it (B1250)
+            if (pl.door)
+            {
+                var outward = new Vector2(pl.doorX - pl.x, pl.doorZ - pl.z);
+                if (outward.sqrMagnitude < 0.01f) outward = Vector2.down;
+                outward.Normalize();
+                yaw = Mathf.Atan2(-outward.x, -outward.y) * Mathf.Rad2Deg;
+                // walk out from the door to the first open ground: a big hall's door can sit deep inside its tunnel or
+                // porch (user, Dec 25: "when you go to the stadium, it takes you on the field - and you can't get
+                // out"; B1419), and a search around a point there could end on the pitch inside
+                for (float d = 3f; d <= 45f; d += 2f)
+                    if (OpenSpot(pl.doorX + outward.x * d, pl.doorZ + outward.y * d, out RaycastHit doorHit))
+                    {
+                        spot = doorHit.point + Vector3.up * 0.3f;
+                        return true;
+                    }
+                if (FindArrival(pl.doorX + outward.x * 12f, pl.doorZ + outward.y * 12f, out spot)) return true;
+            }
             return FindArrival(pl.x, pl.z, out spot);
         }
 
@@ -351,18 +371,7 @@ namespace World
                 for (int k = 0; k < steps; k++)
                 {
                     float a = (k + ring * 0.37f) / steps * Mathf.PI * 2f, r = ring * 7f;
-                    var from = new Vector3(x + Mathf.Cos(a) * r, 900f, z + Mathf.Sin(a) * r);
-                    if (!Physics.Raycast(from, Vector3.down, out RaycastHit hit, 1400f, ~0, QueryTriggerInteraction.Ignore)) continue;
-                    if (!Walkable(hit)) continue;                                // a roof, a rock, a fence
-                    if (hit.normal.y < 0.92f) continue;                          // too steep to stand on
-                    if (hit.point.y < WorldSea.SeaLevel + 0.6f) continue;        // in the water
-                    if (WorldSea.DepthAt(hit.point) > 0.05f) continue;              // a creek, a pond, the canal
-                    // nothing in the way from knee height up (the sphere clears the paving it stands on)
-                    bool blocked = false;
-                    foreach (var c in Physics.OverlapSphere(hit.point + Vector3.up * 1.5f, 1.1f, ~0, QueryTriggerInteraction.Ignore))
-                        if (!(c is TerrainCollider)) { blocked = true; break; }
-                    if (blocked) continue;
-                    if (!OpenAround(hit.point)) continue;                       // inside a fountain basin, a pen, a nook
+                    if (!OpenSpot(x + Mathf.Cos(a) * r, z + Mathf.Sin(a) * r, out RaycastHit hit)) continue;
                     float score = hit.point.y + r * 0.08f;                      // low ground near the middle
                     if (score >= bestScore) continue;
                     bestScore = score;
@@ -372,6 +381,22 @@ namespace World
                 if (any && ring >= 3) break;
             }
             return any;
+        }
+
+        /// <summary>True when the ground seen from the sky at x, z is a spot to stand on: walkable, flat enough, dry,
+        /// nothing in the way and open all round.</summary>
+        static bool OpenSpot(float x, float z, out RaycastHit hit)
+        {
+            var from = new Vector3(x, 900f, z);
+            if (!Physics.Raycast(from, Vector3.down, out hit, 1400f, ~0, QueryTriggerInteraction.Ignore)) return false;
+            if (!Walkable(hit)) return false;                                  // a roof, a rock, a fence
+            if (hit.normal.y < 0.92f) return false;                            // too steep to stand on
+            if (hit.point.y < WorldSea.SeaLevel + 0.6f) return false;          // in the water
+            if (WorldSea.DepthAt(hit.point) > 0.05f) return false;             // a creek, a pond, the canal
+            // nothing in the way from knee height up (the sphere clears the paving it stands on)
+            foreach (var c in Physics.OverlapSphere(hit.point + Vector3.up * 1.5f, 1.1f, ~0, QueryTriggerInteraction.Ignore))
+                if (!(c is TerrainCollider)) return false;
+            return OpenAround(hit.point);                                      // inside a fountain basin, a pen, a nook
         }
 
         /// <summary>True when the ground stays open for 3 m all round: eight rays down must all land on walkable ground
@@ -389,11 +414,45 @@ namespace World
             return true;
         }
 
+        /// <summary>Where to arrive at your own ranch when the search at its map point finds nothing: open ground
+        /// beside the stalls (B1108).</summary>
+        static bool HomeSpot(out Vector3 spot, out float yaw)
+        {
+            yaw = 0f;
+            spot = Vector3.zero;
+            Vector3 c = Vector3.zero;
+            int n = 0;
+            foreach (var st in Ranch.RanchStall.All()) if (st != null) { c += st.transform.position; n++; }
+            if (n == 0) return false;
+            c /= n;
+            return FindArrival(c.x, c.z, out spot);
+        }
+
         void TravelTo(int i)
         {
             if (!Found(i)) return;
             var pl = places[i];
-            if (!ArrivalSpot(pl, out Vector3 spot, out float yaw))
+            // B1108 (user, Dec 25, iPhone: "from the city, I couldn't teleport to my ranch ... the Travel Here button
+            // didn't respond"): the search for open ground loads the far land first, and anything that went wrong
+            // there ended the tap with no word at all. Now a failure is caught and said, and your own ranch always
+            // has a second place to arrive: open ground beside the stalls.
+            bool ok;
+            Vector3 spot;
+            float yaw;
+            try { ok = ArrivalSpot(pl, out spot, out yaw); }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[World] travel to " + pl.name + ": " + e);
+                ok = false;
+                spot = Vector3.zero;
+                yaw = 0f;
+            }
+            if (!ok && i == 0)
+            {
+                try { ok = HomeSpot(out spot, out yaw); }
+                catch (Exception e) { Debug.LogWarning("[World] travel home: " + e); ok = false; }
+            }
+            if (!ok)
             {
                 toast = "No clear ground to arrive on there.";
                 toastUntil = Time.unscaledTime + 4f;
@@ -437,7 +496,12 @@ namespace World
                 if (body == null) body = FindFirstObjectByType<CharacterController>();
                 if (body != null) { MovePlayer(body.transform, spot, yaw); moved = true; }
             }
-            if (!moved) return;
+            if (!moved)
+            {
+                toast = "You can't travel from here right now.";
+                toastUntil = Time.unscaledTime + 4f;
+                return;
+            }
             Physics.SyncTransforms();
             Reveal(spot, revealRadius);
             fadeUntil = Time.unscaledTime + 0.7f;

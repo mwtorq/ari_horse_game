@@ -213,6 +213,7 @@ namespace Travelers
             pad = Part(PrimitiveType.Capsule, "Bedroll");
             SoftShapes.Soften(pad, 0.22f);          // a blanket laid flat with soft, rounded edges, not a cushion
             pillow = Part(PrimitiveType.Capsule, "Bedroll_Roll");
+            SoftShapes.Rolled(pillow);
         }
 
         GameObject Part(PrimitiveType type, string name)

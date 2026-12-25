@@ -4,7 +4,7 @@ User, Dec 24 2026: "Vary font and design of all shop and business signs", "Outsi
 the one dark-green board with cream Signika letters that every shop had (B700 kept Signika for menus, buttons and
 other game text; signs are now the exception). Each trade draws from looks that suit it: western slabs on weathered
 boards for tack and feed, gold leaf on black for the jeweler and the hotel, scripts on pastel paint for bakeries
-and cafes, clean enamel for the vet, block-shadow slab letters for general stores. assign() hands out the looks so
+and cafes, inline enamel for the vet, old storefront display faces for general stores. assign() hands out the looks so
 that no two shops share a font and paint, and the same font comes up as rarely as it can.
 
 Pure PIL (no Blender), so it is used both by build_town_art.sign_atlas (the outside boards) and by shop_goods
@@ -18,24 +18,26 @@ import random
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageChops
 
 FONT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "art", "fonts")
-FONTS = {
-    "rye": "Rye-Regular.ttf",                  # western circus slab
-    "holtwood": "HoltwoodOneSC-Regular.ttf",   # wide wood-type slab, small caps
-    "ultra": "Ultra-Regular.ttf",              # heavy fat-face slab (Apache 2.0)
-    "alfa": "AlfaSlabOne-Regular.ttf",         # bold slab
-    "abril": "AbrilFatface-Regular.ttf",       # Didone fat face
-    "playfair": "PlayfairDisplaySC-Bold.ttf",  # high-contrast serif, small caps
-    "yeseva": "YesevaOne-Regular.ttf",         # elegant display serif
-    "limelight": "Limelight-Regular.ttf",      # art deco
-    "bebas": "BebasNeue-Regular.ttf",          # condensed sans, caps
-    "righteous": "Righteous-Regular.ttf",      # rounded mid-century sans
-    "lobster": "Lobster-Regular.ttf",          # bold script
-    "pacifico": "Pacifico-Regular.ttf",        # brush script
-    "oleo": "OleoScript-Bold.ttf",             # chunky script
-    "fredericka": "FrederickatheGreat-Regular.ttf",   # chalk-drawn capitals
-    "kalam": "Kalam-Bold.ttf",                 # handwriting
+FONTS = {         # display faces only (user, Dec 24: "should not be things like Courier, should be more unique fonts only")
+    # western and horse trades
+    "rye": "Rye-Regular.ttf", "sancreek": "Sancreek-Regular.ttf",
+    "ranchers": "Ranchers-Regular.ttf", "peralta": "Peralta-Regular.ttf",
+    # old storefront and general store faces
+    "berkshire": "BerkshireSwash-Regular.ttf",
+    "fontdiner": "FontdinerSwanky-Regular.ttf", "emblema": "EmblemaOne-Regular.ttf", "chango": "Chango-Regular.ttf",
+    "germania": "GermaniaOne-Regular.ttf", "fascinate": "Fascinate-Regular.ttf",
+    # scripts
+    "lobster": "Lobster-Regular.ttf", "pacifico": "Pacifico-Regular.ttf", "oleo": "OleoScript-Bold.ttf",
+    "shrikhand": "Shrikhand-Regular.ttf", "yellowtail": "Yellowtail-Regular.ttf", "kaushan": "KaushanScript-Regular.ttf",
+    "playball": "Playball-Regular.ttf", "greatvibes": "GreatVibes-Regular.ttf",
+    # fine trades, deco and enamel
+    "abril": "AbrilFatface-Regular.ttf", "yeseva": "YesevaOne-Regular.ttf", "cinzel": "CinzelDecorative-Bold.ttf",
+    "marcellus": "MarcellusSC-Regular.ttf", "limelight": "Limelight-Regular.ttf",
+    "monoton": "Monoton-Regular.ttf", "bungeeshade": "BungeeShade-Regular.ttf", "bungeeinline": "BungeeInline-Regular.ttf",
+    # chalk
+    "fredericka": "FrederickatheGreat-Regular.ttf", "kalam": "Kalam-Bold.ttf",
 }
-UPPER = {"rye", "holtwood", "ultra", "alfa", "bebas", "limelight"}      # fonts set in capitals on a board
+UPPER = {"rye", "sancreek", "limelight", "monoton", "bungeeshade", "bungeeinline", "cinzel", "marcellus"}   # set in capitals
 
 
 def font_path(key):
@@ -323,7 +325,7 @@ def draw(text, look, w, h, seed="", small=None):
     else:
         letter(img, mask, w / 2, cy, ink, outline=_ink(look["outline"]) if look.get("outline") else None, out_px=max(1, int(2 * s)))
     if two:
-        sm = text_mask(small, look.get("small_font", "playfair" if st in ("gilt", "deco") else fk if fk in UPPER else "bebas"),
+        sm = text_mask(small, look.get("small_font", "cinzel" if st in ("gilt", "deco") else "shrikhand" if st == "script" else fk),
                        w * 0.5, h * 0.15, squeeze=0.9)
         yy = h * 0.79
         sink = (214, 168, 70) if look.get("ink") in ("gold", "brass") else ink
@@ -361,39 +363,39 @@ def _looks(trade):
             for p in paints:
                 L.append(dict(style=style, font=f, paint=p, ink=ink, **kw))
     if trade == "horse":
-        add("western", ["rye", "holtwood", "ultra"], [(150, 112, 76), (190, 160, 120), (172, 140, 104)], "brown")
-        add("western", ["rye", "holtwood"], [(96, 70, 50)], "cream", outline="black")
-        add("slab", ["alfa", "holtwood", "ultra"], ["barn", "saddle", "oxblood", "hunter"], "cream", shadow="black", flank="star")
+        add("western", ["rye", "sancreek", "ranchers"], [(190, 160, 120), (172, 140, 104)], "brown")   # pale boards: dark letters need light wood
+        add("western", ["sancreek", "peralta"], [(96, 70, 50)], "cream", shadow="black")
+        add("slab", ["peralta", "ranchers", "rye", "germania"], ["barn", "saddle", "oxblood", "hunter"], "cream", shadow="black", flank="star")
     elif trade in ("bakery", "cafe", "treats"):
-        add("script", ["pacifico", "lobster", "oleo"], ["robin", "blush", "butter", "mint", "cream"],
-            "choc" if trade != "cafe" else "teal", outline="white", flank="dot")
-        add("script", ["lobster", "oleo"], ["teal", "plum", "barn"], "cream", outline="black", edge="cream")
+        add("script", ["pacifico", "lobster", "oleo", "shrikhand", "yellowtail", "kaushan", "playball", "berkshire"],
+            ["robin", "blush", "butter", "mint", "cream"], "choc" if trade != "cafe" else "teal", outline="white", flank="dot")
+        add("script", ["lobster", "shrikhand", "yellowtail"], ["teal", "plum", "barn"], "cream", outline="black", edge="cream")
     elif trade == "diner":
-        add("enamel", ["righteous", "bebas"], ["enamel", "cream"], "red", flank="star")
-        add("script", ["lobster", "oleo"], ["barn", "teal"], "white", outline="black", edge="white")
+        add("enamel", ["bungeeshade", "fascinate", "fontdiner"], ["enamel", "cream"], "red", flank="star")
+        add("script", ["shrikhand", "yellowtail"], ["barn", "teal"], "white", outline="black", edge="white")
     elif trade in ("jewelry", "hotel", "books", "gifts", "clothing"):
-        fonts = {"hotel": ["limelight", "playfair"], "jewelry": ["playfair", "yeseva", "abril"],
-                 "books": ["yeseva", "abril", "playfair"], "gifts": ["lobster", "yeseva", "abril"],
-                 "clothing": ["abril", "playfair", "yeseva"]}[trade]
+        fonts = {"hotel": ["limelight", "monoton", "cinzel"], "jewelry": ["greatvibes", "cinzel", "yeseva"],
+                 "books": ["yeseva", "berkshire", "marcellus"], "gifts": ["playball", "berkshire", "yeseva"],
+                 "clothing": ["abril", "marcellus", "cinzel"]}[trade]
         if trade == "hotel":
             add("deco", fonts, ["black", "navy"], "gold", flank="sun")
         add("gilt", fonts, ["black", "oxblood", "navy", "hunter", "plum"], "gold", flank="diamond")
         if trade == "gifts":
-            add("script", ["lobster", "pacifico"], ["blush", "robin"], "plum", outline="white", flank="dot")
+            add("script", ["lobster", "kaushan"], ["blush", "robin"], "plum", outline="white", flank="dot")
     elif trade == "vet":
-        add("enamel", ["bebas", "righteous"], ["enamel"], "navy")
-        add("enamel", ["bebas"], ["enamel"], "green")
+        add("enamel", ["bungeeinline", "fascinate"], ["enamel"], "navy")
+        add("enamel", ["bungeeinline"], ["enamel"], "green")
     elif trade == "fish":
-        add("enamel", ["righteous", "bebas"], ["enamel", "cream"], "navy", flank="diamond")
-        add("slab", ["alfa", "holtwood"], ["sky", "navy", "teal"], "white", shadow="black")
+        add("enamel", ["bungeeshade", "chango"], ["enamel", "cream"], "navy", flank="diamond")
+        add("slab", ["ranchers", "chango"], ["navy", "teal"], "white", shadow="black")
     else:                                 # general stores, groceries, garden centers
-        paints = ["forest", "barn", "navy", "mustard", "saddle", "brick", "slate", "teal", "sage"]
-        add("slab", ["alfa", "holtwood", "ultra", "abril"], paints, "cream", shadow="black",
-            flank="star" if trade == "general" else "diamond")
-        add("western", ["holtwood"], [(158, 124, 90)], "black")
-        add("western", ["rye"], [(90, 66, 46)], "white", outline="black")
-        add("gilt", ["playfair", "abril"], ["forest", "black", "oxblood"], "gold", flank="diamond")
-        add("plain", ["bebas", "righteous"], ["cream", "enamel"], "green" if trade != "general" else "red")
+        paints = ["forest", "barn", "navy", "mustard", "saddle", "brick", "slate", "teal"]   # no sage: cream letters on sage paint read faint in the street
+        add("slab", ["berkshire", "fontdiner", "emblema", "chango", "germania", "peralta"], paints,
+            "cream", shadow="black", flank="star" if trade == "general" else "diamond")
+        add("western", ["sancreek"], [(158, 124, 90)], "black")
+        add("western", ["rye"], [(90, 66, 46)], "white", shadow="black")
+        add("gilt", ["cinzel", "abril"], ["forest", "black", "oxblood"], "gold", flank="diamond")
+        add("plain", ["fascinate", "bungeeinline"], ["cream", "enamel"], "green" if trade != "general" else "red")
         for lk in L:
             if lk["style"] == "slab" and lk["paint"] == "mustard":
                 lk["ink"], lk["shadow"], lk["edge"] = "brown", (128, 86, 22), "brown"

@@ -274,7 +274,7 @@ Models in `Assets/Economy/Art/Models/` are built by `Tools/blender/build_economy
 | rock_09 (model) | field stones to gather (seven pebbles scaled into a small pile, 8.4k triangles) | [polyhaven.com/a/rock_09](https://polyhaven.com/a/rock_09) |
 | flower_gazania (model) | wildflowers to gather (four clumps in a patch, 7.8k triangles) | [polyhaven.com/a/flower_gazania](https://polyhaven.com/a/flower_gazania) |
 
-The mushrooms, crystals and their rock, the stand's posts, boards and corrugated roof are modeled in the script. The FARM STAND header and the chalk writing (`econ_header_diff.jpg`, `econ_chalk_*_diff.jpg`) and the mushroom cap texture are drawn by the script (lettering in Holtwood One SC, Fredericka the Great and Kalam since B1190). The stand reuses the ranch's planks and corrugated iron textures, and the crystal rock reuses the town stone texture.
+The mushrooms, crystals and their rock, the stand's posts, boards and corrugated roof are modeled in the script. The FARM STAND header and the chalk writing (`econ_header_diff.jpg`, `econ_chalk_*_diff.jpg`) and the mushroom cap texture are drawn by the script (lettering in Sancreek, Fredericka the Great and Kalam since B1190). The stand reuses the ranch's planks and corrugated iron textures, and the crystal rock reuses the town stone texture.
 
 ## Drawn graphics style ground shader (B449)
 
@@ -295,13 +295,14 @@ The saddles on the racks and stands are cut from the paint horse's Western saddl
 ## Shop and business sign fonts (B1190)
 
 Since Dec 24, 2026 every shop and business board, outside and inside, is lettered in its own face (user: "Vary font and design of all shop and business signs", "Outside and inside signs"); menus, buttons and other game text stay in Signika.
-The fonts below are used only by the texture bakers (`Tools/world/sign_styles.py`, `shop_goods.py`, `Tools/blender/build_sale_barns.py`, `build_economy.py`) to paint the sign textures (`town_sign_diff.png`, `goods_atlas_diff.jpg`, `barn_sign_*_diff.jpg`, `econ_header_diff.jpg`, `econ_chalk_*_diff.jpg`); no font file ships in the game.
+The fonts below are used only by the texture bakers (`Tools/world/sign_styles.py`, `shop_goods.py`, `Tools/blender/build_sale_barns.py`, `build_economy.py`) to paint the sign textures (`town_sign_diff.png`, `goods_atlas_diff.jpg`, `barn_sign_*_diff.jpg`, `econ_header_diff.jpg`, `econ_chalk_*_diff.jpg`) and by `Tools/world/build_landmarks.py` to cut the landmarks' letters into their models; no font file ships in the game.
+Since Dec 25, 2026 only distinctive display faces are used (user: "fonts being used on signage are not good - should not be things like Courier, should be more unique fonts only").
 All are from Google Fonts ([github.com/google/fonts](https://github.com/google/fonts)); the files and full license texts are in `Tools/world/art/fonts/` (`LICENSES.txt`).
 
 | Font | License |
 |------|---------|
-| Rye, Holtwood One SC, Alfa Slab One, Abril Fatface, Playfair Display SC, Yeseva One, Limelight, Bebas Neue, Righteous, Lobster, Pacifico, Oleo Script, Fredericka the Great, Kalam | SIL Open Font License 1.1 (copyright notices of each project in `LICENSES.txt`) |
-| Ultra | Apache License 2.0 (Copyright 2011 Astigmatic) |
+| Rye, Sancreek, Ranchers, Peralta, Berkshire Swash, Emblema One, Chango, Germania One, Fascinate, Lobster, Pacifico, Oleo Script, Shrikhand, Kaushan Script, Playball, Great Vibes, Abril Fatface, Yeseva One, Cinzel Decorative, Marcellus SC, Limelight, Monoton, Bungee Shade, Bungee Inline, Fredericka the Great, Kalam | SIL Open Font License 1.1 (copyright notices of each project in `LICENSES.txt`) |
+| Fontdiner Swanky, Yellowtail | Apache License 2.0 (copyright notices in the font files; full license text in `LICENSES.txt`) |
 
 ## City landmark buildings
 
@@ -314,3 +315,5 @@ The city landmark models (`Assets/World/Art/Models/Town/LM_*.fbx`) are original 
 | High traffic road sounds (`gatve Varniu_2.ogg`) | IgnasD | [OpenGameArt](https://opengameart.org/content/high-traffic-road-sounds) | CC0 1.0 | `Ambient/City/bed_day_01` (looped with a 3 s crossfade, loudness-normalized) and `bed_night_01` (the same, low-passed at 1.4 kHz and 8 dB quieter) |
 
 The mounted police panel texture (`Assets/CityLife/Resources/CityLife/police_panel.png`) is original work, lettered in the game font Signika (SIL OFL, see "Game font" above).
+
+The bus shelter posters (`Assets/CityLife/Resources/CityLife/shelter_ads.png`: a City Horse Market advertisement and the city bus route map) are original work, lettered in Signika.

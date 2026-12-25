@@ -54,13 +54,18 @@ namespace People
         [Tooltip("Two people standing this close (m) may stop for a chat.")]
         public float chatDistance = 2.6f;
         float nextClock, baseFrom, baseTo; int seed;
+        // Shopkeepers keep their door's exact hours; show hosts keep the show grounds' hours, and stay from an hour
+        // before a championship or grand final opens (B1301).
+        bool exactHours, showHost;
         Renderer[] rends; Collider[] cols;
         static System.Func<float> clockHour; static System.Func<int> clockDay; static bool clockLooked;
         static readonly System.Collections.Generic.Dictionary<string, PersonWander> byName = new System.Collections.Generic.Dictionary<string, PersonWander>();
 
-        /// <summary>False while the named person (PersonInfo.displayName) is off duty and away. True for anyone unknown.</summary>
+        /// <summary>False only while the named person (PersonInfo.displayName) is really gone: hidden away off duty, or
+        /// not yet back. Someone still standing or walking in view counts as around even after their hours, so the
+        /// game never calls a person away while they are visibly there (B1260). True for anyone unknown.</summary>
         public static bool IsAround(string displayName) =>
-            string.IsNullOrEmpty(displayName) || !byName.TryGetValue(displayName, out var p) || p == null || (p.outNow && !p.hidden);
+            string.IsNullOrEmpty(displayName) || !byName.TryGetValue(displayName, out var p) || p == null || !p.hidden;
         /// <summary>This person's hours today (from, to), in game hours.</summary>
         public Vector2 Hours => new Vector2(baseFrom, baseTo);
         static readonly int IdleVarId = Animator.StringToHash("IdleVar"), WalkVarId = Animator.StringToHash("WalkVar"),
@@ -122,7 +127,14 @@ namespace People
             {
                 Economy.ShopHours.For(info.displayName, out float open, out float close);
                 baseFrom = open - 0.25f; baseTo = close + 0.25f;
+                exactHours = true;
             }
+            // Clerks behind the city landmarks' counters (B1418) keep the landmark's hours to the minute, set by CastPlacer.
+            if (info != null && info.role == "clerk") exactHours = true;
+            showHost = info != null && info.role != null && info.role.EndsWith(" host");
+            // Show hosts keep the show grounds' hours (8 AM to 8 PM, RanchQuests.ShowOpen/ShowClose): in by 7:50 and
+            // out after 8:10 every day, so a show is never open with its host gone home (B1302).
+            if (showHost && hours.x < 0f) { baseFrom = Ranch.RanchQuests.ShowOpen - 0.5f; baseTo = Ranch.RanchQuests.ShowClose + 0.5f; }
             // Different people should not all start walking on the same frame.
             wait = Random.Range(0.5f, idleSeconds.y);
         }
@@ -338,6 +350,21 @@ namespace People
             }
         }
 
+        /// <summary>True when a championship or grand final is held on this game day, with its opening hours.</summary>
+        static bool ChampionshipDay(int day, out float from, out float to)
+        {
+            from = to = 0f;
+            try
+            {
+                var e = Ranch.RanchChampionship.Current();
+                if (e.day != day) e = Ranch.RanchChampionship.Previous();
+                if (e.index < 0 || e.day != day) return false;
+                from = e.hour; to = e.hour + Ranch.RanchChampionship.OpenHours;
+                return true;
+            }
+            catch (System.Exception) { return false; }
+        }
+
         bool Seen(Camera cam)
         {
             if (cam == null) return false;
@@ -358,8 +385,15 @@ namespace People
                 {
                     float h = Mathf.Repeat(clockHour(), 24f);
                     int d = clockDay();
-                    // a little different each day: up to 40 minutes either way
-                    float from = baseFrom + (Rand01(seed, d * 7 + 4) - 0.5f) * 0.7f, to = baseTo + (Rand01(seed, d * 7 + 5) - 0.5f) * 0.7f;
+                    // a little different each day: up to 20 minutes either way (none for shopkeepers, whose door
+                    // opens and shuts on the hour: in before it opens, out after it shuts)
+                    float jit = exactHours ? 0f : 0.7f;
+                    float from = baseFrom + (Rand01(seed, d * 7 + 4) - 0.5f) * jit, to = baseTo + (Rand01(seed, d * 7 + 5) - 0.5f) * jit;
+                    if (showHost && ChampionshipDay(d, out float cFrom, out float cTo))
+                    {
+                        from = Mathf.Min(from, cFrom - 1f);
+                        to = Mathf.Max(to, Mathf.Max(cTo + 0.5f, 20.25f));    // the show grounds close at 8 PM
+                    }
                     outNow = h >= from && h < to;
                 }
             }

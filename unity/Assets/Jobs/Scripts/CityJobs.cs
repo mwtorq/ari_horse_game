@@ -19,8 +19,8 @@ namespace Jobs
     /// Hold up to three jobs at a time (quitting is free). Go to a workplace of yours during its hours and press
     /// "Start shift". A shift is a list of stops: tasks around the workplace, or rides across the city. The next
     /// stop shows on screen with its distance and direction. Finish them before the shift's game hours run out
-    /// for full pay; ending early, running out of time or riding away pays for the stops done. One shift per game
-    /// day in total, across all your jobs (user: "1 shift total per day"). Pay rises 5% every 3 shifts worked at
+    /// for full pay; ending early, running out of time or riding away pays for the stops done. As many shifts a game
+    /// day as fit in each job's hours (user, Dec 25, 2026; the Dec 23 one-a-day rule is gone). Pay rises 5% every 3 shifts worked at
     /// a job, up to 50%. Your rank at a job (New, Trusted, Senior, Head) grows with the shifts worked there. Pony rides pay more when you own a pony, and more again when you bring it. Each stop
     /// says something of its own (a tour fact, Vera's lesson, a customer's thanks). Coworkers and job kit stand at
     /// the workplaces (Jobs.EditorTools.JobsBuild).
@@ -54,6 +54,7 @@ namespace Jobs
         static readonly Place HorseMarket = new Place("City Horse Market", 3067f, 2950.5f, 180f);   // the market office door inside the grounds' gate (B1080)
         static readonly Place Zoo = new Place("City Zoo", 2673f, 3842f, 180f);
         static readonly Place FeedStore = new Place("Ida's Horse Feed", 3308.5f, 3248.5f, 180f);
+        static readonly Place Farrier = new Place("Finn's Farrier", 3322.4f, 3248.5f, 180f);        // next door to Ida's (props.json shops)
         static readonly Place VetClinic = new Place("Vera's Vet Clinic", 3282.5f, 3229.5f, 0f);
         static readonly Place Diner = new Place("Leo's Diner", 3369.5f, 3229.5f, 0f);
         static readonly Place HorsePlaza = new Place("Horse and Rider Plaza", 3154f, 3076f, 0f);
@@ -85,6 +86,17 @@ namespace Jobs
         {
             public string what, tip;
             public Place? place;
+            /// <summary>The button that does the stop (B1413: "Talk to her"), or null to do it just by getting there.</summary>
+            public string act;
+            /// <summary>Who or what is at the stop (a JobActors key: "girl", "cyclist", "branch"...), or null.</summary>
+            public string actor;
+            /// <summary>What happens after: "follow" (the actor follows you), "reunite" (the follower goes to this actor),
+            /// "ride" (the cyclist slows down), "branch" (the branch is dragged off the path).</summary>
+            public string then;
+            /// <summary>A spot of its own in front of the workplace (out, side, in meters, as Place.At), in place of the ring of spots.</summary>
+            public float? o, s;
+            /// <summary>Which way the actor faces, from the workplace's facing (degrees); NaN to face you.</summary>
+            public float turn = float.NaN;
             public Step(string what, string tip = null) { this.what = what; this.tip = tip; }
             public Step(string what, Place place, string tip = null) { this.what = what; this.place = place; this.tip = tip; }
         }
@@ -109,24 +121,43 @@ namespace Jobs
         {
             new Job { id = "stablehand", title = "Stable hand", at = Equestrian, level = 1, pay = 30, xp = 4, open = 6f, close = 14f, hours = 2f,
                 blurb = "Help the big barns in the city: muck out, hay, feed, water, brush and warm up horses for rides.",
-                steps = new[] { new Step("Muck out the stalls"), new Step("Fork hay into the racks"), new Step("Feed the morning grain"),
-                    new Step("Fill the water buckets"), new Step("Brush the lesson horses"), new Step("Warm up a horse for its rider") } },
+                // At the Equestrian Center's own kit and its two tied horses (JobsBuild, JobHorses spots 4 and 5).
+                steps = new[] { new Step("Muck out the stalls") { act = "Muck out", o = 4.2f, s = -7.6f },
+                    new Step("Fork hay into the racks") { act = "Fork the hay", o = 6.5f, s = -10f },
+                    new Step("Feed the morning grain") { act = "Scoop the grain", o = 4.4f, s = -6f },
+                    new Step("Fill the water buckets") { act = "Fill the buckets", o = 5f, s = 11.5f },
+                    new Step("Brush the lesson horse") { act = "Brush him", o = 5.8f, s = 2f },
+                    new Step("Warm up the warmblood for its rider") { act = "Lead him round", o = 5.8f, s = 8f } } },
             new Job { id = "ponyrides", title = "Pony rides", at = HorsePlaza, level = 1, pay = 40, xp = 4, riding = true, open = 10f, close = 18f, hours = 2f,
                 blurb = "People all over the city pay to ride your horse. Owning a pony pays extra; bringing it pays more.",
-                steps = new[] { new Step("Give a child a ride at Carousel Plaza", Carousel), new Step("Give a ride in Central Park", Park),
-                    new Step("Give a ride outside the Public Library", Library), new Step("Give a ride at Market Hall", MarketHall),
-                    new Step("Give a ride at the Canal Bridge", Canal), new Step("Give a last ride at the plaza", HorsePlaza) } },
+                // A child waits for a ride at every stop (B1413).
+                steps = new[] { new Step("Give a child a ride at Carousel Plaza", Carousel) { act = "Lift her up", actor = "girl" },
+                    new Step("Give a ride in Central Park", Park) { act = "Lift him up", actor = "boy" },
+                    new Step("Give a ride outside the Public Library", Library) { act = "Lift her up", actor = "girl2" },
+                    new Step("Give a ride at Market Hall", MarketHall) { act = "Lift him up", actor = "boy2" },
+                    new Step("Give a ride at the Canal Bridge", Canal) { act = "Lift her up", actor = "girl" },
+                    new Step("Give a last ride at the plaza", HorsePlaza) { act = "Lift him up", actor = "boy" } } },
             new Job { id = "delivery", title = "Delivery rider", at = FeedStore, level = 2, pay = 50, xp = 5, riding = true, open = 7f, close = 19f, hours = 2f,
                 blurb = "Deliver hay and grain to the city's barns and hot food to people, from your saddlebags.",
                 steps = new Step[0] },         // built fresh each day (StartShift)
             new Job { id = "steward", title = "Stadium shop steward", at = Stadium, level = 3, pay = 55, xp = 5, open = 12f, close = 22f, hours = 2f,
                 blurb = "Work the fan shop at the City Stadium, selling sports gear.",
-                steps = new[] { new Step("Open the shop shutters"), new Step("Sell a team jersey"), new Step("Restock the caps and scarves"),
-                    new Step("Sell a signed ball"), new Step("Count the till") } },
+                // At Marcus's two-tent fan stall (JobsBuild "stadium": tents at 12 out, 14 and 19.5 to the side), fans at its counters.
+                steps = new[] { new Step("Open the shop shutters") { act = "Open the shutters", o = 12.6f, s = 14f },
+                    new Step("Sell a team jersey") { act = "Sell the jersey", actor = "fan1", o = 14.6f, s = 14f, turn = 180f },
+                    new Step("Restock the caps and scarves") { act = "Restock the shelves", o = 12.6f, s = 19.5f },
+                    new Step("Sell a signed ball") { act = "Sell the ball", actor = "fan2", o = 14.6f, s = 19.5f, turn = 180f },
+                    new Step("Count the till with Marcus") { act = "Count the till", o = 12.6f, s = 12f } } },
             new Job { id = "ranger", title = "Park ranger", at = Park, level = 4, pay = 60, xp = 6, riding = true, open = 7f, close = 19f, hours = 2f, spread = 1f,
                 blurb = "Ride around Central Park making sure everyone is safe.",
-                steps = new[] { new Step("Check the pond path"), new Step("Help a lost child find her mother"), new Step("Ask a cyclist to slow down"),
-                    new Step("Check on the picnic lawn"), new Step("Move a fallen branch off the bridle path"), new Step("Report back at the park gate") } },
+                // Real people and things on the park loop (B1413; user: "--but there was no one to tell these things").
+                steps = new[] { new Step("Check the pond path") { o = 26f, s = 0f },
+                    new Step("Find the lost child") { act = "Talk to her", actor = "girl", then = "follow", o = 14f, s = 24f },
+                    new Step("Take her to her mother") { act = "Reunite them", actor = "mom", then = "reunite", o = -14f, s = 26f },
+                    new Step("Ask the cyclist to slow down") { act = "Ask him to slow down", actor = "cyclist", then = "ride", o = -28f, s = 0f },
+                    new Step("Check on the picnic lawn") { act = "Say hello", actor = "picnic", o = -14f, s = -25f, turn = 0f },
+                    new Step("Move the fallen branch off the bridle path") { act = "Move the branch", actor = "branch", then = "branch", o = 15f, s = -24f, turn = 0f },
+                    new Step("Report back to Dale") { act = "Report in", o = 27f, s = 2f } } },
             new Job { id = "tour", title = "Tour guide", at = HorsePlaza, level = 4, pay = 75, xp = 6, riding = true, open = 10f, close = 20f, hours = 3f,
                 blurb = "Lead tourists around the city on horseback and teach them about its buildings.",
                 steps = new[] {
@@ -139,22 +170,36 @@ namespace Jobs
                     new Step("Bring the tour back to the plaza", HorsePlaza, "\"And the Horse and Rider statue honors every horse that built this city. Thank you for riding along!\"") } },
             new Job { id = "instructor", title = "Riding instructor's assistant", at = Equestrian, level = 5, pay = 70, xp = 7, riding = true, open = 9f, close = 18f, hours = 2f, spread = 2.4f,
                 blurb = "Help riders train at the city barns: ride lead, set poles and show them how.",
-                steps = new[] { new Step("Lead the beginners at a walk"), new Step("Show a rider a trot circle"), new Step("Coach a nervous rider through a halt"),
-                    new Step("Lead the class over ground poles"), new Step("Show a balanced canter") } },
+                steps = new[] { new Step("Lead the beginners at a walk") { act = "Lead them off", actor = "girl2" }, new Step("Show a rider a trot circle") { act = "Ride the circle" },
+                    new Step("Coach a nervous rider through a halt") { act = "Talk him through it", actor = "boy2" },
+                    new Step("Lead the class over ground poles") { act = "Lead them over" }, new Step("Show a balanced canter") { act = "Canter it" } } },
             new Job { id = "vetassist", title = "Vet assistant", at = VetClinic, level = 6, pay = 80, xp = 8, open = 9f, close = 17f, hours = 2f,
-                blurb = "Vera, the city vet, teaches you to care for sick horses and pets. You are paid for every patient healed.",
+                blurb = "Vera, the city vet, teaches you to care for sick horses and pets. You are paid for every treatment.",
+                // The patients you see outside the clinic: the mare at the rail and the pony past the planters (JobHorses
+                // spots 1 and 6), and a barn kitten by the basket (B1413).
                 steps = new[] {
-                    new Step("Walk the mare with colic", "Vera: \"Keep a colicky horse walking and never let it roll. She's easing already.\"  Healed."),
-                    new Step("Bandage the pony's cut leg", "Vera: \"Clean it, pad it, wrap it firm but never tight. He'll be sound in a week.\"  Healed."),
-                    new Step("Soak the gelding's hoof abscess", "Vera: \"Warm salt water draws it out. Feel how the heat in the hoof has gone?\"  Healed."),
-                    new Step("Give the farm dog its medicine", "Vera: \"Hide the pill in a treat and praise him after. Good as new.\"  Healed."),
-                    new Step("Cool down the overheated colt", "Vera: \"Cool water on the big veins, small sips to drink, and shade. His breathing is steady now.\"  Healed."),
-                    new Step("Feed the barn kitten by hand", "Vera: \"Little and often, and keep her warm. Listen to that purr.\"  Healed.") } },
+                    new Step("Walk the mare with colic", "Vera: \"Keep a colicky horse walking and never let it roll. She's easing already.\"") { act = "Walk her", o = 2.3f, s = -4.6f },
+                    new Step("Bandage the pony's cut leg", "Vera: \"Clean it, pad it, wrap it firm but never tight. He'll be sound in a week.\"") { act = "Bandage it", o = 1.5f, s = 7.2f },
+                    new Step("Feed the barn kitten by hand", "Vera: \"Little and often, and keep her warm. Listen to that purr.\"  Healed.") { act = "Feed her", actor = "kitten", o = 1.7f, s = -8.6f, turn = 200f },
+                    new Step("Soak the mare's sore hoof", "Vera: \"Warm salt water draws an abscess out. Feel how the heat in the hoof has gone?\"") { act = "Soak the hoof", o = 2.3f, s = -4.6f },
+                    new Step("Give the pony his medicine", "Vera: \"Hide the pill in a carrot and praise him after. That leg will stay clean.\"  Healed.") { act = "Give the medicine", o = 1.5f, s = 7.2f },
+                    new Step("Listen to the mare's heart", "Vera: \"Slow and steady. She can go home tonight.\"  Healed.") { act = "Listen", o = 2.3f, s = -4.6f } } },
+            // B1422 (user, Dec 25, 2026: "add city job as a farrier"): shoe the horse tied at Finn's rail (JobHorses spot 7),
+            // shaping the shoe at the anvil on the sidewalk (JobsBuild "farrier").
+            new Job { id = "farrier", title = "Farrier", at = Farrier, level = 3, pay = 65, xp = 6, open = 8f, close = 18f, hours = 2f,
+                blurb = "Shoe city horses at Finn's Farrier: trim the hooves, shape the shoes at the anvil and nail them on.",
+                steps = new[] {
+                    new Step("Pick up the horse's front hoof", "Finn: \"Run your hand down the leg and lean on his shoulder. He'll give it to you.\"") { act = "Pick up the hoof", o = 2.3f, s = -4f },
+                    new Step("Pull the old shoe", "Finn: \"Open the clinches first, then lever it off heel to toe.\"") { act = "Pull the shoe", o = 2.3f, s = -4f },
+                    new Step("Trim and rasp the hoof", "Finn: \"Take off just the new growth and keep it level. Never into the white line.\"") { act = "Trim the hoof", o = 2.3f, s = -4f },
+                    new Step("Shape the new shoe at the anvil", "Finn: \"Hot shoe, a few blows on the horn, and check it against the hoof.\"") { act = "Shape the shoe", o = 1.4f, s = -0.8f },
+                    new Step("Fit and nail on the shoe", "Finn: \"Nails angle out through the wall, then clinch them over. Neat job.\"") { act = "Fit the shoe", o = 2.3f, s = -4f },
+                    new Step("Walk him out and check he's sound", "Finn: \"Even on all four. He's good for another six weeks.\"") { act = "Walk him out", o = 2.3f, s = -4f } } },
             new Job { id = "police", title = "Mounted police officer", at = Police, level = 10, pay = 120, xp = 10, riding = true, open = 8f, close = 20f, hours = 3f,
                 blurb = "Ride around the city as a police officer, keeping its streets safe.",
                 steps = new[] { new Step("Patrol past Market Hall", MarketHall), new Step("Patrol past the Canal Bridge", Canal), new Step("Patrol Lantern Street", Lantern),
                     new Step("Patrol past the Courthouse", Courthouse), new Step("Patrol past the Grand Theater", Theater), new Step("Patrol past the City Bank", Bank),
-                    new Step("Report back at the station", Police) } },
+                    new Step("Report back at the station", Police) { act = "Report to Rivera" } } },
         };
 
         // What is said as each stop is done, for jobs whose steps have no line of their own: every job sounds like itself.
@@ -168,8 +213,9 @@ namespace Jobs
                 "\"Still hot! Thank you.\"  Five stars.", "Delivered. A tip for the horse: a carrot.", "Delivered. \"Fastest delivery in the city!\"" } },
             { "steward", new[] { "Shutters up. Fans are already queuing.", "Sold: home team jersey.", "Shelves full again.",
                 "Sold: a ball signed by the whole team.", "Till balanced to the coin." } },
-            { "ranger", new[] { "All quiet by the pond.", "\"Mommy!\"  Reunited.", "The cyclist slows down and waves.",
-                "Picnickers wave you past. All safe.", "Bridle path clear.", "Dale: \"Quiet day. Just how we like it.\"" } },
+            { "ranger", new[] { "All quiet by the pond.", "\"I can't find my mommy.\"  She takes hold of your stirrup and walks along with you.",
+                "\"Mommy!\"  Reunited. Her mother thanks you twice.", "\"Sorry, ranger!\"  The cyclist slows right down and waves.",
+                "The picnickers offer you a sandwich. All safe.", "You drag the branch into the trees. Bridle path clear.", "Dale: \"Quiet day. Just how we like it.\"" } },
             { "instructor", new[] { "The beginners follow in a neat line.", "\"Oh, I get it now!\"", "A clean halt. The rider grins.",
                 "Over the poles, every one.", "\"Can I try that next week?\"" } },
             { "police", new[] { "A tourist asks for a photo with your horse.", "Traffic flows again at the bridge.", "Lantern Street is calm.",
@@ -193,8 +239,10 @@ namespace Jobs
         public static int Shifts(Job j) => RanchStore.GetInt("job_shifts_" + j.id, 0);
         public static int Earned(Job j) => RanchStore.GetInt("job_earned_" + j.id, 0);
         static int Day => RanchClock.Instance != null ? RanchClock.Instance.day : 1;
-        /// <summary>One shift a game day in total, across all jobs (user, Dec 23, 2026: "1 shift total per day").</summary>
-        public static bool WorkedToday => RanchStore.GetInt("job_shift_day", 0) == Day;
+        /// <summary>No daily cap: as many shifts a day as fit in each job's hours (user, Dec 25, 2026: "you should be able
+        /// to do as many job shifts in a day as you can fit in"; replaces the Dec 23 "1 shift total per day" rule).
+        /// Kept for callers by reflection; always false.</summary>
+        public static bool WorkedToday => false;
 
         /// <summary>Pay rises 5% every 3 shifts at the job, up to 50%.</summary>
         public static float Raise(Job j) => Mathf.Min(0.5f, 0.05f * (Shifts(j) / 3));
@@ -225,6 +273,7 @@ namespace Jobs
                     case "tour": return "Head guide";
                     case "instructor": return "Riding instructor";
                     case "vetassist": return "Head vet nurse";
+                    case "farrier": return "Master farrier";
                     case "police": return "Sergeant";
                 }
             return $"{rank} {role}";
@@ -270,7 +319,6 @@ namespace Jobs
         public string Refusal(Job j)
         {
             if (RanchWallet.Level < j.level) return $"{j.title} needs level {j.level}. You are level {RanchWallet.Level}.";
-            if (WorkedToday) return "You've worked your shift for today. Come back tomorrow.";
             if (RanchClock.Instance == null) return "Shifts follow the city clock, which isn't running here.";
             if (!RanchClock.OpenFor(j.open, j.close, j.hours))
             {
@@ -292,12 +340,14 @@ namespace Jobs
 
         // ------------------------------------------------------------------ a shift
 
-        class Stop { public string what, tip; public Vector3 pos; public bool ground; }
+        class Stop { public string what, tip, act, actor, then; public float turn = float.NaN; public Vector3 pos; public bool ground; public JobActor who; }
 
         Job shift;
         readonly List<Stop> stops = new List<Stop>();
         int next;
         float endsAt;           // in game hours from day 0 (day * 24 + hour)
+        Stop ready;             // the stop whose button is showing (you are at it), or null
+        JobActor follower;      // the lost child walking with you to her mother
         float bonus;            // the pony bonus, fixed when the shift starts
         int tips;               // coins tipped on this shift (ShiftMoments, at most one tip a shift), paid unscaled at the end
 
@@ -346,7 +396,6 @@ namespace Jobs
                     return $"{c.hello} Come back at level {first.level} and I'll have work for you.";
                 return $"{c.hello} We pay {PayNow(pick)} coins a shift for a {pick.title.ToLower()}. Take the job on the Jobs page in the three-dot menu.";
             }
-            if (WorkedToday) return $"{c.hello} You've done your shift for today. Rest up, and I'll see you tomorrow.";
             if (!RanchClock.OpenFor(held.open, held.close, held.hours))
                 return $"{c.hello} {held.title} shifts start {RanchClock.HourText(held.open)} to {RanchClock.HourText(held.close - held.hours)}. See you then.";
             // Old hands get a warmer hello than the introduction (job ranks, from shifts worked).
@@ -360,16 +409,17 @@ namespace Jobs
         {
             var rnd = new System.Random(day * 7919 + 17);
             var barns = new List<Step> {
-                new Step("Deliver hay bales to the Equestrian Center", Equestrian), new Step("Deliver grain to the City Horse Market", HorseMarket),
-                new Step("Deliver pony feed to the City Zoo", Zoo), new Step("Deliver oats to the police stables", Police) };
+                new Step("Deliver hay bales to the Equestrian Center", Equestrian) { act = "Unload the hay" }, new Step("Deliver grain to the City Horse Market", HorseMarket) { act = "Unload the grain" },
+                new Step("Deliver pony feed to the City Zoo", Zoo) { act = "Unload the feed" }, new Step("Deliver oats to the police stables", Police) { act = "Unload the oats" } };
             var people = new List<Step> {
                 new Step("Deliver lunch to the Courthouse", Courthouse), new Step("Deliver lunch to the Public Library", Library),
                 new Step("Deliver lunch to Union Station", Station), new Step("Deliver lunch to the Riverside Apartments", Apartments),
                 new Step("Deliver lunch to the City Hospital", Hospital), new Step("Deliver lunch to the City Bank", Bank) };
             var round = new List<Step>();
             for (int i = 0; i < 2; i++) { int k = rnd.Next(barns.Count); round.Add(barns[k]); barns.RemoveAt(k); }
-            round.Add(new Step("Pick up the lunch orders at Leo's Diner", Diner));
-            for (int i = 0; i < 3; i++) { int k = rnd.Next(people.Count); round.Add(people[k]); people.RemoveAt(k); }
+            round.Add(new Step("Pick up the lunch orders at Leo's Diner", Diner) { act = "Pick up the orders" });
+            // A customer waits at each door for the order (B1413).
+            for (int i = 0; i < 3; i++) { int k = rnd.Next(people.Count); var st = people[k]; st.act = "Hand over the lunch"; st.actor = "cust" + (i + 1); round.Add(st); people.RemoveAt(k); }
             return round.ToArray();
         }
 
@@ -378,17 +428,23 @@ namespace Jobs
             stops.Clear();
             next = 0;
             tips = 0;
-            var steps = j.id == "delivery" ? DeliveryRound(Day) : j.steps;
+            var steps = j.id == "delivery" ? DeliveryRound(Day * 13 + Shifts(j)) : j.steps;      // a new round for every shift, not only every day
             var ring = j.id == "ranger" ? ParkLoop : Spots;
             int spot = 0;
             foreach (var st in steps)
             {
                 Vector3 pos;
                 if (st.place != null) pos = st.place.Value.name == Park.name ? st.place.Value.At(0f, 0f) : st.place.Value.At(8f, 0f);
+                else if (st.o != null) pos = j.at.At(st.o.Value, st.s ?? 0f);
                 else { var s = ring[spot++ % ring.Length]; pos = j.at.At(s.o * j.spread, s.s * j.spread); }
-                stops.Add(new Stop { what = st.what, tip = st.tip, pos = pos });
+                stops.Add(new Stop { what = st.what, tip = st.tip, pos = pos, act = st.act, actor = st.actor, then = st.then, turn = st.turn });
             }
             shift = j;
+            ready = null;
+            follower = null;
+            var cast = JobActors.Find();
+            if (cast != null) cast.HideAll();
+            Stage(0);
             bonus = PonyBonus(j);
             // Time for the round: the job's hours, or more when its stops are far apart. A game hour is one real minute,
             // so a 2 km pony-ride loop can't be ridden in two (B748 review): allow the route at an easy canter
@@ -400,8 +456,6 @@ namespace Jobs
             float hours = Mathf.Max(j.hours, needH);
             if (RanchClock.Instance != null) hours = Mathf.Min(hours, Mathf.Max(j.hours, 23.75f - RanchClock.Instance.hour));
             endsAt = Now + hours;
-            RanchStore.SetInt("job_shift_day", Day);
-            RanchStore.Flush();
             RanchHud.MenuOpen = false;
             pageOpen = false;
             string extra = bonus >= 0.5f ? "  Pony bonus: +50%." : bonus > 0f ? "  Pony owner bonus: +25%." : "";
@@ -439,7 +493,11 @@ namespace Jobs
                 RanchStore.Flush();
             }
             stops.Clear();
-            string unit = j.id == "vetassist" ? "patients healed" : j.id == "ponyrides" ? "rides given" : j.id == "delivery" ? "stops made" : "stops done";
+            ready = null;
+            follower = null;
+            var cast = JobActors.Find();
+            if (cast != null) cast.HideAll();
+            string unit = j.id == "vetassist" ? "treatments done" : j.id == "ponyrides" ? "rides given" : j.id == "delivery" ? "stops made" : "stops done";
             Say($"{why} {done} of {total} {unit}.  {note}{promoted}", promoted.Length > 0 ? 7.5f : 6f);
         }
 
@@ -508,7 +566,7 @@ namespace Jobs
             if (old != null) { Set(old, true); RanchStore.SetText("job_current", ""); }
         }
         // A shift in progress is paid for the stops done when the app goes to the background (iOS and Android may
-        // close it there) or the scene reloads (a save loaded), instead of being lost with the day's one shift.
+        // close it there) or the scene reloads (a save loaded), instead of being lost.
         void OnApplicationPause(bool paused) { if (paused && shift != null) EndShift("The shift ended when the game was put away."); }
 
         void OnDestroy() { if (shift != null && Application.isPlaying) EndShift("The shift ended."); if (Instance == this) Instance = null; RanchPlayer.ExtraOver -= Over; World.WorldMap.ExtraMarkers -= MapBadges; }
@@ -540,10 +598,78 @@ namespace Jobs
             if (Blocked) return false;
             if (RanchHud.MenuOpen && RanchHud.MenuSlot(MenuRow).Contains(gui)) return true;
             if (shift != null && EndRect().Contains(gui)) return true;
+            if (shift != null && ready != null && OfferRect().Contains(gui)) return true;
             return shift == null && nearJob != null && OfferRect().Contains(gui);
         }
 
         void Say(string s, float seconds = 5f) { said = s; saidUntil = Time.time + seconds; }
+
+        /// <summary>Shows who or what the stop is about (B1413), where it stands, as the stop comes up.</summary>
+        void Stage(int i)
+        {
+            if (shift == null || i < 0 || i >= stops.Count) return;
+            var s = stops[i];
+            if (s.actor == null) return;
+            var cast = JobActors.Find();
+            var a = cast != null ? cast.Get(s.actor) : null;
+            if (a == null) { Debug.Log($"[Jobs] no actor {s.actor} for \"{s.what}\""); return; }
+            s.who = a;
+            Vector3 me = player != null ? player.transform.position : transform.position;
+            float yaw = float.IsNaN(s.turn) ? Mathf.Atan2(me.x - s.pos.x, me.z - s.pos.z) * Mathf.Rad2Deg : shift.at.face + s.turn;
+            a.Show(s.pos, yaw);
+            s.pos = a.transform.position;
+            s.ground = true;
+            if (s.then == "ride")
+            {
+                // Up and down the path across the park's west lawn, fast, until you ask him to slow down.
+                var o = shift.at.Out;
+                var side = new Vector3(o.z, 0f, -o.x);
+                Vector3 from = s.pos - o * 22f - side * 3f, to = s.pos + o * 22f + side * 3f;
+                a.Show(from, Mathf.Atan2(to.x - from.x, to.z - from.z) * Mathf.Rad2Deg);
+                a.RideBetween(from, to, 6.5f);
+            }
+        }
+
+        /// <summary>Does the current stop: its line, a shift moment, then the next stop. True when the shift ended.</summary>
+        bool Complete()
+        {
+            var s = stops[next];
+            ready = null;
+            if (s.who != null)
+            {
+                s.who.Talk(3f);
+                switch (s.then)
+                {
+                    case "follow": follower = s.who; s.who.Follow(player != null ? player.transform : transform); break;
+                    case "reunite":
+                        if (follower != null)
+                        {
+                            var by = s.who.transform.position + s.who.transform.right * 0.7f + s.who.transform.forward * 0.5f;
+                            follower.WalkTo(by, 1.6f);
+                            follower.Talk(4f);
+                            follower = null;
+                        }
+                        break;
+                    case "ride": s.who.SetSpeed(1.8f); break;
+                    case "branch":
+                        // Dragged off the bridle path into the grass beside it.
+                        var t = s.who.transform;
+                        s.who.facePlayer = false;
+                        s.who.WalkTo(t.position + t.right * 3.5f, 1.2f);
+                        break;
+                }
+            }
+            next++;
+            if (next >= stops.Count) { string last = !string.IsNullOrEmpty(s.tip) ? s.tip : DoneLine(shift, next - 1); EndShift((last != null ? last + "\n" : "") + "Shift done, well worked!"); return true; }
+            Stage(next);
+            string line = !string.IsNullOrEmpty(s.tip) ? s.tip : DoneLine(shift, next - 1);
+            var moment = ShiftMoments.Pick(shift.id, Day, next - 1, tips == 0);
+            tips += moment.tip;
+            string extra = string.IsNullOrEmpty(moment.line) ? "" : "\n" + moment.line;
+            if (!string.IsNullOrEmpty(line)) Say(line + extra + "\nNext: " + stops[next].what + ".", (string.IsNullOrEmpty(s.tip) ? 4f : 6f) + (extra.Length > 0 ? 2f : 0f));
+            else Say("Done: " + s.what + "." + (extra.Length > 0 ? extra + "\n" : "  ") + "Next: " + stops[next].what + ".", extra.Length > 0 ? 5f : 3f);
+            return false;
+        }
 
         void Update()
         {
@@ -556,23 +682,19 @@ namespace Jobs
                 if (next < stops.Count)
                 {
                     var s = stops[next];
-                    float dx = s.pos.x - p.x, dz = s.pos.z - p.z, r = shift.riding ? 9f : 6f;
+                    // A moving stop (the cyclist): the marker and the reach go with him.
+                    if (s.who != null && s.who.Shown && s.then == "ride") { s.pos = s.who.transform.position; s.ground = true; }
+                    float dx = s.pos.x - p.x, dz = s.pos.z - p.z, r = (shift.riding ? 9f : 6f) + (s.then == "ride" ? 4f : 0f);
+                    ready = null;
                     if (dx * dx + dz * dz < r * r)
                     {
                         if (shift.riding && !player.Riding) Say("Get back on your horse for this one.", 2f);
                         else if (!shift.riding && player.Riding) Say("Get off your horse to do this.", 2f);
-                        else
-                        {
-                            next++;
-                            if (next >= stops.Count) { string last = !string.IsNullOrEmpty(s.tip) ? s.tip : DoneLine(shift, next - 1); EndShift((last != null ? last + "\n" : "") + "Shift done, well worked!"); return; }
-                            string line = !string.IsNullOrEmpty(s.tip) ? s.tip : DoneLine(shift, next - 1);
-                            var moment = ShiftMoments.Pick(shift.id, Day, next - 1, tips == 0);
-                            tips += moment.tip;
-                            string extra = string.IsNullOrEmpty(moment.line) ? "" : "\n" + moment.line;
-                            if (!string.IsNullOrEmpty(line)) Say(line + extra + "\nNext: " + stops[next].what + ".", (string.IsNullOrEmpty(s.tip) ? 4f : 6f) + (extra.Length > 0 ? 2f : 0f));
-                            else Say("Done: " + s.what + "." + (extra.Length > 0 ? extra + "\n" : "  ") + "Next: " + stops[next].what + ".", extra.Length > 0 ? 5f : 3f);
-                        }
+                        else if (s.act != null) ready = s;          // the button does it (DrawAct)
+                        else if (Complete()) return;
                     }
+                    // The lost child can't keep up with a canter: wait for her.
+                    if (follower != null && follower.Behind > 30f && Time.time > saidUntil) Say("Slow down, she can't keep up!", 2.5f);
                 }
                 if (shift != null && Now >= endsAt) { EndShift("The shift is over."); return; }
                 // Riding far off ends the shift (more than about a mile from the workplace).
@@ -730,8 +852,15 @@ namespace Jobs
             RanchHud.Label(new Rect(r.x + 6f, r.y, r.width - 12f, r.height * 0.5f), line1, label);
             RanchHud.Label(new Rect(r.x + 6f, r.y + r.height * 0.45f, r.width - 12f, r.height * 0.55f), line2, label);
             GUI.color = new Color(1f, 1f, 1f, 0.85f);
-            if (RanchHud.Button(EndRect(), "End shift", button)) EndShift("You ended the shift.");
+            if (RanchHud.Button(EndRect(), "End shift", button)) { EndShift("You ended the shift."); GUI.color = Color.white; return; }
             GUI.color = Color.white;
+            // At a stop that needs doing: its button, where the Start shift button was (B1413).
+            if (ready != null && next < stops.Count && stops[next] == ready)
+            {
+                GUI.color = new Color(1f, 1f, 1f, 0.95f);
+                if (RanchHud.Button(OfferRect(), ready.act, button)) Complete();
+                GUI.color = Color.white;
+            }
         }
 
         /// <summary>A gold dot over the next stop, or at the screen edge pointing to it.</summary>
@@ -800,7 +929,7 @@ namespace Jobs
             string names = "";
             foreach (var j in All) if (Has(j)) names += (names.Length > 0 ? ", " : "") + $"{j.title} ({PayNow(j)} coins, {Shifts(j)} shifts)";
             string mineLine = held == 0 ? $"You have no job yet. Take up to {MaxJobs} below, then go to one in its hours and start a shift."
-                : $"Your jobs ({held} of {MaxJobs}): {names}." + (WorkedToday ? "  You've worked today's shift." : "  One shift today, at any of them.");
+                : $"Your jobs ({held} of {MaxJobs}): {names}." + "  Work as many shifts a day as fit in their hours.";
             RanchHud.Label(new Rect(info.x + pad * 0.5f, info.y, info.width - pad, info.height), mineLine, left);
 
             // The list, a page at a time.
@@ -861,9 +990,9 @@ namespace Jobs
                 var nextR = new Rect(p.xMax - pad - u * 2f, p.yMax - u * 1.3f, u * 2f, u);
                 if (RanchHud.Button(prev, "<", button)) page = (page + pages - 1) % pages;
                 if (RanchHud.Button(nextR, ">", button)) page = (page + 1) % pages;
-                RanchHud.Label(new Rect(prev.xMax, prev.y, nextR.x - prev.xMax, u), $"Page {page + 1} of {pages}  ·  One shift a day in total. Pay rises 5% every 3 shifts at a job, up to 50%.", small);
+                RanchHud.Label(new Rect(prev.xMax, prev.y, nextR.x - prev.xMax, u), $"Page {page + 1} of {pages}  ·  As many shifts a day as fit. Pay rises 5% every 3 shifts at a job, up to 50%.", small);
             }
-            else RanchHud.Label(new Rect(p.x + pad, p.yMax - u * 1.3f, p.width - pad * 2f, u), "One shift a day in total. Pay rises 5% every 3 shifts at a job, up to 50%.", small);
+            else RanchHud.Label(new Rect(p.x + pad, p.yMax - u * 1.3f, p.width - pad * 2f, u), "As many shifts a day as fit. Pay rises 5% every 3 shifts at a job, up to 50%.", small);
         }
     }
 }

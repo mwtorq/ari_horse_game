@@ -107,6 +107,15 @@ def backdrop_texture():
     brace = hay & ((np.abs((mx / 0.7) - ((mz - 6.3) / 0.65)) < 0.12) | (np.abs((mx / 0.7) + ((mz - 6.3) / 0.65)) < 0.12))
     white |= brace & (np.abs(mx) < 0.7)
     wall = np.where(white[..., None], trim * shade[..., None] * (0.92 + 0.08 * boards / np.maximum(boards.max(), 1e-3)), wall)
+    # depth: the gable trim's shadow along under the roof edge, the door frame's shadow on the boards beside it,
+    # and the corners of the front turning away from the light
+    line_w = eave + (peak - eave) * (1 - np.abs(mx) / half)
+    soffit = np.clip(1.0 - (line_w - mz) / 0.55, 0, 1) * inside
+    jamb = np.clip(1.0 - (np.abs(mx) - 2.85) / 0.35, 0, 1) * (np.abs(mx) >= 2.85) * (mz < 4.6)
+    head = np.clip(1.0 - (mz - 4.45) / 0.3, 0, 1) * (mz >= 4.45) * (np.abs(mx) < 3.0)
+    turn = np.clip((np.abs(mx) - (half - 0.9)) / 0.9, 0, 1)
+    dark = 1.0 - 0.45 * soffit - 0.25 * np.maximum(jamb, head) - 0.18 * turn
+    wall = wall * np.clip(dark, 0.3, 1.0)[..., None]
     opening = (np.abs(mx) < 2.6) & (mz < 4.2)
     wall = np.where(opening[..., None], np.array([0.05, 0.04, 0.035]), wall)    # cut away in the cloth anyway
     region = img[Z(peak):Z(0), X(-half):X(half)]
@@ -237,9 +246,12 @@ def stage():
     m.box("th_iron", (0, -3.7, 0.06), (20.5, 0.28, 0.12))
     for k in range(29):
         m.box("th_bulb", (-10 + k * (20 / 28), -3.72, 0.14), (0.16, 0.08, 0.06))
-    # Five brass stage marks the acts are cued on (centre, and four round it).
+    # Five stage marks the acts are cued on (centre, and four round it): crosses of white spike tape laid on the
+    # sand round a small worn brass stud, as a real stage marks its spots (big brass discs read as paper plates).
     for x, y in ((0, 7), (-6, 4), (6, 4), (-6, 11), (6, 11)):
-        m.cyl("th_gold", (x, y, 0.035), 0.35, 0.012, sides=16)
+        m.box("th_white", (x, y, 0.034), (0.62, 0.055, 0.008))
+        m.box("th_white", (x, y, 0.035), (0.055, 0.62, 0.008))
+        m.cyl("th_gold", (x, y, 0.036), 0.05, 0.01, sides=12)
     # Orchestra pit in front, with a rail on the audience side.
     m.box("th_wall_low", (0, -6.0, -2.6), (26, 4.0, 0.2))
     m.box("th_black", (0, -6.0, -3.3), (27.0, 4.8, 1.2))                   # solid under the pit floor

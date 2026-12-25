@@ -141,20 +141,20 @@ SIGN_ORDER = sorted(TRADE_SIGNS)
 # B1190 (user: "Vary font and design of all shop and business signs", inside too): each trade's board has its own
 # lettering and paint (Tools/world/sign_styles.py), in the spirit of the shop's name board outside.
 TRADE_LOOKS = {
-    "garden": ("slab", "alfa"), "feed": ("western", "holtwood"), "treats": ("script", "lobster"), "tack": ("western", "rye"),
-    "clothing": ("gilt", "abril"), "equipment": ("slab", "ultra"), "farrier": ("western", "ultra"), "general": ("slab", "holtwood"),
-    "sales": ("gilt", "playfair"), "breeding": ("gilt", "yeseva"), "vet": ("enamel", "bebas"), "bakery": ("script", "pacifico"),
-    "cafe": ("script", "oleo"), "diner": ("enamel", "righteous"), "grocery": ("plain", "bebas"), "jewelry": ("gilt", "playfair"),
-    "books": ("gilt", "yeseva"), "gifts": ("script", "lobster"), "fish": ("enamel", "righteous"),
+    "garden": ("slab", "berkshire"), "feed": ("western", "sancreek"), "treats": ("script", "shrikhand"), "tack": ("western", "rye"),
+    "clothing": ("gilt", "abril"), "equipment": ("slab", "germania"), "farrier": ("western", "peralta"), "general": ("slab", "emblema"),
+    "sales": ("gilt", "cinzel"), "breeding": ("gilt", "yeseva"), "vet": ("enamel", "bungeeinline"), "bakery": ("script", "pacifico"),
+    "cafe": ("script", "yellowtail"), "diner": ("enamel", "bungeeshade"), "grocery": ("plain", "fascinate"), "jewelry": ("gilt", "limelight"),
+    "books": ("gilt", "marcellus"), "gifts": ("script", "playball"), "fish": ("enamel", "chango"),
 }
 
 
 def _trade_look(nm):
-    style, fk = TRADE_LOOKS.get(nm, ("slab", "alfa"))
+    style, fk = TRADE_LOOKS.get(nm, ("slab", "emblema"))
     col = TRADE_SIGNS[nm][1]
     look = dict(style=style, font=fk, paint="cream", ink="cream", shadow="black", wear=0.6, scale=1.25)
     if style == "western":
-        look.update(paint=(150, 112, 76), ink="brown")
+        look.update(paint=(190, 160, 120), ink="brown")
     elif style == "gilt":
         look.update(ink="gold")
     elif style == "script":
@@ -362,23 +362,23 @@ def _signs():
         d.rectangle([x0, y0, x0 + W - 1, y0 + H - 1], fill=fill)
         d.rectangle([x0 + 16, y0 + 16, x0 + W - 17, y0 + H - 17], outline=edge, width=7)
     field(0, (176, 34, 30), (245, 240, 228))
-    center(0, "OPEN", 70, 190, (248, 244, 232), "bebas")
+    center(0, "OPEN", 82, 150, (248, 244, 232), "bungeeinline")
     field(1, (236, 228, 204), (36, 84, 52))
     center(1, "Thank You", 40, 104, (36, 84, 52), "lobster")
     center(1, "Come Again", 180, 80, (36, 84, 52), "lobster")
     field(2, (244, 204, 60), (170, 30, 26))
-    center(2, "SALE", 80, 140, (170, 30, 26), "ultra")
+    center(2, "SALE", 66, 150, (170, 30, 26), "shrikhand")
     field(3, (242, 240, 232), (36, 70, 130))
-    center(3, "NEW", 34, 128, (36, 70, 130), "righteous")
-    center(3, "ARRIVALS", 186, 84, (36, 70, 130), "righteous")
+    center(3, "NEW", 34, 120, (36, 70, 130), "fascinate")
+    center(3, "ARRIVALS", 186, 80, (36, 70, 130), "fascinate")
     field(4, (34, 72, 50), (232, 222, 190))
     center(4, "Today's", 30, 96, (232, 222, 190), "pacifico")
-    center(4, "SPECIAL", 180, 100, (244, 204, 60), "alfa")
+    center(4, "SPECIAL", 182, 92, (244, 204, 60), "chango")
     # an advertising calendar: a red band and a month of days
     x0, y0 = W, 2 * H
     d.rectangle([x0, y0, x0 + W - 1, y0 + H - 1], fill=(246, 243, 234))
     d.rectangle([x0, y0, x0 + W - 1, y0 + 78], fill=(160, 36, 32))
-    center(5, "FEED & SUPPLY CO.", 14, 46, (246, 243, 234), "playfair")
+    center(5, "FEED & SUPPLY CO.", 14, 44, (246, 243, 234), "cinzel")
     f = _font(30)
     for n in range(30):
         cx, cy = x0 + 40 + (n % 7) * 64, y0 + 96 + (n // 7) * 47

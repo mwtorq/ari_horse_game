@@ -13,7 +13,7 @@ namespace World.EditorTools
     /// Assets/World/Data/props.json (Tools/world/make_world.py); models from Assets/World/Art/Models/Town
     /// (Tools/world/build_town_art.py). Also paints dirt lanes across the ranch tile to the three world road heads.
     /// </summary>
-    public static class WorldTown
+    public static partial class WorldTown
     {
         const string Root = "Assets/World";
         const string Gen = Root + "/Generated";
@@ -22,13 +22,14 @@ namespace World.EditorTools
         const string Tex = Art + "/Textures/Town/";
         const string RanchTex = "Assets/Ranch/Art/Textures/";
         const string RanchPrefabs = "Assets/Ranch/Generated/Prefabs/";
-        const int SignCols = 4, SignRows = 40;
+        const int SignCols = 4, SignRows = 50;   // build_town_art.sign_atlas: names past 160 had no cell (Dec 25, 2026)
 
         [Serializable] class Prop { public string m; public float x, y, z, r; public float[] s; public int col; public int c; }
         [Serializable] class Shop { public string name; public float x, y, z, face; }
         [Serializable] class Lane { public float[] flat; }
         [Serializable] class Zone { public float x, z, r; }
-        [Serializable] class PropFile { public Prop[] props; public string[] signs; public Shop[] shops; public Lane[] lanes; public Zone[] zones; public Lane[] roads; public Shop[] people; public Portal[] portals; public Sea sea; public Shop[] markers; public WorldMap.Place[] mapPlaces; public float half; public WorldInn.Inn[] inns; public Lane[] rivers; public Zone[] gloom; }
+        [Serializable] class PropFile { public Prop[] props; public string[] signs; public Shop[] shops; public Lane[] lanes; public Zone[] zones; public Lane[] roads; public Shop[] people; public Portal[] portals; public Sea sea; public Shop[] markers; public WorldMap.Place[] mapPlaces; public float half; public WorldInn.Inn[] inns; public Lane[] rivers; public Zone[] gloom; public Door[] landmarks; }
+        [Serializable] class Door { public string name; public float x, z, doorX, doorZ; }   // a city landmark's way in (B1250)
         [Serializable] class Portal { public float x, y, z, sx, sy, sz, tx, ty, tz, yaw; }
         [Serializable] class Sea { public float x, z, r, y; }
 
@@ -87,7 +88,7 @@ namespace World.EditorTools
             { "t_shade", new Spec(null, null, new Color(0.03f, 0.025f, 0.02f, 0.10f), 0f) },
             // B1038 lamp-light fake: warm see-through unlit sheets on walls, floors and ceilings next to the city halls'
             // lamps (build_landmarks glow()), so the light near a lamp shows whatever URP's per-object light limit.
-            { "t_glowwash", new Spec(null, null, new Color(1f, 0.88f, 0.66f, 0.045f), 0f) },
+            { "t_glowwash", new Spec(null, null, new Color(1f, 0.88f, 0.66f, 0.03f), 0f) },
             { "t_roof_brown", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.50f, 0.38f, 0.32f), 0.12f) },
             { "t_roof_green", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.34f, 0.44f, 0.38f), 0.12f) },
             { "t_timber", new Spec(Tex + "town_timber_diff.jpg", Tex + "town_timber_nor.jpg", C(0.45f, 0.36f, 0.30f)) },
@@ -104,6 +105,14 @@ namespace World.EditorTools
             { "t_iron", new Spec(null, null, C(0.10f, 0.10f, 0.11f), 0.4f, 0.7f) },
             { "t_water", new Spec(null, null, C(0.16f, 0.36f, 0.42f), 0.92f) },
             { "t_sign", new Spec(Tex + "town_sign_diff.png", null, Color.white, 0.08f) },
+            // landmark letters that light up at night (B1420): the same paint as t_white, g_gold, t_red and g_orange
+            { "sl_white", new Spec(null, null, C(0.90f, 0.90f, 0.88f), 0.12f) },
+            // B1425: letters in gold are matte gold leaf, not metal: metal gold reflects the dark of a hall and reads
+            // black, leaving only the letters' lit edges (the user's Union Station photo)
+            { "sl_gold", new Spec(null, null, C(0.92f, 0.72f, 0.26f), 0.3f) },
+            { "t_goldleaf", new Spec(null, null, C(0.92f, 0.72f, 0.26f), 0.3f) },
+            { "sl_red", new Spec(null, null, C(0.62f, 0.10f, 0.09f), 0.2f) },
+            { "sl_orange", new Spec(null, null, C(0.85f, 0.45f, 0.10f), 0.3f) },
             { "t_roadsign", new Spec(Tex + "town_roadsign_diff.png", null, Color.white, 0.25f) },   // town road signs (B522)
             { "t_clock", new Spec(Tex + "town_clock_diff.png", null, Color.white, 0.2f) },
             { "t_red", new Spec(null, null, C(0.62f, 0.10f, 0.09f), 0.2f) },
@@ -133,6 +142,7 @@ namespace World.EditorTools
             // the beach (B342)
             { "t_rope", new Spec(null, null, C(0.62f, 0.54f, 0.40f), 0.05f) },
             { "t_leather", new Spec(null, null, C(0.40f, 0.23f, 0.12f), 0.3f) },          // saddles at the Line Camp (B1018)
+            { "t_rust", new Spec(null, null, C(0.40f, 0.22f, 0.12f), 0.25f) },
             { "t_canvas", new Spec(null, null, C(0.90f, 0.88f, 0.80f), 0.05f) },
             { "t_beachrock", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(0.80f, 0.78f, 0.74f), 0.08f) },
             // Sea city boulders (B686): scanned rocks from Poly Haven (rock_07, rock_09, CC0), built by build_sea_rocks.py
@@ -163,6 +173,7 @@ namespace World.EditorTools
             { "t_turf", new Spec(Tex + "town_paddock_turf.jpg", null, C(0.96f, 0.93f, 0.88f), 0.03f) },   // trodden paddock: dry grass worn to dirt (Tools/world/paddock_turf.py)
             { "g_leaf", new Spec(null, null, C(0.20f, 0.40f, 0.15f), 0.12f) },
             { "g_ember", new Spec(null, null, C(1.0f, 0.42f, 0.08f), 0.2f, 0f, 2.2f) },
+            { "g_embers", new Spec(Tex + "embers_diff.png", null, Color.white, 0.15f, 0f, 2.4f) },   // coals glowing in their cracks
             { "t_canalwater", new Spec(Tex + "canal_water_diff.png", Tex + "canal_water_nor.png", C(0.13f, 0.21f, 0.19f), 0.94f) },   // the city canal: dark, still, rippled (B1061)
             // the campfire's flames (B1101): see-through and glowing, an orange tongue round a yellow core
             // campfire flames: soft painted tongues on crossed cards (flame_card_diff.png is both the picture and the glow)
@@ -172,6 +183,13 @@ namespace World.EditorTools
             { "g_spark", new Spec(null, null, C(1.0f, 0.78f, 0.42f), 0.1f, 0f, 9.0f) },                  // flying sparks, bright
             { "t_smoke", new Spec(null, null, new Color(0.5f, 0.5f, 0.5f, 0.24f), 0.0f, 0f, 0f) },       // campfire smoke (old lumps)
             { "t_smokepuff", new Spec(Tex + "smoke_puff_diff.png", null, new Color(0.86f, 0.89f, 0.95f, 0.5f), 0.0f) },   // soft smoke cards, faded edge
+            { "t_steel", new Spec(null, null, C(0.66f, 0.67f, 0.68f), 0.62f, 0.35f) },   // B1269: brushed steel lift doors
+            // B1267: the cathedral's stained glass, drawn unlit (lit from outside) in deep medieval colours
+            { "t_litglass_blue", new Spec(null, null, C(0.16f, 0.25f, 0.62f), 0.5f) },
+            { "t_litglass_red", new Spec(null, null, C(0.66f, 0.13f, 0.13f), 0.5f) },
+            { "t_litglass_gold", new Spec(null, null, C(0.86f, 0.62f, 0.22f), 0.5f) },
+            { "t_litglass_green", new Spec(null, null, C(0.20f, 0.46f, 0.26f), 0.5f) },
+            { "t_litglass_pale", new Spec(null, null, C(0.86f, 0.82f, 0.68f), 0.5f) },
             { "t_stained", new Spec(Tex + "stained_glass.png", null, C(1f, 0.97f, 0.9f), 0.5f, 0f, 0.55f) },   // Hillside Chapel leaded glass, lit from outside (B1021)
             { "t_vineleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(0.9f, 0.95f, 0.82f), 0.12f) },          // Ridge Vineyard leaf cards (cut out, two-sided)
             { "t_vinecore", new Spec(null, null, C(0.11f, 0.22f, 0.08f), 0.08f) },                  // the dark hedge inside them
@@ -179,9 +197,9 @@ namespace World.EditorTools
             { "t_petal", new Spec(null, null, C(0.93f, 0.70f, 0.08f), 0.15f) },                   // Sunflower Fields petals (B1116)
             { "t_seedhead", new Spec(null, null, C(0.22f, 0.13f, 0.05f), 0.1f) },                 // and their seed heads
             { "b_bison", new Spec(RanchTex + "horse_coat_bay.jpg", RanchTex + "horse_coat_nor.jpg", C(0.56f, 0.43f, 0.34f), 0.04f) },   // the Bison Ranch herd (B1117)
-            { "b_bisonshag", new Spec(RanchTex + "horse_coat_bay.jpg", RanchTex + "horse_coat_nor.jpg", C(0.36f, 0.25f, 0.18f), 0.02f) },  // its shaggy front fur
+            { "b_bisonshag", new Spec(RanchTex + "horse_coat_bay.jpg", RanchTex + "horse_coat_nor.jpg", C(0.46f, 0.33f, 0.23f), 0.02f) },  // its shaggy front fur
             { "b_horn", new Spec(null, null, C(0.04f, 0.035f, 0.03f), 0.35f) },
-            { "b_bisonhair", new Spec(RanchTex + "horse_hair_cut.png", null, C(0.42f, 0.3f, 0.21f), 0.05f) },   // hair cards hanging off its front
+            { "b_bisonhair", new Spec(RanchTex + "horse_hair_cut.png", null, C(0.52f, 0.38f, 0.26f), 0.05f) },   // hair cards hanging off its front
             { "c_dark", new Spec(null, null, C(0.012f, 0.012f, 0.014f), 0f) },
             { "m_gem", new Spec(null, null, C(0.86f, 0.16f, 0.5f), 0.85f, 0f, 1.4f) },
             { "cave_floor", new Spec(Tex + "cave_floor_diff.jpg", Tex + "cave_floor_nor.jpg", C(0.8f, 0.76f, 0.7f), 0.05f) },
@@ -360,6 +378,10 @@ namespace World.EditorTools
                 placed++;
             }
 
+            // A hitching rail and a stall for your horse at every place you can stay the night (B1412, WorldTown.Lodging.cs).
+            try { PlaceLodgings(parent, file); }
+            catch (Exception e) { Debug.LogWarning("[World] lodging rails and stalls failed: " + e); }
+
             // Street lamps light up after dark (B756): only their positions and one glow material go into the scene;
             // WorldLamps pools a few lights and glow quads on the lamps near the camera.
             var lampAt = file.props.Where(lp => lp.m == "StreetLamp").Select(lp => new Vector3(lp.x, lp.y, lp.z)).ToArray();
@@ -371,6 +393,7 @@ namespace World.EditorTools
                 wl.lamps = lampAt;
                 wl.glow = LampGlowMaterial();
                 wl.windows = new[] { Mat("t_glass") };        // house and shop windows glow warm at night (B759)
+                wl.signs = new[] { Mat("t_sign"), Mat("sl_white"), Mat("sl_gold"), Mat("sl_red"), Mat("sl_orange") };   // B1420
                 Debug.Log($"[World] street lamps that light at night: {lampAt.Length}");
             }
 
@@ -407,6 +430,15 @@ namespace World.EditorTools
                 wm.map = mapTex;
                 wm.half = file.half > 0f ? file.half : 3900f;
                 wm.places = file.mapPlaces ?? new WorldMap.Place[0];
+                // A city landmark is reached at its door, not at its middle (B1250; user, Dec 25: "where is Westgate
+                // Mall? couldn't find it from teleport to it"): the search from the middle of a big building can end on
+                // a street behind it.
+                int doors = 0;
+                foreach (var lm in file.landmarks ?? new Door[0])
+                    foreach (var pl in wm.places)
+                        if (pl != null && lm != null && pl.name == lm.name && (lm.doorX != lm.x || lm.doorZ != lm.z))
+                        { pl.door = true; pl.doorX = lm.doorX; pl.doorZ = lm.doorZ; doors++; }
+                Debug.Log($"[World] map: {doors} places arrive at their door");
                 Debug.Log($"[World] map: {wm.places.Length} places, texture {(mapTex != null ? mapTex.width : 0)} px");
             }
 
@@ -548,7 +580,8 @@ namespace World.EditorTools
             // at any light level; the _EMISSION keyword stays on so the style switch leaves them on this shader.
             // t_hall_ceiling (City Horse Market sale hall): a lit board ceiling drawn unlit at a mid warm white, standing in
             // for the bounce light URP doesn't give a big hall (its Lit emission doesn't show, as above)
-            bool glow = key == "lamp_bulb" || key == "lamp_panel" || key == "t_glowwash" || key == "t_hall_ceiling";
+            bool glow = key == "lamp_bulb" || key == "lamp_panel" || key == "t_glowwash" || key == "t_hall_ceiling"
+                || key.StartsWith("t_litglass");                     // B1267 cathedral glass, lit from outside
             var m = new Material(Shader.Find(glow ? "Universal Render Pipeline/Unlit" : "Universal Render Pipeline/Lit")) { name = "Town_" + key };
             m.SetColor("_BaseColor", s.tint);
             var t = string.IsNullOrEmpty(s.tex) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(s.tex);
@@ -604,6 +637,16 @@ namespace World.EditorTools
             }
             if (key == "t_skylight")
                 m.SetShaderPassEnabled("ShadowCaster", false);   // the sun comes through clear roof panels
+            if (key == "t_sign" || key.StartsWith("sl_"))
+            {
+                // Signs light up after dark (B1420): WorldLamps raises the glow from black at dusk. The board's own
+                // picture is the emission map, so each sign glows in its paint colors; the keyword is on from the start
+                // so the lit variant is in every build.
+                m.EnableKeyword("_EMISSION");
+                if (t != null) m.SetTexture("_EmissionMap", t);
+                m.SetColor("_EmissionColor", Color.black);
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            }
             if (key == "t_glass")
             {
                 // Windows light up after dark (B759): WorldLamps raises this from black at dusk. The keyword is on
@@ -618,6 +661,12 @@ namespace World.EditorTools
                 m.SetColor("_EmissionColor", s.tint * s.emit);
                 if (key == "t_stained" && t != null) m.SetTexture("_EmissionMap", t);   // the glow follows the panes
                 if (key.StartsWith("g_flame") && t != null) m.SetTexture("_EmissionMap", t);   // the glow follows the painted flame
+                if (key == "g_embers")
+                {
+                    var emberGlow = AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "embers_glow.png");      // only the cracks glow
+                    if (emberGlow != null) m.SetTexture("_EmissionMap", emberGlow);
+                    else Debug.LogWarning("[World] embers glow missing: " + Tex + "embers_glow.png");
+                }
                 m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             }
             m.enableInstancing = true;

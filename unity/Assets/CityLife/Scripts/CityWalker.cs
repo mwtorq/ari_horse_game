@@ -29,10 +29,48 @@ namespace CityLife
         /// <summary>Busy on the way to or from a bus: nobody else should send them anywhere.</summary>
         public bool OnBusTrip => detour;
 
+        // Waiting at a bus shelter (B1165): about one walker in four who passes a shelter stops there a while, and gets
+        // on if a bus comes.
+        int lastStop = -1;
+        float stopCheckAt, busWaitUntil;
+        public bool WaitingForBus => Time.time < busWaitUntil && !detour;
+
+        // A child walking with a parent (B1416): keeps beside the parent, a step behind, and stops, crosses and gets on
+        // the bus with them.
+        [System.NonSerialized] public CityWalker leader, follower;
+        public bool Stopped { get; private set; }
+
+        public void Follow(CityWalker parent)
+        {
+            life = parent.life;
+            if (anim == null) Awake();
+            if (parent.follower != null && parent.follower != this) parent.follower.leader = null;
+            leader = parent; parent.follower = this;
+            if (hasVar) anim.SetInteger(WalkVarId, 0);
+            anim.speed = 1.12f;                                            // shorter legs, quicker steps
+            detour = false; waiting = false; standUntil = 0f; busWaitUntil = 0f;
+            inset = Mathf.Clamp(parent.inset + (parent.inset > 0.1f ? -0.7f : 0.7f), -0.6f, 0.9f);
+            from = parent.from; to = parent.to; cross = parent.cross;
+            Leg();
+            s = Mathf.Clamp(parent.s - 0.5f, 0f, len);
+            Place(true);
+        }
+
+        /// <summary>Keeps to the parent's leg of the walk, half a step behind.</summary>
+        void Mirror()
+        {
+            if (from != leader.from || to != leader.to) { from = leader.from; to = leader.to; Leg(); }
+            cross = leader.cross;
+            s = Mathf.Clamp(leader.s - 0.5f, 0f, len);
+            Place(false);
+        }
+
         /// <summary>Walks from here to the bus door and gets on (the walker leaves the street).</summary>
         public void Board(Vector3 door)
         {
-            detour = true; boarding = true; waiting = false; standUntil = 0f;
+            if (follower != null && follower.leader == this && follower.gameObject.activeSelf) follower.Board(door + (transform.position - door).normalized * 0.8f);
+            follower = null;
+            detour = true; boarding = true; waiting = false; standUntil = 0f; busWaitUntil = 0f;
             a = transform.position; b = door; b.y = life.roadY;
             len = Mathf.Max(0.1f, CityLife.Flat(b - a).magnitude);
             s = 0f; cross = true;
@@ -72,7 +110,9 @@ namespace CityLife
         {
             inset = Random.Range(-0.35f, 0.55f);
             from = c0; to = c1;
-            cross = false; waiting = false; standUntil = 0f; detour = false;
+            cross = false; waiting = false; standUntil = 0f; detour = false; busWaitUntil = 0f; lastStop = -1;
+            if (follower != null && follower.leader == this) follower.leader = null;
+            follower = null; leader = null;
             Leg();
             s = len * Mathf.Clamp01(t);
             if (hasVar) { float r = Random.value; anim.SetInteger(WalkVarId, r < 0.5f ? 0 : r < 0.8f ? 1 : 2); }
@@ -98,6 +138,13 @@ namespace CityLife
         void Update()
         {
             if (life == null) return;
+            if (leader != null && !detour)
+            {
+                // With a parent: go home with them, and walk when they walk.
+                if (!leader.gameObject.activeSelf || leader.leader != null) { leader = null; gameObject.SetActive(false); return; }
+                anim.SetFloat(SpeedId, leader.Stopped ? 0f : 1.15f, 0.15f, Time.deltaTime);
+                return;
+            }
             bool stop = false;
             if (waiting)
             {
@@ -111,7 +158,17 @@ namespace CityLife
                 stop = waiting;
             }
             if (Time.time < standUntil) stop = true;
-            if (detour) { anim.SetFloat(SpeedId, 1.15f, 0.15f, Time.deltaTime); return; }
+            if (!detour && !cross && !waiting && Time.time >= stopCheckAt && life.busStops.Length > 0)
+            {
+                stopCheckAt = Time.time + 1f;
+                int at = life.StopNear(transform.position, 3f);
+                if (at >= 0 && at != lastStop)
+                {
+                    lastStop = at;
+                    if (Random.value < 0.25f) { busWaitUntil = Time.time + Random.Range(25f, 70f); standUntil = busWaitUntil; }
+                }
+            }
+            if (detour) { Stopped = false; anim.SetFloat(SpeedId, 1.15f, 0.15f, Time.deltaTime); return; }
             // The player (or a horse) right in front: wait for them to pass.
             Vector3 f = CityLife.Flat(transform.forward);
             foreach (var o in life.Obstacles)
@@ -121,12 +178,14 @@ namespace CityLife
                 float ahead = Vector3.Dot(v, f);
                 if (ahead > 0.2f && ahead < 1.4f + o.r && Mathf.Abs(Vector3.Dot(v, new Vector3(f.z, 0f, -f.x))) < 0.5f + o.r) { stop = true; break; }
             }
+            Stopped = stop;
             anim.SetFloat(SpeedId, stop ? 0f : 1.15f, 0.15f, Time.deltaTime);
         }
 
         void OnAnimatorMove()
         {
             if (life == null || anim == null) return;
+            if (leader != null && !detour) { if (leader.gameObject.activeSelf) Mirror(); return; }
             float step = Mathf.Max(0f, Vector3.Dot(anim.deltaPosition, transform.forward));
             Vector3 want = CityLife.Flat(b - a).normalized;
             float off = Vector3.Angle(CityLife.Flat(transform.forward), want);

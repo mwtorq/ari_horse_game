@@ -179,6 +179,7 @@ namespace Backlog
             }
             running = true;
             goAt = Time.time + 3f;          // the test begins three seconds after Start
+            if (ridden != null) ridden.holdUntil = goAt;   // standing at A until then (B1213)
             step = 0;
             total = 0f;
             NextStep();
@@ -187,11 +188,13 @@ namespace Backlog
             bannerUntil = Time.time + 6f;
         }
 
-        /// <summary>The test score as a percentage of the marks, with the horse's obedience counting a little.</summary>
+        /// <summary>The test score as a percentage of the marks, with the horse's obedience and dressage stats counting
+        /// a little (B1311).</summary>
         float Percent(RanchHorse h)
         {
             float pct = total / (Test.Length * 10f) * 100f;
-            if (h != null) pct += HorseStats.Obedience(h) * 6f - 3f;            // -3 to +3 points
+            if (h != null) pct += HorseStats.Obedience(h) * 4f - 2f;            // -2 to +2 points
+            if (h != null) pct += HorseStats.DressageSkill(h) * 8f - 4f;        // -4 to +4 points (B1311)
             if (h != null) pct += h.showPoints;                                  // a dressage tack set (Economy.Kit)
             return Mathf.Clamp(Mathf.Round(pct * 10f) / 10f, 0f, 100f);
         }
@@ -226,7 +229,7 @@ namespace Backlog
             string champ = RanchChampionship.Report("dressage", pct);
             RanchChampionship.FreestyleClass = false;
             if (champ.Length > 0) pay += "\n" + champ;
-            if (h != null && h.Needs != null) HorseStats.TrainObedience(h, 0.02f);
+            if (h != null && h.Needs != null) { HorseStats.TrainObedience(h, 0.02f); HorseStats.TrainDressage(h, 0.02f); }
             if (player != null) player.Did("dressage");
             RanchStore.Flush();
             banner = $"{(freestyle ? "Freestyle" : "Test")} score {pct:0.0}%.  {ribbon}" + (best ? "  A new best!" : "") + "\n" + pay;

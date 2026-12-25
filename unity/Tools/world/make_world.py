@@ -924,6 +924,14 @@ RIVER_SURF = np.maximum(RIVER_SURF, np.where(_cwe < 1, COTTON_Y, -1e3)).astype(n
 _wet_e = np.minimum(_wet_e, _cwe)
 pond_ribbons.append(_pond_ribbon((_cwx, _cwz), 24.0, 16.0, COTTON_Y))
 print("Cottonwood Spring %.1f m" % COTTON_Y)
+# Willowmere's mere (B1201): the little pond behind the hamlet that gives it its name, where horses drink.
+_wmx, _wmz = P["willowmere"][0], P["willowmere"][1] + 84
+_wme = ((X - _wmx) / 18.0) ** 2 + ((Z - _wmz) / 12.0) ** 2
+MERE_Y = pond(_wme, 18.0, 0.6, 2.4)
+RIVER_SURF = np.maximum(RIVER_SURF, np.where(_wme < 1, MERE_Y, -1e3)).astype(np.float32)
+_wet_e = np.minimum(_wet_e, _wme)
+pond_ribbons.append(_pond_ribbon((_wmx, _wmz), 18.0, 12.0, MERE_Y))
+print("Willowmere mere %.1f m" % MERE_Y)
 _CX, _CZ, _CS, _CW, _CD, _CK = [], [], [], [], [], []
 _road_segs = [(np.array(r_["pts"][k_], float), np.array(r_["pts"][k_ + 1], float)) for r_ in ROADS for k_ in range(len(r_["pts"]) - 1)]
 for ci_, (name_, pts_, w0_, w1_, dep_, kind_) in enumerate(WATER_CHANNELS):
@@ -1045,6 +1053,13 @@ for k_, (key_, label_, mouth_, yaw_) in enumerate(CAVES):
         raised_ = max(raised_, float((new_ - h[sl_]).max()))
         h[sl_] = new_
     print("cave system", key_, "floor %.1f m, hill raised up to %.1f m over it" % (fl_, raised_))
+    # The hill over the passage also rose over the mouth's own tunnel, leaving a ledge 5-8 m in that a horse can't
+    # step up (user, Dec 25: "Canyon Cave - there is some obstruction making it hard to enter"; B1423): cut the
+    # tunnel floor level again, as before the hill went up.
+    into_ = -((X - mouth_[0]) * fx_ + (Z - mouth_[1]) * fz_)
+    side_ = -(X - mouth_[0]) * fz_ + (Z - mouth_[1]) * fx_
+    w_ = (1 - smoothstep(3.2, 6.0, np.abs(side_))) * (1 - smoothstep(11.0, 15.0, into_)) * smoothstep(-12.0, -8.0, into_)
+    h = np.where(w_ > 0, h * (1 - w_) + np.minimum(h, fl_) * w_, h)
 h[i0:i0 + n_r, i0:i0 + n_r] = rsub
 
 # ------------------------------------------------------------------ splat weights
@@ -1131,6 +1146,8 @@ W[L["forest"]] += pines * 1.4
 W[L["rock"]] += passm * smoothstep(90, 140, h) * 2.5 + quarry_rock * 9.0
 W[L["path"]] = road * 6.0 + _mw * 1.6 * smoothstep(0.1, 0.4, fbm(40, 2, seed=66))   # mud in the marsh
 W[L["path"]] += (1 - smoothstep(0.0, 1.5, _cdist - _cw)) * _cwt * 1.5 + ((_wet_e > 0.85) & (_wet_e < 1.08)) * 2.0     # a muddy edge
+_csm = np.clip((_cwe - 0.85) / 0.2, 0, 1) * np.clip((1.6 - _cwe) / 0.45, 0, 1) * np.clip((X - _cwx - 2) / 10.0, 0, 1)
+W[L["path"]] += (_csm * _csm * (3 - 2 * _csm)) * 1.6                              # Cottonwood Spring: trampled where the herds drink, fading softly into the grass
 d_city = np.hypot(X - P["city"][0], Z - P["city"][1])
 city_ground = 1 - smoothstep(-8, 22, city_sd)                  # bare ground under the city's street plates
 for ci_, cj_ in CITY_LAWNS:                                     # parks are lawn (B674)
@@ -2849,6 +2866,16 @@ WEST_PLACES.append(("Line Camp", Lc[0], Lc[1], 0))
 Cw = P["cottonwood"]
 put("WindPump", *local(Cw, 0, 40, -42), r=210, col=1)
 put("WaterTrough", *local(Cw, 0, 34, -46), r=30, col=1)
+_rcs = np.random.default_rng(1117)                                            # reeds and sedge round the
+for k_ in range(26):                                                          # spring's quiet north and west
+    th_ = float(_rcs.uniform(0.35, 1.9)) * math.pi                            # sides, stones at the water's edge
+    rr_ = float(_rcs.uniform(0.96, 1.12))
+    put("DuneGrass", Cw[0] + math.cos(th_) * 24 * rr_, Cw[1] + math.sin(th_) * 16 * rr_, r=float(_rcs.uniform(0, 360)),
+        s=float(_rcs.uniform(0.9, 1.5)), col=0, dy=-0.15)
+for k_ in range(7):
+    th_ = float(_rcs.uniform(0, 2 * math.pi))
+    put("BeachRock", Cw[0] + math.cos(th_) * 24 * 1.04, Cw[1] + math.sin(th_) * 16 * 1.04, r=float(_rcs.uniform(0, 360)),
+        s=float(_rcs.uniform(0.35, 0.7)), col=0, dy=-0.2)
 board("Cottonwood Spring", _lt[2][0] + 6, _lt[2][1] - 6, Cw)
 WEST_PLACES.append(("Cottonwood Spring", Cw[0], Cw[1], 0))
 # Red Bluffs (B1016): fallen blocks and spires of red sandstone at the foot of the escarpment, and a cairn, bench and
@@ -3091,11 +3118,46 @@ for k_, (hm_, u_, v_, f_) in enumerate((("House2", -24, 12, 90), ("House3", 24, 
         dx_, dz_ = local((hx_, hz_), f_, 0, 8)
         inns.append({"name": "Willowmere", "x": round(dx_, 2), "z": round(dz_, 2), "y": round(wmy_, 2), "face": round(f_, 1), "price": 8})
 put("StoneWell", Wm_[0], Wm_[1] + 26, r=20, col=2, y=wmy_)
+# Two shops face each other across the green: Faye's general store on the west side, Lottie's tea room on the east.
+for mdl_, nm_, u_, v_, f_ in (("Shop_Faye", "Faye's General Store", -36, 27, 90), ("Shop_Lottie", "Lottie's Tea Room", 36, 28, -90)):
+    sx_, sz_ = Wm_[0] + u_, Wm_[1] + v_
+    store(mdl_, nm_, sx_, sz_, f_, wmy_, "willowmere")
+    hx_, hz_ = local((sx_, sz_), f_, -4.6, 8.6)
+    put("HitchRail", hx_, hz_, r=f_, col=1, y=wmy_)
+    for lx_ in (-2.6, 2.6):
+        fx_, fz_ = local((sx_, sz_), f_, lx_, 5.9)
+        put("FlowerPot", fx_, fz_, r=f_, col=1, y=wmy_ + 0.02)
 for u_, v_, f_ in ((-8, 20, 0), (8, 32, 180)):
     put("Bench", Wm_[0] + u_, Wm_[1] + v_, r=f_, col=1, y=wmy_)
 put("Mailbox", Wm_[0] + 4, Wm_[1] + 2, r=180, col=1)
 for k_ in (0, 1, 3, 4):                                  # a picket fence along the front, open at the lane
     fence_line((Wm_[0] - 40 + 16 * k_, Wm_[1] - 2), (Wm_[0] - 28 + 16 * k_, Wm_[1] - 2), model="PicketFence")
+# B1201: life on the green: lamps, barrels and crates by the store, planters by the tea room, garden beds by
+# the houses, and reeds, stones and a bench at the mere behind the hamlet.
+for u_, v_ in ((-12, 26), (12, 26)):
+    put("StreetLamp", Wm_[0] + u_, Wm_[1] + v_, r=0, col=1, y=wmy_ + 0.02)
+for lx_, lz_, mdl_ in ((5.6, 6.8, "Barrel"), (6.4, 5.6, "Barrel"), (-5.8, 6.6, "HayStack")):
+    bx_, bz_ = local((Wm_[0] - 36, Wm_[1] + 27), 90, lx_, lz_)
+    put(mdl_, bx_, bz_, r=float(lx_ * 37 % 360), s=0.6 if mdl_ == "HayStack" else 1.0, col=1, y=wmy_)
+for lx_ in (-5.4, 5.4):
+    px_, pz_ = local((Wm_[0] + 36, Wm_[1] + 28), -90, lx_, 6.4)
+    put("Planter", px_, pz_, r=-90, col=1, y=wmy_ + 0.02)
+for u_, v_, f_ in ((-24, 12, 90), (24, 14, -90), (-18, 40, 160), (20, 42, 200)):
+    gx_, gz_ = local((Wm_[0] + u_, Wm_[1] + v_), f_, 4.2, 6.6)
+    put("GardenBed", gx_, gz_, r=f_, col=0, y=wmy_ + 0.02)
+_rwm = np.random.default_rng(1201)
+for k_ in range(22):
+    th_ = float(_rwm.uniform(0, 2 * math.pi))
+    if math.sin(th_) < -0.55:                                   # the south bank, toward the hamlet, stays open
+        continue
+    rr_ = float(_rwm.uniform(0.98, 1.12))
+    put("DuneGrass", _wmx + math.cos(th_) * 18 * rr_, _wmz + math.sin(th_) * 12 * rr_, r=float(_rwm.uniform(0, 360)),
+        s=float(_rwm.uniform(0.9, 1.5)), col=0, dy=-0.15)
+for k_ in range(6):
+    th_ = float(_rwm.uniform(0, 2 * math.pi))
+    put("BeachRock", _wmx + math.cos(th_) * 18 * 1.04, _wmz + math.sin(th_) * 12 * 1.04, r=float(_rwm.uniform(0, 360)),
+        s=float(_rwm.uniform(0.35, 0.7)), col=0, dy=-0.2)
+put("Bench", _wmx, _wmz - 16.5, r=0, col=1)
 board("Willowmere", Wm_[0] + 10, ROADS[SR0]["pts"][3][1] + 10, Wm_)
 SEA_PLACES.append(("Willowmere", Wm_[0], Wm_[1] + 26, 0))
 # Sunflower Fields (B1116): rows of tall sunflowers in a golden field at the end of a lane off the ranch's west lane.

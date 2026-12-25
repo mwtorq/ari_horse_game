@@ -72,6 +72,8 @@ namespace Ranch
             Vector3 at = transform.position;
             offer = Kind.None;
             RanchHorse.SprintLast = running != Kind.None ? 1.33f : 1f;
+            RanchHorse.RaceSprint = running != Kind.None && mount != null;
+            RanchHorse.BarrelTurns = running == Kind.Barrels && mount != null && !Counting;
             if (running == Kind.None)
             {
                 if (mount == null) return;
@@ -179,6 +181,7 @@ namespace Ranch
             }
             startedAt = Time.time;
             countdownEnd = Time.time + CountdownSeconds;
+            if (onLine != null) onLine.holdUntil = countdownEnd;
             tightHeld = false;
             away = false;
             turned = 0f;

@@ -1,0 +1,1724 @@
+{
+ "note": "Landmark lettering and the board behind it (Tools/world/build_landmarks.py, B1425); checked by Tools/world/sign_check.py.",
+ "signs": [
+  {
+   "model": "LM_Aquarium",
+   "text": "AQUARIUM",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 1.1,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LM_Aquarium",
+   "text": "OCEAN TUNNEL",
+   "ink": "t_blue",
+   "back": "lamp_glass",
+   "hgt": 0.4,
+   "turned": false,
+   "contrast": 7.29
+  },
+  {
+   "model": "LM_Aquarium",
+   "text": "REEF GALLERY",
+   "ink": "t_blue",
+   "back": "lamp_glass",
+   "hgt": 0.4,
+   "turned": false,
+   "contrast": 7.29
+  },
+  {
+   "model": "LM_Aquarium",
+   "text": "TICKETS",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.45,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LM_Aquarium",
+   "text": "TOUCH POOL",
+   "ink": "t_blue",
+   "back": "lamp_glass",
+   "hgt": 0.4,
+   "turned": false,
+   "contrast": 7.29
+  },
+  {
+   "model": "LM_ArenaHall",
+   "text": "ARENA CAFE",
+   "ink": "t_white",
+   "back": "t_wood",
+   "hgt": 0.34,
+   "turned": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LM_ArenaHall",
+   "text": "STABLES",
+   "ink": "t_white",
+   "back": "t_wood",
+   "hgt": 0.5,
+   "turned": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LM_Bank",
+   "text": "CITY BANK",
+   "ink": "g_gold",
+   "back": "t_iron",
+   "hgt": 0.85,
+   "turned": false,
+   "contrast": 9.5
+  },
+  {
+   "model": "LM_Bank",
+   "text": "TELLERS",
+   "ink": "g_gold",
+   "back": "t_wood_old",
+   "hgt": 0.16,
+   "turned": false,
+   "contrast": 4.93
+  },
+  {
+   "model": "LM_Carousel",
+   "text": "CAROUSEL",
+   "ink": "g_gold",
+   "back": "t_red",
+   "hgt": 0.5,
+   "turned": false,
+   "contrast": 4.37
+  },
+  {
+   "model": "LM_Cinema",
+   "text": "CANDY  POPCORN",
+   "ink": "t_red",
+   "back": "t_white",
+   "hgt": 0.34,
+   "turned": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LM_Cinema",
+   "text": "MAJESTIC",
+   "ink": "lamp_bulb",
+   "back": "t_red",
+   "hgt": 1.05,
+   "turned": false,
+   "contrast": 6.79
+  },
+  {
+   "model": "LM_Cinema",
+   "text": "NOW SHOWING",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.56,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_Cinema",
+   "text": "NOW SHOWING",
+   "ink": "g_gold",
+   "back": "g_black",
+   "hgt": 0.26,
+   "turned": false,
+   "contrast": 10.58
+  },
+  {
+   "model": "LM_Cinema",
+   "text": "SCREEN A",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.18,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_Cinema",
+   "text": "SCREEN B",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.18,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_CityHall",
+   "text": "CITY HALL",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.55,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LM_CityPool",
+   "text": "CITY POOL",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.76,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LM_CityPool",
+   "text": "NO RUNNING",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.12,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LM_CityPool",
+   "text": "SNACKS",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.45,
+   "turned": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LM_ConcertHall",
+   "text": "BOX OFFICE",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.4,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_ConcertHall",
+   "text": "CONCERT HALL",
+   "ink": "t_red",
+   "back": "g_gold",
+   "hgt": 0.3,
+   "turned": false,
+   "contrast": 3.26
+  },
+  {
+   "model": "LM_DeptStore",
+   "text": "FITTING",
+   "ink": "g_gold",
+   "back": "t_wood",
+   "hgt": 0.24,
+   "turned": false,
+   "contrast": 3.49
+  },
+  {
+   "model": "LM_DeptStore",
+   "text": "HARTWELL",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 1.1,
+   "turned": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LM_DeptStore",
+   "text": "HATS",
+   "ink": "g_gold",
+   "back": "t_wood",
+   "hgt": 0.24,
+   "turned": false,
+   "contrast": 3.49
+  },
+  {
+   "model": "LM_DeptStore",
+   "text": "MEN",
+   "ink": "g_gold",
+   "back": "t_wood",
+   "hgt": 0.24,
+   "turned": false,
+   "contrast": 3.49
+  },
+  {
+   "model": "LM_DeptStore",
+   "text": "MEN",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.1,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_DeptStore",
+   "text": "SHOES",
+   "ink": "g_gold",
+   "back": "t_wood",
+   "hgt": 0.24,
+   "turned": false,
+   "contrast": 3.49
+  },
+  {
+   "model": "LM_DeptStore",
+   "text": "SHOES",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.1,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_DeptStore",
+   "text": "TEA",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.1,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_DeptStore",
+   "text": "TEA ROOM",
+   "ink": "g_gold",
+   "back": "t_wood",
+   "hgt": 0.24,
+   "turned": false,
+   "contrast": 3.49
+  },
+  {
+   "model": "LM_DeptStore",
+   "text": "WOMEN",
+   "ink": "g_gold",
+   "back": "t_wood",
+   "hgt": 0.24,
+   "turned": false,
+   "contrast": 3.49
+  },
+  {
+   "model": "LM_DeptStore",
+   "text": "WOMEN",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.1,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_DowntownTower",
+   "text": "DOWNTOWN OFFICE TOWE",
+   "ink": "g_black",
+   "back": "t_plaster",
+   "hgt": 0.38,
+   "turned": false,
+   "contrast": 8.88
+  },
+  {
+   "model": "LM_DowntownTower",
+   "text": "ONE DOWNTOWN",
+   "ink": "g_gold",
+   "back": "g_black",
+   "hgt": 0.22,
+   "turned": false,
+   "contrast": 10.58
+  },
+  {
+   "model": "LM_FerrisWheel",
+   "text": "TICKETS",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.22,
+   "turned": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LM_GlassTower",
+   "text": "HARBOR POINT TOWER",
+   "ink": "g_black",
+   "back": "t_plaster",
+   "hgt": 0.38,
+   "turned": false,
+   "contrast": 8.88
+  },
+  {
+   "model": "LM_HorsePlaza",
+   "text": "AND RIDER",
+   "ink": "g_black",
+   "back": "g_gold",
+   "hgt": 0.2,
+   "turned": false,
+   "contrast": 7.88
+  },
+  {
+   "model": "LM_HorsePlaza",
+   "text": "FOR EVERY HORSE",
+   "ink": "g_black",
+   "back": "g_gold",
+   "hgt": 0.2,
+   "turned": false,
+   "contrast": 7.88
+  },
+  {
+   "model": "LM_HotelTower",
+   "text": "CROWN HOTEL",
+   "ink": "g_black",
+   "back": "t_plaster",
+   "hgt": 0.38,
+   "turned": false,
+   "contrast": 8.88
+  },
+  {
+   "model": "LM_HotelTower",
+   "text": "CROWN HOTEL",
+   "ink": "t_red",
+   "back": null,
+   "hgt": 2.2,
+   "turned": false,
+   "contrast": 4.13
+  },
+  {
+   "model": "LM_IceRink",
+   "text": "ICE RINK",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 1.1,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LM_IceRink",
+   "text": "SKATE HIRE",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.26,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LM_Observatory",
+   "text": "THE NIGHT SKY",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.24,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LM_OldTownHall",
+   "text": "OLD HORSESHOE",
+   "ink": "g_gold",
+   "back": "t_green",
+   "hgt": 0.26,
+   "turned": false,
+   "contrast": 4.95
+  },
+  {
+   "model": "LM_OldTownHall",
+   "text": "THE OLD HORSESHOE",
+   "ink": "g_gold",
+   "back": "t_wood",
+   "hgt": 0.3,
+   "turned": false,
+   "contrast": 3.49
+  },
+  {
+   "model": "LM_ParkPavilion",
+   "text": "BOATS  BIKES",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.16,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LM_ParkPavilion",
+   "text": "CAKE",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.14,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_ParkPavilion",
+   "text": "COFFEE",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.14,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_ParkPavilion",
+   "text": "PARK CAFE",
+   "ink": "t_white",
+   "back": "t_green",
+   "hgt": 0.38,
+   "turned": false,
+   "contrast": 7.23
+  },
+  {
+   "model": "LM_ParkPavilion",
+   "text": "PARK CAFE",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.22,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_ParkPavilion",
+   "text": "TEA  COCOA",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.14,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_ParkingGarage",
+   "text": "LEVEL FIVE",
+   "ink": "g_black",
+   "back": "g_gold",
+   "hgt": 0.26,
+   "turned": false,
+   "contrast": 7.88
+  },
+  {
+   "model": "LM_ParkingGarage",
+   "text": "LEVEL FOUR",
+   "ink": "g_black",
+   "back": "g_gold",
+   "hgt": 0.26,
+   "turned": false,
+   "contrast": 7.88
+  },
+  {
+   "model": "LM_ParkingGarage",
+   "text": "LEVEL ONE",
+   "ink": "g_black",
+   "back": "g_gold",
+   "hgt": 0.26,
+   "turned": false,
+   "contrast": 7.88
+  },
+  {
+   "model": "LM_ParkingGarage",
+   "text": "LEVEL SIX",
+   "ink": "g_black",
+   "back": "g_gold",
+   "hgt": 0.26,
+   "turned": false,
+   "contrast": 7.88
+  },
+  {
+   "model": "LM_ParkingGarage",
+   "text": "LEVEL THREE",
+   "ink": "g_black",
+   "back": "g_gold",
+   "hgt": 0.26,
+   "turned": false,
+   "contrast": 7.88
+  },
+  {
+   "model": "LM_ParkingGarage",
+   "text": "LEVEL TWO",
+   "ink": "g_black",
+   "back": "g_gold",
+   "hgt": 0.26,
+   "turned": false,
+   "contrast": 7.88
+  },
+  {
+   "model": "LM_ParkingGarage",
+   "text": "P",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 4.2,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LM_ParkingGarage",
+   "text": "PARKING",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 1.0,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LM_PostOffice",
+   "text": "INQUIRIES",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.14,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_PostOffice",
+   "text": "LETTERS",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.14,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_PostOffice",
+   "text": "MONEY",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.14,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_PostOffice",
+   "text": "PARCELS",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.14,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_PostOffice",
+   "text": "POST OFFICE",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.56,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LM_PostOffice",
+   "text": "STAMPS",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.14,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_PostOffice",
+   "text": "STAMPS  PARCELS",
+   "ink": "g_gold",
+   "back": "g_black",
+   "hgt": 0.32,
+   "turned": false,
+   "contrast": 10.58
+  },
+  {
+   "model": "LM_Skyscraper",
+   "text": "LIBERTY TOWER",
+   "ink": "g_black",
+   "back": "t_plaster",
+   "hgt": 0.38,
+   "turned": false,
+   "contrast": 8.88
+  },
+  {
+   "model": "LM_SportsCenter",
+   "text": "GUEST",
+   "ink": "g_black",
+   "back": "lamp_bulb",
+   "hgt": 0.32,
+   "turned": false,
+   "contrast": 16.43
+  },
+  {
+   "model": "LM_SportsCenter",
+   "text": "HOME",
+   "ink": "g_black",
+   "back": "lamp_bulb",
+   "hgt": 0.32,
+   "turned": false,
+   "contrast": 16.43
+  },
+  {
+   "model": "LM_SportsCenter",
+   "text": "SPORTS CENTER",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.9,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LM_TVTower",
+   "text": "SOUVENIRS",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.24,
+   "turned": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LM_TVTower",
+   "text": "TICKETS",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.24,
+   "turned": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LM_TVTower",
+   "text": "TO THE TOP",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.3,
+   "turned": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LM_Zoo",
+   "text": "CITY ZOO",
+   "ink": "g_gold",
+   "back": "t_green",
+   "hgt": 1.2,
+   "turned": false,
+   "contrast": 4.95
+  },
+  {
+   "model": "LM_Zoo",
+   "text": "REPTILES",
+   "ink": "t_white",
+   "back": "t_green",
+   "hgt": 0.5,
+   "turned": false,
+   "contrast": 7.23
+  },
+  {
+   "model": "LM_Zoo",
+   "text": "TICKETS",
+   "ink": "g_gold",
+   "back": "t_green",
+   "hgt": 0.24,
+   "turned": false,
+   "contrast": 4.95
+  },
+  {
+   "model": "LM_Zoo",
+   "text": "TICKETS",
+   "ink": "g_gold",
+   "back": "t_green",
+   "hgt": 0.24,
+   "turned": false,
+   "contrast": 4.95
+  },
+  {
+   "model": "LmBusDepot",
+   "text": "BAY EIGHT",
+   "ink": "t_white",
+   "back": "t_iron",
+   "hgt": 0.2,
+   "turned": false,
+   "contrast": 13.88
+  },
+  {
+   "model": "LmBusDepot",
+   "text": "BAY ELEVEN",
+   "ink": "t_white",
+   "back": "t_iron",
+   "hgt": 0.2,
+   "turned": false,
+   "contrast": 13.88
+  },
+  {
+   "model": "LmBusDepot",
+   "text": "BAY FIVE",
+   "ink": "t_white",
+   "back": "t_iron",
+   "hgt": 0.2,
+   "turned": false,
+   "contrast": 13.88
+  },
+  {
+   "model": "LmBusDepot",
+   "text": "BAY FOUR",
+   "ink": "t_white",
+   "back": "t_iron",
+   "hgt": 0.2,
+   "turned": false,
+   "contrast": 13.88
+  },
+  {
+   "model": "LmBusDepot",
+   "text": "BAY NINE",
+   "ink": "t_white",
+   "back": "t_iron",
+   "hgt": 0.2,
+   "turned": false,
+   "contrast": 13.88
+  },
+  {
+   "model": "LmBusDepot",
+   "text": "BAY ONE",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.2,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmBusDepot",
+   "text": "BAY SEVEN",
+   "ink": "t_white",
+   "back": "t_iron",
+   "hgt": 0.2,
+   "turned": false,
+   "contrast": 13.88
+  },
+  {
+   "model": "LmBusDepot",
+   "text": "BAY SIX",
+   "ink": "t_white",
+   "back": "t_iron",
+   "hgt": 0.2,
+   "turned": false,
+   "contrast": 13.88
+  },
+  {
+   "model": "LmBusDepot",
+   "text": "BAY TEN",
+   "ink": "t_white",
+   "back": "t_iron",
+   "hgt": 0.2,
+   "turned": false,
+   "contrast": 13.88
+  },
+  {
+   "model": "LmBusDepot",
+   "text": "BAY THREE",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.2,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmBusDepot",
+   "text": "BAY TWELVE",
+   "ink": "t_white",
+   "back": "t_iron",
+   "hgt": 0.2,
+   "turned": false,
+   "contrast": 13.88
+  },
+  {
+   "model": "LmBusDepot",
+   "text": "BAY TWO",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.2,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmBusDepot",
+   "text": "DEPARTURES",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.26,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmBusDepot",
+   "text": "TICKETS",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.32,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmConvention",
+   "text": "BARN BUILD",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.26,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LmConvention",
+   "text": "EQUINE VET",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.26,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LmConvention",
+   "text": "FEED LAB",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.26,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LmConvention",
+   "text": "GROOM PRO",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.26,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LmConvention",
+   "text": "HAYWORKS",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.26,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LmConvention",
+   "text": "HOOF CARE",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.26,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LmConvention",
+   "text": "HORSE EXPO",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.9,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmConvention",
+   "text": "NORTH FARM",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.26,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LmConvention",
+   "text": "SADDLE CO",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.26,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LmConvention",
+   "text": "STABLE TECH",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.26,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LmConvention",
+   "text": "TACK & CO",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.26,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LmConvention",
+   "text": "WELCOME",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.7,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmCourthouse",
+   "text": "HALL OF JUSTICE",
+   "ink": "g_gold",
+   "back": "g_black",
+   "hgt": 0.62,
+   "turned": false,
+   "contrast": 10.58
+  },
+  {
+   "model": "LmCourthouse",
+   "text": "JUDGE",
+   "ink": "g_gold",
+   "back": "g_black",
+   "hgt": 0.16,
+   "turned": false,
+   "contrast": 10.58
+  },
+  {
+   "model": "LmEquestrian",
+   "text": "E",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.5,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LmEquestrian",
+   "text": "H",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.5,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LmEquestrian",
+   "text": "K",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.5,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LmFire",
+   "text": "ENGINE 1",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.28,
+   "turned": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LmFire",
+   "text": "ENGINE 3",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.28,
+   "turned": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LmFire",
+   "text": "ENGINE ONE",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.17,
+   "turned": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LmFire",
+   "text": "ENGINE TWO",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.17,
+   "turned": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LmFire",
+   "text": "LADDER 2",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.28,
+   "turned": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LmFire",
+   "text": "LADDER ONE",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.17,
+   "turned": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LmGallery",
+   "text": "ART GALLERY",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.5,
+   "turned": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LmGallery",
+   "text": "WELCOME",
+   "ink": "t_white",
+   "back": "t_wood",
+   "hgt": 0.22,
+   "turned": false,
+   "contrast": 5.1
+  },
+  {
+   "model": "LmHospital",
+   "text": "RECEPTION",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.26,
+   "turned": true,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmHospital",
+   "text": "WARD",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.24,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmLibrary",
+   "text": "ART",
+   "ink": "g_gold",
+   "back": "t_wood",
+   "hgt": 0.14,
+   "turned": false,
+   "contrast": 3.49
+  },
+  {
+   "model": "LmLibrary",
+   "text": "FICTION",
+   "ink": "g_gold",
+   "back": "t_wood",
+   "hgt": 0.14,
+   "turned": false,
+   "contrast": 3.49
+  },
+  {
+   "model": "LmLibrary",
+   "text": "HISTORY",
+   "ink": "g_gold",
+   "back": "t_wood",
+   "hgt": 0.14,
+   "turned": false,
+   "contrast": 3.49
+  },
+  {
+   "model": "LmLibrary",
+   "text": "HORSES",
+   "ink": "g_gold",
+   "back": "t_wood",
+   "hgt": 0.14,
+   "turned": false,
+   "contrast": 3.49
+  },
+  {
+   "model": "LmLibrary",
+   "text": "LOANS",
+   "ink": "g_black",
+   "back": "g_gold",
+   "hgt": 0.14,
+   "turned": false,
+   "contrast": 7.88
+  },
+  {
+   "model": "LmLibrary",
+   "text": "NATURE",
+   "ink": "g_gold",
+   "back": "t_wood",
+   "hgt": 0.14,
+   "turned": false,
+   "contrast": 3.49
+  },
+  {
+   "model": "LmLibrary",
+   "text": "POETRY",
+   "ink": "g_gold",
+   "back": "t_wood",
+   "hgt": 0.14,
+   "turned": false,
+   "contrast": 3.49
+  },
+  {
+   "model": "LmLibrary",
+   "text": "PUBLIC LIBRARY",
+   "ink": "g_gold",
+   "back": "t_wood_old",
+   "hgt": 0.62,
+   "turned": false,
+   "contrast": 4.93
+  },
+  {
+   "model": "LmLibrary",
+   "text": "QUIET PLEASE",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.2,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmLibrary",
+   "text": "SCIENCE",
+   "ink": "g_gold",
+   "back": "t_wood",
+   "hgt": 0.14,
+   "turned": false,
+   "contrast": 3.49
+  },
+  {
+   "model": "LmLibrary",
+   "text": "TRAVEL",
+   "ink": "g_gold",
+   "back": "t_wood",
+   "hgt": 0.14,
+   "turned": false,
+   "contrast": 3.49
+  },
+  {
+   "model": "LmMall",
+   "text": "ART",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.3,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmMall",
+   "text": "BOOKS",
+   "ink": "g_black",
+   "back": "g_orange",
+   "hgt": 0.26,
+   "turned": false,
+   "contrast": 5.93
+  },
+  {
+   "model": "LmMall",
+   "text": "BOOTS",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.26,
+   "turned": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LmMall",
+   "text": "CAFE",
+   "ink": "g_black",
+   "back": "t_plaster_rose",
+   "hgt": 0.3,
+   "turned": false,
+   "contrast": 5.79
+  },
+  {
+   "model": "LmMall",
+   "text": "CANDLES",
+   "ink": "g_black",
+   "back": "g_orange",
+   "hgt": 0.3,
+   "turned": false,
+   "contrast": 5.93
+  },
+  {
+   "model": "LmMall",
+   "text": "CARDS",
+   "ink": "g_black",
+   "back": "g_orange",
+   "hgt": 0.3,
+   "turned": false,
+   "contrast": 5.93
+  },
+  {
+   "model": "LmMall",
+   "text": "GIFTS",
+   "ink": "t_white",
+   "back": "t_green",
+   "hgt": 0.26,
+   "turned": false,
+   "contrast": 7.23
+  },
+  {
+   "model": "LmMall",
+   "text": "HATS",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.26,
+   "turned": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LmMall",
+   "text": "JEANS",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.26,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmMall",
+   "text": "MALL MAP",
+   "ink": "t_red",
+   "back": "t_white",
+   "hgt": 0.12,
+   "turned": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LmMall",
+   "text": "MALL MAP",
+   "ink": "t_red",
+   "back": "t_white",
+   "hgt": 0.12,
+   "turned": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LmMall",
+   "text": "MUSIC",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.3,
+   "turned": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LmMall",
+   "text": "NOODLES",
+   "ink": "g_black",
+   "back": "g_orange",
+   "hgt": 0.4,
+   "turned": false,
+   "contrast": 5.93
+  },
+  {
+   "model": "LmMall",
+   "text": "OPTICS",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.3,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmMall",
+   "text": "PHONES",
+   "ink": "g_black",
+   "back": "g_orange",
+   "hgt": 0.26,
+   "turned": false,
+   "contrast": 5.93
+  },
+  {
+   "model": "LmMall",
+   "text": "PHOTO",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.3,
+   "turned": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LmMall",
+   "text": "PIZZA",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 0.4,
+   "turned": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LmMall",
+   "text": "SADDLERY",
+   "ink": "t_white",
+   "back": "t_green",
+   "hgt": 0.26,
+   "turned": false,
+   "contrast": 7.23
+  },
+  {
+   "model": "LmMall",
+   "text": "SHOES",
+   "ink": "g_black",
+   "back": "t_plaster_rose",
+   "hgt": 0.26,
+   "turned": false,
+   "contrast": 5.79
+  },
+  {
+   "model": "LmMall",
+   "text": "SPORTS",
+   "ink": "g_black",
+   "back": "t_plaster_rose",
+   "hgt": 0.26,
+   "turned": false,
+   "contrast": 5.79
+  },
+  {
+   "model": "LmMall",
+   "text": "TACK",
+   "ink": "t_white",
+   "back": "t_green",
+   "hgt": 0.3,
+   "turned": false,
+   "contrast": 7.23
+  },
+  {
+   "model": "LmMall",
+   "text": "TACOS",
+   "ink": "t_white",
+   "back": "t_green",
+   "hgt": 0.4,
+   "turned": false,
+   "contrast": 7.23
+  },
+  {
+   "model": "LmMall",
+   "text": "TEA",
+   "ink": "g_black",
+   "back": "t_plaster_rose",
+   "hgt": 0.3,
+   "turned": false,
+   "contrast": 5.79
+  },
+  {
+   "model": "LmMall",
+   "text": "TOYS",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.26,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmMall",
+   "text": "TOYS",
+   "ink": "t_white",
+   "back": "t_green",
+   "hgt": 0.3,
+   "turned": false,
+   "contrast": 7.23
+  },
+  {
+   "model": "LmMall",
+   "text": "YOU ARE HERE",
+   "ink": "t_red",
+   "back": "t_white",
+   "hgt": 0.08,
+   "turned": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LmMarketHall",
+   "text": "BREAD",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.3,
+   "turned": true,
+   "contrast": 15.46
+  },
+  {
+   "model": "LmMarketHall",
+   "text": "CHEESE",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.3,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LmMarketHall",
+   "text": "EGGS",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.3,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LmMarketHall",
+   "text": "FISH",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.3,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LmMarketHall",
+   "text": "FLOWERS",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.3,
+   "turned": true,
+   "contrast": 15.46
+  },
+  {
+   "model": "LmMarketHall",
+   "text": "FRUIT",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.3,
+   "turned": true,
+   "contrast": 15.46
+  },
+  {
+   "model": "LmMarketHall",
+   "text": "HONEY",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.3,
+   "turned": true,
+   "contrast": 15.46
+  },
+  {
+   "model": "LmMarketHall",
+   "text": "MEAT",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.3,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LmMarketHall",
+   "text": "SPICES",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.3,
+   "turned": true,
+   "contrast": 15.46
+  },
+  {
+   "model": "LmMarketHall",
+   "text": "VEG",
+   "ink": "g_black",
+   "back": "t_white",
+   "hgt": 0.3,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LmMonument",
+   "text": "IN MEMORY",
+   "ink": "g_black",
+   "back": "t_plaster",
+   "hgt": 0.32,
+   "turned": false,
+   "contrast": 8.88
+  },
+  {
+   "model": "LmMuseum",
+   "text": "GIFT SHOP",
+   "ink": "g_gold",
+   "back": "t_wood_old",
+   "hgt": 0.42,
+   "turned": false,
+   "contrast": 4.93
+  },
+  {
+   "model": "LmMuseum",
+   "text": "TYRANNOSAURUS REX",
+   "ink": "g_black",
+   "back": "g_gold",
+   "hgt": 0.1,
+   "turned": false,
+   "contrast": 7.88
+  },
+  {
+   "model": "LmObsTower",
+   "text": "TO THE TOP",
+   "ink": "g_gold",
+   "back": "g_black",
+   "hgt": 0.24,
+   "turned": false,
+   "contrast": 10.58
+  },
+  {
+   "model": "LmOpera",
+   "text": "BOX OFFICE",
+   "ink": "g_gold",
+   "back": "g_black",
+   "hgt": 0.3,
+   "turned": false,
+   "contrast": 10.58
+  },
+  {
+   "model": "LmOpera",
+   "text": "STALLS",
+   "ink": "g_gold",
+   "back": "g_black",
+   "hgt": 0.16,
+   "turned": false,
+   "contrast": 10.58
+  },
+  {
+   "model": "LmOpera",
+   "text": "STALLS",
+   "ink": "g_gold",
+   "back": "g_black",
+   "hgt": 0.16,
+   "turned": false,
+   "contrast": 10.58
+  },
+  {
+   "model": "LmPolice",
+   "text": "MOUNTED PATROL",
+   "ink": "g_black",
+   "back": "g_gold",
+   "hgt": 0.16,
+   "turned": false,
+   "contrast": 7.88
+  },
+  {
+   "model": "LmPolice",
+   "text": "MOUNTED UNIT",
+   "ink": "g_gold",
+   "back": "t_wood",
+   "hgt": 0.1,
+   "turned": false,
+   "contrast": 3.49
+  },
+  {
+   "model": "LmPolice",
+   "text": "POLICE",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.4,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmScience",
+   "text": "HOW THINGS WORK",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.7,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmStadium",
+   "text": "GATE A",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.6,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmStadium",
+   "text": "TO THE PITCH",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.42,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmStation",
+   "text": "FOUR",
+   "ink": "g_black",
+   "back": "g_gold",
+   "hgt": 0.12,
+   "turned": false,
+   "contrast": 7.88
+  },
+  {
+   "model": "LmStation",
+   "text": "INFORMATION",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.18,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmStation",
+   "text": "ONE",
+   "ink": "g_black",
+   "back": "g_gold",
+   "hgt": 0.12,
+   "turned": false,
+   "contrast": 7.88
+  },
+  {
+   "model": "LmStation",
+   "text": "PLATFORM ONE",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.24,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmStation",
+   "text": "PLATFORM TWO",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.24,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmStation",
+   "text": "THREE",
+   "ink": "g_black",
+   "back": "g_gold",
+   "hgt": 0.12,
+   "turned": false,
+   "contrast": 7.88
+  },
+  {
+   "model": "LmStation",
+   "text": "TICKETS",
+   "ink": "g_gold",
+   "back": "t_wood_old",
+   "hgt": 0.4,
+   "turned": false,
+   "contrast": 4.93
+  },
+  {
+   "model": "LmStation",
+   "text": "TWO",
+   "ink": "g_black",
+   "back": "g_gold",
+   "hgt": 0.12,
+   "turned": false,
+   "contrast": 7.88
+  },
+  {
+   "model": "LmStation",
+   "text": "UNION STATION",
+   "ink": "g_gold",
+   "back": "g_black",
+   "hgt": 0.8,
+   "turned": false,
+   "contrast": 10.58
+  },
+  {
+   "model": "LmTheater",
+   "text": "BOX OFFICE",
+   "ink": "g_gold",
+   "back": "g_black",
+   "hgt": 0.36,
+   "turned": false,
+   "contrast": 10.58
+  },
+  {
+   "model": "LmTheater",
+   "text": "TO THE HOUSE",
+   "ink": "g_gold",
+   "back": "g_black",
+   "hgt": 0.4,
+   "turned": false,
+   "contrast": 10.58
+  },
+  {
+   "model": "LmUniversity",
+   "text": "SCIENTIA",
+   "ink": "g_gold",
+   "back": "t_red",
+   "hgt": 0.22,
+   "turned": false,
+   "contrast": 4.37
+  }
+ ]
+}
