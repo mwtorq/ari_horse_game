@@ -694,6 +694,11 @@ namespace CityLife.EditorTools
             mat.SetTexture("_BaseMap", tex);
             mat.SetColor("_BaseColor", Color.white);
             mat.SetFloat("_Smoothness", 0.35f);
+            // Backlit, as shelter posters are: a soft glow of their own, which shows after dark.
+            mat.EnableKeyword("_EMISSION");
+            mat.SetTexture("_EmissionMap", tex);
+            mat.SetColor("_EmissionColor", new Color(0.32f, 0.32f, 0.3f));
+            mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
             void Q(Vector3 c, Vector3 facing, float w, float h, Rect r)
             {
