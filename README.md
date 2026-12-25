@@ -316,6 +316,7 @@ Farther out:
   The cocoa stand is an oak counter with a red painted front and a worn top.
   The cinema's candy counter has raised front panels with brass edging, a polished wood top, a dark kick at the floor and brass posts on the popcorn machine.
   Its popcorn machine is heaped with popcorn under a steel kettle and a warm lamp.
+  Its glass candy case holds rows of labelled candy boxes in trays on two glass tiers, with jars of sweets on the top tier.
   The Majestic Cinema's open door leaves and transoms and the City Pool's viewing windows are clear glass you can see through.
   The TV Tower's ticket hall has hanging TICKETS and SOUVENIRS boards, a clear glass case with a brass rail round the tower model, and soft shade under its counters.
   Its two counters have steel kick plinths, white-framed panels and a brass TICKETS plate, and the souvenir counter holds snow globes, model towers and a postcard stand.

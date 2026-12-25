@@ -3556,14 +3556,38 @@ def cinema(m):
             m.cyl("g_gold", (lx, ly1 - 0.14, 1.95), 0.17, 0.03, sides=16, rot=RXq(90))   # a porthole
             m.cyl("t_pane", (lx, ly1 - 0.16, 1.95), 0.13, 0.03, sides=16, rot=RXq(90))
         m.box("t_white", (x, ly1 - 0.08, 2.95), (1.4, 0.03, 0.3))
-        text(m, "SCREEN " + ("A" if x < 0 else "B"), x, ly1 - 0.12, 2.95, 0.18, "g_black", depth=0.02)
+        text(m, "SCREEN  " + ("A" if x < 0 else "B"), x, ly1 - 0.12, 2.95, 0.18, "g_black", depth=0.02)
     # the candy counter between the screen doors: a glass case of sweets and the popcorn machine
     cy = ly1 - 2.2
     m.box("t_red", (0, cy, 0.5), (5.0, 0.8, 1.0))
     m.box("g_gold", (0, cy - 0.41, 0.5), (5.0, 0.02, 0.06))
     m.box("t_pane", (0, cy, 1.25), (4.8, 0.7, 0.5))
-    for k in range(12):
-        m.box(("t_red", "g_orange", "t_blue", "t_green", "t_white")[k % 5], (-2.1 + k * 0.38, cy, 1.07), (0.26, 0.4, 0.12))
+    # B1293: candy stood up in trays on two glass tiers, with jars of sweets on the top tier (it was twelve flat
+    # coloured slabs in Unity run 51719169505)
+    import random as _rc
+    rc = _rc.Random(1293)
+    cols = ("t_red", "g_orange", "t_blue", "t_green", "t_white", "g_gold", "t_red", "g_cream")
+    m.box("t_pane", (-0.4, cy, 1.26), (3.9, 0.62, 0.012))                    # glass shelf
+    for tier, (tz, ty, ok) in enumerate(((1.03, cy - 0.12, 10), (1.27, cy + 0.1, 8))):
+        for k in range(ok):
+            tx = -2.1 + 0.15 + k * (3.6 / ok) + (0 if tier == 0 else 0.1)
+            if tier == 0 or k % 3 != 1:
+                m.box("g_black", (tx, ty, tz + 0.012), (3.6 / ok - 0.04, 0.3, 0.02))    # a tray
+                col = cols[rc.randrange(len(cols))]
+                for q in range(4):
+                    for r in range(2):
+                        m.box(col, (tx - 0.1 + q * 0.065, ty - 0.07 + r * 0.14, tz + 0.08), (0.055, 0.025, 0.11),
+                              rot=(rc.uniform(-0.12, 0.0), 0, rc.uniform(-0.05, 0.05)))
+                        m.box("t_white", (tx - 0.1 + q * 0.065, ty - 0.07 + r * 0.14 - 0.014, tz + 0.09),
+                              (0.04, 0.004, 0.035))                                    # the label
+            else:                                                                     # a jar of sweets
+                m.cyl("t_steel", (tx, ty, tz + 0.01), 0.09, 0.02, sides=14)
+                for q in range(14):
+                    a_, rr = rc.uniform(0, 6.28), rc.uniform(0, 0.065)
+                    m.box(cols[q % len(cols)], (tx + math.cos(a_) * rr, ty + math.sin(a_) * rr, tz + 0.04 + rc.uniform(0, 0.1)),
+                          (0.03, 0.03, 0.03), rot=(rc.uniform(0, 3), rc.uniform(0, 3), 0))
+                m.cyl("t_pane", (tx, ty, tz + 0.02), 0.085, 0.18, sides=14)
+                m.cyl("g_gold", (tx, ty, tz + 0.2), 0.06, 0.03, sides=14)
     m.box("t_red", (-1.9, cy, 1.85), (0.7, 0.55, 0.15))
     m.box("t_pane", (-1.9, cy, 2.25), (0.66, 0.52, 0.7))
     # B1291: popcorn kernels heaped in the case under a steel kettle and a warm lamp (it was one white lump in
