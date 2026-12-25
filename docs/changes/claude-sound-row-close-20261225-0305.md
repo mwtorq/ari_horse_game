@@ -1,0 +1,2 @@
+## backlog: Open
+| B1405 | iPad: no sound | closed, not a bug: the iPad itself was muted (user, Dec 25: "ipad WAS actually muted - not a game issue"). PR 892 stays: the game plays when set to silent, and the Memory page has a sound line | User → coordinator | 2026-12-24 | "sound not working on ipad?" / "it isn't muted". Cause not confirmed: Unity's default ambient session goes quiet on silent, which an iPad sets from Control Center; the Memory page sound line will show it if it is something else. Android has no sound session; it gets only the sound line. | B1400 |
