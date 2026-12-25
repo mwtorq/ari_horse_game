@@ -4057,7 +4057,7 @@ def lm_library_in(m):
     m.box("t_stone", (0, -10.5, 11.0), (22, 3, 1.4))
     _P(m, "t_stone", (0, -10.5, 11.7), 22, 3.2, 3.0)
     for x in (-15, -12, 12, 15):
-        m.box("t_glass", (x, -9.05, 6.5), (1.8, 0.08, 6.0))
+        m.box("t_pane", (x, -9.05, 6.5), (1.8, 0.08, 6.0))            # clear front windows (t_glass reads black inside)
     m.box("c_roof", (0, 3, 12.6), (39, 23, 0.4))
     m.cyl("t_roof_green", (0, 3, 12.8), 6.5, 5.0, sides=24, r1=1.0)
     # the front steps (device report Dec 24: "steps are floating", no way in): solid steps from the ground up, and
@@ -4093,6 +4093,7 @@ def lm_library_in(m):
     for k in range(6):
         shelves(m, -10.0 + k * 4.0, y1 - 0.25, Z, w=3.8, h=3.0, axis='x', seed=250 + k, n=6, plain=True)
     rug(m, -12.0, -6.0, Z, 5.0, 3.6, "t_blue", "g_gold")                  # children's corner
+    runner(m, 0.0, -6.95, Z, 2.6, 3.0, field="t_green")                  # a green runner from the doors to the desk
     for k in range(4):
         m.cyl(("t_red", "g_orange", "t_green", "t_blue")[k], (-13.5 + k, -6.0 + (k % 2) * 0.8, Z), 0.4, 0.4, sides=10, r1=0.25)
     m.cyl("t_wood", (12.0, -6.0, Z), 0.3, 0.9, sides=8)                   # a globe on a stand
