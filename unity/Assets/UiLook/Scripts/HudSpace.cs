@@ -242,6 +242,9 @@ namespace HorseChapter.UiLook
 
         static void Write(Rect at, string text) { if (written.Count < 200) written.Add(new Words_ { at = at, text = text }); }
 
+        /// <summary>Counts a layout problem for the HUD stills (a list that loses width, B1430).</summary>
+        public static void Problem(string what, Rect at) => Note(what, at);
+
         static void Note(string text, Rect at)
         {
             if (Overlaps.Count >= 100) return;

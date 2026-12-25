@@ -381,6 +381,8 @@ namespace Ranch
                 }
             }
             pos.y = Mathf.Clamp(pos.y, 0f, most);
+            // Rows get the list's whole width (B1430); a narrower list is counted and fails the HUD stills.
+            if (content.width < view.width - 1f) HorseChapter.UiLook.HudSpace.Problem("list rows narrower than their list", view);
             return GUI.BeginScrollView(view, pos, content, false, false, GUIStyle.none, GUIStyle.none);
         }
 
