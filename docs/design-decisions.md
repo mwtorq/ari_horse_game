@@ -357,6 +357,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 9:33 AM (B1454):** the Gem Mine is a large walk-in mine you go into and mine for gems.
 - **Dec 25, 9:34 AM (B1455):** mining for gems needs a pickaxe.
 - **Dec 25, 12:36 PM (B1476):** the World map page's places summary is bullets and sub-bullets instead of a wall of text, with no content lost.
+- **Dec 25, 1:17 PM (B1477):** "Rule: when teleporting, you should land facing the landmark so you don't have to look around to find it": every map travel and passage arrival faces the landmark (a city landmark's door, or the place's map point),
+  on foot and riding, with the camera behind;
+  a standing rule in CLAUDE.md.
 
 ## 6. Ranch, barn and house
 
