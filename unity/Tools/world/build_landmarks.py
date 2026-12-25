@@ -244,6 +244,18 @@ def sign(m, x, y, z, w, h, mat="t_sign"):
 # landmark with a room lists its lamps here; main() writes them into landmarks.json as "lamps" in Unity local
 # coordinates (x, y, z, intensity, range) for the world builder to light the hall.
 LAMPS = {}
+# B1427 ("fish in aquarium don't move", user Dec 25): fish, sharks and rays are not baked into a landmark's mesh; each
+# tank lists the water its swimmers may use (Blender model coords, min and max corners), how many swim there, what
+# kind (SWIM_FISH, SWIM_SHARK, SWIM_RAY) and their size. main() writes them into landmarks.json as "swimFlat", and
+# World.TankSwimmers moves Swimmers.fbx copies inside them while the player is near.
+SWIM = {}
+SWIM_FISH, SWIM_SHARK, SWIM_RAY = 0, 1, 2
+CUR_LM = [""]
+
+
+def swim(lo, hi, n, kind=SWIM_FISH, size=0.65):
+    """Lists one tank's water (lo, hi corners in Blender model coords) for n swimmers of a kind and size (B1427)."""
+    SWIM.setdefault(CUR_LM[0], []).append((tuple(lo), tuple(hi), int(n), kind, size))
 
 
 def hollow(m, w, d, z0, z1, t=0.4, wall="t_plaster", gaps=()):
@@ -672,6 +684,47 @@ def lizard(m, x, y, z, s=1.0, mat="t_green", axis='y', sgn=1):
             m.beam(mat, at(o, 0, 0.04), at(o - 0.03, sd * 0.11, 0.0), 0.018 * s, 0.012 * s)
 
 
+def boulder(m, x, y, z, r, mat="t_beachrock", h=None):
+    """A rounded rock: three stacked tapering rings (B1280), so tank floors don't read as cubes."""
+    h = h or r * 1.1
+    m.cyl(mat, (x, y, z), r * 0.78, h * 0.25, sides=9, r1=r)
+    m.cyl(mat, (x, y, z + h * 0.25), r, h * 0.35, sides=9, r1=r * 0.82)
+    m.cyl(mat, (x, y, z + h * 0.6), r * 0.82, h * 0.4, sides=9, r1=r * 0.3)
+
+
+def coral(m, x, y, z, s=1.0, mat="m_coral", seed=0):
+    """A branching coral: a short trunk with forked arms that thin toward the tips (B1280)."""
+    import random as _r
+    rr = _r.Random(seed)
+    m.cyl(mat, (x, y, z), 0.07 * s, 0.25 * s, sides=8, r1=0.05 * s)
+    for k in range(5):
+        a = k * 1.26 + rr.uniform(-0.3, 0.3)
+        mx, my, mz = x + math.cos(a) * 0.16 * s, y + math.sin(a) * 0.16 * s, z + rr.uniform(0.35, 0.5) * s
+        m.beam(mat, (x, y, z + 0.22 * s), (mx, my, mz), 0.045 * s, 0.045 * s)
+        for q in (-1, 1):
+            m.beam(mat, (mx, my, mz), (mx + math.cos(a + q * 0.6) * 0.14 * s, my + math.sin(a + q * 0.6) * 0.14 * s,
+                                       mz + rr.uniform(0.15, 0.3) * s), 0.03 * s, 0.03 * s)
+
+
+def shark(m, x, y, z, L=3.0, mat="t_steel", sgn=1):
+    """A shark swimming along y (B1280): a long smooth body, a tall back fin, side fins, a tall tail and a pale belly."""
+    rot = RXq(-90 * sgn)
+    def at(o, up=0.0, side=0.0):
+        return (x + side * L, y + sgn * o * L, z + up * L)
+    prof = ((-0.5, 0.02, 0.07), (-0.42, 0.07, 0.1), (-0.25, 0.1, 0.095), (-0.05, 0.095, 0.07), (0.15, 0.07, 0.035),
+            (0.33, 0.035, 0.015))
+    for (o, r0, r1), nxt in zip(prof, (-0.42, -0.25, -0.05, 0.15, 0.33, 0.42)):
+        m.cyl(mat, at(o), r0 * L, (nxt - o) * L, sides=14, r1=r1 * L, rot=rot)
+    m.cyl("t_white", at(-0.28, -0.035), 0.075 * L, 0.3 * L, sides=12, r1=0.05 * L, rot=rot)     # pale belly
+    m.beam(mat, at(-0.2, 0.08), at(-0.08, 0.2), 0.012 * L, 0.06 * L)                             # back fin
+    for sd in (-1, 1):
+        m.beam(mat, at(-0.28, -0.04, sd * 0.06), at(-0.18, -0.1, sd * 0.2), 0.008 * L, 0.06 * L)     # side fins
+    m.beam(mat, at(0.4), at(0.5, 0.16), 0.01 * L, 0.04 * L)                                       # tall upper tail
+    m.beam(mat, at(0.4), at(0.47, -0.09), 0.01 * L, 0.03 * L)                                     # short lower tail
+    for sd in (-1, 1):
+        m.cyl("g_black", at(-0.44, 0.02, sd * 0.045), 0.009 * L, 0.006 * L, sides=6)
+
+
 def tank(m, x, y, z, w=4.0, d=1.2, h=2.4, axis='x', seed=0, water="t_water", creature="fish"):
     """A lit aquarium tank set into a wall: glass front, water, rocks, weed and fish."""
     import random as _r
@@ -681,18 +734,20 @@ def tank(m, x, y, z, w=4.0, d=1.2, h=2.4, axis='x', seed=0, water="t_water", cre
         m.box(water, (x, y, z + 0.7 + h / 2), (w, d, h))
         m.box("c_concrete", (x, y, z + 0.9 + h), (w + 0.4, d + 0.2, 0.4))
         for k in range(int(w)):
-            m.box("t_beachrock", (x - w / 2 + 0.5 + k, y + rr.uniform(-0.2, 0.3), z + 0.85), (0.6, 0.5, 0.35), rot=(0, 0, rr.uniform(0, 3)))
+            boulder(m, x - w / 2 + 0.5 + k, y + rr.uniform(-0.2, 0.3), z + 0.7, rr.uniform(0.22, 0.32))
             m.box("m_kelp", (x - w / 2 + 0.7 + k, y + 0.3, z + 0.7 + h * 0.35), (0.08, 0.08, h * 0.6))
-        for k in range(int(w * 2)):
-            fish(m, x + rr.uniform(-w / 2 + 0.4, w / 2 - 0.4), y - d / 2 - 0.09, z + 0.9 + rr.uniform(0.2, h - 0.4),
-                 rr.uniform(0.5, 0.8), rr.choice(("m_fish", "g_orange", "t_blue", "g_gold")), 'x', rr.choice((-1, 1)))
+        # B1427: the fish swim in a thin layer in front of the water (they are World.TankSwimmers objects)
+        swim((x - w / 2 + 0.45, y - d / 2 - 0.12, z + 1.1), (x + w / 2 - 0.45, y - d / 2 - 0.06, z + 0.5 + h), int(w * 2))
     else:
         m.box("c_concrete", (x, y, z + 0.35), (d + 0.2, w + 0.4, 0.7))
         m.box(water, (x, y, z + 0.7 + h / 2), (d, w, h))
         m.box("c_concrete", (x, y, z + 0.9 + h), (d + 0.2, w + 0.4, 0.4))
         for k in range(int(w)):
-            m.box("t_beachrock", (x + rr.uniform(-0.2, 0.3), y - w / 2 + 0.5 + k, z + 0.85), (0.5, 0.6, 0.35), rot=(0, 0, rr.uniform(0, 3)))
+            boulder(m, x + rr.uniform(-0.2, 0.3), y - w / 2 + 0.5 + k, z + 0.7, rr.uniform(0.22, 0.32))
             m.box("m_kelp", (x, y - w / 2 + 0.7 + k, z + 0.7 + h * 0.35), (0.08, 0.08, h * 0.6))
+        if creature != "lizard":                                         # B1427: swimmers in front of the water
+            fx_ = x + (1 if x < 0 else -1) * (d / 2 + 0.09)
+            swim((fx_ - 0.03, y - w / 2 + 0.45, z + 1.1), (fx_ + 0.03, y + w / 2 - 0.45, z + 0.5 + h), int(w * 2))
         for k in range(int(w * 2)):
             sgn = 1 if x < 0 else -1
             if creature == "lizard":
@@ -701,8 +756,6 @@ def tank(m, x, y, z, w=4.0, d=1.2, h=2.4, axis='x', seed=0, water="t_water", cre
                     lizard(m, x + sgn * (d / 2 + 0.12), y - w / 2 + 0.5 + k, z + 0.86, rr.uniform(0.8, 1.2),
                            rr.choice(("t_green", "g_leaf", "g_orange", "g_tan")), 'y', rr.choice((-1, 1)))
                 continue
-            fish(m, x + sgn * (d / 2 + 0.09), y + rr.uniform(-w / 2 + 0.4, w / 2 - 0.4), z + 0.9 + rr.uniform(0.2, h - 0.4),
-                 rr.uniform(0.5, 0.8), rr.choice(("m_fish", "g_orange", "t_blue", "g_gold")), 'y', rr.choice((-1, 1)))
 
 
 def rug(m, x, y, z, w, d, mat="t_red", edge="g_gold"):
@@ -2106,14 +2159,12 @@ def aquarium(m):
     m.box("t_pane", (0, (TY0 + TY1) / 2 + 1.0, Z + 3.63), (7.5, TY1 - TY0 - 2.0, 0.06))
     import random as _r
     rr = _r.Random(5)
-    for k in range(26):                                                   # fish, rays and two sharks in the tunnel
-        sx = rr.choice((-1, 1))
-        fish(m, sx * rr.uniform(3.9, 4.5), rr.uniform(TY0 + 1.5, TY1 - 1.0), Z + rr.uniform(0.6, 3.2), rr.uniform(0.6, 1.0),
-             rr.choice(("m_fish", "g_orange", "t_blue", "g_gold", "t_white")), 'y', rr.choice((-1, 1)))
-    for k in range(2):
-        y = 4.0 + k * 7.0
-        fish(m, (-1.2, 1.4)[k], y, Z + 3.85, 4.0, "t_iron", 'y', (1, -1)[k])           # two sharks overhead
-    m.box("g_black", (0, 8.0, Z + 3.85), (1.8, 1.2, 0.06))                  # a ray gliding overhead
+    # B1427: fish swim on both sides of the tunnel, two sharks and a ray glide overhead (World.TankSwimmers)
+    for sx in (-1, 1):
+        swim((min(sx * 3.95, sx * 5.4), TY0 + 2.6, Z + 0.7), (max(sx * 3.95, sx * 5.4), TY1 - 1.6, Z + 3.2), 13, size=0.8)
+        swim((min(sx * 4.05, sx * 5.4), TY0 + 2.6, Z + 0.9), (max(sx * 4.05, sx * 5.4), TY1 - 1.6, Z + 3.0), 9, size=1.3)
+    swim((-3.0, TY0 + 3.5, Z + 3.98), (3.0, TY1 - 3.5, Z + 4.02), 2, SWIM_SHARK, 2.6)
+    swim((-2.8, TY0 + 3.0, Z + 3.88), (2.8, TY1 - 3.0, Z + 3.9), 1, SWIM_RAY, 1.0)
     # second pass (B760 realism): blue edge lights down the mosaic walkway (a dark walkway over it read as a void in
     # Unity runs 51630398014 and 51637484823), and the acrylic panel joints
     # as slim frames every 2.4 m, so the tunnel reads as glass panels and not a cobbled street
@@ -2127,6 +2178,17 @@ def aquarium(m):
         for sx in (-1, 1):
             m.box("t_iron", (sx * 3.71, jy, Z + 1.75), (0.08, 0.1, 3.3))
         m.box("t_iron", (0, jy, Z + 3.6), (7.5, 0.1, 0.08))
+    # B1280: the tunnel ends at a window into the deep tank (it ended at a bare gray wall): water, a rock reef, kelp
+    # and a school of fish behind glass in an iron frame
+    m.box("t_water", (0, TY1 - 0.35, Z + 1.8), (7.4, 0.5, 3.6))
+    m.box("t_pane", (0, TY1 - 1.25, Z + 1.75), (7.4, 0.06, 3.3))
+    m.box("t_iron", (0, TY1 - 1.25, Z + 0.12), (7.5, 0.3, 0.24))
+    for px in (-2.5, -0.4, 1.8, 3.0):
+        boulder(m, px, TY1 - 0.75, Z + 0.1, rr.uniform(0.3, 0.4))
+    for q in range(7):
+        kx = -3.2 + q * 1.05
+        m.beam("g_leaf", (kx, TY1 - 0.7, Z + 0.1), (kx + rr.uniform(-0.3, 0.3), TY1 - 0.7, Z + rr.uniform(2.0, 3.3)), 0.1, 0.03)
+    swim((-3.1, TY1 - 1.12, Z + 0.9), (3.1, TY1 - 0.95, Z + 3.0), 12, size=0.9)          # B1427: a school at the window
     for x, y in ((0, -13), (-15, 9), (15, 9)):
         pendant(m, x, y, WH, drop=1.6, shade="t_white")
     # realism pass: a sand bed, kelp, rocks and coral behind the tunnel glass, bigger fish with tails, a jellyfish
@@ -2138,13 +2200,15 @@ def aquarium(m):
             kx = sx * rr.uniform(4.3, 5.4)
             for q in range(3):
                 m.beam("g_leaf", (kx, ky + q * 0.15, Z + 0.1), (kx + rr.uniform(-0.3, 0.3), ky + q * 0.15 + rr.uniform(-0.3, 0.3), Z + rr.uniform(1.8, 3.2)), 0.1, 0.03)
-            m.box(rr.choice(("t_beachrock", "m_coral", "m_shell")), (sx * rr.uniform(4.2, 5.3), ky + 0.6, Z + 0.3), (0.6, 0.6, 0.5), rot=(0, 0, rr.uniform(0, 3)))
-    for k in range(18):
-        sx = rr.choice((-1, 1))
-        fx, fy, fz = sx * rr.uniform(4.0, 5.4), rr.uniform(TY0 + 1.5, TY1 - 1.0), Z + rr.uniform(0.8, 3.0)
-        mt = rr.choice(("g_orange", "t_blue", "g_gold", "m_fish", "t_white"))
-        s = rr.uniform(0.6, 1.2)
-        fish(m, fx, fy, fz, s * 1.5, mt, 'y', rr.choice((-1, 1)))
+            kind = rr.choice(("rock", "coral", "shell"))                    # B1280: rounded rocks and branching
+            px, py = sx * rr.uniform(4.2, 5.3), ky + 0.6                       # coral, not white cubes
+            if kind == "rock":
+                boulder(m, px, py, Z + 0.1, rr.uniform(0.3, 0.45))
+            elif kind == "coral":
+                coral(m, px, py, Z + 0.1, rr.uniform(1.2, 1.8), rr.choice(("m_coral", "g_orange", "t_plaster_rose")), k)
+            else:
+                boulder(m, px, py, Z + 0.1, rr.uniform(0.25, 0.35), "t_beachrock", 0.25)
+                m.cyl("m_shell", (px + 0.15, py, Z + 0.3), 0.12, 0.05, sides=10, r1=0.03)
     m.cyl("t_glass", (-2.0, -14.0, Z), 0.9, 4.2, sides=16)                   # jellyfish column
     m.cyl("t_blue", (-2.0, -14.0, Z), 1.0, 0.4, sides=16)
     for k in range(6):
@@ -6970,9 +7034,9 @@ def park_pavilion_in(m):
     # realism pass: a menu board and ice cream tubs, cakes under glass, a "BOATS & BIKES" sign, a map of the park,
     # pendant lamps over the tables, flowers on them and a bike helmet shelf
     m.box("g_black", (2.0, y1 - 0.06, 0.6 + 2.95), (3.0, 0.04, 0.8))          # B1275: above the shorter shelves
-    text(m, "PARK CAFE", 2.0, y1 - 0.09, 0.6 + 3.2, 0.18, "t_white", depth=0.005)
+    text(m, "PARK CAFE", 2.0, y1 - 0.09, 0.6 + 3.2, 0.22, "t_white", depth=0.005)
     for q, word in enumerate(("COFFEE", "TEA  COCOA", "CAKE")):    # B1275: words on the menu, not white bars
-        text(m, word, 2.0, y1 - 0.09, 0.6 + 2.98 - q * 0.15, 0.1, "t_white", depth=0.005)
+        text(m, word, 2.0, y1 - 0.09, 0.6 + 2.98 - q * 0.18, 0.14, "t_white", depth=0.005)   # big enough to read across the room
     for q in range(5):
         m.box(("t_white", "t_plaster_rose", "g_tan", "g_leather", "t_green")[q], (5.4 + q * 0.3, y1 - 1.0, 0.6 + 0.86), (0.25, 0.4, 0.06))
     for q in range(3):
@@ -7263,6 +7327,28 @@ def write_sign_report():
                        " Tools/world/sign_check.py.", "signs": rows}, open(path, "w"), indent=1)
 
 
+def build_swimmers():
+    """Swimmers.fbx (B1427): one fish per color, a shark and a ray, each at the origin with its head toward Unity +Z
+    (Blender -y), for World.TankSwimmers to copy into the tanks."""
+    clear()
+    obs = []
+    for mat in ("m_fish", "g_orange", "t_blue", "g_gold", "t_white"):
+        m = Mesh("Swim_" + mat)
+        fish(m, 0, 0, 0, 1.0, mat, 'y', 1)
+        obs.append(m.finish())
+    m = Mesh("Swim_shark")
+    shark(m, 0, 0, 0, 1.0, "t_steel", 1)
+    obs.append(m.finish())
+    m = Mesh("Swim_ray")
+    m.box("t_wall_gray", (0, 0, 0.0), (0.7, 0.7, 0.05), rot=(0, 0, math.pi / 4))       # a diamond, pale below,
+    m.box("t_white", (0, 0, -0.03), (0.48, 0.48, 0.02), rot=(0, 0, math.pi / 4))
+    m.beam("t_wall_gray", (0, 0.45, 0.0), (0, 1.1, 0.02), 0.025, 0.025)                  # and a whip tail
+    m.cyl("g_black", (-0.12, -0.36, 0.03), 0.02, 0.02, sides=6)
+    m.cyl("g_black", (0.12, -0.36, 0.03), 0.02, 0.02, sides=6)
+    obs.append(m.finish())
+    export(obs, "Swimmers")
+
+
 def main():
     out = {}
     path = os.path.join(DATA, "landmarks.json")
@@ -7272,6 +7358,8 @@ def main():
         if WANT and name not in WANT:
             continue
         clear()
+        CUR_LM[0] = name
+        SWIM.pop(name, None)
         m = Mesh(name)
         _box = m.box
         def box(mat, c, sz, rot=(0, 0, 0), _box=_box):
@@ -7301,7 +7389,14 @@ def main():
             out[name]["lampsFlat"] = [v for x, y, z in LAMPS[name] for v in (round(-x, 2), round(fl + z, 2), round(-y, 2), power, reach)]
             if name in SHADOW_HALLS:                      # B1038: the first lamp casts soft shadows (4 GB+ devices)
                 out[name]["shadowLamp"] = True
+        out[name].pop("swimFlat", None)
+        if SWIM.get(name):
+            # B1427: Blender (x, y, z) -> Unity local (-x, z, -y): min x and z come from the max corner's x and y
+            out[name]["swimFlat"] = [round(v, 3) for lo, hi, n, kind, size in SWIM[name]
+                                     for v in (-hi[0], lo[2], -hi[1], -lo[0], hi[2], -lo[1], n, kind, size)]
         print("LANDMARK", name, title, "footprint", round(w, 1), "x", round(d, 1), "height", round(h, 1))
+    if not WANT or "Swimmers" in WANT:
+        build_swimmers()
     write_sign_report()
     json.dump({"note": "City landmarks from Tools/world/build_landmarks.py. Unity local: x, z footprint w x d centred on the"
                        " origin at the paving top; door at +z (front); blocks 4 = a 2 x 2 group (126 m).",

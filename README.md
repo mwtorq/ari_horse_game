@@ -236,6 +236,7 @@ Farther out:
   The benches are slatted wood on iron frames with arm rests.
   The shelves hold bottles, lidded jars, rows of books and labeled boxes.
   The aquarium's fish and sharks have rounded bodies, forked tails and fins, and lizards bask on rocks in the reptile house tanks.
+  The fish in the aquarium's tanks and ocean tunnel and in the zoo's night tank swim in small schools of one color, turning gently at varied speeds with a wag of the tail, while the sharks and the ray glide slowly overhead; they move only while you are near.
   The chairs have turned legs, seat pads and slatted backs, and the tower lobbies have paintings between brass sconces above their panelling.
   City Hall, the Post Office and the Police Station have stone slab floors instead of checkerboards, and the mall has a gold-edged welcome panel at its doors.
   The lamps in the big halls reach across the whole room, so the far ends of the station, cathedral, mall and arenas are lit too.
@@ -273,6 +274,7 @@ Farther out:
   The museum's dinosaur has a shaped skull and stands on a dig bed scattered with fossil pieces, with a bronze name plaque on the plinth.
   In the slimmer office towers the lobby's sofas sit beside the entrance runner instead of on it.
   The tower lobbies', Concert Hall's and Grand Theater's foyer runners are patterned, with a dark border, a gilt line and lozenges, instead of a flat red or blue sheet, and the cathedral's aisle runner has a dark border and a gilt line.
+  The aquarium's tanks and ocean tunnel have rounded rocks and branching coral instead of cubes, its two sharks have smooth bodies with tall back fins and tails, a ray has a whip tail, and the tunnel ends at a window into the deep tank instead of a bare wall.
   The Post Office queue lane has a bordered red runner between brass posts with a sagging velvet rope.
   The tower lobbies' seating groups sit on a bordered rug round an oak coffee table with a glass top, books and a brass bowl, with lit lamps on side tables.
   The Old Town Tavern has framed hunting and horse prints along its back wall and a shelf under its horse brasses.
@@ -543,7 +545,7 @@ Use those only for testing a branch.
   Several profiles per device, each with its own rider name and farm name (default Emerald Pasture).
   New game asks to confirm; profiles can be deleted.
 - **Autosave** every 10 seconds and when the app is paused: your spot in the world, coins, XP, gems, items, horses and their needs, stalls, troughs, repairs, crops, clothes and map progress, all per profile.
-- **Sound plays on silent:** on iPhone and iPad the game's sound plays even when the device is set to silent, mixed with any music already playing.
+- **Silent mode:** on iPhone and iPad the game goes quiet when the device is set to silent, like other games.
 - **Loading screen at launch:** the game opens on a small loading screen and loads the ranch and world behind it, so a first launch after an install no longer runs into iOS's start-up time limit on a 3 GB iPad.
 - **Crash marker:** if the app closed unexpectedly, the next launch shows the last step it reached, with memory figures, to help find iPad crashes.
   On 3 GB devices the game also clears out unused memory whenever its footprint climbs.
@@ -954,7 +956,7 @@ Use those only for testing a branch.
   On championship days a **freestyle** class lets you pick three or more movements yourself, marked for accuracy.
 - **Prizes:** jumping and dressage pay 50 coins + 5 gems for 1st, 30 + 1 gem for 2nd and 10 for 3rd; barrels pay 30 + 1 gem, 20 and 10; racing pays the same coins with no gems.
   Full pay for the first run of a day; best scores and times are kept per profile.
-- **Horse performances at the Grand Theater** in the city: its front doors open on a foyer, and the doors marked "To the house" at the back lead, on foot or riding, into a real theater, with a timber-framed backstage stable (three box stalls, hay, tack trunks, rolled drops stored high on the walls and the stage manager's desk),
+- **Horse performances at the Grand Theater** in the city: its front doors open on a foyer, and the doors marked "To the house" at the back lead, on foot or riding, into a real theater, with a timber-framed backstage stable (three box stalls bedded deep in straw banked up the walls, each with a barred gate swung open on its post, hay, tack trunks, rolled drops stored high on the walls and the stage manager's desk),
   a stage footed in matte, hoof-worn sand with its five spots marked by crosses of white spike tape, behind a gilt proscenium lit by a front-of-house spot that keeps the plaster above it from glaring (fluted pilasters, an arched crown and velvet panels in gilt frames) with red velvet drapes, a backcloth of open pasture under a soft gray sky with a weathered red barn whose open door leads to the stable, footlights and an orchestra pit, about 700 seats on a raked floor filled with an audience of real seated townsfolk (faces lifted out of the stage-side shade, everyday clothes in three colorways each, hands in their laps;
   the orchestra and the box holders in dark suits),
   a balcony, four private boxes and a domed ceiling with a chandelier.
@@ -1070,7 +1072,7 @@ Use those only for testing a branch.
   Owen's Tack, Nora's Clothing, Jade's Jewelers, Ben's Books, Gwen's Gifts, Bea's Bakery and Cal's Café are four- to six-storey brick, stone or tile shop buildings, several with iron fire escapes and rooftop water tanks, and Finn's Farrier has a shoeing bay door.
   Inside, each ground floor is a full shop floor with rows of display tables, more pendant lamps and wider lighting.
   Jade's Jewelers has glass showcases on dark wood cabinets with brass rims, rings, watches and necklaces on blue velvet inside, two glass towers on plinths and a red runner from the door to the counter.
-  Bea's Bakery sells from white glass pastry cases holding trays of croissants, buns and cakes, with loaves on the wall racks, a two-tier cake stand and flour sacks, on a black-and-white tiled floor.
+  Bea's Bakery sells from oak-based glass pastry cases holding trays of croissants, buns and cakes, with loaves on the wall racks, two oak bread racks of slanted bins, chalkboard menus above the back shelves, a two-tier cake stand and flour sacks, on a warm oak floor, and a row of bistro tables by the windows lets you sit down with a pastry.
   Owen's Tack is a saddlery, with pairs of saddles on stands on low wood platforms between the racks of saddle pads, on a dark plank floor.
   Ben's Books is a real city bookshop, with tall double-sided oak bookcases full of books on an oak plank floor, display tables of new books by the windows and a reading nook of leather armchairs and a lamp at the back.
   Gwen's Gifts sets its gifts out on round white three-tier display stands with gold edges, on an oak plank floor under rose walls.

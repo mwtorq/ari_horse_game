@@ -7,10 +7,16 @@ namespace Theater.EditorTools
     {
         const string ArtRoot = "Assets/Theater/Art/";
         // Bump whenever these rules change: CI keeps the Library between builds.
-        public override uint GetVersion() => 1;
+        public override uint GetVersion() => 2;
 
         void OnPreprocessTexture()
         {
+            // The show blanket's velvet pile normal map, loaded at run time from Resources (TheaterCostume).
+            if (assetPath.StartsWith("Assets/Theater/Resources/") && System.IO.Path.GetFileNameWithoutExtension(assetPath).EndsWith("_nor"))
+            {
+                ((TextureImporter)assetImporter).textureType = TextureImporterType.NormalMap;
+                return;
+            }
             if (!assetPath.StartsWith(ArtRoot)) return;
             var ti = (TextureImporter)assetImporter;
             ti.mipmapEnabled = true;
