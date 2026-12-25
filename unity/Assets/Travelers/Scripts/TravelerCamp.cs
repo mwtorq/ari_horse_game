@@ -261,7 +261,8 @@ namespace Travelers
                 {
                     var rend = g.GetComponent<Renderer>();
                     if (rend == null) continue;
-                    if (roll.sharedMaterial != null) rend.sharedMaterial = roll.sharedMaterial;
+                    Material m = g == pad && h.flatBlanket != null ? h.flatBlanket : roll.sharedMaterial;
+                    if (m != null) rend.sharedMaterial = m;
                     rend.SetPropertyBlock(block);
                 }
             }

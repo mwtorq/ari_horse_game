@@ -1,7 +1,10 @@
 """Paints the travelers' wool blanket (Assets/Travelers/Art/pack_blanket.png): woolly weave noise and two
 classic stripe bands near each end, light gray so each traveler's blanket color tints it. On the rolled
 blanket (a capsule) and the laid-out bedroll (Travelers/Scripts/SoftShapes.cs) v runs along the length.
-Run from unity/: python3 -I Tools/travelers/pack_blanket.py Assets/Travelers/Art/pack_blanket.png"""
+With --roll it also draws the rolled-up spiral of the blanket's layers on both ends of the capsule (Unity's capsule
+caps are v below 0.25 and above 0.75, u around), for the roll behind the saddle and the camp's rolled end.
+Run from unity/: python3 -I Tools/travelers/pack_blanket.py Assets/Travelers/Art/pack_blanket.png
+           python3 -I Tools/travelers/pack_blanket.py Assets/Travelers/Art/pack_roll.png --roll"""
 import sys
 import numpy as np
 from PIL import Image
@@ -24,6 +27,22 @@ def band(c, w, k):
     return 1 + (k - 1) * m
 for c in (0.18, 0.82):
     v = v * band(c - 0.025, 0.012, 0.5) * band(c + 0.025, 0.012, 0.5) * band(c, 0.008, 1.18)
+if "--roll" in sys.argv[2:]:
+    yy = np.arange(N)[:, None] / N + 0.5 / N
+    xx = np.arange(N)[None, :] / N + 0.5 / N
+    turns = 3.2          # few, wide turns so the end reads as one coil, not as rings
+    for d in (yy / 0.25, (1 - yy) / 0.25):          # 0 at the pole, 1 where the cap meets the side
+        ph = np.mod(d * turns - xx, 1.0)
+        groove = np.clip(1 - np.abs(ph - 0.5) / 0.1, 0, 1) ** 1.5      # the dark gap between two layers
+        lip = np.clip(1 - np.abs(ph - 0.62) / 0.08, 0, 1)                # light on the layer's rounded edge
+        inside = np.clip((0.56 - d) / 0.06, 0, 1) * np.clip((d - 0.12) / 0.1, 0, 1)   # not at the stripes, not at the tip
+        v = v * (1 - 0.5 * groove * inside) * (1 + 0.08 * lip * inside)
+    # The blanket's outer edge, running the length of the roll where the last layer ends.
+    side = (yy > 0.25) & (yy < 0.75)
+    du = np.mod(xx - 0.3 + 0.5, 1.0) - 0.5
+    edge = np.clip(1 - np.abs(du) / 0.012, 0, 1) * side
+    shade = np.clip(1 - np.abs(du + 0.03) / 0.035, 0, 1) * side * (du < 0)
+    v = v * (1 - 0.35 * edge) * (1 - 0.1 * shade)
 img = np.repeat(np.clip(v * 255, 0, 255).astype(np.uint8)[:, :, None], 3, axis=2)
 Image.fromarray(img).save(sys.argv[1])
 print("wrote", sys.argv[1])
