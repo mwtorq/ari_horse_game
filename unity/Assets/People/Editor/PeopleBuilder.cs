@@ -166,6 +166,8 @@ namespace People.EditorTools
                 // Strand cards on the named townsfolk's hair shells (B1450) are off: the user found them unnatural ("Hair does
                 // not look natural now", Dec 25, 2026): they read as stray spikes past the outline and over the ears.
                 // HairCards.cs stays for a later, closer-fitting pass. if (!bg) HairCards.Add(go, Gen, Art);
+                // Instead, the hair's own ends taper in toward the head, so its outline softens with nothing outside it (B1475).
+                if (!bg) HairShape.Taper(go, Gen);
                 CullWhenSmall(go);
                 PrefabUtility.SaveAsPrefabAsset(go, $"{PrefabDir}/{(bg ? "Background_" : "Townsfolk_")}{p.name}.prefab");
                 UnityEngine.Object.DestroyImmediate(go);
