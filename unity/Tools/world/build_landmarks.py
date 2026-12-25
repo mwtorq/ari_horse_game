@@ -4068,7 +4068,7 @@ def benches(m, x, y, z, n, gap=2.6, axis='x', w=2.2):
 def lm_station_in(m):
     doors = [(0.0, 3.2, 4.2), (-12.0, 2.4, 3.4), (12.0, 2.4, 3.4)]
     x0, x1, y0, y1 = hall(m, "LmStation", 44, 18, 0.0, 11.5, doors, outer="t_brick", inner="t_plaster_ochre",
-                          floor="t_floor_check", ceil="t_ceiling", T=0.5, top=0.5, back=[(-10.0, 3.0, 3.4), (10.0, 3.0, 3.4)],
+                          floor="t_floor_check", ceil="t_hall_ceiling", T=0.5, top=0.5, back=[(-10.0, 3.0, 3.4), (10.0, 3.0, 3.4)],
                           lamps=[(-11, 0, 8.0), (11, 0, 8.0), (0, 0, 8.0), (-15.0, 4.5, 4.0), (15.0, -3.0, 4.0)])
     for k in range(12):                                           # the barrel roof: a half round of slates over the hall
         t = math.pi * (k + 0.5) / 12
