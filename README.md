@@ -143,7 +143,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - Your horses wait in their own stalls, and you can whistle for one from anywhere in the world.
 - A horse you turn out in the home pasture stays out there: it never walks into the barn on its own, and when it gets thirsty it drinks at the pasture's own water trough, which a float valve keeps full.
 - Let out of the barn into the pasture, a horse kicks up its heels with a buck and canters off across the field twice before it settles down to graze.
-  - At the buck it plants its front feet and throws its hindquarters up as both hind legs kick out behind.
+  - At the buck it plants its front feet, drops its head low and throws its hindquarters up as both hind legs kick out behind.
 - When you go to bed, at home, at an inn or in camp, every horse of yours is put in its stall for the night, pasture horses too; away from home, the horse you have with you stays by you.
 - Every place you can stay the night, from the homesteads and camps to the city hotels, has a hitching rail and a timber box stall by its door.
 - When you take a bed with your horse along, you choose: tie it out at the rail for free, or pay 10 to 20 coins more for the stall, where it is fed, watered and brushed overnight.

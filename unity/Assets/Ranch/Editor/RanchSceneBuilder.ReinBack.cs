@@ -94,6 +94,9 @@ namespace Ranch.EditorTools
         /// Dec 25 2026: the hips sink). The whole horse now tips forward over its planted front feet, so the croup goes
         /// up as in a real buck while the forefeet stay where they stand.</summary>
         public const float KickLift = 0.42f;
+        /// <summary>How far the neck turns down at the kick (degrees): a bucking horse drops its head low as the croup
+        /// goes up; the model's clip held the head high at the top of the kick.</summary>
+        public const float KickNeck = 34f;
 
         static void AddHindKick(string model, AnimationClip clip)
         {
@@ -111,7 +114,7 @@ namespace Ranch.EditorTools
                 }
                 // On the Paint rig the hind legs hang from the first back bone (the pelvis bone carries only the tail), so
                 // the croup is thrown up by that bone and the next one turns back the other way to keep the forehand down.
-                Transform pelvis = Find("Spine_00"), chest = Find("Spine_01"), head = Find("Head_00");
+                Transform pelvis = Find("Spine_00"), chest = Find("Spine_01"), head = Find("Head_00"), neck = Find("Neck_00");
                 var thighs = new[] { Find("L_Thing"), Find("R_Thing") };
                 var calves = new[] { Find("L_Calf"), Find("R_Calf") };
                 var toes = new[] { Find("L_Toe_2"), Find("R_Toe_2") };
@@ -127,8 +130,11 @@ namespace Ranch.EditorTools
                 }
                 bool lift = hands[0] != null && hands[1] != null && body != null && body != root;
                 if (!lift) Debug.LogWarning("[Ranch] buck kick: no front feet or body bone on " + model + ", the croup is not lifted");
-                var bones = lift ? new[] { pelvis, chest, thighs[0], thighs[1], calves[0], calves[1], body }
-                                 : new[] { pelvis, chest, thighs[0], thighs[1], calves[0], calves[1] };
+                var boneList = new List<Transform> { pelvis, chest, thighs[0], thighs[1], calves[0], calves[1] };
+                if (lift) boneList.Add(body);
+                if (neck != null) boneList.Add(neck);
+                var bones = boneList.ToArray();
+                float headDrop = 0f;
                 var moves = new AnimationCurve[3];
                 for (int i = 0; i < 3; i++) moves[i] = new AnimationCurve();
                 float peakHip = 0f;
@@ -169,6 +175,12 @@ namespace Ranch.EditorTools
                         {
                             Turn(thighs[k], side, KickThigh * w, toes[k], -fwd);
                             Turn(calves[k], side, KickHock * w, toes[k], -fwd);
+                        }
+                        if (neck != null)
+                        {
+                            float hy = head.position.y;
+                            Turn(neck, side, KickNeck * w, head, Vector3.down);            // the head goes down
+                            headDrop = Mathf.Max(headDrop, hy - head.position.y);
                         }
                         if (lift)
                         {
@@ -225,7 +237,7 @@ namespace Ranch.EditorTools
                 }
                 EditorUtility.SetDirty(clip);
                 AssetDatabase.SaveAssets();
-                Debug.Log($"[Ranch] buck kick on {clip.name}: hind toes lifted up to {peakLift:0.00} m, hips up to {peakHip:0.00} m, at {KickAt:0.00} of {len:0.00} s");
+                Debug.Log($"[Ranch] buck kick on {clip.name}: hind toes lifted up to {peakLift:0.00} m, hips up to {peakHip:0.00} m, head down {headDrop:0.00} m, at {KickAt:0.00} of {len:0.00} s");
             }
             finally { Object.DestroyImmediate(inst); }
         }
