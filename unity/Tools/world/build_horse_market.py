@@ -247,6 +247,38 @@ def sale_hall(m):
         m.beam("t_iron", (cx + sx * 3.8, y0 - 0.1, 4.5), (cx + sx * 3.8, y0 - 3.0, 4.75), 0.06)
         m.box("t_iron", (cx + sx * 3.4, y0 - 0.2, 3.9), (0.25, 0.25, 0.45))
         m.box("lamp_glass", (cx + sx * 3.4, y0 - 0.2, 3.9), (0.18, 0.3, 0.3))
+    # B1085: the front wall gets the build of an old brick sale barn, so it no longer reads as one flat wall from the
+    # gate: brick piers with stone caps, a stone string course at the eaves, painted rake boards up the gable, a round
+    # gable window, tall sash windows with stone sills and brick heads between the doors, and gooseneck lamps
+    yf = y0 - 0.02
+    for px in (-17.6, -13.5, -9.3, 9.3, 13.5, 17.6):
+        pw = 0.9 if abs(px) > 17 else 0.7
+        m.box("t_brick", (cx + px, yf - 0.16, E / 2), (pw, 0.32, E))
+        m.box("t_stone", (cx + px, yf - 0.2, E - 0.05), (pw + 0.16, 0.42, 0.14))
+        m.box("t_stone", (cx + px, yf - 0.2, 0.5), (pw + 0.12, 0.44, 1.0))
+    m.box("t_stone", (cx, yf - 0.12, E + 0.08), (W + 0.6, 0.26, 0.22))
+    for sx in (-1, 1):
+        m.beam("t_trim", (cx + sx * (W / 2 + 0.3), yf - 0.18, E + 0.2), (cx, yf - 0.18, E + 6.25), 0.28, 0.12)
+    m.cyl("t_trim", (cx, yf - 0.02, E + 4.35), 1.05, 0.12, sides=24, rot=RXq(90) @ Matrix.Translation((0, 0, -0.06)))
+    m.cyl("g_black", (cx, yf - 0.08, E + 4.35), 0.88, 0.05, sides=24, rot=RXq(90) @ Matrix.Translation((0, 0, -0.025)))
+    for a_ in (0, 45, 90, 135):                                        # the round window's glazing bars
+        m.box("t_trim", (cx, yf - 0.12, E + 4.35), (1.76, 0.04, 0.07), rot=(0, math.radians(a_), 0))
+    for wx in (-15.6, -7.0, 7.0, 15.6):
+        m.box("g_black", (cx + wx, yf - 0.03, 2.4), (1.5, 0.05, 2.2))       # dark sash windows set in the brick
+        m.box("t_pane", (cx + wx, yf - 0.07, 2.4), (1.5, 0.02, 2.2))
+        m.box("t_white", (cx + wx, yf - 0.09, 2.4), (1.6, 0.06, 0.08))    # meeting rail
+        for e in (-1, 1):
+            m.box("t_white", (cx + wx + e * 0.77, yf - 0.09, 2.4), (0.08, 0.06, 2.3))
+            m.box("t_white", (cx + wx, yf - 0.09, 2.4 + e * 1.12), (1.6, 0.06, 0.08))
+        for q in (-1, 1):
+            m.box("t_white", (cx + wx + q * 0.25, yf - 0.09, 2.4), (0.04, 0.05, 2.2))
+        m.box("t_stone", (cx + wx, yf - 0.14, 1.24), (1.9, 0.28, 0.12))   # sill
+        m.box("t_brick_worn", (cx + wx, yf - 0.07, 3.66), (1.9, 0.14, 0.32))  # brick head
+    for sx in (-1, 1):                                                 # gooseneck lamps on the piers by the big door
+        px = cx + sx * 9.3
+        m.beam("g_black", (px, yf - 0.3, 3.9), (px, yf - 0.95, 4.15), 0.05)
+        m.cyl("g_black", (px, yf - 1.0, 3.85), 0.26, 0.2, sides=12, r1=0.05)
+        m.box("lamp_bulb", (px, yf - 1.0, 3.84), (0.2, 0.2, 0.04))
     # --- inside: packed earth floor, open trusses, the ring, the stands, the auctioneer's box, the sale office
     m.box("t_yard", (cx, cy, 0.01), (W - 2 * T, D - 2 * T, 0.02))             # packed earth, pale and matte
     for k in range(9):                                                 # king-post trusses
@@ -470,6 +502,50 @@ def paddocks(m):
     m.box("t_gravel", (-39.0, 39.5, 0.008), (4.0, 45.0, 0.016))          # the alley
 
 
+def show_jump(m, x, y, yaw, kind, col="t_red", w=3.6):
+    """A show jump across local u (yaw turns it): wing standards with feet and cups, striped poles, and by kind a
+    vertical, an oxer (two fences one behind the other), a painted wall, or a cross-rail; flower boxes at the foot."""
+    c, s_ = math.cos(yaw), math.sin(yaw)
+    def at(u, v):
+        return (x + u * c - v * s_, y + u * s_ + v * c)
+    def pole(v, z, tilt=0.0):
+        n = 6
+        for k in range(n):
+            u = -w / 2 + (k + 0.5) * w / n
+            px, py = at(u, v)
+            m.box(("t_white", col)[k % 2], (px, py, z + u * math.tan(tilt)), (w / n + 0.01, 0.1, 0.1), rot=(0, -tilt, yaw))
+    def standards(v):
+        for e in (-1, 1):
+            px, py = at(e * (w / 2 + 0.1), v)
+            m.box("t_white", (px, py, 0.85), (0.1, 0.1, 1.7), rot=(0, 0, yaw))
+            qx, qy = at(e * (w / 2 + 0.55), v)                          # the wing panel and its foot
+            m.box("t_white", (qx, qy, 0.75), (0.8, 0.05, 1.3), rot=(0, 0, yaw))
+            m.box(col, (qx, qy, 0.95), (0.8, 0.06, 0.22), rot=(0, 0, yaw))
+            fx, fy = at(e * (w / 2 + 0.4), v)
+            m.box("t_white", (fx, fy, 0.05), (1.1, 0.5, 0.1), rot=(0, 0, yaw))
+    vs = (-0.7, 0.7) if kind == "oxer" else (0.0,)
+    for v in vs:
+        standards(v)
+        if kind == "cross":
+            pole(v, 0.55, 0.22)
+            pole(v + 0.12, 0.55, -0.22)
+        else:
+            top = 1.25 if kind != "oxer" or v > 0 else 1.15
+            pole(v, top)
+            if kind != "wall":
+                pole(v, top - 0.45)
+    if kind == "wall":                                                  # a painted wall with a coping under the pole
+        px, py = at(0, 0)
+        m.box("t_brick", (px, py, 0.45), (w - 0.2, 0.4, 0.9), rot=(0, 0, yaw))
+        m.box("t_white", (px, py, 0.93), (w, 0.46, 0.08), rot=(0, 0, yaw))
+    for e in (-1, 1):                                                   # flower boxes at the foot of the fence
+        px, py = at(e * w / 4, min(vs) - 0.45)
+        m.box("t_wood_old", (px, py, 0.15), (1.2, 0.35, 0.3), rot=(0, 0, yaw))
+        for q in range(4):
+            fx, fy = at(e * w / 4 - 0.45 + q * 0.3, min(vs) - 0.45)
+            m.box(("t_petal", "g_leaf")[q % 2], (fx, fy, 0.36), (0.24, 0.26, 0.14), rot=(0, 0, yaw))
+
+
 def arena(m):
     xa, xb, ya, yb = 10.0, 54.0, 22.0, 60.0
     m.box("t_arena", ((xa + xb) / 2, (ya + yb) / 2, 0.015), (xb - xa, yb - ya, 0.03))
@@ -497,6 +573,17 @@ def arena(m):
     m.box("t_glass", (55.0, 26.0, 1.8), (0.05, 2.2, 1.0))
     _P(m, "t_roof_green", (56.5, 26.0, 2.8), 3.6, 3.6, 1.0, along="y")
     slot(26.0, 44.0, 0.2, -1.0)                                         # a horse being tried in the arena
+    # B1086: a course of show jumps to try a horse over, a stack of spare poles and a harrow by the fence
+    for (jx, jy, jyaw, kind, col) in ((20.0, 31.0, 0.0, "vertical", "t_red"), (38.0, 30.0, 0.3, "oxer", "t_blue"),
+                                      (47.0, 45.0, math.pi / 2, "wall", "t_red"), (18.0, 52.0, -0.2, "cross", "t_green"),
+                                      (36.0, 54.5, 0.0, "vertical", "t_blue")):
+        show_jump(m, jx, jy, jyaw, kind, col)
+    for k in range(5):
+        m.box(("t_white", "t_red", "t_white", "t_blue", "t_green")[k], (xb - 1.2, 54.0 - (k % 2) * 0.12, 0.06 + k * 0.1), (0.1, 3.6, 0.1))
+    m.box("t_iron", (xa + 2.5, yb - 2.5, 0.08), (2.4, 1.0, 0.08))                # a chain harrow resting by the fence
+    for k in range(7):
+        m.box("t_iron", (xa + 1.4 + k * 0.36, yb - 2.5, 0.05), (0.04, 1.0, 0.1))
+    m.beam("t_iron", (xa + 1.3, yb - 2.5, 0.1), (xa + 0.3, yb - 2.5, 0.5), 0.05)
 
 
 def hay_barn(m):

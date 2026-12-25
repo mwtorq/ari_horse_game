@@ -22,7 +22,7 @@ namespace World.EditorTools
         const string Tex = Art + "/Textures/Town/";
         const string RanchTex = "Assets/Ranch/Art/Textures/";
         const string RanchPrefabs = "Assets/Ranch/Generated/Prefabs/";
-        const int SignCols = 4, SignRows = 40;
+        const int SignCols = 4, SignRows = 50;   // build_town_art.sign_atlas: names past 160 had no cell (Dec 25, 2026)
 
         [Serializable] class Prop { public string m; public float x, y, z, r; public float[] s; public int col; public int c; }
         [Serializable] class Shop { public string name; public float x, y, z, face; }
@@ -174,6 +174,13 @@ namespace World.EditorTools
             { "g_spark", new Spec(null, null, C(1.0f, 0.78f, 0.42f), 0.1f, 0f, 9.0f) },                  // flying sparks, bright
             { "t_smoke", new Spec(null, null, new Color(0.5f, 0.5f, 0.5f, 0.24f), 0.0f, 0f, 0f) },       // campfire smoke (old lumps)
             { "t_smokepuff", new Spec(Tex + "smoke_puff_diff.png", null, new Color(0.86f, 0.89f, 0.95f, 0.5f), 0.0f) },   // soft smoke cards, faded edge
+            { "t_steel", new Spec(null, null, C(0.66f, 0.67f, 0.68f), 0.62f, 0.35f) },   // B1269: brushed steel lift doors
+            // B1267: the cathedral's stained glass, drawn unlit (lit from outside) in deep medieval colours
+            { "t_litglass_blue", new Spec(null, null, C(0.16f, 0.25f, 0.62f), 0.5f) },
+            { "t_litglass_red", new Spec(null, null, C(0.66f, 0.13f, 0.13f), 0.5f) },
+            { "t_litglass_gold", new Spec(null, null, C(0.86f, 0.62f, 0.22f), 0.5f) },
+            { "t_litglass_green", new Spec(null, null, C(0.20f, 0.46f, 0.26f), 0.5f) },
+            { "t_litglass_pale", new Spec(null, null, C(0.86f, 0.82f, 0.68f), 0.5f) },
             { "t_stained", new Spec(Tex + "stained_glass.png", null, C(1f, 0.97f, 0.9f), 0.5f, 0f, 0.55f) },   // Hillside Chapel leaded glass, lit from outside (B1021)
             { "t_vineleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(0.9f, 0.95f, 0.82f), 0.12f) },          // Ridge Vineyard leaf cards (cut out, two-sided)
             { "t_vinecore", new Spec(null, null, C(0.11f, 0.22f, 0.08f), 0.08f) },                  // the dark hedge inside them
@@ -181,9 +188,9 @@ namespace World.EditorTools
             { "t_petal", new Spec(null, null, C(0.93f, 0.70f, 0.08f), 0.15f) },                   // Sunflower Fields petals (B1116)
             { "t_seedhead", new Spec(null, null, C(0.22f, 0.13f, 0.05f), 0.1f) },                 // and their seed heads
             { "b_bison", new Spec(RanchTex + "horse_coat_bay.jpg", RanchTex + "horse_coat_nor.jpg", C(0.56f, 0.43f, 0.34f), 0.04f) },   // the Bison Ranch herd (B1117)
-            { "b_bisonshag", new Spec(RanchTex + "horse_coat_bay.jpg", RanchTex + "horse_coat_nor.jpg", C(0.36f, 0.25f, 0.18f), 0.02f) },  // its shaggy front fur
+            { "b_bisonshag", new Spec(RanchTex + "horse_coat_bay.jpg", RanchTex + "horse_coat_nor.jpg", C(0.46f, 0.33f, 0.23f), 0.02f) },  // its shaggy front fur
             { "b_horn", new Spec(null, null, C(0.04f, 0.035f, 0.03f), 0.35f) },
-            { "b_bisonhair", new Spec(RanchTex + "horse_hair_cut.png", null, C(0.42f, 0.3f, 0.21f), 0.05f) },   // hair cards hanging off its front
+            { "b_bisonhair", new Spec(RanchTex + "horse_hair_cut.png", null, C(0.52f, 0.38f, 0.26f), 0.05f) },   // hair cards hanging off its front
             { "c_dark", new Spec(null, null, C(0.012f, 0.012f, 0.014f), 0f) },
             { "m_gem", new Spec(null, null, C(0.86f, 0.16f, 0.5f), 0.85f, 0f, 1.4f) },
             { "cave_floor", new Spec(Tex + "cave_floor_diff.jpg", Tex + "cave_floor_nor.jpg", C(0.8f, 0.76f, 0.7f), 0.05f) },
@@ -559,7 +566,8 @@ namespace World.EditorTools
             // at any light level; the _EMISSION keyword stays on so the style switch leaves them on this shader.
             // t_hall_ceiling (City Horse Market sale hall): a lit board ceiling drawn unlit at a mid warm white, standing in
             // for the bounce light URP doesn't give a big hall (its Lit emission doesn't show, as above)
-            bool glow = key == "lamp_bulb" || key == "lamp_panel" || key == "t_glowwash" || key == "t_hall_ceiling";
+            bool glow = key == "lamp_bulb" || key == "lamp_panel" || key == "t_glowwash" || key == "t_hall_ceiling"
+                || key.StartsWith("t_litglass");                     // B1267 cathedral glass, lit from outside
             var m = new Material(Shader.Find(glow ? "Universal Render Pipeline/Unlit" : "Universal Render Pipeline/Lit")) { name = "Town_" + key };
             m.SetColor("_BaseColor", s.tint);
             var t = string.IsNullOrEmpty(s.tex) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(s.tex);

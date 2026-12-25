@@ -809,6 +809,7 @@ namespace World.EditorTools
                     ("world-lm-inside-opera-foyer", new Vector2(3672.0f, 3294.5f), new Vector2(3672.0f, 3286.5f), 4.7f),
                     ("world-lm-inside-library", new Vector2(3598.0f, 3638.0f), new Vector2(3598.0f, 3648.0f), 2.9f),
                     ("world-lm-inside-courthouse", new Vector2(3524.0f, 3565.5f), new Vector2(3524.0f, 3576.0f), 3.7f),
+                    ("world-lm-inside-cathedral-west", new Vector2(3302.0f, 3591.0f), new Vector2(3302.0f, 3560.0f), 1.9f),   // the rose window and west piers (B1267)
                     ("world-water-copper-pond", new Vector2(1946.8f, 323.4f), new Vector2(1993.0f, 385.0f), 2.2f),
                     ("world-water-ranger-pond", new Vector2(-535.6f, 3317.4f), new Vector2(-504.4f, 3359.0f), 2.2f),
                     ("world-water-hollis-pond", new Vector2(2331.5f, 1988.2f), new Vector2(2350.0f, 2012.8f), 3.4f),
@@ -862,6 +863,8 @@ namespace World.EditorTools
                     ("world-seabed-flats", new Vector2(-2955.0f, 505.0f), new Vector2(-2980.0f, 460.0f), 2.2f),
                     ("world-seabed-endurance", new Vector2(-3603.0f, 626.0f), new Vector2(-3587.0f, 645.0f), 1.8f),
                     ("world-seabed-willowmere", new Vector2(-2000.0f, 700.0f), new Vector2(-2000.0f, 800.0f), 2.5f),
+                    ("world-seabed-willowmere-faye", new Vector2(-2010.0f, 792.0f), new Vector2(-2036.0f, 797.0f), 1.7f),
+                    ("world-seabed-willowmere-lottie", new Vector2(-1990.0f, 793.0f), new Vector2(-1964.0f, 798.0f), 1.7f),
                     ("world-seabed-sunflowers", new Vector2(-942.0f, -222.0f), new Vector2(-1000.0f, -205.0f), 2.4f),
                     ("world-seabed-rodeo", new Vector2(-930.0f, 270.0f), new Vector2(-1000.0f, 225.0f), 3.0f),
                     ("world-seabed-polo", new Vector2(-2515.0f, -55.0f), new Vector2(-2500.0f, -200.0f), 3.5f),
@@ -1158,6 +1161,17 @@ namespace World.EditorTools
                     cam.transform.position = p;
                     cam.transform.rotation = Quaternion.LookRotation(q - p);
                     Render(cam, Path.Combine(dir, "world-shop-inside-" + who.ToLowerInvariant() + ".png"), 1600, 900);
+                    {
+                        // B1192: close on the painted trade board over the back shelves, so its lettering can be judged
+                        var fov = cam.fieldOfView;
+                        cam.fieldOfView = 38f;
+                        var ps = center - fwd * 0.4f + Vector3.up * (0.18f + 1.8f);
+                        var qs = center - fwd * 5.2f + Vector3.up * (0.18f + 2.4f);
+                        cam.transform.position = ps;
+                        cam.transform.rotation = Quaternion.LookRotation(qs - ps);
+                        Render(cam, Path.Combine(dir, "world-shop-sign-" + who.ToLowerInvariant() + ".png"), 1600, 900);
+                        cam.fieldOfView = fov;
+                    }
                     {
                         // B602: the view back from the counter toward the door (stoves, benches, stockroom doors, windows)
                         var pb = center - fwd * 1.85f + Vector3.up * (0.18f + 1.75f);

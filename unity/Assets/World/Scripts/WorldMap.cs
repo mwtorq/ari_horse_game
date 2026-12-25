@@ -312,7 +312,7 @@ namespace World
                 yaw = Mathf.Atan2(-outward.x, -outward.y) * Mathf.Rad2Deg;
                 // walk out from the door to the first open ground: a big hall's door can sit deep inside its tunnel or
                 // porch (user, Dec 25: "when you go to the stadium, it takes you on the field - and you can't get
-                // out"; B1252), and a search around a point there could end on the pitch inside
+                // out"; B1419), and a search around a point there could end on the pitch inside
                 for (float d = 3f; d <= 45f; d += 2f)
                     if (OpenSpot(pl.doorX + outward.x * d, pl.doorZ + outward.y * d, out RaycastHit doorHit))
                     {

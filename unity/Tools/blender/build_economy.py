@@ -36,7 +36,7 @@ os.makedirs(TEX, exist_ok=True)
 rnd = random.Random(82)
 FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Assets", "Fonts", "Resources", "GameFont", "Signika-Bold.ttf")   # the game font (B700)
 _SF = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "world", "art", "fonts")   # sign fonts (B1190, SIL OFL)
-SIGN_FONTS = {"holtwood": os.path.join(_SF, "HoltwoodOneSC-Regular.ttf"), "fredericka": os.path.join(_SF, "FrederickatheGreat-Regular.ttf"),
+SIGN_FONTS = {"sancreek": os.path.join(_SF, "Sancreek-Regular.ttf"), "fredericka": os.path.join(_SF, "FrederickatheGreat-Regular.ttf"),
               "kalam": os.path.join(_SF, "Kalam-Bold.ttf")}
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -213,7 +213,7 @@ def header_board_png(path):
     base = base.resize((W, W)).crop((0, 300, W, 300 + H))
     paint = Image.new("L", (W, H), 0)
     d = ImageDraw.Draw(paint)
-    f = ImageFont.truetype(SIGN_FONTS["holtwood"], 104)     # wood-type slab, like a hand-painted stand board (B1190)
+    f = ImageFont.truetype(SIGN_FONTS["sancreek"], 112)    # a western display face, like a hand-painted stand board (B1190)
     text = "FARM STAND"
     bw = d.textlength(text, font=f)
     d.text(((W - bw) / 2, 58), text, font=f, fill=255)

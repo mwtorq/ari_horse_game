@@ -3102,6 +3102,15 @@ for k_, (hm_, u_, v_, f_) in enumerate((("House2", -24, 12, 90), ("House3", 24, 
         dx_, dz_ = local((hx_, hz_), f_, 0, 8)
         inns.append({"name": "Willowmere", "x": round(dx_, 2), "z": round(dz_, 2), "y": round(wmy_, 2), "face": round(f_, 1), "price": 8})
 put("StoneWell", Wm_[0], Wm_[1] + 26, r=20, col=2, y=wmy_)
+# Two shops face each other across the green: Faye's general store on the west side, Lottie's tea room on the east.
+for mdl_, nm_, u_, v_, f_ in (("Shop_Faye", "Faye's General Store", -36, 27, 90), ("Shop_Lottie", "Lottie's Tea Room", 36, 28, -90)):
+    sx_, sz_ = Wm_[0] + u_, Wm_[1] + v_
+    store(mdl_, nm_, sx_, sz_, f_, wmy_, "willowmere")
+    hx_, hz_ = local((sx_, sz_), f_, -4.6, 8.6)
+    put("HitchRail", hx_, hz_, r=f_, col=1, y=wmy_)
+    for lx_ in (-2.6, 2.6):
+        fx_, fz_ = local((sx_, sz_), f_, lx_, 5.9)
+        put("FlowerPot", fx_, fz_, r=f_, col=1, y=wmy_ + 0.02)
 for u_, v_, f_ in ((-8, 20, 0), (8, 32, 180)):
     put("Bench", Wm_[0] + u_, Wm_[1] + v_, r=f_, col=1, y=wmy_)
 put("Mailbox", Wm_[0] + 4, Wm_[1] + 2, r=180, col=1)

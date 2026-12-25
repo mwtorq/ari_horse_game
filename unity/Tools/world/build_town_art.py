@@ -111,7 +111,7 @@ def sign_atlas(texts):
     """4 x 28 cells of 512 x 128. Road signs ('Name|0.4 mi', miles on the right) are white painted boards with heavy
     black sans lettering that fills the board, so they read from the saddle at a distance (B291). Shop and farm
     names are cream on dark green paint. '#A' is a dressage letter (black on white, in the cell's left square)."""
-    cw, ch, cols, rows = 512, 128, 4, 40      # 160 cells (B674 city landmarks); the sheet is squeezed to 2048 x 4096 at the end
+    cw, ch, cols, rows = 512, 128, 4, 50      # 200 cells (183 names by Dec 25, 2026); the sheet is squeezed to 2048 x 5120 at the end
     atlas = Image.new("RGB", (cw * cols, ch * rows), (60, 45, 32))
     import numpy as np
     rng = np.random.default_rng(11)
@@ -183,7 +183,7 @@ def sign_atlas(texts):
         else:
             name_block(name, 18, cw - 36, 78, middle=True)
         atlas.paste(cell, (x0, y0))
-    atlas = atlas.resize((cw * cols, 4096), Image.LANCZOS)
+    atlas = atlas.resize((cw * cols, 5120), Image.LANCZOS)   # the same squeeze as 40 rows in 4096
     atlas.save(os.path.join(TEX, "town_sign_diff.png"))
 
 
@@ -5094,6 +5094,13 @@ def main():
                                                            ("Opal", "general", 6.1, "t_siding_sage", "t_roof_red", "t_white")]):
         clear()
         ob, cols = house("Shop_" + first, shop_goods.shop_width(41 + k, theme), shop_goods.shop_depth(41 + k, theme, first), e, wall, roof, True, sh, seed=80 + k, theme=theme, layout=41 + k)
+        export(shop_parts(ob), "Shop_" + first)
+        boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
+    # Willowmere on the old sea bed (B1114): Faye's general store and Lottie's tea room by the green.
+    for k, (first, theme, e, wall, roof, sh) in enumerate([("Faye", "general", 5.9, "t_siding_cream", "t_roof_slate", "t_green"),
+                                                           ("Lottie", "cafe", 6.0, "t_siding_blue", "t_roof_brown", "t_white")]):
+        clear()
+        ob, cols = house("Shop_" + first, shop_goods.shop_width(43 + k, theme), shop_goods.shop_depth(43 + k, theme, first), e, wall, roof, True, sh, seed=90 + k, theme=theme, layout=43 + k)
         export(shop_parts(ob), "Shop_" + first)
         boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
     # keep the entries of models this run did not build (the sea city's, from --mer-only), so a shop rebuild never

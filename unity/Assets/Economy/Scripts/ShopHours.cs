@@ -26,7 +26,7 @@ namespace Economy
         // Everyone who keeps a shop (World/Data/props.json "shops", Dec 24, 2026): their PersonInfo.displayName.
         static readonly System.Collections.Generic.HashSet<string> Owners = new System.Collections.Generic.HashSet<string>
         {
-            "Ada", "Amos", "Bea", "Ben", "Cal", "Clem", "Diego", "Dot", "Earl", "Finn", "Frank", "Gary", "Greta", "Gus", "Gwen", "Hank", "Hazel", "Ida", "Jade", "Juan", "Leo", "Lou", "Marge", "Mark", "Mary", "Milo", "Nell", "Nora", "Otis", "Owen", "Pearl", "Ray", "Rhea", "Rosa", "Ruth", "Tess", "Vera", "Walt", "Wes"
+            "Ada", "Amos", "Bea", "Ben", "Cal", "Clem", "Diego", "Dot", "Earl", "Finn", "Frank", "Gary", "Greta", "Gus", "Gwen", "Hank", "Hazel", "Ida", "Jade", "Juan", "Leo", "Lou", "Marge", "Mark", "Mary", "Milo", "Nell", "Nora", "Otis", "Owen", "Pearl", "Ray", "Rhea", "Rosa", "Ruth", "Tess", "Vera", "Walt", "Wes", "Hal", "Opal", "Faye", "Lottie"
         };
 
         /// <summary>True for a shopkeeper's name (PersonInfo.displayName, such as "Gary"): they keep For()'s hours.</summary>
