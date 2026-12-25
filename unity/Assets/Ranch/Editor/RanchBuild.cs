@@ -426,10 +426,6 @@ namespace Ranch.EditorTools
                     cam.transform.SetPositionAndRotation(player.view.position, player.view.rotation);
                     Render(cam, Path.Combine(dir, $"ranch-sit-{label}.png"), 1280, 720);
                     Debug.Log($"[Ranch] seat still {label}: {model} at {pick.transform.position}, eye {player.view.position.y - player.transform.position.y:0.00} m over the floor");
-                    // and from beside, so the seat and where you sit on it show
-                    cam.transform.position = player.transform.position + face * 2.2f + pick.transform.right * 1.2f + Vector3.up * 1.4f;
-                    cam.transform.LookAt(player.transform.position + Vector3.up * 0.5f);
-                    Render(cam, Path.Combine(dir, $"ranch-sit-{label}-side.png"), 1280, 720);
                     player.StandForStill();
                 }
                 if (body != null) body.enabled = false;
