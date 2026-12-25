@@ -736,7 +736,7 @@ Use those only for testing a branch.
   - On the same dry ground, at a walk too, each hoof leaves a faint pressed print turned the way the horse was heading, which fades away over a minute or so (none in snow or water).
   - Their manes and forelocks bounce with each step and swing out in turns.
   - Manes and tails take the light as soft hair, not as a mass of bright-edged strands, and coats have a soft sheen rather than a polished shine.
-  - At night a white coat takes the moonlight as a cool pale gray, not a glowing lavender.
+  - At night a white coat takes both the moonlight and the night's fill light as a cool pale gray, not a glowing lavender.
   - Standing loose, a horse now and then lifts its head to look at something and paws the ground.
   - A horse left standing for a while rests a hind leg, tipping that hoof onto its toe with the hip dropped, and every half minute or so shifts its weight to rest the other one.
 - **Two barn cats** that get up now and then, walk along the aisle to another spot (moving off and stopping gently, turning on a curve with the head leading), stand and look about, then lower themselves into a sit with the tail curled round, and wash when you are not looking.
