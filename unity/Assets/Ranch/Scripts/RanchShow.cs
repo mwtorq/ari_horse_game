@@ -60,6 +60,7 @@ namespace Ranch
             jumpsSeen = player.Mount.JumpsTaken;
             PlaceOnStart(player.Mount);
             goAt = Time.time + 3f;          // the round begins three seconds after Start
+            player.Mount.holdUntil = goAt;  // and the horse stands on the start spot until then (B1213)
             endAt = goAt + RoundSeconds;
             banner = "Jump as many fences as you can. Clean jumps score most.";
             bannerUntil = Time.time + 5f;
@@ -92,6 +93,7 @@ namespace Ranch
         void Finish(string why)
         {
             running = false;
+            if (player != null && player.Mount != null) player.Mount.holdUntil = 0f;
             string ribbon = score >= 90 ? "Blue ribbon!" : score >= 60 ? "Red ribbon." : score >= 30 ? "Yellow ribbon." : "No ribbon this time.";
             string key = "ranch_show_jump_" + Day;
             int rounds = RanchStore.GetInt(key, 0);

@@ -694,6 +694,7 @@ namespace World.EditorTools
         {
             var cam = ShotCamera(55f, 3500f);
             var forSale = CityMarket.CityMarketPens.StillShow();   // the City Horse Market's horses on show (B1080)
+            forSale.AddRange(WorldTown.LodgingStillShow());        // horses tied out and stalled at the lodgings (B1412)
             try
             {
                 var views = new (string name, Vector2 from, Vector2 to, float eye)[]
@@ -763,6 +764,7 @@ namespace World.EditorTools
                     ("world-city-horse-market-hall", new Vector2(3084.0f, 2981.0f), new Vector2(3117.0f, 2981.0f), 1.8f),
                     ("world-city-horse-market-ring", new Vector2(3109.0f, 2995.5f), new Vector2(3109.0f, 2981.0f), 4.2f),   // from the top of the side stand, down onto the sale ring
                     ("world-city-horse-market-drive", new Vector2(3073.0f, 2942.5f), new Vector2(3117.0f, 2949.0f), 1.8f),   // down the drive between the hall and the barns: traders' canopies, hitching rails
+                    ("world-city-horse-market-farrier", new Vector2(3131.0f, 2935.0f), new Vector2(3153.0f, 2949.0f), 2.0f),   // the farrier and vet shed, the round pen behind it
                     ("world-city-horse-market-barn", new Vector2(3083.5f, 2929.0f), new Vector2(3117.0f, 2929.0f), 1.7f),
                     ("world-city-horse-market-paddocks", new Vector2(3133.0f, 2982.0f), new Vector2(3177.0f, 2975.0f), 2.0f),
                     ("world-city-horse-market-arena", new Vector2(3131.0f, 2938.0f), new Vector2(3157.0f, 2913.0f), 2.2f),
@@ -809,6 +811,7 @@ namespace World.EditorTools
                     ("world-lm-inside-opera-foyer", new Vector2(3672.0f, 3294.5f), new Vector2(3672.0f, 3286.5f), 4.7f),
                     ("world-lm-inside-library", new Vector2(3598.0f, 3638.0f), new Vector2(3598.0f, 3648.0f), 2.9f),
                     ("world-lm-inside-courthouse", new Vector2(3524.0f, 3565.5f), new Vector2(3524.0f, 3576.0f), 3.7f),
+                    ("world-lm-inside-cathedral-west", new Vector2(3302.0f, 3591.0f), new Vector2(3302.0f, 3560.0f), 1.9f),   // the rose window and west piers (B1267)
                     ("world-water-copper-pond", new Vector2(1946.8f, 323.4f), new Vector2(1993.0f, 385.0f), 2.2f),
                     ("world-water-ranger-pond", new Vector2(-535.6f, 3317.4f), new Vector2(-504.4f, 3359.0f), 2.2f),
                     ("world-water-hollis-pond", new Vector2(2331.5f, 1988.2f), new Vector2(2350.0f, 2012.8f), 3.4f),
@@ -938,7 +941,7 @@ namespace World.EditorTools
                     ("world-cave-inside-hill-branch", new Vector2(97.2f, 1349.8f), new Vector2(106.5f, 1343.0f), 1033.14f),
                     ("world-cave-inside-canyon", new Vector2(-2191.7f, -2321.9f), new Vector2(-2201.5f, -2312.8f), 1020.4f),
                     ("world-cave-inside-canyon-branch", new Vector2(-2209.8f, -2309.9f), new Vector2(-2211.0f, -2321.4f), 1018.36f),
-                };
+                }.Concat(WorldTown.LodgingViews()).ToArray();
                 int done = 0;
                 foreach (var v in views)
                 {
@@ -950,8 +953,10 @@ namespace World.EditorTools
                         Reopen();
                         cam = ShotCamera(55f, 3500f);
                         forSale = CityMarket.CityMarketPens.StillShow();
+                        forSale.AddRange(WorldTown.LodgingStillShow());
                     }
                     done++;
+                    if (v.name.StartsWith("world-lodging")) WorldTown.LodgingShowFor(v.name);   // B1412 before/after
                     bool under = v.eye >= 1000f;                 // a cave under the hill: a fixed height, not above the ground
                     var p = new Vector3(v.from.x, under ? v.eye - 1000f : GroundAt(v.from.x, v.from.y) + v.eye, v.from.y);
                     var q = new Vector3(v.to.x, under ? v.eye - 1000.3f : GroundAt(v.to.x, v.to.y) + Mathf.Min(v.eye * 0.6f, 3f), v.to.y);

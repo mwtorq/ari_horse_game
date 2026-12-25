@@ -90,7 +90,7 @@ On any day you choose what to do.
 **The core loop**
 1. **Care:** feed, water, brush, wash and muck out after your horses.
    A well-kept horse is happy and performs.
-   A hungry or thirsty horse won't sprint.
+   A hungry or thirsty horse won't sprint, except in a race lap or barrel round.
 2. **Ride and train:** take your horses out across the land.
    Galloping builds a horse's speed, and clean jumps build its jumping.
    Practice dressage moves anywhere, then ride a marked dressage test.
@@ -132,9 +132,15 @@ There are 33 breeds, from a tiny Falabella to a Shire, six of them common and th
 Sixteen more rare breeds are on the way, for 33 in all (*in progress*, PR 327).
 Wild herds roam the open land a short ride from the ranch.
 A sixth herd of eight roams Wild Horse Flats on the old sea bed, about 2 miles west, moving on to new grass every few minutes.
-Win a wild horse's trust by stroking it (treats and hay speed it up), and ride it home to keep it.
+Win a wild horse's trust by stroking it (treats, hay and grain from your bag speed it up), and ride it home or send it home to a stall from wherever you are to keep it.
+The horse you look at is the one you stroke or get on, and your own horses hang back a few strides while you are with a wild one.
 Rosa's Horse Sales in town has new horses every few days.
 Your horses wait in their own stalls, and you can whistle for one from anywhere in the world.
+A horse you turn out in the home pasture stays out there: it never walks into the barn on its own, and when it gets thirsty it waits by the pasture gate for you to bring it in.
+When you go to bed, at home, at an inn or in camp, every horse of yours is put in its stall for the night, pasture horses too; away from home, the horse you have with you stays by you.
+Every place you can stay the night, from the homesteads and camps to the city hotels, has a hitching rail and a timber box stall by its door.
+When you take a bed with your horse along, you choose: tie it out at the rail for free, or pay 10 to 20 coins more for the stall, where it is fed, watered and brushed overnight.
+In the morning it is still there, tied at the rail or looking out over the stall's hinged gate, which swings open when you lead it out.
 
 **Shows and championships**
 Each sport has a venue out in the countryside, with a host:
@@ -178,7 +184,7 @@ Close by are a small American country town and four neighbor farms (Heather's, A
 Forests and a darker pine forest lie between them.
 Farther out:
 - a big **city** filling the northeast corner, about 1.3 square miles of blocks with towers downtown and lower streets farther out, small parks and 54 landmarks to find: Central Park with its bandshell (climb onto the stage among the band's chairs, a green room behind the shell) and a park café pavilion (a veranda, a café counter under a menu board with cakes under glass, an ice cream freezer, tables with flowers under green lamps, white wainscot and tall windows onto the park, and a boat and bike hire desk with helmets),
-  the City Hall clock tower and City Hall itself (a rotunda lobby with marble slab floors, panelled walls and a coffered ceiling, the city seal inlaid in the floor as a stone compass under a chandelier and four columns, twin marble stairs up to a gallery of past mayors, the clerk's counter, a panelled, carpeted council chamber under a coffered ceiling, with wooden public pews and a dais between flags, the mayor's office with oak floorboards, a bookcase wall, a banker's lamp, a portrait and a sitting corner by the sofa, and a records room of filing cabinets and a map table),
+  the City Hall clock tower and City Hall itself (a rotunda lobby with marble slab floors, panelled walls and a coffered ceiling, the city seal inlaid in the floor as a stone compass under a chandelier and four columns, twin marble stairs up to a gallery of past mayors, the clerk's counter, a panelled, carpeted council chamber under a coffered ceiling with brass pendants over the councillors' desks and portraits of past council presidents beside the city seal, with wooden public pews and a dais between flags, the mayor's office with oak floorboards, a bookcase wall, a banker's lamp, a portrait and a sitting corner by the sofa under a standard lamp, and a records room of filing cabinets and a map table under a green hanging lamp),
   Union Station (a concourse of big pale stone tiles between walls of dressed stone blocks, under tall arched windows, big glowing globe lamps and a timber-beamed ceiling, its name in brass over a big clock between potted palms, with an oak ticket office of four numbered brass-grilled windows under a lettered TICKETS frieze, a departures board, a hanging clock, a round oak and brass information booth under a glowing globe, a compass inlaid in the floor, benches, luggage trolleys, a flower stall, a newsstand and a cafe, with signed doors out to the platforms),
   the Bus Terminal (a tiled waiting hall with a wood dado under high windows, a signed ticket counter, benches with luggage, a departures board, a route map, a clock, travel posters, a coffee kiosk and vending machines, beside numbered covered bus bays where city buses wait, each with doors, window pillars, a lit route sign, mirrors and bumpers),
   the City Museum (a dinosaur skeleton with an info stand in a warm, stone-floored great hall under banners and a lit skylight, a big globe, rose-walled galleries of landscapes and portraits with name cards above a wood dado rail, statues, vases, two suits of armor and a gilded sarcophagus, and a gift shop with its name in gold over the door),
@@ -188,11 +194,11 @@ Farther out:
   the Grand Theater (a foyer with a box office, a bar, wood wainscot with a gilt rail, white pilasters, gilt mirrors, wall sconces, velvet ropes, posters and the doors "to the house"),
   the Opera House (a glass foyer under three gilt chandeliers, with a box office, a cloakroom, red sofas, posters, and stone stairs up both sides to a balcony bar),
   the Observation Tower (a round glass ticket hall at its foot, with photos of the view and a roped way to the lift up),
-  the City Stadium (walk through the turnstiles and a lit tunnel hung with team banners onto the pitch with its goals, corner flags, team benches and scoreboard, ringed by advertising boards and rows of red and blue seats),
+  the City Stadium (walk or ride past the turnstiles through a lit tunnel hung with team banners onto the pitch with its goals, corner flags, team benches and scoreboard, ringed by advertising boards and rows of red and blue seats),
   the Equestrian Center (ride into the indoor arena with its jumps and flower boxes, white rail, dressage letters, schooling mirrors, pale boarded walls, bands of daylight, flags, sponsor boards, lamps hung from the roof, a viewing stand and a judge's box, and walk down the stable row of ten stalls with tack on the wall),
   the City University (a Great Hall with stone flags, plaster walls over wood panelling, tall arched windows, hammer beams, long tables, portraits of past deans, college banners, candle chandeliers, a crest over the dais and a college library with leather sofas, green lamps and a globe, under the bell tower),
   the Botanic Garden (walk into the two glass greenhouse wings: planting beds of leafy plants under young palms, edged with labeled flowers, trailing hanging baskets, potted ferns along the glass, a lily pond and potting tables),
-  Westgate Mall (ten shops with lit name boards and hanging name boards between plaster pilasters, and ten more glazed upper-level shops behind a glass-railed, stone-tiled walkway with benches and palms above them, reached by an escalator at each end of the entrance hall, along a concourse of big pale stone tiles with an inlaid stone compass by the doors, under a long skylight and light strips, with a tiered stone fountain with a brass spout, palms, kiosk carts and a mall map, dress-form mannequins in the windows, and a food court with menus over the counters),
+  Westgate Mall (ten shops with lit name boards and hanging name boards between plaster pilasters, and ten more glazed upper-level shops behind a glass-railed, stone-tiled walkway with benches and palms above them, lit by brass pendants and the glow of the upper shops, with plaster pilasters on the tall wall above and a mall map stand at each far end, reached by an escalator at each end of the entrance hall, along a concourse of big pale stone tiles with an inlaid stone compass by the doors, under a long skylight and light strips, with a tiered stone fountain with a brass spout, palms, kiosk carts and a mall map, dress-form mannequins in the windows, and a food court with menus over the counters),
   the police station (front desk under a badge and flags in a sage-green hall, offices, lockers, a coffee corner, the mounted unit's saddle racks, lost-horse posters, an interview room and a holding cell) and the fire station (three numbered engines in the bay with raked windscreens, roller lockers, ladders, light bars and chrome bumpers, turnout gear, hoses and ladders on the walls, a brass pole and bell, a duty board and a day room with the station dog's bed),
   the City Hospital (pale tiled floors, reception with signs, a waiting room with a TV, magazines, vending machines and wheelchairs, a pharmacy, a ward of curtained beds with drip stands and an exam room),
   the Market Hall (a glass-roofed hall of market stalls: fruit, vegetables, flowers, cheese, bread, fish, honey and more in crates under striped awnings with name boards and scales, and a café at one end),
@@ -234,7 +240,7 @@ Farther out:
   City Hall, the Post Office and the Police Station have stone slab floors instead of checkerboards, and the mall has a gold-edged welcome panel at its doors.
   The lamps in the big halls reach across the whole room, so the far ends of the station, cathedral, mall and arenas are lit too.
   The bank, department store, Union Station, Westgate Mall and City Hall are lit like real rooms: on 4 GB and larger devices their main lamp casts soft shadows, and their floors darken softly toward the walls and corners and under counters, desks, benches, pews and fountains.
-  In all five, warm light spreads softly onto the walls around the sconces, onto the floors and ceilings around the chandeliers, pendants and globe lamps, and onto the floor under the department store's ceiling panels and the mall's light strips, and onto the mall's concourse in front of each lit shop window.
+  In all five, warm light spreads softly onto the walls around the sconces, onto the floors and ceilings around the chandeliers, pendants and globe lamps, onto the desks under the banker's lamps, and onto the floor under the department store's ceiling panels and the mall's light strips, and onto the mall's concourse in front of each lit shop window.
   Each landmark is built in floor-plan pieces, so every room is lit by the lamps above it, also on phones and iPads that light each piece with only three lamps.
   The arena stables have heavy timber posts and ceiling joists, braced stall fronts with kick boards and a ladder up to the hay loft.
   The tower lobbies have a plaster cornice, a dark baseboard and a coffered ceiling of deep beams round the lit panels.
@@ -256,11 +262,16 @@ Farther out:
   The bandshell's band room has a dressing mirror ringed with bulbs, a rail of band jackets, music stands, instrument cases and prints.
   The Convention Center's hall has steel roof trusses on columns, a saw-cut concrete floor, a carpet runner to registration, exit signs and acoustic panels.
   The Majestic Cinema's lobby has a picture-palace carpet with a dark border, a gold pinstripe and small gold and blue lozenges.
+  Its doors to the screens are buttoned red leather with a brass stud border and a round porthole in each leaf.
   The aquarium's ocean tunnel has a blue mosaic walkway lit along its edges in blue, with the glass set on steel sills and framed in panels.
   St. Mary's Cathedral has warm sandstone vault ribs and stained glass in small leaded panes.
+  Its stained glass glows as if lit from outside: each lancet has a deep blue field in a ruby and gold border, three round medallions of haloed saints and a pointed head.
+  The rose window sits whole below the vault, a wheel of twelve ruby and blue petals in sandstone tracery, and the two tower piers inside the west door and the transept wall ends at the crossing are plastered, with a stone plinth on the piers.
   The museum's dinosaur has a shaped skull and stands on a dig bed scattered with fossil pieces, with a bronze name plaque on the plinth.
   In the slimmer office towers the lobby's sofas sit beside the entrance runner instead of on it.
   The Old Town Tavern has framed hunting and horse prints along its back wall and a shelf under its horse brasses.
+  Its back bar holds rows of green, amber, clear and ruby bottles under a green OLD HORSESHOE board with gilt letters, and the bar stools stand on three legs with brass foot rings beside a brass foot rail.
+  Iron lanterns with glass sides and pointed caps hang from the beams.
   The Sports Center arena has folding seats with backs on stems in its stands and a colored ribbon board around the drum.
   The Police Station front desk has a panelled wood front on a dark kick base with a brass badge, steel posts in its glass screen and a speaking slot.
   The police front desk screen, the police entrance glass and the Sports Center trophy case are now clear glass you can see through.
@@ -281,13 +292,19 @@ Farther out:
   The Courthouse hall has stone tiles with slate diamonds across its whole floor and a patterned red runner to the bench.
   The Public Library's tall front windows are clear glass, and a green runner leads from the doors to the loans desk.
   The Opera House foyer has a marble floor with slate diamonds instead of a checkerboard, and a patterned red runner instead of a flat red sheet.
+  Its doors to the stalls are pairs of padded red leather leaves in oak frames, studded in brass, with round windows, push plates and moulded architraves under gilt STALLS signs.
+  Pilasters, framed posters and brass sconces with lit globes stand between them under the balcony, and the runner has a dark border.
   The four tower lobbies (Liberty Tower, Harbor Point, Crown Hotel, Downtown Office Tower) and the City Museum halls have darker grout and small slate diamonds in their stone floors.
   The Post Office hall floor has dark slate diamonds at the tile corners and darker grout, and each clerk window is lettered STAMPS, PARCELS, LETTERS, MONEY or INQUIRIES.
   The Ice Rink's skate hut has lockers with vents, handles and door seams, paper cups by the cocoa urn, and clear front windows.
+  Its walls have a panelled oak dado under warm cream plaster with a picture rail, instead of rough planks floor to ceiling, and the lacing benches stand on turned legs beside ribbed rubber matting.
+  The cocoa stand is an oak counter with a red painted front and a worn top.
   The cinema's candy counter has raised front panels with brass edging, a polished wood top, a dark kick at the floor and brass posts on the popcorn machine.
   The Majestic Cinema's open door leaves and transoms and the City Pool's viewing windows are clear glass you can see through.
   The TV Tower's ticket hall has hanging TICKETS and SOUVENIRS boards, a clear glass case with a brass rail round the tower model, and soft shade under its counters.
+  Its lifts have brushed steel doors with a brass floor dial over each, the shaft has an oak skirting and a moulded band with a brass rail, and the queue runs between brass posts on a sagging red velvet rope.
   The Art Gallery has its name on the red banner out front, a WELCOME board over the front desk, clear front glass, and baseboards on its hanging walls and plinths.
+  Its plinths hold real sculptures: a marble bust, a bronze ring, a marble twist, a bronze horse's head, a tall bronze spindle and a glazed blue urn with a gold band.
   Every city landmark can be walked into from the street on foot: the front steps of the Public Library, the Courthouse, the City Museum and the Opera House are solid stone from the ground up, with no gap between the top step and the doors, and the Observatory's columns stand on a stone porch.
   The Aquarium, the City Wheel platform, the Botanic Garden's two glass wings and the Liberty Monument have steps up their plinths, the Post Office, Concert Hall and Park Pavilion steps meet the edge they climb to, and the Courthouse has nine even steps.
   Union Station has a timber crossing over the rails with steps onto platform two, and the City Museum's side galleries open through their doorways again.
@@ -476,7 +493,7 @@ This is where each point stands:
 | 13 | Free water, hay and grain; horses must eat and drink | Built |
 | 14 | Pasture turnout | Built |
 | 15 | Trailer to far shows | Built (truck and two-horse trailer from Mark's) |
-| 16 | Horse stats: speed, jumping, turn, obedience, calmness | Built |
+| 16 | Horse stats: speed, jumping, turn, obedience, calmness, dressage | Built |
 | 17 | Regular rotating shows | Built (championships every 2 to 5 game days, a Grand Final every 3 game weeks) |
 | 18 | Shows townspeople ask you to do | Partly (favors include jumping) |
 | 19 | Shows at places on the map | Built |
@@ -679,7 +696,8 @@ Use those only for testing a branch.
 - **Realistic coats** for each breed, and random but realistic coats on wild horses.
 - **Name** any horse, including your starting ones.
 - Every horse is a **mare, stallion or gelding**, shown beside its name.
-- **Horse talents and stats:** each horse has speed, jumping, turning, obedience and calmness, shown as bars.
+- **Horse talents and stats:** each horse has speed, jumping, turning, obedience, calmness and dressage, shown as bars.
+  Dressage counts in the dressage test beside obedience and grows with dressage work; every Saddlebred starts well ahead in it, Juan's studs show it on their cards, and a foal takes it from both parents.
   Galloping builds speed and clean jumps build jumping; training raises the rest, which change how sharply a horse turns and how long it lasts.
 - **Paid training:** ride a horse to a trainer and buy a lesson, once a day per horse for each kind.
   June at the training farm north-east of town teaches jumping and dressage (obedience, with a little calmness); Walt and Nell at the two small training tracks east of the ranch run speed sessions.
@@ -693,7 +711,7 @@ Use those only for testing a branch.
   It can be ridden from 4 days old, and its talents mix its parents'.
 - **Wild herds** of 5 to 10 horses roam open ground a short ride from the ranch, kept together by a lead mare (never in town or near buildings).
   A herd of eight lives out on Wild Horse Flats and drifts across it; it is put down only once its land has loaded, so it costs no memory while you are far away.
-  Stroke one about ten times and it trusts you; a treat or hay gets you there sooner.
+  Stroke one about ten times and it trusts you; feeding it gets you there sooner: hay or grain from your arms or your bag (the hay flakes and grain scoops you pack at the barn), and a treat most of all.
   Then ride it home and it stays.
 - **Buying horses:** Rosa's Horse Sales in town is a white shed-row sale barn with a green roof; her horses stand in its five stalls and in a show pen behind the shop, each with a card (breed, coat, kind, price), and her shop screen shows a portrait of each one.
   Her stock changes every three game days: a quiet beginner horse for 200 coins, one horse of each common breed and only now and then a rare one, and she shows only the horses your level may buy.
@@ -704,9 +722,10 @@ Use those only for testing a branch.
   Now and then a homestead where you can stay the night has one or two horses for sale.
   Horses for sale always stand level and square, wherever the horse they were copied from happened to be grazing.
   A new horse goes to the lowest free stall.
-  Horses for sale stand bare, with no saddle or bridle; each card shows the horse's speed, jump, turn, obedience and calm, and the horse comes with those stats; Rosa's pen and Juan's stud barn show only horses your level allows (B494).
-- **Your horses list:** "Horses" on the three-dot list shows every horse you own with its name, breed, stats, the day it became yours, what you paid and what it could be sold for.
+  Horses for sale stand bare, with no saddle or bridle; each card shows the horse's speed, jump, turn, obedience, calm and dressage, and the horse comes with those stats; Rosa's pen and Juan's stud barn show only horses your level allows (B494).
+- **Your horses list:** "Horses" on the three-dot list shows every horse you own with a small picture of it as it looks now, its name, breed, stats, the day it became yours, what you paid and what it could be sold for.
   Each horse has a Sell button; better stats and more training mean a better price.
+  A horse you tamed from the wild sells for more when it is of a rare breed: a rare wild horse always fetches more than a common one.
   Your first horse can be sold too, but you always keep at least one horse (B494).
 - **Call your horse** from anywhere with a whistle (a "Which horse?" list opens when you own more than one).
   It comes at the pace the distance needs and stands beside you ready to ride; a horse far away, in a stall or blocked comes round out of sight behind you first.
@@ -714,6 +733,7 @@ Use those only for testing a branch.
 - **Your horse stays with you:** get off and it stands close and walks after you.
   Standing horses carry their heads straight.
   **Stable all** on the three-dot list sends every horse you own to its stall, and in the evening, horses loose near the barn take themselves in.
+  **Turn out all** on the same list sends every horse at home out to the pasture, and beside a horse in its stall a **To pasture** button walks it out of the stall, out of the barn and into the pasture.
 - **Truck and two-horse trailer** (Mark's, 950 coins, level 4): load two horses at the ramp and drive the rig yourself, or use "Drive to..." as a shortcut to any place you have found.
   Left away from the ranch overnight, the truck and trailer (and the family car) are back at the ranch in the morning.
   Driving plays an engine and road sound that rises with speed, and the truck stops at trees instead of driving through them.
@@ -725,7 +745,7 @@ Use those only for testing a branch.
   No on-screen stick.
   Riding shows only faster, slower, jump, get off and dressage (with its moves beside them), plus Menu, Bag and the three dots; every button uses one text size.
 - **Gaits** with planted hooves: walk, trot, posting trot in an English saddle (the rider rises on every other beat; in a Western saddle or bareback she sits the jog), canter and gallop, built for each horse, and **sprint** as the step above the gallop.
-  Sprint drains an energy bar that refills when you ease off; a hungry or thirsty horse can walk, trot, canter and gallop but can't sprint until it is fed and watered.
+  Sprint drains an energy bar that refills when you ease off; a hungry or thirsty horse can walk, trot, canter and gallop but can't sprint until it is fed and watered (in a race lap or barrel round it can, for a shorter burst).
   **(Riding checked on device: "riding works"; rider fit: "legs and rider are better now".)**
   The rider rides with a little bend in the knee, the heel under the hip, and looks level between the ears.
 - **Speed arrows:** an up arrow and a down arrow step the horse up or down a gait; the keyboard arrow keys do the same.
@@ -759,12 +779,14 @@ Use those only for testing a branch.
   Starting any show puts you on its start spot.
 - **Stall gates:** every stall gate in the old barn hangs and swings; the worn ones only look old until you mend and paint them.
 - **Send a wild horse home:** once a wild horse trusts you fully, "Send to stall" puts it in a free stall in your barn without riding it home.
+  After you have ridden it, **Send home** on the three-dot list does the same from anywhere in the world, whether you are riding it, leading it or standing beside it (you get off first).
 - **Calmer wild herds:** wild horses amble slowly, each at its own pace, and let you walk up on foot; only a horse ridden at speed sends them off.
 - **Swimming in the sea city:** ridden under the sea, your horse swims off the sea bed in slow paddling strokes instead of walking; on foot you swim too, and Dive and Up take you lower or higher.
 - **Jumping** from a trot or faster: the Jump button acts on the touch and the horse leaves the ground within a fifth of a second.
   A **timing bar** shows the takeoff window: press Jump in the green for a clean jump and its bonus; outside it, the top rail falls.
   If you don't press, the horse squares itself to the fence and takes it by itself, without the bonus.
   Asked from a walk, it picks up a canter first.
+  Out on the land your horse jumps what lies ahead too: a fallen log, a rock, a paddock fence or a hedge up to about 4 feet, when you press Jump about a stride and a half before it with room to land beyond.
 - **Dressage in free play:** pressing Dressage while riding starts a passage, a slow, springy trot with each leg lifted high.
   It also gives piaffe (the same lifted trot in place), canter pirouettes left and right, and collected walk, trot and canter.
 - **Into the stall:** inside the barn the Jump button becomes a stall button, and the horse walks itself in on a wide curve across the aisle, its forehand swinging round its hindquarters and its head leading the turn, and turns round inside to face the aisle.
@@ -787,7 +809,7 @@ Use those only for testing a branch.
   The food room holds 32 weathered bales in sun-faded tan straw shades, and the stack shrinks bale by bale as you take hay or pack flakes for the trail.
   Buy a bale at Mary's or Frank's (10 coins) and it is delivered straight to the stack.
 - **Feed boosts** from Mary's Treats: sweet feed and electrolytes for a horse that works hard.
-- **Water:** the hand pump fills the trough, and horses drink by themselves.
+- **Water:** the hand pump fills the trough, and horses drink by themselves: a thirsty loose horse walks to a filled trough, and any horse of yours that stands at it, led or ridden up, lowers its head and drinks until it has had enough.
   The pump button stays up when a horse is standing next to you.
   A full horse's water lasts about two and a half game days at rest.
   A **hose** on a reel at the barn's back wall reaches the trough and the stall buckets.
@@ -848,7 +870,7 @@ Use those only for testing a branch.
   The station, bus terminal, hospital, police and fire stations, hotel, apartments, parking garage, plazas and the horse barns never close.
   Shopkeepers arrive a quarter hour before their shop opens and leave a quarter hour after it closes, and anyone inside at closing time can still walk out.
   Nobody is ever called away while you can see them: a show host who is still standing or walking off after their hours still counts as there, and only once they have gone out of sight does the show say they have gone home.
-  On a championship or Grand Final day the show hosts stay at the show grounds all day, from an hour before it opens until the grounds close at 8 PM.
+  The show hosts keep the show grounds' hours, in before 8 AM and out after 8 PM, so a show is never open while its host has gone home, and on a championship or Grand Final day they are there from an hour before it opens.
   In town:
   - **Mary's Treats:** horse treats, carrots and sugar cubes (wild horses warm to them),
     sweet feed, electrolytes, power grain, energy mash, spring water, calm tea, gallop and spring-step elixirs, a trail snack, apples and pink lemonade for you, hay bales delivered to your barn, mer treats once you own a mer-horse;
@@ -895,11 +917,12 @@ Use those only for testing a branch.
 
 ### Shows and championships
 - **Shows start with their host:** talk to the person who runs the show and press Start; the round begins after a 3, 2, 1 count with your horse set on the line.
+  Your horse stands still on the line through the count: it can't walk off, turn, back up or jump before the clock starts.
   The show grounds run rounds from 8 AM and close by 8 PM, a show waits while its host has gone home, and nothing starts that cannot finish before midnight.
 - **Jumping round** at the jump ring with Hilary: 90 seconds, 10 points for a clean jump and 2 for a rail down, ribbons at 30, 60 and 90 points.
 - **Race lap** at the racetrack with Bob and **barrel round** at the barrel pen with Olivia, timed.
-  Sprint lasts a third longer during a race lap or barrel round.
-  In the barrel round a held **Tight turn** button swings the horse round the barrel faster.
+  Sprint lasts a third longer during a race lap or barrel round, and you can always sprint there, even on a hungry or thirsty horse, though its sprint runs out sooner (about 60% as long).
+  In the barrel round your horse turns like a real barrel horse: at a lope or gallop a full turn wraps the barrel on a circle about 3 m from the barrel, checking its speed into the turn, and a held **Tight turn** button swings it round faster still.
 - **Dressage test** at the dressage arena with Abby: start near the letter A and ride 5 movements (trot to X, halt and salute, piaffe, collected canter, collected walk to C), one prompt at a time, each marked out of 10, with ribbons at 70, 62 and 55 percent.
   The arena letters are large boards, and the one to ride to is lit.
   On championship days a **freestyle** class lets you pick three or more movements yourself, marked for accuracy.
@@ -1026,6 +1049,7 @@ Use those only for testing a branch.
   Leo's Diner has red leather booths with chrome-edged tables on a checkered floor, and chrome stools along the counter.
   Vera's Vet Clinic is a city clinic and pharmacy, with white steel shelving bays of medicines, stainless exam tables with stools and a waiting row of benches by the windows.
   Cal's Café has round bistro tables on iron pedestals with bentwood chairs and glass pastry cases of cakes and croissants by the windows, on a tiled floor.
+  Ida's Horse Feed stacks its sacks in blue steel pallet racks with red beams, two levels high, between floor stacks on a sealed concrete floor.
   Finn's Farrier is a farrier's trade supply, with steel shelving bays of horseshoes and cartons and anvils for sale on banded oak stumps, each with a horn, a waist and a hardy hole, on a sealed concrete floor under rows of glowing ceiling panels.
   Their ceilings are flat and plastered with a crown molding, and the supermarket, feed warehouse and vet clinic have rows of glowing ceiling panels.
   The walls show their age, with soot, rain streaks and dirt on the brick, render and concrete, and a dark stone plinth runs along the foot of each storefront.
@@ -1037,7 +1061,7 @@ Use those only for testing a branch.
   The Crown Hotel (20 coins) and the City Horse Market's bunkhouse (10 coins) also put you up for the night.
 - **City Horse Market grounds**: four city blocks behind a fence and a timber gate with the market's name, where the country road ends.
   Inside: the market office (where you buy),
-  a brick sale hall with brick piers, a round gable window and tall sash windows across its front, limewashed inside with a whitewashed board ceiling and a packed earth floor, lit by bright hanging lamps and a row of high windows down each side, under a roof with clear panels along the ridge, with a sawdust auction ring, tiered stands split by an aisle from the doors, the auctioneer's box and the sale board, two stable barns with board hayloft ceilings and 48 stalls behind hinged doors on posts, four paddocks of dry, trodden grass with hay feeders and troughs, a fenced try-out arena with jumps and a covered viewing stand, a round pen, the farrier and vet shed, an open hay barn stacked with bales, covered wash racks, a bunkhouse with bunk beds where a night costs 10 coins, and parked trucks and horse trailers.
+  a brick sale hall with brick piers, a round gable window and tall sash windows across its front, limewashed inside with a whitewashed board ceiling and a packed earth floor, lit by bright hanging lamps and a row of high windows down each side, under a roof with clear panels along the ridge, with a sawdust auction ring, tiered stands split by an aisle from the doors, the auctioneer's box and the sale board, two stable barns with board hayloft ceilings and 48 stalls behind hinged doors on posts, four paddocks of dry, trodden grass with hay feeders and troughs, a fenced try-out arena with a course of show jumps (verticals, an oxer, a painted wall and a cross-rail) and a covered viewing stand, a round pen, the board-and-batten farrier and vet shed with its forge chimney, anvil and tool rack, an open hay barn stacked with bales, covered wash racks, a bunkhouse with bunk beds where a night costs 10 coins, and parked trucks and horse trailers.
   Down the drive between the sale hall and the barns, traders sell tack, feed, blankets, boots and ropes from striped canopies, with barrels, benches and hitching rails with water troughs, where some of the horses for sale stand tied.
   Its sixteen horses for sale stand around the grounds, each with a card when you walk up.
   Traveling there from the map brings you to the front gate, facing in.
@@ -1062,7 +1086,7 @@ Use those only for testing a branch.
   They show on the map once you have found the sea city.
   Schools of small silvery fish circle over the city.
 - **Fast travel:** tap a gold place on the map and "Travel here"; your horse comes along, and you arrive on open ground, never inside a fountain or pen.
-  A city landmark such as Westgate Mall is reached outside its front door, facing it.
+  A city landmark such as Westgate Mall or the City Stadium is reached on the street outside its front door, facing it, never on the field or floor inside.
   The buildings, fountains and pens at the far place are loaded before the arrival spot is picked, so even the first trip to a place never lands you in a fountain or a wall.
   You can walk and ride all the way to the far corners of the world, including the north-east end of the city, without being set back.
 - **Unlock every place:** tap the World Map's title row (left of the "Whole world" button) seven times quickly, and every place on the map shows as found and can be traveled to, with the fog cleared; the hidden sea city stays secret.
