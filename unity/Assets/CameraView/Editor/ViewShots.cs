@@ -597,7 +597,16 @@ namespace CameraView.EditorTools
         /// which a real horse can't do and which pulled the camera in to 0.2 m for nothing.</summary>
         static Vector3[] Unjam(string name, Vector3[] path, Transform horse, Transform rider)
         {
-            var o = (Vector3[])path.Clone();
+            // Every 2 m along the way, not only at the corners: in cave 2 the straight runs between lanterns
+            // still cut through the rock (32 frames, run 51749350688).
+            var fine = new System.Collections.Generic.List<Vector3>();
+            for (int i = 0; i + 1 < path.Length; i++)
+            {
+                int n = Mathf.Max(1, Mathf.CeilToInt(Vector3.Distance(path[i], path[i + 1]) / 2f));
+                for (int k = 0; k < n; k++) fine.Add(Vector3.Lerp(path[i], path[i + 1], k / (float)n));
+            }
+            fine.Add(path[path.Length - 1]);
+            var o = fine.ToArray();
             int moved = 0;
             Vector3 head = new Vector3(0f, 1.95f, 0f);
             for (int i = 0; i < o.Length; i++)
