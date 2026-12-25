@@ -1149,6 +1149,17 @@ namespace World.EditorTools
                     cam.transform.rotation = Quaternion.LookRotation(q - p);
                     Render(cam, Path.Combine(dir, "world-shop-inside-" + who.ToLowerInvariant() + ".png"), 1600, 900);
                     {
+                        // B1192: close on the painted trade board over the back shelves, so its lettering can be judged
+                        var fov = cam.fieldOfView;
+                        cam.fieldOfView = 38f;
+                        var ps = center - fwd * 0.4f + Vector3.up * (0.18f + 1.8f);
+                        var qs = center - fwd * 5.2f + Vector3.up * (0.18f + 2.4f);
+                        cam.transform.position = ps;
+                        cam.transform.rotation = Quaternion.LookRotation(qs - ps);
+                        Render(cam, Path.Combine(dir, "world-shop-sign-" + who.ToLowerInvariant() + ".png"), 1600, 900);
+                        cam.fieldOfView = fov;
+                    }
+                    {
                         // B602: the view back from the counter toward the door (stoves, benches, stockroom doors, windows)
                         var pb = center - fwd * 1.85f + Vector3.up * (0.18f + 1.75f);
                         var qb = center + fwd * 4.5f + Vector3.up * (0.18f + 0.9f);
