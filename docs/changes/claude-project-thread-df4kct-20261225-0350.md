@@ -1,3 +1,0 @@
-## backlog: Open
-| B1277 | Post Office queue lane: bordered red runner and brass posts with a sagging velvet rope (was a bare floor lane) | built: PR into ongoing (thread "Make city interiors realistic, part 3") | Coordinator | 2026-12-25 | Next-weakest interior pass | B760 |
-| B1278 | Tower lobby seating (Liberty Tower, Harbor Point, Crown Hotel, Downtown Office Tower): bordered rug, oak coffee table with glass top, books and brass bowl, side tables with lit lamps (was a dark glass table on bare stone) | built: PR into ongoing (thread "Make city interiors realistic, part 3") | Coordinator | 2026-12-25 | Next-weakest interior pass | B760 |
