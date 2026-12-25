@@ -886,13 +886,13 @@ namespace CityLife.EditorTools
         // the Public Library and the City Museum. (x, z, children, grown-ups)
         static readonly Vector4[] PlaySpots =
         {
-            new Vector4(3709f, 3590f, 4, 1), new Vector4(3690f, 3548f, 2, 1), new Vector4(3730f, 3545f, 2, 1),
+            new Vector4(3709f, 3590f, 6, 1), new Vector4(3690f, 3548f, 2, 1), new Vector4(3730f, 3545f, 2, 1),
             new Vector4(3598f, 3612f, 2, 1), new Vector4(3820f, 3538f, 2, 1),
         };
         // Where the children at the playground (the first spot) stand: by the swings, at the foot of the slide ladder,
         // at an end of the seesaw and in the sandbox; the grown-up stands back where they can see them all.
-        static readonly Vector3[] PlayAt = { new Vector3(-3.3f, 0f, 1.1f), new Vector3(2.6f, 0f, -1.5f), new Vector3(1.55f, 0f, 3.6f),
-            new Vector3(-0.6f, 0f, -3.0f), new Vector3(-1.2f, 0f, -0.2f) };
+        static readonly Vector3[] PlayAt = { new Vector3(-4.1f, 0f, -0.6f), new Vector3(-2.5f, 0f, -0.6f), new Vector3(-1.1f, 0f, 3.1f),
+            new Vector3(1.5f, 0f, 3.1f), new Vector3(2.8f, 0f, -2.0f), new Vector3(-0.3f, 0f, -2.9f), new Vector3(-1.7f, 0f, 0.9f) };
         static readonly string[] KidBodies = { "Female_Child_01", "Male_Child_01", "Female_Child_02", "Male_Child_02" };
         static readonly string[] ParentBodies = { "Female_Adult_02", "Male_Adult_09", "Female_Adult_15", "Male_Adult_17", "Female_Adult_17" };
         public const string KidsRoot = "CityKids";
@@ -907,7 +907,9 @@ namespace CityLife.EditorTools
             root.position = new Vector3(3709f, 0f, 3561f);
             var rnd = new System.Random(1416);
             int placed = 0, kid = 0, grown = 0;
-            Playground(root, new Vector3(PlaySpots[0].x, 0f, PlaySpots[0].y));
+            Vector3 pc = new Vector3(PlaySpots[0].x, 0f, PlaySpots[0].y);
+            CityPlay play = Ground(ref pc) ? CityPlayground.Build(root, pc) : null;
+            var swingKids = new List<Animator>(); var seesawKids = new List<Animator>();
             for (int si = 0; si < PlaySpots.Length; si++)
             {
                 var sp = PlaySpots[si];
@@ -932,148 +934,29 @@ namespace CityLife.EditorTools
                     var tint = go.AddComponent<People.PersonTint>();
                     tint.hair = (float)rnd.NextDouble() * 2f - 1f;
                     var w = go.GetComponent<People.PersonWander>();
+                    // At the playground: two on the swings, two on the seesaw and one on the slide, moved by CityPlay;
+                    // one digs in the sandbox and the grown-up watches.
+                    if (si == 0 && play != null && child && k < 5)
+                    {
+                        if (w != null) UnityEngine.Object.DestroyImmediate(w);
+                        w = null;
+                        var an = go.GetComponent<Animator>();
+                        an.applyRootMotion = false;
+                        an.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                        if (k < 2) swingKids.Add(an); else if (k < 4) seesawKids.Add(an); else play.slideKid = an;
+                    }
                     if (w != null)
                     {
                         // Children run about a wider patch; the grown-up keeps near and watches.
-                        w.radius = child ? (si == 0 ? 2.5f : 1.6f) : 1.2f;
+                        w.radius = child ? (si == 0 ? 0.6f : 1.6f) : 1.2f;
                         w.hours = People.PersonWander.HoursFor(child ? "" : "background", child, 1416 + placed);
                         if (!child) w.hours = new Vector2(w.hours.x, Mathf.Min(w.hours.y, 18.5f));
                     }
                     placed++;
                 }
             }
+            if (play != null) { play.swingKids = swingKids.ToArray(); play.seesawKids = seesawKids.ToArray(); }
             return placed;
-        }
-
-        // ------------------------------------------------------------------ playground (B1416)
-
-        static readonly Dictionary<string, Material> playMats = new Dictionary<string, Material>();
-
-        static Material PlayMat(string name, Color c, float smooth, float metal = 0f)
-        {
-            if (playMats.TryGetValue(name, out var m) && m != null) return m;
-            var sh = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
-            m = new Material(sh) { name = "CityPlay_" + name };
-            m.SetColor("_BaseColor", c);
-            m.SetFloat("_Smoothness", smooth);
-            m.SetFloat("_Metallic", metal);
-            playMats[name] = m;
-            return m;
-        }
-
-        /// <summary>One piece of the playground from a Unity primitive: centred at local, rotated, sized, no collider.</summary>
-        static Transform Part(Transform parent, PrimitiveType type, Vector3 local, Vector3 euler, Vector3 size, Material mat)
-        {
-            var go = GameObject.CreatePrimitive(type);
-            UnityEngine.Object.DestroyImmediate(go.GetComponent<Collider>());
-            go.name = "Play_" + type;
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = local;
-            go.transform.localRotation = Quaternion.Euler(euler);
-            go.transform.localScale = size;
-            go.GetComponent<MeshRenderer>().sharedMaterial = mat;
-            return go.transform;
-        }
-
-        /// <summary>A post or bar between two local points (a Unity cylinder is 2 m tall at scale 1).</summary>
-        static void Bar(Transform parent, Vector3 a, Vector3 b, float r, Material mat)
-        {
-            var t = Part(parent, PrimitiveType.Cylinder, (a + b) * 0.5f, Vector3.zero, new Vector3(r * 2f, Vector3.Distance(a, b) * 0.5f, r * 2f), mat);
-            t.localRotation = Quaternion.FromToRotation(Vector3.up, (b - a).normalized);
-        }
-
-        /// <summary>A park playground on a bark-mulch pad edged with timber: a steel A-frame swing set with two
-        /// rubber belt seats on chains, a slide (ladder, deck with hand rails, a yellow chute with raised sides), a
-        /// seesaw and a timber sandbox. Built from primitives at scene build time, no colliders.</summary>
-        static void Playground(Transform parent, Vector3 c)
-        {
-            if (!Ground(ref c)) return;
-            var root = new GameObject("CityPlayground").transform;
-            root.SetParent(parent, true);
-            root.position = c;
-            var mulch = PlayMat("Mulch", new Color(0.36f, 0.25f, 0.16f), 0.05f);
-            var timber = PlayMat("Timber", new Color(0.47f, 0.36f, 0.24f), 0.15f);
-            var steel = PlayMat("SteelGreen", new Color(0.13f, 0.32f, 0.2f), 0.45f, 0.5f);
-            var chain = PlayMat("Chain", new Color(0.55f, 0.56f, 0.57f), 0.6f, 0.9f);
-            var rubber = PlayMat("Rubber", new Color(0.06f, 0.06f, 0.06f), 0.2f);
-            var plastic = PlayMat("SlideYellow", new Color(0.86f, 0.66f, 0.12f), 0.55f);
-            var red = PlayMat("PaintRed", new Color(0.58f, 0.13f, 0.1f), 0.4f);
-            var sand = PlayMat("Sand", new Color(0.78f, 0.7f, 0.53f), 0.05f);
-
-            // The pad, sunk a little into the lawn so its edge doesn't float, with a timber edge round it.
-            Part(root, PrimitiveType.Cube, new Vector3(0f, 0.01f, 0f), Vector3.zero, new Vector3(11f, 0.06f, 9.4f), mulch);
-            foreach (var (pos, sz) in new[] { (new Vector3(0f, 0.06f, 4.75f), new Vector3(11.2f, 0.14f, 0.12f)), (new Vector3(0f, 0.06f, -4.75f), new Vector3(11.2f, 0.14f, 0.12f)),
-                                               (new Vector3(5.55f, 0.06f, 0f), new Vector3(0.12f, 0.14f, 9.4f)), (new Vector3(-5.55f, 0.06f, 0f), new Vector3(0.12f, 0.14f, 9.4f)) })
-                Part(root, PrimitiveType.Cube, pos, Vector3.zero, sz, timber);
-
-            // Swing set: two A-frames of steel tube 3.4 m apart, a top bar at 2.4 m, two seats.
-            Vector3 sw = new Vector3(-3.3f, 0f, -0.6f);
-            const float top = 2.4f;
-            foreach (float x in new[] { -1.7f, 1.7f })
-            {
-                Bar(root, sw + new Vector3(x, 0f, -0.75f), sw + new Vector3(x, top, 0f), 0.04f, steel);
-                Bar(root, sw + new Vector3(x, 0f, 0.75f), sw + new Vector3(x, top, 0f), 0.04f, steel);
-            }
-            Bar(root, sw + new Vector3(-1.8f, top, 0f), sw + new Vector3(1.8f, top, 0f), 0.05f, steel);
-            foreach (float x in new[] { -0.8f, 0.8f })
-            {
-                float seatY = 0.5f;
-                Bar(root, sw + new Vector3(x - 0.22f, top, 0f), sw + new Vector3(x - 0.22f, seatY, 0f), 0.008f, chain);
-                Bar(root, sw + new Vector3(x + 0.22f, top, 0f), sw + new Vector3(x + 0.22f, seatY, 0f), 0.008f, chain);
-                Part(root, PrimitiveType.Cube, sw + new Vector3(x, seatY, 0f), Vector3.zero, new Vector3(0.5f, 0.03f, 0.17f), rubber);
-            }
-
-            // Slide: a 1.5 m deck on four posts, a ladder up the back, rails round the deck and the chute down the front.
-            Vector3 sl = new Vector3(2.8f, 0f, 0f);
-            const float deck = 1.5f;
-            foreach (var o in new[] { new Vector3(-0.45f, 0f, -0.45f), new Vector3(0.45f, 0f, -0.45f), new Vector3(-0.45f, 0f, 0.45f), new Vector3(0.45f, 0f, 0.45f) })
-                Bar(root, sl + o, sl + o + Vector3.up * (deck + 0.9f), 0.045f, steel);
-            Part(root, PrimitiveType.Cube, sl + new Vector3(0f, deck, 0f), Vector3.zero, new Vector3(1f, 0.05f, 1f), timber);
-            foreach (float x in new[] { -0.45f, 0.45f }) Bar(root, sl + new Vector3(x, deck + 0.9f, -0.45f), sl + new Vector3(x, deck + 0.9f, 0.45f), 0.03f, steel);
-            Bar(root, sl + new Vector3(-0.45f, deck + 0.9f, -0.45f), sl + new Vector3(0.45f, deck + 0.9f, -0.45f), 0.03f, steel);
-            foreach (float x in new[] { -0.45f, 0.45f })
-            {
-                Bar(root, sl + new Vector3(x, deck + 0.45f, -0.45f), sl + new Vector3(x, deck + 0.45f, 0.45f), 0.025f, steel);
-                Bar(root, sl + new Vector3(x * 0.6f, 0f, -1.05f), sl + new Vector3(x * 0.6f, deck + 0.3f, -0.47f), 0.03f, steel);
-            }
-            for (int r = 1; r <= 5; r++)
-            {
-                float t = r / 6f;
-                Vector3 m = Vector3.Lerp(new Vector3(0f, 0f, -1.05f), new Vector3(0f, deck + 0.3f, -0.47f), t);
-                Bar(root, sl + m + new Vector3(-0.27f, 0f, 0f), sl + m + new Vector3(0.27f, 0f, 0f), 0.02f, steel);
-            }
-            Vector3 c0 = sl + new Vector3(0f, deck - 0.02f, 0.5f), c1 = sl + new Vector3(0f, 0.3f, 3.0f);
-            Vector3 dir = (c1 - c0); float clen = dir.magnitude;
-            var chute = new GameObject("Play_Chute").transform;
-            chute.SetParent(root, false);
-            chute.localPosition = (c0 + c1) * 0.5f;
-            chute.localRotation = Quaternion.LookRotation(dir.normalized, Vector3.up);
-            Part(chute, PrimitiveType.Cube, Vector3.zero, Vector3.zero, new Vector3(0.55f, 0.03f, clen), plastic);
-            Part(chute, PrimitiveType.Cube, new Vector3(-0.29f, 0.09f, 0f), Vector3.zero, new Vector3(0.04f, 0.2f, clen), plastic);
-            Part(chute, PrimitiveType.Cube, new Vector3(0.29f, 0.09f, 0f), Vector3.zero, new Vector3(0.04f, 0.2f, clen), plastic);
-            Part(root, PrimitiveType.Cube, c1 + new Vector3(0f, -0.02f, 0.25f), Vector3.zero, new Vector3(0.55f, 0.03f, 0.5f), plastic);
-            Bar(root, c1 + new Vector3(0f, 0f, 0.4f), c1 + new Vector3(0f, -0.3f, 0.4f), 0.03f, steel);
-
-            // Seesaw: a red plank on a steel pivot, tipped down at one end, with a handle at each seat.
-            Vector3 ss = new Vector3(0.2f, 0f, 3.1f);
-            Part(root, PrimitiveType.Cube, ss + new Vector3(0f, 0.22f, 0f), Vector3.zero, new Vector3(0.18f, 0.44f, 0.35f), steel);
-            var plank = new GameObject("Play_Seesaw").transform;
-            plank.SetParent(root, false);
-            plank.localPosition = ss + new Vector3(0f, 0.47f, 0f);
-            plank.localRotation = Quaternion.Euler(0f, 0f, -11f);
-            Part(plank, PrimitiveType.Cube, Vector3.zero, Vector3.zero, new Vector3(3.2f, 0.06f, 0.26f), red);
-            foreach (float x in new[] { -1.15f, 1.15f })
-            {
-                Bar(plank, new Vector3(x, 0.03f, 0f), new Vector3(x, 0.33f, 0f), 0.02f, steel);
-                Bar(plank, new Vector3(x, 0.33f, -0.14f), new Vector3(x, 0.33f, 0.14f), 0.02f, steel);
-            }
-
-            // Sandbox: a timber frame with sand inside.
-            Vector3 sb = new Vector3(-0.6f, 0f, -3.1f);
-            Part(root, PrimitiveType.Cube, sb + new Vector3(0f, 0.08f, 0f), Vector3.zero, new Vector3(2.3f, 0.1f, 1.9f), sand);
-            foreach (var (pos, sz) in new[] { (new Vector3(0f, 0.13f, 1f), new Vector3(2.5f, 0.26f, 0.14f)), (new Vector3(0f, 0.13f, -1f), new Vector3(2.5f, 0.26f, 0.14f)),
-                                               (new Vector3(1.2f, 0.13f, 0f), new Vector3(0.14f, 0.26f, 1.9f)), (new Vector3(-1.2f, 0.13f, 0f), new Vector3(0.14f, 0.26f, 1.9f)) })
-                Part(root, PrimitiveType.Cube, sb + pos, Vector3.zero, sz, timber);
         }
 
         /// <summary>Lawn or paving under p: the highest hit that isn't a roof or awning (more than 1.5 m above the
@@ -1102,7 +985,7 @@ namespace CityLife.EditorTools
             var cl = UnityEngine.Object.FindFirstObjectByType<CityLife>(FindObjectsInactive.Include);
             var cam = Camera.main;
             if (cl == null || cam == null || cl.nodes.Length == 0) { Debug.Log("[CityLife] stills skipped"); return; }
-            string[] names = { "city-life-street.png", "city-life-crossing.png", "city-life-rider.png", "city-life-bus.png", "city-life-shelter.png", "city-life-kids.png", "city-life-kids-before.png" };
+            string[] names = { "city-life-street.png", "city-life-crossing.png", "city-life-rider.png", "city-life-bus.png", "city-life-shelter.png", "city-life-kids.png", "city-life-kids-before.png", "city-life-swings.png" };
             if (!names.Any(n => Ranch.EditorTools.ShotFilter.Want(Path.Combine(dir, n)))) return;
             // The crossing nearest the city center with streets on all four sides.
             int node = -1; float best = float.MaxValue;
@@ -1273,9 +1156,32 @@ namespace CityLife.EditorTools
                     kids.SetActive(false);
                     Render(render, cam, dir, names[6]);
                     kids.SetActive(true);
+                    var play = kids.GetComponentInChildren<CityPlay>(true);
+                    var playing = new HashSet<Animator>();
+                    if (play != null)
+                    {
+                        foreach (var a in play.swingKids) playing.Add(a);
+                        foreach (var a in play.seesawKids) playing.Add(a);
+                        if (play.slideKid != null) playing.Add(play.slideKid);
+                    }
                     float k = 0f;
-                    foreach (var a in kids.GetComponentsInChildren<Animator>(true)) { Bake(a, k, baked, hidden); k += 0.37f; }
+                    foreach (var a in kids.GetComponentsInChildren<Animator>(true)) { if (!playing.Contains(a)) Bake(a, k, baked, hidden); k += 0.37f; }
+                    // Two moments: the slide child halfway down the chute, then (closer, by the swings) walking back round.
+                    var bakedPlay = new List<GameObject>();
+                    var hiddenPlay = new List<SkinnedMeshRenderer>();
+                    PosePlay(play, playing, 10.6f, bakedPlay, hiddenPlay);
                     Render(render, cam, dir, names[5]);
+                    if (play != null)
+                    {
+                        Unbake(bakedPlay, hiddenPlay);
+                        PosePlay(play, playing, 3.3f, bakedPlay, hiddenPlay);
+                        Vector3 sw = play.transform.TransformPoint(CityPlayground.SwingAt);
+                        cam.fieldOfView = 45f;
+                        cam.transform.position = sw + play.transform.right * 3.6f + play.transform.forward * 4.2f + Vector3.up * 1.4f;
+                        cam.transform.LookAt(sw + Vector3.up * 0.9f);
+                        Render(render, cam, dir, names[7]);
+                    }
+                    baked.AddRange(bakedPlay); hidden.AddRange(hiddenPlay);
                 }
             }
             catch (Exception e) { Debug.LogWarning("[CityLife] stills failed: " + e); }
@@ -1330,6 +1236,61 @@ namespace CityLife.EditorTools
                 anim.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
             }
             catch (Exception e) { Debug.LogWarning("[CityLife] walker pose skipped: " + e.Message); }
+        }
+
+        /// <summary>The playground at time t: swings and seesaw moved, the children posed on them (their idle clip, then
+        /// CityPlay's seat and IK), and their skins baked so the still shows the pose.</summary>
+        static void PosePlay(CityPlay play, HashSet<Animator> kids, float t, List<GameObject> baked, List<SkinnedMeshRenderer> hidden)
+        {
+            if (play == null) return;
+            try
+            {
+                foreach (var a in kids)
+                {
+                    if (a == null) continue;
+                    a.gameObject.SetActive(true);
+                    a.applyRootMotion = false;
+                    a.Rebind();
+                    a.Update(0f);
+                    a.Update(0.5f);
+                }
+                play.Step(t, true);
+                // Walking needs its clip: the slide child's walk is sampled after Pose has set Speed.
+                play.Pose(t);
+                if (play.slideKid != null && play.slideKid.GetFloat("Speed") > 0.5f)
+                {
+                    var tr = play.slideKid.transform; var p = tr.position; var r = tr.rotation;
+                    play.slideKid.Play("Walk", 0, 0.3f);
+                    play.slideKid.Update(0f);
+                    tr.SetPositionAndRotation(p, r);
+                }
+                foreach (var a in kids) if (a != null) BakeSkins(a, baked, hidden);
+            }
+            catch (Exception e) { Debug.LogWarning("[CityLife] playground pose skipped: " + e); }
+        }
+
+        static void Unbake(List<GameObject> baked, List<SkinnedMeshRenderer> hidden)
+        {
+            foreach (var go in baked) if (go != null) { UnityEngine.Object.DestroyImmediate(go.GetComponent<MeshFilter>().sharedMesh); UnityEngine.Object.DestroyImmediate(go); }
+            foreach (var smr in hidden) if (smr != null) smr.enabled = true;
+            baked.Clear(); hidden.Clear();
+        }
+
+        static void BakeSkins(Animator anim, List<GameObject> baked, List<SkinnedMeshRenderer> hidden)
+        {
+            foreach (var smr in anim.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                if (!smr.enabled || !smr.gameObject.activeInHierarchy || smr.sharedMesh == null) continue;
+                var mesh = new Mesh();
+                smr.BakeMesh(mesh, true);
+                var go = new GameObject("baked " + smr.name);
+                go.transform.SetPositionAndRotation(smr.transform.position, smr.transform.rotation);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                go.AddComponent<MeshRenderer>().sharedMaterials = smr.sharedMaterials;
+                smr.enabled = false;
+                hidden.Add(smr);
+                baked.Add(go);
+            }
         }
 
         static void Render(Action<Camera, string> render, Camera cam, string dir, string name)

@@ -272,11 +272,20 @@ def lobby(m, w, d, solid, cols):
         m.cyl("g_cream", (x, 0.6, FL + 1.5), 0.2, 0.28, sides=12, r1=0.14)
     for x in (-4.4, 0.0, 4.4):                                                     # chandeliers
         for y in (-2.2, 1.0):
-            m.box("g_gold", (x, y, (CEIL + 2.6) / 2), (0.02, 0.02, CEIL - 2.6))
-            m.cyl("g_gold", (x, y, 2.55), 0.3, 0.05, sides=16)
-            for j in range(6):
-                a = j * math.pi / 3
-                m.cyl("lamp_bulb", (x + 0.27 * math.cos(a), y + 0.27 * math.sin(a), 2.6), 0.04, 0.1, sides=8)
+            # B1365: tiered brass chandeliers, thin rings and a lit drop under the middle, so from below they read lit, not as a dark disc
+            m.cyl("g_gold", (x, y, 2.4), 0.012, CEIL - 2.4, sides=8)
+            for r, z, n in ((0.5, 2.42, 10), (0.3, 2.6, 6)):
+                for j in range(24):                                                # an open rim of short brass bars
+                    a = (j + 0.5) * 2 * math.pi / 24
+                    m.box("g_gold", (x + r * math.cos(a), y + r * math.sin(a), z - 0.015), (0.018, 2 * math.pi * r / 24 + 0.01, 0.018), rot=(0, 0, a))
+                m.cyl("g_gold", (x, y, z - 0.02), r * 0.25, 0.015, sides=16)
+                for j in range(n):
+                    a = j * 2 * math.pi / n
+                    m.box("g_gold", (x + r / 2 * math.cos(a), y + r / 2 * math.sin(a), z - 0.015), (r, 0.012, 0.01), rot=(0, 0, a))
+                    m.cyl("g_gold", (x + r * math.cos(a), y + r * math.sin(a), z - 0.01), 0.028, 0.03, sides=10)
+                    m.cyl("lamp_bulb", (x + r * math.cos(a), y + r * math.sin(a), z + 0.02), 0.03, 0.1, sides=10)
+            m.cyl("g_gold", (x, y, 2.2), 0.07, 0.2, sides=14, r1=0.03)
+            m.cyl("lamp_bulb", (x, y, 2.12), 0.07, 0.08, sides=14)
 
 
 def awning(m, cx, yF, width, col, striped):
@@ -1141,17 +1150,20 @@ def dress_form(m, x, y, z, dress, yaw=0.0, skirt=True):
     m.cyl("t_iron", (x, y, z), 0.2, 0.03, sides=12)
     m.cyl("g_gold", (x, y, z + 0.03), 0.018, 0.75, sides=6)
     if skirt:
-        m.cyl(dress, (x, y, z + 0.5), 0.3, 0.55, sides=14, r1=0.16)
+        # B1366: a flared skirt in four bands, round enough not to look cut from facets
+        for z0, h, r0, r1 in ((0.42, 0.08, 0.31, 0.3), (0.5, 0.18, 0.3, 0.26), (0.68, 0.18, 0.26, 0.21), (0.86, 0.14, 0.21, 0.17)):
+            m.cyl(dress, (x, y, z + z0), r0, h, sides=32, r1=r1)
+        m.cyl("t_trim", (x, y, z + 0.415), 0.315, 0.012, sides=32)                  # hem
     else:
         for e in (-0.09, 0.09):
             m.cyl(dress, (x + math.cos(yaw) * e, y + math.sin(yaw) * e, z + 0.08), 0.075, 0.95, sides=8, r1=0.09)
-    m.cyl(dress, (x, y, z + 1.0), 0.17, 0.12, sides=14, r1=0.14)
-    m.cyl(dress, (x, y, z + 1.12), 0.14, 0.2, sides=14, r1=0.18)
-    m.cyl(dress, (x, y, z + 1.32), 0.18, 0.12, sides=14, r1=0.2)
-    m.box(dress, (x, y, z + 1.47), (0.44, 0.2, 0.08), rot=(0, 0, yaw))
-    m.cyl("t_trim", (x, y, z + 1.5), 0.045, 0.1, sides=8)
-    m.cyl("t_trim", (x, y, z + 1.6), 0.07, 0.1, sides=10, r1=0.09)
-    m.cyl("t_trim", (x, y, z + 1.7), 0.09, 0.08, sides=10, r1=0.06)
+    m.cyl(dress, (x, y, z + 1.0), 0.17, 0.12, sides=28, r1=0.14)
+    m.cyl(dress, (x, y, z + 1.12), 0.14, 0.2, sides=28, r1=0.18)
+    m.cyl(dress, (x, y, z + 1.32), 0.18, 0.12, sides=28, r1=0.19)
+    m.cyl(dress, (x, y, z + 1.44), 0.19, 0.06, sides=28, r1=0.12)               # B1366: rounded shoulders, not a box
+    m.cyl("t_trim", (x, y, z + 1.5), 0.045, 0.1, sides=16)
+    for z0, h, r0, r1 in ((1.6, 0.05, 0.06, 0.08), (1.65, 0.07, 0.08, 0.09), (1.72, 0.06, 0.09, 0.07), (1.78, 0.04, 0.07, 0.03)):
+        m.cyl("t_trim", (x, y, z + z0), r0, h, sides=20, r1=r1)                 # B1366: a rounder egg head
 
 
 def _city_clothing(g, rows, hw, hd, fl, cols, H, WT, CEIL):
