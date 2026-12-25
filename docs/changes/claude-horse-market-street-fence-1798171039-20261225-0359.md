@@ -1,0 +1,2 @@
+## backlog: Open
+| B1351 | The City Horse Market's street fence reads as a city frontage, not a paddock rail (part of B1080) | built, awaiting your check | Thread "Make the City Horse Market much bigger" | 2026-12-25 | Brick piers with stone caps and bases every 16 m (lamp globes on every other one) and a stone footing under the boards, clear of the main and walk-in gates; new still world-city-horse-market-street | B1080 |
