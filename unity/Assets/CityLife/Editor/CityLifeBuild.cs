@@ -886,9 +886,13 @@ namespace CityLife.EditorTools
         // the Public Library and the City Museum. (x, z, children, grown-ups)
         static readonly Vector4[] PlaySpots =
         {
-            new Vector4(3709f, 3584f, 3, 1), new Vector4(3690f, 3548f, 2, 1), new Vector4(3730f, 3545f, 2, 1),
+            new Vector4(3709f, 3590f, 6, 1), new Vector4(3690f, 3548f, 2, 1), new Vector4(3730f, 3545f, 2, 1),
             new Vector4(3598f, 3612f, 2, 1), new Vector4(3820f, 3538f, 2, 1),
         };
+        // Where the children at the playground (the first spot) stand: by the swings, at the foot of the slide ladder,
+        // at an end of the seesaw and in the sandbox; the grown-up stands back where they can see them all.
+        static readonly Vector3[] PlayAt = { new Vector3(-4.1f, 0f, -0.6f), new Vector3(-2.5f, 0f, -0.6f), new Vector3(-1.1f, 0f, 3.1f),
+            new Vector3(1.5f, 0f, 3.1f), new Vector3(2.8f, 0f, -2.0f), new Vector3(-0.3f, 0f, -2.9f), new Vector3(-1.7f, 0f, 0.9f) };
         static readonly string[] KidBodies = { "Female_Child_01", "Male_Child_01", "Female_Child_02", "Male_Child_02" };
         static readonly string[] ParentBodies = { "Female_Adult_02", "Male_Adult_09", "Female_Adult_15", "Male_Adult_17", "Female_Adult_17" };
         public const string KidsRoot = "CityKids";
@@ -903,16 +907,22 @@ namespace CityLife.EditorTools
             root.position = new Vector3(3709f, 0f, 3561f);
             var rnd = new System.Random(1416);
             int placed = 0, kid = 0, grown = 0;
-            foreach (var sp in PlaySpots)
+            Vector3 pc = new Vector3(PlaySpots[0].x, 0f, PlaySpots[0].y);
+            CityPlay play = Ground(ref pc) ? CityPlayground.Build(root, pc) : null;
+            var swingKids = new List<Animator>(); var seesawKids = new List<Animator>();
+            for (int si = 0; si < PlaySpots.Length; si++)
             {
+                var sp = PlaySpots[si];
                 Vector3 c = new Vector3(sp.x, 0f, sp.y);
+                float ang0 = (float)rnd.NextDouble() * Mathf.PI * 2f;
                 for (int k = 0; k < (int)sp.z + (int)sp.w; k++)
                 {
                     bool child = k < (int)sp.z;
                     var prefab = child ? Load(KidBodies[kid++ % KidBodies.Length]) : Load(ParentBodies[grown++ % ParentBodies.Length]);
                     if (prefab == null) continue;
-                    float ang = (float)rnd.NextDouble() * Mathf.PI * 2f, r = child ? 1.5f + (float)rnd.NextDouble() * 3f : 4.5f;
-                    Vector3 p = c + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * r;
+                    // A close little group: children within a couple of steps of each other, the grown-up just beside them.
+                    float ang = ang0 + k * 2.1f + (float)rnd.NextDouble() * 0.6f, r = child ? 0.7f + (float)rnd.NextDouble() * 0.6f : 1.9f;
+                    Vector3 p = si == 0 && k < PlayAt.Length ? c + PlayAt[k] : c + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * r;
                     if (!Ground(ref p)) continue;
                     var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, root);
                     PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
@@ -924,16 +934,28 @@ namespace CityLife.EditorTools
                     var tint = go.AddComponent<People.PersonTint>();
                     tint.hair = (float)rnd.NextDouble() * 2f - 1f;
                     var w = go.GetComponent<People.PersonWander>();
+                    // At the playground: two on the swings, two on the seesaw and one on the slide, moved by CityPlay;
+                    // one digs in the sandbox and the grown-up watches.
+                    if (si == 0 && play != null && child && k < 5)
+                    {
+                        if (w != null) UnityEngine.Object.DestroyImmediate(w);
+                        w = null;
+                        var an = go.GetComponent<Animator>();
+                        an.applyRootMotion = false;
+                        an.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                        if (k < 2) swingKids.Add(an); else if (k < 4) seesawKids.Add(an); else play.slideKid = an;
+                    }
                     if (w != null)
                     {
                         // Children run about a wider patch; the grown-up keeps near and watches.
-                        w.radius = child ? 5f : 2.5f;
+                        w.radius = child ? (si == 0 ? 0.6f : 1.6f) : 1.2f;
                         w.hours = People.PersonWander.HoursFor(child ? "" : "background", child, 1416 + placed);
                         if (!child) w.hours = new Vector2(w.hours.x, Mathf.Min(w.hours.y, 18.5f));
                     }
                     placed++;
                 }
             }
+            if (play != null) { play.swingKids = swingKids.ToArray(); play.seesawKids = seesawKids.ToArray(); }
             return placed;
         }
 
@@ -963,7 +985,7 @@ namespace CityLife.EditorTools
             var cl = UnityEngine.Object.FindFirstObjectByType<CityLife>(FindObjectsInactive.Include);
             var cam = Camera.main;
             if (cl == null || cam == null || cl.nodes.Length == 0) { Debug.Log("[CityLife] stills skipped"); return; }
-            string[] names = { "city-life-street.png", "city-life-crossing.png", "city-life-rider.png", "city-life-bus.png", "city-life-shelter.png", "city-life-kids.png", "city-life-kids-before.png" };
+            string[] names = { "city-life-street.png", "city-life-crossing.png", "city-life-rider.png", "city-life-bus.png", "city-life-shelter.png", "city-life-kids.png", "city-life-kids-before.png", "city-life-swings.png" };
             if (!names.Any(n => Ranch.EditorTools.ShotFilter.Want(Path.Combine(dir, n)))) return;
             // The crossing nearest the city center with streets on all four sides.
             int node = -1; float best = float.MaxValue;
@@ -1129,14 +1151,37 @@ namespace CityLife.EditorTools
                     Vector3 at = new Vector3(PlaySpots[0].x, 0f, PlaySpots[0].y);
                     Ground(ref at);
                     cam.fieldOfView = 50f;
-                    cam.transform.position = at + new Vector3(-6f, 1.6f, 9f);
+                    cam.transform.position = at + new Vector3(-9.5f, 2.2f, 8f);
                     cam.transform.LookAt(at + Vector3.up * 0.8f);
                     kids.SetActive(false);
                     Render(render, cam, dir, names[6]);
                     kids.SetActive(true);
+                    var play = kids.GetComponentInChildren<CityPlay>(true);
+                    var playing = new HashSet<Animator>();
+                    if (play != null)
+                    {
+                        foreach (var a in play.swingKids) playing.Add(a);
+                        foreach (var a in play.seesawKids) playing.Add(a);
+                        if (play.slideKid != null) playing.Add(play.slideKid);
+                    }
                     float k = 0f;
-                    foreach (var a in kids.GetComponentsInChildren<Animator>(true)) { Bake(a, k, baked, hidden); k += 0.37f; }
+                    foreach (var a in kids.GetComponentsInChildren<Animator>(true)) { if (!playing.Contains(a)) Bake(a, k, baked, hidden); k += 0.37f; }
+                    // Two moments: the slide child halfway down the chute, then (closer, by the swings) walking back round.
+                    var bakedPlay = new List<GameObject>();
+                    var hiddenPlay = new List<SkinnedMeshRenderer>();
+                    PosePlay(play, playing, 10.6f, bakedPlay, hiddenPlay);
                     Render(render, cam, dir, names[5]);
+                    if (play != null)
+                    {
+                        Unbake(bakedPlay, hiddenPlay);
+                        PosePlay(play, playing, 3.3f, bakedPlay, hiddenPlay);
+                        Vector3 sw = play.transform.TransformPoint(CityPlayground.SwingAt);
+                        cam.fieldOfView = 45f;
+                        cam.transform.position = sw + play.transform.right * 3.6f + play.transform.forward * 4.2f + Vector3.up * 1.4f;
+                        cam.transform.LookAt(sw + Vector3.up * 0.9f);
+                        Render(render, cam, dir, names[7]);
+                    }
+                    baked.AddRange(bakedPlay); hidden.AddRange(hiddenPlay);
                 }
             }
             catch (Exception e) { Debug.LogWarning("[CityLife] stills failed: " + e); }
@@ -1191,6 +1236,61 @@ namespace CityLife.EditorTools
                 anim.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
             }
             catch (Exception e) { Debug.LogWarning("[CityLife] walker pose skipped: " + e.Message); }
+        }
+
+        /// <summary>The playground at time t: swings and seesaw moved, the children posed on them (their idle clip, then
+        /// CityPlay's seat and IK), and their skins baked so the still shows the pose.</summary>
+        static void PosePlay(CityPlay play, HashSet<Animator> kids, float t, List<GameObject> baked, List<SkinnedMeshRenderer> hidden)
+        {
+            if (play == null) return;
+            try
+            {
+                foreach (var a in kids)
+                {
+                    if (a == null) continue;
+                    a.gameObject.SetActive(true);
+                    a.applyRootMotion = false;
+                    a.Rebind();
+                    a.Update(0f);
+                    a.Update(0.5f);
+                }
+                play.Step(t, true);
+                // Walking needs its clip: the slide child's walk is sampled after Pose has set Speed.
+                play.Pose(t);
+                if (play.slideKid != null && play.slideKid.GetFloat("Speed") > 0.5f)
+                {
+                    var tr = play.slideKid.transform; var p = tr.position; var r = tr.rotation;
+                    play.slideKid.Play("Walk", 0, 0.3f);
+                    play.slideKid.Update(0f);
+                    tr.SetPositionAndRotation(p, r);
+                }
+                foreach (var a in kids) if (a != null) BakeSkins(a, baked, hidden);
+            }
+            catch (Exception e) { Debug.LogWarning("[CityLife] playground pose skipped: " + e); }
+        }
+
+        static void Unbake(List<GameObject> baked, List<SkinnedMeshRenderer> hidden)
+        {
+            foreach (var go in baked) if (go != null) { UnityEngine.Object.DestroyImmediate(go.GetComponent<MeshFilter>().sharedMesh); UnityEngine.Object.DestroyImmediate(go); }
+            foreach (var smr in hidden) if (smr != null) smr.enabled = true;
+            baked.Clear(); hidden.Clear();
+        }
+
+        static void BakeSkins(Animator anim, List<GameObject> baked, List<SkinnedMeshRenderer> hidden)
+        {
+            foreach (var smr in anim.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                if (!smr.enabled || !smr.gameObject.activeInHierarchy || smr.sharedMesh == null) continue;
+                var mesh = new Mesh();
+                smr.BakeMesh(mesh, true);
+                var go = new GameObject("baked " + smr.name);
+                go.transform.SetPositionAndRotation(smr.transform.position, smr.transform.rotation);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                go.AddComponent<MeshRenderer>().sharedMaterials = smr.sharedMaterials;
+                smr.enabled = false;
+                hidden.Add(smr);
+                baked.Add(go);
+            }
         }
 
         static void Render(Action<Camera, string> render, Camera cam, string dir, string name)

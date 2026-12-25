@@ -499,6 +499,24 @@ def paddocks(m):
         m.cyl("t_iron", (fx_, fy_, 1.28), 1.15, 0.05, sides=16, cap=False)
         slot((xa + xb) / 2 - 1.5, ya + 7.0, 0.6, 0.8)
         slot((xa + xb) / 2 + 2.5, yb - 9.5, -0.9, -0.3)
+        # B1352: a three-sided run-in shelter against the outer fence, open toward the paddock, straw inside
+        sg = -1 if alley_side == xb else 1                              # the outer side: -x for the west pens
+        ox = xa + 0.3 if sg < 0 else xb - 0.3
+        ix = ox - sg * 3.6                                              # the open front line
+        sy0, sy1 = yb - 7.5, yb - 1.5
+        smx, smy = (ox + ix) / 2, (sy0 + sy1) / 2
+        m.box("t_wood_old", (ox, smy, 1.2), (0.12, sy1 - sy0, 2.4))      # back wall
+        for yy in (sy0, sy1):
+            m.box("t_wood_old", (smx, yy, 1.05), (3.6, 0.12, 2.1))       # side walls
+        for k in range(int((sy1 - sy0) / 0.6)):
+            m.box("t_wood", (ox + sg * 0.07, sy0 + 0.3 + k * 0.6, 1.2), (0.04, 0.07, 2.4))   # battens outside
+        for yy in (sy0, smy, sy1):
+            m.box("t_wood", (ix, yy, 1.4), (0.16, 0.16, 2.8))           # front posts
+        m.box("t_wood", (ix, smy, 2.75), (0.18, sy1 - sy0 + 0.2, 0.2))   # header
+        ang = math.atan2(0.5, 3.6)                                      # lean roof, down to the back wall
+        m.box("t_corr", (smx, smy, 2.65), (3.9, sy1 - sy0 + 0.6, 0.08), rot=(0, sg * ang, 0))
+        m.box("t_timber", (smx, smy, 2.65 - 0.05), (3.8, sy1 - sy0 + 0.5, 0.01), rot=(0, sg * ang, 0))
+        m.box("t_hay", (smx, smy, 0.03), (3.4, sy1 - sy0 - 0.3, 0.03))  # straw bedding
     m.box("t_gravel", (-39.0, 39.5, 0.008), (4.0, 45.0, 0.016))          # the alley
 
 
@@ -647,6 +665,42 @@ def wash_racks(m):
     m.box("t_timber", ((xa + xb) / 2, (ya + yb) / 2, 3.75 - 0.058), (xb - xa + 0.7, yb - ya + 0.7, 0.01))   # B1089: sheathing
     m.box("t_wood_old", (xa - 0.1, (ya + yb) / 2, 3.3), (0.06, 4.0, 0.6))
     L["text_yaw"](m, "WASH RACKS", xa - 0.14, (ya + yb) / 2, 3.3, 0.36, "t_white", yaw=-math.pi / 2, depth=0.02)
+    # B1350: working wash bays, so the racks are no longer an empty slab on four posts: rubber mats, a block back
+    # wall with a deep sink and shelves of shampoo, swinging hose booms with hoses hanging, buckets and sponges,
+    # middle posts with knee braces and purlins under the roof, and a horse for sale being washed
+    for k in range(3):
+        yc = ya + 4.0 + k * 5.0
+        m.box("g_black", ((xa + xb) / 2, yc, 0.07), (xb - xa - 5.0, 3.6, 0.015))          # rubber mat
+        m.box("t_iron", (xa + 2.0, yc, 1.9), (0.06, 0.06, 0.06))
+        m.beam("t_iron", (xa + 2.0, yc - 2.5, 2.6), (xa + 4.6, yc - 0.6, 2.6), 0.05)        # hose boom off the rail post
+        m.cyl("t_green", (xa + 4.6, yc - 0.6, 1.2), 0.025, 1.4, sides=6)                  # the hose hanging from it
+        m.cyl("g_black", (xa + 4.6, yc - 0.6, 1.08), 0.04, 0.14, sides=8)                 # nozzle
+        m.cyl(("t_blue", "t_red", "t_green")[k], (xa + 3.2, yc + 1.3, 0.07), 0.17, 0.3, sides=12, r1=0.2)   # bucket
+        m.box("g_cream", (xa + 3.2, yc + 1.3, 0.42), (0.16, 0.1, 0.07))                 # sponge on the rim
+    m.box("t_stone", (xb - 0.25, (ya + yb) / 2, 0.75), (0.3, yb - ya - 1.2, 1.5))           # block back wall
+    m.box("c_concrete", (xb - 0.85, (ya + yb) / 2 + 4.0, 0.85), (0.9, 1.6, 0.18))          # deep sink
+    m.box("c_concrete", (xb - 0.85, (ya + yb) / 2 + 4.0, 0.45), (0.8, 1.5, 0.7))
+    m.box("t_water", (xb - 0.85, (ya + yb) / 2 + 4.0, 0.95), (0.7, 1.3, 0.02))
+    m.cyl("t_iron", (xb - 0.5, (ya + yb) / 2 + 4.0, 0.95), 0.03, 0.4, sides=6)             # tap
+    for k in range(2):                                                    # shelves of shampoo bottles
+        z_ = 1.7 + k * 0.45
+        m.box("t_wood", (xb - 0.5, (ya + yb) / 2 - 3.0, z_), (0.35, 2.4, 0.04))
+        for j in range(8):
+            m.cyl(("t_blue", "t_red", "g_cream", "t_green")[(j + k) % 4], (xb - 0.5, (ya + yb) / 2 - 4.0 + j * 0.28, z_ + 0.02), 0.06, 0.24, sides=8)
+    for x in (xa + 0.5, xb - 0.5):                                       # middle posts, braces and an eave beam
+        m.box("t_wood", (x, (ya + yb) / 2, 1.85), (0.22, 0.22, 3.7))
+        m.box("t_wood", (x, (ya + yb) / 2, 3.58), (0.22, yb - ya - 0.6, 0.22))
+        for yy in (ya + 0.5, (ya + yb) / 2, yb - 0.5):
+            for e in (-1, 1):
+                if (yy == ya + 0.5 and e < 0) or (yy == yb - 0.5 and e > 0):
+                    continue
+                m.beam("t_wood", (x, yy, 2.7), (x, yy + e * 0.9, 3.5), 0.1)
+    for k in range(5):
+        xx = xa + 0.5 + k * (xb - xa - 1.0) / 4
+        m.box("t_wood", (xx, (ya + yb) / 2, 3.6), (0.1, yb - ya + 0.6, 0.16))               # purlins
+    for yy in (ya - 0.42, yb + 0.42):
+        m.box("t_white", ((xa + xb) / 2, yy, 3.75), (xb - xa + 0.84, 0.05, 0.22))           # fascia
+    slot((xa + xb) / 2 - 1.0, ya + 9.0, 1.0, 0.0)                         # a horse being washed in the middle bay
 
 
 def bunkhouse(m):
@@ -980,6 +1034,29 @@ def grounds(m):
     board_fence(m, (-F, F), (-F, -F), gaps=[(F + 24.0, F + 28.0)])
     for sx in (-1, 1):
         m.box("t_brick", (-F, sx * 0.0 + (-26.0 + sx * 2.3), 0.9), (0.6, 0.6, 1.8))
+    # B1351: along the streets the fence stands on a stone footing between brick piers with stone caps, a lamp
+    # globe on every other pier, so the market's edge reads as a city frontage, not a paddock rail
+    for side in range(4):
+        for k in range(9):
+            t = -F + k * F / 4                                         # every 16 m, corners included
+            x, y = ((t, -F), (F, t), (t, F), (-F, t))[side]
+            if side == 0 and abs(x) < 8.0:
+                continue                                               # the main gate's own piers stand here
+            if side == 3 and 34.5 < y < 41.5:
+                continue                                               # the walk-in gate
+            if side > 0 and abs(t) == F:
+                continue                                               # each corner once
+            m.box("t_brick", (x, y, 0.95), (0.62, 0.62, 1.9))
+            m.box("t_stone", (x, y, 1.96), (0.78, 0.78, 0.12))
+            m.box("t_stone", (x, y, 0.15), (0.74, 0.74, 0.3))
+            if k % 2 == 0:
+                m.cyl("g_black", (x, y, 2.02), 0.1, 0.18, sides=8)
+                m.box("lamp_bulb", (x, y, 2.32), (0.26, 0.26, 0.3))
+                m.box("g_black", (x, y, 2.5), (0.3, 0.3, 0.05))
+    for (cx_, cy_, sx_, sy_) in ((-F / 2 - 3.3, -F, F - 6.6, 0.32), (F / 2 + 3.3, -F, F - 6.6, 0.32),
+                                 (F, 0.0, 0.32, 2 * F), (0.0, F, 2 * F, 0.32),
+                                 (-F, -14.0, 0.32, 2 * F - 28.0 + 0.0), (-F, 52.5, 0.32, 23.0)):
+        m.box("t_stone", (cx_, cy_, 0.12), (sx_, sy_, 0.24))           # the footing under the boards
     gate(m)
 
 

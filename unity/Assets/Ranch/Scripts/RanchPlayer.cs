@@ -88,6 +88,7 @@ namespace Ranch
         float noticeUntil, busyUntil;
         Texture2D white;
         float rideYaw, ridePitch = 14f, rideDistance = 5.2f;
+        bool wasTurning;
         bool gaitLatch, afterLook;
         int jumpsSeen;
         readonly System.Collections.Generic.HashSet<int> buttonFingers = new System.Collections.Generic.HashSet<int>();
@@ -336,6 +337,13 @@ namespace Ranch
             if (view != null && hasMoved)
             {
                 if (viewCam == null) viewCam = view.GetComponent<Camera>();
+                CameraView.ViewCut.Off();
+                // Off the horse, the near clip goes back to normal (riding under trees raises it, B1407).
+                if (CameraView.ViewComfort.NearWanted > 0.1f)
+                {
+                    CameraView.ViewComfort.NearWanted = 0f;
+                    if (viewCam != null && !RanchHouse.CameraInside) viewCam.nearClipPlane = 0.1f;
+                }
                 CameraView.ViewComfort.Apply(viewCam, Mathf.Max(RanchHouse.CameraInside ? 1f : 0f, CameraView.ViewComfort.Closeness(view.position, transform)) * 16f, dt);
             }
             if (hasMoved) hintAlpha = Mathf.MoveTowards(hintAlpha, 0f, Time.deltaTime * 0.8f);
@@ -747,14 +755,24 @@ namespace Ranch
                 Say((mount.Needs != null ? mount.Needs.displayName : "The horse") + " has a home at your ranch now.  " + RanchWallet.Earn(60, 40));
             if (mount.AtEdge && Time.time > noticeUntil) Say("This is the edge of the ranch for now. The wider world is being built.");
 
-            // Camera rides behind and above; a drag swings it around the horse and it drifts back when moving.
+            // Camera rides behind and above; a drag swings it around the horse, and the angle the player sets
+            // stays (B1408: it used to drift back behind the horse while moving, which read as the camera
+            // shifting away from where the player put it). The camera only leaves it briefly to get round
+            // something in the way, and comes back to it.
             float dpi = GameScreen.dpi > 1f ? GameScreen.dpi : 326f;
             Vector2 inches = look / dpi;
             float sign = dragScene ? -1f : 1f;
+            bool turning = look.sqrMagnitude > 0.01f || lookFinger >= 0;
+            if (turning && !wasTurning)
+            {
+                // Start from what is on screen now, including any move the camera made by itself.
+                viewSolver.TakeOffsets(out float yawBy, out float pitchBy);
+                rideYaw += yawBy;
+                ridePitch = Mathf.Clamp(ridePitch + pitchBy, -4f, 55f);
+            }
+            wasTurning = turning;
             rideYaw += inches.x * 90f * sign;
             ridePitch = Mathf.Clamp(ridePitch + inches.y * 60f * sign * -1f, -4f, 55f);
-            if (look.sqrMagnitude < 0.01f && lookFinger < 0 && mount.Speed > 0.5f)
-                rideYaw = Mathf.LerpAngle(rideYaw, 0f, 1f - Mathf.Exp(-0.9f * dt));
 
             transform.position = mount.transform.position;
             if (view == null) return;
@@ -767,8 +785,13 @@ namespace Ranch
             float dist = rideDistance + mount.Speed * 0.12f;
             // Walls, buildings, hills and tree crowns never come between the camera and the rider (B560-B562).
             view.position = viewSolver.Solve(camFocus, mount.transform.eulerAngles.y + rideYaw, ridePitch, dist, mount.transform, transform, dt);
-            view.rotation = Quaternion.LookRotation(camFocus - view.position, Vector3.up);
+            // Under trees it aims a little higher and cuts away the leaves right at the lens (B1407).
+            view.rotation = Quaternion.LookRotation(viewSolver.LookPoint(camFocus, view.position) - view.position, Vector3.up);
             CameraView.ViewComfort.Apply(viewCam != null ? viewCam : (viewCam = view.GetComponent<Camera>()), viewSolver.FovAdd, dt);
+            CameraView.ViewComfort.NearWanted = viewSolver.NearClip;
+            // Leaves between the camera and the rider are not drawn, so a low branch never hides you (B1407).
+            CameraView.ViewCut.Set(view.position, camFocus + Vector3.down * 0.4f, 1.25f);
+            if (viewCam != null && !RanchHouse.CameraInside) viewCam.nearClipPlane = Mathf.Max(0.1f, viewSolver.NearClip);
         }
 
         // Ten times a second on foot: what is under the feet, and is it a perch? A perch is a surface that is not

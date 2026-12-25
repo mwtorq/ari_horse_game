@@ -72,9 +72,13 @@ namespace Ranch.EditorTools
                         foreach (var smr in UnityEngine.Object.FindObjectsByType<SkinnedMeshRenderer>(FindObjectsSortMode.None))
                             if (smr.gameObject.layer == 31) smr.forceMatrixRecalculationPerRender = true;
                         // URP in the editor draws a camera through a render request (as HudShots does), not cam.Render().
-                        var rt = cam.targetTexture;
+                        // A plain (no MSAA) target, like HudShots': the render request left Portraits' MSAA one empty.
+                        var made = cam.targetTexture;
                         cam.targetTexture = null;
-                        if (!rt.IsCreated()) rt.Create();
+                        var rt = new RenderTexture(made.width, made.height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { name = made.name };
+                        rt.Create();
+                        made.Release();
+                        UnityEngine.Object.DestroyImmediate(made);
                         for (int pass = 0; pass < 2; pass++)
                         {
                             var request = new UnityEngine.Rendering.RenderPipeline.StandardRequest { destination = rt };

@@ -179,10 +179,10 @@ namespace Jobs
                 // spots 1 and 6), and a barn kitten by the basket (B1413).
                 steps = new[] {
                     new Step("Walk the mare with colic", "Vera: \"Keep a colicky horse walking and never let it roll. She's easing already.\"") { act = "Walk her", o = 2.3f, s = -4.6f },
-                    new Step("Bandage the pony's cut leg", "Vera: \"Clean it, pad it, wrap it firm but never tight. He'll be sound in a week.\"") { act = "Bandage it", o = 2.4f, s = 6.8f },
+                    new Step("Bandage the pony's cut leg", "Vera: \"Clean it, pad it, wrap it firm but never tight. He'll be sound in a week.\"") { act = "Bandage it", o = 1.5f, s = 7.2f },
                     new Step("Feed the barn kitten by hand", "Vera: \"Little and often, and keep her warm. Listen to that purr.\"  Healed.") { act = "Feed her", actor = "kitten", o = 1.7f, s = -8.6f, turn = 200f },
                     new Step("Soak the mare's sore hoof", "Vera: \"Warm salt water draws an abscess out. Feel how the heat in the hoof has gone?\"") { act = "Soak the hoof", o = 2.3f, s = -4.6f },
-                    new Step("Give the pony his medicine", "Vera: \"Hide the pill in a carrot and praise him after. That leg will stay clean.\"  Healed.") { act = "Give the medicine", o = 2.4f, s = 6.8f },
+                    new Step("Give the pony his medicine", "Vera: \"Hide the pill in a carrot and praise him after. That leg will stay clean.\"  Healed.") { act = "Give the medicine", o = 1.5f, s = 7.2f },
                     new Step("Listen to the mare's heart", "Vera: \"Slow and steady. She can go home tonight.\"  Healed.") { act = "Listen", o = 2.3f, s = -4.6f } } },
             // B1422 (user, Dec 25, 2026: "add city job as a farrier"): shoe the horse tied at Finn's rail (JobHorses spot 7),
             // shaping the shoe at the anvil on the sidewalk (JobsBuild "farrier").
