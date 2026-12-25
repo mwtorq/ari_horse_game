@@ -169,6 +169,9 @@ No attribution is required. It is recorded here for provenance.
 | dark_wooden_planks (texture) | Grand Theater stage and stable floor boards (`theater_planks_*.jpg`), 1k | [polyhaven.com/a/dark_wooden_planks](https://polyhaven.com/a/dark_wooden_planks) |
 | dirty_carpet (texture) | Grand Theater aisle carpet (`theater_carpet_*.jpg`, tinted red), 1k | [polyhaven.com/a/dirty_carpet](https://polyhaven.com/a/dirty_carpet) |
 | dense_sand (texture) | Grand Theater stage footing (`theater_sand_*.jpg`), 1k | [polyhaven.com/a/dense_sand](https://polyhaven.com/a/dense_sand) |
+| belfast_open_field (HDRI, tonemapped JPG) | Grand Theater backcloth sky, field and trees (`theater_backdrop_diff.jpg`, a cropped band) | [polyhaven.com/a/belfast_open_field](https://polyhaven.com/a/belfast_open_field) |
+| distressed_painted_planks (texture) | Grand Theater backcloth barn boards (`theater_backdrop_diff.jpg`, recolored red), 1k | [polyhaven.com/a/distressed_painted_planks](https://polyhaven.com/a/distressed_painted_planks) |
+| roof_slates_02 (texture) | Grand Theater backcloth barn roof edge (`theater_backdrop_diff.jpg`), 1k | [polyhaven.com/a/roof_slates_02](https://polyhaven.com/a/roof_slates_02) |
 | House bathroom fixtures (toilet, clawfoot tub, pedestal sink) and wear decal (grime) | `Models/H_toilet.fbx`, `H_clawfoot_tub.fbx`, `H_pedestal_sink.fbx`, `House/Textures/decal_*.png` | Original work for this project, made by `Tools/blender/build_house_fixtures.py` and `build_house_decals.py` |
 
 ## Caladea Bold font — Apache License 2.0
