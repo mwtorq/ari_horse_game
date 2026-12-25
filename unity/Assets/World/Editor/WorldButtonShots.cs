@@ -19,6 +19,8 @@ namespace World.EditorTools
             HorseChapter.UiLook.EditorTools.HudShots.Panels.Add(("lodging", show => World.WorldInn.StillChoice = show));
             // the whole world map with every place found: names step aside for each other instead of vanishing
             HorseChapter.UiLook.EditorTools.HudShots.Panels.Add(("worldmap", show => World.WorldMap.StillShow(show)));
+            // zoomed in four times on Wild Oaks and the ranch, where the names have room (B1496)
+            HorseChapter.UiLook.EditorTools.HudShots.Panels.Add(("worldmap-zoom", show => World.WorldMap.StillShow(show, 4f, 220f, 15f)));
         }
     }
 }
