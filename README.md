@@ -328,6 +328,7 @@ Farther out:
   castle ruins on a foothill, farm fields, and under the north rim an old quarry cut into the hillside and a ranger station with a fire lookout
 - **street lamps that light up after dark** in the town, the small towns and the city (two on every city block): each lamp glows and throws a warm pool of light on the street, coming on through dusk
 - **lit windows at night**: after dark the windows of the houses and shops glow warm, as if lamps were on inside, so a town at night is never just black between the street lamps
+- **lit signs at night**: after dark every shop's name board and the city landmarks' big letters glow in their own paint colors, as if a lamp shone on each, coming on through dusk with the windows
 - a much bigger, old-growth **Dark Forest** of tall, heavy pines with fallen trunks on its floor and its own sounds: ravens, a woodpecker and creaking trunks by day, an owl at night
 - a **river** running across the south from the east hills and then north across the old sea bed to the sea, in a valley it has cut, crossed by a red covered bridge on the tundra road and by shallow fords a horse can wade, with a fishing spot (Fisher's Bend: a bench, a campfire and a rowboat) on its bank
 - **creeks, a second river and ponds** everywhere a horse might get thirsty: the Fern River runs from the north rim into Mirror Lake and on out to the sea, four creeks (Calloway Brook, Orchard Brook, Fox Run, and Pine Brook, which runs on across the old sea bed to the sea) wind through the woods and farmland and cross the roads at shallow fords, and thirteen small ponds sit in every region, from Black Pond in the Dark Forest to Snowmelt Pond at the tundra's edge and a lone spring by Coyote Ranch.
@@ -342,7 +343,7 @@ Farther out:
 - in the **desert** (pushed into the south-west corner, and still the emptiest land), an **oasis** with palms at the end of a track, and an old well with a wagon wreck by the road
 - north-east of the desert, a **coast road** past Windmill Ridge to Seabreeze Farm
 - in the **west, between the sea and the desert**, a **west coast road** from Seabreeze Farm, then north up the west edge to the fishing town of **Westport** on the sea's south shore, with a long pier, rowboats tied up and drawn up on the shore, net sheds, fish-drying racks and lobster pots, Hal's Fish Market and Opal's General Store
-- **West Range Ranch** down a lane off that road, with a walk-in barn, two corrals, a round pen, a steel farm windpump over a round stock tank, and a house where you can pay to stay the night
+- **West Range Ranch** down a lane off that road, with a walk-in barn, two corrals, a round pen, a steel farm windpump with a railed platform over a round stock tank on a concrete apron, and a house where you can pay to stay the night
 - **Heron Marsh** where the river meets the sea past Westport, with reeds round open pools, a plank boardwalk on posts out over the wet ground and a bird blind at its end
 - the **Old Mission** ruins at the desert's edge, on a trail north from the Old Well: an adobe church front with corner buttresses, rain spouts, a curved parapet and its arched bell gable and two bells still standing, and the broken walls of the nave and cloister
 - a **cattle trail** from West Range Ranch past **Cottonwood Spring** (a reed-fringed pond under big shade trees in open range, trampled where the herds drink, with a steel windpump over a round stock tank) to a **Line Camp** cowhands' cabin with a corral, a chuck wagon by the fire and a saddle lean-to, where you can sleep for a few coins, and on to the foot of the **Red Bluffs**, a broken escarpment of layered red sandstone ledges where the grass meets the desert
@@ -428,7 +429,7 @@ Ranch ground on slopes that face away from the sun is lit by the sky, as in life
 It must never look blocky, voxel, bubbly or chibi.
 The look is judged against the concept art in [`media/`](media/), above all the "farm fifteen years ago" frame.
 Every shop and business sign has its own lettering and paint that suit the trade, outside and inside: gold leaf on black for the jeweler and the bookshop, western slab letters on weathered boards for the tack and feed stores, scripts on pastel paint for the bakeries and cafés, red-and-white enamel for the diners, clean enamel for the vet and block-shadow slab letters for the general stores, so no two shops in a town look alike.
-Every sign face is a distinctive display font (29 of them, such as Rye, Sancreek, Peralta, Limelight, Chango, Lobster and Great Vibes), never a plain or typewriter-like face.
+Every sign face is a distinctive display font (28 of them, such as Rye, Sancreek, Peralta, Limelight, Chango, Lobster and Great Vibes), never a plain or typewriter-like face.
 The painted trade boards over the shelves, the OPEN, SALE and thank-you cards and the chalkboard menus inside are lettered the same way.
 The city landmarks' signs, from CITY BANK and UNION STATION to the Majestic's tall blade sign and the zoo gate, are cut-out letters in real type that suits each building: Cinzel Decorative capitals for the bank and the station, Marcellus for the post office, art deco Limelight for the cinema and the Crown Hotel, a wood-type western face for the carousel and the horse expo, and a bold poster face for the aquarium and the parking signs.
 Every model, texture and sound is free (CC0, CC BY or MIT), the Signika game font and the sign fonts are free under the SIL Open Font License (two, Fontdiner Swanky and Yellowtail, under Apache 2.0), and all are credited in [`unity/THIRD_PARTY_NOTICES.md`](unity/THIRD_PARTY_NOTICES.md).
@@ -532,6 +533,8 @@ Use those only for testing a branch.
   Several profiles per device, each with its own rider name and farm name (default Emerald Pasture).
   New game asks to confirm; profiles can be deleted.
 - **Autosave** every 10 seconds and when the app is paused: your spot in the world, coins, XP, gems, items, horses and their needs, stalls, troughs, repairs, crops, clothes and map progress, all per profile.
+- **Sound plays on silent:** on iPhone and iPad the game's sound plays even when the device is set to silent, mixed with any music already playing.
+- **Loading screen at launch:** the game opens on a small loading screen and loads the ranch and world behind it, so a first launch after an install no longer runs into iOS's start-up time limit on a 3 GB iPad.
 - **Crash marker:** if the app closed unexpectedly, the next launch shows the last step it reached, with memory figures, to help find iPad crashes.
   On 3 GB devices the game also clears out unused memory whenever its footprint climbs.
   There, land, buildings and people far from you are switched off and come back as you approach.
@@ -541,6 +544,8 @@ Use those only for testing a branch.
   So do the bodies of people more than about 280 yards away.
   The Grand Theater's hall loads the same way, only when you are near it.
   Longer sound effects stay compressed in memory.
+  Its sound line shows where sound goes, the device volume and how many sounds are playing.
+  The Memory page also keeps the last crash line with its date, so it can still be read after the title screen's one-time notice is gone.
   Three-dot list > Memory shows how much memory the game uses now and the highest it has reached in each place, for play tests on the iPad.
   It also counts the meshes, materials, textures, render targets, sounds and objects in memory, with how many more there are than when play settled, so anything that keeps piling up shows.
   Each building's model is held in memory only once, with no extra copies, which saves about 220 MB.
@@ -609,6 +614,7 @@ Use those only for testing a branch.
 - **Day clock:** a game day lasts 24 real minutes, with the sun moving across the sky.
   From 6 PM on, sleep in your bed to skip to morning.
   At midnight, if you are still up, the screen fades and you wake beside your bed at 6:30 AM (a horse you were riding goes home).
+  The car and the truck go home overnight too, even if you were driving one at midnight (the truck stays out while a horse is in its trailer).
   After waking, "Out to porch" takes you straight to the front porch.
   Daylight follows the season: summer stays bright through the afternoon, with sunset until 9 PM and full dark at 11 PM, and winter days are shorter.
   Morning birds, a dawn rooster, and owls and crickets at night follow the clock.
@@ -867,6 +873,7 @@ Use those only for testing a branch.
   Shops keep hours by the game clock, most from 8 AM to 8 PM (the diner and café 7 AM to 10 PM, the bakery 6 AM to 6 PM), and a closed shop tells you when it opens.
   A closed shop can't be entered, in town, the small towns and villages and the city: walk up to its door and it says it is closed and when it opens, and stepping in puts you back on the step.
   The city's walk-in landmarks keep hours too (the museum 9 AM to 5 PM, the bank 9 to 5, the cinema and concert halls until 11:30 PM, the Equestrian Center from 6 AM), and their every door is shut while they are closed.
+  Someone works every counter in the city's landmarks while they are open: the Ferris wheel's ticket booth, box offices, ticket windows at the station and the bus depot, the post office and bank windows, reception desks, cafe and snack bars, the market hall stalls and the mall's tills, 91 clerks in 34 places, and the station, hospital and police desks are staffed day and night.
   The station, bus terminal, hospital, police and fire stations, hotel, apartments, parking garage, plazas and the horse barns never close.
   Shopkeepers arrive a quarter hour before their shop opens and leave a quarter hour after it closes, and anyone inside at closing time can still walk out.
   Nobody is ever called away while you can see them: a show host who is still standing or walking off after their hours still counts as there, and only once they have gone out of sight does the show say they have gone home.
@@ -882,7 +889,7 @@ Use those only for testing a branch.
   - In the city and the villages: Nora's Clothing, Owen's Tack, Ida's Horse Feed, Leo's Diner, Bea's Bakery, Cal's Café, Gus's Grocery, Vera's Vet Clinic, Finn's Farrier, Jade's Jewelers, Gwen's Gifts, the City Horse Market, Greta's General Store and Diego's Trading Post;
     the eleven small towns have their own stores (among them Ada's Bakery and Wes's Tack in Fernhill, Marge's Fish Market in Gull Harbor, Nell's General Store and Otis's Feed and Seed in Eastfield, and Clem's General Store and Rhea's Diner in Juniper Junction, Tess's General Store and Milo's Cafe in Sagebrush, and Hal's Fish Market and Opal's General Store in Westport).
     Each of those nine has a building and layout of its own; the fish market sells whole fish (mackerel, trout, snapper, cod and more, each with fins and a forked tail) laid out on beds of ice, with nets and buoys on the walls and a lobster pot by the door.
-- **Horse jobs in the city:** three-dot menu > Jobs lists nine jobs, each at a real place in the city, with its pay, hours, shift length, level and how far away it is.
+- **Horse jobs in the city:** three-dot menu > Jobs lists ten jobs, each at a real place in the city, with its pay, hours, shift length, level and how far away it is.
   **Stable hand** at the Equestrian Center (muck out, hay, feed, water, brush, warm up horses;
   30 coins a shift),
   **pony rides** for people around the city on your horse (40, more if you own a pony and more again if you bring it),
@@ -892,17 +899,25 @@ Use those only for testing a branch.
   **park ranger** riding Central Park (60),
   **tour guide** on horseback with a guide line about each building (75),
   **riding instructor's assistant** (70),
-  **vet assistant** with Vera at the vet clinic, paid per patient healed (80),
+  **farrier** at Finn's Farrier, shoeing a Clydesdale at the rail: pick up the hoof, pull the old shoe, trim and rasp, shape the new shoe at the anvil, nail it on and walk him out (65),
+  **vet assistant** with Vera at the vet clinic, paid per treatment (80),
   and **mounted police officer** (120, level 10).
   Each workplace has a coworker by the door (Hannah at the Equestrian Center, Theo at the Horse and Rider Plaza, Dev at Ida's, Marcus at the stadium fan stall, Dale in Central Park, Officer Rivera at the Police Station) and the kit of the job: hitch rails, water troughs, golden straw bales, barrels, wheelbarrows, crates, baskets, planters, signs, practice jumps, a ranger hut in Central Park, a lamp-lit two-tent stall at the stadium under navy-and-gold and red-and-white team banners with jerseys, caps and balls on its counters, and a wash rack at the Equestrian Center.
-  Talk to a coworker and they introduce themselves and tell you what's next: the pay and how to take their job, the level you need, when shifts start, or that you've worked enough for today.
+  Talk to a coworker and they introduce themselves and tell you what's next: the pay and how to take their job, the level you need, or when shifts start.
   Shifts have small moments along the way, different for each job: a mare nickering for breakfast, a child asking the pony's name, a tourist asking the way, and now and then a tip of a few coins (one tip a shift at most).
   Some moments follow the season: breaking the ice on a trough in winter, a new foal in spring, leaves crunching on the park loop in fall.
   The more shifts you work at a job, the higher your rank: Trusted after 5 shifts, Senior after 15 and Head after 30 (Head groom, Head vet nurse, Riding instructor, Sergeant and so on), shown on the Jobs page and noticed by your coworkers.
   The first time you reach the city a note points you to the Jobs page, and the World map marks every workplace with a small gold coin, brighter for the jobs you hold.
   Horses work there too: a Shetland pony waits at the Horse and Rider Plaza's hitch rail for pony rides, a patient stands tied outside Vera's Vet Clinic, a big Percheron police horse waits at the Police Station's rail, a Morgan waits for the next delivery at Ida's Horse Feed, and a Thoroughbred and a Hanoverian stand tied ready for lessons at the Equestrian Center.
-  Hold up to three jobs and quit any time; you work one shift a day in total.
+  Hold up to three jobs and quit any time, and work as many shifts a day as fit in their hours.
   Go to the workplace in its hours and press Start shift: a shift is a list of stops, the next one marked on screen with its distance and direction.
+  Every task happens where you can see it, with a button to do it when you get there.
+  As park ranger you find a lost girl on the park loop, and she walks beside your horse until you reunite her with her mother.
+  You also ask a cyclist on a green city bike to slow down, which he does, check on a family's picnic, and drag a fallen branch off the bridle path.
+  At the stadium you open the stall, sell to the fans at its counters and restock the shelves.
+  The stable hand mucks out at the wheelbarrow, forks hay at the bales, fills the trough and brushes and warms up the two tied horses.
+  Vera's patients are a mare at the rail, a pony with a cut leg past the planters and a barn kitten by the basket.
+  A child waits at every pony ride stop, a customer waits at every lunch door, and riding pupils wait for the instructor.
   A shift's time grows with its route, so even the long pony-ride and tour loops can be finished at an easy canter, and a shift cut short by closing the game pays for the stops already done.
   Finish them in the shift's game hours for full pay and XP; ending early pays for the stops done.
   Pay rises 5% every 3 shifts at the same job, up to 50%.
@@ -929,7 +944,7 @@ Use those only for testing a branch.
 - **Prizes:** jumping and dressage pay 50 coins + 5 gems for 1st, 30 + 1 gem for 2nd and 10 for 3rd; barrels pay 30 + 1 gem, 20 and 10; racing pays the same coins with no gems.
   Full pay for the first run of a day; best scores and times are kept per profile.
 - **Horse performances at the Grand Theater** in the city: its front doors open on a foyer, and the doors marked "To the house" at the back lead, on foot or riding, into a real theater, with a timber-framed backstage stable (three box stalls, hay, tack trunks, rolled drops stored high on the walls and the stage manager's desk),
-  a stage footed in matte, hoof-worn sand behind a gilt proscenium (fluted pilasters, an arched crown and velvet panels in gilt frames) with red velvet drapes, a backcloth of open pasture under a soft gray sky with a weathered red barn whose open door leads to the stable, footlights and an orchestra pit, about 700 seats on a raked floor filled with an audience of real seated townsfolk (faces lifted out of the stage-side shade, everyday clothes in three colorways each, hands in their laps;
+  a stage footed in matte, hoof-worn sand with its five spots marked by crosses of white spike tape, behind a gilt proscenium lit by a front-of-house spot that keeps the plaster above it from glaring (fluted pilasters, an arched crown and velvet panels in gilt frames) with red velvet drapes, a backcloth of open pasture under a soft gray sky with a weathered red barn whose open door leads to the stable, footlights and an orchestra pit, about 700 seats on a raked floor filled with an audience of real seated townsfolk (faces lifted out of the stage-side shade, everyday clothes in three colorways each, hands in their laps;
   the orchestra and the box holders in dark suits),
   a balcony, four private boxes and a domed ceiling with a chandelier.
   The stage door takes you back out to the street.
@@ -939,7 +954,7 @@ Use those only for testing a branch.
   the theater's horse van brings any that are not there for 20 coins each and takes them home after the show).
   A cue card names each move with a beat bar: do it with the normal riding buttons, or walk your horses to the glowing brass mark, before the bar runs out, and the sooner the better.
   A follow spot tracks you, music plays, and the house applauds each cue you hit.
-  Cues and timing make 70% of the mark and the horse's training 30% (obedience and calm for dressage; speed, jumping and turning for trick riding; calm and trust for liberty, plus a little for each extra horse), for 1 to 5 stars.
+  Cues and timing make 70% of the mark and the horse's training 30% (for dressage the horse's dressage stat counts half, obedience and calm the other half; speed, jumping and turning for trick riding; calm and trust for liberty, plus a little for each extra horse), for 1 to 5 stars.
   Pay rises with your billing (opening act 60 coins at 5 stars, featured act 90, headliner 130, star of the Grand 180, less for fewer stars, 25% more in the evening), with a gem for 4 stars and two for 5.
   Good shows add stage fame, which moves your billing up and fills more of the house.
   Each show once a day.
@@ -967,7 +982,7 @@ Use those only for testing a branch.
   skin tones over a wide range, a resting smile or road-tired brows, and hair from blonde and auburn to black and gray.
   They walk or trot on the right-hand side of the road, stop for you, and turn back at a town's edge.
   They carry their load behind the saddle: soft, worn leather saddlebags with stitched edges, a flap and buckled straps (dark on red and gold horses, tan on dark ones),
-  a rolled wool blanket with stripes near its ends and the coil of its layers and its outer edge showing (barn red, navy, forest, mustard, oatmeal and more),
+  a rolled wool blanket with flat, soft-rimmed ends, stripes near them and the coil of its layers and its outer edge showing (barn red, navy, forest, mustard, oatmeal and more),
   or both, and English saddles sit on pads of different colors.
   Their horses differ a little in size.
   You hear their hoofbeats in step with the walk or trot, fading with distance, and now and then a snort or a blow when a horse stops or grazes, and at a trot their horses kick up the same puffs of dust on dry dirt roads as yours.
@@ -993,7 +1008,8 @@ Use those only for testing a branch.
   Riders walk their horses along the streets near the curb and wait for you if you stand in their way, and you can stop one to talk, buy, sell, hear the news or take an errand, as with travelers on the country roads.
   About one city rider in four is a mounted police officer on patrol, in a fluorescent yellow jacket, navy breeches, black helmet and tall black boots, with a navy POLICE panel across the back, on a horse with a matching yellow saddle cloth and yellow bands on the bridle (one at a time, and too busy on duty to stop and chat).
   Everything comes and goes out of view, only in the blocks around you, and follows the clock: the most at lunch and after work, fewer early and late, and a few cars and walkers even at night.
-- **City buses and city sound** (B1056-B1057): up to three city buses (the Bus Terminal's bus, with its doors on the curb side, route sign and turning wheels) drive among the cars, slower, and stop for a few seconds at the bus shelters (glazed shelters with a bench and a blue stop sign, a lit City Horse Market poster on each end and the bus route map inside, mid-block on about one street in three).
+- **City buses and city sound** (B1056-B1057): up to three city buses (the Bus Terminal's bus, with its doors on the curb side, route sign and turning wheels) drive among the cars, slower, and stop for a few seconds at the bus shelters (glazed shelters with a bench and a blue stop sign, a backlit City Horse Market poster on each end and the bus route map inside, mid-block on about one street in three).
+  After dark the buses' windows glow warm from inside.
   About one walker in four who passes a shelter stops there to wait for a while.
   When a bus pulls up, people waiting nearby walk up to the doors and get on, and now and then one or two step off and walk away along the sidewalk.
   The city has its own sound: a traffic hum (a CC0 street recording) that fades in as you reach the blocks, a softer one at night, and a horn now and then by day.
@@ -1045,6 +1061,8 @@ Use those only for testing a branch.
   Owen's Tack is a saddlery, with pairs of saddles on stands on low wood platforms between the racks of saddle pads, on a dark plank floor.
   Ben's Books is a real city bookshop, with tall double-sided oak bookcases full of books on an oak plank floor, display tables of new books by the windows and a reading nook of leather armchairs and a lamp at the back.
   Gwen's Gifts sets its gifts out on round white three-tier display stands with gold edges, on an oak plank floor under rose walls.
+  Gwen's Gifts sells gift tins of horse treats, sugar cubes and apples and keepsakes (a brass horse figurine, a framed horse print, a city snow globe, a wind chime and a candle),
+  Ben's Books sells four books and Jade's Jewelers sells a horseshoe pendant and a horse-head brooch, all kept in the bag's Keepsakes.
   Nora's Clothing hangs its stock on double chrome rails of shirts, coats and jeans between low display tables, with dress forms on round oak plinths by the windows, on a pale stone floor.
   Leo's Diner has red leather booths with chrome-edged tables on a checkered floor, and chrome stools along the counter.
   Vera's Vet Clinic is a city clinic and pharmacy, with white steel shelving bays of medicines, stainless exam tables with stools and a waiting row of benches by the windows.
@@ -1061,7 +1079,8 @@ Use those only for testing a branch.
   The Crown Hotel (20 coins) and the City Horse Market's bunkhouse (10 coins) also put you up for the night.
 - **City Horse Market grounds**: four city blocks behind a fence and a timber gate with the market's name, where the country road ends.
   Inside: the market office (where you buy),
-  a brick sale hall with brick piers, a round gable window and tall sash windows across its front, limewashed inside with a whitewashed board ceiling and a packed earth floor, lit by bright hanging lamps and a row of high windows down each side, under a roof with clear panels along the ridge, with a sawdust auction ring, tiered stands split by an aisle from the doors, the auctioneer's box and the sale board, two stable barns with board hayloft ceilings and 48 stalls behind hinged doors on posts, four paddocks of dry, trodden grass with hay feeders and troughs, a fenced try-out arena with a course of show jumps (verticals, an oxer, a painted wall and a cross-rail) and a covered viewing stand, a round pen, the board-and-batten farrier and vet shed with its forge chimney, anvil and tool rack, an open hay barn stacked with bales, covered wash racks, a bunkhouse with bunk beds where a night costs 10 coins, and parked trucks and horse trailers.
+  a brick sale hall with brick piers, a round gable window and tall sash windows across its front, limewashed inside with a whitewashed board ceiling and a packed earth floor, lit by bright hanging lamps and a row of high windows down each side, under a roof with clear panels along the ridge, with a sawdust auction ring, tiered stands split by an aisle from the doors, the auctioneer's box and the sale board, two stable barns with board hayloft ceilings and 48 stalls behind hinged doors on posts, four paddocks of dry, trodden grass with hay feeders and troughs, a fenced try-out arena with a course of show jumps (verticals, an oxer, a painted wall and a cross-rail) and a covered viewing stand, a round pen, the board-and-batten farrier and vet shed with its forge chimney, anvil and tool rack, an open pole hay barn whose bale stack steps down toward the front, covered wash racks (the three open sheds have board-lined roofs),
+  a bunkhouse with bunk beds where a night costs 10 coins, and parked trucks and horse trailers.
   Down the drive between the sale hall and the barns, traders sell tack, feed, blankets, boots and ropes from striped canopies, with barrels, benches and hitching rails with water troughs, where some of the horses for sale stand tied.
   Its sixteen horses for sale stand around the grounds, each with a card when you walk up.
   Traveling there from the map brings you to the front gate, facing in.

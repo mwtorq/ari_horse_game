@@ -593,9 +593,33 @@ def hay_barn(m):
             yy = ya + k * (yb - ya) / 4
             m.box("t_wood_old", (xx, yy, (4.6 if xx == xa else 3.8) / 2), (0.3, 0.3, 4.6 if xx == xa else 3.8))
     m.box("t_corr", ((xa + xb) / 2, (ya + yb) / 2, 4.3), (16.4, yb - ya + 1.2, 0.1), rot=(0, math.radians(3.0), 0))
+    m.box("t_timber", ((xa + xb) / 2, (ya + yb) / 2, 4.3 - 0.058), (16.3, yb - ya + 1.1, 0.01), rot=(0, math.radians(3.0), 0))   # B1089: board sheathing under the sheets (bare iron undersides mirror the sky in Unity)
     m.box("t_wood", ((xa + xb) / 2, (ya + yb) / 2, 4.05), (15.6, 0.25, 0.3))
     m.box("c_concrete", ((xa + xb) / 2, (ya + yb) / 2, 0.02), (xb - xa, yb - ya, 0.04))
-    bales(m, xa + 2.0, ya + 1.5, 9, 12, 6, z0=0.04)
+    # B1088: the stack steps down toward the open front, as one is used from the front, with a few loose bales
+    # on the steps; the roof gets purlins, a fascia and knee braces on the posts, so the barn is no longer a slab on sticks
+    for i, nz in enumerate((2, 3, 4, 5, 6, 6, 6, 6, 6)):
+        bales(m, xa + 2.0 + i * 1.1, ya + 1.5, 1, 12, nz, z0=0.04)
+    for (lx, ly, lz, lr) in ((xa + 2.1, ya + 3.0, 0.88 + 0.04, 0.4), (xa + 3.3, ya + 6.4, 1.30 + 0.04, -0.3),
+                             (xa + 0.6, ya + 4.2, 0.25, 1.2), (xa + 4.4, ya + 2.2, 1.72 + 0.04, 0.15)):
+        m.box("t_hay", (lx, ly, lz), (1.05, 0.52, 0.42), rot=(0, 0, lr))
+    m.box("t_hay", (xa + 1.0, ya + 5.5, 0.045), (3.0, 4.0, 0.01))        # loose hay on the floor
+    ang_ = math.radians(3.0)
+    zr = lambda xx: 4.3 - (xx - (xa + xb) / 2) * math.tan(ang_) - 0.12
+    for k in range(6):                                                  # purlins under the sheets
+        xx = xa - 0.2 + k * (xb - xa + 0.4) / 5
+        m.box("t_wood", (xx, (ya + yb) / 2, zr(xx)), (0.12, yb - ya + 0.6, 0.18))
+    for xx in (xa, xb):
+        hz = 4.6 if xx == xa else 3.8
+        for k in range(5):
+            yy = ya + k * (yb - ya) / 4
+            for e in (-1, 1):                                           # knee braces from the posts to the beam
+                if (k == 0 and e < 0) or (k == 4 and e > 0):
+                    continue
+                m.beam("t_wood_old", (xx, yy, hz - 1.0), (xx, yy + e * 1.0, hz - 0.1), 0.12)
+        m.box("t_wood", (xx, (ya + yb) / 2, hz - 0.08), (0.25, yb - ya + 0.3, 0.25))   # eave beam on the posts
+    m.box("t_white", (xa - 0.62, (ya + yb) / 2, zr(xa - 0.62) + 0.12), (0.05, yb - ya + 1.2, 0.24))   # fascia
+    m.box("t_white", (xb + 0.62, (ya + yb) / 2, zr(xb + 0.62) + 0.12), (0.05, yb - ya + 1.2, 0.24))
     bales(m, xa + 2.0, ya + 10.0, 6, 14, 4, z0=0.04, turn=True)
     for k in range(4):
         m.box("t_hay", (xa + 3.0 + k * 1.15, yb - 2.0, 0.25), (1.05, 0.52, 0.42), rot=(0, 0, 0.2 * k))
@@ -620,6 +644,7 @@ def wash_racks(m):
         for y in (ya + 0.5, yb - 0.5):
             m.box("t_wood", (x, y, 1.85), (0.22, 0.22, 3.7))
     m.box("t_corr", ((xa + xb) / 2, (ya + yb) / 2, 3.75), (xb - xa + 0.8, yb - ya + 0.8, 0.1))
+    m.box("t_timber", ((xa + xb) / 2, (ya + yb) / 2, 3.75 - 0.058), (xb - xa + 0.7, yb - ya + 0.7, 0.01))   # B1089: sheathing
     m.box("t_wood_old", (xa - 0.1, (ya + yb) / 2, 3.3), (0.06, 4.0, 0.6))
     L["text_yaw"](m, "WASH RACKS", xa - 0.14, (ya + yb) / 2, 3.3, 0.36, "t_white", yaw=-math.pi / 2, depth=0.02)
 
@@ -704,6 +729,7 @@ def farrier_shed(m, cx=-6.0, cy=26.0):
     wall_y(m, "t_wood_old", cx - W / 2 + 0.1, cy - D / 2, cy + D / 2 - 0.2, 0.0, E, 0.2)
     wall_y(m, "t_wood_old", cx + W / 2 - 0.1, cy - D / 2, cy + D / 2 - 0.2, 0.0, E, 0.2)
     m.box("t_corr", (cx, cy, E + 0.25), (W + 0.8, D + 0.8, 0.1), rot=(math.radians(-5), 0, 0))
+    m.box("t_timber", (cx, cy, E + 0.25 - 0.058), (W + 0.7, D + 0.7, 0.01), rot=(math.radians(-5), 0, 0))   # B1089: sheathing
     for sx in (-1, 1):
         m.box("t_wood", (cx + sx * (W / 2 - 0.1), cy - D / 2, E / 2), (0.2, 0.2, E))
     m.box("c_concrete", (cx, cy, 0.02), (W, D, 0.04))

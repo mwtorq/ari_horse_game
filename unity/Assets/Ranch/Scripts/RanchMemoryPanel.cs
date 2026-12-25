@@ -134,6 +134,9 @@ namespace Ranch
             now += "\nDetails: " + RanchMemory.Report();
             string kinds = RanchMemory.Kinds();
             if (kinds.Length > 0) now += "\nIn memory: " + kinds;
+            now += "\nSound: " + RanchAudio.Report();
+            string crash = KeptCrash();
+            if (!string.IsNullOrEmpty(crash)) now += "\nLast crash: " + crash;
             float th = label.CalcHeight(new GUIContent(now), w - pad * 2f);
             RanchHud.Label(new Rect(p.x + pad, y, w - pad * 2f, th), now, label);
             y += th + pad * 0.5f;
@@ -151,6 +154,13 @@ namespace Ranch
             float bw = (w - pad * 3f) * 0.5f;
             if (RanchHud.Button(new Rect(p.x + pad, p.yMax - u - pad, bw, u), "Reset highs", button)) { highs.Clear(); PlayerPrefs.DeleteKey(Key); }
             if (RanchHud.Button(new Rect(p.x + pad * 2f + bw, p.yMax - u - pad, bw, u), "Close", button)) open = false;
+        }
+
+        // The save code's kept crash line (B1400), by reflection like the other links to it.
+        static string KeptCrash()
+        {
+            try { return System.Type.GetType("Saves.Breadcrumb, Assembly-CSharp")?.GetProperty("KeptCrash")?.GetValue(null) as string; }
+            catch (System.Exception) { return null; }
         }
     }
 }

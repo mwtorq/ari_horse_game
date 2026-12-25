@@ -21,6 +21,11 @@ namespace CityLife
         public AudioSource engine;
         /// <summary>A city bus: slower, and it pulls up mid-block now and then to let riders on and off (B1057).</summary>
         public bool bus;
+        /// <summary>A bus's windows lit from inside after dark (B1166): the body's glass slot swaps to an unlit warm glow.</summary>
+        public MeshRenderer body;
+        public int glassSlot = -1;
+        public Material dayGlass, nightGlass;
+        bool windowsLit;
         [System.NonSerialized] public CityLife life;
 
         public float Speed { get; private set; }
@@ -70,6 +75,12 @@ namespace CityLife
                 float h = Ranch.RanchClock.Instance != null ? Ranch.RanchClock.Instance.hour : 12f;
                 bool on = h >= 18.5f || h < 6.5f;
                 if (lamps.activeSelf != on) lamps.SetActive(on);
+                if (body != null && glassSlot >= 0 && nightGlass != null && windowsLit != on)
+                {
+                    windowsLit = on;
+                    var mats = body.sharedMaterials;
+                    if (glassSlot < mats.Length) { mats[glassSlot] = on ? nightGlass : dayGlass; body.sharedMaterials = mats; }
+                }
             }
             if (engine != null)
             {

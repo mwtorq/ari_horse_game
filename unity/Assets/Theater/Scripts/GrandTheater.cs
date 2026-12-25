@@ -808,7 +808,10 @@ namespace Theater
             {
                 if (h == null) continue;
                 float v;
-                if (act == Act.Dressage) v = (Training.HorseTraining.Get(h, Training.HorseTraining.Obedience) + Training.HorseTraining.Get(h, Training.HorseTraining.Calm)) * 0.5f;
+                // Dressage counts the horse's own dressage stat (Backlog.HorseStats, Saddlebreds start ahead) as much as
+                // its trained obedience and calm together, as the ranch dressage test does.
+                if (act == Act.Dressage) v = (Training.HorseTraining.Get(h, Training.HorseTraining.Obedience) + Training.HorseTraining.Get(h, Training.HorseTraining.Calm)) * 0.25f
+                                             + Backlog.HorseStats.DressageSkill(h) * 0.5f;
                 else if (act == Act.Trick) v = (Training.HorseTraining.Get(h, Training.HorseTraining.Speed) + Training.HorseTraining.Get(h, Training.HorseTraining.Jumping) + Training.HorseTraining.Get(h, Training.HorseTraining.Turn)) / 3f;
                 else v = (Training.HorseTraining.Get(h, Training.HorseTraining.Calm) + Mathf.Clamp01(h.Trust)) * 0.5f;
                 sum += v;
@@ -1285,7 +1288,7 @@ namespace Theater
             string nextLine = b + 1 < Billings.Length ? $"; {Billings[b + 1]} at {BillingFame[b + 1]}" : "";
             Line($"Billing: {BillingName}. Stage fame {Fame}{nextLine}. Shows played: {Shows}. Best: {BestStars} star{(BestStars == 1 ? "" : "s")}. The house is about {Mathf.RoundToInt(Fill * 100f)}% full for you.", 1.6f);
             Line($"Pay at 5 stars: {BillingPay[b]} coins ({Mathf.RoundToInt(BillingPay[b] * 1.25f / 5f) * 5} in the evening), less for fewer stars; 4 stars add a gem, 5 stars two.", 1.4f);
-            Line("Dressage to music (ridden): walk, trot, passage, collected canter, pirouette, piaffe, halt and salute. Obedience and Calm help.", 1.4f);
+            Line("Dressage to music (ridden): walk, trot, passage, collected canter, pirouette, piaffe, halt and salute. The horse's Dressage, Obedience and Calm help.", 1.4f);
             Line("Trick riding (ridden): canter, gallop, the flower hoop, sprint, halts on the marks, rein back. Speed, Jumping and Turn help.", 1.4f);
             Line("Liberty act (on foot): up to three of your horses follow you from mark to mark. Calm and trust help; each extra horse adds a little.", 1.4f);
             Line($"Gala night: on the last day of each season the evening show is a gala, for featured acts and up: a full house, double pay, half again the fame, and a rosette for 4 stars or more.{(GalaDay ? $" Tonight: the {GalaName}!" : "")}", 1.6f);
