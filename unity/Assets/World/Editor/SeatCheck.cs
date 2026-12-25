@@ -100,12 +100,18 @@ namespace World.EditorTools
                 if (top < p.y - h - 0.15f) { Fail("point", where, $"floats {p.y - h - top:0.00} m over the floor (seat {h:0.00} m)"); continue; }
                 // The space a sitter takes over the seat: nothing of another object in it.
                 var model = spot.model != null ? spot.model : spot.transform;
+                // The seat's own model counts too (a wall or counter of the same building), but only over the sitter's
+                // chest and head, clear of the seat's own box and the arms and back round it.
                 var inside = Physics.OverlapBox(p + Vector3.up * 0.55f, new Vector3(0.12f, 0.35f, 0.12f), spot.transform.rotation, ~0,
                                                 QueryTriggerInteraction.Ignore)
-                    .Where(c => !c.transform.IsChildOf(model) && c.GetComponent<CharacterController>() == null).ToList();
+                    .Where(c => !c.transform.IsChildOf(model) && c.GetComponent<CharacterController>() == null)
+                    .Concat(Physics.OverlapBox(p + Vector3.up * 0.75f, new Vector3(0.12f, 0.28f, 0.12f), spot.transform.rotation, ~0,
+                                               QueryTriggerInteraction.Ignore)
+                        .Where(c => c.transform.IsChildOf(model)))
+                    .Distinct().ToList();
                 if (inside.Count == 0) continue;
                 // Someone placed to stand or work there (a clerk at a desk chair): the seat is theirs while they are there.
-                var person = inside.Select(c => c.GetComponentInParent<global::People.PersonWander>()).FirstOrDefault(a => a != null);
+                var person = inside.Where(c => !c.transform.IsChildOf(model)).Select(c => c.GetComponentInParent<global::People.PersonWander>()).FirstOrDefault(a => a != null);
                 if (person != null)
                 {
                     spot.takenBy = person.gameObject;
