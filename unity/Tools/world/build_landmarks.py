@@ -3722,9 +3722,11 @@ def ice_rink(m):
             m.box(mt_, (sx_ + e, -15.32, 2.1), (0.09, 0.24, 0.09))
             m.box(mt_, (sx_ + e, -15.4, 2.2), (0.085, 0.11, 0.15))
             m.box("t_iron", (sx_ + e, -15.3, 2.03), (0.014, 0.29, 0.045))
-    m.box("c_dark", (0, -16.5, 0.215), (14.0, 1.2, 0.02))           # ribbed rubber matting for skate blades (B1270)
+    # ribbed rubber matting for skate blades (B1270); B1286: brown rubber with dark ribs, as the black mat read as a
+    # hole in the floor in Unity still run 51701679494
+    m.box("g_leather", (0, -16.5, 0.215), (14.0, 1.2, 0.02))
     for q in range(8):
-        m.box("g_black", (0, -16.5 - 0.525 + q * 0.15, 0.228), (13.9, 0.05, 0.012))
+        m.box("c_dark", (0, -16.5 - 0.525 + q * 0.15, 0.228), (13.9, 0.05, 0.012))
     # B1270 (Unity still: rough barn planks floor to ceiling): a panelled oak dado and warm cream plaster above,
     # with a picture rail, so the hut reads as a warm skate shop, not a barn
     ZD = 0.2 + 1.1
