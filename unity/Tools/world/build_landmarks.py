@@ -6105,12 +6105,10 @@ def lm_theater_in(m):
             m.cyl("t_white", (cx_ + e * 0.55, -16.45, 17.0), 0.14, 0.12, sides=10, rot=RXq(90))
     for k in range(5):                                                     # tall arched windows between the columns
         wx = -12 + (k + 0.5) * 24 / 5
-        m.box("t_white", (wx, FY - 0.05, 11.2), (2.6, 0.1, 6.2))           # surround
+        m.box("t_white", (wx, FY - 0.05, 11.4), (2.6, 0.1, 6.6))           # surround, up behind the voussoirs
         m.box("lamp_glass", (wx, FY - 0.11, 10.9), (2.0, 0.03, 5.0))
-        for q in range(7):                                                 # the round head, in steps of glass
-            a_ = math.pi * (q + 0.5) / 7
-            m.box("lamp_glass", (wx + 0.95 * math.cos(a_), FY - 0.11, 13.4 + 0.95 * math.sin(a_) * 0.9),
-                  (0.32, 0.03, 0.3))
+        head = [(wx + 1.0 * math.cos(math.pi * q / 16), 13.4 + 0.9 * math.sin(math.pi * q / 16)) for q in range(17)]
+        m.prism("lamp_glass", head, 'y', FY - 0.125, FY - 0.095)        # the round head, one smooth piece of glass
         m.box("t_white", (wx, FY - 0.14, 14.45), (0.36, 0.16, 0.5))        # keystone
         for q in (-0.5, 0.0, 0.5):                                         # glazing bars
             m.box("t_white", (wx + q, FY - 0.13, 10.9), (0.05, 0.02, 5.0))
