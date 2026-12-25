@@ -6974,6 +6974,8 @@ def city_hall_in(m):
             m.box("t_trim", (-(x1 - 0.06), y, F + 2.0 + dz), (0.05, 3.6, 0.06))
         for dy in (-1.8, 1.8):
             m.box("t_trim", (-(x1 - 0.06), y + dy, F + 3.3), (0.05, 0.06, 2.66))
+    for k, y in enumerate((-8.0, -2.7, 2.6)):                            # B1038: a painting of the city's history
+        painting(m, -(x1 - 0.06), y, F + 3.3, 2.0, 1.3, axis='y', sgn=1, seed=9 + 3 * k)   # in each frame (landscapes)
     coffered(m, -(x1 - 0.1), -(RX + 0.2), y0 + 0.1, y1 - 0.1, F + HH, 3, 6, rosette=None)   # council ceiling
     runner(m, cxm, (y0 + 0.6 + y1 - 3.2) / 2, F, 11.0, y1 - 3.2 - y0 - 0.6, field="g_leather", motif=False)   # chamber carpet
     m.box("t_wood_old", (cxm, y1 - 1.6, F + 0.12), (8.0, 3.0, 0.24))            # the dais
