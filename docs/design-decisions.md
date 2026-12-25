@@ -630,6 +630,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24, 7:49 PM (B1219):** while taming, Pet and Get on always go to the wild horse you are taming, never to one of your own horses that followed you.
 - **Dec 24, 7:53 PM (B1330):** a newly tamed wild horse can be sent straight to a stall from wherever you are, with no ride home.
 - **Dec 25 (B1330):** "you shouldn't have to ride home to put a newly-acquired wild horse in a stable - you could be very far away": a tamed wild horse can be sent home to a free stall from anywhere, also while riding it.
+- **Dec 24, 8:05 PM (B1410):** you can feed hay, treats or grain from your bag to a wild horse, and each feed helps tame it (treats most).
+- **Dec 25 (B1410):** "you need to be able to give hay/treats/grain to wild horses to tame them": a wild horse can be fed hay, grain or treats from your arms or bag, and each one raises its trust more than a stroke, a treat most.
 
 ## 11. Shows, championships and prizes
 
@@ -924,6 +926,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: built, awaiting your check)_
 - **Dec 23, 4:11 PM (B646):** "No, I want it returned to the ranch": a car or truck left away from the ranch overnight is back at the ranch the next morning (the family car on the drive, the truck and trailer in the yard; not while a horse is in the trailer).
   _(Status: built, awaiting your check)_
+- **Dec 24, 8:08 PM (B1412):** every place you can stay the night, in the city or anywhere in the world, has a visible spot for your horse: tying it out is free, and a stall costs 10-20 coins and includes feed, water and brushing.
 
 ## 17. Sound
 

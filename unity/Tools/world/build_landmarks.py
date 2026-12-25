@@ -4265,6 +4265,8 @@ def cathedral_glass(m):
     for sx in (-1, 1):                                             # the nave walls' cut ends at the crossing, plastered
         for yy in (9.98, 10.02, 21.98, 22.02):
             m.box("t_plaster", (sx * 9.6, yy, 8.0), (0.84, 0.04, 16.0))
+        for yc in (10.4, 21.6):                                    # the transept walls' ends facing the nave (raw stone in
+            m.box("t_plaster", (sx * 9.98, yc, 8.0), (0.04, 0.84, 16.0))   # Unity run 51704672532)
 
 
 @landmark("LmCathedral", "St. Mary's Cathedral")
@@ -5182,6 +5184,49 @@ def lm_opera_in(m):
     return 54, 44, 27.0
 
 
+def gallery_piece(m, x, y, z, k):
+    """B1272: a sculpture on a gallery plinth (Unity stills: black and red sticks): 0 a marble bust, 1 a bronze
+    ring on a foot, 2 a marble torso-like twist, 3 a bronze horse's head, 4 a tall bronze spindle, 5 a glazed urn."""
+    V = Vector
+    kind = k % 6
+    if kind == 0:                                                  # a marble bust on a turned socle
+        m.cyl("t_stone", (x, y, z), 0.16, 0.12, sides=14, r1=0.11)
+        rings = [(V((x, y, z + 0.12)), 0.1), (V((x, y, z + 0.14)), 0.27), (V((x, y, z + 0.3)), 0.31), (V((x, y, z + 0.42)), 0.24),
+                 (V((x, y, z + 0.47)), 0.1), (V((x, y, z + 0.53)), 0.09), (V((x, y, z + 0.58)), 0.14), (V((x, y, z + 0.68)), 0.165),
+                 (V((x, y, z + 0.78)), 0.155), (V((x, y, z + 0.86)), 0.11), (V((x, y, z + 0.9)), 0.0)]
+        m.lathe("t_white", rings, sides=18)
+        m.box("t_white", (x, y - 0.15, z + 0.7), (0.06, 0.06, 0.09))     # the nose
+    elif kind == 1:                                                # a bronze ring standing on a block
+        m.box("statue", (x, y, z + 0.06), (0.36, 0.2, 0.12))
+        R, n = 0.5, 24
+        pts = [(x + R * math.cos(2 * math.pi * i / n), y, z + 0.12 + R + R * math.sin(2 * math.pi * i / n) - 0.02) for i in range(n + 1)]
+        for a_, b_ in zip(pts, pts[1:]):
+            rod(m, "statue", a_, b_, 0.07, sides=8)
+    elif kind == 2:                                                # a smooth marble twist, stacked turned stones
+        for i in range(7):
+            a = i * 0.5
+            m.cyl("t_white", (x + 0.08 * math.cos(a), y + 0.08 * math.sin(a), z + i * 0.2), 0.22 - 0.015 * i, 0.2, sides=16, r1=0.2 - 0.015 * i)
+        m.lathe("t_white", [(V((x, y, z + 1.4)), 0.12), (V((x, y, z + 1.5)), 0.1), (V((x, y, z + 1.56)), 0.0)], sides=16)
+    elif kind == 3:                                                # a bronze horse's head on a stem
+        m.cyl("statue", (x, y, z), 0.05, 0.4, sides=8)
+        rod(m, "statue", (x, y + 0.05, z + 0.4), (x, y - 0.05, z + 0.95), 0.17, 0.13, sides=12)          # neck
+        rod(m, "statue", (x, y - 0.05, z + 0.95), (x, y - 0.5, z + 0.75), 0.13, 0.07, sides=12)          # head and muzzle
+        for e in (-1, 1):
+            rod(m, "statue", (x + e * 0.06, y + 0.02, z + 1.02), (x + e * 0.07, y + 0.04, z + 1.2), 0.035, 0.005, sides=6)   # ears
+        for q in range(6):                                         # the mane down the crest
+            t = q / 5
+            rod(m, "statue", (x, y + 0.12 - 0.12 * t, z + 0.5 + 0.48 * t), (x, y + 0.2 - 0.1 * t, z + 0.44 + 0.46 * t), 0.04, 0.01, sides=6)
+    elif kind == 4:                                                # a tall bronze spindle
+        rings = [(V((x, y, z)), 0.16), (V((x, y, z + 0.05)), 0.06), (V((x, y, z + 0.4)), 0.14), (V((x, y, z + 0.9)), 0.2),
+                 (V((x, y, z + 1.35)), 0.12), (V((x, y, z + 1.65)), 0.04), (V((x, y, z + 1.75)), 0.0)]
+        m.lathe("statue", rings, sides=16)
+    else:                                                          # a big glazed urn
+        rings = [(V((x, y, z)), 0.16), (V((x, y, z + 0.1)), 0.2), (V((x, y, z + 0.45)), 0.34), (V((x, y, z + 0.75)), 0.3),
+                 (V((x, y, z + 0.92)), 0.14), (V((x, y, z + 1.0)), 0.17), (V((x, y, z + 1.04)), 0.15)]
+        m.lathe("t_blue", rings, sides=18, tip=False)
+        m.cyl("g_gold", (x, y, z + 0.6), 0.335, 0.04, sides=18)
+
+
 @landmark("LmGallery", "Art Gallery")
 def lm_gallery_in(m):
     x0, x1, y0, y1 = hall(m, "LmGallery", 36, 26, 0.0, 7.5, [(0.0, 3.0, 3.4)], outer="c_concrete", inner="t_white",
@@ -5213,11 +5258,7 @@ def lm_gallery_in(m):
             m.cyl("g_black", (sx * (x1 - 1.2), -6.0 + k * 6.0, 7.1), 0.09, 0.3, sides=8)
     for k, (x, y) in enumerate(((0.0, 2.0), (0.0, 8.0), (-12.0, -4.0), (12.0, -4.0))):
         m.box("t_white", (x, y, 0.5), (1.0, 1.0, 1.0))
-        if k % 2:
-            m.cyl("g_gold", (x, y, 1.0), 0.35, 1.2, sides=8, r1=0.05)
-        else:
-            m.beam("g_black", (x - 0.3, y, 1.0), (x + 0.3, y, 2.4), 0.12)
-            m.beam("t_red", (x + 0.3, y, 2.4), (x - 0.2, y + 0.3, 2.9), 0.1)
+        gallery_piece(m, x, y, 1.0, k)                              # B1272: real sculpture shapes, not two sticks
     benches(m, -1.1, 5.0, 0.0, 1, gap=1.0)
     for x in (-15.0, -7.5, 0.0, 7.5, 15.0):                            # a rope barrier before the back wall
         m.cyl("g_gold", (x, y1 - 1.2, 0.0), 0.05, 0.95, sides=8)
@@ -5240,12 +5281,7 @@ def lm_gallery_in(m):
     benches(m, -1.1, 12.0, 0.0, 1, gap=1.0)
     for k, (px, py) in enumerate(((-4.5, 9.0), (4.5, 9.0))):
         m.box("t_white", (px, py, 0.5), (0.8, 0.8, 1.0))
-        if k:
-            m.cyl("t_iron", (px, py, 1.0), 0.32, 0.9, sides=12, r1=0.12)
-            m.cyl("g_gold", (px, py, 1.9), 0.18, 0.3, sides=12)
-        else:
-            m.beam("t_blue", (px - 0.3, py, 1.0), (px + 0.25, py, 2.2), 0.08)
-            m.beam("t_blue", (px + 0.25, py, 2.2), (px - 0.2, py, 2.6), 0.07)
+        gallery_piece(m, px, py, 1.0, 4 + k)
     m.box("t_iron", (2.5, -7.0, 0.55), (0.05, 0.05, 1.1))
     m.box("t_white", (2.5, -7.05, 1.15), (0.6, 0.03, 0.4), rot=(math.radians(-20), 0, 0))
     # third pass: a sign over the desk, baseboards on the hanging walls, a dark plinth band, and soft shade
@@ -6777,8 +6813,32 @@ def old_town_in(m):
     m.box("t_wood_old", (3.0, y1 - 1.25, F + 1.13), (7.2, 0.9, 0.06))
     for k in range(5):
         m.cyl("g_gold", (0.6 + k * 1.2, y1 - 1.35, F + 1.16), 0.04, 0.4, sides=6)
-        m.cyl("t_wood", (0.6 + k * 1.2, y1 - 2.0, F), 0.2, 0.75, sides=10)
-    shelves(m, 3.0, y1 - 0.25, F + 1.2, w=6.0, h=1.8, axis='x', seed=501, n=3)
+        sx_, sy_ = 0.6 + k * 1.2, y1 - 2.0                         # B1271: bar stools on three legs (were stumps)
+        m.cyl("t_wood", (sx_, sy_, F + 0.72), 0.19, 0.06, sides=14)
+        for q in range(3):
+            a_ = 2 * math.pi * q / 3 + 0.3
+            rod(m, "t_wood_old", (sx_ + math.cos(a_) * 0.17, sy_ + math.sin(a_) * 0.17, F),
+                (sx_ + math.cos(a_) * 0.1, sy_ + math.sin(a_) * 0.1, F + 0.72), 0.025, sides=6)
+        m.cyl("g_gold", (sx_, sy_, F + 0.27), 0.15, 0.025, sides=12)                         # brass foot ring
+    m.cyl("g_gold", (-0.55, y1 - 1.62, F + 0.2), 0.03, 7.1, sides=8, rot=RY(90))            # brass foot rail along the bar
+    for k in range(5):
+        m.box("g_gold", (-0.3 + k * 1.65, y1 - 1.6, F + 0.12), (0.04, 0.06, 0.18))
+    shelves(m, 3.0, y1 - 0.25, F + 1.2, w=6.0, h=1.8, axis='x', seed=501, n=3, goods=False)
+    import random as _r                                            # B1271: a back bar of bottles, not shop boxes
+    rb = _r.Random(1271)
+    for j in range(3):
+        zz = F + 1.2 + 0.12 + j * (1.8 - 0.1) / 3
+        u = -2.85
+        while u < 2.8:
+            bm_ = rb.choice(("t_green", "t_green", "g_tan", "g_tan", "t_pane", "t_red", "g_black"))
+            r_, bh = rb.uniform(0.035, 0.05), rb.uniform(0.22, 0.32)
+            px = 3.0 + u + r_
+            m.cyl(bm_, (px, y1 - 0.3, zz), r_, bh * 0.66, sides=6)
+            m.cyl(bm_, (px, y1 - 0.3, zz + bh * 0.66), r_, bh * 0.14, sides=6, r1=r_ * 0.35)
+            m.cyl(bm_, (px, y1 - 0.3, zz + bh * 0.8), r_ * 0.35, bh * 0.2, sides=6)
+            if rb.random() < 0.5:
+                m.box("g_cream", (px, y1 - 0.3 - r_, zz + bh * 0.33), (r_ * 1.4, 0.004, bh * 0.25))   # a label
+            u += 2 * r_ + rb.uniform(0.02, 0.06)
     m.box("t_stone", (x0 + 0.5, -1.0, F + 1.0), (1.0, 2.6, 2.0))           # the fireplace
     m.box("g_black", (x0 + 1.0, -1.0, F + 0.5), (0.04, 1.4, 0.9))
     m.cyl("g_orange", (x0 + 0.8, -1.0, F + 0.1), 0.25, 0.4, sides=8, r1=0.02)
@@ -6794,15 +6854,23 @@ def old_town_in(m):
     stair(m, x1 - 1.0, y0 + 0.6, F, F + BAYm, w=1.2, axis='y', sgn=1, mat="t_wood_old", rail="t_wood")
     # realism pass: the tavern's sign over the bar, ceiling beams, lanterns, barrels, a horseshoe over the
     # fireplace, logs, mugs on the bar, candles on the tables, a painting and a rug by the fire
-    m.box("t_wood_old", (3.0, y1 - 0.06, F + 3.3), (5.0, 0.06, 0.55))
-    text(m, "OLD HORSESHOE", 3.0, y1 - 0.1, F + 3.3, 0.26, "g_gold", depth=0.01)
+    m.box("t_wood_old", (3.0, y1 - 0.06, F + 3.3), (5.2, 0.06, 0.65))      # B1271: a green board, readable gilt letters
+    m.box("t_green", (3.0, y1 - 0.1, F + 3.3), (4.9, 0.03, 0.5))
+    text(m, "OLD HORSESHOE", 3.0, y1 - 0.13, F + 3.3, 0.26, "g_gold", depth=0.01)
     for k in range(5):
         m.box("t_wood_old", (x0 + 1.0 + k * (x1 - x0 - 2.0) / 4, 0, F + BAYm + 0.44), (0.3, y1 - y0 - 0.2, 0.3))
     for k in range(3):
         lx = -4.0 + k * 3.0
         m.beam("t_iron", (lx, -1.0, F + BAYm + 0.6), (lx, -1.0, F + BAYm - 0.7), 0.01)
-        m.box("g_black", (lx, -1.0, F + BAYm - 0.85), (0.25, 0.25, 0.3))
-        m.box("lamp_bulb", (lx, -1.0, F + BAYm - 0.85), (0.17, 0.27, 0.2))
+        zl = F + BAYm - 0.85                                       # B1271: iron lanterns with glass sides and a cap
+        m.box("lamp_bulb", (lx, -1.0, zl), (0.12, 0.12, 0.2))
+        for ex in (-1, 1):
+            for ey in (-1, 1):
+                m.box("g_black", (lx + ex * 0.12, -1.0 + ey * 0.12, zl), (0.025, 0.025, 0.32))
+        m.box("lamp_glass", (lx, -1.0, zl), (0.22, 0.22, 0.28))
+        m.box("g_black", (lx, -1.0, zl - 0.17), (0.28, 0.28, 0.03))
+        m.cyl("g_black", (lx, -1.0, zl + 0.15), 0.21, 0.12, sides=4, r1=0.03, rot=RZ(45))
+        m.cyl("g_black", (lx, -1.0, zl + 0.29), 0.04, 0.05, sides=8)
     for k in range(3):                                                    # barrels by the bar
         m.cyl("t_wood_old", (7.8, y1 - 2.4 - k * 0.9, F), 0.38, 0.9, sides=12)
         m.cyl("t_iron", (7.8, y1 - 2.4 - k * 0.9, F + 0.2), 0.39, 0.05, sides=12)
