@@ -314,6 +314,12 @@ def stage_house():
             m.box("th_gold", (sx * 14.2 + dx, 0.95, 5.4), (0.14, 0.08, 6.64))
         m.cyl("th_gold", (sx * 14.2, 0.9, 10.2), 0.55, 0.12, sides=16,
               rot=Matrix.Rotation(math.radians(90), 4, 'X'))
+        # An inner gilt bead round a deeper velvet field, with a gilt medallion on it (one flat red field read as a
+        # painted board from the seats).
+        bead_panel(m, sx * 14.2, 0.94, 5.4, 2.6, 5.7, t=0.05)
+        m.cyl("th_gold", (sx * 14.2, 0.93, 5.6), 0.36, 0.05, sides=20, rot=Matrix.Rotation(math.radians(90), 4, 'X'))
+        m.cyl("th_velvet_dark", (sx * 14.2, 0.89, 5.6), 0.26, 0.03, sides=20, rot=Matrix.Rotation(math.radians(90), 4, 'X'))
+        ball(m, "th_gold", (sx * 14.2, 0.87, 5.6), 0.09, sides=10)
     SEG = 14
     for i in range(SEG):
         t0, t1 = i / SEG, (i + 1) / SEG
