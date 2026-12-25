@@ -132,7 +132,7 @@ There are 33 breeds, from a tiny Falabella to a Shire, six of them common and th
 Sixteen more rare breeds are on the way, for 33 in all (*in progress*, PR 327).
 Wild herds roam the open land a short ride from the ranch.
 A sixth herd of eight roams Wild Horse Flats on the old sea bed, about 2 miles west, moving on to new grass every few minutes.
-Win a wild horse's trust by stroking it (treats and hay speed it up), and ride it home or send it home to a stall from wherever you are to keep it.
+Win a wild horse's trust by stroking it (treats, hay and grain from your bag speed it up), and ride it home or send it home to a stall from wherever you are to keep it.
 The horse you look at is the one you stroke or get on, and your own horses hang back a few strides while you are with a wild one.
 Rosa's Horse Sales in town has new horses every few days.
 Your horses wait in their own stalls, and you can whistle for one from anywhere in the world.
@@ -181,7 +181,7 @@ Close by are a small American country town and four neighbor farms (Heather's, A
 Forests and a darker pine forest lie between them.
 Farther out:
 - a big **city** filling the northeast corner, about 1.3 square miles of blocks with towers downtown and lower streets farther out, small parks and 54 landmarks to find: Central Park with its bandshell (climb onto the stage among the band's chairs, a green room behind the shell) and a park café pavilion (a veranda, a café counter under a menu board with cakes under glass, an ice cream freezer, tables with flowers under green lamps, white wainscot and tall windows onto the park, and a boat and bike hire desk with helmets),
-  the City Hall clock tower and City Hall itself (a rotunda lobby with marble slab floors, panelled walls and a coffered ceiling, the city seal inlaid in the floor as a stone compass under a chandelier and four columns, twin marble stairs up to a gallery of past mayors, the clerk's counter, a panelled, carpeted council chamber under a coffered ceiling, with wooden public pews and a dais between flags, the mayor's office with oak floorboards, a bookcase wall, a banker's lamp, a portrait and a sitting corner by the sofa, and a records room of filing cabinets and a map table),
+  the City Hall clock tower and City Hall itself (a rotunda lobby with marble slab floors, panelled walls and a coffered ceiling, the city seal inlaid in the floor as a stone compass under a chandelier and four columns, twin marble stairs up to a gallery of past mayors, the clerk's counter, a panelled, carpeted council chamber under a coffered ceiling, with wooden public pews and a dais between flags, the mayor's office with oak floorboards, a bookcase wall, a banker's lamp, a portrait and a sitting corner by the sofa under a standard lamp, and a records room of filing cabinets and a map table under a green hanging lamp),
   Union Station (a concourse of big pale stone tiles between walls of dressed stone blocks, under tall arched windows, big glowing globe lamps and a timber-beamed ceiling, its name in brass over a big clock between potted palms, with an oak ticket office of four numbered brass-grilled windows under a lettered TICKETS frieze, a departures board, a hanging clock, a round oak and brass information booth under a glowing globe, a compass inlaid in the floor, benches, luggage trolleys, a flower stall, a newsstand and a cafe, with signed doors out to the platforms),
   the Bus Terminal (a tiled waiting hall with a wood dado under high windows, a signed ticket counter, benches with luggage, a departures board, a route map, a clock, travel posters, a coffee kiosk and vending machines, beside numbered covered bus bays where city buses wait, each with doors, window pillars, a lit route sign, mirrors and bumpers),
   the City Museum (a dinosaur skeleton with an info stand in a warm, stone-floored great hall under banners and a lit skylight, a big globe, rose-walled galleries of landscapes and portraits with name cards above a wood dado rail, statues, vases, two suits of armor and a gilded sarcophagus, and a gift shop with its name in gold over the door),
@@ -237,7 +237,7 @@ Farther out:
   City Hall, the Post Office and the Police Station have stone slab floors instead of checkerboards, and the mall has a gold-edged welcome panel at its doors.
   The lamps in the big halls reach across the whole room, so the far ends of the station, cathedral, mall and arenas are lit too.
   The bank, department store, Union Station, Westgate Mall and City Hall are lit like real rooms: on 4 GB and larger devices their main lamp casts soft shadows, and their floors darken softly toward the walls and corners and under counters, desks, benches, pews and fountains.
-  In all five, warm light spreads softly onto the walls around the sconces, onto the floors and ceilings around the chandeliers, pendants and globe lamps, and onto the floor under the department store's ceiling panels and the mall's light strips, and onto the mall's concourse in front of each lit shop window.
+  In all five, warm light spreads softly onto the walls around the sconces, onto the floors and ceilings around the chandeliers, pendants and globe lamps, onto the desks under the banker's lamps, and onto the floor under the department store's ceiling panels and the mall's light strips, and onto the mall's concourse in front of each lit shop window.
   Each landmark is built in floor-plan pieces, so every room is lit by the lamps above it, also on phones and iPads that light each piece with only three lamps.
   The arena stables have heavy timber posts and ceiling joists, braced stall fronts with kick boards and a ladder up to the hay loft.
   The tower lobbies have a plaster cornice, a dark baseboard and a coffered ceiling of deep beams round the lit panels.
@@ -259,10 +259,11 @@ Farther out:
   The bandshell's band room has a dressing mirror ringed with bulbs, a rail of band jackets, music stands, instrument cases and prints.
   The Convention Center's hall has steel roof trusses on columns, a saw-cut concrete floor, a carpet runner to registration, exit signs and acoustic panels.
   The Majestic Cinema's lobby has a picture-palace carpet with a dark border, a gold pinstripe and small gold and blue lozenges.
+  Its doors to the screens are buttoned red leather with a brass stud border and a round porthole in each leaf.
   The aquarium's ocean tunnel has a blue mosaic walkway lit along its edges in blue, with the glass set on steel sills and framed in panels.
   St. Mary's Cathedral has warm sandstone vault ribs and stained glass in small leaded panes.
   Its stained glass glows as if lit from outside: each lancet has a deep blue field in a ruby and gold border, three round medallions of haloed saints and a pointed head.
-  The rose window sits whole below the vault, a wheel of twelve ruby and blue petals in sandstone tracery, and the two tower piers inside the west door are plastered with a stone plinth.
+  The rose window sits whole below the vault, a wheel of twelve ruby and blue petals in sandstone tracery, and the two tower piers inside the west door and the transept wall ends at the crossing are plastered, with a stone plinth on the piers.
   The museum's dinosaur has a shaped skull and stands on a dig bed scattered with fossil pieces, with a bronze name plaque on the plinth.
   In the slimmer office towers the lobby's sofas sit beside the entrance runner instead of on it.
   The Old Town Tavern has framed hunting and horse prints along its back wall and a shelf under its horse brasses.
@@ -300,6 +301,7 @@ Farther out:
   The TV Tower's ticket hall has hanging TICKETS and SOUVENIRS boards, a clear glass case with a brass rail round the tower model, and soft shade under its counters.
   Its lifts have brushed steel doors with a brass floor dial over each, the shaft has an oak skirting and a moulded band with a brass rail, and the queue runs between brass posts on a sagging red velvet rope.
   The Art Gallery has its name on the red banner out front, a WELCOME board over the front desk, clear front glass, and baseboards on its hanging walls and plinths.
+  Its plinths hold real sculptures: a marble bust, a bronze ring, a marble twist, a bronze horse's head, a tall bronze spindle and a glazed blue urn with a gold band.
   Every city landmark can be walked into from the street on foot: the front steps of the Public Library, the Courthouse, the City Museum and the Opera House are solid stone from the ground up, with no gap between the top step and the doors, and the Observatory's columns stand on a stone porch.
   The Aquarium, the City Wheel platform, the Botanic Garden's two glass wings and the Liberty Monument have steps up their plinths, the Post Office, Concert Hall and Park Pavilion steps meet the edge they climb to, and the Courthouse has nine even steps.
   Union Station has a timber crossing over the rails with steps onto platform two, and the City Museum's side galleries open through their doorways again.
@@ -706,7 +708,7 @@ Use those only for testing a branch.
   It can be ridden from 4 days old, and its talents mix its parents'.
 - **Wild herds** of 5 to 10 horses roam open ground a short ride from the ranch, kept together by a lead mare (never in town or near buildings).
   A herd of eight lives out on Wild Horse Flats and drifts across it; it is put down only once its land has loaded, so it costs no memory while you are far away.
-  Stroke one about ten times and it trusts you; a treat or hay gets you there sooner.
+  Stroke one about ten times and it trusts you; feeding it gets you there sooner: hay or grain from your arms or your bag (the hay flakes and grain scoops you pack at the barn), and a treat most of all.
   Then ride it home and it stays.
 - **Buying horses:** Rosa's Horse Sales in town is a white shed-row sale barn with a green roof; her horses stand in its five stalls and in a show pen behind the shop, each with a card (breed, coat, kind, price), and her shop screen shows a portrait of each one.
   Her stock changes every three game days: a quiet beginner horse for 200 coins, one horse of each common breed and only now and then a rare one, and she shows only the horses your level may buy.
@@ -781,6 +783,7 @@ Use those only for testing a branch.
   A **timing bar** shows the takeoff window: press Jump in the green for a clean jump and its bonus; outside it, the top rail falls.
   If you don't press, the horse squares itself to the fence and takes it by itself, without the bonus.
   Asked from a walk, it picks up a canter first.
+  Out on the land your horse jumps what lies ahead too: a fallen log, a rock, a paddock fence or a hedge up to about 4 feet, when you press Jump about a stride and a half before it with room to land beyond.
 - **Dressage in free play:** pressing Dressage while riding starts a passage, a slow, springy trot with each leg lifted high.
   It also gives piaffe (the same lifted trot in place), canter pirouettes left and right, and collected walk, trot and canter.
 - **Into the stall:** inside the barn the Jump button becomes a stall button, and the horse walks itself in on a wide curve across the aisle, its forehand swinging round its hindquarters and its head leading the turn, and turns round inside to face the aisle.
@@ -1055,7 +1058,7 @@ Use those only for testing a branch.
   The Crown Hotel (20 coins) and the City Horse Market's bunkhouse (10 coins) also put you up for the night.
 - **City Horse Market grounds**: four city blocks behind a fence and a timber gate with the market's name, where the country road ends.
   Inside: the market office (where you buy),
-  a brick sale hall with brick piers, a round gable window and tall sash windows across its front, limewashed inside with a whitewashed board ceiling and a packed earth floor, lit by bright hanging lamps and a row of high windows down each side, under a roof with clear panels along the ridge, with a sawdust auction ring, tiered stands split by an aisle from the doors, the auctioneer's box and the sale board, two stable barns with board hayloft ceilings and 48 stalls behind hinged doors on posts, four paddocks of dry, trodden grass with hay feeders and troughs, a fenced try-out arena with jumps and a covered viewing stand, a round pen, the farrier and vet shed, an open hay barn stacked with bales, covered wash racks, a bunkhouse with bunk beds where a night costs 10 coins, and parked trucks and horse trailers.
+  a brick sale hall with brick piers, a round gable window and tall sash windows across its front, limewashed inside with a whitewashed board ceiling and a packed earth floor, lit by bright hanging lamps and a row of high windows down each side, under a roof with clear panels along the ridge, with a sawdust auction ring, tiered stands split by an aisle from the doors, the auctioneer's box and the sale board, two stable barns with board hayloft ceilings and 48 stalls behind hinged doors on posts, four paddocks of dry, trodden grass with hay feeders and troughs, a fenced try-out arena with a course of show jumps (verticals, an oxer, a painted wall and a cross-rail) and a covered viewing stand, a round pen, the farrier and vet shed, an open hay barn stacked with bales, covered wash racks, a bunkhouse with bunk beds where a night costs 10 coins, and parked trucks and horse trailers.
   Down the drive between the sale hall and the barns, traders sell tack, feed, blankets, boots and ropes from striped canopies, with barrels, benches and hitching rails with water troughs, where some of the horses for sale stand tied.
   Its sixteen horses for sale stand around the grounds, each with a card when you walk up.
   Traveling there from the map brings you to the front gate, facing in.
