@@ -4,7 +4,7 @@ namespace Ranch
 {
     /// <summary>
     /// The home pasture beside the barn: the fenced grass the board fence closes in, from the pasture gate round to the
-    /// barn front. A horse turned out in it stays out (user, Dec 25, 2026, B1201: "if in the pasture, they should not
+    /// barn front. A horse turned out in it stays out (user, Dec 25, 2026, B1211: "if in the pasture, they should not
     /// self-enter the barn"): it neither takes itself to its stall in the evening nor walks into the barn to drink.
     /// A thirsty one waits by the gate instead, as horses do, for you to bring it in. Built by RanchSceneBuilder.
     /// </summary>

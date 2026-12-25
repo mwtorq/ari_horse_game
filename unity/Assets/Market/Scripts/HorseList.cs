@@ -149,7 +149,7 @@ namespace Market
             // Each row is three lines on a wide screen; the words wrap on a narrow one, so rows are taller there.
             float sellW = Mathf.Max(u * 7f, p.width * 0.17f);
             float rowH0 = u * (RanchHud.Narrow ? 7.6f : 4.7f);
-            // A small picture of each horse at the start of its row (user, Dec 25, 2026, B1200: "on your horse
+            // A small picture of each horse at the start of its row (user, Dec 25, 2026, B1210: "on your horse
             // inventory, show a small picture"), made once and kept by Economy.Portraits.
             float pic = rowH0 - u * 0.5f;
             float inner = p.width - pad * 4f - sellW - pic, foot = u * (Time.time < saidUntil ? 5.6f : 3.4f);

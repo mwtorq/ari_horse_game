@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Ranch.EditorTools
 {
     /// <summary>
-    /// The home pasture's outline for Ranch.RanchPasture (B1201): the board fence from the gate round to the barn
+    /// The home pasture's outline for Ranch.RanchPasture (B1211): the board fence from the gate round to the barn
     /// front, in layout coordinates (x right, y back) taken from layout.json's fences, closed across the barn front.
     /// </summary>
     public static partial class RanchSceneBuilder

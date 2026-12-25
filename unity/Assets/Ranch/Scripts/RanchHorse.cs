@@ -1468,7 +1468,7 @@ namespace Ranch
                 gap.y = 0f;
                 if (herd != null && gap.magnitude > homeRadius + 7f) restUntil = 0f;
                 if (Time.time < restUntil) return;
-                // Turned out in the home pasture, it stays out: no walking into the barn on its own (B1201).
+                // Turned out in the home pasture, it stays out: no walking into the barn on its own (B1211).
                 var barnNow = RanchBarn.Home;
                 bool outInPasture = homeRadius > 1f && RanchPasture.TurnedOut(home) && (barnNow == null || !barnNow.Contains(transform.position));
                 // Evening: a horse with a stall, loose near the barn, takes itself in for the night (B411).
