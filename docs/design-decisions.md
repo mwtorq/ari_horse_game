@@ -185,6 +185,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24, 5:23 PM CST (B1190):** "Vary font and design of all shop and business signs", "Outside and inside signs": every shop and business sign has its own lettering and paint that suit its trade, outside and inside, and no two shops share a font and paint;
   this replaces Signika on shop signs (B700),
   while menus, buttons, HUD text and road, place and street signs stay in Signika.
+- Dec 24, 7:22 PM CST (B1190, B1193): shop, business and landmark signs use only distinctive display fonts that suit each trade (western wood type, storefront, script, deco, enamel),
+  never a plain, generic or typewriter-like face such as Courier (user: "fonts being used on signage are not good - should not be things like Courier, should be more unique fonts only");
+  all stay free (SIL OFL or Apache 2.0).
 
 ## 5. World map and places
 
