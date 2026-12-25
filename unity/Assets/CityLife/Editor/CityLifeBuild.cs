@@ -526,6 +526,19 @@ namespace CityLife.EditorTools
                 foreach (var k in keys) { v.AddRange(parts[k].v); n.AddRange(parts[k].n); }
                 if (v.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
                 mesh.SetVertices(v); mesh.SetNormals(n);
+                // Box-projected UVs in meters (sides: along the bus and up; ends: across and up; top: across and along), so
+                // a texture can show through the bus windows at night (B1166).
+                var uv = new List<Vector2>(v.Count);
+                for (int i = 0; i < v.Count; i++)
+                {
+                    Vector3 q = v[i], nn = n[i];
+                    if (Mathf.Abs(nn.x) > 0.5f) uv.Add(new Vector2(q.z * Mathf.Sign(nn.x), q.y));
+                    // The ends look down the length of the bus: map them onto the texture's second seat row, which
+                    // has no passengers, so the windshield shows the aisle lights and seat backs rather than faces.
+                    else if (Mathf.Abs(nn.z) > 0.5f) uv.Add(new Vector2(1.5f + (q.x + 1.25f) * 0.48f, q.y));
+                    else uv.Add(new Vector2(q.x, q.z));
+                }
+                mesh.SetUVs(0, uv);
                 mesh.subMeshCount = keys.Count;
                 int at = 0;
                 for (int s = 0; s < keys.Count; s++)
@@ -781,14 +794,96 @@ namespace CityLife.EditorTools
 
         /// <summary>Bus windows after dark: drawn unlit in a warm interior light (Lit emission doesn't show in this
         /// project's URP setup, as WorldTown.Mat notes for lamp bulbs, B1095).</summary>
+        const float BusBay = 5.6f, GlassLow = 1.775f, GlassHigh = 2.825f;
+
+        /// <summary>The bus windows after dark (B1166): unlit, showing the lit inside of the bus through the glass: a
+        /// bright light strip along the ceiling, a grab rail, warm lit walls and the dark backs of the seats, with a
+        /// passenger's head and shoulders here and there. Four seat rows span one 5.6 m repeat of the texture; the
+        /// texture's height is the window band.</summary>
         static Material BusNightGlass()
         {
             if (busNight != null) return busNight;
             var sh = Shader.Find("Universal Render Pipeline/Unlit");
             if (sh == null) return null;
             busNight = new Material(sh) { name = "CityBus_GlassNight" };
-            busNight.SetColor("_BaseColor", new Color(0.86f, 0.78f, 0.55f));
+            busNight.SetColor("_BaseColor", new Color(0.95f, 0.92f, 0.86f));
+            var tex = BusInteriorTexture();
+            if (tex != null)
+            {
+                busNight.SetTexture("_BaseMap", tex);
+                busNight.SetTextureScale("_BaseMap", new Vector2(1f / BusBay, 1f / (GlassHigh - GlassLow)));
+                busNight.SetTextureOffset("_BaseMap", new Vector2(0f, -GlassLow / (GlassHigh - GlassLow)));
+            }
             return busNight;
+        }
+
+        static Texture2D BusInteriorTexture()
+        {
+            const string dir = "Assets/CityLife/Generated", path = dir + "/Bus_Interior_Night.png";
+            Directory.CreateDirectory(dir);
+            if (!File.Exists(path))
+            {
+                const int W = 512, H = 128;
+                var px = new Color[W * H];
+                Color wall = new Color(0.86f, 0.74f, 0.5f), ceil = new Color(1f, 0.97f, 0.88f), seat = new Color(0.16f, 0.12f, 0.1f);
+                Color[] coats = { new Color(0.12f, 0.14f, 0.2f), new Color(0.3f, 0.12f, 0.1f), new Color(0.2f, 0.2f, 0.19f), new Color(0.32f, 0.28f, 0.2f) };
+                Color[] hairs = { new Color(0.08f, 0.06f, 0.05f), new Color(0.3f, 0.2f, 0.1f), new Color(0.5f, 0.45f, 0.4f), new Color(0.12f, 0.09f, 0.07f) };
+                // Who sits where: one entry per seat row (two seats a row), -1 for an empty seat.
+                int[,] sitting = { { 0, -1 }, { -1, -1 }, { 2, 1 }, { -1, 3 } };
+                for (int y = 0; y < H; y++)
+                    for (int x = 0; x < W; x++)
+                    {
+                        float v = y / (float)(H - 1);
+                        // Warm wall, brighter toward the ceiling, the ceiling light strip and its glow at the top.
+                        Color c = Color.Lerp(wall * 0.75f, wall, v);
+                        if (v > 0.9f) c = ceil;
+                        else if (v > 0.8f) c = Color.Lerp(c, ceil, (v - 0.8f) / 0.1f * 0.7f);
+                        if (Mathf.Abs(v - 0.74f) < 0.012f) c = new Color(0.55f, 0.55f, 0.56f);   // grab rail
+                        px[y * W + x] = c;
+                    }
+                for (int row = 0; row < 4; row++)
+                {
+                    float x0 = row * W / 4f;
+                    for (int st = 0; st < 2; st++)
+                    {
+                        float cx = x0 + W / 16f + st * W / 8f + W / 32f;
+                        // Seat back: rounded top, up to 40% of the window band.
+                        for (int y = 0; y < H * 0.42f; y++)
+                            for (int x = Mathf.RoundToInt(cx - W * 0.026f); x <= Mathf.RoundToInt(cx + W * 0.026f); x++)
+                            {
+                                float dx = (x - cx) / (W * 0.026f), top = H * 0.4f - (dx * dx) * H * 0.05f;
+                                if (y <= top && x >= 0 && x < W) px[y * W + x] = Color.Lerp(seat, seat * 1.6f, y / top);
+                            }
+                        int who = sitting[row, st];
+                        if (who < 0) continue;
+                        // Shoulders and head of a passenger, seen from the side through the window.
+                        Color coat = coats[who], hair = hairs[who];
+                        for (int y = 0; y < H; y++)
+                            for (int x = 0; x < W; x++)
+                            {
+                                float dx = (x - cx) / W, dy = (float)y / H;
+                                bool body = dy < 0.5f && Mathf.Abs(dx) < 0.03f - Mathf.Max(0f, dy - 0.42f) * 0.2f;
+                                float hx = dx / 0.017f, hy = (dy - 0.6f) / 0.085f;
+                                bool head = hx * hx + hy * hy < 1f;
+                                if (body) px[y * W + x] = Color.Lerp(coat * 0.7f, coat, dy * 2f);
+                                if (head) px[y * W + x] = (hy > 0.15f || hx < -0.3f) ? hair : new Color(0.62f, 0.46f, 0.36f);
+                            }
+                    }
+                }
+                var tex = new Texture2D(W, H, TextureFormat.RGB24, false);
+                tex.SetPixels(px); tex.Apply();
+                File.WriteAllBytes(path, tex.EncodeToPNG());
+                UnityEngine.Object.DestroyImmediate(tex);
+                AssetDatabase.ImportAsset(path);
+                if (AssetImporter.GetAtPath(path) is TextureImporter ti)
+                {
+                    ti.wrapModeU = TextureWrapMode.Repeat;
+                    ti.wrapModeV = TextureWrapMode.Clamp;
+                    ti.mipmapEnabled = true;
+                    ti.SaveAndReimport();
+                }
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
         // ------------------------------------------------------------------ city sound (B1056)
@@ -872,6 +967,7 @@ namespace CityLife.EditorTools
                 foreach (var smr in go.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.updateWhenOffscreen = false;
                 var w = go.AddComponent<CityWalker>();
                 w.child = child;
+                CityCarryBuild.Give(go, prefab.name, child, rnd);   // a bag, briefcase or coffee (B1168)
                 go.SetActive(false);
                 list.Add(w);
             }
@@ -1097,6 +1193,8 @@ namespace CityLife.EditorTools
                         Bake(w.GetComponent<Animator>(), 0.2f + 0.4f * k, baked, hidden);
                     }
                 }
+                // Bags, cases and cups follow the posed hands (B1168).
+                foreach (var cw in cl.walkers) if (cw != null && cw.gameObject.activeSelf) { var cc = cw.GetComponent<CityCarry>(); if (cc != null) cc.Place(); }
                 // A rider at the curb on the first street, walking toward the crossing.
                 Vector3 riderAt = c0;
                 if (horse != null && streets.Count > 0)
@@ -1197,7 +1295,7 @@ namespace CityLife.EditorTools
                         PosePlay(play, playing, 3.3f, bakedPlay, hiddenPlay);
                         Vector3 sw = play.transform.TransformPoint(CityPlayground.SwingAt);
                         cam.fieldOfView = 45f;
-                        cam.transform.position = sw + play.transform.right * 3.6f + play.transform.forward * 4.2f + Vector3.up * 1.4f;
+                        cam.transform.position = sw - play.transform.right * 3.4f + play.transform.forward * 3.0f + Vector3.up * 1.3f;   // from the open side of the pad
                         cam.transform.LookAt(sw + Vector3.up * 0.9f);
                         Render(render, cam, dir, names[7]);
                     }

@@ -130,11 +130,32 @@ def trailer(m, x, y, yaw, paint="t_white"):
     def B(mat, u, v, z, su, sv, sz):
         px, py = P(u, v)
         m.box(mat, (px, py, z), (su, sv, sz), rot=(0, 0, yaw))
-    B(paint, 0.0, 0.0, 1.55, 4.6, 2.05, 2.1)
-    B(paint, 2.55, 0.0, 1.85, 0.6, 1.9, 1.5)                             # nose
+    # B1380: rounded, not a box: the body stops short of the roof and two long rounded edges carry the roof, the
+    # nose is a rounded gooseneck front, with roof vents, slatted vents, a side door, tail lights and ramp hinges
+    ALONG = Matrix.Rotation(yaw, 4, 'Z') @ RY(90) @ Matrix.Translation((0, 0, -2.3))
+    B(paint, 0.0, 0.0, 1.4, 4.6, 2.05, 1.8)
+    B(paint, 0.0, 0.0, 2.45, 4.6, 1.65, 0.3)
+    for v in (-0.82, 0.82):
+        px, py = P(0.0, v)
+        m.cyl(paint, (px, py, 2.3), 0.2, 4.6, sides=10, rot=ALONG)
+    px, py = P(2.15, 0.0)                                                # rounded nose
+    m.cyl(paint, (px, py, 0.55), 1.0, 1.9, sides=20)
+    B("t_pane", 2.85, 0.0, 2.05, 0.5, 1.2, 0.32)                         # front window
+    for u in (-1.2, 0.6):                                                # roof vents
+        B("t_galv", u, 0.0, 2.64, 0.6, 0.5, 0.08)
+        B("t_galv", u - 0.32, 0.0, 2.62, 0.04, 0.5, 0.05)
+    for v in (-1.04, 1.04):
+        for k in range(5):                                               # slatted vents over the stalls
+            B("g_black", -1.6 + k * 0.18, v * 1.003, 2.15, 0.08, 0.03, 0.4)
+        B("t_iron", 1.75, v * 1.003, 1.4, 0.03, 0.03, 1.5) if v > 0 else None   # side door seam
+        B("t_iron", 2.3, v * 1.003, 1.4, 0.03, 0.03, 1.5) if v > 0 else None
+        B("t_iron", 2.05, v * 1.006, 1.4, 0.18, 0.03, 0.04) if v > 0 else None  # handle
+        B("lamp_bulb", -2.32, v * 0.85, 0.75, 0.04, 0.18, 0.1)          # tail lights (red under glow)
+        B("t_red", -2.33, v * 0.85, 0.75, 0.03, 0.22, 0.14)
+        B("t_iron", -2.36, v * 0.6, 0.55, 0.08, 0.12, 0.08)              # ramp hinges
     B("t_iron", 0.0, 0.0, 0.47, 4.7, 2.1, 0.16)                          # chassis rail
     for v in (-1.04, 1.04):
-        B("t_glass", 1.2, v, 2.2, 0.9, 0.04, 0.45)
+        B("t_pane", 1.2, v, 2.15, 0.9, 0.04, 0.4)
         B("t_iron", -1.0, v, 1.15, 3.0, 0.03, 0.08)                     # trim stripe
         B("t_red", -1.0, v, 1.3, 3.0, 0.03, 0.06)
         for u in (-0.55, 0.55):
@@ -511,8 +532,21 @@ def paddocks(m):
             else:
                 board_fence(m, (xx, ya), (xx, yb), mat="t_wood", post="t_wood_old")
         tx = xa + 2.0 if alley_side == xb else xb - 2.0                 # trough and a round hay feeder
-        m.box("t_iron", (tx, ya + 3.0, 0.32), (0.8, 2.4, 0.64))
-        m.box("t_water", (tx, ya + 3.0, 0.6), (0.65, 2.2, 0.02))
+        # B1359: a galvanized round-end stock tank with a rolled rim, water inside, a float box and the hose in
+        ty = ya + 3.0
+        for e in (-1, 1):                                                              # hollow: two side walls,
+            m.box("t_galv", (tx + e * 0.44, ty, 0.32), (0.03, 1.5, 0.64))               # open-topped round ends
+            m.cyl("t_galv", (tx, ty + e * 0.75, 0.0), 0.45, 0.64, sides=16, cap=False)
+            m.cyl("t_galv", (tx, ty + e * 0.75, 0.0), 0.45, 0.04, sides=16)
+            m.cyl("t_galv", (tx, ty + e * 0.75, 0.62), 0.47, 0.04, sides=16, cap=False)
+        m.box("t_galv", (tx, ty, 0.02), (0.9, 1.5, 0.04))
+        m.box("t_galv", (tx - 0.46, ty, 0.64), (0.04, 1.5, 0.05))
+        m.box("t_galv", (tx + 0.46, ty, 0.64), (0.04, 1.5, 0.05))
+        m.box("t_stockwater", (tx, ty, 0.58), (0.84, 1.48, 0.02))
+        for e in (-1, 1):
+            m.cyl("t_stockwater", (tx, ty + e * 0.75, 0.57), 0.42, 0.02, sides=16)
+        m.box("t_galv", (tx, ty + 1.05, 0.7), (0.3, 0.25, 0.2))                       # float box
+        m.beam("g_black", (tx, ty + 1.15, 0.75), (tx + (0.6 if tx < (xa + xb) / 2 else -0.6), ty + 1.4, 0.02), 0.03)
         fx_, fy_ = (xa + xb) / 2 + (2.5 if alley_side == xb else -2.5), yb - 5.0
         m.cyl("t_hay", (fx_, fy_, 0.0), 1.0, 1.1, sides=14)
         for k in range(12):
@@ -1069,16 +1103,35 @@ def gate(m):
         m.box("t_brick", (x, y, 1.3), (1.2, 1.2, 2.6))                 # brick piers with stone caps
         m.box("t_stone", (x, y, 2.66), (1.4, 1.4, 0.14))
         m.box("t_wood_old", (x, y, 4.5), (0.45, 0.45, 3.8))           # timber posts above
-        m.box("t_iron", (x, y - 0.75, 3.0), (0.2, 0.2, 0.35))         # lantern
-        m.box("lamp_glass", (x, y - 0.75, 3.0), (0.14, 0.24, 0.26))
+        # B1381: a carriage lantern on a scrolled bracket (was a box), a ball finial cap, and an open wrought
+        # iron gate leaf folded back against the fence
+        m.beam("g_black", (x, y - 0.6, 2.4), (x, y - 1.0, 2.75), 0.04)
+        m.box("g_black", (x, y - 0.8, 2.82), (0.04, 0.45, 0.04))
+        m.cyl("g_black", (x, y - 1.0, 2.6), 0.13, 0.04, sides=8)
+        m.cyl("lamp_bulb", (x, y - 1.0, 2.64), 0.1, 0.32, sides=8)
+        m.cyl("g_black", (x, y - 1.0, 2.96), 0.15, 0.12, sides=8, r1=0.03)
+        hx = x + sx * 0.6                                              # gate leaf hinged on the pier, swung open
+        for k in range(9):
+            m.box("g_black", (hx + sx * (0.2 + k * 0.38), y + 0.75, 1.0 + 0.12 * math.sin(k / 8 * math.pi)), (0.03, 0.03, 1.9 + 0.24 * math.sin(k / 8 * math.pi)))
+            m.cyl("g_black", (hx + sx * (0.2 + k * 0.38), y + 0.75, 1.95 + 0.24 * math.sin(k / 8 * math.pi)), 0.04, 0.12, sides=6, r1=0.0)
+        for zz in (0.15, 1.6):
+            m.box("g_black", (hx + sx * 1.62, y + 0.75, zz), (3.3, 0.04, 0.05))
         m.beam("t_wood_old", (x, y, 5.4), (x - sx * 1.6, y, 6.4), 0.2)
     m.box("t_wood_old", (0, y, 6.5), (15.6, 0.5, 0.5))
     m.box("t_wood", (0, y - 0.1, 5.35), (12.0, 0.14, 1.5))
     text(m, "CITY HORSE MARKET", 0, y - 0.18, 5.35, 0.7, "t_white", depth=0.05)
     m.box("t_wood", (0, y + 0.1, 5.35), (12.0, 0.1, 1.5))
-    for sx in (-1, 1):                                                 # two horse heads cut from iron on the beam
-        m.box("g_black", (sx * 7.2, y, 7.1), (0.9, 0.06, 0.7))
-        m.box("g_black", (sx * 7.5, y, 7.55), (0.35, 0.06, 0.5))
+    for sx in (-1, 1):                                                 # an iron horseshoe over each pier
+        # B1381: a big wrought-iron horseshoe, open end up for luck (was two boxes meant as horse heads)
+        hx, hz, R = sx * 7.15, 7.25, 0.42
+        pts = [(hx + R * math.cos(math.radians(a)), hz + R * math.sin(math.radians(a))) for a in range(-250, 71, 20)]
+        for (ax_, az), (bx_, bz) in zip(pts, pts[1:]):
+            m.beam("g_black", (ax_, y, az), (bx_, y, bz), 0.11)
+        for (ax_, az) in (pts[0], pts[-1]):
+            m.box("g_black", (ax_, y, az + 0.04), (0.16, 0.12, 0.08))     # the calkins at the heels
+        m.box("g_black", (hx, y, 6.82), (0.06, 0.06, 0.12))               # a stub to the beam
+    for sx in (-1, 1):                                                 # stone ball finials on the piers
+        m.cyl("t_stone", (sx * 6.6, -FENCE, 2.73), 0.2, 0.08, sides=10)
 
 
 def grounds(m):

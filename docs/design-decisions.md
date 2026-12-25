@@ -407,6 +407,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24, 7:46 PM (B1218):** you can turn horses out from their stalls to the pasture, one at a time or all together.
 - **Dec 25 (B1218):** "need to be able to let horses out from stalls to pasture": a horse can be turned out from its stall ("To pasture") or all at once ("Turn out all"); it stays out (B1211) until bedtime (B1217).
 - **Dec 25 (B1331):** the home pasture has its own always-full water trough (a float valve), so turned-out horses drink outside; the barn trough still needs the pump or hose.
+- **Dec 25 (B1332):** a horse let out into the home pasture bucks and canters two short legs across the field before it settles to graze.
 
 ## 7. Horses: models, breeds and looks
 
