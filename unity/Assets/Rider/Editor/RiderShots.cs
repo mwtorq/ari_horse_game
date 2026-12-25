@@ -67,6 +67,25 @@ namespace Rider.EditorTools
                         Rider.TallBoots.Fit(go);
                         render(cam, Path.Combine(dir, $"clothes-{(model == "Rider_F" ? "girl" : "boy")}-{l.name}.png"));
                     }
+                    // The pickaxe swing at a gem vein (B1455): raised over the shoulder and on the rock, seen side on.
+                    if (model == "Rider_F")
+                    {
+                        var swing = go.AddComponent<Economy.PickSwing>();
+                        Vector3 side = Vector3.Cross(Vector3.up, fwd).normalized;
+                        Vector3 rock = spot + side * 1.0f + Vector3.up * 0.25f;
+                        foreach (var (pname, t) in new[] { ("raised", 0.4675f), ("strike", 0.6375f), ("hold", 2f) })
+                        {
+                            if (animator != null) { animator.Rebind(); animator.Update(0f); }
+                            swing.PoseForStill(rock, t);
+                            cam.transform.position = chest + fwd * -3.0f + Vector3.up * 0.25f;
+                            cam.transform.LookAt(chest + Vector3.up * 0.1f);
+                            render(cam, Path.Combine(dir, $"pick-swing-girl-{pname}.png"));
+                        }
+                        swing.PutAway();
+                        UnityEngine.Object.DestroyImmediate(swing);
+                        go.transform.rotation = Quaternion.LookRotation(-fwd, Vector3.up) * Quaternion.Euler(0f, -25f, 0f);
+                        if (animator != null) { animator.Rebind(); animator.Update(0f); }
+                    }
                     // Helmets and hats (B433), close on the head and shoulders; the girl's bun is let down.
                     Vector3 headAt = spot + Vector3.up * (model == "Rider_F" ? 1.62f : 1.72f);
                     foreach (var (hname, hat, shirt) in new[] { ("helmet", "navyHelmet", "navyShowCoat"), ("western", "tanWesternHat", "westernShowShirt"),

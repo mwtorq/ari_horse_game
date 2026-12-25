@@ -1118,6 +1118,7 @@ Use those only for testing a branch.
   - Some have side branches that end in small grottos, and some have gem veins to chip with a pickaxe (a good chance of a gem; they grow back).
   - Mossy Cave keeps its passage to the sea city.
 - **The Gem Mine** is a big mine you walk or ride into, in a rocky hill behind the headframe on the city road.
+  - Its portal is a heavy timber frame with a double header beam and knee braces, a GEM MINE board hung over it, and dressed rock walls either side where the face was cut back, with heaps of waste rock (tailings) tipped beside the yard.
   - A timbered adit runs about 240 ft into the hill and gently down, with a post on each side and a cap across every 8 ft, lagging boards overhead, rails on sleepers and ore carts.
   - It opens into two big stopes (worked-out chambers) with spare timbers, powder crates, a water barrel and a tool rack, and three cross-cuts lead off them to smaller stopes.
   - Iron lanterns light the drifts.

@@ -1933,6 +1933,16 @@ def cave_system(k):
     dress = t.finish()
     soften(dress, angle=50.0)
     obs.append(dress)
+    if MINE_:                                             # the name board over the portal (its words: the prop's sign cell)
+        sg = Mesh("MineSign")
+        sw, sh, sz, sy = 2.9, 0.62, 5.42, -0.9
+        sg.box("t_timber", (0, sy + 0.05, sz), (sw + 0.18, 0.08, sh + 0.18))
+        sg.poly("t_sign", [(sw / 2, sy - 0.004, sz - sh / 2), (sw / 2, sy - 0.004, sz + sh / 2), (-sw / 2, sy - 0.004, sz + sh / 2), (-sw / 2, sy - 0.004, sz - sh / 2)])
+        for x in (-sw / 2 + 0.3, sw / 2 - 0.3):           # hung on two iron straps from the header
+            sg.box("t_iron", (x, sy + 0.06, sz + sh / 2 + 0.12), (0.05, 0.03, 0.3))
+        so = sg.finish()
+        set_uv_rect(so, "t_sign", 0, 0, 1, 1, 0, 2)
+        obs.append(so)
     for gi, (x, y, z, turn) in enumerate(L["gems"]):
         g = Mesh("CaveGem%d" % gi)
         g.cyl("rock_face", (0, 0, -0.1), 0.45, 0.35, sides=7, r1=0.3)
@@ -1978,6 +1988,36 @@ def mine_works(t, L, st, rnd):
         tset(x, y, fl, w, hgt, nx, ny, lag)
     for j, y in enumerate((1.2, 3.4, 5.6)):               # the mouth's tunnel (4.4 x 4.6), level at the floor
         tset(0.0, y, 0.0, 4.4, 4.6, 1.0, 0.0, (0.0, y + 2.2))
+    # The portal at the mouth: two heavy posts on sills, a double header with knee braces, and dressed rock walls
+    # either side where the face was cut back square to the hill (outside is -y)
+    py = -0.55
+    for sx in (-1, 1):
+        t.box("t_timber", (sx * 2.5, py, -0.4 + 2.55), (0.4, 0.4, 5.1))                       # post
+        t.box("t_wood_old", (sx * 2.5, py, -0.3), (0.6, 0.6, 0.3))                             # sill block
+        t.beam("t_timber", (sx * 2.5, py, 3.75), (sx * 1.75, py, 4.55), 0.24, 0.24)            # knee brace
+        for q in range(5):                                                                      # cut rock wall
+            for r_ in range(4):
+                bx = sx * (3.25 + q * 0.62 + (r_ % 2) * 0.31)
+                if abs(bx) > 5.9:
+                    continue
+                t.box("cave_wall", (bx, py + 0.35 + rnd.uniform(-0.04, 0.04), -0.35 + 0.5 + r_ * 1.0 - 0.05 * q),
+                      (0.6, 0.9 + rnd.uniform(-0.05, 0.05), 0.96), rot=(0, 0, rnd.uniform(-0.03, 0.03)))
+    t.box("t_timber", (0, py, 4.78), (6.0, 0.46, 0.46))                                         # header
+    t.box("t_timber", (0, py - 0.02, 5.2), (6.4, 0.42, 0.36))                                   # second header
+    for q in range(9):                                                                          # boards over the portal
+        t.box("t_wood_old", (-2.4 + q * 0.6, py + 0.3, 5.75), (0.56, 1.2, 0.06))
+    # Tailings: heaps of broken waste rock tipped beside the yard, with a few big blocks round their feet
+    for (hx, hy, hr, hh) in ((-8.5, -9.0, 3.6, 1.7), (-12.0, -15.5, 4.4, 2.1), (8.8, -11.5, 3.2, 1.4)):
+        rings = [(Vector((hx, hy, -1.2)), hr * 1.12), (Vector((hx, hy, -0.2)), hr), (Vector((hx, hy, hh * 0.45)), hr * 0.62),
+                 (Vector((hx, hy, hh)), hr * 0.18)]
+        t.lathe("cave_wall", rings, sides=14, jitter=0.18, tip=True)
+        for _ in range(9):
+            a = rnd.uniform(0, 6.283)
+            d = hr * rnd.uniform(0.85, 1.15)
+            rr = rnd.uniform(0.16, 0.42)
+            t.lathe("cave_wall", [(Vector((hx + d * math.cos(a), hy + d * math.sin(a), -0.35)), rr),
+                                  (Vector((hx + d * math.cos(a), hy + d * math.sin(a), -0.05 + rr * 0.6)), rr * 0.5)],
+                    sides=6, jitter=0.3, tip=True)
     # rails on sleepers from the mouth down the main drift
     rl = L["rails"]
     for (x0, y0, f0), (x1, y1, f1) in zip(rl, rl[1:]):

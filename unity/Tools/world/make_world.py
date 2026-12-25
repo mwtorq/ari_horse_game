@@ -2241,7 +2241,8 @@ for dx_, dz_, r_ in ((4.5, 2.6, 20), (6.0, -2.9, 140), (9.0, 3.4, 250)):
 for k_, (key_, label_, mouth_, yaw_) in enumerate(CAVES):
     # open behind, at full size so its tunnel meets the cave beyond (B524)
     put("CaveMouthOpen", mouth_[0], mouth_[1], r=yaw_, col=2, y=ground(*P[key_]) - 0.35)
-    put("CaveSystem%d" % (k_ + 1), mouth_[0], mouth_[1], r=yaw_, col=2, y=CAVE_FLOOR[key_] - 0.03)
+    put("CaveSystem%d" % (k_ + 1), mouth_[0], mouth_[1], r=yaw_, col=2, y=CAVE_FLOOR[key_] - 0.03,
+        cell=cell("Gem Mine") if key_ == "cave_gem" else -1)            # the mine's name board over its portal
 
 Ct = P["city"]
 c_y = ground(*Ct)

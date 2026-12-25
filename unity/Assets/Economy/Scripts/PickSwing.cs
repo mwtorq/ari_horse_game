@@ -78,7 +78,11 @@ namespace Economy
                 hd.transform.localScale = new Vector3(0.04f, 0.05f, 0.46f);
             }
             go.name = "HeldPickaxe";
-            foreach (var c in go.GetComponentsInChildren<Collider>(true)) Destroy(c);
+            foreach (var c in go.GetComponentsInChildren<Collider>(true))
+            {
+                if (Application.isPlaying) Destroy(c);
+                else DestroyImmediate(c);
+            }
             Material wood = null, iron = null;
             foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
             {
@@ -127,13 +131,31 @@ namespace Economy
                 if (pick != null && pick.gameObject.activeSelf) pick.gameObject.SetActive(false);
                 return;
             }
+            Apply(Time.time - swingStart, Mathf.Clamp01(Time.deltaTime * 8f));
+        }
+
+        /// <summary>For editor stills (RiderShots): pose the figure t seconds into a swing at the rock at, now.</summary>
+        public void PoseForStill(Vector3 at, float t)
+        {
+            target = at;
+            Apply(t, 1f);
+        }
+
+        /// <summary>Removes the pickaxe model (editor stills).</summary>
+        public void PutAway()
+        {
+            if (pick != null) DestroyImmediate(pick.gameObject);
+            pick = null;
+        }
+
+        void Apply(float t, float turn)
+        {
             if (anim == null || handR == null) Find();
             if (handR == null) return;
             if (pick == null) MakePick();
             if (!pick.gameObject.activeSelf) pick.gameObject.SetActive(true);
 
             Vector3 up = Vector3.up;
-            float t = Time.time - swingStart;
             if (t >= SwingTime)
             {
                 // resting: in the right hand by the thigh, head down and forward
@@ -148,7 +170,7 @@ namespace Economy
             Vector3 to = target - transform.position;
             to.y = 0f;
             if (to.sqrMagnitude > 0.01f)
-                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(to.normalized, up), Mathf.Clamp01(Time.deltaTime * 8f));
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(to.normalized, up), turn);
             Vector3 fwd = transform.forward, right = transform.right;
             // one stroke: raise (0-0.55), strike (0.55-0.72), hold on the rock (0.72-0.85), lift off (0.85-1)
             float u = (t % (SwingTime / 2f)) / (SwingTime / 2f);
