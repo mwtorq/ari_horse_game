@@ -348,6 +348,45 @@ namespace Ranch
             return hit;
         }
 
+        // Lists that scroll (B1429: "when calling your horses, the list of horses has a scroll bar that makes the
+        // box scrunched"): no scroll bar takes width from the rows; the list moves with a finger instead. A drag
+        // that moves the list lets go of the row it started on, so it does not press it.
+        static readonly Dictionary<int, float> dragged = new Dictionary<int, float>();
+
+        /// <summary>A list that scrolls by touch, with no visible scroll bar. Use instead of GUI.BeginScrollView.</summary>
+        public static Vector2 BeginScroll(Rect view, Vector2 pos, Rect content)
+        {
+            var e = Event.current;
+            int id = GUIUtility.GetControlID(FocusType.Passive, view);
+            float most = Mathf.Max(0f, content.height - view.height);
+            if (e != null)
+            {
+                if (e.type == EventType.MouseDown && view.Contains(e.mousePosition)) dragged[id] = 0f;
+                else if (e.type == EventType.MouseDrag && dragged.TryGetValue(id, out float moved))
+                {
+                    pos.y = Mathf.Clamp(pos.y - e.delta.y, 0f, most);
+                    moved += Mathf.Abs(e.delta.y);
+                    dragged[id] = moved;
+                    if (moved > 8f) { GUIUtility.hotControl = 0; e.Use(); }
+                }
+                else if (e.type == EventType.MouseUp && dragged.TryGetValue(id, out float was))
+                {
+                    dragged.Remove(id);
+                    if (was > 8f) e.Use();
+                }
+                else if (e.type == EventType.ScrollWheel && view.Contains(e.mousePosition))
+                {
+                    pos.y = Mathf.Clamp(pos.y + e.delta.y * 20f, 0f, most);
+                    e.Use();
+                }
+            }
+            pos.y = Mathf.Clamp(pos.y, 0f, most);
+            return GUI.BeginScrollView(view, pos, content, false, false, GUIStyle.none, GUIStyle.none);
+        }
+
+        /// <summary>Ends a list begun with BeginScroll.</summary>
+        public static void EndScroll() { GUI.EndScrollView(); }
+
         /// <summary>The next free status row of a given height, across the screen.</summary>
         public static Rect Row(float height)
         {
