@@ -805,7 +805,7 @@ namespace World.EditorTools
                     ("world-lm-inside-mall", new Vector2(4042.0f, 3926.0f), new Vector2(4042.0f, 3936.0f), 1.9f),
                     ("world-lm-inside-museum", new Vector2(3820.0f, 3565.5f), new Vector2(3820.0f, 3575.5f), 3.7f),
                     ("world-lm-inside-museum-arch", new Vector2(3817.0f, 3570.0f), new Vector2(3808.0f, 3570.0f), 3.6f),   // B1452: into the gallery arch
-                    ("world-lm-inside-museum-wall", new Vector2(3822.0f, 3578.0f), new Vector2(3812.2f, 3566.0f), 3.6f),   // the gallery wall, arch and fossil slab
+                    ("world-lm-inside-museum-wall", new Vector2(3813.5f, 3580.5f), new Vector2(3812.2f, 3569.0f), 3.6f),   // the gallery wall, arch and fossil slab
                     ("world-lm-inside-department-store", new Vector2(3598.0f, 3146.5f), new Vector2(3598.0f, 3136.5f), 1.9f),
                     ("world-lm-inside-aquarium", new Vector2(3968.0f, 3716.5f), new Vector2(3968.0f, 3726.5f), 3.5f),
                     ("world-lm-inside-liberty-lobby", new Vector2(3374.0f, 3366.5f), new Vector2(3374.0f, 3356.5f), 1.9f),
