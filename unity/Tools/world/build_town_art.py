@@ -2676,20 +2676,37 @@ def c_sawmill():
 
 
 def c_mountainhut():
+    """A log cabin for the hills and the range: round logs notched at the corners with their ends showing, on a stone
+    footing, a slate roof, a stone chimney, a plank door and shuttered windows, and a porch under its own shed roof."""
     m = Mesh("MountainHut")
     m.box("t_stone", (0, 0, 0.6), (8.4, 6.4, 1.2))                                # stone footing on the slope
-    m.box("t_timber", (0, 0, 2.6), (8.0, 6.0, 2.8))                               # log walls
+    m.box("t_timber", (0, 0, 2.6), (7.7, 5.7, 2.8))                               # the chinked wall behind the logs
+    rx_, ry_ = Matrix.Rotation(math.radians(90), 4, 'Y'), Matrix.Rotation(math.radians(-90), 4, 'X')
+    for k in range(10):                                                           # round logs, crossing at the corners
+        z_ = 1.35 + 0.28 * k
+        for sy in (-1, 1):
+            m.cyl("t_wood_old", (-4.3, sy * 2.85, z_ + (0.14 if k % 2 else 0)), 0.15, 8.6, sides=8, rot=rx_)
+        for sx in (-1, 1):
+            m.cyl("t_wood_old", (sx * 3.85, -3.3, z_ + (0 if k % 2 else 0.14)), 0.15, 6.6, sides=8, rot=ry_)
     _prism(m, "t_roof_slate", (0, 0, 4.0), 9.2, 7.4, 3.0)
     m.box("t_stone", (3.0, 2.0, 5.2), (0.9, 0.9, 3.6))                            # chimney
-    m.box("t_wood", (0, -3.05, 2.1), (1.1, 0.12, 2.0))
+    m.box("t_stone", (3.0, 2.0, 7.05), (1.05, 1.05, 0.15))                        # its cap
+    m.box("t_wood", (0, -3.08, 2.1), (1.1, 0.12, 2.0))                            # the plank door
+    m.box("t_timber", (0, -3.1, 3.15), (1.4, 0.16, 0.14))                         # its lintel
     for x in (-2.4, 2.4):
-        m.box("t_glass", (x, -3.05, 2.8), (1.0, 0.1, 0.8))
-        m.box("t_wood", (x - 0.75, -3.1, 2.8), (0.45, 0.06, 0.9))                 # shutters
-        m.box("t_wood", (x + 0.75, -3.1, 2.8), (0.45, 0.06, 0.9))
+        m.box("t_glass", (x, -3.06, 2.8), (1.0, 0.1, 0.8))
+        m.box("t_timber", (x, -3.1, 2.35), (1.2, 0.16, 0.1))                      # sill
+        m.box("t_wood", (x - 0.75, -3.14, 2.8), (0.45, 0.06, 0.9))                # shutters
+        m.box("t_wood", (x + 0.75, -3.14, 2.8), (0.45, 0.06, 0.9))
     m.box("t_wood", (0, -4.2, 1.15), (8.0, 2.2, 0.15))                            # porch
-    m.box("t_wood", (-2.6, -4.8, 1.6), (1.8, 0.4, 0.1))                           # bench
+    m.box("t_wood", (-2.6, -4.6, 1.6), (1.8, 0.4, 0.1))                           # bench
+    for x in (-3.4, -1.8):
+        m.box("t_wood", (x, -4.6, 1.4), (0.08, 0.35, 0.4))
     for x in (-3.8, 3.8):
-        m.box("t_timber", (x, -5.2, 2.6), (0.25, 0.25, 2.9))
+        m.box("t_timber", (x, -5.2, 2.4), (0.25, 0.25, 2.4))                      # porch posts
+    m.box("t_timber", (0, -5.2, 3.65), (8.2, 0.22, 0.2))                          # the beam they carry
+    m.box("t_roof_slate", (0, -4.25, 3.95), (8.6, 2.6, 0.1), rot=(math.radians(-12), 0, 0))   # the porch's shed roof
+    m.box("t_wood_old", (4.4, -4.0, 1.6), (0.5, 0.5, 0.9))                        # a chopping block and split wood
     return m.finish()
 
 
@@ -3588,7 +3605,35 @@ def c_pologoal():
     return m.finish()
 
 
-SEABED_MODELS = [("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridgeruin), ("PoloGoal", c_pologoal)]
+def c_reeds():
+    """A bed of reeds and cattails for a pond's edge, about 1.6 m across: thirty tall narrow blades, 1.1-2.0 m,
+    leaning out every way, and six cattails with brown velvet heads (Willowmere's mere, B1201)."""
+    import random
+    rnd = random.Random(1201)
+    m = Mesh("Reeds")
+    for k in range(30):
+        a = rnd.uniform(0, 2 * math.pi); rr = rnd.uniform(0.0, 0.75)
+        x0, y0 = rr * math.cos(a), rr * math.sin(a)
+        ln = rnd.uniform(1.1, 2.0)
+        tilt = rnd.uniform(0.04, 0.3); face = rnd.uniform(0, 2 * math.pi)
+        lean = Matrix.Rotation(face, 4, 'Z') @ Matrix.Rotation(tilt, 4, 'X')
+        spin = Matrix.Rotation(rnd.uniform(0, 3.1), 4, 'Z')                 # which way the blade's flat side faces
+        for q, (t0, t1, w) in enumerate(((0.0, 0.5, 0.035), (0.5, 0.85, 0.026), (0.85, 1.0, 0.012))):   # tapering blade
+            M = Matrix.Translation((x0, y0, 0)) @ lean @ Matrix.Translation((0, 0, ln * (t0 + t1) / 2)) @ \
+                spin @ Matrix.Diagonal((w, 0.006, ln * (t1 - t0) + 0.01, 1))
+            res = bmesh.ops.create_cube(m.bm, size=1.0)
+            bmesh.ops.transform(m.bm, matrix=M, verts=res["verts"])
+            m._tag({f for v in res["verts"] for f in v.link_faces}, "g_leaf")
+    for k in range(6):
+        a = rnd.uniform(0, 2 * math.pi); rr = rnd.uniform(0.1, 0.6)
+        x0, y0 = rr * math.cos(a), rr * math.sin(a)
+        hh = rnd.uniform(1.4, 1.9); lx, ly = rnd.uniform(-0.1, 0.1), rnd.uniform(-0.1, 0.1)
+        m.beam("g_leaf", (x0, y0, 0.0), (x0 + lx, y0 + ly, hh + 0.25), 0.012)                 # the stalk, past the head
+        m.cyl("t_seedhead", (x0 + lx * 0.9, y0 + ly * 0.9, hh - 0.1), 0.024, 0.22, sides=8)   # the brown cattail
+    return m.finish()
+
+
+SEABED_MODELS = [("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridgeruin), ("PoloGoal", c_pologoal), ("Reeds", c_reeds)]
 COUNTRY_MODELS += SEABED_MODELS
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)
