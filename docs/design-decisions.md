@@ -401,7 +401,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25 (B1217):** "when you go to bed, all horses should go to their stalls": bedtime puts every horse of yours in its stall, pasture horses included, except the horse with you when you sleep away from home.
 - **Dec 25 (B1211):** "if in the pasture, they should not self-enter the barn": a horse turned out in the home pasture stays out;
   it no longer takes itself to its stall in the evening (B411 still applies to horses let go elsewhere near the barn) or into the barn to drink, and a thirsty one waits by the pasture gate to be brought in.
-- **Dec 24, 7:46 PM (B1403):** you can turn horses out from their stalls to the pasture, one at a time or all together.
+- **Dec 24, 7:46 PM (B1218):** you can turn horses out from their stalls to the pasture, one at a time or all together.
 
 ## 7. Horses: models, breeds and looks
 
@@ -626,8 +626,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   it counts in the dressage test score (plus or minus 4 points, obedience plus or minus 2) and grows with dressage work;
   every Saddlebred starts 30 points ahead.
 - **Dec 25 (B1210):** "on your horse inventory, show a small picture": each row of the Horses list shows a small picture of the horse as it looks now.
-- **Dec 24, 7:49 PM (B1404):** while taming, Pet and Get on always go to the wild horse you are taming, never to one of your own horses that followed you.
-- **Dec 24, 7:53 PM (B1406):** a newly tamed wild horse can be sent straight to a stall from wherever you are, with no ride home.
+- **Dec 24, 7:49 PM (B1219):** while taming, Pet and Get on always go to the wild horse you are taming, never to one of your own horses that followed you.
+- **Dec 24, 7:53 PM (B1330):** a newly tamed wild horse can be sent straight to a stall from wherever you are, with no ride home.
 
 ## 11. Shows, championships and prizes
 
