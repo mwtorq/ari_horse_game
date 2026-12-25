@@ -2084,8 +2084,18 @@ def tv_tower(m):
         m.box("g_gold", (math.cos(a) * 8.1, math.sin(a) * 8.1, 1.027), (3.0, 0.05, 0.006), rot=(0, 0, a))
     m.cyl("t_ceiling", (0, 0, 6.7), 10.4, 0.3, sides=24)
     m.cyl("t_plaster", (0, 0, 1.0), 4.3, 5.8, sides=20)                   # the shaft's base inside the hall
-    lifts(m, 0, -4.25, 1.0, n=2, gap=2.4, face=-1, frame="g_gold")
-    lifts(m, 0, 4.25, 1.0, n=2, gap=2.4, face=1, frame="g_gold")
+    lifts(m, 0, -4.25, 1.0, n=2, gap=2.4, face=-1, frame="g_gold", door="t_steel")   # B1269: brushed steel, not black
+    lifts(m, 0, 4.25, 1.0, n=2, gap=2.4, face=1, frame="g_gold", door="t_steel")
+    for fy in (-1, 1):                                             # B1269: a brass floor dial over each lift
+        for lx in (-1.2, 1.2):
+            y_ = fy * 4.25 + fy * 0.08
+            m.cyl("g_gold", (lx, y_, 4.05), 0.34, 0.03, sides=16, rot=RXq(90 * fy))
+            m.cyl("t_white", (lx, y_ + fy * 0.02, 4.05), 0.28, 0.02, sides=16, rot=RXq(90 * fy))
+            m.box("g_black", (lx + 0.08, y_ + fy * 0.04, 4.1), (0.2, 0.01, 0.025), rot=(0, math.radians(-35), 0))
+    # the shaft: a dark oak skirting, a brass rail at hand height and a moulded band over the lift heads
+    m.cyl("t_wood", (0, 0, 1.0), 4.34, 0.16, sides=20)
+    m.cyl("t_trim", (0, 0, 4.5), 4.36, 0.14, sides=20)
+    m.cyl("g_gold", (0, 0, 4.62), 4.38, 0.04, sides=20)
     desk(m, -6.0, -3.0, 1.0, w=3.0, d=0.8, h=1.1, mat="t_red", top="t_white", screens=2)
     m.box("t_red", (6.2, 1.0, 1.55), (0.6, 5.0, 1.1))                     # souvenir shop counter and shelves
     shelves(m, 8.4, 1.0, 1.0, w=4.0, h=2.2, axis='y', seed=171)
@@ -2094,9 +2104,15 @@ def tv_tower(m):
         a = math.radians(205 + k * 15)
         picture(m, math.cos(a) * 10.0, math.sin(a) * 10.0, 3.4, 1.4, 1.0, axis='y' if abs(math.cos(a)) > 0.7 else 'x',
                 mat="t_sign", sgn=1 if math.cos(a) < 0 else -1)
-    for k in range(4):
-        m.box("t_iron", (-2.0 + k * 1.3, -7.0, 1.95), (0.05, 0.05, 0.95))
-    m.box("t_red", (-0.05, -7.0, 2.35), (3.9, 0.04, 0.08))
+    for k in range(4):                                             # B1269: brass queue posts with a sagging velvet rope
+        px = -2.0 + k * 1.3
+        m.cyl("g_gold", (px, -7.0, 1.0), 0.17, 0.05, sides=14, r1=0.14)
+        m.cyl("g_gold", (px, -7.0, 1.05), 0.032, 0.9, sides=10)
+        m.cyl("g_gold", (px, -7.0, 1.95), 0.06, 0.08, sides=10, r1=0.03)
+        if k < 3:
+            pts = [(px + 1.3 * t / 8, -7.0, 1.88 - 0.16 * math.sin(math.pi * t / 8)) for t in range(9)]
+            for a_, b_ in zip(pts, pts[1:]):
+                rod(m, "t_red", a_, b_, 0.028, sides=8)
     # realism pass: a name band over the front lifts, a model of the tower in a glass case, a postcard spinner,
     # a ring of ceiling lights, benches and plants round the glass
     m.box("t_red", (0, -4.45, 5.0), (3.6, 0.1, 0.6))

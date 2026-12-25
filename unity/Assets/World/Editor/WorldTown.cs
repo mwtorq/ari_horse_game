@@ -173,6 +173,7 @@ namespace World.EditorTools
             { "g_spark", new Spec(null, null, C(1.0f, 0.78f, 0.42f), 0.1f, 0f, 9.0f) },                  // flying sparks, bright
             { "t_smoke", new Spec(null, null, new Color(0.5f, 0.5f, 0.5f, 0.24f), 0.0f, 0f, 0f) },       // campfire smoke (old lumps)
             { "t_smokepuff", new Spec(Tex + "smoke_puff_diff.png", null, new Color(0.86f, 0.89f, 0.95f, 0.5f), 0.0f) },   // soft smoke cards, faded edge
+            { "t_steel", new Spec(null, null, C(0.66f, 0.67f, 0.68f), 0.62f, 0.35f) },   // B1269: brushed steel lift doors
             // B1267: the cathedral's stained glass, drawn unlit (lit from outside) in deep medieval colours
             { "t_litglass_blue", new Spec(null, null, C(0.16f, 0.25f, 0.62f), 0.5f) },
             { "t_litglass_red", new Spec(null, null, C(0.66f, 0.13f, 0.13f), 0.5f) },
