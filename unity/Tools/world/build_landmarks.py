@@ -365,13 +365,19 @@ def ceiling_grid(m, x0, x1, y0, y1, z, step=1.2, lights=3, mat="t_trim"):
                       ((x1 - x0) / nx - 0.12, (y1 - y0) / ny - 0.12, 0.02))
 
 
-def tile_floor(m, x0, x1, y0, y1, z, step=1.6, mat="t_plaster", grout="t_trim"):
-    """Big polished stone tiles over a floor: a thin slab with fine grout lines (so every hall isn't a checkerboard)."""
+def tile_floor(m, x0, x1, y0, y1, z, step=1.6, mat="t_plaster", grout="t_trim", dots=None):
+    """Big polished stone tiles over a floor: a thin slab with fine grout lines (so every hall isn't a checkerboard).
+    dots: a material for small inset diamonds at every other tile corner (big plain floors read bare in Unity)."""
     m.box(mat, ((x0 + x1) / 2, (y0 + y1) / 2, z + 0.003), (x1 - x0, y1 - y0, 0.006))
     for k in range(1, int((x1 - x0) / step)):
         m.box(grout, (x0 + k * step, (y0 + y1) / 2, z + 0.007), (0.035, y1 - y0, 0.003))
     for k in range(1, int((y1 - y0) / step)):
         m.box(grout, ((x0 + x1) / 2, y0 + k * step, z + 0.007), (x1 - x0, 0.035, 0.003))
+    if dots:
+        for i in range(2, int((x1 - x0) / step), 2):
+            for j in range(2, int((y1 - y0) / step), 2):
+                m.box(dots, (x0 + i * step, y0 + j * step, z + 0.0115), (0.2 * step, 0.2 * step, 0.003),
+                      rot=(0, 0, math.pi / 4))
 
 
 def hall(m, name, w, d, z0, hh, doors, outer="t_plaster", inner="t_plaster", floor="t_floor_check",
@@ -751,7 +757,8 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
                           T=0.5, top=0.5, cy=cy, door_frame=frame,
                           lamps=[(0, cy - D * 0.2, HH - 1.4), (-(W / 2 - 4.5), cy, HH - 1.6), (W / 2 - 4.5, cy, HH - 1.6)])
     RX = W / 2 - 8.0                                                      # the side rooms' walls
-    tile_floor(m, -RX, RX, y0, y1, 0.02, step=(1.2, 1.6, 2.0)[seed % 3])      # polished stone in the main hall
+    tile_floor(m, -RX, RX, y0, y1, 0.02, step=(1.2, 1.6, 2.0)[seed % 3],     # polished stone in the main hall,
+               grout="t_wood_old", dots="g_black")                             # dark grout and slate diamonds
     for sx in (-1, 1):
         wall_y(m, inner, sx * RX, y0, y1, 0.0, HH, 0.25, [(cy - D * 0.25, 2.4, 2.8), (cy + D * 0.15, 2.4, 2.8)])
     cw, cd = min(11.0, 2 * RX - 6.0), min(7.0, D * 0.25)                 # the lift core near the back
@@ -3884,7 +3891,7 @@ def lm_museum_in(m):
     for sx in (-1, 1):                                            # gallery walls with two arches each
         wall_y(m, "t_plaster_rose", sx * 8.0, y0, y1, Z, Z + 14.5, 0.4, [(-2.0, 3.0, 4.5), (10.0, 3.0, 4.5)])
     wall_x(m, "t_plaster", 12.5, -8.0, 8.0, Z, Z + 5.0, 0.3, [(0.0, 2.6, 3.0)])     # gift shop at the back
-    tile_floor(m, x0, x1, y0, y1, Z + 0.02, step=1.8)                      # stone slabs in the halls
+    tile_floor(m, x0, x1, y0, y1, Z + 0.02, step=1.8, grout="t_wood_old", dots="g_black")   # stone slabs, slate insets
     # warm the halls (Unity stills showed bare gray): dark wood skirting and a dado rail round the galleries, a
     # cornice under the ceiling and a lit lay-light over the dinosaur
     for wx in (x0 + 0.03, x1 - 0.03, -8.23, -7.77, 7.77, 8.23):
