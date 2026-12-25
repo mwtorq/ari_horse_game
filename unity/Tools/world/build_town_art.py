@@ -44,7 +44,7 @@ UVS = {"t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.2, "t_stained": 1.0, 
        "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
        "t_siding_red": 1.2, "t_siding_yellow": 1.2, "t_siding_gray": 1.2, "t_roof_red": 2.2, "t_brick": 2.4, "t_roof_brown": 2.2, "t_roof_green": 2.2, "t_trim": 2.0, "t_sand": 4.0, "c_fac_brick": 13.6, "c_fac_concrete": 13.6,
        "c_fac_tile": 13.6, "c_fac_glass": 13.6, "c_asphalt": 6.0, "c_patch": 6.0, "c_pave": 4.0, "c_concrete": 4.0, "c_roof": 4.0,
-       "t_beachrock": 1.6, "t_stallboard": 1.0, "t_roof_rust": 2.0, "t_hay": 0.9, "t_driftwood": 1.4, "t_rope": 1.0,
+       "t_beachrock": 1.6, "t_stallboard": 1.0, "t_stallboard_new": 1.0, "t_roof_rust": 2.0, "t_hay": 0.9, "t_driftwood": 1.4, "t_rope": 1.0,
        "m_stone": 3.0, "m_shell": 2.5, "m_mosaic": 3.0, "m_kelp": 1.0, "m_coral": 1.0}
 
 
@@ -4553,10 +4553,10 @@ def lodging_stall():
         sx = rnd.choice((-1, 1))
         y = rnd.uniform(-hd + 0.3, hd - 0.3)
         top = h_at(y) - 0.22 - rnd.uniform(0.0, 0.5)
-        m.box("t_timber" if k % 3 == 0 else "t_stallboard", (sx * (hw - 0.01), y, 0.04 + top / 2), (0.02, 0.19, top))
+        m.box("t_timber" if k % 3 == 0 else "t_stallboard_new", (sx * (hw + 0.005), y, 0.04 + top / 2), (0.025, 0.19, top))
     for k in range(4):
         x = rnd.uniform(-hw + 0.3, hw - 0.3)
-        m.box("t_timber" if k % 2 == 0 else "t_stallboard", (x, hd + 0.005, 0.04 + (HB - 0.3) / 2), (0.19, 0.02, HB - 0.3 - rnd.uniform(0, 0.3)))
+        m.box("t_timber" if k % 2 == 0 else "t_stallboard_new", (x, hd + 0.015, 0.04 + (HB - 0.3) / 2), (0.19, 0.025, HB - 0.3 - rnd.uniform(0, 0.3)))
     m.box("t_timber", (0, hd - 0.03, 0.15), (W - 0.2, 0.035, 0.26))
     for sx in (-1, 1):                                                                        # rails the boards are nailed to
         for z in (0.45, 1.6):
@@ -4570,7 +4570,7 @@ def lodging_stall():
         m.box("t_timber", (cx, -hd - 0.01, 0.15), (w, 0.035, 0.26))
         for k in range(2):                                                                     # two odd boards in each front panel
             bx = x0 + w * (0.2 + 0.55 * k) + rnd.uniform(-0.05, 0.05)
-            m.box("t_timber" if (k + int(cx > 0)) % 2 == 0 else "t_stallboard", (bx, -hd - 0.005, 0.7), (0.18, 0.02, 1.22 - rnd.uniform(0, 0.15)))
+            m.box("t_timber" if (k + int(cx > 0)) % 2 == 0 else "t_stallboard_new", (bx, -hd - 0.015, 0.7), (0.18, 0.02, 1.22 - rnd.uniform(0, 0.15)))
         m.box("t_timber", (cx, -hd + 0.02, 1.36), (w, 0.1, 0.1))
         m.box("t_timber", (cx, -hd + 0.02, 2.22), (w, 0.1, 0.1))
         bars = int(w / 0.11)
@@ -4606,9 +4606,14 @@ def lodging_stall():
     m.cyl("t_water", (-hw + 0.3, hd - 0.28, 0.99), 0.18, 0.02, sides=12)
     m.box("t_iron", (-hw + 0.3, hd - 0.1, 1.08), (0.05, 0.05, 0.12))
     # a bale of hay and a pitchfork against the outside of the right wall (Unity -x side)
-    m.box("t_hay", (hw + 0.45, -0.6, 0.3), (0.5, 0.95, 0.58), rot=(0, 0, 0.05))
-    m.box("t_rope", (hw + 0.45, -0.85, 0.3), (0.52, 0.025, 0.6))
-    m.box("t_rope", (hw + 0.45, -0.35, 0.3), (0.52, 0.025, 0.6))
+    bc = (hw + 0.45, -0.6, 0.29)
+    m.box("t_hay", bc, (0.42, 0.95, 0.58))                                                  # a bale with worn, rounded edges:
+    m.box("t_hay", bc, (0.5, 0.95, 0.46))                                                   # three overlapping boxes chamfer it
+    m.box("t_hay", (bc[0], bc[1], bc[2]), (0.47, 0.97, 0.53))
+    for y in (-0.85, -0.35):
+        m.box("t_rope", (bc[0], y, bc[2]), (0.505, 0.018, 0.012 + 0.585))
+    for k in range(6):                                                                       # loose straw at its foot
+        m.box("t_hay", (bc[0] + rnd.uniform(-0.35, 0.35), bc[1] + rnd.uniform(-0.6, 0.6), 0.015), (rnd.uniform(0.15, 0.3), rnd.uniform(0.05, 0.12), 0.02), rot=(0, 0, rnd.uniform(0, 3.1)))
     m.beam("t_timber", (hw + 0.2, 0.6, 0.0), (hw + 0.12, 0.75, 1.45), 0.035)
     m.box("t_iron", (hw + 0.2, 0.6, 0.12), (0.03, 0.22, 0.22))
     return m.finish()
