@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEditor.Build;
@@ -336,6 +337,74 @@ namespace Ranch.EditorTools
         /// <summary>Head carriage stills (user, Dec 23: "Horse head still at weird angles"): the first ranch horse seen
         /// from the front, posed by each clip at the moment the old idle turned the head furthest (1.4 s), and in the
         /// walk and gallop. ranch-head-idle-old shows the model's own idle, for comparison.</summary>
+        /// <summary>Sitting down (B1439): which chairs and benches in the game can be sat on (named as seats, with a
+        /// collider), logged by name, and the seated view from a few of them.</summary>
+        static void SeatShots(Camera cam, string dir)
+        {
+            try
+            {
+                var player = UnityEngine.Object.FindFirstObjectByType<Ranch.RanchPlayer>();
+                if (player == null || player.view == null) return;
+                var seats = new List<Transform>();
+                var names = new Dictionary<string, int>();
+                int noCollider = 0;
+                foreach (var t in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Exclude, FindObjectsSortMode.InstanceID))
+                {
+                    if (!Ranch.RanchPlayer.SeatNamed(t.name)) continue;
+                    if (t.parent != null && Ranch.RanchPlayer.SeatNamed(t.parent.name)) continue;     // count each seat once
+                    if (t.GetComponentInParent<Ranch.RanchHorse>() != null) continue;
+                    if (t.GetComponentInChildren<Collider>() == null) { noCollider++; continue; }
+                    seats.Add(t);
+                    string key = System.Text.RegularExpressions.Regex.Replace(t.name, @"[\s_\-]*\(?\d+\)?$", "");
+                    names[key] = names.TryGetValue(key, out int k) ? k + 1 : 1;
+                }
+                var list = new List<string>();
+                foreach (var kv in names) list.Add(kv.Key + " x" + kv.Value);
+                list.Sort();
+                Debug.Log($"[Ranch] seats you can sit on: {seats.Count} ({string.Join(", ", list)}); named seats without a collider: {noCollider}");
+                Physics.SyncTransforms();
+                var body = player.GetComponent<CharacterController>();
+                Vector3 keepPos = player.transform.position;
+                Quaternion keepRot = player.transform.rotation;
+                var cc = player.view.GetComponent<Camera>();
+                var used = new HashSet<string>();
+                int shot = 0;
+                foreach (var seat in seats)
+                {
+                    if (shot >= 4) break;
+                    string key = System.Text.RegularExpressions.Regex.Replace(seat.name, @"[\s_\-]*\(?\d+\)?$", "").ToLowerInvariant();
+                    if (used.Contains(key)) continue;
+                    Bounds b = default;
+                    bool any = false;
+                    foreach (var r in seat.GetComponentsInChildren<Renderer>()) { if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds); }
+                    if (!any) continue;
+                    bool sat = false;
+                    foreach (var axis in new[] { seat.forward, -seat.forward, seat.right, -seat.right })
+                    {
+                        Vector3 a = new Vector3(axis.x, 0f, axis.z).normalized;
+                        float reach = Mathf.Abs(Vector3.Dot(b.extents, new Vector3(Mathf.Abs(a.x), 0f, Mathf.Abs(a.z))));
+                        Vector3 stand = new Vector3(b.center.x, b.min.y, b.center.z) + a * (reach + 0.55f);
+                        if (body != null) body.enabled = false;
+                        player.transform.SetPositionAndRotation(stand, Quaternion.LookRotation(-a, Vector3.up));
+                        Physics.SyncTransforms();
+                        if (player.SitForStill()) { sat = true; break; }
+                    }
+                    if (!sat) continue;
+                    used.Add(key);
+                    cam.fieldOfView = cc != null ? cc.fieldOfView : 60f;
+                    cam.transform.SetPositionAndRotation(player.view.position, player.view.rotation);
+                    Render(cam, Path.Combine(dir, $"ranch-sit-{shot}-{key.Replace(' ', '-')}.png"), 1280, 720);
+                    Debug.Log($"[Ranch] seat still {shot}: {seat.name} at {seat.position}, eye {player.view.position.y - player.transform.position.y:0.00} m over the floor");
+                    player.StandForStill();
+                    shot++;
+                }
+                if (body != null) body.enabled = false;
+                player.transform.SetPositionAndRotation(keepPos, keepRot);
+                if (body != null) body.enabled = true;
+            }
+            catch (Exception e) { Debug.LogWarning("[Ranch] seat stills failed: " + e); }
+        }
+
         static void HeadShots(Camera cam, string dir)
         {
             try
@@ -822,6 +891,7 @@ namespace Ranch.EditorTools
                 playerRig.SeatRider(null);
             }
             HeadShots(cam, dir);
+            SeatShots(cam, dir);
             var persons = UnityEngine.Object.FindObjectsByType<Ranch.RanchPerson>(FindObjectsSortMode.InstanceID);
             for (int i = 0; i < persons.Length; i++)
             {

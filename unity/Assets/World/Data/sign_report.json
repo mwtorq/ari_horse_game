@@ -129,7 +129,7 @@
   },
   {
    "model": "LM_Cinema",
-   "text": "SCREEN A",
+   "text": "SCREEN  A",
    "ink": "g_black",
    "back": "t_white",
    "hgt": 0.2,
@@ -138,7 +138,7 @@
   },
   {
    "model": "LM_Cinema",
-   "text": "SCREEN B",
+   "text": "SCREEN  B",
    "ink": "g_black",
    "back": "t_white",
    "hgt": 0.2,
@@ -300,10 +300,10 @@
   },
   {
    "model": "LM_DowntownTower",
-   "text": "DOWNTOWN OFFICE TOWE",
+   "text": "DOWNTOWN OFFICE TOWER",
    "ink": "g_black",
    "back": "t_plaster",
-   "hgt": 0.38,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 8.88
   },
@@ -372,6 +372,15 @@
   },
   {
    "model": "LM_IceRink",
+   "text": "COCOA",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.2,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_IceRink",
    "text": "ICE RINK",
    "ink": "t_white",
    "back": "t_blue",
@@ -436,6 +445,24 @@
   {
    "model": "LM_ParkPavilion",
    "text": "COFFEE",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.2,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_ParkPavilion",
+   "text": "GELATO",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.2,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LM_ParkPavilion",
+   "text": "OPEN",
    "ink": "t_white",
    "back": "g_black",
    "hgt": 0.2,
@@ -714,109 +741,109 @@
   },
   {
    "model": "LmBusDepot",
-   "text": "BAY EIGHT",
-   "ink": "t_white",
-   "back": "t_iron",
-   "hgt": 0.2,
-   "turned": false,
-   "contrast": 13.88
-  },
-  {
-   "model": "LmBusDepot",
-   "text": "BAY ELEVEN",
-   "ink": "t_white",
-   "back": "t_iron",
-   "hgt": 0.2,
-   "turned": false,
-   "contrast": 13.88
-  },
-  {
-   "model": "LmBusDepot",
-   "text": "BAY FIVE",
-   "ink": "t_white",
-   "back": "t_iron",
-   "hgt": 0.2,
-   "turned": false,
-   "contrast": 13.88
-  },
-  {
-   "model": "LmBusDepot",
-   "text": "BAY FOUR",
-   "ink": "t_white",
-   "back": "t_iron",
-   "hgt": 0.2,
-   "turned": false,
-   "contrast": 13.88
-  },
-  {
-   "model": "LmBusDepot",
-   "text": "BAY NINE",
-   "ink": "t_white",
-   "back": "t_iron",
-   "hgt": 0.2,
-   "turned": false,
-   "contrast": 13.88
-  },
-  {
-   "model": "LmBusDepot",
-   "text": "BAY ONE",
+   "text": "BAY  EIGHT",
    "ink": "t_white",
    "back": "t_blue",
-   "hgt": 0.2,
+   "hgt": 0.22,
    "turned": false,
    "contrast": 7.63
   },
   {
    "model": "LmBusDepot",
-   "text": "BAY SEVEN",
-   "ink": "t_white",
-   "back": "t_iron",
-   "hgt": 0.2,
-   "turned": false,
-   "contrast": 13.88
-  },
-  {
-   "model": "LmBusDepot",
-   "text": "BAY SIX",
-   "ink": "t_white",
-   "back": "t_iron",
-   "hgt": 0.2,
-   "turned": false,
-   "contrast": 13.88
-  },
-  {
-   "model": "LmBusDepot",
-   "text": "BAY TEN",
-   "ink": "t_white",
-   "back": "t_iron",
-   "hgt": 0.2,
-   "turned": false,
-   "contrast": 13.88
-  },
-  {
-   "model": "LmBusDepot",
-   "text": "BAY THREE",
+   "text": "BAY  ELEVEN",
    "ink": "t_white",
    "back": "t_blue",
-   "hgt": 0.2,
+   "hgt": 0.22,
    "turned": false,
    "contrast": 7.63
   },
   {
    "model": "LmBusDepot",
-   "text": "BAY TWELVE",
+   "text": "BAY  FIVE",
    "ink": "t_white",
-   "back": "t_iron",
-   "hgt": 0.2,
+   "back": "t_blue",
+   "hgt": 0.22,
    "turned": false,
-   "contrast": 13.88
+   "contrast": 7.63
   },
   {
    "model": "LmBusDepot",
-   "text": "BAY TWO",
+   "text": "BAY  FOUR",
    "ink": "t_white",
    "back": "t_blue",
-   "hgt": 0.2,
+   "hgt": 0.22,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmBusDepot",
+   "text": "BAY  NINE",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.22,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmBusDepot",
+   "text": "BAY  ONE",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.22,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmBusDepot",
+   "text": "BAY  SEVEN",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.22,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmBusDepot",
+   "text": "BAY  SIX",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.22,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmBusDepot",
+   "text": "BAY  TEN",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.22,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmBusDepot",
+   "text": "BAY  THREE",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.22,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmBusDepot",
+   "text": "BAY  TWELVE",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.22,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmBusDepot",
+   "text": "BAY  TWO",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.22,
    "turned": false,
    "contrast": 7.63
   },
@@ -1539,6 +1566,42 @@
    "hgt": 0.32,
    "turned": false,
    "contrast": 8.88
+  },
+  {
+   "model": "LmMuseum",
+   "text": "FOSSILS",
+   "ink": "g_black",
+   "back": "t_goldleaf",
+   "hgt": 0.2,
+   "turned": false,
+   "contrast": 10.58
+  },
+  {
+   "model": "LmMuseum",
+   "text": "FOSSILS",
+   "ink": "g_black",
+   "back": "t_goldleaf",
+   "hgt": 0.2,
+   "turned": false,
+   "contrast": 10.58
+  },
+  {
+   "model": "LmMuseum",
+   "text": "FOSSILS",
+   "ink": "g_black",
+   "back": "t_goldleaf",
+   "hgt": 0.2,
+   "turned": false,
+   "contrast": 10.58
+  },
+  {
+   "model": "LmMuseum",
+   "text": "FOSSILS",
+   "ink": "g_black",
+   "back": "t_goldleaf",
+   "hgt": 0.2,
+   "turned": false,
+   "contrast": 10.58
   },
   {
    "model": "LmMuseum",

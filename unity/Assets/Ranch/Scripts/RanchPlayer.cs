@@ -7,7 +7,7 @@ namespace Ranch
     /// and right turns. Two fingers drag the camera (a corner button flips the drag direction). Keyboard and mouse work in the editor (WASD, hold right mouse button to look).
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
-    public class RanchPlayer : MonoBehaviour
+    public partial class RanchPlayer : MonoBehaviour
     {
         public Transform view;
         [Tooltip("The rider figure, shown in the saddle while riding.")]
@@ -169,18 +169,19 @@ namespace Ranch
             }
             if (mount != null) { UpdateRiding(move, look, dt); return; }
             FindNearHorse();
+            UpdateSeatCheck();
             // Over a low fence, a log or a rock on foot (B1220): Jump shows while one is just ahead.
             if (hopping) { HopStep(dt); return; }
             if (Time.time >= hopCheckAt)
             {
                 hopCheckAt = Time.time + 0.15f;
-                hopReady = !Swimming && leading == null && body.isGrounded && !RanchMap.IsOpen && FindHop(out hopLand, out hopHeight);
+                hopReady = !sitting && !Swimming && leading == null && body.isGrounded && !RanchMap.IsOpen && FindHop(out hopLand, out hopHeight);
             }
             if (Input.GetKeyDown(KeyCode.Space)) hopAsk = true;
             if (hopAsk)
             {
                 hopAsk = false;
-                if (hopReady && FindHop(out hopLand, out hopHeight)) StartHop();
+                if (hopReady && !sitting && FindHop(out hopLand, out hopHeight)) StartHop();
             }
 
             // Look: finger travel in inches, a little faster for quick flicks, lightly smoothed.
@@ -204,6 +205,8 @@ namespace Ranch
                 pitch = Mathf.Clamp(pitch - lookSmoothed.y * lookDegreesPerInch * 0.8f, -65f, 70f);
             }
             ApplyLook();
+            // Seated on a chair or bench (B1439): look round, push to stand.
+            if (sitting) { SitStep(move); return; }
 
             // Move: dead zone, then walk up to 60% push and ease into a run by full push.
             const float dead = 0.12f;
@@ -482,6 +485,7 @@ namespace Ranch
 
         void MountHorse(RanchHorse h)
         {
+            if (sitting) StandUp();
             if (leading != null) { if (leading != h) leading.Lead(null); leading = null; }
             if (lastMount != null && lastMount != h) lastMount.StayWith(null);
             steppingDown = null;
@@ -915,6 +919,7 @@ namespace Ranch
             if (show != null && show.Over(gui)) return true;
             if (race != null && race.Over(gui)) return true;
             if (mount == null && hopReady && !hopping && HopRect().Contains(gui)) return true;
+            if (OverSit(gui)) return true;
             if (mount == null && nearHorse == null && nearStation == null && leading == null) return false;
             if (mount == null && nearHorse != null && nearStation != null && StationSideRect().Contains(gui)) return true;
             for (int i = 0; i < 5; i++) if (ActionRect(i).Contains(gui)) return true;
@@ -1380,6 +1385,7 @@ namespace Ranch
             // A horse on the lead: the button stays up wherever you walk.
             if (leading != null && leading.Leader != transform) leading = null;       // the rope slipped
             if (leading != null && mount == null && Ranch.RanchHud.Button(ActionRect(4), "Let go", buttonStyle)) LetGo();
+            DrawSit();
             if (mount == null && hopReady && !hopping && !Swimming && leading == null)
             {
                 // On the touch itself, like the riding Jump (B621).

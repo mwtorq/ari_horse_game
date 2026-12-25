@@ -408,6 +408,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25 (B1218):** "need to be able to let horses out from stalls to pasture": a horse can be turned out from its stall ("To pasture") or all at once ("Turn out all"); it stays out (B1211) until bedtime (B1217).
 - **Dec 25 (B1331):** the home pasture has its own always-full water trough (a float valve), so turned-out horses drink outside; the barn trough still needs the pump or hose.
 - **Dec 25 (B1332):** a horse let out into the home pasture bucks and canters two short legs across the field before it settles to graze.
+- **Dec 25 (B1439):** on foot you can sit on any chair, bench, stool, sofa or pew with a Sit button; you face out from the seat and get up with Stand up or by walking off.
 
 ## 7. Horses: models, breeds and looks
 
@@ -1042,6 +1043,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24, 3:20 PM CST (B1124):** Main saves its own Android Library cache as well as ongoing, so every download keeps its APK without a cold 60-90 minute import (coordinator's pick over skipping the APK on main).
 - Dec 24, 5:15 PM CST (B1125): The Android Library cache leaves out Library/Bee and Library/Il2cppBuildCache, and main saves its own only when it has none; if eviction goes on, main's Android save is dropped (coordinator's pick).
 - Dec 24, 5:42 PM CST (B1126): The Android build step's time limit is 120 minutes (was 90) and the job's is 145, so a cold import can finish (coordinator's pick).
+- **Dec 25, 3:49 AM:** "Readme says through pr 494?": the README's "Status as of ...
+  (through PR N)" line moves to each merged PR on its own, in the fold-docs job after every merge into `ongoing` (`tools/docs/readme_status.py`).
+- **Dec 25, 3:51 AM (B1440):** "Use subbullets to describe things in readme instead of large walls of text" and "Do not cut content": README features are short bullets, each further sentence a sub-bullet, with nothing dropped.
 
 ## 22. Assets, licenses and secrets
 
