@@ -1078,6 +1078,7 @@ Use those only for testing a branch.
   Street trees in grates, flower planters and crosswalks line it.
   Cars and pickups in different colors are parked along both curbs, and its corners have traffic signals, street name signs, hydrants and litter bins; the city buildings have cornices, shop awnings, rooftop air conditioners and iron fire escapes.
   The Grand Hotel stands by a fountain at its end, eight storeys of brick with a marquee over the door and flags over the lobby; a night costs 15 coins.
+  Its lobby has a pale stone floor, dark oak paneling with a brass rail, cushioned sofas on red rugs with gold borders and a red runner to a paneled reception desk with brass lamps.
   Its lobby has a reception desk with the clerk and a key board behind it, sofas and armchairs on rugs, columns, potted palms, chandeliers and a brass luggage cart.
   The Crown Hotel (20 coins) and the City Horse Market's bunkhouse (10 coins) also put you up for the night.
 - **City Horse Market grounds**: four city blocks behind a fence and a timber gate with the market's name, where the country road ends.
