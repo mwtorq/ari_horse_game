@@ -1,4 +1,4 @@
-// Sound on iPhone and iPad (B1141). Unity's default sound session ("ambient") goes quiet whenever the device is set
+// Sound on iPhone and iPad (B1405). Unity's default sound session ("ambient") goes quiet whenever the device is set
 // to silent, which on an iPad is a Control Center switch that is easy to miss. The game asks for "playback" instead,
 // mixed with any music already playing, so its sound plays whenever the volume is up.
 #import <AVFoundation/AVFoundation.h>

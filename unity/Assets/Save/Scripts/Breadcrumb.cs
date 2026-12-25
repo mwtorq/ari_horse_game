@@ -25,7 +25,7 @@ namespace Saves
         /// <summary>What the last session was doing when it ended without a pause or quit; null if it ended cleanly.</summary>
         public static string LastCrash { get; private set; }
 
-        /// <summary>The most recent crash line with its date, kept until the next crash replaces it (B1140), so the
+        /// <summary>The most recent crash line with its date, kept until the next crash replaces it (B1400), so the
         /// Memory page can show it after the title screen's one-time line is gone. Null if none was ever recorded.</summary>
         public static string KeptCrash { get; private set; }
 

@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Ranch
 {
     /// <summary>
-    /// Keeps the game audible and says why when it isn't (B1141, user Dec 25: "sound not working on ipad?").
+    /// Keeps the game audible and says why when it isn't (B1405, user Dec 25: "sound not working on ipad?").
     /// On iOS it asks for the "playback" sound session, so a device set to silent still plays the game; iOS can put
     /// the session back after the app has been away, so it asks again on every return. Android has no such session
     /// and plays as before; the report line works on both. Report() is the Memory page's sound line.

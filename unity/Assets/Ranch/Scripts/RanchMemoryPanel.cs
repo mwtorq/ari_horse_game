@@ -156,7 +156,7 @@ namespace Ranch
             if (RanchHud.Button(new Rect(p.x + pad * 2f + bw, p.yMax - u - pad, bw, u), "Close", button)) open = false;
         }
 
-        // The save code's kept crash line (B1140), by reflection like the other links to it.
+        // The save code's kept crash line (B1400), by reflection like the other links to it.
         static string KeptCrash()
         {
             try { return System.Type.GetType("Saves.Breadcrumb, Assembly-CSharp")?.GetProperty("KeptCrash")?.GetValue(null) as string; }

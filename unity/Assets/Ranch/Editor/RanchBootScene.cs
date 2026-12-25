@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Ranch.EditorTools
 {
     /// <summary>
-    /// Makes the build's first scene: a camera and the loading screen that loads the world in the background (B1140).
+    /// Makes the build's first scene: a camera and the loading screen that loads the world in the background (B1400).
     /// The world scene follows it in the build list, so it is build index 1.
     /// </summary>
     public static class RanchBootScene

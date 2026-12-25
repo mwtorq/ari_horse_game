@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 namespace Ranch
 {
     /// <summary>
-    /// The first scene of the build: a plain loading screen that loads the ranch and world in the background (B1140).
+    /// The first scene of the build: a plain loading screen that loads the ranch and world in the background (B1400).
     /// Before, the whole world was the first scene, so iOS loaded about 1 GB of game data on the main thread before the
     /// game drew anything. On the first launch after an install nothing is cached yet, and a 3 GB iPad closed the game
     /// before it started. iOS stops an app that takes about 20 seconds to come up. Here the world loads while this screen
