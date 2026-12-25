@@ -15,6 +15,8 @@ namespace World.EditorTools
             HorseChapter.UiLook.EditorTools.HudShots.Panels.Add(("evening", show => World.WorldPanels.StillShow = show));
             // in the city there's no camping: the camp button's spot says to find a hotel (B1060)
             HorseChapter.UiLook.EditorTools.HudShots.Panels.Add(("evening-city", show => { World.WorldPanels.StillShow = show; World.WorldCamp.StillCityHint = show; }));
+            // where your horse spends the night at a lodging: tied out free, or stalled (B1412)
+            HorseChapter.UiLook.EditorTools.HudShots.Panels.Add(("lodging", show => World.WorldInn.StillChoice = show));
             // the whole world map with every place found: names step aside for each other instead of vanishing
             HorseChapter.UiLook.EditorTools.HudShots.Panels.Add(("worldmap", show => World.WorldMap.StillShow(show)));
         }

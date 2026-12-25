@@ -719,6 +719,39 @@ def farrier_shed(m, cx=-6.0, cy=26.0):
         m.beam("g_black", (cx - 1.8 + sx * 1.25, cy - 0.6, 1.5), (cx - 1.8 + sx * 0.4, cy - 0.6, 1.3), 0.02)
     m.box("t_wood_old", (cx, cy - D / 2 - 0.1, E - 0.3), (5.2, 0.08, 0.6))
     text(m, "FARRIER AND VET", cx, cy - D / 2 - 0.16, E - 0.3, 0.32, "t_white", depth=0.02)
+    # B1087: board-and-batten walls, a lean roof with rafters, fascia and a forge chimney through it, so the shed no
+    # longer reads as a plank box under a slab; a quench tub, a water barrel, a tool rack and a shoeing box
+    for xw, sg in ((cx - W / 2, -1), (cx + W / 2, 1)):                 # battens on the two side walls
+        for k in range(int(D / 0.6)):
+            m.box("t_wood", (xw + sg * 0.03, cy - D / 2 + 0.3 + k * 0.6, E / 2), (0.05, 0.07, E))
+    for k in range(int(W / 0.6)):                                       # and on the back wall
+        m.box("t_wood", (cx - W / 2 + 0.3 + k * 0.6, cy + D / 2 + 0.03, E / 2), (0.07, 0.05, E))
+    zr = lambda yy: E + 0.25 - (yy - cy) * math.tan(math.radians(5))   # the roof's underside line
+    for k in range(9):                                                  # rafters under the sheets, tails out front
+        xx = cx - W / 2 - 0.2 + k * (W + 0.4) / 8
+        m.beam("t_wood", (xx, cy + D / 2 + 0.35, zr(cy + D / 2 + 0.35) - 0.12), (xx, cy - D / 2 - 0.35, zr(cy - D / 2 - 0.35) - 0.12), 0.08, 0.16)
+    m.box("t_white", (cx, cy - D / 2 - 0.42, zr(cy - D / 2 - 0.4)), (W + 0.84, 0.05, 0.22))   # fascia boards
+    m.box("t_white", (cx, cy + D / 2 + 0.42, zr(cy + D / 2 + 0.4)), (W + 0.84, 0.05, 0.22))
+    for sx in (-1, 1):
+        m.box("t_white", (cx + sx * (W / 2 + 0.42), cy, E + 0.25), (0.05, D + 0.84, 0.22), rot=(math.radians(-5), 0, 0))
+        m.box("t_white", (cx + sx * (W / 2 + 0.01), cy - D / 2 - 0.02, E / 2), (0.24, 0.06, E))   # corner boards
+    m.cyl("g_black", (cx + 2.6, cy + 2.2, 3.6), 0.13, 1.4, sides=10)       # forge chimney through the roof, a cap
+    m.cyl("g_black", (cx + 2.6, cy + 2.2, 5.0), 0.3, 0.25, sides=10, r1=0.05)
+    m.cyl("t_iron", (cx + 2.6, cy + 2.2, 3.62), 0.25, 0.06, sides=10)       # flashing
+    m.cyl("t_wood", (cx + 1.6, cy + 1.9, 0.0), 0.36, 0.55, sides=14)        # quench tub by the forge
+    m.cyl("t_water", (cx + 1.6, cy + 1.9, 0.5), 0.32, 0.02, sides=14)
+    m.cyl("t_iron", (cx + 1.6, cy + 1.9, 0.44), 0.365, 0.04, sides=14)
+    m.cyl("t_wood", (cx + W / 2 + 0.6, cy - 2.0, 0.0), 0.32, 0.95, sides=14)   # rain barrel at the corner
+    for z_ in (0.15, 0.8):
+        m.cyl("t_iron", (cx + W / 2 + 0.6, cy - 2.0, z_), 0.325, 0.04, sides=14)
+    m.box("t_wood", (cx - W / 2 + 0.25, cy + 0.6, 1.6), (0.08, 2.2, 0.1))   # tool rack: tongs, rasps, hammers
+    for k in range(8):
+        m.box(("g_black", "t_iron")[k % 2], (cx - W / 2 + 0.3, cy - 0.3 + k * 0.26, 1.3), (0.03, 0.05, 0.55))
+    m.box("t_wood_old", (cx - 0.6, cy + 1.3, 0.3), (0.7, 0.4, 0.3))           # the farrier's shoeing box
+    m.box("t_wood", (cx - 0.6, cy + 1.3, 0.55), (0.06, 0.06, 0.25))
+    m.box("t_wood", (cx - 0.6, cy + 1.3, 0.67), (0.4, 0.05, 0.04))
+    for k in range(4):
+        m.box("t_iron", (cx - 0.85 + k * 0.17, cy + 1.3, 0.46), (0.12, 0.3, 0.02))
 
 
 def details(m):
