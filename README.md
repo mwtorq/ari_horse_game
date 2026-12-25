@@ -306,6 +306,7 @@ Farther out:
   Its statue of Justice is a robed marble figure, blindfolded in gold, holding up brass scales and a sword point down, on a plinth with a JUSTICE plate.
   The Public Library's tall front windows are clear glass, and a green runner leads from the doors to the loans desk.
   The Opera House foyer has a marble floor with slate diamonds instead of a checkerboard, and a patterned red runner instead of a flat red sheet.
+  Its marble has pale joints, and the runner has a walnut border, a second gilt line and walnut lozenges outlined in gilt.
   Its doors to the stalls are pairs of padded red leather leaves in oak frames, studded in brass, with round windows, push plates and moulded architraves under gilt STALLS signs.
   Pilasters, framed posters and brass sconces with lit globes stand between them under the balcony, and the runner has a dark border.
   The four tower lobbies (Liberty Tower, Harbor Point, Crown Hotel, Downtown Office Tower) and the City Museum halls have darker grout and small slate diamonds in their stone floors.

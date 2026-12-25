@@ -1681,20 +1681,26 @@ def wainscot(m, axis, at, a0, a1, z, h=1.25, sgn=1, panel=1.3, mat="t_wood_old",
             put(face, p0 + 0.12, p0 + pw - 0.12, z + 0.2 + (h - 0.3) / 2, h - 0.62, 0.075, 0.03)   # raised panel
 
 
-def runner(m, x, y, z, w, d, field="t_red", border="t_wood_old", line="g_gold", axis='y', motif=True):
+def runner(m, x, y, z, w, d, field="t_red", border="t_wood_old", line="g_gold", axis='y', motif=True, motif_mat=None,
+           inner_line=False):
     """A patterned carpet runner: a dark border, a thin gilt line, a field with a row of lozenges and fringes at
     both ends, instead of one flat red sheet."""
     m.box(border, (x, y, z + 0.038), (w, d, 0.008))
     m.box(line, (x, y, z + 0.046), (w - 0.36, d - 0.36, 0.004))
     m.box(field, (x, y, z + 0.052), (w - 0.46, d - 0.46, 0.004))
     L, W = (d, w) if axis == 'y' else (w, d)
+    if inner_line:                                                        # B1294: a second gilt line inside the border
+        m.box(line, (x, y, z + 0.0545), (w - 0.66, d - 0.66, 0.003))
+        m.box(field, (x, y, z + 0.0555), (w - 0.74, d - 0.74, 0.003))
     if motif:
         n = max(1, int((L - 0.8) / 1.5))
         for k in range(n):
             u = -L / 2 + 0.4 + (k + 0.5) * (L - 0.8) / n
             px, py = (x, y + u) if axis == 'y' else (x + u, y)
             s = min(W * 0.36, 0.7)
-            m.box(border, (px, py, z + 0.058), (s, s, 0.004), rot=(0, 0, math.pi / 4))
+            m.box(motif_mat or border, (px, py, z + 0.058), (s, s, 0.004), rot=(0, 0, math.pi / 4))
+            if inner_line:                                                # B1294: a gilt outline round each lozenge
+                m.box(line, (px, py, z + 0.056), (s + 0.08, s + 0.08, 0.004), rot=(0, 0, math.pi / 4))
             m.box(line, (px, py, z + 0.064), (s * 0.45, s * 0.45, 0.004), rot=(0, 0, math.pi / 4))
     for e in (-1, 1):                                                     # fringes
         for q in range(int(W / 0.12)):
@@ -5585,8 +5591,9 @@ def lm_opera_in(m):
                           ceil="t_white", T=0.3, cy=-14.5, top=0.4, base="t_stone", door_frame="g_gold",
                           lamps=[(-6, -15.2, 5.0), (6, -15.2, 5.0), (0, -12.0, 2.6)])
     m.box("t_wall_rose", (0, y1 - 0.03, Z + 3.5), (x1 - x0, 0.06, 7.0))
-    tile_floor(m, x0, x1, y0, y1, Z + 0.02, step=1.5, grout="t_wood_old", dots="g_black")   # marble, not a checkerboard
-    runner(m, 0, -14.5, Z, 24.0, 3.5, field="t_red", border="g_black", axis='x')   # B1268: a dark border, not wood
+    tile_floor(m, x0, x1, y0, y1, Z + 0.02, step=1.5, grout="t_trim", dots="g_black")   # marble; B1294 pale joints
+    runner(m, 0, -14.5, Z, 24.0, 3.5, field="t_red", border="t_wood_old", axis='x', motif_mat="t_wood_old",
+           inner_line=True)   # B1294: walnut border and lozenges outlined in gilt (black ones read as holes in Unity)
     # realism pass: a coffered ceiling with gilt bosses over the foyer and a panelled dado on the rose back wall
     coffers(m, x0, x1, y0, y1, Z + 7.0, step=3.0, depth=0.4, boss="g_gold")
     wainscot(m, 'x', y1 - 0.06, -10.0, 10.0, Z, h=1.1, sgn=-1, mat="t_trim", face="t_wall_rose", gaps=((-4.0, 2.0), (4.0, 2.0)))
