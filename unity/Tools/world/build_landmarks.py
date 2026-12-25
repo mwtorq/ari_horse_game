@@ -295,6 +295,8 @@ def pendant(m, x, y, z_ceil, drop=2.2, shade="t_iron"):
 
 def wall_x(m, mat, y, xa, xb, z0, z1, t=0.25, gaps=()):
     """A wall running along x at y from xa to xb, with doorways gaps = (x centre, width, height above z0)."""
+    for gx, gw, gh in gaps:
+        DOORWAYS.add((CUR_LM[0], 'x', round(gx, 2), round(y, 2), round(gw, 2), round(gh, 2), round(z0, 2), round(t, 2)))
     left = xa
     for gx, gw, gh in sorted(gaps):
         if gx - gw / 2 > left + 0.01:
@@ -308,6 +310,8 @@ def wall_x(m, mat, y, xa, xb, z0, z1, t=0.25, gaps=()):
 
 def wall_y(m, mat, x, ya, yb, z0, z1, t=0.25, gaps=()):
     """A wall running along y at x from ya to yb, with doorways gaps = (y centre, width, height above z0)."""
+    for gy, gw, gh in gaps:
+        DOORWAYS.add((CUR_LM[0], 'y', round(gy, 2), round(x, 2), round(gw, 2), round(gh, 2), round(z0, 2), round(t, 2)))
     low = ya
     for gy, gw, gh in sorted(gaps):
         if gy - gw / 2 > low + 0.01:
@@ -317,6 +321,80 @@ def wall_y(m, mat, x, ya, yb, z0, z1, t=0.25, gaps=()):
         low = gy + gw / 2
     if low < yb - 0.01:
         m.box(mat, (x, (low + yb) / 2, (z0 + z1) / 2), (t, yb - low, z1 - z0))
+
+
+# B1452 (user, Dec 25: "Picture or something blocking doorway", City Museum): every doorway cut by wall_x / wall_y is
+# kept clear. After a model is built, any face inside a doorway's walk-through box (the gap less 0.3 m each side,
+# 0.36 m to 2.0 m above its floor, the wall's thickness plus a 0.35 m body depth each side) is a blocker: it goes
+# into Data/doorway_report.json, which the build's doorway check (Tools/world/doorway_check.py) fails on.
+DOORWAYS = set()
+DOOR_REPORT = []
+# doorways that are meant to be shut: the Grand Theater's doors "to the house" (a curtain; its portal takes you in)
+DOOR_SHUT = {("LmTheater", 0.0, -2.9)}
+# blocked doorways found in the models another thread builds (the mall's upper shops behind the glass balustrade,
+# City Hall's potted palms and side doors, a department store fitting room): listed as "pending" for that thread,
+# so the check warns about them without failing every build until they are fixed. Remove a name once it is clean.
+DOOR_PENDING = {"LM_CityHall", "LM_DeptStore", "LmMall"}
+
+
+def check_doorways(ob, name):
+    import numpy as np
+    me = ob.data
+    nv, npo = len(me.vertices), len(me.polygons)
+    if not npo:
+        return
+    co = np.empty(nv * 3, np.float32)
+    me.vertices.foreach_get("co", co)
+    co = co.reshape(-1, 3)
+    ls = np.empty(npo, np.int32)
+    lt = np.empty(npo, np.int32)
+    me.polygons.foreach_get("loop_start", ls)
+    me.polygons.foreach_get("loop_total", lt)
+    lv = np.empty(len(me.loops), np.int32)
+    me.loops.foreach_get("vertex_index", lv)
+    pc = co[lv]
+    lo = np.minimum.reduceat(pc, ls)
+    hi = np.maximum.reduceat(pc, ls)
+    mi = np.empty(npo, np.int32)
+    me.polygons.foreach_get("material_index", mi)
+    names = [mm.name if mm else "?" for mm in me.materials]
+    seen = set()
+    for (mdl, ax, g, w, gw, gh, z0, t) in sorted(DOORWAYS):
+        if mdl != name or gw < 0.9 or gh < 1.9 or (mdl, g, w) in DOOR_SHUT:
+            continue
+        a0, a1 = g - gw / 2 + 0.3, g + gw / 2 - 0.3                    # a body (0.3 m) can still pass a jamb
+        b0, b1 = w - t / 2 - 0.35, w + t / 2 + 0.35
+        c0, c1 = z0 + 0.36, z0 + min(gh, 2.0) - 0.05          # below 0.36 m it's a step (CharacterController 0.35)
+        i, j = (0, 1) if ax == 'x' else (1, 0)
+        hit = ((lo[:, i] < a1 - 0.005) & (hi[:, i] > a0 + 0.005) & (lo[:, j] < b1 - 0.005) & (hi[:, j] > b0 + 0.005)
+               & (lo[:, 2] < c1 - 0.005) & (hi[:, 2] > c0 + 0.005))
+        for k in np.nonzero(hit)[0][:4]:
+            key = (mdl, ax, g, w, names[mi[k]])
+            if key in seen:
+                continue
+            seen.add(key)
+            c = (lo[k] + hi[k]) / 2
+            DOOR_REPORT.append({"model": mdl, "door": [ax, g, w, z0], "width": gw, "blocker": names[mi[k]],
+                                "at": [round(float(v), 2) for v in c]})
+            print("DOORWAY BLOCKED", mdl, "door", ax, g, "at wall", w, "by", names[mi[k]], "at", [round(float(v), 2) for v in c])
+
+
+def write_door_report():
+    path = os.path.join(DATA, "doorway_report.json")
+    old = json.load(open(path)).get("blocked", []) if os.path.exists(path) else []
+    built = set(BUILT)
+    old += json.load(open(path)).get("pending", []) if os.path.exists(path) else []
+    rows = [e for e in old if e["model"] not in built] + DOOR_REPORT
+    rows.sort(key=lambda e: (e["model"], e["door"]))
+    pend = [e for e in rows if e["model"] in DOOR_PENDING]
+    rows = [e for e in rows if e["model"] not in DOOR_PENDING]
+    json.dump({"note": "Doorways of landmark interiors with something standing in them (Tools/world/build_landmarks.py,"
+                       " B1452); checked by Tools/world/doorway_check.py. Empty is good.",
+               "checked": sorted(set(e for e in (json.load(open(path)).get("checked", []) if os.path.exists(path) else [])) | built),
+               "blocked": rows, "pending": pend}, open(path, "w"), indent=1)
+
+
+BUILT = []
 
 
 SHADOW_HALLS = {"LM_Bank", "LM_DeptStore", "LmStation", "LmMall", "LM_CityHall"}   # one shadowed lamp each (B1038)
@@ -797,33 +875,91 @@ def picture(m, x, y, z, w=1.2, h=0.9, axis='x', mat="t_canvas", frame="g_gold", 
         m.box(mat, (x + sgn * 0.055, y, z), (0.01, w, h))
 
 
+# B1452 (user's device photo, Dec 25: the museum's paintings were flat color blocks and its globe a ball of green
+# boxes): paintings and globes take their pictures from Textures/Town/town_art_diff.png (Tools/world/make_art_atlas.py):
+# twelve oil paintings (tiles 0-4 landscapes, 5-7 portraits, 8-9 seascapes, 10-11 still lifes) and a globe map.
+ART = []          # (model, canvas centre, axis, sgn, w, h, tile)
+GLOBES = []       # (model, centre, radius)
+ART_LAND, ART_PORT, ART_OTHER = (0, 1, 2, 3, 4), (5, 6, 7), (8, 9, 10, 11)
+
+
 def painting(m, x, y, z, w, h, axis='x', sgn=1, seed=0, frame="g_gold"):
-    """A framed painting with something on it (B760 realism): a landscape (sky, hills, sun), an abstract of
-    colored blocks, or a portrait (a dark ground with a head and shoulders), chosen by seed."""
-    import random as _r
-    rr = _r.Random(seed)
-    def put(mat, u, v, pw, ph, lay):                                  # u, v: offsets from the centre on the canvas
-        o = 0.056 + 0.004 * lay
-        if axis == 'x':
-            m.box(mat, (x + u, y + sgn * o, z + v), (pw, 0.004, ph))
-        else:
-            m.box(mat, (x + sgn * o, y + u, z + v), (0.004, pw, ph))
-    picture(m, x, y, z, w, h, axis=axis, mat="t_canvas", frame=frame, sgn=sgn)
+    """A framed oil painting (B1452): a landscape, a portrait, or a seascape or still life, chosen by seed, from the
+    art atlas, on a canvas in a frame (axis = wall direction; sgn = side of the wall it hangs on)."""
     kind = seed % 3
-    if kind == 0:
-        put(rr.choice(("t_blue", "t_wall_blue", "g_orange")), 0, h * 0.2, w, h * 0.6, 1)
-        put(rr.choice(("t_green", "t_wall_sage", "g_leaf")), 0, -h * 0.3, w, h * 0.4, 1)
-        put("t_green", -w * 0.2, -h * 0.12, w * 0.5, h * 0.14, 2)
-        put("g_gold", w * 0.25, h * 0.3, h * 0.16, h * 0.16, 2)
-    elif kind == 1:
-        cols = ("t_red", "t_blue", "g_gold", "g_black", "t_white", "g_orange", "t_green")
-        for q in range(rr.randint(3, 5)):
-            pw, ph = rr.uniform(0.2, 0.6) * w, rr.uniform(0.2, 0.6) * h
-            put(rr.choice(cols), rr.uniform(-0.5, 0.5) * (w - pw), rr.uniform(-0.5, 0.5) * (h - ph), pw, ph, 1 + q)
+    pool = (ART_LAND, ART_OTHER, ART_PORT)[kind]
+    tile = pool[(seed // 3) % len(pool)]
+    picture(m, x, y, z, w, h, axis=axis, mat="t_canvas", frame=frame, sgn=sgn)
+    o = 0.064
+    if axis == 'x':
+        m.box("t_art", (x, y + sgn * o, z), (w, 0.006, h))
+        c = (x, y + sgn * (o + 0.003), z)
     else:
-        put(rr.choice(("g_black", "t_wood", "t_wall_blue")), 0, 0, w, h, 1)
-        put(rr.choice(("t_red", "t_blue", "g_black")), 0, -h * 0.3, w * 0.6, h * 0.4, 2)
-        put("t_plaster_rose", 0, h * 0.12, w * 0.22, h * 0.3, 2)
+        m.box("t_art", (x + sgn * o, y, z), (0.006, w, h))
+        c = (x + sgn * (o + 0.003), y, z)
+    ART.append((CUR_LM[0], Vector(c), axis, sgn, w, h, tile))
+
+
+def art_globe(m, c, r, segs=32, rings=16):
+    """A globe (B1452): a smooth sphere wearing the atlas's antique globe map."""
+    ret = bmesh.ops.create_uvsphere(m.bm, u_segments=segs, v_segments=rings, radius=r)
+    bmesh.ops.translate(m.bm, vec=Vector(c), verts=ret["verts"])
+    faces = {f for v in ret["verts"] for f in v.link_faces}
+    for f in faces:
+        f.smooth = True
+    m._tag(faces, "t_art")
+    GLOBES.append((CUR_LM[0], Vector(c), r))
+
+
+def fix_art(ob):
+    """UVs for the t_art faces: each canvas front shows its tile (cropped to the canvas shape), each globe the map;
+    canvas edges take the plain dark corner of the atlas."""
+    me = ob.data
+    ids = [i for i, mm in enumerate(me.materials) if mm and mm.name == "t_art"]
+    if not ids:
+        return
+    uvl = me.uv_layers.active.data
+    arts = [a for a in ART if a[0] == ob.name]
+    globes = [g for g in GLOBES if g[0] == ob.name]
+    for p in me.polygons:
+        if p.material_index != ids[0]:
+            continue
+        pc = p.center
+        g = min(globes, key=lambda q: (q[1] - pc).length) if globes else None
+        if g is not None and abs((pc - g[1]).length - g[2]) < 0.05 * g[2] + 0.01:
+            us = []
+            for li in p.loop_indices:
+                d = (me.vertices[me.loops[li].vertex_index].co - g[1]) / g[2]
+                lat = math.asin(max(-1.0, min(1.0, d.z)))
+                lon = math.atan2(d.y, d.x) % (2 * math.pi)
+                us.append([li, lon / (2 * math.pi), 0.5 + lat / math.pi])
+            if max(u[1] for u in us) - min(u[1] for u in us) > 0.5:
+                for u in us:
+                    if u[1] < 0.5:
+                        u[1] += 1.0
+            for li, u, v in us:
+                uvl[li].uv = (u * 0.5, 0.002 + v * 0.246)
+            continue
+        a = min(arts, key=lambda q: (q[1] - pc).length) if arts else None
+        n = p.normal
+        front = a is not None and ((a[2] == 'x' and n.y * a[3] > 0.9) or (a[2] == 'y' and n.x * a[3] > 0.9)) \
+            and (pc - a[1]).length < max(a[4], a[5])
+        for li in p.loop_indices:
+            if not front:
+                uvl[li].uv = (0.9, 0.1)
+                continue
+            _, c, axis, sgn, w, h, tile = a
+            d = me.vertices[me.loops[li].vertex_index].co - c
+            uu = 0.5 + (-sgn * d.x if axis == 'x' else sgn * d.y) / w
+            vv = 0.5 + d.z / h
+            asp = w / h
+            if asp >= 1:
+                vv = 0.5 + (vv - 0.5) / asp
+            else:
+                uu = 0.5 + (uu - 0.5) * asp
+            uu, vv = min(max(uu, 0.0), 1.0), min(max(vv, 0.0), 1.0)
+            row, col = divmod(tile, 4)
+            uvl[li].uv = ((col + 0.004 + uu * 0.992) / 4, (3 - row + 0.004 + vv * 0.992) / 4)
 
 
 def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray", floor="t_floor_check", seed=0,
@@ -887,7 +1023,7 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
     m.cyl("g_gold", (lx + 0.3, y0 + 4.05, 0.44), 0.13, 0.07, sides=16)                 # brass bowl
     for sv in (-1, 1):
         sy_ = y0 + 4.0 + sv * 1.8
-        sxx = lx + (1.4 if narrow else 1.5)
+        sxx = lx + (1.2 if narrow else 1.5)                                            # B1452: clear of the side door
         m.box("t_wood_old", (sxx, sy_, 0.28), (0.45, 0.45, 0.56))                      # side table
         m.cyl("g_gold", (sxx, sy_, 0.56), 0.05, 0.38, sides=10)                        # lamp stem
         m.cyl("lamp_bulb", (sxx, sy_, 0.94), 0.17, 0.26, sides=16)                     # lit shade
@@ -918,9 +1054,11 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
         m.box("g_black", (x, y0 + 0.9, 0.02), (dw + 0.4, 1.4, 0.02))
     # warm the gray lobbies (Unity stills, run 51504107870): wood panelling to door height round the main hall,
     # a brass rail on it, and a grid of lit ceiling panels
+    side_doors = [(cy - D * 0.25, 2.4 + 0.1), (cy + D * 0.15, 2.4 + 0.1)]     # B1452: break at the side-room doors
     for sx in (-1, 1):
-        m.box("t_wood", (sx * (RX - 0.14), (y0 + y1) / 2, 1.3), (0.04, y1 - y0 - 0.4, 2.6))
-        m.box("g_gold", (sx * (RX - 0.17), (y0 + y1) / 2, 2.62), (0.03, y1 - y0 - 0.4, 0.05))
+        for ua, ub in spans(y0 + 0.2, y1 - 0.2, side_doors):
+            m.box("t_wood", (sx * (RX - 0.14), (ua + ub) / 2, 1.3), (0.04, ub - ua, 2.6))
+            m.box("g_gold", (sx * (RX - 0.17), (ua + ub) / 2, 2.62), (0.03, ub - ua, 0.05))
     if HH > 5.0:                                                          # art and brass sconces above the panelling
         for sx in (-1, 1):
             for q, py in enumerate((cy - D * 0.05, cy + D * 0.32)):
@@ -931,7 +1069,7 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
                         m.cyl("lamp_bulb", (sx * (RX - 0.3), py + dq, 3.82), 0.08, 0.2, sides=10)
     for k in range(int((2 * RX - 1.0) / 3.0)):
         px_ = -RX + 2.0 + k * 3.0
-        if all(abs(px_ - x) > dw / 2 + 0.3 for x, dw, dh in doors):
+        if all(abs(px_ - x) > dw / 2 + 1.35 for x, dw, dh in doors):          # B1452: the whole panel clear of doors
             m.box("t_wood", (px_, y0 + 0.07, 1.3), (2.6, 0.04, 2.6))
     for i in range(int((2 * RX - 2.0) / 4.0)):
         for j in range(int((ccy - cd / 2 - y0 - 1.0) / 4.0)):
@@ -950,7 +1088,8 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
         elif kind == "mail":
             for i in range(int((y1 - y0 - 4) / 0.42)):                  # brass mail boxes on the outer wall
                 for j in range(6):
-                    m.box("g_gold", (xa + 0.03, y0 + 2.0 + i * 0.42, 0.7 + j * 0.34), (0.03, 0.36, 0.28))
+                    m.box("g_gold", ((xa + 0.03) if sx < 0 else (xb - 0.03), y0 + 2.0 + i * 0.42, 0.7 + j * 0.34),
+                          (0.03, 0.36, 0.28))                            # B1452: the outer wall, not the door wall
             desk(m, xm + 0.6, y1 - 3.0, 0.0, w=3.0, d=0.8, h=1.0, mat="t_wood", top="t_wood", screens=3)
             for k in range(4):                                            # security screens on the wall
                 m.box("g_black", (xb - 0.15, y1 - 4.5 + k * 1.1, 2.0), (0.04, 0.9, 0.6))
@@ -1758,6 +1897,24 @@ def coffered(m, x0, x1, y0, y1, z, nx, ny, beam="t_trim", d=0.42, w=0.32, rosett
                 m.cyl(rosette, (cx, cy, z - 0.07), 0.22, 0.07, sides=12, r1=0.12)
 
 
+def spans(a0, a1, gaps):
+    """The runs of a line from a0 to a1 left between gaps (centre, width)."""
+    out, u = [], a0
+    for gc, gw in sorted(gaps):
+        if gc - gw / 2 > u:
+            out.append((u, gc - gw / 2))
+        u = max(u, gc + gw / 2)
+    if a1 > u:
+        out.append((u, a1))
+    return [(a, b) for a, b in out if b - a > 0.05]
+
+
+def wall_doors(axis, at, near=0.6):
+    """The doorways (centre, width + 0.2) already cut in this model's walls along axis near the line at (B1452)."""
+    return [(g, gw + 0.2) for (mdl, ax, g, w, gw, gh, z0, t) in DOORWAYS
+            if mdl == CUR_LM[0] and ax == axis and abs(w - at) < t / 2 + near and gh >= 1.9]
+
+
 def wainscot(m, axis, at, a0, a1, z, h=1.25, sgn=1, panel=1.3, mat="t_wood_old", face="t_wood", gaps=()):
     """Panelled dado along a wall: skirting, raised panels between stiles and a moulded cap rail. axis = the wall's
     run ('x' or 'y'), at = the wall face's coordinate, sgn = the room side (+1 toward +y / +x). Gaps (center, width)
@@ -1768,6 +1925,7 @@ def wainscot(m, axis, at, a0, a1, z, h=1.25, sgn=1, panel=1.3, mat="t_wood_old",
             m.box(mat_, (c, at + sgn * off, zc), (L, dep, hz))
         else:
             m.box(mat_, (at + sgn * off, c, zc), (dep, L, hz))
+    gaps = list(gaps) + wall_doors(axis, at)                             # B1452: never across a doorway
     runs, u = [], a0
     for gc, gw in sorted(gaps):
         if gc - gw / 2 > u:
@@ -2320,7 +2478,10 @@ def aquarium(m):
     # the ocean tunnel in the middle: a long glass walk with water on both sides and overhead
     TY0, TY1 = -2.0, y1
     for sx in (-1, 1):
-        m.box("t_water", (sx * 6.7, (TY0 + TY1) / 2 + 1.0, Z + 1.8), (2.2, TY1 - TY0 - 2.0, 3.6))   # the deep water behind
+        # the deep water behind, stopping short of the side galleries' doors at y 9 (B1452: it filled them), with a
+        # glass end
+        m.box("t_water", (sx * 6.7, 3.8, Z + 1.8), (2.2, 7.6, 3.6))
+        m.box("t_pane", (sx * 6.7, 7.63, Z + 1.8), (2.2, 0.06, 3.6))
         m.box("t_pane", (sx * 3.75, (TY0 + TY1) / 2 + 1.0, Z + 1.6), (0.06, TY1 - TY0 - 2.0, 3.2))
     m.box("t_water", (0, (TY0 + TY1) / 2 + 1.0, Z + 4.85), (7.5, TY1 - TY0 - 2.0, 1.4))
     m.box("t_pane", (0, (TY0 + TY1) / 2 + 1.0, Z + 3.63), (7.5, TY1 - TY0 - 2.0, 0.06))
@@ -2789,7 +2950,7 @@ def observatory_rooms(m, x0, x1, y0, y1, z, h):
             m.beam("t_wood", (tx, ty, z + 1.3), (tx + math.cos(a) * 0.5, ty + math.sin(a) * 0.5, z), 0.04)
         m.beam("g_gold", (tx - 0.4, ty - 0.6, z + 1.1), (tx + 0.5, ty + 0.8, z + 1.9), 0.12)
     m.cyl("t_wood", (x1 - 1.5, y0 + 3.0, z), 0.25, 0.9, sides=8)
-    m.cyl("t_blue", (x1 - 1.5, y0 + 3.0, z + 1.2), 0.32, 0.6, sides=14, r1=0.32)
+    art_globe(m, (x1 - 1.5, y0 + 3.0, z + 1.22), 0.33)                         # B1452: a mapped globe
     for k in range(3):
         picture(m, x1, y0 + 6.5 + k * 3.0, z + 2.6, 2.2, 1.5, axis='y', mat="g_black", sgn=-1)   # star charts
         for q in range(14):
@@ -2812,8 +2973,8 @@ def observatory_rooms(m, x0, x1, y0, y1, z, h):
         for z_, r0, r1, hh in ((zc - R, 0.02, 0.7 * R, 0.3 * R), (zc - 0.7 * R, 0.7 * R, R, 0.7 * R),
                                (zc, R, 0.7 * R, 0.7 * R), (zc + 0.7 * R, 0.7 * R, 0.02, 0.3 * R)):
             m.cyl(mt, (px, py, z_), r0, hh, sides=12, r1=r1)
-    m.cyl("t_wood", (-6.5, -6.0, z), 0.3, 0.9, sides=8)                       # the moon globe
-    m.cyl("t_plaster", (-6.5, -6.0, z + 1.2), 0.42, 0.75, sides=14, r1=0.42)
+    m.cyl("t_wood", (-6.5, -4.0, z), 0.3, 0.9, sides=8)                       # the moon globe, clear of the door
+    m.cyl("t_plaster", (-6.5, -4.0, z + 1.2), 0.42, 0.75, sides=14, r1=0.42)
     m.box("t_blue", (0, y1 - 0.08, z + 4.3), (8.0, 0.04, 0.5))
     text(m, "THE NIGHT SKY", 0, y1 - 0.11, z + 4.3, 0.24, "t_white", depth=0.01)
 
@@ -2990,8 +3151,8 @@ def ferris_wheel(m):
     m.box("t_wood", (0, -4.0, 0.55), (8.0, 4.0, 0.3))                     # boarding deck under the lowest gondola
     for x in (-3.8, 3.8):
         m.box("t_iron", (x, -4.0, 1.4), (0.05, 4.0, 1.0))
-    for k in range(5):
-        m.box("t_iron", (-4 + k * 2, -13.5, 1.2), (0.06, 4.0, 0.06))
+    for k in (0, 1, 3, 4):                                                # queue rails; the middle lane is the
+        m.box("t_iron", (-4 + k * 2, -13.5, 1.2), (0.06, 4.0, 0.06))       # way to the door (B1452: a rail split it)
     # realism pass: a "TICKETS" board, a height chart for children, a queue line to the back door, a photo booth
     # counter with prints, a bench and a plant
     m.box("t_red", (-3.0, -8.24, 2.7), (2.4, 0.04, 0.4))
@@ -4639,10 +4800,12 @@ def lm_museum_in(m):
             m.box(("t_red", "g_orange", "g_gold", "t_green", "t_blue", "t_white", "t_red")[q], (wx - sx * 0.04, -3.0 + q * 1.0, Z + 8.5), (0.02, 0.9, 0.12))
     benches(m, -2.2, -4.0, Z, 2, gap=4.4)
     # left gallery: paintings in gold frames, rope posts
-    for k in range(4):
-        for sx, wx in ((1, x0), (-1, -8.2)):
-            painting(m, wx, -6.0 + k * 5.0, Z + 2.6, 2.4, 1.7, axis='y', sgn=sx, seed=60 + k * 2 + (sx > 0))
-            m.box("t_white", (wx + sx * 0.06, -6.0 + k * 5.0 + 1.6, Z + 1.6), (0.01, 0.25, 0.18))
+    # B1452 (user's photo: a painting hung across a gallery arch): the inner wall's paintings sit between its
+    # arches (at y -2 and 10, each 3 m wide), never in them
+    for sx, wx, ys in ((1, x0, (-6.0, -1.0, 4.0, 9.0)), (-1, -8.2, (-6.2, 2.0, 6.0, 14.6))):
+        for k, py_ in enumerate(ys):
+            painting(m, wx, py_, Z + 2.6, 2.4, 1.7, axis='y', sgn=sx, seed=60 + k * 2 + (sx > 0))
+            m.box("t_white", (wx + sx * 0.06, py_ + 1.6, Z + 1.6), (0.01, 0.25, 0.18))
     for k in range(5):
         m.cyl("g_gold", (x0 + 1.4, -8.0 + k * 4.5, Z), 0.05, 0.9, sides=6)
     m.box("t_red", (x0 + 1.4, 1.0, Z + 0.8), (0.04, 18.0, 0.05))
@@ -4688,22 +4851,13 @@ def lm_museum_in(m):
                   y1 - 0.11 - 0.003 * q, Z + 8.6 + 0.12 * math.sin(a_) * (1 - 0.82 ** q)), r_, 0.004, sides=24, rot=RXq(90))
         for q in range(14):
             m.box("g_gold", (s * 5.0 - 0.91 + q * 0.14, y1 - 0.1, Z + 5.38), (0.04, 0.02, 0.28))
-    # B1392: the globe is round (stacked rings) with land masses, a brass meridian and a three-legged oak stand
+    # B1392 / B1452: a smooth globe wearing an antique map (it was stacked rings with green boxes), a brass
+    # meridian and a three-legged oak stand
     GX, GY, GZ, GR = -5.0, 9.0, Z + 1.75, 0.7
-    for q in range(10):
-        a0, a1 = -math.pi / 2 + math.pi * q / 10, -math.pi / 2 + math.pi * (q + 1) / 10
-        m.cyl("t_blue", (GX, GY, GZ + GR * math.sin(a0)), GR * math.cos(a0) + 0.01, GR * (math.sin(a1) - math.sin(a0)),
-              sides=24, r1=GR * math.cos(a1) + 0.01)
-    import random as _rg
-    rg = _rg.Random(1392)
-    for q in range(16):
-        lat, lon = rg.uniform(-1.0, 1.1), rg.uniform(0, 2 * math.pi)
-        px_, py_, pz_ = GX + GR * math.cos(lat) * math.cos(lon), GY + GR * math.cos(lat) * math.sin(lon), GZ + GR * math.sin(lat)
-        m.box("t_green", (px_, py_, pz_), (0.2 + rg.uniform(0, 0.15), 0.025, 0.14 + rg.uniform(0, 0.1)),
-              rot=(rg.uniform(-0.3, 0.3), lat * 0.0, lon + math.pi / 2))
-    for q in range(24):                                                         # brass meridian ring
-        a_ = 2 * math.pi * q / 24
-        m.box("g_gold", (GX, GY + (GR + 0.06) * math.cos(a_), GZ + (GR + 0.06) * math.sin(a_)), (0.03, 0.2, 0.03),
+    art_globe(m, (GX, GY, GZ), GR)
+    for q in range(36):                                                         # brass meridian ring
+        a_ = 2 * math.pi * q / 36
+        m.box("g_gold", (GX, GY + (GR + 0.05) * math.cos(a_), GZ + (GR + 0.05) * math.sin(a_)), (0.03, 0.13, 0.03),
               rot=(a_ + math.pi / 2, 0, 0))
     m.cyl("g_gold", (GX, GY, GZ - GR - 0.15), 0.05, 0.12, sides=10)
     m.cyl("t_wood", (GX, GY, Z + 0.6), 0.12, 0.35, sides=10)
@@ -4777,7 +4931,7 @@ def lm_library_in(m):
     for k in range(4):
         m.cyl(("t_red", "g_orange", "t_green", "t_blue")[k], (-13.5 + k, -6.0 + (k % 2) * 0.8, Z), 0.4, 0.4, sides=10, r1=0.25)
     m.cyl("t_wood", (12.0, -6.0, Z), 0.3, 0.9, sides=8)                   # a globe on a stand
-    m.cyl("t_blue", (12.0, -6.0, Z + 1.2), 0.42, 0.75, sides=14, r1=0.42)
+    art_globe(m, (12.0, -6.0, Z + 1.32), 0.43)                              # B1452: a mapped globe
     m.box("t_wood", (8.0, -7.0, Z + 0.6), (1.6, 0.6, 1.2))                # card catalog
     for i in range(6):
         for j in range(3):
@@ -5389,7 +5543,8 @@ def lm_hospital_in(m):
     # lobby detail (realism pass): a sage wainscot, signs, a TV and magazines, vending, wheelchairs, IV stands
     for sx, xx in ((-1, x0), (1, x1)):
         m.box("t_wall_sage", (xx - sx * 0.04, -8.0, 0.6), (0.03, 13.0, 1.2))
-    m.box("t_wall_sage", (15.0, y0 + 0.04, 0.6), (17.0, 0.03, 1.2))
+    for ua, ub in spans(6.5, 23.5, wall_doors('x', y0)):                      # B1452: not across the doors
+        m.box("t_wall_sage", ((ua + ub) / 2, y0 + 0.04, 0.6), (ub - ua, 0.03, 1.2))
     for (x, y, s, word) in ((18.0, y0 + 0.06, 1, "RECEPTION"), (x1 - 0.06, -3.5, 0, "PHARMACY"), (10.0, -0.62, 0, "WARD")):
         if s:
             m.box("t_blue", (x, y, 3.4), (3.0, 0.04, 0.5)); text(m, word, x, y + 0.03, 3.4, 0.26, "t_white", depth=0.01)
@@ -6851,9 +7006,11 @@ def lm_university_in(m):
         painting(m, -26.0 + k * 8.0, y1, 4.5, 1.6, 2.2, axis='x', sgn=-1, seed=500 + k * 3)
         m.box("g_gold", (-26.0 + k * 8.0, y1 - 0.06, 3.15), (0.5, 0.02, 0.12))
     # realism pass: wood panelling, banners of the colleges, candle chandeliers, a crest, a globe, arm chairs
-    m.box("t_wood", (0, y1 - 0.06, 1.3), (x1 - x0 - 0.2, 0.08, 2.6))
-    m.box("t_wood", (0, y0 + 0.06, 1.3), (x1 - x0 - 0.2, 0.08, 2.6))
-    m.box("g_gold", (0, y1 - 0.11, 2.62), (x1 - x0 - 0.2, 0.04, 0.06))
+    for yy_, rail in ((y1 - 0.06, True), (y0 + 0.06, False)):              # B1452: broken at the doorways
+        for ua, ub in spans(x0 + 0.1, x1 - 0.1, wall_doors('x', yy_)):
+            m.box("t_wood", ((ua + ub) / 2, yy_, 1.3), (ub - ua, 0.08, 2.6))
+            if rail:
+                m.box("g_gold", ((ua + ub) / 2, y1 - 0.11, 2.62), (ub - ua, 0.04, 0.06))
     # a great hall, not a wooden box: plaster above the panelling, stone flags, tall windows, hammer beams
     tile_floor(m, x0, x1, y0, y1, 0.02, step=1.2)
     for sx, xe in ((1, x0), (-1, x1)):
@@ -6891,7 +7048,7 @@ def lm_university_in(m):
     for s in (-1, 1):
         chair(m, 14.0 + s * 2.5, y1 - 1.4, 0.5, rot=math.pi, mat="t_red")
     m.cyl("t_wood", (34.5, 46.0, 0.0), 0.3, 0.9, sides=8)                     # globe in the library
-    m.cyl("t_blue", (34.5, 46.0, 1.2), 0.42, 0.75, sides=14, r1=0.42)
+    art_globe(m, (34.5, 46.0, 1.32), 0.43)                                    # B1452: a mapped globe
     for k in range(2):
         sofa(m, 26.0, 39.5 + k * 9.0, 0.0, rot=0.0 if k == 0 else math.pi, w=1.2, mat="g_leather")
         for q in range(2):
@@ -6933,7 +7090,8 @@ def lm_conservatory_in(m):
         _P(m, "t_pane", (x, 0, 6.8), 18, 12, 3.5)
         _P(m, "t_pane", (x, 0, 6.79), 17.9, 11.9, 3.48)
         for k in range(7):
-            m.box("t_iron", (x - 9 + 3 * k, -6.05, 3.8), (0.15, 0.15, 6.0))
+            if k != 3:                                                     # B1452: no post in the doorway
+                m.box("t_iron", (x - 9 + 3 * k, -6.05, 3.8), (0.15, 0.15, 6.0))
             m.box("t_iron", (x - 9 + 3 * k, 6.05, 3.8), (0.15, 0.15, 6.0))
         m.box("t_iron", (x, 0, 6.85), (18.2, 0.15, 0.15))
         for k in range(3):
@@ -7493,7 +7651,7 @@ def arena_hall_in(m):
         cafe_set(m, 5.0 + k * 3.0, -3.0, 0.0)
     m.box("c_fac_glass", (x1 + 0.12, 0.0, 2.2), (0.06, 8.0, 2.4))
     for k in range(3):
-        painting(m, 4.0 + k * 3.4, y0, 2.2, 1.0, 0.7, axis='x', sgn=1, seed=720 + k * 3)
+        painting(m, (3.6, 6.0, 11.2)[k], y0, 2.2, 1.0, 0.7, axis='x', sgn=1, seed=720 + k * 3)   # B1452: clear of the door
     # realism pass: tack trunks and hay nets in the stalls, saddles and bridles in the aisle, a wheelbarrow, fork
     # and broom, rubber mats, lamps along the aisle, rosettes over the cafe counter and a chalk menu
     for sx in (-1, 1):
@@ -7536,10 +7694,11 @@ def arena_hall_in(m):
         rod(m, "t_steel", (-6.5 + e * 0.22, y1 - 2.95, 0.3), (-6.5 + e * 0.25, y1 - 1.75, 0.62), 0.02, 0.02, sides=6)
         rod(m, "t_steel", (-6.5 + e * 0.2, y1 - 2.3, 0.32), (-6.5 + e * 0.2, y1 - 2.2, 0.0), 0.015, 0.015, sides=6)
     m.cyl("g_black", (-6.54, y1 - 3.12, 0.18), 0.18, 0.08, sides=14, rot=RY(90))
-    m.beam("t_wood", (-7.6, y1 - 0.4, 0.0), (-7.7, y1 - 0.35, 1.6), 0.025)       # fork and broom against the wall
-    m.beam("t_wood", (-7.9, y1 - 0.4, 0.0), (-8.0, y1 - 0.35, 1.5), 0.025)
-    m.box("t_iron", (-7.7, y1 - 0.38, 0.05), (0.3, 0.05, 0.25))
-    m.box("g_tan", (-8.0, y1 - 0.38, 0.1), (0.35, 0.08, 0.15))
+    # fork and broom against the wall, beside the back door rather than in it (B1452)
+    m.beam("t_wood", (-9.2, y1 - 0.4, 0.0), (-9.3, y1 - 0.35, 1.6), 0.025)
+    m.beam("t_wood", (-9.5, y1 - 0.4, 0.0), (-9.6, y1 - 0.35, 1.5), 0.025)
+    m.box("t_iron", (-9.3, y1 - 0.38, 0.05), (0.3, 0.05, 0.25))
+    m.box("g_tan", (-9.6, y1 - 0.38, 0.1), (0.35, 0.08, 0.15))
     for k in range(3):
         pendant(m, -7.0, y0 + 3.0 + k * 5.0, HH, drop=0.6, shade="t_iron")
     # second pass: heavy timber posts and ceiling joists over the stables, kick boards and cross bracing on the
@@ -7653,7 +7812,7 @@ def park_pavilion_in(m):
         cafe_set(m, 0.0 + k * 3.2, 0.0, 0.6)
     wall_y(m, "t_wall_sage", -4.0, y0, y1, 0.6, 0.6 + HH, 0.15, [(-2.0, 1.4, 2.4)])
     desk(m, -7.0, -2.5, 0.6, w=2.4, d=0.7, h=1.05, mat="t_wood", top="t_wood", screens=0)
-    picture(m, -7.0, y0, 2.6, 1.6, 1.0, axis='x', mat="t_sign", sgn=1)
+    picture(m, -8.0, y0, 2.6, 1.6, 1.0, axis='x', mat="t_sign", sgn=1)   # B1452: beside the door, not over it
     for k in range(2):
         m.box("t_wood", (x0 + 0.04, 1.5 + k * 2.2, 0.6 + 1.05), (0.06, 1.0, 2.1))
         m.box("t_white", (x0 + 0.08, 1.5 + k * 2.2, 0.6 + 2.3), (0.02, 0.4, 0.3))
@@ -8061,6 +8220,9 @@ def main():
         w, d, h = res[:3]
         ob = m.finish()
         fix_clocks(ob)
+        fix_art(ob)
+        check_doorways(ob, name)
+        BUILT.append(name)
         parts = split_rooms(ob, LAMPS.get(name))
         export(parts + list(res[3]() if len(res) > 3 else []), name)
         if name.startswith("Lm"):                         # the world thread's own models: only their hall lamps
@@ -8086,6 +8248,7 @@ def main():
     if not WANT or "Swimmers" in WANT:
         build_swimmers()
     write_sign_report()
+    write_door_report()
     json.dump({"note": "City landmarks from Tools/world/build_landmarks.py. Unity local: x, z footprint w x d centred on the"
                        " origin at the paving top; door at +z (front); blocks 4 = a 2 x 2 group (126 m).",
                "landmarks": sorted(out.values(), key=lambda e: e["m"])}, open(path, "w"), indent=1)
