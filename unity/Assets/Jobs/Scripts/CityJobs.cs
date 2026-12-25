@@ -154,7 +154,7 @@ namespace Jobs
                 steps = new[] { new Step("Check the pond path") { o = 26f, s = 0f },
                     new Step("Find the lost child") { act = "Talk to her", actor = "girl", then = "follow", o = 14f, s = 24f },
                     new Step("Take her to her mother") { act = "Reunite them", actor = "mom", then = "reunite", o = -14f, s = 26f },
-                    new Step("Ask the cyclist to slow down") { act = "Ask him to slow down", actor = "cyclist", then = "ride", o = -34f, s = 0f },
+                    new Step("Ask the cyclist to slow down") { act = "Ask him to slow down", actor = "cyclist", then = "ride", o = 4f, s = 30f },
                     new Step("Check on the picnic lawn") { act = "Say hello", actor = "picnic", o = -14f, s = -25f, turn = 0f },
                     new Step("Move the fallen branch off the bridle path") { act = "Move the branch", actor = "branch", then = "branch", o = 15f, s = -24f, turn = 0f },
                     new Step("Report back to Dale") { act = "Report in", o = 27f, s = 2f } } },
@@ -623,11 +623,11 @@ namespace Jobs
             s.ground = true;
             if (s.then == "ride")
             {
-                // Back and forth across the park's south lawn, fast, until you ask him to slow down. He rides east-west,
-                // south of the playground (CityLife.CityPlayground, about 25 m north of him).
+                // Up and down the park's east lawn, fast, until you ask him to slow down: clear of the playground and
+                // the pavilion deck on the south lawn (the first two lanes crossed them).
                 var o = shift.at.Out;
                 var side = new Vector3(o.z, 0f, -o.x);
-                Vector3 from = s.pos - side * 22f - o * 2f, to = s.pos + side * 22f + o * 2f;
+                Vector3 from = s.pos - o * 20f - side * 2f, to = s.pos + o * 20f + side * 2f;
                 a.Show(from, Mathf.Atan2(to.x - from.x, to.z - from.z) * Mathf.Rad2Deg);
                 a.RideBetween(from, to, 6.5f);
             }

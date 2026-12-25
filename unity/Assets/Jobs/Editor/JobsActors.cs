@@ -551,7 +551,7 @@ namespace Jobs.EditorTools
                         // The lost girl is shown where she ends up: beside her mother.
                         if (st.then == "follow" && i + 1 < j.steps.Length) { var nx = j.steps[i + 1]; pos = j.at.At((nx.o ?? 0f) + 0.5f, (nx.s ?? 0f) + 0.8f); }
                         float yaw = float.IsNaN(st.turn) ? j.at.face + 180f : j.at.face + st.turn;
-                        if (st.then == "ride") yaw = j.at.face + 95f;
+                        if (st.then == "ride") yaw = j.at.face + 5f;
                         a.gameObject.SetActive(true);
                         pos.y = JobHorses.Ground(pos);
                         a.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f));
