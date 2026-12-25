@@ -286,8 +286,11 @@ namespace Theater.EditorTools
                 // each part of the hall is one object: so one strong wash over the stage and one front-of-house
                 // light on the curtain and proscenium, not many small ones.
                 Add("Stage Wash", LightType.Point, stage.marks[0].position - toHouse.normalized * 2f + Vector3.up * 7f, 28f, 120f, new Color(1f, 0.86f, 0.70f)),
-                Add("Front Of House", LightType.Point, stage.marks[0].position + toHouse.normalized * 12.5f + Vector3.up * 9.5f, 34f, 160f, new Color(1f, 0.88f, 0.74f)),
+                // A spot, not a point: a point light this close under the ceiling burned the plaster above the
+                // proscenium to white. Aimed down at the stage, its cone still takes in the curtain and the arch.
+                Add("Front Of House", LightType.Spot, stage.marks[0].position + toHouse.normalized * 12.5f + Vector3.up * 9.5f, 34f, 170f, new Color(1f, 0.88f, 0.74f), 72f),
             };
+            stage.stageLights[1].transform.LookAt(stage.marks[0].position + Vector3.up * 2.5f);
             var chand = Find(inst.transform, "PT_Chandelier");
             stage.houseLights = new[]
             {
