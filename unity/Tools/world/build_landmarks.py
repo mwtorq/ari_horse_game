@@ -1157,6 +1157,26 @@ def _dim_on(ink, back):
     return bc is not None and ic is not None and sign_check.contrast(ic, bc) < GOLD_PANEL
 
 
+def _letters_blocked(m, x, y, z, yaw, hgt, width, depth):
+    """True when other geometry crosses the space the letters take (the user's bunkhouse sign ran up into its porch
+    roof, so half of each letter was hidden): rays run up through the line at five places and along it at three
+    heights, inside the letters' depth, before the letters themselves are added."""
+    from mathutils.bvhtree import BVHTree
+    tree = BVHTree.FromBMesh(m.bm)
+    r = Vector((math.cos(yaw), math.sin(yaw), 0.0))
+    f = Vector((math.sin(yaw), -math.cos(yaw), 0.0))
+    o = Vector((x, y, z)) + f * max(depth, 0.006)
+    for u in (-0.42, -0.21, 0.0, 0.21, 0.42):
+        a = o + r * (u * width) - Vector((0, 0, hgt * 0.45))
+        if tree.ray_cast(a, Vector((0, 0, 1)), hgt * 0.9)[0] is not None:
+            return True
+    for v in (-0.3, 0.0, 0.3):
+        a = o - r * (width * 0.45) + Vector((0, 0, v * hgt))
+        if tree.ray_cast(a, r, width * 0.9)[0] is not None:
+            return True
+    return False
+
+
 def _report(m, string, ink, back, hgt):
     back, flipped = back[:2]
     SIGN_REPORT.append({"model": m.name, "text": string.strip(), "ink": ink, "back": back, "hgt": round(hgt, 2),
@@ -1203,6 +1223,9 @@ def text(m, string, x, y, z, hgt, mat="t_white", vertical=False, depth=0.08, fon
     slot = m.slot(mat)
     c_, s_ = math.cos(yaw), math.sin(yaw)
     _report(m, string, ink, back, hgt)
+    if not vertical:                                  # B1425: does a roof, beam or post cut through the letters?
+        _, _, gx0, gx1 = _glyphs(string, key, solid)
+        SIGN_REPORT[-1]["blocked"] = _letters_blocked(m, x, y, z, yaw, hgt, min((gx1 - gx0) * sc, old_w * 1.1), depth)
     lines = [(ch, i) for i, ch in enumerate(string) if not ch.isspace()] if vertical else [(string, 0)]
     for part, i in lines:
         verts, faces, x0, x1 = _glyphs(part, key, solid)
@@ -4081,6 +4104,8 @@ def carousel(m):
         m.beam("t_red", (math.cos(a) * 8.6, math.sin(a) * 8.6, 6.0), (math.cos(a) * 1.0, math.sin(a) * 1.0, 8.4), 0.5, 0.06)
     m.cyl("g_gold", (0, 0, 8.4), 0.3, 1.4, sides=8, r1=0.05)
     for k in range(24):                                                   # bulbs round the rounding board
+        if k in (17, 18, 19):
+            continue                                                      # not across the CAROUSEL letters (B1445)
         a = 2 * math.pi * k / 24
         m.box("lamp_bulb", (math.cos(a) * 8.65, math.sin(a) * 8.65, 5.5), (0.15, 0.15, 0.15))
     for ring_r, n, off in ((6.6, 12, 0.0), (4.6, 9, 0.3)):                 # carousel horses on brass poles
@@ -5242,8 +5267,9 @@ def lm_fire_in(m):
     for x in (-6, 6):
         pendant(m, x, 1.0, 9.5, drop=1.4, shade="t_iron")
     # realism pass: engine numbers, hoses and ladders on the walls, extinguishers, a bell, a duty board, a dog bed
-    for x, word in ((-9.0, "ENGINE 1"), (0.0, "LADDER 2"), (9.0, "ENGINE 3")):
-        m.box("t_red", (x, y1 - 0.06, 6.0), (2.6, 0.05, 0.55))
+    # words, not digits (text() has no digits), and the end board clear of the side wall (B1445: it ran into it)
+    for x, word in ((-8.0, "ENGINE ONE"), (0.0, "LADDER TWO"), (8.0, "ENGINE THREE")):
+        m.box("t_red", (x, y1 - 0.06, 6.0), (3.4, 0.05, 0.55))
         text(m, word, x, y1 - 0.1, 6.0, 0.28, "t_white", depth=0.01)
     for sx in (-1, 1):
         for k in range(3):                                        # rolled hoses

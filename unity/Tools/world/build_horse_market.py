@@ -804,8 +804,10 @@ def bunkhouse(m):
     # porch along the drive side with posts and a bench, the name board over it
     m.box("t_wood", (x0 - 1.4, cy, 0.18), (2.8, D, 0.36))
     for k in range(5):
-        m.box("t_white", (x0 - 2.65, y0 + 0.3 + k * (D - 0.6) / 4, 1.6), (0.14, 0.14, 2.62))
-    m.box("t_roof_red", (x0 - 1.45, cy, 2.98), (3.1, D + 0.2, 0.12), rot=(0, math.radians(10), 0))
+        m.box("t_white", (x0 - 2.65, y0 + 0.3 + k * (D - 0.6) / 4, 1.61), (0.14, 0.14, 2.5))
+    # the porch roof falls away from the wall (it used to fall toward it, so at the wall it cut through the name board
+    # and hid the top of BUNKHOUSE: the user's photo): 3.35 m at the wall, 2.86 m over the posts
+    m.box("t_roof_red", (x0 - 1.45, cy, 3.1), (3.1, D + 0.2, 0.12), rot=(0, math.radians(-10), 0))
     m.box("t_wood_old", (x0 - 0.14, cy, 2.75), (0.06, 4.6, 0.7))
     text_ = L["text_yaw"]
     text_(m, "BUNKHOUSE", x0 - 0.18, cy, 2.75, 0.4, "t_white", yaw=-math.pi / 2, depth=0.02)
