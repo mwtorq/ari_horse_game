@@ -13,6 +13,7 @@ Shader "World/Water"
         _Tiling ("Ripple tiling (1/m)", Float) = 0.03
         _Speed ("Ripple speed", Float) = 0.015
         _Glint ("Sun glint", Float) = 2.5
+        _Fresh ("Fresh water: depth from the mesh (uv0.x, m)", Float) = 0
     }
     SubShader
     {
@@ -44,14 +45,16 @@ Shader "World/Water"
                 float _Tiling;
                 float _Speed;
                 float _Glint;
+                float _Fresh;
             CBUFFER_END
 
-            struct Attributes { float4 positionOS : POSITION; };
+            struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; };
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;
                 half fogFactor : TEXCOORD1;
+                float freshDepth : TEXCOORD2;
             };
 
             Varyings vert(Attributes input)
@@ -61,6 +64,7 @@ Shader "World/Water"
                 o.positionCS = p.positionCS;
                 o.positionWS = p.positionWS;
                 o.fogFactor = ComputeFogFactor(p.positionCS.z);
+                o.freshDepth = input.uv.x;
                 return o;
             }
 
@@ -75,6 +79,9 @@ Shader "World/Water"
                 float2 uvw = (i.positionWS.xz - _WorldRect.xy) / _WorldRect.z;
                 float inside = step(0.0, uvw.x) * step(uvw.x, 1.0) * step(0.0, uvw.y) * step(uvw.y, 1.0);
                 float depth = lerp(40.0, SAMPLE_TEXTURE2D(_DepthTex, sampler_DepthTex, saturate(uvw)).r * 40.0, inside);
+                // Ponds, lakes and rivers (B1202) carry their own depth on the mesh, smooth from bank to middle; the
+                // world's sea-depth map is 9 m a texel, too coarse for them, and left them blotchy.
+                depth = lerp(depth, i.freshDepth, step(0.5, _Fresh));
 
                 float t = _Time.y * _Speed;
                 float2 xz = i.positionWS.xz * _Tiling;
