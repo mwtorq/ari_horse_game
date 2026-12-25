@@ -22,13 +22,14 @@ namespace World.EditorTools
         const string Tex = Art + "/Textures/Town/";
         const string RanchTex = "Assets/Ranch/Art/Textures/";
         const string RanchPrefabs = "Assets/Ranch/Generated/Prefabs/";
-        const int SignCols = 4, SignRows = 40;
+        const int SignCols = 4, SignRows = 50;   // build_town_art.sign_atlas: names past 160 had no cell (Dec 25, 2026)
 
         [Serializable] class Prop { public string m; public float x, y, z, r; public float[] s; public int col; public int c; }
         [Serializable] class Shop { public string name; public float x, y, z, face; }
         [Serializable] class Lane { public float[] flat; }
         [Serializable] class Zone { public float x, z, r; }
-        [Serializable] class PropFile { public Prop[] props; public string[] signs; public Shop[] shops; public Lane[] lanes; public Zone[] zones; public Lane[] roads; public Shop[] people; public Portal[] portals; public Sea sea; public Shop[] markers; public WorldMap.Place[] mapPlaces; public float half; public WorldInn.Inn[] inns; public Lane[] rivers; public Zone[] gloom; }
+        [Serializable] class PropFile { public Prop[] props; public string[] signs; public Shop[] shops; public Lane[] lanes; public Zone[] zones; public Lane[] roads; public Shop[] people; public Portal[] portals; public Sea sea; public Shop[] markers; public WorldMap.Place[] mapPlaces; public float half; public WorldInn.Inn[] inns; public Lane[] rivers; public Zone[] gloom; public Door[] landmarks; }
+        [Serializable] class Door { public string name; public float x, z, doorX, doorZ; }   // a city landmark's way in (B1250)
         [Serializable] class Portal { public float x, y, z, sx, sy, sz, tx, ty, tz, yaw; }
         [Serializable] class Sea { public float x, z, r, y; }
 
@@ -187,9 +188,9 @@ namespace World.EditorTools
             { "t_petal", new Spec(null, null, C(0.93f, 0.70f, 0.08f), 0.15f) },                   // Sunflower Fields petals (B1116)
             { "t_seedhead", new Spec(null, null, C(0.22f, 0.13f, 0.05f), 0.1f) },                 // and their seed heads
             { "b_bison", new Spec(RanchTex + "horse_coat_bay.jpg", RanchTex + "horse_coat_nor.jpg", C(0.56f, 0.43f, 0.34f), 0.04f) },   // the Bison Ranch herd (B1117)
-            { "b_bisonshag", new Spec(RanchTex + "horse_coat_bay.jpg", RanchTex + "horse_coat_nor.jpg", C(0.36f, 0.25f, 0.18f), 0.02f) },  // its shaggy front fur
+            { "b_bisonshag", new Spec(RanchTex + "horse_coat_bay.jpg", RanchTex + "horse_coat_nor.jpg", C(0.46f, 0.33f, 0.23f), 0.02f) },  // its shaggy front fur
             { "b_horn", new Spec(null, null, C(0.04f, 0.035f, 0.03f), 0.35f) },
-            { "b_bisonhair", new Spec(RanchTex + "horse_hair_cut.png", null, C(0.42f, 0.3f, 0.21f), 0.05f) },   // hair cards hanging off its front
+            { "b_bisonhair", new Spec(RanchTex + "horse_hair_cut.png", null, C(0.52f, 0.38f, 0.26f), 0.05f) },   // hair cards hanging off its front
             { "c_dark", new Spec(null, null, C(0.012f, 0.012f, 0.014f), 0f) },
             { "m_gem", new Spec(null, null, C(0.86f, 0.16f, 0.5f), 0.85f, 0f, 1.4f) },
             { "cave_floor", new Spec(Tex + "cave_floor_diff.jpg", Tex + "cave_floor_nor.jpg", C(0.8f, 0.76f, 0.7f), 0.05f) },
@@ -415,6 +416,15 @@ namespace World.EditorTools
                 wm.map = mapTex;
                 wm.half = file.half > 0f ? file.half : 3900f;
                 wm.places = file.mapPlaces ?? new WorldMap.Place[0];
+                // A city landmark is reached at its door, not at its middle (B1250; user, Dec 25: "where is Westgate
+                // Mall? couldn't find it from teleport to it"): the search from the middle of a big building can end on
+                // a street behind it.
+                int doors = 0;
+                foreach (var lm in file.landmarks ?? new Door[0])
+                    foreach (var pl in wm.places)
+                        if (pl != null && lm != null && pl.name == lm.name && (lm.doorX != lm.x || lm.doorZ != lm.z))
+                        { pl.door = true; pl.doorX = lm.doorX; pl.doorZ = lm.doorZ; doors++; }
+                Debug.Log($"[World] map: {doors} places arrive at their door");
                 Debug.Log($"[World] map: {wm.places.Length} places, texture {(mapTex != null ? mapTex.width : 0)} px");
             }
 
