@@ -1,0 +1,2 @@
+## backlog: Open
+| B1085 | The City Horse Market sale hall's front no longer reads as one flat brick wall from the gate (part of B1080) | built, awaiting your check | Thread "Make the City Horse Market much bigger" | 2026-12-25 | Brick piers with stone caps and bases, a stone string course at the eaves, painted rake boards up the gable, a round gable window, four tall sash windows with stone sills and brick heads, gooseneck lamps by the big door | B1080 |

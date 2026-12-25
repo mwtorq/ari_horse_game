@@ -247,6 +247,38 @@ def sale_hall(m):
         m.beam("t_iron", (cx + sx * 3.8, y0 - 0.1, 4.5), (cx + sx * 3.8, y0 - 3.0, 4.75), 0.06)
         m.box("t_iron", (cx + sx * 3.4, y0 - 0.2, 3.9), (0.25, 0.25, 0.45))
         m.box("lamp_glass", (cx + sx * 3.4, y0 - 0.2, 3.9), (0.18, 0.3, 0.3))
+    # B1085: the front wall gets the build of an old brick sale barn, so it no longer reads as one flat wall from the
+    # gate: brick piers with stone caps, a stone string course at the eaves, painted rake boards up the gable, a round
+    # gable window, tall sash windows with stone sills and brick heads between the doors, and gooseneck lamps
+    yf = y0 - 0.02
+    for px in (-17.6, -13.5, -9.3, 9.3, 13.5, 17.6):
+        pw = 0.9 if abs(px) > 17 else 0.7
+        m.box("t_brick", (cx + px, yf - 0.16, E / 2), (pw, 0.32, E))
+        m.box("t_stone", (cx + px, yf - 0.2, E - 0.05), (pw + 0.16, 0.42, 0.14))
+        m.box("t_stone", (cx + px, yf - 0.2, 0.5), (pw + 0.12, 0.44, 1.0))
+    m.box("t_stone", (cx, yf - 0.12, E + 0.08), (W + 0.6, 0.26, 0.22))
+    for sx in (-1, 1):
+        m.beam("t_trim", (cx + sx * (W / 2 + 0.3), yf - 0.18, E + 0.2), (cx, yf - 0.18, E + 6.25), 0.28, 0.12)
+    m.cyl("t_trim", (cx, yf - 0.02, E + 4.35), 1.05, 0.12, sides=24, rot=RXq(90) @ Matrix.Translation((0, 0, -0.06)))
+    m.cyl("g_black", (cx, yf - 0.08, E + 4.35), 0.88, 0.05, sides=24, rot=RXq(90) @ Matrix.Translation((0, 0, -0.025)))
+    for a_ in (0, 45, 90, 135):                                        # the round window's glazing bars
+        m.box("t_trim", (cx, yf - 0.12, E + 4.35), (1.76, 0.04, 0.07), rot=(0, math.radians(a_), 0))
+    for wx in (-15.6, -7.0, 7.0, 15.6):
+        m.box("g_black", (cx + wx, yf - 0.03, 2.4), (1.5, 0.05, 2.2))       # dark sash windows set in the brick
+        m.box("t_pane", (cx + wx, yf - 0.07, 2.4), (1.5, 0.02, 2.2))
+        m.box("t_white", (cx + wx, yf - 0.09, 2.4), (1.6, 0.06, 0.08))    # meeting rail
+        for e in (-1, 1):
+            m.box("t_white", (cx + wx + e * 0.77, yf - 0.09, 2.4), (0.08, 0.06, 2.3))
+            m.box("t_white", (cx + wx, yf - 0.09, 2.4 + e * 1.12), (1.6, 0.06, 0.08))
+        for q in (-1, 1):
+            m.box("t_white", (cx + wx + q * 0.25, yf - 0.09, 2.4), (0.04, 0.05, 2.2))
+        m.box("t_stone", (cx + wx, yf - 0.14, 1.24), (1.9, 0.28, 0.12))   # sill
+        m.box("t_brick_worn", (cx + wx, yf - 0.07, 3.66), (1.9, 0.14, 0.32))  # brick head
+    for sx in (-1, 1):                                                 # gooseneck lamps on the piers by the big door
+        px = cx + sx * 9.3
+        m.beam("g_black", (px, yf - 0.3, 3.9), (px, yf - 0.95, 4.15), 0.05)
+        m.cyl("g_black", (px, yf - 1.0, 3.85), 0.26, 0.2, sides=12, r1=0.05)
+        m.box("lamp_bulb", (px, yf - 1.0, 3.84), (0.2, 0.2, 0.04))
     # --- inside: packed earth floor, open trusses, the ring, the stands, the auctioneer's box, the sale office
     m.box("t_yard", (cx, cy, 0.01), (W - 2 * T, D - 2 * T, 0.02))             # packed earth, pale and matte
     for k in range(9):                                                 # king-post trusses
