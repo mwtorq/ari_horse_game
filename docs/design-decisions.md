@@ -549,6 +549,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25 (B1231):** notices that move off a button stay near their own edge or banner zone and never move into the middle of the screen, where the player and the horse are ("we don't necessarily want text blurbs right in the middle of the game/player space"); they narrow and wrap instead.
 - **Dec 25 (B1233, B1234):** the no-overlap rule (B1402) covers text on text and button on button too.
 - **Dec 25 (B1232):** the HUD check stills fail the build when any words sit on a button or on other words, or two buttons cover each other, at iPhone, iPad and Android sizes held either way, and when the open-panel rule (B1424) breaks.
+- **Dec 25, 3:38 AM (B1439):** on foot, the rider can sit on any chair or bench in the game with a Sit button.
 
 ## 9. Horse care and needs
 
