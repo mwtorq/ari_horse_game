@@ -5182,6 +5182,49 @@ def lm_opera_in(m):
     return 54, 44, 27.0
 
 
+def gallery_piece(m, x, y, z, k):
+    """B1272: a sculpture on a gallery plinth (Unity stills: black and red sticks): 0 a marble bust, 1 a bronze
+    ring on a foot, 2 a marble torso-like twist, 3 a bronze horse's head, 4 a tall bronze spindle, 5 a glazed urn."""
+    V = Vector
+    kind = k % 6
+    if kind == 0:                                                  # a marble bust on a turned socle
+        m.cyl("t_stone", (x, y, z), 0.16, 0.12, sides=14, r1=0.11)
+        rings = [(V((x, y, z + 0.12)), 0.1), (V((x, y, z + 0.14)), 0.27), (V((x, y, z + 0.3)), 0.31), (V((x, y, z + 0.42)), 0.24),
+                 (V((x, y, z + 0.47)), 0.1), (V((x, y, z + 0.53)), 0.09), (V((x, y, z + 0.58)), 0.14), (V((x, y, z + 0.68)), 0.165),
+                 (V((x, y, z + 0.78)), 0.155), (V((x, y, z + 0.86)), 0.11), (V((x, y, z + 0.9)), 0.0)]
+        m.lathe("t_white", rings, sides=18)
+        m.box("t_white", (x, y - 0.15, z + 0.7), (0.06, 0.06, 0.09))     # the nose
+    elif kind == 1:                                                # a bronze ring standing on a block
+        m.box("statue", (x, y, z + 0.06), (0.36, 0.2, 0.12))
+        R, n = 0.5, 24
+        pts = [(x + R * math.cos(2 * math.pi * i / n), y, z + 0.12 + R + R * math.sin(2 * math.pi * i / n) - 0.02) for i in range(n + 1)]
+        for a_, b_ in zip(pts, pts[1:]):
+            rod(m, "statue", a_, b_, 0.07, sides=8)
+    elif kind == 2:                                                # a smooth marble twist, stacked turned stones
+        for i in range(7):
+            a = i * 0.5
+            m.cyl("t_white", (x + 0.08 * math.cos(a), y + 0.08 * math.sin(a), z + i * 0.2), 0.22 - 0.015 * i, 0.2, sides=16, r1=0.2 - 0.015 * i)
+        m.lathe("t_white", [(V((x, y, z + 1.4)), 0.12), (V((x, y, z + 1.5)), 0.1), (V((x, y, z + 1.56)), 0.0)], sides=16)
+    elif kind == 3:                                                # a bronze horse's head on a stem
+        m.cyl("statue", (x, y, z), 0.05, 0.4, sides=8)
+        rod(m, "statue", (x, y + 0.05, z + 0.4), (x, y - 0.05, z + 0.95), 0.17, 0.13, sides=12)          # neck
+        rod(m, "statue", (x, y - 0.05, z + 0.95), (x, y - 0.5, z + 0.75), 0.13, 0.07, sides=12)          # head and muzzle
+        for e in (-1, 1):
+            rod(m, "statue", (x + e * 0.06, y + 0.02, z + 1.02), (x + e * 0.07, y + 0.04, z + 1.2), 0.035, 0.005, sides=6)   # ears
+        for q in range(6):                                         # the mane down the crest
+            t = q / 5
+            rod(m, "statue", (x, y + 0.12 - 0.12 * t, z + 0.5 + 0.48 * t), (x, y + 0.2 - 0.1 * t, z + 0.44 + 0.46 * t), 0.04, 0.01, sides=6)
+    elif kind == 4:                                                # a tall bronze spindle
+        rings = [(V((x, y, z)), 0.16), (V((x, y, z + 0.05)), 0.06), (V((x, y, z + 0.4)), 0.14), (V((x, y, z + 0.9)), 0.2),
+                 (V((x, y, z + 1.35)), 0.12), (V((x, y, z + 1.65)), 0.04), (V((x, y, z + 1.75)), 0.0)]
+        m.lathe("statue", rings, sides=16)
+    else:                                                          # a big glazed urn
+        rings = [(V((x, y, z)), 0.16), (V((x, y, z + 0.1)), 0.2), (V((x, y, z + 0.45)), 0.34), (V((x, y, z + 0.75)), 0.3),
+                 (V((x, y, z + 0.92)), 0.14), (V((x, y, z + 1.0)), 0.17), (V((x, y, z + 1.04)), 0.15)]
+        m.lathe("t_blue", rings, sides=18, tip=False)
+        m.cyl("g_gold", (x, y, z + 0.6), 0.335, 0.04, sides=18)
+
+
 @landmark("LmGallery", "Art Gallery")
 def lm_gallery_in(m):
     x0, x1, y0, y1 = hall(m, "LmGallery", 36, 26, 0.0, 7.5, [(0.0, 3.0, 3.4)], outer="c_concrete", inner="t_white",
@@ -5213,11 +5256,7 @@ def lm_gallery_in(m):
             m.cyl("g_black", (sx * (x1 - 1.2), -6.0 + k * 6.0, 7.1), 0.09, 0.3, sides=8)
     for k, (x, y) in enumerate(((0.0, 2.0), (0.0, 8.0), (-12.0, -4.0), (12.0, -4.0))):
         m.box("t_white", (x, y, 0.5), (1.0, 1.0, 1.0))
-        if k % 2:
-            m.cyl("g_gold", (x, y, 1.0), 0.35, 1.2, sides=8, r1=0.05)
-        else:
-            m.beam("g_black", (x - 0.3, y, 1.0), (x + 0.3, y, 2.4), 0.12)
-            m.beam("t_red", (x + 0.3, y, 2.4), (x - 0.2, y + 0.3, 2.9), 0.1)
+        gallery_piece(m, x, y, 1.0, k)                              # B1272: real sculpture shapes, not two sticks
     benches(m, -1.1, 5.0, 0.0, 1, gap=1.0)
     for x in (-15.0, -7.5, 0.0, 7.5, 15.0):                            # a rope barrier before the back wall
         m.cyl("g_gold", (x, y1 - 1.2, 0.0), 0.05, 0.95, sides=8)
@@ -5240,12 +5279,7 @@ def lm_gallery_in(m):
     benches(m, -1.1, 12.0, 0.0, 1, gap=1.0)
     for k, (px, py) in enumerate(((-4.5, 9.0), (4.5, 9.0))):
         m.box("t_white", (px, py, 0.5), (0.8, 0.8, 1.0))
-        if k:
-            m.cyl("t_iron", (px, py, 1.0), 0.32, 0.9, sides=12, r1=0.12)
-            m.cyl("g_gold", (px, py, 1.9), 0.18, 0.3, sides=12)
-        else:
-            m.beam("t_blue", (px - 0.3, py, 1.0), (px + 0.25, py, 2.2), 0.08)
-            m.beam("t_blue", (px + 0.25, py, 2.2), (px - 0.2, py, 2.6), 0.07)
+        gallery_piece(m, px, py, 1.0, 4 + k)
     m.box("t_iron", (2.5, -7.0, 0.55), (0.05, 0.05, 1.1))
     m.box("t_white", (2.5, -7.05, 1.15), (0.6, 0.03, 0.4), rot=(math.radians(-20), 0, 0))
     # third pass: a sign over the desk, baseboards on the hanging walls, a dark plinth band, and soft shade
