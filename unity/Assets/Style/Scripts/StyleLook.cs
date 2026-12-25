@@ -231,9 +231,9 @@ namespace Style
                 if (noteStyle == null) noteStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
                 noteStyle.fontSize = Mathf.Max(14, Ranch.RanchHud.FontBase / 30);
                 noteStyle.normal.textColor = Color.white;
-                var safe = Screen.safeArea;
+                var safe = GameScreen.safeArea;
                 float w = Mathf.Min(safe.width * 0.8f, noteStyle.fontSize * 14f), h = noteStyle.fontSize * 2.2f;
-                var box = new Rect(safe.x + (safe.width - w) / 2f, Screen.height - safe.yMax + safe.height * 0.45f, w, h);
+                var box = new Rect(safe.x + (safe.width - w) / 2f, GameScreen.height - safe.yMax + safe.height * 0.45f, w, h);
                 var was = GUI.color;
                 GUI.color = new Color(0.16f, 0.11f, 0.07f, 0.82f);         // a dark saddle-leather band behind the words
                 if (Event.current.type == EventType.Repaint) Ranch.RanchHud.Shape(box, Texture2D.whiteTexture, ScaleMode.StretchToFill, true);
