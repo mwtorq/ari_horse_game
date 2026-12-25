@@ -295,7 +295,7 @@ namespace Jobs.EditorTools
 
         /// <summary>Skinning doesn't run in a batch-mode editor, so a person renders in the bind pose (arms out).
         /// Put each coworker in the idle pose and render baked copies of their meshes, as the people stills do.</summary>
-        static List<GameObject> BakePeople(Transform site)
+        internal static List<GameObject> BakePeople(Transform site)
         {
             var list = new List<GameObject>();
             int n = 0;
@@ -333,7 +333,7 @@ namespace Jobs.EditorTools
             return list;
         }
 
-        static void Unbake(List<GameObject> copies)
+        internal static void Unbake(List<GameObject> copies)
         {
             foreach (var go in copies) { UnityEngine.Object.DestroyImmediate(go.GetComponent<MeshFilter>().sharedMesh); UnityEngine.Object.DestroyImmediate(go); }
             foreach (var smr in hidden) if (smr != null) smr.enabled = true;
@@ -361,9 +361,9 @@ namespace Jobs.EditorTools
                     if (id == "stadium") { eye = t.TransformPoint(new Vector3(2f, 0f, 30f)); look = t.TransformPoint(new Vector3(13f, 1.5f, 12f)); }
                     // Shop rows face each other across a street: stand on this side of it, not under the far awnings.
                     if (id == "feed") { eye = t.TransformPoint(new Vector3(1.5f, 0f, 18f)); look = t.TransformPoint(new Vector3(1.5f, 1f, 3f)); }    // across the street: the whole front, rail to wheelbarrow
-                    else if (id == "farrier") { eye = t.TransformPoint(new Vector3(-2.5f, 0f, 16f)); look = t.TransformPoint(new Vector3(-2.5f, 1f, 2f)); }
+                    else if (id == "farrier") { eye = t.TransformPoint(new Vector3(3.5f, 0f, 8f)); look = t.TransformPoint(new Vector3(-2.5f, 1f, 2f)); }     // under the street trees' crowns
                     else if (id == "vet") { eye = t.TransformPoint(new Vector3(-7f, 0f, 11f)); look = t.TransformPoint(new Vector3(1f, 1.2f, 3f)); }
-                    eye.y = Ground(eye.x, eye.z) + 3.2f;
+                    eye.y = Ground(eye.x, eye.z) + (id == "farrier" ? 1.8f : 3.2f);
                     look.y = Ground(look.x, look.z) + 1.2f;
                     cam.transform.position = eye;
                     cam.transform.LookAt(look);

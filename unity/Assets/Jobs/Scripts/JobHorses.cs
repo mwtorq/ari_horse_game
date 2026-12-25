@@ -25,7 +25,7 @@ namespace Jobs
             ("delivery", "Morgan", "Quarter Horse", 2.2f, 5.5f, 90f),         // the delivery rider's horse on the sidewalk side of Ida's rail (2.9, 5.5)
             ("stablehand", "Thoroughbred", "Arabian", 5.8f, 2f, 90f),         // a lesson horse waiting at the Equestrian Center's first rail (5, 2)
             ("instructor", "Hanoverian", "Dutch Warmblood", 5.8f, 8f, 90f),    // and a warmblood at its second rail (5, 8), by the trough
-            ("vetassist", "Shetland pony", "Welsh pony", 2.4f, 6.8f, 90f),
+            ("vetassist", "Shetland pony", "Welsh pony", 1.5f, 7.2f, 90f),    // the vet's second patient, a pony with a cut leg, by the shop front past the planters, clear of the street tree (B1413)
             ("farrier", "Clydesdale", "Percheron", 2.3f, -4f, 90f),           // a Clydesdale waiting for new shoes at Finn's rail (2.9, -4.5), B1422    // the vet's second patient, a pony with a cut leg, past the planters (B1413)
         };
 
