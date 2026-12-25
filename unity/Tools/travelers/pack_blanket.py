@@ -39,7 +39,7 @@ if "--roll" in sys.argv[2:]:
         v = v * (1 - 0.5 * groove * inside) * (1 + 0.08 * lip * inside)
     # The blanket's outer edge, running the length of the roll where the last layer ends.
     side = (yy > 0.25) & (yy < 0.75)
-    du = np.mod(xx - 0.3 + 0.5, 1.0) - 0.5
+    du = np.mod(xx - 0.8 + 0.5, 1.0) - 0.5      # on the top of the roll, where a rider sees it
     edge = np.clip(1 - np.abs(du) / 0.012, 0, 1) * side
     shade = np.clip(1 - np.abs(du + 0.03) / 0.035, 0, 1) * side * (du < 0)
     v = v * (1 - 0.35 * edge) * (1 - 0.1 * shade)
