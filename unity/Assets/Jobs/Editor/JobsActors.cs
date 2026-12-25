@@ -425,18 +425,26 @@ namespace Jobs.EditorTools
             var ctrl = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>("Assets/Ranch/Generated/BarnCat.controller");
             if (ctrl != null) an.runtimeAnimatorController = ctrl;
             an.applyRootMotion = false;
+            // A ginger coat of the barn cats' own (the model's material renders near black without the barn's coat).
+            var coatTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Ranch/Art/Textures/cat_coat_ginger.jpg");
+            var coat = Mat("JobsKittenCoat", coatTex != null ? Color.white : new Color(0.78f, 0.5f, 0.26f), 0.15f, 0f, coatTex);
             foreach (var r in cat.GetComponentsInChildren<Renderer>(true))
             {
                 var shared = r.sharedMaterials;
-                for (int i = 0; i < shared.Length; i++)
-                {
-                    if (shared[i] == null) continue;
-                    var m = AssetDatabase.LoadAssetAtPath<Material>("Assets/Ranch/Generated/Materials/" + shared[i].name + ".mat");
-                    if (m != null) shared[i] = m;
-                }
+                for (int i = 0; i < shared.Length; i++) shared[i] = coat;
                 r.sharedMaterials = shared;
             }
-            return Holder(cat);
+            // Size from the model itself (its units differ from the barn's): a kitten about 20 cm tall sitting.
+            var holder = Holder(cat);
+            var rs = cat.GetComponentsInChildren<Renderer>(true);
+            if (rs.Length > 0)
+            {
+                var bounds = rs[0].bounds;
+                foreach (var r in rs) bounds.Encapsulate(r.bounds);
+                if (bounds.size.y > 0.01f) cat.transform.localScale *= 0.2f / bounds.size.y;
+                Debug.Log($"[Jobs] kitten: model {bounds.size} m at scale 0.62, now {cat.transform.localScale.x:F3}");
+            }
+            return holder;
         }
 
         /// <summary>The farrier's anvil on its wooden stump, with a hammer, tongs and a shoe on it (B1422).</summary>
