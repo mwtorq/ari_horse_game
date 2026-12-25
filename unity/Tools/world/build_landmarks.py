@@ -5093,6 +5093,14 @@ def lm_mall_in(m):
                 display(m, cx - 2.0, yc, 0.0, 1.6, 1.0, seed=340 + k)
                 display(m, cx + 2.0, yc, 0.0, 1.6, 1.0, seed=350 + k)
             m.box("t_wood", (sx * (x1 - 2.0), yc + step / 2 - 0.8, 0.5), (1.6, 0.6, 1.0))   # till counter
+            # B1038: the shop's side walls stocked from the door inward (Unity stills: bare butter walls seen through
+            # the doorways) and a band in the shop's color across its back wall
+            for e in (0, 1):
+                wy = Y0 + (k + e) * step + (0.4 if e == 0 else -0.4)
+                for q in range(2):
+                    shelves(m, sx * (SX + 1.9 + q * 2.7), wy, 0.0, w=2.5, h=2.0, axis='x',
+                            seed=600 + 10 * k + 3 * e + q + 50 * (sx > 0), n=3, plain=True)
+            m.box(signs[(k + (sx > 0)) % 5], (sx * (x1 - 0.04), yc, 3.3), (0.03, step - 0.8, 0.45))
     # B1033: a tiered fountain in dressed stone with a moulded rim and a brass spout, instead of rough cobbles
     m.cyl("t_plaster", (0, 2.0, 0.0), 3.0, 0.5, sides=32)                  # basin wall
     shade_disc(m, 0, 2.0, 0.0, 3.0)
