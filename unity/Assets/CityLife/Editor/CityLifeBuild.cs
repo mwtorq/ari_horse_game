@@ -1026,6 +1026,9 @@ namespace CityLife.EditorTools
                         else car.Pose(cl, node, other, 6f + streets.IndexOf(s) * 5f);
                     }
                 }
+                // Townsfolk placed by the people builder (shop staff, the city's standing cast) don't animate in the
+                // editor either: stand them in their idle so none shows the bind pose with arms held out.
+                PoseCast(cl.NodePos(node), baked, hidden);
                 // Walkers on the sidewalks of the four blocks round the crossing.
                 Vector3 c0 = cl.NodePos(node);
                 var near = Enumerable.Range(0, cl.walkA.Length).Where(e => !cl.walkCross[e] &&
@@ -1253,6 +1256,21 @@ namespace CityLife.EditorTools
                 anim.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
             }
             catch (Exception e) { Debug.LogWarning("[CityLife] walker pose skipped: " + e.Message); }
+        }
+
+        static void PoseCast(Vector3 around, List<GameObject> baked, List<SkinnedMeshRenderer> hidden)
+        {
+            int n = 0;
+            foreach (var an in UnityEngine.Object.FindObjectsByType<Animator>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            {
+                if (an == null || an.GetComponent<CityWalker>() != null || an.GetComponentInParent<CityPlay>() != null) continue;
+                if (an.runtimeAnimatorController == null || !an.isHuman) continue;
+                if (CityLife.Flat(an.transform.position - around).sqrMagnitude > 140f * 140f) continue;
+                bool root = an.applyRootMotion; var cull = an.cullingMode;
+                Bake(an, 0.2f + 0.13f * (n++ % 5), baked, hidden, "Idle");
+                an.applyRootMotion = root; an.cullingMode = cull;
+            }
+            Debug.Log($"[CityLife] {n} townsfolk posed for the street stills");
         }
 
         /// <summary>The playground at time t: swings and seesaw moved, the children posed on them (their idle clip, then
