@@ -500,7 +500,7 @@ namespace Jobs.EditorTools
                 ("park-picnic", "ranger", new[] { 4 }, 6f, 3f, 2.4f),
                 ("park-branch", "ranger", new[] { 5 }, 4.5f, 2.5f, 2f),
                 ("stadium-fans", "steward", new[] { 1, 3 }, 9f, -2f, 2.2f),
-                ("vet-kitten", "vetassist", new[] { 2 }, 3f, -2.6f, 1.3f),
+                ("vet-kitten", "vetassist", new[] { 2 }, 2.4f, -1f, 1.1f),
                 ("pony-child", "ponyrides", new[] { 0 }, 5f, 2f, 1.9f),
             };
             foreach (var sh in shots)
