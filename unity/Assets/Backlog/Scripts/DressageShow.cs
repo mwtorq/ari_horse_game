@@ -179,6 +179,7 @@ namespace Backlog
             }
             running = true;
             goAt = Time.time + 3f;          // the test begins three seconds after Start
+            if (ridden != null) ridden.holdUntil = goAt;   // standing at A until then (B1213)
             step = 0;
             total = 0f;
             NextStep();

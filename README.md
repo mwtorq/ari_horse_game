@@ -90,7 +90,7 @@ On any day you choose what to do.
 **The core loop**
 1. **Care:** feed, water, brush, wash and muck out after your horses.
    A well-kept horse is happy and performs.
-   A hungry or thirsty horse won't sprint.
+   A hungry or thirsty horse won't sprint, except in a race lap or barrel round.
 2. **Ride and train:** take your horses out across the land.
    Galloping builds a horse's speed, and clean jumps build its jumping.
    Practice dressage moves anywhere, then ride a marked dressage test.
@@ -135,6 +135,8 @@ A sixth herd of eight roams Wild Horse Flats on the old sea bed, about 2 miles w
 Win a wild horse's trust by stroking it (treats and hay speed it up), and ride it home to keep it.
 Rosa's Horse Sales in town has new horses every few days.
 Your horses wait in their own stalls, and you can whistle for one from anywhere in the world.
+A horse you turn out in the home pasture stays out there: it never walks into the barn on its own, and when it gets thirsty it waits by the pasture gate for you to bring it in.
+When you go to bed, at home, at an inn or in camp, every horse of yours is put in its stall for the night, pasture horses too; away from home, the horse you have with you stays by you.
 
 **Shows and championships**
 Each sport has a venue out in the countryside, with a host:
@@ -708,7 +710,7 @@ Use those only for testing a branch.
   Horses for sale always stand level and square, wherever the horse they were copied from happened to be grazing.
   A new horse goes to the lowest free stall.
   Horses for sale stand bare, with no saddle or bridle; each card shows the horse's speed, jump, turn, obedience, calm and dressage, and the horse comes with those stats; Rosa's pen and Juan's stud barn show only horses your level allows (B494).
-- **Your horses list:** "Horses" on the three-dot list shows every horse you own with its name, breed, stats, the day it became yours, what you paid and what it could be sold for.
+- **Your horses list:** "Horses" on the three-dot list shows every horse you own with a small picture of it as it looks now, its name, breed, stats, the day it became yours, what you paid and what it could be sold for.
   Each horse has a Sell button; better stats and more training mean a better price.
   A horse you tamed from the wild sells for more when it is of a rare breed: a rare wild horse always fetches more than a common one.
   Your first horse can be sold too, but you always keep at least one horse (B494).
@@ -729,7 +731,7 @@ Use those only for testing a branch.
   No on-screen stick.
   Riding shows only faster, slower, jump, get off and dressage (with its moves beside them), plus Menu, Bag and the three dots; every button uses one text size.
 - **Gaits** with planted hooves: walk, trot, posting trot in an English saddle (the rider rises on every other beat; in a Western saddle or bareback she sits the jog), canter and gallop, built for each horse, and **sprint** as the step above the gallop.
-  Sprint drains an energy bar that refills when you ease off; a hungry or thirsty horse can walk, trot, canter and gallop but can't sprint until it is fed and watered.
+  Sprint drains an energy bar that refills when you ease off; a hungry or thirsty horse can walk, trot, canter and gallop but can't sprint until it is fed and watered (in a race lap or barrel round it can, for a shorter burst).
   **(Riding checked on device: "riding works"; rider fit: "legs and rider are better now".)**
   The rider rides with a little bend in the knee, the heel under the hip, and looks level between the ears.
 - **Speed arrows:** an up arrow and a down arrow step the horse up or down a gait; the keyboard arrow keys do the same.
@@ -791,7 +793,7 @@ Use those only for testing a branch.
   The food room holds 32 weathered bales in sun-faded tan straw shades, and the stack shrinks bale by bale as you take hay or pack flakes for the trail.
   Buy a bale at Mary's or Frank's (10 coins) and it is delivered straight to the stack.
 - **Feed boosts** from Mary's Treats: sweet feed and electrolytes for a horse that works hard.
-- **Water:** the hand pump fills the trough, and horses drink by themselves.
+- **Water:** the hand pump fills the trough, and horses drink by themselves: a thirsty loose horse walks to a filled trough, and any horse of yours that stands at it, led or ridden up, lowers its head and drinks until it has had enough.
   The pump button stays up when a horse is standing next to you.
   A full horse's water lasts about two and a half game days at rest.
   A **hose** on a reel at the barn's back wall reaches the trough and the stall buckets.
@@ -899,11 +901,12 @@ Use those only for testing a branch.
 
 ### Shows and championships
 - **Shows start with their host:** talk to the person who runs the show and press Start; the round begins after a 3, 2, 1 count with your horse set on the line.
+  Your horse stands still on the line through the count: it can't walk off, turn, back up or jump before the clock starts.
   The show grounds run rounds from 8 AM and close by 8 PM, a show waits while its host has gone home, and nothing starts that cannot finish before midnight.
 - **Jumping round** at the jump ring with Hilary: 90 seconds, 10 points for a clean jump and 2 for a rail down, ribbons at 30, 60 and 90 points.
 - **Race lap** at the racetrack with Bob and **barrel round** at the barrel pen with Olivia, timed.
-  Sprint lasts a third longer during a race lap or barrel round.
-  In the barrel round a held **Tight turn** button swings the horse round the barrel faster.
+  Sprint lasts a third longer during a race lap or barrel round, and you can always sprint there, even on a hungry or thirsty horse, though its sprint runs out sooner (about 60% as long).
+  In the barrel round your horse turns like a real barrel horse: at a lope or gallop a full turn wraps the barrel on a circle about 3 m from the barrel, checking its speed into the turn, and a held **Tight turn** button swings it round faster still.
 - **Dressage test** at the dressage arena with Abby: start near the letter A and ride 5 movements (trot to X, halt and salute, piaffe, collected canter, collected walk to C), one prompt at a time, each marked out of 10, with ribbons at 70, 62 and 55 percent.
   The arena letters are large boards, and the one to ride to is lit.
   On championship days a **freestyle** class lets you pick three or more movements yourself, marked for accuracy.

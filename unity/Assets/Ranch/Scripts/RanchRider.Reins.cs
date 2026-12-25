@@ -148,11 +148,27 @@ namespace Ranch
             if (bight != null) bight.enabled = on;
         }
 
+        /// <summary>
+        /// Drops the last horse's bit and rein length (B1212): the bit rings were kept from the horse ridden before, so
+        /// after changing horses the reins still ran to the first horse's mouth, as if the rider were leading it.
+        /// </summary>
+        void ForgetReins()
+        {
+            bridle = null;
+            bitBoneL = bitBoneR = null;
+            reinLength = 0f;
+            if (reinMat != null) Destroy(reinMat);
+            reinMat = null;
+            bridleAt = 0f;
+            ShowReins(false);
+        }
+
         /// <summary>Called after the hands are placed (Hands), so the reins end in the fists drawn this frame.</summary>
         void Reins()
         {
             if (horse == null || handL == null || handR == null || middleL == null || middleR == null) { ShowReins(false); return; }
-            bool bridleGone = bridle == null || !bridle.gameObject.activeInHierarchy || !bridle.enabled;
+            bool bridleGone = bridle == null || !bridle.gameObject.activeInHierarchy || !bridle.enabled
+                || !bridle.transform.IsChildOf(horse.transform) || (bitBoneL != null && !bitBoneL.IsChildOf(horse.transform));
             if (bridleGone || bitBoneL == null || Time.time > bridleAt || !Application.isPlaying)
             {
                 var was = bridle;

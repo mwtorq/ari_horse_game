@@ -233,7 +233,20 @@ namespace Ranch
         bool surgeSeen;
         int shownGait = 1;
         float wetUntil, sipAt;
-        bool seaDrinking;
+        bool seaDrinking, troughDrinking;
+
+        /// <summary>True when the horse's muzzle is over the trough: close, facing it, and on the same side of the
+        /// stall walls (not from inside a stall).</summary>
+        bool AtTrough()
+        {
+            Vector3 muzzle = transform.position + transform.forward * 1.1f;
+            Vector3 d = trough.transform.position - muzzle;
+            d.y = 0f;
+            if (d.magnitude > Mathf.Max(1.6f, trough.reach * 0.75f)) return false;
+            Vector3 ahead = trough.transform.position - transform.position;
+            ahead.y = 0f;
+            return Vector3.Dot(ahead.normalized, transform.forward) > 0.2f && !InStall;
+        }
         /// <summary>Counts the drinks taken from the sea, so the rider can be told.</summary>
         public int SeaSips { get; private set; }
         /// <summary>True in the sea and for a few seconds after leaving it.</summary>
@@ -305,6 +318,7 @@ namespace Ranch
         bool Jump(bool asked)
         {
             JumpNote = null;
+            if (HeldAtStart) return false;
             if (Jumping || animator == null || (!body.isGrounded && Time.time - groundedAt > 0.3f)) return false;
             // The Jump button jumps at once (user, Dec 22, 2026; B469): from any pace, the horse springs forward
             // into the jump and carries on at a canter. Only the horse's own jumps still need a trot or more.
@@ -529,12 +543,28 @@ namespace Ranch
         // whatever the horse's needs; only the sprint needs a fed and watered horse.
         public int MaxGait => gaitSpeeds.Length - 1;
         /// <summary>False while the horse is too hungry or thirsty to sprint.</summary>
-        public bool CanSprint => Needs == null || Needs.Fit;
+        public bool CanSprint => Needs == null || Needs.Fit || RaceSprint;
+        /// <summary>True during a race lap or barrel round (set by RanchRace): the horse can always sprint there, hungry
+        /// or thirsty or not (user, Dec 25, 2026, B1214: "need to always be able to sprint when doing a race competition -
+        /// regardless of hungry/thirsty"), but an unfit horse's sprint runs out sooner ("if hungry/thirsty, sprint resets
+        /// faster, though"): it lasts UnfitSprintShare as long.</summary>
+        public static bool RaceSprint;
+        public const float UnfitSprintShare = 0.6f;
+        /// <summary>Held on the start line until this time (B1213: "should not be able to move in a jumping competition
+        /// before time starts"): no pace, no turning, no rein back and no jump. Set by the shows when Start is pressed.</summary>
+        [System.NonSerialized] public float holdUntil;
+        public bool HeldAtStart => Ridden && Time.time < holdUntil;
+        /// <summary>Barrel horse turns (B1215: "tight turns don't work well in barrel racing"): set by RanchRace during a
+        /// barrel round. At a lope or gallop a full rein then turns on a circle of about BarrelRadius meters, the way a
+        /// barrel horse wraps a barrel, and the horse rates (checks its speed) into the turn.</summary>
+        public static bool BarrelTurns;
+        public const float BarrelRadius = 3.2f;
 
         public void StepGait(int delta)
         {
             CancelStall();
             // Slower from a halt is a rein back: the horse steps backward until asked to stop (B454).
+            if (HeldAtStart) { Gait = 0; Backing = false; Sprinting = false; return; }
             if (delta < 0 && Gait == 0 && Ridden && !Swimming && !Jumping) { Backing = true; return; }
             if (Backing) { Backing = false; if (delta > 0) return; }          // faster from a rein back is a halt
             Gait = Mathf.Clamp(Gait + delta, 0, MaxGait);
@@ -587,7 +617,7 @@ namespace Ranch
         public bool Sprint(bool on)
         {
             if (!on) { Sprinting = false; return true; }
-            if (!Ridden || Swimming || Stamina < 0.2f || !CanSprint) return false;
+            if (!Ridden || Swimming || Stamina < 0.2f || !CanSprint || HeldAtStart) return false;
             Gait = MaxGait;
             Sprinting = true;
             return true;
@@ -634,7 +664,8 @@ namespace Ranch
             if (Sprinting)
             {
                 if (!Jumping) want *= SprintPace;
-                Stamina = Mathf.Max(0f, Stamina - dt / (SprintSeconds * SprintLast * Mathf.Max(0.5f, staminaFactor)));
+                float unfit = Needs != null && !Needs.Fit ? UnfitSprintShare : 1f;
+                Stamina = Mathf.Max(0f, Stamina - dt / (SprintSeconds * SprintLast * unfit * Mathf.Max(0.5f, staminaFactor)));
                 if (Stamina <= 0f) Sprinting = false;
             }
             else
@@ -662,6 +693,18 @@ namespace Ranch
                 SeaSips++;
             }
             seaDrinking = drinking;
+            // At a trough with water in it, a horse of yours that isn't full lowers its head and drinks, whether it
+            // walked there itself, was led there or is ridden up to it (user, Dec 25, 2026, B1216: "when trough
+            // filled, horse doesn't drink water"; only loose horses on their own trough trip used to drink).
+            troughDrinking = !drinking && Tamed && Needs != null && trough != null && trough.level > 0.05f && !Swimming && !Jumping
+                && Speed < 0.2f && Needs.thirst < 0.97f && AtTrough();
+            if (troughDrinking && Time.time >= sipAt)
+            {
+                sipAt = Time.time + 1f;
+                float sip = Mathf.Min(0.08f, trough.level);
+                trough.Take(sip * 0.5f);
+                Needs.Drink(sip);
+            }
             body.slopeLimit = Time.time < wetUntil ? 80f : 45f;
             if (!Jumping) want = Swimming ? Mathf.Min(want, RanchWater.SwimSpeed) : want * RanchWater.Slow(sea);
             if (paceOverride >= 0f && Ridden && !Jumping && !Swimming) want = paceOverride;
@@ -707,6 +750,9 @@ namespace Ranch
                 if (!canHalt || haltClock >= haltClip * 0.92f) halting = false;
                 else rate = haltRate;
             }
+            // Rating into a barrel: a hard turn at a lope or gallop checks the pace to about 70% (B1215).
+            if (BarrelTurns && Ridden && Gait >= 3 && !Jumping) want *= Mathf.Lerp(1f, 0.7f, Mathf.InverseLerp(0.4f, 1f, Mathf.Abs(steer)));
+            if (HeldAtStart) want = 0f;
             // On ice the horse picks up pace and pulls up about three times slower, and cannot sit down to a hard halt.
             if (grip < 1f) { rate *= 0.32f; halting = false; }
             Speed = Mathf.MoveTowards(Speed, want, rate * dt);
@@ -714,8 +760,15 @@ namespace Ranch
             // Tight at a walk, wide at a gallop. A halted horse can still pivot slowly.
             float turnRate = Mathf.Lerp(75f, 38f, Mathf.InverseLerp(1.5f, 11f, Speed));
             if (Speed < 0.3f) turnRate = 40f;
-            heading += steer * turnRate * turnFactor * turnBoost * dt;
-            if (Ridden && !Swimming) heading += spin * dt;
+            // A barrel horse wraps the barrel at speed: yaw rate = speed / radius, up to 200 degrees a second.
+            if (BarrelTurns && Ridden && !Swimming && !Jumping && Speed > gaitSpeeds[2])
+                turnRate = Mathf.Max(turnRate, Mathf.Min(200f, Speed / BarrelRadius * Mathf.Rad2Deg));
+            if (HeldAtStart) { Backing = false; Gait = 0; Sprinting = false; }
+            else
+            {
+                heading += steer * turnRate * turnFactor * turnBoost * dt;
+                if (Ridden && !Swimming) heading += spin * dt;
+            }
             transform.rotation = Quaternion.Euler(0f, heading, 0f);
 
             // Rein back: short steps backward at a slow walk, until asked to stop or something is behind.
@@ -830,7 +883,7 @@ namespace Ranch
                     }
                 }
                 animator.SetFloat(TurnId, Mathf.Abs(spin) > 1f && Ridden ? Mathf.Sign(spin) * 0.7f : Speed > 0.3f ? steer : 0f, 0.2f, dt);
-                animator.SetBool(GrazeId, (grazing || seaDrinking) && Speed < 0.05f);
+                animator.SetBool(GrazeId, (grazing || seaDrinking || troughDrinking) && Speed < 0.05f);
             }
         }
 
@@ -1489,8 +1542,11 @@ namespace Ranch
                 gap.y = 0f;
                 if (herd != null && gap.magnitude > homeRadius + 7f) restUntil = 0f;
                 if (Time.time < restUntil) return;
+                // Turned out in the home pasture, it stays out: no walking into the barn on its own (B1211).
+                var barnNow = RanchBarn.Home;
+                bool outInPasture = homeRadius > 1f && RanchPasture.TurnedOut(home) && (barnNow == null || !barnNow.Contains(transform.position));
                 // Evening: a horse with a stall, loose near the barn, takes itself in for the night (B411).
-                if (Tamed && AtRanch && herd == null && StallNumber > 0 && homeRadius > 1f && RanchBarn.Home != null)
+                if (!outInPasture && Tamed && AtRanch && herd == null && StallNumber > 0 && homeRadius > 1f && RanchBarn.Home != null)
                 {
                     var clock = RanchClock.Instance;
                     Vector3 toBarn = RanchBarn.Home.transform.position - transform.position;
@@ -1502,8 +1558,15 @@ namespace Ranch
                     }
                 }
                 // A thirsty horse goes to the trough when there is water in it; otherwise it drifts around home.
-                toTrough = Tamed && AtRanch && homeRadius > 1f && Needs != null && Needs.thirst < 0.5f && trough != null && trough.level > 0.08f;
-                if (toTrough)
+                bool thirsty = Tamed && AtRanch && homeRadius > 1f && Needs != null && Needs.thirst < 0.7f;
+                toTrough = thirsty && !outInPasture && trough != null && trough.level > 0.08f;
+                if (thirsty && outInPasture)
+                {
+                    // The trough is in the barn: a thirsty pasture horse waits by the gate to be brought in.
+                    Vector2 r = Random.insideUnitCircle * 1.5f;
+                    wanderGoal = RanchPasture.Home.gateInside + new Vector3(r.x, 0f, r.y);
+                }
+                else if (toTrough)
                 {
                     Vector3 side = trough.transform.position - transform.position;
                     side.y = 0f;
@@ -1513,6 +1576,13 @@ namespace Ranch
                 {
                     Vector2 r = Random.insideUnitCircle * homeRadius;
                     wanderGoal = home + new Vector3(r.x, 0f, r.y);
+                    // Grazing ground that reaches past the fence: a pasture horse keeps to the pasture.
+                    for (int tries = 0; outInPasture && tries < 6 && !RanchPasture.Home.Contains(wanderGoal); tries++)
+                    {
+                        r = Random.insideUnitCircle * homeRadius;
+                        wanderGoal = home + new Vector3(r.x, 0f, r.y);
+                    }
+                    if (outInPasture && !RanchPasture.Home.Contains(wanderGoal)) wanderGoal = home;
                 }
                 // The trough is in the barn: in or out goes by way of the doorway, not at the walls.
                 finalGoal = wanderGoal;

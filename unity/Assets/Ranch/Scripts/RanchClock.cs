@@ -129,6 +129,10 @@ namespace Ranch
         /// <summary>Sleep through to the morning. Returns the game hours slept.</summary>
         public float SleepUntilMorning()
         {
+            // Bedtime puts every horse of yours away for the night (user, Dec 25, 2026, B1217: "when you go to bed,
+            // all horses should go to their stalls"), pasture horses included; the one with you away from home stays.
+            try { var p = FindFirstObjectByType<RanchPlayer>(); if (p != null) p.StableForNight(); }
+            catch (System.Exception e) { Debug.LogWarning("[Ranch] horses not stabled for the night: " + e.Message); }
             float slept = hour >= WakeHour ? 24f - hour + WakeHour : WakeHour - hour;
             if (hour >= WakeHour) day++;
             hour = WakeHour;
