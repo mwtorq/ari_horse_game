@@ -354,6 +354,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24, 3:05 PM (B1073):** "Make sure all city building steps work", "Adjacent pillars too": every city building's steps and pillars must stand on the ground and lead to its door;
   `unity/Tools/world/check_floating.py` checks the landmark and shop models (floating stone pieces, and an on-foot walk map from the street with the player's 0.35 m step) before their FBX change.
 - **Dec 24, 11:05 PM (B1438):** "all landmarks should be enterable": every landmark in the world, not only in the city, can be entered, and the build checks it.
+- **Dec 25, 9:33 AM (B1454):** the Gem Mine is a large walk-in mine you go into and mine for gems.
+- **Dec 25, 9:34 AM (B1455):** mining for gems needs a pickaxe.
 
 ## 6. Ranch, barn and house
 
