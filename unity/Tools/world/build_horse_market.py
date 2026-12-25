@@ -721,7 +721,13 @@ def bunkhouse(m):
         if abs(wy - cy) < 1.2:
             continue
         for xx, sg in ((x0, -1), (x1, 1)):
-            m.box("t_glass", (xx + sg * 0.02, wy, 1.7), (0.05, 1.0, 1.1))
+            m.box("t_pane", (xx + sg * 0.02, wy, 1.7), (0.05, 1.0, 1.1))       # clear glass (t_glass draws near black)
+            m.box("t_white", (xx + sg * 0.06, wy, 1.7), (0.04, 1.04, 0.05))     # meeting rail and sash bar
+            m.box("t_white", (xx + sg * 0.06, wy, 1.7), (0.04, 0.05, 1.1))
+            m.box("t_white", (xx + sg * 0.08, wy, 1.1), (0.14, 1.2, 0.07))     # sill
+            m.box("t_wood_old", (xx + sg * 0.2, wy, 0.92), (0.22, 1.0, 0.2))   # a window box of flowers
+            for q in range(4):
+                m.box(("t_petal", "g_leaf")[q % 2], (xx + sg * 0.2, wy - 0.36 + q * 0.24, 1.07), (0.18, 0.2, 0.12))
             m.box("t_white", (xx + sg * 0.08, wy, 2.3), (0.08, 1.2, 0.1))
             m.box("t_green", (xx + sg * 0.09, wy - 0.75, 1.7), (0.05, 0.45, 1.2))
             m.box("t_green", (xx + sg * 0.09, wy + 0.75, 1.7), (0.05, 0.45, 1.2))
@@ -754,6 +760,40 @@ def bunkhouse(m):
     pendant(m, cx, cy - 3.0, E, drop=0.6, shade="t_iron")
     pendant(m, cx, cy + 3.0, E, drop=0.6, shade="t_iron")
     LAMPS["LM_HorseMarket"] += [(cx, cy, 2.4)]
+    # B1353: the porch and roof of a lived-in bunkhouse: a rail between the porch posts (open at the door and the
+    # steps), steps down, two rocking chairs, lanterns under the porch roof, the stove pipe out through the roof
+    # with a cap, corner boards, a rain barrel and a boot scraper
+    px = x0 - 2.65
+    posts = [y0 + 0.3 + k * (D - 0.6) / 4 for k in range(5)]
+    for a, b in zip(posts, posts[1:]):
+        if a <= cy <= b:
+            continue                                                   # the bays either side of the door stay open
+        m.box("t_white", (px, (a + b) / 2, 0.95), (0.08, b - a, 0.08))  # top rail
+        m.box("t_white", (px, (a + b) / 2, 0.45), (0.06, b - a, 0.06))
+        for q in range(1, int((b - a) / 0.35)):
+            m.box("t_white", (px, a + q * 0.35, 0.68), (0.04, 0.04, 0.5))  # balusters
+    for k in range(2):                                                 # steps down from the open bay
+        m.box("t_wood", (px - 0.3 - k * 0.3, cy, 0.24 - k * 0.12), (0.3, 2.4, 0.12))
+    for yy in (cy - 5.2, cy + 5.8):                                    # rocking chairs
+        m.box("t_wood", (x0 - 1.2, yy, 0.82), (0.5, 0.5, 0.05))
+        m.box("t_wood", (x0 - 0.95, yy, 1.2), (0.05, 0.5, 0.75), rot=(0, math.radians(-12), 0))
+        for e in (-1, 1):
+            m.box("t_wood", (x0 - 1.2, yy + e * 0.24, 0.55), (0.04, 0.04, 0.5))
+            m.box("t_wood", (x0 - 1.25, yy + e * 0.24, 0.43), (0.8, 0.04, 0.06), rot=(0, math.radians(4), 0))   # rocker
+            m.box("t_wood", (x0 - 1.2, yy + e * 0.27, 1.02), (0.5, 0.05, 0.05))                                 # arm
+    for yy in (cy - 3.0, cy + 3.0):                                    # lanterns hung under the porch roof
+        m.box("t_iron", (x0 - 1.4, yy, 2.62), (0.02, 0.02, 0.3))
+        m.box("g_black", (x0 - 1.4, yy, 2.4), (0.2, 0.2, 0.06))
+        m.box("lamp_bulb", (x0 - 1.4, yy, 2.25), (0.16, 0.16, 0.24))
+    m.cyl("g_black", (x0 + T + 0.6, y1 - 1.2, 3.4), 0.08, 3.0, sides=8)   # stove pipe up through the roof
+    m.cyl("g_black", (x0 + T + 0.6, y1 - 1.2, 6.4), 0.22, 0.2, sides=8, r1=0.05)
+    for xx in (x0, x1):
+        for yy in (y0, y1):
+            m.box("t_white", (xx, yy, E / 2), (0.3, 0.3, E))           # corner boards
+    m.cyl("t_wood", (x0 - 0.4, y0 - 0.6, 0.0), 0.32, 0.95, sides=14)   # rain barrel under the eave
+    for z_ in (0.15, 0.8):
+        m.cyl("t_iron", (x0 - 0.4, y0 - 0.6, z_), 0.325, 0.04, sides=14)
+    m.box("t_iron", (px - 1.0, cy + 1.6, 0.12), (0.3, 0.06, 0.24))      # boot scraper by the steps
 
 
 def round_pen(m, cx=-5.0, cy=46.0, r=8.5):
