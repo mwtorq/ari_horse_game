@@ -426,6 +426,17 @@ namespace Ranch.EditorTools
                     cam.transform.SetPositionAndRotation(player.view.position, player.view.rotation);
                     Render(cam, Path.Combine(dir, $"ranch-sit-{label}.png"), 1280, 720);
                     Debug.Log($"[Ranch] seat still {label}: {model} at {pick.transform.position}, eye {player.view.position.y - player.transform.position.y:0.00} m over the floor");
+                    // what the seated eye looks at first: anything drawn within 3 m straight ahead
+                    var look = new Ray(player.view.position, player.view.forward);
+                    var ahead = new List<string>();
+                    foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+                        if (r.enabled && r.bounds.IntersectRay(look, out float dist) && dist < 3f && (r.bounds.center - look.origin).sqrMagnitude < 2500f)
+                            ahead.Add($"{r.name} {dist:0.00} m ({r.bounds.size.x:0.0} x {r.bounds.size.y:0.0} x {r.bounds.size.z:0.0})");
+                    Debug.Log($"[Ranch] seat still {label} looks {player.view.forward} at: {string.Join("; ", ahead)}");
+                    // and from over the shoulder, so the seat and the room round it show
+                    cam.transform.position = player.view.position - face * 1.6f + Vector3.up * 0.9f;
+                    cam.transform.LookAt(player.view.position + face * 1.5f - Vector3.up * 0.6f);
+                    Render(cam, Path.Combine(dir, $"ranch-sit-{label}-behind.png"), 1280, 720);
                     player.StandForStill();
                 }
                 if (body != null) body.enabled = false;
