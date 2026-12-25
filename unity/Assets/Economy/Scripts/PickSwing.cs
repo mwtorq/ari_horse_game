@@ -162,7 +162,8 @@ namespace Economy
                 Vector3 fwdR = transform.forward;
                 Vector3 dir = (-up * 0.9f + fwdR * 0.45f).normalized;      // butt to head
                 Vector3 grip = handR.position;
-                pick.SetPositionAndRotation(grip - dir * 0.18f, Quaternion.LookRotation(Vector3.Cross(dir, transform.right), dir));
+                pick.localScale = Vector3.one * Mathf.Clamp((armR != null && foreR != null ? Vector3.Distance(armR.position, foreR.position) + Vector3.Distance(foreR.position, grip) : 0.55f) / 0.58f, 0.8f, 1f);
+                pick.SetPositionAndRotation(grip - dir * 0.18f * pick.localScale.x, Quaternion.LookRotation(Vector3.Cross(dir, transform.right), dir));
                 return;
             }
 
@@ -177,29 +178,36 @@ namespace Economy
             float a = u < 0.55f ? Mathf.SmoothStep(0f, 1f, u / 0.55f) * -1f
                     : u < 0.72f ? Mathf.Lerp(-1f, 1f, (u - 0.55f) / 0.17f)
                     : u < 0.85f ? 1f : Mathf.Lerp(1f, 0f, Mathf.SmoothStep(0f, 1f, (u - 0.85f) / 0.15f));
-            // a = -1 raised over the right shoulder, 0 held across the body, 1 point on the rock
-            Vector3 shoulder = (chest != null ? chest.position : transform.position + up * 1.35f) + right * 0.12f;
-            Vector3 waist = (hips != null ? hips.position : transform.position + up * 0.95f);
-            float ang = a < 0f ? Mathf.Lerp(35f, -35f, -a) : Mathf.Lerp(35f, 118f, a);     // handle from straight up
-            Vector3 handle = (Quaternion.AngleAxis(ang, right) * up).normalized;            // butt to head
-            Vector3 low = a < 0f ? Vector3.Lerp(waist + fwd * 0.32f + up * 0.12f, shoulder + up * 0.18f - fwd * 0.05f, -a)
-                                 : Vector3.Lerp(waist + fwd * 0.32f + up * 0.12f, waist + fwd * 0.34f + up * 0.16f, a);
-            Vector3 high = low + handle * 0.3f;
+            // a = -1 raised over the right shoulder, 0 held across the body, 1 point on the rock. The grips are set
+            // from the rider's own arm length (a child's arms are under half a meter), so both hands reach the handle.
+            Vector3 mid = armL != null && armR != null ? (armL.position + armR.position) * 0.5f
+                        : (chest != null ? chest.position : transform.position + up * 1.35f);
+            float reach = armR != null && foreR != null ? Vector3.Distance(armR.position, foreR.position) + Vector3.Distance(foreR.position, handR.position) : 0.55f;
+            float size = Mathf.Clamp(reach / 0.58f, 0.8f, 1f);                                  // a smaller pick for a small rider
+            float ang = a < 0f ? Mathf.Lerp(35f, -35f, -a) : Mathf.Lerp(35f, 118f, a);       // handle from straight up
+            Vector3 handle = (Quaternion.AngleAxis(ang, right) * up).normalized;              // butt to head
+            Vector3 across = mid + fwd * (0.45f * reach) - up * (0.45f * reach);
+            Vector3 low = a < 0f ? Vector3.Lerp(across, mid + up * (0.55f * reach) + right * 0.08f - fwd * 0.04f, -a)
+                                 : Vector3.Lerp(across, mid + fwd * (0.62f * reach) - up * (0.6f * reach), a);
+            Vector3 high = low + handle * (0.2f * size);
             for (int k = 0; k < 3; k++)                  // a few passes settle the reach where the rig has twist bones
             {
                 Reach(armL, foreL, handL, low, -right - up * 0.3f);
                 Reach(armR, foreR, handR, high, right - up * 0.3f);
             }
+            // lay the handle through the hands where they ended up, so no hand floats off it
+            if (handL != null)
+            {
+                Vector3 along = handR.position - handL.position;
+                if (along.magnitude > 0.05f && Vector3.Angle(along, handle) < 45f) handle = along.normalized;
+                low = handL.position;
+            }
             if (!Application.isPlaying)                  // editor stills: say how close the hands came
-                Debug.Log($"[Economy] pick swing t {t:F2}: human {anim.isHuman}, bones {Nm(armL)}/{Nm(foreL)}/{Nm(handL)} {Nm(armR)}/{Nm(foreR)}/{Nm(handR)}, " +
-                          $"left hand {(handL != null ? Vector3.Distance(handL.position, low) : -1f):F2} m off, right {Vector3.Distance(handR.position, high):F2} m off, " +
-                          $"arm {(armR != null && foreR != null ? Vector3.Distance(armR.position, foreR.position) : -1f):F2}+{(foreR != null ? Vector3.Distance(foreR.position, handR.position) : -1f):F2} m, " +
-                          $"shoulder to grip {(armR != null ? Vector3.Distance(armR.position, high) : -1f):F2} m, root scale {transform.lossyScale.x:F2}");
+                Debug.Log($"[Economy] pick swing t {t:F2}: reach {reach:F2} m, left hand {(handL != null ? Vector3.Distance(handL.position, low) : -1f):F2} m off, right {Vector3.Distance(handR.position, high):F2} m off");
+            pick.localScale = Vector3.one * size;
             // the butt end sticks out 7 cm past the low hand
-            pick.SetPositionAndRotation(low - handle * 0.07f, Quaternion.LookRotation(Vector3.Cross(right, handle), handle));
+            pick.SetPositionAndRotation(low - handle * (0.07f * size), Quaternion.LookRotation(Vector3.Cross(right, handle), handle));
         }
-
-        static string Nm(Transform t) => t != null ? t.name : "none";
 
         /// <summary>Two-bone reach: bends upper and lower so end reaches target, the elbow toward pole.</summary>
         static void Reach(Transform upper, Transform lower, Transform end, Vector3 target, Vector3 pole)
