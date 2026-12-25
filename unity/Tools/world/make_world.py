@@ -1046,7 +1046,7 @@ for k_, (key_, label_, mouth_, yaw_) in enumerate(CAVES):
         h[sl_] = new_
     print("cave system", key_, "floor %.1f m, hill raised up to %.1f m over it" % (fl_, raised_))
     # The hill over the passage also rose over the mouth's own tunnel, leaving a ledge 5-8 m in that a horse can't
-    # step up (user, Dec 25: "Canyon Cave - there is some obstruction making it hard to enter"; B1254): cut the
+    # step up (user, Dec 25: "Canyon Cave - there is some obstruction making it hard to enter"; B1423): cut the
     # tunnel floor level again, as before the hill went up.
     into_ = -((X - mouth_[0]) * fx_ + (Z - mouth_[1]) * fz_)
     side_ = -(X - mouth_[0]) * fz_ + (Z - mouth_[1]) * fx_

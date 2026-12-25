@@ -1065,7 +1065,7 @@ namespace World.EditorTools
 
         /// <summary>Walks a horse-sized body from the apron straight into every cave mouth and logs the first thing in
         /// the way: a wall it bumps or a step up it can't climb (user, Dec 25: "Canyon Cave - there is some obstruction
-        /// making it hard to enter"; B1254).</summary>
+        /// making it hard to enter"; B1423).</summary>
         static void CaveWalkCheck()
         {
             Physics.SyncTransforms();
