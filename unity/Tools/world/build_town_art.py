@@ -4559,7 +4559,7 @@ def lodging_stall():
     # each a few mm in or out and a little skewed, so light shows through the gaps and the skin is not a sheet.
     # A few boards were replaced over the years: newer tan or darker ones, a little proud, some shorter.
     GAP = 0.014
-    def boards(a0, a1, top, place, odd=0.0):
+    def boards(a0, a1, top, place, odd=0.0, short=True):
         k0, k1 = math.floor(a0 / 0.2 + 1e-6), math.ceil(a1 / 0.2 - 1e-6)
         for k in range(k0, k1):
             b0, b1 = max(a0, k * 0.2 + GAP / 2), min(a1, k * 0.2 + 0.2 - GAP / 2)
@@ -4570,7 +4570,7 @@ def lodging_stall():
             mat, out = "t_stallboard", rnd.uniform(-0.004, 0.004)
             if rnd.random() < odd:
                 mat, out = rnd.choice(("t_timber", "t_stallboard_new", "t_stallboard_new")), 0.012
-                h -= rnd.choice((0.0, 0.0, rnd.uniform(0.1, 0.5)))
+                h -= rnd.choice((0.0, 0.0, rnd.uniform(0.1, 0.5))) if short else 0.0
             place(mat, a, b1 - b0, h, out, rnd.uniform(-0.012, 0.012))
     boards(-hw + 0.08, hw - 0.08, lambda a: HB - 0.2,
            lambda mat, a, w, h, out, sk: m.box(mat, (a, hd - 0.05 + out, 0.02 + h / 2), (w, 0.03, h), rot=(0, 0, sk)), odd=0.2)
@@ -4594,7 +4594,7 @@ def lodging_stall():
     for x0, x1 in ((-hw + 0.08, -0.76), (0.76, hw - 0.08)):
         cx, w = (x0 + x1) / 2, x1 - x0
         boards(x0, x1, lambda a: 1.3,
-               lambda mat, a, bw, h, out, sk: m.box(mat, (a, -hd + 0.02 - out, 0.04 + h / 2), (bw, 0.03, h), rot=(0, 0, sk)), odd=0.15)
+               lambda mat, a, bw, h, out, sk: m.box(mat, (a, -hd + 0.02 - out, 0.04 + h / 2), (bw, 0.03, h), rot=(0, 0, sk)), odd=0.15, short=False)   # no short boards here: they leave a hole
         m.box("t_timber", (cx, -hd - 0.01, 0.15), (w, 0.035, 0.26))
         m.box("t_timber", (cx, -hd + 0.02, 1.36), (w, 0.1, 0.1))
         m.box("t_timber", (cx, -hd + 0.02, 2.22), (w, 0.1, 0.1))
