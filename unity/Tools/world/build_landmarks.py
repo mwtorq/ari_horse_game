@@ -5450,7 +5450,7 @@ def lm_courthouse_in(m):
             t = q / 3
             fine.append((h0 + (h1 - h0) * t, r0 + (r1 - r0) * (1 - math.cos(math.pi * t)) / 2))
     fine.append(prof[-1])
-    m.lathe("t_white", [(Vector((0, 6.0, jz + h)), r) for h, r in fine], sides=28)
+    smooth_lathe(m, "t_white", [(Vector((0, 6.0, jz + h)), r) for h, r in fine], sides=28)
     m.cyl("g_gold", (0, 6.0, jz + 1.95), 0.135, 0.05, sides=20)                   # blindfold
     rod(m, "t_white", (0.22, 6.0, jz + 1.55), (0.42, 6.0, jz + 1.95), 0.06, 0.05, sides=10)    # raised arm
     rod(m, "t_white", (0.42, 6.0, jz + 1.95), (0.46, 6.0, jz + 2.3), 0.05, 0.04, sides=10)
@@ -5643,6 +5643,15 @@ def lm_opera_in(m):
     return 54, 44, 27.0
 
 
+def smooth_lathe(m, mat, rings, sides=24, **kw):
+    """B1292: a lathe whose faces are smooth-shaded, so a statue or urn reads round instead of faceted (the FBX
+    carries the smoothed normals)."""
+    vs = m.lathe(mat, rings, sides=sides, **kw) or []
+    for f in {f for v in vs for f in v.link_faces}:
+        if len(f.verts) <= 4:                                       # the side bands, not the flat end caps
+            f.smooth = True
+
+
 def gallery_piece(m, x, y, z, k):
     """B1272: a sculpture on a gallery plinth (Unity stills: black and red sticks): 0 a marble bust, 1 a bronze
     ring on a foot, 2 a marble torso-like twist, 3 a bronze horse's head, 4 a tall bronze spindle, 5 a glazed urn."""
@@ -5653,7 +5662,7 @@ def gallery_piece(m, x, y, z, k):
         rings = [(V((x, y, z + 0.12)), 0.1), (V((x, y, z + 0.14)), 0.27), (V((x, y, z + 0.3)), 0.31), (V((x, y, z + 0.42)), 0.24),
                  (V((x, y, z + 0.47)), 0.1), (V((x, y, z + 0.53)), 0.09), (V((x, y, z + 0.58)), 0.14), (V((x, y, z + 0.68)), 0.165),
                  (V((x, y, z + 0.78)), 0.155), (V((x, y, z + 0.86)), 0.11), (V((x, y, z + 0.9)), 0.0)]
-        m.lathe("t_white", rings, sides=18)
+        smooth_lathe(m, "t_white", rings, sides=18)
         m.box("t_white", (x, y - 0.15, z + 0.7), (0.06, 0.06, 0.09))     # the nose
     elif kind == 1:                                                # a bronze ring standing on a block
         m.box("statue", (x, y, z + 0.06), (0.36, 0.2, 0.12))
@@ -5672,7 +5681,7 @@ def gallery_piece(m, x, y, z, k):
                 e = (1 - math.cos(math.pi * t)) / 2
                 fine.append((h0 + (h1 - h0) * t, r0 + (r1 - r0) * e))
         fine.append(prof[-1])
-        m.lathe("t_white", [(V((x + 0.06 * math.sin(h * 2.2), y, z + h)), r) for h, r in fine], sides=30)
+        smooth_lathe(m, "t_white", [(V((x + 0.06 * math.sin(h * 2.2), y, z + h)), r) for h, r in fine], sides=30)
     elif kind == 3:                                                # a bronze horse's head on a stem
         m.cyl("statue", (x, y, z), 0.05, 0.4, sides=8)
         rod(m, "statue", (x, y + 0.05, z + 0.4), (x, y - 0.05, z + 0.95), 0.17, 0.13, sides=12)          # neck
@@ -5685,11 +5694,11 @@ def gallery_piece(m, x, y, z, k):
     elif kind == 4:                                                # a tall bronze spindle
         rings = [(V((x, y, z)), 0.16), (V((x, y, z + 0.05)), 0.06), (V((x, y, z + 0.4)), 0.14), (V((x, y, z + 0.9)), 0.2),
                  (V((x, y, z + 1.35)), 0.12), (V((x, y, z + 1.65)), 0.04), (V((x, y, z + 1.75)), 0.0)]
-        m.lathe("statue", rings, sides=16)
+        smooth_lathe(m, "statue", rings, sides=16)
     else:                                                          # a big glazed urn
         rings = [(V((x, y, z)), 0.16), (V((x, y, z + 0.1)), 0.2), (V((x, y, z + 0.45)), 0.34), (V((x, y, z + 0.75)), 0.3),
                  (V((x, y, z + 0.92)), 0.14), (V((x, y, z + 1.0)), 0.17), (V((x, y, z + 1.04)), 0.15)]
-        m.lathe("t_blue", rings, sides=18, tip=False)
+        smooth_lathe(m, "t_blue", rings, sides=18, tip=False)
         m.cyl("g_gold", (x, y, z + 0.6), 0.335, 0.04, sides=18)
 
 

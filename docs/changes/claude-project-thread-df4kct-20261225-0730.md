@@ -1,3 +1,4 @@
 ## backlog: Open
 | B1290 | Public Library circulation desk panels in dark moulded frames (they blended into the planks) and a reading-room clock with a dark rim and hour marks (was a blank disc) | built: PR into ongoing (thread "Make city interiors realistic, part 3") | Coordinator | 2026-12-25 | Unity still run 51701679494 | B760 |
 | B1291 | Majestic Cinema popcorn machine heaped with popcorn kernels under a steel kettle and a warm lamp (was one white lump) | built: PR into ongoing (thread "Make city interiors realistic, part 3") | Coordinator | 2026-12-25 | Unity still run 51714804560 | B1078 |
+| B1292 | Art Gallery sculptures (bust, twist, standing form, urn, spindle) smooth-shaded so they read round instead of faceted (the standing form still showed flat bands in Unity) | built: PR into ongoing (thread "Make city interiors realistic, part 3") | Coordinator | 2026-12-25 | Unity still run 51728781361 | B1288 |

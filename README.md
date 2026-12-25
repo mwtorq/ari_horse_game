@@ -323,6 +323,7 @@ Farther out:
   The Art Gallery has its name on the red banner out front, a WELCOME board over the front desk, clear front glass, and baseboards on its hanging walls and plinths.
   Its front desk has oak-framed panels, a dark kick plinth and a brass WELCOME plate, with a rack of gallery guides beside it, and the velvet ropes before the back wall sag between brass posts.
   The gallery's marble standing form is smooth instead of banded, and its plinths have a dark foot and a cap.
+  The gallery's sculptures and the Justice statue are smooth-shaded, so their curves read round instead of in flat facets.
   Its plinths hold real sculptures: a marble bust, a bronze ring, a marble twist, a bronze horse's head, a tall bronze spindle and a glazed blue urn with a gold band.
   Every city landmark can be walked into from the street on foot: the front steps of the Public Library, the Courthouse, the City Museum and the Opera House are solid stone from the ground up, with no gap between the top step and the doors, and the Observatory's columns stand on a stone porch.
   The Aquarium, the City Wheel platform, the Botanic Garden's two glass wings and the Liberty Monument have steps up their plinths, the Post Office, Concert Hall and Park Pavilion steps meet the edge they climb to, and the Courthouse has nine even steps.
