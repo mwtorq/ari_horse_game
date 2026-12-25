@@ -333,7 +333,7 @@ Each sport has a venue out in the countryside, with a host:
   - The Central Park cafe has a BOATS BIKES sign on its rental desk, clear cake domes and vases, beadboard grooves in its white wainscot and soft shade under the counter.
   - Its shelves hold stacks of cups, coffee bags, cookie jars and syrups instead of shop boxes, an espresso machine stands on the counter, and the menu board lists COFFEE TEA and COCOA CAKE on two lines that no longer run into each other.
   - The Courthouse hall has stone tiles with slate diamonds across its whole floor and a patterned red runner to the bench.
-  - Its walls above the wood panelling are cut sandstone in courses, like the cathedral's, instead of flat plaster.
+  - Unlike the cathedral's stone nave, it is a civic hall: slate-blue plaster walls over dark walnut panelling 4 m high with rails and stiles, and a woven blue runner to Justice.
   - Its statue of Justice is a robed marble figure, blindfolded in gold, holding up brass scales and a sword point down, on a plinth with a JUSTICE plate.
   - The Public Library's tall front windows are clear glass, and a green runner leads from the doors to the loans desk.
   - The Opera House foyer has a marble floor with slate diamonds instead of a checkerboard, and a patterned red runner instead of a flat red sheet.

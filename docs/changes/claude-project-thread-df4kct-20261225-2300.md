@@ -1,0 +1,2 @@
+## backlog: Open
+| B1485 | User (Dec 25, 22:42 UTC): "courthouse and cathedral are too similar". The courthouse great hall drops the B1467 sandstone: slate-blue plaster walls (t_wall_blue), dark walnut panelling raised to 4 m with cap, mid and base rails and stiles every 1.2 m, and a woven blue runner instead of the red one | built, awaiting your check | Interiors realism pass | 2026-12-25 | build_landmarks.py LmCourthouse | B1467 |
