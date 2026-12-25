@@ -125,6 +125,7 @@ namespace HorseChapter.UiLook.EditorTools
             bool open = false;
             try { open = tapNow.stillOpen(); } catch (Exception e) { TapFails.Add($"{tapWhere}: {e.Message}"); return; }
             Ranch.RanchHud.WatchLabel = null;
+            Ranch.RanchHud.TestPointer = null;
             if (open) { TapFails.Add($"{tapWhere}: a tap on \"{tapNow.button}\" at {at} left it open"); foreach (var l in Ranch.RanchHud.WatchLog) Debug.Log($"[HUD] tap trace {tapWhere}: {l}"); }
             else { TapsPassed++; Debug.Log($"[HUD] tap test: {tapWhere}: \"{tapNow.button}\" closed it"); }
         }
@@ -254,6 +255,7 @@ namespace HorseChapter.UiLook.EditorTools
                 TapTest((type, at, delta) =>
                 {
                     Event.current = new Event { type = type, mousePosition = at, delta = delta, button = 0, clickCount = 1 };
+                    Ranch.RanchHud.TestPointer = at;
                     var sent = Event.current;
                     foreach (var mb in UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
                     {
