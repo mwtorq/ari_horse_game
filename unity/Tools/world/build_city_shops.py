@@ -790,6 +790,64 @@ def _city_gifts(g, rows, hw, hd, fl, cols, H, WT, CEIL):
 shop_goods.THEMES["gifts"] = _city_gifts
 
 
+# ------------------------------------------------------------------ the city clothing store (B1184)
+# Nora's had the town layout: plain tables of folded stacks and a rug on a checkered floor. A city clothing store
+# hangs its stock: double chrome rails of shirts, coats and jeans across the floor between low display tables,
+# and dress forms on round plinths in the front row by the windows, on a pale stone floor.
+_town_clothing = shop_goods.THEMES["clothing"]
+FABRICS = ["plaid_red", "plaid_blue", "plaid_green", "denim", "knit_cream", "canvas_tan", "knit_gray"]
+
+
+def dress_form(m, x, y, z, dress, yaw=0.0, skirt=True):
+    """A shop dress form: a round base and stand, hips, a nipped waist, chest and shoulders in the clothes' color,
+    a neck and an egg head (as B1036's mannequin in build_landmarks.py, without arms)."""
+    m.cyl("t_iron", (x, y, z), 0.2, 0.03, sides=12)
+    m.cyl("g_gold", (x, y, z + 0.03), 0.018, 0.75, sides=6)
+    if skirt:
+        m.cyl(dress, (x, y, z + 0.5), 0.3, 0.55, sides=14, r1=0.16)
+    else:
+        for e in (-0.09, 0.09):
+            m.cyl(dress, (x + math.cos(yaw) * e, y + math.sin(yaw) * e, z + 0.08), 0.075, 0.95, sides=8, r1=0.09)
+    m.cyl(dress, (x, y, z + 1.0), 0.17, 0.12, sides=14, r1=0.14)
+    m.cyl(dress, (x, y, z + 1.12), 0.14, 0.2, sides=14, r1=0.18)
+    m.cyl(dress, (x, y, z + 1.32), 0.18, 0.12, sides=14, r1=0.2)
+    m.box(dress, (x, y, z + 1.47), (0.44, 0.2, 0.08), rot=(0, 0, yaw))
+    m.cyl("t_trim", (x, y, z + 1.5), 0.045, 0.1, sides=8)
+    m.cyl("t_trim", (x, y, z + 1.6), 0.07, 0.1, sides=10, r1=0.09)
+    m.cyl("t_trim", (x, y, z + 1.7), 0.09, 0.08, sides=10, r1=0.06)
+
+
+def _city_clothing(g, rows, hw, hd, fl, cols, H, WT, CEIL):
+    m = CUR.get("m")
+    if m is None or CUR.get("theme") != "clothing":
+        return _town_clothing(g, rows, hw, hd, fl, cols, H, WT, CEIL)
+    S = shop_goods
+    isl = S._islands(hw, fl)
+    y0 = min(c.y for c in isl)
+    front = [c for c in isl if abs(c.y - y0) < 0.3]
+    back = [c for c in isl if c not in front]
+    racks = [c for i, c in enumerate(back) if (i + i // 2) % 2 == 0]
+    S.LAYOUT["islands"] = [(c.x, c.y) for c in back if c not in racks]
+    _town_clothing(g, rows, hw, hd, fl, cols, H, WT, CEIL)              # wall rails, shelves, tables, counter
+    dresses = ("t_red", "t_blue", "t_green", "g_leather")
+    for i, c in enumerate(front):                                        # dress forms in the windows
+        m.cyl("t_wood_old", (c.x, c.y, fl), 0.62, 0.14, sides=24)
+        m.cyl("g_gold", (c.x, c.y, fl + 0.14), 0.625, 0.01, sides=24)
+        for k, dx in enumerate((-0.27, 0.27)):
+            dress_form(m, c.x + dx, c.y, fl + 0.15, dresses[(i + k) % 4], skirt=(i + k) % 2 == 0)
+        cols.append((c.x, c.y, fl + 0.9, 1.24, 1.24, 1.8))
+    for i, c in enumerate(racks):                                        # double chrome rails
+        for k, dy in enumerate((-0.22, 0.22)):
+            if (i + k) % 3 == 2:
+                S.rail(g, c.x - 0.7, c.y + dy, c.x + 0.7, c.y + dy, fl + 1.2, ["denim", "denim", "canvas_tan", "knit_gray"], ["jeans"])
+            else:
+                S.rail(g, c.x - 0.7, c.y + dy, c.x + 0.7, c.y + dy, fl + 1.65, FABRICS, (["shirt"], ["coat", "shirt"])[(i + k) % 2])
+        cols.append((c.x, c.y, fl + 0.85, 1.5, 0.9, 1.7))
+
+
+shop_goods.THEMES["clothing"] = _city_clothing
+
+
 def main():
     GOODS_SRC = sys.argv[sys.argv.index("--") + 1:][3]
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -805,6 +863,8 @@ def main():
         lay = {}
         if theme != "hotel":
             lay = {"islands": grid(theme, w, d, theme == "grocery"), "isl_fixed": True}
+            if theme == "clothing":                     # B1184: pale stone floor, gray walls, no rug
+                lay.update(floor="t_plaster", wall="t_wall_gray", rug=False)
             if theme == "gifts":                        # B1183: oak plank floor, rose walls, no rug
                 lay.update(floor="t_wood", wall="t_wall_rose", rug=False)
             if theme == "books":                        # B1182: oak plank floor, gray walls, no rug
