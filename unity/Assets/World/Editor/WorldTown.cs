@@ -77,6 +77,7 @@ namespace World.EditorTools
             // Shop ceilings glow faintly warm, as if lit by the lamps below: a shop is one big mesh and Unity gives a
             // mesh only its few strongest lights, so beside street lamps a ceiling could go dark (Gary's did).
             { "t_ceiling", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.98f, 0.93f, 0.82f), 0.06f, 0f, 0.55f) },
+            { "t_hall_ceiling", new Spec(Tex + "town_plaster_diff.jpg", null, C(0.66f, 0.61f, 0.52f)) },
             { "t_floor_check", new Spec(Tex + "town_floor_check_diff.jpg", null, Color.white, 0.35f) },
             // B511 wear: foot traffic from the door to the counter; the texture's alpha carries the dirt (tint alpha
             // under 0.99 makes the material see-through, like the window glass)
@@ -177,10 +178,10 @@ namespace World.EditorTools
             { "t_grape", new Spec(null, null, C(0.15f, 0.06f, 0.17f), 0.45f) },                   // Ridge Vineyard bunches (B1021)
             { "t_petal", new Spec(null, null, C(0.93f, 0.70f, 0.08f), 0.15f) },                   // Sunflower Fields petals (B1116)
             { "t_seedhead", new Spec(null, null, C(0.22f, 0.13f, 0.05f), 0.1f) },                 // and their seed heads
-            { "b_bison", new Spec(RanchTex + "horse_coat_bay.jpg", RanchTex + "horse_coat_nor.jpg", C(0.33f, 0.26f, 0.21f), 0.04f) },   // the Bison Ranch herd (B1117)
-            { "b_bisonshag", new Spec(RanchTex + "horse_coat_bay.jpg", RanchTex + "horse_coat_nor.jpg", C(0.2f, 0.13f, 0.09f), 0.02f) },  // its shaggy front fur
+            { "b_bison", new Spec(RanchTex + "horse_coat_bay.jpg", RanchTex + "horse_coat_nor.jpg", C(0.56f, 0.43f, 0.34f), 0.04f) },   // the Bison Ranch herd (B1117)
+            { "b_bisonshag", new Spec(RanchTex + "horse_coat_bay.jpg", RanchTex + "horse_coat_nor.jpg", C(0.36f, 0.25f, 0.18f), 0.02f) },  // its shaggy front fur
             { "b_horn", new Spec(null, null, C(0.04f, 0.035f, 0.03f), 0.35f) },
-            { "b_bisonhair", new Spec(RanchTex + "horse_hair_cut.png", null, C(0.26f, 0.17f, 0.12f), 0.05f) },   // hair cards hanging off its front
+            { "b_bisonhair", new Spec(RanchTex + "horse_hair_cut.png", null, C(0.42f, 0.3f, 0.21f), 0.05f) },   // hair cards hanging off its front
             { "c_dark", new Spec(null, null, C(0.012f, 0.012f, 0.014f), 0f) },
             { "m_gem", new Spec(null, null, C(0.86f, 0.16f, 0.5f), 0.85f, 0f, 1.4f) },
             { "cave_floor", new Spec(Tex + "cave_floor_diff.jpg", Tex + "cave_floor_nor.jpg", C(0.8f, 0.76f, 0.7f), 0.05f) },
@@ -536,7 +537,9 @@ namespace World.EditorTools
             // B1095: lamp bulbs and ceiling panels draw unlit at their own color. Their URP Lit emission never showed
             // in any Unity still (shop and landmark threads, Dec 23-24): the bulbs read as pale paint. Unlit is lit-looking
             // at any light level; the _EMISSION keyword stays on so the style switch leaves them on this shader.
-            bool glow = key == "lamp_bulb" || key == "lamp_panel" || key == "t_glowwash";
+            // t_hall_ceiling (City Horse Market sale hall): a lit board ceiling drawn unlit at a mid warm white, standing in
+            // for the bounce light URP doesn't give a big hall (its Lit emission doesn't show, as above)
+            bool glow = key == "lamp_bulb" || key == "lamp_panel" || key == "t_glowwash" || key == "t_hall_ceiling";
             var m = new Material(Shader.Find(glow ? "Universal Render Pipeline/Unlit" : "Universal Render Pipeline/Lit")) { name = "Town_" + key };
             m.SetColor("_BaseColor", s.tint);
             var t = string.IsNullOrEmpty(s.tex) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(s.tex);

@@ -4812,10 +4812,10 @@ def campfire():
     for k in range(5):
         a = 2 * math.pi * k / 5 + rnd.uniform(-0.3, 0.3)
         rr = 0.0 if k == 0 else rnd.uniform(0.04, 0.1)
-        h = 0.3 if k == 0 else rnd.uniform(0.17, 0.25)
+        h = 0.46 if k == 0 else rnd.uniform(0.27, 0.38)                         # big enough for the logs
         yaw = rnd.uniform(0, math.pi / 3)
         fm = Mesh("Flame%d" % k)
-        tongue(fm, "g_flame", h, h * 0.46, yaw)
+        tongue(fm, "g_flame", h, h * 0.55, yaw)
         tongue(fm, "g_flamecore", h * 0.55, h * 0.3, yaw + 0.5)
         tongue(fm, "g_flamehot", h * 0.3, h * 0.2, yaw + 1.0)                   # the white-hot heart at the root
         ob = fm.finish_raw()
