@@ -146,7 +146,7 @@ namespace World.EditorTools
             { "t_rope", new Spec(null, null, C(0.62f, 0.54f, 0.40f), 0.05f) },
             { "t_leather", new Spec(null, null, C(0.40f, 0.23f, 0.12f), 0.3f) },          // saddles at the Line Camp (B1018)
             { "t_rust", new Spec(null, null, C(0.40f, 0.22f, 0.12f), 0.25f) },
-            { "t_galv", new Spec(null, null, C(0.46f, 0.47f, 0.48f), 0.35f, 0.6f) },          // weathered galvanized windpump steel (B1017)
+            { "t_galv", new Spec(null, null, C(0.66f, 0.67f, 0.68f), 0.3f, 0.45f) },          // weathered galvanized windpump steel (B1017)
             { "t_stockwater", new Spec(null, null, C(0.13f, 0.18f, 0.16f), 0.9f) },           // dark still water in a stock tank
             { "t_canvas", new Spec(null, null, C(0.90f, 0.88f, 0.80f), 0.05f) },
             { "t_beachrock", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(0.80f, 0.78f, 0.74f), 0.08f) },
@@ -182,8 +182,10 @@ namespace World.EditorTools
             { "t_canalwater", new Spec(Tex + "canal_water_diff.png", Tex + "canal_water_nor.png", C(0.13f, 0.21f, 0.19f), 0.94f) },   // the city canal: dark, still, rippled (B1061)
             // the campfire's flames (B1101): see-through and glowing, an orange tongue round a yellow core
             // campfire flames: soft painted tongues on crossed cards (flame_card_diff.png is both the picture and the glow)
-            { "g_flame", new Spec(Tex + "flame_card_diff.png", null, new Color(1.0f, 0.62f, 0.3f, 0.75f), 0.1f, 0f, 2.4f) },
-            { "g_flamecore", new Spec(Tex + "flame_card_diff.png", null, new Color(1.0f, 0.85f, 0.55f, 0.8f), 0.1f, 0f, 3.0f) },
+            // outer tongues thinner and redder, so the three crossed cards no longer add up to one solid orange cone and
+            // the yellow core shows through them (campfire realism pass, Dec 25)
+            { "g_flame", new Spec(Tex + "flame_card_diff.png", null, new Color(1.0f, 0.5f, 0.2f, 0.5f), 0.1f, 0f, 1.9f) },
+            { "g_flamecore", new Spec(Tex + "flame_card_diff.png", null, new Color(1.0f, 0.8f, 0.42f, 0.78f), 0.1f, 0f, 2.8f) },
             { "g_flamehot", new Spec(Tex + "flame_card_diff.png", null, new Color(1.0f, 0.97f, 0.88f, 0.85f), 0.1f, 0f, 3.6f) },  // white-hot heart
             { "g_spark", new Spec(null, null, C(1.0f, 0.78f, 0.42f), 0.1f, 0f, 9.0f) },                  // flying sparks, bright
             { "t_smoke", new Spec(null, null, new Color(0.5f, 0.5f, 0.5f, 0.24f), 0.0f, 0f, 0f) },       // campfire smoke (old lumps)
@@ -729,7 +731,7 @@ namespace World.EditorTools
                     }
                     // East ridge (B1021): vine rows and headstones are small and many; draw them only while they are
                     // more than 2% of the screen high.
-                    if (model.StartsWith("VineRow") || model.StartsWith("Grave"))
+                    if (model.StartsWith("VineRow") || model.StartsWith("Grave") || model == "Reeds")   // and the mere's reed beds (B1201)
                         foreach (var vr in inst.GetComponentsInChildren<MeshRenderer>(true))
                         {
                             var vlg = vr.gameObject.AddComponent<LODGroup>();

@@ -1,0 +1,2 @@
+## backlog: Open
+| B1201 | Willowmere second pass: its mere and life on the green | built, awaiting your check | Coordinator (toward 100%) | 2026-12-25 | A small reedy pond (the mere the hamlet is named for) behind the houses, with stones, beds of reeds and cattails (a new model) and a bench facing it; horses drink from it. On the green: two street lamps, firewood and hay bales by Faye's store, planters by Lottie's Tea Room and a garden bed by each house. | B1114 |

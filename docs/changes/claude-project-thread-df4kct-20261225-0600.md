@@ -1,2 +1,0 @@
-## backlog: Open
-| B1285 | Old Town Tavern fireplace: coursed stone surround, sooty firebox, raised hearth, burning logs on an iron grate with a floor glow, chimney breast, oak mantel with candlesticks and a clock (was a stone box with a black panel and an orange cone) | built: PR into ongoing (thread "Make city interiors realistic, part 3") | Coordinator | 2026-12-25 | Unity still run 51701679494 | B760 |

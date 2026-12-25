@@ -3417,14 +3417,22 @@ def c_chuckwagon():
         y, z = 0.72 * math.cos(t), 1.55 + 0.95 * math.sin(t)
         rows.append((y, z))
     xs = [-1.75 + L_ * k / 8 for k in range(9)]
-    fs = []
-    for sh in (0.0, -0.015):                                                      # outside, and a skin inside
+    fs, sk = [], []
+    for sh in (0.0, -0.03):                                                       # outside, and a skin inside
         vs = [[bm.verts.new((x + 0.02 * math.sin(i * 1.7 + x), y * (1 + sh), 1.55 + (z - 1.55) * (1 + sh))) for (y, z) in rows]
               for i, x in enumerate(xs)]                                          # (it's open at the ends)
+        sk.append(vs)
         for a_, b_ in zip(vs, vs[1:]):
             for j in range(n_):
                 q = (a_[j], b_[j], b_[j + 1], a_[j + 1])
                 fs.append(bm.faces.new(q if sh == 0.0 else tuple(reversed(q))))
+    o_, i_ = sk                                                                   # close the cloth into one thin solid,
+    for a_ in range(len(xs) - 1):                                                 # so its faces all turn outward
+        for j in (0, n_):
+            fs.append(bm.faces.new((o_[a_][j], i_[a_][j], i_[a_ + 1][j], o_[a_ + 1][j])))
+    for a_ in (0, len(xs) - 1):
+        for j in range(n_):
+            fs.append(bm.faces.new((o_[a_][j], o_[a_][j + 1], i_[a_][j + 1], i_[a_][j])))
     m._tag(fs, "t_canvas")
     for x in (-1.75, -0.3, 1.15):
         hoop = [((x, 0.74 * math.cos(math.pi * k / 8), 1.55 + 0.97 * math.sin(math.pi * k / 8)), 0.03) for k in range(9)]
@@ -3580,7 +3588,35 @@ def c_pologoal():
     return m.finish()
 
 
-SEABED_MODELS = [("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridgeruin), ("PoloGoal", c_pologoal)]
+def c_reeds():
+    """A bed of reeds and cattails for a pond's edge, about 1.6 m across: thirty tall narrow blades, 1.1-2.0 m,
+    leaning out every way, and six cattails with brown velvet heads (Willowmere's mere, B1201)."""
+    import random
+    rnd = random.Random(1201)
+    m = Mesh("Reeds")
+    for k in range(30):
+        a = rnd.uniform(0, 2 * math.pi); rr = rnd.uniform(0.0, 0.75)
+        x0, y0 = rr * math.cos(a), rr * math.sin(a)
+        ln = rnd.uniform(1.1, 2.0)
+        tilt = rnd.uniform(0.04, 0.3); face = rnd.uniform(0, 2 * math.pi)
+        lean = Matrix.Rotation(face, 4, 'Z') @ Matrix.Rotation(tilt, 4, 'X')
+        spin = Matrix.Rotation(rnd.uniform(0, 3.1), 4, 'Z')                 # which way the blade's flat side faces
+        for q, (t0, t1, w) in enumerate(((0.0, 0.5, 0.035), (0.5, 0.85, 0.026), (0.85, 1.0, 0.012))):   # tapering blade
+            M = Matrix.Translation((x0, y0, 0)) @ lean @ Matrix.Translation((0, 0, ln * (t0 + t1) / 2)) @ \
+                spin @ Matrix.Diagonal((w, 0.006, ln * (t1 - t0) + 0.01, 1))
+            res = bmesh.ops.create_cube(m.bm, size=1.0)
+            bmesh.ops.transform(m.bm, matrix=M, verts=res["verts"])
+            m._tag({f for v in res["verts"] for f in v.link_faces}, "g_leaf")
+    for k in range(6):
+        a = rnd.uniform(0, 2 * math.pi); rr = rnd.uniform(0.1, 0.6)
+        x0, y0 = rr * math.cos(a), rr * math.sin(a)
+        hh = rnd.uniform(1.4, 1.9); lx, ly = rnd.uniform(-0.1, 0.1), rnd.uniform(-0.1, 0.1)
+        m.beam("g_leaf", (x0, y0, 0.0), (x0 + lx, y0 + ly, hh + 0.25), 0.012)                 # the stalk, past the head
+        m.cyl("t_seedhead", (x0 + lx * 0.9, y0 + ly * 0.9, hh - 0.1), 0.024, 0.22, sides=8)   # the brown cattail
+    return m.finish()
+
+
+SEABED_MODELS = [("Sunflower", c_sunflower), ("StoneBridgeRuin", c_stonebridgeruin), ("PoloGoal", c_pologoal), ("Reeds", c_reeds)]
 COUNTRY_MODELS += SEABED_MODELS
 
 # ------------------------------------------------------------------ the hidden mer-city (sea floor, reached by the cave)
