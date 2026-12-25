@@ -1007,10 +1007,21 @@ def details(m):
         m.box("t_wood_old", (7.0, 26.0 + k * 0.0, 0.2 + 0.2 * k), (0.9, 0.9 - 0.3 * k, 0.4 + 0.0))
     for (wx, wy, wr) in ((24.0, -37.5, 0.4), (-22.0, 14.5, -0.8), (45.0, 13.0, 1.9)):
         c, sn = math.cos(wr), math.sin(wr)
-        m.box("t_green", (wx, wy, 0.45), (1.1, 0.7, 0.35), rot=(0, 0, wr))
-        m.cyl("g_black", (wx + c * 0.65, wy + sn * 0.65, 0.2), 0.2, 0.08, sides=10,
-              rot=Matrix.Rotation(wr, 4, 'Z') @ RXq(90) @ Matrix.Translation((0, 0, -0.04)))
-        m.box("t_hay", (wx, wy, 0.66), (0.8, 0.5, 0.12), rot=(0, 0, wr))
+        # B1357: a real barrow, not a box: a flared steel tray (floor, sloped sides, a sloped nose), two wooden
+        # handles running back from the wheel, two legs, and a spoked wheel with a tire
+        P = lambda a, b, z: (wx + c * a - sn * b, wy + sn * a + c * b, z)
+        m.box("t_green", P(0.0, 0.0, 0.42), (0.7, 0.42, 0.03), rot=(0, 0, wr))
+        for e in (-1, 1):
+            m.box("t_green", P(-0.02, e * 0.3, 0.55), (0.82, 0.03, 0.3), rot=(e * math.radians(28), 0, wr))
+            m.beam("t_wood", P(0.55, e * 0.16, 0.24), P(-0.95, e * 0.27, 0.62), 0.045)
+            m.box("t_iron", P(-0.25, e * 0.2, 0.2), (0.035, 0.035, 0.42), rot=(0, 0, wr))
+            m.box("t_iron", P(-0.25, e * 0.2, 0.01), (0.14, 0.05, 0.02), rot=(0, 0, wr))
+        m.box("t_green", P(0.43, 0.0, 0.55), (0.03, 0.62, 0.3), rot=(0, math.radians(-35), wr))
+        m.box("t_green", P(-0.38, 0.0, 0.55), (0.03, 0.62, 0.28), rot=(0, math.radians(20), wr))
+        whl = Matrix.Rotation(wr, 4, 'Z') @ RXq(90) @ Matrix.Translation((0, 0, -0.04))
+        m.cyl("g_black", P(0.6, 0.0, 0.2), 0.2, 0.08, sides=16, rot=whl)
+        m.cyl("t_iron", P(0.6, 0.0, 0.2), 0.12, 0.085, sides=12, rot=whl)
+        m.box("t_hay", P(0.0, 0.0, 0.62), (0.66, 0.5, 0.1), rot=(0, 0, wr))
     for k, (sx, sy) in enumerate(((-41.0, 22.0), (-41.0, 30.0), (-41.0, 50.0), (-21.0, 25.0), (-21.0, 55.0))):
         m.box(("t_red", "t_blue", "t_green", "g_leather", "t_blue")[k], (sx, sy, 1.05), (0.12, 1.4, 0.75))   # blankets over the rails
     for k, (sx, sy) in enumerate(((10.0, 36.0), (10.0, 40.0), (10.0, 52.0))):
@@ -1022,6 +1033,10 @@ def details(m):
     for k in range(4):
         m.box("t_iron", (24.6, -30.0 + k * 1.0, 0.45), (0.7, 0.85, 0.9))
         m.box("t_trim", (24.6, -30.0 + k * 1.0, 0.92), (0.75, 0.9, 0.05))
+        m.box("t_iron", (24.6 + 0.37, -30.0 + k * 1.0, 0.75), (0.03, 0.18, 0.06))   # B1357: a latch and a name plate
+        m.box("t_white", (24.6 + 0.36, -30.0 + k * 1.0, 0.5), (0.02, 0.45, 0.16))
+        for e in (-1, 1):                                              # hinges at the back
+            m.box("g_black", (24.6 - 0.36, -30.0 + k * 1.0 + e * 0.3, 0.93), (0.06, 0.08, 0.04))
 
 
 def saddle(m, x, y, z, mat):
