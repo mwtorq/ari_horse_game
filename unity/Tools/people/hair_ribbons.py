@@ -45,7 +45,7 @@ def strand_texture(path, S=512, cols=4, seed=1475):
     w = S // cols
     for col in range(cols):
         x0 = col * w
-        for _ in range(70):
+        for _ in range(42):                     # gaps between the strands let the shell show through
             cx = x0 + w * (0.06 + 0.88 * rng.random())
             start, end = S * 0.18 * rng.random(), S * (0.62 + 0.38 * rng.random())
             width = 0.7 + 1.1 * rng.random(); tone = 0.82 + 0.18 * rng.random()   # about as bright as the shell texture
@@ -138,7 +138,7 @@ def grow(name, style, count):
             uvs += [(u0, 1 - t), (u1, 1 - t)]
         for k in range(len(pts) - 1):
             i = base + 2 * k
-            faces_out.append((i, i + 1, i + 3, i + 2))
+            faces_out.append((i, i + 2, i + 3, i + 1))        # wound so the face normal points out from the head
         made += 1
     bm.free()
     me = bpy.data.meshes.new(f'{name}_HairStrands')
