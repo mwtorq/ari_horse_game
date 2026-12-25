@@ -87,7 +87,7 @@ namespace Ranch.EditorTools
         /// throws the croup up and kicks both hind legs out behind, nearly level. This lays that on top of the clip, in
         /// a bump around KickAt of the clip: the hindquarters pitch the croup up, the thighs swing back and the hocks open.
         /// Each turn is about the horse's own sideways axis, and its sign is picked by where it moves the hind toe
-        /// (up for the croup, back for the legs), so it does not depend on how the bones' own axes lie.</summary>
+        /// (the hips up for the croup, the toe back for the legs), so it does not depend on how the bones' own axes lie.</summary>
         public const float KickAt = 0.58f, KickWidth = 0.17f, KickCroup = 16f, KickThigh = 48f, KickHock = 30f;
 
         static void AddHindKick(string model, AnimationClip clip)
@@ -150,7 +150,7 @@ namespace Ranch.EditorTools
                         fwd = fwd.sqrMagnitude > 1e-6f ? fwd.normalized : Vector3.forward;
                         Vector3 side = Vector3.Cross(Vector3.up, fwd).normalized;
                         float toeY = (toes[0].position.y + toes[1].position.y) * 0.5f;
-                        var croup = Turn(pelvis, side, KickCroup * w, toes[0], Vector3.up);
+                        var croup = Turn(pelvis, side, KickCroup * w, thighs[0], Vector3.up);   // the hips go up, not just the feet
                         chest.rotation = Quaternion.Inverse(croup) * chest.rotation;
                         for (int k = 0; k < 2; k++)
                         {
