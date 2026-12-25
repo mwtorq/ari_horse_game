@@ -731,7 +731,7 @@ namespace World.EditorTools
                     }
                     // East ridge (B1021): vine rows and headstones are small and many; draw them only while they are
                     // more than 2% of the screen high.
-                    if (model.StartsWith("VineRow") || model.StartsWith("Grave"))
+                    if (model.StartsWith("VineRow") || model.StartsWith("Grave") || model == "Reeds")   // and the mere's reed beds (B1201)
                         foreach (var vr in inst.GetComponentsInChildren<MeshRenderer>(true))
                         {
                             var vlg = vr.gameObject.AddComponent<LODGroup>();
