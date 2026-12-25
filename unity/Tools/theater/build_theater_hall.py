@@ -29,6 +29,10 @@ sys.argv = sys.argv[:sys.argv.index("--") + 1] + ["/tmp/none", "/tmp/none", "/tm
 _ns = {"__file__": TOWN, "__name__": "build_town_art"}
 exec(compile(_src, "build_town_art.py", "exec"), _ns)
 Mesh, clear, soften = _ns["Mesh"], _ns["clear"], _ns["soften"]
+seat_at = _ns["seat_at"]                                           # sit points (B1444)
+SEATS_ONLY = "--seats-only" in _argv
+# The hall's sit points go into the world's seats.json, under the model's name (TheaterBuild reads them).
+_ns["DATA"] = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Assets", "World", "Data"))
 
 ART = os.path.join("Assets", "Theater", "Art")
 MODELS, TEX = os.path.join(ART, "Models"), os.path.join(ART, "Textures")
@@ -176,6 +180,7 @@ def drape(m, mat, x0, x1, y, z0, z1, folds, depth=0.18, along="x", gather=1.0):
 def seat(m, x, y, z, yaw=0.0):
     """A theater seat: upholstered seat and back, black iron standards, facing -y (the stage is at +y)."""
     m.box("th_seat", (x, y, z + 0.44), (0.48, 0.46, 0.1))
+    seat_at(x, y - 0.05, z + 0.49, 0.0, -1.0, 0.48, 0.46, 0.49)                       # B1444: facing -y
     m.box("th_seat", (x, y + 0.27, z + 0.78), (0.48, 0.09, 0.62), rot=(math.radians(-8), 0, 0))
     for sx in (-0.27, 0.27):
         m.box("th_iron", (x + sx, y + 0.04, z + 0.36), (0.05, 0.5, 0.72))
@@ -286,6 +291,7 @@ def stage():
     for x in range(-12, 13, 3):
         for dx in (-0.7, 0.7):
             m.box("th_iron", (x + dx, -7.2, -2.27), (0.42, 0.42, 0.46))    # chairs; the players come with the audience
+            seat_at(x + dx, -7.2, -2.04, 0.0, 1.0, 0.42, 0.42, 0.46, back=False)   # B1444: facing the conductor
     m.box("th_wood", (0, -4.6, -1.9), (0.9, 0.5, 1.2))
     return m.finish()
 
@@ -963,6 +969,7 @@ def dressing(m):
     m.cyl("th_red", (tx + 0.05, ty - 0.02, 0.83), 0.112, 0.03, sides=10, cap=False)
     # the stool
     sx_, sy_ = tx + 0.1, ty - 0.62
+    seat_at(sx_, sy_, 0.495, 0.0, 1.0, 0.4, 0.4, 0.495, back=False)                         # B1444: at the mirror
     m.cyl("th_velvet", (sx_, sy_, 0.46), 0.2, 0.07, sides=12)
     m.cyl("th_wood", (sx_, sy_, 0.43), 0.19, 0.035, sides=12, cap=False)
     for i in range(3):
@@ -1241,10 +1248,16 @@ def points():
 
 def main():
     clear()
-    textures()
-    backdrop_texture()
+    if not SEATS_ONLY:
+        textures()
+        backdrop_texture()
     parts = [stage(), stage_house(), curtains(), auditorium(), balcony(), backstage()]
     parts += seats_and_people()
+    _ns["SEATS"]["TheaterHall"] = list(_ns["_SEAT_LOG"])
+    _ns["_SEAT_LOG"].clear()
+    if SEATS_ONLY:
+        print("RESULT seats TheaterHall", len(_ns["SEATS"]["TheaterHall"]))
+        return
     for p in parts:
         # People shade smooth all over: their decimated faces and hands would show every facet at 40 degrees.
         soften(p, 180.0 if p.name.startswith("Audience_") else 40.0)

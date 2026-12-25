@@ -29,6 +29,7 @@ L["_ns"]["UVS"].update({"t_yard": 3.5, "t_gravel": 3.0, "t_arena": 3.0, "t_turf"
                         "t_barn_red": 2.4, "t_planks_w": 2.4})
 landmark, wall_x, wall_y, pendant, text, LAMPS = L["landmark"], L["wall_x"], L["wall_y"], L["pendant"], L["text"], L["LAMPS"]
 _P, RXq, RY = L["_P"], L["RXq"], L["RY"]
+seat_at, seats_along = L["seat_at"], L["seats_along"]   # sit points (B1444)
 
 HALF = 67.0          # the model's half size (two city blocks less a street)
 FENCE = 64.0         # the perimeter fence line
@@ -364,14 +365,18 @@ def sale_hall(m):
                 xx = xb - run * (k + 0.5)
                 m.box("t_wood_old", (xx, (ya + yb) / 2, h / 2), (run, yb - ya, h))
                 m.box("t_wood", (xx + run * 0.3, (ya + yb) / 2, h + 0.03), (run * 0.4, yb - ya, 0.06))
+                seats_along(xx + run * 0.3, ya + 0.4, xx + run * 0.3, yb - 0.4, h + 0.06, 1.0, 0.0, run * 0.4, rise + 0.06, back=False, each=0.8)
             elif face == "-x":
                 xx = xa + run * (k + 0.5)
                 m.box("t_wood_old", (xx, (ya + yb) / 2, h / 2), (run, yb - ya, h))
                 m.box("t_wood", (xx - run * 0.3, (ya + yb) / 2, h + 0.03), (run * 0.4, yb - ya, 0.06))
+                seats_along(xx - run * 0.3, ya + 0.4, xx - run * 0.3, yb - 0.4, h + 0.06, -1.0, 0.0, run * 0.4, rise + 0.06, back=False, each=0.8)
             else:
                 yy = ya + run * (k + 0.5) if face == "-y" else yb - run * (k + 0.5)
                 m.box("t_wood_old", ((xa + xb) / 2, yy, h / 2), (xb - xa, run, h))
                 m.box("t_wood", ((xa + xb) / 2, yy + (run * 0.3 if face == "+y" else -run * 0.3), h + 0.03), (xb - xa, run * 0.4, 0.06))
+                py_ = yy + (run * 0.3 if face == "+y" else -run * 0.3)
+                seats_along(xa + 0.4, py_, xb - 0.4, py_, h + 0.06, 0.0, 1.0 if face == "+y" else -1.0, run * 0.4, rise + 0.06, back=False, each=0.8)
     stand(x0 + T + 0.2, x0 + T + 0.2 + 6 * 0.85, rcy - 8.0, rcy + 7.0, "+x")
     stand(x1 - T - 0.2 - 6 * 0.85, x1 - T - 0.2, rcy - 8.0, rcy + 7.0, "-x")
     # the front stand is in two halves with an aisle between them, so the way in from the doors looks onto the ring
@@ -848,6 +853,7 @@ def bunkhouse(m):
         m.box("t_wood", (px - 0.3 - k * 0.3, cy, 0.24 - k * 0.12), (0.3, 2.4, 0.12))
     for yy in (cy - 5.2, cy + 5.8):                                    # rocking chairs
         m.box("t_wood", (x0 - 1.2, yy, 0.82), (0.5, 0.5, 0.05))
+        seat_at(x0 - 1.2, yy, 0.845, -1.0, 0.0, 0.5, 0.5, 0.485)                     # B1444: a rocking chair
         m.box("t_wood", (x0 - 0.95, yy, 1.2), (0.05, 0.5, 0.75), rot=(0, math.radians(-12), 0))
         for e in (-1, 1):
             m.box("t_wood", (x0 - 1.2, yy + e * 0.24, 0.55), (0.04, 0.04, 0.5))
@@ -906,6 +912,8 @@ def round_pen(m, cx=-5.0, cy=46.0, r=8.5):
     m.box("t_wood", (ox, oy, 1.65), (0.1, 3.4, 0.1), rot=(0, 0, sa))
     m.box("t_wood", (ox, oy, 1.1), (0.08, 3.4, 0.08), rot=(0, 0, sa))
     m.box("t_wood", (vx + 0.3 * math.cos(sa), vy + 0.3 * math.sin(sa), 1.05), (0.4, 3.0, 0.07), rot=(0, 0, sa))
+    bx_, by_, tx_, ty_ = vx + 0.3 * math.cos(sa), vy + 0.3 * math.sin(sa), -math.sin(sa) * 1.2, math.cos(sa) * 1.2
+    seats_along(bx_ - tx_, by_ - ty_, bx_ + tx_, by_ + ty_, 1.085, -math.cos(sa), -math.sin(sa), 0.4, 0.435)   # B1444
     m.box("t_wood", (vx + 0.48 * math.cos(sa), vy + 0.48 * math.sin(sa), 1.3), (0.05, 3.0, 0.4), rot=(0, 0, sa))
     for i in range(3):                                                    # steps up from the ground
         sx = vx - (1.4 + 0.3 * i) * math.cos(sa)
