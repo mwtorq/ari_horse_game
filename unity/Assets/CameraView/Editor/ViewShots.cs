@@ -561,7 +561,9 @@ namespace CameraView.EditorTools
                         shotCam.transform.SetPositionAndRotation(cam, Quaternion.LookRotation(solver.LookPoint(focusSmooth, cam) - cam, Vector3.up));
                         shotCam.nearClipPlane = Mathf.Max(0.1f, solver.NearClip);
                         for (int k = 0; k < 60; k++) ViewComfort.Apply(shotCam, solver.FovAdd, dt);
+                        if (smooth && woods) ViewCut.Set(cam, focusSmooth + Vector3.down * 0.4f, 1.25f);   // as RanchPlayer does
                         render(shotCam, $"{stem}-{mode}-{frames}.png");
+                        ViewCut.Off();
                         shotCam.nearClipPlane = 0.1f;
                         Debug.Log($"[View] {Path.GetFileName(stem)} frame {frames} ({mode}): near clip {solver.NearClip:F2} m, in woods {solver.InWoods}, camera {d.magnitude:F1} m out, {cam.y - Mathf.Min(p.y, cam.y):F1} m above the horse's feet, " +
                                   $"angle {Mathf.Repeat(Mathf.Atan2(-d.x, -d.z) * Mathf.Rad2Deg - yaw + 180f, 360f) - 180f:F0} deg round, pitch {Mathf.Asin(Mathf.Clamp(d.normalized.y, -1f, 1f)) * Mathf.Rad2Deg:F0} deg, " +
@@ -867,8 +869,42 @@ namespace CameraView.EditorTools
             // At a trot as well, with stills along the way: what you see riding through the trees.
             var frames = new[] { 150, 300, 450, 600, 750 };
             var trot = new[] { a, mid, b };
-            RideOnce("forest trot", horse, player, trot, 0f, 4f, true, cam, render, Path.Combine(dir, "view-forest-ride"), frames, woods: false);
-            RideOnce("forest trot", horse, player, trot, 0f, 4f, true, cam, render, Path.Combine(dir, "view-forest-ride"), frames, woods: true);
+            // The game's default look draws leaves with Resources/Style/Leaf.shader (StyleLook), which also does the
+            // riding camera's cut-away; the editor stills don't run StyleLook, so put it on the wood's leaves here.
+            var swapped = new System.Collections.Generic.List<(Material m, Shader was)>();
+            var leafShader = Resources.Load<Shader>("Style/Leaf");
+            try
+            {
+                if (leafShader != null)
+                    foreach (var t in Terrain.activeTerrains)
+                    {
+                        if (t == null || t.terrainData == null) continue;
+                        foreach (var proto in t.terrainData.treePrototypes)
+                        {
+                            if (proto.prefab == null) continue;
+                            foreach (var r in proto.prefab.GetComponentsInChildren<Renderer>(true))
+                                foreach (var m in r.sharedMaterials)
+                                {
+                                    if (m == null || m.shader == leafShader || !m.HasProperty("_Cutoff")) continue;
+                                    string n = m.name;
+                                    if (!(n.Contains("leaf") || n.Contains("needle") || n.Contains("canopy_core") || n.Contains("pine_core") || n.Contains("bloom"))) continue;
+                                    if (swapped.Exists(x => x.m == m)) continue;
+                                    swapped.Add((m, m.shader));
+                                    int q = m.renderQueue;
+                                    m.shader = leafShader;
+                                    m.renderQueue = q;
+                                }
+                        }
+                    }
+                Debug.Log($"[View] forest leaves on the game's leaf shader: {swapped.Count} materials");
+                RideOnce("forest trot", horse, player, trot, 0f, 4f, true, cam, render, Path.Combine(dir, "view-forest-ride"), frames, woods: false);
+                RideOnce("forest trot", horse, player, trot, 0f, 4f, true, cam, render, Path.Combine(dir, "view-forest-ride"), frames, woods: true);
+            }
+            finally
+            {
+                foreach (var (m, was) in swapped) { int q = m.renderQueue; m.shader = was; m.renderQueue = q; }
+                ViewCut.Off();
+            }
             Riding(cam, horse, player, mid, 90f, 0f, 14f, Path.Combine(dir, "view-forest"), render);
         }
 

@@ -476,4 +476,30 @@ namespace CameraView
             return nearest;
         }
     }
+
+    /// <summary>
+    /// The riding camera's leaf cut-away (B1407): leaves inside a cone from the camera to the rider are not drawn
+    /// (Resources/Style/Leaf.shader reads these), so low branches in a wood don't hide the rider. Two global
+    /// vectors a frame; the shader's test is a few math operations a pixel, cheap on an iPad.
+    /// </summary>
+    public static class ViewCut
+    {
+        static readonly int A = Shader.PropertyToID("_ViewCutA"), B = Shader.PropertyToID("_ViewCutB");
+        static bool on;
+
+        /// <summary>Cut leaves between cam and rider; radius is the cone's width at the rider (meters).</summary>
+        public static void Set(Vector3 cam, Vector3 rider, float radius)
+        {
+            Shader.SetGlobalVector(A, new Vector4(cam.x, cam.y, cam.z, 1f));
+            Shader.SetGlobalVector(B, new Vector4(rider.x, rider.y, rider.z, radius));
+            on = true;
+        }
+
+        public static void Off()
+        {
+            if (!on) return;
+            Shader.SetGlobalVector(A, Vector4.zero);
+            on = false;
+        }
+    }
 }

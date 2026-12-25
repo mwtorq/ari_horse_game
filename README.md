@@ -774,6 +774,7 @@ Use those only for testing a branch.
 - **Camera that never looks through things:** the riding camera rises over fences, swings round building corners, drops below tree branches and comes in close in the barn, so walls, buildings, hills and leaves never block your view of the rider.
   When something comes between, the camera eases round it smoothly instead of jumping, and it holds its view rather than flicking back and forth past thin branches.
   Riding through woods, where leaves are all round, it drops low under the branches just off behind you, steers clear of trunks, and aims along the way you are going, so you can see ahead.
+  While you ride, leaves between the camera and you are not drawn, so a low branch never hides you.
   The angle you set with two fingers stays where you put it while you ride.
   The camera leaves it only to get round something in the way, and comes back to it once the way is clear.
   It also keeps the whole horse in view past porch beams and rails.

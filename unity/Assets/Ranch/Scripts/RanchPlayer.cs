@@ -337,6 +337,7 @@ namespace Ranch
             if (view != null && hasMoved)
             {
                 if (viewCam == null) viewCam = view.GetComponent<Camera>();
+                CameraView.ViewCut.Off();
                 // Off the horse, the near clip goes back to normal (riding under trees raises it, B1407).
                 if (CameraView.ViewComfort.NearWanted > 0.1f)
                 {
@@ -788,6 +789,8 @@ namespace Ranch
             view.rotation = Quaternion.LookRotation(viewSolver.LookPoint(camFocus, view.position) - view.position, Vector3.up);
             CameraView.ViewComfort.Apply(viewCam != null ? viewCam : (viewCam = view.GetComponent<Camera>()), viewSolver.FovAdd, dt);
             CameraView.ViewComfort.NearWanted = viewSolver.NearClip;
+            // Leaves between the camera and the rider are not drawn, so a low branch never hides you (B1407).
+            CameraView.ViewCut.Set(view.position, camFocus + Vector3.down * 0.4f, 1.25f);
             if (viewCam != null && !RanchHouse.CameraInside) viewCam.nearClipPlane = Mathf.Max(0.1f, viewSolver.NearClip);
         }
 
