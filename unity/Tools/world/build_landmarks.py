@@ -5514,6 +5514,34 @@ def lm_fire_in(m):
     return 30, 36, 18.5
 
 
+def hospital_bed(m, x, y, z, sx, cover="t_blue"):
+    """A ward bed, 2.0 x 0.95 along x with its head at sx: casters, a lift frame, a mattress raised at the head, a
+    pillow, a tucked blanket with a turned-down sheet, wooden end boards and steel side rails (B1487)."""
+    for u in (-0.8, 0.8):
+        for v in (-0.36, 0.36):
+            m.cyl("t_steel", (x + u, y + v - 0.02, z + 0.06), 0.06, 0.04, sides=12, rot=RXq(-90))
+            m.cyl("t_steel", (x + u, y + v, z + 0.08), 0.02, 0.16, sides=8)
+        m.box("t_steel", (x + u * 0.55, y, z + 0.35), (0.08, 0.3, 0.24))
+    m.box("t_steel", (x, y, z + 0.24), (1.75, 0.78, 0.05))
+    m.box("t_steel", (x, y, z + 0.48), (1.94, 0.88, 0.05))
+    th = math.radians(18)
+    m.box("t_white", (x - sx * 0.36, y, z + 0.575), (1.24, 0.9, 0.14))
+    hx, hz = 0.24 + 0.36 * math.cos(th), 0.575 + 0.36 * math.sin(th)
+    m.box("t_white", (x + sx * hx, y, z + hz), (0.76, 0.9, 0.14), rot=(0, -sx * th, 0))
+    m.box("t_white", (x + sx * (hx + 0.1), y, z + hz + 0.15), (0.36, 0.6, 0.11), rot=(0, -sx * th, 0))
+    m.box(cover, (x - sx * 0.42, y, z + 0.655), (1.1, 0.95, 0.03))
+    m.box("t_white", (x + sx * 0.05, y, z + 0.665), (0.2, 0.955, 0.035))
+    for v in (-1, 1):
+        m.box(cover, (x - sx * 0.42, y + v * 0.465, z + 0.56), (1.1, 0.02, 0.2))
+        for zz in (0.72, 0.86):
+            m.beam("t_steel", (x + sx * 0.12, y + v * 0.5, z + zz), (x + sx * 0.75, y + v * 0.5, z + zz), 0.025)
+        for u in (0.12, 0.43, 0.75):
+            m.beam("t_steel", (x + sx * u, y + v * 0.5, z + 0.48), (x + sx * u, y + v * 0.5, z + 0.87), 0.022)
+    for u, zc, hh in ((sx * 0.99, 0.76, 0.62), (-sx * 0.99, 0.64, 0.42)):
+        m.box("t_wood", (x + u, y, z + zc), (0.035, 0.92, hh))
+        m.box("t_steel", (x + u, y, z + zc + hh / 2 + 0.015), (0.05, 0.96, 0.03))
+
+
 @landmark("LmHospital", "City Hospital")
 def lm_hospital_in(m):
     m.box("t_plaster", (-8, 6, 15), (28, 22, 30))
@@ -5547,19 +5575,73 @@ def lm_hospital_in(m):
     m.box("t_green", (x1 - 0.06, -3.5, 3.4), (0.04, 3.0, 0.6))
     wall_x(m, "t_white", -0.5, x0, x1, 0.0, 4.6, 0.2, [(10.0, 2.2, 2.8), (19.0, 2.2, 2.8)])
     wall_x(m, "t_white", 8.5, x0, x1, 0.0, 4.6, 0.2, [(15.0, 2.2, 2.8)])
-    for k in range(4):                                            # ward: beds along both walls, curtain rails
-        for sx, bx in ((-1, x0 + 1.2), (1, x1 - 1.2)):
+    # B1487: the ward was slabs on dark blocks in a bare white room, with curtain rails hanging on nothing
+    for k in range(4):                                            # ward: beds along both walls, curtain tracks
+        for sx, bx, xw in ((-1, x0 + 1.25, x0), (1, x1 - 1.25, x1)):
             by = 1.5 + k * 1.8
-            m.box("t_iron", (bx, by, 0.35), (2.0, 0.95, 0.5))
-            m.box("t_white", (bx, by, 0.65), (2.0, 0.95, 0.12))
-            m.box("t_blue", (bx + sx * 0.2, by, 0.73), (1.4, 0.98, 0.05))
-            m.box("t_white", (bx + sx * 0.85, by, 0.76), (0.35, 0.6, 0.12))
-            m.box("t_iron", (bx - sx * 1.3, by, 2.4), (0.03, 1.6, 0.03))
-            m.box("t_plaster_rose" if k % 2 else "t_wall_sage", (bx - sx * 1.3, by - 0.5, 1.4), (0.03, 0.6, 1.9))
-            m.cyl("t_iron", (bx + sx * 0.6, by + 0.7, 0.0), 0.02, 1.8, sides=6)
-    m.box("t_white", (15.0, 12.0, 0.45), (2.0, 0.8, 0.9))                  # exam room: couch, cabinet, sink
+            hospital_bed(m, bx, by, 0.0, sx, "t_blue" if (k + sx) % 2 else "t_wall_sage")
+            m.box("t_wood", (xw - sx * 0.03, by, 1.55), (0.04, 1.3, 0.7))                  # headwall: panel, light, outlets
+            m.box("lamp_panel", (xw - sx * 0.09, by, 1.78), (0.08, 0.7, 0.07))
+            m.box("t_steel", (xw - sx * 0.06, by, 1.38), (0.03, 1.1, 0.09))
+            for q in range(4):
+                m.box("t_white", (xw - sx * 0.08, by - 0.42 + q * 0.28, 1.38), (0.012, 0.08, 0.06))
+            m.box("t_wood", (bx + sx * 0.9, by + 0.69, 0.36), (0.4, 0.34, 0.68))           # bedside cabinet
+            m.box("t_trim", (bx + sx * 0.9, by + 0.69, 0.715), (0.44, 0.38, 0.03))
+            m.box("t_wood_old", (bx + sx * 0.695, by + 0.69, 0.48), (0.012, 0.3, 0.02))
+            m.cyl("t_steel", (bx + sx * 0.9, by + 0.62, 0.73), 0.035, 0.11, sides=12, r1=0.04)
+            ty = by - 0.9                                                                  # the track, on ceiling rods
+            m.box("t_steel", (bx - sx * 0.02, ty, 2.5), (2.3, 0.03, 0.04))
+            for u in (-1.0, 1.0):
+                m.cyl("t_steel", (bx + u, ty, 2.5), 0.012, 2.08, sides=6)
+            cloth = "t_wall_blue" if k % 2 else "t_wall_sage"
+            for q in range(9):                                                             # drawn back in soft pleats
+                m.cyl(cloth, (xw - sx * (0.17 + q * 0.055), ty + (0.025 if q % 2 else -0.025), 0.32), 0.042, 2.16,
+                      sides=8, r1=0.034)
+            if k % 2:
+                chair(m, bx - sx * 0.1, by + 0.9, 0.0, rot=-sx * math.pi / 2, mat="t_blue")
+            else:                                                                          # drip stand
+                ix, iy = bx + sx * 0.45, by - 0.64
+                for a in range(5):
+                    c_, s_ = math.cos(a * 1.2566), math.sin(a * 1.2566)
+                    m.beam("t_steel", (ix, iy, 0.07), (ix + 0.13 * c_, iy + 0.13 * s_, 0.04), 0.02)
+                m.cyl("t_steel", (ix, iy, 0.05), 0.013, 1.85, sides=8)
+                m.box("t_steel", (ix, iy, 1.89), (0.24, 0.014, 0.014))
+                m.box("t_pane", (ix + 0.1, iy, 1.75), (0.11, 0.04, 0.2))
+                m.cyl("t_white", (ix + 0.1, iy, 1.2), 0.004, 0.46, sides=5)
+    desk(m, 15.0, 3.6, 0.0, w=2.8, d=0.75, h=1.0, mat="t_wood", top="t_trim", screens=1)   # the nurses' station
+    m.box("t_wall_sage", (15.0, 3.21, 0.5), (2.6, 0.03, 0.7))
+    m.box("t_steel", (15.0, 3.21, 0.06), (2.8, 0.04, 0.12))
+    text(m, "NURSES", 15.0, 3.18, 0.52, 0.24, "t_white", depth=0.01)
+    chair(m, 14.4, 4.5, 0.0, rot=0.0, mat="t_blue")
+    for q, mt in enumerate(("t_red", "t_blue", "t_green")):
+        m.box(mt, (15.9 + q * 0.07, 3.7, 1.2), (0.05, 0.24, 0.3))                         # chart folders
+    for sx, xw in ((-1, x0), (1, x1)):                                                     # sage dado round the ward
+        m.box("t_wall_sage", (xw - sx * 0.012, 4.0, 0.6), (0.024, 8.8, 1.2))
+    for yw, sg, gap in ((-0.4, 1, ((8.9, 11.1), (17.9, 20.1))), (8.4, -1, ((13.9, 16.1),))):
+        a = x0
+        for ga, gb in tuple(gap) + ((x1, x1),):
+            m.box("t_wall_sage", ((a + ga) / 2, yw + sg * 0.012, 0.6), (ga - a, 0.024, 1.2))
+            m.box("t_wood", ((a + ga) / 2, yw + sg * 0.03, 1.22), (ga - a, 0.05, 0.07))
+            a = gb
+    for k, px in enumerate((11.4, 18.6)):
+        painting(m, px, 8.38, 2.2, 1.5, 1.0, axis='x', sgn=-1, seed=9 + k * 3, frame="t_wood")
+    # exam room: a padded couch on a steel frame with a paper roll, a cabinet with doors, a sink with a tap
+    for u in (-0.85, 0.85):
+        for v in (-0.3, 0.3):
+            m.cyl("t_steel", (15.0 + u, 12.0 + v, 0.0), 0.025, 0.62, sides=8)
+    m.box("t_steel", (15.0, 12.0, 0.64), (1.96, 0.72, 0.05))
+    m.box("t_steel", (15.0, 12.0, 0.2), (1.7, 0.6, 0.03))
+    m.box("t_blue", (15.0, 12.0, 0.72), (2.0, 0.76, 0.11))
+    m.box("t_white", (15.0, 12.0, 0.782), (1.98, 0.5, 0.012))
+    m.cyl("t_white", (15.95, 11.75, 0.85), 0.055, 0.5, sides=12, rot=RXq(-90))
     m.box("t_white", (x1 - 0.4, 12.5, 0.9), (0.5, 2.0, 1.8))
-    m.box("t_iron", (x0 + 0.35, 12.0, 0.9), (0.5, 0.8, 0.1))
+    for q in range(4):
+        m.box("t_trim", (x1 - 0.66, 11.75 + q * 0.5, 0.92), (0.02, 0.46, 1.62))
+        m.box("t_steel", (x1 - 0.685, 11.75 + q * 0.5 + (0.17 if q % 2 == 0 else -0.17), 1.0), (0.02, 0.02, 0.18))
+    m.box("t_white", (x0 + 0.35, 12.0, 0.42), (0.5, 0.8, 0.84))
+    m.box("t_steel", (x0 + 0.35, 12.0, 0.86), (0.54, 0.84, 0.04))
+    m.cyl("t_steel", (x0 + 0.16, 12.0, 0.88), 0.015, 0.24, sides=8)
+    m.beam("t_steel", (x0 + 0.16, 12.0, 1.11), (x0 + 0.36, 12.0, 1.09), 0.025)
     for x, y in ((14, -9.0), (15, 2.0), (15, 10.0)):
         pendant(m, x, y, 4.6, drop=0.4, shade="t_white")
     # lobby detail (realism pass): a sage wainscot, signs, a TV and magazines, vending, wheelchairs, IV stands
@@ -5584,9 +5666,6 @@ def lm_hospital_in(m):
         m.box("t_blue", (wx, -14.3, 0.5), (0.5, 0.5, 0.06)); m.box("t_blue", (wx, -14.05, 0.8), (0.5, 0.05, 0.5))
         for s in (-1, 1):
             m.cyl("g_black", (wx + s * 0.28, -14.3, 0.32), 0.3, 0.03, sides=12, rot=Matrix.Rotation(math.radians(90), 4, 'Y'))
-    for k in range(4):
-        m.cyl("t_iron", (x0 + 0.5 + (k % 2) * (x1 - x0 - 1.0), 2.3 + (k // 2) * 3.6, 0.0), 0.02, 1.9, sides=6)
-        m.box("t_glass", (x0 + 0.5 + (k % 2) * (x1 - x0 - 1.0), 2.3 + (k // 2) * 3.6, 1.75), (0.12, 0.05, 0.2))
     # second pass: suspended tile ceilings with lit panels in every room, wall handrails and corner guards, a
     # colored floor line from reception to the ward, a wall clock and two calm landscape prints in the waiting room
     for ya, yb in ((y0, -0.6), (-0.4, 8.4), (8.6, y1)):
@@ -5840,7 +5919,7 @@ def lm_mall_in(m):
 def lm_courthouse_in(m):
     m.box("t_stone", (0, 3, 1.0), (46, 30, 2.0))
     x0, x1, y0, y1 = hall(m, "LmCourthouse", 40, 24, 2.0, 13.6, [(0.0, 3.0, 5.0), (-7.0, 2.0, 3.6), (7.0, 2.0, 3.6)],
-                          outer="t_stone", inner="t_ashlar", floor="t_floor_check", ceil="t_ceiling", T=0.6, cy=4.0,
+                          outer="t_stone", inner="t_wall_blue", floor="t_floor_check", ceil="t_ceiling", T=0.6, cy=4.0,   # B1485: civic slate-blue plaster, not the cathedral's stone
                           top=0.4, base="t_stone", lamps=[(0, 4, 9.0), (-13, 4, 6.0), (13, 4, 6.0)])
     _COLS(m, "t_stone", -12, 12, -10.5, 2, 12, 6, 0.6)
     m.box("t_stone", (0, -10.5, 14.4), (28, 3.2, 0.8))
@@ -5856,7 +5935,7 @@ def lm_courthouse_in(m):
         m.box("t_stone", (0, -13 - 0.45 * k, top / 2), (22, 0.9, top))
     Z = 2.0
     for sx in (-1, 1):
-        wall_y(m, "t_ashlar", sx * 8.0, y0, y1, Z, Z + 13.6, 0.4, [(2.0, 2.4, 3.2), (10.0, 2.4, 3.2)])   # B1467: cut stone halls
+        wall_y(m, "t_wall_blue", sx * 8.0, y0, y1, Z, Z + 13.6, 0.4, [(2.0, 2.4, 3.2), (10.0, 2.4, 3.2)])   # B1485 (was B1467 ashlar)
     # the hall: a statue of Justice on a plinth, benches
     m.box("t_plaster", (0, 6.0, Z + 0.6), (1.6, 1.6, 1.2))
     m.box("t_trim", (0, 6.0, Z + 1.22), (1.8, 1.8, 0.08))
@@ -5866,15 +5945,24 @@ def lm_courthouse_in(m):
     for sx in (-1, 1):
         xi = sx * 7.78
         segs_ = [(y0, 0.8), (3.2, 8.8), (11.2, y1)]
-        for ya, yb in segs_:
-            m.box("t_wood", (xi, (ya + yb) / 2, Z + 1.5), (0.04, yb - ya, 3.0))
-            m.box("t_trim", (xi - sx * 0.03, (ya + yb) / 2, Z + 3.02), (0.06, yb - ya, 0.1))
+        for ya, yb in segs_:                                       # B1485: tall dark walnut panelling to 4 m
+            m.box("t_wood_old", (xi, (ya + yb) / 2, Z + 2.0), (0.04, yb - ya, 4.0))
+            m.box("t_wood", (xi - sx * 0.03, (ya + yb) / 2, Z + 4.04), (0.08, yb - ya, 0.12))
+            m.box("t_wood", (xi - sx * 0.025, (ya + yb) / 2, Z + 1.0), (0.05, yb - ya, 0.08))
+            m.box("t_wood", (xi - sx * 0.025, (ya + yb) / 2, Z + 0.08), (0.05, yb - ya, 0.16))
+            n_ = max(1, int(round((yb - ya) / 1.2)))
+            for q in range(n_ + 1):
+                m.box("t_wood", (xi - sx * 0.025, ya + (yb - ya) * q / n_, Z + 2.0), (0.05, 0.08, 4.0))
         for py in (-4.5, 6.0, 14.0):
             if y0 < py < y1:
                 m.box("t_plaster", (sx * 7.6, py, Z + 6.8), (0.35, 0.7, 13.6))
         m.box("t_trim", (sx * 7.7, (y0 + y1) / 2, Z + 13.3), (0.3, y1 - y0, 0.4))
-    m.box("t_wood", (0, y1 - 0.03, Z + 1.5), (15.6, 0.04, 3.0))
-    m.box("t_trim", (0, y1 - 0.06, Z + 3.02), (15.6, 0.06, 0.1))
+    m.box("t_wood_old", (0, y1 - 0.03, Z + 2.0), (15.6, 0.04, 4.0))          # B1485: back wall panelling to 4 m
+    m.box("t_wood", (0, y1 - 0.06, Z + 4.04), (15.6, 0.08, 0.12))
+    for zz, hh_ in ((1.0, 0.08), (0.08, 0.16)):
+        m.box("t_wood", (0, y1 - 0.055, Z + zz), (15.6, 0.05, hh_))
+    for q in range(14):
+        m.box("t_wood", (-7.8 + q * 1.2, y1 - 0.055, Z + 2.0), (0.08, 0.05, 4.0))
     m.box("g_black", (0, y1 - 0.05, Z + 9.6), (9.0, 0.04, 1.0))
     text(m, "HALL OF JUSTICE", 0, y1 - 0.08, Z + 9.6, 0.62, "g_gold", depth=0.02)
     for wx in (-4.5, 4.5):
@@ -5910,7 +5998,7 @@ def lm_courthouse_in(m):
     m.box("g_gold", (0, 6.0 - 0.81, Z + 0.7), (0.8, 0.01, 0.2))
     text(m, "JUSTICE", 0, 6.0 - 0.82, Z + 0.7, 0.11, "g_black", depth=0.005)
     benches(m, -3.0, -2.0, Z, 2, gap=6.0)
-    runner(m, 0, 2.0, Z, 3.0, 14.0, field="t_red")                         # patterned, not a flat red sheet
+    runner(m, 0, 2.0, Z, 3.0, 14.0, field="t_blue")                        # B1485: woven blue, not the cathedral's red
     # courtroom (right): judge's bench up a step, witness stand, jury box, rail and gallery benches
     m.box("t_wood", (14.0, y1 - 1.4, Z + 0.25), (8.0, 2.6, 0.5))
     m.box("t_wood", (14.0, y1 - 1.8, Z + 1.0), (5.0, 0.9, 1.5))
@@ -6004,7 +6092,7 @@ def lm_opera_in(m):
                           ceil="t_white", T=0.3, cy=-14.5, top=0.4, base="t_stone", door_frame="g_gold",
                           lamps=[(-6, -15.2, 5.0), (6, -15.2, 5.0), (0, -12.0, 2.6)])
     m.box("t_wall_rose", (0, y1 - 0.03, Z + 3.5), (x1 - x0, 0.06, 7.0))
-    tile_floor(m, x0, x1, y0, y1, Z + 0.02, step=1.5, grout="t_trim", dots="g_black")   # marble; B1294 pale joints
+    tile_floor(m, x0, x1, y0, y1, Z + 0.02, step=1.5, grout="t_trim", dots="t_wood_old")   # marble; B1294 pale joints; B1486 walnut insets (black read as holes)
     runner(m, 0, -14.5, Z, 24.0, 2.9, field="t_red", border="t_wood_old", axis='x', motif_mat="t_wood_old",   # B1484: 2.9 m clears the slate insets at y0 + 6 (they showed as dark half-diamonds at its edge)
            inner_line=True)   # B1294: walnut border and lozenges outlined in gilt (black ones read as holes in Unity)
     # realism pass: a coffered ceiling with gilt bosses over the foyer and a panelled dado on the rose back wall
