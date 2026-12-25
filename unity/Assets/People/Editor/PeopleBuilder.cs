@@ -208,6 +208,9 @@ namespace People.EditorTools
             var t = Tex(baseMap);
             if (t) m.SetTexture("_BaseMap", t);
             var n = Tex(s.normalMap);
+            // The townsfolk's hair: strand relief from Tools/people/hair_strands.py (B1450).
+            if (n == null && baseMap != null && PeopleImportRules.IsTownHair(System.IO.Path.GetFileNameWithoutExtension(baseMap)))
+                n = Tex(baseMap.Replace("_col.png", "_nor.png"));
             if (n)
             {
                 m.SetTexture("_BumpMap", n);

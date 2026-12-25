@@ -19,7 +19,7 @@ namespace People.EditorTools
     {
         public const string StrandMap = "Town_HairCards_col.png";
         const float SurfaceDensity = 1800f;     // cards per square metre of hair shell
-        const int MaxSurface = 180, MaxTips = 90;
+        const int MaxSurface = 180, MaxTips = 90, MaxCrown = 110;
 
         public static void Add(GameObject go, string genDir, string artDir)
         {
@@ -68,6 +68,10 @@ namespace People.EditorTools
                 }
             }
 
+            Vector3 mean = Vector3.zero, top = v[0];
+            foreach (var p0 in v) { mean += p0; if (Vector3.Dot(p0 - top, -down) > 0f) top = p0; }
+            mean /= v.Length;
+
             // Surface cards, spread by area.
             int tc = tris.Length / 3;
             var area = new float[tc];
@@ -103,6 +107,33 @@ namespace People.EditorTools
                 k++;
             }
 
+            // Crown cards (B1450, second pass): lying flat on the top of the head and combed away from its highest
+            // point, down toward the sides and back, so the smooth top breaks into locks. None run toward the face.
+            int crown = 0, crownMax = Mathf.Clamp(surface / 2, 30, MaxCrown);
+            for (int tries = 0; crown < crownMax && tries < crownMax * 8; tries++)
+            {
+                float pick = R() * total;
+                int lo = 0, hi = tc - 1;
+                while (lo < hi) { int mid = (lo + hi) / 2; if (area[mid] < pick) lo = mid + 1; else hi = mid; }
+                int i0 = tris[lo * 3], i1 = tris[lo * 3 + 1], i2 = tris[lo * 3 + 2];
+                float r1 = R(), r2 = R();
+                if (r1 + r2 > 1f) { r1 = 1f - r1; r2 = 1f - r2; }
+                Vector3 p = v[i0] + (v[i1] - v[i0]) * r1 + (v[i2] - v[i0]) * r2;
+                Vector3 nn = (n[i0] + (n[i1] - n[i0]) * r1 + (n[i2] - n[i0]) * r2).normalized;
+                if (Vector3.Dot(nn, -down) <= 0.3f) continue;                  // the top only (the sides have their cards)
+                Vector3 away = p - top;
+                away -= nn * Vector3.Dot(away, nn);
+                if (away.magnitude < 0.015f * unit) continue;                  // not right at the whorl
+                Vector3 along = (away.normalized + (down - nn * Vector3.Dot(down, nn)) * 0.5f).normalized;
+                if (Vector3.Dot(along, front) > 0.4f) continue;                // nothing combed over the forehead
+                along = Quaternion.AngleAxis((R() - 0.5f) * 14f, nn) * along;
+                Vector3 side = Vector3.Cross(nn, along).normalized;
+                int near = r1 > 0.5f ? i1 : r2 > 0.5f ? i2 : i0;
+                Card(p + nn * (0.0015f + 0.0015f * R()) * unit, along, side, nn,
+                     (0.04f + 0.03f * R()) * unit, (0.008f + 0.006f * R()) * unit, 0f, bw[near]);
+                crown++;
+            }
+
             // Tip cards from the lower open edges of the shell (welded by position, so UV seams don't count as edges).
             var key = new Dictionary<Vector3Int, int>();
             var weld = new int[v.Length];
@@ -121,9 +152,6 @@ namespace People.EditorTools
                 }
             var open = new List<(int a, int b, int c)>();
             foreach (var x in edges.Values) if (x.count == 1) open.Add((x.a, x.b, x.third));
-            Vector3 mean = Vector3.zero;
-            foreach (var p0 in v) mean += p0;
-            mean /= v.Length;
             int tips = 0;
             float step = 0.016f * unit;
             foreach (var (a, b, c) in open)
@@ -180,7 +208,7 @@ namespace People.EditorTools
             bounds.Expand(0.3f * unit);
             r.localBounds = bounds;
             r.shadowCastingMode = ShadowCastingMode.Off;
-            Debug.Log($"[People] hair cards on {go.name}: {surface} on the shell, {tips} at the ends, {pos.Count} vertices");
+            Debug.Log($"[People] hair cards on {go.name}: {surface} on the shell, {crown} on the crown, {tips} at the ends, {pos.Count} vertices");
         }
     }
 }
