@@ -3274,7 +3274,7 @@ def ice_rink(m):
     for k in range(4):
         if k in (1, 2):
             continue
-        m.box("t_glass", (-6 + k * 4, -19.86, 2.2), (2.4, 0.06, 1.6))
+        m.box("t_pane", (-6 + k * 4, -19.86, 2.2), (2.4, 0.06, 1.6))       # clear windows (t_glass reads black)
     m.box("t_wood", (-4.5, -15.6, 0.75), (5.0, 0.7, 1.1))                  # skate counter
     for i in range(8):
         for j in range(4):
@@ -3292,6 +3292,13 @@ def ice_rink(m):
     m.cyl("t_iron", (hx1 - 0.5, -16.0, 1.3), 0.2, 0.45, sides=10)
     for k in range(6):
         m.box("t_blue", (3.0 + k * 0.55, hy0 + 0.3, 1.0), (0.5, 0.5, 1.6))
+        lx_ = 3.0 + k * 0.55                                              # locker doors: vents, a handle, a dark seam
+        for v in range(3):
+            m.box("g_black", (lx_, hy0 + 0.555, 1.6 + v * 0.06), (0.3, 0.01, 0.02))
+        m.box("t_iron", (lx_ + 0.15, hy0 + 0.56, 1.1), (0.03, 0.02, 0.12))
+        m.box("g_black", (lx_ + 0.275, hy0 + 0.553, 1.0), (0.012, 0.01, 1.6))
+    for q in range(3):
+        m.cyl("t_white", (hx1 - 0.6, -16.9 + q * 0.22, 1.32), 0.045, 0.1, sides=8)   # paper cups by the urn
     for k in range(6):                                                    # string lights across the front
         m.box("lamp_bulb", (-25 + k * 10, -12.0, 6.0), (0.25, 0.25, 0.25))
     # realism pass: a "SKATE HIRE" board, skates hung in pairs, rubber mats, a wood stove, a cocoa menu, mittens
