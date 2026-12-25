@@ -2497,6 +2497,24 @@
   },
   {
    "model": "Townsfolk_Abby",
+   "name": "M_Abby_HairStrands",
+   "baseMap": "Town_HairRibbon_col.png",
+   "normalMap": "",
+   "color": [
+    0.16,
+    0.1,
+    0.07,
+    1
+   ],
+   "smoothness": 0.35,
+   "alphaClip": 0.4,
+   "doubleSided": true,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Townsfolk_Abby",
    "name": "M_Abby_female_elegantsuit01_top",
    "baseMap": "Cast_female_elegantsuit01_212942_col.jpg",
    "normalMap": "",
@@ -2967,6 +2985,24 @@
    "model": "Townsfolk_Arianna",
    "name": "M_Arianna_Hair",
    "baseMap": "Cast_Hair_ponytail01_col.png",
+   "normalMap": "",
+   "color": [
+    0.1,
+    0.082,
+    0.068,
+    1
+   ],
+   "smoothness": 0.35,
+   "alphaClip": 0.4,
+   "doubleSided": true,
+   "transparent": false,
+   "hairTint": false,
+   "variants": []
+  },
+  {
+   "model": "Townsfolk_Arianna",
+   "name": "M_Arianna_HairStrands",
+   "baseMap": "Town_HairRibbon_col.png",
    "normalMap": "",
    "color": [
     0.1,
