@@ -1171,17 +1171,20 @@ def dress_form(m, x, y, z, dress, yaw=0.0, skirt=True):
     m.cyl("t_iron", (x, y, z), 0.2, 0.03, sides=12)
     m.cyl("g_gold", (x, y, z + 0.03), 0.018, 0.75, sides=6)
     if skirt:
-        m.cyl(dress, (x, y, z + 0.5), 0.3, 0.55, sides=14, r1=0.16)
+        # B1366: a flared skirt in four bands, round enough not to look cut from facets
+        for z0, h, r0, r1 in ((0.42, 0.08, 0.31, 0.3), (0.5, 0.18, 0.3, 0.26), (0.68, 0.18, 0.26, 0.21), (0.86, 0.14, 0.21, 0.17)):
+            m.cyl(dress, (x, y, z + z0), r0, h, sides=32, r1=r1)
+        m.cyl("t_trim", (x, y, z + 0.415), 0.315, 0.012, sides=32)                  # hem
     else:
         for e in (-0.09, 0.09):
             m.cyl(dress, (x + math.cos(yaw) * e, y + math.sin(yaw) * e, z + 0.08), 0.075, 0.95, sides=8, r1=0.09)
-    m.cyl(dress, (x, y, z + 1.0), 0.17, 0.12, sides=14, r1=0.14)
-    m.cyl(dress, (x, y, z + 1.12), 0.14, 0.2, sides=14, r1=0.18)
-    m.cyl(dress, (x, y, z + 1.32), 0.18, 0.12, sides=14, r1=0.2)
-    m.box(dress, (x, y, z + 1.47), (0.44, 0.2, 0.08), rot=(0, 0, yaw))
-    m.cyl("t_trim", (x, y, z + 1.5), 0.045, 0.1, sides=8)
-    m.cyl("t_trim", (x, y, z + 1.6), 0.07, 0.1, sides=10, r1=0.09)
-    m.cyl("t_trim", (x, y, z + 1.7), 0.09, 0.08, sides=10, r1=0.06)
+    m.cyl(dress, (x, y, z + 1.0), 0.17, 0.12, sides=28, r1=0.14)
+    m.cyl(dress, (x, y, z + 1.12), 0.14, 0.2, sides=28, r1=0.18)
+    m.cyl(dress, (x, y, z + 1.32), 0.18, 0.12, sides=28, r1=0.19)
+    m.cyl(dress, (x, y, z + 1.44), 0.19, 0.06, sides=28, r1=0.12)               # B1366: rounded shoulders, not a box
+    m.cyl("t_trim", (x, y, z + 1.5), 0.045, 0.1, sides=16)
+    for z0, h, r0, r1 in ((1.6, 0.05, 0.06, 0.08), (1.65, 0.07, 0.08, 0.09), (1.72, 0.06, 0.09, 0.07), (1.78, 0.04, 0.07, 0.03)):
+        m.cyl("t_trim", (x, y, z + z0), r0, h, sides=20, r1=r1)                 # B1366: a rounder egg head
 
 
 def _city_clothing(g, rows, hw, hd, fl, cols, H, WT, CEIL):

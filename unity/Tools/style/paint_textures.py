@@ -227,24 +227,36 @@ def rich(path, out_dir, r, sharpen, sat, contrast):
             w = paint + (w - paint) * (0.32 if "barn_red" in name else 0.28 if any(k in name for k in ("siding", "fence", "trim", "shutter")) else 0.5)
         rgb = Image.fromarray(np.clip(w, 0, 255).astype(np.uint8), "RGB")
     if "bark" in name:
-        # Bark drawn from scratch, as the reference games draw trunks: a smooth warm brown with long, crisp
-        # upright strokes in a darker and a lighter brown. Tiles in both directions.
+        # Bark drawn from scratch, as the reference games draw trunks: a smooth warm brown with long upright
+        # strokes in a darker and a lighter brown. Drawn at twice the size and scaled down so stroke edges are
+        # soft (drawn at size, the hard-edged slabs read as blocky up close), with many thinner, tapered strokes
+        # over a soft upright grain. Tiles in both directions.
         import random
         rnd = random.Random(7)
         n = rgb.size[0]
-        im3 = Image.new("RGB", (n * 3, n * 3), (112, 80, 54))
+        S = 2
+        N = n * S
+        base = np.full((N, N, 3), (112, 80, 54), np.float32)
+        grain = np.asarray(wrapped(Image.fromarray((np.random.RandomState(8).rand(N // 64, N // 8) * 255).astype(np.uint8), "L")
+                                   .resize((N, N), Image.BICUBIC).convert("RGB"), 32, lambda im: im.filter(ImageFilter.GaussianBlur(6))),
+                           np.float32)[..., 0] / 255.0 - 0.5
+        base += grain[..., None] * np.array([12, 9, 6], np.float32)
+        im3 = Image.fromarray(np.clip(np.tile(base, (3, 3, 1)), 0, 255).astype(np.uint8), "RGB")
         from PIL import ImageDraw
         dr = ImageDraw.Draw(im3)
-        for _ in range(150):
-            x, y = rnd.uniform(0, n), rnd.uniform(0, n)
-            ln, wd = n * rnd.uniform(0.10, 0.34), n * rnd.uniform(0.006, 0.016)
-            col = rnd.choice([(84, 58, 40), (92, 64, 44), (134, 100, 68), (126, 92, 62)])
-            lean = n * rnd.uniform(-0.012, 0.012)
-            for ox in (0, n, 2 * n):
-                for oy in (0, n, 2 * n):
-                    dr.polygon([(x + ox - wd, y + oy), (x + ox + wd, y + oy), (x + ox + lean + wd * 0.3, y + oy + ln),
-                                (x + ox + lean - wd * 0.3, y + oy + ln)], fill=col)
-        rgb = im3.resize((n * 3 // 1, n * 3 // 1)).crop((n, n, 2 * n, 2 * n))
+        for _ in range(210):
+            x, y = rnd.uniform(0, N), rnd.uniform(0, N)
+            ln, wd = N * rnd.uniform(0.10, 0.32), N * rnd.uniform(0.005, 0.012)
+            col = rnd.choice([(84, 58, 40), (92, 64, 44), (98, 70, 48), (134, 100, 68), (126, 92, 62)])
+            lean = N * rnd.uniform(-0.010, 0.010)
+            for ox in (0, N, 2 * N):
+                for oy in (0, N, 2 * N):
+                    # a long lens: pointed at both ends, widest a third of the way down
+                    dr.polygon([(x + ox, y + oy), (x + ox + wd, y + oy + ln * 0.33), (x + ox + lean + wd * 0.4, y + oy + ln * 0.8),
+                                (x + ox + lean, y + oy + ln), (x + ox + lean - wd * 0.4, y + oy + ln * 0.8),
+                                (x + ox - wd, y + oy + ln * 0.33)], fill=col)
+        im3 = im3.filter(ImageFilter.GaussianBlur(0.5 * S))
+        rgb = im3.resize((n * 3, n * 3), Image.LANCZOS).crop((n, n, 2 * n, 2 * n))
     if "slate_worn" in name:
         # the old roof: moss and dark stains out, an even warm gray, each slate still readable
         w = np.asarray(rgb, np.float32)

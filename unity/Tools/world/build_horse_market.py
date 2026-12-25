@@ -499,6 +499,24 @@ def paddocks(m):
         m.cyl("t_iron", (fx_, fy_, 1.28), 1.15, 0.05, sides=16, cap=False)
         slot((xa + xb) / 2 - 1.5, ya + 7.0, 0.6, 0.8)
         slot((xa + xb) / 2 + 2.5, yb - 9.5, -0.9, -0.3)
+        # B1352: a three-sided run-in shelter against the outer fence, open toward the paddock, straw inside
+        sg = -1 if alley_side == xb else 1                              # the outer side: -x for the west pens
+        ox = xa + 0.3 if sg < 0 else xb - 0.3
+        ix = ox - sg * 3.6                                              # the open front line
+        sy0, sy1 = yb - 7.5, yb - 1.5
+        smx, smy = (ox + ix) / 2, (sy0 + sy1) / 2
+        m.box("t_wood_old", (ox, smy, 1.2), (0.12, sy1 - sy0, 2.4))      # back wall
+        for yy in (sy0, sy1):
+            m.box("t_wood_old", (smx, yy, 1.05), (3.6, 0.12, 2.1))       # side walls
+        for k in range(int((sy1 - sy0) / 0.6)):
+            m.box("t_wood", (ox + sg * 0.07, sy0 + 0.3 + k * 0.6, 1.2), (0.04, 0.07, 2.4))   # battens outside
+        for yy in (sy0, smy, sy1):
+            m.box("t_wood", (ix, yy, 1.4), (0.16, 0.16, 2.8))           # front posts
+        m.box("t_wood", (ix, smy, 2.75), (0.18, sy1 - sy0 + 0.2, 0.2))   # header
+        ang = math.atan2(0.5, 3.6)                                      # lean roof, down to the back wall
+        m.box("t_corr", (smx, smy, 2.65), (3.9, sy1 - sy0 + 0.6, 0.08), rot=(0, sg * ang, 0))
+        m.box("t_timber", (smx, smy, 2.65 - 0.05), (3.8, sy1 - sy0 + 0.5, 0.01), rot=(0, sg * ang, 0))
+        m.box("t_hay", (smx, smy, 0.03), (3.4, sy1 - sy0 - 0.3, 0.03))  # straw bedding
     m.box("t_gravel", (-39.0, 39.5, 0.008), (4.0, 45.0, 0.016))          # the alley
 
 
