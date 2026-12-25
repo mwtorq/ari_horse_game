@@ -448,7 +448,7 @@ Each sport has a venue out in the countryside, with a host:
 - and nobody stands or sways in step with the person next to them.
 - The background townsfolk have calm, relaxed eyes, with the upper lids resting just over the iris instead of a wide-eyed stare.
 - Townsfolk and city people have matte skin, hair and clothes in daylight, with no wet or plastic sheen.
-  - The townsfolk's hair shows single strands, with loose locks of strand cards over it and hanging at its ends, instead of a smooth shell.
+  - The townsfolk's hair shows single strands, and its ends are cut into strand tips instead of a smooth edge.
 - Nobody's head tips over to one side as they talk.
 - Their hands rest in a loose, natural curl at their sides, fingers together and bent gently toward the palm and the thumb alongside.
 - Their hair has soft edges instead of hard cut-out strands, and stays full rather than thinning to wisps a few metres away.

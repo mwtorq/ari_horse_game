@@ -163,8 +163,9 @@ namespace People.EditorTools
                     relax.relaxFingers = false;
                     relax.Capture();
                 }
-                // Strand cards on the named townsfolk's hair shells (B1450); the background people's Rocketbox hair is cards already.
-                if (!bg) HairCards.Add(go, Gen, Art);
+                // Strand cards on the named townsfolk's hair shells (B1450) are off: the user found them unnatural ("Hair does
+                // not look natural now", Dec 25, 2026): they read as stray spikes past the outline and over the ears.
+                // HairCards.cs stays for a later, closer-fitting pass. if (!bg) HairCards.Add(go, Gen, Art);
                 CullWhenSmall(go);
                 PrefabUtility.SaveAsPrefabAsset(go, $"{PrefabDir}/{(bg ? "Background_" : "Townsfolk_")}{p.name}.prefab");
                 UnityEngine.Object.DestroyImmediate(go);
