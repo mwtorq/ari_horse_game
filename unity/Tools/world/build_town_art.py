@@ -5643,17 +5643,38 @@ def campfire():
 
 
 def desert_street(name, edged=True):
-    """A 10 m piece of the desert village's packed earth street (B1479): 7.2 m of earth darker than the sand, two
-    wheel ruts, and a broken row of edging stones each side (left off on the crossing piece). Runs along x; the top
+    """A 10 m piece of the desert village's packed earth street (B1479): about 7 m of earth a shade darker than the sand with
+    ragged edges, two broken wheel ruts, and a broken row of edging stones each side (left off on the crossing piece). Runs along x; the top
     is 3 cm above the origin, laid on the flat village ground."""
     import random as _r
     rng = _r.Random(1479 + (0 if edged else 7))
     m = Mesh(name)
     L, half = 10.0, 3.6
-    m.box("t_street_dirt", (0, 0, -0.07), (L, 2 * half, 0.2))
-    for y in (-0.85, 0.85):                                            # wheel ruts, a little apart from the middle
-        m.box("t_street_rut", (0, y + rng.uniform(-0.03, 0.03), 0.033), (L, 0.36, 0.01))
-    m.box("t_street_rut", (0, 0, 0.032), (L, 0.5, 0.008))              # hoof-worn middle
+    core = half - 0.45
+    m.box("t_street_dirt", (0, 0, -0.07), (L, 2 * core, 0.2))       # top 3 cm up
+    for sgn in (-1, 1):                                               # ragged edges: earth patches of uneven width
+        x = -L / 2
+        while x < L / 2 - 0.05:
+            w = min(rng.uniform(0.5, 1.4), L / 2 - x)
+            reach = rng.uniform(0.15, 0.75) if edged else rng.uniform(0.05, 0.9)
+            y0 = sgn * (core + reach / 2 - 0.05)
+            m.box("t_street_dirt", (x + w / 2, y0, -0.071), (w + 0.1, reach + 0.1, 0.2), rot=(0, 0, rng.uniform(-0.06, 0.06)))
+            x += w
+    for y in (-0.85, 0.85):                                            # wheel ruts: broken, narrow, wandering a little
+        x = -L / 2
+        while x < L / 2 - 0.1:
+            w = min(rng.uniform(0.7, 1.6), L / 2 - x)
+            if rng.random() > 0.15:
+                m.box("t_street_rut", (x + w / 2, y + rng.uniform(-0.07, 0.07), 0.0315),
+                      (w, rng.uniform(0.16, 0.26), 0.004), rot=(0, 0, rng.uniform(-0.04, 0.04)))
+            x += w + rng.uniform(0.0, 0.25)
+    x = -L / 2                                                         # hoof-worn patches down the middle
+    while x < L / 2 - 0.3:
+        w = rng.uniform(0.4, 1.0)
+        if rng.random() > 0.35:
+            m.box("t_street_rut", (x + w / 2, rng.uniform(-0.12, 0.12), 0.031),
+                  (w, rng.uniform(0.25, 0.5), 0.003), rot=(0, 0, rng.uniform(-0.3, 0.3)))
+        x += w + rng.uniform(0.3, 1.0)
     if edged:
         for sgn in (-1, 1):
             x = -L / 2 + 0.2
