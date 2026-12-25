@@ -1740,13 +1740,13 @@ def glow(m, x, y, z, r, axis='z', sgn=1, layers=8):
             m.cyl("t_glowwash", (x, y + o, z), rr, 0.001, sides=20, rot=RXq(90))
 
 
-def glow_rect(m, x, y, z, w, d, layers=6):
-    """glow() for a long light (a strip or a row of panels): stacked warm see-through rectangles on the floor,
-    each sheet smaller on every side by the same step."""
+def glow_rect(m, x, y, z, w, d, layers=6, sgn=1):
+    """glow() for a long light (a strip or a row of panels): stacked warm see-through rectangles on the floor (or,
+    with sgn=-1, hanging under a ceiling), each sheet smaller on every side by the same step."""
     n = int(round(layers * 1.5))
     for k in range(n):
         g = 0.8 * min(w, d) * k / n
-        m.box("t_glowwash", (x, y, z + 0.012 + 0.002 * k), (w - g, d - g, 0.001))
+        m.box("t_glowwash", (x, y, z + sgn * (0.012 + 0.002 * k)), (w - g, d - g, 0.001))
 
 
 def shade(m, x, y, z, w, d, layers=6, grow=0.12):
@@ -1993,6 +1993,7 @@ def dept_store(m):
         for j in range(int((BY - y0 - 1.5) / 4.0)):
             m.box("lamp_bulb", (x0 + 3.0 + i * 4.0, y0 + 2.5 + j * 4.0, GH - 0.02), (1.4, 1.4, 0.02))
             glow_rect(m, x0 + 3.0 + i * 4.0, y0 + 2.5 + j * 4.0, 0.08, 3.0, 3.0, layers=4)   # B1038: a soft pool under each panel
+            glow_rect(m, x0 + 3.0 + i * 4.0, y0 + 2.5 + j * 4.0, GH - 0.03, 2.6, 2.6, layers=4, sgn=-1)   # and on the ceiling
     for xx, ww in ((x0 + 0.1 + (x1 - x0) / 2 - 0.1, x1 - x0 - 0.2),):
         m.box("t_wood_old", (0, BY - 0.13, 0.15), (ww, 0.06, 0.3))
     for gx in (-16.5, -5.5, 5.5, 16.5):                                   # square columns on a grid
@@ -2095,6 +2096,16 @@ def dept_store(m):
     for sx, xw in ((-1, x0 + 0.04), (1, x1 - 0.04)):
         wainscot(m, 'y', xw, y0, BY, 0.0, h=1.1, sgn=-sx)
     wainscot(m, 'x', y0 + 0.04, x0, x1, 0.0, h=1.1, sgn=1, gaps=[(x, dw + 0.4) for x, dw, dh in doors])
+    # B1038: the back wall of the sales floor finished like the side walls (Unity stills: bare above the shelves):
+    # a panelled dado with the doorways cut out, a cornice, and a moulded frame round each print
+    wainscot(m, 'x', BY - 0.12, x0, x1, 0.0, h=1.1, sgn=-1, gaps=[(-18.0, 2.0), (-2.0, 2.4), (12.0, 2.8)])
+    m.box("t_trim", (0, BY - 0.3, GH - 0.15), (x1 - x0, 0.4, 0.3))
+    for k in range(3):
+        px = -6 + k * 6
+        for dz in (-0.75, 0.75):
+            m.box("t_trim", (px, BY - 0.13, 3.6 + dz), (3.0, 0.05, 0.08))
+        for dx in (-1.5, 1.5):
+            m.box("t_trim", (px + dx, BY - 0.13, 3.6), (0.08, 0.05, 1.58))
     for gy in (-10.0, 1.0):
         m.box("t_trim", (0, gy, GH - 0.22), (x1 - x0, 0.5, 0.44))
     for sx, xw in ((-1, x0), (1, x1)):
@@ -2307,6 +2318,40 @@ def tv_tower(m):
     m.cyl("g_gold", (0, 0, 4.62), 4.38, 0.04, sides=20)
     desk(m, -6.0, -3.0, 1.0, w=3.0, d=0.8, h=1.1, mat="t_red", top="t_white", screens=2)
     m.box("t_red", (6.2, 1.0, 1.55), (0.6, 5.0, 1.1))                     # souvenir shop counter and shelves
+    # B1287: the two red counters read as plain boxes in Unity run 51701679494: a steel kick plinth, white-framed
+    # panels and a brass name plate on their visitor sides, a white top on the souvenir counter, and snow globes,
+    # model towers and a postcard stand on it
+    m.box("t_steel", (-6.0, -3.0 - 0.41, 1.08), (3.0, 0.03, 0.16))
+    for q in range(3):
+        px = -7.0 + q * 1.0
+        for dz in (1.28, 1.92):
+            m.box("t_white", (px, -3.0 - 0.415, dz), (0.86, 0.02, 0.05))
+        for e in (-1, 1):
+            m.box("t_white", (px + e * 0.405, -3.0 - 0.415, 1.6), (0.05, 0.02, 0.6))
+    m.box("g_gold", (-6.0, -3.0 - 0.42, 1.98), (1.2, 0.01, 0.14))
+    text(m, "TICKETS", -6.0, -3.0 - 0.43, 1.98, 0.09, "g_black", depth=0.005)
+    m.box("t_white", (6.2, 1.0, 2.13), (0.72, 5.1, 0.06))                       # counter top
+    m.box("t_steel", (6.2 - 0.31, 1.0, 1.08), (0.03, 5.0, 0.16))
+    for q in range(5):
+        py = 1.0 - 2.0 + q * 1.0
+        for dz in (1.28, 1.92):
+            m.box("t_white", (6.2 - 0.315, py, dz), (0.02, 0.86, 0.05))
+        for e in (-1, 1):
+            m.box("t_white", (6.2 - 0.315, py + e * 0.405, 1.6), (0.02, 0.05, 0.6))
+    for q in range(4):                                                         # snow globes
+        gy = -0.8 + q * 0.5
+        m.cyl("t_wood_old", (6.2, gy, 2.16), 0.07, 0.05, sides=10)
+        m.cyl("t_white", (6.2, gy, 2.21), 0.055, 0.03, sides=10)
+        m.cyl("t_pane", (6.2, gy, 2.21), 0.065, 0.12, sides=12, r1=0.03)
+    for q in range(3):                                                         # model towers
+        ty_ = 1.4 + q * 0.4
+        m.cyl("t_steel", (6.2, ty_, 2.16), 0.05, 0.02, sides=8)
+        m.cyl("t_white", (6.2, ty_, 2.18), 0.018, 0.32, sides=8, r1=0.008)
+        m.cyl("t_red", (6.2, ty_, 2.4), 0.04, 0.04, sides=8)
+    m.cyl("t_steel", (6.2, 3.0, 2.16), 0.015, 0.6, sides=6)                    # postcard stand
+    for q in range(3):
+        for e in (-1, 1):
+            m.box(("t_blue", "t_green", "g_orange")[q], (6.2 - e * 0.04, 3.0, 2.3 + q * 0.15), (0.01, 0.14, 0.1))
     shelves(m, 8.4, 1.0, 1.0, w=4.0, h=2.2, axis='y', seed=171)
     lobby_steps(m, 0, -12.0, 3.2, 1.0)
     for k in range(4):
@@ -3726,7 +3771,7 @@ def ice_rink(m):
     # hole in the floor in Unity still run 51701679494
     m.box("g_leather", (0, -16.5, 0.215), (14.0, 1.2, 0.02))
     for q in range(8):
-        m.box("c_dark", (0, -16.5 - 0.525 + q * 0.15, 0.228), (13.9, 0.05, 0.012))
+        m.box("g_leather", (0, -16.5 - 0.525 + q * 0.15, 0.232), (13.9, 0.06, 0.02))
     # B1270 (Unity still: rough barn planks floor to ceiling): a panelled oak dado and warm cream plaster above,
     # with a picture rail, so the hut reads as a warm skate shop, not a barn
     ZD = 0.2 + 1.1
@@ -5366,12 +5411,34 @@ def lm_courthouse_in(m):
         m.box("t_trim", (wx, y1 - 0.05, Z + 6.2), (2.0, 0.04, 4.8))
         m.box("lamp_glass", (wx, y1 - 0.08, Z + 6.2), (1.7, 0.03, 4.5))
         m.box("t_trim", (wx, y1 - 0.1, Z + 6.2), (0.06, 0.03, 4.5))
-    m.cyl("t_white", (0, 6.0, Z + 1.2), 0.35, 1.6, sides=12, r1=0.25)
-    m.cyl("t_white", (0, 6.0, Z + 2.8), 0.2, 0.35, sides=10)
-    m.box("g_gold", (0, 6.0, Z + 3.3), (1.4, 0.05, 0.05))
-    for s in (-1, 1):
-        m.cyl("g_gold", (s * 0.7, 6.0, Z + 2.85), 0.22, 0.04, sides=10)
-        m.box("g_gold", (s * 0.7, 6.0, Z + 3.1), (0.02, 0.02, 0.4))
+    # B1289: Justice as a robed marble figure (she was a cylinder with a drum for a head and a gold bar in Unity
+    # still run 51701679494): a smooth robe that flares to the plinth, shoulders, a head with a gold blindfold, one
+    # arm raised with brass scales and the other holding a sword point down
+    jz = Z + 1.26
+    prof = [(0.0, 0.42), (0.1, 0.4), (0.5, 0.33), (0.95, 0.26), (1.2, 0.22), (1.45, 0.27), (1.6, 0.25), (1.7, 0.1),
+            (1.78, 0.07), (1.84, 0.12), (1.98, 0.13), (2.1, 0.1), (2.16, 0.0)]
+    fine = []
+    for (h0, r0), (h1, r1) in zip(prof, prof[1:]):
+        for q in range(3):
+            t = q / 3
+            fine.append((h0 + (h1 - h0) * t, r0 + (r1 - r0) * (1 - math.cos(math.pi * t)) / 2))
+    fine.append(prof[-1])
+    m.lathe("t_white", [(Vector((0, 6.0, jz + h)), r) for h, r in fine], sides=28)
+    m.cyl("g_gold", (0, 6.0, jz + 1.95), 0.135, 0.05, sides=20)                   # blindfold
+    rod(m, "t_white", (0.22, 6.0, jz + 1.55), (0.42, 6.0, jz + 1.95), 0.06, 0.05, sides=10)    # raised arm
+    rod(m, "t_white", (0.42, 6.0, jz + 1.95), (0.46, 6.0, jz + 2.3), 0.05, 0.04, sides=10)
+    rod(m, "g_gold", (0.46, 6.0, jz + 2.32), (0.46, 6.0, jz + 2.42), 0.012, 0.012, sides=6)
+    m.box("g_gold", (0.46, 6.0, jz + 2.42), (0.9, 0.03, 0.03))                    # the beam of the scales
+    for e in (-1, 1):
+        for q in (-1, 1):
+            rod(m, "g_gold", (0.46 + e * 0.43, 6.0, jz + 2.42), (0.46 + e * 0.43 + q * 0.1, 6.0, jz + 2.12), 0.005, 0.005, sides=4)
+        m.cyl("g_gold", (0.46 + e * 0.43, 6.0, jz + 2.08), 0.13, 0.04, sides=16, r1=0.1)   # pans
+    rod(m, "t_white", (-0.22, 6.0, jz + 1.55), (-0.32, 6.0, jz + 1.05), 0.06, 0.05, sides=10)  # lowered arm
+    rod(m, "g_gold", (-0.34, 6.0, jz + 1.2), (-0.34, 6.0, jz + 0.1), 0.025, 0.006, sides=6)    # sword blade
+    m.box("g_gold", (-0.34, 6.0, jz + 1.08), (0.04, 0.22, 0.03))                  # its cross guard
+    m.box("t_wood_old", (0, 6.0, Z + 0.05), (1.75, 1.75, 0.1))                    # plinth foot
+    m.box("g_gold", (0, 6.0 - 0.81, Z + 0.7), (0.8, 0.01, 0.2))
+    text(m, "JUSTICE", 0, 6.0 - 0.82, Z + 0.7, 0.11, "g_black", depth=0.005)
     benches(m, -3.0, -2.0, Z, 2, gap=6.0)
     runner(m, 0, 2.0, Z, 3.0, 14.0, field="t_red")                         # patterned, not a flat red sheet
     # courtroom (right): judge's bench up a step, witness stand, jury box, rail and gallery benches
@@ -5569,7 +5636,16 @@ def gallery_piece(m, x, y, z, k):
             rod(m, "statue", a_, b_, 0.07, sides=8)
     elif kind == 2:                                                # a smooth marble standing form that leans a little
         prof = [(0.0, 0.2), (0.15, 0.18), (0.45, 0.24), (0.75, 0.17), (1.0, 0.12), (1.2, 0.16), (1.38, 0.13), (1.5, 0.06), (1.55, 0.0)]
-        m.lathe("t_white", [(V((x + 0.06 * math.sin(h * 2.2), y, z + h)), r) for h, r in prof], sides=18)
+        # B1288: many fine rings (smoothly eased between the profile points) and 30 sides, so the flat-shaded form
+        # reads smooth instead of banded and faceted (Unity run 51723362761)
+        fine = []
+        for (h0, r0), (h1, r1) in zip(prof, prof[1:]):
+            for q in range(4):
+                t = q / 4
+                e = (1 - math.cos(math.pi * t)) / 2
+                fine.append((h0 + (h1 - h0) * t, r0 + (r1 - r0) * e))
+        fine.append(prof[-1])
+        m.lathe("t_white", [(V((x + 0.06 * math.sin(h * 2.2), y, z + h)), r) for h, r in fine], sides=30)
     elif kind == 3:                                                # a bronze horse's head on a stem
         m.cyl("statue", (x, y, z), 0.05, 0.4, sides=8)
         rod(m, "statue", (x, y + 0.05, z + 0.4), (x, y - 0.05, z + 0.95), 0.17, 0.13, sides=12)          # neck
@@ -5621,6 +5697,8 @@ def lm_gallery_in(m):
             m.cyl("g_black", (sx * (x1 - 1.2), -6.0 + k * 6.0, 7.1), 0.09, 0.3, sides=8)
     for k, (x, y) in enumerate(((0.0, 2.0), (0.0, 8.0), (-12.0, -4.0), (12.0, -4.0))):
         m.box("t_white", (x, y, 0.5), (1.0, 1.0, 1.0))
+        m.box("t_wood_old", (x, y, 0.04), (1.08, 1.08, 0.08))                # B1288: a dark plinth foot and a cap
+        m.box("t_trim", (x, y, 0.985), (1.06, 1.06, 0.04))
         gallery_piece(m, x, y, 1.0, k)                              # B1272: real sculpture shapes, not two sticks
     benches(m, -1.1, 5.0, 0.0, 1, gap=1.0)
     for x in (-15.0, -7.5, 0.0, 7.5, 15.0):                            # a rope barrier before the back wall
@@ -7058,7 +7136,7 @@ def arena_hall_in(m):
     for my in (-4.5, 4.5):                                               # two rubber mats at the stall ends
         m.box("g_leather", (-7.0, my, 0.03), (2.0, 1.6, 0.02))         # dark brown rubber (g_black read as a hole)
         for q in range(9):                                              # B1284: raised ribs, not a flat slab
-            m.box("c_dark", (-7.0, my - 0.72 + q * 0.18, 0.045), (1.9, 0.05, 0.012))
+            m.box("g_leather", (-7.0, my - 0.72 + q * 0.18, 0.05), (1.9, 0.06, 0.02))     # same rubber (dark read as a grate)
     # wheelbarrow (B1284: a tray that flares out, steel handles and legs, a wheel in front)
     m.box("t_green", (-6.5, y1 - 2.6, 0.38), (0.5, 0.8, 0.04))
     for e in (-1, 1):
