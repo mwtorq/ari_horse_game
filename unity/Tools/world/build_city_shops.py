@@ -382,7 +382,7 @@ def shell(m, w, d, wall, accent, solid, lay):
         m.box("t_trim", (0, sy * (idp / 2 - 0.05), CEIL - 0.07), (iw, 0.1, 0.12))
     for sx in (-1, 1):
         m.box("t_trim", (sx * (iw / 2 - 0.05), 0, CEIL - 0.07), (0.1, idp, 0.12))
-    if theme in ("grocery", "feed", "vet"):
+    if theme in ("grocery", "feed", "vet", "farrier"):                                  # farrier: B1181
         for k in range(-3, 4):
             x = k * 4.4
             if abs(x) > iw / 2 - 1.2:
@@ -618,6 +618,71 @@ def _city_tack(g, rows, hw, hd, fl, cols, H, WT, CEIL):
 shop_goods.THEMES["tack"] = _city_tack
 
 
+# ------------------------------------------------------------------ the city farrier supply (B1180)
+# Finn's had the town layout: plain wood tables with a few shoes and a plaid rug on a barn floor. A city farrier
+# supply is a trade counter: steel shelving bays stocked with horseshoes and tool boxes, anvils for sale on steel
+# stands between them, on a sealed concrete floor.
+_town_farrier = shop_goods.THEMES["farrier"]
+
+
+def _anvil(g, a):
+    g.box(a + Vector((0, 0, 0.06)), (0.28, 0.16, 0.12), 0.0, "iron")
+    g.box(a + Vector((0, 0, 0.16)), (0.12, 0.1, 0.1), 0.0, "iron")
+    g.box(a + Vector((0.04, 0, 0.25)), (0.4, 0.12, 0.08), 0.0, "iron")
+    g.lathe(a + Vector((0.36, 0, 0.21)), [(0.0, 0), (0.05, 0.0), (0.0, 0.08)], "iron", sides=8)
+
+
+def anvil(m, x, y, z, rz=0.0):
+    """A London-pattern anvil standing at (x, y, z), its horn toward +x: splayed feet, a narrow waist, a long
+    face with a step down to the table and a tapering round horn, and a hardy hole in the heel."""
+    R = Matrix.Rotation(rz, 3, 'Z')
+    P = lambda dx, dz: tuple(Vector((x, y, z)) + R @ Vector((dx, 0, dz)))
+    m.box("t_iron", P(0.0, 0.025), (0.42, 0.26, 0.05), rot=(0, 0, rz))                 # feet
+    m.box("t_iron", P(0.0, 0.075), (0.3, 0.19, 0.05), rot=(0, 0, rz))
+    m.box("t_iron", P(0.0, 0.15), (0.15, 0.12, 0.1), rot=(0, 0, rz))                  # waist
+    m.box("t_iron", P(-0.02, 0.215), (0.3, 0.15, 0.03), rot=(0, 0, rz))               # flare under the face
+    m.box("t_iron", P(-0.07, 0.265), (0.44, 0.15, 0.07), rot=(0, 0, rz))              # face and heel
+    m.box("t_iron", P(0.2, 0.25), (0.1, 0.13, 0.05), rot=(0, 0, rz))                  # the step (table)
+    rot = Matrix.Rotation(rz, 4, 'Z') @ Matrix.Rotation(math.pi / 2, 4, 'Y')
+    m.cyl("t_iron", P(0.25, 0.25), 0.055, 0.3, sides=12, r1=0.006, rot=rot)          # the horn
+    m.box("g_black", P(-0.23, 0.301), (0.03, 0.03, 0.004), rot=(0, 0, rz))            # hardy hole
+    m.box("t_trim", P(-0.07, 0.3005), (0.43, 0.14, 0.002), rot=(0, 0, rz))            # the polished face
+
+
+def _city_farrier(g, rows, hw, hd, fl, cols, H, WT, CEIL):
+    m = CUR.get("m")
+    if m is None or CUR.get("theme") != "farrier":
+        return _town_farrier(g, rows, hw, hd, fl, cols, H, WT, CEIL)
+    S = shop_goods
+    isl = S._islands(hw, fl)
+    S.LAYOUT["islands"] = []                                             # the town tables go; walls, corners, counter stay
+    _town_farrier(g, rows, hw, hd, fl, cols, H, WT, CEIL)
+    for i, c in enumerate(isl):
+        if (i + i // 2) % 2 == 0:
+            # an anvil for sale on an oak stump, on a concrete plinth (B1181: a real anvil shape)
+            m.box("c_concrete", (c.x, c.y, fl + 0.04), (0.9, 0.6, 0.08))
+            m.cyl("t_wood_old", (c.x, c.y, fl + 0.08), 0.23, 0.5, sides=14, r1=0.21)
+            for sx in (-1, 1):                                                  # iron bands round the stump
+                m.cyl("t_iron", (c.x, c.y, fl + 0.08 + (0.12 if sx < 0 else 0.4)), 0.235, 0.03, sides=14)
+            anvil(m, c.x, c.y, fl + 0.58)
+            cols.append((c.x, c.y, fl + 0.45, 0.9, 0.6, 0.9))
+        else:
+            # a steel shelving bay: four posts, three shelves of horseshoes and boxes
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    m.box("t_iron", (c.x + sx * 0.62, c.y + sy * 0.26, fl + 0.7), (0.04, 0.04, 1.4))
+            for z in (0.12, 0.62, 1.12):
+                m.box("t_iron", (c.x, c.y, fl + z), (1.28, 0.56, 0.025))
+                for k in range(5):
+                    g.horseshoe(c.x - 0.5 + k * 0.15, c.y - 0.12, fl + z + 0.17, -math.pi / 2)
+                for k in range(2):                                               # cartons of shoes
+                    m.box("g_tan", (c.x + 0.25 + k * 0.3, c.y + 0.04, fl + z + 0.11), (0.26, 0.4, 0.2))
+            cols.append((c.x, c.y, fl + 0.7, 1.3, 0.6, 1.4))
+
+
+shop_goods.THEMES["farrier"] = _city_farrier
+
+
 def main():
     GOODS_SRC = sys.argv[sys.argv.index("--") + 1:][3]
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -633,6 +698,8 @@ def main():
         lay = {}
         if theme != "hotel":
             lay = {"islands": grid(theme, w, d, theme == "grocery"), "isl_fixed": True}
+            if theme == "farrier":                      # B1100: sealed concrete floor, gray walls, no rug
+                lay.update(floor="c_concrete", wall="t_plaster", rug=False)
             if theme == "tack":                         # B1098: dark plank floor, sage walls, no rug
                 lay.update(floor="t_wood", wall="t_wall_sage", rug=False)
             if theme == "bakery":                       # B1097: a tiled floor, butter walls, no rug

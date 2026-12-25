@@ -538,7 +538,7 @@ namespace Trailer
             {
                 var r = new Rect(GameScreen.width * 0.2f, GameScreen.height * 0.2f, GameScreen.width * 0.6f, u * 2.6f);
                 GUI.color = new Color(0f, 0f, 0f, 0.55f);
-                GUI.DrawTexture(r, Texture2D.whiteTexture);
+                Ranch.RanchHud.Shape(r, Texture2D.whiteTexture);
                 GUI.color = Color.white;
                 Ranch.RanchHud.Label(r, said, note);
             }
@@ -548,7 +548,7 @@ namespace Trailer
         {
             Rect p = PanelRect();
             GUI.color = new Color(0f, 0f, 0f, 0.8f);
-            GUI.DrawTexture(p, Texture2D.whiteTexture);
+            Ranch.RanchHud.Shape(p, Texture2D.whiteTexture);
             GUI.color = Color.white;
             float pad = u * 0.9f, y = p.y + pad;
             Ranch.RanchHud.Label(new Rect(p.x, y, p.width, u * 1.8f), "Drive to", title);

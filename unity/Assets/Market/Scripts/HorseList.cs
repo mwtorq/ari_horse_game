@@ -130,7 +130,7 @@ namespace Market
             float w = Mathf.Min(RanchHud.PanelWidth(0.86f), GameScreen.safeArea.width * 0.98f), hgt = GameScreen.height * 0.86f;
             var p = new Rect(GameScreen.safeArea.x + (GameScreen.safeArea.width - w) / 2f, (GameScreen.height - hgt) / 2f, w, hgt);
             GUI.color = new Color(0f, 0f, 0f, 0.85f);
-            GUI.DrawTexture(p, Texture2D.whiteTexture);
+            Ranch.RanchHud.Shape(p, Texture2D.whiteTexture);
             GUI.color = Color.white;
             float pad = u * 0.9f, y = p.y + pad;
             RanchHud.Label(new Rect(p.x, y, p.width, u * 1.8f), "Your horses (" + rows.Count + ")", title);
@@ -176,7 +176,7 @@ namespace Market
                 else if (RanchHud.Button(new Rect(bx, y + (rowH - u * 0.5f - sh) / 2f, sellW, sh), "Sell", button)) confirm = r.horse;
                 y += rowH;
                 GUI.color = new Color(1f, 1f, 1f, 0.18f);
-                GUI.DrawTexture(new Rect(p.x + pad, y - u * 0.25f, p.width - pad * 2f, 1f), Texture2D.whiteTexture);
+                Ranch.RanchHud.Shape(new Rect(p.x + pad, y - u * 0.25f, p.width - pad * 2f, 1f), Texture2D.whiteTexture);
                 GUI.color = Color.white;
             }
 

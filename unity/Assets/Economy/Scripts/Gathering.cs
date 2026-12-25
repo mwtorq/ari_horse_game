@@ -174,7 +174,7 @@ namespace Economy
                 float fade = Mathf.Clamp01((GlintRange - dist) / 6f);
                 GUI.color = new Color(1f, 1f, 1f, fade * (0.35f + 0.5f * pulse));
                 float sz = size * (0.85f + 0.15f * pulse);
-                GUI.DrawTexture(new Rect(sp.x - sz / 2f, GameScreen.height - sp.y - sz / 2f, sz, sz), Glint);
+                Ranch.RanchHud.Shape(new Rect(sp.x - sz / 2f, GameScreen.height - sp.y - sz / 2f, sz, sz), Glint);
             }
             GUI.color = Color.white;
         }

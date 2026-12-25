@@ -348,7 +348,7 @@ namespace Ranch
                 float w = Mathf.Min(Ranch.RanchHud.PanelWidth(0.62f), GameScreen.height * 1.15f), h = u * 15.5f;
                 var r = new Rect((GameScreen.width - w) / 2f, GameScreen.height * 0.2f, w, h);
                 GUI.color = new Color(0f, 0f, 0f, 0.62f);
-                GUI.DrawTexture(r, Texture2D.whiteTexture);
+                Ranch.RanchHud.Shape(r, Texture2D.whiteTexture);
                 GUI.color = Color.white;
                 Ranch.RanchHud.Label(new Rect(r.x, r.y + u * 0.4f, r.width, u * 1.8f), "Town notice board", title);
                 Ranch.RanchHud.Label(new Rect(r.x + u, r.y + u * 2.4f, r.width - u * 2f, r.height - u * 2.6f), Notice(), body);
