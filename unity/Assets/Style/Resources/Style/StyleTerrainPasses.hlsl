@@ -206,12 +206,6 @@ half3 StyleSideSplat(float3 pos, float2 uv0, half4 splatControl, half3 top)
              + STYLE_SIDE(_Splat3, r3, uvZ, gxZ, gyZ) * _DiffuseRemapScale3.rgb * splatControl.a;
     #undef STYLE_SIDE
     half3 side = lerp(sz, sx, fx);
-    // Tan-red banks (the Red Bluffs' sandstone, about 1.1-1.4 red to green) go a little deeper terracotta on
-    // their steep faces, so the carved sandstone ledges set into them blend in instead of standing out as
-    // darker patches. Pale sand (under about 1.05) and the canyon's deep red (over about 1.6) keep their color.
-    half rg = side.r / max(side.g, 0.02h);
-    half tan = smoothstep(1.06h, 1.16h, rg) * smoothstep(1.62h, 1.45h, rg);
-    side *= lerp(half3(1.0h, 1.0h, 1.0h), half3(0.93h, 0.70h, 0.60h), tan);
     return lerp(top, side, steep);
 }
 
@@ -596,6 +590,13 @@ void SplatmapFragment(
     albedo *= StyleRipple(inputData.positionWS);
     // Canyon walls (B449): steep red rock shows level bands of strata, a light and a dark layer in turn, as drawn
     // canyons are painted. Only on red ground (red well over green) and only where the slope is steep.
+    // Tan-red banks (the Red Bluffs' sandstone, about 1.1-1.4 red to green) go a deeper terracotta where the
+    // ground slopes (from about 18 degrees), so the carved sandstone ledges set into them blend in instead of
+    // standing out as darker patches. Pale sand (under about 1.05), flat ground and the canyon's deep red
+    // (over about 1.6) keep their color.
+    half rgTan = albedo.r / max(albedo.g, 0.02h);
+    half tanTone = smoothstep(1.06h, 1.16h, rgTan) * smoothstep(1.62h, 1.45h, rgTan) * smoothstep(0.95h, 0.86h, inputData.normalWS.y);
+    albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(0.93h, 0.70h, 0.60h), tanTone);
     half redrock = smoothstep(1.45h, 1.75h, albedo.r / max(albedo.g, 0.02h)) * smoothstep(0.82h, 0.55h, inputData.normalWS.y);
     // Layers of uneven thickness (two waves that never line up), dipping gently across the land; soft edges and
     // a small step in tone, so the wall reads as layered rock and not as stripes.
