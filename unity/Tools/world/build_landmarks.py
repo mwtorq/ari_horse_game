@@ -9,6 +9,7 @@ Blender front = -y (the main door), which is Unity +Z, as for the shops.
 """
 import json, math, os, sys
 import bpy  # noqa: F401  (provides mathutils)
+import bmesh
 from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -804,7 +805,7 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
     # security gate posts and a mat at each door
     title = LANDMARKS.get(name, (name, None))[0].upper()
     m.box("t_plaster", (0, ccy - cd / 2 - 0.05, HH - 0.9), (cw, 0.1, 1.0))
-    text(m, title[:16], 0, ccy - cd / 2 - 0.11, HH - 0.9, 0.38 if HH > 6 else 0.3, "g_gold", depth=0.02)
+    text(m, title[:20], 0, ccy - cd / 2 - 0.11, HH - 0.9, 0.38 if HH > 6 else 0.3, "g_gold", depth=0.02)
     for sx in (-1, 1):
         m.box("t_plaster", (sx * (cw / 2 - 0.3), ccy - cd / 2 - 0.05, HH / 2), (0.6, 0.1, HH))
     for k in range(4):                                                    # security gate posts in front of the lifts
@@ -933,8 +934,17 @@ def _glyphs(string, key, solid):
     bpy.context.scene.collection.objects.link(ob)
     dg = bpy.context.evaluated_depsgraph_get()
     me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
-    verts = [tuple(v.co) for v in me.vertices]
-    faces = [tuple(p.vertices) for p in me.polygons]
+    # B1425: Blender's text mesh leaves the caps and the sides as separate pieces, so the letters were not closed and
+    # the later normal recalculation turned many front faces inward (letters read as thin outlines, as the user saw at
+    # Union Station). Welding makes every letter a closed solid with its faces turned outward.
+    gb = bmesh.new()
+    gb.from_mesh(me)
+    bmesh.ops.remove_doubles(gb, verts=gb.verts, dist=1e-5)
+    bmesh.ops.recalc_face_normals(gb, faces=gb.faces)
+    gb.verts.index_update()
+    verts = [tuple(v.co) for v in gb.verts]
+    faces = [tuple(v.index for v in f.verts) for f in gb.faces]
+    gb.free()
     bpy.data.objects.remove(ob)
     bpy.data.curves.remove(cu)
     bpy.data.meshes.remove(me)
@@ -951,6 +961,68 @@ def _cap(key):
     return _CAP[key]
 
 
+# B1425 (user, Dec 24: "make sure all fonts/signs are actually legible with their colors/font"): each line of letters
+# finds the board it is mounted on, faces away from it (letters that faced into their board were seen from behind,
+# mirrored, as the hospital's RECEPTION was) and sits just in front of it; the board's material goes into
+# Data/sign_report.json, which Tools/world/sign_check.py checks for contrast in CI.
+SIGN_REPORT = []
+
+
+def _ray(tree, o, dirv, reach):
+    hit = tree.ray_cast(o, dirv, reach)
+    return (None, None, None) if hit[0] is None else (hit[3], hit[1], hit[2])   # distance, normal, face index
+
+
+def _face_board(m, x, y, z, yaw, hgt, string):
+    from mathutils.bvhtree import BVHTree
+    m.bm.faces.ensure_lookup_table()
+    tree = BVHTree.FromBMesh(m.bm)
+    f = Vector((math.sin(yaw), -math.cos(yaw), 0.0))          # the way the letters face
+    o = Vector((x, y, z))
+    reach = max(0.12, hgt * 0.5)
+    db, nb, ib = _ray(tree, o, -f, reach)                      # board behind, where it should be
+    df, nf, i_f = _ray(tree, o, f, reach)                      # board in front: the letters were built backwards
+    behind_ok = db is not None and nb.dot(f) > 0.0             # hit a face turned toward the letters
+    front_ok = df is not None and nf.dot(-f) > 0.0
+    flipped = False
+    if not behind_ok and front_ok:
+        yaw += math.pi
+        flipped = True
+        f, db, ib = -f, df, i_f
+        behind_ok = True
+    elif not behind_ok and df is not None and nf.dot(f) > 0.0:
+        o = o + f * df                                         # the line started inside its board: step out of it
+        db, ib, behind_ok = 0.0, i_f, True
+    back = None
+    if behind_ok:
+        o = o - f * (db - 0.003)                               # 3 mm proud of the board
+        back = m.mats[m.bm.faces[ib].material_index]
+    return yaw, o.y, o.x, (back, flipped)
+
+
+_INK_COLS = {}
+INKS = ("t_white", "g_black", "g_gold", "t_red", "t_blue")
+
+
+def _legible_ink(mat, back):
+    """The letters' paint, or, when it would barely show on its board (contrast under 3, as gold on cream plaster
+    does), the paint of INKS that stands out most."""
+    import sign_check
+    if not _INK_COLS:
+        _INK_COLS.update(sign_check.material_colors(os.path.normpath(os.path.join(DATA, "..", "..", ".."))))
+    bc = _INK_COLS.get(back) if back else sign_check.SKY
+    ic = _INK_COLS.get("sl_gold" if mat == "g_gold" else mat)
+    if bc is None or ic is None or sign_check.contrast(ic, bc) >= sign_check.MIN_LANDMARK:
+        return mat
+    return max(INKS, key=lambda k: sign_check.contrast(_INK_COLS.get("sl_gold" if k == "g_gold" else k, (0.5, 0.5, 0.5)), bc))
+
+
+def _report(m, string, ink, back, hgt):
+    back, flipped = back
+    SIGN_REPORT.append({"model": m.name, "text": string.strip(), "ink": ink, "back": back, "hgt": round(hgt, 2),
+                        "turned": flipped})
+
+
 def text(m, string, x, y, z, hgt, mat="t_white", vertical=False, depth=0.08, font=None, yaw=0.0):
     """Sign lettering on a wall facing -y, capitals hgt tall, centred at (x, z) (B1191: real type, see TEXT_FONT).
     The line is never wider than the old block letters were (wide faces are narrowed to fit), so every sign still
@@ -963,10 +1035,16 @@ def text(m, string, x, y, z, hgt, mat="t_white", vertical=False, depth=0.08, fon
     old_w = n * hgt / 7.0 * 5 + (n - 1) * gap           # width of the old 5 x 7 block line
     solid = True
     sc = hgt / _cap(key)
+    yaw, y, x, back = _face_board(m, x, y, z, yaw, hgt, string)
+    mat = _legible_ink(mat, back[0])
+    ink = mat
     if hgt >= GLOW_HGT and mat in GLOW_MAT:           # name signs light up at night (B1420): same paint, own material
         mat = GLOW_MAT[mat]
+    elif mat == "g_gold":
+        mat = "t_goldleaf"                         # B1425: matte gold leaf (metal gold reads black indoors)
     slot = m.slot(mat)
     c_, s_ = math.cos(yaw), math.sin(yaw)
+    _report(m, string, ink, back, hgt)
     lines = [(ch, i) for i, ch in enumerate(string) if not ch.isspace()] if vertical else [(string, 0)]
     for part, i in lines:
         verts, faces, x0, x1 = _glyphs(part, key, solid)
@@ -1554,26 +1632,28 @@ def medallion(m, x, y, z, r, rings=("t_wood_old", "t_trim", "g_gold", "t_plaster
 
 
 def glow(m, x, y, z, r, axis='z', sgn=1, layers=8):
-    """B1038 lamp-light fake: stacked see-through warm sheets (t_glowwash, unlit, about 4.5% each), largest first, so
+    """B1038 lamp-light fake: stacked see-through warm sheets (t_glowwash, unlit, about 3% each), largest first, so
     a wall, floor or ceiling brightens softly toward the spot nearest a lamp, whatever URP's per-object light limit.
     axis is the surface's normal ('x', 'y' or 'z'); sgn is the side the sheets stand out to."""
-    for k in range(layers):
-        rr = r * (1.0 - 0.78 * k / layers)                                # evenly shrinking rings, 8 by default
-        o = sgn * (0.012 + 0.003 * k)
+    n = int(round(layers * 1.5))                                         # B1038: half again as many, fainter
+    for k in range(n):                                                    # sheets (3% each), so no rings show
+        rr = r * (1.0 - 0.8 * k / n)                                      # evenly shrinking discs
+        o = sgn * (0.012 + 0.002 * k)
         if axis == 'z':
-            m.cyl("t_glowwash", (x, y, z + o), rr, 0.001, sides=16)
+            m.cyl("t_glowwash", (x, y, z + o), rr, 0.001, sides=20)
         elif axis == 'x':
-            m.cyl("t_glowwash", (x + o, y, z), rr, 0.001, sides=16, rot=RY(90))
+            m.cyl("t_glowwash", (x + o, y, z), rr, 0.001, sides=20, rot=RY(90))
         else:
-            m.cyl("t_glowwash", (x, y + o, z), rr, 0.001, sides=16, rot=RXq(90))
+            m.cyl("t_glowwash", (x, y + o, z), rr, 0.001, sides=20, rot=RXq(90))
 
 
 def glow_rect(m, x, y, z, w, d, layers=6):
     """glow() for a long light (a strip or a row of panels): stacked warm see-through rectangles on the floor,
     each sheet smaller on every side by the same step."""
-    for k in range(layers):
-        g = 0.8 * min(w, d) * k / layers
-        m.box("t_glowwash", (x, y, z + 0.012 + 0.003 * k), (w - g, d - g, 0.001))
+    n = int(round(layers * 1.5))
+    for k in range(n):
+        g = 0.8 * min(w, d) * k / n
+        m.box("t_glowwash", (x, y, z + 0.012 + 0.002 * k), (w - g, d - g, 0.001))
 
 
 def shade(m, x, y, z, w, d, layers=6, grow=0.12):
@@ -7153,6 +7233,25 @@ def lm_markethall_in(m):
 
 
 
+def write_sign_report():
+    """Data/sign_report.json (B1425): every line of landmark lettering with its ink, its board and their contrast."""
+    sys.path.insert(0, HERE)
+    import sign_check
+    cols = sign_check.material_colors(os.path.normpath(os.path.join(DATA, "..", "..", "..")))
+    path = os.path.join(DATA, "sign_report.json")
+    old = json.load(open(path)).get("signs", []) if os.path.exists(path) else []
+    built = {e["model"] for e in SIGN_REPORT}
+    rows = [e for e in old if e["model"] not in built]
+    for e in SIGN_REPORT:
+        ink = cols.get("sl_gold" if e["ink"] == "g_gold" else e["ink"])
+        back = cols.get(e["back"]) if e["back"] else sign_check.SKY        # free-standing letters: against the sky
+        e = dict(e, contrast=round(sign_check.contrast(ink, back), 2) if ink and back else 0.0)
+        rows.append(e)
+    rows.sort(key=lambda e: (e["model"], e["text"]))
+    json.dump({"note": "Landmark lettering and the board behind it (Tools/world/build_landmarks.py, B1425); checked by"
+                       " Tools/world/sign_check.py.", "signs": rows}, open(path, "w"), indent=1)
+
+
 def main():
     out = {}
     path = os.path.join(DATA, "landmarks.json")
@@ -7192,6 +7291,7 @@ def main():
             if name in SHADOW_HALLS:                      # B1038: the first lamp casts soft shadows (4 GB+ devices)
                 out[name]["shadowLamp"] = True
         print("LANDMARK", name, title, "footprint", round(w, 1), "x", round(d, 1), "height", round(h, 1))
+    write_sign_report()
     json.dump({"note": "City landmarks from Tools/world/build_landmarks.py. Unity local: x, z footprint w x d centred on the"
                        " origin at the paving top; door at +z (front); blocks 4 = a 2 x 2 group (126 m).",
                "landmarks": sorted(out.values(), key=lambda e: e["m"])}, open(path, "w"), indent=1)

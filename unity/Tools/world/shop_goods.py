@@ -154,7 +154,7 @@ def _trade_look(nm):
     col = TRADE_SIGNS[nm][1]
     look = dict(style=style, font=fk, paint="cream", ink="cream", shadow="black", wear=0.6, scale=1.25)
     if style == "western":
-        look.update(paint=(150, 112, 76), ink="brown")
+        look.update(paint=(190, 160, 120), ink="brown")
     elif style == "gilt":
         look.update(ink="gold")
     elif style == "script":
