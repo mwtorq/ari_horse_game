@@ -672,6 +672,47 @@ def lizard(m, x, y, z, s=1.0, mat="t_green", axis='y', sgn=1):
             m.beam(mat, at(o, 0, 0.04), at(o - 0.03, sd * 0.11, 0.0), 0.018 * s, 0.012 * s)
 
 
+def boulder(m, x, y, z, r, mat="t_beachrock", h=None):
+    """A rounded rock: three stacked tapering rings (B1280), so tank floors don't read as cubes."""
+    h = h or r * 1.1
+    m.cyl(mat, (x, y, z), r * 0.78, h * 0.25, sides=9, r1=r)
+    m.cyl(mat, (x, y, z + h * 0.25), r, h * 0.35, sides=9, r1=r * 0.82)
+    m.cyl(mat, (x, y, z + h * 0.6), r * 0.82, h * 0.4, sides=9, r1=r * 0.3)
+
+
+def coral(m, x, y, z, s=1.0, mat="m_coral", seed=0):
+    """A branching coral: a short trunk with forked arms that thin toward the tips (B1280)."""
+    import random as _r
+    rr = _r.Random(seed)
+    m.cyl(mat, (x, y, z), 0.07 * s, 0.25 * s, sides=8, r1=0.05 * s)
+    for k in range(5):
+        a = k * 1.26 + rr.uniform(-0.3, 0.3)
+        mx, my, mz = x + math.cos(a) * 0.16 * s, y + math.sin(a) * 0.16 * s, z + rr.uniform(0.35, 0.5) * s
+        m.beam(mat, (x, y, z + 0.22 * s), (mx, my, mz), 0.045 * s, 0.045 * s)
+        for q in (-1, 1):
+            m.beam(mat, (mx, my, mz), (mx + math.cos(a + q * 0.6) * 0.14 * s, my + math.sin(a + q * 0.6) * 0.14 * s,
+                                       mz + rr.uniform(0.15, 0.3) * s), 0.03 * s, 0.03 * s)
+
+
+def shark(m, x, y, z, L=3.0, mat="t_steel", sgn=1):
+    """A shark swimming along y (B1280): a long smooth body, a tall back fin, side fins, a tall tail and a pale belly."""
+    rot = RXq(-90 * sgn)
+    def at(o, up=0.0, side=0.0):
+        return (x + side * L, y + sgn * o * L, z + up * L)
+    prof = ((-0.5, 0.02, 0.07), (-0.42, 0.07, 0.1), (-0.25, 0.1, 0.095), (-0.05, 0.095, 0.07), (0.15, 0.07, 0.035),
+            (0.33, 0.035, 0.015))
+    for (o, r0, r1), nxt in zip(prof, (-0.42, -0.25, -0.05, 0.15, 0.33, 0.42)):
+        m.cyl(mat, at(o), r0 * L, (nxt - o) * L, sides=14, r1=r1 * L, rot=rot)
+    m.cyl("t_white", at(-0.28, -0.035), 0.075 * L, 0.3 * L, sides=12, r1=0.05 * L, rot=rot)     # pale belly
+    m.beam(mat, at(-0.2, 0.08), at(-0.08, 0.2), 0.012 * L, 0.06 * L)                             # back fin
+    for sd in (-1, 1):
+        m.beam(mat, at(-0.28, -0.04, sd * 0.06), at(-0.18, -0.1, sd * 0.2), 0.008 * L, 0.06 * L)     # side fins
+    m.beam(mat, at(0.4), at(0.5, 0.16), 0.01 * L, 0.04 * L)                                       # tall upper tail
+    m.beam(mat, at(0.4), at(0.47, -0.09), 0.01 * L, 0.03 * L)                                     # short lower tail
+    for sd in (-1, 1):
+        m.cyl("g_black", at(-0.44, 0.02, sd * 0.045), 0.009 * L, 0.006 * L, sides=6)
+
+
 def tank(m, x, y, z, w=4.0, d=1.2, h=2.4, axis='x', seed=0, water="t_water", creature="fish"):
     """A lit aquarium tank set into a wall: glass front, water, rocks, weed and fish."""
     import random as _r
@@ -681,7 +722,7 @@ def tank(m, x, y, z, w=4.0, d=1.2, h=2.4, axis='x', seed=0, water="t_water", cre
         m.box(water, (x, y, z + 0.7 + h / 2), (w, d, h))
         m.box("c_concrete", (x, y, z + 0.9 + h), (w + 0.4, d + 0.2, 0.4))
         for k in range(int(w)):
-            m.box("t_beachrock", (x - w / 2 + 0.5 + k, y + rr.uniform(-0.2, 0.3), z + 0.85), (0.6, 0.5, 0.35), rot=(0, 0, rr.uniform(0, 3)))
+            boulder(m, x - w / 2 + 0.5 + k, y + rr.uniform(-0.2, 0.3), z + 0.7, rr.uniform(0.22, 0.32))
             m.box("m_kelp", (x - w / 2 + 0.7 + k, y + 0.3, z + 0.7 + h * 0.35), (0.08, 0.08, h * 0.6))
         for k in range(int(w * 2)):
             fish(m, x + rr.uniform(-w / 2 + 0.4, w / 2 - 0.4), y - d / 2 - 0.09, z + 0.9 + rr.uniform(0.2, h - 0.4),
@@ -691,7 +732,7 @@ def tank(m, x, y, z, w=4.0, d=1.2, h=2.4, axis='x', seed=0, water="t_water", cre
         m.box(water, (x, y, z + 0.7 + h / 2), (d, w, h))
         m.box("c_concrete", (x, y, z + 0.9 + h), (d + 0.2, w + 0.4, 0.4))
         for k in range(int(w)):
-            m.box("t_beachrock", (x + rr.uniform(-0.2, 0.3), y - w / 2 + 0.5 + k, z + 0.85), (0.5, 0.6, 0.35), rot=(0, 0, rr.uniform(0, 3)))
+            boulder(m, x + rr.uniform(-0.2, 0.3), y - w / 2 + 0.5 + k, z + 0.7, rr.uniform(0.22, 0.32))
             m.box("m_kelp", (x, y - w / 2 + 0.7 + k, z + 0.7 + h * 0.35), (0.08, 0.08, h * 0.6))
         for k in range(int(w * 2)):
             sgn = 1 if x < 0 else -1
@@ -2112,8 +2153,10 @@ def aquarium(m):
              rr.choice(("m_fish", "g_orange", "t_blue", "g_gold", "t_white")), 'y', rr.choice((-1, 1)))
     for k in range(2):
         y = 4.0 + k * 7.0
-        fish(m, (-1.2, 1.4)[k], y, Z + 3.85, 4.0, "t_iron", 'y', (1, -1)[k])           # two sharks overhead
-    m.box("g_black", (0, 8.0, Z + 3.85), (1.8, 1.2, 0.06))                  # a ray gliding overhead
+        shark(m, (-1.2, 1.4)[k], y, Z + 4.0, 2.6, "t_steel", (1, -1)[k])              # two sharks overhead (B1280)
+    m.box("t_wall_gray", (0, 8.0, Z + 3.9), (1.3, 1.3, 0.05), rot=(0, 0, math.pi / 4))   # a ray gliding overhead:
+    m.box("t_white", (0, 8.0, Z + 3.87), (0.9, 0.9, 0.02), rot=(0, 0, math.pi / 4))      # a diamond, pale below,
+    m.beam("t_wall_gray", (0, 8.9, Z + 3.9), (0, 10.0, Z + 3.92), 0.03, 0.03)             # and a whip tail
     # second pass (B760 realism): blue edge lights down the mosaic walkway (a dark walkway over it read as a void in
     # Unity runs 51630398014 and 51637484823), and the acrylic panel joints
     # as slim frames every 2.4 m, so the tunnel reads as glass panels and not a cobbled street
@@ -2127,6 +2170,19 @@ def aquarium(m):
         for sx in (-1, 1):
             m.box("t_iron", (sx * 3.71, jy, Z + 1.75), (0.08, 0.1, 3.3))
         m.box("t_iron", (0, jy, Z + 3.6), (7.5, 0.1, 0.08))
+    # B1280: the tunnel ends at a window into the deep tank (it ended at a bare gray wall): water, a rock reef, kelp
+    # and a school of fish behind glass in an iron frame
+    m.box("t_water", (0, TY1 - 0.65, Z + 1.8), (7.4, 1.1, 3.6))
+    m.box("t_pane", (0, TY1 - 1.25, Z + 1.75), (7.4, 0.06, 3.3))
+    m.box("t_iron", (0, TY1 - 1.25, Z + 0.12), (7.5, 0.3, 0.24))
+    for px in (-2.5, -0.4, 1.8, 3.0):
+        boulder(m, px, TY1 - 0.6, Z + 0.1, rr.uniform(0.35, 0.55))
+    for q in range(7):
+        kx = -3.2 + q * 1.05
+        m.beam("g_leaf", (kx, TY1 - 0.4, Z + 0.1), (kx + rr.uniform(-0.3, 0.3), TY1 - 0.4, Z + rr.uniform(2.0, 3.3)), 0.1, 0.03)
+    for q in range(12):
+        fish(m, rr.uniform(-3.2, 3.2), TY1 - 1.1, Z + rr.uniform(0.8, 3.0), rr.uniform(0.7, 1.1),
+             rr.choice(("g_orange", "t_blue", "g_gold", "m_fish")), 'x', rr.choice((-1, 1)))
     for x, y in ((0, -13), (-15, 9), (15, 9)):
         pendant(m, x, y, WH, drop=1.6, shade="t_white")
     # realism pass: a sand bed, kelp, rocks and coral behind the tunnel glass, bigger fish with tails, a jellyfish
@@ -2138,7 +2194,15 @@ def aquarium(m):
             kx = sx * rr.uniform(4.3, 5.4)
             for q in range(3):
                 m.beam("g_leaf", (kx, ky + q * 0.15, Z + 0.1), (kx + rr.uniform(-0.3, 0.3), ky + q * 0.15 + rr.uniform(-0.3, 0.3), Z + rr.uniform(1.8, 3.2)), 0.1, 0.03)
-            m.box(rr.choice(("t_beachrock", "m_coral", "m_shell")), (sx * rr.uniform(4.2, 5.3), ky + 0.6, Z + 0.3), (0.6, 0.6, 0.5), rot=(0, 0, rr.uniform(0, 3)))
+            kind = rr.choice(("rock", "coral", "shell"))                    # B1280: rounded rocks and branching
+            px, py = sx * rr.uniform(4.2, 5.3), ky + 0.6                       # coral, not white cubes
+            if kind == "rock":
+                boulder(m, px, py, Z + 0.1, rr.uniform(0.3, 0.45))
+            elif kind == "coral":
+                coral(m, px, py, Z + 0.1, rr.uniform(1.2, 1.8), rr.choice(("m_coral", "g_orange", "t_plaster_rose")), k)
+            else:
+                boulder(m, px, py, Z + 0.1, rr.uniform(0.25, 0.35), "t_beachrock", 0.25)
+                m.cyl("m_shell", (px + 0.15, py, Z + 0.3), 0.12, 0.05, sides=10, r1=0.03)
     for k in range(18):
         sx = rr.choice((-1, 1))
         fx, fy, fz = sx * rr.uniform(4.0, 5.4), rr.uniform(TY0 + 1.5, TY1 - 1.0), Z + rr.uniform(0.8, 3.0)
