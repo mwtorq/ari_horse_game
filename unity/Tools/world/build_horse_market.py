@@ -1103,16 +1103,35 @@ def gate(m):
         m.box("t_brick", (x, y, 1.3), (1.2, 1.2, 2.6))                 # brick piers with stone caps
         m.box("t_stone", (x, y, 2.66), (1.4, 1.4, 0.14))
         m.box("t_wood_old", (x, y, 4.5), (0.45, 0.45, 3.8))           # timber posts above
-        m.box("t_iron", (x, y - 0.75, 3.0), (0.2, 0.2, 0.35))         # lantern
-        m.box("lamp_glass", (x, y - 0.75, 3.0), (0.14, 0.24, 0.26))
+        # B1381: a carriage lantern on a scrolled bracket (was a box), a ball finial cap, and an open wrought
+        # iron gate leaf folded back against the fence
+        m.beam("g_black", (x, y - 0.6, 2.4), (x, y - 1.0, 2.75), 0.04)
+        m.box("g_black", (x, y - 0.8, 2.82), (0.04, 0.45, 0.04))
+        m.cyl("g_black", (x, y - 1.0, 2.6), 0.13, 0.04, sides=8)
+        m.cyl("lamp_bulb", (x, y - 1.0, 2.64), 0.1, 0.32, sides=8)
+        m.cyl("g_black", (x, y - 1.0, 2.96), 0.15, 0.12, sides=8, r1=0.03)
+        hx = x + sx * 0.6                                              # gate leaf hinged on the pier, swung open
+        for k in range(9):
+            m.box("g_black", (hx + sx * (0.2 + k * 0.38), y + 0.75, 1.0 + 0.12 * math.sin(k / 8 * math.pi)), (0.03, 0.03, 1.9 + 0.24 * math.sin(k / 8 * math.pi)))
+            m.cyl("g_black", (hx + sx * (0.2 + k * 0.38), y + 0.75, 1.95 + 0.24 * math.sin(k / 8 * math.pi)), 0.04, 0.12, sides=6, r1=0.0)
+        for zz in (0.15, 1.6):
+            m.box("g_black", (hx + sx * 1.62, y + 0.75, zz), (3.3, 0.04, 0.05))
         m.beam("t_wood_old", (x, y, 5.4), (x - sx * 1.6, y, 6.4), 0.2)
     m.box("t_wood_old", (0, y, 6.5), (15.6, 0.5, 0.5))
     m.box("t_wood", (0, y - 0.1, 5.35), (12.0, 0.14, 1.5))
     text(m, "CITY HORSE MARKET", 0, y - 0.18, 5.35, 0.7, "t_white", depth=0.05)
     m.box("t_wood", (0, y + 0.1, 5.35), (12.0, 0.1, 1.5))
-    for sx in (-1, 1):                                                 # two horse heads cut from iron on the beam
-        m.box("g_black", (sx * 7.2, y, 7.1), (0.9, 0.06, 0.7))
-        m.box("g_black", (sx * 7.5, y, 7.55), (0.35, 0.06, 0.5))
+    for sx in (-1, 1):                                                 # an iron horseshoe over each pier
+        # B1381: a big wrought-iron horseshoe, open end up for luck (was two boxes meant as horse heads)
+        hx, hz, R = sx * 7.15, 7.25, 0.42
+        pts = [(hx + R * math.cos(math.radians(a)), hz + R * math.sin(math.radians(a))) for a in range(-250, 71, 20)]
+        for (ax_, az), (bx_, bz) in zip(pts, pts[1:]):
+            m.beam("g_black", (ax_, y, az), (bx_, y, bz), 0.11)
+        for (ax_, az) in (pts[0], pts[-1]):
+            m.box("g_black", (ax_, y, az + 0.04), (0.16, 0.12, 0.08))     # the calkins at the heels
+        m.box("g_black", (hx, y, 6.82), (0.06, 0.06, 0.12))               # a stub to the beam
+    for sx in (-1, 1):                                                 # stone ball finials on the piers
+        m.cyl("t_stone", (sx * 6.6, -FENCE, 2.73), 0.2, 0.08, sides=10)
 
 
 def grounds(m):
