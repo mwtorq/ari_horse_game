@@ -60,6 +60,7 @@ Appearance/storyboard catalog: `internal/character-appearance-spec-3d.md`, `pref
 
 | ID | Title | Status | Source | Date | Detail | Related |
 |----|-------|--------|--------|------|--------|---------|
+| B1266 | Courthouse hall: stone tile floor with slate diamonds over the whole hall (the sides were a checkerboard), patterned red runner (was a flat sheet), new inside still camera world-lm-inside-courthouse | built: PR into ongoing (thread "Make shop interiors realistic and fix distant monoliths") | Coordinator | 2026-12-25 | Next-weakest interior pass at full pace | B760 |
 | B1265 | Public Library: clear tall front windows (were black glass inside), green runner from the doors to the loans desk, new inside still camera world-lm-inside-library | built: PR into ongoing (thread "Make shop interiors realistic and fix distant monoliths") | Coordinator | 2026-12-25 | Next-weakest interior pass at full pace | B760 |
 | B1127 | Ongoing compiles again: the campfire embers' glow texture gets its own name in WorldTown.cs (PR 830 reused `glow`, error CS0136) | Builds | Built, PR |
 | B1186 | Leo's Diner: red leather booths | built, awaiting your check | Coordinator (city stores pass, after B1090: "businesses in the city should be more substantial") | 2026-12-25 | The town café tables, chairs and rug go: every spot is a booth, a white table with a chrome edge between two high-backed red benches, with chrome stools along the counter, on the checkered floor (build_city_shops.py _city_diner, booth()). | B1090 |
