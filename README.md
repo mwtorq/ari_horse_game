@@ -198,7 +198,7 @@ Farther out:
   the Equestrian Center (ride into the indoor arena with its jumps and flower boxes, white rail, dressage letters, schooling mirrors, pale boarded walls, bands of daylight, flags, sponsor boards, lamps hung from the roof, a viewing stand and a judge's box, and walk down the stable row of ten stalls with tack on the wall),
   the City University (a Great Hall with stone flags, plaster walls over wood panelling, tall arched windows, hammer beams, long tables, portraits of past deans, college banners, candle chandeliers, a crest over the dais and a college library with leather sofas, green lamps and a globe, under the bell tower),
   the Botanic Garden (walk into the two glass greenhouse wings: planting beds of leafy plants under young palms, edged with labeled flowers, trailing hanging baskets, potted ferns along the glass, a lily pond and potting tables),
-  Westgate Mall (ten shops with lit name boards and hanging name boards between plaster pilasters, and ten more glazed upper-level shops behind a glass-railed, stone-tiled walkway with benches and palms above them, lit by brass pendants and the glow of the upper shops, with plaster pilasters on the tall wall above and a mall map stand at each far end, reached by an escalator at each end of the entrance hall, along a concourse of big pale stone tiles with an inlaid stone compass by the doors, under a long skylight and light strips, with a tiered stone fountain with a brass spout, palms, kiosk carts and a mall map, dress-form mannequins in the windows, and a food court with menus over the counters),
+  Westgate Mall (ten shops with lit name boards and hanging name boards between plaster pilasters, shelves of goods along their side walls and a band of each shop's color across its back wall, and ten more glazed upper-level shops behind a glass-railed, stone-tiled walkway with benches and palms above them, lit by brass pendants and the glow of the upper shops, with plaster pilasters on the tall wall above and a mall map stand at each far end, reached by an escalator at each end of the entrance hall, along a concourse of big pale stone tiles with an inlaid stone compass by the doors, under a long skylight and light strips, with a tiered stone fountain with a brass spout, palms, kiosk carts and a mall map, dress-form mannequins in the windows, and a food court with menus over the counters),
   the police station (front desk under a badge and flags in a sage-green hall, offices, lockers, a coffee corner, the mounted unit's saddle racks, lost-horse posters, an interview room and a holding cell) and the fire station (three numbered engines in the bay with raked windscreens, roller lockers, ladders, light bars and chrome bumpers, turnout gear, hoses and ladders on the walls, a brass pole and bell, a duty board and a day room with the station dog's bed),
   the City Hospital (pale tiled floors, reception with signs, a waiting room with a TV, magazines, vending machines and wheelchairs, a pharmacy, a ward of curtained beds with drip stands and an exam room),
   the Market Hall (a glass-roofed hall of market stalls: fruit, vegetables, flowers, cheese, bread, fish, honey and more in crates under striped awnings with name boards and scales, and a café at one end),
@@ -272,6 +272,7 @@ Farther out:
   Its stained glass glows as if lit from outside: each lancet has a deep blue field in a ruby and gold border, three round medallions of haloed saints and a pointed head.
   The rose window sits whole below the vault, a wheel of twelve ruby and blue petals in sandstone tracery, and the two tower piers inside the west door and the transept wall ends at the crossing are plastered, with a stone plinth on the piers.
   The museum's dinosaur has a shaped skull and stands on a dig bed scattered with fossil pieces, with a bronze name plaque on the plinth.
+  Its bones are round and tapered, with knobbed hip, knee and ankle joints, disc vertebrae with tall spines, curved ribs round a deep chest and a tail that thins to a point.
   In the slimmer office towers the lobby's sofas sit beside the entrance runner instead of on it.
   The tower lobbies', Concert Hall's and Grand Theater's foyer runners are patterned, with a dark border, a gilt line and lozenges, instead of a flat red or blue sheet, and the cathedral's aisle runner has a dark border and a gilt line.
   The aquarium's tanks and ocean tunnel have rounded rocks and branching coral instead of cubes, its two sharks have smooth bodies with tall back fins and tails, a ray has a whip tail, and the tunnel ends at a window into the deep tank instead of a bare wall.
@@ -281,6 +282,7 @@ Farther out:
   Its back bar holds rows of green, amber, clear and ruby bottles under a green OLD HORSESHOE board with gilt letters, and the bar stools stand on three legs with brass foot rings beside a brass foot rail.
   Iron lanterns with glass sides and pointed caps hang from the beams.
   The Sports Center arena has folding seats with backs on stems in its stands and a colored ribbon board around the drum.
+  Above the ribbon board its drum wall has cream pilasters between the bays, a white rail under the high windows, and championship banners in team colors with a gold star and fringe.
   The Police Station front desk has a panelled wood front on a dark kick base with a brass badge, steel posts in its glass screen and a speaking slot.
   The police front desk screen, the police entrance glass and the Sports Center trophy case are now clear glass you can see through.
   The Post Office counter screens, the cinema's snack case and poster frames, the observatory display cases, the bus terminal ticket windows, the stadium box windows and the park café counter case are clear glass too.
@@ -313,6 +315,7 @@ Farther out:
   The TV Tower's ticket hall has hanging TICKETS and SOUVENIRS boards, a clear glass case with a brass rail round the tower model, and soft shade under its counters.
   Its lifts have brushed steel doors with a brass floor dial over each, the shaft has an oak skirting and a moulded band with a brass rail, and the queue runs between brass posts on a sagging red velvet rope.
   The Art Gallery has its name on the red banner out front, a WELCOME board over the front desk, clear front glass, and baseboards on its hanging walls and plinths.
+  Its front desk has oak-framed panels, a dark kick plinth and a brass WELCOME plate, with a rack of gallery guides beside it, and the velvet ropes before the back wall sag between brass posts.
   Its plinths hold real sculptures: a marble bust, a bronze ring, a marble twist, a bronze horse's head, a tall bronze spindle and a glazed blue urn with a gold band.
   Every city landmark can be walked into from the street on foot: the front steps of the Public Library, the Courthouse, the City Museum and the Opera House are solid stone from the ground up, with no gap between the top step and the doors, and the Observatory's columns stand on a stone porch.
   The Aquarium, the City Wheel platform, the Botanic Garden's two glass wings and the Liberty Monument have steps up their plinths, the Post Office, Concert Hall and Park Pavilion steps meet the edge they climb to, and the Courthouse has nine even steps.
@@ -352,10 +355,10 @@ Farther out:
 - in the **desert** (pushed into the south-west corner, and still the emptiest land), an **oasis** with palms at the end of a track, and an old well with a wagon wreck by the road
 - north-east of the desert, a **coast road** past Windmill Ridge to Seabreeze Farm
 - in the **west, between the sea and the desert**, a **west coast road** from Seabreeze Farm, then north up the west edge to the fishing town of **Westport** on the sea's south shore, with a long pier, rowboats tied up and drawn up on the shore, net sheds, fish-drying racks and lobster pots, Hal's Fish Market and Opal's General Store
-- **West Range Ranch** down a lane off that road, with a walk-in barn, two corrals, a round pen, a weathered steel farm windpump with a railed platform over a round stock tank on a concrete apron, and a house where you can pay to stay the night
+- **West Range Ranch** down a lane off that road, with a walk-in barn, two corrals, a round pen, a weathered galvanized steel farm windpump with a railed platform over a round stock tank on a concrete apron, and a house where you can pay to stay the night
 - **Heron Marsh** where the river meets the sea past Westport, with reeds round open pools, a plank boardwalk on posts out over the wet ground and a bird blind at its end
 - the **Old Mission** ruins at the desert's edge, on a trail north from the Old Well: an adobe church front with corner buttresses, rain spouts, a curved parapet and its arched bell gable and two bells still standing, and the broken walls of the nave and cloister
-- a **cattle trail** from West Range Ranch past **Cottonwood Spring** (a reed-fringed pond under big shade trees in open range, trampled where the herds drink, with a steel windpump over a round stock tank) to a **Line Camp** cowhands' cabin with a corral, a chuck wagon by the fire and a saddle lean-to, where you can sleep for a few coins, and on to the foot of the **Red Bluffs**, a broken escarpment of layered red sandstone ledges where the grass meets the desert
+- a **cattle trail** from West Range Ranch past **Cottonwood Spring** (a reed-fringed pond under big shade trees in open range, trampled where the herds drink, with a steel windpump over a round stock tank) to a **Line Camp** cowhands' cabin with a corral, a chuck wagon by the fire and a saddle lean-to, where you can sleep for a few coins, and on to the foot of the **Red Bluffs**, a broken escarpment of layered red sandstone ledges over bare red rock banks where the grass meets the desert
 
 Along the long roads lie eleven small towns (Pine Hollow, Copper Creek, Maple Ridge, Dry Wells, Bluebell, Gull Harbor, Eastfield, Fernhill, Sagebrush, Westport and Juniper Junction, a rail stop with its depot) and twenty homesteads, a ranch and a line camp where you can pay to stay the night, or you can camp anywhere far from home.
 Six caves under the hills can be explored on horseback, with chambers, side branches, lanterns and gem veins.
@@ -773,6 +776,10 @@ Use those only for testing a branch.
   Slower from a halt makes the horse rein back as a real horse does: slow, short steps backward in diagonal pairs, a little over half a meter a second.
 - **Camera that never looks through things:** the riding camera rises over fences, swings round building corners, drops below tree branches and comes in close in the barn, so walls, buildings, hills and leaves never block your view of the rider.
   When something comes between, the camera eases round it smoothly instead of jumping, and it holds its view rather than flicking back and forth past thin branches.
+  Riding through woods, where leaves are all round, it drops low under the branches just off behind you, steers clear of trunks, and aims along the way you are going, so you can see ahead.
+  While you ride, leaves between the camera and you are not drawn, so a low branch never hides you.
+  The angle you set with two fingers stays where you put it while you ride.
+  The camera leaves it only to get round something in the way, and comes back to it once the way is clear.
   It also keeps the whole horse in view past porch beams and rails.
   Out in the open it stays out from under roofs and never slips through an open shop door.
   Only when a wall comes right up against the rider does it move to a clear spot at once.
@@ -1068,12 +1075,12 @@ Use those only for testing a branch.
   Each shows on the map once found.
 - **City Main Street**: all the city stores line one shopping street with sidewalks and lamps, two rows facing each other: tack, feed, farrier, clothing, gifts, jeweler and bookshop on one side; vet clinic, grocery, bakery, café and diner on the other.
   The city's stores are real city buildings, bigger than the town's and sized to the trade, standing wall to wall with plate-glass storefronts, a sign band and cornice, and two to six floors of offices and flats above.
-  Gus's Grocery is a supermarket with aisles of shelves, a produce row, hanging aisle boards, a pale vinyl floor and two checkout lanes with belts, registers and candy racks by the doors, Ida's Horse Feed is a farm supply warehouse with a loading dock, Vera's Vet Clinic is a two-floor animal hospital and Leo's Diner is a full-size diner.
+  Gus's Grocery is a supermarket with aisles of shelves, a produce row, hanging aisle boards, a pale vinyl floor and two checkout lanes with belts, registers and candy racks of small packets by the doors, Ida's Horse Feed is a farm supply warehouse with a loading dock, Vera's Vet Clinic is a two-floor animal hospital and Leo's Diner is a full-size diner.
   Owen's Tack, Nora's Clothing, Jade's Jewelers, Ben's Books, Gwen's Gifts, Bea's Bakery and Cal's Café are four- to six-storey brick, stone or tile shop buildings, several with iron fire escapes and rooftop water tanks, and Finn's Farrier has a shoeing bay door.
   Inside, each ground floor is a full shop floor with rows of display tables, more pendant lamps and wider lighting.
-  Jade's Jewelers has glass showcases on dark wood cabinets with brass rims, rings, watches and necklaces on blue velvet inside, two glass towers on plinths and a red runner from the door to the counter.
+  Jade's Jewelers has glass showcases on dark wood cabinets with brass rims, rings, watches and necklaces on blue velvet inside, two glass towers on plinths, a red runner from the door to the counter on a dark oak floor, and a brass chandelier with two rings of lights over the runner.
   Bea's Bakery sells from oak-based glass pastry cases holding trays of croissants, buns and cakes, with loaves on the wall racks, two oak bread racks of slanted bins, chalkboard menus above the back shelves, a two-tier cake stand and flour sacks, on a warm oak floor, and a row of bistro tables by the windows lets you sit down with a pastry.
-  Owen's Tack is a saddlery, with pairs of saddles on stands on low wood platforms between the racks of saddle pads, on a dark plank floor.
+  Owen's Tack is a saddlery, with pairs of saddles on stands on low wood platforms between oak A-frame racks hung with saddle blankets in red, blue, green and leather brown, on a dark plank floor.
   Ben's Books is a real city bookshop, with tall double-sided oak bookcases full of books on an oak plank floor, display tables of new books by the windows and a reading nook of leather armchairs and a lamp at the back.
   Gwen's Gifts sets its gifts out on round white three-tier display stands with gold edges, on an oak plank floor under rose walls.
   Gwen's Gifts sells gift tins of horse treats, sugar cubes and apples and keepsakes (a brass horse figurine, a framed horse print, a city snow globe, a wind chime and a candle),
@@ -1093,7 +1100,7 @@ Use those only for testing a branch.
   Its lobby has a pale stone floor, dark oak paneling with a brass rail, cushioned sofas on red rugs with gold borders and a red runner to a paneled reception desk with brass lamps.
   Its lobby has a reception desk with the clerk and a key board behind it, sofas and armchairs on rugs, columns, potted palms, chandeliers and a brass luggage cart.
   The Crown Hotel (20 coins) and the City Horse Market's bunkhouse (10 coins) also put you up for the night.
-- **City Horse Market grounds**: four city blocks behind a fence and a timber gate with the market's name, where the country road ends.
+- **City Horse Market grounds**: four city blocks behind a board fence on a stone footing between brick piers with lamp globes, and a timber gate with the market's name, where the country road ends.
   Inside: the market office (where you buy),
   a brick sale hall with brick piers, a round gable window and tall sash windows across its front, limewashed inside with a whitewashed board ceiling and a packed earth floor, lit by bright hanging lamps and a row of high windows down each side, under a roof with clear panels along the ridge, with a sawdust auction ring, tiered stands split by an aisle from the doors, the auctioneer's box and the sale board, two stable barns with board hayloft ceilings and 48 stalls behind hinged doors on posts, four paddocks of dry, trodden grass with hay feeders and troughs, a fenced try-out arena with a course of show jumps (verticals, an oxer, a painted wall and a cross-rail) and a covered viewing stand, a round pen, the board-and-batten farrier and vet shed with its forge chimney, anvil and tool rack, an open pole hay barn whose bale stack steps down toward the front, covered wash racks with rubber-matted bays, hose booms and a deep sink, where a horse is often being washed (the three open sheds have board-lined roofs),
   a bunkhouse with bunk beds where a night costs 10 coins, and parked trucks and horse trailers.
@@ -1137,7 +1144,8 @@ Use those only for testing a branch.
 - Hoof beats and footsteps that match the ground, horse breathing (rising with the gait) and voice (whinny, nicker, snort), tack, gate, pump and hay sounds, and background sound per region.
   All CC0.
   **(Checked on device: "sounds is good for now".)**
-- A horse blows hard after work: one breath a stride at a canter or gallop, then hard breaths in time with its belly and nostrils that ease off over about half a minute, and fluttering blows through the nose, heard from the horse you ride and any horse within about 15 m.
+- A horse blows hard after work: a short breath with most strides at a canter or gallop, then hard breaths in time with its belly and nostrils that soften and stop within about half a minute, and fluttering blows through the nose, heard from the horse you ride and any horse within about 15 m.
+  The breaths are real recordings of a horse, dark and soft rather than whistly, each one a little different in pitch, level and timing, and a breath rings out instead of being cut off by the next.
   See [`unity/Assets/Sound/README.md`](unity/Assets/Sound/README.md).
 
 ### App

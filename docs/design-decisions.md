@@ -188,6 +188,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - Dec 24, 7:22 PM CST (B1190, B1193): shop, business and landmark signs use only distinctive display fonts that suit each trade (western wood type, storefront, script, deco, enamel),
   never a plain, generic or typewriter-like face such as Courier (user: "fonts being used on signage are not good - should not be things like Courier, should be more unique fonts only");
   all stay free (SIL OFL or Apache 2.0).
+- **Dec 24, 10:06 PM (B1432):** Asked whether city interiors should match each place's real budget instead of oak, brass and velvet, the user said "no": interiors keep the polished look.
 
 ## 5. World map and places
 
@@ -538,6 +539,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24, 7:28 PM (B1401):** a setting that takes a few seconds (the Style button) shows at once that it is changing and ignores extra taps until it is done.
 - **Dec 24, 8:58 PM (B1424):** "when things like the Memory box are selected to pop up, other buttons/boxes should hide until Memory is closed - should NEVER HAVE OVERLAYS": while any panel is open, every other HUD button and box is hidden until it closes.
 - **Dec 24, 9:03 PM (B1425):** "make sure all fonts/signs are actually legible with their colors/font": every sign's display font and colors must read clearly; a distinctive look never comes at the cost of legibility (Union Station first).
+- **Dec 24, 9:52 PM (B1430):** "rule to prevent list panels from having this problem": no list panel may show a scroll bar or lose width to one; long lists size to fit or scroll by touch.
+- **Dec 24, 9:52 PM (B1431):** "make the text box/button overlay from earlier a rule, too": it is a standing rule that an open panel hides every other button and box, with no overlays ever.
 
 ## 9. Horse care and needs
 
@@ -950,6 +953,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 23 (B623):** driving sounds like a vehicle, not hooves.
   _(Status: built, awaiting your check)_
 - **Dec 24, 9:03 PM (B1405):** The game goes quiet when the iPhone or iPad is set to silent, like other games (thread's pick after the iPad turned out to be muted; user: "good choice on sound").
+- **Dec 25 (B1428):** "horse breathing noises are strange - unnatural": horse breaths use real, dark recordings at a natural level, soft at light work and silent once the horse has cooled.
 
 ## 18. Camera
 
@@ -959,6 +963,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: built, awaiting your check)_
 - **Dec 24 (B564):** "camera angles changing due to obstructions too jumpy": the camera eases (damped) round obstructions, holds its view with hysteresis instead of flickering past thin branches, and cuts only when a wall is at the rider's head.
 - **Dec 24, 7:55 PM (B1408):** the camera stays at the angle you set; it moves only briefly to dodge trees or walls, then returns to your angle; riding through trees you must always see where you are going (B1407).
+- **Dec 25 (B1408):** "camera angle keeps shifting after I put it somewhere I want it": the riding camera keeps the angle the player sets; it no longer drifts back behind the horse while moving, and it leaves the player's angle only briefly to get round an obstacle, then returns to it.
+- **Dec 25 (B1407):** "camera angles while riding through trees still not working right - can't see where you're going": under trees the riding camera goes low under the branches just off behind the rider, looking along the way ahead, and leaves out the leaves near the lens, instead of trying to get out of the leaves (which swung it out to the side).
 
 ## 19. Device memory and performance
 

@@ -3319,66 +3319,66 @@ def c_windpump():
         return (sx * (b0 + (b1 - b0) * k), sy * (b0 + (b1 - b0) * k), z)
     corners = ((-1, -1), (1, -1), (1, 1), (-1, 1))
     for sx, sy in corners:
-        m.beam("t_iron", leg(sx, sy, 0.0), leg(sx, sy, H), 0.09)
+        m.beam("t_galv", leg(sx, sy, 0.0), leg(sx, sy, H), 0.09)
         m.box("t_stone", (sx * b0, sy * b0, -0.1), (0.45, 0.45, 0.4))            # concrete footings
         m.beam("t_rust", leg(sx, sy, 0.0), leg(sx, sy, 0.45), 0.1)                # rusted leg feet
     lv = [0.0, 2.6, 4.9, 6.9, 8.6, H]
     for i, z in enumerate(lv[1:], 1):                                             # girts and X braces on each face
         for j in range(4):
             (ax, ay), (bx, by) = corners[j], corners[(j + 1) % 4]
-            m.beam("t_iron", leg(ax, ay, z), leg(bx, by, z), 0.05)
+            m.beam("t_galv", leg(ax, ay, z), leg(bx, by, z), 0.05)
             z0 = lv[i - 1]
-            m.beam("t_iron", leg(ax, ay, z0), leg(bx, by, z), 0.03)
-            m.beam("t_iron", leg(bx, by, z0), leg(ax, ay, z), 0.03)
+            m.beam("t_galv", leg(ax, ay, z0), leg(bx, by, z), 0.03)
+            m.beam("t_galv", leg(bx, by, z0), leg(ax, ay, z), 0.03)
     for z in [0.5 + 0.4 * i for i in range(24)]:                                  # a ladder up one leg face
         if z > H - 0.2:
             break
         k = z / H
         y_ = -(b0 + (b1 - b0) * k) - 0.06
-        m.beam("t_iron", (-0.22, y_, z), (0.22, y_, z), 0.025)
+        m.beam("t_galv", (-0.22, y_, z), (0.22, y_, z), 0.025)
     m.box("t_wood_old", (0, 0, H + 0.05), (1.5, 1.5, 0.08))                        # the platform
-    m.cyl("t_iron", (0, 0, H + 0.1), 0.12, 0.9, sides=8)                          # the turntable post
+    m.cyl("t_galv", (0, 0, H + 0.1), 0.12, 0.9, sides=8)                          # the turntable post
     hz = H + 1.2                                                                  # the wheel, facing -y
     rx = Matrix.Rotation(math.radians(90), 4, 'X')
-    m.cyl("t_iron", (0, -0.25, hz), 0.22, 0.9, sides=10, rot=rx)                 # hub and gearbox
-    m.box("t_iron", (0, 0.35, hz - 0.1), (0.4, 0.8, 0.5))
+    m.cyl("t_galv", (0, -0.25, hz), 0.22, 0.9, sides=10, rot=rx)                 # hub and gearbox
+    m.box("t_galv", (0, 0.35, hz - 0.1), (0.4, 0.8, 0.5))
     for r_ in (0.55, 1.5):                                                        # two rims
         n_ = 28
         for k in range(n_):
             a0, a1 = 2 * math.pi * k / n_, 2 * math.pi * (k + 1) / n_
-            m.beam("t_iron", (r_ * math.cos(a0), -0.62, hz + r_ * math.sin(a0)), (r_ * math.cos(a1), -0.62, hz + r_ * math.sin(a1)), 0.035)
+            m.beam("t_galv", (r_ * math.cos(a0), -0.62, hz + r_ * math.sin(a0)), (r_ * math.cos(a1), -0.62, hz + r_ * math.sin(a1)), 0.035)
     for k in range(18):                                                           # the curved steel blades
         a = 2 * math.pi * k / 18
         c = Vector((1.02 * math.cos(a), -0.62, hz + 1.02 * math.sin(a)))
         m.box("t_corr", tuple(c), (1.0, 0.02, 0.34), rot=(math.radians(25), -a, 0))
     for k in range(6):
         a = 2 * math.pi * k / 6
-        m.beam("t_iron", (0, -0.62, hz), (1.5 * math.cos(a), -0.62, hz + 1.5 * math.sin(a)), 0.03)
-    m.beam("t_iron", (0, 0.4, hz), (0, 2.7, hz + 0.1), 0.06)                      # the tail boom and vane
+        m.beam("t_galv", (0, -0.62, hz), (1.5 * math.cos(a), -0.62, hz + 1.5 * math.sin(a)), 0.03)
+    m.beam("t_galv", (0, 0.4, hz), (0, 2.7, hz + 0.1), 0.06)                      # the tail boom and vane
     m.box("t_corr", (0, 3.0, hz + 0.15), (0.02, 1.3, 0.75))
-    m.beam("t_iron", (0, 0, hz - 0.3), (0, 0, 0.6), 0.03)                         # pump rod to the pump at the foot
+    m.beam("t_galv", (0, 0, hz - 0.3), (0, 0, 0.6), 0.03)                         # pump rod to the pump at the foot
     m.cyl("t_rust", (0, 0, 0.0), 0.1, 0.9, sides=8)                               # the pump body, rusted by years of spray
     m.beam("t_rust", (0, 0, 0.75), (0, -1.3, 0.75), 0.07)                          # spout over the stock tank
     m.cyl("t_corr", (0, -2.3, 0.0), 1.25, 0.7, sides=24, cap=False)              # a round galvanized stock tank,
-    m.cyl("t_iron", (0, -2.3, 0.66), 1.27, 0.06, sides=24, cap=False)            # its rolled rim
-    m.cyl("t_water", (0, -2.3, 0.52), 1.22, 0.02, sides=24)                       # and the water in it
-    m.cyl("t_iron", (0, -2.3, 0.0), 1.24, 0.04, sides=24)                         # its floor
+    m.cyl("t_galv", (0, -2.3, 0.66), 1.27, 0.06, sides=24, cap=False)            # its rolled rim
+    m.cyl("t_stockwater", (0, -2.3, 0.52), 1.22, 0.02, sides=24)                       # and the water in it
+    m.cyl("t_galv", (0, -2.3, 0.0), 1.24, 0.04, sides=24)                         # its floor
     m.cyl("t_rust", (0, -2.3, 0.0), 1.262, 0.12, sides=24, cap=False)             # a rust line where it sits wet
     m.cyl("t_rust", (0, -2.3, 0.5), 1.262, 0.04, sides=24, cap=False)             # and a water-line stain
     m.cyl("t_stone", (0, -2.3, -0.12), 1.55, 0.14, sides=24)                      # a worn concrete apron under the tank
-    m.beam("t_iron", (0.9, -3.15, 0.55), (1.25, -3.6, 0.55), 0.05)               # an overflow pipe out of the far side
-    m.beam("t_iron", (1.25, -3.6, 0.55), (1.3, -3.65, 0.1), 0.05)
-    m.cyl("t_iron", (0.55, -1.7, 0.48), 0.11, 0.06, sides=10)                     # the float valve in the water
-    m.beam("t_iron", (0.55, -1.7, 0.5), (0.95, -1.35, 0.68), 0.02)
-    m.cyl("t_iron", (0, 0, -0.1), 0.16, 0.35, sides=10)                           # the well casing
-    m.beam("t_iron", (0, 0.05, 0.85), (0.15, 0.95, 1.05), 0.035)                  # a pump handle for windless days
+    m.beam("t_galv", (0.9, -3.15, 0.55), (1.25, -3.6, 0.55), 0.05)               # an overflow pipe out of the far side
+    m.beam("t_galv", (1.25, -3.6, 0.55), (1.3, -3.65, 0.1), 0.05)
+    m.cyl("t_galv", (0.55, -1.7, 0.48), 0.11, 0.06, sides=10)                     # the float valve in the water
+    m.beam("t_galv", (0.55, -1.7, 0.5), (0.95, -1.35, 0.68), 0.02)
+    m.cyl("t_galv", (0, 0, -0.1), 0.16, 0.35, sides=10)                           # the well casing
+    m.beam("t_galv", (0, 0.05, 0.85), (0.15, 0.95, 1.05), 0.035)                  # a pump handle for windless days
     for sx, sy in corners:                                                        # a rail round the platform
-        m.beam("t_iron", (sx * 0.72, sy * 0.72, H + 0.1), (sx * 0.72, sy * 0.72, H + 0.85), 0.03)
+        m.beam("t_galv", (sx * 0.72, sy * 0.72, H + 0.1), (sx * 0.72, sy * 0.72, H + 0.85), 0.03)
     for j in range(4):
         (ax, ay), (bx, by) = corners[j], corners[(j + 1) % 4]
-        m.beam("t_iron", (ax * 0.72, ay * 0.72, H + 0.85), (bx * 0.72, by * 0.72, H + 0.85), 0.03)
-    m.beam("t_iron", (0.3, 0.6, hz - 0.2), (0.3, 0.4, 0.9), 0.012)               # the furl wire down to the brake lever
-    m.beam("t_iron", (0.3, 0.4, 0.9), (0.5, 0.25, 1.1), 0.03)
+        m.beam("t_galv", (ax * 0.72, ay * 0.72, H + 0.85), (bx * 0.72, by * 0.72, H + 0.85), 0.03)
+    m.beam("t_galv", (0.3, 0.6, hz - 0.2), (0.3, 0.4, 0.9), 0.012)               # the furl wire down to the brake lever
+    m.beam("t_galv", (0.3, 0.4, 0.9), (0.5, 0.25, 1.1), 0.03)
     return m.finish()
 
 
