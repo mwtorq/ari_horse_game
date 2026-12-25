@@ -404,7 +404,8 @@ namespace Economy.EditorTools
                 ("mushroom", "GatherMushrooms", 1750f, 1500f, 70f, 7, 1, 22, forest, 0f),
                 ("shell", "GatherShells", -1669f, 1943f, 170f, 10, 1, 31, sand, 0f),
                 ("crystal", "GatherCrystals", -1055f, 1930f, 26f, 4, 1, 41, any, 0f),
-                ("crystal", "GatherCrystals", 2150f, 2050f, 42f, 7, 1, 42, any, 0f),
+                // the gem mine's yard (B1454): these rocks stayed at the mine's old spot, 850 m away, when the world grew
+                ("crystal", "GatherCrystals", 2750f, 2650f, 32f, 7, 1, 42, any, 9f),
                 ("herb", "GatherHerbs", 0f, 0f, 170f, 8, 1, 51, meadow, 70f),   // meadows around the ranch
                 // B421: more close to home, around town and along the road between them.
                 ("flower", "GatherFlowers", 0f, 0f, 200f, 10, 1, 61, meadow, 60f),

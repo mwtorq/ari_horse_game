@@ -946,6 +946,10 @@ namespace World.EditorTools
                     ("world-cave-canyon", new Vector2(-2874.5f, -2960.8f), new Vector2(-2885.4f, -2947.7f), 1.8f),
                     ("world-cave-cliff", new Vector2(-1211.6f, 1433.3f), new Vector2(-1196.4f, 1440.9f), 1.8f),
                     ("world-cave-hill", new Vector2(263.5f, 1597.8f), new Vector2(246.9f, 1601.7f), 1.8f),
+                    // the Gem Mine (B1454): its timbered adit in the hill behind the yard, a drift inside, the first stope
+                    ("world-gem-mine", new Vector2(2722.7f, 2674.4f), new Vector2(2701.0f, 2689.8f), 1.8f),
+                    ("world-gem-mine-inside", new Vector2(2695.4f, 2696.9f), new Vector2(2683.4f, 2709.0f), 1041.95f),
+                    ("world-gem-mine-stope", new Vector2(2686.7f, 2707.9f), new Vector2(2673.5f, 2716.2f), 1041.65f),
                     ("world-homestead", new Vector2(53.5f, 1209.1f), new Vector2(25.8f, 1181.2f), 2.2f),
                     ("world-homestead-air", new Vector2(60.9f, 1241.8f), new Vector2(25.8f, 1181.2f), 30f),
                     ("world-village-winter", new Vector2(2486.8f, -2463.2f), new Vector2(2450.0f, -2500.0f), 2.5f),

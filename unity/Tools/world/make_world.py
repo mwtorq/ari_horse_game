@@ -538,10 +538,16 @@ def _spur(x, z):
 CAVES = []                      # (key, map name, mouth position, yaw the mouth looks along)
 for key_, label_, (nx_, nz_) in [("cave_pine", "Pine Hollow Cave", (1620, 1380)), ("cave_frost", "Frost Cave", (2600, -2630)),
                                  ("cave_canyon", "Canyon Cave", (-2850, -2900)), ("cave_cliff", "Sea Cliff Cave", (-1180, 1450)),
-                                 ("cave_hill", "Hilltop Cave", (250, 1600)), ("cave_fox", "Fox Hollow Cave", (250, -1150))]:
+                                 ("cave_hill", "Hilltop Cave", (250, 1600)), ("cave_fox", "Fox Hollow Cave", (250, -1150)),
+                                 # The Gem Mine (B1454): its adit opens into a hill behind the headframe, off the city road
+                                 # (the mine's own map place stays "Gem Mine" at P["mine"]; this one adds no map place)
+                                 ("cave_gem", "Gem Mine", (P["mine"][0] - 0.786 * 62, P["mine"][1] + 0.618 * 62))]:
     # In sight of a road (B405): the mouths used to sit up to 420 m off it, unseen behind the trees.
     ok_ = (sd > 140) & (road_d > 48) & (road_d < 85) & (_slope0 < 14) & (np.hypot(X - nx_, Z - nz_) < 900)
     for _n, c_, r_, _f in pads:
+        if key_ == "cave_gem" and _n == "mine":            # the mine's adit belongs beside its own yard
+            ok_ &= pad_dist(_n, c_) > r_ + 4
+            continue
         ok_ &= pad_dist(_n, c_) > r_ + 70
     if not ok_.any():
         raise SystemExit("no site for " + key_)
@@ -635,6 +641,8 @@ road_shoulder = np.maximum(1.0 - smoothstep(4.0, 16.0, road_d), 1.0 - smoothstep
 
 smooth = ndimage.gaussian_filter(h, 40 / D)
 for name, c, r, fall in pads:
+    if name == "mine":                     # a tighter level yard, so the Gem Mine's hill keeps its face (B1454)
+        r, fall = 34, 14
     d = pad_dist(name, c)
     w = 1 - smoothstep(r, r + fall, d)
     ci, cj = int((c[1] + HALF) / D), int((c[0] + HALF) / D)
@@ -2187,7 +2195,7 @@ for mp_ in map_places:
     if mp_["name"] == "Cave":
         mp_["cave"], mp_["label"] = True, "Mossy Cave"
 # Appended after the sea city so the saved "found places" bits keep their meaning (WorldMap stores them by index).
-map_places += [{"name": label_, "x": float(mouth_[0]), "z": float(mouth_[1]), "hidden": False, "cave": True} for _k, label_, mouth_, _y in CAVES]
+map_places += [{"name": label_, "x": float(mouth_[0]), "z": float(mouth_[1]), "hidden": False, "cave": True} for _k, label_, mouth_, _y in CAVES if _k != "cave_gem"]
 map_places += [{"name": name_, "x": float(c_[0]), "z": float(c_[1]), "hidden": False} for _k, name_, c_, _y, _p in HOMES[:10]]
 map_places += [{"name": "Winter Village", "x": P["village_winter"][0], "z": P["village_winter"][1], "hidden": False},
                {"name": "Desert Village", "x": P["village_desert"][0], "z": P["village_desert"][1], "hidden": False}]
@@ -2233,7 +2241,8 @@ for dx_, dz_, r_ in ((4.5, 2.6, 20), (6.0, -2.9, 140), (9.0, 3.4, 250)):
 for k_, (key_, label_, mouth_, yaw_) in enumerate(CAVES):
     # open behind, at full size so its tunnel meets the cave beyond (B524)
     put("CaveMouthOpen", mouth_[0], mouth_[1], r=yaw_, col=2, y=ground(*P[key_]) - 0.35)
-    put("CaveSystem%d" % (k_ + 1), mouth_[0], mouth_[1], r=yaw_, col=2, y=CAVE_FLOOR[key_] - 0.03)
+    put("CaveSystem%d" % (k_ + 1), mouth_[0], mouth_[1], r=yaw_, col=2, y=CAVE_FLOOR[key_] - 0.03,
+        cell=cell("Gem Mine") if key_ == "cave_gem" else -1)            # the mine's name board over its portal
 
 Ct = P["city"]
 c_y = ground(*Ct)

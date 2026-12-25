@@ -72,7 +72,8 @@ def counts(root):
     places = [p["name"] for p in json.loads(read(root, "unity/Assets/World/Data/world.json"))["placeList"]]
     c["small towns"] = sum(1 for p in places if p.startswith("town_"))
     c["homesteads"] = sum(1 for p in places if p.startswith("home_"))
-    c["side caves"] = sum(1 for p in places if p.startswith("cave_"))
+    # cave_gem is the Gem Mine's tunnels (B1454), on the map as the Gem Mine, not as a cave
+    c["side caves"] = sum(1 for p in places if p.startswith("cave_") and p != "cave_gem")
     c["caves"] = c["side caves"] + places.count("cave")
 
     jobs = read(root, "unity/Assets/Jobs/Scripts/CityJobs.cs")
