@@ -739,6 +739,18 @@ jobs:
             unity-library-android-v2-${{ hashFiles('unity/Packages/manifest.json', 'unity/ProjectSettings/ProjectVersion.txt') }}-
             unity-library-android-v2-
 
+      # The Gradle step at the end of the APK build ran out of memory with only the runner's 3 GB swap (exit 137 in main
+      # run 51698597931, warm cache, container at its 13 GB cap). The same 16 GB swap file as the iOS export lets it finish (B1128).
+      - name: Add swap space for the Unity editor
+        run: |
+          sudo swapoff -a || true
+          sudo rm -f /mnt/swapfile
+          sudo fallocate -l 16G /mnt/swapfile
+          sudo chmod 600 /mnt/swapfile
+          sudo mkswap /mnt/swapfile >/dev/null
+          sudo swapon /mnt/swapfile
+          free -h
+
       - name: Start the memory log
         run: nohup bash unity/Tools/ci/memlog.sh > "$RUNNER_TEMP/memlog.txt" 2>&1 &
 

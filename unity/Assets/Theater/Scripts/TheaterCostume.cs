@@ -191,7 +191,15 @@ namespace Theater
         static void Materials(Material template)
         {
             if (cloth != null && gold != null && feather != null) return;
-            cloth = NewMat(template, "Show blanket cloth", new Color(0.42f, 0.035f, 0.055f), 0.3f, 0f);
+            // Deep red velvet: the hall's CC0 velour pile (Resources/Theater/show_blanket_velvet), tinted, so the
+            // blanket reads as cloth rather than a smooth painted shell.
+            cloth = NewMat(template, "Show blanket cloth", new Color(0.54f, 0.045f, 0.07f), 0.18f, 0f);
+            var pile = Resources.Load<Texture2D>("Theater/show_blanket_velvet");
+            if (pile != null)
+            {
+                if (cloth.HasProperty("_BaseMap")) cloth.SetTexture("_BaseMap", pile);
+                if (cloth.HasProperty("_MainTex")) cloth.SetTexture("_MainTex", pile);
+            }
             gold = NewMat(template, "Show gilt", new Color(0.86f, 0.66f, 0.27f), 0.55f, 0.6f);
             feather = NewMat(template, "Show plume", new Color(0.93f, 0.92f, 0.88f), 0.22f, 0f);
         }
@@ -261,6 +269,10 @@ namespace Theater
             m.subMeshCount = 2;
             m.SetTriangles(main, 0);
             m.SetTriangles(trim, 1);
+            // Texture coordinates projected across the sheet (a velvet repeat about every 0.3 m), for the cloth's pile.
+            var uv = new List<Vector2>(v.Count);
+            foreach (var p in v) uv.Add(new Vector2((p.x + p.y * 0.5f) / 0.3f, p.z / 0.3f));
+            m.SetUVs(0, uv);
             m.RecalculateNormals();
             m.RecalculateBounds();
             return m;

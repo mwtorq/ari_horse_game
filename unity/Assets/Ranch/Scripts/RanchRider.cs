@@ -85,6 +85,7 @@ namespace Ranch
         {
             FindBones();
             horse = h;
+            ForgetReins();
             seat = h.seat;
             back = h.backBone;
             transform.SetParent(seat, false);
@@ -239,6 +240,7 @@ namespace Ranch
             climb = 1f;
             climbOff = false;
             horse = null;
+            ForgetReins();
             seat = null;
             transform.SetParent(null, true);
             gameObject.SetActive(false);
