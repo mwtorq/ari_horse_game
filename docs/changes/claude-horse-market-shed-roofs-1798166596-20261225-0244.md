@@ -1,2 +1,0 @@
-## backlog: Open
-| B1089 | The City Horse Market's open sheds' roofs no longer look see-through from below (part of B1080) | built, awaiting your check | Thread "Make the City Horse Market much bigger" | 2026-12-25 | Bare corrugated iron undersides mirrored the bright sky in Unity, so the farrier shed, hay barn and wash rack roofs read as open; board sheathing under the sheets | B1080, B1087, B1088 |
