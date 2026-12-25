@@ -410,7 +410,7 @@ namespace Ranch.EditorTools
                     foreach (var s in spots)
                     {
                         var g = s.transform.parent;
-                        if (g == null || g.parent == null || g.parent.name != model || s.back != wantBack || !s.Free) continue;
+                        if (g == null || g.parent == null || (g.parent.name != model && g.parent.name != "Town_" + model) || s.back != wantBack || !s.Free) continue;
                         if (s.transform.position.y - s.height < g.parent.position.y - 0.5f) continue;   // the theater's pit
                         pick = s;
                         break;
