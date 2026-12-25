@@ -60,6 +60,8 @@ namespace Style.EditorTools
                 ("town", new Vector2(370f, 30f), new Vector2(440f, 30f), 2.0f),             // the town from its west road
                 ("homestead", new Vector2(15f, 1235f), new Vector2(63.3f, 1275f), 2.0f),    // Miller Homestead
                 ("bluffs", new Vector2(-3690f, -2110f), new Vector2(-3640f, -2262f), 2.2f), // Red Bluffs bank (west), same view as world-west-bluffs
+                ("pond-copper", new Vector2(1946.8f, 323.4f), new Vector2(1993.0f, 385.0f), 2.2f),    // pond water (B1202), as world-water-copper-pond
+                ("pond-mere", new Vector2(-2008f, 834f), new Vector2(-1998f, 856f), 1.6f),           // Willowmere's mere, as world-seabed-willowmere-mere
             };
 
             var grower = UnityEngine.Object.FindFirstObjectByType<World.WorldGrass>();

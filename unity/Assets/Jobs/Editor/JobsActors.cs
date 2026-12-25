@@ -282,14 +282,17 @@ namespace Jobs.EditorTools
             f.Tube(stemTop, new Vector3(0f, barY, barZ), 0.012f, steel);
             f.Tube(new Vector3(-0.28f, barY, barZ + 0.02f), new Vector3(0.28f, barY, barZ + 0.02f), 0.011f, steel);
             foreach (float x in new[] { -1f, 1f })
-            {
                 f.Tube(new Vector3(0.21f * x, barY, barZ + 0.02f), new Vector3(0.29f * x, barY, barZ + 0.02f), 0.017f, rubber);
-                var crankEnd = bb + new Vector3(0.09f * x, -0.16f * x, 0.02f * x);
-                f.Tube(bb + new Vector3(0.07f * x, 0f, 0f), crankEnd, 0.01f, steel);
-                f.Box(crankEnd + new Vector3(0.05f * x, 0f, 0f), new Vector3(0.09f, 0.02f, 0.1f), Quaternion.identity, rubber);
+            // The cranks, pedals and chainring turn together as one piece (JobActor turns it and puts his feet on the pedals).
+            var c = new Parts();
+            foreach (float x in new[] { -1f, 1f })
+            {
+                var crankEnd = new Vector3(0.11f * x, -0.17f * x, 0f);
+                c.Tube(new Vector3(0.07f * x, 0f, 0f), crankEnd, 0.01f, steel);
+                c.Box(crankEnd + new Vector3(0.05f * x, 0f, 0f), new Vector3(0.09f, 0.02f, 0.1f), Quaternion.identity, rubber);
             }
-            f.Add(Cyl(), Matrix4x4.TRS(bb, Quaternion.Euler(0f, 0f, 90f), new Vector3(0.19f, 0.004f, 0.19f)), steel);     // chainring
-            f.Add(Cyl(), Matrix4x4.TRS(bb, Quaternion.Euler(0f, 0f, 90f), new Vector3(0.05f, 0.05f, 0.05f)), steel);
+            c.Add(Cyl(), Matrix4x4.TRS(Vector3.zero, Quaternion.Euler(0f, 0f, 90f), new Vector3(0.19f, 0.004f, 0.19f)), steel);     // chainring
+            c.Add(Cyl(), Matrix4x4.TRS(Vector3.zero, Quaternion.Euler(0f, 0f, 90f), new Vector3(0.05f, 0.05f, 0.05f)), steel);
             for (int i = 0; i < 9; i++)
             {
                 float a0 = Mathf.Lerp(10f, 120f, i / 8f) * Mathf.Deg2Rad, a1 = Mathf.Lerp(10f, 120f, (i + 1) / 8f) * Mathf.Deg2Rad;
@@ -299,6 +302,8 @@ namespace Jobs.EditorTools
                 f.Box((p0 + p1) / 2f, new Vector3(0.05f, 0.006f, (p1 - p0).magnitude + 0.005f), Quaternion.LookRotation(p1 - p0), paint);
             }
             f.Make("JobsBikeFrame", bikeT);
+            var crank = c.Make("JobsBikeCrank", bikeT).transform;
+            crank.localPosition = bb;
 
             var wheels = new List<Transform>();
             var tire = Save(Torus(R - 0.018f, 0.018f), "JobsBikeTire");
@@ -323,6 +328,13 @@ namespace Jobs.EditorTools
             a2.riding = true;
             a2.wheels = wheels.ToArray();
             a2.wheelRadius = R;
+            a2.crank = crank;
+            a2.pedalL = new Vector3(-0.16f, 0.17f, 0f);
+            a2.pedalR = new Vector3(0.16f, -0.17f, 0f);
+            a2.bike = bikeT;
+            a2.gripL = new Vector3(-0.24f, barY, barZ + 0.02f);
+            a2.gripR = new Vector3(0.24f, barY, barZ + 0.02f);
+            a2.ApplyPose();
             return holder;
         }
 
@@ -425,18 +437,34 @@ namespace Jobs.EditorTools
             var ctrl = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>("Assets/Ranch/Generated/BarnCat.controller");
             if (ctrl != null) an.runtimeAnimatorController = ctrl;
             an.applyRootMotion = false;
+            // A ginger coat of the barn cats' own (the model's material renders near black without the barn's coat).
+            var coatTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Ranch/Art/Textures/cat_coat_ginger.jpg");
+            var coat = Mat("JobsKittenCoat", coatTex != null ? Color.white : new Color(0.78f, 0.5f, 0.26f), 0.15f, 0f, coatTex);
             foreach (var r in cat.GetComponentsInChildren<Renderer>(true))
             {
                 var shared = r.sharedMaterials;
-                for (int i = 0; i < shared.Length; i++)
-                {
-                    if (shared[i] == null) continue;
-                    var m = AssetDatabase.LoadAssetAtPath<Material>("Assets/Ranch/Generated/Materials/" + shared[i].name + ".mat");
-                    if (m != null) shared[i] = m;
-                }
+                for (int i = 0; i < shared.Length; i++) shared[i] = coat;
                 r.sharedMaterials = shared;
             }
-            return Holder(cat);
+            // Size from the model itself (its units differ from the barn's): a kitten about 20 cm tall sitting.
+            var holder = Holder(cat);
+            // A skinned mesh's bounds don't show its bones' scale: measure the posed mesh itself (baked, scale included).
+            float tall = 0f;
+            foreach (var smr in cat.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                var m = new Mesh();
+                smr.BakeMesh(m, true);
+                float lo = float.MaxValue, hi = float.MinValue;
+                // The baked vertices already carry the scale: turn them only (no second scale) to measure the height.
+                var rot = smr.transform.rotation;
+                foreach (var v in m.vertices) { float y = (rot * v).y; lo = Mathf.Min(lo, y); hi = Mathf.Max(hi, y); }
+                UnityEngine.Object.DestroyImmediate(m);
+                // BakeMesh leaves out the transform's own scale here (the stills showed the same size at any scale), so add it back.
+                if (hi > lo) tall = Mathf.Max(tall, (hi - lo) * Mathf.Abs(smr.transform.lossyScale.y));
+            }
+            if (tall > 0.01f) cat.transform.localScale *= 0.2f / tall;
+            Debug.Log($"[Jobs] kitten: posed mesh {tall:F2} m tall at scale 0.62, now scale {cat.transform.localScale.x:F4}");
+            return holder;
         }
 
         /// <summary>The farrier's anvil on its wooden stump, with a hammer, tongs and a shoe on it (B1422).</summary>
@@ -523,7 +551,7 @@ namespace Jobs.EditorTools
                         // The lost girl is shown where she ends up: beside her mother.
                         if (st.then == "follow" && i + 1 < j.steps.Length) { var nx = j.steps[i + 1]; pos = j.at.At((nx.o ?? 0f) + 0.5f, (nx.s ?? 0f) + 0.8f); }
                         float yaw = float.IsNaN(st.turn) ? j.at.face + 180f : j.at.face + st.turn;
-                        if (st.then == "ride") yaw = j.at.face + 8f;
+                        if (st.then == "ride") yaw = j.at.face + 5f;
                         a.gameObject.SetActive(true);
                         pos.y = JobHorses.Ground(pos);
                         a.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f));
@@ -591,6 +619,7 @@ namespace Jobs.EditorTools
                     anim.Update(0f); anim.Update(0f);
                     var relax = anim.GetComponent<global::People.RelaxedPose>();
                     if (relax != null) relax.ApplyNow();
+                    if (a.riding) a.ApplyPose();          // feet on the pedals, hands on the grips
                     foreach (var smr in anim.GetComponentsInChildren<SkinnedMeshRenderer>())
                     {
                         if (!smr.enabled || !smr.gameObject.activeInHierarchy) continue;
@@ -598,6 +627,7 @@ namespace Jobs.EditorTools
                         smr.BakeMesh(mesh, true);
                         var go = new GameObject("baked " + smr.name);
                         go.transform.SetPositionAndRotation(smr.transform.position, smr.transform.rotation);
+                        go.transform.localScale = smr.transform.lossyScale;      // 1 for people; the kitten model is scaled
                         go.AddComponent<MeshFilter>().sharedMesh = mesh;
                         go.AddComponent<MeshRenderer>().sharedMaterials = smr.sharedMaterials;
                         smr.enabled = false; hidden.Add(smr);

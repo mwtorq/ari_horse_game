@@ -1053,7 +1053,7 @@ def _face_board(m, x, y, z, yaw, hgt, string):
     return yaw, o.y, o.x, (back, flipped, ib if behind_ok else None)
 
 
-MIN_HGT = 0.2           # B1426 (user: the small window plates were hard to read): no lettering smaller than this
+MIN_HGT = 0.2           # B1425 (user: the small window plates were hard to read): no lettering smaller than this
 MARGIN = 0.06
 
 
@@ -1102,6 +1102,15 @@ def _legible_ink(mat, back):
     return max(INKS, key=lambda k: sign_check.contrast(_INK_COLS.get("sl_gold" if k == "g_gold" else k, (0.5, 0.5, 0.5)), bc))
 
 
+GOLD_PANEL = 4.5        # gold letters on a board under this contrast get a black panel behind them
+
+
+def _dim_on(ink, back):
+    import sign_check
+    bc, ic = _INK_COLS.get(back), _INK_COLS.get("sl_gold" if ink == "g_gold" else ink)
+    return bc is not None and ic is not None and sign_check.contrast(ic, bc) < GOLD_PANEL
+
+
 def _report(m, string, ink, back, hgt):
     back, flipped = back[:2]
     SIGN_REPORT.append({"model": m.name, "text": string.strip(), "ink": ink, "back": back, "hgt": round(hgt, 2),
@@ -1121,7 +1130,7 @@ def text(m, string, x, y, z, hgt, mat="t_white", vertical=False, depth=0.08, fon
     solid = True
     sc = hgt / _cap(key)
     yaw, y, x, back = _face_board(m, x, y, z, yaw, hgt, string)
-    if hgt < MIN_HGT and not vertical:                # B1426: small plates read from across the hall
+    if hgt < MIN_HGT and not vertical:                # B1425: small plates read from across the hall
         hgt = MIN_HGT
         sc = hgt / _cap(key)
         gap = hgt / 7.0 * 1.4
@@ -1129,8 +1138,18 @@ def text(m, string, x, y, z, hgt, mat="t_white", vertical=False, depth=0.08, fon
         if back[2] is not None:
             _, _, gx0, gx1 = _glyphs(string, key, solid)
             _grow_plate(m, back[2], yaw, min((gx1 - gx0) * sc, old_w * 1.1) + 2 * MARGIN, hgt * 1.5)
+    if back[0] == "g_gold" and back[2] is not None:  # B1425: polished brass plates read dark in a dim hall, so the
+        m.bm.faces[back[2]].material_index = m.slot("t_goldleaf")  # face behind the letters is matte gold leaf
+        back = ("t_goldleaf",) + tuple(back[1:])
     mat = _legible_ink(mat, back[0])
     ink = mat
+    if mat == "g_gold" and back[0] and not vertical and _dim_on(mat, back[0]):
+        # B1425: gold leaf on mid wood or red only just shows (contrast about 3.5), so it gets a black panel
+        _, _, gx0, gx1 = _glyphs(string, key, solid)
+        pw = min((gx1 - gx0) * sc, old_w * 1.1) + 2 * MARGIN
+        ca, sa = math.cos(yaw), math.sin(yaw)
+        m.box("g_black", (x - sa * 0.0015, y + ca * 0.0015, z), (pw, 0.002, hgt * 1.5), rot=(0, 0, yaw))
+        back = ("g_black",) + tuple(back[1:])
     if hgt >= GLOW_HGT and mat in GLOW_MAT:           # name signs light up at night (B1420): same paint, own material
         mat = GLOW_MAT[mat]
     elif mat == "g_gold":
@@ -5994,11 +6013,23 @@ def lm_theater_in(m):
     _COLS(m, "t_white", -12, 12, -15.8, 6.5, 11, 6, 0.45)
     m.box("t_white", (0, -15.8, 17.8), (28, 1.6, 0.8))
     m.box("g_black", (0, -18.2, 5.6), (24, 4.6, 1.4))                         # marquee with its bulbs
-    m.box("t_sign", (0, -20.55, 5.6), (22, 0.08, 1.0))
+    # the marquee board (theater thread: it was the whole shop sign sheet smeared along the band): a lit white
+    # board with black letters, as a real changeable-letter marquee, between two rows of bulbs
+    m.box("sl_white", (0, -20.55, 5.6), (22, 0.08, 1.05))
+    m.box("g_gold", (0, -20.56, 6.16), (22.2, 0.06, 0.06))
+    m.box("g_gold", (0, -20.56, 5.04), (22.2, 0.06, 0.06))
+    text(m, "GRAND THEATER", 0, -20.62, 5.83, 0.5, "g_black", depth=0.03, font="limelight")
+    text(m, "HORSE SHOWS NIGHTLY", 0, -20.62, 5.29, 0.3, "t_red", depth=0.03, font="limelight")
     for k in range(23):
-        m.box("lamp_bulb", (-11 + k, -20.56, 6.25), (0.18, 0.05, 0.18))
-        m.box("lamp_bulb", (-11 + k, -20.56, 4.95), (0.18, 0.05, 0.18))
+        m.box("lamp_bulb", (-11 + k, -20.56, 6.38), (0.18, 0.05, 0.18))
+        m.box("lamp_bulb", (-11 + k, -20.56, 4.82), (0.18, 0.05, 0.18))
     m.box("t_red", (14, -16.0, 11), (1.2, 2.5, 12))                          # the upright sign
+    for s in (-1, 1):                                                         # GRAND down both faces, bulb borders
+        text(m, "GRAND", 14 + s * 0.65, -16.0, 11.0, 1.2, "t_white", vertical=True, depth=0.06, font="limelight",
+             yaw=s * math.pi / 2)
+        for z in range(6, 17):
+            for e in (-1, 1):
+                m.box("lamp_bulb", (14 + s * 0.62, -16.0 + e * 1.1, z), (0.05, 0.16, 0.16))
     for z in range(6, 17, 2):
         m.box("lamp_bulb", (14, -17.3, z), (0.9, 0.05, 0.25))
     # inside the foyer: the doors to the house, box office, a bar, posters, benches, palms and chandeliers

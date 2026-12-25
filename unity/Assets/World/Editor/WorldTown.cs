@@ -102,6 +102,8 @@ namespace World.EditorTools
             { "t_snow", new Spec(null, null, C(0.93f, 0.95f, 0.98f), 0.3f) },
             // the lodging stall (B1412): weathered gray boards and a rusty tin roof, from the ranch's own textures
             { "t_stallboard", new Spec(RanchTex + "boards_grey_diff.jpg", RanchTex + "boards_grey_nor.jpg", C(0.92f, 0.90f, 0.86f), 0.08f) },
+            { "t_stallframe", new Spec(RanchTex + "boards_grey_diff.jpg", RanchTex + "boards_grey_nor.jpg", C(0.55f, 0.45f, 0.36f), 0.06f) },   // sawn, weathered brown posts and rails
+            { "t_stallboard_new", new Spec(RanchTex + "fence_worn_diff.jpg", RanchTex + "boards_grey_nor.jpg", C(0.64f, 0.51f, 0.38f), 0.06f) },   // a newer board, still tan
             { "t_roof_rust", new Spec(RanchTex + "roof_rust_diff.jpg", RanchTex + "corrugated_iron_nor.jpg", Color.white, 0.25f, 0.45f) },
             { "t_corr", new Spec(RanchTex + "corrugated_iron_diff.jpg", RanchTex + "corrugated_iron_nor.jpg", Color.white, 0.35f, 0.6f) },
             { "t_glass", new Spec(null, null, C(0.07f, 0.09f, 0.11f), 0.86f) },
@@ -146,6 +148,7 @@ namespace World.EditorTools
             { "t_rope", new Spec(null, null, C(0.62f, 0.54f, 0.40f), 0.05f) },
             { "t_leather", new Spec(null, null, C(0.40f, 0.23f, 0.12f), 0.3f) },          // saddles at the Line Camp (B1018)
             { "t_rust", new Spec(null, null, C(0.40f, 0.22f, 0.12f), 0.25f) },
+            { "t_adobe", new Spec(null, null, C(0.56f, 0.39f, 0.26f), 0.08f) },              // bare adobe brick at the Old Mission (B1014)
             { "t_galv", new Spec(null, null, C(0.66f, 0.67f, 0.68f), 0.3f, 0.45f) },          // weathered galvanized windpump steel (B1017)
             { "t_stockwater", new Spec(null, null, C(0.13f, 0.18f, 0.16f), 0.9f) },           // dark still water in a stock tank
             { "t_canvas", new Spec(null, null, C(0.90f, 0.88f, 0.80f), 0.05f) },
@@ -198,6 +201,8 @@ namespace World.EditorTools
             { "t_litglass_green", new Spec(null, null, C(0.20f, 0.46f, 0.26f), 0.5f) },
             { "t_litglass_pale", new Spec(null, null, C(0.86f, 0.82f, 0.68f), 0.5f) },
             { "t_stained", new Spec(Tex + "stained_glass.png", null, C(1f, 0.97f, 0.9f), 0.5f, 0f, 0.55f) },   // Hillside Chapel leaded glass, lit from outside (B1021)
+            { "t_moss", new Spec(null, null, C(0.20f, 0.28f, 0.11f), 0.04f) },                    // moss at old headstones' feet (B1021)
+            { "t_lichen", new Spec(null, null, C(0.70f, 0.70f, 0.50f), 0.04f) },                  // pale lichen spots on them
             { "t_vineleaf", new Spec(Tex + "vine_leaf_atlas.png", null, C(0.9f, 0.95f, 0.82f), 0.12f) },          // Ridge Vineyard leaf cards (cut out, two-sided)
             { "t_vinecore", new Spec(null, null, C(0.11f, 0.22f, 0.08f), 0.08f) },                  // the dark hedge inside them
             { "t_grape", new Spec(null, null, C(0.15f, 0.06f, 0.17f), 0.45f) },                   // Ridge Vineyard bunches (B1021)
@@ -260,6 +265,23 @@ namespace World.EditorTools
                 if (water != null) break;
             }
             if (water == null) Debug.LogWarning("[World] river: WorldWater material missing");
+            // B1202: ponds, lakes and rivers get their own copy of the water, which takes its depth from the ribbon
+            // (0 at the banks, deepest in the middle) instead of the sea's 9 m-a-texel depth map, and has finer,
+            // calmer ripples than the open sea.
+            if (water != null)
+            {
+                var fresh = new Material(water) { name = "WorldFreshWater" };
+                fresh.SetFloat("_Fresh", 1f);
+                fresh.SetFloat("_Tiling", 0.09f);
+                fresh.SetFloat("_Speed", 0.01f);
+                fresh.SetFloat("_Glint", 0.9f);
+                // A pond over a muddy, weedy bed reads darker and greener than sea shallows over sand.
+                fresh.SetColor("_Shallow", new Color(0.18f, 0.31f, 0.27f));
+                fresh.SetColor("_Deep", new Color(0.03f, 0.09f, 0.08f));
+                Directory.CreateDirectory(Gen + "/Materials");
+                AssetDatabase.CreateAsset(fresh, Gen + "/Materials/WorldFreshWater.mat");
+                water = fresh;
+            }
             var pts = new List<Vector4>();
             int n = 0, ponds = 0;
             foreach (var rv in rivers)
@@ -268,6 +290,7 @@ namespace World.EditorTools
                 int count = f.Length / 4;
                 if (count < 2) continue;
                 var v = new List<Vector3>();
+                var uv = new List<Vector2>();
                 var tri = new List<int>();
                 for (int i = 0; i < count; i++)
                 {
@@ -277,17 +300,21 @@ namespace World.EditorTools
                     int a = Mathf.Max(0, i - 1), b = Mathf.Min(count - 1, i + 1);
                     var d = new Vector3(f[b * 4] - f[a * 4], 0f, f[b * 4 + 2] - f[a * 4 + 2]).normalized;
                     var side = new Vector3(-d.z, 0f, d.x);
-                    v.Add(c - side * w);
-                    v.Add(c + side * w);
+                    // three across: bank, middle, bank; the middle carries the depth (B1202), the banks none
+                    float mid = Mathf.Clamp(0.35f + 0.08f * f[i * 4 + 3], 0.6f, 1.6f);
+                    v.Add(c - side * w); uv.Add(new Vector2(0f, 0f));
+                    v.Add(c); uv.Add(new Vector2(mid, 0f));
+                    v.Add(c + side * w); uv.Add(new Vector2(0f, 0f));
                     if (i > 0)
                     {
-                        int k = 2 * i;
-                        tri.AddRange(new[] { k - 2, k - 1, k, k, k - 1, k + 1 });
+                        int k = 3 * i, p = k - 3;
+                        tri.AddRange(new[] { p, p + 1, k, k, p + 1, k + 1, p + 1, p + 2, k + 1, k + 1, p + 2, k + 2 });
                     }
                 }
                 var mesh = new Mesh { name = "River" + n };
                 if (v.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
                 mesh.SetVertices(v);
+                mesh.SetUVs(0, uv);
                 mesh.SetTriangles(tri, 0);
                 mesh.RecalculateNormals();
                 var nrm = new Vector3[v.Count];
@@ -1052,6 +1079,18 @@ namespace World.EditorTools
             Debug.Log($"[World] swimmers in {model}: {fish.Count} in {lo.Count} tanks");
         }
 
+        // Lights inside the walk-in country buildings, in the model's own space (Blender (x, y, z) is Unity (-x, z, -y)):
+        // the log cabin's room and fireplace, the lighthouse's tower room and keeper's cottage, the depot's waiting room.
+        static readonly Dictionary<string, (Vector3 at, Color col, float power, float reach)[]> RoomLamps =
+            new Dictionary<string, (Vector3, Color, float, float)[]>
+            {
+                ["MountainHut"] = new[] { (new Vector3(0.4f, 3.3f, 0.2f), new Color(1f, 0.82f, 0.58f), 1.6f, 7.5f),
+                                          (new Vector3(-3.0f, 1.7f, -1.4f), new Color(1f, 0.55f, 0.25f), 1.4f, 4.5f) },
+                ["Lighthouse"] = new[] { (new Vector3(0f, 3.8f, 0f), new Color(1f, 0.85f, 0.62f), 1.6f, 7f),
+                                         (new Vector3(-8.1f, 2.9f, -1.0f), new Color(1f, 0.82f, 0.58f), 1.5f, 7.5f) },
+                ["RailStation"] = new[] { (new Vector3(0f, 3.3f, -6f), new Color(1f, 0.86f, 0.62f), 1.8f, 10f) },
+            };
+
         static void AddColliders(GameObject inst, int kind, string model)
         {
             AddSwimmers(inst, model);
@@ -1073,6 +1112,22 @@ namespace World.EditorTools
                     if (shadowed) { hall.shadowStrength = 0.75f; hall.shadowNearPlane = 0.3f; }
                     hall.renderMode = LightRenderMode.ForcePixel;
                 }
+            if (RoomLamps.TryGetValue(model, out var roomLamps))
+            {
+                // Walk-in country buildings (B1437, B1438): warm lights inside so the room is not a dark hole.
+                foreach (var (at, col, power, reach) in roomLamps)
+                {
+                    var lampGo = new GameObject("RoomLamp");
+                    lampGo.transform.SetParent(inst.transform, false);
+                    lampGo.transform.localPosition = at;
+                    var lamp = lampGo.AddComponent<Light>();
+                    lamp.type = LightType.Point;
+                    lamp.color = col;
+                    lamp.intensity = power;
+                    lamp.range = reach;
+                    lamp.shadows = LightShadows.None;
+                }
+            }
             if (kind <= 0) return;
             if (ModelBoxes.ContainsKey(model)) kind = 5;      // every model with its own collider boxes is enterable (homes, B212)
             if (kind == 5)

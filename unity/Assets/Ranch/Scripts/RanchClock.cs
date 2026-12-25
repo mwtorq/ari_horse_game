@@ -219,6 +219,7 @@ namespace Ranch
             float h = Mathf.Max(30f, Ranch.RanchHud.ButtonBase * 0.075f);
             labelStyle.fontSize = Mathf.Max(12, Ranch.RanchHud.FontBase / 40);
             var r = RanchHud.ClockRect;          // one fixed place: top center, under the coins (B451)
+            if (HorseChapter.UiLook.HudSpace.UnderPanel(r)) return;     // an open panel over it hides it (B1431)
             labelStyle.alignment = TextAnchor.MiddleCenter;
             string text = Label;
             GUI.color = new Color(0f, 0f, 0f, 0.6f);

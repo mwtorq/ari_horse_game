@@ -587,7 +587,9 @@ namespace People
             if (look) lookAt = Vector3.Lerp(lookAt == Vector3.zero ? at : lookAt, at, Time.deltaTime * 4f);
             lookWeight = Mathf.MoveTowards(lookWeight, look ? 1f : 0f, Time.deltaTime * 1.5f);
             if (lookWeight <= 0.001f) return;
-            anim.SetLookAtWeight(lookWeight * 0.8f, 0.03f, 0.5f, 0f, 0.85f);   // small, mostly head turn; clamp stops big twists
+            // B1436 ("weird head tilts"): a calm turn of the head only, no body, eyes or lean, and the clamp keeps it
+            // well short of a twist, so a look never cocks or tips the head.
+            anim.SetLookAtWeight(lookWeight * 0.7f, 0f, 0.4f, 0f, 0.6f);
             anim.SetLookAtPosition(lookAt);
         }
 

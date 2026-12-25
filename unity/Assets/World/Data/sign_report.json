@@ -86,10 +86,10 @@
    "model": "LM_Carousel",
    "text": "CAROUSEL",
    "ink": "g_gold",
-   "back": "t_red",
+   "back": "g_black",
    "hgt": 0.5,
    "turned": false,
-   "contrast": 4.37
+   "contrast": 10.58
   },
   {
    "model": "LM_Cinema",
@@ -194,19 +194,19 @@
    "model": "LM_ConcertHall",
    "text": "CONCERT HALL",
    "ink": "t_red",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.3,
    "turned": false,
-   "contrast": 3.26
+   "contrast": 4.37
   },
   {
    "model": "LM_DeptStore",
    "text": "FITTING",
    "ink": "g_gold",
-   "back": "t_wood",
+   "back": "g_black",
    "hgt": 0.24,
    "turned": false,
-   "contrast": 3.49
+   "contrast": 10.58
   },
   {
    "model": "LM_DeptStore",
@@ -221,19 +221,19 @@
    "model": "LM_DeptStore",
    "text": "HATS",
    "ink": "g_gold",
-   "back": "t_wood",
+   "back": "g_black",
    "hgt": 0.24,
    "turned": false,
-   "contrast": 3.49
+   "contrast": 10.58
   },
   {
    "model": "LM_DeptStore",
    "text": "MEN",
    "ink": "g_gold",
-   "back": "t_wood",
+   "back": "g_black",
    "hgt": 0.24,
    "turned": false,
-   "contrast": 3.49
+   "contrast": 10.58
   },
   {
    "model": "LM_DeptStore",
@@ -248,10 +248,10 @@
    "model": "LM_DeptStore",
    "text": "SHOES",
    "ink": "g_gold",
-   "back": "t_wood",
+   "back": "g_black",
    "hgt": 0.24,
    "turned": false,
-   "contrast": 3.49
+   "contrast": 10.58
   },
   {
    "model": "LM_DeptStore",
@@ -275,19 +275,19 @@
    "model": "LM_DeptStore",
    "text": "TEA ROOM",
    "ink": "g_gold",
-   "back": "t_wood",
+   "back": "g_black",
    "hgt": 0.24,
    "turned": false,
-   "contrast": 3.49
+   "contrast": 10.58
   },
   {
    "model": "LM_DeptStore",
    "text": "WOMEN",
    "ink": "g_gold",
-   "back": "t_wood",
+   "back": "g_black",
    "hgt": 0.24,
    "turned": false,
-   "contrast": 3.49
+   "contrast": 10.58
   },
   {
    "model": "LM_DeptStore",
@@ -338,19 +338,19 @@
    "model": "LM_HorsePlaza",
    "text": "AND RIDER",
    "ink": "g_black",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 7.88
+   "contrast": 10.58
   },
   {
    "model": "LM_HorsePlaza",
    "text": "FOR EVERY HORSE",
    "ink": "g_black",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 7.88
+   "contrast": 10.58
   },
   {
    "model": "LM_HotelTower",
@@ -410,10 +410,10 @@
    "model": "LM_OldTownHall",
    "text": "THE OLD HORSESHOE",
    "ink": "g_gold",
-   "back": "t_wood",
+   "back": "g_black",
    "hgt": 0.3,
    "turned": false,
-   "contrast": 3.49
+   "contrast": 10.58
   },
   {
    "model": "LM_ParkPavilion",
@@ -473,55 +473,55 @@
    "model": "LM_ParkingGarage",
    "text": "LEVEL FIVE",
    "ink": "g_black",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.26,
    "turned": false,
-   "contrast": 7.88
+   "contrast": 10.58
   },
   {
    "model": "LM_ParkingGarage",
    "text": "LEVEL FOUR",
    "ink": "g_black",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.26,
    "turned": false,
-   "contrast": 7.88
+   "contrast": 10.58
   },
   {
    "model": "LM_ParkingGarage",
    "text": "LEVEL ONE",
    "ink": "g_black",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.26,
    "turned": false,
-   "contrast": 7.88
+   "contrast": 10.58
   },
   {
    "model": "LM_ParkingGarage",
    "text": "LEVEL SIX",
    "ink": "g_black",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.26,
    "turned": false,
-   "contrast": 7.88
+   "contrast": 10.58
   },
   {
    "model": "LM_ParkingGarage",
    "text": "LEVEL THREE",
    "ink": "g_black",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.26,
    "turned": false,
-   "contrast": 7.88
+   "contrast": 10.58
   },
   {
    "model": "LM_ParkingGarage",
    "text": "LEVEL TWO",
    "ink": "g_black",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.26,
    "turned": false,
-   "contrast": 7.88
+   "contrast": 10.58
   },
   {
    "model": "LM_ParkingGarage",
@@ -653,10 +653,10 @@
    "model": "LM_TVTower",
    "text": "TICKETS",
    "ink": "g_black",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 7.88
+   "contrast": 10.58
   },
   {
    "model": "LM_TVTower",
@@ -968,10 +968,10 @@
    "model": "LmCourthouse",
    "text": "JUSTICE",
    "ink": "g_black",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 7.88
+   "contrast": 10.58
   },
   {
    "model": "LmEquestrian",
@@ -1067,10 +1067,10 @@
    "model": "LmGallery",
    "text": "WELCOME",
    "ink": "g_black",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 7.88
+   "contrast": 10.58
   },
   {
    "model": "LmGallery",
@@ -1103,64 +1103,64 @@
    "model": "LmLibrary",
    "text": "ART",
    "ink": "g_gold",
-   "back": "t_wood",
+   "back": "g_black",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 3.49
+   "contrast": 10.58
   },
   {
    "model": "LmLibrary",
    "text": "FICTION",
    "ink": "g_gold",
-   "back": "t_wood",
+   "back": "g_black",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 3.49
+   "contrast": 10.58
   },
   {
    "model": "LmLibrary",
    "text": "HISTORY",
    "ink": "g_gold",
-   "back": "t_wood",
+   "back": "g_black",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 3.49
+   "contrast": 10.58
   },
   {
    "model": "LmLibrary",
    "text": "HORSES",
    "ink": "g_gold",
-   "back": "t_wood",
+   "back": "g_black",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 3.49
+   "contrast": 10.58
   },
   {
    "model": "LmLibrary",
    "text": "LOANS",
    "ink": "g_black",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 7.88
+   "contrast": 10.58
   },
   {
    "model": "LmLibrary",
    "text": "NATURE",
    "ink": "g_gold",
-   "back": "t_wood",
+   "back": "g_black",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 3.49
+   "contrast": 10.58
   },
   {
    "model": "LmLibrary",
    "text": "POETRY",
    "ink": "g_gold",
-   "back": "t_wood",
+   "back": "g_black",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 3.49
+   "contrast": 10.58
   },
   {
    "model": "LmLibrary",
@@ -1184,19 +1184,19 @@
    "model": "LmLibrary",
    "text": "SCIENCE",
    "ink": "g_gold",
-   "back": "t_wood",
+   "back": "g_black",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 3.49
+   "contrast": 10.58
   },
   {
    "model": "LmLibrary",
    "text": "TRAVEL",
    "ink": "g_gold",
-   "back": "t_wood",
+   "back": "g_black",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 3.49
+   "contrast": 10.58
   },
   {
    "model": "LmMall",
@@ -1553,10 +1553,10 @@
    "model": "LmMuseum",
    "text": "TYRANNOSAURUS REX",
    "ink": "g_black",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 7.88
+   "contrast": 10.58
   },
   {
    "model": "LmObsTower",
@@ -1598,19 +1598,19 @@
    "model": "LmPolice",
    "text": "MOUNTED PATROL",
    "ink": "g_black",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 7.88
+   "contrast": 10.58
   },
   {
    "model": "LmPolice",
    "text": "MOUNTED UNIT",
    "ink": "g_gold",
-   "back": "t_wood",
+   "back": "g_black",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 3.49
+   "contrast": 10.58
   },
   {
    "model": "LmPolice",
@@ -1652,10 +1652,10 @@
    "model": "LmStation",
    "text": "FOUR",
    "ink": "g_black",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 7.88
+   "contrast": 10.58
   },
   {
    "model": "LmStation",
@@ -1670,10 +1670,10 @@
    "model": "LmStation",
    "text": "ONE",
    "ink": "g_black",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 7.88
+   "contrast": 10.58
   },
   {
    "model": "LmStation",
@@ -1697,10 +1697,10 @@
    "model": "LmStation",
    "text": "THREE",
    "ink": "g_black",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 7.88
+   "contrast": 10.58
   },
   {
    "model": "LmStation",
@@ -1715,10 +1715,10 @@
    "model": "LmStation",
    "text": "TWO",
    "ink": "g_black",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 7.88
+   "contrast": 10.58
   },
   {
    "model": "LmStation",
@@ -1740,6 +1740,42 @@
   },
   {
    "model": "LmTheater",
+   "text": "GRAND",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 1.2,
+   "turned": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LmTheater",
+   "text": "GRAND",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 1.2,
+   "turned": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LmTheater",
+   "text": "GRAND THEATER",
+   "ink": "g_black",
+   "back": "sl_white",
+   "hgt": 0.5,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LmTheater",
+   "text": "HORSE SHOWS NIGHTLY",
+   "ink": "t_red",
+   "back": "sl_white",
+   "hgt": 0.3,
+   "turned": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LmTheater",
    "text": "TO THE HOUSE",
    "ink": "g_gold",
    "back": "g_black",
@@ -1751,10 +1787,10 @@
    "model": "LmUniversity",
    "text": "SCIENTIA",
    "ink": "g_gold",
-   "back": "t_red",
+   "back": "g_black",
    "hgt": 0.22,
    "turned": false,
-   "contrast": 4.37
+   "contrast": 10.58
   }
  ]
 }
