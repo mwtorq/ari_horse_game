@@ -866,20 +866,20 @@ def tower_lobby(m, name, W, D, H, doors, outer="c_concrete", inner="t_wall_gray"
 # landmarks' lettering is real type, cut from free sign fonts (Tools/world/art/fonts, SIL OFL / Apache 2.0), in a
 # face that suits each sign, instead of one blocky 5 x 7 letter for every building.
 SIGN_FONT_DIR = os.path.join(HERE, "art", "fonts")
-SIGN_FONTS = {"playfair": "PlayfairDisplaySC-Bold.ttf", "yeseva": "YesevaOne-Regular.ttf", "abril": "AbrilFatface-Regular.ttf",
-              "limelight": "Limelight-Regular.ttf", "bebas": "BebasNeue-Regular.ttf", "righteous": "Righteous-Regular.ttf",
-              "alfa": "AlfaSlabOne-Regular.ttf", "holtwood": "HoltwoodOneSC-Regular.ttf", "rye": "Rye-Regular.ttf",
-              "ultra": "Ultra-Regular.ttf", "lobster": "Lobster-Regular.ttf", "oleo": "OleoScript-Bold.ttf"}
-TEXT_FONT = {   # the big name signs, each in a face that suits the building
-    "POST OFFICE": "playfair", "CITY BANK": "playfair", "HARTWELL": "limelight", "AQUARIUM": "righteous",
-    "CONCERT HALL": "yeseva", "THE NIGHT SKY": "limelight", "PARKING": "bebas", "P": "bebas", "SPORTS CENTER": "alfa",
-    "CITY ZOO": "ultra", "CROWN HOTEL": "limelight", "MAJESTIC": "limelight", "NOW SHOWING": "bebas", "ICE RINK": "righteous",
-    "CITY POOL": "righteous", "CAROUSEL": "rye", "FOR EVERY HORSE": "yeseva", "AND RIDER": "yeseva",
-    "UNION STATION": "playfair", "PUBLIC LIBRARY": "yeseva", "POLICE": "bebas", "HALL OF JUSTICE": "playfair",
-    "WELCOME": "yeseva", "HORSE EXPO": "holtwood", "HOW THINGS WORK": "righteous", "GIFT SHOP": "yeseva",
-    "CANDY  POPCORN": "limelight", "SNACKS": "alfa", "SKATE HIRE": "righteous", "BOX OFFICE": "limelight",
-    "TICKETS": "bebas", "MOUNTED PATROL": "playfair", "MOUNTED UNIT": "playfair", "STAMPS  PARCELS": "playfair",
-    "TELLERS": "playfair", "REPTILES": "rye", "TO THE TOP": "righteous", "GATE A": "bebas", "TO THE PITCH": "bebas",
+sys.path.insert(0, HERE)
+import sign_styles                                      # the sign fonts (B1190), shared with the shop boards
+SIGN_FONTS = sign_styles.FONTS
+TEXT_FONT = {   # the big name signs, each in a distinctive face that suits the building (no plain faces, user Dec 24);
+                # the faces with many curves (Rye, Berkshire Swash, Sancreek, inline and shaded faces) stay on the flat boards
+    "POST OFFICE": "marcellus", "CITY BANK": "cinzel", "HARTWELL": "limelight", "AQUARIUM": "chango",
+    "CONCERT HALL": "yeseva", "THE NIGHT SKY": "limelight", "PARKING": "ranchers", "P": "ranchers", "SPORTS CENTER": "chango",
+    "CITY ZOO": "ranchers", "CROWN HOTEL": "limelight", "MAJESTIC": "limelight", "NOW SHOWING": "limelight", "ICE RINK": "emblema",
+    "CITY POOL": "fontdiner", "CAROUSEL": "peralta", "FOR EVERY HORSE": "abril", "AND RIDER": "abril",
+    "UNION STATION": "cinzel", "PUBLIC LIBRARY": "yeseva", "POLICE": "ranchers", "HALL OF JUSTICE": "cinzel",
+    "WELCOME": "yeseva", "HORSE EXPO": "peralta", "HOW THINGS WORK": "fontdiner", "GIFT SHOP": "lobster",
+    "CANDY  POPCORN": "limelight", "SNACKS": "lobster", "SKATE HIRE": "emblema", "BOX OFFICE": "limelight",
+    "TICKETS": "limelight", "MOUNTED PATROL": "yeseva", "MOUNTED UNIT": "yeseva", "STAMPS  PARCELS": "yeseva",
+    "TELLERS": "yeseva", "REPTILES": "peralta", "TO THE TOP": "germania", "GATE A": "ranchers", "TO THE PITCH": "ranchers",
 }
 _FONTS, _CAP, _GLYPHS = {}, {}, {}
 
@@ -888,8 +888,8 @@ def _sign_font(string, mat, hgt):
     if string in TEXT_FONT:
         return TEXT_FONT[string]
     if mat == "g_gold":                       # gilt lettering: a serif
-        return "playfair" if hgt < 0.5 else "yeseva"
-    return "bebas" if hgt < 0.3 else "righteous"      # wayfinding and small notices: a clean sans
+        return "yeseva" if hgt < 0.5 else "cinzel"
+    return "ranchers"                                 # wayfinding and small notices: a bold poster face (inline faces cost too many triangles)
 
 
 def _glyphs(string, key, solid):
