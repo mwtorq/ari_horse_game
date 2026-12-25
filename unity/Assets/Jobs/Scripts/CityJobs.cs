@@ -445,6 +445,7 @@ namespace Jobs
             var cast = JobActors.Find();
             if (cast != null) cast.HideAll();
             Stage(0);
+            if (j.id == "tour") JobTourists.Start(player != null ? player.transform : transform, Day * 31 + Shifts(j));    // tourists ride along (B1413)
             bonus = PonyBonus(j);
             // Time for the round: the job's hours, or more when its stops are far apart. A game hour is one real minute,
             // so a 2 km pony-ride loop can't be ridden in two (B748 review): allow the route at an easy canter
@@ -497,6 +498,7 @@ namespace Jobs
             follower = null;
             var cast = JobActors.Find();
             if (cast != null) cast.HideAll();
+            JobTourists.Stop();
             string unit = j.id == "vetassist" ? "treatments done" : j.id == "ponyrides" ? "rides given" : j.id == "delivery" ? "stops made" : "stops done";
             Say($"{why} {done} of {total} {unit}.  {note}{promoted}", promoted.Length > 0 ? 7.5f : 6f);
         }
@@ -693,6 +695,7 @@ namespace Jobs
                         else if (s.act != null) ready = s;          // the button does it (DrawAct)
                         else if (Complete()) return;
                     }
+                    if (shift.id == "tour") JobTourists.Tend(player.transform);
                     // The lost child can't keep up with a canter: wait for her.
                     if (follower != null && follower.Behind > 30f && Time.time > saidUntil) Say("Slow down, she can't keep up!", 2.5f);
                 }

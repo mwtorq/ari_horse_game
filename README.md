@@ -945,6 +945,7 @@ Use those only for testing a branch.
   The stable hand mucks out at the wheelbarrow, forks hay at the bales, fills the trough and brushes and warms up the two tied horses.
   Vera's patients are a mare at the rail, a pony with a cut leg past the planters and a barn kitten by the basket.
   A child waits at every pony ride stop, a customer waits at every lunch door, and riding pupils wait for the instructor.
+  On a tour, two tourists on horseback ride behind you from stop to stop, trotting to catch up while you talk.
   A shift's time grows with its route, so even the long pony-ride and tour loops can be finished at an easy canter, and a shift cut short by closing the game pays for the stops already done.
   Finish them in the shift's game hours for full pay and XP; ending early pays for the stops done.
   Pay rises 5% every 3 shifts at the same job, up to 50%.
