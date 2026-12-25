@@ -4510,6 +4510,15 @@ def lodging_stall():
         m.box("t_timber", (sx * (hw - 0.03), 0, 0.15), (0.035, D - 0.2, 0.26))
     for k in range(1, 9):
         m.box("t_timber", (-hw + k * W / 9, hd - 0.02, HB / 2 - 0.08), (0.05, 0.025, HB - 0.24))
+    # a few boards replaced over the years: darker, a little proud, some shorter, so the skin is not one even gray
+    for k in range(7):
+        sx = rnd.choice((-1, 1))
+        y = rnd.uniform(-hd + 0.3, hd - 0.3)
+        top = h_at(y) - 0.22 - rnd.uniform(0.0, 0.5)
+        m.box("t_timber" if k % 3 == 0 else "t_stallboard", (sx * (hw - 0.01), y, 0.04 + top / 2), (0.02, 0.19, top))
+    for k in range(4):
+        x = rnd.uniform(-hw + 0.3, hw - 0.3)
+        m.box("t_timber" if k % 2 == 0 else "t_stallboard", (x, hd + 0.005, 0.04 + (HB - 0.3) / 2), (0.19, 0.02, HB - 0.3 - rnd.uniform(0, 0.3)))
     m.box("t_timber", (0, hd - 0.03, 0.15), (W - 0.2, 0.035, 0.26))
     for sx in (-1, 1):                                                                        # rails the boards are nailed to
         for z in (0.45, 1.6):
@@ -4521,6 +4530,9 @@ def lodging_stall():
         cx, w = (x0 + x1) / 2, x1 - x0
         m.box("t_stallboard", (cx, -hd + 0.02, 0.69), (w, 0.04, 1.3))
         m.box("t_timber", (cx, -hd - 0.01, 0.15), (w, 0.035, 0.26))
+        for k in range(2):                                                                     # two odd boards in each front panel
+            bx = x0 + w * (0.2 + 0.55 * k) + rnd.uniform(-0.05, 0.05)
+            m.box("t_timber" if (k + int(cx > 0)) % 2 == 0 else "t_stallboard", (bx, -hd - 0.005, 0.7), (0.18, 0.02, 1.22 - rnd.uniform(0, 0.15)))
         m.box("t_timber", (cx, -hd + 0.02, 1.36), (w, 0.1, 0.1))
         m.box("t_timber", (cx, -hd + 0.02, 2.22), (w, 0.1, 0.1))
         bars = int(w / 0.11)
