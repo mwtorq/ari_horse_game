@@ -59,6 +59,9 @@ namespace World
             if (show && !instance.loaded) instance.Load();
             IsOpen = show;
             instance.whole = show;
+            // The HUD under the map stays covered for the whole still, not just a quarter second after the map last
+            // drew: a slow still let the clock draw under the map's names in its second pass (B1443).
+            Ranch.RanchHud.CoverForStill(show);
         }
 
         static WorldMap Find()
