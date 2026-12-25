@@ -44,7 +44,7 @@ namespace Ranch
             Vector3 p = cam.transform.position;
             bool inRoom = Contains(p);
             CameraInside = inRoom;
-            cam.nearClipPlane = inRoom ? indoorNear : outdoorNear;
+            cam.nearClipPlane = inRoom ? indoorNear : Mathf.Max(outdoorNear, CameraView.ViewComfort.NearWanted);   // raised by the riding camera under trees
             indoor = Mathf.MoveTowards(indoor, inRoom ? 1f : 0f, Time.deltaTime * 1.5f);
             RanchClock.Indoor = indoor;
             DimLamps();

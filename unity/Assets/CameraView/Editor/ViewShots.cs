@@ -483,9 +483,11 @@ namespace CameraView.EditorTools
         }
 
         static void RideOnce(string name, RanchHorse horse, RanchPlayer player, Vector3[] path, float rideYaw, float speed, bool smooth,
-                             Camera shotCam = null, Action<Camera, string> render = null, string stem = null, int[] shotFrames = null)
+                             Camera shotCam = null, Action<Camera, string> render = null, string stem = null, int[] shotFrames = null, bool woods = true)
         {
-            var solver = new ViewSolver { smooth = smooth };
+            var solver = new ViewSolver { smooth = smooth, woodsView = woods && smooth };
+            string mode = !smooth ? "old" : woods ? "new" : "before";
+            int inWoods = 0;
             ViewSolver.Overflows = 0;
             ViewSolver.StartTestClock();
             Transform riderT = player != null ? player.transform : null;
@@ -556,23 +558,24 @@ namespace CameraView.EditorTools
                     if (shotCam != null && render != null && shotFrames != null && System.Array.IndexOf(shotFrames, frames) >= 0)
                     {
                         float fov0 = shotCam.fieldOfView;
-                        shotCam.transform.SetPositionAndRotation(cam, Quaternion.LookRotation(focusSmooth - cam, Vector3.up));
-                        shotCam.nearClipPlane = 0.1f;
+                        shotCam.transform.SetPositionAndRotation(cam, Quaternion.LookRotation(focusSmooth + Vector3.up * solver.LookLift - cam, Vector3.up));
+                        shotCam.nearClipPlane = Mathf.Max(0.1f, solver.NearClip);
                         for (int k = 0; k < 60; k++) ViewComfort.Apply(shotCam, solver.FovAdd, dt);
-                        render(shotCam, $"{stem}-{(smooth ? "new" : "old")}-{frames}.png");
-                        Debug.Log($"[View] {Path.GetFileName(stem)} frame {frames} ({(smooth ? "new" : "old")}): camera {d.magnitude:F1} m out, {cam.y - Mathf.Min(p.y, cam.y):F1} m above the horse's feet, " +
+                        render(shotCam, $"{stem}-{mode}-{frames}.png");
+                        shotCam.nearClipPlane = 0.1f;
+                        Debug.Log($"[View] {Path.GetFileName(stem)} frame {frames} ({mode}): near clip {solver.NearClip:F2} m, in woods {solver.InWoods}, camera {d.magnitude:F1} m out, {cam.y - Mathf.Min(p.y, cam.y):F1} m above the horse's feet, " +
                                   $"angle {Mathf.Repeat(Mathf.Atan2(-d.x, -d.z) * Mathf.Rad2Deg - yaw + 180f, 360f) - 180f:F0} deg round, pitch {Mathf.Asin(Mathf.Clamp(d.normalized.y, -1f, 1f)) * Mathf.Rad2Deg:F0} deg, " +
                                   $"leaves at the camera {Canopy.Depth(cam):F2} m deep, leafy view {Canopy.Blocked(focusSmooth, d.normalized, d.magnitude):F2}");
                         ViewComfort.Apply(shotCam, 0f, 10f);
                         shotCam.fieldOfView = fov0;
                     }
+                    if (solver.InWoods) inWoods++;
                     last = cam; lastLook = look;
                     frames++;
                     ViewSolver.TestClock += dt;
                 }
             }
-            string mode = smooth ? "new" : "old";
-            Debug.Log($"[View] ride {name} ({mode} camera): {frames} frames, jolts {jolts} (worst {worstJolt:F2} m), fast frames {jumpy}, view changes {solver.Switches}, sharpest turn {turnMax:F1} deg in a frame, " +
+            Debug.Log($"[View] ride {name} ({mode} camera): {frames} frames, under trees {inWoods}, jolts {jolts} (worst {worstJolt:F2} m), fast frames {jumpy}, view changes {solver.Switches}, sharpest turn {turnMax:F1} deg in a frame, " +
                       $"rider hidden {hidden}, horse partly hidden {bodyHidden} (first by {bodyBy}), camera in leaves {leafy} (first {leafAt}), solid edge by the lens {edgy}, " +
                       $"biggest jump beyond the horse's own move {worst:F2} m, nearest {nearestCam:F2} m (near {pressedBy}; jump at {jumpAt})");
             ViewSolver.TestClock = -1f;
@@ -862,7 +865,10 @@ namespace CameraView.EditorTools
             Debug.Log($"[View] forest ground: {a.y:F1} m, {mid.y:F1} m, {b.y:F1} m; crowns within 30 m of the middle: {CrownsNear(mid, 30f)}");
             RideTest("forest gallop", horse, player, new[] { a, mid, b }, 0f, 12f);
             // At a trot as well, with stills along the way: what you see riding through the trees.
-            RideTest("forest trot", horse, player, new[] { a, mid, b }, 0f, 4f, cam, render, Path.Combine(dir, "view-forest-ride"), 150, 300, 450, 600, 750);
+            var frames = new[] { 150, 300, 450, 600, 750 };
+            var trot = new[] { a, mid, b };
+            RideOnce("forest trot", horse, player, trot, 0f, 4f, true, cam, render, Path.Combine(dir, "view-forest-ride"), frames, woods: false);
+            RideOnce("forest trot", horse, player, trot, 0f, 4f, true, cam, render, Path.Combine(dir, "view-forest-ride"), frames, woods: true);
             Riding(cam, horse, player, mid, 90f, 0f, 14f, Path.Combine(dir, "view-forest"), render);
         }
 

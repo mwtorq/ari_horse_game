@@ -337,6 +337,12 @@ namespace Ranch
             if (view != null && hasMoved)
             {
                 if (viewCam == null) viewCam = view.GetComponent<Camera>();
+                // Off the horse, the near clip goes back to normal (riding under trees raises it, B1407).
+                if (CameraView.ViewComfort.NearWanted > 0.1f)
+                {
+                    CameraView.ViewComfort.NearWanted = 0f;
+                    if (viewCam != null && !RanchHouse.CameraInside) viewCam.nearClipPlane = 0.1f;
+                }
                 CameraView.ViewComfort.Apply(viewCam, Mathf.Max(RanchHouse.CameraInside ? 1f : 0f, CameraView.ViewComfort.Closeness(view.position, transform)) * 16f, dt);
             }
             if (hasMoved) hintAlpha = Mathf.MoveTowards(hintAlpha, 0f, Time.deltaTime * 0.8f);
@@ -710,8 +716,11 @@ namespace Ranch
             float dist = rideDistance + mount.Speed * 0.12f;
             // Walls, buildings, hills and tree crowns never come between the camera and the rider (B560-B562).
             view.position = viewSolver.Solve(camFocus, mount.transform.eulerAngles.y + rideYaw, ridePitch, dist, mount.transform, transform, dt);
-            view.rotation = Quaternion.LookRotation(camFocus - view.position, Vector3.up);
+            // Under trees it aims a little higher and cuts away the leaves right at the lens (B1407).
+            view.rotation = Quaternion.LookRotation(camFocus + Vector3.up * viewSolver.LookLift - view.position, Vector3.up);
             CameraView.ViewComfort.Apply(viewCam != null ? viewCam : (viewCam = view.GetComponent<Camera>()), viewSolver.FovAdd, dt);
+            CameraView.ViewComfort.NearWanted = viewSolver.NearClip;
+            if (viewCam != null && !RanchHouse.CameraInside) viewCam.nearClipPlane = Mathf.Max(0.1f, viewSolver.NearClip);
         }
 
         // Ten times a second on foot: what is under the feet, and is it a perch? A perch is a surface that is not
