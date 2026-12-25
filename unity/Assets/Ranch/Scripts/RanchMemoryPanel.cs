@@ -125,6 +125,7 @@ namespace Ranch
             float w = RanchHud.PanelWidth(0.5f), u = f * 2.2f, pad = f * 0.8f;
             int foot = RanchMemory.FootprintMb(), free = RanchMemory.AvailableMb();
             string now = foot > 0 ? $"In use now: {foot} MB" + (free > 0 ? $", {free} MB more allowed" : "") : "In use now: not readable on this device";
+            now = BuildInfo.Label + "\n" + now;          // which download this page is from (B1494)
             now += $"\nDevice: {SystemInfo.deviceModel}, {SystemInfo.systemMemorySize} MB" + $"\nHere: {area}";
             now += "\nDetails: " + RanchMemory.Report();
             string kinds = RanchMemory.Kinds();

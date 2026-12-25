@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - Neither is published to a store.
 - **One game on both:** the iOS and Android builds come from the same Unity project and the same generated scene, and every feature ships on both (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 25, 2026 (through PR 1103): in active development.
+Status as of December 25, 2026 (through PR 1116): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -143,7 +143,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - Your horses wait in their own stalls, and you can whistle for one from anywhere in the world.
 - A horse you turn out in the home pasture stays out there: it never walks into the barn on its own, and when it gets thirsty it drinks at the pasture's own water trough, which a float valve keeps full.
 - Let out of the barn into the pasture, a horse kicks up its heels with a buck and canters off across the field twice before it settles down to graze.
-  - At the buck it plants its front feet, drops its head low before the kick and keeps it low until it lands, and throws its hindquarters up as both hind legs kick out behind.
+  - At the buck it plants its front feet, drops its head low before the kick and keeps it low until it lands, and throws its hindquarters up as both hind legs kick out behind, hooves up near hip height.
 - When you go to bed, at home, at an inn or in camp, every horse of yours is put in its stall for the night, pasture horses too; away from home, the horse you have with you stays by you.
 - Every place you can stay the night, from the homesteads and camps to the city hotels, has a hitching rail and a timber box stall by its door.
 - When you take a bed with your horse along, you choose: tie it out at the rail for free, or pay 10 to 20 coins more for the stall, where it is fed, watered and brushed overnight.
@@ -264,6 +264,7 @@ Each sport has a venue out in the countryside, with a host:
   - The Police Station and the hospital have suspended tile ceilings with lit panels; the police lobby has a wainscot, a clock, a city map and plants, and the hospital has handrails, a green guide line on the floor to the ward and landscape prints.
   - The fire station has steel beams and joists over the engines, painted bay lines, trench drains, wheel chocks, a hose drying rack and caged work lamps.
   - The library reading room and the courthouse hall and courtroom have coffered ceilings with gilt bosses.
+  - The library's loans desk stands on a dark oak kick board.
   - Book stacks and side shelves in the library, hospital, university, mall, department store, City Hall, aquarium, towers and tower lobbies end in slim end boards, so you can see down every aisle where wide plank walls once ran across the rooms.
   - The art gallery has frosted lay-lights in its ceiling, another bench and two more sculptures, and the bus terminal hall has steel ceiling beams with lit strips between them.
   - The science center's west wing has touch-screen kiosks, a ball-and-stick molecule, a magnet table, hanging sound baffles and a bench.
@@ -284,7 +285,7 @@ Each sport has a venue out in the countryside, with a host:
   - The aquarium's ocean tunnel has a blue mosaic walkway lit along its edges in blue, with the glass set on steel sills and framed in panels.
   - St. Mary's Cathedral has warm sandstone vault ribs and stained glass in small leaded panes.
   - Its pews face the altar, with panelled backs, top rails, shaped ends and a front lip, and you can sit in every one of them.
-  - Its walls inside are cut sandstone in courses with thin mortar joints, instead of flat plaster.
+  - Its walls inside are cut sandstone in courses with thin mortar joints, in a warm honey tone, instead of flat plaster.
   - Its stained glass glows as if lit from outside: each lancet has a deep blue field in a ruby and gold border, three round medallions of haloed saints and a pointed head.
   - The rose window sits whole below the vault, a wheel of twelve ruby and blue petals in sandstone tracery, and the two tower piers inside the west door and the transept wall ends at the crossing are plastered, with a stone plinth on the piers.
   - The museum's dinosaur has a shaped skull and stands on a dig bed scattered with fossil pieces, with a bronze name plaque on the plinth.
@@ -294,6 +295,7 @@ Each sport has a venue out in the countryside, with a host:
   - In the slimmer office towers the lobby's sofas sit beside the entrance runner instead of on it.
   - The tower lobbies', Concert Hall's and Grand Theater's foyer runners are patterned, with a dark border, a gilt line and lozenges, instead of a flat red or blue sheet, and the cathedral's aisle runner has a dark border and a gilt line.
   - The red, blue and green runners in the opera, theater, cathedral, courthouse, library, post office, concert hall and tower lobbies have a woven damask field of small quatrefoils on a faint trellis, with a twill and wool pile, instead of flat color.
+  - Their ends finish in close-set tan wool fringes instead of sparse white tufts that looked like road paint.
   - The aquarium's tanks and ocean tunnel have rounded rocks and branching coral instead of cubes, its two sharks have smooth bodies with tall back fins and tails, a ray has a whip tail, and the tunnel ends at a window into the deep tank instead of a bare wall.
   - The tunnel's kelp sways in gentle S-curves with leaf blades instead of standing as straight sticks.
   - The Post Office queue lane has a bordered red runner between brass posts with a sagging velvet rope.
@@ -730,6 +732,7 @@ Use those only for testing a branch.
   - On the same dry ground, at a walk too, each hoof leaves a faint pressed print turned the way the horse was heading, which fades away over a minute or so (none in snow or water).
   - Their manes and forelocks bounce with each step and swing out in turns.
   - Manes and tails take the light as soft hair, not as a mass of bright-edged strands, and coats have a soft sheen rather than a polished shine.
+  - At night a white coat takes the moonlight as a cool pale gray, not a glowing lavender.
   - Standing loose, a horse now and then lifts its head to look at something and paws the ground.
   - A horse left standing for a while rests a hind leg, tipping that hoof onto its toe with the hip dropped, and every half minute or so shifts its weight to rest the other one.
 - **Two barn cats** that get up now and then, walk along the aisle to another spot (moving off and stopping gently, turning on a curve with the head leading), stand and look about, then lower themselves into a sit with the tail curled round, and wash when you are not looking.
@@ -1124,6 +1127,7 @@ Use those only for testing a branch.
 - **Winter village and desert village**: a snow-roofed village at the end of the tundra road with Greta's General Store, and a clay-roofed village on the desert sand with Diego's Trading Post.
   - Each has homes you can enter, people living there, and is an unnamed map marker until you visit.
   - The desert village is laid out like a small town: a packed dirt main street runs on from the road, with a cross street halfway and lamps at the crossroads.
+    - The streets are packed earth a shade darker than the sand, with ragged edges, two broken wheel ruts, hoof-worn patches and wandering, broken rows of edging stones, and the cross street ends at the last lots.
     - Its six homes and Diego's Trading Post stand on lots along the main street, each facing it, with a hitching rail at the store and barrels on the open lot.
     - The Oasis track goes on from the far end of the main street.
 - **City market**: a market square one street southwest of the city center with walk-in stores for clothing (Nora's), horse tack (Owen's), horse feed (Ida's) and a diner (Leo's).
@@ -1208,6 +1212,8 @@ Use those only for testing a branch.
   - Go there and it gets its name, turns gold and becomes a place you can travel to: every farm, homestead, village and cave, and in the city the market, the horse market and the hotel (every place counts as found within about 165 ft, in view; a region when you ride into it).
   - The seven caves have their own marker, all alike.
   - Names of places that sit close together no longer stack: a name that has no room under its marker moves above it or to one side, and only when every side is taken does it wait in the short list a tap on the crowded spot opens.
+  - The map zooms and pans: pinch it or tap + and -, and drag it to look around, so crowded places such as Wild Oaks and the city get room for their names.
+    - Zoomed in up to eight times, every place found shows its name.
 - **The sea city you can walk into:** every dome and tower of the hidden sea city has a real doorway, tall and wide enough to ride through, and a plastered room inside lit by glowing pearls and a pearl chandelier, with real tables, stools and shelves of jars or scrolls: a mer home with a shell bed, the Pearl Market with rings, necklaces and bowls of pearls on its counter and shelves, a library of scrolls, a kelp tea house, a pearl shrine and a weaver's loom, and towers whose shell stairs you can climb on foot to a small lookout room above.
   - Out on the sea floor are four more places to find: the Shell Theater with its tiered seats and stage, the Kelp Stables, the Coral Garden and a Sunken Ship to climb through.
   - They show on the map once you have found the sea city.
@@ -1217,6 +1223,10 @@ Use those only for testing a branch.
   - You always arrive facing the place you traveled to, on foot or in the saddle, with the camera behind you, so there's no need to look around for it.
     - A city landmark is faced at its door, and any other place at its middle; coming out of a passage (the sea city, the theater) faces the way it leads.
   - The buildings, fountains and pens at the far place are loaded before the arrival spot is picked, so even the first trip to a place never lands you in a fountain or a wall.
+  - Every found place can be reached from anywhere on the map, your own ranch included.
+    - While the far land settles, the search for open ground tries again for about a second, and if it still finds none you land on the plain ground nearest the place.
+    - A trip that can't be made says why on the map itself, so "Travel here" never seems to do nothing.
+    - The build checks every place on the map and fails if any can't be traveled to.
   - You can walk and ride all the way to the far corners of the world, including the north-east end of the city, without being set back.
 - **Unlock every place:** tap the World Map's title row (left of the "Whole world" button) seven times quickly, and every place on the map shows as found and can be traveled to, with the fog cleared; the hidden sea city stays secret.
   - The map still keeps track of the places you really find, and seven more quick taps take it back to only those.
@@ -1262,6 +1272,8 @@ Use those only for testing a branch.
 - **Android keeps its system buttons (B1449):** the Back, Home and Recents bar stays on screen, and the game's buttons sit above it.
 - App icon: the paint horse on a blue background.
 - The app is named A Horse Chapter under the icon and on the title screen.
+- **Build number in the game (B1494):** a small "Build N" under the title screen buttons and at the top of the Memory page says which download you are playing.
+  - It is the same number as the build on the Builds page, on iPhone, iPad and Android.
 
 ### Still in progress
 - More work on the drawn style (B449), the rider's and townsfolk's faces in sunlight (B577), shop lighting, and the cave interiors.

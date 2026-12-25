@@ -179,6 +179,10 @@ namespace Ranch.EditorTools
             var shut = World.EditorTools.WorldBuilder.EnterFailures;
             if (shut.Count > 0)
                 throw new Exception($"[World] {shut.Count} landmark(s) can't be entered: " + string.Join("; ", shut));
+            // Every place on the map can be traveled to (B1495).
+            var cut = World.EditorTools.WorldBuilder.TravelFailures;
+            if (cut.Count > 0)
+                throw new Exception($"[World] {cut.Count} map place(s) can't be traveled to: " + string.Join("; ", cut));
             // Nobody stands about on a city street's asphalt (B1451).
             var street = CityLife.EditorTools.CityLifeBuild.StreetStanders;
             if (street.Count > 0)
@@ -1160,14 +1164,28 @@ namespace Ranch.EditorTools
             catch (Exception e) { Debug.LogWarning("[Memory] shader chunk limit skipped: " + e.Message); }
         }
 
+        /// <summary>The CI build number: -ranchBuildNumber, else -androidVersionCode, else GITHUB_RUN_NUMBER.</summary>
+        static string BuildNumber()
+        {
+            foreach (var v in new[] { Arg("-ranchBuildNumber"), Arg("-androidVersionCode"), Environment.GetEnvironmentVariable("GITHUB_RUN_NUMBER") })
+            {
+                int n;
+                if (int.TryParse(v, out n) && n > 0) return n.ToString();
+            }
+            return null;
+        }
+
         static void ConfigurePlayer()
         {
             var ios = NamedBuildTarget.iOS;
             PlayerSettings.companyName = "Timber Wilde";
             PlayerSettings.productName = "A Horse Chapter";
             PlayerSettings.SetApplicationIdentifier(ios, BundleId);
-            PlayerSettings.bundleVersion = "0.1.0";
-            PlayerSettings.iOS.buildNumber = Environment.GetEnvironmentVariable("GITHUB_RUN_NUMBER") ?? "1";
+            // The CI build number goes into the version as 0.1.N on both platforms, so the game can show
+            // "Build N" from Application.version (B1494); hand builds without one stay 0.1.0.
+            string run = BuildNumber();
+            PlayerSettings.bundleVersion = "0.1." + (run ?? "0");
+            PlayerSettings.iOS.buildNumber = run ?? "1";
             PlayerSettings.colorSpace = ColorSpace.Linear;
             LimitShaderChunks();
             PlayerSettings.SetScriptingBackend(ios, ScriptingImplementation.IL2CPP);

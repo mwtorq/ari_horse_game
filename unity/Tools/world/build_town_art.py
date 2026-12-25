@@ -3405,7 +3405,7 @@ def c_wagonwreck():
     return m.finish()
 
 
-COUNTRY_MODELS = [("Lighthouse", c_lighthouse), ("RuinWall", c_ruinwall), ("RuinTower", c_ruintower),
+COUNTRY_MODELS = [("DesertStreet", lambda: desert_street("DesertStreet")), ("DesertStreetX", lambda: desert_street("DesertStreetX", False)), ("Lighthouse", c_lighthouse), ("RuinWall", c_ruinwall), ("RuinTower", c_ruintower),
                   ("CoveredBridge", c_coveredbridge), ("LogPile", c_logpile), ("Sawmill", c_sawmill),
                   ("MountainHut", c_mountainhut), ("FairTent", c_fairtent), ("XcLog", c_xclog), ("XcBrush", c_xcbrush),
                   ("LookoutTower", c_lookout), ("RailStation", c_railstation), ("RailTrack", c_railtrack),
@@ -5640,6 +5640,60 @@ def campfire():
             co = base.data.vertices[base.data.loops[li].vertex_index].co
             uvl[li].uv = ((co.x + 0.6 * co.z) / 0.45, (co.y - 0.6 * co.z) / 0.45)
     return [base] + flames + smoke + sparks
+
+
+def desert_street(name, edged=True):
+    """A 10 m piece of the desert village's packed earth street (B1479): about 7 m of earth a shade darker than the sand with
+    ragged edges, two broken wheel ruts, and a broken row of edging stones each side (left off on the crossing piece). Runs along x; the top
+    is 3 cm above the origin, laid on the flat village ground."""
+    import random as _r
+    rng = _r.Random(1479 + (0 if edged else 7))
+    m = Mesh(name)
+    L, half = 10.0, 3.6
+    core = half - 0.45
+    m.box("t_street_dirt", (0, 0, -0.07), (L, 2 * core, 0.2))       # top 3 cm up
+    for sgn in (-1, 1):                                               # ragged edges: earth patches of uneven width
+        x = -L / 2
+        while x < L / 2 - 0.05:
+            w = min(rng.uniform(0.5, 1.4), L / 2 - x)
+            reach = rng.uniform(0.15, 0.75) if edged else rng.uniform(0.05, 0.9)
+            y0 = sgn * (core + reach / 2 - 0.05)
+            m.box("t_street_dirt", (x + w / 2, y0, -0.071), (w + 0.1, reach + 0.1, 0.2), rot=(0, 0, rng.uniform(-0.06, 0.06)))
+            x += w
+    for y in (-0.85, 0.85):                                            # wheel ruts: broken, narrow, wandering a little
+        x = -L / 2
+        while x < L / 2 - 0.1:
+            w = min(rng.uniform(0.7, 1.6), L / 2 - x)
+            if rng.random() > 0.15:
+                m.box("t_street_rut", (x + w / 2, y + rng.uniform(-0.07, 0.07), 0.0315),
+                      (w, rng.uniform(0.16, 0.26), 0.004), rot=(0, 0, rng.uniform(-0.04, 0.04)))
+            x += w + rng.uniform(0.0, 0.25)
+    x = -L / 2                                                         # hoof-worn patches down the middle
+    while x < L / 2 - 0.3:
+        w = rng.uniform(0.4, 1.0)
+        if rng.random() > 0.35:
+            m.box("t_street_rut", (x + w / 2, rng.uniform(-0.12, 0.12), 0.031),
+                  (w, rng.uniform(0.25, 0.5), 0.003), rot=(0, 0, rng.uniform(-0.3, 0.3)))
+        x += w + rng.uniform(0.3, 1.0)
+    if edged:
+        for sgn in (-1, 1):
+            x = -L / 2 + 0.2
+            while x < L / 2 - 0.2:
+                w = rng.uniform(0.3, 0.55)
+                drift = 0.16 * math.sin(x * 0.9 + sgn * 1.7) + rng.uniform(-0.07, 0.07)   # the row wanders
+                if rng.random() > 0.22:                                 # a gap here and there
+                    m.box("t_stone", (x + w / 2, sgn * (half - 0.1 + drift), 0.03 + 0.05),
+                          (w - 0.04, rng.uniform(0.22, 0.3), rng.uniform(0.09, 0.14)), rot=(0, 0, rng.uniform(-0.12, 0.12)))
+                x += w + rng.uniform(0.02, 0.12)
+            x = -L / 2                                                  # earth trodden out past the stones
+            while x < L / 2 - 0.3:
+                w = min(rng.uniform(0.6, 1.8), L / 2 - x)
+                if rng.random() > 0.4:
+                    reach = rng.uniform(0.2, 0.7)
+                    m.box("t_street_dirt", (x + w / 2, sgn * (half + reach / 2 - 0.05), -0.072),
+                          (w, reach, 0.2), rot=(0, 0, rng.uniform(-0.1, 0.1)))
+                x += w + rng.uniform(0.2, 1.2)
+    return m.finish()
 
 
 def driftwood():
