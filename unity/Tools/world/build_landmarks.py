@@ -5061,13 +5061,51 @@ def lm_opera_in(m):
                           lamps=[(-6, -15.2, 5.0), (6, -15.2, 5.0), (0, -12.0, 2.6)])
     m.box("t_wall_rose", (0, y1 - 0.03, Z + 3.5), (x1 - x0, 0.06, 7.0))
     tile_floor(m, x0, x1, y0, y1, Z + 0.02, step=1.5, grout="t_wood_old", dots="g_black")   # marble, not a checkerboard
-    runner(m, 0, -14.5, Z, 24.0, 3.5, field="t_red", axis='x')          # a patterned carpet, not a flat red sheet
+    runner(m, 0, -14.5, Z, 24.0, 3.5, field="t_red", border="g_black", axis='x')   # B1268: a dark border, not wood
     # realism pass: a coffered ceiling with gilt bosses over the foyer and a panelled dado on the rose back wall
     coffers(m, x0, x1, y0, y1, Z + 7.0, step=3.0, depth=0.4, boss="g_gold")
     wainscot(m, 'x', y1 - 0.06, -10.0, 10.0, Z, h=1.1, sgn=-1, mat="t_trim", face="t_wall_rose", gaps=((-4.0, 2.0), (4.0, 2.0)))
-    for k, x in enumerate((-4.0, 4.0)):
-        m.box("t_red", (x, y1 - 0.1, Z + 1.5), (1.8, 0.06, 2.8))
-        m.box("g_gold", (x, y1 - 0.12, Z + 3.05), (2.0, 0.04, 0.2))
+    # B1268 (Unity still: two flat red slabs on bare rose plaster): the doors to the stalls are pairs of padded red
+    # leather leaves in oak frames, studded in brass, with round windows, push plates and a moulded architrave;
+    # pilasters, framed posters and brass sconces with lit globes stand between them under the balcony
+    W_ = y1 - 0.06
+    for x in (-4.0, 4.0):
+        for e in (-1, 1):                                          # the architrave and its head
+            m.box("t_trim", (x + e * 1.08, W_ - 0.05, Z + 1.4), (0.18, 0.1, 2.8))
+        m.box("t_trim", (x, W_ - 0.05, Z + 2.88), (2.4, 0.1, 0.2))
+        m.box("t_trim", (x, W_ - 0.08, Z + 3.03), (2.6, 0.16, 0.1))
+        for e in (-1, 1):
+            lx = x + e * 0.5
+            m.box("t_wood", (lx, W_ - 0.03, Z + 1.39), (0.98, 0.06, 2.78))           # oak frame of the leaf
+            m.box("t_red", (lx, W_ - 0.07, Z + 1.32), (0.78, 0.04, 2.4))            # padded leather
+            for r in range(7):                                     # brass studs round the padding
+                zz = Z + 0.18 + r * 0.38
+                for u in (-0.36, 0.36):
+                    m.cyl("g_gold", (lx + u, W_ - 0.09, zz), 0.018, 0.02, sides=6, rot=RXq(90))
+            for q in range(4):
+                uu = -0.27 + q * 0.18
+                for zz in (Z + 0.14, Z + 2.5):
+                    m.cyl("g_gold", (lx + uu, W_ - 0.09, zz), 0.018, 0.02, sides=6, rot=RXq(90))
+            m.cyl("g_gold", (lx, W_ - 0.1, Z + 1.9), 0.2, 0.03, sides=16, rot=RXq(90))   # round window
+            m.cyl("t_pane", (lx, W_ - 0.12, Z + 1.9), 0.16, 0.03, sides=16, rot=RXq(90))
+            m.box("g_gold", (x + e * 0.12, W_ - 0.1, Z + 1.15), (0.1, 0.02, 0.42))        # push plates
+        m.box("g_black", (x, W_ - 0.1, Z + 1.39), (0.03, 0.02, 2.78))                    # the meeting stiles' gap
+    BAL_F = y1 - 2.42                                              # signs on the balcony front over each pair
+    for x in (-4.0, 4.0):
+        m.box("g_black", (x, BAL_F - 0.02, Z + 3.32), (1.6, 0.03, 0.26))
+        text(m, "STALLS", x, BAL_F - 0.04, Z + 3.32, 0.16, "g_gold", depth=0.02)
+    for x in (-8.6, 0.0, 8.6):                                     # pilasters with a base and a capital
+        m.box("t_white", (x, W_ - 0.09, Z + 2.15), (0.42, 0.18, 2.1))
+        m.box("t_white", (x, W_ - 0.11, Z + 3.08), (0.56, 0.22, 0.14))
+        m.box("g_gold", (x, W_ - 0.19, Z + 2.98), (0.44, 0.02, 0.05))
+    for k, x in enumerate((-7.05, 7.05, -10.2, 10.2)):               # posters for the season between the pilasters
+        painting(m, x, W_, Z + 2.05, 1.0, 1.4, axis='x', sgn=-1, seed=1268 + k)
+    for x in (-2.15, -5.6, 2.15, 5.6):
+        m.box("g_gold", (x, W_ - 0.02, Z + 2.35), (0.14, 0.04, 0.3))
+        m.beam("g_gold", (x, W_ - 0.04, Z + 2.3), (x, W_ - 0.3, Z + 2.42), 0.03)
+        m.cyl("g_gold", (x, W_ - 0.3, Z + 2.42), 0.06, 0.06, sides=8)
+        m.cyl("lamp_bulb", (x, W_ - 0.3, Z + 2.48), 0.09, 0.2, sides=10)
+        glow(m, x, W_ - 0.01, Z + 2.5, 0.9, axis='y', sgn=-1)
     desk(m, -14.0, y0 + 2.2, Z, w=3.0, d=0.8, h=1.1, mat="t_wood", top="t_plaster", screens=1)
     m.box("g_black", (-14.0, y0 + 2.62, Z + 2.2), (3.0, 0.04, 0.6))
     text(m, "BOX OFFICE", -14.0, y0 + 2.6, Z + 2.2, 0.3, "g_gold", depth=0.02)
