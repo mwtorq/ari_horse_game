@@ -244,7 +244,8 @@ Each sport has a venue out in the countryside, with a host:
   - The fish in the aquarium's tanks and ocean tunnel and in the zoo's night tank swim in small schools of one color, turning gently at varied speeds with a wag of the tail, while the sharks and the ray glide slowly overhead; they move only while you are near.
   - The chairs have turned legs, seat pads and slatted backs, and the tower lobbies have paintings between brass sconces above their panelling.
   - The paintings in the museum, galleries, lobbies and halls are oil paintings: landscapes with clouds, hills, rivers and trees, seascapes with sailing ships, portraits in the old-master style and still lifes, with brush texture and an aged varnish, instead of flat color blocks.
-  - No painting, rail, case or plant stands in a landmark doorway: the build checks every doorway and fails if anything blocks one (the mall, City Hall and department store doorways it found are *in progress*).
+  - No painting, rail, case or plant stands in a landmark doorway: the build checks every doorway and fails if anything blocks one (the mall, City Hall, department store and Union Station doorways it found are *in progress*).
+  - The check covers the whole height of each opening, so a slab or frame hanging into the top of an arch fails it too, and the museum's fossil slab now hangs clear of its gallery arch.
   - City Hall, the Post Office and the Police Station have stone slab floors instead of checkerboards, and the mall has a gold-edged welcome panel at its doors.
   - The lamps in the big halls reach across the whole room, so the far ends of the station, cathedral, mall and arenas are lit too.
   - The bank, department store, Union Station, Westgate Mall and City Hall are lit like real rooms: on 4 GB and larger devices their main lamp casts soft shadows, and their floors darken softly toward the walls and corners and under counters, desks, benches, pews and fountains.
