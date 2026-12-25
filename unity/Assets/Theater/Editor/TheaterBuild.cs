@@ -408,6 +408,8 @@ namespace Theater.EditorTools
                     ("audience", center + house * 10f + side * 3f + Vector3.up * 2.2f, center + house * 22f + Vector3.up * 1.6f),
                     ("audience-close", center + house * 14.5f + side * 2f + Vector3.up * 0.6f, center + house * 19f - side * 1.5f + Vector3.up * 0.5f),
                     ("backstage", stage.arrive.position + Vector3.up * 1.7f + house * 1f, stage.stalls.Length > 1 && stage.stalls[1] != null ? stage.stalls[1].position + Vector3.up * 1f : stage.arrive.position - house * 4f),
+                    ("backstage-stall", stage.stalls.Length > 1 && stage.stalls[1] != null ? stage.stalls[1].position + Vector3.ProjectOnPlane(stage.arrive.position - stage.stalls[1].position, Vector3.up).normalized * 4.5f + Vector3.up * 2f : stage.arrive.position + Vector3.up * 2f,
+                        stage.stalls.Length > 1 && stage.stalls[1] != null ? stage.stalls[1].position + Vector3.up * 0.3f : stage.arrive.position - house * 4f),
                 };
                 cam.fieldOfView = 60f;
                 foreach (var v in views)
