@@ -1135,8 +1135,8 @@ namespace World.EditorTools
         static readonly HashSet<string> OpenLandmarks = new HashSet<string> { "LM_FerrisWheel", "LM_Carousel", "LM_HorsePlaza", "LmMonument", "LmCanal", "LmLanternGate", "LmBandshell", "LM_TVTower" };
 
         /// <summary>Every landmark on the map can be entered (user, Dec 25: "Trappers Cabin can't be entered - all landmarks
-        /// should be enterable"; B1437, B1438). For each place's building, a person-sized body (radius 0.3 m, 1.7 m tall,
-        /// steps of 0.35 m like the CharacterController) walks a 0.25 m grid from all round the outside; the building counts
+        /// should be enterable"; B1437, B1438). For each place's building, the player's own body (0.34 m round and 1.83 m tall
+        /// with the controller's skin, climbing steps under 0.31 m) walks a 0.25 m grid from all round the outside; the building counts
         /// as entered once the body stands somewhere roofed with walls on three of its four sides. A building it can't
         /// reach the inside of goes into <see cref="EnterFailures"/>, and the build fails on it.</summary>
         static void EnterCheck()
@@ -1177,7 +1177,12 @@ namespace World.EditorTools
         /// <summary>Null when a person can walk from outside <paramref name="b"/> to a roofed spot inside it, otherwise why not.</summary>
         static string CanEnter(Transform b)
         {
-            const float radius = 0.3f, tall = 1.7f, climb = 0.35f, cell = 0.25f;   // 0.25 m like check_floating.py: at 0.4 m the walker skipped stair treads
+            // The player's real CharacterController (RanchSceneBuilder: radius 0.3, height 1.75, step offset 0.35, skin
+            // 0.04), skin included: the body is 0.34 m round and 1.83 m tall, and it climbs a step only if it is lower
+            // than the step offset less the skin. Trapper's Cabin passed with a 0.3 m body and 0.35 m climb, but its
+            // 0.32 m porch steps stopped a player on a phone (user, Dec 25: "can't enter trapper's cabin").
+            const float skin = 0.04f, radius = 0.3f + skin, tall = 1.75f + 2f * skin, climb = 0.35f - skin;
+            const float cell = 0.25f;   // 0.25 m like check_floating.py: at 0.4 m the walker skipped stair treads
             var own = new HashSet<Collider>(b.GetComponentsInChildren<Collider>(true));
             if (own.Count == 0) return "no colliders";
             Bounds box = default;

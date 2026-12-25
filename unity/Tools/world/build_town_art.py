@@ -2607,8 +2607,9 @@ def c_lighthouse():
         m.box("t_wood", (sx * 0.72, -3.3, (F + 3.5) / 2), (0.14, 0.42, 3.5 - F))
     m.box("t_wood", (0, -3.3, 3.57), (1.6, 0.42, 0.14))
     m.box("t_wood", (0.95, -2.55, F + 1.1), (0.08, 1.15, 2.2), rot=(0, 0, math.radians(-20)))
-    for k, top in enumerate((F - 0.3, F - 0.6, F - 0.9)):                         # steps up the footing to the door
-        m.box("t_stone", (0, -4.55 - 0.32 * k, (top - 0.5) / 2), (1.8, 0.34, top + 0.5))
+    for k in range(7):                                                            # steps up the footing to the door, 0.2 m rises
+        top = F - 0.2 * (k + 1)
+        m.box("t_stone", (0, -4.55 - 0.3 * k, (top - 1.0) / 2), (1.8, 0.32, top + 1.0))
     for z in (6.0, 11.5, 16.5):                                                   # small windows up the tower
         r_ = 3.4 - (3.4 - 2.3) * (z - 4.6) / 15.6
         m.box("t_glass", (0, -r_ + 0.02, z), (0.6, 0.12, 0.9))
@@ -2773,7 +2774,7 @@ def c_mountainhut():
     m.box("t_wood", (0, 0, F - 0.03), (7.5, 5.5, 0.06))                           # plank floor
     for k in range(9):                                                            # its board joints
         m.box("t_wood_old", (-3.3 + k * 0.82, 0, F + 0.001), (0.012, 5.5, 0.004))
-    DX, DT = 0.7, 3.45                                                            # door half width and its top
+    DX, DT = 0.8, 3.45                                                            # door half width and its top
     # the chinked walls behind the logs, 0.2 m thick, with the door gap in the front one
     for sy in (-1, 1):
         if sy < 0:
@@ -2815,10 +2816,13 @@ def c_mountainhut():
         m.box("t_wood", (x + 0.75, -3.14, 2.8), (0.45, 0.06, 0.9))
         m.box("t_glass", (x, -2.62, 2.8), (1.0, 0.04, 0.8))                       # the same panes from inside
         m.box("t_timber", (x, -2.58, 2.35), (1.2, 0.12, 0.06))
-    # porch, level with the floor, and three steps down from it (rises of 0.32 m, under the 0.35 m a body climbs)
+    # porch, level with the floor, and steps down from it with rises of 0.21 m: well under the 0.35 m a walker's
+    # body steps up, which a real CharacterController (skin width included) did not manage at 0.32 m (user, Dec 25:
+    # "can't enter trapper's cabin"). The last ones meet ground that falls away.
     m.box("t_wood", (0, -4.2, F - 0.075), (8.0, 2.2, 0.15))
-    for k, top in enumerate((F - 0.32, F - 0.64, F - 0.96, F - 1.28, F - 1.6)):  # the last two meet ground that falls away
-        m.box("t_wood_old", (0, -5.45 - 0.34 * k, (top - 1.5) / 2), (2.0, 0.34, top + 1.5))
+    for k in range(8):
+        top = F - 0.21 * (k + 1)
+        m.box("t_wood_old", (0, -5.45 - 0.3 * k, (top - 1.5) / 2), (2.2, 0.32, top + 1.5))
     m.box("t_wood", (-2.6, -4.6, F + 0.38), (1.8, 0.4, 0.1))                      # bench
     for x in (-3.4, -1.8):
         m.box("t_wood", (x, -4.6, F + 0.18), (0.08, 0.35, 0.36))
@@ -2977,11 +2981,12 @@ def c_railstation():
     P = 0.9                                                                       # the platform's top
     m.box("c_concrete", (0, 1.0, P / 2), (22.0, 4.0, P))                          # the platform along the track
     m.box("c_concrete", (0, 6.0, P / 2), (12.4, 6.4, P))                          # the depot stands on it too
-    for sx in (-1, 1):                                                            # steps up each end, rises of 0.3 m
-        for k, top in enumerate((P - 0.3, P - 0.6)):
-            m.box("c_concrete", (sx * (11.17 + 0.34 * k), 1.0, (top - 0.5) / 2), (0.34, 2.4, top + 0.5))
+    for sx in (-1, 1):                                                            # steps up each end, rises of 0.225 m
+        for k in range(4):
+            top = P - 0.225 * (k + 1)
+            m.box("c_concrete", (sx * (11.15 + 0.3 * k), 1.0, (top - 0.5) / 2), (0.32, 2.4, top + 0.5))
     X0, Y0, W, D, H = 0, 6.0, 12.0, 6.0, 4.0
-    DX = 0.75
+    DX = 0.8
     for sx in (-1, 1):                                                            # front wall with the doorway
         m.box("t_siding_yellow", (sx * (W / 2 + DX) / 2, Y0 - D / 2 + 0.1, P + (H - P) / 2), (W / 2 - DX, 0.2, H - P))
     m.box("t_siding_yellow", (0, Y0 - D / 2 + 0.1, 3.25 + (H - 3.25) / 2), (2 * DX, 0.2, H - 3.25))
