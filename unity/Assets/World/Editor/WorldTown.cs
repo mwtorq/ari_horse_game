@@ -124,6 +124,7 @@ namespace World.EditorTools
             { "t_weave_red", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.78f, 0.13f, 0.12f), 0.05f) },     // B1460: runner fields
             { "t_weave_blue", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.18f, 0.30f, 0.60f), 0.05f) },
             { "t_weave_green", new Spec(Tex + "town_carpet_weave_diff.png", null, C(0.18f, 0.40f, 0.22f), 0.05f) },
+            { "t_ashlar", new Spec(Tex + "town_ashlar_diff.png", null, Color.white, 0.06f) },   // B1466: dressed stone liners
             { "t_carpet_cinema", new Spec(Tex + "town_carpet_cinema_diff.png", null, Color.white, 0.05f) },  // B1398: woven cinema lobby carpet
             { "t_red", new Spec(null, null, C(0.62f, 0.10f, 0.09f), 0.2f) },
             { "t_blue", new Spec(null, null, C(0.13f, 0.26f, 0.52f), 0.2f) },

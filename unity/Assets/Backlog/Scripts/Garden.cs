@@ -156,7 +156,7 @@ namespace Backlog
             string got;
             int carrots = b.Yield(CarrotTreats), heads = b.Yield(LettuceHeads);
             if (b.crop == Crop.Carrot) { RanchWallet.Add("treat", carrots); got = $"{carrots} carrots (horse treats)"; }
-            else { RanchWallet.Add(Lettuce, heads); got = $"{heads} heads of lettuce (Frank in town buys them)"; }
+            else { RanchWallet.Add(Lettuce, heads); got = $"{heads} heads of lettuce (Frank in Wild Oaks buys them)"; }
             b.crop = Crop.None;
             b.stage = 0;
             b.wet = 0;
@@ -296,7 +296,7 @@ namespace Backlog
                 bool canRake = RanchWallet.Count(Rake) > 0 && !b.raked;
                 if (c + l == 0)
                 {
-                    GUI.enabled = false; Ranch.RanchHud.Button(Slot(0), "Empty bed\nbuy seeds in town", button); GUI.enabled = true;
+                    GUI.enabled = false; Ranch.RanchHud.Button(Slot(0), "Empty bed\nbuy seeds in Wild Oaks", button); GUI.enabled = true;
                     if (canRake && Ranch.RanchHud.Button(Slot(1), "Rake bed\n(+1 crop)", button)) RakeBed(b);
                     return;
                 }

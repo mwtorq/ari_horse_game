@@ -19,7 +19,7 @@ _ns = {"__file__": os.path.join(HERE, "build_town_art.py"), "__name__": "build_t
 exec(compile(_src, "build_town_art.py", "exec"), _ns)
 Mesh, export, clear, soften, DATA, MODELS = _ns["Mesh"], _ns["export"], _ns["clear"], _ns["soften"], _ns["DATA"], _ns["MODELS"]
 seat_at, seats_along = _ns["seat_at"], _ns["seats_along"]        # sit points (B1444)
-_ns["UVS"].update({"t_stone": 3.0, "t_carpet_cinema": 1.15, "t_weave_red": 0.6, "t_weave_blue": 0.6, "t_weave_green": 0.6})     # B1398, B1462: 1.15 m a cinema carpet tile
+_ns["UVS"].update({"t_stone": 3.0, "t_carpet_cinema": 1.15, "t_weave_red": 0.6, "t_weave_blue": 0.6, "t_weave_green": 0.6, "t_ashlar": 2.4})     # B1398, B1462: 1.15 m a cinema carpet tile
 WANT = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")][3:]
 
 RX = lambda deg: Matrix.Rotation(math.radians(deg), 4, 'X')
@@ -1154,7 +1154,7 @@ TEXT_FONT = {   # the big name signs, each in a distinctive face that suits the 
     "CITY POOL": "fontdiner", "CAROUSEL": "peralta", "FOR EVERY HORSE": "abril", "AND RIDER": "abril",
     "UNION STATION": "cinzel", "PUBLIC LIBRARY": "yeseva", "POLICE": "ranchers", "HALL OF JUSTICE": "cinzel",
     "WELCOME": "yeseva", "HORSE EXPO": "peralta", "HOW THINGS WORK": "fontdiner", "GIFT SHOP": "lobster",
-    "CANDY  POPCORN": "limelight", "SNACKS": "lobster", "SKATE HIRE": "emblema", "BOX OFFICE": "limelight",
+    "REFRESHMENTS": "limelight", "SNACKS": "lobster", "SKATE HIRE": "emblema", "BOX OFFICE": "limelight",
     "TICKETS": "limelight", "MOUNTED PATROL": "yeseva", "MOUNTED UNIT": "yeseva", "STAMPS  PARCELS": "yeseva",
     "TELLERS": "yeseva", "REPTILES": "peralta", "TO THE TOP": "germania", "GATE A": "ranchers", "TO THE PITCH": "ranchers",
 }
@@ -3940,7 +3940,7 @@ def cinema(m):
             m.box("g_gold", (-1.9 + qx * 0.33, cy + qy * 0.26, 2.25), (0.03, 0.03, 0.72))
     shade(m, 0, cy, 0.0, 5.0, 0.8, layers=3)
     m.box("t_white", (0, ly1 - 0.08, 3.7), (5.4, 0.04, 0.8))             # the price board over the counter
-    text(m, "CANDY  POPCORN", 0, ly1 - 0.12, 3.7, 0.34, "t_red", depth=0.02)
+    text(m, "REFRESHMENTS", 0, ly1 - 0.12, 3.7, 0.34, "t_red", depth=0.02)   # B1465: as a picture-house stand reads ("CANDY POPCORN" read as one odd product)
     # velvet ropes, benches, and a chandelier of bulbs in the middle
     for k in range(5):
         x = -4.0 + k * 2.0
@@ -5181,7 +5181,7 @@ def lm_cathedral_in(m):
     m.cyl("t_water", (2.6, -11.6, 1.16), 0.62, 0.02, sides=14)
     # dressed stone inside (Unity stills showed rough fieldstone): plaster ashlar liners with string courses, the
     # lancets left open, and stone shafts rising between them
-    L = "t_plaster"
+    L = "t_ashlar"                                                       # B1466: cut sandstone courses, not flat plaster
     WY = [-6, 1, 8, 22]
     for sx in (-1, 1):
         xi = sx * 9.17

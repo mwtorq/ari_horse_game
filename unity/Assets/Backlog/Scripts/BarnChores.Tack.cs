@@ -305,7 +305,7 @@ namespace Backlog
                 y += block;
             }
             Ranch.RanchHud.EndScroll();
-            Ranch.RanchHud.Label(new Rect(p.x + pad, p.yMax - row * 1.35f, p.width * 0.6f, row * 0.5f), "More tack at Gary's Tack Shop in town.", label);
+            Ranch.RanchHud.Label(new Rect(p.x + pad, p.yMax - row * 1.35f, p.width * 0.6f, row * 0.5f), "More tack at Gary's Tack Shop in Wild Oaks.", label);
             if (Ranch.RanchHud.Button(new Rect(p.x + p.width * 0.36f, p.yMax - row * 1.1f + row * 0.15f, p.width * 0.28f, row * 0.8f), "Close", button)) tackOpen = false;
         }
     }

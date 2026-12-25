@@ -538,10 +538,16 @@ def _spur(x, z):
 CAVES = []                      # (key, map name, mouth position, yaw the mouth looks along)
 for key_, label_, (nx_, nz_) in [("cave_pine", "Pine Hollow Cave", (1620, 1380)), ("cave_frost", "Frost Cave", (2600, -2630)),
                                  ("cave_canyon", "Canyon Cave", (-2850, -2900)), ("cave_cliff", "Sea Cliff Cave", (-1180, 1450)),
-                                 ("cave_hill", "Hilltop Cave", (250, 1600)), ("cave_fox", "Fox Hollow Cave", (250, -1150))]:
+                                 ("cave_hill", "Hilltop Cave", (250, 1600)), ("cave_fox", "Fox Hollow Cave", (250, -1150)),
+                                 # The Gem Mine (B1454): its adit opens into a hill behind the headframe, off the city road
+                                 # (the mine's own map place stays "Gem Mine" at P["mine"]; this one adds no map place)
+                                 ("cave_gem", "Gem Mine", (P["mine"][0] - 0.786 * 62, P["mine"][1] + 0.618 * 62))]:
     # In sight of a road (B405): the mouths used to sit up to 420 m off it, unseen behind the trees.
     ok_ = (sd > 140) & (road_d > 48) & (road_d < 85) & (_slope0 < 14) & (np.hypot(X - nx_, Z - nz_) < 900)
     for _n, c_, r_, _f in pads:
+        if key_ == "cave_gem" and _n == "mine":            # the mine's adit belongs beside its own yard
+            ok_ &= pad_dist(_n, c_) > r_ + 4
+            continue
         ok_ &= pad_dist(_n, c_) > r_ + 70
     if not ok_.any():
         raise SystemExit("no site for " + key_)
@@ -635,6 +641,8 @@ road_shoulder = np.maximum(1.0 - smoothstep(4.0, 16.0, road_d), 1.0 - smoothstep
 
 smooth = ndimage.gaussian_filter(h, 40 / D)
 for name, c, r, fall in pads:
+    if name == "mine":                     # a tighter level yard, so the Gem Mine's hill keeps its face (B1454)
+        r, fall = 34, 14
     d = pad_dist(name, c)
     w = 1 - smoothstep(r, r + fall, d)
     ci, cj = int((c[1] + HALF) / D), int((c[0] + HALF) / D)
@@ -1834,26 +1842,26 @@ signpost(C[0] + 9.5, C[1] - 9.5, [("Your Ranch", P["ranch"], (C[0] - 80, C[1])),
                                     ("Arianna's Farm", P["farm_arianna"], (C[0] + 80, C[1]))])
 
 # --- signposts at forks and exits
-signpost(318, 28, [("Town", C, (C[0] - 66, C[1])), ("Your Ranch", P["ranch"], (270, 14))])
+signpost(318, 28, [("Wild Oaks", C, (C[0] - 66, C[1])), ("Your Ranch", P["ranch"], (270, 14))])
 signpost(-318, 207, [("Beach", P["beach"], (-360, 120)), ("Your Ranch", P["ranch"], (-276, 184))])
 signpost(-140, -318, [("Beach", P["beach"], (-170, -360)), ("Your Ranch", P["ranch"], (-118, -264))])
 signpost(576, 45, [("Arianna's Farm", P["farm_arianna"], (585, 200)), ("Show Grounds", P["showgrounds"], (600, 36)),
-                   ("Willow's Farm", P["farm_willow"], (585, -190)), ("Town", C, (C[0] + 66, C[1]))])
+                   ("Willow's Farm", P["farm_willow"], (585, -190)), ("Wild Oaks", C, (C[0] + 66, C[1]))])
 signpost(-247, -437, [("Beach", P["beach"], (-300, -432)), ("Your Ranch", P["ranch"], (-185, -431))])
 signpost(608, 44, [("Dressage Arena", P["dressage"], (640, 47)), ("Jump Ring", P["jump"], (603, -20)),
-                   ("Barrel Pen", P["barrel"], (722, 47)), ("Racetrack", P["racetrack"], (735, -6)), ("Town", C, (570, 35))])
+                   ("Barrel Pen", P["barrel"], (722, 47)), ("Racetrack", P["racetrack"], (735, -6)), ("Wild Oaks", C, (570, 35))])
 signpost(680, 43, [("Barrel Pen", P["barrel"], (722, 47)), ("Racetrack", P["racetrack"], (735, -6)),
                    ("Dressage Arena", P["dressage"], (640, 47)), ("Jump Ring", P["jump"], (603, -20))])
 put("FarmSign", 590, 28.5, r=270, col=1, cell=cell("Show Grounds"))            # at the entrance, facing riders from town
 # The trail to the caves of the north-west is signed all the way (B402: "Where is cave to underwater city?").
 signpost(P["farm_heather"][0] + 12, P["farm_heather"][1] - 30, [("Forest Trail", P["forest"], (330, 850)), ("Mossy Cave", P["cave"], (330, 850)),
-                                                                ("Town", C, (410, 400))])
+                                                                ("Wild Oaks", C, (410, 400))])
 signpost(208, 1158, [("Mossy Cave", P["cave"], (-150, 1350)), ("Heather's Farm", P["farm_heather"], (330, 850))])
 signpost(-592, 1658, [("Mossy Cave", P["cave"], (-900, 1850)), ("Heather's Farm", P["farm_heather"], (-150, 1350))])
 signpost(P["farm_arianna"][0] - 20, P["farm_arianna"][1] - 26, [("Gem Mine", P["mine"], (1250, 800)), ("City", P["city"], (1250, 800)),
-                                                                ("Town", C, (780, 420))])
-signpost(P["farm_willow"][0] - 20, P["farm_willow"][1] + 26, [("Tundra", P["tundra"], (1300, -850)), ("Town", C, (780, -410))])
-signpost(P["farm_liz"][0] + 16, P["farm_liz"][1] + 28, [("Desert", P["desert"], (150, -900)), ("Town", C, (410, -400))])
+                                                                ("Wild Oaks", C, (780, 420))])
+signpost(P["farm_willow"][0] - 20, P["farm_willow"][1] + 26, [("Tundra", P["tundra"], (1300, -850)), ("Wild Oaks", C, (780, -410))])
+signpost(P["farm_liz"][0] + 16, P["farm_liz"][1] + 28, [("Desert", P["desert"], (150, -900)), ("Wild Oaks", C, (410, -400))])
 
 # --- the Beach place (B342): a pier with a rowboat, umbrellas and loungers, driftwood, rocks and dune grass
 def sd_at(x, z):
@@ -2110,7 +2118,7 @@ for key_, vname_, _ri, _pi, _sd, shops_ in TOWNS:
             put("Barrel", *at_(6.3 + 0.7 * k_, math.pi / 2 + 0.45 + 0.08 * k_), col=1, y=vy_)
         put(trucks_[int(rng_st.integers(6))], *at_(12.5, 1.9), r=math.degrees(-(in_ + 1.9)) + 90, col=1, y=vy_ + 0.05)
     elif centre_ == "crossroads":
-        signpost(*at_(1.2, 0.8), [("Town", P["town"], None)])
+        signpost(*at_(1.2, 0.8), [("Wild Oaks", P["town"], None)])
         for th_ in (0.9, -2.3):
             put("StreetLamp", *at_(9.5, th_), r=math.degrees(-(in_ + th_)) + 90, col=1, y=vy_ + 0.02)
         put("Bench", *at_(9.0, 1.6), r=math.degrees(-(in_ + 1.6)) - 90, col=1, y=vy_)
@@ -2186,8 +2194,10 @@ for mp_ in map_places:
 for mp_ in map_places:
     if mp_["name"] == "Cave":
         mp_["cave"], mp_["label"] = True, "Mossy Cave"
+    if mp_["name"] == "Town":                 # user, Dec 25, 2026 (B1478): "Main town should be called Wild Oaks now";
+        mp_["label"] = "Wild Oaks"            # the data name stays "Town", which other code looks up
 # Appended after the sea city so the saved "found places" bits keep their meaning (WorldMap stores them by index).
-map_places += [{"name": label_, "x": float(mouth_[0]), "z": float(mouth_[1]), "hidden": False, "cave": True} for _k, label_, mouth_, _y in CAVES]
+map_places += [{"name": label_, "x": float(mouth_[0]), "z": float(mouth_[1]), "hidden": False, "cave": True} for _k, label_, mouth_, _y in CAVES if _k != "cave_gem"]
 map_places += [{"name": name_, "x": float(c_[0]), "z": float(c_[1]), "hidden": False} for _k, name_, c_, _y, _p in HOMES[:10]]
 map_places += [{"name": "Winter Village", "x": P["village_winter"][0], "z": P["village_winter"][1], "hidden": False},
                {"name": "Desert Village", "x": P["village_desert"][0], "z": P["village_desert"][1], "hidden": False}]
@@ -2233,7 +2243,8 @@ for dx_, dz_, r_ in ((4.5, 2.6, 20), (6.0, -2.9, 140), (9.0, 3.4, 250)):
 for k_, (key_, label_, mouth_, yaw_) in enumerate(CAVES):
     # open behind, at full size so its tunnel meets the cave beyond (B524)
     put("CaveMouthOpen", mouth_[0], mouth_[1], r=yaw_, col=2, y=ground(*P[key_]) - 0.35)
-    put("CaveSystem%d" % (k_ + 1), mouth_[0], mouth_[1], r=yaw_, col=2, y=CAVE_FLOOR[key_] - 0.03)
+    put("CaveSystem%d" % (k_ + 1), mouth_[0], mouth_[1], r=yaw_, col=2, y=CAVE_FLOOR[key_] - 0.03,
+        cell=cell("Gem Mine") if key_ == "cave_gem" else -1)            # the mine's name board over its portal
 
 Ct = P["city"]
 c_y = ground(*Ct)

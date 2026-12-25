@@ -19,7 +19,7 @@ namespace Ranch
             new Task { id = "water", text = "Pump water into the trough", need = 1, coins = 10, xp = 8 },
             new Task { id = "treat", text = "Give a horse a treat", need = 1, coins = 12, xp = 8 },
             new Task { id = "pet", text = "Stroke a wild horse", need = 1, coins = 20, xp = 15 },
-            new Task { id = "town", text = "Visit a shop in town", need = 1, coins = 20, xp = 15 },
+            new Task { id = "town", text = "Visit a shop in Wild Oaks", need = 1, coins = 20, xp = 15 },
             new Task { id = "swim", text = "Swim with a horse", need = 1, coins = 20, xp = 15 },
             new Task { id = "dressage", text = "Ride a dressage move (piaffe, passage or pirouette)", need = 1, coins = 20, xp = 15 },
         };

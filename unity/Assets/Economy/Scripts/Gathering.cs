@@ -61,7 +61,7 @@ namespace Economy
 
         static string Label(GatherSpot s) =>
             s.item == "wood" ? "Gather firewood" : s.item == "herb" ? "Pick wild herbs" : s.item == "mushroom" ? "Pick mushrooms"
-            : s.item == "shell" ? "Pick up seashell" : s.item == "crystal" ? (HasPick ? (s.mine ? "Mine the rock" : "Chip a crystal") : "Crystals: need a pickaxe")
+            : s.item == "shell" ? "Pick up seashell" : s.item == "crystal" ? (HasPick ? (s.mine ? "Mine the rock" : "Chip a crystal") : "Need a pickaxe")
             : s.item == "stone" ? "Pick up stones" : s.item == "flower" ? "Pick wildflowers" : "Pick up";
 
         static bool HasPick => RanchWallet.Count("pickaxe") > 0 || RanchWallet.Count("gempick") > 0;
@@ -126,6 +126,17 @@ namespace Economy
                 float dd = d.sqrMagnitude;
                 if (dd < best) { best = dd; near = s; }
             }
+            // the pickaxe comes out in the rider's hand at a vein or crystal (B1455)
+            if (swing == null) swing = Swinger();
+            swing.Hold(near != null && near.item == "crystal" && HasPick);
+        }
+
+        PickSwing swing;
+
+        PickSwing Swinger()
+        {
+            var sw = GetComponent<PickSwing>();
+            return sw != null ? sw : gameObject.AddComponent<PickSwing>();
         }
 
         static float H => Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
@@ -137,10 +148,11 @@ namespace Economy
 
         void Pick(GatherSpot s)
         {
+            if (swing != null && swing.Swinging) return;
             var it = Goods.Get(s.item);
             if (s.item == "crystal" && !HasPick)
             {
-                said = "You need a pickaxe for crystals. Mark's Equipment in town sells one.";
+                said = "You need a pickaxe to mine. Mark's Equipment in Wild Oaks sells one for 60 coins.";
                 saidUntil = Time.time + 4f;
                 return;
             }
@@ -152,11 +164,24 @@ namespace Economy
             if (gem) xp = (s.item == "shell" ? "A pearl inside! " : "A gem! ") + RanchWallet.EarnGems(1) + "  " + xp;
             RanchStore.SetInt(s.Key, Day);
             RanchStore.Flush();
-            s.gameObject.SetActive(false);
+            if (s.item == "crystal")
+            {
+                // two strokes of the pickaxe, then the vein is worked out until it grows back (B1455)
+                if (swing == null) swing = Swinger();
+                swing.Swing(s.transform.position);
+                StartCoroutine(HideAfter(s.gameObject, PickSwing.SwingTime));
+            }
+            else s.gameObject.SetActive(false);
             near = null;
             said = it != null ? $"+{n} {Goods.Name(it, n)}  {xp}" : xp;
             saidUntil = Time.time + 3f;
             if (player != null) player.Did("gather");
+        }
+
+        System.Collections.IEnumerator HideAfter(GameObject go, float seconds)
+        {
+            yield return new WaitForSeconds(seconds);
+            if (go != null) go.SetActive(false);
         }
 
         void DrawGlints(int u)
@@ -191,7 +216,7 @@ namespace Economy
             button.fontSize = Mathf.RoundToInt(u * 1.05f);
             note.fontSize = Mathf.RoundToInt(u * 1.1f);
             DrawGlints(u);
-            if (near != null)
+            if (near != null && (swing == null || !swing.Swinging))
             {
                 GUI.color = new Color(1f, 1f, 1f, 0.9f);
                 if (Ranch.RanchHud.Button(ButtonRect(), Label(near), button)) Pick(near);

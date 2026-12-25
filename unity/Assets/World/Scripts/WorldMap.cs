@@ -281,11 +281,29 @@ namespace World
         }
 
         static string Article(string name) =>
-            name.Contains("'s ") || name == "Town" || name.StartsWith("Your ") ? name : "the " + name;
+            name.Contains("'s ") || name == "Town" || name == "Wild Oaks" || name.StartsWith("Your ") ? name : "the " + name;
 
         // ------------------------------------------------------------------ travel
         /// <summary>A clear, dry, fairly level spot of open ground at or near a place.</summary>
         bool ArrivalSpot(Place pl, out Vector3 spot, out float yaw)
+        {
+            bool ok = ArrivalGround(pl, out spot, out yaw);
+            if (ok) yaw = FaceLandmark(pl, spot, yaw);
+            return ok;
+        }
+
+        /// <summary>Every arrival faces the landmark (user rule, Dec 25, 2026, B1477: "when teleporting, you should land
+        /// facing the landmark so you don't have to look around to find it"): a city landmark's door, or else the place's
+        /// own map point. Only when the arrival is right on that point (an open meadow) does the spot's own facing stay.</summary>
+        public static float FaceLandmark(Place pl, Vector3 spot, float yaw)
+        {
+            float lx = pl.door ? pl.doorX : pl.x, lz = pl.door ? pl.doorZ : pl.z;
+            float dx = lx - spot.x, dz = lz - spot.z;
+            if (dx * dx + dz * dz < 3f * 3f) return yaw;
+            return Mathf.Atan2(dx, dz) * Mathf.Rad2Deg;
+        }
+
+        bool ArrivalGround(Place pl, out Vector3 spot, out float yaw)
         {
             yaw = 0f;
             // Far land is loaded only near the player (ranch thread, B540): load the ground at the place first.
@@ -493,6 +511,9 @@ namespace World
                 }
             }
             catch (Exception e) { Debug.LogWarning("[World] travel: " + e.Message); }
+            // the view turns with them: on foot and in the saddle the camera ends up behind, looking at the landmark
+            var rp = FindFirstObjectByType<Ranch.RanchPlayer>();
+            if (moved && rp != null) rp.FaceArrival(yaw);
             if (!moved)
             {
                 var v = Viewer();
@@ -517,8 +538,11 @@ namespace World
 
         static void PutHorse(Component horse, Vector3 spot, float yaw)
         {
+            // PlaceAt(spot, yaw) also sets the horse's own heading, which it would otherwise turn back to next frame
+            var mh = horse.GetType().GetMethod("PlaceAt", new[] { typeof(Vector3), typeof(float) });
             var m = horse.GetType().GetMethod("PlaceAt", new[] { typeof(Vector3) });
-            if (m != null) m.Invoke(horse, new object[] { spot });
+            if (mh != null) mh.Invoke(horse, new object[] { spot, yaw });
+            else if (m != null) m.Invoke(horse, new object[] { spot });
             else MovePlayer(horse.transform, spot, yaw);
             horse.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
         }
