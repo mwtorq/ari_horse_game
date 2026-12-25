@@ -27,7 +27,7 @@ Also read [`docs/world-map-guide.md`](docs/world-map-guide.md) (world layout and
   Every chair, bench, stool, sofa, pew, rocker, stand and theater seat in the game gets the Sit button, with Stand up to get off.
   A seat that is its own object is named as one (chair, bench, stool, sofa, pew, seat) and has a collider.
   A seat built into a bigger model gets a `seat_at(...)` or `seats_along(...)` call beside the code that builds it (`unity/Tools/world/build_town_art.py`), which writes its sit point to `unity/Assets/World/Data/seats.json`; rerun the builder (any builder takes `--seats-only` to write only that file) and commit the file.
-  The build checks it: `unity/Assets/World/Editor/SeatCheck.cs` fails the check build when a placed model with seats has no sit points, a sit point floats or is inside something, or a named seat can't be found; read its `[World] seat FAIL` lines.
+  The build checks it: `unity/Assets/World/Editor/SeatCheck.cs` fails the check build when a placed model with seats has no sit points, or a sit point floats or is inside another object; read its `[World] seat FAIL` lines, and its `seat CLIPS` warnings for seats stuck in their own model's solids (left without Sit until the model's builder moves them).
 - **World:** vast, made of interlocked pieces if needed.
   Compass: desert SW, tundra SE, city NE, underwater city NW.
   Keep every element of the user's map (see `docs/world-map-guide.md`).

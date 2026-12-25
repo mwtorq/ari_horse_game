@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.IO;
 using UnityEditor;
 using UnityEditor.Build;
@@ -375,6 +376,15 @@ namespace Ranch.EditorTools
                 Vector3 keepPos = player.transform.position;
                 Quaternion keepRot = player.transform.rotation;
                 var cc = player.view.GetComponent<Camera>();
+                // The eye rides on the player while on foot; earlier stills (riding ones) may have left it loose in the
+                // world, where sitting only moves its height and the still looked out from wherever it was left.
+                Transform keepViewParent = player.view.parent;
+                Vector3 keepViewLocal = player.view.localPosition;
+                Quaternion keepViewRot = player.view.localRotation;
+                Debug.Log($"[Ranch] seat stills: the eye was on {(keepViewParent != null ? keepViewParent.name : "nothing")} at {keepViewLocal:0.00}");
+                player.view.SetParent(player.transform, false);
+                player.view.localPosition = new Vector3(0f, 1.6f, 0f);
+                player.view.localRotation = Quaternion.identity;
                 var used = new HashSet<string>();
                 int shot = 0;
                 foreach (var seat in seats)
@@ -414,35 +424,86 @@ namespace Ranch.EditorTools
                                                                   ("LM_HorseMarket", "horse-market-stand", false), ("TheaterHall", "theater-seat", true),
                                                                   ("Shop_Cal", "cafe-chair", true) })
                 {
+                    // the seat of that kind with the most open view ahead, so the still shows the room from it
                     global::World.SeatSpot pick = null;
+                    float open = -1f;
                     foreach (var s in spots)
                     {
-                        var g = s.transform.parent;
-                        if (g == null || g.parent == null || g.parent.name != model || s.back != wantBack || !s.Free) continue;
-                        if (s.transform.position.y - s.height < g.parent.position.y - 0.5f) continue;   // the theater's pit
-                        pick = s;
-                        break;
+                        if (s.model == null || s.model.name != model || s.back != wantBack || !s.Free) continue;
+                        if (s.transform.position.y - s.height < s.model.position.y - 0.5f) continue;   // the theater's pit
+                        Vector3 sf = s.transform.forward; sf.y = 0f;
+                        float free = Physics.Raycast(s.transform.position + Vector3.up * 0.8f, sf.normalized, out RaycastHit sh, 8f,
+                                                     ~0, QueryTriggerInteraction.Ignore) ? sh.distance : 8f;
+                        if (free > open + 0.01f) { open = free; pick = s; }
+                        if (open >= 8f) break;
                     }
                     if (pick == null) { Debug.Log($"[Ranch] seat still {label}: no sit point in {model}"); continue; }
                     Vector3 face = pick.transform.forward; face.y = 0f; face.Normalize();
                     Vector3 floor = pick.transform.position - Vector3.up * pick.height;
                     if (body != null) body.enabled = false;
                     player.transform.SetPositionAndRotation(floor + face * 0.7f, Quaternion.LookRotation(-face, Vector3.up));
+                    player.view.localPosition = new Vector3(0f, 1.6f, 0f);           // an earlier still may have moved the eye back
                     Physics.SyncTransforms();
                     if (!player.SitForStill()) { Debug.Log($"[Ranch] seat still {label}: Sit found nothing at {pick.transform.position}"); continue; }
                     cam.fieldOfView = cc != null ? cc.fieldOfView : 60f;
                     cam.transform.SetPositionAndRotation(player.view.position, player.view.rotation);
                     Render(cam, Path.Combine(dir, $"ranch-sit-{label}.png"), 1280, 720);
-                    Debug.Log($"[Ranch] seat still {label}: {model} at {pick.transform.position}, eye {player.view.position.y - player.transform.position.y:0.00} m over the floor");
-                    // and from beside, so the seat and where you sit on it show
-                    cam.transform.position = player.transform.position + face * 2.2f + pick.transform.right * 1.2f + Vector3.up * 1.4f;
-                    cam.transform.LookAt(player.transform.position + Vector3.up * 0.5f);
-                    Render(cam, Path.Combine(dir, $"ranch-sit-{label}-side.png"), 1280, 720);
+                    Debug.Log($"[Ranch] seat still {label}: {model} at {pick.transform.position}, eye {player.view.position.y - player.transform.position.y:0.00} m over the floor, " +
+                              $"eye at {player.view.position:0.00}, player at {player.transform.position:0.00}, view local {player.view.localPosition:0.00} on {(player.view.parent != null ? player.view.parent.name : "-")}");
+                    // what the seated eye looks at first: anything drawn within 3 m straight ahead
+                    var look = new Ray(player.view.position, player.view.forward);
+                    var ahead = new List<string>();
+                    foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+                        if (r.enabled && r.bounds.IntersectRay(look, out float dist) && dist < 3f && (r.bounds.center - look.origin).sqrMagnitude < 2500f)
+                            ahead.Add($"{r.name} {dist:0.00} m ({r.bounds.size.x:0.0} x {r.bounds.size.y:0.0} x {r.bounds.size.z:0.0})");
+                    Debug.Log($"[Ranch] seat still {label} looks {player.view.forward} at: {string.Join("; ", ahead)}");
+                    // the model's own boxes round the seat, to see that the seat sits where its furniture is
+                    var near = new List<string>();
+                    foreach (var bc in pick.model.GetComponentsInChildren<BoxCollider>())
+                    {
+                        Vector3 c = bc.bounds.center;
+                        if ((c - pick.transform.position).sqrMagnitude < 9f)
+                            near.Add($"{c - pick.model.position:0.00} size {bc.bounds.size:0.00}");
+                    }
+                    var frame = pick.transform.parent != null ? pick.transform.parent.parent : null;
+                    Debug.Log($"[Ranch] seat still {label}: seat at {pick.transform.position - pick.model.position:0.00} from the model, frame {(frame != null ? frame.name : "-")} " +
+                              $"{(frame != null ? (frame.position - pick.model.position).ToString("0.00") + " " + frame.rotation.eulerAngles.ToString("0") : "")}; its boxes within 3 m: {string.Join("; ", near)}");
+                    // From the shop's door, as the shop stills look in, with a red marker on the seat, so it shows where
+                    // the seat is in the room.
+                    string doorKey = model == "Shop_Hotel" ? "Hotel" : model == "Shop_Cal" ? "Cal" : null;
+                    var door = doorKey == null ? null : UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                        .FirstOrDefault(t => t.name.StartsWith("ShopDoor ") && t.name.Contains(doorKey));
+                    if (door != null)
+                    {
+                        var mark = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                        mark.name = "Seat still marker";
+                        UnityEngine.Object.DestroyImmediate(mark.GetComponent<Collider>());
+                        mark.transform.position = pick.transform.position + Vector3.up * 0.15f;
+                        mark.transform.localScale = Vector3.one * 0.3f;
+                        var mm = new Material(Shader.Find("Universal Render Pipeline/Unlit")); mm.color = Color.red;
+                        mark.GetComponent<Renderer>().sharedMaterial = mm;
+                        var dfwd = door.forward;
+                        var dc = door.position - dfwd * 6.5f;
+                        var dp = dc + dfwd * 3.9f + Vector3.up * 1.8f;
+                        cam.transform.position = dp;
+                        cam.transform.rotation = Quaternion.LookRotation(pick.transform.position - dp);
+                        Render(cam, Path.Combine(dir, $"ranch-sit-{label}-room.png"), 1280, 720);
+                        UnityEngine.Object.DestroyImmediate(mark);
+                        Debug.Log($"[Ranch] seat still {label}: door {door.name} at {door.position}, seat {pick.transform.position}, renderers of the model on: " +
+                                  string.Join(", ", pick.model.GetComponentsInChildren<Renderer>(true).Take(6).Select(r => $"{r.name} {r.enabled}/{r.gameObject.activeInHierarchy} {r.bounds.min:0.0}..{r.bounds.max:0.0}")));
+                    }
+                    // and from over the shoulder, so the seat and the room round it show
+                    cam.transform.position = player.view.position - face * 1.6f + Vector3.up * 0.9f;
+                    cam.transform.LookAt(player.view.position + face * 1.5f - Vector3.up * 0.6f);
+                    Render(cam, Path.Combine(dir, $"ranch-sit-{label}-behind.png"), 1280, 720);
                     player.StandForStill();
                 }
                 if (body != null) body.enabled = false;
                 player.transform.SetPositionAndRotation(keepPos, keepRot);
                 if (body != null) body.enabled = true;
+                player.view.SetParent(keepViewParent, false);
+                player.view.localPosition = keepViewLocal;
+                player.view.localRotation = keepViewRot;
             }
             catch (Exception e) { Debug.LogWarning("[Ranch] seat stills failed: " + e); }
         }

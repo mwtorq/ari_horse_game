@@ -492,7 +492,7 @@ namespace Trailer
         static Rect PanelRect()
         {
             float w = Mathf.Min(Ranch.RanchHud.PanelWidth(0.6f), GameScreen.height * 1.1f), h = GameScreen.height * 0.8f;
-            return new Rect((GameScreen.width - w) / 2f, (GameScreen.height - h) / 2f, w, h);
+            return Ranch.RanchHud.Centered(w, h);
         }
 
         bool Over(Vector2 gui)

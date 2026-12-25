@@ -19,7 +19,7 @@ _ns = {"__file__": os.path.join(HERE, "build_town_art.py"), "__name__": "build_t
 exec(compile(_src, "build_town_art.py", "exec"), _ns)
 Mesh, export, clear, soften, DATA, MODELS = _ns["Mesh"], _ns["export"], _ns["clear"], _ns["soften"], _ns["DATA"], _ns["MODELS"]
 seat_at, seats_along = _ns["seat_at"], _ns["seats_along"]        # sit points (B1444)
-_ns["UVS"].update({"t_stone": 3.0})
+_ns["UVS"].update({"t_stone": 3.0, "t_carpet_cinema": 1.15, "t_weave_red": 0.6, "t_weave_blue": 0.6, "t_weave_green": 0.6})     # B1398, B1462: 1.15 m a cinema carpet tile
 WANT = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")][3:]
 
 RX = lambda deg: Matrix.Rotation(math.radians(deg), 4, 'X')
@@ -1957,10 +1957,14 @@ def wainscot(m, axis, at, a0, a1, z, h=1.25, sgn=1, panel=1.3, mat="t_wood_old",
             put(face, p0 + 0.12, p0 + pw - 0.12, z + 0.2 + (h - 0.3) / 2, h - 0.62, 0.075, 0.03)   # raised panel
 
 
+WEAVE = {"t_red": "t_weave_red", "t_blue": "t_weave_blue", "t_green": "t_weave_green"}
+
+
 def runner(m, x, y, z, w, d, field="t_red", border="t_wood_old", line="g_gold", axis='y', motif=True, motif_mat=None,
            inner_line=False):
     """A patterned carpet runner: a dark border, a thin gilt line, a field with a row of lozenges and fringes at
     both ends, instead of one flat red sheet."""
+    field = WEAVE.get(field, field)                                       # B1460: a woven damask field, not flat color
     m.box(border, (x, y, z + 0.038), (w, d, 0.008))
     m.box(line, (x, y, z + 0.046), (w - 0.36, d - 0.36, 0.004))
     m.box(field, (x, y, z + 0.052), (w - 0.46, d - 0.46, 0.004))
@@ -3830,7 +3834,7 @@ def cinema(m):
     iw = w - 2 * T
     ly0, ly1 = y0 + T, y0 + LD
     lc = (ly0 + ly1) / 2
-    m.box("t_red", (0, lc, 0.03), (iw, LD - T, 0.04))
+    m.box("t_carpet_cinema", (0, lc, 0.03), (iw, LD - T, 0.04))   # B1398: a woven gold-and-navy deco carpet, not flat red
     # a picture-palace carpet (B760 realism): a dark border with a gold pinstripe, and small gold and blue lozenges
     # set on a diagonal grid, instead of a plain red slab with stripes
     cl = LD - T
@@ -3840,14 +3844,6 @@ def cinema(m):
     for sy, yy in ((-1, ly0), (1, ly1)):
         m.box("g_black", (0, yy - sy * 0.25, 0.052), (iw - 1.0, 0.5, 0.004))
         m.box("g_gold", (0, yy - sy * 0.58, 0.053), (iw - 1.1, 0.05, 0.004))
-    nx, ny = int((iw - 1.6) / 1.1), int((cl - 1.6) / 1.1)
-    for i in range(nx):
-        for j in range(ny):
-            px = -(nx - 1) * 0.55 + i * 1.1
-            py = lc - (ny - 1) * 0.55 + j * 1.1
-            mat = "g_gold" if (i + j) % 2 == 0 else "t_blue"
-            r_ = 0.13 if mat == "g_gold" else 0.08
-            m.box(mat, (px, py, 0.053), (r_ * 2, r_ * 2, 0.004), rot=(0, 0, math.radians(45)))
     m.box("t_plaster_rose", (0, lc, LH + 0.05), (iw, LD - T, 0.1))       # ceiling
     for sx in (-1, 1):
         m.box("t_plaster_rose", (sx * (iw / 2 - 0.02), lc, LH / 2), (0.03, LD - T, LH))
@@ -4102,17 +4098,34 @@ def ice_rink(m):
                 m.cyl("t_wood", (x + ex, y + ey, 0.2), 0.035, 0.42, sides=8)
     # cocoa stand (B1270: was a plain red box): an oak carcass with a red painted front and a worn top
     m.box("t_wood", (hx1 - 0.5, -16.5, 0.75), (0.6, 2.4, 1.1))
-    m.box("t_red", (hx1 - 0.81, -16.5, 0.72), (0.02, 2.1, 0.8))
+    # B1461: the red front was a flat sheet in Unity: two raised oak panels in red-painted frames with gilt beads
+    for e in (-0.55, 0.55):
+        m.box("t_red", (hx1 - 0.81, -16.5 + e, 0.72), (0.02, 1.02, 0.8))
+        m.box("t_wood_old", (hx1 - 0.825, -16.5 + e, 0.72), (0.02, 0.8, 0.58))
+        for dz in (-0.3, 0.3):
+            m.box("g_gold", (hx1 - 0.838, -16.5 + e, 0.72 + dz), (0.01, 0.84, 0.02))
+        for dy in (-0.41, 0.41):
+            m.box("g_gold", (hx1 - 0.838, -16.5 + e + dy, 0.72), (0.01, 0.02, 0.62))
     m.box("t_trim", (hx1 - 0.82, -16.5, 0.28), (0.03, 2.4, 0.12))
     m.box("t_wood_old", (hx1 - 0.52, -16.5, 1.32), (0.72, 2.5, 0.05))
     m.cyl("t_iron", (hx1 - 0.5, -16.0, 1.3), 0.2, 0.45, sides=10)
+    # B1461 (Unity stills: six flat blue boxes): a steel locker bank on an oak plinth with a sloped top, each door
+    # a pressed panel with a lighter frame, six louvres, a steel handle and a name card, and doors in slightly
+    # different blues so it reads as worn paint
+    m.box("t_wood_old", (3.0 + 2.5 * 0.55, hy0 + 0.3, 0.26), (6 * 0.55 + 0.06, 0.52, 0.12))
+    m.box("t_steel", (3.0 + 2.5 * 0.55, hy0 + 0.3, 1.0 + 0.82), (6 * 0.55 + 0.06, 0.54, 0.04))
+    m.box("t_steel", (3.0 + 2.5 * 0.55, hy0 + 0.22, 1.0 + 0.9), (6 * 0.55 + 0.06, 0.36, 0.12), rot=(math.radians(-25), 0, 0))
     for k in range(6):
-        m.box("t_blue", (3.0 + k * 0.55, hy0 + 0.3, 1.0), (0.5, 0.5, 1.6))
-        lx_ = 3.0 + k * 0.55                                              # locker doors: vents, a handle, a dark seam
-        for v in range(3):
-            m.box("g_black", (lx_, hy0 + 0.555, 1.6 + v * 0.06), (0.3, 0.01, 0.02))
-        m.box("t_iron", (lx_ + 0.15, hy0 + 0.56, 1.1), (0.03, 0.02, 0.12))
-        m.box("g_black", (lx_ + 0.275, hy0 + 0.553, 1.0), (0.012, 0.01, 1.6))
+        lx_ = 3.0 + k * 0.55
+        door = ("t_blue", "t_drum", "t_blue", "t_blue", "t_drum", "t_blue")[k]
+        m.box("t_steel", (lx_, hy0 + 0.3, 1.06), (0.53, 0.5, 1.5))                 # carcass
+        m.box(door, (lx_, hy0 + 0.552, 1.06), (0.5, 0.012, 1.46))                  # door
+        m.box("t_steel", (lx_, hy0 + 0.56, 1.06), (0.4, 0.006, 1.28))              # pressed panel frame
+        m.box(door, (lx_, hy0 + 0.564, 1.06), (0.36, 0.006, 1.22))
+        for v in range(6):                                                         # louvres: steel lips, not black slots
+            m.box("t_steel", (lx_, hy0 + 0.570, 1.511 + v * 0.035), (0.26, 0.01, 0.008))
+        m.box("t_steel", (lx_ + 0.16, hy0 + 0.575, 1.06), (0.03, 0.02, 0.16))      # handle
+        m.box("t_white", (lx_, hy0 + 0.571, 1.32), (0.12, 0.004, 0.05))           # name card
     for q in range(3):
         m.cyl("t_white", (hx1 - 0.6, -16.9 + q * 0.22, 1.32), 0.045, 0.1, sides=8)   # paper cups by the urn
     for k in range(6):                                                    # string lights across the front
@@ -5128,13 +5141,10 @@ def lm_cathedral_in(m):
                 m.box(S, (sx * 11.2, y + 3.5 if k < 2 else y + 4.5, 6), (2.4, 1.2, 12), rot=(0, sx * math.radians(-6), 0))
     # inside: pews down both sides of a red aisle, the altar up three steps, candles, a pulpit, organ pipes, lamps
     runner(m, 0, 3.0, 0.0, 2.6, 30.0, field="t_red", border="t_wood_old", motif=False)   # B1274: a bordered aisle runner
-    for k in range(10):
-        y = -10.0 + k * 1.9
-        for sx in (-1, 1):
-            m.box("t_wood", (sx * 4.6, y, 0.45), (6.4, 0.45, 0.08))
-            m.box("t_wood", (sx * 4.6, y + 0.25, 0.8), (6.4, 0.06, 0.75))
-            for e in (-1, 1):
-                m.box("t_wood", (sx * 4.6 + e * 3.2, y, 0.5), (0.08, 0.6, 1.0))
+    # B1463 (Unity stills: plain plank boxes, no sit points): real pews facing the altar, with panelled backs, top
+    # rails, shaped ends, a front lip and a sit point every seat (B1444)
+    for sx in (-1, 1):
+        pews(m, min(sx * 1.4, sx * 7.8), max(sx * 1.4, sx * 7.8), -10.0, 10, 0.0, step=1.9, mat="t_wood", trim="t_wood_old")
     for k in range(3):
         m.box(S, (0, 23.0 + k * 0.4, 0.15 + k * 0.15), (12.0 - k * 1.2, 4.6 - k * 0.8, 0.3 + k * 0.3))
     m.box("t_white", (0, 25.0, 1.4), (4.0, 1.4, 1.0))                     # the altar with a cloth
@@ -7845,8 +7855,9 @@ def park_pavilion_in(m):
     # pendant lamps over the tables, flowers on them and a bike helmet shelf
     m.box("g_black", (2.0, y1 - 0.06, 0.6 + 2.95), (3.0, 0.04, 0.8))          # B1275: above the shorter shelves
     text(m, "PARK CAFE", 2.0, y1 - 0.09, 0.6 + 3.2, 0.22, "t_white", depth=0.005)
-    for q, word in enumerate(("COFFEE", "TEA  COCOA", "CAKE")):    # B1275: words on the menu, not white bars
-        text(m, word, 2.0, y1 - 0.09, 0.6 + 2.98 - q * 0.18, 0.14, "t_white", depth=0.005)   # big enough to read across the room
+    # B1399: two lines 0.25 m apart (text() grows letters to 0.2 m, so three lines 0.18 m apart overlapped)
+    for q, word in enumerate(("COFFEE  TEA", "COCOA  CAKE")):
+        text(m, word, 2.0, y1 - 0.09, 0.6 + 2.95 - q * 0.25, 0.2, "t_white", depth=0.005)
     for q in range(5):
         m.box(("t_white", "t_plaster_rose", "g_tan", "g_leather", "t_green")[q], (5.4 + q * 0.3, y1 - 1.0, 0.6 + 0.86), (0.25, 0.4, 0.06))
     for q in range(3):

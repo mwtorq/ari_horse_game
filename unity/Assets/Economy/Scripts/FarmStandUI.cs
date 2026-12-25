@@ -92,7 +92,7 @@ namespace Economy
         static Rect PanelRect()
         {
             float w = Mathf.Min(Ranch.RanchHud.PanelWidth(0.74f), GameScreen.height * 1.35f), h = GameScreen.height * 0.82f;
-            return new Rect((GameScreen.width - w) / 2f, (GameScreen.height - h) / 2f, w, h);
+            return Ranch.RanchHud.Centered(w, h);
         }
 
         bool Over(Vector2 gui) => open || (near && ButtonRect().Contains(gui));

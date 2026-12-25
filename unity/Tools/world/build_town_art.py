@@ -578,6 +578,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
     m = Mesh(name)
     hw, hd = w / 2, d / 2
     cols = []                                   # collider boxes in Blender coords: (cx, cy, cz, sx, sy, sz)
+    seat0 = len(_SEAT_LOG)                      # B1444: sit points this house logs slide back with it (see BK below)
     global LAST_GOODS
     LAST_GOODS = None
     store = shop and theme != "home"            # B400: shops get a storefront, homes stay houses
@@ -1033,6 +1034,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
             for v in o.data.vertices:
                 v.co.y += BK
         cols = [(c[0], c[1] + BK) + tuple(c[2:]) for c in cols]
+        _SEAT_LOG[seat0:] = [(t[0], t[1] + BK) + tuple(t[2:]) for t in _SEAT_LOG[seat0:]]
     return ob, cols
 
 
@@ -4528,8 +4530,8 @@ def mer_spire():
     m.cyl("m_shell", (1.3, -1.3, UP + 0.9), 0.06, 0.08, sides=12, r1=0.16)
     _ball(m, "m_glow", (1.3, -1.3, UP + 1.12), 0.15)
     cols.append((1.3, -1.3, UP + 0.5, 0.3, 0.3, 1.0))
-    m.cyl("m_kelp", (-0.9, -1.5, UP), 0.36, 0.14, sides=14, r1=0.3)
-    seat_at(-0.9, -1.5, UP + 0.14, 0.9, 1.5, 0.6, 0.6, 0.14, back=False)                     # B1444: the cushion seat
+    m.cyl("m_kelp", (-0.7, -1.2, UP), 0.36, 0.14, sides=14, r1=0.3)                          # B1444: in from the wall, room to sit up
+    seat_at(-0.7, -1.2, UP + 0.14, 0.7, 1.2, 0.6, 0.6, 0.14, back=False)                     # B1444: the cushion seat
     m.box("m_stone", (1.75, -0.2, UP + 0.2), (0.45, 0.8, 0.4))
     m.cyl("m_shell", (1.75, -0.2, UP + 0.4), 0.4, 0.5, sides=12, rot=Matrix.Rotation(math.radians(90), 4, 'X') @ Matrix.Scale(0.5, 4, (1, 0, 0)) @ Matrix.Translation((0, 0, -0.25)))
     cols.append((1.75, -0.2, UP + 0.3, 0.45, 0.8, 0.6))

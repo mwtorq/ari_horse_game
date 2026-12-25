@@ -370,7 +370,7 @@ namespace Backlog
         static Rect PanelRect()
         {
             float w = Mathf.Min(Ranch.RanchHud.PanelWidth(0.78f), GameScreen.height * 1.4f), h = GameScreen.height * 0.8f;
-            return new Rect((GameScreen.width - w) / 2f, (GameScreen.height - h) / 2f, w, h);
+            return Ranch.RanchHud.Centered(w, h);
         }
 
         void OnGUI()

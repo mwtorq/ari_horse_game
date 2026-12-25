@@ -127,6 +127,25 @@ namespace Style
         }
         static bool leafLooked;
 
+        /// <summary>A horse's mane and tail are many thin strand cards, every one of them an edge: the rim of light
+        /// and the drawn highlight lit each card's edge, so the mane read as a spiky black mass with pale tips (B1471,
+        /// user on Android, Dec 25 2026). They take neither, and a softer turn into shade. The coat keeps a gentler
+        /// highlight than the shine on tack and paint, so a horse doesn't look polished or wet (B1472: "Horse also
+        /// shiny").</summary>
+        static void HorseHairAndCoat(Material m)
+        {
+            string n = m.name.ToLowerInvariant();
+            if (!n.Contains("horse") && !n.Contains("akhal")) return;
+            if (n.Contains("hair") || n.Contains("mane") || n.Contains("tail"))
+            {
+                m.SetFloat(ToonRim, 0f);
+                m.SetFloat(ToonSheen, 0f);
+                m.SetFloat(ToonBandSoft, 0.5f);
+            }
+            else if (n.Contains("coat")) m.SetFloat(ToonSheen, HorseCoatSheen);
+        }
+        const float HorseCoatSheen = 0.35f;
+
         static bool IsLeaf(string n)
         {
             foreach (var w in LeafWords) if (n.StartsWith(w)) return true;
@@ -602,7 +621,7 @@ namespace Style
                     var body = new MatKeep { hasBump = m.HasProperty(BumpScale), hasSmooth = m.HasProperty(Smoothness) };
                     if (body.hasBump) { body.bump = m.GetFloat(BumpScale); m.SetFloat(BumpScale, body.bump * BodyBumpGain); }
                     if (body.hasSmooth) { body.smooth = m.GetFloat(Smoothness); m.SetFloat(Smoothness, body.smooth * BodySmoothGain); }
-                    Toon(m, body, true);
+                    if (Toon(m, body, true)) HorseHairAndCoat(m);
                     mats[m] = body;
                     continue;
                 }
