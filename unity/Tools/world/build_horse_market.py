@@ -511,8 +511,21 @@ def paddocks(m):
             else:
                 board_fence(m, (xx, ya), (xx, yb), mat="t_wood", post="t_wood_old")
         tx = xa + 2.0 if alley_side == xb else xb - 2.0                 # trough and a round hay feeder
-        m.box("t_iron", (tx, ya + 3.0, 0.32), (0.8, 2.4, 0.64))
-        m.box("t_water", (tx, ya + 3.0, 0.6), (0.65, 2.2, 0.02))
+        # B1359: a galvanized round-end stock tank with a rolled rim, water inside, a float box and the hose in
+        ty = ya + 3.0
+        for e in (-1, 1):                                                              # hollow: two side walls,
+            m.box("t_galv", (tx + e * 0.44, ty, 0.32), (0.03, 1.5, 0.64))               # open-topped round ends
+            m.cyl("t_galv", (tx, ty + e * 0.75, 0.0), 0.45, 0.64, sides=16, cap=False)
+            m.cyl("t_galv", (tx, ty + e * 0.75, 0.0), 0.45, 0.04, sides=16)
+            m.cyl("t_galv", (tx, ty + e * 0.75, 0.62), 0.47, 0.04, sides=16, cap=False)
+        m.box("t_galv", (tx, ty, 0.02), (0.9, 1.5, 0.04))
+        m.box("t_galv", (tx - 0.46, ty, 0.64), (0.04, 1.5, 0.05))
+        m.box("t_galv", (tx + 0.46, ty, 0.64), (0.04, 1.5, 0.05))
+        m.box("t_stockwater", (tx, ty, 0.58), (0.84, 1.48, 0.02))
+        for e in (-1, 1):
+            m.cyl("t_stockwater", (tx, ty + e * 0.75, 0.57), 0.42, 0.02, sides=16)
+        m.box("t_galv", (tx, ty + 1.05, 0.7), (0.3, 0.25, 0.2))                       # float box
+        m.beam("g_black", (tx, ty + 1.15, 0.75), (tx + (0.6 if tx < (xa + xb) / 2 else -0.6), ty + 1.4, 0.02), 0.03)
         fx_, fy_ = (xa + xb) / 2 + (2.5 if alley_side == xb else -2.5), yb - 5.0
         m.cyl("t_hay", (fx_, fy_, 0.0), 1.0, 1.1, sides=14)
         for k in range(12):
