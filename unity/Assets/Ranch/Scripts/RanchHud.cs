@@ -347,7 +347,8 @@ namespace Ranch
             if (WatchLabel != null && text == WatchLabel)
             {
                 var we = Event.current;
-                WatchLog.Add($"{(we != null ? we.type.ToString() : "none")} at {(we != null ? we.mousePosition.ToString() : "")} rect {r} covered {Covered} hidden {HorseChapter.UiLook.HudSpace.Hidden(r)} hot {GUIUtility.hotControl}");
+                WatchLog.Add($"{(we != null ? we.type.ToString() : "none")} at {(we != null ? we.mousePosition.ToString() : "")} rect {r} covered {Covered} hidden {HorseChapter.UiLook.HudSpace.Hidden(r)} hot {GUIUtility.hotControl} why {HorseChapter.UiLook.HudSpace.Why}");
+                HorseChapter.UiLook.HudSpace.Why = "";
             }
             if (Covered || HorseChapter.UiLook.HudSpace.Hidden(r)) return false;
             int was = style.fontSize;
