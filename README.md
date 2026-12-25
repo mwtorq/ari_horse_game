@@ -1265,6 +1265,8 @@ Use those only for testing a branch.
 - **Android keeps its system buttons (B1449):** the Back, Home and Recents bar stays on screen, and the game's buttons sit above it.
 - App icon: the paint horse on a blue background.
 - The app is named A Horse Chapter under the icon and on the title screen.
+- **Build number in the game (B1494):** a small "Build N" under the title screen buttons and at the top of the Memory page says which download you are playing.
+  - It is the same number as the build on the Builds page, on iPhone, iPad and Android.
 
 ### Still in progress
 - More work on the drawn style (B449), the rider's and townsfolk's faces in sunlight (B577), shop lighting, and the cave interiors.

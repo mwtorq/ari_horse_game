@@ -247,6 +247,11 @@ namespace Saves
             if (Ranch.RanchHud.Button(half, "Change look", button)) OpenCreator(false);
             half.x = b.x + b.width * 0.52f;
             if (Ranch.RanchHud.Button(half, "Watch story", button)) StartStory(null);
+            // Which download this is, small under the buttons (B1494).
+            var was = GUI.color;
+            GUI.color = new Color(1f, 1f, 1f, 0.7f);
+            Ranch.RanchHud.Label(new Rect(r.x, b.y + row * 1.3f, r.width, row * 0.7f), Ranch.BuildInfo.Label, body);
+            GUI.color = was;
         }
 
         void DrawProfiles(Rect r, SaveDirector d)
