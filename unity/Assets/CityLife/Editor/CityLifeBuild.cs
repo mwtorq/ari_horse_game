@@ -1060,6 +1060,23 @@ namespace CityLife.EditorTools
                     w.Pose(cl, a, b, t);
                     Bake(w.GetComponent<Animator>(), (float)rnd.NextDouble(), baked, hidden);
                 }
+                // Two people stopped on the sidewalk for a chat, one talking and one listening.
+                if (near.Count > 2 && wi + 1 < cl.walkers.Length)
+                {
+                    var p1 = cl.walkers[wi++]; var p2 = cl.walkers[wi++];
+                    if (p1 != null && p2 != null && !p1.child && !p2.child)
+                    {
+                        int e = near[2];
+                        int a = cl.walkA[e], b = cl.walkB[e];
+                        if ((cl.CornerPos(a) - c0).sqrMagnitude < (cl.CornerPos(b) - c0).sqrMagnitude) { int x = a; a = b; b = x; }
+                        float len = Vector3.Distance(cl.CornerPos(a), cl.CornerPos(b));
+                        p1.gameObject.SetActive(true); p2.gameObject.SetActive(true);
+                        p1.Pose(cl, a, b, 0.8f); p2.Pose(cl, a, b, 0.8f + 1.15f / Mathf.Max(1f, len));
+                        CityWalker.PoseChat(p1, p2);
+                        Bake(p1.GetComponent<Animator>(), 0.3f, baked, hidden, "Talk");
+                        Bake(p2.GetComponent<Animator>(), 0.6f, baked, hidden, "Listen");
+                    }
+                }
                 // Two people stepping up to the front door of the first bus in the still (B1059).
                 CityCar shotBus = cl.cars.Take(ci).FirstOrDefault(c => c != null && c.bus && c.gameObject.activeSelf);
                 if (shotBus != null)
@@ -1200,7 +1217,7 @@ namespace CityLife.EditorTools
         /// <summary>Mid-stride for a still: the walk at <paramref name="at"/> of its cycle, then each skinned mesh baked
         /// into a plain mesh in its place (skinning only runs in the player loop, so a batch-mode editor would draw the
         /// bind pose), as the jobs thread does for its coworkers.</summary>
-        static void Bake(Animator anim, float at, List<GameObject> baked, List<SkinnedMeshRenderer> hidden)
+        static void Bake(Animator anim, float at, List<GameObject> baked, List<SkinnedMeshRenderer> hidden, string state = "Walk")
         {
             if (anim == null || anim.runtimeAnimatorController == null) return;
             try
@@ -1210,12 +1227,12 @@ namespace CityLife.EditorTools
                 anim.Rebind();
                 foreach (var p in anim.parameters)
                 {
-                    if (p.name == "Speed") anim.SetFloat("Speed", 1.15f);
+                    if (p.name == "Speed") anim.SetFloat("Speed", state == "Walk" ? 1.15f : 0f);
                     else if (p.name == "WalkVar") anim.SetInteger("WalkVar", 0);
-                    else if (p.name == "Talking") anim.SetBool("Talking", false);
+                    else if (p.name == "Talking") anim.SetBool("Talking", state != "Walk");
                 }
                 var keep = anim.transform.position; var keepR = anim.transform.rotation;
-                anim.Play("Walk", 0, at);
+                anim.Play(state, 0, at);
                 anim.Update(0f);
                 anim.Update(0f);
                 anim.transform.SetPositionAndRotation(keep, keepR);
