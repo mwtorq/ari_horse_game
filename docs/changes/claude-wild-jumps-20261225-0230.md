@@ -1,2 +1,0 @@
-## backlog: Open
-| B1223 | Ridden horse jumps natural obstacles out on the land: press Jump about a stride and a half before a log, rock, paddock fence or hedge up to about 4 ft (1.3 m) with room to land, and the horse sails over it (before, only arena fences let a horse through; anything else stopped it dead) | built: PR into ongoing (thread "Add seasons, clothes and rider features") | Coordinator (follow-up to B1220) | 2026-12-25 | Jump on foot (B1220) asked for obstacles; horses needed the same | B1220, B469 |
