@@ -27,6 +27,7 @@ namespace Travelers
         public readonly List<Offer> wants = new List<Offer>();
         public Errand errand;
         public string greeting, tip, about = "";
+        internal string tipKey;     // the Tips entry ("Place|line"); the words are made when told (TipFrom)
         // TravelerRoads' state.
         public bool turning;
         public float turnAt, turnedAt = -100f;
@@ -66,66 +67,152 @@ namespace Travelers
         static readonly string[] Parcels = { "letter", "parcel", "small package", "bundle of letters" };
 
         // News from the road (B790): each names a place on the map. Nothing about what lies under the sea, and
-        // nothing about where any cave leads.
+        // nothing about where any cave leads. "Place|line": the line is never said at or near that place (B1417), and
+        // {way} becomes how far and which way it is from where you stand ("a long ride to the northeast").
         static readonly string[] Tips =
         {
-            "The desert is far to the southwest, and the tundra to the southeast. Bring water for your horse.",
-            "The city is a long ride to the northeast. The roads there are good.",
-            "Wild herds graze out past the fences. Go slowly, and they may let you close.",
-            "There are caves by the roads if you know where to look. Some have crystals in them.",
-            "The Gem Mine is out to the northeast, past the Dark Forest.",
-            "If night catches you on the road, the homesteads will put you up.",
-            "Town has a notice board. The championships pay well.",
-            "Herbs and mushrooms grow in the Forest up north. A cook will always buy them.",
-            "The Oasis is the only sweet water deep in the desert. Ride for it before noon.",
-            "Desert Village folk trade at the Old Well. Mind the heat on the way down.",
-            "Red Rock Canyon is a sight. Walk your horse under the Stone Arch, not trot.",
-            "Have you seen the Hoodoo Garden? Stone pillars taller than a barn.",
-            "There's a waterfall at Hidden Falls, way down past the canyon. Worth the ride.",
-            "From the Mesa Overlook you can see half the canyon country at sunset.",
-            "Canyon Camp keeps a fire going most nights. Good place to rest a horse.",
-            "Winter Village is snug, but the road past Snowline Farm ices over early.",
-            "On a clear night the lights over Aurora Lookout are something to see.",
-            "Folks skate on the Frozen Lake. I wouldn't take a horse onto it.",
-            "The trapper at Trapper's Cabin knows the tundra better than anyone.",
-            "Igloo Camp is out on the open snow. Pack a blanket for your horse.",
-            "The Mountain Pass is steep. Rest your horse at the Mountain Hut on top.",
-            "The Logging Camp in the Pine Woods always needs wood hauled.",
-            "The Old Quarry up north has good stone for the taking, if you can carry it.",
-            "Castle Ruins sit far to the north. Nobody's sure who built them.",
-            "Mirror Lake is so still you can see the clouds in it. Lovely spot.",
-            "The rangers at the Ranger Station keep an eye on the northern woods.",
-            "Fernhill has the friendliest folk in the north country.",
-            "Lakeside Homestead sells fresh eggs, if you're passing that way.",
-            "Gull Harbor is a fishing town way up the northwest coast. Smells of salt.",
-            "The light at Point Lookout guides the boats home after dark.",
-            "The Saltmarsh is boggy. Keep to the road there, or your horse sinks to the hocks.",
-            "Driftwood Cove is a fine beach for a gallop at low tide.",
-            "Windmill Ridge catches every breeze. Seabreeze Farm is close by.",
-            "The County Fairground fills up for the shows. Get there early for a stall.",
-            "The Cross-Country Course has a water jump. Ride it slow the first time.",
-            "Eastfield Orchard has apples in the fall. They let riders pick a few.",
-            "From Hilltop Lookout you can see clear over the Hill Country.",
-            "The Covered Bridge is the dry way over the river. Fisher's Bend is just past it.",
-            "Juniper Junction Depot is busy when the freight comes in.",
-            "Juniper Ford is shallow most days, but don't cross it after a rain.",
-            "River Valley has the best grazing in the south. The horses love it there.",
-            "Dry Creek Ford hardly has water in it till spring.",
-            "Coyote Ranch has a fine string of cow horses. Ask for the foreman.",
-            "Sagebrush is the last stop for water before the dry country.",
-            "Copper Pond is a cool place to water your horse on a hot day.",
-            "Maple Ridge is pretty when the leaves turn. Red as a barn door.",
-            "Pine Hollow is a quiet little place north of your ranch. Good bakery.",
-            "Copper Creek has a blacksmith who shoes a horse right.",
-            "Bluebell is up by the Forest. The meadows there are full of flowers.",
-            "Dry Wells is a dusty stop south of here. Water your horse before.",
-            "The City Horse Market has horses from all over. Bring plenty of coins.",
-            "The Equestrian Center in the city puts on grand shows.",
-            "The Beach is up northwest of your ranch, on the sea. Shells wash up after a storm.",
-            "Heather's Farm is north of town, and Liz's Farm south of it.",
-            "The Dressage Arena and the Jump Ring are just east of town.",
-            "The Racetrack is past the Jump Ring. Fast horses race there.",
+            "Desert|The desert is {way}. Bring water for your horse.",
+            "Tundra|The tundra is {way}. Pack something warm for the nights.",
+            "City|The city is {way}. The roads there are good.",
+            "|Wild herds graze out past the fences. Go slowly, and they may let you close.",
+            "|There are caves by the roads if you know where to look. Some have crystals in them.",
+            "Gem Mine|The Gem Mine is {way}, past the Dark Forest.",
+            "|If night catches you on the road, the homesteads will put you up.",
+            "Town|Town has a notice board. The championships pay well.",
+            "Forest|Herbs and mushrooms grow in the Forest, {way}. A cook will always buy them.",
+            "Oasis|The Oasis is the only sweet water deep in the desert. Ride for it before noon.",
+            "Desert Village|Desert Village folk trade at the Old Well. Mind the heat on the way.",
+            "Red Rock Canyon|Red Rock Canyon is a sight. Walk your horse under the Stone Arch, not trot.",
+            "Hoodoo Garden|Have you seen the Hoodoo Garden? Stone pillars taller than a barn.",
+            "Hidden Falls|There's a waterfall at Hidden Falls, way down past the canyon. Worth the ride.",
+            "Mesa Overlook|From the Mesa Overlook you can see half the canyon country at sunset.",
+            "Canyon Camp|Canyon Camp keeps a fire going most nights. Good place to rest a horse.",
+            "Winter Village|Winter Village is snug, but the road past Snowline Farm ices over early.",
+            "Aurora Lookout|On a clear night the lights over Aurora Lookout are something to see.",
+            "Frozen Lake|Folks skate on the Frozen Lake. I wouldn't take a horse onto it.",
+            "Trapper's Cabin|The trapper at Trapper's Cabin knows the tundra better than anyone.",
+            "Igloo Camp|Igloo Camp is out on the open snow, {way}. Pack a blanket for your horse.",
+            "Mountain Pass|The Mountain Pass is steep. Rest your horse at the Mountain Hut on top.",
+            "Logging Camp|The Logging Camp in the Pine Woods always needs wood hauled.",
+            "Old Quarry|The Old Quarry, {way}, has good stone for the taking, if you can carry it.",
+            "Castle Ruins|Castle Ruins sit {way}. Nobody's sure who built them.",
+            "Mirror Lake|Mirror Lake is so still you can see the clouds in it. Lovely spot.",
+            "Ranger Station|The rangers at the Ranger Station keep an eye on the northern woods.",
+            "Fernhill|Fernhill has the friendliest folk in the north country.",
+            "Lakeside Homestead|Lakeside Homestead sells fresh eggs, if you're passing that way.",
+            "Gull Harbor|Gull Harbor is a fishing town on the northwest coast, {way}. Smells of salt.",
+            "Point Lookout Light|The light at Point Lookout guides the boats home after dark.",
+            "Saltmarsh|The Saltmarsh is boggy. Keep to the road there, or your horse sinks to the hocks.",
+            "Driftwood Cove|Driftwood Cove is a fine beach for a gallop at low tide.",
+            "Windmill Ridge|Windmill Ridge catches every breeze. Seabreeze Farm is close by.",
+            "County Fairground|The County Fairground fills up for the shows. Get there early for a stall.",
+            "Cross-Country Course|The Cross-Country Course has a water jump. Ride it slow the first time.",
+            "Eastfield Orchard|Eastfield Orchard has apples in the fall. They let riders pick a few.",
+            "Hilltop Lookout|From Hilltop Lookout you can see clear over the Hill Country.",
+            "Covered Bridge|The Covered Bridge is the dry way over the river. Fisher's Bend is just past it.",
+            "Juniper Junction Depot|Juniper Junction Depot is busy when the freight comes in.",
+            "Juniper Ford|Juniper Ford is shallow most days, but don't cross it after a rain.",
+            "River Valley|River Valley has the best grazing in the south. The horses love it there.",
+            "Dry Creek Ford|Dry Creek Ford hardly has water in it till spring.",
+            "Coyote Ranch|Coyote Ranch has a fine string of cow horses. Ask for the foreman.",
+            "Sagebrush|Sagebrush is the last stop for water before the dry country.",
+            "Copper Pond|Copper Pond is a cool place to water your horse on a hot day.",
+            "Maple Ridge|Maple Ridge is pretty when the leaves turn. Red as a barn door.",
+            "Pine Hollow|Pine Hollow is a quiet little place north of your ranch. Good bakery.",
+            "Copper Creek|Copper Creek has a blacksmith who shoes a horse right.",
+            "Bluebell|Bluebell is up by the Forest. The meadows there are full of flowers.",
+            "Dry Wells|Dry Wells is a dusty stop {way}. Water your horse before.",
+            "City Horse Market|The City Horse Market has horses from all over. Bring plenty of coins.",
+            "Equestrian Center|The Equestrian Center in the city puts on grand shows.",
+            "Beach|The Beach is up northwest of your ranch, on the sea. Shells wash up after a storm.",
+            "Heather's Farm|Heather's Farm is north of town, and Liz's Farm south of it.",
+            "Dressage Arena|The Dressage Arena and the Jump Ring are just east of town.",
+            "Racetrack|The Racetrack is past the Jump Ring. Fast horses race there.",
         };
+
+        static World.WorldMap map;
+
+        /// <summary>Where a map place is (x, z) and how far around it counts as being there, from the world map.</summary>
+        static bool PlaceAt(string name, out Vector2 at, out float reach)
+        {
+            at = Vector2.zero; reach = 0f;
+            if (map == null) map = UnityEngine.Object.FindFirstObjectByType<World.WorldMap>(FindObjectsInactive.Include);
+            if (map == null || map.places == null) return false;
+            foreach (var pl in map.places)
+                if (pl != null && (pl.name == name || pl.Shown == name))
+                {
+                    at = new Vector2(pl.x, pl.z);
+                    reach = Mathf.Max(pl.r, 0f) + 220f;     // a region's own radius, and a little round any place
+                    return true;
+                }
+            return false;
+        }
+
+        /// <summary>True when you stand at or close by the named place (unknown names count as far away).</summary>
+        internal static bool AtPlace(string name, Vector3 you)
+        {
+            if (string.IsNullOrEmpty(name) || !PlaceAt(name, out var at, out float reach)) return false;
+            return (new Vector2(you.x, you.z) - at).magnitude < reach;
+        }
+
+        /// <summary>How far and which way a place is from you, in words: "a long ride to the northeast" (north is +z).</summary>
+        internal static string Way(string name, Vector3 you)
+        {
+            if (!PlaceAt(name, out var at, out float reach)) return "out there somewhere";
+            return WayTo(new Vector3(at.x, 0f, at.y), you, reach - 220f);
+        }
+
+        /// <summary>How far and which way a spot is from you, in words; edge is how far its edge lies from the spot.</summary>
+        internal static string WayTo(Vector3 spot, Vector3 you, float edge = 0f)
+        {
+            Vector2 d = new Vector2(spot.x - you.x, spot.z - you.z);
+            float far = Mathf.Max(0f, d.magnitude - edge);      // to a region's edge, not its middle
+            if (far < 150f) return "close by";
+            string[] dirs = { "east", "northeast", "north", "northwest", "west", "southwest", "south", "southeast" };
+            int k = Mathf.RoundToInt(Mathf.Atan2(d.y, d.x) / (Mathf.PI / 4f));
+            string dir = dirs[((k % 8) + 8) % 8];
+            if (far < 500f) return "just to the " + dir;
+            if (far < 1400f) return "a short ride to the " + dir;
+            if (far < 3200f) return "a good ride to the " + dir;
+            return "a long ride to the " + dir;
+        }
+
+        /// <summary>Build check (B1417): no tip may be told at its own place. Logs "[Travelers] directions" lines with
+        /// every tip as told in the middle of the city, on the ranch and in the desert.</summary>
+        public static void CheckDirections()
+        {
+            var spots = new (string name, Vector3 at)[] { ("city", new Vector3(3450f, 0f, 3350f)), ("ranch", Vector3.zero), ("desert", new Vector3(-3150f, 0f, -3250f)) };
+            int bad = 0;
+            foreach (var sp in spots)
+            {
+                var told = new List<string>();
+                foreach (var tip in Tips)
+                {
+                    string place = tip.Substring(0, tip.IndexOf('|'));
+                    if (AtPlace(place, sp.at)) continue;
+                    string line = tip.Substring(tip.IndexOf('|') + 1);
+                    if (line.Contains("{way}")) told.Add(line.Replace("{way}", Way(place, sp.at)));
+                }
+                var t = new Traveler();
+                for (int k = 0; k < 40; k++) { t.tipKey = null; TipFrom(t, sp.at); if (AtPlace(t.tipKey.Substring(0, t.tipKey.IndexOf('|')), sp.at)) bad++; }
+                Debug.Log($"[Travelers] directions from the {sp.name}: " + string.Join(" / ", told));
+            }
+            Debug.Log($"[Travelers] directions check: {bad} tips told at their own place (want 0)");
+        }
+
+        /// <summary>A piece of news that suits where you stand: never about the place you're at, with its way from you
+        /// filled in. Keeps the traveler's own tip when it still fits, so they don't change their story.</summary>
+        internal static string TipFrom(Traveler t, Vector3 you)
+        {
+            string pick = t.tipKey;
+            for (int k = 0; k < 24 && (string.IsNullOrEmpty(pick) || AtPlace(pick.Substring(0, pick.IndexOf('|')), you)); k++)
+                pick = Fresh(Tips, recentTips, 12, n => UnityEngine.Random.Range(0, n));
+            if (string.IsNullOrEmpty(pick) || AtPlace(pick.Substring(0, pick.IndexOf('|')), you)) pick = Tips[3];   // the wild herds
+            t.tipKey = pick;
+            int bar = pick.IndexOf('|');
+            string line = pick.Substring(bar + 1);
+            return line.Contains("{way}") ? line.Replace("{way}", Way(pick.Substring(0, bar), you)) : line;
+        }
 
         // Who they are, by trade (said when you first talk): where they're headed or what they carry. {to} is a place.
         static readonly string[] PeddlerAbout =
@@ -175,6 +262,13 @@ namespace Travelers
             "Canyon Camp", "the Logging Camp", "Coyote Ranch", "Seabreeze Farm", "Lakeside Homestead", "Fisher's Bend",
             "Mirror Lake", "the Ranger Station", "the Mountain Hut", "Snowline Farm", "Hollis Farm", "Dawson Homestead",
         };
+
+        /// <summary>The map's name for a destination as said ("the city" is City, "the Logging Camp" is Logging Camp).</summary>
+        static string PlaceName(string said)
+        {
+            string n = said.StartsWith("the ") ? said.Substring(4) : said;
+            return n == "city" ? "City" : n;
+        }
 
         // The same line twice in a row on the roads is dull: each pick skips the last few that were said.
         static readonly List<string> recentTips = new List<string>(), recentHello = new List<string>(), recentAbout = new List<string>();
@@ -291,9 +385,14 @@ namespace Travelers
             float hour = Ranch.RanchClock.Instance != null ? Ranch.RanchClock.Instance.hour : 12f;
             string part = hour < 12f ? "morning" : hour < 17f ? "afternoon" : "evening";
             t.greeting = Fresh(HelloPool(part, t.kind, Rider.Seasons.Now).ToArray(), recentHello, 6, rng.Next);
-            t.tip = Fresh(Tips, recentTips, 12, rng.Next);
+            t.tipKey = Fresh(Tips, recentTips, 12, rng.Next);
+            t.tip = t.tipKey.Substring(t.tipKey.IndexOf('|') + 1);
             var about = t.kind == "peddler" ? PeddlerAbout : t.kind == "trail rider" ? TrailRiderAbout : t.kind == "mail rider" ? MailRiderAbout : CookAbout;
-            t.about = Fresh(about, recentAbout, 6, rng.Next).Replace("{to}", Destinations[rng.Next(Destinations.Length)]);
+            // Bound somewhere else than where they are now (B1417).
+            Vector3 here = horse != null ? horse.transform.position : Vector3.zero;
+            string to = Destinations[rng.Next(Destinations.Length)];
+            for (int k = 0; k < 12 && AtPlace(PlaceName(to), here); k++) to = Destinations[rng.Next(Destinations.Length)];
+            t.about = Fresh(about, recentAbout, 6, rng.Next).Replace("{to}", to);
             return t;
         }
 
