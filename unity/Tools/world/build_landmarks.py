@@ -1074,7 +1074,16 @@ def post_office(m):
     iw, id_ = w - 2 * T, d - 2 * T
     top = F + HALL
     m.box("t_plaster", (0, 0, F + 0.01), (iw, id_, 0.02))                 # pale stone slabs in a dark wood border
-    tile_floor(m, -iw / 2 + 0.6, iw / 2 - 0.6, -id_ / 2 + 0.6, id_ / 2 - 0.6, F + 0.02, step=1.0)
+    tile_floor(m, -iw / 2 + 0.6, iw / 2 - 0.6, -id_ / 2 + 0.6, id_ / 2 - 0.6, F + 0.02, step=1.0, grout="t_wood_old")
+    # small dark slate diamonds at every other tile corner (the old post office floor; the plain pale slabs read as a
+    # bare white floor in the Unity stills), kept off the door runner
+    gx0, gy0 = -iw / 2 + 0.6, -id_ / 2 + 0.6
+    for i in range(2, int(iw - 1.2), 2):
+        for j in range(2, int(id_ - 1.2), 2):
+            x_, y_ = gx0 + i, gy0 + j
+            if abs(x_) < 1.2 and -6.2 < y_ < -0.8:
+                continue
+            m.box("g_black", (x_, y_, F + 0.0315), (0.2, 0.2, 0.003), rot=(0, 0, math.pi / 4))
     for sx in (-1, 1):
         m.box("t_wood_old", (sx * (iw / 2 - 0.3), 0, F + 0.024), (0.6, id_, 0.008))
         m.box("t_wood_old", (0, sx * (id_ / 2 - 0.3), F + 0.024), (iw, 0.6, 0.008))
@@ -1120,7 +1129,8 @@ def post_office(m):
             m.box("t_wood", (x + sx * 1.6, cy, F + 2.0), (1.0, 0.06, 1.6))       # panelled screen beside each window
         for j in range(9):                                                 # the brass grille in the middle
             m.box("g_gold", (x - 0.8 + j * 0.2, cy - 0.04, F + 2.05), (0.02, 0.02, 1.0))
-        m.box("t_white", (x, cy - 0.06, F + 2.75), (1.4, 0.02, 0.3))      # window number card
+        m.box("t_white", (x, cy - 0.06, F + 2.75), (1.4, 0.02, 0.3))      # window card, lettered (no digits in text())
+        text(m, ("STAMPS", "PARCELS", "LETTERS", "MONEY", "INQUIRIES")[k], x, cy - 0.08, F + 2.75, 0.14, "g_black", depth=0.005)
         m.box("g_tan", (x + 0.9, cy - 0.15, F + 1.22), (0.35, 0.25, 0.15))   # a parcel waiting on the counter
     for sx in (-1, 1):                                                    # counter ends back to the walls
         m.box("t_wood", (sx * 11.6, cy + (id_ / 2 - cy) / 2, F + 0.55), (0.8, id_ / 2 - cy, 1.1))
