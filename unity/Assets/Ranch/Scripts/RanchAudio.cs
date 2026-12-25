@@ -29,8 +29,13 @@ namespace Ranch
             Ask();
         }
 
+        /// <summary>Whether the game plays while the device is set to silent. Off: the iPad's own mute quiets the
+        /// game, as in most iPad games (B1405 was the iPad's own mute). Unity's default ambient session does that.</summary>
+        public static readonly bool PlayOnSilent = false;
+
         static void Ask()
         {
+            if (!PlayOnSilent) { sessionOk = true; return; }
 #if UNITY_IOS && !UNITY_EDITOR
             try { sessionOk = AHC_AudioPlayback() == 1; asks++; }
             catch (Exception e) { Debug.LogWarning("[Sound] audio session not set: " + e.Message); }
