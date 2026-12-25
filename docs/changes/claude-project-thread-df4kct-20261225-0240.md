@@ -1,0 +1,2 @@
+## backlog: Open
+| B1267 | St. Mary's Cathedral: stained glass that glows as if lit from outside (deep blue fields, ruby and gold borders, saint medallions, pointed window heads, was a flat checkerboard), the rose window lowered whole under the vault in sandstone tracery, plastered west tower piers and transept wall ends at the crossing (were raw fieldstone inside), new still camera world-lm-inside-cathedral-west | built: PR into ongoing (thread "Make city interiors realistic, part 3") | Coordinator | 2026-12-25 | Next-weakest interior pass at full pace | B760 |
