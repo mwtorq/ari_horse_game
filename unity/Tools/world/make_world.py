@@ -1110,6 +1110,9 @@ for k_ in ("grass", "meadow", "field"):
 _cz = smoothstep(0.12, 0.45, canyon)
 W[L["redrock"]] = W[L["rock"]] * _cz * 1.3 + _cz * smoothstep(7, 20, slope) * 3.0 + canyon * 0.9
 W[L["rock"]] *= 1 - _cz
+# No pale sand blotches on the canyon walls (style thread, Dec 24): inside the canyon, sand fades out on steep
+# slopes, so the walls stay red sandstone and only the floor and gentle benches are sandy.
+W[L["sand"]] *= 1 - _cz * smoothstep(10, 25, slope)
 # The dry scrub the desert left behind (B751): sandy ground with red rock on its slopes and few trees. The oasis
 # has a green rim, and the frozen lake's shore is snow.
 for k_ in ("grass", "meadow", "forest", "field"):
@@ -2835,6 +2838,10 @@ put("LogPile", *local(Lc, lf_, -15, -2), r=lf_ + 80, col=2)
 put("Campfire", *local(Lc, lf_, -2, 13), col=1)
 put("Bench", *local(Lc, lf_, -5, 15), r=lf_ + 180, col=1)
 put("HitchRail", *local(Lc, lf_, 4, 8), r=lf_ + 90, col=1)
+put("ChuckWagon", *local(Lc, lf_, 6, 14), r=lf_ + 70, col=2)                # the cook's wagon by the fire
+put("SaddleShed", *local(Lc, lf_, -17, -10), r=lf_ + 90, col=2)              # tack lean-to by the woodpile
+for bx_, bz_ in ((1.0, 2.0), (1.9, 2.6)):                                    # water barrels by the door
+    put("Barrel", *local(Lc, lf_, bx_, bz_), r=lf_ + 15 + 40 * bx_, col=1)
 board("Line Camp", _lt[-2][0] + 6, _lt[-2][1] + 6, Lc)
 WEST_PLACES.append(("Line Camp", Lc[0], Lc[1], 0))
 # Cottonwood Spring (B1017): big old shade trees round the pond (with the other trees), a trough and a windmill
@@ -3156,6 +3163,10 @@ for i in range(4):
     fence_line(_bc[i], _bc[(i + 1) % 4], gap=(36, 44) if i == 0 else None)
 for k_ in range(4):
     put("HayStack", Br_[0] - 44 + 6 * k_, Br_[1] - 24, r=30 * k_, col=1)
+rng_bi = np.random.default_rng(1117)                    # the herd: seven bison grazing in the corral (Bison.fbx)
+for u_, v_ in ((-38, 24), (-26, 34), (-14, 22), (-30, 52), (-8, 46), (6, 30), (16, 58)):
+    put("Bison", Br_[0] + u_ + float(rng_bi.uniform(-2, 2)), Br_[1] + v_ + float(rng_bi.uniform(-2, 2)),
+        r=float(rng_bi.uniform(0, 360)), s=float(rng_bi.uniform(0.92, 1.06)), col=1)
 board("Bison Ranch", ROADS[SR0 + 8]["pts"][-1][0] + 8, ROADS[SR0 + 8]["pts"][-1][1] - 10, Br_)
 SEA_PLACES.append(("Bison Ranch", Br_[0], Br_[1], 0))
 # Cattle Drive Camp (B1119): a drovers' camp off the west coast road, two tents, a fire, a rope corral and water.

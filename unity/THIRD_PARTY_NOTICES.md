@@ -8,6 +8,8 @@ Every asset here is free and may be published in this public repository. The bar
 
 Changes made: scaled to life size, textures resized, a subset of the animation clips kept and renamed, and a Trot clip derived from the walk by `Tools/blender/build_horse.py`. The breed coats in `Assets/Breeds/Art/Textures/horse_coat_*.jpg` and the mer-horse skin `Assets/Backlog/Resources/Backlog/mer_skin.jpg` are recolored from these textures (`Tools/blender/coat_recolor.py`, `Tools/blender/dun_marks.py`, `Tools/blender/pinto_marks.py`, `Tools/blender/breed_dapple.py`, `Tools/blender/mer_skin.py`, plus fine flecks and ticking drawn by script on the gray coats, Dec 24), and are under the same license. The original download is not committed.
 
+The grazing bison of Bison Ranch (`Assets/World/Art/Models/Town/Bison.fbx`, built by `Tools/world/build_bison.py`) is this paint horse too, posed from its Eat clip and reshaped into a bison (hump, deep chest, short thick legs, a broad short-muzzled bearded head, shaggy front fur, added horns and tail), wears the bay coat texture darkened, and has hair cards cut from the horse's mane hair texture (`horse_hair_cut.png`). It is under the same license.
+
 ## Opening car — CC BY 4.0 (credit required)
 
 `Assets/Opening/Art/Models/Car.fbx` and `Assets/Opening/Art/Textures/Car_*` are based on "Generic passenger car pack" (https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5) by Comrade1280 (https://sketchfab.com/comrade1280), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
@@ -167,6 +169,9 @@ No attribution is required. It is recorded here for provenance.
 | dark_wooden_planks (texture) | Grand Theater stage and stable floor boards (`theater_planks_*.jpg`), 1k | [polyhaven.com/a/dark_wooden_planks](https://polyhaven.com/a/dark_wooden_planks) |
 | dirty_carpet (texture) | Grand Theater aisle carpet (`theater_carpet_*.jpg`, tinted red), 1k | [polyhaven.com/a/dirty_carpet](https://polyhaven.com/a/dirty_carpet) |
 | dense_sand (texture) | Grand Theater stage footing (`theater_sand_*.jpg`), 1k | [polyhaven.com/a/dense_sand](https://polyhaven.com/a/dense_sand) |
+| belfast_open_field (HDRI, tonemapped JPG) | Grand Theater backcloth sky, field and trees (`theater_backdrop_diff.jpg`, a cropped band) | [polyhaven.com/a/belfast_open_field](https://polyhaven.com/a/belfast_open_field) |
+| distressed_painted_planks (texture) | Grand Theater backcloth barn boards (`theater_backdrop_diff.jpg`, recolored red), 1k | [polyhaven.com/a/distressed_painted_planks](https://polyhaven.com/a/distressed_painted_planks) |
+| roof_slates_02 (texture) | Grand Theater backcloth barn roof edge (`theater_backdrop_diff.jpg`), 1k | [polyhaven.com/a/roof_slates_02](https://polyhaven.com/a/roof_slates_02) |
 | House bathroom fixtures (toilet, clawfoot tub, pedestal sink) and wear decal (grime) | `Models/H_toilet.fbx`, `H_clawfoot_tub.fbx`, `H_pedestal_sink.fbx`, `House/Textures/decal_*.png` | Original work for this project, made by `Tools/blender/build_house_fixtures.py` and `build_house_decals.py` |
 
 ## Caladea Bold font — Apache License 2.0
@@ -307,3 +312,5 @@ The city landmark models (`Assets/World/Art/Models/Town/LM_*.fbx`) are original 
 | Recording | Recordist | Source | License | Used as |
 |---|---|---|---|---|
 | High traffic road sounds (`gatve Varniu_2.ogg`) | IgnasD | [OpenGameArt](https://opengameart.org/content/high-traffic-road-sounds) | CC0 1.0 | `Ambient/City/bed_day_01` (looped with a 3 s crossfade, loudness-normalized) and `bed_night_01` (the same, low-passed at 1.4 kHz and 8 dB quieter) |
+
+The mounted police panel texture (`Assets/CityLife/Resources/CityLife/police_panel.png`) is original work, lettered in the game font Signika (SIL OFL, see "Game font" above).
