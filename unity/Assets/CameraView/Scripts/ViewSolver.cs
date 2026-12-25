@@ -114,7 +114,11 @@ namespace CameraView
                     float score = (1f - clear / want) * 4f        // a short view: the camera would be pushed in
                                   + (clear < near ? 3f : 0f)          // so close the rider would fill the screen
                                   + leaves * (woods ? 0.7f : 2.6f)    // branches in the way (all round, in a wood)
-                                  + (woods ? Mathf.Abs(p - WoodsPitch) / 15f * 2.0f    // in a wood: low, under the leaves (up high is all leaves)
+                                  // In a wood: low, under the leaves, anywhere from hoof-high-looking-up to level (the
+                                  // leaf cut-away keeps the rider in view at head height too); higher is all leaves.
+                                  // A band rather than one pitch: with a trunk or a rise behind, the one low spot was
+                                  // blocked and the camera went up into the crown (CI run 51720467343).
+                                  + (woods ? Mathf.Max(0f, Mathf.Max(WoodsPitch - 2f - p, p - WoodsTop)) / 15f * 2.0f
                                              + Mathf.Abs(Mathf.Abs(dy) - WoodsYaw) / 90f * 1.6f : 0f)   // and just off behind, looking past the horse
                                   + edges * 1.6f                      // a post or wall edge right by the lens
                                   + body * 2.5f                       // a rail or beam across the horse below the sight line
@@ -180,7 +184,7 @@ namespace CameraView
         // In a wood the camera goes low, under the leaves (about 1.2 m up), a little to one side of the horse so
         // the way ahead shows past its shoulder (CI run 51706203274: at head height, 2.1 m up, the whole screen
         // was leaves; down low but swung out to the side, as before, you saw the horse side-on).
-        const float WoodsPitch = -10f, WoodsYaw = 22f, WoodsDistance = 4.4f;
+        const float WoodsPitch = -10f, WoodsTop = 4f, WoodsYaw = 22f, WoodsDistance = 4.4f;
         float heldScore = float.MaxValue, heldClear, heldLeaves, plainFor;
         bool plainFree;
 
@@ -359,7 +363,7 @@ namespace CameraView
             for (int i = 0; i < n; i++)
             {
                 var h = edgeHits[i];
-                if (h.collider == null || h.collider is CharacterController) continue;
+                if (h.collider == null || Passing(h.collider)) continue;
                 Transform t = h.collider.transform;
                 if (ignoreA != null && t.IsChildOf(ignoreA)) continue;
                 if (ignoreB != null && t.IsChildOf(ignoreB)) continue;
@@ -370,6 +374,24 @@ namespace CameraView
 
         /// <summary>How far the camera ball can travel from focus along dir (up to length) before it touches
         /// something solid that is not the rider, the horse or the vehicle.</summary>
+        static readonly System.Collections.Generic.Dictionary<int, bool> passing = new System.Collections.Generic.Dictionary<int, bool>();
+
+        /// <summary>People and other horses walking past: the camera does not dodge them. A wild horse grazing by
+        /// the cave mouth pulled the camera in to 3 cm from the rider (CI run 51742749344); a moment where one
+        /// walks between is better than the view jumping onto the rider's back.</summary>
+        internal static bool Passing(Collider c)
+        {
+            if (c is CharacterController) return true;
+            int id = c.GetInstanceID();
+            if (!passing.TryGetValue(id, out bool p))
+            {
+                p = c.GetComponentInParent<Ranch.RanchHorse>() != null;
+                if (passing.Count > 4096) passing.Clear();
+                passing[id] = p;
+            }
+            return p;
+        }
+
         public float Clear(Vector3 focus, Vector3 dir, float length, Transform ignoreA, Transform ignoreB)
             => Mathf.Min(ClearWith(focus, dir, length, radius, ignoreA, ignoreB), Mathf.Max(0.2f, Canopy.TrunkFree(focus, dir, length, radius) - 0.05f));
 
@@ -385,7 +407,7 @@ namespace CameraView
                 Transform t = h.collider.transform;
                 if (ignoreA != null && t.IsChildOf(ignoreA)) continue;
                 if (ignoreB != null && t.IsChildOf(ignoreB)) continue;
-                if (h.collider is CharacterController) continue;              // people and horses walking past
+                if (Passing(h.collider)) continue;                            // people and horses walking past
                 if (h.distance < nearest) nearest = h.distance;
             }
             return Mathf.Max(0.2f, nearest - 0.05f);
@@ -469,7 +491,7 @@ namespace CameraView
             for (int i = 0; i < n; i++)
             {
                 var h = rayHits[i];
-                if (h.collider == null || h.collider is CharacterController) continue;
+                if (h.collider == null || ViewSolver.Passing(h.collider)) continue;
                 if (ignore != null && h.collider.transform.IsChildOf(ignore)) continue;
                 if (h.distance < nearest) nearest = h.distance;
             }

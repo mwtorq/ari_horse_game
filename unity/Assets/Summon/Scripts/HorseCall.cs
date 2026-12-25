@@ -311,7 +311,9 @@ namespace Summon
         {
             float u = Mathf.Max(36f, Ranch.RanchHud.ButtonBase * 0.075f);
             float w = Mathf.Min(GameScreen.width * 0.86f, u * 8f);
-            float rows = Mathf.Min(count, 5);
+            // As many rows as fit on the screen (B1426), so the list scrolls only when it must.
+            float fit = Mathf.Max(3f, Mathf.Floor((GameScreen.height * 0.86f - u * 2.6f) / (u * 1.15f)));
+            float rows = Mathf.Min(count, fit);
             float hh = u * (1.4f + rows * 1.15f + 1.2f);
             return new Rect((GameScreen.width - w) / 2f, (GameScreen.height - hh) / 2f, w, hh);
         }
@@ -361,8 +363,8 @@ namespace Summon
             Ranch.RanchHud.Label(new Rect(p.x, p.y + u * 0.2f, p.width, u), "Which horse?", title);
             row.fontSize = Mathf.Max(13, Ranch.RanchHud.FontBase / 34);
             var view = new Rect(p.x + u * 0.3f, p.y + u * 1.4f, p.width - u * 0.6f, p.height - u * 2.8f);
-            var inner = new Rect(0f, 0f, view.width - (yours.Count > 5 ? u * 0.5f : 0f), yours.Count * u * 1.15f);
-            pickScroll = GUI.BeginScrollView(view, pickScroll, inner);
+            var inner = new Rect(0f, 0f, view.width, yours.Count * u * 1.15f);
+            pickScroll = Ranch.RanchHud.BeginScroll(view, pickScroll, inner);
             for (int i = 0; i < yours.Count; i++)
             {
                 var h = yours[i];
@@ -371,7 +373,7 @@ namespace Summon
                     : gap < 160f ? Mathf.RoundToInt(gap * 1.0936f / 5f) * 5 + " yd away" : (gap / 1609.34f).ToString("0.0") + " mi away";   // miles (user, Dec 23)
                 if (Ranch.RanchHud.Button(new Rect(0f, i * u * 1.15f, inner.width, u), Name(h) + "   (" + where + ")", row)) { Whistle(h); break; }
             }
-            GUI.EndScrollView();
+            Ranch.RanchHud.EndScroll();
             button.fontSize = Mathf.Max(13, Ranch.RanchHud.FontBase / 34);
             if (Ranch.RanchHud.Button(new Rect(p.x + p.width / 2f - u * 1.6f, p.yMax - u * 1.2f, u * 3.2f, u * 0.95f), "Cancel", button)) picking = false;
         }

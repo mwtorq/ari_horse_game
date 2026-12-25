@@ -172,7 +172,7 @@ namespace Economy
             foreach (var it in Goods.All) if (it.Sellable && (Stock(it.id) > 0 || Goods.Count(it.id) > 0)) rows.Add(it);
             float row = u * 2.5f;
             var view = new Rect(p.x + pad, y, p.width - pad * 2f, p.yMax - u * 6.0f - y);
-            scroll = GUI.BeginScrollView(view, scroll, new Rect(0, 0, view.width - 20f, Mathf.Max(view.height, rows.Count * row)));
+            scroll = Ranch.RanchHud.BeginScroll(view, scroll, new Rect(0, 0, view.width, Mathf.Max(view.height, rows.Count * row)));
             float w = view.width - 20f, ly = 0f;
             if (rows.Count == 0)
                 Ranch.RanchHud.Label(new Rect(0, 0, w, row * 2f), "Nothing to sell yet. Grow lettuce, or gather firewood, herbs, mushrooms, shells and crystals, and set them out here.", small);
@@ -189,7 +189,7 @@ namespace Economy
                 GUI.enabled = true;
                 ly += row;
             }
-            GUI.EndScrollView();
+            Ranch.RanchHud.EndScroll();
             if (Time.time < saidUntil) Ranch.RanchHud.Label(new Rect(p.x + pad, p.yMax - u * 5.6f, p.width - pad * 2f, u * 2.4f), said, title);
             if (Ranch.RanchHud.Button(new Rect(p.x + p.width * 0.35f, p.yMax - u * 3f, p.width * 0.3f, u * 2.4f), "Close", button)) open = false;
         }

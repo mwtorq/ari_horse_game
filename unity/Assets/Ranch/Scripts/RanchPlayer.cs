@@ -1330,7 +1330,9 @@ namespace Ranch
             // Top right: one small three-dot button; Map and the look setting are on its list (B324).
             buttonStyle.fontSize = Mathf.Max(12, Ranch.RanchHud.FontBase / 38);
             GUI.color = new Color(1f, 1f, 1f, 0.8f);
-            if (Ranch.RanchHud.Button(RanchHud.MenuRect(), RanchHud.Dots, buttonStyle)) RanchHud.MenuOpen = !RanchHud.MenuOpen;
+            // Hidden while an open panel covers it (B1431: it sat under the city jobs page's Close on iPhones).
+            if (!HorseChapter.UiLook.HudSpace.UnderPanel(RanchHud.MenuRect())
+                && Ranch.RanchHud.Button(RanchHud.MenuRect(), RanchHud.Dots, buttonStyle)) RanchHud.MenuOpen = !RanchHud.MenuOpen;
             if (RanchHud.MenuOpen)
             {
                 GUI.color = new Color(1f, 1f, 1f, 0.92f);

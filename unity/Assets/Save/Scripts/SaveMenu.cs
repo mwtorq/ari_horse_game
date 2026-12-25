@@ -256,8 +256,8 @@ namespace Saves
             var all = Profiles.All;
             float listH = r.yMax - y - row * 1.6f;
             Rect view = new Rect(r.x, y, r.width, listH);
-            Rect content = new Rect(0, 0, r.width - 24f, Mathf.Max(listH, all.Count * row * 1.2f));
-            listScroll = GUI.BeginScrollView(view, listScroll, content);
+            Rect content = new Rect(0, 0, r.width, Mathf.Max(listH, all.Count * row * 1.2f));
+            listScroll = Ranch.RanchHud.BeginScroll(view, listScroll, content);
             for (int i = 0; i < all.Count; i++)
             {
                 var p = all[i];
@@ -275,7 +275,7 @@ namespace Saves
                 pb.width = content.width * 0.19f;
                 if (Ranch.RanchHud.Button(pb, "Delete", button)) { toDelete = p; Show(Screen.ConfirmDelete); }
             }
-            GUI.EndScrollView();
+            Ranch.RanchHud.EndScroll();
 
             Rect b = new Rect(r.x + r.width * 0.05f, r.yMax - row * 1.2f, r.width * 0.43f, row);
             if (Ranch.RanchHud.Button(b, "New profile", button)) d.Play(Profiles.Create("Rider", Profiles.DefaultFarm), null, true);   // the creator asks the names
