@@ -21,9 +21,12 @@ namespace World
         public int maxGlows = 40;
         public Material[] windows;          // window glass of the houses and shops (B759): lit from inside after dark
         public float windowGlow = 0.85f;
+        public Material[] signs;            // shop name boards and landmark letters (B1420): lamp-lit after dark
+        public float signGlow = 0.55f;
 
         static readonly Color Warm = new Color(1f, 0.83f, 0.56f);
         static readonly Color Lamplight = new Color(1f, 0.70f, 0.40f);   // a room lit by lamps, seen through the glass
+        static readonly Color SignLight = new Color(1f, 0.90f, 0.74f);   // a warm floodlight on a painted board
         float windowsAt = -1f;
 
         Light[] lights;
@@ -116,6 +119,21 @@ namespace World
             var c = Lamplight * (windowGlow * night);
             foreach (var w in windows)
                 if (w != null && w.HasProperty("_EmissionColor")) w.SetColor("_EmissionColor", c);
+            SetSigns(night);
+        }
+
+        /// <summary>Lights the shop name boards and the landmarks' letters after dark (B1420), as if a lamp shines on
+        /// each board: the glow takes the paint's own colors (the board's picture is its emission map; a letter glows in
+        /// its own color), and it rises with the windows from dusk, so by day the signs look as they always did.</summary>
+        public void SetSigns(float night)
+        {
+            if (signs == null) return;
+            foreach (var m in signs)
+            {
+                if (m == null || !m.HasProperty("_EmissionColor")) continue;
+                var tint = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : Color.white;
+                m.SetColor("_EmissionColor", tint * SignLight * (signGlow * night));
+            }
         }
 
         static void DestroyNow(Object o)
