@@ -372,6 +372,15 @@
   },
   {
    "model": "LM_IceRink",
+   "text": "COCOA",
+   "ink": "t_white",
+   "back": "g_black",
+   "hgt": 0.2,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LM_IceRink",
    "text": "ICE RINK",
    "ink": "t_white",
    "back": "t_blue",

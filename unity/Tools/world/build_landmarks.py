@@ -3922,9 +3922,24 @@ def ice_rink(m):
     m.cyl("g_black", (hx0 + 0.8, -15.0, 0.2), 0.35, 0.9, sides=10)              # wood stove
     m.cyl("g_black", (hx0 + 0.8, -15.0, 1.1), 0.08, 2.7, sides=8)
     m.box("g_orange", (hx0 + 0.8, -15.36, 0.6), (0.3, 0.02, 0.25))
-    m.box("g_black", (hx1 - 0.08, -16.5, 2.4), (0.04, 1.6, 0.9))               # cocoa menu
-    for q in range(3):
-        m.box("t_white", (hx1 - 0.11, -16.5, 2.65 - q * 0.22), (0.01, 1.2, 0.05))
+    m.box("t_wood_old", (hx1 - 0.07, -16.5, 2.4), (0.04, 1.72, 1.02))           # B1396: an oak-framed cocoa menu
+    m.box("g_black", (hx1 - 0.095, -16.5, 2.4), (0.02, 1.6, 0.9))
+    text_yaw(m, "COCOA", hx1 - 0.11, -16.5, 2.68, 0.2, "t_white", yaw=math.radians(-90), depth=0.006)
+    for q in range(2):
+        m.box("t_white", (hx1 - 0.108, -16.5 + (0.05 if q else -0.05), 2.38 - q * 0.2), (0.006, 1.0 - q * 0.25, 0.04))
+    # B1396: the skate counter gets a worn oak top, framed front panels, a till and a boot-size board
+    m.box("t_wood_old", (-4.5, -15.6, 1.32), (5.12, 0.82, 0.05))
+    for k in range(4):
+        px_ = -4.5 - 1.8 + k * 1.2
+        m.box("t_wood_old", (px_, -15.96, 0.75), (1.0, 0.02, 0.07))
+        m.box("t_wood_old", (px_, -15.96, 0.35), (1.0, 0.02, 0.07))
+        for e in (-1, 1):
+            m.box("t_wood_old", (px_ + e * 0.47, -15.972, 0.55), (0.07, 0.02, 0.47))   # proud of the rails
+    m.box("t_steel", (-3.0, -15.55, 1.47), (0.38, 0.34, 0.26))                   # the till
+    m.box("g_black", (-3.0, -15.73, 1.52), (0.3, 0.02, 0.1))
+    m.box("t_white", (-5.8, -15.85, 1.6), (0.6, 0.02, 0.5), rot=(math.radians(-12), 0, 0))   # boot-size card
+    for q in range(4):
+        m.box("g_black", (-5.8, -15.87, 1.75 - q * 0.1), (0.45, 0.005, 0.025), rot=(math.radians(-12), 0, 0))
     m.beam("t_iron", (-7.6, hy0 + 0.6, 2.9), (-1.0, hy0 + 0.6, 2.9), 0.008)
     for q in range(8):
         m.box(("t_red", "t_blue", "g_gold", "t_green")[q % 4], (-7.2 + q * 0.8, hy0 + 0.6, 2.78), (0.14, 0.03, 0.2))
