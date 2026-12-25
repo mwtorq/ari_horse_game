@@ -1111,7 +1111,8 @@ Use those only for testing a branch.
   From 5 PM you can pay 5 to 15 coins at the door to stay the night instead of riding home; you wake there in the morning and your horse has been fed and watered.
   On the map each is an unnamed marker until you visit it.
 - **Caves in sight of the road:** each of the six side caves stands about 280 ft from a road with a path leading to its mouth, and counts as found only when you reach it.
-  The floor inside every cave mouth is level all the way to the cave beyond, so you can walk or ride straight in without a ledge stopping you.
+  The floor inside every cave mouth is level all the way to the cave beyond, with no ledge or step where the mouth meets the cave, so you can walk or ride straight in.
+  The mouth's tunnel is lined with the same rough rock as the cave inside.
 - **Hills and caves**: rolling hills across the open country, and each cave mouth sits in a rock face at the front of its own hill that a horse can climb from the sides.
   The tundra's slopes are gentler, and horse and rider keep their feet on the ground going downhill.
 - **Camping**: far from the ranch you can pitch a tent and a campfire wherever you are for 100 coins and sleep there till morning (button from 8 PM, in the action column above the riding buttons, Dressage included, where "Stay the night" also shows at a homestead;
