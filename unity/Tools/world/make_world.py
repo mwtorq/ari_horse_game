@@ -1137,6 +1137,10 @@ W[L["redrock"]] += badland * (0.25 + 0.6 * smoothstep(4, 14, slope))
 _bz = smoothstep(0.1, 0.5, bluff)                                                # Red Bluffs (B1016): red sandstone
 W[L["redrock"]] += _bz * (0.6 + 3.0 * smoothstep(8, 24, slope)) + W[L["rock"]] * _bz
 W[L["rock"]] *= 1 - _bz
+_bk = _bz * smoothstep(3, 12, slope)                                              # the bluff banks are bare red rock,
+for k_ in ("grass", "meadow", "sand", "field", "forest"):                         # not pale sand or turf
+    W[L[k_]] *= 1 - 0.9 * _bk
+W[L["redrock"]] += _bk * 2.0
 W[L["meadow"]] += ((oasis_e > 1.0) & (oasis_e < 5.0)) * 4.0
 W[L["snow"]] += (ice_e < 1.5) * 5.0
 W[L["meadow"]] += _mw * 3.0
@@ -2865,7 +2869,7 @@ WEST_PLACES.append(("Line Camp", Lc[0], Lc[1], 0))
 # pump where the cattle trail passes.
 Cw = P["cottonwood"]
 put("WindPump", *local(Cw, 0, 40, -42), r=210, col=1)
-put("WaterTrough", *local(Cw, 0, 34, -46), r=30, col=1)
+# (the windpump's round stock tank waters the herds here; the old wooden trough is gone)
 _rcs = np.random.default_rng(1117)                                            # reeds and sedge round the
 for k_ in range(26):                                                          # spring's quiet north and west
     th_ = float(_rcs.uniform(0.35, 1.9)) * math.pi                            # sides, stones at the water's edge
