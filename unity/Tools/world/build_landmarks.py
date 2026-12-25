@@ -6339,7 +6339,13 @@ def arena_hall_in(m):
             for q in range(8):
                 m.cyl("t_iron", (xs, y - 1.4 + q * 0.4, 1.3), 0.02, 1.0, sides=6)
             m.box("t_hay", ((xs + xe) / 2, y + 0.8, 0.3), (1.6, 1.2, 0.6))
-            m.cyl("t_blue", (xs - sx * 0.35, y - 1.1, 0.0), 0.2, 0.35, sides=10)
+            # a water bucket hung on a hook inside the stall front (was standing out in the aisle)
+            bx_, by_ = xs + sx * 0.3, y - 1.3
+            m.cyl("t_blue", (bx_, by_, 0.75), 0.17, 0.32, sides=12, r1=0.2)
+            m.cyl("t_white", (bx_, by_, 1.06), 0.19, 0.012, sides=12)               # water surface
+            m.beam("t_iron", (bx_ - 0.19, by_, 1.07), (bx_, by_, 1.25), 0.008)       # wire handle to the hook
+            m.beam("t_iron", (bx_ + 0.19, by_, 1.07), (bx_, by_, 1.25), 0.008)
+            m.box("t_iron", (xs + sx * 0.06, by_, 1.25), (0.08, 0.03, 0.03))
             m.box("t_white", (xs + sx * 0.06, y + 1.0, 1.55), (0.02, 0.4, 0.14))
     m.box("t_hay", (-7.0, y1 - 1.0, 0.5), (1.2, 1.2, 1.0))
     # straw bedding in every stall, a drain down the aisle and a wood floor in the cafe
@@ -6361,7 +6367,7 @@ def arena_hall_in(m):
     m.box("t_plaster", (8.5, y1 - 1.05, 1.13), (6.1, 0.95, 0.06))
     m.box("t_iron", (6.6, y1 - 1.1, 1.45), (0.6, 0.45, 0.6))
     for k in range(3):
-        m.cyl("t_glass", (9.0 + k * 0.9, y1 - 1.1, 1.16), 0.3, 0.35, sides=12)
+        m.cyl("t_pane", (9.0 + k * 0.9, y1 - 1.1, 1.16), 0.3, 0.35, sides=12)          # clear cake domes
     shelves(m, 8.5, y1 - 0.25, 1.3, w=5.0, h=1.6, axis='x', seed=481, n=3)
     for k in range(3):
         cafe_set(m, 5.0 + k * 3.0, -3.0, 0.0)
@@ -6383,7 +6389,7 @@ def arena_hall_in(m):
             m.box("g_leather", (xs - sx * 0.35, y, 1.42), (0.4, 0.55, 0.25))
             m.beam("g_leather", (xs - sx * 0.08, y + 0.35, 1.8), (xs - sx * 0.08, y + 0.35, 1.1), 0.03)
     for my in (-4.5, 4.5):                                               # two rubber mats at the stall ends
-        m.box("g_black", (-7.0, my, 0.03), (2.0, 1.6, 0.02))
+        m.box("g_leather", (-7.0, my, 0.03), (2.0, 1.6, 0.02))         # dark brown rubber (g_black read as a hole)
     m.box("t_green", (-6.5, y1 - 2.6, 0.45), (0.7, 1.1, 0.35))                # wheelbarrow
     m.cyl("g_black", (-6.5, y1 - 3.25, 0.2), 0.2, 0.08, sides=10, rot=RY(90))
     m.beam("t_wood", (-7.6, y1 - 0.4, 0.0), (-7.7, y1 - 0.35, 1.6), 0.025)       # fork and broom against the wall
