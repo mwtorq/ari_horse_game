@@ -962,7 +962,7 @@ namespace World.EditorTools
                     // the lighthouse's tower room and the Juniper Junction depot's waiting room, walk-in now (B1438)
                     ("world-lighthouse", new Vector2(-3317.8f, 3316.1f), new Vector2(-3320.0f, 3300.0f), 2.0f),
                     ("world-lighthouse-inside", new Vector2(-3319.5f, 3302.6f), new Vector2(-3318.7f, 3298.1f), 1005.50f),
-                    ("world-depot-inside", new Vector2(319.8f, -2373.2f), new Vector2(317.8f, -2368.3f), 1029.90f),
+                    ("world-depot-inside", new Vector2(318.0f, -2372.8f), new Vector2(317.3f, -2368.2f), 1029.90f),
                 }.Concat(WorldTown.LodgingViews()).ToArray();
                 int done = 0;
                 foreach (var v in views)
