@@ -18,8 +18,8 @@ namespace People.EditorTools
     public static class HairCards
     {
         public const string StrandMap = "Town_HairCards_col.png";
-        const float SurfaceDensity = 2600f;     // cards per square metre of hair shell
-        const int MaxSurface = 260, MaxTips = 140;
+        const float SurfaceDensity = 1800f;     // cards per square metre of hair shell
+        const int MaxSurface = 180, MaxTips = 90;
 
         public static void Add(GameObject go, string genDir, string artDir)
         {
@@ -37,6 +37,8 @@ namespace People.EditorTools
             if (v.Length == 0 || bw.Length != v.Length || n.Length != v.Length) { Debug.LogWarning($"[People] hair cards: unreadable hair on {go.name}"); return; }
             // Down the head, in the mesh's own space (the prefab stands in its bind pose here).
             Vector3 down = hair.transform.InverseTransformDirection(Vector3.down).normalized;
+            // The face side (prefabs face +z): no locks over the forehead and eyes.
+            Vector3 front = hair.transform.InverseTransformDirection(go.transform.forward).normalized;
             float unit = hair.transform.lossyScale.y > 1e-5f ? 1f / hair.transform.lossyScale.y : 1f;   // metres -> mesh units
             var rnd = new System.Random(go.name.GetHashCode());
             float R() => (float)rnd.NextDouble();
@@ -78,7 +80,7 @@ namespace People.EditorTools
             }
             float m2 = total / (unit * unit);
             int surface = Mathf.Clamp(Mathf.RoundToInt(m2 * SurfaceDensity * 0.5f), 40, MaxSurface);   // shells are doubled: half
-            for (int k = 0; k < surface; k++)
+            for (int k = 0, tries = 0; k < surface && tries < surface * 6; tries++)
             {
                 float pick = R() * total;
                 int lo = 0, hi = tc - 1;
@@ -88,15 +90,17 @@ namespace People.EditorTools
                 if (r1 + r2 > 1f) { r1 = 1f - r1; r2 = 1f - r2; }
                 Vector3 p = v[i0] + (v[i1] - v[i0]) * r1 + (v[i2] - v[i0]) * r2;
                 Vector3 nn = (n[i0] + (n[i1] - n[i0]) * r1 + (n[i2] - n[i0]) * r2).normalized;
+                // Only the sides and back of the hair, where it falls: not the crown (facing up) and not the face side.
+                if (Vector3.Dot(nn, -down) > 0.3f || Vector3.Dot(nn, front) > 0.25f) continue;
                 Vector3 along = down - nn * Vector3.Dot(down, nn);
-                if (along.sqrMagnitude < 0.05f) along = Vector3.Cross(nn, new Vector3(R() - 0.5f, 0f, R() - 0.5f)).normalized;   // the crown
+                if (along.sqrMagnitude < 0.3f) continue;
                 along.Normalize();
+                along = Quaternion.AngleAxis((R() - 0.5f) * 16f, nn) * along;
                 Vector3 side = Vector3.Cross(nn, along).normalized;
-                along = Quaternion.AngleAxis((R() - 0.5f) * 30f, nn) * along;
-                side = Vector3.Cross(nn, along).normalized;
                 int near = r1 > 0.5f ? i1 : r2 > 0.5f ? i2 : i0;
-                Card(p + nn * (0.003f + 0.004f * R()) * unit, along, side, nn,
-                     (0.05f + 0.07f * R()) * unit, (0.012f + 0.012f * R()) * unit, (0.006f + 0.01f * R()) * unit, bw[near]);
+                Card(p + nn * (0.002f + 0.002f * R()) * unit, along, side, nn,
+                     (0.04f + 0.04f * R()) * unit, (0.008f + 0.006f * R()) * unit, (0.001f + 0.002f * R()) * unit, bw[near]);
+                k++;
             }
 
             // Tip cards from the lower open edges of the shell (welded by position, so UV seams don't count as edges).
@@ -127,16 +131,17 @@ namespace People.EditorTools
                 dir /= elen;
                 Vector3 mid = (ea + eb) * 0.5f, inward = v[c] - mid;
                 Vector3 outward = -(inward - dir * Vector3.Dot(inward, dir)).normalized;
-                if (Vector3.Dot(outward, down) < 0.45f) continue;            // only edges where the hair ends, hanging down
+                if (Vector3.Dot(outward, down) < 0.7f) continue;             // only edges where the hair ends, hanging down
                 Vector3 nn = ((n[a] + n[b]) * 0.5f).normalized;
+                if (Vector3.Dot(nn, front) > 0.25f) continue;                 // no fringe over the eyes
                 int count = Mathf.Max(1, Mathf.RoundToInt(elen / step));
                 for (int s = 0; s < count && tips < MaxTips; s++, tips++)
                 {
                     Vector3 p = Vector3.Lerp(ea, eb, (s + R()) / count);
-                    Vector3 along = (outward * 0.6f + down * 0.4f).normalized;
+                    Vector3 along = (outward * 0.3f + down * 0.7f).normalized;
                     Vector3 side = Vector3.Cross(nn, along).normalized;
-                    Card(p - along * 0.012f * unit, along, side, nn,
-                         (0.03f + 0.05f * R()) * unit, (0.014f + 0.01f * R()) * unit, (0.004f + 0.008f * R()) * unit, bw[R() < 0.5f ? a : b]);
+                    Card(p - along * 0.015f * unit, along, side, nn,
+                         (0.03f + 0.025f * R()) * unit, (0.009f + 0.006f * R()) * unit, 0.001f * unit, bw[R() < 0.5f ? a : b]);
                 }
             }
 
