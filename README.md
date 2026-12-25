@@ -278,6 +278,9 @@ Farther out:
   The City Parking Garage's level plates read LEVEL ONE and up.
   In the City Arena stables the water buckets hang on hooks inside the stalls instead of standing in the aisle, the aisle mats are brown rubber, and the cafe's cake domes are clear glass.
   The Central Park cafe has a BOATS BIKES sign on its rental desk, clear cake domes and vases, beadboard grooves in its white wainscot and soft shade under the counter.
+  The Courthouse hall has stone tiles with slate diamonds across its whole floor and a patterned red runner to the bench.
+  The Public Library's tall front windows are clear glass, and a green runner leads from the doors to the loans desk.
+  The Opera House foyer has a marble floor with slate diamonds instead of a checkerboard, and a patterned red runner instead of a flat red sheet.
   The four tower lobbies (Liberty Tower, Harbor Point, Crown Hotel, Downtown Office Tower) and the City Museum halls have darker grout and small slate diamonds in their stone floors.
   The Post Office hall floor has dark slate diamonds at the tile corners and darker grout, and each clerk window is lettered STAMPS, PARCELS, LETTERS, MONEY or INQUIRIES.
   The Ice Rink's skate hut has lockers with vents, handles and door seams, paper cups by the cocoa urn, and clear front windows.
@@ -322,10 +325,10 @@ Farther out:
 - in the **desert** (pushed into the south-west corner, and still the emptiest land), an **oasis** with palms at the end of a track, and an old well with a wagon wreck by the road
 - north-east of the desert, a **coast road** past Windmill Ridge to Seabreeze Farm
 - in the **west, between the sea and the desert**, a **west coast road** from Seabreeze Farm, then north up the west edge to the fishing town of **Westport** on the sea's south shore, with a long pier, rowboats tied up and drawn up on the shore, net sheds, fish-drying racks and lobster pots, Hal's Fish Market and Opal's General Store
-- **West Range Ranch** down a lane off that road, with a walk-in barn, two corrals, a round pen, a steel farm windpump over a stock tank, and a house where you can pay to stay the night
+- **West Range Ranch** down a lane off that road, with a walk-in barn, two corrals, a round pen, a steel farm windpump over a round stock tank, and a house where you can pay to stay the night
 - **Heron Marsh** where the river meets the sea past Westport, with reeds round open pools, a plank boardwalk on posts out over the wet ground and a bird blind at its end
 - the **Old Mission** ruins at the desert's edge, on a trail north from the Old Well: an adobe church front with corner buttresses, rain spouts, a curved parapet and its arched bell gable and two bells still standing, and the broken walls of the nave and cloister
-- a **cattle trail** from West Range Ranch past **Cottonwood Spring** (a reed-fringed pond under big shade trees in open range, trampled where the herds drink, with a steel windpump and trough) to a **Line Camp** cowhands' cabin with a corral, a chuck wagon by the fire and a saddle lean-to, where you can sleep for a few coins, and on to the foot of the **Red Bluffs**, a broken escarpment of layered red sandstone ledges where the grass meets the desert
+- a **cattle trail** from West Range Ranch past **Cottonwood Spring** (a reed-fringed pond under big shade trees in open range, trampled where the herds drink, with a steel windpump over a round stock tank) to a **Line Camp** cowhands' cabin with a corral, a chuck wagon by the fire and a saddle lean-to, where you can sleep for a few coins, and on to the foot of the **Red Bluffs**, a broken escarpment of layered red sandstone ledges where the grass meets the desert
 
 Along the long roads lie eleven small towns (Pine Hollow, Copper Creek, Maple Ridge, Dry Wells, Bluebell, Gull Harbor, Eastfield, Fernhill, Sagebrush, Westport and Juniper Junction, a rail stop with its depot) and twenty homesteads, a ranch and a line camp where you can pay to stay the night, or you can camp anywhere far from home.
 Six caves under the hills can be explored on horseback, with chambers, side branches, lanterns and gem veins.
@@ -1011,6 +1014,7 @@ Use those only for testing a branch.
   Ben's Books is a real city bookshop, with tall double-sided oak bookcases full of books on an oak plank floor, display tables of new books by the windows and a reading nook of leather armchairs and a lamp at the back.
   Gwen's Gifts sets its gifts out on round white three-tier display stands with gold edges, on an oak plank floor under rose walls.
   Nora's Clothing hangs its stock on double chrome rails of shirts, coats and jeans between low display tables, with dress forms on round oak plinths by the windows, on a pale stone floor.
+  Leo's Diner has red leather booths with chrome-edged tables on a checkered floor, and chrome stools along the counter.
   Vera's Vet Clinic is a city clinic and pharmacy, with white steel shelving bays of medicines, stainless exam tables with stools and a waiting row of benches by the windows.
   Finn's Farrier is a farrier's trade supply, with steel shelving bays of horseshoes and cartons and anvils for sale on banded oak stumps, each with a horn, a waist and a hardy hole, on a sealed concrete floor under rows of glowing ceiling panels.
   Their ceilings are flat and plastered with a crown molding, and the supermarket, feed warehouse and vet clinic have rows of glowing ceiling panels.

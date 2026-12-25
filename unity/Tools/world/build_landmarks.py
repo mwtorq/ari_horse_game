@@ -4057,7 +4057,7 @@ def lm_library_in(m):
     m.box("t_stone", (0, -10.5, 11.0), (22, 3, 1.4))
     _P(m, "t_stone", (0, -10.5, 11.7), 22, 3.2, 3.0)
     for x in (-15, -12, 12, 15):
-        m.box("t_glass", (x, -9.05, 6.5), (1.8, 0.08, 6.0))
+        m.box("t_pane", (x, -9.05, 6.5), (1.8, 0.08, 6.0))            # clear front windows (t_glass reads black inside)
     m.box("c_roof", (0, 3, 12.6), (39, 23, 0.4))
     m.cyl("t_roof_green", (0, 3, 12.8), 6.5, 5.0, sides=24, r1=1.0)
     # the front steps (device report Dec 24: "steps are floating", no way in): solid steps from the ground up, and
@@ -4093,6 +4093,7 @@ def lm_library_in(m):
     for k in range(6):
         shelves(m, -10.0 + k * 4.0, y1 - 0.25, Z, w=3.8, h=3.0, axis='x', seed=250 + k, n=6, plain=True)
     rug(m, -12.0, -6.0, Z, 5.0, 3.6, "t_blue", "g_gold")                  # children's corner
+    runner(m, 0.0, -6.95, Z, 2.6, 3.0, field="t_green")                  # a green runner from the doors to the desk
     for k in range(4):
         m.cyl(("t_red", "g_orange", "t_green", "t_blue")[k], (-13.5 + k, -6.0 + (k % 2) * 0.8, Z), 0.4, 0.4, sides=10, r1=0.25)
     m.cyl("t_wood", (12.0, -6.0, Z), 0.3, 0.9, sides=8)                   # a globe on a stand
@@ -4849,7 +4850,7 @@ def lm_courthouse_in(m):
     m.box("t_trim", (0, 6.0, Z + 1.22), (1.8, 1.8, 0.08))
     # the great hall dressed (Blender check: tall bare walls): wood panelling to 3 m with a rail, plaster pilasters,
     # a cornice, "HALL OF JUSTICE" in gold on the back wall, two tall windows of daylight and marble slab floors
-    tile_floor(m, -7.8, 7.8, y0, y1, Z + 0.02, step=1.6)
+    tile_floor(m, x0, x1, y0, y1, Z + 0.02, step=1.6, grout="t_wood_old", dots="g_black")   # stone over the whole hall
     for sx in (-1, 1):
         xi = sx * 7.78
         segs_ = [(y0, 0.8), (3.2, 8.8), (11.2, y1)]
@@ -4875,7 +4876,7 @@ def lm_courthouse_in(m):
         m.cyl("g_gold", (s * 0.7, 6.0, Z + 2.85), 0.22, 0.04, sides=10)
         m.box("g_gold", (s * 0.7, 6.0, Z + 3.1), (0.02, 0.02, 0.4))
     benches(m, -3.0, -2.0, Z, 2, gap=6.0)
-    rug(m, 0, 2.0, Z, 3.0, 14.0, "t_red", "g_gold")
+    runner(m, 0, 2.0, Z, 3.0, 14.0, field="t_red")                         # patterned, not a flat red sheet
     # courtroom (right): judge's bench up a step, witness stand, jury box, rail and gallery benches
     m.box("t_wood", (14.0, y1 - 1.4, Z + 0.25), (8.0, 2.6, 0.5))
     m.box("t_wood", (14.0, y1 - 1.8, Z + 1.0), (5.0, 0.9, 1.5))
@@ -4969,7 +4970,8 @@ def lm_opera_in(m):
                           ceil="t_white", T=0.3, cy=-14.5, top=0.4, base="t_stone", door_frame="g_gold",
                           lamps=[(-6, -15.2, 5.0), (6, -15.2, 5.0), (0, -12.0, 2.6)])
     m.box("t_wall_rose", (0, y1 - 0.03, Z + 3.5), (x1 - x0, 0.06, 7.0))
-    rug(m, 0, -14.5, Z, 24.0, 3.5, "t_red", "g_gold")
+    tile_floor(m, x0, x1, y0, y1, Z + 0.02, step=1.5, grout="t_wood_old", dots="g_black")   # marble, not a checkerboard
+    runner(m, 0, -14.5, Z, 24.0, 3.5, field="t_red", axis='x')          # a patterned carpet, not a flat red sheet
     # realism pass: a coffered ceiling with gilt bosses over the foyer and a panelled dado on the rose back wall
     coffers(m, x0, x1, y0, y1, Z + 7.0, step=3.0, depth=0.4, boss="g_gold")
     wainscot(m, 'x', y1 - 0.06, -10.0, 10.0, Z, h=1.1, sgn=-1, mat="t_trim", face="t_wall_rose", gaps=((-4.0, 2.0), (4.0, 2.0)))
