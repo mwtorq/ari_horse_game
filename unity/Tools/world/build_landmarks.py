@@ -3566,7 +3566,21 @@ def cinema(m):
         m.box(("t_red", "g_orange", "t_blue", "t_green", "t_white")[k % 5], (-2.1 + k * 0.38, cy, 1.07), (0.26, 0.4, 0.12))
     m.box("t_red", (-1.9, cy, 1.85), (0.7, 0.55, 0.15))
     m.box("t_pane", (-1.9, cy, 2.25), (0.66, 0.52, 0.7))
-    m.lathe("t_white", [(Vector((-1.9, cy, 1.95)), 0.24), (Vector((-1.9, cy, 2.15)), 0.26), (Vector((-1.9, cy, 2.25)), 0.12)], sides=9, jitter=0.15)
+    # B1291: popcorn kernels heaped in the case under a steel kettle and a warm lamp (it was one white lump in
+    # Unity run 51714804560)
+    import random as _rp
+    rp = _rp.Random(1291)
+    for q in range(70):
+        u, v = rp.uniform(-1, 1), rp.uniform(-1, 1)
+        if u * u + v * v > 1:
+            continue
+        hz = 0.2 * (1 - (u * u + v * v)) * rp.uniform(0.6, 1.0)
+        m.box(rp.choice(("t_white", "g_cream", "g_cream")), (-1.9 + u * 0.29, cy + v * 0.22, 1.96 + hz),
+              (0.05, 0.045, 0.045), rot=(rp.uniform(0, 3), rp.uniform(0, 3), rp.uniform(0, 3)))
+    m.box("g_cream", (-1.9, cy, 1.95), (0.62, 0.48, 0.04))
+    m.cyl("t_steel", (-1.9, cy, 2.38), 0.13, 0.12, sides=14, r1=0.11)                   # kettle
+    rod(m, "t_steel", (-1.9, cy, 2.5), (-1.9, cy, 2.6), 0.015, 0.015, sides=6)
+    m.box("lamp_bulb", (-1.9, cy, 2.585), (0.4, 0.06, 0.02))                             # warm lamp under the roof
     m.box("t_red", (-1.9, cy, 2.65), (0.72, 0.58, 0.1))
     # counter detail: a dark recessed kick, a polished wood top under the case, four raised front panels with
     # brass edging, brass corner posts on the popcorn machine, and soft floor shade
