@@ -28,8 +28,20 @@ n = 0.6 * blob(10, (H, W)) + 0.4 * blob(24, (H, W))
 half = 0.95 * np.clip(np.sin(np.pi * np.minimum(1.0, 0.25 + v * 0.85)), 0, 1) ** 0.6 * np.clip(1 - v, 0, 1) ** 0.5
 half = np.maximum(half * (1 + 0.08 * n), 1e-3)
 edge = np.clip(1 - np.abs(u + 0.05 * n * v) / half, 0, 1) ** 0.75
-a = edge ** 0.9 * np.clip(v * 14, 0, 1) * (1 - np.clip((v - 0.75) / 0.25, 0, 1) * (0.6 + 0.4 * (n > 0)))
-a = np.clip(a * 1.25, 0, 1)
+def smooth(e0, e1, t):
+    t = np.clip((t - e0) / (e1 - e0), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+# fade to nothing well inside every border of the card, so no straight card edge ever shows: the tip frays out
+# (ragged by the noise) before the top, and the sides fade before the card's left and right edges
+tip = 1 - smooth(0.62 + 0.08 * np.tanh(n), 0.9, v)
+a = edge ** 0.9 * np.clip(v * 14, 0, 1) * tip
+a = np.clip(a * 1.25, 0, 1) * np.clip((1 - np.abs(u)) * 8, 0, 1)
+a[-1, :] = 0
+a[0, :] = 0
+a[:, 0] = 0
+a[:, -1] = 0
 heat = np.clip(edge * (1 - v) ** 0.8 * 1.3, 0, 1)      # hot in the middle and low down
 r = np.full_like(v, 1.0)
 g = 0.35 + 0.6 * heat

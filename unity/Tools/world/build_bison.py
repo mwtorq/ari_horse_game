@@ -6,6 +6,7 @@ reshaped: a high hump over the shoulders, a deep wide chest, slim hindquarters, 
 a shaggy cape of long fur over the front half with a beard under the chin, short curved horns and a short tufted tail.
 
 Run from unity/:  python3 -I Tools/world/build_bison.py
+It is exported skinned to the horse's skeleton with a grazing loop from the same clip (WorldGraze plays it).
 Materials (WorldTown specs): b_bison (body, the bay coat texture darkened), b_bisonshag (the cape), b_horn (horns and eyes).
 """
 import bpy, bmesh, math, os, sys
@@ -21,6 +22,36 @@ for o in list(bpy.data.objects):
 bpy.ops.import_scene.fbx(filepath=SRC)
 arm = bpy.data.objects["PaintHorse"]
 arm.animation_data.action = bpy.data.actions["PaintHorse|PaintHorse|Eat"]
+# Grazing loop: the Eat clip's head-down part, frames 61-106 (played back and forth in the game, so it never jumps), with the
+# skeleton's rest pose moved to the frame the mesh is posed in, so the reshaped bison deforms only by how far each
+# bone moves away from that frame.
+LOOP = (61, 106)
+POSE = {}
+for f in range(LOOP[0], LOOP[1] + 1):
+    bpy.context.scene.frame_set(f)
+    POSE[f] = {pb.name: pb.matrix.copy() for pb in arm.pose.bones}
+bpy.context.scene.frame_set(FRAME)
+rig = arm.copy(); rig.data = arm.data.copy(); rig.name = "BisonRig"; rig.data.name = "BisonRig"
+rig.animation_data_clear()
+bpy.context.scene.collection.objects.link(rig)
+_mw = rig.matrix_world.copy(); rig.parent = None; rig.matrix_world = _mw   # off the import's root empty, which goes
+for pb in rig.pose.bones:
+    pb.matrix_basis = arm.pose.bones[pb.name].matrix_basis.copy()
+bpy.context.view_layer.objects.active = rig
+bpy.ops.object.mode_set(mode="POSE")
+bpy.ops.pose.select_all(action="SELECT")
+bpy.ops.pose.armature_apply(selected=False)
+rig.animation_data_create()
+rig.animation_data.action = bpy.data.actions.new("BisonGraze")
+for f in range(LOOP[0], LOOP[1] + 1):
+    for pb in rig.pose.bones:                                 # parents come before children in this list
+        pb.rotation_mode = "QUATERNION"
+        pb.matrix = POSE[f][pb.name]
+        bpy.context.view_layer.update()
+        for path in ("location", "rotation_quaternion", "scale"):
+            pb.keyframe_insert(path, frame=f - LOOP[0] + 1)
+bpy.ops.object.mode_set(mode="OBJECT")
+bpy.context.scene.frame_start, bpy.context.scene.frame_end = 1, LOOP[1] - LOOP[0] + 1
 bpy.context.scene.frame_set(FRAME)
 dg = bpy.context.evaluated_depsgraph_get()
 
@@ -113,6 +144,15 @@ for me in (coat, eye):
         vv.co = p
     me.update()
 
+# The skin weights come from the horse's own, by vertex, on a full-detail copy of the reshaped coat.
+_src = bpy.data.objects["Object_121"]
+wsrc = bpy.data.objects.new("WeightSrc", coat.copy())
+bpy.context.scene.collection.objects.link(wsrc)
+for g in _src.vertex_groups:
+    wsrc.vertex_groups.new(name=g.name)
+for vv in _src.data.vertices:
+    for ge in vv.groups:
+        wsrc.vertex_groups[ge.group].add([vv.index], ge.weight, "REPLACE")
 _t = bpy.data.objects.new("CoatTmp", coat)                    # thin the horse's skin first (the hair cards stay whole)
 bpy.context.scene.collection.objects.link(_t)
 bpy.context.view_layer.objects.active = _t
@@ -170,7 +210,7 @@ for fc in list(bm.faces):
         continue
     c = fc.calc_center_median()
     w = cape_w(c)
-    if rng.random() > 0.5 * w or -c.y > 0.95 or fc.normal.z > 0.45:   # hanging hair: none bristling off the hump
+    if rng.random() > 0.95 * w or -c.y > 0.95 or fc.normal.z > 0.45:   # hanging hair: none bristling off the hump
         continue
     n = fc.normal.copy()
     beard = -c.y > 0.75 and c.z < 0.55
@@ -180,7 +220,7 @@ for fc in list(bm.faces):
     side = d.cross(n)
     if side.length < 1e-3:
         side = Vector((1, 0, 0))
-    side = side.normalized() * (0.035 * (0.8 + 0.5 * float(rng.random())))
+    side = side.normalized() * (0.018 * (0.8 + 0.5 * float(rng.random())))
     root = c - n * 0.01
     tip = root + d * ln
     vs = [bm.verts.new(p) for p in (root - side, root + side, tip + side, tip - side)]
@@ -244,17 +284,33 @@ for m in mats:
 ob = bpy.data.objects.new("Bison", me)
 oe = bpy.data.objects.new("BisonEye", em)
 for o in list(bpy.data.objects):
-    if o not in (ob, oe):
+    if o not in (ob, oe, wsrc, rig, arm):
         bpy.data.objects.remove(o)
 bpy.context.scene.collection.objects.link(ob)
 bpy.context.scene.collection.objects.link(oe)
 bpy.ops.object.select_all(action="DESELECT")
 oe.select_set(True); ob.select_set(True); bpy.context.view_layer.objects.active = ob
 bpy.ops.object.join()
-# Feet on the ground at z = 0, centered on its body.
+# Weights onto every vertex of the bison (cape, hair cards, horns and tail take the nearest skin's).
+for g in wsrc.vertex_groups:
+    ob.vertex_groups.new(name=g.name)
+dt = ob.modifiers.new("w", "DATA_TRANSFER")
+dt.object = wsrc; dt.use_vert_data = True; dt.data_types_verts = {"VGROUP_WEIGHTS"}
+dt.vert_mapping = "POLYINTERP_NEAREST"; dt.layers_vgroup_select_src = "ALL"; dt.layers_vgroup_select_dst = "NAME"
+bpy.context.view_layer.objects.active = ob
+bpy.ops.object.modifier_apply(modifier="w")
+bpy.data.objects.remove(wsrc); bpy.data.objects.remove(arm)
+# Feet on the ground at z = 0, centered on its body (the rig moves with it).
 co = np.array([vv.co[:] for vv in ob.data.vertices])
 off = Vector((-(co[:, 0].min() + co[:, 0].max()) / 2, -(co[:, 1].min() + co[:, 1].max()) / 2, -co[:, 2].min()))
 ob.data.transform(Matrix.Translation(off))
+rig.matrix_world = Matrix.Translation(off) @ rig.matrix_world
+bpy.context.view_layer.update()
+ob.data.transform(rig.matrix_world.inverted())               # the mesh in the rig's own space, as its child
+ob.parent = rig
+ob.matrix_parent_inverse = Matrix.Identity(4)
+bpy.context.view_layer.update()
+ob.modifiers.new("rig", "ARMATURE").object = rig
 bpy.ops.object.shade_smooth()
 print("RESULT model Bison tris", sum(len(p.vertices) - 2 for p in ob.data.polygons),
       "size", [round(float(a), 2) for a in (co.max(0) - co.min(0))])
@@ -297,9 +353,18 @@ if "--preview" in sys.argv:
         s.render.filepath = PREV.replace(".png", "-" + nm + ".png")
         bpy.ops.render.render(write_still=True)
     bpy.data.objects.remove(bpy.data.objects["Plane"]) if "Plane" in bpy.data.objects else None
+if "--motion" in sys.argv:                                   # side views through the grazing loop
+    MOT = sys.argv[sys.argv.index("--motion") + 1]
+    s = bpy.context.scene
+    for k, f in enumerate((1, 12, 24, 36, 46)):
+        s.frame_set(f)
+        s.render.filepath = MOT.replace(".png", "-%d.png" % k)
+        bpy.ops.render.render(write_still=True)
 bpy.ops.object.select_all(action="DESELECT")
-ob.select_set(True)
-bpy.ops.export_scene.fbx(filepath=OUT, use_selection=True, apply_scale_options="FBX_SCALE_ALL", bake_space_transform=True,
-                         object_types={"MESH"}, mesh_smooth_type="EDGE", path_mode="STRIP", embed_textures=False,
-                         add_leaf_bones=False, bake_anim=False)
+ob.select_set(True); rig.select_set(True)
+# Exported skinned with its grazing loop (a Legacy clip in Unity, WorldImportRules; WorldGraze plays it).
+bpy.ops.export_scene.fbx(filepath=OUT, use_selection=True, apply_scale_options="FBX_SCALE_ALL", bake_space_transform=False,
+                         object_types={"MESH", "ARMATURE"}, mesh_smooth_type="EDGE", path_mode="STRIP", embed_textures=False,
+                         add_leaf_bones=False, bake_anim=True, bake_anim_use_all_actions=False, bake_anim_use_nla_strips=False,
+                         bake_anim_force_startend_keying=True, bake_anim_simplify_factor=0.5)
 print("RESULT wrote", OUT)

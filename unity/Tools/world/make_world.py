@@ -1110,6 +1110,9 @@ for k_ in ("grass", "meadow", "field"):
 _cz = smoothstep(0.12, 0.45, canyon)
 W[L["redrock"]] = W[L["rock"]] * _cz * 1.3 + _cz * smoothstep(7, 20, slope) * 3.0 + canyon * 0.9
 W[L["rock"]] *= 1 - _cz
+# No pale sand blotches on the canyon walls (style thread, Dec 24): inside the canyon, sand fades out on steep
+# slopes, so the walls stay red sandstone and only the floor and gentle benches are sandy.
+W[L["sand"]] *= 1 - _cz * smoothstep(10, 25, slope)
 # The dry scrub the desert left behind (B751): sandy ground with red rock on its slopes and few trees. The oasis
 # has a green rim, and the frozen lake's shore is snow.
 for k_ in ("grass", "meadow", "forest", "field"):
