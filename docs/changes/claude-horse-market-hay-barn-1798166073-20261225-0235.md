@@ -1,0 +1,2 @@
+## backlog: Open
+| B1088 | The City Horse Market's hay barn no longer reads as a wall of hay under a slab on sticks (part of B1080) | built, awaiting your check | Thread "Make the City Horse Market much bigger" | 2026-12-25 | Bale stack steps down toward the open front with loose bales on the steps and hay on the floor; purlins, eave beams, knee braces and fascia on the roof; new still world-city-horse-market-hay | B1080 |
