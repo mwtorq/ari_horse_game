@@ -478,6 +478,7 @@ The drawn colors stay a little under pure white, so grass, white walls and pale 
 Pine trees carry dense, bristly boughs of short needles in deep blue-green.
 In fall and winter the ground is painted in matte golden and straw tones (this fixes ground that turned white on a device in those seasons with the drawn style).
 In the new style the fall woods and fields are a warm gold under the trees.
+In the new style tree trunks are drawn with fine, soft-edged strokes, so they look painted even up close.
 Work on the drawn style goes on (B449).
 
 ### The full design and how much is built
