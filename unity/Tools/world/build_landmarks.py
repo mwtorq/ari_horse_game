@@ -3760,7 +3760,7 @@ def ice_rink(m):
     # hole in the floor in Unity still run 51701679494
     m.box("g_leather", (0, -16.5, 0.215), (14.0, 1.2, 0.02))
     for q in range(8):
-        m.box("c_dark", (0, -16.5 - 0.525 + q * 0.15, 0.228), (13.9, 0.05, 0.012))
+        m.box("g_leather", (0, -16.5 - 0.525 + q * 0.15, 0.232), (13.9, 0.06, 0.02))
     # B1270 (Unity still: rough barn planks floor to ceiling): a panelled oak dado and warm cream plaster above,
     # with a picture rail, so the hut reads as a warm skate shop, not a barn
     ZD = 0.2 + 1.1
@@ -7079,7 +7079,7 @@ def arena_hall_in(m):
     for my in (-4.5, 4.5):                                               # two rubber mats at the stall ends
         m.box("g_leather", (-7.0, my, 0.03), (2.0, 1.6, 0.02))         # dark brown rubber (g_black read as a hole)
         for q in range(9):                                              # B1284: raised ribs, not a flat slab
-            m.box("c_dark", (-7.0, my - 0.72 + q * 0.18, 0.045), (1.9, 0.05, 0.012))
+            m.box("g_leather", (-7.0, my - 0.72 + q * 0.18, 0.05), (1.9, 0.06, 0.02))     # same rubber (dark read as a grate)
     # wheelbarrow (B1284: a tray that flares out, steel handles and legs, a wheel in front)
     m.box("t_green", (-6.5, y1 - 2.6, 0.38), (0.5, 0.8, 0.04))
     for e in (-1, 1):
