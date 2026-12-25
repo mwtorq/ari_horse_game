@@ -1050,7 +1050,39 @@ def _face_board(m, x, y, z, yaw, hgt, string):
     if behind_ok:
         o = o - f * (db - 0.003)                               # 3 mm proud of the board
         back = m.mats[m.bm.faces[ib].material_index]
-    return yaw, o.y, o.x, (back, flipped)
+    return yaw, o.y, o.x, (back, flipped, ib if behind_ok else None)
+
+
+MIN_HGT = 0.2           # B1426 (user: the small window plates were hard to read): no lettering smaller than this
+MARGIN = 0.06
+
+
+def _grow_plate(m, face, yaw, w, h):
+    """Widen and heighten the small board a line of letters sits on so the larger letters fit: the board is the
+    piece of mesh joined to the face behind the letters, if it is a plate (a box or so) and not a whole wall."""
+    f0 = m.bm.faces[face]
+    seen, todo = set(), [f0]
+    while todo:
+        f = todo.pop()
+        if f in seen:
+            continue
+        seen.add(f)
+        if len(seen) > 30:
+            return                                    # part of a wall or a bigger piece: leave it
+        for v in f.verts:
+            todo.extend(lf for lf in v.link_faces if lf not in seen)
+    vs = {v for f in seen for v in f.verts}
+    r = Vector((math.cos(yaw), math.sin(yaw), 0.0))
+    up = Vector((0.0, 0.0, 1.0))
+    c = sum((v.co for v in vs), Vector()) / len(vs)
+    du = max(abs((v.co - c).dot(r)) for v in vs)
+    dz = max(abs((v.co - c).dot(up)) for v in vs)
+    su = max(1.0, (w / 2) / du) if du > 1e-4 else 1.0
+    sz = max(1.0, (h / 2) / dz) if dz > 1e-4 else 1.0
+    for v in vs:
+        d = v.co - c
+        a, b = d.dot(r), d.dot(up)
+        v.co = c + d + r * (a * (su - 1)) + up * (b * (sz - 1))
 
 
 _INK_COLS = {}
@@ -1071,7 +1103,7 @@ def _legible_ink(mat, back):
 
 
 def _report(m, string, ink, back, hgt):
-    back, flipped = back
+    back, flipped = back[:2]
     SIGN_REPORT.append({"model": m.name, "text": string.strip(), "ink": ink, "back": back, "hgt": round(hgt, 2),
                         "turned": flipped})
 
@@ -1089,6 +1121,14 @@ def text(m, string, x, y, z, hgt, mat="t_white", vertical=False, depth=0.08, fon
     solid = True
     sc = hgt / _cap(key)
     yaw, y, x, back = _face_board(m, x, y, z, yaw, hgt, string)
+    if hgt < MIN_HGT and not vertical:                # B1426: small plates read from across the hall
+        hgt = MIN_HGT
+        sc = hgt / _cap(key)
+        gap = hgt / 7.0 * 1.4
+        old_w = n * hgt / 7.0 * 5 + (n - 1) * gap
+        if back[2] is not None:
+            _, _, gx0, gx1 = _glyphs(string, key, solid)
+            _grow_plate(m, back[2], yaw, min((gx1 - gx0) * sc, old_w * 1.1) + 2 * MARGIN, hgt * 1.5)
     mat = _legible_ink(mat, back[0])
     ink = mat
     if hgt >= GLOW_HGT and mat in GLOW_MAT:           # name signs light up at night (B1420): same paint, own material
