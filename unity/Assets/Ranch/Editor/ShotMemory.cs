@@ -1,42 +1,76 @@
 using System;
-using UnityEditor;
+using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
 
 namespace Ranch.EditorTools
 {
     /// <summary>
-    /// Keeps the editor's memory flat across hundreds of stills (B809). Check builds with every still were killed
-    /// for memory on the 13 GB Linux runner (runs 51637869801, 51652677698: the container sat at 13 GB and swap
-    /// climbed about 1 GB a minute through the world stills). Each still's render target is destroyed, not only
-    /// released, and every few stills the editor lets go of assets nothing uses any more and logs its memory.
-    /// Assets that scripts still hold (statics included) stay, so a builder that runs on after its stills keeps
-    /// everything it made.
+    /// Stills and the editor's memory (B809). Check builds with every still were killed for memory on the 13 GB
+    /// Linux runner (runs 51637869801, 51652677698, 51679853170). The per-still log of run 51679853170 showed
+    /// Unity's own count flat at about 1.85 GB while swap climbed about 1 GB a minute, some 40 MB for every
+    /// still, so the growth is native memory outside Unity's count. Unloading unused assets freed 0 B (run
+    /// 51658008557). The suspect is a new render target and readback texture for every still, which the software
+    /// graphics driver on the runner does not hand back; so the stills now reuse one of each per size.
+    /// The process size is logged after every still with its name.
     /// </summary>
     public static class ShotMemory
     {
-        const int Every = 6;
+        static readonly Dictionary<long, RenderTexture> targets = new Dictionary<long, RenderTexture>();
+        static readonly Dictionary<long, Texture2D> readbacks = new Dictionary<long, Texture2D>();
         static int shots;
+        static long last = -1;
 
-        /// <summary>Call once a still is written, with its render target.</summary>
-        public static void After(RenderTexture rt)
+        static long Key(int w, int h) => ((long)w << 32) | (uint)h;
+
+        /// <summary>The render target for a still of this size, made once and kept.</summary>
+        public static RenderTexture Target(int width, int height)
         {
-            if (rt != null)
+            long k = Key(width, height);
+            if (!targets.TryGetValue(k, out var rt) || rt == null)
             {
-                if (RenderTexture.active == rt) RenderTexture.active = null;
-                rt.Release();
-                UnityEngine.Object.DestroyImmediate(rt);
+                rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB)
+                { name = $"Still {width}x{height}", hideFlags = HideFlags.HideAndDontSave };
+                targets[k] = rt;
             }
-            if (++shots % Every != 0) return;
+            if (!rt.IsCreated()) rt.Create();
+            return rt;
+        }
+
+        /// <summary>The texture a still of this size is read back into, made once and kept.</summary>
+        public static Texture2D Readback(int width, int height)
+        {
+            long k = Key(width, height);
+            if (!readbacks.TryGetValue(k, out var tex) || tex == null)
+            {
+                tex = new Texture2D(width, height, TextureFormat.RGB24, false) { name = $"Still readback {width}x{height}", hideFlags = HideFlags.HideAndDontSave };
+                readbacks[k] = tex;
+            }
+            return tex;
+        }
+
+        /// <summary>Call once a still is written, with its render target and file.</summary>
+        public static void After(RenderTexture rt, string path = null)
+        {
+            if (rt != null && RenderTexture.active == rt) RenderTexture.active = null;
+            shots++;
+            long process = -1;
+            try { process = System.Diagnostics.Process.GetCurrentProcess().WorkingSet64 / 1048576; } catch (Exception) { }
+            long unity = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576;
+            // Resident size stops at the runner's cap, so the swapped-out part is added to see the whole growth.
             try
             {
-                EditorUtility.UnloadUnusedAssetsImmediate(true);
-                GC.Collect();
-                long unity = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576;
-                long process = -1;
-                try { process = System.Diagnostics.Process.GetCurrentProcess().WorkingSet64 / 1048576; } catch (Exception) { }
-                Debug.Log($"[Memory] after {shots} stills: unity {unity} MB, process {process} MB");
+                foreach (var line in File.ReadLines("/proc/self/status"))
+                    if (line.StartsWith("VmSwap:", StringComparison.Ordinal))
+                    {
+                        var parts = line.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
+                        if (parts.Length > 1 && long.TryParse(parts[1], out long kb) && process >= 0) process += kb / 1024;
+                    }
             }
-            catch (Exception e) { Debug.LogWarning("[Memory] still cleanup skipped: " + e.Message); }
+            catch (Exception) { }
+            string grew = last >= 0 && process >= 0 ? $" ({(process - last >= 0 ? "+" : "")}{process - last})" : "";
+            Debug.Log($"[Memory] still {shots} {Path.GetFileNameWithoutExtension(path ?? "")}: process with swap {process} MB{grew}, unity {unity} MB");
+            last = process;
         }
     }
 }
