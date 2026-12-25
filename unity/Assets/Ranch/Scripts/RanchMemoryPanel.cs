@@ -134,6 +134,7 @@ namespace Ranch
             now += "\nDetails: " + RanchMemory.Report();
             string kinds = RanchMemory.Kinds();
             if (kinds.Length > 0) now += "\nIn memory: " + kinds;
+            now += "\nSound: " + RanchAudio.Report();
             string crash = KeptCrash();
             if (!string.IsNullOrEmpty(crash)) now += "\nLast crash: " + crash;
             float th = label.CalcHeight(new GUIContent(now), w - pad * 2f);
