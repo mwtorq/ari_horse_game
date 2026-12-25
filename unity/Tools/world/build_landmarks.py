@@ -1537,26 +1537,28 @@ def medallion(m, x, y, z, r, rings=("t_wood_old", "t_trim", "g_gold", "t_plaster
 
 
 def glow(m, x, y, z, r, axis='z', sgn=1, layers=8):
-    """B1038 lamp-light fake: stacked see-through warm sheets (t_glowwash, unlit, about 4.5% each), largest first, so
+    """B1038 lamp-light fake: stacked see-through warm sheets (t_glowwash, unlit, about 3% each), largest first, so
     a wall, floor or ceiling brightens softly toward the spot nearest a lamp, whatever URP's per-object light limit.
     axis is the surface's normal ('x', 'y' or 'z'); sgn is the side the sheets stand out to."""
-    for k in range(layers):
-        rr = r * (1.0 - 0.78 * k / layers)                                # evenly shrinking rings, 8 by default
-        o = sgn * (0.012 + 0.003 * k)
+    n = int(round(layers * 1.5))                                         # B1038: half again as many, fainter
+    for k in range(n):                                                    # sheets (3% each), so no rings show
+        rr = r * (1.0 - 0.8 * k / n)                                      # evenly shrinking discs
+        o = sgn * (0.012 + 0.002 * k)
         if axis == 'z':
-            m.cyl("t_glowwash", (x, y, z + o), rr, 0.001, sides=16)
+            m.cyl("t_glowwash", (x, y, z + o), rr, 0.001, sides=20)
         elif axis == 'x':
-            m.cyl("t_glowwash", (x + o, y, z), rr, 0.001, sides=16, rot=RY(90))
+            m.cyl("t_glowwash", (x + o, y, z), rr, 0.001, sides=20, rot=RY(90))
         else:
-            m.cyl("t_glowwash", (x, y + o, z), rr, 0.001, sides=16, rot=RXq(90))
+            m.cyl("t_glowwash", (x, y + o, z), rr, 0.001, sides=20, rot=RXq(90))
 
 
 def glow_rect(m, x, y, z, w, d, layers=6):
     """glow() for a long light (a strip or a row of panels): stacked warm see-through rectangles on the floor,
     each sheet smaller on every side by the same step."""
-    for k in range(layers):
-        g = 0.8 * min(w, d) * k / layers
-        m.box("t_glowwash", (x, y, z + 0.012 + 0.003 * k), (w - g, d - g, 0.001))
+    n = int(round(layers * 1.5))
+    for k in range(n):
+        g = 0.8 * min(w, d) * k / n
+        m.box("t_glowwash", (x, y, z + 0.012 + 0.002 * k), (w - g, d - g, 0.001))
 
 
 def shade(m, x, y, z, w, d, layers=6, grow=0.12):
