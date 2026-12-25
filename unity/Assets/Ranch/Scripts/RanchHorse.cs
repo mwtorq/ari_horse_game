@@ -345,6 +345,14 @@ namespace Ranch
             jumpLift = 0f;
             if (JumpAhead != null && LastJumpClean)
                 jumpLift = Mathf.Clamp(JumpAhead.TopY - transform.position.y - 0.55f, 0.12f, 0.6f);
+            // Out on the land a ridden horse jumps what lies ahead too: a fallen log, a rock, a paddock fence or a
+            // hedge up to about 4 ft, met at the right distance (B1223). The horse passes over it in the clip's flight.
+            if (JumpAhead == null && asked && Ridden && FindWildJump(out float wildTop))
+            {
+                jumpLift = Mathf.Clamp(wildTop - 0.55f, 0.12f, 0.6f);
+                foreach (var w in wildCols) if (w != null) Physics.IgnoreCollision(body, w, true);
+                WildJumps++;
+            }
             Jumping = true;
             jumpPace = Mathf.Clamp(Speed, jumpClipSpeed * 0.9f, jumpClipSpeed * 1.35f);
             jumpRate = jumpPace / Mathf.Max(0.1f, jumpClipSpeed);
@@ -409,7 +417,69 @@ namespace Ranch
                 Jumping = false;
                 Airborne = false;
                 foreach (var rail in rails) if (rail != null) Physics.IgnoreCollision(body, rail, false);
+                foreach (var w in wildCols) if (w != null) Physics.IgnoreCollision(body, w, false);
+                wildCols.Clear();
             }
+        }
+
+        // ------------------------------------------------------------------ jumps out on the land (B1223)
+        readonly System.Collections.Generic.List<Collider> wildCols = new System.Collections.Generic.List<Collider>();
+        /// <summary>Jumps taken over logs, rocks and fences outside the arenas.</summary>
+        public int WildJumps { get; private set; }
+        /// <summary>The tallest thing a horse jumps outside an arena, in meters over the hooves.</summary>
+        public const float WildJumpMax = 1.3f;
+
+        /// <summary>Something to jump straight ahead, where the flight of a jump started now passes over it: its
+        /// height over the hooves, and its colliders in <see cref="wildCols"/>. Public for the build checks.</summary>
+        public bool FindWildJump(out float top)
+        {
+            top = 0f;
+            wildCols.Clear();
+            Vector3 fwd = transform.forward;
+            fwd.y = 0f;
+            if (fwd.sqrMagnitude < 1e-4f) return false;
+            fwd.Normalize();
+            Vector3 feet = transform.position;
+            float reach = JumpDistance + 2f, near = float.MaxValue;
+            Collider hitCol = null;
+            foreach (float up in new[] { 0.6f, 1.0f })
+            {
+                int n = Physics.SphereCastNonAlloc(feet + Vector3.up * up, 0.3f, fwd, sweep, reach, layerMask, QueryTriggerInteraction.Ignore);
+                for (int i = 0; i < n; i++)
+                {
+                    var c = sweep[i].collider;
+                    if (c == null || sweep[i].distance <= 0f || sweep[i].distance >= near || c is TerrainCollider) continue;
+                    if (c.transform.IsChildOf(transform) || c.GetComponentInParent<CharacterController>() != null || c.GetComponentInParent<RanchHorse>() != null) continue;
+                    near = sweep[i].distance;
+                    hitCol = c;
+                }
+                if (hitCol != null) break;
+            }
+            // Too close in, the flight would come down beyond it: no jump over it from here.
+            if (hitCol == null || near < JumpDistance - 2.5f) return false;
+            float face = near + 0.3f, past = -1f, topY = float.MinValue;
+            for (float k = 0.02f; k <= 3f; k += 0.12f)
+            {
+                Vector3 p = feet + fwd * (face + k) + Vector3.up * 2.8f;
+                if (!Physics.Raycast(p, Vector3.down, out RaycastHit dn, 4f, layerMask, QueryTriggerInteraction.Ignore)) return false;
+                if (dn.collider is TerrainCollider || dn.point.y < feet.y + 0.25f) { past = k; break; }
+                topY = Mathf.Max(topY, dn.point.y);
+                if (!wildCols.Contains(dn.collider)) wildCols.Add(dn.collider);
+            }
+            if (past < 0f || topY == float.MinValue) { wildCols.Clear(); return false; }
+            top = topY - feet.y;
+            if (top < 0.3f || top > WildJumpMax) { wildCols.Clear(); return false; }
+            // Room to land: ground not far up or down a couple of meters past it, and nothing standing there.
+            Vector3 lp = feet + fwd * (face + past + 2f);
+            if (!Physics.Raycast(lp + Vector3.up * 2f, Vector3.down, out RaycastHit g, 4.5f, layerMask, QueryTriggerInteraction.Ignore)
+                || Mathf.Abs(g.point.y - feet.y) > 1.2f
+                || Physics.CheckCapsule(g.point + Vector3.up * 0.55f, g.point + Vector3.up * 1.7f, 0.4f, layerMask, QueryTriggerInteraction.Ignore))
+            {
+                wildCols.Clear();
+                return false;
+            }
+            if (!wildCols.Contains(hitCol)) wildCols.Add(hitCol);
+            return true;
         }
 
         /// <summary>Tints the coat materials of this horse only (herd horses share models and materials).</summary>
@@ -791,7 +861,7 @@ namespace Ranch
             Vector3 chest = transform.position + Vector3.up * 1.0f + fwd * (chestAhead - bodyRadius);
             if (Speed > 0.05f && Physics.SphereCast(chest, bodyRadius * 0.8f, fwd, out RaycastHit hit, step + 0.35f, layerMask,
                     QueryTriggerInteraction.Ignore) && !hit.collider.transform.IsChildOf(transform) && !(hit.collider is TerrainCollider) &&
-                !(Jumping && hit.collider.GetComponentInParent<RanchJump>() != null))
+                !(Jumping && (hit.collider.GetComponentInParent<RanchJump>() != null || wildCols.Contains(hit.collider))))
             {
                 Speed = Mathf.MoveTowards(Speed, 0f, 14f * dt);
                 step = Mathf.Min(step, Mathf.Max(0f, hit.distance - 0.3f));
