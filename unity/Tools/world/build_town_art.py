@@ -3361,6 +3361,20 @@ def c_windpump():
     m.cyl("t_iron", (0, -2.3, 0.66), 1.27, 0.06, sides=24, cap=False)            # its rolled rim
     m.cyl("t_water", (0, -2.3, 0.52), 1.22, 0.02, sides=24)                       # and the water in it
     m.cyl("t_iron", (0, -2.3, 0.0), 1.24, 0.04, sides=24)                         # its floor
+    m.cyl("t_stone", (0, -2.3, -0.12), 1.55, 0.14, sides=24)                      # a worn concrete apron under the tank
+    m.beam("t_iron", (0.9, -3.15, 0.55), (1.25, -3.6, 0.55), 0.05)               # an overflow pipe out of the far side
+    m.beam("t_iron", (1.25, -3.6, 0.55), (1.3, -3.65, 0.1), 0.05)
+    m.cyl("t_iron", (0.55, -1.7, 0.48), 0.11, 0.06, sides=10)                     # the float valve in the water
+    m.beam("t_iron", (0.55, -1.7, 0.5), (0.95, -1.35, 0.68), 0.02)
+    m.cyl("t_iron", (0, 0, -0.1), 0.16, 0.35, sides=10)                           # the well casing
+    m.beam("t_iron", (0, 0.05, 0.85), (0.15, 0.95, 1.05), 0.035)                  # a pump handle for windless days
+    for sx, sy in corners:                                                        # a rail round the platform
+        m.beam("t_iron", (sx * 0.72, sy * 0.72, H + 0.1), (sx * 0.72, sy * 0.72, H + 0.85), 0.03)
+    for j in range(4):
+        (ax, ay), (bx, by) = corners[j], corners[(j + 1) % 4]
+        m.beam("t_iron", (ax * 0.72, ay * 0.72, H + 0.85), (bx * 0.72, by * 0.72, H + 0.85), 0.03)
+    m.beam("t_iron", (0.3, 0.6, hz - 0.2), (0.3, 0.4, 0.9), 0.012)               # the furl wire down to the brake lever
+    m.beam("t_iron", (0.3, 0.4, 0.9), (0.5, 0.25, 1.1), 0.03)
     return m.finish()
 
 
