@@ -4569,7 +4569,7 @@ def lm_station_in(m):
     for y in (-4.2, 0.0, 4.2):                                            # cross beams make the ceiling a timber grid
         m.box("t_wood", (0, y, 11.32), (x1 - x0 - 0.2, 0.3, 0.36))
     # B1032: dressed stone coursing on the plain walls, cut round the doors
-    coursing(m, 'x', y1 - 0.04, x0, x1, 3.26, 11.3, sgn=-1)
+    coursing(m, 'x', y1 - 0.04, x0, x1, 3.45, 11.3, sgn=-1)      # B1452: from the door tops up, so no joint crosses a door
     for a0_, a1_ in ((x0, -11.7), (-8.3, 8.3), (11.7, x1)):
         coursing(m, 'x', y1 - 0.04, a0_, a1_, 1.4, 3.4, sgn=-1)
     for sx in (-1, 1):
