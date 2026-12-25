@@ -264,6 +264,7 @@ Each sport has a venue out in the countryside, with a host:
   - The Police Station and the hospital have suspended tile ceilings with lit panels; the police lobby has a wainscot, a clock, a city map and plants, and the hospital has handrails, a green guide line on the floor to the ward and landscape prints.
   - The fire station has steel beams and joists over the engines, painted bay lines, trench drains, wheel chocks, a hose drying rack and caged work lamps.
   - The library reading room and the courthouse hall and courtroom have coffered ceilings with gilt bosses.
+  - The library's loans desk stands on a dark oak kick board.
   - Book stacks and side shelves in the library, hospital, university, mall, department store, City Hall, aquarium, towers and tower lobbies end in slim end boards, so you can see down every aisle where wide plank walls once ran across the rooms.
   - The art gallery has frosted lay-lights in its ceiling, another bench and two more sculptures, and the bus terminal hall has steel ceiling beams with lit strips between them.
   - The science center's west wing has touch-screen kiosks, a ball-and-stick molecule, a magnet table, hanging sound baffles and a bench.
@@ -284,7 +285,7 @@ Each sport has a venue out in the countryside, with a host:
   - The aquarium's ocean tunnel has a blue mosaic walkway lit along its edges in blue, with the glass set on steel sills and framed in panels.
   - St. Mary's Cathedral has warm sandstone vault ribs and stained glass in small leaded panes.
   - Its pews face the altar, with panelled backs, top rails, shaped ends and a front lip, and you can sit in every one of them.
-  - Its walls inside are cut sandstone in courses with thin mortar joints, instead of flat plaster.
+  - Its walls inside are cut sandstone in courses with thin mortar joints, in a warm honey tone, instead of flat plaster.
   - Its stained glass glows as if lit from outside: each lancet has a deep blue field in a ruby and gold border, three round medallions of haloed saints and a pointed head.
   - The rose window sits whole below the vault, a wheel of twelve ruby and blue petals in sandstone tracery, and the two tower piers inside the west door and the transept wall ends at the crossing are plastered, with a stone plinth on the piers.
   - The museum's dinosaur has a shaped skull and stands on a dig bed scattered with fossil pieces, with a bronze name plaque on the plinth.
