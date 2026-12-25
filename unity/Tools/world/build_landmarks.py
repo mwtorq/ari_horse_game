@@ -334,7 +334,7 @@ DOOR_SHUT = {("LmTheater", 0.0, -2.9)}
 # blocked doorways found in the models another thread builds (the mall's upper shops behind the glass balustrade,
 # City Hall's potted palms and side doors, a department store fitting room): listed as "pending" for that thread,
 # so the check warns about them without failing every build until they are fixed. Remove a name once it is clean.
-DOOR_PENDING = {"LM_CityHall", "LM_DeptStore", "LmMall"}
+DOOR_PENDING = set()                                        # B1452: the mall, City Hall and the department store are clear
 
 
 def check_doorways(ob, name):
@@ -2310,7 +2310,8 @@ def dept_store(m):
             mannequin(m, mx, my, 0.0, ("t_red", "t_blue", "t_green")[k], yaw=math.pi / 2, skirt=side < 0)
     # shoes and hats along the back of the sales floor
     for k in range(8):
-        shelves(m, -22.0 + k * 2.6 if k < 4 else 1.5 + (k - 4) * 2.6, BY - 0.35, 0.0, w=2.4, h=1.8, axis='x', seed=70 + k)
+        sxk = (-22.0, -15.6, -13.0, -10.4)[k] if k < 4 else 1.5 + (k - 4) * 2.6   # B1452: clear of the fitting-room door
+        shelves(m, sxk, BY - 0.35, 0.0, w=2.4, h=1.8, axis='x', seed=70 + k)
     desk(m, 0.0, 6.0, 0.0, w=3.0, d=0.8, h=1.0, top="t_wood")              # a till in the middle
     m.box("g_gold", (0.6, 6.0, 1.15), (0.5, 0.4, 0.3))
     for k in range(3):
@@ -5627,7 +5628,8 @@ def lm_mall_in(m):
                 wall_x(m, "t_wall_butter", Y0 + k * step, min(sx * SX, sx * x1), max(sx * SX, sx * x1), 0.0, 5.0, 0.15)
             m.box(signs[(k + (sx > 0)) % 5], (sx * (SX - 0.2), yc, 4.2), (0.1, 4.0, 0.8))
             m.box("t_plaster", (sx * (SX - 0.2), Y0 + k * step, 2.5), (0.35, 0.5, 5.0))      # pilaster between shops
-            m.box("t_wood", (sx * (SX - 0.17), yc + 1.0, 0.45), (0.08, 1.6, 0.9))          # shop window base
+            m.box("t_wood", (sx * (SX - 0.17), yc - 2.0, 0.3), (0.08, 0.9, 0.6))           # shop window base (B1452:
+                                                                                            # under the window, not in the door)
             m.box("t_pane", (sx * (SX - 0.18), yc - 2.0, 1.8), (0.06, 0.9, 2.4))
             kind = kinds[(k + 2 * (sx > 0)) % 5]
             cx = sx * (SX + (x1 - SX) / 2)
@@ -5666,7 +5668,7 @@ def lm_mall_in(m):
         benches(m, -3.5, y, 0.0, 2, gap=7.0)
     for y in (-14.0, -4.0, 8.0, 16.0):
         for sx in (-1, 1):
-            plant(m, sx * 6.5, y, 0.0, 1.5)
+            plant(m, sx * 5.6, y, 0.0, 1.5)                                  # B1452: leaves clear of the shop doors
     for k in range(8):                                            # food court at the back
         cafe_set(m, -12.0 + (k % 4) * 8.0, 22.5 + (k // 4) * 2.6, 0.0)
     for k, mt in enumerate(("t_red", "t_green", "g_orange")):
@@ -5742,8 +5744,13 @@ def lm_mall_in(m):
             m.box("t_iron", (ex + sx * UX / 2, yy, UZ + 1.08), (UX, 0.08, 0.06))   # onto the escalator landing)
         escalator(m, sx, SX, UX, UZ, Y0)
         fx = sx * (SX + UX)                                               # the upper shopfronts' wall
-        gaps = [(Y0 + (k + 0.5) * step, 4.6, 3.2) for k in range(N)]
-        wall_y(m, "t_wall_butter", fx, Y0, Y1, UZ, 11.5, 0.3, gaps)
+        # B1452: each upper shop has a real door (1.6 m, at the shop's right) beside a glazed window on a bulkhead;
+        # the whole front used to be glass, so no one could walk in. The window is a short cut (under 1.9 m tall)
+        # in the upper band of the wall, so the doorway check only looks at the door.
+        dgaps = [(Y0 + (k + 0.5) * step + 1.3, 1.6, 3.0) for k in range(N)]
+        wall_y(m, "t_wall_butter", fx, Y0, Y1, UZ, UZ + 0.5, 0.3, dgaps)
+        wall_y(m, "t_wall_butter", fx, Y0, Y1, UZ + 0.5, 11.5, 0.3,
+               [(g, w_, 2.5) for g, w_, h_ in dgaps] + [(Y0 + (k + 0.5) * step - 0.9, 2.6, 1.8) for k in range(N)])
         bx_ = sx * (SX + UX + UD)
         m.box("t_wall_butter", (bx_, (Y0 + Y1) / 2, UZ + 1.6), (0.2, Y1 - Y0, 3.2))
         m.box("t_hall_ceiling", (sx * (SX + UX + UD / 2), (Y0 + Y1) / 2, UZ + 3.3), (UD + 0.3, Y1 - Y0, 0.2))
@@ -5754,16 +5761,20 @@ def lm_mall_in(m):
         for k in range(N):
             yc = Y0 + (k + 0.5) * step
             mt = signs[(k + 3 + (sx > 0)) % 5]
-            m.box("t_wood", (fx - sx * 0.05, yc, UZ + 0.25), (0.12, 4.6, 0.5))        # bulkhead
-            m.box("t_pane", (fx, yc, UZ + 1.85), (0.04, 4.6, 2.7))
-            for e in (-1.15, 0.0, 1.15):
-                m.box("t_iron", (fx - sx * 0.03, yc + e, UZ + 1.85), (0.05, 0.06, 2.7))
-            m.box("t_iron", (fx - sx * 0.03, yc, UZ + 3.2), (0.06, 4.7, 0.08))
+            yw, yd = yc - 0.9, yc + 1.3                                   # window and door centres
+            m.box("t_wood", (fx - sx * 0.17, yw, UZ + 0.25), (0.04, 2.6, 0.5))       # bulkhead facing
+            m.box("t_pane", (fx, yw, UZ + 1.4), (0.04, 2.6, 1.8))
+            for e in (-1.3, 0.0, 1.3):
+                m.box("t_iron", (fx - sx * 0.03, yw + e, UZ + 1.4), (0.05, 0.06, 1.8))
+            m.box("t_iron", (fx - sx * 0.03, yw, UZ + 2.3), (0.06, 2.7, 0.08))
+            for e in (-0.8, 0.8):                                         # the door's iron frame
+                m.box("t_iron", (fx - sx * 0.17, yd + e, UZ + 1.5), (0.06, 0.06, 3.0))
+            m.box("t_iron", (fx - sx * 0.17, yd, UZ + 3.0), (0.06, 1.66, 0.08))
             m.box(mt, (fx - sx * 0.18, yc, UZ + 3.75), (0.08, 3.6, 0.7))
             text_yaw(m, unames[sx > 0][k], fx - sx * 0.22, yc, UZ + 3.75, 0.3, "t_white", yaw=-sx * math.pi / 2, depth=0.01)
             m.box("lamp_bulb", (sx * (SX + UX + UD / 2), yc, UZ + 3.19), (1.0, 2.4, 0.02))
             shelves(m, bx_ - sx * 0.3, yc, UZ, w=step - 1.2, h=2.2, axis='y', seed=380 + k + 5 * (sx > 0), n=3, plain=True)
-            display(m, sx * (SX + UX + 0.9), yc + 1.0, UZ, 1.0, 0.7, seed=390 + k)
+            display(m, sx * (SX + UX + 0.9), yw, UZ, 1.0, 0.7, seed=390 + k)   # behind the window, off the door
     for sx in (-1, 1):                                                    # the walkway: stone tiles, benches and palms
         xa, xb = sorted((sx * (SX + 0.05), sx * (SX + UX - 0.02)))
         tile_floor(m, xa, xb, Y0 + 3.0, Y1, UZ + 0.005, step=1.5)
@@ -7378,8 +7389,8 @@ def city_hall_in(m):
     m.box("t_trim", (0, 0, zt + 6.6), (w + 0.6, d + 0.6, 0.4))
     m.box("c_roof", (0, 0, zt + 6.9), (w - 0.6, d - 0.6, 0.4))
     m.box("t_trim", (0, 0, zt - 0.25), (w + 0.4, d + 0.4, 0.3))
-    windows(m, 'y', -d / 2, -w / 2 + 2, -6.0, F + 1.0, F + HH - 0.6, 3, 1, 1.6, 3.0, arch=True)
-    windows(m, 'y', -d / 2, 6.0, w / 2 - 2, F + 1.0, F + HH - 0.6, 3, 1, 1.6, 3.0, arch=True)
+    for wa, wb, wn in ((-w / 2 + 2, -13.4, 1), (-10.6, -6.0, 2), (6.0, 10.6, 2), (13.4, w / 2 - 2, 1)):   # B1452: not
+        windows(m, 'y', -d / 2, wa, wb, F + 1.0, F + HH - 0.6, wn, 1, 1.6, 3.0, arch=True)          # over the side doors
     windows(m, 'y', -d / 2, -w / 2 + 2, w / 2 - 2, zt + 1.0, zt + 5.6, 9, 1, 1.4, 2.6)
     if True:
         windows(m, 'x', w / 2, -d / 2 + 2, d / 2 - 2, F + 1.0, zt + 5.6, 6, 2, 1.4, 2.6)
@@ -7419,7 +7430,7 @@ def city_hall_in(m):
     for sx in (-1, 1):
         m.box("t_plaster", (sx * 6.5 - sx * 0.6, y1 - 8.0, F + 1.2), (1.4, 2.0, 2.4))
         picture(m, sx * 1.8, y1, F + 3.4, 1.4, 1.8, axis='x', mat="t_canvas", sgn=-1)
-        plant(m, sx * 3.0, y0 + 0.8, F, 1.2)
+        plant(m, sx * 4.3, y0 + 0.8, F, 1.2)                           # B1452: clear of the doors at x +-2
         benches(m, sx * 4.6 - 1.1, -1.0, F, 1)
         m.cyl("t_iron", (sx * 2.4, y0 + 1.6, F), 0.05, 2.2, sides=6)
         m.box(("t_red", "t_blue")[sx > 0], (sx * 2.4 + 0.4, y0 + 1.6, F + 1.8), (0.8, 0.02, 0.6))
@@ -7490,8 +7501,8 @@ def city_hall_in(m):
     rug(m, x1 - 2.4, 4.5, F + 0.03, 3.4, 3.0, "g_leather", "t_wood_old")
     m.cyl("t_iron", (RX + 1.0, y1 - 1.0, F), 0.04, 2.6, sides=6)
     m.box("t_blue", (RX + 1.4, y1 - 1.0, F + 2.2), (0.8, 0.02, 0.5))
-    for k in range(4):
-        shelves(m, RX + 1.0 + k * 2.8, y0 + 0.4, F, w=2.6, h=2.6, axis='x', seed=470 + k, n=5)
+    for k, sx_ in enumerate((RX + 1.5, RX + 7.3, RX + 10.0)):            # B1452: clear of the side door at x 12
+        shelves(m, sx_, y0 + 0.4, F, w=2.6, h=2.6, axis='x', seed=470 + k, n=5)
     table(m, (RX + x1) / 2, -6.0, F, w=3.0, d=1.2)
     # B1039: the side rooms get the lobby's finish too: panelled walls and a raised dais with flags in the council
     # chamber, a bookcase wall, banker's lamp and portrait in the mayor's office, steel filing cabinets and a
