@@ -1061,7 +1061,7 @@ Use those only for testing a branch.
   Each shows on the map once found.
 - **City Main Street**: all the city stores line one shopping street with sidewalks and lamps, two rows facing each other: tack, feed, farrier, clothing, gifts, jeweler and bookshop on one side; vet clinic, grocery, bakery, café and diner on the other.
   The city's stores are real city buildings, bigger than the town's and sized to the trade, standing wall to wall with plate-glass storefronts, a sign band and cornice, and two to six floors of offices and flats above.
-  Gus's Grocery is a supermarket with aisles of shelves and a produce row, Ida's Horse Feed is a farm supply warehouse with a loading dock, Vera's Vet Clinic is a two-floor animal hospital and Leo's Diner is a full-size diner.
+  Gus's Grocery is a supermarket with aisles of shelves, a produce row, hanging aisle boards, a pale vinyl floor and two checkout lanes with belts, registers and candy racks by the doors, Ida's Horse Feed is a farm supply warehouse with a loading dock, Vera's Vet Clinic is a two-floor animal hospital and Leo's Diner is a full-size diner.
   Owen's Tack, Nora's Clothing, Jade's Jewelers, Ben's Books, Gwen's Gifts, Bea's Bakery and Cal's Café are four- to six-storey brick, stone or tile shop buildings, several with iron fire escapes and rooftop water tanks, and Finn's Farrier has a shoeing bay door.
   Inside, each ground floor is a full shop floor with rows of display tables, more pendant lamps and wider lighting.
   Jade's Jewelers has glass showcases on dark wood cabinets with brass rims, rings, watches and necklaces on blue velvet inside, two glass towers on plinths and a red runner from the door to the counter.
