@@ -10,7 +10,7 @@ namespace People.EditorTools
         const string ArtRoot = "Assets/People/Art/";
 
         // Bump when these rules change so a cached Library reimports the people art.
-        public override uint GetVersion() => 9;
+        public override uint GetVersion() => 10;
 
         void OnPreprocessTexture()
         {
@@ -47,7 +47,7 @@ namespace People.EditorTools
         }
 
         /// <summary>The townsfolk's MakeHuman hair (Tools/people/hair_strands.py): Cast_Hair_* and Name_Hair_col.</summary>
-        public static bool IsTownHair(string file) => file.StartsWith("Cast_Hair_") || (file.EndsWith("_Hair_col") && !file.StartsWith("Rider"));
+        public static bool IsTownHair(string file) => file.StartsWith("Cast_Hair_") || file == "Town_HairCards_col" || (file.EndsWith("_Hair_col") && !file.StartsWith("Rider"));
 
         static bool IsRbHair(string file) => file.StartsWith("RB_") && file.EndsWith("_opacity_col") && !file.Contains("glasses");
 
