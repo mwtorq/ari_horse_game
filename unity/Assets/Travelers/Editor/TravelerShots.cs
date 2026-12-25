@@ -105,8 +105,8 @@ namespace Travelers.EditorTools
             var looks = new (string name, Color c)[]
             {
                 ("old-1", new Color(0.4f, 0.41f, 0.42f)), ("old-2", new Color(0.55f, 0.5f, 0.42f)),
-                ("1", new Color(0.6f, 0.17f, 0.13f)), ("2", new Color(0.2f, 0.26f, 0.42f)),
-                ("3", new Color(0.74f, 0.56f, 0.2f)), ("4", new Color(0.27f, 0.38f, 0.24f)),
+                ("1", new Color(0.5f, 0.17f, 0.13f)), ("2", new Color(0.2f, 0.26f, 0.42f)),
+                ("3", new Color(0.64f, 0.49f, 0.21f)), ("4", new Color(0.27f, 0.38f, 0.24f)),
             };
             float keepFov = cam.fieldOfView;
             cam.fieldOfView = 30f;
