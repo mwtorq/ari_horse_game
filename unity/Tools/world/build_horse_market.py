@@ -1016,6 +1016,29 @@ def grounds(m):
     board_fence(m, (-F, F), (-F, -F), gaps=[(F + 24.0, F + 28.0)])
     for sx in (-1, 1):
         m.box("t_brick", (-F, sx * 0.0 + (-26.0 + sx * 2.3), 0.9), (0.6, 0.6, 1.8))
+    # B1351: along the streets the fence stands on a stone footing between brick piers with stone caps, a lamp
+    # globe on every other pier, so the market's edge reads as a city frontage, not a paddock rail
+    for side in range(4):
+        for k in range(9):
+            t = -F + k * F / 4                                         # every 16 m, corners included
+            x, y = ((t, -F), (F, t), (t, F), (-F, t))[side]
+            if side == 0 and abs(x) < 8.0:
+                continue                                               # the main gate's own piers stand here
+            if side == 3 and 34.5 < y < 41.5:
+                continue                                               # the walk-in gate
+            if side > 0 and abs(t) == F:
+                continue                                               # each corner once
+            m.box("t_brick", (x, y, 0.95), (0.62, 0.62, 1.9))
+            m.box("t_stone", (x, y, 1.96), (0.78, 0.78, 0.12))
+            m.box("t_stone", (x, y, 0.15), (0.74, 0.74, 0.3))
+            if k % 2 == 0:
+                m.cyl("g_black", (x, y, 2.02), 0.1, 0.18, sides=8)
+                m.box("lamp_bulb", (x, y, 2.32), (0.26, 0.26, 0.3))
+                m.box("g_black", (x, y, 2.5), (0.3, 0.3, 0.05))
+    for (cx_, cy_, sx_, sy_) in ((-F / 2 - 3.3, -F, F - 6.6, 0.32), (F / 2 + 3.3, -F, F - 6.6, 0.32),
+                                 (F, 0.0, 0.32, 2 * F), (0.0, F, 2 * F, 0.32),
+                                 (-F, -14.0, 0.32, 2 * F - 28.0 + 0.0), (-F, 52.5, 0.32, 23.0)):
+        m.box("t_stone", (cx_, cy_, 0.12), (sx_, sy_, 0.24))           # the footing under the boards
     gate(m)
 
 

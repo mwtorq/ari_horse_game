@@ -522,9 +522,12 @@ def aisles(m, w, d, BK, cols, theme):
             m.box("t_iron", (rx, cy + ey, FLOOR + 0.6), (0.3, 0.03, 1.2))
         for z in (0.35, 0.7, 1.05):
             m.box("t_iron", (rx, cy - 0.12, FLOOR + z), (0.3, 1.25, 0.02))
-            for k in range(14):
-                m.box(("t_red", "g_gold", "t_blue", "t_green", "t_white")[(k + int(z * 10)) % 5],
-                      (rx, cy - 0.68 + k * 0.08, FLOOR + z + 0.07), (0.16, 0.06, 0.12))
+            m.box("t_iron", (rx + sx * 0.15, cy - 0.12, FLOOR + z + 0.03), (0.01, 1.25, 0.05))   # B1363: a front lip
+            for k in range(22):                                                                   # B1363: small packets in rows, standing up
+                col = ("t_red", "g_gold", "t_blue", "t_green", "t_white", "g_leather", "t_red")[(k * 3 + int(z * 10)) % 7]
+                hh = 0.09 + ((k * 7 + int(z * 20)) % 3) * 0.02
+                for r in (-0.06, 0.06):
+                    m.box(col, (rx + r, cy - 0.7 + k * 0.053, FLOOR + z + 0.01 + hh / 2), (0.1, 0.035, hh))
         cols.append((rx, cy - 0.12, FLOOR + 0.6, 0.32, 1.3, 1.2))
     return rows
 
@@ -713,8 +716,24 @@ def _city_tack(g, rows, hw, hd, fl, cols, H, WT, CEIL):
     isl = S._islands(hw, fl)
     pick = lambda i: (i + i // 2) % 2 == 0                               # a checkerboard: the grid lists left, right per spot
     saddles = [c for i, c in enumerate(isl) if pick(i)]
-    S.LAYOUT["islands"] = [(c.x, c.y) for i, c in enumerate(isl) if not pick(i)]
-    _town_tack(g, rows, hw, hd, fl, cols, H, WT, CEIL)                  # walls, corners, pad racks, counter
+    S.LAYOUT["islands"] = []                                             # B1362: oak blanket racks replace the town pad racks
+    _town_tack(g, rows, hw, hd, fl, cols, H, WT, CEIL)                  # walls, corners, counter
+    cloth = ("t_red", "t_blue", "t_green", "g_leather", "t_blue", "t_red", "g_tan", "t_green")
+    for i, c in enumerate(isl):
+        if pick(i):
+            continue
+        for ey in (-0.8, 0.8):                                           # A-frame ends
+            for sx in (-1, 1):
+                m.box("t_wood_old", (c.x + sx * 0.22, c.y + ey, fl + 0.72), (0.06, 0.06, 1.5), rot=(0.0, -sx * 0.28, 0.0))
+            m.box("t_wood_old", (c.x, c.y + ey, fl + 0.3), (0.95, 0.05, 0.05))
+        for k, (dx, z) in enumerate(((-0.3, 0.75), (0.0, 1.4), (0.3, 0.75))):
+            m.cyl("t_wood_old", (c.x + dx, c.y - 0.82, fl + z), 0.022, 1.64, sides=8, rot=Matrix.Rotation(-math.pi / 2, 4, 'X'))
+            col = cloth[(i * 3 + k) % len(cloth)]
+            m.cyl(col, (c.x + dx, c.y - 0.62, fl + z), 0.04, 1.24, sides=10, rot=Matrix.Rotation(-math.pi / 2, 4, 'X'))  # folded over the bar
+            for sx in (-1, 1):
+                m.box(col, (c.x + dx + sx * 0.035, c.y, fl + z - 0.13), (0.015, 1.24, 0.26))  # hanging down each side
+                m.box("t_white", (c.x + dx + sx * 0.044, c.y, fl + z - 0.22), (0.003, 1.24, 0.025))  # a trim stripe
+        cols.append((c.x, c.y, fl + 0.75, 1.2, 1.7, 1.5))
     for c in saddles:
         m.box("t_wood_old", (c.x, c.y, fl + 0.06), (1.9, 0.9, 0.12))                     # platform
         for dx in (-0.48, 0.48):
