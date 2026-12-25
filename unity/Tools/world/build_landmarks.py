@@ -6176,8 +6176,22 @@ def lm_busdepot_in(m):
         m.box("g_gold", (0, y - 0.98, 0.245), (40, 0.12, 0.01))             # painted safety line at the kerb edge
         m.box("c_concrete", (0, y - 1.13, 0.12), (40, 0.06, 0.25))           # a raised kerb lip
         for x in range(-18, 19, 6):
-            m.cyl("t_iron", (x, y, 0.2), 0.12, 3.6, sides=8)
+            m.cyl("t_iron", (x, y, 0.2), 0.12, 3.6, sides=16)
+            # B1295: a bolted base plate, a collar and a cross beam with brackets under the canopy (the posts
+            # stood as bare black sticks into a striped sheet in Unity run 51701679494)
+            m.box("t_steel", (x, y, 0.255), (0.42, 0.42, 0.03))
+            for bx, by in ((-0.15, -0.15), (0.15, -0.15), (-0.15, 0.15), (0.15, 0.15)):
+                m.cyl("t_steel", (x + bx, y + by, 0.27), 0.025, 0.03, sides=6)
+            m.cyl("t_steel", (x, y, 0.27), 0.16, 0.1, sides=16, r1=0.13)
+            m.box("t_iron", (x, y, 3.66), (0.2, 4.4, 0.18))
+            for e in (-1, 1):
+                rod(m, "t_iron", (x, y, 3.1), (x, y + e * 1.1, 3.6), 0.04, 0.04, sides=6)
         m.box("t_corr", (0, y, 3.9), (42, 4.6, 0.15))
+        m.box("t_trim", (0, y, 3.81), (41.8, 4.5, 0.03))                   # a smooth painted soffit
+        for e in (-1, 1):                                                  # fascia along both edges
+            m.box("t_white", (0, y + e * 2.32, 3.86), (42.1, 0.08, 0.3))
+        for x in (-15.0, -9.0, -3.0, 3.0, 9.0, 15.0):                       # strip lights under the canopy
+            m.box("lamp_bulb", (x, y, 3.79), (2.4, 0.16, 0.03))
         for x in (-12, 0, 12):
             m.box("t_white", (x, y - 4.4, 0.02), (0.15, 6, 0.01))
         benches(m, -14.0, y, 0.24, 3, gap=14.0)
@@ -6227,9 +6241,10 @@ def lm_busdepot_in(m):
         y = -18 + 9 * k
         for i, x in enumerate((-12, 0, 12)):
             m.cyl("t_iron", (x - 2.0, y + 0.9, 0.24), 0.05, 2.8, sides=6)
-            m.box("t_blue", (x - 2.0, y + 0.88, 2.8), (2.0, 0.06, 0.6))
+            m.box("t_white", (x - 2.0, y + 0.88, 2.8), (2.1, 0.05, 0.7))       # B1295: a white frame round the sign
+            m.box("t_blue", (x - 2.0, y + 0.88, 2.8), (1.96, 0.07, 0.56))
             # bay numbers as words: text() has no digits (they showed as gaps)
-            text(m, "BAY " + BAY_WORDS[k * 3 + i], x - 2.0, y + 0.84, 2.8, 0.2, "t_white", depth=0.01)
+            text(m, "BAY  " + BAY_WORDS[k * 3 + i], x - 2.0, y + 0.835, 2.8, 0.22, "t_white", depth=0.012)
     # second pass: the plain ceiling gets steel beams with a lit strip between each pair, and painted ceiling
     # hangers for the departure signs
     for k in range(8):

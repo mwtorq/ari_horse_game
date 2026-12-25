@@ -714,109 +714,109 @@
   },
   {
    "model": "LmBusDepot",
-   "text": "BAY EIGHT",
-   "ink": "t_white",
-   "back": "t_iron",
-   "hgt": 0.2,
-   "turned": false,
-   "contrast": 13.88
-  },
-  {
-   "model": "LmBusDepot",
-   "text": "BAY ELEVEN",
-   "ink": "t_white",
-   "back": "t_iron",
-   "hgt": 0.2,
-   "turned": false,
-   "contrast": 13.88
-  },
-  {
-   "model": "LmBusDepot",
-   "text": "BAY FIVE",
-   "ink": "t_white",
-   "back": "t_iron",
-   "hgt": 0.2,
-   "turned": false,
-   "contrast": 13.88
-  },
-  {
-   "model": "LmBusDepot",
-   "text": "BAY FOUR",
-   "ink": "t_white",
-   "back": "t_iron",
-   "hgt": 0.2,
-   "turned": false,
-   "contrast": 13.88
-  },
-  {
-   "model": "LmBusDepot",
-   "text": "BAY NINE",
-   "ink": "t_white",
-   "back": "t_iron",
-   "hgt": 0.2,
-   "turned": false,
-   "contrast": 13.88
-  },
-  {
-   "model": "LmBusDepot",
-   "text": "BAY ONE",
+   "text": "BAY  EIGHT",
    "ink": "t_white",
    "back": "t_blue",
-   "hgt": 0.2,
+   "hgt": 0.22,
    "turned": false,
    "contrast": 7.63
   },
   {
    "model": "LmBusDepot",
-   "text": "BAY SEVEN",
-   "ink": "t_white",
-   "back": "t_iron",
-   "hgt": 0.2,
-   "turned": false,
-   "contrast": 13.88
-  },
-  {
-   "model": "LmBusDepot",
-   "text": "BAY SIX",
-   "ink": "t_white",
-   "back": "t_iron",
-   "hgt": 0.2,
-   "turned": false,
-   "contrast": 13.88
-  },
-  {
-   "model": "LmBusDepot",
-   "text": "BAY TEN",
-   "ink": "t_white",
-   "back": "t_iron",
-   "hgt": 0.2,
-   "turned": false,
-   "contrast": 13.88
-  },
-  {
-   "model": "LmBusDepot",
-   "text": "BAY THREE",
+   "text": "BAY  ELEVEN",
    "ink": "t_white",
    "back": "t_blue",
-   "hgt": 0.2,
+   "hgt": 0.22,
    "turned": false,
    "contrast": 7.63
   },
   {
    "model": "LmBusDepot",
-   "text": "BAY TWELVE",
+   "text": "BAY  FIVE",
    "ink": "t_white",
-   "back": "t_iron",
-   "hgt": 0.2,
+   "back": "t_blue",
+   "hgt": 0.22,
    "turned": false,
-   "contrast": 13.88
+   "contrast": 7.63
   },
   {
    "model": "LmBusDepot",
-   "text": "BAY TWO",
+   "text": "BAY  FOUR",
    "ink": "t_white",
    "back": "t_blue",
-   "hgt": 0.2,
+   "hgt": 0.22,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmBusDepot",
+   "text": "BAY  NINE",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.22,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmBusDepot",
+   "text": "BAY  ONE",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.22,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmBusDepot",
+   "text": "BAY  SEVEN",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.22,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmBusDepot",
+   "text": "BAY  SIX",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.22,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmBusDepot",
+   "text": "BAY  TEN",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.22,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmBusDepot",
+   "text": "BAY  THREE",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.22,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmBusDepot",
+   "text": "BAY  TWELVE",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.22,
+   "turned": false,
+   "contrast": 7.63
+  },
+  {
+   "model": "LmBusDepot",
+   "text": "BAY  TWO",
+   "ink": "t_white",
+   "back": "t_blue",
+   "hgt": 0.22,
    "turned": false,
    "contrast": 7.63
   },
