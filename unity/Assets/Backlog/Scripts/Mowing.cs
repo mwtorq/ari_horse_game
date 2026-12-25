@@ -7,7 +7,7 @@ namespace Backlog
 {
     /// <summary>
     /// Mowing (backlog B245, older asks B64 and D1): buy the push reel mower at Mark's Equipment for 10 coins, then
-    /// on foot on the ranch press Mow and walk. The tall grass and wildflowers under the mower are cut down to lawn,
+    /// on foot on the ranch pick Mow on the three-dot list (B1509) and walk. The tall grass and wildflowers under the mower are cut down to lawn,
     /// and grow back three game days later. Mowed ground is saved per profile in 9 m blocks (a bit per 2.3 m patch).
     /// The mower model (Resources/Backlog/ReelMower, from Tools/blender/build_mower.py) is loaded only when mowing.
     /// Adds itself to the player when the ranch scene loads.
@@ -15,6 +15,8 @@ namespace Backlog
     public class Mowing : MonoBehaviour
     {
         public const string ItemId = "mower";
+        /// <summary>Row on the three-dot list (the user, Dec 25: "mow button should be under ellipses", B1509).</summary>
+        public const int MenuRow = 15;
         public const int RegrowDays = 3;
         const int Patch = 4, Block = 4;             // detail cells per patch, patches per block side
         const string ListKey = "mow_list", BitsKey = "mow_bits_", DayKey = "mow_day_";
@@ -271,23 +273,17 @@ namespace Backlog
 
         // ------------------------------------------------------------------ button
 
-        static Rect ButtonRect()
-        {
-            // Left side, below the Talk (RanchQuests, +1.25) and Hire (Stablehands, +2.5) slots, clear of the action column.
-            float h = Mathf.Max(44f, Ranch.RanchHud.ButtonBase * 0.12f);
-            return new Rect(h * 0.5f, GameScreen.height * 0.42f + h * 3.75f, h * 2.3f, h);
-        }
-
-        bool Over(Vector2 gui) => (mowing || CanMow) && ButtonRect().Contains(gui);
+        bool Over(Vector2 gui) => Ranch.RanchHud.MenuOpen && (mowing || CanMow) && Ranch.RanchHud.MenuSlot(MenuRow).Contains(gui);
 
         void OnGUI()
         {
-            if (!CanMow && !mowing) return;
+            if (!Ranch.RanchHud.MenuOpen || (!CanMow && !mowing)) return;
             if (button == null) button = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter };
-            button.fontSize = Mathf.RoundToInt(Mathf.Max(13, Ranch.RanchHud.FontBase / 30) * 1.1f);
-            GUI.color = new Color(1f, 1f, 1f, 0.9f);
-            if (Ranch.RanchHud.Button(ButtonRect(), mowing ? "Stop mowing" : "Mow", button))
+            button.fontSize = Mathf.Max(12, Ranch.RanchHud.FontBase / 38);
+            GUI.color = new Color(1f, 1f, 1f, 0.92f);
+            if (Ranch.RanchHud.Button(Ranch.RanchHud.MenuSlot(MenuRow), mowing ? "Stop mowing" : "Mow", button))
             {
+                Ranch.RanchHud.MenuOpen = false;
                 if (mowing) Stop(); else StartMowing();
             }
             GUI.color = Color.white;
