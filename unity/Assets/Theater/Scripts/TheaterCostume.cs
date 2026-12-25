@@ -277,9 +277,9 @@ namespace Theater
             m.subMeshCount = 2;
             m.SetTriangles(main, 0);
             m.SetTriangles(trim, 1);
-            // Texture coordinates projected across the sheet (a velvet repeat about every 0.3 m), for the cloth's pile.
+            // Texture coordinates projected across the sheet (one velvet map, Tools/theater/make_blanket_velvet.py, about every 1.2 m), for the cloth's pile.
             var uv = new List<Vector2>(v.Count);
-            foreach (var p in v) uv.Add(new Vector2((p.x + p.y * 0.5f) / 0.3f, p.z / 0.3f));
+            foreach (var p in v) uv.Add(new Vector2((p.x + p.y * 0.5f) / 1.2f, p.z / 1.2f));
             m.SetUVs(0, uv);
             m.RecalculateNormals();
             m.RecalculateTangents();                        // for the velvet nap normal map
