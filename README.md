@@ -993,8 +993,8 @@ Use those only for testing a branch.
   In the evening (6 PM to 7:30 PM) about one in four travelers still out makes camp by the road instead of riding off: they ride to a flat spot 8 to 15 m off the road, get off, leave the horse standing to graze, lay the bedroll out flat, take off a riding helmet and sit on the bedroll by a small campfire with a soft, flickering glow, where you can ride up and talk as usual, and the camp is packed up out of sight once you ride far away, or by 10 PM at the latest.
   Ride or walk up and press **Talk**: **Buy** apples, sugar cubes, spring water, power grain or elixirs from their saddlebags;
   **Sell** them herbs, mushrooms, flowers, firewood and other finds for more than a shop pays;
-  **News** for a tip about the land;
-  and an **Errand**: carry a letter or parcel to a named person, who pays you when you hand it over (any day),
+  **News** for a tip about the land, with the way there told from where you stand (never directions to the place you are in);
+  and an **Errand**: carry a letter or parcel to a named person, told which way they are from you, who pays you when you hand it over (any day),
   or bring a few gathered things to a traveler, who waits by the road until evening.
   Errands show in the Tasks list.
   Their talk varies, so two travelers rarely say the same thing: hellos by time of day, trade and season, a line about where each is headed or what they carry, and news tips that name over 50 places on the map.
