@@ -11,8 +11,12 @@ namespace GameSound
     /// and nostrils (RanchHorseFace's breath), and the breaths fade and slow as the horse cools over about half a
     /// minute. While cooling, and now and then at a relaxed walk, it gives a fluttering blow through the nose.
     /// Only the ridden horse and horses within 15 m of the listener are heard; sounds come from the horse's nose,
-    /// from two audio sources made the first time the horse is close, so nothing is allocated while it plays.
+    /// from four audio sources made the first time the horse is close, so nothing is allocated while it plays.
     /// Reads the face by type and member name, like the rest of the sound code.
+    /// Second pass (user, Dec 25, 2026, B1428: "horse breathing noises are strange - unnatural", "while riding", "and after
+    /// riding"): new, darker recordings of real breaths and fluttering blows; four sources so a breath rings out instead
+    /// of being cut off by the next; quiet breaths at light work and none at rest; the cool-down fades out sooner; each
+    /// breath a little different in pitch, level and timing.
     /// </summary>
     public class HorseBlowing : MonoBehaviour
     {
@@ -86,12 +90,13 @@ namespace GameSound
             bool crossed = phase >= lastPhase ? lastPhase < InhaleStart && phase >= InhaleStart
                                               : lastPhase < InhaleStart || phase >= InhaleStart;
             lastPhase = phase;
-            if (crossed && gait <= 2 && effort > 0.04f) Breath(1f);
+                // Once the horse has cooled most of the way its breathing is too quiet to hear.
+            if (crossed && gait <= 2 && effort > 0.15f) Breath(1f);
 
             // Cooling down: a fluttering blow every 6 to 18 s. Relaxed at a walk: one now and then.
             if (now >= nextSnort)
             {
-                bool cooling = effort > 0.12f && gait <= 2;
+                bool cooling = effort > 0.2f && gait <= 2;
                 nextSnort = now + (cooling ? UnityEngine.Random.Range(6f, 18f) : UnityEngine.Random.Range(35f, 90f));
                 if (cooling) Snort(Mathf.Lerp(0.6f, 0.9f, effort), 0f);
                 else if (gait == 1) Snort(0.55f, 0f);
@@ -136,15 +141,21 @@ namespace GameSound
             // One breath a stride; the timer stops a jump landing or a doubled beat from adding a second one.
             if (Time.time < nextStrideBreath) return;
             nextStrideBreath = Time.time + 0.3f;
-            Breath(footGait >= 4 ? 1f : 0.85f);
+            // A real horse's stride breath is short: a light huff at the canter, a deep one at the gallop. It also
+            // skips one now and then when the horse swallows or settles.
+            if (footGait == 3 && UnityEngine.Random.value < 0.12f) return;
+            Breath(footGait >= 4 ? 0.9f : 0.6f);
         }
 
         /// <summary>One breath, louder and a touch quicker the harder the horse is working.</summary>
         void Breath(float v)
         {
-            float level = Mathf.Lerp(0.18f, 1f, Mathf.Clamp01(effort / 0.7f));
-            if (gait >= 3) level = Mathf.Max(level, 0.55f);
-            Play(SoundBank.PickFirst(BreathKey), volume * 0.8f * v * level, Mathf.Lerp(0.97f, 1.05f, effort), 0f);
+            // Soft at light work and loud only when blowing hard; the level curve is squared so it falls off quickly
+            // as the horse cools.
+            float e = Mathf.Clamp01(effort / 0.8f);
+            float level = Mathf.Lerp(0.08f, 1f, e * e);
+            if (gait >= 3) level = Mathf.Max(level, 0.4f);
+            Play(SoundBank.PickFirst(BreathKey), volume * 0.7f * v * level, Mathf.Lerp(0.94f, 1.02f, effort), UnityEngine.Random.Range(0f, 0.04f));
         }
 
         void Snort(float v, float delay)
@@ -162,13 +173,18 @@ namespace GameSound
             if (!ridden && cam != null)
                 fade = 1f - Mathf.InverseLerp(FadeFrom, Range, Vector3.Distance(cam.transform.position, voices[0].transform.position));
             if (fade <= 0f) return;
-            // Two sources take turns, so a breath can ring out under the next one.
-            var src = voices[nextVoice];
-            nextVoice = (nextVoice + 1) % voices.Length;
+            // Four sources take turns: a free one if there is one, so a breath rings out under the next one.
+            AudioSource src = null;
+            for (int i = 0; i < voices.Length && src == null; i++)
+            {
+                var v2 = voices[(nextVoice + i) % voices.Length];
+                if (!v2.isPlaying) { src = v2; nextVoice = (nextVoice + i + 1) % voices.Length; }
+            }
+            if (src == null) { src = voices[nextVoice]; nextVoice = (nextVoice + 1) % voices.Length; }
             src.Stop();
             src.clip = clip;
-            src.pitch = pitch * (1f + UnityEngine.Random.Range(-0.04f, 0.04f));
-            src.volume = Mathf.Clamp01(v * fade * SoundOut.BusVolume(Bus.Horse) * (1f + UnityEngine.Random.Range(-0.1f, 0.1f)));
+            src.pitch = pitch * (1f + UnityEngine.Random.Range(-0.06f, 0.06f));
+            src.volume = Mathf.Clamp01(v * fade * SoundOut.BusVolume(Bus.Horse) * (1f + UnityEngine.Random.Range(-0.15f, 0.15f)));
             if (delay > 0f) src.PlayDelayed(delay); else src.Play();
         }
 
@@ -179,7 +195,7 @@ namespace GameSound
             if (root == null) root = transform;
             foreach (var t in root.GetComponentsInChildren<Transform>(true))
                 if (t.name.StartsWith("BN_L_Nose", StringComparison.Ordinal)) { nose = t; break; }
-            voices = new AudioSource[2];
+            voices = new AudioSource[4];
             for (int i = 0; i < voices.Length; i++)
             {
                 var go = new GameObject("Blowing" + i);

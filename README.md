@@ -1137,7 +1137,8 @@ Use those only for testing a branch.
 - Hoof beats and footsteps that match the ground, horse breathing (rising with the gait) and voice (whinny, nicker, snort), tack, gate, pump and hay sounds, and background sound per region.
   All CC0.
   **(Checked on device: "sounds is good for now".)**
-- A horse blows hard after work: one breath a stride at a canter or gallop, then hard breaths in time with its belly and nostrils that ease off over about half a minute, and fluttering blows through the nose, heard from the horse you ride and any horse within about 15 m.
+- A horse blows hard after work: a short breath with most strides at a canter or gallop, then hard breaths in time with its belly and nostrils that soften and stop within about half a minute, and fluttering blows through the nose, heard from the horse you ride and any horse within about 15 m.
+  The breaths are real recordings of a horse, dark and soft rather than whistly, each one a little different in pitch, level and timing, and a breath rings out instead of being cut off by the next.
   See [`unity/Assets/Sound/README.md`](unity/Assets/Sound/README.md).
 
 ### App
