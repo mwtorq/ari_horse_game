@@ -1,0 +1,3 @@
+## backlog: Open
+
+| B1481 | Builds page: an artifact page that lists recent IPA and APK builds, newest first, with links and what each covers | built, awaiting your check | User → coordinator | 2026-12-25 | User: "Add an artifact page tracking and linking to recent ipa and apk builds, latest at top" and "Detail what each covers". Each build lists its PRs and a plain line for every feature or fix in it, with download and run links. User (2:26 PM CST): "Show on builds page when each build was generated (apk and ipa separate)": each build now shows separate generated times for its IPA and APK, or says building, skipped, cancelled or failed. Page live at 2:21 PM CST (https://claude.ai/artifact/9fjyQVVP9euPpScCc4Yyy5). Owner: thread "Watch builds and cut main PRs". | B1482 |
