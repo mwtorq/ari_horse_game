@@ -254,12 +254,18 @@ namespace Opening.EditorTools
             var mat = SavedMat("Frame_Mat", new Color(0.86f, 0.83f, 0.76f), 0.1f, null);
             Print(root, "then", new Vector3(-0.55f, 1.6f, wallZ), 0.78f, 0.52f, wood, mat);
             Print(root, "lesson", new Vector3(0.38f, 1.5f, wallZ), 0.46f, 0.32f, wood, mat);
+            // A black-and-white print of the skyline on the long wall by the lamp, which was bare in the wide shot
+            // (B1151). Made from the game's own rendered city view (Tools/opening/build_nyc_view.py).
+            float sideX = m.roomMax != null && m.roomMax.Length >= 3 ? m.roomMax[0] - 0.012f : 2.69f;
+            var black = SavedMat("Frame_Black", new Color(0.035f, 0.033f, 0.03f), 0.3f, null);
+            var g = Print(root, "skyline", new Vector3(sideX, 1.58f, 2.25f), 1.05f, 0.6f, black, mat);
+            if (g != null) g.localRotation = Quaternion.Euler(0f, 90f, 0f);    // its face (-z) toward the room (-x)
         }
 
-        static void Print(Transform root, string photo, Vector3 at, float w, float h, Material wood, Material mat)
+        static Transform Print(Transform root, string photo, Vector3 at, float w, float h, Material wood, Material mat)
         {
             var tex = Resources.Load<Texture2D>("Opening/" + photo);
-            if (tex == null) { Debug.LogWarning("[Opening] no photo " + photo + " for the wall"); return; }
+            if (tex == null) { Debug.LogWarning("[Opening] no photo " + photo + " for the wall"); return null; }
             var pic = SavedMat("Print_" + photo, Color.white, 0.25f, tex);
             // Crop the wide painting to the frame's shape, centred.
             float want = (w - 0.12f) / (h - 0.12f), have = tex.width / (float)tex.height;
@@ -276,6 +282,7 @@ namespace Opening.EditorTools
             frame.GetComponent<Renderer>().sharedMaterial = wood;
             Quad(g, "Mat", w - 0.05f, h - 0.05f, -0.0255f, mat);
             Quad(g, "Photo", w - 0.12f, h - 0.12f, -0.026f, pic);
+            return g;
         }
 
         static void Quad(Transform parent, string name, float w, float h, float z, Material m)

@@ -1,0 +1,2 @@
+## backlog: Open
+| B1151 | Opening apartment: the long wall by the lamp was bare in the wide shot | built, in a PR into ongoing (opening thread) | Opening thread (raising the opening toward 100%) | 2026-12-25 | OpeningSetBuilder.WallPhotos hangs a black-framed black-and-white skyline print (Resources/Opening/skyline.jpg, a crop of the game's own rendered city view) on the +x wall at z 2.25. | B1150 |
