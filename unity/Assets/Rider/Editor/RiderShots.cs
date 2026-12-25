@@ -79,7 +79,29 @@ namespace Rider.EditorTools
                             swing.PoseForStill(rock, t);
                             cam.transform.position = chest + fwd * -3.0f + Vector3.up * 0.25f;
                             cam.transform.LookAt(chest + Vector3.up * 0.1f);
+                            // Stills render several times in one editor frame, and skinning is worked out once a frame,
+                            // so the body would keep its first pose: bake the posed body into plain meshes for this still.
+                            var baked = new System.Collections.Generic.List<GameObject>();
+                            var skins = go.GetComponentsInChildren<SkinnedMeshRenderer>();
+                            foreach (var smr in skins)
+                            {
+                                if (!smr.enabled || !smr.gameObject.activeInHierarchy) continue;
+                                var m = new Mesh();
+                                smr.BakeMesh(m);
+                                var b = new GameObject("BakedPose");
+                                b.transform.SetParent(smr.transform, false);
+                                b.AddComponent<MeshFilter>().sharedMesh = m;
+                                b.AddComponent<MeshRenderer>().sharedMaterials = smr.sharedMaterials;
+                                smr.enabled = false;
+                                baked.Add(b);
+                            }
                             render(cam, Path.Combine(dir, $"pick-swing-girl-{pname}.png"));
+                            foreach (var b in baked)
+                            {
+                                b.transform.parent.GetComponent<SkinnedMeshRenderer>().enabled = true;
+                                UnityEngine.Object.DestroyImmediate(b.GetComponent<MeshFilter>().sharedMesh);
+                                UnityEngine.Object.DestroyImmediate(b);
+                            }
                         }
                         swing.PutAway();
                         UnityEngine.Object.DestroyImmediate(swing);
