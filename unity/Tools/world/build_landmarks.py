@@ -4098,17 +4098,34 @@ def ice_rink(m):
                 m.cyl("t_wood", (x + ex, y + ey, 0.2), 0.035, 0.42, sides=8)
     # cocoa stand (B1270: was a plain red box): an oak carcass with a red painted front and a worn top
     m.box("t_wood", (hx1 - 0.5, -16.5, 0.75), (0.6, 2.4, 1.1))
-    m.box("t_red", (hx1 - 0.81, -16.5, 0.72), (0.02, 2.1, 0.8))
+    # B1461: the red front was a flat sheet in Unity: two raised oak panels in red-painted frames with gilt beads
+    for e in (-0.55, 0.55):
+        m.box("t_red", (hx1 - 0.81, -16.5 + e, 0.72), (0.02, 1.02, 0.8))
+        m.box("t_wood_old", (hx1 - 0.825, -16.5 + e, 0.72), (0.02, 0.8, 0.58))
+        for dz in (-0.3, 0.3):
+            m.box("g_gold", (hx1 - 0.838, -16.5 + e, 0.72 + dz), (0.01, 0.84, 0.02))
+        for dy in (-0.41, 0.41):
+            m.box("g_gold", (hx1 - 0.838, -16.5 + e + dy, 0.72), (0.01, 0.02, 0.62))
     m.box("t_trim", (hx1 - 0.82, -16.5, 0.28), (0.03, 2.4, 0.12))
     m.box("t_wood_old", (hx1 - 0.52, -16.5, 1.32), (0.72, 2.5, 0.05))
     m.cyl("t_iron", (hx1 - 0.5, -16.0, 1.3), 0.2, 0.45, sides=10)
+    # B1461 (Unity stills: six flat blue boxes): a steel locker bank on an oak plinth with a sloped top, each door
+    # a pressed panel with a lighter frame, six louvres, a steel handle and a name card, and doors in slightly
+    # different blues so it reads as worn paint
+    m.box("t_wood_old", (3.0 + 2.5 * 0.55, hy0 + 0.3, 0.26), (6 * 0.55 + 0.06, 0.52, 0.12))
+    m.box("t_steel", (3.0 + 2.5 * 0.55, hy0 + 0.3, 1.0 + 0.82), (6 * 0.55 + 0.06, 0.54, 0.04))
+    m.box("t_steel", (3.0 + 2.5 * 0.55, hy0 + 0.22, 1.0 + 0.9), (6 * 0.55 + 0.06, 0.36, 0.12), rot=(math.radians(-25), 0, 0))
     for k in range(6):
-        m.box("t_blue", (3.0 + k * 0.55, hy0 + 0.3, 1.0), (0.5, 0.5, 1.6))
-        lx_ = 3.0 + k * 0.55                                              # locker doors: vents, a handle, a dark seam
-        for v in range(3):
-            m.box("g_black", (lx_, hy0 + 0.555, 1.6 + v * 0.06), (0.3, 0.01, 0.02))
-        m.box("t_iron", (lx_ + 0.15, hy0 + 0.56, 1.1), (0.03, 0.02, 0.12))
-        m.box("g_black", (lx_ + 0.275, hy0 + 0.553, 1.0), (0.012, 0.01, 1.6))
+        lx_ = 3.0 + k * 0.55
+        door = ("t_blue", "t_drum", "t_blue", "t_blue", "t_drum", "t_blue")[k]
+        m.box("t_steel", (lx_, hy0 + 0.3, 1.06), (0.53, 0.5, 1.5))                 # carcass
+        m.box(door, (lx_, hy0 + 0.552, 1.06), (0.5, 0.012, 1.46))                  # door
+        m.box("t_steel", (lx_, hy0 + 0.56, 1.06), (0.4, 0.006, 1.28))              # pressed panel frame
+        m.box(door, (lx_, hy0 + 0.564, 1.06), (0.36, 0.006, 1.22))
+        for v in range(6):                                                         # louvres: steel lips, not black slots
+            m.box("t_steel", (lx_, hy0 + 0.570, 1.511 + v * 0.035), (0.26, 0.01, 0.008))
+        m.box("t_steel", (lx_ + 0.16, hy0 + 0.575, 1.06), (0.03, 0.02, 0.16))      # handle
+        m.box("t_white", (lx_, hy0 + 0.571, 1.32), (0.12, 0.004, 0.05))           # name card
     for q in range(3):
         m.cyl("t_white", (hx1 - 0.6, -16.9 + q * 0.22, 1.32), 0.045, 0.1, sides=8)   # paper cups by the urn
     for k in range(6):                                                    # string lights across the front

@@ -335,7 +335,8 @@ Each sport has a venue out in the countryside, with a host:
   - Pilasters, framed posters and brass sconces with lit globes stand between them under the balcony, and the runner has a dark border.
   - The four tower lobbies (Liberty Tower, Harbor Point, Crown Hotel, Downtown Office Tower) and the City Museum halls have darker grout and small slate diamonds in their stone floors.
   - The Post Office hall floor has dark slate diamonds at the tile corners and darker grout, and each clerk window is lettered STAMPS, PARCELS, LETTERS, MONEY or INQUIRIES.
-  - The Ice Rink's skate hut has lockers with vents, handles and door seams, paper cups by the cocoa urn, and clear front windows.
+  - The Ice Rink's skate hut has a steel locker bank on an oak plinth with a sloped top, pressed door panels, steel louvres, handles and name cards, paper cups by the cocoa urn, and clear front windows.
+  - Its cocoa stand's red front has two raised oak panels with gilt beads.
   - Its skate counter has a worn oak top, framed front panels, a till and a boot-size card, and its cocoa menu is an oak-framed chalkboard reading COCOA.
   - Its skate matting is ribbed brown rubber.
   - Its walls have a panelled oak dado under warm cream plaster with a picture rail, instead of rough planks floor to ceiling, and the lacing benches stand on turned legs beside ribbed rubber matting.
