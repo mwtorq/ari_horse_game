@@ -2951,8 +2951,38 @@ def arena_inside(m, name, ax, ay, z):
         hx = ax + sd * 13.4
         m.box("t_iron", (hx + sd * 1.4, ay + 1.0, z + 1.8), (0.3, 0.3, 3.6))
         m.beam("t_iron", (hx + sd * 1.4, ay + 1.0, z + 3.6), (hx + sd * 0.2, ay + 1.0, z + 3.4), 0.12)
-        m.box("t_glass", (hx + sd * 0.15, ay + 1.0, z + 3.4), (0.05, 1.8, 1.05))
-        m.cyl("g_orange", (hx - sd * 0.25, ay + 1.0, z + 3.05), 0.23, 0.03, sides=12)
+        # B1390 (Unity still: a black board and bare lines): a clear backboard in a white frame with the shooter's
+        # square, a ring with a net, and painted keys, free-throw circles and three-point arcs on the maple
+        m.box("t_white", (hx + sd * 0.15, ay + 1.0, z + 3.4), (0.05, 1.86, 1.11))
+        m.box("t_pane", (hx + sd * 0.12, ay + 1.0, z + 3.4), (0.02, 1.76, 1.01))
+        for e in (-1, 1):
+            m.box("t_white", (hx + sd * 0.1, ay + 1.0 + e * 0.29, z + 3.25), (0.02, 0.05, 0.45))
+        m.box("t_white", (hx + sd * 0.1, ay + 1.0, z + 3.45), (0.02, 0.63, 0.05))
+        m.box("t_white", (hx + sd * 0.1, ay + 1.0, z + 3.05), (0.02, 0.63, 0.05))
+        for q in range(16):                                              # an open orange ring
+            a_ = 2 * math.pi * q / 16
+            m.box("g_orange", (hx - sd * 0.25 + 0.22 * math.cos(a_), ay + 1.0 + 0.22 * math.sin(a_), z + 3.05),
+                  (0.03, 0.095, 0.03), rot=(0, 0, a_))
+        for q in range(10):                                                # the net
+            a_ = 2 * math.pi * q / 10
+            rod(m, "t_white", (hx - sd * 0.25 + 0.22 * math.cos(a_), ay + 1.0 + 0.22 * math.sin(a_), z + 3.05),
+                (hx - sd * 0.25 + 0.13 * math.cos(a_ + 0.5), ay + 1.0 + 0.13 * math.sin(a_ + 0.5), z + 2.65), 0.008, 0.008, sides=4)
+        m.box("t_iron", (hx + sd * 1.4, ay + 1.0, z + 0.25), (1.2, 1.4, 0.5))    # padded stanchion base
+        m.box("t_blue", (hx + sd * 1.4, ay + 1.0, z + 0.52), (1.24, 1.44, 0.06))
+        kx = ax + sd * 14.0 - sd * 5.8                                   # the key: painted lane to the free-throw line
+        m.box("t_red", (ax + sd * (14.0 - 5.8 / 2), ay + 1.0, z + 0.066), (5.8, 4.9, 0.008))
+        m.box("t_white", (kx, ay + 1.0, z + 0.068), (0.06, 4.9, 0.008))
+        for e in (-1, 1):
+            m.box("t_white", (ax + sd * (14.0 - 5.8 / 2), ay + 1.0 + e * 2.45, z + 0.068), (5.8, 0.06, 0.008))
+        for q in range(24):                                              # free-throw circle and three-point arc
+            a_ = math.pi * (q + 0.5) / 24 - math.pi / 2
+            m.box("t_white", (kx - sd * 1.8 * math.cos(a_), ay + 1.0 + 1.8 * math.sin(a_), z + 0.068),
+                  (0.06, 0.25, 0.008), rot=(0, 0, -sd * a_))
+        for q in range(36):
+            a_ = math.pi * (q + 0.5) / 36 - math.pi / 2
+            px_, py_ = ax + sd * 12.6 - sd * 6.75 * math.cos(a_), 6.75 * math.sin(a_)
+            if abs(py_) < 6.6:
+                m.box("t_white", (px_, ay + 1.0 + py_, z + 0.068), (0.06, 0.62, 0.008), rot=(0, 0, -sd * a_))
         m.box("t_red", (hx + sd * 2.2, ay + 1.0, z + 0.5), (0.6, 6.0, 1.0))      # padded wall
     # stands down both long sides and the far end
     for sd in (-1, 1):
