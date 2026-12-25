@@ -1191,6 +1191,8 @@ namespace World.EditorTools
             var state = new byte[nx, nz];                    // 0 unknown, 1 reached, 2 blocked
             var queue = new Queue<Vector2Int>();
             bool roofedAnywhere = false;
+            var blockers = new Dictionary<string, int>();      // what stopped the walker, for the log
+            var rises = new int[100];                          // steps too high to climb, in 0.1 m
 
             bool Stand(int si, int sk, float fromY, bool start, out float sy)
             {
@@ -1199,11 +1201,15 @@ namespace World.EditorTools
                 float top = start ? box.max.y + 2f : fromY + 1.2f;
                 float reach = start ? box.size.y + 40f : 1.2f + 1.5f;
                 if (!Physics.Raycast(new Vector3(x, top, z), Vector3.down, out RaycastHit hit, reach, ~0, QueryTriggerInteraction.Ignore)) return false;
-                if (!start && hit.point.y - fromY > climb) return false;
+                if (!start && hit.point.y - fromY > climb) { rises[Mathf.Clamp(Mathf.RoundToInt((hit.point.y - fromY) * 10f), 0, 99)]++; return false; }
                 var low = hit.point + Vector3.up * (radius + climb + 0.05f);
                 var high = hit.point + Vector3.up * (tall - radius + 0.1f);
                 foreach (var oc in Physics.OverlapCapsule(low, high, radius, ~0, QueryTriggerInteraction.Ignore))
-                    if (!(oc is TerrainCollider)) return false;
+                    if (!(oc is TerrainCollider))
+                    {
+                        if (!start) { string key = oc.name + (own.Contains(oc) ? "" : " (not the building's)"); blockers[key] = blockers.TryGetValue(key, out int nb) ? nb + 1 : 1; }
+                        return false;
+                    }
                 sy = hit.point.y;
                 return true;
             }
@@ -1254,7 +1260,9 @@ namespace World.EditorTools
                 for (int k = 0; k < nz; k++)
                     if (state[i, k] == 1) { reached++; highest = Mathf.Max(highest, floorY[i, k]); lowest = Mathf.Min(lowest, floorY[i, k]); }
             return (roofedAnywhere ? "no way in to a room" : "no way in (solid, or only an open porch)")
-                + $"; walked {reached} spots round it, floors {lowest - b.position.y:F2} to {highest - b.position.y:F2} m against its base";
+                + $"; walked {reached} spots round it, floors {lowest - b.position.y:F2} to {highest - b.position.y:F2} m against its base"
+                + "; stopped by " + string.Join(", ", blockers.OrderByDescending(q => q.Value).Take(4).Select(q => $"{q.Key} x{q.Value}"))
+                + "; steps too high: " + string.Join(", ", Enumerable.Range(0, 100).Where(r => rises[r] > 0).OrderByDescending(r => rises[r]).Take(4).Select(r => $"{r / 10f:F1} m x{rises[r]}"));
         }
 
         static void WinterPondShots(string dir)
