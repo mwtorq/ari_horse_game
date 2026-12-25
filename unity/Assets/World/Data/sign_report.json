@@ -103,16 +103,6 @@
   },
   {
    "model": "LM_Cinema",
-   "text": "CANDY  POPCORN",
-   "ink": "t_red",
-   "back": "t_white",
-   "hgt": 0.34,
-   "turned": false,
-   "blocked": false,
-   "contrast": 6.39
-  },
-  {
-   "model": "LM_Cinema",
    "text": "MAJESTIC",
    "ink": "lamp_bulb",
    "back": "t_red",
@@ -139,6 +129,16 @@
    "turned": false,
    "blocked": false,
    "contrast": 10.58
+  },
+  {
+   "model": "LM_Cinema",
+   "text": "REFRESHMENTS",
+   "ink": "t_red",
+   "back": "t_white",
+   "hgt": 0.34,
+   "turned": false,
+   "blocked": false,
+   "contrast": 6.39
   },
   {
    "model": "LM_Cinema",
