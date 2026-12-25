@@ -180,6 +180,12 @@ def seat(m, x, y, z, yaw=0.0):
     for sx in (-0.27, 0.27):
         m.box("th_iron", (x + sx, y + 0.04, z + 0.36), (0.05, 0.5, 0.72))
     m.box("th_gold", (x, y + 0.32, z + 1.1), (0.46, 0.02, 0.03))       # the brass rim on the back
+    # Shaped like a real upholstered theater chair (plain slabs read as boxes in the front-row stills): a rolled top
+    # on the back, a wood shell behind the back, and wood arm caps.
+    xcyl(m, "th_seat", x - 0.24, x + 0.24, y + 0.31, z + 1.07, 0.055, sides=6)
+    m.box("th_wood", (x, y + 0.335, z + 0.76), (0.5, 0.03, 0.6), rot=(math.radians(-8), 0, 0))
+    for sx in (-0.27, 0.27):
+        m.box("th_wood", (x + sx, y + 0.0, z + 0.74), (0.075, 0.44, 0.04))
 
 
 _CROWD = None
