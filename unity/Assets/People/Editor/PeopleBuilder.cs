@@ -163,6 +163,8 @@ namespace People.EditorTools
                     relax.relaxFingers = false;
                     relax.Capture();
                 }
+                // Strand cards on the named townsfolk's hair shells (B1450); the background people's Rocketbox hair is cards already.
+                if (!bg) HairCards.Add(go, Gen, Art);
                 CullWhenSmall(go);
                 PrefabUtility.SaveAsPrefabAsset(go, $"{PrefabDir}/{(bg ? "Background_" : "Townsfolk_")}{p.name}.prefab");
                 UnityEngine.Object.DestroyImmediate(go);
@@ -236,7 +238,8 @@ namespace People.EditorTools
                 m.renderQueue = (int)RenderQueue.AlphaTest;
                 // Soft stroke edges with MSAA (alpha to coverage) on brows, lashes (B642) and Rocketbox hair cards, instead of hard cut lines.
                 if (baseMap != null && (baseMap.Contains("Eyebrow") || baseMap.Contains("Eyelash")
-                        || (baseMap.StartsWith("RB_") && baseMap.Contains("_opacity_col") && !baseMap.Contains("glasses")))
+                        || (baseMap.StartsWith("RB_") && baseMap.Contains("_opacity_col") && !baseMap.Contains("glasses"))
+                        || PeopleImportRules.IsTownHair(System.IO.Path.GetFileNameWithoutExtension(baseMap)))
                     && m.HasProperty("_AlphaToMask"))
                     m.SetFloat("_AlphaToMask", 1f);
             }
