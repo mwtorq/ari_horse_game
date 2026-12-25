@@ -3141,9 +3141,9 @@ for k_ in (0, 1, 3, 4):                                  # a picket fence along 
 # the houses, and reeds, stones and a bench at the mere behind the hamlet.
 for u_, v_ in ((-12, 26), (12, 26)):
     put("StreetLamp", Wm_[0] + u_, Wm_[1] + v_, r=0, col=1, y=wmy_ + 0.02)
-for lx_, lz_, mdl_ in ((5.6, 6.8, "Barrel"), (6.4, 5.6, "Barrel"), (-5.8, 6.6, "HayStack")):
-    bx_, bz_ = local((Wm_[0] - 36, Wm_[1] + 27), 90, lx_, lz_)
-    put(mdl_, bx_, bz_, r=float(lx_ * 37 % 360), s=0.6 if mdl_ == "HayStack" else 1.0, col=1, y=wmy_)
+for lx_, lz_, mdl_, sc_ in ((5.8, 6.9, "LogPile", 0.45), (-5.8, 6.6, "HayStack", 0.6), (-6.6, 8.2, "HayStack", 0.45)):
+    bx_, bz_ = local((Wm_[0] - 36, Wm_[1] + 27), 90, lx_, lz_)          # firewood and hay for sale by the store
+    put(mdl_, bx_, bz_, r=float(lx_ * 37 % 360), s=sc_, col=1, y=wmy_)
 for lx_ in (-5.4, 5.4):
     px_, pz_ = local((Wm_[0] + 36, Wm_[1] + 28), -90, lx_, 6.4)
     put("Planter", px_, pz_, r=-90, col=1, y=wmy_ + 0.02)
@@ -3151,13 +3151,13 @@ for u_, v_, f_ in ((-24, 12, 90), (24, 14, -90), (-18, 40, 160), (20, 42, 200)):
     gx_, gz_ = local((Wm_[0] + u_, Wm_[1] + v_), f_, 4.2, 6.6)
     put("GardenBed", gx_, gz_, r=f_, col=0, y=wmy_ + 0.02)
 _rwm = np.random.default_rng(1201)
-for k_ in range(22):
+for k_ in range(40):                                             # reed beds with cattails, thickest on the far bank
     th_ = float(_rwm.uniform(0, 2 * math.pi))
     if math.sin(th_) < -0.55:                                   # the south bank, toward the hamlet, stays open
         continue
-    rr_ = float(_rwm.uniform(0.98, 1.12))
-    put("DuneGrass", _wmx + math.cos(th_) * 18 * rr_, _wmz + math.sin(th_) * 12 * rr_, r=float(_rwm.uniform(0, 360)),
-        s=float(_rwm.uniform(0.9, 1.5)), col=0, dy=-0.15)
+    rr_ = float(_rwm.uniform(0.94, 1.1))
+    put("Reeds", _wmx + math.cos(th_) * 18 * rr_, _wmz + math.sin(th_) * 12 * rr_, r=float(_rwm.uniform(0, 360)),
+        s=float(_rwm.uniform(0.8, 1.25)), col=0, dy=-0.1)
 for k_ in range(6):
     th_ = float(_rwm.uniform(0, 2 * math.pi))
     put("BeachRock", _wmx + math.cos(th_) * 18 * 1.04, _wmz + math.sin(th_) * 12 * 1.04, r=float(_rwm.uniform(0, 360)),
