@@ -566,6 +566,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 3:38 AM (B1439):** on foot, the rider can sit on any chair or bench in the game with a Sit button.
 - **Dec 25, 7:19 AM (B1444):** every seat in the game (chairs, benches, sofas, stools, pews, including those built into bigger buildings) can be sat on with Sit, and a Stand up button gets you up.
 - **Dec 25, 9:22 AM (B1449):** on Android, the system Back, Home and app-switch buttons stay visible at the bottom while playing, and the game's buttons sit above them.
+- **Dec 25, 5:34 PM:** The Mow button lives in the three-dot menu, not on the main screen (B1509).
 
 ## 9. Horse care and needs
 
@@ -842,6 +843,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24, 8:20 PM (B1415):** "you should be able to do as many job shifts in a day as you can fit in": the one-shift-a-day limit is gone; shifts fit within each job's hours.
 - **Dec 24, 8:12 PM (B1413):** "--but there was no one to tell these things": every job stop that names a person, animal or thing shows it at the stop, with the marker on it and a button to do the task there; stops that are just places (patrols, tour stops) still finish on arrival.
 - **Dec 24, 8:24 PM (B1422):** "add city job as a farrier": a tenth city job, Farrier at Finn's Farrier, on foot, shoeing a tied horse step by step.
+- **Dec 25, 5:31 PM:** Frank's shop sells a very wide range of plants, plant seeds, vegetables and vegetable seeds (B1508).
 
 ## 13. Rider, character creator and clothes
 
