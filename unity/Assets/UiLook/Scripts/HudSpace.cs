@@ -39,6 +39,9 @@ namespace HorseChapter.UiLook
         /// <summary>Words that were moved off a button this run, for the HUD stills' log.</summary>
         public static int Moves { get; private set; }
 
+        /// <summary>Where each labeled button was last drawn (the CI tap test finds Close by it).</summary>
+        public static readonly System.Collections.Generic.Dictionary<string, Rect> Labeled = new System.Collections.Generic.Dictionary<string, Rect>();
+
         static void Roll()
         {
             // A new frame: the buttons of the last frame are where the buttons are (IMGUI draws each screen in
@@ -106,6 +109,7 @@ namespace HorseChapter.UiLook
         public static void Button(Rect r, string label = null)
         {
             Roll();
+            if (!string.IsNullOrEmpty(label)) Labeled[label] = r;
             if (!Plain || r.width <= 0f || r.height <= 0f) return;
             if (r.xMax < 0f || r.yMax < 0f || r.x > GameScreen.width || r.y > GameScreen.height) return;    // off the screen
             var type = Event.current != null ? Event.current.type : EventType.Repaint;

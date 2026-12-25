@@ -62,15 +62,23 @@ namespace HorseChapter.UiLook.EditorTools
                     string path = Path.Combine(dir, $"hud-{panel.name}-{d.name}.png");
                     if (!global::Ranch.EditorTools.ShotFilter.Want(path)) continue;
                     GameScreen.Simulate(d.w, d.h, d.dpi, d.safe);
+                    tapNow = Taps.Find(t => t.panel == panel.name);
+                    tapWhere = $"{panel.name} on {d.name}";
                     try { panel.show(true); One(cam, d.w, d.h, false, path, false); }
                     catch (Exception e) { Debug.LogWarning($"[HUD] {path} failed: {e}"); }
-                    finally { try { panel.show(false); } catch { } GameScreen.StopSimulating(); }
+                    finally { tapNow = default; try { panel.show(false); } catch { } GameScreen.StopSimulating(); }
                 }
             Debug.Log($"[HUD] words moved off buttons or other words: {HudSpace.Moves}; words still covering: {HudSpace.Overlaps.Count}");
             // An open panel hides everything else (B1424): tested at the last screen size.
             string panelBad = HudSpace.PanelTest();
             Debug.Log($"[HUD] open-panel rule: {(panelBad ?? "a panel hides the other buttons and boxes, and keeps its own")}; hidden in the stills: {HudSpace.HiddenCount}");
             if (panelBad != null) throw new HudOverflowException("open-panel rule: " + panelBad);
+            Debug.Log($"[HUD] tap test: {TapsPassed} tap(s) closed their panel, {TapFails.Count} did not");
+            if (TapFails.Count > 0)
+            {
+                foreach (var o in TapFails) Debug.LogError("[HUD] tap FAIL: " + o);
+                throw new HudOverflowException(TapFails.Count + " panel button(s) did not answer a tap, first: " + TapFails[0]);
+            }
             if (HudSpace.Overlaps.Count > 0)
             {
                 foreach (var o in HudSpace.Overlaps) Debug.LogError("[HUD] words sit on a button or on other words: " + o);
@@ -91,6 +99,33 @@ namespace HorseChapter.UiLook.EditorTools
         /// <summary>Open screens to take stills of (another feature's editor code adds itself from an
         /// [InitializeOnLoadMethod]): show(true) opens the screen, show(false) closes it; the scene's OnGUI draws it.</summary>
         public static readonly List<(string name, Action<bool> show)> Panels = new List<(string name, Action<bool> show)>();
+
+        /// <summary>Taps the CI makes on a panel still (B1473: Memory's Close did nothing on iPhone and Android): after
+        /// the still is drawn, a finger press, a small wobble and a release on the named button, through every
+        /// screen's OnGUI as the game runs them; stillOpen() true afterwards fails the build.</summary>
+        public static readonly List<(string panel, string button, Func<bool> stillOpen)> Taps = new List<(string panel, string button, Func<bool> stillOpen)>();
+        static (string panel, string button, Func<bool> stillOpen) tapNow;
+        static string tapWhere = "";
+        static int TapsPassed;
+        public static readonly List<string> TapFails = new List<string>();
+
+        static void TapTest(Action<EventType, Vector2, Vector2> run)
+        {
+            if (tapNow.panel == null) return;
+            if (!HudSpace.Labeled.TryGetValue(tapNow.button, out Rect r)) { TapFails.Add($"{tapWhere}: no \"{tapNow.button}\" button drawn"); return; }
+            Vector2 at = r.center;
+            Ranch.RanchHud.ForgetPress();
+            // as a phone sends a tap: layout before each event, a press, a finger wobble of a pixel or two, a release
+            run(EventType.Layout, at, Vector2.zero); run(EventType.MouseDown, at, Vector2.zero);
+            run(EventType.Layout, at, Vector2.zero); run(EventType.MouseDrag, at + new Vector2(1f, 2f), new Vector2(1f, 2f));
+            run(EventType.Layout, at, Vector2.zero); run(EventType.Repaint, at, Vector2.zero);
+            run(EventType.Layout, at, Vector2.zero); run(EventType.MouseUp, at + new Vector2(1f, 2f), Vector2.zero);
+            run(EventType.Layout, at, Vector2.zero); run(EventType.Repaint, at, Vector2.zero);
+            bool open = false;
+            try { open = tapNow.stillOpen(); } catch (Exception e) { TapFails.Add($"{tapWhere}: {e.Message}"); return; }
+            if (open) TapFails.Add($"{tapWhere}: a tap on \"{tapNow.button}\" at {at} left it open");
+            else { TapsPassed++; Debug.Log($"[HUD] tap test: {tapWhere}: \"{tapNow.button}\" closed it"); }
+        }
 
         /// <summary>Thrown after the stills when a button label does not fit its button; fails the build (B705).</summary>
         public class HudOverflowException : Exception { public HudOverflowException(string m) : base(m) { } }
@@ -214,6 +249,19 @@ namespace HorseChapter.UiLook.EditorTools
                 }
                 layoutPass = false;
                 if (demo && !noDemo && !talk) Sweep(Path.GetFileNameWithoutExtension(path));
+                TapTest((type, at, delta) =>
+                {
+                    Event.current = new Event { type = type, mousePosition = at, delta = delta, button = 0, clickCount = 1 };
+                    foreach (var mb in UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
+                    {
+                        if (mb == null || !mb.isActiveAndEnabled) continue;
+                        var m = mb.GetType().GetMethod("OnGUI", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                        if (m == null || m.GetParameters().Length != 0) continue;
+                        try { m.Invoke(mb, null); } catch (Exception) { }
+                        GUI.matrix = Matrix4x4.identity;
+                        GUI.color = Color.white;
+                    }
+                });
             }
             finally
             {

@@ -20,9 +20,23 @@ namespace Ranch.EditorTools
             // and the Memory page (B1448: on an Android phone it had no backdrop and clipped buttons)
             panels.RemoveAll(p => p.name == "memory");
             panels.Add(("memory", on => Open<RanchMemoryPanel>(on, ref memory)));
+            // and a tap on each one's Close closes it (B1473: Memory's Close did nothing on iPhone and Android)
+            var taps = HorseChapter.UiLook.EditorTools.HudShots.Taps;
+            taps.RemoveAll(t => t.panel == "memory" || t.panel == "tasks");
+            taps.Add(("memory", "Close", () => IsOpen<RanchMemoryPanel>("open")));
+            taps.Add(("tasks", "Close", () => IsOpen<RanchShop>("tasksOpen")));
         }
 
         static RanchMemoryPanel memory;
+
+        static bool IsOpen<T>(string field) where T : MonoBehaviour
+        {
+            var c = Object.FindFirstObjectByType<T>();
+            if (c == null) throw new System.Exception("no " + typeof(T).Name);
+            var f = typeof(T).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic);
+            if (f == null) throw new System.Exception("no field " + field);
+            return (bool)f.GetValue(c);
+        }
 
         static void Open<T>(bool on, ref T added) where T : MonoBehaviour
         {

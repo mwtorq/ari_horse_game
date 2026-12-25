@@ -1253,6 +1253,7 @@ Use those only for testing a branch.
   - The Memory page has a solid backdrop, readable words and full-size leather buttons on every phone, and names the system it runs on (B1448).
   - Every centered panel stays inside the area clear of the notch and of Android's system bar, so its Close never sits under the Back, Home and Recents buttons (B1459).
   - A button below a finger-scrolled list always answers its tap, because the list no longer adds hidden scroll bar controls that renumbered the buttons after it (B1473: Memory's Close did nothing).
+  - Every button counts a press and a release on the same spot as a tap, and the HUD check taps Close on the Memory page and the Tasks list on every screen size (B1473).
   - Every leather button takes the slice size that fits its own height, so short buttons keep their rounded ends.
 - **World map names stay clear (B1443):** a place's name never sits on another place's square or on another name, and a name with no room is in the list you get by tapping there.
   - The map screen has a solid page behind it, and the "Which place?" chooser has a solid box with its title on top (B1446).
