@@ -81,6 +81,7 @@ You pick its color from all nine classic coats (chestnut, bay, dapple gray, blac
 Then you name yourself, the horse and the farm (Emerald Pasture by default).
 Every option is unlocked from the start.
 The game plays in first person on foot, and the camera pulls back to show you in the saddle when you ride.
+On foot you can sit down: walk up to a chair, bench, stool, sofa or pew anywhere in the game and press Sit, and you sit facing out from it at seated eye height until you press Stand up or walk off.
 
 ### What you do
 A Horse Chapter is about **caring for horses, riding them, competing with them and building up the ranch**, all in one large world that you are free to roam.
