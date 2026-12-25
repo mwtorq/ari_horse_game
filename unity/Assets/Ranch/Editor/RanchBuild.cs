@@ -1101,6 +1101,9 @@ namespace Ranch.EditorTools
             // The picture fills the whole screen, under a camera cut-out too; the HUD keeps clear of it with
             // Screen.safeArea, exactly as it does around the iPhone's notch.
             PlayerSettings.Android.renderOutsideSafeArea = true;
+            // Not full screen: the system's Back, Home and Recents bar stays visible and usable (B1449). Android
+            // only; iOS keeps its own setting.
+            PlayerSettings.Android.startInFullscreen = false;
             // A newer build installs over an older one only with a higher version code and the same signing key.
             int code;
             if (!int.TryParse(Arg("-androidVersionCode"), out code) || code < 1) code = 1;

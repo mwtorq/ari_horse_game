@@ -743,6 +743,12 @@ namespace World
                 }
             }
             ExtraMarkers?.Invoke(ToScreen, u);
+            // the red arrow that marks you is drawn over the names, so no name goes under it (B1443: it hid Central Park)
+            if (v != null && vp.x >= x0 && vp.x <= x0 + span && vp.z >= z0 && vp.z <= z0 + span)
+            {
+                var me = ToScreen(vp.x, vp.z);
+                markerRects.Add(new Rect(me.x - u * 0.8f, me.y - u * 0.8f, u * 1.6f, u * 1.6f));
+            }
             for (int k = -1; k < places.Length; k++)
             {
                 int pi = k < 0 ? picked : k;
@@ -800,11 +806,13 @@ namespace World
             // room (it used to be drawn under the buttons on an upright phone, B512)
             float bh = Mathf.Min(bar - u * 0.6f, u * 1.9f);
             float bw = Mathf.Min(u * 5.2f, (box.width - u * 0.4f) * 0.3f);
-            var closeR = new Rect(box.xMax - bw, area.y + (bar - bh) / 2f, bw, bh);
+            // a small margin from the screen's edge, so Close is never cut off (B1443)
+            var closeR = new Rect(Mathf.Min(box.xMax, area.xMax - u * 0.3f) - bw, area.y + (bar - bh) / 2f, bw, bh);
             var wholeR = new Rect(closeR.x - bw - u * 0.4f, closeR.y, bw, bh);
-            float titleW = wholeR.x - box.x - u * 0.4f;
+            float titleX = Mathf.Max(box.x, area.x + u * 0.3f);       // in from the screen's edge (B1443)
+            float titleW = wholeR.x - titleX - u * 0.4f;
             if (titleW >= title.CalcSize(new GUIContent("World Map")).x)
-                Ranch.RanchHud.Label(new Rect(box.x, area.y + u * 0.2f, titleW, bar - u * 0.4f), "World Map", title);
+                Ranch.RanchHud.Label(new Rect(titleX, area.y + u * 0.2f, titleW, bar - u * 0.4f), "World Map", title);
             // the hidden unlock (B1102, user: "need a secret code ... to unlock all world map landmarks"): tap the
             // title row, left of the buttons, 7 times quickly
             var secretR = new Rect(box.x, area.y, Mathf.Max(0f, wholeR.x - box.x - u * 0.4f), bar);
