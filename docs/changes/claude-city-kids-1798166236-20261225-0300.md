@@ -1,0 +1,2 @@
+## backlog: Open
+| B1416 | More people in the city, especially kids | built, awaiting your check | User → coordinator | 2026-12-24 | "need more people, particularly kids, in the city": walker pool 24 → 32 (3 GB 16 → 22), 8 children who always walk beside a parent (about one grown-up in three by day has a child along; crosses, waits and boards with them); 11 children and 5 watching grown-ups play at the Central Park Pavilion, Public Library and City Museum (PersonWander, home by late afternoon); stills city-life-kids(-before), city-life-street | B1050, B1051 |
