@@ -171,6 +171,10 @@ namespace Ranch.EditorTools
             FreeEditorMemory("before the player build");
             // Every landmark on the map can be entered (B1438): a building the world's enter check found no way into
             // fails the build, after every still is made so the run still shows them.
+            // Sign lettering keeps its full size on every device (B1453).
+            var blur = World.EditorTools.WorldImportRules.SignTextureFailures();
+            if (blur.Count > 0)
+                throw new Exception($"[World] {blur.Count} sign texture(s) would blur: " + string.Join("; ", blur));
             var shut = World.EditorTools.WorldBuilder.EnterFailures;
             if (shut.Count > 0)
                 throw new Exception($"[World] {shut.Count} landmark(s) can't be entered: " + string.Join("; ", shut));

@@ -354,6 +354,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24, 3:05 PM (B1073):** "Make sure all city building steps work", "Adjacent pillars too": every city building's steps and pillars must stand on the ground and lead to its door;
   `unity/Tools/world/check_floating.py` checks the landmark and shop models (floating stone pieces, and an on-foot walk map from the street with the player's 0.35 m step) before their FBX change.
 - **Dec 24, 11:05 PM (B1438):** "all landmarks should be enterable": every landmark in the world, not only in the city, can be entered, and the build checks it.
+- **Dec 25, 9:33 AM (B1454):** the Gem Mine is a large walk-in mine you go into and mine for gems.
+- **Dec 25, 9:34 AM (B1455):** mining for gems needs a pickaxe.
 
 ## 6. Ranch, barn and house
 
@@ -556,6 +558,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25 (B1232):** the HUD check stills fail the build when any words sit on a button or on other words, or two buttons cover each other, at iPhone, iPad and Android sizes held either way, and when the open-panel rule (B1424) breaks.
 - **Dec 25, 3:38 AM (B1439):** on foot, the rider can sit on any chair or bench in the game with a Sit button.
 - **Dec 25, 7:19 AM (B1444):** every seat in the game (chairs, benches, sofas, stools, pews, including those built into bigger buildings) can be sat on with Sit, and a Stand up button gets you up.
+- **Dec 25, 9:22 AM (B1449):** on Android, the system Back, Home and app-switch buttons stay visible at the bottom while playing, and the game's buttons sit above them.
 
 ## 9. Horse care and needs
 
@@ -1089,6 +1092,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24, 9:09 PM (B1426):** "in between": work stays at full pace until the 1:40 AM CST reset, then about three threads keep going on the top items (sign legibility, panel overlays, camera) and the rest pause, so the weekly limit lasts until Dec 31.
 - **Dec 24, 10:17 PM (B1435):** "rule: that can't happen anymore and must be kept realtime up to date": the In progress page must never get messy again, and it is kept current in real time.
 - **Dec 25, 8:49 AM (B1447):** before any message says a PR is open or ready to merge, its live state on GitHub is checked in that same turn, never taken from memory.
+- **Dec 25, 9:56 AM (B1457):** when any time estimate given to the user will be missed, the user is told at once with the new estimate and the reason, and threads report estimate changes to the coordinator right away.
 
 ## 24. Decisions still open
 
