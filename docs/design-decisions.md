@@ -363,6 +363,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 1:42 PM (B1478):** "Main town should be called Wild Oaks now" / "Labels on maps signs etc.": the main town is **Wild Oaks** on the map, the road signs and in all game text; its data name stays "Town".
 - **Dec 25, 1:41 PM (B1479):** "Desert village is a circle?
   Make organized like a small town like the main town": the desert village is a main street with a cross street and lots facing the streets, like Wild Oaks, not a ring round a square.
+- **Dec 25, 2026:** Every trip on the map lands; "No clear ground to arrive on there" is never shown (user: "This is a message that should never happen"; B1510).
 
 ## 6. Ranch, barn and house
 
