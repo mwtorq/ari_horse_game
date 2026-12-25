@@ -2307,6 +2307,40 @@ def tv_tower(m):
     m.cyl("g_gold", (0, 0, 4.62), 4.38, 0.04, sides=20)
     desk(m, -6.0, -3.0, 1.0, w=3.0, d=0.8, h=1.1, mat="t_red", top="t_white", screens=2)
     m.box("t_red", (6.2, 1.0, 1.55), (0.6, 5.0, 1.1))                     # souvenir shop counter and shelves
+    # B1287: the two red counters read as plain boxes in Unity run 51701679494: a steel kick plinth, white-framed
+    # panels and a brass name plate on their visitor sides, a white top on the souvenir counter, and snow globes,
+    # model towers and a postcard stand on it
+    m.box("t_steel", (-6.0, -3.0 - 0.41, 1.08), (3.0, 0.03, 0.16))
+    for q in range(3):
+        px = -7.0 + q * 1.0
+        for dz in (1.28, 1.92):
+            m.box("t_white", (px, -3.0 - 0.415, dz), (0.86, 0.02, 0.05))
+        for e in (-1, 1):
+            m.box("t_white", (px + e * 0.405, -3.0 - 0.415, 1.6), (0.05, 0.02, 0.6))
+    m.box("g_gold", (-6.0, -3.0 - 0.42, 1.98), (1.2, 0.01, 0.14))
+    text(m, "TICKETS", -6.0, -3.0 - 0.43, 1.98, 0.09, "g_black", depth=0.005)
+    m.box("t_white", (6.2, 1.0, 2.13), (0.72, 5.1, 0.06))                       # counter top
+    m.box("t_steel", (6.2 - 0.31, 1.0, 1.08), (0.03, 5.0, 0.16))
+    for q in range(5):
+        py = 1.0 - 2.0 + q * 1.0
+        for dz in (1.28, 1.92):
+            m.box("t_white", (6.2 - 0.315, py, dz), (0.02, 0.86, 0.05))
+        for e in (-1, 1):
+            m.box("t_white", (6.2 - 0.315, py + e * 0.405, 1.6), (0.02, 0.05, 0.6))
+    for q in range(4):                                                         # snow globes
+        gy = -0.8 + q * 0.5
+        m.cyl("t_wood_old", (6.2, gy, 2.16), 0.07, 0.05, sides=10)
+        m.cyl("t_white", (6.2, gy, 2.21), 0.055, 0.03, sides=10)
+        m.cyl("t_pane", (6.2, gy, 2.21), 0.065, 0.12, sides=12, r1=0.03)
+    for q in range(3):                                                         # model towers
+        ty_ = 1.4 + q * 0.4
+        m.cyl("t_steel", (6.2, ty_, 2.16), 0.05, 0.02, sides=8)
+        m.cyl("t_white", (6.2, ty_, 2.18), 0.018, 0.32, sides=8, r1=0.008)
+        m.cyl("t_red", (6.2, ty_, 2.4), 0.04, 0.04, sides=8)
+    m.cyl("t_steel", (6.2, 3.0, 2.16), 0.015, 0.6, sides=6)                    # postcard stand
+    for q in range(3):
+        for e in (-1, 1):
+            m.box(("t_blue", "t_green", "g_orange")[q], (6.2 - e * 0.04, 3.0, 2.3 + q * 0.15), (0.01, 0.14, 0.1))
     shelves(m, 8.4, 1.0, 1.0, w=4.0, h=2.2, axis='y', seed=171)
     lobby_steps(m, 0, -12.0, 3.2, 1.0)
     for k in range(4):
