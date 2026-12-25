@@ -1451,19 +1451,35 @@ namespace Ranch
                             bool calmBefore = nearHorse.Trust >= 0.5f;
                             nearHorse.Befriend(0.1f, 1f);
                             Say(nearHorse.Trust >= 0.999f ? who + " rests its head against you. It will let you ride.  " + RanchWallet.Earn(40, 25)
-                                : nearHorse.Trust >= 0.5f ? (calmBefore ? who + " leans into your hand. Keep going; a treat or hay would hurry it along." : who + " is calm with you now. Keep stroking it.")
+                                : nearHorse.Trust >= 0.5f ? (calmBefore ? who + " leans into your hand. Keep going; a treat, hay or grain from your bag would hurry it along." : who + " is calm with you now. Keep stroking it.")
                                 : who + " lets you stroke its neck.");
                             Did("pet");
                         }
                         GUI.enabled = true;
-                        if (carryingHay && Ranch.RanchHud.Button(ActionRect(1), "Feed hay", buttonStyle))
+                        // Feed it from your arms or your bag (user, Dec 25, 2026, B1410: "you need to be able to give
+                        // hay/treats/grain to wild horses to tame them", "it says that would help, but you can't do it
+                        // now"): hay and grain count for more than a stroke, a treat (the Treat button) most of all.
+                        int bagHay = RanchWallet.Count(RanchTrailCare.Hay), bagGrain = RanchWallet.Count(RanchTrailCare.Grain);
+                        int hayHere = (carryingHay ? hay : 0) + bagHay, grainHere = grain + bagGrain;
+                        if (hayHere > 0 && Ranch.RanchHud.Button(ActionRect(1), "Feed hay (" + hayHere + ")", buttonStyle))
                         {
                             string no = Refused(nearHorse);
                             if (no != null) { Say(no); GUI.color = Color.white; return; }
-                            hay = Mathf.Max(0, hay - 1);
-                            nearHorse.Befriend(0.4f, 1f);
+                            if (carryingHay && hay > 0) hay = Mathf.Max(0, hay - 1); else RanchWallet.Add(RanchTrailCare.Hay, -1);
+                            bool was = nearHorse.Trust >= 0.999f;
+                            nearHorse.Befriend(0.35f, 1f);
                             nearHorse.Eat(6f);
-                            Say(nearHorse.Trust >= 0.999f ? who + " eats from your hand. It will let you ride.  " + RanchWallet.Earn(40, 25) : who + " takes the hay. Stroke it some more, or offer a treat.");
+                            Say(nearHorse.Trust >= 0.999f ? who + " eats from your hand. It will let you ride." + (was ? "" : "  " + RanchWallet.Earn(40, 25)) : who + " takes the hay. Stroke it some more, or offer a treat.");
+                        }
+                        if (grainHere > 0 && Ranch.RanchHud.Button(ActionRect(2), "Feed grain (" + grainHere + ")", buttonStyle))
+                        {
+                            string no = Refused(nearHorse);
+                            if (no != null) { Say(no); GUI.color = Color.white; return; }
+                            if (grain > 0) grain--; else RanchWallet.Add(RanchTrailCare.Grain, -1);
+                            bool was = nearHorse.Trust >= 0.999f;
+                            nearHorse.Befriend(0.3f, 1f);
+                            nearHorse.Eat(4f);
+                            Say(nearHorse.Trust >= 0.999f ? who + " eats the grain from your hand. It will let you ride." + (was ? "" : "  " + RanchWallet.Earn(40, 25)) : who + " takes the grain. Stroke it some more, or offer a treat.");
                         }
                     }
                 }
@@ -1530,7 +1546,7 @@ namespace Ranch
                     if (nearHorse.wild && !nearHorse.Tamed)
                     {
                         bool was = nearHorse.Trust >= 0.999f;
-                        nearHorse.Befriend(0.3f, 1f);
+                        nearHorse.Befriend(0.5f, 1f);          // a treat wins it over fastest (B1410)
                         Say(nearHorse.Trust >= 0.999f ? name + " takes the treat and trusts you now." + (was ? "" : "  " + RanchWallet.Earn(40, 25)) : name + " takes the treat from your hand.");
                     }
                     else
