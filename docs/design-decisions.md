@@ -188,6 +188,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - Dec 24, 7:22 PM CST (B1190, B1193): shop, business and landmark signs use only distinctive display fonts that suit each trade (western wood type, storefront, script, deco, enamel),
   never a plain, generic or typewriter-like face such as Courier (user: "fonts being used on signage are not good - should not be things like Courier, should be more unique fonts only");
   all stay free (SIL OFL or Apache 2.0).
+- **Dec 24, 10:06 PM (B1432):** Asked whether city interiors should match each place's real budget instead of oak, brass and velvet, the user said "no": interiors keep the polished look.
 
 ## 5. World map and places
 
