@@ -338,19 +338,19 @@
    "model": "LM_HorsePlaza",
    "text": "AND RIDER",
    "ink": "g_black",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 7.88
+   "contrast": 10.58
   },
   {
    "model": "LM_HorsePlaza",
    "text": "FOR EVERY HORSE",
    "ink": "g_black",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 7.88
+   "contrast": 10.58
   },
   {
    "model": "LM_HotelTower",
