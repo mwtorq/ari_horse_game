@@ -108,6 +108,19 @@ namespace Ranch
             safeAt = Time.time + 3f;
         }
 
+        /// <summary>After a teleport (map travel, a cave or sea city passage): look straight ahead along yaw, on foot or
+        /// in the saddle, with the camera behind (user rule, Dec 25, 2026, B1477: "when teleporting, you should land
+        /// facing the landmark so you don't have to look around to find it"). The horse's own heading is set by the caller.</summary>
+        public void FaceArrival(float faceYaw)
+        {
+            yaw = faceYaw;
+            pitch = 4f;
+            rideYaw = 0f;
+            ridePitch = 14f;
+            camFocusFresh = true;
+            if (mount == null) ApplyLook();
+        }
+
         void Start()
         {
             body = GetComponent<CharacterController>();
