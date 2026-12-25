@@ -1154,7 +1154,7 @@ TEXT_FONT = {   # the big name signs, each in a distinctive face that suits the 
     "CITY POOL": "fontdiner", "CAROUSEL": "peralta", "FOR EVERY HORSE": "abril", "AND RIDER": "abril",
     "UNION STATION": "cinzel", "PUBLIC LIBRARY": "yeseva", "POLICE": "ranchers", "HALL OF JUSTICE": "cinzel",
     "WELCOME": "yeseva", "HORSE EXPO": "peralta", "HOW THINGS WORK": "fontdiner", "GIFT SHOP": "lobster",
-    "CANDY  POPCORN": "limelight", "SNACKS": "lobster", "SKATE HIRE": "emblema", "BOX OFFICE": "limelight",
+    "REFRESHMENTS": "limelight", "SNACKS": "lobster", "SKATE HIRE": "emblema", "BOX OFFICE": "limelight",
     "TICKETS": "limelight", "MOUNTED PATROL": "yeseva", "MOUNTED UNIT": "yeseva", "STAMPS  PARCELS": "yeseva",
     "TELLERS": "yeseva", "REPTILES": "peralta", "TO THE TOP": "germania", "GATE A": "ranchers", "TO THE PITCH": "ranchers",
 }
@@ -3940,7 +3940,7 @@ def cinema(m):
             m.box("g_gold", (-1.9 + qx * 0.33, cy + qy * 0.26, 2.25), (0.03, 0.03, 0.72))
     shade(m, 0, cy, 0.0, 5.0, 0.8, layers=3)
     m.box("t_white", (0, ly1 - 0.08, 3.7), (5.4, 0.04, 0.8))             # the price board over the counter
-    text(m, "CANDY  POPCORN", 0, ly1 - 0.12, 3.7, 0.34, "t_red", depth=0.02)
+    text(m, "REFRESHMENTS", 0, ly1 - 0.12, 3.7, 0.34, "t_red", depth=0.02)   # B1465: as a picture-house stand reads ("CANDY POPCORN" read as one odd product)
     # velvet ropes, benches, and a chandelier of bulbs in the middle
     for k in range(5):
         x = -4.0 + k * 2.0
@@ -5141,13 +5141,10 @@ def lm_cathedral_in(m):
                 m.box(S, (sx * 11.2, y + 3.5 if k < 2 else y + 4.5, 6), (2.4, 1.2, 12), rot=(0, sx * math.radians(-6), 0))
     # inside: pews down both sides of a red aisle, the altar up three steps, candles, a pulpit, organ pipes, lamps
     runner(m, 0, 3.0, 0.0, 2.6, 30.0, field="t_red", border="t_wood_old", motif=False)   # B1274: a bordered aisle runner
-    for k in range(10):
-        y = -10.0 + k * 1.9
-        for sx in (-1, 1):
-            m.box("t_wood", (sx * 4.6, y, 0.45), (6.4, 0.45, 0.08))
-            m.box("t_wood", (sx * 4.6, y + 0.25, 0.8), (6.4, 0.06, 0.75))
-            for e in (-1, 1):
-                m.box("t_wood", (sx * 4.6 + e * 3.2, y, 0.5), (0.08, 0.6, 1.0))
+    # B1463 (Unity stills: plain plank boxes, no sit points): real pews facing the altar, with panelled backs, top
+    # rails, shaped ends, a front lip and a sit point every seat (B1444)
+    for sx in (-1, 1):
+        pews(m, min(sx * 1.4, sx * 7.8), max(sx * 1.4, sx * 7.8), -10.0, 10, 0.0, step=1.9, mat="t_wood", trim="t_wood_old")
     for k in range(3):
         m.box(S, (0, 23.0 + k * 0.4, 0.15 + k * 0.15), (12.0 - k * 1.2, 4.6 - k * 0.8, 0.3 + k * 0.3))
     m.box("t_white", (0, 25.0, 1.4), (4.0, 1.4, 1.0))                     # the altar with a cloth

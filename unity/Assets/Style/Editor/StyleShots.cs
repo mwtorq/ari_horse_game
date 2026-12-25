@@ -82,6 +82,7 @@ namespace Style.EditorTools
                         cam.transform.position = h + horse.transform.right * 3.6f + horse.transform.forward * 2.4f + Vector3.up * 1.5f;
                         cam.transform.LookAt(h + Vector3.up * 1.15f);
                         render(cam, Path.Combine(dir, $"style-horse-{tag}.png"));
+                        HorseBehind(cam, horse, Path.Combine(dir, $"style-horse-behind-{tag}.png"), render);
                     }
                     foreach (var v in views)
                     {
@@ -194,6 +195,16 @@ namespace Style.EditorTools
         /// <summary>Sunset and night stills of the yard and the lane (style-<view>-sunset/night-before/after.png): the
         /// day clock is set to the hour and its lighting applied once, as in the game, then everything is put back.
         /// Also the town, the beach and the canyon from their midday views (style-evening-<view>-sunset/night-before/after.png).</summary>
+        /// <summary>The horse from behind and above, as the riding camera sees its mane, croup and tail (B1471,
+        /// B1472: the mane read as a spiky black mass and the coat as shiny on an Android phone at night).</summary>
+        static void HorseBehind(Camera cam, Ranch.RanchHorse horse, string path, Action<Camera, string> render)
+        {
+            Vector3 h = horse.transform.position;
+            cam.transform.position = h - horse.transform.forward * 3.4f + horse.transform.right * 0.5f + Vector3.up * 2.6f;
+            cam.transform.LookAt(h + horse.transform.forward * 0.6f + Vector3.up * 1.4f);
+            render(cam, path);
+        }
+
         static void Evening(Camera cam, Camera main, string dir, Action<Camera, string> render,
             (string name, Vector2 from, Vector2 to, float eye)[] views, World.WorldGrass grower)
         {
@@ -230,6 +241,8 @@ namespace Style.EditorTools
                         var q = new Vector3(120f, GroundAt(120f, 22f) + 1.2f, 22f);
                         cam.transform.SetPositionAndRotation(p, Quaternion.LookRotation(q - p));
                         render(cam, Path.Combine(dir, $"style-lane-{name}-{tag}.png"));
+                        var nag = UnityEngine.Object.FindFirstObjectByType<Ranch.RanchHorse>();
+                        if (nag != null) HorseBehind(cam, nag, Path.Combine(dir, $"style-horse-behind-{name}-{tag}.png"), render);
                         StyleLook.Restore();
                     }
                 }

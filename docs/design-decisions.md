@@ -356,6 +356,10 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24, 11:05 PM (B1438):** "all landmarks should be enterable": every landmark in the world, not only in the city, can be entered, and the build checks it.
 - **Dec 25, 9:33 AM (B1454):** the Gem Mine is a large walk-in mine you go into and mine for gems.
 - **Dec 25, 9:34 AM (B1455):** mining for gems needs a pickaxe.
+- **Dec 25, 12:36 PM (B1476):** the World map page's places summary is bullets and sub-bullets instead of a wall of text, with no content lost.
+- **Dec 25, 1:17 PM (B1477):** "Rule: when teleporting, you should land facing the landmark so you don't have to look around to find it": every map travel and passage arrival faces the landmark (a city landmark's door, or the place's map point),
+  on foot and riding, with the camera behind;
+  a standing rule in CLAUDE.md.
 
 ## 6. Ranch, barn and house
 
@@ -891,6 +895,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24, 11:05 PM (B1436):** "Calm all that down across the board": every character's head tilts and hand motions stay calm and natural.
 - **Dec 25, 9:29 AM (B1451):** "What is going on here?
   3 people standing in the street?": nobody stands or idles on a city street's asphalt; people step into a street only at crossings, and the build fails if a standing person's spot is on a street.
+- **Dec 25, 12:33 PM (B1450):** "Hair does not look natural now": no strand cards that poke out past the hair's outline; the townsfolk keep the strand-textured hair until a closer-fitting pass is shown and accepted.
+- **Dec 25, 12:33 PM (B1475):** townsfolk strand hair stays off until a before/after board shows it looking natural (user: "Hair does not look natural now").
 
 ## 15. Opening story
 
@@ -975,6 +981,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   _(Status: built, awaiting your check)_
 - **Dec 24, 9:03 PM (B1405):** The game goes quiet when the iPhone or iPad is set to silent, like other games (thread's pick after the iPad turned out to be muted; user: "good choice on sound").
 - **Dec 25 (B1428):** "horse breathing noises are strange - unnatural": horse breaths use real, dark recordings at a natural level, soft at light work and silent once the horse has cooled.
+- **Dec 25, 12:41 PM (B1470):** owls and coyotes stay at night at the ranch ("We should have owls and coyotes at night!"); only sounds like human talking go ("Just not human talking").
 
 ## 18. Camera
 
