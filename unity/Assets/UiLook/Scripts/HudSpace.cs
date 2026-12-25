@@ -55,11 +55,29 @@ namespace HorseChapter.UiLook
 
         static bool Plain => GUI.matrix.isIdentity && GUIUtility.GUIToScreenPoint(Vector2.zero).sqrMagnitude < 0.01f;
 
-        /// <summary>A button is drawn here this frame.</summary>
-        public static void Button(Rect r)
+        static readonly List<(Rect at, string label)> pressed = new List<(Rect, string)>();
+        static EventType pressedType = EventType.Ignore;
+        static int pressedFrame = -1;
+
+        /// <summary>A button is drawn here this frame. Two buttons on top of each other are counted too
+        /// (B1234: "Send to stall" partly covered Brush), and the HUD stills fail the build on them.</summary>
+        public static void Button(Rect r, string label = null)
         {
             Roll();
             if (!Plain || r.width <= 0f || r.height <= 0f) return;
+            if (r.xMax < 0f || r.yMax < 0f || r.x > GameScreen.width || r.y > GameScreen.height) return;    // off the screen
+            var type = Event.current != null ? Event.current.type : EventType.Repaint;
+            if (type != pressedType || pressedFrame != Time.frameCount) { pressed.Clear(); pressedType = type; pressedFrame = Time.frameCount; }
+            string name = label ?? "";
+            foreach (var (at, other) in pressed)
+            {
+                if (at == r && other == name) continue;          // the same button again
+                if (!at.Overlaps(r)) continue;
+                Rect o = Rect.MinMaxRect(Mathf.Max(at.xMin, r.xMin), Mathf.Max(at.yMin, r.yMin), Mathf.Min(at.xMax, r.xMax), Mathf.Min(at.yMax, r.yMax));
+                if (o.width < 3f || o.height < 3f) continue;
+                Note("button " + (name.Length > 0 ? name : "(picture)") + " on button " + (other.Length > 0 ? other : "(picture)"), o);
+            }
+            if (pressed.Count < 200) pressed.Add((r, name));
             if (!building.Contains(r)) building.Add(r);
         }
 

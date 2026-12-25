@@ -301,7 +301,7 @@ namespace Ranch
             // A button's words keep off its rounded edge.
             HorseChapter.UiLook.GameSkin.Dress(style);         // every button in leather and Signika (B702)
             FitButton(r, text, style);
-            HorseChapter.UiLook.HudSpace.Button(r);
+            HorseChapter.UiLook.HudSpace.Button(r, text);
             bool hit = GUI.Button(r, text, style);
             style.fontSize = was;
             style.wordWrap = wrap;
@@ -315,7 +315,7 @@ namespace Ranch
             int was = style.fontSize;
             style.fontSize = ButtonFont;
             HorseChapter.UiLook.GameSkin.Dress(style);
-            HorseChapter.UiLook.HudSpace.Button(r);
+            HorseChapter.UiLook.HudSpace.Button(r, text);
             bool hit = GUI.RepeatButton(r, text, style);
             style.fontSize = was;
             return hit;
@@ -335,7 +335,7 @@ namespace Ranch
         {
             if (Covered) return false;
             HorseChapter.UiLook.GameSkin.Dress(style);
-            HorseChapter.UiLook.HudSpace.Button(r);
+            HorseChapter.UiLook.HudSpace.Button(r, content?.text);
             if (content == null || string.IsNullOrEmpty(content.text)) return GUI.Button(r, content, style);
             int was = style.fontSize;
             style.fontSize = ButtonFont;
