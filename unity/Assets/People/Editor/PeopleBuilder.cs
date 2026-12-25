@@ -216,6 +216,13 @@ namespace People.EditorTools
             float matte = Matte(s);
             m.SetFloat("_Smoothness", matte);
             if (matte < s.smoothness) WasSmoothness[m] = s.smoothness;
+            // Townsfolk eyes and corneas mirrored the bright sky over the iris, so outdoors the eyes read pale and
+            // lifeless (B1450): no sky reflection on them, only the sun's small highlight.
+            if (s.model.StartsWith("Townsfolk_") && s.smoothness >= 0.8f)
+            {
+                m.SetFloat("_EnvironmentReflections", 0f);
+                m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+            }
             if (s.doubleSided)
             {
                 m.SetFloat("_Cull", (float)CullMode.Off);
