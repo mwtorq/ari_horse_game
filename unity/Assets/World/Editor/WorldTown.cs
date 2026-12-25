@@ -1052,6 +1052,18 @@ namespace World.EditorTools
             Debug.Log($"[World] swimmers in {model}: {fish.Count} in {lo.Count} tanks");
         }
 
+        // Lights inside the walk-in country buildings, in the model's own space (Blender (x, y, z) is Unity (-x, z, -y)):
+        // the log cabin's room and fireplace, the lighthouse's tower room and keeper's cottage, the depot's waiting room.
+        static readonly Dictionary<string, (Vector3 at, Color col, float power, float reach)[]> RoomLamps =
+            new Dictionary<string, (Vector3, Color, float, float)[]>
+            {
+                ["MountainHut"] = new[] { (new Vector3(0.4f, 3.3f, 0.2f), new Color(1f, 0.82f, 0.58f), 1.6f, 7.5f),
+                                          (new Vector3(-3.0f, 1.7f, -1.4f), new Color(1f, 0.55f, 0.25f), 1.4f, 4.5f) },
+                ["Lighthouse"] = new[] { (new Vector3(0f, 3.8f, 0f), new Color(1f, 0.85f, 0.62f), 1.6f, 7f),
+                                         (new Vector3(-8.1f, 2.9f, -1.0f), new Color(1f, 0.82f, 0.58f), 1.5f, 7.5f) },
+                ["RailStation"] = new[] { (new Vector3(0f, 3.3f, -6f), new Color(1f, 0.86f, 0.62f), 1.8f, 10f) },
+            };
+
         static void AddColliders(GameObject inst, int kind, string model)
         {
             AddSwimmers(inst, model);
@@ -1073,15 +1085,12 @@ namespace World.EditorTools
                     if (shadowed) { hall.shadowStrength = 0.75f; hall.shadowNearPlane = 0.3f; }
                     hall.renderMode = LightRenderMode.ForcePixel;
                 }
-            if (model == "MountainHut")
+            if (RoomLamps.TryGetValue(model, out var roomLamps))
             {
-                // The walk-in log cabin (B1437): a warm room light under the ceiling and a low orange one at the
-                // fireplace, so the room is not a dark hole (Blender (x, y, z) is Unity (-x, z, -y) in the model).
-                foreach (var (at, col, power, reach) in new[] {
-                    (new Vector3(0.4f, 3.3f, 0.2f), new Color(1f, 0.82f, 0.58f), 1.6f, 7.5f),
-                    (new Vector3(-3.0f, 1.7f, -1.4f), new Color(1f, 0.55f, 0.25f), 1.4f, 4.5f) })
+                // Walk-in country buildings (B1437, B1438): warm lights inside so the room is not a dark hole.
+                foreach (var (at, col, power, reach) in roomLamps)
                 {
-                    var lampGo = new GameObject("CabinLamp");
+                    var lampGo = new GameObject("RoomLamp");
                     lampGo.transform.SetParent(inst.transform, false);
                     lampGo.transform.localPosition = at;
                     var lamp = lampGo.AddComponent<Light>();

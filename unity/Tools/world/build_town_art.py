@@ -2564,12 +2564,34 @@ def export_landmarks():
 
 # ------------------------------------------------------------------ country places for the bigger world (B676-B684, B688)
 # Blender: z up, the front faces -y (Unity +Z). Sizes in meters.
+def _ring_wall(m, mat, c, r, t, z0, z1, gap=None, n=24):
+    """A round wall of n flat panels, radius r to the wall's middle, t thick, from z0 to z1. gap = (angle, width in m)
+    leaves a doorway centered on that angle (radians, 0 = +x)."""
+    x, y = c
+    for k in range(n):
+        a = 2 * math.pi * (k + 0.5) / n
+        if gap is not None:
+            d = math.atan2(math.sin(a - gap[0]), math.cos(a - gap[0]))
+            if abs(d) * r < gap[1] / 2 + 0.6 * math.pi * r / n:
+                continue
+        w = 2 * (r + t / 2) * math.tan(math.pi / n) + 0.02
+        m.box(mat, (x + r * math.cos(a), y + r * math.sin(a), (z0 + z1) / 2), (t, w, z1 - z0), rot=(0, 0, a))
+
+
 def c_lighthouse():
+    """The lighthouse on Point Lookout, with its keeper's cottage. Both can be walked into (B1438: every landmark can
+    be entered): steps up the rock footing to the tower's open door, a round stone room with a stair winding up to the
+    lamp, the keeper's desk and log book, oil cans, rope and a lantern; and the cottage beside it with a stove, a table
+    and a bunk."""
     m = Mesh("Lighthouse")
-    m.cyl("t_stone", (0, 0, 0), 4.4, 1.2, sides=24)                               # rock-built footing
-    m.cyl("t_white", (0, 0, 1.2), 3.4, 19.0, sides=24, r1=2.3)                    # the tapering white tower
+    F = 1.2                                                                       # the tower room's floor
+    m.cyl("t_stone", (0, 0, 0), 4.4, F, sides=24)                                 # rock-built footing
+    DOOR = -math.pi / 2                                                           # the door faces -y, the path
+    _ring_wall(m, "t_white", (0, 0), 3.25, 0.3, F, 4.6, gap=(DOOR, 1.3))
+    m.box("t_white", (0, -3.25, 4.07), (1.9, 0.32, 1.06))                         # over the doorway
+    m.cyl("t_white", (0, 0, 4.6), 3.4, 15.6, sides=24, r1=2.3)                    # the tapering white tower
     for z0 in (7.0, 14.0):
-        r_ = 3.4 - (3.4 - 2.3) * (z0 - 1.2) / 19.0
+        r_ = 3.4 - (3.4 - 2.3) * (z0 - 4.6) / 15.6
         m.cyl("t_red", (0, 0, z0), r_ + 0.04, 2.2, sides=24, r1=r_ - 0.09)        # red bands
     m.cyl("t_iron", (0, 0, 20.2), 3.3, 0.35, sides=24)                            # gallery deck
     for k in range(16):                                                           # gallery railing
@@ -2581,16 +2603,62 @@ def c_lighthouse():
     m.cyl("lamp_bulb", (0, 0, 21.4), 0.55, 1.3, sides=12)
     m.cyl("t_red", (0, 0, 23.55), 2.05, 1.7, sides=16, r1=0.25)                   # cap
     m.cyl("t_iron", (0, 0, 25.2), 0.08, 1.2, sides=6)
-    m.box("t_wood", (0, -3.28, 2.4), (1.2, 0.3, 2.3))                             # door, facing the path
+    for sx in (-1, 1):                                                            # door frame and the door, open inward
+        m.box("t_wood", (sx * 0.72, -3.3, (F + 3.5) / 2), (0.14, 0.42, 3.5 - F))
+    m.box("t_wood", (0, -3.3, 3.57), (1.6, 0.42, 0.14))
+    m.box("t_wood", (0.95, -2.55, F + 1.1), (0.08, 1.15, 2.2), rot=(0, 0, math.radians(-20)))
+    for k, top in enumerate((F - 0.3, F - 0.6, F - 0.9)):                         # steps up the footing to the door
+        m.box("t_stone", (0, -4.55 - 0.32 * k, (top - 0.5) / 2), (1.8, 0.34, top + 0.5))
     for z in (6.0, 11.5, 16.5):                                                   # small windows up the tower
-        r_ = 3.4 - (3.4 - 2.3) * (z - 1.2) / 19.0
+        r_ = 3.4 - (3.4 - 2.3) * (z - 4.6) / 15.6
         m.box("t_glass", (0, -r_ + 0.02, z), (0.6, 0.12, 0.9))
-    m.box("t_white", (7.5, 1.0, 1.7), (7.0, 5.4, 3.4))                            # keeper's cottage
-    _prism(m, "t_roof_red", (7.5, 1.0, 3.4), 7.6, 6.0, 2.2)
-    m.box("t_wood", (7.5, -1.75, 1.15), (1.0, 0.12, 2.1))
-    for x in (5.6, 9.4):
-        m.box("t_glass", (x, -1.75, 2.0), (1.0, 0.1, 0.9))
-    m.box("t_brick", (9.6, 2.6, 5.2), (0.7, 0.7, 2.2))
+    # inside the tower room: stone floor, a stair winding up the wall to a hatch, the keeper's desk, oil, rope
+    m.cyl("t_cobble", (0, 0, F), 3.12, 0.02, sides=24)
+    m.cyl("t_white", (0, 0, 4.56), 3.12, 0.04, sides=24)                          # whitewashed ceiling
+    m.cyl("t_iron", (0, 0.4, F), 0.09, 3.4, sides=10)                             # the stair's center post
+    for k in range(9):                                                            # iron treads winding round it, from the back
+        a = math.radians(20 + 34 * k)
+        m.box("t_iron", (0.95 * math.cos(a), 0.4 + 0.95 * math.sin(a), F + 0.25 + 0.32 * k), (1.7, 0.42, 0.05), rot=(0, 0, a))
+    m.box("c_dark", (0, 0.4, 4.53), (1.2, 1.2, 0.06))                             # the hatch up into the tower
+    m.box("t_wood", (-2.0, 1.4, F + 0.75), (1.2, 0.6, 0.05), rot=(0, 0, math.radians(-35)))   # desk against the wall
+    for sx in (-1, 1):
+        m.box("t_wood", (-2.0 + sx * 0.45, 1.4 + sx * 0.32, F + 0.37), (0.06, 0.06, 0.74))
+    m.box("t_red", (-2.0, 1.4, F + 0.79), (0.3, 0.22, 0.04), rot=(0, 0, math.radians(-35)))  # the log book
+    m.cyl("lamp_bulb", (-1.7, 1.15, F + 0.84), 0.06, 0.15, sides=8)               # a lit lantern on it
+    m.cyl("t_iron", (-1.7, 1.15, F + 0.78), 0.08, 0.04, sides=8)
+    for k, (x, y) in enumerate(((2.2, 1.6), (2.45, 1.15), (1.95, 1.95))):         # oil cans
+        m.cyl("t_red" if k == 1 else "t_galv", (x, y, F), 0.18, 0.5 - 0.08 * k, sides=12)
+    m.cyl("t_rope", (2.1, -1.3, F), 0.38, 0.22, sides=14, r1=0.32)                # a coil of rope
+    m.cyl("t_wood_old", (-2.3, -1.1, F), 0.3, 0.55, sides=10)                     # a barrel
+    # the keeper's cottage, a walk-in room: walls with a door gap, floor, stove, table, bunk
+    CX, CY, W, D, H = 8.1, 1.0, 7.0, 5.4, 3.4
+    m.box("t_stone", (CX, CY, -0.15), (W + 0.3, D + 0.3, 0.45))                   # its floor slab, 0.075 above the ground
+    m.box("t_wood", (CX, CY, 0.09), (W - 0.4, D - 0.4, 0.03))
+    for sy in (-1, 1):
+        if sy < 0:
+            for sx in (-1, 1):
+                m.box("t_white", (CX + sx * (W / 2 + 0.65) / 2, CY - D / 2 + 0.1, H / 2), (W / 2 - 0.65, 0.2, H))
+            m.box("t_white", (CX, CY - D / 2 + 0.1, 2.95 + (H - 2.95) / 2), (1.3, 0.2, H - 2.95))
+        else:
+            m.box("t_white", (CX, CY + D / 2 - 0.1, H / 2), (W, 0.2, H))
+    for sx in (-1, 1):
+        m.box("t_white", (CX + sx * (W / 2 - 0.1), CY, H / 2), (0.2, D, H))
+    m.box("t_white", (CX, CY, H - 0.03), (W, D, 0.06))                            # ceiling
+    _prism(m, "t_roof_red", (CX, CY, H), 7.6, 6.0, 2.2)
+    m.box("t_wood", (CX + 0.62, CY - D / 2 + 0.55, 1.15), (0.06, 0.95, 2.1))      # the door, open inward
+    for x in (CX - 1.9, CX + 1.9):
+        m.box("t_glass", (x, CY - D / 2 + 0.02, 2.0), (1.0, 0.06, 0.9))
+        m.box("t_glass", (x, CY - D / 2 + 0.22, 2.0), (1.0, 0.04, 0.9))
+    m.box("t_brick", (CX + 2.1, CY + 1.6, 5.2), (0.7, 0.7, 2.2))                  # chimney
+    m.box("t_iron", (CX + 2.1, CY + 1.9, 0.5), (0.8, 0.6, 0.85))                  # the stove under it
+    m.cyl("t_iron", (CX + 2.1, CY + 2.1, 0.92), 0.08, H - 0.95, sides=8)          # its pipe
+    m.box("t_wood", (CX - 1.3, CY + 0.3, 0.84), (1.2, 0.8, 0.05))                 # table
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            m.box("t_wood", (CX - 1.3 + sx * 0.5, CY + 0.3 + sy * 0.32, 0.47), (0.06, 0.06, 0.74))
+    m.box("t_wood", (CX - 2.5, CY + 2.0, 0.35), (1.9, 0.9, 0.5))                  # bunk with a blue blanket
+    m.box("t_blue", (CX - 2.4, CY + 2.0, 0.64), (1.6, 0.92, 0.08))
+    m.box("t_white", (CX - 3.25, CY + 2.0, 0.66), (0.35, 0.6, 0.1))
     return m.finish()
 
 
@@ -2851,16 +2919,59 @@ def c_lookout():
 
 
 def c_railstation():
+    """Juniper Junction's depot on its platform. The waiting room can be walked into (B1438): steps up each end of the
+    platform, an open door, benches, a ticket window with a grille, a stove, a clock and a notice board."""
     m = Mesh("RailStation")
-    m.box("c_concrete", (0, 1.0, 0.45), (22.0, 4.0, 0.9))                         # the platform along the track
-    m.box("t_siding_yellow", (0, 6.0, 2.0), (12.0, 6.0, 4.0))                     # depot
+    P = 0.9                                                                       # the platform's top
+    m.box("c_concrete", (0, 1.0, P / 2), (22.0, 4.0, P))                          # the platform along the track
+    m.box("c_concrete", (0, 6.0, P / 2), (12.4, 6.4, P))                          # the depot stands on it too
+    for sx in (-1, 1):                                                            # steps up each end, rises of 0.3 m
+        for k, top in enumerate((P - 0.3, P - 0.6)):
+            m.box("c_concrete", (sx * (11.17 + 0.34 * k), 1.0, (top - 0.5) / 2), (0.34, 2.4, top + 0.5))
+    X0, Y0, W, D, H = 0, 6.0, 12.0, 6.0, 4.0
+    DX = 0.75
+    for sx in (-1, 1):                                                            # front wall with the doorway
+        m.box("t_siding_yellow", (sx * (W / 2 + DX) / 2, Y0 - D / 2 + 0.1, P + (H - P) / 2), (W / 2 - DX, 0.2, H - P))
+    m.box("t_siding_yellow", (0, Y0 - D / 2 + 0.1, 3.25 + (H - 3.25) / 2), (2 * DX, 0.2, H - 3.25))
+    m.box("t_siding_yellow", (0, Y0 + D / 2 - 0.1, P + (H - P) / 2), (W, 0.2, H - P))
+    for sx in (-1, 1):
+        m.box("t_siding_yellow", (sx * (W / 2 - 0.1), Y0, P + (H - P) / 2), (0.2, D, H - P))
+    m.box("t_wood", (0, Y0, P + 0.015), (W - 0.4, D - 0.4, 0.03))                 # plank floor
+    m.box("t_white", (0, Y0, H - 0.03), (W, D, 0.06))                             # ceiling
     _prism(m, "t_roof_brown", (0, 6.0, 4.0), 13.6, 9.6, 2.0)
-    m.box("t_wood", (0, 2.95, 1.45), (1.4, 0.12, 2.1))
-    for x in (-4, -2, 2, 4):
+    for sx in (-1, 1):
+        m.box("t_trim", (sx * (DX + 0.06), 2.95, (P + 3.25) / 2), (0.12, 0.2, 3.25 - P))
+    m.box("t_trim", (0, 2.95, 3.32), (2 * DX + 0.3, 0.2, 0.14))
+    m.box("t_wood", (DX + 0.1, 3.65, P + 1.05), (0.07, 1.25, 2.1))                # the door, open inward
+    for x in (-4, -2.2, 2.2, 4):
         m.box("t_glass", (x, 2.95, 2.1), (1.0, 0.1, 1.2))
+        m.box("t_glass", (x, 3.23, 2.1), (1.0, 0.04, 1.2))
     for x in (-5.5, 5.5):                                                         # canopy posts over the platform
-        m.box("t_trim", (x, 1.6, 2.5), (0.2, 0.2, 3.2))
+        m.box("t_trim", (x, 1.6, P + 1.6), (0.2, 0.2, 3.2))
     m.box("t_sign", (0, 2.9, 3.6), (4.0, 0.08, 0.6))
+    # inside: benches along the walls, the ticket window at the back, a stove, a clock and a notice board
+    for x in (-4.2, 3.6):
+        m.box("t_wood", (x, Y0 - 2.35, P + 0.45), (2.6, 0.45, 0.06))              # bench seat by the front windows
+        m.box("t_wood", (x, Y0 - 2.6, P + 0.75), (2.6, 0.05, 0.5))                # its back
+        for dx in (-1.1, 1.1):
+            m.box("t_iron", (x + dx, Y0 - 2.4, P + 0.22), (0.06, 0.4, 0.45))
+    m.box("t_wood", (-1.5, Y0 + 2.2, P + 0.55), (3.2, 0.9, 1.1))                  # ticket counter
+    m.box("t_trim", (-1.5, Y0 + 1.74, P + 1.12), (3.3, 0.05, 0.05))
+    for k in range(9):                                                            # the brass grille over it
+        m.box("g_gold", (-2.9 + 0.35 * k, Y0 + 1.76, P + 1.6), (0.02, 0.02, 0.9))
+    m.box("g_gold", (-1.5, Y0 + 1.76, P + 2.06), (3.0, 0.03, 0.04))
+    m.box("t_wall_butter", (-1.5, Y0 + 2.5, P + 2.4), (3.2, 0.6, 0.06))           # a shelf of timetables behind
+    m.box("t_iron", (4.6, Y0 + 2.2, P + 0.45), (0.8, 0.7, 0.9))                   # pot-belly stove
+    m.cyl("t_iron", (4.6, Y0 + 2.2, P + 0.9), 0.09, H - P - 0.9, sides=8)
+    m.cyl("t_white", (0, Y0 + 2.77, 3.1), 0.32, 0.04, sides=20, rot=Matrix.Rotation(math.radians(90), 4, 'X'))   # clock face
+    m.cyl("t_wood", (0, Y0 + 2.8, 3.1), 0.36, 0.03, sides=20, rot=Matrix.Rotation(math.radians(90), 4, 'X'))
+    m.box("g_black", (0, Y0 + 2.72, 3.18), (0.03, 0.01, 0.2))
+    m.box("g_black", (0.07, Y0 + 2.72, 3.1), (0.14, 0.01, 0.03))
+    m.box("t_wood", (-5.78, Y0 + 0.5, 2.2), (0.04, 1.6, 1.1))                     # notice board on the side wall
+    for k, (y, z) in enumerate(((0.0, 2.4), (0.55, 2.35), (0.95, 2.05), (0.2, 1.95))):
+        m.box("t_white" if k % 2 == 0 else "g_cream", (-5.75, Y0 + y, z), (0.02, 0.32, 0.4))
+    m.cyl("lamp_bulb", (0, Y0, H - 0.5), 0.14, 0.2, sides=10)                     # a pendant lamp, lit
+    m.cyl("t_iron", (0, Y0, H - 0.3), 0.012, 0.27, sides=4)
     return m.finish()
 
 
