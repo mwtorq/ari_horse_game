@@ -1,2 +1,0 @@
-## backlog: Open
-| B1461 | The Ice Rink skate hut lockers were six flat blue boxes and its cocoa stand front a flat red sheet in Unity stills: now a steel locker bank on an oak plinth with a sloped top, pressed door panels in two blues, steel louvres, handles and name cards, and a stand front of two raised oak panels in red frames with gilt beads | built, awaiting your check | Interiors realism pass | 2026-12-25 | build_landmarks.py LM_IceRink | B1270, B1396 |
