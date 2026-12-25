@@ -621,7 +621,9 @@ namespace Style
                     Color.RGBToHSV(paint, out float h, out float s, out float v);
                     if (s > 0.08f)
                     {
-                        var rich = Color.HSVToRGB(h, Mathf.Min(1f, s * TownSatGain), Mathf.Min(1f, v * TownValueGain));
+                        // Saturation stays under 0.72: a deep red wall at full saturation sat on the edge of the color grade,
+                        // which drew it in two flat steps (a dark oval across the red houses).
+                        var rich = Color.HSVToRGB(h, Mathf.Min(0.72f, s * TownSatGain), Mathf.Min(1f, v * TownValueGain));
                         rich.a = paint.a;
                         keep.color = paint;
                         keep.tinted = true;
