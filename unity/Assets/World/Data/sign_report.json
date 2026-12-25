@@ -1050,7 +1050,7 @@
    "text": "WELCOME",
    "ink": "g_black",
    "back": "g_gold",
-   "hgt": 0.08,
+   "hgt": 0.2,
    "turned": false,
    "contrast": 7.88
   },
