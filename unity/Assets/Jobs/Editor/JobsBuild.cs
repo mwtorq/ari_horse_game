@@ -50,6 +50,10 @@ namespace Jobs.EditorTools
                     ("R:H_wooden_crate_01", 1.2f, -2.2f, 5f), ("R:H_wooden_crate_01", 1.25f, -1.4f, -10f), ("R:H_wicker_basket_02", 1.1f, 4.3f, 0f),
                     ("R:Wheelbarrow", 1.5f, -6.8f, 80f) },
                 coworker = ("Dev", "Background_Delivery_Male_01", "delivery dispatcher", 1.8f, 1.2f) },
+            // Finn's Farrier (B1422), next door to Ida's: an anvil and the shoeing kit on the sidewalk, the rail for the horse.
+            new Site { id = "farrier", name = "Finn's Farrier", x = 3322.4f, z = 3248.5f, face = 180f,
+                kit = new[] { ("HitchRail", 2.9f, -4.5f, 0f), ("Anvil", 1.4f, -0.8f, 90f), ("Barrel", 1.3f, 1.4f, 0f),
+                    ("R:H_wooden_crate_01", 1.2f, 2.4f, 10f), ("R:H_wicker_basket_02", 1.1f, -7.2f, 0f) } },
             new Site { id = "stadium", name = "City Stadium", x = 4079f, z = 3483f, face = 180f,
                 kit = new[] { ("FairTent", 12f, 14f, 0f), ("Bench", 9f, 9f, 90f), ("TrashCan", 9f, 18f, 0f),
                     ("R:H_wooden_crate_01", 12.6f, 15.4f, 0f), ("R:H_wooden_crate_01", 13.2f, 12.8f, 20f), ("Planter", 9f, 6f, 0f), ("Planter", 9f, 21f, 0f),
@@ -103,6 +107,10 @@ namespace Jobs.EditorTools
                             try { JobsBales.Stack(t, At(t, k.o, k.s), site.face + k.turn, seed++, k.model == "HayBig"); props++; }
                             catch (Exception e) { Debug.LogWarning("[Jobs] bales skipped, plain stack instead: " + e.Message); if (Town("HayStack", At(t, k.o, k.s), site.face + k.turn, t) != null) props++; }
                         }
+                        else if (k.model == "Anvil")
+                        {
+                            if (JobsActors.Anvil(t, At(t, k.o, k.s), site.face + k.turn) != null) props++;
+                        }
                         else if (k.model == "FanGear")
                         {
                             if (JobsBanners.Gear(t, At(t, k.o, k.s), site.face + k.turn) != null) props++;
@@ -147,6 +155,7 @@ namespace Jobs.EditorTools
                 catch (Exception e) { Debug.LogWarning($"[Jobs] {site.name} skipped: {e}"); }
             }
             Debug.Log($"[Jobs] job places: {Sites.Length} sites, {props} props, {people} coworkers");
+            try { JobsActors.AddToScene(world); } catch (Exception e) { Debug.LogWarning("[Jobs] job actors skipped: " + e); }    // B1413
             foreach (Transform t in root) Debug.Log($"[Jobs] {t.name} ground {t.position.y:F2} m");
         }
 
@@ -197,7 +206,7 @@ namespace Jobs.EditorTools
         /// <summary>A point out meters from the door and side meters to its right, on the ground.</summary>
         static Vector3 At(Transform t, float o, float s) => OnGround(t.TransformPoint(new Vector3(s, 0f, o)));
 
-        static GameObject Load(string path)
+        internal static GameObject Load(string path)
         {
             var p = AssetDatabase.LoadAssetAtPath<GameObject>(path);
             if (p == null) Debug.LogWarning("[Jobs] prefab missing: " + path);
@@ -230,7 +239,7 @@ namespace Jobs.EditorTools
 
         /// <summary>A ranch model whose prefab the ranch has not made yet when we run (the wheelbarrow comes with the
         /// barn gear, after us): the model file itself, wearing the ranch's own materials by name.</summary>
-        static GameObject CopyOfRanch(string model, Vector3 at, float yaw, Transform parent)
+        internal static GameObject CopyOfRanch(string model, Vector3 at, float yaw, Transform parent)
         {
             var src = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Ranch/Art/Models/" + model + ".fbx");
             if (src == null) { Debug.LogWarning("[Jobs] no ranch model " + model); return null; }
@@ -352,6 +361,7 @@ namespace Jobs.EditorTools
                     if (id == "stadium") { eye = t.TransformPoint(new Vector3(2f, 0f, 30f)); look = t.TransformPoint(new Vector3(13f, 1.5f, 12f)); }
                     // Shop rows face each other across a street: stand on this side of it, not under the far awnings.
                     if (id == "feed") { eye = t.TransformPoint(new Vector3(1.5f, 0f, 18f)); look = t.TransformPoint(new Vector3(1.5f, 1f, 3f)); }    // across the street: the whole front, rail to wheelbarrow
+                    else if (id == "farrier") { eye = t.TransformPoint(new Vector3(-2.5f, 0f, 16f)); look = t.TransformPoint(new Vector3(-2.5f, 1f, 2f)); }
                     else if (id == "vet") { eye = t.TransformPoint(new Vector3(-7f, 0f, 11f)); look = t.TransformPoint(new Vector3(1f, 1.2f, 3f)); }
                     eye.y = Ground(eye.x, eye.z) + 3.2f;
                     look.y = Ground(look.x, look.z) + 1.2f;
@@ -374,8 +384,8 @@ namespace Jobs.EditorTools
                     using (People.EditorTools.PeopleShots.PoseForStills()) render(cam, Path.Combine(dir, $"jobs-{id}-before.png"));
                     t.gameObject.SetActive(true);
                     // The horses tied at the plaza, the vet, the police station, Ida's and the Equestrian Center are made near the player in the game (Jobs.JobHorses).
-                    GameObject horse = id == "plaza" ? Jobs.JobHorses.Make(0) : id == "vet" ? Jobs.JobHorses.Make(1) : id == "police" ? Jobs.JobHorses.Make(2) : id == "feed" ? Jobs.JobHorses.Make(3) : id == "equestrian" ? Jobs.JobHorses.Make(4) : null;
-                    GameObject horse2 = id == "equestrian" ? Jobs.JobHorses.Make(5) : null;
+                    GameObject horse = id == "plaza" ? Jobs.JobHorses.Make(0) : id == "vet" ? Jobs.JobHorses.Make(1) : id == "police" ? Jobs.JobHorses.Make(2) : id == "feed" ? Jobs.JobHorses.Make(3) : id == "equestrian" ? Jobs.JobHorses.Make(4) : id == "farrier" ? Jobs.JobHorses.Make(7) : null;
+                    GameObject horse2 = id == "equestrian" ? Jobs.JobHorses.Make(5) : id == "vet" ? Jobs.JobHorses.Make(6) : null;
                     if (horse != null)
                     {
                         var hb = horse.GetComponentInChildren<Renderer>() != null ? horse.GetComponentInChildren<Renderer>().bounds : new Bounds(horse.transform.position, Vector3.zero);
@@ -391,6 +401,7 @@ namespace Jobs.EditorTools
                 foreach (Transform t in root.transform) t.gameObject.SetActive(true);
                 cam.transform.SetPositionAndRotation(keepPos, keepRot);
             }
+            try { JobsActors.Shots(dir, render); } catch (Exception e) { Debug.LogWarning("[Jobs] actor stills skipped: " + e.Message); }
         }
     }
 }
