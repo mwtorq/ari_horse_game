@@ -71,7 +71,117 @@ namespace Ranch.EditorTools
                 if (n.Contains("Pelvis") || n.Contains("Spine_00") || n.Contains("Spine_01") || n.Contains("pelvis")) return BuckCroupGain;
                 return 1f;
             }
-            return Derive(buck, model + "_BuckBig", false, Gain, 1f);
+            var clip = Derive(buck, model + "_BuckBig", false, Gain, 1f);
+            if (clip != null)
+            {
+                var s = AnimationUtility.GetAnimationClipSettings(clip);
+                s.loopTime = false;
+                AnimationUtility.SetAnimationClipSettings(clip, s);
+                AddHindKick(model, clip);
+            }
+            return clip;
+        }
+
+        /// <summary>The kick itself (B1332, fourth pass): even drawn out 2.3 times, the model's Buck clip never takes
+        /// the hind feet off the ground (stills of check 51738050246). A real buck plants the forefeet, drops the head,
+        /// throws the croup up and kicks both hind legs out behind, nearly level. This lays that on top of the clip, in
+        /// a bump around KickAt of the clip: the hindquarters pitch the croup up, the thighs swing back and the hocks open.
+        /// Each turn is about the horse's own sideways axis, and its sign is picked by where it moves the hind toe
+        /// (up for the croup, back for the legs), so it does not depend on how the bones' own axes lie.</summary>
+        public const float KickAt = 0.58f, KickWidth = 0.17f, KickCroup = 16f, KickThigh = 48f, KickHock = 30f;
+
+        static void AddHindKick(string model, AnimationClip clip)
+        {
+            var src = AssetDatabase.LoadAssetAtPath<GameObject>($"{Art}/Models/{model}.fbx");
+            if (src == null) return;
+            var inst = (GameObject)Object.Instantiate(src);
+            inst.hideFlags = HideFlags.HideAndDontSave;
+            try
+            {
+                Transform root = inst.transform;
+                Transform Find(string part)
+                {
+                    foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (t.name.Contains(part)) return t;
+                    return null;
+                }
+                // On the Paint rig the hind legs hang from the first back bone (the pelvis bone carries only the tail), so
+                // the croup is thrown up by that bone and the next one turns back the other way to keep the forehand down.
+                Transform pelvis = Find("Spine_00"), chest = Find("Spine_01"), head = Find("Head_00");
+                var thighs = new[] { Find("L_Thing"), Find("R_Thing") };
+                var calves = new[] { Find("L_Calf"), Find("R_Calf") };
+                var toes = new[] { Find("L_Toe_2"), Find("R_Toe_2") };
+                if (pelvis == null || chest == null || head == null || thighs[0] == null || thighs[1] == null || calves[0] == null || calves[1] == null ||
+                    toes[0] == null || toes[1] == null) { Debug.LogWarning("[Ranch] buck kick: bones not found on " + model); return; }
+                string PathOf(Transform t)
+                {
+                    string p = t.name;
+                    for (var u = t.parent; u != null && u != root; u = u.parent) p = u.name + "/" + p;
+                    return p;
+                }
+                var bones = new[] { pelvis, chest, thighs[0], thighs[1], calves[0], calves[1] };
+                float len = clip.length, rate = clip.frameRate > 1f ? clip.frameRate : 30f;
+                int frames = Mathf.Max(8, Mathf.RoundToInt(len * rate));
+                var curves = new AnimationCurve[bones.Length, 4];
+                for (int b = 0; b < bones.Length; b++) for (int i = 0; i < 4; i++) curves[b, i] = new AnimationCurve();
+
+                // Turn bone t about the horse's sideways axis by deg, in the direction that moves the toe along want.
+                Quaternion Turn(Transform t, Vector3 side, float deg, Transform toe, Vector3 want)
+                {
+                    if (Mathf.Abs(deg) < 0.01f) return Quaternion.identity;
+                    Quaternion keep = t.rotation;
+                    Vector3 before = toe.position;
+                    var r = Quaternion.AngleAxis(deg, side);
+                    t.rotation = r * keep;
+                    float gain = Vector3.Dot(toe.position - before, want);
+                    if (gain < 0f) { r = Quaternion.AngleAxis(-deg, side); t.rotation = r * keep; }
+                    return r;
+                }
+                float peakLift = 0f;
+                for (int f = 0; f <= frames; f++)
+                {
+                    float time = len * f / frames;
+                    clip.SampleAnimation(inst, time);
+                    float u = (f / (float)frames - KickAt) / KickWidth;
+                    float w = Mathf.Abs(u) >= 1f ? 0f : 0.5f + 0.5f * Mathf.Cos(u * Mathf.PI);
+                    if (w > 0f)
+                    {
+                        Vector3 fwd = head.position - pelvis.position;
+                        fwd.y = 0f;
+                        fwd = fwd.sqrMagnitude > 1e-6f ? fwd.normalized : Vector3.forward;
+                        Vector3 side = Vector3.Cross(Vector3.up, fwd).normalized;
+                        float toeY = (toes[0].position.y + toes[1].position.y) * 0.5f;
+                        var croup = Turn(pelvis, side, KickCroup * w, toes[0], Vector3.up);
+                        chest.rotation = Quaternion.Inverse(croup) * chest.rotation;
+                        for (int k = 0; k < 2; k++)
+                        {
+                            Turn(thighs[k], side, KickThigh * w, toes[k], -fwd);
+                            Turn(calves[k], side, KickHock * w, toes[k], -fwd);
+                        }
+                        peakLift = Mathf.Max(peakLift, (toes[0].position.y + toes[1].position.y) * 0.5f - toeY);
+                    }
+                    for (int b = 0; b < bones.Length; b++)
+                    {
+                        var q = bones[b].localRotation;
+                        if (f > 0)
+                        {
+                            var prev = new Quaternion(curves[b, 0].keys[f - 1].value, curves[b, 1].keys[f - 1].value, curves[b, 2].keys[f - 1].value, curves[b, 3].keys[f - 1].value);
+                            if (Quaternion.Dot(prev, q) < 0f) q = new Quaternion(-q.x, -q.y, -q.z, -q.w);
+                        }
+                        curves[b, 0].AddKey(time, q.x); curves[b, 1].AddKey(time, q.y); curves[b, 2].AddKey(time, q.z); curves[b, 3].AddKey(time, q.w);
+                    }
+                }
+                string[] comp = { "m_LocalRotation.x", "m_LocalRotation.y", "m_LocalRotation.z", "m_LocalRotation.w" };
+                for (int b = 0; b < bones.Length; b++)
+                {
+                    string path = PathOf(bones[b]);
+                    for (int i = 0; i < 4; i++)
+                        AnimationUtility.SetEditorCurve(clip, EditorCurveBinding.FloatCurve(path, typeof(Transform), comp[i]), curves[b, i]);
+                }
+                EditorUtility.SetDirty(clip);
+                AssetDatabase.SaveAssets();
+                Debug.Log($"[Ranch] buck kick on {clip.name}: hind toes lifted up to {peakLift:0.00} m at {KickAt:0.00} of {len:0.00} s");
+            }
+            finally { Object.DestroyImmediate(inst); }
         }
 
         /// <summary>A copy of a clip with each bone's turning drawn in toward its average by gainOf(path) (1 keeps it),
