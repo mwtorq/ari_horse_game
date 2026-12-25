@@ -342,7 +342,7 @@ Farther out:
 - in the **desert** (pushed into the south-west corner, and still the emptiest land), an **oasis** with palms at the end of a track, and an old well with a wagon wreck by the road
 - north-east of the desert, a **coast road** past Windmill Ridge to Seabreeze Farm
 - in the **west, between the sea and the desert**, a **west coast road** from Seabreeze Farm, then north up the west edge to the fishing town of **Westport** on the sea's south shore, with a long pier, rowboats tied up and drawn up on the shore, net sheds, fish-drying racks and lobster pots, Hal's Fish Market and Opal's General Store
-- **West Range Ranch** down a lane off that road, with a walk-in barn, two corrals, a round pen, a steel farm windpump over a round stock tank, and a house where you can pay to stay the night
+- **West Range Ranch** down a lane off that road, with a walk-in barn, two corrals, a round pen, a steel farm windpump with a railed platform over a round stock tank on a concrete apron, and a house where you can pay to stay the night
 - **Heron Marsh** where the river meets the sea past Westport, with reeds round open pools, a plank boardwalk on posts out over the wet ground and a bird blind at its end
 - the **Old Mission** ruins at the desert's edge, on a trail north from the Old Well: an adobe church front with corner buttresses, rain spouts, a curved parapet and its arched bell gable and two bells still standing, and the broken walls of the nave and cloister
 - a **cattle trail** from West Range Ranch past **Cottonwood Spring** (a reed-fringed pond under big shade trees in open range, trampled where the herds drink, with a steel windpump over a round stock tank) to a **Line Camp** cowhands' cabin with a corral, a chuck wagon by the fire and a saddle lean-to, where you can sleep for a few coins, and on to the foot of the **Red Bluffs**, a broken escarpment of layered red sandstone ledges where the grass meets the desert
@@ -613,6 +613,7 @@ Use those only for testing a branch.
 - **Day clock:** a game day lasts 24 real minutes, with the sun moving across the sky.
   From 6 PM on, sleep in your bed to skip to morning.
   At midnight, if you are still up, the screen fades and you wake beside your bed at 6:30 AM (a horse you were riding goes home).
+  The car and the truck go home overnight too, even if you were driving one at midnight (the truck stays out while a horse is in its trailer).
   After waking, "Out to porch" takes you straight to the front porch.
   Daylight follows the season: summer stays bright through the afternoon, with sunset until 9 PM and full dark at 11 PM, and winter days are shorter.
   Morning birds, a dawn rooster, and owls and crickets at night follow the clock.
