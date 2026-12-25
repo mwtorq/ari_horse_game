@@ -1108,6 +1108,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 10:21 AM (B1458):** all six running threads keep going at full pace even if the weekly limit runs out before the Dec 31 11 AM reset (chosen over pausing the gem mine and strand hair).
 - **Dec 25, 12:12 PM (B1474):** the In progress page keeps the same look as the Design decisions page (green header band, cream background, Libre Franklin), and is refreshed with every update.
 - **Dec 25, 1:38 PM (B1480):** an ongoing → main PR is opened the moment the 10th PR since the last batch merges into ongoing; batches must never fall behind again.
+- **Dec 25, 2:14 PM:** A Builds page lists every recent IPA and APK, newest first, with download and run links and a plain line for each feature or fix it covers, and it is kept up to date as builds are monitored (B1481, B1482).
 
 ## 24. Decisions still open
 
