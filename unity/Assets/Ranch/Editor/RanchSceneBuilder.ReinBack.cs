@@ -159,6 +159,23 @@ namespace Ranch.EditorTools
                     return r;
                 }
                 float peakLift = 0f;
+                // The lowest point of each front leg (its hoof), and the ground under them: the lowest any front hoof
+                // goes in the clip. Tipping the horse over its front fetlocks still lifted the hooves off the grass
+                // at the top of the kick (B1502), so the body is set down again until the lower hoof is on the ground.
+                float FrontFootY()
+                {
+                    float y = float.MaxValue;
+                    foreach (var h in hands)
+                        foreach (var t in h.GetComponentsInChildren<Transform>(true)) y = Mathf.Min(y, t.position.y);
+                    return y;
+                }
+                float ground = float.MaxValue, peakFloat = 0f;
+                if (lift)
+                    for (int f = 0; f <= frames; f++)
+                    {
+                        clip.SampleAnimation(inst, len * f / frames);
+                        ground = Mathf.Min(ground, FrontFootY());
+                    }
                 for (int f = 0; f <= frames; f++)
                 {
                     float time = len * f / frames;
@@ -207,6 +224,9 @@ namespace Ranch.EditorTools
                                 }
                                 peakHip = Mathf.Max(peakHip, up);
                             }
+                            float off = FrontFootY() - ground;
+                            peakFloat = Mathf.Max(peakFloat, off);
+                            body.position -= Vector3.up * (off * w);
                         }
                         peakLift = Mathf.Max(peakLift, (toes[0].position.y + toes[1].position.y) * 0.5f - toeY);
                     }
@@ -242,7 +262,7 @@ namespace Ranch.EditorTools
                 }
                 EditorUtility.SetDirty(clip);
                 AssetDatabase.SaveAssets();
-                Debug.Log($"[Ranch] buck kick on {clip.name}: hind toes lifted up to {peakLift:0.00} m, hips up to {peakHip:0.00} m, head down {headDrop:0.00} m, at {KickAt:0.00} of {len:0.00} s");
+                Debug.Log($"[Ranch] buck kick on {clip.name}: hind toes lifted up to {peakLift:0.00} m, hips up to {peakHip:0.00} m, head down {headDrop:0.00} m, front hooves set down {peakFloat:0.00} m, at {KickAt:0.00} of {len:0.00} s");
             }
             finally { Object.DestroyImmediate(inst); }
         }
