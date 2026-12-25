@@ -1225,6 +1225,7 @@ Use those only for testing a branch.
   - The buildings, fountains and pens at the far place are loaded before the arrival spot is picked, so even the first trip to a place never lands you in a fountain or a wall.
   - Every found place can be reached from anywhere on the map, your own ranch included.
     - While the far land settles, the search for open ground tries again for about a second, and if it still finds none you land on the plain ground nearest the place.
+    - While a far place loads, the map says "Teleporting to" and the place's name until you arrive.
     - A trip that can't be made says why on the map itself, so "Travel here" never seems to do nothing.
     - The build checks every place on the map and fails if any can't be traveled to.
   - You can walk and ride all the way to the far corners of the world, including the north-east end of the city, without being set back.
