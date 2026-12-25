@@ -701,6 +701,7 @@ Use those only for testing a branch.
 - **Mer-horse looks:** mer-horses have a glossy blue-green sea skin, darker along the back and pale underneath, with fine scales, a long, flowing sea-green or blue mane, and a flat, whale-style fluke that spreads wide to either side, grows from a thick, fish-scaled tail stalk and trails out behind them;
   it beats slowly up and down while they stand and faster as they walk or swim.
   Their manes drift and ripple in the sea current.
+  Their horn is ivory with a deep spiral groove, and their fluke is broad, wider than the horse.
   The horn and fins glow softly in the dark water, and at a fast pace, or off the sea floor, a mer-horse tucks its forelegs and trails its hind legs to glide.
 - **Realistic coats** for each breed, and random but realistic coats on wild horses.
 - **Name** any horse, including your starting ones.
