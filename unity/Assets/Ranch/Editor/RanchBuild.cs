@@ -442,6 +442,7 @@ namespace Ranch.EditorTools
                     Vector3 floor = pick.transform.position - Vector3.up * pick.height;
                     if (body != null) body.enabled = false;
                     player.transform.SetPositionAndRotation(floor + face * 0.7f, Quaternion.LookRotation(-face, Vector3.up));
+                    player.view.localPosition = new Vector3(0f, 1.6f, 0f);           // an earlier still may have moved the eye back
                     Physics.SyncTransforms();
                     if (!player.SitForStill()) { Debug.Log($"[Ranch] seat still {label}: Sit found nothing at {pick.transform.position}"); continue; }
                     cam.fieldOfView = cc != null ? cc.fieldOfView : 60f;
