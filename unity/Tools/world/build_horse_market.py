@@ -397,6 +397,17 @@ def stable_barn(m, cx, y0, y1, name_x, title, horses):
             m.box("t_white", (xx + sg * 0.08, sy, 1.96), (0.1, 1.2, 0.08))
             for q in (-1, 1):
                 m.box("t_white", (xx + sg * 0.08, sy + q * 0.55, 2.4), (0.08, 0.1, 0.9))
+            for q in (-1, 0, 1):                                         # B1354: iron bars over each stall window
+                m.box("t_iron", (xx + sg * 0.07, sy + q * 0.25, 2.4), (0.03, 0.03, 0.82))
+        # B1354: white corner boards, a base board on a stone footing and a frieze board under the eaves, so the
+        # long walls read as a painted board barn and not one flat red sheet
+        m.box("t_white", (xx + sg * 0.03, (y0 + y1) / 2, E - 0.18), (0.06, y1 - y0, 0.3))
+        m.box("t_white", (xx + sg * 0.04, (y0 + y1) / 2, 0.5), (0.06, y1 - y0, 0.2))
+        m.box("t_stone", (xx + sg * 0.06, (y0 + y1) / 2, 0.2), (0.14, y1 - y0 + 0.2, 0.4))
+        for yy in (y0, y1):
+            m.box("t_white", (xx + sg * 0.03, yy, E / 2), (0.08, 0.3, E))
+        for k in range(1, 4):                                          # a few hay hooks and a hose bib between windows
+            m.box("t_iron", (xx + sg * 0.1, y0 + T + k * 3 * sl, 1.5), (0.06, 0.04, 0.18))
     for yy, sg in ((y0, -1), (y1, 1)):                                   # white trim, X-braced sliding doors pushed open
         for sx in (-1, 1):
             m.box("t_white", (cx + sx * (aisle / 2 - 0.05), yy + sg * 0.08, 1.7), (0.14, 0.08, 3.4))
