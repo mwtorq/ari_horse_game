@@ -3539,6 +3539,15 @@ def c_adobewall():
     for x0, x1 in ((-3.6, -1.2), (0.6, 2.4)):                                    # plaster still on the lower wall
         for s_ in (-1, 1):
             m.box("t_plaster", ((x0 + x1) / 2, s_ * 0.48, 0.75), (x1 - x0, 0.03, rng.uniform(0.9, 1.4)))
+    for xc_, zc_, s_ in ((-2.2, 1.8, -1), (1.6, 1.5, 1), (3.0, 1.2, -1)):         # bare adobe bricks where the plaster fell
+        for r_ in range(4):
+            for c_ in range(4 - abs(r_ - 1)):
+                bx_ = xc_ + (c_ - 1.5 + 0.5 * (r_ % 2)) * 0.42
+                bz_ = zc_ + r_ * 0.2
+                if bz_ > top(bx_) - 0.35:
+                    continue
+                th_ = 0.95 - 0.12 * min(1.0, max(0.4, top(bx_)) / 4.0)
+                m.box("t_adobe", (bx_, s_ * (th_ / 2 + 0.005), bz_), (0.38, 0.03, 0.16))
     _prism(m, "t_plaster_ochre", (0, 0, 0), L + 0.6, 2.2, 0.55)                  # washed-down mud along the foot
     for k in range(8):
         m.box("t_plaster_ochre", (rng.uniform(-4, 4), rng.choice((-1, 1)) * rng.uniform(1.0, 1.8), 0.1),
