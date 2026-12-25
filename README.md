@@ -278,6 +278,9 @@ Farther out:
   The City Parking Garage's level plates read LEVEL ONE and up.
   In the City Arena stables the water buckets hang on hooks inside the stalls instead of standing in the aisle, the aisle mats are brown rubber, and the cafe's cake domes are clear glass.
   The Central Park cafe has a BOATS BIKES sign on its rental desk, clear cake domes and vases, beadboard grooves in its white wainscot and soft shade under the counter.
+  The Courthouse hall has stone tiles with slate diamonds across its whole floor and a patterned red runner to the bench.
+  The Public Library's tall front windows are clear glass, and a green runner leads from the doors to the loans desk.
+  The Opera House foyer has a marble floor with slate diamonds instead of a checkerboard, and a patterned red runner instead of a flat red sheet.
   The four tower lobbies (Liberty Tower, Harbor Point, Crown Hotel, Downtown Office Tower) and the City Museum halls have darker grout and small slate diamonds in their stone floors.
   The Post Office hall floor has dark slate diamonds at the tile corners and darker grout, and each clerk window is lettered STAMPS, PARCELS, LETTERS, MONEY or INQUIRIES.
   The Ice Rink's skate hut has lockers with vents, handles and door seams, paper cups by the cocoa urn, and clear front windows.
@@ -322,10 +325,10 @@ Farther out:
 - in the **desert** (pushed into the south-west corner, and still the emptiest land), an **oasis** with palms at the end of a track, and an old well with a wagon wreck by the road
 - north-east of the desert, a **coast road** past Windmill Ridge to Seabreeze Farm
 - in the **west, between the sea and the desert**, a **west coast road** from Seabreeze Farm, then north up the west edge to the fishing town of **Westport** on the sea's south shore, with a long pier, rowboats tied up and drawn up on the shore, net sheds, fish-drying racks and lobster pots, Hal's Fish Market and Opal's General Store
-- **West Range Ranch** down a lane off that road, with a walk-in barn, two corrals, a round pen, a steel farm windpump over a stock tank, and a house where you can pay to stay the night
+- **West Range Ranch** down a lane off that road, with a walk-in barn, two corrals, a round pen, a steel farm windpump over a round stock tank, and a house where you can pay to stay the night
 - **Heron Marsh** where the river meets the sea past Westport, with reeds round open pools, a plank boardwalk on posts out over the wet ground and a bird blind at its end
 - the **Old Mission** ruins at the desert's edge, on a trail north from the Old Well: an adobe church front with corner buttresses, rain spouts, a curved parapet and its arched bell gable and two bells still standing, and the broken walls of the nave and cloister
-- a **cattle trail** from West Range Ranch past **Cottonwood Spring** (a reed-fringed pond under big shade trees in open range, trampled where the herds drink, with a steel windpump and trough) to a **Line Camp** cowhands' cabin with a corral, a chuck wagon by the fire and a saddle lean-to, where you can sleep for a few coins, and on to the foot of the **Red Bluffs**, a broken escarpment of layered red sandstone ledges where the grass meets the desert
+- a **cattle trail** from West Range Ranch past **Cottonwood Spring** (a reed-fringed pond under big shade trees in open range, trampled where the herds drink, with a steel windpump over a round stock tank) to a **Line Camp** cowhands' cabin with a corral, a chuck wagon by the fire and a saddle lean-to, where you can sleep for a few coins, and on to the foot of the **Red Bluffs**, a broken escarpment of layered red sandstone ledges where the grass meets the desert
 
 Along the long roads lie eleven small towns (Pine Hollow, Copper Creek, Maple Ridge, Dry Wells, Bluebell, Gull Harbor, Eastfield, Fernhill, Sagebrush, Westport and Juniper Junction, a rail stop with its depot) and twenty homesteads, a ranch and a line camp where you can pay to stay the night, or you can camp anywhere far from home.
 Six caves under the hills can be explored on horseback, with chambers, side branches, lanterns and gem veins.
@@ -1011,7 +1014,9 @@ Use those only for testing a branch.
   Ben's Books is a real city bookshop, with tall double-sided oak bookcases full of books on an oak plank floor, display tables of new books by the windows and a reading nook of leather armchairs and a lamp at the back.
   Gwen's Gifts sets its gifts out on round white three-tier display stands with gold edges, on an oak plank floor under rose walls.
   Nora's Clothing hangs its stock on double chrome rails of shirts, coats and jeans between low display tables, with dress forms on round oak plinths by the windows, on a pale stone floor.
+  Leo's Diner has red leather booths with chrome-edged tables on a checkered floor, and chrome stools along the counter.
   Vera's Vet Clinic is a city clinic and pharmacy, with white steel shelving bays of medicines, stainless exam tables with stools and a waiting row of benches by the windows.
+  Cal's Café has round bistro tables on iron pedestals with bentwood chairs and glass pastry cases of cakes and croissants by the windows, on a tiled floor.
   Finn's Farrier is a farrier's trade supply, with steel shelving bays of horseshoes and cartons and anvils for sale on banded oak stumps, each with a horn, a waist and a hardy hole, on a sealed concrete floor under rows of glowing ceiling panels.
   Their ceilings are flat and plastered with a crown molding, and the supermarket, feed warehouse and vet clinic have rows of glowing ceiling panels.
   The walls show their age, with soot, rain streaks and dirt on the brick, render and concrete, and a dark stone plinth runs along the foot of each storefront.
@@ -1024,7 +1029,7 @@ Use those only for testing a branch.
 - **City Horse Market grounds**: four city blocks behind a fence and a timber gate with the market's name, where the country road ends.
   Inside: the market office (where you buy),
   a brick sale hall, limewashed inside with a whitewashed board ceiling and a packed earth floor, lit by bright hanging lamps and a row of high windows down each side, under a roof with clear panels along the ridge, with a sawdust auction ring, tiered stands split by an aisle from the doors, the auctioneer's box and the sale board, two stable barns with board hayloft ceilings and 48 stalls behind hinged doors on posts, four paddocks of dry, trodden grass with hay feeders and troughs, a fenced try-out arena with jumps and a covered viewing stand, a round pen, the farrier and vet shed, an open hay barn stacked with bales, covered wash racks, a bunkhouse with bunk beds where a night costs 10 coins, and parked trucks and horse trailers.
-  Down the drive between the sale hall and the barns, traders sell tack, feed, blankets, boots and ropes from striped canopies, with barrels, benches and hitching rails with water troughs where riders tie up.
+  Down the drive between the sale hall and the barns, traders sell tack, feed, blankets, boots and ropes from striped canopies, with barrels, benches and hitching rails with water troughs, where some of the horses for sale stand tied.
   Its sixteen horses for sale stand around the grounds, each with a card when you walk up.
   Traveling there from the map brings you to the front gate, facing in.
 - **Far trees** are drawn as tree cards, so no gray slabs stand on the horizon.
@@ -1034,7 +1039,8 @@ Use those only for testing a branch.
 - **Caves in sight of the road:** each of the six side caves stands about 280 ft from a road with a path leading to its mouth, and counts as found only when you reach it.
 - **Hills and caves**: rolling hills across the open country, and each cave mouth sits in a rock face at the front of its own hill that a horse can climb from the sides.
   The tundra's slopes are gentler, and horse and rider keep their feet on the ground going downhill.
-- **Camping**: far from the ranch you can pitch a tent and a campfire wherever you are for 100 coins and sleep there till morning (button from 8 PM, in the action column above the riding buttons, where "Stay the night" also shows at a homestead).
+- **Camping**: far from the ranch you can pitch a tent and a campfire wherever you are for 100 coins and sleep there till morning (button from 8 PM, in the action column above the riding buttons, Dressage included, where "Stay the night" also shows at a homestead;
+  in the city the same place says "No camping in the city: find a hotel").
   Every campfire, yours, a traveler's or one at a camp out in the world, is a ring of smooth, rounded fieldstones round charred round logs on a bed of dark coals that glow orange only in their cracks and a few hot lumps, and a few soft-edged glowing flames, the middle one nearly half a meter tall over the logs, each orange tongue round a yellow core and a white-hot heart, each one stretching and leaning on its own like a real fire, with bright sparks flying up and a thin, see-through trail of blue-gray smoke that leans with the air, curls, swells and fades as it rises, and the fire you pitch throws a warm, flickering light.
   There is no camping in the city: there, the same spot in the column tells you to find a hotel instead.
   At midnight, if you are far from home, the game asks whether to camp or go home to bed for free.
@@ -1047,9 +1053,12 @@ Use those only for testing a branch.
   They show on the map once you have found the sea city.
   Schools of small silvery fish circle over the city.
 - **Fast travel:** tap a gold place on the map and "Travel here"; your horse comes along, and you arrive on open ground, never inside a fountain or pen.
+  A city landmark such as Westgate Mall is reached outside its front door, facing it.
+  You can walk and ride all the way to the far corners of the world, including the north-east end of the city, without being set back.
 - **Unlock every place:** tap the World Map's title row (left of the "Whole world" button) seven times quickly, and every place on the map shows as found and can be traveled to, with the fog cleared; the hidden sea city stays secret.
   The map still keeps track of the places you really find, and seven more quick taps take it back to only those.
   In the city you arrive on the paved street or plaza by the place, and every place on the map is tried in each build so none says "No clear ground to arrive on there".
+  Travel home to your ranch always works from anywhere, the city too: if the ground at the ranch's map point can't be used, you arrive on open ground beside the stalls, and if a trip can't be made the map says so instead of doing nothing.
   Getting off your horse anywhere, even in the sea city, leaves you right there.
   **(Checked on device: "fast travel worked".)**
 - World bounds and respawn, so you can't ride off a cliff into nothing.

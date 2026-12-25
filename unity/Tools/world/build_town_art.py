@@ -3356,7 +3356,11 @@ def c_windpump():
     m.box("t_corr", (0, 3.0, hz + 0.15), (0.02, 1.3, 0.75))
     m.beam("t_iron", (0, 0, hz - 0.3), (0, 0, 0.6), 0.03)                         # pump rod to the pump at the foot
     m.cyl("t_iron", (0, 0, 0.0), 0.1, 0.9, sides=8)
-    m.beam("t_iron", (0, 0, 0.75), (0, -1.1, 0.75), 0.07)                          # spout toward the trough
+    m.beam("t_iron", (0, 0, 0.75), (0, -1.3, 0.75), 0.07)                          # spout over the stock tank
+    m.cyl("t_corr", (0, -2.3, 0.0), 1.25, 0.7, sides=24, cap=False)              # a round galvanized stock tank,
+    m.cyl("t_iron", (0, -2.3, 0.66), 1.27, 0.06, sides=24, cap=False)            # its rolled rim
+    m.cyl("t_water", (0, -2.3, 0.52), 1.22, 0.02, sides=24)                       # and the water in it
+    m.cyl("t_iron", (0, -2.3, 0.0), 1.24, 0.04, sides=24)                         # its floor
     return m.finish()
 
 
