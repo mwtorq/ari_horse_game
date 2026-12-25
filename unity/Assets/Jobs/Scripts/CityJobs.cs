@@ -919,7 +919,9 @@ namespace Jobs
             var list = new List<Job>();
             foreach (var j in All) if (filter == null || j.at.name == filter.Value.name) list.Add(j);
             string head = filter != null ? "Jobs at " + filter.Value.name : "Horse jobs in the city";
-            RanchHud.Label(new Rect(p.x + pad, p.y + pad, closeR.x - p.x - pad * 2f, u), head, title);
+            // With a place picked, the title starts right of the All jobs button, not under it (B1402).
+            float headX = filter != null ? p.x + pad * 2f + u * 3.2f : p.x + pad;
+            RanchHud.Label(new Rect(headX, p.y + pad, closeR.x - headX - pad, u), head, title);
             if (filter != null && RanchHud.Button(new Rect(p.x + pad, p.y + pad, u * 3.2f, u), "All jobs", button)) { filter = null; page = 0; }
 
             // Your jobs.

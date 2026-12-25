@@ -170,23 +170,16 @@ namespace HorseChapter.UiLook
             Roll();
             if (panels.Count == 0 || !Plain) return false;
             float m = Mathf.Max(30f, Ranch.RanchHud.ButtonBase * 0.075f) * 0.5f;
-            foreach (var p in panels)
+            // Drawn after an open panel's backdrop and inside it (or by its edge, as its Close): the panel's own.
+            // Anything else, outside it or drawn before it (the screen underneath: the clock showed through the
+            // city jobs page), stays hidden.
+            foreach (var p in panelsBuilding)
             {
                 var near = new Rect(p.x - m, p.y - m, p.width + m * 2f, p.height + m * 2f);
                 if (near.Contains(r.min) && near.Contains(r.max)) return false;
             }
             HiddenCount++;
             return true;
-        }
-
-        /// <summary>True when an open panel lies over this place, so a button of the main screen drawn there
-        /// (the three-dot button) stays hidden until it closes (B1431: an open panel hides everything else).</summary>
-        public static bool UnderPanel(Rect r)
-        {
-            Roll();
-            if (!Plain) return false;
-            foreach (var p in panels) if (p.Overlaps(r)) return true;
-            return false;
         }
 
         /// <summary>Things hidden behind an open panel this run, for the HUD stills' log.</summary>
@@ -336,6 +329,8 @@ namespace HorseChapter.UiLook
             NextPass();
             string bad = null;
             if (!Hidden(new Rect(w * 0.02f, h * 0.02f, w * 0.1f, h * 0.06f))) bad = "a top-left button stayed while a panel was open";
+            if (!Hidden(new Rect(panel.x + 20f, panel.y + 20f, w * 0.1f, h * 0.05f))) bad = "words of the screen underneath showed through the panel";
+            Panel(panel);
             if (Hidden(new Rect(panel.x + 10f, panel.yMax - h * 0.1f, w * 0.12f, h * 0.07f))) bad = "the panel's own button was hidden";
             BeginStill();
             return bad;
