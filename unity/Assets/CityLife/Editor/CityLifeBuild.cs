@@ -184,6 +184,10 @@ namespace CityLife.EditorTools
             cl.walkB = walks.Select(w => cmap[w.b]).ToArray();
             cl.walkCross = walks.Select(w => w.cross).ToArray();
 
+            // ---------------------------------------------------------------- the curb at the job hitch rails
+            int cleared = ClearRails(world);
+            if (cleared > 0) Debug.Log($"[CityLife] {cleared} parked cars moved off the curb at the job hitch rails");
+
             // ---------------------------------------------------------------- bus stops
             int shelters = BusStops(cl, life.transform);
 
@@ -579,6 +583,44 @@ namespace CityLife.EditorTools
             return m;
         }
 
+        // ------------------------------------------------------------------ hitch rails (B1163)
+
+        /// <summary>The city jobs' hitch rails (Ida's Horse Feed, Vera's Vet Clinic, the Police Station), asked for by
+        /// the jobs thread: no parked car within 4.5 m, so a tied horse is never hidden behind one.</summary>
+        static readonly Vector2[] Rails = { new Vector2(3303.0f, 3245.6f), new Vector2(3278.0f, 3232.4f), new Vector2(3226.0f, 3393.0f), new Vector2(3220.0f, 3393.0f) };
+
+        static bool IsParked(Transform t) => t.name.Contains("VehCar") || t.name.Contains("VehTruck");
+
+        static int ClearRails(Transform world)
+        {
+            // Measured to the car's center: a car is about 4.6 m long, so 4 m of clear curb past its end is 6.5 m.
+            var gone = new List<GameObject>();
+            var nearest = new float[Rails.Length];
+            for (int k = 0; k < nearest.Length; k++) nearest[k] = float.MaxValue;
+            int seen = 0;
+            var all = new List<Transform>();
+            foreach (var rootGo in world.gameObject.scene.GetRootGameObjects()) all.AddRange(rootGo.GetComponentsInChildren<Transform>(true));
+            foreach (var t in all)
+            {
+                if (!IsParked(t) || t.GetComponentInParent<CityLife>() != null) continue;
+                if (t.parent != null && IsParked(t.parent)) continue;
+                seen++;
+                var p = new Vector2(t.position.x, t.position.z);
+                bool hit = false;
+                for (int k = 0; k < Rails.Length; k++)
+                {
+                    float d = (p - Rails[k]).magnitude;
+                    nearest[k] = Mathf.Min(nearest[k], d);
+                    if (d < 6.5f) hit = true;
+                }
+                if (hit) gone.Add(t.gameObject);
+            }
+            foreach (var g in gone) UnityEngine.Object.DestroyImmediate(g);
+            Debug.Log($"[CityLife] hitch rails: {seen} parked cars in the scene, nearest to each rail " +
+                      string.Join(", ", nearest.Select(n => n < 1e6f ? n.ToString("0.0") + " m" : "none")) + $"; {gone.Count} moved");
+            return gone.Count;
+        }
+
         // ------------------------------------------------------------------ bus shelters (B1059)
 
         /// <summary>Bus shelters on about one street in three, mid-block on the right-hand sidewalk for one way of
@@ -851,6 +893,11 @@ namespace CityLife.EditorTools
                     cam.transform.position = riderAt - r * 7.5f - d * 6f + Vector3.up * 2.1f;
                     cam.transform.LookAt(riderAt + Vector3.up * 1.4f + d * 3f);
                     Render(render, cam, dir, names[2]);
+                    // From behind, for the POLICE panel and the saddle cloth.
+                    Vector3 hf = horse != null ? CityLife.Flat(horse.transform.forward).normalized : d;
+                    cam.transform.position = riderAt - hf * 7f + new Vector3(hf.z, 0f, -hf.x) * 2.5f + Vector3.up * 2.4f;
+                    cam.transform.LookAt(riderAt + Vector3.up * 1.5f);
+                    Render(render, cam, dir, "city-life-rider-back.png");
                 }
                 if (shotBus != null)
                 {
@@ -881,6 +928,7 @@ namespace CityLife.EditorTools
             catch (Exception e) { Debug.LogWarning("[CityLife] stills failed: " + e); }
             finally
             {
+                CityLife.ClearPolice();
                 if (horse != null) { horse.Unseat(); }
                 foreach (var go in baked) if (go != null) { UnityEngine.Object.DestroyImmediate(go.GetComponent<MeshFilter>().sharedMesh); UnityEngine.Object.DestroyImmediate(go); }
                 foreach (var smr in hidden) if (smr != null) smr.enabled = true;
