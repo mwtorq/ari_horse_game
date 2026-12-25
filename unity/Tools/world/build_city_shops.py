@@ -909,6 +909,15 @@ def tier_stand(m, x, y, fl):
         m.cyl("g_gold", (x, y, fl + z - 0.04), r + 0.008, 0.012, sides=28)
 
 
+def gift_box(m, x, y, z, w, h, col, ribbon, yaw=0.0):
+    """B1368: a wrapped gift: a box in paper, a ribbon both ways round it and a bow on top."""
+    m.box(col, (x, y, z + h / 2), (w, w, h), rot=(0, 0, yaw))
+    m.box(ribbon, (x, y, z + h / 2), (w + 0.004, 0.025, h + 0.004), rot=(0, 0, yaw))
+    m.box(ribbon, (x, y, z + h / 2), (0.025, w + 0.004, h + 0.004), rot=(0, 0, yaw))
+    for e in (-1, 1):
+        m.box(ribbon, (x + e * 0.02 * math.cos(yaw), y + e * 0.02 * math.sin(yaw), z + h + 0.015), (0.05, 0.02, 0.03), rot=(0, e * 0.5, yaw))
+
+
 def _city_gifts(g, rows, hw, hd, fl, cols, H, WT, CEIL):
     m = CUR.get("m")
     if m is None or CUR.get("theme") != "gifts":
@@ -917,20 +926,25 @@ def _city_gifts(g, rows, hw, hd, fl, cols, H, WT, CEIL):
     isl = S._islands(hw, fl)
     S.LAYOUT["islands"] = []                                             # the town tables go; walls, corners, counter stay
     _town_gifts(g, rows, hw, hd, fl, cols, H, WT, CEIL)
-    low = ("vase", "photo", "brass_a", "bowl", "brass_b", "photo")
+    papers = (("t_red", "g_gold"), ("t_blue", "t_white"), ("t_green", "g_gold"), ("t_white", "t_red"), ("g_cream", "t_blue"))
     for i, c in enumerate(isl):
         tier_stand(m, c.x, c.y, fl)
         (z0, r0), (z1, r1), (z2, r2) = TIERS
-        for k in range(7):                                               # bottom tier: a ring of gifts
+        for k in range(7):                                               # bottom tier: wrapped gifts between vases and bowls (B1368)
             a = k * 2 * math.pi / 7 + i
-            g.put(low[(i + k) % len(low)], c.x + math.cos(a) * (r0 - 0.16), c.y + math.sin(a) * (r0 - 0.16), fl + z0, a + math.pi / 2)
+            x, y = c.x + math.cos(a) * (r0 - 0.16), c.y + math.sin(a) * (r0 - 0.16)
+            if (i + k) % 3 == 2:
+                g.put(("vase", "bowl")[k % 2], x, y, fl + z0, a + math.pi / 2)
+            else:
+                col, rib = papers[(i * 2 + k) % len(papers)]
+                gift_box(m, x, y, fl + z0, 0.16 + 0.04 * (k % 2), 0.1 + 0.05 * ((i + k) % 3), col, rib, a)
         for k in range(5):                                               # middle tier: candles and bowls
             a = k * 2 * math.pi / 5 + i * 0.7
             x, y = c.x + math.cos(a) * (r1 - 0.13), c.y + math.sin(a) * (r1 - 0.13)
             if (i + k) % 2:
                 g.candle(x, y, fl + z1, 0.12 + 0.03 * (k % 3))
             else:
-                g.put(("bowl", "photo", "brass_a")[k % 3], x, y, fl + z1, a + math.pi / 2)
+                g.put(("bowl", "vase")[k % 2], x, y, fl + z1, a + math.pi / 2)           # B1368: no rough frames or brass
         g.put(("vase", "statue", "horse_bust")[i % 3], c.x, c.y, fl + z2, 0.0)   # the top: one piece
         cols.append((c.x, c.y, fl + 0.6, 1.24, 1.24, 1.2))
 
@@ -973,6 +987,24 @@ def _city_feed(g, rows, hw, hd, fl, cols, H, WT, CEIL_):
     for c in racks:
         pallet_rack(m, g, c.x, c.y, fl)
         cols.append((c.x, c.y, fl + 1.3, 1.4, 1.1, 2.6))
+    # B1370: stacks of hay bales on pallets inside the doors, either side of the walk in, with a price board
+    for sx in (-1, 1):
+        hx, hy = sx * 3.6, -hd + 0.95
+        m.box("t_wood_old", (hx, hy, fl + 0.06), (2.0, 1.0, 0.12))
+        z = fl + 0.12
+        for layer in range(3):
+            for ex in (-0.46, 0.46):
+                if layer == 2 and ex * sx > 0:
+                    continue                                             # the top layer is one bale short, as if some were sold
+                for ey in (-0.23, 0.23):
+                    g.hay_bale(hx + ex, hy + ey, z, 0.0)
+            z += 0.41
+        m.box("t_iron", (hx - sx * 1.15, hy, fl + 0.6), (0.03, 0.03, 1.2))
+        m.box("t_wood_old", (hx - sx * 1.15, hy - 0.02, fl + 1.25), (0.5, 0.03, 0.34))
+        m.box("g_black", (hx - sx * 1.15, hy - 0.04, fl + 1.25), (0.44, 0.01, 0.28))
+        for r in range(2):
+            m.box("t_white", (hx - sx * 1.15, hy - 0.046, fl + 1.31 - r * 0.1), (0.3 - r * 0.08, 0.003, 0.03))
+        cols.append((hx, hy, fl + 0.7, 2.0, 1.0, 1.4))
 
 
 shop_goods.THEMES["feed"] = _city_feed
