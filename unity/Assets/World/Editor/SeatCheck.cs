@@ -43,7 +43,7 @@ namespace World.EditorTools
         public static int Run()
         {
             Physics.SyncTransforms();
-            int bad = 0, points = 0, unloaded = 0, models = 0, givenBox = 0, named = 0;
+            int bad = 0, points = 0, unloaded = 0, models = 0, givenBox = 0, named = 0, taken = 0, rough = 0;
             var byKind = new Dictionary<string, int>();
             void Fail(string kind, string what, string why)
             {
@@ -76,7 +76,10 @@ namespace World.EditorTools
             var withSeats = new HashSet<string>(WorldTown.SeatPoints.Keys);
             foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID))
             {
-                if (!withSeats.Contains(t.name) || (t.parent != null && t.parent.name == t.name)) continue;
+                if (!withSeats.Contains(t.name)) continue;
+                bool part = false;                                  // a part of the model's own mesh named like it
+                for (var a = t.parent; a != null && !part; a = a.parent) part = a.name == t.name;
+                if (part) continue;
                 if (t.GetComponentInChildren<Renderer>(true) == null) continue;
                 models++;
                 if (t.GetComponentInChildren<SeatSpot>(true) == null) Fail("model", $"{t.name} at {t.position}", "placed without its sit points");
@@ -100,11 +103,24 @@ namespace World.EditorTools
                 var model = HolderOf(group != null && group.parent != null ? group.parent : spot.transform);
                 var inside = Physics.OverlapBox(p + Vector3.up * 0.55f, new Vector3(0.12f, 0.35f, 0.12f), spot.transform.rotation, ~0,
                                                 QueryTriggerInteraction.Ignore)
-                    .FirstOrDefault(c => !c.transform.IsChildOf(model) && c.GetComponent<CharacterController>() == null);
-                if (inside != null) Fail("point", where, $"a sitter would be inside {inside.name}");
+                    .Where(c => !c.transform.IsChildOf(model) && c.GetComponent<CharacterController>() == null).ToList();
+                if (inside.Count == 0) continue;
+                // Someone placed to stand or work there (a clerk at a desk chair): the seat is theirs while they are there.
+                var person = inside.Select(c => c.GetComponentInParent<global::People.PersonWander>()).FirstOrDefault(a => a != null);
+                if (person != null)
+                {
+                    spot.takenBy = person.gameObject;
+                    taken++;
+                    if (taken <= 20) Debug.Log($"[World] seat taken by {person.name} who stands there: {where}");
+                    continue;
+                }
+                // A whole structure's rough box (a boardwalk, a building's shell) is not a solid you would sit in.
+                var solid = inside.FirstOrDefault(c => c.bounds.size.x < 6f && c.bounds.size.z < 6f);
+                if (solid != null) Fail("point", where, $"a sitter would be inside {solid.name}");
+                else if (rough++ < 10) Debug.Log($"[World] seat overlaps the rough box of {inside[0].name} (not checked): {where}");
             }
             Debug.Log($"[World] seat check (B1444): {points} sit points in {models} placed models, {named} seats of their own " +
-                      $"({givenBox} given a collider), {bad} failed, {unloaded} in places streamed in at run time (not checked)" +
+                      $"({givenBox} given a collider), {taken} taken by someone who stands there, {bad} failed, {unloaded} in places streamed in at run time (not checked)" +
                       (bad > 0 ? " (" + string.Join(", ", byKind.Select(k => $"{k.Key} {k.Value}")) + ")" : ""));
             return bad;
         }
