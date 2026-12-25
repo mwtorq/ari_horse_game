@@ -16,6 +16,8 @@ UNITY = os.path.normpath(os.path.join(HERE, "..", ".."))
 WORLD = os.path.join(UNITY, "Tools", "world")
 OUT = os.path.join(UNITY, "Assets", "People", "Data", "landmark_staff.json")
 
+# A clerk never stands inside a counter, a wall or a shelf (B1433, B1434): they stand on open floor behind or beside
+# it, and Assets/People/Editor/PlacementCheck.cs checks every one in the built scene.
 # Counters built as plain boxes (or a drum), not desk(): the source text of the builder line that lays the counter
 # -> where its clerks stand, as (dx, dy) from the counter's centre in Blender coordinates, and which way they face
 # (degrees about +z from -y: 0 faces -y, 90 faces +x, -90 faces -x, 180 faces +y). "sy": dy and the facing follow
@@ -26,26 +28,25 @@ EXTRA = {
     'm.box("t_wood_old", (0, cy, F + 0.58), (19.0, 0.9, 1.15))': ([(-7.5, 1.0), (-1.5, 1.0), (4.5, 1.0)], 0, None),  # bank tellers
     '# souvenir shop counter and shelves': ([(1.1, 0.0)], -90, None),                                   # TV Tower
     'm.box("t_wood", (x1 - 3.0, (y0 + y1) / 2, z + 0.55)': ([(1.0, 0.0)], -90, None),                   # concert cloakroom
-    '# snack bar on the right wall': ([(0.1, 0.0)], -90, None),                                         # Sports Center
+    '# snack bar on the right wall': ([(0.0, 2.45)], -90, None),         # at its end (the wall is right behind it)                                         # Sports Center
     'm.box("t_red", (0, cy, 0.5), (5.0, 0.8, 1.0))': ([(0.0, 0.95)], 0, None),                          # cinema candy counter
-    '# ticket kiosk': ([(0.0, 0.0)], 0, None),                                                          # cinema street kiosk
     '# skate counter': ([(0.0, 0.9)], 0, None),                                                         # ice rink
     '# snack bar counter': ([(-2.0, 0.95), (2.0, 0.95)], 0, None),                                      # city pool
-    '# the ticket shelf and a till': ([(0.0, -0.7)], 180, None),                                        # carousel hut
-    'm.box("t_wood_old", (-15.0, TY, 0.55)': ([(-4.5, 0.15), (1.5, 0.15)], 0, None),                   # station tickets
+    '# the ticket shelf and a till': ([(0.0, -0.7)], 180, None, -0.72),      # on the hut floor, not the shelf                                        # carousel hut
+    'm.box("t_wood_old", (CX, TY, 0.55), (CW, 1.4, 1.1))': ([(-3.4, 0.9), (1.1, 0.9)], 0, None),      # station ticket office (B1433)
     '# newsstand': ([(1.9, -1.3)], 0, None),                                                            # station newsstand
-    '# counter drum': ([(0.0, 0.0)], 0, None),                                                          # station information
-    'm.box("t_white", (x1 - 0.6, -3.5, 0.55)': ([(0.1, 0.0)], -90, None),                              # hospital pharmacy
-    '# till counter': ([(0.9, 0.0)], -90, "sx"),                                                         # mall shops
+    '# counter drum': ([(0.0, 1.35)], 180, None),                     # beside the drum, not in it                                                          # station information
+    'm.box("t_white", (x1 - 0.6, -3.5, 0.55)': ([(0.0, 2.45)], -90, None),   # at its end (shelves right behind it)                              # hospital pharmacy
+    '# till counter': ([(1.25, 0.0)], -90, "sx"),                                                         # mall shops
     'm.box("t_wood", (3.5, cy_, 0.55)': ([(1.4, 0.0)], -90, None),                                      # mall kiosk carts
     '# cloakroom counter': ([(1.0, 0.0)], -90, None),                                                   # opera cloakroom
-    'm.box("t_wood", (8.0, y1 - 1.0, 0.55)': ([(-2.0, 0.3), (2.0, 0.3)], 0, None),                     # bus depot tickets
+    'm.box("t_wood", (8.0, y1 - 1.0, 0.55)': ([(-3.45, 0.0)], 0, None),          # at the end (no room behind)                     # bus depot tickets
     '# coffee kiosk': ([(0.95, 0.0)], -90, None),                                                       # bus depot coffee
-    'm.box("t_wood", (8.5, y1 - 1.0, 0.55)': ([(0.0, 0.5)], 0, None),                                   # arena stables cafe
-    'm.box("t_wood", (2.0, y1 - 1.0, 0.6 + 0.55)': ([(0.0, 0.45)], 0, None),                            # park pavilion cafe
+    'm.box("t_wood", (8.5, y1 - 1.0, 0.55)': ([(-3.45, 0.0)], 0, None),                                   # arena stables cafe
+    'm.box("t_wood", (2.0, y1 - 1.0, 0.6 + 0.55)': ([(-3.45, 0.0)], 0, None),                            # park pavilion cafe
     'm.box("t_wood", (x, y, 0.5), (5, 2.2, 1.0))': ([(0.75, 1.4)], 0, "sy"),                            # market hall stalls
     'm.box("t_wood", (23.0, 0.0, 0.55)': ([(0.9, 0.0)], -90, None),                                     # market hall cafe
-    'm.box("t_wood", (3.0, y1 - 1.2, F + 0.55), (7.0, 0.7, 1.1))': ([(1.0, 0.75), (5.0, 0.75)], 0, None),  # tavern bar
+    'm.box("t_wood", (3.0, y1 - 1.2, F + 0.55), (7.0, 0.7, 1.1))': ([(-3.95, 0.45), (3.85, 0.45)], 0, None),  # tavern bar: at its two ends (the back bar leaves no room behind it)
     'm.box("t_wood", (xm, y1 - 1.6, 0.55), (xb - xa - 1.5, 0.8, 1.1))': ([(0.0, 0.75)], 0, None),       # tower lobby cafes
     'm.box("t_wood", (xb - 1.6, (y0 + y1) / 2, 0.55)': ([(0.75, -1.5), (0.75, 1.5)], -90, "sx"),       # hotel lobby bar
     # build_horse_market.py: the sale office and the coffee counter inside the front doors (the hall is on +y), and
@@ -56,7 +57,7 @@ EXTRA = {
 }
 # Fixed points (Blender x, y, floor z, facing) where the counter has no builder line to key on: the zoo gate's two
 # ticket booths, hollowed out with a street window by the interiors work (PR 920).
-FIXED = {"LM_Zoo": [(-11.0, -61.6, 0.39, 0.0), (11.0, -61.6, 0.39, 0.0)],
+FIXED = {"LM_Zoo": [(-11.0, -61.2, 0.39, 0.0), (11.0, -61.2, 0.39, 0.0)],
          # B1373: the Grand Hotel's reception desk (build_city_shops.lobby, desk at y 2.55): the hotel's front has no
          # owner's name, so CastPlacer's shopkeeper pass skips it; two clerks stand behind the desk
          "Shop_Hotel": [(-0.9, 3.4, 0.19, 0.0), (0.9, 3.4, 0.19, 0.0)]}
