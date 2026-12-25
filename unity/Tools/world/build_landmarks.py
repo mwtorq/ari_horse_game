@@ -1544,6 +1544,14 @@ def glow(m, x, y, z, r, axis='z', sgn=1, layers=8):
             m.cyl("t_glowwash", (x, y + o, z), rr, 0.001, sides=16, rot=RXq(90))
 
 
+def glow_rect(m, x, y, z, w, d, layers=6):
+    """glow() for a long light (a strip or a row of panels): stacked warm see-through rectangles on the floor,
+    each sheet smaller on every side by the same step."""
+    for k in range(layers):
+        g = 0.8 * min(w, d) * k / layers
+        m.box("t_glowwash", (x, y, z + 0.012 + 0.003 * k), (w - g, d - g, 0.001))
+
+
 def shade(m, x, y, z, w, d, layers=6, grow=0.12):
     """B1038 baked-shadow fake: stacked see-through dark sheets (t_shade, about 10% each), smallest on top, so the
     floor darkens softly toward the middle of whatever stands there (counters, benches, kiosks)."""
@@ -1786,6 +1794,7 @@ def dept_store(m):
     for i in range(int((x1 - x0 - 2.0) / 4.0)):
         for j in range(int((BY - y0 - 1.5) / 4.0)):
             m.box("lamp_bulb", (x0 + 3.0 + i * 4.0, y0 + 2.5 + j * 4.0, GH - 0.02), (1.4, 1.4, 0.02))
+            glow_rect(m, x0 + 3.0 + i * 4.0, y0 + 2.5 + j * 4.0, 0.08, 3.0, 3.0, layers=4)   # B1038: a soft pool under each panel
     for xx, ww in ((x0 + 0.1 + (x1 - x0) / 2 - 0.1, x1 - x0 - 0.2),):
         m.box("t_wood_old", (0, BY - 0.13, 0.15), (ww, 0.06, 0.3))
     for gx in (-16.5, -5.5, 5.5, 16.5):                                   # square columns on a grid
@@ -4735,8 +4744,10 @@ def lm_mall_in(m):
             mannequin(m, mx, yc - 2.0, 0.0, signs[(k + 2) % 5], yaw=0.0, skirt=k % 2 == 0)
             for q in range(2):                                    # lit ceiling panels in each shop
                 m.box("lamp_bulb", (sx * (SX + (x1 - SX) * (0.3 + 0.4 * q)), yc, 4.98), (1.2, 0.6, 0.03))
+                glow_rect(m, sx * (SX + (x1 - SX) * (0.3 + 0.4 * q)), yc, 0.08, 2.6, 2.0, layers=4)
     for sx in (-1, 1):                                                    # light strips along the concourse ceiling
         m.box("lamp_bulb", (sx * 4.0, (Y0 + Y1) / 2, 11.48), (0.4, Y1 - Y0 - 2.0, 0.03))
+        glow_rect(m, sx * 4.0, (Y0 + Y1) / 2, 0.08, 3.2, Y1 - Y0 - 2.0)   # B1038: the strips' light along the floor
     for sx in (-1, 1):                                                    # lit shop window glow
         for k in range(N):
             m.box("lamp_bulb", (sx * (SX + 0.05), Y0 + (k + 0.5) * step - 2.0, 3.05), (0.05, 0.9, 0.06))

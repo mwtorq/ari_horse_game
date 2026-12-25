@@ -1,2 +1,0 @@
-## backlog: Open
-| B1017 | Cottonwood Spring on the cattle trail | built (second pass): a spring pond horses drink from, ringed with big shade trees in open range (forest cleared back 80 m, follow-up PR), a windmill pump and trough; the pump is now an American steel-lattice windpump (new WindPump model, also at West Range Ranch) instead of the old-world tower windmill; fourth pass: reeds and stones round the pond, trampled mud on the side where the herds drink, a close still world-west-spring-pond | West thread | 2026-12-24 | Still world-west-spring | B1010 |
