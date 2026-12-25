@@ -334,7 +334,7 @@ DOOR_SHUT = {("LmTheater", 0.0, -2.9)}
 # blocked doorways found in the models another thread builds (the mall's upper shops behind the glass balustrade,
 # City Hall's potted palms and side doors, a department store fitting room): listed as "pending" for that thread,
 # so the check warns about them without failing every build until they are fixed. Remove a name once it is clean.
-DOOR_PENDING = set()                                        # B1452: the mall, City Hall and the department store are clear
+DOOR_PENDING = set()                                        # B1452: the mall, City Hall, the department store and the station are clear
 
 
 def check_doorways(ob, name):
@@ -362,12 +362,22 @@ def check_doorways(ob, name):
     for (mdl, ax, g, w, gw, gh, z0, t) in sorted(DOORWAYS):
         if mdl != name or gw < 0.9 or gh < 1.9 or (mdl, g, w) in DOOR_SHUT:
             continue
-        a0, a1 = g - gw / 2 + 0.3, g + gw / 2 - 0.3                    # a body (0.3 m) can still pass a jamb
         b0, b1 = w - t / 2 - 0.35, w + t / 2 + 0.35
-        c0, c1 = z0 + 0.36, z0 + min(gh, 2.0) - 0.05          # below 0.36 m it's a step (CharacterController 0.35)
         i, j = (0, 1) if ax == 'x' else (1, 0)
-        hit = ((lo[:, i] < a1 - 0.005) & (hi[:, i] > a0 + 0.005) & (lo[:, j] < b1 - 0.005) & (hi[:, j] > b0 + 0.005)
-               & (lo[:, 2] < c1 - 0.005) & (hi[:, 2] > c0 + 0.005))
+        hit = np.zeros(npo, bool)
+        # two clear boxes: where a body walks (a 0.3 m body can still pass a jamb; below 0.36 m is a step, the
+        # CharacterController's 0.35), and the whole opening up to 0.1 m under its head, 0.3 m in from each
+        # jamb, so nothing hangs into it either (B1452: a fossil slab hid the top of a museum arch above 2 m).
+        # Above 2 m a face that spans the whole width (to 0.2 m of each jamb) is a lower head, such as a lintel or
+        # transom, and a face under 0.15 m tall is a ceiling, its edge or a thin molding: none of them blocks. A slab or
+        # frame partway across does.
+        span = ((lo[:, i] <= g - gw / 2 + 0.2) & (hi[:, i] >= g + gw / 2 - 0.2)) | (hi[:, 2] - lo[:, 2] < 0.15)
+        for inset, c0, c1, keep in ((0.3, z0 + 0.36, z0 + min(gh, 2.0) - 0.05, True), (0.3, z0 + 2.0, z0 + gh - 0.1, False)):
+            a0, a1 = g - gw / 2 + inset, g + gw / 2 - inset
+            if c1 <= c0:
+                continue
+            hit |= ((lo[:, i] < a1 - 0.005) & (hi[:, i] > a0 + 0.005) & (lo[:, j] < b1 - 0.005) & (hi[:, j] > b0 + 0.005)
+                    & (lo[:, 2] < c1 - 0.005) & (hi[:, 2] > c0 + 0.005) & (keep | ~span))
         for k in np.nonzero(hit)[0][:4]:
             key = (mdl, ax, g, w, names[mi[k]])
             if key in seen:
@@ -376,7 +386,8 @@ def check_doorways(ob, name):
             c = (lo[k] + hi[k]) / 2
             DOOR_REPORT.append({"model": mdl, "door": [ax, g, w, z0], "width": gw, "blocker": names[mi[k]],
                                 "at": [round(float(v), 2) for v in c]})
-            print("DOORWAY BLOCKED", mdl, "door", ax, g, "at wall", w, "by", names[mi[k]], "at", [round(float(v), 2) for v in c])
+            print("DOORWAY BLOCKED", mdl, "door", ax, g, "at wall", w, "by", names[mi[k]], "at", [round(float(v), 2) for v in c],
+                  "span", round(float(lo[k, i]), 2), round(float(hi[k, i]), 2), "z", round(float(lo[k, 2]), 2), round(float(hi[k, 2]), 2), "gap", gw, gh)
 
 
 def write_door_report():
@@ -4569,7 +4580,7 @@ def lm_station_in(m):
     for y in (-4.2, 0.0, 4.2):                                            # cross beams make the ceiling a timber grid
         m.box("t_wood", (0, y, 11.32), (x1 - x0 - 0.2, 0.3, 0.36))
     # B1032: dressed stone coursing on the plain walls, cut round the doors
-    coursing(m, 'x', y1 - 0.04, x0, x1, 3.26, 11.3, sgn=-1)
+    coursing(m, 'x', y1 - 0.04, x0, x1, 3.45, 11.3, sgn=-1)      # B1452: from the door tops up, so no joint crosses a door
     for a0_, a1_ in ((x0, -11.7), (-8.3, 8.3), (11.7, x1)):
         coursing(m, 'x', y1 - 0.04, a0_, a1_, 1.4, 3.4, sgn=-1)
     for sx in (-1, 1):
@@ -4776,7 +4787,7 @@ def lm_museum_in(m):
         m.beam("g_gold", (-5.6, 4.0 + sy * 2.5, Z + 0.88), (5.6, 4.0 + sy * 2.5, Z + 0.88), 0.03)
     for sx in (-1, 1):
         wx = sx * 7.78
-        for k, py in enumerate((-4.0, 4.0)):
+        for k, py in enumerate((-6.0, 4.0)):                       # B1452: -4.0 ran 1 m into the y -2 arch
             m.box("t_wood_old", (wx, py, Z + 4.5), (0.06, 3.0, 4.2))
             m.box("t_stone", (wx - sx * 0.04, py, Z + 4.5), (0.03, 2.7, 3.9))
             # B1392: a fossil fish in relief: a curved spine, ribs, a skull and a fanned tail (it was five cream
