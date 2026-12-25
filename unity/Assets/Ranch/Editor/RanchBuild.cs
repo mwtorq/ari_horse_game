@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.IO;
 using UnityEditor;
 using UnityEditor.Build;
@@ -451,6 +452,30 @@ namespace Ranch.EditorTools
                     var frame = pick.transform.parent != null ? pick.transform.parent.parent : null;
                     Debug.Log($"[Ranch] seat still {label}: seat at {pick.transform.position - pick.model.position:0.00} from the model, frame {(frame != null ? frame.name : "-")} " +
                               $"{(frame != null ? (frame.position - pick.model.position).ToString("0.00") + " " + frame.rotation.eulerAngles.ToString("0") : "")}; its boxes within 3 m: {string.Join("; ", near)}");
+                    // From the shop's door, as the shop stills look in, with a red marker on the seat, so it shows where
+                    // the seat is in the room.
+                    string doorKey = model == "Shop_Hotel" ? "Hotel" : model == "Shop_Cal" ? "Cal" : null;
+                    var door = doorKey == null ? null : UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                        .FirstOrDefault(t => t.name.StartsWith("ShopDoor ") && t.name.Contains(doorKey));
+                    if (door != null)
+                    {
+                        var mark = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                        mark.name = "Seat still marker";
+                        UnityEngine.Object.DestroyImmediate(mark.GetComponent<Collider>());
+                        mark.transform.position = pick.transform.position + Vector3.up * 0.15f;
+                        mark.transform.localScale = Vector3.one * 0.3f;
+                        var mm = new Material(Shader.Find("Universal Render Pipeline/Unlit")); mm.color = Color.red;
+                        mark.GetComponent<Renderer>().sharedMaterial = mm;
+                        var dfwd = door.forward;
+                        var dc = door.position - dfwd * 6.5f;
+                        var dp = dc + dfwd * 3.9f + Vector3.up * 1.8f;
+                        cam.transform.position = dp;
+                        cam.transform.rotation = Quaternion.LookRotation(pick.transform.position - dp);
+                        Render(cam, Path.Combine(dir, $"ranch-sit-{label}-room.png"), 1280, 720);
+                        UnityEngine.Object.DestroyImmediate(mark);
+                        Debug.Log($"[Ranch] seat still {label}: door {door.name} at {door.position}, seat {pick.transform.position}, renderers of the model on: " +
+                                  string.Join(", ", pick.model.GetComponentsInChildren<Renderer>(true).Take(6).Select(r => $"{r.name} {r.enabled}/{r.gameObject.activeInHierarchy} {r.bounds.min:0.0}..{r.bounds.max:0.0}")));
+                    }
                     // and from over the shoulder, so the seat and the room round it show
                     cam.transform.position = player.view.position - face * 1.6f + Vector3.up * 0.9f;
                     cam.transform.LookAt(player.view.position + face * 1.5f - Vector3.up * 0.6f);
