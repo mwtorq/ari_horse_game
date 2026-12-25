@@ -810,6 +810,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   shopkeepers keep their shop's hours.
 - **Dec 24, 10:57 AM (B1072):** "why does your farmstand have hours if it is just pay as you go?": the self-serve farm stand keeps no hours; customers stop by day and night while it is open.
 - **Dec 24, 8:20 PM (B1415):** "you should be able to do as many job shifts in a day as you can fit in": the one-shift-a-day limit is gone; shifts fit within each job's hours.
+- **Dec 24, 8:12 PM (B1413):** "--but there was no one to tell these things": every job stop that names a person, animal or thing shows it at the stop, with the marker on it and a button to do the task there; stops that are just places (patrols, tour stops) still finish on arrival.
+- **Dec 24, 8:24 PM (B1422):** "add city job as a farrier": a tenth city job, Farrier at Finn's Farrier, on foot, shoeing a tied horse step by step.
 
 ## 13. Rider, character creator and clothes
 

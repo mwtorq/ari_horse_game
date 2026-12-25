@@ -4969,6 +4969,30 @@ def lm_mall_in(m):
             benches(m, sx * (SX + 1.0), yy, UZ, 1, axis='y')
         for yy in (-8.0, 2.0, 15.0):
             plant(m, sx * (SX + 0.9), yy, UZ, 1.1)
+    # B1038: the upper walkway lit like a real gallery: brass pendants down the walkway with warm pools on its tiles,
+    # light spilling out of each upper shop, plaster pilasters and a cornice on the tall wall above the shopfronts,
+    # and a mall map stand at the far end of each walkway
+    for sx in (-1, 1):
+        wx = sx * (SX + UX / 2)
+        for yy in (-6.0, 4.0, 14.0):
+            pendant(m, wx, yy, 11.5, drop=11.5 - UZ - 3.4, shade="g_gold")
+            m.cyl("lamp_bulb", (wx, yy, UZ + 3.12), 0.3, 0.03, sides=14)
+            glow(m, wx, yy, UZ + 0.08, 2.6)
+        fx = sx * (SX + UX)
+        for k in range(N):
+            glow(m, fx - sx * 0.9, Y0 + (k + 0.5) * step, UZ + 0.08, 1.5)
+        for k in range(N + 1):
+            m.box("t_plaster", (fx - sx * 0.12, Y0 + k * step, (UZ + 3.3 + 11.5) / 2), (0.24, 0.5, 11.5 - UZ - 3.3))
+        for zc, hc in ((UZ + 4.35, 0.18), (11.25, 0.3)):
+            m.box("t_trim", (fx - sx * 0.1, (Y0 + Y1) / 2, zc), (0.2, Y1 - Y0, hc))
+        my = Y1 - 1.2                                                     # the mall map stand
+        for e in (-0.5, 0.5):
+            m.box("t_iron", (wx + e, my, UZ + 0.8), (0.06, 0.06, 1.6))
+        m.box("t_wood", (wx, my, UZ + 1.45), (1.3, 0.1, 1.0))
+        m.box("t_white", (wx, my - 0.055, UZ + 1.4), (1.1, 0.02, 0.75))
+        text(m, "MALL MAP", wx, my - 0.07, UZ + 1.7, 0.12, "t_red", depth=0.01)
+        for q in range(4):
+            m.box(signs[(q + (sx > 0)) % 5], (wx - 0.3 + 0.2 * q, my - 0.07, UZ + 1.3 - 0.05 * (q % 2)), (0.16, 0.01, 0.3))
     m.box("lamp_glass", (0, (Y0 + Y1) / 2, 11.47), (5.0, Y1 - Y0, 0.02))     # the skylight down the concourse
     for q in range(int((Y1 - Y0) / 1.6) + 1):
         m.box("t_iron", (0, Y0 + q * 1.6, 11.44), (5.2, 0.08, 0.08))
@@ -6533,6 +6557,18 @@ def city_hall_in(m):
         m.cyl("g_gold", (fx_, y1 - 0.6, F + 0.24), 0.025, 2.6, sides=6)
         m.cyl("g_gold", (fx_, y1 - 0.6, F + 2.84), 0.06, 0.12, sides=8, r1=0.0)
         m.box(mt, (fx_ + 0.45, y1 - 0.6, F + 2.2), (0.85, 0.02, 0.6), rot=(0, math.radians(-12), 0))
+    # B1038: the chamber's back wall dressed like the side walls: past council presidents in gilt frames either side
+    # of the seal, moulded panels above the dado, and brass pendants over the horseshoe with warm pools below them
+    for e in (-1, 1):
+        painting(m, cxm + e * 4.9, y1 - 0.05, F + 3.8, 1.0, 1.3, axis='x', sgn=-1, seed=5 + 3 * (e > 0))
+        for dz in (0.0, 2.6):
+            m.box("t_trim", (cxm + e * 4.9, y1 - 0.06, F + 2.0 + dz), (2.2, 0.05, 0.06))
+        for dx in (-1.1, 1.1):
+            m.box("t_trim", (cxm + e * 4.9 + dx, y1 - 0.06, F + 3.3), (0.06, 0.05, 2.66))
+    for py in (-4.5, 2.0):
+        pendant(m, cxm, py, F + HH, drop=2.4, shade="g_gold")
+        m.cyl("lamp_bulb", (cxm, py, F + HH - 2.68), 0.3, 0.03, sides=14)
+        glow(m, cxm, py, F + 0.08, 3.0)
     sconces = [(-(x1 - 0.1), y, 'x') for y in (-6.0, 0.0, 6.0)] + [(x1 - 0.1, y, 'x') for y in (-6.0, 6.0)]
     for sx_, sy_, _ in sconces:
         d_ = -1 if sx_ > 0 else 1
