@@ -246,6 +246,7 @@ Each sport has a venue out in the countryside, with a host:
   - In all five, warm light fades smoothly, with no rings, onto the walls around the sconces, onto the floors and ceilings around the chandeliers, pendants and globe lamps, onto the desks under the banker's lamps, and onto the floor and the softly lit ceiling around the department store's ceiling panels (the bank, City Hall, Union Station and the mall have softly lit ceilings too) and the mall's light strips, and onto the mall's concourse in front of each lit shop window.
   - Each landmark is built in floor-plan pieces, so every room is lit by the lamps above it, also on phones and iPads that light each piece with only three lamps.
   - The arena stables have heavy timber posts and ceiling joists, braced stall fronts with kick boards and a ladder up to the hay loft.
+  - Their saddle pads drape down both sides of each saddle with a white edge, under leather flaps.
   - The tower lobbies have a plaster cornice, a dark baseboard and a coffered ceiling of deep beams round the lit panels.
   - The Central Park café has beadboard wainscot and park prints on its inner wall, white ceiling beams, potted palms and a menu easel.
   - The Post Office hall has plaster beams across its ceiling, a hanging "STAMPS PARCELS" sign over the counter, a parcel trolley, palms by the doors and a map of the postal routes.
@@ -274,17 +275,24 @@ Each sport has a venue out in the countryside, with a host:
   - Its stained glass glows as if lit from outside: each lancet has a deep blue field in a ruby and gold border, three round medallions of haloed saints and a pointed head.
   - The rose window sits whole below the vault, a wheel of twelve ruby and blue petals in sandstone tracery, and the two tower piers inside the west door and the transept wall ends at the crossing are plastered, with a stone plinth on the piers.
   - The museum's dinosaur has a shaped skull and stands on a dig bed scattered with fossil pieces, with a bronze name plaque on the plinth.
+  - Its fossil slabs hold fish in relief with a curved spine, ribs, skull and tail over bronze FOSSILS plates, its banners have gilt borders, ammonite emblems and gold fringes, and its globe is round, with land masses and a brass meridian on a three-legged oak stand.
   - Its bones are round and tapered, with knobbed hip, knee and ankle joints, disc vertebrae with tall spines, curved ribs round a deep chest and a tail that thins to a point.
   - In the slimmer office towers the lobby's sofas sit beside the entrance runner instead of on it.
   - The tower lobbies', Concert Hall's and Grand Theater's foyer runners are patterned, with a dark border, a gilt line and lozenges, instead of a flat red or blue sheet, and the cathedral's aisle runner has a dark border and a gilt line.
   - The aquarium's tanks and ocean tunnel have rounded rocks and branching coral instead of cubes, its two sharks have smooth bodies with tall back fins and tails, a ray has a whip tail, and the tunnel ends at a window into the deep tank instead of a bare wall.
+  - The tunnel's kelp sways in gentle S-curves with leaf blades instead of standing as straight sticks.
   - The Post Office queue lane has a bordered red runner between brass posts with a sagging velvet rope.
+  - Its cast-iron columns are painted cream with moulded bases, flutes, gilt bands and capitals, its runner has a walnut border with gilt-outlined lozenges, and its windows have glazing bars.
   - The tower lobbies' seating groups sit on a bordered rug round an oak coffee table with a glass top, books and a brass bowl, with lit lamps on side tables.
+  - Their lifts have brushed steel doors, their security gates are steel posts with card readers and glass flaps, their runners have walnut borders and gilt-outlined lozenges, and each tower's full name fits the band over the lifts.
+  - Their lobby rugs have a walnut inner line, corner lozenges and a colored medallion, and the sofas have contrasting cushions.
   - The Old Town Tavern has framed hunting and horse prints along its back wall and a shelf under its horse brasses.
   - Its fireplace is coursed stone round a sooty firebox on a raised hearth, with logs burning on an iron grate, firelight on the floor, a chimney breast to the ceiling and an oak mantel with candlesticks and a clock.
+  - Its tables are set with plates and pewter tankards, and iron lantern sconces glow between the prints on the back wall.
   - Its back bar holds rows of green, amber, clear and ruby bottles under a green OLD HORSESHOE board with gilt letters, and the bar stools stand on three legs with brass foot rings beside a brass foot rail.
   - Iron lanterns with glass sides and pointed caps hang from the beams.
   - The Sports Center arena has folding seats with backs on stems in its stands and a colored ribbon board around the drum.
+  - Its basketball court has painted keys, free-throw circles and three-point arcs, and its hoops have clear backboards in white frames, open orange rings with nets and padded stanchion bases.
   - Above the ribbon board its drum wall has cream pilasters between the bays, a white rail under the high windows, and championship banners in team colors with a gold star and fringe.
   - The Police Station front desk has a panelled wood front on a dark kick base with a brass badge, steel posts in its glass screen and a speaking slot.
   - The police front desk screen, the police entrance glass and the Sports Center trophy case are now clear glass you can see through.
@@ -292,13 +300,15 @@ Each sport has a venue out in the countryside, with a host:
   - The Opera House foyer has a coffered ceiling with gilt bosses and a panelled dado along its rose back wall.
   - The Science Center's round hall has a blue dado and lit exhibit posters on its gray wall panels, and its pendulum swings over a dressed stone pit with a dark dial ringed by brass hour pins.
   - The Courthouse's great hall has framed portraits of past judges where blank canvases hung, a moulded band halfway up its tall walls and two flags by the back wall.
-  - The Public Library's circulation desk has raised wood panels on a dark kick, a top rail and a brass LOANS plate.
+  - The Public Library's circulation desk has raised wood panels in dark moulded frames on a dark kick, a top rail and a brass LOANS plate, and the reading-room clock has a dark rim and hour marks.
   - The Fire Station's engines carry their names, ENGINE ONE, ENGINE TWO and LADDER ONE, across their cab fronts, with round chrome headlamps and black corner trims.
   - The University's Great Hall has benches on legs, a red runner down each long table, candles in the candlesticks and plates laid at every place.
   - The Botanic Garden's lily pond shows clean water instead of black shards where the water met its stone rim.
   - The aquarium's outdoor seal pool and the zoo's penguin pool and plaza fountain show their water, which sat at or below their rims.
   - The City Stadium's players' tunnel has a blue and a red team dado with a white line, steel handrails on brackets and cable trays under its roof.
   - The Bus Terminal's bay signs read BAY ONE to BAY TWELVE, each bay has a painted yellow line and a raised kerb at its edge, and its front wall and vending machines are clear glass.
+  - Its bay canopies stand on round steel posts with bolted base plates, collars and braced cross beams, under a smooth painted soffit with strip lights and white fascias, and the bay signs have white frames.
+  - The park café's menu easel is a framed chalkboard reading OPEN with the day's specials chalked under it, its ice cream freezer has a steel lid frame and a blue GELATO front, and its white wainscot is beadboard on every wall.
   - The City Parking Garage's level plates read LEVEL ONE and up.
   - In the City Arena stables the water buckets hang on hooks inside the stalls instead of standing in the aisle, the aisle mats are brown rubber, and the cafe's cake domes are clear glass.
   - The saddles on the stable racks have a rounded seat, a raised cantle and pommel, side flaps and stirrups on a colored pad, the aisle mats have raised ribs, the hay at the back is stacked bales tied with twine, and the wheelbarrow has a flared tray, handles, legs and a wheel.
@@ -308,15 +318,20 @@ Each sport has a venue out in the countryside, with a host:
   - Its statue of Justice is a robed marble figure, blindfolded in gold, holding up brass scales and a sword point down, on a plinth with a JUSTICE plate.
   - The Public Library's tall front windows are clear glass, and a green runner leads from the doors to the loans desk.
   - The Opera House foyer has a marble floor with slate diamonds instead of a checkerboard, and a patterned red runner instead of a flat red sheet.
+  - Its marble has pale joints, and the runner has a walnut border, a second gilt line and walnut lozenges outlined in gilt.
+  - The Grand Theater's front is a real theater facade: a rusticated stone ground storey with carved door surrounds and lit poster cases, tall arched windows with keystones and little balconies behind a colonnade with bases and capitals, a dentil cornice, a balustraded parapet and a pediment with a gilt roundel.
   - Its doors to the stalls are pairs of padded red leather leaves in oak frames, studded in brass, with round windows, push plates and moulded architraves under gilt STALLS signs.
   - Pilasters, framed posters and brass sconces with lit globes stand between them under the balcony, and the runner has a dark border.
   - The four tower lobbies (Liberty Tower, Harbor Point, Crown Hotel, Downtown Office Tower) and the City Museum halls have darker grout and small slate diamonds in their stone floors.
   - The Post Office hall floor has dark slate diamonds at the tile corners and darker grout, and each clerk window is lettered STAMPS, PARCELS, LETTERS, MONEY or INQUIRIES.
   - The Ice Rink's skate hut has lockers with vents, handles and door seams, paper cups by the cocoa urn, and clear front windows.
+  - Its skate counter has a worn oak top, framed front panels, a till and a boot-size card, and its cocoa menu is an oak-framed chalkboard reading COCOA.
   - Its skate matting is ribbed brown rubber.
   - Its walls have a panelled oak dado under warm cream plaster with a picture rail, instead of rough planks floor to ceiling, and the lacing benches stand on turned legs beside ribbed rubber matting.
   - The cocoa stand is an oak counter with a red painted front and a worn top.
   - The cinema's candy counter has raised front panels with brass edging, a polished wood top, a dark kick at the floor and brass posts on the popcorn machine.
+  - Its popcorn machine is heaped with popcorn under a steel kettle and a warm lamp.
+  - Its glass candy case holds rows of labelled candy boxes in trays on two glass tiers, with jars of sweets on the top tier.
   - The Majestic Cinema's open door leaves and transoms and the City Pool's viewing windows are clear glass you can see through.
   - The TV Tower's ticket hall has hanging TICKETS and SOUVENIRS boards, a clear glass case with a brass rail round the tower model, and soft shade under its counters.
   - Its two counters have steel kick plinths, white-framed panels and a brass TICKETS plate, and the souvenir counter holds snow globes, model towers and a postcard stand.
@@ -324,6 +339,7 @@ Each sport has a venue out in the countryside, with a host:
   - The Art Gallery has its name on the red banner out front, a WELCOME board over the front desk, clear front glass, and baseboards on its hanging walls and plinths.
   - Its front desk has oak-framed panels, a dark kick plinth and a brass WELCOME plate, with a rack of gallery guides beside it, and the velvet ropes before the back wall sag between brass posts.
   - The gallery's marble standing form is smooth instead of banded, and its plinths have a dark foot and a cap.
+  - The gallery's sculptures and the Justice statue are smooth-shaded, so their curves read round instead of in flat facets.
   - Its plinths hold real sculptures: a marble bust, a bronze ring, a marble twist, a bronze horse's head, a tall bronze spindle and a glazed blue urn with a gold band.
   - Every city landmark can be walked into from the street on foot: the front steps of the Public Library, the Courthouse, the City Museum and the Opera House are solid stone from the ground up, with no gap between the top step and the doors, and the Observatory's columns stand on a stone porch.
   - The Aquarium, the City Wheel platform, the Botanic Garden's two glass wings and the Liberty Monument have steps up their plinths, the Post Office, Concert Hall and Park Pavilion steps meet the edge they climb to, and the Courthouse has nine even steps.
