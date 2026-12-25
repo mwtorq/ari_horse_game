@@ -217,6 +217,18 @@ namespace CityLife
 
         /// <summary>How far along a lane (from <paramref name="start"/>, heading <paramref name="dir"/>) a bus should
         /// stop for a shelter beside it, or -1 for none on this street.</summary>
+        /// <summary>The bus stop within <paramref name="reach"/> of p (on the sidewalk beside it), or -1.</summary>
+        public int StopNear(Vector3 p, float reach)
+        {
+            float r2 = reach * reach;
+            for (int i = 0; i < busStops.Length; i++)
+            {
+                float dx = busStops[i].x - p.x, dz = busStops[i].y - p.z;
+                if (dx * dx + dz * dz < r2) return i;
+            }
+            return -1;
+        }
+
         public float BusStopAlong(Vector3 start, Vector3 dir, float len)
         {
             for (int i = 0; i < busStops.Length; i++)
@@ -408,7 +420,7 @@ namespace CityLife
             {
                 if (on >= wantOn) break;
                 if (w == null || !w.gameObject.activeSelf || w.OnBusTrip) continue;
-                if (Flat(w.transform.position - mid).magnitude > 8f) continue;
+                if (Flat(w.transform.position - mid).magnitude > (w.WaitingForBus ? 11f : 8f)) continue;
                 w.Board(on % 2 == 0 ? front : rear);
                 on++;
             }
