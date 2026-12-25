@@ -1116,7 +1116,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25, 4:17 PM:** Every mention of a GitHub Actions run also gives its build number (B1500).
 - **Dec 25, 4:20 PM:** Every ongoing → main PR title starts with "MAIN: " (B1501).
 - **Dec 25, 4:34 PM:** The In progress page's "Needs you" list holds only PRs that are still open, and it is rebuilt from live PR states on every check rather than added to (B1503).
-- **Dec 25, 5:12 PM:** Every thread works on Opus 5.6, the coordinator stays on Opus 5.5, and nothing uses Fable until the user says so, because it adds to the weekly limit (B1504); this replaces the Dec 21-23 lines on models.
+- **Dec 25, 5:12 PM:** Every thread works on Opus 5.6, the coordinator stays on Opus 5.5, and nothing uses Fable until the user says so, because it adds to the weekly limit (B1505); this replaces the Dec 21-23 lines on models.
 
 ## 24. Decisions still open
 
