@@ -1209,6 +1209,7 @@ Use those only for testing a branch.
   - That holds for the Horses list, Training and the world map too, and the Menu button hides with the rest (B1441).
   - The Tasks list scrolls above its Close button, so Close never covers its last lines (B1442).
   - The Memory page has a solid backdrop, readable words and full-size leather buttons on every phone, and names the system it runs on (B1448).
+  - Every leather button takes the slice size that fits its own height, so short buttons keep their rounded ends.
 - **World map names stay clear (B1443):** a place's name never sits on another place's square or on another name, and a name with no room is in the list you get by tapping there.
   - The map screen has a solid page behind it, and the "Which place?" chooser has a solid box with its title on top (B1446).
 - **Lists scroll with a finger (B1429):** lists such as Call horse and the Bag show no scroll bar squeezing their rows, and they show as many rows as fit before they scroll.

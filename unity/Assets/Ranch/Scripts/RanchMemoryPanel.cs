@@ -135,7 +135,7 @@ namespace Ranch
             var list = new List<KeyValuePair<string, int>>(highs);
             list.Sort((a, b) => b.Value.CompareTo(a.Value));
             float th = label.CalcHeight(new GUIContent(now), w - pad * 2f);
-            float bh = Mathf.Max(u, RanchHud.ButtonBase * 0.075f, 44f);
+            float bh = Mathf.Max(u, RanchHud.ButtonBase * 0.075f, 48f);
             float bodyH = th + pad * 0.5f + u * 0.6f + list.Count * u * 0.55f;
             // As tall as its words need, up to most of the screen; past that the words scroll with a finger above
             // the buttons, on a solid page, so nothing runs over the buttons or onto the bare game view (B1448).
