@@ -515,6 +515,12 @@ namespace World
             }
         }
 
+#if UNITY_EDITOR
+        /// <summary>The build's check of a trip (WorldBuilder.FarTripCheck): where it would land, by the same search as in play.</summary>
+        public bool CheckTrip(int i, out Vector3 spot) =>
+            TryArrival(i, places[i], out spot, out _) || LooseArrival(places[i].x, places[i].z, out spot);
+#endif
+
         bool TryArrival(int i, Place pl, out Vector3 spot, out float yaw)
         {
             bool ok;
