@@ -228,7 +228,20 @@ namespace Ranch
         bool surgeSeen;
         int shownGait = 1;
         float wetUntil, sipAt;
-        bool seaDrinking;
+        bool seaDrinking, troughDrinking;
+
+        /// <summary>True when the horse's muzzle is over the trough: close, facing it, and on the same side of the
+        /// stall walls (not from inside a stall).</summary>
+        bool AtTrough()
+        {
+            Vector3 muzzle = transform.position + transform.forward * 1.1f;
+            Vector3 d = trough.transform.position - muzzle;
+            d.y = 0f;
+            if (d.magnitude > Mathf.Max(1.6f, trough.reach * 0.75f)) return false;
+            Vector3 ahead = trough.transform.position - transform.position;
+            ahead.y = 0f;
+            return Vector3.Dot(ahead.normalized, transform.forward) > 0.2f && !InStall;
+        }
         /// <summary>Counts the drinks taken from the sea, so the rider can be told.</summary>
         public int SeaSips { get; private set; }
         /// <summary>True in the sea and for a few seconds after leaving it.</summary>
@@ -674,6 +687,18 @@ namespace Ranch
                 SeaSips++;
             }
             seaDrinking = drinking;
+            // At a trough with water in it, a horse of yours that isn't full lowers its head and drinks, whether it
+            // walked there itself, was led there or is ridden up to it (user, Dec 25, 2026, B1216: "when trough
+            // filled, horse doesn't drink water"; only loose horses on their own trough trip used to drink).
+            troughDrinking = !drinking && Tamed && Needs != null && trough != null && trough.level > 0.05f && !Swimming && !Jumping
+                && Speed < 0.2f && Needs.thirst < 0.97f && AtTrough();
+            if (troughDrinking && Time.time >= sipAt)
+            {
+                sipAt = Time.time + 1f;
+                float sip = Mathf.Min(0.08f, trough.level);
+                trough.Take(sip * 0.5f);
+                Needs.Drink(sip);
+            }
             body.slopeLimit = Time.time < wetUntil ? 80f : 45f;
             if (!Jumping) want = Swimming ? Mathf.Min(want, RanchWater.SwimSpeed) : want * RanchWater.Slow(sea);
             if (paceOverride >= 0f && Ridden && !Jumping && !Swimming) want = paceOverride;
@@ -837,7 +862,7 @@ namespace Ranch
                     }
                 }
                 animator.SetFloat(TurnId, Mathf.Abs(spin) > 1f && Ridden ? Mathf.Sign(spin) * 0.7f : Speed > 0.3f ? steer : 0f, 0.2f, dt);
-                animator.SetBool(GrazeId, (grazing || seaDrinking) && Speed < 0.05f);
+                animator.SetBool(GrazeId, (grazing || seaDrinking || troughDrinking) && Speed < 0.05f);
             }
         }
 
@@ -1512,7 +1537,7 @@ namespace Ranch
                     }
                 }
                 // A thirsty horse goes to the trough when there is water in it; otherwise it drifts around home.
-                bool thirsty = Tamed && AtRanch && homeRadius > 1f && Needs != null && Needs.thirst < 0.5f;
+                bool thirsty = Tamed && AtRanch && homeRadius > 1f && Needs != null && Needs.thirst < 0.7f;
                 toTrough = thirsty && !outInPasture && trough != null && trough.level > 0.08f;
                 if (thirsty && outInPasture)
                 {

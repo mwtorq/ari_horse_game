@@ -779,7 +779,7 @@ Use those only for testing a branch.
   The food room holds 32 weathered bales in sun-faded tan straw shades, and the stack shrinks bale by bale as you take hay or pack flakes for the trail.
   Buy a bale at Mary's or Frank's (10 coins) and it is delivered straight to the stack.
 - **Feed boosts** from Mary's Treats: sweet feed and electrolytes for a horse that works hard.
-- **Water:** the hand pump fills the trough, and horses drink by themselves.
+- **Water:** the hand pump fills the trough, and horses drink by themselves: a thirsty loose horse walks to a filled trough, and any horse of yours that stands at it, led or ridden up, lowers its head and drinks until it has had enough.
   The pump button stays up when a horse is standing next to you.
   A full horse's water lasts about two and a half game days at rest.
   A **hose** on a reel at the barn's back wall reaches the trough and the stall buckets.
