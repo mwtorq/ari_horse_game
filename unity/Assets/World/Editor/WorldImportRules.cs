@@ -75,6 +75,13 @@ namespace World.EditorTools
             mi.materialLocation = ModelImporterMaterialLocation.InPrefab;
             mi.animationType = ModelImporterAnimationType.None;
             mi.importAnimation = false;
+            // The bison (B1117) is skinned with a grazing loop, played by World.WorldGraze as a Legacy clip.
+            if (System.IO.Path.GetFileName(assetPath) == "Bison.fbx")
+            {
+                mi.animationType = ModelImporterAnimationType.Legacy;
+                mi.importAnimation = true;
+                mi.animationWrapMode = WrapMode.PingPong;
+            }
         }
     }
 }

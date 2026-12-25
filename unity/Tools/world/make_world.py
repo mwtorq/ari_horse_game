@@ -1131,6 +1131,7 @@ W[L["forest"]] += pines * 1.4
 W[L["rock"]] += passm * smoothstep(90, 140, h) * 2.5 + quarry_rock * 9.0
 W[L["path"]] = road * 6.0 + _mw * 1.6 * smoothstep(0.1, 0.4, fbm(40, 2, seed=66))   # mud in the marsh
 W[L["path"]] += (1 - smoothstep(0.0, 1.5, _cdist - _cw)) * _cwt * 1.5 + ((_wet_e > 0.85) & (_wet_e < 1.08)) * 2.0     # a muddy edge
+W[L["path"]] += ((_cwe > 0.85) & (_cwe < 1.5) & (X > _cwx + 6)) * 2.5             # Cottonwood Spring: trampled where the herds drink
 d_city = np.hypot(X - P["city"][0], Z - P["city"][1])
 city_ground = 1 - smoothstep(-8, 22, city_sd)                  # bare ground under the city's street plates
 for ci_, cj_ in CITY_LAWNS:                                     # parks are lawn (B674)
@@ -2849,6 +2850,16 @@ WEST_PLACES.append(("Line Camp", Lc[0], Lc[1], 0))
 Cw = P["cottonwood"]
 put("WindPump", *local(Cw, 0, 40, -42), r=210, col=1)
 put("WaterTrough", *local(Cw, 0, 34, -46), r=30, col=1)
+_rcs = np.random.default_rng(1117)                                            # reeds and sedge round the
+for k_ in range(26):                                                          # spring's quiet north and west
+    th_ = float(_rcs.uniform(0.35, 1.9)) * math.pi                            # sides, stones at the water's edge
+    rr_ = float(_rcs.uniform(0.96, 1.12))
+    put("DuneGrass", Cw[0] + math.cos(th_) * 24 * rr_, Cw[1] + math.sin(th_) * 16 * rr_, r=float(_rcs.uniform(0, 360)),
+        s=float(_rcs.uniform(0.9, 1.5)), col=0, dy=-0.15)
+for k_ in range(7):
+    th_ = float(_rcs.uniform(0, 2 * math.pi))
+    put("BeachRock", Cw[0] + math.cos(th_) * 24 * 1.04, Cw[1] + math.sin(th_) * 16 * 1.04, r=float(_rcs.uniform(0, 360)),
+        s=float(_rcs.uniform(0.35, 0.7)), col=0, dy=-0.2)
 board("Cottonwood Spring", _lt[2][0] + 6, _lt[2][1] - 6, Cw)
 WEST_PLACES.append(("Cottonwood Spring", Cw[0], Cw[1], 0))
 # Red Bluffs (B1016): fallen blocks and spires of red sandstone at the foot of the escarpment, and a cairn, bench and

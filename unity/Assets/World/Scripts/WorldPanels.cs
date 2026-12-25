@@ -14,13 +14,20 @@ namespace World
             Market.HorseList.IsOpen || Training.HorseTraining.IsOpen || Jobs.CityJobs.IsOpen || Theater.GrandTheater.IsOpen || Ranch.RanchHud.MenuOpen;
 
         /// <summary>Where the world's evening buttons go (B758; user, Dec 24: after 8 PM the "Camp here" button sat in
-        /// the middle of the screen): in the right-hand action column, just above the riding cluster (action slots 0-2,
-        /// Get off, the gait arrows and Jump), so on foot or riding it sits where the other buttons are. Row 0 is
+        /// the middle of the screen): in the right-hand action column, above every button the column can hold (see below),
+        /// so on foot or riding it sits where the other buttons are and never on top of one. Row 0 is
         /// "Stay the night", row 1 "Camp here". The button is the column's height and as wide as its words need,
         /// growing to the left from the column's right edge, so it fits any phone or tablet either way up.</summary>
         public static UnityEngine.Rect EveningButton(int row, string text, UnityEngine.GUIStyle style)
         {
-            var slot = Ranch.RanchHud.ActionSlot(3 + row);
+            // Above every button the column can hold (B1109; user, Dec 25, iPad landscape: "no camping in the city;
+            // find a hotel" covered the Dressage button): riding, slots 3-5 carry Dressage and its Collected button;
+            // on foot, slot 4 carries "Let go" while you lead a horse. So the evening rows start at slot 6 riding and
+            // slot 5 on foot. The slots come from Screen size and safe area, so this holds on every phone and tablet,
+            // either way up.
+            if (player == null) player = UnityEngine.Object.FindFirstObjectByType<Ranch.RanchPlayer>();
+            bool riding = player != null && player.Mount != null;
+            var slot = Ranch.RanchHud.ActionSlot((riding ? 6 : 5) + row);
             int was = style.fontSize;
             style.fontSize = Ranch.RanchHud.ButtonFont;
             float need = style.CalcSize(new UnityEngine.GUIContent(text)).x + slot.height * 0.8f;
@@ -29,6 +36,8 @@ namespace World
             float w = UnityEngine.Mathf.Clamp(need, slot.width, most);
             return new UnityEngine.Rect(slot.xMax - w, slot.y, w, slot.height);
         }
+
+        static Ranch.RanchPlayer player;
 
         /// <summary>The editor's HUD stills set this to draw both evening buttons without a running game (B758).</summary>
         public static bool StillShow;

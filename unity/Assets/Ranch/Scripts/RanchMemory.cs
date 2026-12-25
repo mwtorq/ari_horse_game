@@ -183,6 +183,7 @@ namespace Ranch
         // the pieces within reach are loaded and switched on, and pieces left behind are switched off and their
         // data let go. The reach is what the camera can see (it draws to 1500 m), or less on a 3 GB device.
         const float SeeReach = 1650f;
+        const float PlaceNear = 300f;   // fast travel: places this near the arrival point come on before the search (B1251)
         static RanchMemory instance;
         RanchTileData[] streamed;
         RanchTileData loading;
@@ -194,10 +195,20 @@ namespace Ranch
         {
             if (instance == null) return;
             instance.FindStreamed();
-            if (instance.streamed == null) return;
             var at = new Vector3(x, 0f, z);
-            foreach (var tile in instance.streamed)
-                if (tile != null && Gap(at, tile.transform.position, tile.size) < 40f) instance.LoadNow(tile);
+            if (instance.streamed != null)
+                foreach (var tile in instance.streamed)
+                    if (tile != null && Gap(at, tile.transform.position, tile.size) < 40f) instance.LoadNow(tile);
+            // The places there come on too, with their walls (user, Dec 25: "teleport to Central Park put person in a
+            // fountain / a second teleport was outside the fountain"; B1251): a far place is switched off with its
+            // colliders, so the search for open ground saw only grass where the fountain basin stands.
+            if (instance.things == null) instance.CollectThings();
+            foreach (var th in instance.things)
+            {
+                if (th.go == null || Flat(at, th.at) > PlaceNear) continue;
+                if (!th.keep && !th.go.activeSelf) th.go.SetActive(true);
+                if (th.stream != null) th.stream.LoadNow();
+            }
             Physics.SyncTransforms();
         }
 

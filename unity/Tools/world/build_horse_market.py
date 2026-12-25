@@ -683,6 +683,123 @@ def details(m):
         m.box("t_trim", (24.6, -30.0 + k * 1.0, 0.92), (0.75, 0.9, 0.05))
 
 
+def saddle(m, x, y, z, mat):
+    """A saddle sitting astride a bar along y: seat, raised pommel and cantle, skirts and flaps hanging both sides,
+    and the stirrups on their leathers."""
+    m.box(mat, (x, y, z + 0.05), (0.36, 0.5, 0.06))
+    m.box(mat, (x, y + 0.27, z + 0.12), (0.26, 0.08, 0.14), rot=(0.35, 0, 0))   # pommel
+    m.box(mat, (x, y - 0.27, z + 0.14), (0.34, 0.07, 0.16), rot=(-0.4, 0, 0))   # cantle
+    for s_ in (-1, 1):
+        m.box(mat, (x + s_ * 0.2, y, z - 0.12), (0.03, 0.52, 0.36), rot=(0, s_ * 0.22, 0))     # skirt and flap
+        m.box("t_leather", (x + s_ * 0.25, y + 0.05, z - 0.42), (0.02, 0.04, 0.42))
+        m.box("t_iron", (x + s_ * 0.26, y + 0.05, z - 0.66), (0.04, 0.12, 0.08))
+
+
+def stall_tent(m, tx, ty, kind, paint, w=3.4, d=3.2, eave=2.3, rise=0.8):
+    """A trader's canopy facing the drive (+x): four iron posts, a striped pitched canvas roof with a painted valance
+    naming the trade, a canvas back wall, a trestle table under a cloth and the goods of that trade."""
+    hd, hw = d / 2, w / 2
+    for px in (tx - hd, tx + hd):
+        for py in (ty - hw, ty + hw):
+            m.cyl("t_iron", (px, py, 0.0), 0.04, eave, sides=8)
+    ang = math.atan2(rise, hd)
+    sl = math.hypot(hd, rise) + 0.12
+    for s_ in (-1, 1):
+        for k in range(4):                                             # four stripes down each slope
+            m.box(("t_canvas", paint)[k % 2], (tx + s_ * hd / 2, ty - hw - 0.1 + (k + 0.5) * (w + 0.2) / 4, eave + rise / 2),
+                  (sl, (w + 0.2) / 4, 0.03), rot=(0, s_ * ang, 0))
+    m.box("t_iron", (tx, ty, eave + rise), (0.06, w + 0.2, 0.06))       # ridge pole
+    m.box(paint, (tx + hd + 0.05, ty, eave - 0.12), (0.02, w + 0.2, 0.34))   # valance with the trade on it
+    L["text_yaw"](m, kind, tx + hd + 0.07, ty, eave - 0.12, 0.2, "t_white", yaw=math.pi / 2, depth=0.01)
+    for s_ in (-1, 1):
+        m.box(paint, (tx, ty + s_ * (hw + 0.1), eave - 0.12), (d + 0.1, 0.02, 0.34))
+    m.box("t_canvas", (tx - hd, ty, eave / 2), (0.02, w, eave))           # back wall
+    # the trestle table under a cloth, near the front
+    m.box("t_wood", (tx + 0.7, ty, 0.78), (0.9, w - 0.6, 0.05))
+    m.box(paint, (tx + 1.16, ty, 0.55), (0.02, w - 0.5, 0.42))
+    for py in (ty - hw + 0.45, ty + hw - 0.45):
+        m.beam("t_wood", (tx + 0.35, py, 0.0), (tx + 1.05, py, 0.76), 0.05)
+        m.beam("t_wood", (tx + 1.05, py, 0.0), (tx + 0.35, py, 0.76), 0.05)
+    tz = 0.805
+    if kind == "TACK":
+        m.box("t_wood", (tx - 0.75, ty, 1.0), (0.12, w - 0.6, 0.12))       # a saddle rack: three saddles astride a bar
+        for k in range(3):
+            saddle(m, tx - 0.75, ty - 1.0 + k * 1.0, 1.06, ("g_leather", "t_leather", "g_black")[k])
+        for k in range(4):                                             # girths, pads and tins on the table
+            yy = ty - 1.1 + k * 0.72
+            m.box(("t_canvas", "g_leather", "t_red", "t_leather")[k], (tx + 0.7, yy, tz + 0.03), (0.55, 0.5, 0.05))
+            m.cyl("t_iron", (tx + 0.95, yy + 0.15, tz + 0.06), 0.06, 0.07, sides=10)
+        m.box("t_iron", (tx - hd + 0.1, ty, 1.9), (0.04, w - 0.4, 0.04))  # bridles on a rail on the back wall
+        for k in range(6):
+            yy = ty - hw + 0.5 + k * (w - 1.0) / 5
+            m.box("t_leather", (tx - hd + 0.13, yy, 1.55), (0.02, 0.05, 0.7))
+            m.box("t_iron", (tx - hd + 0.14, yy, 1.22), (0.02, 0.12, 0.02))
+    elif kind == "FEED":
+        for k in range(3):                                             # sacks on the table, a stack and buckets
+            m.box("t_canvas", (tx + 0.7, ty - 1.0 + k * 1.0, tz + 0.14), (0.45, 0.7, 0.26))
+        for r_ in range(3):
+            for k in range(3 - r_):
+                m.box(("t_sail", "t_canvas")[(r_ + k) % 2], (tx - 0.9, ty - 0.8 + k * 0.8 + r_ * 0.4, 0.14 + r_ * 0.27), (0.55, 0.75, 0.26))
+        for k in range(4):
+            m.cyl(("t_blue", "t_red", "t_green", "t_blue")[k], (tx + 0.2, ty + hw - 0.4, 0.0 + k * 0.05), 0.17, 0.3, sides=12, r1=0.2)
+    elif kind == "BLANKETS":
+        cols = ("t_red", "t_blue", "t_green", "g_leather", "t_canvas")
+        for k in range(3):                                             # folded stacks on the table
+            for j in range(4):
+                m.box(cols[(k + j) % 5], (tx + 0.7, ty - 1.0 + k * 1.0, tz + 0.03 + j * 0.065), (0.6, 0.75, 0.06))
+        m.box("t_iron", (tx - 1.0, ty, 1.5), (0.04, w - 0.4, 0.04))       # a rail of blankets hung to show
+        for k in range(4):
+            m.box(cols[k], (tx - 1.0, ty - 1.2 + k * 0.8, 1.0), (0.03, 0.7, 1.0))
+    elif kind == "BOOTS":
+        for k in range(5):                                             # pairs of riding boots and a shelf of them
+            for j in (0, 1):
+                m.box(("g_black", "g_leather")[k % 2], (tx + 0.7 - 0.05 + j * 0.13, ty - 1.2 + k * 0.6, tz + 0.2), (0.1, 0.12, 0.4))
+        for z_ in (0.5, 1.1):
+            m.box("t_wood", (tx - 1.2, ty, z_), (0.3, w - 0.6, 0.04))
+            for k in range(6):
+                m.box(("g_leather", "g_black")[k % 2], (tx - 1.2, ty - 1.2 + k * 0.48, z_ + 0.22), (0.12, 0.2, 0.4))
+    else:                                                               # ROPES: coiled lead ropes and halters
+        for k in range(6):
+            m.cyl(("t_rope", "t_red", "t_blue")[k % 3], (tx + 0.7 + (k % 2) * 0.2 - 0.1, ty - 1.2 + k * 0.48, tz), 0.17, 0.07, sides=14)
+        m.box("t_iron", (tx - hd + 0.1, ty, 1.9), (0.04, w - 0.4, 0.04))
+        for k in range(7):
+            yy = ty - hw + 0.45 + k * (w - 0.9) / 6
+            m.box(("t_rope", "t_red", "t_blue")[k % 3], (tx - hd + 0.14, yy, 1.5), (0.03, 0.22, 0.75))
+
+
+def drive_traders(m):
+    """B1083: the drive between the sale hall and the barns, which was a wide bare strip, gets a row of traders'
+    canopies on the hall side (kept clear of the hall's two side doors), barrels and feed bins, benches against the
+    hall wall, and hitching rails with water troughs on the barn side, where riders tie up their horses."""
+    for (ty, kind, paint) in ((-32.5, "TACK", "t_red"), (-21.5, "FEED", "t_green"), (-15.5, "BLANKETS", "t_blue"),
+                              (-9.5, "BOOTS", "t_red"), (4.0, "ROPES", "t_green")):
+        stall_tent(m, -9.6, ty, kind, paint)
+    for (bx_, by_) in ((-7.6, -29.5), (-7.4, -24.2), (-7.6, -6.2), (-7.5, 0.8), (-11.6, -35.6)):   # barrels
+        m.cyl("t_wood", (bx_, by_, 0.0), 0.3, 0.9, sides=14)
+        for z_ in (0.12, 0.74):
+            m.cyl("t_iron", (bx_, by_, z_), 0.305, 0.04, sides=14)
+    L["benches"](m, -18.6, -20.0, 0.0, 3, gap=5.6, axis='y', w=1.8)
+    L["benches"](m, -18.6, 2.8, 0.0, 2, gap=3.0, axis='y', w=1.8)
+    for (y0_, y1_) in ((-33.0, -21.0), (-10.0, 6.0)):                   # hitching rails along the barn side
+        n = int((y1_ - y0_) / 3.0)
+        for k in range(n + 1):
+            yy = y0_ + k * (y1_ - y0_) / n
+            m.box("t_wood_old", (5.7, yy, 0.6), (0.16, 0.16, 1.2))
+        m.box("t_wood_old", (5.7, (y0_ + y1_) / 2, 1.12), (0.12, y1_ - y0_ + 0.3, 0.12))
+        for k in range(n):
+            if k % 2 == 0:                                             # tie rings and a lead rope left on some
+                yy = y0_ + (k + 0.5) * (y1_ - y0_) / n
+                m.box("t_iron", (5.62, yy, 1.0), (0.02, 0.1, 0.1))
+                m.box("t_rope", (5.6, yy, 0.82), (0.03, 0.04, 0.4))
+        ym = (y0_ + y1_) / 2                                          # a water trough in front of each rail
+        m.box("t_iron", (6.6, ym, 0.3), (0.7, 2.4, 0.6))
+        m.box("t_water", (6.6, ym, 0.56), (0.6, 2.3, 0.02))
+        m.box("t_trim", (6.6, ym, 0.61), (0.76, 2.46, 0.04))
+    # B1084: three horses for sale tied at the rails, heads to the rail, so the lane has horses in it as well
+    for yy in (-30.0, -24.0, -2.0):
+        slot(4.4, yy, 1.0, 0.0)
+
+
 def gate(m):
     y = -FENCE
     for sx in (-1, 1):
@@ -735,6 +852,7 @@ def horse_market(m):
     round_pen(m)
     farrier_shed(m)
     details(m)
+    drive_traders(m)
     for (tx, ty, yaw, paint) in ((-52.0, -56.0, 0.0, "t_white"), (-52.0, -48.0, 0.0, "t_siding_gray"),
                                  (-40.0, -58.0, 0.0, "t_white"), (44.0, -58.0, math.pi, "t_siding_cream"),
                                  (44.0, -50.0, math.pi, "t_white"), (52.0, 18.0, math.pi / 2, "t_white")):

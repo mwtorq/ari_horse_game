@@ -790,6 +790,222 @@ def _city_gifts(g, rows, hw, hd, fl, cols, H, WT, CEIL):
 shop_goods.THEMES["gifts"] = _city_gifts
 
 
+# ------------------------------------------------------------------ the city café (B1187)
+# Cal's had the town layout: square white tables with box chairs and a rug. A city café has round bistro tables on
+# iron pedestals with bentwood chairs, and glass pastry cases of cakes and croissants in the front row, on a tiled
+# floor.
+_town_cafe = shop_goods.THEMES["cafe"]
+
+
+def bistro_chair(m, x, y, fl, yaw):
+    """A bentwood café chair facing yaw (toward the table): a round seat on four legs and a hooped back."""
+    c, s_ = math.cos(yaw), math.sin(yaw)
+    for a in (0.785, 2.356, 3.927, 5.498):
+        m.cyl("t_wood_old", (x + math.cos(a) * 0.14, y + math.sin(a) * 0.14, fl), 0.015, 0.45, sides=6)
+    m.cyl("t_wood_old", (x, y, fl + 0.45), 0.2, 0.04, sides=16)
+    bx, by = x - c * 0.18, y - s_ * 0.18
+    for e in (-1, 1):                                                    # the back posts
+        m.cyl("t_wood_old", (bx - s_ * e * 0.14, by + c * e * 0.14, fl + 0.49), 0.014, 0.42, sides=6)
+    m.box("t_wood_old", (bx, by, fl + 0.88), (0.06, 0.32, 0.06), rot=(0, 0, yaw))      # the top rail
+    m.box("t_wood_old", (bx, by, fl + 0.7), (0.025, 0.28, 0.025), rot=(0, 0, yaw))
+
+
+def _city_cafe(g, rows, hw, hd, fl, cols, H, WT, CEIL):
+    m = CUR.get("m")
+    if m is None or CUR.get("theme") != "cafe":
+        return _town_cafe(g, rows, hw, hd, fl, cols, H, WT, CEIL)
+    S = shop_goods
+    isl = S._islands(hw, fl)
+    S.LAYOUT["islands"] = []                                             # the town tables go; walls, corners, counter stay
+    _town_cafe(g, rows, hw, hd, fl, cols, H, WT, CEIL)
+    y0 = min(c.y for c in isl)
+    xin = min(abs(c.x) for c in isl)
+    food = ("croissant", "cake", "croissant", "buns")
+    for i, c in enumerate(isl):
+        if abs(c.y - y0) < 0.3 and abs(abs(c.x) - xin) < 0.3:            # pastry cases by the windows
+            _showcase(m, c.x, c.y, cols, w=1.5, dd=0.66, body="t_white")
+            for k in range(3):
+                g.put(food[(i + k) % 4], c.x - 0.45 + k * 0.45, c.y, fl + 0.88, k)
+            continue
+        m.cyl("t_iron", (c.x, c.y, fl), 0.26, 0.03, sides=14)            # a bistro table
+        m.cyl("t_iron", (c.x, c.y, fl), 0.035, 0.72, sides=8)
+        m.cyl("t_white", (c.x, c.y, fl + 0.72), 0.38, 0.03, sides=24)
+        m.cyl("g_gold", (c.x, c.y, fl + 0.715), 0.385, 0.012, sides=24)
+        for k in range(3):
+            a = k * 2 * math.pi / 3 + i * 0.5
+            bistro_chair(m, c.x + math.cos(a) * 0.62, c.y + math.sin(a) * 0.62, fl, a + math.pi)
+            g.put("plate", c.x + math.cos(a) * 0.2, c.y + math.sin(a) * 0.2, fl + 0.75, 0.0)
+        g.put(food[i % 4], c.x + 0.05, c.y - 0.05, fl + 0.77, i)
+        cols.append((c.x, c.y, fl + 0.45, 1.5, 1.5, 0.9))
+
+
+shop_goods.THEMES["cafe"] = _city_cafe
+
+
+# ------------------------------------------------------------------ the city diner (B1186)
+# Leo's had the town café tables and chairs with a rug down the middle. A city diner has red leather booths: a
+# table with a chrome edge between two high-backed benches at every spot, and chrome stools along the counter.
+_town_diner = shop_goods.THEMES["diner"]
+
+
+def booth(m, g, x, y, fl, k):
+    m.box("t_iron", (x, y, fl + 0.36), (0.1, 0.1, 0.72))                               # table pedestal
+    m.cyl("t_iron", (x, y, fl), 0.24, 0.03, sides=12)
+    m.box("t_white", (x, y, fl + 0.745), (0.72, 1.1, 0.03))                            # top
+    m.box("t_iron", (x, y, fl + 0.725), (0.74, 1.12, 0.012))                           # chrome edge
+    for sx in (-1, 1):
+        bx = x + sx * 0.72
+        m.box("t_wood_old", (bx, y, fl + 0.2), (0.5, 1.2, 0.4))                        # bench base
+        m.box("t_red", (bx, y, fl + 0.45), (0.5, 1.2, 0.1))                            # seat cushion
+        m.box("t_red", (bx + sx * 0.2, y, fl + 0.85), (0.14, 1.2, 0.7))                # high back
+        m.box("t_iron", (bx + sx * 0.2, y, fl + 1.21), (0.16, 1.22, 0.03))
+        for dy in (-0.25, 0.25):
+            g.put("plate", x + sx * 0.2, y + dy, fl + 0.76, 0.0)
+    g.put(("buns", "cake", "bowl")[k % 3], x - 0.2, y + 0.25, fl + 0.78, k)
+    g.put("jug", x, y - 0.4, fl + 0.76, 0.0, s=0.7)
+
+
+def _city_diner(g, rows, hw, hd, fl, cols, H, WT, CEIL):
+    m = CUR.get("m")
+    if m is None or CUR.get("theme") != "diner":
+        return _town_diner(g, rows, hw, hd, fl, cols, H, WT, CEIL)
+    S = shop_goods
+    isl = S._islands(hw, fl)
+    S.LAYOUT["islands"] = []                                             # the town tables go; walls, corners, counter stay
+    _town_diner(g, rows, hw, hd, fl, cols, H, WT, CEIL)
+    for i, c in enumerate(isl):
+        booth(m, g, c.x, c.y, fl, i)
+        cols.append((c.x, c.y, fl + 0.6, 1.95, 1.22, 1.2))
+    y = max(c.y for c in isl) + 1.55                                     # stools along the counter
+    for k in range(-3, 4):
+        x = k * 0.75
+        m.cyl("t_iron", (x, y, fl), 0.2, 0.025, sides=12)
+        m.cyl("t_iron", (x, y, fl), 0.035, 0.68, sides=8)
+        m.cyl("t_red", (x, y, fl + 0.68), 0.19, 0.08, sides=14)
+    cols.append((0.0, y, fl + 0.4, 5.0, 0.4, 0.8))
+
+
+shop_goods.THEMES["diner"] = _city_diner
+# ------------------------------------------------------------------ the city vet clinic (B1185)
+# Vera's had the town layout: plain tables of tins and a plaid rug on a checkered floor. A city vet clinic is a
+# pharmacy and a clinic: white steel shelving bays of medicines, stainless exam tables with a stool, and a waiting
+# row of benches by the windows, on a pale floor under sage walls.
+_town_vet = shop_goods.THEMES["vet"]
+
+
+def stock_shelf(g, picks, x0, x1, y, z, face, hmax):
+    """Fill one shelf from x0 to x1 at y with goods facing -y (face -1) or +y (face 1)."""
+    u = Vector((1, 0, 0))
+    rz = 0.0 if face < 0 else math.pi
+    t = x0
+    k = 0
+    while t < x1 - 0.12:
+        w = picks[k % len(picks)](g, Vector((t, y, z)), rz, Vector((0, face, 0)), hmax, u)
+        t += (w or 0.1) + 0.02
+        k += 1
+
+
+def _city_vet(g, rows, hw, hd, fl, cols, H, WT, CEIL):
+    m = CUR.get("m")
+    if m is None or CUR.get("theme") != "vet":
+        return _town_vet(g, rows, hw, hd, fl, cols, H, WT, CEIL)
+    S = shop_goods
+    isl = S._islands(hw, fl)
+    S.LAYOUT["islands"] = []                                             # the town tables go; walls, corners, counter stay
+    _town_vet(g, rows, hw, hd, fl, cols, H, WT, CEIL)
+    y0 = min(c.y for c in isl)
+    picks = [S.tins("tins_vet", 5), S.ph("spray", 3), S.tins("tins_vet", 4, 0.24, 0.045, True), S.ph("medtape", 4), S.jars("jars_treat", 3),
+             S.ph("bleach", 2), S.tins("tins_vet", 5)]
+    for i, c in enumerate(isl):
+        if abs(c.y - y0) < 0.3:                                          # the waiting row: benches facing the counter
+            for dx in (-0.55, 0.55):
+                m.box("t_wood_old", (c.x + dx, c.y, fl + 0.45), (0.95, 0.42, 0.05))
+                m.box("t_wood_old", (c.x + dx, c.y - 0.2, fl + 0.72), (0.95, 0.04, 0.4))
+            for dx in (-1.0, 0.0, 1.0):
+                m.box("t_iron", (c.x + dx * 1.0, c.y, fl + 0.22), (0.04, 0.38, 0.44))
+            cols.append((c.x, c.y, fl + 0.45, 2.1, 0.5, 0.9))
+        elif (i + i // 2) % 2 == 0:                                      # a white steel shelving bay of medicines
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    m.box("t_white", (c.x + sx * 0.66, c.y + sy * 0.28, fl + 0.8), (0.04, 0.04, 1.6))
+            m.box("t_white", (c.x, c.y, fl + 0.8), (1.32, 0.02, 1.6))                   # the back panel
+            for z in (0.1, 0.55, 1.0, 1.45):
+                m.box("t_white", (c.x, c.y, fl + z), (1.32, 0.6, 0.025))
+                for face in (-1, 1):
+                    stock_shelf(g, picks, c.x - 0.62, c.x + 0.62, c.y + face * 0.15, fl + z + 0.013, face, 0.4)
+            cols.append((c.x, c.y, fl + 0.8, 1.36, 0.62, 1.6))
+        else:                                                            # a stainless exam table and a stool
+            m.box("t_iron", (c.x, c.y, fl + 0.4), (0.12, 0.5, 0.8))                     # pedestal
+            m.box("t_iron", (c.x, c.y, fl + 0.03), (0.9, 0.6, 0.06))                     # foot
+            m.box("t_white", (c.x, c.y, fl + 0.82), (1.4, 0.7, 0.04))                    # top
+            m.box("t_iron", (c.x, c.y, fl + 0.79), (1.42, 0.72, 0.02))
+            g.put("medbox", c.x - 0.4, c.y, fl + 0.84, 0.3)
+            m.cyl("t_iron", (c.x + 0.95, c.y - 0.2, fl), 0.03, 0.55, sides=8)          # stool
+            m.cyl("g_leather", (c.x + 0.95, c.y - 0.2, fl + 0.55), 0.18, 0.06, sides=14)
+            cols.append((c.x, c.y, fl + 0.45, 1.45, 0.75, 0.9))
+
+
+shop_goods.THEMES["vet"] = _city_vet
+
+
+# ------------------------------------------------------------------ the city clothing store (B1184)
+# Nora's had the town layout: plain tables of folded stacks and a rug on a checkered floor. A city clothing store
+# hangs its stock: double chrome rails of shirts, coats and jeans across the floor between low display tables,
+# and dress forms on round plinths in the front row by the windows, on a pale stone floor.
+_town_clothing = shop_goods.THEMES["clothing"]
+FABRICS = ["plaid_red", "plaid_blue", "plaid_green", "denim", "knit_cream", "canvas_tan", "knit_gray"]
+
+
+def dress_form(m, x, y, z, dress, yaw=0.0, skirt=True):
+    """A shop dress form: a round base and stand, hips, a nipped waist, chest and shoulders in the clothes' color,
+    a neck and an egg head (as B1036's mannequin in build_landmarks.py, without arms)."""
+    m.cyl("t_iron", (x, y, z), 0.2, 0.03, sides=12)
+    m.cyl("g_gold", (x, y, z + 0.03), 0.018, 0.75, sides=6)
+    if skirt:
+        m.cyl(dress, (x, y, z + 0.5), 0.3, 0.55, sides=14, r1=0.16)
+    else:
+        for e in (-0.09, 0.09):
+            m.cyl(dress, (x + math.cos(yaw) * e, y + math.sin(yaw) * e, z + 0.08), 0.075, 0.95, sides=8, r1=0.09)
+    m.cyl(dress, (x, y, z + 1.0), 0.17, 0.12, sides=14, r1=0.14)
+    m.cyl(dress, (x, y, z + 1.12), 0.14, 0.2, sides=14, r1=0.18)
+    m.cyl(dress, (x, y, z + 1.32), 0.18, 0.12, sides=14, r1=0.2)
+    m.box(dress, (x, y, z + 1.47), (0.44, 0.2, 0.08), rot=(0, 0, yaw))
+    m.cyl("t_trim", (x, y, z + 1.5), 0.045, 0.1, sides=8)
+    m.cyl("t_trim", (x, y, z + 1.6), 0.07, 0.1, sides=10, r1=0.09)
+    m.cyl("t_trim", (x, y, z + 1.7), 0.09, 0.08, sides=10, r1=0.06)
+
+
+def _city_clothing(g, rows, hw, hd, fl, cols, H, WT, CEIL):
+    m = CUR.get("m")
+    if m is None or CUR.get("theme") != "clothing":
+        return _town_clothing(g, rows, hw, hd, fl, cols, H, WT, CEIL)
+    S = shop_goods
+    isl = S._islands(hw, fl)
+    y0 = min(c.y for c in isl)
+    front = [c for c in isl if abs(c.y - y0) < 0.3]
+    back = [c for c in isl if c not in front]
+    racks = [c for i, c in enumerate(back) if (i + i // 2) % 2 == 0]
+    S.LAYOUT["islands"] = [(c.x, c.y) for c in back if c not in racks]
+    _town_clothing(g, rows, hw, hd, fl, cols, H, WT, CEIL)              # wall rails, shelves, tables, counter
+    dresses = ("t_red", "t_blue", "t_green", "g_leather")
+    for i, c in enumerate(front):                                        # dress forms in the windows
+        m.cyl("t_wood_old", (c.x, c.y, fl), 0.62, 0.14, sides=24)
+        m.cyl("g_gold", (c.x, c.y, fl + 0.14), 0.625, 0.01, sides=24)
+        for k, dx in enumerate((-0.27, 0.27)):
+            dress_form(m, c.x + dx, c.y, fl + 0.15, dresses[(i + k) % 4], skirt=(i + k) % 2 == 0)
+        cols.append((c.x, c.y, fl + 0.9, 1.24, 1.24, 1.8))
+    for i, c in enumerate(racks):                                        # double chrome rails
+        for k, dy in enumerate((-0.22, 0.22)):
+            if (i + k) % 3 == 2:
+                S.rail(g, c.x - 0.7, c.y + dy, c.x + 0.7, c.y + dy, fl + 1.2, ["denim", "denim", "canvas_tan", "knit_gray"], ["jeans"])
+            else:
+                S.rail(g, c.x - 0.7, c.y + dy, c.x + 0.7, c.y + dy, fl + 1.65, FABRICS, (["shirt"], ["coat", "shirt"])[(i + k) % 2])
+        cols.append((c.x, c.y, fl + 0.85, 1.5, 0.9, 1.7))
+
+
+shop_goods.THEMES["clothing"] = _city_clothing
+
+
 def main():
     GOODS_SRC = sys.argv[sys.argv.index("--") + 1:][3]
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -805,6 +1021,16 @@ def main():
         lay = {}
         if theme != "hotel":
             lay = {"islands": grid(theme, w, d, theme == "grocery"), "isl_fixed": True}
+            if theme == "clothing":                     # B1184: pale stone floor, gray walls, no rug
+                lay.update(floor="t_plaster", wall="t_wall_gray", rug=False)
+            if theme == "diner":                        # B1186: keep the checkered floor, no rug
+                lay.update(rug=False)
+            if theme == "vet":                          # B1185: pale floor, sage walls, no rug
+                lay.update(floor="t_plaster", wall="t_wall_sage", rug=False)
+            if theme == "cafe":                         # B1187: a tiled floor, no rug
+                lay.update(floor="t_floor_check", rug=False)
+            if theme == "grocery":                      # B1187: no rug down the supermarket aisle
+                lay.update(rug=False)
             if theme == "gifts":                        # B1183: oak plank floor, rose walls, no rug
                 lay.update(floor="t_wood", wall="t_wall_rose", rug=False)
             if theme == "books":                        # B1182: oak plank floor, gray walls, no rug
