@@ -24,6 +24,8 @@ namespace Travelers
         public GameObject[] pads = new GameObject[0];
         /// <summary>What a traveler carries behind the saddle (built with the scene): a bedroll and a pair of saddlebags.</summary>
         public GameObject bedroll, bags;
+        /// <summary>The blanket laid out flat at camp: the roll's wool without the rolled ends (TravelerCamp).</summary>
+        public Material flatBlanket;
         public Transform riderGirl, riderBoy;
 
         // ---------------------------------------------------------------- IRiderMount

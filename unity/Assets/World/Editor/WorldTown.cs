@@ -87,7 +87,7 @@ namespace World.EditorTools
             { "t_shade", new Spec(null, null, new Color(0.03f, 0.025f, 0.02f, 0.10f), 0f) },
             // B1038 lamp-light fake: warm see-through unlit sheets on walls, floors and ceilings next to the city halls'
             // lamps (build_landmarks glow()), so the light near a lamp shows whatever URP's per-object light limit.
-            { "t_glowwash", new Spec(null, null, new Color(1f, 0.88f, 0.66f, 0.07f), 0f) },
+            { "t_glowwash", new Spec(null, null, new Color(1f, 0.88f, 0.66f, 0.045f), 0f) },
             { "t_roof_brown", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.50f, 0.38f, 0.32f), 0.12f) },
             { "t_roof_green", new Spec(Tex + "town_roof_slate_diff.jpg", Tex + "town_roof_slate_nor.jpg", C(0.34f, 0.44f, 0.38f), 0.12f) },
             { "t_timber", new Spec(Tex + "town_timber_diff.jpg", Tex + "town_timber_nor.jpg", C(0.45f, 0.36f, 0.30f)) },
@@ -345,8 +345,17 @@ namespace World.EditorTools
                 AddColliders(inst, p.col, p.m);
                 if (p.m == "ranch:Barn") FitFarmBarn(inst.transform);
                 if (p.m.StartsWith("CaveSystem")) LightCave(inst.transform);
+                if (p.m == "Bison")
+                {
+                    // B1117: the skinned bison grazes (WorldGraze); it has no mesh filter for AddColliders, so one
+                    // body box keeps riders from passing through it.
+                    inst.AddComponent<WorldGraze>();
+                    var body = inst.AddComponent<BoxCollider>();
+                    body.center = new Vector3(0f, 0.95f, 0f);
+                    body.size = new Vector3(1.0f, 1.6f, 2.2f);
+                }
                 foreach (var r in inst.GetComponentsInChildren<Renderer>(true))
-                    if (r.GetComponentInParent<WorldSpin>() == null && r.GetComponentInParent<CampfireFlames>() == null)
+                    if (r.GetComponentInParent<WorldSpin>() == null && r.GetComponentInParent<CampfireFlames>() == null && r.GetComponentInParent<WorldGraze>() == null)
                         GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.BatchingStatic);
                 placed++;
             }

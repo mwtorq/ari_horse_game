@@ -47,7 +47,8 @@ namespace Theater.EditorTools
             { "th_backdrop", new Spec(Tex + "theater_backdrop_diff.jpg", null, C(1f, 1f, 1f), 0.05f) },
             { "th_wood", new Spec(Tex + "theater_planks_diff.jpg", Tex + "theater_planks_nor.jpg", C(0.95f, 0.9f, 0.85f), 0.25f) },
             { "th_board", new Spec(Tex + "theater_planks_diff.jpg", Tex + "theater_planks_nor.jpg", C(0.55f, 0.48f, 0.42f), 0.12f) },
-            { "th_sand", new Spec(Tex + "theater_sand_diff.jpg", Tex + "theater_sand_nor.jpg", C(0.92f, 0.86f, 0.78f), 0.04f) },
+            // Matte, darker footing: under the stage wash the lighter tint read as a flat bright yellow sheet.
+            { "th_sand", new Spec(Tex + "theater_sand_diff.jpg", Tex + "theater_sand_nor.jpg", C(0.70f, 0.63f, 0.54f), 0.02f) },
             { "th_carpet", new Spec(Tex + "theater_carpet_diff.jpg", Tex + "theater_carpet_nor.jpg", C(1.0f, 0.42f, 0.40f), 0.05f) },
             { "th_wall", new Spec(TownTex + "town_plaster_diff.jpg", TownTex + "town_plaster_nor.jpg", C(0.92f, 0.84f, 0.70f), 0.1f) },
             { "th_wall_low", new Spec(TownTex + "town_plaster_diff.jpg", TownTex + "town_plaster_nor.jpg", C(0.42f, 0.11f, 0.12f), 0.2f) },
@@ -85,7 +86,7 @@ namespace Theater.EditorTools
             if (t != null) m.SetTexture("_BaseMap", t);
             else if (!string.IsNullOrEmpty(s.tex)) Debug.LogWarning("[Theater] texture missing: " + s.tex);
             var n = string.IsNullOrEmpty(s.nor) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(s.nor);
-            if (n != null) { m.SetTexture("_BumpMap", n); m.SetFloat("_BumpScale", 1f); m.EnableKeyword("_NORMALMAP"); }
+            if (n != null) { m.SetTexture("_BumpMap", n); m.SetFloat("_BumpScale", key == "th_sand" ? 1.8f : 1f); m.EnableKeyword("_NORMALMAP"); }
             m.SetFloat("_Smoothness", s.smooth);
             m.SetFloat("_Metallic", s.metal);
             if (s.emit > 0f)
