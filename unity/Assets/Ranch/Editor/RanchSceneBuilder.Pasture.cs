@@ -16,6 +16,29 @@ namespace Ranch.EditorTools
         };
         static readonly Vector2 PastureGate = new Vector2(3.4f, 4.1f);
 
+        /// <summary>A water trough on a float valve inside the pasture fence, along its first run (B1331): turned-out
+        /// horses drink in the pasture as on a real ranch, instead of waiting at the gate. Always full, so nothing
+        /// else (the pump, the hose, the stablehands) has to look after it.</summary>
+        static Transform BuildPastureTrough(Transform world, Vector2 mid)
+        {
+            Vector2 a = PastureCorners[0], b = PastureCorners[1];
+            Vector2 along = (b - a).normalized, at = Vector2.Lerp(a, b, 0.55f);
+            Vector2 inward = new Vector2(-along.y, along.x);
+            if (Vector2.Dot(inward, mid - at) < 0f) inward = -inward;
+            at += inward * 1.4f;
+            var holder = Spawn("WaterTrough", at.x, at.y, 0f, 1f, world);
+            holder.name = "PastureTrough";
+            Vector3 dir = B2U(b.x, b.y, 0f) - B2U(a.x, a.y, 0f);
+            dir.y = 0f;
+            holder.rotation = Quaternion.LookRotation(Vector3.Cross(dir.normalized, Vector3.up));
+            var box = holder.gameObject.AddComponent<BoxCollider>();
+            box.center = new Vector3(0f, 0.31f, 0f);
+            box.size = new Vector3(1.9f, 0.62f, 0.78f);
+            var water = (GameObject)UnityEditor.PrefabUtility.InstantiatePrefab(Prefab("TroughWater"), holder);
+            water.transform.localPosition = new Vector3(0f, 0.5f, 0f);
+            return holder;
+        }
+
         static void BuildPasture(Transform world)
         {
             var go = new GameObject("HomePasture");
@@ -34,7 +57,8 @@ namespace Ranch.EditorTools
             gate.y = GroundY(gate);
             pasture.gateInside = gate;
             go.transform.position = B2U(mid.x, mid.y, 0f);
-            Debug.Log($"[Ranch] home pasture: {corners.Length} corners, gate inside at {gate}");
+            pasture.water = BuildPastureTrough(world, mid);
+            Debug.Log($"[Ranch] home pasture: {corners.Length} corners, gate inside at {gate}, water trough {(pasture.water != null ? pasture.water.position.ToString() : "none")}");
         }
     }
 }

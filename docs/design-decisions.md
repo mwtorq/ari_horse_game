@@ -353,6 +353,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   and it replaces the 2026-12-24 line "A hidden unlock opens every place on the world map".
 - **Dec 24, 3:05 PM (B1073):** "Make sure all city building steps work", "Adjacent pillars too": every city building's steps and pillars must stand on the ground and lead to its door;
   `unity/Tools/world/check_floating.py` checks the landmark and shop models (floating stone pieces, and an on-foot walk map from the street with the player's 0.35 m step) before their FBX change.
+- **Dec 24, 11:05 PM (B1438):** "all landmarks should be enterable": every landmark in the world, not only in the city, can be entered, and the build checks it.
 
 ## 6. Ranch, barn and house
 
@@ -405,6 +406,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
   it no longer takes itself to its stall in the evening (B411 still applies to horses let go elsewhere near the barn) or into the barn to drink, and a thirsty one waits by the pasture gate to be brought in.
 - **Dec 24, 7:46 PM (B1218):** you can turn horses out from their stalls to the pasture, one at a time or all together.
 - **Dec 25 (B1218):** "need to be able to let horses out from stalls to pasture": a horse can be turned out from its stall ("To pasture") or all at once ("Turn out all"); it stays out (B1211) until bedtime (B1217).
+- **Dec 25 (B1331):** the home pasture has its own always-full water trough (a float valve), so turned-out horses drink outside; the barn trough still needs the pump or hose.
 
 ## 7. Horses: models, breeds and looks
 
@@ -871,6 +873,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24 (B1050-B1053):** "city needs activity!
   Too desolate. cars, people, horses, etc.": the city gets moving traffic on the right with a light cycle at every crossing, sidewalk walkers who go round the blocks and cross at corners, and riders on horseback near the curb, all following the clock (busiest at lunch and after work, a few at night) and only in the blocks around the player.
 - **Dec 25 (B1417):** a traveler in the city said "the city is a long ride to the northeast": travelers' news never names the place you are in, and directions are worked out from where you stand (just / a short ride / a good ride / a long ride, and one of eight compass directions).
+- **Dec 24, 11:05 PM (B1436):** "Calm all that down across the board": every character's head tilts and hand motions stay calm and natural.
 
 ## 15. Opening story
 
