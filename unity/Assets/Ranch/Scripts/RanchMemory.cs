@@ -208,6 +208,11 @@ namespace Ranch
             if (instance.streamed != null)
                 foreach (var tile in instance.streamed)
                     if (tile != null && Gap(at, tile.transform.position, tile.size) < 40f) instance.LoadNow(tile);
+            // The home ranch keeps its ground but stops being drawn from afar, and land that isn't drawn is missing from
+            // Terrain.activeTerrains: draw it again before anything looks for ground there (B1510).
+            if (instance.land != null)
+                foreach (var t in instance.land)
+                    if (t != null && !t.enabled && t.terrainData != null && Gap(at, t.transform.position, t.terrainData.size) < 40f) t.enabled = true;
             // The places there come on too, with their walls (user, Dec 25: "teleport to Central Park put person in a
             // fountain / a second teleport was outside the fountain"; B1251): a far place is switched off with its
             // colliders, so the search for open ground saw only grass where the fountain basin stands.
