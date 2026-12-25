@@ -1731,6 +1731,42 @@
   },
   {
    "model": "LmTheater",
+   "text": "GRAND",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 1.2,
+   "turned": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LmTheater",
+   "text": "GRAND",
+   "ink": "t_white",
+   "back": "t_red",
+   "hgt": 1.2,
+   "turned": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LmTheater",
+   "text": "GRAND THEATER",
+   "ink": "g_black",
+   "back": "sl_white",
+   "hgt": 0.4,
+   "turned": false,
+   "contrast": 15.46
+  },
+  {
+   "model": "LmTheater",
+   "text": "HORSE SHOWS NIGHTLY",
+   "ink": "t_red",
+   "back": "sl_white",
+   "hgt": 0.26,
+   "turned": false,
+   "contrast": 6.39
+  },
+  {
+   "model": "LmTheater",
    "text": "TO THE HOUSE",
    "ink": "g_gold",
    "back": "g_black",

@@ -6001,11 +6001,23 @@ def lm_theater_in(m):
     _COLS(m, "t_white", -12, 12, -15.8, 6.5, 11, 6, 0.45)
     m.box("t_white", (0, -15.8, 17.8), (28, 1.6, 0.8))
     m.box("g_black", (0, -18.2, 5.6), (24, 4.6, 1.4))                         # marquee with its bulbs
-    m.box("t_sign", (0, -20.55, 5.6), (22, 0.08, 1.0))
+    # the marquee board (theater thread: it was the whole shop sign sheet smeared along the band): a lit white
+    # board with black letters, as a real changeable-letter marquee, between two rows of bulbs
+    m.box("sl_white", (0, -20.55, 5.6), (22, 0.08, 1.05))
+    m.box("g_gold", (0, -20.56, 6.16), (22.2, 0.06, 0.06))
+    m.box("g_gold", (0, -20.56, 5.04), (22.2, 0.06, 0.06))
+    text(m, "GRAND THEATER", 0, -20.62, 5.84, 0.4, "g_black", depth=0.03, font="limelight")
+    text(m, "HORSE SHOWS NIGHTLY", 0, -20.62, 5.3, 0.26, "t_red", depth=0.03, font="limelight")
     for k in range(23):
-        m.box("lamp_bulb", (-11 + k, -20.56, 6.25), (0.18, 0.05, 0.18))
-        m.box("lamp_bulb", (-11 + k, -20.56, 4.95), (0.18, 0.05, 0.18))
+        m.box("lamp_bulb", (-11 + k, -20.56, 6.38), (0.18, 0.05, 0.18))
+        m.box("lamp_bulb", (-11 + k, -20.56, 4.82), (0.18, 0.05, 0.18))
     m.box("t_red", (14, -16.0, 11), (1.2, 2.5, 12))                          # the upright sign
+    for s in (-1, 1):                                                         # GRAND down both faces, bulb borders
+        text(m, "GRAND", 14 + s * 0.65, -16.0, 11.0, 1.2, "t_white", vertical=True, depth=0.06, font="limelight",
+             yaw=s * math.pi / 2)
+        for z in range(6, 17):
+            for e in (-1, 1):
+                m.box("lamp_bulb", (14 + s * 0.62, -16.0 + e * 1.1, z), (0.05, 0.16, 0.16))
     for z in range(6, 17, 2):
         m.box("lamp_bulb", (14, -17.3, z), (0.9, 0.05, 0.25))
     # inside the foyer: the doors to the house, box office, a bar, posters, benches, palms and chandeliers
