@@ -1,2 +1,0 @@
-## backlog: Open
-| B1468 | Library reading room showed plank walls across the hall in Unity stills: shelves(axis=y) built its two end boards w wide across x instead of 0.45 deep, so every side-facing shelf grew a wall as wide as it was long; fixed in the helper and the 13 models that use it rebuilt (library, hospital, university, mall, dept store, City Hall, aquarium, TV tower, observation tower, skyscraper, glass, hotel and downtown towers) | built, awaiting your check | Interiors realism pass | 2026-12-25 | build_landmarks.py shelves() | B1265 |
