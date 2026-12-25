@@ -14,7 +14,7 @@ namespace Ranch
     {
         public const string Key = "ranch_barn_hay";
         public const int PerBale = 4, Bales = 32, Cap = PerBale * Bales;      // "Barn needs to hold 32 bales"
-        public const string EmptyLine = "The barn is out of hay. Buy a hay delivery in town.";
+        public const string EmptyLine = "The barn is out of hay. Buy a hay delivery in Wild Oaks.";
 
         /// <summary>Flakes left in the barn.</summary>
         public static int Stock => Mathf.Clamp(RanchStore.GetInt(Key, Cap), 0, Cap);

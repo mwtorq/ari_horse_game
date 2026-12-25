@@ -198,7 +198,7 @@ namespace Travelers
         {
             switch (p.place)
             {
-                case "town": return "in town";
+                case "town": return "in Wild Oaks";
                 case "ranch": return "at your ranch";
                 case "farm_heather": return "at Heather's Farm";
                 case "farm_arianna": return "at Arianna's Farm";

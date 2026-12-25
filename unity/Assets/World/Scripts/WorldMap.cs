@@ -281,7 +281,7 @@ namespace World
         }
 
         static string Article(string name) =>
-            name.Contains("'s ") || name == "Town" || name.StartsWith("Your ") ? name : "the " + name;
+            name.Contains("'s ") || name == "Town" || name == "Wild Oaks" || name.StartsWith("Your ") ? name : "the " + name;
 
         // ------------------------------------------------------------------ travel
         /// <summary>A clear, dry, fairly level spot of open ground at or near a place.</summary>
