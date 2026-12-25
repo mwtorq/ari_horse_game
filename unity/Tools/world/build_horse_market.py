@@ -279,6 +279,17 @@ def sale_hall(m):
         m.beam("g_black", (px, yf - 0.3, 3.9), (px, yf - 0.95, 4.15), 0.05)
         m.cyl("g_black", (px, yf - 1.0, 3.85), 0.26, 0.2, sides=12, r1=0.05)
         m.box("lamp_bulb", (px, yf - 1.0, 3.84), (0.2, 0.2, 0.04))
+    # B1355: a small canopy on iron brackets over each of the two side doors onto the drive, with a lamp, and a
+    # stone step at the threshold
+    for dy in (y0 + 9.0, cy + 10.0):
+        m.box("t_roof_green", (x1 + 0.95, dy, 4.15), (2.0, 4.6, 0.1), rot=(0, math.radians(14), 0))
+        m.box("t_white", (x1 + 1.93, dy, 3.93), (0.05, 4.6, 0.18), rot=(0, math.radians(14), 0))   # fascia
+        for e in (-1, 1):
+            m.beam("g_black", (x1 + 0.05, dy + e * 2.0, 3.6), (x1 + 1.7, dy + e * 2.0, 4.0), 0.05)
+            m.beam("g_black", (x1 + 0.05, dy + e * 2.0, 4.3), (x1 + 1.7, dy + e * 2.0, 4.0), 0.04)
+        m.cyl("g_black", (x1 + 0.6, dy, 3.75), 0.22, 0.16, sides=10, r1=0.05)
+        m.box("lamp_bulb", (x1 + 0.6, dy, 3.74), (0.18, 0.18, 0.04))
+        m.box("t_stone", (x1 + 0.4, dy, 0.06), (0.8, 3.8, 0.12))
     # --- inside: packed earth floor, open trusses, the ring, the stands, the auctioneer's box, the sale office
     m.box("t_yard", (cx, cy, 0.01), (W - 2 * T, D - 2 * T, 0.02))             # packed earth, pale and matte
     for k in range(9):                                                 # king-post trusses
