@@ -790,6 +790,52 @@ def _city_gifts(g, rows, hw, hd, fl, cols, H, WT, CEIL):
 shop_goods.THEMES["gifts"] = _city_gifts
 
 
+# ------------------------------------------------------------------ the city diner (B1186)
+# Leo's had the town café tables and chairs with a rug down the middle. A city diner has red leather booths: a
+# table with a chrome edge between two high-backed benches at every spot, and chrome stools along the counter.
+_town_diner = shop_goods.THEMES["diner"]
+
+
+def booth(m, g, x, y, fl, k):
+    m.box("t_iron", (x, y, fl + 0.36), (0.1, 0.1, 0.72))                               # table pedestal
+    m.cyl("t_iron", (x, y, fl), 0.24, 0.03, sides=12)
+    m.box("t_white", (x, y, fl + 0.745), (0.72, 1.1, 0.03))                            # top
+    m.box("t_iron", (x, y, fl + 0.725), (0.74, 1.12, 0.012))                           # chrome edge
+    for sx in (-1, 1):
+        bx = x + sx * 0.72
+        m.box("t_wood_old", (bx, y, fl + 0.2), (0.5, 1.2, 0.4))                        # bench base
+        m.box("t_red", (bx, y, fl + 0.45), (0.5, 1.2, 0.1))                            # seat cushion
+        m.box("t_red", (bx + sx * 0.2, y, fl + 0.85), (0.14, 1.2, 0.7))                # high back
+        m.box("t_iron", (bx + sx * 0.2, y, fl + 1.21), (0.16, 1.22, 0.03))
+        for dy in (-0.25, 0.25):
+            g.put("plate", x + sx * 0.2, y + dy, fl + 0.76, 0.0)
+    g.put(("buns", "cake", "bowl")[k % 3], x - 0.2, y + 0.25, fl + 0.78, k)
+    g.put("jug", x, y - 0.4, fl + 0.76, 0.0, s=0.7)
+
+
+def _city_diner(g, rows, hw, hd, fl, cols, H, WT, CEIL):
+    m = CUR.get("m")
+    if m is None or CUR.get("theme") != "diner":
+        return _town_diner(g, rows, hw, hd, fl, cols, H, WT, CEIL)
+    S = shop_goods
+    isl = S._islands(hw, fl)
+    S.LAYOUT["islands"] = []                                             # the town tables go; walls, corners, counter stay
+    _town_diner(g, rows, hw, hd, fl, cols, H, WT, CEIL)
+    for i, c in enumerate(isl):
+        booth(m, g, c.x, c.y, fl, i)
+        cols.append((c.x, c.y, fl + 0.6, 1.95, 1.22, 1.2))
+    y = max(c.y for c in isl) + 1.55                                     # stools along the counter
+    for k in range(-3, 4):
+        x = k * 0.75
+        m.cyl("t_iron", (x, y, fl), 0.2, 0.025, sides=12)
+        m.cyl("t_iron", (x, y, fl), 0.035, 0.68, sides=8)
+        m.cyl("t_red", (x, y, fl + 0.68), 0.19, 0.08, sides=14)
+    cols.append((0.0, y, fl + 0.4, 5.0, 0.4, 0.8))
+
+
+shop_goods.THEMES["diner"] = _city_diner
+
+
 # ------------------------------------------------------------------ the city clothing store (B1184)
 # Nora's had the town layout: plain tables of folded stacks and a rug on a checkered floor. A city clothing store
 # hangs its stock: double chrome rails of shirts, coats and jeans across the floor between low display tables,
@@ -865,6 +911,8 @@ def main():
             lay = {"islands": grid(theme, w, d, theme == "grocery"), "isl_fixed": True}
             if theme == "clothing":                     # B1184: pale stone floor, gray walls, no rug
                 lay.update(floor="t_plaster", wall="t_wall_gray", rug=False)
+            if theme == "diner":                        # B1186: keep the checkered floor, no rug
+                lay.update(rug=False)
             if theme == "gifts":                        # B1183: oak plank floor, rose walls, no rug
                 lay.update(floor="t_wood", wall="t_wall_rose", rug=False)
             if theme == "books":                        # B1182: oak plank floor, gray walls, no rug
