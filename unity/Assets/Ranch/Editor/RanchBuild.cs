@@ -322,6 +322,21 @@ namespace Ranch.EditorTools
                     clip.SampleAnimation(anim.gameObject, at);
                     Render(cam, Path.Combine(dir, $"ranch-head-{file}.png"), 1280, 720);
                 }
+                // Turned out (B1332): the Buck clip from the side, through the kick.
+                var buckClip = Find("|Buck");
+                if (buckClip != null)
+                {
+                    cam.transform.position = t.position + t.right * 7.5f + Vector3.up * 1.6f;
+                    cam.transform.LookAt(t.position + Vector3.up * 1.1f);
+                    foreach (var (file, f) in new[] { ("start", 0.2f), ("kick", 0.45f), ("land", 0.7f) })
+                    {
+                        buckClip.SampleAnimation(anim.gameObject, buckClip.length * f);
+                        Render(cam, Path.Combine(dir, $"ranch-head-buck-{file}.png"), 1280, 720);
+                    }
+                    cam.transform.position = t.position + t.forward * 5.2f + Vector3.up * 1.7f + t.right * 1.2f;
+                    cam.transform.LookAt(t.position + t.forward * 1.0f + Vector3.up * 1.4f);
+                    Debug.Log($"[Ranch] buck clip {buckClip.name}: {buckClip.length:0.00} s");
+                }
                 // The face close up (B656): eyes open, a blink, and ears laid back as at a gallop.
                 Transform headBone = null;
                 foreach (var b in horse.GetComponentsInChildren<Transform>(true)) if (b.name.StartsWith("BN_Head_00")) { headBone = b; break; }

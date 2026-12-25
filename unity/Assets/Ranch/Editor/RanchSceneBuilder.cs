@@ -1394,6 +1394,30 @@ namespace Ranch.EditorTools
                 }
             }
 
+            // Turned out (B1332): the model's own Buck clip, played once as the horse sets off across the pasture.
+            var buckClip = HorseClip(h.model, "Buck");
+            if (buckClip != null)
+            {
+                ctrl.AddParameter("Buck", AnimatorControllerParameterType.Trigger);
+                var buck = sm.AddState("Buck");
+                buck.motion = buckClip;
+                var into = move.AddTransition(buck);
+                into.hasExitTime = false;
+                into.duration = 0.25f;
+                into.AddCondition(AnimatorConditionMode.If, 0f, "Buck");
+                var outof = buck.AddTransition(move);
+                outof.hasExitTime = true;
+                outof.exitTime = 0.85f;
+                outof.duration = 0.35f;
+                foreach (var flag in new[] { "Graze", "Backing" })
+                {
+                    var stop = buck.AddTransition(move);
+                    stop.hasExitTime = false;
+                    stop.duration = 0.3f;
+                    stop.AddCondition(AnimatorConditionMode.If, 0f, flag);
+                }
+            }
+
             // Hard halt (B1000): pulled up from a canter or faster, the horse plays the model's own RunStop clip once,
             // hind legs planted under it, and RanchHorse stops the body in the first half of it.
             var runStop = HorseClip(h.model, "RunStop");
