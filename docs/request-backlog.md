@@ -60,6 +60,7 @@ Appearance/storyboard catalog: `internal/character-appearance-spec-3d.md`, `pref
 
 | ID | Title | Status | Source | Date | Detail | Related |
 |----|-------|--------|--------|------|--------|---------|
+| B1365 | Grand Hotel lobby open brass chandeliers | built, awaiting your check | User → coordinator | 2026-12-25 | The lobby's six chandeliers were solid brass discs that read as a dark block from below near the door; now each is two tiers of open brass rims and spokes with candle bulbs, and a lit drop under the middle (B1189 follow-up). | B1090, B1189 |
 | B1284 | City Arena stables: saddles on the racks with seat, cantle, pommel, flaps, stirrups and a pad (were brown boxes), ribbed aisle mats, twine-tied hay bales and a shaped wheelbarrow (were plain boxes) | built: PR into ongoing (thread "Make city interiors realistic, part 3") | Coordinator | 2026-12-25 | Unity still run 51701679494 | B760 |
 | B1433 | Union Station ticket clerks stand on the floor, not inside the stone counter | in progress (townsfolk thread) | User → coordinator | 2026-12-24 | "ticket people at Union Station hover in stone" | B1418, B1434 |
 | B1283 | Sports Center arena upper drum wall: cream pilasters between bays, a white rail under the windows and championship banners with a gold star and fringe (was a bare tan band) | built: PR into ongoing (thread "Make city interiors realistic, part 3") | Coordinator | 2026-12-25 | Unity still run 51701679494 | B760 |
