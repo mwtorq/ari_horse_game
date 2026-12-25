@@ -264,6 +264,7 @@ Each sport has a venue out in the countryside, with a host:
   - The Police Station and the hospital have suspended tile ceilings with lit panels; the police lobby has a wainscot, a clock, a city map and plants, and the hospital has handrails, a green guide line on the floor to the ward and landscape prints.
   - The fire station has steel beams and joists over the engines, painted bay lines, trench drains, wheel chocks, a hose drying rack and caged work lamps.
   - The library reading room and the courthouse hall and courtroom have coffered ceilings with gilt bosses.
+  - Book stacks and side shelves in the library, hospital, university, mall, department store, City Hall, aquarium, towers and tower lobbies end in slim end boards, so you can see down every aisle where wide plank walls once ran across the rooms.
   - The art gallery has frosted lay-lights in its ceiling, another bench and two more sculptures, and the bus terminal hall has steel ceiling beams with lit strips between them.
   - The science center's west wing has touch-screen kiosks, a ball-and-stick molecule, a magnet table, hanging sound baffles and a bench.
   - The equestrian center's barrel roof has steel arch ribs over a pale board liner, with a ridge light down its whole length.
