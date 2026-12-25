@@ -1,2 +1,0 @@
-## backlog: Open
-| B1460 | The carpet runners' red, blue and green fields read as flat color sheets in Unity stills (opera foyer): runner() now gives them a woven damask texture (quatrefoils on a faint trellis, twill, pile) tinted by t_weave_red, t_weave_blue and t_weave_green, at 0.6 m a tile, in the opera, theater, cathedral, courthouse, library, post office, concert hall and tower lobbies | built, awaiting your check | Interiors realism pass | 2026-12-25 | Tools/world/make_carpet.py weave(), Textures/Town/town_carpet_weave_diff.png | B1274, B1398 |
