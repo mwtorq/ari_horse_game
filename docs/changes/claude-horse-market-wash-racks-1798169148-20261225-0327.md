@@ -1,2 +1,0 @@
-## backlog: Open
-| B1350 | The City Horse Market's wash racks are working wash bays, not an empty slab on four posts (part of B1080) | built, awaiting your check | Thread "Make the City Horse Market much bigger" | 2026-12-25 | Rubber mats, swinging hose booms with hoses, buckets and sponges, a block back wall with a deep sink and shampoo shelves, middle posts, knee braces, purlins and fascia, and one more sale spot (27) for a horse being washed; new still world-city-horse-market-wash | B1080 |
