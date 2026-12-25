@@ -523,6 +523,9 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24 (B758):** "After 8pm the \"camp here\" button is in basically the middle of the screen": the world's evening buttons ("Stay the night", "Camp here") go in the right-hand action column above the riding buttons, not on the left edge mid-screen.
 - **Dec 24, 5:24 PM (B1190):** shop and business signs, inside and outside, use varied free fonts and designs, so each place has its own look; this replaces the B700 rule for signs only, and all game and menu text (UI) stays Signika.
 - **Dec 24 (B1170):** every HUD icon, box and bar is drawn through RanchHud.Shape, which draws nothing while a full-screen page (menu, map) covers the HUD, so no money or gem shapes show through.
+- **Dec 25 (B1220):** "person needs to be able to jump over obstacles": on foot you can jump over low fences, logs, rocks and bales; the Jump button shows only while one is just ahead, so the on-foot screen keeps only Menu, the three dots and Bag as fixed buttons.
+- **Dec 25 (B1221):** "icy textures should be slippery": on ice, on foot and riding, there is less grip, slower stops and a slide when turning.
+- **Dec 25 (B1222):** "walking on water should not be allowed": every lake, river, creek and pond is water you wade or swim in, never a floor to walk across; frozen ponds in winter are ice you can walk on.
 
 ## 9. Horse care and needs
 

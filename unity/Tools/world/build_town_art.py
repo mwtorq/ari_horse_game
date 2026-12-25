@@ -37,7 +37,7 @@ FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Ass
 SIGN_FONT = FONT                   # road, street and place signs use the game font (B700); shop boards: sign_styles.py (B1190)
 
 # meters per texture repeat for planar UVs
-UVS = {"t_smokepuff": 1.0, "t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
+UVS = {"t_smokepuff": 1.0, "g_embers": 0.35, "t_menhir": 2.2, "t_stained": 1.0, "cave_floor": 3.0, "cave_wall": 3.0, "t_plaster": 3.0, "t_plaster_ochre": 3.0, "t_plaster_rose": 3.0, "t_timber": 1.2, "t_roof_clay": 2.2,
        "t_roof_slate": 2.2, "t_stone": 3.0, "t_cobble": 3.0, "t_wood": 2.0, "t_wood_old": 2.0, "t_white": 2.0, "t_snow": 3.0,
        "t_corr": 2.5, "t_siding": 1.2, "t_siding_sage": 1.2, "t_siding_blue": 1.2, "t_siding_cream": 1.2,
        "t_wall_sage": 3.0, "t_wall_butter": 3.0, "t_wall_blue": 3.0, "t_wall_rose": 3.0, "t_wall_gray": 3.0, "t_floor_check": 1.2, "t_ceiling": 3.0, "t_floor_wear": 2.0,
@@ -111,7 +111,7 @@ def sign_atlas(texts):
     """4 x 28 cells of 512 x 128. Road signs ('Name|0.4 mi', miles on the right) are white painted boards with heavy
     black sans lettering that fills the board, so they read from the saddle at a distance (B291). Shop and farm
     names are cream on dark green paint. '#A' is a dressage letter (black on white, in the cell's left square)."""
-    cw, ch, cols, rows = 512, 128, 4, 40      # 160 cells (B674 city landmarks); the sheet is squeezed to 2048 x 4096 at the end
+    cw, ch, cols, rows = 512, 128, 4, 50      # 200 cells (183 names by Dec 25, 2026); the sheet is squeezed to 2048 x 5120 at the end
     atlas = Image.new("RGB", (cw * cols, ch * rows), (60, 45, 32))
     import numpy as np
     rng = np.random.default_rng(11)
@@ -183,7 +183,7 @@ def sign_atlas(texts):
         else:
             name_block(name, 18, cw - 36, 78, middle=True)
         atlas.paste(cell, (x0, y0))
-    atlas = atlas.resize((cw * cols, 4096), Image.LANCZOS)
+    atlas = atlas.resize((cw * cols, 5120), Image.LANCZOS)   # the same squeeze as 40 rows in 4096
     atlas.save(os.path.join(TEX, "town_sign_diff.png"))
 
 
@@ -3356,7 +3356,11 @@ def c_windpump():
     m.box("t_corr", (0, 3.0, hz + 0.15), (0.02, 1.3, 0.75))
     m.beam("t_iron", (0, 0, hz - 0.3), (0, 0, 0.6), 0.03)                         # pump rod to the pump at the foot
     m.cyl("t_iron", (0, 0, 0.0), 0.1, 0.9, sides=8)
-    m.beam("t_iron", (0, 0, 0.75), (0, -1.1, 0.75), 0.07)                          # spout toward the trough
+    m.beam("t_iron", (0, 0, 0.75), (0, -1.3, 0.75), 0.07)                          # spout over the stock tank
+    m.cyl("t_corr", (0, -2.3, 0.0), 1.25, 0.7, sides=24, cap=False)              # a round galvanized stock tank,
+    m.cyl("t_iron", (0, -2.3, 0.66), 1.27, 0.06, sides=24, cap=False)            # its rolled rim
+    m.cyl("t_water", (0, -2.3, 0.52), 1.22, 0.02, sides=24)                       # and the water in it
+    m.cyl("t_iron", (0, -2.3, 0.0), 1.24, 0.04, sides=24)                         # its floor
     return m.finish()
 
 
@@ -4772,11 +4776,11 @@ def campfire():
             m.cyl("c_dark", (sx * 0.12 * math.cos(a), sx * 0.12 * math.sin(a), 0.13), 0.053, 0.14, sides=8,
                   rot=Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.radians(80), 4, 'Y') @ Matrix.Translation((0, 0, -0.07)))
     m.cyl("c_dark", (0, 0, 0.005), 0.36, 0.03, sides=12, r1=0.32)                  # ash under the fire
-    m.cyl("g_ember", (0, 0, 0.02), 0.28, 0.07, sides=12, r1=0.2)                   # the ember bed
+    m.cyl("g_embers", (0, 0, 0.02), 0.28, 0.07, sides=12, r1=0.2)                  # the bed of coals, glowing in its cracks
     for k in range(7):                                                            # glowing coals
         a = rnd.uniform(0, 2 * math.pi)
         rr = rnd.uniform(0.05, 0.24)
-        _fire_stone(m, "g_ember", (math.cos(a) * rr, math.sin(a) * rr, 0.08), (0.04, 0.035, 0.03), rnd)
+        _fire_stone(m, "g_embers", (math.cos(a) * rr, math.sin(a) * rr, 0.08), (0.04, 0.035, 0.03), rnd)
     # the flames: five small see-through tongues (WorldTown makes g_flame / g_flamecore glowing and see-through),
     # each its own object with its pivot at its root, so World.CampfireFlames can make each one waver on its own.
     # A tongue is three teardrop sheets crossed at 60 degrees, faced both ways, with a smooth 16-step outline:
@@ -4843,7 +4847,15 @@ def campfire():
         ob = sp.finish()
         ob.location = (rnd.uniform(-0.08, 0.08), rnd.uniform(-0.08, 0.08), 0.3 + 0.12 * k)
         sparks.append(ob)
-    return [m.finish()] + flames + smoke + sparks
+    base = m.finish()
+    # round stones and round logs: shade the stones and the logs' sides smooth, so they read as rounded rock and
+    # wood instead of flat facets (the log ends and the ash stay flat)
+    names = [ms.name for ms in base.data.materials]
+    for poly in base.data.polygons:
+        mat = names[poly.material_index] if poly.material_index < len(names) else ""
+        if mat in ("t_beachrock", "g_embers") or (mat in ("t_driftwood", "c_dark") and abs(poly.normal.z) < 0.6):
+            poly.use_smooth = True
+    return [base] + flames + smoke + sparks
 
 
 def driftwood():
@@ -5082,6 +5094,13 @@ def main():
                                                            ("Opal", "general", 6.1, "t_siding_sage", "t_roof_red", "t_white")]):
         clear()
         ob, cols = house("Shop_" + first, shop_goods.shop_width(41 + k, theme), shop_goods.shop_depth(41 + k, theme, first), e, wall, roof, True, sh, seed=80 + k, theme=theme, layout=41 + k)
+        export(shop_parts(ob), "Shop_" + first)
+        boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
+    # Willowmere on the old sea bed (B1114): Faye's general store and Lottie's tea room by the green.
+    for k, (first, theme, e, wall, roof, sh) in enumerate([("Faye", "general", 5.9, "t_siding_cream", "t_roof_slate", "t_green"),
+                                                           ("Lottie", "cafe", 6.0, "t_siding_blue", "t_roof_brown", "t_white")]):
+        clear()
+        ob, cols = house("Shop_" + first, shop_goods.shop_width(43 + k, theme), shop_goods.shop_depth(43 + k, theme, first), e, wall, roof, True, sh, seed=90 + k, theme=theme, layout=43 + k)
         export(shop_parts(ob), "Shop_" + first)
         boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
     # keep the entries of models this run did not build (the sea city's, from --mer-only), so a shop rebuild never

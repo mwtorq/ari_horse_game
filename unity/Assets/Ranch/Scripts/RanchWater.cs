@@ -18,6 +18,7 @@ namespace Ranch
 
         static bool looked;
         static Func<Vector3, float> depthAt;
+        static Func<Vector3, float> surfaceAt;
 
         public static float Depth(Vector3 p)
         {
@@ -37,11 +38,30 @@ namespace Ranch
         /// </summary>
         public static float SurfaceDepth(Vector3 p)
         {
+            // Rivers, creeks, ponds and lakes inland lie above the sea, so their depth was never asked for and a
+            // walker or a horse went straight across them as if on dry land (user, Dec 25: "walking on water should
+            // not be allowed"; B1222). Feet at or over the water's own surface stand on a bridge, a bank or the ice of
+            // a frozen pond; below it they wade, and deeper still they swim at that surface.
+            float surf = Surface(p);
+            if (surf > 0.3f) return p.y > surf - 0.05f ? 0f : Depth(p);
             // Feet clear of the sea (a pier deck, a bridge): no water to wade in, whatever lies under the boards.
             if (p.y > 0.25f) return 0f;
             float d = Depth(p);
             if (d > 0f || p.y > 1f || p.y < -DiveLimit - 4f) return d;
             return Land(p.x, p.z, out float y) && y < -SwimDepth - 0.5f ? -y : d;
+        }
+
+        /// <summary>Height of the water's surface at a spot: a river's, a creek's or a pond's where one is, else the
+        /// sea's (0). Swimmers float at it.</summary>
+        public static float Surface(Vector3 p)
+        {
+            if (!looked) Look();
+            if (surfaceAt != null)
+            {
+                try { return surfaceAt(p); }
+                catch (Exception) { surfaceAt = null; }
+            }
+            return 0f;
         }
 
         /// <summary>True under the open sea: the terrain here lies below the sea (not a cave under a hill).</summary>
@@ -74,6 +94,7 @@ namespace Ranch
         public static bool Shore(Vector3 from, out Vector3 shore)
         {
             shore = from;
+            float s0 = Mathf.Max(0f, Surface(from));             // inland water stands above the sea (B1222)
             for (float r = 3f; r <= 900f; r += r < 60f ? 3f : 8f)
             {
                 int n = r < 30f ? 16 : 32;
@@ -83,13 +104,13 @@ namespace Ranch
                     Vector3 dir = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a));
                     Vector3 p = from + dir * r;
                     // dry terrain here and for a few steps beyond, so the spot is on the land and not on the waterline
-                    if (!Land(p.x, p.z, out float y0) || y0 < 0.15f) continue;
-                    if (!Land(p.x + dir.x * 2f, p.z + dir.z * 2f, out float y1) || y1 < 0.3f) continue;
-                    if (!Land(p.x + dir.x * 4f, p.z + dir.z * 4f, out float y2) || y2 < 0.3f) continue;
+                    if (!Land(p.x, p.z, out float y0) || y0 < s0 + 0.15f) continue;
+                    if (!Land(p.x + dir.x * 2f, p.z + dir.z * 2f, out float y1) || y1 < s0 + 0.3f) continue;
+                    if (!Land(p.x + dir.x * 4f, p.z + dir.z * 4f, out float y2) || y2 < s0 + 0.3f) continue;
                     if (Mathf.Abs(y2 - y1) > 2f) continue;                          // a cliff face
                     // the ground height at the very spot (not a guess from its neighbors: a spot set under the
                     // ground falls through it, and the safety net then puts the swimmer back in the water)
-                    if (!Land(p.x + dir.x * 3f, p.z + dir.z * 3f, out float y3) || y3 < 0.15f) continue;
+                    if (!Land(p.x + dir.x * 3f, p.z + dir.z * 3f, out float y3) || y3 < s0 + 0.15f) continue;
                     shore = new Vector3(p.x + dir.x * 3f, y3 + 0.3f, p.z + dir.z * 3f);
                     return true;
                 }
@@ -108,13 +129,14 @@ namespace Ranch
             dir.y = 0f;
             if (dir.sqrMagnitude < 1e-4f) return false;
             dir.Normalize();
+            float s0 = Mathf.Max(0f, Surface(from));             // inland water stands above the sea (B1222)
             for (float d = 1f; d <= reach; d += 1f)
             {
                 Vector3 p = from + dir * d;
-                if (!Land(p.x, p.z, out float y0) || y0 < 0.1f) continue;
-                if (!Land(p.x + dir.x * 1.5f, p.z + dir.z * 1.5f, out float y1) || y1 < 0.1f) continue;
+                if (!Land(p.x, p.z, out float y0) || y0 < s0 + 0.1f) continue;
+                if (!Land(p.x + dir.x * 1.5f, p.z + dir.z * 1.5f, out float y1) || y1 < s0 + 0.1f) continue;
                 if (y0 - from.y > climb || Mathf.Abs(y1 - y0) > 2.5f) return false;       // a cliff, not a bank
-                if (!Land(p.x + dir.x * 0.75f, p.z + dir.z * 0.75f, out float y2) || y2 < 0.1f) continue;
+                if (!Land(p.x + dir.x * 0.75f, p.z + dir.z * 0.75f, out float y2) || y2 < s0 + 0.1f) continue;
                 shore = new Vector3(p.x + dir.x * 0.75f, y2 + 0.3f, p.z + dir.z * 0.75f);
                 return true;
             }
@@ -133,12 +155,15 @@ namespace Ranch
                     var m = t.GetMethod("DepthAt", BindingFlags.Public | BindingFlags.Static, null, new[] { typeof(Vector3) }, null);
                     if (m != null && m.ReturnType == typeof(float))
                         depthAt = (Func<Vector3, float>)Delegate.CreateDelegate(typeof(Func<Vector3, float>), m);
+                    var sm = t.GetMethod("SurfaceAt", BindingFlags.Public | BindingFlags.Static, null, new[] { typeof(Vector3) }, null);
+                    if (sm != null && sm.ReturnType == typeof(float))
+                        surfaceAt = (Func<Vector3, float>)Delegate.CreateDelegate(typeof(Func<Vector3, float>), sm);
                     WadeDepth = Number(t, "WadeDepth", WadeDepth);
                     SwimDepth = Mathf.Max(WadeDepth + 0.1f, Number(t, "SwimDepth", SwimDepth));
                     break;
                 }
             }
-            catch (Exception e) { Debug.LogWarning("[Ranch] sea depth hook not used: " + e.Message); depthAt = null; }
+            catch (Exception e) { Debug.LogWarning("[Ranch] sea depth hook not used: " + e.Message); depthAt = null; surfaceAt = null; }
         }
 
         static float Number(Type t, string name, float fallback)

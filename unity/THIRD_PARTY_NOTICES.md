@@ -314,3 +314,5 @@ The city landmark models (`Assets/World/Art/Models/Town/LM_*.fbx`) are original 
 | High traffic road sounds (`gatve Varniu_2.ogg`) | IgnasD | [OpenGameArt](https://opengameart.org/content/high-traffic-road-sounds) | CC0 1.0 | `Ambient/City/bed_day_01` (looped with a 3 s crossfade, loudness-normalized) and `bed_night_01` (the same, low-passed at 1.4 kHz and 8 dB quieter) |
 
 The mounted police panel texture (`Assets/CityLife/Resources/CityLife/police_panel.png`) is original work, lettered in the game font Signika (SIL OFL, see "Game font" above).
+
+The bus shelter posters (`Assets/CityLife/Resources/CityLife/shelter_ads.png`: a City Horse Market advertisement and the city bus route map) are original work, lettered in Signika.

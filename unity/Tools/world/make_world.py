@@ -1131,6 +1131,7 @@ W[L["forest"]] += pines * 1.4
 W[L["rock"]] += passm * smoothstep(90, 140, h) * 2.5 + quarry_rock * 9.0
 W[L["path"]] = road * 6.0 + _mw * 1.6 * smoothstep(0.1, 0.4, fbm(40, 2, seed=66))   # mud in the marsh
 W[L["path"]] += (1 - smoothstep(0.0, 1.5, _cdist - _cw)) * _cwt * 1.5 + ((_wet_e > 0.85) & (_wet_e < 1.08)) * 2.0     # a muddy edge
+W[L["path"]] += ((_cwe > 0.85) & (_cwe < 1.5) & (X > _cwx + 6)) * 2.5             # Cottonwood Spring: trampled where the herds drink
 d_city = np.hypot(X - P["city"][0], Z - P["city"][1])
 city_ground = 1 - smoothstep(-8, 22, city_sd)                  # bare ground under the city's street plates
 for ci_, cj_ in CITY_LAWNS:                                     # parks are lawn (B674)
@@ -2849,6 +2850,16 @@ WEST_PLACES.append(("Line Camp", Lc[0], Lc[1], 0))
 Cw = P["cottonwood"]
 put("WindPump", *local(Cw, 0, 40, -42), r=210, col=1)
 put("WaterTrough", *local(Cw, 0, 34, -46), r=30, col=1)
+_rcs = np.random.default_rng(1117)                                            # reeds and sedge round the
+for k_ in range(26):                                                          # spring's quiet north and west
+    th_ = float(_rcs.uniform(0.35, 1.9)) * math.pi                            # sides, stones at the water's edge
+    rr_ = float(_rcs.uniform(0.96, 1.12))
+    put("DuneGrass", Cw[0] + math.cos(th_) * 24 * rr_, Cw[1] + math.sin(th_) * 16 * rr_, r=float(_rcs.uniform(0, 360)),
+        s=float(_rcs.uniform(0.9, 1.5)), col=0, dy=-0.15)
+for k_ in range(7):
+    th_ = float(_rcs.uniform(0, 2 * math.pi))
+    put("BeachRock", Cw[0] + math.cos(th_) * 24 * 1.04, Cw[1] + math.sin(th_) * 16 * 1.04, r=float(_rcs.uniform(0, 360)),
+        s=float(_rcs.uniform(0.35, 0.7)), col=0, dy=-0.2)
 board("Cottonwood Spring", _lt[2][0] + 6, _lt[2][1] - 6, Cw)
 WEST_PLACES.append(("Cottonwood Spring", Cw[0], Cw[1], 0))
 # Red Bluffs (B1016): fallen blocks and spires of red sandstone at the foot of the escarpment, and a cairn, bench and
@@ -3091,6 +3102,15 @@ for k_, (hm_, u_, v_, f_) in enumerate((("House2", -24, 12, 90), ("House3", 24, 
         dx_, dz_ = local((hx_, hz_), f_, 0, 8)
         inns.append({"name": "Willowmere", "x": round(dx_, 2), "z": round(dz_, 2), "y": round(wmy_, 2), "face": round(f_, 1), "price": 8})
 put("StoneWell", Wm_[0], Wm_[1] + 26, r=20, col=2, y=wmy_)
+# Two shops face each other across the green: Faye's general store on the west side, Lottie's tea room on the east.
+for mdl_, nm_, u_, v_, f_ in (("Shop_Faye", "Faye's General Store", -36, 27, 90), ("Shop_Lottie", "Lottie's Tea Room", 36, 28, -90)):
+    sx_, sz_ = Wm_[0] + u_, Wm_[1] + v_
+    store(mdl_, nm_, sx_, sz_, f_, wmy_, "willowmere")
+    hx_, hz_ = local((sx_, sz_), f_, -4.6, 8.6)
+    put("HitchRail", hx_, hz_, r=f_, col=1, y=wmy_)
+    for lx_ in (-2.6, 2.6):
+        fx_, fz_ = local((sx_, sz_), f_, lx_, 5.9)
+        put("FlowerPot", fx_, fz_, r=f_, col=1, y=wmy_ + 0.02)
 for u_, v_, f_ in ((-8, 20, 0), (8, 32, 180)):
     put("Bench", Wm_[0] + u_, Wm_[1] + v_, r=f_, col=1, y=wmy_)
 put("Mailbox", Wm_[0] + 4, Wm_[1] + 2, r=180, col=1)
