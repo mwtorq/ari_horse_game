@@ -1054,6 +1054,7 @@ Use those only for testing a branch.
 - **Unlock every place:** tap the World Map's title row (left of the "Whole world" button) seven times quickly, and every place on the map shows as found and can be traveled to, with the fog cleared; the hidden sea city stays secret.
   The map still keeps track of the places you really find, and seven more quick taps take it back to only those.
   In the city you arrive on the paved street or plaza by the place, and every place on the map is tried in each build so none says "No clear ground to arrive on there".
+  Travel home to your ranch always works from anywhere, the city too: if the ground at the ranch's map point can't be used, you arrive on open ground beside the stalls, and if a trip can't be made the map says so instead of doing nothing.
   Getting off your horse anywhere, even in the sea city, leaves you right there.
   **(Checked on device: "fast travel worked".)**
 - World bounds and respawn, so you can't ride off a cliff into nothing.

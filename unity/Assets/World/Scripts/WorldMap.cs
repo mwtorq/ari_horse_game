@@ -389,11 +389,45 @@ namespace World
             return true;
         }
 
+        /// <summary>Where to arrive at your own ranch when the search at its map point finds nothing: open ground
+        /// beside the stalls (B1108).</summary>
+        static bool HomeSpot(out Vector3 spot, out float yaw)
+        {
+            yaw = 0f;
+            spot = Vector3.zero;
+            Vector3 c = Vector3.zero;
+            int n = 0;
+            foreach (var st in Ranch.RanchStall.All()) if (st != null) { c += st.transform.position; n++; }
+            if (n == 0) return false;
+            c /= n;
+            return FindArrival(c.x, c.z, out spot);
+        }
+
         void TravelTo(int i)
         {
             if (!Found(i)) return;
             var pl = places[i];
-            if (!ArrivalSpot(pl, out Vector3 spot, out float yaw))
+            // B1108 (user, Dec 25, iPhone: "from the city, I couldn't teleport to my ranch ... the Travel Here button
+            // didn't respond"): the search for open ground loads the far land first, and anything that went wrong
+            // there ended the tap with no word at all. Now a failure is caught and said, and your own ranch always
+            // has a second place to arrive: open ground beside the stalls.
+            bool ok;
+            Vector3 spot;
+            float yaw;
+            try { ok = ArrivalSpot(pl, out spot, out yaw); }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[World] travel to " + pl.name + ": " + e);
+                ok = false;
+                spot = Vector3.zero;
+                yaw = 0f;
+            }
+            if (!ok && i == 0)
+            {
+                try { ok = HomeSpot(out spot, out yaw); }
+                catch (Exception e) { Debug.LogWarning("[World] travel home: " + e); ok = false; }
+            }
+            if (!ok)
             {
                 toast = "No clear ground to arrive on there.";
                 toastUntil = Time.unscaledTime + 4f;
@@ -437,7 +471,12 @@ namespace World
                 if (body == null) body = FindFirstObjectByType<CharacterController>();
                 if (body != null) { MovePlayer(body.transform, spot, yaw); moved = true; }
             }
-            if (!moved) return;
+            if (!moved)
+            {
+                toast = "You can't travel from here right now.";
+                toastUntil = Time.unscaledTime + 4f;
+                return;
+            }
             Physics.SyncTransforms();
             Reveal(spot, revealRadius);
             fadeUntil = Time.unscaledTime + 0.7f;
