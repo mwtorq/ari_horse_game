@@ -143,11 +143,35 @@ namespace Economy
             Lists["Gus"] = gus.ToArray();
             Lists["Vera"] = Pick("Mary", "electrolytes", "springwater", "calmtea", "sweetfeed", "goldenoats", "tonic");
             Lists["Finn"] = Pick("Gary", "brush", "tack_halter", "tack_martingale", "tack_pads");
-            var jade = new List<Entry>(Pick("Gary", "set_champion"));      // gem pieces; Jade also buys crystals and shells
+            var jade = new List<Entry>                                       // B1421: jewelry for coins, gem pieces; Jade also buys crystals and shells
+            {
+                C("Jewelry", "keep_pendant", "Silver horseshoe pendant", "a lucky horseshoe on a fine chain, kept in your bag", 60, keeps: true),
+                C("Jewelry", "keep_brooch", "Gold horse-head brooch", "a horse's head in gold, kept in your bag", 85, keeps: true),
+            };
+            jade.AddRange(Pick("Gary", "set_champion"));
             jade.AddRange(Pick("Mark", "gempick"));
             jade.AddRange(Pick("Mary", "goldenoats", "tonic"));
             Lists["Jade"] = jade.ToArray();
-            Lists["Gwen"] = new Entry[0];      // buys seashells and wildflowers; nothing to sell yet
+            // B1421: Gwen's Gifts sells gift packs that work like the shop items they hold, and keepsakes kept in the bag;
+            // she still buys seashells and wildflowers. Ben's Books sells books, kept in the bag the same way.
+            Lists["Gwen"] = new[]
+            {
+                C("Gifts for a horse", "treat", "Gift tin of horse treats", "12 treats for a horse; wild horses learn to trust you", 40, 12),
+                C("Gifts for a horse", "sugar", "Box of sugar cubes", "16 cubes: a tiny reward, and wild horses warm to you", 16, 16),
+                C("Gifts for a horse", "apple", "Basket of apples", "6 apples: breath back and a quick step for a minute", 26, 6),
+                C("Keepsakes", "keep_figurine", "Brass horse figurine", "a little brass horse, kept in your bag", 45, keeps: true),
+                C("Keepsakes", "keep_print", "Framed horse print", "a horse in a summer meadow, framed in oak", 35, keeps: true),
+                C("Keepsakes", "keep_globe", "City snow globe", "shake it and snow falls on the city's towers", 30, keeps: true),
+                C("Keepsakes", "keep_chime", "Silver wind chime", "rings softly in a breeze", 25, keeps: true),
+                C("Keepsakes", "keep_candle", "Hay-scented candle", "smells like a summer barn", 12, keeps: true),
+            };
+            Lists["Ben"] = new[]
+            {
+                C("Books", "book_care", "Horse care handbook", "feeding, grooming, hooves and tack, kept in your bag", 20, keeps: true),
+                C("Books", "book_breeds", "Book of horse breeds", "every breed in the country, with color plates", 30, keeps: true),
+                C("Books", "book_atlas", "Atlas of the ranch country", "maps of the roads, rivers and towns", 25, keeps: true),
+                C("Books", "book_city", "Picture book of the city", "the city's streets and landmarks in photographs", 18, keeps: true),
+            };
             // Small-town shops (world thread B523): general stores stock Greta's list, the bakery Bea's, the diner Leo's,
             // the tack shop Gary's and the cafe Cal's.
             foreach (var n_ in new[] { "Hank", "Walt", "Ruth", "Earl", "Lou" }) Lists[n_] = Lists["Greta"];
@@ -166,6 +190,8 @@ namespace Economy
             Lists["Milo"] = Lists["Cal"];
             Lists["Hal"] = Lists["Greta"];     // Westport, on the west coast road (B1011)
             Lists["Opal"] = Lists["Greta"];
+            Lists["Faye"] = Lists["Greta"];    // Willowmere, on the old sea bed (B1114)
+            Lists["Lottie"] = Lists["Cal"];
         }
 
         static string Owner(string shop) { int i = shop.IndexOf('\''); return i > 0 ? shop.Substring(0, i) : shop; }
@@ -317,6 +343,13 @@ namespace Economy
             Ranch.RanchHud.Label(new Rect(view.x, view.y, view.width, top), gems
                 ? "Gems are rare: win them at championships, mine them with a pickaxe, or finish every task in a day. Tap a picture to see what it does."
                 : "Tap a picture to see what it does.", small);
+            if (items.Count == 0)          // B1421: never an empty screen with nothing to tap
+            {
+                Ranch.RanchHud.Label(new Rect(view.x, view.y + top * 2f, view.width, u * 4f), gems
+                    ? "Nothing here is sold for gems. Look on the Buy tab."
+                    : "Nothing here is sold for coins. Look on the Gems tab.", title);
+                return;
+            }
             Cards.Layout(false, out int cols, out int rows);
             int per = cols * rows;
             var area = new Rect(view.x, view.y + top, view.width, view.height - top - u * 2.4f);

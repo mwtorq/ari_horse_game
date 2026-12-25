@@ -12,7 +12,7 @@ namespace Economy
     /// </summary>
     public static class Goods
     {
-        public enum Section { Crops, Found, Horse, Boosts, Supplies, Tack, Tools }
+        public enum Section { Crops, Found, Horse, Boosts, Supplies, Tack, Tools, Keepsakes }
 
         public class Item
         {
@@ -75,6 +75,18 @@ namespace Economy
             new Item { id = "brush", name = "soft body brush", plural = "soft body brushes", section = Section.Tools, about = "Brushing cleans twice as much." },
             new Item { id = "mower", name = "push reel mower", plural = "push reel mowers", section = Section.Tools, about = "Mow the tall grass at home." },
             new Item { id = "scuba", name = "scuba set", plural = "scuba sets", section = Section.Tools, about = "Dive below the sea." },
+            // Keepsakes from Gwen's Gifts and books from Ben's Books (B1421): bought once each and kept in the bag.
+            new Item { id = "keep_figurine", name = "brass horse figurine", plural = "brass horse figurines", section = Section.Keepsakes, about = "A little brass horse from Gwen's Gifts." },
+            new Item { id = "keep_print", name = "framed horse print", plural = "framed horse prints", section = Section.Keepsakes, about = "A horse grazing a summer meadow, framed in oak." },
+            new Item { id = "keep_chime", name = "silver wind chime", plural = "silver wind chimes", section = Section.Keepsakes, about = "Rings softly in a breeze." },
+            new Item { id = "keep_globe", name = "city snow globe", plural = "city snow globes", section = Section.Keepsakes, about = "Shake it and snow falls on the city's towers." },
+            new Item { id = "keep_candle", name = "hay-scented candle", plural = "hay-scented candles", section = Section.Keepsakes, about = "Smells like a summer barn." },
+            new Item { id = "keep_pendant", name = "silver horseshoe pendant", plural = "silver horseshoe pendants", section = Section.Keepsakes, about = "A lucky horseshoe on a fine chain, from Jade's Jewelers." },
+            new Item { id = "keep_brooch", name = "gold horse-head brooch", plural = "gold horse-head brooches", section = Section.Keepsakes, about = "A horse's head in gold, from Jade's Jewelers." },
+            new Item { id = "book_care", name = "horse care handbook", plural = "horse care handbooks", section = Section.Keepsakes, about = "Feeding, grooming, hooves and tack, from Ben's Books." },
+            new Item { id = "book_breeds", name = "book of horse breeds", plural = "books of horse breeds", section = Section.Keepsakes, about = "Every breed in the country, with color plates." },
+            new Item { id = "book_atlas", name = "atlas of the ranch country", plural = "atlases of the ranch country", section = Section.Keepsakes, about = "Maps of the roads, rivers and towns." },
+            new Item { id = "book_city", name = "picture book of the city", plural = "picture books of the city", section = Section.Keepsakes, about = "The city's streets and landmarks in photographs." },
         };
 
         static Dictionary<string, Item> byId;
@@ -92,7 +104,7 @@ namespace Economy
         public static string Name(Item it, int n) => n == 1 ? it.name : it.plural;
 
         public static string SectionTitle(Section s) =>
-            s == Section.Crops ? "Crops" : s == Section.Found ? "Things you found" : s == Section.Horse ? "Horse food" : s == Section.Boosts ? "Boosts" : s == Section.Supplies ? "Supplies" : s == Section.Tack ? "Tack sets" : "Tools";
+            s == Section.Crops ? "Crops" : s == Section.Found ? "Things you found" : s == Section.Horse ? "Horse food" : s == Section.Boosts ? "Boosts" : s == Section.Supplies ? "Supplies" : s == Section.Tack ? "Tack sets" : s == Section.Tools ? "Tools" : "Keepsakes";
 
         /// <summary>True when this shop owner (a first name, or a ShopDoor shop name) buys the item.</summary>
         public static bool Buys(string shop, Item it)

@@ -24,6 +24,7 @@ MER_ONLY = "--mer-only" in argv              # only the mer-city models and thei
 COUNTRY_ONLY = "--country-only" in argv  # only the country models of the bigger world (B688)
 LANDMARKS_ONLY = "--landmarks-only" in argv  # only the city landmarks and the sign sheet (B674)
 RIDGE_ONLY = "--ridge-only" in argv
+LODGING_ONLY = "--lodging-only" in argv      # only the stall at the places you can stay (B1412)
 SEABED_ONLY = "--seabed-only" in argv        # only the old sea bed's models (B1113-B1119)          # only the chapel, winery, vines and stones on the east ridge (ridge_art.py, B1020)
 argv = [a for a in argv if not a.startswith("--")]
 PH, DATA, ART = argv[0], argv[1], argv[2]
@@ -111,7 +112,7 @@ def sign_atlas(texts):
     """4 x 28 cells of 512 x 128. Road signs ('Name|0.4 mi', miles on the right) are white painted boards with heavy
     black sans lettering that fills the board, so they read from the saddle at a distance (B291). Shop and farm
     names are cream on dark green paint. '#A' is a dressage letter (black on white, in the cell's left square)."""
-    cw, ch, cols, rows = 512, 128, 4, 40      # 160 cells (B674 city landmarks); the sheet is squeezed to 2048 x 4096 at the end
+    cw, ch, cols, rows = 512, 128, 4, 50      # 200 cells (183 names by Dec 25, 2026); the sheet is squeezed to 2048 x 5120 at the end
     atlas = Image.new("RGB", (cw * cols, ch * rows), (60, 45, 32))
     import numpy as np
     rng = np.random.default_rng(11)
@@ -183,7 +184,7 @@ def sign_atlas(texts):
         else:
             name_block(name, 18, cw - 36, 78, middle=True)
         atlas.paste(cell, (x0, y0))
-    atlas = atlas.resize((cw * cols, 4096), Image.LANCZOS)
+    atlas = atlas.resize((cw * cols, 5120), Image.LANCZOS)   # the same squeeze as 40 rows in 4096
     atlas.save(os.path.join(TEX, "town_sign_diff.png"))
 
 
@@ -3356,7 +3357,11 @@ def c_windpump():
     m.box("t_corr", (0, 3.0, hz + 0.15), (0.02, 1.3, 0.75))
     m.beam("t_iron", (0, 0, hz - 0.3), (0, 0, 0.6), 0.03)                         # pump rod to the pump at the foot
     m.cyl("t_iron", (0, 0, 0.0), 0.1, 0.9, sides=8)
-    m.beam("t_iron", (0, 0, 0.75), (0, -1.1, 0.75), 0.07)                          # spout toward the trough
+    m.beam("t_iron", (0, 0, 0.75), (0, -1.3, 0.75), 0.07)                          # spout over the stock tank
+    m.cyl("t_corr", (0, -2.3, 0.0), 1.25, 0.7, sides=24, cap=False)              # a round galvanized stock tank,
+    m.cyl("t_iron", (0, -2.3, 0.66), 1.27, 0.06, sides=24, cap=False)            # its rolled rim
+    m.cyl("t_water", (0, -2.3, 0.52), 1.22, 0.02, sides=24)                       # and the water in it
+    m.cyl("t_iron", (0, -2.3, 0.0), 1.24, 0.04, sides=24)                         # its floor
     return m.finish()
 
 
@@ -4454,6 +4459,117 @@ def hitch_rail():
     return m.finish()
 
 
+def lodging_stall():
+    """A single box stall beside a place you can stay the night (B1412): for 10-20 coins your horse sleeps in it,
+    fed, watered and brushed. Timber frame on posts, vertical board walls on three sides with a kick board, a tin
+    roof falling to the back, a front of boards with iron bars above, and an opening for the hinged gate
+    (LodgingStallGate, hung on the post at Blender x = +0.62). Inside: straw bedding, a corner hay rack and a water
+    bucket. 3.8 m wide, 3.8 m deep; the front faces -y (Unity +z). WorldLodging gives it its colliders."""
+    import random as _r
+    rnd = _r.Random(1412)
+    m = Mesh("LodgingStall")
+    W, D, HF, HB = 3.8, 3.8, 2.95, 2.55
+    hw, hd = W / 2, D / 2
+    for x, y, h in ((-hw, -hd, HF), (hw, -hd, HF), (-hw, hd, HB), (hw, hd, HB), (-0.68, -hd, HF), (0.68, -hd, HF)):
+        m.box("t_timber", (x, y, h / 2), (0.16, 0.16, h))                                   # posts
+    m.box("t_timber", (0, -hd, HF - 0.12), (W + 0.16, 0.18, 0.2))                           # front plate
+    m.box("t_timber", (0, hd, HB - 0.12), (W + 0.16, 0.18, 0.2))                            # back plate
+    for sx in (-1, 1):
+        m.box("t_timber", (sx * hw, 0, (HF + HB) / 2 - 0.12), (0.18, D, 0.18), rot=(math.atan2(HF - HB, D), 0, 0))
+    # vertical boards, a hand's gap apart, each a little different in height and set: back wall and both sides
+    def boards(x0, x1, y, along_x, top0, top1):
+        n_ = max(2, int(abs(x1 - x0) / 0.205))
+        for k in range(n_):
+            t = (k + 0.5) / n_
+            a = x0 + (x1 - x0) * t
+            top = top0 + (top1 - top0) * t - 0.2 - rnd.uniform(0.0, 0.04)
+            mat = "t_wood_old" if rnd.random() < 0.7 else "t_timber"
+            w = abs(x1 - x0) / n_ - 0.012
+            if along_x:
+                m.box(mat, (a, y + rnd.uniform(-0.006, 0.006), 0.04 + top / 2), (w, 0.035, top))
+            else:
+                m.box(mat, (y + rnd.uniform(-0.006, 0.006), a, 0.04 + top / 2), (0.035, w, top))
+    boards(-hw + 0.08, hw - 0.08, hd - 0.06, True, HB, HB)
+    for sx in (-1, 1):
+        boards(-hd + 0.08, hd - 0.08, sx * (hw - 0.06), False, HF, HB)
+    for sx in (-1, 1):                                                                        # rails the boards are nailed to
+        for z in (0.45, 1.6):
+            m.box("t_timber", (sx * (hw - 0.12), 0, z), (0.07, D - 0.2, 0.12))
+    for z in (0.45, 1.6):
+        m.box("t_timber", (0, hd - 0.12, z), (W - 0.2, 0.07, 0.12))
+    # front panels either side of the gate: boards to 1.3 m, a rail, iron bars to 2.2 m, a top rail
+    for x0, x1 in ((-hw + 0.08, -0.76), (0.76, hw - 0.08)):
+        cx, w = (x0 + x1) / 2, x1 - x0
+        n_ = max(2, int(w / 0.19))
+        for k in range(n_):
+            a = x0 + w * (k + 0.5) / n_
+            m.box("t_wood_old" if rnd.random() < 0.7 else "t_timber", (a, -hd + 0.02, 0.69), (w / n_ - 0.01, 0.04, 1.3))
+        m.box("t_timber", (cx, -hd + 0.02, 1.36), (w, 0.1, 0.1))
+        m.box("t_timber", (cx, -hd + 0.02, 2.22), (w, 0.1, 0.1))
+        bars = int(w / 0.11)
+        for k in range(bars):
+            m.cyl("t_iron", (x0 + w * (k + 0.5) / bars, -hd + 0.02, 1.41), 0.014, 0.76, sides=6)
+    m.box("t_timber", (0, -hd, 2.3), (1.36, 0.14, 0.14))                                    # header over the gate
+    # tin roof, falling to the back, with an overhang, on two purlins
+    pitch = math.atan2(HF - HB, D)
+    for y in (-0.9, 0.9):
+        m.box("t_timber", (0, y, HF - (HF - HB) * (y + hd) / D + 0.02), (W + 0.4, 0.1, 0.12))
+    m.box("t_corr", (0, 0, (HF + HB) / 2 + 0.1), (W + 0.7, D / math.cos(pitch) + 0.6, 0.05), rot=(-pitch, 0, 0))
+    m.box("t_trim", (0, -hd - 0.33, HF + 0.08), (W + 0.7, 0.04, 0.14))                       # fascia board
+    # straw bedding: a low, uneven layer, a little thicker by the walls
+    m.box("t_hay", (0, 0, 0.03), (W - 0.2, D - 0.2, 0.06))
+    for k in range(10):
+        x = rnd.uniform(-hw + 0.4, hw - 0.4)
+        y = rnd.uniform(-hd + 0.4, hd - 0.4)
+        m.box("t_hay", (x, y, 0.06), (rnd.uniform(0.5, 1.0), rnd.uniform(0.4, 0.9), 0.05), rot=(0, 0, rnd.uniform(0, 3.1)))
+    for sx in (-1, 1):
+        m.box("t_hay", (sx * (hw - 0.3), 0, 0.08), (0.35, D - 0.5, 0.1))
+    # corner hay rack (back left, as you look in) with hay in it, and a water bucket on a hook (back right)
+    rx, ry = hw - 0.42, hd - 0.42
+    m.box("t_iron", (rx, ry, 1.25), (0.62, 0.62, 0.04), rot=(0, 0, math.radians(45)))
+    for k in range(7):
+        a = -0.3 + k * 0.1
+        m.beam("t_iron", (rx + a * 0.7 - 0.2, ry - a * 0.7 - 0.2, 1.25), (rx + a * 0.7 + 0.05, ry - a * 0.7 + 0.05, 1.75), 0.02)
+    m.box("t_hay", (rx + 0.08, ry + 0.08, 1.5), (0.5, 0.5, 0.42), rot=(0, 0, math.radians(45)))
+    m.cyl("t_iron", (-hw + 0.3, hd - 0.28, 0.72), 0.17, 0.32, sides=12, r1=0.2)
+    m.cyl("t_water", (-hw + 0.3, hd - 0.28, 0.99), 0.18, 0.02, sides=12)
+    m.box("t_iron", (-hw + 0.3, hd - 0.1, 1.08), (0.05, 0.05, 0.12))
+    # a bale of hay and a pitchfork against the outside of the right wall (Unity -x side)
+    m.box("t_hay", (hw + 0.45, -0.6, 0.3), (0.5, 0.95, 0.58), rot=(0, 0, 0.05))
+    m.box("t_rope", (hw + 0.45, -0.85, 0.3), (0.52, 0.025, 0.6))
+    m.box("t_rope", (hw + 0.45, -0.35, 0.3), (0.52, 0.025, 0.6))
+    m.beam("t_timber", (hw + 0.2, 0.6, 0.0), (hw + 0.12, 0.75, 1.45), 0.035)
+    m.box("t_iron", (hw + 0.2, 0.6, 0.12), (0.03, 0.22, 0.22))
+    return m.finish()
+
+
+def lodging_stall_gate():
+    """The stall's gate (B1412), hung on its post: the origin is the hinge line, the leaf runs to Blender -x
+    (Unity +x) for 1.22 m. Boards to 1.3 m with a Z brace, iron bars above to 2.18 m, strap hinges and a latch.
+    WorldLodging swings it outward when your horse comes out."""
+    m = Mesh("LodgingStallGate")
+    L = 1.22
+    m.box("t_timber", (-L / 2, 0, 0.12), (L, 0.07, 0.1))
+    m.box("t_timber", (-L / 2, 0, 1.33), (L, 0.07, 0.1))
+    m.box("t_timber", (-L / 2, 0, 2.15), (L, 0.07, 0.08))
+    for x in (-0.04, -L + 0.04):
+        m.box("t_timber", (x, 0, 1.14), (0.08, 0.07, 2.08))
+    for k in range(6):
+        m.box("t_wood_old", (-0.1 - k * 0.2, 0.0, 0.72), (0.19, 0.04, 1.12))
+    m.beam("t_timber", (-0.08, -0.04, 0.2), (-L + 0.08, -0.04, 1.26), 0.07, 0.03)               # the Z brace
+    for k in range(10):
+        m.cyl("t_iron", (-0.1 - k * (L - 0.2) / 9, 0, 1.38), 0.013, 0.74, sides=6)
+    for z in (0.3, 1.8):                                                                       # strap hinges
+        m.box("t_iron", (-0.2, -0.04, z), (0.42, 0.012, 0.05))
+        m.cyl("t_iron", (0.02, 0, z - 0.06), 0.022, 0.12, sides=8)
+    m.box("t_iron", (-L + 0.06, -0.05, 1.2), (0.16, 0.02, 0.04))                               # latch
+    return m.finish()
+
+
+LODGING_MODELS = [("LodgingStall", lodging_stall), ("LodgingStallGate", lodging_stall_gate)]
+COUNTRY_MODELS += LODGING_MODELS             # a full or --country-only build makes them too
+
+
 def water_trough():
     """A plank horse trough on legs with water in it (B520), 2.0 x 0.6 m."""
     m = Mesh("WaterTrough")
@@ -4940,6 +5056,12 @@ def main():
         bpy.ops.wm.read_factory_settings(use_empty=True)
         export_caves()
         return
+    if LODGING_ONLY:                        # only the lodging stall and its gate (B1412); no textures or props needed
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        for name, fn in LODGING_MODELS:
+            clear()
+            export([fn()], name, smooth=False)
+        return
     if SEABED_ONLY:                         # only the old sea bed's new models (B1113-B1119) and the sign sheet
         sign_atlas(json.load(open(os.path.join(DATA, "props.json")))["signs"])
         bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -5090,6 +5212,13 @@ def main():
                                                            ("Opal", "general", 6.1, "t_siding_sage", "t_roof_red", "t_white")]):
         clear()
         ob, cols = house("Shop_" + first, shop_goods.shop_width(41 + k, theme), shop_goods.shop_depth(41 + k, theme, first), e, wall, roof, True, sh, seed=80 + k, theme=theme, layout=41 + k)
+        export(shop_parts(ob), "Shop_" + first)
+        boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
+    # Willowmere on the old sea bed (B1114): Faye's general store and Lottie's tea room by the green.
+    for k, (first, theme, e, wall, roof, sh) in enumerate([("Faye", "general", 5.9, "t_siding_cream", "t_roof_slate", "t_green"),
+                                                           ("Lottie", "cafe", 6.0, "t_siding_blue", "t_roof_brown", "t_white")]):
+        clear()
+        ob, cols = house("Shop_" + first, shop_goods.shop_width(43 + k, theme), shop_goods.shop_depth(43 + k, theme, first), e, wall, roof, True, sh, seed=90 + k, theme=theme, layout=43 + k)
         export(shop_parts(ob), "Shop_" + first)
         boxes.append({"m": "Shop_" + first, "b": [round(v, 3) for c in cols for v in (-c[0], c[2], -c[1], c[3], c[5], c[4])]})
     # keep the entries of models this run did not build (the sea city's, from --mer-only), so a shop rebuild never

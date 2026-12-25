@@ -99,6 +99,7 @@ namespace Rider.EditorTools
             var keepPos = cam.transform.position;
             var keepRot = cam.transform.rotation;
             var player = UnityEngine.Object.FindFirstObjectByType<RanchPlayer>();
+            FootingProbe.Run(player);                     // B1220-B1222: logs only
             Vector3 at = player != null ? player.transform.position : keepPos;
             Vector3 fwd = player != null ? player.transform.forward : keepRot * Vector3.forward;
             fwd.y = 0f;
