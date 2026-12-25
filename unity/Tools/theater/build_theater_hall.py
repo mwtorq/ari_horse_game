@@ -1032,15 +1032,15 @@ def stall_dressing(m, i, y):
         x, yy = x0 + (x1 - x0) * ix / nx, y0 + (y1 - y0) * iy / ny
         back = max(0.0, 1.0 - (x1 - x) / 0.9)
         side = max(0.0, 1.0 - min(yy - y0, y1 - yy) / 0.55)
-        lip = 0.0 if ix else -0.05                                           # thins out at the open front
-        return (x, yy, 0.1 + 0.42 * back * back + 0.22 * side * side + bump[ix][iy] + lip)
+        lip = 0.0 if ix else -0.09                                           # thins out at the open front
+        return (x, yy, 0.12 + 0.42 * back * back + 0.22 * side * side + bump[ix][iy] + lip)
     for ix in range(nx):
         for iy in range(ny):
             m.poly("th_hay", [h(ix, iy), h(ix + 1, iy), h(ix + 1, iy + 1), h(ix, iy + 1)])
     # Loose stalks on top.
     for k in range(90):
         xx, yy = rnd.uniform(9.9, 15.0), rnd.uniform(y - 1.5, y + 1.5)
-        m.box("th_hay", (xx, yy, 0.14 + rnd.uniform(0, 0.03)), (rnd.uniform(0.2, 0.42), 0.018, 0.012),
+        m.box("th_hay", (xx, yy, 0.16 + rnd.uniform(0, 0.03)), (rnd.uniform(0.2, 0.42), 0.018, 0.012),
               rot=(0, rnd.uniform(-0.2, 0.2), rnd.uniform(0, math.pi)))
     # Front posts on both partitions, and the gate: boards below, bars above, hung on the post by two iron
     # hinges and swung open flat along the line of the partition so the way in stays clear.
@@ -1134,7 +1134,6 @@ def backstage():
                 m.box("th_iron", (9.8 + k * 0.5, yy, 1.85), (0.03, 0.03, 0.9))
             m.box("th_iron", (12.8, yy, 2.32), (6.4, 0.06, 0.06))
         m.box("th_hay", (14.4, y + 1.1, 0.36), (1.0, 0.5, 0.6), rot=(0, 0, 0.35))   # a bale on the bed
-        m.box("th_hay", (12.9, y, 0.045), (6.1, 3.8, 0.09))                 # straw bedding
         m.box("th_wood", (15.6, y - 1.0, 0.9), (0.5, 0.8, 0.12))          # feed box
         stall_dressing(m, i, y)
     # West side: hay bales, the stage manager's desk with a lamp and the call board (trunks and tack in dressing()).
