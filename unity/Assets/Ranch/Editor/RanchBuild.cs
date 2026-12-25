@@ -376,6 +376,17 @@ namespace Ranch.EditorTools
                 Vector3 keepPos = player.transform.position;
                 Quaternion keepRot = player.transform.rotation;
                 var cc = player.view.GetComponent<Camera>();
+                // The eye rides on the player while on foot; earlier stills (riding ones) may have left it loose in the
+                // world, where sitting only moves its height and the still looked out from wherever it was left.
+                Transform keepViewParent = player.view.parent;
+                Vector3 keepViewLocal = player.view.localPosition;
+                Quaternion keepViewRot = player.view.localRotation;
+                if (keepViewParent != player.transform)
+                {
+                    player.view.SetParent(player.transform, false);
+                    player.view.localPosition = new Vector3(0f, 1.6f, 0f);
+                    player.view.localRotation = Quaternion.identity;
+                }
                 var used = new HashSet<string>();
                 int shot = 0;
                 foreach (var seat in seats)
@@ -485,6 +496,12 @@ namespace Ranch.EditorTools
                 if (body != null) body.enabled = false;
                 player.transform.SetPositionAndRotation(keepPos, keepRot);
                 if (body != null) body.enabled = true;
+                if (keepViewParent != player.transform)
+                {
+                    player.view.SetParent(keepViewParent, false);
+                    player.view.localPosition = keepViewLocal;
+                    player.view.localRotation = keepViewRot;
+                }
             }
             catch (Exception e) { Debug.LogWarning("[Ranch] seat stills failed: " + e); }
         }

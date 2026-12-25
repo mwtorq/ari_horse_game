@@ -1136,7 +1136,10 @@ def _city_diner(g, rows, hw, hd, fl, cols, H, WT, CEIL):
     _town_diner(g, rows, hw, hd, fl, cols, H, WT, CEIL)
     for i, c in enumerate(isl):
         booth(m, g, c.x, c.y, fl, i)
-        cols.append((c.x, c.y, fl + 0.6, 1.95, 1.22, 1.2))
+        cols.append((c.x, c.y, fl + 0.38, 0.74, 1.12, 0.76))                       # the table
+        for sx in (-1, 1):                                                          # B1444: bench and back, room to sit
+            cols.append((c.x + sx * 0.72, c.y, fl + 0.25, 0.5, 1.2, 0.5))
+            cols.append((c.x + sx * 0.92, c.y, fl + 0.61, 0.16, 1.22, 1.22))
     y = max(c.y for c in isl) + 1.55                                     # stools along the counter
     for k in range(-3, 4):
         x = k * 0.75
