@@ -725,6 +725,26 @@ def shark(m, x, y, z, L=3.0, mat="t_steel", sgn=1):
         m.cyl("g_black", at(-0.44, 0.02, sd * 0.045), 0.009 * L, 0.006 * L, sides=6)
 
 
+def kelp(m, a, b, r0=0.1, r1=0.03, seed=0, mat="g_leaf"):
+    """B1391: a kelp strand from a to b that sways in a gentle S in four tapering pieces, with a leaf blade at each
+    joint (it was one straight green stick)."""
+    import random as _rk
+    rk = _rk.Random(seed)
+    ax_, ay_, az_ = a
+    bx_, by_, bz_ = b
+    pts = []
+    for q in range(5):
+        t = q / 4
+        sway = 0.18 * math.sin(t * math.pi * 1.6 + rk.uniform(0, 1)) * (0.3 + t)
+        pts.append((ax_ + (bx_ - ax_) * t + sway, ay_ + (by_ - ay_) * t + sway * 0.6, az_ + (bz_ - az_) * t))
+    for q in range(4):
+        m.beam(mat, pts[q], pts[q + 1], r0 * (1.0 - 0.15 * q), r1)                 # a flat ribbon, narrowing up
+        if q:
+            px, py, pz = pts[q]
+            e = 1 if q % 2 else -1
+            m.box(mat, (px + e * 0.12, py, pz + 0.05), (0.24, 0.015, 0.09), rot=(0, e * 0.6, rk.uniform(-0.5, 0.5)))
+
+
 def tank(m, x, y, z, w=4.0, d=1.2, h=2.4, axis='x', seed=0, water="t_water", creature="fish"):
     """A lit aquarium tank set into a wall: glass front, water, rocks, weed and fish."""
     import random as _r
@@ -2270,7 +2290,7 @@ def aquarium(m):
         boulder(m, px, TY1 - 0.75, Z + 0.1, rr.uniform(0.3, 0.4))
     for q in range(7):
         kx = -3.2 + q * 1.05
-        m.beam("g_leaf", (kx, TY1 - 0.7, Z + 0.1), (kx + rr.uniform(-0.3, 0.3), TY1 - 0.7, Z + rr.uniform(2.0, 3.3)), 0.1, 0.03)
+        kelp(m, (kx, TY1 - 0.7, Z + 0.1), (kx + rr.uniform(-0.3, 0.3), TY1 - 0.7, Z + rr.uniform(2.0, 3.3)), 0.1, 0.03, seed=q)
     swim((-3.1, TY1 - 1.12, Z + 0.9), (3.1, TY1 - 0.95, Z + 3.0), 12, size=0.9)          # B1427: a school at the window
     for x, y in ((0, -13), (-15, 9), (15, 9)):
         pendant(m, x, y, WH, drop=1.6, shade="t_white")
@@ -2282,7 +2302,7 @@ def aquarium(m):
             ky = TY0 + 2.0 + k * (TY1 - TY0 - 3.0) / 9
             kx = sx * rr.uniform(4.3, 5.4)
             for q in range(3):
-                m.beam("g_leaf", (kx, ky + q * 0.15, Z + 0.1), (kx + rr.uniform(-0.3, 0.3), ky + q * 0.15 + rr.uniform(-0.3, 0.3), Z + rr.uniform(1.8, 3.2)), 0.1, 0.03)
+                kelp(m, (kx, ky + q * 0.15, Z + 0.1), (kx + rr.uniform(-0.3, 0.3), ky + q * 0.15 + rr.uniform(-0.3, 0.3), Z + rr.uniform(1.8, 3.2)), 0.1, 0.03, seed=k * 3 + q)
             kind = rr.choice(("rock", "coral", "shell"))                    # B1280: rounded rocks and branching
             px, py = sx * rr.uniform(4.2, 5.3), ky + 0.6                       # coral, not white cubes
             if kind == "rock":

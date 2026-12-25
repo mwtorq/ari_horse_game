@@ -276,6 +276,7 @@ Farther out:
   In the slimmer office towers the lobby's sofas sit beside the entrance runner instead of on it.
   The tower lobbies', Concert Hall's and Grand Theater's foyer runners are patterned, with a dark border, a gilt line and lozenges, instead of a flat red or blue sheet, and the cathedral's aisle runner has a dark border and a gilt line.
   The aquarium's tanks and ocean tunnel have rounded rocks and branching coral instead of cubes, its two sharks have smooth bodies with tall back fins and tails, a ray has a whip tail, and the tunnel ends at a window into the deep tank instead of a bare wall.
+  The tunnel's kelp sways in gentle S-curves with leaf blades instead of standing as straight sticks.
   The Post Office queue lane has a bordered red runner between brass posts with a sagging velvet rope.
   The tower lobbies' seating groups sit on a bordered rug round an oak coffee table with a glass top, books and a brass bowl, with lit lamps on side tables.
   Their lifts have brushed steel doors, their security gates are steel posts with card readers and glass flaps, their runners have walnut borders and gilt-outlined lozenges, and each tower's full name fits the band over the lifts.
