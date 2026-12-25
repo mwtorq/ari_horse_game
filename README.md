@@ -997,9 +997,9 @@ Use those only for testing a branch.
   seven town shopkeepers, the city's shopkeepers, the twenty in the small towns (Hank, Hazel, Walt, Dot, Ruth, Amos, Earl, Lou, Pearl, Marge, Nell, Otis, Clem, Rhea, Ada, Wes, Tess, Milo, Hal and Opal) and Greta and Diego in the villages, all behind their counters during shop hours, neighbor-farm owners Heather, Arianna and Liz, show hosts (Bob, Abby, Hilary, Olivia),
   four stablehands, townsfolk, children, city pedestrians and three merfolk (Marina, Nereus and Coralyn) in the sea city.
 - People walk, idle and talk with natural hands and feet on the ground.
-  Each person has a walk of their own (usual, stroll or brisk) and several standing idles, including looking around.
-  In conversation they take turns talking and listening, with calm, everyday gestures.
-  Up close they stop, turn and say hello, and their heads follow you as you pass.
+  Each person has a walk of their own (usual, stroll or brisk), and standing still they stand easy, shifting their weight and turning a little now and then.
+  Nobody tilts or bobs their head or waves their hands about: in conversation they stand calmly and face each other, and the same holds for clerks, city walkers, travelers, the theater company and the people at work in the city.
+  Up close they stop, turn and say hello, and their heads turn a little to follow you as you pass.
 - Your rider's face has expressions (smile, sadness, surprise, raised brows, tears, closed eyes, open mouth), used in the opening story.
 - **Travelers on horseback** on the country roads (B790): a few each game day, never more than two near you at once, out between 7 AM and 7:30 PM and never in a town, a farm or on your ranch.
   Each rides a tacked horse of a riding breed (Quarter Horse, Morgan, Mustang, Arabian and others) in a random coat, Western or English, with the rider seated in the saddle, feet in the irons, dressed for the season (tees in summer, sweaters and jackets in winter) and for the trade (a mail rider in plain blue, a camp cook in plaid, an English rider on a cool day in a blazer),

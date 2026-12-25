@@ -306,6 +306,8 @@ namespace People.EditorTools
         }
 
         static readonly Dictionary<string, AnimatorController> npcCtrls = new Dictionary<string, AnimatorController>();
+        /// <summary>The clip each calmed state played before B1436 ("controller path|state"), for the before stills.</summary>
+        internal static readonly Dictionary<string, Motion> CalmedFrom = new Dictionary<string, Motion>();
 
         static AnimatorController NpcController(string tag, string model, bool named)
         {
@@ -330,6 +332,16 @@ namespace People.EditorTools
             var walks = new[] { State("Walk", "Walk"), State("Walk2", "Walk2"), State("Walk3", "Walk3") };
             var talk = State("Talk", "Talk"); talk.cycleOffsetParameter = "TalkOffset"; talk.cycleOffsetParameterActive = true;
             var listen = State("Listen", "Listen"); listen.cycleOffsetParameter = "TalkOffset"; listen.cycleOffsetParameterActive = true;
+            // Calm across the board (B1436, user Dec 25: "Characters still doing weird head tilts / Still have awkward
+            // hand motions / Calm all that down across the board"): the look-around idles and the talk and listen clips
+            // tilt and bob the head and wave the hands, so every one of those states plays the plain standing idle.
+            // People still turn to look at whoever they talk to (look-at IK) and shift their stance now and then.
+            // The states stay, so every script that sets IdleVar, TalkVar or Talking keeps working.
+            foreach (var st in new[] { idles[1], idles[2], talk, listen })
+            {
+                CalmedFrom[path + "|" + st.name] = st.motion;
+                st.motion = idles[0].motion;
+            }
             // Look-at IK for PersonWander (heads follow the player nearby).
             var layers = ctrl.layers; layers[0].iKPass = true; ctrl.layers = layers;
             sm.defaultState = idles[0];
