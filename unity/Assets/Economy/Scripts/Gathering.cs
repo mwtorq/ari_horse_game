@@ -152,7 +152,7 @@ namespace Economy
             var it = Goods.Get(s.item);
             if (s.item == "crystal" && !HasPick)
             {
-                said = "You need a pickaxe to mine. Mark's Equipment in town sells one for 60 coins.";
+                said = "You need a pickaxe to mine. Mark's Equipment in Wild Oaks sells one for 60 coins.";
                 saidUntil = Time.time + 4f;
                 return;
             }
