@@ -1184,7 +1184,7 @@ def post_office(m):
         for k in (-0.6, 0.6):
             m.cyl("g_black", (x + k, -1.5, F + 1.11), 0.05, 0.07, sides=8)
             m.box("t_white", (x + k + 0.25, -1.4, F + 1.115), (0.22, 0.3, 0.01))
-    m.box("t_red", (0, -3.5, F + 0.025), (2.0, 5.0, 0.01))                # runner from the doors
+    runner(m, 0, -3.5, F, 2.0, 5.0, field="t_red", border="g_black")    # B1277: a bordered runner from the doors
     # two rows of cast-iron columns hold up the hall ceiling
     for x in (-8.0, 0.0, 8.0):
         for y in (-4.0, 2.2):
@@ -1198,8 +1198,11 @@ def post_office(m):
         x = -6.0 + k * 2.0
         m.cyl("g_gold", (x, cy - 1.6, F), 0.16, 0.06, sides=10)
         m.cyl("g_gold", (x, cy - 1.6, F), 0.035, 0.95, sides=8)
-        if k < 6:
-            m.beam("t_red", (x, cy - 1.6, F + 0.85), (x + 2.0, cy - 1.6, F + 0.85), 0.05, 0.05)
+        m.cyl("g_gold", (x, cy - 1.6, F + 0.95), 0.06, 0.08, sides=10, r1=0.03)
+        if k < 6:                                                  # B1277: the queue rope sags between the posts
+            pts = [(x + 2.0 * t / 8, cy - 1.6, F + 0.88 - 0.18 * math.sin(math.pi * t / 8)) for t in range(9)]
+            for a_, b_ in zip(pts, pts[1:]):
+                rod(m, "t_red", a_, b_, 0.03, sides=8)
     m.box("t_red", (-12.5, -6.5, F + 0.8), (0.7, 0.5, 1.6))
     m.box("t_white", (-12.5, -6.76, F + 1.25), (0.5, 0.02, 0.35))
     m.box("t_iron", (12.0, cy - 1.0, F + 0.45), (0.7, 0.6, 0.9))
