@@ -256,7 +256,7 @@ def lobby(m, w, d, solid, cols):
             cols.append((cx, -1.0 + sy * 1.15, FL + 0.4, 2.0, 0.85, 0.8))
         for k in (-1, 1):                                                          # an armchair at each end
             ax = cx + sx * 1.9
-            sofa(m, ax, -1.0 + k * 0.6, FL, sx * math.pi / 2, 0.85, "g_leather")
+            sofa(m, ax, -1.0 + k * 0.6, FL, -sx * math.pi / 2, 0.85, "g_leather")      # facing the low table (B1444)
             cols.append((ax, -1.0 + k * 0.6, FL + 0.4, 0.85, 0.85, 0.8))
     # columns and palms
     for sx in (-1, 1):
@@ -1136,7 +1136,10 @@ def _city_diner(g, rows, hw, hd, fl, cols, H, WT, CEIL):
     _town_diner(g, rows, hw, hd, fl, cols, H, WT, CEIL)
     for i, c in enumerate(isl):
         booth(m, g, c.x, c.y, fl, i)
-        cols.append((c.x, c.y, fl + 0.6, 1.95, 1.22, 1.2))
+        cols.append((c.x, c.y, fl + 0.38, 0.74, 1.12, 0.76))                       # the table
+        for sx in (-1, 1):                                                          # B1444: bench and back, room to sit
+            cols.append((c.x + sx * 0.72, c.y, fl + 0.25, 0.5, 1.2, 0.5))
+            cols.append((c.x + sx * 0.92, c.y, fl + 0.61, 0.16, 1.22, 1.22))
     y = max(c.y for c in isl) + 1.55                                     # stools along the counter
     for k in range(-3, 4):
         x = k * 0.75

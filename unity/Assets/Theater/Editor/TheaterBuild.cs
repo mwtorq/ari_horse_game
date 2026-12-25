@@ -155,7 +155,7 @@ namespace Theater.EditorTools
             PrefabUtility.UnpackPrefabInstance(inst, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
             inst.transform.localPosition = Vector3.zero;
             inst.transform.localRotation = Quaternion.identity;
-            int seats = global::World.EditorTools.WorldTown.AddSeats(inst, "TheaterHall");   // B1444: sit in any seat of the house
+            int seats = global::World.EditorTools.WorldTown.AddSeats(inst, "TheaterHall", false);   // B1444: sit in any seat of the house
             Debug.Log($"[Theater] seats you can sit in: {seats}");
 
             var stage = root.AddComponent<TheaterStage>();

@@ -1,0 +1,132 @@
+"""Strand detail for the townsfolk's MakeHuman hair (B1450, user: "Cityfolk looks odd").
+
+The MakeHuman hair meshes are a few solid shells, and their textures are almost all opaque with soft gray streaks,
+so in the game the hair read as a smooth brown hood. This pass works on the textures only (same size, same UVs):
+
+- Finds the way the strands run at every texel (structure tensor of the existing streaks).
+- Draws fine strand noise along that way (line integral convolution of white noise).
+- Deepens the streaks in the color with it, so single strands read.
+- Cuts the ends of the hair into strand tips: in a band before the edge where the strands run out (down the map),
+  the alpha keeps only the strands long enough to reach it, so the cutout (alpha clip 0.4 in PeopleBuilder) shows
+  strand-cut ends instead of a smooth line. The sides and roots of each piece (its seams on the head) stay whole.
+
+Only the townsfolk's hair textures are changed (Cast_Hair_* and <Name>_Hair_col.png, see TOWNSFOLK_HAIR).
+The riders keep their own. Every run starts again from the untouched textures, read from git at SOURCE_REV
+(the last commit before this pass), so it can be rerun and tuned without stacking.
+
+Usage: python3 -I unity/Tools/people/hair_strands.py unity/Assets/People/Art/Textures [--preview out.png]
+Needs numpy and pillow.
+"""
+import os
+import io
+import subprocess
+import sys
+
+import numpy as np
+from PIL import Image
+
+SOURCE_REV = "bcfc118e4d9fc3bcd8abcd56c0dadf8b806b55e4"
+TOWNSFOLK_HAIR = [
+    "Cast_Hair_ponytail01_col.png", "Cast_Hair_short04_col.png", "Cast_Hair_elvs_unkempt_french_braid_col.png",
+    "Cast_Hair_toigo_inverted_bob_col.png", "Cast_Hair_long01_col.png", "Cast_Hair_short01_col.png",
+    "Cast_Hair_toigo_blunt_bob_col.png", "Frank_Hair_col.png", "Rosa_Hair_col.png", "Juan_Hair_col.png",
+    "Mary_Hair_col.png", "Gary_Hair_col.png", "Ray_Hair_col.png", "Mark_Hair_col.png",
+]
+
+
+def box(a, r):
+    """Box blur of radius r along both axes (cumulative sums, edge clamped)."""
+    if r < 1:
+        return a
+    for ax in (0, 1):
+        p = np.pad(a, [(r + 1, r)] * 1 + [(0, 0)] if ax == 0 else [(0, 0), (r + 1, r)], mode="edge")
+        c = np.cumsum(p, axis=ax, dtype=np.float64)
+        if ax == 0:
+            a = (c[2 * r + 1:] - c[:-2 * r - 1]) / (2 * r + 1)
+        else:
+            a = (c[:, 2 * r + 1:] - c[:, :-2 * r - 1]) / (2 * r + 1)
+    return a.astype(np.float32)
+
+
+def blur(a, r):
+    return box(box(box(a, r), r), r)        # three box passes: close to a gaussian
+
+
+def strands(gray, alpha, rng, scale):
+    h, w = gray.shape
+    # Strand direction: perpendicular to the mean gradient of the streaks (structure tensor).
+    gy, gx = np.gradient(blur(gray, max(1, int(scale))))
+    jxx, jyy, jxy = blur(gx * gx, int(6 * scale)), blur(gy * gy, int(6 * scale)), blur(gx * gy, int(6 * scale))
+    ang = 0.5 * np.arctan2(2 * jxy, jxx - jyy) + np.pi / 2      # along the strands
+    coh = np.sqrt((jxx - jyy) ** 2 + 4 * jxy ** 2) / (jxx + jyy + 1e-6)
+    # Where the texture has no clear streaks (flat or masked), let the strands run down the map (v).
+    weak = coh < 0.15
+    ang[weak] = np.pi / 2
+    dx, dy = np.cos(ang), np.sin(ang)
+    noise = rng.random((h, w), dtype=np.float32)
+    noise = box(noise, 1)
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    acc = np.zeros((h, w), np.float32)
+    L = int(20 * scale)
+    for k in range(-L, L + 1):
+        xi = np.clip((xs + dx * k).round().astype(np.int32), 0, w - 1)
+        yi = np.clip((ys + dy * k).round().astype(np.int32), 0, h - 1)
+        acc += noise[yi, xi]
+    acc /= 2 * L + 1
+    acc = (acc - acc.mean()) / (acc.std() + 1e-6)          # zero mean, unit spread
+    return acc, dx, dy
+
+
+def tip_band(alpha, dx, dy, r):
+    """1 near the end of a strand (where walking on along the strand, down the map, leaves the hair), 0 elsewhere.
+    Only the tips are cut: the sides and the roots of each piece (seams on the head) stay whole."""
+    h, w = alpha.shape
+    sgn = np.where(dy < 0, -1.0, 1.0).astype(np.float32)       # point the strands down the map, to their tips
+    ux, uy = dx * sgn, dy * sgn
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    solid = alpha > 0.5
+    band = np.zeros((h, w), np.float32)
+    for k in range(1, r + 1):
+        xi = np.clip((xs + ux * k).round().astype(np.int32), 0, w - 1)
+        yi = np.clip((ys + uy * k).round().astype(np.int32), 0, h - 1)
+        out = ~solid[yi, xi]
+        band = np.maximum(band, np.where(out, 1.0 - (k - 1) / r, 0.0))
+    return band * solid
+
+
+def process(src, dst, seed):
+    im = Image.open(io.BytesIO(src)).convert("RGBA")
+    a = np.asarray(im).astype(np.float32) / 255.0
+    rgb, alpha = a[..., :3], a[..., 3]
+    gray = rgb.mean(axis=2)
+    scale = im.size[0] / 1024.0
+    rng = np.random.default_rng(seed)
+    n, dx, dy = strands(gray, alpha, rng, max(0.5, scale))
+    # Color: deeper streaks, so single strands read (darker gaps between lighter strands).
+    shade = np.clip(1.0 + 0.12 * n, 0.7, 1.25)[..., None]
+    rgb2 = np.clip(rgb * shade, 0.0, 1.0)
+    # Alpha: a band inside every edge of the opaque regions keeps only the strands long enough to reach it.
+    band = tip_band(alpha, dx, dy, max(2, int(40 * scale)))
+    tips = np.clip(0.5 + 0.35 * n - band * 0.75, 0.0, 1.0)      # strand length left at this depth
+    cut = np.clip((tips - 0.12) * 3.0, 0.0, 1.0)
+    alpha2 = np.where(band > 0.02, np.minimum(alpha, alpha * (0.35 + 0.65 * cut) + 0.0), alpha)
+    out = np.dstack([rgb2, alpha2])
+    Image.fromarray((out * 255.0 + 0.5).astype(np.uint8), "RGBA").save(dst)
+    kept = float((alpha2 > 0.4).mean()) / max(1e-6, float((alpha > 0.4).mean()))
+    print(f"{os.path.basename(dst)}: {im.size[0]}px, opaque kept {kept:.2f}")
+
+
+def main():
+    tex = sys.argv[1]
+    root = subprocess.run(["git", "-C", tex, "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=True).stdout.strip()
+    rel = os.path.relpath(os.path.abspath(tex), root).replace(os.sep, "/")
+    for i, f in enumerate(TOWNSFOLK_HAIR):
+        src = subprocess.run(["git", "-C", root, "show", f"{SOURCE_REV}:{rel}/{f}"], capture_output=True)
+        if src.returncode != 0:
+            print("missing", f)
+            continue
+        process(src.stdout, os.path.join(tex, f), 1450 + i)
+
+
+if __name__ == "__main__":
+    main()
