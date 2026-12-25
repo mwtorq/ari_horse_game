@@ -379,7 +379,7 @@ namespace CameraView
         /// <summary>People and other horses walking past: the camera does not dodge them. A wild horse grazing by
         /// the cave mouth pulled the camera in to 3 cm from the rider (CI run 51742749344); a moment where one
         /// walks between is better than the view jumping onto the rider's back.</summary>
-        static bool Passing(Collider c)
+        internal static bool Passing(Collider c)
         {
             if (c is CharacterController) return true;
             int id = c.GetInstanceID();
@@ -491,7 +491,7 @@ namespace CameraView
             for (int i = 0; i < n; i++)
             {
                 var h = rayHits[i];
-                if (h.collider == null || Passing(h.collider)) continue;
+                if (h.collider == null || ViewSolver.Passing(h.collider)) continue;
                 if (ignore != null && h.collider.transform.IsChildOf(ignore)) continue;
                 if (h.distance < nearest) nearest = h.distance;
             }
