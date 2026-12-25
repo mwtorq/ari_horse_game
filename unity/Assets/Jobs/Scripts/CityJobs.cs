@@ -154,7 +154,7 @@ namespace Jobs
                 steps = new[] { new Step("Check the pond path") { o = 26f, s = 0f },
                     new Step("Find the lost child") { act = "Talk to her", actor = "girl", then = "follow", o = 14f, s = 24f },
                     new Step("Take her to her mother") { act = "Reunite them", actor = "mom", then = "reunite", o = -14f, s = 26f },
-                    new Step("Ask the cyclist to slow down") { act = "Ask him to slow down", actor = "cyclist", then = "ride", o = -28f, s = 0f },
+                    new Step("Ask the cyclist to slow down") { act = "Ask him to slow down", actor = "cyclist", then = "ride", o = 4f, s = 30f },
                     new Step("Check on the picnic lawn") { act = "Say hello", actor = "picnic", o = -14f, s = -25f, turn = 0f },
                     new Step("Move the fallen branch off the bridle path") { act = "Move the branch", actor = "branch", then = "branch", o = 15f, s = -24f, turn = 0f },
                     new Step("Report back to Dale") { act = "Report in", o = 27f, s = 2f } } },
@@ -445,6 +445,7 @@ namespace Jobs
             var cast = JobActors.Find();
             if (cast != null) cast.HideAll();
             Stage(0);
+            if (j.id == "tour") JobTourists.Start(player != null ? player.transform : transform, Day * 31 + Shifts(j));    // tourists ride along (B1413)
             bonus = PonyBonus(j);
             // Time for the round: the job's hours, or more when its stops are far apart. A game hour is one real minute,
             // so a 2 km pony-ride loop can't be ridden in two (B748 review): allow the route at an easy canter
@@ -497,6 +498,7 @@ namespace Jobs
             follower = null;
             var cast = JobActors.Find();
             if (cast != null) cast.HideAll();
+            JobTourists.Stop();
             string unit = j.id == "vetassist" ? "treatments done" : j.id == "ponyrides" ? "rides given" : j.id == "delivery" ? "stops made" : "stops done";
             Say($"{why} {done} of {total} {unit}.  {note}{promoted}", promoted.Length > 0 ? 7.5f : 6f);
         }
@@ -621,10 +623,11 @@ namespace Jobs
             s.ground = true;
             if (s.then == "ride")
             {
-                // Up and down the path across the park's west lawn, fast, until you ask him to slow down.
+                // Up and down the park's east lawn, fast, until you ask him to slow down: clear of the playground and
+                // the pavilion deck on the south lawn (the first two lanes crossed them).
                 var o = shift.at.Out;
                 var side = new Vector3(o.z, 0f, -o.x);
-                Vector3 from = s.pos - o * 22f - side * 3f, to = s.pos + o * 22f + side * 3f;
+                Vector3 from = s.pos - o * 20f - side * 2f, to = s.pos + o * 20f + side * 2f;
                 a.Show(from, Mathf.Atan2(to.x - from.x, to.z - from.z) * Mathf.Rad2Deg);
                 a.RideBetween(from, to, 6.5f);
             }
@@ -693,6 +696,7 @@ namespace Jobs
                         else if (s.act != null) ready = s;          // the button does it (DrawAct)
                         else if (Complete()) return;
                     }
+                    if (shift.id == "tour") JobTourists.Tend(player.transform);
                     // The lost child can't keep up with a canter: wait for her.
                     if (follower != null && follower.Behind > 30f && Time.time > saidUntil) Say("Slow down, she can't keep up!", 2.5f);
                 }

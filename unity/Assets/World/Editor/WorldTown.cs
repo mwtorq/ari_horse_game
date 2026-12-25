@@ -148,6 +148,7 @@ namespace World.EditorTools
             { "t_rope", new Spec(null, null, C(0.62f, 0.54f, 0.40f), 0.05f) },
             { "t_leather", new Spec(null, null, C(0.40f, 0.23f, 0.12f), 0.3f) },          // saddles at the Line Camp (B1018)
             { "t_rust", new Spec(null, null, C(0.40f, 0.22f, 0.12f), 0.25f) },
+            { "t_adobe", new Spec(null, null, C(0.56f, 0.39f, 0.26f), 0.08f) },              // bare adobe brick at the Old Mission (B1014)
             { "t_galv", new Spec(null, null, C(0.66f, 0.67f, 0.68f), 0.3f, 0.45f) },          // weathered galvanized windpump steel (B1017)
             { "t_stockwater", new Spec(null, null, C(0.13f, 0.18f, 0.16f), 0.9f) },           // dark still water in a stock tank
             { "t_canvas", new Spec(null, null, C(0.90f, 0.88f, 0.80f), 0.05f) },
@@ -1056,6 +1057,18 @@ namespace World.EditorTools
             Debug.Log($"[World] swimmers in {model}: {fish.Count} in {lo.Count} tanks");
         }
 
+        // Lights inside the walk-in country buildings, in the model's own space (Blender (x, y, z) is Unity (-x, z, -y)):
+        // the log cabin's room and fireplace, the lighthouse's tower room and keeper's cottage, the depot's waiting room.
+        static readonly Dictionary<string, (Vector3 at, Color col, float power, float reach)[]> RoomLamps =
+            new Dictionary<string, (Vector3, Color, float, float)[]>
+            {
+                ["MountainHut"] = new[] { (new Vector3(0.4f, 3.3f, 0.2f), new Color(1f, 0.82f, 0.58f), 1.6f, 7.5f),
+                                          (new Vector3(-3.0f, 1.7f, -1.4f), new Color(1f, 0.55f, 0.25f), 1.4f, 4.5f) },
+                ["Lighthouse"] = new[] { (new Vector3(0f, 3.8f, 0f), new Color(1f, 0.85f, 0.62f), 1.6f, 7f),
+                                         (new Vector3(-8.1f, 2.9f, -1.0f), new Color(1f, 0.82f, 0.58f), 1.5f, 7.5f) },
+                ["RailStation"] = new[] { (new Vector3(0f, 3.3f, -6f), new Color(1f, 0.86f, 0.62f), 1.8f, 10f) },
+            };
+
         static void AddColliders(GameObject inst, int kind, string model)
         {
             AddSwimmers(inst, model);
@@ -1077,6 +1090,22 @@ namespace World.EditorTools
                     if (shadowed) { hall.shadowStrength = 0.75f; hall.shadowNearPlane = 0.3f; }
                     hall.renderMode = LightRenderMode.ForcePixel;
                 }
+            if (RoomLamps.TryGetValue(model, out var roomLamps))
+            {
+                // Walk-in country buildings (B1437, B1438): warm lights inside so the room is not a dark hole.
+                foreach (var (at, col, power, reach) in roomLamps)
+                {
+                    var lampGo = new GameObject("RoomLamp");
+                    lampGo.transform.SetParent(inst.transform, false);
+                    lampGo.transform.localPosition = at;
+                    var lamp = lampGo.AddComponent<Light>();
+                    lamp.type = LightType.Point;
+                    lamp.color = col;
+                    lamp.intensity = power;
+                    lamp.range = reach;
+                    lamp.shadows = LightShadows.None;
+                }
+            }
             if (kind <= 0) return;
             if (ModelBoxes.ContainsKey(model)) kind = 5;      // every model with its own collider boxes is enterable (homes, B212)
             if (kind == 5)

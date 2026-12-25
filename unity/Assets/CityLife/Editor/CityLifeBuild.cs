@@ -1292,7 +1292,7 @@ namespace CityLife.EditorTools
                         PosePlay(play, playing, 3.3f, bakedPlay, hiddenPlay);
                         Vector3 sw = play.transform.TransformPoint(CityPlayground.SwingAt);
                         cam.fieldOfView = 45f;
-                        cam.transform.position = sw + play.transform.right * 3.6f + play.transform.forward * 4.2f + Vector3.up * 1.4f;
+                        cam.transform.position = sw - play.transform.right * 3.4f + play.transform.forward * 3.0f + Vector3.up * 1.3f;   // from the open side of the pad
                         cam.transform.LookAt(sw + Vector3.up * 0.9f);
                         Render(render, cam, dir, names[7]);
                     }
