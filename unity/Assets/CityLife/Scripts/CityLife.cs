@@ -568,8 +568,8 @@ namespace CityLife
             Kill(panel.GetComponent<Collider>());
             panel.GetComponent<MeshRenderer>().sharedMaterial = panelMat;
             Vector3 f = Flat(h.transform.forward).normalized;
-            panel.transform.SetPositionAndRotation(chest.position - f * 0.16f + Vector3.up * 0.03f, Quaternion.LookRotation(f, Vector3.up));
-            panel.transform.localScale = new Vector3(0.3f, 0.094f, 1f);
+            panel.transform.SetPositionAndRotation(chest.position - f * 0.17f + Vector3.up * 0.12f, Quaternion.LookRotation(f, Vector3.up));
+            panel.transform.localScale = new Vector3(0.38f, 0.119f, 1f);   // across the shoulder blades, as on a real jacket
             panel.transform.SetParent(chest, true);
             Debug.Log($"[CityLife] police panel on {chest.name}");
         }
