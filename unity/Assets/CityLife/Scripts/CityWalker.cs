@@ -185,7 +185,11 @@ namespace CityLife
             if (hasTalk && anim != null) anim.SetBool(TalkingId, false);
         }
 
-        void OnDisable() { if (chatWith != null) EndChat(); }
+        void OnDisable()
+        {
+            if (chatWith != null) EndChat();
+            if (hiddenNear) { hiddenNear = false; foreach (var r in looks) if (r != null) r.forceRenderingOff = false; }
+        }
 
         /// <summary>For the CI stills: two walkers stood facing each other, talking.</summary>
         public static void PoseChat(CityWalker a, CityWalker b)
@@ -210,9 +214,30 @@ namespace CityLife
             s = 0f;
         }
 
+        Renderer[] looks;
+        bool hiddenNear;
+        float camWait;
+
+        /// <summary>
+        /// Nobody walks into the player's camera (user photo, Dec 25, 2026, B1450: a walker's face filled the screen).
+        /// A walker the camera is right inside is not drawn until it is clear again.
+        /// </summary>
+        void NearCamera()
+        {
+            var cam = Camera.main;
+            if (cam == null) return;
+            Vector3 v = cam.transform.position - transform.position;
+            bool near = CityLife.Flat(v).sqrMagnitude < (hiddenNear ? 0.95f * 0.95f : 0.7f * 0.7f) && v.y > -0.3f && v.y < 2.3f;
+            if (near == hiddenNear) return;
+            hiddenNear = near;
+            looks ??= GetComponentsInChildren<Renderer>(true);
+            foreach (var r in looks) if (r != null) r.forceRenderingOff = near;
+        }
+
         void Update()
         {
             if (life == null) return;
+            NearCamera();
             if (leader != null && !detour)
             {
                 // With a parent: go home with them, and walk when they walk.
@@ -255,6 +280,16 @@ namespace CityLife
                 Vector3 v = CityLife.Flat(o.pos - transform.position);
                 float ahead = Vector3.Dot(v, f);
                 if (ahead > 0.2f && ahead < 1.4f + o.r && Mathf.Abs(Vector3.Dot(v, new Vector3(f.z, 0f, -f.x))) < 0.5f + o.r) { stop = true; break; }
+            }
+            // Nor into the camera behind the player: wait well short of it, where the camera doesn't see them.
+            var view = Camera.main;
+            if (!stop && view != null)
+            {
+                Vector3 v = CityLife.Flat(view.transform.position - transform.position);
+                float ahead = Vector3.Dot(v, f);
+                bool inWay = ahead > -0.2f && ahead < 2.2f && Mathf.Abs(Vector3.Dot(v, new Vector3(f.z, 0f, -f.x))) < 0.8f;
+                camWait = inWay ? camWait + Time.deltaTime : 0f;
+                if (inWay && camWait < 5f) stop = true;      // a player who stands still: after 5 s they pass (unseen as they do)
             }
             Stopped = stop;
             anim.SetFloat(SpeedId, stop ? 0f : 1.15f, 0.15f, Time.deltaTime);
