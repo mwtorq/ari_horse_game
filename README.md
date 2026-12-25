@@ -132,7 +132,7 @@ There are 33 breeds, from a tiny Falabella to a Shire, six of them common and th
 Sixteen more rare breeds are on the way, for 33 in all (*in progress*, PR 327).
 Wild herds roam the open land a short ride from the ranch.
 A sixth herd of eight roams Wild Horse Flats on the old sea bed, about 2 miles west, moving on to new grass every few minutes.
-Win a wild horse's trust by stroking it (treats and hay speed it up), and ride it home or send it home to a stall from wherever you are to keep it.
+Win a wild horse's trust by stroking it (treats, hay and grain from your bag speed it up), and ride it home or send it home to a stall from wherever you are to keep it.
 The horse you look at is the one you stroke or get on, and your own horses hang back a few strides while you are with a wild one.
 Rosa's Horse Sales in town has new horses every few days.
 Your horses wait in their own stalls, and you can whistle for one from anywhere in the world.
@@ -707,7 +707,7 @@ Use those only for testing a branch.
   It can be ridden from 4 days old, and its talents mix its parents'.
 - **Wild herds** of 5 to 10 horses roam open ground a short ride from the ranch, kept together by a lead mare (never in town or near buildings).
   A herd of eight lives out on Wild Horse Flats and drifts across it; it is put down only once its land has loaded, so it costs no memory while you are far away.
-  Stroke one about ten times and it trusts you; a treat or hay gets you there sooner.
+  Stroke one about ten times and it trusts you; feeding it gets you there sooner: hay or grain from your arms or your bag (the hay flakes and grain scoops you pack at the barn), and a treat most of all.
   Then ride it home and it stays.
 - **Buying horses:** Rosa's Horse Sales in town is a white shed-row sale barn with a green roof; her horses stand in its five stalls and in a show pen behind the shop, each with a card (breed, coat, kind, price), and her shop screen shows a portrait of each one.
   Her stock changes every three game days: a quiet beginner horse for 200 coins, one horse of each common breed and only now and then a rare one, and she shows only the horses your level may buy.

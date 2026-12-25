@@ -631,6 +631,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24, 7:53 PM (B1330):** a newly tamed wild horse can be sent straight to a stall from wherever you are, with no ride home.
 - **Dec 25 (B1330):** "you shouldn't have to ride home to put a newly-acquired wild horse in a stable - you could be very far away": a tamed wild horse can be sent home to a free stall from anywhere, also while riding it.
 - **Dec 24, 8:05 PM (B1410):** you can feed hay, treats or grain from your bag to a wild horse, and each feed helps tame it (treats most).
+- **Dec 25 (B1410):** "you need to be able to give hay/treats/grain to wild horses to tame them": a wild horse can be fed hay, grain or treats from your arms or bag, and each one raises its trust more than a stroke, a treat most.
 
 ## 11. Shows, championships and prizes
 
