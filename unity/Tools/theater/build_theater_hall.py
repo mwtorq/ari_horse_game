@@ -233,6 +233,16 @@ class Crowd:
         return ob
 
 
+def bead_panel(m, x, y, z, w, h, t=0.035):
+    """A rectangle of gilt beading (four thin strips) on a wall facing the house (-y), centered at (x, y, z), with
+    an inset of red velvet inside it."""
+    m.box("th_velvet", (x, y + 0.005, z), (w - 0.16, 0.01, h - 0.16))
+    for dz in (-h / 2, h / 2):
+        m.box("th_gold", (x, y - 0.01, z + dz), (w, t, t))
+    for dx in (-w / 2, w / 2):
+        m.box("th_gold", (x + dx, y - 0.01, z), (t, t, h + t))
+
+
 def stage():
     m = Mesh("Stage")
     # The stage floor: dark planks from the apron to the back wall, sand footing for the horses on top.
@@ -242,6 +252,12 @@ def stage():
     m.box("th_gold", (0, -4.0, -0.05), (23.2, 0.12, 0.12))                # brass nosing on the apron edge
     m.box("th_wall_low", (0, -4.02, -0.75), (23.0, 0.06, 1.3))            # the apron's face down to the pit
     m.box("th_wall_low", (0, -4.08, -1.8), (34.4, 0.1, 3.6))             # closes the space under the stage from the house
+    # Gilt-beaded panels on the apron face and on the house side of the pit rail (bare dark red read as a slab).
+    for k in range(7):
+        bead_panel(m, -9.6 + k * 3.2, -4.14, -0.72, 2.7, 0.86)
+    for k in range(8):
+        bead_panel(m, -11.55 + k * 3.3, -8.11, -1.2, 2.8, 0.85)
+    m.box("th_board", (0, -8.0, -0.5), (26.2, 0.34, 0.06))                 # a wood cap on the pit rail
     # Footlights in a brass trough along the edge.
     m.box("th_iron", (0, -3.7, 0.06), (20.5, 0.28, 0.12))
     for k in range(29):
