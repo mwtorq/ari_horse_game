@@ -478,6 +478,50 @@ namespace People.EditorTools
             }
             finally { UnityEngine.Object.DestroyImmediate(cam.gameObject); }
             Keepers(dir, render);
+            Clerks(dir, render);
+        }
+
+        // Clerks behind the city landmarks' counters (B1418), seen from the visitor's side: the Ferris wheel's ticket
+        // booth and a few of the others. Files people-clerk-<model>.png (close) and people-clerk-<model>-wide.png.
+        static void Clerks(string dir, Action<Camera, string> render)
+        {
+            var spots = CastPlacer.ClerkSpots();
+            Debug.Log($"[People] clerk shots: {spots.Count} clerk spots");
+            var cam = new GameObject("Clerk cam").AddComponent<Camera>();
+            cam.fieldOfView = 55f; cam.nearClipPlane = 0.05f; cam.farClipPlane = 400f;
+            try
+            {
+                foreach (var model in new[] { "LM_FerrisWheel", "LM_PostOffice", "LmStation", "LM_Cinema", "LmMarketHall", "LM_Bank", "LM_Aquarium", "LmMall" })
+                {
+                    var s = spots.Find(x => x.model == model);
+                    if (s == null) { Debug.Log("[People] clerk shot: no clerk at " + model); continue; }
+                    var at = new Vector3(s.x, s.floorY, s.z);
+                    var fwd = Quaternion.Euler(0f, s.yaw, 0f) * Vector3.forward;
+                    // whoever stands there now (a clerk placed by CastPlacer at this point)
+                    PersonWander who = null; float best = 1f;
+                    foreach (var w in UnityEngine.Object.FindObjectsByType<PersonWander>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                    {
+                        float dd = Vector3.Distance(w.transform.position, at);
+                        if (dd < best) { best = dd; who = w; }
+                    }
+                    Debug.Log($"[People] clerk at {model}: {at} facing {s.yaw:0}, person there: {(who != null ? who.name : "none")}");
+                    cam.transform.position = at + fwd * 3.4f + Vector3.up * 1.6f;
+                    cam.transform.LookAt(at + Vector3.up * 1.3f);
+                    if (who != null && best < 0.3f)
+                    {
+                        // the counter as it was before (nobody at it), for the before/after board
+                        var rs = who.GetComponentsInChildren<Renderer>();
+                        foreach (var r in rs) r.enabled = false;
+                        render(cam, Path.Combine(dir, $"people-clerk-{model.ToLowerInvariant()}-before.png"));
+                        foreach (var r in rs) r.enabled = true;
+                    }
+                    render(cam, Path.Combine(dir, $"people-clerk-{model.ToLowerInvariant()}.png"));
+                    cam.transform.position = at + fwd * 7f + Quaternion.Euler(0f, s.yaw, 0f) * Vector3.right * 1.5f + Vector3.up * 1.7f;
+                    cam.transform.LookAt(at + Vector3.up * 1.2f);
+                    render(cam, Path.Combine(dir, $"people-clerk-{model.ToLowerInvariant()}-wide.png"));
+                }
+            }
+            finally { UnityEngine.Object.DestroyImmediate(cam.gameObject); }
         }
 
         // Small-town shopkeepers behind their counters, seen from just inside the door, and the townsfolk on the green.
