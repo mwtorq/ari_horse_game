@@ -112,7 +112,7 @@ Shader "World/Water"
                 // Ponds and rivers lie in land: a low reflected ray meets the banks, grass and trees rather than
                 // the sky, so it mirrors a dark green band instead of a pale sky.
                 half bank = fresh * saturate(1.0h - R.y * 8.0h);
-                refl = lerp(refl, half3(0.09h, 0.14h, 0.07h) * lightIn, bank * 0.8h);
+                refl = lerp(refl, half3(0.09h, 0.14h, 0.07h) * lightIn, bank * 0.55h);
                 half3 H = normalize(sun.direction + V);
                 half3 glint = sun.color * pow(saturate(dot(N, H)), 350.0h) * _Glint;
 
