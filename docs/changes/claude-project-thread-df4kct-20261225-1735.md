@@ -1,0 +1,3 @@
+## backlog: Open
+| B1398 | The Majestic Cinema's lobby carpet read as a flat red sheet with sparse lozenges in Unity stills: it is now a woven art-deco carpet texture (gold lattice, navy-and-gold fan shells, wool pile) from Tools/world/make_carpet.py, mapped at 1.6 m a tile | built, awaiting your check | Interiors realism pass | 2026-12-25 | t_carpet_cinema in WorldTown.cs, Textures/Town/town_carpet_cinema_diff.png | B1274 |
+| B1399 | The Park Café menu board's three word lines ran into each other in Unity (text() grows letters to 0.2 m, the lines were 0.18 m apart): now two lines, COFFEE TEA and COCOA CAKE, 0.25 m apart | built, awaiting your check | Interiors realism pass | 2026-12-25 | build_landmarks.py LM_ParkPavilion menu | B1275, B1426 |

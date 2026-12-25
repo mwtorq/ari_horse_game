@@ -19,7 +19,7 @@ _ns = {"__file__": os.path.join(HERE, "build_town_art.py"), "__name__": "build_t
 exec(compile(_src, "build_town_art.py", "exec"), _ns)
 Mesh, export, clear, soften, DATA, MODELS = _ns["Mesh"], _ns["export"], _ns["clear"], _ns["soften"], _ns["DATA"], _ns["MODELS"]
 seat_at, seats_along = _ns["seat_at"], _ns["seats_along"]        # sit points (B1444)
-_ns["UVS"].update({"t_stone": 3.0})
+_ns["UVS"].update({"t_stone": 3.0, "t_carpet_cinema": 1.6})     # B1398: 1.6 m a carpet tile
 WANT = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")][3:]
 
 RX = lambda deg: Matrix.Rotation(math.radians(deg), 4, 'X')
@@ -3830,7 +3830,7 @@ def cinema(m):
     iw = w - 2 * T
     ly0, ly1 = y0 + T, y0 + LD
     lc = (ly0 + ly1) / 2
-    m.box("t_red", (0, lc, 0.03), (iw, LD - T, 0.04))
+    m.box("t_carpet_cinema", (0, lc, 0.03), (iw, LD - T, 0.04))   # B1398: a woven gold-and-navy deco carpet, not flat red
     # a picture-palace carpet (B760 realism): a dark border with a gold pinstripe, and small gold and blue lozenges
     # set on a diagonal grid, instead of a plain red slab with stripes
     cl = LD - T
@@ -3840,14 +3840,6 @@ def cinema(m):
     for sy, yy in ((-1, ly0), (1, ly1)):
         m.box("g_black", (0, yy - sy * 0.25, 0.052), (iw - 1.0, 0.5, 0.004))
         m.box("g_gold", (0, yy - sy * 0.58, 0.053), (iw - 1.1, 0.05, 0.004))
-    nx, ny = int((iw - 1.6) / 1.1), int((cl - 1.6) / 1.1)
-    for i in range(nx):
-        for j in range(ny):
-            px = -(nx - 1) * 0.55 + i * 1.1
-            py = lc - (ny - 1) * 0.55 + j * 1.1
-            mat = "g_gold" if (i + j) % 2 == 0 else "t_blue"
-            r_ = 0.13 if mat == "g_gold" else 0.08
-            m.box(mat, (px, py, 0.053), (r_ * 2, r_ * 2, 0.004), rot=(0, 0, math.radians(45)))
     m.box("t_plaster_rose", (0, lc, LH + 0.05), (iw, LD - T, 0.1))       # ceiling
     for sx in (-1, 1):
         m.box("t_plaster_rose", (sx * (iw / 2 - 0.02), lc, LH / 2), (0.03, LD - T, LH))
@@ -7845,8 +7837,9 @@ def park_pavilion_in(m):
     # pendant lamps over the tables, flowers on them and a bike helmet shelf
     m.box("g_black", (2.0, y1 - 0.06, 0.6 + 2.95), (3.0, 0.04, 0.8))          # B1275: above the shorter shelves
     text(m, "PARK CAFE", 2.0, y1 - 0.09, 0.6 + 3.2, 0.22, "t_white", depth=0.005)
-    for q, word in enumerate(("COFFEE", "TEA  COCOA", "CAKE")):    # B1275: words on the menu, not white bars
-        text(m, word, 2.0, y1 - 0.09, 0.6 + 2.98 - q * 0.18, 0.14, "t_white", depth=0.005)   # big enough to read across the room
+    # B1399: two lines 0.25 m apart (text() grows letters to 0.2 m, so three lines 0.18 m apart overlapped)
+    for q, word in enumerate(("COFFEE  TEA", "COCOA  CAKE")):
+        text(m, word, 2.0, y1 - 0.09, 0.6 + 2.95 - q * 0.25, 0.2, "t_white", depth=0.005)
     for q in range(5):
         m.box(("t_white", "t_plaster_rose", "g_tan", "g_leather", "t_green")[q], (5.4 + q * 0.3, y1 - 1.0, 0.6 + 0.86), (0.25, 0.4, 0.06))
     for q in range(3):
