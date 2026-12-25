@@ -272,11 +272,20 @@ def lobby(m, w, d, solid, cols):
         m.cyl("g_cream", (x, 0.6, FL + 1.5), 0.2, 0.28, sides=12, r1=0.14)
     for x in (-4.4, 0.0, 4.4):                                                     # chandeliers
         for y in (-2.2, 1.0):
-            m.box("g_gold", (x, y, (CEIL + 2.6) / 2), (0.02, 0.02, CEIL - 2.6))
-            m.cyl("g_gold", (x, y, 2.55), 0.3, 0.05, sides=16)
-            for j in range(6):
-                a = j * math.pi / 3
-                m.cyl("lamp_bulb", (x + 0.27 * math.cos(a), y + 0.27 * math.sin(a), 2.6), 0.04, 0.1, sides=8)
+            # B1365: tiered brass chandeliers, thin rings and a lit drop under the middle, so from below they read lit, not as a dark disc
+            m.cyl("g_gold", (x, y, 2.4), 0.012, CEIL - 2.4, sides=8)
+            for r, z, n in ((0.5, 2.42, 10), (0.3, 2.6, 6)):
+                for j in range(24):                                                # an open rim of short brass bars
+                    a = (j + 0.5) * 2 * math.pi / 24
+                    m.box("g_gold", (x + r * math.cos(a), y + r * math.sin(a), z - 0.015), (0.018, 2 * math.pi * r / 24 + 0.01, 0.018), rot=(0, 0, a))
+                m.cyl("g_gold", (x, y, z - 0.02), r * 0.25, 0.015, sides=16)
+                for j in range(n):
+                    a = j * 2 * math.pi / n
+                    m.box("g_gold", (x + r / 2 * math.cos(a), y + r / 2 * math.sin(a), z - 0.015), (r, 0.012, 0.01), rot=(0, 0, a))
+                    m.cyl("g_gold", (x + r * math.cos(a), y + r * math.sin(a), z - 0.01), 0.028, 0.03, sides=10)
+                    m.cyl("lamp_bulb", (x + r * math.cos(a), y + r * math.sin(a), z + 0.02), 0.03, 0.1, sides=10)
+            m.cyl("g_gold", (x, y, 2.2), 0.07, 0.2, sides=14, r1=0.03)
+            m.cyl("lamp_bulb", (x, y, 2.12), 0.07, 0.08, sides=14)
 
 
 def awning(m, cx, yF, width, col, striped):
@@ -522,9 +531,12 @@ def aisles(m, w, d, BK, cols, theme):
             m.box("t_iron", (rx, cy + ey, FLOOR + 0.6), (0.3, 0.03, 1.2))
         for z in (0.35, 0.7, 1.05):
             m.box("t_iron", (rx, cy - 0.12, FLOOR + z), (0.3, 1.25, 0.02))
-            for k in range(14):
-                m.box(("t_red", "g_gold", "t_blue", "t_green", "t_white")[(k + int(z * 10)) % 5],
-                      (rx, cy - 0.68 + k * 0.08, FLOOR + z + 0.07), (0.16, 0.06, 0.12))
+            m.box("t_iron", (rx + sx * 0.15, cy - 0.12, FLOOR + z + 0.03), (0.01, 1.25, 0.05))   # B1363: a front lip
+            for k in range(22):                                                                   # B1363: small packets in rows, standing up
+                col = ("t_red", "g_gold", "t_blue", "t_green", "t_white", "g_leather", "t_red")[(k * 3 + int(z * 10)) % 7]
+                hh = 0.09 + ((k * 7 + int(z * 20)) % 3) * 0.02
+                for r in (-0.06, 0.06):
+                    m.box(col, (rx + r, cy - 0.7 + k * 0.053, FLOOR + z + 0.01 + hh / 2), (0.1, 0.035, hh))
         cols.append((rx, cy - 0.12, FLOOR + 0.6, 0.32, 1.3, 1.2))
     return rows
 
@@ -611,6 +623,19 @@ def _city_jewelry(g, rows, hw, hd, fl, cols, H, WT, CEIL):
         cols.append((x, y, fl + 0.95, 0.6, 0.6, 1.9))
         g.put(("statue", "vase_old")[c is c2], x, y, fl + 1.02, 0.0)
     S.counter_goods(g, [S.jewelry_tray(), S.ph("watch", 2)])
+    # B1364: a brass chandelier over the runner
+    cy = (y0 + y1) / 2
+    zc = 2.45
+    m.cyl("g_gold", (0, cy, zc), 0.015, CEIL - zc, sides=8)
+    for r, z, n in ((0.55, zc, 10), (0.32, zc + 0.18, 6)):
+        for k in range(n):
+            a_ = k * 2 * math.pi / n
+            px, py = math.cos(a_) * r, math.sin(a_) * r
+            m.cyl("g_gold", (px, cy + py, z - 0.03), 0.03, 0.04, sides=10)
+            m.cyl("lamp_bulb", (px, cy + py, z + 0.01), 0.035, 0.11, sides=10)
+        m.cyl("g_gold", (0, cy, z - 0.035), r, 0.02, sides=28)
+    m.cyl("g_gold", (0, cy, zc - 0.2), 0.08, 0.2, sides=12)
+    m.cyl("lamp_bulb", (0, cy, zc - 0.28), 0.06, 0.08, sides=12)
 
 
 shop_goods.THEMES["jewelry"] = _city_jewelry
@@ -713,8 +738,24 @@ def _city_tack(g, rows, hw, hd, fl, cols, H, WT, CEIL):
     isl = S._islands(hw, fl)
     pick = lambda i: (i + i // 2) % 2 == 0                               # a checkerboard: the grid lists left, right per spot
     saddles = [c for i, c in enumerate(isl) if pick(i)]
-    S.LAYOUT["islands"] = [(c.x, c.y) for i, c in enumerate(isl) if not pick(i)]
-    _town_tack(g, rows, hw, hd, fl, cols, H, WT, CEIL)                  # walls, corners, pad racks, counter
+    S.LAYOUT["islands"] = []                                             # B1362: oak blanket racks replace the town pad racks
+    _town_tack(g, rows, hw, hd, fl, cols, H, WT, CEIL)                  # walls, corners, counter
+    cloth = ("t_red", "t_blue", "t_green", "g_leather", "t_blue", "t_red", "g_tan", "t_green")
+    for i, c in enumerate(isl):
+        if pick(i):
+            continue
+        for ey in (-0.8, 0.8):                                           # A-frame ends
+            for sx in (-1, 1):
+                m.box("t_wood_old", (c.x + sx * 0.22, c.y + ey, fl + 0.72), (0.06, 0.06, 1.5), rot=(0.0, -sx * 0.28, 0.0))
+            m.box("t_wood_old", (c.x, c.y + ey, fl + 0.3), (0.95, 0.05, 0.05))
+        for k, (dx, z) in enumerate(((-0.3, 0.75), (0.0, 1.4), (0.3, 0.75))):
+            m.cyl("t_wood_old", (c.x + dx, c.y - 0.82, fl + z), 0.022, 1.64, sides=8, rot=Matrix.Rotation(-math.pi / 2, 4, 'X'))
+            col = cloth[(i * 3 + k) % len(cloth)]
+            m.cyl(col, (c.x + dx, c.y - 0.62, fl + z), 0.04, 1.24, sides=10, rot=Matrix.Rotation(-math.pi / 2, 4, 'X'))  # folded over the bar
+            for sx in (-1, 1):
+                m.box(col, (c.x + dx + sx * 0.035, c.y, fl + z - 0.13), (0.015, 1.24, 0.26))  # hanging down each side
+                m.box("t_white", (c.x + dx + sx * 0.044, c.y, fl + z - 0.22), (0.003, 1.24, 0.025))  # a trim stripe
+        cols.append((c.x, c.y, fl + 0.75, 1.2, 1.7, 1.5))
     for c in saddles:
         m.box("t_wood_old", (c.x, c.y, fl + 0.06), (1.9, 0.9, 0.12))                     # platform
         for dx in (-0.48, 0.48):
@@ -868,6 +909,15 @@ def tier_stand(m, x, y, fl):
         m.cyl("g_gold", (x, y, fl + z - 0.04), r + 0.008, 0.012, sides=28)
 
 
+def gift_box(m, x, y, z, w, h, col, ribbon, yaw=0.0):
+    """B1368: a wrapped gift: a box in paper, a ribbon both ways round it and a bow on top."""
+    m.box(col, (x, y, z + h / 2), (w, w, h), rot=(0, 0, yaw))
+    m.box(ribbon, (x, y, z + h / 2), (w + 0.004, 0.025, h + 0.004), rot=(0, 0, yaw))
+    m.box(ribbon, (x, y, z + h / 2), (0.025, w + 0.004, h + 0.004), rot=(0, 0, yaw))
+    for e in (-1, 1):
+        m.box(ribbon, (x + e * 0.02 * math.cos(yaw), y + e * 0.02 * math.sin(yaw), z + h + 0.015), (0.05, 0.02, 0.03), rot=(0, e * 0.5, yaw))
+
+
 def _city_gifts(g, rows, hw, hd, fl, cols, H, WT, CEIL):
     m = CUR.get("m")
     if m is None or CUR.get("theme") != "gifts":
@@ -876,20 +926,25 @@ def _city_gifts(g, rows, hw, hd, fl, cols, H, WT, CEIL):
     isl = S._islands(hw, fl)
     S.LAYOUT["islands"] = []                                             # the town tables go; walls, corners, counter stay
     _town_gifts(g, rows, hw, hd, fl, cols, H, WT, CEIL)
-    low = ("vase", "photo", "brass_a", "bowl", "brass_b", "photo")
+    papers = (("t_red", "g_gold"), ("t_blue", "t_white"), ("t_green", "g_gold"), ("t_white", "t_red"), ("g_cream", "t_blue"))
     for i, c in enumerate(isl):
         tier_stand(m, c.x, c.y, fl)
         (z0, r0), (z1, r1), (z2, r2) = TIERS
-        for k in range(7):                                               # bottom tier: a ring of gifts
+        for k in range(7):                                               # bottom tier: wrapped gifts between vases and bowls (B1368)
             a = k * 2 * math.pi / 7 + i
-            g.put(low[(i + k) % len(low)], c.x + math.cos(a) * (r0 - 0.16), c.y + math.sin(a) * (r0 - 0.16), fl + z0, a + math.pi / 2)
+            x, y = c.x + math.cos(a) * (r0 - 0.16), c.y + math.sin(a) * (r0 - 0.16)
+            if (i + k) % 3 == 2:
+                g.put(("vase", "bowl")[k % 2], x, y, fl + z0, a + math.pi / 2)
+            else:
+                col, rib = papers[(i * 2 + k) % len(papers)]
+                gift_box(m, x, y, fl + z0, 0.16 + 0.04 * (k % 2), 0.1 + 0.05 * ((i + k) % 3), col, rib, a)
         for k in range(5):                                               # middle tier: candles and bowls
             a = k * 2 * math.pi / 5 + i * 0.7
             x, y = c.x + math.cos(a) * (r1 - 0.13), c.y + math.sin(a) * (r1 - 0.13)
             if (i + k) % 2:
                 g.candle(x, y, fl + z1, 0.12 + 0.03 * (k % 3))
             else:
-                g.put(("bowl", "photo", "brass_a")[k % 3], x, y, fl + z1, a + math.pi / 2)
+                g.put(("bowl", "vase")[k % 2], x, y, fl + z1, a + math.pi / 2)           # B1368: no rough frames or brass
         g.put(("vase", "statue", "horse_bust")[i % 3], c.x, c.y, fl + z2, 0.0)   # the top: one piece
         cols.append((c.x, c.y, fl + 0.6, 1.24, 1.24, 1.2))
 
@@ -932,6 +987,24 @@ def _city_feed(g, rows, hw, hd, fl, cols, H, WT, CEIL_):
     for c in racks:
         pallet_rack(m, g, c.x, c.y, fl)
         cols.append((c.x, c.y, fl + 1.3, 1.4, 1.1, 2.6))
+    # B1370: stacks of hay bales on pallets inside the doors, either side of the walk in, with a price board
+    for sx in (-1, 1):
+        hx, hy = sx * 3.6, -hd + 0.95
+        m.box("t_wood_old", (hx, hy, fl + 0.06), (2.0, 1.0, 0.12))
+        z = fl + 0.12
+        for layer in range(3):
+            for ex in (-0.46, 0.46):
+                if layer == 2 and ex * sx > 0:
+                    continue                                             # the top layer is one bale short, as if some were sold
+                for ey in (-0.23, 0.23):
+                    g.hay_bale(hx + ex, hy + ey, z, 0.0)
+            z += 0.41
+        m.box("t_iron", (hx - sx * 1.15, hy, fl + 0.6), (0.03, 0.03, 1.2))
+        m.box("t_wood_old", (hx - sx * 1.15, hy - 0.02, fl + 1.25), (0.5, 0.03, 0.34))
+        m.box("g_black", (hx - sx * 1.15, hy - 0.04, fl + 1.25), (0.44, 0.01, 0.28))
+        for r in range(2):
+            m.box("t_white", (hx - sx * 1.15, hy - 0.046, fl + 1.31 - r * 0.1), (0.3 - r * 0.08, 0.003, 0.03))
+        cols.append((hx, hy, fl + 0.7, 2.0, 1.0, 1.4))
 
 
 shop_goods.THEMES["feed"] = _city_feed
@@ -984,6 +1057,27 @@ def _city_cafe(g, rows, hw, hd, fl, cols, H, WT, CEIL):
             g.put("plate", c.x + math.cos(a) * 0.2, c.y + math.sin(a) * 0.2, fl + 0.75, 0.0)
         g.put(food[i % 4], c.x + 0.05, c.y - 0.05, fl + 0.77, i)
         cols.append((c.x, c.y, fl + 0.45, 1.5, 1.5, 0.9))
+    # B1367: a chrome espresso machine and grinder at the end of the counter, cups stacked on top
+    x0, x1 = S.counter_span()
+    ex, ey, ez = x1 - 0.75, 2.3 + S.bk() + 0.05, fl + 1.02
+    g.box((ex, ey, ez + 0.22), (0.7, 0.45, 0.44), 0.0, "steel")
+    g.box((ex, ey - 0.23, ez + 0.3), (0.62, 0.02, 0.18), 0.0, "leather_black")
+    for k in (-0.18, 0.18):
+        g.box((ex + k, ey - 0.27, ez + 0.17), (0.07, 0.08, 0.04), 0.0, "steel")                 # group heads
+        g.box((ex + k, ey - 0.33, ez + 0.15), (0.03, 0.12, 0.02), 0.0, "leather_black")         # handles
+        g.box((ex + k, ey - 0.27, ez + 0.03), (0.07, 0.07, 0.06), 0.0, "ceramic_white")         # a cup under each
+    g.box((ex, ey - 0.25, ez + 0.01), (0.66, 0.12, 0.02), 0.0, "steel")                         # drip tray
+    for k in range(4):
+        g.box((ex - 0.24 + k * 0.16, ey + 0.05, ez + 0.48), (0.08, 0.08, 0.07), 0.0, "ceramic_white")
+    g.box((ex + 0.5, ey, ez + 0.14), (0.16, 0.18, 0.28), 0.0, "leather_black")                 # grinder
+    g.box((ex + 0.5, ey, ez + 0.34), (0.12, 0.12, 0.14), 0.0, "plastic_blue")
+    # chalkboard menus in oak frames over the back shelves, as at Bea's (B1361)
+    yb = hd - WT - 0.03
+    for x in (-hw * 0.55, hw * 0.55):
+        m.box("t_wood_old", (x, yb, fl + 2.45), (1.5, 0.04, 0.62))
+        m.box("g_black", (x, yb - 0.025, fl + 2.45), (1.38, 0.02, 0.5))
+        for r in range(4):
+            m.box("t_white", (x - 0.25 + (r % 2) * 0.1, yb - 0.04, fl + 2.6 - r * 0.1), (0.7 - (r % 2) * 0.2, 0.005, 0.025))
 
 
 shop_goods.THEMES["cafe"] = _city_cafe
@@ -1109,17 +1203,20 @@ def dress_form(m, x, y, z, dress, yaw=0.0, skirt=True):
     m.cyl("t_iron", (x, y, z), 0.2, 0.03, sides=12)
     m.cyl("g_gold", (x, y, z + 0.03), 0.018, 0.75, sides=6)
     if skirt:
-        m.cyl(dress, (x, y, z + 0.5), 0.3, 0.55, sides=14, r1=0.16)
+        # B1366: a flared skirt in four bands, round enough not to look cut from facets
+        for z0, h, r0, r1 in ((0.42, 0.08, 0.31, 0.3), (0.5, 0.18, 0.3, 0.26), (0.68, 0.18, 0.26, 0.21), (0.86, 0.14, 0.21, 0.17)):
+            m.cyl(dress, (x, y, z + z0), r0, h, sides=32, r1=r1)
+        m.cyl("t_trim", (x, y, z + 0.415), 0.315, 0.012, sides=32)                  # hem
     else:
         for e in (-0.09, 0.09):
             m.cyl(dress, (x + math.cos(yaw) * e, y + math.sin(yaw) * e, z + 0.08), 0.075, 0.95, sides=8, r1=0.09)
-    m.cyl(dress, (x, y, z + 1.0), 0.17, 0.12, sides=14, r1=0.14)
-    m.cyl(dress, (x, y, z + 1.12), 0.14, 0.2, sides=14, r1=0.18)
-    m.cyl(dress, (x, y, z + 1.32), 0.18, 0.12, sides=14, r1=0.2)
-    m.box(dress, (x, y, z + 1.47), (0.44, 0.2, 0.08), rot=(0, 0, yaw))
-    m.cyl("t_trim", (x, y, z + 1.5), 0.045, 0.1, sides=8)
-    m.cyl("t_trim", (x, y, z + 1.6), 0.07, 0.1, sides=10, r1=0.09)
-    m.cyl("t_trim", (x, y, z + 1.7), 0.09, 0.08, sides=10, r1=0.06)
+    m.cyl(dress, (x, y, z + 1.0), 0.17, 0.12, sides=28, r1=0.14)
+    m.cyl(dress, (x, y, z + 1.12), 0.14, 0.2, sides=28, r1=0.18)
+    m.cyl(dress, (x, y, z + 1.32), 0.18, 0.12, sides=28, r1=0.19)
+    m.cyl(dress, (x, y, z + 1.44), 0.19, 0.06, sides=28, r1=0.12)               # B1366: rounded shoulders, not a box
+    m.cyl("t_trim", (x, y, z + 1.5), 0.045, 0.1, sides=16)
+    for z0, h, r0, r1 in ((1.6, 0.05, 0.06, 0.08), (1.65, 0.07, 0.08, 0.09), (1.72, 0.06, 0.09, 0.07), (1.78, 0.04, 0.07, 0.03)):
+        m.cyl("t_trim", (x, y, z + z0), r0, h, sides=20, r1=r1)                 # B1366: a rounder egg head
 
 
 def _city_clothing(g, rows, hw, hd, fl, cols, H, WT, CEIL):
@@ -1191,7 +1288,7 @@ def main():
             if theme == "bakery":                       # B1097: butter walls, no rug; B1361: warm oak floor
                 lay.update(floor="t_wood", wall="t_wall_butter", rug=False)
             if theme == "jewelry":                      # B1096: a pale stone floor, blue walls, a red runner (no plaid rug)
-                lay.update(floor="t_plaster", wall="t_wall_blue", shade="g_gold", rug=False)
+                lay.update(floor="t_wood", wall="t_wall_blue", shade="g_gold", rug=False)   # B1364: dark oak floor
         city = {"front": front, "shell": shell, "aisles": aisles, "lay": lay, "lobby": lobby}
         clear()
         ob, cols = house("Shop_" + first, w, d, F0, WORN.get(wall, wall), "c_roof", True, accent, seed=seed, theme=theme, layout=idx, city=city)

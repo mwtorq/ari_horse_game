@@ -100,6 +100,9 @@ namespace World.EditorTools
             { "t_wood_old", new Spec(Tex + "town_wood_diff.jpg", Tex + "town_wood_nor.jpg", C(0.78f, 0.76f, 0.74f)) },
             { "t_white", new Spec(null, null, C(0.90f, 0.90f, 0.88f), 0.12f) },
             { "t_snow", new Spec(null, null, C(0.93f, 0.95f, 0.98f), 0.3f) },
+            // the lodging stall (B1412): weathered gray boards and a rusty tin roof, from the ranch's own textures
+            { "t_stallboard", new Spec(RanchTex + "boards_grey_diff.jpg", RanchTex + "boards_grey_nor.jpg", C(0.92f, 0.90f, 0.86f), 0.08f) },
+            { "t_roof_rust", new Spec(RanchTex + "roof_rust_diff.jpg", RanchTex + "corrugated_iron_nor.jpg", Color.white, 0.25f, 0.45f) },
             { "t_corr", new Spec(RanchTex + "corrugated_iron_diff.jpg", RanchTex + "corrugated_iron_nor.jpg", Color.white, 0.35f, 0.6f) },
             { "t_glass", new Spec(null, null, C(0.07f, 0.09f, 0.11f), 0.86f) },
             { "t_iron", new Spec(null, null, C(0.10f, 0.10f, 0.11f), 0.4f, 0.7f) },
@@ -143,6 +146,8 @@ namespace World.EditorTools
             { "t_rope", new Spec(null, null, C(0.62f, 0.54f, 0.40f), 0.05f) },
             { "t_leather", new Spec(null, null, C(0.40f, 0.23f, 0.12f), 0.3f) },          // saddles at the Line Camp (B1018)
             { "t_rust", new Spec(null, null, C(0.40f, 0.22f, 0.12f), 0.25f) },
+            { "t_galv", new Spec(null, null, C(0.66f, 0.67f, 0.68f), 0.3f, 0.45f) },          // weathered galvanized windpump steel (B1017)
+            { "t_stockwater", new Spec(null, null, C(0.13f, 0.18f, 0.16f), 0.9f) },           // dark still water in a stock tank
             { "t_canvas", new Spec(null, null, C(0.90f, 0.88f, 0.80f), 0.05f) },
             { "t_beachrock", new Spec(Tex + "rock_face_01_diff.jpg", Tex + "rock_face_01_nor.jpg", C(0.80f, 0.78f, 0.74f), 0.08f) },
             // Sea city boulders (B686): scanned rocks from Poly Haven (rock_07, rock_09, CC0), built by build_sea_rocks.py
@@ -177,8 +182,10 @@ namespace World.EditorTools
             { "t_canalwater", new Spec(Tex + "canal_water_diff.png", Tex + "canal_water_nor.png", C(0.13f, 0.21f, 0.19f), 0.94f) },   // the city canal: dark, still, rippled (B1061)
             // the campfire's flames (B1101): see-through and glowing, an orange tongue round a yellow core
             // campfire flames: soft painted tongues on crossed cards (flame_card_diff.png is both the picture and the glow)
-            { "g_flame", new Spec(Tex + "flame_card_diff.png", null, new Color(1.0f, 0.62f, 0.3f, 0.75f), 0.1f, 0f, 2.4f) },
-            { "g_flamecore", new Spec(Tex + "flame_card_diff.png", null, new Color(1.0f, 0.85f, 0.55f, 0.8f), 0.1f, 0f, 3.0f) },
+            // outer tongues thinner and redder, so the three crossed cards no longer add up to one solid orange cone and
+            // the yellow core shows through them (campfire realism pass, Dec 25)
+            { "g_flame", new Spec(Tex + "flame_card_diff.png", null, new Color(1.0f, 0.5f, 0.2f, 0.5f), 0.1f, 0f, 1.9f) },
+            { "g_flamecore", new Spec(Tex + "flame_card_diff.png", null, new Color(1.0f, 0.8f, 0.42f, 0.78f), 0.1f, 0f, 2.8f) },
             { "g_flamehot", new Spec(Tex + "flame_card_diff.png", null, new Color(1.0f, 0.97f, 0.88f, 0.85f), 0.1f, 0f, 3.6f) },  // white-hot heart
             { "g_spark", new Spec(null, null, C(1.0f, 0.78f, 0.42f), 0.1f, 0f, 9.0f) },                  // flying sparks, bright
             { "t_smoke", new Spec(null, null, new Color(0.5f, 0.5f, 0.5f, 0.24f), 0.0f, 0f, 0f) },       // campfire smoke (old lumps)
@@ -237,7 +244,9 @@ namespace World.EditorTools
         // in the model's Unity local coordinates.
         static readonly Dictionary<string, float[]> ModelLamps = new Dictionary<string, float[]>();
         static readonly HashSet<string> ShadowLampModels = new HashSet<string>();    // halls whose first lamp casts shadows (B1038)
-        [Serializable] class LmSet { public string m; public float[] lampsFlat; public bool shadowLamp; }
+        // B1427: tanks whose fish swim (landmarks.json "swimFlat" = min x, y, z, max x, y, z, count, kind, size per tank)
+        static readonly Dictionary<string, float[]> ModelSwim = new Dictionary<string, float[]>();
+        [Serializable] class LmSet { public string m; public float[] lampsFlat; public bool shadowLamp; public float[] swimFlat; }
         [Serializable] class LmFile { public LmSet[] landmarks; }
 
         // Rivers (B677): a ribbon of the sea's own water material laid on the river's surface (x, y, z, half width
@@ -337,12 +346,14 @@ namespace World.EditorTools
 
             ModelLamps.Clear();
             ShadowLampModels.Clear();
+            ModelSwim.Clear();
             string lmJson = Path.GetFullPath(Data + "/landmarks.json");
             if (File.Exists(lmJson))
                 foreach (var lm in JsonUtility.FromJson<LmFile>(File.ReadAllText(lmJson)).landmarks ?? new LmSet[0])
                 {
                     if (lm.lampsFlat != null && lm.lampsFlat.Length >= 5) ModelLamps[lm.m] = lm.lampsFlat;
                     if (lm.shadowLamp) ShadowLampModels.Add(lm.m);
+                    if (lm.swimFlat != null && lm.swimFlat.Length >= 9) ModelSwim[lm.m] = lm.swimFlat;
                 }
 
             var parent = new GameObject("Places").transform;
@@ -373,7 +384,8 @@ namespace World.EditorTools
                     body.size = new Vector3(1.0f, 1.6f, 2.2f);
                 }
                 foreach (var r in inst.GetComponentsInChildren<Renderer>(true))
-                    if (r.GetComponentInParent<WorldSpin>() == null && r.GetComponentInParent<CampfireFlames>() == null && r.GetComponentInParent<WorldGraze>() == null)
+                    if (r.GetComponentInParent<WorldSpin>() == null && r.GetComponentInParent<CampfireFlames>() == null && r.GetComponentInParent<WorldGraze>() == null
+                        && r.GetComponentInParent<TankSwimmers>() == null)
                         GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.BatchingStatic);
                 placed++;
             }
@@ -719,7 +731,7 @@ namespace World.EditorTools
                     }
                     // East ridge (B1021): vine rows and headstones are small and many; draw them only while they are
                     // more than 2% of the screen high.
-                    if (model.StartsWith("VineRow") || model.StartsWith("Grave"))
+                    if (model.StartsWith("VineRow") || model.StartsWith("Grave") || model == "Reeds")   // and the mere's reed beds (B1201)
                         foreach (var vr in inst.GetComponentsInChildren<MeshRenderer>(true))
                         {
                             var vlg = vr.gameObject.AddComponent<LODGroup>();
@@ -983,8 +995,66 @@ namespace World.EditorTools
             return m;
         }
 
+        /// <summary>B1427: copies of Swimmers.fbx (fish of five colors, a shark, a ray) in each tank of the landmark, in
+        /// schools of one color, moved by World.TankSwimmers while the camera is near. No shadows, no colliders.</summary>
+        static void AddSwimmers(GameObject inst, string model)
+        {
+            if (!ModelSwim.TryGetValue(model, out var sw)) return;
+            var proto = PrefabFor("Swimmers");
+            if (proto == null) { Debug.LogWarning("[World] Swimmers model missing: " + model + " keeps still tanks"); return; }
+            var parts = new Dictionary<string, GameObject>();
+            foreach (var r in proto.GetComponentsInChildren<MeshRenderer>(true))
+                if (!parts.ContainsKey(r.name)) parts[r.name] = r.gameObject;
+            string[] colors = { "Swim_m_fish", "Swim_g_orange", "Swim_t_blue", "Swim_g_gold", "Swim_t_white" };
+            var holder = new GameObject("Swimmers");
+            holder.transform.SetParent(inst.transform, false);
+            var ts = holder.AddComponent<TankSwimmers>();
+            var rnd = new System.Random(1427);
+            var lo = new List<Vector3>(); var hi = new List<Vector3>();
+            var fish = new List<Transform>(); var tankOf = new List<int>(); var kindOf = new List<int>();
+            var schoolOf = new List<int>(); var speedOf = new List<float>(); var schoolTank = new List<int>();
+            float R(float a, float b) => a + (float)rnd.NextDouble() * (b - a);
+            for (int i = 0; i + 8 < sw.Length; i += 9)
+            {
+                int t = lo.Count;
+                Vector3 a = new Vector3(sw[i], sw[i + 1], sw[i + 2]), b = new Vector3(sw[i + 3], sw[i + 4], sw[i + 5]);
+                lo.Add(Vector3.Min(a, b)); hi.Add(Vector3.Max(a, b));
+                int count = (int)sw[i + 6], kind = (int)sw[i + 7];
+                float size = sw[i + 8];
+                int left = 0;
+                string color = colors[0];
+                for (int k = 0; k < count; k++)
+                {
+                    if (kind != TankSwimmers.Fish || left == 0)                    // a new school of 3 to 6 of one color
+                    {
+                        schoolTank.Add(t);
+                        left = kind == TankSwimmers.Fish ? rnd.Next(3, 7) : 1;
+                        color = colors[rnd.Next(colors.Length)];
+                    }
+                    left--;
+                    string part = kind == TankSwimmers.Shark ? "Swim_shark" : kind == TankSwimmers.Ray ? "Swim_ray" : color;
+                    if (!parts.TryGetValue(part, out var src)) continue;
+                    var f = UnityEngine.Object.Instantiate(src, holder.transform);
+                    f.name = part;
+                    var mr = f.GetComponent<MeshRenderer>();
+                    mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    mr.receiveShadows = false;
+                    f.transform.localPosition = new Vector3(R(lo[t].x, hi[t].x), R(lo[t].y, hi[t].y), R(lo[t].z, hi[t].z));
+                    f.transform.localRotation = Quaternion.Euler(0f, R(0f, 360f), 0f);
+                    f.transform.localScale = Vector3.one * size * (kind == TankSwimmers.Fish ? R(0.8f, 1.2f) : 1f);
+                    fish.Add(f.transform); tankOf.Add(t); kindOf.Add(kind); schoolOf.Add(schoolTank.Count - 1);
+                    speedOf.Add(kind == TankSwimmers.Fish ? R(0.25f, 0.6f) * Mathf.Sqrt(size / 0.65f) : kind == TankSwimmers.Shark ? R(0.5f, 0.7f) : 0.4f);
+                }
+            }
+            ts.lo = lo.ToArray(); ts.hi = hi.ToArray(); ts.swimmers = fish.ToArray(); ts.tankOf = tankOf.ToArray();
+            ts.kindOf = kindOf.ToArray(); ts.schoolOf = schoolOf.ToArray(); ts.speedOf = speedOf.ToArray();
+            ts.schoolTank = schoolTank.ToArray();
+            Debug.Log($"[World] swimmers in {model}: {fish.Count} in {lo.Count} tanks");
+        }
+
         static void AddColliders(GameObject inst, int kind, string model)
         {
+            AddSwimmers(inst, model);
             if (ModelLamps.TryGetValue(model, out var hallLamps))
                 for (int i = 0; i + 4 < hallLamps.Length; i += 5)
                 {

@@ -193,12 +193,20 @@ namespace Theater
             if (cloth != null && gold != null && feather != null) return;
             // Deep red velvet: the hall's CC0 velour pile (Resources/Theater/show_blanket_velvet), tinted, so the
             // blanket reads as cloth rather than a smooth painted shell.
-            cloth = NewMat(template, "Show blanket cloth", new Color(0.54f, 0.045f, 0.07f), 0.18f, 0f);
+            cloth = NewMat(template, "Show blanket cloth", new Color(0.48f, 0.035f, 0.06f), 0.1f, 0f);
             var pile = Resources.Load<Texture2D>("Theater/show_blanket_velvet");
             if (pile != null)
             {
                 if (cloth.HasProperty("_BaseMap")) cloth.SetTexture("_BaseMap", pile);
                 if (cloth.HasProperty("_MainTex")) cloth.SetTexture("_MainTex", pile);
+            }
+            // The pile's own normal map, so the stage lights pick out the nap instead of a smooth sheen.
+            var nap = Resources.Load<Texture2D>("Theater/show_blanket_velvet_nor");
+            if (nap != null && cloth.HasProperty("_BumpMap"))
+            {
+                cloth.SetTexture("_BumpMap", nap);
+                if (cloth.HasProperty("_BumpScale")) cloth.SetFloat("_BumpScale", 1.6f);
+                cloth.EnableKeyword("_NORMALMAP");
             }
             gold = NewMat(template, "Show gilt", new Color(0.86f, 0.66f, 0.27f), 0.55f, 0.6f);
             feather = NewMat(template, "Show plume", new Color(0.93f, 0.92f, 0.88f), 0.22f, 0f);
@@ -274,6 +282,7 @@ namespace Theater
             foreach (var p in v) uv.Add(new Vector2((p.x + p.y * 0.5f) / 0.3f, p.z / 0.3f));
             m.SetUVs(0, uv);
             m.RecalculateNormals();
+            m.RecalculateTangents();                        // for the velvet nap normal map
             m.RecalculateBounds();
             return m;
         }

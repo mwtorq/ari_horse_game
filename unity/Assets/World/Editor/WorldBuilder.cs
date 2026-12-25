@@ -768,6 +768,7 @@ namespace World.EditorTools
                     ("world-city-horse-market-farrier", new Vector2(3131.0f, 2935.0f), new Vector2(3153.0f, 2949.0f), 2.0f),   // the farrier and vet shed, the round pen behind it
                     ("world-city-horse-market-hay", new Vector2(3069.0f, 2913.0f), new Vector2(3095.0f, 2889.0f), 2.0f),   // past the sale barn to the hay barn
                     ("world-city-horse-market-wash", new Vector2(3135.0f, 2907.0f), new Vector2(3119.0f, 2889.0f), 2.0f),   // past the stable barn to the wash racks
+                    ("world-city-horse-market-street", new Vector2(3055.0f, 3018.0f), new Vector2(3097.0f, 3003.0f), 1.8f),   // along the street side: the fence on its footing between brick piers
                     ("world-city-horse-market-barn", new Vector2(3083.5f, 2929.0f), new Vector2(3117.0f, 2929.0f), 1.7f),
                     ("world-city-horse-market-paddocks", new Vector2(3133.0f, 2982.0f), new Vector2(3177.0f, 2975.0f), 2.0f),
                     ("world-city-horse-market-arena", new Vector2(3131.0f, 2938.0f), new Vector2(3157.0f, 2913.0f), 2.2f),
@@ -872,7 +873,7 @@ namespace World.EditorTools
                     ("world-seabed-willowmere", new Vector2(-2000.0f, 700.0f), new Vector2(-2000.0f, 800.0f), 2.5f),
                     ("world-seabed-willowmere-faye", new Vector2(-2010.0f, 792.0f), new Vector2(-2036.0f, 797.0f), 1.7f),
                     ("world-seabed-willowmere-lottie", new Vector2(-1990.0f, 793.0f), new Vector2(-1964.0f, 798.0f), 1.7f),
-                    ("world-seabed-willowmere-mere", new Vector2(-2006.0f, 824.0f), new Vector2(-2000.0f, 856.0f), 1.8f),
+                    ("world-seabed-willowmere-mere", new Vector2(-2008.0f, 834.0f), new Vector2(-1998.0f, 856.0f), 1.6f),
                     ("world-seabed-sunflowers", new Vector2(-942.0f, -222.0f), new Vector2(-1000.0f, -205.0f), 2.4f),
                     ("world-seabed-rodeo", new Vector2(-930.0f, 270.0f), new Vector2(-1000.0f, 225.0f), 3.0f),
                     ("world-seabed-polo", new Vector2(-2515.0f, -55.0f), new Vector2(-2500.0f, -200.0f), 3.5f),
@@ -947,10 +948,12 @@ namespace World.EditorTools
                     ("world-near-air", new Vector2(0f, -900f), new Vector2(60f, 0f), 520f),
                     ("world-north-view", new Vector2(440f, 200f), new Vector2(440f, 3000f), 40f),
                     // inside the explorable caves (B524); an eye of 1000 or more is a height above sea level + 1000
-                    ("world-cave-inside-hill", new Vector2(92.4f, 1322.3f), new Vector2(95.5f, 1335.0f), 1035.26f),
-                    ("world-cave-inside-hill-branch", new Vector2(97.2f, 1349.8f), new Vector2(106.5f, 1343.0f), 1033.14f),
-                    ("world-cave-inside-canyon", new Vector2(-2191.7f, -2321.9f), new Vector2(-2201.5f, -2312.8f), 1020.4f),
-                    ("world-cave-inside-canyon-branch", new Vector2(-2209.8f, -2309.9f), new Vector2(-2211.0f, -2321.4f), 1018.36f),
+                    // (moved with the caves: Hilltop Cave at (251, 1601), Canyon Cave at (-2883, -2951); points on the
+                    // passage from cave_layout, B1423 stills showed the old ones under the open sky)
+                    ("world-cave-inside-hill", new Vector2(235.4f, 1604.4f), new Vector2(219.6f, 1600.2f), 1041.41f),
+                    ("world-cave-inside-hill-branch", new Vector2(215.3f, 1609.5f), new Vector2(228.6f, 1633.0f), 1039.52f),
+                    ("world-cave-inside-canyon", new Vector2(-2892.9f, -2938.7f), new Vector2(-2905.2f, -2930.3f), 1023.12f),
+                    ("world-cave-inside-canyon-branch", new Vector2(-2909.2f, -2940.1f), new Vector2(-2910.0f, -2959.5f), 1021.30f),
                 }.Concat(WorldTown.LodgingViews()).ToArray();
                 int done = 0;
                 foreach (var v in views)

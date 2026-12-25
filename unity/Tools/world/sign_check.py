@@ -23,6 +23,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 MIN_LANDMARK = 3.0
 MIN_BOARD = 4.5
+MIN_HGT = 0.2                   # B1426: landmark letters at least this tall (small window plates were unreadable)
 SKY = (0.62, 0.74, 0.88)        # free-standing letters (on a roof frame) are read against the sky
 
 
@@ -111,6 +112,8 @@ def landmark_failures(unity_root):
     bad = []
     for e in json.load(open(path)).get("signs", []):
         where = f"{e['model']} \"{e['text']}\""
+        if e.get("hgt", 1.0) < MIN_HGT:
+            bad.append(f"{where}: letters {e['hgt']} m tall, under {MIN_HGT} m (too small to read across a hall)")
         if e.get("contrast", 0) < MIN_LANDMARK:
             bad.append(f"{where}: {e['ink']} on {e.get('back') or 'the sky'} contrast {e['contrast']:.1f}")
     return bad

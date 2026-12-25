@@ -903,6 +903,16 @@ namespace Ranch.EditorTools
                 cam.transform.LookAt(new Vector3(-22f, t.position.y, -14f));
                 Render(cam, Path.Combine(dir, "ranch-pasture.png"), 1280, 720);
             }
+            // The pasture's own water trough (B1331), from inside the pasture.
+            var pastureTrough = GameObject.Find("PastureTrough");
+            if (pastureTrough != null)
+            {
+                Transform t = pastureTrough.transform;
+                cam.fieldOfView = 45f;
+                cam.transform.position = t.position + t.forward * 5.5f + t.right * 2f + Vector3.up * 1.7f;
+                cam.transform.LookAt(t.position + Vector3.up * 0.4f);
+                Render(cam, Path.Combine(dir, "ranch-pasture-trough.png"), 1280, 720);
+            }
             cam.transform.SetPositionAndRotation(keepPos, keepRot);
             cam.fieldOfView = keepFov;
         }

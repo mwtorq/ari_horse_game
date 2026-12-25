@@ -237,13 +237,13 @@ namespace Ranch
 
         /// <summary>True when the horse's muzzle is over the trough: close, facing it, and on the same side of the
         /// stall walls (not from inside a stall).</summary>
-        bool AtTrough()
+        bool AtTrough(Transform at, float reach)
         {
             Vector3 muzzle = transform.position + transform.forward * 1.1f;
-            Vector3 d = trough.transform.position - muzzle;
+            Vector3 d = at.position - muzzle;
             d.y = 0f;
-            if (d.magnitude > Mathf.Max(1.6f, trough.reach * 0.75f)) return false;
-            Vector3 ahead = trough.transform.position - transform.position;
+            if (d.magnitude > Mathf.Max(1.6f, reach * 0.75f)) return false;
+            Vector3 ahead = at.position - transform.position;
             ahead.y = 0f;
             return Vector3.Dot(ahead.normalized, transform.forward) > 0.2f && !InStall;
         }
@@ -766,13 +766,17 @@ namespace Ranch
             // At a trough with water in it, a horse of yours that isn't full lowers its head and drinks, whether it
             // walked there itself, was led there or is ridden up to it (user, Dec 25, 2026, B1216: "when trough
             // filled, horse doesn't drink water"; only loose horses on their own trough trip used to drink).
-            troughDrinking = !drinking && Tamed && Needs != null && trough != null && trough.level > 0.05f && !Swimming && !Jumping
-                && Speed < 0.2f && Needs.thirst < 0.97f && AtTrough();
+            bool canDrink = !drinking && Tamed && Needs != null && !Swimming && !Jumping && Speed < 0.2f && Needs.thirst < 0.97f;
+            bool atBarnTrough = canDrink && trough != null && trough.level > 0.05f && AtTrough(trough.transform, trough.reach);
+            // The pasture trough is always full (a float valve), so it never runs down (B1331).
+            bool atPastureTrough = canDrink && !atBarnTrough && RanchPasture.Home != null && RanchPasture.Home.water != null
+                && AtTrough(RanchPasture.Home.water, 2.4f);
+            troughDrinking = atBarnTrough || atPastureTrough;
             if (troughDrinking && Time.time >= sipAt)
             {
                 sipAt = Time.time + 1f;
-                float sip = Mathf.Min(0.08f, trough.level);
-                trough.Take(sip * 0.5f);
+                float sip = atBarnTrough ? Mathf.Min(0.08f, trough.level) : 0.08f;
+                if (atBarnTrough) trough.Take(sip * 0.5f);
                 Needs.Drink(sip);
             }
             body.slopeLimit = Time.time < wetUntil ? 80f : 45f;
@@ -1680,9 +1684,16 @@ namespace Ranch
                 // A thirsty horse goes to the trough when there is water in it; otherwise it drifts around home.
                 bool thirsty = Tamed && AtRanch && homeRadius > 1f && Needs != null && Needs.thirst < 0.7f;
                 toTrough = thirsty && !outInPasture && trough != null && trough.level > 0.08f;
-                if (thirsty && outInPasture)
+                if (thirsty && outInPasture && RanchPasture.Home.water != null)
                 {
-                    // The trough is in the barn: a thirsty pasture horse waits by the gate to be brought in.
+                    // The pasture trough (B1331): walk up to its long side and drink there.
+                    Transform w = RanchPasture.Home.water;
+                    Vector3 side = w.forward * (Vector3.Dot(transform.position - w.position, w.forward) >= 0f ? 1f : -1f);
+                    wanderGoal = w.position + side * 1.5f + w.right * Random.Range(-0.6f, 0.6f);
+                }
+                else if (thirsty && outInPasture)
+                {
+                    // No trough out here: a thirsty pasture horse waits by the gate to be brought in.
                     Vector2 r = Random.insideUnitCircle * 1.5f;
                     wanderGoal = RanchPasture.Home.gateInside + new Vector3(r.x, 0f, r.y);
                 }

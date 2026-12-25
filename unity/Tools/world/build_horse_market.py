@@ -279,6 +279,17 @@ def sale_hall(m):
         m.beam("g_black", (px, yf - 0.3, 3.9), (px, yf - 0.95, 4.15), 0.05)
         m.cyl("g_black", (px, yf - 1.0, 3.85), 0.26, 0.2, sides=12, r1=0.05)
         m.box("lamp_bulb", (px, yf - 1.0, 3.84), (0.2, 0.2, 0.04))
+    # B1355: a small canopy on iron brackets over each of the two side doors onto the drive, with a lamp, and a
+    # stone step at the threshold
+    for dy in (y0 + 9.0, cy + 10.0):
+        m.box("t_roof_green", (x1 + 0.95, dy, 4.15), (2.0, 4.6, 0.1), rot=(0, math.radians(14), 0))
+        m.box("t_white", (x1 + 1.93, dy, 3.93), (0.05, 4.6, 0.18), rot=(0, math.radians(14), 0))   # fascia
+        for e in (-1, 1):
+            m.beam("g_black", (x1 + 0.05, dy + e * 2.0, 3.6), (x1 + 1.7, dy + e * 2.0, 4.0), 0.05)
+            m.beam("g_black", (x1 + 0.05, dy + e * 2.0, 4.3), (x1 + 1.7, dy + e * 2.0, 4.0), 0.04)
+        m.cyl("g_black", (x1 + 0.6, dy, 3.75), 0.22, 0.16, sides=10, r1=0.05)
+        m.box("lamp_bulb", (x1 + 0.6, dy, 3.74), (0.18, 0.18, 0.04))
+        m.box("t_stone", (x1 + 0.4, dy, 0.06), (0.8, 3.8, 0.12))
     # --- inside: packed earth floor, open trusses, the ring, the stands, the auctioneer's box, the sale office
     m.box("t_yard", (cx, cy, 0.01), (W - 2 * T, D - 2 * T, 0.02))             # packed earth, pale and matte
     for k in range(9):                                                 # king-post trusses
@@ -397,6 +408,17 @@ def stable_barn(m, cx, y0, y1, name_x, title, horses):
             m.box("t_white", (xx + sg * 0.08, sy, 1.96), (0.1, 1.2, 0.08))
             for q in (-1, 1):
                 m.box("t_white", (xx + sg * 0.08, sy + q * 0.55, 2.4), (0.08, 0.1, 0.9))
+            for q in (-1, 0, 1):                                         # B1354: iron bars over each stall window
+                m.box("t_iron", (xx + sg * 0.07, sy + q * 0.25, 2.4), (0.03, 0.03, 0.82))
+        # B1354: white corner boards, a base board on a stone footing and a frieze board under the eaves, so the
+        # long walls read as a painted board barn and not one flat red sheet
+        m.box("t_white", (xx + sg * 0.03, (y0 + y1) / 2, E - 0.18), (0.06, y1 - y0, 0.3))
+        m.box("t_white", (xx + sg * 0.04, (y0 + y1) / 2, 0.5), (0.06, y1 - y0, 0.2))
+        m.box("t_stone", (xx + sg * 0.06, (y0 + y1) / 2, 0.2), (0.14, y1 - y0 + 0.2, 0.4))
+        for yy in (y0, y1):
+            m.box("t_white", (xx + sg * 0.03, yy, E / 2), (0.08, 0.3, E))
+        for k in range(1, 4):                                          # a few hay hooks and a hose bib between windows
+            m.box("t_iron", (xx + sg * 0.1, y0 + T + k * 3 * sl, 1.5), (0.06, 0.04, 0.18))
     for yy, sg in ((y0, -1), (y1, 1)):                                   # white trim, X-braced sliding doors pushed open
         for sx in (-1, 1):
             m.box("t_white", (cx + sx * (aisle / 2 - 0.05), yy + sg * 0.08, 1.7), (0.14, 0.08, 3.4))
@@ -499,6 +521,24 @@ def paddocks(m):
         m.cyl("t_iron", (fx_, fy_, 1.28), 1.15, 0.05, sides=16, cap=False)
         slot((xa + xb) / 2 - 1.5, ya + 7.0, 0.6, 0.8)
         slot((xa + xb) / 2 + 2.5, yb - 9.5, -0.9, -0.3)
+        # B1352: a three-sided run-in shelter against the outer fence, open toward the paddock, straw inside
+        sg = -1 if alley_side == xb else 1                              # the outer side: -x for the west pens
+        ox = xa + 0.3 if sg < 0 else xb - 0.3
+        ix = ox - sg * 3.6                                              # the open front line
+        sy0, sy1 = yb - 7.5, yb - 1.5
+        smx, smy = (ox + ix) / 2, (sy0 + sy1) / 2
+        m.box("t_wood_old", (ox, smy, 1.2), (0.12, sy1 - sy0, 2.4))      # back wall
+        for yy in (sy0, sy1):
+            m.box("t_wood_old", (smx, yy, 1.05), (3.6, 0.12, 2.1))       # side walls
+        for k in range(int((sy1 - sy0) / 0.6)):
+            m.box("t_wood", (ox + sg * 0.07, sy0 + 0.3 + k * 0.6, 1.2), (0.04, 0.07, 2.4))   # battens outside
+        for yy in (sy0, smy, sy1):
+            m.box("t_wood", (ix, yy, 1.4), (0.16, 0.16, 2.8))           # front posts
+        m.box("t_wood", (ix, smy, 2.75), (0.18, sy1 - sy0 + 0.2, 0.2))   # header
+        ang = math.atan2(0.5, 3.6)                                      # lean roof, down to the back wall
+        m.box("t_corr", (smx, smy, 2.65), (3.9, sy1 - sy0 + 0.6, 0.08), rot=(0, sg * ang, 0))
+        m.box("t_timber", (smx, smy, 2.65 - 0.05), (3.8, sy1 - sy0 + 0.5, 0.01), rot=(0, sg * ang, 0))
+        m.box("t_hay", (smx, smy, 0.03), (3.4, sy1 - sy0 - 0.3, 0.03))  # straw bedding
     m.box("t_gravel", (-39.0, 39.5, 0.008), (4.0, 45.0, 0.016))          # the alley
 
 
@@ -703,7 +743,13 @@ def bunkhouse(m):
         if abs(wy - cy) < 1.2:
             continue
         for xx, sg in ((x0, -1), (x1, 1)):
-            m.box("t_glass", (xx + sg * 0.02, wy, 1.7), (0.05, 1.0, 1.1))
+            m.box("t_pane", (xx + sg * 0.02, wy, 1.7), (0.05, 1.0, 1.1))       # clear glass (t_glass draws near black)
+            m.box("t_white", (xx + sg * 0.06, wy, 1.7), (0.04, 1.04, 0.05))     # meeting rail and sash bar
+            m.box("t_white", (xx + sg * 0.06, wy, 1.7), (0.04, 0.05, 1.1))
+            m.box("t_white", (xx + sg * 0.08, wy, 1.1), (0.14, 1.2, 0.07))     # sill
+            m.box("t_wood_old", (xx + sg * 0.2, wy, 0.92), (0.22, 1.0, 0.2))   # a window box of flowers
+            for q in range(4):
+                m.box(("t_petal", "g_leaf")[q % 2], (xx + sg * 0.2, wy - 0.36 + q * 0.24, 1.07), (0.18, 0.2, 0.12))
             m.box("t_white", (xx + sg * 0.08, wy, 2.3), (0.08, 1.2, 0.1))
             m.box("t_green", (xx + sg * 0.09, wy - 0.75, 1.7), (0.05, 0.45, 1.2))
             m.box("t_green", (xx + sg * 0.09, wy + 0.75, 1.7), (0.05, 0.45, 1.2))
@@ -736,6 +782,40 @@ def bunkhouse(m):
     pendant(m, cx, cy - 3.0, E, drop=0.6, shade="t_iron")
     pendant(m, cx, cy + 3.0, E, drop=0.6, shade="t_iron")
     LAMPS["LM_HorseMarket"] += [(cx, cy, 2.4)]
+    # B1353: the porch and roof of a lived-in bunkhouse: a rail between the porch posts (open at the door and the
+    # steps), steps down, two rocking chairs, lanterns under the porch roof, the stove pipe out through the roof
+    # with a cap, corner boards, a rain barrel and a boot scraper
+    px = x0 - 2.65
+    posts = [y0 + 0.3 + k * (D - 0.6) / 4 for k in range(5)]
+    for a, b in zip(posts, posts[1:]):
+        if a <= cy <= b:
+            continue                                                   # the bays either side of the door stay open
+        m.box("t_white", (px, (a + b) / 2, 0.95), (0.08, b - a, 0.08))  # top rail
+        m.box("t_white", (px, (a + b) / 2, 0.45), (0.06, b - a, 0.06))
+        for q in range(1, int((b - a) / 0.35)):
+            m.box("t_white", (px, a + q * 0.35, 0.68), (0.04, 0.04, 0.5))  # balusters
+    for k in range(2):                                                 # steps down from the open bay
+        m.box("t_wood", (px - 0.3 - k * 0.3, cy, 0.24 - k * 0.12), (0.3, 2.4, 0.12))
+    for yy in (cy - 5.2, cy + 5.8):                                    # rocking chairs
+        m.box("t_wood", (x0 - 1.2, yy, 0.82), (0.5, 0.5, 0.05))
+        m.box("t_wood", (x0 - 0.95, yy, 1.2), (0.05, 0.5, 0.75), rot=(0, math.radians(-12), 0))
+        for e in (-1, 1):
+            m.box("t_wood", (x0 - 1.2, yy + e * 0.24, 0.55), (0.04, 0.04, 0.5))
+            m.box("t_wood", (x0 - 1.25, yy + e * 0.24, 0.43), (0.8, 0.04, 0.06), rot=(0, math.radians(4), 0))   # rocker
+            m.box("t_wood", (x0 - 1.2, yy + e * 0.27, 1.02), (0.5, 0.05, 0.05))                                 # arm
+    for yy in (cy - 3.0, cy + 3.0):                                    # lanterns hung under the porch roof
+        m.box("t_iron", (x0 - 1.4, yy, 2.62), (0.02, 0.02, 0.3))
+        m.box("g_black", (x0 - 1.4, yy, 2.4), (0.2, 0.2, 0.06))
+        m.box("lamp_bulb", (x0 - 1.4, yy, 2.25), (0.16, 0.16, 0.24))
+    m.cyl("g_black", (x0 + T + 0.6, y1 - 1.2, 3.4), 0.08, 3.0, sides=8)   # stove pipe up through the roof
+    m.cyl("g_black", (x0 + T + 0.6, y1 - 1.2, 6.4), 0.22, 0.2, sides=8, r1=0.05)
+    for xx in (x0, x1):
+        for yy in (y0, y1):
+            m.box("t_white", (xx, yy, E / 2), (0.3, 0.3, E))           # corner boards
+    m.cyl("t_wood", (x0 - 0.4, y0 - 0.6, 0.0), 0.32, 0.95, sides=14)   # rain barrel under the eave
+    for z_ in (0.15, 0.8):
+        m.cyl("t_iron", (x0 - 0.4, y0 - 0.6, z_), 0.325, 0.04, sides=14)
+    m.box("t_iron", (px - 1.0, cy + 1.6, 0.12), (0.3, 0.06, 0.24))      # boot scraper by the steps
 
 
 def round_pen(m, cx=-5.0, cy=46.0, r=8.5):
@@ -1016,6 +1096,29 @@ def grounds(m):
     board_fence(m, (-F, F), (-F, -F), gaps=[(F + 24.0, F + 28.0)])
     for sx in (-1, 1):
         m.box("t_brick", (-F, sx * 0.0 + (-26.0 + sx * 2.3), 0.9), (0.6, 0.6, 1.8))
+    # B1351: along the streets the fence stands on a stone footing between brick piers with stone caps, a lamp
+    # globe on every other pier, so the market's edge reads as a city frontage, not a paddock rail
+    for side in range(4):
+        for k in range(9):
+            t = -F + k * F / 4                                         # every 16 m, corners included
+            x, y = ((t, -F), (F, t), (t, F), (-F, t))[side]
+            if side == 0 and abs(x) < 8.0:
+                continue                                               # the main gate's own piers stand here
+            if side == 3 and 34.5 < y < 41.5:
+                continue                                               # the walk-in gate
+            if side > 0 and abs(t) == F:
+                continue                                               # each corner once
+            m.box("t_brick", (x, y, 0.95), (0.62, 0.62, 1.9))
+            m.box("t_stone", (x, y, 1.96), (0.78, 0.78, 0.12))
+            m.box("t_stone", (x, y, 0.15), (0.74, 0.74, 0.3))
+            if k % 2 == 0:
+                m.cyl("g_black", (x, y, 2.02), 0.1, 0.18, sides=8)
+                m.box("lamp_bulb", (x, y, 2.32), (0.26, 0.26, 0.3))
+                m.box("g_black", (x, y, 2.5), (0.3, 0.3, 0.05))
+    for (cx_, cy_, sx_, sy_) in ((-F / 2 - 3.3, -F, F - 6.6, 0.32), (F / 2 + 3.3, -F, F - 6.6, 0.32),
+                                 (F, 0.0, 0.32, 2 * F), (0.0, F, 2 * F, 0.32),
+                                 (-F, -14.0, 0.32, 2 * F - 28.0 + 0.0), (-F, 52.5, 0.32, 23.0)):
+        m.box("t_stone", (cx_, cy_, 0.12), (sx_, sy_, 0.24))           # the footing under the boards
     gate(m)
 
 
