@@ -25,7 +25,7 @@ _src = _src[:_src.rindex("\nmain()")]
 L = {"__file__": os.path.join(HERE, "build_landmarks.py"), "__name__": "build_landmarks"}
 exec(compile(_src, "build_landmarks.py", "exec"), L)
 L["LANDMARKS"].clear()                                  # build only the market
-L["_ns"]["UVS"].update({"t_yard": 3.5, "t_gravel": 3.0, "t_arena": 3.0, "t_turf": 4.0, "t_sawdust": 2.0, "t_skylight": 1.0,
+L["_ns"]["UVS"].update({"t_yard": 3.5, "t_gravel": 3.0, "t_arena": 3.0, "t_turf": 4.0, "t_sawdust": 2.0, "t_skylight": 1.0, "t_hall_ceiling": 1.0,
                         "t_barn_red": 2.4, "t_planks_w": 2.4})
 landmark, wall_x, wall_y, pendant, text, LAMPS = L["landmark"], L["wall_x"], L["wall_y"], L["pendant"], L["text"], L["LAMPS"]
 _P, RXq, RY = L["_P"], L["RXq"], L["RY"]
@@ -203,11 +203,11 @@ def sale_hall(m):
     for xw in (x0 + T + 0.012, x1 - T - 0.012):
         wall_y(m, "t_plaster_worn", xw, y0 + T, y1 - T, WZ, E, LT, wins)
     ang_ = math.atan2(6.0, W / 2)
-    for s_ in (-1, 1):                                                   # boarded roof lining (t_ceiling: interiors' warm ceiling white with a soft glow standing in for bounce light) just under the slates (their underside is ~0.24 m below the slope line), crossed by the rafters
+    for s_ in (-1, 1):                                                   # boarded roof lining (t_hall_ceiling: drawn unlit at a mid warm white, standing in for bounce light) just under the slates (their underside is ~0.24 m below the slope line), crossed by the rafters
         # from the eaves up to the clear ridge panels (4 m below the ridge, as the roof's sky band), which stay open
         u0, u1 = 4.2, math.hypot(W / 2, 6.0) - 0.1                       # distances down the slope from the ridge
         um = (u0 + u1) / 2
-        m.box("t_ceiling", (cx + s_ * um * math.cos(ang_), cy, E + 6.0 - um * math.sin(ang_) - 0.30),
+        m.box("t_hall_ceiling", (cx + s_ * um * math.cos(ang_), cy, E + 6.0 - um * math.sin(ang_) - 0.30),
               (u1 - u0, D - 2 * T, 0.03), rot=(0, s_ * ang_, 0))
     for (ax, ay, sx, sy) in ((cx, y0 - 0.02, W + 0.1, 0.04), (cx, y1 + 0.02, W + 0.1, 0.04)):
         m.box("t_stone", (ax, ay, 0.45), (sx, 0.3, 0.9))                 # plinth

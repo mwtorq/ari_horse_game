@@ -77,6 +77,7 @@ namespace World.EditorTools
             // Shop ceilings glow faintly warm, as if lit by the lamps below: a shop is one big mesh and Unity gives a
             // mesh only its few strongest lights, so beside street lamps a ceiling could go dark (Gary's did).
             { "t_ceiling", new Spec(Tex + "town_plaster_diff.jpg", Tex + "town_plaster_nor.jpg", C(0.98f, 0.93f, 0.82f), 0.06f, 0f, 0.55f) },
+            { "t_hall_ceiling", new Spec(Tex + "town_plaster_diff.jpg", null, C(0.66f, 0.61f, 0.52f)) },
             { "t_floor_check", new Spec(Tex + "town_floor_check_diff.jpg", null, Color.white, 0.35f) },
             // B511 wear: foot traffic from the door to the counter; the texture's alpha carries the dirt (tint alpha
             // under 0.99 makes the material see-through, like the window glass)
@@ -536,7 +537,9 @@ namespace World.EditorTools
             // B1095: lamp bulbs and ceiling panels draw unlit at their own color. Their URP Lit emission never showed
             // in any Unity still (shop and landmark threads, Dec 23-24): the bulbs read as pale paint. Unlit is lit-looking
             // at any light level; the _EMISSION keyword stays on so the style switch leaves them on this shader.
-            bool glow = key == "lamp_bulb" || key == "lamp_panel" || key == "t_glowwash";
+            // t_hall_ceiling (City Horse Market sale hall): a lit board ceiling drawn unlit at a mid warm white, standing in
+            // for the bounce light URP doesn't give a big hall (its Lit emission doesn't show, as above)
+            bool glow = key == "lamp_bulb" || key == "lamp_panel" || key == "t_glowwash" || key == "t_hall_ceiling";
             var m = new Material(Shader.Find(glow ? "Universal Render Pipeline/Unlit" : "Universal Render Pipeline/Lit")) { name = "Town_" + key };
             m.SetColor("_BaseColor", s.tint);
             var t = string.IsNullOrEmpty(s.tex) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(s.tex);
