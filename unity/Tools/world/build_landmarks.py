@@ -3378,9 +3378,17 @@ def ice_rink(m):
                 m.box(mt_, (bx_, by_ + 0.02, bz_ + 0.1), (0.1, 0.26, 0.1))
                 m.box(mt_, (bx_, by_ + 0.09, bz_ + 0.22), (0.095, 0.12, 0.16))
                 m.box("t_white", (bx_, by_ + 0.03, bz_ + 0.16), (0.08, 0.1, 0.01))
-    for x, y in ((6.5, -15.0), (1.8, -17.6)):
+    for x, y in ((6.5, -15.0), (1.8, -17.6)):                     # lacing benches on turned legs (B1270: they floated)
         m.box("t_wood", (x, y, 0.65), (2.2, 0.45, 0.06))
-    m.box("t_red", (hx1 - 0.5, -16.5, 0.75), (0.6, 2.4, 1.1))              # cocoa stand
+        m.box("t_wood_old", (x, y, 0.3), (1.9, 0.06, 0.06))
+        for ex in (-0.95, 0.95):
+            for ey in (-0.16, 0.16):
+                m.cyl("t_wood", (x + ex, y + ey, 0.2), 0.035, 0.42, sides=8)
+    # cocoa stand (B1270: was a plain red box): an oak carcass with a red painted front and a worn top
+    m.box("t_wood", (hx1 - 0.5, -16.5, 0.75), (0.6, 2.4, 1.1))
+    m.box("t_red", (hx1 - 0.81, -16.5, 0.72), (0.02, 2.1, 0.8))
+    m.box("t_trim", (hx1 - 0.82, -16.5, 0.28), (0.03, 2.4, 0.12))
+    m.box("t_wood_old", (hx1 - 0.52, -16.5, 1.32), (0.72, 2.5, 0.05))
     m.cyl("t_iron", (hx1 - 0.5, -16.0, 1.3), 0.2, 0.45, sides=10)
     for k in range(6):
         m.box("t_blue", (3.0 + k * 0.55, hy0 + 0.3, 1.0), (0.5, 0.5, 1.6))
@@ -3405,7 +3413,23 @@ def ice_rink(m):
             m.box(mt_, (sx_ + e, -15.32, 2.1), (0.09, 0.24, 0.09))
             m.box(mt_, (sx_ + e, -15.4, 2.2), (0.085, 0.11, 0.15))
             m.box("t_iron", (sx_ + e, -15.3, 2.03), (0.014, 0.29, 0.045))
-    m.box("g_black", (0, -16.5, 0.215), (14.0, 1.2, 0.02))
+    m.box("c_dark", (0, -16.5, 0.215), (14.0, 1.2, 0.02))           # ribbed rubber matting for skate blades (B1270)
+    for q in range(8):
+        m.box("g_black", (0, -16.5 - 0.525 + q * 0.15, 0.228), (13.9, 0.05, 0.012))
+    # B1270 (Unity still: rough barn planks floor to ceiling): a panelled oak dado and warm cream plaster above,
+    # with a picture rail, so the hut reads as a warm skate shop, not a barn
+    ZD = 0.2 + 1.1
+    for at, sg, gaps in ((hy0 + 0.04, 1, ((0.0, 1.9),)), (hy1 - 0.04, -1, ((4.0, 2.1),))):
+        wainscot(m, 'x', at, hx0, hx1, 0.2, h=1.1, sgn=sg, mat="t_wood", face="t_wood_old", gaps=gaps)
+        gx, gw = gaps[0]
+        for u0, u1 in ((hx0, gx - gw / 2), (gx + gw / 2, hx1)):
+            m.box("t_wall_butter", ((u0 + u1) / 2, at + sg * 0.015, (ZD + 0.2 + 3.8) / 2), (u1 - u0, 0.02, 0.2 + 3.8 - ZD))
+        m.box("t_wall_butter", (gx, at + sg * 0.015, (2.75 + 4.0) / 2), (gw, 0.02, 4.0 - 2.75))
+        m.box("t_trim", ((hx0 + hx1) / 2, at + sg * 0.035, 3.2), (hx1 - hx0, 0.04, 0.06))
+    for at, sg in ((hx0 + 0.04, 1), (hx1 - 0.04, -1)):
+        wainscot(m, 'y', at, hy0, hy1, 0.2, h=1.1, sgn=sg, mat="t_wood", face="t_wood_old")
+        m.box("t_wall_butter", (at + sg * 0.015, (hy0 + hy1) / 2, (ZD + 4.0) / 2), (0.02, hy1 - hy0, 4.0 - ZD))
+        m.box("t_trim", (at + sg * 0.035, (hy0 + hy1) / 2, 3.2), (0.04, hy1 - hy0, 0.06))
     m.cyl("g_black", (hx0 + 0.8, -15.0, 0.2), 0.35, 0.9, sides=10)              # wood stove
     m.cyl("g_black", (hx0 + 0.8, -15.0, 1.1), 0.08, 2.7, sides=8)
     m.box("g_orange", (hx0 + 0.8, -15.36, 0.6), (0.3, 0.02, 0.25))
