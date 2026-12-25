@@ -681,7 +681,7 @@ namespace Ranch
             if (mount.AtEdge && Time.time > noticeUntil) Say("This is the edge of the ranch for now. The wider world is being built.");
 
             // Camera rides behind and above; a drag swings it around the horse, and the angle the player sets
-            // stays (B1320: it used to drift back behind the horse while moving, which read as the camera
+            // stays (B1408: it used to drift back behind the horse while moving, which read as the camera
             // shifting away from where the player put it). The camera only leaves it briefly to get round
             // something in the way, and comes back to it.
             float dpi = GameScreen.dpi > 1f ? GameScreen.dpi : 326f;

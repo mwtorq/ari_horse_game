@@ -131,7 +131,7 @@ namespace CameraView
                 }
             }
             else waitBetter = 0f;
-            // Back to the player's own angle (B1320): once the view they chose is free again for half a second,
+            // Back to the player's own angle (B1408): once the view they chose is free again for half a second,
             // return to it, rather than staying wherever the last obstacle pushed the camera (which read as the
             // camera drifting off the angle they set, even out in the open).
             if ((Mathf.Abs(targetYaw) > 0.5f || Mathf.Abs(targetPitch) > 0.5f) && plainFree)
@@ -145,7 +145,7 @@ namespace CameraView
         float heldScore = float.MaxValue, heldClear, heldLeaves, plainFor;
         bool plainFree;
 
-        /// <summary>The player is turning the camera by hand (B1320): hands over the offset the camera has moved
+        /// <summary>The player is turning the camera by hand (B1408): hands over the offset the camera has moved
         /// itself, so the caller can add it to the player's own angle and the view doesn't jump, and from then on
         /// the camera keeps exactly the angle the player picks (until something blocks it).</summary>
         public void TakeOffsets(out float yawBy, out float pitchBy)
