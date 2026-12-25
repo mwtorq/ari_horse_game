@@ -405,7 +405,8 @@ namespace Ranch
             // Rows that would run off the bottom of a short screen go on in a second column to the left.
             // The list stops above the riding buttons (bottom right), so an open list never covers them on a
             // short, sideways screen (B707).
-            float bottom = Mathf.Min(GameScreen.height - BottomInset, ActionSlot(3).y - h * 0.2f);
+            // ...and above Dressage too, which rides in the row over Jump (B1234: the open list covered it).
+            float bottom = Mathf.Min(GameScreen.height - BottomInset, ActionSlot(4).y - h * 0.2f);
             int fit = Mathf.Max(1, Mathf.FloorToInt((bottom - first - h) / step) + 1);
             int col = i / fit, row = i % fit;
             return new Rect(GameScreen.safeArea.xMax - w - H * 0.5f - col * (w + h * 0.2f), first + step * row, w, h);

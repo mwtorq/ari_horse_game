@@ -149,6 +149,17 @@ namespace HorseChapter.UiLook
             return to;
         }
 
+        /// <summary>The place for a whole panel of words that draws its own text inside (a speech bubble): off
+        /// every button, as near as it can stay. Nothing inside it moves on its own afterwards.</summary>
+        public static Rect Place(Rect r)
+        {
+            Roll();
+            if (!Plain || !OnButton(r, out _)) return r;
+            var to = Free(r, r, null, null);
+            if (to != r) Moves++;
+            return to;
+        }
+
         static readonly GUIContent content = new GUIContent();
 
         /// <summary>The box the words of a label take up inside its rect, by the style's alignment.</summary>
