@@ -138,14 +138,74 @@ namespace World.EditorTools
             Debug.Log($"[World] {made} tiles ({skipped} open-sea tiles left out), {placed} trees, built in {(DateTime.Now - started).TotalSeconds:F0} s");
 
             TryShot(() => TravelCheck());
-            TryShot(() => Overview(shots + "/world-overview.png"));
-            TryShot(() => Overview(shots + "/world-overview-close.png", new Vector3(500f, 2300f, -2000f), new Vector3(500f, 0f, 500f), 52f));
-            TryShot(() => GroundShots(shots));
-            TryShot(() => ShopInsideShots(shots));
-            TryShot(() => SeamShots(shots));
-            TryShot(() => NightShots(shots));
-            TryShot(() => WinterPondShots(shots));
+            if (DeferShots) queuedShots = shots;       // the build runs them once the whole scene is saved (B809)
+            else RunShots(shots);
             _ = scene;
+        }
+
+        /// <summary>
+        /// Set by the build before the scene is made: the world stills then wait until the whole scene is saved and
+        /// run from <see cref="RunQueuedShots"/>, which opens the saved scene again before each group and every
+        /// <see cref="ViewsPerOpen"/> views inside the eye-level set (B809). Every view the camera reaches leaves
+        /// graphics memory behind (terrain caches, grass grown for the still) that only goes when the scene is
+        /// closed: the 305 world stills grew the editor to about 26 GB on the 13 GB build runner (run 51684993881).
+        /// Views, names and framing are unchanged.
+        /// </summary>
+        public static bool DeferShots;
+        static string queuedShots;
+        static string reopenScene;
+        const int ViewsPerOpen = 40;
+
+        static void RunShots(string shots)
+        {
+            TryShot(() => Overview(shots + "/world-overview.png"));
+            Reopen();
+            TryShot(() => Overview(shots + "/world-overview-close.png", new Vector3(500f, 2300f, -2000f), new Vector3(500f, 0f, 500f), 52f));
+            Reopen();
+            TryShot(() => GroundShots(shots));
+            Reopen();
+            TryShot(() => ShopInsideShots(shots));
+            Reopen();
+            TryShot(() => SeamShots(shots));
+            Reopen();
+            TryShot(() => NightShots(shots));
+            Reopen();
+            TryShot(() => WinterPondShots(shots));
+        }
+
+        /// <summary>The world stills, once the scene is saved at <paramref name="scenePath"/>. Leaves that scene
+        /// open, as saved.</summary>
+        public static void RunQueuedShots(string scenePath)
+        {
+            DeferShots = false;
+            if (queuedShots == null) return;
+            string shots = queuedShots;
+            queuedShots = null;
+            reopenScene = scenePath;
+            try
+            {
+                Reopen();
+                RunShots(shots);
+            }
+            finally
+            {
+                Reopen();
+                reopenScene = null;
+            }
+        }
+
+        /// <summary>Opens the saved scene again, so everything the last stills drew is let go, and finds the objects
+        /// the stills use again. Does nothing while the scene is still being built.</summary>
+        static void Reopen()
+        {
+            if (reopenScene == null) return;
+            UnityEditor.SceneManagement.EditorSceneManager.OpenScene(reopenScene, UnityEditor.SceneManagement.OpenSceneMode.Single);
+            EditorUtility.UnloadUnusedAssetsImmediate(true);
+            GC.Collect();
+            grassGrower = UnityEngine.Object.FindFirstObjectByType<WorldGrass>(FindObjectsInactive.Include);
+            ranchTerrain = UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .FirstOrDefault(t => !t.name.StartsWith("World Tile", StringComparison.Ordinal) && t.GetComponentInParent<WorldGrass>() == null);
+            Debug.Log("[World] scene opened again for the next stills");
         }
 
         // ------------------------------------------------------------------ data
@@ -860,8 +920,19 @@ namespace World.EditorTools
                     ("world-cave-inside-canyon", new Vector2(-2191.7f, -2321.9f), new Vector2(-2201.5f, -2312.8f), 1020.4f),
                     ("world-cave-inside-canyon-branch", new Vector2(-2209.8f, -2309.9f), new Vector2(-2211.0f, -2321.4f), 1018.36f),
                 };
+                int done = 0;
                 foreach (var v in views)
                 {
+                    if (reopenScene != null && done > 0 && done % ViewsPerOpen == 0)
+                    {
+                        // Let go of what the last views drew (B809): close and open the saved scene, then set up again.
+                        UnityEngine.Object.DestroyImmediate(cam.gameObject);
+                        foreach (var h in forSale) if (h != null) UnityEngine.Object.DestroyImmediate(h);
+                        Reopen();
+                        cam = ShotCamera(55f, 3500f);
+                        forSale = CityMarket.CityMarketPens.StillShow();
+                    }
+                    done++;
                     bool under = v.eye >= 1000f;                 // a cave under the hill: a fixed height, not above the ground
                     var p = new Vector3(v.from.x, under ? v.eye - 1000f : GroundAt(v.from.x, v.from.y) + v.eye, v.from.y);
                     var q = new Vector3(v.to.x, under ? v.eye - 1000.3f : GroundAt(v.to.x, v.to.y) + Mathf.Min(v.eye * 0.6f, 3f), v.to.y);
@@ -1114,8 +1185,7 @@ namespace World.EditorTools
         static void Render(Camera cam, string outPath, int width, int height)
         {
             if (!global::Ranch.EditorTools.ShotFilter.Want(outPath)) return;   // only the stills this build asks for (B610)
-            var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
-            rt.Create();
+            var rt = global::Ranch.EditorTools.ShotMemory.Target(width, height);
             for (int pass = 0; pass < 2; pass++)
             {
                 var request = new RenderPipeline.StandardRequest { destination = rt };
@@ -1130,14 +1200,13 @@ namespace World.EditorTools
             }
             var prev = RenderTexture.active;
             RenderTexture.active = rt;
-            var tex = new Texture2D(width, height, TextureFormat.RGB24, false);
+            var tex = global::Ranch.EditorTools.ShotMemory.Readback(width, height);
             tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
             tex.Apply();
             RenderTexture.active = prev;
             Directory.CreateDirectory(Path.GetDirectoryName(outPath));
             File.WriteAllBytes(outPath, tex.EncodeToPNG());
-            UnityEngine.Object.DestroyImmediate(tex);
-            global::Ranch.EditorTools.ShotMemory.After(rt);
+            global::Ranch.EditorTools.ShotMemory.After(rt, outPath);
             Debug.Log("[World] screenshot -> " + outPath);
         }
     }
