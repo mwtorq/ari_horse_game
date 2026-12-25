@@ -586,6 +586,12 @@ void SplatmapFragment(
     // The tundra's snow is brighter than the ranch's and burned out to one flat white in the sun, which hid the
     // drifts and the shadows of houses and trees: a little less light keeps both.
     light *= lerp(1.0h, 0.92h, tundra);
+    // Broad drifts laid out in world space (B449): the tundra's snow texture repeats every few meters, so wide soft
+    // blue-shaded hollows tens of meters across (waves that never line up, so no grid) give the open snow its shape.
+    float2 sp = inputData.positionWS.xz;
+    half drift = half(sin(sp.x * 0.045 + sin(sp.y * 0.031) * 1.7) * sin(sp.y * 0.052 + sin(sp.x * 0.027) * 1.3)
+        + 0.5 * sin((sp.x + sp.y) * 0.11 + sin(sp.x * 0.07) * 0.8));
+    albedo *= lerp(half3(1.0h, 1.0h, 1.0h), half3(0.88h, 0.93h, 1.0h), tundra * smoothstep(0.15h, 0.85h, drift));
     light += sun.color * (StyleCaustic(inputData.positionWS, inputData.normalWS) * cast);
     albedo *= StyleRipple(inputData.positionWS);
     // Canyon walls (B449): steep red rock shows level bands of strata, a light and a dark layer in turn, as drawn
