@@ -407,13 +407,17 @@ namespace Ranch
             pos.y = Mathf.Clamp(pos.y, 0f, most);
             // Rows get the list's whole width (B1430); a narrower list is counted and fails the HUD stills.
             if (content.width < view.width - 1f) HorseChapter.UiLook.HudSpace.Problem("list rows narrower than their list", view);
-            var at = GUI.BeginScrollView(view, pos, content, false, false, GUIStyle.none, GUIStyle.none);
+            // A plain clip moved by the scroll, not GUI.BeginScrollView: a scroll view adds a scroll bar's controls
+            // when its rows are taller than the list, and a page sized to its rows (Memory) sat right at that edge,
+            // so the bar came and went between frames. That renumbered every button after the list, so a tap that
+            // began on Close ended on another number and did nothing (Memory's Close, build 2559).
+            GUI.BeginClip(view, new Vector2(-Mathf.Round(pos.x), -Mathf.Round(pos.y)), Vector2.zero, false);
             HorseChapter.UiLook.HudSpace.ListBegin();
-            return at;
+            return pos;
         }
 
         /// <summary>Ends a list begun with BeginScroll.</summary>
-        public static void EndScroll() { HorseChapter.UiLook.HudSpace.ListEnd(); GUI.EndScrollView(); }
+        public static void EndScroll() { HorseChapter.UiLook.HudSpace.ListEnd(); GUI.EndClip(); }
 
         /// <summary>The next free status row of a given height, across the screen.</summary>
         public static Rect Row(float height)
