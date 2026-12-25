@@ -22,10 +22,19 @@ namespace Ranch.EditorTools
         static void Show(bool on)
         {
             var shop = Object.FindFirstObjectByType<RanchShop>();
-            if (shop == null) { Debug.Log("[HUD] tasks still skipped: no RanchShop"); return; }
+            if (!on && added != null) { Object.DestroyImmediate(added.gameObject); added = null; return; }
+            if (shop == null && on)
+            {
+                // The shops script is added when the game starts; the still adds one of its own for the shot.
+                shop = new GameObject("TasksStill").AddComponent<RanchShop>();
+                added = shop;
+            }
+            if (shop == null) return;
             var f = typeof(RanchShop).GetField("tasksOpen", BindingFlags.Instance | BindingFlags.NonPublic);
             if (f == null) { Debug.Log("[HUD] tasks still skipped: no tasksOpen field"); return; }
             f.SetValue(shop, on);
         }
+
+        static RanchShop added;
     }
 }

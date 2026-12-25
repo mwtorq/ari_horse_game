@@ -761,6 +761,9 @@ namespace World
                 labelTry[1] = new Rect(cxl, s.y - d - lh, lw, lh);
                 labelTry[2] = new Rect(Mathf.Min(s.x + d + 2f, Mathf.Max(box.x, box.xMax - lw)), cyl, lw, lh);
                 labelTry[3] = new Rect(Mathf.Max(box.x, s.x - d - 2f - lw), cyl, lw, lh);
+                // every name stays inside the map, never up in the title row with its buttons (B1443)
+                for (int ti = 0; ti < labelTry.Length; ti++)
+                    labelTry[ti].y = Mathf.Clamp(labelTry[ti].y, box.y, Mathf.Max(box.y, box.yMax - lh));
                 var r = labelTry[0];
                 bool clash = pi != picked;
                 if (clash)
