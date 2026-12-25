@@ -447,7 +447,8 @@ namespace Jobs.EditorTools
                 var rot = smr.transform.rotation;
                 foreach (var v in m.vertices) { float y = (rot * v).y; lo = Mathf.Min(lo, y); hi = Mathf.Max(hi, y); }
                 UnityEngine.Object.DestroyImmediate(m);
-                if (hi > lo) tall = Mathf.Max(tall, hi - lo);
+                // BakeMesh leaves out the transform's own scale here (the stills showed the same size at any scale), so add it back.
+                if (hi > lo) tall = Mathf.Max(tall, (hi - lo) * Mathf.Abs(smr.transform.lossyScale.y));
             }
             if (tall > 0.01f) cat.transform.localScale *= 0.2f / tall;
             Debug.Log($"[Jobs] kitten: posed mesh {tall:F2} m tall at scale 0.62, now scale {cat.transform.localScale.x:F4}");
@@ -613,6 +614,7 @@ namespace Jobs.EditorTools
                         smr.BakeMesh(mesh, true);
                         var go = new GameObject("baked " + smr.name);
                         go.transform.SetPositionAndRotation(smr.transform.position, smr.transform.rotation);
+                        go.transform.localScale = smr.transform.lossyScale;      // 1 for people; the kitten model is scaled
                         go.AddComponent<MeshFilter>().sharedMesh = mesh;
                         go.AddComponent<MeshRenderer>().sharedMaterials = smr.sharedMaterials;
                         smr.enabled = false; hidden.Add(smr);
