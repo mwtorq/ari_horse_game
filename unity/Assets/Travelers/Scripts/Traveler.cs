@@ -76,7 +76,7 @@ namespace Travelers
             "City|The city is {way}. The roads there are good.",
             "|Wild herds graze out past the fences. Go slowly, and they may let you close.",
             "|There are caves by the roads if you know where to look. Some have crystals in them.",
-            "Gem Mine|The Gem Mine is {way}, past the Dark Forest.",
+            "Gem Mine|The Gem Mine is {way}. They say there are crystals deep inside.",
             "|If night catches you on the road, the homesteads will put you up.",
             "Town|Town has a notice board. The championships pay well.",
             "Forest|Herbs and mushrooms grow in the Forest, {way}. A cook will always buy them.",
