@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - Neither is published to a store.
 - **One game on both:** the iOS and Android builds come from the same Unity project and the same generated scene, and every feature ships on both (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 25, 2026 (through PR 1088): in active development.
+Status as of December 25, 2026 (through PR 1096): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -143,7 +143,7 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - Your horses wait in their own stalls, and you can whistle for one from anywhere in the world.
 - A horse you turn out in the home pasture stays out there: it never walks into the barn on its own, and when it gets thirsty it drinks at the pasture's own water trough, which a float valve keeps full.
 - Let out of the barn into the pasture, a horse kicks up its heels with a buck and canters off across the field twice before it settles down to graze.
-  - At the buck it plants its front feet and throws its hindquarters up as both hind legs kick out behind.
+  - At the buck it plants its front feet, drops its head low and throws its hindquarters up as both hind legs kick out behind.
 - When you go to bed, at home, at an inn or in camp, every horse of yours is put in its stall for the night, pasture horses too; away from home, the horse you have with you stays by you.
 - Every place you can stay the night, from the homesteads and camps to the city hotels, has a hitching rail and a timber box stall by its door.
 - When you take a bed with your horse along, you choose: tie it out at the rail for free, or pay 10 to 20 coins more for the stall, where it is fed, watered and brushed overnight.
@@ -283,6 +283,7 @@ Each sport has a venue out in the countryside, with a host:
   - The aquarium's ocean tunnel has a blue mosaic walkway lit along its edges in blue, with the glass set on steel sills and framed in panels.
   - St. Mary's Cathedral has warm sandstone vault ribs and stained glass in small leaded panes.
   - Its pews face the altar, with panelled backs, top rails, shaped ends and a front lip, and you can sit in every one of them.
+  - Its walls inside are cut sandstone in courses with thin mortar joints, instead of flat plaster.
   - Its stained glass glows as if lit from outside: each lancet has a deep blue field in a ruby and gold border, three round medallions of haloed saints and a pointed head.
   - The rose window sits whole below the vault, a wheel of twelve ruby and blue petals in sandstone tracery, and the two tower piers inside the west door and the transept wall ends at the crossing are plastered, with a stone plinth on the piers.
   - The museum's dinosaur has a shaped skull and stands on a dig bed scattered with fossil pieces, with a bronze name plaque on the plinth.
@@ -329,6 +330,7 @@ Each sport has a venue out in the countryside, with a host:
   - The Central Park cafe has a BOATS BIKES sign on its rental desk, clear cake domes and vases, beadboard grooves in its white wainscot and soft shade under the counter.
   - Its shelves hold stacks of cups, coffee bags, cookie jars and syrups instead of shop boxes, an espresso machine stands on the counter, and the menu board lists COFFEE TEA and COCOA CAKE on two lines that no longer run into each other.
   - The Courthouse hall has stone tiles with slate diamonds across its whole floor and a patterned red runner to the bench.
+  - Its walls above the wood panelling are cut sandstone in courses, like the cathedral's, instead of flat plaster.
   - Its statue of Justice is a robed marble figure, blindfolded in gold, holding up brass scales and a sword point down, on a plinth with a JUSTICE plate.
   - The Public Library's tall front windows are clear glass, and a green runner leads from the doors to the loans desk.
   - The Opera House foyer has a marble floor with slate diamonds instead of a checkerboard, and a patterned red runner instead of a flat red sheet.
