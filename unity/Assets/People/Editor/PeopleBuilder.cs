@@ -236,7 +236,8 @@ namespace People.EditorTools
                 m.renderQueue = (int)RenderQueue.AlphaTest;
                 // Soft stroke edges with MSAA (alpha to coverage) on brows, lashes (B642) and Rocketbox hair cards, instead of hard cut lines.
                 if (baseMap != null && (baseMap.Contains("Eyebrow") || baseMap.Contains("Eyelash")
-                        || (baseMap.StartsWith("RB_") && baseMap.Contains("_opacity_col") && !baseMap.Contains("glasses")))
+                        || (baseMap.StartsWith("RB_") && baseMap.Contains("_opacity_col") && !baseMap.Contains("glasses"))
+                        || PeopleImportRules.IsTownHair(System.IO.Path.GetFileNameWithoutExtension(baseMap)))
                     && m.HasProperty("_AlphaToMask"))
                     m.SetFloat("_AlphaToMask", 1f);
             }
