@@ -194,10 +194,10 @@
    "model": "LM_ConcertHall",
    "text": "CONCERT HALL",
    "ink": "t_red",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.3,
    "turned": false,
-   "contrast": 3.26
+   "contrast": 4.37
   },
   {
    "model": "LM_DeptStore",
@@ -473,55 +473,55 @@
    "model": "LM_ParkingGarage",
    "text": "LEVEL FIVE",
    "ink": "g_black",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.26,
    "turned": false,
-   "contrast": 7.88
+   "contrast": 10.58
   },
   {
    "model": "LM_ParkingGarage",
    "text": "LEVEL FOUR",
    "ink": "g_black",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.26,
    "turned": false,
-   "contrast": 7.88
+   "contrast": 10.58
   },
   {
    "model": "LM_ParkingGarage",
    "text": "LEVEL ONE",
    "ink": "g_black",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.26,
    "turned": false,
-   "contrast": 7.88
+   "contrast": 10.58
   },
   {
    "model": "LM_ParkingGarage",
    "text": "LEVEL SIX",
    "ink": "g_black",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.26,
    "turned": false,
-   "contrast": 7.88
+   "contrast": 10.58
   },
   {
    "model": "LM_ParkingGarage",
    "text": "LEVEL THREE",
    "ink": "g_black",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.26,
    "turned": false,
-   "contrast": 7.88
+   "contrast": 10.58
   },
   {
    "model": "LM_ParkingGarage",
    "text": "LEVEL TWO",
    "ink": "g_black",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.26,
    "turned": false,
-   "contrast": 7.88
+   "contrast": 10.58
   },
   {
    "model": "LM_ParkingGarage",
@@ -653,10 +653,10 @@
    "model": "LM_TVTower",
    "text": "TICKETS",
    "ink": "g_black",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 7.88
+   "contrast": 10.58
   },
   {
    "model": "LM_TVTower",
@@ -968,10 +968,10 @@
    "model": "LmCourthouse",
    "text": "JUSTICE",
    "ink": "g_black",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 7.88
+   "contrast": 10.58
   },
   {
    "model": "LmEquestrian",
@@ -1067,10 +1067,10 @@
    "model": "LmGallery",
    "text": "WELCOME",
    "ink": "g_black",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 7.88
+   "contrast": 10.58
   },
   {
    "model": "LmGallery",
@@ -1139,10 +1139,10 @@
    "model": "LmLibrary",
    "text": "LOANS",
    "ink": "g_black",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 7.88
+   "contrast": 10.58
   },
   {
    "model": "LmLibrary",
@@ -1544,10 +1544,10 @@
    "model": "LmMuseum",
    "text": "TYRANNOSAURUS REX",
    "ink": "g_black",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 7.88
+   "contrast": 10.58
   },
   {
    "model": "LmObsTower",
@@ -1589,10 +1589,10 @@
    "model": "LmPolice",
    "text": "MOUNTED PATROL",
    "ink": "g_black",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 7.88
+   "contrast": 10.58
   },
   {
    "model": "LmPolice",
@@ -1643,10 +1643,10 @@
    "model": "LmStation",
    "text": "FOUR",
    "ink": "g_black",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 7.88
+   "contrast": 10.58
   },
   {
    "model": "LmStation",
@@ -1661,10 +1661,10 @@
    "model": "LmStation",
    "text": "ONE",
    "ink": "g_black",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 7.88
+   "contrast": 10.58
   },
   {
    "model": "LmStation",
@@ -1688,10 +1688,10 @@
    "model": "LmStation",
    "text": "THREE",
    "ink": "g_black",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 7.88
+   "contrast": 10.58
   },
   {
    "model": "LmStation",
@@ -1706,10 +1706,10 @@
    "model": "LmStation",
    "text": "TWO",
    "ink": "g_black",
-   "back": "g_gold",
+   "back": "t_goldleaf",
    "hgt": 0.2,
    "turned": false,
-   "contrast": 7.88
+   "contrast": 10.58
   },
   {
    "model": "LmStation",

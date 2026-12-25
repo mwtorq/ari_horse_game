@@ -1053,7 +1053,7 @@ def _face_board(m, x, y, z, yaw, hgt, string):
     return yaw, o.y, o.x, (back, flipped, ib if behind_ok else None)
 
 
-MIN_HGT = 0.2           # B1426 (user: the small window plates were hard to read): no lettering smaller than this
+MIN_HGT = 0.2           # B1425 (user: the small window plates were hard to read): no lettering smaller than this
 MARGIN = 0.06
 
 
@@ -1121,7 +1121,7 @@ def text(m, string, x, y, z, hgt, mat="t_white", vertical=False, depth=0.08, fon
     solid = True
     sc = hgt / _cap(key)
     yaw, y, x, back = _face_board(m, x, y, z, yaw, hgt, string)
-    if hgt < MIN_HGT and not vertical:                # B1426: small plates read from across the hall
+    if hgt < MIN_HGT and not vertical:                # B1425: small plates read from across the hall
         hgt = MIN_HGT
         sc = hgt / _cap(key)
         gap = hgt / 7.0 * 1.4
@@ -1129,6 +1129,9 @@ def text(m, string, x, y, z, hgt, mat="t_white", vertical=False, depth=0.08, fon
         if back[2] is not None:
             _, _, gx0, gx1 = _glyphs(string, key, solid)
             _grow_plate(m, back[2], yaw, min((gx1 - gx0) * sc, old_w * 1.1) + 2 * MARGIN, hgt * 1.5)
+    if back[0] == "g_gold" and back[2] is not None:  # B1425: polished brass plates read dark in a dim hall, so the
+        m.bm.faces[back[2]].material_index = m.slot("t_goldleaf")  # face behind the letters is matte gold leaf
+        back = ("t_goldleaf",) + tuple(back[1:])
     mat = _legible_ink(mat, back[0])
     ink = mat
     if hgt >= GLOW_HGT and mat in GLOW_MAT:           # name signs light up at night (B1420): same paint, own material
