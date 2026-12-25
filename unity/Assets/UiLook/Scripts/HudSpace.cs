@@ -167,6 +167,16 @@ namespace HorseChapter.UiLook
             return true;
         }
 
+        /// <summary>True when an open panel lies over this place, so a button of the main screen drawn there
+        /// (the three-dot button) stays hidden until it closes (B1431: an open panel hides everything else).</summary>
+        public static bool UnderPanel(Rect r)
+        {
+            Roll();
+            if (!Plain) return false;
+            foreach (var p in panels) if (p.Overlaps(r)) return true;
+            return false;
+        }
+
         /// <summary>Things hidden behind an open panel this run, for the HUD stills' log.</summary>
         public static int HiddenCount { get; private set; }
 
