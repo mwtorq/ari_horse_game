@@ -25,6 +25,7 @@ _src = _src[:_src.rindex("\nmain()")]
 _ns = {"__file__": os.path.join(HERE, "build_town_art.py"), "__name__": "build_town_art"}
 exec(compile(_src, "build_town_art.py", "exec"), _ns)
 house, export, clear, shop_parts = _ns["house"], _ns["export"], _ns["clear"], _ns["shop_parts"]
+seat_at, seats_along = _ns["seat_at"], _ns["seats_along"]        # sit points (B1444)
 DATA, TEX = _ns["DATA"], _ns["TEX"]
 FLOOR, CEIL, WT, DOOR_W, DOOR_H, BAY = (_ns[k] for k in ("FLOOR", "CEIL", "WT", "DOOR_W", "DOOR_H", "BAY"))
 import shop_goods  # noqa: E402  (next to this script; build_town_art put its folder on sys.path)
@@ -180,6 +181,10 @@ def sofa(m, x, y, z, rot=0.0, w=2.0, mat="t_green"):
         m.cyl(mat, (*at(u, -0.38), z + 0.37), 0.07, cw - 0.03, sides=10,
               rot=RZ_ @ Matrix.Rotation(math.pi / 2, 4, 'Y') @ Matrix.Translation((0, 0, -(cw - 0.03) / 2)))
         m.box(mat, (*at(u, 0.24), z + 0.66), (cw - 0.04, 0.16, 0.42), rot=(0, 0, rot))
+        if w >= 1.2:
+            seat_at(*at(u, -0.12), z + 0.44, s_, -c, cw - 0.03, 0.5, 0.44)                   # a place on it (B1444)
+    if w < 1.2:
+        seat_at(*at(0, -0.12), z + 0.44, s_, -c, w - 0.4, 0.5, 0.44)                         # an armchair: one place
     for su in (-1, 1):
         m.box(mat, (*at(su * (w / 2 - 0.11), 0), z + 0.36), (0.2, 0.84, 0.36), rot=(0, 0, rot))
         m.cyl(mat, (*at(su * (w / 2 - 0.11), 0), z + 0.54), 0.12, 0.84, sides=12,
@@ -870,6 +875,8 @@ def armchair(m, x, y, fl, rz):
     m.box("t_wood_old", P(0, 0, 0.05), (0.78, 0.74, 0.1), rot=(0, 0, rz))              # base
     m.box("g_leather", P(0, -0.03, 0.27), (0.56, 0.66, 0.34), rot=(0, 0, rz))           # seat
     m.box("g_leather", P(0, 0.29, 0.58), (0.74, 0.16, 0.62), rot=(0, 0, rz))            # back
+    sp = P(0, -0.08, 0.44)
+    seat_at(sp[0], sp[1], sp[2], math.sin(rz), -math.cos(rz), 0.5, 0.55, 0.44)          # B1444
     for sx in (-1, 1):
         m.box("g_leather", P(sx * 0.31, -0.02, 0.4), (0.15, 0.7, 0.42), rot=(0, 0, rz))  # arms
 
@@ -1034,6 +1041,7 @@ def bistro_chair(m, x, y, fl, yaw):
     for a in (0.785, 2.356, 3.927, 5.498):
         m.cyl("t_wood_old", (x + math.cos(a) * 0.14, y + math.sin(a) * 0.14, fl), 0.015, 0.45, sides=6)
     m.cyl("t_wood_old", (x, y, fl + 0.45), 0.2, 0.04, sides=16)
+    seat_at(x, y, fl + 0.49, c, s_, 0.38, 0.38, 0.49)                                    # B1444: facing the table
     bx, by = x - c * 0.18, y - s_ * 0.18
     for e in (-1, 1):                                                    # the back posts
         m.cyl("t_wood_old", (bx - s_ * e * 0.14, by + c * e * 0.14, fl + 0.49), 0.014, 0.42, sides=6)
@@ -1109,6 +1117,7 @@ def booth(m, g, x, y, fl, k):
         bx = x + sx * 0.72
         m.box("t_wood_old", (bx, y, fl + 0.2), (0.5, 1.2, 0.4))                        # bench base
         m.box("t_red", (bx, y, fl + 0.45), (0.5, 1.2, 0.1))                            # seat cushion
+        seats_along(bx - sx * 0.04, y - 0.4, bx - sx * 0.04, y + 0.4, fl + 0.5, -sx, 0.0, 0.45, 0.5, each=0.6)   # B1444
         m.box("t_red", (bx + sx * 0.2, y, fl + 0.85), (0.14, 1.2, 0.7))                # high back
         m.box("t_iron", (bx + sx * 0.2, y, fl + 1.21), (0.16, 1.22, 0.03))
         for dy in (-0.25, 0.25):

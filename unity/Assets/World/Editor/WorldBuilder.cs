@@ -703,6 +703,9 @@ namespace World.EditorTools
                 {
                     ("world-ranch-lane", new Vector2(6f, 17f), new Vector2(120f, 22f), 1.9f),
                     ("world-signpost", new Vector2(309f, 21f), new Vector2(330f, 28f), 1.9f),
+                    // B1453: the fingerpost boards close up, drawn with the low-memory texture limit (an eighth size)
+                    // that blurred the words on an Android phone; sign textures must stay crisp under it
+                    ("world-signpost-close-lowmem", new Vector2(319.3f, 25.0f), new Vector2(319.3f, 40.0f), 3.3f),
                     ("world-road-to-town", new Vector2(322f, 20f), new Vector2(440f, 30f), 1.7f),
                     ("world-town-gate", new Vector2(342f, 31f), new Vector2(440f, 30f), 1.8f),
                     ("world-gate-close", new Vector2(366f, 30.5f), new Vector2(440f, 30f), 1.7f),
@@ -769,6 +772,8 @@ namespace World.EditorTools
                     ("world-city-horse-market-farrier", new Vector2(3131.0f, 2935.0f), new Vector2(3153.0f, 2949.0f), 2.0f),   // the farrier and vet shed, the round pen behind it
                     ("world-city-horse-market-hay", new Vector2(3069.0f, 2913.0f), new Vector2(3095.0f, 2889.0f), 2.0f),   // past the sale barn to the hay barn
                     ("world-city-horse-market-wash", new Vector2(3135.0f, 2907.0f), new Vector2(3119.0f, 2889.0f), 2.0f),   // past the stable barn to the wash racks
+                    ("world-city-horse-market-bunkhouse", new Vector2(3066.0f, 2936.0f), new Vector2(3066.0f, 2926.0f), 1.8f),   // B1445: the bunkhouse front and its name board under the porch roof
+                    ("world-city-horse-market-bunkhouse-porch", new Vector2(3066.0f, 2930.2f), new Vector2(3066.0f, 2925.6f), 2.0f),   // from the porch by the door, as the user stood
                     ("world-city-horse-market-street", new Vector2(3055.0f, 3018.0f), new Vector2(3097.0f, 3003.0f), 1.8f),   // along the street side: the fence on its footing between brick piers
                     ("world-city-horse-market-barn", new Vector2(3083.5f, 2929.0f), new Vector2(3117.0f, 2929.0f), 1.7f),
                     ("world-city-horse-market-paddocks", new Vector2(3133.0f, 2982.0f), new Vector2(3177.0f, 2975.0f), 2.0f),
@@ -994,7 +999,10 @@ namespace World.EditorTools
                     // below the surface, the same underwater light the game switches to at run time
                     var seaLook = p.y < 0f ? UnityEngine.Object.FindFirstObjectByType<WorldSea>() : null;
                     if (seaLook != null) seaLook.Apply(cam, true);
+                    int keepLimit = QualitySettings.globalTextureMipmapLimit;
+                    if (v.name.EndsWith("-lowmem")) QualitySettings.globalTextureMipmapLimit = 3;   // B1453: as RanchMemory sheds
                     Render(cam, Path.Combine(dir, v.name + ".png"), 1600, 900);
+                    QualitySettings.globalTextureMipmapLimit = keepLimit;
                     if (seaLook != null) seaLook.Apply(cam, false);
                     foreach (var t in near) WorldGrass.Clear(t);
                 }
@@ -1133,8 +1141,8 @@ namespace World.EditorTools
         static readonly HashSet<string> OpenLandmarks = new HashSet<string> { "LM_FerrisWheel", "LM_Carousel", "LM_HorsePlaza", "LmMonument", "LmCanal", "LmLanternGate", "LmBandshell", "LM_TVTower" };
 
         /// <summary>Every landmark on the map can be entered (user, Dec 25: "Trappers Cabin can't be entered - all landmarks
-        /// should be enterable"; B1437, B1438). For each place's building, a person-sized body (radius 0.3 m, 1.7 m tall,
-        /// steps of 0.35 m like the CharacterController) walks a 0.25 m grid from all round the outside; the building counts
+        /// should be enterable"; B1437, B1438). For each place's building, the player's own body (0.34 m round and 1.83 m tall
+        /// with the controller's skin, climbing steps under 0.31 m) walks a 0.25 m grid from all round the outside; the building counts
         /// as entered once the body stands somewhere roofed with walls on three of its four sides. A building it can't
         /// reach the inside of goes into <see cref="EnterFailures"/>, and the build fails on it.</summary>
         static void EnterCheck()
@@ -1175,7 +1183,12 @@ namespace World.EditorTools
         /// <summary>Null when a person can walk from outside <paramref name="b"/> to a roofed spot inside it, otherwise why not.</summary>
         static string CanEnter(Transform b)
         {
-            const float radius = 0.3f, tall = 1.7f, climb = 0.35f, cell = 0.25f;   // 0.25 m like check_floating.py: at 0.4 m the walker skipped stair treads
+            // The player's real CharacterController (RanchSceneBuilder: radius 0.3, height 1.75, step offset 0.35, skin
+            // 0.04), skin included: the body is 0.34 m round and 1.83 m tall, and it climbs a step only if it is lower
+            // than the step offset less the skin. Trapper's Cabin passed with a 0.3 m body and 0.35 m climb, but its
+            // 0.32 m porch steps stopped a player on a phone (user, Dec 25: "can't enter trapper's cabin").
+            const float skin = 0.04f, radius = 0.3f + skin, tall = 1.75f + 2f * skin, climb = 0.35f - skin;
+            const float cell = 0.25f;   // 0.25 m like check_floating.py: at 0.4 m the walker skipped stair treads
             var own = new HashSet<Collider>(b.GetComponentsInChildren<Collider>(true));
             if (own.Count == 0) return "no colliders";
             Bounds box = default;

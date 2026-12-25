@@ -409,6 +409,10 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25 (B1331):** the home pasture has its own always-full water trough (a float valve), so turned-out horses drink outside; the barn trough still needs the pump or hose.
 - **Dec 25 (B1332):** a horse let out into the home pasture bucks and canters two short legs across the field before it settles to graze.
 - **Dec 25 (B1439):** on foot you can sit on any chair, bench, stool, sofa or pew with a Sit button; you face out from the seat and get up with Stand up or by walking off.
+- **Dec 25 (B1444):** "need to be able to sit on all such things": every seat in the game can be sat on, including seats built into bigger models (hotel sofas, market benches and stands, theater rows, pews, stools);
+  a theater seat with someone in it is taken;
+  a bench or stool with no back can be sat on facing either way.
+  Rule in CLAUDE.md, backed by a build check.
 
 ## 7. Horses: models, breeds and looks
 
@@ -551,6 +555,8 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 25 (B1233, B1234):** the no-overlap rule (B1402) covers text on text and button on button too.
 - **Dec 25 (B1232):** the HUD check stills fail the build when any words sit on a button or on other words, or two buttons cover each other, at iPhone, iPad and Android sizes held either way, and when the open-panel rule (B1424) breaks.
 - **Dec 25, 3:38 AM (B1439):** on foot, the rider can sit on any chair or bench in the game with a Sit button.
+- **Dec 25, 7:19 AM (B1444):** every seat in the game (chairs, benches, sofas, stools, pews, including those built into bigger buildings) can be sat on with Sit, and a Stand up button gets you up.
+- **Dec 25, 9:22 AM (B1449):** on Android, the system Back, Home and app-switch buttons stay visible at the bottom while playing, and the game's buttons sit above them.
 
 ## 9. Horse care and needs
 
@@ -1083,6 +1089,7 @@ Last updated: Dec 23, 2026, 3:10 PM CST (backlog through B661).
 - **Dec 24, 7:58 PM (B1409):** the "Complete backlog" page is called "Backlog".
 - **Dec 24, 9:09 PM (B1426):** "in between": work stays at full pace until the 1:40 AM CST reset, then about three threads keep going on the top items (sign legibility, panel overlays, camera) and the rest pause, so the weekly limit lasts until Dec 31.
 - **Dec 24, 10:17 PM (B1435):** "rule: that can't happen anymore and must be kept realtime up to date": the In progress page must never get messy again, and it is kept current in real time.
+- **Dec 25, 8:49 AM (B1447):** before any message says a PR is open or ready to merge, its live state on GitHub is checked in that same turn, never taken from memory.
 
 ## 24. Decisions still open
 

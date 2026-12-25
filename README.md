@@ -13,7 +13,7 @@ Realism is a hard ship bar: never blocky, voxel or cartoon-styled.
   - Neither is published to a store.
 - **One game on both:** the iOS and Android builds come from the same Unity project and the same generated scene, and every feature ships on both (rule in [`CLAUDE.md`](CLAUDE.md)).
 
-Status as of December 25, 2026 (through PR 1045): in active development.
+Status as of December 25, 2026 (through PR 1055): in active development.
 Everything listed under "What's in the game" is built and merged into the `ongoing` branch, unless it is marked *in progress*.
 Each merge reaches the dev download with the next `ongoing` build.
 Items marked **(checked on device)** have been tried by the user on a phone or iPad; the rest still await that check.
@@ -82,6 +82,9 @@ The car comes up the country lane, you step out into the yard, and the game is y
 - Every option is unlocked from the start.
 - The game plays in first person on foot, and the camera pulls back to show you in the saddle when you ride.
 - On foot you can sit down: walk up to a chair, bench, stool, sofa or pew anywhere in the game and press Sit, and you sit facing out from it at seated eye height until you press Stand up or walk off.
+  - That includes every seat inside buildings and places: the Grand Hotel's sofas and armchairs, the café and diner chairs and booths, the City Horse Market's benches, rocking chairs and the tiered stands round the sale ring, the Grand Theater's rows, boxes and orchestra chairs, church pews, stadium and arena seats, the rail station's benches, the grandstand, homes' dining chairs, and the mer city's shell stools, benches and theater tiers, about 2,900 places in all.
+  - A theater seat with someone in it is taken while they are there, and a bench or stool with no back lets you sit facing either way.
+  - The build checks that every seat can be sat on.
 
 ### What you do
 - A Horse Chapter is about **caring for horses, riding them, competing with them and building up the ranch**, all in one large world that you are free to roam.
@@ -287,6 +290,7 @@ Each sport has a venue out in the countryside, with a host:
   - Their lifts have brushed steel doors, their security gates are steel posts with card readers and glass flaps, their runners have walnut borders and gilt-outlined lozenges, and each tower's full name fits the band over the lifts.
   - Their lobby rugs have a walnut inner line, corner lozenges and a colored medallion, and the sofas have contrasting cushions.
   - The Old Town Tavern has framed hunting and horse prints along its back wall and a shelf under its horse brasses.
+  - Two low stone steps lead up to each of its doors, so you walk in from the street without catching on the sill.
   - Its fireplace is coursed stone round a sooty firebox on a raised hearth, with logs burning on an iron grate, firelight on the floor, a chimney breast to the ceiling and an oak mantel with candlesticks and a clock.
   - Its tables are set with plates and pewter tankards, and iron lantern sconces glow between the prints on the back wall.
   - Its back bar holds rows of green, amber, clear and ruby bottles under a green OLD HORSESHOE board with gilt letters, and the bar stools stand on three legs with brass foot rings beside a brass foot rail.
@@ -376,9 +380,9 @@ Each sport has a venue out in the countryside, with a host:
   - **Ridge Vineyard**, fourteen rows of trellised grapevines hung with dark grapes on the east slope, and a fieldstone winery barn you can ride into, with oak barrels racked along its walls, an old basket wine press, crates of picked grapes and a tasting counter with stools;
   - and the **Standing Stones**, an old ring of twelve tall weathered gray stones, one fallen, on the hilltop
 - the **mesa road** from the desert road through the town of Sagebrush, under a natural **stone arch** and past a field of rock spires into the canyon, with a camp on the canyon floor, a trail up to the **Mesa Overlook**, and the **Hidden Falls** with their pool at the canyon's head
-- in the **tundra**, a trail of cairns from the Winter Village to an igloo camp, the Aurora Lookout, and a **frozen lake** with ice-fishing huts and a trapper's cabin you can walk into (up the porch steps to log walls inside, a fireplace with embers, a bunk, a table, snowshoes, pelts and traps on the wall;
+- in the **tundra**, a trail of cairns from the Winter Village to an igloo camp, the Aurora Lookout, and a **frozen lake** with ice-fishing huts and a trapper's cabin you can walk into (up low porch steps and through a wide door to log walls inside, a fireplace with embers, a bunk, a table, snowshoes, pelts and traps on the wall;
   - the same log cabin stands at Mountain Hut, the Ranger Station and Line Camp)
-- every landmark on the map can be entered, and the build checks it: it fails if a person-sized body can't walk from outside into a room of any landmark building
+- every landmark on the map can be entered, and the build checks it: it fails if the player's own body, with its real size and step height, can't walk from outside into a room of any landmark building
 - in the **desert** (pushed into the south-west corner, and still the emptiest land), an **oasis** with palms at the end of a track, and an old well with a wagon wreck by the road
 - north-east of the desert, a **coast road** past Windmill Ridge to Seabreeze Farm
 - in the **west, between the sea and the desert**, a **west coast road** from Seabreeze Farm, then north up the west edge to the fishing town of **Westport** on the sea's south shore, with a long pier, rowboats tied up and drawn up on the shore, net sheds, fish-drying racks and lobster pots, Hal's Fish Market and Opal's General Store
@@ -390,6 +394,7 @@ Each sport has a venue out in the countryside, with a host:
 - Along the long roads lie eleven small towns (Pine Hollow, Copper Creek, Maple Ridge, Dry Wells, Bluebell, Gull Harbor, Eastfield, Fernhill, Sagebrush, Westport and Juniper Junction, a rail stop with a depot whose waiting room you can walk into, with board wainscot, benches, a ticket window, a departures board, a stove and a clock) and twenty homesteads, a ranch and a line camp where you can pay to stay the night, or you can camp anywhere far from home.
 - Six caves under the hills can be explored on horseback, with chambers, side branches, lanterns and gem veins.
 - Signposts mark the road forks and road signs line the town streets.
+  - Their words stay sharp up close on every phone and tablet, even when a low-memory device shrinks other textures to save room (they used to blur on Android).
 - The map screen starts fogged and fills in as you explore.
 - A place counts as found when you come within 165 ft of it and can see it, and a region (forest, desert, tundra, city, beach) when you ride into it.
 - Once you have found a place you can fast-travel there with your horse.
@@ -472,6 +477,7 @@ Ride or walk up and talk to them to buy road goods, sell what you have gathered,
 - The painted trade boards over the shelves, the OPEN, SALE and thank-you cards and the chalkboard menus inside are lettered the same way.
 - The city landmarks' signs, from CITY BANK and UNION STATION to the Majestic's tall blade sign and the zoo gate, are cut-out letters in real type that suits each building: Cinzel Decorative capitals for the bank and the station, Marcellus for the post office, art deco Limelight for the cinema and the Crown Hotel, a wood-type western face for the carousel and the horse expo, and a bold poster face for the aquarium and the parking signs.
 - Every sign's letters stand out clearly from their board, inside and out, even the small window plates are big enough to read across a hall, and a build check fails any sign whose colors are too close or whose letters are too small.
+No roof, beam, post or lamp cuts through a sign's letters any more (the horse market bunkhouse's porch roof used to hide the top of BUNKHOUSE, and no porch post stands in front of it now), and the same build check fails any sign that something crosses.
 - The small plates behind indoor lettering, such as the station's ticket windows, the library's LOANS desk and the garage's level signs, are matte gold leaf, so they stay bright in a dim hall instead of turning dark like polished brass.
 - Gold letters that would barely show on mid wood or red, such as the library's shelf signs and the department store's floor signs, sit on a black panel, so they read as gold leaf on black.
 - The Grand Theater's marquee is a lit white board with GRAND THEATER and HORSE SHOWS NIGHTLY in black and red letters between two rows of bulbs, and its tall red blade sign spells GRAND down both sides in white.

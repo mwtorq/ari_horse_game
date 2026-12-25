@@ -171,6 +171,10 @@ namespace Ranch.EditorTools
             FreeEditorMemory("before the player build");
             // Every landmark on the map can be entered (B1438): a building the world's enter check found no way into
             // fails the build, after every still is made so the run still shows them.
+            // Sign lettering keeps its full size on every device (B1453).
+            var blur = World.EditorTools.WorldImportRules.SignTextureFailures();
+            if (blur.Count > 0)
+                throw new Exception($"[World] {blur.Count} sign texture(s) would blur: " + string.Join("; ", blur));
             var shut = World.EditorTools.WorldBuilder.EnterFailures;
             if (shut.Count > 0)
                 throw new Exception($"[World] {shut.Count} landmark(s) can't be entered: " + string.Join("; ", shut));
@@ -397,6 +401,40 @@ namespace Ranch.EditorTools
                     Debug.Log($"[Ranch] seat still {shot}: {seat.name} at {seat.position}, eye {player.view.position.y - player.transform.position.y:0.00} m over the floor");
                     player.StandForStill();
                     shot++;
+                }
+                // Seats built into bigger models (B1444): a Grand Hotel sofa, a City Horse Market bench and stand, a
+                // theater seat, a café chair.
+                var spots = UnityEngine.Object.FindObjectsByType<global::World.SeatSpot>(FindObjectsInactive.Exclude, FindObjectsSortMode.InstanceID);
+                Debug.Log($"[Ranch] sit points in bigger models: {spots.Length}");
+                foreach (var (model, label, wantBack) in new[] { ("Shop_Hotel", "hotel-sofa", true), ("LM_HorseMarket", "horse-market-bench", true),
+                                                                  ("LM_HorseMarket", "horse-market-stand", false), ("TheaterHall", "theater-seat", true),
+                                                                  ("Shop_Cal", "cafe-chair", true) })
+                {
+                    global::World.SeatSpot pick = null;
+                    foreach (var s in spots)
+                    {
+                        var g = s.transform.parent;
+                        if (g == null || g.parent == null || g.parent.name != model || s.back != wantBack || !s.Free) continue;
+                        if (s.transform.position.y - s.height < g.parent.position.y - 0.5f) continue;   // the theater's pit
+                        pick = s;
+                        break;
+                    }
+                    if (pick == null) { Debug.Log($"[Ranch] seat still {label}: no sit point in {model}"); continue; }
+                    Vector3 face = pick.transform.forward; face.y = 0f; face.Normalize();
+                    Vector3 floor = pick.transform.position - Vector3.up * pick.height;
+                    if (body != null) body.enabled = false;
+                    player.transform.SetPositionAndRotation(floor + face * 0.7f, Quaternion.LookRotation(-face, Vector3.up));
+                    Physics.SyncTransforms();
+                    if (!player.SitForStill()) { Debug.Log($"[Ranch] seat still {label}: Sit found nothing at {pick.transform.position}"); continue; }
+                    cam.fieldOfView = cc != null ? cc.fieldOfView : 60f;
+                    cam.transform.SetPositionAndRotation(player.view.position, player.view.rotation);
+                    Render(cam, Path.Combine(dir, $"ranch-sit-{label}.png"), 1280, 720);
+                    Debug.Log($"[Ranch] seat still {label}: {model} at {pick.transform.position}, eye {player.view.position.y - player.transform.position.y:0.00} m over the floor");
+                    // and from beside, so the seat and where you sit on it show
+                    cam.transform.position = player.transform.position + face * 2.2f + pick.transform.right * 1.2f + Vector3.up * 1.4f;
+                    cam.transform.LookAt(player.transform.position + Vector3.up * 0.5f);
+                    Render(cam, Path.Combine(dir, $"ranch-sit-{label}-side.png"), 1280, 720);
+                    player.StandForStill();
                 }
                 if (body != null) body.enabled = false;
                 player.transform.SetPositionAndRotation(keepPos, keepRot);

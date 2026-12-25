@@ -475,6 +475,12 @@ def soften(ob, angle=38.0, recalc=False):
 
 
 def export(obs, name, smooth=False):
+    if _SEAT_LOG:
+        SEATS[name] = SEATS.get(name, []) + list(_SEAT_LOG)
+        _SEAT_LOG.clear()
+    if SEATS_ONLY:
+        print("RESULT seats", name, len(SEATS.get(name, [])))
+        return
     bpy.ops.object.select_all(action='DESELECT')
     for o in obs:
         o.select_set(True)
@@ -498,7 +504,61 @@ def decimate(o, ratio):
     bpy.ops.object.modifier_apply(modifier="dec")
 
 
+# ------------------------------------------------------------------ sit points (B1444)
+# Every seat built into a model (sofas, chairs, benches, pews, stools, theater rows) leaves a sit point, so the
+# player can sit on it in the game ("need to be able to sit on all such things", user, Dec 25, 2026). The helpers
+# that build seats call seat_at; export() files the points under the model's name, and seats.json is written at the
+# end in Unity local space (Blender (x, y, z) -> Unity (-x, z, -y)), read by WorldTown and the theater build.
+# Run any builder with --seats-only to write only seats.json (no FBX is written).
+import atexit
+SEATS = {}
+_SEAT_LOG = []
+SEATS_ONLY = "--seats-only" in sys.argv
+
+
+def seat_at(x, y, top, fx, fy, w=0.5, d=0.45, h=0.45, back=True):
+    """A sit point: the middle of the seat's front half at its top (top is the seat's height in model space),
+    the way a sitter faces (fx, fy), the seat's width and depth, its height over the floor, and whether it has a back."""
+    n = math.hypot(fx, fy) or 1.0
+    _SEAT_LOG.append((x, y, top, fx / n, fy / n, w, d, h, back))
+
+
+def seats_along(x0, y0, x1, y1, top, fx, fy, d=0.45, h=0.45, back=True, each=0.55):
+    """Sit points along a bench, pew or sofa from (x0, y0) to (x1, y1), one place per each metres."""
+    L = math.hypot(x1 - x0, y1 - y0)
+    n = max(1, int(L / each))
+    for i in range(n):
+        t = (i + 0.5) / n
+        seat_at(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, top, fx, fy, min(L / n, 0.7), d, h, back)
+
+
+def write_seats():
+    if not SEATS:
+        return
+    path = os.path.join(DATA, "seats.json")
+    old = json.load(open(path)).get("models", []) if os.path.exists(path) else []
+    keep = [e for e in old if e["m"] not in SEATS]
+    new = []
+    for name, pts in SEATS.items():
+        if not pts:
+            continue
+        flat = []
+        for (x, y, top, fx, fy, w, d, h, back) in pts:
+            flat += [round(v, 3) for v in (-x, top, -y, -fx, -fy, w, d, h, 1.0 if back else 0.0)]
+        new.append({"m": name, "s": flat})
+    note = ("Sit points (B1444), written by the seat helpers of the Tools/world and Tools/theater builders (seat_at): per point"
+            " Unity local x, y (seat top), z, facing x, z, width, depth, height over the floor, back (1/0).")
+    rows = ",\n".join(json.dumps(e, separators=(",", ":")) for e in sorted(keep + new, key=lambda e: e["m"]))
+    with open(path, "w") as f:
+        f.write('{"note":' + json.dumps(note) + ',\n"models":[\n' + rows + "\n]}\n")
+    print("SEATS written", sum(len(e["s"]) // 9 for e in new), "points in", len(new), "models to", path)
+
+
+atexit.register(write_seats)
+
+
 def clear():
+    _SEAT_LOG.clear()
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o, do_unlink=True)
     for m in list(bpy.data.meshes):
@@ -750,6 +810,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
             elif theme in ("treats", "clothing"):
                 crate(xl, yg); crate(xl, yg, 0.4, gz + 0.5); keg(xr, yg)
                 m.box("t_wood", (xr - 1.1, yg + 0.1, gz + 0.45), (1.2, 0.4, 0.06))                  # bench
+                seats_along(xr - 1.55, yg + 0.1, xr - 0.65, yg + 0.1, gz + 0.48, 0.0, -1.0, 0.4, 0.48, back=False)   # B1444
                 for bx_ in (-0.5, 0.5):
                     m.box("t_wood_old", (xr - 1.1 + bx_, yg + 0.1, gz + 0.21), (0.07, 0.36, 0.42))
             else:
@@ -776,6 +837,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
                 for sy in (-1, 1):
                     m.box("t_wood_old", (cx_ + sx * 0.18, cy_ + sy * 0.18, FLOOR + 0.21), (0.045, 0.045, 0.42))
             m.box("t_wood_old", (cx_, cy_ + back * 0.2, FLOOR + 0.72), (0.42, 0.04, 0.5))            # chair back
+            seat_at(cx_, cy_ - back * 0.03, FLOOR + 0.465, 0.0, -back, 0.42, 0.42, 0.465)       # B1444: facing the table
         m.cyl("g_clay", (tx, ty, FLOOR + 0.77), 0.13, 0.1, sides=12, r1=0.16)                         # bowl
         m.cyl("g_cream", (tx + 0.45, ty + 0.1, FLOOR + 0.77), 0.05, 0.16, sides=10)                   # jug
         cols.append((tx, ty, FLOOR + 0.4, 1.7, 2.0, 0.8))
@@ -886,6 +948,7 @@ def house(name, w, d, eave, wall, roof, shop=False, shutters=None, seed=0, theme
             for sx in (-1, 1):
                 if side == "one" and sx != lay.get("one_side", 1):
                     solid("t_wood_old", (sx * (hw - WT - 0.24), 0.2, FLOOR + 0.45), (0.42, 1.6, 0.06))   # a bench on the bare wall
+                    seats_along(sx * (hw - WT - 0.2), -0.5, sx * (hw - WT - 0.2), 0.9, FLOOR + 0.48, -sx, 0.0, 0.42, 0.48)   # B1444
                     for by in (-0.7, 0.7):
                         m.box("t_wood_old", (sx * (hw - WT - 0.24), 0.2 + by, FLOOR + 0.21), (0.36, 0.06, 0.42))
                     continue
@@ -1318,6 +1381,7 @@ def grandstand():
         y = 1.0 + i * 0.85
         z = 0.5 + i * 0.5
         m.box("t_wood", (0, y, z), (W, 0.8, 0.08))                                # seat
+        seats_along(-W / 2 + 0.4, y - 0.1, W / 2 - 0.4, y - 0.1, z + 0.04, 0.0, -1.0, 0.5, 0.45, back=False)   # B1444
         m.box("t_wood", (0, y - 0.38, z - 0.25), (W, 0.05, 0.5))                  # riser
     m.box("t_wood", (0, 5.4, 2.4), (W, 0.12, 4.8))
     for x in (-W / 2, -W / 4, 0, W / 4, W / 2):
@@ -2607,8 +2671,9 @@ def c_lighthouse():
         m.box("t_wood", (sx * 0.72, -3.3, (F + 3.5) / 2), (0.14, 0.42, 3.5 - F))
     m.box("t_wood", (0, -3.3, 3.57), (1.6, 0.42, 0.14))
     m.box("t_wood", (0.95, -2.55, F + 1.1), (0.08, 1.15, 2.2), rot=(0, 0, math.radians(-20)))
-    for k, top in enumerate((F - 0.3, F - 0.6, F - 0.9)):                         # steps up the footing to the door
-        m.box("t_stone", (0, -4.55 - 0.32 * k, (top - 0.5) / 2), (1.8, 0.34, top + 0.5))
+    for k in range(7):                                                            # steps up the footing to the door, 0.2 m rises
+        top = F - 0.2 * (k + 1)
+        m.box("t_stone", (0, -4.55 - 0.3 * k, (top - 1.0) / 2), (1.8, 0.32, top + 1.0))
     for z in (6.0, 11.5, 16.5):                                                   # small windows up the tower
         r_ = 3.4 - (3.4 - 2.3) * (z - 4.6) / 15.6
         m.box("t_glass", (0, -r_ + 0.02, z), (0.6, 0.12, 0.9))
@@ -2773,7 +2838,7 @@ def c_mountainhut():
     m.box("t_wood", (0, 0, F - 0.03), (7.5, 5.5, 0.06))                           # plank floor
     for k in range(9):                                                            # its board joints
         m.box("t_wood_old", (-3.3 + k * 0.82, 0, F + 0.001), (0.012, 5.5, 0.004))
-    DX, DT = 0.7, 3.45                                                            # door half width and its top
+    DX, DT = 0.8, 3.45                                                            # door half width and its top
     # the chinked walls behind the logs, 0.2 m thick, with the door gap in the front one
     for sy in (-1, 1):
         if sy < 0:
@@ -2815,11 +2880,15 @@ def c_mountainhut():
         m.box("t_wood", (x + 0.75, -3.14, 2.8), (0.45, 0.06, 0.9))
         m.box("t_glass", (x, -2.62, 2.8), (1.0, 0.04, 0.8))                       # the same panes from inside
         m.box("t_timber", (x, -2.58, 2.35), (1.2, 0.12, 0.06))
-    # porch, level with the floor, and three steps down from it (rises of 0.32 m, under the 0.35 m a body climbs)
+    # porch, level with the floor, and steps down from it with rises of 0.21 m: well under the 0.35 m a walker's
+    # body steps up, which a real CharacterController (skin width included) did not manage at 0.32 m (user, Dec 25:
+    # "can't enter trapper's cabin"). The last ones meet ground that falls away.
     m.box("t_wood", (0, -4.2, F - 0.075), (8.0, 2.2, 0.15))
-    for k, top in enumerate((F - 0.32, F - 0.64, F - 0.96, F - 1.28, F - 1.6)):  # the last two meet ground that falls away
-        m.box("t_wood_old", (0, -5.45 - 0.34 * k, (top - 1.5) / 2), (2.0, 0.34, top + 1.5))
+    for k in range(8):
+        top = F - 0.21 * (k + 1)
+        m.box("t_wood_old", (0, -5.45 - 0.3 * k, (top - 1.5) / 2), (2.2, 0.32, top + 1.5))
     m.box("t_wood", (-2.6, -4.6, F + 0.38), (1.8, 0.4, 0.1))                      # bench
+    seats_along(-3.3, -4.6, -1.9, -4.6, F + 0.43, 0.0, -1.0, 0.4, 0.43, back=False)   # B1444
     for x in (-3.4, -1.8):
         m.box("t_wood", (x, -4.6, F + 0.18), (0.08, 0.35, 0.36))
     for x in (-3.8, 3.8):
@@ -2890,6 +2959,7 @@ def c_mountainhut():
             m.box("t_wood_old", (-2.3 + sx * 0.55, -0.9 + sy * 0.32, F + 0.36), (0.07, 0.07, 0.72))
     for x, y in ((-2.3, -0.2), (-1.4, -1.0)):
         m.cyl("t_wood", (x, y, F + 0.42), 0.18, 0.05, sides=10)
+        seat_at(x, y, F + 0.47, -2.3 - x, -0.9 - y, 0.36, 0.36, 0.47, back=False)      # B1444: a stool by the table
         for a in (0, 2.1, 4.2):
             m.cyl("t_wood_old", (x + 0.11 * math.cos(a), y + 0.11 * math.sin(a), F), 0.025, 0.42, sides=5)
     m.cyl("t_iron", (-2.0, -0.8, F + 0.77), 0.06, 0.1, sides=8)                   # a tin cup
@@ -2977,11 +3047,12 @@ def c_railstation():
     P = 0.9                                                                       # the platform's top
     m.box("c_concrete", (0, 1.0, P / 2), (22.0, 4.0, P))                          # the platform along the track
     m.box("c_concrete", (0, 6.0, P / 2), (12.4, 6.4, P))                          # the depot stands on it too
-    for sx in (-1, 1):                                                            # steps up each end, rises of 0.3 m
-        for k, top in enumerate((P - 0.3, P - 0.6)):
-            m.box("c_concrete", (sx * (11.17 + 0.34 * k), 1.0, (top - 0.5) / 2), (0.34, 2.4, top + 0.5))
+    for sx in (-1, 1):                                                            # steps up each end, rises of 0.225 m
+        for k in range(4):
+            top = P - 0.225 * (k + 1)
+            m.box("c_concrete", (sx * (11.15 + 0.3 * k), 1.0, (top - 0.5) / 2), (0.32, 2.4, top + 0.5))
     X0, Y0, W, D, H = 0, 6.0, 12.0, 6.0, 4.0
-    DX = 0.75
+    DX = 0.8
     for sx in (-1, 1):                                                            # front wall with the doorway
         m.box("t_siding_yellow", (sx * (W / 2 + DX) / 2, Y0 - D / 2 + 0.1, P + (H - P) / 2), (W / 2 - DX, 0.2, H - P))
     m.box("t_siding_yellow", (0, Y0 - D / 2 + 0.1, 3.25 + (H - 3.25) / 2), (2 * DX, 0.2, H - 3.25))
@@ -3021,6 +3092,7 @@ def c_railstation():
     for x in (-3.4, 3.4):                                                         # back-to-back benches in the middle
         for sy in (-1, 1):
             m.box("t_wood", (x, Y0 + 0.1 + sy * 0.25, P + 0.45), (2.4, 0.42, 0.05))
+            seats_along(x - 0.9, Y0 + 0.1 + sy * 0.25, x + 0.9, Y0 + 0.1 + sy * 0.25, P + 0.475, 0.0, sy, 0.42, 0.475)   # B1444
         m.box("t_wood", (x, Y0 + 0.1, P + 0.78), (2.4, 0.05, 0.6))
         for dx in (-1.0, 1.0):
             m.box("t_iron", (x + dx, Y0 + 0.1, P + 0.22), (0.06, 0.9, 0.45))
@@ -3034,6 +3106,7 @@ def c_railstation():
         m.box("g_gold", (3.1, Y0 + 2.755, 2.85 - 0.17 * k), (0.3, 0.005, 0.05))
     for x in (-4.2, 3.6):
         m.box("t_wood", (x, Y0 - 2.35, P + 0.45), (2.6, 0.45, 0.06))              # bench seat by the front windows
+        seats_along(x - 1.0, Y0 - 2.35, x + 1.0, Y0 - 2.35, P + 0.48, 0.0, 1.0, 0.45, 0.48)   # B1444
         m.box("t_wood", (x, Y0 - 2.6, P + 0.75), (2.6, 0.05, 0.5))                # its back
         for dx in (-1.1, 1.1):
             m.box("t_iron", (x + dx, Y0 - 2.4, P + 0.22), (0.06, 0.4, 0.45))
@@ -3442,6 +3515,7 @@ def c_birdblind():
         m.box("t_wood_old", ((x0 + x1) / 2, Dp / 2, H / 2), (x1 - x0, 0.07, H))
     m.box("t_wood_old", (0, Dp / 2, H - 0.2), (1.1, 0.07, 0.4))
     m.box("t_wood_old", (0, -0.6, 0.45), (W - 0.4, 0.4, 0.06))                    # bench
+    seats_along(-W / 2 + 0.5, -0.6, W / 2 - 0.5, -0.6, 0.48, 0.0, -1.0, 0.4, 0.48, back=False)   # B1444: looking out
     for x in (-1.6, 0, 1.6):
         m.box("t_timber", (x, -0.6, 0.22), (0.08, 0.3, 0.44))
     m.box("t_roof_slate", (0, 0.1, H + 0.12), (W + 0.6, Dp + 0.9, 0.12), rot=(-0.12, 0, 0))   # lean-to roof
@@ -4058,10 +4132,15 @@ def _mer_room(m, kind, cols):
         m.cyl("m_stone", (x, y, F), 0.2, 0.3, sides=10, r1=0.13)
         m.cyl(mat, (x, y, F + 0.3), 0.15, 0.14, sides=14, r1=0.27)                           # a cupped shell seat
         m.cyl("m_kelp", (x, y, F + 0.42), 0.24, 0.04, sides=14)
+        seat_at(x, y, F + 0.44, 0.0, -1.0, 0.4, 0.4, 0.44, back=False)
         hit(x, y, F, 0.45, 0.45, 0.45)
     def bench(x, y, length, along_x=True, mat="m_shell"):
         sx, sy = (length, 0.42) if along_x else (0.42, length)
         m.box(mat, (x, y, F + 0.4), (sx, sy, 0.09))
+        if along_x:
+            seats_along(x - length / 2 + 0.2, y, x + length / 2 - 0.2, y, F + 0.445, 0.0, -1.0, 0.42, 0.445, back=False)
+        else:
+            seats_along(x, y - length / 2 + 0.2, x, y + length / 2 - 0.2, F + 0.445, -1.0, 0.0, 0.42, 0.445, back=False)
         for e in (-1, 1):
             ex, ey = (x + e * (length / 2 - 0.2), y) if along_x else (x, y + e * (length / 2 - 0.2))
             m.box("m_stone", (ex, ey, F + 0.18), (0.14, 0.36, 0.36) if along_x else (0.36, 0.14, 0.36))
@@ -4327,6 +4406,7 @@ def mer_spire():
     _ball(m, "m_glow", (1.3, -1.3, UP + 1.12), 0.15)
     cols.append((1.3, -1.3, UP + 0.5, 0.3, 0.3, 1.0))
     m.cyl("m_kelp", (-0.9, -1.5, UP), 0.36, 0.14, sides=14, r1=0.3)
+    seat_at(-0.9, -1.5, UP + 0.14, 0.9, 1.5, 0.6, 0.6, 0.14, back=False)                     # B1444: the cushion seat
     m.box("m_stone", (1.75, -0.2, UP + 0.2), (0.45, 0.8, 0.4))
     m.cyl("m_shell", (1.75, -0.2, UP + 0.4), 0.4, 0.5, sides=12, rot=Matrix.Rotation(math.radians(90), 4, 'X') @ Matrix.Scale(0.5, 4, (1, 0, 0)) @ Matrix.Translation((0, 0, -0.25)))
     cols.append((1.75, -0.2, UP + 0.3, 0.45, 0.8, 0.6))
@@ -4374,6 +4454,11 @@ def mer_theater():
     for k in range(4):
         _ring(m, "m_stone" if k % 2 == 0 else "m_shell", (0, 0, 0), 6.0 + 1.3 * k, 7.3 + 1.3 * k, 0.0, 0.45 * (k + 1),
               gap=half, segs=28)
+        r_ = 6.35 + 1.3 * k                                                                    # B1444: places along each tier
+        n_ = int((2 * math.pi - 2 * half[1]) * r_ / 1.1)
+        for i in range(n_):
+            a = half[0] + half[1] + (2 * math.pi - 2 * half[1]) * (i + 0.5) / n_
+            seat_at(r_ * math.cos(a), r_ * math.sin(a), 0.45 * (k + 1), -math.cos(a), -math.sin(a), 0.6, 0.6, 0.45, back=False)
     for k in range(7):                                                                         # the shell fan behind the stage
         a = math.radians(205 + 21.7 * k)
         h = 3.2 + 2.0 * math.sin(math.pi * (k + 0.5) / 7)
