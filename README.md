@@ -1212,6 +1212,8 @@ Use those only for testing a branch.
   - Go there and it gets its name, turns gold and becomes a place you can travel to: every farm, homestead, village and cave, and in the city the market, the horse market and the hotel (every place counts as found within about 165 ft, in view; a region when you ride into it).
   - The seven caves have their own marker, all alike.
   - Names of places that sit close together no longer stack: a name that has no room under its marker moves above it or to one side, and only when every side is taken does it wait in the short list a tap on the crowded spot opens.
+  - The map zooms and pans: pinch it or tap + and -, and drag it to look around, so crowded places such as Wild Oaks and the city get room for their names.
+    - Zoomed in up to eight times, every place found shows its name.
 - **The sea city you can walk into:** every dome and tower of the hidden sea city has a real doorway, tall and wide enough to ride through, and a plastered room inside lit by glowing pearls and a pearl chandelier, with real tables, stools and shelves of jars or scrolls: a mer home with a shell bed, the Pearl Market with rings, necklaces and bowls of pearls on its counter and shelves, a library of scrolls, a kelp tea house, a pearl shrine and a weaver's loom, and towers whose shell stairs you can climb on foot to a small lookout room above.
   - Out on the sea floor are four more places to find: the Shell Theater with its tiered seats and stage, the Kelp Stables, the Coral Garden and a Sunken Ship to climb through.
   - They show on the map once you have found the sea city.
@@ -1221,6 +1223,10 @@ Use those only for testing a branch.
   - You always arrive facing the place you traveled to, on foot or in the saddle, with the camera behind you, so there's no need to look around for it.
     - A city landmark is faced at its door, and any other place at its middle; coming out of a passage (the sea city, the theater) faces the way it leads.
   - The buildings, fountains and pens at the far place are loaded before the arrival spot is picked, so even the first trip to a place never lands you in a fountain or a wall.
+  - Every found place can be reached from anywhere on the map, your own ranch included.
+    - While the far land settles, the search for open ground tries again for about a second, and if it still finds none you land on the plain ground nearest the place.
+    - A trip that can't be made says why on the map itself, so "Travel here" never seems to do nothing.
+    - The build checks every place on the map and fails if any can't be traveled to.
   - You can walk and ride all the way to the far corners of the world, including the north-east end of the city, without being set back.
 - **Unlock every place:** tap the World Map's title row (left of the "Whole world" button) seven times quickly, and every place on the map shows as found and can be traveled to, with the fog cleared; the hidden sea city stays secret.
   - The map still keeps track of the places you really find, and seven more quick taps take it back to only those.

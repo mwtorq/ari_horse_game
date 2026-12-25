@@ -179,6 +179,10 @@ namespace Ranch.EditorTools
             var shut = World.EditorTools.WorldBuilder.EnterFailures;
             if (shut.Count > 0)
                 throw new Exception($"[World] {shut.Count} landmark(s) can't be entered: " + string.Join("; ", shut));
+            // Every place on the map can be traveled to (B1495).
+            var cut = World.EditorTools.WorldBuilder.TravelFailures;
+            if (cut.Count > 0)
+                throw new Exception($"[World] {cut.Count} map place(s) can't be traveled to: " + string.Join("; ", cut));
             // Nobody stands about on a city street's asphalt (B1451).
             var street = CityLife.EditorTools.CityLifeBuild.StreetStanders;
             if (street.Count > 0)
