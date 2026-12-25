@@ -119,7 +119,8 @@ jobs:
     # Feature PRs put new and changed backlog rows and new design decisions in their own file in docs/changes/
     # instead of editing the shared lines, so their PRs don't conflict (user: "Mitigate that", Dec 24, 2026; B812).
     # After each merge into ongoing this job moves those lines into docs/request-backlog.md and
-    # docs/design-decisions.md, deletes the change files, keeps README.md and the decisions one sentence per line,
+    # docs/design-decisions.md, deletes the change files, moves README.md's "Status as of ... (through PR N)" line to the
+    # merged PR (user: "Readme says through pr 494?", Dec 25, 2026), keeps README.md and the decisions one sentence per line,
     # and pushes one [skip ci] commit to ongoing (ongoing's rules block only force-pushes and deletion).
     name: Fold doc changes into the backlog and decisions
     if: github.event_name == 'push' && github.ref_name == 'ongoing'
@@ -144,6 +145,7 @@ jobs:
             git fetch -q --depth 1 origin ongoing
             git reset -q --hard origin/ongoing
             python3 -I tools/docs/fold_changes.py .
+            python3 -I tools/docs/readme_status.py
             python3 -I tools/docs/one_sentence_per_line.py README.md docs/design-decisions.md
             git add -A docs README.md
             if git diff --cached --quiet; then echo "Nothing to fold."; exit 0; fi
