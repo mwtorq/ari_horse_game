@@ -147,7 +147,7 @@ namespace Style
             else if (n.Contains("coat")) m.SetFloat(ToonSheen, HorseCoatSheen);
         }
         const float HorseCoatSheen = 0.35f;
-        // How much of the blue night light a horse takes (B1489): enough left to read as night, not a lavender glow.
+        // How much of the blue night light a horse takes (B1493): enough left to read as night, not a lavender glow.
         const float HorseMoonGray = 0.7f;
 
         static bool IsLeaf(string n)

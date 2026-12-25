@@ -171,7 +171,7 @@ Shader "Style/Toon"
                 float4 shadowCoord = TransformWorldToShadowCoord(i.positionWS);
                 Light sun = GetMainLight(shadowCoord, i.positionWS, half4(1, 1, 1, 1));
                 half ndl = dot(N, sun.direction);
-                // Horses (B1489): the blue night light, at its full color, turned white coats a glowing lavender that
+                // Horses (B1493): the blue night light, at its full color, turned white coats a glowing lavender that
                 // read as shiny. _MoonGray takes that much of the color out (by day the sun is near white, so little changes).
                 sun.color = lerp(sun.color, dot(sun.color, half3(0.2126h, 0.7152h, 0.0722h)).xxx, _MoonGray);
                 half cast = smoothstep(0.25h, 0.65h, sun.shadowAttenuation);       // a firmer shadow edge
