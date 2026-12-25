@@ -1,3 +1,0 @@
-## backlog: Open
-| B1279 | Park cafe menu board lettering larger so COFFEE, TEA COCOA and CAKE read across the room (Unity still showed a black board) | built: PR into ongoing (thread "Make city interiors realistic, part 3") | Coordinator | 2026-12-25 | Unity still run 51713078423 | B1275 |
-| B1280 | City Aquarium: rounded rocks and branching coral in the tanks and tunnel (were white and gray cubes), smooth sharks with fins and tails (were blocky), a diamond ray with a tail, and a deep-tank window at the tunnel end (was a bare gray wall); zoo reptile house tank rocks rounded too | built: PR into ongoing (thread "Make city interiors realistic, part 3") | Coordinator | 2026-12-25 | Unity still run 51701679494 | B760 |
