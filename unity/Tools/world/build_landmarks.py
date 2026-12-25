@@ -5165,7 +5165,7 @@ def lm_hospital_in(m):
 def lm_mall_in(m):
     doors = [(0.0, 4.0, 3.4), (-6.0, 2.4, 3.0), (6.0, 2.4, 3.0)]
     x0, x1, y0, y1 = hall(m, "LmMall", 56, 44, 0.0, 11.5, doors, outer="c_fac_concrete", inner="t_wall_butter",
-                          floor="t_plaster", ceil="t_ceiling", T=0.5, cy=4.0, top=0.5,
+                          floor="t_plaster", ceil="t_hall_ceiling", T=0.5, cy=4.0, top=0.5,
                           lamps=[(0, -8.0, 9.0), (0, 8.0, 9.0), (0, 20.0, 7.0), (-10.5, 4.0, 8.6), (10.5, 4.0, 8.6), (0.0, -15.0, 4.5)])
     # big pale stone tiles with fine grout lines and a darker border, instead of the checkerboard every hall had
     for k in range(1, int((x1 - x0) / 1.6)):
@@ -5287,6 +5287,18 @@ def lm_mall_in(m):
             m.cyl("g_black", (sx * 5.8, y, 0.0), 0.25, 0.8, sides=10)
     for k, word in enumerate(("PIZZA", "TACOS", "NOODLES")):
         text(m, word, -14.0 + k * 14.0, y1 - 0.16, 3.0, 0.4, "t_white", depth=0.01)
+    # B1038: the tall end wall over the food court (Unity stills: a bare butter wall): the mall's name in brass on a
+    # dark band, a big clock, and two tall windows of daylight in iron frames
+    m.box("g_black", (0, y1 - 0.08, 9.9), (13.0, 0.1, 1.2))
+    text(m, "WESTGATE MALL", 0, y1 - 0.15, 9.9, 0.7, "g_gold", depth=0.02)
+    clock(m, "LmMall", (0, y1 - 0.1, 7.4), '-y', 1.1)
+    for wx in (-9.0, 9.0):
+        m.box("t_iron", (wx, y1 - 0.07, 7.6), (2.9, 0.04, 4.4))
+        m.box("lamp_glass", (wx, y1 - 0.09, 7.6), (2.6, 0.03, 4.1))
+        for q in range(3):
+            m.box("t_iron", (wx - 0.87 + q * 0.87, y1 - 0.11, 7.6), (0.05, 0.03, 4.1))
+        m.box("t_iron", (wx, y1 - 0.11, 8.3), (2.6, 0.03, 0.05))
+        glow(m, wx, y1 - 0.06, 7.6, 3.2, axis='y', sgn=-1, layers=6)       # daylight on the wall round it
     # B1033: an upper level of shops over the ground-floor ones, seen from the concourse: a walkway on the shop roofs
     # behind a glass balustrade with a steel handrail, a fascia under its edge, and a row of glazed upper shopfronts
     # with lit name boards, shelves of goods and a ceiling of light panels; and a long skylight down the concourse
